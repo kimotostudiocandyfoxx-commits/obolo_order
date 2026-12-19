@@ -144,7 +144,7 @@ export function distToPath(x: number, z: number): number {
 // --------------------------------------------------------------------------------------------------------------------------
 // game state
 // --------------------------------------------------------------------------------------------------------------------------
-export type Friend = { /** the visited plaza's owner standing by their My-○○ (online; visit-plaza.md): no orbit, never replaced by a stranger */ owner?: boolean; id: number; who: number; ax: number; az: number; rad: number; ph: number; w: number; host: number; taken: boolean; x: number; z: number; y: number; pop: number; /** 0..1 appear progress of a REPLACEMENT friend (undefined = already there); drives the appear scale + strokes */ born?: number };
+export type Friend = { /** the visited plaza's owner standing by their My-○○ (online; visit-plaza.md): no orbit, never replaced by a stranger */ owner?: boolean; id: number; who: number; ax: number; az: number; rad: number; ph: number; w: number; host: number; taken: boolean; x: number; z: number; y: number; pop: number; /** 0..1 appear progress of a REPLACEMENT friend (undefined = already there); drives the appear scale + strokes */ born?: number; /** 激推しモード (lib/gekioshi/pull.ts): 0..1 fly-in progress toward the hero and where it started */ pull?: number; pullX?: number; pullY?: number; pullZ?: number };
 export type MeadowState = {
   t: number;
   x: number;

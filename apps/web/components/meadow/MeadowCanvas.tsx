@@ -38,6 +38,9 @@ import { conchTintOf, treeTintOf, type MemberColorId } from '@/lib/planet/member
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
 import { createSeaWake } from '@/components/planet/reef/seaWake';
 import { exploreOn } from '@/lib/planet/current';
+import { createGekiRig } from './gekiRig';
+import { pullStep, type PullFriend } from '@/lib/gekioshi/pull';
+import type { GekiRuntime } from '@/lib/gekioshi/runtime';
 
 /**
  * The meadow's 3D view (lab ?world=meadow; design/spec/meadow-look.md). Plain three.js, one WebGL context, no post pass: soft toon
@@ -113,7 +116,7 @@ export function floatGeo(src: THREE.BufferGeometry) {
   return g;
 }
 
-export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island, soar, homeStage = 7, homeStageFrom, homeColor = null }: { /** the stage the tree showed before (back from the room with more works: the stage-up plays from it) */ homeStageFrom?: number; /** the host's member colour (lib/planet/memberColor.ts): My Tree's foliage / My Island's conch; null = as painted */ homeColor?: MemberColorId | null; /** My Tree's growth stage 0..8 (components/meadow/myTreeGrowth.ts); a change while open plays the stage-up */ homeStage?: number; st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean; /** the island's works by friend id (its feed, <= 88 h): the idle frames carry these (client 12/19) */ workOf?: (id: number) => { src: string; price?: number | null } | null; /** every picture its figures can carry (the idle atlas) */ srcs?: string[] }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
+export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island, soar, homeStage = 7, homeStageFrom, homeColor = null, geki }: { /** 激推しモード (lib/gekioshi): the machine + callbacks; missing = the mode is off (default) */ geki?: GekiRuntime; /** the stage the tree showed before (back from the room with more works: the stage-up plays from it) */ homeStageFrom?: number; /** the host's member colour (lib/planet/memberColor.ts): My Tree's foliage / My Island's conch; null = as painted */ homeColor?: MemberColorId | null; /** My Tree's growth stage 0..8 (components/meadow/myTreeGrowth.ts); a change while open plays the stage-up */ homeStage?: number; st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean; /** the island's works by friend id (its feed, <= 88 h): the idle frames carry these (client 12/19) */ workOf?: (id: number) => { src: string; price?: number | null } | null; /** every picture its figures can carry (the idle atlas) */ srcs?: string[] }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
   const soarCb = useRef(soar);
   soarCb.current = soar;
   const pausedRef = useRef(paused);
@@ -123,6 +126,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
   const homeFromRef = useRef(homeStageFrom);
   const homeColorRef = useRef(homeColor);
   homeColorRef.current = homeColor;
+  const gekiRef = useRef(geki);
+  gekiRef.current = geki;
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current!;
@@ -914,6 +919,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // its heavy plain meshes (Bati, wings) are simplified once after load (the skinned body and the face are kept as they are)
     const player = new THREE.Group();
     add('hero', player);
+    // 激推しモード: the hero's transformed look (a rig of its own: scale + tint + one instanced tail + one merged accessory mesh; nothing exists without ?gekioshi=1)
+    const gekiRig = gekiRef.current && currentPlanet().gekioshi ? createGekiRig({ scene, player, look: gekiRef.current.cfg.look, reduced: gekiRef.current.reduced, keep }) : null;
     let mini: { tick?: (dt: number) => void; dispose: () => void } | null = null;
     /** the hero is in the scene (the sky's scene wipe waits for it: window.__meadow.ready) */
     let heroIn = false;
@@ -934,6 +941,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         // no ink hulls in this look (the meadow has no outlines; also halves the hero's triangles)
         if (!FLAGS.outline) root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as THREE.Material).side === THREE.BackSide) m.visible = false; });
         player.add(root);
+        gekiRig?.attach(root);
       }
       mini = a;
       heroIn = true;
@@ -1117,6 +1125,60 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       }
       if (soarK >= 1 && !soarFired) (soarFired = true), soarCb.current?.(soarDir);
     };
+    // ---- 激推しモード per-frame (kept out of the loop's body): machine step, pulls, collects, the look, the rainbow trail
+    const gekiScratch = { started: [] as PullFriend[], arrived: [] as PullFriend[] };
+    const gekiHero = { x: 0, y: 0, z: 0 };
+    const gekiCol = new THREE.Color();
+    let gekiBoost = false, gekiBase = 1, gekiWas = false, gekiTrailT = 0, gekiPhase = 'idle';
+    const GEKI_PAL = ['#ff9fb8', '#ffc58f', '#ffe48a', '#a8e6b0', '#9edcff', '#c3b0ff'];
+    let gekiPuffT = 0;
+    const gekiFrame = (G: GekiRuntime, dt: number) => {
+      const m = G.machine, ms = m.state;
+      m.step(dt);
+      const act = ms.phase === 'transformed';
+      // the speed: x1.15 while transformed (the base is whatever the lab set)
+      if (act && !gekiBoost) (gekiBase = st.speedMul), (st.speedMul = gekiBase * G.cfg.speedK), (gekiBoost = true);
+      else if (!act && gekiBoost) (st.speedMul = gekiBase), (gekiBoost = false);
+      if (ms.phase !== gekiPhase) {
+        // the run ends (time / works): friends still in flight go back to their orbit
+        if (gekiPhase === 'transformed') for (const f of st.friends) if (f.pull != null && !f.taken) f.pull = undefined;
+        if (ms.phase === 'ending' && fx && !G.reduced) fx.sparkle([st.x, HOVER_Y + 1.2, st.z], 1.3, 1, 0, 14, 0);
+        if (ms.phase === 'transformed' && fx && !G.reduced) fx.burst(st.x, HOVER_Y + 1.1, st.z, GEKI_PAL);
+        gekiPhase = ms.phase;
+      }
+      // the strain: tiny flat white dabs puff off the Bati's sides while it braces (none with reduced motion)
+      if (ms.phase === 'bracing' && fx && !G.reduced && (gekiPuffT -= dt) <= 0) (gekiPuffT = 0.28), fx.sparkle([st.x, HOVER_Y + 0.9, st.z], 1.6, 1, 0, 5, 0);
+      gekiHero.x = st.x; gekiHero.y = HOVER_Y + Math.sin(st.t * 2.2) * 0.12; gekiHero.z = st.z;
+      if (m.collecting()) {
+        pullStep(st.friends as PullFriend[], gekiHero, dt, { magnetR: G.cfg.magnetR, touchR: G.cfg.touchR, pullSec: G.cfg.pullSec, room: G.cfg.maxWorks - ms.count }, gekiScratch);
+        const pf = (plazaFx ??= fx ? createPlazaFx(fx, cam, currentPlanet().id, { reduced: G.reduced }) : null);
+        for (const f of gekiScratch.started) pf?.playPull({ x: f.x, y: f.y - 0.2, z: f.z }, { x: gekiHero.x, y: gekiHero.y + 1.3, z: gekiHero.z });
+        for (const f of gekiScratch.arrived) {
+          const r = m.collect();
+          if (!r.ok) { f.pull = undefined; continue; }
+          const fr = st.friends.find((x) => x.id === f.id);
+          if (!fr) continue;
+          fr.taken = true;
+          fr.pull = undefined;
+          if (FX_RICH && !REDUCED_FX) pf?.playVanish({ x: fr.x, y: fr.y - 0.3, z: fr.z }); else fx?.splash(fr.x, fr.y + 0.9, fr.z);
+          G.onCollect({ id: fr.id, who: fr.who }, r.step, r.count);
+        }
+      }
+      const show = ms.phase !== 'idle' || ms.brace > 0.001;
+      if (show || gekiWas) {
+        const t = performance.now() / 1000;
+        gekiRig!.update(dt, t, { x: st.x, z: st.z, y: gekiHero.y, face: st.face }, { morph: ms.morph, brace: ms.brace, phase: ms.phase, endT: ms.endT, endSec: G.cfg.endSec, holdP: m.holdProgress() });
+        if (!show) gekiRig!.reset();
+        gekiWas = show;
+      }
+      // the rainbow brush trail behind the transformed hero (flat dabs on the one brush instanced draw)
+      if (act && fx && !REDUCED_FX && (gekiTrailT -= dt) <= 0 && Math.hypot(st.vx, st.vz) > 1) {
+        gekiTrailT = 0.045;
+        const sp = Math.hypot(st.vx, st.vz);
+        gekiCol.setHSL((st.t * G.cfg.look.hueHz + Math.random() * 0.15) % 1, 0.7, 0.78);
+        fx.rainbow(st.x - (st.vx / sp) * 1.6, gekiHero.y + 0.9, st.z - (st.vz / sp) * 1.6, gekiCol);
+      }
+    };
     const loop = () => {
       raf = requestAnimationFrame(loop);
       if (pausedRef.current) return void (last = performance.now());
@@ -1146,6 +1208,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         }
       }
       stepMeadow(st, inp.current, dt);
+      // 激推しモード: the machine, the pull of friends into the hero, the speed (lib/gekioshi; nothing runs without the lab's runtime)
+      const GK = gekiRef.current;
+      if (GK && gekiRig) gekiFrame(GK, dt);
       // the follow keeps the same lag in distance at any player speed
       focus.lerp(v3.set(st.x, 0, st.z - AHEAD), 1 - Math.exp(-6 * Math.max(1, st.speedMul) * dt));
       if (focus.lengthSq() === 0 && st.t < 0.1) focus.set(st.x, 0, st.z - AHEAD);
@@ -1382,7 +1447,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const sp = Math.hypot(st.vx, st.vz);
         const fast = !!st.dash || sp > SPEED * st.speedMul * 0.6;
         const ux = sp > 0.01 ? st.vx / sp : 0, uz = sp > 0.01 ? st.vz / sp : 0;
-        fx?.update(dt, cam, fast && !seaWake ? { x: st.x - ux * 1.1, y: HOVER_Y + bob + HERO_H * 0.28, z: st.z - uz * 1.1 } : null);
+        fx?.update(dt, cam, fast && !seaWake && gekiPhase !== 'transformed' ? { x: st.x - ux * 1.1, y: HOVER_Y + bob + HERO_H * 0.28, z: st.z - uz * 1.1 } : null);
         if (seaWake) ((wakeHero.x = st.x), (wakeHero.z = st.z), (wakeHero.vx = st.vx), (wakeHero.vz = st.vz), seaWake.update(dt, wakeHero, st.friends));
       }
       if (fx && st.collected.length > nKept) {
@@ -1713,7 +1778,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     };
     onView(viewApi);
     const dropHandle = setHandle('__meadow', {
-      st, renderer, scene, cam, parts, view: viewApi,
+      st, renderer, scene, cam, parts, view: viewApi, geki: gekiRig,
       /** My Tree's growth (lab): the stage shown, play a stage change, and the tree's own cost (draws / triangles) */
       get growStage() {
         return grow ? grow.to : homeShown;

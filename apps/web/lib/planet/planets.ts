@@ -8,6 +8,8 @@
  * its names from the table.
  */
 import type { MemberColorId } from './memberColor';
+import type { GekiLook } from '@/lib/gekioshi/config';
+import { JUPITER_GEKI_LOOK } from '@/lib/gekioshi/config';
 
 export const PLANET_IDS = ['jupiter', 'saturn', 'mercury', 'venus', 'pluto', 'mars', 'uranus', 'neptune'] as const;
 export type PlanetId = (typeof PLANET_IDS)[number];
@@ -123,6 +125,8 @@ export type PlanetConfig = {
    * (Jupiter: components/meadow/myTreeGrowth.ts; Mercury's shell house + islet, Pluto's shelves ... later).
    */
   growth: GrowthConfig;
+  /** 激推しモード (design/spec/gekioshi.md; lab `?gekioshi=1`): the transformed hero's look. Missing = the planet has not got the mode yet (Mercury's jelly follows) */
+  gekioshi?: { look: GekiLook };
   /**
    * open for warping (the planet carousel, design/spec/planet-warp.md): true = selectable; false = shown dimmed, not selectable. Only planets with
    * a finished plaza are open now (Jupiter, Mercury). WHEN a planet opens for a user (unlock) is the owner's game design (R-BASE-04): this is a
@@ -164,6 +168,7 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
   jupiter: {
     id: 'jupiter', planetColor: 'wakaba', nameJa: '木星', nameEn: 'Jupiter', kind: 'art', consumedAt: 'tap', kindJa: '絵', magic: 'アート魔法',
     home: { name: 'マイツリー', oshiName: '推しツリー' }, theme: 'jupiter', ui: 'jupiter', rider: { form: 'jupiter', friendKit: 'winged' },
+    gekioshi: { look: JUPITER_GEKI_LOOK },
     // the meadow's trees and their ink cost more than the reef: the friends' draw radius a little shorter (the plaza under 65k)
     friendRadius: 14,
     world: { groundTexDir: JUPITER_TEX, groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, skyDisc: { planet: 'jupiter', ...SKY_DISC } }, caps: CAPS, growth: GROWTH,

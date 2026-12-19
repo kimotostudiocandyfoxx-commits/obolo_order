@@ -15,6 +15,7 @@ import { playSe } from '@/lib/brushui/sound';
 import { loadKept, syncKept } from '@/lib/sky/kept';
 import type { TreeSpot } from '@/lib/meadow/world';
 import { INITIAL, showStep, ticking } from '@/lib/showtime/machine';
+import { createSortQueue } from '@/lib/showtime/sortQueue';
 import { createShowQueue, SOURCE_TAG, type QueueEntry, type SeenMap, type ShowQueue } from '@/lib/showtime/queue';
 import { loadSeen, markSeen, resetSeen } from '@/lib/showtime/seen';
 import { fxOf, showFlags } from '@/lib/showtime/flags';
@@ -66,7 +67,15 @@ function Glyph({ k, px = 26 }: { k: 'close' | 'prev' | 'next' | 'pause' | 'play'
 }
 const roundBtn: React.CSSProperties = { width: 52, height: 52, borderRadius: 99, background: `${PAPER}ee`, border: `2px solid ${INK}22`, boxShadow: '0 3px 0 #d8c8e0', display: 'grid', placeItems: 'center', padding: 0, pointerEvents: 'auto' };
 
+/**
+ * SORTING mode (激推しモード, design/spec/gekioshi.md): Showtime plays exactly `items` (the works one run collected), once each, in order, and waits for the player:
+ * tap = keep (stays collected, next), any swipe = drop (leaves Bluena, next); a for-sale (8 yen) work is wrapped: the card's chip buys it (explicit; `onBuy`), a tap never does.
+ * No auto-advance, no previous, no pause; the sofa stands up when the last work is decided (or the player stands up early: the rest stay in 未整理).
+ */
+export type SortingSpec = { items: ShowItem[]; onKeep: (item: ShowItem) => void; onDrop: (item: ShowItem) => void; onBuy: (item: ShowItem) => void | Promise<void> };
 export type ShowtimeProps = {
+  /** sorting mode (see SortingSpec): replaces the provider's feed */
+  sorting?: SortingSpec;
   trees: TreeSpot[];
   pushed: string[];
   dachi?: ProviderCtx['dachi'];
@@ -87,7 +96,9 @@ export type ShowtimeProps = {
 /** the frame's meta carries the price: a for-sale post flies in its wrapped teaser form (default; the card's first tap unwraps it) */
 const saleOf = (meta: string) => { try { const m = JSON.parse(meta) as { s?: number | null }; return isForSale(m.s) ? saleVariantOf(window.location.search) : false; } catch { return false; } };
 const unwrappedOf = (meta: string, set: Set<string>) => { try { return set.has((JSON.parse(meta) as { id?: string }).id ?? ''); } catch { return false; } };
-export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetProvider(), onExit, onVisit, source = { kind: 'mix' }, seat, homeStage }: ShowtimeProps) {
+export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetProvider(), onExit, onVisit, source = { kind: 'mix' }, seat, homeStage, sorting }: ShowtimeProps) {
+  const sortRef = useRef(sorting);
+  sortRef.current = sorting;
   const flags = useMemo(() => showFlags(window.location.search), []);
   const reduced = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
   const [st, send] = useReducer(showStep, INITIAL);
@@ -205,6 +216,18 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
     if (flags.resetSeen) resetSeen();
     seen.current = loadSeen();
     void (async () => {
+      if (sortRef.current) {
+        // sorting: exactly the run's works, no provider, no freshness filter
+        const sq = createSortQueue(sortRef.current.items);
+        queue.current = sq;
+        send({ type: 'START' });
+        await stage.current?.sit(1500);
+        if (off) return;
+        send({ type: 'ENTERED' });
+        if (!sq.size()) setEmpty(true);
+        else setEntry(sq.current());
+        return;
+      }
       const now = Date.now();
       let pools: ShowPools = await provider.load({ planet: provider.planet, selfId: SELF_ID, now, pushed, dachi, treeFlyers });
       if (flags.noDachi) pools = { ...pools, dachi: [] };
@@ -297,7 +320,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
 
   // keyboard / remote / wheel (input parity): right / left = next / previous, Enter or Space = open the card, Esc = leave; the card handles its own keys
   useKeyNav({
-    onDir: (d) => { if (d === 'right' || d === 'down') (playSe('swipe'), go(1, fast ? 'skip-left' : undefined), showUi()); else if (d === 'left' || d === 'up') (playSe('swipe'), go(-1), showUi()); },
+    onDir: (d) => { if (sortRef.current) { if (d === 'right' || d === 'down') (playSe('swipe'), dropNow('skip-left')); return; } if (d === 'right' || d === 'down') (playSe('swipe'), go(1, fast ? 'skip-left' : undefined), showUi()); else if (d === 'left' || d === 'up') (playSe('swipe'), go(-1), showUi()); },
     onEnter: () => { if (!item || stRef.current.phase === 'entering' || stRef.current.phase === 'exiting') return; if (fast) keepNow(); else if (settled) (send({ type: 'OPEN_CARD' }), setCard(item)); },
     onEsc: () => void leave(),
   }, !card);
@@ -305,7 +328,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
   // the clock: counts only while playing (and only once the picture has arrived)
   useEffect(() => {
     const id = window.setInterval(() => {
-      if (!ticking(stRef.current) || !settled || card) return;
+      if (sortRef.current || !ticking(stRef.current) || !settled || card) return;
       remain.current -= 100;
       if (remain.current <= 0) go(1);
     }, 100);
@@ -347,6 +370,16 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
   function keepNow() {
     if (!item || performance.now() - entryAt.current < 120) return;
     if (isForSale(item.price) && !unwrapped.has(item.id)) return void playSe('cancel');
+    if (sortRef.current) {
+      // sorting: keep it (a bought work stays bought), then the next at once; the last one stands you up
+      sortRef.current.onKeep(item);
+      audio.event({ type: 'keep', id: item.id });
+      playSe('confirm');
+      setKick((k) => ({ n: (k?.n ?? 0) + 1, total: queue.current ? queue.current.size() - queue.current.index() - 1 : 0 }));
+      window.clearTimeout(kickTimer.current);
+      kickTimer.current = window.setTimeout(() => setKick(null), 1300);
+      return advance('keep', { x: 36, y: 42 });
+    }
     const already = keptNow.current.has(item.id) || loadKept().includes(keptKey(item.id));
     let total = 0;
     if (!already) {
@@ -359,6 +392,18 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
     window.clearTimeout(kickTimer.current);
     kickTimer.current = window.setTimeout(() => setKick(null), 1300);
     go(1, 'keep', { x: 36, y: 42 });
+  }
+  /** sorting: the next work, or stand up when that was the last one */
+  function advance(how: ShowOut, keepTo?: { x: number; y: number }) {
+    const q = queue.current as ReturnType<typeof createSortQueue> | null;
+    if (q && q.atEnd()) return void leave();
+    go(1, how, keepTo);
+  }
+  /** sorting: throw the shown work away (it leaves Bluena), then the next */
+  function dropNow(how: ShowOut) {
+    if (!item || performance.now() - entryAt.current < 120) return;
+    sortRef.current?.onDrop(item);
+    advance(how);
   }
   const leave = useCallback(async () => {
     if (stRef.current.phase === 'exiting' || stRef.current.phase === 'idle') return;
@@ -408,8 +453,8 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
     if (Math.abs(dy) > 90 && dy > Math.abs(dx) * 1.2) return void leave();
     if (fast) {
       // fast sorting: any swipe (but down) = not wanted: thrown that way, the next comes at once
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2) return (playSe('swipe'), go(1, dx < 0 ? 'skip-left' : 'skip-right'));
-      if (dy < -70 && -dy > Math.abs(dx) * 1.2) return (playSe('swipe'), go(1, 'skip-up'));
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2) return (playSe('swipe'), sortRef.current ? dropNow(dx < 0 ? 'skip-left' : 'skip-right') : go(1, dx < 0 ? 'skip-left' : 'skip-right'));
+      if (dy < -70 && -dy > Math.abs(dx) * 1.2) return (playSe('swipe'), sortRef.current ? dropNow('skip-up') : go(1, 'skip-up'));
     } else if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2) return (playSe('swipe'), go(dx < 0 ? 1 : -1), showUi());
     if (Math.hypot(dx, dy) > 14) return;
     // fast: a tap on the round picture keeps it (the next comes at once)
@@ -429,6 +474,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
     if (!item || !wrappedNow) return;
     playSe('reward');
     void onPurchase({ id: item.id, price: item.price });
+    if (sortRef.current) void sortRef.current.onBuy(item);
     setUnwrapped((u) => new Set(u).add(item.id));
     remain.current = flags.itemMs;
   };
@@ -545,7 +591,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
           <svg width="40" height="22" viewBox="0 0 44 26" aria-hidden><path d="M6 6l16 13L38 6" fill="none" stroke="#fff6de" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /><path d="M6 6l16 13L38 6" fill="none" stroke="#6b4a2e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity=".6" /></svg>
         </div>
         <button aria-label="とじる" data-testid="show-close" onPointerDown={stop} onPointerUp={stop} onClick={() => void leave()} style={{ ...roundBtn, position: 'absolute', top: 'max(14px, env(safe-area-inset-top))', right: 14, width: B(46), height: B(46), pointerEvents: ui ? 'auto' : 'none' }}><Glyph k="close" px={G(46)} /></button>
-        <div style={ctlRow}>
+        <div style={{ ...ctlRow, display: sorting ? 'none' : ctlRow.display }}>
           {[
             ['prev', () => go(-1)],
             [paused ? 'play' : 'pause', () => send({ type: 'TOGGLE' })],

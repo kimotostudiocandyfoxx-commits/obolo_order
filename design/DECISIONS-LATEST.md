@@ -152,6 +152,16 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 - At launch all fictional demo users / posts are removed; ~15 fixed NPC characters (the owner will provide details later) with their posts only.
 - NPC posts follow the normal 88 h rule and get a new post every 88 h later (AI-generated, later). Details to be provided by the owner; nothing built yet.
 
+## 3d. 激推しモード / super-collect mode: lab prototype (2026-12-19; design/spec/gekioshi.md)
+
+- Owner idea, built as a **lab prototype behind `?gekioshi=1`** (default OFF for everyone), Jupiter first; Mercury's jelly kit follows through the planet's `gekioshi` look block (2026-12-19).
+- Start: **long-press the hero** (key **G** for the keyboard); after 0.5 s the Bati strains, at **3 s** it transforms (a slightly dragon-like butterfly, soft rainbow body); release earlier = cancel (2026-12-19).
+- While it runs: speed x1.15; friends the hero touches or passes within ~6 units are pulled in, one pull = one work. Works go ONLY into the player's own Bluena inbox (未整理) with a run id; they carry
+  `viaGekioshi` and **never count toward oshi-tree collect statistics or any ranking**; trees are never collected. A for-sale (8 yen) work is **never bought automatically**: it waits as pending (2026-12-19).
+- Limits for the prototype: **25 s or 30 works** (`?gekiTime=` / `?gekiMax=`), no cooldown. After it, the player always returns to My Tree's sofa and Showtime sorts exactly this run's works: **tap = keep, swipe = drop**,
+  a pending 8 yen work offers an explicit buy (2026-12-19).
+- **Not decided (owner's game design, later):** how / when the mode unlocks, cooldown, rewards, any ranking (R-BASE-04).
+
 ## 4. Selling (2026-12-19)
 
 - Any planet can sell works. Price: **a flat 8 yen per work**.

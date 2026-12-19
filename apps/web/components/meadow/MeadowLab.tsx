@@ -11,6 +11,8 @@ import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
 import { syncKept } from '@/lib/sky/kept';
 import { MeadowCutin } from './cutin/MeadowCutin';
 import { useUiScale } from '@/lib/meadow/useUiScale';
+import { useGekioshi } from './useGekioshi';
+import { inBluena, loadInbox } from '@/lib/gekioshi/inbox';
 import { MeadowFocus } from './cutin/MeadowFocus';
 import { useKeySteer } from '@/lib/input/parity';
 import { MeadowHint } from './MeadowHint';
@@ -159,6 +161,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
   useKeySteer(inp, !inside && !seated); // arrows / WASD steer the hero (input parity)
   const view = useRef<MeadowView | null>(null);
+  // 激推しモード (design/spec/gekioshi.md; lab ?gekioshi=1, default off): the long press on the hero, the run, the sorting on the sofa
+  const geki = useGekioshi({ enabled: !visiting, st, view, busy: inside || seated, sit, clearSeat: () => setSeatAt(null), uiK });
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '', preview: null as null | { id: number; work: number } });
   const [panel, setPanel] = useState<number | null>(null);
   const [toast, setToast] = useState('');
@@ -209,13 +213,13 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       if (!interiorOld) {
         const dh = Math.hypot(st.x, st.z);
         if (dh > 6 * homeK()) doorArmed.current = true;
-        else if (doorArmed.current && !wantInside.current && dh < 3.8 * homeK() && st.z > 2.4 * homeK() && Math.abs(st.x) < 1.6 * Math.max(0.6, homeK()) && inp.current.hold && inp.current.dz < -0.3) (doorArmed.current = false), goInside(true);
+        else if (doorArmed.current && !wantInside.current && !geki.active() && dh < 3.8 * homeK() && st.z > 2.4 * homeK() && Math.abs(st.x) < 1.6 * Math.max(0.6, homeK()) && inp.current.hold && inp.current.dz < -0.3) (doorArmed.current = false), goInside(true);
       }
       // ... or holding the finger outward at the rim anywhere for a moment
       // with the sky exploration on, keeps go into the trip-wide Bluena list (the count is the same at home and on the islands)
       // (nothing to update while the gallery / Showtime covers the meadow; and only re-render when a shown value changed: this ran 4x/s with a fresh object each time)
       if (wantInside.current || wantSeat.current) return;
-      const next = { n: leave.current ? syncKept(`home-${keptScene}`, st.collected) : st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: debug && s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' };
+      const next = { n: leave.current ? syncKept(`home-${keptScene}`, st.collected) : st.collected.length + (geki.on ? loadInbox().filter(inBluena).length : 0), atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: debug && s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' };
       setHud((p) => (p.n === next.n && p.atGate === next.atGate && p.stats === next.stats && p.preview?.id === next.preview?.id && p.preview?.work === next.preview?.work ? p : next));
       // the little round map
       // the round map: the small one in the HUD, and the big one when it is open (〔ちず〕); sizes scale with the canvas (u)
@@ -279,7 +283,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   }, [st]);
 
   // touch: hold = move toward the finger (screen direction = world direction: the camera never turns); a short tap = pick
-  const down = useRef<{ x: number; y: number; t: number; /** the input's own time (event.timeStamp): a busy frame must not turn a tap into a hold */ ts: number; id: number; steered?: boolean; at?: { kind: string; uid?: number } | null } | null>(null);
+  const down = useRef<{ x: number; y: number; t: number; /** the input's own time (event.timeStamp): a busy frame must not turn a tap into a hold */ ts: number; id: number; steered?: boolean; /** 激推しモード: the press began on the hero */ onHero?: boolean; at?: { kind: string; uid?: number } | null } | null>(null);
   const steer = (x: number, y: number) => {
     const a = view.current?.anchor() ?? { x: window.innerWidth / 2, y: window.innerHeight * 0.62 };
     const dx = x - a.x, dy = y - a.y, l = Math.hypot(dx, dy);
@@ -291,18 +295,22 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     if (down.current && down.current.id !== e.pointerId) return;
     // what the finger went down on (the sofa / a seat sit only when the press both starts and ends on it)
     const at = view.current?.pick(e.clientX, e.clientY);
-    down.current = { x: e.clientX, y: e.clientY, t: performance.now(), ts: e.timeStamp, id: e.pointerId, at: at && (at.kind === 'sofa' || at.kind === 'seat') ? at : null };
+    // (激推しモード: a press that starts ON the hero is the strain; the hero stands still until the finger travels)
+    const onHero = !at && geki.pressDown(e.clientX, e.clientY);
+    down.current = { x: e.clientX, y: e.clientY, t: performance.now(), ts: e.timeStamp, id: e.pointerId, onHero, at: at && (at.kind === 'sofa' || at.kind === 'seat') ? at : null };
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
   };
   const onMove = (e: React.PointerEvent) => {
     const d = down.current;
     if (!d || d.id !== e.pointerId) return;
     // a finger that travelled is steering: its release is never a tap on the furniture, even back where it began
-    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) d.steered = true;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) (d.steered = true), geki.pressEnd();
+    if (d.onHero && !d.steered) return;
     if (performance.now() - d.t > 140 || d.steered) steer(e.clientX, e.clientY);
   };
   // collecting rule: tap = fly there and see the work; tap the same one again (or double-tap) = keep it in Bluena
   const tapFriend = (id: number) => {
+    if (geki.active()) return; // 激推しモード: friends are pulled in by the hero, not tapped
     const now = performance.now();
     const dbl = lastTap.current?.id === id && now - lastTap.current.t < 450;
     lastTap.current = { id, t: now };
@@ -339,9 +347,11 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     const d = down.current;
     if (d && d.id !== e.pointerId) return;
     down.current = null;
+    geki.pressEnd();
     inp.current = { hold: false, dx: 0, dz: 0, amt: 0 };
     // a cancelled touch (the browser took it over) releases the hold but is never a tap
     if (!d || e.type === 'pointercancel') return;
+    if (geki.active()) return; // (a run: no taps on trees, doors, the sofa or friends)
     if (e.timeStamp - d.ts < 260 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) {
       const p = view.current?.pick(e.clientX, e.clientY);
       if (p?.kind === 'friend') tapFriend(p.id);
@@ -360,7 +370,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     // hold without moving the finger still moves (toward where it rests)
     const id = window.setInterval(() => {
       const d = down.current;
-      if (d && performance.now() - d.t > 140 && !inp.current.hold) steer(d.x, d.y);
+      if (d && !(d.onHero && !d.steered) && performance.now() - d.t > 140 && !inp.current.hold) steer(d.x, d.y);
     }, 60);
     return () => window.clearInterval(id);
   }, []);
@@ -575,7 +585,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   return (
     <div data-plaza={vs.at ?? 'me'} data-guest={visiting ? '1' : undefined} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
-      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} geki={geki.runtime ?? undefined} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {geki.overlay}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
@@ -637,6 +648,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       {seated && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 6 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <Showtime
+            sorting={geki.sorting}
             homeStage={homeStage}
             trees={st.trees}
             pushed={pushed.map((p) => p.categoryId)}
@@ -649,6 +661,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
               const sp = seatAt?.spot ?? SOFA_SPOT;
               Object.assign(st, { x: sp.x + Math.sin(sp.yaw) * (seatAt ? 2.6 : 3.4), z: sp.z + Math.cos(sp.yaw) * (seatAt ? 2.6 : 3.4), vx: 0, vz: 0, face: 0 });
               sit(false);
+              geki.sortingOver();
             }}
             onVisit={(key) => { const fx = tapMini(plazaIdOfKey(key), 'gone'); if (fx.note) flash(fx.note); }}
           />

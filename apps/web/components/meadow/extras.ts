@@ -135,6 +135,24 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
         for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; spawn({ x, y: y + h * 0.5, z, from: [x, y + h * 0.5, z], to: [x + Math.cos(a) * 0.8, y + h * 0.5 + 0.3, z + Math.sin(a) * 0.8], delay: 0.55, fly: 0.3, arc: 0.1, hb: true, s: 0.1, a: 1, life: 0.8, flat: false, g: 0, col: new THREE.Color('#ffffff') }); }
       });
     },
+    /** 激推しモード: a brush stroke flying from a friend into the hero (a few stretched dabs on a soft arc along the way; flat paint, no glow) */
+    pull(from: [number, number, number], to: [number, number, number], pal: string[], b: { rx: number; rz: number }) {
+      const dxs = (to[0] - from[0]) * b.rx + (to[2] - from[2]) * b.rz, ang = Math.atan2(to[1] - from[1], dxs || 1e-3);
+      for (let k = 0; k < 4; k++)
+        spawn({ x: from[0], y: from[1], z: from[2], from: [from[0], from[1], from[2]], to: [to[0] + (r() - 0.5) * 0.5, to[1] + (r() - 0.5) * 0.4, to[2] + (r() - 0.5) * 0.5], delay: k * 0.03, fly: 0.26, arc: 0.3 + r() * 0.6, s: 0.5 + r() * 0.3, a: 2.1, rot: ang, life: 0.42, flat: false, g: 0, col: new THREE.Color(pal[(k + ((r() * 7) | 0)) % pal.length]) });
+    },
+    /** 激推しモード: one dab of the rainbow trail behind the transformed hero (a soft flat brush dab that sinks a little) */
+    rainbow(x: number, y: number, z: number, hex: THREE.ColorRepresentation) {
+      spawn({ x: x + (r() - 0.5) * 0.4, y: y + (r() - 0.5) * 0.3, z: z + (r() - 0.5) * 0.4, s: 0.7 + r() * 0.3, a: 1.9, rot: (r() - 0.5) * 0.6, life: 0.55, flat: false, g: 0.25, col: new THREE.Color(hex) });
+    },
+    /** 激推しモード: the transform's burst: a ring of rainbow brush dabs flying out round the hero (flat paint) and tiny white dabs */
+    burst(x: number, y: number, z: number, pal: string[]) {
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2 + r() * 0.2, v = 8 + r() * 4;
+        spawn({ x, y, z, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: (r() - 0.2) * 2.5, s: 0.55 + r() * 0.3, a: 1.9, rot: a, life: 0.7, flat: false, g: 0.6, col: new THREE.Color(pal[k % pal.length]) });
+      }
+      this.sparkle([x, y + 0.6, z], 1.7, 1, 0, 16, 0.04);
+    },
     /** keeping a work in Bluena: an ink splash of pastel dabs bursting up */
     splash(x: number, y: number, z: number) {
       const cols = ['#f7a9c0', '#c9b6f2', '#fff1c2', '#a9d8f0'];

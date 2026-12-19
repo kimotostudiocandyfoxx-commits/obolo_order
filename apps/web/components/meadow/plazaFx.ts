@@ -47,6 +47,12 @@ export function createPlazaFx(fx: BrushFx | null, cam: THREE.Camera, planetId: s
       fx!.vanish(p.x, p.y, p.z, h, palette, basis());
       return true;
     },
+    /** 激推しモード: a brush stroke from a friend into the hero (dropped, like the others, when many dabs are in flight) */
+    playPull(from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }, palette = pal): boolean {
+      if (!ok()) return false;
+      fx!.pull([from.x, from.y, from.z], [to.x, to.y, to.z], palette, basis());
+      return true;
+    },
     inFlight: () => (fx ? fx.live() : 0),
   };
 }
