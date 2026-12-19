@@ -409,3 +409,36 @@ What remains:
 - The work's own title plate.
 
 Frame: `design/style-ac/tripjup/showtime-no-leadin.jpg`.
+
+## 27. The cinematic way in and out (owner 2026-12-19; `?showenter=dive|old`, default dive)
+
+`lib/showtime/dive.ts` (pure, tested), `components/showtime/DiveStrokes.tsx`, MeadowCanvas `view.diveCam`, and the stage's `dive` option.
+
+**In** (tapping the sofa or an oshi seat, or Enter next to it):
+1. **Push (0.65 s).** The plaza camera pushes in to a close camera above and in front of the seat (`handoffPose`). The globe bend's focus slides to the seat. The planet's painted strokes sweep in from the corners and edges: a vignette that leaves the middle open, in Jupiter's warm pastels or Mercury's mint / pearl / coral.
+2. **Hand-off.** Showtime mounts hidden as soon as you tap. Its stage starts at exactly that close camera and reports `ready()` once it has drawn (My Tree / My Island in, at most 2.5 s). The plaza then closes under the strokes; at an oshi seat, the seat's own tree is drawn too so it doesn't vanish.
+3. **Swing (1.25 s).** The stage camera swings round the seat, the short way, above its back. It closes in, then sinks into the seated eye while the field of view opens from the plaza's to the seat's (`divePose`).
+   - The seat and its tree dissolve (dithered alpha) as the eye passes; nothing pops.
+   - The strokes peel away, the blur comes up, and the first work flies in as before.
+
+**Out** (swipe down / Esc / close):
+1. The eye rises out of the seat and pulls back to the hand-off camera (1.0 s) while the strokes sweep in.
+2. The plaza opens under the stage. Once it has drawn, its camera pulls back from the hand-off camera to its framing (0.7 s) as the strokes peel away.
+
+**Behaviour**
+- A tap skips: the push snaps; the swing / rise finish at once (`stage.hurry()`).
+- Reduced motion, or `?showenter=old`: the old wipe.
+- The same path serves your own plaza and a visited plaza (`?plaza=mio` checked).
+- Lab flags: `?diveslow=N` (slow motion for the strips) and `?divestrokes=0` (no strokes, for the continuity check).
+- The stage resets the shared bend uniforms every frame (the plaza lives under it during the hand-off).
+
+**Iterations**
+- **r1:** the strokes covered the whole screen, the hand-off camera was too close, and the orbit circled at cushion height.
+- **r2:** an oval vignette, a further hand-off camera, the swing kept above the seat's back.
+- **r3:** the in + out strips; the exit holds at the hand-off camera until the plaza is ready.
+- **r4:** a continuity check with no strokes; the seat popped off at the bottom of the view.
+- **r5:** the seat dissolves; the seat's own tree is drawn and dissolves.
+
+Strips: `design/style-ac/tripjup/showtime-dive-*.jpg` (phone sofa in, phone sofa in + out r3, iPad Mercury seat in, TV Jupiter seat in, the continuity run without strokes).
+
+In the lab's software GL the hand-off wait and the moves are slowed by the low frame rate: the animations' dt is capped per frame.
