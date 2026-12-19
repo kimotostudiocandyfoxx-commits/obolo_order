@@ -244,6 +244,26 @@ neck shows. Direction: **no neck at all** — cut the head cleanly, close the ho
 - Known minor: e10 keeps a few loose blonde strand bits behind (in the Tripo mesh, present with the old seat too); e04 shows a small
   fold at the chin where the hijab meets the cut; the mesh clamp runs in the lab scene (the job checks the profile rule only).
 
+### 3a.5 Seat, round 5: flat landmark cut, the nape kept, a body-size neck stub (owner 2026-12-19)
+
+Owner on round 4: some faces float, the cut took the nape / back of the head (e02, e03, e04 from behind), hunched heads lost
+shoulder-as-neck wrongly. Round 5 (lab scene `NO_NECK`, seat numbers unchanged: eyes 0.845, nose 0.16):
+- **The cut is flat at the skin chin's level** (0.05 under the jaw mark; for a beard / long chin never lower than `CHIN_IO` 1.45
+  interoculars under the eyes, so e08's thick neck behind the beard goes): nothing of the back of the head or the nape is removed
+  (`napeCut` 0 on all; `grid-cut-slope.jpg`: a slope toward the back removed the nape). Shoulders / garment remnants of hunched
+  heads lie under the chin level and go with it; the face above is never cut or pulled.
+- **Clean edge:** skin triangles straddling the cut are CLIPPED (`clipTris`: new vertices on the cut, uv interpolated) instead of
+  kept or dropped whole — round 4's stair of triangles showed as jagged spikes under d01's nape (`r1-d01-jagged-nape.jpg`).
+- **No floating:** a short neck of the BODY's size (`neckR` 0.042, never the head's own) runs from inside the collar up into the
+  head, painted with the lit chin's own skin texel (`addNeckStub`; picked against no stub / a lower seat in `grid-stub-eye.jpg`).
+  The cap of the cut sits inside the head above it.
+- **Skin reference:** the darkest 35 % of the face samples are left out (glasses frames pulled e12's skin reference dark, so its
+  skin read as not-skin).
+- **QA** (lab info, `seat5/seat-check.md`): `float` (the cut's level over the collar on the final seat, filled by the stub), `napeCut`
+  (0), mesh clearance before / after the lift (≥ 0.004 on all, the stub excluded), seat QA 19 / 19 ok.
+- **Checked:** `final-1..5.jpg` (front / ¾ / side / BACK / TOP / S-tier back / Jupiter / Mercury, all 19 incl. d01 d03 d04 d05),
+  `final-all-planet-bodies.jpg`, `final-RMS.jpg` (R, M, S identical). No paid step.
+
 ## 4. Storage, caching, versioning
 
 - Media: new `MediaKind` `head3d` (key `head3d/<shard>/<userId>/<version>/<tier>.glb|webp`), mime `model/gltf-binary` added to
