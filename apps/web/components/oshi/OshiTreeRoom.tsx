@@ -1,5 +1,6 @@
 'use client';
 
+import { DAY_WASH, cineMs, washAnim } from '@/components/transition/exitFx';
 import { BluenaMark } from '@/components/bluena/BluenaMark';
 import { useKeyNav } from '@/lib/input/parity';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -57,7 +58,7 @@ export type OshiTreeProps = {
 };
 
 /** the skylight exit's length (roomScene exitWindow; lab ?cinems= stretches both for frame captures) */
-const CINE_MS = (typeof window !== 'undefined' && Number(new URLSearchParams(window.location.search).get('cinems'))) || 1450;
+const CINE_MS = cineMs();
 
 export function OshiTreeRoom({ treeId, crown, pushed, onPush, onExit, member = 'p2', posts: given, select = bestAndRotating }: OshiTreeProps) {
   const now = useMemo(() => Date.now(), []);
@@ -307,7 +308,7 @@ export function OshiTreeRoom({ treeId, crown, pushed, onPush, onExit, member = '
           data-testid="oshi-window-exit"
         >
           {/* the daylight the camera flies into (painted sky wash, no glow); it covers the last third, then the scene wipe takes over */}
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#8fc3f2 0%,#cfe2f6 55%,#fde6c8 100%)', opacity: 0, animation: cine === 'fade' ? 'or-day .25s ease-out both' : `or-day ${CINE_MS * 0.34}ms ${CINE_MS * 0.66}ms ease-in both` }} />
+          <div style={{ position: 'absolute', inset: 0, background: DAY_WASH, opacity: 0, animation: cine === 'fade' ? 'or-day .25s ease-out both' : washAnim('or-day', CINE_MS) }} />
         </div>
       )}
 

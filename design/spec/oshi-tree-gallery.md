@@ -144,3 +144,26 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
 - **Reduced motion:** a short crossfade.
 - **Lab:** `?wipeslow=N` slows the strokes and the camera together for captures.
 - **Frames:** `design/style-ac/tripjup/door-dive.jpg` (Jupiter phone and iPad, Mercury phone, My Tree; in, inside, out).
+
+## The window exit, repainted and re-timed (2026-12-19)
+
+Owner: the top-floor window "pops open" and "looks like a cheap picture". `?exitfx=new` (default) | `old` (the 1.45 s glide + ink wipe).
+
+- **Art** (`components/interior/skylightHi.ts`): the window is repainted at 1.6x (2048 px) as a made object.
+  - Jupiter: a honey-wood ring with a real inner bevel (lip shaded top-left, lit bottom-right), brass hinge straps, an ivy vine with drawn leaves and blossoms, soft ink edges. The sashes are leaded glass (diamond panes in faint tints, grey cames, flat painted reflections) in bevelled frames, with brass knuckles. A turn latch is its own quad.
+  - Mercury: brass porthole sashes, clamp dogs, a scalloped shell rim.
+  - One extra small transparent mesh (1 draw): the contact shadow on the ceiling, flat light shafts, and 14 drifting leaves / petals.
+- **Motion** (`roomScene` cine, 2.15 s):
+  1. Glide up in a small arc and settle in front of the window.
+  2. The latch nudges back, then turns a quarter up (a little overshoot).
+  3. The sashes twitch, then swing **into** the room on their hinges (ease-out + overshoot).
+  4. The shafts fall in and leaves drift in.
+  5. A soft push through the opening to the painted sky; the daylight wash takes the last fifth.
+  6. The player waits low-left while the latch turns, then flies ahead out of the window.
+- **Hand-off** (`components/transition/WindowHandoff.tsx`): starts on the same daylight paint (no visible cut). Paper strokes in the planet's light colours gather at the screen edges only. The plaza mounts with its camera just above the crown (or shell) looking into the sky (`view.dive(..., 'crown')`), then pulls back and down onto the usual view of the door as the daylight thins and the edge strokes lift from the inside out.
+- **Reduced motion:** a short daylight cross fade, no crown flourish.
+- **Lab:** `?cinems=` stretches the cine, `?wipeslow=` the hand-off.
+- **Frames:** `design/style-ac/tripjup/window-exit.jpg`, three rows:
+  1. Jupiter oshi room, iPad.
+  2. Mercury My Island, phone.
+  3. Jupiter My Tree hand-off, phone.

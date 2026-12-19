@@ -1,5 +1,6 @@
 'use client';
 
+import { DAY_WASH, cineMs, washAnim } from '@/components/transition/exitFx';
 import { BluenaMark } from '@/components/bluena/BluenaMark';
 import { useKeyNav } from '@/lib/input/parity';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
@@ -81,7 +82,7 @@ const OPS = RINGS
     };
 
 /** the skylight exit's length (roomScene exitWindow; lab ?cinems= stretches both) */
-const CINE_MS = (typeof window !== 'undefined' && Number(new URLSearchParams(window.location.search).get('cinems'))) || 1450;
+const CINE_MS = cineMs();
 
 export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { visitKey?: string | null; member?: string; /** how it was left: the door (default; the door dive) or the top-floor window (its own cinematic, then the scene wipe) */ onExit: (via?: 'door' | 'window') => void; /** a visited plaza's owner (visit-plaza.md): the author name on their works */ ownerName?: string }) {
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
@@ -658,7 +659,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
       <div ref={host} data-keep style={{ position: 'absolute', inset: 0 }} />
       {cine && (
         <div data-keep style={{ position: 'absolute', inset: 0, zIndex: 40 }} onPointerDown={(e) => (e.stopPropagation(), skipCine.current ? skipCine.current() : leave('window'))} data-testid="interior-window-exit">
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#8fc3f2 0%,#cfe2f6 55%,#fde6c8 100%)', opacity: 0, animation: cine === 'fade' ? 'ir-day .25s ease-out both' : `ir-day ${CINE_MS * 0.34}ms ${CINE_MS * 0.66}ms ease-in both` }} />
+          <div style={{ position: 'absolute', inset: 0, background: DAY_WASH, opacity: 0, animation: cine === 'fade' ? 'ir-day .25s ease-out both' : washAnim('ir-day', CINE_MS) }} />
         </div>
       )}
 
