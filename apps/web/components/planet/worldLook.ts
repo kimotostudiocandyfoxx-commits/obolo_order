@@ -3,7 +3,7 @@ import { jupiterTex } from '@/components/meadow/look';
 import { planetTexOr } from '@/components/sky/skyPaint';
 import { currentPlanet } from '@/lib/planet/current';
 import { canvasTex } from '@/components/meadow/look';
-import { paintDisc } from '@/components/planet/warp/discPaint';
+import { iconStyle, paintDisc, waterIconUrl } from '@/components/planet/warp/discPaint';
 
 /**
  * PlanetKit, the three.js side of a planet's world look (lib/planet/planets.ts WorldLook). Jupiter: exactly the painted look as before
@@ -18,7 +18,21 @@ export function planetDiscTex(opts: { styleable?: boolean } = {}): THREE.Texture
   const id = currentPlanet().world.skyDisc.planet;
   // the stylised member-colour planet (components/planet/warp/discPaint.ts, owner 12/19); ?skypaint=old = Jupiter's earlier banded disc
   const old = id === 'jupiter' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('skypaint') === 'old';
-  const own = old ? jupiterTex : () => canvasTex(256, 256, (g) => paintDisc(g, id));
+  const own = old
+    ? jupiterTex
+    : iconStyle() === 'water'
+      ? () => {
+          // the watercolour sprite (the warp icons' art) drawn into the disc's own canvas once it loads: the same texture, no new draw;
+          // if it cannot load, the procedural disc is painted instead
+          const t = canvasTex(256, 256, () => {});
+          const c = t.image as HTMLCanvasElement;
+          const img = new Image();
+          img.onload = () => { const g = c.getContext('2d')!; g.clearRect(0, 0, 256, 256); g.drawImage(img, 0, 0, 256, 256); t.needsUpdate = true; };
+          img.onerror = () => { paintDisc(c.getContext('2d')!, id, 'clean'); t.needsUpdate = true; };
+          img.src = waterIconUrl(id, 256);
+          return t;
+        }
+      : () => canvasTex(256, 256, (g) => paintDisc(g, id));
   return opts.styleable ? planetTexOr(own) : own();
 }
 /** the disc material's colour: white (as painted) or the planet's tint */

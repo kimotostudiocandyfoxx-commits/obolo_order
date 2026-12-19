@@ -44,6 +44,8 @@ import { escortActive, runEscort, setEscortTarget, visitFxOf, type Box } from '@
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { planetTheme } from '@/lib/planet/current';
 import { rendererOf, sceneReady } from '@/components/sky/SkyWipe';
+import { DIVE, diveModeOf, diveSlowOf, handoffPose, type Pose } from '@/lib/showtime/dive';
+import { DIVE_PALETTES, DiveStrokes } from '@/components/showtime/DiveStrokes';
 import { exploreOn } from '@/lib/planet/current';
 
 /**
@@ -132,7 +134,50 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const [seated, setSeated] = useState(() => showOn && q.get('start') === 'showtime');
   const wantSeat = useRef(seated);
   const [seatWipe, setSeatWipe] = useState(0);
-  const sit = (v: boolean) => { wantSeat.current = v; setSeatWipe((r) => r + 1); };
+  // the cinematic way in / out (lib/showtime/dive.ts, ?showenter=dive|old; reduced motion = the old cross fade wipe): the plaza camera pushes
+  // in on the seat with painted strokes round the edges, the stage takes over at that camera and swings down into the seat; out = reverse
+  const diveMode = useMemo(() => diveModeOf(window.location.search, !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
+  const diveSlow = useMemo(() => diveSlowOf(window.location.search), []);
+  const [diving, setDiving] = useState<null | { pose: Pose; revealed: boolean }>(null);
+  const [strokes, setStrokes] = useState<{ run: number; phase: 'in' | 'out' | 'idle' }>({ run: 0, phase: 'idle' });
+  const pushEnd = useRef(0);
+  const sit = (v: boolean, spot?: SeatSpot) => {
+    if (v && diveMode === 'dive' && !diving) {
+      const pose = handoffPose(spot ?? SOFA_SPOT, spot ? 'seat' : 'sofa', view.current?.camFov?.() ?? 38);
+      wantSeat.current = true;
+      setDiving({ pose, revealed: false });
+      setStrokes((k) => ({ run: k.run + 1, phase: 'in' }));
+      view.current?.diveCam?.(pose, DIVE.push * diveSlow, 'to');
+      pushEnd.current = performance.now() + DIVE.push * diveSlow;
+      return;
+    }
+    wantSeat.current = v;
+    setSeatWipe((r) => r + 1);
+  };
+  /** the stage has drawn at the hand-off camera: once the push-in is done, the plaza closes and the stage swings into the seat */
+  const onDiveReady = () => {
+    window.setTimeout(() => {
+      setSeated(true);
+      setDiving((d) => d && { ...d, revealed: true });
+      window.setTimeout(() => setStrokes((k) => ({ ...k, phase: 'out' })), 120 * diveSlow);
+    }, Math.max(0, pushEnd.current - performance.now()));
+  };
+  /** the eye is back at the hand-off camera: open the plaza under the stage, then pull its camera back while the strokes peel */
+  const onDiveExit = () => {
+    const pose = diving?.pose;
+    const since = rendererOf('meadow');
+    wantSeat.current = false;
+    setSeated(false);
+    const t0 = performance.now();
+    const poll = () => {
+      if (!sceneReady('meadow', since) && performance.now() - t0 < 6000) return void window.setTimeout(poll, 40);
+      if (pose) view.current?.diveCam?.(pose, DIVE.pull * diveSlow, 'from');
+      setDiving(null);
+      setSeatAt(null);
+      window.setTimeout(() => setStrokes((k) => ({ ...k, phase: 'out' })), 60);
+    };
+    window.setTimeout(poll, 60);
+  };
   // the oshi tree seats (components/showtime/seat.ts): sitting plays ONLY that tree's posts; a tree with no posts <= 88 h shows a calm note instead
   const [seatAt, setSeatAt] = useState<null | { spot: SeatSpot; source: ShowSourceSpec }>(null);
   const [seatEmpty, setSeatEmpty] = useState<string | null>(null);
@@ -161,7 +206,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
   const keptScene = useMemo(() => Date.now().toString(36), [st]);
   const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
-  useKeySteer(inp, !inside && !seated); // arrows / WASD steer the hero (input parity)
+  useKeySteer(inp, !inside && !seated && !diving); // arrows / WASD steer the hero (input parity)
   const view = useRef<MeadowView | null>(null);
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '', preview: null as null | { id: number; work: number } });
   const [panel, setPanel] = useState<number | null>(null);
@@ -291,6 +336,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     inp.current = { hold: true, dx: dx / l, dz: dy / l, amt: Math.min(1, l / 110) };
   };
   const onDown = (e: React.PointerEvent) => {
+    // (the cinematic Showtime entry running: a tap snaps the push-in, nothing else)
+    if (diving) return void (diving.revealed || (view.current?.diveCam?.(diving.pose, 1, "to"), (pushEnd.current = performance.now())));
     // one finger steers: a second finger while one is down is ignored (it used to take over and end the first one's hold)
     if (down.current && down.current.id !== e.pointerId) return;
     // what the finger went down on (the sofa / a seat sit only when the press both starts and ends on it)
@@ -393,7 +440,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       return;
     }
     setSeatAt({ spot: seatSpotOf(t), source });
-    sit(true);
+    sit(true, seatSpotOf(t));
   }
   const seatNear = () => {
     if (!showOn) return false;
@@ -655,8 +702,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       {tapMode !== 'off' && <MeadowTapCard st={st} view={view} hidden={cutOn} onPending={setPending} miniOf={miniOf} onVisit={tapMini} />}
       {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{oshi ? <OshiTreeRoom treeId={oshi.treeId} word={oshi.word} crown={oshi.crown} pushed={pushed.some((x) => x.categoryId === oshi.treeId)} onPush={() => pushTree(oshi.treeId)} member={q.get('member') ?? 'p2'} onExit={() => { Object.assign(st, { x: oshi.x, z: oshi.z + 4.5, vx: 0, vz: 0 }); goInside(false); }} /> : interiorOld ? <TripGallery title={guest ? `${guest.displayName}の${currentPlanet().home.name}のなか` : `${currentPlanet().home.name}のなか`} works={oldWorks(member)} big={false} bg={galleryBg()} onExit={() => goInside(false)} /> : <InteriorRoom key={guest?.userId ?? 'me'} visitKey={guest ? plazaOwnerKey(guest.userId, guest.worksCount) : null} ownerName={guest?.displayName} member={q.get('member') ?? 'p2'} onExit={() => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false); }} />}</div> : null}
       <InkWipe run={wipeRun} onCovered={() => (setInside(wantInside.current), !wantInside.current && setOshi(null))} colors={interiorOld ? undefined : WIPE_GOLD} />
-      {seated && (
-        <div style={{ position: 'absolute', inset: 0, zIndex: 6 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+      {(seated || diving) && (
+        <div style={{ position: 'absolute', inset: 0, zIndex: 6, opacity: diving && !diving.revealed ? 0 : 1, pointerEvents: diving && !diving.revealed ? 'none' : undefined }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <Showtime
             homeStage={homeStage}
             trees={st.trees}
@@ -669,12 +716,18 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
               // stand up where you sat: in front of the sofa, or in front of the tree seat
               const sp = seatAt?.spot ?? SOFA_SPOT;
               Object.assign(st, { x: sp.x + Math.sin(sp.yaw) * (seatAt ? 2.6 : 3.4), z: sp.z + Math.cos(sp.yaw) * (seatAt ? 2.6 : 3.4), vx: 0, vz: 0, face: 0 });
-              sit(false);
+              if (diving) onDiveExit();
+              else sit(false);
             }}
+            dive={diving?.pose}
+            revealed={!diving || diving.revealed}
+            onReady={onDiveReady}
+            onLeaving={() => setStrokes((k) => ({ run: k.run + 1, phase: 'in' }))}
             onVisit={(key) => { const fx = tapMini(plazaIdOfKey(key), 'gone'); if (fx.note) flash(fx.note); }}
           />
         </div>
       )}
+      {diveMode === 'dive' && q.get('divestrokes') !== '0' && <DiveStrokes run={strokes.run} phase={strokes.phase} palette={DIVE_PALETTES[currentPlanet().id] ?? DIVE_PALETTES.jupiter} slow={diveSlow} />}
       <InkWipe run={seatWipe} onCovered={() => (setSeated(wantSeat.current), !wantSeat.current && setSeatAt(null))} colors={WIPE_LILAC} />
       {/* flying to someone's plaza and back: the Van Gogh wipe holds until the new plaza has drawn its first frames (max 2.6 s) */}
       <InkWipe run={visitWipe} onCovered={onVisitCovered} ready={() => sceneReady('meadow', coverFrom.current)} colors={WIPE_VISIT} />

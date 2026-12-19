@@ -69,6 +69,13 @@ export type MeadowView = {
   frames: () => { id: number; who: number; x: number; y: number; d: number; /** the friend's head (screen centre + radius): the frame flies just behind it, the head hides part of it */ hx: number; hy: number; hr: number; /** the friend's centre y and height (px), for the frame positions */ cy: number; h: number; /** the ground point under the friend (screen y) */ gy: number }[];
   obstacles: () => { hero: { x: number; y: number; w: number; h: number }; friends: { id: number; x: number; y: number; w: number; h: number }[] };
   stats: () => { calls: number; tris: number; fps: number; fpsMin: number; dpr: number; tier: number; cpuMs: number; subMs: number; f3d: number };
+  /**
+   * the cinematic Showtime entry / exit (lib/showtime/dive.ts): 'to' pushes the camera from its framing to `pose` over ms and holds there;
+   * 'from' starts at `pose` and returns to the framing; null cancels. The globe bend's focus follows to the pose's look point (the stage's).
+   */
+  diveCam?: (pose: { pos: [number, number, number]; look: [number, number, number]; fov: number } | null, ms: number, dir: 'to' | 'from') => void;
+  /** the camera's current vertical fov (deg) */
+  camFov?: () => number;
   /** ?brush=1: a tap ripple at this screen point */
   fx: (x: number, y: number) => void;
   /** the friend as a small bust (the planet's S kit + their head, front 3/4, fixed expression), a transparent image URL for the DOM; null until baked (visit-plaza.md) */
@@ -1123,6 +1130,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       }
       if (soarK >= 1 && !soarFired) (soarFired = true), soarCb.current?.(soarDir);
     };
+    let dive: { pose: { pos: [number, number, number]; look: [number, number, number]; fov: number }; t0: number; ms: number; dir: 'to' | 'from'; fov0: number } | null = null;
+    const diveQ = new THREE.Quaternion(), diveP = new THREE.Vector3();
     const loop = () => {
       raf = requestAnimationFrame(loop);
       if (pausedRef.current) return void (last = performance.now());
@@ -1168,6 +1177,22 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       if (island?.arrive && scene.fog instanceof THREE.Fog) (scene.fog.near = 70 * (1 + 2.4 * arr)), (scene.fog.far = 190 * (1 + 2.4 * arr));
       camLook.set(fX, lT, fZ);
       cam.lookAt(camLook);
+      // the cinematic Showtime entry / exit: blend from the framing to the hand-off camera (and the bend focus to the seat)
+      if (dive) {
+        const u = Math.min(1, (performance.now() - dive.t0) / dive.ms);
+        const e0 = dive.dir === 'to' ? u : 1 - u;
+        const k = e0 < 0.5 ? 4 * e0 * e0 * e0 : 1 - Math.pow(-2 * e0 + 2, 3) / 2;
+        diveQ.copy(cam.quaternion);
+        diveP.copy(cam.position);
+        cam.position.set(...dive.pose.pos);
+        cam.lookAt(dive.pose.look[0], dive.pose.look[1], dive.pose.look[2]);
+        cam.position.lerpVectors(diveP, v3.set(...dive.pose.pos), k);
+        cam.quaternion.slerpQuaternions(diveQ, cam.quaternion.clone(), k);
+        const fv = dive.fov0 + (dive.pose.fov - dive.fov0) * k;
+        if (Math.abs(cam.fov - fv) > 1e-3) (cam.fov = fv), cam.updateProjectionMatrix();
+        BEND.uFocus.value.set(fX + (dive.pose.look[0] - fX) * k, fZ + (dive.pose.look[2] - fZ) * k);
+        if (dive.dir === 'from' && u >= 1) ((cam.fov = dive.fov0), cam.updateProjectionMatrix(), (dive = null));
+      }
       sky.position.copy(cam.position);
       {
         const W = el.clientWidth, H = el.clientHeight;
@@ -1643,6 +1668,10 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       setHero(v) {
         player.visible = v;
       },
+      diveCam(pose, ms, dir) {
+        dive = pose ? { pose, t0: performance.now(), ms: Math.max(1, ms), dir, fov0: dive?.fov0 ?? cam.fov } : null;
+      },
+      camFov: () => (dive ? dive.fov0 : cam.fov),
       headCard(who) {
         const k = ((who % FRIEND_MEMBERS.length) + FRIEND_MEMBERS.length) % FRIEND_MEMBERS.length;
         const key = `${currentPlanet().id}:${k}`;

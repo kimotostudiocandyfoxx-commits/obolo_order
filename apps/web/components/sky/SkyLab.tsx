@@ -1,5 +1,6 @@
 'use client';
 
+import { skyHomeName } from '@/lib/planet/plazas';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MeadowLab } from '@/components/meadow/MeadowLab';
 import { playSe } from '@/lib/brushui/sound';
@@ -233,7 +234,7 @@ export function SkyLab() {
       let nIsl = 0;
       for (const p of pins) {
         if (p.on || (p.id !== 'home' && nIsl >= 2)) continue;
-        const label = p.id === 'home' ? 'ホーム' : identityOf(p.id)?.word ?? '';
+        const label = p.id === 'home' ? homeName : identityOf(p.id)?.word ?? '';
         const w = ((label.length + (visited.has(p.id) ? 1 : 0)) * 11 + 30) * hs, h = 30 * hs;
         const sideways = Math.abs(p.x - cx) >= W / 2 - m * hs - 1;
         let ok: (typeof pins)[number] | null = null;
@@ -273,7 +274,8 @@ export function SkyLab() {
       else if (flyTo(skySt, id)) flash(`${word(id)}へ飛ぶよ`);
     }
   });
-  const word = (id: string) => (id === 'home' ? 'マイホーム' : `${identityOf(id)?.word ?? ''}の島`);
+  const homeName = skyHomeName(currentPlanet().id);
+  const word = (id: string) => (id === 'home' ? homeName : `${identityOf(id)?.word ?? ''}の島`);
   const pushedIslands = useMemo(() => new Set(ring.filter((t) => t.subId && ISLAND_BY_ID.has(t.categoryId)).map((t) => t.categoryId)), [ring]);
 
   return (
@@ -289,13 +291,13 @@ export function SkyLab() {
             {!skyHud.over && skyHud.nearest && <div style={{ ...token, fontSize: 12 }} data-banner>{skyHud.nearest.dir}に{skyHud.nearest.word}</div>}
           </div>
           <div style={{ position: 'absolute', right: 14, top: TOP, display: 'flex', flexDirection: 'column', gap: 10, transform: `scale(${hs})`, transformOrigin: '100% 0' }}>
-            <button aria-label="おうち" data-token="home" onPointerDown={stop} onClick={() => skySt && (skySt.over === 'home' ? land('home') : (flyTo(skySt, 'home', true), flash('マイホームへ帰るよ')))} style={{ ...round, width: 46, height: 46 }}><Icon k="home" /></button>
+            <button aria-label="おうち" data-token="home" onPointerDown={stop} onClick={() => skySt && (skySt.over === 'home' ? land('home') : (flyTo(skySt, 'home', true), flash(`${homeName}へ帰るよ`)))} style={{ ...round, width: 46, height: 46 }}><Icon k="home" /></button>
             <button aria-label="ちず" data-token="map" onPointerDown={stop} onClick={() => setMap(true)} style={{ ...round, width: 46, height: 46 }}><Icon k="map" /></button>
           </div>
           {/* edge pointers to the islands off the screen */}
           {skyHud.pins.filter((p) => !p.on && !skyHud.over).map((p) => (
             <div key={p.id} onPointerDown={(e) => { e.stopPropagation(); if (skySt && flyTo(skySt, p.id)) flash(`${word(p.id)}へ飛ぶよ`); }} style={{ position: 'absolute', left: p.x, top: p.y, transform: `translate(-50%,-50%) scale(${hs})`, display: 'flex', alignItems: 'center', gap: 2, padding: 8, cursor: 'pointer' }} data-pin={p.id}>
-              <div style={{ ...token, fontSize: 11, padding: '4px 8px', opacity: visited.has(p.id) || p.id === 'home' ? 0.95 : 0.8, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 3 }}>{p.id === 'home' ? (<><Icon k="home" size={13} />ホーム</>) : identityOf(p.id)?.word}{visited.has(p.id) && <svg width="10" height="9" viewBox="0 0 12 10" aria-label="行った"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="#4f9a4a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}</div>
+              <div style={{ ...token, fontSize: 11, padding: '4px 8px', opacity: visited.has(p.id) || p.id === 'home' ? 0.95 : 0.8, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 3 }}>{p.id === 'home' ? (<><Icon k="home" size={13} />{homeName}</>) : identityOf(p.id)?.word}{visited.has(p.id) && <svg width="10" height="9" viewBox="0 0 12 10" aria-label="行った"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="#4f9a4a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}</div>
               <svg width="16" height="16" viewBox="0 0 16 16" style={{ transform: `rotate(${p.a}rad)`, position: 'absolute', left: '50%', top: '50%', marginLeft: Math.cos(p.a) * 34 - 8, marginTop: Math.sin(p.a) * 20 - 8 }} aria-hidden><path d="M3 3l10 5-10 5 3-5z" fill={INK} /></svg>
             </div>
           ))}
