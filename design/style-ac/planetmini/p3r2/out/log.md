@@ -14,3 +14,9 @@
 - 2026-12-19T11:41 plu-d: skipped (cap ¥150)
 - 2026-12-19T11:41 plu-e: skipped (cap ¥150)
 - 2026-12-19T11:41 run total: $1.1283 (about ¥174.9)
+- 2026-12-19T11:47 plu-a [openai:gpt-image@2.5-sunburst]: ok, $0.1912 (¥29.64; picture $0.1912), 84 s
+- 2026-12-19T11:48 plu-b [openai:gpt-image@2.5-sunburst]: ok, $0.1912 (¥29.64; picture $0.1912), 84 s
+- 2026-12-19T11:48 plu-c: skipped (cap ¥35)
+- 2026-12-19T11:48 plu-d: skipped (cap ¥35)
+- 2026-12-19T11:48 plu-e: skipped (cap ¥35)
+- 2026-12-19T11:48 run total: $0.3825 (about ¥59.3)
