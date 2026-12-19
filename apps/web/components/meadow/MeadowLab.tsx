@@ -531,7 +531,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
         <canvas ref={map} width={Math.round(124 * uiK)} height={Math.round(124 * uiK)} style={{ width: 62 * uiK, height: 62 * uiK }} />
       </div>
       {/* right edge under the map: small round tokens (home, map) — kept out of the thumb zone at the bottom (client R113) */}
-      <div style={{ position: 'absolute', right: 14, top: `calc(max(10px, env(safe-area-inset-top)) + ${84 * uiK}px)`, display: 'flex', flexDirection: 'column', gap: 10 * uiK }}>
+      {/* (hidden while seated: Showtime covers the plaza and has its own controls there) */}
+      <div style={{ position: 'absolute', right: 14, top: `calc(max(10px, env(safe-area-inset-top)) + ${84 * uiK}px)`, display: 'flex', flexDirection: 'column', gap: 10 * uiK, visibility: seated ? 'hidden' : undefined }}>
         <button aria-label="おうち" onPointerDown={(e) => e.stopPropagation()} onClick={() => (visiting ? goHome() : flash('おうちにもどるよ（試作）'))} style={{ ...round, width: 42 * uiK, height: 42 * uiK }}><Icon k="home" size={24 * uiK} /></button>
         <button aria-label="ちず" onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('ちず（試作）')} style={{ ...round, width: 42 * uiK, height: 42 * uiK }}><Icon k="map" size={24 * uiK} /></button>
       </div>

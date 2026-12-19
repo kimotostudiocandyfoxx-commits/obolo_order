@@ -177,6 +177,17 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
         el.style.opacity = String(p.alpha);
         el.style.transform = `translate(${p.x - box.w / 2}px, ${p.y - D0 * FRAME_GEO.ring.cy}px) rotate(${-p.rot}rad) scale(${k})`;
       }
+      // the DOM pieces the creator rider's face must stay clear of (the title plate, the for-sale 8 disc), for the stage's layout
+      for (const p of ps) {
+        const el = frameEls.current[p.slot];
+        const rects: { x: number; y: number; w: number; h: number }[] = [];
+        if (el && p.visible && p.alpha > 0.01)
+          for (const q of el.querySelectorAll('[data-testid=winged-frame-plate], [data-testid=sale-eight]')) {
+            const r = q.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) rects.push({ x: r.left, y: r.top, w: r.width, h: r.height });
+          }
+        stage.current?.setKeepOut(p.slot, rects);
+      }
       setFrameSrc((cur) => (ps.length && ps.some((p, i) => p.image !== cur[i]?.image || p.title !== cur[i]?.title || p.meta !== cur[i]?.meta) ? ps.map((p) => ({ image: p.image, title: p.title, meta: p.meta })) : cur));
     };
     loop();

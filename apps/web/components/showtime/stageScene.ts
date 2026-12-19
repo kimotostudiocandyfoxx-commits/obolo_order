@@ -19,6 +19,9 @@ import { showtimeThemeOf } from '@/lib/showtime/theme';
 import { currentPlanet } from '@/lib/planet/current';
 import { createFriendKits, loadHead, type KitDraw } from '@/lib/trip3d/friendKits';
 import { FLAGS } from '@/components/meadow/extras';
+import { faceBox, placeRider, type Rect } from '@/lib/showtime/riderLayout';
+/** the figure's height (base to the top of the head) against the ring's outer radius on screen (measured: kit S 1.7, rig R 1.65) */
+const RIDER_H = 1.75;
 /** the lab's member looks of the creators (the meadow friends' six), in the order of Showtime's authorMember */
 const RIDER_MEMBERS = ['p1', 'p7', 's03p', 's06', 's13', 'hijab'];
 /** the creator figure's scale in world units per figure unit (the frame's ring radius R = 1.3) */
@@ -54,6 +57,10 @@ export type StageApi = {
   clear(): Promise<void>;
   /** each slot's screen pose (for the DOM frame); empty when the frames are drawn in 3D */
   framePoses(): FramePose[];
+  /** the DOM layer's keep-outs for a slot's rider (CSS px: the title plate, the for-sale 8 disc), from Showtime each frame */
+  setKeepOut(slot: number, rects: Rect[]): void;
+  /** the rider layout this frame (the screens matrix checks that no face is covered) */
+  riderLayout(): { slot: number; face: Rect; covered: number }[];
   /** the resting picture's screen circle as a rect (CSS px) or null */
   frameRect(): ScreenRect | null;
   preload(image: string): void;
@@ -99,6 +106,8 @@ type Slot = {
   phase: number;
   /** the creator rider's base (world) this frame, or null */
   rbase: THREE.Vector3 | null;
+  /** the rider's screen offset from its preferred spot (px, eased), so its face stays clear of the plate / ring / 8 disc */
+  roff: { x: number; y: number; s: number } | null;
   /** rider timing (owner policy: never wait): when the post was given to the slot, when its first figure showed, when the rich one took over */
   shownAt: number;
   firstAt: number | null;
@@ -397,7 +406,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     f.group.visible = false;
     // DOM frames: the group still flies (its pose is read by framePoses) but is never drawn
     if (!o.domFrames) front.add(f.group);
-    return { f, g: f.group, wings: f.wings, tex: null, fx: 'left', image: '', title: '', meta: '', rbase: null, shownAt: 0, firstAt: null, rigAt: null, rigOwner: null, warm: false, leaving: false, alpha: 1, rot: 0, flapA: 0.4, flapHz: 2, idle: 0, phase: 0 };
+    return { f, g: f.group, wings: f.wings, tex: null, fx: 'left', image: '', title: '', meta: '', rbase: null, roff: null, shownAt: 0, firstAt: null, rigAt: null, rigOwner: null, warm: false, leaving: false, alpha: 1, rot: 0, flapA: 0.4, flapHz: 2, idle: 0, phase: 0 };
   };
   const slots = [mkSlot(), mkSlot()];
   let cur: Slot | null = null;
@@ -734,7 +743,7 @@ void main(){
   const finishAll = () => {
     for (const a of [...anims]) (a.step(1), anims.delete(a), a.done());
   };
-  const tmp = new THREE.Vector3();
+  const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
   const bez = (out: THREE.Vector3, a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, e: number) => out.copy(a).multiplyScalar((1 - e) * (1 - e)).addScaledVector(b, 2 * e * (1 - e)).addScaledVector(c, e * e);
   const startOf = (fx: ShowFx) => {
     const { R: r, U, A } = rest, d = rest.d;
@@ -889,6 +898,7 @@ void main(){
     uTime.value = t;
     // the creators beside their frames (live 3D; they arrive, float and leave with the frame, turned a little toward it)
     if (o.rider3d) {
+      layout.length = 0;
       const list: KitDraw[] = [];
       const shown = new Set<string>();
       for (const sl of slots) {
@@ -902,9 +912,27 @@ void main(){
         // below the frame's lower left (clear of the DOM frame's wings and plate, which draw over the canvas); the base of the figure
         tmp.copy(sl.g.position).addScaledVector(rest.R, -RING_OUT * 0.62 * k).addScaledVector(rest.U, -RING_OUT * 2.45 * k).addScaledVector(rest.A, -0.02 * rest.d);
         {
-          // keep the figure and its name chip on screen (a big frame on a tablet would push it past the bottom edge)
-          const v = tmp.clone().project(cam);
-          if (v.y < -0.8) tmp.addScaledVector(rest.U, (-0.8 - v.y) * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.distanceTo(tmp));
+          // screen-space layout (owner 12/19: the face is never hidden): keep the face box clear of the ring, the title plate and the
+          // for-sale 8 disc, and the face and the name chip on screen (lib/showtime/riderLayout.ts); the move is eased per slot
+          const sp = (v: THREE.Vector3) => { const q = v.clone().project(cam); return { x: ((q.x + 1) / 2) * W, y: ((1 - q.y) / 2) * H }; };
+          const c = sp(sl.g.position), e = sp(tmp2.copy(sl.g.position).addScaledVector(rest.R, RING_OUT * k));
+          const rpx = Math.max(1, Math.hypot(e.x - c.x, e.y - c.y));
+          const b = sp(tmp);
+          const si = slots.indexOf(sl);
+          const fh = RIDER_H * rpx;
+          const pl = placeRider(b, fh, { rects: keepOut[si] ?? [], circles: [{ x: c.x, y: c.y, r: rpx * 1.02 }] }, { w: W, h: H });
+          const want = { x: pl.at.x - b.x, y: pl.at.y - b.y, s: pl.scale };
+          if (!sl.roff || sl.firstAt == null) sl.roff = { ...want };
+          else {
+            const ke = 1 - Math.exp(-dt * 10);
+            sl.roff.x += (want.x - sl.roff.x) * ke;
+            sl.roff.y += (want.y - sl.roff.y) * ke;
+            sl.roff.s += (want.s - sl.roff.s) * ke;
+          }
+          const wpp = (RING_OUT * k) / rpx;
+          tmp.addScaledVector(rest.R, sl.roff.x * wpp).addScaledVector(rest.U, -sl.roff.y * wpp);
+          const f = faceBox({ x: b.x + sl.roff.x, y: b.y + sl.roff.y }, fh * sl.roff.s);
+          layout.push({ slot: si, face: f, covered: sl.alpha > 0.9 ? pl.covered : 0 });
         }
         sl.rbase = (sl.rbase ?? new THREE.Vector3()).copy(tmp);
         tmp.y += Math.sin(t * 2.1 + sl.phase * 0.1) * 0.03 * RING_OUT;
@@ -914,7 +942,8 @@ void main(){
         const dir = new THREE.Vector3().copy(rest.A).multiplyScalar(-1).addScaledVector(rest.R, 0.45);
         dir.y = 0;
         const face = Math.atan2(dir.x, dir.z);
-        const life = 0.2 + 0.8 * Math.min(1, sl.alpha * 1.2);
+        // (the layout's scale: smaller where a big frame leaves no free spot at full size)
+        const life = (0.2 + 0.8 * Math.min(1, sl.alpha * 1.2)) * (sl.roff?.s ?? 1);
         const sKit = () => {
           if (!riders) return;
           list.push({ x: tmp.x, y: tmp.y, z: tmp.z, face, s: RIDER_S * k * life, who, kit: 'sit', accent: '#f6c9d6', flap: 5 + sl.flapHz, ph: sl.phase, head: 'full', id: slots.indexOf(sl), d: 0 });
@@ -942,7 +971,7 @@ void main(){
         const sc = ((RING_OUT * 1.2) / r.h) * k * life * (0.82 + 0.18 * (1 - Math.pow(1 - pop, 3)) + 0.05 * Math.sin(pop * Math.PI));
         r.root.scale.setScalar(sc);
         // the rich rig is taller (Bati + rider): a little lower, so the rider's head stays clear of the frame's title plate
-        r.root.position.set(tmp.x, tmp.y - (r.root.userData.y0 as number) * sc, tmp.z).addScaledVector(rest.U, -RING_OUT * 0.32 * k);
+        r.root.position.set(tmp.x, tmp.y - (r.root.userData.y0 as number) * sc, tmp.z).addScaledVector(rest.U, -RING_OUT * 0.32 * k * (sl.roff?.s ?? 1));
         // the member lies on the Bati looking ahead: tip the figure back toward the viewer a little so the face reads, not the crown
         r.root.rotation.set(RIG_TIP, face, 0, 'YXZ');
         r.root.visible = true;
@@ -1037,6 +1066,8 @@ void main(){
   };
   window.addEventListener('resize', resize);
 
+  const keepOut: Rect[][] = [[], []];
+  const layout: { slot: number; face: Rect; covered: number }[] = [];
   const proj = (p: THREE.Vector3) => {
     const v = p.clone().project(cam);
     const r = renderer.domElement.getBoundingClientRect();
@@ -1085,6 +1116,10 @@ void main(){
       cur = null;
       if (leaving) await animOut(leaving);
     },
+    setKeepOut(slot: number, rects: Rect[]) {
+      keepOut[slot] = rects;
+    },
+    riderLayout: () => layout.map((l) => ({ ...l, face: { ...l.face } })),
     framePoses() {
       if (!o.domFrames) return [];
       return slots.map((s, i) => {
@@ -1128,7 +1163,7 @@ void main(){
       renderer.domElement.remove();
     },
   };
-  const dropHandle = setHandle('__showStage', { api, scene, cam, renderer, stats: () => api.stats() });
+  const dropHandle = setHandle('__showStage', { api, scene, cam, renderer, stats: () => api.stats(), riderLayout: () => api.riderLayout() });
   // start standing behind the sofa (the sit-down plays when asked)
   camK = 0;
   resize();
