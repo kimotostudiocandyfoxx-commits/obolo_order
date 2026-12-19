@@ -1,5 +1,6 @@
 'use client';
 
+import { useKeyNav } from '@/lib/input/parity';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { EXIT_PULL_PX, layoutFor, snapFloor } from '@/lib/interior/ring';
@@ -229,6 +230,19 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
     setCard({ id, from: r ? { x: r.x + r.w / 2, y: r.y + r.h / 2 } : { x: window.innerWidth / 2, y: window.innerHeight / 2 } });
   };
   const cardPost = card ? byId.get(card.id) ?? null : null;
+  // keyboard / remote / wheel (input parity): left / right turn the ring, up / down change floor (down past the entrance floor = out), Enter or Space opens the front work, Esc leaves
+  useKeyNav({
+    onDir: (d) => {
+      const a = api.current, f = a?.front();
+      if (!a || !f) return;
+      const n = tiers[f.floor]?.posts.length ?? 0;
+      if (d === 'left' || d === 'right') n > 1 && a.turnTo((f.slot + (d === 'right' ? 1 : -1) + n) % n);
+      else if (d === 'up') f.floor < tiers.length - 1 && (playSe('swipe'), a.goFloor(f.floor + 1));
+      else f.floor > 0 ? (playSe('swipe'), a.goFloor(f.floor - 1)) : (playSe('transition'), onExit());
+    },
+    onEnter: () => { const f = api.current?.front(); if (f) openCard(tiers[f.floor]?.posts[f.slot]?.id, api.current?.slotRect(f.floor, f.slot) ?? null); },
+    onEsc: () => (playSe('transition'), onExit()),
+  }, !card);
   const push = () => {
     playSe(pushed ? 'cancel' : 'confirm');
     setHeartPop((n) => n + 1);

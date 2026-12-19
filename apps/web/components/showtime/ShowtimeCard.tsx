@@ -1,5 +1,6 @@
 'use client';
 
+import { useKeyNav } from '@/lib/input/parity';
 import { isForSale, onPurchase, saleVariantOf } from '@/lib/work/sale';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useEffect, useRef, useState } from 'react';
@@ -65,6 +66,8 @@ export function ShowtimeCard({ item, cx, cy, d, kept, onKeep, onClose, onSkip }:
     setPhase('dismiss');
     later(480, () => cb.current.onSkip());
   };
+  // keyboard / remote: Enter or Space = tap (unwrap / keep), Esc = skip down, arrows = flick that way
+  useKeyNav({ onEnter: () => keep(), onEsc: () => phase === 'settle' && skip(0, 80), onDir: (d) => phase === 'settle' && skip(d === 'left' ? -80 : d === 'right' ? 80 : 0, d === 'up' ? -80 : d === 'down' ? 80 : 0) }, phase === 'settle');
   const pouch = { x: 34, y: 40 };
   let tf = 'none', tr = 'transform .55s cubic-bezier(.4,.1,.3,1), opacity .5s';
   if (drag && phase === 'settle') (tf = `translate(${drag.dx}px, ${drag.dy}px) rotate(${drag.dx / 30}deg)`), (tr = 'none');

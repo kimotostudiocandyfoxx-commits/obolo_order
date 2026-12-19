@@ -1,5 +1,6 @@
 'use client';
 
+import { useKeyNav } from '@/lib/input/parity';
 import { isForSale, onPurchase, saleVariantOf } from '@/lib/work/sale';
 import { useEffect, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
@@ -81,6 +82,12 @@ export function InteriorCard({ work, from, owner, author, shape = 'round', onClo
     setPhase('dismiss');
     later(420, onClose);
   };
+  // keyboard / remote (input parity): Enter or Space = tap (visitor: unwrap / keep), Esc = throw it away down, arrows = flick that way
+  useKeyNav({
+    onEnter: () => (owner ? undefined : keep()),
+    onEsc: () => dismiss(0, 90),
+    onDir: (d) => dismiss(d === 'left' ? -90 : d === 'right' ? 90 : 0, d === 'up' ? -90 : d === 'down' ? 90 : 0),
+  }, phase === 'settle');
   const kept = phase === 'keep';
   let tf = 'none';
   if (drag && phase === 'settle') tf = `translate(${drag.dx}px, ${drag.dy}px) rotate(${drag.dx / 30}deg)`;

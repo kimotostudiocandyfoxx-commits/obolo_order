@@ -1,5 +1,6 @@
 'use client';
 
+import { useKeySteer } from '@/lib/input/parity';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 // the plain parser and the Japanese model only (budoux's main entry touches `window` at import; lib/story/phrases.ts)
 import { Parser } from 'budoux/module/parser.js';
@@ -120,6 +121,7 @@ export type Steer = { hold: boolean; dx: number; dz: number; amt: number };
  * strength grows with the distance from the figure), a short tap = pick. Returns pointer handlers for the full-screen layer.
  */
 export function useHoldSteer(inp: React.MutableRefObject<Steer>, anchor: () => { x: number; y: number }, onTap: (x: number, y: number) => void, reach = 110) {
+  useKeySteer(inp, true); // arrows / WASD steer like a finger hold (input parity)
   const down = useRef<{ x: number; y: number; t: number; id: number } | null>(null);
   const cb = useRef({ anchor, onTap });
   cb.current = { anchor, onTap };

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
+import { useKeyNav } from '@/lib/input/parity';
 import { useUiScale } from '@/lib/meadow/useUiScale';
 import { isForSale, mockPriceOf, onPurchase, saleVariantOf } from '@/lib/work/sale';
 import { placeCard, placeCardFixed, uiScaleOf, type Box } from '@/lib/meadow/cardPlace';
@@ -116,6 +117,13 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
     [st],
   );
 
+
+  // keyboard / remote (input parity): Enter or Space = tap (keep / unwrap), Esc = throw it away downwards, arrows = flick that way
+  useKeyNav({
+    onEnter: () => startKeep(),
+    onEsc: () => dismiss(0, 1.2, 0, 90),
+    onDir: (d) => dismiss(d === 'left' ? -1.2 : d === 'right' ? 1.2 : 0, d === 'up' ? -1.2 : d === 'down' ? 1.2 : 0, d === 'left' ? -90 : d === 'right' ? 90 : 0, d === 'up' ? -90 : d === 'down' ? 90 : 0),
+  }, !!card && card.phase === 'settle');
 
   useEffect(() => {
     const onTap = (e: Event) => {

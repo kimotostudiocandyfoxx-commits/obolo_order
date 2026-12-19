@@ -1,3 +1,4 @@
+import { STANDARD_DPR } from '@/lib/screen/screenClass';
 import * as THREE from 'three';
 import { MAX_FLOORS } from '@/lib/interior/model';
 import { FLOOR_H, RING_R, frontIndex, layoutFor, slotPose, snapRot, turnTarget, visibleIndices, type Layout } from '@/lib/interior/ring';
@@ -110,7 +111,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   /** the haze the far frames fade into (tinted in an oshi tree's room) */
   const HAZE_T = HAZE.clone();
   const qdpr = Number(QS('dpr'));
-  const dpr = qdpr > 0 ? qdpr : Math.min(window.devicePixelRatio || 1, 1.75);
+  const dpr = qdpr > 0 ? qdpr : Math.min(window.devicePixelRatio || 1, STANDARD_DPR);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;

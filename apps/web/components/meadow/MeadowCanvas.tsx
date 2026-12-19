@@ -16,6 +16,7 @@ import { YAW_STEPS, createFriendKits, kitModeFrom, kitOf, type KitDraw } from '@
 import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
 import { createIdleFrames } from './idleFrames3d';
 import { createMeadowSofa, showtimeOn } from '@/components/showtime/meadowSofa';
+import { STANDARD_DPR, fovFor } from '@/lib/screen/screenClass';
 import { setHandle } from '@/lib/debugHandle';
 import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 import { riderForm } from '@/lib/planet/current';
@@ -94,7 +95,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
   useEffect(() => {
     const el = host.current!;
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(STANDARD_DPR, window.devicePixelRatio || 1);
     renderer.setPixelRatio(dpr);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
@@ -764,7 +765,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // ?dpr=2|1.5|1.25|1 fixes the render pixel ratio (the HUD is DOM, it stays sharp) and turns the adaptive steps off
     const DPR_Q = Number(new URLSearchParams(window.location.search).get('dpr')) || 0;
     // default 1.0 (client R112 on the iPad), stepping only down from there if the frame rate drops; ?look=base keeps the R111 ladder from 2
-    const DPRS = DPR_Q ? [DPR_Q] : LOOK_BRUSH ? [1, 0.85] : [Math.min(2, window.devicePixelRatio || 1), 1.5, 1.25, 1, 0.85].filter((v, i, a) => v <= a[0] && a.indexOf(v) === i);
+    const DPRS = DPR_Q ? [DPR_Q] : LOOK_BRUSH ? [1, 0.85] : [Math.min(STANDARD_DPR, window.devicePixelRatio || 1), 1.5, 1.25, 1, 0.85].filter((v, i, a) => v <= a[0] && a.indexOf(v) === i);
     let dprI = tier >= 2 ? DPRS.length - 2 : tier === 1 ? Math.min(1, DPRS.length - 1) : 0;
     const v3 = new THREE.Vector3();
     // per-frame scratch (audit 2026-12-18: these were allocated every frame)
@@ -776,6 +777,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       renderer.setPixelRatio(DPRS[dprI]);
       renderer.setSize(w, h, false);
       cam.aspect = w / h;
+      cam.fov = fovFor(w / h, FOV); // aspect-aware framing (lib/screen): square / wide / TV keep the hero and the tree framed
       cam.updateProjectionMatrix();
     };
     resize();

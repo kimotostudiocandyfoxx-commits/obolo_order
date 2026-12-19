@@ -1,5 +1,6 @@
 'use client';
 
+import { useKeyNav } from '@/lib/input/parity';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
@@ -423,6 +424,21 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     playSe('transition');
     onExit();
   };
+
+  // keyboard / remote / wheel (input parity): left / right turn the ring, up / down change floor (down past the entrance floor = out the door), Enter or Space opens the
+  // front work, Esc leaves; the open card has its own keys
+  useKeyNav({
+    onDir: (d) => {
+      const a = api.current, fr = a?.front();
+      if (!a || !fr) return;
+      const n = view.floors[fr.floor]?.works.length ?? 0;
+      if (d === 'left' || d === 'right') n > 1 && a.turnTo((fr.slot + (d === 'right' ? 1 : -1) + n) % n);
+      else if (d === 'up') fr.floor < view.floors.length - 1 && (playSe('swipe'), a.goFloor(fr.floor + 1));
+      else fr.floor > 0 ? (playSe('swipe'), a.goFloor(fr.floor - 1)) : leave();
+    },
+    onEnter: () => { const fr = api.current?.front(); if (fr) openCard(fr.floor, fr.slot); },
+    onEsc: () => leave(),
+  }, !card && !edit);
 
   const openCard = (f: number, slot: number) => {
     const w = view.floors[f]?.works[slot];

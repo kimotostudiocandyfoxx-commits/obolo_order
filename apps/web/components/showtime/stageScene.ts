@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { STANDARD_DPR } from '@/lib/screen/screenClass';
 import { setHandle } from '@/lib/debugHandle';
 import { BEND, PAL, disposeToonRamp, blobTex, bushGeo, cloudTex, crownGeo, crownGeoLo, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from '@/components/meadow/look';
 import { createUchiwaSprites } from '@/components/meadow/uchiwaSprites';
@@ -87,7 +88,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   const q = QS();
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   const DPR_Q = Number(q.get('dpr')) || 0;
-  let dpr = DPR_Q || Math.min(2, window.devicePixelRatio || 1);
+  let dpr = DPR_Q || Math.min(STANDARD_DPR, window.devicePixelRatio || 1);
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.autoClear = false;
