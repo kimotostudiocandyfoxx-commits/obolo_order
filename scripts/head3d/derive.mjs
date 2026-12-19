@@ -204,10 +204,10 @@ if (rest.includes('--eyes')) {
   const qa = JSON.parse(execFileSync(process.execPath, [new URL('../planet-mini/qa_head.mjs', import.meta.url).pathname, join(outDir, 'r.glb')], { encoding: 'utf8' }).trim().split('\n').pop());
   res.neck = { ...neckRule(qa.neckY, eyeY, eyeFrac), eyeY, eyeFrac };
   // the seat on the body (packages/shared head3dSeat): stored with the head, used for every tier; its QA flags the head
-  const { seatOf } = await import('./seat.mjs');
-  const st = await seatOf(join(outDir, 'r.glb'), res.neck.neckY);
-  res.neck.seat = st.seat;
-  res.seatQa = { ...st.qa, ...st.m };
+  const { measureOf, seatCheck } = await import('./seat.mjs');
+  const measure = await measureOf(join(outDir, 'r.glb'), res.neck.neckY, { eyeY, eyeFrac });
+  res.neck.measure = measure;
+  res.seatQa = await seatCheck(measure, { eyeY, eyeFrac });
 }
 res.ms = Date.now() - t0;
 console.log(JSON.stringify(res));

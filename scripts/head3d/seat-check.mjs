@@ -4,18 +4,20 @@
 //   node scripts/head3d/seat-check.mjs [--write]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { seatOf } from './seat.mjs';
+import { measureOf, seatCheck } from './seat.mjs';
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const MJ = join(ROOT, 'apps/web/public/lab/planet-mini/heads/e2e/members.json');
 const j = JSON.parse(readFileSync(MJ, 'utf8'));
 let bad = 0;
-console.log('| head | faceAhead | neckShown | tilt | neckOff | jaw | QA |\n|---|---|---|---|---|---|---|');
+console.log('| head | face over chest | chin above collar | rim push | jaw clamped | QA |\n|---|---|---|---|---|---|');
 for (const id of Object.keys(j.meta).filter((k) => !k.includes('-'))) {
   const m = j.meta[id];
-  const r = await seatOf(join(ROOT, `apps/web/public/lab/planet-mini/heads/e2e/${id}/r.glb`), m.neckY);
-  if (!r.qa.ok) bad++;
-  console.log(`| ${id} | ${r.m.faceAhead} | ${r.m.neckShown} | ${r.m.tilt} | ${r.m.neckOff} | ${r.m.jawFound ? 'found' : 'neck line'} | ${r.qa.ok ? 'ok' : r.qa.fails.join('; ')} |`);
-  if (process.argv.includes('--write')) for (const k of [id, `${id}-m`, `${id}-s`]) if (j.meta[k]) j.meta[k].seat = r.seat;
+  const eyes = { eyeY: m.eyeY, eyeFrac: m.eyeFrac };
+  const measure = await measureOf(join(ROOT, `apps/web/public/lab/planet-mini/heads/e2e/${id}/r.glb`), m.neckY, eyes);
+  const r = await seatCheck(measure, eyes);
+  if (!r.ok) bad++;
+  console.log(`| ${id} | ${r.faceOverChest} | ${r.chinGap} | ${r.rimPush} | ${r.jawClamped ? 'yes' : 'no'} | ${r.ok ? 'ok' : r.fails.join('; ')} |`);
+  if (process.argv.includes('--write')) for (const k of [id, `${id}-m`, `${id}-s`]) if (j.meta[k]) j.meta[k].measure = measure;
 }
 if (process.argv.includes('--write')) writeFileSync(MJ, JSON.stringify(j, null, 1));
 console.log(`\n${bad ? `${bad} head(s) FAIL` : 'all heads within SEAT_LIMITS'}`);
