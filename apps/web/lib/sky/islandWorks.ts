@@ -6,15 +6,16 @@
  */
 import { isForSale } from '../work/sale';
 import type { Post } from './posts';
+import { cardPriceOf } from '../meadow/cutinWork';
 
-export type IslandWork = { src: string; title: string; name: string; /** 8 = for sale, null = a normal work */ price: number | null };
+export type IslandWork = { id: string; src: string; title: string; name: string; /** 8 = for sale, null = a normal work */ price: number | null };
 /** the idle frames' atlas: up to `cells` distinct pictures; a friend's cell = its picture's index, + cells when its work is for sale (null = no frame) */
 export type IdleWorks = { srcs: string[]; cellOf: (id: number) => number | null };
 
 /** the work a figure carries (by friend id) */
 export const islandWorkOf = (posts: ReadonlyMap<number, Post>) => (id: number): IslandWork | null => {
   const p = posts.get(id);
-  return p ? { src: p.src, title: p.title, name: p.name, price: p.price ?? null } : null;
+  return p ? { id: p.id, src: p.src, title: p.title, name: p.name, price: p.price ?? null } : null;
 };
 
 /** the idle atlas for these figures: a figure whose picture did not fit carries no frame (never a wrong one) */
@@ -49,14 +50,16 @@ export function sameWorkMismatches(
     const idle = idleWorksOf(ids, card);
     const shows = sc.showItems(ids);
     ids.forEach((id, i) => {
-      const c = card(id), cell = idle.cellOf(id);
+      const c = card(id), cell = idle.cellOf(id), who = sc.friends[i].who;
       if (!c) return void bad.push(`${isl.id}#${id}: no work`);
       figures++;
-      if (isForSale(c.price)) sale++;
+      // the card's shape by the card's own rule (components/meadow/cutin/MeadowTapCard.tsx)
+      const cardSale = isForSale(cardPriceOf(c, id, who));
+      if (cardSale) sale++;
       if (cell == null) return void bad.push(`${isl.id}#${id}: no idle frame`);
       const n = idle.srcs.length ? 12 : 1;
       if (idle.srcs[cell % n] !== c.src) bad.push(`${isl.id}#${id}: idle art ${idle.srcs[cell % n]} != card ${c.src}`);
-      if (cell >= n !== isForSale(c.price)) bad.push(`${isl.id}#${id}: idle ${cell >= n ? '8' : 'round'} != card ${isForSale(c.price) ? '8' : 'round'}`);
+      if (cell >= n !== cardSale) bad.push(`${isl.id}#${id}: idle ${cell >= n ? '8' : 'round'} != card ${cardSale ? '8' : 'round'}`);
       const s = shows[i];
       if (!s || s.image !== c.src || (s.price ?? null) !== c.price) bad.push(`${isl.id}#${id}: Showtime item differs`);
     });
