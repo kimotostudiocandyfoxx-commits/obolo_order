@@ -1,5 +1,6 @@
 import { CATEGORIES, type PushedTree } from '@/lib/trip3d/categoryTrees';
 import { planetOf, type PlanetId } from './planets';
+import { memberColorOf, type MemberColorId } from './memberColor';
 
 /**
  * Every user's own plaza (マイ＜惑星名＞, RULEBOOK R-DATA-15 / R-PLANET-06 / R-PLAY-13; design/spec/visit-plaza.md): their My-○○ at the exact
@@ -28,7 +29,11 @@ export type UserPlaza = {
   roomKey: 'friend1' | 'friend2';
   /** is this user the viewer's ダチ (mock; the server decides later) */
   dachi: boolean;
+  /** their member colour (one of 8, lib/planet/memberColor.ts): tints their My Tree foliage / My Island conch; visitors see it */
+  memberColor: MemberColorId;
 };
+/** the viewer's own member colour in the lab mock (わかば = My Tree's own painted green; ?mcolor=<id> overrides) */
+export const OWN_MOCK_MEMBER_COLOR: MemberColorId = 'wakaba';
 
 /** the plaza's name: マイ + the planet's name (R-PLANET-06) */
 export const PLAZA_NAMES: Record<PlanetId, string> = {
@@ -47,41 +52,41 @@ const s = (pairs: [string, string][]): OshiSpot[] => pairs.map(([categoryId, wor
 /** the 6 named mock users (names follow the friend figures' names in lib/meadow/cutinWork NAMES: who % 6 -> ミオ ソラ ハル ミナ ユキ リク) */
 const USERS: Base[] = [
   {
-    userId: 'mio', displayName: 'ミオ', who: 6, roomKey: 'friend1', worksCount: 42, online: true, visibility: 'public', ageClass: '18+', dachi: true,
+    userId: 'mio', memberColor: 'sakura', displayName: 'ミオ', who: 6, roomKey: 'friend1', worksCount: 42, online: true, visibility: 'public', ageClass: '18+', dachi: true,
     oshi: {
       jupiter: s([['cat', 'ねこ'], ['illust', '水彩'], ['music', 'ギター'], ['cooking', 'おやつ'], ['travel', '海'], ['photo', '空'], ['fashion', '古着'], ['anime', 'ジブリ']]),
       mercury: s([['music', '弾き語り'], ['kpop', 'K-POP'], ['anime', 'アニソン'], ['game', 'ボカロ'], ['cat', 'ねこうた'], ['travel', '旅うた'], ['illust', 'ジャズ'], ['photo', 'ピアノ']]),
     },
   },
   {
-    userId: 'sola', displayName: 'ソラ', who: 1, roomKey: 'friend2', worksCount: 9, online: false, visibility: 'friends', ageClass: '15-17', dachi: true,
+    userId: 'sola', memberColor: 'sora', displayName: 'ソラ', who: 1, roomKey: 'friend2', worksCount: 9, online: false, visibility: 'friends', ageClass: '15-17', dachi: true,
     oshi: {
       jupiter: s([['game', 'ドット絵'], ['anime', 'ロボ'], ['sports', 'サッカー'], ['photo', '星空'], ['kpop', 'ダンス'], ['ramen', 'ラーメン'], ['travel', '電車'], ['music', 'EDM']]),
       mercury: s([['game', 'ゲーム曲'], ['anime', 'アニソン'], ['sports', '応援歌'], ['music', 'EDM'], ['kpop', 'K-POP'], ['photo', 'ローファイ'], ['ramen', '鼻うた'], ['travel', 'シティポップ']]),
     },
   },
   {
-    userId: 'haru', displayName: 'ハル', who: 8, roomKey: 'friend1', worksCount: 88, online: true, visibility: 'public', ageClass: '18+', dachi: false,
+    userId: 'haru', memberColor: 'fuji', displayName: 'ハル', who: 8, roomKey: 'friend1', worksCount: 88, online: true, visibility: 'public', ageClass: '18+', dachi: false,
     oshi: {
       jupiter: s([['kpop', 'K-Pop'], ['fashion', 'メイク'], ['photo', 'カフェ'], ['illust', '推し絵'], ['music', 'ライブ'], ['cooking', 'パン'], ['cat', 'うさぎ'], ['travel', '韓国']]),
       mercury: s([['kpop', 'K-POP'], ['music', '歌い手'], ['fashion', 'シティポップ'], ['illust', 'ボカロ'], ['photo', 'カフェ曲'], ['cooking', 'ジャズ'], ['cat', 'ゆるうた'], ['travel', '洋楽']]),
     },
   },
   {
-    userId: 'mina', displayName: 'ミナ', who: 3, roomKey: 'friend2', worksCount: 3, online: false, visibility: 'public', ageClass: '18+', dachi: false,
+    userId: 'mina', memberColor: 'tamago', displayName: 'ミナ', who: 3, roomKey: 'friend2', worksCount: 3, online: false, visibility: 'public', ageClass: '18+', dachi: false,
     oshi: {
       jupiter: s([['anime', 'まんが'], ['illust', 'ちびキャラ'], ['cat', 'ねこ'], ['game', 'RPG'], ['cooking', 'スイーツ'], ['music', 'ボカロ'], ['photo', 'お花'], ['ramen', 'つけ麺']]),
       mercury: s([['anime', 'アニソン'], ['music', 'ボカロ'], ['illust', '歌い手'], ['game', 'ゲーム曲'], ['cat', '童謡'], ['cooking', 'ジャズ'], ['photo', 'クラシック'], ['ramen', '演歌']]),
     },
   },
   {
-    userId: 'yuki', displayName: 'ユキ', who: 4, roomKey: 'friend2', worksCount: 20, online: true, visibility: 'friends', ageClass: 'u15', dachi: false,
+    userId: 'yuki', memberColor: 'mint', displayName: 'ユキ', who: 4, roomKey: 'friend2', worksCount: 20, online: true, visibility: 'friends', ageClass: 'u15', dachi: false,
     oshi: {
       jupiter: s([['cat', 'ねこ'], ['game', 'パズル'], ['anime', '魔法少女'], ['illust', 'らくがき'], ['sports', 'バスケ'], ['music', 'ピアノ'], ['cooking', 'おにぎり'], ['travel', '雪']]),
     },
   },
   {
-    userId: 'riku', displayName: 'リク', who: 5, roomKey: 'friend1', worksCount: 14, online: false, visibility: 'public', ageClass: '18+', dachi: false,
+    userId: 'riku', memberColor: 'coral', displayName: 'リク', who: 5, roomKey: 'friend1', worksCount: 14, online: false, visibility: 'public', ageClass: '18+', dachi: false,
     oshi: {
       jupiter: s([['sports', 'スケボー'], ['photo', '夕やけ'], ['game', 'レトロ'], ['music', 'ロック'], ['ramen', '豚骨'], ['travel', '山'], ['anime', 'メカ'], ['illust', 'ペン画']]),
     },
@@ -114,7 +119,7 @@ function generated(userId: string): Base {
   const cats = CATEGORIES.map((c, i) => ({ c, k: hash(`${userId}:${i}`) })).sort((a, b) => a.k - b.k).slice(0, 8).map((x) => x.c);
   return {
     userId, displayName: name, who: (h >>> 3) % 6, roomKey: h % 2 ? 'friend1' : 'friend2', worksCount: (h >>> 5) % 89, online: (h >>> 9) % 3 === 0,
-    visibility: 'public', ageClass: '18+', dachi: false, oshi: { jupiter: cats.map((c) => ({ categoryId: c.id, word: c.name })) },
+    visibility: 'public', ageClass: '18+', dachi: false, memberColor: memberColorOf(userId), oshi: { jupiter: cats.map((c) => ({ categoryId: c.id, word: c.name })) },
   };
 }
 const baseOf = (userId: string): Base => USERS.find((x) => x.userId === userId) ?? generated(userId);

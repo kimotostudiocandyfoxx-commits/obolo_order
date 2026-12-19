@@ -276,3 +276,20 @@ describe('the carousel: ring (<= 12) and window (more)', () => {
     expect(snapFloor(1, 10, 0, 3)).toBe(1);
   });
 });
+
+import { mockRoom as mockRoom2, plazaOwnerKey, plazaRoom } from './mock';
+import { ringsView } from './rings';
+import { stageOf } from '@/lib/meadow/treeGrowth';
+describe('a plaza user room holds exactly their works count (owner 12/19: the tree and the works inside agree)', () => {
+  it('for every count 0..100 and ids with colons', () => {
+    const now = Date.UTC(2026, 11, 19, 12);
+    for (const id of ['mio', 'u:ナギ', 'who:3']) {
+      for (let n = 0; n <= 100; n++) {
+        const total = ringsView(mockRoom2(plazaOwnerKey(id, n), now), 'jupiter', now).total;
+        expect(total).toBe(Math.min(88, n));
+        expect(stageOf(total)).toBe(stageOf(n));
+      }
+      expect(plazaRoom(id, 30, now).works.map((w) => w.id)).toEqual(plazaRoom(id, 30, now).works.map((w) => w.id));
+    }
+  });
+});

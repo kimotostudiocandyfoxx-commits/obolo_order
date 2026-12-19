@@ -5,7 +5,6 @@ import { isForSale, onPurchase, saleVariantOf } from '@/lib/work/sale';
 import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
 import type { ShowOut } from './stageScene';
 import { poolsFor, type ShowSourceSpec } from '@/lib/showtime/source';
-import { loadWordFont } from '@/components/frame/fonts';
 import { currentPlanet, planetTheme } from '@/lib/planet/current';
 import { playSong, stopSong } from '@/lib/planet/songPlayer';
 import { setHandle } from '@/lib/debugHandle';
@@ -101,10 +100,6 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
   const [ui, setUi] = useState(false);
   const [settled, setSettled] = useState(false);
   const [card, setCard] = useState<ShowItem | null>(null);
-  /** a tree seat: the tree's uchiwa word at the top, in the uchiwa word face (no buttons) */
-  const [wordFont, setWordFont] = useState<string | null>(null);
-  const treeWord = source.kind === 'tree' ? source.word : '';
-  useEffect(() => { if (source.kind === 'tree') void loadWordFont(planetTheme(), treeWord).then(setWordFont); }, [source.kind, treeWord]);
   /** fast sorting (client 2026-12-19, default): tap the picture = keep + the next at once, swipe = skip + the next at once; ?showspeed=slow = card A first */
   const fast = useMemo(() => new URLSearchParams(window.location.search).get('showspeed') !== 'slow', []);
   const pendingOut = useRef<{ how: ShowOut; keepTo?: { x: number; y: number } } | null>(null);
@@ -215,7 +210,8 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
       if (flags.empty) pools = { dachi: [], oshi: [], oshiTree: [] };
       if (off) return;
       pools = poolsFor(source, pools);
-      const q = createShowQueue(pools, { now: () => Date.now(), selfId: SELF_ID, seen: () => seen.current, bumpers: source.kind === 'mix' });
+      const q = createShowQueue(pools, { now: () => Date.now(), selfId: SELF_ID, seen: () => seen.current, bumpers: false });
+      // (owner 2026-12-19: no words on sitting down: no 「ダチの投稿」 bumper cards between the segments; the order is unchanged)
       queue.current = q;
       send({ type: 'START' });
       await stage.current?.sit(1500);
@@ -541,11 +537,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden><rect x="4" y="9" width="16" height="11" rx="2" fill="#f6d9a8" stroke={INK} strokeWidth="2" /><path d="M12 9v11M4 13h16" stroke={INK} strokeWidth="2" /><path d="M12 9c-1-3-5-4-5-1s5 1 5 1zm0 0c1-3 5-4 5-1s-5 1-5 1z" fill="#f4a98a" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" /></svg>
         </button>
       )}
-      {source.kind === 'tree' && playing && !card && (
-        <div data-testid="show-tree-word" aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: 'max(14px, env(safe-area-inset-top))', display: 'flex', justifyContent: 'center', pointerEvents: 'none', opacity: ui ? 0 : 1, transition: 'opacity .3s' }}>
-          <div style={{ padding: '5px 18px 7px', borderRadius: 99, background: `${PAPER}ee`, color: INK, font: `400 22px ${wordFont ?? FONT}`, boxShadow: '0 2px 0 #d8c8e0', whiteSpace: 'nowrap' }}>{source.word}</div>
-        </div>
-      )}
+      {/* (owner 2026-12-19: no source label at the top either: the tree seat plays that tree's posts without naming it) */}
       <div data-testid="show-controls" data-on={ui ? 1 : 0} style={{ position: 'absolute', inset: 0, opacity: ui && playing && !card ? 1 : 0, transition: 'opacity .35s', pointerEvents: 'none' }}>
         {/* swipe down = stand up: a soft chevron at the top while the controls show */}
         <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(16px, env(safe-area-inset-top))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>

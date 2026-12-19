@@ -1,0 +1,218 @@
+{
+ "capYen": 150,
+ "jobs": [
+  {
+   "id": "sat-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/p3boards/out/saturn-a.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": false,
+   "prompt": "Horizontal concept art board, same art direction as the reference board 'Ring Dunes' (butter gold, sand cream, apricot, soft lilac, warm brown palette; golden sand dunes; Saturn's huge pastel rings arcing across a pale lavender sky). Tiles: PLAZA (biggest, three-quarter view from above), MAP (a small top-down map inset of the same plaza), FRAME (a round winged frame whose ring is a soft gold MICROPHONE GRILLE mesh with a thin tilted orbit band, white feathered wings, cream name plate; NOT a record). In the plaza: MY RECORD = a giant vinyl record (cream-and-plum grooves, a butter-gold label ring) lying on the dunes, and at its exact centre, like a turntable spindle, stands the cute gramophone house (round cottage, round wooden door, a huge cream-and-brass flower horn rising from its roof). Small round framed pictures (works of other users) and tiny chibi friends riding plump butter-yellow ringed-ball companions gather along the record's grooves. Elsewhere on the dunes three smaller OSHI RECORDS, each a small record disc with a cute microphone-shaped cottage at its centre and a small sign with one word: 朗読, ASMR, 声劇. Variant: one huge FLAT record disc level with the sand, its grooves are the walking paths in rings, small paths cross the grooves like spokes. Same hand-painted storybook gouache as the reference board: soft warm-brown brush outlines, three-tone flat toon shading, matte candy pastels, chunky rounded cute shapes, small hand-lettered English labels on cream paper tiles. The chibi riders are cute fictional young people in red robes with cream trim. Japanese words short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "sat-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/p3boards/out/saturn-a.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": false,
+   "prompt": "Horizontal concept art board, same art direction as the reference board 'Ring Dunes' (butter gold, sand cream, apricot, soft lilac, warm brown palette; golden sand dunes; Saturn's huge pastel rings arcing across a pale lavender sky). Tiles: PLAZA (biggest, three-quarter view from above), MAP (a small top-down map inset of the same plaza), FRAME (a round winged frame whose ring is a soft gold MICROPHONE GRILLE mesh with a thin tilted orbit band, white feathered wings, cream name plate; NOT a record). In the plaza: MY RECORD = a giant vinyl record (cream-and-plum grooves, a butter-gold label ring) lying on the dunes, and at its exact centre, like a turntable spindle, stands the cute gramophone house (round cottage, round wooden door, a huge cream-and-brass flower horn rising from its roof). Small round framed pictures (works of other users) and tiny chibi friends riding plump butter-yellow ringed-ball companions gather along the record's grooves. Elsewhere on the dunes three smaller OSHI RECORDS, each a small record disc with a cute microphone-shaped cottage at its centre and a small sign with one word: 朗読, ASMR, 声劇. Variant: the record disc is slightly SUNK into the dune like a shallow crater stage, rounded sand steps lead down to it from all sides, friends sit on the steps. Same hand-painted storybook gouache as the reference board: soft warm-brown brush outlines, three-tone flat toon shading, matte candy pastels, chunky rounded cute shapes, small hand-lettered English labels on cream paper tiles. The chibi riders are cute fictional young people in red robes with cream trim. Japanese words short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "sat-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/p3boards/out/saturn-a.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": false,
+   "prompt": "Horizontal concept art board, same art direction as the reference board 'Ring Dunes' (butter gold, sand cream, apricot, soft lilac, warm brown palette; golden sand dunes; Saturn's huge pastel rings arcing across a pale lavender sky). Tiles: PLAZA (biggest, three-quarter view from above), MAP (a small top-down map inset of the same plaza), FRAME (a round winged frame whose ring is a soft gold MICROPHONE GRILLE mesh with a thin tilted orbit band, white feathered wings, cream name plate; NOT a record). In the plaza: MY RECORD = a giant vinyl record (cream-and-plum grooves, a butter-gold label ring) lying on the dunes, and at its exact centre, like a turntable spindle, stands the cute gramophone house (round cottage, round wooden door, a huge cream-and-brass flower horn rising from its roof). Small round framed pictures (works of other users) and tiny chibi friends riding plump butter-yellow ringed-ball companions gather along the record's grooves. Elsewhere on the dunes three smaller OSHI RECORDS, each a small record disc with a cute microphone-shaped cottage at its centre and a small sign with one word: 朗読, ASMR, 声劇. Variant: the record is built as CONCENTRIC TERRACES: three or four stepped round grooved rings rising toward the house in the centre, like a layered cake of records. Same hand-painted storybook gouache as the reference board: soft warm-brown brush outlines, three-tone flat toon shading, matte candy pastels, chunky rounded cute shapes, small hand-lettered English labels on cream paper tiles. The chibi riders are cute fictional young people in red robes with cream trim. Japanese words short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "sat-d",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/p3boards/out/saturn-a.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": false,
+   "prompt": "Horizontal concept art board, same art direction as the reference board 'Ring Dunes' (butter gold, sand cream, apricot, soft lilac, warm brown palette; golden sand dunes; Saturn's huge pastel rings arcing across a pale lavender sky). Tiles: PLAZA (biggest, three-quarter view from above), MAP (a small top-down map inset of the same plaza), FRAME (a round winged frame whose ring is a soft gold MICROPHONE GRILLE mesh with a thin tilted orbit band, white feathered wings, cream name plate; NOT a record). In the plaza: MY RECORD = a giant vinyl record (cream-and-plum grooves, a butter-gold label ring) lying on the dunes, and at its exact centre, like a turntable spindle, stands the cute gramophone house (round cottage, round wooden door, a huge cream-and-brass flower horn rising from its roof). Small round framed pictures (works of other users) and tiny chibi friends riding plump butter-yellow ringed-ball companions gather along the record's grooves. Elsewhere on the dunes three smaller OSHI RECORDS, each a small record disc with a cute microphone-shaped cottage at its centre and a small sign with one word: 朗読, ASMR, 声劇. Variant: the gramophone house sits at the centre like a turntable, and a long gentle TONEARM-shaped wooden boardwalk curves from the record's edge toward the centre, ending at the house door; the horn points up. Same hand-painted storybook gouache as the reference board: soft warm-brown brush outlines, three-tone flat toon shading, matte candy pastels, chunky rounded cute shapes, small hand-lettered English labels on cream paper tiles. The chibi riders are cute fictional young people in red robes with cream trim. Japanese words short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "ven-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/p3boards/out/venus-a.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": false,
+   "prompt": "Horizontal concept art board, same art direction as the reference board 'Cloud Terrace Radio Town' (apricot, rose, cream, soft coral, warm brown; a plaza on soft cloud tops at sunset, paper pennant strings between thin antenna poles). Tiles: PLAZA (biggest, three-quarter view from above), HOME (a close-up of the central building), FRAME (round winged frame whose ring is a radio tuning dial with tick marks and a small red pointer, white wings, cream plate). In the plaza: at the centre MY HOME is a DOME-shaped radio house. Around it three small OSHI HOMES, each a little dome radio with an antenna holding a canvas pennant with one word: 深夜ラジオ, 恋バナ, お悩み相談. Tiny chibi friends ride fluffy cream cloud-puff companions with calm faces. The home: an old TUBE RADIO whose top is a big round DOME, a round speaker-grille window and a curved dial arc on its front, a round wooden door, a short antenna. Same hand-painted storybook gouache as the reference board: soft warm-brown brush outlines, three-tone flat toon shading, matte candy pastels, chunky rounded cute shapes, small hand-lettered English labels on cream paper tiles. The chibi riders are cute fictional young people in red robes with cream trim. Japanese words short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "ven-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/p3boards/out/venus-a.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": false,
+   "prompt": "Horizontal concept art board, same art direction as the reference board 'Cloud Terrace Radio Town' (apricot, rose, cream, soft coral, warm brown; a plaza on soft cloud tops at sunset, paper pennant strings between thin antenna poles). Tiles: PLAZA (biggest, three-quarter view from above), HOME (a close-up of the central building), FRAME (round winged frame whose ring is a radio tuning dial with tick marks and a small red pointer, white wings, cream plate). In the plaza: at the centre MY HOME is a DOME-shaped radio house. Around it three small OSHI HOMES, each a little dome radio with an antenna holding a canvas pennant with one word: 深夜ラジオ, 恋バナ, お悩み相談. Tiny chibi friends ride fluffy cream cloud-puff companions with calm faces. The home: a GLASS-AND-BRASS DOME hall (painted glass panes, warm cream inside), a radio dial ring around its base, a tall slim antenna mast with a pennant. Same hand-painted storybook gouache as the reference board: soft warm-brown brush outlines, three-tone flat toon shading, matte candy pastels, chunky rounded cute shapes, small hand-lettered English labels on cream paper tiles. The chibi riders are cute fictional young people in red robes with cream trim. Japanese words short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "ven-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/p3boards/out/venus-a.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": false,
+   "prompt": "Horizontal concept art board, same art direction as the reference board 'Cloud Terrace Radio Town' (apricot, rose, cream, soft coral, warm brown; a plaza on soft cloud tops at sunset, paper pennant strings between thin antenna poles). Tiles: PLAZA (biggest, three-quarter view from above), HOME (a close-up of the central building), FRAME (round winged frame whose ring is a radio tuning dial with tick marks and a small red pointer, white wings, cream plate). In the plaza: at the centre MY HOME is a DOME-shaped radio house. Around it three small OSHI HOMES, each a little dome radio with an antenna holding a canvas pennant with one word: 深夜ラジオ, 恋バナ, お悩み相談. Tiny chibi friends ride fluffy cream cloud-puff companions with calm faces. The home: a soft DOME covered in SPEAKER-CLOTH panels (rose fabric grille texture between cream ribs), two small round tuning-knob shaped doors at the front. Same hand-painted storybook gouache as the reference board: soft warm-brown brush outlines, three-tone flat toon shading, matte candy pastels, chunky rounded cute shapes, small hand-lettered English labels on cream paper tiles. The chibi riders are cute fictional young people in red robes with cream trim. Japanese words short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "ven-d",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/p3boards/out/venus-a.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": false,
+   "prompt": "Horizontal concept art board, same art direction as the reference board 'Cloud Terrace Radio Town' (apricot, rose, cream, soft coral, warm brown; a plaza on soft cloud tops at sunset, paper pennant strings between thin antenna poles). Tiles: PLAZA (biggest, three-quarter view from above), HOME (a close-up of the central building), FRAME (round winged frame whose ring is a radio tuning dial with tick marks and a small red pointer, white wings, cream plate). In the plaza: at the centre MY HOME is a DOME-shaped radio house. Around it three small OSHI HOMES, each a little dome radio with an antenna holding a canvas pennant with one word: 深夜ラジオ, 恋バナ, お悩み相談. Tiny chibi friends ride fluffy cream cloud-puff companions with calm faces. The home: a big puffy CLOUD-DOME radio (a dome made of soft apricot cloud with a cream dial face set into it), pennant strings radiating from a ribbon antenna on top. Same hand-painted storybook gouache as the reference board: soft warm-brown brush outlines, three-tone flat toon shading, matte candy pastels, chunky rounded cute shapes, small hand-lettered English labels on cream paper tiles. The chibi riders are cute fictional young people in red robes with cream trim. Japanese words short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "plu-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/p3boards/out/pluto-a.webp",
+    "design/style-ac/planetmini/p3boards/out/pluto-c.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": false,
+   "prompt": "Horizontal concept art board, same hand-painted art direction as the references (Snowy Lilac Bookland and Starry Reading Lake) but the sky is SOFT LILAC AND PINK (never navy, never dark), and SNOW IS GENTLY FALLING everywhere (soft painted snowflakes). Palette: lilac, snow cream, blush pink, periwinkle, pale gold, plum brown. Absolutely nothing moon-like: no big pale sphere, no crescent building, no craters. Tiles: PLAZA (biggest, three-quarter view from above), VEHICLE (a cute chibi rider on a soft lilac crescent companion with a tiny cream star on its tip, used like a little snow sled, calm dot-eye face), FRAME (a round winged frame whose ring is a thick stack of cream PAGE EDGES with a lilac ribbon bookmark hanging down, white wings, cream plate). In the plaza: MY HOME in the centre, three smaller OSHI HOMES = cute upright book cottages, each with a ribbon bookmark hanging from the top showing one word: ファンタジー, 恋愛, 絵本. Tiny chibi friends ride crescent companions. Variant: heavy soft snowfall over a cute TOWER LIBRARY made of stacked giant books with warm-lit (painted, no glow) round windows, snow on every book ledge. Same hand-painted storybook gouache as the reference board: soft warm-brown brush outlines, three-tone flat toon shading, matte candy pastels, chunky rounded cute shapes, small hand-lettered English labels on cream paper tiles. The chibi riders are cute fictional young people in red robes with cream trim. Japanese words short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "plu-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/p3boards/out/pluto-a.webp",
+    "design/style-ac/planetmini/p3boards/out/pluto-c.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": false,
+   "prompt": "Horizontal concept art board, same hand-painted art direction as the references (Snowy Lilac Bookland and Starry Reading Lake) but the sky is SOFT LILAC AND PINK (never navy, never dark), and SNOW IS GENTLY FALLING everywhere (soft painted snowflakes). Palette: lilac, snow cream, blush pink, periwinkle, pale gold, plum brown. Absolutely nothing moon-like: no big pale sphere, no crescent building, no craters. Tiles: PLAZA (biggest, three-quarter view from above), VEHICLE (a cute chibi rider on a soft lilac crescent companion with a tiny cream star on its tip, used like a little snow sled, calm dot-eye face), FRAME (a round winged frame whose ring is a thick stack of cream PAGE EDGES with a lilac ribbon bookmark hanging down, white wings, cream plate). In the plaza: MY HOME in the centre, three smaller OSHI HOMES = cute upright book cottages, each with a ribbon bookmark hanging from the top showing one word: ファンタジー, 恋愛, 絵本. Tiny chibi friends ride crescent companions. Variant: a frozen lilac READING LAKE with small islands made of stacked books, snow falling on the ice, the home a book-stack library on the largest island. Same hand-painted storybook gouache as the reference board: soft warm-brown brush outlines, three-tone flat toon shading, matte candy pastels, chunky rounded cute shapes, small hand-lettered English labels on cream paper tiles. The chibi riders are cute fictional young people in red robes with cream trim. Japanese words short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "plu-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/p3boards/out/pluto-a.webp",
+    "design/style-ac/planetmini/p3boards/out/pluto-c.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": false,
+   "prompt": "Horizontal concept art board, same hand-painted art direction as the references (Snowy Lilac Bookland and Starry Reading Lake) but the sky is SOFT LILAC AND PINK (never navy, never dark), and SNOW IS GENTLY FALLING everywhere (soft painted snowflakes). Palette: lilac, snow cream, blush pink, periwinkle, pale gold, plum brown. Absolutely nothing moon-like: no big pale sphere, no crescent building, no craters. Tiles: PLAZA (biggest, three-quarter view from above), VEHICLE (a cute chibi rider on a soft lilac crescent companion with a tiny cream star on its tip, used like a little snow sled, calm dot-eye face), FRAME (a round winged frame whose ring is a thick stack of cream PAGE EDGES with a lilac ribbon bookmark hanging down, white wings, cream plate). In the plaza: MY HOME in the centre, three smaller OSHI HOMES = cute upright book cottages, each with a ribbon bookmark hanging from the top showing one word: ファンタジー, 恋愛, 絵本. Tiny chibi friends ride crescent companions. Variant: snow-capped giant OPEN-BOOK HOUSES on a lilac snow field (books standing open like tents, doors in the spine), the home the largest open-book house. Same hand-painted storybook gouache as the reference board: soft warm-brown brush outlines, three-tone flat toon shading, matte candy pastels, chunky rounded cute shapes, small hand-lettered English labels on cream paper tiles. The chibi riders are cute fictional young people in red robes with cream trim. Japanese words short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "plu-d",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/p3boards/out/pluto-a.webp",
+    "design/style-ac/planetmini/p3boards/out/pluto-c.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": false,
+   "prompt": "Horizontal concept art board, same hand-painted art direction as the references (Snowy Lilac Bookland and Starry Reading Lake) but the sky is SOFT LILAC AND PINK (never navy, never dark), and SNOW IS GENTLY FALLING everywhere (soft painted snowflakes). Palette: lilac, snow cream, blush pink, periwinkle, pale gold, plum brown. Absolutely nothing moon-like: no big pale sphere, no crescent building, no craters. Tiles: PLAZA (biggest, three-quarter view from above), VEHICLE (a cute chibi rider on a soft lilac crescent companion with a tiny cream star on its tip, used like a little snow sled, calm dot-eye face), FRAME (a round winged frame whose ring is a thick stack of cream PAGE EDGES with a lilac ribbon bookmark hanging down, white wings, cream plate). In the plaza: MY HOME in the centre, three smaller OSHI HOMES = cute upright book cottages, each with a ribbon bookmark hanging from the top showing one word: ファンタジー, 恋愛, 絵本. Tiny chibi friends ride crescent companions. Variant: a snowy path lined by BOOKSHELF WALLS with little paper lanterns (unlit, matte) leading to the home, a cosy book-stack library with a snowy roof. Same hand-painted storybook gouache as the reference board: soft warm-brown brush outlines, three-tone flat toon shading, matte candy pastels, chunky rounded cute shapes, small hand-lettered English labels on cream paper tiles. The chibi riders are cute fictional young people in red robes with cream trim. Japanese words short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "plu-e",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/p3boards/out/pluto-a.webp",
+    "design/style-ac/planetmini/p3boards/out/pluto-c.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": false,
+   "prompt": "Horizontal concept art board, same hand-painted art direction as the references (Snowy Lilac Bookland and Starry Reading Lake) but the sky is SOFT LILAC AND PINK (never navy, never dark), and SNOW IS GENTLY FALLING everywhere (soft painted snowflakes). Palette: lilac, snow cream, blush pink, periwinkle, pale gold, plum brown. Absolutely nothing moon-like: no big pale sphere, no crescent building, no craters. Tiles: PLAZA (biggest, three-quarter view from above), VEHICLE (a cute chibi rider on a soft lilac crescent companion with a tiny cream star on its tip, used like a little snow sled, calm dot-eye face), FRAME (a round winged frame whose ring is a thick stack of cream PAGE EDGES with a lilac ribbon bookmark hanging down, white wings, cream plate). In the plaza: MY HOME in the centre, three smaller OSHI HOMES = cute upright book cottages, each with a ribbon bookmark hanging from the top showing one word: ファンタジー, 恋愛, 絵本. Tiny chibi friends ride crescent companions. Variant: a star-dusted snowy meadow (tiny flat white star dabs in the pink sky) with a long curved BOOKMARK-RIBBON ROAD looping across the snow to a slim library tower of books. Same hand-painted storybook gouache as the reference board: soft warm-brown brush outlines, three-tone flat toon shading, matte candy pastels, chunky rounded cute shapes, small hand-lettered English labels on cream paper tiles. The chibi riders are cute fictional young people in red robes with cream trim. Japanese words short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  }
+ ]
+}

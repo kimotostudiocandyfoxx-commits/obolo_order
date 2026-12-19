@@ -73,7 +73,7 @@ export async function seatCheck(measure, eyes) {
   const s = seatOnBody(measure, k, ROBE_BODY);
   const q = seatQa(s);
   const r4 = (v) => +v.toFixed(4);
-  return { ...q, k: r4(k), faceOverChest: r4(s.world.faceOverChest), chinGap: r4(s.world.chinGap), neckOff: r4(s.world.neckOff), rimPush: r4(s.world.rimPush), jawClamped: measure.jawClamped };
+  return { ...q, k: r4(k), faceOverChest: r4(s.world.faceOverChest), chinGap: r4(s.world.chinGap), neckOff: r4(s.world.neckOff), rimPush: r4(s.world.rimPush), neckFrac: r4(s.world.neckFrac), rimClear: r4(s.world.rimClear), jawClamped: measure.jawClamped };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
