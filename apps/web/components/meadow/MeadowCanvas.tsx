@@ -29,11 +29,11 @@ import { discTapR, setLiveSkyDisc, skyDiscSpot, type DiscSpot } from '@/lib/plan
 import { warpBusy } from '@/lib/planet/warp';
 import { setHandle } from '@/lib/debugHandle';
 import { cardFxOf } from '@/components/frame/FrameDeco';
-import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
+import { BEND, GROW, PAL, disposeToonRamp, bend, bendY, growIn, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 import { riderForm } from '@/lib/planet/current';
 import { TRUNK_K, createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
-import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor, prepareHome, propsGeoFor, type HomeParts } from './myTreeGrowth';
+import { HOME_LEAF_GLSL, leafMaskOf, GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor, prepareHome, propsGeoFor, type HomeParts } from './myTreeGrowth';
 import { tallTreeFraming } from '@/lib/screen/screenClass';
 import { conchTintOf, treeTintOf, type MemberColorId } from '@/lib/planet/memberColor';
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
@@ -438,9 +438,21 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           ok({ geo, map });
         }, undefined, () => ok(null)),
       );
-    const leafMat = (map: THREE.Texture | null, key: string) => {
+    const leafMat = (map: THREE.Texture | null, key: string, masked = false) => {
       const m = toon({ map }, key);
       const inner = m.onBeforeCompile;
+      if (masked) {
+        // My Tree / the sprout: the member colour only on the masked foliage (myTreeGrowth HOME_LEAF_GLSL, leafMaskOf)
+        m.onBeforeCompile = (sh, r) => {
+          sh.uniforms.uBaseCrown = { value: new THREE.Color('#74c75a') };
+          sh.vertexShader = 'attribute vec3 aCrown;\nattribute float aLeaf;\nvarying vec3 vCrown;\nvarying float vLeaf;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrown = aCrown;\nvLeaf = aLeaf;');
+          sh.fragmentShader = 'uniform vec3 uBaseCrown;\nvarying vec3 vCrown;\nvarying float vLeaf;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>' + HOME_LEAF_GLSL);
+          inner?.call(m, sh, r);
+        };
+        const k0 = m.customProgramCacheKey.bind(m);
+        m.customProgramCacheKey = () => k0() + 'leafmask';
+        return m;
+      }
       m.onBeforeCompile = (sh, r) => {
         sh.vertexShader = 'attribute vec3 aCrown;\nvarying vec3 vCrown;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrown = aCrown;');
         sh.fragmentShader = 'varying vec3 vCrown;\n' + sh.fragmentShader.replace(
@@ -596,7 +608,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           // My Tree grows (myTreeGrowth.ts): the base tree stretched + the stage's crown copies / roots in one geometry (swapped on a stage change)
           const homeParts = T.kind === 'home' && GROWTH_ON ? prepareHome(geo) : null;
           if (homeParts) (homeParts.pieces.forEach(keep), (geo = homeGeoFor(homeParts, homeShown)));
-          const lm = keep(fadeable(leafMat(got.map, 'leaf' + T.kind), false, 'leaf' + T.kind));
+          const lm = keep(fadeable(leafMat(got.map, 'leaf' + T.kind, !!homeParts), false, 'leaf' + T.kind + (homeParts ? 'm' : '')));
           if (T.kind === 'home') homeFade = lm.userData.fade!;
           const im = new THREE.InstancedMesh(geo, lm, T.list.length);
           const crown = new Float32Array(T.list.length * 3);
@@ -646,7 +658,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
               const sgeo = keep(sg.geo);
               sgeo.computeBoundingBox();
               sgeo.setAttribute('aCrown', new THREE.InstancedBufferAttribute(crown, 3));
-              const smat = keep(fadeable(leafMat(sg.map, 'leafsprout'), false, 'leafsprout'));
+              leafMaskOf(sgeo, 'sprout');
+              const smat = keep(fadeable(leafMat(sg.map, 'leafsprout', true), false, 'leafsprout'));
               const sim = new THREE.InstancedMesh(sgeo, smat, 1);
               sim.instanceMatrix = im.instanceMatrix;
               sim.frustumCulled = false;
@@ -692,7 +705,10 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const bushes = bushSpots(trees);
     const bushGeo0 = keep(bushGeo());
     bushGeo0.setAttribute('aFade', new THREE.InstancedBufferAttribute(new Float32Array(bushes.length), 1));
-    const bushMesh = new THREE.InstancedMesh(bushGeo0, keep(fadeable(leafy(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'bu'), 7, 'bu'), true, 'bu')), bushes.length);
+    // small details grow in quietly as they come near (look.ts growIn; owner 12/19: they popped in): bushes inside their own cull radius
+    // (22 round the focus), tufts and flowers in the far band
+    const BUSH_BAND = { value: new THREE.Vector2(15.5, 21.5) }, FAR_BAND = { value: new THREE.Vector2(27, 36) };
+    const bushMesh = new THREE.InstancedMesh(bushGeo0, keep(growIn(fadeable(leafy(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'bu'), 7, 'bu'), true, 'bu'), 'bu', BUSH_BAND)), bushes.length);
     const bushMats = bushes.map((b, i) => new THREE.Matrix4().compose(new THREE.Vector3(b.x, 0, b.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, i, 0)), new THREE.Vector3(1.7 * b.s, 1.5 * b.s, 1.7 * b.s)));
     const bushFade = bushes.map(() => 0);
     {
@@ -700,7 +716,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       void m;
       void q;
       bushMesh.frustumCulled = false;
-      if (FLAGS.outline) hulls.push([bushMesh, hullOf(bushMesh, 0.05, 'bu', keep)]);
+      if (FLAGS.outline) { const bh = hullOf(bushMesh, 0.05, 'bu', keep); growIn(bh.material as THREE.Material, 'buh', BUSH_BAND); hulls.push([bushMesh, bh]); }
       add('bushes', bushMesh);
     }
     const scatter = (n: number, seed: number, clusters: number, spread = 6) => {
@@ -721,7 +737,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       return out;
     };
     const tufts = scatter(BASE_LOOK ? 60 : 100, 41, BASE_LOOK ? 26 : 44, 4);
-    const tuftMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(tuftTex()), alphaTest: 0.5, side: THREE.DoubleSide, color: new THREE.Color('#f4fbe8') }), 'tu')), tufts.length);
+    const tuftMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0)), keep(growIn(bend(new THREE.MeshBasicMaterial({ map: keep(tuftTex()), alphaTest: 0.5, side: THREE.DoubleSide, color: new THREE.Color('#f4fbe8') }), 'tu'), 'tu', FAR_BAND)), tufts.length);
     {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PITCH * 0.45, 0, 0));
       tufts.forEach((t, i) => tuftMesh.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), q, new THREE.Vector3(t.s * 1.1, t.s * 0.9, 1))));
@@ -729,7 +745,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       add('tufts', tuftMesh);
     }
     const flowers = scatter(BASE_LOOK ? 170 : 260, 77, BASE_LOOK ? 20 : 34, 3.6);
-    const flowerMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(0.55, 0.55)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(flowerTex()), alphaTest: 0.5, side: THREE.DoubleSide }), 'fl')), flowers.length);
+    const flowerMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(0.55, 0.55)), keep(growIn(bend(new THREE.MeshBasicMaterial({ map: keep(flowerTex()), alphaTest: 0.5, side: THREE.DoubleSide }), 'fl'), 'fl', FAR_BAND)), flowers.length);
     {
       const m = new THREE.Matrix4(), c = new THREE.Color();
       const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PITCH * 0.75, 0, 0));
@@ -1170,6 +1186,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const arr = island?.arrive ? 1 - THREE.MathUtils.smootherstep(st.t, 0.3, 3.4) : 0;
       const fX = focus.x * (1 - arr), fZ = focus.z * (1 - arr) + 2 * arr;
       BEND.uFocus.value.set(fX, fZ);
+      GROW.uGrowC.value.set(focus.x, focus.z);
       const pA = PITCH + (THREE.MathUtils.degToRad(60) - PITCH) * arr, dA = DIST * (1 + 2.4 * arr);
       // a tall My Tree nearby (growth stages): pull back and look a touch higher so the door and the lower crown stay framed
       const tf = homeHW > 9 ? tallTreeFraming(homeHW, Math.hypot(st.x - (homeKit?.x ?? 0), st.z - (homeKit?.z ?? 0)), cam.aspect) : null;

@@ -166,6 +166,23 @@ function craneBody() {
  * the body) with two calm dot eyes, and on it a tiny rounded body (about half the head) in the member's clothing colour, legs forward over
  * the Bati's front and two hand nubs. One mesh; aPart picks the colour (0 Bati = instance tint, 1 body = per-friend colour, 2 eyes) - 372 tris
  */
+/** the Bati's cat-like mouth (owner 12/19, as the hero Bati's face): two small lower half-rings side by side, centred at (0, y, z), facing +z */
+function catMouth(y: number, z: number, w: number) {
+  const one = (x: number) => {
+    const g = new THREE.TorusGeometry(w, w * 0.3, 3, 4, Math.PI);
+    g.rotateZ(Math.PI);
+    g.translate(x, y + w * 0.55, z);
+    return g;
+  };
+  return [one(-w), one(w)];
+}
+/** a compact blush disc on a surface point (x, y, z) facing out from the centre line */
+function blushDisc(x: number, y: number, z: number, r: number) {
+  const g = new THREE.CircleGeometry(r, 6);
+  g.lookAt(new THREE.Vector3(x, 0, z));
+  g.translate(x * 1.004, y, z + 0.0015);
+  return g;
+}
 function riderBody(pose: 'sit' | 'stand' | 'lie') {
   // aPart: 0 Bati (instance tint), 1 robe (the robe texture on the body's own uv), 2 eyes, 3 skin (hands / feet, the member's skin)
   const part = (g: THREE.BufferGeometry, k: number) => {
@@ -185,8 +202,8 @@ function riderBody(pose: 'sit' | 'stand' | 'lie') {
   };
   const eye = (x: number) => {
     // two small calm eyes high on the Bati's front (low dots read as nostrils)
-    const g = new THREE.SphereGeometry(0.0105, 4, 3);
-    g.scale(1, 1.35, 0.5);
+    const g = new THREE.SphereGeometry(0.0108, 4, 3);
+    g.scale(1, 1, 0.5);
     g.translate(x, 0.182, 0.114);
     return g;
   };
@@ -217,7 +234,11 @@ function riderBody(pose: 'sit' | 'stand' | 'lie') {
     body.translate(0, 0.265, -0.035);
     limbs = [nub(-0.028, 0.3, -0.12, 0.026), nub(0.028, 0.3, -0.12, 0.026), nub(-0.06, 0.255, 0.07, 0.025), nub(0.06, 0.255, 0.07, 0.025)];
   }
-  return mergeGeometries([part(bati, 0), part(body, 1), ...limbs.map((g) => part(g, 3)), part(eye(-0.046), 2), part(eye(0.046), 2)]);
+  // the face as the hero Bati's (owner 12/19): round eyes, the cat mouth just under them, two compact blush spots out and a little below
+  const ez = (y: number, x: number) => 0.12 * 1.05 * Math.sqrt(Math.max(0, 1 - ((y - 0.14) / (0.12 * 0.86)) ** 2 - (x / (0.12 * 1.18)) ** 2));
+  return mergeGeometries([part(bati, 0), part(body, 1), ...limbs.map((g) => part(g, 3)), part(eye(-0.046), 2), part(eye(0.046), 2),
+    ...catMouth(0.167, ez(0.167, 0) + 0.0015, 0.0062).map((g) => part(g, 2)),
+    part(blushDisc(-0.068, 0.17, ez(0.17, 0.068), 0.012), 4), part(blushDisc(0.068, 0.17, ez(0.17, 0.068), 0.012), 4)]);
 }
 /** sit: the hero's own Bati wings (the painted pastel wing, mirrored), sized to the little Bati, hinged on its flanks - 4 tris */
 const SIT_HINGE = { x: 0.11, y: 0.15, z: -0.01 };
@@ -311,17 +332,15 @@ function jellyBody() {
   // the face on the bell's front: two calm dot eyes, a small smile, two blush spots (all on the surface, a hair proud of it)
   const fy = 0.172, fz = (y: number) => bellR(y) * 0.985;
   const eye = (x: number) => {
-    const g = new THREE.SphereGeometry(0.012, 5, 4);
-    g.scale(1, 1.3, 0.45);
+    const g = new THREE.SphereGeometry(0.0118, 5, 4);
+    g.scale(1, 1, 0.45);
     g.translate(x, fy, Math.sqrt(Math.max(0, fz(fy) ** 2 - x * x)));
     return g;
   };
-  const mouth = new THREE.TorusGeometry(0.017, 0.0042, 3, 6, Math.PI);
-  mouth.rotateZ(Math.PI);
-  mouth.translate(0, fy - 0.014, fz(fy - 0.02) + 0.002);
+  const mouth = catMouth(fy - 0.017, fz(fy - 0.017) + 0.002, 0.0068);
   const blush = (x: number) => {
-    const g = new THREE.CircleGeometry(0.019, 7);
-    const y = fy - 0.016, z = Math.sqrt(Math.max(0, fz(y) ** 2 - x * x));
+    const g = new THREE.CircleGeometry(0.0145, 6);
+    const y = fy - 0.012, z = Math.sqrt(Math.max(0, fz(y) ** 2 - x * x));
     g.lookAt(new THREE.Vector3(x, 0, z));
     g.translate(x * 1.004, y, z + 0.002);
     return g;
@@ -333,8 +352,8 @@ function jellyBody() {
     part(floor, 0, () => -0.25), part(under, 0, () => 0.3),
     part(body, 1),
     ...hands.map((g) => part(g, 3)),
-    part(eye(-0.05), 2), part(eye(0.05), 2), part(mouth, 2),
-    part(blush(-0.085), 4), part(blush(0.085), 4),
+    part(eye(-0.05), 2), part(eye(0.05), 2), ...mouth.map((g) => part(g, 2)),
+    part(blush(-0.078), 4), part(blush(0.078), 4),
   ]);
 }
 /** jelly: six tentacles hanging from under the skirt (three-sided tapering tubes, 5 segments; aT 0 root .. 1 tip, aSide = the
@@ -726,8 +745,8 @@ export function createFriendKits(o: KitOptions) {
       sh.vertexShader = 'attribute float aPart;\nattribute vec3 aBodyCol;\nattribute float aRobe;\nvarying float vPart;\nvarying vec3 vBodyCol;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = aPart;\nvBodyCol = aBodyCol;').replace('#include <uv_vertex>', `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv.y = (vMapUv.y + ${robeSpecs.length - 1}.0 - aRobe) / ${robeSpecs.length}.0;\n#endif`);
       sh.fragmentShader = 'varying float vPart;\nvarying vec3 vBodyCol;\n' + sh.fragmentShader.replace('#include <map_fragment>', '').replace(
         '#include <color_fragment>',
-        '#include <color_fragment>\n  if (vPart > 2.5) diffuseColor.rgb = vBodyCol;\n  else if (vPart > 1.5) diffuseColor.rgb = vec3(0.22, 0.16, 0.13);\n  else if (vPart > 0.5) diffuseColor.rgb = texture2D(map, vMapUv).rgb;',
-      ).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (vPart < 0.5) totalEmissiveRadiance += diffuseColor.rgb * 0.28;');
+        '#include <color_fragment>\n  if (vPart > 3.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.96, 0.52, 0.58), 0.8);\n  else if (vPart > 2.5) diffuseColor.rgb = vBodyCol;\n  else if (vPart > 1.5) diffuseColor.rgb = vec3(0.22, 0.16, 0.13);\n  else if (vPart > 0.5) diffuseColor.rgb = texture2D(map, vMapUv).rgb;',
+      ).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (vPart < 0.5 || vPart > 3.5) totalEmissiveRadiance += diffuseColor.rgb * 0.28;');
     };
     const k0 = m.customProgramCacheKey.bind(m);
     m.customProgramCacheKey = () => k0() + 'sitparts';

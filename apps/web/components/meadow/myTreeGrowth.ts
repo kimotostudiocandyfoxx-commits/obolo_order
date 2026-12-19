@@ -173,8 +173,44 @@ export function homeGeoFor(parts: HomeParts, stage: number) {
   for (const p of list) if (p !== parts.base) p.dispose();
   g.computeBoundingSphere();
   g.computeBoundingBox();
+  leafMaskOf(g, st <= 0 ? 'sprout' : 'tree');
   return g;
 }
+
+/**
+ * The member-colour mask (owner 12/19: the colour went onto the trunk, roots, stairs and moss): a vertex attribute `aLeaf`, 1 on the
+ * crown's foliage, 0 on the trunk, roots, door, stairs (and on the sprout's mound and stem). The leaf shader (HOME_LEAF_GLSL) tints a texel
+ * with the member colour only where aLeaf is 1 AND the paint is leaf green; everything else keeps the tree's own painted colours.
+ * Unit space (the GLB tree, the sprout model: both height 1, base at 0).
+ */
+export function leafMaskOf(g: THREE.BufferGeometry, kind: 'tree' | 'sprout') {
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const a = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z);
+    // the crown: high up, or out from the trunk; the trunk's forks under the crown (near the axis) stay bark
+    // (the door side's trunk bulges out to ~0.29: there the crown starts further out)
+    const front = x > 0 && Math.abs(Math.atan2(z, x)) < 0.6;
+    a[i] = kind === 'sprout' ? (y > 0.58 ? 1 : 0) : y > 0.5 || (y > 0.4 && r > 0.2) || (y > 0.24 && r > (front ? 0.3 : 0.24)) ? 1 : 0;
+  }
+  g.setAttribute('aLeaf', new THREE.BufferAttribute(a, 1));
+  return g;
+}
+/**
+ * the plaza leaf shader for My Tree (MeadowCanvas leafMat with mask): the painted map re-tinted with the tree's own green (uBaseCrown, as it
+ * always was), then the member colour (vCrown) laid only on the masked foliage where the paint is green (bark, wood, stone and
+ * the trunk's moss keep their own colours). Expects `vCrown`, `vLeaf`, `uBaseCrown`.
+ */
+export const HOME_LEAF_GLSL = `
+  { vec3 c0 = diffuseColor.rgb;
+    float ratio = c0.g / max(c0.r, 0.02);
+    float leaf = smoothstep(0.6, 0.8, ratio);
+    float lum = dot(c0, vec3(0.3, 0.55, 0.15));
+    float k = smoothstep(0.18, 0.62, lum);
+    vec3 baseT = mix(uBaseCrown * 0.62, uBaseCrown * 1.12 + vec3(0.08, 0.07, -0.04), k);
+    vec3 memT = mix(vCrown * 0.62, vCrown * 1.12 + vec3(0.08, 0.07, -0.04), k);
+    vec3 col = mix(c0 * vec3(1.0, 0.93, 0.86), baseT, leaf);
+    diffuseColor.rgb = mix(col, memT, leaf * vLeaf * step(0.002, distance(vCrown, uBaseCrown))); }`;
 
 // ---- the coloured deco (one vertex-coloured mesh) ------------------------------------------------------------------------------------
 type Piece = { g: THREE.BufferGeometry; c: string };
@@ -185,6 +221,11 @@ function facing(g: THREE.BufferGeometry, p: THREE.Vector3, n: THREE.Vector3) {
   return g.applyQuaternion(q).translate(p.x, p.y, p.z);
 }
 
+/** a flat thing (facing +Z) turned to face the 3D normal n (kept upright: its local Y stays as near world up as the normal allows) */
+function facing3(g: THREE.BufferGeometry, p: THREE.Vector3, n: THREE.Vector3) {
+  const z = n.clone().normalize(), x = new THREE.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x);
+  return g.applyMatrix4(new THREE.Matrix4().makeBasis(x, y, z)).translate(p.x, p.y, p.z);
+}
 /** surface finder on the tree geometry (rays toward the trunk axis) */
 function surfaceOf(tree: THREE.BufferGeometry) {
   const mesh = new THREE.Mesh(tree, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
@@ -195,6 +236,21 @@ function surfaceOf(tree: THREE.BufferGeometry) {
       ray.set(o, new THREE.Vector3(0, cy, 0).sub(o).normalize());
       const h = ray.intersectObject(mesh, false)[0];
       return h ? { p: h.point, n: o.clone().setY(0).normalize() } : null;
+    },
+    /** the surface's own normal round a hit (a plane through four nearby hits, facing out): a flat thing laid here sits on the bark */
+    normalAt(a: number, y: number) {
+      const hit = (aa: number, yy: number) => this.side(aa, yy)?.p ?? null;
+      const l = hit(a - 0.09, y), r = hit(a + 0.09, y), u = hit(a, y + 0.05), d = hit(a, y - 0.05);
+      const rad = at(a, 1, 0);
+      if (!l || !r || !u || !d) return rad;
+      const n = r.clone().sub(l).cross(u.clone().sub(d)).normalize();
+      return n.dot(rad) < 0 ? n.negate() : n;
+    },
+    /** how far the surface stands out along n at q (positive: the bark is in front of q) */
+    proud(q: THREE.Vector3, n: THREE.Vector3) {
+      ray.set(q.clone().addScaledVector(n, 0.3), n.clone().negate());
+      const h = ray.intersectObject(mesh, false)[0];
+      return h ? 0.3 - h.distance : -1;
     },
     under(a: number, r: number) {
       ray.set(at(a, r, 0.05), new THREE.Vector3(0, 1, 0));
@@ -219,13 +275,26 @@ export function decoGeoFor(tree: THREE.BufferGeometry, stage: number, opts: { sp
   const surf = surfaceOf(tree);
   // 2: a round window beside the door
   if (S(2)) {
+    // (owner 12/19: its lower left sank into the bark) laid on the trunk's own surface normal, pushed out just enough that no point of
+    // the ring is inside the bark, with a thin darker contact ring behind it
     const h = surf.side(-0.62, 0.24, 0.24);
     if (h) {
-      const p = h.p.clone().addScaledVector(h.n, 0.006);
-      ps.push(col(facing(new THREE.CircleGeometry(0.045, 12), p, h.n), '#5c7fa8'));
-      ps.push(col(facing(new THREE.TorusGeometry(0.048, 0.011, 4, 14), p, h.n), '#f2e2b8'));
-      ps.push(col(facing(new THREE.BoxGeometry(0.09, 0.008, 0.006), p.clone().addScaledVector(h.n, 0.004), h.n), '#f2e2b8'));
-      ps.push(col(facing(new THREE.BoxGeometry(0.008, 0.09, 0.006), p.clone().addScaledVector(h.n, 0.004), h.n), '#f2e2b8'));
+      const n = surf.normalAt(-0.62, 0.24);
+      const R = 0.06;
+      let out = 0;
+      for (let k = 0; k < 16; k++) {
+        const t = (k / 16) * Math.PI * 2;
+        const tang = new THREE.Vector3(0, 1, 0).cross(n).normalize();
+        const up = n.clone().cross(tang).normalize();
+        const q = h.p.clone().addScaledVector(tang, Math.cos(t) * R).addScaledVector(up, Math.sin(t) * R);
+        out = Math.max(out, surf.proud(q, n));
+      }
+      const p = h.p.clone().addScaledVector(n, Math.max(0, out) + 0.008);
+      ps.push(col(facing3(new THREE.TorusGeometry(0.056, 0.009, 4, 16), p.clone().addScaledVector(n, -0.006), n), '#7a5236'));
+      ps.push(col(facing3(new THREE.CircleGeometry(0.045, 14), p, n), '#5c7fa8'));
+      ps.push(col(facing3(new THREE.TorusGeometry(0.048, 0.011, 4, 16), p, n), '#f2e2b8'));
+      ps.push(col(facing3(new THREE.BoxGeometry(0.09, 0.008, 0.006), p.clone().addScaledVector(n, 0.004), n), '#f2e2b8'));
+      ps.push(col(facing3(new THREE.BoxGeometry(0.008, 0.09, 0.006), p.clone().addScaledVector(n, 0.004), n), '#f2e2b8'));
     }
   }
   // 4+: the lanterns and (6+) the swing are the painted props mesh (propsGeoFor); no code-made berries or blossoms (owner)
