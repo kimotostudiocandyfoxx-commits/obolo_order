@@ -58,7 +58,11 @@ export type MeadowView = {
   stats: () => { calls: number; tris: number; fps: number; fpsMin: number; dpr: number; tier: number; cpuMs: number; subMs: number; f3d: number };
   /** ?brush=1: a tap ripple at this screen point */
   fx: (x: number, y: number) => void;
+  /** the friend figure's head card (the S kit's baked front head, the same fixed expression) as a small image URL for the DOM; null until baked (visit-plaza.md) */
+  headCard?: (who: number) => string | null;
 };
+/** head cards read back once per planet + member (module-level: they outlive a canvas, e.g. across a plaza visit) */
+const HEAD_CARDS = new Map<string, string>();
 
 const QP0 = (k: string, d: number) => Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : '') || d;
 const PITCH = THREE.MathUtils.degToRad(Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('pitch') : '') || 33);
@@ -425,7 +429,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const GROW_CALM = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     /** My Tree grows with the works inside (owner 2026-12-19: growth v3 ON by default); ?growth=0 shows the old fixed tree for comparison */
     const GROWTH_ON = new URLSearchParams(window.location.search).get('growth') !== '0';
-    const stageFx = GROWTH_ON && USE_GLB0 && !REEF ? createStageFx(bend) : null;
+    const stageFx = GROWTH_ON && USE_GLB0 ? createStageFx(bend) : null;
     if (stageFx) (keep(stageFx), add('home', stageFx.mesh));
     const setHomeScale = (k: number) => {
       homeK = k;
@@ -469,9 +473,21 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     let growOverride: number | null = null;
     /** lab ?growslow=N plays the stage-up N times slower (to look at its frames) */
     const GROW_SLOW = Math.max(1, QP('growslow', 1));
+    let reefGrowInit = false, reefGrowSeen = false;
     const stepGrow = (dt0: number) => {
       const dt = dt0 / GROW_SLOW;
       const want = clampStage(growOverride ?? homeStageRef.current);
+      // Mercury's My Island grows by adding parts (reefWorld growthParts): the swap is instant, the stage-up puff plays the moment
+      if (reef) {
+        const now = reef.homeStage(), to = GROWTH_ON ? want : MAX_STAGE;
+        if (to !== now || !reefGrowInit) {
+          reefGrowInit = true;
+          const H = reef.setHomeStage(to);
+          if (to > now && GROWTH_ON && !GROW_CALM && reefGrowSeen) stageFx?.start(0, H * 0.6, 0, H);
+        }
+        reefGrowSeen = true;
+        return;
+      }
       if (homeKit && !grow && want !== homeShown) {
         // a stage-up plays the moment; going down (a work recalled to the Moon) or reduced motion swaps at once
         if (GROW_CALM || want < homeShown) (setHomeStage(want), setHomeScale(STAGE_SCALE[want]));
@@ -1149,7 +1165,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           const noticed = noticeSet.has(f.id) ? d < NOTICE_OUT : d < NOTICE;
           if (noticed) noticeSet.add(f.id);
           else noticeSet.delete(f.id);
-          const target = picked || noticed;
+          // the visited plaza's owner (visit-plaza.md): stands by their My-○○ facing you, a short wave (a hop) now and then
+          const target = picked || noticed || !!f.owner;
           const want = target ? Math.atan2(st.x - f.x, st.z - f.z) : Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * f.w);
           let cur = faceOf.get(f.id) ?? want;
           let dd = want - cur;
@@ -1157,7 +1174,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           while (dd < -Math.PI) dd += Math.PI * 2;
           cur += dd * Math.min(1, dt * (picked ? 14 : 5));
           faceOf.set(f.id, cur);
-          const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - FIG * 0.42;
+          const wv = f.owner && !GROW_CALM ? Math.max(0, Math.sin(Math.min(1, (st.t % 5.5) / 1.4) * Math.PI * 3)) * (st.t % 5.5 < 1.4 ? 0.32 : 0) : 0;
+          const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - FIG * 0.42 + wv;
           // flap: a calm flutter, quicker when it moves faster or is picked
           const flap = 5 + Math.abs(f.w) * f.rad * 4 + (target ? 2 : 0);
           if (kits) kitList.push({ x: f.x, y, z: f.z, face: cur, s: sF, who: f.who, flap, ph: f.ph, head: i < FULL_HEADS ? 'full' : 'card', kit: kitOf(KIT_MODE!, f.id), accent: accentOf(f.host, f.who), id: f.id, d });
@@ -1371,6 +1389,28 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       return hit;
     };
     const viewApi: MeadowView = {
+      headCard(who) {
+        const k = ((who % FRIEND_MEMBERS.length) + FRIEND_MEMBERS.length) % FRIEND_MEMBERS.length;
+        const key = `${currentPlanet().id}:${k}`;
+        const hit = HEAD_CARDS.get(key);
+        if (hit) return hit;
+        if (!v2Ready || !(fv2 || kits) || gone) return null;
+        // one-time read-back of the baked head cell (8 + k) of the friend atlas: 256 px -> a 96 px webp (a few KB), no new asset
+        const i = 8 + k, buf = new Uint8Array(CELL * CELL * 4);
+        renderer.readRenderTargetPixels(atlas, (i % 4) * CELL, Math.floor(i / 4) * CELL, CELL, CELL, buf);
+        const c = document.createElement('canvas');
+        c.width = c.height = CELL;
+        const g = c.getContext('2d')!;
+        const im = g.createImageData(CELL, CELL);
+        for (let y = 0; y < CELL; y++) im.data.set(buf.subarray((CELL - 1 - y) * CELL * 4, (CELL - y) * CELL * 4), y * CELL * 4);
+        g.putImageData(im, 0, 0);
+        const o = document.createElement('canvas');
+        o.width = o.height = 96;
+        o.getContext('2d')!.drawImage(c, 0, 0, 96, 96);
+        const url = o.toDataURL('image/webp', 0.85);
+        HEAD_CARDS.set(key, url);
+        return url;
+      },
       pick(x, y) {
         // hit-test priority (owner 12/19): seat (a Showtime seat at an oshi tree, or My Tree's sofa) > butterfly / friend (its frame, then the
         // figure) > oshi door > nothing. The trunk and crown of an oshi tree no longer enter (a near-miss on a butterfly took you in): only the

@@ -27,3 +27,12 @@
 - 2026-12-19T06:06 e07 chibi-front try 2: gate failed (no clothes, no collar, no shoulders: the picture ends at the short neck)
 - 2026-12-19T06:06 e07: flagged at the chibi front (2 tries)
 - 2026-12-19T06:06 run total: $0.0701 (about ¥10.9)
+- 2026-12-19T06:27 run: 1 people, stages all, cap ¥110, 1 at once
+- 2026-12-19T06:28 e07 chibi-front try 1: gate failed (no clothes, no collar, no shoulders: the picture ends at the short neck)
+- 2026-12-19T06:28 e07 chibi-front try 2: gate failed (wide bottom 0.96 (shoulders/clothes?); no clothes, no collar, no shoulders: the picture ends at the short neck)
+- 2026-12-19T06:28 e07: flagged at the chibi front (2 tries)
+- 2026-12-19T06:28 run total: $0.0605 (about ¥9.4)
+- 2026-12-19T06:34 run: 1 people, stages all, cap ¥80, 1 at once
+- 2026-12-19T06:34 e07 views: re-roll left back (The views are consistent and correctly aligned, though Picture K shows black clothing below the neck.)
+- 2026-12-19T06:36 e07: done, head steps ¥97.9
+- 2026-12-19T06:36 run total: $0.4314 (about ¥66.9)

@@ -87,6 +87,9 @@ export function drawnRingTex(th: FrameTheme): THREE.Texture {
   return tex;
 }
 export const kitHole = () => kit().hole;
+/** the picture's fit in the hole for the room shader (uFit: 1 cover, 0.7071 contain) and the label colour round a contained picture (linear) */
+export const kitFit = () => (kit().fit === 'contain' ? Math.SQRT1_2 : 1);
+export const kitHoleBg = () => new THREE.Color(kit().holeBg ?? '#fff0e6');
 export const frameWingTex = wingTex;
 
 export const frameVS = /* glsl */ `
@@ -161,6 +164,9 @@ uniform sampler2D uRingArt;
 uniform sampler2D uWingArt;
 uniform float uArt;
 uniform float uHole;
+// 1 = the picture fills the hole (cover); 0.7071 = the whole picture inside the circle (contain: Mercury's jackets), uHoleBg round it
+uniform float uFit;
+uniform vec3 uHoleBg;
 uniform sampler2D uWing;
 uniform vec3 uHaze;
 uniform float uHasAtlas;
@@ -187,8 +193,10 @@ void main() {
       float r = length(q);
       vec4 ring = texture2D(uRingArt, vUv);
       float inHole = 1.0 - smoothstep(uHole - 0.004, uHole + 0.004, r);
-      vec2 iuv = clamp(q / (uHole * 2.0) + 0.5, 0.002, 0.998);
+      vec2 iuv0 = q / (uHole * 2.0 * uFit) + 0.5;
+      vec2 iuv = clamp(iuv0, 0.002, 0.998);
       vec3 img = mix(s2l(vec3(0.93, 0.87, 0.76)), texture2D(uAtlas, (cuv0 + iuv) / 4.0).rgb, uHasAtlas);
+      if (uFit < 0.99 && (iuv0.x < 0.0 || iuv0.x > 1.0 || iuv0.y < 0.0 || iuv0.y > 1.0)) img = uHoleBg;
       img *= 0.66 + 0.34 * smoothstep(uHole, uHole - 0.08, r);
       a = max(ring.a, inHole);
       if (a < 0.03) discard;

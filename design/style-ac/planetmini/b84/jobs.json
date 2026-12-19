@@ -1,0 +1,35 @@
+{
+ "capYen": 100,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "clamsofa",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b81/out/myisland.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "One single game 3D-asset reference, three-quarter front view from slightly above, centred, the whole object visible with generous margin: a cute, plump, rounded SOFA shaped like an OPEN CLAM SHELL, for a pastel reef world. The lower shell is a wide, low, rounded bowl that forms the seat, with a THICK soft rolled scalloped rim (chunky, never thin or sharp); the upper shell stands open behind it as a rounded fan-shaped backrest with soft wide ribs and the same thick rolled scalloped edge, joined at a small rounded hinge at the back. Outside of both shells: soft blush pink fading to lilac with gentle ribs; inside: pearly cream nacre with a faint pink and sky-blue sheen. Inside the bowl lies one big plump pearl-white seat cushion filling the seat, and one small round pearl-white cushion leaning on the backrest at one side. Proportions: about twice as wide as it is tall; the backrest a bit taller than the seat. Sitting on nothing: no water, no sand, no base, no shadow, no people, no props. Plain flat pure white background. Hand-painted storybook gouache, soft brown brush outlines, three-tone flat toon shading, candy pastels, matte, chunky simple shapes, consistent with the reference conch house. No glow, no bloom, no sparkles, no text, no emoji, no logos, no watermark."
+  }
+ ],
+ "models3d": [
+  {
+   "id": "clamsofa-3d",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b84/out/clamsofa.full.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 4000
+   }
+  }
+ ]
+}

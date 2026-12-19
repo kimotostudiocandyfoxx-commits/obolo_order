@@ -1,6 +1,7 @@
 # User head pipeline: one rich 3D head per user, derived tiers R / M / S / head cards (2026-12-19)
 
-Status: **design** (nothing here is in production as a per-user job yet). Owner-readable version: `user-head-pipeline-owner-ja.md`.
+Status: **owner-approved 2026-12-19; e2e test done (§12, GO with 4 fixes); server job = skeleton behind `HEAD3D=testers` (not for real members).**
+Owner-readable version: `user-head-pipeline-owner-ja.md`.
 Supersedes, where they differ: `planet-mini-3d.md` §4 and §7 (per-member head job), `member-3d.md` (talking face on the 3D head),
 `mini-3d.md` (ball as the default body), the 3D character paragraph of `design/HANDOFF.md` §3. Rules it must obey: `design/RULEBOOK.md`
 (v1.5) and `design/DECISIONS-LATEST.md` (newest wins). Prices are Runware prices from committed Actions logs (¥155/USD in those logs;
@@ -53,8 +54,9 @@ Legend: **PROD** = runs in the production API for real members; **LAB** = script
 | Friend kits (S tier today) | instanced tiny bodies 240-640 tris (butterfly, cloud, crane, sit, jelly), pillow head 256 tris (`?head=face`), full 3D head for nearest 3 (`fullheads`) with dithered card→head swap | `lib/trip3d/friendKits.ts`, `components/meadow/friendsV2.ts` | LAB plaza (meadow) |
 | Head cards | 8 yaws x 160 px cells **rendered in the browser at scene start** from the 6 sample heads (`FRIEND_MEMBERS`), 4x4 front atlas; Showtime author portrait baked to 256 px at runtime | `MeadowCanvas.tsx` (`bakeV2`, `yawRT`), `components/showtime/stageScene.ts` | LAB plaza |
 | Sample heads | 7 synthetic members: `p1, p2, p7, s03p (beard), s06 (afro), s13 (braids), hijab`, 97-157 KB each + `meta.json` (eye measure, fit) | `apps/web/public/lab/planet-mini/heads/` | SAMPLE |
-| Storage for 3D | **none**: `MediaKind` has no 3D kind, no `model/gltf-binary` mime, nothing records a member's head | `packages/media/src/index.ts` | missing |
-| Per-member server job | **none** (no Tripo client in `apps/api`, no queue job for heads) | - | missing |
+| Storage for 3D | `MediaKind` `head3d`, mime `model/gltf-binary` → `.glb`, `head3dKey(user, v, tier)`; `MediaService.storeHead3d` | `packages/media/src/index.ts`, `apps/api/src/media/media.service.ts` | SKELETON (2026-12-19) |
+| Per-member server job | queue job `look.head3d` (Head3dService) after a confirmed look: painted head → chibi views → Tripo (RunwareTripo) → tiers (CommandTierDeriver → `scripts/head3d/derive.mjs`) → `look.head3d` record; caps + re-rolls in `Head3dPipeline`; unit tests with mocks | `apps/api/src/head3d/*` | SKELETON behind `HEAD3D=testers` (testers' own accounts only; default off) |
+| E2E runner (lab) | dispatch-only workflow, 15 fictional people, per-step log | `.github/workflows/head3d-e2e.yml`, `scripts/head3d/{e2e,derive,fit,cap,summary}.mjs`, `design/style-ac/planetmini/e2e/` | LAB (§12) |
 
 Production `/jupiter` still renders `PatapataWorld` unless `showsNewHome('jupiter')`; the 3D plaza with heads lives on lab routes
 (released to production as lab pages). Every face in it today is one of the 7 synthetic sample heads, including the player's own
@@ -66,7 +68,8 @@ Production `/jupiter` still renders `PatapataWorld` unless `showsNewHome('jupite
 - Mesh QA: 6 of 7 heads fully closed after the hole caps; 1 of 7 (p1) flagged for garment remnants (cut by hand in the lab).
 - Size gate: spread before 37.6 %, after <= 5 % (render loop), then <= 1 % (exact head render).
 - Gemini strict critic: likeness 6-7 / 10, appeal 5.5-6.5. Fairness bug found and fixed (skin gate failed the afro head).
-- No measured numbers yet for: real photos, real phones (all benches are swiftshader), R-tier textures, per-user job wall time on a server.
+- No measured numbers yet for: real photos, real phones (all benches are swiftshader), per-user job wall time on a server.
+- **2026-12-19 e2e test (15 fictional people): see §12** — supersedes the rates above where they differ.
 
 ---
 
@@ -107,7 +110,7 @@ until `head3d.status = 'ready'`. Hats are removed, hijab/turban are kept (ears s
 |---|---|---|---|---|---|---|
 | **R** rich | one figure only: Showtime author on the sofa, the visited owner at their ユアツリー, own figure in close-ups (Moon, profile, My-○○ room entrance), "who is this" tap card | 10-14k tris, face area kept dense | rich shared body 8-10k + the planet's hero Bati form as built (5-8k); ink hull on head + body optional | **25-40k** | 2048 WebP (1536 if memory is tight: 2048² RGBA + mips ≈ 21 MB GPU, 1536 ≈ 12 MB) | 350-550 KB |
 | **M** medium | own hero in the plaza, the 3 nearest friends (`fullheads`), near minis up to 12 | 3-4k | game body 3.8-6.6k (skinned), simplified Bati | **8-12k** (x2 with ink: ink only for the nearest 4) | 1024 WebP | 110-160 KB (measured) |
-| **S** small | other people's マイ＜惑星名＞, crowds (up to 48 kits), far friends | pillow head 256 tris (front card on a dome + hair-coloured back dome) | instanced kit body 240-640 tris | **300-800** | the card atlas cell | in the card file |
+| **S** small | other people's マイ＜惑星名＞, crowds (up to 48 kits), far friends | **shrink-wrap head 720 tris** (measured 2026-12-19: a 24×15 UV sphere pulled onto R, its own 256×128 texture re-sampled from R; 10-15 KB) — or the pillow head 256 tris from the card | instanced kit body 240-640 tris | **~1-1.4k** (head 720) | own 256×128 WebP | 10-15 KB |
 | **Cards** | far/fringe friends, UI chips, lists, the tap card's mini, Showtime queue | 8 yaws (every 45°) at the game camera's height + 1 front portrait | - | 2 tris | 8 x 128 px strip (cards) + 256 px front + 512 px round portrait | 25-60 KB WebP total |
 
 Rules:
@@ -120,11 +123,18 @@ Rules:
   at most 2 R kept decoded).
 
 ### Derivation details
+- **Neck line (fix (a), built 2026-12-19):** the job measures the eyes on the clean front view (`head3d/eyes.ts`, the API's local face
+  finder) and computes the neck on R (`scripts/head3d/neck.mjs`): the narrowest skin slice below the cheeks, unless it lies more than
+  2.2 interoculars below the eyes (a hijab drape, locs or a high ponytail reaching below the chin), then 1.75 interoculars below the
+  eyes. Stored as `look.head3d.fit.neckY` and used for every tier (the lab reads `meta.neckY`). e2e: the 3 floating heads (e04, e09,
+  e10) and e06 (long hair) now sit on the collar; the other 10 unchanged.
 - R from the Tripo master: weld, cap, cut, then simplify to 14k max with `meshopt` error-weighted (face, ears, hairline protected by a
   vertex weight from the eye measure), texture re-encoded WebP 2048 q85.
 - M from R: simplify to 3.5k, texture 1024, attributes quantised (meshopt), **floats kept before any transform** (lab lesson r7-r10:
   a quantised GLB exploded when scaled).
-- S: the front card (256 px) → pillow head at runtime (no per-user mesh); hair colour stored in the record.
+- S (e2e 2026-12-19): **edge collapse cannot reach S** on Tripo masters (their many UV islands stop it at 0.7-4.6k tris, 9 of 14 over 800) and a sloppy pass smeared the paint on 8 of 14 heads. The S tier is therefore a **shrink-wrap**: a UV sphere whose vertices are cast onto R's outer surface from the head centre, and an equirectangular 256×128 texture whose texels sample R along the same rays (`derive.mjs` `wrapTier`, ~8 s CPU, 0 missed rays on 14/14). Paint intact at crowd size (frames/tiers.jpg). The pillow head from the card stays as the zero-file fallback.
+- R and M by edge collapse with the weld keeping UV seams (gltf-transform `simplify`); tried meshopt `simplifyWithAttributes` directly first — it smeared the face texture at M. Dequantise before deriving (a quantised R keeps its scale on the node).
+- Placement: every tier is placed with **the R head's fit** (neck, size, hair squeeze measured once; lab `MemberDef.fitFrom`), so R / M / S of one person line up exactly; the job must store this fit in the record (it is computed at runtime in the lab today).
 - Cards: render M (not R: same look at that size, faster) on the shared body pose at 8 yaws, flat W1 lighting (the meadow bake
   lights), transparent bg, 2 px dilation; one strip per user. The plaza client packs the visible users' strips into its runtime
   atlas (one texture upload per newcomer, no render passes).
@@ -140,8 +150,14 @@ Rules:
   (`Cache-Control: public, max-age=31536000, immutable`), so a new look = new paths, never a stale CDN copy.
 - Per user ≈ 0.55-0.8 MB (R 350-550 KB, M 110-160 KB, cards 25-60 KB). 300 users ≈ 165-240 MB: storage cost is negligible.
 - Old versions: deleted 7 days after a newer one is ready (other clients may still hold the old URL in a plaza snapshot).
-- Quota: decide whether system-made head files count against the member's storage quota (`StorageService.assertRoom`); proposal: they
-  do **not** (they are not the member's uploads) — needs a code change.
+- **Quota and separation (owner decision 2026-12-19, built):** head files do **not** count against the member's storage quota (store()
+  skips the room check and `storage_usage_bytes` for kind `head3d`; `PgStorageStore.used` leaves `head3d` rows out). They are kept
+  **strictly apart per member and version**: own kind, own key prefix `head3d/<shard>/<userId>/<version>/<tier>`, own accounting line
+  `MediaService.head3dUsage(user) → {bytes, files}`, own removal `MediaService.removeHead3d(user[, version])` (by folder, never by
+  guess). Reason (owner): paying members may later change looks / forms freely; per-user, per-version data keeps that from tangling.
+- **Versions (built, cheap form of the 7-day grace):** a new head keeps the one before as `prev {v, until: +7 days}`; anything older is
+  removed at once (≤ 2 versions per member). An expired `prev` is removed the next time the member's head job runs. Not built: a timed
+  sweep for members whose head never changes again (their `prev` stays until then; ≤ ~0.6 MB each) — add to a daily job later.
 
 ## 5. Loading and latency (never block, never wait visibly)
 
@@ -188,12 +204,14 @@ Per user (one head for one look). Measured = Runware price in committed logs (`d
 | Server CPU (job, cards) | 0.2 | 0.3 | 0.6 | estimate: ~2 vCPU-min |
 | Storage + CDN, first year | 0.1 | 0.2 | 0.3 | estimate: < 1 MB stored, plaza traffic |
 | **Per user** | **≈ ¥52** | **≈ ¥65** | **≈ ¥120 (cap)** | |
+| **Measured 2026-12-19 (§12)** | ¥61.9 (no re-roll) | **¥63.2 mean of 14 made; ¥60.4 per person incl. the flagged one** | ¥67.6 seen (one front re-roll) | 15 fictional people |
 | **300 users** | **≈ ¥15,600** | **≈ ¥19,500** | ≤ ¥36,000 (if every user hit the cap; not expected) | |
 
 - The R tier costs **¥0 extra**: it comes from the same Tripo call (faceLimit 20k at the same price), and M / S / cards are derived
   on our CPU. Asking Tripo again per tier would multiply the cost; never do that.
 - In production yen (FX 160) add ~3 %. Each look change costs one more head (same table).
 - Cheaper option not yet measured on heads: chibi front on Seedream 5.0 Flash (¥3.2) instead of GPT (style drift risk).
+- Measured unit prices (¥155/USD): chibi front + cut-out **¥5.38**, left / back **¥4.85** each, views critic **¥0.46** (front critic inside the front price), **Tripo 20k ¥46.5**, tiers ~10 s CPU. The painted head (Persona v7 words, GPT high) is **¥10.7** but is the look's own step (already paid by the look). Production FX 160 → **≈ ¥65 per user** — the approved figure holds.
 
 ## 8. Privacy and safety of face photos  — **needs legal review before launch**
 
@@ -215,6 +233,22 @@ Per user (one head for one look). Measured = Runware price in committed logs (`d
 - **Deletion:** 〔写真を消す〕 (`removeLook`) and account deletion (`deleteAccount` → `media.removeAllOf`) must remove every head tier
   and version; CDN purge for the deleted paths. Retention: heads live only as long as the look they were made from (+7 days for the
   old version).
+  - **Verified 2026-12-19:** account deletion removes every media row of the member (`removeAllOf`), so all `head3d` files go. **Bug found
+    and fixed in `removeLook`:** it removed the look pictures, kept sets and talk pictures, but only *deleted the JSON keys* of the other
+    `look.*` records — the files they point to stayed in storage: the **Persona v7 painted heads and personas (`look.p7`, painted from the
+    photo)**, the AC persona, ship / mini / rider / pose pictures. Now every http(s) URL inside any removed `look.*` / `talk.me` / `dN.look`
+    record is removed too (`urlsIn`, own files only); `removeLook` also calls `removeHead3d(user)` (every head version by folder).
+    Test: `kept.test.ts`.
+  - Open: no CDN purge exists for any deleted file (paths are unguessable and immutable; a cached copy can live at the edge until it
+    expires). Old head versions are removed at once when a new head is ready (the 7-day grace is a TODO).
+- **TODO: who may see a head (viewer-relation filter, not built; R-DATA-17 / R-OPEN-13 — no age or consent check is built here):**
+  1. Plaza snapshot / visit / Showtime APIs return head URLs (`r`, `m`, `s`, `cards`) **only after** a viewer-relation check: owner ≥ 18 →
+     anyone; 15-17 → friends unless a guardian allowed more; under 15 → friends only; unknown age → friends only.
+  2. The same filter for the 2D look icon / figures (the head is no more sensitive than the painted look; one rule for both).
+  3. Viewers who fail the check get the generic hooded guest (no per-user file URL at all), never a blurred copy.
+  4. Decide with legal whether minors' head files need signed, expiring URLs instead of public immutable ones (R-OPEN-13).
+  5. The `look.head3d` record is never sent to other users as a whole (it holds tries / yen / why); only the URL fields pass.
+  6. Tests: an under-15 member's head URL never appears in a non-friend's plaza snapshot; a friend's does.
 - **No real people in samples** (R-LOOK-05, HANDOFF §0): every lab head stays synthetic; real members' heads are never committed or
   generated by the GitHub workflows.
 - **Moderation:** the chibi front passes the existing image moderation path before Tripo (nudity / symbols on the hair or headwear).
@@ -231,22 +265,72 @@ Per user (one head for one look). Measured = Runware price in committed logs (`d
 | `HANDOFF.md` §3 / §5 | head-swap experiment "running" | finished (notes in `style-ac/member3d/head/notes.md`); folded into this spec |
 | `HANDOFF.md` §6 | "3D頭 約58円/人" | ≈ ¥52-65 typical (this §7) |
 | RULEBOOK R-DATA-17 vs `mediaAllowed` | 15 / 18 age bands | photo rules in code use 13 / 16; owner + legal (R-OPEN-13) |
+| `removeLook` (§8 Deletion) | "removes everything made from the photo" | it left the files of `look.p7` etc. in storage; fixed 2026-12-19 |
+| §4 Quota (proposal) | "decide whether head files count" | decided 2026-12-19: not in the quota, own accounting line, per-user / per-version folders (DECISIONS-LATEST §5a) |
+| §12 "fix before real members" (a)-(d) | open | (a) neck: built; (b) long-braid tops: built (local `declothe`); (c) garment rule: built; (d) iPad check: page ready, owner runs it |
 
-## 10. Open items for the owner (also in the Japanese version)
+## 10. Owner items (all five **approved 2026-12-19**)
 
 1. Approve ≈ ¥65 per user (≈ ¥19,500 per 300) for the 3D head, cap ¥120 per user per look.
 2. Rich (R) only where one figure is on screen: sofa author, the visited owner at their ユアツリー, own close-ups.
 3. 3D shows one fixed gentle face; all expressions stay 2D.
 4. Members without photo consent get a 3D head from their painted (non-photo) look.
 5. Hats removed on the 3D head; hijab / turban kept (carried over from `planet-mini-3d.md` §11).
+6. (approved) e2e test on 10-20 fictional people, ≈ ¥1,000-1,300 → done, ¥1,068.8 (§12).
 
-## 11. Build order (when approved; no code in this change)
+## 11. Build order (approved; progress 2026-12-19)
 
-1. Shared: `head3d` media kind + mime, user record, admin flag list, quota rule.
-2. Job: steps 2-9 as a queue job + Cloud Run job image (port `run.mjs` calls, `qa_head.mjs`, `head_meta.py`/`head_exact.mjs`,
-   `ghostface.py` into the job; remove the hard-coded `/tmp/claude-0` paths).
+1. Shared: `head3d` media kind + mime, user record (**done, skeleton**), admin flag list (todo), quota rule (todo: head files count today).
+2. Job: steps 2-9 as a queue job + Cloud Run job image — **skeleton done** (steps 2-5, 7 with caps / re-rolls / mocks tests; testers only).
+   Todo: step 6 cleanup + fit in the job (store the R fit in the record), step 8 final check, the cards renderer, the job image
+   (HEAD3D_TOOLS / HEAD3D_SCRIPT), old-version grace, admin list.
 3. Rich shared body (one-time, 8-10k, from the existing robe Tripo raw) and its rig.
 4. Client: tier loader (cards → M → R), LRU, worker decode; replace the meadow's runtime simplify and in-browser card bake;
    Showtime author and ユアツリー owner as R.
 5. Gates on synthetic people first (10-20 heads, ≈ ¥1,000-1,300, owner approval needed before spending), then real-device checks
    (iPad: R + plaza fps, memory).
+
+## 12. End-to-end test (2026-12-19, owner OK; ¥1,068.8 paid, cap ¥1,300)
+
+15 **fictional** people (13 from synthetic photos made only as fixtures, 2 non-photo "words" looks; never real photos, never the owner's
+pictures). Varied: straight bob + glasses, high-top fade, turban + beard, hijab, red cap (to remove), beanie (to remove), long box braids,
+full beard + glasses, shoulder locs, platinum ponytail, afro puff + freckles, bucket hat (to remove) + glasses, long low ponytail,
+lavender buns (words), green hair + glasses (words). Chain per person as §2 (painted head with the production Persona v7 words, GPT
+high → chibi front + cut + local alpha gate + vision critic → left/back + views critic → 4 clean views → Tripo 3.1 faceLimit 20k → tiers
+→ lab fit on the robe body, Jupiter and Mercury). Runner `scripts/head3d/e2e.mjs` on the dispatch-only `head3d-e2e.yml`; log
+`design/style-ac/planetmini/e2e/out/steps.jsonl`; frames and tables in `design/style-ac/planetmini/e2e/frames/`
+(`contact.jpg` = every person: photo, painted, views, R / M / S, Jupiter, Mercury, 8 cards; `results-tables.md`).
+
+| Measure | Result |
+|---|---|
+| Heads made | **14 / 15** (93 %); 1 flagged (e07 long box braids: GPT painted a black top under the braids on 4 of 4 fronts, also after a prompt fix; the gates caught it every time) |
+| Hats removed | 3 / 3 (cap, beanie, bucket hat); each needed **1 re-roll** — the front critic caught the hat on try 1 every time |
+| Hijab / turban kept | 2 / 2, first try |
+| Glasses / beards kept | 4 / 4, 2 / 2 |
+| Re-rolls | front: 3 of 14 made heads (21 %); left / back: 0; views critic re-roll: 0 |
+| API errors | 0 of 105 paid calls (pictures, critics, Tripo) |
+| Tripo | 14 / 14 first try; 79-115 s, median 93 s; 19.2-20.0k faces |
+| Time per person | painted head 40 s (the look's step) + front 31 s + left/back 24 s (parallel) + critic 6 s + Tripo 93 s ≈ **2.6 min** after the painted head |
+| Cost per person (head steps) | **¥61.9** without re-roll, **¥67.4-67.6** with one front re-roll; mean **¥63.2** of the 14 made; **¥60.4** per person incl. the flagged one; + FX → ≈ ¥65 |
+| Mesh | 0 open edges on 14 / 14 masters, largest piece ≥ 98.5 %; `qa_head` garment gate fired on 2 heads that look right (very dark skin + dark hair, lavender hair: fairness of the colour rule again) |
+| Tiers | R 14k tris 228-432 KB (2048 WebP); M 3.5k (one 4.6k: seams) 82-167 KB; S **720 tris 10-15 KB** (shrink-wrap); cards 8 × 128×160 WebP strip 25-40 KB; derive R+M ~1 s, S ~8 s, cards ~1.1 s per person (SwiftShader) |
+| Size gate (face-based) | 14 / 14 within 2.2 % after the render loop (2 needed the loop to also correct the skull-width fallback: hijab, locs — fixed in the lab scene) |
+| Placement | **3 / 14 sit too high on the neck** (hijab drape, locs, high ponytail: the runtime neck finder picks a slice below the chin) — to fix in the job's step 6 |
+| Scene cost (SwiftShader, Jupiter) | R figure 63k tris / 17 draws, M 42k, S 37k (whole scene incl. Bati form and ink hulls); real devices still unmeasured |
+
+**Decision: GO** for building on (skeleton next, testers only), because cost (¥63 measured vs ¥65 approved), reliability (0 API errors,
+Tripo 14/14, hats 3/3 via the automatic re-roll) and tier quality (R/M/S line up, paint intact at every tier) meet the plan. Before real
+members: (1) neck placement computed in the job on R and stored (3/14); (2) long-hair rule for clothes under braids/locs (crop below the
+chin, or accept a narrow top that the neck cut removes) — 1/15 flagged; (3) the garment gate's colour rule (2 false flags); (4) real
+iPad / phone check of R in Showtime and at a ユアツリー.
+
+### 12.1 The four fixes (owner OK 2026-12-19)
+
+| Fix | What was built | Measured |
+|---|---|---|
+| (a) neck placement | eye measure on the clean front view + neck rule on R, stored in the record (`fit.neckY`); every tier uses it | 4 heads re-placed (hijab, locs, high ponytail, long waves), size gate within 1 % after the loop; 10 unchanged |
+| (b) tops under long braids | `declothe` after every cut-out: pure-black pixels (max channel < 12) below 62 % of the height connected to the bottom → transparent; free, local (runner `scripts/head3d/declothe.mjs`, API `gates.ts`) | e07: a GPT *edit* request ("remove the clothing") failed (¥9.4, 2 tries); `declothe` removes the top on 2 of 2 of its fronts; on the 14 other fronts it changes only e09's small black patch (beards, dark hair, turban untouched). e07 then made from its already-paid try-1 front: views (one re-roll: the back showed the top) + Tripo, ¥66.9; **15 / 15 heads** (frames/fixes-a-b.jpg) |
+| (c) garment check | `qa_head.mjs`: colours close to the member's own hair colour (top of the head) and paper-white texels on the neck stump (the views' white background baked by Tripo) are never a garment; the triangle gate now allows the 20k master | false flags 2 → 0 (e02 very dark skin, w01 lavender hair); the black-top case is (b)'s job (the colour rule never looked at near-black) |
+| (d) real-device R check | lab page `/lab/head3d-bench` (6 cases × 8 s: M / R on Jupiter, R on Mercury, R hijab, S, R switched ×5; fps, slow frames, load ms, tris, draws, memory; a copy button); owner steps in the JA doc §10 | not run here (owner's iPad) |
+
+Paid for the fixes: **¥76.3** (e07 edit attempt ¥9.4 + e07 chain ¥66.9; one mistaken dispatch was cancelled before its paid step). Test total now **¥1,145.1**. e07's own head steps add up to ¥97.9 over three runs (inside the ¥120 cap).

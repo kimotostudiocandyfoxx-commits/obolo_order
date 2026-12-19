@@ -19,7 +19,10 @@ export type BallEars = 'match' | 'cat' | 'none';
 export type Clip = 'idle' | 'walk' | 'fly' | 'swim' | 'sit' | 'cheer' | 'wave' | 'planet';
 export type View = 'front' | 'q3' | 'side' | 'behind' | 'behind-side' | 'top' | 'free';
 export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number; yaw?: number; pitch?: number; ty?: number; partner?: boolean; palette?: string; fav?: string; expr?: Expr; solo?: boolean; addon?: 'none' | 'moon' | 'sun' | 'ears' | 'nubs'; content?: 'none' | 'disc'; act?: DiscAct; actP?: number; plain?: boolean; nofan?: boolean; uchiwa?: boolean; /** render with a transparent background and no ground disc (the trip's live 3D avatar) */ transparent?: boolean };
-export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number };
+/** fitFrom: a smaller tier of another member's head (same coordinates, derived from it): placed with THAT head's fit
+ *  (neck, size, hair squeeze measured once on the rich head), so R / M / S of one person line up exactly */
+export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number; fitFrom?: string };
+type HeadFit = { minY: number; cx: number; cz: number; H: number; wmax: number; ref: [number, number, number]; neckY: number; k: number; cu: number; cd: number };
 
 const BASE = '/lab/planet-mini';
 export const MEMBERS: MemberDef[] = [
@@ -55,8 +58,15 @@ const BONES: BoneDef[] = [
 const NECK_Y = 0.6;
 /** interocular / eye-to-feet of the approved 2D robe chibi (measured with YuNet, size_check.py); the gate allows +-5% */
 export const R_TARGET = 0.183;
-type HeadMeta = Record<string, { eyeFrac: number; eyeY: number; score: number; fit?: number; flag?: string }>;
+type HeadMeta = Record<string, { eyeFrac: number; eyeY: number; score: number; fit?: number; flag?: string; neckY?: number }>;
 const headMeta: Promise<HeadMeta> = typeof window === 'undefined' ? Promise.resolve({}) : fetch('/lab/planet-mini/heads/meta.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+/** extra heads registered at run time (the per-user head pipeline's e2e test, design/spec/user-head-pipeline.md): their
+ *  defs join MEMBERS and their eye measures join the meta (no edit of the sample list) */
+const extraMeta: HeadMeta = {};
+export function registerMembers(defs: MemberDef[], meta: HeadMeta = {}) {
+  for (const d of defs) if (!MEMBERS.some((m) => m.id === d.id)) MEMBERS.push(d);
+  Object.assign(extraMeta, meta);
+}
 
 const sm = (e0: number, e1: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0)));
@@ -427,7 +437,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
 
   let B: Built | null = null;
   let lastDt = 1 / 60;
-  const heads = new Map<string, { g: THREE.Group; info: Built['headInfo'] }>();
+  const heads = new Map<string, { g: THREE.Group; info: NonNullable<Built['headInfo']>; fit?: HeadFit }>();
   const info: Record<string, number | string> = {};
 
   async function buildBody() {
@@ -490,26 +500,31 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   }
 
   /** a member's Tripo head: front to +z, the neck (narrowest slice in the lower third) put on the socket, scaled so the skull is the body's head size */
-  async function headOf(m: MemberDef) {
+  async function headOf(m: MemberDef): Promise<{ g: THREE.Group; info: { top: number; skin: THREE.Color; hair: THREE.Color; r: number }; fit?: HeadFit }> {
     const hk = `${m.id}:${S.hairCap ?? 0.1}`;
     if (heads.has(hk)) return heads.get(hk)!;
+    const baseDef = m.fitFrom ? MEMBERS.find((x) => x.id === m.fitFrom) : undefined;
+    const bf = baseDef ? (await headOf(baseDef)).fit : undefined;
     const g = await load(m.head);
     const { geo, map } = flatten(g, m.yaw ?? -90);
     const bb = geo.boundingBox!;
-    geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
-    const H = bb.max.y - bb.min.y;
+    const cx0 = bf?.cx ?? (bb.min.x + bb.max.x) / 2, cz0 = bf?.cz ?? (bb.min.z + bb.max.z) / 2, minY0 = bf?.minY ?? bb.min.y;
+    geo.translate(-cx0, -minY0, -cz0);
+    const H = bf?.H ?? bb.max.y - bb.min.y;
     geo.scale(1 / H, 1 / H, 1 / H); // 0..1 tall
     // find the neck: narrowest x-extent slice between 0.02 and 0.35 of the height
     const pos = geo.attributes.position as THREE.BufferAttribute;
     const N = 40, ext = Array.from({ length: N }, () => [9, -9]);
-    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), s = Math.min(N - 1, Math.floor(y * N)); ext[s][0] = Math.min(ext[s][0], pos.getX(i)); ext[s][1] = Math.max(ext[s][1], pos.getX(i)); }
+    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), s = Math.max(0, Math.min(N - 1, Math.floor(y * N))); ext[s][0] = Math.min(ext[s][0], pos.getX(i)); ext[s][1] = Math.max(ext[s][1], pos.getX(i)); }
     // skull width = widest slice in the upper half
     let wmax = 0; for (let s = Math.floor(N * 0.45); s < N; s++) wmax = Math.max(wmax, ext[s][1] - ext[s][0]);
+    if (bf) wmax = bf.wmax;
     const sample = map ? texSampler(map) : null;
     // the member's own skin colour (front-most vertices at mid face height, median): skin tests are relative to it,
     // never a fixed light tone (a fixed rule failed dark skin in round h6)
     let ref: [number, number, number] = [200, 150, 120];
-    if (sample) {
+    if (bf) ref = bf.ref;
+    else if (sample) {
       const uvA = geo.attributes.uv; let zMax = -9; for (let i = 0; i < pos.count; i++) zMax = Math.max(zMax, pos.getZ(i));
       const cand: [number, number, number][] = [];
       for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (y > 0.3 && y < 0.55 && pos.getZ(i) > zMax - 0.12) cand.push(sample(uvA.getX(i), uvA.getY(i))); }
@@ -520,13 +535,18 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const sk = Array.from({ length: N }, () => [9, -9]);
     if (sample) {
       const uvA = geo.attributes.uv;
-      for (let i = 0; i < pos.count; i++) { if (!isSkinM(sample(uvA.getX(i), uvA.getY(i)))) continue; const s = Math.min(N - 1, Math.floor(pos.getY(i) * N)); sk[s][0] = Math.min(sk[s][0], pos.getX(i)); sk[s][1] = Math.max(sk[s][1], pos.getX(i)); }
+      for (let i = 0; i < pos.count; i++) { if (!isSkinM(sample(uvA.getX(i), uvA.getY(i)))) continue; const s = Math.max(0, Math.min(N - 1, Math.floor(pos.getY(i) * N))); sk[s][0] = Math.min(sk[s][0], pos.getX(i)); sk[s][1] = Math.max(sk[s][1], pos.getX(i)); }
     }
     let cheekS = 0, cheek = 0;
     for (let s = 0; s < Math.floor(N * 0.7); s++) { const w = sk[s][1] - sk[s][0]; if (w > cheek) { cheek = w; cheekS = s; } }
     let neckS = 1, wmin = 9;
     for (let s = 0; s < cheekS; s++) { const w = sk[s][1] - sk[s][0]; if (w > 0 && w < wmin) { wmin = w; neckS = s; } }
-    const neckY = (neckS + 0.5) / N;
+    // the neck line: the R head's (a smaller tier), else the one measured by the job and stored with the head (meta.neckY,
+    // scripts/head3d/neck.mjs: from the eye line, e2e 2026-12-19 — the skin-slice finder floated hijab / locs / ponytail
+    // heads), else the narrowest skin slice below the cheeks (the lab's sample heads)
+    const meta0 = (await headMeta)[m.id] ?? extraMeta[m.id];
+    const neckY = bf?.neckY ?? meta0?.neckY ?? (neckS + 0.5) / N;
+    info[`head_${m.id}_neckFound`] = +((neckS + 0.5) / N).toFixed(3);
     // drop garment remnants under the chin (non-skin, non-hair-dark at the front below the neck line)
     const cut = (m.cut ?? 0) + neckY + 0.03;
     // garment remnants under the chin: cut ONLY for a head that is flagged (m.cut); cutting by colour took away
@@ -563,13 +583,16 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     // HEAD SIZE GATE: size by the FACE (interocular distance measured on the clean front view, heads/meta.json from
     // head_meta.py), never by the hair box (an afro/hijab/braids box made faces 37% apart). Solve k so that
     // interocular / eye-to-feet = R_TARGET (the approved 2D robe chibi, d2 i2-uranus-gpt: 0.183) when standing.
-    const meta = (await headMeta)[m.id];
+    const meta = (await headMeta)[m.id] ?? extraMeta[m.id];
     const lift = m.lift ?? 0.005, S0 = NECK_Y + lift;
     let k = (0.41 / wmax) * (m.scale ?? 1);
     if (meta && !meta.flag) {
       const kk = (R_TARGET * S0) / (meta.eyeFrac - R_TARGET * (meta.eyeY - neckY));
-      if (kk > 0.2 && kk < 1.2) k = kk * (meta.fit ?? 1) * (m.scale ?? 1); else info[`head_${m.id}_flag`] = 'size fallback';
+      // out of range (a hijab drape or long locs below the chin: the eye-to-bottom rule does not hold): the skull width,
+      // still corrected by the closed-loop render fit (scripts/head3d/fit.mjs; e2e test 2026-12-19: e04 hijab, e09 locs)
+      if (kk > 0.2 && kk < 1.2) k = kk * (meta.fit ?? 1) * (m.scale ?? 1); else ((k *= meta.fit ?? 1), (info[`head_${m.id}_flag`] = 'size fallback'));
     } else info[`head_${m.id}_flag`] = meta?.flag ?? 'no eye measure';
+    if (bf) k = bf.k;
     info[`head_${m.id}_k`] = +k.toFixed(3);
     geo.translate(0, -neckY, 0);
     geo.scale(k, k, k);
@@ -578,6 +601,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     // size; hair volume beyond the skull is squeezed radially toward the skull so the silhouette is at most HAIR_CAP over
     // the standard (a short-hair head: half-width 2.1 x interocular). Long hair / braids below the chin get a longer cap.
     let top = (1 - neckY) * k;
+    let squeeze: [number, number] = [1, 1];
     if (meta && !meta.flag && S.hairCap !== 0) {
       const io = meta.eyeFrac * k, eyeL = (meta.eyeY - neckY) * k + lift;
       const C = new THREE.Vector3(0, eyeL + 0.25 * io, 0);
@@ -585,7 +609,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       const pa = geo.attributes.position as THREE.BufferAttribute, v = new THREE.Vector3();
       let up = 0, dn = 0;
       for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).sub(C); const r = v.length(); if (v.y > -0.6 * R0) up = Math.max(up, r); else dn = Math.max(dn, r); }
-      const cu = up > Rcap ? (Rcap - R0) / (up - R0) : 1, cd = dn > Rdown ? (Rdown - R0) / (dn - R0) : 1;
+      const cu = bf ? bf.cu : up > Rcap ? (Rcap - R0) / (up - R0) : 1, cd = bf ? bf.cd : dn > Rdown ? (Rdown - R0) / (dn - R0) : 1;
+      squeeze = [cu, cd];
       if (cu < 1 || cd < 1) {
         for (let i = 0; i < pa.count; i++) {
           v.fromBufferAttribute(pa, i).sub(C); const r = v.length(); if (r <= R0) continue;
@@ -625,7 +650,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       }
       grp.add(shut);
     }
-    const res = { g: grp, info: { top, skin, hair, r: (wmax * k) / 2 } };
+    const res = { g: grp, info: { top, skin, hair, r: (wmax * k) / 2 }, fit: { minY: minY0, cx: cx0, cz: cz0, H, wmax, ref, neckY, k, cu: squeeze[0], cd: squeeze[1] } as HeadFit };
     heads.set(hk, res);
     info[`head_${m.id}_tris`] = geo.index!.count / 3;
     return res;
@@ -1881,7 +1906,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     shot() {
       pose(S.clip, t); B?.root.updateMatrixWorld(true); B?.propTick?.(t, 0.001);
       renderer.render(scene, cam);
-      return canvas.toDataURL('image/jpeg', 0.9);
+      // PNG keeps the alpha of a transparent render (the head cards of the per-user pipeline, scripts/head3d/cards)
+      return init.transparent ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.9);
     },
     dispose() {
       cancelAnimationFrame(raf); window.removeEventListener('resize', resize); controls.dispose(); renderer.dispose();

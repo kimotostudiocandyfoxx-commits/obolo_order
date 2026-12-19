@@ -78,6 +78,17 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
   - The Showtime sofa stays on every planet as lean-back discovery; on the Moon the same player is fed by the Bluena inbox.
   - Mercury: every oshi island has an entrance and a room; its banner words are placeholders.
 
+## 3a. Mercury (2026-12-19)
+
+- **Song samples**: the tap card plays an automatic **3 s** sample; a work **for sale** plays a **5 s** teaser; the **whole song** plays only
+  where works are enjoyed (the My Island room, the oshi rooms, the Moon, Showtime). Code: `SONG_SAMPLE` / `PLANETS.mercury.sample` in
+  `apps/web/lib/planet/planets.ts` (read by the song player, still to be built) (2026-12-19).
+- **My Island grows by adding parts** (r77 concept, OK): stage 0 a small shell in a sand mound; 1 the small conch cottage; 2 a pier;
+  3 a lantern and a coral garden; 4 pearl strands; 5 bunting; 6 a second small conch; 7 a balcony and a rowboat; 8 the lighthouse lamp.
+  The house itself only scales a little (0.55 → 1). Same thresholds as My Tree (1 / 3 / 6 / 11 / 20 / 33 / 55 / 88 works) (2026-12-19).
+- The new warm plum vinyl frame (cream name plate) and the oshi-island seats at the door's side: OK (2026-12-19).
+- The 8 oshi island words are one list in the planet config (`oshiWords`, placeholders until named) (2026-12-19).
+
 ## 3b. Plazas and visiting (2026-12-19)
 
 - **Naming:** a user's own plaza (their My-○○ at the exact centre, their up to 8 oshi-○○ round it) is **マイ＜planet name＞** on every planet:
@@ -122,6 +133,20 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
   expression on them; 3D animates body, wings, sway and head turn only. Surprise, joy, talk, story and cut-ins use the 2D 4.3-head art.
   Rich 3D is shown where it does not cost frame time (one figure on screen), never by making the user wait (fallback: effect, then M).
   Pipeline and costs: `design/spec/user-head-pipeline.md` (owner items open there).
+
+## 5a. Per-user 3D heads (2026-12-19; design/spec/user-head-pipeline.md)
+
+- Approved: ≈ ¥65 per user per look (measured ¥63), hard cap **¥120 per user per look**; rich (R) only when one figure is on screen;
+  members without a usable photo get a head from their painted non-photo look; hats removed, hijab / turban kept; the 15-person
+  fictional e2e test (done, ¥1,068.8; GO). The 4 fixes before real members are approved (neck placement from R, long-braid tops,
+  the garment check's colour rule, the real-device R check on the owner's iPad).
+- **Storage (owner, 2026-12-19):** head files are small, so they are **not counted in the member's storage quota** — but each member's
+  head data is kept **strictly apart**: its own media kind (`head3d`), its own folder per member and version
+  (`head3d/<shard>/<userId>/<version>/<tier>`), its own accounting line (`MediaService.head3dUsage`), its own removal
+  (`removeHead3d(user[, version])`), never mixed with the member's uploads or works. Reason: paying members may later change their
+  looks / forms freely; a per-user, per-version namespace keeps that from becoming a tangle on our side.
+- Old head versions: the previous head stays **7 days** (plaza snapshots may still hold its URLs), older ones go at once; at most 2
+  versions per member. 〔写真を消す〕 and account deletion remove every version.
 
 ## 6. Screens and cost (2026-12-19)
 

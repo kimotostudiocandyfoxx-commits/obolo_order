@@ -7,7 +7,7 @@ import { P7_HEAD_MODEL, P7_SWAP_MODEL } from '../look/p7/prompts';
 import { createEmailSender } from './email';
 import { createKv, KvStore } from './kv';
 import { BullQueue, CloudTasksQueue, InlineQueue, JobQueue } from './queue';
-import { BATI2_AC_IMAGES, BATI2_BASE_IMAGES, BATI_AC_IMAGES, BATI_BIRTH_IMAGES, LOOK_GACHA_IMAGES, LOOK_STEP_IMAGES, BATI_IMAGES, BUDDY_LLM, CUTOUT_MODEL, EMAIL, GAME_CHEAP_LLM, GAME_LLM, GAME_TRIAL_LLM, IMAGES, KORORIN_IMAGES, KV, LLM, LOOK_IMAGES, LYRICS_LLM, MARS_RIDER_IMAGES, AC_PERSONA_IMAGES, P7_FACE_IMAGES, P7_HEAD_IMAGES, P7_SWAP_IMAGES, MERCURY_SHIP_IMAGES, MV_POSE_IMAGES, NOVEL_LLM, PLANET_CHIBI_IMAGES, QUEUE, SATURN_BALL_IMAGES, SATURN_CHIBI_IMAGES, SPELL_LLM } from './tokens';
+import { BATI2_AC_IMAGES, BATI2_BASE_IMAGES, BATI_AC_IMAGES, BATI_BIRTH_IMAGES, LOOK_GACHA_IMAGES, LOOK_STEP_IMAGES, BATI_IMAGES, BUDDY_LLM, CUTOUT_MODEL, EMAIL, GAME_CHEAP_LLM, GAME_LLM, GAME_TRIAL_LLM, IMAGES, KORORIN_IMAGES, KV, LLM, LOOK_IMAGES, LYRICS_LLM, MARS_RIDER_IMAGES, AC_PERSONA_IMAGES, P7_FACE_IMAGES, P7_HEAD_IMAGES, P7_SWAP_IMAGES, HEAD3D_IMAGES, MERCURY_SHIP_IMAGES, MV_POSE_IMAGES, NOVEL_LLM, PLANET_CHIBI_IMAGES, QUEUE, SATURN_BALL_IMAGES, SATURN_CHIBI_IMAGES, SPELL_LLM } from './tokens';
 
 /** R17: one picture use's painter, logged with its model */
 /**
@@ -92,6 +92,8 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
     { provide: P7_HEAD_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => (c.LOOK_RUNWARE_KEY ? picture('persona7 head', P7_HEAD_MODEL, c, 1024, 'high') : null) },
     { provide: P7_SWAP_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => (c.LOOK_RUNWARE_KEY ? picture('persona7 swap', P7_SWAP_MODEL, c, [1024, 1536]) : null) },
     { provide: P7_FACE_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => (c.LOOK_RUNWARE_KEY ? picture('persona7 face item', P7_SWAP_MODEL, c, 1024) : null) },
+    // 2026-12-19 (user-head-pipeline.md): the 3D head's chibi views, only with the Runware key
+    { provide: HEAD3D_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => (c.LOOK_RUNWARE_KEY ? picture('head3d chibi', P7_HEAD_MODEL, c, 1024, 'medium') : null) },
     { provide: KORORIN_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('kororin', makeSetupOf(c).kororinModel, c) },
     { provide: SATURN_CHIBI_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('saturn chibi', makeSetupOf(c).saturnChibiModel, c) },
     { provide: SATURN_BALL_IMAGES, inject: [CONFIG], useFactory: (c: AppConfig) => picture('saturn ball', makeSetupOf(c).saturnBallModel, c) },
@@ -183,7 +185,7 @@ function gameChain(what: string, spec: string, c: AppConfig): LlmProvider {
     { provide: GAME_CHEAP_LLM, inject: [CONFIG], useFactory: (c: AppConfig) => gameChain('game (cheap)', makeSetupOf(c).gameCheapModel, c) },
     { provide: GAME_TRIAL_LLM, inject: [CONFIG], useFactory: (c: AppConfig) => gameChain('game (trial)', makeSetupOf(c).gameTrialModel, c) },
   ],
-  exports: [CONFIG, Database, KV, QUEUE, EMAIL, LLM, BUDDY_LLM, NOVEL_LLM, GAME_LLM, GAME_CHEAP_LLM, GAME_TRIAL_LLM, LYRICS_LLM, SPELL_LLM, IMAGES, LOOK_IMAGES, BATI_IMAGES, LOOK_STEP_IMAGES, LOOK_GACHA_IMAGES, BATI_BIRTH_IMAGES, BATI_AC_IMAGES, BATI2_AC_IMAGES, BATI2_BASE_IMAGES, KORORIN_IMAGES, SATURN_CHIBI_IMAGES, SATURN_BALL_IMAGES, PLANET_CHIBI_IMAGES, MV_POSE_IMAGES, MERCURY_SHIP_IMAGES, MARS_RIDER_IMAGES, AC_PERSONA_IMAGES, P7_FACE_IMAGES, P7_HEAD_IMAGES, P7_SWAP_IMAGES, CUTOUT_MODEL],
+  exports: [CONFIG, Database, KV, QUEUE, EMAIL, LLM, BUDDY_LLM, NOVEL_LLM, GAME_LLM, GAME_CHEAP_LLM, GAME_TRIAL_LLM, LYRICS_LLM, SPELL_LLM, IMAGES, LOOK_IMAGES, BATI_IMAGES, LOOK_STEP_IMAGES, LOOK_GACHA_IMAGES, BATI_BIRTH_IMAGES, BATI_AC_IMAGES, BATI2_AC_IMAGES, BATI2_BASE_IMAGES, KORORIN_IMAGES, SATURN_CHIBI_IMAGES, SATURN_BALL_IMAGES, PLANET_CHIBI_IMAGES, MV_POSE_IMAGES, MERCURY_SHIP_IMAGES, MARS_RIDER_IMAGES, AC_PERSONA_IMAGES, P7_FACE_IMAGES, P7_HEAD_IMAGES, P7_SWAP_IMAGES, HEAD3D_IMAGES, CUTOUT_MODEL],
 })
 export class InfraModule implements OnApplicationShutdown {
   constructor(

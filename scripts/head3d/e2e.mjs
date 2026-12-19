@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
+import { declothe } from './declothe.mjs';
 
 const KEY = process.env.RUNWARE_API_KEY;
 if (!KEY) throw new Error('RUNWARE_API_KEY is not set');
@@ -76,6 +77,8 @@ async function picture({ model, prompt, refs = [], quality = 'medium', cut = fal
     const cd = (cj.data ?? []).find((r) => r.imageURL) ?? (await waitFor(t));
     usd += cd.cost ?? 0;
     buf = await fetchBuf(cd.imageURL);
+    // fix (b): a flat black top under long braids / locs, painted out locally (free; declothe.mjs)
+    buf = (await declothe(buf)).buf;
   }
   return { buf, usd };
 }
