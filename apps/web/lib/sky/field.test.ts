@@ -70,3 +70,17 @@ describe('the endless island field', () => {
     expect(CHUNK).toBeGreaterThan(80);
   });
 });
+
+import { fieldFor } from './sky';
+import { setCurrentPlanet } from '../planet/current';
+describe('the sea trip (Mercury): the same endless field over its own island identities', () => {
+  it('draws only Mercury categories on Mercury, Jupiter keeps its 4', () => {
+    setCurrentPlanet('mercury');
+    const m = fieldFor(7).near(0, 0, 1500);
+    expect(m.length).toBeGreaterThan(5);
+    expect(new Set(m.map((i) => i.identity))).toEqual(new Set(['vocaloid', 'jrock', 'anison', 'hikigatari']));
+    setCurrentPlanet('jupiter');
+    const j = fieldFor(7).near(0, 0, 1500);
+    expect(new Set(j.map((i) => i.identity))).toEqual(new Set(['ramen', 'kpop', 'game', 'cat']));
+  });
+});

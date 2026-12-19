@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { use, useState } from 'react';
 import { setCurrentPlanet } from '@/lib/planet/current';
 import { PLANET_IDS, PLANETS, isPlanetId } from '@/lib/planet/planets';
+import { exploreOn } from '@/lib/planet/current';
 
 /**
  * /lab/planet/<id>: the plaza (the Jupiter meadow template: My-○○ in the centre, the oshi-○○ ring, the sky, islands, the rooms, Showtime)
@@ -19,7 +20,7 @@ export default function PlanetLabPage({ params }: { params: Promise<{ id: string
   // set before the scenes mount (they read the current planet at init)
   const [cfg] = useState(() => setCurrentPlanet(id));
   // a planet without its exploration scene yet (world.explore false: Mercury) mounts the plaza alone, so nothing leads into Jupiter's sky
-  const [sky] = useState(() => cfg.world.explore !== false && (typeof window === 'undefined' || new URLSearchParams(window.location.search).get('sky') !== 'off'));
+  const [sky] = useState(() => exploreOn() && (typeof window === 'undefined' || new URLSearchParams(window.location.search).get('sky') !== 'off'));
   if (!isPlanetId(id))
     return (
       <div style={{ padding: 24, fontFamily: 'system-ui', lineHeight: 1.8 }}>
