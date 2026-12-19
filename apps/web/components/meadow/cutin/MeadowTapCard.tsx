@@ -206,7 +206,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, min
       const mu = miniOfRef.current?.(a.who) ?? null;
       const key = `t${Date.now()}`;
       // the mini sits off the ring's lower-left edge (outside the picture, under the left wing), its name below it
-      const ms = Math.round(Math.max(44, Math.min(72, place.d * 0.27)) * Math.min(1.5, Math.max(1, uiScaleOf(screen))));
+      const ms = Math.round(Math.max(64, Math.min(92, place.d * 0.36)) * Math.min(1.5, Math.max(1, uiScaleOf(screen))));
       setMini(mu ? { key, who: a.who, user: mu, x: place.cx - place.d * 0.6, y: place.cy + place.d * 0.36, s: ms, head: view?.current?.headCard?.(a.who) ?? null } : null);
       setCard({ zoom: small ? { dx: small.x - place.cx, dy: small.y - place.cy, k: Math.max(0.12, small.d / place.d) } : { dx: fin(a.screenX, screen.w / 2) - place.cx, dy: fin(a.screenY, screen.h / 2) - place.cy, k: 0.2 }, fx, obst: JSON.stringify(boxes.map((b) => [Math.round(b.x), Math.round(b.y), Math.round(b.w), Math.round(b.h)])), id: a.friendId, who: a.who, key, from: { x: fin(a.screenX, screen.w / 2), y: fin(a.screenY, screen.h / 2) }, foot: { x: fin(a.screenX, screen.w / 2), y: fin(a.screenY, screen.h / 2) + Math.max(24, fin(a.screenY - a.headTopY, 60) * 0.9) }, accent: a.accent, ...place, phase: 'settle' });
     };
@@ -275,7 +275,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, min
   useEffect(() => () => { if (openId.current != null) window.dispatchEvent(new CustomEvent('meadow:cardclose', { detail: { id: openId.current } })); }, []);
 
   const miniEl = mini && !hidden ? (
-    <div key={`m${mini.key}`} style={{ position: 'absolute', left: mini.x - mini.s / 2, top: mini.y - mini.s / 2, width: mini.s, zIndex: 8, pointerEvents: mini.left ? 'none' : 'auto', opacity: mini.left ? 0 : 1, transition: 'opacity .4s', animation: 'cm-pop .42s .32s cubic-bezier(.3,1.5,.5,1) both' }} data-testid="tapcard-mini" data-user={mini.user.userId}>
+    <div key={`m${mini.key}`} style={{ position: 'absolute', left: mini.x - mini.s / 2, top: mini.y - mini.s / 2, width: mini.s, zIndex: 8, pointerEvents: mini.left ? 'none' : 'auto', opacity: mini.left ? 0 : 1, transition: 'opacity .4s', animation: 'cm-rise .5s .3s cubic-bezier(.25,1.2,.4,1) both' }} data-testid="tapcard-mini" data-user={mini.user.userId}>
       <button
         ref={miniBtn}
         type="button"
@@ -285,22 +285,22 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, min
         onClick={(e) => (e.stopPropagation(), tapMini())}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') (e.preventDefault(), e.stopPropagation(), tapMini()); }}
         className="cm-mini"
-        style={{ width: mini.s, height: mini.s, padding: 0, borderRadius: '50%', border: '3px solid #b77f24', background: 'radial-gradient(circle at 50% 38%, #fffaf0 0%, #fff1d6 70%, #f4dcae 100%)', boxShadow: '0 3px 0 #d9c49a', overflow: 'hidden', cursor: 'pointer', display: 'grid', placeItems: 'center', touchAction: 'none' }}
+        style={{ position: 'relative', width: mini.s, height: mini.s, padding: 0, border: 'none', borderRadius: 18, background: 'transparent', cursor: 'pointer', touchAction: 'none' }}
       >
-        {mini.head ? (
+        {/* the friend themselves (a bust of the plaza's S kit: their head on the planet's ride), no badge or ring; a soft flat paint shadow */}
+        <span aria-hidden style={{ position: 'absolute', left: '18%', right: '18%', bottom: '2%', height: '14%', borderRadius: '50%', background: 'rgba(70,50,40,.16)', filter: 'blur(2px)' }} />
+        {mini.head && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={mini.head} alt="" draggable={false} style={{ width: '128%', height: '128%', objectFit: 'cover', marginTop: '6%', pointerEvents: 'none' }} />
-        ) : (
-          <span style={{ font: `${titleWeight(planetTheme())} ${Math.round(mini.s * 0.42)}px ${titleFamily(planetTheme())}`, color: '#6b4a2e' }}>{mini.user.name.slice(0, 1)}</span>
+          <img src={mini.head} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none', WebkitMaskImage: 'linear-gradient(to bottom, #000 72%, transparent 97%)', maskImage: 'linear-gradient(to bottom, #000 72%, transparent 97%)' }} />
         )}
       </button>
-      <div data-testid="tapcard-mini-name" style={{ position: 'absolute', left: '50%', top: mini.s - 4, transform: 'translateX(-50%)', whiteSpace: 'nowrap', padding: `${Math.round(2 * uiK)}px ${Math.round(9 * uiK)}px`, borderRadius: 999, background: '#fff6e6', border: '2px solid #b77f24', color: '#4a3a2a', font: `${titleWeight(planetTheme())} ${Math.round(13 * uiK)}px ${titleFamily(planetTheme())}`, pointerEvents: 'none' }}>{mini.user.name}</div>
+      <div data-testid="tapcard-mini-name" style={{ position: 'absolute', left: '50%', top: mini.s - 6, transform: 'translateX(-50%)', whiteSpace: 'nowrap', padding: `${Math.round(2 * uiK)}px ${Math.round(9 * uiK)}px`, borderRadius: 999, background: '#fff6e6', border: '2px solid #b77f24', color: '#4a3a2a', font: `${titleWeight(planetTheme())} ${Math.round(13 * uiK)}px ${titleFamily(planetTheme())}`, pointerEvents: 'none' }}>{mini.user.name}</div>
       {mini.note && (
         <div data-testid="tapcard-mini-note" style={{ position: 'absolute', left: -6, top: mini.s + 22 * uiK, whiteSpace: 'nowrap', padding: '6px 12px', borderRadius: 14, background: '#fffaf0', border: '2px solid #6b4a2e33', boxShadow: '0 2px 0 #d9c49a', color: '#6b4a2e', font: `700 ${Math.round(12 * uiK)}px "M PLUS Rounded 1c", system-ui, sans-serif`, pointerEvents: 'none', animation: 'cm-fade .3s both' }}>{mini.note}</div>
       )}
     </div>
   ) : null;
-  const MINI_CSS = '@keyframes cm-pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}@keyframes cm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}.cm-mini{animation:cm-bob 2.4s ease-in-out infinite}.cm-mini:focus-visible{outline:3px solid #6b4a2e;outline-offset:3px}@media (prefers-reduced-motion: reduce){.cm-mini{animation:none}[data-testid=tapcard-mini]{animation:none!important}}@keyframes cm-fade{from{opacity:0}to{opacity:1}}';
+  const MINI_CSS = '@keyframes cm-rise{from{transform:translateY(10px) scale(.86);opacity:0}to{transform:none;opacity:1}}@keyframes cm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}.cm-mini{animation:cm-bob 2.4s ease-in-out infinite}.cm-mini:focus-visible{outline:3px solid #6b4a2e;outline-offset:3px}@media (prefers-reduced-motion: reduce){.cm-mini{animation:none}[data-testid=tapcard-mini]{animation:none!important}}@keyframes cm-fade{from{opacity:0}to{opacity:1}}';
   if (!card)
     return miniEl ? (
       <div style={{ position: 'absolute', inset: 0, zIndex: 7, pointerEvents: 'none', overflow: 'hidden' }}>

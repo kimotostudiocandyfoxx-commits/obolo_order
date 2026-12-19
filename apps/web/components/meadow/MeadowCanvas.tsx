@@ -58,7 +58,7 @@ export type MeadowView = {
   stats: () => { calls: number; tris: number; fps: number; fpsMin: number; dpr: number; tier: number; cpuMs: number; subMs: number; f3d: number };
   /** ?brush=1: a tap ripple at this screen point */
   fx: (x: number, y: number) => void;
-  /** the friend figure's head card (the S kit's baked front head, the same fixed expression) as a small image URL for the DOM; null until baked (visit-plaza.md) */
+  /** the friend as a small bust (the planet's S kit + their head, front 3/4, fixed expression), a transparent image URL for the DOM; null until baked (visit-plaza.md) */
   headCard?: (who: number) => string | null;
 };
 /** head cards read back once per planet + member (module-level: they outlive a canvas, e.g. across a plaza visit) */
@@ -1394,22 +1394,66 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const key = `${currentPlanet().id}:${k}`;
         const hit = HEAD_CARDS.get(key);
         if (hit) return hit;
-        if (!v2Ready || !(fv2 || kits) || gone) return null;
-        // one-time read-back of the baked head cell (8 + k) of the friend atlas: 256 px -> a 96 px webp (a few KB), no new asset
-        const i = 8 + k, buf = new Uint8Array(CELL * CELL * 4);
-        renderer.readRenderTargetPixels(atlas, (i % 4) * CELL, Math.floor(i / 4) * CELL, CELL, CELL, buf);
-        const c = document.createElement('canvas');
-        c.width = c.height = CELL;
-        const g = c.getContext('2d')!;
-        const im = g.createImageData(CELL, CELL);
-        for (let y = 0; y < CELL; y++) im.data.set(buf.subarray((CELL - 1 - y) * CELL * 4, (CELL - y) * CELL * 4), y * CELL * 4);
-        g.putImageData(im, 0, 0);
-        const o = document.createElement('canvas');
-        o.width = o.height = 96;
-        o.getContext('2d')!.drawImage(c, 0, 0, 96, 96);
-        const url = o.toDataURL('image/webp', 0.85);
-        HEAD_CARDS.set(key, url);
-        return url;
+        if (!v2Ready || !kits || gone) return null;
+        // a small BUST of the friend as the plaza shows them (owner 12/19: not a badge): the planet's own S kit (winged Bati / jelly) with
+        // their real head, front 3/4, rendered ONCE into a 256 px target, read back as a ~160 px transparent webp; the next frame's
+        // kits.update() restores the crowd. No new asset, no per-frame cost, no new draw in the plaza.
+        const S = 256;
+        const rt = new THREE.WebGLRenderTarget(S, S, { samples: 4, colorSpace: THREE.SRGBColorSpace });
+        const parent = kits.group.parent;
+        const b0 = BEND.uBend.value;
+        BEND.uBend.value = 0;
+        try {
+          const oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50);
+          kits.update([{ x: 0, y: 0, z: 0, face: 0.32, s: 1, who: k, kit: kitOf(KIT_MODE!, 9000 + k), accent: HOME_ACCENTS[k % HOME_ACCENTS.length], flap: 0, ph: 0.9, head: 'full', id: 9000 + k, d: 0 }], 0.35, oc);
+          bakeScene.add(kits.group);
+          kits.group.updateMatrixWorld(true);
+          // the box of what is DRAWN only (the head pool keeps hidden meshes from other frames; an instanced mesh counts its live instances)
+          const bb = new THREE.Box3(), ob = new THREE.Box3();
+          kits.group.traverseVisible((o3) => {
+            const im = o3 as THREE.InstancedMesh;
+            if (im.isInstancedMesh) {
+              if (!im.count) return;
+              im.computeBoundingBox();
+              bb.union(ob.copy(im.boundingBox!).applyMatrix4(im.matrixWorld));
+            } else if ((o3 as THREE.Mesh).isMesh) {
+              const g3 = (o3 as THREE.Mesh).geometry;
+              if (!g3.boundingBox) g3.computeBoundingBox();
+              bb.union(ob.copy(g3.boundingBox!).applyMatrix4(o3.matrixWorld));
+            }
+          });
+          if (bb.isEmpty()) return null;
+          const top = bb.max.y, hgt = Math.max(0.01, bb.max.y - bb.min.y);
+          // the bust: the upper ~62 % (head, shoulders, the top of the ride), framed square, a little from above
+          const half = hgt * 0.42, cy = top - half * 0.9;
+          Object.assign(oc, { left: -half, right: half, top: half, bottom: -half });
+          oc.position.set(Math.sin(0.12) * 8, cy + 1.2, Math.cos(0.12) * 8);
+          oc.lookAt((bb.min.x + bb.max.x) / 2, cy, (bb.min.z + bb.max.z) / 2);
+          oc.updateProjectionMatrix();
+          renderer.setRenderTarget(rt);
+          renderer.setClearColor(0x000000, 0);
+          renderer.clear();
+          renderer.render(bakeScene, oc);
+          const buf = new Uint8Array(S * S * 4);
+          renderer.readRenderTargetPixels(rt, 0, 0, S, S, buf);
+          const c = document.createElement('canvas');
+          c.width = c.height = S;
+          const g = c.getContext('2d')!;
+          const im = g.createImageData(S, S);
+          for (let y = 0; y < S; y++) im.data.set(buf.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4);
+          g.putImageData(im, 0, 0);
+          const o = document.createElement('canvas');
+          o.width = o.height = 160;
+          o.getContext('2d')!.drawImage(c, 0, 0, 160, 160);
+          const url = o.toDataURL('image/webp', 0.88);
+          HEAD_CARDS.set(key, url);
+          return url;
+        } finally {
+          renderer.setRenderTarget(null);
+          if (parent) parent.add(kits.group);
+          BEND.uBend.value = b0;
+          rt.dispose();
+        }
       },
       pick(x, y) {
         // hit-test priority (owner 12/19): seat (a Showtime seat at an oshi tree, or My Tree's sofa) > butterfly / friend (its frame, then the
