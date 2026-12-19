@@ -27,6 +27,7 @@ import { createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
 import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor } from './myTreeGrowth';
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
+import { createSeaWake } from '@/components/planet/reef/seaWake';
 
 /**
  * The meadow's 3D view (lab ?world=meadow; design/spec/meadow-look.md). Plain three.js, one WebGL context, no post pass: soft toon
@@ -403,9 +404,11 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           hull: FLAGS.outline ? { material: (w, k) => keep(hullMaterial(w, k)), of: (im, w, k) => hullOf(im, w, k, keep) } : undefined,
           paint: (m, scale, key, strength) => void reefPaint!.then((p) => { if (p && !gone) (keep(p.tex), paintDetail(m, p, scale, key, strength)); }),
           wordFont: loadWordFont('mercury'),
+          bend,
         })
       : null;
     if (reef) add('home', reef.group);
+    if (reef?.foam) add('home', reef.foam);
     // ---- My Tree's growth (myTreeGrowth.ts): the stage shown, the stage-up (squash, swap, spring + a puff of painted dabs)
     const clampStage = (n: number) => Math.max(0, Math.min(MAX_STAGE, Math.round(n) || 0));
     let homeShown = clampStage(homeStageRef.current);
@@ -1180,7 +1183,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const sp = Math.hypot(st.vx, st.vz);
         const fast = !!st.dash || sp > SPEED * st.speedMul * 0.6;
         const ux = sp > 0.01 ? st.vx / sp : 0, uz = sp > 0.01 ? st.vz / sp : 0;
-        fx?.update(dt, cam, fast ? { x: st.x - ux * 1.1, y: HOVER_Y + bob + HERO_H * 0.28, z: st.z - uz * 1.1 } : null);
+        fx?.update(dt, cam, fast && !seaWake ? { x: st.x - ux * 1.1, y: HOVER_Y + bob + HERO_H * 0.28, z: st.z - uz * 1.1 } : null);
+        if (seaWake) ((wakeHero.x = st.x), (wakeHero.z = st.z), (wakeHero.vx = st.vx), (wakeHero.vz = st.vz), seaWake.update(dt, wakeHero, st.friends));
       }
       if (fx && st.collected.length > nKept) {
         const f = st.friends.find((x) => x.id === st.collected[st.collected.length - 1]);
@@ -1271,6 +1275,10 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       },
     };
     const fx = FLAGS.brush ? createBrushFx(scene, keep) : null;
+    // the planet's movement effect (world.wake): Jupiter's brush trail (fx above), or Mercury's foam wake on the water
+    const seaWake = !island && currentPlanet().world.wake === 'sea' ? createSeaWake(keep, bend, SPEED * 1.6) : null;
+    if (seaWake) add('wake', seaWake.mesh);
+    const wakeHero = { x: 0, z: 0, vx: 0, vz: 0 };
     const post = FLAGS.kuwahara ? createKuwaharaPass(renderer) : null;
     if (post) disposables.push(post);
     for (const [, h] of hulls) if (!h.parent) add('outline', h);
@@ -1283,6 +1291,17 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     };
     /** the nearest door under the finger (screen space, generous); the frontmost (nearest the camera) wins when two overlap */
     const doorAt = (x: number, y: number) => {
+      // Mercury: the shell doors of the oshi islands are the tap targets (the same door-only rule as the oshi trees)
+      if (reef) {
+        let rh: { uid: number; kind: 'home' | 'tree'; z: number } | null = null;
+        for (const d of reef.doors) {
+          const c = proj(d.x, d.y, d.z), top = proj(d.x, d.y + d.h / 2, d.z), bot = proj(d.x, d.y - d.h / 2, d.z);
+          if (c.z >= 1) continue;
+          const h = Math.abs(bot.y - top.y);
+          if (doorHit(c, h * (d.w / d.h), h, x, y) && (!rh || c.z < rh.z)) rh = { uid: d.uid, kind: 'tree', z: c.z };
+        }
+        return rh;
+      }
       if (!doors) return null;
       let hit: { uid: number; kind: 'home' | 'tree'; z: number } | null = null;
       for (const t of doors.trees) {
@@ -1313,7 +1332,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         if (dh) return dh.kind === 'home' ? { kind: 'home' } : { kind: 'tree', uid: dh.uid };
         for (const t of st.trees) {
           // with doors, only My Tree keeps its whole-tree tap (an island's centre tree has a door); without (reef, ?doors=0) every tree does
-          if (doors ? t.kind !== 'home' || island : t.kind === 'plain') continue;
+          if (doors || reef ? t.kind !== 'home' || island : t.kind === 'plain') continue;
           const H = t.kind === 'home' ? t.h * (st.homeK ?? 1) : t.h;
           const top = proj(t.x, H, t.z), bot = proj(t.x, 0, t.z);
           const half = Math.abs(bot.y - top.y) * 0.45;
@@ -1322,6 +1341,12 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         return null;
       },
       doors() {
+        if (reef)
+          return reef.doors.map((d) => {
+            const c = proj(d.x, d.y, d.z), top = proj(d.x, d.y + d.h / 2, d.z), bot = proj(d.x, d.y - d.h / 2, d.z);
+            const h = Math.abs(bot.y - top.y);
+            return { uid: d.uid, kind: 'tree' as const, x: c.x, y: c.y, w: h * (d.w / d.h), h, z: c.z, dist: Math.hypot(d.x - st.x, d.z - st.z) };
+          }).filter((d) => d.z < 1);
         if (!doors) return [];
         return doors.trees.map((t) => {
           const d = doorSpot(t), c = proj(d.x, d.y, d.z), top = proj(d.x, d.y + d.h / 2, d.z), bot = proj(d.x, d.y - d.h / 2, d.z);
