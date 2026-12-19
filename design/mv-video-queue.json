@@ -5838,13 +5838,24 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "C99",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-n-pov5.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Extreme close-up, high-angle: the right hand draws small pen strokes on the sketch while the left hand holds the page; golden dust drifts; the pen draws small fast strokes on the drink drawing. [Camera] very slow push-in. [Restrictions] Realistic restrained acting, no exaggerated reactions; no faces appear; no text; no cuts; faces never distorted.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "C96",
-  "C97",
-  "C98"
+  "C99"
  ]
 }
