@@ -1151,7 +1151,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const key = `${W}x${H}:${Math.round(horizonY / 4)}`;
         if (key !== discKey) {
           discKey = key;
-          const spec = currentPlanet().world.skyDisc;
+          const spec0 = currentPlanet().world.skyDisc, spec = { ...spec0, u: QP('discu', spec0.u), v: QP('discv', spec0.v) }; // lab ?discu=&discv= (placement checks)
           disc = QS('jupold', '0') === '1' ? null : skyDiscSpot({ w: W, h: H, uiScale: tokensFor(W, H).uiScale }, spec, horizonY);
           if (!island) setLiveSkyDisc(disc);
         }
