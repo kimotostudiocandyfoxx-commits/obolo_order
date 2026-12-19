@@ -557,14 +557,14 @@ function growthParts(): { stage: number; g: G }[] {
   // 2: a short wooden pier out of the front-right into the water
   {
     // (out to the right, along the shore: seen end-on from the plaza a pier toward the camera read as a standing board)
-    const ps: G[] = [at(paint(new THREE.BoxGeometry(4.6, 0.16, 1.5), (x, y, z) => (Math.abs(((x + 2.3) * 2.2) % 1 - 0.5) > 0.44 ? '#7c4b2a' : wood(x, z))), 6.4, 0.55, 3.4)];
-    for (const [x, z] of [[4.4, 2.75], [4.4, 4.05], [8.4, 2.75], [8.4, 4.05]]) ps.push(at(paint(new THREE.CylinderGeometry(0.11, 0.13, 1.4, 5, 1, true), wood), x, 0.0, z));
+    const ps: G[] = [at(paint(new THREE.BoxGeometry(4.6, 0.16, 1.5), (x, y, z) => (Math.abs(((x + 2.3) * 2.2) % 1 - 0.5) > 0.44 ? '#7c4b2a' : wood(x, z))), 5.6, 0.55, 4.6)];
+    for (const [x, z] of [[3.6, 3.95], [3.6, 5.25], [7.6, 3.95], [7.6, 5.25]]) ps.push(at(paint(new THREE.CylinderGeometry(0.11, 0.13, 1.4, 5, 1, true), wood), x, 0.0, z));
     out.push({ stage: 2, g: mergeGeometries(ps.map((x) => x.toNonIndexed()))! });
   }
   // 3: a lantern post at the pier's end, a coral garden by the door
   {
-    const ps: G[] = [at(paint(new THREE.CylinderGeometry(0.07, 0.09, 2.2, 5, 1, true), wood), 8.4, 1.7, 4.0)];
-    ps.push(at(solid(new THREE.BoxGeometry(0.38, 0.42, 0.38), '#5d5260'), 8.4, 2.95, 4.0), at(solid(new THREE.BoxGeometry(0.28, 0.3, 0.28), '#f7e3a4'), 8.4, 2.95, 4.0), at(solid(new THREE.ConeGeometry(0.3, 0.25, 4), '#4c4250'), 8.4, 3.28, 4.0, 0, Math.PI / 4));
+    const ps: G[] = [at(paint(new THREE.CylinderGeometry(0.07, 0.09, 2.2, 5, 1, true), wood), 7.6, 1.7, 5.2)];
+    ps.push(at(solid(new THREE.BoxGeometry(0.38, 0.42, 0.38), '#5d5260'), 7.6, 2.95, 5.2), at(solid(new THREE.BoxGeometry(0.28, 0.3, 0.28), '#f7e3a4'), 7.6, 2.95, 5.2), at(solid(new THREE.ConeGeometry(0.3, 0.25, 4), '#4c4250'), 7.6, 3.28, 5.2, 0, Math.PI / 4));
     const coral = (x: number, z: number, h: number, col: string, lean: number) => {
       ps.push(at(solid(new THREE.CylinderGeometry(0.06 * h, 0.1 * h, h * 0.6, 5, 1, true), col), x + Math.sin(lean) * h * 0.3, 0.3 + h * 0.3, z, 0, 0, -lean));
       for (const sg of [-1, 1]) ps.push(at(solid(new THREE.CylinderGeometry(0.04 * h, 0.07 * h, h * 0.4, 5, 1, true), col), x + Math.sin(lean) * h * 0.45 + sg * 0.12 * h, 0.3 + h * 0.62, z, 0, 0, -lean - sg * 0.7));
@@ -601,15 +601,15 @@ function growthParts(): { stage: number; g: G }[] {
   // 7: a little balcony round the front of the shell (a rail on posts), a rowboat at the pier
   {
     // a light rail on thin posts hugging the shell (a solid floor ring read as a heavy hat brim)
-    const ps: G[] = [at(paint(new THREE.TorusGeometry(3.4, 0.07, 4, 24, Math.PI * 1.1), wood), 0, 4.75, 0.3, Math.PI / 2, 0, Math.PI * 0.95)];
-    ps.push(at(paint(new THREE.TorusGeometry(3.4, 0.05, 3, 24, Math.PI * 1.1), wood), 0, 4.2, 0.3, Math.PI / 2, 0, Math.PI * 0.95));
+    const ps: G[] = [at(paint(new THREE.TorusGeometry(4.0, 0.08, 4, 24, Math.PI * 1.1), wood), 0, 4.55, 0.3, Math.PI / 2, 0, Math.PI * 0.95)];
+    ps.push(at(paint(new THREE.TorusGeometry(4.0, 0.06, 3, 24, Math.PI * 1.1), wood), 0, 4.0, 0.3, Math.PI / 2, 0, Math.PI * 0.95));
     for (let i = 0; i <= 8; i++) {
       const a = -Math.PI * 0.55 + (i / 8) * Math.PI * 1.1;
-      ps.push(at(paint(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 4, 1, true), wood), Math.sin(a) * 3.4, 4.4, 0.3 + Math.cos(a) * 3.4));
+      ps.push(at(paint(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 4, 1, true), wood), Math.sin(a) * 4.0, 4.2, 0.3 + Math.cos(a) * 4.0));
     }
     const hull = new THREE.SphereGeometry(1, 10, 4, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
     hull.scale(0.8, 0.45, 1.8);
-    ps.push(at(paint(hull, (x, y) => (y > -0.12 ? '#f7e3c2' : '#e88f8f')), 7.2, 0.32, 5.6, 0, 1.4));
+    ps.push(at(paint(hull, (x, y) => (y > -0.12 ? '#f7e3c2' : '#e88f8f')), 6.2, 0.32, 6.9, 0, 1.4));
     out.push({ stage: 7, g: mergeGeometries(ps.map((x) => (x.index ? x.toNonIndexed() : x)))! });
   }
   // 8: a small lighthouse lamp on the spire (painted glass, no glow), more shells round the islet

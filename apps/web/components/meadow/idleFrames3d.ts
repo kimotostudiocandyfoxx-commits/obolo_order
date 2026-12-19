@@ -164,7 +164,10 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
       g.fillRect(0, 0, CELL, CELL);
       const im = imgs[i];
       if (im) {
-        const s = Math.max((hole * 2) / im.naturalWidth, (hole * 2) / im.naturalHeight);
+        // 'contain' (Mercury's jackets): the whole picture inside the circle (its diagonal = the hole's diameter), on the label colour
+        const contain = theme.fit === 'contain' && shape !== 'square';
+        if (contain) (g.fillStyle = theme.holeBg ?? '#fff0e6'), g.fillRect(0, 0, CELL, CELL);
+        const s = contain ? (hole * 2) / Math.hypot(im.naturalWidth, im.naturalHeight) : Math.max((hole * 2) / im.naturalWidth, (hole * 2) / im.naturalHeight);
         g.drawImage(im, c - (im.naturalWidth * s) / 2, c - (im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s);
       }
       g.restore();
