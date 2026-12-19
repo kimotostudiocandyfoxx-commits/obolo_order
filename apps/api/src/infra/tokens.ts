@@ -33,6 +33,8 @@ export const AC_PERSONA_IMAGES = Symbol('AC_PERSONA_IMAGES');
 export const P7_HEAD_IMAGES = Symbol('P7_HEAD_IMAGES');
 export const P7_SWAP_IMAGES = Symbol('P7_SWAP_IMAGES');
 export const P7_FACE_IMAGES = Symbol('P7_FACE_IMAGES');
+/** 2026-12-19 (user-head-pipeline.md): the 3D head's chibi views (GPT-Image-2.5 Sunburst, medium) */
+export const HEAD3D_IMAGES = Symbol('HEAD3D_IMAGES');
 /** Bati's conversation: Claude Haiku 5.5 when its key is set, else the same chain as LLM */
 export const BUDDY_LLM = Symbol('BUDDY_LLM');
 /** client 2026-11-25: a book's chapters (NOVEL_MODEL) and a game's code (GAME_MODEL), each its own provider chain */

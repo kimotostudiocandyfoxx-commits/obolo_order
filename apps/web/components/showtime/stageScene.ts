@@ -380,6 +380,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     return p;
   };
   const rigNow = new Map<string, Rig>();
+  const RIG_TIP = -(Number(q.get('rigtip')) || 0.38);
   // the cheap figure is always ready first (heads prefetched at once); the rich rig loads lazily per creator
   if (o.rider3d) void initKits();
   // the winged round frame: ONE swap point (wingedFrame.ts; the shared frame kit replaces it)
@@ -899,7 +900,11 @@ void main(){
         }
         sl.rbase = (sl.rbase ?? new THREE.Vector3()).copy(tmp);
         tmp.y += Math.sin(t * 2.1 + sl.phase * 0.1) * 0.03 * RING_OUT;
-        const dir = new THREE.Vector3().copy(rest.A).multiplyScalar(-1).addScaledVector(rest.R, 0.75);
+        // ONE fixed yaw for every tier (owner 12/19: the figure always faces the viewer in a calm front 3/4, turned ~25 deg toward its
+        // frame; never the walk / player heading, no flips): toward the camera (-A) plus a little to screen right. Both the kit and the
+        // planet-mini rig face +z at yaw 0 (the meadow hero uses PI - face for its back view), so the same `face` serves both.
+        const dir = new THREE.Vector3().copy(rest.A).multiplyScalar(-1).addScaledVector(rest.R, 0.45);
+        dir.y = 0;
         const face = Math.atan2(dir.x, dir.z);
         const life = 0.2 + 0.8 * Math.min(1, sl.alpha * 1.2);
         const sKit = () => {
@@ -913,7 +918,8 @@ void main(){
         if (riderTier !== 's' && !r) void rigOf(member).then((x) => x && rigNow.set(member, x));
         // one rig per creator: if the other frame already wears it this frame, this one keeps the kit
         // a leaving post goes back to the kit at once (it is flying away): at most ONE rich figure is drawn at any time
-        const useRig = !!r && !shown.has(member) && !sl.leaving;
+        // (a leaving post keeps the rig it already wears unless another frame shows that creator: no R -> S snap while it flies off)
+        const useRig = !!r && !shown.has(member) && (!sl.leaving || sl.rigOwner === member);
         if (!useRig || !r) { sKit(); continue; }
         if (sl.rigAt == null) {
           sl.rigAt = performance.now();
@@ -929,7 +935,8 @@ void main(){
         r.root.scale.setScalar(sc);
         // the rich rig is taller (Bati + rider): a little lower, so the rider's head stays clear of the frame's title plate
         r.root.position.set(tmp.x, tmp.y - (r.root.userData.y0 as number) * sc, tmp.z).addScaledVector(rest.U, -RING_OUT * 0.32 * k);
-        r.root.rotation.set(0, face + Math.PI, 0);
+        // the member lies on the Bati looking ahead: tip the figure back toward the viewer a little so the face reads, not the crown
+        r.root.rotation.set(RIG_TIP, face, 0, 'YXZ');
         r.root.visible = true;
         r.api.tick?.(dt);
       }

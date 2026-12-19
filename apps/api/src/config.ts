@@ -109,6 +109,14 @@ const Env = z.object({
    */
   AC_PERSONA: z.enum(['off', 'on']).default('off'),
   /**
+   * 2026-12-19 (design/spec/user-head-pipeline.md): the member's 3D head job — off; 'testers' = only testers' own accounts
+   * (a skeleton: never real members until the owner's OK). The job image's tier tools: HEAD3D_TOOLS (node modules with
+   * gltf-transform + meshoptimizer + sharp) and HEAD3D_SCRIPT (scripts/head3d/derive.mjs in the image).
+   */
+  HEAD3D: z.enum(['off', 'testers']).default('off'),
+  HEAD3D_TOOLS: z.string().optional(),
+  HEAD3D_SCRIPT: z.string().optional(),
+  /**
    * Client 2026-12-13 (persona v7, shared persona7.ts): the Day 2 profile step makes the member's 8 personas from their
    * face on our painted bodies — off for members until the client's OK; on in 〔コスモス後〕 and for a tester's own
    * 〔新しいペルソナ〕 (POST /me/tester/persona7) whatever this says.

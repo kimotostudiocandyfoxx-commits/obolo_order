@@ -1,5 +1,5 @@
 {
- "capYen": 12,
+ "capYen": 55,
  "flat": "#ffffff",
  "jobs": [
   {
@@ -48,5 +48,18 @@
    "prompt": "The reference is our grown home tree. Paint its very FIRST stage as an ORIGINAL cute SEEDLING HOME: a big round plump seed (like a smooth acorn without a cap, warm caramel, half buried in a soft round mossy cushion) with a small round-topped wooden door and two small cream stone steps in its front exactly in the reference's style; out of the top of the seed grows a short thick curved green shoot with two big round heart-shaped leaves and a tiny curled leaf bud, all firmly attached (no gaps). Same storybook gouache paint as the reference tree: soft visible brush dabs, warm caramel bark, fresh leaf greens with yellow-green light and sage shade (the SAME palette as the reference, a little less yellow, more fresh mid green), cream stone steps, a thin warm dark-brown outline, rounded plump calm shapes, soft toy-like, premium and cute. Seen from the front, camera at the door's height, the whole thing centred with a margin. No glow, no light rays, no sparkles, no face, no eyes, no characters, no text. Plain flat pure white background, no ground plane, no cast shadow."
   }
  ],
- "models3d": []
+ "models3d": [
+  {
+   "id": "sprout-a3d",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b83/out/sprout-a.full.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ]
 }

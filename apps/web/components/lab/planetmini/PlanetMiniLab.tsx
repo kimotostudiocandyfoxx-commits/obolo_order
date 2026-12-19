@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { EAR_KINDS, EAR_LABEL, type EarKind } from '../member3d/ears';
-import { createPlanetMini, MEMBERS, type Api, type Clip, type Planet, type State, type View } from './scene';
+import { createPlanetMini, MEMBERS, registerMembers, type Api, type Clip, type MemberDef, type Planet, type State, type View } from './scene';
 import { EXPRS, FAVS, PALETTES } from './partner';
 
 const CLIPS: { id: Clip; label: string }[] = [
@@ -60,16 +60,32 @@ export function PlanetMiniLab() {
       uchiwa: q.get('uchiwa') === '1',
       n: Number(q.get('n') ?? 1),
     };
-    const a = createPlanetMini(ref.current, init);
-    api.current = a;
-    a.ready.then(() => setSt(a.state()));
-    const iv = window.setInterval(() => {
-      const i = a.info();
-      setInfo(`${i.calls} draws · ${Math.round(Number(i.tris) / 100) / 10}k tris`);
-    }, 1000);
+    let a: Api | null = null;
+    let iv = 0;
+    let gone = false;
+    const start = () => {
+      if (gone || !ref.current) return;
+      const b = createPlanetMini(ref.current, init);
+      a = b;
+      api.current = b;
+      b.ready.then(() => setSt(b.state()));
+      iv = window.setInterval(() => {
+        const i = b.info();
+        setInfo(`${i.calls} draws · ${Math.round(Number(i.tris) / 100) / 10}k tris`);
+      }, 1000);
+    };
+    // ?e2e=1: the per-user head pipeline's e2e heads (14 fictional people, tiers R / M / S; user-head-pipeline.md)
+    if (q.get('e2e') === '1')
+      void fetch('/lab/planet-mini/heads/e2e/members.json')
+        .then((r) => r.json())
+        .then((j: { members: MemberDef[]; meta: Parameters<typeof registerMembers>[1] }) => registerMembers(j.members, j.meta))
+        .catch(() => undefined)
+        .finally(start);
+    else start();
     return () => {
+      gone = true;
       window.clearInterval(iv);
-      a.dispose();
+      a?.dispose();
     };
   }, []);
 
