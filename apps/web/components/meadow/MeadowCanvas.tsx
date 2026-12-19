@@ -19,6 +19,8 @@ import { createIdleFrames } from './idleFrames3d';
 import { createMeadowSofa, showtimeOn } from '@/components/showtime/meadowSofa';
 import { createTreeSeats } from '@/components/showtime/seat';
 import { currentPlanet } from '@/lib/planet/current';
+import { FX_RICH } from '@/lib/meadow/world';
+import { appearScale, createPlazaFx, vanishScale } from './plazaFx';
 import { STANDARD_DPR, fovFor } from '@/lib/screen/screenClass';
 import { setHandle } from '@/lib/debugHandle';
 import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
@@ -959,6 +961,16 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // per-frame scratch (audit 2026-12-18: these were allocated every frame)
     const sM = new THREE.Matrix4(), sP = new THREE.Vector3(), sS = new THREE.Vector3(), sRight = new THREE.Vector3(), sProj = new THREE.Vector3();
     let nearCache: MeadowState['friends'] = [], nearAge = 0;
+    // a friend's size over its life (the rich plaza effects, ?fx=old keeps the plain shrink): a collected one stays full while the strokes peel it away, then goes; a replacement
+    // builds up with a little overshoot and settles
+    const lifeScale = (f: MeadowState['friends'][number]) => {
+      if (!FX_RICH) return f.taken ? 1 - f.pop : 1;
+      return f.taken ? vanishScale(f.pop) : appearScale(f.born ?? 1);
+    };
+    const appeared = new Set<number>();
+    const SLOWMO = Math.max(1, Number(new URLSearchParams(window.location.search).get('slowmo')) || 1); // lab only: slow motion for the frame strips
+    const REDUCED_FX = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; // reduced motion: only the simple scale fade, no strokes
+    let plazaFx: ReturnType<typeof createPlazaFx> | null = null; // (built once the brush fx exists)
     const camLook = new THREE.Vector3();
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight;
@@ -1040,7 +1052,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       raf = requestAnimationFrame(loop);
       if (pausedRef.current) return void (last = performance.now());
       const now = performance.now();
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.min(0.05, (now - last) / 1000) / SLOWMO;
       last = now;
       frames++;
       fpsT += dt;
@@ -1154,7 +1166,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const byD = nearCache.filter((f) => !(f.taken && f.pop >= 1)).map((f) => ({ f, d: Math.hypot(f.x - st.x, f.z - st.z) })).sort((a, b) => a.d - b.d).slice(0, N3);
         byD.forEach(({ f, d }, i) => {
           near3.add(f.id);
-          const sF = FIG * (f.taken ? 1 - f.pop : 1);
+          const sF = FIG * lifeScale(f);
           if (sF < 0.02) return;
           // turn toward the player when near or picked; otherwise along its little circle
           const a = st.t * f.w + f.ph;
@@ -1222,10 +1234,10 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       for (const f of st.friends) {
         if (fi >= MAXF) break;
         // the 3D friends' contact shadow (in the shared blob draw): a soft spot the size of the little Bati
-        if (near3.has(f.id)) { if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, (kits ? 0.42 : 0.5) * (f.taken ? 1 - f.pop : 1)); continue; }
+        if (near3.has(f.id)) { if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, (kits ? 0.42 : 0.5) * lifeScale(f)); continue; }
         if (V2) {
           // a far v2 card: the baked figure (cell = member), same size as the 3D one
-          const sF = FIG * 1.19 * (f.taken ? 1 - f.pop : 1);
+          const sF = FIG * 1.19 * lifeScale(f);
           if (sF < 0.02) continue;
           const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - FIG * 0.42 + FIG * 0.5;
           friendMesh.setMatrixAt(fi, mm.compose(pos.set(f.x, y, f.z), cam.quaternion, sc.set(sF, sF, 1)));
@@ -1233,7 +1245,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, friendMesh.visible ? 0.5 : 0);
           continue;
         }
-        const s = 3.6 * (f.taken ? 1 - f.pop : 1);
+        const s = 3.6 * lifeScale(f);
         if (s < 0.02) continue;
         if (live3d.has(f.id) && !f.taken) { if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, 0.6); continue; }
         const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15;
@@ -1264,9 +1276,13 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       }
       if (fx && st.collected.length > nKept) {
         const f = st.friends.find((x) => x.id === st.collected[st.collected.length - 1]);
-        if (f) fx.splash(f.x, f.y + 0.9, f.z);
+        if (f) {
+          if (FX_RICH && !REDUCED_FX) (plazaFx ??= createPlazaFx(fx, cam, currentPlanet().id)).playVanish({ x: f.x, y: f.y - 0.3, z: f.z }); else fx.splash(f.x, f.y + 0.9, f.z);
+        }
       }
       nKept = st.collected.length;
+      // a replacement friend appears: strokes sweep in and build it up (once per friend)
+      if (fx && FX_RICH && !REDUCED_FX) for (const f of st.friends) if (f.born !== undefined && f.born < 1 && !f.taken && !appeared.has(f.id)) { appeared.add(f.id); if (appeared.size > 60) appeared.clear(); (plazaFx ??= createPlazaFx(fx, cam, currentPlanet().id)).playAppear({ x: f.x, y: f.y - 0.3, z: f.z }); }
       f3d.update(dt);
       idleFrames?.update(dt, st.t, cam, st, W(), H());
       uchiwa?.update(cam.position.x, cam.position.z, dt);
