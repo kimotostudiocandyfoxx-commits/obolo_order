@@ -86,7 +86,25 @@ function ring(g: CanvasRenderingContext2D, cx: number, cy: number, rx: number, r
 }
 
 /** draw the icon of `id` on a 256 x 256 canvas space */
-export function paintDisc(g: CanvasRenderingContext2D, id: WarpDest) {
+/**
+ * the icon style (owner 12/19): 'clean' (default) = smooth spheres with soft shading, no rock-like lumps or crater bumps, no polar cap, no
+ * dark spot; 'old' = the first painterly version (brush dabs, craters, Mars's cap, Jupiter's spot). `?planeticon=old|clean`
+ */
+export type IconStyle = 'clean' | 'old';
+export const iconStyle = (): IconStyle => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('planeticon') === 'old' ? 'old' : 'clean');
+/** a soft flat patch (no outline, no highlight: it reads as surface tone, never as a lump) */
+const patch = (g: CanvasRenderingContext2D, col: string, a: number, x: number, y: number, rx: number, ry: number, rot = 0) => {
+  g.save();
+  g.globalAlpha = a;
+  g.fillStyle = col;
+  g.beginPath();
+  g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+};
+
+export function paintDisc(g: CanvasRenderingContext2D, id: WarpDest, style: IconStyle = iconStyle()) {
+  if (style === 'clean') return paintClean(g, id);
   const c = iconColor(id), r = seeded([...id].reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7));
   const small = id === 'mercury' || id === 'moon' || id === 'pluto';
   const ringed = id === 'saturn' || id === 'uranus';
@@ -209,15 +227,15 @@ export function paintDisc(g: CanvasRenderingContext2D, id: WarpDest) {
 }
 
 /** a data URL of the disc (px = canvas size), dim = washed into the paper colour */
-export function discIcon(id: WarpDest, px: number, dim = false): string {
-  const key = `${id}:${px}:${dim ? 1 : 0}`;
+export function discIcon(id: WarpDest, px: number, dim = false, style: IconStyle = iconStyle()): string {
+  const key = `${id}:${px}:${dim ? 1 : 0}:${style}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const c = document.createElement('canvas');
   c.width = c.height = px;
   const g = c.getContext('2d')!;
   g.scale(px / 256, px / 256);
-  paintDisc(g, id);
+  paintDisc(g, id, style);
   if (dim) {
     g.globalCompositeOperation = 'source-atop';
     g.fillStyle = 'rgba(240,232,214,0.5)';
@@ -236,4 +254,106 @@ export function discCanvas(id: WarpDest, px = 256): HTMLCanvasElement {
   g.scale(px / 256, px / 256);
   paintDisc(g, id);
   return c;
+}
+
+/** the clean icon: a smooth sphere in the member colour, soft shading, the planet's feature flat-painted, soft brown outline, tiny white dab */
+function paintClean(g: CanvasRenderingContext2D, id: WarpDest) {
+  const c = iconColor(id);
+  const small = id === 'mercury' || id === 'moon' || id === 'pluto';
+  const ringed = id === 'saturn' || id === 'uranus';
+  const cx = 128, cy = 128, R = small ? 98 : ringed ? 84 : 108;
+  if (id === 'saturn') ring(g, cx, cy, 122, 34, -0.32, tone(c, -0.12), false, 12);
+  if (id === 'uranus') ring(g, cx, cy, 104, 26, -1.0, tone(c, 0.4), false, 8);
+  g.save();
+  g.beginPath();
+  g.arc(cx, cy, R, 0, Math.PI * 2);
+  g.clip();
+  const gr = g.createRadialGradient(cx - R * 0.4, cy - R * 0.45, R * 0.1, cx, cy, R * 1.05);
+  gr.addColorStop(0, tone(c, 0.42));
+  gr.addColorStop(0.5, c);
+  gr.addColorStop(1, tone(c, -0.16));
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 256, 256);
+  switch (id) {
+    case 'jupiter':
+      // soft bands only; the storm is a gentle oval in a nearby tone (no dark hole)
+      [-62, -30, 4, 36, 66].forEach((dy, i) => band(g, cy + dy, i % 2 ? 12 : 18, i % 2 ? tone(c, 0.3) : tone(c, -0.1), i * 1.3, 2));
+      patch(g, tone(c, 0.38), 0.75, cx + 32, cy + 22, 20, 10, -0.05);
+      break;
+    case 'saturn':
+      [-34, 0, 30].forEach((dy, i) => band(g, cy + dy, 14, i === 1 ? tone(c, 0.3) : tone(c, -0.08), i, 2));
+      break;
+    case 'mercury':
+      // a faint sea tint and a few very subtle flat tone patches (no craters)
+      band(g, cy + 50, 56, tone(MEMBER_COLORS.sora.hex, 0.45), 0.5, 4);
+      patch(g, tone(c, -0.12), 0.35, 100, 96, 18, 12, 0.3);
+      patch(g, tone(c, 0.35), 0.45, 158, 120, 16, 10, -0.2);
+      break;
+    case 'venus':
+      g.save();
+      g.globalAlpha = 0.8;
+      g.strokeStyle = tone(c, 0.5);
+      g.lineCap = 'round';
+      for (const [y, w, k] of [[88, 12, 1], [128, 16, -1], [168, 12, 1]]) {
+        g.lineWidth = w;
+        g.beginPath();
+        g.moveTo(36, y);
+        g.bezierCurveTo(90, y - 22 * k, 150, y + 22 * k, 220, y - 6 * k);
+        g.stroke();
+      }
+      g.restore();
+      break;
+    case 'mars':
+      // soft darker / lighter rose patches, no cap
+      patch(g, tone(c, -0.14), 0.45, 98, 132, 32, 15, 0.2);
+      patch(g, tone(c, -0.1), 0.4, 164, 104, 22, 11, 0.1);
+      patch(g, tone(c, 0.3), 0.5, 146, 168, 26, 10, -0.1);
+      break;
+    case 'uranus':
+      band(g, cy - 10, 40, tone(c, 0.35), 0.4, 2);
+      break;
+    case 'neptune':
+      g.save();
+      g.globalAlpha = 0.7;
+      g.strokeStyle = tone(c, 0.38);
+      g.lineCap = 'round';
+      for (const [y, w] of [[90, 10], [130, 13], [170, 9]]) { g.lineWidth = w; g.beginPath(); g.moveTo(36, y); g.bezierCurveTo(100, y - 16, 160, y + 16, 222, y - 4); g.stroke(); }
+      g.restore();
+      patch(g, tone(c, -0.12), 0.55, cx - 30, cy + 30, 18, 10, -0.2);
+      break;
+    case 'pluto': {
+      g.fillStyle = tone(c, 0.55);
+      const hx = cx + 18, hy = cy + 16, k = 1.5;
+      g.beginPath();
+      g.moveTo(hx, hy + 26 * k);
+      g.bezierCurveTo(hx - 36 * k, hy + 4 * k, hx - 30 * k, hy - 24 * k, hx - 12 * k, hy - 22 * k);
+      g.bezierCurveTo(hx - 4 * k, hy - 22 * k, hx, hy - 14 * k, hx, hy - 10 * k);
+      g.bezierCurveTo(hx, hy - 14 * k, hx + 4 * k, hy - 22 * k, hx + 12 * k, hy - 22 * k);
+      g.bezierCurveTo(hx + 30 * k, hy - 24 * k, hx + 36 * k, hy + 4 * k, hx, hy + 26 * k);
+      g.fill();
+      break;
+    }
+    case 'moon':
+      patch(g, tone(c, -0.1), 0.4, 96, 100, 20, 14, 0.3);
+      patch(g, tone(c, -0.08), 0.35, 150, 156, 24, 14, -0.2);
+      break;
+  }
+  const sh = g.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.5, cx, cy, R * 1.05);
+  sh.addColorStop(0, 'rgba(255,255,255,0)');
+  sh.addColorStop(1, 'rgba(90,70,110,0.2)');
+  g.fillStyle = sh;
+  g.fillRect(0, 0, 256, 256);
+  g.fillStyle = 'rgba(255,253,246,0.85)';
+  g.beginPath(); g.ellipse(cx - R * 0.45, cy - R * 0.5, R * 0.13, R * 0.075, -0.6, 0, Math.PI * 2); g.fill();
+  g.restore();
+  g.save();
+  g.beginPath();
+  g.arc(cx, cy, R, 0, Math.PI * 2);
+  g.strokeStyle = INK;
+  g.globalAlpha = 0.72;
+  g.lineWidth = 6;
+  g.stroke();
+  g.restore();
+  if (id === 'saturn') ring(g, cx, cy, 122, 34, -0.32, tone(c, -0.12), true, 12);
+  if (id === 'uranus') ring(g, cx, cy, 104, 26, -1.0, tone(c, 0.4), true, 8);
 }
