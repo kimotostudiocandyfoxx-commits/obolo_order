@@ -22,6 +22,9 @@ import { SOFA_SIT_R, SOFA_SPOT } from '@/components/showtime/meadowSofa';
 import { treeInfo } from '@/lib/oshi/mock';
 import { dashToTree } from '@/lib/oshi/approach';
 import { currentPlanet } from '@/lib/planet/current';
+import { myTreeStage } from '@/lib/meadow/treeGrowth';
+import { loadRoom } from '@/lib/interior/store';
+import { roomView } from '@/lib/interior/model';
 
 /**
  * /lab/trip-jupiter?world=meadow — the Jupiter meadow (client 2026-12-17; design/spec/meadow-look.md): a small bounded meadow island in
@@ -115,6 +118,25 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const hudOff = (q.get('off') ?? '').split(',').includes('hud');
   const flagNote = ['look', 'brush', 'paint', 'outline', 'post', 'friends3d', 'speed', 'off'].filter((k) => q.get(k)).map((k) => ` ${k}=${q.get(k)}`).join('');
   const map = useRef<HTMLCanvasElement>(null);
+  // My Tree grows with the works displayed inside it (lib/meadow/treeGrowth.ts; a visited tree shows a neutral stage unless ?treesize=visit);
+  // lab: ?mytreestage=0..8 | cycle (steps through the stage-ups every 3.5 s), ?works=N
+  const stageNow = () => myTreeStage({
+    search: window.location.search, planet: currentPlanet().id, visiting,
+    worksInside: () => { const now = Date.now(); const key = visiting ? visitKey : 'me'; return key === 'me' || key === 'friend1' || key === 'friend2' ? roomView(loadRoom(key, now), currentPlanet().id, now).total : 0; },
+  });
+  const [homeStage, setHomeStage] = useState(stageNow);
+  // back outside from the room (works may have been recalled / arrived): the tree follows
+  useEffect(() => {
+    if (!inside && q.get('mytreestage') !== 'cycle') setHomeStage(stageNow());
+  }, [inside]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (q.get('mytreestage') !== 'cycle') return;
+    setHomeStage(0);
+    const id = window.setInterval(() => setHomeStage((s) => (s + 1) % 9), 3500);
+    return () => window.clearInterval(id);
+  }, [q]);
+  // the tree's size relative to the full-grown meadow tree: the door's reach follows it
+  const homeK = () => Math.max(0.4, st.homeK ?? 1);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -128,8 +150,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       }
       if (!interiorOld) {
         const dh = Math.hypot(st.x, st.z);
-        if (dh > 6) doorArmed.current = true;
-        else if (doorArmed.current && !wantInside.current && dh < 3.8 && st.z > 2.4 && Math.abs(st.x) < 1.6 && inp.current.hold && inp.current.dz < -0.3) (doorArmed.current = false), goInside(true);
+        if (dh > 6 * homeK()) doorArmed.current = true;
+        else if (doorArmed.current && !wantInside.current && dh < 3.8 * homeK() && st.z > 2.4 * homeK() && Math.abs(st.x) < 1.6 * Math.max(0.6, homeK()) && inp.current.hold && inp.current.dz < -0.3) (doorArmed.current = false), goInside(true);
       }
       // ... or holding the finger outward at the rim anywhere for a moment
       // with the sky exploration on, keeps go into the trip-wide Bluena list (the count is the same at home and on the islands)
@@ -304,7 +326,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   return (
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
-      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLANETS, PLANET_IDS, planetOf } from './planets';
+import { PLANETS, PLANET_IDS, growthStage, planetOf } from './planets';
 import { currentPlanet, setCurrentPlanet } from './current';
 
 describe('PlanetKit config (the owner table 2026-12-19)', () => {
@@ -34,5 +34,12 @@ describe('PlanetKit config (the owner table 2026-12-19)', () => {
     expect(currentPlanet().theme).toBe('mars');
     setCurrentPlanet('nope');
     expect(currentPlanet().id).toBe('jupiter');
+  });
+
+  it('grows the My-○○ in 8 stages at 1, 3, 6, 11, 20, 33, 55, 88 works on every planet (owner 2026-12-19)', () => {
+    for (const id of PLANET_IDS) expect(PLANETS[id].growth).toEqual({ stages: 8, thresholds: [1, 3, 6, 11, 20, 33, 55, 88] });
+    expect([0, 1, 2, 3, 5, 6, 10, 11, 19, 20, 32, 33, 54, 55, 87, 88, 200].map((n) => growthStage('jupiter', n))).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8]);
+    expect(growthStage('mercury', 20)).toBe(5);
+    expect(growthStage('nope', 3)).toBe(2);
   });
 });
