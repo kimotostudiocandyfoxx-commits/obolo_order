@@ -1,0 +1,22 @@
+{
+ "capYen": 15,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "growth-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b82/src/myisland-now.jpg",
+    "design/style-ac/planetmini/b82/src/oshi-sheet.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "prompt": "Game design concept contact sheet on warm cream paper, 3 columns x 3 rows of equal panels, each panel shows the SAME small round sandy reef islet in turquoise shallow water, same camera angle (three-quarter front, door facing the viewer), and a pink spiral conch-shell house that GROWS BY ADDING PARTS, not by stretching. Each panel has only a small brush number 0-8 in its corner, no other text. 0: a tiny pink conch shell sprout peeking out of a sand mound with one starfish. 1: a small pink conch cottage with a round wooden door and a step. 2: the same cottage a little larger, plus a short wooden pier into the water. 3: plus a lantern post on the pier and a small coral garden (pink and peach coral) beside the door. 4: the conch a little taller, plus strands of pearls draped across the shell and a porthole window. 5: plus colourful pennant bunting strung from the spire to a pole. 6: plus a second small conch annex attached to the side with its own round window. 7: plus a little spiral balcony round the shell and sea-glass windows, a rowboat at the pier. 8: the grand tall conch house with everything, a tiny lighthouse lamp at the spire top, more coral and shells round the islet. Hand-painted storybook gouache, soft brown brush outlines, three-tone flat toon shading, candy pastels, matte, chunky simple shapes, consistent with the reference. No glow, no bloom, no emoji, no logos, no watermark."
+  }
+ ]
+}
