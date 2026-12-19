@@ -124,12 +124,12 @@ export function createSeaWake(keep: Keep, bend: <M extends THREE.Material>(m: M,
           const bx = hero.x - ux * 0.9, bz = hero.z - uz * 0.9;
           for (const sgn of SIDES) {
             const side = yaw + Math.PI + sgn * 0.55;
-            emit(bx + Math.sin(side) * 0.35, bz + Math.cos(side) * 0.35, yaw + (sgn < 0 ? 0 : Math.PI) + sgn * 0.5, 1.0 + 0.8 * k, 1.6, 0.9 + 0.5 * k, 0.75, 0, Math.sin(side) * 0.6 * (0.5 + k), Math.cos(side) * 0.6 * (0.5 + k));
+            emit(bx + Math.sin(side) * 0.35, bz + Math.cos(side) * 0.35, yaw + (sgn < 0 ? 0 : Math.PI) + sgn * 0.5, 1.4 + 1.2 * k, 1.4, 1.0 + 0.6 * k, 0.95, 0, Math.sin(side) * 0.6 * (0.5 + k), Math.cos(side) * 0.6 * (0.5 + k));
           }
         }
         if ((tR -= dt * rate) <= 0) {
           tR = 0.45 - 0.2 * k;
-          emit(hero.x - ux * 0.5, hero.z - uz * 0.5, rnd() * 6.28, 0.9, 2.6 + k, 1.2, 0.6, 1);
+          emit(hero.x - ux * 0.5, hero.z - uz * 0.5, rnd() * 6.28, 1.1, 2.4 + k, 1.3, 0.8, 1);
         }
         if (k > 0.55 && !calm && (tB -= dt) <= 0) {
           tB = 0.18;

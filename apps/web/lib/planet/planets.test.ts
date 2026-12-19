@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLANETS, PLANET_IDS, growthStage, planetOf } from './planets';
+import { FRIEND_KITS, PLANETS, PLANET_IDS, growthStage, planetOf } from './planets';
 import { currentPlanet, setCurrentPlanet } from './current';
 
 describe('PlanetKit config (the owner table 2026-12-19)', () => {
@@ -27,6 +27,12 @@ describe('PlanetKit config (the owner table 2026-12-19)', () => {
     expect(PLANETS.jupiter.world.style ?? 'meadow').toBe('meadow');
     expect(PLANETS.mercury.world).toMatchObject({ placeholder: false, style: 'reef', groundTexDir: '/lab/planet/mercury/tex/' });
     for (const id of PLANET_IDS.filter((x) => x !== 'jupiter' && x !== 'mercury')) expect(PLANETS[id].world.placeholder).toBe(true);
+  });
+  it('every planet names a simplified friend kit (Jupiter winged, Mercury jelly, the rest borrow winged until theirs is made)', () => {
+    for (const id of PLANET_IDS) expect(FRIEND_KITS).toContain(PLANETS[id].rider.friendKit);
+    expect(PLANETS.jupiter.rider.friendKit).toBe('winged');
+    expect(PLANETS.mercury.rider).toMatchObject({ friendKit: 'jelly', heroKeep: true });
+    expect(PLANETS.jupiter.rider.heroKeep).toBeFalsy();
   });
   it('falls back to Jupiter for anything unknown, and the current planet defaults to Jupiter', () => {
     expect(planetOf('comet').id).toBe('jupiter');
