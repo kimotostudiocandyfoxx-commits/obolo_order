@@ -89,3 +89,11 @@ Toon ramp disposed per scene (`disposeToonRamp`), debug handles gated (`lib/debu
 
 ### Scene wipe: Van Gogh strokes (owner 2026-12-19)
 `components/transition/SceneWipe.tsx` is the one scene-change wipe (`SkyWipe` and `InkWipe` delegate to it, same API; `ready()` polled after the cover, max 2.6 s). 400-900 curved bristle dabs follow a two-vortex flow field, are painted progressively into one 2D canvas (~0.5 s), hold until the next scene is ready, then peel off along the same curves (~0.4 s). Palette from the caller (`palette` / the old `colors`; sky = gold + lilac accent, per-planet later). Flags: `?wipe=vangogh` (default), `?wipe=bands` (old bands), `?wipe=cream` (sky cream layers). Reduced motion = a short cross fade. Lab: `/lab/cutin-gallery?mode=wipe[&wipeslow=8&hold=2500&pal=lilac]`; `?debug=1` exposes `window.__wipeStats`.
+
+### Auto-keep (owner 2026-12-19: tap a friend, the card shows a short beat, then the work is kept unless swiped away)
+`?keep=auto` (default) / `?keep=tap` (the old manual keep, for comparison), `keepModeOf` in `MeadowTapCard.tsx`.
+- Tap a friend or a butterfly: the frame zooms to the card; after a beat of about 1.0 s (0.65 s with reduced motion) the work flies to the pouch (brush trail, +1). Applies to the plaza, sky and island tap cards (one component).
+- A swipe during the beat = skip (thrown off, not kept). A second tap on the card = keep at once. Esc / arrows = skip, Enter / Space = keep (input parity).
+- Another friend tapped during the beat: the current work is kept at once and the new card opens. Leaving (the tap anchor ends) is not a swipe, so it is kept too. A finger resting on the card holds the beat.
+- A FOR-SALE (8) work is never auto-kept and never bought automatically: the card stays open with the figure-8 frame until the explicit unwrap (tap) or a swipe; after the unwrap it is an ordinary card (auto-keep applies).
+- Rooms (My-○○ / oshi visitor cards) stay manual: a room is an enjoy context, the card is a viewer, so keep = tap there (and Showtime keeps its own tap-to-keep / swipe-to-skip rhythm).

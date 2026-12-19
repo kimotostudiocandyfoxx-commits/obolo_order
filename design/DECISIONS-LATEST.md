@@ -3,7 +3,7 @@
 Only decisions the owner made, with their date. When any other document disagrees with this file, **this file wins**; the older
 document gets an `OUTDATED` header line pointing here (nothing is deleted). Newest first inside each section. Code: the planet table
 lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-readable rulebook built from these decisions is
-`design/RULEBOOK.md` (v1.1, Japanese; sources and lagging code in `design/RULEBOOK-notes-tech.md`). Workers read it first.
+`design/RULEBOOK.md` (v1.2, Japanese; sources and lagging code in `design/RULEBOOK-notes-tech.md`). Workers read it first.
 
 ## 1. The planets (2026-12-19, the owner's table; supersedes the older planet survey where they differ)
 
@@ -55,7 +55,17 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 - Oshi-○○ 88 = **44 most kept (Bluena count) + 44 rotating** newer works pushed in after their 88 h (first in, first out).
 - Creators **never see who kept** their work.
 - Showtime seat: the patchwork **cloud sofa** at the My-○○ root is final (2026-12-19).
-- Two modes: **collect** (on the planet, decide in 1-3 s: tap = keep into Bluena, swipe = pass) and **enjoy** (inside the My-○○ / Moon).
+- Two modes: **collect** (on the planet, decide in 1-3 s: tap = keep into Bluena, swipe = pass) and **enjoy** (inside the My-○○ / Moon). (Superseded in part by "Fast sorting" below, 2026-12-19.)
+- **Fast sorting** (2026-12-19):
+  - Collect (plaza / sky / island): tapping a friend or butterfly shows the card for about 1 s, then it is **kept to Bluena automatically**
+    unless the user swipes the card away; a second tap during that beat keeps it at once.
+  - Showtime (sofa): **tap = keep and the next post appears immediately; swipe = skip and the next appears immediately**. Speed matters;
+    auto-advance stays when idle.
+  - For-sale (8 yen) works are **never auto-kept and never bought by a tap**; unwrapping (buying) is an explicit action.
+  - **Planets are collect-only**: taps put works into the Bluena inbox (未整理); enjoying and curating happen on the **Moon** (view the
+    inbox, then keep in a folder or **release** it). Releasing is a new owner action, **not** an undo of keep (keep stays final).
+  - Showtime has two sources: the planet's live feed and the Moon's Bluena inbox (on the Moon: tap = keep in a folder, swipe = release).
+  - **Open (owner):** does the oshi-○○ "best 44" count all keeps, or only works still kept after the Moon review?
 
 ## 4. Selling (2026-12-19)
 

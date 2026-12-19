@@ -1,9 +1,12 @@
-# RULEBOOK v1.1 — technical notes (for workers)
+# RULEBOOK v1.2 — technical notes (for workers)
 
 Companion to `RULEBOOK.md` (owner-facing, Japanese). Built 2026-12-19 from branch `claude/solar-system-home-planets-ew766y` @ e287044a (R124).
 Precedence: `design/DECISIONS-LATEST.md` > the coordinator's owner-decision list (2026-12-19) > specs (newest section wins inside a spec) > code > older docs.
 v1.1 (2026-12-19): the owner answered all 14 owner questions (C1–C16) with the recommended answers; see "Resolutions" below.
-62 rules: BASE 6, PLAY 9, DATA 14, LOOK 12, PLANET 5, SCREEN 5, PERF 4, OPEN 7.
+66 rules (v1.2): BASE 6, PLAY 11, DATA 14, LOOK 12, PLANET 5, SCREEN 5, PERF 4, OPEN 9.
+
+v1.2 (owner, 2026-12-19, fast sorting; coordinator relay): PLAY-02 rewritten (collect tap = card ~1 s then AUTO-keep unless swiped; a 2nd tap keeps at once), PLAY-04 rewritten (planets are collect-only; curating on the Moon), new PLAY-10 (Showtime tap = keep + next immediately, swipe = skip + next immediately, idle auto-advance stays), new PLAY-11 (Showtime sources: planet live feed + Moon Bluena inbox; Moon tap = keep in a folder, swipe = release), DATA-01 (Moon release is a new action, not an undo of keep), DATA-10 (release on the Moon), DATA-14 (for-sale never auto-kept, never bought by a tap; unwrap is an explicit action), OPEN-08 (best-44 counts all keeps vs keeps surviving Moon review), OPEN-09 (do the planet My-○○ / oshi rooms stay as enjoy places? PLAY-04 vs mytree-interior / oshi-tree-gallery / showtime "enjoy" wording — flagged, not guessed).
+Lagging code for v1.2: meadow / sky / island tap card (`MeadowTapCard`, sky cards) still need tap-on-card to keep; Showtime keeps through card A and waits 5 s per post; no Moon release action or Moon inbox provider exists yet.
 
 **Read `design/RULEBOOK.md` first before any task**, then this file for sources.
 

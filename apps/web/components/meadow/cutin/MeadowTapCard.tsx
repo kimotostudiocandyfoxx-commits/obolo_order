@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { useKeyNav } from '@/lib/input/parity';
 import { useUiScale } from '@/lib/meadow/useUiScale';
@@ -34,6 +34,12 @@ import { planetTheme } from '@/lib/planet/current';
  */
 type Phase = 'settle' | 'keep' | 'dismiss';
 type Card = { /** a for-sale work whose wrap has been opened (the mock purchase) */ unwrapped?: boolean; zoom?: { dx: number; dy: number; k: number }; fx: AnyStyle | 'frame'; obst?: string; id: number; who: number; key: string; from: { x: number; y: number }; foot: { x: number; y: number }; accent: string; cx: number; cy: number; d: number; phase: Phase; throwTo?: { x: number; y: number; rot: number; ms: number } };
+
+/** ?keep=auto (default, owner 2026-12-19): the card shows for a short beat, then the work is AUTOMATICALLY kept to Bluena unless the user swipes the card away; ?keep=tap = the old manual keep (tap the card) */
+export const keepModeOf = (search: string): 'auto' | 'tap' => (new URLSearchParams(search).get('keep') === 'tap' ? 'tap' : 'auto');
+/** the glanceable beat before the auto-keep (ms): about 1 s, shorter with reduced motion */
+export const AUTO_KEEP_MS = 1000;
+export const AUTO_KEEP_CALM_MS = 650;
 
 const fin = (v: number, d: number) => (Number.isFinite(v) ? v : d);
 const FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN',sans-serif";
@@ -125,6 +131,26 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
     onDir: (d) => dismiss(d === 'left' ? -1.2 : d === 'right' ? 1.2 : 0, d === 'up' ? -1.2 : d === 'down' ? 1.2 : 0, d === 'left' ? -90 : d === 'right' ? 90 : 0, d === 'up' ? -90 : d === 'down' ? 90 : 0),
   }, !!card && card.phase === 'settle');
 
+  // the auto-keep beat: a for-sale work is never auto-kept (the card stays until the explicit unwrap or a swipe); a finger on the card holds the beat
+  const autoOn = useMemo(() => keepModeOf(window.location.search) === 'auto', []);
+  const calm = useMemo(() => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, []);
+  const saleOf = (c: Card) => c.fx === 'frame' && isForSale(workOfRef.current?.(c.id, c.who)?.price ?? mockPriceOf(workNo(c.id, c.who))) && !c.unwrapped;
+  useEffect(() => {
+    if (!autoOn || !card || card.phase !== 'settle' || saleOf(card)) return;
+    let t = 0;
+    const arm = (ms: number) => {
+      t = window.setTimeout(() => {
+        const c = cardRef.current;
+        if (!c || c.phase !== 'settle' || c.key !== card.key) return;
+        if (downAt.current) return arm(250); // a finger is on the card: wait for the tap or the swipe
+        startKeep();
+      }, ms);
+    };
+    arm(calm ? AUTO_KEEP_CALM_MS : AUTO_KEEP_MS);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoOn, card?.key, card?.phase, card?.unwrapped]);
+
   useEffect(() => {
     const onTap = (e: Event) => {
       const a = (e as CustomEvent<MeadowTapAnchor>).detail;
@@ -132,11 +158,13 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
       const cur = cardRef.current;
       if (a.phase === 'end') {
         // the player left before choosing: the card goes (a keep / dismiss in progress finishes by itself)
-        if (cur && cur.id === a.friendId && cur.phase === 'settle') setCard(null);
+        if (cur && cur.id === a.friendId && cur.phase === 'settle') (autoOn && !saleOf(cur) ? startKeep() : setCard(null)); // auto: leaving is not a swipe, so it is kept
         return;
       }
       if (a.phase !== 'start') return;
       if (cur && cur.id === a.friendId && cur.phase !== 'dismiss') return;
+      // another friend tapped during the beat: the current one is kept at once (auto mode; a for-sale work never is) and the new card opens
+      if (autoOn && cur && cur.phase === 'settle' && cur.id !== a.friendId && !saleOf(cur)) (playSe('confirm'), keepFriend(st, cur.id));
       clearTimers();
       const screen = { w: window.innerWidth, h: window.innerHeight };
       const o = view?.current?.obstacles();
@@ -166,7 +194,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
       window.removeEventListener('meadow:friendTap', onTap);
       window.removeEventListener('meadow:keepRequest', onKeepReq);
     };
-  }, [startKeep, st, view]);
+  }, [startKeep, st, view, autoOn]);
   useEffect(() => () => clearTimers(), []);
   // the friend's small floating frame is away while its big card is up, and comes back when the card goes
   const openId = useRef<number | null>(null);
