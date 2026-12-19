@@ -1,5 +1,8 @@
 'use client';
 
+import { islandLabel } from '@/lib/planet/plazas';
+import { skyHomeName } from '@/lib/planet/plazas';
+import { currentPlanet } from '@/lib/planet/current';
 import { useMemo, useState } from 'react';
 import { bearingDeg, compassWord } from '@/lib/sky/islands';
 import { identityOf } from '@/lib/sky/field';
@@ -49,12 +52,12 @@ export function SkyMap({ me, discovered, visited, pushedIslands, speed = 84, onF
               <line x1={0} y1={0} x2={S / 2 - X(0)} y2={S / 2 - Y(0)} stroke={`${INK}55`} strokeWidth={2} strokeDasharray="1 7" strokeLinecap="round" />
               <ellipse cx={0} cy={6} rx={20} ry={10} fill="#a9d97a" stroke={INK} strokeWidth={1.5} />
               <path d="M-8 6v-11a8 8 0 0 1 16 0v11" fill="none" stroke="#a8673c" strokeWidth={4} strokeLinecap="round" />
-              <text y={28} textAnchor="middle" fontSize={11} fontWeight={800} fill={INK} fontFamily={FONT}>マイホーム</text>
+              <text y={28} textAnchor="middle" fontSize={11} fontWeight={800} fill={INK} fontFamily={FONT}>{skyHomeName(currentPlanet().id)}</text>
             </g>
           ) : (
             <g transform={`translate(${S / 2 + Math.cos(ha) * (half + 2)},${S / 2 + Math.sin(ha) * (half + 2)})`} data-pin="home">
               <path d="M0 0l-12 -6v12z" transform={`rotate(${(ha * 180) / Math.PI + 180})`} fill="#a8673c" />
-              <text y={-10} textAnchor="middle" fontSize={10} fontWeight={800} fill={INK} fontFamily={FONT}>ホーム</text>
+              <text y={-10} textAnchor="middle" fontSize={10} fontWeight={800} fill={INK} fontFamily={FONT}>{skyHomeName(currentPlanet().id)}</text>
             </g>
           )}
           {pins.map((p) => {
@@ -86,7 +89,7 @@ export function SkyMap({ me, discovered, visited, pushedIslands, speed = 84, onF
         {isl ? (
           <div style={{ marginTop: 10, background: '#fffaf0', borderRadius: 16, border: `2px solid ${INK}22`, padding: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 800, fontSize: 15 }}>{word}の島</div>
+              <div style={{ fontWeight: 800, fontSize: 15 }}>{islandLabel(word, currentPlanet().id)}</div>
               <div style={{ fontSize: 12, opacity: 0.8 }}>{compassWord(bearingDeg(me.x, me.z, isl.x, isl.z))}へ{Math.max(1, Math.round(isl.d / speed))}秒</div>
             </div>
             <button onClick={() => onFly(isl.id)} style={{ ...token, background: '#8cc06a', color: '#fff', fontSize: 14, padding: '10px 14px' }}>ここへ飛ぶ</button>
