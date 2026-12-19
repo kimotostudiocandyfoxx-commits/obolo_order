@@ -77,6 +77,17 @@ const QS = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(w
 function shade(g: THREE.BufferGeometry, col: string, lo = 0.62, hi = 1.08, light = new THREE.Vector3(-0.5, 0.75, 0.8).normalize(), topCol?: string) {
   g.computeVertexNormals();
   const n = g.attributes.normal as THREE.BufferAttribute;
+  // a lathe's first and last columns are the same place: share their normals, or the shading shows a vertical seam down the front of
+  // the dais (audit r2, 12/19)
+  if (g instanceof THREE.LatheGeometry) {
+    const P = g.parameters.points.length, S = g.parameters.segments, a = new THREE.Vector3(), b = new THREE.Vector3();
+    for (let j = 0; j < P; j++) {
+      const i0 = j, i1 = S * P + j;
+      a.fromBufferAttribute(n, i0).add(b.fromBufferAttribute(n, i1)).normalize();
+      n.setXYZ(i0, a.x, a.y, a.z);
+      n.setXYZ(i1, a.x, a.y, a.z);
+    }
+  }
   const out = new Float32Array(n.count * 3);
   const base = new THREE.Color(col), top = topCol ? new THREE.Color(topCol) : null;
   const v = new THREE.Vector3(), c = new THREE.Color();

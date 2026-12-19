@@ -18,6 +18,8 @@ import { DragGhost } from './DragGhost';
 import { DownChevron, HAND_CSS, SwipeHint } from './Hand';
 import { FONT, Glyph, INK, PAPER, ShapeCorner, Stroke, hudScale } from './ui';
 import { currentPlanet, planetTheme } from '@/lib/planet/current';
+import { playSong, stopSong } from '@/lib/planet/songPlayer';
+import { isForSale } from '@/lib/work/sale';
 
 /**
  * Inside My Tree: the owner's exhibition room (design/spec/mytree-interior.md "as built"). GESTURE-FIRST (client 2026-12-18: as few
@@ -225,6 +227,19 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
 
   const cur = view.floors[floor];
   const frontWork = front && view.floors[front.floor] ? view.floors[front.floor].works[front.slot] ?? null : null;
+
+  // a song planet (Mercury): the room is an enjoy place, so the front work's WHOLE song plays (a for-sale work a visitor has not bought:
+  // its 5 s teaser), after a short settle so turning the ring does not stutter; it fades when the front changes or the room closes
+  const songKey = frontWork?.id ?? '';
+  useEffect(() => {
+    const smp = currentPlanet().sample;
+    if (!smp || !frontWork) return void stopSong();
+    const w = frontWork;
+    const t = window.setTimeout(() => void playSong(w.image, !isOwner && isForSale(w.price) ? { kind: 'sample', sec: smp.saleSec } : { kind: 'full' }), 650);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [songKey]);
+  useEffect(() => () => stopSong(), []);
   const layout = layoutFor(cur?.works.length ?? 0);
 
   // ---- edit mode: drag a work --------------------------------------------------------------------------------------------------
@@ -611,7 +626,8 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
   const hk = hudScale();
   const top = 'max(12px, env(safe-area-inset-top))';
   const bottom = 'max(12px, env(safe-area-inset-bottom))';
-  const showPlate = (RINGS || plateOn || edit || !!renaming) && !card && !!cur;
+  // a ring's blank nameplate is the owner's (tap = name it); a visitor never sees an empty dark plate (audit r2, 12/19)
+  const showPlate = (RINGS ? isOwner || !!cur?.name : plateOn || edit || !!renaming) && !card && !!cur;
   /** rings: the plate of the ring a lifted work is over lights up (gold rim) */
   const plateHot = RINGS && !!drag && !drag.snap && (drag.gap != null || drag.edge === 'top' || drag.edge === 'bottom');
   const nearMoon = !!drag && Math.hypot(drag.x - moonAt().x, drag.y - moonAt().y) < 58;

@@ -220,8 +220,10 @@ export function pathTex() {
     const r = rng(3);
     g.fillStyle = PAL.path;
     g.beginPath();
-    for (let y = 0; y <= 256; y += 2) g.lineTo(32 - (23 + Math.sin((y / 256) * Math.PI * 4) * 2.5 + Math.sin((y / 256) * Math.PI * 10) * 1.2), y);
-    for (let y = 256; y >= 0; y -= 2) g.lineTo(32 + (23 + Math.sin((y / 256) * Math.PI * 6 + 1) * 2.5 + Math.sin((y / 256) * Math.PI * 8) * 1.2), y);
+    // the band runs 16 px past the top and bottom (the edge waves repeat every 256 px): the blur below would otherwise fade the fill at
+    // the tile's ends, and the repeat showed as a thin dark crease across the path every tile (audit r2, 12/19)
+    for (let y = -16; y <= 272; y += 2) g.lineTo(32 - (23 + Math.sin((y / 256) * Math.PI * 4) * 2.5 + Math.sin((y / 256) * Math.PI * 10) * 1.2), y);
+    for (let y = 272; y >= -16; y -= 2) g.lineTo(32 + (23 + Math.sin((y / 256) * Math.PI * 6 + 1) * 2.5 + Math.sin((y / 256) * Math.PI * 8) * 1.2), y);
     g.closePath();
     g.filter = 'blur(3px)';
     g.fill();

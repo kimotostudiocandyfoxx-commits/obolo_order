@@ -440,6 +440,38 @@ export function shellSkylightTex(base: () => THREE.Texture) {
   g.fillStyle = 'rgba(222,168,92,0.42)';
   g.fillRect(0, 0, cv.width, cv.height);
   g.restore();
+  // the ring itself repainted as a brass porthole: the tint alone kept Jupiter's wood grain and its ivy, so it still read as the wooden
+  // window (audit r2, 12/19). Clear the ring band (and the ivy that hangs past it), then a smooth brass band with soft rims
+  g.save();
+  g.beginPath();
+  g.arc(256, 256, 272, 0, Math.PI * 2);
+  g.arc(256, 256, 199, 0, Math.PI * 2, true);
+  g.clip();
+  g.clearRect(0, 0, 512, 512);
+  const brass = g.createRadialGradient(236, 236, 196, 256, 256, 252);
+  brass.addColorStop(0, '#f3d48e');
+  brass.addColorStop(0.5, '#d9a65a');
+  brass.addColorStop(1, '#a8743a');
+  g.fillStyle = brass;
+  g.beginPath();
+  g.arc(256, 256, 250, 0, Math.PI * 2);
+  g.arc(256, 256, 200, 0, Math.PI * 2, true);
+  g.fill();
+  // a soft paint highlight on the upper left, a calm shade on the lower right (flat paint, no glow)
+  g.fillStyle = 'rgba(255,244,214,.45)';
+  g.beginPath();
+  g.arc(256, 256, 240, Math.PI * 0.95, Math.PI * 1.6);
+  g.arc(256, 256, 226, Math.PI * 1.6, Math.PI * 0.95, true);
+  g.fill();
+  g.fillStyle = 'rgba(120,78,34,.25)';
+  g.beginPath();
+  g.arc(256, 256, 246, Math.PI * 0.05, Math.PI * 0.6);
+  g.arc(256, 256, 232, Math.PI * 0.6, Math.PI * 0.05, true);
+  g.fill();
+  g.lineWidth = 5;
+  g.strokeStyle = '#7a5226';
+  for (const r of [248, 202]) (g.beginPath(), g.arc(256, 256, r, 0, Math.PI * 2), g.stroke());
+  g.restore();
   // the view inside the ring (cell A, radius 206): sky, clouds, the sea, a far islet with its little conch
   g.save();
   g.beginPath();
