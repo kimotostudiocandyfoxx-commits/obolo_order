@@ -51,7 +51,23 @@ const off = () => typeof window === 'undefined' || new URLSearchParams(window.lo
 export const songsOn = () => !!currentPlanet().sample && !off();
 
 let el: HTMLAudioElement | null = null;
+/** who wants to know when a song plays (the plaza ambience lowers itself under it) */
+const subs = new Set<(on: boolean) => void>();
+let playing = false;
+const setPlaying = (on: boolean) => {
+  if (on === playing) return;
+  playing = on;
+  for (const f of subs) f(on);
+};
+/** subscribe to "a song is playing now"; returns the unsubscribe */
+export function onSongPlaying(f: (on: boolean) => void): () => void {
+  subs.add(f);
+  f(playing);
+  return () => void subs.delete(f);
+}
 let token = 0;
+/** the song now loaded and whether it plays whole (lyrics show only for a whole song, in the enjoy places) */
+let cur: { song: SongRef; full: boolean } | null = null;
 let fade: number | null = null;
 let stopAt: number | null = null;
 const level = () => Math.min(1, levelsOf(stored(MUTE_KEY), stored(MIX_KEY)).music * sfxGain() * 1.4);
@@ -79,10 +95,11 @@ export async function playSong(cover: string | null | undefined, want: Want): Pr
   if (my !== token || !song) return;
   const vol = level();
   if (vol <= 0.001) return;
-  el ??= new Audio();
+  if (!el) ((el = new Audio()), el.addEventListener('ended', () => setPlaying(false)));
   const a = el;
   if (stopAt) window.clearTimeout(stopAt);
   a.pause();
+  cur = { song, full: want.kind === 'full' };
   a.src = song.url;
   a.preload = 'auto';
   a.volume = 0;
@@ -99,6 +116,7 @@ export async function playSong(cover: string | null | undefined, want: Want): Pr
     return; // no user gesture yet: stay silent
   }
   if (my !== token) return;
+  setPlaying(true);
   ramp(vol, 350);
   if (want.kind === 'sample') stopAt = window.setTimeout(() => my === token && stopSong(500), Math.max(600, want.sec * 1000 - 500));
 }
@@ -108,7 +126,17 @@ export function stopSong(ms = 300): void {
   token++;
   if (stopAt) window.clearTimeout(stopAt);
   stopAt = null;
-  if (!el || el.paused) return;
+  if (!el || el.paused) return void setPlaying(false);
   const a = el;
-  ramp(0, ms, () => a.pause());
+  ramp(0, ms, () => (a.pause(), setPlaying(false)));
+}
+
+/** the lyric line being sung now in a WHOLE song (the rooms), '' between lines, null when no whole song plays */
+export function songLine(): string | null {
+  if (!el || !cur || !cur.full || el.paused || !playing) return null;
+  const t = el.currentTime, L = cur.song.lyrics;
+  for (let i = L.length - 1; i >= 0; i--) {
+    if (t >= L[i].t) return t < (L[i].end ?? (L[i + 1]?.t ?? L[i].t + 6)) ? L[i].text : '';
+  }
+  return '';
 }

@@ -131,11 +131,13 @@ export const PLAZA_CROWD = { home: 6, perOshi: 3 } as const;
 /** friends are drawn only within this radius round the player (owner 12/19: far ones are simply not drawn; they rise in with a brush
  * motion as you come near and sink away as you leave); hysteresis 3 units. Lab ?frad= (0 = everyone, the old plaza) */
 export const PLAZA_FRIEND_R = 18;
-export type SongSample = { tapSec: number; saleSec: number; fullIn: readonly ('room' | 'oshiRoom' | 'moon' | 'showtime')[] };
+/** tapSec: the tap card's sample; saleSec: a for-sale teaser; showSec: Showtime's chorus per post (owner 12/19: ~15 s, full songs only in
+ * the rooms and on the Moon); fullIn: where a whole song plays */
+export type SongSample = { tapSec: number; saleSec: number; showSec: number; fullIn: readonly ('room' | 'oshiRoom' | 'moon')[] };
 /** the owner's lengths (2026-12-19): tap card 3 s, for-sale teaser 5 s; the whole song only in the rooms, on the Moon and in Showtime */
 /** R-PLAY-12: enjoyed on the tap card, or tasted there and enjoyed later (Moon / rooms) */
 export type ConsumedAt = 'tap' | 'later';
-export const SONG_SAMPLE: SongSample = { tapSec: 3, saleSec: 5, fullIn: ['room', 'oshiRoom', 'moon', 'showtime'] };
+export const SONG_SAMPLE: SongSample = { tapSec: 3, saleSec: 5, showSec: 15, fullIn: ['room', 'oshiRoom', 'moon'] };
 const GROWTH: GrowthConfig = { stages: 8, thresholds: GROWTH_THRESHOLDS };
 
 const JUPITER_TEX = '/lab/trip-jupiter/meadow-tex/';
@@ -171,7 +173,9 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
     // R-PLANET-04: the pastel reef (sea ground tile, conch My Island, 8 shell oshi islands); rooms still borrow Jupiter's gallery
     world: { groundTexDir: '/lab/planet/mercury/tex/', groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, style: 'reef', wake: 'sea', explore: false, sky: { style: 'sea', islands: ['vocaloid', 'jrock', 'anison', 'hikigatari'] },
       // Mercury's sky shows Jupiter, as painted (no tint): the other open planet, the way there (design/spec/planet-warp.md §3)
-      skyDisc: { planet: 'jupiter', ...SKY_DISC } }, caps: CAPS, growth: GROWTH,
+      // placed up-left of the conch (owner 12/19): at the template spot the conch's bunting and mast covered it; the far cloud band keeps
+      // the sky band short here, so it cannot sit lower, and the HUD column keeps it off the right edge
+      skyDisc: { planet: 'jupiter', u: 0.2, v: 0.2, size: 0.15 } }, caps: CAPS, growth: GROWTH,
     // Showtime: the blurred sea and reef behind the posts, a shell sofa / shell seats (components/showtime/shellSeat.ts)
     showtime: { background: 'reef', seat: 'shell' },
     available: true, paint: { bands: ['#e8f6ff', '#c9e9f7', '#f6e3ef', '#bfe3f0', '#e9f4fb', '#cfe0f6', '#f3e6f3'], spot: '#f2b6c8', wipe: ['#9fdcd6', '#fff6ee', '#f6c1d4', '#7ec9d8', '#cfe9f7', '#f2d9a6'] },

@@ -34,6 +34,6 @@ export function planetFeeds(): PlanetFeeds {
 }
 
 /** back to the sky island scene's post shape (the mock member index rides in the author id `m<who>`) */
-export const toSkyPost = (w: WorkRef): Post => ({ id: w.id, title: w.title, src: w.cover, tags: w.tags ?? [], createdAt: w.createdAt, who: Number(/^m(\d+)$/.exec(w.authorId)?.[1] ?? 0), name: w.authorName });
+export const toSkyPost = (w: WorkRef): Post => ({ id: w.id, title: w.title, src: w.cover, tags: w.tags ?? [], createdAt: w.createdAt, who: Number(/^m(\d+)$/.exec(w.authorId)?.[1] ?? 0), name: w.authorName, price: w.price ?? null });
 /** back to the oshi gallery's post shape */
 export const toOshiPost = (w: WorkRef): OshiPost => ({ id: w.id, title: w.title, image: w.cover, authorName: w.authorName, createdAt: w.createdAt, keeps: w.keeps ?? 0, price: w.price ?? null });

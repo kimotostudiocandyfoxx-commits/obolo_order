@@ -6,7 +6,8 @@ import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
 import type { ShowOut } from './stageScene';
 import { poolsFor, type ShowSourceSpec } from '@/lib/showtime/source';
 import { loadWordFont } from '@/components/frame/fonts';
-import { planetTheme } from '@/lib/planet/current';
+import { currentPlanet, planetTheme } from '@/lib/planet/current';
+import { playSong, stopSong } from '@/lib/planet/songPlayer';
 import { setHandle } from '@/lib/debugHandle';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
@@ -240,6 +241,14 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
       const it = entry.item;
       const n = shown.current++;
       remain.current = flags.itemMs;
+      // a song planet (Mercury, owner 12/19): each post plays its chorus (~15 s; for sale: the 5 s teaser), and the post stays at least
+      // that long before the auto-advance; a keep or a skip moves on at once (the next chorus replaces it). Full songs: rooms and the Moon
+      const smp = currentPlanet().sample;
+      if (smp) {
+        const sec = isForSale(it.price) ? smp.saleSec : smp.showSec;
+        remain.current = Math.max(remain.current, sec * 1000);
+        void playSong(it.image, { kind: 'sample', sec });
+      }
       seen.current = markSeen(seen.current, it.id);
       audio.event({ type: 'post', id: it.id });
       const meta = JSON.stringify({ m: authorMember(it.authorId), n: it.authorName, s: it.price ?? null, id: it.id });
@@ -254,6 +263,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
       }
     } else {
       remain.current = flags.bumperMs;
+      stopSong();
       playSe('transition');
       audio.event({ type: 'segment', source: entry.source ?? '' });
       void s.clear();
@@ -263,6 +273,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
       off = true;
     };
   }, [entry, tick, flags, audio]);
+  useEffect(() => () => stopSong(450), []);
 
   useEffect(() => {
     if (!settled || entry?.kind !== 'item' || hint) return;

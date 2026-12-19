@@ -51,7 +51,7 @@ describe('PlanetKit config (the owner table 2026-12-19)', () => {
     expect(growthStage('nope', 3)).toBe(2);
   });
   it('Mercury samples songs as the owner decided (tap card 3 s, for-sale teaser 5 s, the whole song only in rooms / Moon / Showtime)', () => {
-    expect(PLANETS.mercury.sample).toEqual({ tapSec: 3, saleSec: 5, fullIn: ['room', 'oshiRoom', 'moon', 'showtime'] });
+    expect(PLANETS.mercury.sample).toEqual({ tapSec: 3, saleSec: 5, showSec: 15, fullIn: ['room', 'oshiRoom', 'moon'] });
     expect(SONG_SAMPLE.tapSec).toBe(3);
     expect(PLANETS.jupiter.sample).toBeUndefined();
     expect(PLANETS.mercury.oshiWords).toHaveLength(8);

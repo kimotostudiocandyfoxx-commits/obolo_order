@@ -167,6 +167,27 @@ neck stood on the collar as a long column (the old "jaw" search found the neck i
   + M side + Jupiter + Mercury (neck still long → jaw search fixed); r3 final (all 19, before/after, all 8 planet bodies for 6 heads).
   Remaining minor: w01 (thin painted neck) shows a little neck from the side; e09's gold loc tips read as a collar.
 
+### 3a.2 Seat, round 2 (owner 2026-12-19: "the face still sits in front of the body; the neck looks thick")
+
+Supersedes the round-1 numbers above (FACE_AHEAD in skull widths, NECK_SHOWN, neck-centre reach). Now in **body units** on the
+measured robe body (`ROBE_BODY` in `packages/shared/src/head3dSeat.ts`; `measureHead` → `seatOnBody` → `seatQa`):
+- **Face over the body:** the face's front plane goes at `faceFront` 0.13 (chest front 0.105): the face sits over the chest, not ahead.
+- **Chin:** `chinLift` 0.02 above the collar's front edge. Sinking the chin into the tall robe collar hid the mouth (r1 frames), so the
+  robe's **front collar rim above 0.578 is cut** in the body (the open collar; the hood behind and its side edges stay and frame the
+  cheeks). The lower face (skin, in front of the neck) must stay in front of the remaining collar rim (`rim`, measured), else the head
+  is pushed forward (`rimPush`, 0 on all 19 now).
+- **Chin found honestly:** the profile step (jaw) is kept within `CHIN_IO` 0.95-1.45 interoculars below the eye line — Tripo's chunky
+  neck blocks jutting forward under the chin were taken for the chin on 7 of 19 heads (they sank the face into the robe).
+- **Neck = the body's neck:** the head's own neck is trimmed: skin under the jaw squeezed to the body's neck radius `neckR` 0.042
+  around the body's neck axis, the nape tapering into it, and cut `neckSink` 0.025 inside the collar. No head-sized neck can show.
+- **QA** (`SEAT_LIMITS`, body units): faceOverChest 0-0.09, chinGap 0.005-0.04, jaw found. The job stores the head's measure
+  (`look.head3d.fit.measure`, `derive.mjs --eyes` → `seat.mjs measureOf / seatCheck`) and flags a failing head (`why: seat: …`).
+- **Checked:** 19 / 19 within limits (`e2e/frames/seat2/seat-check.md`); sheets `final-a.jpg` / `final-b.jpg` (front / ¾ / side /
+  M-side / Jupiter / Mercury, side views included), `final-all-planet-bodies.jpg` (8 bodies × 6 heads), `final-RMS-bust.jpg` (R, M, S
+  of 8 heads line up). Tests: `head3dSeat.test.ts` (plain head, hair behind, side ponytail, neck block vs eye line, QA failures).
+- Not done this round: the 6 extra variety people (no paid run needed so far: the 19 cover afro, long braids, locs, hijab, turbans,
+  beards, glasses); one head (e01) has a ±5 % size jitter from the eye finder on its glasses.
+
 ## 4. Storage, caching, versioning
 
 - Media: new `MediaKind` `head3d` (key `head3d/<shard>/<userId>/<version>/<tier>.glb|webp`), mime `model/gltf-binary` added to

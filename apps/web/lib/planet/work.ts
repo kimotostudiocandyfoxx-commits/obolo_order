@@ -48,7 +48,7 @@ const base = (planet: PlanetId | null) => ({ kind: 'art' as const, planet });
 
 /** a sky island post (lib/sky/posts.ts); `who` (mock member index) becomes the author id */
 export const fromSkyPost = (p: Post, planet: PlanetId = 'jupiter'): WorkRef => ({
-  ...base(planet), id: p.id, authorId: `m${p.who}`, authorName: p.name, title: p.title, cover: p.src, media: art(p.src), createdAt: p.createdAt, publishedAt: p.createdAt, tags: p.tags,
+  ...base(planet), id: p.id, authorId: `m${p.who}`, authorName: p.name, title: p.title, cover: p.src, media: art(p.src), createdAt: p.createdAt, publishedAt: p.createdAt, tags: p.tags, price: p.price ?? null,
 });
 /** an oshi gallery post (lib/oshi/gallery.ts) */
 export const fromOshiPost = (p: OshiPost, planet: PlanetId = 'jupiter', categoryId?: string): WorkRef => ({
