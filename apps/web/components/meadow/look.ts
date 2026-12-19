@@ -163,9 +163,23 @@ export function cloudTex() {
       g.arc(x - s * 0.08, y - s * 0.16, s * 0.9, 0, Math.PI * 2);
       g.fill();
     }
-    // flat bottom
+    // a soft rounded underside (owner 12/19: the old straight cut read as a cloud sliced off at the bottom): erase below a gentle downward
+    // arc in feathered steps, so the cloud's foot curves and melts away (also a clean curve under alphaTest, where it is used)
     g.globalCompositeOperation = 'destination-out';
-    g.fillRect(0, 140, 256, 20);
+    const STEPS = 7;
+    for (let k = 0; k < STEPS; k++) {
+      g.globalAlpha = 1 / (STEPS - k);
+      const y0 = 150 - (STEPS - 1 - k) * 3.2;
+      g.beginPath();
+      g.moveTo(0, 160);
+      g.lineTo(0, y0 - 26);
+      g.bezierCurveTo(70, y0 + 2, 186, y0 + 2, 256, y0 - 26);
+      g.lineTo(256, 160);
+      g.closePath();
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
   });
 }
 

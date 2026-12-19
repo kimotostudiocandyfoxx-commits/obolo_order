@@ -1,0 +1,102 @@
+{
+ "capYen": 60,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "pearl",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/bluena1/src/old-orb.webp",
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "keepFull": false,
+   "prompt": "One single game icon illustration, centred, the whole object visible with a generous margin, front view: a pearl orb with a tiny swirling pastel galaxy inside (lilac and pink swirl, a few tiny white star dabs) and one thin gold ring tilted around it. Style: hand-painted storybook gouache like the second reference (the winged round wooden frame): soft warm-brown brush outline, three-tone flat toon shading, matte candy pastels (cream, plum, blush pink, soft lilac, butter gold, mint), plump rounded cute shapes, premium and calm. It must read clearly as a tiny 60-pixel icon: one big simple round silhouette, strong value contrast, few details. It looks as if light could come out of it, shown ONLY with flat painted rays or tiny flat white paint dabs: no glow, no bloom, no halo, no lens flare, no light rays photography, no gradient haze. It is Bluena, a mystical treasure-keeper orb (the first reference was its old deep-blue starry look: keep the spirit, not the dark realism). No face, no characters, no text, no letters, no emoji, no logo. Plain flat pure white background, no shadow, no ground."
+  },
+  {
+   "id": "planets",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/bluena1/src/old-orb.webp",
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "keepFull": false,
+   "prompt": "One single game icon illustration, centred, the whole object visible with a generous margin, front view: a clear round glass orb (painted glass, a cream highlight curve) holding eight tiny pastel planets floating inside it in a loose ring, one of them with a small ring. Style: hand-painted storybook gouache like the second reference (the winged round wooden frame): soft warm-brown brush outline, three-tone flat toon shading, matte candy pastels (cream, plum, blush pink, soft lilac, butter gold, mint), plump rounded cute shapes, premium and calm. It must read clearly as a tiny 60-pixel icon: one big simple round silhouette, strong value contrast, few details. It looks as if light could come out of it, shown ONLY with flat painted rays or tiny flat white paint dabs: no glow, no bloom, no halo, no lens flare, no light rays photography, no gradient haze. It is Bluena, a mystical treasure-keeper orb (the first reference was its old deep-blue starry look: keep the spirit, not the dark realism). No face, no characters, no text, no letters, no emoji, no logo. Plain flat pure white background, no shadow, no ground."
+  },
+  {
+   "id": "moonstone",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/bluena1/src/old-orb.webp",
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "keepFull": false,
+   "prompt": "One single game icon illustration, centred, the whole object visible with a generous margin, front view: a soft milky moonstone orb with a pale crescent moon painted on its face, resting in a small plump cream cloud cradle that holds it from below. Style: hand-painted storybook gouache like the second reference (the winged round wooden frame): soft warm-brown brush outline, three-tone flat toon shading, matte candy pastels (cream, plum, blush pink, soft lilac, butter gold, mint), plump rounded cute shapes, premium and calm. It must read clearly as a tiny 60-pixel icon: one big simple round silhouette, strong value contrast, few details. It looks as if light could come out of it, shown ONLY with flat painted rays or tiny flat white paint dabs: no glow, no bloom, no halo, no lens flare, no light rays photography, no gradient haze. It is Bluena, a mystical treasure-keeper orb (the first reference was its old deep-blue starry look: keep the spirit, not the dark realism). No face, no characters, no text, no letters, no emoji, no logo. Plain flat pure white background, no shadow, no ground."
+  },
+  {
+   "id": "pouch",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/bluena1/src/old-orb.webp",
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "keepFull": false,
+   "prompt": "One single game icon illustration, centred, the whole object visible with a generous margin, front view: a round orb peeking out of the top of a small soft plum velvet drawstring pouch with a cream cord tied in a bow; the orb is pearly lilac with tiny gold star dabs. Style: hand-painted storybook gouache like the second reference (the winged round wooden frame): soft warm-brown brush outline, three-tone flat toon shading, matte candy pastels (cream, plum, blush pink, soft lilac, butter gold, mint), plump rounded cute shapes, premium and calm. It must read clearly as a tiny 60-pixel icon: one big simple round silhouette, strong value contrast, few details. It looks as if light could come out of it, shown ONLY with flat painted rays or tiny flat white paint dabs: no glow, no bloom, no halo, no lens flare, no light rays photography, no gradient haze. It is Bluena, a mystical treasure-keeper orb (the first reference was its old deep-blue starry look: keep the spirit, not the dark realism). No face, no characters, no text, no letters, no emoji, no logo. Plain flat pure white background, no shadow, no ground."
+  },
+  {
+   "id": "lantern",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/bluena1/src/old-orb.webp",
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "keepFull": false,
+   "prompt": "One single game icon illustration, centred, the whole object visible with a generous margin, front view: a seed-shaped round lantern orb: a cream paper-like shell with soft vertical ribs, a small leafy stem and curl on top, and a painted golden five-point star core showing through a round opening, flat painted short rays around the star. Style: hand-painted storybook gouache like the second reference (the winged round wooden frame): soft warm-brown brush outline, three-tone flat toon shading, matte candy pastels (cream, plum, blush pink, soft lilac, butter gold, mint), plump rounded cute shapes, premium and calm. It must read clearly as a tiny 60-pixel icon: one big simple round silhouette, strong value contrast, few details. It looks as if light could come out of it, shown ONLY with flat painted rays or tiny flat white paint dabs: no glow, no bloom, no halo, no lens flare, no light rays photography, no gradient haze. It is Bluena, a mystical treasure-keeper orb (the first reference was its old deep-blue starry look: keep the spirit, not the dark realism). No face, no characters, no text, no letters, no emoji, no logo. Plain flat pure white background, no shadow, no ground."
+  },
+  {
+   "id": "ringbubble",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/bluena1/src/old-orb.webp",
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "keepFull": false,
+   "prompt": "One single game icon illustration, centred, the whole object visible with a generous margin, front view: a round soap-bubble-like orb in pale pink and mint with a wide butter-gold planet ring around it like Saturn, tiny white dabs sparkling on the ring. Style: hand-painted storybook gouache like the second reference (the winged round wooden frame): soft warm-brown brush outline, three-tone flat toon shading, matte candy pastels (cream, plum, blush pink, soft lilac, butter gold, mint), plump rounded cute shapes, premium and calm. It must read clearly as a tiny 60-pixel icon: one big simple round silhouette, strong value contrast, few details. It looks as if light could come out of it, shown ONLY with flat painted rays or tiny flat white paint dabs: no glow, no bloom, no halo, no lens flare, no light rays photography, no gradient haze. It is Bluena, a mystical treasure-keeper orb (the first reference was its old deep-blue starry look: keep the spirit, not the dark realism). No face, no characters, no text, no letters, no emoji, no logo. Plain flat pure white background, no shadow, no ground."
+  }
+ ]
+}

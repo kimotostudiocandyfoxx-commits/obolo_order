@@ -15,7 +15,9 @@ const sample = (islands: Island[]) => {
     const now = Date.UTC(2026, 11, 1) + k * 0.7 * DAY;
     const r = sameWorkMismatches(islands, (id) => {
       const sc = buildIslandScene(islands.find((i) => i.id === id)!, { now });
-      return { posts: sc.posts, friends: sc.st.friends, showItems: (ids) => itemsFromPosts(ids.map((i) => sc.posts.get(i)!)) };
+      // every figure that can ever stand there: the shown ones and the ones waiting in line (they step in as figures are collected)
+      for (const t of sc.st.trees) while (sc.st.spawn?.(t.uid));
+      return { posts: sc.posts, srcs: sc.srcs, friends: sc.st.friends, showItems: (ids) => itemsFromPosts(ids.map((i) => sc.posts.get(i)!)) };
     });
     out.bad.push(...r.bad), (out.figures += r.figures), (out.sale += r.sale);
   }
@@ -42,7 +44,7 @@ describe('one work per sky figure: idle frame = tap card = Showtime (owner 12/19
   });
   it('a figure whose picture does not fit the atlas carries no frame, never a wrong one', () => {
     const works = new Map(Array.from({ length: 15 }, (_, i) => [i, { src: `s${i}`, price: i === 3 ? 8 : null }] as const));
-    const w = idleWorksOf([...works.keys()], (id) => works.get(id) ?? null);
+    const w = idleWorksOf([...works.values()].map((x) => x.src), (id) => works.get(id) ?? null);
     expect(w.srcs).toHaveLength(12);
     expect(w.cellOf(3)).toBe(3 + 12);
     expect(w.cellOf(13)).toBeNull();

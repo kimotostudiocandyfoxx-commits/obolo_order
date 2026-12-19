@@ -380,3 +380,32 @@ The preferred spot is below the frame's lower left. Failing that, the nearest cl
 `__showStage.riderLayout()` reports the face box and any covered area. The screens matrix fails a run with `rider-face-covered` (scenes `showtime` and the new `mercuryshow`).
 
 While seated, the plaza's home / map buttons are hidden; they sat under Showtime's controls on landscape phones. Frames: `design/style-ac/tripjup/showtime-rider-face.jpg`.
+
+## 25. Steady riders, the real My Tree, the plaza's grass (owner 2026-12-19)
+
+- **Rider spot.** The rider's spot is resolved once per showing. It is resolved against the frame's REST pose, once the frame has landed and the DOM keep-outs belong to that post (`setKeepOut(slot, rects, image)`; at the latest 1.5 s after landing, once seated).
+  - The figure pops in right there (about 0.18 s) and stays.
+  - A leaving post's rider pops out at that same spot (about 0.14 s, with a small puff of dabs).
+  - It never travels with a flying frame, and never eases in from somewhere else.
+  - It moves (with a fresh pop) only if a later plate covers more than 4 % of its face.
+- **Rider trace and check.** `__showStage.riderTrace()` logs every drawn rider frame. The screens matrix fails on `rider-stray`: a showing's rider more than 6 px from where it popped in, or off screen. Capture: 10 rapid swipes / taps on Jupiter iPad, Jupiter phone, Mercury phone and Mercury iPad give 0 stray. See `design/style-ac/tripjup/showtime-swipe-strip.jpg`.
+- **The real My Tree.** Where My Tree is in view (sitting on an oshi seat looks across the plaza at it), the stage draws the real model (`components/showtime/homeTree.ts`): same GLB, growth stage (`homeStage`, the visited host's in their plaza), deco, props, leaf tint and ink as the plaza. Mercury's backdrop already uses the plaza's own My Island and islets.
+  - The stage draws nothing until these are in (at most 2.5 s), so the entry never shows a generic tree or a tree popping in mid-move.
+  - The seat is hidden before the eye passes through its backrest.
+  - Frames: `showtime-entry-*.jpg`.
+- **Ground and trees.** The ground uses the plaza's material: the painted ground tile (set c; Mercury's sea tile), the ground tint, and brush grass until the tile loads. The ring trees get the plaza's ink hulls.
+- **Clouds.** The clouds' flat bottom is the shared `cloudTex()` (`look.ts`), left to the sky worker so it is fixed once for both.
+
+## 26. No words on sitting down (owner 2026-12-19)
+
+Showtime shows no lead-in text:
+- The 「ダチの投稿」/「ここから推しの投稿」/「ここから推しの木の投稿」 bumper cards are gone. Showtime calls the queue with `bumpers: false`; the order ダチ → 推し → 推しの木 is unchanged, and the queue option stays for tests.
+- The tree seat's word chip at the top (`show-tree-word`) is gone.
+
+What remains:
+- The first-run hint, which is icon-only (a painted hand).
+- The empty state (no new posts) and the oshi seat's 「…ねむっているみたい」 note (empty states).
+- The name chip under the creator.
+- The work's own title plate.
+
+Frame: `design/style-ac/tripjup/showtime-no-leadin.jpg`.

@@ -188,6 +188,36 @@ measured robe body (`ROBE_BODY` in `packages/shared/src/head3dSeat.ts`; `measure
 - Not done this round: the 6 extra variety people (no paid run needed so far: the 19 cover afro, long braids, locs, hijab, turbans,
   beards, glasses); one head (e01) has a ±5 % size jitter from the eye finder on its glasses.
 
+### 3a.3 Seat, round 3 (owner 2026-12-19: "now the head sits too far back; without the neck the face and shoulders collide")
+
+Round 1 was too far forward with a thick neck, round 2 too far back with the jaw buried in the collar. Round 3 finds the middle by
+looking, calibrated against the robe body's **own placeholder head** (measured before it is cut: chin 0.606, face front 0.145, head
+0.394 tall, no neck; `info.nativeHead`, frame `e2e/frames/seat3/native-head.jpg`):
+- **Candidate grid** (`grid-front.jpg`, `grid-q3.jpg`, `grid-side.jpg`, `grid-planets.jpg`): `faceFront` 0.13-0.19 × `chinLift`
+  0.02-0.06 on e02 (plain), e04 (hijab), e03 (turban + beard), e08 (glasses + beard), d05 (big curls); standing front / ¾ / side,
+  Jupiter rider, Mercury jelly. Picked by eye: **`faceFront` 0.17, `chinLift` 0.05** — the nose just ahead of the native face plane,
+  the chin clear of the collar on a short neck of the body's own thickness (`neckR` 0.042), about 13 % of the head. Round 2's
+  0.13 / 0.02 sank the jaw into the collar on 9 of 19 heads.
+- **The collar is whole again** (round 2's open front collar removed). The collar rim profile was re-measured (`ROBE_BODY.rim`); only
+  the lower face AHEAD of the neck is held in front of it (sideburns / jaw corners behind the neck sit inside the hood, which frames
+  them; pushing the whole head forward for them was round 1's mistake, e03).
+- **Chin found on glasses and long chins:** glasses no longer count for the face's front in the jaw search (they raised the jaw to the
+  mouth); when the chin still comes out closer than `CHIN_SHORT` 1.1 interoculars to the eyes (the neck rule's line sat inside a long
+  chin or a beard), the scan is redone from `NECK_SPAN` 0.1 below the neck line with the long range `CHIN_IO_LONG` 1.1-1.8 (e08,
+  e11, e12, w02, d01: the head had sunk so the robe brooch showed at the mouth and e12's chin was cut).
+- **Neck back (lab scene):** the nape follows a cone opening upward from the body's neck (`NAPE_SLOPE` 1.2) instead of a 60 % pull;
+  neck skin is recognised by hue at any brightness (a lit neck-back read as "not skin" and stood out as a shelf under the hair:
+  e08, e12, d01, e05); skin-hued vertices further than `NECK_REACH` 0.38 from the neck axis are hair (e10's blonde ponytail tore
+  into spikes); caps close only closed loops and never refill a large few-vertex hole (`nape-fixes.jpg`).
+- **QA** (`SEAT_LIMITS`): faceOverChest 0.03-0.10 (band around the native 0.04), chinGap 0.02-0.075, `neckFrac` (visible neck / native
+  head height) 0.08-0.22, `rimClear` ≥ 0.005 (lower face in front of the collar rim), jaw found. The lab scene also measures the mesh
+  clearance (`info.head_<id>_clear`: least signed distance from the face / beard to the collar and shoulder vertices, < 0 = inside).
+- **Checked:** 19 / 19 within limits, mesh clearance > 0 on all (min 0.0047, w02) vs 9 / 19 inside with round 2's seat
+  (`seat3/seat-check.md`); `final-1..4.jpg` (front / ¾ / side / M side / Jupiter / Mercury, all 19 incl. deep-skin d01 d03 d04 d05),
+  `final-RMS-bust.jpg` (R, M, S identical), `glasses-beard-chin.jpg`. The hidden-neck fallback was not needed. Size fit re-run
+  (`fit.mjs`, within ±3 % except d05 −6 % / e12 +5 %, the eye finder's jitter). No paid steps.
+- Known minor: a thin flat hair underside shows from the side on d05; a small skin triangle stays behind e08's beard.
+
 ## 4. Storage, caching, versioning
 
 - Media: new `MediaKind` `head3d` (key `head3d/<shard>/<userId>/<version>/<tier>.glb|webp`), mime `model/gltf-binary` added to

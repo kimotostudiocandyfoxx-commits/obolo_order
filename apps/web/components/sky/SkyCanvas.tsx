@@ -9,6 +9,7 @@ import { CROWNS } from '@/components/meadow/MeadowCanvas';
 import { CATEGORY_BY_ID } from '@/lib/trip3d/categoryTrees';
 import { rng } from '@/lib/meadow/world';
 import { HOME_ISLAND, ISLAND_BY_ID, islandsOf } from '@/lib/sky/islands';
+import { CLOUD_Y, heroShadowAt } from '@/lib/sky/shadow';
 import { SEA_ISLES, bigShellGeo, createSkySails, sandColour, sandDetail, seaMaterial, skyMastGeo, smallShellGeo } from '@/components/planet/reef/seaSky';
 import { fieldFor, stepSky, type SkyInput, type SkyState } from '@/lib/sky/sky';
 import { paritySpeed, updateLive, type FieldIsland } from '@/lib/sky/field';
@@ -316,6 +317,14 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     if (SEA) ((blobs.material as THREE.MeshBasicMaterial).color.set('#3f8f95'), ((blobs.material as THREE.MeshBasicMaterial).opacity = 0.22));
     const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
     scene.add(blobs);
+    // the flier's own shadow: one small draw (its opacity follows the height, so it is not one of the shared blobs)
+    const heroShadowMat = keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color(SEA ? '#2f7f86' : '#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false }), 'skyhs'));
+    const heroShadow = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), heroShadowMat);
+    heroShadow.quaternion.copy(flat);
+    heroShadow.renderOrder = 2;
+    heroShadow.frustumCulled = false;
+    heroShadow.visible = false;
+    scene.add(heroShadow);
 
     // mid-air painted clouds (between the flier and the islands): they slide by below you and give the height its depth (a wrapped set
     // round you); extra ones round the start for the lift-off (you rise up through them)
@@ -586,9 +595,17 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         m.instanceMatrix.needsUpdate = true;
         if (m.instanceColor) m.instanceColor.needsUpdate = true;
       }
-      // the flier's soft shadow on the cloud banks, where it shows under the figure on the screen
-      blobs.setMatrixAt(nb++, mm.compose(tmpP.set(pX + 2, SEA ? SEA_Y + 0.3 : 9.5, pZ - skyLook(SEA ? SEA_Y + 0.3 : 9.5) * ki + 3), flat, tmpS.set(18, 14, 1)));
+      // the flier's shadow (owner 12/19: it slid to an odd place on the way down): straight below the hero, on what is really there
       blobs.count = nb;
+      {
+        const sh = heroShadowAt(st.x, st.z, flyY, liveSpots, SEA ? SEA_Y + 0.3 : CLOUD_Y);
+        heroShadow.visible = sh.k > 0.02;
+        if (heroShadow.visible) {
+          heroShadow.position.set(pX, sh.y, pZ);
+          heroShadow.scale.set(sh.size, sh.size * 0.8, 1);
+          heroShadowMat.opacity = 0.42 * sh.k;
+        }
+      }
       blobs.instanceMatrix.needsUpdate = true;
       // the fans: lend a slot of the right kind to each live island (kept while it stays live), the rest hidden
       {
