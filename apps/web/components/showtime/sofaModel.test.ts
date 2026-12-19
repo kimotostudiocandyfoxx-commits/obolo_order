@@ -114,3 +114,18 @@ describe('the shell sofa and seat (Mercury)', () => {
     expect(triCount(seatGeometryFor(PL.jupiter))).toBe(triCount(seatGeometry()));
   });
 });
+describe('the open clam faces out', () => {
+  it('the bowl underside faces down, the open valve faces the sitter', () => {
+    for (const g of [shellSofaGeometry(), shellSeatGeometry()]) {
+      const p = g.attributes.position, n = g.attributes.normal;
+      let lo = 0;
+      for (let i = 0; i < p.count; i++) if (p.getY(i) < p.getY(lo)) lo = i;
+      expect(n.getY(lo)).toBeLessThan(0);
+      // the backrest's middle: of the points near x 0 at mid height, the front-most is the nacre side
+      let fr = -1;
+      for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i)) < 0.15 && p.getY(i) > 1.4 && p.getY(i) < 1.7 && p.getZ(i) < -0.4 && (fr < 0 || p.getZ(i) > p.getZ(fr))) fr = i;
+      expect(fr).toBeGreaterThanOrEqual(0);
+      expect(n.getZ(fr)).toBeGreaterThan(0);
+    }
+  });
+});
