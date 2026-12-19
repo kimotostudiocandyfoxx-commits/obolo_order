@@ -13,8 +13,8 @@ import { planetTheme } from '@/lib/planet/current';
  */
 
 /** a floating island, unit radius, grass top at y = 0, the clay tapering down to about y = -0.75 (scale x/z by its radius) */
-export function floatIslandGeo(seed = 3, SEG = 40, old = false, /** a colour swap (Mercury's sand islets: lib sea style) */ recolour?: (hex: string) => string, /** sea style: no rows below this y (under the water), closed there */ cut?: number) {
-  const lobe = (a: number) => 1 + 0.05 * Math.sin(3 * a + seed) + 0.035 * Math.sin(5 * a + seed * 2) + 0.025 * Math.abs(Math.sin(a * 11 + seed));
+export function floatIslandGeo(seed = 3, SEG = 40, old = false, /** a colour swap (Mercury's sand islets: lib sea style) */ recolour?: (hex: string) => string, /** sea style: no rows below this y (under the water), closed there */ cut?: number, /** how wavy the outline is (1 = the sky island; sea islets ~3: organic, not discs) */ wavy = 1) {
+  const lobe = (a: number) => 1 + wavy * (0.05 * Math.sin(3 * a + seed) + 0.035 * Math.sin(5 * a + seed * 2) + 0.025 * Math.abs(Math.sin(a * 11 + seed)));
   // [radius factor, y, colour]: the top (rings in), then lip and bands down to the tip
   const TOP: [number, string][] = [[0, PAL.grassL], [0.35, PAL.grassL], [0.7, PAL.grass], [0.94, PAL.grass]];
   // client: from the sky the islands read as flat cut-outs. The meadow's own edge (look.ts cliffGeo) in miniature: the grass lip rolling

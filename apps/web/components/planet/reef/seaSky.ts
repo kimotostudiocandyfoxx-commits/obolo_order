@@ -14,7 +14,8 @@ type Keep = <T extends { dispose(): void }>(x: T) => T;
 
 /** the sand-and-coral swap for the floating island geometry (grass top -> warm sand, clay bands -> coral pinks) */
 const SAND: Record<string, string> = {
-  [PAL.grassL]: '#fbedc9', [PAL.grass]: '#f5e0b0', [PAL.grassD]: '#ecd29e', '#4e9a36': '#e4c48e',
+  // dry sand in the middle, the wet darker edge at the waterline
+  [PAL.grassL]: '#fbedc9', [PAL.grass]: '#f3dcab', [PAL.grassD]: '#dcbb87', '#4e9a36': '#cfae7e',
   [PAL.cliffLip]: '#f7cdb8', [PAL.cliff1]: '#f2b0a8', [PAL.cliff2]: '#e396a0', [PAL.cliff3]: '#cf8697',
   '#9a5730': '#bd7a8c', '#8f502c': '#b07385', '#86492a': '#a56c80', '#7d4427': '#9b667a',
 };
@@ -140,3 +141,134 @@ export function createSkySails(keep: Keep, words: string[], cap: number) {
 /** one merged geometry helper for tests and counts */
 export const trisOf = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.attributes.position.count) / 3;
 export const merged = (gs: THREE.BufferGeometry[]) => mergeGeometries(gs.map((x) => (x.index ? x.toNonIndexed() : x)))!;
+
+/**
+ * the sand's painted detail (colour-preserving like the meadow tiles: `inv` = 1 / its mean colour, so it adds grain and ripple strokes
+ * without changing the vertex colours): fine light / dark grains, soft wind ripples, a few tiny shell bits
+ */
+export function sandDetail(size = 256): { tex: THREE.Texture; inv: THREE.Vector3 } {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d')!;
+  let s = 13;
+  const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  g.fillStyle = '#e9d3a6';
+  g.fillRect(0, 0, size, size);
+  const wrap = (x: number, y: number, f: (x: number, y: number) => void) => {
+    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) f(x + ox, y + oy);
+  };
+  // soft ripple strokes (light crest over a darker trough)
+  for (let i = 0; i < 26; i++) {
+    const x = r() * size, y = r() * size, w = 18 + r() * 30, k = r() < 0.5;
+    wrap(x, y, (px, py) => {
+      g.globalAlpha = 0.28;
+      g.strokeStyle = k ? '#c9ab7a' : '#fff4dc';
+      g.lineWidth = 2 + r() * 2;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(px - w, py);
+      g.quadraticCurveTo(px, py - 5, px + w, py + 2);
+      g.stroke();
+    });
+  }
+  // grains
+  for (let i = 0; i < 900; i++) {
+    const x = r() * size, y = r() * size;
+    g.globalAlpha = 0.25 + r() * 0.35;
+    g.fillStyle = r() < 0.55 ? '#b8935f' : '#fffaf0';
+    g.fillRect(x, y, 1 + r() * 1.5, 1 + r() * 1.5);
+  }
+  // tiny shell bits
+  for (let i = 0; i < 10; i++) {
+    const x = r() * size, y = r() * size;
+    wrap(x, y, (px, py) => {
+      g.globalAlpha = 0.6;
+      g.fillStyle = r() < 0.5 ? '#f7c9c4' : '#fff6ee';
+      g.beginPath();
+      g.ellipse(px, py, 2 + r() * 2, 1.4 + r(), r() * 3, 0, Math.PI * 2);
+      g.fill();
+    });
+  }
+  g.globalAlpha = 1;
+  const d = g.getImageData(0, 0, size, size).data;
+  const m = [0, 0, 0], col = new THREE.Color();
+  for (let i = 0; i < d.length; i += 4) {
+    col.setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace);
+    m[0] += col.r;
+    m[1] += col.g;
+    m[2] += col.b;
+  }
+  const n = d.length / 4;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 4;
+  return { tex, inv: new THREE.Vector3(n / m[0], n / m[1], n / m[2]) };
+}
+
+/** the live islands the sea material knows (render coordinates: x, z, radius, 1 = on), at most SEA_ISLES */
+export const SEA_ISLES = 9;
+/**
+ * the open sea's material (sea style): the plaza's painted water tile (caustics) as colour-preserving detail over a depth colour:
+ * pale turquoise shallows with sand showing through round every live island, a soft broken foam line at its edge, deeper teal further
+ * out with slow large-scale colour drift; tiny flat white sea-glass dabs here and there (no glow). The caller bends it (globe curve).
+ */
+export function seaMaterial(tile: { tex: THREE.Texture; inv: THREE.Vector3 } | null, tileScale: number) {
+  const isl = { value: Array.from({ length: SEA_ISLES }, () => new THREE.Vector4(0, 0, 1, 0)) };
+  const uTime = { value: 0 };
+  const uTile = { value: tile?.tex ?? null }, uInv = { value: tile?.inv ?? new THREE.Vector3(1, 1, 1) }, uHasTile = { value: tile ? 1 : 0 };
+  const m = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uIsl: isl, uSeaT: uTime, uTile, uTileInv: uInv, uHasTile });
+    sh.vertexShader = 'varying vec2 vSeaW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSeaW = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = `uniform vec4 uIsl[${SEA_ISLES}];\nuniform float uSeaT;\nuniform sampler2D uTile;\nuniform vec3 uTileInv;\nuniform float uHasTile;\nvarying vec2 vSeaW;
+float sh1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float sn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(sh1(i), sh1(i + vec2(1, 0)), f.x), mix(sh1(i + vec2(0, 1)), sh1(i + vec2(1, 1)), f.x), f.y); }
+vec3 s2l(vec3 c) { return pow(c, vec3(2.2)); }
+` + sh.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+  {
+    // distance to the nearest live island, in its radii (with a wobble so the shallows are not circles)
+    float dn = 9.0;
+    for (int i = 0; i < ${SEA_ISLES}; i++) {
+      vec4 q = uIsl[i];
+      if (q.w < 0.5) continue;
+      vec2 v = vSeaW - q.xy;
+      float a = atan(v.y, v.x);
+      float wob = 1.0 + 0.1 * sin(a * 3.0 + q.x * 0.01) + 0.06 * sin(a * 7.0 + q.y * 0.02);
+      dn = min(dn, length(v) / (q.z * wob));
+    }
+    float big = sn(vSeaW * 0.004) * 0.6 + sn(vSeaW * 0.011) * 0.4;
+    vec3 deep = mix(s2l(vec3(0.50, 0.79, 0.83)), s2l(vec3(0.58, 0.84, 0.85)), big);
+    vec3 mid = s2l(vec3(0.58, 0.87, 0.84));
+    vec3 shal = s2l(vec3(0.76, 0.95, 0.87));
+    vec3 sandW = s2l(vec3(0.93, 0.91, 0.76));
+    vec3 col = mix(deep, mid, smoothstep(3.4, 2.0, dn));
+    col = mix(col, shal, smoothstep(2.0, 1.25, dn));
+    col = mix(col, sandW, smoothstep(1.3, 1.0, dn) * 0.75);
+    // the painted water tile on top (colour-preserving): caustic light, pebble shade
+    if (uHasTile > 0.5) {
+      vec3 t = texture2D(uTile, vSeaW * ${tileScale.toFixed(4)}).rgb * uTileInv;
+      col *= mix(vec3(1.0), t, mix(0.38, 0.9, smoothstep(2.6, 1.2, dn)));
+    }
+    // a soft broken foam line round each island, and a fainter second line further out (slow drift)
+    float n1 = sn(vSeaW * 0.18 + uSeaT * 0.15);
+    float foam = smoothstep(0.12, 0.0, abs(dn - 1.07 - 0.03 * sin(uSeaT * 0.8))) * smoothstep(0.2, 0.55, n1);
+    foam += 0.45 * smoothstep(0.06, 0.0, abs(dn - 1.32 - 0.04 * sin(uSeaT * 0.6 + 1.0))) * smoothstep(0.45, 0.8, n1);
+    col = mix(col, s2l(vec3(1.0, 0.99, 0.96)), clamp(foam, 0.0, 0.85));
+    // sea-glass dabs: tiny flat white flecks, sparse, slowly appearing and fading (no glow)
+    vec2 cell = floor(vSeaW * 0.12);
+    float h = sh1(cell);
+    vec2 fp = fract(vSeaW * 0.12) - vec2(0.3 + 0.4 * sh1(cell + 3.1), 0.3 + 0.4 * sh1(cell + 7.7));
+    float tw = 0.5 + 0.5 * sin(uSeaT * 1.3 + h * 40.0);
+    float dab = step(0.93, h) * smoothstep(0.07, 0.03, length(fp * vec2(1.0, 2.2))) * tw * smoothstep(1.4, 2.4, dn);
+    col = mix(col, s2l(vec3(1.0)), dab * 0.8);
+    diffuseColor.rgb = col;
+  }`,
+    );
+  };
+  m.customProgramCacheKey = () => 'seasky';
+  const setTile = (t: { tex: THREE.Texture; inv: THREE.Vector3 }) => ((uTile.value = t.tex), (uInv.value = t.inv), (uHasTile.value = 1));
+  return { mat: m, isl, uTime, setTile };
+}

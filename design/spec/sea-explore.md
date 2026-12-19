@@ -47,12 +47,25 @@ Frame sheet: `design/style-ac/tripjup/sea-explore-v1.jpg`. Code: `lib/planet/pla
 - Not yet: the sea wake behind the jelly in the sky; the island scene's centre shows the reef's full conch house (a category conch
   of its own later); the spray tint of the lift-off; the scene wipe is the shared one (brush strokes).
 
-## 3. Open for the owner (recommended answers)
+## 2c. Quality rounds (2026-12-19, owner: "the sea and the land look cheap")
+
+Before / after: `design/style-ac/tripjup/sea-explore-quality.jpg` (phone + iPad cruise, over an island, lift-off). Four rounds:
+1. The sea is the plaza's own painted water tile (caustics) over a depth colour in one shader (`seaMaterial`): pale shallows with sand
+   showing round every live island, deeper teal further out with a slow large colour drift, a soft broken foam line (and a fainter second
+   one) round each islet, sparse flat white sea-glass dabs (no glow). Islets: an organic wavy outline (not a disc), painted sand grain
+   (`sandDetail`, colour-preserving), no wavy-shadow blob.
+2. Pastel deep colour, the tile lighter far out (no moire), a stronger foam line, small shells in 3 clusters with mixed sizes, a pale
+   sea haze toward the horizon.
+3. No dark hull line round the islets (it read as a cut-out): the wet sand edge and the foam draw the edge.
+4. Smoother outlines (44 segments), softer shell tints.
+- Cost: cruise **21-22 draws / 52-58k tris** (budget 30 / 65k). Jupiter's sky untouched (every change is in the sea style).
+
+## 3. Owner answers (2026-12-19: all three recommended answers approved)
 
 1. The 4 Mercury island categories in the lab: ボカロ / 邦ロック / アニソン / 弾き語り, each with 8 placeholder sub words.
-   Recommended: OK as placeholders (names decided later with the rest, R-BASE-06).
-2. The islands sit in the sea (not floating in the air). Recommended: yes (reads as "islands at sea"; the jelly glides above).
-3. The sign on an island is a sail with the word (not an uchiwa). Recommended: yes (matches the reef's oshi islands).
+   **Approved 12/19** (placeholders; names decided later with the rest, R-BASE-06).
+2. The islands sit in the sea (not floating in the air). **Approved 12/19.**
+3. The sign on an island is a sail with the word (not an uchiwa). **Approved 12/19.**
 
 ---
 
