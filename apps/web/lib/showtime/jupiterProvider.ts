@@ -26,7 +26,8 @@ export const LAB_DACHI = [
   { id: 'd-yuki', name: 'ユキ', seed: 5 },
   { id: 'd-riku', name: 'リク', seed: 6 },
 ];
-export const GARDEN_OF: Record<string, string> = { ミオ: 'friend1', ソラ: 'friend2' };
+/** every ダチ has a plaza to fly to (lib/planet/plazas.ts; ミオ / ソラ keep their old keys) */
+export const GARDEN_OF: Record<string, string> = { ミオ: 'friend1', ソラ: 'friend2', ハル: 'haru', ミナ: 'mina', ユキ: 'yuki', リク: 'riku' };
 const OSHI_NAMES = ['ナギ', 'コハル', 'ツムギ', 'レン', 'アオイ', 'ヒナタ', 'カイ', 'ルカ', 'シオン', 'ミツキ'];
 const TREE_NAMES = ['ほたる', 'こむぎ', 'ゆず', 'もも', 'すず', 'まめ', 'くるみ', 'あんず', 'さくら', 'のの', 'ひより', 'つばき'];
 /** a name for the n-th oshi-tree butterfly (lab) */

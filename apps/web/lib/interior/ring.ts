@@ -87,14 +87,3 @@ export function snapFloor(cur: number, dyPx: number, velPx: number, floors: numb
 /** pushing up past the lowest floor farther than this leaves the room by the door */
 export const EXIT_PULL_PX = 120;
 
-/** the flyers' sweep round the far side of the room (radians either side of straight behind the column) */
-export const FLY_ARC = 1.3;
-/**
- * where a room flyer (a small winged fresh post) is on the floor plane, for its wander phase a and radius r: always BEHIND the ring
- * (owner 12/19: a small flyer in front of the larger ring frames read as "far but drawn on top"), never inside it.
- */
-export function flyerXZ(a: number, r: number): [number, number] {
-  const rr = Math.min(4.4, Math.max(RING_R + 0.7, r));
-  const th = Math.PI + FLY_ARC * Math.sin(a);
-  return [Math.sin(th) * rr, Math.cos(th) * rr * 0.85];
-}

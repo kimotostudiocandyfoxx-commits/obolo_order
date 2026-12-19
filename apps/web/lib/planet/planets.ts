@@ -101,6 +101,11 @@ export type PlanetConfig = {
    * sample, a work for sale a `saleSec` teaser; the full playback is only in the places of `fullIn`. Read by the song player (later).
    * Missing = the planet's works are pictures (Jupiter) */
   sample?: SongSample;
+  /** how many friends fly in the plaza at once (a rotating stream: a collected one leaves, a new one comes): round My-○○ and round each
+   * oshi-○○. Missing = PLAZA_CROWD. Lab ?crowd=home,perOshi (the old crowd was 6,3) */
+  crowd?: { home: number; perOshi: number };
+  /** the friends' draw radius round the player (missing = PLAZA_FRIEND_R) */
+  friendRadius?: number;
   /**
    * the My-○○ grows with the works displayed inside it (owner 2026-12-19): stage 0 = nothing yet (a sprout / seed), then one stage per
    * threshold reached (8 stages, the last at the 88 cap). Every planet uses the same counting; each planet draws its own stage art
@@ -118,6 +123,11 @@ export type PlanetConfig = {
 export type GrowthConfig = { stages: 8; /** works displayed inside -> the stage reached (ascending, the last = the display cap) */ thresholds: readonly number[] };
 /** the owner's thresholds (2026-12-19): 1, 3, 6, 11, 20, 33, 55, 88 works */
 export const GROWTH_THRESHOLDS = [1, 3, 6, 11, 20, 33, 55, 88] as const;
+/** the plaza crowd: 6 round the My-○○ + 3 per oshi-○○ (owner 12/19: keep 3 round each oshi, cut by distance instead) */
+export const PLAZA_CROWD = { home: 6, perOshi: 3 } as const;
+/** friends are drawn only within this radius round the player (owner 12/19: far ones are simply not drawn; they rise in with a brush
+ * motion as you come near and sink away as you leave); hysteresis 3 units. Lab ?frad= (0 = everyone, the old plaza) */
+export const PLAZA_FRIEND_R = 18;
 export type SongSample = { tapSec: number; saleSec: number; fullIn: readonly ('room' | 'oshiRoom' | 'moon' | 'showtime')[] };
 /** the owner's lengths (2026-12-19): tap card 3 s, for-sale teaser 5 s; the whole song only in the rooms, on the Moon and in Showtime */
 export const SONG_SAMPLE: SongSample = { tapSec: 3, saleSec: 5, fullIn: ['room', 'oshiRoom', 'moon', 'showtime'] };
@@ -137,6 +147,8 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
   jupiter: {
     id: 'jupiter', nameJa: '木星', nameEn: 'Jupiter', kind: 'art', kindJa: '絵', magic: 'アート魔法',
     home: { name: 'マイツリー', oshiName: '推しツリー' }, theme: 'jupiter', ui: 'jupiter', rider: { form: 'jupiter', friendKit: 'winged' },
+    // the meadow's trees and their ink cost more than the reef: the friends' draw radius a little shorter (the plaza under 65k)
+    friendRadius: 16,
     world: { groundTexDir: JUPITER_TEX, groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, skyDisc: { planet: 'jupiter', ...SKY_DISC } }, caps: CAPS, growth: GROWTH,
     available: true, paint: { bands: JUPITER_BANDS, spot: '#d58b6a', wipe: ['#e9b98a', '#fff1d0', '#d58b6a', '#c98a4e', '#f2d89a', '#c9b8e8'] },
   },

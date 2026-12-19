@@ -155,7 +155,8 @@ describe('warping as a guest (owner 12/19: the same host, on the chosen planet)'
     expect(l.kind).toBe('locked');
     expect(l.kind === 'locked' && l.note).toContain('ダチだけ');
   });
-  it('an unknown host falls back to your own plaza', () => {
-    expect(visitPlanet('nobody', 'jupiter', mockPlazaProvider)).toEqual({ kind: 'go', host: null, banner: 'マイジュピター' });
+  it('a host the provider does not know falls back to your own plaza', () => {
+    const none: PlazaProvider = { ...mockPlazaProvider, get: () => null };
+    expect(visitPlanet('nobody', 'jupiter', none)).toEqual({ kind: 'go', host: null, banner: 'マイジュピター' });
   });
 });

@@ -1,5 +1,6 @@
 import { PLANETS, isPlanetId, type PlanetId } from './planets';
-import { canVisit, lockedNote, othersPlazaName, plazaNameOf, type PlazaProvider } from './plazas';
+import type { PlazaProvider } from './plazas';
+import { warpDestination } from './visit';
 
 /**
  * Moving between planets (owner 2026-12-19; design/spec/planet-warp.md). Pure logic, tested in warp.test.ts; the UI is
@@ -154,18 +155,14 @@ export function arcItemAt(a: ArcLayout, idx: number, count: number, x: number, y
 /**
  * ---- warping while a guest (owner 2026-12-19) ----
  * The interface with the visit side (lib/planet/visit.ts, plazas.ts; the visit worker owns those):
- *   currentHost()            whose plaza the viewer stands in now (null = their own). MeadowLab sets it whenever its visit state changes.
+ *   currentHost()            whose plaza the viewer stands in now (null = their own) = visit.ts visitContext; MeadowLab sets it on every arrival.
  *   visitPlanet(host, to)    where a warp to `to` lands for that host: their plaza on `to`, or a calm locked note (ダチのみ, viewer not ダチ).
  * HOME stays the visit side's: the home token always brings the viewer back to their own plaza.
  */
-let hostNow: string | null = null;
-export const currentHost = (): string | null => hostNow;
-export const setCurrentHost = (id: string | null): void => void (hostNow = id);
+// ONE implementation of the visit context: lib/planet/visit.ts (the visit side) holds it; these are the warp's names for it
+export { visitContext as currentHost, setVisitContext as setCurrentHost } from './visit';
 export type WarpLanding = { kind: 'go'; host: string | null; banner: string } | { kind: 'locked'; note: string };
 export function visitPlanet(host: string | null, to: PlanetId, provider: PlazaProvider): WarpLanding {
-  if (!host) return { kind: 'go', host: null, banner: plazaNameOf(to) };
-  const p = provider.get(host, to);
-  const ok = canVisit(p);
-  if (!ok.ok) return p ? { kind: 'locked', note: lockedNote(p) } : { kind: 'go', host: null, banner: plazaNameOf(to) };
-  return { kind: 'go', host, banner: othersPlazaName(p!.displayName, to) };
+  const d = warpDestination(to, provider, host);
+  return 'note' in d ? { kind: 'locked', note: d.note } : { kind: 'go', host: d.plaza, banner: d.banner };
 }

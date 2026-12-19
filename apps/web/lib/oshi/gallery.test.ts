@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GALLERY_MAX, HOUR, bestAndRotating, byKeeps, freshOf, galleryOf, isLongExit, startFloor, tiersOf, type OshiPost, type Selector } from './gallery';
+import { GALLERY_MAX, HOUR, bestAndRotating, byKeeps, galleryOf, isLongExit, startFloor, tiersOf, type OshiPost, type Selector } from './gallery';
 import { mockTreePosts, treeInfo } from './mock';
 
 const NOW = 1_800_000_000_000;
@@ -73,11 +73,6 @@ describe('leaving', () => {
 });
 
 describe('butterflies and the mock', () => {
-  it('fresh = younger than 88 h, newest first, a few', () => {
-    const list = [p('a', 0, 87), p('b', 0, 1), p('c', 0, 88), p('d', 0, 30)];
-    expect(freshOf(list, NOW).map((x) => x.id)).toEqual(['b', 'd', 'a']);
-    expect(freshOf(mockTreePosts('kpop', NOW), NOW).length).toBeGreaterThan(3);
-  });
   it('the mock is deterministic per tree and the tree info falls back', () => {
     expect(mockTreePosts('ramen', NOW)[5]).toEqual(mockTreePosts('ramen', NOW)[5]);
     expect(mockTreePosts('ramen', NOW)[5].image).not.toBe(mockTreePosts('kpop', NOW)[5].image);

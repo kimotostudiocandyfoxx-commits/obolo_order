@@ -367,3 +367,16 @@ Frames: `design/style-ac/tripjup/showtime-mercury.jpg`.
 
 Mercury sofa, third pass (owner 12/19: "raise the quality"): a modelled open clam. A painted reference (`design/style-ac/planetmini/b84/out/clamsofa.webp`, gpt-image in the conch My Island's look, ¥2.5) went through one Tripo run (¥47) and was decimated to 2.6k triangles with a 1024 webp colour map (`apps/web/public/lab/planet/mercury/clam-sofa.glb`, 60 KB; `components/showtime/clamModel.ts`). It is drawn toon-shaded with the brush detail and the sofa's ink hull. It is fitted to the sofa's box (2.7 tall, at most 4.6 wide and 2.2 deep) and, smaller, to the seat's box (2.1 tall). The procedural clam shows until the file is in; `?clamglb=0` keeps the procedural one. Frames: `design/style-ac/tripjup/showtime-mercury-clam-glb.jpg`.
 
+
+## 24. The rider's face is never covered (owner 2026-12-19)
+
+The creator rider is placed in screen space (`lib/showtime/riderLayout.ts`, tested). Its face box is the top band of the figure (base ± 0.27 H, from base − H to base − 0.56 H, where H is 1.75 × the ring's radius on screen). It must stay clear of:
+- the ring / record,
+- the title plate,
+- the for-sale 8 disc (the stage gets the plate and disc boxes from the DOM each frame through `setKeepOut`).
+
+The preferred spot is below the frame's lower left. Failing that, the nearest clear spot further down, further left, down-left or to the right. Failing that, a smaller figure (scales 1 → 0.56; a big frame on an iPad portrait leaves little room). The face and the name chip stay on screen, and the move is eased.
+
+`__showStage.riderLayout()` reports the face box and any covered area. The screens matrix fails a run with `rider-face-covered` (scenes `showtime` and the new `mercuryshow`).
+
+While seated, the plaza's home / map buttons are hidden; they sat under Showtime's controls on landscape phones. Frames: `design/style-ac/tripjup/showtime-rider-face.jpg`.

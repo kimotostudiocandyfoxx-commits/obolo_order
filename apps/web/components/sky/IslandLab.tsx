@@ -11,6 +11,8 @@ import { firstTime, loadFollowed, setFollowed } from '@/lib/sky/store';
 import { playSe } from '@/lib/brushui/sound';
 import { syncKept } from '@/lib/sky/kept';
 import { MeadowTapCard } from '@/components/meadow/cutin/MeadowTapCard';
+import { currentPlanet } from '@/lib/planet/current';
+import { VISIT_NEXT_KEY, canVisit, lockedNote, mockPlazaProvider, userIdOfName } from '@/lib/planet/plazas';
 import dynamic from 'next/dynamic';
 import { InkWipe } from '@/components/trip3d/InkWipe';
 import { DOOR_FRONT, dashToTree } from '@/lib/oshi/approach';
@@ -228,7 +230,17 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       {hud.atGate && panel == null && (
         <button onPointerDown={stop} onClick={() => ((left.current = true), onLeave())} style={{ ...token, position: 'absolute', top: `calc(${TOP} + ${64 * hs}px)`, left: '50%', transform: `translateX(-50%) scale(${hs})`, transformOrigin: '50% 0', fontSize: 15, padding: '10px 18px' }}>そらへもどる</button>
       )}
-      <MeadowTapCard st={st} view={view} hidden={panel != null || !!swap} onPending={setPending} workOf={(id) => { const p = sc.posts.get(id); return p ? { src: p.src, title: p.title, name: p.name } : null; }} />
+      <MeadowTapCard st={st} view={view} hidden={panel != null || !!swap} onPending={setPending} workOf={(id) => { const p = sc.posts.get(id); return p ? { src: p.src, title: p.title, name: p.name } : null; }}
+        // every post's maker has a plaza (owner 12/19): the card's mini flies there; SkyLab brings you home first, then MeadowLab opens it
+        miniOf={(_who, id) => { const p = sc.posts.get(id); const u = p?.name ? mockPlazaProvider.get(userIdOfName(p.name), currentPlanet().id) : null; return u ? { userId: u.userId, name: u.displayName } : null; }}
+        onVisit={(userId, card) => {
+          const u = mockPlazaProvider.get(userId, currentPlanet().id);
+          const ok = canVisit(u);
+          if (!ok.ok) return u && ok.reason === 'friends' ? { note: lockedNote(u) } : {};
+          try { sessionStorage.setItem(VISIT_NEXT_KEY, userId); } catch { /* private window: you land at home */ }
+          window.setTimeout(onHome, card === 'settle' ? 380 : 60);
+          return { keep: card === 'settle', wipe: true };
+        }} />
       {pt && treePanelFlag && <TreePanel t={pt} onFollow={follow} onTake={take} onClose={() => setPanel(null)} />}
       {inside && pt && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 30 }} onPointerDown={(e) => e.stopPropagation()}>
