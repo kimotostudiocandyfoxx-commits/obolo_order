@@ -23,3 +23,19 @@ describe('one source of truth for the for-sale shape', () => {
     for (const [id, who] of sample.slice(0, 50)) expect(idleCellOf(id, who)).toBe(idleCellOf(id, who));
   });
 });
+
+import { setCurrentPlanet } from '@/lib/planet/current';
+import { friendFrameWork, idleCellOf as idleCell, workNo as wno, workSrcOf as srcOf } from './cutinWork';
+describe('idle art === card art (single cover source, R131)', () => {
+  for (const planet of ['jupiter', 'mercury']) {
+    it(`${planet}: the atlas cell a friend's frame reads holds the picture its card opens`, () => {
+      setCurrentPlanet(planet);
+      for (let id = 0; id < 200; id++) for (let who = 0; who < 9; who++) {
+        const cell = idleCell(id, who, 12) % 12; // the atlas picture (workSrcOf(cell)) is what the idle frame draws
+        expect(srcOf(cell)).toBe(friendFrameWork(id, who).src);
+        expect(srcOf(cell)).toBe(srcOf(wno(id, who)));
+      }
+      setCurrentPlanet('jupiter');
+    });
+  }
+});

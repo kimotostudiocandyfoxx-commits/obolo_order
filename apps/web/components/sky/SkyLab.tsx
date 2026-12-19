@@ -1,5 +1,6 @@
 'use client';
 
+import { PaintIcon, PaperCompass, PaperPlate, accentOf, tokenSize, uiVariant } from './paperUi';
 import { islandLabel } from '@/lib/planet/plazas';
 import { skyHomeName } from '@/lib/planet/plazas';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -288,25 +289,35 @@ export function SkyLab() {
           <SkyCanvas st={scene.st} inp={skyInp} member={member} intro={scene.intro} ring={ring} onView={(v) => (skyView.current = v)} onLanded={onLanded} />
           {/* top-left: the compass and where the nearest island is */}
           <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'none', transform: `scale(${hs})`, transformOrigin: '0 0' }}>
-            <Compass />
-            {!skyHud.over && skyHud.nearest && <div style={{ ...token, fontSize: 12 }} data-banner>{skyHud.nearest.dir}に{skyHud.nearest.word}</div>}
+            {uiVariant() === 'old' ? <Compass /> : <PaperCompass accent={accentOf(member)} />}
+            {!skyHud.over && skyHud.nearest && (uiVariant() === 'old' ? <div style={{ ...token, fontSize: 12 }} data-banner>{skyHud.nearest.dir}に{skyHud.nearest.word}</div> : <PaperPlate size="s" data-banner>{skyHud.nearest.dir}に{skyHud.nearest.word}</PaperPlate>)}
           </div>
           <div style={{ position: 'absolute', right: 14, top: TOP, display: 'flex', flexDirection: 'column', gap: 10, transform: `scale(${hs})`, transformOrigin: '100% 0' }}>
-            <button aria-label="おうち" data-token="home" onPointerDown={stop} onClick={() => skySt && (skySt.over === 'home' ? land('home') : (flyTo(skySt, 'home', true), flash(`${homeName}へ帰るよ`)))} style={{ ...round, width: 46, height: 46 }}><Icon k="home" /></button>
-            <button aria-label="ちず" data-token="map" onPointerDown={stop} onClick={() => setMap(true)} style={{ ...round, width: 46, height: 46 }}><Icon k="map" /></button>
+            <button aria-label="おうち" data-token="home" onPointerDown={stop} onClick={() => skySt && (skySt.over === 'home' ? land('home') : (flyTo(skySt, 'home', true), flash(`${homeName}へ帰るよ`)))} style={{ ...round, width: tokenSize(46), height: tokenSize(46) }}><Icon k="home" /></button>
+            <button aria-label="ちず" data-token="map" onPointerDown={stop} onClick={() => setMap(true)} style={{ ...round, width: tokenSize(46), height: tokenSize(46) }}><Icon k="map" /></button>
           </div>
           {/* edge pointers to the islands off the screen */}
           {skyHud.pins.filter((p) => !p.on && !skyHud.over).map((p) => (
             <div key={p.id} onPointerDown={(e) => { e.stopPropagation(); if (skySt && flyTo(skySt, p.id)) flash(`${word(p.id)}へ飛ぶよ`); }} style={{ position: 'absolute', left: p.x, top: p.y, transform: `translate(-50%,-50%) scale(${hs})`, display: 'flex', alignItems: 'center', gap: 2, padding: 8, cursor: 'pointer' }} data-pin={p.id}>
-              <div style={{ ...token, fontSize: 11, padding: '4px 8px', opacity: visited.has(p.id) || p.id === 'home' ? 0.95 : 0.8, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 3 }}>{p.id === 'home' ? (<><Icon k="home" size={13} />{homeName}</>) : identityOf(p.id)?.word}{visited.has(p.id) && <svg width="10" height="9" viewBox="0 0 12 10" aria-label="行った"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="#4f9a4a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}</div>
+              {uiVariant() === 'old' ? (
+                <div style={{ ...token, fontSize: 11, padding: '4px 8px', opacity: visited.has(p.id) || p.id === 'home' ? 0.95 : 0.8, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 3 }}>{p.id === 'home' ? (<><Icon k="home" size={13} />ホーム</>) : identityOf(p.id)?.word}{visited.has(p.id) && <svg width="10" height="9" viewBox="0 0 12 10" aria-label="行った"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="#4f9a4a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}</div>
+              ) : (
+                <div style={{ opacity: visited.has(p.id) || p.id === 'home' ? 1 : 0.9 }}><PaperPlate size="s" hit icon={p.id === 'home' ? <PaintIcon k="home" size={16} /> : undefined}>{p.id === 'home' ? homeName : identityOf(p.id)?.word}{visited.has(p.id) && <svg width="11" height="10" viewBox="0 0 12 10" aria-label="行った"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="#6f9a5a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}</PaperPlate></div>
+              )}
               <svg width="16" height="16" viewBox="0 0 16 16" style={{ transform: `rotate(${p.a}rad)`, position: 'absolute', left: '50%', top: '50%', marginLeft: Math.cos(p.a) * 34 - 8, marginTop: Math.sin(p.a) * 20 - 8 }} aria-hidden><path d="M3 3l10 5-10 5 3-5z" fill={INK} /></svg>
             </div>
           ))}
           {/* 降りる: over an island (or home) */}
           {skyHud.over && !skyHud.descending && (
+            uiVariant() === 'old' ? (
             <button data-land onPointerDown={stop} onClick={() => land(skyHud.over!)} style={{ ...token, position: 'absolute', left: '50%', bottom: `calc(${BOTTOM} + 18px)`, transform: `translateX(-50%) scale(${hs})`, transformOrigin: '50% 100%', fontSize: 17, padding: '14px 24px', background: '#7fb85a', color: '#fff', display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
               <span style={{ filter: 'brightness(10)' }}><Icon k="down" size={20} /></span>{word(skyHud.over)}に降りる
             </button>
+            ) : (
+            <button data-land onPointerDown={stop} onClick={() => land(skyHud.over!)} style={{ position: 'absolute', left: '50%', bottom: `calc(${BOTTOM} + 18px)`, transform: `translateX(-50%) scale(${hs})`, transformOrigin: '50% 100%', background: 'none', border: 0, padding: 0, cursor: 'pointer' }}>
+              <PaperPlate size="l" hit accent={accentOf(member)} icon={<PaintIcon k={skyHud.over === 'home' ? 'treeHome' : 'cloudDown'} size={26} />}>{word(skyHud.over)}に降りる</PaperPlate>
+            </button>
+            )
           )}
           {hint && <div onPointerDown={(e) => (e.stopPropagation(), setHint(''))} data-hint style={{ ...token, position: 'absolute', top: `calc(${TOP} + ${66 * hs}px)`, left: '50%', transform: 'translateX(-50%)', fontSize: 13 * hs, padding: '9px 14px', maxWidth: 'calc(100% - 130px)', whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.5, borderRadius: 16, background: '#fffaf0' }}><Phrased text={hint} /></div>}
           {debug && <div style={{ ...token, position: 'absolute', left: 12, right: 70, bottom: 14, fontSize: 11, borderRadius: 10, pointerEvents: 'none' }} data-stats>{skyHud.stats}</div>}

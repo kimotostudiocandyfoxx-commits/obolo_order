@@ -1,5 +1,6 @@
 'use client';
 
+import { PaintIcon, PaperPlate, accentOf, tokenSize, uiVariant } from './paperUi';
 import { islandLabel } from '@/lib/planet/plazas';
 import { BluenaMark } from '@/components/bluena/BluenaMark';
 import { islandWorkOf as islandWorkOfPosts } from '@/lib/sky/islandWorks';
@@ -223,19 +224,24 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
           <BluenaMark size={47} />
           <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: ACCENT, color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{hud.n + pending}</span>
         </div>
-        <div style={{ ...token, fontSize: 14, padding: '8px 12px', background: '#e3b072', color: '#4a2e18', borderColor: '#6b4a2e66' }}>{islandLabel(sc.island.word, currentPlanet().id)}</div>
+        {uiVariant() === 'old' ? <div style={{ ...token, fontSize: 14, padding: '8px 12px', background: '#e3b072', color: '#4a2e18', borderColor: '#6b4a2e66' }}>{islandLabel(sc.island.word, currentPlanet().id)}</div> : <PaperPlate size="m" accent={accentOf(member)} icon={<PaintIcon k="island" size={20} />} data-island-title>{islandLabel(sc.island.word, currentPlanet().id)}</PaperPlate>}
       </div>
       <div style={{ position: 'absolute', right: 14, top: TOP, display: 'flex', flexDirection: 'column', gap: 10, transform: `scale(${hs})`, transformOrigin: '100% 0' }}>
-        <button aria-label="おうち" data-token="home" onPointerDown={stop} onClick={onHome} style={{ ...round, width: 44, height: 44 }}><Icon k="home" /></button>
-        <button aria-label="そらへ" data-token="sky" onPointerDown={stop} onClick={onLeave} style={{ ...round, width: 44, height: 44 }}><Icon k="sky" /></button>
+        <button aria-label="おうち" data-token="home" onPointerDown={stop} onClick={onHome} style={{ ...round, width: tokenSize(44), height: tokenSize(44) }}><Icon k="home" /></button>
+        <button aria-label="そらへ" data-token="sky" onPointerDown={stop} onClick={onLeave} style={{ ...round, width: tokenSize(44), height: tokenSize(44) }}><Icon k="sky" /></button>
       </div>
       <div ref={gateSign} data-gate-sign style={{ position: 'absolute', left: 0, top: 0, opacity: 0, pointerEvents: 'none', transition: 'opacity .3s', textAlign: 'center' }}>
+        {uiVariant() === 'old' ? (<>
         <div style={{ background: 'linear-gradient(#e3b072, #c98b55)', color: '#4a2e18', border: '2px solid #6b4a2e', borderRadius: 12, padding: '4px 10px', fontWeight: 800, fontSize: 13, whiteSpace: 'nowrap', boxShadow: '0 2px 0 #8a5a33' }}>{islandLabel(sc.island.word, currentPlanet().id)}</div>
         <div style={{ marginTop: 3, display: 'inline-flex', alignItems: 'center', gap: 4, background: PAPER, color: INK, border: `2px solid ${INK}33`, borderRadius: 999, padding: '2px 9px', fontSize: 11, fontWeight: 700 }}><Icon k="sky" size={14} />この先 そらへ</div>
+        </>) : (<>
+        <PaperPlate size="s" accent={accentOf(member)}>{islandLabel(sc.island.word, currentPlanet().id)}</PaperPlate>
+        <div style={{ marginTop: 4 }}><PaperPlate size="s" icon={<PaintIcon k="sky" size={16} />}>この先 そらへ</PaperPlate></div>
+        </>)}
       </div>
       {hint && panel == null && <div onPointerDown={(e) => (e.stopPropagation(), setHint(''))} data-hint style={{ ...token, position: 'absolute', top: `calc(${TOP} + ${62 * hs}px)`, left: '50%', transform: 'translateX(-50%)', fontSize: 13 * hs, padding: '9px 14px', maxWidth: 'calc(100% - 120px)', whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.5, borderRadius: 16, background: '#fffaf0' }}><Phrased text={hint} /></div>}
       {hud.atGate && panel == null && (
-        <button onPointerDown={stop} onClick={() => ((left.current = true), onLeave())} style={{ ...token, position: 'absolute', top: `calc(${TOP} + ${64 * hs}px)`, left: '50%', transform: `translateX(-50%) scale(${hs})`, transformOrigin: '50% 0', fontSize: 15, padding: '10px 18px' }}>そらへもどる</button>
+        <button onPointerDown={stop} onClick={() => ((left.current = true), onLeave())} style={{ ...token, ...(uiVariant() === 'old' ? {} : { minHeight: 56, fontFamily: '"Kaisei Decol", serif' }), position: 'absolute', top: `calc(${TOP} + ${64 * hs}px)`, left: '50%', transform: `translateX(-50%) scale(${hs})`, transformOrigin: '50% 0', fontSize: 15, padding: '10px 18px' }}>そらへもどる</button>
       )}
       <MeadowTapCard st={st} view={view} hidden={panel != null || !!swap} onPending={setPending} workOf={islandWorkOf}
         // every post's maker has a plaza (owner 12/19): the card's mini flies there; SkyLab brings you home first, then MeadowLab opens it
