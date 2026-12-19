@@ -8,6 +8,7 @@ import { loadTitleFont, titleFamily } from '@/components/frame/fonts';
 import { salePeek, saleSeed } from '@/components/frame/SaleLayer';
 import { saleVariantOf, type SaleVariant } from '@/lib/work/sale';
 import { idleCellOf, workSrcOf } from '@/lib/meadow/cutinWork';
+import { setHandle } from '@/lib/debugHandle';
 import type { MeadowState } from '@/lib/meadow/world';
 import { planetTheme } from '@/lib/planet/current';
 import type { IdleWorks } from '@/lib/sky/islandWorks';
@@ -377,11 +378,24 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
     list = out;
   }
 
+  // debug handle (dev / ?debug=1 only): the automated idle-art === card-art check (scripts/screens/art.mjs) reads the atlas through it
+  const dropHandle = setHandle('__idleArt', {
+    cellOf: (id: number, who: number) => cellOf(id, who),
+    srcOfCell: (cell: number) => imgs[cell % NW]?.src ?? null,
+    /** the picture area of a cell (the central 56 % of the picture hole's diameter) as a data URL: what the idle frame shows of the work */
+    crop: (cell: number) => {
+      const k = cell, x0 = (k % COLS) * CELL, y0 = Math.floor(k / COLS) * CELL, r = CELL * theme.hole * 0.56, c = document.createElement('canvas');
+      c.width = c.height = 48;
+      c.getContext('2d')!.drawImage(canvas, x0 + CELL / 2 - r, y0 + CELL * 0.5 - r, r * 2, r * 2, 0, 0, 48, 48);
+      return c.toDataURL();
+    },
+  });
   return {
     update,
     /** the visible frames in screen px (for picking and the tap card's zoom) */
     frames: () => list,
     dispose() {
+      dropHandle();
       window.removeEventListener('obolo:frame-shape', onShape);
       window.removeEventListener('meadow:cardopen', onOpen);
       window.removeEventListener('meadow:cardclose', onClose);

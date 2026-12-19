@@ -174,7 +174,7 @@ function inkMat(width: number, color: THREE.ColorRepresentation = 0x2a1d17) {
   return m;
 }
 /** the Bati body's outline (owner 12/19: the same, a little thicker, in a soft warm tone of the body instead of near-black); per form: inkW / inkCol */
-const BATI_INK_W = 0.0065;
+const BATI_INK_W = 0.009;
 const BATI_INK_COL = '#8a5867';
 
 // ---------- painted canvas textures for code props ----------
@@ -1438,7 +1438,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- Bati, the shape-shifting partner (client 2026-12-16: Bati IS the partner) ----------
   // per form: the Tripo model (neutral rose paint, no face), width, where it sits relative to the rider, the face
   // height (fraction of the model height from its top), and and how it is painted
-  type Form = { file: string; width: number; sink: number; face: number; faceW: number; mode: 'seat' | 'float' | 'beside' | 'cradle' | 'hugged'; codePaint?: boolean; ring?: boolean; airy?: number; tuft?: number; belt?: number; smooth?: number; soft?: number; inkToPalette?: boolean; beak?: boolean; asIs?: boolean; dome?: boolean; yaw?: number; faceDecal?: boolean; tint?: number; flatFront?: number; wings?: string; seatZ?: number; lowBack?: number; faceTilt?: number; smoothGeo?: number; tallBack?: number; tipStar?: boolean; sx?: number; widen?: number; hornUp?: number; puff?: number; feelers?: boolean; smoothFront?: number; softPasses?: number; sz?: number; well?: [number, number, number]; handlebar?: boolean; flankWings?: boolean; feelerStretch?: number; faceMouth?: 'smile' | 'open'; faceSmile?: number; inkW?: number; inkCol?: string };
+  type Form = { file: string; width: number; sink: number; face: number; faceW: number; mode: 'seat' | 'float' | 'beside' | 'cradle' | 'hugged'; codePaint?: boolean; ring?: boolean; airy?: number; tuft?: number; belt?: number; smooth?: number; soft?: number; inkToPalette?: boolean; beak?: boolean; asIs?: boolean; dome?: boolean; yaw?: number; faceDecal?: boolean; tint?: number; flatFront?: number; wings?: string; seatZ?: number; lowBack?: number; faceTilt?: number; smoothGeo?: number; tallBack?: number; tipStar?: boolean; sx?: number; widen?: number; hornUp?: number; puff?: number; feelers?: boolean; smoothFront?: number; softPasses?: number; sz?: number; well?: [number, number, number]; handlebar?: boolean; flankWings?: boolean; feelerStretch?: number; faceMouth?: 'smile' | 'open' | 'cat' | 'catbig'; faceSmile?: number; inkW?: number; inkCol?: string };
   // vehicle shapes after the user's two references (user-ref-vehicle-cloud.png / -jelly.png): the member sits IN the body up
   // to the chest with both hands on the front rim, and the big front surface carries Bati's face (faceW = decal width).
   // tuft: share of the height at the top where the old split tuft is pressed back into a plain round top (client 2026-12-17)
@@ -1447,22 +1447,22 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   const FORMS: Partial<Record<Planet, Form>> = {
     // Moon = the client's pick (user-pick-moon-trike.png, b40): the crescent TRIKE (one front wheel, two rear, pink seat, tiny handlebar)
     none: { file: 'bati-moon-trike.glb', width: 1.8, sink: 1.22, face: 0.7, faceW: 0.4, mode: 'seat', asIs: true, seatZ: -0.38, handlebar: true },
-    uranus: { file: 'bati-uranus-v2.glb', width: 0.8, sink: 2.05, face: 0.342, faceW: 0.445, mode: 'cradle', asIs: true, faceDecal: true, smoothGeo: 10, faceSmile: 1.5, smoothFront: 0.3 },
+    uranus: { file: 'bati-uranus-v2.glb', width: 0.8, sink: 2.05, face: 0.342, faceW: 0.445, mode: 'cradle', asIs: true, faceDecal: true, smoothGeo: 10, smoothFront: 0.3 },
     // Neptune = the client's pick (user-pick-neptune.png, b37): a soft plump star Bati, the member chest-up in the round opening on top
     // Neptune = a flat plush starfish (five arms) lying flat, the member in the opening on top (client 2026-12-17: the r43 top row; b42)
-    neptune: { file: 'bati-neptune-up4.glb', width: 1.3, sink: 0.42, sz: 1.5, well: [0.32, 0.3, 0.3], softPasses: 16, face: 0.42, faceW: 0.819, mode: 'seat', asIs: true, faceDecal: true, smoothGeo: 20, faceSmile: 1.5, smoothFront: 0.3 },
+    neptune: { file: 'bati-neptune-up4.glb', width: 1.3, sink: 0.42, sz: 1.5, well: [0.32, 0.3, 0.3], softPasses: 16, face: 0.42, faceW: 0.819, mode: 'seat', asIs: true, faceDecal: true, smoothGeo: 20, smoothFront: 0.3 },
     // Jupiter: the member HUGS the winged Bati in front of the chest (client 2026-12-17), both fly together
     // Jupiter = the client's pick (user-pick-jupiter.png): the member LIES on round Bati's back, arms round it, cheek on it
     // Jupiter = jup2-a (r47 top, client 2026-12-17): built from the cleaned pick alone (b46), separate flapping wings
-    jupiter: { file: 'bati-jupiter-v5.glb', width: 1.6, sink: 0.31, face: 0.642, faceW: 0.96, mode: 'seat', asIs: true, faceDecal: true, smoothGeo: 10, faceSmile: 1.5, smoothFront: 0.3, wings: 'jupiter-wing2.webp', flankWings: true }, // v5: its own feelers made longer and upright (stretchtufts.py); the code feelers are off
+    jupiter: { file: 'bati-jupiter-v5.glb', width: 1.6, sink: 0.31, face: 0.642, faceW: 0.96, mode: 'seat', asIs: true, faceDecal: true, smoothGeo: 10, smoothFront: 0.3, wings: 'jupiter-wing2.webp', flankWings: true }, // v5: its own feelers made longer and upright (stretchtufts.py); the code feelers are off
     // Pluto = the client's pick (user-pick-pluto.png, b36): a soft crescent-moon Bati with a tiny star on its tip, the member in the hollow
     // Pluto = the pick rebuilt faithfully (b44: the pick itself, member removed, as a single-image build; fidelity gate)
     pluto: { file: 'bati-pluto-single.glb', width: 1.1, sink: 0.84, face: 0.74, faceW: 0.64, mode: 'seat', asIs: true, yaw: -90, widen: 1.3, hornUp: 1.25, faceDecal: true, smoothGeo: 10, smoothFront: 0.3 }, // ONE face: the painted face is cleared from the texture (faceclear.py) and its sculpted dents smoothed (the ink hull showed them as a ghost face); the crisp code face in the pick's place
     // the jelly and the cloud the client LIKED (user-ref-liked-mercury-venus.png, 2026-12-17): those exact models and paint,
     // their own painted faces (asIs: no code face, no palette, no reshaping)
-    mercury: { softPasses: 0, file: 'mercury-slime.glb', width: 0.95, sink: 0.34, face: 0.31, faceW: 0.594, mode: 'seat', asIs: true, faceDecal: true, smoothGeo: 10, faceSmile: 1.5, smoothFront: 0.3, inkCol: '#7a6680' },
+    mercury: { softPasses: 0, file: 'mercury-slime.glb', width: 0.95, sink: 0.34, face: 0.31, faceW: 0.594, mode: 'seat', asIs: true, faceDecal: true, smoothGeo: 10, smoothFront: 0.3, inkCol: '#7a6680' },
     venus: { softPasses: 0, file: 'venus-cloud.glb', width: 1.35, sink: 0.36, face: 0.45, faceW: 0.55, mode: 'seat', asIs: true, tint: 0.85, inkCol: '#9a7058' }, // its face is sculpted into the cloud (eye sockets, the open mouth), so it keeps its own painted face // the cream/orange cloud takes the family's soft pastel (client 2026-12-17)
-    saturn: { file: 'bati-moon-v2.glb', width: 1.0, sink: 0.3, face: 0.569, faceW: 0.726, mode: 'seat', ring: true, asIs: true, well: [0.22, 0.32, 0.32], softPasses: 10, faceDecal: true, smoothGeo: 20, faceSmile: 1.5, smoothFront: 0.3 },
+    saturn: { file: 'bati-moon-v2.glb', width: 1.0, sink: 0.3, face: 0.569, faceW: 0.726, mode: 'seat', ring: true, asIs: true, well: [0.22, 0.32, 0.32], softPasses: 10, faceDecal: true, smoothGeo: 20, smoothFront: 0.3 },
     // Mars = the client's pick (user-pick-mars.png, b35): soft jelly-saucer body, its own painted face, a clear glass dome in code
     mars: { file: 'bati-mars-v3.glb', width: 1.05, sink: 0.36, face: 0.42, faceW: 0.6, mode: 'seat', asIs: true, faceDecal: true }, // no glass dome (client 2026-12-17): a plain round opening; Tripo dropped the painted face, the code calm face goes on
   };
@@ -1687,6 +1687,15 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       // separate painted wing pair (b39: one generated wing, mirrored), hinged at the back so they can flap
       const wt = await new Promise<THREE.Texture | null>((ok) => new THREE.TextureLoader().load(`${BASE}/${f.wings}`, (t) => { t.colorSpace = THREE.SRGBColorSpace; ok(t); }, undefined, () => ok(null)));
       if (wt) {
+        // the painted wing rim takes the body's outline colour (owner 12/19: the wings' heavier dark rim matched to the body)
+        {
+          const im0 = wt.image as HTMLImageElement, cv = document.createElement('canvas'); cv.width = im0.width; cv.height = im0.height;
+          const g2 = cv.getContext('2d')!; g2.drawImage(im0, 0, 0); const id = g2.getImageData(0, 0, cv.width, cv.height), d = id.data;
+          const ic = new THREE.Color(f.inkCol ?? BATI_INK_COL);
+          const ir = ic.r * 255, ig = ic.g * 255, ib = ic.b * 255;
+          for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 8) continue; const l = (d[i] * 0.3 + d[i + 1] * 0.55 + d[i + 2] * 0.15) / 255; const k = Math.min(1, Math.max(0, (0.5 - l) / 0.3)); if (k > 0) { d[i] = d[i] + (ir - d[i]) * k; d[i + 1] = d[i + 1] + (ig - d[i + 1]) * k; d[i + 2] = d[i + 2] + (ib - d[i + 2]) * k; } }
+          g2.putImageData(id, 0, 0); wt.image = cv; wt.needsUpdate = true;
+        }
         const img = wt.image as { width: number; height: number }, wh = f.flankWings ? f.width * 0.95 : H * 1.6, ww = wh * (img.width / img.height);
         const geo = new THREE.PlaneGeometry(ww, wh); geo.translate(ww / 2, wh * 0.1, 0);
         const mat = new THREE.MeshLambertMaterial({ map: wt, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, emissiveMap: wt, emissive: new THREE.Color(0.35, 0.35, 0.35) }); // self-lit a little: the far/back side of a thin wing stays pastel, not grey
@@ -1756,6 +1765,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       // Saturn: Bati becomes a kororin-like ball with a painted ring (the story's kororin stays its own thing)
       const ring = new THREE.Mesh(new THREE.TorusGeometry(f.width * 0.62, 0.035, 10, 64), paintMat(latticeTex('#e9d3a8', '#fff6e0')));
       ring.rotation.set(Math.PI / 2 - 0.45, 0, 0.2); ring.position.y = (bb.max.y + bb.min.y) / 2 - H * 0.05; sq.add(ring);
+      // the ring's outline, the body's (owner 12/19)
+      const ringInk = new THREE.Mesh(ring.geometry, inkMat((f.inkW ?? BATI_INK_W) * 0.6, f.inkCol ?? BATI_INK_COL)); ringInk.rotation.copy(ring.rotation); ringInk.position.copy(ring.position); sq.add(ringInk);
     }
     // the idol uchiwa, held up by the MEMBER beside the face (client 2026-12-17); Bati's body stays simple (no arm)
     const fav = FAVS.find((x) => x.id === (S.fav ?? 'takoyaki')) ?? FAVS[0];

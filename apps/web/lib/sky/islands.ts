@@ -34,7 +34,8 @@ export type Island = {
 /** the default cruise speed (units/s); the sky sets the on-screen parity speed with the meadow at run time (field.paritySpeed) */
 export const SKY_SPEED = 84;
 /** the home garden as seen from the sky (an island at the origin) */
-export const HOME_ISLAND = { id: 'home', word: 'マイホーム', x: 0, z: 0, r: 26 };
+/** the home island; its shown name is the planet's own plaza (lib/planet/plazas.ts skyHomeName: マイジュピター ...), not this word */
+export const HOME_ISLAND = { id: 'home', word: 'マイ広場', x: 0, z: 0, r: 26 };
 /** the sky's soft edge: flying further out is gently pushed back */
 export const SKY_EDGE = 540;
 

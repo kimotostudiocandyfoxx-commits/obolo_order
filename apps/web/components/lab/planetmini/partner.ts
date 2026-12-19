@@ -15,28 +15,40 @@ export const EXPRS: Expr[] = ['normal', 'happy', 'wow', 'sleepy', 'effort', 'che
  * user-ref-liked-mercury-venus.png): two small dark dot eyes set wide with one small catch-light, a tiny smile,
  * soft rosy cheeks; every expression keeps those proportions.
  */
-/** mouth 'open': the calm face with a small open smile (Venus's own look) */
-export function faceCanvas(e: Expr, light = false, mouth: 'smile' | 'open' = 'smile', smileK = 1): HTMLCanvasElement {
+/** mouth 'cat' (the default, owner 12/19): a small cat-like ω; 'catbig' the same about 15 % bigger (to compare); 'smile' the earlier arc;
+ *  'open' a small open smile. ?batimouth=cat|catbig|smile overrides every Bati */
+export type FaceMouth = 'smile' | 'open' | 'cat' | 'catbig';
+const MOUTH_Q = typeof window !== 'undefined' ? (new URLSearchParams(window.location.search).get('batimouth') as FaceMouth | null) : null;
+export function faceCanvas(e: Expr, light = false, mouth0: FaceMouth = 'cat', smileK = 1): HTMLCanvasElement {
+  const mouth = MOUTH_Q && mouth0 !== 'open' ? MOUTH_Q : mouth0;
   // drawn at 2x (512 x 320) for crisp eyes at 3/4 angles (client 2026-12-17: "blurry eyes"); same 256 x 160 design space
   const c = document.createElement('canvas'); c.width = 512; c.height = 320;
   const x = c.getContext('2d')!; x.scale(2, 2);
-  const ink = light ? '#fff4e4' : '#2a1d17', EL = 78, ER = 178, EY = 70;
-  for (const cx of [EL - 20, ER + 20]) { const g = x.createRadialGradient(cx, 100, 2, cx, 100, 26); g.addColorStop(0, 'rgba(240,120,130,0.6)'); g.addColorStop(1, 'rgba(240,120,130,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(cx, 100, 26, 17, 0, 0, Math.PI * 2); x.fill(); }
+  // proportions after the Venus Bati's face (owner 12/19: the best one): round eyes with the light upper left, the mouth just under the
+  // eye line, compact cheeks with a soft but visible edge, out and a little below the eyes
+  const ink = light ? '#fff4e4' : '#2a1d17', EL = 78, ER = 178, EY = 70, MY = EY + 17;
+  for (const cx of [EL - 22, ER + 22]) {
+    const g = x.createRadialGradient(cx, EY + 16, 1, cx, EY + 16, 16);
+    g.addColorStop(0, 'rgba(242,112,128,0.62)'); g.addColorStop(0.62, 'rgba(242,112,128,0.5)'); g.addColorStop(1, 'rgba(242,112,128,0)');
+    x.fillStyle = g; x.save(); x.translate(cx, EY + 16); x.scale(1, 0.64); x.translate(-cx, -(EY + 16)); x.beginPath(); x.arc(cx, EY + 16, 16, 0, Math.PI * 2); x.fill(); x.restore();
+  }
   x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = ink; x.fillStyle = ink;
   const dotEye = (cx: number, big = 1) => {
-    x.fillStyle = ink; x.beginPath(); x.ellipse(cx, EY, 11 * big, 13.5 * big, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = ink; x.beginPath(); x.arc(cx, EY, 10 * big, 0, Math.PI * 2); x.fill();
     x.strokeStyle = 'rgba(255,246,236,0.7)'; x.lineWidth = 2; x.stroke(); x.strokeStyle = ink; // reads on dark palettes too
-    x.fillStyle = light ? '#2a1d17' : '#fff'; x.beginPath(); x.arc(cx + 3.5 * big, EY - 5 * big, 3.6 * big, 0, Math.PI * 2); x.fill();
+    x.fillStyle = light ? '#2a1d17' : '#fff'; x.beginPath(); x.arc(cx - 3.4 * big, EY - 3.6 * big, 3.3 * big, 0, Math.PI * 2); x.fill();
   };
   const arcEye = (cx: number, up: boolean) => { x.lineWidth = 5; x.beginPath(); if (up) x.arc(cx, EY + 8, 11, 1.15 * Math.PI, 1.85 * Math.PI); else x.arc(cx, EY - 4, 11, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke(); };
-  const smile = (w = 11) => { x.lineWidth = 4; x.beginPath(); x.arc(128, 90, w, 0.2 * Math.PI, 0.8 * Math.PI); x.stroke(); };
-  const open = (w: number, h: number) => { x.fillStyle = '#b4424d'; x.beginPath(); x.moveTo(128 - w, 96); x.quadraticCurveTo(128, 96 + h * 2, 128 + w, 96); x.closePath(); x.fill(); x.strokeStyle = ink; x.lineWidth = 3.5; x.stroke(); };
+  // the smile: its middle MY (just under the eye line, like Venus's), about a quarter of the eye spacing wide
+  const smile = (w = 13) => { x.lineWidth = 4; x.beginPath(); x.arc(128, MY - w * 0.8, w, 0.22 * Math.PI, 0.78 * Math.PI); x.stroke(); };
+  const cat = (w = 7, k = 1) => { x.lineWidth = 3.6 * k; x.beginPath(); x.arc(128 - w, MY - w * 0.55, w, 0.12 * Math.PI, 0.92 * Math.PI); x.stroke(); x.beginPath(); x.arc(128 + w, MY - w * 0.55, w, 0.08 * Math.PI, 0.88 * Math.PI); x.stroke(); };
+  const open = (w: number, h: number) => { x.fillStyle = '#b4424d'; x.beginPath(); x.moveTo(128 - w, MY - 3); x.quadraticCurveTo(128, MY - 3 + h * 2, 128 + w, MY - 3); x.closePath(); x.fill(); x.strokeStyle = ink; x.lineWidth = 3.5; x.stroke(); };
   switch (e) {
-    case 'normal': dotEye(EL); dotEye(ER); if (mouth === 'open') open(8, 6); else smile(11 * smileK); break;
+    case 'normal': dotEye(EL); dotEye(ER); if (mouth === 'open') open(8, 6); else if (mouth === 'cat') cat(7 * smileK); else if (mouth === 'catbig') cat(7 * 1.15 * smileK, 1.15); else smile(13 * smileK); break;
     case 'happy': arcEye(EL, true); arcEye(ER, true); open(9, 7); break;
     case 'cheer': arcEye(EL, true); arcEye(ER, true); open(13, 11); break;
     case 'wow': dotEye(EL, 1.15); dotEye(ER, 1.15); x.lineWidth = 3.5; x.beginPath(); x.ellipse(128, 100, 6, 7.5, 0, 0, Math.PI * 2); x.stroke(); break;
-    case 'sleepy': arcEye(EL, false); arcEye(ER, false); smile(8); break;
+    case 'sleepy': arcEye(EL, false); arcEye(ER, false); if (mouth === 'cat') cat(6); else if (mouth === 'catbig') cat(6.9, 1.15); else smile(10); break;
     case 'effort': x.lineWidth = 5; for (const [cx, d] of [[EL, 1], [ER, -1]] as const) { x.beginPath(); x.moveTo(cx - 10 * d, EY - 8); x.lineTo(cx + 9 * d, EY); x.lineTo(cx - 10 * d, EY + 8); x.stroke(); } x.lineWidth = 4; x.beginPath(); x.moveTo(118, 96); x.quadraticCurveTo(128, 90, 138, 96); x.stroke(); break;
   }
   return c;
@@ -45,7 +57,7 @@ export function faceCanvas(e: Expr, light = false, mouth: 'smile' | 'open' = 'sm
 /** one CanvasTexture per expression, shared by every Bati and every form */
 const faceTex = new Map<string, THREE.CanvasTexture>();
 /** light = cream lines for the dark palettes (night): the dot eyes stay readable */
-export function faceTexture(e: Expr, light = false, mouth: 'smile' | 'open' = 'smile', smileK = 1) {
+export function faceTexture(e: Expr, light = false, mouth: FaceMouth = 'cat', smileK = 1) {
   let t = faceTex.get(e + light + mouth + smileK);
   if (!t) { t = new THREE.CanvasTexture(faceCanvas(e, light, mouth, smileK)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; faceTex.set(e + light + mouth + smileK, t); }
   return t;

@@ -8,7 +8,7 @@ import { WARP_ORDER } from '@/lib/planet/warp';
  * /lab/planet-icons: the 8 planets + the Moon as the warp / sky / token icons draw them (member colours, clean style), without and with the
  * content motif, large and at 64 px on the cream HUD button, open and dimmed; and Mercury's A / B / C. For review (?planeticon=old for the first style).
  */
-const ROWS: { st: IconStyle; motif: boolean; label: string }[] = [{ st: 'clean', motif: false, label: 'motif off' }, { st: 'clean', motif: true, label: 'motif on (default)' }];
+const ROWS: { st: IconStyle; motif: boolean; label: string }[] = [{ st: 'water', motif: true, label: 'watercolour (default, owner 12/19)' }, { st: 'clean', motif: false, label: 'procedural, motif off' }, { st: 'clean', motif: true, label: 'procedural, motif on (?planeticon=proc)' }];
 export default function PlanetIconsLab() {
   const [ok, setOk] = useState(false);
   useEffect(() => setOk(true), []);

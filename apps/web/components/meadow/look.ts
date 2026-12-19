@@ -53,6 +53,43 @@ gl_Position = projectionMatrix * mvPosition;`,
   return m;
 }
 
+/**
+ * Quiet grow-in for small ground details (owner 12/19: tufts, flowers, bushes, small shells popped in): in the vertex shader, each instance
+ * scales 0..1 (and rises a little from the ground) by its distance from GROW.uGrowC: full inside uGrowR.x, nothing past uGrowR.y. No CPU
+ * work, no new draws, no new triangles; a scene sets the centre (the hero / camera focus) and the band each frame (a band that ends at or
+ * inside the scene's own cull radius = no pop at the cull edge). Big landmarks use the brush appear instead (plazaFx). Chains after
+ * bend() (it rewrites the bend's mvPosition line), so the ink hull of the same instances grows with them. ?growIn=off.
+ */
+export const GROW = { uGrowC: { value: new THREE.Vector2(0, 0) }, uGrowR: { value: new THREE.Vector2(1e6, 2e6) }, uGrowRise: { value: 0.35 } };
+export const growInOn = () => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('growIn') !== 'off';
+/** `band`: this material's own (full, none) radii (a uniform the scene may change); default the shared GROW.uGrowR */
+export function growIn<M extends THREE.Material>(m: M, key = '', band?: { value: THREE.Vector2 }): M {
+  if (!growInOn()) return m;
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    prev?.call(m, sh, r);
+    sh.uniforms.uGrowC = GROW.uGrowC;
+    sh.uniforms.uGrowR = band ?? GROW.uGrowR;
+    sh.uniforms.uGrowRise = GROW.uGrowRise;
+    const line = 'vec4 mvPosition = vec4( transformed, 1.0 );';
+    if (!sh.vertexShader.includes(line)) return;
+    sh.vertexShader = 'uniform vec2 uGrowC;\nuniform vec2 uGrowR;\nuniform float uGrowRise;\n' + sh.vertexShader.replace(
+      line,
+      `vec4 gO = vec4( 0.0, 0.0, 0.0, 1.0 );
+#ifdef USE_INSTANCING
+  gO = instanceMatrix * gO;
+#endif
+gO = modelMatrix * gO;
+float gK = 1.0 - smoothstep( uGrowR.x, uGrowR.y, distance( gO.xz, uGrowC ) );
+transformed = transformed * gK - vec3( 0.0, ( 1.0 - gK ) * uGrowRise, 0.0 );
+${line}`,
+    );
+  };
+  const k0 = m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey = () => k0() + 'grow' + key;
+  return m;
+}
+
 let grad: THREE.DataTexture | null = null;
 /** the soft 3-step toon ramp (shadow / mid / light with short soft edges) */
 export function toonRamp() {

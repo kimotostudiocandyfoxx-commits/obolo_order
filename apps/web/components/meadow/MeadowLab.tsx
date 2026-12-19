@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, loadPushed, pushCategory, savePushed, unpushCategory, MAX_PUSHED, type PushedTree } from '@/lib/trip3d/categoryTrees';
 import { mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
 import { InkWipe } from '@/components/trip3d/InkWipe';
-import { DIVE_PALETTES, DoorDive, diveReady, diveSlow, diveTiming, enterFxOf, type DiveDir } from '@/components/transition/DoorDive';
+import { DIVE_PALETTES as DOOR_PALETTES, DoorDive, diveReady, diveSlow as doorSlow, diveTiming, enterFxOf, type DiveDir } from '@/components/transition/DoorDive';
 /** ?enterfx=dive (default: the door dive) | wipe (the old scene wipe) */
 const ENTERFX = typeof window === 'undefined' ? 'dive' : enterFxOf(window.location.search);
 import { BASE_LOOK, CZ, RX, RZ, TREE_ACCENTS, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, steps, type MeadowInput } from '@/lib/meadow/world';
@@ -43,9 +43,12 @@ import { OWN_MOCK_MEMBER_COLOR, VISIT_NEXT_KEY, mockPlazaProvider, othersPlazaNa
 import { setVisitContext, visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
 import { START, VISIT_ARRIVE, addOwner } from '@/lib/meadow/world';
 import { playSe } from '@/lib/brushui/sound';
+import { escortActive, runEscort, setEscortTarget, visitFxOf, type Box } from '@/components/transition/escortFx';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { planetTheme } from '@/lib/planet/current';
 import { rendererOf, sceneReady } from '@/components/sky/SkyWipe';
+import { DIVE, diveModeOf, diveSlowOf, handoffPose, type Pose } from '@/lib/showtime/dive';
+import { DIVE_PALETTES, DiveStrokes } from '@/components/showtime/DiveStrokes';
 import { exploreOn } from '@/lib/planet/current';
 
 /**
@@ -68,6 +71,9 @@ const WIPE_LILAC = ['#cdbde0', '#fbf3e6', '#b9a7d0'];
 /** the visit wipe (someone's plaza and back): gold strokes with a sky-blue accent */
 const WIPE_VISIT = ['#d9a94b', '#fff1d0', '#8fb8e8', '#c98a4e', '#f3ead0'];
 const playVisitSe = () => playSe('transition');
+/** the escort's streak colours: Jupiter's gold / cream / sky, Mercury's sea / sand / shell pink */
+const ESCORT_MEADOW = ['#d9a94b', '#fff1d0', '#8fb8e8', '#c98a4e', '#f3ead0'];
+const ESCORT_REEF = ['#5fc6c3', '#f4e3c3', '#f6b7c9', '#b9ecd9', '#fff6e6'];
 // the prototype's works are the cast's arts (production: the members' real works)
 const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'onimonk', 'sapon', 'shari', 'bossg', 'kimorin'];
 const WORK_SRC = (n: number) => `/planets/cast/${CASTS[n % CASTS.length]}/art.webp`;
@@ -131,7 +137,50 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const [seated, setSeated] = useState(() => showOn && q.get('start') === 'showtime');
   const wantSeat = useRef(seated);
   const [seatWipe, setSeatWipe] = useState(0);
-  const sit = (v: boolean) => { wantSeat.current = v; setSeatWipe((r) => r + 1); };
+  // the cinematic way in / out (lib/showtime/dive.ts, ?showenter=dive|old; reduced motion = the old cross fade wipe): the plaza camera pushes
+  // in on the seat with painted strokes round the edges, the stage takes over at that camera and swings down into the seat; out = reverse
+  const diveMode = useMemo(() => diveModeOf(window.location.search, !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
+  const diveSlow = useMemo(() => diveSlowOf(window.location.search), []);
+  const [diving, setDiving] = useState<null | { pose: Pose; revealed: boolean }>(null);
+  const [strokes, setStrokes] = useState<{ run: number; phase: 'in' | 'out' | 'idle' }>({ run: 0, phase: 'idle' });
+  const pushEnd = useRef(0);
+  const sit = (v: boolean, spot?: SeatSpot) => {
+    if (v && diveMode === 'dive' && !diving) {
+      const pose = handoffPose(spot ?? SOFA_SPOT, spot ? 'seat' : 'sofa', view.current?.camFov?.() ?? 38);
+      wantSeat.current = true;
+      setDiving({ pose, revealed: false });
+      setStrokes((k) => ({ run: k.run + 1, phase: 'in' }));
+      view.current?.diveCam?.(pose, DIVE.push * diveSlow, 'to');
+      pushEnd.current = performance.now() + DIVE.push * diveSlow;
+      return;
+    }
+    wantSeat.current = v;
+    setSeatWipe((r) => r + 1);
+  };
+  /** the stage has drawn at the hand-off camera: once the push-in is done, the plaza closes and the stage swings into the seat */
+  const onDiveReady = () => {
+    window.setTimeout(() => {
+      setSeated(true);
+      setDiving((d) => d && { ...d, revealed: true });
+      window.setTimeout(() => setStrokes((k) => ({ ...k, phase: 'out' })), 120 * diveSlow);
+    }, Math.max(0, pushEnd.current - performance.now()));
+  };
+  /** the eye is back at the hand-off camera: open the plaza under the stage, then pull its camera back while the strokes peel */
+  const onDiveExit = () => {
+    const pose = diving?.pose;
+    const since = rendererOf('meadow');
+    wantSeat.current = false;
+    setSeated(false);
+    const t0 = performance.now();
+    const poll = () => {
+      if (!sceneReady('meadow', since) && performance.now() - t0 < 6000) return void window.setTimeout(poll, 40);
+      if (pose) view.current?.diveCam?.(pose, DIVE.pull * diveSlow, 'from');
+      setDiving(null);
+      setSeatAt(null);
+      window.setTimeout(() => setStrokes((k) => ({ ...k, phase: 'out' })), 60);
+    };
+    window.setTimeout(poll, 60);
+  };
   // the oshi tree seats (components/showtime/seat.ts): sitting plays ONLY that tree's posts; a tree with no posts <= 88 h shows a calm note instead
   const [seatAt, setSeatAt] = useState<null | { spot: SeatSpot; source: ShowSourceSpec }>(null);
   const [seatEmpty, setSeatEmpty] = useState<string | null>(null);
@@ -155,7 +204,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     diveDir.current = v ? 'in' : 'out';
     if (v) {
       // the camera push starts now; the strokes aim between the door's place now and where the push brings it (the screen middle)
-      const at = view.current?.dive?.(door as number | 'home', 'in', (diveTiming.pushMs + diveTiming.coverMs * 0.7) * diveSlow()) ?? null;
+      const at = view.current?.dive?.(door as number | 'home', 'in', (diveTiming.pushMs + diveTiming.coverMs * 0.7) * doorSlow()) ?? null;
       const W = window.innerWidth, H = window.innerHeight;
       diveFocus.current = at ? { x: at.x * 0.4 + W * 0.5 * 0.6, y: at.y * 0.4 + H * 0.53 * 0.6 } : null;
     } else pullOut.current = door as number | 'home';
@@ -183,7 +232,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
   const keptScene = useMemo(() => Date.now().toString(36), [st]);
   const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
-  useKeySteer(inp, !inside && !seated); // arrows / WASD steer the hero (input parity)
+  useKeySteer(inp, !inside && !seated && !diving); // arrows / WASD steer the hero (input parity)
   const view = useRef<MeadowView | null>(null);
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '', preview: null as null | { id: number; work: number } });
   const [panel, setPanel] = useState<number | null>(null);
@@ -313,6 +362,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     inp.current = { hold: true, dx: dx / l, dz: dy / l, amt: Math.min(1, l / 110) };
   };
   const onDown = (e: React.PointerEvent) => {
+    // (the cinematic Showtime entry running: a tap snaps the push-in, nothing else)
+    if (diving) return void (diving.revealed || (view.current?.diveCam?.(diving.pose, 1, "to"), (pushEnd.current = performance.now())));
     // one finger steers: a second finger while one is down is ignored (it used to take over and end the first one's hold)
     if (down.current && down.current.id !== e.pointerId) return;
     // what the finger went down on (the sofa / a seat sit only when the press both starts and ends on it)
@@ -415,7 +466,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       return;
     }
     setSeatAt({ spot: seatSpotOf(t), source });
-    sit(true);
+    sit(true, seatSpotOf(t));
   }
   const seatNear = () => {
     if (!showOn) return false;
@@ -520,18 +571,35 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // the planet warp reads whose plaza you stand in (lib/planet/visit.ts warpDestination)
   useEffect(() => { setVisitContext(vs.to === undefined ? vs.at : vsRef.current.at); return () => setVisitContext(null); }, [vs]);
+  /** the escort (default, owner 12/19): the friend takes the hero along through a streak tunnel; else (no pictures yet, ?visitfx=wipe) the wipe */
+  const escortWith = useRef<{ src: string; box: Box } | null | undefined>(undefined);
   const dispatch = (e: Parameters<typeof visitStep>[1]) => {
     const r = visitStep(vsRef.current, e, plazas, planetId);
     if (r.s !== vsRef.current) (vsRef.current = r.s), setVs(r.s);
     if (r.fx.wipe) {
       playVisitSe();
-      setVisitWipe((n) => n + 1);
+      const friend = escortWith.current;
+      escortWith.current = undefined;
+      const v = view.current;
+      const hero = friend !== undefined && !inside && !seated && visitFxOf(window.location.search) === 'escort' ? v?.heroCard?.() : null;
+      const hb = hero ? v?.heroBox?.() : null;
+      if (hero && hb && v) {
+        v.setHero?.(false);
+        setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) });
+        runEscort({
+          hero: { ...hero, box: hb, back: v.heroCard?.('back')?.src ?? null }, friend, palette: currentPlanet().world.style === 'reef' ? ESCORT_REEF : ESCORT_MEADOW,
+          reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, slow: Number(q.get('escortslow')) || 1,
+          onPeak: onVisitCovered, ready: () => sceneReady('meadow', coverFrom.current), stage: document.querySelector('canvas')?.parentElement as HTMLElement | null,
+        });
+      } else setVisitWipe((n) => n + 1);
     }
     return r.fx;
   };
   /** the card's mini was tapped (or Showtime's author chip): keep / note / fly */
-  const tapMini = (userId: string, card: CardPhase) => {
+  const tapMini = (userId: string, card: CardPhase, from?: { src: string; box: Box } | null) => {
+    escortWith.current = from === undefined ? undefined : from;
     const fx = dispatch({ t: 'tapMini', userId, card });
+    escortWith.current = undefined;
     if (fx.wipe && vsRef.current.to) history.pushState({ plaza: vsRef.current.to }, '', urlFor(vsRef.current.to));
     return fx;
   };
@@ -601,7 +669,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   return (
     <div data-plaza={vs.at ?? 'me'} data-guest={visiting ? '1' : undefined} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
-      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * diveSlow()); pullOut.current = null; } }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * doorSlow()); pullOut.current = null; } if (escortActive()) (v.setHero?.(false), setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) })); }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
@@ -660,9 +728,9 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       {tapMode !== 'off' && <MeadowTapCard st={st} view={view} hidden={cutOn} onPending={setPending} miniOf={miniOf} onVisit={tapMini} />}
       {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{oshi ? <OshiTreeRoom treeId={oshi.treeId} word={oshi.word} crown={oshi.crown} pushed={pushed.some((x) => x.categoryId === oshi.treeId)} onPush={() => pushTree(oshi.treeId)} member={q.get('member') ?? 'p2'} onExit={(via) => { Object.assign(st, { x: oshi.x, z: oshi.z + 4.5, vx: 0, vz: 0 }); goInside(false, via === 'window' ? 'window' : oshi.uid); }} /> : interiorOld ? <TripGallery title={guest ? `${guest.displayName}の${currentPlanet().home.name}のなか` : `${currentPlanet().home.name}のなか`} works={oldWorks(member)} big={false} bg={galleryBg()} onExit={() => goInside(false)} /> : <InteriorRoom key={guest?.userId ?? 'me'} visitKey={guest ? plazaOwnerKey(guest.userId, guest.worksCount) : null} ownerName={guest?.displayName} member={q.get('member') ?? 'p2'} onExit={(via) => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false, via === 'window' ? 'window' : 'home'); }} />}</div> : null}
       <InkWipe run={wipeRun} onCovered={() => (setInside(wantInside.current), !wantInside.current && setOshi(null))} colors={interiorOld ? undefined : WIPE_GOLD} />
-      <DoorDive run={diveRun} dir={diveDir.current} ready={diveReadyRef.current} focus={() => view.current?.diveAt?.() ?? diveFocus.current} palette={DIVE_PALETTES[currentPlanet().id] ?? DIVE_PALETTES.jupiter} onCovered={() => (view.current?.endDive?.(), setInside(wantInside.current), !wantInside.current && setOshi(null))} />
-      {seated && (
-        <div style={{ position: 'absolute', inset: 0, zIndex: 6 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+      <DoorDive run={diveRun} dir={diveDir.current} ready={diveReadyRef.current} focus={() => view.current?.diveAt?.() ?? diveFocus.current} palette={DOOR_PALETTES[currentPlanet().id] ?? DOOR_PALETTES.jupiter} onCovered={() => (view.current?.endDive?.(), setInside(wantInside.current), !wantInside.current && setOshi(null))} />
+      {(seated || diving) && (
+        <div style={{ position: 'absolute', inset: 0, zIndex: 6, opacity: diving && !diving.revealed ? 0 : 1, pointerEvents: diving && !diving.revealed ? 'none' : undefined }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <Showtime
             homeStage={homeStage}
             trees={st.trees}
@@ -675,12 +743,18 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
               // stand up where you sat: in front of the sofa, or in front of the tree seat
               const sp = seatAt?.spot ?? SOFA_SPOT;
               Object.assign(st, { x: sp.x + Math.sin(sp.yaw) * (seatAt ? 2.6 : 3.4), z: sp.z + Math.cos(sp.yaw) * (seatAt ? 2.6 : 3.4), vx: 0, vz: 0, face: 0 });
-              sit(false);
+              if (diving) onDiveExit();
+              else sit(false);
             }}
+            dive={diving?.pose}
+            revealed={!diving || diving.revealed}
+            onReady={onDiveReady}
+            onLeaving={() => setStrokes((k) => ({ run: k.run + 1, phase: 'in' }))}
             onVisit={(key) => { const fx = tapMini(plazaIdOfKey(key), 'gone'); if (fx.note) flash(fx.note); }}
           />
         </div>
       )}
+      {diveMode === 'dive' && q.get('divestrokes') !== '0' && <DiveStrokes run={strokes.run} phase={strokes.phase} palette={DIVE_PALETTES[currentPlanet().id] ?? DIVE_PALETTES.jupiter} slow={diveSlow} />}
       <InkWipe run={seatWipe} onCovered={() => (setSeated(wantSeat.current), !wantSeat.current && setSeatAt(null))} colors={WIPE_LILAC} />
       {/* flying to someone's plaza and back: the Van Gogh wipe holds until the new plaza has drawn its first frames (max 2.6 s) */}
       <InkWipe run={visitWipe} onCovered={onVisitCovered} ready={() => sceneReady('meadow', coverFrom.current)} colors={WIPE_VISIT} />

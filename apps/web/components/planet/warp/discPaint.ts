@@ -90,8 +90,18 @@ function ring(g: CanvasRenderingContext2D, cx: number, cy: number, rx: number, r
  * the icon style (owner 12/19): 'clean' (default) = smooth spheres with soft shading, no rock-like lumps or crater bumps, no polar cap, no
  * dark spot; 'old' = the first painterly version (brush dabs, craters, Mars's cap, Jupiter's spot). `?planeticon=old|clean`
  */
-export type IconStyle = 'clean' | 'old';
-export const iconStyle = (): IconStyle => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('planeticon') === 'old' ? 'old' : 'clean');
+/**
+ * 'water' (default, owner 2026-12-19: style B of design/style-ac/planetmini/picons1): the painted watercolour sprites in
+ * public/ui/planets/wc (<id>-{64,128,256}.webp, dimmed <id>-dim-*.webp, each planet in its member colour with its content emblem);
+ * 'clean' (?planeticon=proc) = the procedural painter below; 'old' (?planeticon=old) = the first painterly version.
+ */
+export type IconStyle = 'water' | 'clean' | 'old';
+export const iconStyle = (): IconStyle => {
+  const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('planeticon') : null;
+  return q === 'old' ? 'old' : q === 'proc' ? 'clean' : 'water';
+};
+/** the watercolour sprite of a destination at the smallest painted size >= px (64 / 128 / 256), dimmed = washed toward the paper */
+export const waterIconUrl = (id: WarpDest, px: number, dim = false): string => `/ui/planets/wc/${id}${dim ? '-dim' : ''}-${px <= 64 ? 64 : px <= 128 ? 128 : 256}.webp`;
 /** a soft flat patch (no outline, no highlight: it reads as surface tone, never as a lump) */
 const patch = (g: CanvasRenderingContext2D, col: string, a: number, x: number, y: number, rx: number, ry: number, rot = 0) => {
   g.save();
@@ -104,7 +114,8 @@ const patch = (g: CanvasRenderingContext2D, col: string, a: number, x: number, y
 };
 
 export function paintDisc(g: CanvasRenderingContext2D, id: WarpDest, style: IconStyle = iconStyle(), mv: MercuryVariant = mercuryVariant(), motif: boolean = motifOn()) {
-  if (style === 'clean') return paintClean(g, id, mv, motif);
+  // the canvas painters: 'water' falls back to the procedural clean disc where a synchronous paint is needed (discCanvas)
+  if (style !== 'old') return paintClean(g, id, mv, motif);
   const c = iconColor(id), r = seeded([...id].reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7));
   const small = id === 'mercury' || id === 'moon' || id === 'pluto';
   const ringed = id === 'saturn' || id === 'uranus';
@@ -228,6 +239,7 @@ export function paintDisc(g: CanvasRenderingContext2D, id: WarpDest, style: Icon
 
 /** a data URL of the disc (px = canvas size), dim = washed into the paper colour */
 export function discIcon(id: WarpDest, px: number, dim = false, style: IconStyle = iconStyle(), mv: MercuryVariant = mercuryVariant(), motif: boolean = motifOn()): string {
+  if (style === 'water') return waterIconUrl(id, px, dim);
   const key = `${id}:${px}:${dim ? 1 : 0}:${style}:${id === 'mercury' ? mv : ''}:${motif ? 1 : 0}`;
   const hit = cache.get(key);
   if (hit) return hit;
