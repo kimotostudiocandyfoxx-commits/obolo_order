@@ -4,3 +4,21 @@
 - 2026-12-19T05:38 e01: done, head steps ¥61.9
 - 2026-12-19T05:39 e05: done, head steps ¥67.4
 - 2026-12-19T05:39 run total: $1.4375 (about ¥222.8)
+- 2026-12-19T05:41 run: 12 people, stages all, cap ¥930, 3 at once
+- 2026-12-19T05:44 e04: done, head steps ¥62.0
+- 2026-12-19T05:44 e02: done, head steps ¥62.1
+- 2026-12-19T05:44 e03: done, head steps ¥62.0
+- 2026-12-19T05:46 e06 chibi-front try 1: gate failed (remove the hat or cap completely, show natural hair; no clothes, no collar, no shoulders: the picture ends at the short neck)
+- 2026-12-19T05:46 e07 chibi-front try 1: gate failed (wide bottom 0.93 (shoulders/clothes?); no clothes, no collar, no shoulders: the picture ends at the short neck)
+- 2026-12-19T05:46 e07 chibi-front try 2: gate failed (wide bottom 0.99 (shoulders/clothes?); no clothes, no collar, no shoulders: the picture ends at the short neck)
+- 2026-12-19T05:46 e07: flagged at the chibi front (2 tries)
+- 2026-12-19T05:48 e08: done, head steps ¥62.1
+- 2026-12-19T05:48 e06: done, head steps ¥67.6
+- 2026-12-19T05:50 e09: done, head steps ¥62.1
+- 2026-12-19T05:51 e12 chibi-front try 1: gate failed (remove the hat or cap completely, show natural hair)
+- 2026-12-19T05:51 e10: done, head steps ¥62.0
+- 2026-12-19T05:52 e11: done, head steps ¥62.1
+- 2026-12-19T05:54 e12: done, head steps ¥67.3
+- 2026-12-19T05:54 e13: done, head steps ¥62.0
+- 2026-12-19T05:55 w02: done, head steps ¥62.0
+- 2026-12-19T05:55 run total: $5.3879 (about ¥835.1)
