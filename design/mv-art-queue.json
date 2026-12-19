@@ -83309,7 +83309,7 @@
    "prompt": "Edit this painting: the same cafe scene, same two women, same costumes, gear, drink, table and golden light, but a different camera: eye-level camera (never low), closer, framed from the waist up, slightly rotated toward Mikie's side. Mikie (wooden chair, sunglasses, navy blazer, pink blouse, gatling gauntlet and chrome hook resting on the table edge) is large in the left of frame in clean three-quarter view, looking toward Yui; her floral skirt is knee-length and covers her knees, legs mostly out of frame below the table. Yui (booth, ponytail, sketchbook) is smaller at the right. The pink-blue drink on the table between them, the window and booth behind consistent with the original. Both calm, restrained; Mikie's shoulders relaxed; never crop heads. No text."
   },
   {
-   "id": "mikiemv/ac/raw/c6-point-sore4",
+   "id": "mikiemv/ac/raw/c6-point-sore5",
    "model": "openai:gpt-image@2.5-sunburst",
    "size": [
     1536,
@@ -83321,8 +83321,10 @@
    "prompt": "Edit this painting: keep the pose, face, sunglasses, hair, jacket, drink, chair and cafe background exactly. Change ONLY the extended LEFT arm that points toward the camera: it currently looks like a thick smooth iron tube. Redraw it as: her sleeve ends at the wrist, then a short slim gunmetal cuff, then ONE thin chrome J-shaped hook (a simple narrow curved hook about as thick as a broom handle, clearly a hook and not a pipe or a horn), pointing toward the camera, with NO human hand. The arm must be proportionate and no thicker than a normal forearm. Her other arm at the bottom left stays the big gatling gauntlet with soy tanks. No text. The cafe interior stays exactly as in the original: no angels, no cherubs, no clouds, no sky, no ceiling decoration, no added people or objects."
   }
  ],
- "redo": [],
+ "redo": [
+  "mikiemv/ac/raw/c6-point-sore5"
+ ],
  "only": [
-  "mikiemv/ac/raw/c6-point-sore4"
+  "mikiemv/ac/raw/c6-point-sore5"
  ]
 }
