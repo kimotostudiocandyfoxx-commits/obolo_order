@@ -5864,11 +5864,41 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "ls-test-yuicu",
+   "kind": "lipsync",
+   "model": "sync:3@0",
+   "video": "design/mv-art/lipsync/test-yui-cu.mp4",
+   "audio": "design/mv-art/lipsync/test-yui-cu.mp3",
+   "settings": {
+    "mode": "lips",
+    "syncMode": "cut_off",
+    "occlusionDetection": true,
+    "activeSpeakerDetection": {
+     "autoDetect": true
+    }
+   }
+  },
+  {
+   "id": "LS3",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-v-yui-cu.jpg",
+   "refAudio": "design/mv-art/lipsync/test-yui-cu.mp3",
+   "duration": 4,
+   "prompt": "The girl looks up and speaks quietly with natural small mouth movements in sync with @Audio1, surprised and a little unsure; golden dust drifts in the light. Locked-off camera. Hand-painted oil/gouache animated feature film look, keep the first image's brush strokes and colours. Only her mouth, jaw and eyes move slightly.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "C100"
+  "ls-test-yuicu",
+  "LS3"
  ]
 }
