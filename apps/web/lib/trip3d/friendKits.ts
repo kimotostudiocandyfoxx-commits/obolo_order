@@ -631,66 +631,7 @@ const JELLY_PULSE = 0.45;
 /** jelly friends: a pastel of the friend's accent drawn toward the hero jelly's pink opal */
 const JELLY_PINK = new THREE.Color('#f49ab9');
 
-/** the magic circle on a friend's back: a hand-painted ink-brush ring (white, tinted per friend by the instance colour), an inner ring,
- *  six small rune ticks and dots; a single-colour mask so one material serves every friend */
-function magicCircleTex() {
-  let sd = 11;
-  const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-  return canvasTex(256, 256, (x) => {
-    const C = 128;
-    const stroke = (r: number, w: number, a0: number, a1: number, alpha: number) => {
-      x.lineCap = 'round';
-      for (let b = 0; b < 7; b++) {
-        const o = b / 6 - 0.5;
-        x.strokeStyle = `rgba(255,255,255,${(alpha * (0.6 + 0.4 * rnd())).toFixed(2)})`;
-        x.lineWidth = (w / 7) * 1.8;
-        x.beginPath();
-        let pen = false;
-        for (let i = 0; i <= 120; i++) {
-          const u = i / 120, a = a0 + (a1 - a0) * u, taper = Math.pow(Math.sin(Math.PI * u), 0.5);
-          if (Math.abs(o) * 2 > taper + 0.05 || rnd() < 0.015) { if (pen) x.stroke(); x.beginPath(); pen = false; continue; }
-          const rr = r + o * w * taper + Math.sin(a * 5 + b) * w * 0.06;
-          const px = C + Math.cos(a) * rr, py = C + Math.sin(a) * rr;
-          if (!pen) (x.moveTo(px, py), (pen = true));
-          else x.lineTo(px, py);
-        }
-        if (pen) x.stroke();
-      }
-    };
-    stroke(100, 16, -2.1, -2.1 + Math.PI * 1.95, 1);
-    stroke(104, 7, 0.6, 0.6 + Math.PI * 1.2, 0.8);
-    stroke(70, 8, 1.2, 1.2 + Math.PI * 1.9, 0.9);
-    // rune ticks between the rings and small dots
-    x.strokeStyle = 'rgba(255,255,255,0.95)';
-    x.fillStyle = 'rgba(255,255,255,0.95)';
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * Math.PI * 2 + 0.3;
-      x.lineWidth = 5;
-      x.beginPath();
-      x.moveTo(C + Math.cos(a) * 76, C + Math.sin(a) * 76);
-      x.lineTo(C + Math.cos(a) * 92, C + Math.sin(a) * 92);
-      x.stroke();
-      const b = a + Math.PI / 6;
-      x.beginPath();
-      x.arc(C + Math.cos(b) * 85, C + Math.sin(b) * 85, 3.5, 0, Math.PI * 2);
-      x.fill();
-    }
-    // a small six-point star in the middle
-    x.lineWidth = 4;
-    for (let t = 0; t < 2; t++) {
-      x.beginPath();
-      for (let k = 0; k <= 3; k++) {
-        const a = (k / 3) * Math.PI * 2 + t * Math.PI / 3 - Math.PI / 2;
-        const px = C + Math.cos(a) * 34, py = C + Math.sin(a) * 34;
-        if (k) x.lineTo(px, py);
-        else x.moveTo(px, py);
-      }
-      x.stroke();
-    }
-  });
-}
-
-/** where a friend's back circle is this frame (world), which way the friend faces, and the top of its head (for the tap pop / overlay) */
+/** a friend's back anchor this frame (world; no longer drawn: the back circle was an old rejected idea, owner 12/19), which way the friend faces, and the top of its head (for the tap pop / overlay) */
 export type CircleAt = { x: number; y: number; z: number; face: number; s: number; headTop: number; accent: string; who: number };
 
 export function createFriendKits(o: KitOptions) {
@@ -916,17 +857,10 @@ if (abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
     pMat.customProgramCacheKey = () => k0() + 'kpillow';
   }
   const pillows = new THREE.InstancedMesh(pGeo, pMat, max);
-  // the magic circles (rider kits): one instanced flat disc on every friend's back, tinted with its accent, turning slowly
-  const circleTex = keep(magicCircleTex());
-  circleTex.colorSpace = THREE.SRGBColorSpace;
-  const circles = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(o.decorate(new THREE.MeshBasicMaterial({ map: circleTex, alphaTest: 0.35, side: THREE.DoubleSide, depthWrite: true }), 'kcircle')), max);
-  circles.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
-  circles.frustumCulled = false;
-  circles.count = 0;
-  group.add(circles);
+  // (the magic circle once drawn on every rider's back is gone: an old rejected idea, owner 12/19; its anchor stays for the tap ring)
   const circleAt = new Map<number, CircleAt>();
-  const CIRCLE = { y: 0.24, z: -0.165, size: 0.36 };
-  const lm = new THREE.Matrix4(), cq = new THREE.Quaternion(), ce = new THREE.Euler(), cpos = new THREE.Vector3(), csc = new THREE.Vector3();
+  const CIRCLE = { y: 0.24, z: -0.165 };
+  const cpos = new THREE.Vector3();
   for (const m of [cards, pillows]) (m.frustumCulled = false), (m.count = 0), group.add(m);
   // full heads: plain meshes per member, reused
   const headParts: (HeadPart | null)[] = [];
@@ -987,7 +921,7 @@ if (abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
       lastT = t;
       const seen = new Set<number>();
       for (const k of KITS) parts[k].n = 0;
-      let nc = 0, nh = 0, np = 0, n = 0, ncir = 0;
+      let nc = 0, nh = 0, np = 0, n = 0;
       circleAt.clear();
       for (const f of list) {
         const rank = n;
@@ -1043,13 +977,9 @@ if (abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
         P.aFlap.setXY(i, f.flap, f.ph);
         const neck = JL && RIDER(f.kit) ? JELLY.neck : NECK[f.kit];
         if (RIDER(f.kit)) {
-          // the circle: on the back (behind the Bati and the body), facing back, a slow turn and a little sway
+          // the back anchor (behind the Bati and the body): where the tap ring starts
           const fwx = Math.sin(f.face), fwz = Math.cos(f.face);
           cpos.set(f.x + fwx * CIRCLE.z * f.s, f.y + (CIRCLE.y + Math.sin(t * 1.3 + f.ph) * 0.01) * f.s, f.z + fwz * CIRCLE.z * f.s);
-          cq.setFromEuler(ce.set(Math.sin(t * 0.9 + f.ph) * 0.12, f.face + Math.PI, t * 0.35 + f.ph, 'YXZ'));
-          circles.setMatrixAt(ncir, lm.compose(cpos, cq, csc.setScalar(CIRCLE.size * f.s)));
-          circles.setColorAt(ncir++, c.set(f.accent).lerp(white, 0.15));
-          c.set(f.accent);
           if (f.id != null) circleAt.set(f.id, { x: cpos.x, y: cpos.y, z: cpos.z, face: f.face, s: f.s, headTop: f.y + (neck + HEAD_H) * f.s, accent: f.accent, who: f.who });
         }
         // the head's ground point (forward of the centre for the lying pose)
@@ -1117,9 +1047,6 @@ if (abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
       }
       cards.count = nc;
       pillows.count = np;
-      circles.count = ncir;
-      circles.instanceMatrix.needsUpdate = true;
-      if (circles.instanceColor) circles.instanceColor.needsUpdate = true;
       cards.instanceMatrix.needsUpdate = pillows.instanceMatrix.needsUpdate = true;
       aCell.needsUpdate = pCell.needsUpdate = aFade.needsUpdate = true;
     },
