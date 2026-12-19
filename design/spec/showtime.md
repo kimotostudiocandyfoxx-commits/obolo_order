@@ -307,3 +307,8 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
 - **Cost:** ONE instanced mesh for every seat plus its ink hull twin sharing the instance matrices, so 2 draws in all and about 1.3k triangles per shown seat. Seated, the tree feed costs 22 calls and about 15k triangles.
 - **Screens:** `design/style-ac/tripjup/showtime-tree-seats.jpg`: the seat near its tree (phone), the seated tree feed with its word, standing up by the tree, the empty note, then the near and seated views on 820x1180.
 - **Rule for the rulebook (suggested):** 「推しの木のそばの小さな椅子に座ると、その木の88時間以内の投稿だけをサクサク仕分けできる（マイツリーのソファはミックス）。投稿がない木では座らず、ねむっている雲を出す。」
+- **Island seats checked (2026-12-19):** on the ラーメン island, phone (touch) and 820x1180.
+  - 「とんこつ」 has posts, but none of 88 h or younger, so it shows the calm note and you do not sit.
+  - 「家系」 plays only its own posts, with 「家系」 at the top: 22 calls, about 15.4k triangles.
+  - Swipe down stands you up by that tree on the island.
+  - Sheet: `design/style-ac/tripjup/showtime-island-seats.jpg`.
