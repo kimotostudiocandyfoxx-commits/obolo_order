@@ -38,7 +38,7 @@ buttons, the mini is the only affordance.
 
 | Part | Shows |
 |---|---|
-| Centre | **their** My-○○ (ユアツリー). Growth stage: the neutral stage 4 by default; `?treesize=visit` shows the stage of **their works count** (lib/meadow/treeGrowth.ts) |
+| Centre | **their** My-○○ (ユアツリー). Growth stage: **their real stage** = `stageOf(their works count)` (owner 12/19; lib/meadow/treeGrowth.ts), the same count as their room holds (lib/interior/mock `plazaRoom`); `?treesize=neutral` = the old neutral stage 4 |
 | Ring | **their** 8 oshi-○○: their pushed categories with **their own words** on the fans / sails (Mercury: their song words on the sails) |
 | Owner | if **online**: their character (the S/M friend kit with their head, fixed expression) stands left of the door path, faces you and gives a short wave (three little hops every 5.5 s; none with reduced motion). Tapping it is an ordinary collect tap (their work); it stays there after a keep |
 | Friends | the plaza's butterflies / friends as usual (mock) |
@@ -114,11 +114,11 @@ button (Enter). Reduced motion: no bob, no pop, no owner hops, the wipe is a sho
   = the two previous plazas, home = own; JS heap after GC 76.4 MB at start, 80-99 MB during (no growth trend), 81.7 MB at home; 2 canvases
   throughout (the plaza + the wipe). Mercury: 3 hops, back x2, home. Sky island: a butterfly's mini -> home -> `u:<name>`'s plaza.
 - Real touch (CDP `Input.dispatchTouchEvent`), Jupiter and Mercury: tap friend -> card with the mini + name -> tap the mini -> kept +
-  wipe -> their plaza (their words, guest, at the door, owner online, neutral stage) -> guest collect (auto-keep) -> home icon -> own
+  wipe -> their plaza (their words, guest, at the door, owner online, real stage) -> guest collect (auto-keep) -> home icon -> own
   plaza; Tab + Enter on the mini; browser back -> home; ダチのみ note. Screens matrix scenes `visit`, `mercuryvisit`.
 
 ## 8. Open (owner)
 
-- Should a visited tree show its real size (`?treesize=visit`)? Default stays neutral (no comparing).
+- ~~Should a visited tree show its real size?~~ Decided 12/19: yes, the real stage (neutral only via `?treesize=neutral`).
 - The arrival banner text (「ミオのジュピター」) is the only text added; keep or drop.
 - Does the owner's character stay put by the door or wander round their tree?

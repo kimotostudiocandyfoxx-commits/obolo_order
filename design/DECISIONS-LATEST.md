@@ -105,6 +105,10 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 
 ## 3b. Plazas and visiting (2026-12-19)
 
+- **A visited My-○○ shows the host's REAL growth stage**, the same as the works inside it (supersedes the earlier "visited tree neutral
+  stage 4" default; the neutral stage only via the lab URL `?treesize=neutral`). One source of truth: `stageOf(worksCount)` over all the
+  rings of the My-○○ room (cap 88); the plaza data, the room and the tree always agree (2026-12-19).
+
 - **Naming:** a user's own plaza (their My-○○ at the exact centre, their up to 8 oshi-○○ round it) is **マイ＜planet name＞** on every planet:
   マイジュピター, マイサターン, マイマーキュリー, マイビーナス, マイプルート, マイマーズ, マイウラヌス, マイネプチューン. The centre stays the My-○○
   (マイツリー, マイレコード, マイアイランド, マイホール, マイ図書館, マイシアター, マイアトリエ, マイシェル).
@@ -161,6 +165,17 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 - **One 「ダチのみ」 lock per user for all planets** (2026-12-19).
 - **The per-work 「ダチだけ」 visibility is dropped**; the plaza lock decides; Moon-private works are unchanged (2026-12-19).
 - Old characters (puni, kororin, butterfly ...) and 「ダチに届ける」: **open** until the owner explains the story (2026-12-19).
+
+## 5c. Member colour (2026-12-19; code: apps/web/lib/planet/memberColor.ts)
+
+- Every user has **one member colour from 8 soft colours** (fixed palette only): さくら `#E58A97` (a soft pinkish red, never a strong
+  red), コーラル `#F2A58E`, たまご `#F2CF7A`, わかば `#A9D18E`, ミント `#8FD3C0`, そら `#8FB8E8`, ふじ `#B7A0E0`, すな `#D9C2A3`
+  (values may be tuned by eye to sit in the painted world, always soft) (2026-12-19).
+- Default: auto-assigned deterministically from the user id until the user picks one (2026-12-19).
+- It tints **one lead part only**, so it never gets garish: Jupiter's My Tree foliage (hue shift; the painting's brightness and
+  saturation kept; trunk, door and props unchanged) and Mercury's My Island conch (its pink drawn toward the colour). Visitors see
+  the host's colour on the host's My-○○; the visited-tree growth rule is unchanged (2026-12-19).
+- **Not now** (owner's later design): a picker UI, unlocks / rewards, any other use (name plates, frames, mini-bust rings ...) (2026-12-19).
 
 ## 5a. Per-user 3D heads (2026-12-19; design/spec/user-head-pipeline.md)
 
