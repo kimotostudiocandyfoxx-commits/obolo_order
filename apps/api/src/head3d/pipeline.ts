@@ -1,5 +1,5 @@
 import type { BackgroundRemover, GeneratedImage, ImageProvider, LlmProvider } from '@obolo/ai';
-import { alphaGate, cleanViews, jsonOf, sideBySide } from './gates';
+import { alphaGate, cleanViews, declothe, jsonOf, sideBySide } from './gates';
 import type { TierDeriver, Tiers } from './deriver';
 import { HEAD3D_FRONT_QUESTION, HEAD3D_VIEWS_QUESTION, head3dFrontPrompt, head3dSidePrompt } from './prompts';
 import { TRIPO_FACE_LIMIT, type TripoMaker } from './tripo';
@@ -32,7 +32,10 @@ export type Head3dDeps = {
   deriver: TierDeriver;
   /** the chibi style reference (the approved Jupiter chibi) */
   chibiStyle: GeneratedImage;
+  /** the eye measure of the clean front view (fractions of its height), for the neck line; none = the skin-slice finder */
+  eyes?: (frontView: Buffer) => Promise<{ eyeY: number; eyeFrac: number } | null>;
 };
+
 
 const png = (b: Buffer): GeneratedImage => ({ data: b, mime: 'image/png' });
 
@@ -109,7 +112,8 @@ export class Head3dPipeline {
       if (!master) return { ...run, why: `tripo: ${lastErr}` };
       // 7. tiers on our CPU (one retry); 6 (cleanup) and 8 (final look check) are TODO in the job image (spec §11)
       let tiers: Tiers | null = null;
-      for (let t = 0; t < 2 && !tiers; t++) tiers = await this.d.deriver.derive(master).catch(() => null);
+      const eyes = this.d.eyes ? await this.d.eyes(views[0]).catch(() => null) : null;
+      for (let t = 0; t < 2 && !tiers; t++) tiers = await this.d.deriver.derive(master, eyes).catch(() => null);
       if (!tiers) return { ...run, why: 'tiers' };
       return { ...run, ok: true, tiers };
     } catch (e) {
@@ -119,7 +123,8 @@ export class Head3dPipeline {
   }
 
   private async cut(img: GeneratedImage): Promise<Buffer> {
-    return (await this.d.cutter.remove(img)).data;
+    // fix (b): a flat black top under long braids / locs painted out locally (free; an edit request did not remove it)
+    return (await declothe((await this.d.cutter.remove(img)).data)).png;
   }
 
   /** the vision critic (one picture); no critic or an unreadable answer = no verdict (the local gates still hold) */

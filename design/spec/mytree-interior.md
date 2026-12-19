@@ -294,3 +294,29 @@ There are no buttons or menus for floors, editing or leaving. Everything is done
 - The Moon and the + plate light up when the work is over them.
 - On drop the frame glides into its gap (or back home when there is no place), then the room takes it and turns to it.
 - With reduced motion there is no lag, tilt or glide.
+
+## 12. Rings you arrange yourself (owner 2026-12-19; flag on in the lab, `?rings=0` gives the folder floors of §11)
+Code: `lib/interior/rings.ts` (pure, 11 tests), `lib/interior/store.ts` (`loadRings` / `saveRings`), `components/interior/InteriorRoom.tsx` (`RINGS`, `OPS`), `roomScene` `blankPlates`. The scene and the card are the same; only the data rules and the nameplate change. It is the shared room, so every planet's My-○○ room gets it.
+
+**What happens (Japanese summary)**
+- はじめは輪が1つだけ。88時間たった作品は、いちばん下のこの輪に自動で入りつづける。
+- 表札ははじめ空白（文字なし）。`RINGS_CONFIG.defaultPlateText` を 'NEW' にすれば切りかえられる。
+- 表札をタップすると、その場で名前を入れられる（1行、8文字まで、空のままでもよい）。持ち主だけ。訪問者はタップできない。
+- 作品を長押しで持ち上げて、上か下のはしで止めると、上や下の輪へ移る。一番下の輪にも行ける。乗った輪の表札が金色のふちで光る。
+- いちばん上の輪の、さらに上で止めると、新しい輪ができて作品がそこへ入る（表札は空白）。輪は8つまで。
+- 部屋に飾れるのは全部で88作品まで（R-DATA-06）。そのため1つの輪も88をこえない。
+- 手で動かした作品はその場所のまま。自動で入るのは一番下の輪だけ。
+- 空になった輪は、表札が空白のときだけ消える。名前のある輪と一番下の輪は残る。
+
+**Data:**
+- Stored as `{ works, rings: [{ id, name, order, workIds }] }` under `obolo.interior.rings.v1.me`, a lab mock until the server.
+- The auto-fill ring has id `auto`, always `order` 0.
+- A friend's mock floors become rings (the first is their auto-fill ring).
+
+**Input:**
+- The plate is focusable: Enter or Space names the ring. In the field, Enter saves and Esc cancels.
+- Arrows and the other keys work as before.
+
+**Reduced motion:** the drag has no lag or glide (DragGhost, as before).
+
+Frame: `design/style-ac/tripjup/mytree-rings.jpg` (phone on top, iPad below: one ring, lift above the top, new blank ring, tap the plate and type, named, carry a work up a ring, the plate lights, dropped).

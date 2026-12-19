@@ -22,7 +22,17 @@ export type Head3dRecord = {
   /** why it was flagged / failed (shown on the admin list) */
   why?: string;
   madeAt?: string;
+  /**
+   * where the head sits (computed by the job on R, used for every tier: e2e 2026-12-19 fix (a)): the neck line as a fraction
+   * of the head's height (scripts/head3d/neck.mjs), the eye measure of the clean front view, the size factor of the fit loop
+   */
+  fit?: { neckY: number; eyeY?: number; eyeFrac?: number; k?: number };
+  /** the head before this one, kept for plaza snapshots still holding its URLs; removed at the next head or after 7 days */
+  prev?: { v: string; until: string };
 };
+
+/** how long the previous head version stays (spec §4): plaza snapshots may still hold its URLs */
+export const HEAD3D_GRACE_MS = 7 * 24 * 3600 * 1000;
 
 export function head3dRecordOf(j: Record<string, unknown> | null | undefined): Head3dRecord | null {
   const v = j?.[HEAD3D_KEY];
