@@ -66,6 +66,38 @@ export function visibleSeats(spots: readonly SeatSpot[], px: number, pz: number)
     .slice(0, SEAT_MAX)
     .map((e) => e.s);
 }
+/** the drawn pieces' boxes (local: half width x, half depth z, top): the cloud / clam seat and the sofa (the modelled clam is the tallest) */
+export const SEAT_BOX = { hx: 1.36, hz: 1.0, top: 2.1 };
+export const SOFA_BOX = { hx: 2.35, hz: 1.1, top: 2.6 };
+/**
+ * is the screen point (x, y) on the piece's projected box (its 8 corners' convex hull)? Returns the nearest corner's depth (NDC z; smaller
+ * = nearer the camera) or null. A tap on a friend flying in front of the piece is compared by that depth (the nearer one wins).
+ */
+export function pieceHit(proj: (x: number, y: number, z: number) => { x: number; y: number; z?: number }, at: { x: number; z: number; yaw: number }, box: { hx: number; hz: number; top: number }, x: number, y: number): number | null {
+  const c = Math.cos(at.yaw), s = Math.sin(at.yaw);
+  const pts: { x: number; y: number }[] = [];
+  let zMin = Infinity;
+  for (const lx of [-box.hx, box.hx]) for (const lz of [-box.hz, box.hz]) for (const ly of [0, box.top]) {
+    // local x / z turned by yaw (three.js rotation.y): world = (lx c + lz s, ly, -lx s + lz c)
+    const p = proj(at.x + lx * c + lz * s, ly, at.z - lx * s + lz * c);
+    if ((p.z ?? 0) > 1) return null; // behind the camera
+    pts.push({ x: p.x, y: p.y });
+    zMin = Math.min(zMin, p.z ?? 0);
+  }
+  return inHull(pts, x, y) ? zMin : null;
+}
+/** point in the convex hull of a few points (monotone chain hull, then same-side test) */
+export function inHull(pts: { x: number; y: number }[], x: number, y: number): boolean {
+  const p = [...pts].sort((a, b) => a.x - b.x || a.y - b.y);
+  const cross = (o: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lo: typeof p = [], hi: typeof p = [];
+  for (const q of p) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of [...p].reverse()) { while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+  const h = [...lo.slice(0, -1), ...hi.slice(0, -1)];
+  if (h.length < 3) return false;
+  for (let i = 0; i < h.length; i++) if (cross(h[i], h[(i + 1) % h.length], { x, y }) < 0) return false;
+  return true;
+}
 /** a seat as a solid the player walks round (seat footprint x +-1.36, z +-0.97, plus the figure's ~0.3) */
 export const seatSolid = (s: SeatSpot): Solid => ({ x: s.x, z: s.z, yaw: s.yaw, half: 0.4, r: 1.27 });
 /** a deliberate tap on furniture: the finger went down AND came up on the same piece (a press that began on the ground never sits) */
@@ -150,15 +182,18 @@ export function createTreeSeats(keep: <T extends { dispose(): void }>(x: T) => T
       body.instanceMatrix.needsUpdate = true;
     },
     /** a tap on a shown seat: its tree uid */
-    hit(proj: (x: number, y: number, z: number) => { x: number; y: number }, x: number, y: number): number | null {
+    hit(proj: (x: number, y: number, z: number) => { x: number; y: number; z?: number }, x: number, y: number): number | null {
+      return this.hitAt(proj, x, y)?.uid ?? null;
+    },
+    /** a tap on a shown seat's own body (its projected box, not a generous screen rect): the uid and its depth (NDC z, nearest corner) */
+    hitAt(proj: (x: number, y: number, z: number) => { x: number; y: number; z?: number }, x: number, y: number): { uid: number; z: number } | null {
+      let best: { uid: number; z: number } | null = null;
       for (const s of spots) {
         if ((k.get(s.uid) ?? 0) < 0.6) continue;
-        const c = proj(s.x, 0.9, s.z), top = proj(s.x, 1.9, s.z), bot = proj(s.x, 0, s.z);
-        const h = Math.abs(bot.y - top.y);
-        // the seat's own body only (it took taps meant for friends flying by it): about its painted width, its own height
-        if (Math.abs(x - c.x) < Math.max(22, h * 0.62) && y > top.y && y < bot.y + 6) return s.uid;
+        const z = pieceHit(proj, s, SEAT_BOX, x, y);
+        if (z != null && (!best || z < best.z)) best = { uid: s.uid, z };
       }
-      return null;
+      return best;
     },
   };
 }

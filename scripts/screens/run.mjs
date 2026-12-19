@@ -28,7 +28,10 @@ const J = '/lab/trip-jupiter?world=meadow&hint=off&debug=1';
 /** a friend that is for sale (workNo % 12 in 2, 6, 9) or any friend, hero moved next to it, then tapped */
 const tapFriend = (sale) => async (p) => {
   await p.evaluate((sale) => { const m = window.__meadow; const f = m.st.friends.find((f) => !f.taken && (!sale || [2, 6, 9].includes(((f.id * 5 + f.who) % 12 + 12) % 12))) ?? m.st.friends[0]; window.__target = f.id; m.st.x = f.x; m.st.z = f.z + 7; }, sale);
-  await p.waitForTimeout(3500);
+  // wait until the friend is really drawn (a big screen on software GL takes a while to bring the friends in): a tap on an empty spot
+  // would land on whatever stands behind it (the sofa, a seat) and test the wrong thing
+  for (let i = 0; i < 40; i++) { await p.waitForTimeout(500); if (await p.evaluate(() => window.__meadow?.friendShown?.(window.__target) ?? true)) break; }
+  await p.waitForTimeout(1000);
   const pos = await p.evaluate(() => { const m = window.__meadow; const f = m.st.friends.find((x) => x.id === window.__target); const v = new m.cam.position.constructor(f.x, f.y + 0.6, f.z).project(m.cam); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; });
   await p.mouse.click(pos.x, pos.y);
   await p.waitForTimeout(2500);
