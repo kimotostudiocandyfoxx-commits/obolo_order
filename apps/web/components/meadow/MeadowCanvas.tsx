@@ -32,7 +32,7 @@ import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cl
 import { riderForm } from '@/lib/planet/current';
 import { TRUNK_K, createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
-import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor, prepareHome, propsGeoFor, type HomeParts } from './myTreeGrowth';
+import { HOME_LEAF_GLSL, leafMaskOf, GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor, prepareHome, propsGeoFor, type HomeParts } from './myTreeGrowth';
 import { tallTreeFraming } from '@/lib/screen/screenClass';
 import { conchTintOf, treeTintOf, type MemberColorId } from '@/lib/planet/memberColor';
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
@@ -424,9 +424,21 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           ok({ geo, map });
         }, undefined, () => ok(null)),
       );
-    const leafMat = (map: THREE.Texture | null, key: string) => {
+    const leafMat = (map: THREE.Texture | null, key: string, masked = false) => {
       const m = toon({ map }, key);
       const inner = m.onBeforeCompile;
+      if (masked) {
+        // My Tree / the sprout: the member colour only on the masked foliage (myTreeGrowth HOME_LEAF_GLSL, leafMaskOf)
+        m.onBeforeCompile = (sh, r) => {
+          sh.uniforms.uBaseCrown = { value: new THREE.Color('#74c75a') };
+          sh.vertexShader = 'attribute vec3 aCrown;\nattribute float aLeaf;\nvarying vec3 vCrown;\nvarying float vLeaf;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrown = aCrown;\nvLeaf = aLeaf;');
+          sh.fragmentShader = 'uniform vec3 uBaseCrown;\nvarying vec3 vCrown;\nvarying float vLeaf;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>' + HOME_LEAF_GLSL);
+          inner?.call(m, sh, r);
+        };
+        const k0 = m.customProgramCacheKey.bind(m);
+        m.customProgramCacheKey = () => k0() + 'leafmask';
+        return m;
+      }
       m.onBeforeCompile = (sh, r) => {
         sh.vertexShader = 'attribute vec3 aCrown;\nvarying vec3 vCrown;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrown = aCrown;');
         sh.fragmentShader = 'varying vec3 vCrown;\n' + sh.fragmentShader.replace(
@@ -582,7 +594,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           // My Tree grows (myTreeGrowth.ts): the base tree stretched + the stage's crown copies / roots in one geometry (swapped on a stage change)
           const homeParts = T.kind === 'home' && GROWTH_ON ? prepareHome(geo) : null;
           if (homeParts) (homeParts.pieces.forEach(keep), (geo = homeGeoFor(homeParts, homeShown)));
-          const lm = keep(fadeable(leafMat(got.map, 'leaf' + T.kind), false, 'leaf' + T.kind));
+          const lm = keep(fadeable(leafMat(got.map, 'leaf' + T.kind, !!homeParts), false, 'leaf' + T.kind + (homeParts ? 'm' : '')));
           if (T.kind === 'home') homeFade = lm.userData.fade!;
           const im = new THREE.InstancedMesh(geo, lm, T.list.length);
           const crown = new Float32Array(T.list.length * 3);
@@ -632,7 +644,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
               const sgeo = keep(sg.geo);
               sgeo.computeBoundingBox();
               sgeo.setAttribute('aCrown', new THREE.InstancedBufferAttribute(crown, 3));
-              const smat = keep(fadeable(leafMat(sg.map, 'leafsprout'), false, 'leafsprout'));
+              leafMaskOf(sgeo, 'sprout');
+              const smat = keep(fadeable(leafMat(sg.map, 'leafsprout', true), false, 'leafsprout'));
               const sim = new THREE.InstancedMesh(sgeo, smat, 1);
               sim.instanceMatrix = im.instanceMatrix;
               sim.frustumCulled = false;
