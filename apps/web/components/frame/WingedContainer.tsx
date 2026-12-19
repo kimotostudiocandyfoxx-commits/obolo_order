@@ -24,14 +24,16 @@ export const FRAME_CSS = FRAME_FONT_CSS + SALE_CSS + `
 @media (prefers-reduced-motion: reduce){.wf,.wf *{animation:none!important}}
 `;
 
-function Wing({ side, d, speed, delay, soft, theme }: { side: 'l' | 'r'; d: number; speed: number; delay: number; soft: boolean; theme: FrameTheme }) {
+/** `fit` re-anchors the wings: the root at `dx` (diameters) from the centre line, on the row `cy` (diameters from the top) and scaled by `k` (the for-sale figure-8: the wings sit on the upper ring's sides) */
+function Wing({ side, d, speed, delay, soft, theme, fit }: { side: 'l' | 'r'; d: number; speed: number; delay: number; soft: boolean; theme: FrameTheme; fit?: { dx: number; cy: number; k: number } }) {
   const g = FRAME_GEO.wing;
-  const w = d * g.w, h = d * g.h;
+  const K = fit?.k ?? 1;
+  const w = d * g.w * K, h = d * g.h * K;
   const id = useId().replace(/:/g, '');
   const left = side === 'l';
   const box = frameBox(d);
-  const rx = box.w / 2 + (left ? -1 : 1) * d * g.rootX;
-  const ry = d * FRAME_GEO.ring.cy + d * g.rootY;
+  const rx = box.w / 2 + (left ? -1 : 1) * d * (fit?.dx ?? g.rootX);
+  const ry = d * (fit?.cy ?? FRAME_GEO.ring.cy) + d * g.rootY * K;
   const style: CSSProperties = {
     position: 'absolute', left: left ? rx - w : rx, top: ry - h * 0.66, width: w, height: h, overflow: 'visible',
     transformOrigin: left ? '98% 66%' : '2% 66%', ['--ang' as string]: `${g.angle}deg`,
@@ -126,11 +128,13 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
   const wrapped = !!sale && !unwrap; // still wrapped
   const eight = sale === 'b'; // the figure-8 replaces the ring + picture
   const showNormal = !eight || unwrap;
+  // the figure-8's wings sit on the UPPER ring's sides (slightly bigger, root just inside the ring edge), not at the old ring height
+  const wingFit = eight && !unwrap ? { dx: 0.3, cy: 0.38, k: 1.12 } : undefined;
   const reveal = !!sale && unwrap ? { animation: 'sf-in .5s .12s ease-out both' } : undefined;
   return (
     <div className={`wf ${className ?? ''}`} style={{ position: 'relative', width: box.w, height: box.h, animation: bob ? `wf-bob ${3 + (delay % 1)}s ${delay}s ease-in-out infinite alternate` : undefined, ...style }} data-testid="winged-frame" data-theme={th.id} data-shape={shape}>
-      <Wing side="l" d={d} speed={speed} delay={delay} soft={small} theme={th} />
-      <Wing side="r" d={d} speed={speed} delay={delay + 0.05} soft={small} theme={th} />
+      <Wing side="l" d={d} speed={speed} delay={delay} soft={small} theme={th} fit={wingFit} />
+      <Wing side="r" d={d} speed={speed} delay={delay + 0.05} soft={small} theme={th} fit={wingFit} />
       {showNormal && (
         <div style={{ position: 'absolute', inset: 0, ...(eight ? reveal : undefined) }}>
       <div style={{ position: 'absolute', left: cx - side / 2, top: cy - side / 2, width: side, height: side, borderRadius: sq ? side * 0.2 : '50%', overflow: 'hidden', background: '#3a2a1a' }}>
@@ -168,7 +172,7 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
                 boxShadow: `0 ${fs * 0.12}px ${fs * 0.2}px rgba(90,58,26,.26), inset 0 0 0 ${Math.max(1.5, fs * 0.1)}px rgba(255,255,255,.55), inset 0 -${fs * 0.14}px ${fs * 0.22}px rgba(190,150,98,.22)`,
               }}
             >
-              <span style={{ display: 'block', font: `${titleWeight(th)} ${fs}px ${titleFamily(th)}`, color: th.plate.ink, lineHeight: 1.22, textAlign: 'center', letterSpacing: '.04em', ...(one ? { whiteSpace: 'nowrap' } : { maxWidth: `${Math.ceil(n / 2) + 1.2}em`, margin: '0 auto', textWrap: 'balance' as CSSProperties['textWrap'], overflowWrap: 'anywhere' }) }} data-testid="winged-frame-title">{title}</span>
+              <span style={{ display: 'block', fontWeight: titleWeight(th), fontSize: fs, fontFamily: titleFamily(th), color: th.plate.ink, lineHeight: 1.22, textAlign: 'center', letterSpacing: '.04em', ...(one ? { whiteSpace: 'nowrap' } : { maxWidth: `${Math.ceil(n / 2) + 1.2}em`, margin: '0 auto', textWrap: 'balance' as CSSProperties['textWrap'], overflowWrap: 'anywhere' }) }} data-testid="winged-frame-title">{title}</span>
             </div>
           </div>
         );

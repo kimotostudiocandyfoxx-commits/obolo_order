@@ -113,7 +113,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
     const c = CELL / 2, hole = CELL * theme.hole;
     if (saleV === 'b') {
       // the figure 8: two stacked rings
-      const du = CELL * 0.64, dl = CELL * 0.46, uy = CELL * 0.35, ly = CELL * 0.82;
+      const du = CELL * 0.68, dl = CELL * 0.48, uy = CELL * 0.38, ly = CELL * 0.88;
       teaser(c, uy, du * theme.hole);
       ring(c, uy, du);
       coin(c, ly, dl * theme.hole, false);
@@ -331,13 +331,15 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
       s.set(sc, sc, 1);
       m.compose(p, q, s);
       bodyMesh.setMatrixAt(n, m);
-      aCell.setX(n, cellOf(f.id, f.who));
+      const cellIdx = cellOf(f.id, f.who);
+      aCell.setX(n, cellIdx);
+      const isSale = cellIdx >= NW;
       // wings: root on the ring's side, swung by the flap
-      const hh = sc * 0.62, ww = hh * wingAspect;
+      const hh = sc * (isSale ? 0.7 : 0.62), ww = hh * wingAspect;
       const speed = 0.62 + 0.9 * (1 - Math.min(1, px / 44)) + (n % 5) * 0.04;
       const swing = reduced ? 0 : Math.sin(((t * st0.rate) / speed) * Math.PI * 2 * 0.6 + f.ph) * 0.28;
       for (const side of [-1, 1]) {
-        v.copy(p).addScaledVector(right, side * sc * 0.38).addScaledVector(up, sc * 0.1).addScaledVector(fwd, 0.03);
+        v.copy(p).addScaledVector(right, side * sc * (isSale ? 0.3 : 0.38)).addScaledVector(up, sc * (isSale ? 0.18 : 0.1)).addScaledVector(fwd, 0.03);
         qz.setFromAxisAngle(zAxis, side * (0.1 + swing + 0.16));
         qq.copy(q).multiply(qz);
         s.set(side < 0 ? ww : -ww, hh, 1);
