@@ -25,8 +25,11 @@ import { SELF_ID } from '@/lib/showtime/jupiterProvider';
 import { planetProvider } from '@/lib/planet/providers';
 import { PaintedEmpty } from '@/components/sky/ui';
 import { treeInfo } from '@/lib/oshi/mock';
-import { dashToTree } from '@/lib/oshi/approach';
+import { DOOR_FRONT, dashToTree } from '@/lib/oshi/approach';
 import { currentPlanet } from '@/lib/planet/current';
+import { myTreeStage } from '@/lib/meadow/treeGrowth';
+import { loadRoom } from '@/lib/interior/store';
+import { roomView } from '@/lib/interior/model';
 
 /**
  * /lab/trip-jupiter?world=meadow — the Jupiter meadow (client 2026-12-17; design/spec/meadow-look.md): a small bounded meadow island in
@@ -125,6 +128,25 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const hudOff = (q.get('off') ?? '').split(',').includes('hud');
   const flagNote = ['look', 'brush', 'paint', 'outline', 'post', 'friends3d', 'speed', 'off'].filter((k) => q.get(k)).map((k) => ` ${k}=${q.get(k)}`).join('');
   const map = useRef<HTMLCanvasElement>(null);
+  // My Tree grows with the works displayed inside it (lib/meadow/treeGrowth.ts; a visited tree shows a neutral stage unless ?treesize=visit);
+  // lab: ?mytreestage=0..8 | cycle (steps through the stage-ups every 3.5 s), ?works=N
+  const stageNow = () => myTreeStage({
+    search: window.location.search, planet: currentPlanet().id, visiting,
+    worksInside: () => { const now = Date.now(); const key = visiting ? visitKey : 'me'; return key === 'me' || key === 'friend1' || key === 'friend2' ? roomView(loadRoom(key, now), currentPlanet().id, now).total : 0; },
+  });
+  const [homeStage, setHomeStage] = useState(stageNow);
+  // back outside from the room (works may have been recalled / arrived): the tree follows
+  useEffect(() => {
+    if (!inside && q.get('mytreestage') !== 'cycle') setHomeStage(stageNow());
+  }, [inside]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (q.get('mytreestage') !== 'cycle') return;
+    setHomeStage(0);
+    const id = window.setInterval(() => setHomeStage((s) => (s + 1) % 9), 3500);
+    return () => window.clearInterval(id);
+  }, [q]);
+  // the tree's size relative to the full-grown meadow tree: the door's reach follows it
+  const homeK = () => Math.max(0.4, st.homeK ?? 1);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -142,8 +164,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       }
       if (!interiorOld) {
         const dh = Math.hypot(st.x, st.z);
-        if (dh > 6) doorArmed.current = true;
-        else if (doorArmed.current && !wantInside.current && dh < 3.8 && st.z > 2.4 && Math.abs(st.x) < 1.6 && inp.current.hold && inp.current.dz < -0.3) (doorArmed.current = false), goInside(true);
+        if (dh > 6 * homeK()) doorArmed.current = true;
+        else if (doorArmed.current && !wantInside.current && dh < 3.8 * homeK() && st.z > 2.4 * homeK() && Math.abs(st.x) < 1.6 * Math.max(0.6, homeK()) && inp.current.hold && inp.current.dz < -0.3) (doorArmed.current = false), goInside(true);
       }
       // ... or holding the finger outward at the rim anywhere for a moment
       // with the sky exploration on, keeps go into the trip-wide Bluena list (the count is the same at home and on the islands)
@@ -237,6 +259,24 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   };
   const tapRef = useRef(tapFriend);
   tapRef.current = tapFriend;
+  /** an oshi tree's DOOR was tapped (the only way in, owner 12/19): the panel (?treepanel) or dash to stand at the door, then the wipe */
+  const enterDoor = (uid: number) => {
+    const t = st.trees.find((x) => x.uid === uid);
+    const c = t && t.cat >= 0 ? CATEGORIES[t.cat] : null;
+    if (treePanelFlag || !t || !c) return setPanel(uid);
+    setOshi({ treeId: c.id, word: t.word ?? c.name, crown: t.crown ?? c.crown[1], x: t.x, z: t.z });
+    dashToTree(st, t, () => goInside(true), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, DOOR_FRONT);
+  };
+  const doorRef = useRef(enterDoor);
+  doorRef.current = enterDoor;
+  const seatNearRef = useRef<() => boolean>(() => false);
+  useEffect(() => {
+    // the keyboard / remote focus ring's Enter on a door (MeadowFocus) is a door tap
+    // (an Enter by a door with nothing focused, `near`, yields to a seat or the sofa right by the player: seat > door)
+    const h = (e: Event) => { const d = (e as CustomEvent<{ uid: number; kind: string; near?: boolean }>).detail; if (d?.kind === 'tree' && !(d.near && seatNearRef.current())) doorRef.current(d.uid); };
+    window.addEventListener('meadow:doorTap', h);
+    return () => window.removeEventListener('meadow:doorTap', h);
+  }, []);
   useEffect(() => {
     // a tap on a friend's floating frame is a tap on the friend
     const h = (e: Event) => { const id = (e as CustomEvent<{ id: number }>).detail?.id; if (id != null) tapRef.current(id); };
@@ -253,16 +293,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     if (performance.now() - d.t < 260 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) {
       const p = view.current?.pick(e.clientX, e.clientY);
       if (p?.kind === 'friend') tapFriend(p.id);
-      else if (p?.kind === 'tree') {
-        const t = st.trees.find((x) => x.uid === p.uid);
-        const c = t && t.cat >= 0 ? CATEGORIES[t.cat] : null;
-        if (treePanelFlag || !t || !c) setPanel(p.uid);
-        else {
-          // dash to stand right in front of the tree (fast, eased; the camera follows), then the wipe takes you in
-          setOshi({ treeId: c.id, word: t.word ?? c.name, crown: t.crown ?? c.crown[1], x: t.x, z: t.z });
-          dashToTree(st, t, () => goInside(true), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-        }
-      }
+      else if (p?.kind === 'tree') enterDoor(p.uid);
       else if (p?.kind === 'home') goInside(true);
       else if (p?.kind === 'sofa') (sofaArmed.current = false), sit(true);
       else if (p?.kind === 'seat') (seatArmed.current = false), void sitTree(p.uid);
@@ -301,6 +332,12 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     setSeatAt({ spot: seatSpotOf(t), source });
     sit(true);
   }
+  const seatNear = () => {
+    if (!showOn) return false;
+    const near = visibleSeats(seatSpots, st.x, st.z)[0];
+    return (!!near && Math.hypot(near.x - st.x, near.z - st.z) < 3.5) || Math.hypot(st.x - SOFA_SPOT.x, st.z - SOFA_SPOT.z) < 4.5;
+  };
+  seatNearRef.current = seatNear;
   useEffect(() => {
     // input parity: Enter sits on the sofa or the nearest shown tree seat when the player is right by it
     const onKey = (e: KeyboardEvent) => {
@@ -355,7 +392,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   return (
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
-      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>

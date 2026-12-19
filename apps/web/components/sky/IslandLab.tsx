@@ -13,7 +13,8 @@ import { syncKept } from '@/lib/sky/kept';
 import { MeadowTapCard } from '@/components/meadow/cutin/MeadowTapCard';
 import dynamic from 'next/dynamic';
 import { InkWipe } from '@/components/trip3d/InkWipe';
-import { dashToTree } from '@/lib/oshi/approach';
+import { DOOR_FRONT, dashToTree } from '@/lib/oshi/approach';
+import { MeadowFocus } from '@/components/meadow/cutin/MeadowFocus';
 import { seatSpotOf, seatTrees, seatUnder, visibleSeats, type SeatSpot } from '@/components/showtime/seat';
 import { hasFresh, itemsFromPosts, type ShowSourceSpec } from '@/lib/showtime/source';
 import { SELF_ID } from '@/lib/showtime/jupiterProvider';
@@ -124,6 +125,24 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
     return () => cancelAnimationFrame(raf);
   }, []);
   const lastTap = useRef<{ id: number; t: number } | null>(null);
+  /** a tree's DOOR was tapped (the only way in, owner 12/19; the centre tree's door too): the panel, then dash to the door and go in */
+  const enterDoor = (uid: number) => {
+    setPanel(uid);
+    // dash to stand right in front of the door, then go in (client R123)
+    const t = st.trees.find((x) => x.uid === uid) ?? st.trees.find((x) => x.kind === 'home');
+    if (!treePanelFlag && t) dashToTree(st, t, () => goIn(true), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, DOOR_FRONT);
+    else if (!treePanelFlag) goIn(true);
+  };
+  const doorRef = useRef(enterDoor);
+  doorRef.current = enterDoor;
+  const seatNearRef = useRef<() => boolean>(() => false);
+  useEffect(() => {
+    // the keyboard / remote focus ring's Enter on a door (MeadowFocus) is a door tap
+    // (an Enter by a door with nothing focused, `near`, yields to a seat right by the player: seat > door)
+    const h = (e: Event) => { const d = (e as CustomEvent<{ uid: number; near?: boolean }>).detail; if (d && !(d.near && seatNearRef.current())) doorRef.current(d.uid); };
+    window.addEventListener('meadow:doorTap', h);
+    return () => window.removeEventListener('meadow:doorTap', h);
+  }, []);
   const touch = useHoldSteer(inp, () => view.current?.anchor() ?? { x: window.innerWidth / 2, y: window.innerHeight * 0.7 }, (x, y) => {
     const p = view.current?.pick(x, y);
     if (p?.kind === 'friend') {
@@ -135,16 +154,10 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
     } else if (p?.kind === 'seat') {
       seatArmed.current = false;
       sitTree(p.uid);
-    } else if (p?.kind === 'tree' || p?.kind === 'home') {
-      const uid = p.kind === 'tree' ? p.uid : 0;
-      setPanel(uid);
-      // dash to stand right in front of the tree, then go in (client R123)
-      const t = st.trees.find((x) => x.uid === uid) ?? st.trees.find((x) => x.kind === 'home');
-      if (!treePanelFlag && t) dashToTree(st, t, () => goIn(true), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-      else if (!treePanelFlag) goIn(true);
-    }
+    } else if (p?.kind === 'tree' || p?.kind === 'home') enterDoor(p.kind === 'tree' ? p.uid : 0);
     else view.current?.fx(x, y);
   });
+  seatNearRef.current = () => { const n = visibleSeats(seatSpots, st.x, st.z)[0]; return !!n && Math.hypot(n.x - st.x, n.z - st.z) < 3.5; };
   useEffect(() => {
     // input parity: Enter sits on the nearest shown tree seat when the player is right by it
     const onKey = (e: KeyboardEvent) => {
@@ -197,6 +210,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   return (
     <div style={{ position: 'absolute', inset: 0, touchAction: 'none' }} {...touch} data-island={sc.island.id}>
       {!inside && !seated && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current }} onView={(v) => (view.current = v)} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
+      {!inside && !seated && <MeadowFocus view={view} />}
       <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none', transform: `scale(${hs})`, transformOrigin: '0 0' }}>
         <div data-meadow-pouch style={{ ...round, width: 44, height: 44, position: 'relative' }}>
           <Icon k="pouch" />

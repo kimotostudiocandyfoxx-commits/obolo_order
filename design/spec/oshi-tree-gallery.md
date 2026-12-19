@@ -73,3 +73,17 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
 - **Wings:** they fade out as a frame turns edge-on, so there are no long white blades on the side frames.
 - **iPad:** HUD icons, floor dots, the heart, the corner control, the undo and the door scale with the viewport (`hudScale`, up to 1.5x).
 - **Mock titles:** they now match their pictures (`lib/trip3d/artTitles.ts`), shared by the interior, the oshi gallery, the meadow tap card and Showtime.
+
+## Doors: the only way in (2026-12-19)
+- **Look:** every oshi tree (the 8 plaza ring trees, the sky islands' ring trees and the island's centre tree) has a painted round wooden door at the trunk base. It has a honey-plank door, a bark root arch with an ink outline, a tiny round window, a knob and a cream step (`components/meadow/oshiDoor.ts`). The doors face the fixed camera (south). They are depth-tested (R-LOOK-11) and fade with their tree.
+- **Arms:** on the plaza, the uchiwa arms now grow from the trunk's side (`rootFlank`, `?armflank=`), so they no longer cross the door.
+- **Cost:** one instanced card for all doors (1 draw, 2 triangles per door) and one 256x320 canvas painted once.
+- **Planet hook:** `PlanetConfig.world.door` chooses `DOOR_PAINTERS[style]`. The default is `'wood'`; `'shell'` is a sample scallop door for a sea planet.
+- **Tap rule:** priority is seat > butterfly / friend (its frame, then the figure) > door > nothing. Tapping the trunk or crown of an oshi tree does nothing.
+  - The door's hit box is generous: at least 52x60 px, and 1.2x the door's size on screen. A butterfly over the door still wins.
+  - My Tree keeps its whole-tree tap.
+- **Enter:** the old tree-tap result moved to the door (`?treepanel` still shows the panel).
+  - The dash always ends in front of the door, curving round the trunk when the player is behind the tree (`approachPath(..., DOOR_FRONT)`).
+  - Then the wipe plays. Reduced motion jumps straight there.
+- **Keys:** Tab / [ ] cycles the focus ring through the doors as well as the friends' frames. Enter on a focused door goes in. Enter with nothing focused goes in through the nearest door within 6 units.
+- **Flags:** `?doors=0` hides the doors and restores the old arm roots and the whole-tree tap. Mercury's reef islands have their own modelled doors (reefWorld), so they get no card and keep the whole-island tap until reefWorld exposes its door spots. The priority seat > friend still holds there.

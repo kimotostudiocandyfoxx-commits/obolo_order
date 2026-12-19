@@ -159,6 +159,8 @@ export type MeadowState = {
   /** lab ?speed=: the player's speed multiplier (1 = 7.5 units/s); turning, dashes and the camera follow scale with it */
   speedMul: number;
   seq: number;
+  /** My Tree's size relative to the full-grown meadow tree (stage 7 = 1; components/meadow/myTreeGrowth.ts): its trunk push and door */
+  homeK?: number;
 };
 export type MeadowInput = { hold: boolean; /** wanted direction in world xz (unit or 0) */ dx: number; dz: number; /** 0..1 how far the finger is */ amt: number };
 
@@ -290,9 +292,9 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
 /** trunks push you round them */
 function pushOffTrunks(st: MeadowState) {
   for (const t of st.trees) {
-    // Mercury's reef (components/planet/reef): My Island and the oshi islands are wider than trunks
+    // Mercury's reef (components/planet/reef): My Island and the oshi islands are wider than trunks; My Tree grows (homeK)
     const reef = currentPlanet().world.style === 'reef';
-    const rr = t.kind === 'home' ? (reef ? 5 : 3.4) : reef && t.kind === 'ring' ? 3 : 1.4;
+    const rr = t.kind === 'home' ? (reef ? 5 : 3.4 * Math.max(0.4, st.homeK ?? 1)) : reef && t.kind === 'ring' ? 3 : 1.4;
     const dx = st.x - t.x, dz = st.z - t.z, d = Math.hypot(dx, dz);
     if (d < rr && d > 1e-4) (st.x = t.x + (dx / d) * rr), (st.z = t.z + (dz / d) * rr);
   }
