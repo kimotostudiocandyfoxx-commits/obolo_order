@@ -1,5 +1,6 @@
 'use client';
 
+import { islandWorkOf as islandWorkOfPosts } from '@/lib/sky/islandWorks';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { dashTo, gate, steps, type MeadowInput } from '@/lib/meadow/world';
@@ -52,6 +53,8 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   const returned = useRef(false);
   const goIn = (v: boolean) => ((wantIn.current = v), setWipe((w) => w + 1));
   const [swap, setSwap] = useState<RingTree | null>(null);
+  // the people's idle frames carry the island's own works (the same posts their cards open)
+  const islandWorkOf = useMemo(() => islandWorkOfPosts(sc.posts), [sc]);
   // the tree seats: sit = Showtime with ONLY that sub tree's posts (<= 88 h); none: a calm note instead
   const seatSpots = useMemo(() => seatTrees(st.trees).map(seatSpotOf), [st]);
   // the seats are solid wherever they are drawn (walk round them; only a tap sits)
@@ -209,7 +212,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   };
   return (
     <div style={{ position: 'absolute', inset: 0, touchAction: 'none' }} {...touch} data-island={sc.island.id}>
-      {!inside && !seated && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current }} onView={(v) => (view.current = v)} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
+      {!inside && !seated && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current, workOf: islandWorkOf }} onView={(v) => (view.current = v)} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
       {!inside && !seated && <MeadowFocus view={view} />}
       <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none', transform: `scale(${hs})`, transformOrigin: '0 0' }}>
         <div data-meadow-pouch style={{ ...round, width: 44, height: 44, position: 'relative' }}>
@@ -230,7 +233,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       {hud.atGate && panel == null && (
         <button onPointerDown={stop} onClick={() => ((left.current = true), onLeave())} style={{ ...token, position: 'absolute', top: `calc(${TOP} + ${64 * hs}px)`, left: '50%', transform: `translateX(-50%) scale(${hs})`, transformOrigin: '50% 0', fontSize: 15, padding: '10px 18px' }}>そらへもどる</button>
       )}
-      <MeadowTapCard st={st} view={view} hidden={panel != null || !!swap} onPending={setPending} workOf={(id) => { const p = sc.posts.get(id); return p ? { src: p.src, title: p.title, name: p.name } : null; }}
+      <MeadowTapCard st={st} view={view} hidden={panel != null || !!swap} onPending={setPending} workOf={islandWorkOf}
         // every post's maker has a plaza (owner 12/19): the card's mini flies there; SkyLab brings you home first, then MeadowLab opens it
         miniOf={(_who, id) => { const p = sc.posts.get(id); const u = p?.name ? mockPlazaProvider.get(userIdOfName(p.name), currentPlanet().id) : null; return u ? { userId: u.userId, name: u.displayName } : null; }}
         onVisit={(userId, card) => {
