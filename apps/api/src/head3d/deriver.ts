@@ -7,7 +7,8 @@ import { join } from 'node:path';
 export type Tiers = { r: Buffer; m: Buffer; s: Buffer; stats: Record<string, unknown> };
 
 export interface TierDeriver {
-  derive(master: Buffer): Promise<Tiers>;
+  /** eyes: the eye measure of the clean front view (fractions of its height) → the neck line stored with the head */
+  derive(master: Buffer, eyes?: { eyeY: number; eyeFrac: number } | null): Promise<Tiers>;
 }
 
 /**
@@ -23,11 +24,11 @@ export class CommandTierDeriver implements TierDeriver {
       new Promise((ok, no) => execFile(file, args, { env, timeout: 180_000, maxBuffer: 4 << 20 }, (e, out) => (e ? no(e) : ok(String(out))))),
   ) {}
 
-  async derive(master: Buffer): Promise<Tiers> {
+  async derive(master: Buffer, eyes?: { eyeY: number; eyeFrac: number } | null): Promise<Tiers> {
     const dir = await mkdtemp(join(tmpdir(), 'head3d-'));
     try {
       await writeFile(join(dir, 'master.glb'), master);
-      const out = await this.run(process.execPath, [this.script, join(dir, 'master.glb'), dir], { ...process.env, M3D_TOOLS: this.tools });
+      const out = await this.run(process.execPath, [this.script, join(dir, 'master.glb'), dir, ...(eyes ? ['--eyes', `${eyes.eyeY},${eyes.eyeFrac}`] : [])], { ...process.env, M3D_TOOLS: this.tools });
       const line = out.trim().split('\n').pop() ?? '{}';
       const stats = JSON.parse(line) as Record<string, unknown>;
       const [r, m, s] = await Promise.all(['r', 'm', 's'].map((t) => readFile(join(dir, `${t}.glb`))));

@@ -263,7 +263,7 @@ export class PgStorageStore implements StorageStore {
   async used(userId: string): Promise<number> {
     const r = await this.db.write.execute<{ used: string | number | null }>(sql`
       SELECT
-        (SELECT COALESCE(SUM(size_bytes), 0) FROM media_objects WHERE user_id = ${userId} AND deleted_at IS NULL)
+        (SELECT COALESCE(SUM(size_bytes), 0) FROM media_objects WHERE user_id = ${userId} AND deleted_at IS NULL AND kind <> 'head3d')
         + (SELECT COALESCE(SUM(octet_length(chapters_json::text) + octet_length(spell_json::text) + octet_length(title)), 0) FROM books WHERE user_id = ${userId} AND deleted_at IS NULL)
         + (SELECT COALESCE(SUM(octet_length(versions_json::text)), 0) FROM games WHERE user_id = ${userId} AND deleted_at IS NULL)
         AS used`);

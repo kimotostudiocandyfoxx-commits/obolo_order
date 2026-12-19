@@ -45,3 +45,4 @@ export const HEAD3D_VIEWS_QUESTION =
   'The picture shows three views of ONE chibi head side by side: front (left third), left side (middle), back (right third). Answer ONE JSON object: ' +
   '{"leftOk": bool (the middle view is a true side profile with the nose pointing LEFT), "backOk": bool (the right view shows the back of the head, no face), ' +
   '"sameHair": bool, "hat": bool (any view shows a hat, cap or beanie), "clothes": bool (any view shows clothing or shoulders), "why": "one short sentence"}';
+

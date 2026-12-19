@@ -76,6 +76,7 @@ function make(o: { fail?: boolean; user?: Record<string, unknown> } = {}) {
       return { id: `id-${stored.length}`, url };
     },
     removeByUrl: async (_u: string, url: string) => void removed.push(url),
+    removeHead3d: async () => (removed.push('head3d:*'), 3),
   };
   let painted = 0;
   const looks = {
@@ -182,5 +183,6 @@ describe('LookService: a look worn again paints nothing of its own sets', () => 
     for (const u of ['https://x/p7-head-f.webp', 'https://x/p7-persona.webp', 'https://x/head3d/r.glb', 'https://x/head3d/m.glb', 'https://x/head3d/cards.webp', 'https://x/rider.png']) expect(t.removed).toContain(u);
     expect(t.story()['look.p7']).toBeUndefined();
     expect(t.story()['look.head3d']).toBeUndefined();
+    expect(t.removed).toContain('head3d:*'); // every 3D head version by its folder
   });
 });

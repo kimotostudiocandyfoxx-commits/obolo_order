@@ -134,6 +134,20 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
   Rich 3D is shown where it does not cost frame time (one figure on screen), never by making the user wait (fallback: effect, then M).
   Pipeline and costs: `design/spec/user-head-pipeline.md` (owner items open there).
 
+## 5a. Per-user 3D heads (2026-12-19; design/spec/user-head-pipeline.md)
+
+- Approved: ≈ ¥65 per user per look (measured ¥63), hard cap **¥120 per user per look**; rich (R) only when one figure is on screen;
+  members without a usable photo get a head from their painted non-photo look; hats removed, hijab / turban kept; the 15-person
+  fictional e2e test (done, ¥1,068.8; GO). The 4 fixes before real members are approved (neck placement from R, long-braid tops,
+  the garment check's colour rule, the real-device R check on the owner's iPad).
+- **Storage (owner, 2026-12-19):** head files are small, so they are **not counted in the member's storage quota** — but each member's
+  head data is kept **strictly apart**: its own media kind (`head3d`), its own folder per member and version
+  (`head3d/<shard>/<userId>/<version>/<tier>`), its own accounting line (`MediaService.head3dUsage`), its own removal
+  (`removeHead3d(user[, version])`), never mixed with the member's uploads or works. Reason: paying members may later change their
+  looks / forms freely; a per-user, per-version namespace keeps that from becoming a tangle on our side.
+- Old head versions: the previous head stays **7 days** (plaza snapshots may still hold its URLs), older ones go at once; at most 2
+  versions per member. 〔写真を消す〕 and account deletion remove every version.
+
 ## 6. Screens and cost (2026-12-19)
 
 - Render pixel ratio 1 is the standard everywhere; lower only when slow (supersedes the sky / Showtime adaptive steps up to 2).
