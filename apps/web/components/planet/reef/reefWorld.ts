@@ -1,8 +1,9 @@
+import { ensureWords, paintWord, wordFontSpec } from '@/components/frame/wordPaint';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { canvasTex, toon } from '@/components/meadow/look';
+import { toon } from '@/components/meadow/look';
 import { currentPlanet } from '@/lib/planet/current';
-import type { TreeSpot } from '@/lib/meadow/world';
+import { START, type TreeSpot } from '@/lib/meadow/world';
 
 /**
  * Mercury's pastel reef (RULEBOOK R-PLANET-04; design/style-ac/planetmini rounds r71-r73): the Jupiter plaza with the same layout and
@@ -12,8 +13,9 @@ import type { TreeSpot } from '@/lib/meadow/world';
  * mast with a canvas sail showing the oshi word (Jupiter's uchiwa). The ground is the sea: the meadow's ground mesh recoloured
  * (mint shallows) with the sea tile as colour-preserving paint detail (groundTexDir), the cliff lip as sand.
  *
- * Draws: My Island 1, islets 2 (near GLB / far mound LOD), landmarks + masts 1 (merged), sails 1 (one atlas) = 5. Triangles: My Island
- * 5.8k (decimated), islet 780 near / 60 far each, landmarks + masts ~2.1k for all 8, sails 64.
+ * Look (owner 12/19 second pass): sculpted parametric shells (whorls, ribs, flames, knobs) painted in pastel gouache vertex colour
+ * with the meadow's brush tile as colour-preserving detail and a warm-brown painted rim ink; cloth sails with the uchiwa face.
+ * Draws: the 8 islands 6 (see createReefIslands), My Island 2 (+ its ink). Triangles: see the screen check (scripts/screens, ?debug=1).
  * Jupiter never calls any of this (isReef() is false), so its meadow is unchanged.
  */
 export const isReef = () => currentPlanet().world.style === 'reef';
@@ -61,15 +63,15 @@ export function reefCliff(geo: THREE.BufferGeometry) {
 
 // ---- small geometry helpers --------------------------------------------------------------------------------------------------
 type G = THREE.BufferGeometry;
-/** strip to position + normal + color (so every part merges), painted by fn(local x, y, z) */
-function paint(g: G, fn: (x: number, y: number, z: number) => string | THREE.Color): G {
+type RGB = string | THREE.Color;
+/** strip to position + normal + color, non-indexed (so every part merges), painted by fn(local x, y, z) */
+function paint(g: G, fn: (x: number, y: number, z: number) => RGB): G {
+  if (!g.attributes.normal) g.computeVertexNormals();
   const ng = g.index ? g.toNonIndexed() : g;
   for (const k of Object.keys(ng.attributes)) if (k !== 'position' && k !== 'normal') ng.deleteAttribute(k);
-  if (!ng.attributes.normal) ng.computeVertexNormals();
   const p = ng.attributes.position, a = new Float32Array(p.count * 3), c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
-    const v = fn(p.getX(i), p.getY(i), p.getZ(i));
-    c.set(v as THREE.ColorRepresentation);
+    c.set(fn(p.getX(i), p.getY(i), p.getZ(i)) as THREE.ColorRepresentation);
     a.set([c.r, c.g, c.b], i * 3);
   }
   ng.setAttribute('color', new THREE.BufferAttribute(a, 3));
@@ -77,232 +79,573 @@ function paint(g: G, fn: (x: number, y: number, z: number) => string | THREE.Col
 }
 const solid = (g: G, hex: string) => paint(g, () => hex);
 const at = (g: G, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, s: number | [number, number, number] = 1) => {
-  const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(...(typeof s === 'number' ? [s, s, s] : s)));
-  g.applyMatrix4(m);
+  g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(...(typeof s === 'number' ? [s, s, s] : s))));
   return g;
 };
-/** displace a geometry's vertices radially (in xz) by fn(angle, y) and recompute normals */
-function wobble(g: G, fn: (a: number, y: number) => number): G {
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), y = p.getY(i), k = 1 + fn(Math.atan2(z, x), y);
-    p.setXYZ(i, x * k, y, z * k);
-  }
+const C = (h: string) => new THREE.Color(h);
+const mix = (a: RGB, b: RGB, t: number) => new THREE.Color(a as THREE.ColorRepresentation).lerp(new THREE.Color(b as THREE.ColorRepresentation), THREE.MathUtils.clamp(t, 0, 1));
+/** a cheap deterministic hash noise in 0..1 (speckles, per-face jitter) */
+const hash = (x: number, y: number, z = 0) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
+const smooth = (a: number, b: number, x: number) => THREE.MathUtils.smoothstep(x, a, b);
+
+/**
+ * a parametric surface (nu x nv quads) with smooth normals and per-vertex colour: pos(u, v) and col(u, v, p), u, v in 0..1.
+ * `wrap` closes v (a lathe-like ring).
+ */
+function surf(nu: number, nv: number, pos: (u: number, v: number) => [number, number, number], col: (u: number, v: number, p: THREE.Vector3) => RGB, wrap = false): G {
+  const P: number[] = [], K: number[] = [], I: number[] = [];
+  const c = new THREE.Color(), v3 = new THREE.Vector3();
+  const cols = wrap ? nv : nv + 1;
+  for (let i = 0; i <= nu; i++)
+    for (let j = 0; j < cols; j++) {
+      const u = i / nu, v = j / nv;
+      const p = pos(u, v);
+      P.push(...p);
+      c.set(col(u, v, v3.set(...p)) as THREE.ColorRepresentation);
+      K.push(c.r, c.g, c.b);
+    }
+  for (let i = 0; i < nu; i++)
+    for (let j = 0; j < nv; j++) {
+      const a = i * cols + j, b = i * cols + ((j + 1) % cols), c2 = a + cols, d = b + cols;
+      I.push(a, c2, b, b, c2, d);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3));
+  g.setIndex(I);
   g.computeVertexNormals();
+  const ng = g.toNonIndexed();
+  return ng;
+}
+/** flip a surface's winding (a back sheet) */
+function flip(g: G): G {
+  const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color;
+  for (let i = 0; i < p.count; i += 3)
+    for (const at3 of [p, n, c]) {
+      const t = [at3.getX(i + 1), at3.getY(i + 1), at3.getZ(i + 1)];
+      at3.setXYZ(i + 1, at3.getX(i + 2), at3.getY(i + 2), at3.getZ(i + 2));
+      at3.setXYZ(i + 2, t[0], t[1], t[2]);
+    }
+  for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i));
   return g;
 }
-const lathe = (pts: [number, number][], seg = 10) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
-const mix = (a: string, b: string, t: number) => new THREE.Color(a).lerp(new THREE.Color(b), THREE.MathUtils.clamp(t, 0, 1));
 
-/** the round-topped wooden door with a step and a porthole above it, facing +z, its bottom at y0 on the surface z = zf */
-function doorKit(zf: number, y0: number, w = 0.34, h = 0.5, port = true): G[] {
+/** the round-topped wooden door (planks, a hinge strap, a knob) with a stone step and, optionally, a porthole above; facing +z, bottom at y0, on z = zf */
+function doorKit(zf: number, y0: number, w = 0.34, h = 0.5, port = true, py = 0.2): G[] {
   const sh = new THREE.Shape();
   sh.moveTo(-w / 2, 0);
   sh.lineTo(w / 2, 0);
   sh.lineTo(w / 2, h - w / 2);
   sh.absarc(0, h - w / 2, w / 2, 0, Math.PI, false);
   sh.lineTo(-w / 2, 0);
-  const door = new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false, curveSegments: 4 });
+  const door = new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false, curveSegments: 5 });
+  const frame = new THREE.TorusGeometry(w / 2 + 0.03, 0.035, 4, 8, Math.PI);
   const parts = [
-    at(paint(door, (x, y) => (Math.abs(x) < 0.012 || Math.abs(y - h * 0.45) < 0.015 ? '#7a4a28' : '#a8693a')), 0, y0, zf - 0.01),
-    at(solid(new THREE.CircleGeometry(0.05, 6), '#5fb3b6'), 0, y0 + h * 0.66, zf + 0.055),
-    at(solid(new THREE.CylinderGeometry(w * 0.75, w * 0.8, 0.07, 6, 1, false, 0, Math.PI), '#e9dcc0'), 0, y0 + 0.035, zf + 0.02, 0, -Math.PI / 2),
+    at(paint(door, (x, y) => {
+      const plank = Math.abs(((x / w + 0.5) * 3) % 1 - 0.5) > 0.44;
+      return plank ? '#7c4b2a' : Math.abs(y - h * 0.3) < 0.02 || Math.abs(y - h * 0.72) < 0.02 ? '#6d4a33' : mix('#b77744', '#a0633a', hash(x * 9, y * 3));
+    }), 0, y0, zf - 0.01),
+    at(solid(frame, '#e9d6b8'), 0, y0 + h - w / 2, zf + 0.02),
+    at(solid(new THREE.SphereGeometry(0.03, 5, 4), '#e8c070'), w * 0.28, y0 + h * 0.45, zf + 0.07),
+    at(paint(new THREE.CylinderGeometry(w * 0.78, w * 0.85, 0.08, 7, 1, false, 0, Math.PI), (x, y, z) => mix('#efe2c6', '#d9c7a6', hash(x * 7, z * 7))), 0, y0 + 0.04, zf + 0.02, 0, -Math.PI / 2),
   ];
   if (port) {
-    parts.push(at(solid(new THREE.RingGeometry(0.095, 0.135, 10), '#b07a3e'), 0, y0 + h + 0.2, zf + 0.01));
-    parts.push(at(paint(new THREE.CircleGeometry(0.1, 10), (x, y) => (Math.abs(x) < 0.012 || Math.abs(y) < 0.012 ? '#b07a3e' : '#4f9aa6')), 0, y0 + h + 0.2, zf + 0.005));
+    parts.push(at(paint(new THREE.TorusGeometry(0.11, 0.032, 4, 12), () => '#c4893f'), 0, y0 + h + py, zf + 0.01));
+    parts.push(at(paint(new THREE.CircleGeometry(0.1, 10), (x, y) => (Math.abs(x) < 0.012 || Math.abs(y) < 0.012 ? '#c4893f' : y > 0.03 && x < -0.01 ? '#a7dfe0' : '#4f9aa6')), 0, y0 + h + py, zf + 0.005));
   }
   return parts;
 }
+/** a short rope lashing (two turns) round a pole at height y */
+const lashing = (x: number, y: number, z: number, r: number) => [at(solid(new THREE.TorusGeometry(r + 0.012, 0.02, 3, 7), '#d8bf8c'), x, y, z, Math.PI / 2)];
 
-/** one shell landmark, unit-ish (about 1.3 tall), its base at y = 0, its door facing +z */
+/** the door spot of the last shell built (local: centre height, front z, width, height) */
+let lastDoor = { y: 0.3, z: 0.5, w: 0.34, h: 0.5 };
+/**
+ * the door set flush into the shell's mouth: the front of the body (the parts built so far) is measured right where the door goes
+ * (its width, from its sill to its top) and the door is set a little into that surface, so it sits in the shell, not in front of it
+ */
+function fitDoor(parts: G[], y0: number, w = 0.34, h = 0.5, port = true, py = 0.2) {
+  let zf = 0.2;
+  for (const g of parts) {
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i);
+      if (Math.abs(x) < w * 0.45 && y > y0 + h * 0.1 && y < y0 + h * 0.85) zf = Math.max(zf, p.getZ(i));
+    }
+  }
+  zf -= 0.035;
+  lastDoor = { y: y0 + h / 2, z: zf + 0.05, w, h };
+  parts.push(...doorKit(zf, y0, w, h, port, py));
+}
+
+/** one shell landmark, about 1.5 tall, its base at y = 0, its door facing +z; each kind <= ~1,500 triangles with its door */
 function shellGeo(kind: ShellKind): G {
   const parts: G[] = [];
+  const TAU = Math.PI * 2;
   switch (kind) {
     case 'conch': {
-      const g = wobble(lathe([[0, 0], [0.62, 0.02], [0.7, 0.3], [0.62, 0.62], [0.44, 0.9], [0.3, 1.12], [0.16, 1.32], [0.05, 1.48], [0, 1.52]], 10), (a, y) => 0.07 * Math.sin(a * 2 + y * 9));
-      parts.push(paint(g, (x, y, z) => mix('#f7b6c6', '#f6dc8e', (y - 0.9) * 1.6).lerp(new THREE.Color('#fbe3ea'), 0.25 + 0.25 * Math.sin(Math.atan2(z, x) * 2 + y * 9))));
-      parts.push(...doorKit(0.68, 0.06));
+      // whorls winding up to a cream tip, a seam groove between them, knobs on the shoulders; a flared pearly lip round the door
+      const T = 3.6;
+      parts.push(surf(20, 26, (u, v) => {
+        const w = (((v + u * T) % 1) + 1) % 1;
+        const R = 0.74 * Math.pow(1 - u, 0.95) + 0.025;
+        const bulge = 0.84 + 0.16 * Math.pow(Math.sin(Math.PI * w), 0.7) - 0.07 * Math.exp(-Math.pow(w * 10, 2)) - 0.07 * Math.exp(-Math.pow((1 - w) * 10, 2));
+        const knob = 0.07 * Math.pow(Math.max(0, Math.cos(v * TAU * 8)), 3) * Math.exp(-Math.pow((w - 0.5) * 5, 2)) * (1 - u);
+        const r = R * (bulge + knob);
+        return [Math.cos(v * TAU) * r, u * 1.6, Math.sin(v * TAU) * r];
+      }, (u, v) => {
+        const w = (((v + u * T) % 1) + 1) % 1;
+        const band = mix('#f7b9cc', '#fad3b6', 0.5 + 0.5 * Math.sin(TAU * (u * 2.2 + w * 0.6)));
+        const c = mix(band, '#f8e7b0', smooth(0.62, 0.95, u));
+        if (w < 0.08 || w > 0.95) c.lerp(C('#d98aa6'), 0.55);
+        if (hash(Math.floor(v * 40), Math.floor(u * 30)) > 0.86) c.lerp(C('#e48aa0'), 0.5);
+        return c;
+      }, true));
+      parts.push(at(paint(new THREE.TorusGeometry(0.34, 0.1, 5, 12, Math.PI * 1.05), (x, y) => mix('#fff1ec', '#f4b9c9', smooth(0.1, 0.34, y + 0.05))), 0, 0.02, 0.66, 0, 0, -0.025, [1, 1.35, 0.7]));
+      fitDoor(parts, 0.04, 0.34, 0.5, true, 0.3);
       break;
     }
     case 'scallop': {
-      const g = new THREE.SphereGeometry(0.75, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2);
-      g.scale(1, 1.25, 0.55);
-      const p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), rib = 1 + 0.05 * Math.cos(Math.atan2(x, Math.max(0.01, y)) * 14);
-        p.setXYZ(i, x * rib, y, z * rib);
-      }
-      g.computeVertexNormals();
-      parts.push(paint(g, (x, y) => mix('#f9c79d', '#f4a07a', Math.abs(Math.cos(Math.atan2(x, Math.max(0.01, y)) * 7)) * 0.6 + y * 0.3)));
-      parts.push(...doorKit(0.41, 0.04, 0.3, 0.44));
+      // a fan of ribs (alternating peach / coral rays, lighter growth lines), a wavy rim, two hinge ears; a back sheet closes it
+      const fan = (u: number, v: number, back: number): [number, number, number] => {
+        const a = (u - 0.5) * 2.5, R = 0.82 * (1 + 0.035 * Math.cos(a * 18) * v);
+        const rr = v * R;
+        const rib = 0.05 * Math.pow(Math.abs(Math.cos(a * 9)), 0.6) * v;
+        const z = back ? -(0.16 * Math.sin(Math.PI * v * 0.95) * Math.cos(a * 0.8)) : 0.3 * Math.sin(Math.PI * Math.min(1, v * 1.05) * 0.92) * Math.cos(a * 0.75) + rib;
+        return [Math.sin(a) * rr * 1.05, 0.1 + Math.cos(a) * rr * 1.1, z];
+      };
+      const fcol = (u: number, v: number) => {
+        const a = (u - 0.5) * 2.5;
+        const ray = Math.cos(a * 9) > 0 ? '#f9c8a2' : '#f29c86';
+        const c = mix('#fbeedd', ray, smooth(0.05, 0.6, v));
+        if (Math.abs(((v * 7) % 1) - 0.5) < 0.05) c.lerp(C('#fff3e6'), 0.5);
+        return c;
+      };
+      parts.push(surf(30, 12, (u, v) => fan(u, v, 0), fcol));
+      parts.push(flip(surf(16, 6, (u, v) => fan(u, v, 1), () => '#f0b49b')));
+      for (const s of [-1, 1]) parts.push(at(paint(new THREE.BoxGeometry(0.22, 0.16, 0.12), () => '#f4c3a3'), s * 0.16, 0.1, 0.02, 0, 0, s * 0.25));
+      fitDoor(parts, 0.06, 0.3, 0.42, true, 0.17);
       break;
     }
     case 'cone': {
-      const g = lathe([[0, 0], [0.6, 0.02], [0.58, 0.18], [0.4, 0.7], [0.22, 1.15], [0.06, 1.55], [0, 1.6]], 8);
-      parts.push(paint(g, (x, y, z) => (Math.sin(x * 11) * Math.sin(y * 13) * Math.sin(z * 9) > 0.35 ? '#c98a5c' : mix('#f6ead2', '#efd6b0', y))));
-      parts.push(...doorKit(0.56, 0.04, 0.3, 0.42, false));
-      parts.push(at(solid(new THREE.RingGeometry(0.08, 0.115, 10), '#b07a3e'), 0, 0.85, 0.37), at(solid(new THREE.CircleGeometry(0.08, 10), '#4f9aa6'), 0, 0.85, 0.365));
+      // a tall cone shell: cream with a brown tent pattern, a spiral groove, a pale tip
+      parts.push(surf(20, 24, (u, v) => {
+        const R = 0.6 * Math.pow(1 - u, 1.15) * (u < 0.1 ? 0.92 + 0.8 * u : 1) + 0.02;
+        const w = (((v + u * 4.5) % 1) + 1) % 1;
+        const r = R * (1 - 0.04 * Math.exp(-Math.pow(w * 12, 2)));
+        return [Math.cos(v * TAU) * r, u * 1.65, Math.sin(v * TAU) * r];
+      }, (u, v) => {
+        const w = (((v + u * 4.5) % 1) + 1) % 1;
+        const tent = Math.sin(v * TAU * 9 + u * 30) * Math.sin(u * 46 + v * 6) > 0.35;
+        const c = tent ? mix('#b9805a', '#9b6644', hash(Math.floor(v * 30), Math.floor(u * 20))) : mix('#f8edd6', '#f0dcb8', u);
+        if (w < 0.06) c.lerp(C('#c9a07a'), 0.6);
+        return c.lerp(C('#fff6e8'), smooth(0.8, 1, u));
+      }, true));
+      fitDoor(parts, 0.04, 0.3, 0.44, false);
+      parts.push(at(solid(new THREE.TorusGeometry(0.085, 0.028, 4, 10), '#c4893f'), 0, 0.82, 0.3), at(solid(new THREE.CircleGeometry(0.075, 8), '#4f9aa6'), 0, 0.82, 0.295));
       break;
     }
     case 'nautilus': {
-      const g = new THREE.SphereGeometry(0.72, 12, 7);
-      g.scale(1, 1, 0.62);
-      parts.push(at(paint(g, (x, y) => (Math.sin(Math.atan2(y, x) * 9 + Math.hypot(x, y) * 4) > 0.3 ? '#d99a6c' : '#f6eadb')), 0, 0.68, 0));
-      parts.push(at(solid(new THREE.TorusGeometry(0.28, 0.1, 4, 10), '#f6eadb'), 0.18, 0.78, 0.4));
-      parts.push(...doorKit(0.43, 0.04, 0.28, 0.36, false));
+      // a logarithmic coil swept in the upright plane (chambers growing to the mouth), cream with brown flame stripes; the mouth pearly
+      const th0 = 0.6, th1 = TAU * 1.55, a = 0.075, b = 0.21;
+      const cen = (t: number) => { const r = a * Math.exp(b * t); return [Math.cos(t) * r, Math.sin(t) * r, r] as const; };
+      parts.push(surf(44, 12, (u, v) => {
+        const t = th0 + u * (th1 - th0);
+        const [cx, cy, r] = cen(t);
+        const rho = 0.5 * r;
+        const nx = Math.cos(t), ny = Math.sin(t), ph = v * TAU;
+        return [cx + nx * Math.cos(ph) * rho, cy + ny * Math.cos(ph) * rho, Math.sin(ph) * rho * 1.15];
+      }, (u, v) => {
+        const t = th0 + u * (th1 - th0);
+        const flame = Math.sin(t * 7 + Math.cos(v * TAU) * 1.3) > 0.25 && u < 0.85 && Math.cos(v * TAU) > -0.2;
+        const c = flame ? mix('#c98a5c', '#b26f45', hash(Math.floor(t * 7), 1)) : mix('#f7ecdf', '#efdcc6', v);
+        return u > 0.97 ? C('#fbe6ee') : c;
+      }, true));
+      const g0 = mergeGeometries(parts.splice(0))!;
+      g0.computeBoundingBox();
+      const bb = g0.boundingBox!;
+      g0.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, 0);
+      g0.scale(1.45 / (bb.max.y - bb.min.y), 1.45 / (bb.max.y - bb.min.y), 1.45 / (bb.max.y - bb.min.y));
+      parts.push(g0);
+      fitDoor(parts, 0.04, 0.28, 0.38, false);
       break;
     }
     case 'turban': {
-      const g = wobble(lathe([[0, 0], [0.72, 0.02], [0.78, 0.3], [0.66, 0.66], [0.42, 0.95], [0.18, 1.12], [0, 1.16]], 10), (a, y) => 0.08 * Math.max(0, Math.sin(a * 8) * Math.sin(y * 10)));
-      parts.push(paint(g, (x, y) => mix('#9cc6a5', '#6fa88c', y * 0.8 + 0.15 * Math.sin(x * 20))));
-      parts.push(...doorKit(0.75, 0.05));
+      // a round turban: rows of knobs winding up, sea green with a cream spiral band and a mother-of-pearl cap
+      parts.push(surf(16, 28, (u, v) => {
+        const R = 0.78 * Math.sqrt(Math.max(0, 1 - Math.pow(u * 0.98, 2.2))) * (u < 0.08 ? 0.9 + u : 1) + 0.02;
+        const w = (((v + u * 3) % 1) + 1) % 1;
+        const knob = 0.09 * Math.pow(Math.max(0, Math.cos(v * TAU * 10)), 4) * Math.pow(Math.max(0, Math.sin(w * TAU)), 2);
+        const r = R * (1 + knob);
+        return [Math.cos(v * TAU) * r, u * 1.2, Math.sin(v * TAU) * r];
+      }, (u, v) => {
+        const w = (((v + u * 3) % 1) + 1) % 1;
+        const c = mix('#a8d2ae', '#6aa58e', smooth(0, 1, Math.sin(w * Math.PI)));
+        if (w > 0.8 && w < 0.92) c.lerp(C('#f5ecd4'), 0.8);
+        if (Math.pow(Math.max(0, Math.cos(v * TAU * 10)), 4) * Math.sin(w * TAU) > 0.6) c.lerp(C('#e8f2d8'), 0.5);
+        return c.lerp(C('#f2e6f4'), smooth(0.9, 1, u));
+      }, true));
+      fitDoor(parts, 0.05, 0.34, 0.48, true, 0.16);
       break;
     }
     case 'cave': {
-      // K-POP (r73 6a): a low coral cave, door under the arch, porthole above, three branch tufts on top
-      const g = wobble(new THREE.SphereGeometry(0.8, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2), (a, y) => 0.08 * Math.sin(a * 7 + y * 12) * Math.sin(y * 8 + 1));
-      g.scale(1.1, 1, 0.9);
-      parts.push(paint(g, (x, y, z) => (Math.sin(x * 17) * Math.sin(z * 15) * Math.cos(y * 13) > 0.3 ? '#f5a7a0' : mix('#f6b09a', '#ee8fa0', y))));
-      for (const [x, z, s, c] of [[-0.45, 0.1, 0.9, '#f7a88a'], [0.35, -0.2, 1.1, '#f08ab0'], [0.05, -0.35, 0.8, '#f9c08a']] as const) {
-        const b = new THREE.CylinderGeometry(0.06, 0.09, 0.5, 5, 1, true);
-        parts.push(at(solid(b, c), x, 0.85, z, 0, 0, 0.3 * x, s));
-        parts.push(at(solid(new THREE.CylinderGeometry(0.04, 0.06, 0.3, 5, 1, true), c), x + 0.12, 1.0, z, 0, 0, -0.8, s));
-      }
-      parts.push(...doorKit(0.72, 0.03, 0.32, 0.42));
+      // K-POP (r73 6a): a low lumpy coral cave with polyp dots, branching coral on top, a rim round the door, a porthole above
+      parts.push(surf(10, 22, (u, v) => {
+        const ph = u * Math.PI / 2, th = v * TAU;
+        const lump = 1 + 0.09 * Math.sin(th * 5 + u * 7) * Math.sin(u * 9 + 1) + 0.05 * Math.sin(th * 11 - u * 13);
+        const r = 0.86 * Math.cos(ph) * lump;
+        return [Math.cos(th) * r * 1.1, Math.sin(ph) * 0.95 * lump, Math.sin(th) * r * 0.92];
+      }, (u, v, p) => {
+        const c = mix('#f7b39f', '#ee8ea6', u + 0.15 * Math.sin(v * 30));
+        if (hash(Math.floor(p.x * 18), Math.floor(p.y * 18), Math.floor(p.z * 18)) > 0.8) c.lerp(C('#ffe2d6'), 0.7);
+        return c;
+      }, true));
+      const branch = (x: number, y: number, z: number, h: number, lean: number, col: string, depth: number) => {
+        parts.push(at(solid(new THREE.CylinderGeometry(0.035 * h, 0.06 * h, h * 0.5, 5, 1, true), col), x + Math.sin(lean) * h * 0.25, y + h * 0.24, z, 0, 0, -lean));
+        parts.push(at(solid(new THREE.SphereGeometry(0.045 * h, 5, 3), col), x + Math.sin(lean) * h * 0.5, y + h * 0.48, z));
+        if (depth > 0)
+          for (const s of [-1, 1]) branch(x + Math.sin(lean) * h * 0.35, y + h * 0.33, z + s * 0.03, h * 0.6, lean + s * 0.7, col, depth - 1);
+      };
+      branch(-0.4, 0.62, -0.05, 0.7, -0.2, '#f6a089', 1);
+      branch(0.32, 0.7, -0.2, 0.8, 0.25, '#ef87b2', 1);
+      branch(0.02, 0.85, -0.32, 0.6, 0.05, '#f9c08a', 1);
+      parts.push(at(paint(new THREE.TorusGeometry(0.24, 0.07, 4, 10, Math.PI), () => '#f9cdb8'), 0, 0.27, 0.74, 0, 0, 0, [1, 1.25, 0.8]));
+      fitDoor(parts, 0.03, 0.32, 0.42, true, 0.14);
       break;
     }
     case 'clam': {
-      // 歌い手 (r73 7b): an upright pearl clam cottage, the door at its base, a porthole, a pearl beside
-      const g = new THREE.SphereGeometry(0.78, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2);
-      g.scale(1, 1.2, 0.6);
-      const p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), rib = 1 + 0.045 * Math.cos(Math.atan2(x, Math.max(0.01, y)) * 12);
-        p.setXYZ(i, x * rib, y, z * rib);
-      }
-      g.computeVertexNormals();
-      parts.push(paint(g, (x, y) => mix('#f8eef0', '#dcc9ef', 0.35 + 0.35 * Math.cos(Math.atan2(x, Math.max(0.01, y)) * 6) + y * 0.2)));
-      parts.push(at(solid(new THREE.SphereGeometry(0.2, 8, 6), '#f6f1ec'), 0.62, 0.2, 0.3));
-      parts.push(...doorKit(0.45, 0.04, 0.3, 0.44));
+      // 歌い手 (r73 7b): an upright pearl clam cottage: a ribbed back valve with a wavy rim (lavender outside, nacre bands inside), a
+      // small front valve as the porch, the door at its base, a porthole, a pearl beside
+      const valve = (u: number, v: number, back: number): [number, number, number] => {
+        const a = (u - 0.5) * 2.7, R = 0.84 * (1 + 0.05 * Math.cos(a * 12) * v);
+        const rr = v * R;
+        return [Math.sin(a) * rr * 1.08, 0.06 + Math.cos(a) * rr * 1.18, back ? -0.18 * Math.sin(Math.PI * v) * Math.cos(a * 0.7) : 0.26 * Math.sin(Math.PI * Math.min(1, v * 1.06) * 0.9) * Math.cos(a * 0.7) + 0.035 * Math.abs(Math.cos(a * 8)) * v];
+      };
+      parts.push(surf(26, 11, (u, v) => valve(u, v, 0), (u, v) => {
+        const a = (u - 0.5) * 2.7;
+        const c = mix('#fbf3f1', '#e7d6f2', 0.5 + 0.5 * Math.cos(a * 4 + v * 3));
+        if (Math.abs(((v * 5 + 0.3 * Math.sin(a * 3)) % 1) - 0.5) < 0.07) c.lerp(C('#f9dbe6'), 0.7);
+        return c.lerp(C('#d9c2ef'), smooth(0.85, 1, v) * 0.6);
+      }));
+      parts.push(flip(surf(16, 6, (u, v) => valve(u, v, 1), (u, v) => mix('#cdb6e6', '#b79fd8', v))));
+      parts.push(at(paint(new THREE.SphereGeometry(0.42, 12, 4, 0, Math.PI * 2, 0, Math.PI / 2), (x, y, z) => mix('#f3e3f5', '#d8c3ec', Math.abs(Math.cos(Math.atan2(x, z) * 6)))), 0, 0, 0.32, 0, 0, 0, [1.25, 0.35, 0.8]));
+      parts.push(at(paint(new THREE.SphereGeometry(0.2, 10, 7), (x, y) => (y > 0.08 && x < 0 ? '#ffffff' : mix('#f7f1ee', '#e2d6dc', 0.5 - y * 2))), 0.68, 0.22, 0.32));
+      fitDoor(parts, 0.13, 0.3, 0.44, true, 0.15);
       break;
     }
     case 'glass': {
-      const g = new THREE.IcosahedronGeometry(0.78, 1).toNonIndexed();
+      // a dome of frosted sea-glass pieces (each face its own pastel, a few paler glints painted as flat shapes), cream grout, a pearl finial
+      const g = new THREE.IcosahedronGeometry(0.8, 2).toNonIndexed();
       const p = g.attributes.position;
       for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) p.setY(i, 0);
-      g.scale(1, 0.95, 1);
+      g.scale(1, 0.92, 1);
       g.computeVertexNormals();
-      const glass = ['#bfe9dc', '#cde3f6', '#e6d6f3', '#c9f0e6', '#f3e0ea', '#d8f2d0'];
-      let face = 0;
-      parts.push(paint(g, () => glass[Math.floor(face++ / 3) % glass.length]));
-      parts.push(...doorKit(0.76, 0.03, 0.3, 0.42));
+      const glass = ['#bfe9dc', '#cde3f6', '#e6d6f3', '#c9f0e6', '#f3e0ea', '#d8f2d0', '#b8e0ea'];
+      const cols: string[] = [];
+      for (let f = 0; f < p.count / 3; f++) cols.push(hash(f, 3) > 0.88 ? '#f6fbfb' : glass[Math.floor(hash(f, 7) * glass.length)]);
+      let k = 0;
+      parts.push(paint(g, () => cols[Math.floor(k++ / 3)]));
+      parts.push(at(solid(new THREE.TorusGeometry(0.8, 0.035, 3, 24), '#f2e8d2'), 0, 0.02, 0, Math.PI / 2));
+      parts.push(at(paint(new THREE.SphereGeometry(0.09, 8, 6), (x, y) => (y > 0.03 ? '#ffffff' : '#efe6ea')), 0, 0.78, 0));
+      fitDoor(parts, 0.03, 0.3, 0.42, true, 0.1);
       break;
     }
   }
   return mergeGeometries(parts.map((x) => (x.index ? x.toNonIndexed() : x)))!;
 }
 
-/** triangles of one landmark (+ its mast), for the perf check */
-export const shellTris = (k: ShellKind) => (shellGeo(k).attributes.position.count + mastGeo(2.1).attributes.position.count) / 3;
-
-/** a driftwood mast (base at y = 0) */
-const mastGeo = (h: number) => {
-  const pole = at(solid(new THREE.CylinderGeometry(0.06, 0.08, h, 5, 1, true), '#9b6a3e'), 0, h / 2, 0);
-  const yard = at(solid(new THREE.CylinderGeometry(0.045, 0.045, 1.5, 5, 1, true), '#9b6a3e'), 0.72, h - 0.12, 0, 0, 0, Math.PI / 2);
-  return mergeGeometries([pole.toNonIndexed(), yard.toNonIndexed()])!;
+/** a driftwood mast (base at y = 0) with its yard and rope lashings */
+const MAST_H = 2.3, YARD_W = 1.6;
+const mastGeo = () => {
+  const wood = (x: number, y: number) => mix('#a3714a', '#8a5c3b', hash(Math.floor(y * 9), Math.floor(x * 9)));
+  const parts = [
+    at(paint(new THREE.CylinderGeometry(0.055, 0.08, MAST_H, 6, 2, true), wood), 0, MAST_H / 2, 0),
+    at(paint(new THREE.CylinderGeometry(0.04, 0.045, YARD_W, 5, 1, true), wood), YARD_W / 2 - 0.05, MAST_H - 0.12, 0, 0, 0, Math.PI / 2),
+    at(paint(new THREE.SphereGeometry(0.07, 5, 4), () => '#9b6a3e'), 0, MAST_H + 0.02, 0),
+    ...lashing(0, MAST_H - 0.2, 0, 0.05),
+    ...lashing(0, 0.5, 0, 0.07),
+  ];
+  return mergeGeometries(parts.map((x) => (x.index ? x.toNonIndexed() : x)))!;
 };
+/** triangles of one landmark (+ its mast), for the perf check */
+export const shellTris = (k: ShellKind) => (shellGeo(k).attributes.position.count + mastGeo().attributes.position.count) / 3;
 
-/** the canvas sail atlas: one cream sail per word (4 x 2 cells), soft brown brush hand */
-function sailAtlas(words: string[]) {
-  const W = 256, H = 160;
-  return canvasTex(W * 4, H * 2, (g) => {
-    g.clearRect(0, 0, W * 4, H * 2);
-    words.forEach((w, i) => {
-      const x0 = (i % 4) * W, y0 = Math.floor(i / 4) * H;
-      g.save();
-      g.translate(x0, y0);
-      // the cloth: a gently sagging cream sheet with a darker hem
+/** the canvas sail atlas: one cloth sail per word (4 x 2 cells): weave, soft vertical folds, a hem, rope ties at the top corners */
+const SAIL_W = 512, SAIL_H = 320;
+function drawSails(g: CanvasRenderingContext2D, words: string[], family: string) {
+  const W = SAIL_W, H = SAIL_H;
+  g.clearRect(0, 0, W * 4, H * 2);
+  words.forEach((w, i) => {
+    const x0 = (i % 4) * W, y0 = Math.floor(i / 4) * H;
+    g.save();
+    g.translate(x0, y0);
+    const cloth = new Path2D();
+    cloth.moveTo(18, 22);
+    cloth.quadraticCurveTo(W / 2, 40, W - 18, 22);
+    cloth.quadraticCurveTo(W - 6, H / 2, W - 30, H - 30);
+    cloth.quadraticCurveTo(W / 2, H - 4, 26, H - 26);
+    cloth.quadraticCurveTo(8, H / 2, 18, 22);
+    g.save();
+    g.clip(cloth);
+    // canvas base: warm cream with soft vertical folds (light / shade bands) and a fine weave
+    const grd = g.createLinearGradient(0, 0, W, 0);
+    for (let k = 0; k <= 6; k++) grd.addColorStop(k / 6, k % 2 ? '#f3e3c2' : '#fdf4df');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    g.globalAlpha = 0.09;
+    g.fillStyle = '#8a6a44';
+    for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1);
+    for (let x = 0; x < W; x += 5) g.fillRect(x, 0, 1, H);
+    // soft folds hanging from the yard: long tapered shade / light strokes, wider toward the free bottom edge
+    const r = (n: number) => { const s = Math.sin((i * 31 + n) * 12.9898) * 43758.5; return s - Math.floor(s); };
+    for (let k = 0; k < 9; k++) {
+      const x = 30 + ((k + 0.5) / 9) * (W - 60) + (r(k) - 0.5) * 20, wd = 8 + r(k + 9) * 16;
+      g.globalAlpha = k % 2 ? 0.22 : 0.3;
+      g.fillStyle = k % 2 ? '#b8956a' : '#fffaf0';
       g.beginPath();
-      g.moveTo(10, 14);
-      g.quadraticCurveTo(W / 2, 24, W - 10, 14);
-      g.lineTo(W - 18, H - 22);
-      g.quadraticCurveTo(W / 2, H - 6, 14, H - 18);
-      g.closePath();
-      g.fillStyle = '#fbf1da';
+      g.moveTo(x - 2, 20);
+      g.quadraticCurveTo(x - wd, H * 0.6, x - wd * 1.4, H);
+      g.lineTo(x + wd * 1.4, H);
+      g.quadraticCurveTo(x + wd, H * 0.6, x + 2, 20);
       g.fill();
-      g.lineWidth = 5;
-      g.strokeStyle = '#8a5a34';
+    }
+    // shade under the yard and along the bottom (the cloth curls)
+    const sh = g.createLinearGradient(0, 0, 0, H);
+    sh.addColorStop(0, 'rgba(150,110,70,0.28)');
+    sh.addColorStop(0.16, 'rgba(150,110,70,0)');
+    sh.addColorStop(0.85, 'rgba(150,110,70,0)');
+    sh.addColorStop(1, 'rgba(150,110,70,0.3)');
+    g.globalAlpha = 1;
+    g.fillStyle = sh;
+    g.fillRect(0, 0, W, H);
+    // hem
+    g.strokeStyle = 'rgba(160,120,80,0.55)';
+    g.lineWidth = 6;
+    g.setLineDash([10, 7]);
+    g.stroke(cloth);
+    g.setLineDash([]);
+    g.restore();
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(122,82,52,0.7)';
+    g.stroke(cloth);
+    // rope ties at the two top corners
+    for (const tx of [26, W - 26]) {
+      g.strokeStyle = '#c8a46a';
+      g.lineWidth = 7;
+      g.beginPath();
+      g.moveTo(tx, 6);
+      g.lineTo(tx, 34);
       g.stroke();
-      g.fillStyle = 'rgba(214,190,150,0.35)';
-      g.fillRect(14, H - 40, W - 32, 12);
-      const fs = w.length > 4 ? 44 : 56;
-      g.font = `700 ${fs}px "Kaisei Decol", "Klee One", "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", sans-serif`;
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillStyle = '#6b4226';
-      g.fillText(w, W / 2, H / 2 + 2, W - 40);
-      g.restore();
-    });
+      g.fillStyle = '#b08a52';
+      g.beginPath();
+      g.arc(tx, 30, 8, 0, Math.PI * 2);
+      g.fill();
+    }
+    // the word: the shared painter and face of the uchiwa words (components/frame/wordPaint.ts: ?textfx= ?textfont=; default Kaisei Decol Bold, owner 12/19), fitted to the cloth
+    let fs = Math.min(150, Math.floor((W - 90) / Math.max(2.2, w.length * 0.95)));
+    g.font = wordFontSpec(fs);
+    while (g.measureText(w).width > W - 80 && fs > 40) g.font = wordFontSpec((fs -= 4));
+    g.save();
+    g.translate(W / 2, H / 2);
+    paintWord(g, [w], fs, () => 8, { ink: '#5b3a22', seed: w.length * 11 + fs });
+    g.restore();
+    g.restore();
   });
 }
 
-export type ReefIslands = { group: THREE.Group; /** the player's spot: near islands get the GLB islet, far ones the mound */ update(fx: number, fz: number): void; dispose(): void };
+/**
+ * the ink as a painted rim instead of a hull (zero extra triangles, no extra draw): where the surface turns away from the eye the
+ * colour goes to the meadow ink's warm brown, a soft-edged band like a brush line. Used on the landmarks, the islets and My Island
+ * gets the same (its hull cost 7k triangles, over the plaza budget next to it).
+ */
+function rimInk(m: THREE.Material, key: string, width = 0.3) {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, rr) => {
+    prev?.call(m, sh, rr);
+    sh.fragmentShader = sh.fragmentShader.replace(
+      '#include <normal_fragment_maps>',
+      `#include <normal_fragment_maps>
+  { float rim = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.20, 0.13), smoothstep(${(1 - width).toFixed(3)}, ${(1 - width * 0.45).toFixed(3)}, rim) * 0.9); }`,
+    );
+  };
+  const k0 = m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey = () => k0() + 'rimink' + key;
+  m.needsUpdate = true;
+}
+
+/**
+ * the wet band: just above the waterline the sand and rock are darker and a little cooler, as wet sand (world height, so it follows the
+ * sink and the bob); paired with the foam ring on the water, the islands read as standing IN the sea
+ */
+function wetBand(m: THREE.Material, key: string) {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, rr) => {
+    prev?.call(m, sh, rr);
+    sh.vertexShader = 'varying float vWY;\n' + sh.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+  { vec4 wp = vec4(transformed, 1.0);
+  #ifdef USE_INSTANCING
+    wp = instanceMatrix * wp;
+  #endif
+    vWY = (modelMatrix * wp).y; }`,
+    );
+    sh.fragmentShader = 'varying float vWY;\n' + sh.fragmentShader.replace(
+      '#include <map_fragment>',
+      '#include <map_fragment>\n  diffuseColor.rgb *= mix(vec3(0.78, 0.84, 0.86), vec3(1.0), smoothstep(0.05, 0.42, vWY));',
+    );
+  };
+  const k0 = m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey = () => k0() + 'wet' + key;
+  m.needsUpdate = true;
+}
+
+/** the waterline foam: a painted ring of broken cream / mint strokes (one canvas, drawn once) */
+function foamTex(): THREE.CanvasTexture {
+  const S = 512, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d')!;
+  const m = S / 2;
+  for (let pass = 0; pass < 3; pass++)
+    for (let i = 0; i < 90; i++) {
+      const a = (i / 90) * Math.PI * 2 + pass * 0.03, r = S * (0.36 + pass * 0.045) + Math.sin(a * 7 + pass) * 6;
+      g.save();
+      g.translate(m + Math.cos(a) * r, m + Math.sin(a) * r);
+      g.rotate(a + Math.PI / 2);
+      g.globalAlpha = pass === 0 ? 0.9 : pass === 1 ? 0.55 : 0.3;
+      g.fillStyle = pass === 1 ? '#d2f4e8' : '#fffaf0';
+      g.beginPath();
+      g.ellipse(0, 0, 14 - pass * 3, 5 - pass, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+export type ReefIslands = {
+  group: THREE.Group;
+  /** the player's spot: near islands get the GLB islet, far ones the mound */
+  update(fx: number, fz: number): void;
+  /** every frame: the sails' flutter, the islands' gentle bob, the waterline foam */
+  tick(dt: number): void;
+  /** the oshi islands' doors in world space (the tap targets: only a door enters, as the oshi trees' doors) */
+  doors: { uid: number; x: number; y: number; z: number; w: number; h: number }[];
+  /** the foam rings at the waterline (outside the bobbing group: the water does not bob) */
+  foam: THREE.Mesh | null;
+  dispose(): void;
+};
 type Keep = <T extends { dispose(): void }>(x: T) => T;
 type LoadGlb = (url: string) => Promise<{ geo: THREE.BufferGeometry; map: THREE.Texture | null } | null>;
+export type ReefLook = {
+  /** the meadow's ink: inverted hulls (extras.hullMaterial / hullOf) */
+  hull?: { material(width: number, key: string): THREE.Material; of(im: THREE.InstancedMesh, width: number, key: string): THREE.InstancedMesh };
+  /** colour-preserving brush detail (extras.loadPaintTex + paintDetail) */
+  paint?: (m: THREE.Material, scale: number, key: string, strength: number) => void;
+  /** the word face family stack (frame/fonts loadWordFont('mercury')) */
+  wordFont?: Promise<string>;
+  /** the meadow's globe bend for flat world-space overlays (look.bend) */
+  bend?: <M extends THREE.Material>(m: M, key?: string) => M;
+};
 
 /**
  * Builds My Island + the 8 oshi islands on the meadow's tree spots (home + ring). The GLBs load async (the procedural landmarks and
- * sails show at once); a missing islet GLB falls back to a procedural sand mound.
+ * sails show at once); until the islet GLB is in, every island uses the sand mound.
+ * Draws for the 8 islands: near islets 1, far mounds 1, landmarks + masts 1, sails 1 = 4 (their ink is the painted rim). My Island: 1.
  */
-export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGlb): ReefIslands {
+export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGlb, look: ReefLook = {}): ReefIslands {
   const group = new THREE.Group();
   group.name = 'reef';
   const home = trees.find((t) => t.kind === 'home');
   const ring = trees.filter((t) => t.kind === 'ring');
-  const ISLET = QN('isletscale', 2.6), TOP = QN('islettop', 0.42), SHELL = QN('shellscale', 2.6), HOME_H = QN('homeh', 11), HOME_YAW = QN('reefyaw', 0);
+  const ISLET = QN('isletscale', 2.6), TOP = QN('islettop', 0.42), SHELL = QN('shellscale', 2.5), HOME_H = QN('homeh', 11);
+  // My Island faces the player (its door toward the plaza's start, owner 12/19); ?reefyaw=0 = the old sideways turn. A little fuller
+  // round the spire (it read flat from the side): ?homefat=1 = the model's own proportions
+  const HOME_YAW = QN('reefyaw', -Math.PI / 2), HOME_FAT = QN('homefat', 1.22);
+  // every island sits IN the water (owner 12/19: they looked afloat): the islet sunk by SINK (its sandy foot under the waterline)
+  const SINK = QN('reefsink', 0.75), ISLET_Y = -0.25 - SINK, LAND_Y = ISLET * TOP - SINK;
+  const INK = look.hull && Q().get('reefink') !== '0';
   const vc = keep(toon({ vertexColors: true }, 'reefvc'));
-  // the landmarks + masts, one merged draw; each faces the plaza's start (+z) a little turned toward the centre line
-  const yawOf = (t: TreeSpot) => Math.atan2(t.x * 0.4, 20);
+  look.paint?.(vc, 2.2, 'reefvc', 0.28);
+  if (INK) rimInk(vc, 'vc', 0.26);
+  // the landmarks + masts, one merged draw; each door faces the plaza's start (where the player comes from)
+  const yawOf = (t: TreeSpot) => Math.atan2(START.x - t.x, START.z - t.z);
+  const place = (t: TreeSpot) => new THREE.Matrix4().compose(new THREE.Vector3(t.x, LAND_Y, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yawOf(t), 0)), new THREE.Vector3(SHELL, SHELL, SHELL));
+  const doors: ReefIslands['doors'] = [];
+  const MAST_X = -1.0, MAST_Z = -0.15;
   const parts: G[] = [];
   ring.forEach((t, i) => {
-    const kind = REEF_SHELLS[i % REEF_SHELLS.length];
-    const y = ISLET * TOP;
-    const g = shellGeo(kind);
-    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(t.x, y, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yawOf(t), 0)), new THREE.Vector3(SHELL, SHELL, SHELL)));
-    parts.push(g);
-    const m = mastGeo(2.1);
-    m.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(t.x, y, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yawOf(t), 0)), new THREE.Vector3(SHELL, SHELL, SHELL)).multiply(new THREE.Matrix4().makeTranslation(-0.95, 0, -0.15)));
-    parts.push(m);
+    parts.push(shellGeo(REEF_SHELLS[i % REEF_SHELLS.length]).applyMatrix4(place(t)));
+    const dp = new THREE.Vector3(0, lastDoor.y, lastDoor.z).applyMatrix4(place(t));
+    doors.push({ uid: t.uid, x: dp.x, y: dp.y, z: dp.z, w: lastDoor.w * SHELL, h: lastDoor.h * SHELL });
+    parts.push(mastGeo().applyMatrix4(place(t).multiply(new THREE.Matrix4().makeTranslation(MAST_X, 0, MAST_Z))));
   });
   if (parts.length) {
-    const lm = new THREE.Mesh(keep(mergeGeometries(parts)!), vc);
+    const geo = keep(mergeGeometries(parts)!);
+    const lm = new THREE.Mesh(geo, vc);
     lm.frustumCulled = false;
     group.add(lm);
   }
-  // the sails: one atlas, one draw (double-sided cloth on the yard)
+  // the sails: one atlas, one draw; cloth (billow, sag, folds in the paint) and a gentle flutter in the vertex shader
   const words = ring.map((t, i) => t.word ?? REEF_WORDS[i % REEF_WORDS.length]);
+  const uTime = { value: 0 };
   if (ring.length) {
-    const atlas = keep(sailAtlas(words));
+    const cv = document.createElement('canvas');
+    cv.width = SAIL_W * 4;
+    cv.height = SAIL_H * 2;
+    const g2 = cv.getContext('2d')!;
+    const fallback = '"Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", sans-serif';
+    drawSails(g2, words, fallback);
+    const atlas = keep(new THREE.CanvasTexture(cv));
+    atlas.colorSpace = THREE.SRGBColorSpace;
+    atlas.anisotropy = 4;
+    // the exact glyphs of the chosen face (unicode-range slices) are in before the words are drawn for good: repaint when they have arrived
+    void ensureWords(words).then(() => {
+      drawSails(g2, words, fallback);
+      atlas.needsUpdate = true;
+    });
+    const SW = YARD_W - 0.15, SH = SW * (SAIL_H / SAIL_W);
     const sg: G[] = ring.map((t, i) => {
-      const g = new THREE.PlaneGeometry(1.4, 0.875, 4, 1);
+      const g = new THREE.PlaneGeometry(SW, SH, 10, 4);
       const uv = g.attributes.uv, p = g.attributes.position;
       const cx = (i % 4) / 4, cy = 1 - Math.floor(i / 4) / 2;
       for (let k = 0; k < uv.count; k++) uv.setXY(k, cx + uv.getX(k) / 4, cy - 0.5 + uv.getY(k) / 2);
-      // a soft billow
-      for (let k = 0; k < p.count; k++) p.setZ(k, 0.08 * Math.sin(((p.getX(k) + 0.7) / 1.4) * Math.PI));
+      // billow (out in the middle, more toward the bottom) and a little sag of the free bottom edge
+      for (let k = 0; k < p.count; k++) {
+        const fx = p.getX(k) / SW + 0.5, fy = 0.5 - p.getY(k) / SH;
+        p.setZ(k, 0.3 * Math.sin(Math.PI * fx) * (0.25 + 0.75 * fy) + 0.05 * Math.sin(fx * Math.PI * 5) * fy);
+        p.setY(k, p.getY(k) - 0.09 * Math.sin(Math.PI * fx) * fy * fy);
+      }
+      // the flutter weight (0 at the yard, 1 at the free bottom corners), in the second uv set's x
+      const wgt = new Float32Array(p.count);
+      for (let k = 0; k < p.count; k++) wgt[k] = 0.5 - p.getY(k) / SH;
+      g.setAttribute('aFlut', new THREE.BufferAttribute(wgt, 1));
       g.computeVertexNormals();
-      g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(t.x, ISLET * TOP, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yawOf(t), 0)), new THREE.Vector3(SHELL, SHELL, SHELL)).multiply(new THREE.Matrix4().makeTranslation(-0.95 + 0.72, 2.1 - 0.12 - 0.5, -0.13)));
+      g.applyMatrix4(place(t).multiply(new THREE.Matrix4().makeTranslation(MAST_X + YARD_W / 2 - 0.02, MAST_H - 0.16 - SH / 2, MAST_Z + 0.06)));
       return g;
     });
-    const sail = new THREE.Mesh(keep(mergeGeometries(sg)!), keep(toon({ map: atlas, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }, 'reefsail')));
+    const sm = keep(toon({ map: atlas, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }, 'reefsail'));
+    const inner = sm.onBeforeCompile;
+    sm.onBeforeCompile = (sh, rr) => {
+      sh.uniforms.uTime = uTime;
+      sh.vertexShader = 'attribute float aFlut;\nuniform float uTime;\n' + sh.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\ntransformed += normal * aFlut * 0.08 * sin(uTime * 2.6 + position.x * 2.1 + position.z * 1.3) + normal * aFlut * aFlut * 0.04 * sin(uTime * 4.1 + position.x * 3.7);',
+      );
+      inner?.call(sm, sh, rr);
+    };
+    const k0 = sm.customProgramCacheKey.bind(sm);
+    sm.customProgramCacheKey = () => k0() + 'flut';
+    const sail = new THREE.Mesh(keep(mergeGeometries(sg)!), sm);
     sail.frustumCulled = false;
     group.add(sail);
   }
-  // the islet bases: the GLB islet instanced (1 draw) for the near islands; a 60-triangle sand mound (1 draw) for the islands farther
-  // than LOD_FAR from the player (and until the GLB arrives). update() re-sorts them a few times a second (with the meadow's tree sort).
-  const LOD_FAR = QN('reeflod', 25);
-  const mats = ring.map((t) => new THREE.Matrix4().compose(new THREE.Vector3(t.x, -0.25, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (t.uid * 2.3) % 6.28, 0)), new THREE.Vector3(ISLET, ISLET, ISLET)));
+  // the islet bases: the GLB islet instanced (1 draw, + its ink) for the near islands; a 60-triangle sand mound (1 draw) for the islands
+  // farther than LOD_FAR from the player (and until the GLB arrives). update() re-sorts them a few times a second (with the tree sort).
+  const LOD_FAR = QN('reeflod', 21);
+  const mats = ring.map((t) => new THREE.Matrix4().compose(new THREE.Vector3(t.x, ISLET_Y, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (t.uid * 2.3) % 6.28, 0)), new THREE.Vector3(ISLET, ISLET, ISLET)));
   const inst = (geo: G, mat: THREE.Material) => {
     const im = new THREE.InstancedMesh(geo, mat, Math.max(1, ring.length));
     im.count = 0;
@@ -328,14 +671,21 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
     if (near) ((near.count = n), (near.instanceMatrix.needsUpdate = true));
   };
   update(0, 1e9);
-  // the painted GLBs: their own colours lifted a little (the toon ramp's dark half and the warm sun turned the pink conch orange)
-  const tex = (m: THREE.Texture | null) => keep(toon({ map: m, color: new THREE.Color(Q().get('reefcol') ?? '#fff0f4'), emissive: new THREE.Color('#ffffff'), emissiveMap: m, emissiveIntensity: QN('reeflift', 0.3) }, 'reefglb'));
+  // the painted GLBs: their own colours lifted a little (the toon ramp's dark half and the warm sun dulled them), the brush detail on top
+  const tex = (m: THREE.Texture | null, key: string) => {
+    const mt = keep(toon({ map: m, color: new THREE.Color(Q().get('reefcol') ?? '#fff0f4'), emissive: new THREE.Color('#ffffff'), emissiveMap: m, emissiveIntensity: QN('reeflift', 0.3) }, key));
+    look.paint?.(mt, 0.6, key, 0.35);
+    wetBand(mt, key);
+    return mt;
+  };
   if (ring.length)
     void loadGlb(ASSET + 'islet.glb').then((got) => {
       if (!got) return;
       keep(got.geo);
       if (got.map) keep(got.map);
-      near = inst(got.geo, tex(got.map));
+      const im = tex(got.map, 'reefislet');
+      if (INK) rimInk(im, 'islet', 0.22);
+      near = inst(got.geo, im);
       update(...last);
     });
   if (home) {
@@ -343,13 +693,44 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
       if (!got) return;
       keep(got.geo);
       if (got.map) keep(got.map);
-      const me = new THREE.Mesh(got.geo, tex(got.map));
-      me.position.set(home.x, -0.3, home.z);
+      const hm = tex(got.map, 'reefhome');
+      if (INK) rimInk(hm, 'home', 0.2);
+      const me = new THREE.Mesh(got.geo, hm);
+      me.position.set(home.x, -0.3 - SINK * 1.2, home.z);
       me.rotation.y = HOME_YAW;
-      me.scale.setScalar(HOME_H);
+      me.scale.set(HOME_H * HOME_FAT, HOME_H, HOME_H * HOME_FAT);
       me.frustumCulled = false;
       group.add(me);
     });
   }
-  return { group, update, dispose() {} };
+  // the foam rings: one flat ring per island at the waterline (8 islets + My Island), one draw; they breathe out and in slowly
+  const foamSpots = [...ring.map((t) => ({ x: t.x, z: t.z, r: ISLET * 1.5 })), ...(home ? [{ x: home.x, z: home.z, r: HOME_H * 0.62 }] : [])];
+  let foam: THREE.Mesh | null = null;
+  if (foamSpots.length) {
+    const fg = mergeGeometries(foamSpots.map((f) => new THREE.PlaneGeometry(f.r * 2, f.r * 2).rotateX(-Math.PI / 2).translate(f.x, 0.06, f.z)))!;
+    const fm = keep(new THREE.MeshBasicMaterial({ map: keep(foamTex()), transparent: true, depthWrite: false }));
+    const prevF = fm.onBeforeCompile;
+    fm.onBeforeCompile = (sh, rr) => {
+      sh.uniforms.uTime = uTime;
+      sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = (vMapUv - 0.5) / (1.0 + 0.04 * sin(uTime * 1.3 + position.x * 0.2)) + 0.5;\n#endif');
+      prevF?.call(fm, sh, rr);
+    };
+    const kf = fm.customProgramCacheKey.bind(fm);
+    fm.customProgramCacheKey = () => kf() + 'foam';
+    foam = new THREE.Mesh(keep(fg), look.bend ? look.bend(fm, 'reeffoam') : fm);
+    foam.frustumCulled = false;
+    foam.renderOrder = 1;
+  }
+  const BOB = Q().get('reefbob') === '0' ? 0 : 0.045;
+  return {
+    group,
+    update,
+    doors,
+    foam,
+    tick(dt) {
+      uTime.value += dt;
+      group.position.y = BOB * Math.sin(uTime.value * 0.9);
+    },
+    dispose() {},
+  };
 }

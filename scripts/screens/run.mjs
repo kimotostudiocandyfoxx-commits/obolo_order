@@ -42,14 +42,18 @@ const SCENES = {
   room: { url: J + '&start=interior', settle: 8000 },
   oshi: { url: J + '&start=oshitree&tree=ramen', settle: 8000 },
   showtime: { url: J + '&start=showtime', settle: 6000, act: async (p) => { for (let i = 0; i < 30; i++) { await p.waitForTimeout(1000); if (await p.locator('[data-testid=show-author]').count()) break; } } },
-  mercury: { url: '/lab/planet/mercury?debug=1', settle: 8000 },
+  mercury: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 12000 },
   // the Mercury plaza without its reef islands (My Island + 8 oshi islands hidden): the 'before' of the perf numbers
-  mercurybare: { url: '/lab/planet/mercury?debug=1&off=home', settle: 8000 },
+  mercurybare: { url: '/lab/planet/mercury?debug=1&hint=off&off=home', settle: 8000 },
+  mercuryhome: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = 0; m.st.z = 12; }); await p.waitForTimeout(4000); } },
+  mercurytap: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 9000, act: tapFriend(false) },
+  mercuryroom: { url: '/lab/planet/mercury?debug=1&start=interior', settle: 8000 },
+  mercuryoshiroom: { url: '/lab/planet/mercury?debug=1&start=oshitree&tree=kpop', settle: 8000 },
   // the Mercury reef from the plaza's south rim (the ring of oshi islands round My Island) and close to two oshi islands
-  mercuryrim: { url: '/lab/planet/mercury?debug=1', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = 0; m.st.z = 36; }); await p.waitForTimeout(4000); } },
-  mercuryoshi: { url: '/lab/planet/mercury?debug=1', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = 23; m.st.z = 19; }); await p.waitForTimeout(4000); } },
-  mercuryoshi2: { url: '/lab/planet/mercury?debug=1', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = -23; m.st.z = 19; }); await p.waitForTimeout(4000); } },
-  mercuryoshi3: { url: '/lab/planet/mercury?debug=1', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = -9.6; m.st.z = -13.5; }); await p.waitForTimeout(4000); } },
+  mercuryrim: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = 0; m.st.z = 36; }); await p.waitForTimeout(4000); } },
+  mercuryoshi: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = 23; m.st.z = 19; }); await p.waitForTimeout(4000); } },
+  mercuryoshi2: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = -23; m.st.z = 19; }); await p.waitForTimeout(4000); } },
+  mercuryoshi3: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = -9.6; m.st.z = -13.5; }); await p.waitForTimeout(4000); } },
 };
 const sceneArg = arg('scenes', Object.keys(SCENES).filter((k) => !k.startsWith('mercury')).join(','));
 const SCENE_IDS = sceneArg.split(',').filter((k) => SCENES[k]);

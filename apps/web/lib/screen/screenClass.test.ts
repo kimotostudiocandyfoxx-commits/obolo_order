@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SCREEN_CLASSES, SCREEN_SIZES, classify, fovFor, tokensFor } from './screenClass';
+import { SCREEN_CLASSES, SCREEN_SIZES, classify, fovFor, tallTreeFraming, tokensFor } from './screenClass';
 
 describe('screen classes', () => {
   it('classifies the standard sizes', () => {
@@ -37,5 +37,16 @@ describe('screen classes', () => {
     expect(fovFor(1)).toBeGreaterThan(38);
     expect(fovFor(16 / 9)).toBe(45);
     expect(fovFor(1.0)).toBeLessThan(fovFor(16 / 9));
+  });
+});
+
+describe('tall My Tree framing', () => {
+  it('leaves the old tree and far views alone, pulls back near a giant', () => {
+    expect(tallTreeFraming(9, 10, 0.46)).toEqual({ distK: 1, lift: 0 });
+    expect(tallTreeFraming(20, 60, 0.46)).toEqual({ distK: 1, lift: 0 });
+    const near = tallTreeFraming(20, 12, 0.46);
+    expect(near.distK).toBeGreaterThan(1.2);
+    expect(near.lift).toBeGreaterThan(1.5);
+    expect(tallTreeFraming(20, 12, 1.78).distK).toBeLessThan(near.distK);
   });
 });

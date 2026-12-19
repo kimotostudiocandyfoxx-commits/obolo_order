@@ -85,3 +85,17 @@ export function tokensFor(w: number, h: number): ScreenTokens {
     fov: (base = 38) => fovFor(w / Math.max(1, h), base),
   };
 }
+
+/**
+ * Framing near a tall My Tree (the growth stages, components/meadow/myTreeGrowth.ts): the camera pulls back a little and looks a touch
+ * higher while the player is near a tree taller than the old one (9 world units), so the door and the lower crown stay in view; the top
+ * of a giant tree may still leave the screen (that is the giant feel). treeH = the tree's world height, dist = the player's distance to
+ * it, aspect = w / h. distK multiplies the camera distance, lift raises the look point (world units: the view tilts up a little).
+ */
+export function tallTreeFraming(treeH: number, dist: number, aspect: number): { distK: number; lift: number } {
+  const tall = Math.max(0, Math.min(1.4, (treeH - 9) / 9));
+  const t = Math.max(0, Math.min(1, (dist - 16) / (52 - 16)));
+  const near = 1 - t * t * (3 - 2 * t);
+  const k = tall * near;
+  return { distK: 1 + 0.3 * k * (aspect <= 0.75 ? 1 : 0.7), lift: 6 * k * (aspect <= 0.75 ? 1 : 0.75) };
+}

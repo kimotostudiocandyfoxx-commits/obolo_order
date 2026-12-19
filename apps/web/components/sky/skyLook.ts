@@ -1,4 +1,4 @@
-import { loadWordFont } from '@/components/frame/fonts';
+import { ensureWords, paintWord, wordFontSpec } from '@/components/frame/wordPaint';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { PAL, canvasTex, lump, plushNormals, shadeUnder } from '@/components/meadow/look';
@@ -113,26 +113,18 @@ export async function makeCardAtlas(fans: string[], tags: string[]) {
   } catch {
     assets = null;
   }
-  // Jupiter's uchiwa face (Yusei Magic subset, theme data in components/frame/themes.ts); characters outside the subset fall back to the rounded stack
-  const FAM = await loadWordFont(planetTheme());
-  await document.fonts?.ready;
-  const font = (n: number) => `800 ${n}px ${FAM}`;
+  // the words: the chosen face (components/frame/wordPaint.ts) with the exact glyphs loaded first, painted by paintWord (?textfx=old|a|b)
+  await ensureWords([...fans, ...tags]);
+  const font = (n: number) => wordFontSpec(n);
   const ids = ['u1', 'u3', 'u4', 'u6'];
   const word = (w: string, cx: number, cy: number, maxW: number, maxH: number, col = '#4a3020') => {
     let fs = Math.round(maxH);
     g.font = font(fs);
     while (g.measureText(w).width > maxW && fs > 14) g.font = font((fs -= 2));
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.lineJoin = 'round';
-    g.lineWidth = Math.max(4, fs * 0.16);
-    g.strokeStyle = 'rgba(255,250,238,0.96)';
-    g.strokeText(w, cx, cy + fs * 0.04);
-    g.lineWidth = Math.max(2, fs * 0.05);
-    g.strokeStyle = col;
-    g.strokeText(w, cx, cy + fs * 0.04);
-    g.fillStyle = col;
-    g.fillText(w, cx, cy + fs * 0.04);
+    g.save();
+    g.translate(cx, cy);
+    paintWord(g, [w], fs, () => fs * 0.04, { ink: col, seed: w.length * 7 + fs });
+    g.restore();
   };
   for (let i = 0; i < fans.length; i++) {
     const ox = (i % ATLAS_COLS) * CELL, oy = Math.floor(i / ATLAS_COLS) * CELL;
