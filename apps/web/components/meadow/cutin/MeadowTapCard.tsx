@@ -39,8 +39,10 @@ type Card = { /** a for-sale work whose wrap has been opened (the mock purchase)
 /** ?keep=auto (default, owner 2026-12-19): the card shows for a short beat, then the work is AUTOMATICALLY kept to Bluena unless the user swipes the card away; ?keep=tap = the old manual keep (tap the card) */
 export const keepModeOf = (search: string): 'auto' | 'tap' => (new URLSearchParams(search).get('keep') === 'tap' ? 'tap' : 'auto');
 /** the glanceable beat before the auto-keep (ms): about 1 s, shorter with reduced motion */
-export const AUTO_KEEP_MS = 1000;
-export const AUTO_KEEP_CALM_MS = 650;
+export const AUTO_KEEP_MS = 3000; // owner 12/19: the tap card shows for 3 s
+export const AUTO_KEEP_CALM_MS = 2000;
+/** a for-sale work's card stays 5 s (never kept or bought by itself: it just closes) */
+export const SALE_CARD_MS = 5000;
 
 const fin = (v: number, d: number) => (Number.isFinite(v) ? v : d);
 const FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN',sans-serif";
@@ -151,8 +153,14 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, min
   const calm = useMemo(() => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, []);
   const saleOf = (c: Card) => c.fx === 'frame' && isForSale(workOfRef.current?.(c.id, c.who)?.price ?? mockPriceOf(workNo(c.id, c.who))) && !c.unwrapped;
   useEffect(() => {
-    if (!autoOn || !card || card.phase !== 'settle' || saleOf(card)) return;
+    if (!autoOn || !card || card.phase !== 'settle') return;
     let t = 0;
+    if (saleOf(card)) {
+      // a for-sale card: 5 s, then it closes on its own (thrown down, not kept, nothing bought); a finger on it holds it
+      const armSale = (ms: number) => { t = window.setTimeout(() => { const c = cardRef.current; if (!c || c.phase !== 'settle' || c.key !== card.key) return; if (downAt.current) return armSale(250); dismiss(0, 1.2, 0, 90); }, ms); };
+      armSale(SALE_CARD_MS);
+      return () => window.clearTimeout(t);
+    }
     const arm = (ms: number) => {
       t = window.setTimeout(() => {
         const c = cardRef.current;
