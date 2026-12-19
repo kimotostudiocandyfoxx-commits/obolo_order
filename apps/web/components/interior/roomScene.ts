@@ -4,7 +4,7 @@ import { MAX_FLOORS } from '@/lib/interior/model';
 import { FLOOR_H, RING_R, frontIndex, layoutFor, slotPose, snapRot, turnTarget, visibleIndices, type Layout } from '@/lib/interior/ring';
 import { C, PROP, canvas, tex, propUv } from './paint';
 import { titleFamily, titleWeight, loadTitleFont } from '@/components/frame/fonts';
-import { kitHole, frameFS, frameGeo, frameVS, frameWingTex, loadFrameArt } from './frameLook';
+import { kitHole, kitFit, kitHoleBg, frameFS, frameGeo, frameVS, frameWingTex, loadFrameArt } from './frameLook';
 import { planetTheme, riderForm } from '@/lib/planet/current';
 import { roomPainters } from './roomTheme';
 import { RICH, daisTex, inkRim, railTex } from './paintBrush';
@@ -256,7 +256,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   const wingT = keep(frameWingTex());
   const uTime = { value: 0 };
   const uShape = { value: 0 };
-  const uArt = { value: 0 }, uRingArt = { value: null as THREE.Texture | null }, uWingArt = { value: null as THREE.Texture | null }, uHole = { value: kitHole() };
+  const uArt = { value: 0 }, uRingArt = { value: null as THREE.Texture | null }, uWingArt = { value: null as THREE.Texture | null }, uHole = { value: kitHole() }, uFit = { value: kitFit() }, uHoleBg = { value: kitHoleBg() };
   loadFrameArt((r, w) => {
     if (gone) return void (r.dispose(), w.dispose());
     keep(r);
@@ -286,7 +286,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     const mat = keep(new THREE.ShaderMaterial({
       vertexShader: frameVS,
       fragmentShader: frameFS,
-      uniforms: { uRot: { value: 0 }, uTime, uY: { value: f * FLOOR_H + FRAME_Y }, uR: { value: RING_R }, uS: { value: 8 }, uStep: { value: Math.PI / 4 }, uWin: { value: 99 }, uAtlas: { value: null }, uHasAtlas: { value: 0 }, uDim: { value: 0 }, uShape, uWiggle, uArt, uRingArt, uWingArt, uHole, uWing: { value: wingT }, uHaze: { value: HAZE_T } },
+      uniforms: { uRot: { value: 0 }, uTime, uY: { value: f * FLOOR_H + FRAME_Y }, uR: { value: RING_R }, uS: { value: 8 }, uStep: { value: Math.PI / 4 }, uWin: { value: 99 }, uAtlas: { value: null }, uHasAtlas: { value: 0 }, uDim: { value: 0 }, uShape, uWiggle, uArt, uRingArt, uWingArt, uHole, uFit, uHoleBg, uWing: { value: wingT }, uHaze: { value: HAZE_T } },
       side: THREE.DoubleSide,
     }));
     mat.alphaToCoverage = true;

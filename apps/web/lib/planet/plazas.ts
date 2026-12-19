@@ -35,7 +35,12 @@ export const PLAZA_NAMES: Record<PlanetId, string> = {
   jupiter: 'マイジュピター', saturn: 'マイサターン', mercury: 'マイマーキュリー', venus: 'マイビーナス',
   pluto: 'マイプルート', mars: 'マイマーズ', uranus: 'マイウラヌス', neptune: 'マイネプチューン',
 };
+/** a user's OWN plaza only (マイ = the speaker's own; owner 12/19) */
 export const plazaNameOf = (planet: string): string => PLAZA_NAMES[planetOf(planet).id];
+/** the planet's short katakana name (ジュピター, マーキュリー ...): the own plaza name without マイ */
+export const planetKanaOf = (planet: string): string => plazaNameOf(planet).replace(/^マイ/, '');
+/** someone else's plaza as a visitor sees it: ＜名前＞の＜惑星名＞ (「ミオのジュピター」; never マイ for another's place, owner 12/19) */
+export const othersPlazaName = (displayName: string, planet: string): string => `${displayName}の${planetKanaOf(planet)}`;
 
 type Base = Omit<UserPlaza, 'planetId' | 'oshiTrees'> & { oshi: Partial<Record<PlanetId, OshiSpot[]>> };
 const s = (pairs: [string, string][]): OshiSpot[] => pairs.map(([categoryId, word]) => ({ categoryId, word }));
@@ -127,4 +132,4 @@ export function canVisit(p: UserPlaza | null): { ok: true } | { ok: false; reaso
   return { ok: true };
 }
 /** the calm note for a locked plaza (no button, fades by itself) */
-export const lockedNote = (p: UserPlaza): string => `${p.displayName}の${plazaNameOf(p.planetId)}は ダチだけ`;
+export const lockedNote = (p: UserPlaza): string => `${othersPlazaName(p.displayName, p.planetId)}は ダチだけ`;

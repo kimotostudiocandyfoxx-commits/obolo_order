@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEGACY_VISIT, PLAZA_NAMES, canVisit, mockPlazaProvider as P, plazaFromSearch, plazaNameOf, plazaPushed } from './plazas';
+import { LEGACY_VISIT, PLAZA_NAMES, canVisit, lockedNote, othersPlazaName, mockPlazaProvider as P, plazaFromSearch, plazaNameOf, plazaPushed } from './plazas';
 import { PLANET_IDS } from './planets';
 import { visitStart, visitStep } from './visit';
 import { friendNameOf } from '@/lib/meadow/cutinWork';
@@ -38,6 +38,10 @@ describe('plaza provider (mock users)', () => {
   it('plaza names: マイ + planet (R-PLANET-06)', () => {
     expect(plazaNameOf('jupiter')).toBe('マイジュピター');
     expect(plazaNameOf('mercury')).toBe('マイマーキュリー');
+    // someone else's: ＜名前＞の＜惑星名＞, never マイ
+    expect(othersPlazaName('ミオ', 'jupiter')).toBe('ミオのジュピター');
+    expect(othersPlazaName('ミオ', 'mercury')).toBe('ミオのマーキュリー');
+    expect(lockedNote(P.get('yuki', 'jupiter')!)).toBe('ユキのジュピターは ダチだけ');
     expect(Object.keys(PLAZA_NAMES).sort()).toEqual([...PLANET_IDS].sort());
   });
   it('?plaza= and the old ?visit= pick a plaza; unknown or me = own', () => {

@@ -196,5 +196,13 @@ const res = { master: inp };
   res.masterTex = d.getRoot().listTextures().map((x) => x.getSize()?.join('x'))[0];
 }
 for (const t of TIERS) res[t.name] = t.wrap ? await wrapTier(t) : await tier(t);
+// the neck line on R (fix (a), e2e 2026-12-19): --eyes eyeY,eyeFrac (the eye measure of the clean front view)
+if (rest.includes('--eyes')) {
+  const [eyeY, eyeFrac] = rest[rest.indexOf('--eyes') + 1].split(',').map(Number);
+  const { execFileSync } = await import('node:child_process');
+  const { neckRule } = await import('./neck.mjs');
+  const qa = JSON.parse(execFileSync(process.execPath, [new URL('../planet-mini/qa_head.mjs', import.meta.url).pathname, join(outDir, 'r.glb')], { encoding: 'utf8' }).trim().split('\n').pop());
+  res.neck = { ...neckRule(qa.neckY, eyeY, eyeFrac), eyeY, eyeFrac };
+}
 res.ms = Date.now() - t0;
 console.log(JSON.stringify(res));
