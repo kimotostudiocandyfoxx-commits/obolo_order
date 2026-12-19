@@ -1,5 +1,6 @@
 'use client';
 
+import { BluenaMark } from '@/components/bluena/BluenaMark';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, loadPushed, pushCategory, savePushed, unpushCategory, MAX_PUSHED, type PushedTree } from '@/lib/trip3d/categoryTrees';
@@ -578,8 +579,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
-        <div data-meadow-pouch style={{ ...round, width: 44 * uiK, height: 44 * uiK, position: 'relative', fontSize: 16 * uiK }}>
-          <Icon k="pouch" size={24 * uiK} />
+        <div data-meadow-pouch style={{ ...round, width: Math.max(56, 44 * uiK), height: Math.max(56, 44 * uiK), position: 'relative', fontSize: 16 * uiK }}>
+          <BluenaMark size={Math.max(56, 44 * uiK) * 0.84} />
           <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20 * uiK, height: 20 * uiK, borderRadius: 99, background: '#f4a98a', color: '#fff', fontSize: 12 * uiK, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{hud.n + pending}</span>
         </div>
         

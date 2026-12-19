@@ -12,6 +12,10 @@ import { DEFAULT_TITLE_FONT, themeOf, type FrameTheme } from './themes';
 const FACES: { family: string; slices: string; weight: string }[] = [
   { family: 'JupiterTitle', slices: 'kaisei', weight: '700' },
   { family: 'JupiterWord', slices: 'yusei', weight: '100 900' },
+  { family: 'JupiterZenMaru', slices: 'zenmaru', weight: '700' },
+  { family: 'JupiterYujiBoku', slices: 'yujiboku', weight: '400' },
+  { family: 'JupiterMochiy', slices: 'mochiy', weight: '400' },
+  { family: 'JupiterKurenaido', slices: 'kurenaido', weight: '400' },
 ];
 export const FRAME_FONT_CSS = FACES.flatMap((f) => FONT_SLICES[f.slices].map((s) => `@font-face{font-family:'${f.family}';src:url(/fonts/slices/${s.file}) format('woff2');font-weight:${f.weight};font-style:normal;unicode-range:${s.range};font-display:swap}`)).join('');
 

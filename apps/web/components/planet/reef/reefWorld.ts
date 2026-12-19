@@ -151,18 +151,32 @@ function doorKit(zf: number, y0: number, w = 0.34, h = 0.5, port = true, py = 0.
   sh.absarc(0, h - w / 2, w / 2, 0, Math.PI, false);
   sh.lineTo(-w / 2, 0);
   const door = new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false, curveSegments: 5 });
-  const frame = new THREE.TorusGeometry(w / 2 + 0.03, 0.035, 4, 8, Math.PI);
+  const frame = new THREE.TorusGeometry(w / 2 + 0.03, 0.05, 5, 12, Math.PI);
+  // R131 (owner: the doors look cheap): a dark ink arch behind the cream frame (the outline), a shadowed recess round the door (it is set INTO the shell) and two iron hinge straps
+  const inkArch = new THREE.TorusGeometry(w / 2 + 0.035, 0.07, 4, 12, Math.PI);
+  const rec = new THREE.Shape();
+  const rw = w + 0.07, rh = h + 0.035;
+  rec.moveTo(-rw / 2, 0);
+  rec.lineTo(rw / 2, 0);
+  rec.lineTo(rw / 2, rh - rw / 2);
+  rec.absarc(0, rh - rw / 2, rw / 2, 0, Math.PI, false);
+  rec.lineTo(-rw / 2, 0);
+  const recess = new THREE.ShapeGeometry(rec, 8);
   const parts = [
     at(paint(door, (x, y) => {
       const plank = Math.abs(((x / w + 0.5) * 3) % 1 - 0.5) > 0.44;
       return plank ? '#7c4b2a' : Math.abs(y - h * 0.3) < 0.02 || Math.abs(y - h * 0.72) < 0.02 ? '#6d4a33' : mix('#b77744', '#a0633a', hash(x * 9, y * 3));
     }), 0, y0, zf - 0.01),
+    at(solid(inkArch, '#5d3b26'), 0, y0 + h - w / 2, zf + 0.012),
+    at(solid(recess, '#4b2f1e'), 0, y0 - 0.005, zf - 0.012),
+    at(solid(new THREE.BoxGeometry(w * 0.4, 0.028, 0.02), '#4a3a34'), -w * 0.27, y0 + h * 0.3, zf + 0.065),
+    at(solid(new THREE.BoxGeometry(w * 0.4, 0.028, 0.02), '#4a3a34'), -w * 0.27, y0 + h * 0.72, zf + 0.065),
     at(solid(frame, '#e9d6b8'), 0, y0 + h - w / 2, zf + 0.02),
     at(solid(new THREE.SphereGeometry(0.03, 5, 4), '#e8c070'), w * 0.28, y0 + h * 0.45, zf + 0.07),
     at(paint(new THREE.CylinderGeometry(w * 0.78, w * 0.85, 0.08, 7, 1, false, 0, Math.PI), (x, y, z) => mix('#efe2c6', '#d9c7a6', hash(x * 7, z * 7))), 0, y0 + 0.04, zf + 0.02, 0, -Math.PI / 2),
   ];
   if (port) {
-    parts.push(at(paint(new THREE.TorusGeometry(0.11, 0.032, 4, 12), () => '#c4893f'), 0, y0 + h + py, zf + 0.01));
+    parts.push(at(paint(new THREE.TorusGeometry(0.11, 0.045, 5, 14), () => '#8a5a2c'), 0, y0 + h + py, zf + 0.01));
     parts.push(at(paint(new THREE.CircleGeometry(0.1, 10), (x, y) => (Math.abs(x) < 0.012 || Math.abs(y) < 0.012 ? '#c4893f' : y > 0.03 && x < -0.01 ? '#a7dfe0' : '#4f9aa6')), 0, y0 + h + py, zf + 0.005));
   }
   return parts;

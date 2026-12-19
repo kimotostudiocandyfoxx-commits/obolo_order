@@ -25,6 +25,7 @@ const RECOLOUR: (number | null)[] = ALL6 ? RECOLOUR_ALL : [null, null, null, nul
 /** where on the trunk's flank the arm leaves (x the trunk radius toward the fan's side): u3's long stem sits further in (client R119) */
 const FLANK = [0.32, 0.3, 0.1, 0.3, 0.32, 0.32];
 const CELL = 512;
+const EDGE_RIM = typeof window === 'undefined' || new URLSearchParams(window.location.search).get('edge') !== 'old';
 /** the screen's safe area for the fans (NDC): off the left / right edges, under the top HUD bar, and out of the top-right HUD column
  *  (minimap, home and map tokens: right ~22% of the width, top ~32% of the height on a phone) */
 const SAFE = { x0: -0.94, x1: 0.9, y1: 0.72, hudX: 0.52, hudY: 0.36 };
@@ -141,6 +142,20 @@ export async function createUchiwaSprites(
     let d: ImageData, rim: ReturnType<typeof rimColour>;
     if (hit) (g.putImageData(hit.d, ox, oy), (d = hit.d), (rim = hit.rim));
     else {
+    // R131 (owner: the fan's ring and the branch that holds it look rough and grainy): a brown rim is grown OUTWARD round the whole silhouette (the art, arm
+    // included), so the edge the GPU cuts is a thick, solid line instead of a thin one that breaks up when the 512 px cell is minified ~4x. ?edge=old skips it.
+    if (EDGE_RIM) {
+      const sil = document.createElement('canvas');
+      sil.width = sil.height = CELL;
+      const sg = sil.getContext('2d')!;
+      sg.drawImage(im, x0 - ox, y0 - oy, dw, dh);
+      sg.globalCompositeOperation = 'source-in';
+      sg.fillStyle = '#5a3a20';
+      sg.fillRect(0, 0, CELL, CELL);
+      const R = CELL * 0.0125;
+      for (let a = 0; a < 24; a++) g.drawImage(sil, ox + Math.cos((a / 24) * Math.PI * 2) * R, oy + Math.sin((a / 24) * Math.PI * 2) * R);
+      for (let a = 0; a < 12; a++) g.drawImage(sil, ox + Math.cos((a / 12) * Math.PI * 2) * R * 0.5, oy + Math.sin((a / 12) * Math.PI * 2) * R * 0.5);
+    }
     g.drawImage(im, x0, y0, dw, dh);
     d = g.getImageData(ox, oy, CELL, CELL);
     rim = rimColour(d.data, CELL, x0 - ox, y0 - oy, dw, dh, a);
@@ -231,7 +246,7 @@ export async function createUchiwaSprites(
   geo.setAttribute('aCell', aCell);
   geo.setAttribute('aArm', aArm);
   geo.setAttribute('aLen', aLen);
-  const mat = keep(bend(new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.45, side: THREE.DoubleSide }), 'ufs'));
+  const mat = keep(bend(new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.45, side: THREE.DoubleSide, alphaToCoverage: EDGE_RIM }), 'ufs'));
   {
     const prev = mat.onBeforeCompile;
     mat.onBeforeCompile = (sh, r) => {
@@ -259,7 +274,7 @@ export async function createUchiwaSprites(
       sh.uniforms.uCut = { value: opts.float ? 0.3 : 99 };
       sh.fragmentShader = 'uniform float uCut;\nuniform vec3 uTrunk;\nvarying float vArmT;\nvarying float vArmLum;\n' + sh.fragmentShader.replace(
         '#include <map_fragment>',
-        `vec4 sampledDiffuseColor = texture2D( map, vMapUv, -0.75 );
+        `vec4 sampledDiffuseColor = texture2D( map, vMapUv, -0.35 );
   diffuseColor *= sampledDiffuseColor;
   // the stretched arm takes the trunk's own on-screen bark colour toward the trunk (a luminance-keeping grade, so the paint strokes and
   // the outline stay, only the hue / chroma become the trunk's), fading back to the art's colour toward the hand
@@ -272,7 +287,7 @@ export async function createUchiwaSprites(
       prev?.call(mat, sh, r);
     };
     const k0 = mat.customProgramCacheKey.bind(mat);
-    mat.customProgramCacheKey = () => k0() + 'ufs3' + ROWS;
+    mat.customProgramCacheKey = () => k0() + 'ufs4' + ROWS;
   }
   const cards = new THREE.InstancedMesh(geo, mat, n);
   cards.frustumCulled = false;

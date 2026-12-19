@@ -1,5 +1,6 @@
 'use client';
 
+import { BluenaMark } from '@/components/bluena/BluenaMark';
 import { useMemo, useState, type ReactNode } from 'react';
 import { brushStroke } from '@/lib/meadow/brushPath';
 
@@ -23,9 +24,10 @@ export function Stroke({ seed, w, h, x = 0, y = 0, fill, opacity = 1, bristles =
 export type GlyphK = 'pouch' | 'door' | 'pin' | 'moon' | 'left' | 'right' | 'edit' | 'up' | 'down' | 'newest' | 'check' | 'undo' | 'circle' | 'square' | 'plus';
 export function Glyph({ k, size = 20 }: { k: GlyphK; size?: number }) {
   const p = { fill: 'none', stroke: INK, strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  // Bluena: the painted cloud-cradle orb (components/bluena/BluenaMark.tsx)
+  if (k === 'pouch') return <BluenaMark size={size * 1.55} />;
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden style={{ flex: 'none' }}>
-      {k === 'pouch' && (<><path {...p} d="M7 9c-2 2-3 5-2 8 1 2 3 3 7 3s6-1 7-3c1-3 0-6-2-8z" fill="#f6c9d6" /><path {...p} d="M8 9h8M9 9l-1-3h8l-1 3" /></>)}
       {k === 'door' && (<><path {...p} d="M6 21V11a6 6 0 0 1 12 0v10z" fill="#e2a66a" /><path {...p} d="M4 21h16" /><circle cx="15" cy="15" r="1.2" fill={INK} /></>)}
       {k === 'pin' && (<><path {...p} d="M9 4h6l-1 5 3 3H7l3-3z" fill="#f59bb4" /><path {...p} d="M12 12v8" /></>)}
       {k === 'moon' && <path {...p} d="M15 4a8 8 0 1 0 5 12A7 7 0 0 1 15 4z" fill="#f4e3a6" />}

@@ -8,21 +8,29 @@ import { ensureGlyphs } from './fonts';
  *                                  a soft paper shading under the word and a very light painted drop shadow
  *                            b   = a + brush: the outline wobbles a little (two slightly offset passes, like an inked line) and the fill has dry-brush breaks
  *                                  (tiny specks of the paper colour punched out of it, denser toward the glyph edges)
- *   ?textfont=yusei | kaisei  yusei = Yusei Magic (JupiterWord), kaisei = Kaisei Decol Bold (JupiterTitle, the face of the frame titles)
+ *   ?textfx=c|d|e|f           R131 (owner: the outline filled the counters of メ カ ペ ン 画 ス ケ ボ ー): the outline lies UNDER the fill and only grows outward a hair, letters tracked 0.04 em.
+ *                             c clean fill   d thin dark line under the fill (faux-bold, counters open; THE DEFAULT)   e cream sticker edge + thin line   f soft translucent brown edge
+ *   ?textfont=yusei | kaisei | zenmaru | yujiboku | mochiy | kurenaido   yusei = Yusei Magic (JupiterWord, default), kaisei = Kaisei Decol Bold (the frame titles),
+ *                             zenmaru = Zen Maru Gothic Bold, yujiboku = Yuji Boku (brush), mochiy = Mochiy Pop One, kurenaido = Zen Kurenaido (all OFL, full JIS slices)
  * Sharpness: every word is rasterized at the size it is shown at x the atlas scale (the atlases are built at 2x the on-screen size of their cells) and
  * the glyph edges are drawn with round joins; no glow, no blur.
  */
-export type TextFx = 'old' | 'a' | 'b';
-export type TextFont = 'yusei' | 'kaisei';
+export type TextFx = 'old' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
+export type TextFont = 'yusei' | 'kaisei' | 'zenmaru' | 'yujiboku' | 'mochiy' | 'kurenaido';
+export const TEXT_FXS: TextFx[] = ['old', 'a', 'b', 'c', 'd', 'e', 'f'];
+export const TEXT_FONTS: TextFont[] = ['yusei', 'kaisei', 'zenmaru', 'yujiboku', 'mochiy', 'kurenaido'];
 /** the shipped default: set by the owner's pick from the comparison sheet */
-export const DEFAULT_TEXTFX: TextFx = 'b';
-export const DEFAULT_TEXTFONT: TextFont = 'kaisei';
+export const DEFAULT_TEXTFX: TextFx = 'd';
+export const DEFAULT_TEXTFONT: TextFont = 'yusei';
 const q = (k: string) => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get(k));
-export const textfxOf = (): TextFx => { const v = q('textfx'); return v === 'old' || v === 'a' || v === 'b' ? v : DEFAULT_TEXTFX; };
-export const textfontOf = (): TextFont => { const v = q('textfont'); return v === 'yusei' || v === 'kaisei' ? v : DEFAULT_TEXTFONT; };
+export const textfxOf = (): TextFx => { const v = q('textfx'); return (TEXT_FXS as string[]).includes(v ?? '') ? (v as TextFx) : DEFAULT_TEXTFX; };
+export const textfontOf = (): TextFont => { const v = q('textfont'); return (TEXT_FONTS as string[]).includes(v ?? '') ? (v as TextFont) : DEFAULT_TEXTFONT; };
 
 const FALLBACK = '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif';
-const FAM: Record<TextFont, { family: string; weight: number }> = { yusei: { family: 'JupiterWord', weight: 800 }, kaisei: { family: 'JupiterTitle', weight: 700 } };
+const FAM: Record<TextFont, { family: string; weight: number }> = {
+  yusei: { family: 'JupiterWord', weight: 800 }, kaisei: { family: 'JupiterTitle', weight: 700 },
+  zenmaru: { family: 'JupiterZenMaru', weight: 700 }, yujiboku: { family: 'JupiterYujiBoku', weight: 400 }, mochiy: { family: 'JupiterMochiy', weight: 400 }, kurenaido: { family: 'JupiterKurenaido', weight: 400 },
+};
 export const wordFontSpec = (px: number, font: TextFont = textfontOf()) => `${FAM[font].weight} ${px}px "${FAM[font].family}", ${FALLBACK}`;
 /** loads the slices these exact words need (both faces when comparing); canvases call it BEFORE measuring / drawing */
 export async function ensureWords(words: string[], font: TextFont = textfontOf()) {
@@ -55,6 +63,24 @@ export function paintWord(g: CanvasRenderingContext2D, lines: string[], fs: numb
     lines.forEach((l, k) => g.strokeText(l, 0, ly(k)));
     g.fillStyle = ink;
     lines.forEach((l, k) => g.fillText(l, 0, ly(k)));
+    g.restore();
+    return;
+  }
+  if (fx === 'c' || fx === 'd' || fx === 'e' || fx === 'f') {
+    // R131 (owner: the outline filled the counters of メ カ ペ ン 画 ス ケ ボ ー): the outline lies UNDER the fill and only grows OUTWARD a hair; letters are tracked a little apart.
+    //  c = clean fill, no stroke      d = thin brown line under the fill      e = cream sticker edge (cream on the cream face = invisible) + thin brown line
+    //  f = soft hand-painted: a translucent brown edge under a slightly warm ink
+    const trk = fs * 0.04;
+    const draw = (fn: (ch: string, x: number, y: number) => void) => lines.forEach((l, k) => {
+      const cs = [...l], ws = cs.map((c) => g.measureText(c).width), tot = ws.reduce((a, b) => a + b, 0) + trk * (cs.length - 1);
+      let x = -tot / 2;
+      cs.forEach((c, j) => { fn(c, x + ws[j] / 2, ly(k)); x += ws[j] + trk; });
+    });
+    if (fx === 'e') { g.strokeStyle = 'rgba(255,250,238,1)'; g.lineWidth = fs * 0.2; draw((c, x, y) => g.strokeText(c, x, y)); }
+    if (fx === 'd' || fx === 'e') { g.strokeStyle = fx === 'd' ? '#4a2c18' : OUTLINE; g.lineWidth = fs * (fx === 'd' ? 0.075 : 0.06); draw((c, x, y) => g.strokeText(c, x, y)); }
+    if (fx === 'f') { g.strokeStyle = 'rgba(122,78,42,0.5)'; g.lineWidth = fs * 0.07; draw((c, x, y) => g.strokeText(c, x, y)); }
+    g.fillStyle = fx === 'f' ? '#4a2c18' : INK;
+    draw((c, x, y) => g.fillText(c, x, y));
     g.restore();
     return;
   }
