@@ -35,7 +35,7 @@ import { Compass, FONT, Icon, INK, PAPER, Phrased, round, stop, token, useHoldSt
  * --> sky ... ; the home token: island -> lift -> home, sky -> autopilot home -> descent -> home.
  * Lab: `?start=sky`, `?start=ramen|kpop|game|cat`, `?debug=1`.
  */
-type Scene = { kind: 'home'; n: number } | { kind: 'sky'; st: SkyState; intro: boolean } | { kind: 'island'; sc: IslandScene; at: string };
+type Scene = { kind: 'home'; n: number; arrive?: boolean } | { kind: 'sky'; st: SkyState; intro: boolean } | { kind: 'island'; sc: IslandScene; at: string };
 
 const PLACE_KEY = 'sky-place-v1';
 
@@ -103,6 +103,10 @@ export function SkyLab() {
   // the gold brush wipe for every scene change (?lift=clouds keeps the painted lift-off clouds, ?wipe=cream the first cream wipe);
   // it holds until the next scene has drawn (waitFor: that scene's kind and the renderer that was there before)
   const liftClouds = q.get('lift') === 'clouds', creamWipe = q.get('wipe') === 'cream';
+  // seamless (owner 12/19: no full-screen ink between the plaza and the sky): the lift-off and the landing pass through painted cloud banks
+  // (LiftClouds: down the screen as you rise, up it as you come down) while the next scene is built behind them; the landing scene opens
+  // with the arrival camera swooping down. ?flyfx=wipe keeps the brush wipes.
+  const seamless = q.get('flyfx') !== 'wipe' && !creamWipe;
   const waitFor = useRef<{ kind: 'sky' | 'meadow'; since: unknown } | null>(null);
   const nextReady = useCallback(() => !waitFor.current || sceneReady(waitFor.current.kind, waitFor.current.since), []);
   const hs = useHudScale();
@@ -166,7 +170,7 @@ export function SkyLab() {
     const f = flowRef.current;
     if (f.mode !== 'descend') return;
     waitFor.current = { kind: 'meadow', since: rendererOf('meadow') };
-    setScene(f.to === 'home' ? { kind: 'home', n: Date.now() } : enterIsland(f.to));
+    setScene(f.to === 'home' ? { kind: 'home', n: Date.now(), arrive: true } : enterIsland(f.to));
     go({ t: 'descendDone' });
   };
 
@@ -282,7 +286,7 @@ export function SkyLab() {
 
   return (
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: FONT }} data-flow={flow.mode} data-scene={scene.kind}>
-      {scene.kind === 'home' && <MeadowLab key={scene.n} onLeave={(dir) => ((exitDir.current = dir), go({ t: 'leaveHome' }))} />}
+      {scene.kind === 'home' && <MeadowLab key={scene.n} arrive={!!scene.arrive && seamless} onLeave={(dir) => ((exitDir.current = dir), go({ t: 'leaveHome' }))} />}
       {scene.kind === 'island' && <IslandLab key={scene.at} sc={scene.sc} ring={ring} setRing={setRing} onLeave={() => go({ t: 'leaveIsland' })} onHome={() => go({ t: 'home' })} flash={flash} member={member} />}
       {scene.kind === 'sky' && (
         <div style={{ position: 'absolute', inset: 0 }} {...skyTouch}>
@@ -324,8 +328,8 @@ export function SkyLab() {
           {map && skySt && <SkyMap me={{ x: skySt.x, z: skySt.z }} speed={speed} discovered={discovered} visited={visited} pushedIslands={pushedIslands} onClose={() => setMap(false)} onFly={(id) => (setMap(false), flyTo(skySt, id), flash(`${word(id)}へ飛ぶよ`))} />}
         </div>
       )}
-      {liftClouds ? <LiftClouds run={liftRun} onCovered={onLiftCovered} onDone={() => go({ t: 'liftDone' })} label={flow.mode === 'lift' && flow.to === 'home' ? 'おうちへ' : 'そらへ'} /> : <SkyWipe run={liftRun} onCovered={onLiftCovered} ready={nextReady} onDone={() => go({ t: 'liftDone' })} />}
-      {creamWipe ? <BrushWipe run={wipeRun} onCovered={onWipeCovered} /> : <SkyWipe run={wipeRun} onCovered={onWipeCovered} ready={nextReady} />}
+      {liftClouds || seamless ? <LiftClouds run={liftRun} onCovered={onLiftCovered} ready={nextReady} onDone={() => go({ t: 'liftDone' })} label={flow.mode === 'lift' && flow.to === 'home' ? homeName : 'そらへ'} /> : <SkyWipe run={liftRun} onCovered={onLiftCovered} ready={nextReady} onDone={() => go({ t: 'liftDone' })} />}
+      {seamless ? <LiftClouds run={wipeRun} dir="up" onCovered={onWipeCovered} ready={nextReady} onDone={() => undefined} label={flow.mode === 'descend' ? word(flow.to) : ''} /> : creamWipe ? <BrushWipe run={wipeRun} onCovered={onWipeCovered} /> : <SkyWipe run={wipeRun} onCovered={onWipeCovered} ready={nextReady} />}
       {toast && <div style={{ ...token, position: 'absolute', top: '42%', left: '50%', transform: `translateX(-50%) scale(${hs})`, fontSize: 13, whiteSpace: 'nowrap', zIndex: 60, background: PAPER }}>{toast}</div>}
     </div>
   );
