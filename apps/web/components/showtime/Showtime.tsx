@@ -1,5 +1,6 @@
 'use client';
 
+import { BluenaMark } from '@/components/bluena/BluenaMark';
 import { useKeyNav } from '@/lib/input/parity';
 import { isForSale, onPurchase, saleVariantOf } from '@/lib/work/sale';
 import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
@@ -521,14 +522,14 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
       )}
       {/* fast sorting: the pouch shows for a moment when a post is kept (+1 and a few brush dabs) */}
       {kick && (
-        <div key={kick.n} data-testid="show-pouch" style={{ position: 'absolute', left: 12, top: 'max(14px, env(safe-area-inset-top))', width: 48, height: 48, pointerEvents: 'none' }}>
-          <style>{THUMB_CSS + '@keyframes st-pp{0%{transform:scale(.7)}40%{transform:scale(1.12)}100%{transform:scale(1)}}@keyframes st-plus1{0%{opacity:0;transform:translateY(6px)}25%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px)}}'}</style>
-          <div style={{ width: 48, height: 48, borderRadius: 99, background: PAPER, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d8c8e0', display: 'grid', placeItems: 'center', animation: 'st-pp .3s ease-out both' }}>
-            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden><path d="M7 9c-2 2-3 5-2 8 1 2 3 3 7 3s6-1 7-3c1-3 0-6-2-8z" fill="#f6c9d6" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" /><path d="M8 9h8M9 9l-1-3h8l-1 3" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <div key={kick.n} data-testid="show-pouch" style={{ position: 'absolute', left: 12, top: 'max(14px, env(safe-area-inset-top))', width: 56, height: 56, pointerEvents: 'none' }}>
+          <style>{THUMB_CSS + '@keyframes st-pp{0%{transform:scale(.7)}40%{transform:scale(1.12)}100%{transform:scale(1)}}@keyframes st-plus1{0%{opacity:0;transform:translateY(6px)}25%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px)}}@media (prefers-reduced-motion: reduce){[data-testid=show-pouch] *{animation:none!important}}'}</style>
+          <div style={{ width: 56, height: 56, borderRadius: 99, background: PAPER, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d8c8e0', display: 'grid', placeItems: 'center', animation: 'st-pp .3s ease-out both' }}>
+            <BluenaMark size={47} />
           </div>
           <span style={{ position: 'absolute', right: -8, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: '#f4a98a', color: '#fff', font: '800 12px system-ui', display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{kick.total}</span>
-          <span style={{ position: 'absolute', left: 52, top: 10, padding: '2px 8px', borderRadius: 99, background: '#f4a98a', color: '#fff', font: '900 14px system-ui', border: `2px solid ${PAPER}`, animation: 'st-plus1 .9s ease-out both' }}>+1</span>
-          <BrushDabs cx={24} cy={24} r={24} n={12} seed={kick.n + 5} />
+          <span style={{ position: 'absolute', left: 60, top: 14, padding: '2px 8px', borderRadius: 99, background: '#f4a98a', color: '#fff', font: '900 14px system-ui', border: `2px solid ${PAPER}`, animation: 'st-plus1 .9s ease-out both' }}>+1</span>
+          <BrushDabs cx={28} cy={28} r={28} n={12} seed={kick.n + 5} />
         </div>
       )}
       {/* a wrapped for-sale post: tapping the picture does nothing; only this chip unwraps it (the mock purchase) */}

@@ -68,7 +68,7 @@ export function ShowtimeCard({ item, cx, cy, d, kept, onKeep, onClose, onSkip }:
   };
   // keyboard / remote: Enter or Space = tap (unwrap / keep), Esc = skip down, arrows = flick that way
   useKeyNav({ onEnter: () => keep(), onEsc: () => phase === 'settle' && skip(0, 80), onDir: (d) => phase === 'settle' && skip(d === 'left' ? -80 : d === 'right' ? 80 : 0, d === 'up' ? -80 : d === 'down' ? 80 : 0) }, phase === 'settle');
-  const pouch = { x: 34, y: 40 };
+  const pouch = { x: 40, y: 42 };
   let tf = 'none', tr = 'transform .55s cubic-bezier(.4,.1,.3,1), opacity .5s';
   if (drag && phase === 'settle') (tf = `translate(${drag.dx}px, ${drag.dy}px) rotate(${drag.dx / 30}deg)`), (tr = 'none');
   if (phase === 'keep') tf = `translate(${pouch.x - cx}px, ${pouch.y - cy}px) scale(.1)`;
