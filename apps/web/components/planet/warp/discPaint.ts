@@ -10,22 +10,16 @@ import { MEMBER_COLORS } from '@/lib/planet/memberColor';
  *   Jupiter わかば: bands + spot · Saturn たまご: ring · Mercury ミント: small cratered ball, sea tint · Venus コーラル: cloudy swirls
  *   Mars さくら: rose with a polar cap · Uranus そら: pale, tilted ring · Neptune るり: swirls + storm spot · Pluto ふじ: heart patch
  *   the Moon: silver with craters.
- * The colour comes from the planet config (`planetColor`, the growth worker's field: a member colour id or a hex) when present, else the
- * owner's mapping below. Drawn once per (planet, size, dim) into a small canvas / data URL (a few KB each, nine of them).
+ * The colour is the planet's `planetColor` (lib/planet/planets.ts, a member colour id; るり = the soft indigo that replaced すな). Drawn once per (planet, size, dim) into a small canvas / data URL (a few KB each, nine of them).
  * Dimmed (not open yet): the same disc washed into the paper colour, a quiet silhouette.
  */
 const cache = new Map<string, string>();
 const INK = '#6b4a2e';
-/** the owner's mapping (12/19); るり = the new soft indigo that replaces すな */
-export const ICON_COLOR: Record<string, string> = {
-  jupiter: MEMBER_COLORS.wakaba.hex, mercury: MEMBER_COLORS.mint.hex, venus: MEMBER_COLORS.coral.hex, mars: MEMBER_COLORS.sakura.hex,
-  saturn: MEMBER_COLORS.tamago.hex, uranus: MEMBER_COLORS.sora.hex, pluto: MEMBER_COLORS.fuji.hex, neptune: '#8E9BE0', moon: '#DADFE8',
-};
-/** the main hue of a destination's icon: planet config `planetColor` (member colour id or hex) first, then the mapping above */
+/** the Moon's silver (it has no member colour) */
+const MOON_SILVER = '#DADFE8';
+/** the main hue of a destination's icon: the planet's member colour (lib/planet/planets.ts planetColor -> memberColor.ts MEMBER_COLORS) */
 export function iconColor(id: WarpDest): string {
-  const pc = isPlanetId(id) ? (PLANETS[id] as { planetColor?: string }).planetColor : undefined;
-  if (pc) return pc.startsWith('#') ? pc : (MEMBER_COLORS as Record<string, { hex: string } | undefined>)[pc]?.hex ?? ICON_COLOR[id];
-  return ICON_COLOR[id];
+  return isPlanetId(id) ? MEMBER_COLORS[PLANETS[id].planetColor].hex : MOON_SILVER;
 }
 const rgb = (h: string) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 /** mix toward white (k > 0) or toward a warm dark (k < 0) */
