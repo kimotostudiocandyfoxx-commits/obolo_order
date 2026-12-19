@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLUSTER, CZ, SPEED, dashTo, distToPath, edgeAt, islandD, keepFriend, gate, inside, startMeadow, stepMeadow, steps } from './world';
+import { CLUSTER, CZ, SPEED, dashTo, distToPath, edgeAt, islandD, keepFriend, gate, inside, startMeadow, stepMeadow, steps, crowdOf } from './world';
 
 const idle = { hold: false, dx: 0, dz: 0, amt: 0 };
 
@@ -75,7 +75,9 @@ describe('meadow world', () => {
     const st = startMeadow([]);
     for (const t of st.trees.filter((x) => x.kind === 'ring')) {
       const mine = st.friends.filter((f) => f.host === t.uid);
-      expect(mine.length).toBe(CLUSTER);
+      // the planet's crowd (PLAZA_CROWD: owner 12/19, fewer at once): one per oshi tree by default
+      expect(mine.length).toBe(crowdOf().perOshi);
+      expect(crowdOf().perOshi).toBeLessThanOrEqual(CLUSTER);
       for (const f of mine) {
         expect(Math.hypot(f.ax - t.x, f.az - t.z)).toBeLessThan(5);
         for (const o of st.trees) if (o !== t) expect(Math.hypot(f.ax - o.x, f.az - o.z)).toBeGreaterThan(Math.hypot(f.ax - t.x, f.az - t.z) + 8);

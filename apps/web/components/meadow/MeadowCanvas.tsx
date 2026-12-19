@@ -19,6 +19,7 @@ import { createIdleFrames } from './idleFrames3d';
 import { createMeadowSofa, showtimeOn } from '@/components/showtime/meadowSofa';
 import { createTreeSeats } from '@/components/showtime/seat';
 import { currentPlanet } from '@/lib/planet/current';
+import { PLAZA_FRIEND_R } from '@/lib/planet/planets';
 import { STANDARD_DPR, fovFor } from '@/lib/screen/screenClass';
 import { setHandle } from '@/lib/debugHandle';
 import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
@@ -723,6 +724,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const KIT_MODE = V2 ? kitModeFrom(qs0.get('friend')) : null;
     const N3 = Math.max(0, Math.min(KIT_MODE ? 48 : 20, Number(qs0.get('friends3d') ?? (KIT_MODE ? 48 : V2 ? 12 : 0)) || 0));
     const FULL_HEADS = Math.min(N3, QP('fullheads', 3));
+    // the friends' draw radius round the player (PlanetConfig.friendRadius / PLAZA_FRIEND_R; ?frad=0 draws everyone, the old plaza)
+    const FR_IN = qs0.has('frad') ? Number(qs0.get('frad')) || 0 : currentPlanet().friendRadius ?? PLAZA_FRIEND_R, FR_OUT = FR_IN + 3;
+    const inR = new Map<number, number>();
     const fv2 = V2 && !KIT_MODE ? createFriendsV2(keep, Math.max(1, N3), atlas.texture) : null;
     // far head cards by yaw (client R116: cards stared at you, then the 3D head popped in sideways): each member's real head rendered at 8
     // yaws from about the game camera's height, so a card shows the head turned the way the friend actually faces
@@ -1152,9 +1156,20 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           nearCache = st.friends.filter((f) => !(f.taken && f.pop >= 1)).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z)).slice(0, N3 + 3);
         }
         const byD = nearCache.filter((f) => !(f.taken && f.pop >= 1)).map((f) => ({ f, d: Math.hypot(f.x - st.x, f.z - st.z) })).sort((a, b) => a.d - b.d).slice(0, N3);
+        // the draw radius (PlanetConfig.friendRadius, owner 12/19): a friend comes in inside FR_IN and leaves past FR_OUT; it rises in from
+        // below (and sinks away) over ~0.45 s with a puff of brush dabs, beyond the radius it is not drawn at all
+        for (const { f, d } of byD) {
+          const was = inR.get(f.id) ?? 0;
+          const want = FR_IN <= 0 || d < FR_IN ? 1 : d > FR_OUT ? 0 : was > 0.001 ? 1 : 0;
+          const k = GROW_CALM ? want : Math.max(0, Math.min(1, was + (want > was ? dt : -dt) * 2.2));
+          if ((was <= 0.001 && k > 0.001) || (was >= 0.999 && k < 0.999 && want === 0)) fx?.ripple(f.x, f.z, f.y - 0.4);
+          inR.set(f.id, k);
+        }
         byD.forEach(({ f, d }, i) => {
+          const kIn = inR.get(f.id) ?? 1;
+          if (kIn <= 0.001) return;
           near3.add(f.id);
-          const sF = FIG * (f.taken ? 1 - f.pop : 1);
+          const sF = FIG * (f.taken ? 1 - f.pop : 1) * (0.35 + 0.65 * kIn);
           if (sF < 0.02) return;
           // turn toward the player when near or picked; otherwise along its little circle
           const a = st.t * f.w + f.ph;
@@ -1175,7 +1190,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           cur += dd * Math.min(1, dt * (picked ? 14 : 5));
           faceOf.set(f.id, cur);
           const wv = f.owner && !GROW_CALM ? Math.max(0, Math.sin(Math.min(1, (st.t % 5.5) / 1.4) * Math.PI * 3)) * (st.t % 5.5 < 1.4 ? 0.32 : 0) : 0;
-          const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - FIG * 0.42 + wv;
+          const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - FIG * 0.42 + wv - (1 - kIn) * (1 - kIn) * 1.6;
           // flap: a calm flutter, quicker when it moves faster or is picked
           const flap = 5 + Math.abs(f.w) * f.rad * 4 + (target ? 2 : 0);
           if (kits) kitList.push({ x: f.x, y, z: f.z, face: cur, s: sF, who: f.who, flap, ph: f.ph, head: i < FULL_HEADS ? 'full' : 'card', kit: kitOf(KIT_MODE!, f.id), accent: accentOf(f.host, f.who), id: f.id, d });

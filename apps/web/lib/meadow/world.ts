@@ -6,6 +6,7 @@
  */
 import { CATEGORIES, MAX_PUSHED, type PushedTree } from '../trip3d/categoryTrees';
 import { currentPlanet } from '../planet/current';
+import { PLAZA_CROWD } from '../planet/planets';
 
 export const HOVER_Y = 1.0;
 /** the island's outline radius at angle a (rad; 0 = +x, π/2 = +z): soft lobes and bays, no straight line */
@@ -188,13 +189,22 @@ export function startMeadow(pushed: PushedTree[], selfMini = 2): MeadowState {
   const trees = treeSpots(pushed);
   const st: MeadowState = { t: 0, x: START.x, z: START.z, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, preview: null, speedMul: 1, seq: 0 };
   const r = rng(7);
-  // My Tree's own cluster (friends' and oshi posts) and, in the default look, a cluster of 3 butterflies round each oshi tree (its posts)
-  for (let i = 0; i < (BASE_LOOK ? 5 : 6); i++) addFriend(st, 0, r, selfMini);
-  for (const t of trees) if (t.kind === 'cat' || (t.kind === 'ring' && (!BASE_LOOK || t.uid % 2 === 1))) for (let k = 0; k < (BASE_LOOK ? 1 : CLUSTER); k++) addFriend(st, t.uid, r, selfMini);
+  // My Tree's own cluster (friends' and oshi posts) and, in the default look, a cluster round each oshi tree (its posts): the planet's
+  // crowd (PlanetConfig.crowd / PLAZA_CROWD, owner 12/19: fewer at once, a rotating stream; ?crowd=home,perOshi)
+  const crowd = crowdOf();
+  for (let i = 0; i < (BASE_LOOK ? 5 : crowd.home); i++) addFriend(st, 0, r, selfMini);
+  for (const t of trees) if (t.kind === 'cat' || (t.kind === 'ring' && (!BASE_LOOK || t.uid % 2 === 1))) for (let k = 0; k < (BASE_LOOK ? 1 : crowd.perOshi); k++) addFriend(st, t.uid, r, selfMini);
   return st;
 }
-/** butterflies per oshi tree (default look) */
+/** butterflies per oshi tree in the old default look (before the crowd config) */
 export const CLUSTER = 3;
+/** the plaza crowd now: the planet's (or PLAZA_CROWD), lab ?crowd=home,perOshi */
+export function crowdOf(): { home: number; perOshi: number } {
+  const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('crowd') : null;
+  const m = q && /^(\d{1,2}),(\d{1,2})$/.exec(q);
+  if (m) return { home: Math.min(12, +m[1]), perOshi: Math.min(6, +m[2]) };
+  return currentPlanet().crowd ?? PLAZA_CROWD;
+}
 function addFriend(st: MeadowState, host: number, r: () => number, selfMini: number) {
   const t = st.trees.find((x) => x.uid === host)!;
   const tight = !BASE_LOOK;

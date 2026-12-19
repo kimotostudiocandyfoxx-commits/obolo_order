@@ -101,7 +101,10 @@ const smooth = (a: number, b: number, x: number) => THREE.MathUtils.smoothstep(x
  * a parametric surface (nu x nv quads) with smooth normals and per-vertex colour: pos(u, v) and col(u, v, p), u, v in 0..1.
  * `wrap` closes v (a lathe-like ring).
  */
-function surf(nu: number, nv: number, pos: (u: number, v: number) => [number, number, number], col: (u: number, v: number, p: THREE.Vector3) => RGB, wrap = false): G {
+/** the landmarks' surface detail (1 = near; the far LOD builds the same shells at a lower resolution) */
+let SURF_K = 1;
+function surf(nu0: number, nv0: number, pos: (u: number, v: number) => [number, number, number], col: (u: number, v: number, p: THREE.Vector3) => RGB, wrap = false): G {
+  const nu = Math.max(3, Math.round(nu0 * SURF_K)), nv = Math.max(4, Math.round(nv0 * SURF_K));
   const P: number[] = [], K: number[] = [], I: number[] = [];
   const c = new THREE.Color(), v3 = new THREE.Vector3();
   const cols = wrap ? nv : nv + 1;
@@ -665,7 +668,7 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
   group.name = 'reef';
   const home = trees.find((t) => t.kind === 'home');
   const ring = trees.filter((t) => t.kind === 'ring');
-  const ISLET = QN('isletscale', 2.6), TOP = QN('islettop', 0.42), SHELL = QN('shellscale', 2.5), HOME_H = QN('homeh', 11);
+  const ISLET = QN('isletscale', 2.6), TOP = QN('islettop', 0.37), SHELL = QN('shellscale', 2.5), HOME_H = QN('homeh', 11);
   // My Island faces the player (its door toward the plaza's start, owner 12/19); ?reefyaw=0 = the old sideways turn. A little fuller
   // round the spire (it read flat from the side): ?homefat=1 = the model's own proportions
   const HOME_YAW = QN('reefyaw', -Math.PI / 2), HOME_FAT = QN('homefat', 1.22);
@@ -680,19 +683,44 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
   const place = (t: TreeSpot) => new THREE.Matrix4().compose(new THREE.Vector3(t.x, LAND_Y, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yawOf(t), 0)), new THREE.Vector3(SHELL, SHELL, SHELL));
   const doors: ReefIslands['doors'] = [];
   const MAST_X = -1.0, MAST_Z = -0.15;
-  const parts: G[] = [];
+  // each island's landmark twice: near (full) and far (the same shell at ~40 % of the surface resolution, from the plaza's far side its
+  // shape reads the same); the near / far merge is rebuilt only when an island crosses LM_FAR (a few times a minute while moving)
+  const nearParts: G[] = [], farParts: G[] = [];
+  const parts = nearParts;
   ring.forEach((t, i) => {
+    SURF_K = 0.4;
+    farParts.push(shellGeo(REEF_SHELLS[i % REEF_SHELLS.length]).applyMatrix4(place(t)));
+    SURF_K = 1;
     parts.push(shellGeo(REEF_SHELLS[i % REEF_SHELLS.length]).applyMatrix4(place(t)));
+    // the shell sits IN the sand (owner 12/19: some looked afloat): set a little lower, and a low mound of sand heaped round its foot
+    // (set back from the door so the step stays clear), darker wet grains at its edge
+    {
+      const mound = new THREE.SphereGeometry(1, 14, 3, 0, Math.PI * 2, 0, Math.PI / 2);
+      mound.scale(0.95, 0.13, 0.85);
+      parts.push(paint(mound, (x, y, z) => mix('#f1dcb0', '#d9bd8c', Math.max(0, Math.hypot(x / 0.95, z / 0.85) - 0.6) * 2.2 + 0.25 * hash(Math.floor(x * 9), Math.floor(z * 9)) - y * 2)).applyMatrix4(place(t).multiply(new THREE.Matrix4().makeTranslation(0, -0.02, -0.22))));
+    }
     const dp = new THREE.Vector3(0, lastDoor.y, lastDoor.z).applyMatrix4(place(t));
     doors.push({ uid: t.uid, x: dp.x, y: dp.y, z: dp.z, w: lastDoor.w * SHELL, h: lastDoor.h * SHELL });
     parts.push(mastGeo().applyMatrix4(place(t).multiply(new THREE.Matrix4().makeTranslation(MAST_X, 0, MAST_Z))));
   });
-  if (parts.length) {
-    const geo = keep(mergeGeometries(parts)!);
-    const lm = new THREE.Mesh(geo, vc);
-    lm.frustumCulled = false;
-    group.add(lm);
-  }
+  // per island: [near shell, mound, mast] in nearParts (3 each); the far shell in farParts
+  const LM_FAR = QN('reeflmlod', 20);
+  const lm = new THREE.Mesh(new THREE.BufferGeometry(), vc);
+  lm.frustumCulled = false;
+  if (ring.length) group.add(lm);
+  let lmKey = '';
+  const setLandmarkLod = (fx: number, fz: number) => {
+    const far = ring.map((t) => Math.hypot(t.x - fx, t.z - fz) > LM_FAR);
+    const key = far.map((f) => (f ? 1 : 0)).join('');
+    if (key === lmKey || !ring.length) return;
+    lmKey = key;
+    const use: G[] = [];
+    ring.forEach((_, i) => use.push(far[i] ? farParts[i] : nearParts[i * 3], nearParts[i * 3 + 1], nearParts[i * 3 + 2]));
+    const old = lm.geometry;
+    lm.geometry = mergeGeometries(use)!;
+    old.dispose();
+  };
+  setLandmarkLod(0, 1e9);
   // the sails: one atlas, one draw; cloth (billow, sag, folds in the paint) and a gentle flutter in the vertex shader
   const words = ring.map((t, i) => t.word ?? REEF_WORDS[i % REEF_WORDS.length]);
   const uTime = { value: 0 };
@@ -772,6 +800,7 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
   let last: [number, number] = [0, 1e9];
   const update = (fx: number, fz: number) => {
     last = [fx, fz];
+    setLandmarkLod(fx, fz);
     if (!far) return;
     let n = 0, f = 0;
     ring.forEach((t, i) => {
