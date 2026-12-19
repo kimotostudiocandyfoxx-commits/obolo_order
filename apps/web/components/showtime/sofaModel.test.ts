@@ -144,3 +144,20 @@ describe('the modelled clam fits the furniture boxes', () => {
     }
   });
 });
+
+// screen-matrix fix 12/19: the seat / sofa is hit only on its own projected box
+import { inHull, pieceHit } from './seat';
+describe('the furniture hit test', () => {
+  it('point in a projected hull', () => {
+    const sq = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }, { x: 5, y: 5 }];
+    expect(inHull(sq, 5, 5)).toBe(true);
+    expect(inHull(sq, 11, 5)).toBe(false);
+  });
+  it('a box seen from the front (orthographic stand-in): hit inside, miss beside, depth reported', () => {
+    const proj = (x: number, y: number, z: number) => ({ x: x * 10, y: -y * 10 - z * 3, z: 0.5 + z * 0.01 });
+    const at = { x: 0, z: 0, yaw: 0 }, box = { hx: 2, hz: 1, top: 2 };
+    expect(pieceHit(proj, at, box, 0, -10)).not.toBeNull();
+    expect(pieceHit(proj, at, box, 40, -10)).toBeNull();
+    expect(pieceHit(proj, at, box, 0, -10)).toBeCloseTo(0.49, 5);
+  });
+});

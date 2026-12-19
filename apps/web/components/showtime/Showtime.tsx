@@ -28,6 +28,7 @@ import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/fr
 import { useFrameShape } from '@/lib/frame/shape';
 import { planetProvider } from '@/lib/planet/providers';
 import { useScreenClass } from '@/lib/screen/useScreenClass';
+import { tokensFor } from '@/lib/screen/screenClass';
 
 /**
  * SHOWTIME, phase 1 (design/spec/showtime.md "as built"): seated on the sofa next to My Tree, the posts of the people round you play by
@@ -362,7 +363,9 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
   const item = entry?.kind === 'item' ? entry.item : null;
   const fr = frameRadiusFor(size.w, size.h);
   // the controls keep the screen class's tap minimum (TV 72 css px, seen from the sofa across the room); phones and iPads keep their sizes
-  const tk = useScreenClass();
+  // (from the size known at the first render: the hook's first value is the phone's, which a screen check right after the seat-down saw on TV)
+  const tk0 = useScreenClass();
+  const tk = useMemo(() => (new URLSearchParams(window.location.search).has('screen') ? tk0 : tokensFor(size.w, size.h)), [tk0, size.w, size.h]);
   const B = (n: number) => Math.max(n, tk.tapMin);
   const G = (n: number) => Math.round((26 * B(n)) / n);
   // the control row sits under the title plate; where the frame fills the height (TV, wide), it stands as a column at the right edge

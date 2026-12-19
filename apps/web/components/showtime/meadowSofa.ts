@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { blobTex, bend } from '@/components/meadow/look';
 import { SOFA, loadSofaGlb } from './sofaModel';
 import { sofaVariantOf, worldSofa } from './sofaVariants';
-import { seatThemeOf, sofaGeometryFor } from './seat';
+import { SOFA_BOX, pieceHit, seatThemeOf, sofaGeometryFor } from './seat';
 import { CLAM_SOFA_BOX, clamGlbOn, clamGroup, fitClam, loadClam } from './clamModel';
 import { currentPlanet } from '@/lib/planet/current';
 import { showFlags } from '@/lib/showtime/flags';
@@ -67,10 +67,12 @@ export function createMeadowSofa(keep: <T extends { dispose(): void }>(x: T) => 
   return {
     group,
     /** a screen tap on the sofa? (proj: world -> CSS px) */
-    hit(proj: (x: number, y: number, z: number) => { x: number; y: number }, x: number, y: number) {
-      const c = proj(SOFA_SPOT.x, 1.2, SOFA_SPOT.z), top = proj(SOFA_SPOT.x, SOFA.height, SOFA_SPOT.z), bot = proj(SOFA_SPOT.x, 0, SOFA_SPOT.z);
-      const h = Math.abs(bot.y - top.y);
-      return Math.abs(x - c.x) < Math.max(34, h * 0.95) && y > top.y - 12 && y < bot.y + 14;
+    hit(proj: (x: number, y: number, z: number) => { x: number; y: number; z?: number }, x: number, y: number) {
+      return this.hitAt(proj, x, y) != null;
+    },
+    /** a tap on the sofa's own body (its projected box): its depth (NDC z, nearest corner), or null */
+    hitAt(proj: (x: number, y: number, z: number) => { x: number; y: number; z?: number }, x: number, y: number): number | null {
+      return pieceHit(proj, SOFA_SPOT, SOFA_BOX, x, y);
     },
   };
 }

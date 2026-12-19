@@ -1585,16 +1585,28 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         // hit-test priority (owner 12/19): seat (a Showtime seat at an oshi tree, or My Tree's sofa) > butterfly / friend (its frame, then the
         // figure) > oshi door > nothing. The trunk and crown of an oshi tree no longer enter (a near-miss on a butterfly took you in): only the
         // door does. My Tree keeps its whole-tree tap.
-        { const u = seats?.hit(proj, x, y); if (u != null) return { kind: 'seat', uid: u }; }
-        if (sofa?.hit(proj, x, y)) return { kind: 'sofa' };
-        if (idleFrames) for (const fr of idleFrames.frames()) if (Math.hypot(fr.x - x, fr.y - y) < fr.d * 0.5 + 6) return { kind: 'friend', id: fr.id };
-        let best: { kind: 'friend'; id: number } | null = null, bd = 46;
-        for (const f of st.friends) {
-          if (f.taken || (FR_IN > 0 && !friendShown(f.id))) continue;
-          const p = proj(f.x, V2 ? f.y : f.y + 1, f.z);
-          const d = Math.hypot(p.x - x, p.y - y);
-          if (d < bd) (bd = d), (best = { kind: 'friend', id: f.id });
+        // (screen-matrix fix 12/19: the seat / sofa is hit only on its own projected box, and a friend flying IN FRONT of it, nearer the
+        // camera, takes the tap: the seat no longer steals taps meant for a friend standing by it)
+        const seatHit = seats?.hitAt(proj, x, y) ?? null;
+        const sofaZ = sofa?.hitAt(proj, x, y) ?? null;
+        const furn: { pick: { kind: 'seat'; uid: number } | { kind: 'sofa' }; z: number } | null =
+          seatHit && (sofaZ == null || seatHit.z <= sofaZ) ? { pick: { kind: 'seat', uid: seatHit.uid }, z: seatHit.z } : sofaZ != null ? { pick: { kind: 'sofa' }, z: sofaZ } : null;
+        let best: { kind: 'friend'; id: number } | null = null, bz = Infinity;
+        if (idleFrames) for (const fr of idleFrames.frames()) if (Math.hypot(fr.x - x, fr.y - y) < fr.d * 0.5 + 6) {
+          const f = st.friends.find((q) => q.id === fr.id);
+          (best = { kind: 'friend', id: fr.id }), (bz = f ? proj(f.x, f.y + 1, f.z).z : -1);
+          break;
         }
+        if (!best) {
+          let bd = 46;
+          for (const f of st.friends) {
+            if (f.taken || (FR_IN > 0 && !friendShown(f.id))) continue;
+            const p = proj(f.x, V2 ? f.y : f.y + 1, f.z);
+            const d = Math.hypot(p.x - x, p.y - y);
+            if (d < bd) (bd = d), (best = { kind: 'friend', id: f.id }), (bz = p.z);
+          }
+        }
+        if (furn && (!best || furn.z <= bz)) return furn.pick;
         if (best) return best;
         const dh = doorAt(x, y);
         if (dh) return dh.kind === 'home' ? { kind: 'home' } : { kind: 'tree', uid: dh.uid };
@@ -1672,6 +1684,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       get ready() {
         return heroIn;
       },
+      /** lab / screens: is this friend drawn (inside the draw radius and risen in)? A friend not drawn yet cannot be tapped */
+      friendShown: (id: number) => FR_IN <= 0 || friendShown(id),
       /** measuring: render the current frame n times (waiting for the GPU each time); ms per frame, plus the loop's own CPU ms */
       bench(n = 30) {
         const gl = renderer.getContext();
