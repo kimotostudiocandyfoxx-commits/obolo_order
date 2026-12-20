@@ -204,7 +204,7 @@ OPSTORY = [(0.0,'hw2-01-aerial'),(2.40,'hw2-02-car-n'),(4.43,'hw2-04-tracking-n3
   (7.25,'TITLE'),(8.70,'hw2-02-gate-n-arm'),(11.40,'hw2-07-hokkaido'),(13.90,'hw-09-neon-low-arm'),(16.70,'hw-08-neon-crane-arm'),
   (19.50,'hw2-16-party-in-arm'),(22.56,'hw2-19-monday-a-k2'),(23.92,'hw-13-drive'),(25.22,'hw2-14-leap-k'),
   (26.50,'hw-16-run-k'),(27.90,'hw2-26-run3'),(29.70,'hw2-28-run4-k'),
-  (31.90,'hw-24-line-arm'),(34.44,'hw-22-park-arm'),(36.60,'hw2-38-lead-arm'),(38.10,'hw-26-pose-arm'),(39.10,'hw-27-gate-arm')]
+  (31.90,'hw-24-line-arm'),(34.44,'hw2-38-lead-arm'),(36.60,'hw-22-park-arm'),(38.10,'hw-26-pose-arm'),(39.10,'hw-27-gate-arm')]
 # M-R526: cuts placed on the sung words (title on the first "MIKIE DRILL", Hokkaido on the birthplace line, party on "party e GO",
 # Monday on "getsuyoubi", kids' dance on "naku ko mo yokoyure", school gate on "maniatta")
 if os.environ.get('OPSTORY', '1') == '1': OPSHOTS = OPSTORY
