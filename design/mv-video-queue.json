@@ -5945,12 +5945,24 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "C105",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-sit-side6.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman sits calmly at the table with her hook resting on it, a slow quiet breath, golden dust and light shafts drift. Her mouth stays closed and she stays exactly in position. [Camera] very slow push-in. [Restrictions] Realistic restrained acting, no exaggerated reactions; both women's mouths stay closed; both stay exactly in their positions; no text; no cuts; faces never distorted.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "C104",
-  "C103"
+  "C105"
  ]
 }
