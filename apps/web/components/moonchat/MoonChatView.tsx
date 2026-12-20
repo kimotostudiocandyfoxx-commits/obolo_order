@@ -11,7 +11,6 @@ import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailab
 import { micAdvice, type MicFault } from '@/lib/mic/core';
 import { ME, NAMES, OPENING, PICS, buildChatWorld, replyTo, type ChatWorld } from '@/lib/moonchat/world';
 import { speakSeconds } from '@/lib/moonchat/mouth';
-import type { FlapMode } from '@/lib/moonchat/flap';
 import { Composer, composerMetrics, type Layout, type StickerMode } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
@@ -49,9 +48,6 @@ export type MoonChatViewProps = {
   /** lab: 'fake' (a scripted recogniser, text in micScript), 'denied', 'unsupported'; omit = the browser's own */
   mic?: 'fake' | 'denied' | 'unsupported';
   micScript?: string;
-  /** the mouth-flap swap experiment: 'none' (default, closed only) | 'raw' | 'head' and the minimum dwell per picture (ms) */
-  flap?: FlapMode;
-  flapMs?: number;
   /** the friend's first line carries this meta (marks etc.) */
   firstMeta?: Record<string, unknown>;
   effects?: 'normal' | 'reduced';
@@ -466,7 +462,7 @@ export function MoonChatView(p: MoonChatViewProps) {
       {/* the speaker, frontal and big */}
       <div data-tap-figure onClick={() => { if (history) closeHistory(); else if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ position: 'absolute', left: figLeft, bottom: compact ? size.h - figH - (small ? 44 : 70) : size.h * 0.01, width: figW, height: figH, transition: `transform ${cut ? CUTOVER_MS : 650}ms cubic-bezier(.2,.9,.25,1), opacity ${cut ? CUTOVER_MS : 300}ms ease`, transformOrigin: '50% 60%', cursor: 'pointer', ...figStyle }}>
         <div aria-hidden style={{ position: 'absolute', left: '14%', right: '14%', bottom: -figH * 0.01, height: figH * 0.045, borderRadius: '50%', background: '#0b0820', opacity: 0.35 }} />
-        <FlatFigure id={friendId} h={figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} flap={p.flap ?? 'none'} flapMs={p.flapMs} skipMotion={skipN} onMotion={setMotionOn} />
+        <FlatFigure id={friendId} h={figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} />
         {cut && !calm && <CutDabs />}
       </div>
 

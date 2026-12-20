@@ -36,7 +36,7 @@ export const usable = (s: StickerSet | null | undefined): s is StickerSet => !!s
  */
 export type StickerMedia = { kind: 'still' | 'motion'; url: string; /** motion as a frame strip: frame count */ frames?: number; durationMs?: number };
 /** a motion sticker's sprite sheet (WebP, alpha; design/spec/moon-core/MOTION-STICKERS.md, lib/motionsticker/spec.ts): a grid of equal cells played on a canvas */
-export type MotionSheet = { url: string; frames: number; cols: number; cellW: number; cellH: number; durationMs: number; loop: boolean };
+export type MotionSheet = { url: string; frames: number; cols: number; cellW: number; cellH: number; durationMs: number; loop: boolean; /** the poster's frame index (default 0; `still` is that frame as a picture) */ poster?: number };
 export type StickerSlot = {
   id: string;
   /** position in the selector (ascending) */

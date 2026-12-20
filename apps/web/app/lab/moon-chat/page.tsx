@@ -4,7 +4,6 @@ import dynamic from 'next/dynamic';
 import { Suspense, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { labPack } from '@/lib/moonchat/labPack';
-import { parseDwell, parseFlap } from '@/lib/moonchat/flap';
 import { bigPack } from '@/lib/moonchat/stickers';
 
 /**
@@ -19,8 +18,8 @@ import { bigPack } from '@/lib/moonchat/stickers';
  *   ?composer=arc|split   arc (default): stickers on an arc above the big mic; split: a strip above the mic     ?kb=1  keyboard open
  *   ?mic=fake|denied|unsupported  fake = a scripted recogniser (text in ?mictext=) so it works with no microphone; default = the browser's own
  *   ?pack=24              your stickers as a pack of 24 (the selector must scale to 20-30+)     ?twoseg=1  the friend's first line has two stickers (a mark)
- *   ?flap=none|raw|head  mouth-flap swap experiment (closed <-> open picture; default none)   ?flaprate=140  minimum ms per picture   (side by side: /lab/moon-chat-flap)
- *   ?motion=talk|banzai|jump  the friend's first line is sent with that sticker (loops while it is spoken; tap anywhere skips it to the poster)
+ *   (the mouth-flap experiment is NOT part of the chat any more: see /lab/moon-chat-flap)
+ *   ?motion=talk|happy-talk|surprised-talk|banzai|jump  the friend's first line is sent with that sticker (loops while it is spoken; tap anywhere skips it to the poster)
  *   ?chrome=0 hide the lab buttons     ?light=1 light mode     ?sky=gradient
  */
 const MoonChatView = dynamic(() => import('@/components/moonchat/MoonChatView').then((m) => m.MoonChatView), { ssr: false });
@@ -46,8 +45,6 @@ function Lab() {
         micScript={q.get('mictext') ?? undefined}
         firstLine={two ? 'ありがとう。でも、驚いたよ。' : motion ? 'ほら、見て！' : q.get('say') ?? undefined}
         firstMeta={two ? { v: 1, mood: 'joy', slot: 'happy', marks: [{ at: 6, slot: 'surprised' }] } : motion ? { v: 1, mood: 'joy', slot: motion } : undefined}
-        flap={parseFlap(q.get('flap'))}
-        flapMs={parseDwell(q.get('flaprate'))}
         firstImage={q.get('img') === '1' ? '/art/cover-moon.jpg' : undefined}
         unread={Number(q.get('unread') ?? 0) || 0}
         mouth={q.get('mouth') === 'vector'}

@@ -15,6 +15,8 @@ export interface MotionStickerSlot {
   cellH: number;
   durationMs: number;
   loop: boolean;
+  /** which frame is the poster (shown when idle / reduced effects / loading); default 0. `still` is that frame as a picture */
+  poster?: number;
 }
 export interface StillStickerSlot {
   kind: 'still';
@@ -64,6 +66,12 @@ export function checkMotionSheet(i: MotionSheetInfo): MotionProblem[] {
   if (!(i.bytes > 0 && i.bytes <= L.maxBytes)) bad.push('bytes');
   if (i.sheetW * i.sheetH * 4 > L.maxDecodedBytes) bad.push('decoded-size');
   return bad;
+}
+
+/** the poster's frame index: clamped into the clip; 0 when absent or invalid */
+export function posterFrame(slot: Pick<MotionStickerSlot, 'frames' | 'poster'>): number {
+  const p = slot.poster;
+  return typeof p === 'number' && Number.isInteger(p) && p >= 0 && p < slot.frames ? p : 0;
 }
 
 /** Frame index at time t (ms since start); loops or clamps on the last frame. */

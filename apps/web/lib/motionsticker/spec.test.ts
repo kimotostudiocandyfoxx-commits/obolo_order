@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkMotionSheet, decodedBytes, frameAt, frameRect, MOTION_LIMITS, pickPlaying, type MotionStickerSlot } from './spec';
+import { checkMotionSheet, decodedBytes, frameAt, frameRect, MOTION_LIMITS, pickPlaying, posterFrame, type MotionStickerSlot } from './spec';
 
 const ok: MotionStickerSlot = { kind: 'motion', url: '/s.webp', still: '/s0.webp', frames: 24, cols: 6, cellW: 256, cellH: 384, durationMs: 2000, loop: false };
 const info = (p: Partial<MotionStickerSlot> = {}, bytes = 266_716, sheetW = 1536, sheetH = 1536) => ({ slot: { ...ok, ...p }, bytes, sheetW, sheetH });
@@ -37,5 +37,15 @@ describe('memory + budget', () => {
     const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
     expect([...pickPlaying(ids)]).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
     expect(pickPlaying(ids, 6, true).size).toBe(0);
+  });
+});
+
+describe('posterFrame', () => {
+  it('defaults to 0, accepts a frame inside the clip, ignores a bad index', () => {
+    expect(posterFrame(ok)).toBe(0);
+    expect(posterFrame({ ...ok, poster: 23 })).toBe(23);
+    expect(posterFrame({ ...ok, poster: 24 })).toBe(0);
+    expect(posterFrame({ ...ok, poster: -1 })).toBe(0);
+    expect(posterFrame({ ...ok, poster: 2.5 })).toBe(0);
   });
 });

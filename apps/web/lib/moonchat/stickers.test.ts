@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { labStickerSet } from './labFlapPack';
-import { DEFAULT_TITLES, labPack } from './labPack';
+import { DEFAULT_IDS, SAMPLE_IDS, labPack } from './labPack';
 import { autoStickerId, bigPack, emotionOfId, filledSlots, isSlot, isStickerId, orderedSlots, packOfSet, packUrls, resolveSticker, usablePack, resolveFrame, stickerUrls, usable, type EmotionSlots } from './stickers';
 
 const slots: EmotionSlots = { neutral: 'n.webp', happy: 'h.webp' };
@@ -61,29 +61,42 @@ describe('packs', () => {
   });
 });
 
-describe('the default pack: three motion stickers, no stills', () => {
+describe('the default pack: three calm motion stickers (+ two optional samples), no stills', () => {
   const p = labPack('e01')!;
-  it('three motion stickers in order, each with a poster and a loop sheet within the limits', () => {
-    expect(orderedSlots(p).map((x) => [x.id, x.name, x.kind])).toEqual([['talk', DEFAULT_TITLES.talk, 'motion'], ['banzai', DEFAULT_TITLES.banzai, 'motion'], ['jump', DEFAULT_TITLES.jump, 'motion']]);
+  it('talk, happy-talk, surprised-talk, then the two user-style samples; each has a poster and a loop sheet within the limits', () => {
+    expect(orderedSlots(p).map((x) => [x.id, x.name])).toEqual([['talk', 'ふつうに話す'], ['happy-talk', 'うれしく話す'], ['surprised-talk', 'おどろいて話す'], ['banzai', 'ばんざい（見本）'], ['jump', 'びっくり飛び上がり（見本）']]);
     for (const x of p.slots) {
+      expect(x.kind).toBe('motion');
       expect(x.still.url).toBeTruthy();
       expect(x.motion).toMatchObject({ frames: 24, cols: 6, cellW: 256, cellH: 384, durationMs: 2000, loop: true });
     }
-    expect(packUrls(p)).toHaveLength(3);
+    expect(DEFAULT_IDS).toEqual(['talk', 'happy-talk', 'surprised-talk']);
+    expect(SAMPLE_IDS).toEqual(['banzai', 'jump']);
+    expect(packUrls(p)).toHaveLength(5);
   });
-  it('the text-based auto choice keeps working with the 3: neutral and the rest -> ふつうに話す, happy / laugh -> ばんざい, surprised -> びっくり飛び上がり', () => {
+  it('the samples have a clean standing poster (frame 23) and no emotion; the defaults keep frame 0', () => {
+    const [talk, , , banzai, jump] = orderedSlots(p);
+    expect(talk.motion?.poster).toBeUndefined();
+    expect(banzai.motion?.poster).toBe(23);
+    expect(jump.motion?.poster).toBe(23);
+    expect(banzai.emotion).toBeUndefined();
+    expect(banzai.still.url).toContain('poster');
+  });
+  it('the text-based auto choice: neutral / sad / angry / shy / thinking -> talk, happy / laugh -> happy-talk, surprised -> surprised-talk (the samples are never auto)', () => {
     const pick = (e: Parameters<typeof autoStickerId>[1]) => autoStickerId(p, e);
-    expect([pick('neutral'), pick('sad'), pick('angry'), pick('shy'), pick('thinking')]).toEqual(['talk', 'talk', 'talk', 'talk', 'talk']);
-    expect([pick('happy'), pick('laugh')]).toEqual(['banzai', 'banzai']);
-    expect(pick('surprised')).toBe('jump');
+    expect(['neutral', 'sad', 'angry', 'shy', 'thinking'].map((e) => pick(e as never))).toEqual(['talk', 'talk', 'talk', 'talk', 'talk']);
+    expect([pick('happy'), pick('laugh')]).toEqual(['happy-talk', 'happy-talk']);
+    expect(pick('surprised')).toBe('surprised-talk');
   });
-  it('a receiver whose pack lacks the id answers by the line\'s feeling; a friend with no pack gets the flat chibi (null)', () => {
-    expect(resolveSticker(p, 'mine-17', 'surprised')?.id).toBe('jump');
+  it("a receiver whose pack lacks the sent id answers by the line's feeling; a friend with no pack gets the flat chibi (null); e03 has the 3 real, e07 the temporary 3", () => {
+    expect(resolveSticker(p, 'mine-17', 'surprised')?.id).toBe('surprised-talk');
     expect(resolveSticker(p, 'mine-17')?.id).toBe('talk');
     expect(labPack('e02')).toBeNull();
     expect(resolveSticker(null, 'talk')).toBeNull();
+    expect(labPack('e03')!.slots.map((x) => x.id)).toEqual([...DEFAULT_IDS]);
+    expect(labPack('e07')!.slots.map((x) => x.id)).toEqual([...DEFAULT_IDS]);
   });
-  it('the selector still scales to 30 (the 3 repeated under new ids)', () => {
+  it('the selector still scales to 30', () => {
     expect(bigPack(p, 30).slots).toHaveLength(30);
   });
 });
