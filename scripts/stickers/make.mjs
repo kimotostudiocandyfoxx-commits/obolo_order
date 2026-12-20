@@ -173,7 +173,7 @@ const make = async (ctx, id, kind, e, refs, dir = '', maxTry = 3, mdl = MODEL, c
     const nextEst = n ? costSum / n * YEN : EST;
     if (aborted || spent * YEN + nextEst > CAP) { aborted = true; note(`${id}: not started, cap ¥${CAP} would be exceeded (spent ¥${(spent * YEN).toFixed(2)})`); return null; }
     try {
-      const r = await model(mdl, prompt, refs, seedOf(`${id}:${tr}`), id);
+      const r = await model(mdl, prompt, refs, seedOf(`${id}:${process.env.SEEDSALT || ''}:${tr}`), id);
       spent += r.usd; if (r.usd) { n++; costSum += r.usd; } stats.tries++;
       const png = await sharp(r.buf).resize(W, H, { fit: 'fill' }).png().toBuffer();
       const keyed0 = await keyOut(png);
@@ -230,13 +230,15 @@ if (STAGE === 'probe') {
   }
 } else {
   const jobs = [];
-  for (const f of FRIENDS) for (const e of Object.keys(EXPR)) jobs.push({ f, e });
+  const only = (process.env.JOBS || '').split(',').filter(Boolean); // e.g. e07:thinking,e10:* (empty = all)
+  for (const f of FRIENDS) for (const e of Object.keys(EXPR)) if (!only.length || only.includes(`${f}:${e}`) || only.includes(`${f}:*`)) jobs.push({ f, e });
   let next = 0;
   const worker = async () => {
     while (next < jobs.length && !aborted) {
       const j = jobs[next++]; const c = ctxs[j.f];
       const cr = await make(c, `${j.f}-${j.e}-c`, 'c', j.e, CROP ? [c.flat, c.crop] : [c.flat]);
       if (!cr) continue;
+      if (process.env.CLOSEDONLY === '1') continue; // owner 2026-12-20: no mouth flap, closed stickers only
       c.closedKeyed = cr.keyed;
       const o = await make({ ...c, closedKeyed: cr.keyed }, `${j.f}-${j.e}-o`, 'o', j.e, CROP ? [cr.raw, c.crop] : [cr.raw]);
       if (!o) { stats.flapFallbacks++; note(`${j.f}-${j.e}: no flap (open mouth failed the gate 3 times): closed sticker only`); }
