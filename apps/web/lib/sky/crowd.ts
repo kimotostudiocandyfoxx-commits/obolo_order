@@ -21,13 +21,13 @@ export const ISLAND_COST: Record<'meadow' | 'reef', { base: number; perFig: numb
 
 export const treeCrowdOf = (p: Pick<PlanetConfig, 'treeCrowd'>) => p.treeCrowd ?? TREE_CROWD;
 
-export function islandPeak(style: 'meadow' | 'reef', n: number): number {
-  const c = ISLAND_COST[style];
+export function islandPeak(style: 'meadow' | 'reef' | 'library' | 'dunes', n: number): number {
+  const c = ISLAND_COST[style === 'reef' ? 'reef' : 'meadow'];
   return c.base + c.perFig * n;
 }
 
 /** figures per tree on this planet's islands */
-export function treeTarget(p: Pick<PlanetConfig, 'treeCrowd'> & { world: { style?: 'meadow' | 'reef' } }, search = typeof window !== 'undefined' ? window.location.search : ''): number {
+export function treeTarget(p: Pick<PlanetConfig, 'treeCrowd'> & { world: { style?: 'meadow' | 'reef' | 'library' | 'dunes' } }, search = typeof window !== 'undefined' ? window.location.search : ''): number {
   const q = new URLSearchParams(search).get('treecrowd');
   if (q != null && /^\d$/.test(q)) return Math.min(6, Number(q));
   const c = treeCrowdOf(p);
