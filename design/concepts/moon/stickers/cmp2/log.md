@@ -1,0 +1,8 @@
+- 2026-12-20T10:01:07 v2 stage probe, model runware:400@6, 512x768, cap ¥2, friends e03, head-crop ref true, key present
+- 2026-12-20T10:01:12 e03-neutral-c.runware_400_6_crop: ok try 1 ¥0.161 4.8 s robe 12->2
+- 2026-12-20T10:01:15 e03-laugh-c.runware_400_6_crop: ok try 1 ¥0.161 3.0 s robe 8->1
+- 2026-12-20T10:01:44 e03-neutral-c.runware_400_3_crop: ok try 1 ¥3.889 28.9 s robe 6->1
+- 2026-12-20T10:01:44 e03-laugh-c.runware_400_3_crop: not started, cap ¥2 would be exceeded (spent ¥4.21)
+- 2026-12-20T10:01:44 e03-neutral-c.bfl_flux_3_image_klein_crop: not started, cap ¥2 would be exceeded (spent ¥4.21)
+- 2026-12-20T10:01:44 e03-laugh-c.bfl_flux_3_image_klein_crop: not started, cap ¥2 would be exceeded (spent ¥4.21)
+- 2026-12-20T10:01:44 done: ¥4.21 for 3 pictures; tries 3, rejects 0, errors 0, no-flap 0 (stopped at the cap)
