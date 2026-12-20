@@ -1,0 +1,4 @@
+- 2026-12-20T13:54 bluena_hero: ok openai:gpt-image@2.5-sunburst ¥9.66 (total ¥9.7)
+- 2026-12-20T13:55 bluena_side: ok openai:gpt-image@2.5-sunburst ¥10.96 (total ¥20.6)
+- 2026-12-20T13:55 bluena_back: ok openai:gpt-image@2.5-sunburst ¥10.97 (total ¥31.6)
+- 2026-12-20T13:55 run done: ¥31.6

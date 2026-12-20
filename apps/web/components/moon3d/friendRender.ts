@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createFriendKits, loadHead, type KitDraw } from '@/lib/trip3d/friendKits';
 import { createMoonFriendKits } from '@/lib/trip3d/moonFriendKits';
-import { createMoonWalkKits, type MoonMotion } from '@/lib/trip3d/moonWalk';
+import { createMoonWalkKits, type HeadMode, type MoonMotion } from '@/lib/trip3d/moonWalk';
 import type { FriendSource } from '@/lib/moon3d/friendSource';
 import { KIT_MEMBERS, whoOf } from '@/lib/moon3d/friendSource';
 import { toonRamp } from './paint';
@@ -24,20 +24,24 @@ export type KitFriends = {
   setMotion: (id: number, m: MoonMotion) => void;
   /** 'walk' (loaded) | 'loading' | 'failed' for the standing body; 'n/a' for the other kits */
   bodyKind: () => string;
+  /** heads drawn real / LOD this frame (the walking kit only) */
+  headStats: () => { real: number; lod: number };
   dispose: () => void;
 };
 
-export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16, decorate: <M extends THREE.Material>(m: M, key: string) => M = (m) => m, source: FriendSource = 'jupiterKit', bodyUrl?: string): KitFriends {
+export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16, decorate: <M extends THREE.Material>(m: M, key: string) => M = (m) => m, source: FriendSource = 'jupiterKit', bodyUrl?: string, headOpts?: { heads?: HeadMode; realHeads?: number }): KitFriends {
   const disposables: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T) => { disposables.push(x); return x; };
   const CELL = 256, ROWS = 4;
-  const atlas = keep(new THREE.WebGLRenderTarget(CELL * 4, CELL * ROWS, { samples: 4, colorSpace: THREE.SRGBColorSpace }));
+  // the baked head-card atlas (1024 x 1024, 4x MSAA: ~20 MB of GPU memory) is only built when cards are used: Jupiter's kits and ?heads=bake; the walking friends draw real 3D heads
+  const needBake = source !== 'moonWalk' || headOpts?.heads === 'bake';
+  const atlas = keep(new THREE.WebGLRenderTarget(needBake ? CELL * 4 : 4, needBake ? CELL * ROWS : 4, { samples: needBake ? 4 : 0, colorSpace: THREE.SRGBColorSpace }));
   const o = {
     keep, max, cardTex: atlas.texture, headCell: (who: number) => 8 + (who % KIT_MEMBERS.length), gradientMap: toonRamp(), decorate,
     headScale: 0.5, headMode: 'full' as const, fullHeads: source === 'jupiterKit' ? FULL_HEADS : FULL_HEADS_MOON, form: 'winged' as const, // fullIn / fullOut: the kit's defaults (8 / 9.5 units), as on Jupiter
   };
   // the Moon friend (lib/trip3d/moonFriendKits.ts) takes Jupiter's options and head code as they are; 'standin' = its coded body (what draws before the modelled one has loaded)
-  const kits = source === 'jupiterKit' ? createFriendKits(o) : source === 'moonWalk' ? createMoonWalkKits({ ...o, body: 'glb' }) : createMoonFriendKits({ ...o, body: source === 'standin' ? 'coded' : 'glb', bodyUrl });
+  const kits = source === 'jupiterKit' ? createFriendKits(o) : source === 'moonWalk' ? createMoonWalkKits({ ...o, body: 'glb', heads: headOpts?.heads, realHeads: headOpts?.realHeads, headLodUrls: KIT_MEMBERS.map((id) => `/lab/moon/heads_lod/${id}.glb`) }) : createMoonFriendKits({ ...o, body: source === 'standin' ? 'coded' : 'glb', bodyUrl });
   const walkKit = source === 'moonWalk' ? (kits as ReturnType<typeof createMoonWalkKits>) : null;
   const bakeScene = new THREE.Scene();
   bakeScene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#bfe0a0'), 1.55));
@@ -75,7 +79,7 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16,
     kits.setHeads(parts);
     const clearColor = new THREE.Color(); renderer.getClearColor(clearColor);
     const ca = renderer.getClearAlpha();
-    for (let i = 0; i < KIT_MEMBERS.length; i++) { const h = kits.headMesh(i); if (h) bakeCell(8 + i, h); }
+    if (needBake) for (let i = 0; i < KIT_MEMBERS.length; i++) { const h = kits.headMesh(i); if (h) bakeCell(8 + i, h); }
     renderer.setClearColor(clearColor, ca);
   })().catch((e) => console.warn('moon3d: Jupiter friend kit heads failed', e));
   const FH = source === 'jupiterKit' ? FULL_HEADS : FULL_HEADS_MOON;
@@ -91,6 +95,7 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16,
     tris: () => kits.tris(),
     setMotion: (id, m) => walkKit?.setMotion(id, m),
     bodyKind: () => (walkKit ? walkKit.bodyKind() : 'n/a'),
+    headStats: () => (walkKit ? walkKit.headStats() : { real: 0, lod: 0 }),
     dispose() { gone = true; kits.group.removeFromParent(); for (const d of disposables) d.dispose(); },
   };
 }

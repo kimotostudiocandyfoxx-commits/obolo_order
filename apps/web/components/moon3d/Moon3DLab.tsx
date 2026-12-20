@@ -28,6 +28,7 @@ import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
  *          ?friends=moonWalk (default: the standing Moon body, friends walk on the ground) | moon (the floating Moon body) | jupiter | standin
  *          ?sofa=a|b (default b = final; placeholder = the lathe crescent)  ?floor=1..5|4|4a..4g|quilt (default 4g = quilt = the plain quilt; 4d = the same with stars and moons)  ?crater=a|b|c|none (default none)
  *          ?fscale=1|1.3|1.6|2 (figures and all size-derived numbers x N, camera unchanged)  ?cam=near (with fscale: camera distance / N)
+ *          ?heads=lod (default: all heads are real 3D, the nearest 3 full (2 in light mode), the rest decimated) | bake (Jupiter's baked head cards) | 3d (all full)  ?realheads=N
  *          ?body=3000 (the prepared 3000-triangle body for all figures; default 950)
  *          ?hero=moonBody (default: the standing walk / run Moon body with the player's head; walk / run by the drag) | avatar (the old walking avatar) | moon (the floating body)
  *          ?friends=moonWalk (friends wander on the ground: state machine only, drawn with the floating body until the walking one lands)  ?lift=always (constant brush lift under friends)
@@ -203,6 +204,8 @@ export function Moon3DLab() {
       move: params.get('move') === 'float' ? 'float' : 'walk',
       hero: heroSourceFrom(params.get('hero')),
       fscale: fscaleFrom(params.get('fscale')),
+      heads: params.get('heads') === 'bake' || params.get('heads') === 'cards' ? 'bake' : params.get('heads') === '3d' ? '3d' : 'lod',
+      realHeads: params.get('realheads') != null ? Math.max(0, Number(params.get('realheads')) || 0) : undefined,
       lift: params.get('lift') === 'always' ? 'always' : 'auto',
       onSteer: (s) => onSteerRef.current(s),
       bodyUrl: params.get('body') === '3000' ? '/lab/moon/friend_body_3000.glb' : undefined,
