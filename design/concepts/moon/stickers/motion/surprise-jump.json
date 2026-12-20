@@ -1,0 +1,15 @@
+{
+ "kind": "motion",
+ "url": "/lab/motion-stickers/defaults/surprise-jump.sheet.webp",
+ "still": "/lab/motion-stickers/defaults/surprise-jump.still.webp",
+ "frames": 24,
+ "cols": 6,
+ "cellW": 256,
+ "cellH": 384,
+ "durationMs": 2000,
+ "loop": true,
+ "id": "surprise-jump",
+ "title": "びっくり飛び上がり",
+ "source": "klein 6 key poses + code hold/squash",
+ "cost_yen": 1.9
+}
