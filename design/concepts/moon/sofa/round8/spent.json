@@ -1,0 +1,59 @@
+{
+ "yen": 79.74,
+ "costs": [
+  {
+   "model": "nano-banana-2",
+   "id": "google:4@3",
+   "pic": "n1",
+   "yen": 10.69
+  },
+  {
+   "model": "nano-banana-2",
+   "id": "google:4@3",
+   "pic": "n2",
+   "yen": 10.69
+  },
+  {
+   "model": "nano-banana-2",
+   "id": "google:4@3",
+   "pic": "n3",
+   "yen": 10.69
+  },
+  {
+   "model": "seedream-5-pro",
+   "id": "bytedance:seedream@5.0-pro",
+   "pic": "n1",
+   "yen": 7.46
+  },
+  {
+   "model": "seedream-5-pro",
+   "id": "bytedance:seedream@5.0-pro",
+   "pic": "n2",
+   "yen": 7.46
+  },
+  {
+   "model": "seedream-5-pro",
+   "id": "bytedance:seedream@5.0-pro",
+   "pic": "n3",
+   "yen": 7.46
+  },
+  {
+   "model": "gpt-image-2-5",
+   "id": "openai:gpt-image@2.5-sunburst",
+   "pic": "n1",
+   "yen": 8.42
+  },
+  {
+   "model": "gpt-image-2-5",
+   "id": "openai:gpt-image@2.5-sunburst",
+   "pic": "n2",
+   "yen": 8.43
+  },
+  {
+   "model": "gpt-image-2-5",
+   "id": "openai:gpt-image@2.5-sunburst",
+   "pic": "n3",
+   "yen": 8.44
+  }
+ ]
+}
