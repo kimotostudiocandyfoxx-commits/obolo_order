@@ -1,0 +1,114 @@
+name: Stickers lab (expression + pose variants, material only)
+
+# Owner 2026-12-20: can a cheap image-EDIT model make expression + pose "stickers" of each user's flat 2.7-head chibi? FICTIONAL test people only.
+# DISPATCH ONLY (a push can never start a paid run). scripts/stickers/make.mjs; output design/concepts/moon/stickers/<label>/.
+# stage dry = NO paid call and the key is never read: checks the sparse checkout, the save-to-branch and the upload-artifact path for free.
+# The Runware key comes ONLY from the GitHub secret RUNWARE_API_KEY (never printed).
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'dry (free) | probe (modelSearch + 1 picture per probe model) | run (the sets)'
+        required: true
+        default: 'dry'
+      label:
+        description: 'output folder name under design/concepts/moon/stickers/'
+        required: true
+        default: 'dry'
+      model:
+        description: 'Runware AIR id of the edit model'
+        required: true
+        default: 'runware:400@6'
+      probe_models:
+        description: 'probe only: comma separated AIR ids'
+        required: false
+        default: 'runware:400@6,runware:400@4'
+      size:
+        description: 'WxH (multiples of 16)'
+        required: true
+        default: '512x768'
+      friends:
+        description: 'friend ids'
+        required: true
+        default: 'e01,e03,e07'
+      seed_variants:
+        description: '1 = also a second seed (closed mouth only) for e01'
+        required: true
+        default: '1'
+      max_yen:
+        description: 'abort once this run would exceed this many yen'
+        required: true
+        default: '5'
+      est_yen:
+        description: 'per-picture estimate (yen) used until the first real cost is read'
+        required: true
+        default: '0.8'
+
+concurrency:
+  group: stickers-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            apps/web/public/lab/chibi2d
+            scripts/stickers
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+      - name: Check the checkout (free)
+        run: |
+          ls apps/web/public/lab/chibi2d | head -5; ls scripts/stickers
+          test -f apps/web/public/lab/chibi2d/e01.webp && test -f apps/web/public/lab/chibi2d/e03.webp && test -f apps/web/public/lab/chibi2d/e07.webp
+      - name: Run
+        env:
+          STAGE: ${{ github.event.inputs.stage }}
+          LABEL: ${{ github.event.inputs.label }}
+          MODEL: ${{ github.event.inputs.model }}
+          PROBE_MODELS: ${{ github.event.inputs.probe_models }}
+          SIZE: ${{ github.event.inputs.size }}
+          FRIENDS: ${{ github.event.inputs.friends }}
+          SEEDVARIANTS: ${{ github.event.inputs.seed_variants }}
+          MAX_YEN: ${{ github.event.inputs.max_yen }}
+          EST_YEN: ${{ github.event.inputs.est_yen }}
+          GH_RUNWARE_KEY: ${{ secrets.RUNWARE_API_KEY }}
+        run: |
+          if [ "$STAGE" = "dry" ]; then
+            echo "dry stage: the key is not read"
+          elif [ -z "$GH_RUNWARE_KEY" ]; then
+            echo "::error::GitHub secret RUNWARE_API_KEY is empty or missing"; exit 1
+          else
+            export RUNWARE_API_KEY="$GH_RUNWARE_KEY"; echo "::add-mask::$GH_RUNWARE_KEY"
+          fi
+          unset GH_RUNWARE_KEY
+          export M3D_TOOLS=$PWD/tools
+          node scripts/stickers/make.mjs apps/web/public/lab/chibi2d "design/concepts/moon/stickers/$LABEL"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stickers-${{ github.event.inputs.label }}
+          path: design/concepts/moon/stickers/${{ github.event.inputs.label }}
+          if-no-files-found: error
+      - name: Save to the branch (webp + logs only)
+        if: always()
+        env:
+          LABEL: ${{ github.event.inputs.label }}
+        run: |
+          git config user.name "stickers-lab"
+          git config user.email "stickers-lab@users.noreply.github.com"
+          D="design/concepts/moon/stickers/$LABEL"
+          git add -f "$D"/*/*.webp "$D"/*.jsonl "$D"/*.md "$D"/*.json "$D"/probe/*.txt 2>/dev/null || true
+          git diff --cached --quiet && { echo "nothing to save"; exit 0; }
+          git commit -m "Stickers lab ($LABEL): pictures and logs [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
