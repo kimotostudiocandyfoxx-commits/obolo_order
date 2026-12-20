@@ -1,7 +1,7 @@
 // Raw Tripo GLB -> small flat-colour GLB for the lab: weld, UV-preserving decimation to a triangle target, texture <= 512 px,
 // y-up, longest horizontal axis along x, scaled so that length = --len (avatar heights, 1 unit = 1 avatar height),
 // origin at the centre of the base (x, z centred, lowest point y = 0).
-//   node scripts/moonassets/process.mjs raw.glb out.glb --tris 8000 --len 3 [--tex 512]   env: M3D_TOOLS
+//   node scripts/moonassets/process.mjs raw.glb out.glb --tris 8000 --len 3 [--tex 512] [--yaw180]   env: M3D_TOOLS
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { statSync } from 'node:fs';
@@ -13,6 +13,7 @@ const { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } = req('meshoptimizer
 const sharp = req('sharp');
 const [inp, out, ...rest] = process.argv.slice(2);
 const arg = (k, d) => (rest.includes(`--${k}`) ? Number(rest[rest.indexOf(`--${k}`) + 1]) : d);
+const YAW180 = rest.includes('--yaw180'); // optional: turn 180 deg about y (so the draped-blanket front faces +z like sofa A)
 const TRIS = arg('tris', 8000), LEN = arg('len', 3), TEX = arg('tex', 512);
 await MeshoptSimplifier.ready; await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
@@ -39,8 +40,9 @@ for (const mesh of doc.getRoot().listMeshes()) for (const prim of mesh.listPrimi
     pos.getElement(i, a);
     let x = a[0] - cx, y = a[1] - y0, z = a[2] - cz;
     if (swap) [x, z] = [z, -x];
+    if (YAW180) { x = -x; z = -z; }
     pos.setElement(i, [x * k, y * k, z * k]);
-    if (nor) { nor.getElement(i, a); let nx = a[0], nz = a[2]; if (swap) [nx, nz] = [nz, -nx]; nor.setElement(i, [nx, a[1], nz]); }
+    if (nor) { nor.getElement(i, a); let nx = a[0], nz = a[2]; if (swap) [nx, nz] = [nz, -nx]; if (YAW180) { nx = -nx; nz = -nz; } nor.setElement(i, [nx, a[1], nz]); }
   }
 }
 for (const n of doc.getRoot().listNodes()) { n.setTranslation([0, 0, 0]); n.setRotation([0, 0, 0, 1]); n.setScale([1, 1, 1]); }
