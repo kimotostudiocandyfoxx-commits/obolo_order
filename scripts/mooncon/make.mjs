@@ -1,6 +1,6 @@
 // My Moon plaza concept images (world feel). Gemini (Nano Banana, google:4@1) through Runware only; key from env RUNWARE_API_KEY (GitHub secret), never printed.
 //   node scripts/mooncon/make.mjs <out dir>   env: RUNWARE_API_KEY, M3D_TOOLS (sharp), MAX_YEN (default 40), DRY=1
-import { mkdirSync, writeFileSync, appendFileSync, readFileSync, copyFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, appendFileSync, readFileSync, copyFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 
@@ -136,10 +136,52 @@ const waitFor = async (taskUUID) => {
   throw new Error('timeout');
 };
 
+// ROUND=10 (multi-model): the same 3 patterns on 3 Runware models, 1024x1024, words only, random seeds. Output <OUT>/<short>/.
+if (R10) {
+  const MODELS = [
+    { short: 'nano-banana-2', id: 'google:4@3', est: 12, extra: {} },
+    { short: 'seedream-5-pro', id: 'bytedance:seedream@5.0-pro', est: 9, extra: {} },
+    { short: 'gpt-image-2-5', id: 'openai:gpt-image@2.5-sunburst', est: 12, extra: { settings: { quality: 'high' } } },
+  ];
+  const costs = [];
+  for (const m of MODELS) {
+    mkdirSync(`${OUT}/${m.short}`, { recursive: true });
+    let est = m.est;
+    for (const [id, scene] of SHOTS10) {
+      if (spent + est > CAP) { log(`${m.short}/${id}: skipped, cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)})`); continue; }
+      try {
+        const taskUUID = randomUUID();
+        const j = await api([{ taskType: 'imageInference', taskUUID, model: m.id, positivePrompt: scene, width: 1024, height: 1024, numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true, ...m.extra }]);
+        let d = (j.data ?? []).find((r) => r.taskUUID === taskUUID && r.imageURL);
+        if (!d) d = await waitFor(taskUUID);
+        const yen = (d.cost ?? est / YEN) * YEN; spent += yen; est = Math.max(est, yen);
+        const buf = Buffer.from(await (await fetch(d.imageURL, { signal: AbortSignal.timeout(120_000) })).arrayBuffer());
+        let q = 82, out;
+        do { out = await sharp(buf).resize(1024, 1024, { fit: 'inside' }).webp({ quality: q }).toBuffer(); q -= 8; } while (out.length > 290_000 && q > 30);
+        writeFileSync(`${OUT}/${m.short}/${id}.webp`, out);
+        costs.push({ model: m.short, id: m.id, pic: id, yen: +yen.toFixed(2) });
+        log(`${m.short}/${id}: ok ¥${yen.toFixed(2)} (total ¥${spent.toFixed(1)})`);
+      } catch (e) { log(`${m.short}/${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 900)}`); }
+    }
+  }
+  const T = 384, rows = [];
+  for (const [r, m] of MODELS.entries()) {
+    const mine = SHOTS10.map(([id]) => `${OUT}/${m.short}/${id}.webp`).filter((f) => existsSync(f));
+    if (!mine.length) continue;
+    const ts = await Promise.all(mine.map(async (f, k) => ({ input: await sharp(f).resize(T, T, { fit: 'cover' }).toBuffer(), left: k * T, top: 0 })));
+    await sharp({ create: { width: T * 3, height: T, channels: 3, background: '#fff' } }).composite(ts).webp({ quality: 80 }).toFile(`${OUT}/${m.short}/sheet.webp`);
+    rows.push({ input: await sharp(`${OUT}/${m.short}/sheet.webp`).toBuffer(), left: 0, top: r * T });
+  }
+  if (rows.length) await sharp({ create: { width: T * 3, height: T * MODELS.length, channels: 3, background: '#fff' } }).composite(rows).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
+  writeFileSync(`${OUT}/spent.json`, JSON.stringify({ yen: +spent.toFixed(2), costs }, null, 1));
+  log(`run done: ¥${spent.toFixed(1)}`);
+  process.exit(0);
+}
+
 const done = [];
 let ANCHOR = null;
 const COLS = process.env.ROUND === '2' ? 3 : 3;
-for (const [id, scene] of (process.env.ROUND === '10' ? SHOTS10 : process.env.ROUND === '9' ? SHOTS9 : process.env.ROUND === '8' ? SHOTS8 : process.env.ROUND === '7' ? SHOTS7 : process.env.ROUND === '6' ? SHOTS6 : process.env.ROUND === '5' ? SHOTS5 : process.env.ROUND === '4' ? SHOTS4 : process.env.ROUND === '3' ? SHOTS3 : process.env.ROUND === '2' ? SHOTS2 : SHOTS)) {
+for (const [id, scene] of (process.env.ROUND === '10' ? [] : process.env.ROUND === '9' ? SHOTS9 : process.env.ROUND === '8' ? SHOTS8 : process.env.ROUND === '7' ? SHOTS7 : process.env.ROUND === '6' ? SHOTS6 : process.env.ROUND === '5' ? SHOTS5 : process.env.ROUND === '4' ? SHOTS4 : process.env.ROUND === '3' ? SHOTS3 : process.env.ROUND === '2' ? SHOTS2 : SHOTS)) {
   if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}), stopping`); break; }
   try {
     let buf;
@@ -159,7 +201,7 @@ for (const [id, scene] of (process.env.ROUND === '10' ? SHOTS10 : process.env.RO
     writeFileSync(`${OUT}/${id}.webp`, out); done.push(id);
   } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 250)}`); }
 }
-if (R10) {
+if (false) {
   const tiles = await Promise.all(['n1', 'n2', 'n3'].map(async (i, k) => ({ input: await sharp(`${OUT}/${i}.webp`).resize(672, 384, { fit: 'cover' }).toBuffer(), left: (k % 2) * 672, top: Math.floor(k / 2) * 384 })));
   await sharp({ create: { width: 1344, height: 768, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
 } else if (process.env.ROUND === '9') {
