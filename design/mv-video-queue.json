@@ -5977,29 +5977,29 @@
    "id": "D1r",
    "model": "bytedance:seedance@2.5",
    "always": false,
-   "image": "design/mv-art/out/mikiemv/ac/p1-03-desk-r2.jpg",
-   "lastOnly": true,
+   "image": "design/mv-art/out/mikiemv/ac/p1-03-desk-r2-start.jpg",
    "duration": 4,
    "frameSize": [
     1920,
     1080
    ],
    "draft": true,
-   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the last frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its last-frame design throughout. [Event script] The gap between Souta's desk (left) and Yui's desk (right) is EMPTY at the start. Then a school desk with its chair is slammed down forcefully into that empty gap by the gatling gauntlet coming in from the lower right: it drops fast, lands with a heavy THUD in the exact middle between the two students, the desk body bounces very slightly and settles, a faint puff of dust at its feet. It ends exactly as the last frame: intact desk centered between them, gatling resting on its edge. [Acting] Restrained, realistic reactions: the two students flinch and lean back slightly, eyes wide, never exaggerated; small, fast, believable motion. [Mouths] Everyone keeps their mouths closed. Mikie is only the blazer sleeve, shoulder and the gatling gauntlet (right arm); never her face. [Camera] Locked-off camera with a tiny impact shake at the landing. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes. Exclude cartoonishness, slapstick, screaming, face swaps, changes in clothing, extra people, flicker."
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The gap between Souta's desk (left) and Yui's desk (right) is EMPTY at the start. Then a school desk with its chair is slammed down forcefully into that empty gap by the gatling gauntlet coming in from the lower right: it drops fast, lands with a heavy THUD in the exact middle between the two students, the desk body bounces very slightly and settles, a faint puff of dust at its feet. It ends exactly as the last frame: intact desk centered between them, gatling resting on its edge. [Acting] Restrained, realistic reactions: the two students flinch and lean back slightly, eyes wide, never exaggerated; small, fast, believable motion. [Mouths] Everyone keeps their mouths closed. Mikie is only the blazer sleeve, shoulder and the gatling gauntlet (right arm); never her face. [Camera] Locked-off camera with a tiny impact shake at the landing. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes. Exclude cartoonishness, slapstick, screaming, face swaps, changes in clothing, extra people, flicker.",
+   "last": "design/mv-art/out/mikiemv/ac/p1-03-desk-r2.jpg"
   },
   {
    "id": "D1t",
    "model": "bytedance:seedance@2.5",
    "always": false,
-   "image": "design/mv-art/out/mikiemv/ac/p1-03-desk-top2.jpg",
-   "lastOnly": true,
+   "image": "design/mv-art/out/mikiemv/ac/p1-03-desk-top2-start.jpg",
    "duration": 4,
    "frameSize": [
     1920,
     1080
    ],
    "draft": true,
-   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the last frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its last-frame design throughout. [Event script] Seen from directly above: the floor gap between Souta's desk (left) and Yui's desk (right) is EMPTY at the start. Then a school desk with its chair is slammed down forcefully into that gap by the gatling gauntlet coming from the bottom edge: it drops fast, lands with a heavy THUD in the exact middle between the two students, bounces very slightly and settles, a faint puff of dust. Souta and Yui look at the desk as it lands. It ends exactly as the last frame. [Acting] Restrained, realistic reactions: the two students flinch and lean back slightly, eyes wide, never exaggerated; small, fast, believable motion. [Mouths] Everyone keeps their mouths closed. Mikie is only the blazer sleeve, shoulder and the gatling gauntlet (right arm); never her face. [Camera] Locked-off overhead camera with a tiny impact shake at the landing. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes. Exclude cartoonishness, slapstick, screaming, face swaps, changes in clothing, extra people, flicker."
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Seen from directly above: the floor gap between Souta's desk (left) and Yui's desk (right) is EMPTY at the start. Then a school desk with its chair is slammed down forcefully into that gap by the gatling gauntlet coming from the bottom edge: it drops fast, lands with a heavy THUD in the exact middle between the two students, bounces very slightly and settles, a faint puff of dust. Souta and Yui look at the desk as it lands. It ends exactly as the last frame. [Acting] Restrained, realistic reactions: the two students flinch and lean back slightly, eyes wide, never exaggerated; small, fast, believable motion. [Mouths] Everyone keeps their mouths closed. Mikie is only the blazer sleeve, shoulder and the gatling gauntlet (right arm); never her face. [Camera] Locked-off overhead camera with a tiny impact shake at the landing. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes. Exclude cartoonishness, slapstick, screaming, face swaps, changes in clothing, extra people, flicker.",
+   "last": "design/mv-art/out/mikiemv/ac/p1-03-desk-top2.jpg"
   }
  ],
  "redo": [],
