@@ -12,7 +12,7 @@ import { CHAT, chatPose, eyeYOf, heroGone, spotKitY, stepProgress } from '@/lib/
 import type { Target } from '@/lib/moon3d/tapLogic';
 import { planPath, stepToward, type P2 } from '@/lib/moon3d/walk';
 import { DOME } from '@/lib/moon3d/params';
-import { BATI_H, createBati, createPlayerAvatar, type Avatar } from './avatar';
+import { BATI_H, batiFormFromQuery, createBati, createPlayerAvatar, type Avatar } from './avatar';
 import { createMoonBodyHero, createMoonHero, type MoonBodyHero } from './heroRender';
 import { createLift } from './lift';
 import { MOON_FLOAT as MF } from '@/lib/trip3d/moonFriendKits';
@@ -205,7 +205,8 @@ export function createMoonWorld(o: WorldOpts) {
   })();
   let batiTick: (dt: number) => void = () => {}, batiDispose: () => void = () => {}, batiError: string | null = null;
   batiInner.scale.setScalar(HK * BK);
-  void createBati('jupiter').then((b) => { batiInner.add(b.root); batiReal = b.real; batiError = b.error; batiTick = b.tick; batiDispose = b.dispose; recompile(); });
+  let batiPresent: ((k: number) => void) | undefined, batiSway: ((ax: number, az: number) => void) | undefined, batiPres = 0, batiVx = 0, batiVz = 0;
+  void createBati(batiFormFromQuery()).then((b) => { batiInner.add(b.root); batiReal = b.real; batiError = b.error; batiTick = b.tick; batiDispose = b.dispose; batiPresent = b.present; batiSway = b.sway; if (b.carries) bluena.visible = false; /* the Moon Bati carries the Bluena */ recompile(); });
   // float mode (?move=float): flat white dabs drifting at the feet
   const fN = 10, fPos = new Float32Array(fN * 3);
   const fGeo = new THREE.BufferGeometry();
@@ -620,8 +621,9 @@ export function createMoonWorld(o: WorldOpts) {
     // Bati follows (behind-right of the player); while lying it waits beside the table
     {
       const lying = ms.phase !== 'plaza';
-      const tx = lying ? 1.5 : P.x + (Math.cos(P.yaw) * 1.05 - Math.sin(P.yaw) * 1.0) * HK;
-      const tz = lying ? 1.6 : P.z + (-Math.sin(P.yaw) * 1.05 - Math.cos(P.yaw) * 1.0) * HK;
+      // lying on the sofa: the Moon Bati flies to the front of the sofa and presents the Bluena (held up, bigger, at about the projector line)
+      const tx = lying ? (batiPresent ? sofa.tableTop.x : 1.5) : P.x + (Math.cos(P.yaw) * 1.05 - Math.sin(P.yaw) * 1.0) * HK;
+      const tz = lying ? (batiPresent ? sofa.tableTop.z + 0.9 : 1.6) : P.z + (-Math.sin(P.yaw) * 1.05 - Math.cos(P.yaw) * 1.0) * HK;
       const k = 1 - Math.exp(-3.2 * dt);
       const px = B.x, pz = B.z;
       B.x += (tx - B.x) * k; B.z += (tz - B.z) * k;
@@ -631,8 +633,11 @@ export function createMoonWorld(o: WorldOpts) {
       else if (mvx * mvx + mvz * mvz > 1e-6) wantYaw = Math.atan2(mvx, mvz);
       else wantYaw = Math.atan2(cam.position.x - B.x, cam.position.z - B.z);
       B.yaw = lerpAngle(B.yaw, wantYaw, 1 - Math.exp(-6 * dt));
-      bati.position.set(B.x, 0.12 + Math.sin(worldT * 2.1) * 0.05 + bendY(B.x, B.z), B.z);
+      batiPres += Math.sign((lying ? 1 : 0) - batiPres) * Math.min(Math.abs((lying ? 1 : 0) - batiPres), dt / 1.2);
+      bati.position.set(B.x, 0.12 + Math.sin(worldT * 2.1) * 0.05 + bendY(B.x, B.z) + (batiPresent ? batiPres * 0.35 : 0), B.z);
       bati.rotation.y = B.yaw;
+      if (batiSway && dt > 0) { const vx = mvx / dt, vz = mvz / dt, ax = (vx - batiVx) / dt, az = (vz - batiVz) / dt; batiVx = vx; batiVz = vz; const c = Math.cos(B.yaw), sn = Math.sin(B.yaw); batiSway(Math.max(-1, Math.min(1, (ax * c - az * sn) * 0.02)), Math.max(-1, Math.min(1, (ax * sn + az * c) * 0.02))); }
+      batiPresent?.(batiPres);
       batiTick(dt);
       shadow(B.x, B.z, 0.55);
     }

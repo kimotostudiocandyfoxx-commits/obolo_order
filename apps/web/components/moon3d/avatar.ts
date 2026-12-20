@@ -53,9 +53,37 @@ export async function createPlayerAvatar(member: string, standIn: boolean): Prom
  * bati-jupiter-v5, the winged Bati; the "lite" one like the plaza), built by createPlanetMini with solo:true (Bati alone, the member hidden) and driven by
  * its own tick(dt) (wing strokes, bob). No stand-in: if it cannot be built, `root` stays empty and `error` says why.
  */
-export type BatiCompanion = { root: THREE.Group; real: boolean; error: string | null; tick: (dt: number) => void; dispose: () => void };
-export async function createBati(planet: 'jupiter' | 'mercury' = 'jupiter'): Promise<BatiCompanion> {
+export type BatiCompanion = { root: THREE.Group; real: boolean; error: string | null; tick: (dt: number) => void; dispose: () => void;
+  /** Moon form only: it carries the Bluena. present(k): 0..1 hold it up in front, bigger (the sofa presentation); sway(ax, az): the flight's acceleration in its own frame (the lantern's pendulum) */
+  carries?: boolean; present?: (k: number) => void; sway?: (ax: number, az: number) => void };
+export type BatiForm = 'jupiter' | 'mercury' | 'moon';
+/** the Moon plaza's Bati: the Moon form by default (owner 12/20), ?bati=jupiter for the old Jupiter form, ?bati=mercury */
+export function batiFormFromQuery(): BatiForm {
+  const v = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('bati') : null;
+  return v === 'jupiter' || v === 'mercury' ? v : 'moon';
+}
+export async function createBati(planet: BatiForm = 'jupiter'): Promise<BatiCompanion> {
   const root = new THREE.Group();
+  if (planet === 'moon') {
+    // the Moon form is built in code (planetmini/moonBati.ts): oval cream body, the regular Bati face, painted flapping wings
+    try {
+      const { createMoonBati, parseWing, parseCarry } = await import('@/components/lab/planetmini/moonBati');
+      const qs = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
+      const carry = parseCarry(qs.get('carry'));
+      const m = createMoonBati({ wing: parseWing(qs.get('batiwing')), carry: 0 }); // sized without the carried box, then it picks it up
+      m.tick(0);
+      m.root.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(m.root);
+      const k = BATI_H / Math.max(0.01, bb.max.y - bb.min.y);
+      m.root.scale.setScalar(k); m.root.position.y = -bb.min.y * k;
+      root.add(m.root);
+      m.setCarry(qs.get('carry') === '0' ? 0 : carry);
+      return { root, real: true, error: null, tick: (dt) => m.tick(dt), dispose: () => { root.removeFromParent(); m.dispose(); }, carries: qs.get('carry') !== '0', present: (k) => { m.state.presented = k; }, sway: (ax, az) => { m.state.swayX = ax; m.state.swayZ = az; } };
+    } catch (e) {
+      console.warn('moon3d: the Moon Bati could not be built', e);
+      return { root, real: false, error: String((e as Error)?.message ?? e), tick: () => {}, dispose: () => root.removeFromParent() };
+    }
+  }
   try {
     const { createPlanetMini } = await import('@/components/lab/planetmini/scene');
     const a = createPlanetMini(document.createElement('canvas'), { lite: true, member: 'none', planet, partner: true, solo: true, clip: 'planet', view: 'behind', ink: false, nofan: true, speed: 1, embed: true });
