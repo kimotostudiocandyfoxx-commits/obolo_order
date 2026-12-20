@@ -5,7 +5,7 @@ import { createHold, HOLD } from '@/lib/moonchat/hold';
 import { loadSheet, motionClock } from '@/lib/moonchat/motionPlayer';
 import { SLOT_JA, SLOT_NAMES, orderedSlots, type StickerPack, type StickerSlot } from '@/lib/moonchat/stickers';
 import { FONT } from './TypeLine';
-import { ArcFrame, CancelCloud, DEFAULT_FRAME, type ArcState, type FrameKind } from './ArcFrame';
+import { ArcFrame, CancelCloud, type ArcState } from './ArcFrame';
 
 /**
  * The Moon chat's input. MIC FIRST (owner 12/20): a big round mic at the bottom centre — HOLD to talk, release to send, slide UP to cancel —
@@ -40,7 +40,6 @@ export function composerMetrics(layout: Layout, w: number, h: number, kb: boolea
 }
 
 const CSS = `
-@keyframes mcc-sway{0%,100%{transform:rotate(-0.7deg)}50%{transform:rotate(0.7deg)}}
 @keyframes mcc-ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.75);opacity:0}}
 @keyframes mcc-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.04)}}
 @keyframes mcc-dab{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
@@ -154,8 +153,6 @@ export type ComposerProps = {
   micBlocked: boolean;
   onBlocked: () => void;
   hint: boolean;
-  /** what is painted behind the arc (1-5, see ArcFrame; default 1) */
-  arcFrame?: FrameKind;
   calm: boolean;
   onPicToggle: () => void;
   children?: React.ReactNode;
@@ -318,7 +315,7 @@ export function Composer(p: ComposerProps) {
             {p.layout === 'split' && p.mode !== 'plain' && stripEl}
             {arcMode && (
               <div data-arc data-active={dragging || p.talking ? 1 : 0} onPointerDown={arcDown} onPointerMove={arcMove} onPointerUp={arcUp} onPointerCancel={arcUp} style={{ position: 'absolute', left: micCx - arcHalf, width: 2 * arcHalf, bottom: 14 + m.mic + 8, height: m.arcH, touchAction: 'none', cursor: 'grab', userSelect: 'none' }}>
-                <ArcFrame kind={p.arcFrame ?? DEFAULT_FRAME} w={2 * arcHalf} h={m.arcH} line={arcLine} items={arcItems} state={arcState} active={dragging || p.talking} sway={dragging || p.talking} />
+                <ArcFrame w={2 * arcHalf} h={m.arcH} line={arcLine} items={arcItems} state={arcState} active={dragging || p.talking} />
                 {vis.map(({ i, o }) => {
                   const g = geo(o);
                   const s = list[i];
