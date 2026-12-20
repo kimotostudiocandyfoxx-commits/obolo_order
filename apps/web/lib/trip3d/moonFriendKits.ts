@@ -27,18 +27,52 @@ import { createFriendKits, ROBE_RED, type HeadPart, type KitDraw, type KitOption
  * Units: 1 = the figure height; the caller scales (KitDraw.s). The figure's feet hang at MOON_FLOAT.feet (a hover above the given y).
  */
 
-/** the head's neck height (Jupiter's 'sit' neck, which the delegated heads use) and the pose constants, figure units */
+/**
+ * SCALE CONSTANTS for the plaza (figure units: 1 = the figure height scale KitDraw.s multiplies; the Jupiter friend's head is 0.31 tall and
+ * sits at neck 0.325, so a Jupiter friend is 0.635 tall from its Bati's bottom to the top of its head).
+ *
+ * Measured on the owner's reference (design/concepts/moon/refs/ref_friends.webp, figures e02 e05 e10 e12, averaged, px of the 1536 wide sheet):
+ * head (hair top to chin) 133 / 133 / 127 / 135 -> 132, whole figure (hair top to boot sole) 360 / 365 / 362 / 365 -> 363, so head : total = 0.36
+ * (2.75 heads tall); hood-top to sole = 232 = 1.75 head heights; head width ~130, robe width (cuff to cuff) ~140, so head : robe = 0.93.
+ * The Moon body is therefore 0.54 tall (1.75 x the Jupiter head 0.31), twice the old 0.27, with the Jupiter head kept as it is.
+ */
 export const MOON_FLOAT = {
-  neck: 0.325,
+  /** the head's neck height (the jaw sits 0.07 below the top of the collar, inside it) */
+  neck: 0.55,
   /** the hip pivot the body leans about */
-  pivotY: 0.2,
+  pivotY: 0.33,
   /** how far above the given y the figure floats (the lowest foot is at feet) */
   hover: 0.1,
-  /** lowest point of the body above its own origin (the modelled body: 0.082; the coded one: 0.14) */
-  feet: 0.082,
+  /** lowest point of the modelled body above its own origin (the coded body: 0.14) */
+  feet: 0.08,
 } as const;
+/** the coded fallback body (made for Jupiter's neck): neck, hip pivot and lowest point */
+const CODED = { neck: 0.325, pivotY: 0.2, feet: 0.14 } as const;
+/** the Jupiter head's neck height: where Jupiter's own head code puts the head (the Moon lifts it by MOON_FLOAT.neck - this) */
+export const JUPITER_NECK = 0.325;
+/** the figure heights above the given y, figure units (before KitDraw.s) */
+export const MOON_FRIEND = {
+  /** the head (Jupiter's, unchanged) */
+  headH: 0.31,
+  /** the modelled body: sole to the top of the collar */
+  bodyH: 0.54,
+  /** from the lowest boot to the top of the head */
+  height: MOON_FLOAT.neck + 0.31 - MOON_FLOAT.feet,
+  /** the top of the head above the given y (hover included) */
+  headTop: MOON_FLOAT.hover + MOON_FLOAT.neck + 0.31,
+  /** the circle a tap / hit test should use: centre height above the given y (body + head) and radius, figure units */
+  hitCy: MOON_FLOAT.hover + (MOON_FLOAT.feet + MOON_FLOAT.neck + 0.31) / 2,
+  hitR: 0.36,
+} as const;
+/** the whole Moon friend (lowest boot to top of head) against a Jupiter friend (Bati bottom 0 to top of head 0.635) */
+export const MOON_FRIEND_HEIGHT_UNITS = MOON_FRIEND.height / (JUPITER_NECK + MOON_FRIEND.headH);
+/** the Moon figure's head : whole figure height (the reference measures 0.36) */
+export const MOON_HEAD_RATIO = MOON_FRIEND.headH / MOON_FRIEND.height;
 
-/** the modelled body: front +z, collar top at y 0.352 (just above MOON_FLOAT.neck, so the chin covers the rim), height 0.27, hands outermost */
+/** the modelled body: front +z, collar top at y 0.62 (0.07 above MOON_FLOAT.neck: the head sinks into the collar), height 0.54, hands outermost */
+/** the skin-coloured neck patch inside the collar (figure units): radii, height, centre; 20 triangles */
+export const NECK_PATCH = { rTop: 0.045, rBottom: 0.055, h: 0.15, y: 0.55, z: 0.012, zScale: 0.74 } as const;
+export const NECK_PATCH_TRIS = 20;
 export const MOON_BODY_URL = '/lab/moon/friend_body.glb';
 export type MoonKitOptions = KitOptions & { body?: 'coded' | 'glb'; bodyUrl?: string };
 
@@ -56,9 +90,10 @@ export function moonPose(t: number, ph: number, flap = 1): MoonPose {
 }
 
 /** where the neck ends up (figure units, relative to where it would be unleaned) when the body leans about the hip pivot */
-export function moonNeckShift(p: MoonPose): { dx: number; dy: number; dz: number } {
+export function moonNeckShift(p: MoonPose, coded = false): { dx: number; dy: number; dz: number } {
   const e = new THREE.Euler(p.pitch, 0, p.roll, 'XYZ');
-  const v = new THREE.Vector3(0, MOON_FLOAT.neck - MOON_FLOAT.pivotY, 0);
+  const D = coded ? CODED : MOON_FLOAT;
+  const v = new THREE.Vector3(0, D.neck - D.pivotY, 0);
   const r = v.clone().applyEuler(e);
   return { dx: r.x - v.x, dy: r.y - v.y, dz: r.z - v.z };
 }
@@ -127,9 +162,9 @@ export function floatBodyGeometry(): THREE.BufferGeometry {
   }
   const g = mergeGeometries(parts)!;
   // a slight curl: the whole body tipped back about the hip, feet forward (the head stays put: the neck is above the pivot)
-  g.translate(0, -MOON_FLOAT.pivotY + 0.025, 0); // raised so the robe's collar meets the chin (no neck gap)
+  g.translate(0, -CODED.pivotY + 0.025, 0); // raised so the robe's collar meets the chin (no neck gap)
   g.rotateX(-0.05);
-  g.translate(0, MOON_FLOAT.pivotY, 0);
+  g.translate(0, CODED.pivotY, 0);
   return g;
 }
 
@@ -194,8 +229,12 @@ export function skinMaskOf(geo: THREE.BufferGeometry, map: THREE.Texture | null)
   g.drawImage(img, 0, 0, W, W);
   const px = g.getImageData(0, 0, W, W).data;
   const flip = map!.flipY;
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox!, H = bb.max.y - bb.min.y, hw = bb.max.x;
   for (let i = 0; i < pos.count; i++) {
-    if (Math.abs(pos.getX(i)) < 0.05 || pos.getY(i) > 0.285 || pos.getY(i) < 0.17) continue;
+    // out at the arm tips (beyond half the half-width), between 30% and 75% of the body height
+    const fy = (pos.getY(i) - bb.min.y) / H;
+    if (Math.abs(pos.getX(i)) < hw * 0.5 || fy > 0.75 || fy < 0.3) continue;
     const u = uv.getX(i), v = flip ? 1 - uv.getY(i) : uv.getY(i);
     const k = (Math.min(W - 1, Math.max(0, Math.floor(v * W))) * W + Math.min(W - 1, Math.max(0, Math.floor(u * W)))) * 4;
     const r = px[k] + 1, gg = px[k + 1], b = px[k + 2];
@@ -236,6 +275,22 @@ function skinOf(hp: HeadPart): THREE.Color | null {
   const m = cols[Math.floor(cols.length * 0.6)];
   return new THREE.Color().setRGB(m[0] / 255, m[1] / 255, m[2] / 255, THREE.SRGBColorSpace);
 }
+
+/**
+ * Where a head's chin is, in head units (the head GLB is unit height with its neck at y 0): the lowest point of the front-centre strip of
+ * the mesh (the face; hair hanging at the sides or the back does not count). Heads differ by a few hundredths, and the kit lowers each head
+ * by its own difference to MOON_CHIN so every chin sits the same depth inside the collar.
+ */
+export function chinOf(geo: THREE.BufferGeometry): number {
+  const P = geo.attributes.position as THREE.BufferAttribute;
+  let zMax = -1e9;
+  for (let i = 0; i < P.count; i++) zMax = Math.max(zMax, P.getZ(i));
+  let m = 1e9;
+  for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i)) < 0.1 && P.getZ(i) > zMax - 0.15) m = Math.min(m, P.getY(i));
+  return m > 1e8 ? MOON_CHIN : m;
+}
+/** the chin height (head units) the body's collar was fitted to */
+export const MOON_CHIN = 0.12;
 
 const SKIN_DEFAULT = '#f2c9a5';
 const TRIM = new THREE.Color('#f7ead6');
@@ -336,10 +391,29 @@ vPart = aPart; vRobe = aRobeCol; vSkin = aSkin;
     new GLTFLoader().loadAsync(bodyUrl ?? MOON_BODY_URL).then((gl) => {
       const b = bodyFromGltf(gl.scene);
       if (!b || !b.map) return;
-      const geo = keep(b.geo);
+      let geo = b.geo;
       keep(b.map);
       b.map.colorSpace = THREE.SRGBColorSpace;
-      geo.setAttribute('aSkinM', new THREE.BufferAttribute(skinMaskOf(geo, b.map), 1));
+      const mask0 = skinMaskOf(geo, b.map);
+      // a skin-coloured neck inside the collar (open cylinder, NECK_PATCH_TRIS triangles): whatever the head's shape, no dark gap shows
+      // between the jaw and the robe. Its UV points at a hand texel so the shader's skin mix gives it the member's skin tone.
+      const nv = geo.attributes.position.count;
+      let hu = 0.5, hv = 0.5;
+      for (let i = 0; i < nv; i++) if (mask0[i] > 0) { hu = (geo.attributes.uv as THREE.BufferAttribute).getX(i); hv = (geo.attributes.uv as THREE.BufferAttribute).getY(i); break; }
+      const neck = new THREE.CylinderGeometry(NECK_PATCH.rTop, NECK_PATCH.rBottom, NECK_PATCH.h, 10, 1, true);
+      neck.scale(1, 1, NECK_PATCH.zScale);
+      neck.translate(0, NECK_PATCH.y, NECK_PATCH.z);
+      const nuv = neck.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < nuv.count; i++) nuv.setXY(i, hu, hv);
+      const merged = mergeGeometries([geo, neck], false);
+      if (!merged) return;
+      const mask = new Float32Array(merged.attributes.position.count);
+      mask.set(mask0);
+      mask.fill(1, nv);
+      geo.dispose();
+      geo = merged;
+      keep(geo);
+      geo.setAttribute('aSkinM', new THREE.BufferAttribute(mask, 1));
       geo.setAttribute('aSkin', aSkin);
       const mat = toon({ map: b.map, color: 0xffffff }, 'kmoonglb');
       const prev = mat.onBeforeCompile;
@@ -369,6 +443,7 @@ vPart = aPart; vRobe = aRobeCol; vSkin = aSkin;
 
   const skins: (THREE.Color | null)[] = [];
   let nHeads = 0;
+  const chins: number[] = [];
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qy = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), p = new THREE.Vector3();
   const piv = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Matrix4(), tmp3 = new THREE.Matrix4();
   const c = new THREE.Color(), white = SPARK_WHITE;
@@ -380,7 +455,7 @@ vPart = aPart; vRobe = aRobeCol; vSkin = aSkin;
     group,
     setHeads(list: (HeadPart | null)[]) {
       nHeads = list.length;
-      list.forEach((hp, i) => (skins[i] = hp ? skinOf(hp) : null));
+      list.forEach((hp, i) => ((skins[i] = hp ? skinOf(hp) : null), (chins[i] = hp ? chinOf(hp.geo) : MOON_CHIN)));
       inner.setHeads(list);
     },
     /** draw these friends this frame (same list as Jupiter's; every friend floats whatever its `kit`) */
@@ -391,21 +466,23 @@ vPart = aPart; vRobe = aRobeCol; vSkin = aSkin;
       for (const f of list) {
         if (n >= max) break;
         const pose = moonPose(t, f.ph, f.flap || 1);
-        const sh = moonNeckShift(pose);
+        const gl = !!glb;
+        const D = gl ? MOON_FLOAT : CODED;
+        const sh = moonNeckShift(pose, !gl);
         const s = f.s;
         // the body: face (yaw) + a slow wander, then the lean about the hip pivot (figure units, scaled)
         qy.setFromAxisAngle(YUP, f.face + pose.yaw);
         q.setFromEuler(e.set(pose.pitch, 0, pose.roll, 'XYZ'));
         q.premultiply(qy);
         const hov = (MOON_FLOAT.hover + pose.bob) * s;
-        piv.set(0, MOON_FLOAT.pivotY * s, 0);
+        piv.set(0, D.pivotY * s, 0);
         // M = T(pos + hover) * T(pivot) * R * S * T(-pivot) with pivot scaled
         tmp2.compose(p.set(f.x, f.y + hov, f.z).add(piv), q, sc.set(s, s, s));
-        tmp3.makeTranslation(0, -MOON_FLOAT.pivotY, 0);
+        tmp3.makeTranslation(0, -D.pivotY, 0);
         m4.multiplyMatrices(tmp2, tmp3);
         (glb ?? body).setMatrixAt(n, m4);
         // sparks follow the friend's yaw only (they drift on their own), not the lean
-        tmp2.compose(p.set(f.x, f.y + hov, f.z), qy, sc);
+        tmp2.compose(p.set(f.x, f.y + hov, f.z), qy, sc.set(gl ? s * 1.5 : s, gl ? s * 1.5 : s, gl ? s * 1.5 : s));
         sparks.setMatrixAt(n, tmp2);
         const rob = o.robeOf?.(f.who) ?? ROBE_RED;
         c.set(rob.base);
@@ -418,7 +495,7 @@ vPart = aPart; vRobe = aRobeCol; vSkin = aSkin;
         sparks.setColorAt(n, c.set(f.accent).lerp(white, 0.72));
         // the head follows the leaning neck (the hovering body drags it along): delegate with the shifted anchor, kit 'sit' (neck 0.325)
         tmp.set(sh.dx, 0, sh.dz).applyQuaternion(qy);
-        heads.push({ ...f, kit: 'sit', x: f.x + tmp.x * s, y: f.y + hov + sh.dy * s, z: f.z + tmp.z * s, flap: f.flap });
+        heads.push({ ...f, kit: 'sit', x: f.x + tmp.x * s, y: f.y + hov + (sh.dy + (gl ? MOON_FLOAT.neck - JUPITER_NECK + (MOON_CHIN - (nHeads ? chins[f.who % nHeads] ?? MOON_CHIN : MOON_CHIN)) * MOON_FRIEND.headH : 0)) * s, z: f.z + tmp.z * s, flap: f.flap });
         n++;
       }
       inner.update(heads, t, cam);
@@ -430,11 +507,12 @@ vPart = aPart; vRobe = aRobeCol; vSkin = aSkin;
       aRobeCol.needsUpdate = aSkin.needsUpdate = aFlapB.needsUpdate = aFlapS.needsUpdate = true;
     },
     /** which body draws now: 'glb' (loaded) or 'coded' (fallback / not loaded yet) */
+    chins: () => chins.slice(),
     bodyKind: () => (glb ? 'glb' : 'coded') as 'glb' | 'coded',
     tris() {
       const out = inner.tris();
       for (const k of Object.keys(out)) if (/Body$|Wings$/.test(k)) delete out[k];
-      out.moonBody = tb(glb ? glb.geometry : bg);
+      out.moonBody = tb(glb ? glb.geometry : bg); // includes the neck patch
       out.moonSparks = tb(sg);
       return out;
     },
