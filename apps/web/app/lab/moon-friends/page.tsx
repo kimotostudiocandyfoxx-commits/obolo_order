@@ -1,0 +1,198 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { YAW_STEPS, createFriendKits, loadHead, type HeadPart, type KitDraw } from '@/lib/trip3d/friendKits';
+import { createMoonFriendKits } from '@/lib/trip3d/moonFriendKits';
+import { headOf } from '@/lib/moon/moonMock';
+
+/**
+ * /lab/moon-friends: the Jupiter simplified friend (left) and the Moon floating friend (right), side by side, the same dummy friends
+ * (lib/moon/moonMock.ts: f0..f29 and their heads) in the same places. Lab only; nothing shipped reads it.
+ *   ?n=12|30   how many friends (default 12)      ?close=1   three friends, near      ?freeze=3.2   stop the clock at that time (s)
+ *   window.__moonFriends.stats() -> draw calls / triangles per side
+ */
+const FRIEND_IDS = Array.from({ length: 30 }, (_, i) => `f${i}`);
+const TREE = ['#e86a6a', '#f2a44c', '#e8cf4e', '#7fbf6a', '#5fb8c8', '#6f8fe0', '#a07ad8', '#e07ab0'];
+const RAMP = () => {
+  const v = [128, 128, 128, 128, 140, 180, 196, 200, 204, 230, 255, 255, 255, 255, 255, 255];
+  const d = new Uint8Array(v.length * 4);
+  v.forEach((x, i) => d.set([x, x, x, 255], i * 4));
+  const t = new THREE.DataTexture(d, v.length, 1, THREE.RGBAFormat);
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+};
+/** a stable pseudo-random in [0,1) */
+const rnd = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+export default function MoonFriendsLab() {
+  const host = useRef<HTMLDivElement>(null);
+  const [q, setQ] = useState({ n: 12, close: false });
+  useEffect(() => {
+    const sp = new URLSearchParams(location.search);
+    setQ({ n: Math.max(1, Math.min(30, Number(sp.get('n')) || 12)), close: sp.get('close') === '1' });
+  }, []);
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const sp = new URLSearchParams(location.search);
+    const freeze = sp.has('freeze') ? Number(sp.get('freeze')) : null;
+    const N = q.close ? 3 : q.n;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.autoClear = false;
+    renderer.info.autoReset = false;
+    el.appendChild(renderer.domElement);
+    renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
+    const kept: { dispose(): void }[] = [];
+    const keep = <T extends { dispose(): void }>(x: T) => (kept.push(x), x);
+    const ramp = keep(RAMP());
+    const blank = keep(new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat));
+    blank.needsUpdate = true;
+
+    // the heads: the dummy friends' own heads (distinct ones, up to 12)
+    const headIds: string[] = [];
+    for (const id of FRIEND_IDS.slice(0, N)) { const h = headOf(id); if (!headIds.includes(h) && headIds.length < 12) headIds.push(h); }
+    const whoOf = (i: number) => headIds.indexOf(headOf(FRIEND_IDS[i]));
+    const YAW_CELL = 160, ROWS = Math.max(1, headIds.length);
+    const yawRT = keep(new THREE.WebGLRenderTarget(YAW_CELL * YAW_STEPS, YAW_CELL * ROWS, { samples: 4, colorSpace: THREE.SRGBColorSpace }));
+    const base = {
+      keep, max: N, cardTex: blank, headCell: () => 0, gradientMap: ramp, decorate: <M extends THREE.Material>(m: M) => m,
+      headScale: 0.5, headMode: 'full' as const, fullHeads: q.close ? 3 : 2, fullIn: 7, fullOut: 8.5,
+      yawAtlas: { tex: yawRT.texture, cols: YAW_STEPS, rows: ROWS, cell: (who: number, k: number) => (who % ROWS) * YAW_STEPS + k },
+    };
+    const jup = createFriendKits({ ...base, form: 'winged' });
+    const moon = createMoonFriendKits(base);
+
+    const mkScene = (bg: string, ground: string) => {
+      const s = new THREE.Scene();
+      s.background = new THREE.Color(bg);
+      s.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#b9b2a8'), 1.55));
+      const sun = new THREE.DirectionalLight(new THREE.Color('#fff1dc'), 1.65);
+      sun.position.set(-0.55, 1, 0.65);
+      s.add(sun);
+      const g = new THREE.Mesh(new THREE.CircleGeometry(9, 48), new THREE.MeshToonMaterial({ color: ground, gradientMap: ramp }));
+      g.rotation.x = -Math.PI / 2;
+      g.position.y = -0.002;
+      s.add(g);
+      return s;
+    };
+    const sJ = mkScene('#cfe3f5', '#a9c98d');
+    const sM = mkScene('#1d2147', '#8a8793');
+    sJ.add(jup.group);
+    sM.add(moon.group);
+
+    // the friends: the same places for both sides (a loose arc, nearer ones lower on screen), facing the camera with a little variety
+    const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
+    const camPos = q.close ? new THREE.Vector3(0, 0.75, 3.1) : new THREE.Vector3(0, 1.6, 8.2);
+    const look = q.close ? new THREE.Vector3(0, 0.45, 0) : new THREE.Vector3(0, 0.4, 0);
+    cam.position.copy(camPos);
+    cam.lookAt(look);
+    const places = Array.from({ length: N }, (_, i) => {
+      const x = q.close ? (i - 1) * 0.6 : (rnd(i, 1) - 0.5) * 3.8;
+      const z = q.close ? 0 : -1.8 + rnd(i, 2) * 3.2;
+      return { x, z, face: (rnd(i, 3) - 0.5) * 1.3 + Math.sin(x * 0.2) * 0.3, flap: 0.8 + rnd(i, 4) * 0.5, ph: rnd(i, 5) * 6.28, acc: TREE[i % TREE.length] };
+    });
+    const draws = (jupSide: boolean): KitDraw[] =>
+      places
+        .map((p, i) => ({ x: p.x, y: 0, z: p.z, face: p.face, s: 1, who: whoOf(i), kit: 'sit' as const, accent: p.acc, flap: p.flap * 6, ph: p.ph, head: 'card' as const, id: i, d: Math.hypot(p.x - camPos.x, p.z - camPos.z) }))
+        .sort((a, b) => a.d! - b.d!)
+        .map((d) => (jupSide ? d : { ...d, flap: d.flap / 6 }));
+
+    let gone = false, ready = false;
+    const bakeScene = new THREE.Scene();
+    bakeScene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#bfe0a0'), 1.55));
+    const bsun = new THREE.DirectionalLight(new THREE.Color('#fff1dc'), 1.65);
+    bsun.position.set(-0.55, 1, 0.65);
+    bakeScene.add(bsun);
+    (async () => {
+      const parts: (HeadPart | null)[] = await Promise.all(headIds.map((id) => loadHead(`/lab/planet-mini/heads/e2e/${id}/r.glb`, -90)));
+      if (gone) return;
+      for (const p of parts) if (p) keep(p.geo);
+      jup.setHeads(parts);
+      moon.setHeads(parts);
+      for (let i = 0; i < headIds.length; i++) {
+        const h = jup.headMesh(i);
+        if (!h) continue;
+        const oc = new THREE.OrthographicCamera(-0.56, 0.56, 0.56, -0.56, 0.1, 20);
+        oc.position.set(0, 0.46 + Math.sin(0.49) * 6, Math.cos(0.49) * 6);
+        oc.lookAt(0, 0.46, 0);
+        bakeScene.add(h);
+        for (let k = 0; k < YAW_STEPS; k++) {
+          h.rotation.y = (k * Math.PI * 2) / YAW_STEPS;
+          h.updateMatrixWorld(true);
+          const x0 = k * YAW_CELL, y0 = i * YAW_CELL;
+          yawRT.viewport.set(x0, y0, YAW_CELL, YAW_CELL);
+          yawRT.scissor.set(x0, y0, YAW_CELL, YAW_CELL);
+          yawRT.scissorTest = true;
+          renderer.setRenderTarget(yawRT);
+          renderer.setClearColor(0x000000, 0);
+          renderer.clear();
+          renderer.render(bakeScene, oc);
+          yawRT.scissorTest = false;
+          renderer.setRenderTarget(null);
+        }
+        bakeScene.remove(h);
+      }
+      ready = true;
+    })();
+
+    const stats = { jupiter: { calls: 0, tris: 0 }, moon: { calls: 0, tris: 0 } };
+    const clock = new THREE.Clock();
+    let raf = 0;
+    const frame = () => {
+      raf = requestAnimationFrame(frame);
+      const W = el.clientWidth, H = el.clientHeight;
+      if (!W || !H) return;
+      renderer.setSize(W, H, false);
+      const t = freeze ?? clock.getElapsedTime();
+      const half = Math.floor(W / 2) - 1;
+      cam.aspect = half / H;
+      cam.updateProjectionMatrix();
+      cam.position.copy(camPos);
+      cam.lookAt(look);
+      cam.updateMatrixWorld(true);
+      if (ready) {
+        jup.update(draws(true), t, cam);
+        moon.update(draws(false), t, cam);
+      }
+      renderer.setScissorTest(true);
+      renderer.setClearColor(0x000000, 1);
+      renderer.clear();
+      for (const [i, sc, name] of [[0, sJ, 'jupiter'], [1, sM, 'moon']] as const) {
+        const x = i * (half + 2);
+        renderer.setViewport(x, 0, half, H);
+        renderer.setScissor(x, 0, half, H);
+        renderer.info.reset();
+        renderer.clearDepth();
+        renderer.render(sc, cam);
+        stats[name] = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
+      }
+    };
+    frame();
+    (window as unknown as { __moonFriends: unknown }).__moonFriends = {
+      stats: () => ({ ...stats, ready, n: N, kitTris: { jupiter: jup.tris(), moon: moon.tris() } }),
+    };
+    return () => {
+      gone = true;
+      cancelAnimationFrame(raf);
+      for (const k of kept) k.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
+    };
+  }, [q]);
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: '#111', color: '#fff', font: '13px system-ui, sans-serif' }}>
+      <div ref={host} style={{ position: 'absolute', inset: 0 }} />
+      <div style={{ position: 'absolute', left: 12, top: 8, letterSpacing: 1 }}>Jupiter</div>
+      <div style={{ position: 'absolute', right: 12, top: 8, letterSpacing: 1 }}>Moon</div>
+      <div style={{ position: 'absolute', left: '50%', bottom: 8, transform: 'translateX(-50%)', display: 'flex', gap: 8 }}>
+        {[['12', '?n=12'], ['30', '?n=30'], ['close', '?close=1']].map(([l, h]) => (
+          <a key={l} href={h} style={{ color: '#fff', background: '#0008', padding: '4px 10px', borderRadius: 10, textDecoration: 'none' }}>{l}</a>
+        ))}
+      </div>
+    </div>
+  );
+}
