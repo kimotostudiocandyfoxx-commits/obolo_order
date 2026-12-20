@@ -280,6 +280,17 @@ e03 stays the good one. Measured (`seat6/seat-check.md`): with the nose rule, e0
 - **Checked:** `final-1..5.jpg` (front / ¾ / side / back / top / S back / Jupiter / Mercury, all 19), `final-all-planet-bodies.jpg`,
   `final-RMS.jpg`. No paid step.
 
+### 3a.7 R132 hero fix (owner's iPad, 2026-12-20: "the hero's face polygons are broken")
+
+Not the 65k plaza budget: the plaza never simplifies the hero's head (`simplifyHero` skips the textured mesh under the head bone).
+The hero is the lab head `p2` (an old Tripo head with no stored measure). The scene's skin-slice neck finder took a slice at the
+eyes' level (0.39) for its neck and the skin cut under it removed the whole lower face; the hair's inside showed where the mouth
+had been (`frames/hero/before-r132-p2-p7-s06.jpg`). Fixes (lab scene): the slice finder never looks above 0.9 interoculars under
+the eyes (fallback 1.4); a jaw the profile did not find, or one clamped at the eye-line's high end, is not trusted, and the no-neck
+cut then goes at the lowest plausible chin (`CHIN_IO[1]`). QA: `info.head_<id>_mouthKept` (share of the mouth band's skin left after
+processing) and `scripts/head3d/hero-check.mjs` (the hero p2, the lab heads, e03, e10 on the Jupiter rider from 6 angles, the
+Mercury rider, standing; fails under 0.9): 9 / 9 keep their lower face (`frames/hero/after-hero-check.jpg`).
+
 ## 4. Storage, caching, versioning
 
 - Media: new `MediaKind` `head3d` (key `head3d/<shard>/<userId>/<version>/<tier>.glb|webp`), mime `model/gltf-binary` added to

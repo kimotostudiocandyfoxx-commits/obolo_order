@@ -442,3 +442,26 @@ Frame: `design/style-ac/tripjup/showtime-no-leadin.jpg`.
 Strips: `design/style-ac/tripjup/showtime-dive-*.jpg` (phone sofa in, phone sofa in + out r3, iPad Mercury seat in, TV Jupiter seat in, the continuity run without strokes).
 
 In the lab's software GL the hand-off wait and the moves are slowed by the low frame rate: the animations' dt is capped per frame.
+
+## 28. Smooth way in and out (owner R132 on iPad: stutters and freezes)
+
+Measured with `scripts/showtime/dive-perf.mjs` (CPU throttle 4×, phone 390×844, dev server, software GL; every frame interval and long task in the way in and the way out). A CPU profile of the same run comes from `scripts/showtime/dive-profile.mjs`.
+
+| | Before | After |
+|---|---|---|
+| Way in: worst frame | 9.4 s | 1.4–2.0 s |
+| Way in: longest task | 5.8 s | 1.4–2.0 s |
+| Way in: total | 26.9 s | 11 s |
+| Way out: worst frame | 13.4 s | 0.15–0.38 s |
+| Way out: longest task | 8.9 s | 0.13–0.26 s |
+| Way out: total | 33.9 s | 3.2–4.9 s |
+
+What was fixed:
+- **The plaza's forced WebGL context loss and remount.** The plaza closed at the hand-off: `forceContextLoss` was 3.2 s, and the way out rebuilt the whole plaza. Now the plaza stays mounted but paused (it draws nothing) while seated; the way out just wakes it at the hand-off camera.
+- **The stage's dispose** (and its context loss) runs after the way out has played, in idle time. The stage stops drawing at once.
+- **Synchronous shader checks.** `getProgramInfoLog` cost 1.1 s. Shader error checks are off (`?shadercheck=1` turns them on). Before the first frame the stage compiles its programs: `compileAsync` where the browser has parallel compile, otherwise one top-level piece per frame, at most 1.8 s.
+- **Two scenes rendering at once.** Drawn once and hidden, the stage idles until the plaza hands over.
+- **The painted strokes** paint and peel within a 4 ms budget per frame, on a canvas capped at 1 Mpx.
+- **Warm-up.** Near a seat, Showtime's code, My Tree's parsed model (Jupiter) and the clam model (Mercury) are warmed in idle time, cached once per page.
+
+In this lab the remaining worst frames are the software renderer drawing two canvases (the "(program)" native time) plus the stage's one synchronous construction (about 0.1–0.15 s at 1×). React dev mode (double effects) doubles the stage construction here; a production build does not. The 50 ms budget in the script is meant for a real GPU or a production build.

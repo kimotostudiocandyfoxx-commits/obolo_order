@@ -167,3 +167,18 @@ Owner: the top-floor window "pops open" and "looks like a cheap picture". `?exit
   1. Jupiter oshi room, iPad.
   2. Mercury My Island, phone.
   3. Jupiter My Tree hand-off, phone.
+
+### 12/20 (R132 on a real iPad): matte, no latch, open early
+
+- **Repainted to look hand-painted:**
+  - Each diamond pane is a flat watercolour tint of its own strength, with the pigment pooled at its edges and a few broad uneven washes across the sash.
+  - The lead lines are thin, soft and a little wobbly.
+  - The glossy diagonal reflection bands are gone; at most one faint flat patch remains.
+  - The wood has real grain lines and a knot, a soft shade only where the lip turns into the opening, and soft ink edges. No lit bevel bands.
+  - The brass is matte. Mercury's porthole ring is repainted matte with hammered dabs.
+  - The light shafts are a third of their old strength, since they read as gloss.
+- **No latch:** the turn latch and its step are removed.
+- **Timing (1.9 s):** the sashes start to swing about 0.3 s in, while the camera is still gliding up. The swing has a soft start, ease-out and a slight overshoot. The push through starts at about half way.
+- **Frames:** `design/style-ac/tripjup/window-exit.jpg`, updated.
+  - Phone Jupiter oshi room and iPad Mercury My Island.
+  - Zoomed iPad stills of both windows.

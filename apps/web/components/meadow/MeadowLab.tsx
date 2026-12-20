@@ -29,6 +29,7 @@ import { showFlags } from '@/lib/showtime/flags';
 import { flyerName } from '@/lib/showtime/jupiterProvider';
 import { SOFA_SOLID, SOFA_SPOT, showtimeOn } from '@/components/showtime/meadowSofa';
 import { isReef, reefWordOf } from '@/components/planet/reef/reefWorld';
+import { isLibrary, libraryWordOf } from '@/components/planet/library/libraryWorld';
 import { samePiece, seatSolid, seatSpotOf, seatTrees, visibleSeats, type SeatSpot } from '@/components/showtime/seat';
 import { hasFresh, type ShowSourceSpec } from '@/lib/showtime/source';
 import { SELF_ID } from '@/lib/showtime/jupiterProvider';
@@ -48,6 +49,7 @@ import { OWN_MOCK_MEMBER_COLOR, VISIT_NEXT_KEY, mockPlazaProvider, othersPlazaNa
 import { setVisitContext, visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
 import { START, VISIT_ARRIVE, addOwner } from '@/lib/meadow/world';
 import { playSe } from '@/lib/brushui/sound';
+import { hostShowSource } from '@/lib/planet/hostShow';
 import { escortActive, runEscort, setEscortTarget, visitFxOf, type Box } from '@/components/transition/escortFx';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { planetTheme } from '@/lib/planet/current';
@@ -79,6 +81,7 @@ const playVisitSe = () => playSe('transition');
 /** the escort's streak colours: Jupiter's gold / cream / sky, Mercury's sea / sand / shell pink */
 const ESCORT_MEADOW = ['#d9a94b', '#fff1d0', '#8fb8e8', '#c98a4e', '#f3ead0'];
 const ESCORT_REEF = ['#5fc6c3', '#f4e3c3', '#f6b7c9', '#b9ecd9', '#fff6e6'];
+const ESCORT_DOME = ['#f2b48e', '#fff2e4', '#e58b78', '#f6c9a6', '#fde6cf'];
 // the prototype's works are the cast's arts (production: the members' real works)
 const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'onimonk', 'sapon', 'shari', 'bossg', 'kimorin'];
 const WORK_SRC = (n: number) => `/planets/cast/${CASTS[n % CASTS.length]}/art.webp`;
@@ -173,18 +176,22 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
   /** the eye is back at the hand-off camera: open the plaza under the stage, then pull its camera back while the strokes peel */
   const onDiveExit = () => {
     const pose = diving?.pose;
-    const since = rendererOf('meadow');
     wantSeat.current = false;
+    // (R132 perf: the plaza stayed mounted, paused, under Showtime: no remount, no load and no shader compile on the way out; it just
+    // wakes up at the hand-off camera and pulls back while the strokes peel. A plaza that is not there (e.g. ?start=showtime) is built.)
+    const alive = !!view.current;
+    const since = alive ? null : rendererOf('meadow');
+    if (pose && alive) view.current?.diveCam?.(pose, 1, 'to');
     setSeated(false);
     const t0 = performance.now();
     const poll = () => {
-      if (!sceneReady('meadow', since) && performance.now() - t0 < 6000) return void window.setTimeout(poll, 40);
+      if (!alive && !sceneReady('meadow', since) && performance.now() - t0 < 6000) return void window.setTimeout(poll, 40);
       if (pose) view.current?.diveCam?.(pose, DIVE.pull * diveSlow, 'from');
       setDiving(null);
       setSeatAt(null);
       window.setTimeout(() => setStrokes((k) => ({ ...k, phase: 'out' })), 60);
     };
-    window.setTimeout(poll, 60);
+    window.setTimeout(poll, alive ? 30 : 60);
   };
   // the oshi tree seats (components/showtime/seat.ts): sitting plays ONLY that tree's posts; a tree with no posts <= 88 h shows a calm note instead
   const [seatAt, setSeatAt] = useState<null | { spot: SeatSpot; source: ShowSourceSpec }>(null);
@@ -327,7 +334,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
         const a = (i / 64) * Math.PI * 2, r = edgeR(a) * k;
         g.lineTo(W / 2 + Math.cos(a) * r, W / 2 + Math.sin(a) * r);
       }
-      g.fillStyle = currentPlanet().world.style === 'reef' ? '#9fe0cf' : '#8fd06e';
+      g.fillStyle = currentPlanet().world.style === 'reef' ? '#9fe0cf' : currentPlanet().world.style === 'library' ? '#e6dcf6' : currentPlanet().world.style === 'dome' ? '#f6d2b6' : '#8fd06e';
       g.fill();
       g.strokeStyle = '#efd596';
       g.lineWidth = 3 * u;
@@ -344,7 +351,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
       }
       for (const t of st.trees) {
         const ri = ringIx.get(t.uid);
-        g.fillStyle = t.kind === 'home' ? (currentPlanet().world.style === 'reef' ? '#f19cb8' : '#3f8f45') : !BASE_LOOK && ri != null ? TREE_ACCENTS[ri % TREE_ACCENTS.length] : t.cat >= 0 ? CATEGORIES[t.cat].crown[1] : '#5aa854';
+        g.fillStyle = t.kind === 'home' ? (currentPlanet().world.style === 'reef' ? '#f19cb8' : currentPlanet().world.style === 'dome' ? '#e0735a' : '#3f8f45') : !BASE_LOOK && ri != null ? TREE_ACCENTS[ri % TREE_ACCENTS.length] : t.cat >= 0 ? CATEGORIES[t.cat].crown[1] : '#5aa854';
         g.beginPath();
         g.arc(W / 2 + t.x * k, W / 2 + oy + t.z * k, (t.kind === 'home' ? 4.5 : 2.4) * u, 0, Math.PI * 2);
         g.fill();
@@ -477,7 +484,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
     if (!t) return;
     const cat = CATEGORIES[t.cat];
     // (a reef planet's oshi island is named by its sail word, never Jupiter's category name)
-    const source: ShowSourceSpec = { kind: 'tree', id: `tree-${uid}`, word: (isReef() ? reefWordOf(st.trees, uid) : null) ?? t.word ?? cat?.name ?? '', category: cat?.id };
+    const source: ShowSourceSpec = { kind: 'tree', id: `tree-${uid}`, word: (isReef() ? reefWordOf(st.trees, uid) : isLibrary() ? libraryWordOf(st.trees, uid) : null) ?? t.word ?? cat?.name ?? '', category: cat?.id };
     const ctx = showCtx();
     // (lab: ?showempty=1 = every seat's tree is empty, to see the note)
     if (showFlags(window.location.search).empty || !hasFresh(source, await planetProvider().load(ctx), ctx.now, SELF_ID)) {
@@ -496,6 +503,22 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
     return (!!near && Math.hypot(near.x - st.x, near.z - st.z) < 3.5) || Math.hypot(st.x - SOFA_SPOT.x, st.z - SOFA_SPOT.z) < 4.5;
   };
   seatNearRef.current = seatNear;
+  // R132 perf: near a seat (the sofa or an oshi seat), warm Showtime up in the background once: its code, My Tree parsed (Jupiter) or the
+  // clam model (Mercury), so the cinematic entry does not load or parse anything on the tap
+  const warmed = useRef(false);
+  useEffect(() => {
+    if (!showOn || diveMode !== 'dive') return;
+    const id = window.setInterval(() => {
+      if (warmed.current || seated || !seatNear()) return;
+      warmed.current = true;
+      const idle = (f: () => void) => { const ric = (window as unknown as { requestIdleCallback?: (g: () => void, o?: { timeout: number }) => number }).requestIdleCallback; if (ric) ric(f, { timeout: 2000 }); else window.setTimeout(f, 200); };
+      idle(() => void import('@/components/showtime/Showtime'));
+      idle(() => void import('@/components/showtime/homeTree').then((m) => !isReef() && m.warmHomeTree(homeStage)));
+      idle(() => void import('@/components/showtime/clamModel').then((m) => isReef() && void m.loadClam()));
+    }, 500);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showOn, diveMode, seated, homeStage]);
   useEffect(() => {
     // input parity: Enter sits on the sofa or the nearest shown tree seat when the player is right by it
     const onKey = (e: KeyboardEvent) => {
@@ -609,7 +632,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
         v.setHero?.(false);
         setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) });
         runEscort({
-          hero: { ...hero, box: hb, back: v.heroCard?.('back')?.src ?? null }, friend, palette: currentPlanet().world.style === 'reef' ? ESCORT_REEF : ESCORT_MEADOW,
+          hero: { ...hero, box: hb, back: v.heroCard?.('back')?.src ?? null }, friend, palette: currentPlanet().world.style === 'reef' ? ESCORT_REEF : currentPlanet().world.style === 'dome' ? ESCORT_DOME : ESCORT_MEADOW,
           reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, slow: Number(q.get('escortslow')) || 1,
           onPeak: onVisitCovered, ready: () => sceneReady('meadow', coverFrom.current), stage: document.querySelector('canvas')?.parentElement as HTMLElement | null,
         });
@@ -691,7 +714,8 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
   return (
     <div data-plaza={vs.at ?? 'me'} data-guest={visiting ? '1' : undefined} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
-      {!inside && !seated && <MeadowCanvas key={run} arrive={arriveIn && run === 0} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} geki={geki.runtime ?? undefined} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * doorSlow()); pullOut.current = null; } if (pullCrown.current != null) v.dive?.(pullCrown.current, 'out', 1500 * doorSlow(), 'crown'); /* (kept until the hand-off ends: a remount gets it too) */ if (escortActive()) (v.setHero?.(false), setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) })); }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {/* (R132 perf: with the cinematic Showtime way in, the plaza stays mounted but paused while seated: the way out needs no rebuild) */}
+      {!inside && (!seated || !!diving) && <MeadowCanvas key={run} paused={seated} arrive={arriveIn && run === 0} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} geki={geki.runtime ?? undefined} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * doorSlow()); pullOut.current = null; } if (pullCrown.current != null) v.dive?.(pullCrown.current, 'out', 1500 * doorSlow(), 'crown'); /* (kept until the hand-off ends: a remount gets it too) */ if (escortActive()) (v.setHero?.(false), setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) })); }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
       {geki.overlay}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
@@ -762,7 +786,8 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
             pushed={pushed.map((p) => p.categoryId)}
             dachi={st.friends.filter((f) => f.host === 0).map((f) => ({ id: `f${f.id}`, name: friendNameOf(f.who), seed: workNo(f.id, f.who) }))}
             treeFlyers={st.friends.filter((f) => f.host !== 0).map((f, i) => ({ id: `f${f.id}`, name: flyerName(i), seed: workNo(f.id, f.who), category: CATEGORIES[st.trees.find((t) => t.uid === f.host)?.cat ?? 0]?.id ?? '' }))}
-            source={seatAt?.source}
+            // (the sofa in someone's plaza plays the HOST's works, owner 12/20; lib/planet/hostShow.ts)
+            source={seatAt?.source ?? (guest ? hostShowSource(guest) : undefined)}
             seat={seatAt ? { x: seatAt.spot.x, z: seatAt.spot.z, yaw: seatAt.spot.yaw, treeUid: seatAt.spot.uid } : undefined}
             onExit={() => {
               // stand up where you sat: in front of the sofa, or in front of the tree seat
