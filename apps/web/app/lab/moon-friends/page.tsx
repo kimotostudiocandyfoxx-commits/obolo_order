@@ -4,12 +4,15 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { YAW_STEPS, createFriendKits, loadHead, type HeadPart, type KitDraw } from '@/lib/trip3d/friendKits';
 import { createMoonFriendKits } from '@/lib/trip3d/moonFriendKits';
+import { createMoonWalkKits } from '@/lib/trip3d/moonWalk';
 import { headOf } from '@/lib/moon/moonMock';
 
 /**
  * /lab/moon-friends: the Jupiter simplified friend (left) and the Moon floating friend (right), side by side, the same dummy friends
  * (lib/moon/moonMock.ts: f0..f29 and their heads) in the same places. Lab only; nothing shipped reads it.
  *   ?body=glb|coded   the Moon body: the modelled chibi body (default) or the old coded one
+ *   ?mode=idle|walk|run   the Moon side uses the STANDING body with the shader walk / run / idle (default: the floating body)
+ *   ?strip=front|side   with ?mode: 8 figures in a row, one per eighth of the cycle, frozen (frame strip); ?only=moon hides Jupiter
  *   ?cam=front|side|back|low|high   the close view's camera (with ?close)
  *   ?off=3   start at friend f3 (which heads show)      ?close=4   four friends near (default 3)
  *   ?n=12|30   how many friends (default 12)      ?close=1   three friends, near      ?freeze=3.2   stop the clock at that time (s)
@@ -31,17 +34,17 @@ const rnd = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7
 
 export default function MoonFriendsLab() {
   const host = useRef<HTMLDivElement>(null);
-  const [q, setQ] = useState({ n: 12, close: 0, off: 0, cam: 'front', body: 'glb' as 'glb' | 'coded' });
+  const [q, setQ] = useState({ mode: '', strip: '', only: false, n: 12, close: 0, off: 0, cam: 'front', body: 'glb' as 'glb' | 'coded' });
   useEffect(() => {
     const sp = new URLSearchParams(location.search);
-    setQ({ n: Math.max(1, Math.min(30, Number(sp.get('n')) || 12)), close: sp.has('close') ? Math.max(1, Math.min(6, Number(sp.get('close')) || 1)) * (Number(sp.get('close')) > 1 ? 1 : 3) : 0, off: Math.max(0, Math.min(20, Number(sp.get('off')) || 0)), cam: sp.get('cam') || 'front', body: sp.get('body') === 'coded' ? 'coded' : 'glb' });
+    setQ({ n: Math.max(1, Math.min(30, Number(sp.get('n')) || 12)), mode: ['idle', 'walk', 'run'].includes(sp.get('mode') || '') ? sp.get('mode')! : '', strip: sp.get('strip') || '', only: sp.get('only') === 'moon', close: sp.has('close') ? Math.max(1, Math.min(6, Number(sp.get('close')) || 1)) * (Number(sp.get('close')) > 1 ? 1 : 3) : 0, off: Math.max(0, Math.min(20, Number(sp.get('off')) || 0)), cam: sp.get('cam') || 'front', body: sp.get('body') === 'coded' ? 'coded' : 'glb' });
   }, []);
   useEffect(() => {
     const el = host.current;
     if (!el) return;
     const sp = new URLSearchParams(location.search);
     const freeze = sp.has('freeze') ? Number(sp.get('freeze')) : null;
-    const N = q.close || q.n;
+    const N = q.strip ? 8 : q.close || q.n;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.autoClear = false;
@@ -62,11 +65,12 @@ export default function MoonFriendsLab() {
     const yawRT = keep(new THREE.WebGLRenderTarget(YAW_CELL * YAW_STEPS, YAW_CELL * ROWS, { samples: 4, colorSpace: THREE.SRGBColorSpace }));
     const base = {
       keep, max: N, cardTex: blank, headCell: () => 0, gradientMap: ramp, decorate: <M extends THREE.Material>(m: M) => m,
-      headScale: 0.5, headMode: 'full' as const, fullHeads: q.close ? Math.max(3, N) : 2, fullIn: 7, fullOut: 8.5,
+      headScale: 0.5, headMode: 'full' as const, fullHeads: q.close || q.strip ? Math.max(3, N) : 2, fullIn: 7, fullOut: 8.5,
       yawAtlas: { tex: yawRT.texture, cols: YAW_STEPS, rows: ROWS, cell: (who: number, k: number) => (who % ROWS) * YAW_STEPS + k },
     };
     const jup = createFriendKits({ ...base, form: 'winged' });
-    const moon = createMoonFriendKits({ ...base, body: q.body });
+    const moon = q.mode ? createMoonWalkKits(base) : createMoonFriendKits({ ...base, body: q.body });
+    if (q.mode) for (let i = 0; i < N; i++) (moon as ReturnType<typeof createMoonWalkKits>).setMotion(i, { mode: q.mode as 'idle' | 'walk' | 'run' });
 
     const mkScene = (bg: string, ground: string) => {
       const s = new THREE.Scene();
@@ -88,8 +92,8 @@ export default function MoonFriendsLab() {
 
     // the friends: the same places for both sides (a loose arc, nearer ones lower on screen), facing the camera with a little variety
     const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
-    const look = q.close ? new THREE.Vector3(0, 0.55, 0) : new THREE.Vector3(0, 0.4, 0);
-    const camPos = q.close ? new THREE.Vector3(0, 0.85, 3.1) : new THREE.Vector3(0, 1.6, 8.2);
+    const look = q.strip ? new THREE.Vector3(0, 0.38, 0) : q.close ? new THREE.Vector3(0, 0.55, 0) : new THREE.Vector3(0, 0.4, 0);
+    const camPos = q.strip ? new THREE.Vector3(0, 0.45, 4.7) : q.close ? new THREE.Vector3(0, 0.85, 3.1) : new THREE.Vector3(0, 1.6, 8.2);
     // the close view's camera: round the friends (side / back), from below (low) or above (high); the line of friends turns with it
     const ang = q.close ? ({ side: Math.PI / 2, back: Math.PI }[q.cam] ?? 0) : 0;
     if (q.close) {
@@ -103,9 +107,9 @@ export default function MoonFriendsLab() {
     cam.lookAt(look);
     const places = Array.from({ length: N }, (_, i) => {
       const o = (i - (N - 1) / 2) * 0.62;
-      const x = q.close ? axis.x * o : (rnd(i, 1) - 0.5) * 3.8;
-      const z = q.close ? axis.z * o : -1.8 + rnd(i, 2) * 3.2;
-      return { x, z, face: q.close ? 0 : (rnd(i, 3) - 0.5) * 1.3 + Math.sin(x * 0.2) * 0.3, flap: 0.8 + rnd(i, 4) * 0.5, ph: rnd(i, 5) * 6.28, acc: TREE[i % TREE.length] };
+      const x = q.strip ? (i - 3.5) * 0.5 : q.close ? axis.x * o : (rnd(i, 1) - 0.5) * 3.8;
+      const z = q.strip ? 0 : q.close ? axis.z * o : -1.8 + rnd(i, 2) * 3.2;
+      return { x, z, face: q.strip ? (q.strip === 'side' ? Math.PI / 2 : 0) : q.close ? 0 : (rnd(i, 3) - 0.5) * 1.3 + Math.sin(x * 0.2) * 0.3, flap: 0.8 + rnd(i, 4) * 0.5, ph: q.strip ? (i * Math.PI * 2) / 8 : rnd(i, 5) * 6.28, acc: TREE[i % TREE.length] };
     });
     const draws = (jupSide: boolean): KitDraw[] =>
       places
@@ -160,21 +164,22 @@ export default function MoonFriendsLab() {
       if (!W || !H) return;
       renderer.setSize(W, H, false);
       const t = freeze ?? clock.getElapsedTime();
-      const half = Math.floor(W / 2) - 1;
+      const half = q.only ? W : Math.floor(W / 2) - 1;
       cam.aspect = half / H;
       cam.updateProjectionMatrix();
       cam.position.copy(camPos);
       cam.lookAt(look);
       cam.updateMatrixWorld(true);
       if (ready) {
-        jup.update(draws(true), t, cam);
+        if (!q.only) jup.update(draws(true), t, cam);
         moon.update(draws(false), t, cam);
       }
       renderer.setScissorTest(true);
       renderer.setClearColor(0x000000, 1);
       renderer.clear();
       for (const [i, sc, name] of [[0, sJ, 'jupiter'], [1, sM, 'moon']] as const) {
-        const x = i * (half + 2);
+        if (q.only && i === 0) continue;
+        const x = q.only ? 0 : i * (half + 2);
         renderer.setViewport(x, 0, half, H);
         renderer.setScissor(x, 0, half, H);
         renderer.info.reset();
@@ -185,7 +190,7 @@ export default function MoonFriendsLab() {
     };
     frame();
     (window as unknown as { __moonFriends: unknown }).__moonFriends = {
-      stats: () => ({ ...stats, ready, n: N, body: moon.bodyKind(), chins: moon.chins(), kitTris: { jupiter: jup.tris(), moon: moon.tris() } }),
+      stats: () => ({ ...stats, ready, n: N, body: moon.bodyKind() === 'walk' ? 'glb' : moon.bodyKind(), chins: moon.chins(), kitTris: { jupiter: jup.tris(), moon: moon.tris() } }),
     };
     return () => {
       gone = true;
@@ -200,9 +205,9 @@ export default function MoonFriendsLab() {
     <div style={{ position: 'fixed', inset: 0, background: '#111', color: '#fff', font: '13px system-ui, sans-serif' }}>
       <div ref={host} style={{ position: 'absolute', inset: 0 }} />
       <div style={{ position: 'absolute', left: 12, top: 8, letterSpacing: 1 }}>Jupiter</div>
-      <div style={{ position: 'absolute', right: 12, top: 8, letterSpacing: 1 }}>Moon ({q.body})</div>
+      <div style={{ position: 'absolute', right: 12, top: 8, letterSpacing: 1 }}>Moon ({q.mode ? `stand · ${q.mode}` : q.body})</div>
       <div style={{ position: 'absolute', left: '50%', bottom: 8, transform: 'translateX(-50%)', display: 'flex', gap: 8 }}>
-        {[['12', '?n=12'], ['30', '?n=30'], ['close', '?close=1'], ['body: glb', '?body=glb'], ['body: coded', '?body=coded']].map(([l, h]) => (
+        {[['12', '?n=12'], ['30', '?n=30'], ['close', '?close=1'], ['body: glb', '?body=glb'], ['body: coded', '?body=coded'], ['walk', '?mode=walk&n=12'], ['run', '?mode=run&n=12'], ['idle', '?mode=idle&n=12']].map(([l, h]) => (
           <a key={l} href={h} style={{ color: '#fff', background: '#0008', padding: '4px 10px', borderRadius: 10, textDecoration: 'none' }}>{l}</a>
         ))}
       </div>

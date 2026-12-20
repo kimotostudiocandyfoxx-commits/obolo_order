@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       stage:
-        description: 'body_dry = free dry run of the save path; body_images = pictures (about 30 yen); body_tripo = ONE Tripo call (about 46.5 yen)'
+        description: 'body_dry = free dry run of the save path; body_images = pictures (about 30 yen); body_tripo = ONE Tripo call (about 46.5 yen); stand_dry / stand_images / stand_tripo = the same three for the standing body'
         required: true
         default: 'body_dry'
       max_yen:
@@ -47,14 +47,17 @@ jobs:
           export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
           mkdir -p design/concepts/moon/body/tripo
           if [ "$STAGE" = body_dry ]; then DRY=1 node scripts/moonassets/body-tripo.mjs design/concepts/moon/body design/concepts/moon/body/tripo
+          elif [ "$STAGE" = stand_dry ]; then DRY=1 node scripts/moonassets/stand-tripo.mjs design/concepts/moon/body design/concepts/moon/body/tripo
           else
             if [ -z "$RUNWARE_API_KEY" ]; then echo "RUNWARE_API_KEY secret is empty"; exit 1; fi
             if [ "$STAGE" = body_images ]; then node scripts/moonassets/body-images.mjs design/concepts/moon/body
+            elif [ "$STAGE" = stand_images ]; then node scripts/moonassets/stand-images.mjs design/concepts/moon/body
+            elif [ "$STAGE" = stand_tripo ]; then node scripts/moonassets/stand-tripo.mjs design/concepts/moon/body design/concepts/moon/body/tripo
             elif [ "$STAGE" = body_tripo ]; then node scripts/moonassets/body-tripo.mjs design/concepts/moon/body design/concepts/moon/body/tripo
             else echo "unknown stage"; exit 1; fi
           fi
       - uses: actions/upload-artifact@v4
-        if: always() && (github.event.inputs.stage == 'body_tripo' || github.event.inputs.stage == 'body_dry')
+        if: always() && (github.event.inputs.stage == 'body_tripo' || github.event.inputs.stage == 'body_dry' || github.event.inputs.stage == 'stand_tripo' || github.event.inputs.stage == 'stand_dry')
         with:
           name: moonbody-raw
           path: |
