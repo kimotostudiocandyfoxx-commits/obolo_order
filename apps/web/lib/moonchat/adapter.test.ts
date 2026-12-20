@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { META_MAX_BYTES, metaOf, readMeta, renderPlan } from './adapter';
+import { META_MAX_BYTES, autoSlot, metaOf, readMeta, renderPlan, slotAt } from './adapter';
 
 const P = (text: string, meta?: unknown) => renderPlan({ text, speaker: { id: 'e01' }, meta });
 
@@ -44,7 +44,7 @@ describe('renderPlan', () => {
 describe('meta', () => {
   it('the sender meta is a few bytes and round-trips', () => {
     const m = metaOf(P('やったー！うれしい！！'));
-    expect(JSON.stringify(m).length).toBeLessThan(30);
+    expect(JSON.stringify(m).length).toBeLessThan(60);
     expect(readMeta(m)).toEqual(m);
     expect(P('こんにちは', { v: 1, mood: 'celebrate' }).mood).toBe('celebrate');
   });
@@ -54,5 +54,31 @@ describe('meta', () => {
     expect(readMeta('x')).toBeNull();
     expect(readMeta({ v: 1, mood: 'joy', pad: 'x'.repeat(META_MAX_BYTES) })).toBeNull();
     expect(P('えっ！？', { v: 1, mood: 'joy', pad: 'x'.repeat(3000) }).mood).toBe('surprise');
+  });
+});
+
+describe('sticker choice in meta', () => {
+  it('auto = the mood rules, neutral when unsure', () => {
+    expect(autoSlot('やったー！')).toBe('happy');
+    expect(autoSlot('おつかれさま')).toBe('neutral');
+  });
+  it('the sender\'s pick wins and is what the receiver shows', () => {
+    const m = metaOf(P('やったー！'), 'sad');
+    expect(m.slot).toBe('sad');
+    expect(P('やったー！', m).expr).toBe('sad');
+    expect(P('やったー！', m).chosen).toBe(true);
+    expect(P('やったー！').chosen).toBe(false);
+    expect(JSON.stringify(m).length).toBeLessThan(60);
+  });
+  it('a bad slot is ignored (the rules decide); unknown fields (move is reserved) are dropped', () => {
+    expect(P('やったー！', { v: 1, mood: 'joy', slot: 'nope' }).expr).toBe('happy');
+    expect(readMeta({ v: 1, mood: 'joy', move: 'slash' })).toEqual({ v: 1, mood: 'joy' });
+  });
+  it('per-phrase marks are a data field: the slot changes at `at`', () => {
+    const p = P('えっ、やったー！', { v: 1, mood: 'joy', slot: 'surprised', marks: [{ at: 0.5, slot: 'happy' }, { at: -1, slot: 'sad' }, { at: 1, slot: 'zzz' }] });
+    expect(p.slotMarks).toEqual([{ at: 0.5, slot: 'happy' }]);
+    expect(slotAt(p, 0.1)).toBe('surprised');
+    expect(slotAt(p, 0.6)).toBe('happy');
+    expect(slotAt(P('やったー！'), 99)).toBe('neutral');
   });
 });

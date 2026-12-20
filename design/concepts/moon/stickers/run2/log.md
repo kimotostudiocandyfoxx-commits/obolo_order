@@ -1,0 +1,69 @@
+- 2026-12-20T10:04:37 v2 stage run, model runware:400@6, 512x768, cap ¥9, friends e01,e03,e07, head-crop ref true, key present
+- 2026-12-20T10:04:42 e01-neutral-c: ok try 1 ¥0.161 4.6 s robe 18->2
+- 2026-12-20T10:04:42 e01-surprised-c: ok try 1 ¥0.161 4.6 s robe 16->1
+- 2026-12-20T10:04:42 e01-happy-c: ok try 1 ¥0.161 4.8 s robe 23->3
+- 2026-12-20T10:04:43 e01-laugh-c: ok try 1 ¥0.161 5.4 s robe 15->3
+- 2026-12-20T10:04:47 e01-happy-o: REJECT try 1: pose moved outside the head (14.6%); eyes/head changed besides the mouth (15.0%)
+- 2026-12-20T10:04:47 e01-neutral-o: ok try 1 ¥0.161 4.8 s robe 33->4
+- 2026-12-20T10:04:47 e01-surprised-o: REJECT try 1: pose moved outside the head (19.3%)
+- 2026-12-20T10:04:47 e01-laugh-o: REJECT try 1: pose moved outside the head (13.0%)
+- 2026-12-20T10:04:51 e01-surprised-o: REJECT try 2: pose moved outside the head (15.9%)
+- 2026-12-20T10:04:51 e01-happy-o: ok try 2 ¥0.161 3.9 s robe 33->3
+- 2026-12-20T10:04:51 e01-laugh-o: REJECT try 2: pose moved outside the head (10.3%)
+- 2026-12-20T10:04:51 e01-sad-c: ok try 1 ¥0.161 4.3 s robe 17->2
+- 2026-12-20T10:04:54 e01-angry-c: ok try 1 ¥0.161 3.5 s robe 15->2
+- 2026-12-20T10:04:54 e01-surprised-o: REJECT try 3: pose moved outside the head (16.5%)
+- 2026-12-20T10:04:54 e01-surprised: no flap (open mouth failed the gate 3 times): closed sticker only
+- 2026-12-20T10:04:56 e01-sad-o: ok try 1 ¥0.161 4.0 s robe 36->6
+- 2026-12-20T10:04:58 e01-laugh-o: ok try 3 ¥0.161 6.6 s robe 29->4
+- 2026-12-20T10:04:59 e01-angry-o: ok try 1 ¥0.161 4.3 s robe 32->4
+- 2026-12-20T10:04:59 e01-shy-c: ok try 1 ¥0.161 4.5 s robe 15->2
+- 2026-12-20T10:05:01 e01-thinking-c: ok try 1 ¥0.161 4.8 s robe 23->2
+- 2026-12-20T10:05:02 e03-neutral-c: ok try 1 ¥0.161 4.2 s robe 24->2
+- 2026-12-20T10:05:03 e03-happy-c: ok try 1 ¥0.161 3.9 s robe 14->1
+- 2026-12-20T10:05:03 e01-shy-o: ok try 1 ¥0.161 3.9 s robe 32->4
+- 2026-12-20T10:05:06 e01-thinking-o: ok try 1 ¥0.161 5.0 s robe 32->4
+- 2026-12-20T10:05:06 e03-neutral-o: REJECT try 1: pose moved outside the head (7.9%)
+- 2026-12-20T10:05:08 e03-laugh-c: ok try 1 ¥0.161 4.8 s robe 18->1
+- 2026-12-20T10:05:08 e03-happy-o: ok try 1 ¥0.161 4.9 s robe 35->2
+- 2026-12-20T10:05:09 e03-surprised-c: ok try 1 ¥0.161 3.7 s robe 16->1
+- 2026-12-20T10:05:11 e03-neutral-o: REJECT try 2: pose moved outside the head (8.9%)
+- 2026-12-20T10:05:12 e03-laugh-o: ok try 1 ¥0.161 3.8 s robe 33->4
+- 2026-12-20T10:05:12 e03-sad-c: ok try 1 ¥0.161 3.7 s robe 26->5
+- 2026-12-20T10:05:13 e03-surprised-o: REJECT try 1: pose moved outside the head (19.4%)
+- 2026-12-20T10:05:16 e03-sad-o: ok try 1 ¥0.161 3.8 s robe 43->6
+- 2026-12-20T10:05:16 e03-angry-c: ok try 1 ¥0.161 4.2 s robe 18->3
+- 2026-12-20T10:05:17 e03-surprised-o: REJECT try 2: pose moved outside the head (20.2%)
+- 2026-12-20T10:05:17 e03-neutral-o: ok try 3 ¥0.161 5.5 s robe 45->5
+- 2026-12-20T10:05:21 e03-shy-c: ok try 1 ¥0.161 4.5 s robe 12->1
+- 2026-12-20T10:05:21 e03-surprised-o: REJECT try 3: pose moved outside the head (23.8%)
+- 2026-12-20T10:05:21 e03-surprised: no flap (open mouth failed the gate 3 times): closed sticker only
+- 2026-12-20T10:05:21 e03-thinking-c: ok try 1 ¥0.161 3.5 s robe 26->4
+- 2026-12-20T10:05:21 e03-angry-o: ok try 1 ¥0.161 4.4 s robe 34->3
+- 2026-12-20T10:05:24 e07-neutral-c: ok try 1 ¥0.161 2.8 s robe 9->1
+- 2026-12-20T10:05:24 e07-happy-c: error Error: Input buffer contains unsupported image format
+- 2026-12-20T10:05:24 e03-shy-o: REJECT try 1: pose moved outside the head (10.2%)
+- 2026-12-20T10:05:26 e03-thinking-o: REJECT try 1: pose moved outside the head (7.5%)
+- 2026-12-20T10:05:28 e07-happy-c: ok try 2 ¥0.161 4.3 s robe 6->1
+- 2026-12-20T10:05:29 e07-neutral-o: ok try 1 ¥0.161 4.8 s robe 26->4
+- 2026-12-20T10:05:29 e03-shy-o: REJECT try 2: pose moved outside the head (11.6%)
+- 2026-12-20T10:05:32 e03-thinking-o: REJECT try 2: pose moved outside the head (14.3%)
+- 2026-12-20T10:05:33 e07-laugh-c: ok try 1 ¥0.161 4.5 s robe 14->2
+- 2026-12-20T10:05:33 e07-happy-o: ok try 1 ¥0.161 4.7 s robe 18->2
+- 2026-12-20T10:05:34 e03-shy-o: REJECT try 3: pose moved outside the head (11.2%)
+- 2026-12-20T10:05:34 e03-shy: no flap (open mouth failed the gate 3 times): closed sticker only
+- 2026-12-20T10:05:37 e03-thinking-o: ok try 3 ¥0.161 4.5 s robe 42->7
+- 2026-12-20T10:05:38 e07-sad-c: ok try 1 ¥0.161 3.5 s robe 17->7
+- 2026-12-20T10:05:38 e07-surprised-c: ok try 1 ¥0.161 4.0 s robe 7->0
+- 2026-12-20T10:05:38 e07-laugh-o: ok try 1 ¥0.161 4.2 s robe 18->1
+- 2026-12-20T10:05:41 e07-shy-c: ok try 1 ¥0.161 3.3 s robe 15->3
+- 2026-12-20T10:05:41 e07-shy-o: not started, cap ¥9 would be exceeded (spent ¥8.87)
+- 2026-12-20T10:05:41 e07-shy: no flap (open mouth failed the gate 3 times): closed sticker only
+- 2026-12-20T10:05:41 e07-surprised-o: REJECT try 1: pose moved outside the head (10.4%)
+- 2026-12-20T10:05:41 e07-surprised-o: not started, cap ¥9 would be exceeded (spent ¥9.03)
+- 2026-12-20T10:05:41 e07-surprised: no flap (open mouth failed the gate 3 times): closed sticker only
+- 2026-12-20T10:05:42 e07-angry-c: ok try 1 ¥0.161 4.7 s robe 16->6
+- 2026-12-20T10:05:42 e07-angry-o: not started, cap ¥9 would be exceeded (spent ¥9.35)
+- 2026-12-20T10:05:42 e07-angry: no flap (open mouth failed the gate 3 times): closed sticker only
+- 2026-12-20T10:05:42 e07-sad-o: ok try 1 ¥0.161 4.4 s robe 30->10
+- 2026-12-20T10:05:42 done: ¥9.35 for 58 pictures; tries 58, rejects 17, errors 1, no-flap 6 (stopped at the cap)

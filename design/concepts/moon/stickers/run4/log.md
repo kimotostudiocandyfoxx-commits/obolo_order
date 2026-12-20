@@ -1,0 +1,4 @@
+- 2026-12-20T10:17:47 v2 stage run, model runware:400@6, 512x768, cap ¥3, friends e07, head-crop ref true, key present
+- 2026-12-20T10:17:52 e07-thinking-c: ok try 1 ¥0.161 4.3 s robe 18->1
+- 2026-12-20T10:17:52 e07-surprised-c: ok try 1 ¥0.161 4.6 s robe 12->1
+- 2026-12-20T10:17:52 done: ¥0.32 for 2 pictures; tries 2, rejects 0, errors 0, no-flap 0

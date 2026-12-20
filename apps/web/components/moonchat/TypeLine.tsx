@@ -28,7 +28,7 @@ export const TYPE_CSS = `
 `;
 
 type Cell = { ch: string; run: number };
-export function TypeLine({ plan, base, calm, tone = 'them' }: { plan: RenderPlan; base: number; calm?: boolean; tone?: 'them' | 'me' }) {
+export function TypeLine({ plan, base, calm, tone = 'them', delay = 0, instant }: { plan: RenderPlan; base: number; calm?: boolean; tone?: 'them' | 'me'; /** seconds before the first character (a later chunk of a long message) */ delay?: number; /** no reveal (history): every character shown at once */ instant?: boolean }) {
   const { cells, groups } = useMemo(() => {
     const cells: Cell[] = [];
     plan.runs.forEach((r, ri) => [...r.text].forEach((ch) => cells.push({ ch, run: ri })));
@@ -61,9 +61,11 @@ export function TypeLine({ plan, base, calm, tone = 'them' }: { plan: RenderPlan
                 fontSize: `${run.scale}em`,
                 fontWeight: run.weight,
                 transform: run.tilt ? `rotate(${run.tilt}deg)` : undefined,
-                animation: `${anim} ${dur}ms cubic-bezier(.2,1.2,.4,1) ${(ci * per).toFixed(3)}s both`,
-                WebkitTextStroke: `0.2em ${EDGE}`,
+                animation: instant ? undefined : `${anim} ${dur}ms cubic-bezier(.2,1.2,.4,1) ${(delay + ci * per).toFixed(3)}s both`,
+                WebkitTextStroke: `0.28em ${EDGE}`,
                 paintOrder: 'stroke fill',
+                // a flat hard drop edge (no blur, no glow): keeps the letters readable on the bright floor as well as the dark sky
+                textShadow: `0 0.07em 0 ${EDGE}`,
                 color: word === 'impact' ? '#ff9a6a' : word === 'bounce' ? '#ffc65a' : word === 'shake' ? '#ff7f6e' : word === 'glow' ? '#ffb4cc' : word === 'sparkle' ? '#cdb8ff' : FILL[tone],
                 textDecoration: word === 'glow' ? 'underline wavy #ffb4cc 0.09em' : undefined,
                 textUnderlineOffset: '0.18em',
