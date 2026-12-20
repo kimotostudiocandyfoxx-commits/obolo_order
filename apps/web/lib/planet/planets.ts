@@ -21,9 +21,9 @@ export type WorkKind = 'art' | 'voice' | 'song' | 'radio' | 'book' | 'video' | '
 export type RiderForm = 'jupiter' | 'saturn' | 'mercury' | 'venus' | 'pluto' | 'mars' | 'uranus' | 'neptune' | 'none';
 /**
  * the SIMPLIFIED Bati the plaza's friends ride (lib/trip3d/friendKits.ts FRIEND_FORMS; pipeline: design/spec/planet-characters.md):
- * 'winged' = Jupiter's round winged Bati, 'jelly' = Mercury's jellyfish. A planet without its own simplified kit yet borrows 'winged'.
+ * 'winged' = Jupiter's round winged Bati, 'jelly' = Mercury's jellyfish, 'ring' = Saturn's ringed ball. A planet without its own simplified kit yet borrows 'winged'.
  */
-export const FRIEND_KITS = ['winged', 'jelly'] as const;
+export const FRIEND_KITS = ['winged', 'jelly', 'ring'] as const;
 export type FriendKitId = (typeof FRIEND_KITS)[number];
 
 export type WorldLook = {
@@ -41,7 +41,7 @@ export type WorldLook = {
   door?: 'wood' | 'shell';
   /** the plaza's dressing: 'meadow' (Jupiter's grass, trees, tufts) or 'reef' (Mercury: sea ground, the conch My Island and 8 shell oshi
    * islands, components/planet/reef). Missing = 'meadow' */
-  style?: 'meadow' | 'reef';
+  style?: 'meadow' | 'reef' | 'dunes';
   /** the movement effect behind whoever moves: 'brush' (Jupiter's painted dab trail) or 'sea' (Mercury's foam wake on the water,
    * components/planet/reef/seaWake.ts). Missing = 'brush' */
   wake?: 'brush' | 'sea';
@@ -95,7 +95,7 @@ export type PlanetConfig = {
    * seat design, and a tint. Left out: the reef planets get the reef + shell seats, every other planet the meadow + cloud seats. The rider
    * always comes from `rider` (form for the rich rig, friendKit for the light kit) and the frames / type from `theme`.
    */
-  showtime?: { background?: 'meadow' | 'reef'; seat?: 'cloud' | 'shell'; tint?: string | null };
+  showtime?: { background?: 'meadow' | 'reef' | 'dunes'; seat?: 'cloud' | 'shell'; tint?: string | null };
   /** the counts of the template (owner 2026-12-19): 88 works inside the My-○○, 8 oshi-○○, 88 inside each oshi-○○, 88 h outside */
   caps: { display: 88; oshi: 8; perOshi: 88; freshHours: 88 };
   /** the planet's own 8 oshi words (one list for the sails / fans, the oshi rooms, seat Showtime): missing = the shared categories
@@ -176,8 +176,16 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
   },
   saturn: {
     id: 'saturn', planetColor: 'tamago', nameJa: '土星', nameEn: 'Saturn', kind: 'voice', consumedAt: 'tap', kindJa: '声', magic: 'ボイス魔法',
-    home: { name: 'マイレコード', oshiName: '推しレコード' }, theme: 'saturn', ui: 'saturn', rider: { form: 'saturn', friendKit: 'winged' },
-    world: borrowed('#f1dcae', '#f0d9a0'), caps: CAPS, growth: GROWTH,
+    home: { name: 'マイレコード', oshiName: '推しレコード' }, theme: 'saturn', ui: 'saturn', rider: { form: 'saturn', friendKit: 'ring' },
+    // a voice is enjoyed in full on the tap card (consumedAt 'tap'); the config carries the for-sale teaser (5 s) and Showtime's chorus
+    sample: SONG_SAMPLE,
+    // Showtime keeps the meadow backdrop and cloud seats until its dunes backdrop + ring sofa are made (theme.ts: unknown backgrounds draw as the meadow)
+    showtime: { background: 'dunes', seat: 'cloud' },
+    oshiWords: ['朗読', 'ASMR', 'アフレコ', '声劇', 'モノマネ', 'ナレーション', '早口ことば', 'ボイスメモ'],
+    // R-PLANET-04: the Ring Dunes (sand ground tile, My Record = a giant vinyl record with the gramophone house, 8 oshi records with mic huts);
+    // rooms / Showtime still borrow Jupiter's for now; the plaza is the whole world (no explore gate yet)
+    world: { groundTexDir: '/lab/planet/saturn/tex/', groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, style: 'dunes', explore: false,
+      skyDisc: { planet: 'jupiter', ...SKY_DISC } }, caps: CAPS, growth: GROWTH,
     available: false, paint: { bands: ['#f6e7c4', '#ead39c', '#f3dfb3', '#e2c587', '#f5e6c2', '#dcbd80'], ring: '#d9c08e', wipe: ['#ead39c', '#fff4dc', '#d8b26e', '#c99a58', '#f6e3b0'] },
   },
   mercury: {

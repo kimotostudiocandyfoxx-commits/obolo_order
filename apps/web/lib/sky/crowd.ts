@@ -12,22 +12,24 @@ import { TREE_CROWD, type PlanetConfig } from '../planet/planets';
 export const ISLAND_BUDGET_TRIS = 65000;
 export const HEADROOM = 0.85;
 /** measured island costs per world style (scripts: scratchpad probe, 2026-12-19, phone 390x844, the worst island beside a ring tree) */
-export const ISLAND_COST: Record<'meadow' | 'reef', { base: number; perFig: number }> = {
+export const ISLAND_COST: Record<'meadow' | 'reef' | 'dunes', { base: number; perFig: number }> = {
   // Jupiter ゲームの島: 0 per tree 47.1k / 3: 53.8k / 4: 54.3k (42 draws): 4 fits
   meadow: { base: 47100, perFig: 1800 },
   // Mercury ボカロの島: 0 per tree 51.1k / 3: 62.1k / 4: 65.0k (37 draws): at the budget, so 3
   reef: { base: 51100, perFig: 3500 },
+  // Saturn has no exploration scene yet (world.explore false): the meadow's cost until it has one
+  dunes: { base: 47100, perFig: 1800 },
 };
 
 export const treeCrowdOf = (p: Pick<PlanetConfig, 'treeCrowd'>) => p.treeCrowd ?? TREE_CROWD;
 
-export function islandPeak(style: 'meadow' | 'reef', n: number): number {
+export function islandPeak(style: 'meadow' | 'reef' | 'dunes', n: number): number {
   const c = ISLAND_COST[style];
   return c.base + c.perFig * n;
 }
 
 /** figures per tree on this planet's islands */
-export function treeTarget(p: Pick<PlanetConfig, 'treeCrowd'> & { world: { style?: 'meadow' | 'reef' } }, search = typeof window !== 'undefined' ? window.location.search : ''): number {
+export function treeTarget(p: Pick<PlanetConfig, 'treeCrowd'> & { world: { style?: 'meadow' | 'reef' | 'dunes' } }, search = typeof window !== 'undefined' ? window.location.search : ''): number {
   const q = new URLSearchParams(search).get('treecrowd');
   if (q != null && /^\d$/.test(q)) return Math.min(6, Number(q));
   const c = treeCrowdOf(p);

@@ -8,7 +8,7 @@ import type { FriendKitId, PlanetConfig, RiderForm } from '@/lib/planet/planets'
  *   rider       the creator figure: the planet's Bati form (rich rig, tiers R / M) and its friend kit (tier S)
  * Pure: tested in theme.test.ts.
  */
-export type ShowtimeTheme = { background: 'meadow' | 'reef'; seat: 'cloud' | 'shell'; tint: string | null; rider: { form: RiderForm; friendKit: FriendKitId } };
+export type ShowtimeTheme = { background: 'meadow' | 'reef' | 'dunes'; seat: 'cloud' | 'shell'; tint: string | null; rider: { form: RiderForm; friendKit: FriendKitId } };
 
 export function showtimeThemeOf(p: PlanetConfig): ShowtimeTheme {
   const reef = p.world.style === 'reef';
