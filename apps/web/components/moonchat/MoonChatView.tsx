@@ -20,6 +20,8 @@ import { VoiceSheet } from './VoiceSheet';
 import { browserVoiceQueue, readTune, readVoiceOn, saveTune, saveVoiceOn, type VoiceOverrides, type VoiceQueue } from '@/lib/moonchat/voice';
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
 import { useFeetFrac } from './opaque';
+import { OwnPreview } from './OwnPreview';
+import { PreviewMachine, planPreview, type PreviewPlan } from '@/lib/moonchat/preview';
 
 /**
  * The Moon's 1-1 expressive chat (lab). An OVERLAY on the plaza: transparent, no bubbles, no plate, no mood backdrop.
@@ -57,6 +59,10 @@ export type MoonChatViewProps = {
   /** the friend's first line carries this meta (marks etc.) */
   firstMeta?: Record<string, unknown>;
   effects?: 'normal' | 'reduced';
+  /** じぶんの見え方: after you send a line your own figure plays it for a moment, as the friend sees it. undefined = the saved setting (default on) */
+  ownPreview?: boolean;
+  /** which chibi is YOU in the preview (the lab: the one whose pack is myPack) */
+  myFigureId?: string;
   /** EXPERIMENTAL: read the friend's lines aloud (browser speechSynthesis, on device). undefined = the saved setting (default off) */
   voice?: boolean;
   /** lab only: the small tuning sheet (?voicelab=1) */
@@ -98,6 +104,13 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [friendId, setFriendId] = useState(p.friendId);
   const [effects, setEffects] = useState<'normal' | 'reduced'>(() => { try { return p.effects ?? (localStorage.getItem('obolo.moonchat.effects') === 'reduced' ? 'reduced' : 'normal'); } catch { return p.effects ?? 'normal'; } });
   const setFx = (v: 'normal' | 'reduced') => { setEffects(v); try { localStorage.setItem('obolo.moonchat.effects', v); } catch { /* not saved */ } };
+  const [ownOn, setOwnOnS] = useState<boolean>(() => p.ownPreview ?? LS('obolo.moonchat.ownpreview') !== '0');
+  const setOwnOn = (v: boolean) => { setOwnOnS(v); LS('obolo.moonchat.ownpreview', v ? '1' : '0'); };
+  const pvM = useRef<PreviewMachine | null>(null);
+  const getPv = () => (pvM.current ??= new PreviewMachine(() => performance.now()));
+  const [pv, setPv] = useState<{ plan: PreviewPlan; rp: RenderPlan; key: string } | null>(null);
+  const pumpRef = useRef<() => void>(() => {});
+  const pumpLater = useRef(() => pumpRef.current());
   const [voiceOn, setVoiceOn] = useState(false);
   const [voiceSheet, setVoiceSheet] = useState(false);
   const [tune, setTuneS] = useState<VoiceOverrides>({});
@@ -287,6 +300,8 @@ export function MoonChatView(p: MoonChatViewProps) {
   }, [addEntryText]);
   const pump = useCallback(() => {
     if (busy.current || phaseRef.current === 'approach' || phaseRef.current === 'cutover') return;
+    // the friend's replies wait behind your own-line preview (never overlap)
+    if (pvM.current?.busy) { pvM.current.whenIdle(pumpLater.current); return; }
     let m = inbox.current.shift();
     // the exact same message is never shown twice (a message id is played once)
     while (m && played.current.has(m.id)) m = inbox.current.shift();
@@ -298,7 +313,10 @@ export function MoonChatView(p: MoonChatViewProps) {
     setUnread(inbox.current.length);
     play(m, () => { busy.current = false; if (!inbox.current.length && !p.phase) setInner('idle'); pump(); });
   }, [play, p]);
+  pumpRef.current = pump;
   useEffect(() => { pump(); }, [phase, pump]);
+  useEffect(() => { setPv(null); pvM.current?.cancel(); }, [friendId]);
+  useEffect(() => () => pvM.current?.cancel(), []);
 
   useEffect(() => {
     let live = true;
@@ -394,12 +412,27 @@ export function MoonChatView(p: MoonChatViewProps) {
     later(() => setNotice((n) => (n && n.text === a.text ? null : n)), 7000);
   }, [micEnv]);
 
+  /** your own line, as the friend sees it: your figure with the chosen sticker, then back to the friend */
+  const startPreview = (t: string, slot: string, marks: Mark[] | undefined, line: RenderPlan, key: string) => {
+    const m = getPv();
+    if (m.busy || busy.current || phaseRef.current === 'approach' || phaseRef.current === 'cutover') return;
+    const st = resolveSticker(p.myPack, slot);
+    const kind = mode === 'plain' || !st ? 'none' : st.kind === 'motion' && st.motion ? 'motion' : 'still';
+    const pl = planPreview({ enabled: ownOn, sticker: kind, stickerMs: st?.motion?.durationMs, speakMs: line.seconds * 1000, calm });
+    if (!pl) return;
+    const cut = splitDisplayLines(t, cplRef.current);
+    const shortT = cut.length > 2 ? cut.slice(0, 2).join('') : t;
+    const rp = renderPlan({ text: shortT, speaker: { id: ME }, meta: metaOf(renderPlan({ text: shortT, speaker: { id: ME } }), slot, shortT === t ? marks : []) });
+    if (!m.start(pl)) return;
+    setPv({ plan: pl, rp, key: `${key}.pv` });
+  };
   const deliver = async (o: { text: string; slot: string; marks?: Mark[] } | { img: string }, retryKey?: string) => {
     if (!threadId) return;
     const key = retryKey ?? `${Date.now()}.me`;
     const isImg = 'img' in o;
     const plan = !isImg ? renderPlan({ text: o.text, speaker: { id: ME } }) : null;
     const meta = !isImg && plan ? metaOf(plan, o.slot, o.marks) : { v: 1, mood: 'calm', img: (o as { img: string }).img };
+    if (!isImg && plan && !retryKey) startPreview((o as { text: string }).text, (o as { slot: string }).slot, (o as { marks?: Mark[] }).marks, plan, key);
     setEntries((c) => [...c.filter((l) => l.key !== key), { key, side: 'me' as const, kind: isImg ? 'image' as const : 'text' as const, chunks: plan ? [{ key: `${key}.0`, plan }] : [], src: isImg ? (o as { img: string }).img : undefined, status: 'sending' as const, text: plan?.text, slot: isImg ? 'neutral' : (o as { slot: string }).slot, marks: isImg ? undefined : (o as { marks?: Mark[] }).marks }].slice(-80));
     try {
       if (p.sim?.offline || netDown || (typeof navigator !== 'undefined' && navigator.onLine === false)) throw new Error('offline');
@@ -576,7 +609,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const edge = order === 'top' ? 'linear-gradient(#000 calc(100% - 56px), transparent)' : 'linear-gradient(transparent, #000 56px)';
 
   return (
-    <div ref={box} onPointerDownCapture={() => { if (motionOn) setSkipN((n) => n + 1); }} data-moonchat data-motion={motionOn ? 1 : 0} data-phase={phase} data-friend={friendId} data-mood={cur?.plan.mood ?? 'none'} data-net={netDown ? 'down' : 'up'} style={{ position: 'absolute', inset: 0, overflow: 'hidden', fontFamily: FONT, color: CREAM, background: 'transparent' }}>
+    <div ref={box} onPointerDownCapture={() => { if (motionOn) setSkipN((n) => n + 1); pvM.current?.skip(); }} data-moonchat data-motion={motionOn ? 1 : 0} data-phase={phase} data-friend={friendId} data-mood={cur?.plan.mood ?? 'none'} data-net={netDown ? 'down' : 'up'} style={{ position: 'absolute', inset: 0, overflow: 'hidden', fontFamily: FONT, color: CREAM, background: 'transparent' }}>
       <style>{TYPE_CSS}</style>
       <div aria-hidden data-tint style={{ position: 'absolute', inset: 0, background: cur?.plan.colour ?? 'transparent', opacity: cur && cur.plan.mood !== 'calm' && !calm ? 0.07 : 0, transition: 'opacity 900ms ease, background 900ms ease' }} />
       {p.onClose && <button aria-label="もどる" onClick={p.onClose} style={{ position: 'absolute', left: 12, top: 12, width: 44, height: 44, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', zIndex: 5 }}><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
@@ -584,14 +617,14 @@ export function MoonChatView(p: MoonChatViewProps) {
       {netDown && <div data-offline role="status" style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', background: '#1d1633ee', border: `2px solid ${CREAM}66`, borderRadius: 999, padding: '4px 14px', fontSize: 13, zIndex: 8 }}>つながっていません</div>}
 
       {/* the speaker STANDS on the floor line: the picture's bottom is the feet, a flat soft shadow under them */}
-      <div data-tap-figure data-floor={Math.round(floorY)} onClick={() => { if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ position: 'absolute', left: figLeft, top: figTop, width: figW, height: figH, transition: `transform ${cut ? CUTOVER_MS : 650}ms cubic-bezier(.2,.9,.25,1), opacity ${cut ? CUTOVER_MS : 300}ms ease`, transformOrigin: '50% 100%', cursor: 'pointer', ...figStyle }}>
+      <div data-tap-figure data-floor={Math.round(floorY)} onClick={() => { if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ position: 'absolute', left: figLeft, top: figTop, width: figW, height: figH, transition: `transform ${cut ? CUTOVER_MS : 650}ms cubic-bezier(.2,.9,.25,1)${pv ? '' : `, opacity ${cut ? CUTOVER_MS : 300}ms ease`}`, transformOrigin: '50% 100%', cursor: 'pointer', ...figStyle, opacity: `calc(var(--pv-fo, 1) * ${figStyle.opacity})`, clipPath: 'var(--pv-fc, none)' }}>
         <div aria-hidden data-ground-shadow style={{ position: 'absolute', left: '14%', right: '14%', bottom: (1 - feetFrac) * figH - figH * 0.03, height: figH * 0.06, borderRadius: '50%', background: '#0b0820', opacity: 0.42 }} />
         <FlatFigure id={friendId} h={figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} />
         {cut && !calm && <CutDabs />}
       </div>
 
       {/* ONE vertical chronological timeline in the upper part of the screen (the dark sky): oldest at the top, newest at the bottom (auto-scrolls; scroll up for the past); your lines right, the friend's left; no bubbles; the top edge fades */}
-      <div data-timeline data-order={order} ref={listEl} onScroll={onList} onClick={skipReveal} style={{ position: 'absolute', left: T.left, top: T.top, width: T.width, height: T.height, overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : '56px 4px 6px', display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: hidden || cut ? 0 : 1, transition: 'opacity 300ms', zIndex: 3, overscrollBehavior: 'contain' }}>
+      <div data-timeline data-order={order} ref={listEl} onScroll={onList} onClick={skipReveal} style={{ position: 'absolute', left: T.left, top: T.top, width: T.width, height: T.height, overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : '56px 4px 6px', display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: `calc(var(--pv-to, 1) * ${hidden || cut ? 0 : 1})`, transition: pv ? 'none' : 'opacity 300ms', zIndex: 3, overscrollBehavior: 'contain' }}>
         <div ref={contentEl} data-timeline-content style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', justifyContent: order === 'bottom' ? 'flex-end' : 'flex-start' }}>
         {order === 'top' && talking && liveText && <TimelineRow live side="me" compact={compact} base={myBase}><TypeLine plan={renderPlan({ text: liveText, speaker: { id: ME } })} base={myBase} calm instant tone="me" /></TimelineRow>}
         {order === 'top' && talking && !liveText && <div data-live style={{ fontSize: 18, padding: '6px 0', textAlign: 'right', WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</div>}
@@ -668,7 +701,9 @@ export function MoonChatView(p: MoonChatViewProps) {
         {[...text].length > MAX_TEXT * 0.9 && <span data-count style={{ position: 'absolute', right: 80, bottom: bottomUi + 4, fontSize: 11, opacity: 0.8 }}>{MAX_TEXT - [...text].length}</span>}
       </Composer>
 
-      <b style={{ position: 'absolute', left: figLeft + figW / 2, transform: 'translateX(-50%)', top: Math.max(8, figTop - 30), fontSize: 16, pointerEvents: 'none', color: CREAM, WebkitTextStroke: `4px ${NIGHT}`, paintOrder: 'stroke fill', display: 'flex', gap: 6, alignItems: 'center' }}>{name}{unread > 0 && <span data-unread={unread} style={{ WebkitTextStroke: '0', display: 'inline-flex' }}><UnreadMark n={unread} scale={0.62} /></span>}</b>
+      <b style={{ position: 'absolute', left: figLeft + figW / 2, transform: 'translateX(-50%)', top: Math.max(8, figTop - 30), fontSize: 16, pointerEvents: 'none', color: CREAM, WebkitTextStroke: `4px ${NIGHT}`, paintOrder: 'stroke fill', display: 'flex', gap: 6, alignItems: 'center', opacity: 'var(--pv-fo, 1)' as unknown as number, clipPath: 'var(--pv-fc, none)' }}>{name}{unread > 0 && <span data-unread={unread} style={{ WebkitTextStroke: '0', display: 'inline-flex' }}><UnreadMark n={unread} scale={0.62} /></span>}</b>
+
+      {pv && <OwnPreview machine={getPv()} plan={pv.plan} rp={pv.rp} lineKey={pv.key} host={box.current} figId={p.myFigureId ?? 'e01'} pack={p.myPack ?? null} name={world.nameOf(ME)} calm={calm} geo={{ figLeft, figW, figH, floorY, text: T, base }} onDone={() => setPv(null)} />}
 
       {(p.chrome ?? !compact) && (
         <div data-lab-chrome style={{ position: 'absolute', right: 10, top: 8, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: compact ? '70%' : '56%', zIndex: 6, fontSize: 12 }}>
@@ -677,6 +712,7 @@ export function MoonChatView(p: MoonChatViewProps) {
           ))}
           <button data-voice-toggle={voiceOn ? 'on' : 'off'} onClick={toggleVoice} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: voiceOn ? CREAM : 'transparent', color: voiceOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{voiceOn ? 'こえ：あり' : 'こえ：なし'}</button>
           {p.voiceLab && <button data-voice-sheet-open onClick={() => setVoiceSheet((v) => !v)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>こえの設定</button>}
+          <button data-own-toggle={ownOn ? 'on' : 'off'} onClick={() => setOwnOn(!ownOn)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: ownOn ? CREAM : 'transparent', color: ownOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{ownOn ? 'じぶんの見え方：する' : 'じぶんの見え方：しない'}</button>
           {(['normal', 'reduced'] as const).map((v) => (
             <button key={v} data-effects={v} onClick={() => setFx(v)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: effects === v ? CREAM : 'transparent', color: effects === v ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{v === 'normal' ? 'エフェクト：ふつう' : 'ひかえめ'}</button>
           ))}

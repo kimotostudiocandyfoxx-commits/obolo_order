@@ -25,6 +25,7 @@ import { parseSky, skyBackground } from '@/lib/moonchat/sky';
  *   ?order=top  hidden experiment: newest at the top (default = an ordinary chat: oldest at the top, newest at the bottom, mine right / friend's left)
  *   ?feet=0.5,0.78  where the figure's feet stand (fractions of the stage; in the Moon: the projected feet of the 3D friend)
  *   ?voice=1|0  EXPERIMENTAL read the friend's lines aloud (speechSynthesis, on device; saved)    ?voicelab=1  the small 'こえの設定' tuning sheet
+ *   ?preview=1|0  じぶんの見え方: your figure plays the line you sent, as the friend sees it, then back (default on; own figure = e01 with the e01 pack)
  *   ?chrome=0 hide the lab buttons     ?light=1 light mode     ?sky=still|gradient (default still: the current plaza)
  */
 const MoonChatView = dynamic(() => import('@/components/moonchat/MoonChatView').then((m) => m.MoonChatView), { ssr: false });
@@ -59,6 +60,8 @@ function Lab() {
         unread={Number(q.get('unread') ?? 0) || 0}
         mouth={q.get('mouth') === 'vector'}
         effects={q.get('effects') === 'reduced' ? 'reduced' : q.get('effects') === 'normal' ? 'normal' : undefined}
+        ownPreview={q.get('preview') === '1' ? true : q.get('preview') === '0' ? false : undefined}
+        myFigureId="e01"
         voice={q.get('voice') === '1' ? true : q.get('voice') === '0' ? false : undefined}
         voiceLab={q.get('voicelab') === '1'}
         chrome={q.get('chrome') == null ? undefined : q.get('chrome') !== '0'}
