@@ -1,0 +1,23 @@
+{
+ "yen": 93,
+ "report": [
+  {
+   "target": "sofa",
+   "pics": [
+    "sofa_hero"
+   ],
+   "bytes": 1324724,
+   "usd": 0.3,
+   "yen": 46.5
+  },
+  {
+   "target": "cloud",
+   "pics": [
+    "cloud_hi34"
+   ],
+   "bytes": 772556,
+   "usd": 0.3,
+   "yen": 46.5
+  }
+ ]
+}

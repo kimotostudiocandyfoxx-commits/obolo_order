@@ -1,0 +1,3 @@
+- 2026-12-20T08:23 sofa: ok 1324724 bytes, cost $0.3 = ¥46.5 (total ¥46.5) pics=sofa_hero
+- 2026-12-20T08:24 cloud: ok 772556 bytes, cost $0.3 = ¥46.5 (total ¥93.0) pics=cloud_hi34
+- 2026-12-20T08:24 run done: ¥93.0
