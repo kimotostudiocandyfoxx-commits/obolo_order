@@ -38,6 +38,8 @@ import { tallTreeFraming } from '@/lib/screen/screenClass';
 import { conchTintOf, treeTintOf, type MemberColorId } from '@/lib/planet/memberColor';
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
 import { createSeaWake } from '@/components/planet/reef/seaWake';
+import { createLibraryIslands, isLibrary, libraryCliff, libraryGround, librarySky } from '@/components/planet/library/libraryWorld';
+import { createSnowWake } from '@/components/planet/library/snowWake';
 import { exploreOn } from '@/lib/planet/current';
 import { createGekiRig } from './gekiRig';
 import { pullStep, type PullFriend } from '@/lib/gekioshi/pull';
@@ -182,7 +184,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const parts: Record<string, THREE.Object3D[]> = {};
     // Mercury's pastel reef (components/planet/reef): same plaza, sea ground, shell islands instead of trees; no grass dressing
     // a sea-trip island on Mercury (design/spec/sea-explore.md) is a reef too: the category conch in the middle, 8 shell sub islands
-    const REEF = isReef();
+    // Pluto's snowy book land (components/planet/library) is dressed the same way: its own ground, islands (the tower, the book cottages), no grass dressing
+    const LIB = isLibrary();
+    const REEF = isReef() || LIB;
     const off = REEF ? new Set([...OFF, 'bushes', 'tufts', 'flowers', ...(!exploreOn() ? ['gate'] : [])]) : OFF;
     const add = (name: string, o: THREE.Object3D) => {
       scene.add(o);
@@ -208,6 +212,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         fragmentShader: 'uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform float top; varying vec3 vp; void main(){ float h = vp.y - top; vec3 col = mix(c, b, smoothstep(0.0, 0.13, h)); col = mix(col, a, smoothstep(0.16, 0.34, h)); gl_FragColor = vec4(col, 1.0);\n#include <colorspace_fragment>\n}',
       })),
     );
+    if (isLibrary()) librarySky((sky.material as THREE.ShaderMaterial).uniforms as never, scene);
     sky.renderOrder = -10;
     add('sky', sky);
     const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(planetDiscTex({ styleable: true })), color: discColour(), transparent: true, fog: false, depthWrite: false })));
@@ -291,7 +296,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const groundMat = keep(toon({ vertexColors: true, map: gTex }, 'g'));
     tintGround(groundMat);
     const ground = new THREE.Mesh(keep(groundGeo()), groundMat);
-    if (REEF) reefGround(ground.geometry);
+    if (REEF) (LIB ? libraryGround : reefGround)(ground.geometry);
     ground.frustumCulled = false;
     add('ground', ground);
     const pTex = keep(pathTex());
@@ -301,7 +306,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const cliffMat = keep(toon({ vertexColors: true }, 'c'));
     if (FLAGS.paint) brushCliff(cliffMat);
     const cliff = new THREE.Mesh(keep(cliffGeo()), cliffMat);
-    if (REEF) reefCliff(cliff.geometry);
+    if (REEF) (LIB ? libraryCliff : reefCliff)(cliff.geometry);
     cliff.frustumCulled = false;
     add('cliff', cliff);
 
@@ -488,7 +493,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // the reef's look: the meadow's ink hulls, its brush tile (the planet's bark tile) as paint detail, the planet's word face on the sails
     const reefPaint = REEF ? loadPaintTex('c', 'bark') : null;
     const reef = REEF
-      ? createReefIslands(keep, trees, loadGlb, {
+      ? (LIB ? createLibraryIslands : createReefIslands)(keep, trees, loadGlb, {
           hull: FLAGS.outline ? { material: (w, k) => keep(hullMaterial(w, k)), of: (im, w, k) => hullOf(im, w, k, keep) } : undefined,
           paint: (m, scale, key, strength) => void reefPaint!.then((p) => { if (p && !gone) (keep(p.tex), paintDetail(m, p, scale, key, strength)); }),
           wordFont: loadWordFont('mercury'),
@@ -1645,7 +1650,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     };
     const fx = FLAGS.brush ? createBrushFx(scene, keep) : null;
     // the planet's movement effect (world.wake): Jupiter's brush trail (fx above), or Mercury's foam wake on the water
-    const seaWake = !island && currentPlanet().world.wake === 'sea' ? createSeaWake(keep, bend, SPEED * 1.6) : null;
+    const seaWake = !island && currentPlanet().world.wake === 'sea' ? createSeaWake(keep, bend, SPEED * 1.6) : !island && currentPlanet().world.wake === 'snow' ? createSnowWake(keep, bend, SPEED * 1.6) : null;
     if (seaWake) add('wake', seaWake.mesh);
     const wakeHero = { x: 0, z: 0, vx: 0, vz: 0 };
     const post = FLAGS.kuwahara ? createKuwaharaPass(renderer) : null;
