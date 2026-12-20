@@ -14,7 +14,9 @@ describe('migrations', () => {
     const again = await migrate(h.sql);
     expect(again.applied).toEqual([]);
     const r = await h.sql.query<{ name: string }>('SELECT name FROM _migrations ORDER BY name');
-    expect(r.rows.map((x) => x.name)).toEqual(expect.arrayContaining(['0000_init.sql', '0001_friends_only.sql', '0003_money.sql']));
+    const names = r.rows.map((x) => x.name);
+    expect(names.slice(0, 3)).toEqual(['0000_init.sql', '0001_friends_only.sql', '0002_chat.sql']);
+    expect(names).toContain('0003_money.sql');
   });
   it('the Drizzle schema and the migrated tables have the same columns', async () => {
     for (const t of [...Object.values(allTables), ...Object.values(moneyTables)]) {
@@ -24,12 +26,13 @@ describe('migrations', () => {
       expect(r.rows.map((x) => x.column_name).sort(), name).toEqual(cols);
     }
   });
-  it('M1 tables exist; M2 (0003) adds exactly the money tables; no collect or purchase tables yet', async () => {
+  it('the M1 tables exist, M2 (0003) adds the money tables, and nothing from collect or buying exists yet (chat tables: chat.schema.test.ts)', async () => {
     const r = await h.sql.query<{ table_name: string }>(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1`);
-    const names = r.rows.map((x) => x.table_name);
-    expect(names).toEqual(expect.arrayContaining(['_migrations', 'blocks', 'core_meta', 'events', 'friendships', 'head_assets', 'media', 'plazas', 'users', 'work_versions', 'works']));
-    expect(names).toEqual(expect.arrayContaining(['accounts', 'cost_events', 'ledger_entries', 'ledger_txs', 'making_jobs', 'renewals', 'storage_bills', 'storage_days']));
-    for (const gone of ['collects', 'folders', 'purchases', 'payouts', 'charges', 'subscriptions']) expect(names, gone).not.toContain(gone);
+    const have = r.rows.map((x) => x.table_name);
+    for (const t of ['_migrations', 'blocks', 'core_meta', 'events', 'friendships', 'head_assets', 'media', 'plazas', 'users', 'work_versions', 'works']) expect(have, t).toContain(t);
+    for (const t of ['accounts', 'cost_events', 'ledger_entries', 'ledger_txs', 'making_jobs', 'renewals', 'storage_bills', 'storage_days']) expect(have, t).toContain(t);
+    expect(have.filter((t) => /collect|folder/.test(t))).toEqual([]);
+    for (const gone of ['purchases', 'payouts', 'charges', 'subscriptions']) expect(have, gone).not.toContain(gone);
   });
   it('a work has no planet column (derived from kind) and a posted_at', async () => {
     const r = await h.sql.query<{ column_name: string }>(`SELECT column_name FROM information_schema.columns WHERE table_name = 'works'`);

@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 import { loadConfig } from '../src/config';
 import { connect, guardEnvironment, migrate } from '../src/db/db';
 import { assertSeedAllowed, seedTest } from '../src/seed/seed';
+import { seedChatTest } from '../src/seed/seedChat';
 
 /**
  * pnpm --filter @obolo/core seed
@@ -18,9 +19,10 @@ async function main() {
     await guardEnvironment(h, 'test'); // throws when the database belongs to CORE_ENV=real
     const publicDir = resolve(__dirname, '../../web/public');
     const r = await seedTest(h.db, { publicDir });
+    const chat = await seedChatTest(h.db);
     const out = process.env.SEED_MANIFEST ?? join(process.cwd(), 'seed-media-manifest.json');
     writeFileSync(out, JSON.stringify(r.manifest, null, 2));
-    console.log(JSON.stringify({ msg: 'seeded', users: r.users, works: r.works, media: r.media, friendships: r.friendships, manifest: out }));
+    console.log(JSON.stringify({ msg: 'seeded', users: r.users, works: r.works, media: r.media, friendships: r.friendships, chatThreads: chat.threads, chatMessages: chat.messages, manifest: out }));
   } finally {
     await h.close();
   }

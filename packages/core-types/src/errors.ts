@@ -28,8 +28,11 @@ export const ERROR_CODES = [
   // M2
   'ALREADY_POSTED',
   'QUOTA_EXCEEDED',
-  'IDEMPOTENCY_CONFLICT',
   'STATE_CONFLICT',
+  // chat (MC)
+  'RATE_LIMITED',
+  'IDEMPOTENCY_CONFLICT',
+  'FORBIDDEN',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -58,6 +61,8 @@ export const ERROR_STATUS: Partial<Record<ErrorCode, number>> = {
   QUOTA_EXCEEDED: 413,
   PLAZA_FULL: 409,
   ALREADY_POSTED: 409,
-  IDEMPOTENCY_CONFLICT: 409,
   STATE_CONFLICT: 409,
+  RATE_LIMITED: 429,
+  IDEMPOTENCY_CONFLICT: 409,
+  FORBIDDEN: 403,
 };
