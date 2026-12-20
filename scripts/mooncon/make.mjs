@@ -14,7 +14,7 @@ const CAP = Number(process.env.MAX_YEN || 40);
 const YEN = 155, EST = 6.5; // estimated yen per picture (Nano Banana 1K-class); abort before a call if spent + EST > CAP
 const MODEL = 'google:4@1';
 const W = 1344, H = 768;
-const SQ = ['3', '4', '5'].includes(process.env.ROUND);
+const SQ = ['3', '4', '5', '6'].includes(process.env.ROUND);
 const REF = process.env.ROUND === '4' ? readFileSync('design/concepts/moon/sofa/sofa3.webp') : null;
 const REFS = process.env.ROUND === '5' ? ['design/concepts/moon/sofa/round2/sofa3.webp', 'design/concepts/moon/sofa/round2/s2back.webp'].map((f) => `data:image/webp;base64,${readFileSync(f).toString('base64')}`) : null;
 let spent = 0;
@@ -67,6 +67,16 @@ const SHOTS5 = [
   ['s3front', 'an orthographic FRONT view, camera exactly level, looking straight into the seat opening at 90 degrees, flat elevation, symmetrical, no top surface visible'],
 ].map(([id, v]) => [id, `Draw EXACTLY the same sofa as in the two reference pictures (identical shape, proportions, colours, seat cushion, low curved back and small round feet): ${SOFA4}. Show it as ${v}. Isolated on a plain flat light cream-white background so it can be cut out, only a soft flat grey ground shadow under it. ONLY the sofa: no table, no people, no characters, no box, no scene, no text, no glow, no bloom. `]);
 
+// ROUND=6: UPRIGHT crescent chair (owner 2026-12-20), words only. 3/4 view first (no ref), then the other views use it as our own image reference.
+const CHAIR = 'An UPRIGHT giant crescent moon standing on its edge like a deep armchair or cradle swing: a thick, chunky, smooth rounded crescent body in cream-white pastel, the crescent standing vertically with its opening facing to the right, the two soft rounded tips pointing up and down-forward. Inside the curve at the bottom is a flat soft seat cushion in a slightly darker cream, so a person could sit in the curve leaning back against the inner wall of the crescent. A low rounded base plinth at the bottom. Hand-painted watercolour and flat look with a thin warm brown ink outline. NO face on the moon. ';
+const CHAIR_RULES = 'Isolated on a plain flat light cream-white background so it can be cut out, only a soft flat grey ground shadow under it. ONLY the chair: no table, no people, no characters, no scene, no text, no glow, no bloom. ';
+const SHOTS6 = [
+  ['s4_34', 'Front three-quarter view from the open (opening) side, camera level. '],
+  ['s4side', 'True side view, the exact profile of the crescent with its opening facing right, camera exactly level, flat elevation. '],
+  ['s4front', 'Front view looking straight at the seat opening from the open side, camera exactly level, flat elevation, symmetrical. '],
+  ['s4back', 'Back three-quarter view from behind the crescent, camera level. '],
+].map(([id, v], i) => [id, (i ? 'Draw EXACTLY the same chair as in the reference picture (identical shape, proportions, colours, cushion, base). ' : '') + v + CHAIR + CHAIR_RULES]);
+
 const api = async (body, ms = 240_000) => {
   const res = await fetch('https://api.runware.ai/v1', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
   const j = await res.json().catch(() => ({}));
@@ -85,32 +95,38 @@ const waitFor = async (taskUUID) => {
 };
 
 const done = [];
+let ANCHOR = null;
 const COLS = process.env.ROUND === '2' ? 3 : 3;
-for (const [id, scene] of (process.env.ROUND === '5' ? SHOTS5 : process.env.ROUND === '4' ? SHOTS4 : process.env.ROUND === '3' ? SHOTS3 : process.env.ROUND === '2' ? SHOTS2 : SHOTS)) {
+for (const [id, scene] of (process.env.ROUND === '6' ? SHOTS6 : process.env.ROUND === '5' ? SHOTS5 : process.env.ROUND === '4' ? SHOTS4 : process.env.ROUND === '3' ? SHOTS3 : process.env.ROUND === '2' ? SHOTS2 : SHOTS)) {
   if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}), stopping`); break; }
   try {
     let buf;
     if (DRY) buf = await sharp({ create: { width: W, height: H, channels: 3, background: '#445' } }).png().toBuffer();
     else {
       const taskUUID = randomUUID();
-      const j = await api([{ taskType: 'imageInference', taskUUID, model: MODEL, positivePrompt: `${scene} ${STYLE}`, width: SQ ? 1024 : W, height: SQ ? 1024 : H, ...(SQ ? { seed: 20261220 } : {}), ...(REFS ? { inputs: { referenceImages: REFS } } : {}), ...(REF ? { inputs: { referenceImages: [`data:image/webp;base64,${REF.toString('base64')}`] } } : {}), numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true }]);
+      const j = await api([{ taskType: 'imageInference', taskUUID, model: MODEL, positivePrompt: `${scene} ${STYLE}`, width: SQ ? 1024 : W, height: SQ ? 1024 : H, ...(SQ ? { seed: 20261220 } : {}), ...(ANCHOR ? { inputs: { referenceImages: [`data:image/jpeg;base64,${ANCHOR.toString('base64')}`] } } : {}), ...(REFS ? { inputs: { referenceImages: REFS } } : {}), ...(REF ? { inputs: { referenceImages: [`data:image/webp;base64,${REF.toString('base64')}`] } } : {}), numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true }]);
       let d = (j.data ?? []).find((r) => r.taskUUID === taskUUID && r.imageURL);
       if (!d) d = await waitFor(taskUUID);
       const yen = (d.cost ?? EST / YEN) * YEN; spent += yen;
       buf = Buffer.from(await (await fetch(d.imageURL, { signal: AbortSignal.timeout(120_000) })).arrayBuffer());
       log(`${id}: ok ¥${yen.toFixed(2)} (total ¥${spent.toFixed(1)})`);
     }
+    if (process.env.ROUND === '6' && id === 's4_34') ANCHOR = await sharp(buf).resize(1024, 1024, { fit: 'inside' }).jpeg({ quality: 90 }).toBuffer();
     let q = 82, out;
     do { out = await sharp(buf).resize(SQ ? 1024 : W, SQ ? 1024 : H, { fit: 'inside' }).webp({ quality: q }).toBuffer(); q -= 8; } while (out.length > 290_000 && q > 30);
     writeFileSync(`${OUT}/${id}.webp`, out); done.push(id);
   } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 250)}`); }
 }
-if (process.env.ROUND === '5') {
+if (process.env.ROUND === '6') {
+  const files = ['s4side', 's4front', 's4_34', 's4back'].map((i) => `${OUT}/${i}.webp`);
+  const tiles = await Promise.all(files.map(async (f, i) => ({ input: await sharp(f).resize(384, 384, { fit: 'cover' }).toBuffer(), left: i * 384, top: 0 })));
+  await sharp({ create: { width: 1536, height: 384, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
+} else if (process.env.ROUND === '5') {
   const files = [`${OUT}/s3side.webp`, `${OUT}/s3front.webp`, 'design/concepts/moon/sofa/round2/s2back.webp', 'design/concepts/moon/sofa/round2/sofa3.webp'];
   const tiles = await Promise.all(files.map(async (f, i) => ({ input: await sharp(f).resize(384, 384, { fit: 'cover' }).toBuffer(), left: i * 384, top: 0 })));
   await sharp({ create: { width: 1536, height: 384, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
 } else if (REF) { copyFileSync('design/concepts/moon/sofa/sofa3.webp', `${OUT}/sofa3.webp`); done.push('sofa3'); }
-if (done.length && process.env.ROUND !== '5') {
+if (done.length && !['5', '6'].includes(process.env.ROUND)) {
   const tw = SQ ? 384 : 448, th = SQ ? 384 : 256;
   const tiles = await Promise.all(done.map(async (id, i) => ({ input: await sharp(`${OUT}/${id}.webp`).resize(tw, th, { fit: 'cover' }).toBuffer(), left: (i % (SQ ? 4 : 3)) * tw, top: Math.floor(i / (SQ ? 4 : 3)) * th })));
   await sharp({ create: { width: tw * (SQ ? 4 : 3), height: SQ ? th : th * 2, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
