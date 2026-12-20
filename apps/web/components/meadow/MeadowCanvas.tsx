@@ -40,6 +40,11 @@ import { tallTreeFraming } from '@/lib/screen/screenClass';
 import { conchTintOf, treeTintOf, type MemberColorId } from '@/lib/planet/memberColor';
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
 import { createSeaWake } from '@/components/planet/reef/seaWake';
+import { createDunes, dunesCliff, dunesGround, isDunes } from '@/components/planet/dunes/dunesWorld';
+import { createLibraryIslands, isLibrary, libraryCliff, libraryGround, librarySky } from '@/components/planet/library/libraryWorld';
+import { createSnowWake } from '@/components/planet/library/snowWake';
+import { DOME_SKY, createDomeIslands, domeCliff, domeGround, domeGroundTex, domePathTex, isDome } from '@/components/planet/dome/domeWorld';
+import { createCloudWake } from '@/components/planet/dome/cloudWake';
 import { exploreOn } from '@/lib/planet/current';
 import { createGekiRig } from './gekiRig';
 import { pullStep, type PullFriend } from '@/lib/gekioshi/pull';
@@ -163,8 +168,11 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     el.appendChild(renderer.domElement);
     renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none';
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(PAL.skyMid);
-    scene.fog = new THREE.Fog(new THREE.Color('#e9d9e8'), 70, 190);
+    // Venus's cloud-terrace dusk (components/planet/dome): a warm peach sky and fog; every other planet keeps the meadow's
+    const DOME = isDome();
+    const SKYC = DOME ? DOME_SKY : null;
+    scene.background = new THREE.Color(SKYC?.mid ?? PAL.skyMid);
+    scene.fog = new THREE.Fog(new THREE.Color(SKYC?.fog ?? '#e9d9e8'), 70, 190);
     const cam = new THREE.PerspectiveCamera(FOV, 1, 0.5, 900);
     const topEl = PITCH - THREE.MathUtils.degToRad(FOV / 2);
     const dirAt = (az: number, el: number, d: number) => new THREE.Vector3(Math.sin(az) * Math.cos(el), -Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(d);
@@ -186,8 +194,13 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const parts: Record<string, THREE.Object3D[]> = {};
     // Mercury's pastel reef (components/planet/reef): same plaza, sea ground, shell islands instead of trees; no grass dressing
     // a sea-trip island on Mercury (design/spec/sea-explore.md) is a reef too: the category conch in the middle, 8 shell sub islands
-    const REEF = isReef();
-    const off = REEF ? new Set([...OFF, 'bushes', 'tufts', 'flowers', ...(!exploreOn() ? ['gate'] : [])]) : OFF;
+    // Pluto's snowy book land (components/planet/library) is dressed the same way: its own ground, islands (the tower, the book cottages), no grass dressing
+    const LIB = isLibrary();
+    // Saturn's Ring Dunes (components/planet/dunes) is dressed the same way: sand ground, records instead of trees
+    const DUNES = isDunes();
+    const REEF = isReef() || LIB || DUNES || DOME;
+    // (Pluto: the sand path is left out, the snowfield keeps its footprints instead)
+    const off = REEF ? new Set([...OFF, 'bushes', 'tufts', 'flowers', ...(LIB ? ['path'] : []), ...(!exploreOn() ? ['gate'] : [])]) : OFF;
     const add = (name: string, o: THREE.Object3D) => {
       scene.add(o);
       (parts[name] ??= []).push(o);
@@ -195,8 +208,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     };
 
     // light: warm key from upper left-front, a lavender-sky / green-ground fill (the toon ramp does the steps)
-    scene.add(new THREE.HemisphereLight(new THREE.Color('#e6dcff'), new THREE.Color('#b8d070'), 1.2));
-    const sun = new THREE.DirectionalLight(new THREE.Color('#fff2cc'), 2.1);
+    scene.add(new THREE.HemisphereLight(new THREE.Color(SKYC?.hemiSky ?? '#e6dcff'), new THREE.Color(SKYC?.hemiGround ?? '#b8d070'), 1.2));
+    const sun = new THREE.DirectionalLight(new THREE.Color(SKYC?.sun ?? '#fff2cc'), 2.1);
     sun.position.set(-0.75, 1, 0.55);
     scene.add(sun);
 
@@ -207,11 +220,12 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         side: THREE.BackSide,
         depthWrite: false,
         fog: false,
-        uniforms: { a: { value: new THREE.Color(PAL.skyTop) }, b: { value: new THREE.Color(PAL.skyMid) }, c: { value: new THREE.Color(PAL.skyLow) }, top: { value: -Math.sin(elH) } },
+        uniforms: { a: { value: new THREE.Color(SKYC?.top ?? PAL.skyTop) }, b: { value: new THREE.Color(SKYC?.mid ?? PAL.skyMid) }, c: { value: new THREE.Color(SKYC?.low ?? PAL.skyLow) }, top: { value: -Math.sin(elH) } },
         vertexShader: 'varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
         fragmentShader: 'uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform float top; varying vec3 vp; void main(){ float h = vp.y - top; vec3 col = mix(c, b, smoothstep(0.0, 0.13, h)); col = mix(col, a, smoothstep(0.16, 0.34, h)); gl_FragColor = vec4(col, 1.0);\n#include <colorspace_fragment>\n}',
       })),
     );
+    if (isLibrary()) librarySky((sky.material as THREE.ShaderMaterial).uniforms as never, scene);
     sky.renderOrder = -10;
     add('sky', sky);
     const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(planetDiscTex({ styleable: true })), color: discColour(), transparent: true, fog: false, depthWrite: false })));
@@ -249,7 +263,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     }
     add('band', band);
     // the cloud sea: a soft disc far below + puffs round the island
-    const sea = new THREE.Mesh(keep(new THREE.CircleGeometry(420, 48).translate(0, -CZ, 0)), keep(bend(new THREE.MeshBasicMaterial({ color: new THREE.Color('#efeaf6') }), 'b')));
+    const sea = new THREE.Mesh(keep(new THREE.CircleGeometry(420, 48).translate(0, -CZ, 0)), keep(bend(new THREE.MeshBasicMaterial({ color: new THREE.Color(SKYC?.sea ?? '#efeaf6') }), 'b')));
     sea.rotation.x = -Math.PI / 2;
     sea.position.y = -9;
     add('cloudsea', sea);
@@ -291,21 +305,25 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     }
 
     // the island: grass top, path, lip and layered cliff
-    const gTex = keep(FLAGS.paint ? brushGrassTex() : grassTex());
+    const gTex = keep(DOME ? domeGroundTex() : FLAGS.paint ? brushGrassTex() : grassTex());
     const groundMat = keep(toon({ vertexColors: true, map: gTex }, 'g'));
     tintGround(groundMat);
+    // cloud tops are lighter than the grass: the cream ground colour lifted a little over the toon ramp
+    if (DOME) groundMat.color.setRGB(1.2, 1.15, 1.1);
     const ground = new THREE.Mesh(keep(groundGeo()), groundMat);
-    if (REEF) reefGround(ground.geometry);
+    if (DOME) domeGround(ground.geometry);
+    else if (REEF) (LIB ? libraryGround : DUNES ? dunesGround : reefGround)(ground.geometry);
     ground.frustumCulled = false;
     add('ground', ground);
-    const pTex = keep(pathTex());
+    const pTex = keep(DOME ? domePathTex() : pathTex());
     const path = new THREE.Mesh(keep(pathGeo(pathPoints(), 3.2)), keep(toon({ map: pTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }, 'pa')));
     path.frustumCulled = false;
     add('path', path);
     const cliffMat = keep(toon({ vertexColors: true }, 'c'));
     if (FLAGS.paint) brushCliff(cliffMat);
     const cliff = new THREE.Mesh(keep(cliffGeo()), cliffMat);
-    if (REEF) reefCliff(cliff.geometry);
+    if (DOME) domeCliff(cliff.geometry);
+    else if (REEF) (LIB ? libraryCliff : DUNES ? dunesCliff : reefCliff)(cliff.geometry);
     cliff.frustumCulled = false;
     add('cliff', cliff);
 
@@ -492,10 +510,10 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // the reef's look: the meadow's ink hulls, its brush tile (the planet's bark tile) as paint detail, the planet's word face on the sails
     const reefPaint = REEF ? loadPaintTex('c', 'bark') : null;
     const reef = REEF
-      ? createReefIslands(keep, trees, loadGlb, {
+      ? (DOME ? createDomeIslands : LIB ? createLibraryIslands : DUNES ? createDunes : createReefIslands)(keep, trees, loadGlb, {
           hull: FLAGS.outline ? { material: (w, k) => keep(hullMaterial(w, k)), of: (im, w, k) => hullOf(im, w, k, keep) } : undefined,
           paint: (m, scale, key, strength) => void reefPaint!.then((p) => { if (p && !gone) (keep(p.tex), paintDetail(m, p, scale, key, strength)); }),
-          wordFont: loadWordFont('mercury'),
+          wordFont: loadWordFont(DOME ? 'venus' : 'mercury'),
           bend,
           homeTint: homeColorRef.current ? conchTintOf(homeColorRef.current) : null,
         })
@@ -704,8 +722,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       });
     }
 
-    // Showtime (components/showtime): the sofa next to My Tree (home meadow only; ?showtime=off hides it)
-    const sofa = !island && showtimeOn() ? createMeadowSofa(keep) : null;
+    // Showtime (components/showtime): the sofa next to the centre tree: My Tree at home or in a visited plaza, and the island's big tree in the
+    // sky (owner 12/20: every plaza's centre has its sofa); ?showtime=off hides it
+    const sofa = showtimeOn() ? createMeadowSofa(keep) : null;
     if (sofa) add('sofa', sofa.group);
     // Showtime seats at the oshi trees (home plaza and islands): one instanced draw (+ ink), shown only near the player
     const seats = showtimeOn() ? createTreeSeats(keep, st.trees, { reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, planet: currentPlanet() }) : null;
@@ -775,7 +794,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
 
     // blob shadows (trees, bushes, the player, friends): one instanced draw, rewritten for the movers each frame
     const nStatic = trees.length + bushes.length;
-    const blobMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color(REEF ? '#2f7f86' : '#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false }), 'bl')), nStatic + 1 + 60);
+    const blobMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color(DOME ? '#a65f4c' : LIB ? '#8c7ab8' : REEF ? '#2f7f86' : '#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false }), 'bl')), nStatic + 1 + 60);
     blobMesh.frustumCulled = false;
     blobMesh.renderOrder = 1;
     const bm = new THREE.Matrix4(), flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
@@ -847,7 +866,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           fullHeads: FULL_HEADS,
           // a full head off screen is not drawn (the globe bend taken into account)
           bendDrop: QS('headcull', '1') === '0' ? undefined : (x: number, z: number) => BEND.uBend.value * ((x - BEND.uFocus.value.x) ** 2 + (z - BEND.uFocus.value.y) ** 2),
-          form: qs0.get('fkit') === 'winged' || qs0.get('fkit') === 'jelly' ? (qs0.get('fkit') as 'winged' | 'jelly') : currentPlanet().rider.friendKit,
+          form: qs0.get('fkit') === 'winged' || qs0.get('fkit') === 'jelly' || qs0.get('fkit') === 'ring' || qs0.get('fkit') === 'cloudseat' ? (qs0.get('fkit') as 'winged' | 'jelly' | 'ring' | 'cloudseat') : currentPlanet().rider.friendKit,
         })
       : null;
     if (fv2) add('friends3d', fv2.group);
@@ -1681,7 +1700,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     };
     const fx = FLAGS.brush ? createBrushFx(scene, keep) : null;
     // the planet's movement effect (world.wake): Jupiter's brush trail (fx above), or Mercury's foam wake on the water
-    const seaWake = !island && currentPlanet().world.wake === 'sea' ? createSeaWake(keep, bend, SPEED * 1.6) : null;
+    const seaWake = !island && currentPlanet().world.wake === 'sea' ? createSeaWake(keep, bend, SPEED * 1.6) : !island && currentPlanet().world.wake === 'snow' ? createSnowWake(keep, bend, SPEED * 1.6) : !island && currentPlanet().world.wake === 'cloud' ? createCloudWake(keep, bend, SPEED * 1.6) : null;
     if (seaWake) add('wake', seaWake.mesh);
     const wakeHero = { x: 0, z: 0, vx: 0, vz: 0 };
     const post = FLAGS.kuwahara ? createKuwaharaPass(renderer) : null;

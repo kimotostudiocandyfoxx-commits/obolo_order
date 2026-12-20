@@ -168,8 +168,12 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
     const dropHandle = setHandle('__showtime', { send, stage: s, queue: () => queue.current });
     return () => {
       dropHandle();
-      s.dispose();
+      // (R132 perf: the dispose ends with a forced context loss, a long task: stop drawing now, dispose once the way out has played)
+      s.pause();
       stage.current = null;
+      const later = () => s.dispose();
+      const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      window.setTimeout(() => (ric ? ric(later, { timeout: 2500 }) : later()), 1800);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -247,9 +251,12 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
         // the cinematic entry: tell the plaza we are drawn, wait until it has closed (we are on screen), then swing into the seat
         await stage.current?.ready();
         if (off) return;
+        // (drawn once: idle until the plaza has handed over, so the two scenes never render in the same frames)
+        stage.current?.idle(true);
         onReady?.();
         while (!revealedRef.current && !off) await new Promise((r) => setTimeout(r, 30));
         if (off) return;
+        stage.current?.idle(false);
         await stage.current?.sit(DIVE.swing * diveSlowOf(window.location.search));
       } else await stage.current?.sit(1500);
       if (off) return;
