@@ -101,7 +101,7 @@ function labPushed(): PushedTree[] {
   return q0.get('look') === 'base' ? (p.length ? p : ['ramen', 'kpop', 'game', 'illust', 'music'].map((categoryId, i) => ({ categoryId, pushedAt: i }))) : eightPushed(p);
 }
 
-export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky exploration (components/sky): the way out (the gate's そとへ出る, the last stepping cloud) */ onLeave?: (dir?: number) => void; /** came down from the sky (seamless landing): the arrival camera swoops down onto the plaza */ arrive?: boolean } = {}) {
+export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onPrepare }: { /** sky exploration (components/sky): the way out (the gate's そとへ出る, the last stepping cloud) */ onLeave?: (dir?: number) => void; /** came down from the sky (seamless landing): the arrival camera swoops down onto the plaza */ arrive?: boolean; /** preloaded out of sight (seamless sky trips): built, a few frames drawn, then held until shown */ hold?: boolean; /** a way out is near (at the gate, or a lift-off begins): the sky may be built meanwhile */ onPrepare?: () => void } = {}) {
   const leave = useRef(onLeave);
   leave.current = onLeave;
   const left = useRef(false);
@@ -235,6 +235,9 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
   useKeySteer(inp, !inside && !seated && !diving); // arrows / WASD steer the hero (input parity)
   const view = useRef<MeadowView | null>(null);
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '', preview: null as null | { id: number; work: number } });
+  const prepRef = useRef(onPrepare);
+  prepRef.current = onPrepare;
+  useEffect(() => { if (hud.atGate && exploreOn()) prepRef.current?.(); }, [hud.atGate]);
   const [panel, setPanel] = useState<number | null>(null);
   const [toast, setToast] = useState('');
   const debug = q.get('debug') === '1';
@@ -669,7 +672,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
   return (
     <div data-plaza={vs.at ?? 'me'} data-guest={visiting ? '1' : undefined} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
-      {!inside && !seated && <MeadowCanvas key={run} arrive={arriveIn && run === 0} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * doorSlow()); pullOut.current = null; } if (escortActive()) (v.setHero?.(false), setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) })); }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {!inside && !seated && <MeadowCanvas key={run} arrive={arriveIn && run === 0} paused={hold} onSoarStart={onPrepare} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * doorSlow()); pullOut.current = null; } if (escortActive()) (v.setHero?.(false), setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) })); }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>

@@ -59,8 +59,10 @@ const LOOKS: Record<string, { tint: string; shape: [number, number] }> = {
 /** prefers-reduced-motion: a short lift, no island bob, calmer fliers */
 const CALM = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { st: SkyState; inp: React.MutableRefObject<SkyInput>; member: string; intro: boolean; ring: RingTree[]; onView: (v: SkyView) => void; onLanded: (to: string) => void }) {
+export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded, hold = false }: { st: SkyState; inp: React.MutableRefObject<SkyInput>; member: string; intro: boolean; ring: RingTree[]; onView: (v: SkyView) => void; onLanded: (to: string) => void; /** preloaded under the plaza (seamless lift-off): build and draw a few frames (shaders compiled, rider in), then hold still until shown */ hold?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
+  const holdRef = useRef(hold);
+  holdRef.current = hold;
   const landed = useRef(onLanded);
   landed.current = onLanded;
   useEffect(() => {
@@ -312,21 +314,16 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     };
 
     // soft altitude shadows on the cloud sea (live islands, the flier)
-    const blobs = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#8f88c8'), transparent: true, opacity: 0.32, depthWrite: false }), 'skybl')), CAP + 1);
+    const blobs = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#ffffff'), transparent: true, opacity: 0.32, depthWrite: false }), 'skybl')), CAP + 2);
+    // per-instance colour: the islands' lilac altitude shadows and the flier's own darker one share this one draw (the explore scene's budget)
+    blobs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array((CAP + 2) * 3), 3);
+    const BLOB_COL = new THREE.Color(SEA ? '#3f8f95' : '#8f88c8'), HERO_SH_COL = new THREE.Color(SEA ? '#1f6f76' : '#2d6a2a');
     blobs.frustumCulled = false;
     blobs.renderOrder = 1;
     // at sea the blobs are the pale shallows round the islands (and the flier's soft shadow on the water)
-    if (SEA) ((blobs.material as THREE.MeshBasicMaterial).color.set('#3f8f95'), ((blobs.material as THREE.MeshBasicMaterial).opacity = 0.22));
+    if (SEA) (blobs.material as THREE.MeshBasicMaterial).opacity = 0.22;
     const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
     scene.add(blobs);
-    // the flier's own shadow: one small draw (its opacity follows the height, so it is not one of the shared blobs)
-    const heroShadowMat = keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color(SEA ? '#2f7f86' : '#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false }), 'skyhs'));
-    const heroShadow = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), heroShadowMat);
-    heroShadow.quaternion.copy(flat);
-    heroShadow.renderOrder = 2;
-    heroShadow.frustumCulled = false;
-    heroShadow.visible = false;
-    scene.add(heroShadow);
 
     // mid-air painted clouds (between the flier and the islands): they slide by below you and give the height its depth (a wrapped set
     // round you); extra ones round the start for the lift-off (you rise up through them)
@@ -483,8 +480,11 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const PERIOD = 1520;
     const wrap = (v: number, c: number) => c + ((((v - c + PERIOD / 2) % PERIOD) + PERIOD) % PERIOD) - PERIOD / 2;
     refresh(st.x, st.z - 100);
+    let warmed = 0;
     const loop = () => {
       raf = requestAnimationFrame(loop);
+      // preloaded (hold): once the rider is in and a few frames are drawn, stand still (no stepping, no drawing) until it is shown
+      if (holdRef.current && shown && ++warmed > 5) return void (last = performance.now());
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -586,7 +586,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         // the island itself is off screen (the shadow lies elsewhere)
         const lf = lifeOf(sp.id);
         if (lf.s <= 0.001) continue;
-        if (nb < CAP && !SEA) blobs.setMatrixAt(nb++, mm.compose(tmpP.set(R(sp.x) + 6, 0.6, RZ(sp.z) + 8), flat, tmpS.set(sp.r * 2.3 * lf.s, sp.r * 2.1 * lf.s, 1)));
+        if (nb < CAP && !SEA) (blobs.setColorAt(nb, BLOB_COL), blobs.setMatrixAt(nb++, mm.compose(tmpP.set(R(sp.x) + 6, 0.6, RZ(sp.z) + 8), flat, tmpS.set(sp.r * 2.3 * lf.s, sp.r * 2.1 * lf.s, 1))));
         if (ISLE_CULL) {
           isleSph.center.set(R(sp.x), ISLAND_TOP + BIG_H * 0.5, RZ(sp.z));
           const bx = isleSph.center.x - BEND.uFocus.value.x, bz = isleSph.center.z - BEND.uFocus.value.y;
@@ -655,17 +655,18 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         if (m.instanceColor) m.instanceColor.needsUpdate = true;
       }
       // the flier's shadow (owner 12/19: it slid to an odd place on the way down): straight below the hero, on what is really there
-      blobs.count = nb;
       {
+        // (one of the blobs: it fades by shrinking away as the flier rises)
         const sh = heroShadowAt(st.x, st.z, flyY, liveSpots, SEA ? SEA_Y + 0.3 : CLOUD_Y);
-        heroShadow.visible = sh.k > 0.02;
-        if (heroShadow.visible) {
-          heroShadow.position.set(pX, sh.y, pZ);
-          heroShadow.scale.set(sh.size, sh.size * 0.8, 1);
-          heroShadowMat.opacity = 0.42 * sh.k;
+        if (sh.k > 0.02) {
+          const z = sh.size * Math.sqrt(sh.k);
+          blobs.setColorAt(nb, HERO_SH_COL);
+          blobs.setMatrixAt(nb++, mm.compose(tmpP.set(pX, sh.y, pZ), flat, tmpS.set(z, z * 0.8, 1)));
         }
       }
+      blobs.count = nb;
       blobs.instanceMatrix.needsUpdate = true;
+      if (blobs.instanceColor) blobs.instanceColor.needsUpdate = true;
       // the fans: lend a slot of the right kind to each live island (kept while it stays live), the rest hidden
       {
         liveIds.clear();

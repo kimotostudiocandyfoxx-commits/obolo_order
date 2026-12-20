@@ -132,9 +132,11 @@ export function floatGeo(src: THREE.BufferGeometry) {
   return g;
 }
 
-export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island, soar, homeStage = 7, arrive = false, homeStageFrom, homeColor = null }: { /** came down from the sky onto the own plaza (seamless landing): the island arrival camera (high over the middle, swooping down) */ arrive?: boolean;  /** the stage the tree showed before (back from the room with more works: the stage-up plays from it) */ homeStageFrom?: number; /** the host's member colour (lib/planet/memberColor.ts): My Tree's foliage / My Island's conch; null = as painted */ homeColor?: MemberColorId | null; /** My Tree's growth stage 0..8 (components/meadow/myTreeGrowth.ts); a change while open plays the stage-up */ homeStage?: number; st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean; /** the island's works by friend id (its feed, <= 88 h): the idle frames carry these (client 12/19) */ workOf?: (id: number) => { src: string; price?: number | null } | null; /** every picture its figures can carry (the idle atlas) */ srcs?: string[] }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
+export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island, soar, onSoarStart, homeStage = 7, arrive = false, homeStageFrom, homeColor = null }: { /** came down from the sky onto the own plaza (seamless landing): the island arrival camera (high over the middle, swooping down) */ arrive?: boolean; /** a lift-off begins (the flier starts rising off the rim): the sky can be built under the clouds meanwhile */ onSoarStart?: () => void;  /** the stage the tree showed before (back from the room with more works: the stage-up plays from it) */ homeStageFrom?: number; /** the host's member colour (lib/planet/memberColor.ts): My Tree's foliage / My Island's conch; null = as painted */ homeColor?: MemberColorId | null; /** My Tree's growth stage 0..8 (components/meadow/myTreeGrowth.ts); a change while open plays the stage-up */ homeStage?: number; st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean; /** the island's works by friend id (its feed, <= 88 h): the idle frames carry these (client 12/19) */ workOf?: (id: number) => { src: string; price?: number | null } | null; /** every picture its figures can carry (the idle atlas) */ srcs?: string[] }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
   const soarCb = useRef(soar);
   soarCb.current = soar;
+  const soarStartCb = useRef(onSoarStart);
+  soarStartCb.current = onSoarStart;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const homeStageRef = useRef(homeStage);
@@ -1114,6 +1116,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const soarSeeds = Array.from({ length: soarN }, (_, i) => { const far = i % 3 === 2; return { a: (i / soarN) * Math.PI * 2 + Math.sin(i * 7.3) * 0.4, r: (far ? 9 : 3.5) + ((i * 37) % 9), sp: (far ? 0.6 : 0.85) + ((i * 13) % 7) / 10, s: (far ? 10 : 6) + ((i * 29) % 6) }; });
     let soarK = 0, soarCommit = false, soarFired = false, soarDir = 0, soarAfter = 0;
     const soarSm = (k: number) => k * k * (3 - 2 * k);
+    let soarAnnounced = false;
     const stepSoar = (dt: number) => {
       // after the hand-over the flier keeps rising (the lift-off clouds cover the switch to the sky)
       if (soarFired) soarAfter += dt;
@@ -1124,6 +1127,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       // (the planet carousel open or a warp running: the plaza holds still, nothing lifts off under it)
       const want = soarFired || soarCommit || (!warpBusy() && (pushing || onLast));
       soarK = want ? Math.min(1, soarK + dt / (SOAR_CALM ? 0.25 : 0.95)) : Math.max(0, soarK - dt * 2.5);
+      if (want && soarK > 0.08 && !soarAnnounced) (soarAnnounced = true), soarStartCb.current?.();
       if (soarK > 0.33) soarCommit = true;
       const e = soarSm(soarK), ux = Math.cos(soarDir), uz = Math.sin(soarDir);
       // the flier lifts and drifts out over the edge; the camera rises after it and tips up a little
@@ -1158,9 +1162,12 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const dvA = new THREE.Vector3(), dvB = new THREE.Vector3(), dvC = new THREE.Vector3();
     let dive: { pose: { pos: [number, number, number]; look: [number, number, number]; fov: number }; t0: number; ms: number; dir: 'to' | 'from'; fov0: number } | null = null;
     const diveQ = new THREE.Quaternion(), diveP = new THREE.Vector3();
+    let warmN = 0;
     const loop = () => {
       raf = requestAnimationFrame(loop);
-      if (pausedRef.current) return void (last = performance.now());
+      // paused (also a scene preloaded out of sight: seamless sky trips): draw the first few frames (shaders compiled), then stand still
+      if (pausedRef.current && warmN >= 5) return void (last = performance.now());
+      warmN++;
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000) / Math.max(1, (window as unknown as { __slowmo?: number }).__slowmo ?? SLOWMO);
       last = now;
