@@ -128,8 +128,9 @@ export async function verifyLedger(q: Q, expectTest: boolean): Promise<LedgerRep
  * The nightly job body: runs the check and writes one event (`ledger.check` ok, `ledger.check_failed` with the first problems). The alert
  * "failed money check" (ops/ALERTS.md) is one filter on the failed type.
  */
-export async function runNightlyLedgerCheck(q: Q, o: { test: boolean; now: Date }): Promise<LedgerReport> {
+export async function runNightlyLedgerCheck(q: Q, o: { test: boolean; now: Date; /** where a failure is also logged (pino-style `error(obj, msg)`); the alert filter reads message "ledger.check_failed" */ log?: { error: (obj: object, msg: string) => void } }): Promise<LedgerReport> {
   const report = await verifyLedger(q, o.test);
+  if (!report.ok) o.log?.error({ problems: report.problems.slice(0, 20), count: report.problems.length }, 'ledger.check_failed');
   await q.insert(events).values({
     id: uuidv7(o.now.getTime()), actorId: null, type: report.ok ? 'ledger.check' : 'ledger.check_failed', ref: null, test: o.test, at: o.now,
     data: { ok: report.ok, accounts: report.accounts, entries: report.entries, txs: report.txs, problems: report.problems.slice(0, 20) },

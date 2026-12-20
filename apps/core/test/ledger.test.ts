@@ -175,6 +175,12 @@ describe('append-only and the hash chain', () => {
       const r = await verifyLedger(forged.db, true);
       expect(r.ok).toBe(false);
       expect(r.problems.map((p) => p.kind)).toEqual(expect.arrayContaining(['hash_mismatch']));
+      // the nightly job reports it: an ERROR log line (alert filter) and an events row
+      const lines: { obj: object; msg: string }[] = [];
+      const nightly = await runNightlyLedgerCheck(forged.db, { test: true, now: forged.clock(), log: { error: (obj, msg) => lines.push({ obj, msg }) } });
+      expect(nightly.ok).toBe(false);
+      expect(lines.map((l) => l.msg)).toEqual(['ledger.check_failed']);
+      expect((await forged.db.select().from(events).where(eq(events.type, 'ledger.check_failed'))).length).toBe(1);
     } finally {
       await forged.close();
     }

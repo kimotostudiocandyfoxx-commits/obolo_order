@@ -12,8 +12,12 @@ export const filter5xx = (service = CORE_SERVICE): string => `${base(service)} A
 /** any request slower than SLOW_REQUEST_MS (default 1500 ms) */
 export const filterSlow = (service = CORE_SERVICE): string => `${base(service)} AND jsonPayload.slow=true`;
 
+/** the nightly ledger check found a problem (src/money/check.ts logs this message at ERROR; the same fact is also an `events` row of type ledger.check_failed) */
+export const filterLedgerCheckFailed = (service = CORE_SERVICE): string => `resource.type="cloud_run_revision" AND resource.labels.service_name="${service}" AND jsonPayload.message="ledger.check_failed"`;
+
 /** how the policies are meant to be set: count of matching lines per window */
 export const ALERT_POLICIES = [
   { name: 'core-5xx', filter: 'filter5xx', condition: 'more than 3 lines in 5 minutes', severity: 'critical' },
+  { name: 'core-ledger-check', filter: 'filterLedgerCheckFailed', condition: 'any line', severity: 'critical' },
   { name: 'core-slow', filter: 'filterSlow', condition: 'more than 20 lines in 10 minutes', severity: 'warning' },
 ] as const;
