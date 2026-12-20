@@ -48,6 +48,21 @@ const EXPR = {
   shy: ['shy face, eyes glancing away to the side, small bashful closed smile, normal skin colour', 'one hand scratching the back of the head, the other arm hanging', 'mouth slightly open, bashful'],
   thinking: ['thinking face, eyes looking up to the side, one eyebrow raised, lips closed and slightly pursed', 'one hand on the chin, the other arm across the belly', 'mouth slightly open as if saying hmm'],
 };
+// motion key poses (STAGE run with JOBS=e01:m_a1,...): closed mouth only; the figure may leave the ground, so the gate is looser for 'm_' ids
+Object.assign(EXPR, {
+  m_a1: ['happy excited face, small closed-lip smile', 'anticipation: knees bent, body crouched low, both arms swung back behind the body, ready to jump', ''],
+  m_a2: ['very happy face, big closed-lip smile', 'jumping: both feet clearly OFF the ground, knees slightly bent, both arms thrown straight up high', ''],
+  m_a3: ['joyful face, eyes squeezed into happy crescents, wide closed-lip grin', 'at the top of the jump in the air, legs tucked up, both arms spread wide up in a V, banzai cheer', ''],
+  m_a4: ['happy face, closed-lip smile', 'landing: both feet back on the ground, knees deeply bent, arms coming down halfway at the sides', ''],
+  m_a5: ['very happy face, wide closed-lip smile', 'standing straight on both feet, both arms raised up in a V cheer', ''],
+  m_a6: ['gentle happy face, small closed-lip smile', 'standing relaxed on both feet, arms hanging at the sides like the reference', ''],
+  m_b1: ['calm face, eyes open, closed mouth', 'standing relaxed on both feet, arms at the sides like the reference', ''],
+  m_b2: ['startled face, eyes very wide, eyebrows raised, tiny closed mouth', 'squashed low: knees bent, body crouched, both fists pulled up to the chest, ready to spring', ''],
+  m_b3: ['shocked face, eyes huge, eyebrows high, tiny closed mouth', 'launching: stretched tall, feet just leaving the ground on tiptoe, arms flung up and out', ''],
+  m_b4: ['shocked face, eyes huge and round, eyebrows high, tiny closed mouth', 'at the top of a jump in the air, feet well OFF the ground, arms and legs spread wide like a star', ''],
+  m_b5: ['surprised face, eyes wide, tiny closed mouth', 'landing: feet on the ground, knees deeply bent, both hands pressed on the cheeks', ''],
+  m_b6: ['surprised face, eyes wide, eyebrows raised, tiny closed mouth', 'standing on both feet, both hands pressed on the cheeks, leaning back a little', ''],
+});
 const SAME = (id, crop) =>
   `Edit the reference picture. Keep the SAME character exactly: same face${crop ? ' (the second reference shows the face close up: copy that face exactly)' : ''}, same skin tone, same ${FR[id]}, same deep red hooded robe with cream patterned trim and the small blue round clasp with two tassels, dark trousers, brown boots, the same soft painted storybook style with a thin warm brown ink outline, the same big-head chibi proportions (about 2.7 heads tall). The hood is a flat folded collar lying DOWN on the shoulders behind the neck, never pulled up, never covering the head, hair or turban. Keep every colour of the outfit EXACTLY the same as the reference (the same red, the same cream, the same blue), the same lighting and the same paint texture. The head EXACTLY the same size relative to the body and in the same place as in the reference (do not enlarge the head, do not shorten the body or legs), small hands in the same skin colour as the face (no mittens, no gloves), NO blush, NO added colour on the cheeks, NO new accessories, NO props, the full figure the same size and position, head to boots fully inside the picture. Background: flat pure bright green (#00ff00), no shadow, no ground, no text. `;
 const promptClosed = (id, e, crop) => SAME(id, crop) + `Change ONLY the expression and the body pose: ${EXPR[e][0]}. Pose: ${EXPR[e][1]}. Mouth closed.`;
@@ -111,24 +126,30 @@ const normRobe = async (keyed, orig) => {
 };
 /** head zone of an original: top 37% of the figure, centre +-34% of the canvas width */
 const zone = (ob) => { const Hh = ob.y1 - ob.y0; return { y1: Math.round(ob.y0 + 0.37 * Hh), xa: Math.round(W * 0.16), xb: Math.round(W * 0.84), H: Hh, y0: ob.y0 }; };
-const frameGate = async (raw, keyed, orig, ob) => {
+const frameGate = async (raw, keyed, orig, ob, loose = false) => {
   const k = await rawOf(keyed); const b = bboxOf(k); const why = [];
   const oh = ob.y1 - ob.y0;
   if (b.n < 0.12 * W * H) why.push('figure too small / missing');
   if (b.y1 - b.y0 < 1.2 * (b.x1 - b.x0)) why.push('not standing');
   if (b.y0 <= 1 || b.y1 >= H - 2 || b.x0 <= 1 || b.x1 >= W - 2) why.push('touches the edge');
-  const hr = (b.y1 - b.y0) / oh; if (hr < 0.94 || hr > 1.06) why.push(`height ratio ${hr.toFixed(2)}`);
-  if (Math.abs(b.y0 - ob.y0) > 14) why.push(`top drift ${b.y0 - ob.y0}`);
+  const hr = (b.y1 - b.y0) / oh; if (hr < (loose ? 0.85 : 0.94) || hr > (loose ? 1.2 : 1.06)) why.push(`height ratio ${hr.toFixed(2)}`);
+  if (!loose && Math.abs(b.y0 - ob.y0) > 14) why.push(`top drift ${b.y0 - ob.y0}`);
   const rd = await rawOf(raw); let bad = 0, tot = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x < 8 || y < 8 || x >= W - 8 || y >= H - 8) { tot++; const q = (y * W + x) * 4; if (rd.data[q + 1] - Math.max(rd.data[q], rd.data[q + 2]) < 90) bad++; }
   if (bad / tot > 0.03) why.push(`dirty background ${(100 * bad / tot).toFixed(1)}%`);
   const z = zone(ob); let inter = 0, uni = 0;
   for (let y = 0; y < z.y1; y++) for (let x = z.xa; x < z.xb; x++) { const q = (y * W + x) * 4; const A = k.data[q + 3] > 128, B = orig.data[q + 3] > 128; if (A && B) inter++; if (A || B) uni++; }
-  const iou = inter / Math.max(1, uni); if (iou < 0.8) why.push(`head IoU ${iou.toFixed(2)}`);
+  const iou = inter / Math.max(1, uni); if (!loose && iou < 0.8) why.push(`head IoU ${iou.toFixed(2)}`);
   // hood UP: red robe pixels above the face (top 22% of the figure, centre columns); the originals have none there
   let hoodPx = 0, sidePx = 0; const hy1 = ob.y0 + 0.3 * (ob.y1 - ob.y0);
-  for (let y = ob.y0; y < hy1; y++) for (let x = Math.round(W * 0.2); x < Math.round(W * 0.8); x++) { const q = (y * W + x) * 4; if (isRobe(k.data[q], k.data[q + 1], k.data[q + 2], k.data[q + 3])) { hoodPx++; if (x < W * 0.29 || x > W * 0.71) sidePx++; } }
-  if (hoodPx > 1500 || sidePx > 600) why.push(`hood up (${hoodPx} red px beside/above the head, ${sidePx} at the sides)`);
+  if (!loose) {
+    for (let y = ob.y0; y < hy1; y++) for (let x = Math.round(W * 0.2); x < Math.round(W * 0.8); x++) { const q = (y * W + x) * 4; if (isRobe(k.data[q], k.data[q + 1], k.data[q + 2], k.data[q + 3])) { hoodPx++; if (x < W * 0.29 || x > W * 0.71) sidePx++; } }
+    if (hoodPx > 1500 || sidePx > 600) why.push(`hood up (${hoodPx} red px beside/above the head, ${sidePx} at the sides)`);
+  } else { // motion poses: arms may be up; only look at the band right around the head of THIS picture (its own top), centre columns
+    const t = b.y0, t1 = t + 0.18 * (b.y1 - b.y0);
+    for (let y = t; y < t1; y++) for (let x = Math.round(W * 0.36); x < Math.round(W * 0.64); x++) { const q = (y * W + x) * 4; if (isRobe(k.data[q], k.data[q + 1], k.data[q + 2], k.data[q + 3])) hoodPx++; }
+    if (hoodPx > 900) why.push(`hood up (${hoodPx} red px above the face)`);
+  }
   return { why, hr, iou, top: b.y0 - ob.y0 };
 };
 /** open-mouth composite: the head zone (feathered) from the open edit over the closed sticker. Returns also pair diagnostics. */
@@ -181,7 +202,7 @@ const make = async (ctx, id, kind, e, refs, dir = '', maxTry = 3, mdl = MODEL, c
       const nr = await normRobe(keyed0, ctx.orig);
       let why = []; let diag = {};
       if (kind === 'c') {
-        const g = await frameGate(png, nr.buf, ctx.orig, ctx.ob); why = g.why; diag = { hr: +g.hr.toFixed(3), iou: +g.iou.toFixed(3), top: g.top };
+        const g = await frameGate(png, nr.buf, ctx.orig, ctx.ob, e.startsWith('m_')); why = g.why; diag = { hr: +g.hr.toFixed(3), iou: +g.iou.toFixed(3), top: g.top };
       } else {
         const g = await frameGate(png, nr.buf, ctx.orig, ctx.ob); why = g.why; diag = { hr: +g.hr.toFixed(3), iou: +g.iou.toFixed(3) };
       }
@@ -232,7 +253,7 @@ if (STAGE === 'probe') {
 } else {
   const jobs = [];
   const only = (process.env.JOBS || '').split(',').filter(Boolean); // e.g. e07:thinking,e10:* (empty = all)
-  for (const f of FRIENDS) for (const e of Object.keys(EXPR)) if (!only.length || only.includes(`${f}:${e}`) || only.includes(`${f}:*`)) jobs.push({ f, e });
+  for (const f of FRIENDS) for (const e of Object.keys(EXPR)) if ((only.length ? true : !e.startsWith('m_')) && (!only.length || only.includes(`${f}:${e}`) || only.includes(`${f}:*`))) jobs.push({ f, e });
   let next = 0;
   const worker = async () => {
     while (next < jobs.length && !aborted) {

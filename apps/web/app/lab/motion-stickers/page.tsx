@@ -210,6 +210,73 @@ function Vp9Video({ ctl, i, distinct, onStat }: { ctl: Ctl; i: number; distinct:
   return <video ref={v} muted loop playsInline preload="auto" style={{ width: '100%', display: 'block' }} />;
 }
 
+
+/** the four default motion stickers (two klein stop-motion, two free code presets): manifests under /lab/motion-stickers/defaults/ */
+const DEFAULT_IDS = ['banzai', 'surprise-jump', 'bounce-burst', 'spin-pop'];
+type DefaultManifest = MotionStickerSlot & { id: string; title: string; source: string; cost_yen: number };
+
+function DefaultTile({ m, ctl }: { m: DefaultManifest; ctl: Ctl }) {
+  const cv = useRef<HTMLCanvasElement>(null);
+  const ctlRef = useRef(ctl);
+  ctlRef.current = ctl;
+  const [bytes, setBytes] = useState<number | null>(null);
+  useEffect(() => {
+    let off = () => {};
+    let dead = false;
+    fetchInfo(m.url).then((x) => !dead && setBytes(x.bytes)).catch(() => {});
+    const img = new Image();
+    img.src = m.url;
+    img.decode().then(() => {
+      if (dead) return;
+      const c = cv.current!;
+      const g = c.getContext('2d')!;
+      let start = performance.now(), held = 0, last = -1, lastSkip = ctlRef.current.skipTick;
+      off = addDrawer((now) => {
+        const k = ctlRef.current;
+        if (k.skipTick !== lastSkip) { lastSkip = k.skipTick; start = now; held = 0; }
+        const t = k.reduced ? 0 : k.paused ? held : now - start;
+        if (!k.paused) held = now - start;
+        const f = frameAt(m, t);
+        if (f === last) return;
+        last = f;
+        const r = frameRect(m, f);
+        g.clearRect(0, 0, c.width, c.height);
+        g.drawImage(img, r.sx, r.sy, r.sw, r.sh, 0, 0, c.width, c.height);
+      });
+    }).catch(() => {});
+    return () => { dead = true; off(); };
+  }, [m]);
+  return (
+    <div>
+      <div style={{ background: 'repeating-conic-gradient(#2a2a55 0% 25%, #1c1b44 0% 50%) 0 0 / 16px 16px', borderRadius: 8, overflow: 'hidden' }}>
+        <canvas ref={cv} width={m.cellW} height={m.cellH} style={{ width: '100%', display: 'block' }} />
+      </div>
+      <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 12, marginTop: 4 }}>
+        <b>{m.title}</b> ({m.id})<br />
+        {m.frames} frames · {m.durationMs} ms · {bytes != null ? `${(bytes / 1024).toFixed(0)} KB` : '…'}<br />
+        {m.source}; cost ¥{m.cost_yen}
+      </div>
+    </div>
+  );
+}
+
+function Defaults({ ctl }: { ctl: Ctl }) {
+  const [list, setList] = useState<DefaultManifest[]>([]);
+  useEffect(() => {
+    let dead = false;
+    Promise.all(DEFAULT_IDS.map((id) => fetch(`${B}defaults/${id}.json`).then((r) => r.json()))).then((l) => !dead && setList(l)).catch(() => {});
+    return () => { dead = true; };
+  }, []);
+  return (
+    <div style={{ marginBottom: 18 }}>
+      <h2 style={{ fontSize: 16, margin: '0 0 6px' }}>Defaults (made by us; users add their own later)</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 12 }}>
+        {list.map((m) => <DefaultTile key={m.id} m={m} ctl={ctl} />)}
+      </div>
+    </div>
+  );
+}
+
 const PLAYER: Record<Fmt, typeof SheetCanvas> = { sheet: SheetCanvas, css: SheetCss, webp: AnimImg, stacked: StackedVideo, vp9: Vp9Video };
 
 function Tile({ f, ctl, i, distinct, onStat }: { f: Fmt; ctl: Ctl; i: number; distinct: boolean; onStat: (s: Stat, i: number) => void }) {
@@ -269,6 +336,7 @@ function Lab() {
         page rAF: {page.fps.toFixed(0)} fps · frames &gt; 50 ms: {page.slow} · worst frame: {page.worst.toFixed(0)} ms · {n > 1 ? `${n} x ${LABEL[stressFmt]}${distinct ? ' (distinct files)' : ''}; avg load ${avgLoad.toFixed(0)} ms; ${loaded.length}/${n} ready` : 'side by side'}
         {n > 1 && stat('0').fps != null ? ` · tile 0 draw fps ${stat('0').fps!.toFixed(1)}` : ''}
       </div>
+      <Defaults ctl={ctl} />
       {sideBySide ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 12 }}>
           {FMTS.map((f, k) => {

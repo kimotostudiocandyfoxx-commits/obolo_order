@@ -194,3 +194,8 @@ So the **motion sticker made from an AI video is 60-140 yen**, ~100x a klein-edi
 - `apps/web/lib/motionsticker/spec.ts`, `spec.test.ts` (7 tests, pass): limits, `checkMotionSheet`, `frameAt`, `frameRect`, `decodedBytes`, `pickPlaying`.
 - `apps/web/app/lab/motion-stickers/page.tsx`: the lab.
 - `apps/web/public/lab/motion-stickers/`: `sample-sheet.webp` 267 KB, `sample-anim.webp` 257 KB, `sample-stacked.mp4` 101 KB, `sample-vp9a.webm` 124 KB, `sample-poster.webp` 18 KB (APNG and GIF were measured but not shipped: 2.2 MB / 0.65 MB exceed the 400 KB per-file cap).
+
+## Default motion stickers (2026-12-20)
+Four defaults in `apps/web/public/lab/motion-stickers/defaults/` (also `design/concepts/moon/stickers/motion/`, with strips): `banzai` and `surprise-jump` (e01, 6 klein key poses
++ code hold/squash/bounce, 24 frames, ~280 KB each, ~¥2.7 for 13 key-pose pictures incl. rerolls) and two free code presets `bounce-burst`, `spin-pop` (from the existing happy / neutral stickers).
+All pass `checkMotionSheet`. Script: `scripts/stickers/motion-pack.mjs`; shown in `/lab/motion-stickers` ("Defaults").

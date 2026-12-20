@@ -1,0 +1,38 @@
+[
+ {
+  "id": "banzai",
+  "frames": 24,
+  "sheetKB": 280.3,
+  "quality": 78,
+  "stillKB": 14.7,
+  "decodedMB": 9,
+  "problems": []
+ },
+ {
+  "id": "surprise-jump",
+  "frames": 24,
+  "sheetKB": 275.3,
+  "quality": 78,
+  "stillKB": 17.8,
+  "decodedMB": 9,
+  "problems": []
+ },
+ {
+  "id": "bounce-burst",
+  "frames": 24,
+  "sheetKB": 380.4,
+  "quality": 78,
+  "stillKB": 12.1,
+  "decodedMB": 9,
+  "problems": []
+ },
+ {
+  "id": "spin-pop",
+  "frames": 24,
+  "sheetKB": 284.7,
+  "quality": 78,
+  "stillKB": 18.4,
+  "decodedMB": 9,
+  "problems": []
+ }
+]
