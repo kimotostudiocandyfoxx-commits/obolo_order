@@ -73,10 +73,16 @@ describe('web chat adapter specifics', () => {
     const down = createChatClient({ baseUrl: 'http://x', fetchImpl: (async () => { throw new TypeError('fetch failed'); }) as unknown as typeof fetch, token: () => null });
     expect(await down.threads().catch((e) => e)).toMatchObject({ code: 'UPSTREAM_UNAVAILABLE', status: 0 });
   });
-  it('the adapter is off by default: nothing outside lib/core/chat imports it', async () => {
+  it('the adapter is off by default: only lib/core/chat and the lab / Moon experiment paths import it, no shipped screen does', async () => {
     const { execSync } = await import('node:child_process');
-    const { join } = await import('node:path');
-    const out = execSync(`grep -rln "core/chat" ${join(__dirname, '../../web')} --include=*.ts --include=*.tsx --exclude-dir=node_modules --exclude-dir=.next || true`).toString().trim().split('\n').filter(Boolean);
-    expect(out.filter((f) => !f.includes('/lib/core/chat/'))).toEqual([]);
+    const { join, relative } = await import('node:path');
+    const web = join(__dirname, '../../web');
+    const out = execSync(`grep -rln "core/chat" ${web} --include=*.ts --include=*.tsx --exclude-dir=node_modules --exclude-dir=.next || true`).toString().trim().split('\n').filter(Boolean).map((f) => relative(web, f).split('\\').join('/'));
+    // the Moon experiment (lab pages and the new Moon / Moon-chat code) may use the chat API; nothing shipped may
+    const allowed = [/^lib\/core\/chat\//, /^app\/lab\//, /^components\/moon[^/]*\//, /^lib\/moon[^/]*\//];
+    expect(out.filter((f) => !allowed.some((re) => re.test(f)))).toEqual([]);
+    // and the shipped areas stay clear (a guard against widening `allowed` by accident)
+    const shipped = [/^app\/(?!lab\/)/, /^components\/(dachi|talk|planet|onboarding|atelier|player|story|meadow)/, /^lib\/(talk|meadow|story|player|user|api)\//];
+    expect(out.filter((f) => shipped.some((re) => re.test(f)))).toEqual([]);
   });
 });
