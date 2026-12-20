@@ -200,6 +200,12 @@ Four defaults in `apps/web/public/lab/motion-stickers/defaults/` (also `design/c
 + code hold/squash/bounce, 24 frames, ~280 KB each, ~¥2.7 for 13 key-pose pictures incl. rerolls) and two free code presets `bounce-burst`, `spin-pop` (from the existing happy / neutral stickers).
 All pass `checkMotionSheet`. Script: `scripts/stickers/motion-pack.mjs`; shown in `/lab/motion-stickers` ("Defaults").
 
+
+## 9. Chat integration decisions (2026-12-20, owner)
+- **No still-only stickers.** The default pack = 3 motion stickers that LOOP while the person speaks (10 s of speech = the 2 s clip repeated); the poster (frame 0) is shown otherwise. 4th onward: made by the user. Per user about ¥6 (3 x ¥1.9).
+- Format accepted: WebP sprite sheet. Playback in the Moon chat (lab `/lab/moon-chat`): `lib/moonchat/motionPlayer.ts` (LRU of 8 decoded sheets, `shouldPlayMotion`, `motionClock`), `components/moonchat/FlatFigure.tsx` (canvas draw while the line is spoken; poster after; tap skips; reduced effects / light mode = poster), `components/moonchat/Composer.tsx` (the arc medal loops while the mic is held; the thumbnail is the poster with a small play mark). A slot is `kind:'motion'` with the fields of `MotionStickerSlot`; loop is always on while speaking in the chat (the `loop` flag only matters for previews).
+- Observed with the current defaults: the klein `banzai` and `surprise-jump` posters (frame 0) are crouching key poses, so a skipped or reduced-effects sticker shows a crouch, not a neutral stance; a poster that is a clean standing/pose frame would look better (the chat shows the `talk` poster while idle, so this only appears for skip / reduced effects).
+
 ### Decision update 2026-12-20 (owner): no still-only stickers; default pack = 3 calm conversational motion stickers
 Every sticker is a looping motion sticker (the still is only the poster = first frame, for reduced effects / loading). The default pack per user is exactly THREE
 loops for ordinary conversation, each 24 frames at 12 fps, closed mouth, small motions so that a 10 s sentence can loop 5x without tiring:

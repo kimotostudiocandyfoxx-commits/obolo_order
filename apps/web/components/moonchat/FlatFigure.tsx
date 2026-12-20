@@ -6,6 +6,8 @@ import { ART, EYE_R, FACE_BOXES } from '@/lib/moonchat/faceBoxes';
 import { slotAt, type Expr, type MarkKind, type RenderPlan } from '@/lib/moonchat/adapter';
 import { emotionOfId, isSlot, packUrls, resolveSticker, usablePack, type StickerPack } from '@/lib/moonchat/stickers';
 import { lineTrack, mouthAtTime, CLOSED } from '@/lib/moonchat/mouth';
+import { flapAt, flapSchedule, FLAP_DWELL_MS, type FlapEvent, type FlapMode } from '@/lib/moonchat/flap';
+import { loadSheet, motionClock, shouldPlayMotion } from '@/lib/moonchat/motionPlayer';
 import { addPose, BLINK_S, camTarget, idleAt, popAt, motionAt, nextBlink, talkAt } from '@/lib/moonchat/motion';
 
 /**
@@ -27,6 +29,14 @@ export type FlatFigureProps = {
   mouth?: boolean;
   /** the speaker's stickers (one closed-mouth picture per feeling): when given they replace the chibi picture, the lids and the vector mouth; the code only bobs (to the lip track's rhythm), pops and adds marks */
   stickers?: StickerPack | null;
+  /** the mouth-flap swap experiment (?flap=raw|head): closed <-> open pictures at the lip track's smoothed timings; emotions without an accepted open picture stay closed */
+  flap?: FlapMode;
+  /** the minimum time a flap picture stays (ms) */
+  flapMs?: number;
+  /** a counter: every change skips the motion sticker that is playing (the view bumps it on a tap) */
+  skipMotion?: number;
+  /** a motion sticker starts / ends playing */
+  onMotion?: (playing: boolean) => void;
   /** reduced motion / light mode: breathing only, no camera, no overlay motion beyond the face */
   calm?: boolean;
 };
@@ -63,7 +73,7 @@ function lidPath(expr: Expr, cx: number, cy: number, side: -1 | 1, closed: boole
 /** how much of the eye the lid patch covers by expression: 1 = all (closed arcs), 0.5 = the upper half, 0 = none */
 const COVER: Record<Expr, number> = { neutral: 0, surprised: 0, thinking: 0, happy: 1, laugh: 1, shy: 1, sad: 0.5, angry: 0.5 };
 
-export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, stickers: given = null }: FlatFigureProps) {
+export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, stickers: given = null, flap = 'none', flapMs = FLAP_DWELL_MS, skipMotion = 0, onMotion }: FlatFigureProps) {
   const stickers = usablePack(given) ? given : null;
   const fb = FACE_BOXES[id] ?? FACE_BOXES.e01;
   const uid = useId().replace(/:/g, '');
@@ -75,7 +85,11 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
   const lipDark = mix(fb.lip, '#3a1414', 0.55);
   const refs = useRef<Record<string, SVGElement | HTMLElement | null>>({});
   const r = (name: string) => (el: SVGElement | HTMLElement | null) => void (refs.current[name] = el);
-  const live = useRef({ plan, lineKey, t0: 0, tr: null as LipTrack | null });
+  const live = useRef({ plan, lineKey, t0: 0, tr: null as LipTrack | null, flapEv: [] as FlapEvent[] });
+  const skipRef = useRef(skipMotion);
+  skipRef.current = skipMotion;
+  const onMotionRef = useRef(onMotion);
+  onMotionRef.current = onMotion;
   live.current.plan = plan;
 
   // a new line: restart the clock and the lip track (the loop reads `live`)
@@ -83,12 +97,13 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
     live.current.lineKey = lineKey;
     live.current.t0 = performance.now() / 1000;
     live.current.tr = plan ? lineTrack(plan.text, lineKey, plan.seconds) : null;
+    live.current.flapEv = flap !== 'none' && live.current.tr ? flapSchedule(live.current.tr, flapMs) : [];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lineKey]);
+  }, [lineKey, flap, flapMs]);
 
   useEffect(() => {
     const seed = seedOf(id);
-    const st = { lastWant: null as string | null, swapAt: -1e9, blinkAt: nextBlink(0, seed), blinkEnd: -1, cam: 1, last: performance.now() / 1000, lastDraw: 0, memo: {} as Record<string, string> };
+    const st = { lastBase: null as string | null, lastOpen: false, flapSwap: -1e9, motionId: '', motionT0: 0, motionSkip: skipRef.current, motionLive: false, sheet: null as HTMLImageElement | null, sheetUrl: '', lastWant: null as string | null, swapAt: -1e9, blinkAt: nextBlink(0, seed), blinkEnd: -1, cam: 1, last: performance.now() / 1000, lastDraw: 0, memo: {} as Record<string, string> };
     const set = (name: string, attr: string, v: string) => {
       const key = `${name}.${attr}`;
       if (st.memo[key] === v) return;
@@ -119,13 +134,45 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
       const m = p ? mouthAtTime(L.tr, t, p.hold) : CLOSED;
       let pose = idleAt(now);
       if (p && !calm) pose = addPose(addPose(pose, motionAt(p.motion, t)), talkAt(m.open, L.tr ? nodAt(L.tr, t) : 0));
-      const pop = p && !calm ? Math.max(popAt(t, stickers ? 0.05 : 0.02), popAt(now - st.swapAt, 0.05)) : 1;
+      const pop = p && !calm ? Math.max(popAt(t, stickers ? 0.05 : 0.02), popAt(now - st.swapAt, 0.05), popAt(now - st.flapSwap, 0.012)) : 1;
       css('body', 'transform', `translate(${(pose.x * h).toFixed(1)}px, ${(pose.y * h).toFixed(1)}px) rotate(${pose.rot.toFixed(4)}rad) scale(${(pose.sx * pop).toFixed(4)}, ${(pose.sy * pop).toFixed(4)})`);
-      // stickers: the picture for this feeling (closed mouth only; the lip track drives the bob above, never the picture)
+      // stickers: the picture for this feeling (closed mouth; with ?flap the open one at the smoothed lip timings; a motion sticker plays its sheet)
+      let motionShown = false;
       if (stickers) {
-        const want = resolveSticker(stickers, id0(p, t))?.still.url ?? null;
-        if (want !== st.lastWant) { if (st.lastWant !== null && t >= 0) st.swapAt = now; st.lastWant = want; }
-        for (const u of packUrls(stickers)) css(`st:${u}`, 'display', u === want ? 'block' : 'none');
+        const slot = resolveSticker(stickers, id0(p, t), p?.expr);
+        const baseUrl = slot?.still.url ?? null;
+        if (baseUrl !== st.lastBase) { if (st.lastBase !== null && t >= 0) st.swapAt = now; st.lastBase = baseUrl; }
+        let want = baseUrl;
+        const openUrl = flap !== 'none' ? slot?.openMouth?.[flap] : undefined;
+        const open = !!openUrl && flapAt(L.flapEv, t);
+        if (open && openUrl) want = openUrl;
+        if (open !== st.lastOpen) { st.lastOpen = open; st.flapSwap = now; }
+        // a motion sticker LOOPS while the line is spoken (the sheet on a canvas); otherwise (idle, after the line, reduced effects, loading, a tap
+        // that skipped it) its poster — the first frame — is shown
+        const speaking = t >= 0 && !!p && t < Math.max(L.tr?.dur ?? 0, 0.4) + 0.15;
+        if (slot?.kind === 'motion' && slot.motion && speaking) {
+          if (st.motionId !== slot.id) {
+            st.motionId = slot.id; st.motionT0 = now; st.motionSkip = skipRef.current;
+            if (st.sheetUrl !== slot.motion.url) { st.sheetUrl = slot.motion.url; st.sheet = null; if (!calm) void loadSheet(slot.motion.url).then((im) => { if (st.sheetUrl === slot.motion?.url) st.sheet = im; }); }
+          }
+          if (skipRef.current !== st.motionSkip) st.motionSkip = -1;
+          const clk = motionClock({ ...slot.motion, loop: true }, (now - st.motionT0) * 1000);
+          const play = shouldPlayMotion({ calm, skipped: st.motionSkip === -1, playing: 0 }) && !!st.sheet;
+          if (play && st.sheet) {
+            const cv = refs.current['mcanvas'] as HTMLCanvasElement | null;
+            const g = cv?.getContext('2d');
+            if (cv && g) {
+              const m = slot.motion;
+              if (cv.width !== m.cellW) { cv.width = m.cellW; cv.height = m.cellH; }
+              g.clearRect(0, 0, m.cellW, m.cellH);
+              g.drawImage(st.sheet, (clk.frame % m.cols) * m.cellW, Math.floor(clk.frame / m.cols) * m.cellH, m.cellW, m.cellH, 0, 0, m.cellW, m.cellH);
+              motionShown = true;
+            }
+          }
+        } else st.motionId = '';
+        css('mcanvas', 'display', motionShown ? 'block' : 'none');
+        if (motionShown !== st.motionLive) { st.motionLive = motionShown; onMotionRef.current?.(motionShown); }
+        for (const u of packUrls(stickers, flap !== 'none')) css(`st:${u}`, 'display', !motionShown && u === want ? 'block' : 'none');
       }
       // camera
       const target = p && !calm ? camTarget(p.cam.push, p.cam.slow, t, p.seconds) : 1;
@@ -166,7 +213,7 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [id, h, mouth, calm, stickers, lx, ly, rx, ry, mx, my, mw]);
+  }, [id, h, mouth, calm, stickers, flap, lx, ly, rx, ry, mx, my, mw]);
 
   const marks = plan?.marks ?? [];
   const has = (kk: MarkKind) => marks.includes(kk);
@@ -177,7 +224,7 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
         <div ref={r('body') as never} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 98%', willChange: 'transform' }}>
           {marks.includes('lines') && <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width={w} height={h} style={{ position: 'absolute', inset: 0, overflow: 'visible' }} aria-hidden><Burst cx={(lx + rx) / 2} ey={eyeY} /></svg>}
           {stickers ? (
-            packUrls(stickers).map((u) => (
+            packUrls(stickers, flap !== 'none').map((u) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img key={u} ref={r(`st:${u}`) as never} data-sticker src={u} alt="" draggable={false} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: u === resolveSticker(stickers, 'neutral')?.still.url ? 'block' : 'none' }} />
             ))
@@ -185,6 +232,7 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
             // eslint-disable-next-line @next/next/no-img-element
             <img src={`/lab/chibi2d/${id}.webp`} alt="" draggable={false} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
           )}
+          {stickers && <canvas ref={r('mcanvas') as never} data-motion-canvas style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'none' }} />}
           <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width={w} height={h} style={{ position: 'absolute', inset: 0, overflow: 'visible', display: stickers ? 'none' : undefined }} aria-hidden>
             <defs>
               <radialGradient id={skinGrad}>

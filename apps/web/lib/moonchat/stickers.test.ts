@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { labStickerSet } from './labStickers';
-import { bigPack, emotionOfId, filledSlots, isSlot, isStickerId, orderedSlots, packOfSet, packUrls, resolveSticker, usablePack, resolveFrame, stickerUrls, usable, type EmotionSlots } from './stickers';
+import { labStickerSet } from './labFlapPack';
+import { DEFAULT_TITLES, labPack } from './labPack';
+import { autoStickerId, bigPack, emotionOfId, filledSlots, isSlot, isStickerId, orderedSlots, packOfSet, packUrls, resolveSticker, usablePack, resolveFrame, stickerUrls, usable, type EmotionSlots } from './stickers';
 
 const slots: EmotionSlots = { neutral: 'n.webp', happy: 'h.webp' };
 
@@ -41,17 +42,48 @@ describe('packs', () => {
     expect(resolveSticker(big, 'x12')?.id).toBe('x12');
     expect(emotionOfId(big, 'x10')).toBe(big.slots[10].emotion);
     expect(resolveSticker(pack, 'x99')?.id).toBe('neutral');
+    expect(resolveSticker(pack, 'x99', 'happy')?.id).toBe('happy');
     expect(resolveSticker({ id: 'q', slots: [{ id: 'cheer', order: 0, emotion: 'happy', still: { kind: 'still', url: 'c' } }] }, 'happy')?.id).toBe('cheer');
     expect(resolveSticker({ id: 'e', slots: [] }, 'happy')).toBeNull();
     expect(packUrls(pack)).toHaveLength(8);
   });
-  it('motion variants are optional data', () => {
-    const p = { id: 'm', slots: [{ id: 'neutral', order: 0, still: { kind: 'still' as const, url: 'a' }, motion: { kind: 'motion' as const, url: 'b', frames: 8, durationMs: 900 } }] };
-    expect(packUrls(p)).toEqual(['a', 'b']);
+  it('a motion slot keeps its still; its sheet is not preloaded; open-mouth pictures only when asked', () => {
+    const sheet = { url: 'sheet', frames: 24, cols: 6, cellW: 256, cellH: 384, durationMs: 2000, loop: false };
+    const p = { id: 'm', slots: [{ id: 'neutral', order: 0, still: { kind: 'still' as const, url: 'a' }, openMouth: { raw: 'r', head: 'h' } }, { id: 'm01', order: 1, kind: 'motion' as const, emotion: 'happy' as const, still: { kind: 'still' as const, url: 'p' }, motion: sheet }] };
+    expect(packUrls(p)).toEqual(['a', 'p']);
+    expect(packUrls(p, true)).toEqual(['a', 'r', 'h', 'p']);
+    expect(resolveSticker(p, 'm01')?.motion).toEqual(sheet);
   });
   it('ids are short and safe', () => {
     expect(isStickerId('x12')).toBe(true);
     expect(isStickerId('a b')).toBe(false);
     expect(isStickerId('x'.repeat(30))).toBe(false);
+  });
+});
+
+describe('the default pack: three motion stickers, no stills', () => {
+  const p = labPack('e01')!;
+  it('three motion stickers in order, each with a poster and a loop sheet within the limits', () => {
+    expect(orderedSlots(p).map((x) => [x.id, x.name, x.kind])).toEqual([['talk', DEFAULT_TITLES.talk, 'motion'], ['banzai', DEFAULT_TITLES.banzai, 'motion'], ['jump', DEFAULT_TITLES.jump, 'motion']]);
+    for (const x of p.slots) {
+      expect(x.still.url).toBeTruthy();
+      expect(x.motion).toMatchObject({ frames: 24, cols: 6, cellW: 256, cellH: 384, durationMs: 2000, loop: true });
+    }
+    expect(packUrls(p)).toHaveLength(3);
+  });
+  it('the text-based auto choice keeps working with the 3: neutral and the rest -> ふつうに話す, happy / laugh -> ばんざい, surprised -> びっくり飛び上がり', () => {
+    const pick = (e: Parameters<typeof autoStickerId>[1]) => autoStickerId(p, e);
+    expect([pick('neutral'), pick('sad'), pick('angry'), pick('shy'), pick('thinking')]).toEqual(['talk', 'talk', 'talk', 'talk', 'talk']);
+    expect([pick('happy'), pick('laugh')]).toEqual(['banzai', 'banzai']);
+    expect(pick('surprised')).toBe('jump');
+  });
+  it('a receiver whose pack lacks the id answers by the line\'s feeling; a friend with no pack gets the flat chibi (null)', () => {
+    expect(resolveSticker(p, 'mine-17', 'surprised')?.id).toBe('jump');
+    expect(resolveSticker(p, 'mine-17')?.id).toBe('talk');
+    expect(labPack('e02')).toBeNull();
+    expect(resolveSticker(null, 'talk')).toBeNull();
+  });
+  it('the selector still scales to 30 (the 3 repeated under new ids)', () => {
+    expect(bigPack(p, 30).slots).toHaveLength(30);
   });
 });
