@@ -24,9 +24,11 @@ Ordered by dependency (earlier batches unblock later ones). Answer one batch at 
 
 | # | Question | Recommended answer | Why |
 |---|---|---|---|
-| 7 | Chat retention | 1-1 and group messages 400 days; Bati chat 88 days (as today). | Keeps the existing privacy promise for Bati; 400 days is long enough to feel like history, short enough to limit data. |
-| 8 | Chat moderation, reports, blocks | Chat only between mutual ダチ and group members (no strangers). Report button on every message and person; blocking hides both sides; reports go to an operator list; images pass the media check. | Friends-only keeps moderation small; this reuses the old report/block ideas. |
-| 9 | Old chat data | Do not migrate. Old chat stays read-only in the old system; the new Moon starts with empty threads. | Two chat stores with different shapes would recreate today's mess; old data has story characters mixed in. |
+| 7 | **DECIDED (DECISIONS #10)** Chat retention | 1-1 and group messages 400 days; Bati chat 88 days (as today). | Keeps the existing privacy promise for Bati; 400 days is long enough to feel like history, short enough to limit data. |
+| 8 | **DECIDED (DECISIONS #10)** Chat moderation, reports, blocks | Chat only between mutual ダチ and group members (no strangers). Report button on every message and person; blocking hides both sides; reports go to an operator list; images pass the media check. | Friends-only keeps moderation small; this reuses the old report/block ideas. |
+| 9 | **DECIDED (DECISIONS #10)** Old chat data | Do not migrate. Old chat stays read-only in the old system; the new Moon starts with empty threads. | Two chat stores with different shapes would recreate today's mess; old data has story characters mixed in. |
+
+Legal item added with this batch: L9, Bati replies use an external model (terms and privacy notice).
 
 ## Batch D. Money
 
@@ -71,3 +73,5 @@ Ordered by dependency (earlier batches unblock later ones). Answer one batch at 
 | 22 | Approve the design and start M1 | After A-G are answered: sign `CORE-DESIGN.md`, `MOON-UI.md` and `DECISIONS.md`; start M1 (plaza read for Jupiter and Mercury) first; no code before this. | DECISIONS #5. |
 | 23 | Order of the first milestones | M1 first, then chat (MC) and M2 together, then M3, M4; M5 only after legal. | Chat is the Moon's main feature and needs only M1; money comes last and is the riskiest. |
 | 24 | Who tests and how | Owner checks each milestone on the iPad with test accounts; a milestone is done when its contract tests pass and the owner has tried the flow; rollback = switch the flag off. | Small, visible steps; nothing irreversible before M5. |
+
+Working approach (DECISIONS #11): foundations are decided on paper first; look and feel (Moon visuals, motion, friend ring, list usability, expression tuning, copy) is decided while building, on the iPad. Questions 19-20 (Moon screen details) are therefore answered during the first build, not before.
