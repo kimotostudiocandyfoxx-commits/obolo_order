@@ -37,6 +37,7 @@ In production it would be one more step of the head job right after the chibi fr
 
 - Loader `apps/web/lib/user/chibi2d.ts`: `pickChibi2d(record, displayHeight)` → the thumb for small cards (≤ 384 device px), the
   full picture for big views, else the front frame of the 3D head's `cards` strip (today's render), else nothing.
+- First set (2026-12-20, run 50562515016): 12 fictional people, ¥65.9 (11 at the first try ¥5.1, e10 re-rolled ¥10.0); sheet `design/style-ac/planetmini/e2e/frames/chibi2d/contact.jpg`.
 - Lab: `/lab/chibi2d` (?w=phone|ipad): the set at the tap-card friend size (120 px phone / 180 px iPad) and side by side with the
   3D fallback.
 - Candidates for later (owner decides): the tap card's lower-left friend, profile, friend lists, Bluena cards, share images.
