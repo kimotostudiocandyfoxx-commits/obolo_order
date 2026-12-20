@@ -37,6 +37,14 @@ export const FR_OUT = FR_IN + 3;
 export const TAP = { maxMs: 260, maxPx: 12, holdMs: 140, dead: 14, full: 110, pickPx: 46, doubleMs: 450 } as const;
 /** lib/meadow/world.ts stepMeadow: the preview (the shown card) ends when the player is farther than 7 units from the friend */
 
+/**
+ * The Moon-bodied hero glides faster than Jupiter's walker (owner 12/20: the figures are 2.4x bigger, so the same 7.5 units/s felt slow): MOON_SPEED_MULT is Jupiter's own
+ * speed multiplier (MeadowState.speedMul: speed, acceleration, turning, dashes and the camera follow all scale with it) applied on top of SPEED. Jupiter's SPEED is unchanged.
+ */
+export const MOON_SPEED_MULT = 1.4;
+/** Bati beside the player is at most this fraction of the player's height (owner 12/20) */
+export const BATI_CAP = 0.8;
+
 /** Jupiter units -> avatar heights (the Moon scene's unit: 1 = the player's height) */
 export const U = 1 / HERO_H;
 export const aspectFov = (aspect: number) => fovFor(aspect, CAM_J.fov);

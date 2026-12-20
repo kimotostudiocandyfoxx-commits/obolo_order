@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CAM, DEG, BUDGET, type SeatPose } from '@/lib/moon3d/params';
 import { friendColour, type Picked } from '@/lib/moon3d/orbits';
-import { AHEAD, CAM_J, FIG, JUP_BEND, FOLLOW_RATE, FR_IN, FR_OUT, FULL_HEADS, HERO_H, HOVER_Y, NOTICE, NOTICE_OUT, RISE_RATE, SPEED, TAP, U, aspectFov } from '@/lib/moon3d/feel';
+import { AHEAD, CAM_J, FIG, JUP_BEND, FOLLOW_RATE, FR_IN, FR_OUT, FULL_HEADS, HERO_H, HOVER_Y, NOTICE, NOTICE_OUT, RISE_RATE, SPEED, TAP, U, aspectFov, MOON_SPEED_MULT, BATI_CAP } from '@/lib/moon3d/feel';
 import { placeFriend } from '@/lib/moon3d/placement';
 import { dashTo, stepMeadow, type Friend, type MeadowInput, type MeadowState, type Solid } from '@/lib/meadow/world';
 import { BOB, BOB_RATE, FIG_DROP, SINK_Y } from '@/lib/moon3d/feel';
@@ -12,7 +12,7 @@ import { CHAT, chatPose, eyeY, heroGone, spotKitY, stepProgress } from '@/lib/mo
 import type { Target } from '@/lib/moon3d/tapLogic';
 import { planPath, stepToward, type P2 } from '@/lib/moon3d/walk';
 import { DOME } from '@/lib/moon3d/params';
-import { createBati, createPlayerAvatar, type Avatar } from './avatar';
+import { BATI_H, createBati, createPlayerAvatar, type Avatar } from './avatar';
 import { createMoonHero } from './heroRender';
 import { createLift } from './lift';
 import { MOON_FLOAT as MF } from '@/lib/trip3d/moonFriendKits';
@@ -56,6 +56,8 @@ export type WorldOpts = {
   friendSource: FriendSource;
   /** ?fscale: one multiplier on the figures and every size-derived number (scale.ts scaleFor); ?cam=near: the camera distance / fscale */
   fscale: number;
+  /** ?body=3000: the 3000-triangle Moon body for every figure (prepared LOD, off by default) */
+  bodyUrl?: string;
   camNear: boolean;
   member: string;
   pics: string[];
@@ -163,7 +165,7 @@ export function createMoonWorld(o: WorldOpts) {
   } else solids.push({ x: 0, z: -1.0 * HERO_H, yaw: 0, half: 0.9 * HERO_H, r: 1.0 * HERO_H });
   /** where the player starts: south of the centre, so the near friends are in the first view (Jupiter's start is south of My Tree too) */
   const START = { x: 0, z: 15 };
-  const st: MeadowState = { t: 0, x: START.x, z: START.z, face: 0, vx: 0, vz: 0, trees: [], friends: [], dash: null, collected: [], atGate: false, preview: null, speedMul: 1, seq: 0, solids };
+  const st: MeadowState = { t: 0, x: START.x, z: START.z, face: 0, vx: 0, vz: 0, trees: [], friends: [], dash: null, collected: [], atGate: false, preview: null, speedMul: o.hero === 'moon' ? MOON_SPEED_MULT : 1, seq: 0, solids };
   const P = { x: st.x * U, z: st.z * U, yaw: Math.PI, speed: 0, lean: 0 };
   player.position.set(P.x, 0, P.z);
   const B = { x: P.x + 1.2, z: P.z + 0.8, yaw: Math.PI, face: false };
@@ -171,20 +173,22 @@ export function createMoonWorld(o: WorldOpts) {
   let heroKind: HeroSource = o.hero;
   let moveMode: 'walk' | 'float' = o.hero === 'moon' ? 'float' : o.move;
   /** the Moon hero is the friends' figure (0.7 avatar heights): Bati and the follow offsets keep their proportion to the player */
+  /** Bati is at most BATI_CAP of the player's height: its model is BATI_H (0.85) of an avatar height at scale 1 */
+  const BK = BATI_CAP / BATI_H;
   let HK = o.hero === 'moon' ? SC.HERO_H_U : SC.fs;
   void (async () => {
     if (heroKind === 'moon') {
-      const h = createMoonHero(o.member, cam, o.friendSource === 'standin' ? 'coded' : 'glb', SC.S_U);
+      const h = createMoonHero(o.member, cam, o.friendSource === 'standin' ? 'coded' : 'glb', SC.S_U, o.bodyUrl);
       if (await h.ready) { avatar = h; player.add(h.root); avatarReady = true; recompile(); return; }
       console.warn('moon3d: the Moon hero could not be built (its head did not load): using the walking avatar');
       h.dispose();
-      heroKind = 'avatar'; moveMode = o.move; HK = SC.fs; batiInner.scale.setScalar(SC.fs);
+      heroKind = 'avatar'; moveMode = o.move; HK = SC.fs; st.speedMul = 1; batiInner.scale.setScalar(SC.fs * BK);
     }
     const a = await createPlayerAvatar(o.member, o.standIn);
     avatar = a; player.add(a.root); avatarReady = true; recompile();
   })();
   let batiTick: (dt: number) => void = () => {}, batiDispose: () => void = () => {}, batiError: string | null = null;
-  batiInner.scale.setScalar(HK);
+  batiInner.scale.setScalar(HK * BK);
   void createBati('jupiter').then((b) => { batiInner.add(b.root); batiReal = b.real; batiError = b.error; batiTick = b.tick; batiDispose = b.dispose; recompile(); });
   // float mode (?move=float): flat white dabs drifting at the feet
   const fN = 10, fPos = new Float32Array(fN * 3);
@@ -199,7 +203,7 @@ export function createMoonWorld(o: WorldOpts) {
   // ---- friends: the Jupiter simplified kit, Jupiter's placement / rise / facing rules ----
   const source = effectiveSource(o.friendSource);
   const moonKit = source !== 'jupiterKit';
-  const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16, (m, key) => bend(m, key), source);
+  const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16, (m, key) => bend(m, key), source, o.bodyUrl);
   scene.add(kitFriends.group);
   // "lifted from below": white / silver brush strokes and dabs under the friends and the hero (components/moon3d/lift.ts): 2 draws for everyone
   const lift = createLift({ light: o.light });
@@ -376,7 +380,7 @@ export function createMoonWorld(o: WorldOpts) {
         const score = d / Math.max(TAP.pickPx, rpx);
         if (p.z < 1 && score < bd) { bd = score; best = { kind: 'friend', id: fo.userId }; bdist = cam.position.distanceTo(v3a.set(fo.dx, fo.dcy + bendY(fo.dx, fo.dz), fo.dz)); }
       }
-      const pb = screen(bati.position.x, 0.5 * HK, bati.position.z);
+      const pb = screen(bati.position.x, 0.5 * HK * BK, bati.position.z);
       const db = Math.hypot(pb.x - sx, pb.y - sy);
       if (pb.z < 1 && db / TAP.pickPx < bd) { bd = db / TAP.pickPx; best = { kind: 'bati' }; bdist = 0; }
     }
@@ -535,7 +539,7 @@ export function createMoonWorld(o: WorldOpts) {
     // player pose (float mode = a glide at HOVER_Y with Jupiter's 0.12 bob and a lean into the move)
     const s = seats[ms.slot] ?? seats[0];
     const gy = moveMode === 'float' && avatarReady ? (heroKind === 'moon' ? SC.HERO_FLOAT_J + Math.sin(st.t * 2.2) * SC.HERO_BOB_J : (HOVER_Y + Math.sin(st.t * 2.2) * 0.12) * SC.fs) * U : 0;
-    P.lean += ((moveMode === 'float' ? Math.min(1, P.speed / (SPEED * U)) * (heroKind === 'moon' ? HERO_LEAN : 0.24) : 0) - P.lean) * (1 - Math.exp(-6 * dt));
+    P.lean += ((moveMode === 'float' ? Math.min(1, P.speed / (SPEED * U * st.speedMul)) * (heroKind === 'moon' ? HERO_LEAN : 0.24) : 0) - P.lean) * (1 - Math.exp(-6 * dt));
     const gyB = gy + bendY(P.x, P.z);
     player.position.set(P.x, gyB, P.z);
     player.rotation.set(P.lean, P.yaw, 0, 'YXZ');
@@ -641,12 +645,12 @@ export function createMoonWorld(o: WorldOpts) {
     {
       // the hero's own lift: strokes under the boots grow with speed, a trail of dabs behind, a burst when it stops (the Moon hero only; not while lying / hidden)
       const on = heroKind === 'moon' && avatarReady && lieK < 0.05 && hg < 0.5 && ms.phase === 'plaza';
-      lift.hero(P.x, gyB + (MF.hover + MF.feet) * SC.S_U, P.z, SC.S_U, Math.min(1, P.speed / (SPEED * U)), on);
+      lift.hero(P.x, gyB + (MF.hover + MF.feet) * SC.S_U, P.z, SC.S_U, Math.min(1, P.speed / (SPEED * U * st.speedMul)), on);
     }
     lift.end();
     kitList.sort((p, q) => (p.d ?? 0) - (q.d ?? 0));
     kitFriends.update(kitList, st.t, cam);
-    const bp = screen(bati.position.x, 0.85 * HK, bati.position.z);
+    const bp = screen(bati.position.x, 0.85 * HK * BK, bati.position.z);
     proj.push({ id: 'bati', x: bp.x, y: bp.y, cx: bp.x, cy: bp.y, vis: bp.z < 1 && ms.phase === 'plaza', px: 0 });
     shadows.count = shN;
     shadows.instanceMatrix.needsUpdate = true;

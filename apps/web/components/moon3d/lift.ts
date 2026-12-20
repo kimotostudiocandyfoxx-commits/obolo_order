@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 
 /**
- * "Lifted from below": the floating friends and the gliding hero show that they hover with flat white / silver BRUSH STROKES rising under the feet and tiny brush
- * DABS (small flat diamonds, dots and crosses) that drift up and fade with a little twinkle. No glow, no bloom, no blur: the sparkle is many small flat marks of
+ * "Lifted from below": the floating friends and the gliding hero show that they hover with flat white / silver BRUSH STROKES rising under the feet and tiny painted brush
+ * MARKS (commas, flecks, bristle specks, wisps, stipples: no star / cross / dot icons) that drift up and fade with an irregular shimmer. No glow, no bloom, no blur: the sparkle is many small flat marks of
  * different sizes and timings, each with a thin darker silver-lavender rim so it still reads on the pale quilt floor.
  *
- * ONE small shared atlas (256 x 128: a dry-brush stroke on the left, four dab shapes on the right), TWO instanced meshes for everyone (strokes, dabs), no per-friend
+ * ONE small shared atlas (256 x 256: dry-brush strokes on the left, eight painted brush marks on the right), TWO instanced meshes for everyone (strokes, dabs), no per-friend
  * materials, the animation in the vertex shader (the CPU writes only each emitter's position / scale / strength per frame into typed arrays, nothing is allocated).
  * Counts are capped: STROKE_CAP strokes and DAB_CAP dabs in all, a near friend gets 6 strokes + 10 dabs, a far one 3 + 4 (none beyond the draw radius: the plaza
  * only calls for friends that are drawn); light mode halves them and freezes the clock (static marks). 2 draw calls, (STROKE_CAP + DAB_CAP) * 2 triangles at most.
@@ -13,48 +13,90 @@ import * as THREE from 'three';
  */
 export const LIFT = { strokeCap: 64, dabCap: 168, near: { strokes: 6, dabs: 10 }, far: { strokes: 3, dabs: 4 }, hero: { strokes: 6, dabs: 8, dabsMoving: 6 }, trailMax: 48, burst: 14, trailLife: 0.8, trailEvery: 0.045 } as const;
 
-/** dab shape by chance: sparkle 3, dot 3, diamond 3, cross 1 of 10 */
-const KINDS = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3];
+/** which brush mark (atlas cells 0..7: comma, fleck, specks, wisp, stipple, mirrored comma, dry blot, double flick) */
+const KINDS = [0, 0, 1, 1, 2, 3, 3, 4, 5, 5, 6, 7];
 const hash = (a: number, b: number) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
+/**
+ * The atlas, painted at load with seeded brush stamps (no icons anywhere): 256 x 256. Left column (128 wide): two dry-brush stroke variants (top: dense with a few gaps,
+ * bottom: sparse, broken, wider bristles). Right column: eight 64 px brush marks (2 x 4): 0 comma / teardrop, 1 tapered dry-brush fleck, 2 bristle specks, 3 thin curved wisp,
+ * 4 stippled streak, 5 teardrop (mirrored), 6 broken dry blot, 7 double flick. White with a few pale lavender-silver strokes; each carries a faint darker silver-lavender rim
+ * so it still reads on the pale quilt; a paper / bristle grain is multiplied into the alpha at the end.
+ */
 function paintAtlas(): HTMLCanvasElement {
   const cv = document.createElement('canvas');
-  cv.width = 256; cv.height = 128;
-  const g = cv.getContext('2d')!;
-  let seed = 7;
+  cv.width = 256; cv.height = 256;
+  const g = cv.getContext('2d', { willReadFrequently: true })!;
+  let seed = 11;
   const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  // left: a dry-brush stroke, bottom at the canvas bottom. A darker silver-lavender underlay (the rim that keeps it visible on the pale floor), then bristle streaks
-  const W = 128, H = 128;
-  g.lineCap = 'round';
-  for (let i = 0; i < 16; i++) {
-    const x = W / 2 + (r() - 0.5) * 96, len = H * (0.55 + r() * 0.42);
-    g.strokeStyle = `rgba(128,120,182,${0.16 + r() * 0.12})`;
-    g.lineWidth = 3 + r() * 2;
-    g.beginPath(); g.moveTo(W / 2 + (x - W / 2) * 0.55, H - 2); g.lineTo(x, H - len); g.stroke();
-  }
-  for (let i = 0; i < 40; i++) {
-    const x = W / 2 + (r() - 0.5) * 92, len = H * (0.5 + r() * 0.5);
-    const grad = g.createLinearGradient(0, H, 0, H - len);
-    const c = r() < 0.3 ? '226,230,248' : '255,255,255';
-    grad.addColorStop(0, `rgba(${c},0)`);
-    grad.addColorStop(0.18, `rgba(${c},${0.8 + r() * 0.2})`);
-    grad.addColorStop(0.8, `rgba(${c},${0.65 + r() * 0.3})`);
-    grad.addColorStop(1, `rgba(${c},0)`);
-    g.strokeStyle = grad;
-    g.lineWidth = 2 + r() * 3.4;
-    g.beginPath(); g.moveTo(W / 2 + (x - W / 2) * 0.55, H - 2); g.quadraticCurveTo((x + W / 2) / 2 + (r() - 0.5) * 6, H - len * 0.5, x + (r() - 0.5) * 5, H - len); g.stroke();
-  }
-  // right: four dabs in 64 px cells: 0 tall four-point sparkle, 1 round dot, 2 small diamond, 3 cross
-  const shape = (k: number, cx: number, cy: number, R: number, fill: string) => {
-    g.beginPath();
-    if (k === 0) { g.moveTo(cx, cy - R); g.lineTo(cx + R * 0.22, cy - R * 0.22); g.lineTo(cx + R * 0.6, cy); g.lineTo(cx + R * 0.22, cy + R * 0.22); g.lineTo(cx, cy + R); g.lineTo(cx - R * 0.22, cy + R * 0.22); g.lineTo(cx - R * 0.6, cy); g.lineTo(cx - R * 0.22, cy - R * 0.22); g.closePath(); }
-    else if (k === 1) g.arc(cx, cy, R * 0.5, 0, Math.PI * 2);
-    else if (k === 2) { g.moveTo(cx, cy - R * 0.75); g.lineTo(cx + R * 0.5, cy); g.lineTo(cx, cy + R * 0.75); g.lineTo(cx - R * 0.5, cy); g.closePath(); }
-    else { const a = R * 0.14; g.moveTo(cx - a, cy - R); g.lineTo(cx + a, cy - R); g.lineTo(cx + a, cy - a); g.lineTo(cx + R, cy - a); g.lineTo(cx + R, cy + a); g.lineTo(cx + a, cy + a); g.lineTo(cx + a, cy + R); g.lineTo(cx - a, cy + R); g.lineTo(cx - a, cy + a); g.lineTo(cx - R, cy + a); g.lineTo(cx - R, cy - a); g.lineTo(cx - a, cy - a); g.closePath(); }
-    g.lineJoin = 'round'; g.strokeStyle = 'rgba(112,104,165,0.6)'; g.lineWidth = 5; g.stroke();
-    g.fillStyle = fill; g.fill();
+  const rr = (a: number, b: number) => a + (b - a) * r();
+  const RIM = '120,112,172';
+  const pick = () => (r() < 0.78 ? '255,255,255' : r() < 0.6 ? '228,232,248' : '206,200,242');
+  /** one mark, painted twice: a faint wider rim, then the bright body (fn gets the colour, a size grow in px, an alpha factor) */
+  const twice = (fn: (col: string, grow: number, am: number) => void) => { fn(RIM, 1.4, 0.42); fn(pick(), 0, 1); };
+  const blot = (x: number, y: number, rad: number, col: string, a: number) => { g.fillStyle = `rgba(${col},${a})`; g.beginPath(); g.ellipse(x, y, Math.max(0.4, rad * rr(0.8, 1.2)), Math.max(0.4, rad * rr(0.8, 1.2)), r() * 6.28, 0, 6.283); g.fill(); };
+  const bez = (p0: number[], p1: number[], p2: number[], t: number) => [(1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]];
+  const comma = (ox: number, oy: number, flip: number, scale = 1) => {
+    const p0 = [ox + (flip ? rr(40, 46) : rr(18, 24)), oy + rr(40, 48)], p2 = [ox + (flip ? rr(14, 22) : rr(42, 50)), oy + rr(12, 20)], p1 = [ox + 32 + rr(-14, 14), oy + rr(36, 50)];
+    twice((col, grow, am) => {
+      for (let i = 0; i <= 30; i++) { const t = i / 30, [x, y] = bez(p0, p1, p2, t); blot(x + rr(-0.8, 0.8), y + rr(-0.8, 0.8), (Math.pow(1 - t, 0.75) * rr(6, 8.5) + 0.5) * scale + grow, col, rr(0.55, 0.95) * am); }
+    });
   };
-  for (let k = 0; k < 4; k++) shape(k, 128 + (k % 2) * 64 + 32, Math.floor(k / 2) * 64 + 32, 24, k === 2 ? 'rgba(222,226,246,1)' : 'rgba(255,255,255,1)');
+  const fleck = (ox: number, oy: number) => {
+    const ang = rr(-0.9, -0.4), cx = ox + 32, cy = oy + 32, len = rr(26, 38), dx = Math.cos(ang), dy = Math.sin(ang);
+    twice((col, grow, am) => {
+      for (let i = 0; i < 6; i++) {
+        const off = (i - 2.5) * rr(2.6, 4), l = len * rr(0.55, 1), sx = cx - dx * len / 2 - dy * off, sy = cy - dy * len / 2 + dx * off;
+        const gr = g.createLinearGradient(sx, sy, sx + dx * l, sy + dy * l);
+        gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(0.2, `rgba(${col},${0.85 * am})`); gr.addColorStop(1, `rgba(${col},0)`);
+        g.strokeStyle = gr; g.lineWidth = rr(1.2, 2.6) + grow; g.lineCap = 'round'; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + dx * l, sy + dy * l); g.stroke();
+      }
+    });
+  };
+  const specks = (ox: number, oy: number) => {
+    twice((col, grow, am) => { const save = seed; for (let i = 0; i < 14; i++) { const a = r() * 6.28, d = Math.pow(r(), 0.7) * 24; blot(ox + 32 + Math.cos(a) * d, oy + 32 + Math.sin(a) * d * 0.8, rr(0.9, 3) + grow * 0.6, col, rr(0.55, 1) * am); } seed = save; });
+  };
+  const wisp = (ox: number, oy: number) => {
+    const p0 = [ox + rr(8, 14), oy + rr(40, 52)], p1 = [ox + rr(26, 38), oy + rr(-4, 14)], p2 = [ox + rr(50, 58), oy + rr(26, 44)];
+    twice((col, grow, am) => { for (let i = 0; i <= 40; i++) { const t = i / 40, [x, y] = bez(p0, p1, p2, t); blot(x, y, Math.sin(Math.PI * t) * 2.2 + 0.5 + grow * 0.5, col, rr(0.6, 0.95) * am); } });
+  };
+  const stipple = (ox: number, oy: number) => {
+    const ang = rr(-1.0, -0.3), dx = Math.cos(ang), dy = Math.sin(ang);
+    twice((col, grow, am) => { for (let i = 0; i < 10; i++) { const t = i / 9; blot(ox + 32 + dx * (t - 0.5) * 44 + rr(-1.5, 1.5), oy + 32 + dy * (t - 0.5) * 44 + rr(-1.5, 1.5), 3.4 * (1 - t * 0.75) * rr(0.7, 1.1) + grow * 0.6, col, rr(0.6, 1) * am); } });
+  };
+  const dryBlot = (ox: number, oy: number) => {
+    twice((col, grow, am) => { for (let i = 0; i < 44; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 18; blot(ox + 32 + Math.cos(a) * d * 1.3, oy + 32 + Math.sin(a) * d * 0.8, rr(2, 5) + grow, col, rr(0.3, 0.85) * am); } });
+    g.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 12; i++) blot(ox + rr(14, 50), oy + rr(18, 46), rr(1, 2.6), '0,0,0', 0.8);
+    g.globalCompositeOperation = 'source-over';
+  };
+  // left: two dry-brush strokes (bottom of the stroke at the bottom of its 128 px cell)
+  const stroke = (oy: number, streaks: number, spread: number, gap: number, wMin: number, wMax: number) => {
+    const W = 128, H = 128;
+    g.lineCap = 'round';
+    for (let i = 0; i < streaks * 0.45; i++) {
+      const x = W / 2 + (r() - 0.5) * spread, len = H * rr(0.5, 0.95);
+      g.strokeStyle = `rgba(${RIM},${rr(0.12, 0.24)})`; g.lineWidth = rr(3, 5); g.beginPath(); g.moveTo(W / 2 + (x - W / 2) * 0.5, oy + H - 2); g.lineTo(x, oy + H - len); g.stroke();
+    }
+    for (let i = 0; i < streaks; i++) {
+      if (r() < gap) continue;
+      const x = W / 2 + (r() - 0.5) * spread, len = H * rr(0.4, 1), top = oy + H - len;
+      const grad = g.createLinearGradient(0, oy + H, 0, top);
+      const c = pick();
+      grad.addColorStop(0, `rgba(${c},0)`); grad.addColorStop(0.15, `rgba(${c},${rr(0.7, 1)})`); grad.addColorStop(0.75, `rgba(${c},${rr(0.5, 0.95)})`); grad.addColorStop(1, `rgba(${c},0)`);
+      g.strokeStyle = grad; g.lineWidth = rr(wMin, wMax);
+      g.setLineDash(r() < 0.5 ? [rr(14, 48), rr(2, 9)] : []);
+      g.beginPath(); g.moveTo(W / 2 + (x - W / 2) * 0.5, oy + H - 2); g.quadraticCurveTo((x + W / 2) / 2 + rr(-8, 8), oy + H - len * 0.5, x + rr(-6, 6), top); g.stroke();
+    }
+    g.setLineDash([]);
+  };
+  stroke(0, 46, 100, 0.08, 1.6, 4.5);
+  stroke(128, 20, 112, 0.3, 3, 7.5);
+  comma(128, 0, 0); fleck(192, 0); specks(128, 64); wisp(192, 64); stipple(128, 128); comma(192, 128, 1, 0.9); dryBlot(128, 192); { comma(192, 192, 0, 0.7); comma(196, 196, 1, 0.6); }
+  // a paper / bristle grain in the alpha (no two marks alike)
+  const img = g.getImageData(0, 0, 256, 256), d = img.data;
+  for (let i = 3; i < d.length; i += 4) d[i] = Math.min(255, d[i] * (0.7 + 0.3 * r() * (r() < 0.15 ? 0.4 : 1)));
+  g.putImageData(img, 0, 0);
   return cv;
 }
 
@@ -74,8 +116,9 @@ void main() {
   float s = aBase.w;
   float cyc = fract(uTime * aSeed.y + aSeed.x);
   float k = sin(3.14159 * cyc);
-  float h = (0.26 + 0.2 * fract(aSeed.x * 7.3)) * s * (0.55 + 0.7 * aSeed.w);
-  float w = 0.2 * s;
+  float h = (0.2 + 0.3 * fract(aSeed.x * 7.3)) * s * (0.55 + 0.7 * aSeed.w);
+  float w = (0.12 + 0.2 * fract(aSeed.x * 17.3)) * s;
+  float vr = floor(fract(aSeed.x * 5.3) * 2.0);
   float a = aSeed.z;
   vec2 p = vec2(position.x * w, position.y * h);
   p = vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a));
@@ -83,7 +126,7 @@ void main() {
   vec3 base = aBase.xyz + right * lat + vec3(0.0, -0.1 * s + cyc * 0.05 * s, 0.0);
   vec3 wp = base + right * p.x + vec3(0.0, p.y, 0.0);
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
-  vUv = vec2(0.5 * (position.x + 0.5), position.y);
+  vUv = vec2(0.5 * (position.x + 0.5), 0.5 * (1.0 - vr) + 0.5 * position.y);
   vA = k * aSeed.w * step(0.0001, s) * 0.95;
 }
 `;
@@ -91,31 +134,37 @@ const DAB_VERT = VERT_COMMON + `
 void main() {
   float s = aBase.w;
   vec3 wp;
-  float alpha, size, tw;
+  float alpha, size;
+  // irregular shimmer: two slow sines of different, per-mark rates multiplied (marks appear, thin out and flare at uneven times; no regular pulse)
+  float fl = (0.5 + 0.5 * sin(uTime * (3.5 + 5.0 * fract(aSeed.x * 7.1)) + aSeed.x * 50.0)) * (0.55 + 0.45 * sin(uTime * (1.3 + 2.0 * fract(aSeed.x * 3.3)) + aSeed.x * 9.0));
+  float tw = 0.5 + 0.5 * fl;
   if (aLife.y < 0.5) {
-    // ambient: circles up from under the boots round the figure, twinkling by scale (aSeed: phase, speed, size, kind)
+    // ambient: each mark circles up from under the boots round the figure and fades (aSeed: phase, speed, size, kind)
     float cyc = fract(uTime * aSeed.y + aSeed.x);
     float ang = aSeed.x * 6.2832 + cyc * 1.4;
     float rad = (0.1 + 0.16 * fract(aSeed.x * 3.7)) * s;
-    tw = 0.65 + 0.35 * sin(uTime * 7.0 * uStatic + aSeed.x * 40.0);
     wp = aBase.xyz + vec3(cos(ang) * rad, -0.08 * s + cyc * 0.75 * s, sin(ang) * rad);
-    alpha = sin(3.14159 * cyc) * (0.7 + 0.3 * tw);
-    size = aSeed.z * s * tw;
+    alpha = sin(3.14159 * cyc) * (0.35 + 0.65 * fl);
+    size = aSeed.z * s * (0.6 + 0.6 * tw);
   } else {
     // one-shot (the hero's trail and settle burst): born at aLife.x where it was dropped, rises a little, fades over 0.8 s
     float age = uTime - aLife.x;
     float k = clamp(age / 0.8, 0.0, 1.0);
-    tw = 0.7 + 0.3 * sin(uTime * 9.0 * uStatic + aSeed.x * 40.0);
     wp = aBase.xyz + vec3((fract(aSeed.x * 5.1) - 0.5) * 0.05 * s * k, k * 0.14 * s * (0.5 + aSeed.y), (fract(aSeed.x * 9.3) - 0.5) * 0.05 * s * k);
-    alpha = (1.0 - k) * (1.0 - k) * step(0.0, age);
-    size = aSeed.z * s * tw * (1.0 - 0.4 * k);
+    alpha = (1.0 - k) * (1.0 - k) * step(0.0, age) * (0.45 + 0.55 * fl);
+    size = aSeed.z * s * (0.65 + 0.5 * tw) * (1.0 - 0.4 * k);
   }
+  // every mark has its own rotation and aspect (nothing repeats), turning a little as it drifts
+  float rot = aSeed.x * 37.0 + sin(uTime * 0.8 + aSeed.x * 20.0) * 0.35;
+  float asp = 0.65 + 0.8 * fract(aSeed.x * 11.7);
+  vec2 q = position.xy * vec2(asp, 1.0) * size;
+  q = vec2(q.x * cos(rot) - q.y * sin(rot), q.x * sin(rot) + q.y * cos(rot));
   vec4 mv = viewMatrix * vec4(wp, 1.0);
-  mv.xy += position.xy * size;
+  mv.xy += q;
   gl_Position = projectionMatrix * mv;
   float kind = floor(aSeed.w + 0.5);
   float col = mod(kind, 2.0), row = floor(kind / 2.0);
-  vUv = vec2(0.5 + 0.25 * col + 0.25 * (position.x + 0.5), 1.0 - 0.5 * (row + 1.0) + 0.5 * (position.y + 0.5));
+  vUv = vec2(0.5 + 0.25 * col + 0.25 * (position.x + 0.5), 1.0 - 0.25 * (row + 1.0) + 0.25 * (position.y + 0.5));
   vA = alpha * step(0.0001, s);
 }
 `;
@@ -125,7 +174,7 @@ varying vec2 vUv;
 varying float vA;
 void main() {
   vec4 t = texture2D(uMap, vUv);
-  float a = t.a * vA;
+  float a = min(1.0, t.a * vA * 1.25);
   if (a < 0.01) discard;
   gl_FragColor = vec4(t.rgb, a);
 }
@@ -184,7 +233,7 @@ export function createLift(o: { light: boolean }): Lift {
   };
   const dabs = (id: number, x: number, y: number, z: number, s: number, n: number) => {
     for (let i = 0; i < n && nD < LIFT.dabCap; i++) {
-      put(D, nD++, x, y, z, s, hash(id, i + 71), 0.16 + 0.2 * hash(id, i + 91), 0.09 + 0.09 * hash(id, i + 111), KINDS[Math.floor(hash(id, i + 131) * 10)]);
+      put(D, nD++, x, y, z, s, hash(id, i + 71), 0.16 + 0.2 * hash(id, i + 91), 0.12 + 0.12 * hash(id, i + 111), KINDS[Math.floor(hash(id, i + 131) * 12)]);
     }
   };
   // the hero's trail: a ring of dropped dabs (world positions), written to the instances each frame while they live
@@ -193,7 +242,7 @@ export function createLift(o: { light: boolean }): Lift {
   const drop = (x: number, y: number, z: number, s: number, spread: number) => {
     const k = ti++ % LIFT.trailMax;
     T.x[k] = x + (hash(seq, 1) - 0.5) * spread * s; T.y[k] = y + (hash(seq, 3) - 0.1) * 0.1 * s; T.z[k] = z + (hash(seq, 2) - 0.5) * spread * s;
-    T.s[k] = s; T.born[k] = now; T.seed[k] = hash(seq, 4); T.kind[k] = KINDS[Math.floor(hash(seq, 5) * 10)]; seq++;
+    T.s[k] = s; T.born[k] = now; T.seed[k] = hash(seq, 4); T.kind[k] = KINDS[Math.floor(hash(seq, 5) * 12)]; seq++;
   };
   return {
     meshes: [S.mesh, D.mesh],
@@ -219,7 +268,7 @@ export function createLift(o: { light: boolean }): Lift {
       for (let k = 0; k < LIFT.trailMax && nD < LIFT.dabCap; k++) {
         const age = now - T.born[k];
         if (age < 0 || age > LIFT.trailLife) continue;
-        put(D, nD++, T.x[k], T.y[k], T.z[k], T.s[k], T.seed[k], 0.4 + T.seed[k] * 0.6, 0.09 + 0.09 * T.seed[k], T.kind[k], T.born[k], 1);
+        put(D, nD++, T.x[k], T.y[k], T.z[k], T.s[k], T.seed[k], 0.4 + T.seed[k] * 0.6, 0.12 + 0.12 * T.seed[k], T.kind[k], T.born[k], 1);
         nTrail++;
       }
       S.mesh.count = nS; D.mesh.count = nD;
