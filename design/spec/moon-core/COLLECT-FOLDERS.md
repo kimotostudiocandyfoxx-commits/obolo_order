@@ -1,9 +1,15 @@
 # Collect folders and bundles (the Moon dome browser)
 
-Status: design for M3 (collect + kept). The lab version runs on mock data (`apps/web/lib/moon3d/collectionModel.ts`, tested; UI in `components/moon3d/DomeBrowser.ts`). Nothing calls the core yet. Written 2026-12-20 after the owner's rule: **the system must not restrict what goes in which folder.**
+Status: design for M3 (limits updated by the owner 2026-12-20: 888 folders, 8888 saved works, 8888 per folder; exhibition is separate, §2a) (collect + kept). The lab version runs on mock data (`apps/web/lib/moon3d/collectionModel.ts`, tested; UI in `components/moon3d/DomeBrowser.ts`). Nothing calls the core yet. Written 2026-12-20 after the owner's rule: **the system must not restrict what goes in which folder.**
 Read with `CORE-DESIGN.md` (§1 `collects`, `folders`; §2 API; §7 delete user) and `DECISIONS.md` (#1 one Work row, #3 seller leaves, #12 fee, "keeping is final"). Where this file differs from the `folders` row of CORE-DESIGN §1, this file wins and CORE-DESIGN §1 must be updated when M3 starts (see "What changes in CORE-DESIGN").
 
 ## 日本語のまとめ (やさしい言葉で)
+
+- **ブルーナのかず (オーナー決定 12/20)**: フォルダは1人 **888こ** まで、ブルーナにしまえる作品は1人 **8888こ** まで、1つのフォルダに入れられるのも **8888こ** まで。いっぱいのときは「いっぱいです」と、やさしく出します。ふやしても、つくった人がほぞん代をはらっているので、こまりません。
+- **てんじ(かざる)はべつ**: 各わくせいにかざれるのは、えらんだ作品 **88こ** まで（わくせい1つにつき）。月は「88じかんのとうこう」で、てんじとはべつのものです。かざりをやめても、作品はブルーナにのこります。1つの作品を、いくつかのわくせいにかざってもOKです。
+- ほかの人の作品をあつめたとき、ほぞん代ははらうのは、つくった人のままです。つくった人が作品をけすと、あつめた人のフォルダ・まとめからも、じどうできえます。
+- 「あつめたら、もどせない」はそのまま（あつめるのをやめるボタンはありません）。でも、フォルダから「はずす」のは、いつでもできます。
+- ブルーナのボタンは、バティとセット（バティについてくる）になりました（MOON-UI の §6、ブランチ doc-bati-bluena のコミット 130d9f61f）。このメモのしくみには、えいきょうしません。
 
 - ソファーにすわると、ガラスのドームに「フォルダ」がたてにならび、よこにスライドすると、そのフォルダの中身が丸いサムネでずらっとならびます。
 - フォルダは2しゅるいです。
@@ -34,7 +40,16 @@ Defaults: a new entry goes to the FRONT of a user folder; smart folders are newe
 2. Tap the front BUNDLE = its members replace the row (a sub-row) and a round chip with the bundle's name appears; chip or Escape = back out (the row returns to where it was).
 3. Long press on an item = EDIT MODE (items wiggle gently, a small brushed "move" mark on each ring; no emoji, no red ×; reduced effects = no wiggle). Long press on a user folder's label = rename (keyboard; voice later).
 4. In edit mode: drag an item onto another row = copy there (or move with the うつす toggle); drag onto an item of the same user folder = a bundle forms there (a brush swirl round the new round icon); drag a plain item onto a bundle of another folder = joins it (source untouched); drag out of a bundle (into empty space) = it leaves the bundle and sits right after it; drag onto a smart row = refused with a short note. "＋" circle at the bottom = new folder (named あたらしいフォルダ, then renamed). An EMPTY user folder shows a dashed slot and a 「このフォルダをけす」 chip. Every change is undoable with one もどす button for 5 s.
-5. Limits: user folders per user `FOLDER_MAX = 24` (the screen shows about 8 at a time by scrolling); entries per folder `FOLDER_ITEMS_MAX = 200` (the lab mock holds 200); bundle 24; folder name 12 characters. These numbers are proposals for the owner to confirm; they replace "max 8 folders per planet, each up to 88 collects" of CORE-DESIGN §1.
+5. Limits (owner decision 2026-12-20; named constants in `lib/moon3d/collectionModel.ts`, enforced in the pure ops and again by the core): `FOLDER_MAX = 888` user folders per user (smart folders do not count; the screen shows about 8 at a time by scrolling); `SAVED_MAX = 8888` saved (collected) works per user in total (an item in several folders counts once); `FOLDER_ITEMS_MAX = 8888` entries per folder; `BUNDLE_MAX = 24` members; folder name 12 characters. They replace "max 8 folders per planet, each up to 88 collects" of CORE-DESIGN §1. When full, the UI says so calmly (フォルダが いっぱいです / このフォルダは いっぱいです) and changes nothing. The lab mock holds at most 200 entries in one folder; the limits are tested with synthetic libraries.
+
+## 2a. Bluena saving vs exhibition (owner 2026-12-20)
+
+Two different things, two different limits:
+- **Bluena (this file)**: everything the user saves (collected works and their own works), folders and bundles. Limits above (888 / 8888 / 8888). Nobody ranks or counts them for anyone else.
+- **Exhibition**: the works the owner chose to DISPLAY on a planet (the My~ and the posted works of that planet). **At most 88 per planet**, per owner. One work may be exhibited on several planets (a work's planet list is chosen by the owner within the planets its kind allows; the one Work row stays, DECISIONS #1). Removing a work from display never deletes it: it stays in Bluena (the Moon / the work room). The 88 is about quality of what is shown, not storage.
+- **The Moon is not an exhibition**: Moon posts have the 88-hour flying life (computed from `posted_at`, CORE-DESIGN §1 Work). Folders do not extend or shorten it. The Moon and the planets are separate things; only the number 88 is shared by name.
+- Folders may hold works from any planet; a folder is never an exhibition, and exhibiting does not require a folder.
+- The Bluena button now belongs to the Bati + Bluena set (Bluena follows Bati; MOON-UI.md section 6 in branch `doc-bati-bluena`, commit 130d9f61f). No change to this design.
 
 ## 3. Tables (M3)
 
@@ -47,7 +62,7 @@ Defaults: a new entry goes to the FRONT of a user folder; smart folders are newe
 | `bundles` | `id` UUIDv7, `user_id`, `folder_id`, `title` null, `version`, `created_at` | belongs to one user folder; deleted with it. |
 | `bundle_items` | `bundle_id`, `position`, `work_id`, `added_at`, PK `(bundle_id, position)`, UNIQUE `(bundle_id, work_id)` | max 24 per bundle (CHECK by trigger or in the service, tested). |
 
-Per-user limits are enforced in the service (409 `FOLDER_LIMIT`, `FOLDER_FULL`, `BUNDLE_FULL`). Own works: `work_id` of a work whose `owner_id` = the user is accepted without a `collects` row; the smart folder じぶんの作品 = `works where owner_id = me and deleted_at is null` newest first.
+Per-user limits are enforced in the service (409 `FOLDER_LIMIT` at 888 user folders, `FOLDER_FULL` at 8888 entries, `SAVED_LIMIT` at 8888 saved works on collect, `BUNDLE_FULL` at 24). Own works: `work_id` of a work whose `owner_id` = the user is accepted without a `collects` row; the smart folder じぶんの作品 = `works where owner_id = me and deleted_at is null` newest first.
 
 Smart folder membership = `collects c join works w ... where rule matches`, ordered by `c.collected_at desc`, with the `kind -> planet` table from `packages/core-types`. Cursor pagination as the rest of the API (limit <= 88 per page; the browser asks for the window it shows plus a page ahead).
 
@@ -60,6 +75,7 @@ Smart folder membership = `collects c join works w ... where rule matches`, orde
 | Delete an empty user folder | allowed only when it has no entries (so nothing is lost by accident). A non-empty folder must be emptied first (the lab offers the chip only when empty). |
 | Smart folder | cannot be deleted, renamed, or filled. |
 | Un-collect | NOT provided: keeping is final (CORE-DESIGN §1 `collects`, DECISIONS "keeping is final"). If CORE-DESIGN's `DELETE /v1/collects` (release) is kept for some other reason, it must first remove every `collect_folder_items` / `bundle_items` row of that work for that user in the same transaction. Folder editing never calls it. |
+| Collected work of someone else | the CREATOR keeps paying its storage (DECISIONS #7: storage is billed to the owner of the media, never to collectors, so no collector limit depends on size). A collector's folders only hold references. If the creator deletes the work it disappears from every collector's folders and bundles (next row). |
 | Seller deletes a work or leaves (DECISIONS #3, #16, CORE-DESIGN §5/§7) | `works.deleted_at` is set; the work disappears from every folder and bundle of every user at read time (reads join `works` and skip deleted/missing; no per-reference cascade needed for correctness). A nightly sweep deletes orphaned reference rows. A bundle that loses members shows the rest; with 0 visible members it is hidden (the row is swept). The viewer is not told who deleted it. |
 | Buyer-visible rights | a purchased work is a collect for this purpose; folders follow the right to view: when the seller leaves and the buyer is refunded, the work leaves the buyer's folders. |
 | Delete me (CORE-DESIGN §7 step 3) | folders, entries, bundles hard-deleted with the user; others' references to my works are removed with the works. |
@@ -99,22 +115,22 @@ Undo: the client-side 5 s undo sends the inverse call(s) (a normal write). The s
 
 - M3 (CORE-DESIGN §11) = `collects`, `folders`, rings write, localStorage upload-once, Bluena inbox on server, internal keep counts. This file REPLACES the `folders` part of M3 with the four tables above (about +2 days to the 5-7 day estimate: tables, 12 endpoints, the browser adapter); `collects` and the keep rules are unchanged. The lab adapter `fromCoreFolders()` in `collectionModel.ts` already takes `entries` (work or bundle), `rule` and `kind`, so the web side swaps the mock for the core by one provider (the pattern of CORE-DESIGN §9 `coreCollectStore`). First-run upload of existing localStorage keeps: the old inbox (`obolo.bluena.inbox`) becomes the collected list; the old per-planet folders (if any) become user folders named as they were.
 - The 88-hour life is untouched: it governs how long a POST flies, not how long a kept work is kept. A kept work stays kept after its flying life ends, as before; a folder reference never extends or shortens a flying life.
-- The old "up to 88 collects per folder / 8 folders per planet" is replaced by proposals 200 / 24 (above); the number 88 remains for the 88 h life, 88 per page, 88 daily buys, 88 mana. If the owner prefers 88 per folder, change `FOLDER_ITEMS_MAX`: the design does not depend on it.
+- The old "up to 88 collects per folder / 8 folders per planet" is replaced by 8888 / 888 (above, owner-decided). The number 88 remains for the 88 h life, the exhibition (88 per planet, §2a), 88 per page, 88 daily buys, 88 mana.
 - Keeping is final stays: no un-collect in the folder UI. Un-collect appears nowhere in this design.
 - Priced works (`price_yen > 0`) cannot be kept by a tap (purchase instead); a purchased work is collected and can be foldered like any other (it keeps its right-to-view rule: if the work is gone, it vanishes from folders).
 
 ## 8. Test list (contract + unit; the first group already exists in the lab)
 
-Lab (`lib/moon3d/collectionModel.test.ts`, `domeBrowse.test.ts`): create / rename (12-char cap, empty refused) / reorder / delete-empty-only; smart folders refuse rename, delete, add; any content into any user folder; duplicate refused; copy default, move leaves a user source only; smart source only copies; bundle forms at B's place, joins, takes an item in, max 24, bundle-on-bundle refused; take out places after the bundle and dissolves below 2; dissolve returns members; bundle copy makes a new bundle; deleted work vanishes from folders and bundles; ops never mutate input; undo valid for 5 s; newest-first for smart folders; core adapter maps smart / user / bundles.
-Core (to write in M3): all of the above against Postgres; version conflicts (two clients, 409, refetch); idempotent retries; limits (`FOLDER_LIMIT`, `FOLDER_FULL`, `BUNDLE_FULL`); smart rule queries match `kind -> planet`; own works appear in じぶんの作品 and need no collect row; seller delete hides the work everywhere and the sweep removes orphans; delete-me removes folders; no endpoint reveals keepers or counts to creators; pagination stable under concurrent inserts.
+Lab (`lib/moon3d/collectionModel.test.ts`, `domeBrowse.test.ts`): the limits 888 / 8888 / 8888 (synthetic libraries); create / rename (12-char cap, empty refused) / reorder / delete-empty-only; smart folders refuse rename, delete, add; any content into any user folder; duplicate refused; copy default, move leaves a user source only; smart source only copies; bundle forms at B's place, joins, takes an item in, max 24, bundle-on-bundle refused; take out places after the bundle and dissolves below 2; dissolve returns members; bundle copy makes a new bundle; deleted work vanishes from folders and bundles; ops never mutate input; undo valid for 5 s; newest-first for smart folders; core adapter maps smart / user / bundles.
+Core (to write in M3): all of the above against Postgres; version conflicts (two clients, 409, refetch); idempotent retries; limits (`FOLDER_LIMIT` 888, `FOLDER_FULL` 8888, `SAVED_LIMIT` 8888, `BUNDLE_FULL` 24; the 889th folder / 8889th entry / 8889th saved work refused, removing frees a place); smart rule queries match `kind -> planet`; own works appear in じぶんの作品 and need no collect row; seller delete hides the work everywhere and the sweep removes orphans; delete-me removes folders; no endpoint reveals keepers or counts to creators; pagination stable under concurrent inserts.
 
 ## 9. What changes in CORE-DESIGN when M3 starts
 
-§1 `Folder` row and `Collect` row (`folder_id` dropped; `folders` replaced by the four tables); §2 `folders` API line and `PATCH /v1/collects` (`folderId` removed); the error-code list gains `FOLDER_LIMIT`, `FOLDER_FULL`, `BUNDLE_FULL`, `NOT_EMPTY`, `SMART_FOLDER`, `DUP_IN_FOLDER`; §8 mapping `bluena_saves + planet, folder, stars` becomes `collects` + `collect_folders`; §11 M3 line. Not applied now: CORE-DESIGN is signed off, the owner decides.
+§1 `Folder` row and `Collect` row (`folder_id` dropped; `folders` replaced by the four tables); §2 `folders` API line and `PATCH /v1/collects` (`folderId` removed); the error-code list gains `FOLDER_LIMIT`, `FOLDER_FULL`, `SAVED_LIMIT`, `BUNDLE_FULL`, `NOT_EMPTY`, `SMART_FOLDER`, `DUP_IN_FOLDER`; §8 mapping `bluena_saves + planet, folder, stars` becomes `collects` + `collect_folders`; §11 M3 line. Not applied now: CORE-DESIGN is signed off, the owner decides.
 
 ## 10. Open items (recommended answers)
 
-1. Numbers: 24 user folders, 200 entries, 24 per bundle, 12-character names. Recommend: as written.
+1. Numbers: DECIDED: 888 folders, 8888 saved works, 8888 per folder; bundle 24 and 12-character names are still my proposals. Recommend: as written.
 2. Rename by voice: keyboard only at first (the hand-lettered input pattern). Recommend: voice later, after M3.
 3. Nested bundles / bundles shared between folders: not now. Recommend: keep flat.
 4. Share a folder with a ダチ (read-only link): not in M3. Recommend: later, only through the existing friends rules and without counts.

@@ -32,6 +32,13 @@ export interface CollectionSource { works: BrowseItem[]; collected: ItemRef[]; f
 export type BrowseFolder = { id: string; kind: 'smart' | 'user'; title: string; /** the label's planet icon ('folder' for a user folder) */ planet: string; items: BrowseItem[] };
 
 export const MAX_BUNDLE = 24;
+/** Bluena limits (owner 2026-12-20): up to 888 user folders per user, up to 8888 saved (collected) works per user in total, up to 8888 entries per folder.
+ *  They are generous on purpose: the makers pay the storage. EXHIBITION is a different thing (88 per planet, not handled here). */
+export const FOLDER_MAX = 888;
+export const SAVED_MAX = 8888;
+export const FOLDER_ITEMS_MAX = 8888;
+/** can one more work be saved (collected)? The collect itself is the core's; the lab asks this before offering it. */
+export const canSave = (l: CollectionSource) => l.collected.length < SAVED_MAX;
 export const UNDO_MS = 5000;
 export const entryKey = (e: Entry) => (e.t === 'item' ? e.workId : e.id);
 const clone = (l: CollectionSource): CollectionSource => ({ ...l, collected: l.collected.slice(), folders: l.folders.map((f) => ({ ...f, items: f.items.map((e) => (e.t === 'bundle' ? { ...e, items: e.items.slice() } : e)) })) });
@@ -73,6 +80,7 @@ export const collageOf = (b: BrowseItem): BrowseItem[] => (b.members ?? []).filt
 
 // ---- folder ops ----
 export function createFolder(l: CollectionSource, title: string): Res & { id: string } {
+  if (l.folders.filter((f) => f.kind === 'user').length >= FOLDER_MAX) return { ...no(l, 'folderLimit'), id: '' };
   const t = title.trim().slice(0, 12) || 'あたらしいフォルダ';
   const id = `u${l.seq + 1}`;
   const n = clone(l); n.seq++;
@@ -106,6 +114,7 @@ export function addToFolder(l: CollectionSource, folderId: string, workId: strin
   if (!f) return no(l, 'missing'); if (f.kind !== 'user') return no(l, 'smart');
   if (!l.works.some((w) => w.id === workId)) return no(l, 'noWork');
   if (idx(f, workId) >= 0) return no(l, 'dup');
+  if (f.items.length >= FOLDER_ITEMS_MAX) return no(l, 'folderFull');
   const n = clone(l); find(n, folderId)!.items.splice(Math.max(0, Math.min(f.items.length, at)), 0, { t: 'item', workId, addedAt: now });
   return { lib: n, ok: true };
 }
@@ -132,6 +141,7 @@ export function placeEntry(l: CollectionSource, o: { from: string; key: string; 
   const bundle = o.fromBundle ? entries.find((e): e is BundleRef => e.t === 'bundle' && e.id === o.fromBundle) : undefined;
   const e = bundle ? bundle.items.find((x) => x.workId === o.key) : entries.find((x) => entryKey(x) === o.key);
   if (!e) return no(l, 'missing');
+  if (dst.items.length >= FOLDER_ITEMS_MAX && o.from !== o.to) return no(l, 'folderFull');
   let n = clone(l);
   if (e.t === 'item') {
     if (idx(find(n, o.to)!, e.workId) >= 0) { if (o.from === o.to) return no(l, 'same'); return no(l, 'dup'); }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addToBundle, addToFolder, canUndo, collageOf, createFolder, deleteFolder, dissolveBundle, MAX_BUNDLE, makeBundle, mockCollection, moveFolder, placeEntry, pushUndo,
-  removeFromFolder, renameFolder, reorderEntry, undoLeft, unbundle, viewOf, type BundleRef, type CollectionSource,
+  FOLDER_ITEMS_MAX, FOLDER_MAX, SAVED_MAX, canSave, removeFromFolder, renameFolder, reorderEntry, undoLeft, unbundle, viewOf, type BundleRef, type CollectionSource,
 } from './collectionModel';
 
 const NOW = 2e12;
@@ -122,5 +122,30 @@ describe('works that disappear / undo', () => {
     expect(canUndo(u, 1000 + 4999)).toBe(true); expect(canUndo(u, 1000 + 5000)).toBe(false); expect(undoLeft(u, 2000)).toBe(4000); expect(canUndo(null, 0)).toBe(false);
     const after = addToFolder(prev, 'u-sleep', 'a1', NOW).lib;
     expect(ids(after, 'u-sleep')).toContain('a1'); expect(ids(u!.lib, 'u-sleep')).not.toContain('a1');
+  });
+});
+
+describe('Bluena limits (888 folders, 8888 saved, 8888 per folder)', () => {
+  it('the numbers', () => { expect([FOLDER_MAX, SAVED_MAX, FOLDER_ITEMS_MAX]).toEqual([888, 8888, 8888]); });
+  it('the 889th user folder is refused (smart folders do not count)', () => {
+    let l = mockCollection(3); // 3 smart folders only
+    for (let i = 0; i < FOLDER_MAX; i++) l = createFolder(l, `f${i}`).lib;
+    expect(l.folders.filter((f) => f.kind === 'user').length).toBe(888);
+    const r = createFolder(l, 'x'); expect(r).toMatchObject({ ok: false, reason: 'folderLimit' }); expect(r.lib).toBe(l);
+    expect(deleteFolder(l, l.folders.at(-1)!.id).ok).toBe(true);
+  });
+  it('a folder holds up to 8888 entries; copying or adding into a full folder is refused, removing frees a place', () => {
+    let l = mockCollection(7);
+    const f = l.folders.find((x) => x.id === 'u-sleep')!;
+    const works = Array.from({ length: FOLDER_ITEMS_MAX }, (_, i) => ({ id: `w${i}`, title: 't', kind: 'art' as const, author: '' }));
+    l = { ...l, works: [...l.works, ...works], folders: l.folders.map((x) => (x.id === f.id ? { ...x, items: works.map((w) => ({ t: 'item' as const, workId: w.id, addedAt: 0 })) } : x)) };
+    expect(addToFolder(l, 'u-sleep', 'a1', NOW)).toMatchObject({ ok: false, reason: 'folderFull' });
+    expect(placeEntry(l, { from: 'jupiter-art', key: 'a1', to: 'u-sleep', mode: 'copy', now: NOW }).reason).toBe('folderFull');
+    const r = removeFromFolder(l, 'u-sleep', 'w5'); expect(addToFolder(r.lib, 'u-sleep', 'a1', NOW).ok).toBe(true);
+  });
+  it('the saved-works total is 8888; the collect itself belongs to the core, the lab asks canSave()', () => {
+    const l = mockCollection(3);
+    expect(canSave(l)).toBe(true);
+    expect(canSave({ ...l, collected: Array.from({ length: SAVED_MAX }, (_, i) => ({ t: 'item' as const, workId: `x${i}`, addedAt: 0 })) })).toBe(false);
   });
 });

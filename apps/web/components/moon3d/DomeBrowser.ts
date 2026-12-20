@@ -440,7 +440,7 @@ export function createDomeBrowser(o: {
   const say = (t: string) => { toast = t; emitUi(); toast = ''; };
   /** apply an op result: remember the previous library for the one-step undo */
   const commit = (res: { lib: CollectionSource; ok: boolean; reason?: string }, focusTo?: string, fresh = ''): boolean => {
-    if (!res.ok) { say(res.reason === 'smart' ? 'そこにはいれられません' : res.reason === 'full' ? 'まとめはいっぱいです' : res.reason === 'dup' ? 'もう はいっています' : ''); return false; }
+    if (!res.ok) { say(res.reason === 'smart' ? 'そこにはいれられません' : res.reason === 'full' ? 'まとめはいっぱいです' : res.reason === 'dup' ? 'もう はいっています' : res.reason === 'folderFull' ? 'このフォルダは いっぱいです' : res.reason === 'folderLimit' ? 'フォルダが いっぱいです' : ''); return false; }
     undo = pushUndo(lib, performance.now());
     lib = res.lib;
     if (fresh) { freshId = fresh; freshUntil = performance.now() + 700; }
