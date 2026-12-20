@@ -10,10 +10,10 @@ import type { Phase } from './stateMachine';
  *   anywhere else          = the bubble closes (Moon only; on Jupiter the card ends when you walk 7 units away)
  * Pure (tested).
  */
-export type Target = { kind: 'friend'; id: string } | { kind: 'bati' } | { kind: 'bluena' } | { kind: 'sofa' } | { kind: 'ground'; x: number; z: number } | { kind: 'none' };
+export type Target = { kind: 'friend'; id: string } | { kind: 'bati' } | { kind: 'bluena' } | { kind: 'sofa' } | { kind: 'pad' } | { kind: 'ground'; x: number; z: number } | { kind: 'none' };
 export type Who = { kind: 'friend'; id: string } | { kind: 'bati' };
 export type TapState = { last: { id: string; t: number } | null; chat: Who | null };
-export type Effect = { type: 'none' } | { type: 'dash'; id: string } | { type: 'openChat'; who: Who } | { type: 'openBluena' } | { type: 'sit' } | { type: 'stand' } | { type: 'clearPreview' };
+export type Effect = { type: 'none' } | { type: 'dash'; id: string } | { type: 'openChat'; who: Who } | { type: 'openBluena' } | { type: 'sit' } | { type: 'openPad' } | { type: 'stand' } | { type: 'clearPreview' };
 export const idle: TapState = { last: null, chat: null };
 
 /** preview = the friend whose card is up now (the world's st.preview); now = ms */
@@ -34,6 +34,7 @@ export function tap(s: TapState, t: Target, phase: Phase, preview: string | null
     // the Bluena (Bati's cloud): opens the history (a hook for now: the host emits 'openBluena'); never starts a chat or changes the tap state
     case 'bluena': return { state: s, effect: { type: 'openBluena' } };
     case 'sofa': return { state: s, effect: { type: 'sit' } };
+    case 'pad': return { state: s, effect: { type: 'openPad' } };
     default: return { state: s, effect: preview ? { type: 'clearPreview' } : { type: 'none' } };
   }
 }
