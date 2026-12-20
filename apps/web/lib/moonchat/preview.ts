@@ -71,7 +71,7 @@ export function wipePolys(own: number): { own: string; friend: string } {
   const f = (p: [number, number]) => `${p[0].toFixed(2)}% ${p[1].toFixed(2)}%`;
   const line = pts.map(f).join(',');
   const back = [...pts].reverse().map(f).join(',');
-  return { own: `polygon(-1% 0%,${line},-1% 100%)`, friend: `polygon(101% 0%,${back},101% 100%)` };
+  return { own: `polygon(-1% 0%,${line},-1% 100%)`, friend: `polygon(101% 100%,${back},101% 0%)` };
 }
 
 /** the state machine: injectable clock, one preview at a time, replies queued behind it */

@@ -713,7 +713,7 @@ export function MoonChatView(p: MoonChatViewProps) {
 
       <b style={{ position: 'absolute', left: figLeft + figW / 2, transform: 'translateX(-50%)', top: Math.max(8, figTop - 30), fontSize: 16, pointerEvents: 'none', color: CREAM, WebkitTextStroke: `4px ${NIGHT}`, paintOrder: 'stroke fill', display: 'flex', gap: 6, alignItems: 'center', opacity: 'var(--pv-fo, 1)' as unknown as number, clipPath: 'var(--pv-fc, none)' }}>{name}{unread > 0 && <span data-unread={unread} style={{ WebkitTextStroke: '0', display: 'inline-flex' }}><UnreadMark n={unread} scale={0.62} /></span>}</b>
 
-      {pv && <OwnPreview machine={getPv()} plan={pv.plan} rp={pv.rp} lineKey={pv.key} host={box.current} figId={p.myFigureId ?? 'e01'} pack={p.myPack ?? null} name={world.nameOf(ME)} calm={calm} geo={{ figLeft, figW, figH, floorY, text: T, base }} onDone={() => setPv(null)} />}
+      {pv && <OwnPreview machine={getPv()} plan={pv.plan} rp={pv.rp} lineKey={pv.key} host={box.current} figId={p.myFigureId ?? 'e01'} pack={p.myPack ?? null} name="あなた" calm={calm} geo={{ figLeft, figW, figH, floorY, text: T, base }} onDone={() => setPv(null)} />}
 
       {(p.chrome ?? !compact) && (
         <div data-lab-chrome style={{ position: 'absolute', right: 10, top: 8, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: compact ? '70%' : '56%', zIndex: 6, fontSize: 12 }}>

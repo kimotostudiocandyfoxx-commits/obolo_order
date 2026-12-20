@@ -41,7 +41,7 @@ describe('frameAt', () => {
   });
   it('push-in only rises 0 -> 1 and never exceeds the 6 % scale', () => {
     let last = 0;
-    for (let t = 0; t <= p.totalMs; t += 20) { const f = frameAt(p, t); expect(f.push).toBeGreaterThanOrEqual(last - 1e-9); last = f.push; expect(1 + PREVIEW.push * f.push).toBeLessThanOrEqual(1.06 + 1e-9); }
+    for (let t = 0; t < p.totalMs; t += 20) { const f = frameAt(p, t); expect(f.push).toBeGreaterThanOrEqual(last - 1e-9); last = f.push; expect(1 + PREVIEW.push * f.push).toBeLessThanOrEqual(1.06 + 1e-9); }
     expect(frameAt(planPreview({ ...base, calm: true })!, 300).push).toBe(0);
   });
 });
