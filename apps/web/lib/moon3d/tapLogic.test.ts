@@ -38,4 +38,12 @@ describe('tap logic (Jupiter rules, bubble instead of the card)', () => {
     expect(tap(closeChat(open), { kind: 'friend', id: 'f1' }, 'plaza', null, 20).effect.type).toBe('dash');
   });
   it("the pointer numbers are Jupiter's", () => { expect(TAP).toEqual({ maxMs: 260, maxPx: 12, holdMs: 140, dead: 14, full: 110, pickPx: 46, doubleMs: 450 }); });
+  it('no tap does anything during the chat flow phases (a chat cannot start twice, the sofa is closed)', () => {
+    for (const phase of ['approachingChat', 'chat', 'leavingChat'] as const) {
+      for (const t of [{ kind: 'friend', id: 'f1' }, { kind: 'bati' }, { kind: 'sofa' }, { kind: 'ground', x: 0, z: 0 }] as const) expect(tap(idle, t, phase, 'f1', 1000).effect).toEqual({ type: 'none' });
+    }
+  });
+  it('a friend chat cannot start while seated or lying', () => {
+    for (const phase of ['seatedLoading', 'seated', 'leaving'] as const) expect(tap(idle, { kind: 'friend', id: 'f1' }, phase, 'f1', 1000).effect.type).not.toBe('openChat');
+  });
 });

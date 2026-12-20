@@ -1,13 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChatRingFriend, ChatThread } from '@/lib/core/chat/types';
 import { lightMode } from '@/lib/perf/lightMode';
 import { BLUENA_ITEMS, buildMoonWorld, type BluenaItem } from '@/lib/moon/moonMock';
 import { friendSourceFrom, heroSourceFrom } from '@/lib/moon3d/friendSource';
 import { pickFriends } from '@/lib/moon3d/orbits';
 import { idle as tapIdle, tap, closeChat, type Target, type TapState, type Who } from '@/lib/moon3d/tapLogic';
-import type { Phase } from '@/lib/moon3d/stateMachine';
+import { inChat, type Phase } from '@/lib/moon3d/stateMachine';
+import { CHAT, chatFigureId, enterFrom } from '@/lib/moon3d/chatFlow';
+import type { ChatWorld } from '@/lib/moonchat/world';
 import { CREAM, FONT, INK, UnreadBadge } from '@/components/moon/art';
 import { BluenaButton } from '@/components/moon/Bluena';
 import { ChatThread as ChatView } from '@/components/moon/ChatThread';
@@ -20,10 +22,25 @@ import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
  * /lab/moon3d: My Moon as a 3D plaza (first version, dummy data only, not wired to the core).
  * Queries: ?data=mock (default)  ?light=1|0  ?sofa=placeholder  ?dome=1 (dome up from the start)  ?nav=0 (no travel; the My~ gates are not in this version)
  *          ?friends=moon (default: the Moon friend, 1.276x a Jupiter friend) | jupiter | standin (the Moon kit's coded body)
- *          ?sofa=a|b (default b = final; placeholder = the lathe crescent)  ?floor=1..5|4|4a..4f (default 4, the quilt)  ?crater=a|b|c|none (default none)
+ *          ?sofa=a|b (default b = final; placeholder = the lathe crescent)  ?floor=1..5|4|4a..4g|quilt (default 4g = quilt = the plain quilt; 4d = the same with stars and moons)  ?crater=a|b|c|none (default none)
  *          ?hero=moon (default: the Moon friend body with the player's head, always floating) | avatar (the walking Planet-mini avatar)
  *          ?move=walk (default) | float (the avatar hero only)  ?avatar=standin (the avatar hero's stand-in)  ?member=<id>  ?stream=N  ?debug=1
  */
+/**
+ * The flat chat (components/moonchat, another module) is split off and fetched when the first tap puts the bubble up, together with its mock world and the friend's
+ * chibi picture, so the second tap never waits for a network: the chunk is in by the time the camera arrives.
+ */
+const loadChatMod = () => import('@/components/moonchat/MoonChatView');
+const MoonChatLazy = lazy(() => loadChatMod().then((m) => ({ default: m.MoonChatView })));
+let chatWorld: Promise<ChatWorld> | null = null;
+const preloadChat = (userId?: string) => {
+  void loadChatMod();
+  chatWorld ??= import('@/lib/moonchat/world').then((m) => m.buildChatWorld());
+  if (userId && typeof Image !== 'undefined') { const im = new Image(); im.src = `/lab/chibi2d/${chatFigureId(userId)}.webp`; }
+  return chatWorld;
+};
+type ChatOverlay = { id: string; fig: string; from: { x: number; y: number; scale: number }; phase: 'cutover' | 'idle'; leaving: boolean; world: ChatWorld; cx: number; cy: number };
+
 export function Moon3DLab() {
   const light = useMemo(() => lightMode(), []);
   const params = useMemo(() => (typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search)), []);
@@ -39,6 +56,10 @@ export function Moon3DLab() {
   const [thread, setThread] = useState<ChatThread | null>(null);
   const [tapState, setTapState] = useState<TapState>(tapIdle);
   const [bubble, setBubble] = useState<string | null>(null);
+  const [overlay, setOverlay] = useState<ChatOverlay | null>(null);
+  const overlayRef = useRef<ChatOverlay | null>(null);
+  const timers = useRef<number[]>([]);
+  const swipe = useRef<{ x: number; y: number; t: number } | null>(null);
   const tapRef = useRef<TapState>(tapIdle);
   const phaseRef = useRef<Phase>('plaza');
   const [stream, setStream] = useState(Number(params.get('stream') ?? 0) || 0);
@@ -74,13 +95,57 @@ export function Moon3DLab() {
     const e = r.effect;
     if (e.type === 'openChat') {
       w?.clearPreview();
-      w?.faceCamera(e.who);
-      void (e.who.kind === 'bati' ? api.openBati() : api.openDm(e.who.id)).then(setThread);
+      if (e.who.kind === 'friend') {
+        // a friend: the camera goes to the player's first-person view and the flat chat takes over (onPhase 'chat' mounts it); only from the plaza (the world refuses otherwise)
+        void preloadChat(e.who.id);
+        if (!w?.startChat(e.who.id)) { const s = closeChat(tapRef.current); tapRef.current = s; setTapState(s); }
+      } else {
+        w?.faceCamera(e.who);
+        void api.openBati().then(setThread);
+      }
     } else if (e.type === 'dash') w?.dashToFriend(e.id);
     else if (e.type === 'clearPreview') w?.clearPreview();
     else if (e.type === 'sit') w?.sit(0);
     else if (e.type === 'stand') w?.stand();
   }, [api]);
+  /** the flat chat over the 3D scene: mounted when the friend has arrived in front of the camera, starting exactly on the 3D friend */
+  const mountChat = useCallback(async () => {
+    const w = wref.current, id = tapRef.current.chat?.kind === 'friend' ? tapRef.current.chat.id : null;
+    if (!w || !id) return;
+    const cw = await preloadChat(id);
+    await loadChatMod();
+    if (phaseRef.current !== 'chat' || overlayRef.current) return;
+    const cv = canvasRef.current;
+    const size = { w: cv?.clientWidth || window.innerWidth, h: cv?.clientHeight || window.innerHeight };
+    const r = w.chatRect();
+    const ov: ChatOverlay = { id, fig: chatFigureId(id), from: enterFrom(r, size), phase: light ? 'idle' : 'cutover', leaving: false, world: cw, cx: r.cx, cy: (r.top + r.bottom) / 2 };
+    overlayRef.current = ov; setOverlay(ov);
+    // the 3D friend is hidden once the flat figure is about half opaque (light mode: at once, no cross-fade extras); then the flat chat's own cut-over ends
+    timers.current.push(window.setTimeout(() => wref.current?.setChatFriendVisible(false), light ? 0 : CHAT.hideFriendMs));
+    if (!light) timers.current.push(window.setTimeout(() => { if (overlayRef.current) { overlayRef.current = { ...overlayRef.current, phase: 'idle' }; setOverlay(overlayRef.current); } }, CHAT.cutoverMs));
+  }, [light]);
+  /** back / swipe down: the flat chat zooms back into the 3D friend and fades, the camera goes back to Jupiter's view, the friends rise */
+  const leaveChat = useCallback(() => {
+    const w = wref.current;
+    if (!w || (phaseRef.current !== 'chat' && phaseRef.current !== 'approachingChat')) return;
+    timers.current.forEach((t) => clearTimeout(t)); timers.current = [];
+    w.leaveChat(); // shows the 3D friend again
+    const ov = overlayRef.current;
+    if (ov) { overlayRef.current = { ...ov, leaving: true, phase: 'idle' }; setOverlay(overlayRef.current); timers.current.push(window.setTimeout(() => { overlayRef.current = null; setOverlay(null); }, light ? 120 : CHAT.fadeOutMs)); }
+  }, [light]);
+  const onPhaseRef = useRef<(p: Phase) => void>(() => {});
+  onPhaseRef.current = (p) => {
+    if (p === 'chat') void mountChat();
+    if (p === 'plaza' && tapRef.current.chat?.kind === 'friend') {
+      timers.current.forEach((t) => clearTimeout(t)); timers.current = [];
+      overlayRef.current = null; setOverlay(null);
+      const s = closeChat(tapRef.current); tapRef.current = s; setTapState(s);
+      void loadRing();
+    }
+  };
+  useEffect(() => () => { timers.current.forEach((t) => clearTimeout(t)); }, []);
+  // the first tap (the bubble is up): fetch the chat chunk, its mock world and the friend's picture now
+  useEffect(() => { if (bubble) preloadChat(bubble); }, [bubble]);
   const applyTapRef = useRef(applyTap);
   applyTapRef.current = applyTap;
 
@@ -122,7 +187,7 @@ export function Moon3DLab() {
       member: params.get('member') ?? 'p2',
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),
       dpr: Number(params.get('dpr')) || 1, // 1x (R-PERF-01); ?dpr= overrides
-      onPhase: (p) => { phaseRef.current = p; setPhase(p); },
+      onPhase: (p) => { phaseRef.current = p; setPhase(p); onPhaseRef.current(p); },
       onTap: (t) => applyTapRef.current(t),
       onPreview: (id) => { bubbleId.current = id; setBubble(id); },
       onProject: (l) => onProjectRef.current(l),
@@ -145,6 +210,7 @@ export function Moon3DLab() {
   const shown = new Set(picks.map((o) => o.userId));
   const compact = typeof window !== 'undefined' && window.innerWidth < 700;
   const showUi = phase === 'plaza' && !thread;
+  const chatting = inChat({ phase });
   void data;
 
   return (
@@ -175,7 +241,19 @@ export function Moon3DLab() {
       )}
       {params.get('debug') === '1' && <pre ref={debugEl} style={{ position: 'absolute', right: 8, top: 8, margin: 0, padding: '4px 8px', background: '#000a', color: '#fff', fontSize: 11, zIndex: 40, pointerEvents: 'none' }} />}
       {thread && <ChatView key={thread.id} api={api} friendApi={world.friendApi} thread={thread} bati={thread.type === 'bati'} compact={compact} onBack={closeThread} onChanged={() => setRev((r) => r + 1)} bluenaPick={bluenaPick} />}
-      <BluenaButton onPick={thread ? (it) => bluenaPick.current?.(it) : undefined} />
+      {overlay && (
+        <div
+          data-moonchat-host data-leaving={overlay.leaving ? '1' : '0'}
+          onPointerDown={(e) => { const t = e.target as HTMLElement; swipe.current = t.closest('input,button') ? null : { x: e.clientX, y: e.clientY, t: performance.now() }; }}
+          onPointerUp={(e) => { const d = swipe.current; swipe.current = null; if (d && e.clientY - d.y > 110 && Math.abs(e.clientX - d.x) < 70 && performance.now() - d.t < 800) leaveChat(); }}
+          style={{ position: 'absolute', inset: 0, zIndex: 30, touchAction: 'none', opacity: overlay.leaving ? 0 : 1, transform: overlay.leaving ? 'scale(0.6)' : 'none', transformOrigin: `${overlay.cx}px ${overlay.cy}px`, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease, transform ${light ? 0 : CHAT.fadeOutMs}ms cubic-bezier(.4,0,.8,.6)` }}
+        >
+          <Suspense fallback={null}>
+            <MoonChatLazy world={overlay.world} friendId={overlay.fig} phase={overlay.phase} enterFrom={overlay.from} onClose={leaveChat} chrome={false} />
+          </Suspense>
+        </div>
+      )}
+      {!chatting && <BluenaButton onPick={thread ? (it) => bluenaPick.current?.(it) : undefined} />}
     </div>
   );
 }

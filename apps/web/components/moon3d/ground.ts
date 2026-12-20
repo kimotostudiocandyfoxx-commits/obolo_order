@@ -11,7 +11,7 @@ import { canvasTex, rng } from './paint';
  * Craters: (a) hand-painted stamp atlas as instanced decals (1 draw), (b) a painted ground map with craters baked in over the plaza plate (1 draw, 1 texture),
  * (c) craters drawn in the floor's own fragment shader (cells + brush-noise rim bands, no extra draw, no texture).
  */
-export const TILE: Record<FloorId, number> = { '1': 16, '2': 22, '3': 9, '4': 12, '4a': 11, '4b': 8, '4c': 12, '4d': 12, '4e': 8, '4f': 8, '5': 26 };
+export const TILE: Record<FloorId, number> = { '1': 16, '2': 22, '3': 9, '4': 12, '4a': 11, '4b': 8, '4c': 12, '4d': 12, '4e': 8, '4f': 8, '4g': 12, '5': 26 };
 const S = 512;
 /** the floor fades into the night between these distances from the plaza centre (avatar heights): Jupiter's island is ~11.7 across, the bent horizon shows ~20 */
 export const NIGHT_FADE = [7, 16] as const;
@@ -85,6 +85,8 @@ const QUILT: Record<string, Q> = {
   '4c': { C: 64, base: '#cdc4de', cols: ['#f1eadf', '#e3dcee', '#ebe3f1', '#f2e9e4'], rad: 20, stitch: 'rgba(135,118,170,0.6)', style: 'cells' },
   // a few tiny flat embroidered stars and crescent moons, sparse
   '4d': { C: 64, base: '#c9c0da', cols: ['#f1eadf', '#e5deef', '#ece4f2', '#f2ebe3'], rad: 20, stitch: 'rgba(135,118,170,0.55)', style: 'cells', stars: true },
+  // 4g = 4d without the stars and moons: the plain quilt (owner 12/20, the default): same cells, colours, stitching
+  '4g': { C: 64, base: '#c9c0da', cols: ['#f1eadf', '#e5deef', '#ece4f2', '#f2ebe3'], rad: 20, stitch: 'rgba(135,118,170,0.55)', style: 'cells' },
   // cloud-quilt: puffy pillow cells with soft dry-brush shading, half-offset rows
   '4e': { C: 128, base: '#c4bad8', cols: ['#fbf4ea', '#efe8f6', '#f6ecf1', '#e9eff6'], rad: 52, stitch: 'rgba(140,124,175,0.5)', style: 'puff' },
   // warmer cream + peach + lavender with diamond (argyle) stitching

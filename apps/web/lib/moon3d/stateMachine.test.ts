@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { domeWanted, ease, initial, interactive, reduce } from './stateMachine';
+import { domeWanted, ease, inChat, initial, interactive, othersHidden, reduce } from './stateMachine';
 
 describe('plaza state machine', () => {
   it('goes plaza -> seatedLoading -> seated -> leaving -> plaza', () => {
@@ -31,5 +31,24 @@ describe('plaza state machine', () => {
     let prev = 0;
     for (let i = 1; i <= 20; i++) { const v = ease(i / 20); expect(v).toBeGreaterThanOrEqual(prev); prev = v; }
     expect(ease(0.01)).toBeLessThan(0.0001);
+  });
+  it('the chat flow: plaza -> approachingChat -> chat -> leavingChat -> plaza', () => {
+    let s = initial();
+    s = reduce(s, { type: 'chatStart', id: 'f3' }); expect(s.phase).toBe('approachingChat'); expect(s.chat).toBe('f3'); expect(interactive(s)).toBe(false); expect(inChat(s)).toBe(true); expect(othersHidden(s)).toBe(true);
+    s = reduce(s, { type: 'chatArrived' }); expect(s.phase).toBe('chat'); expect(othersHidden(s)).toBe(true);
+    s = reduce(s, { type: 'chatLeave' }); expect(s.phase).toBe('leavingChat'); expect(othersHidden(s)).toBe(false); expect(inChat(s)).toBe(true);
+    s = reduce(s, { type: 'chatDone' }); expect(s.phase).toBe('plaza'); expect(s.chat).toBeNull(); expect(inChat(s)).toBe(false); expect(interactive(s)).toBe(true);
+  });
+  it('a chat cannot start while seated or lying, and the sofa cannot be used during a chat', () => {
+    for (const phase of ['seatedLoading', 'seated', 'leaving'] as const) { const s = { phase, slot: 0, chat: null }; expect(reduce(s, { type: 'chatStart', id: 'f1' })).toBe(s); }
+    for (const phase of ['approachingChat', 'chat', 'leavingChat'] as const) { const s = { phase, slot: 0, chat: 'f1' }; expect(reduce(s, { type: 'sit' })).toBe(s); expect(reduce(s, { type: 'stand' })).toBe(s); expect(reduce(s, { type: 'chatStart', id: 'f2' })).toBe(s); }
+  });
+  it('can leave before the friend arrived (back during the approach); other chat events are ignored out of order', () => {
+    const a = reduce(initial(), { type: 'chatStart', id: 'f1' });
+    expect(reduce(a, { type: 'chatLeave' }).phase).toBe('leavingChat');
+    expect(reduce(initial(), { type: 'chatArrived' }).phase).toBe('plaza');
+    expect(reduce(initial(), { type: 'chatLeave' }).phase).toBe('plaza');
+    expect(reduce(initial(), { type: 'chatDone' }).phase).toBe('plaza');
+    expect(reduce(a, { type: 'chatDone' })).toBe(a);
   });
 });
