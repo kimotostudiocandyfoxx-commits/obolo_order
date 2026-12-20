@@ -19,7 +19,9 @@ import { MOON_FLOAT as MF } from '@/lib/trip3d/moonFriendKits';
 import type { HeroSource } from '@/lib/moon3d/friendSource';
 import { effectiveSource, type FriendSource } from '@/lib/moon3d/friendSource';
 import { createJupiterKitFriends, type KitFriends } from './friendRender';
-import { createGlassDome, type GlassDome } from './glassDome';
+import { createGlassDome, type DomeBgMode, type DomeTone, type GlassDome } from './glassDome';
+import { createDomeBrowser, type BrowseEvent, type DomeBrowser } from './DomeBrowser';
+import type { CollectionSource } from '@/lib/moon3d/domeBrowse';
 import { dabTex, earthTex, rng, skyTex, toonMat } from './paint';
 import { buildSofa, buildSofaGlb, type SofaBuild } from './SofaModel';
 import { setObstacles } from '@/lib/moon3d/walk';
@@ -29,6 +31,8 @@ import { holdWander, newWander, stepWander, wanderPos, wanderSpeedJ, type Wander
 import { MOON_FLOAT, MOON_FRIEND } from '@/lib/trip3d/moonFriendKits';
 import { BEND, bend, bendY } from '@/components/meadow/look';
 import { createGround, type Ground } from './ground';
+import { createSummonPad, type PadEvent, type SummonPad } from './SummonPad';
+import { PAD, avoidPad, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
 import { createBluenaFollower } from './bluenaModel';
 import { BLUENA_PICK_PX, PRESENT_LIFT, bluenaWins, type BluenaLook } from '@/lib/moon3d/bluena';
 import type { CraterMode, FloorId } from '@/lib/moon3d/groundOpts';
@@ -74,12 +78,16 @@ export type WorldOpts = {
   camNear: boolean;
   member: string;
   pics: string[];
+  /** the seated view: folders of round thumbnails ('folders', default) or the old arc of pictures ('arc'); null source = the arc */
+  browse?: { source: CollectionSource | null; bg?: DomeBgMode; tone: DomeTone; reduced: boolean; onEvent: (e: BrowseEvent) => void };
   dpr: number;
   onPhase: (p: Phase) => void;
   onTap: (t: Target) => void;
   /** the friend whose card (bubble) is up: Jupiter's st.preview (set when the dash to the friend arrives, cleared 7 units away) */
   onPreview: (userId: string | null) => void;
   onProject: (list: Proj[]) => void;
+  /** the summon pad (lib/moon3d/summon.ts): null / omitted = no pad (?summon=0) */
+  summon?: { variant: PadVariant; picker: PickerMode; reduced: boolean; onEvent: (e: PadEvent) => void } | null;
 };
 
 export function createMoonWorld(o: WorldOpts) {
@@ -145,6 +153,10 @@ export function createMoonWorld(o: WorldOpts) {
   }
   scene.add(bluena);
 
+  // ---- the summon pad (components/moon3d/SummonPad.tsx): 3 draws (stone, vision, holograms) ----
+  let pad: SummonPad | null = null;
+  let padK = 0; // 0..1 while the picker is up: the camera comes in and looks at the pad
+
   // ---- blob shadows (one instanced draw) ----
   const SH_MAX = 24;
   const shGeo = new THREE.CircleGeometry(0.5, 14);
@@ -158,9 +170,19 @@ export function createMoonWorld(o: WorldOpts) {
   let shN = 0;
   const shadow = (x: number, z: number, sx: number, sz = sx) => { if (shN < SH_MAX) shadows.setMatrixAt(shN++, mat4.compose(v3a.set(x, 0.02, z), q0, v3b.set(sx, 1, sz))); };
 
+  pad = o.summon ? createSummonPad({
+    variant: o.summon.variant, light: o.light, reduced: o.summon.reduced, picker: o.summon.picker, scene, cam, figH: SC.FRIEND_H_U,
+    screen: (x, y, z) => screenB(x, y, z),
+    pxAt: (x, y, z) => pxPerUnit(cam.position.distanceTo(v3a.set(x, y + bendY(x, z), z))),
+    onEvent: (e) => { if (e.type === 'confirm' && e.entry.kind === 'friend') ensureFriend(e.entry.id); o.summon?.onEvent(e); },
+  }) : null;
+
   // ---- dome ----
   const seats: SeatPose[] = sofa.seats;
-  const dome: GlassDome = createGlassDome({ decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), tableTop: sofa.tableTop, light: o.light });
+  let domeRef: GlassDome | null = null;
+  const browser: DomeBrowser | null = o.browse?.source ? createDomeBrowser({ decorate: (m) => bend(m, 'dome'), host: o.canvas.parentElement ?? document.body, source: o.browse.source, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), project: (x, y, z) => screenB(x, y, z), onEvent: (e) => { if (e.type === 'ui') domeRef?.setFolder(e.ui.focus.count, e.ui.focus.id); o.browse?.onEvent(e); }, light: o.light, reduced: o.browse.reduced }) : null;
+  const dome: GlassDome = createGlassDome({ bg: o.browse?.bg, reduced: o.browse?.reduced, tone: o.browse?.tone, browser, decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), tableTop: sofa.tableTop, light: o.light });
+  domeRef = dome;
   scene.add(dome.group);
   let picsReady: Promise<void> | null = null;
   const loadPics = () => (picsReady ??= dome.load(renderer));
@@ -265,13 +287,28 @@ export function createMoonWorld(o: WorldOpts) {
   /** the friend in a chat now (frozen in place, never hidden) */
   let chatId: string | null = null;
   /** which friends exist: the ring's pick (lib/moon3d/orbits.ts) in order; new ones get Jupiter-rule anchors, gone ones sink away */
+  let wantSet = new Set<string>();
+  /** a summoned friend is made if it is not in the plaza's pick (it stands on the pad; it sinks away afterwards unless the ring wants it) */
+  const chatting0 = (fo: { userId: string }) => fo.userId === chatId;
+  function ensureFriend(userId: string) {
+    const ex = fobjs.get(userId);
+    if (ex) { ex.leaving = false; return; }
+    const fr = placeFriend(idSeq++, userId, 'far', st.friends, DOME_J, SC);
+    const av = avoidPad(fr.ax, fr.az, fr.rad, HERO_H); fr.ax = fr.x = av.ax; fr.az = fr.z = av.az;
+    st.friends.push(fr);
+    const wr = rng(fr.id * 977 + 3);
+    const ob: FObj = { wd: o.friendSource === 'moonWalk' ? newWander(wr, fr.ph, fr.w < 0 ? -1 : 1) : null, wr, liftK: 0, userId, f: fr, band: 'far', colour: friendColour({ userId, memberColor: null }), k: 0, yaw: 0, leaving: false, noticed: false, frozen: false, w0: fr.w, dx: 0, dy: 0, dz: 0, ds: SC.S_U, dcy: 0, dr: 0 };
+    fobjs.set(userId, ob); byId.set(fr.id, ob);
+  }
   function setFriends(picks: Picked[], info: { id: string; colour?: string | null }[] = []) {
     const want = new Set(picks.map((x) => x.userId));
-    for (const f of fobjs.values()) if (!want.has(f.userId)) f.leaving = true;
+    wantSet = want;
+    for (const f of fobjs.values()) if (!want.has(f.userId) && f.userId !== pad?.ride()?.entry.id) f.leaving = true;
     for (const pk of picks) {
       const ex = fobjs.get(pk.userId);
       if (ex) { ex.leaving = false; continue; }
       const fr = placeFriend(idSeq++, pk.userId, pk.band, st.friends, DOME_J, SC);
+      { const av = avoidPad(fr.ax, fr.az, fr.rad, HERO_H); fr.ax = fr.x = av.ax; fr.az = fr.z = av.az; } // never on the summon pad
       st.friends.push(fr);
       const colour = friendColour({ userId: pk.userId, memberColor: info.find((i) => i.id === pk.userId)?.colour ?? null });
       const wr = rng(fr.id * 977 + 3);
@@ -344,12 +381,17 @@ export function createMoonWorld(o: WorldOpts) {
   const PITCH = (CAM_J.pitchDeg * Math.PI) / 180;
   /** Jupiter's order (MeadowCanvas.tsx L1316-1322): the follow focus moves, and the globe bend is centred on it, BEFORE anything is placed at bendY */
   function focusStep(dt: number) {
-    focus.lerp(v3a.set(st.x, 0, st.z - AHEAD), 1 - Math.exp(-FOLLOW_RATE * Math.max(1, st.speedMul) * dt));
+    // the summon picker: the camera comes in and looks at the pad
+    padK = pad ? pad.openAmount() : 0;
+    v3a.set(st.x, 0, st.z - AHEAD);
+    if (padK > 0.001) v3a.lerp(v3b.set(PAD.x / U, 0, (PAD.z - 0.9) / U), padK);
+    focus.lerp(v3a, 1 - Math.exp(-FOLLOW_RATE * Math.max(1, st.speedMul) * dt));
     BEND.uFocus.value.set(focus.x * U, focus.z * U);
   }
   BEND.uFocus.value.set(focus.x * U, focus.z * U);
   function updateCamera() {
-    plazaPos.set(focus.x, Math.sin(PITCH) * camDist, focus.z + Math.cos(PITCH) * camDist).multiplyScalar(U);
+    const cd = camDist * (1 - 0.55 * padK);
+    plazaPos.set(focus.x, Math.sin(PITCH) * cd, focus.z + Math.cos(PITCH) * cd).multiplyScalar(U);
     plazaLook.set(focus.x, 0, focus.z).multiplyScalar(U);
     const s = seats[ms.slot] ?? seats[0];
     const dE = bendY(s.eye.x, s.eye.z);
@@ -382,6 +424,7 @@ export function createMoonWorld(o: WorldOpts) {
     renderer.setSize(W, H, false);
     cam.aspect = W / H;
     cam.updateProjectionMatrix();
+    browser?.setView(W, H);
   }
   const ro = new ResizeObserver(resize);
   if (o.canvas.parentElement) ro.observe(o.canvas.parentElement);
@@ -431,6 +474,8 @@ export function createMoonWorld(o: WorldOpts) {
         if (pu.z < 1 && (best.kind !== 'bati' ? bs < Math.min(1, bd) : bluenaWins(bs, batiScore))) { bd = bs; best = { kind: 'bluena' }; bdist = 0; }
       }
     }
+    // the summon pad: a press on its stone (only when nothing nearer was hit)
+    if (ms.phase === 'plaza' && pad && best.kind === 'none' && !pad.isOpen() && pad.hit(sx, sy)) return { kind: 'pad' };
     // the sofa is bent in the shader: hit-test it on the screen (the bed itself and the front of the ring), like Jupiter's projected-box furniture pick
     const hitSofa = (x: number, y: number, z: number, rad: number) => { const p = screenB(x, y, z); return p.z < 1 && Math.hypot(p.x - sx, p.y - sy) < rad * pxPerUnit(cam.position.distanceTo(v3a.set(x, y + bendY(x, z), z))); };
     const sd = cam.position.distanceTo(v3a.set(0, 1.2 + bendY(0, 0), 0));
@@ -449,25 +494,41 @@ export function createMoonWorld(o: WorldOpts) {
   let steerL = 0, runBlend = 0;
   const ringState = { on: false, x: 0, y: 0, run: 0 };
   const steer = (x: number, y: number) => {
-    if (ms.phase !== 'plaza') return;
+    if (ms.phase !== 'plaza' || pad?.isOpen()) return;
     const a = anchor();
     const dx = x - a.x, dy = y - a.y, l = Math.hypot(dx, dy);
     steerL = l < TAP.dead ? 0 : l;
     if (l < TAP.dead) return setInp(true);
     setInp(true, dx / l, dy / l, walkAmt(l)); // Jupiter's drag: the same dead zone; the stick amount is a gentle ramp in the walk disc and 1 from its edge (steer.ts)
   };
+  /** the seated view: the browser owns the touch (horizontal = slide, vertical = folder, tap = the front item / bring one forward) */
+  const seatedBrowse = () => !!browser && ms.phase === 'seated';
+  const cr = (e: PointerEvent) => { const b = o.canvas.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+  /** while the summon picker is up the pad owns the pointer (swipe / tap a hologram / tap outside = close) */
+  const padPtr = (type: 'down' | 'move' | 'up', e: PointerEvent) => {
+    if (!pad || !pad.isOpen()) return false;
+    const r = o.canvas.getBoundingClientRect();
+    if (type === 'down') o.canvas.setPointerCapture?.(e.pointerId);
+    return pad.pointer(type, e.clientX - r.left, e.clientY - r.top, e.pointerId, e.timeStamp);
+  };
   const onDown = (e: PointerEvent) => {
+    if (padPtr('down', e)) return;
+    if (seatedBrowse()) { const c = cr(e); if (browser!.down(c.x, c.y, e.timeStamp)) o.canvas.setPointerCapture?.(e.pointerId); return; }
     if (dn && dn.id !== e.pointerId) return; // one finger steers
     dn = { x: e.clientX, y: e.clientY, t: performance.now(), ts: e.timeStamp, id: e.pointerId, steered: false, onSofa: pick(e.clientX, e.clientY).kind === 'sofa' };
     o.canvas.setPointerCapture?.(e.pointerId);
   };
   const onMove = (e: PointerEvent) => {
+    if (padPtr('move', e)) return;
+    if (seatedBrowse()) { const c = cr(e); browser!.move(c.x, c.y, e.timeStamp); return; }
     const d = dn;
     if (!d || d.id !== e.pointerId) return;
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > TAP.maxPx) d.steered = true;
     if (performance.now() - d.t > TAP.holdMs || d.steered) steer(e.clientX, e.clientY);
   };
   const onUp = (e: PointerEvent) => {
+    if (padPtr('up', e)) return;
+    if (seatedBrowse()) { const c = cr(e); browser!.up(c.x, c.y, e.timeStamp, e.type === 'pointercancel'); return; }
     const d = dn;
     if (d && d.id !== e.pointerId) return;
     dn = null;
@@ -487,7 +548,7 @@ export function createMoonWorld(o: WorldOpts) {
   o.canvas.addEventListener('pointerup', onUp);
   o.canvas.addEventListener('pointercancel', onUp);
   const keys = new Set<string>();
-  const kd = (e: KeyboardEvent) => { if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return; keys.add(e.key.toLowerCase()); };
+  const kd = (e: KeyboardEvent) => { if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return; if (seatedBrowse() && browser!.key(e.key)) { e.preventDefault(); return; } keys.add(e.key.toLowerCase()); };
   const ku = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
 
@@ -509,7 +570,7 @@ export function createMoonWorld(o: WorldOpts) {
     shN = 0;
 
     // keyboard (iPad keyboard / desktop): the same input as the finger, full speed
-    if (ms.phase === 'plaza' && !dn) {
+    if (ms.phase === 'plaza' && !dn && !pad?.isOpen()) {
       const kx = (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0);
       const kz = (keys.has('arrowdown') || keys.has('s') ? 1 : 0) - (keys.has('arrowup') || keys.has('w') ? 1 : 0);
       if (kx || kz) { const l = Math.hypot(kx, kz); setInp(true, kx / l, kz / l, 1); } else if (inp.hold) setInp(false);
@@ -527,9 +588,11 @@ export function createMoonWorld(o: WorldOpts) {
     if (dn && inp.hold && o.onSteer) { const a = anchor(); ringState.on = true; ringState.x = a.x; ringState.y = a.y; ringState.run = runBlend; o.onSteer(ringState); }
     else if (ringState.on) { ringState.on = false; o.onSteer?.(ringState); }
     // a tapped friend (dash, card up, chat) holds still: its orbit is frozen where it is (angle kept), so the player can stop beside it and the bubble stays put; it goes on circling when let go
+    const rideNow = pad?.ride() ?? null, rideId = rideNow?.entry.id ?? null;
+    const padHold = !!pad?.isOpen();
     for (const fo of fobjs.values()) {
       const f = fo.f;
-      const hold = st.preview === f.id || st.dash?.id === f.id || chatId === fo.userId;
+      const hold = st.preview === f.id || st.dash?.id === f.id || chatId === fo.userId || rideId === fo.userId;
       if (hold && !fo.frozen) { fo.w0 = f.w; f.ph = st.t * f.w + f.ph; f.w = 0; fo.frozen = true; }
       else if (!hold && fo.frozen) { f.w = fo.w0; f.ph = f.ph - st.t * f.w; fo.frozen = false; }
     }
@@ -555,7 +618,7 @@ export function createMoonWorld(o: WorldOpts) {
       for (const fo of fobjs.values()) {
         const w = fo.wd; if (!w) continue;
         // held: tapped, in a chat, the player is near (Jupiter's NOTICE hysteresis: it turns to the player and stands), or far away in light mode (fewer figures animate)
-        const hold = fo.frozen || fo.userId === chatId || fo.noticed || (o.light && Math.hypot(fo.f.x - st.x, fo.f.z - st.z) > 10);
+        const hold = fo.frozen || fo.userId === chatId || padHold || fo.noticed || (o.light && Math.hypot(fo.f.x - st.x, fo.f.z - st.z) > 10);
         if (!hold) stepWander(w, dt, fo.f.rad, vmax, fo.wr);
         else holdWander(w, dt);
         const p = wanderPos(w, fo.f.ax, fo.f.az, fo.f.rad); fo.f.x = p.x; fo.f.z = p.z;
@@ -568,6 +631,16 @@ export function createMoonWorld(o: WorldOpts) {
         const ex = st.x - fo.f.x, ez = st.z - fo.f.z, dist = Math.hypot(ex, ez);
         if (dist < SC.KEEP_OFF && dist > 1e-4) { st.x = fo.f.x + (ex / dist) * SC.KEEP_OFF; st.z = fo.f.z + (ez / dist) * SC.KEEP_OFF; }
       }
+    }
+    if (pad) {
+      // walking onto the pad opens the picker; while it is up the hero steps aside (beside the pad) so the holograms are in the clear
+      if (ms.phase === 'plaza' && !pad.isOpen() && onPad(st.x * U, st.z * U)) pad.open();
+      if (pad.isOpen() && ms.phase === 'plaza') {
+        const k = 1 - Math.exp(-4 * dt);
+        st.dash = null; st.preview = null; st.vx = st.vz = 0;
+        st.x += ((PAD.x + PAD.heroSpot.x) / U - st.x) * k; st.z += ((PAD.z + PAD.heroSpot.z) / U - st.z) * k;
+      }
+      pad.tick(dt, worldT);
     }
     let moving = Math.hypot(st.vx, st.vz) > 0.3;
     if (ms.phase === 'seatedLoading' && sitStage === 'walk') {
@@ -595,7 +668,7 @@ export function createMoonWorld(o: WorldOpts) {
       const dirC = othersHidden(ms) ? 1 : ms.phase === 'leavingChat' ? -1 : 0;
       if (dirC) chatK = stepProgress(chatK, dirC, dt, moveMs());
       if (ms.phase === 'approachingChat' && chatK >= 1) dispatch({ type: 'chatArrived' });
-      else if (ms.phase === 'leavingChat' && chatK <= 0) { chatId = null; dispatch({ type: 'chatDone' }); }
+      else if (ms.phase === 'leavingChat' && chatK <= 0) { chatId = null; dispatch({ type: 'chatDone' }); if (pad?.phase() === 'chat') pad.leftChat(); }
     }
     // lying amount
     const lieTarget = (ms.phase === 'seatedLoading' && sitStage === 'lie') || ms.phase === 'seated' ? 1 : 0;
@@ -689,7 +762,9 @@ export function createMoonWorld(o: WorldOpts) {
       const was = fo.k;
       const chatting = fo.userId === chatId;
       const wantIn = fo.leaving ? 0 : chatting || showAll ? 1 : othersHidden(ms) ? 0 : d < FR_IN ? 1 : d > FR_OUT ? 0 : was > 0.001 ? 1 : 0;
-      fo.k = Math.max(0, Math.min(1, was + (wantIn > was ? dt : -dt) * RISE_RATE));
+      const ride = rideNow && rideId === fo.userId ? rideNow : null;
+      if (!ride && !wantSet.has(fo.userId) && !fo.leaving && !chatting0(fo)) fo.leaving = true;
+      fo.k = ride ? ride.k : Math.max(0, Math.min(1, was + (wantIn > was ? dt : -dt) * RISE_RATE));
       if (fo.leaving && fo.k <= 0.001) { st.friends.splice(st.friends.indexOf(f), 1); fobjs.delete(fo.userId); byId.delete(f.id); continue; }
       const kIn = fo.k;
       if (kIn <= 0.001) continue;
@@ -699,13 +774,13 @@ export function createMoonWorld(o: WorldOpts) {
       const noticed = fo.noticed ? d < NOTICE_OUT : d < NOTICE;
       fo.noticed = noticed;
       const target = picked || noticed || faceCam.has(fo.userId);
-      const wantYaw = chatting && chatK > 0 ? chatYaw : target ? Math.atan2(st.x - f.x, st.z - f.z) : fo.wd ? fo.wd.heading : Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * f.w);
+      const wantYaw = chatting && chatK > 0 ? chatYaw : ride ? Math.atan2(cam.position.x - PAD.x, cam.position.z - PAD.z) : target ? Math.atan2(st.x - f.x, st.z - f.z) : fo.wd ? fo.wd.heading : Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * f.w);
       let dd = wantYaw - fo.yaw;
       while (dd > Math.PI) dd -= Math.PI * 2;
       while (dd < -Math.PI) dd += Math.PI * 2;
       fo.yaw += dd * Math.min(1, dt * (picked ? 14 : 5));
       const yJ = walkFriends ? SC.groundY(kIn) : SC.friendY(f.y, Math.sin(st.t * BOB_RATE + f.ph), kIn);
-      let x = f.x * U, y = yJ * U, z = f.z * U;
+      let x = ride ? PAD.x : f.x * U, y = yJ * U + (ride && pad ? pad.top : 0), z = ride ? PAD.z : f.z * U;
       if (chatting && chatK > 0) {
         // the friend comes to its spot in front of the camera (eased with the camera), level with the eye; it keeps its slow bob
         const ec = ease(chatK);
@@ -794,6 +869,10 @@ export function createMoonWorld(o: WorldOpts) {
     batiAnchor,
     state: () => ({ bluena: bluObj ? { px: bluena.position.x, py: bluena.position.y, pz: bluena.position.z, scr: screen(bluena.position.x, bluena.position.y, bluena.position.z), k: bluObj.bluena.k(), kids: bluObj.group.children[0].children.length } : null, phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: moveMode, hero: heroKind }),
     friendSource: source,
+    /** the summon pad (null with ?summon=0) */
+    summon: pad,
+    /** the summoned friend's own chat start: the world's startChat but the friend is already on the pad */
+    ensureFriend,
     /** per friend: {mode idle|walk, speed (units/s), heading (yaw), phase 0..1} for the walking body's shader (null unless ?friends=moonWalk) */
     friendStates: () => [...fobjs.values()].map((f) => ({ id: f.userId, mode: f.wd?.mode ?? null, speed: f.wd?.speed ?? 0, heading: f.wd?.heading ?? f.yaw, phase: f.wd?.phase ?? 0 })),
     headStats: () => kitFriends.headStats(),
@@ -803,6 +882,8 @@ export function createMoonWorld(o: WorldOpts) {
     liftCounts: () => lift.counts(),
     stats: () => ({ draws: lastCalls, tris: lastTris, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, budget: BUDGET, dome: dome.stats }),
     seatApproach: () => seats[0].approach,
+    /** the seated browser (null with ?browse=arc): the page tells it when a large view is open and reads the focus for the large view's neighbours */
+    browser,
     /** test / debug: every friend's place (Jupiter units), rise and drawn scale */
     friendsInfo: () => [...fobjs.values()].map((f) => ({ id: f.userId, x: f.f.x, z: f.f.z, k: f.k, s: f.ds, yaw: f.yaw, frozen: f.frozen })),
     projOf: (id: string) => proj.find((p) => p.id === id) ?? null,
@@ -812,7 +893,7 @@ export function createMoonWorld(o: WorldOpts) {
       cancelAnimationFrame(raf); ro.disconnect(); window.clearInterval(hold);
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp); o.canvas.removeEventListener('pointercancel', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
+      pad?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
       kitFriends.dispose(); lift.dispose();
       ground.dispose();
       [skyGeo, shGeo, fGeo, starGeo].forEach((g) => g.dispose());

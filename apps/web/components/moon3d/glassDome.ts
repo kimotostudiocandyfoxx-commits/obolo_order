@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { DOME, DEG, type V3 } from '@/lib/moon3d/params';
 import { PAL, brushBandTex, dabTex } from './paint';
+import { createDomeBg, type DomeBg, type DomeBgVariant } from './domeBg';
 
 /**
  * The translucent glass dome with the user's works projected on it, and the projector cone from Bluena on the table.
@@ -14,29 +15,43 @@ export type GlassDome = {
   load: (renderer?: THREE.WebGLRenderer) => Promise<void>;
   setProgress: (p: number) => void;
   tick: (t: number) => void;
+  /** the focused folder (how many works, its id): the constellation of ?domebg=3 */
+  setFolder: (n: number, seed: string) => void;
   dispose: () => void;
   stats: { pictures: number; tris: number };
 };
 
 /** the angular size of one picture as seen from the lying eye (degrees): every picture the same, whatever the distance to the glass */
 const PIC_DEG = 11.5;
-export function createGlassDome(o: { /** the host's look on every material (the Jupiter globe bend) */ decorate?: <M extends THREE.Material>(m: M) => M; pics: string[]; eye: V3; /** unit gaze (45 deg up) */ gaze: V3; tableTop: THREE.Vector3; light: boolean }): GlassDome {
+/** the dome's inside tint: 'night' (default) = deep blue-lavender panes that let the projected works read; 'old' = the first pale-blue version (?tone=old, for comparison) */
+export type DomeTone = 'night' | 'old';
+/** what the seated view draws on the glass instead of the old arc of six pictures (components/moon3d/DomeBrowser.ts); null = the old arc (?browse=arc) */
+export type DomeContent = { group: THREE.Object3D; load: (renderer?: THREE.WebGLRenderer) => Promise<void>; setProgress: (p: number) => void; tick: (t: number) => void; dispose: () => void };
+/** ?domebg=glass (default: polished glass-pane frame on a smooth gradient) | old (the previous panes + frame lines) | 1 (gradient + rim) | 2 (+ drifting dry-brush clouds) | 3 (+ the folder's constellation) */
+export type DomeBgMode = 'old' | DomeBgVariant;
+export function createGlassDome(o: { bg?: DomeBgMode; reduced?: boolean; tone?: DomeTone; browser?: DomeContent | null; /** the host's look on every material (the Jupiter globe bend) */ decorate?: <M extends THREE.Material>(m: M) => M; pics: string[]; eye: V3; /** unit gaze (45 deg up) */ gaze: V3; tableTop: THREE.Vector3; light: boolean }): GlassDome {
   const R = DOME.r;
   const D = <M extends THREE.Material>(m: M): M => (o.decorate ? o.decorate(m) : m);
   const group = new THREE.Group();
   group.name = 'dome';
   const segU = o.light ? 10 : DOME.segU, segV = o.light ? 4 : DOME.segV;
   // panes: a hemisphere, flat shaded per pane, two pale blues
+  const mode: DomeBgMode = o.bg ?? 'glass';
+  const oldBg = mode === 'old';
+  const bg: DomeBg | null = oldBg ? null : createDomeBg({ decorate: o.decorate, eye: o.eye, gaze: o.gaze, variant: mode as DomeBgVariant, light: o.light, reduced: !!o.reduced });
+  if (bg) group.add(bg.group);
   const sph = new THREE.SphereGeometry(R, segU, segV, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed();
   const nTri = sph.attributes.position.count / 3;
   const col = new Float32Array(nTri * 9);
-  const c1 = new THREE.Color('#d6f0ff'), c2 = new THREE.Color('#b9e2f7');
-  for (let i = 0; i < nTri; i++) { const c = ((i >> 1) + Math.floor(i / (segU * 2))) % 2 ? c1 : c2; for (let k = 0; k < 3; k++) { col[i * 9 + k * 3] = c.r; col[i * 9 + k * 3 + 1] = c.g; col[i * 9 + k * 3 + 2] = c.b; } }
+  const night = o.tone !== 'old';
+  // night: two deep blue-lavender panes and a few flat lighter panes as the only highlights (no glow); old: the pale blues
+  const c1 = new THREE.Color(night ? '#33377f' : '#d6f0ff'), c2 = new THREE.Color(night ? '#403f8f' : '#b9e2f7'), c3 = new THREE.Color('#6770c4');
+  for (let i = 0; i < nTri; i++) { const c = night && (i * 7 + (i >> 3)) % 19 === 0 ? c3 : ((i >> 1) + Math.floor(i / (segU * 2))) % 2 ? c1 : c2; for (let k = 0; k < 3; k++) { col[i * 9 + k * 3] = c.r; col[i * 9 + k * 3 + 1] = c.g; col[i * 9 + k * 3 + 2] = c.b; } }
   sph.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const paneMat = D(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
   const panes = new THREE.Mesh(sph, paneMat);
   panes.renderOrder = 5;
-  group.add(panes);
+  if (oldBg) group.add(panes);
   // frame lines: the meridians and rings of the panes
   const lp: number[] = [];
   const P = (th: number, el: number): [number, number, number] => [R * 1.002 * Math.sin(th) * Math.cos(el), R * 1.002 * Math.sin(el), R * 1.002 * Math.cos(th) * Math.cos(el)];
@@ -48,9 +63,10 @@ export function createGlassDome(o: { /** the host's look on every material (the 
   const lg = new THREE.BufferGeometry();
   lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
   const lineMat = D(new THREE.LineBasicMaterial({ color: PAL.white, transparent: true, opacity: 0, depthWrite: false }));
+  const paneA = night ? 0.46 : 0.3, lineA = night ? 0.5 : 0.9, bandK = night ? 0.45 : 1;
   const lines = new THREE.LineSegments(lg, lineMat);
   lines.renderOrder = 6;
-  group.add(lines);
+  if (oldBg) group.add(lines);
 
   // framed pictures hung diagonally above, on the inside of the glass, facing the eye
   // slot = [azimuth offset, elevation] as seen from the lying viewer's eye (45 deg up is straight ahead); the picture hangs where that ray meets the glass
@@ -72,7 +88,8 @@ export function createGlassDome(o: { /** the host's look on every material (the 
   const frameP: number[] = [];
   const tmp = new THREE.Object3D();
   const picMeshes: THREE.Mesh[] = [];
-  o.pics.slice(0, slots.length).forEach((_, i) => {
+  const pics = o.browser ? [] : o.pics;
+  pics.slice(0, slots.length).forEach((_, i) => {
     const [thd, eld] = slots[i];
     const hp = hit(thd, eld);
     const mat = D(new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
@@ -96,7 +113,8 @@ export function createGlassDome(o: { /** the host's look on every material (the 
   const frameMat = D(new THREE.LineBasicMaterial({ color: PAL.white, transparent: true, opacity: 0, depthWrite: false }));
   const frames = new THREE.LineSegments(fg, frameMat);
   frames.renderOrder = 8;
-  group.add(frames);
+  if (frameP.length) group.add(frames);
+  if (o.browser) group.add(o.browser.group);
 
   // projector cone: four flat dry-brush bands from the Bluena up to the pictures
   const aim = hit(0, 52, 0.97);
@@ -142,11 +160,12 @@ export function createGlassDome(o: { /** the host's look on every material (the 
   const loaded: THREE.Texture[] = [];
   const load = async (renderer?: THREE.WebGLRenderer) => {
     const tl = new THREE.TextureLoader();
-    await Promise.all(o.pics.slice(0, slots.length).map((u, i) => tl.loadAsync(u).then((t) => {
+    await Promise.all(pics.slice(0, slots.length).map((u, i) => tl.loadAsync(u).then((t) => {
       t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
       picMats[i].map = t; picMats[i].needsUpdate = true; loaded.push(t);
       renderer?.initTexture(t);
     }).catch(() => { /* a missing picture stays a blank frame */ })));
+    await o.browser?.load(renderer);
     if (renderer) { renderer.initTexture(dab); bandTex.forEach((t) => renderer.initTexture(t)); }
   };
   group.visible = false;
@@ -156,16 +175,20 @@ export function createGlassDome(o: { /** the host's look on every material (the 
     group.visible = prog > 0.002;
     const e = prog * prog;
     group.scale.set(0.9 + 0.1 * prog, 0.04 + 0.96 * prog, 0.9 + 0.1 * prog);
-    paneMat.opacity = 0.3 * prog;
-    lineMat.opacity = 0.9 * prog;
+    paneMat.opacity = paneA * prog;
+    lineMat.opacity = lineA * prog;
+    bg?.setProgress(prog);
+    o.browser?.setProgress(prog);
     frameMat.opacity = 0.95 * e;
     picMats.forEach((m) => { m.opacity = 0.93 * e; });
-    bandMats.forEach((m, i) => { m.opacity = (0.42 + i * 0.05) * e; });
-    dabMat.opacity = 0.95 * e;
+    bandMats.forEach((m, i) => { m.opacity = (0.42 + i * 0.05) * e * bandK; });
+    dabMat.opacity = (oldBg || mode === 'glass' ? 0.95 : 0) * e; // the new inside has no star-like dabs: it must not look like the outside sky
   };
   setProgress(0);
   const tick = (t: number) => {
     if (prog <= 0.002) return;
+    o.browser?.tick(t);
+    bg?.tick(t);
     bands.forEach((b, i) => { b.rotation.y += 0.0015 * (i % 2 ? 1 : -1); });
     for (let i = 0; i < N; i++) {
       const s = seeds[i];
@@ -182,7 +205,9 @@ export function createGlassDome(o: { /** the host's look on every material (the 
     [sph, lg, fg, picGeo, bandGeo, sgeo].forEach((g) => g.dispose());
     [paneMat, lineMat, frameMat, dabMat, ...picMats, ...bandMats].forEach((m) => m.dispose());
     [dab, ...bandTex, ...loaded].forEach((t) => t.dispose());
+    o.browser?.dispose();
+    bg?.dispose();
   };
-  const stats = { pictures: picMeshes.length, tris: nTri + picMeshes.length * 2 + bands.length * 28 };
-  return { group, load, setProgress, tick, dispose, stats };
+  const stats = { pictures: picMeshes.length, tris: (oldBg ? nTri : bg!.stats.tris) + picMeshes.length * 2 + bands.length * 28 + (o.browser ? 64 : 0) };
+  return { group, load, setProgress, tick, dispose, stats, setFolder: (n, seed) => bg?.setFolder(n, seed) };
 }
