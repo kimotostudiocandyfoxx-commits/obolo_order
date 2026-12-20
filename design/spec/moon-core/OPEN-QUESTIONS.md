@@ -35,20 +35,22 @@ Legal item added with this batch: L9, Bati replies use an external model (terms 
 | # | Question | Recommended answer | Why |
 |---|---|---|---|
 | 10 | **DECIDED (DECISIONS #12)** Fee on the 8 yen | 8% gross incl. the card fee (~3.6%): seller 7.36 yen, OBOLO ~0.35 net; `MARKET_FEE_BPS = 800`; 0.01 yen precision; payouts rounded down; min payout 3,000 yen monthly. | Never a loss; supersedes fee 0 (12/13). |
+| 10a | **DECIDED (DECISIONS #13)** Fee display | Taken at sale time; seller sees 「8円が売れた / 手数料 −0.6円 / 入金 約7.4円」. | Small deduction on a small sale. |
+| 10b | **DECIDED (DECISIONS #14, #15)** Mana is own-service only; creators earn cash (TikTok-style coins vs earnings) | Mana never moves between users; the buyer's mana is consumed; the creator gets a separate yen earnings balance paid out monthly. | Keeps mana a prepaid instrument and payouts a separate reward; legal items L10-L12. |
 | 11 | ~~Cost of making on the Moon (mana)~~ **SUPERSEDED / DECIDED 2026-12-20 (DECISIONS #7, #8):** the new core owns the mana ledger from the start (monthly 88 yen = 88 mana, gems 88/888/8888 yen, making = cost x 1.08 in 0.1 units, storage fee, no carry-over, no migration of old balances). Mana ledger and making cost are in M2; gem purchase and subscription via the payment provider in M4. | Decided. | One ledger, nothing to bridge. |
 | 11a | **DECIDED (DECISIONS #7)** How is the 8% defined? Is the payment fee (about 3.6%) part of cost? | Yes: cost = model/API cost + our compute + storage + payment fee share, then +8% (price = cost / (1 - fee) x 1.08, as the old `manaPrice.ts` does). | Otherwise the real margin on card purchases is about 4.4% and 'never a loss' would not hold. |
 | 11b | **DECIDED (DECISIONS #12)** Fee on the 8-yen works market vs 'never a loss' | 8% gross including the card fee. | See Q10. |
-| 11c | **PENDING LEGAL (L8):** may purchased Mana Gems expire like the monthly mana? | Gems do NOT expire in the test; decide with the lawyer before M5; show reset dates. | Prepaid payment instrument (前払式支払手段) rules and consumer-law display. |
-| 11d | May the monthly plan's mana (which resets) also buy 8-yen works (the seller earns real yen)? | Yes: one mana wallet, monthly mana spent first. | One simple wallet; the 88 yen paid for it. |
-| 12 | Test money vs real money | Hard separation: separate database, `test` flag on every money row, banner in the app, test accounts cannot exist in the real database; test payouts are marked TEST. | A mix-up of fake and real money is the worst failure; separation is cheap now and impossible later. |
+| 11c | **DECIDED (DECISIONS #16; legal review L8/L12 before real money)** may purchased Mana Gems expire like the monthly mana? | Gems do NOT expire in the test; decide with the lawyer before M5; show reset dates. | Prepaid payment instrument (前払式支払手段) rules and consumer-law display. |
+| 11d | **DECIDED (DECISIONS #14, #16)** May the monthly plan's mana (which resets) also buy 8-yen works (the seller earns real yen)? | Yes: one mana wallet, monthly mana spent first. | One simple wallet; the 88 yen paid for it. |
+| 12 | **DECIDED (DECISIONS #16)** Test money vs real money | Hard separation: separate database, `test` flag on every money row, banner in the app, test accounts cannot exist in the real database; test payouts are marked TEST. | A mix-up of fake and real money is the worst failure; separation is cheap now and impossible later. |
 
 ## Batch E. Age, notifications, deletion
 
 | # | Question | Recommended answer | Why |
 |---|---|---|---|
-| 13 | Age rules (legal review) | Real-money buy/sell 18+ only at launch; under 15: plaza locked to ダチのみ (decided); 15-17 after legal review and a guardian flow. Test mode has no age gate. | Safest start and easy to widen later; all of it is R-OPEN-13. |
-| 14 | Notifications | Reuse the old push for: unread chat (one per chat per hour at most) and a quiet private note when a work sells. Nothing else, no counts of keeps. | Push already exists; quiet by design (sales are private). |
-| 15 | Account deletion and privacy | One 'delete me' that removes works, files, collects, chat, plaza and heads; money records are kept for the legal period without the name; refunds on sold works follow DECISIONS #3; a data export request later. | One registry, one test that no table is forgotten; money records are required by law. |
+| 13 | **DECIDED (DECISIONS #16; legal L1/L3/L12)** Age rules | Real-money buy/sell 18+ only at launch; under 15: plaza locked to ダチのみ (decided); 15-17 after legal review and a guardian flow. Test mode has no age gate. | Safest start and easy to widen later; all of it is R-OPEN-13. |
+| 14 | **DECIDED (DECISIONS #16)** Notifications | Reuse the old push for: unread chat (one per chat per hour at most) and a quiet private note when a work sells. Nothing else, no counts of keeps. | Push already exists; quiet by design (sales are private). |
+| 15 | **DECIDED (DECISIONS #16)** Account deletion and privacy | One 'delete me' that removes works, files, collects, chat, plaza and heads; money records are kept for the legal period without the name; refunds on sold works follow DECISIONS #3; a data export request later. | One registry, one test that no table is forgotten; money records are required by law. |
 
 ## Batch F. Operations and migration
 
