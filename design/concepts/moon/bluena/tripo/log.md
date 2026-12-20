@@ -1,0 +1,2 @@
+- 2026-12-20T13:53 [DRY] dry run: wrote bluena-dry.glb through the save path, no call made
+- 2026-12-20T13:58 bluena: ok 1225568 bytes, cost $0.3 = ¥46.5 pics=bluena_hero taskUUID=3a28503b-2012-4b5b-979c-bef63418ff56

@@ -1,0 +1,79 @@
+name: Moon Bluena lab (images, then Tripo)
+
+# The new Bluena (moonstone orb in a cloud cradle, "icon A") as a 3D model. DISPATCH ONLY. Runware only; key only from the secret RUNWARE_API_KEY, never printed.
+# Lesson from earlier runs: the sparse checkout MUST contain every folder the save step writes to (design/concepts/moon/bluena incl. tripo/).
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'dry = free dry run of the save path; images = 3 pictures (about 30 yen, cap 40); tripo = ONE Tripo call (about 46.5 yen, cap 60)'
+        required: true
+        default: 'dry'
+      max_yen:
+        description: 'stop once this run would spend more than this many yen'
+        required: true
+        default: '40'
+
+concurrency:
+  group: moonbluena-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/moonassets
+            design/concepts/moon/bluena
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+      - name: Run
+        env:
+          STAGE: ${{ github.event.inputs.stage }}
+          MAXY: ${{ github.event.inputs.max_yen }}
+          RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
+        run: |
+          export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
+          mkdir -p design/concepts/moon/bluena/tripo
+          if [ "$STAGE" = dry ]; then DRY=1 node scripts/moonassets/bluena-tripo.mjs design/concepts/moon/bluena design/concepts/moon/bluena/tripo
+          else
+            if [ -z "$RUNWARE_API_KEY" ]; then echo "RUNWARE_API_KEY secret is empty"; exit 1; fi
+            if [ "$STAGE" = images ]; then node scripts/moonassets/bluena-images.mjs design/concepts/moon/bluena
+            elif [ "$STAGE" = tripo ]; then node scripts/moonassets/bluena-tripo.mjs design/concepts/moon/bluena design/concepts/moon/bluena/tripo
+            else echo "unknown stage"; exit 1; fi
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always() && (github.event.inputs.stage == 'tripo' || github.event.inputs.stage == 'dry')
+        with:
+          name: moonbluena-raw
+          path: |
+            design/concepts/moon/bluena/tripo/*.glb
+            design/concepts/moon/bluena/tripo/*.json
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Save to the branch (webp, logs, GLB up to 8 MB)
+        if: always()
+        run: |
+          git config user.name "moonbluena-lab"
+          git config user.email "moonbluena-lab@users.noreply.github.com"
+          git add -f design/concepts/moon/bluena/*.webp design/concepts/moon/bluena/*.json design/concepts/moon/bluena/*.md 2>/dev/null || true
+          if [ -d design/concepts/moon/bluena/tripo ]; then
+            for f in design/concepts/moon/bluena/tripo/*; do
+              [ -f "$f" ] || continue
+              case "$f" in *.glb) [ "$(stat -c %s "$f")" -le 8388608 ] || { echo "skip big $f"; continue; };; esac
+              git add -f "$f"
+            done
+          fi
+          git diff --cached --quiet && exit 0
+          git commit -m "Moon Bluena lab: ${{ github.event.inputs.stage }} results [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
