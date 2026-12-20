@@ -403,7 +403,7 @@ def audio(part, segs, total):
         for sp, tx, t0, du in s['lines']: add(vox, rmsnorm(voice(sp, tx), 0.11), t0, VGAIN.get(sp, 1.0))
         bt = s['bt']; sf = bt.get('sfx') or []
         for k in ([sf] if isinstance(sf, str) else sf):
-            if os.path.exists(f'{SE}/{k}.mp3'): add(fx, rmsnorm(load(f'{SE}/{k}.mp3'), 0.07), s['t'], SEGAIN.get(k, 0.6))
+            if os.path.exists(f'{SE}/{k}.mp3'): add(fx, rmsnorm(load(f'{SE}/{k}.mp3'), 0.07), s['t'] + bt.get('sfxdelay', 0.0), SEGAIN.get(k, 0.6))
             else: print('missing se', k)
         if bt.get('nagare'):  # NAGARE crowd-voice bed (nagare_se.py, M-R527): faded slice of the given length
             L = bt['nagare']; y = rmsnorm(load(f'{SE}/nagare.mp3'), 0.07); o = int((0.5 + (s['bi'] % 3) * 0.7) * SR); y = y[o:o + int(L * SR)]

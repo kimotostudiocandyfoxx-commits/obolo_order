@@ -47,7 +47,7 @@ b('op', note='オープニング（イントロ約4秒＋歌詞テロップ）')
 b('p1-03-teacher-bu2', ('T','……とはいえ、机はパンパンだ。ミキエドリルの席は……'))
 b('p1-03-gap-g3', ('Mi','……あそこが、いい'), note='ソウタとユイの机の間')
 b('s1-eyes-souta-c', d=1.3, note='ソウタの目のドアップ（M-R554）', sfx='drone')
-b('p1-03-deskdrop-f', d=1.3, sfx='slam', shake=True, note='ドーン')
+b('p1-03-desk-top2-start', d=2.4, sfx='slam', sfxdelay=0.9, note='ドーン：真上から机が置かれる（M-R595、D1t）')
 # （p1-03-three は削除：M-R536）
 b('s1-eyes-yui-c', d=1.3, note='ユイの目のドアップ（M-R554）')
 b('p1-03-my-bust5', d=1.3)
