@@ -54,6 +54,10 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 - Own works not sent to a planet stay on the Moon (private, shown with a padlock); sending (飛ばす) publishes to the work's planet (2026-12-18).
 - The Moon shows works (supersedes "the Moon shows no content objects", world-growth §3) (2026-12-18).
 
+## 2b. The new core is the future production (owner, 2026-12-20)
+
+- The new Moon core (`apps/core`, `packages/core-types`, `design/spec/moon-core/`) becomes the **future production backend**. The old API (`apps/api`) stays **frozen** and keeps running; things move from old to new one piece at a time, the **story last**; new features are never added to the old API; old test data is **not** migrated. Full decision: `design/spec/moon-core/DECISIONS.md` #21; inventory and staged plan: `design/spec/moon-core/OLD-SERVER-INVENTORY.md`.
+
 ## 3. Collecting and enjoying (2026-12-18)
 
 - **Keeping is final** everywhere: no undo / もどす after a keep or a take-home (supersedes the 2 s / 5 s undo chips). The owner's own
