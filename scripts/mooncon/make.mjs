@@ -11,8 +11,9 @@ const sharp = createRequire(`${process.env.M3D_TOOLS || process.cwd() + '/tools'
 const OUT = process.argv[2];
 mkdirSync(OUT, { recursive: true });
 const CAP = Number(process.env.MAX_YEN || 40);
-const YEN = 155, EST = 6.5; // estimated yen per picture (Nano Banana 1K-class); abort before a call if spent + EST > CAP
-const MODEL = 'google:4@1';
+const R10 = process.env.ROUND === '10';
+const YEN = 155; let EST = R10 ? 12 : 6.5; // estimated yen per picture (Nano Banana 1K-class); abort before a call if spent + EST > CAP
+const MODEL = process.env.ROUND === '10' ? 'google:4@3' : 'google:4@1';
 const W = 1344, H = 768;
 const SQ = ['3', '4', '5', '6', '7', '8', '9'].includes(process.env.ROUND);
 const REF = process.env.ROUND === '4' ? readFileSync('design/concepts/moon/sofa/sofa3.webp') : null;
@@ -109,6 +110,15 @@ const SHOTS9 = [
   ['m3', 'Variant 3: a wider daybed-like version where the smooth crescent shell is a crescent headboard and back wrapping around the wide quilted seat. Side-front three-quarter view. '],
 ].map(([id, v]) => [id, MIX + v + MIX_RULES]);
 
+// ROUND=10: Nano Banana 2 (google:4@3, repo cost table: ~10.9 yen/img), words only, random seeds, 1344x768. Output sofa/round8.
+const BED10 = 'A large crescent-moon-shaped BED-SOFA for TWO people to lie on side by side, stretched out, with heads and shoulders raised so that they look diagonally UP at about 45 degrees (not 90 degrees sideways, not upright like a chair). It is a wide, deep, long daybed-sofa, about 2.5 metres long and 1.8 metres deep, shaped like a thick crescent moon lying on its back like a cradle or a boat: the sofa body is the crescent, the sloped back is the thick inner wall of the crescent rising at about 45 degrees at the head end, the foot end low. The outer shell is smooth, firm, cream-white (NOT puffy outside) with a few small hanging flat star and crescent charms. The inside lying surface is a deep quilted, puffy, fluffy plush lavender-and-cream mattress with two big plush pillows at the head end and a soft folded blanket. Mystical, cute, hand-painted watercolour and flat look like a storybook, thin warm brown ink outline, a few tiny flat white brush-dab sparkles. NO plinth, no base. A tiny round side stool with a small box on it stands next to it for scale. ';
+const BED10_RULES = 'NO people drawn. Isolated on a plain flat light cream-white background so it can be cut out, only a soft flat grey ground shadow. No glow, no bloom, no blur, no text, no face on the moon. ';
+const SHOTS10 = [
+  ['n1', 'Pattern 1: the crescent cradle-boat daybed seen from the side-front three-quarter view. '],
+  ['n2', 'Pattern 2: a more hammock-like, softly sagging mattress suspended in a wide smooth crescent frame, three-quarter view. '],
+  ['n3', 'Pattern 3: a bed-like design with a crescent headboard that wraps around, the mattress in front; a high three-quarter view from above so the lying surface and the slope are visible. '],
+].map(([id, v]) => [id, BED10 + v + BED10_RULES]);
+
 const api = async (body, ms = 240_000) => {
   const res = await fetch('https://api.runware.ai/v1', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
   const j = await res.json().catch(() => ({}));
@@ -129,7 +139,7 @@ const waitFor = async (taskUUID) => {
 const done = [];
 let ANCHOR = null;
 const COLS = process.env.ROUND === '2' ? 3 : 3;
-for (const [id, scene] of (process.env.ROUND === '9' ? SHOTS9 : process.env.ROUND === '8' ? SHOTS8 : process.env.ROUND === '7' ? SHOTS7 : process.env.ROUND === '6' ? SHOTS6 : process.env.ROUND === '5' ? SHOTS5 : process.env.ROUND === '4' ? SHOTS4 : process.env.ROUND === '3' ? SHOTS3 : process.env.ROUND === '2' ? SHOTS2 : SHOTS)) {
+for (const [id, scene] of (process.env.ROUND === '10' ? SHOTS10 : process.env.ROUND === '9' ? SHOTS9 : process.env.ROUND === '8' ? SHOTS8 : process.env.ROUND === '7' ? SHOTS7 : process.env.ROUND === '6' ? SHOTS6 : process.env.ROUND === '5' ? SHOTS5 : process.env.ROUND === '4' ? SHOTS4 : process.env.ROUND === '3' ? SHOTS3 : process.env.ROUND === '2' ? SHOTS2 : SHOTS)) {
   if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}), stopping`); break; }
   try {
     let buf;
@@ -139,7 +149,7 @@ for (const [id, scene] of (process.env.ROUND === '9' ? SHOTS9 : process.env.ROUN
       const j = await api([{ taskType: 'imageInference', taskUUID, model: MODEL, positivePrompt: `${scene} ${STYLE}`, width: SQ ? 1024 : W, height: SQ ? 1024 : H, ...(SQ && process.env.ROUND !== '8' ? { seed: 20261220 } : {}), ...(ANCHOR ? { inputs: { referenceImages: [`data:image/jpeg;base64,${ANCHOR.toString('base64')}`] } } : {}), ...(REF9 ? { inputs: { referenceImages: REF9 } } : {}), ...(REF7 ? { inputs: { referenceImages: [REF7] } } : {}), ...(REFS ? { inputs: { referenceImages: REFS } } : {}), ...(REF ? { inputs: { referenceImages: [`data:image/webp;base64,${REF.toString('base64')}`] } } : {}), numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true }]);
       let d = (j.data ?? []).find((r) => r.taskUUID === taskUUID && r.imageURL);
       if (!d) d = await waitFor(taskUUID);
-      const yen = (d.cost ?? EST / YEN) * YEN; spent += yen;
+      const yen = (d.cost ?? EST / YEN) * YEN; spent += yen; if (R10) EST = Math.max(EST, yen);
       buf = Buffer.from(await (await fetch(d.imageURL, { signal: AbortSignal.timeout(120_000) })).arrayBuffer());
       log(`${id}: ok ¥${yen.toFixed(2)} (total ¥${spent.toFixed(1)})`);
     }
@@ -149,7 +159,10 @@ for (const [id, scene] of (process.env.ROUND === '9' ? SHOTS9 : process.env.ROUN
     writeFileSync(`${OUT}/${id}.webp`, out); done.push(id);
   } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 250)}`); }
 }
-if (process.env.ROUND === '9') {
+if (R10) {
+  const tiles = await Promise.all(['n1', 'n2', 'n3'].map(async (i, k) => ({ input: await sharp(`${OUT}/${i}.webp`).resize(672, 384, { fit: 'cover' }).toBuffer(), left: (k % 2) * 672, top: Math.floor(k / 2) * 384 })));
+  await sharp({ create: { width: 1344, height: 768, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
+} else if (process.env.ROUND === '9') {
   const tiles = await Promise.all(['m1', 'm2', 'm3'].map(async (i, k) => ({ input: await sharp(`${OUT}/${i}.webp`).resize(448, 448, { fit: 'cover' }).toBuffer(), left: k * 448, top: 0 })));
   await sharp({ create: { width: 1344, height: 448, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
 } else if (process.env.ROUND === '8') {
@@ -167,7 +180,7 @@ if (process.env.ROUND === '9') {
   const tiles = await Promise.all(files.map(async (f, i) => ({ input: await sharp(f).resize(384, 384, { fit: 'cover' }).toBuffer(), left: i * 384, top: 0 })));
   await sharp({ create: { width: 1536, height: 384, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
 } else if (REF) { copyFileSync('design/concepts/moon/sofa/sofa3.webp', `${OUT}/sofa3.webp`); done.push('sofa3'); }
-if (done.length && !['5', '6', '7', '8', '9'].includes(process.env.ROUND)) {
+if (done.length && !['5', '6', '7', '8', '9', '10'].includes(process.env.ROUND)) {
   const tw = SQ ? 384 : 448, th = SQ ? 384 : 256;
   const tiles = await Promise.all(done.map(async (id, i) => ({ input: await sharp(`${OUT}/${id}.webp`).resize(tw, th, { fit: 'cover' }).toBuffer(), left: (i % (SQ ? 4 : 3)) * tw, top: Math.floor(i / (SQ ? 4 : 3)) * th })));
   await sharp({ create: { width: tw * (SQ ? 4 : 3), height: SQ ? th : th * 2, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
