@@ -10,7 +10,7 @@ describe('PlanetKit config (the owner table 2026-12-19)', () => {
       jupiter: ['絵', 'マイツリー', '推しツリー'],
       saturn: ['声', 'マイレコード', '推しレコード'],
       mercury: ['曲', 'マイアイランド', '推しアイランド'],
-      venus: ['ラジオ', 'マイホール', '推しホール'],
+      venus: ['ラジオ', 'マイドーム', '推しドーム'],
       pluto: ['本', 'マイ図書館', '推し図書館'],
       mars: ['映像', 'マイシアター', '推しシアター'],
       uranus: ['3Dデータ', 'マイアトリエ', '推しアトリエ'],
@@ -22,16 +22,18 @@ describe('PlanetKit config (the owner table 2026-12-19)', () => {
       expect(PLANETS[id].rider.form).toBe(id);
     }
   });
-  it('Jupiter is the template (its own art, no tints); Mercury has its reef; the others borrow it with a placeholder look', () => {
+  it('Jupiter is the template (its own art, no tints); Mercury has its reef, Venus its cloud-terrace dome; the others borrow it with a placeholder look', () => {
     expect(PLANETS.jupiter.world).toMatchObject({ groundTint: null, discTint: null, placeholder: false });
     expect(PLANETS.jupiter.world.style ?? 'meadow').toBe('meadow');
     expect(PLANETS.mercury.world).toMatchObject({ placeholder: false, style: 'reef', groundTexDir: '/lab/planet/mercury/tex/' });
-    for (const id of PLANET_IDS.filter((x) => x !== 'jupiter' && x !== 'mercury')) expect(PLANETS[id].world.placeholder).toBe(true);
+    expect(PLANETS.venus.world).toMatchObject({ placeholder: false, style: 'dome', wake: 'cloud', explore: false, groundTexDir: '/lab/planet/venus/tex/' });
+    for (const id of PLANET_IDS.filter((x) => x !== 'jupiter' && x !== 'mercury' && x !== 'venus')) expect(PLANETS[id].world.placeholder).toBe(true);
   });
-  it('every planet names a simplified friend kit (Jupiter winged, Mercury jelly, the rest borrow winged until theirs is made)', () => {
+  it('every planet names a simplified friend kit (Jupiter winged, Mercury jelly, Venus cloudseat, the rest borrow winged until theirs is made)', () => {
     for (const id of PLANET_IDS) expect(FRIEND_KITS).toContain(PLANETS[id].rider.friendKit);
     expect(PLANETS.jupiter.rider.friendKit).toBe('winged');
     expect(PLANETS.mercury.rider).toMatchObject({ friendKit: 'jelly', heroKeep: true });
+    expect(PLANETS.venus.rider).toMatchObject({ friendKit: 'cloudseat', heroKeep: true });
     expect(PLANETS.jupiter.rider.heroKeep).toBeFalsy();
   });
   it('falls back to Jupiter for anything unknown, and the current planet defaults to Jupiter', () => {

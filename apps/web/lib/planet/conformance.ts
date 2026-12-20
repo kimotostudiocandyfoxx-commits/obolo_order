@@ -30,6 +30,8 @@ type Check = {
   builtOnly?: boolean;
   /** soft: a failure is a 'warn' (owner review), never a test failure */
   soft?: boolean;
+  /** soft for these planets only: a part of the planet that a later slice builds (Venus: Showtime / rooms after the plaza); a failure is a 'warn' */
+  softFor?: (p: PlanetConfig) => boolean;
   run: (p: PlanetConfig) => true | string;
 };
 
@@ -74,7 +76,7 @@ export const CHECKS: Check[] = [
   } },
   { id: 'cfg.look', area: 'config', title: 'world look: its own ground, wake, style (not borrowed)', rule: 'R-PLANET-01, R-PLANET-03', builtOnly: true, run: (p) => (p.id === 'jupiter' || (p.world.groundTexDir && !p.world.groundTexDir.includes('trip-jupiter')) ? true : 'still Jupiter\'s ground tiles') },
   { id: 'cfg.disc', area: 'config', title: 'its sky disc is its own, or another planet as painted (the warp target), never Jupiter tinted', rule: 'Mercury audit #8 (12/19)', builtOnly: true, soft: true, run: (p) => (p.id === 'jupiter' || (p.world.skyDisc.planet !== p.id && !p.world.discTint) ? true : 'the sky disc is Jupiter\'s painter with a tint') },
-  { id: 'cfg.showtime', area: 'config', title: 'Showtime background and seat match the world', rule: 'R-PLAY-11, Mercury audit #3 (12/19)', builtOnly: true, run: (p) => (p.id === 'jupiter' || p.world.style === 'meadow' || p.world.style === undefined || p.showtime?.background === p.world.style ? true : `world '${p.world.style}' but Showtime background '${p.showtime?.background ?? 'meadow'}'`) },
+  { id: 'cfg.showtime', area: 'config', title: 'Showtime background and seat match the world', rule: 'R-PLAY-11, Mercury audit #3 (12/19)', builtOnly: true, softFor: (p) => p.world.style === 'dome', run: (p) => (p.id === 'jupiter' || p.world.style === 'meadow' || p.world.style === undefined || p.showtime?.background === p.world.style ? true : `world '${p.world.style}' but Showtime background '${p.showtime?.background ?? 'meadow'}'`) },
   { id: 'cfg.explore', area: 'config', title: 'exploration: hidden gate, or its own explore scene with its own islands', rule: 'Mercury audit #6, sea-explore.md (12/19)', run: (p) => {
     if (p.world.explore === false) return true;
     if (p.id === 'jupiter') return true;
@@ -167,6 +169,6 @@ export function checkPlanet(id: PlanetId): CheckResult[] {
     if (c.builtOnly && !built) return { ...base, status: 'not built' as const };
     const r = c.run(p);
     if (r === true) return { ...base, status: 'pass' as const };
-    return { ...base, status: c.soft || !built ? ('warn' as const) : ('fail' as const), detail: r };
+    return { ...base, status: c.soft || c.softFor?.(p) || !built ? ('warn' as const) : ('fail' as const), detail: r };
   });
 }
