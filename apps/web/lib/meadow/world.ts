@@ -334,7 +334,7 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
 function pushOffTrunks(st: MeadowState) {
   for (const t of st.trees) {
     // Mercury's reef (components/planet/reef): My Island and the oshi islands are wider than trunks; My Tree grows (homeK)
-    const reef = currentPlanet().world.style === 'reef' || currentPlanet().world.style === 'dome';
+    const reef = currentPlanet().world.style === 'reef' || currentPlanet().world.style === 'library' || currentPlanet().world.style === 'dunes' || currentPlanet().world.style === 'dome';
     const rr = t.kind === 'home' ? (reef ? 5 : 3.4 * Math.max(0.4, st.homeK ?? 1)) : reef && t.kind === 'ring' ? 3 : 1.4;
     const dx = st.x - t.x, dz = st.z - t.z, d = Math.hypot(dx, dz);
     if (d < rr && d > 1e-4) (st.x = t.x + (dx / d) * rr), (st.z = t.z + (dz / d) * rr);

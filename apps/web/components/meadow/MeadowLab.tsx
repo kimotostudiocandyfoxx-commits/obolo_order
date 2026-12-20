@@ -29,6 +29,7 @@ import { showFlags } from '@/lib/showtime/flags';
 import { flyerName } from '@/lib/showtime/jupiterProvider';
 import { SOFA_SOLID, SOFA_SPOT, showtimeOn } from '@/components/showtime/meadowSofa';
 import { isReef, reefWordOf } from '@/components/planet/reef/reefWorld';
+import { isLibrary, libraryWordOf } from '@/components/planet/library/libraryWorld';
 import { samePiece, seatSolid, seatSpotOf, seatTrees, visibleSeats, type SeatSpot } from '@/components/showtime/seat';
 import { hasFresh, type ShowSourceSpec } from '@/lib/showtime/source';
 import { SELF_ID } from '@/lib/showtime/jupiterProvider';
@@ -328,7 +329,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
         const a = (i / 64) * Math.PI * 2, r = edgeR(a) * k;
         g.lineTo(W / 2 + Math.cos(a) * r, W / 2 + Math.sin(a) * r);
       }
-      g.fillStyle = currentPlanet().world.style === 'reef' ? '#9fe0cf' : currentPlanet().world.style === 'dome' ? '#f6d2b6' : '#8fd06e';
+      g.fillStyle = currentPlanet().world.style === 'reef' ? '#9fe0cf' : currentPlanet().world.style === 'library' ? '#e6dcf6' : currentPlanet().world.style === 'dome' ? '#f6d2b6' : '#8fd06e';
       g.fill();
       g.strokeStyle = '#efd596';
       g.lineWidth = 3 * u;
@@ -478,7 +479,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
     if (!t) return;
     const cat = CATEGORIES[t.cat];
     // (a reef planet's oshi island is named by its sail word, never Jupiter's category name)
-    const source: ShowSourceSpec = { kind: 'tree', id: `tree-${uid}`, word: (isReef() ? reefWordOf(st.trees, uid) : null) ?? t.word ?? cat?.name ?? '', category: cat?.id };
+    const source: ShowSourceSpec = { kind: 'tree', id: `tree-${uid}`, word: (isReef() ? reefWordOf(st.trees, uid) : isLibrary() ? libraryWordOf(st.trees, uid) : null) ?? t.word ?? cat?.name ?? '', category: cat?.id };
     const ctx = showCtx();
     // (lab: ?showempty=1 = every seat's tree is empty, to see the note)
     if (showFlags(window.location.search).empty || !hasFresh(source, await planetProvider().load(ctx), ctx.now, SELF_ID)) {
