@@ -28,7 +28,7 @@ export const TYPE_CSS = `
 `;
 
 type Cell = { ch: string; run: number };
-export function TypeLine({ plan, base, calm, tone = 'them', delay = 0, instant }: { plan: RenderPlan; base: number; calm?: boolean; tone?: 'them' | 'me'; /** seconds before the first character (a later chunk of a long message) */ delay?: number; /** no reveal (history): every character shown at once */ instant?: boolean }) {
+export function TypeLine({ plan, base, calm, tone = 'them', delay = 0, instant, atOnce }: { plan: RenderPlan; base: number; calm?: boolean; tone?: 'them' | 'me'; /** seconds before the first character (a later chunk of a long message) */ delay?: number; /** no reveal (history): every character shown at once */ instant?: boolean; /** reduced effects: the whole line fades in at once */ atOnce?: boolean }) {
   const { cells, groups } = useMemo(() => {
     const cells: Cell[] = [];
     plan.runs.forEach((r, ri) => [...r.text].forEach((ch) => cells.push({ ch, run: ri })));
@@ -42,10 +42,10 @@ export function TypeLine({ plan, base, calm, tone = 'them', delay = 0, instant }
     return { cells, groups };
   }, [plan]);
   const n = cells.length || 1;
-  const per = Math.min(0.14, plan.seconds / n);
+  const per = atOnce ? 0 : Math.min(0.14, plan.seconds / n);
   const anim = calm ? 'mc-fade' : plan.textFx === 'fade' ? 'mc-fade' : plan.textFx === 'rune' ? 'mc-rune' : 'mc-in';
   const dur = plan.textFx === 'fade' ? 520 : 300;
-  const lineStyle: CSSProperties = { fontFamily: FONT, color: FILL[tone], lineHeight: 1.32, letterSpacing: plan.textFx === 'rune' ? '0.12em' : '0.02em', textAlign: 'left', wordBreak: 'keep-all', overflowWrap: 'anywhere' };
+  const lineStyle: CSSProperties = { fontFamily: FONT, color: FILL[tone], lineHeight: 1.32, letterSpacing: plan.textFx === 'rune' ? '0.12em' : '0.02em', textAlign: tone === 'me' ? 'right' : 'left', wordBreak: 'keep-all', overflowWrap: 'anywhere' };
   const shake = plan.textFx === 'shake' && !calm;
   return (
     <div data-typeline data-mood={plan.mood} data-fx={plan.textFx ?? ''} style={{ position: 'relative', fontSize: base, ...lineStyle }}>

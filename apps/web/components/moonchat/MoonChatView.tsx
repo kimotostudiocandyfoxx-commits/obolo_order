@@ -4,25 +4,30 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChatApi, ChatMessage } from '@/lib/core/chat/types';
 import { lightMode } from '@/lib/perf/lightMode';
 import { autoSlot, metaOf, renderPlan, type Mark, type RenderPlan } from '@/lib/moonchat/adapter';
-import { chunkText } from '@/lib/moonchat/chunks';
 import { FRIEND_IDS } from '@/lib/moonchat/faceBoxes';
-import { autoStickerId, orderedSlots, packUrls, usablePack, type StickerPack } from '@/lib/moonchat/stickers';
+import { autoStickerId, orderedSlots, packUrls, resolveSticker, usablePack, type StickerPack } from '@/lib/moonchat/stickers';
 import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailability, type RecognizerCtor } from '@/lib/moonchat/speech';
 import { micAdvice, type MicFault } from '@/lib/mic/core';
 import { ME, NAMES, OPENING, PICS, buildChatWorld, replyTo, type ChatWorld } from '@/lib/moonchat/world';
 import { speakSeconds } from '@/lib/moonchat/mouth';
+import { CALM_LINE_S, LINE_GAP_S, charsPerLine, messageEnd, splitDisplayLines } from '@/lib/moonchat/reveal';
+import { groundLayout, type Feet } from '@/lib/moonchat/layout';
+import { OWN_MAX, atNewest, displayOrder, newestScrollTop, type Order } from '@/lib/moonchat/timeline';
+import type { FrameKind } from './ArcFrame';
 import { Composer, composerMetrics, type Layout, type StickerMode } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
+import { UnreadBadge, type BadgeKind } from './UnreadBadge';
+import { useFeetFrac } from './opaque';
 
 /**
- * The Moon's 1-1 expressive chat (lab, stage 1c). An OVERLAY on the plaza: transparent, no bubbles, no plate, no mood backdrop.
- *   - the friend's lines FLOAT beside the figure (manga typography, light letters with a dark flat edge); long messages come as short
- *     chunks at the voice's pace; older lines drift up and fade; pull the text layer (drag / wheel / the little handle) to read the whole
- *     history; pictures float too; your own lines float lower on the other side
+ * The Moon's 1-1 expressive chat (lab). An OVERLAY on the plaza: transparent, no bubbles, no plate, no mood backdrop.
+ *   - the figure STANDS on a floor line (flat shadow, feet planted); the text is ONE chronological timeline in the upper sky: oldest at the top, newest
+ *     at the bottom (auto-scroll; scroll up for the past), your own lines RIGHT (soft lavender, a small marker, at most 70 % wide), the friend's LEFT
+ *     (light), pictures aligned the same way; light letters with a dark flat edge; long messages come as short chunks at the voice's pace; the top
+ *     edge fades; a small button jumps to the newest
  *   - the speaker's stickers (one closed-mouth picture per feeling, chosen by the SENDER: carried in meta.slot) or, with none, the flat chibi
- *   - sender side: a strip of your 8 stickers above the input (auto-chosen outlined, tap another to override this message);
- *     setting 自動 / いつも自分で / ふつうだけ (local)
+ *   - sender side: mic first (hold to talk), the sticker arc above it; the keyboard button opens the text input + a sticker strip
  *   - states: empty, unread count, offline bar, failed send with retry, long messages, reduced effects (local setting, OS, light mode)
  *   - hand-over phases from the 3D plaza: approach -> cutover -> idle -> speaking (props phase / onPhase / onReady / autoCutover / enterFrom)
  * Special moves (必殺技) are deferred by the owner: meta.move is reserved and never read.
@@ -56,6 +61,10 @@ export type MoonChatViewProps = {
   onPhase?: (p: Phase) => void;
   onReady?: () => void;
   enterFrom?: { x: number; y: number; scale: number } | null;
+  /** where the figure's FEET stand, as fractions of the stage (the projected feet of the 3D friend); omit = a fixed floor line in the lower third */
+  feet?: Feet | null;
+  /** the timeline: 'bottom' (default, like an ordinary chat: newest at the bottom, scroll up for the past) | 'top' (hidden experiment: newest first) */
+  order?: Order;
   onClose?: () => void;
   chrome?: boolean | undefined;
   /** the friend's first line ('' = none: the empty state) */
@@ -66,11 +75,17 @@ export type MoonChatViewProps = {
   unread?: number;
   /** vector mouth on the flat chibi (fallback only; ?mouth=vector). Ignored when stickers are given */
   mouth?: boolean;
+  /** what is painted behind the sticker arc: 1 wash (default), 2 brush, 3 garland, 4 quilt, 5 cradle */
+  arcFrame?: FrameKind;
+  /** the look of the new-lines count (three ideas: 'dab' | 'moon' | 'ribbon') */
+  badge?: BadgeKind;
   /** lab: simulate a failing network */
   sim?: { offline?: boolean; failFirstSend?: boolean };
 };
 
-type Line = { key: string; side: 'them' | 'me'; kind: 'text' | 'image'; plan?: RenderPlan; src?: string; delay: number; status?: 'sending' | 'sent' | 'failed'; text?: string; slot?: string; marks?: Mark[]; msgId?: string; undo?: boolean };
+type Chunk = { key: string; plan: RenderPlan; instant?: boolean };
+/** one message in the timeline: the friend's text comes as chunks at the voice pace; a picture has none */
+type Entry = { key: string; side: 'them' | 'me'; kind: 'text' | 'image'; chunks: Chunk[]; src?: string; instant?: boolean; status?: 'sending' | 'sent' | 'failed'; text?: string; slot?: string; marks?: Mark[]; msgId?: string; undo?: boolean };
 type Notice = { text: string; keys: boolean };
 const LS = (k: string, v?: string): string | null => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
 export const UNDO_MS = 3000;
@@ -89,7 +104,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 1180, h: 820 });
   const [msgs, setMsgs] = useState<ChatMessage[]>([]);
-  const [lines, setLines] = useState<Line[]>([]);
+  const [entries, setEntries] = useState<Entry[]>([]);
   const [cur, setCur] = useState<{ key: string; plan: RenderPlan } | null>(null);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [text, setText] = useState('');
@@ -114,8 +129,12 @@ export function MoonChatView(p: MoonChatViewProps) {
   const liveRef = useRef<{ base: string; marks: Mark[]; text: string }>({ base: 'neutral', marks: [], text: '' });
   const replyTimers = useRef(new Map<string, number>());
   const [tray, setTray] = useState(false);
-  const [history, setHistory] = useState(false);
-  const [newWhileReading, setNewWhileReading] = useState(0);
+  const [unseen, setUnseen] = useState(0);
+  const [pinned, setPinned] = useState(true);
+  const listEl = useRef<HTMLDivElement>(null);
+  const contentEl = useRef<HTMLDivElement>(null);
+  const pinnedRef = useRef(true);
+  const order: Order = p.order ?? 'bottom';
   const [unread, setUnread] = useState(0);
   const [netDown, setNetDown] = useState(!!p.sim?.offline);
   const [loaded, setLoaded] = useState(false);
@@ -130,11 +149,10 @@ export function MoonChatView(p: MoonChatViewProps) {
   const timers = useRef<number[]>([]);
   const failed = useRef(0);
   const failFirst = useRef(!!p.sim?.failFirstSend);
+  const readyRef = useRef(false);
+  const played = useRef(new Set<string>());
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
-  const histRef = useRef(history);
-  histRef.current = history;
-  const histEl = useRef<HTMLDivElement>(null);
   const api: ChatApi = world.api;
   const later = (f: () => void, ms: number) => { timers.current.push(window.setTimeout(f, ms)); };
 
@@ -177,47 +195,100 @@ export function MoonChatView(p: MoonChatViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.autoCutover, p.phase]);
 
-  // ---- the friend's lines: a queue, one message at a time (long ones as chunks at the voice's pace)
-  const play = useCallback((m: ChatMessage) => {
+  // ---- the friend's lines: a queue, one message at a time, and inside a message STRICTLY one display line at a time (lib/moonchat/reveal):
+  // the next line starts only after the previous one has finished appearing plus a short gap. A tap on the text skips: the first completes the line
+  // being revealed at once, the second flushes the rest of the queue.
+  const rv = useRef<{ ek: string; pending: Chunk[]; timer: number | null; curKey: string | null; taps: number; done: () => void; step: () => void } | null>(null);
+  const cplRef = useRef(14);
+  const calmRef = useRef(false);
+  const compactRef = useRef(false);
+  const addEntryText = useCallback((m: ChatMessage, instant: boolean) => {
+    const text = m.text ?? '';
+    const lines = splitDisplayLines(text, cplRef.current);
+    const sender = m.senderId ?? friendId;
+    const whole = renderPlan({ text, speaker: { id: sender }, meta: m.meta, chunkMax: cplRef.current });
+    const end = calmRef.current ? lines.length * (CALM_LINE_S + LINE_GAP_S) : messageEnd(lines);
+    setCur({ key: `${m.id}.${Date.now()}`, plan: { ...whole, seconds: instant ? Math.min(whole.seconds, 1) : Math.max(whole.seconds, end) } });
+    const chunks: Chunk[] = lines.map((c, i) => ({ key: `${m.id}.${i}`, instant, plan: renderPlan({ text: c, speaker: { id: sender }, meta: { v: 1, mood: whole.mood, slot: whole.expr } }) }));
+    return { ek: `${m.id}.t`, chunks };
+  }, [friendId]);
+  const play = useCallback((m: ChatMessage, done: () => void) => {
     const src = imgOf(m);
     if (m.kind === 'image' && src) {
-      setLines((c) => [...c, { key: `${m.id}.i`, side: 'them' as const, kind: 'image' as const, src, delay: 0 }].slice(-14));
-      return 1.4;
+      setEntries((c) => [...c, { key: `${m.id}.i`, side: 'them' as const, kind: 'image' as const, chunks: [], src }].slice(-80));
+      later(done, 1850);
+      return;
     }
-    if (!m.text) return 0.2;
-    const whole = renderPlan({ text: m.text, speaker: { id: m.senderId ?? friendId }, meta: m.meta });
-    setCur({ key: `${m.id}.${Date.now()}`, plan: whole });
-    const chunks = chunkText(m.text, compactRef.current ? 30 : 44);
-    let at = 0;
-    chunks.forEach((c, i) => {
-      const plan = renderPlan({ text: c, speaker: { id: m.senderId ?? friendId }, meta: { v: 1, mood: whole.mood, slot: whole.expr } });
-      const add = () => setLines((cl) => [...cl, { key: `${m.id}.${i}`, side: 'them' as const, kind: 'text' as const, plan, delay: 0 }].slice(-14));
-      if (i === 0) add(); else later(add, at * 1000);
-      at += speakSeconds(c) + 0.15;
-    });
-    return Math.max(whole.seconds, at);
-  }, [friendId]);
-  const compactRef = useRef(false);
+    if (!m.text) { later(done, 650); return; }
+    const { ek, chunks } = addEntryText(m, false);
+    const r = { ek, pending: chunks.slice(1), timer: null as number | null, curKey: null as string | null, taps: 0, done, step: () => step() };
+    rv.current = r;
+    const dur = (c: Chunk) => (calmRef.current ? CALM_LINE_S : speakSeconds(c.plan.text));
+    const show = (c: Chunk, first: boolean) => {
+      r.curKey = c.key;
+      if (first) setEntries((cl) => [...cl, { key: ek, side: 'them' as const, kind: 'text' as const, chunks: [c] }].slice(-80));
+      else setEntries((cl) => cl.map((e) => (e.key === ek ? { ...e, chunks: [...e.chunks, c] } : e)));
+      // the next line (or the end of the message) waits for THIS line to finish appearing, plus a short natural gap
+      r.timer = window.setTimeout(step, (dur(c) + (r.pending.length ? LINE_GAP_S : 0.45)) * 1000);
+      timers.current.push(r.timer);
+    };
+    function step() {
+      r.timer = null;
+      const next = r.pending.shift();
+      if (next) show(next, false);
+      else { if (rv.current === r) rv.current = null; done(); }
+    }
+    show(chunks[0], true);
+  }, [addEntryText]);
+  const skipReveal = useCallback(() => {
+    const r = rv.current;
+    if (!r) return;
+    r.taps++;
+    if (r.timer) { clearTimeout(r.timer); r.timer = null; }
+    if (r.taps === 1) {
+      // the first tap: the line being revealed completes at once; the next line follows after the short gap
+      const cur = r.curKey;
+      setEntries((cl) => cl.map((e) => (e.key === r.ek ? { ...e, chunks: e.chunks.map((c) => (c.key === cur ? { ...c, instant: true } : c)) } : e)));
+      r.timer = window.setTimeout(r.step, LINE_GAP_S * 1000);
+      timers.current.push(r.timer as number);
+      return;
+    }
+    // the second tap: the rest of this message and everything queued behind it appears at once
+    const rest = r.pending.splice(0);
+    setEntries((cl) => cl.map((e) => (e.key === r.ek ? { ...e, chunks: [...e.chunks.map((c) => ({ ...c, instant: true })), ...rest.map((c) => ({ ...c, instant: true }))] } : e)));
+    if (rv.current === r) rv.current = null;
+    const queued = inbox.current.splice(0);
+    for (const q of queued) {
+      const src = imgOf(q);
+      if (q.kind === 'image' && src) setEntries((c) => [...c, { key: `${q.id}.i`, side: 'them' as const, kind: 'image' as const, chunks: [], src, instant: true }]);
+      else if (q.text) { const { ek, chunks } = addEntryText(q, true); setEntries((c) => [...c, { key: ek, side: 'them' as const, kind: 'text' as const, chunks, instant: true }]); }
+    }
+    setUnread(0);
+    r.done();
+  }, [addEntryText]);
   const pump = useCallback(() => {
     if (busy.current || phaseRef.current === 'approach' || phaseRef.current === 'cutover') return;
-    const m = inbox.current.shift();
-    if (!m) return;
+    let m = inbox.current.shift();
+    // the exact same message is never shown twice (a message id is played once)
+    while (m && played.current.has(m.id)) m = inbox.current.shift();
+    if (!m) { setUnread(inbox.current.length); return; }
+    played.current.add(m.id);
     busy.current = true;
     if (!p.phase) setInner('speaking');
     p.onPhase?.('speaking');
-    if (histRef.current) setNewWhileReading((n) => n + 1);
     setUnread(inbox.current.length);
-    const secs = play(m);
-    later(() => { busy.current = false; if (!inbox.current.length && !p.phase) setInner('idle'); pump(); }, secs * 1000 + 450);
+    play(m, () => { busy.current = false; if (!inbox.current.length && !p.phase) setInner('idle'); pump(); });
   }, [play, p]);
   useEffect(() => { pump(); }, [phase, pump]);
 
   useEffect(() => {
     let live = true;
     seen.current = new Set();
+    played.current = new Set();
+    readyRef.current = false;
     timers.current.forEach(clearTimeout); timers.current = [];
     inbox.current = []; busy.current = false;
-    setLines([]); setCur(null); setMsgs([]); setLoaded(false); setHistory(false); setNewWhileReading(0);
+    setEntries([]); setCur(null); setMsgs([]); setLoaded(false); setUnseen(0);
     void (async () => {
       try {
         const th = await api.openDm(friendId);
@@ -227,17 +298,29 @@ export function MoonChatView(p: MoonChatViewProps) {
         for (let i = 0; i < (p.unread ?? 0); i++) await them.send(th.id, { kind: 'text', text: ['ねえねえ！', 'きいてる？', 'あとでおしえてね！'][i % 3] });
         if (p.firstImage) await them.send(th.id, { kind: 'image', mediaId: 'local', meta: { img: p.firstImage }, text: '' }).catch(() => null);
         const first = p.firstLine ?? (p.unread || p.firstImage ? '' : OPENING);
-        if (first) later(() => { void them.send(th.id, { kind: 'text', text: first, meta: p.firstMeta && first === p.firstLine ? p.firstMeta : metaOf(renderPlan({ text: first, speaker: { id: friendId } })) }); }, p.autoCutover ? p.autoCutover + 900 : 500);
+        if (first) later(() => { void them.send(th.id, { kind: 'text', text: first, meta: p.firstMeta && first === p.firstLine ? p.firstMeta : metaOf(renderPlan({ text: first, speaker: { id: friendId } })) }, `open.${friendId}`).catch(() => null); }, p.autoCutover ? p.autoCutover + 900 : 500);
         const page = await api.messages(th.id, { limit: 60 });
         if (!live) return;
         const t2 = await api.thread(th.id);
         setMsgs(page.items);
         lastSeq.current = undefined; // the poll below delivers everything after what was read before opening (unread ones play)
         const readUpTo = t2.lastReadSeq;
-        page.items.forEach((m) => { if (m.senderId === ME || (readUpTo != null && Number(m.seq) <= Number(readUpTo)) || !t2.unread) seen.current.add(m.id); else inbox.current.push(m); });
+        const hist: Entry[] = [];
+        page.items.forEach((m) => {
+          if (m.senderId === ME || (readUpTo != null && Number(m.seq) <= Number(readUpTo)) || !t2.unread) {
+            seen.current.add(m.id);
+            // what was said before you opened the chat is already on the timeline (no reveal)
+            const src = imgOf(m);
+            if (m.deleted) return;
+            if (m.kind === 'image' && src) hist.push({ key: `${m.id}.h`, side: m.senderId === ME ? 'me' : 'them', kind: 'image', chunks: [], src, instant: true });
+            else if (m.text) hist.push({ key: `${m.id}.h`, side: m.senderId === ME ? 'me' : 'them', kind: 'text', chunks: [{ key: `${m.id}.h0`, plan: renderPlan({ text: m.text, speaker: { id: m.senderId ?? '' }, meta: m.meta }) }], instant: true });
+          } else { seen.current.add(m.id); inbox.current.push(m); }
+        });
+        if (hist.length) setEntries((c) => [...hist, ...c]);
         lastSeq.current = page.items[page.items.length - 1]?.seq;
         setUnread(inbox.current.length);
         setLoaded(true);
+        readyRef.current = true;
         pump();
         void api.markRead(th.id);
       } catch {
@@ -254,6 +337,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     const iv = setInterval(async () => {
       try {
         if (p.sim?.offline) throw new Error('offline');
+        if (!readyRef.current) return;
         const r = await api.pollMessages(threadId, { after: lastSeq.current, etag: etag.current });
         failed.current = 0;
         setNetDown(false);
@@ -296,7 +380,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     const isImg = 'img' in o;
     const plan = !isImg ? renderPlan({ text: o.text, speaker: { id: ME } }) : null;
     const meta = !isImg && plan ? metaOf(plan, o.slot, o.marks) : { v: 1, mood: 'calm', img: (o as { img: string }).img };
-    setLines((c) => [...c.filter((l) => l.key !== key), { key, side: 'me' as const, kind: isImg ? 'image' as const : 'text' as const, plan: plan ?? undefined, src: isImg ? (o as { img: string }).img : undefined, delay: 0, status: 'sending' as const, text: plan?.text, slot: isImg ? 'neutral' : (o as { slot: string }).slot, marks: isImg ? undefined : (o as { marks?: Mark[] }).marks }].slice(-14));
+    setEntries((c) => [...c.filter((l) => l.key !== key), { key, side: 'me' as const, kind: isImg ? 'image' as const : 'text' as const, chunks: plan ? [{ key: `${key}.0`, plan }] : [], src: isImg ? (o as { img: string }).img : undefined, status: 'sending' as const, text: plan?.text, slot: isImg ? 'neutral' : (o as { slot: string }).slot, marks: isImg ? undefined : (o as { marks?: Mark[] }).marks }].slice(-80));
     try {
       if (p.sim?.offline || netDown || (typeof navigator !== 'undefined' && navigator.onLine === false)) throw new Error('offline');
       if (failFirst.current) { failFirst.current = false; throw new Error('send failed'); }
@@ -305,8 +389,8 @@ export function MoonChatView(p: MoonChatViewProps) {
       lastSeq.current = r.message.seq;
       setMsgs((c) => (c.some((m) => m.id === r.message.id) ? c : [...c, r.message]));
       // the undo window: for about 3 seconds the sent line can be pulled back and edited
-      setLines((c) => c.map((l) => (l.key === key ? { ...l, status: 'sent' as const, msgId: r.message.id, undo: !isImg } : l)));
-      if (!isImg) later(() => setLines((c) => c.map((l) => (l.key === key ? { ...l, undo: false } : l))), UNDO_MS);
+      setEntries((c) => c.map((l) => (l.key === key ? { ...l, status: 'sent' as const, msgId: r.message.id, undo: !isImg } : l)));
+      if (!isImg) later(() => setEntries((c) => c.map((l) => (l.key === key ? { ...l, undo: false } : l))), UNDO_MS);
       const answer = isImg ? 'わあ、いい絵だね！' : replyTo((o as { text: string }).text);
       // lab: a friend with that motion sticker answers with it (so the receiving side can be seen)
       const echo = !isImg && p.stickers?.slots.find((sl) => sl.id === (o as { slot: string }).slot && sl.kind === 'motion') ? (o as { slot: string }).slot : undefined;
@@ -314,22 +398,22 @@ export function MoonChatView(p: MoonChatViewProps) {
       replyTimers.current.set(key, rt);
       timers.current.push(rt);
     } catch {
-      setLines((c) => c.map((l) => (l.key === key ? { ...l, status: 'failed' as const } : l)));
+      setEntries((c) => c.map((l) => (l.key === key ? { ...l, status: 'failed' as const } : l)));
     }
   };
   /** pull a just-sent line back: the message is deleted, the words return to the keyboard to edit */
-  const retract = async (l: Line) => {
+  const retract = async (l: Entry) => {
     if (!threadId || !l.msgId || !l.text) return;
     const rt = replyTimers.current.get(l.key);
     if (rt) { clearTimeout(rt); replyTimers.current.delete(l.key); }
     try { await api.deleteMessage(threadId, l.msgId); } catch { /* the line is removed here anyway */ }
     setMsgs((c) => c.filter((m) => m.id !== l.msgId));
-    setLines((c) => c.filter((m) => m.key !== l.key));
+    setEntries((c) => c.filter((m) => m.key !== l.key));
     setText(l.text);
     setKb(true);
     requestAnimationFrame(() => inputRef.current?.focus());
   };
-  const retry = (l: Line) => { if (l.kind === 'text' && l.text) void deliver({ text: l.text, slot: l.slot ?? 'neutral', marks: l.marks }, l.key); else if (l.src) void deliver({ img: l.src }, l.key); };
+  const retry = (l: Entry) => { if (l.kind === 'text' && l.text) void deliver({ text: l.text, slot: l.slot ?? 'neutral', marks: l.marks }, l.key); else if (l.src) void deliver({ img: l.src }, l.key); };
 
   /** what a finished message carries: by the sticker setting */
   const stickerFor = (t: string, base: string, marks: Mark[]): { slot: string; marks: Mark[] } => {
@@ -418,38 +502,58 @@ export function MoonChatView(p: MoonChatViewProps) {
   }, []);
   useEffect(() => () => { dict.current?.cancel(); }, []);
 
-  // ---- layout
-  const compact = size.w < 760;
-  compactRef.current = compact;
-  const small = size.h < 640;
-  const figH = compact ? Math.min(size.h * (small ? 0.4 : 0.42), 400) : size.h * 0.9;
-  const figW = (figH * 512) / 768;
-  const figLeft = compact ? (size.w - figW) / 2 : size.w * 0.1;
-  const base = compact ? (small ? 20 : 24) : 36;
-  const textLeft = compact ? 18 : figLeft + figW + 24;
-  const textW = compact ? size.w - 36 : Math.max(260, size.w - textLeft - 30);
+  // ---- layout: the figure stands on the floor line, the timeline of lines is in the upper part of the screen
   const bottomUi = composerMetrics(layout, size.w, size.h, kb, mode, segments.length > 0).bottom;
+  const G = groundLayout({ w: size.w, h: size.h, bottomUi, feet: p.feet });
+  const feetFrac = useFeetFrac(resolveSticker(p.stickers, 'neutral')?.still.url ?? `/lab/chibi2d/${friendId}.webp`);
+  // the picture has a transparent margin under the boots: shift it so the FEET (the last opaque row) stand exactly on the floor line
+  const { compact, small, figH, figW, figLeft, text: T, base, floorY } = G;
+  const figTop = floorY - figH * feetFrac;
+  compactRef.current = compact;
+  cplRef.current = charsPerLine(T.width, base * 0.9);
+  calmRef.current = calm;
+  const myBase = compact ? 20 : 26;
   const from = p.enterFrom;
   const hidden = phase === 'approach';
   const cut = phase === 'cutover';
   const figStyle = !entered && from ? { transform: `translate(${from.x * size.w}px, ${from.y * size.h}px) scale(${from.scale})`, opacity: 0 } : hidden ? { transform: 'scale(1.1)', opacity: 0 } : { transform: 'none', opacity: 1 };
   const name = NAMES[friendId] ?? '';
-  const mine = lines.filter((l) => l.side === 'me').slice(-3).reverse();
-  const them = lines.filter((l) => l.side === 'them').slice(-5).reverse();
-  const hOf = (l: Line, b: number, w: number) => (l.kind === 'image' ? (compact ? 120 : 170) + 16 : Math.max(1, Math.ceil(([...(l.plan?.text ?? '')].length * b * 1.05) / w)) * b * 1.55 + 14);
-  const stack = (arr: Line[], b: number, w: number, fade: number[]) => {
-    let off = 0;
-    return arr.map((l, i) => { const y = off; off += hOf(l, b, w); return { l, y, o: fade[i] ?? 0 }; });
+  const empty = loaded && entries.length === 0 && !hidden && !cut && !talking;
+  const shown = displayOrder(entries, order);
+  // a new line scrolls into view when you are at the newest edge; otherwise a "jump to newest" button counts the new ones
+  const onList = () => {
+    const el = listEl.current;
+    if (!el) return;
+    const at = atNewest(el, order);
+    pinnedRef.current = at;
+    setPinned(at);
+    if (at) setUnseen(0);
   };
-  const zoneBottom = compact ? Math.min(size.h - bottomUi - 90, size.h * (small ? 0.8 : 0.76)) : Math.min(size.h * 0.62, size.h - bottomUi - 64);
-  const myBase = compact ? 20 : 26;
-  const myW = compact ? size.w * 0.7 : Math.min(textW, 420);
-  const empty = loaded && msgs.length === 0 && lines.length === 0 && !hidden && !cut && !talking;
-
-  const openHistory = () => { if (!histRef.current) { setHistory(true); setNewWhileReading(0); requestAnimationFrame(() => { const el = histEl.current; if (el) el.scrollTop = el.scrollHeight; }); } };
-  const closeHistory = () => { setHistory(false); setNewWhileReading(0); };
-  const drag = useRef<{ y: number } | null>(null);
-  const histMsgs = msgs.filter((m) => (m.text || imgOf(m)) && !m.deleted);
+  const lastKey = entries[entries.length - 1]?.key;
+  const nEntries = entries.length;
+  const prevN = useRef(0);
+  const nChunks = entries.reduce((a, e) => a + e.chunks.length, 0);
+  useEffect(() => {
+    const el = listEl.current;
+    // a line added to the newest message (a long message arriving line by line) keeps the newest edge in view too
+    if (el && nChunks >= 0 && pinnedRef.current) el.scrollTop = newestScrollTop(el, order);
+    if (el && nEntries > prevN.current) {
+      if (pinnedRef.current) el.scrollTop = newestScrollTop(el, order);
+      else setUnseen((u) => u + (nEntries - prevN.current));
+    }
+    prevN.current = nEntries;
+  }, [nEntries, nChunks, lastKey, order, liveText]);
+  useEffect(() => { const el = listEl.current; if (el && pinnedRef.current) el.scrollTop = newestScrollTop(el, order); }, [order, size.w, size.h, loaded]);
+  // the content grows while a line is revealed or a picture loads: when you are at the newest edge, stay there (layout size only: the entry animations' transforms do not count)
+  useEffect(() => {
+    const c = contentEl.current;
+    if (!c || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => { const el = listEl.current; if (el && pinnedRef.current) el.scrollTop = newestScrollTop(el, order); });
+    ro.observe(c);
+    return () => ro.disconnect();
+  }, [order, loaded]);
+  const jump = () => { const el = listEl.current; if (el) el.scrollTo({ top: newestScrollTop(el, order), behavior: calm ? 'auto' : 'smooth' }); setUnseen(0); };
+  const edge = order === 'top' ? 'linear-gradient(#000 calc(100% - 56px), transparent)' : 'linear-gradient(transparent, #000 56px)';
 
   return (
     <div ref={box} onPointerDownCapture={() => { if (motionOn) setSkipN((n) => n + 1); }} data-moonchat data-motion={motionOn ? 1 : 0} data-phase={phase} data-friend={friendId} data-mood={cur?.plan.mood ?? 'none'} data-net={netDown ? 'down' : 'up'} style={{ position: 'absolute', inset: 0, overflow: 'hidden', fontFamily: FONT, color: CREAM, background: 'transparent' }}>
@@ -459,65 +563,46 @@ export function MoonChatView(p: MoonChatViewProps) {
 
       {netDown && <div data-offline role="status" style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', background: '#1d1633ee', border: `2px solid ${CREAM}66`, borderRadius: 999, padding: '4px 14px', fontSize: 13, zIndex: 8 }}>つながっていません</div>}
 
-      {/* the speaker, frontal and big */}
-      <div data-tap-figure onClick={() => { if (history) closeHistory(); else if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ position: 'absolute', left: figLeft, bottom: compact ? size.h - figH - (small ? 44 : 70) : size.h * 0.01, width: figW, height: figH, transition: `transform ${cut ? CUTOVER_MS : 650}ms cubic-bezier(.2,.9,.25,1), opacity ${cut ? CUTOVER_MS : 300}ms ease`, transformOrigin: '50% 60%', cursor: 'pointer', ...figStyle }}>
-        <div aria-hidden style={{ position: 'absolute', left: '14%', right: '14%', bottom: -figH * 0.01, height: figH * 0.045, borderRadius: '50%', background: '#0b0820', opacity: 0.35 }} />
+      {/* the speaker STANDS on the floor line: the picture's bottom is the feet, a flat soft shadow under them */}
+      <div data-tap-figure data-floor={Math.round(floorY)} onClick={() => { if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ position: 'absolute', left: figLeft, top: figTop, width: figW, height: figH, transition: `transform ${cut ? CUTOVER_MS : 650}ms cubic-bezier(.2,.9,.25,1), opacity ${cut ? CUTOVER_MS : 300}ms ease`, transformOrigin: '50% 100%', cursor: 'pointer', ...figStyle }}>
+        <div aria-hidden data-ground-shadow style={{ position: 'absolute', left: '14%', right: '14%', bottom: (1 - feetFrac) * figH - figH * 0.03, height: figH * 0.06, borderRadius: '50%', background: '#0b0820', opacity: 0.42 }} />
         <FlatFigure id={friendId} h={figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} />
         {cut && !calm && <CutDabs />}
       </div>
 
-      {/* the friend's lines, floating (pull the layer to read the history) */}
-      <div data-floating onWheel={(e) => { if (e.deltaY !== 0) openHistory(); }} onPointerDown={(e) => { drag.current = { y: e.clientY }; }} onPointerMove={(e) => { if (drag.current && Math.abs(e.clientY - drag.current.y) > 34) { drag.current = null; openHistory(); } }} onPointerUp={() => { drag.current = null; }} style={{ position: 'absolute', left: textLeft, width: textW, top: 0, bottom: size.h - zoneBottom, touchAction: 'none', opacity: history ? 0 : 1, transition: 'opacity 250ms', pointerEvents: history ? 'none' : 'auto' }}>
-        {stack(them, base, textW, [1, 0.7, 0.45, 0.25, 0.1]).map(({ l, y, o }) => {
-          const long = (l.plan?.text.length ?? 0) > 22;
-          const b = long ? base * 0.9 : base;
+      {/* ONE vertical chronological timeline in the upper part of the screen (the dark sky): oldest at the top, newest at the bottom (auto-scrolls; scroll up for the past); your lines right, the friend's left; no bubbles; the top edge fades */}
+      <div data-timeline data-order={order} ref={listEl} onScroll={onList} onClick={skipReveal} style={{ position: 'absolute', left: T.left, top: T.top, width: T.width, height: T.height, overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : '56px 4px 6px', display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: hidden || cut ? 0 : 1, transition: 'opacity 300ms', zIndex: 3, overscrollBehavior: 'contain' }}>
+        <div ref={contentEl} data-timeline-content style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', justifyContent: order === 'bottom' ? 'flex-end' : 'flex-start' }}>
+        {order === 'top' && talking && liveText && <TimelineRow live side="me" compact={compact} base={myBase}><TypeLine plan={renderPlan({ text: liveText, speaker: { id: ME } })} base={myBase} calm instant tone="me" /></TimelineRow>}
+        {order === 'top' && talking && !liveText && <div data-live style={{ fontSize: 18, padding: '6px 0', textAlign: 'right', WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</div>}
+        {empty && <div data-empty style={{ fontSize: compact ? 18 : 24, opacity: 0.85, padding: '6px 0', WebkitTextStroke: `0.28em ${NIGHT}`, paintOrder: 'stroke fill', textShadow: `0 0.07em 0 ${NIGHT}` }}>はなしかけてみよう</div>}
+        {shown.map((e) => {
+          const mineE = e.side === 'me';
+          const b = mineE ? myBase : base;
           return (
-            <div key={l.key} data-line={l.plan?.mood ?? 'image'} data-age={them.indexOf(l)} style={{ position: 'absolute', left: 0, bottom: 0, width: '100%', transform: `translateY(${-y}px)`, opacity: hidden || cut ? 0 : o, transition: 'transform 800ms cubic-bezier(.3,.8,.3,1), opacity 800ms ease' }}>
-              {l.kind === 'image' && l.src ? <FloatPic src={l.src} h={compact ? 120 : 170} tilt={-2.5} /> : l.plan && <TypeLine plan={l.plan} base={b} calm={calm || o < 1} delay={l.delay} />}
-            </div>
+            <TimelineRow key={e.key} side={e.side} compact={compact} base={b} status={e.status} dataKey={e.key}>
+              {e.status === 'failed' && <button data-retry onClick={() => retry(e)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flex: 'none', background: 'none', border: 'none', cursor: 'pointer', color: CREAM, fontFamily: FONT, padding: 0, minHeight: 44 }}><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#e8573d" stroke={NIGHT} strokeWidth="2" /><path d="M13 6 L13 15" stroke="#fff" strokeWidth="3" strokeLinecap="round" /><circle cx="13" cy="19.5" r="1.8" fill="#fff" /></svg><span style={{ fontSize: 13, WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>もういちど</span></button>}
+              {e.kind === 'image' && e.src ? <FloatPic src={e.src} h={compact ? 100 : 140} tilt={mineE ? 1.5 : -1.5} /> : (
+                <div style={{ minWidth: 0, opacity: e.status === 'sending' ? 0.7 : 1 }}>
+                  {e.chunks.map((c) => <div key={c.key}><TypeLine plan={c.plan} base={(c.plan.text.length > 22 && !mineE ? base * 0.9 : b)} calm={calm || mineE} atOnce={calm} instant={e.instant || c.instant} tone={mineE ? 'me' : 'them'} /></div>)}
+                </div>
+              )}
+              {e.undo && <button data-undo onClick={() => void retract(e)} style={{ flex: 'none', minHeight: 44, padding: '0 14px', borderRadius: 999, border: `2px solid ${CREAM}`, background: '#1d1633ee', color: CREAM, fontFamily: FONT, fontSize: 14, cursor: 'pointer' }}>なおす</button>}
+            </TimelineRow>
           );
         })}
-        {empty && <div data-empty style={{ position: 'absolute', left: 0, bottom: 0, fontSize: compact ? 18 : 24, opacity: 0.85, WebkitTextStroke: `0.28em ${NIGHT}`, paintOrder: 'stroke fill', textShadow: `0 0.07em 0 ${NIGHT}` }}>はなしかけてみよう</div>}
-        {them.length > 0 && !history && <button aria-label="むかしのことば" data-history-handle onClick={openHistory} style={{ position: 'absolute', right: 0, top: Math.max(0, zoneBottom * 0.12), width: 34, height: 34, borderRadius: '50%', border: `2px solid ${CREAM}66`, background: '#1d163388', cursor: 'pointer', padding: 0, display: 'grid', placeItems: 'center' }}><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 9 L7 4 L12 9" fill="none" stroke={CREAM} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
+        {order === 'bottom' && talking && liveText && <TimelineRow live side="me" compact={compact} base={myBase}><TypeLine plan={renderPlan({ text: liveText, speaker: { id: ME } })} base={myBase} calm instant tone="me" /></TimelineRow>}
+        {order === 'bottom' && talking && !liveText && <div data-live style={{ fontSize: 18, padding: '6px 0', textAlign: 'right', WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</div>}
+        </div>
       </div>
-
-      {/* the whole history (pulled up): scrolls; older lines reopen */}
-      {history && (
-        <div data-history ref={histEl} style={{ display: 'flex', flexDirection: 'column', position: 'absolute', left: textLeft, width: textW, top: 56, bottom: bottomUi + 90, overflowY: 'auto', padding: '30px 4px 6px', maskImage: 'linear-gradient(transparent 0, #000 36px)', WebkitMaskImage: 'linear-gradient(transparent 0, #000 36px)', zIndex: 4 }}>
-          <div style={{ flex: 1 }} />
-          {histMsgs.map((m) => {
-            const isMe = m.senderId === ME;
-            const src = imgOf(m);
-            return (
-              <div key={m.id} data-hmsg={isMe ? 'me' : 'them'} style={{ display: 'flex', justifyContent: isMe ? 'flex-end' : 'flex-start', margin: '8px 0', textAlign: isMe ? 'right' : 'left' }}>
-                {m.kind === 'image' && src ? <FloatPic src={src} h={compact ? 90 : 120} tilt={isMe ? 2 : -2} /> : m.text ? <TypeLine plan={renderPlan({ text: m.text, speaker: { id: m.senderId ?? '' }, meta: m.meta })} base={compact ? 17 : 22} calm instant tone={isMe ? 'me' : 'them'} /> : null}
-              </div>
-            );
-          })}
-        </div>
-      )}
-      {history && <button data-history-close aria-label="おりる" onClick={closeHistory} style={{ position: 'absolute', left: textLeft + textW - 40, top: 16, width: 38, height: 38, borderRadius: '50%', border: `2px solid ${CREAM}88`, background: '#1d1633cc', cursor: 'pointer', padding: 0, display: 'grid', placeItems: 'center', zIndex: 6 }}><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" fill="none" stroke={CREAM} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
-      {history && newWhileReading > 0 && <div data-newbadge style={{ position: 'absolute', left: textLeft, top: 20, background: '#e8573d', borderRadius: 999, padding: '2px 12px', fontSize: 13, zIndex: 6 }}>あたらしい {newWhileReading}</div>}
-
-      {/* your own lines, lower on the other side */}
-      {!history && (
-        <div style={{ position: 'absolute', right: compact ? 18 : 26, width: myW, bottom: bottomUi + (compact ? 10 : 18), height: 0, pointerEvents: 'none' }}>
-          {stack(mine, myBase, myW, [0.95, 0.45, 0.2]).map(({ l, y, o }) => (
-            <div key={l.key} data-line-me data-status={l.status} onClick={l.status === 'failed' ? () => retry(l) : undefined} style={{ position: 'absolute', right: 0, bottom: 0, maxWidth: '100%', transform: `translateY(${-y}px)`, opacity: l.status === 'failed' ? 0.9 : o, textAlign: 'right', transition: 'transform 800ms cubic-bezier(.3,.8,.3,1), opacity 800ms ease', pointerEvents: l.status === 'failed' || l.undo ? 'auto' : 'none', cursor: l.status === 'failed' ? 'pointer' : undefined, display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'flex-end' }}>
-              {l.status === 'failed' && <span data-retry style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flex: 'none' }}><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#e8573d" stroke={NIGHT} strokeWidth="2" /><path d="M13 6 L13 15" stroke="#fff" strokeWidth="3" strokeLinecap="round" /><circle cx="13" cy="19.5" r="1.8" fill="#fff" /></svg><span style={{ fontSize: 13, WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>もういちど</span></span>}
-              {l.undo && <button data-undo onClick={() => void retract(l)} style={{ flex: 'none', minHeight: 44, padding: '0 14px', borderRadius: 999, border: `2px solid ${CREAM}`, background: '#1d1633ee', color: CREAM, fontFamily: FONT, fontSize: 14, cursor: 'pointer', pointerEvents: 'auto' }}>なおす</button>}
-              <div style={{ display: 'inline-block', opacity: l.status === 'sending' ? 0.7 : 1 }}>{l.kind === 'image' && l.src ? <FloatPic src={l.src} h={compact ? 90 : 120} tilt={2.5} /> : l.plan && <TypeLine plan={l.plan} base={myBase} calm tone="me" />}</div>
-            </div>
-          ))}
-        </div>
+      {!pinned && (
+        <button data-jump aria-label="いちばん あたらしい ところへ" onClick={jump} style={{ position: 'absolute', left: T.left + T.width - 52, top: order === 'top' ? T.top + 4 : T.top + T.height - 52, width: 48, height: 48, borderRadius: '50%', border: `2px solid ${CREAM}aa`, background: '#1d1633ee', cursor: 'pointer', padding: 0, display: 'grid', placeItems: 'center', zIndex: 6 }}>
+          <svg width="18" height="18" viewBox="0 0 14 14" style={{ transform: order === 'top' ? undefined : 'rotate(180deg)' }}><path d="M2 9 L7 4 L12 9" fill="none" stroke={CREAM} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          {unseen > 0 && <span data-unseen style={{ position: 'absolute', right: -10, top: -10, display: 'inline-flex' }}><UnreadBadge n={unseen} kind={p.badge ?? 'dab'} size={22} /></span>}
+        </button>
       )}
 
       {/* the live words while you talk, and the notices */}
-      {talking && (
-        <div data-live style={{ position: 'absolute', right: compact ? 18 : 26, width: myW, bottom: bottomUi + 76, textAlign: 'right', pointerEvents: 'none', zIndex: 3 }}>
-          {liveText ? <div style={{ display: 'inline-block' }}><TypeLine plan={renderPlan({ text: liveText, speaker: { id: ME } })} base={myBase} calm instant tone="me" /></div> : <span style={{ fontSize: 18, WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</span>}
-        </div>
-      )}
       {notice && (
         <div data-notice role="status" style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: bottomUi + 14, maxWidth: Math.min(size.w - 24, 420), background: '#1d1633f2', border: `2px solid ${CREAM}77`, borderRadius: 16, padding: '8px 14px', fontSize: 14, lineHeight: 1.45, zIndex: 9, display: 'flex', gap: 10, alignItems: 'center' }}>
           <span>{notice.text}</span>
@@ -557,13 +642,14 @@ export function MoonChatView(p: MoonChatViewProps) {
         micBlocked={micBlocked}
         onBlocked={() => { if (micBlocked) showNotice(micDead ? 'denied' : 'unsupported'); else { setHint(true); later(() => setHint(false), 3500); } }}
         hint={hint}
+        arcFrame={p.arcFrame}
         calm={calm}
         onPicToggle={() => setTray((v) => !v)}
       >
         {[...text].length > MAX_TEXT * 0.9 && <span data-count style={{ position: 'absolute', right: 80, bottom: bottomUi + 4, fontSize: 11, opacity: 0.8 }}>{MAX_TEXT - [...text].length}</span>}
       </Composer>
 
-      <b style={{ position: 'absolute', left: figLeft + figW / 2, transform: 'translateX(-50%)', top: 16, fontSize: 16, pointerEvents: 'none', color: CREAM, WebkitTextStroke: `4px ${NIGHT}`, paintOrder: 'stroke fill', display: 'flex', gap: 6, alignItems: 'center' }}>{name}{unread > 0 && <span data-unread={unread} style={{ background: '#e8573d', borderRadius: 999, padding: '0 8px', fontSize: 12, WebkitTextStroke: '0', lineHeight: '18px' }}>{unread}</span>}</b>
+      <b style={{ position: 'absolute', left: figLeft + figW / 2, transform: 'translateX(-50%)', top: Math.max(8, figTop - 30), fontSize: 16, pointerEvents: 'none', color: CREAM, WebkitTextStroke: `4px ${NIGHT}`, paintOrder: 'stroke fill', display: 'flex', gap: 6, alignItems: 'center' }}>{name}{unread > 0 && <span data-unread={unread} style={{ WebkitTextStroke: '0', display: 'inline-flex' }}><UnreadBadge n={unread} kind={p.badge ?? 'dab'} size={26} /></span>}</b>
 
       {(p.chrome ?? !compact) && (
         <div data-lab-chrome style={{ position: 'absolute', right: 10, top: 8, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: compact ? '70%' : '56%', zIndex: 6, fontSize: 12 }}>
@@ -579,7 +665,20 @@ export function MoonChatView(p: MoonChatViewProps) {
   );
 }
 
-/** a picture sent in the chat, floating beside the figure (flat cream edge, a little tilt; no frame plate) */
+/** one row of the timeline: your own lines carry a small soft marker and a different soft colour (TypeLine tone 'me'); the friend's are in the main light colour */
+function TimelineRow({ side, compact, base, status, dataKey, live, children }: { side: 'them' | 'me'; compact: boolean; base: number; status?: string; dataKey?: string; live?: boolean; children: React.ReactNode }) {
+  const me = side === 'me';
+  return (
+    <div data-entry={dataKey} data-side={side} data-status={status} data-live={live ? 1 : undefined} style={{ display: 'flex', justifyContent: me ? 'flex-end' : 'flex-start', margin: compact ? '0 0 10px' : '0 0 14px', flex: 'none' }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', justifyContent: me ? 'flex-end' : 'flex-start', maxWidth: me ? `${OWN_MAX * 100}%` : '100%', minWidth: 0 }}>
+        {me && <svg aria-hidden data-marker width={Math.max(10, base * 0.4)} height={Math.max(10, base * 0.4)} viewBox="0 0 10 10" style={{ flex: 'none', marginTop: base * 0.5 }}><circle cx="5" cy="5" r="3.6" fill="#b9a9f0" stroke={NIGHT} strokeWidth="1.6" /></svg>}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** a picture sent in the chat, in the timeline (flat cream edge, a little tilt; no frame plate) */
 function FloatPic({ src, h, tilt }: { src: string; h: number; tilt: number }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
