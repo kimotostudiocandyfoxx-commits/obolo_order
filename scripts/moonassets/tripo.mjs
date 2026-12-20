@@ -35,7 +35,7 @@ for (const t of TARGETS) {
   const taskUUID = randomUUID();
   try {
     const settings = { pbr: false, textureAlignment: 'original_image', faceLimit: p.face };
-    const inputs = images.length > 1 ? { images } : { image: images[0] };
+    const inputs = { images }; // Runware tripo wants inputs.images (an array, one picture is fine)
     let first;
     try { first = await api([{ taskType: '3dInference', taskUUID, model: 'tripo:v3.1@0', inputs, settings, outputType: 'URL', outputFormat: 'GLB', deliveryMethod: 'async', includeCost: true }], 120_000); }
     catch (e) {

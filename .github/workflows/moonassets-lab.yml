@@ -40,6 +40,7 @@ jobs:
             scripts/moonassets
             design/concepts/moon/refs
             design/concepts/moon/models
+            design/concepts/moon/tripo
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -58,6 +59,13 @@ jobs:
           export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
           if [ "$STAGE" = images ]; then node scripts/moonassets/images.mjs design/concepts/moon/models/round1
           else node scripts/moonassets/tripo.mjs design/concepts/moon/models/round1 design/concepts/moon/tripo; fi
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event.inputs.stage == 'tripo'
+        with:
+          name: moonassets-raw
+          path: design/concepts/moon/tripo/*.glb
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Save to the branch (webp, logs, GLB up to 8 MB)
         if: always()
         run: |
