@@ -1,0 +1,30 @@
+bfl:flux@3-image-klein | FLUX 3 Image Klein | checkpoint | flux_3_klein
+bfl:flux@3-image-klein-base | FLUX 3 Image Klein Base | checkpoint | flux_3_klein_base
+runware:flux-2-klein-4b@style-lora-training | FLUX.2 [klein] 4B Style LoRA Training | checkpoint | 
+runware:flux-2-klein-9b@style-lora-training | FLUX.2 [klein] 9B Style LoRA Training | checkpoint | 
+runware:400@6 | FLUX.2 [klein] 9B KV | checkpoint | flux2klein_9b_kv
+runware:400@5 | FLUX.2 [klein] 4B Base | checkpoint | flux2klein_base_4b
+runware:400@3 | FLUX.2 [klein] 9B Base | checkpoint | flux2klein_base_9b
+runware:400@2 | FLUX.2 [klein] 9B | checkpoint | flux2klein_9b
+runware:400@4 | FLUX.2 [klein] 4B | checkpoint | flux2klein_4b
+civitai:449856@500882 | luana carody stolz ルアナ・キャロディ・シュトルツ XL (Ten'yoku no Asklein,天翼のアスクレイン) | lora | pony
+civitai:402324@1452946 | 长安(环行旅舍)丨Changan (Guardians Of Kleins) | lora | illustrious
+civitai:552131@614410 | 露希尼 (环行旅舍) | Lucini (Guardians Of Kleins) | lora | pony
+civitai:402324@448602 | 长安(环行旅舍)丨Changan (Guardians Of Kleins) | lora | sdxl
+civitai:565840@630622 | Elroy Lucky Kleinschmidt | lora | sd1x
+civitai:565607@630359 | Elroy Lucky Kleinschmidt | lora | pony
+aiki:2702260@1 | STUDIOGHIBLI-REDMOND-FLUXKLEIN9B | lora | flux2klein_9b
+civitai:953458@1067452 | Katharina Kleinfeldt | lora | flux1d
+watisha:29@150 | klein_ns | lora | flux2klein_9b
+civitai:53125@57498 | 【Macross Frontier】Klan Klein Charecter LoRA（格蘭·葛蘭人物模組） | lora | sd1x
+myaiprojectsqqq:1@2 | FLUX Klein 9B Virtual Try-On LoRA (public) | lora | flux2klein_9b
+civitai:602869@673893 | Arche Klein/アーチェ・クライン (Tales of Phantasia) | lora | pony
+civitai:1051095@1179412 | Nina Klein (ニーナ・クライン) - Aldnoah.Zero (アルドノア・ゼロ) | lora | pony
+civitai:84054@89333 | Arche Klein LoRA (Tales of Phantasia) | lora | sd1x
+civitai:799048@893482 | Cayenne Klein (Flux) - Adult Film Actress | lora | flux1d
+civitai:1149823@1293239 | [PonyXL] Lily Klein Resident Evil Survivor | lora | pony
+webillium:pants_vto_lora@1 | VTO Pants LoRA Klein-4B | lora | flux2klein_base_4b
+myaiprojectsqqq:3@1 | Klein Anatomy Quality Fixer v1.5 | lora | flux2klein_9b
+myaiprojectsqqq:3@2 | Klein Anatomy Quality Fixer v1.5 | lora | flux2klein_9b
+webillium:dress_vto_lora@1 | VTO Dress LoRA Klein-4B | lora | flux2klein_base_4b
+civitai:91342@97352 | Arche Klein (Tales of Phantasia) | lora | sd1x

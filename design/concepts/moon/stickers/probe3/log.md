@@ -1,0 +1,4 @@
+- 2026-12-20T09:47:57 stage probe, model runware:400@6, 768x1152, cap ¥3, friends e01,e03,e07, key present
+- 2026-12-20T09:48:03 e01-happy-c.runware_400_6: ok ¥0.302 3.9 s (referenceImages)
+- 2026-12-20T09:48:07 e01-happy-c.runware_400_4: ok ¥0.171 4.1 s (referenceImages)
+- 2026-12-20T09:48:07 done: ¥0.47 for 2 pictures
