@@ -23,7 +23,7 @@ const SEEDVAR = process.env.SEEDVARIANTS !== '0';
 const POOL = Number(process.env.POOL || 4);
 const GREEN = { r: 0, g: 255, b: 0 };
 if (STAGE !== 'dry' && !KEY) throw new Error('RUNWARE_API_KEY is not set (GitHub secret only)');
-for (const d of ['raw', 'key', 'rej', 'ref', 'probe']) mkdirSync(`${OUT}/${d}`, { recursive: true });
+for (const d of ['raw', 'key', 'rej', 'ref', 'probe/raw', 'probe/key']) mkdirSync(`${OUT}/${d}`, { recursive: true });
 let spent = 0, n = 0, costSum = 0, aborted = false;
 const note = (s) => { appendFileSync(`${OUT}/log.md`, `- ${new Date().toISOString().slice(0, 19)} ${s}\n`); console.log(s); };
 const rec = (r) => appendFileSync(`${OUT}/steps.jsonl`, JSON.stringify({ at: new Date().toISOString(), ...r }) + '\n');
