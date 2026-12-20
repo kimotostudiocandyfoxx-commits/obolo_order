@@ -66,19 +66,41 @@ const results = [];
 
 const FRIENDS = (process.env.FRIENDS || 'e01,e03').split(',');
 const SETS = [
-  { id: 'talk', title: 'ふつうに話す', seq: ['orig', 't2', 't3', 't4', 't5', 'orig'], breath: 0.010, bob: 1.2 },
+  { id: 'talk', title: 'ふつうに話す', seq: ['t1', 't2', 't3', 't4', 't5', 't1'], breath: 0.010, bob: 1.2 },
   { id: 'happy-talk', title: 'うれしく話す', seq: ['h1', 'h2', 'h1', 'h3', 'h4', 'h1'], breath: 0.012, bob: 1.6 },
   { id: 'surprised-talk', title: 'おどろいて話す', seq: ['s1', 's2', 's1', 's3', 's4', 's1'], breath: 0.012, bob: 1.2, lift: { s3: 7 } },
 ];
+/** skin mask (orange hue, medium saturation, not dark): the same pixels measured on the original and on every key pose; the skin of each pose is shifted to the original's mean skin colour */
+const skinStat = async (buf, apply) => {
+  const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let n = 0; const sum = [0, 0, 0], idx = [];
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i], g = data[i + 1], b = data[i + 2]; if (data[i + 3] < 200) continue;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) continue;
+    const h = (r === mx ? ((g - b) / d + 6) % 6 : g === mx ? (b - r) / d + 2 : (r - g) / d + 4) * 60, sat = d / mx;
+    if (h >= 12 && h <= 40 && sat >= 0.22 && sat <= 0.68 && mx > 130 && r > g && g >= b) { n++; sum[0] += r; sum[1] += g; sum[2] += b; idx.push(i); }
+  }
+  const mean = sum.map((v) => v / Math.max(1, n));
+  if (!apply || n < 800) return { mean, n, buf };
+  const sh = mean.map((v, q) => Math.max(-30, Math.min(30, apply[q] - v)));
+  for (const i of idx) for (let q = 0; q < 3; q++) data[i + q] = Math.max(0, Math.min(255, Math.round(data[i + q] + sh[q])));
+  return { mean, n, buf: await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer() };
+};
+const skinReport = {};
 const BASE = 0.5; // standing figure = 363 px of the 384 px cell (was 0.4375 = 318 px); jumps are not part of the default pack, so no headroom is reserved
 const report = [];
 for (const f of FRIENDS) {
   const orig = await load(`${process.env.CHIBI_DIR || 'apps/web/public/lab/chibi2d'}/${f}.webp`);
   const cache = { orig };
+  const target = (await skinStat(orig.buf)).mean; skinReport[f] = { original: target.map((v) => +v.toFixed(1)), keys: {} };
   for (const set of SETS) {
     const fr = [];
     for (const [seg, key] of set.seq.entries()) {
-      if (!cache[key]) cache[key] = await load(first(`${SRC}/motion3/key/${f}-m_${key}-c.webp`));
+      if (!cache[key]) {
+        cache[key] = await load(first(`${SRC}/motion4/key/${f}-m_${key}-c.webp`, `${SRC}/motion3/key/${f}-m_${key}-c.webp`));
+        const before = await skinStat(cache[key].buf); const after = await skinStat(cache[key].buf, target);
+        cache[key].buf = after.buf; skinReport[f].keys[key] = { before: before.mean.map((v) => +v.toFixed(1)), after: (await skinStat(after.buf)).mean.map((v) => +v.toFixed(1)), px: before.n };
+      }
       const fig = cache[key];
       const lift = set.lift?.[key] ?? 0;
       let s = BASE * Math.min(1.18, Math.max(0.85, orig.headW / fig.headW)); // one head size for every pose
@@ -94,3 +116,4 @@ for (const f of FRIENDS) {
   }
 }
 writeFileSync(`${OUT}/pack-report-defaults.json`, JSON.stringify(results, null, 1));
+writeFileSync(`${OUT}/skin-report.json`, JSON.stringify(skinReport, null, 1));
