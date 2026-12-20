@@ -1,0 +1,76 @@
+name: Chibi 2D lab (material only)
+
+# design/spec/chibi2d.md (owner 2026-12-20): the per-user 4.3-head 2D chibi, made for FICTIONAL test people only, as material.
+# DISPATCH ONLY (no push trigger): a push can never start a paid run. scripts/chibi2d/make.mjs <e2e dir> <out dir>.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'these test people (comma separated ids from design/style-ac/planetmini/e2e/people.json)'
+        required: true
+        default: 'e01,e02,e03,e04,e05,e07,e09,e10,e11,e12,d03,d05'
+      max_yen:
+        description: 'stop once this run has spent this many yen'
+        required: true
+        default: '150'
+
+concurrency:
+  group: chibi2d-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            design/style-ac/planetmini/e2e/people.json
+            design/style-ac/planetmini/e2e/out
+            design/style-ac/planetmini/d2/out/i2-uranus-gpt.webp
+            apps/web/public/lab/chibi2d
+            scripts/chibi2d
+          sparse-checkout-cone-mode: false
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+      - name: Run
+        env:
+          ONLY_IDS: ${{ github.event.inputs.only }}
+          MAXY: ${{ github.event.inputs.max_yen }}
+          GH_RUNWARE_KEY: ${{ secrets.RUNWARE_API_KEY }}
+        run: |
+          if [ -n "$GH_RUNWARE_KEY" ]; then
+            export RUNWARE_API_KEY="$GH_RUNWARE_KEY"; echo "Runware key source: GitHub secret RUNWARE_API_KEY"
+          else
+            K="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"; echo "::add-mask::$K"
+            export RUNWARE_API_KEY="$K"; echo "Runware key source: gcloud obolo-seedream-api-key"
+          fi
+          unset GH_RUNWARE_KEY
+          export M3D_TOOLS=$PWD/tools ONLY="$ONLY_IDS" MAX_YEN="$MAXY"
+          node scripts/chibi2d/make.mjs design/style-ac/planetmini/e2e apps/web/public/lab/chibi2d
+      - name: Save to the branch (webp + logs only)
+        if: always()
+        run: |
+          git config user.name "chibi2d-lab"
+          git config user.email "chibi2d-lab@users.noreply.github.com"
+          git add -f apps/web/public/lab/chibi2d/*.webp apps/web/public/lab/chibi2d/steps.jsonl apps/web/public/lab/chibi2d/log.md apps/web/public/lab/chibi2d/spent.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Chibi 2D lab: pictures and logs [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
