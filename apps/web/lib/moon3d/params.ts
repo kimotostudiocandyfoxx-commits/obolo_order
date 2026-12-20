@@ -79,16 +79,9 @@ export function seatPoses(p: SofaParams = SOFA): SeatPose[] {
 
 /** the glass dome that rises around the sofa when lying */
 export const DOME = { r: 6.2 * A, riseMs: 1200, lowerMs: 1200, segU: 14, segV: 5 };
-/** friends fly outside the dome; near ones lower / closer / bigger, far ones higher / smaller */
-export const ORBIT = {
-  near: { r: 7.6, h: 2.4, scale: 0.8, speed: 0.75 },
-  mid: { r: 9.0, h: 3.9, scale: 0.55, speed: 0.65 },
-  far: { r: 10.6, h: 5.6, scale: 0.4, speed: 0.55 },
-} as const;
 /** the plaza ground the player may walk on (radius) */
 export const WALK_R = 11;
-export const PLAYER_SPEED = 3.2;
-/** camera */
-export const CAM = { fov: 44, plaza: { y: 3.9, z: 10.6, lookY: 1.7 }, follow: 0.4, seatFov: 56, moveMs: 1100 };
+/** the lying camera (the plaza camera is Jupiter's: feel.ts) */
+export const CAM = { seatFov: 56, moveMs: 1100 };
 /** rough budgets (the Jupiter plaza rule R-PERF-05: 65k triangles, ~50 draws) */
 export const BUDGET = { tris: 65000, draws: 50 };

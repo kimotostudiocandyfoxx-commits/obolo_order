@@ -2,16 +2,14 @@
  * Where the flying friends of the Moon plaza come from, behind ONE switch (owner 12/20):
  *   'jupiterKit' (now)  the Jupiter simplified friend model (lib/trip3d/friendKits.ts: the member's head on a tiny winged Bati, baked head cards)
  *   'moonKit'    (later) the Moon-specific floating friend model another agent is building (lib/trip3d/moonFriendKits*); not available yet, falls back
- *   'standin'    the plain chibi-on-a-cloud stand-in of the first version (kept for tests and as the fallback)
- * ?friends=jupiter|moon|standin. Pure (tested).
+ * ?friends=jupiter|moon. Pure (tested).
  */
-export type FriendSource = 'jupiterKit' | 'moonKit' | 'standin';
+export type FriendSource = 'jupiterKit' | 'moonKit';
 export const FRIEND_SOURCE_DEFAULT: FriendSource = 'jupiterKit';
 /** the Jupiter kit's head members (a friend wears one by a hash of its id) */
 export const KIT_MEMBERS = ['p1', 'p7', 's03p', 's06', 's13', 'hijab'] as const;
 
 export function friendSourceFrom(q: string | null): FriendSource {
-  if (q === 'standin') return 'standin';
   if (q === 'moon') return 'moonKit';
   if (q === 'jupiter') return 'jupiterKit';
   return FRIEND_SOURCE_DEFAULT;

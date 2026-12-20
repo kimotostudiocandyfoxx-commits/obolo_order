@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createFriendKits, loadHead, type KitDraw } from '@/lib/trip3d/friendKits';
 import { KIT_MEMBERS, whoOf } from '@/lib/moon3d/friendSource';
 import { toonRamp } from './paint';
+import { FULL_HEADS } from '@/lib/moon3d/feel';
 
 /**
  * The Jupiter simplified friend model for the Moon plaza (friendKits.ts, the same module the Jupiter plaza uses): per kit instanced bodies (1 body draw
@@ -13,7 +14,8 @@ export type KitFriends = {
   group: THREE.Group;
   /** bake the head cards and load the heads (async; shaders are compiled by the caller afterwards) */
   ready: Promise<void>;
-  update: (list: (Omit<KitDraw, 'who' | 'kit' | 'flap' | 'ph' | 'head'> & { userId: string })[], t: number, cam: THREE.Camera) => void;
+  /** list: nearest first (MeadowCanvas.tsx: the first FULL_HEADS wear the real head); flap / ph as Jupiter computes them */
+  update: (list: (Omit<KitDraw, 'who' | 'kit' | 'head'> & { userId: string })[], t: number, cam: THREE.Camera) => void;
   tris: () => Record<string, number>;
   dispose: () => void;
 };
@@ -25,7 +27,7 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16)
   const atlas = keep(new THREE.WebGLRenderTarget(CELL * 4, CELL * ROWS, { samples: 4, colorSpace: THREE.SRGBColorSpace }));
   const kits = createFriendKits({
     keep, max, cardTex: atlas.texture, headCell: (who) => 8 + (who % KIT_MEMBERS.length), gradientMap: toonRamp(), decorate: (m) => m,
-    headScale: 0.5, headMode: 'full', fullHeads: 1, fullIn: 12, fullOut: 14, form: 'winged',
+    headScale: 0.5, headMode: 'full', fullHeads: FULL_HEADS, form: 'winged', // fullIn / fullOut: the kit's defaults (8 / 9.5 units), as on Jupiter
   });
   const bakeScene = new THREE.Scene();
   bakeScene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#bfe0a0'), 1.55));
@@ -72,7 +74,7 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16)
     ready,
     update(list, t, cam) {
       draws.length = 0;
-      for (const f of list) draws.push({ x: f.x, y: f.y, z: f.z, face: f.face, s: f.s, who: whoOf(f.userId), kit: 'sit', accent: f.accent, flap: 7, ph: (whoOf(f.userId) * 1.3 + f.x) % 6.28, head: 'card', id: f.id, d: f.d });
+      list.forEach((f, i) => draws.push({ x: f.x, y: f.y, z: f.z, face: f.face, s: f.s, who: whoOf(f.userId), kit: 'sit', accent: f.accent, flap: f.flap, ph: f.ph, head: i < FULL_HEADS ? 'full' : 'card', id: f.id, d: f.d }));
       kits.update(draws, t, cam);
     },
     tris: () => kits.tris(),

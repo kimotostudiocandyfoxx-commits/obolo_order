@@ -1,43 +1,41 @@
 import { describe, expect, it } from 'vitest';
+import { TAP } from './feel';
 import { closeChat, idle, tap } from './tapLogic';
 
-describe('tap logic', () => {
-  it('first tap on a friend = bubble, the same friend again = chat', () => {
-    const a = tap(idle, { kind: 'friend', id: 'f1' }, 'plaza');
-    expect(a.state.bubble).toBe('f1'); expect(a.effect.type).toBe('none');
-    const b = tap(a.state, { kind: 'friend', id: 'f1' }, 'plaza');
+describe('tap logic (Jupiter rules, bubble instead of the card)', () => {
+  it('the first tap on a friend flies to it; the second (card up) opens the chat', () => {
+    const a = tap(idle, { kind: 'friend', id: 'f1' }, 'plaza', null, 1000);
+    expect(a.effect).toEqual({ type: 'dash', id: 'f1' });
+    const b = tap(a.state, { kind: 'friend', id: 'f1' }, 'plaza', 'f1', 3000);
     expect(b.effect).toEqual({ type: 'openChat', who: { kind: 'friend', id: 'f1' } });
-    expect(b.state.bubble).toBeNull(); expect(b.state.chat).toEqual({ kind: 'friend', id: 'f1' });
+    expect(b.state.chat).toEqual({ kind: 'friend', id: 'f1' });
   });
-  it('another friend moves the bubble (no chat)', () => {
-    const a = tap(idle, { kind: 'friend', id: 'f1' }, 'plaza');
-    const b = tap(a.state, { kind: 'friend', id: 'f2' }, 'plaza');
-    expect(b.state.bubble).toBe('f2'); expect(b.effect.type).toBe('none');
+  it('a double tap within 450 ms opens the chat even before the dash arrives', () => {
+    const a = tap(idle, { kind: 'friend', id: 'f1' }, 'plaza', null, 1000);
+    expect(tap(a.state, { kind: 'friend', id: 'f1' }, 'plaza', null, 1000 + TAP.doubleMs - 10).effect.type).toBe('openChat');
+    expect(tap(a.state, { kind: 'friend', id: 'f1' }, 'plaza', null, 1000 + TAP.doubleMs + 10).effect.type).toBe('dash');
   });
-  it('tapping elsewhere closes the bubble; the ground walks', () => {
-    const a = tap(idle, { kind: 'friend', id: 'f1' }, 'plaza');
-    expect(tap(a.state, { kind: 'none' }, 'plaza').state.bubble).toBeNull();
-    const g = tap(a.state, { kind: 'ground', x: 1, z: 2 }, 'plaza');
-    expect(g.state.bubble).toBeNull(); expect(g.effect).toEqual({ type: 'walk', x: 1, z: 2 });
+  it('another friend is a new dash, not a chat', () => {
+    const a = tap(idle, { kind: 'friend', id: 'f1' }, 'plaza', 'f1', 1000);
+    const b = tap(closeChat(a.state), { kind: 'friend', id: 'f2' }, 'plaza', 'f1', 5000);
+    expect(b.effect).toEqual({ type: 'dash', id: 'f2' });
   });
-  it('Bati opens the Bati chat at once', () => {
-    const r = tap(idle, { kind: 'bati' }, 'plaza');
-    expect(r.effect).toEqual({ type: 'openChat', who: { kind: 'bati' } });
+  it('Bati opens the Bati chat at once', () => { expect(tap(idle, { kind: 'bati' }, 'plaza', null, 0).effect).toEqual({ type: 'openChat', who: { kind: 'bati' } }); });
+  it('the ground closes the bubble (only when one is up)', () => {
+    expect(tap(idle, { kind: 'ground', x: 0, z: 0 }, 'plaza', 'f1', 0).effect.type).toBe('clearPreview');
+    expect(tap(idle, { kind: 'none' }, 'plaza', null, 0).effect.type).toBe('none');
   });
   it('the sofa sits in the plaza and stands up when lying', () => {
-    expect(tap(idle, { kind: 'sofa' }, 'plaza').effect.type).toBe('sit');
-    expect(tap(idle, { kind: 'sofa' }, 'seated').effect.type).toBe('stand');
+    expect(tap(idle, { kind: 'sofa' }, 'plaza', null, 0).effect.type).toBe('sit');
+    expect(tap(idle, { kind: 'sofa' }, 'seated', null, 0).effect.type).toBe('stand');
   });
   it('friends are not tappable while lying, loading or leaving', () => {
-    for (const ph of ['seated', 'seatedLoading', 'leaving'] as const) {
-      const r = tap(idle, { kind: 'friend', id: 'f1' }, ph);
-      expect(r.state.bubble).toBeNull(); expect(r.effect.type).toBe('none');
-    }
+    for (const ph of ['seated', 'seatedLoading', 'leaving'] as const) expect(tap(idle, { kind: 'friend', id: 'f1' }, ph, null, 0).effect.type).toBe('none');
   });
   it('with a chat open the plaza ignores taps; closing the chat makes friends tappable again', () => {
-    const open = tap(tap(idle, { kind: 'bati' }, 'plaza').state, { kind: 'friend', id: 'f1' }, 'plaza');
-    expect(open.effect.type).toBe('none'); expect(open.state.bubble).toBeNull();
-    const back = closeChat(open.state);
-    expect(tap(back, { kind: 'friend', id: 'f1' }, 'plaza').state.bubble).toBe('f1');
+    const open = tap(idle, { kind: 'bati' }, 'plaza', null, 0).state;
+    expect(tap(open, { kind: 'friend', id: 'f1' }, 'plaza', null, 10).effect.type).toBe('none');
+    expect(tap(closeChat(open), { kind: 'friend', id: 'f1' }, 'plaza', null, 20).effect.type).toBe('dash');
   });
+  it("the pointer numbers are Jupiter's", () => { expect(TAP).toEqual({ maxMs: 260, maxPx: 12, holdMs: 140, dead: 14, full: 110, pickPx: 46, doubleMs: 450 }); });
 });

@@ -5,7 +5,7 @@ import type { ChatRingFriend, ChatThread } from '@/lib/core/chat/types';
 import { lightMode } from '@/lib/perf/lightMode';
 import { BLUENA_ITEMS, buildMoonWorld, type BluenaItem } from '@/lib/moon/moonMock';
 import { friendSourceFrom } from '@/lib/moon3d/friendSource';
-import { planOrbits } from '@/lib/moon3d/orbits';
+import { pickFriends } from '@/lib/moon3d/orbits';
 import { idle as tapIdle, tap, closeChat, type Target, type TapState, type Who } from '@/lib/moon3d/tapLogic';
 import type { Phase } from '@/lib/moon3d/stateMachine';
 import { CREAM, FONT, INK, UnreadBadge } from '@/components/moon/art';
@@ -34,6 +34,7 @@ export function Moon3DLab() {
   const [phase, setPhase] = useState<Phase>('plaza');
   const [thread, setThread] = useState<ChatThread | null>(null);
   const [tapState, setTapState] = useState<TapState>(tapIdle);
+  const [bubble, setBubble] = useState<string | null>(null);
   const tapRef = useRef<TapState>(tapIdle);
   const phaseRef = useRef<Phase>('plaza');
   const [stream, setStream] = useState(Number(params.get('stream') ?? 0) || 0);
@@ -59,21 +60,22 @@ export function Moon3DLab() {
   // more friends stream in slowly while the plaza is idle
   useEffect(() => { const iv = setInterval(() => { if (!tapRef.current.chat && phaseRef.current === 'plaza') setStream((s) => s + 1); }, 22000); return () => clearInterval(iv); }, []);
 
-  const orbits = useMemo(() => planOrbits(friends, stream), [friends, stream]);
-  useEffect(() => { wref.current?.setFriends(orbits, friends.map((f) => ({ id: f.userId, colour: f.memberColor }))); }, [orbits, friends, loaded]);
+  const picks = useMemo(() => pickFriends(friends, stream), [friends, stream]);
+  useEffect(() => { wref.current?.setFriends(picks, friends.map((f) => ({ id: f.userId, colour: f.memberColor }))); }, [picks, friends, loaded]);
 
   const applyTap = useCallback((t: Target) => {
-    const r = tap(tapRef.current, t, phaseRef.current);
-    tapRef.current = r.state; setTapState(r.state);
     const w = wref.current;
-    w?.select(r.state.bubble);
+    const r = tap(tapRef.current, t, phaseRef.current, bubbleId.current, performance.now());
+    tapRef.current = r.state; setTapState(r.state);
     const e = r.effect;
     if (e.type === 'openChat') {
+      w?.clearPreview();
       w?.faceCamera(e.who);
       void (e.who.kind === 'bati' ? api.openBati() : api.openDm(e.who.id)).then(setThread);
-    } else if (e.type === 'sit') w?.sit(0);
+    } else if (e.type === 'dash') w?.dashToFriend(e.id);
+    else if (e.type === 'clearPreview') w?.clearPreview();
+    else if (e.type === 'sit') w?.sit(0);
     else if (e.type === 'stand') w?.stand();
-    else if (e.type === 'walk') w?.walkTo(e.x, e.z);
   }, [api]);
   const applyTapRef = useRef(applyTap);
   applyTapRef.current = applyTap;
@@ -81,11 +83,11 @@ export function Moon3DLab() {
   const onProject = useCallback((list: Proj[]) => {
     for (const p of list) {
       const el = badgeEls.current.get(p.id);
-      if (el) { el.style.display = p.vis ? 'block' : 'none'; if (p.vis) el.style.transform = `translate(${p.x + p.px * 0.3}px, ${p.y - p.px * 0.15}px) translate(0,-100%)`; }
+      if (el) { el.style.display = p.vis ? 'block' : 'none'; if (p.vis) el.style.transform = `translate(${p.x + p.px * 0.25}px, ${p.y + p.px * 0.08}px) translate(0,-100%)`; }
       if (p.id === bubbleId.current && bubbleEl.current) {
         const b = bubbleEl.current;
         b.style.display = p.vis ? 'block' : 'none';
-        if (p.vis) b.style.transform = `translate(${p.x}px, ${p.y - 34}px) translate(-50%, -100%)`;
+        if (p.vis) b.style.transform = `translate(${p.x}px, ${p.y - 16}px) translate(-50%, -100%)`;
       }
     }
     if (debugEl.current && wref.current) { const s = wref.current.stats(), st = wref.current.state(); debugEl.current.textContent = `draws ${s.draws}  tris ${s.tris}\nfps ${st.fps.toFixed(0)}  worst ${st.worstFrameMs.toFixed(0)}ms\n${st.phase}  dome ${st.domeP.toFixed(2)}  ${st.move}${st.avatarReal ? '' : ' standin'}`; }
@@ -113,6 +115,7 @@ export function Moon3DLab() {
       dpr: Number(params.get('dpr')) || 1, // 1x (R-PERF-01); ?dpr= overrides
       onPhase: (p) => { phaseRef.current = p; setPhase(p); },
       onTap: (t) => applyTapRef.current(t),
+      onPreview: (id) => { bubbleId.current = id; setBubble(id); },
       onProject: (l) => onProjectRef.current(l),
     });
       wref.current = w;
@@ -129,9 +132,8 @@ export function Moon3DLab() {
     wref.current?.faceCamera(null);
     void loadRing();
   };
-  bubbleId.current = tapState.bubble;
-  const bubbleFriend = tapState.bubble ? friends.find((f) => f.userId === tapState.bubble) : null;
-  const shown = new Set(orbits.map((o) => o.userId));
+  const bubbleFriend = bubble ? friends.find((f) => f.userId === bubble) : null;
+  const shown = new Set(picks.map((o) => o.userId));
   const compact = typeof window !== 'undefined' && window.innerWidth < 700;
   const showUi = phase === 'plaza' && !thread;
   void data;
@@ -147,11 +149,11 @@ export function Moon3DLab() {
             <UnreadBadge n={f.unread} size={22} />
           </div>
         ))}
-        {tapState.bubble && showUi && (
-          <div ref={bubbleEl} data-bubble={tapState.bubble} style={{ position: 'absolute', left: 0, top: 0, display: 'none', maxWidth: 230 }}>
+        {bubble && showUi && (
+          <div ref={bubbleEl} data-bubble={bubble} style={{ position: 'absolute', left: 0, top: 0, display: 'none', maxWidth: 230 }}>
             <div style={{ background: CREAM, border: `2px solid ${INK}44`, borderRadius: 16, padding: '8px 14px', fontSize: 16, lineHeight: 1.4, color: INK, boxShadow: `0 2px 0 ${INK}22` }}>
               <b style={{ fontSize: 13, display: 'block', opacity: 0.7 }}>{bubbleFriend?.displayName}</b>
-              {lines[tapState.bubble] ?? '…'}
+              {lines[bubble] ?? '…'}
             </div>
             <svg width="22" height="12" viewBox="0 0 22 12" style={{ display: 'block', margin: '-2px auto 0' }}><path d="M3 0 L11 11 L19 0 Z" fill={CREAM} stroke={`${INK}44`} strokeWidth="2" strokeLinejoin="round" /><path d="M5 0 L17 0" stroke={CREAM} strokeWidth="3" /></svg>
           </div>

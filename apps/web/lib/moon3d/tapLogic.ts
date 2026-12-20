@@ -1,33 +1,38 @@
+import { TAP } from './feel';
 import type { Phase } from './stateMachine';
 
 /**
- * What a tap does on the 3D Moon plaza. Friend: first tap = a small bubble with their latest line, the same friend again = the chat opens (and they turn
- * toward the camera). Bati: turns to the camera and the Bati chat opens. Sofa: sit. Ground: walk there. Anything else closes the bubble. Pure (tested).
+ * What a tap does on the 3D Moon plaza: Jupiter's rules (MeadowLab.tsx tapFriend), with the card replaced by a bubble:
+ *   first tap on a friend  = the player flies to it (Jupiter's dashTo); on arrival the card (st.preview) = the bubble with their latest chat line
+ *   the same friend again  (while the card is up, or a double tap within 450 ms) = the chat opens, the friend turns toward the camera
+ *   Bati                   = Bati turns to the camera and its chat opens
+ *   the sofa               = sit (only when the press began and ended on it); when lying the sofa stands you up
+ *   anywhere else          = the bubble closes (Moon only; on Jupiter the card ends when you walk 7 units away)
+ * Pure (tested).
  */
 export type Target = { kind: 'friend'; id: string } | { kind: 'bati' } | { kind: 'sofa' } | { kind: 'ground'; x: number; z: number } | { kind: 'none' };
 export type Who = { kind: 'friend'; id: string } | { kind: 'bati' };
-export type TapState = { bubble: string | null; chat: Who | null };
-export type Effect = { type: 'none' } | { type: 'openChat'; who: Who } | { type: 'walk'; x: number; z: number } | { type: 'sit' } | { type: 'stand' };
-export const idle: TapState = { bubble: null, chat: null };
+export type TapState = { last: { id: string; t: number } | null; chat: Who | null };
+export type Effect = { type: 'none' } | { type: 'dash'; id: string } | { type: 'openChat'; who: Who } | { type: 'sit' } | { type: 'stand' } | { type: 'clearPreview' };
+export const idle: TapState = { last: null, chat: null };
 
-export function tap(s: TapState, t: Target, phase: Phase): { state: TapState; effect: Effect } {
+/** preview = the friend whose card is up now (the world's st.preview); now = ms */
+export function tap(s: TapState, t: Target, phase: Phase, preview: string | null, now: number): { state: TapState; effect: Effect } {
   if (s.chat) return { state: s, effect: { type: 'none' } };
   if (phase === 'seated') return { state: s, effect: t.kind === 'sofa' ? { type: 'stand' } : { type: 'none' } };
   if (phase !== 'plaza') return { state: s, effect: { type: 'none' } };
   switch (t.kind) {
-    case 'friend':
-      if (s.bubble === t.id) {
+    case 'friend': {
+      const dbl = s.last?.id === t.id && now - s.last.t < TAP.doubleMs;
+      if (preview === t.id || dbl) {
         const who: Who = { kind: 'friend', id: t.id };
-        return { state: { bubble: null, chat: who }, effect: { type: 'openChat', who } };
+        return { state: { last: null, chat: who }, effect: { type: 'openChat', who } };
       }
-      return { state: { ...s, bubble: t.id }, effect: { type: 'none' } };
-    case 'bati': {
-      const who: Who = { kind: 'bati' };
-      return { state: { bubble: null, chat: who }, effect: { type: 'openChat', who } };
+      return { state: { ...s, last: { id: t.id, t: now } }, effect: { type: 'dash', id: t.id } };
     }
-    case 'sofa': return { state: { ...s, bubble: null }, effect: { type: 'sit' } };
-    case 'ground': return { state: { ...s, bubble: null }, effect: { type: 'walk', x: t.x, z: t.z } };
-    default: return { state: { ...s, bubble: null }, effect: { type: 'none' } };
+    case 'bati': { const who: Who = { kind: 'bati' }; return { state: { last: null, chat: who }, effect: { type: 'openChat', who } }; }
+    case 'sofa': return { state: s, effect: { type: 'sit' } };
+    default: return { state: s, effect: preview ? { type: 'clearPreview' } : { type: 'none' } };
   }
 }
 export const closeChat = (s: TapState): TapState => ({ ...s, chat: null });
