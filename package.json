@@ -11,7 +11,8 @@
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "dev:web": "pnpm --filter @obolo/web dev",
-    "dev:api": "pnpm --filter @obolo/api dev"
+    "dev:api": "pnpm --filter @obolo/api dev",
+    "dev:core": "pnpm --filter @obolo/core dev"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

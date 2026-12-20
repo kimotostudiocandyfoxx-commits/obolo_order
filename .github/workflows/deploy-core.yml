@@ -1,0 +1,90 @@
+# Deploys apps/core to Cloud Run (Tokyo) as the TEST service only: manual run, or a pushed tag named core-test-v*.
+# It NEVER runs from a push to a branch (no `branches:` and no `paths:` under push, on purpose): the working branch auto-deploys the OLD api,
+# and the core must not follow it. A test (apps/core/test/workflows.test.ts) fails if that ever changes.
+# Nothing here touches the old API's service, database, secrets or workflows. The real (non-test) core is not provisioned yet:
+# there is no 'real' choice. Needs the repository variables listed at the bottom; without CORE_DEPLOY_ENABLED=true the job is skipped.
+name: Deploy core (test)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['core-test-v*']
+
+concurrency:
+  group: deploy-core-test
+  cancel-in-progress: false
+
+env:
+  REGION: asia-northeast1
+  REPO: obolo
+  SERVICE: obolo-core-test
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+  RUNTIME_SA: ${{ vars.CORE_RUNTIME_SA || format('obolo-core-runtime@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+  CLOUDSQL_INSTANCE: ${{ vars.CORE_TEST_CLOUDSQL_INSTANCE || format('{0}:asia-northeast1:obolo-pg', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: ${{ vars.GCP_PROJECT_ID != '' && vars.CORE_DEPLOY_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/core-test-v')) }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build & push image
+        run: |
+          IMAGE="${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${REPO}/${SERVICE}:${GITHUB_SHA}"
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          docker build -f apps/core/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      # DATABASE_URL comes from Secret Manager (secret obolo-core-test-database-url, a postgres:// URL with the Cloud SQL socket,
+      # database obolo_core_test). The service migrates its own (test) database on start; the old API's database is never touched.
+      - id: deploy
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE }}
+          region: ${{ env.REGION }}
+          image: ${{ env.IMAGE }}
+          flags: >-
+            --allow-unauthenticated
+            --service-account=${{ env.RUNTIME_SA }}
+            --add-cloudsql-instances=${{ env.CLOUDSQL_INSTANCE }}
+            --cpu=1 --memory=512Mi --concurrency=80 --min-instances=0 --max-instances=3
+            --timeout=60
+          env_vars: |
+            NODE_ENV=production
+            CORE_ENV=test
+            CORE_DEV_AUTH=off
+            GIT_SHA=${{ github.sha }}
+            OLD_API_URL=${{ vars.CORE_OLD_API_URL }}
+            MEDIA_PUBLIC_BASE=${{ vars.CORE_TEST_MEDIA_PUBLIC_BASE }}
+          secrets: |
+            DATABASE_URL=obolo-core-test-database-url:latest
+
+      - name: Check
+        run: |
+          URL="${{ steps.deploy.outputs.url }}"
+          for i in 1 2 3 4 5; do
+            if curl -fsS "$URL/healthz"; then echo; exit 0; fi
+            sleep 5
+          done
+          echo "::error::/healthz did not answer"; exit 1
+
+# Repository variables used (no secrets live in GitHub for the core; the database URL is in Secret Manager):
+#   CORE_DEPLOY_ENABLED=true   switch (absent = this workflow does nothing)
+#   GCP_PROJECT_ID, GCP_PROJECT_NUMBER (existing)
+#   CORE_OLD_API_URL           the old API's address (the token bridge asks it GET /me)
+#   CORE_TEST_MEDIA_PUBLIC_BASE  public base of the core-test media bucket
+#   CORE_TEST_CLOUDSQL_INSTANCE, CORE_RUNTIME_SA (optional overrides)

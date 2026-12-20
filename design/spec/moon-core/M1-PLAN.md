@@ -1,6 +1,6 @@
 # M1 plan: data + plaza read for Jupiter and Mercury (for engineers)
 
-Status: PLAN ONLY. Do not start until the owner has signed (`SIGN-OFF.md`, DECISIONS #5, #19). Inputs: `CORE-DESIGN.md` (§0-§4, §9, §10, §14), `DECISIONS.md`, `MOON-UI.md`. Estimate: 8-12 working days.
+Status: SIGNED 2026-12-20. Run 1 (T1-T6 incl. seed and core-side contract tests) done on the working branch, see section 10; web adapter, observability polish and acceptance (T9-T12) remain. Original text: do not start until the owner has signed (`SIGN-OFF.md`, DECISIONS #5, #19). Inputs: `CORE-DESIGN.md` (§0-§4, §9, §10, §14), `DECISIONS.md`, `MOON-UI.md`. Estimate: 8-12 working days.
 Goal: the web shows real plazas, friends and works for Jupiter and Mercury from a new core service, behind a flag, with the mock path unchanged when the flag is off. Read side only (no money, no chat, no creation).
 
 ## 1. Scope (exact)
@@ -94,3 +94,14 @@ Structured JSON logs (pino) with `requestId`, route, status, ms, hashed user pre
 
 ## 9. Decisions engineers must take in T1 (record them in this file)
 Fastify vs NestJS; exact old "who am I" route; Cloud SQL database in the existing instance (test) vs a new instance; R2 test bucket name and public base; migration tool (Drizzle Kit as in `apps/api`).
+
+## 10. Decisions taken in T1-T6 (2026-12-20, run 1)
+- **Framework**: Fastify 5 + zod 4 + Drizzle ORM 0.45 + `pg` (not NestJS; one style, small surface). Logging is Fastify's pino with a `requestId`, one `req` line per request.
+- **Migrations**: hand-written numbered SQL in `apps/core/migrations` applied by `src/db/migrate.ts` (each file once, each in a transaction, text hash recorded in `_migrations`, an edited applied file is an error). Drizzle is used for typed queries only; `test/schema.test.ts` proves the Drizzle schema and the migrated tables have the same columns. Reason: CHECK constraints and partial indexes are clearer in SQL, and the same files run on PGlite (tests) and Postgres 16.
+- **Old "who am I" route (T3, confirmed)**: `GET /me` on the old API (`apps/api/src/users/users.controller.ts`, `@Controller('me')` + `@Get()`, guarded by `AuthGuard`; returns `Me` with `id`, `displayName`, `handle`, `birthYear`). NOT `/auth/me` (that route does not exist). Its errors are `{ error: { code, message } }` with 401 `UNAUTHENTICATED` / `ACCOUNT_DELETED` and 403 `ACCOUNT_SUSPENDED`. No change to `apps/api` is needed. Known side effect on the old side: `GET /me` also runs its normal Order-pass catch-up, exactly as when the app opens. The e-mail in the answer is ignored and never stored.
+- **Database**: separate database `obolo_core_test` (own Postgres database; the instance is the owner's choice, a separate instance before M5). `core_meta.env` marks a database `test` or `real`; startup refuses a mismatch, and the real environment refuses to start if any row has `test = true`.
+- **Age band**: not a stored generated column (Postgres cannot use "now" there); computed from `birth_year` at read time with the LOWER possible age (`ageBandOf`). Never sent to clients.
+- **Taken back**: `works.taken_back_at` was added now (M1 never writes it) so reads can already hide it and keep `posted_at`.
+- **Error body**: `{ code, message }` as in CORE-DESIGN section 2 (the old API uses `{ error: { code, message } }`; the web adapter must read the core's shape).
+- **Plaza list**: `GET /v1/plazas?planet=&near=me` returns the viewer's mutual friends (order they became ダチ) then seeded `test`/`npc` users; a locked plaza of a non-friend is a shell (`locked: true`, nothing inside is revealed). `GET /v1/plazas/:userId/:planet` does not return a `friends[]` or `feeds` field in M1.
+- **Seed media**: rows and bucket keys only; the files live in `apps/web/public` (covers `art/cover-*.jpg`, song sample `dj-demo/mercury-pop.mp3`) and the seed writes `seed-media-manifest.json` (key -> source file) for the owner-approved upload into the test bucket. Heads: none seeded (`status: none`).

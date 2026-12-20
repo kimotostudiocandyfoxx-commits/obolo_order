@@ -1,0 +1,162 @@
+import { sql } from 'drizzle-orm';
+import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+
+/**
+ * M1 tables (CORE-DESIGN §1). The SQL is in migrations/0000_init.sql (written by hand: CHECKs, partial indexes); schema.test.ts
+ * checks that this file and the migrated database agree. Money, chat and collect tables do NOT exist in M1.
+ * Every data table has `test boolean`: rows made by the seed or by test tooling are true, so one command can purge them and the real
+ * environment can prove it has none (core_meta.env + a startup check).
+ */
+const ts = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
+
+export const coreMeta = pgTable('core_meta', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+});
+
+export const users = pgTable('users', {
+  /** = the old users.id (token bridge) */
+  id: uuid('id').primaryKey(),
+  handle: text('handle').unique(),
+  handleChangedAt: ts('handle_changed_at'),
+  displayName: text('display_name').notNull(),
+  /** the age band is computed from this at read time (core-types ageBandOf); never sent to clients */
+  birthYear: integer('birth_year'),
+  plazaLock: text('plaza_lock').notNull().default('open'),
+  memberColor: text('member_color'),
+  kind: text('kind').notNull().default('member'),
+  status: text('status').notNull().default('active'),
+  currentHeadVersion: integer('current_head_version'),
+  lastSeenAt: ts('last_seen_at'),
+  test: boolean('test').notNull().default(false),
+  createdAt: ts('created_at').notNull().defaultNow(),
+  updatedAt: ts('updated_at').notNull().defaultNow(),
+});
+
+export const friendships = pgTable(
+  'friendships',
+  {
+    userId: uuid('user_id').notNull().references(() => users.id),
+    friendId: uuid('friend_id').notNull().references(() => users.id),
+    status: text('status').notNull(),
+    test: boolean('test').notNull().default(false),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.friendId] }), index('friendships_friend_idx').on(t.friendId)],
+);
+
+export const blocks = pgTable(
+  'blocks',
+  {
+    blockerId: uuid('blocker_id').notNull().references(() => users.id),
+    blockedId: uuid('blocked_id').notNull().references(() => users.id),
+    test: boolean('test').notNull().default(false),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.blockerId, t.blockedId] }), index('blocks_blocked_idx').on(t.blockedId)],
+);
+
+export const media = pgTable(
+  'media',
+  {
+    id: uuid('id').primaryKey(),
+    ownerId: uuid('owner_id').notNull().references(() => users.id),
+    kind: text('kind').notNull(),
+    mime: text('mime').notNull(),
+    bytes: bigint('bytes', { mode: 'number' }).notNull(),
+    sha256: text('sha256').notNull(),
+    storageKey: text('storage_key').notNull().unique(),
+    state: text('state').notNull().default('pending'),
+    meta: jsonb('meta').$type<Record<string, unknown>>().notNull().default({}),
+    test: boolean('test').notNull().default(false),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('media_owner_idx').on(t.ownerId)],
+);
+
+export const works = pgTable(
+  'works',
+  {
+    /** ONE row per work, one stable id, never copied (DECISIONS #1). The planet is derived from `kind`, never stored. */
+    id: uuid('id').primaryKey(),
+    ownerId: uuid('owner_id').notNull().references(() => users.id),
+    kind: text('kind').notNull(),
+    title: text('title').notNull(),
+    coverMediaId: uuid('cover_media_id').references(() => media.id),
+    currentVersion: integer('current_version').notNull().default(1),
+    tags: text('tags').array().notNull().default(sql`'{}'::text[]`),
+    categoryId: text('category_id'),
+    /** null = private (Bluena); set once when posted. The 88 h life is computed from it. */
+    postedAt: ts('posted_at'),
+    /** the author took it back: hidden from the My-○○, `posted_at` is kept so it cannot be flown again (DECISIONS #9, Q5) */
+    takenBackAt: ts('taken_back_at'),
+    pinned: boolean('pinned').notNull().default(false),
+    priceYen: integer('price_yen').notNull().default(0),
+    checkState: text('check_state').notNull().default('unchecked'),
+    test: boolean('test').notNull().default(false),
+    createdAt: ts('created_at').notNull().defaultNow(),
+    deletedAt: ts('deleted_at'),
+  },
+  (t) => [index('works_owner_posted_idx').on(t.ownerId, t.postedAt)],
+);
+
+export const workVersions = pgTable(
+  'work_versions',
+  {
+    workId: uuid('work_id').notNull().references(() => works.id),
+    version: integer('version').notNull(),
+    mediaRefs: jsonb('media_refs').$type<{ role: string; mediaId: string }[]>().notNull().default([]),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull().default({}),
+    origin: jsonb('origin').$type<Record<string, unknown>>().notNull().default({}),
+    test: boolean('test').notNull().default(false),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.workId, t.version] })],
+);
+
+export type RingRow = { id: string; name: string; order: number; workIds: string[] };
+export const plazas = pgTable(
+  'plazas',
+  {
+    userId: uuid('user_id').notNull().references(() => users.id),
+    planet: text('planet').notNull(),
+    rings: jsonb('rings').$type<RingRow[]>().notNull().default([]),
+    oshi: jsonb('oshi').$type<{ categoryId: string; word: string }[]>().notNull().default([]),
+    form: jsonb('form').$type<Record<string, unknown> | null>(),
+    version: integer('version').notNull().default(1),
+    lastVisitAt: ts('last_visit_at'),
+    test: boolean('test').notNull().default(false),
+    updatedAt: ts('updated_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.planet] })],
+);
+
+export const headAssets = pgTable(
+  'head_assets',
+  {
+    userId: uuid('user_id').notNull().references(() => users.id),
+    version: integer('version').notNull(),
+    tier: text('tier').notNull(),
+    mediaId: uuid('media_id').references(() => media.id),
+    fit: jsonb('fit').$type<Record<string, unknown> | null>(),
+    status: text('status').notNull().default('ready'),
+    test: boolean('test').notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.version, t.tier] })],
+);
+
+export const events = pgTable(
+  'events',
+  {
+    id: uuid('id').primaryKey(),
+    at: ts('at').notNull().defaultNow(),
+    actorId: uuid('actor_id'),
+    type: text('type').notNull(),
+    ref: text('ref'),
+    data: jsonb('data').$type<Record<string, unknown>>().notNull().default({}),
+    test: boolean('test').notNull().default(false),
+  },
+  (t) => [index('events_type_at_idx').on(t.type, t.at)],
+);
+
+export const allTables = { coreMeta, users, friendships, blocks, media, works, workVersions, plazas, headAssets, events };

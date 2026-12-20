@@ -1,0 +1,52 @@
+# apps/core + packages/core-types: build, typecheck, tests (in-process Postgres), and the migrations + seed against a real Postgres 16.
+# Checks only. This workflow has NO deploy step, NO cloud credentials and NO secrets.
+name: Core CI
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['apps/core/**', 'packages/core-types/**', '.github/workflows/core-ci.yml']
+  pull_request:
+    paths: ['apps/core/**', 'packages/core-types/**', '.github/workflows/core-ci.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: obolo_core_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "@obolo/core..."
+      - run: pnpm --filter @obolo/core-types build
+      - run: pnpm --filter @obolo/core-types typecheck
+      - run: pnpm --filter @obolo/core-types test
+      - run: pnpm --filter @obolo/core typecheck
+      - run: pnpm --filter @obolo/core test
+      - run: pnpm --filter @obolo/core build
+      # the same SQL on a real Postgres: migrate, seed twice (idempotent), and the migrations are repeatable
+      - name: Migrations and seed on Postgres 16
+        env:
+          CORE_ENV: test
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/obolo_core_ci
+          SEED_MANIFEST: ${{ runner.temp }}/seed-media-manifest.json
+        run: |
+          pnpm --filter @obolo/core db:migrate
+          pnpm --filter @obolo/core db:migrate
+          pnpm --filter @obolo/core seed
+          pnpm --filter @obolo/core seed

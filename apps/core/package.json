@@ -1,0 +1,33 @@
+{
+  "name": "@obolo/core",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/main.js",
+    "dev": "tsx watch --env-file-if-exists=.env src/main.ts",
+    "db:migrate": "node dist/db/migrate-cli.js",
+    "seed": "tsx scripts/seed-test.ts",
+    "link-old-user": "tsx scripts/link-old-user.ts",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@obolo/core-types": "workspace:*",
+    "drizzle-orm": "^0.45.0",
+    "fastify": "^5.2.0",
+    "pg": "^8.16.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0",
+    "@types/pg": "^8.15.0",
+    "tsx": "^4.19.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "files": [
+    "dist",
+    "migrations"
+  ]
+}
