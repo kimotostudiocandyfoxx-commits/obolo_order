@@ -1,0 +1,8 @@
+{"at":"2026-12-20T09:45:26.079Z","id":"e01-happy-c.runware_400_6","model":"runware:400@6","try":1,"ok":true,"usd":0.00104,"yen":0.161,"sec":2,"how":"referenceImages","why":"","bbox":[31,21,492,746]}
+{"at":"2026-12-20T09:45:26.079Z","id":"e01-happy-c.runware_400_6","try":1,"ok":false,"why":"Error: ENOENT: no such file or directory, open 'design/concepts/moon/stickers/probe1/probe/raw/e01-happy-c.runware_400_6.png'"}
+{"at":"2026-12-20T09:45:28.718Z","id":"e01-happy-c.runware_400_6","model":"runware:400@6","try":2,"ok":true,"usd":0.00104,"yen":0.161,"sec":2.6,"how":"referenceImages","why":"","bbox":[32,16,483,741]}
+{"at":"2026-12-20T09:45:28.718Z","id":"e01-happy-c.runware_400_6","try":2,"ok":false,"why":"Error: ENOENT: no such file or directory, open 'design/concepts/moon/stickers/probe1/probe/raw/e01-happy-c.runware_400_6.png'"}
+{"at":"2026-12-20T09:45:31.377Z","id":"e01-happy-c.runware_400_4","model":"runware:400@4","try":1,"ok":true,"usd":0.0011,"yen":0.171,"sec":2.6,"how":"referenceImages","why":"","bbox":[42,18,470,738]}
+{"at":"2026-12-20T09:45:31.377Z","id":"e01-happy-c.runware_400_4","try":1,"ok":false,"why":"Error: ENOENT: no such file or directory, open 'design/concepts/moon/stickers/probe1/probe/raw/e01-happy-c.runware_400_4.png'"}
+{"at":"2026-12-20T09:45:33.899Z","id":"e01-happy-c.runware_400_4","model":"runware:400@4","try":2,"ok":true,"usd":0.0011,"yen":0.171,"sec":2.5,"how":"referenceImages","why":"","bbox":[24,18,481,734]}
+{"at":"2026-12-20T09:45:33.899Z","id":"e01-happy-c.runware_400_4","try":2,"ok":false,"why":"Error: ENOENT: no such file or directory, open 'design/concepts/moon/stickers/probe1/probe/raw/e01-happy-c.runware_400_4.png'"}
