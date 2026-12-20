@@ -1,7 +1,8 @@
 import { isLong, moodOf, MOOD_COLOUR, MOOD_FX, type ChatMood, type ChatTextFx } from '@/lib/talk/chatFx';
 import { mangaRuns, type Run } from '@/lib/talk/mangaType';
 import { speakSeconds, type MouthHold } from './mouth';
-import { isSlot } from './stickers';
+import { isStickerId } from './stickers';
+import { charTimes, chunkText, scheduleEnd } from './chunks';
 
 /**
  * The thin adapter between the Moon chat view and the old expression brain (lib/talk/chatFx mood rules + mangaType, imported, never
@@ -24,8 +25,12 @@ export type RenderPlan = {
   runs: Run[];
   textFx: ChatTextFx | null;
   expr: Expr;
-  /** the sender's own per-phrase changes (data only, no UI yet): from `at` seconds into the line the slot is `slot` */
-  slotMarks: { at: number; slot: Expr }[];
+  /** the sticker (id) the line starts with: the sender's pick, else the mood rules' emotion */
+  slotId: string;
+  /** the sender's per-phrase changes, as TIMES: from `at` seconds into the line (the voice pace) the sticker is `slot` */
+  slotMarks: { at: number; slot: string }[];
+  /** how long the whole line takes to appear (s) */
+  span: number;
   /** the sender's sticker choice was explicit (meta.slot) */
   chosen: boolean;
   /** how long the face keeps the feeling after the words (s) */
@@ -52,10 +57,16 @@ const HOLD_S: Record<Expr, number> = { neutral: 0, happy: 1.6, laugh: 1.4, surpr
 
 export const MOODS: readonly ChatMood[] = ['joy', 'surprise', 'moved', 'laugh', 'magic', 'celebrate', 'praise', 'shock', 'angry', 'awkward', 'fail', 'calm'];
 export const META_MAX_BYTES = 2048;
-/** `slot`: the sender's sticker for THIS message (auto-chosen or picked); `marks`: per-phrase changes (data only); `move`: RESERVED (special moves are deferred by the owner; never read) */
-export type MoonMeta = { v: 1; mood: ChatMood; slot?: Expr; marks?: { at: number; slot: Expr }[]; move?: string };
+/**
+ * `slot`: the sender's sticker (an id: one of the 8 emotion names or a pack id) for THIS message; `marks`: per-phrase changes — from
+ * character `at` of the text the sticker is `slot` (at most MAX_MARKS); `move`: RESERVED (special moves are deferred; never read).
+ */
+export type Mark = { at: number; slot: string };
+export type MoonMeta = { v: 1; mood: ChatMood; slot?: string; marks?: Mark[]; move?: string };
+export const MAX_MARKS = 12;
+const MAX_CHARS = 2000;
 
-/** the sender's own meta, if it is valid (else null: the rules decide). Unknown fields are dropped; a bad slot is just ignored */
+/** the sender's own meta, if it is valid (else null: the rules decide). Unknown fields are dropped; a bad slot is just ignored; marks are sorted, deduplicated and capped */
 export function readMeta(meta: unknown): MoonMeta | null {
   if (!meta || typeof meta !== 'object') return null;
   try {
@@ -65,31 +76,47 @@ export function readMeta(meta: unknown): MoonMeta | null {
   }
   const m = meta as Record<string, unknown>;
   if (m.v !== 1 || typeof m.mood !== 'string' || !(MOODS as readonly string[]).includes(m.mood)) return null;
-  const marks = Array.isArray(m.marks) ? m.marks.filter((k): k is { at: number; slot: Expr } => !!k && typeof (k as { at: unknown }).at === 'number' && isFinite((k as { at: number }).at) && (k as { at: number }).at >= 0 && isSlot((k as { slot: unknown }).slot)).slice(0, 8) : undefined;
-  return { v: 1, mood: m.mood as ChatMood, ...(isSlot(m.slot) ? { slot: m.slot } : {}), ...(marks?.length ? { marks } : {}) };
+  const marks = cleanMarks(m.marks);
+  return { v: 1, mood: m.mood as ChatMood, ...(isStickerId(m.slot) ? { slot: m.slot } : {}), ...(marks.length ? { marks } : {}) };
+}
+/** valid marks only (integer position 0..2000, a sticker id), sorted by position, one per position, at most MAX_MARKS */
+export function cleanMarks(x: unknown): Mark[] {
+  if (!Array.isArray(x)) return [];
+  const out = new Map<number, Mark>();
+  for (const k of x) {
+    const at = (k as { at?: unknown })?.at;
+    const slot = (k as { slot?: unknown })?.slot;
+    if (typeof at === 'number' && Number.isInteger(at) && at >= 0 && at <= MAX_CHARS && isStickerId(slot)) out.set(at, { at, slot });
+  }
+  return [...out.values()].sort((a, b) => a.at - b.at).slice(0, MAX_MARKS);
 }
 
-/** what the sender's phone puts in `meta` when it sends: the mood the rules found and the sticker slot used (a few bytes) */
-export const metaOf = (p: Pick<RenderPlan, 'mood' | 'expr'>, slot?: Expr): MoonMeta => ({ v: 1, mood: p.mood, slot: slot ?? p.expr });
+/** what the sender's phone puts in `meta` when it sends: the mood the rules found, the sticker used and the per-phrase marks (a few dozen bytes) */
+export const metaOf = (p: Pick<RenderPlan, 'mood' | 'expr'>, slot?: string, marks?: Mark[]): MoonMeta => {
+  const mk = cleanMarks(marks ?? []);
+  return { v: 1, mood: p.mood, slot: slot ?? p.expr, ...(mk.length ? { marks: mk } : {}) };
+};
 
 /** the sticker the mood rules pick for this text (the sender's AUTO choice; neutral when unsure) */
 export const autoSlot = (text: string): Expr => renderPlan({ text, speaker: { id: '' } }).expr;
 
-/** the slot showing `t` seconds into the line: the sender's per-phrase marks, else the line's slot while it holds, else neutral */
-export function slotAt(p: Pick<RenderPlan, 'expr' | 'exprHold' | 'seconds' | 'slotMarks'>, t: number): Expr {
+/** the sticker id showing `t` seconds into the line: the sender's marks (as times), else the line's sticker while it holds, else neutral */
+export function slotAt(p: Pick<RenderPlan, 'slotId' | 'exprHold' | 'span' | 'slotMarks'>, t: number): string {
   if (t < 0) return 'neutral';
-  let cur: Expr = p.expr;
+  let cur = p.slotId;
   for (const k of p.slotMarks) if (t >= k.at) cur = k.slot;
-  return t < p.seconds + p.exprHold || p.slotMarks.length ? cur : 'neutral';
+  return t < p.span + p.exprHold ? cur : 'neutral';
 }
 
-export function renderPlan(i: { text: string; speaker: { id: string; name?: string }; meta?: unknown }): RenderPlan {
+export function renderPlan(i: { text: string; speaker: { id: string; name?: string }; meta?: unknown; /** the chunk size the chat plays it in (the marks' times follow it) */ chunkMax?: number }): RenderPlan {
   const text = i.text ?? '';
   const meta = readMeta(i.meta);
   const mood: ChatMood = meta?.mood ?? moodOf(text);
   const long = isLong({ text, kind: 'text', fromMe: false });
   const auto: Expr = mood === 'calm' && THINKING.test(text) ? 'thinking' : EXPR[mood];
-  const expr: Expr = meta?.slot ?? auto;
+  const expr: Expr = auto;
+  const chunks = chunkText(text, i.chunkMax ?? 44);
+  const at = charTimes(chunks);
   return {
     mood,
     colour: MOOD_COLOUR[mood],
@@ -97,7 +124,9 @@ export function renderPlan(i: { text: string; speaker: { id: string; name?: stri
     runs: mangaRuns(text, 'mild'),
     textFx: MOOD_FX[mood],
     expr,
-    slotMarks: meta?.marks ?? [],
+    slotId: meta?.slot ?? auto,
+    slotMarks: (meta?.marks ?? []).filter((k) => k.at < [...text].length).map((k) => ({ at: at(k.at), slot: k.slot })),
+    span: Math.max(speakSeconds(text), scheduleEnd(chunks)),
     chosen: !!meta?.slot,
     exprHold: HOLD_S[expr],
     motion: MOTION[mood],

@@ -25,3 +25,56 @@ export const stickerUrls = (slots: EmotionSlots | null | undefined): string[] =>
 export const filledSlots = (slots: EmotionSlots | null | undefined): Expr[] => SLOT_NAMES.filter((e) => !!slots?.[e]);
 /** a set is usable only with a neutral slot (every other slot falls back to it) */
 export const usable = (s: StickerSet | null | undefined): s is StickerSet => !!s?.slots.neutral;
+
+/* ───────────────────────── packs: more than 8 stickers, motion variants later ───────────────────────── */
+
+/**
+ * A user's stickers as a PACK: an ordered list of slots with ids (the 8 built-in emotions use their emotion name as id; anything else
+ * is an id the user's pack defines, e.g. made later, or bought as an extra). A message carries the sticker's ID in `meta.slot`; a receiver
+ * that lacks it falls back: id -> a sticker of the same emotion -> neutral -> the original chibi. A slot may also hold a MOTION variant
+ * (a short transparent video or a frame strip): `motion` is optional and nothing plays it yet (no creation or purchase UI in this stage).
+ */
+export type StickerMedia = { kind: 'still' | 'motion'; url: string; /** motion as a frame strip: frame count */ frames?: number; durationMs?: number };
+export type StickerSlot = {
+  id: string;
+  /** position in the selector (ascending) */
+  order: number;
+  name?: string;
+  /** which feeling this answers: the auto choice, the fallback and the motion rules use it (the 8 built-ins: their own name) */
+  emotion?: Expr;
+  /** the closed-mouth picture (512x768 canvas) */
+  still: StickerMedia & { kind: 'still' };
+  motion?: StickerMedia & { kind: 'motion' };
+};
+export type StickerPack = { id: string; ownerId?: string; name?: string; slots: StickerSlot[] };
+export const MAX_PACK = 60;
+export const STICKER_ID = /^[A-Za-z0-9_-]{1,24}$/;
+export const isStickerId = (x: unknown): x is string => typeof x === 'string' && STICKER_ID.test(x);
+
+export const orderedSlots = (p: StickerPack | null | undefined): StickerSlot[] => [...(p?.slots ?? [])].sort((a, b) => a.order - b.order).slice(0, MAX_PACK);
+/** the feeling of a sticker id (a built-in's own name; else the slot's `emotion`; else neutral) */
+export const emotionOfId = (p: StickerPack | null | undefined, id: string): Expr => (isSlot(id) ? id : p?.slots.find((s) => s.id === id)?.emotion ?? 'neutral');
+/** the slot to show for an id: id -> a sticker of the same emotion -> neutral -> null (= the original chibi) */
+export function resolveSticker(p: StickerPack | null | undefined, id: string): StickerSlot | null {
+  if (!p?.slots.length) return null;
+  const slots = orderedSlots(p);
+  return slots.find((s) => s.id === id) ?? slots.find((s) => (s.emotion ?? (isSlot(s.id) ? s.id : undefined)) === emotionOfId(p, id)) ?? slots.find((s) => (s.emotion ?? s.id) === 'neutral') ?? null;
+}
+export const packUrls = (p: StickerPack | null | undefined): string[] => [...new Set(orderedSlots(p).flatMap((s) => [s.still.url, ...(s.motion ? [s.motion.url] : [])]))];
+export const usablePack = (p: StickerPack | null | undefined): p is StickerPack => !!p && !!resolveSticker(p, 'neutral');
+
+/** the 8-slot lab set as a pack (ids = emotion names, in the slot order) */
+export function packOfSet(set: StickerSet): StickerPack {
+  return { id: set.id, slots: SLOT_NAMES.filter((e) => !!set.slots[e]).map((e, i) => ({ id: e, order: i, name: SLOT_JA[e], emotion: e, still: { kind: 'still' as const, url: set.slots[e] as string } })) };
+}
+/** LAB ONLY: a bigger pack (`n` stickers, up to 60) made by repeating the 8 pictures under new ids, to try the selector at 20-30 */
+export function bigPack(base: StickerPack, n: number): StickerPack {
+  const b = orderedSlots(base);
+  if (!b.length) return base;
+  const slots: StickerSlot[] = [...b];
+  for (let i = b.length; i < Math.min(MAX_PACK, n); i++) {
+    const s = b[i % b.length];
+    slots.push({ id: `x${String(i).padStart(2, '0')}`, order: i, name: `${s.name ?? s.id}${Math.floor(i / b.length) + 1}`, emotion: s.emotion, still: s.still });
+  }
+  return { ...base, id: `${base.id}-${slots.length}`, slots };
+}

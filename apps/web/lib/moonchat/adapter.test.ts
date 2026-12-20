@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { META_MAX_BYTES, autoSlot, metaOf, readMeta, renderPlan, slotAt } from './adapter';
+import { META_MAX_BYTES, autoSlot, cleanMarks, metaOf, readMeta, renderPlan, slotAt } from './adapter';
 
 const P = (text: string, meta?: unknown) => renderPlan({ text, speaker: { id: 'e01' }, meta });
 
@@ -62,23 +62,35 @@ describe('sticker choice in meta', () => {
     expect(autoSlot('やったー！')).toBe('happy');
     expect(autoSlot('おつかれさま')).toBe('neutral');
   });
-  it('the sender\'s pick wins and is what the receiver shows', () => {
+  it("the sender's pick wins and is what the receiver shows (an id: built-in or pack)", () => {
     const m = metaOf(P('やったー！'), 'sad');
     expect(m.slot).toBe('sad');
-    expect(P('やったー！', m).expr).toBe('sad');
+    expect(P('やったー！', m).slotId).toBe('sad');
     expect(P('やったー！', m).chosen).toBe(true);
     expect(P('やったー！').chosen).toBe(false);
+    expect(P('やったー！').slotId).toBe('happy');
+    expect(P('やあ', { v: 1, mood: 'joy', slot: 'x12' }).slotId).toBe('x12');
     expect(JSON.stringify(m).length).toBeLessThan(60);
   });
-  it('a bad slot is ignored (the rules decide); unknown fields (move is reserved) are dropped', () => {
-    expect(P('やったー！', { v: 1, mood: 'joy', slot: 'nope' }).expr).toBe('happy');
+  it('a bad slot id is ignored (the rules decide); unknown fields (move is reserved) are dropped', () => {
+    expect(P('やったー！', { v: 1, mood: 'joy', slot: 'no way' }).slotId).toBe('happy');
     expect(readMeta({ v: 1, mood: 'joy', move: 'slash' })).toEqual({ v: 1, mood: 'joy' });
   });
-  it('per-phrase marks are a data field: the slot changes at `at`', () => {
-    const p = P('えっ、やったー！', { v: 1, mood: 'joy', slot: 'surprised', marks: [{ at: 0.5, slot: 'happy' }, { at: -1, slot: 'sad' }, { at: 1, slot: 'zzz' }] });
-    expect(p.slotMarks).toEqual([{ at: 0.5, slot: 'happy' }]);
-    expect(slotAt(p, 0.1)).toBe('surprised');
-    expect(slotAt(p, 0.6)).toBe('happy');
+  it('marks: validated, sorted, one per position, capped at 12, and turned into times at the voice pace', () => {
+    const marks = [{ at: 6, slot: 'surprised' }, { at: 6, slot: 'sad' }, { at: -1, slot: 'sad' }, { at: 2.5, slot: 'sad' }, { at: 3, slot: 'a b' }, ...Array.from({ length: 20 }, (_, i) => ({ at: 20 + i, slot: 'x' + i }))];
+    expect(cleanMarks(marks)).toHaveLength(12);
+    expect(cleanMarks(marks)[0]).toEqual({ at: 6, slot: 'sad' });
+    const p = P('ありがとう。でも、驚いたよ。', { v: 1, mood: 'joy', slot: 'happy', marks: [{ at: 6, slot: 'surprised' }, { at: 99, slot: 'sad' }] });
+    expect(p.slotMarks).toHaveLength(1);
+    expect(p.slotMarks[0].slot).toBe('surprised');
+    expect(p.slotMarks[0].at).toBeGreaterThan(0.3);
+    expect(slotAt(p, 0.1)).toBe('happy');
+    expect(slotAt(p, p.slotMarks[0].at + 0.05)).toBe('surprised');
     expect(slotAt(P('やったー！'), 99)).toBe('neutral');
+  });
+  it('meta with 12 marks stays far under 2,048 bytes', () => {
+    const m = metaOf(P('あ'), 'happy', Array.from({ length: 30 }, (_, i) => ({ at: i, slot: 'sticker' + i })));
+    expect(m.marks).toHaveLength(12);
+    expect(JSON.stringify(m).length).toBeLessThan(500);
   });
 });

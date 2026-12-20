@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { labStickerSet } from './labStickers';
-import { filledSlots, isSlot, resolveFrame, stickerUrls, usable, type EmotionSlots } from './stickers';
+import { bigPack, emotionOfId, filledSlots, isSlot, isStickerId, orderedSlots, packOfSet, packUrls, resolveSticker, usablePack, resolveFrame, stickerUrls, usable, type EmotionSlots } from './stickers';
 
 const slots: EmotionSlots = { neutral: 'n.webp', happy: 'h.webp' };
 
@@ -25,5 +25,33 @@ describe('emotion slots (one closed-mouth image each)', () => {
     expect(filledSlots(labStickerSet('e01')?.slots)).toHaveLength(8);
     expect(filledSlots(labStickerSet('e07')?.slots)).toHaveLength(7);
     expect(labStickerSet('e02')).toBeNull();
+  });
+});
+
+describe('packs', () => {
+  const pack = packOfSet(labStickerSet('e01')!);
+  it('the 8 built-ins become a pack in slot order, ids = emotion names', () => {
+    expect(orderedSlots(pack).map((s) => s.id)).toEqual(['neutral', 'happy', 'laugh', 'surprised', 'sad', 'angry', 'shy', 'thinking']);
+    expect(usablePack(pack)).toBe(true);
+  });
+  it('a pack scales to 30 and caps at 60; extra ids resolve by id, else same emotion, else neutral, else null', () => {
+    const big = bigPack(pack, 30);
+    expect(big.slots).toHaveLength(30);
+    expect(bigPack(pack, 500).slots).toHaveLength(60);
+    expect(resolveSticker(big, 'x12')?.id).toBe('x12');
+    expect(emotionOfId(big, 'x10')).toBe(big.slots[10].emotion);
+    expect(resolveSticker(pack, 'x99')?.id).toBe('neutral');
+    expect(resolveSticker({ id: 'q', slots: [{ id: 'cheer', order: 0, emotion: 'happy', still: { kind: 'still', url: 'c' } }] }, 'happy')?.id).toBe('cheer');
+    expect(resolveSticker({ id: 'e', slots: [] }, 'happy')).toBeNull();
+    expect(packUrls(pack)).toHaveLength(8);
+  });
+  it('motion variants are optional data', () => {
+    const p = { id: 'm', slots: [{ id: 'neutral', order: 0, still: { kind: 'still' as const, url: 'a' }, motion: { kind: 'motion' as const, url: 'b', frames: 8, durationMs: 900 } }] };
+    expect(packUrls(p)).toEqual(['a', 'b']);
+  });
+  it('ids are short and safe', () => {
+    expect(isStickerId('x12')).toBe(true);
+    expect(isStickerId('a b')).toBe(false);
+    expect(isStickerId('x'.repeat(30))).toBe(false);
   });
 });
