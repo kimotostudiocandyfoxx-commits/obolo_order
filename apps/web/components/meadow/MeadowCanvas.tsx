@@ -1172,7 +1172,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         player.rotation.z = Math.sin(st.t * 7) * 0.05 * gv;
       } else player.rotation.z = 0;
       // clouds push up from below round the flier and part
-      const eC = Math.max(e, gv * 0.3);
+      const eC = Math.max(e, gv * 0.5);
       if (SOAR_CALM || eC <= 0.001) soarMesh.count = 0;
       else {
         const m = sM, p = sP, sc = sS;
