@@ -114,3 +114,6 @@ Rate limits are counted from the database (messages and reports tables), so they
 ## 10. To run it
 
 `pnpm --filter @obolo/core test`; the test environment applies migration 0002 on start (`CORE_ENV=test`); a real environment migrates by hand (`db:migrate`) as in M1. `pnpm --filter @obolo/core seed` also seeds the test chats (viewer with Mio, Sora, a group and a Bati chat).
+
+## 10. Owner decisions (2026-12-20)
+Owner accepted the recommended answers for MC section 9, items 1-11 as written (groups: members add own ダチ, admin renames/removes, admin passes to longest-standing; new members see messages from joining; block hides chat only; account deletion wipes the 1-1 chat for both sides, groups only that person's lines; search by names only; rate limits are provisional and tuned in use).
