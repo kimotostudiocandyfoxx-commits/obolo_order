@@ -20,8 +20,9 @@ export type GlassDome = {
 
 /** the angular size of one picture as seen from the lying eye (degrees): every picture the same, whatever the distance to the glass */
 const PIC_DEG = 11.5;
-export function createGlassDome(o: { pics: string[]; eye: V3; /** unit gaze (45 deg up) */ gaze: V3; tableTop: THREE.Vector3; light: boolean }): GlassDome {
+export function createGlassDome(o: { /** the host's look on every material (the Jupiter globe bend) */ decorate?: <M extends THREE.Material>(m: M) => M; pics: string[]; eye: V3; /** unit gaze (45 deg up) */ gaze: V3; tableTop: THREE.Vector3; light: boolean }): GlassDome {
   const R = DOME.r;
+  const D = <M extends THREE.Material>(m: M): M => (o.decorate ? o.decorate(m) : m);
   const group = new THREE.Group();
   group.name = 'dome';
   const segU = o.light ? 10 : DOME.segU, segV = o.light ? 4 : DOME.segV;
@@ -32,7 +33,7 @@ export function createGlassDome(o: { pics: string[]; eye: V3; /** unit gaze (45 
   const c1 = new THREE.Color('#d6f0ff'), c2 = new THREE.Color('#b9e2f7');
   for (let i = 0; i < nTri; i++) { const c = ((i >> 1) + Math.floor(i / (segU * 2))) % 2 ? c1 : c2; for (let k = 0; k < 3; k++) { col[i * 9 + k * 3] = c.r; col[i * 9 + k * 3 + 1] = c.g; col[i * 9 + k * 3 + 2] = c.b; } }
   sph.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const paneMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+  const paneMat = D(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
   const panes = new THREE.Mesh(sph, paneMat);
   panes.renderOrder = 5;
   group.add(panes);
@@ -46,7 +47,7 @@ export function createGlassDome(o: { pics: string[]; eye: V3; /** unit gaze (45 
   }
   const lg = new THREE.BufferGeometry();
   lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
-  const lineMat = new THREE.LineBasicMaterial({ color: PAL.white, transparent: true, opacity: 0, depthWrite: false });
+  const lineMat = D(new THREE.LineBasicMaterial({ color: PAL.white, transparent: true, opacity: 0, depthWrite: false }));
   const lines = new THREE.LineSegments(lg, lineMat);
   lines.renderOrder = 6;
   group.add(lines);
@@ -74,7 +75,7 @@ export function createGlassDome(o: { pics: string[]; eye: V3; /** unit gaze (45 
   o.pics.slice(0, slots.length).forEach((_, i) => {
     const [thd, eld] = slots[i];
     const hp = hit(thd, eld);
-    const mat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+    const mat = D(new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
     picMats.push(mat);
     const m = new THREE.Mesh(picGeo, mat);
     m.position.copy(hp);
@@ -92,7 +93,7 @@ export function createGlassDome(o: { pics: string[]; eye: V3; /** unit gaze (45 
   });
   const fg = new THREE.BufferGeometry();
   fg.setAttribute('position', new THREE.Float32BufferAttribute(frameP, 3));
-  const frameMat = new THREE.LineBasicMaterial({ color: PAL.white, transparent: true, opacity: 0, depthWrite: false });
+  const frameMat = D(new THREE.LineBasicMaterial({ color: PAL.white, transparent: true, opacity: 0, depthWrite: false }));
   const frames = new THREE.LineSegments(fg, frameMat);
   frames.renderOrder = 8;
   group.add(frames);
@@ -110,7 +111,7 @@ export function createGlassDome(o: { pics: string[]; eye: V3; /** unit gaze (45 
   for (let i = 0; i < 4; i++) {
     const t = brushBandTex(40 + i * 7);
     bandTex.push(t);
-    const mat = new THREE.MeshBasicMaterial({ map: t, color: '#e6f6ff', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+    const mat = D(new THREE.MeshBasicMaterial({ map: t, color: '#e6f6ff', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
     bandMats.push(mat);
     const m = new THREE.Mesh(bandGeo, mat);
     m.position.copy(from).addScaledVector(axis, 0.5);
@@ -128,7 +129,7 @@ export function createGlassDome(o: { pics: string[]; eye: V3; /** unit gaze (45 
   const sgeo = new THREE.BufferGeometry();
   sgeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
   const dab = dabTex();
-  const dabMat = new THREE.PointsMaterial({ map: dab, color: '#ffffff', size: 0.16, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, alphaTest: 0.2 });
+  const dabMat = D(new THREE.PointsMaterial({ map: dab, color: '#ffffff', size: 0.16, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, alphaTest: 0.2 }));
   const dabs = new THREE.Points(sgeo, dabMat);
   dabs.frustumCulled = false;
   dabs.renderOrder = 9;

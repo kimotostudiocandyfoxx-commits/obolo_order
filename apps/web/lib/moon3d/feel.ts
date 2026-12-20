@@ -19,6 +19,8 @@ export const CAM_J = { pitchDeg: 33, dist: 30, fov: 38 } as const;
 /** MeadowCanvas.tsx L119: how far ahead (north) of the player the camera looks; the follow rate is MeadowCanvas.tsx L1316 (6, times max(1, speedMul)) */
 export const AHEAD = 8.6;
 export const FOLLOW_RATE = 6;
+/** MeadowCanvas.tsx L1088: the globe bend of the Jupiter plaza (BEND0 = QP('bend', 0.011)); the ground drops 0.011 * d^2 units at d units from the camera focus */
+export const JUP_BEND = 0.011;
 /** MeadowCanvas.tsx L1484-1495: a friend rises in over 1 / RISE_RATE s from FIG-based depth SINK_Y, bobs BOB, sits FIG_DROP below its centre */
 export const RISE_RATE = 2.2, SINK_Y = 1.6, BOB = 0.15, FIG_DROP = 0.42, BOB_RATE = 2;
 /** MeadowCanvas.tsx L1643: the friend notices the player inside NOTICE (lets go past NOTICE_OUT) and turns to them */

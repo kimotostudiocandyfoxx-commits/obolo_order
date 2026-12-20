@@ -12,12 +12,15 @@ import { CREAM, FONT, INK, UnreadBadge } from '@/components/moon/art';
 import { BluenaButton } from '@/components/moon/Bluena';
 import { ChatThread as ChatView } from '@/components/moon/ChatThread';
 import { preloadSofaAssets } from './SofaModel';
+import { craterFrom, floorFrom } from '@/lib/moon3d/groundOpts';
+import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
 import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
 
 /**
  * /lab/moon3d: My Moon as a 3D plaza (first version, dummy data only, not wired to the core).
  * Queries: ?data=mock (default)  ?light=1|0  ?sofa=placeholder  ?dome=1 (dome up from the start)  ?nav=0 (no travel; the My~ gates are not in this version)
  *          ?friends=jupiter (default) | moon (falls back to jupiter until the Moon kit exists) | standin
+ *          ?sofa=a|b (default a; placeholder = the lathe crescent)  ?floor=1..5 (moon floor paint)  ?crater=a|b|c|none (decals / painted map / shader, default c)
  *          ?move=walk (default) | float (low-gravity drift)  ?avatar=standin (player only)  ?member=<id>  ?stream=N  ?debug=1
  */
 export function Moon3DLab() {
@@ -101,7 +104,8 @@ export function Moon3DLab() {
     let gone = false;
     let w: MoonWorld | null = null;
     // the sofa and the ring are fetched BEFORE the plaza is built (no pop-in); ?sofa=placeholder skips them
-    void (params.get('sofa') === 'placeholder' ? Promise.resolve(null) : preloadSofaAssets()).then(() => {
+    const sofaV = sofaVariantFrom(params.get('sofa'));
+    void (params.get('sofa') === 'placeholder' ? Promise.resolve(null) : preloadSofaAssets(sofaV)).then(() => {
       if (gone) return;
       w = createMoonWorld({
       canvas, light,
@@ -109,6 +113,9 @@ export function Moon3DLab() {
       forceDome: params.get('dome') === '1',
       standIn: params.get('avatar') === 'standin',
       sofa: params.get('sofa') === 'placeholder' ? 'placeholder' : 'glb',
+      sofaVariant: sofaV,
+      floor: floorFrom(params.get('floor')),
+      crater: craterFrom(params.get('crater')),
       friendSource: friendSourceFrom(params.get('friends')),
       member: params.get('member') ?? 'p2',
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),

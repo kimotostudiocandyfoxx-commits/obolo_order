@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { CAM, DEG, BUDGET, type SeatPose } from '@/lib/moon3d/params';
 import { friendColour, type Picked } from '@/lib/moon3d/orbits';
-import { AHEAD, CAM_J, FIG, FOLLOW_RATE, FR_IN, FR_OUT, FULL_HEADS, HERO_H, HOVER_Y, NOTICE, NOTICE_OUT, RISE_RATE, SPEED, TAP, U, aspectFov } from '@/lib/moon3d/feel';
+import { AHEAD, CAM_J, FIG, JUP_BEND, FOLLOW_RATE, FR_IN, FR_OUT, FULL_HEADS, HERO_H, HOVER_Y, NOTICE, NOTICE_OUT, RISE_RATE, SPEED, TAP, U, aspectFov } from '@/lib/moon3d/feel';
 import { placeFriend } from '@/lib/moon3d/placement';
 import { dashTo, stepMeadow, type Friend, type MeadowInput, type MeadowState, type Solid } from '@/lib/meadow/world';
 import { BOB, BOB_RATE, FIG_DROP, SINK_Y } from '@/lib/moon3d/feel';
 import { appearScale } from '@/components/meadow/plazaFx';
-import { SOFA_BOX, SOFA_YAW } from '@/lib/moon3d/sofaGlb';
+import { SOFA_YAW, type SofaVariant } from '@/lib/moon3d/sofaGlb';
 import { domeWanted, ease, initial, reduce, type MoonState, type Phase, type SitEvent } from '@/lib/moon3d/stateMachine';
 import type { Target } from '@/lib/moon3d/tapLogic';
 import { planPath, stepToward, type P2 } from '@/lib/moon3d/walk';
@@ -15,9 +15,12 @@ import { createBati, createPlayerAvatar, type Avatar } from './avatar';
 import { effectiveSource, type FriendSource } from '@/lib/moon3d/friendSource';
 import { createJupiterKitFriends, type KitFriends } from './friendRender';
 import { createGlassDome, type GlassDome } from './glassDome';
-import { PAL, dabTex, earthTex, groundTex, rng, skyTex, toonMat } from './paint';
+import { dabTex, earthTex, rng, skyTex, toonMat } from './paint';
 import { buildSofa, buildSofaGlb, type SofaBuild } from './SofaModel';
 import { setObstacles } from '@/lib/moon3d/walk';
+import { BEND, bend, bendY } from '@/components/meadow/look';
+import { createGround, type Ground } from './ground';
+import type { CraterMode, FloorId } from '@/lib/moon3d/groundOpts';
 
 /**
  * The 3D Moon plaza scene: ground with a few craters, a painted far Earth, a starry sky, the crescent sofa + table (SofaModel.tsx, replaceable), the player
@@ -34,6 +37,11 @@ export type WorldOpts = {
   standIn: boolean;
   /** 'glb' = the real Tripo sofa + ring (preloaded by the page), 'placeholder' = the lathe crescent */
   sofa: 'glb' | 'placeholder';
+  /** which real sofa: a | b (?sofa=a|b) */
+  sofaVariant: SofaVariant;
+  /** ?floor=1..5 and ?crater=a|b|c|none (lib/moon3d/groundOpts.ts) */
+  floor: FloorId;
+  crater: CraterMode;
   /** where the flying friends come from (lib/moon3d/friendSource.ts) */
   friendSource: FriendSource;
   member: string;
@@ -62,72 +70,35 @@ export function createMoonWorld(o: WorldOpts) {
   const skyMat = new THREE.MeshBasicMaterial({ map: skyTex(), side: THREE.BackSide, fog: false, depthWrite: false });
   const sky = new THREE.Mesh(skyGeo, skyMat);
   sky.renderOrder = -10;
+  // the bent ground (like Jupiter's) hides everything below the camera's pitch, so the sky is tilted down: what is painted 22-54 deg up (stars, deep blue) is what shows above the curved horizon
+  const SKY_TILT = -0.6;
+  sky.rotation.x = SKY_TILT;
   scene.add(sky);
   // stars: flat four-point dabs, a fixed pixel size (one draw)
-  const starN = o.light ? 120 : 260, starPos = new Float32Array(starN * 3), sr = rng(5);
+  const starN = o.light ? 220 : 420, starPos = new Float32Array(starN * 3), sr = rng(5);
   for (let i = 0; i < starN; i++) { const a = sr() * Math.PI * 2, el = (0.04 + sr() * 0.9) * (Math.PI / 2), R = 380; starPos.set([Math.cos(a) * Math.cos(el) * R, Math.sin(el) * R, Math.sin(a) * Math.cos(el) * R], i * 3); }
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
   const starTex = dabTex();
-  const starMat = new THREE.PointsMaterial({ map: starTex, color: '#fff6dc', size: 7, sizeAttenuation: false, transparent: true, alphaTest: 0.2, depthWrite: false, fog: false });
+  const starMat = new THREE.PointsMaterial({ map: starTex, color: '#fff6dc', size: 9, sizeAttenuation: false, transparent: true, alphaTest: 0.2, depthWrite: false, fog: false });
   const stars = new THREE.Points(starGeo, starMat);
   stars.frustumCulled = false;
   stars.renderOrder = -9;
+  stars.rotation.x = SKY_TILT;
   scene.add(stars);
   const earthMat = new THREE.MeshBasicMaterial({ map: earthTex(), transparent: true, depthWrite: false, fog: false });
-  const earth = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), earthMat);
-  earth.position.set(-70, 30, -190);
-  earth.lookAt(0, 0, 0);
+  const earth = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), earthMat);
   scene.add(earth);
-  const gTex = groundTex();
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(260, 48), new THREE.MeshBasicMaterial({ map: gTex }));
-  ground.rotation.x = -Math.PI / 2;
-  scene.add(ground);
-  const ridgeMats: THREE.Material[] = [];
-  const ridgeGeos: THREE.BufferGeometry[] = [];
-  const ridge = (rad: number, hMax: number, colour: string, seed: number) => {
-    const r = rng(seed), n = 72, pos: number[] = [];
-    const hs = Array.from({ length: n + 1 }, (_, i) => (i === n ? 0 : (0.35 + r() * 0.65) * hMax));
-    hs[n] = hs[0];
-    for (let i = 0; i < n; i++) {
-      const a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2;
-      const p = (a: number, y: number) => [Math.cos(a) * rad, y, Math.sin(a) * rad];
-      pos.push(...p(a0, 0), ...p(a1, 0), ...p(a0, hs[i]), ...p(a1, 0), ...p(a1, hs[i + 1]), ...p(a0, hs[i]));
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    const m = new THREE.MeshBasicMaterial({ color: colour, side: THREE.DoubleSide, fog: false });
-    ridgeGeos.push(g); ridgeMats.push(m);
-    scene.add(new THREE.Mesh(g, m));
-  };
-  ridge(120, 9, '#b9b3c4', 2);
-  ridge(86, 5.5, '#c9c3b6', 9);
-  // craters: a lighter rim ring and a darker bowl, one merged mesh
-  {
-    const r = rng(21), cp: number[] = [], cc: number[] = [];
-    const rim = new THREE.Color(PAL.craterRim), bowl = new THREE.Color(PAL.craterIn);
-    const push = (x: number, z: number, rad: number, i: number) => {
-      const seg = 14;
-      for (let s = 0; s < seg; s++) {
-        const a0 = (s / seg) * Math.PI * 2, a1 = ((s + 1) / seg) * Math.PI * 2;
-        const P = (rr: number, a: number, y: number) => [x + Math.cos(a) * rr * rad, y, z + Math.sin(a) * rr * rad * 0.82];
-        const tri = (a: number[], b: number[], c: number[], col: THREE.Color) => { cp.push(...a, ...b, ...c); for (let k = 0; k < 3; k++) cc.push(col.r, col.g, col.b); };
-        tri(P(0, 0, 0.012 + i * 0.0005), P(0.86, a0, 0.012 + i * 0.0005), P(0.86, a1, 0.012 + i * 0.0005), bowl);
-        tri(P(0.86, a0, 0.016), P(1.0, a0, 0.016), P(1.0, a1, 0.016), rim); tri(P(0.86, a0, 0.016), P(1.0, a1, 0.016), P(0.86, a1, 0.016), rim);
-      }
-    };
-    const spots: [number, number, number][] = [[-8.5, 5.5, 1.5], [9.5, 2, 1.9], [-4.5, -11, 2.4], [6.5, -9.5, 1.2], [-13, -3, 2.8], [13.5, 9, 2.2], [2.5, 12.5, 1.3], [-9.5, 12, 1.6], [16, -4, 1.4]];
-    spots.forEach(([x, z, rad], i) => push(x + (r() - 0.5) * 0.4, z, rad, i));
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-    scene.add(m);
-    ridgeGeos.push(g); ridgeMats.push(m.material as THREE.Material);
-  }
+  // the Jupiter globe bend (components/meadow/look.ts BEND / bend / bendY, the same shader patch): the ground, the sofa / ring / table, the dome, the friends' kit and the shadows are bent in
+  // the shader; the player, Bati and the Bluena sprite are placed at bendY. Jupiter's constant 0.011 is per Jupiter unit: in avatar heights
+  // the same curve is 0.011 * HERO_H (a point d avatar heights from the focus drops 0.011 * 2.9 * d^2).
+  BEND.uBend.value = JUP_BEND * HERO_H;
+  const ground: Ground = createGround({ floor: o.floor, crater: o.crater, light: o.light });
+  scene.add(ground.group);
+  void ground.ready.then(() => recompile());
 
   // ---- sofa + table, Bluena ----
-  const sofa: SofaBuild = (o.sofa === 'glb' ? buildSofaGlb() : null) ?? buildSofa();
+  const sofa: SofaBuild = (o.sofa === 'glb' ? buildSofaGlb(o.sofaVariant, (m, k) => bend(m, k)) : null) ?? buildSofa();
   setObstacles(sofa.obstacles);
   scene.add(sofa.group);
   const bluTex = new THREE.TextureLoader().load('/ui/bluena/orb-closed.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
@@ -140,7 +111,7 @@ export function createMoonWorld(o: WorldOpts) {
   const SH_MAX = 24;
   const shGeo = new THREE.CircleGeometry(0.5, 14);
   shGeo.rotateX(-Math.PI / 2);
-  const shMat = new THREE.MeshBasicMaterial({ color: '#4a3f52', transparent: true, opacity: 0.26, depthWrite: false });
+  const shMat = bend(new THREE.MeshBasicMaterial({ color: '#4a3f52', transparent: true, opacity: 0.26, depthWrite: false }), 'sh');
   const shadows = new THREE.InstancedMesh(shGeo, shMat, SH_MAX);
   shadows.frustumCulled = false;
   shadows.renderOrder = 1;
@@ -151,7 +122,7 @@ export function createMoonWorld(o: WorldOpts) {
 
   // ---- dome ----
   const seats: SeatPose[] = sofa.seats;
-  const dome: GlassDome = createGlassDome({ pics: o.pics, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), tableTop: sofa.tableTop, light: o.light });
+  const dome: GlassDome = createGlassDome({ decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), tableTop: sofa.tableTop, light: o.light });
   scene.add(dome.group);
   let picsReady: Promise<void> | null = null;
   const loadPics = () => (picsReady ??= dome.load(renderer));
@@ -170,7 +141,8 @@ export function createMoonWorld(o: WorldOpts) {
   const solids: Solid[] = [];
   if (sofa.obstacles) {
     // the real sofa: a capsule along its long axis, and the small table (the player walks round both; sitting is only ever a tap on the sofa)
-    solids.push({ x: 0, z: 0, yaw: SOFA_YAW, half: (SOFA_BOX.hx - SOFA_BOX.hz) * HERO_H, r: (SOFA_BOX.hz + 0.3) * HERO_H });
+    const bx = sofa.obstacles.box ?? { hx: 1.55, hz: 0.9 };
+    solids.push({ x: 0, z: 0, yaw: SOFA_YAW, half: (bx.hx - bx.hz) * HERO_H, r: (bx.hz + 0.3) * HERO_H });
     const t = sofa.obstacles.table;
     solids.push({ x: t.x * HERO_H, z: t.z * HERO_H, yaw: 0, half: 0, r: (t.r + 0.3) * HERO_H });
   } else solids.push({ x: 0, z: -1.0 * HERO_H, yaw: 0, half: 0.9 * HERO_H, r: 1.0 * HERO_H });
@@ -189,14 +161,14 @@ export function createMoonWorld(o: WorldOpts) {
   const fGeo = new THREE.BufferGeometry();
   fGeo.setAttribute('position', new THREE.BufferAttribute(fPos, 3));
   const fTex = dabTex();
-  const fDabs = new THREE.Points(fGeo, new THREE.PointsMaterial({ map: fTex, size: 0.1, sizeAttenuation: true, transparent: true, depthWrite: false, alphaTest: 0.2 }));
+  const fDabs = new THREE.Points(fGeo, bend(new THREE.PointsMaterial({ map: fTex, size: 0.1, sizeAttenuation: true, transparent: true, depthWrite: false, alphaTest: 0.2 }), 'fd'));
   fDabs.frustumCulled = false;
   fDabs.visible = o.move === 'float' && !o.light;
   scene.add(fDabs);
 
   // ---- friends: the Jupiter simplified kit, Jupiter's placement / rise / facing rules ----
   const source = effectiveSource(o.friendSource);
-  const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16);
+  const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16, (m, key) => bend(m, key));
   scene.add(kitFriends.group);
   kitFriends.group.frustumCulled = false;
   void kitFriends.ready.then(() => recompile());
@@ -253,13 +225,19 @@ export function createMoonWorld(o: WorldOpts) {
   const plazaPos = new THREE.Vector3(), plazaLook = new THREE.Vector3();
   let dbg: { pos: THREE.Vector3; look: THREE.Vector3 } | null = null;
   const PITCH = (CAM_J.pitchDeg * Math.PI) / 180;
-  function updateCamera(dt: number) {
+  /** Jupiter's order (MeadowCanvas.tsx L1316-1322): the follow focus moves, and the globe bend is centred on it, BEFORE anything is placed at bendY */
+  function focusStep(dt: number) {
     focus.lerp(v3a.set(st.x, 0, st.z - AHEAD), 1 - Math.exp(-FOLLOW_RATE * Math.max(1, st.speedMul) * dt));
+    BEND.uFocus.value.set(focus.x * U, focus.z * U);
+  }
+  BEND.uFocus.value.set(focus.x * U, focus.z * U);
+  function updateCamera() {
     plazaPos.set(focus.x, Math.sin(PITCH) * CAM_J.dist, focus.z + Math.cos(PITCH) * CAM_J.dist).multiplyScalar(U);
     plazaLook.set(focus.x, 0, focus.z).multiplyScalar(U);
     const s = seats[ms.slot] ?? seats[0];
-    seatPos.set(s.eye.x, s.eye.y, s.eye.z);
-    seatLook.set(s.eye.x + s.gaze.x * 6, s.eye.y + s.gaze.y * 6, s.eye.z + s.gaze.z * 6);
+    const dE = bendY(s.eye.x, s.eye.z);
+    seatPos.set(s.eye.x, s.eye.y + dE, s.eye.z);
+    seatLook.set(s.eye.x + s.gaze.x * 6, s.eye.y + dE + s.gaze.y * 6, s.eye.z + s.gaze.z * 6);
     const k = ease(camK);
     camPos.lerpVectors(plazaPos, seatPos, k);
     camLook.lerpVectors(plazaLook, seatLook, k);
@@ -299,6 +277,8 @@ export function createMoonWorld(o: WorldOpts) {
   const ndc = new THREE.Vector2();
   const pxPerUnit = (dist: number) => H / (2 * dist * Math.tan((cam.fov * DEG) / 2));
   const projV = new THREE.Vector3();
+  /** a point given in unbent world space as the bend draws it (Jupiter's proj adds bendY) */
+  const screenB = (x: number, y: number, z: number) => screen(x, y + bendY(x, z), z);
   const screen = (x: number, y: number, z: number) => { projV.set(x, y, z).project(cam); return { x: (projV.x * 0.5 + 0.5) * W, y: (-projV.y * 0.5 + 0.5) * H, z: projV.z }; };
   function pick(cx: number, cy: number): Target {
     const rect = o.canvas.getBoundingClientRect();
@@ -307,18 +287,19 @@ export function createMoonWorld(o: WorldOpts) {
     if (ms.phase === 'plaza') {
       for (const fo of fobjs.values()) {
         if (fo.leaving || fo.k < 0.5) continue;
-        const p = screen(fo.f.x * U, fo.f.y * U, fo.f.z * U);
+        const p = screenB(fo.f.x * U, fo.f.y * U, fo.f.z * U);
         const d = Math.hypot(p.x - sx, p.y - sy);
-        if (p.z < 1 && d < bd) { bd = d; best = { kind: 'friend', id: fo.userId }; bdist = cam.position.distanceTo(v3a.set(fo.f.x * U, fo.f.y * U, fo.f.z * U)); }
+        if (p.z < 1 && d < bd) { bd = d; best = { kind: 'friend', id: fo.userId }; bdist = cam.position.distanceTo(v3a.set(fo.f.x * U, fo.f.y * U + bendY(fo.f.x * U, fo.f.z * U), fo.f.z * U)); }
       }
       const pb = screen(bati.position.x, 0.5, bati.position.z);
       const db = Math.hypot(pb.x - sx, pb.y - sy);
       if (pb.z < 1 && db < bd) { bd = db; best = { kind: 'bati' }; bdist = 0; }
     }
+    // the sofa is bent in the shader: hit-test it on the screen (the bed itself and the front of the ring), like Jupiter's projected-box furniture pick
+    const hitSofa = (x: number, y: number, z: number, rad: number) => { const p = screenB(x, y, z); return p.z < 1 && Math.hypot(p.x - sx, p.y - sy) < rad * pxPerUnit(cam.position.distanceTo(v3a.set(x, y + bendY(x, z), z))); };
+    const sd = cam.position.distanceTo(v3a.set(0, 1.2 + bendY(0, 0), 0));
+    if ((hitSofa(0, 1.3, 0, 1.7) || hitSofa(0, 0.3, 1.5, 1.1)) && (best.kind === 'none' || sd <= bdist)) return { kind: 'sofa' };
     ndc.set((sx / W) * 2 - 1, -(sy / H) * 2 + 1);
-    ray.setFromCamera(ndc, cam);
-    const hits = ray.intersectObject(sofa.group, true);
-    if (hits.length && (best.kind === 'none' || hits[0].distance <= bdist)) return { kind: 'sofa' };
     if (best.kind !== 'none') return best;
     return ms.phase === 'plaza' ? { kind: 'ground', x: 0, z: 0 } : { kind: 'none' };
   }
@@ -327,7 +308,7 @@ export function createMoonWorld(o: WorldOpts) {
   const setInp = (hold: boolean, dx = 0, dz = 0, amt = 0) => { inp.hold = hold; inp.dx = dx; inp.dz = dz; inp.amt = amt; };
   type Down = { x: number; y: number; t: number; ts: number; id: number; steered: boolean; onSofa: boolean };
   let dn: Down | null = null;
-  const anchor = () => { const a = screen(P.x, 0.45, P.z); return { x: a.x + o.canvas.getBoundingClientRect().left, y: a.y + o.canvas.getBoundingClientRect().top }; };
+  const anchor = () => { const a = screenB(P.x, 0.45, P.z); return { x: a.x + o.canvas.getBoundingClientRect().left, y: a.y + o.canvas.getBoundingClientRect().top }; };
   const steer = (x: number, y: number) => {
     if (ms.phase !== 'plaza') return;
     const a = anchor();
@@ -409,6 +390,8 @@ export function createMoonWorld(o: WorldOpts) {
       if (!path.length) sitStage = 'lie';
     }
     P.x = st.x * U; P.z = st.z * U;
+    focusStep(dt);
+    bluena.position.set(sofa.tableTop.x, sofa.tableTop.y + 0.2 + bendY(sofa.tableTop.x, sofa.tableTop.z), sofa.tableTop.z);
     if (!seating) P.yaw = Math.PI - st.face; // MeadowCanvas.tsx L1417: player.rotation.y = PI - st.face
     P.speed = Math.hypot(st.vx, st.vz) * U;
     // the card: Jupiter's st.preview (a dash to the friend arrived; cleared 7 units away) -> the bubble
@@ -432,7 +415,8 @@ export function createMoonWorld(o: WorldOpts) {
     const s = seats[ms.slot] ?? seats[0];
     const gy = o.move === 'float' && avatarReady ? (HOVER_Y + Math.sin(st.t * 2.2) * 0.12) * U : 0;
     P.lean += ((o.move === 'float' ? Math.min(1, P.speed / (SPEED * U)) * 0.24 : 0) - P.lean) * (1 - Math.exp(-6 * dt));
-    player.position.set(P.x, gy, P.z);
+    const gyB = gy + bendY(P.x, P.z);
+    player.position.set(P.x, gyB, P.z);
     player.rotation.set(P.lean, P.yaw, 0, 'YXZ');
     if (lieK > 0.001) {
       const k = ease(lieK);
@@ -441,7 +425,7 @@ export function createMoonWorld(o: WorldOpts) {
       lieQ.setFromRotationMatrix(qm);
       standQ.setFromEuler(player.rotation);
       player.quaternion.copy(standQ).slerp(lieQ, k);
-      player.position.set(P.x + (s.origin.x - P.x) * k, gy * (1 - k) + s.origin.y * k, P.z + (s.origin.z - P.z) * k);
+      player.position.set(P.x + (s.origin.x - P.x) * k, gyB * (1 - k) + (s.origin.y + bendY(s.origin.x, s.origin.z)) * k, P.z + (s.origin.z - P.z) * k);
     }
     if (avatar) {
       avatar.setClip(o.move === 'walk' && moving && lieK < 0.05 ? 'walk' : 'idle');
@@ -468,7 +452,7 @@ export function createMoonWorld(o: WorldOpts) {
       else if (mvx * mvx + mvz * mvz > 1e-6) wantYaw = Math.atan2(mvx, mvz);
       else wantYaw = Math.atan2(cam.position.x - B.x, cam.position.z - B.z);
       B.yaw = lerpAngle(B.yaw, wantYaw, 1 - Math.exp(-6 * dt));
-      bati.position.set(B.x, 0.12 + Math.sin(worldT * 2.1) * 0.05, B.z);
+      bati.position.set(B.x, 0.12 + Math.sin(worldT * 2.1) * 0.05 + bendY(B.x, B.z), B.z);
       bati.rotation.y = B.yaw;
       batiTick(dt);
       shadow(B.x, B.z, 0.55);
@@ -506,9 +490,9 @@ export function createMoonWorld(o: WorldOpts) {
       e.x = x; e.y = y; e.z = z; e.face = fo.yaw; e.s = Math.max(0.001, sF); e.accent = fo.colour; e.userId = fo.userId; e.id = f.id; e.d = d; e.flap = 5 + Math.abs(f.w) * f.rad * 4 + (target ? 2 : 0); e.ph = f.ph; // MeadowCanvas.tsx L1522
       kitList.push(e);
       shadow(x, z, 0.5 * sF * (1 - Math.min(0.5, y * 0.4)) * Math.min(1, kIn * 1.5));
-      const head = screen(x, y + sF * 0.95, z);
-      const ctr = screen(f.x * U, f.y * U, f.z * U);
-      proj.push({ id: fo.userId, x: head.x, y: head.y, cx: ctr.x, cy: ctr.y, vis: head.z < 1 && ms.phase === 'plaza' && kIn > 0.6, px: sF * pxPerUnit(cam.position.distanceTo(v3a.set(x, y, z))) });
+      const head = screenB(x, y + sF * 0.95, z);
+      const ctr = screenB(f.x * U, f.y * U, f.z * U);
+      proj.push({ id: fo.userId, x: head.x, y: head.y, cx: ctr.x, cy: ctr.y, vis: head.z < 1 && ms.phase === 'plaza' && kIn > 0.6, px: sF * pxPerUnit(cam.position.distanceTo(v3a.set(x, y + bendY(x, z), z))) });
     }
     kitList.sort((p, q) => (p.d ?? 0) - (q.d ?? 0));
     kitFriends.update(kitList, st.t, cam);
@@ -517,8 +501,11 @@ export function createMoonWorld(o: WorldOpts) {
     shadows.count = shN;
     shadows.instanceMatrix.needsUpdate = true;
 
-    updateCamera(dt);
+    updateCamera();
     sky.position.copy(cam.position); stars.position.copy(cam.position);
+    // the painted Earth: fixed in the sky above the curved horizon, upper left (a little above the top of the curved horizon on the left), far away
+    earth.position.set(cam.position.x - Math.sin(0.3) * 300, cam.position.y - 50, cam.position.z - Math.cos(0.3) * 300);
+    earth.lookAt(cam.position);
     renderer.render(scene, cam);
     lastCalls = renderer.info.render.calls; lastTris = renderer.info.render.triangles;
     if (!o.light || frames % 2 === 0) o.onProject(proj);
@@ -555,9 +542,10 @@ export function createMoonWorld(o: WorldOpts) {
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
       setObstacles(null); avatar?.dispose(); batiDispose(); dome.dispose(); sofa.dispose();
       kitFriends.dispose();
-      [skyGeo, shGeo, fGeo, starGeo, ...ridgeGeos].forEach((g) => g.dispose());
-      [skyMat, earthMat, shMat, starMat, ...ridgeMats].forEach((m) => m.dispose());
-      [gTex, bluTex, fTex, starTex].forEach((t) => t.dispose());
+      ground.dispose();
+      [skyGeo, shGeo, fGeo, starGeo].forEach((g) => g.dispose());
+      [skyMat, earthMat, shMat, starMat].forEach((m) => m.dispose());
+      [bluTex, fTex, starTex].forEach((t) => t.dispose());
       renderer.dispose();
     },
   };

@@ -20,13 +20,13 @@ export type KitFriends = {
   dispose: () => void;
 };
 
-export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16): KitFriends {
+export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16, decorate: <M extends THREE.Material>(m: M, key: string) => M = (m) => m): KitFriends {
   const disposables: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T) => { disposables.push(x); return x; };
   const CELL = 256, ROWS = 4;
   const atlas = keep(new THREE.WebGLRenderTarget(CELL * 4, CELL * ROWS, { samples: 4, colorSpace: THREE.SRGBColorSpace }));
   const kits = createFriendKits({
-    keep, max, cardTex: atlas.texture, headCell: (who) => 8 + (who % KIT_MEMBERS.length), gradientMap: toonRamp(), decorate: (m) => m,
+    keep, max, cardTex: atlas.texture, headCell: (who) => 8 + (who % KIT_MEMBERS.length), gradientMap: toonRamp(), decorate,
     headScale: 0.5, headMode: 'full', fullHeads: FULL_HEADS, form: 'winged', // fullIn / fullOut: the kit's defaults (8 / 9.5 units), as on Jupiter
   });
   const bakeScene = new THREE.Scene();
