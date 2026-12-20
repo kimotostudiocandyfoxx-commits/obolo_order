@@ -1078,7 +1078,7 @@ if (abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
         // the kit's colours from the accent: pastel bodies, saturated butterfly wings, paper-pastel cranes
         if (JL && RIDER(f.kit)) {
           // the jelly: the accent drawn toward the pink opal and lifted, the tentacles paler still; the robe and skin as the winged kit
-          const bell = (CS ? CLOUD_CREAM : JELLY_PINK).clone().lerp(acc, CS ? 0.2 : 0.35);
+          const bell = (CS ? CLOUD_CREAM : JELLY_PINK).clone().lerp(acc, CS ? 0.1 : 0.35);
           P.body.setColorAt(i, bell);
           const sk = headParts.length ? headSkin[f.who % headParts.length] : null;
           P.aRobe.setX(i, robeRow(f.who));

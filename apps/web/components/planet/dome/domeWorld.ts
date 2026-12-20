@@ -1,7 +1,7 @@
 import { ensureWords, paintWord, wordFontSpec } from '@/components/frame/wordPaint';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { toon } from '@/components/meadow/look';
+import { canvasTex, toon } from '@/components/meadow/look';
 import { currentPlanet } from '@/lib/planet/current';
 import { PLANETS } from '@/lib/planet/planets';
 import { START, type TreeSpot } from '@/lib/meadow/world';
@@ -23,14 +23,14 @@ export const isDome = () => currentPlanet().world.style === 'dome';
 export const DOME_WORDS: readonly string[] = PLANETS.venus.oshiWords ?? [];
 
 /** the sunset sky of the cloud terrace (the plaza canvas reads it in place of the meadow's blue-lavender-peach) */
-export const DOME_SKY = { top: '#f0b3a6', mid: '#f8cdb2', low: '#fde6cf', fog: '#f9dcc8', sea: '#fbe3d3', hemiSky: '#ffe6d2', hemiGround: '#e9b79a' };
+export const DOME_SKY = { top: '#f0b3a6', mid: '#f8cdb2', low: '#fde6cf', fog: '#f9dcc8', sea: '#fbe3d3', sun: '#fff6ee', hemiSky: '#fff2e8', hemiGround: '#f4cdb4' };
 
 const CALM = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const Q = () => new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
 const QN = (k: string, d: number) => { const v = Number(Q().get(k)); return Number.isFinite(v) && Q().has(k) ? v : d; };
 
 // ---- ground and cliff recolour -----------------------------------------------------------------------------------------------------
-const GROUND = { mid: '#fdeede', terrace: '#f9dcc3', rim: '#f2bd9c', patch: '#fff6ec' };
+const GROUND = { mid: '#fff3e6', terrace: '#fce3cf', rim: '#f6c9aa', patch: '#fffaf3' };
 /** the meadow ground mesh as cloud terraces: cream in the middle, soft concentric terrace steps of apricot toward the rim, large soft patches */
 export function domeGround(geo: THREE.BufferGeometry) {
   const pos = geo.attributes.position, col = geo.attributes.color as THREE.BufferAttribute | undefined;
@@ -61,6 +61,57 @@ export function domeCliff(geo: THREE.BufferGeometry) {
     col.setXYZ(i, c.r, c.g, c.b);
   }
   col.needsUpdate = true;
+}
+
+/** the ground's brush tile (replaces the meadow's green grass strokes, which would turn the cream ground olive): near-white with short soft
+ *  cream / apricot / white dabs like painted cloud tops, seamless, multiplied by the ground colour */
+export function domeGroundTex() {
+  return canvasTex(256, 256, (g) => {
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, 256, 256);
+    let seed = 12;
+    const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 120; i++) {
+      const x = r() * 256, y = r() * 256, l = 16 + r() * 30, a = -0.15 + (r() - 0.5) * 0.4, w = 4 + r() * 6, k = r();
+      const col = k < 0.4 ? 'rgba(255,238,220,0.55)' : k < 0.75 ? 'rgba(250,214,188,0.32)' : 'rgba(255,255,255,0.6)';
+      for (const ox of [-256, 0, 256])
+        for (const oy of [-256, 0, 256]) {
+          g.save();
+          g.translate(x + ox, y + oy);
+          g.rotate(a);
+          g.strokeStyle = col;
+          g.lineWidth = w;
+          g.lineCap = 'round';
+          g.beginPath();
+          g.moveTo(-l / 2, 0);
+          g.quadraticCurveTo(0, -w, l / 2, 0);
+          g.stroke();
+          g.restore();
+        }
+    }
+  }, true, true);
+}
+
+/** the path: the meadow's wavy band in soft rose-cream (a dusty-pink walkway on the cloud tops) */
+export function domePathTex() {
+  return canvasTex(64, 256, (g) => {
+    let seed = 3;
+    const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    g.fillStyle = '#f9d2c1';
+    g.beginPath();
+    for (let y = -16; y <= 272; y += 2) g.lineTo(32 - (23 + Math.sin((y / 256) * Math.PI * 4) * 2.5 + Math.sin((y / 256) * Math.PI * 10) * 1.2), y);
+    for (let y = 272; y >= -16; y -= 2) g.lineTo(32 + (23 + Math.sin((y / 256) * Math.PI * 6 + 1) * 2.5 + Math.sin((y / 256) * Math.PI * 8) * 1.2), y);
+    g.closePath();
+    g.filter = 'blur(3px)';
+    g.fill();
+    g.filter = 'none';
+    g.fillStyle = 'rgba(238,184,164,0.5)';
+    for (let i = 0; i < 18; i++) {
+      g.beginPath();
+      g.ellipse(14 + r() * 36, r() * 256, 2.5, 1.6, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  }, true, true);
 }
 
 // ---- small geometry helpers --------------------------------------------------------------------------------------------------------
@@ -123,7 +174,7 @@ const roundRect = (w: number, h: number, r: number) => {
 };
 /** a soft bevelled slab: the outline extruded along z (front at +z), bottom at y = 0, centred on x and z */
 function slab(shape: THREE.Shape, depth: number, bevel = 0.1, y0 = 0): G {
-  const g = new THREE.ExtrudeGeometry(shape, { depth: Math.max(0.01, depth - bevel * 2), bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 6 });
+  const g = new THREE.ExtrudeGeometry(shape, { depth: Math.max(0.01, depth - bevel * 2), bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, curveSegments: 3 });
   g.translate(0, y0, -(depth - bevel * 2) / 2);
   return g;
 }
@@ -138,10 +189,10 @@ const bodyPaint = (base: string, light: string, h: number, y0 = 0) => (x: number
 
 /** the round dial window on the front (z = zf): brass bezel, cream face with tick marks round the rim, a small red pointer */
 function dialKit(cx: number, cy: number, zf: number, r: number, pointer = 0.7): G[] {
-  const face = at(solid(new THREE.CircleGeometry(r * 0.92, 18), '#fff3dc'), cx, cy, zf + 0.012);
-  const bezel = at(paintTri(new THREE.RingGeometry(r * 0.92, r * 1.08, 18, 1), (x, y) => (Math.atan2(y, x) > -2 ? '#d8a058' : '#c58a45')), cx, cy, zf + 0.018);
-  const ticks = at(paintTri(new THREE.RingGeometry(r * 0.66, r * 0.86, 36, 1), (x, y) => (Math.floor(((Math.atan2(y, x) + Math.PI) / (Math.PI * 2)) * 18) % 2 ? '#fff3dc' : '#a8654f')), cx, cy, zf + 0.02);
-  const hub = at(solid(new THREE.CircleGeometry(r * 0.12, 8), '#8f4d3f'), cx, cy, zf + 0.03);
+  const face = at(solid(new THREE.CircleGeometry(r * 0.92, 14), '#fff3dc'), cx, cy, zf + 0.012);
+  const bezel = at(paintTri(new THREE.RingGeometry(r * 0.92, r * 1.08, 14, 1), (x, y) => (Math.atan2(y, x) > -2 ? '#d8a058' : '#c58a45')), cx, cy, zf + 0.018);
+  const ticks = at(paintTri(new THREE.RingGeometry(r * 0.66, r * 0.86, 24, 1), (x, y) => (Math.floor(((Math.atan2(y, x) + Math.PI) / (Math.PI * 2)) * 12) % 2 ? '#fff3dc' : '#a8654f')), cx, cy, zf + 0.02);
+  const hub = at(solid(new THREE.CircleGeometry(r * 0.12, 6), '#8f4d3f'), cx, cy, zf + 0.03);
   const needle = at(solid(new THREE.BoxGeometry(r * 0.09, r * 0.6, 0.02), '#d94a3d'), cx + Math.sin(pointer) * r * 0.28, cy + Math.cos(pointer) * r * 0.28, zf + 0.028, 0, 0, -pointer);
   return [face, bezel, ticks, hub, needle];
 }
@@ -157,7 +208,7 @@ function grilleKit(cx: number, cy: number, zf: number, w: number, h: number, clo
   return parts;
 }
 const knob = (x: number, y: number, zf: number, r = 0.11) => [
-  at(solid(new THREE.CylinderGeometry(r, r * 1.08, 0.12, 8).rotateX(Math.PI / 2), '#e9c9a0'), x, y, zf + 0.05),
+  at(solid(new THREE.CylinderGeometry(r, r * 1.08, 0.12, 6).rotateX(Math.PI / 2), '#e9c9a0'), x, y, zf + 0.05),
   at(solid(new THREE.BoxGeometry(r * 0.2, r * 1.2, 0.02), '#8a5440'), x, y, zf + 0.115),
 ];
 /** the telescopic antenna (three segments tapering, a ball tip) leaning a little; returns the tip */
@@ -168,10 +219,10 @@ function antennaKit(x: number, y: number, z: number, len: number, lean = 0.2, co
   [[0.06, 0.045, 0.42], [0.045, 0.034, 0.33], [0.034, 0.024, 0.25]].forEach(([r0, r1, f]) => {
     const l = len * f, mid = p.clone().addScaledVector(dir, l / 2);
     parts.push(at(solid(new THREE.CylinderGeometry(r1, r0, l, 5, 1, true), col), mid.x, mid.y, mid.z, 0, 0, -lean));
-    parts.push(at(solid(new THREE.CylinderGeometry(r0 * 1.35, r0 * 1.35, 0.05, 5), '#c58a45'), p.x, p.y, p.z, 0, 0, -lean));
+    parts.push(at(solid(new THREE.CylinderGeometry(r0 * 1.35, r0 * 1.35, 0.05, 4), '#c58a45'), p.x, p.y, p.z, 0, 0, -lean));
     p = p.clone().addScaledVector(dir, l);
   });
-  parts.push(at(solid(new THREE.SphereGeometry(0.075, 6, 4), '#e8584c'), p.x, p.y, p.z));
+  parts.push(at(solid(new THREE.SphereGeometry(0.075, 5, 3), '#e8584c'), p.x, p.y, p.z));
   return { parts, tip: p };
 }
 /**
@@ -185,9 +236,9 @@ function doorKit(zf: number, y0: number, w: number, h: number, cx = 0): G[] {
   sh.lineTo(w / 2, h - w / 2);
   sh.absarc(0, h - w / 2, w / 2, 0, Math.PI, false);
   sh.lineTo(-w / 2, 0);
-  const door = new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false, curveSegments: 6 });
-  const frame = new THREE.TorusGeometry(w / 2 + 0.035, 0.05, 5, 12, Math.PI);
-  const inkArch = new THREE.TorusGeometry(w / 2 + 0.04, 0.075, 4, 12, Math.PI);
+  const door = new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false, curveSegments: 4 });
+  const frame = new THREE.TorusGeometry(w / 2 + 0.035, 0.05, 4, 8, Math.PI);
+  const inkArch = new THREE.TorusGeometry(w / 2 + 0.04, 0.075, 3, 8, Math.PI);
   const rec = new THREE.Shape();
   const rw = w + 0.08, rh = h + 0.04;
   rec.moveTo(-rw / 2, 0);
@@ -195,7 +246,7 @@ function doorKit(zf: number, y0: number, w: number, h: number, cx = 0): G[] {
   rec.lineTo(rw / 2, rh - rw / 2);
   rec.absarc(0, rh - rw / 2, rw / 2, 0, Math.PI, false);
   rec.lineTo(-rw / 2, 0);
-  const recess = new THREE.ShapeGeometry(rec, 8);
+  const recess = new THREE.ShapeGeometry(rec, 4);
   const parts = [
     at(paint(door, (x, y) => (Math.abs(((x / w + 0.5) * 3) % 1 - 0.5) > 0.44 ? '#8a4a40' : Math.abs(y - h * 0.3) < 0.02 || Math.abs(y - h * 0.72) < 0.02 ? '#7a4338' : mix('#cc7e72', '#b96b60', hash(x * 9, y * 3)))), cx, y0, zf - 0.01),
     at(solid(inkArch, '#5d3b26'), cx, y0 + h - w / 2, zf + 0.012),
@@ -204,9 +255,9 @@ function doorKit(zf: number, y0: number, w: number, h: number, cx = 0): G[] {
     at(solid(new THREE.BoxGeometry(w * 0.4, 0.028, 0.02), '#4a3a34'), cx - w * 0.27, y0 + h * 0.72, zf + 0.065),
     at(solid(frame, '#f4e6cf'), cx, y0 + h - w / 2, zf + 0.02),
     // the dial knob: a brass disc with a ring of ticks and a tiny pointer
-    at(solid(new THREE.CylinderGeometry(w * 0.1, w * 0.1, 0.05, 10).rotateX(Math.PI / 2), '#e0b060'), cx + w * 0.26, y0 + h * 0.46, zf + 0.085),
-    at(paintTri(new THREE.RingGeometry(w * 0.062, w * 0.092, 12, 1), (x, y) => (Math.floor(((Math.atan2(y, x) + Math.PI) / (Math.PI * 2)) * 6) % 2 ? '#e0b060' : '#8a5440')), cx + w * 0.26, y0 + h * 0.46, zf + 0.112),
-    at(paint(new THREE.CylinderGeometry(w * 0.78, w * 0.85, 0.08, 7, 1, false, 0, Math.PI), (x, y, z) => mix('#f6e9d2', '#e2d0b0', hash(x * 7, z * 7))), cx, y0 + 0.04, zf + 0.02, 0, -Math.PI / 2),
+    at(solid(new THREE.CylinderGeometry(w * 0.1, w * 0.1, 0.05, 8).rotateX(Math.PI / 2), '#e0b060'), cx + w * 0.26, y0 + h * 0.46, zf + 0.085),
+    at(paintTri(new THREE.RingGeometry(w * 0.062, w * 0.092, 8, 1), (x, y) => (Math.floor(((Math.atan2(y, x) + Math.PI) / (Math.PI * 2)) * 6) % 2 ? '#e0b060' : '#8a5440')), cx + w * 0.26, y0 + h * 0.46, zf + 0.112),
+    at(paint(new THREE.CylinderGeometry(w * 0.78, w * 0.85, 0.08, 5, 1, false, 0, Math.PI), (x, y, z) => mix('#f6e9d2', '#e2d0b0', hash(x * 7, z * 7))), cx, y0 + 0.04, zf + 0.02, 0, -Math.PI / 2),
   ];
   return parts;
 }
@@ -354,11 +405,11 @@ export function radioGeo(kind: RadioKind, colors: [string, string, string]): G {
 /** a small cloud islet: a ring of flattened puffs round a taller centre, warm cream with a coral shadow underneath; top at about y = 0.35 */
 function puffCluster(seed: number, r = 1.9): G {
   const parts: G[] = [];
-  const n = r > 3 ? 11 : 7;
+  const n = r > 3 ? 9 : 5;
   /** a flattened puff whose crown is at topY */
   const puff = (x: number, topY: number, z: number, rad: number, sy: number) => {
     const y = topY - rad * sy;
-    const g = new THREE.SphereGeometry(rad, 10, 6);
+    const g = new THREE.SphereGeometry(rad, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.72);
     const pa = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < pa.count; i++) {
       const a = Math.atan2(pa.getZ(i), pa.getX(i)), l = 1 + 0.07 * Math.sin(a * 3 + seed * 1.3 + pa.getY(i) * 3);

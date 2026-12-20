@@ -38,7 +38,7 @@ import { tallTreeFraming } from '@/lib/screen/screenClass';
 import { conchTintOf, treeTintOf, type MemberColorId } from '@/lib/planet/memberColor';
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
 import { createSeaWake } from '@/components/planet/reef/seaWake';
-import { DOME_SKY, createDomeIslands, domeCliff, domeGround, isDome } from '@/components/planet/dome/domeWorld';
+import { DOME_SKY, createDomeIslands, domeCliff, domeGround, domeGroundTex, domePathTex, isDome } from '@/components/planet/dome/domeWorld';
 import { createCloudWake } from '@/components/planet/dome/cloudWake';
 import { exploreOn } from '@/lib/planet/current';
 import { createGekiRig } from './gekiRig';
@@ -197,7 +197,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
 
     // light: warm key from upper left-front, a lavender-sky / green-ground fill (the toon ramp does the steps)
     scene.add(new THREE.HemisphereLight(new THREE.Color(SKYC?.hemiSky ?? '#e6dcff'), new THREE.Color(SKYC?.hemiGround ?? '#b8d070'), 1.2));
-    const sun = new THREE.DirectionalLight(new THREE.Color('#fff2cc'), 2.1);
+    const sun = new THREE.DirectionalLight(new THREE.Color(SKYC?.sun ?? '#fff2cc'), 2.1);
     sun.position.set(-0.75, 1, 0.55);
     scene.add(sun);
 
@@ -292,15 +292,17 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     }
 
     // the island: grass top, path, lip and layered cliff
-    const gTex = keep(FLAGS.paint ? brushGrassTex() : grassTex());
+    const gTex = keep(DOME ? domeGroundTex() : FLAGS.paint ? brushGrassTex() : grassTex());
     const groundMat = keep(toon({ vertexColors: true, map: gTex }, 'g'));
     tintGround(groundMat);
+    // cloud tops are lighter than the grass: the cream ground colour lifted a little over the toon ramp
+    if (DOME) groundMat.color.setRGB(1.2, 1.15, 1.1);
     const ground = new THREE.Mesh(keep(groundGeo()), groundMat);
     if (DOME) domeGround(ground.geometry);
     else if (REEF) reefGround(ground.geometry);
     ground.frustumCulled = false;
     add('ground', ground);
-    const pTex = keep(pathTex());
+    const pTex = keep(DOME ? domePathTex() : pathTex());
     const path = new THREE.Mesh(keep(pathGeo(pathPoints(), 3.2)), keep(toon({ map: pTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }, 'pa')));
     path.frustumCulled = false;
     add('path', path);
