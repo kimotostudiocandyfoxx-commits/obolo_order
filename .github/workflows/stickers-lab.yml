@@ -35,6 +35,18 @@ on:
         description: 'probe only: expressions to try (closed picture only)'
         required: false
         default: 'neutral,laugh'
+      jobs:
+        description: 'run only: friend:emotion list (e10:*,e07:thinking); empty = all'
+        required: false
+        default: ''
+      closed_only:
+        description: '1 = closed-mouth stickers only'
+        required: true
+        default: '1'
+      seed_salt:
+        description: 'changes the seeds (so a re-run makes new pictures)'
+        required: false
+        default: ''
       headcrop:
         description: '1 = pass the head close-up as a 2nd reference'
         required: true
@@ -90,6 +102,9 @@ jobs:
           FRIENDS: ${{ github.event.inputs.friends }}
           PROBE_EXPR: ${{ github.event.inputs.probe_expr }}
           HEADCROP: ${{ github.event.inputs.headcrop }}
+          JOBS: ${{ github.event.inputs.jobs }}
+          CLOSEDONLY: ${{ github.event.inputs.closed_only }}
+          SEEDSALT: ${{ github.event.inputs.seed_salt }}
           SEEDVARIANTS: ${{ github.event.inputs.seed_variants }}
           MAX_YEN: ${{ github.event.inputs.max_yen }}
           EST_YEN: ${{ github.event.inputs.est_yen }}

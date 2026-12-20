@@ -1,0 +1,14 @@
+- 2026-12-20T10:16:05 v2 stage run, model runware:400@6, 512x768, cap ¥6, friends e01,e07,e10, head-crop ref true, key present
+- 2026-12-20T10:16:10 e01-thinking-c: ok try 1 ¥0.161 4.5 s robe 15->2
+- 2026-12-20T10:16:11 e07-surprised-c: ok try 1 ¥0.161 5.2 s robe 13->3
+- 2026-12-20T10:16:11 e07-thinking-c: ok try 1 ¥0.161 5.3 s robe 11->1
+- 2026-12-20T10:16:11 e10-neutral-c: ok try 1 ¥0.161 5.8 s robe 29->5
+- 2026-12-20T10:16:14 e10-happy-c: REJECT try 1: head IoU 0.78; hood up (4698 red px above the face)
+- 2026-12-20T10:16:15 e10-laugh-c: ok try 1 ¥0.161 4.2 s robe 25->2
+- 2026-12-20T10:16:15 e10-sad-c: ok try 1 ¥0.161 3.7 s robe 22->3
+- 2026-12-20T10:16:16 e10-surprised-c: ok try 1 ¥0.161 5.0 s robe 23->3
+- 2026-12-20T10:16:18 e10-happy-c: ok try 2 ¥0.161 3.9 s robe 20->2
+- 2026-12-20T10:16:19 e10-angry-c: ok try 1 ¥0.161 3.6 s robe 14->6
+- 2026-12-20T10:16:19 e10-shy-c: ok try 1 ¥0.161 4.0 s robe 15->1
+- 2026-12-20T10:16:20 e10-thinking-c: ok try 1 ¥0.161 3.4 s robe 12->0
+- 2026-12-20T10:16:20 done: ¥1.93 for 12 pictures; tries 12, rejects 1, errors 0, no-flap 0

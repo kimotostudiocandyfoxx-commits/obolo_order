@@ -126,8 +126,9 @@ const frameGate = async (raw, keyed, orig, ob) => {
   for (let y = 0; y < z.y1; y++) for (let x = z.xa; x < z.xb; x++) { const q = (y * W + x) * 4; const A = k.data[q + 3] > 128, B = orig.data[q + 3] > 128; if (A && B) inter++; if (A || B) uni++; }
   const iou = inter / Math.max(1, uni); if (iou < 0.8) why.push(`head IoU ${iou.toFixed(2)}`);
   // hood UP: red robe pixels above the face (top 22% of the figure, centre columns); the originals have none there
-  let hoodPx = 0; for (let y = ob.y0; y < ob.y0 + 0.22 * (ob.y1 - ob.y0); y++) for (let x = Math.round(W * 0.2); x < Math.round(W * 0.8); x++) { const q = (y * W + x) * 4; if (isRobe(k.data[q], k.data[q + 1], k.data[q + 2], k.data[q + 3])) hoodPx++; }
-  if (hoodPx > 1500) why.push(`hood up (${hoodPx} red px above the face)`);
+  let hoodPx = 0, sidePx = 0; const hy1 = ob.y0 + 0.3 * (ob.y1 - ob.y0);
+  for (let y = ob.y0; y < hy1; y++) for (let x = Math.round(W * 0.2); x < Math.round(W * 0.8); x++) { const q = (y * W + x) * 4; if (isRobe(k.data[q], k.data[q + 1], k.data[q + 2], k.data[q + 3])) { hoodPx++; if (x < W * 0.29 || x > W * 0.71) sidePx++; } }
+  if (hoodPx > 1500 || sidePx > 600) why.push(`hood up (${hoodPx} red px beside/above the head, ${sidePx} at the sides)`);
   return { why, hr, iou, top: b.y0 - ob.y0 };
 };
 /** open-mouth composite: the head zone (feathered) from the open edit over the closed sticker. Returns also pair diagnostics. */
@@ -173,7 +174,7 @@ const make = async (ctx, id, kind, e, refs, dir = '', maxTry = 3, mdl = MODEL, c
     const nextEst = n ? costSum / n * YEN : EST;
     if (aborted || spent * YEN + nextEst > CAP) { aborted = true; note(`${id}: not started, cap ¥${CAP} would be exceeded (spent ¥${(spent * YEN).toFixed(2)})`); return null; }
     try {
-      const r = await model(mdl, prompt, refs, seedOf(`${id}:${tr}`), id);
+      const r = await model(mdl, prompt, refs, seedOf(`${id}:${process.env.SEEDSALT || ''}:${tr}`), id);
       spent += r.usd; if (r.usd) { n++; costSum += r.usd; } stats.tries++;
       const png = await sharp(r.buf).resize(W, H, { fit: 'fill' }).png().toBuffer();
       const keyed0 = await keyOut(png);
@@ -230,13 +231,15 @@ if (STAGE === 'probe') {
   }
 } else {
   const jobs = [];
-  for (const f of FRIENDS) for (const e of Object.keys(EXPR)) jobs.push({ f, e });
+  const only = (process.env.JOBS || '').split(',').filter(Boolean); // e.g. e07:thinking,e10:* (empty = all)
+  for (const f of FRIENDS) for (const e of Object.keys(EXPR)) if (!only.length || only.includes(`${f}:${e}`) || only.includes(`${f}:*`)) jobs.push({ f, e });
   let next = 0;
   const worker = async () => {
     while (next < jobs.length && !aborted) {
       const j = jobs[next++]; const c = ctxs[j.f];
       const cr = await make(c, `${j.f}-${j.e}-c`, 'c', j.e, CROP ? [c.flat, c.crop] : [c.flat]);
       if (!cr) continue;
+      if (process.env.CLOSEDONLY === '1') continue; // owner 2026-12-20: no mouth flap, closed stickers only
       c.closedKeyed = cr.keyed;
       const o = await make({ ...c, closedKeyed: cr.keyed }, `${j.f}-${j.e}-o`, 'o', j.e, CROP ? [cr.raw, c.crop] : [cr.raw]);
       if (!o) { stats.flapFallbacks++; note(`${j.f}-${j.e}: no flap (open mouth failed the gate 3 times): closed sticker only`); }
