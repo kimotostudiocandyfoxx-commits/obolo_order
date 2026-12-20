@@ -22,7 +22,7 @@ export type KitFriends = {
   dispose: () => void;
 };
 
-export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16, decorate: <M extends THREE.Material>(m: M, key: string) => M = (m) => m, source: FriendSource = 'jupiterKit'): KitFriends {
+export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16, decorate: <M extends THREE.Material>(m: M, key: string) => M = (m) => m, source: FriendSource = 'jupiterKit', bodyUrl?: string): KitFriends {
   const disposables: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T) => { disposables.push(x); return x; };
   const CELL = 256, ROWS = 4;
@@ -32,7 +32,7 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16,
     headScale: 0.5, headMode: 'full' as const, fullHeads: source === 'jupiterKit' ? FULL_HEADS : FULL_HEADS_MOON, form: 'winged' as const, // fullIn / fullOut: the kit's defaults (8 / 9.5 units), as on Jupiter
   };
   // the Moon friend (lib/trip3d/moonFriendKits.ts) takes Jupiter's options and head code as they are; 'standin' = its coded body (what draws before the modelled one has loaded)
-  const kits = source === 'jupiterKit' ? createFriendKits(o) : createMoonFriendKits({ ...o, body: source === 'standin' ? 'coded' : 'glb' });
+  const kits = source === 'jupiterKit' ? createFriendKits(o) : createMoonFriendKits({ ...o, body: source === 'standin' ? 'coded' : 'glb', bodyUrl });
   const bakeScene = new THREE.Scene();
   bakeScene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#bfe0a0'), 1.55));
   const sun = new THREE.DirectionalLight(new THREE.Color('#fff1dc'), 1.65);

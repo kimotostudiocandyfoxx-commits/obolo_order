@@ -14,6 +14,10 @@ Status before that update: experiment only, not wired into the chat (owner 2026-
 > production needs a cheap vision check (~¥0.3-0.5) or a human spot check, and the prompt wording "hood lies flat on the shoulders" is not 100 % obeyed.
 > The data model (section 4) stays, with `open` always null.
 
+> **UPDATE 2 (owner 2026-12-20): NO still-only stickers.** The default pack is THREE looping motion stickers for ordinary conversation (ふつうに話す, うれしく話す, おどろいて話す),
+> 24 frames @ 12 fps, closed mouth, calm small motions; big motions are user-made. Per user: 12 klein pictures ≈ ¥1.9-2.0 (measured: ¥2.0 per user incl. rerolls), ~35-45 s,
+> ~1.0 MB (3 sheets x ~340 KB + posters). The 8-emotion still set above is superseded; its gate, data model (slot = motion manifest `{kind:'motion',...}`) and caps still apply. See MOTION-STICKERS.md.
+
 ## 1. Idea
 Each user has the flat 2.7-head chibi (`public/lab/chibi2d/<id>.webp`). A cheap image-EDIT model makes, from that picture, one full-figure
 **sticker per emotion with the matching body pose**, in two mouth states (closed / open). The chat swaps stickers; code only adds small bob / zoom /

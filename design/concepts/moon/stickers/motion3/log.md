@@ -1,0 +1,27 @@
+- 2026-12-20T11:17:33 v2 stage run, model runware:400@6, 512x768, cap ¥6.5, friends e01,e03, head-crop ref true, key present
+- 2026-12-20T11:17:38 e01-m_t2-c: ok try 1 ¥0.161 4.4 s robe 27->4
+- 2026-12-20T11:17:39 e01-m_t4-c: ok try 1 ¥0.161 5.3 s robe 11->2
+- 2026-12-20T11:17:40 e01-m_t5-c: ok try 1 ¥0.161 6.0 s robe 29->6
+- 2026-12-20T11:17:40 e01-m_t3-c: ok try 1 ¥0.161 6.0 s robe 16->1
+- 2026-12-20T11:17:43 e01-m_h1-c: ok try 1 ¥0.161 5.2 s robe 23->7
+- 2026-12-20T11:17:44 e01-m_h4-c: ok try 1 ¥0.161 4.4 s robe 26->6
+- 2026-12-20T11:17:45 e01-m_h2-c: ok try 1 ¥0.161 5.4 s robe 13->2
+- 2026-12-20T11:17:45 e01-m_h3-c: ok try 1 ¥0.161 5.5 s robe 15->2
+- 2026-12-20T11:17:48 e01-m_s3-c: REJECT try 1: hood up (red robe on 79% of the head top)
+- 2026-12-20T11:17:49 e01-m_s1-c: ok try 1 ¥0.161 4.9 s robe 11->2
+- 2026-12-20T11:17:49 e01-m_s2-c: ok try 1 ¥0.161 4.8 s robe 27->3
+- 2026-12-20T11:17:50 e01-m_s4-c: ok try 1 ¥0.161 3.8 s robe 20->2
+- 2026-12-20T11:17:52 e03-m_t2-c: ok try 1 ¥0.161 2.9 s robe 15->1
+- 2026-12-20T11:17:53 e03-m_t4-c: ok try 1 ¥0.161 3.1 s robe 24->1
+- 2026-12-20T11:17:53 e03-m_t3-c: ok try 1 ¥0.161 3.4 s robe 26->2
+- 2026-12-20T11:17:53 e01-m_s3-c: ok try 2 ¥0.161 4.5 s robe 11->1
+- 2026-12-20T11:17:57 e03-m_h2-c: ok try 1 ¥0.161 3.5 s robe 22->4
+- 2026-12-20T11:17:57 e03-m_h1-c: ok try 1 ¥0.161 3.7 s robe 23->3
+- 2026-12-20T11:17:57 e03-m_h3-c: ok try 1 ¥0.161 3.8 s robe 22->1
+- 2026-12-20T11:17:58 e03-m_t5-c: ok try 1 ¥0.161 5.7 s robe 27->5
+- 2026-12-20T11:18:00 e03-m_s2-c: ok try 1 ¥0.161 3.2 s robe 22->2
+- 2026-12-20T11:18:01 e03-m_s1-c: ok try 1 ¥0.161 4.1 s robe 21->3
+- 2026-12-20T11:18:02 e03-m_h4-c: ok try 1 ¥0.161 4.9 s robe 19->2
+- 2026-12-20T11:18:02 e03-m_s3-c: ok try 1 ¥0.161 4.2 s robe 18->3
+- 2026-12-20T11:18:04 e03-m_s4-c: ok try 1 ¥0.161 3.3 s robe 17->1
+- 2026-12-20T11:18:04 done: ¥4.03 for 25 pictures; tries 25, rejects 1, errors 0, no-flap 0

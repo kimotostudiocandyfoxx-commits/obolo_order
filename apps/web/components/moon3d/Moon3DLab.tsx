@@ -25,6 +25,7 @@ import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
  *          ?friends=moon (default: the Moon friend, 1.276x a Jupiter friend) | jupiter | standin (the Moon kit's coded body)
  *          ?sofa=a|b (default b = final; placeholder = the lathe crescent)  ?floor=1..5|4|4a..4g|quilt (default 4g = quilt = the plain quilt; 4d = the same with stars and moons)  ?crater=a|b|c|none (default none)
  *          ?fscale=1|1.3|1.6|2 (figures and all size-derived numbers x N, camera unchanged)  ?cam=near (with fscale: camera distance / N)
+ *          ?body=3000 (the prepared 3000-triangle body for all figures; default 950)
  *          ?hero=moon (default: the Moon friend body with the player's head, always floating) | avatar (the walking Planet-mini avatar)
  *          ?move=walk (default) | float (the avatar hero only)  ?avatar=standin (the avatar hero's stand-in)  ?member=<id>  ?stream=N  ?debug=1
  */
@@ -180,6 +181,7 @@ export function Moon3DLab() {
       move: params.get('move') === 'float' ? 'float' : 'walk',
       hero: heroSourceFrom(params.get('hero')),
       fscale: fscaleFrom(params.get('fscale')),
+      bodyUrl: params.get('body') === '3000' ? '/lab/moon/friend_body_3000.glb' : undefined,
       camNear: params.get('cam') === 'near',
       forceDome: params.get('dome') === '1',
       standIn: params.get('avatar') === 'standin',

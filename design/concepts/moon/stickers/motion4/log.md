@@ -1,0 +1,6 @@
+- 2026-12-20T11:23:14 v2 stage run, model runware:400@6, 512x768, cap ¥3, friends e01,e03, head-crop ref true, key present
+- 2026-12-20T11:23:19 e03-m_s2-c: ok try 1 ¥0.161 4.5 s robe 22->3
+- 2026-12-20T11:23:19 e01-m_s2-c: ok try 1 ¥0.161 4.8 s robe 15->1
+- 2026-12-20T11:23:20 e03-m_t1-c: ok try 1 ¥0.161 5.6 s robe 16->1
+- 2026-12-20T11:23:20 e01-m_t1-c: ok try 1 ¥0.161 5.7 s robe 29->4
+- 2026-12-20T11:23:20 done: ¥0.64 for 4 pictures; tries 4, rejects 0, errors 0, no-flap 0

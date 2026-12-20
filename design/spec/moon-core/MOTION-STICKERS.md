@@ -205,3 +205,14 @@ All pass `checkMotionSheet`. Script: `scripts/stickers/motion-pack.mjs`; shown i
 - **No still-only stickers.** The default pack = 3 motion stickers that LOOP while the person speaks (10 s of speech = the 2 s clip repeated); the poster (frame 0) is shown otherwise. 4th onward: made by the user. Per user about ¥6 (3 x ¥1.9).
 - Format accepted: WebP sprite sheet. Playback in the Moon chat (lab `/lab/moon-chat`): `lib/moonchat/motionPlayer.ts` (LRU of 8 decoded sheets, `shouldPlayMotion`, `motionClock`), `components/moonchat/FlatFigure.tsx` (canvas draw while the line is spoken; poster after; tap skips; reduced effects / light mode = poster), `components/moonchat/Composer.tsx` (the arc medal loops while the mic is held; the thumbnail is the poster with a small play mark). A slot is `kind:'motion'` with the fields of `MotionStickerSlot`; loop is always on while speaking in the chat (the `loop` flag only matters for previews).
 - Observed with the current defaults: the klein `banzai` and `surprise-jump` posters (frame 0) are crouching key poses, so a skipped or reduced-effects sticker shows a crouch, not a neutral stance; a poster that is a clean standing/pose frame would look better (the chat shows the `talk` poster while idle, so this only appears for skip / reduced effects).
+
+### Decision update 2026-12-20 (owner): no still-only stickers; default pack = 3 calm conversational motion stickers
+Every sticker is a looping motion sticker (the still is only the poster = first frame, for reduced effects / loading). The default pack per user is exactly THREE
+loops for ordinary conversation, each 24 frames at 12 fps, closed mouth, small motions so that a 10 s sentence can loop 5x without tiring:
+`ふつうに話す` (original chibi + 4 calm key poses: small nod, open-palm gesture, hands together), `うれしく話す` (smiling, small sway/hand gestures, eyes bright),
+`おどろいて話す` (wide eyes, hands near chest/cheeks, tiny tiptoe hop). Big motions (ばんざい, びっくり飛び上がり) are samples of what users can make themselves; the 4th sticker onward is user-made.
+Code-only presets (bounce-burst, spin-pop) are experiments only (code stretch/squash looks cheap).
+Pipeline (`scripts/stickers/motion-pack-defaults.mjs`): key poses by klein edit (12 pictures per user: talk 4, happy 4, surprised 4; the original chibi is key 1 of ふつうに話す) ->
+head-size normalisation (head width at a fixed depth under the top of the head, all poses scaled to the original's head) -> hold 4 frames per key with 1 % breathing + 1-2 px bob ->
+last frame = first frame (seamless loop) -> 6x4 sheet (webp q78, 326-358 KB) + poster + manifest. Figure drawn at 0.5 of the canvas (363 of 384 px; was 318).
+Per-user cost: 12 pictures x ¥0.161 = ¥1.9 + rerolls (run: 25 tries for 24 pictures, ¥4.03 for two users = ¥2.0 each). 300-user test ≈ ¥600-700, ~1.0 MB per user (3 sheets + 3 posters).

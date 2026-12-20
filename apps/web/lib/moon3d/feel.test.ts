@@ -48,3 +48,5 @@ describe('friend placement (Jupiter addFriend rules, outside the dome)', () => {
   });
   it('is deterministic per friend', () => { expect(placeFriend(1, 'a', 'near', [], DOME_J)).toEqual(placeFriend(1, 'a', 'near', [], DOME_J)); });
 });
+import { MOON_SPEED_MULT as MSM, BATI_CAP as BC } from './feel';
+describe('owner 12/20 size feel', () => { it('the Moon hero glides 1.4x Jupiter speed and Bati is capped at 0.8 of the hero', () => { expect(MSM).toBe(1.4); expect(BC).toBe(0.8); }); });

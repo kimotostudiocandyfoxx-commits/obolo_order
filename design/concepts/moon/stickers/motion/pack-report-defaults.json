@@ -1,0 +1,56 @@
+[
+ {
+  "id": "e01-talk",
+  "frames": 24,
+  "sheetKB": 357.6,
+  "quality": 78,
+  "stillKB": 22,
+  "decodedMB": 9,
+  "problems": []
+ },
+ {
+  "id": "e01-happy-talk",
+  "frames": 24,
+  "sheetKB": 357.7,
+  "quality": 78,
+  "stillKB": 22.2,
+  "decodedMB": 9,
+  "problems": []
+ },
+ {
+  "id": "e01-surprised-talk",
+  "frames": 24,
+  "sheetKB": 349.2,
+  "quality": 78,
+  "stillKB": 21.4,
+  "decodedMB": 9,
+  "problems": []
+ },
+ {
+  "id": "e03-talk",
+  "frames": 24,
+  "sheetKB": 326,
+  "quality": 78,
+  "stillKB": 19.8,
+  "decodedMB": 9,
+  "problems": []
+ },
+ {
+  "id": "e03-happy-talk",
+  "frames": 24,
+  "sheetKB": 329,
+  "quality": 78,
+  "stillKB": 20.1,
+  "decodedMB": 9,
+  "problems": []
+ },
+ {
+  "id": "e03-surprised-talk",
+  "frames": 24,
+  "sheetKB": 329.8,
+  "quality": 78,
+  "stillKB": 19.9,
+  "decodedMB": 9,
+  "problems": []
+ }
+]
