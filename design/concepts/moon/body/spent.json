@@ -1,0 +1,20 @@
+{
+ "yen": 29.97,
+ "costs": [
+  {
+   "pic": "body_hero",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 9.12
+  },
+  {
+   "pic": "body_back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 10.43
+  },
+  {
+   "pic": "body_side",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 10.42
+  }
+ ]
+}
