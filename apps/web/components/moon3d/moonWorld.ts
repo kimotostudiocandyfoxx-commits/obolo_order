@@ -12,13 +12,15 @@ import type { Target } from '@/lib/moon3d/tapLogic';
 import { planPath, stepToward, type P2 } from '@/lib/moon3d/walk';
 import { DOME } from '@/lib/moon3d/params';
 import { createBati, createPlayerAvatar, type Avatar } from './avatar';
+import { createMoonHero } from './heroRender';
+import type { HeroSource } from '@/lib/moon3d/friendSource';
 import { effectiveSource, type FriendSource } from '@/lib/moon3d/friendSource';
 import { createJupiterKitFriends, type KitFriends } from './friendRender';
 import { createGlassDome, type GlassDome } from './glassDome';
 import { dabTex, earthTex, rng, skyTex, toonMat } from './paint';
 import { buildSofa, buildSofaGlb, type SofaBuild } from './SofaModel';
 import { setObstacles } from '@/lib/moon3d/walk';
-import { DASH_STOP, FRIEND_H_J, KEEP_OFF, MOON_SINK_J, S_J, friendY, headAnchorY, hitOf } from '@/lib/moon3d/scale';
+import { DASH_STOP, HERO_BOB_J, HERO_FLOAT_J, HERO_H_U, HERO_LEAN, KEEP_OFF, S_J, friendY, headAnchorY, hitOf } from '@/lib/moon3d/scale';
 import { MOON_FRIEND } from '@/lib/trip3d/moonFriendKits';
 import { BEND, bend, bendY } from '@/components/meadow/look';
 import { createGround, type Ground } from './ground';
@@ -34,7 +36,10 @@ export type Proj = { id: string; x: number; y: number; cx: number; cy: number; v
 export type WorldOpts = {
   canvas: HTMLCanvasElement;
   light: boolean;
+  /** ?move=walk|float: how the AVATAR hero moves; the Moon-bodied hero (hero 'moon') always floats */
   move: 'walk' | 'float';
+  /** ?hero=moon (default: the Moon friend body with the player's head, floating) | avatar (the walking Planet-mini avatar) */
+  hero: HeroSource;
   forceDome: boolean;
   standIn: boolean;
   /** 'glb' = the real Tripo sofa + ring (preloaded by the page), 'placeholder' = the lathe crescent */
@@ -155,8 +160,23 @@ export function createMoonWorld(o: WorldOpts) {
   player.position.set(P.x, 0, P.z);
   const B = { x: P.x + 1.2, z: P.z + 0.8, yaw: Math.PI, face: false };
   let avatarReady = false;
-  void createPlayerAvatar(o.member, o.standIn).then((a) => { avatar = a; player.add(a.root); avatarReady = true; recompile(); });
+  let heroKind: HeroSource = o.hero;
+  let moveMode: 'walk' | 'float' = o.hero === 'moon' ? 'float' : o.move;
+  /** the Moon hero is the friends' figure (0.7 avatar heights): Bati and the follow offsets keep their proportion to the player */
+  let HK = o.hero === 'moon' ? HERO_H_U : 1;
+  void (async () => {
+    if (heroKind === 'moon') {
+      const h = createMoonHero(o.member, cam, o.friendSource === 'standin' ? 'coded' : 'glb');
+      if (await h.ready) { avatar = h; player.add(h.root); avatarReady = true; recompile(); return; }
+      console.warn('moon3d: the Moon hero could not be built (its head did not load): using the walking avatar');
+      h.dispose();
+      heroKind = 'avatar'; moveMode = o.move; HK = 1; batiInner.scale.setScalar(1);
+    }
+    const a = await createPlayerAvatar(o.member, o.standIn);
+    avatar = a; player.add(a.root); avatarReady = true; recompile();
+  })();
   let batiTick: (dt: number) => void = () => {}, batiDispose: () => void = () => {}, batiError: string | null = null;
+  batiInner.scale.setScalar(HK);
   void createBati('jupiter').then((b) => { batiInner.add(b.root); batiReal = b.real; batiError = b.error; batiTick = b.tick; batiDispose = b.dispose; recompile(); });
   // float mode (?move=float): flat white dabs drifting at the feet
   const fN = 10, fPos = new Float32Array(fN * 3);
@@ -165,7 +185,7 @@ export function createMoonWorld(o: WorldOpts) {
   const fTex = dabTex();
   const fDabs = new THREE.Points(fGeo, bend(new THREE.PointsMaterial({ map: fTex, size: 0.1, sizeAttenuation: true, transparent: true, depthWrite: false, alphaTest: 0.2 }), 'fd'));
   fDabs.frustumCulled = false;
-  fDabs.visible = o.move === 'float' && !o.light;
+  fDabs.visible = o.move === 'float' && o.hero === 'avatar' && !o.light;
   scene.add(fDabs);
 
   // ---- friends: the Jupiter simplified kit, Jupiter's placement / rise / facing rules ----
@@ -450,8 +470,8 @@ export function createMoonWorld(o: WorldOpts) {
 
     // player pose (float mode = a glide at HOVER_Y with Jupiter's 0.12 bob and a lean into the move)
     const s = seats[ms.slot] ?? seats[0];
-    const gy = o.move === 'float' && avatarReady ? (HOVER_Y + Math.sin(st.t * 2.2) * 0.12) * U : 0;
-    P.lean += ((o.move === 'float' ? Math.min(1, P.speed / (SPEED * U)) * 0.24 : 0) - P.lean) * (1 - Math.exp(-6 * dt));
+    const gy = moveMode === 'float' && avatarReady ? (heroKind === 'moon' ? HERO_FLOAT_J + Math.sin(st.t * 2.2) * HERO_BOB_J : HOVER_Y + Math.sin(st.t * 2.2) * 0.12) * U : 0;
+    P.lean += ((moveMode === 'float' ? Math.min(1, P.speed / (SPEED * U)) * (heroKind === 'moon' ? HERO_LEAN : 0.24) : 0) - P.lean) * (1 - Math.exp(-6 * dt));
     const gyB = gy + bendY(P.x, P.z);
     player.position.set(P.x, gyB, P.z);
     player.rotation.set(P.lean, P.yaw, 0, 'YXZ');
@@ -465,10 +485,10 @@ export function createMoonWorld(o: WorldOpts) {
       player.position.set(P.x + (s.origin.x - P.x) * k, gyB * (1 - k) + (s.origin.y + bendY(s.origin.x, s.origin.z)) * k, P.z + (s.origin.z - P.z) * k);
     }
     if (avatar) {
-      avatar.setClip(o.move === 'walk' && moving && lieK < 0.05 ? 'walk' : 'idle');
-      avatar.tick(dt * (o.move === 'walk' ? Math.max(0.6, Math.min(1.4, P.speed / (SPEED * U) + 0.3)) : 0.7));
+      avatar.setClip(moveMode === 'walk' && moving && lieK < 0.05 ? 'walk' : 'idle');
+      avatar.tick(dt * (moveMode === 'walk' ? Math.max(0.6, Math.min(1.4, P.speed / (SPEED * U) + 0.3)) : 0.7));
     }
-    shadow(P.x + (lieK > 0.5 ? (s.origin.x - P.x) * lieK : 0), P.z + (lieK > 0.5 ? (s.origin.z - P.z) * lieK : 0), (o.move === 'float' ? 0.8 : 0.6) * (1 - 0.6 * lieK), 0.55 * (1 - 0.6 * lieK));
+    shadow(P.x + (lieK > 0.5 ? (s.origin.x - P.x) * lieK : 0), P.z + (lieK > 0.5 ? (s.origin.z - P.z) * lieK : 0), (heroKind === 'moon' ? 0.4 : moveMode === 'float' ? 0.8 : 0.6) * (1 - 0.6 * lieK), (heroKind === 'moon' ? 0.36 : 0.55) * (1 - 0.6 * lieK));
     if (fDabs.visible) {
       for (let i = 0; i < fN; i++) { const ph = (worldT * 0.5 + i / fN) % 1; const a = i * 2.4 + worldT * 0.3; fPos[i * 3] = P.x + Math.cos(a) * 0.3 * (0.4 + ph); fPos[i * 3 + 1] = Math.max(0.03, gy - 0.05 + ph * 0.35); fPos[i * 3 + 2] = P.z + Math.sin(a) * 0.3 * (0.4 + ph); }
       fGeo.attributes.position.needsUpdate = true;
@@ -478,8 +498,8 @@ export function createMoonWorld(o: WorldOpts) {
     // Bati follows (behind-right of the player); while lying it waits beside the table
     {
       const lying = ms.phase !== 'plaza';
-      const tx = lying ? 1.5 : P.x + Math.cos(P.yaw) * 1.05 - Math.sin(P.yaw) * 1.0;
-      const tz = lying ? 1.6 : P.z - Math.sin(P.yaw) * 1.05 - Math.cos(P.yaw) * 1.0;
+      const tx = lying ? 1.5 : P.x + (Math.cos(P.yaw) * 1.05 - Math.sin(P.yaw) * 1.0) * HK;
+      const tz = lying ? 1.6 : P.z + (-Math.sin(P.yaw) * 1.05 - Math.cos(P.yaw) * 1.0) * HK;
       const k = 1 - Math.exp(-3.2 * dt);
       const px = B.x, pz = B.z;
       B.x += (tx - B.x) * k; B.z += (tz - B.z) * k;
@@ -572,7 +592,7 @@ export function createMoonWorld(o: WorldOpts) {
     pick,
     screenOf: (x: number, y: number, z: number) => screen(x, y, z),
     phase: () => ms.phase,
-    state: () => ({ phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: o.move }),
+    state: () => ({ phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: moveMode, hero: heroKind }),
     friendSource: source,
     stats: () => ({ draws: lastCalls, tris: lastTris, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, budget: BUDGET, dome: dome.stats }),
     seatApproach: () => seats[0].approach,

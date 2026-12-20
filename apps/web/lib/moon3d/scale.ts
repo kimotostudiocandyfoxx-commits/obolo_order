@@ -48,7 +48,7 @@ export const anchorGap = (radA: number, radB: number) => Math.max(3.2, radA + ra
 export const DOME_CLEAR_MOON = 1.2 + FIGURE_R;
 
 /** how far the Moon hero floats (J): a glide a little under the friends' lowest hover; the kit adds MOON_FLOAT.hover on top */
-export const HERO_FLOAT_J = 0.5;
+export const HERO_FLOAT_J = 0.1;
 /** the hero's slow bob (J) and the lean into the move (rad at full speed) */
 export const HERO_BOB_J = 0.1;
 export const HERO_LEAN = 0.2;
