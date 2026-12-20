@@ -47,3 +47,24 @@ Gaps to design later: an expression-from-words rule set for ordinary users (the 
 
 ## 5. Left to the first build (decided to be tried on the iPad, DECISIONS #11, #18)
 Directions of the other planets (first release: Jupiter lower-left, Mercury left only); friends with no chat yet appear in the far ring by the date they became ダチ, 12 at a time (decided); walk controls on touch (joystick or drag); what the sofa shows for Bati chats; whether Bluena is a second tap target in the centre or part of Bati.
+
+## 6. Making things with Bati; Bluena as history and shelf (owner decision, 2026-12-20)
+
+**Where do users make content?** Not in a separate workroom. Bati can be touched at any time and a conversation starts right there. The user may ask anything, chat, or say "make this / make that"; Bati answers with the LLM and runs the generation APIs in the background.
+
+- Before anything that costs mana, Bati states the price and asks once ("OO mana, OK?"). No silent spending.
+- What is made and the whole conversation are kept in **Bluena** (the history and shelf). Opening Bluena shows one chronological history; from any entry the user can continue that conversation with Bati.
+- The crescent sofa and the dome stay the place to **view and arrange** (folders, bundles: see COLLECT-FOLDERS.md). Nothing is made there.
+- Liked works can be put into the "own works" folder or any user folder; keeping rules are unchanged (DECISIONS #14 mana own-service only).
+- Open items: how long chat history is kept (chat today: 400 days), limits on what Bati answers/makes (15+ users, safety), legal check before any real-face input, price display wording.
+
+**Decided (owner, 2026-12-20): Bati and Bluena are a set.** Bluena keeps riding on its own cloud, and that cloud follows Bati (floating just behind/beside, no carrying pose needed while walking). Touch Bati = talk; touch Bluena = open history. The same pair appears on every planet; no fixed top-left Bluena icon. Bati keeps her current look (no cloud-creature redesign). A few light cloud puffs near Bati are an optional later test, not part of this decision.
+
+**Detail design (2026-12-20): `BATI-TALK-MAKE.md`.**
+- Talk and make flow, state machine, job table sketch and price rule (server computes, model never sets price).
+- First release: chat + picture (+ static sticker); song next.
+- Bati thread = core chat thread type `bati`; extra kinds price / progress / result / error.
+- Retention proposal for Bati text: 400 days (today 88); decision pending.
+- Safety for 15+ (moderation, forbidden makes, report flow) and legal items for the owner.
+- UI: Moon chat look, price card above the composer, Bluena shows Bati and friend threads together.
+- Phases: P1 lab prototype (no LLM, no cost) -> P2 real chat (owner approval) -> P3 real makes (approval each run) -> P4 Bluena history.

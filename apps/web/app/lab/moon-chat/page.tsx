@@ -1,15 +1,16 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Suspense, useMemo } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { labPack } from '@/lib/moonchat/labPack';
 import { bigPack } from '@/lib/moonchat/stickers';
 import { parseOrder } from '@/lib/moonchat/timeline';
+import { parseSky, skyBackground } from '@/lib/moonchat/sky';
 
 /**
  * /lab/moon-chat: the Moon's expressive 1-1 chat as an OVERLAY on the plaza (dummy friends through lib/core/chat/chatMock; not wired to the core).
- * The view is transparent: here a static moon-plaza picture stands in for the live 3D canvas behind it (?sky=gradient: a plain dark gradient).
+ * The view is transparent: here a still of the CURRENT Moon plaza (lib/moonchat/sky.ts; a screenshot of /lab/moon3d at the chat framing, no figures) stands in for the live 3D canvas behind it.
  * Spec: design/spec/moon-core/MOONCHAT-STAGE1.md, STICKERS-DESIGN.md.
  *   ?friend=e01..d05      the speaker (12 fictional test friends; e01, e03, e07 have real stickers, the others the flat chibi)
  *   ?stickers=off         use the flat chibi even where stickers exist       ?mouth=vector  vector mouth on the flat chibi (fallback only)
@@ -23,7 +24,8 @@ import { parseOrder } from '@/lib/moonchat/timeline';
  *   ?motion=talk|happy-talk|surprised-talk|banzai|jump  the friend's first line is sent with that sticker (loops while it is spoken; tap anywhere skips it to the poster)
  *   ?order=top  hidden experiment: newest at the top (default = an ordinary chat: oldest at the top, newest at the bottom, mine right / friend's left)
  *   ?feet=0.5,0.78  where the figure's feet stand (fractions of the stage; in the Moon: the projected feet of the 3D friend)
- *   ?chrome=0 hide the lab buttons     ?light=1 light mode     ?sky=gradient
+ *   ?voice=1|0  EXPERIMENTAL read the friend's lines aloud (speechSynthesis, on device; saved)    ?voicelab=1  the small 'こえの設定' tuning sheet
+ *   ?chrome=0 hide the lab buttons     ?light=1 light mode     ?sky=still|gradient (default still: the current plaza)
  */
 const MoonChatView = dynamic(() => import('@/components/moonchat/MoonChatView').then((m) => m.MoonChatView), { ssr: false });
 
@@ -37,7 +39,10 @@ function Lab() {
   const f = (q.get('feet') ?? '').split(',').map(Number);
   const feet = f.length === 2 && f.every((n) => Number.isFinite(n) && n > 0 && n < 1) ? { x: f[0], y: f[1] } : null;
   const two = q.get('twoseg') === '1';
-  const sky = q.get('sky') === 'gradient' ? 'linear-gradient(#0b0a24, #1c1b4a 60%, #2a2750)' : 'url(/talk/bg-moon-plaza-wide.webp) center/cover #0b0a24';
+  const [portrait, setPortrait] = useState(false);
+  useEffect(() => { const f = () => setPortrait(window.innerHeight > window.innerWidth); f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+  const kind = q.get('sky') ? parseSky(q.get('sky')) : q.get('light') === '1' ? 'gradient' : 'still'; // light mode: the plain gradient unless ?sky= says otherwise
+  const sky = skyBackground(kind, portrait);
   return (
     <div style={{ position: 'fixed', inset: 0, background: sky }}>
       <MoonChatView
@@ -54,6 +59,8 @@ function Lab() {
         unread={Number(q.get('unread') ?? 0) || 0}
         mouth={q.get('mouth') === 'vector'}
         effects={q.get('effects') === 'reduced' ? 'reduced' : q.get('effects') === 'normal' ? 'normal' : undefined}
+        voice={q.get('voice') === '1' ? true : q.get('voice') === '0' ? false : undefined}
+        voiceLab={q.get('voicelab') === '1'}
         chrome={q.get('chrome') == null ? undefined : q.get('chrome') !== '0'}
         autoCutover={enter ? 1200 : 0}
         enterFrom={null}
