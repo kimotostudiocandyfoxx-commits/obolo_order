@@ -1,0 +1,4 @@
+- 2026-12-20T08:34 sofab_hero: ok openai:gpt-image@2.5-sunburst ¥9.65 (total ¥9.6)
+- 2026-12-20T08:34 sofab_back: ok openai:gpt-image@2.5-sunburst ¥10.93 (total ¥20.6)
+- 2026-12-20T08:35 sofab_top: ok openai:gpt-image@2.5-sunburst ¥10.93 (total ¥31.5)
+- 2026-12-20T08:35 run done: ¥31.5

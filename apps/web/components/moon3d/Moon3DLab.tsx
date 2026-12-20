@@ -4,18 +4,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChatRingFriend, ChatThread } from '@/lib/core/chat/types';
 import { lightMode } from '@/lib/perf/lightMode';
 import { BLUENA_ITEMS, buildMoonWorld, type BluenaItem } from '@/lib/moon/moonMock';
+import { friendSourceFrom } from '@/lib/moon3d/friendSource';
 import { planOrbits } from '@/lib/moon3d/orbits';
 import { idle as tapIdle, tap, closeChat, type Target, type TapState, type Who } from '@/lib/moon3d/tapLogic';
 import type { Phase } from '@/lib/moon3d/stateMachine';
 import { CREAM, FONT, INK, UnreadBadge } from '@/components/moon/art';
 import { BluenaButton } from '@/components/moon/Bluena';
 import { ChatThread as ChatView } from '@/components/moon/ChatThread';
+import { preloadSofaAssets } from './SofaModel';
 import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
 
 /**
  * /lab/moon3d: My Moon as a 3D plaza (first version, dummy data only, not wired to the core).
  * Queries: ?data=mock (default)  ?light=1|0  ?sofa=placeholder  ?dome=1 (dome up from the start)  ?nav=0 (no travel; the My~ gates are not in this version)
- *          ?move=walk (default) | float (low-gravity drift)  ?avatar=standin  ?member=<id>  ?stream=N  ?debug=1
+ *          ?friends=jupiter (default) | moon (falls back to jupiter until the Moon kit exists) | standin
+ *          ?move=walk (default) | float (low-gravity drift)  ?avatar=standin (player only)  ?member=<id>  ?stream=N  ?debug=1
  */
 export function Moon3DLab() {
   const light = useMemo(() => lightMode(), []);
@@ -27,6 +30,7 @@ export function Moon3DLab() {
   const wref = useRef<MoonWorld | null>(null);
   const [friends, setFriends] = useState<ChatRingFriend[]>([]);
   const [lines, setLines] = useState<Record<string, string>>({});
+  const [loaded, setLoaded] = useState(false);
   const [phase, setPhase] = useState<Phase>('plaza');
   const [thread, setThread] = useState<ChatThread | null>(null);
   const [tapState, setTapState] = useState<TapState>(tapIdle);
@@ -56,7 +60,7 @@ export function Moon3DLab() {
   useEffect(() => { const iv = setInterval(() => { if (!tapRef.current.chat && phaseRef.current === 'plaza') setStream((s) => s + 1); }, 22000); return () => clearInterval(iv); }, []);
 
   const orbits = useMemo(() => planOrbits(friends, stream), [friends, stream]);
-  useEffect(() => { wref.current?.setFriends(orbits, friends.map((f) => ({ id: f.userId, colour: f.memberColor }))); }, [orbits, friends]);
+  useEffect(() => { wref.current?.setFriends(orbits, friends.map((f) => ({ id: f.userId, colour: f.memberColor }))); }, [orbits, friends, loaded]);
 
   const applyTap = useCallback((t: Target) => {
     const r = tap(tapRef.current, t, phaseRef.current);
@@ -92,22 +96,30 @@ export function Moon3DLab() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const w = createMoonWorld({
+    let gone = false;
+    let w: MoonWorld | null = null;
+    // the sofa and the ring are fetched BEFORE the plaza is built (no pop-in); ?sofa=placeholder skips them
+    void (params.get('sofa') === 'placeholder' ? Promise.resolve(null) : preloadSofaAssets()).then(() => {
+      if (gone) return;
+      w = createMoonWorld({
       canvas, light,
       move: params.get('move') === 'float' ? 'float' : 'walk',
       forceDome: params.get('dome') === '1',
       standIn: params.get('avatar') === 'standin',
-      batiModel: params.get('bati') === 'glb',
+      sofa: params.get('sofa') === 'placeholder' ? 'placeholder' : 'glb',
+      friendSource: friendSourceFrom(params.get('friends')),
       member: params.get('member') ?? 'p2',
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),
-      dpr: Number(params.get('dpr')) || (light ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)),
+      dpr: Number(params.get('dpr')) || 1, // 1x (R-PERF-01); ?dpr= overrides
       onPhase: (p) => { phaseRef.current = p; setPhase(p); },
       onTap: (t) => applyTapRef.current(t),
       onProject: (l) => onProjectRef.current(l),
     });
-    wref.current = w;
-    (window as unknown as { __moon3d: unknown }).__moon3d = { world: w, tap: (t: Target) => applyTapRef.current(t) };
-    return () => { w.dispose(); wref.current = null; };
+      wref.current = w;
+      setLoaded(true);
+      (window as unknown as { __moon3d: unknown }).__moon3d = { world: w, tap: (t: Target) => applyTapRef.current(t) };
+    });
+    return () => { gone = true; w?.dispose(); wref.current = null; };
   }, [light, params]);
 
   const closeThread = () => {

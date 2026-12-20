@@ -1,12 +1,13 @@
 'use client';
 
 import { Component, Suspense, useLayoutEffect, useState, type ReactNode } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 
-/** 1 unit = 1 avatar height. Sofa about 3 long, ring about 4.4 wide (made by scripts/moonassets/process.mjs). */
+/** 1 unit = 1 avatar height. Sofa A / sofa B about 3 long, ring about 4.4 wide (made by scripts/moonassets/process.mjs). */
 const SOFA = '/lab/moon/sofa.glb';
+const SOFA_B = '/lab/moon/sofa_b.glb';
 const RING = '/lab/moon/cloudring.glb';
 
 class Guard extends Component<{ children: ReactNode }, { bad: boolean }> {
@@ -46,7 +47,20 @@ function Dummies({ avatar, stool }: { avatar: boolean; stool: boolean }) {
   );
 }
 
+type Which = 'A' | 'B' | 'both';
+
+/** pull the camera back in the side-by-side mode */
+function CameraRig({ both }: { both: boolean }) {
+  const camera = useThree((s) => s.camera);
+  useLayoutEffect(() => {
+    if (both) camera.position.set(0, 4.2, 10.5); else camera.position.set(4.2, 2.6, 5.2);
+    camera.lookAt(0, 0.7, 0);
+  }, [both, camera]);
+  return null;
+}
+
 export function MoonAssetsViewer() {
+  const [which, setWhich] = useState<Which>('A');
   const [sofa, setSofa] = useState(true);
   const [ring, setRing] = useState(true);
   const [avatar, setAvatar] = useState(true);
@@ -54,6 +68,8 @@ export function MoonAssetsViewer() {
   const [wire, setWire] = useState(false);
   const [grid, setGrid] = useState(true);
   const [lift, setLift] = useState(true);
+  const both = which === 'both';
+  const places = which === 'A' ? [{ url: SOFA, x: 0 }] : which === 'B' ? [{ url: SOFA_B, x: 0 }] : [{ url: SOFA, x: -3.4 }, { url: SOFA_B, x: 3.4 }];
   const Btn = ({ on, set, label }: { on: boolean; set: (v: boolean) => void; label: string }) => (
     <button onClick={() => set(!on)} style={{ padding: '10px 14px', borderRadius: 10, border: '1px solid #b9b0c8', background: on ? '#6b5b95' : '#f4f0fa', color: on ? '#fff' : '#3a3150', fontSize: 15 }}>{label}</button>
   );
@@ -64,16 +80,24 @@ export function MoonAssetsViewer() {
         <ambientLight intensity={1.5} />
         <directionalLight position={[3, 6, 4]} intensity={1.2} />
         <directionalLight position={[-4, 2, -3]} intensity={0.6} />
-        {grid && <gridHelper args={[12, 12, '#9a92ad', '#c3bdd0']} />}
+        {grid && <gridHelper args={[both ? 20 : 12, both ? 20 : 12, '#9a92ad', '#c3bdd0']} />}
         <Suspense fallback={null}>
-          {sofa && <Guard><Model url={SOFA} wire={wire} pos={[0, lift ? 0.35 : 0, 0]} /></Guard>}
-          {ring && <Guard><Model url={RING} wire={wire} /></Guard>}
+          {places.map((p) => (
+            <group key={p.url} position={[p.x, 0, 0]}>
+              {sofa && <Guard><Model url={p.url} wire={wire} pos={[0, lift ? 0.35 : 0, 0]} /></Guard>}
+              {ring && !both && <Guard><Model url={RING} wire={wire} /></Guard>}
+              <Dummies avatar={avatar} stool={stool} />
+            </group>
+          ))}
         </Suspense>
-        <Dummies avatar={avatar} stool={stool} />
+        <CameraRig both={both} />
         <OrbitControls makeDefault target={[0, 0.7, 0]} />
       </Canvas>
       <div style={{ position: 'absolute', left: 12, top: 12, right: 12, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <Btn on={sofa} set={setSofa} label="ソファ" />
+        <Btn on={which === 'A'} set={() => setWhich('A')} label="ソファ A" />
+        <Btn on={which === 'B'} set={() => setWhich('B')} label="ソファ B" />
+        <Btn on={both} set={() => setWhich('both')} label="A / B 並べる (左 A・右 B)" />
+        <Btn on={sofa} set={setSofa} label="ソファ表示" />
         <Btn on={ring} set={setRing} label="雲のリング" />
         <Btn on={avatar} set={setAvatar} label="主人公の目安" />
         <Btn on={stool} set={setStool} label="スツール" />

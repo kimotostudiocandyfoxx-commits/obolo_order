@@ -1,0 +1,31 @@
+{
+ "yen": 36.97,
+ "costs": [
+  {
+   "pic": "moonbati1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 9.23
+  },
+  {
+   "pic": "moonbati2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 9.24
+  },
+  {
+   "pic": "moonbati3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 9.25
+  },
+  {
+   "pic": "moonbati4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 9.24
+  }
+ ],
+ "done": [
+  "moonbati1",
+  "moonbati2",
+  "moonbati3",
+  "moonbati4"
+ ]
+}
