@@ -126,8 +126,9 @@ const frameGate = async (raw, keyed, orig, ob) => {
   for (let y = 0; y < z.y1; y++) for (let x = z.xa; x < z.xb; x++) { const q = (y * W + x) * 4; const A = k.data[q + 3] > 128, B = orig.data[q + 3] > 128; if (A && B) inter++; if (A || B) uni++; }
   const iou = inter / Math.max(1, uni); if (iou < 0.8) why.push(`head IoU ${iou.toFixed(2)}`);
   // hood UP: red robe pixels above the face (top 22% of the figure, centre columns); the originals have none there
-  let hoodPx = 0; for (let y = ob.y0; y < ob.y0 + 0.22 * (ob.y1 - ob.y0); y++) for (let x = Math.round(W * 0.2); x < Math.round(W * 0.8); x++) { const q = (y * W + x) * 4; if (isRobe(k.data[q], k.data[q + 1], k.data[q + 2], k.data[q + 3])) hoodPx++; }
-  if (hoodPx > 1500) why.push(`hood up (${hoodPx} red px above the face)`);
+  let hoodPx = 0, sidePx = 0; const hy1 = ob.y0 + 0.3 * (ob.y1 - ob.y0);
+  for (let y = ob.y0; y < hy1; y++) for (let x = Math.round(W * 0.2); x < Math.round(W * 0.8); x++) { const q = (y * W + x) * 4; if (isRobe(k.data[q], k.data[q + 1], k.data[q + 2], k.data[q + 3])) { hoodPx++; if (x < W * 0.29 || x > W * 0.71) sidePx++; } }
+  if (hoodPx > 1500 || sidePx > 600) why.push(`hood up (${hoodPx} red px beside/above the head, ${sidePx} at the sides)`);
   return { why, hr, iou, top: b.y0 - ob.y0 };
 };
 /** open-mouth composite: the head zone (feathered) from the open edit over the closed sticker. Returns also pair diagnostics. */
