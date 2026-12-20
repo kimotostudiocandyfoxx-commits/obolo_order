@@ -15,7 +15,7 @@ Scope: Moon (chat, make, Bluena private store) + plaza data (the My~ places) + c
 
 ## 1. Entities (one table each)
 
-Ids: UUID. Users keep the old uuid v4. Everything new is **UUIDv7** (time-sortable, good index locality). Money in integer yen. Times `timestamptz` UTC.
+Ids: UUID. Users keep the old uuid v4. Everything new is **UUIDv7** (time-sortable, good index locality). Money in integers: mana in tenths, earnings in hundredths of a yen. Times `timestamptz` UTC.
 
 | Entity | Table | Key fields | Notes |
 |---|---|---|---|
@@ -27,10 +27,10 @@ Ids: UUID. Users keep the old uuid v4. Everything new is **UUIDv7** (time-sortab
 | Plaza | `plazas` | `(user_id, planet)`, `rings` jsonb `[{id,name,order,workIds}]` (the `rings.v1` shape), `oshi` jsonb (<= 8 `{categoryId, word}`), `form` jsonb, `version` int, `last_visit_at`, `updated_at` | lazy: no row until written; every user has one on every planet (R-DATA-15). Growth stage is computed (`works count`), never stored. |
 | Folder | `folders` | `id`, `user_id`, `planet`, `name`, `order` | max 8 per user per planet; each up to 88 collects (DECISIONS-LATEST §2). |
 | Collect / Kept | `collects` | `(user_id, work_id)`, `planet` (where met), `folder_id` null = 未整理 inbox, `stars` 0-3 (private marker, not a rank), `source` (`plaza`\|`sofa`\|`visit`\|`trip`), `collected_at` | the ONLY keep store. Keeping is final (no undo). Works with `price_yen > 0` are never kept by a tap (purchase instead). |
-| Purchase | `purchases` | `id`, `buyer_id`, `work_id` (the only work key), `seller_id` (snapshot), `price_yen`, `fee_yen`, `seller_yen`, `status` (`paid`\|`refunded`), `test` bool, `idempotency_key`, `created_at` | UNIQUE `(buyer_id, work_id)`: never bought twice; seller cannot buy own. |
-| Ledger | `ledger_entries` | `id`, `account_id`, `unit` (`mana_tenths`\|`yen`), `delta` (integer in that unit; mana is integer TENTHS, 0.1 precision), `balance_after`, `reason` (`monthly_grant`, `gem_purchase`, `making`, `storage`, `work_purchase`, `work_sale`, `refund`, `payout`, `expiry_reset`, ...), `ref_type`, `ref_id`, `idempotency_key` UNIQUE, `seq`, `prev_hash`, `hash`, `created_at` | append-only; ONE ledger, owned by core (DECISIONS #8); port of `mana_ledger` with the hash chain (`S/wallet/mana-chain.ts`), tenths handling (`splitMana`, migration 0052) and `assertFlowAllowed` from `@obolo/ledger`. |
+| Purchase | `purchases` | `id`, `buyer_id`, `work_id` (the only work key), `seller_id` (snapshot), `price_yen` (8), `fee_hundredths` (64 = 0.64 yen), `seller_hundredths` (736 = 7.36 yen), `status` (`paid`\|`refunded`), `test` bool, `idempotency_key`, `created_at` | UNIQUE `(buyer_id, work_id)`: never bought twice; seller cannot buy own. |
+| Ledger | `ledger_entries` | `id`, `account_id`, `unit` (`mana_tenths`\|`yen_hundredths`), `delta` (integer in that unit; mana is integer TENTHS, 0.1 precision; earnings are integer HUNDREDTHS of a yen, 0.01 precision), `balance_after`, `reason` (`monthly_grant`, `gem_purchase`, `making`, `storage`, `work_purchase`, `work_sale`, `refund`, `payout`, `expiry_reset`, ...), `ref_type`, `ref_id`, `idempotency_key` UNIQUE, `seq`, `prev_hash`, `hash`, `created_at` | append-only; ONE ledger, owned by core (DECISIONS #8); port of `mana_ledger` with the hash chain (`S/wallet/mana-chain.ts`), tenths handling (`splitMana`, migration 0052) and `assertFlowAllowed` from `@obolo/ledger`. |
 | Account | `accounts` | `id`, `user_id` null for platform, `type` (`mana_monthly`\|`mana_gem`\|`earnings`\|`platform`\|`payment_clearing`), `unit`, `balance` CHECK >= 0 (not for clearing), `updated_at` | `mana_monthly` = the plan's 88 mana, reset at each renewal (no carry-over, DECISIONS #7); `mana_gem` = purchased gems (no expiry in test, L8); spend takes monthly first, then gems. Mana is spend-only, non-redeemable, never to another user. `earnings` = seller revenue in yen (payable). The old "pouch" IS the mana wallet: buying a work spends 8 mana. |
-| Payout | `payouts` | `id`, `user_id`, `amount_yen`, `fee_yen`, `status` (`requested`\|`approved`\|`paid`\|`failed`\|`cancelled`), `period`, `bank_ref`, `created_at`, `paid_at` | M5 only. Created by the user, approved by the operator (admin), paid manually or via provider. |
+| Payout | `payouts` | `id`, `user_id`, `amount_yen` (whole yen: the balance rounded DOWN, the fraction stays), `fee_yen`, `status` (`requested`\|`approved`\|`paid`\|`failed`\|`cancelled`), `period`, `bank_ref`, `created_at`, `paid_at` | M5 only. Created by the user, approved by the operator (admin), paid manually or via provider. |
 | Charge | `charges` | `id`, `user_id`, `provider` (`stripe`\|`test`), `provider_ref`, `amount_yen`, `gem_id` (gem88/gem888/gem8888), `status` (`open`\|`paid`\|`failed`\|`refunded`), `test` bool | Mana Gem purchase. Webhook-driven, idempotent on `(provider, provider_ref)`. Port source: `S/billing/pay.service.ts`, `komoju.service.ts`, `MANA_GEMS`. |
 | Subscription | `subscriptions` | `id`, `user_id`, `provider`, `provider_ref`, `status`, `period_start`, `period_end`, `test` bool | the 88-yen month; each paid renewal writes `monthly_grant` +88 mana after the storage deduction (§5a). Port source: `S/billing/billing.service.ts`. |
 | Cost event | `cost_events` | `id`, `user_id`, `job_ref`, `provider`, `cost_yen_tenths`, `price_tenths`, `created_at` | one row per paid making (cost recorded, price charged); audit for the 8% rule. |
@@ -117,8 +117,9 @@ Rules: key always contains `ownerId`, so deleting a user = list+delete the prefi
         |
         |  POST /works/:id/purchase  (ONE transaction, accounts locked in id order)
         v
-   pouch(buyer) -8 ----> earnings(seller) +(8 - fee)      ledger: 'work_purchase' / 'work_sale'
-                    \--> platform +fee                     ledger: 'work_fee'
+   mana(buyer) -8.0 ----> earnings(seller) +7.36 yen     ledger: 'work_purchase' / 'work_sale'
+                    \--> platform +0.64 yen (8% gross)    ledger: 'work_fee'
+                         (of which the card fee ~0.29 was paid to the card company when the gem was bought; OBOLO keeps ~0.35 = 4.4%)
    purchases row (UNIQUE buyer+work)  + events row
         |
    month end: seller requests payout (>= minimum, after hold) -> operator approves -> bank transfer
@@ -126,9 +127,9 @@ Rules: key always contains `ownerId`, so deleting a user = list+delete the prefi
    earnings(seller) -amount - payout fee   ledger: 'payout'  -> payouts row 'paid'
 ```
 Rules inherited from `@obolo/ledger` §3.2 (legal architecture, keep): pouch is spend-only and non-redeemable; pouch to another user is forbidden; earnings are the only money that can leave, and only by payout. The pouch is a 自家型前払式支払手段 (the old design's reading; legal review L2).
-- **Fee**: configurable `FEE_BPS`, default 0 (owner 12/13). The inventory's 800 bps (`PLATFORM_FEE_BPS`) is the older economy and is NOT used.
+- **Fee (DECISIONS #12)**: `MARKET_FEE_BPS = 800` (8% gross, incl. the card fee ~3.6%): seller 92% = 7.36 yen, platform 0.64 yen of which about 0.29 is the card fee and about 0.35 (4.4%) stays with OBOLO. ONE constant in `packages/core-types`, used by purchase, sales views, payout and tests; it matches the old `@obolo/ledger` `PLATFORM_FEE_BPS` (800); the old `POUCH_FEE_BPS_DEFAULT = 0` is retired and not ported. Precision: 0.01 yen per sale (hundredths); payouts round down to whole yen; the bank fee is covered by the minimum payout 3,000 yen (monthly, after the 14-day hold).
 - **Hold**: earnings become payable 14 days after the sale. Payout is monthly; `earnings.available` (past the hold) vs `pending` (inside the hold) vs `paid out`. The buy screen states: 「作品がある間だけ観られる。作った人が消したら、観られなくなるよ」 (the right to view lasts while the work exists), DECISIONS #3.
-- **Seller leaves / deletes a work that was bought** (owner rule, replaces the earlier "refund from the platform", which risked paying twice): the work is deleted and buyers lose the right to view it. Buyers are refunded to their pouch **only from the seller's not-yet-paid-out balance** (pending + available), newest purchases first, until that balance is used up (`purchases.status=refunded`, pouch +8, earnings -8, same transaction). Amounts already paid out are NOT refunded. Platform pays nothing. Legal-review item L6.
+- **Seller leaves / deletes a work that was bought** (amounts: the buyer gets the full 8 mana back; the seller's unpaid balance is reduced by the 7.36 yen they earned; OBOLO reverses its own 0.64 yen, the card fee part is not recoverable; confirm with the owner) (owner rule, replaces the earlier "refund from the platform", which risked paying twice): the work is deleted and buyers lose the right to view it. Buyers are refunded to their pouch **only from the seller's not-yet-paid-out balance** (pending + available), newest purchases first, until that balance is used up (`purchases.status=refunded`, pouch +8, earnings -8, same transaction). Amounts already paid out are NOT refunded. Platform pays nothing. Legal-review item L6.
 - **Operator refunds** (mistakes, fraud) within 14 days, manual at first, same ledger entries.
 - **Test mode**: `provider='test'` charges (no card), `test=true` on charge/purchase rows, separate DB `core-test`, a banner in the web, payouts mark `bank_ref='TEST'`. The ledger code path is identical to real mode (only the provider adapter differs). `accounts` of `kind=test` users cannot exist in the real DB.
 - **Invariants checked nightly and in tests**: sum of ledger deltas = account balance; each purchase has exactly 3 balanced entries; no negative pouch; hash chain intact.
@@ -140,14 +141,14 @@ Rules inherited from `@obolo/ledger` §3.2 (legal architecture, keep): pouch is 
  Mana Gem 88 / 888 / 8888 yen --webhook--> mana_gem +88.0 / 888.0 / 8888.0 (tenths: 880 / 8880 / 88880)
  making:  price = ceil( cost_yen / (1 - fee) x 1.08 x 10 ) / 10 mana   (spend monthly first, then gems; job fails -> refund entry)
  storage: ceil( avg GB x unit ) mana at month end / renewal   (unit about 2.5 mana per GB-month)
- work purchase: -8.0 mana from the buyer  -> seller earnings +8 yen (section 5)
+ work purchase: -8.0 mana from the buyer  -> seller earnings +7.36 yen, platform +0.64 yen (section 5)
 ```
 - The 8% basis is decided: the payment processing fee is part of cost, then 8% is added (`fee` = 0.036 for Stripe cards today, `STRIPE_FEE_RATE`; KOMOJU methods have their own rates, to be put in config). One mana therefore buys about 1/1.12 = 0.89 yen of real cost.
 - Precision: integer tenths everywhere; rounding up to 0.1 as in `SH/manaPrice.ts`.
 - No carry-over: at each renewal `mana_monthly` is zeroed by an `expiry_reset` entry and 88.0 granted. Gems are untouched (L8 open).
 - Ledger scope: ONE ledger in core; the old system's mana balances are ignored/reset (DECISIONS #8). Port sources: `SH/manaPrice.ts` (price rule with tenths), `S/wallet/ledger.service.ts` (spend/refund/tenths), `S/wallet/mana-chain.ts` (hash chain), `S/billing/*` (Stripe/KOMOJU gem checkout, webhooks, subscription), `SH/storage.ts` + `S/storage/*` (old Bluena storage tiers: included GB, 7-day grace, `STORAGE_*` config) as ideas only; the new rule is the metered fee.
 - Integration risk (M2): the generators (images, songs, movies, voices) live in the old API and charge the OLD mana inside their services. The core must call them through an internal route that does not charge (service token plus a `noCharge` scope), record the model cost in `cost_events` (their `gen_costs` logging exists), and charge in core mana. Until that route exists nothing can be made from the core. Estimate 3-5 days inside M2.
-- Remaining loss traps (OPEN-QUESTIONS 11b): the 8-yen works market is set to fee 0 (12/13), but the platform pays the card fee on the gem that became the 8 mana and the bank fee on payouts, so at fee 0 it loses about 3.6% on every sale; recommendation: market fee at least the payment fee share (about 4%), or consciously accept it as marketing.
+- Market side (DECIDED, #12): 8% gross commission including the card fee (about 4.4% net); making side: cost incl. card fee plus 8%. Both never lose money.
 
 ## 6. Age rules (all flagged legal-review, R-OPEN-13; the core only has the slots)
 | # | Item | Current conflicting sources | Core behaviour until reviewed |
