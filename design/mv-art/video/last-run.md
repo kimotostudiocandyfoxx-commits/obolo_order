@@ -1,5 +1,46 @@
-# MV video — 2026-12-20T08:38:52.245Z
+# MV video — 2026-12-20T10:08:53.621Z
 
-1 clips / about $0.42
+42 clips / about $15.79
 
-- ✅ O13b ($0.42)
+- ✅ C109 ($0.42)
+- ✅ C110 ($0.42)
+- ✅ C111 ($0.42)
+- ✅ C112 ($0.42)
+- ✅ C114 ($0.42)
+- ✅ C115 ($0.42)
+- ✅ C116 ($0.42)
+- ✅ C117 ($0.42)
+- ✅ C118 ($0.42)
+- ✅ C119 ($0.42)
+- ✅ C120 ($0.42)
+- ✅ C121 ($0.42)
+- ✅ C122 ($0.42)
+- ✅ C123 ($0.42)
+- ✅ C124 ($0.42)
+- ✅ C125 ($0.42)
+- ✅ C126 ($0.42)
+- ✅ C127 ($0.42)
+- ✅ C128 ($0.42)
+- ✅ C129 ($0.42)
+- ✅ C130 ($0.42)
+- ✅ C131 ($0.42)
+- ✅ C132 ($0.42)
+- ✅ C133 ($0.42)
+- ✅ C134 ($0.42)
+- ✅ C135 ($0.42)
+- ✅ C136 ($0.42)
+- ✅ C137 ($0.42)
+- ✅ C138 ($0.42)
+- ✅ C139 ($0.42)
+- ✅ C140 ($0.42)
+- ✅ C141 ($0.42)
+- ✅ C142 ($0.42)
+- ✅ C143 ($0.42)
+- ✅ C144 ($0.42)
+- ✅ C145 ($0.42)
+- ✅ C146 ($0.42)
+- ✅ C147 ($0.42)
+- ❌ C106: Error: 400 [{"code":"invalidProviderContent","message":"Invalid content detected. The generated content was flagged and rejected by ByteDance's content moderation system.","responseContent":"The request failed because the input image 'content[1]' may contain real person. Request id: 021797758974383a6a4fa205cad9389410edbf7cc69b7deae2a99","documentation":"https://runware.ai/docs/getting-started/introduction#external-providers-content-moderation","taskUUID":"53eb2a47-c60c-408c-911d-d3b5805cd707","t
+- ❌ C107: Error: 400 [{"code":"invalidProviderContent","message":"Invalid content detected. The generated content was flagged and rejected by ByteDance's content moderation system.","responseContent":"The request failed because the input image 'content[1]' may contain real person. Request id: 0217977589924012e69d8f77ebb6ff0d882025244d1e9e048d8f5","documentation":"https://runware.ai/docs/getting-started/introduction#external-providers-content-moderation","taskUUID":"c48d3c43-024d-404c-bf85-09d9e1382a81","t
+- ❌ C108: Error: 400 [{"code":"invalidProviderContent","message":"Invalid content detected. The generated content was flagged and rejected by ByteDance's content moderation system.","responseContent":"The request failed because the input image 'content[1]' may contain real person. Request id: 02179775900889082fba1344a9ed2fba97aa536d307b6cfd29596","documentation":"https://runware.ai/docs/getting-started/introduction#external-providers-content-moderation","taskUUID":"e0a2307d-4de3-4da3-abd6-c8bfaeca35d0","t
+- ❌ C113: Error: 400 [{"code":"invalidProviderContent","message":"Invalid content detected. The generated content was flagged and rejected by ByteDance's content moderation system.","responseContent":"The request failed because the input image 'content[1]' may contain real person. Request id: 021797759274319008f00307548aaad250a55687bd5a7424e95b1","documentation":"https://runware.ai/docs/getting-started/introduction#external-providers-content-moderation","taskUUID":"762a1ee2-4f80-449d-b174-526c477fb765","t
