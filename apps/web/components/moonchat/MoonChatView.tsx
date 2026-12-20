@@ -16,6 +16,8 @@ import { OWN_MAX, atNewest, displayOrder, newestScrollTop, type Order } from '@/
 import { Composer, composerMetrics, type Layout, type StickerMode } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
+import { VoiceSheet } from './VoiceSheet';
+import { browserVoiceQueue, readTune, readVoiceOn, saveTune, saveVoiceOn, type VoiceOverrides, type VoiceQueue } from '@/lib/moonchat/voice';
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
 import { useFeetFrac } from './opaque';
 
@@ -55,6 +57,10 @@ export type MoonChatViewProps = {
   /** the friend's first line carries this meta (marks etc.) */
   firstMeta?: Record<string, unknown>;
   effects?: 'normal' | 'reduced';
+  /** EXPERIMENTAL: read the friend's lines aloud (browser speechSynthesis, on device). undefined = the saved setting (default off) */
+  voice?: boolean;
+  /** lab only: the small tuning sheet (?voicelab=1) */
+  voiceLab?: boolean;
   phase?: Phase;
   autoCutover?: number;
   onPhase?: (p: Phase) => void;
@@ -92,6 +98,20 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [friendId, setFriendId] = useState(p.friendId);
   const [effects, setEffects] = useState<'normal' | 'reduced'>(() => { try { return p.effects ?? (localStorage.getItem('obolo.moonchat.effects') === 'reduced' ? 'reduced' : 'normal'); } catch { return p.effects ?? 'normal'; } });
   const setFx = (v: 'normal' | 'reduced') => { setEffects(v); try { localStorage.setItem('obolo.moonchat.effects', v); } catch { /* not saved */ } };
+  const [voiceOn, setVoiceOn] = useState(false);
+  const [voiceSheet, setVoiceSheet] = useState(false);
+  const [tune, setTuneS] = useState<VoiceOverrides>({});
+  const vq = useRef<VoiceQueue | null>(null);
+  useEffect(() => {
+    const on = p.voice ?? readVoiceOn();
+    const t = readTune();
+    setVoiceOn(on); setTuneS(t);
+    vq.current = browserVoiceQueue({ enabled: on, overrides: t });
+    return () => { vq.current?.cancel(); vq.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const toggleVoice = () => { const on = !voiceOn; setVoiceOn(on); saveVoiceOn(on); vq.current?.setEnabled(on); if (on) vq.current?.unlock(); };
+  const setTune = (t: VoiceOverrides) => { setTuneS(t); saveTune(t); vq.current?.setOverrides(t); };
   const [mode, setModeS] = useState<StickerMode>(() => { const v = LS('obolo.moonchat.sticker2'); return v === 'auto' || v === 'plain' ? v : 'manual'; });
   const setMode = (m: StickerMode) => { setModeS(m); LS('obolo.moonchat.sticker2', m); setPick(null); };
   const light = useMemo(() => lightMode(), []);
@@ -222,6 +242,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     const dur = (c: Chunk) => (calmRef.current ? CALM_LINE_S : speakSeconds(c.plan.text));
     const show = (c: Chunk, first: boolean) => {
       r.curKey = c.key;
+      vq.current?.say(m.senderId ?? friendId, c.plan.text); // read aloud as the line starts to appear (never your own lines: play() is only for the friend's)
       if (first) setEntries((cl) => [...cl, { key: ek, side: 'them' as const, kind: 'text' as const, chunks: [c] }].slice(-80));
       else setEntries((cl) => cl.map((e) => (e.key === ek ? { ...e, chunks: [...e.chunks, c] } : e)));
       // the next line (or the end of the message) waits for THIS line to finish appearing, plus a short natural gap
@@ -235,10 +256,12 @@ export function MoonChatView(p: MoonChatViewProps) {
       else { if (rv.current === r) rv.current = null; done(); }
     }
     show(chunks[0], true);
-  }, [addEntryText]);
+  }, [addEntryText, friendId]);
   const skipReveal = useCallback(() => {
+    vq.current?.unlock(); // a tap on the chat is the user gesture iOS needs
     const r = rv.current;
     if (!r) return;
+    vq.current?.cancel();
     r.taps++;
     if (r.timer) { clearTimeout(r.timer); r.timer = null; }
     if (r.taps === 1) {
@@ -280,6 +303,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   useEffect(() => {
     let live = true;
     seen.current = new Set();
+    vq.current?.cancel();
     played.current = new Set();
     readyRef.current = false;
     timers.current.forEach(clearTimeout); timers.current = [];
@@ -651,11 +675,14 @@ export function MoonChatView(p: MoonChatViewProps) {
           {FRIEND_IDS.map((id) => (
             <button key={id} data-pick={id} aria-label={NAMES[id]} onClick={() => setFriendId(id)} style={{ width: 28, height: 28, borderRadius: '50%', border: `2px solid ${id === friendId ? CREAM : 'transparent'}`, padding: 0, background: `#f3e4c2 url(/lab/chibi2d/${id}-t.webp) 50% 3%/210% auto no-repeat`, cursor: 'pointer' }} />
           ))}
+          <button data-voice-toggle={voiceOn ? 'on' : 'off'} onClick={toggleVoice} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: voiceOn ? CREAM : 'transparent', color: voiceOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{voiceOn ? 'こえ：あり' : 'こえ：なし'}</button>
+          {p.voiceLab && <button data-voice-sheet-open onClick={() => setVoiceSheet((v) => !v)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>こえの設定</button>}
           {(['normal', 'reduced'] as const).map((v) => (
             <button key={v} data-effects={v} onClick={() => setFx(v)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: effects === v ? CREAM : 'transparent', color: effects === v ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{v === 'normal' ? 'エフェクト：ふつう' : 'ひかえめ'}</button>
           ))}
         </div>
       )}
+      {p.voiceLab && voiceSheet && <VoiceSheet ids={FRIEND_IDS} names={NAMES} queue={vq.current} tune={tune} onTune={setTune} onClose={() => setVoiceSheet(false)} initial={friendId} />}
     </div>
   );
 }

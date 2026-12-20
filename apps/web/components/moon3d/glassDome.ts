@@ -101,6 +101,7 @@ export function createGlassDome(o: { /** the host's look on every material (the 
   // projector cone: four flat dry-brush bands from the Bluena up to the pictures
   const aim = hit(0, 52, 0.97);
   const from = o.tableTop.clone();
+  from.y += 0.3; // the presented Bluena (components/moon3d/bluenaModel.ts) hovers over the table: the cone rises from its middle
   const axis = aim.clone().sub(from);
   const len = axis.length();
   const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.clone().normalize());

@@ -24,6 +24,7 @@ import { parseSky, skyBackground } from '@/lib/moonchat/sky';
  *   ?motion=talk|happy-talk|surprised-talk|banzai|jump  the friend's first line is sent with that sticker (loops while it is spoken; tap anywhere skips it to the poster)
  *   ?order=top  hidden experiment: newest at the top (default = an ordinary chat: oldest at the top, newest at the bottom, mine right / friend's left)
  *   ?feet=0.5,0.78  where the figure's feet stand (fractions of the stage; in the Moon: the projected feet of the 3D friend)
+ *   ?voice=1|0  EXPERIMENTAL read the friend's lines aloud (speechSynthesis, on device; saved)    ?voicelab=1  the small 'こえの設定' tuning sheet
  *   ?chrome=0 hide the lab buttons     ?light=1 light mode     ?sky=still|gradient (default still: the current plaza)
  */
 const MoonChatView = dynamic(() => import('@/components/moonchat/MoonChatView').then((m) => m.MoonChatView), { ssr: false });
@@ -58,6 +59,8 @@ function Lab() {
         unread={Number(q.get('unread') ?? 0) || 0}
         mouth={q.get('mouth') === 'vector'}
         effects={q.get('effects') === 'reduced' ? 'reduced' : q.get('effects') === 'normal' ? 'normal' : undefined}
+        voice={q.get('voice') === '1' ? true : q.get('voice') === '0' ? false : undefined}
+        voiceLab={q.get('voicelab') === '1'}
         chrome={q.get('chrome') == null ? undefined : q.get('chrome') !== '0'}
         autoCutover={enter ? 1200 : 0}
         enterFrom={null}
