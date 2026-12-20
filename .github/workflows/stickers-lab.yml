@@ -61,6 +61,7 @@ jobs:
           sparse-checkout: |
             apps/web/public/lab/chibi2d
             scripts/stickers
+            design/concepts/moon/stickers
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -109,7 +110,7 @@ jobs:
           git config user.email "stickers-lab@users.noreply.github.com"
           D="design/concepts/moon/stickers/$LABEL"
           find "$D" -name "*.png" -delete   # the artifact already holds them; only webp + logs go to the branch
-          git add -f "$D"
+          git add --sparse -f "$D"
           git diff --cached --quiet && { echo "nothing to save"; exit 0; }
           git commit -m "Stickers lab ($LABEL): pictures and logs [skip ci]"
           for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
