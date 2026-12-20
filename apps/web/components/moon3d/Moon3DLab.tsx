@@ -12,7 +12,9 @@ import { fscaleFrom } from '@/lib/moon3d/scale';
 import { STEER } from '@/lib/moon3d/steer';
 import { CHAT, chatFigureId, enterFrom } from '@/lib/moon3d/chatFlow';
 import type { ChatWorld } from '@/lib/moonchat/world';
-import { CREAM, FONT, INK, UnreadBadge } from '@/components/moon/art';
+import { CREAM, FONT, INK } from '@/components/moon/art';
+import { UnreadMark } from '@/components/moonmark/UnreadMark';
+import { variantFrom, variantInfo } from '@/components/moonmark/unreadMark';
 import { BluenaButton } from '@/components/moon/Bluena';
 import { ChatThread as ChatView } from '@/components/moon/ChatThread';
 import { preloadSofaAssets } from './SofaModel';
@@ -29,6 +31,7 @@ import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
  *          ?body=3000 (the prepared 3000-triangle body for all figures; default 950)
  *          ?hero=moonBody (default: the standing walk / run Moon body with the player's head; walk / run by the drag) | avatar (the old walking avatar) | moon (the floating body)
  *          ?friends=moonWalk (friends wander on the ground: state machine only, drawn with the floating body until the walking one lands)  ?lift=always (constant brush lift under friends)
+ *          ?unread=1..6 (the unread mark variant, default 1: 1 crescent 2 seal 3 letter 4 moon phases 5 cloud 6 ribbon)  ?ucount=N (every shown friend carries N unread lines, for the lab previews)
  *          ?move=walk (default) | float (the avatar hero only)  ?avatar=standin (the avatar hero's stand-in)  ?member=<id>  ?stream=N  ?debug=1
  */
 /**
@@ -50,6 +53,9 @@ export function Moon3DLab() {
   const light = useMemo(() => lightMode(), []);
   const params = useMemo(() => (typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search)), []);
   const data = params.get('data') ?? 'mock';
+  const markV = useMemo(() => variantFrom(params.get('unread')), [params]);
+  const markInfo = variantInfo(markV);
+  const ucount = Number(params.get('ucount')) || 0;
   const world = useMemo(() => buildMoonWorld(), []);
   const api = world.api;
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -175,7 +181,7 @@ export function Moon3DLab() {
   const onProject = useCallback((list: Proj[]) => {
     for (const p of list) {
       const el = badgeEls.current.get(p.id);
-      if (el) { el.style.display = p.vis ? 'block' : 'none'; if (p.vis) el.style.transform = `translate(${p.x + p.px * 0.25}px, ${p.y + p.px * 0.08}px) translate(0,-100%)`; }
+      if (el) { el.style.display = p.vis ? 'block' : 'none'; if (p.vis) el.style.transform = `translate(${p.x + p.px * markInfo.anchor.dx}px, ${p.y + p.px * markInfo.anchor.dy}px) translate(${markInfo.anchor.cx * 100}%,-100%)`; }
       if (p.id === bubbleId.current && bubbleEl.current) {
         const b = bubbleEl.current;
         b.style.display = p.vis ? 'block' : 'none';
@@ -183,7 +189,7 @@ export function Moon3DLab() {
       }
     }
     if (debugEl.current && wref.current) { const s = wref.current.stats(), st = wref.current.state(); debugEl.current.textContent = `draws ${s.draws}  tris ${s.tris}\nfps ${st.fps.toFixed(0)}  worst ${st.worstFrameMs.toFixed(0)}ms\n${st.phase}  dome ${st.domeP.toFixed(2)}  ${st.move}${st.avatarReal ? '' : ' standin'}`; }
-  }, []);
+  }, [markInfo]);
   const onProjectRef = useRef(onProject);
   onProjectRef.current = onProject;
 
@@ -251,9 +257,9 @@ export function Moon3DLab() {
         <div style={{ position: 'absolute', left: STEER.ringOuter - STEER.ringInner, top: STEER.ringOuter - STEER.ringInner, width: STEER.ringInner * 2, height: STEER.ringInner * 2, borderRadius: '50%', background: 'rgba(255,255,255,0.09)', border: '1.5px solid rgba(255,255,255,0.4)', boxSizing: 'border-box' }} />
       </div>
       <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
-        {friends.filter((f) => f.unread > 0 && shown.has(f.userId)).map((f) => (
+        {friends.filter((f) => (ucount > 0 || f.unread > 0) && shown.has(f.userId)).map((f) => (
           <div key={f.userId} ref={(el) => { if (el) badgeEls.current.set(f.userId, el); else badgeEls.current.delete(f.userId); }} data-badge={f.userId} style={{ position: 'absolute', left: 0, top: 0, display: 'none', visibility: showUi ? 'visible' : 'hidden' }}>
-            <UnreadBadge n={f.unread} size={22} />
+            <UnreadMark n={ucount || f.unread} variant={markV} style={{ opacity: bubble === f.userId ? 0 : 1, transition: 'opacity 200ms ease' }} />
           </div>
         ))}
         {bubble && showUi && (

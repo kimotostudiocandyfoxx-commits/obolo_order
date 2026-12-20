@@ -7,7 +7,6 @@ import { labPack } from '@/lib/moonchat/labPack';
 import { bigPack } from '@/lib/moonchat/stickers';
 import { parseOrder } from '@/lib/moonchat/timeline';
 import { parseBadge } from '@/components/moonchat/UnreadBadge';
-import { parseFrame } from '@/components/moonchat/ArcFrame';
 
 /**
  * /lab/moon-chat: the Moon's expressive 1-1 chat as an OVERLAY on the plaza (dummy friends through lib/core/chat/chatMock; not wired to the core).
@@ -25,7 +24,6 @@ import { parseFrame } from '@/components/moonchat/ArcFrame';
  *   ?motion=talk|happy-talk|surprised-talk|banzai|jump  the friend's first line is sent with that sticker (loops while it is spoken; tap anywhere skips it to the poster)
  *   ?order=top  hidden experiment: newest at the top (default = an ordinary chat: oldest at the top, newest at the bottom, mine right / friend's left)
  *   ?feet=0.5,0.78  where the figure's feet stand (fractions of the stage; in the Moon: the projected feet of the 3D friend)
- *   ?arcframe=1..5  what is painted behind the sticker arc: 1 wash, 2 brush stroke, 3 hanging garland, 4 quilted ribbon, 5 moon cradle (default 1)
  *   ?badge=dab|moon|ribbon  three looks for the new-lines count (with ?unread=3)
  *   ?chrome=0 hide the lab buttons     ?light=1 light mode     ?sky=gradient
  */
@@ -63,7 +61,6 @@ function Lab() {
         enterFrom={null}
         order={parseOrder(q.get('order'))}
         badge={parseBadge(q.get('badge'))}
-        arcFrame={parseFrame(q.get('arcframe'))}
         feet={feet}
         sim={{ offline: q.get('offline') === '1', failFirstSend: q.get('failfirst') === '1' }}
       />

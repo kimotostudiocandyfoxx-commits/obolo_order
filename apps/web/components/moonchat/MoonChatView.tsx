@@ -13,7 +13,6 @@ import { speakSeconds } from '@/lib/moonchat/mouth';
 import { CALM_LINE_S, LINE_GAP_S, charsPerLine, messageEnd, splitDisplayLines } from '@/lib/moonchat/reveal';
 import { groundLayout, type Feet } from '@/lib/moonchat/layout';
 import { OWN_MAX, atNewest, displayOrder, newestScrollTop, type Order } from '@/lib/moonchat/timeline';
-import type { FrameKind } from './ArcFrame';
 import { Composer, composerMetrics, type Layout, type StickerMode } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
@@ -76,7 +75,6 @@ export type MoonChatViewProps = {
   /** vector mouth on the flat chibi (fallback only; ?mouth=vector). Ignored when stickers are given */
   mouth?: boolean;
   /** what is painted behind the sticker arc: 1 wash (default), 2 brush, 3 garland, 4 quilt, 5 cradle */
-  arcFrame?: FrameKind;
   /** the look of the new-lines count (three ideas: 'dab' | 'moon' | 'ribbon') */
   badge?: BadgeKind;
   /** lab: simulate a failing network */
@@ -642,7 +640,6 @@ export function MoonChatView(p: MoonChatViewProps) {
         micBlocked={micBlocked}
         onBlocked={() => { if (micBlocked) showNotice(micDead ? 'denied' : 'unsupported'); else { setHint(true); later(() => setHint(false), 3500); } }}
         hint={hint}
-        arcFrame={p.arcFrame}
         calm={calm}
         onPicToggle={() => setTray((v) => !v)}
       >
