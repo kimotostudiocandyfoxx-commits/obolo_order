@@ -35,7 +35,7 @@ const FR = {
 };
 const EXPR = {
   neutral: ['calm gentle face, eyes open looking at the viewer, a small closed-lip smile', 'arms relaxed at the sides like the reference', 'same calm face'],
-  happy: ['very happy face, big cheerful closed-lip smile, bright eyes, rosy cheeks', 'both arms raised up cheerfully with open mittens, a little hop', 'cheerful, mouth open in a happy smile'],
+  happy: ['very happy face, big cheerful closed-lip smile, bright eyes, rosy cheeks', 'both arms raised up cheerfully, a little hop', 'cheerful, mouth open in a happy smile'],
   laugh: ['laughing hard, eyes squeezed into happy crescents, wide closed-lip grin', 'one hand holding the belly, body bent slightly forward, head tilted back', 'mouth wide open laughing'],
   surprised: ['surprised face, eyes very wide, eyebrows raised high, tiny closed mouth', 'both hands pressed on the cheeks, body leaning back a little', 'mouth open in a round O'],
   sad: ['sad face, eyebrows slanted up in the middle, eyes downcast and watery, lips closed in a small frown', 'shoulders drooped, head lowered, arms hanging limp', 'mouth slightly open, sorrowful'],
@@ -44,7 +44,7 @@ const EXPR = {
   thinking: ['thinking face, eyes looking up to the side, one eyebrow raised, lips closed and slightly pursed', 'one hand on the chin, the other arm across the belly, head tilted a little', 'mouth slightly open as if saying hmm'],
 };
 const SAME = (id) =>
-  `Edit the reference picture. Keep the SAME character exactly: same face, same skin tone, same ${FR[id]}, same deep red hooded robe with cream patterned trim and the small blue round clasp with two tassels, dark trousers, brown boots, the same soft painted storybook style with a thin warm brown ink outline, the same big-head chibi proportions (about 2.7 heads tall), the head the same size and in the same place, the full figure the same size and position, head to boots fully inside the picture. Background: flat pure bright green (#00ff00), no shadow, no ground, no text, no props. `;
+  `Edit the reference picture. Keep the SAME character exactly: same face, same skin tone, same ${FR[id]}, same deep red hooded robe with cream patterned trim and the small blue round clasp with two tassels, dark trousers, brown boots, the same soft painted storybook style with a thin warm brown ink outline, the same big-head chibi proportions (about 2.7 heads tall), the head EXACTLY the same size relative to the body and in the same place as in the reference (do not enlarge the head, do not shorten the body or legs), small hands in the same skin colour as the face (no mittens, no gloves), no extra blush unless asked, the full figure the same size and position, head to boots fully inside the picture. Background: flat pure bright green (#00ff00), no shadow, no ground, no text, no props. `;
 const promptClosed = (id, e) => SAME(id) + `Change ONLY the expression and the body pose: ${EXPR[e][0]}. Pose: ${EXPR[e][1]}. Mouth closed.`;
 const promptOpen = (id, e) => SAME(id) + `The reference already has the wanted pose and expression. Change ONLY the mouth: open it as if speaking in the middle of a word (${EXPR[e][2]}). Everything else - eyes, brows, head, hair, hands, pose, robe, background - stays pixel-identical.`;
 
