@@ -187,7 +187,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // Pluto's snowy book land (components/planet/library) is dressed the same way: its own ground, islands (the tower, the book cottages), no grass dressing
     const LIB = isLibrary();
     const REEF = isReef() || LIB;
-    const off = REEF ? new Set([...OFF, 'bushes', 'tufts', 'flowers', ...(!exploreOn() ? ['gate'] : [])]) : OFF;
+    // (Pluto: the sand path is left out, the snowfield keeps its footprints instead)
+    const off = REEF ? new Set([...OFF, 'bushes', 'tufts', 'flowers', ...(LIB ? ['path'] : []), ...(!exploreOn() ? ['gate'] : [])]) : OFF;
     const add = (name: string, o: THREE.Object3D) => {
       scene.add(o);
       (parts[name] ??= []).push(o);
@@ -776,7 +777,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
 
     // blob shadows (trees, bushes, the player, friends): one instanced draw, rewritten for the movers each frame
     const nStatic = trees.length + bushes.length;
-    const blobMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color(REEF ? '#2f7f86' : '#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false }), 'bl')), nStatic + 1 + 60);
+    const blobMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color(LIB ? '#8c7ab8' : REEF ? '#2f7f86' : '#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false }), 'bl')), nStatic + 1 + 60);
     blobMesh.frustumCulled = false;
     blobMesh.renderOrder = 1;
     const bm = new THREE.Matrix4(), flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));

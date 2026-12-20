@@ -140,7 +140,7 @@ const BOOK_Y: number[] = [];
 BOOKS.reduce((y, b, i) => ((BOOK_Y[i] = y), y + b.h - 0.04), 0);
 export const LIB_TOP = (n: number) => BOOK_Y[n - 1] + BOOKS[n - 1].h;
 /** My Library's scale per stage 1..8 (stage 0 is the sprout: one book on a snow mound) */
-export const LIB_STAGE_SCALE = [0, 0.62, 0.66, 0.7, 0.76, 0.82, 0.88, 0.94, 1];
+export const LIB_STAGE_SCALE = [0, 0.62, 0.66, 0.7, 0.76, 0.82, 0.88, 0.94, 1].map((k) => k * 0.74);
 /** the books standing at each stage 1..8 */
 const BOOKS_AT = [0, 3, 4, 5, 6, 7, 8, 9, 10];
 /** a stage-8 My Library is about this tall (the stage-up puff and the camera read it) */
@@ -381,7 +381,7 @@ function drawTags(g: CanvasRenderingContext2D, words: string[]) {
 }
 
 // ---- snowfall -----------------------------------------------------------------------------------------------------------------------
-const FLAKES = 300;
+const FLAKES = 460;
 /** falling snow: flat white dabs (one instanced draw, positions computed in the vertex shader round the player; no glow) */
 function snowfall(keep: <T extends { dispose(): void }>(x: T) => T, uTime: { value: number }, uFocus: { value: THREE.Vector3 }) {
   const geo = keep(new THREE.InstancedBufferGeometry());
@@ -411,9 +411,9 @@ function snowfall(keep: <T extends { dispose(): void }>(x: T) => T, uTime: { val
         p.y = mod(aSeed.y * box.y - fall, box.y) - 0.5;
         p.z = mod(aSeed.z * box.z - uFocus.z + box.z * 0.5, box.z) - box.z * 0.5 + uFocus.z - 6.0;
         vec4 mv = viewMatrix * vec4(p, 1.0);
-        float sz = 0.22 + 0.16 * aSeed.w;
+        float sz = 0.075 + 0.06 * aSeed.w;
         mv.xy += position.xy * sz;
-        vA = smoothstep(0.0, 2.0, p.y + 0.5) * (0.7 + 0.3 * aSeed.w);
+        vA = smoothstep(0.0, 2.0, p.y + 0.5) * (0.7 + 0.3 * aSeed.w) * smoothstep(7.0, 16.0, -mv.z);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `
