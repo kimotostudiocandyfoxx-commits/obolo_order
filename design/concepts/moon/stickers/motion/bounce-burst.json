@@ -1,0 +1,15 @@
+{
+ "kind": "motion",
+ "url": "/lab/motion-stickers/defaults/bounce-burst.sheet.webp",
+ "still": "/lab/motion-stickers/defaults/bounce-burst.still.webp",
+ "frames": 24,
+ "cols": 6,
+ "cellW": 256,
+ "cellH": 384,
+ "durationMs": 2000,
+ "loop": true,
+ "id": "bounce-burst",
+ "title": "ばくはつバウンス (code)",
+ "source": "code preset on e01 happy",
+ "cost_yen": 0
+}
