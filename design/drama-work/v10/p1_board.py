@@ -50,7 +50,7 @@ b('p1-03-desk-top2-start', d=2.4, sfx='deskdrop', sfxdelay=0.3, note='ドーン�
 b('s1-eyes-souta-c', d=1.3, note='ソウタの目のドアップ（M-R554）', sfx='drone')
 # （p1-03-three は削除：M-R536）
 b('s1-eyes-yui-c', d=1.3, note='ユイの目のドアップ（M-R554）')
-b('p1-03-my-bust5', d=1.3)
+b('p1-03-my-bust6', d=1.3, note='背景を教室の正解背景に差し替え（M-R599）')
 b('p1-03-sm-bust3', ('SN','この個性的な転校生のせいで、その日の授業は、何も頭に入らなかった'))
 b('p1-03-teacher-scold', ('T','おい、ソウタ。話、聞いてんのか'))
 b('p1-03-souta-startled', ('S','あ、すいません'))
