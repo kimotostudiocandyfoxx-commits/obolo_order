@@ -29,6 +29,8 @@ import { holdWander, newWander, stepWander, wanderPos, wanderSpeedJ, type Wander
 import { MOON_FLOAT, MOON_FRIEND } from '@/lib/trip3d/moonFriendKits';
 import { BEND, bend, bendY } from '@/components/meadow/look';
 import { createGround, type Ground } from './ground';
+import { createBluena } from './bluenaModel';
+import { PRESENT_LIFT, bluenaPos, holdWorld, smooth as bluSmooth, type BluenaLook } from '@/lib/moon3d/bluena';
 import type { CraterMode, FloorId } from '@/lib/moon3d/groundOpts';
 
 /**
@@ -46,6 +48,8 @@ export type WorldOpts = {
   /** ?hero=moon (default: the Moon friend body with the player's head, floating) | avatar (the walking Planet-mini avatar) */
   hero: HeroSource;
   forceDome: boolean;
+  /** ?bluena=old|new (default new): the new 3D Bluena carried by Bati / presented at the sofa, or the old starry globe sprite on the side table */
+  bluena?: BluenaLook;
   standIn: boolean;
   /** 'glb' = the real Tripo sofa + ring (preloaded by the page), 'placeholder' = the lathe crescent */
   sofa: 'glb' | 'placeholder';
@@ -124,10 +128,18 @@ export function createMoonWorld(o: WorldOpts) {
   const sofa: SofaBuild = (o.sofa === 'glb' ? buildSofaGlb(o.sofaVariant, (m, k) => bend(m, k), SC.HERO_H_U) : null) ?? buildSofa();
   setObstacles(sofa.obstacles);
   scene.add(sofa.group);
-  const bluTex = new THREE.TextureLoader().load('/ui/bluena/orb-closed.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
-  const bluena = new THREE.Sprite(new THREE.SpriteMaterial({ map: bluTex, transparent: true, depthWrite: false }));
-  bluena.scale.set(0.46, 0.46, 1);
-  bluena.position.set(sofa.tableTop.x, sofa.tableTop.y + 0.2, sofa.tableTop.z);
+  // the Bluena: NEW (default) = the 3D moonstone orb, carried by Bati and presented at the sofa; OLD (?bluena=old) = the starry globe sprite on the side table
+  const bluOld = o.bluena === 'old';
+  const bluObj = bluOld ? null : createBluena({ light: o.light });
+  let bluena: THREE.Object3D;
+  let bluOldTex: THREE.Texture | null = null;
+  if (bluObj) { bluena = bluObj.group; } else {
+    const bluTex = new THREE.TextureLoader().load('/ui/bluena/orb-closed.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
+    bluena = new THREE.Sprite(new THREE.SpriteMaterial({ map: bluTex, transparent: true, depthWrite: false }));
+    bluOldTex = bluTex;
+    bluena.scale.set(0.46, 0.46, 1);
+    bluena.position.set(sofa.tableTop.x, sofa.tableTop.y + 0.2, sofa.tableTop.z);
+  }
   scene.add(bluena);
 
   // ---- blob shadows (one instanced draw) ----
@@ -556,7 +568,7 @@ export function createMoonWorld(o: WorldOpts) {
     }
     P.x = st.x * U; P.z = st.z * U;
     focusStep(dt);
-    bluena.position.set(sofa.tableTop.x, sofa.tableTop.y + 0.2 + bendY(sofa.tableTop.x, sofa.tableTop.z), sofa.tableTop.z);
+    if (bluOld) bluena.position.set(sofa.tableTop.x, sofa.tableTop.y + 0.2 + bendY(sofa.tableTop.x, sofa.tableTop.z), sofa.tableTop.z);
     if (!seating) P.yaw = Math.PI - st.face; // MeadowCanvas.tsx L1417: player.rotation.y = PI - st.face
     P.speed = Math.hypot(st.vx, st.vz) * U;
     // the card: Jupiter's st.preview (a dash to the friend arrived; cleared 7 units away) -> the bubble
@@ -635,6 +647,16 @@ export function createMoonWorld(o: WorldOpts) {
       bati.rotation.y = B.yaw;
       batiTick(dt);
       shadow(B.x, B.z, 0.55);
+      if (bluObj) {
+        // the new Bluena: carried by Bati (TEMPORARY hold in front of its body, bluena.ts BLUENA_HOLD; the Bati design refines it) -> while the hero lies on the sofa it hovers at the table, the projector's source
+        bluObj.tick(dt, lying ? 'presented' : 'carried');
+        const hand = holdWorld(B.yaw, HK);
+        const hp = { x: bati.position.x + hand.x, y: bati.position.y + hand.y, z: bati.position.z + hand.z };
+        const spot = { x: sofa.tableTop.x, y: sofa.tableTop.y + PRESENT_LIFT + bendY(sofa.tableTop.x, sofa.tableTop.z), z: sofa.tableTop.z };
+        const bp = bluenaPos(hp, spot, bluObj.k());
+        bluena.position.set(bp.x, bp.y, bp.z);
+        bluena.scale.setScalar(HK + (1 - HK) * bluSmooth(bluObj.k()));
+      }
     }
     shadow(0, -1.5, 3.7, 3.1);
 
@@ -752,7 +774,7 @@ export function createMoonWorld(o: WorldOpts) {
     pick,
     screenOf: (x: number, y: number, z: number) => screen(x, y, z),
     phase: () => ms.phase,
-    state: () => ({ phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: moveMode, hero: heroKind }),
+    state: () => ({ bluena: bluObj ? { px: bluena.position.x, py: bluena.position.y, pz: bluena.position.z, scr: screen(bluena.position.x, bluena.position.y, bluena.position.z), k: bluObj.k(), kids: bluObj.group.children[0].children.length } : null, phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: moveMode, hero: heroKind }),
     friendSource: source,
     /** per friend: {mode idle|walk, speed (units/s), heading (yaw), phase 0..1} for the walking body's shader (null unless ?friends=moonWalk) */
     friendStates: () => [...fobjs.values()].map((f) => ({ id: f.userId, mode: f.wd?.mode ?? null, speed: f.wd?.speed ?? 0, heading: f.wd?.heading ?? f.yaw, phase: f.wd?.phase ?? 0 })),
@@ -771,12 +793,12 @@ export function createMoonWorld(o: WorldOpts) {
       cancelAnimationFrame(raf); ro.disconnect(); window.clearInterval(hold);
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp); o.canvas.removeEventListener('pointercancel', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      setObstacles(null); avatar?.dispose(); batiDispose(); dome.dispose(); sofa.dispose();
+      setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
       kitFriends.dispose(); lift.dispose();
       ground.dispose();
       [skyGeo, shGeo, fGeo, starGeo].forEach((g) => g.dispose());
       [skyMat, earthMat, shMat, starMat].forEach((m) => m.dispose());
-      [bluTex, fTex, starTex].forEach((t) => t.dispose());
+      [fTex, starTex, ...(bluOldTex ? [bluOldTex] : [])].forEach((t) => t.dispose());
       renderer.dispose();
     },
   };

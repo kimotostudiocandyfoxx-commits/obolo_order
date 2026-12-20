@@ -16,6 +16,7 @@ import { CREAM, FONT, INK } from '@/components/moon/art';
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
 import { ANCHOR, markScale } from '@/components/moonmark/unreadMark';
 import { BluenaButton } from '@/components/moon/Bluena';
+import { bluenaLookFrom } from '@/lib/moon3d/bluena';
 import { ChatThread as ChatView } from '@/components/moon/ChatThread';
 import { preloadSofaAssets } from './SofaModel';
 import { craterFrom, floorFrom } from '@/lib/moon3d/groundOpts';
@@ -208,6 +209,7 @@ export function Moon3DLab() {
       bodyUrl: params.get('body') === '3000' ? '/lab/moon/friend_body_3000.glb' : undefined,
       camNear: params.get('cam') === 'near',
       forceDome: params.get('dome') === '1',
+      bluena: bluenaLookFrom(params.get('bluena')),
       standIn: params.get('avatar') === 'standin',
       sofa: params.get('sofa') === 'placeholder' ? 'placeholder' : 'glb',
       sofaVariant: sofaV,

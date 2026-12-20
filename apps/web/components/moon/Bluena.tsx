@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { BluenaMark } from '@/components/bluena/BluenaMark';
+import { bluenaLookFrom, type BluenaLook } from '@/lib/moon3d/bluena';
 import { BLUENA_ITEMS, type BluenaItem } from '@/lib/moon/moonMock';
 import { CREAM, INK } from './art';
 
@@ -13,6 +15,9 @@ import { CREAM, INK } from './art';
 export function BluenaButton({ onPick, items = BLUENA_ITEMS, insetBottom = 14 }: { onPick?: (it: BluenaItem) => void; items?: BluenaItem[]; insetBottom?: number }) {
   const [open, setOpen] = useState(false);
   const [look, setLook] = useState<BluenaItem | null>(null);
+  // ?bluena=old|new (default new): the new moonstone-and-crescent mark (Bluena icon A) or the old starry globe
+  const [bluLook, setBluLook] = useState<BluenaLook>('new');
+  useEffect(() => { try { setBluLook(bluenaLookFrom(new URLSearchParams(window.location.search).get('bluena'))); } catch { /* keep new */ } }, []);
   return (
     <>
       {open && (
@@ -33,8 +38,10 @@ export function BluenaButton({ onPick, items = BLUENA_ITEMS, insetBottom = 14 }:
         </div>
       )}
       <button data-bluena-button aria-label="ブルーナ" onClick={(e) => { e.stopPropagation(); setLook(null); setOpen((v) => !v); }} style={{ position: 'fixed', left: 14, bottom: insetBottom, zIndex: 61, width: 58, height: 58, borderRadius: '50%', border: 'none', background: 'transparent', padding: 0, cursor: 'pointer' }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ui/bluena/orb-closed.webp" alt="" draggable={false} style={{ width: '100%', height: '100%', display: 'block' }} />
+        {bluLook === 'new' ? <BluenaMark size={58} /> : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src="/ui/bluena/orb-closed.webp" alt="" draggable={false} style={{ width: '100%', height: '100%', display: 'block' }} />
+        )}
       </button>
     </>
   );
