@@ -1,5 +1,6 @@
 'use client';
 
+import { skyBackground } from '@/lib/moonchat/sky';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { renderPlan } from '@/lib/moonchat/adapter';
@@ -42,7 +43,7 @@ function Lab() {
   const key = `flap.${n}`;
   const btn = (on: boolean) => ({ padding: '5px 12px', borderRadius: 999, border: '2px solid #fff6de', background: on ? '#fff6de' : 'transparent', color: on ? '#1d1633' : '#fff6de', fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' } as const);
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'url(/talk/bg-moon-plaza-wide.webp) center/cover #0b0a24', color: '#fff6de', fontFamily: "'Kaisei Decol', 'M PLUS Rounded 1c', system-ui, sans-serif", overflow: 'auto' }}>
+    <div style={{ position: 'fixed', inset: 0, background: skyBackground('still', false), color: '#fff6de', fontFamily: "'Kaisei Decol', 'M PLUS Rounded 1c', system-ui, sans-serif", overflow: 'auto' }}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', padding: '10px 14px', background: '#1d1633cc' }}>
         {FRIENDS.map((f) => <button key={f} data-friend={f} onClick={() => setFriend(f)} style={btn(f === friend)}>{f}</button>)}
         <span style={{ opacity: 0.6 }}>|</span>
