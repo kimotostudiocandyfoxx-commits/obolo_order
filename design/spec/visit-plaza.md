@@ -54,7 +54,8 @@ buttons, the mini is the only affordance.
 | Owner | if **online**: their character (the S/M friend kit with their head, fixed expression) stands left of the door path, faces you and gives a short wave (three little hops every 5.5 s; none with reduced motion). Tapping it is an ordinary collect tap (their work); it stays there after a keep |
 | Friends | the plaza's butterflies / friends as usual (mock) |
 | Inside | the My-○○ door opens **their works room** read-only (the existing visit room, `InteriorRoom visitKey`, their name as the author) |
-| Oshi doors / seats | enter their oshi trees by the doors; sit on the sofa / tree seats (plays that plaza's trees) |
+| Oshi doors / seats | enter their oshi trees by the doors; sit on the tree seats (plays that tree's posts) |
+| Sofa (12/20) | the sofa stands by **their** centre tree exactly as at home (Mercury: the clam); sitting plays **the host's own works** (`lib/planet/hostShow.ts`: up to 12 of their posts from their works count, all <= 88 h, for-sale wrapped as usual, kept works go to the visitor's Bluena). The sky islands' big centre tree has the same sofa now (it plays the centre tree's posts). Arriving by the escort or from the sky is the same plaza, so the same sofa |
 
 **Guest (お客さん) = read-only**: tap works / friends / butterflies (collect rules unchanged), enter rooms, sit; never edit (no reorder, no
 pin, no push into *their* ring: the heart inside an oshi room plants the tree round **your own** My-○○, as before).
