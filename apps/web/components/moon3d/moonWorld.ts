@@ -12,7 +12,7 @@ import { CHAT, chatPose, eyeYOf, heroGone, spotKitY, stepProgress } from '@/lib/
 import type { Target } from '@/lib/moon3d/tapLogic';
 import { planPath, stepToward, type P2 } from '@/lib/moon3d/walk';
 import { DOME } from '@/lib/moon3d/params';
-import { BATI_H, createBati, createPlayerAvatar, type Avatar } from './avatar';
+import { BATI_H, batiFormFromQuery, createBati, createPlayerAvatar, type Avatar } from './avatar';
 import { createMoonBodyHero, createMoonHero, type MoonBodyHero } from './heroRender';
 import { createLift } from './lift';
 import { MOON_FLOAT as MF } from '@/lib/trip3d/moonFriendKits';
@@ -29,6 +29,8 @@ import { holdWander, newWander, stepWander, wanderPos, wanderSpeedJ, type Wander
 import { MOON_FLOAT, MOON_FRIEND } from '@/lib/trip3d/moonFriendKits';
 import { BEND, bend, bendY } from '@/components/meadow/look';
 import { createGround, type Ground } from './ground';
+import { createBluenaFollower } from './bluenaModel';
+import { BLUENA_PICK_PX, PRESENT_LIFT, bluenaWins, type BluenaLook } from '@/lib/moon3d/bluena';
 import type { CraterMode, FloorId } from '@/lib/moon3d/groundOpts';
 
 /**
@@ -46,6 +48,8 @@ export type WorldOpts = {
   /** ?hero=moon (default: the Moon friend body with the player's head, floating) | avatar (the walking Planet-mini avatar) */
   hero: HeroSource;
   forceDome: boolean;
+  /** ?bluena=old|new (default new): the new 3D Bluena carried by Bati / presented at the sofa, or the old starry globe sprite on the side table */
+  bluena?: BluenaLook;
   standIn: boolean;
   /** 'glb' = the real Tripo sofa + ring (preloaded by the page), 'placeholder' = the lathe crescent */
   sofa: 'glb' | 'placeholder';
@@ -127,10 +131,18 @@ export function createMoonWorld(o: WorldOpts) {
   const sofa: SofaBuild = (o.sofa === 'glb' ? buildSofaGlb(o.sofaVariant, (m, k) => bend(m, k), SC.HERO_H_U) : null) ?? buildSofa();
   setObstacles(sofa.obstacles);
   scene.add(sofa.group);
-  const bluTex = new THREE.TextureLoader().load('/ui/bluena/orb-closed.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
-  const bluena = new THREE.Sprite(new THREE.SpriteMaterial({ map: bluTex, transparent: true, depthWrite: false }));
-  bluena.scale.set(0.46, 0.46, 1);
-  bluena.position.set(sofa.tableTop.x, sofa.tableTop.y + 0.2, sofa.tableTop.z);
+  // the Bluena: NEW (default) = the 3D moonstone orb on its cloud FOLLOWING Bati (a set) and hovering at the table while the hero lies on the sofa; OLD (?bluena=old) = the starry globe sprite on the side table
+  const bluOld = o.bluena === 'old';
+  const bluObj = bluOld ? null : createBluenaFollower({ light: o.light });
+  let bluena: THREE.Object3D;
+  let bluOldTex: THREE.Texture | null = null;
+  if (bluObj) { bluena = bluObj.group; } else {
+    const bluTex = new THREE.TextureLoader().load('/ui/bluena/orb-closed.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
+    bluena = new THREE.Sprite(new THREE.SpriteMaterial({ map: bluTex, transparent: true, depthWrite: false }));
+    bluOldTex = bluTex;
+    bluena.scale.set(0.46, 0.46, 1);
+    bluena.position.set(sofa.tableTop.x, sofa.tableTop.y + 0.2, sofa.tableTop.z);
+  }
   scene.add(bluena);
 
   // ---- blob shadows (one instanced draw) ----
@@ -206,9 +218,13 @@ export function createMoonWorld(o: WorldOpts) {
     const a = await createPlayerAvatar(o.member, o.standIn);
     avatar = a; player.add(a.root); avatarReady = true; recompile();
   })();
+  /** the Bati's stable anchor for a follower (the Bluena's cloud): world position of its feet, facing yaw (radians, +z forward = atan2(dx,dz)), uniform scale of the Bati and its forward unit vector */
+  const batiAnchor = () => ({ x: bati.position.x, y: bati.position.y, z: bati.position.z, yaw: bati.rotation.y, scale: HK * BK, fwd: { x: Math.sin(bati.rotation.y), z: Math.cos(bati.rotation.y) }, present: batiPres });
+  let travelYaw = 0; // the way Bati last travelled (the Bluena trails behind it)
   let batiTick: (dt: number) => void = () => {}, batiDispose: () => void = () => {}, batiError: string | null = null;
   batiInner.scale.setScalar(HK * BK);
-  void createBati('jupiter').then((b) => { batiInner.add(b.root); batiReal = b.real; batiError = b.error; batiTick = b.tick; batiDispose = b.dispose; recompile(); });
+  let batiPresent: ((k: number) => void) | undefined, batiSway: ((ax: number, az: number) => void) | undefined, batiPres = 0, batiVx = 0, batiVz = 0;
+  void createBati(batiFormFromQuery()).then((b) => { batiInner.add(b.root); batiReal = b.real; batiError = b.error; batiTick = b.tick; batiDispose = b.dispose; batiPresent = b.present; batiSway = b.sway; if (b.carries) bluena.visible = false; /* the Moon Bati carries the Bluena */ recompile(); });
   // float mode (?move=float): flat white dabs drifting at the feet
   const fN = 10, fPos = new Float32Array(fN * 3);
   const fGeo = new THREE.BufferGeometry();
@@ -406,6 +422,14 @@ export function createMoonWorld(o: WorldOpts) {
       const pb = screen(bati.position.x, 0.5 * HK * BK, bati.position.z);
       const db = Math.hypot(pb.x - sx, pb.y - sy);
       if (pb.z < 1 && db / TAP.pickPx < bd) { bd = db / TAP.pickPx; best = { kind: 'bati' }; bdist = 0; }
+      // the Bluena (Bati's cloud): its own small circle; Bati keeps the tap where they overlap (bluena.ts bluenaWins)
+      if (bluObj) {
+        const c = bluObj.centre(), pu = screen(c.x, c.y, c.z);
+        const rpx = Math.max(BLUENA_PICK_PX, 0.1 * bluObj.group.scale.y * 2 * pxPerUnit(cam.position.distanceTo(v3a.set(c.x, c.y, c.z))));
+        const bs = Math.hypot(pu.x - sx, pu.y - sy) / rpx;
+        const batiScore = best.kind === 'bati' ? bd : Infinity;
+        if (pu.z < 1 && (best.kind !== 'bati' ? bs < Math.min(1, bd) : bluenaWins(bs, batiScore))) { bd = bs; best = { kind: 'bluena' }; bdist = 0; }
+      }
     }
     // the sofa is bent in the shader: hit-test it on the screen (the bed itself and the front of the ring), like Jupiter's projected-box furniture pick
     const hitSofa = (x: number, y: number, z: number, rad: number) => { const p = screenB(x, y, z); return p.z < 1 && Math.hypot(p.x - sx, p.y - sy) < rad * pxPerUnit(cam.position.distanceTo(v3a.set(x, y + bendY(x, z), z))); };
@@ -559,7 +583,7 @@ export function createMoonWorld(o: WorldOpts) {
     }
     P.x = st.x * U; P.z = st.z * U;
     focusStep(dt);
-    bluena.position.set(sofa.tableTop.x, sofa.tableTop.y + 0.2 + bendY(sofa.tableTop.x, sofa.tableTop.z), sofa.tableTop.z);
+    if (bluOld) bluena.position.set(sofa.tableTop.x, sofa.tableTop.y + 0.2 + bendY(sofa.tableTop.x, sofa.tableTop.z), sofa.tableTop.z);
     if (!seating) P.yaw = Math.PI - st.face; // MeadowCanvas.tsx L1417: player.rotation.y = PI - st.face
     P.speed = Math.hypot(st.vx, st.vz) * U;
     // the card: Jupiter's st.preview (a dash to the friend arrived; cleared 7 units away) -> the bubble
@@ -623,8 +647,9 @@ export function createMoonWorld(o: WorldOpts) {
     // Bati follows (behind-right of the player); while lying it waits beside the table
     {
       const lying = ms.phase !== 'plaza';
-      const tx = lying ? 1.5 : P.x + (Math.cos(P.yaw) * 1.05 - Math.sin(P.yaw) * 1.0) * HK;
-      const tz = lying ? 1.6 : P.z + (-Math.sin(P.yaw) * 1.05 - Math.cos(P.yaw) * 1.0) * HK;
+      // lying on the sofa: the Moon Bati flies to the front of the sofa and presents the Bluena (held up, bigger, at about the projector line)
+      const tx = lying ? (batiPresent ? sofa.tableTop.x : 1.5) : P.x + (Math.cos(P.yaw) * 1.05 - Math.sin(P.yaw) * 1.0) * HK;
+      const tz = lying ? (batiPresent ? sofa.tableTop.z + 0.9 : 1.6) : P.z + (-Math.sin(P.yaw) * 1.05 - Math.cos(P.yaw) * 1.0) * HK;
       const k = 1 - Math.exp(-3.2 * dt);
       const px = B.x, pz = B.z;
       B.x += (tx - B.x) * k; B.z += (tz - B.z) * k;
@@ -634,10 +659,20 @@ export function createMoonWorld(o: WorldOpts) {
       else if (mvx * mvx + mvz * mvz > 1e-6) wantYaw = Math.atan2(mvx, mvz);
       else wantYaw = Math.atan2(cam.position.x - B.x, cam.position.z - B.z);
       B.yaw = lerpAngle(B.yaw, wantYaw, 1 - Math.exp(-6 * dt));
-      bati.position.set(B.x, 0.12 + Math.sin(worldT * 2.1) * 0.05 + bendY(B.x, B.z), B.z);
+      batiPres += Math.sign((lying ? 1 : 0) - batiPres) * Math.min(Math.abs((lying ? 1 : 0) - batiPres), dt / 1.2);
+      bati.position.set(B.x, 0.12 + Math.sin(worldT * 2.1) * 0.05 + bendY(B.x, B.z) + (batiPresent ? batiPres * 0.35 : 0), B.z);
       bati.rotation.y = B.yaw;
+      if (batiSway && dt > 0) { const vx = mvx / dt, vz = mvz / dt, ax = (vx - batiVx) / dt, az = (vz - batiVz) / dt; batiVx = vx; batiVz = vz; const c = Math.cos(B.yaw), sn = Math.sin(B.yaw); batiSway(Math.max(-1, Math.min(1, (ax * c - az * sn) * 0.02)), Math.max(-1, Math.min(1, (ax * sn + az * c) * 0.02))); }
+      batiPresent?.(batiPres);
       batiTick(dt);
       shadow(B.x, B.z, 0.55);
+      if (bluObj) {
+        // the new Bluena follows Bati (behind / beside, smooth lag; her TRAVEL direction, not where she faces, so it does not swing round when she turns to the camera); while the hero lies on the sofa it hovers at the table, the projector's source
+        if (mvx * mvx + mvz * mvz > 1e-6) travelYaw = Math.atan2(mvx, mvz);
+        const spot = lying ? { x: sofa.tableTop.x, y: sofa.tableTop.y + PRESENT_LIFT + bendY(sofa.tableTop.x, sofa.tableTop.z), z: sofa.tableTop.z } : null;
+        const ba = batiAnchor(); // Bati's stable anchor (feet, bob included); the travel yaw (not her facing) decides which side is behind
+        bluObj.update(dt, { x: ba.x, y: ba.y, z: ba.z, yaw: travelYaw, scale: HK }, spot);
+      }
     }
     shadow(0, -1.5, 3.7, 3.1);
 
@@ -755,7 +790,9 @@ export function createMoonWorld(o: WorldOpts) {
     pick,
     screenOf: (x: number, y: number, z: number) => screen(x, y, z),
     phase: () => ms.phase,
-    state: () => ({ phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: moveMode, hero: heroKind }),
+    /** the Bati's stable anchor for a follower (the Bluena's cloud): world position of its feet, facing yaw (radians, +z forward = atan2(dx,dz)), uniform scale of the Bati and its forward unit vector */
+    batiAnchor,
+    state: () => ({ bluena: bluObj ? { px: bluena.position.x, py: bluena.position.y, pz: bluena.position.z, scr: screen(bluena.position.x, bluena.position.y, bluena.position.z), k: bluObj.bluena.k(), kids: bluObj.group.children[0].children.length } : null, phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: moveMode, hero: heroKind }),
     friendSource: source,
     /** per friend: {mode idle|walk, speed (units/s), heading (yaw), phase 0..1} for the walking body's shader (null unless ?friends=moonWalk) */
     friendStates: () => [...fobjs.values()].map((f) => ({ id: f.userId, mode: f.wd?.mode ?? null, speed: f.wd?.speed ?? 0, heading: f.wd?.heading ?? f.yaw, phase: f.wd?.phase ?? 0 })),
@@ -775,12 +812,12 @@ export function createMoonWorld(o: WorldOpts) {
       cancelAnimationFrame(raf); ro.disconnect(); window.clearInterval(hold);
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp); o.canvas.removeEventListener('pointercancel', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      setObstacles(null); avatar?.dispose(); batiDispose(); dome.dispose(); sofa.dispose();
+      setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
       kitFriends.dispose(); lift.dispose();
       ground.dispose();
       [skyGeo, shGeo, fGeo, starGeo].forEach((g) => g.dispose());
       [skyMat, earthMat, shMat, starMat].forEach((m) => m.dispose());
-      [bluTex, fTex, starTex].forEach((t) => t.dispose());
+      [fTex, starTex, ...(bluOldTex ? [bluOldTex] : [])].forEach((t) => t.dispose());
       renderer.dispose();
     },
   };

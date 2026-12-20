@@ -20,6 +20,7 @@ describe('tap logic (Jupiter rules, bubble instead of the card)', () => {
     const b = tap(closeChat(a.state), { kind: 'friend', id: 'f2' }, 'plaza', 'f1', 5000);
     expect(b.effect).toEqual({ type: 'dash', id: 'f2' });
   });
+  it('the Bluena opens its history and leaves the tap state alone', () => { const r = tap(idle, { kind: 'bluena' }, 'plaza', null, 0); expect(r.effect).toEqual({ type: 'openBluena' }); expect(r.state).toBe(idle); });
   it('Bati opens the Bati chat at once', () => { expect(tap(idle, { kind: 'bati' }, 'plaza', null, 0).effect).toEqual({ type: 'openChat', who: { kind: 'bati' } }); });
   it('the ground closes the bubble (only when one is up)', () => {
     expect(tap(idle, { kind: 'ground', x: 0, z: 0 }, 'plaza', 'f1', 0).effect.type).toBe('clearPreview');
@@ -40,7 +41,7 @@ describe('tap logic (Jupiter rules, bubble instead of the card)', () => {
   it("the pointer numbers are Jupiter's", () => { expect(TAP).toEqual({ maxMs: 260, maxPx: 12, holdMs: 140, dead: 14, full: 110, pickPx: 46, doubleMs: 450 }); });
   it('no tap does anything during the chat flow phases (a chat cannot start twice, the sofa is closed)', () => {
     for (const phase of ['approachingChat', 'chat', 'leavingChat'] as const) {
-      for (const t of [{ kind: 'friend', id: 'f1' }, { kind: 'bati' }, { kind: 'sofa' }, { kind: 'ground', x: 0, z: 0 }] as const) expect(tap(idle, t, phase, 'f1', 1000).effect).toEqual({ type: 'none' });
+      for (const t of [{ kind: 'friend', id: 'f1' }, { kind: 'bati' }, { kind: 'bluena' }, { kind: 'sofa' }, { kind: 'ground', x: 0, z: 0 }] as const) expect(tap(idle, t, phase, 'f1', 1000).effect).toEqual({ type: 'none' });
     }
   });
   it('a friend chat cannot start while seated or lying', () => {
