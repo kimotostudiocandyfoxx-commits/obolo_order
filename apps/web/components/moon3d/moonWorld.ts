@@ -24,6 +24,8 @@ import { dabTex, earthTex, rng, skyTex, toonMat } from './paint';
 import { buildSofa, buildSofaGlb, type SofaBuild } from './SofaModel';
 import { setObstacles } from '@/lib/moon3d/walk';
 import { HERO_LEAN, scaleFor } from '@/lib/moon3d/scale';
+import { STEER, cycleRate, runLean, runSpeedJ, runTarget, smooth, speedAt, stepBlend, walkAmt, walkSpeedJ } from '@/lib/moon3d/steer';
+import { newWander, stepWander, wanderPos, wanderSpeedJ, type Wander } from '@/lib/moon3d/wander';
 import { MOON_FLOAT, MOON_FRIEND } from '@/lib/trip3d/moonFriendKits';
 import { BEND, bend, bendY } from '@/components/meadow/look';
 import { createGround, type Ground } from './ground';
@@ -56,6 +58,10 @@ export type WorldOpts = {
   friendSource: FriendSource;
   /** ?fscale: one multiplier on the figures and every size-derived number (scale.ts scaleFor); ?cam=near: the camera distance / fscale */
   fscale: number;
+  /** 'auto': the under-feet brush effect only for a friend rising in and for the hero's run; 'always': constant under every friend (?lift=always, for comparison) */
+  lift: 'auto' | 'always';
+  /** the faint steering ring (walk disc / run band) at the hero's screen point while touching */
+  onSteer?: (s: { on: boolean; x: number; y: number; run: number }) => void;
   /** ?body=3000: the 3000-triangle Moon body for every figure (prepared LOD, off by default) */
   bodyUrl?: string;
   camNear: boolean;
@@ -115,7 +121,7 @@ export function createMoonWorld(o: WorldOpts) {
   void ground.ready.then(() => recompile());
 
   // ---- sofa + table, Bluena ----
-  const sofa: SofaBuild = (o.sofa === 'glb' ? buildSofaGlb(o.sofaVariant, (m, k) => bend(m, k), o.hero === 'moon' ? SC.HERO_H_U : SC.fs) : null) ?? buildSofa();
+  const sofa: SofaBuild = (o.sofa === 'glb' ? buildSofaGlb(o.sofaVariant, (m, k) => bend(m, k), SC.HERO_H_U) : null) ?? buildSofa();
   setObstacles(sofa.obstacles);
   scene.add(sofa.group);
   const bluTex = new THREE.TextureLoader().load('/ui/bluena/orb-closed.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
@@ -170,19 +176,20 @@ export function createMoonWorld(o: WorldOpts) {
   player.position.set(P.x, 0, P.z);
   const B = { x: P.x + 1.2, z: P.z + 0.8, yaw: Math.PI, face: false };
   let avatarReady = false;
-  let heroKind: HeroSource = o.hero;
-  let moveMode: 'walk' | 'float' = o.hero === 'moon' ? 'float' : o.move;
+  // 'moonBody' (the new standing / walking Moon body) does not exist yet: it draws the walking avatar. The floating Moon body (?hero=moon) always glides.
+  let heroKind: 'moon' | 'avatar' = o.hero === 'moon' ? 'moon' : 'avatar';
+  let moveMode: 'walk' | 'float' = heroKind === 'moon' ? 'float' : o.move;
   /** the Moon hero is the friends' figure (0.7 avatar heights): Bati and the follow offsets keep their proportion to the player */
   /** Bati is at most BATI_CAP of the player's height: its model is BATI_H (0.85) of an avatar height at scale 1 */
   const BK = BATI_CAP / BATI_H;
-  let HK = o.hero === 'moon' ? SC.HERO_H_U : SC.fs;
+  let HK = SC.HERO_H_U;
   void (async () => {
     if (heroKind === 'moon') {
       const h = createMoonHero(o.member, cam, o.friendSource === 'standin' ? 'coded' : 'glb', SC.S_U, o.bodyUrl);
       if (await h.ready) { avatar = h; player.add(h.root); avatarReady = true; recompile(); return; }
       console.warn('moon3d: the Moon hero could not be built (its head did not load): using the walking avatar');
       h.dispose();
-      heroKind = 'avatar'; moveMode = o.move; HK = SC.fs; st.speedMul = 1; batiInner.scale.setScalar(SC.fs * BK);
+      heroKind = 'avatar'; moveMode = o.move; st.speedMul = 1; batiInner.scale.setScalar(HK * BK);
     }
     const a = await createPlayerAvatar(o.member, o.standIn);
     avatar = a; player.add(a.root); avatarReady = true; recompile();
@@ -197,7 +204,7 @@ export function createMoonWorld(o: WorldOpts) {
   const fTex = dabTex();
   const fDabs = new THREE.Points(fGeo, bend(new THREE.PointsMaterial({ map: fTex, size: 0.1, sizeAttenuation: true, transparent: true, depthWrite: false, alphaTest: 0.2 }), 'fd'));
   fDabs.frustumCulled = false;
-  fDabs.visible = o.move === 'float' && o.hero === 'avatar' && !o.light;
+  fDabs.visible = o.move === 'float' && o.hero !== 'moon' && !o.light;
   scene.add(fDabs);
 
   // ---- friends: the Jupiter simplified kit, Jupiter's placement / rise / facing rules ----
@@ -215,7 +222,7 @@ export function createMoonWorld(o: WorldOpts) {
     kitFriends.update(warm, 0, cam);
     recompile();
   });
-  type FObj = { userId: string; f: Friend; band: string; colour: string; k: number; yaw: number; leaving: boolean; noticed: boolean; frozen: boolean; w0: number; /** the drawn figure (avatar heights): kit y, scale, tap-circle centre height and radius */ dx: number; dy: number; dz: number; ds: number; dcy: number; dr: number };
+  type FObj = { wd: Wander | null; wr: () => number; liftK: number; userId: string; f: Friend; band: string; colour: string; k: number; yaw: number; leaving: boolean; noticed: boolean; frozen: boolean; w0: number; /** the drawn figure (avatar heights): kit y, scale, tap-circle centre height and radius */ dx: number; dy: number; dz: number; ds: number; dcy: number; dr: number };
   const fobjs = new Map<string, FObj>();
   const byId = new Map<number, FObj>();
   let idSeq = 1;
@@ -223,6 +230,7 @@ export function createMoonWorld(o: WorldOpts) {
   const kitPool: Parameters<KitFriends['update']>[0] = [];
   const DOME_J = DOME.r * HERO_H; // the glass dome in Jupiter units: no friend circle may touch it (placement.ts)
   let worldT = 0;
+  const walkFriends = o.friendSource === 'moonWalk';
   const faceCam = new Set<string>();
   /** the friend in a chat now (frozen in place, never hidden) */
   let chatId: string | null = null;
@@ -236,7 +244,8 @@ export function createMoonWorld(o: WorldOpts) {
       const fr = placeFriend(idSeq++, pk.userId, pk.band, st.friends, DOME_J, SC);
       st.friends.push(fr);
       const colour = friendColour({ userId: pk.userId, memberColor: info.find((i) => i.id === pk.userId)?.colour ?? null });
-      const ob: FObj = { userId: pk.userId, f: fr, band: pk.band, colour, k: 0, yaw: 0, leaving: false, noticed: false, frozen: false, w0: fr.w, dx: 0, dy: 0, dz: 0, ds: SC.S_U, dcy: 0, dr: 0 };
+      const wr = rng(fr.id * 977 + 3);
+      const ob: FObj = { wd: o.friendSource === 'moonWalk' ? newWander(wr, fr.ph, fr.w < 0 ? -1 : 1) : null, wr, liftK: 0, userId: pk.userId, f: fr, band: pk.band, colour, k: 0, yaw: 0, leaving: false, noticed: false, frozen: false, w0: fr.w, dx: 0, dy: 0, dz: 0, ds: SC.S_U, dcy: 0, dr: 0 };
       fobjs.set(pk.userId, ob); byId.set(fr.id, ob);
     }
   }
@@ -398,12 +407,16 @@ export function createMoonWorld(o: WorldOpts) {
   type Down = { x: number; y: number; t: number; ts: number; id: number; steered: boolean; onSofa: boolean };
   let dn: Down | null = null;
   const anchor = () => { const a = screenB(P.x, 0.45, P.z); return { x: a.x + o.canvas.getBoundingClientRect().left, y: a.y + o.canvas.getBoundingClientRect().top }; };
+  /** walk <-> run: the finger's distance from the hero (px), the eased blend 0..1, and the ring state sent to the page */
+  let steerL = 0, runBlend = 0;
+  const ringState = { on: false, x: 0, y: 0, run: 0 };
   const steer = (x: number, y: number) => {
     if (ms.phase !== 'plaza') return;
     const a = anchor();
     const dx = x - a.x, dy = y - a.y, l = Math.hypot(dx, dy);
+    steerL = l < TAP.dead ? 0 : l;
     if (l < TAP.dead) return setInp(true);
-    setInp(true, dx / l, dy / l, Math.min(1, l / TAP.full));
+    setInp(true, dx / l, dy / l, walkAmt(l)); // Jupiter's drag: the same dead zone; the stick amount is a gentle ramp in the walk disc and 1 from its edge (steer.ts)
   };
   const onDown = (e: PointerEvent) => {
     if (dn && dn.id !== e.pointerId) return; // one finger steers
@@ -421,6 +434,7 @@ export function createMoonWorld(o: WorldOpts) {
     if (d && d.id !== e.pointerId) return;
     dn = null;
     setInp(false);
+    steerL = 0;
     if (!d || e.type === 'pointercancel') return;
     if (e.timeStamp - d.ts < TAP.maxMs && Math.hypot(e.clientX - d.x, e.clientY - d.y) < TAP.maxPx) {
       const t = pick(e.clientX, e.clientY);
@@ -465,6 +479,15 @@ export function createMoonWorld(o: WorldOpts) {
     // the player: Jupiter's stepMeadow (speed 7.5 units/s, the same acceleration, turning, dash to a tapped friend, solids). While seating, the sit walk drives it.
     const seating = ms.phase !== 'plaza';
     if (seating) { st.vx = st.vz = 0; setInp(false); }
+    // two speeds (steer.ts): walking by default, running when the finger is pushed out (or Shift) and on the dash to a tapped friend, blended with an ease; it is Jupiter's own speedMul
+    if (moveMode === 'walk') {
+      const dashing = !!st.dash;
+      const want = dashing ? 1 : keys.has('shift') && inp.hold ? 1 : dn && inp.hold ? runTarget(steerL) : 0;
+      runBlend = stepBlend(runBlend, want, dt * (inp.hold || dashing ? 1 : 0.6));
+      st.speedMul = dashing ? runSpeedJ() / SPEED : speedAt(runBlend, SC.HERO_H_J) / SPEED;
+    } else st.speedMul = MOON_SPEED_MULT; // the glide boost only for ?move=float / the floating Moon hero
+    if (dn && inp.hold && o.onSteer) { const a = anchor(); ringState.on = true; ringState.x = a.x; ringState.y = a.y; ringState.run = runBlend; o.onSteer(ringState); }
+    else if (ringState.on) { ringState.on = false; o.onSteer?.(ringState); }
     // a tapped friend (dash, card up, chat) holds still: its orbit is frozen where it is (angle kept), so the player can stop beside it and the bubble stays put; it goes on circling when let go
     for (const fo of fobjs.values()) {
       const f = fo.f;
@@ -485,6 +508,17 @@ export function createMoonWorld(o: WorldOpts) {
         st.x = dash0.x0 + ddx * e - (ddx / len) * stop * e;
         st.z = dash0.z0 + ddz * e - (ddz / len) * stop * e;
         st.vx = (st.x - px0) / Math.max(dt, 1e-3); st.vz = (st.z - pz0) / Math.max(dt, 1e-3);
+      }
+    }
+    // friends that WALK (?friends=moonWalk): each wanders on its small anchor circle (lib/moon3d/wander.ts: idles, walks at 0.3 of the hero's walk, pauses, faces where it goes);
+    // the position is written over Jupiter's orbit step. A tapped friend (frozen) or the chat friend stands still.
+    if (walkFriends) {
+      const vmax = wanderSpeedJ(SC.HERO_H_J);
+      for (const fo of fobjs.values()) {
+        const w = fo.wd; if (!w) continue;
+        if (!(fo.frozen || fo.userId === chatId)) stepWander(w, dt, fo.f.rad, vmax, fo.wr);
+        else w.speed = 0;
+        const p = wanderPos(w, fo.f.ax, fo.f.az, fo.f.rad); fo.f.x = p.x; fo.f.z = p.z;
       }
     }
     // never walk through a friend: pushed out to KEEP_OFF (the figures hover, but they are solid to the eye)
@@ -539,12 +573,12 @@ export function createMoonWorld(o: WorldOpts) {
     // player pose (float mode = a glide at HOVER_Y with Jupiter's 0.12 bob and a lean into the move)
     const s = seats[ms.slot] ?? seats[0];
     const gy = moveMode === 'float' && avatarReady ? (heroKind === 'moon' ? SC.HERO_FLOAT_J + Math.sin(st.t * 2.2) * SC.HERO_BOB_J : (HOVER_Y + Math.sin(st.t * 2.2) * 0.12) * SC.fs) * U : 0;
-    P.lean += ((moveMode === 'float' ? Math.min(1, P.speed / (SPEED * U * st.speedMul)) * (heroKind === 'moon' ? HERO_LEAN : 0.24) : 0) - P.lean) * (1 - Math.exp(-6 * dt));
+    P.lean += ((moveMode === 'float' ? Math.min(1, P.speed / (SPEED * U * st.speedMul)) * (heroKind === 'moon' ? HERO_LEAN : 0.24) : runLean(P.speed / U, SC.HERO_H_J)) - P.lean) * (1 - Math.exp(-6 * dt));
     const gyB = gy + bendY(P.x, P.z);
     player.position.set(P.x, gyB, P.z);
     player.rotation.set(P.lean, P.yaw, 0, 'YXZ');
     const hg = chatK > 0 ? heroGone(chatK) : 0; // the camera comes inside the hero: it shrinks away, hidden at the eye
-    player.scale.setScalar(Math.max(0.001, 1 - hg) * (heroKind === 'avatar' ? SC.fs : 1)); player.visible = hg < 0.999;
+    player.scale.setScalar(Math.max(0.001, 1 - hg) * (heroKind === 'avatar' ? SC.HERO_H_U : 1)); player.visible = hg < 0.999;
     if (lieK > 0.001) {
       const k = ease(lieK);
       const x = tmpV.set(s.up.x, s.up.y, s.up.z).cross(v3b.set(s.front.x, s.front.y, s.front.z)).normalize();
@@ -556,9 +590,9 @@ export function createMoonWorld(o: WorldOpts) {
     }
     if (avatar) {
       avatar.setClip(moveMode === 'walk' && moving && lieK < 0.05 ? 'walk' : 'idle');
-      avatar.tick(dt * (moveMode === 'walk' ? Math.max(0.6, Math.min(1.4, P.speed / (SPEED * U) + 0.3)) : 0.7));
+      avatar.tick(dt * (moveMode === 'walk' ? (moving ? cycleRate(P.speed / U, SC.HERO_H_J) : 1) : 0.7)); // the walk cycle: 1x at walking speed, faster running
     }
-    if (hg < 0.5) shadow(P.x + (lieK > 0.5 ? (s.origin.x - P.x) * lieK : 0), P.z + (lieK > 0.5 ? (s.origin.z - P.z) * lieK : 0), SC.fs * (heroKind === 'moon' ? 0.4 : moveMode === 'float' ? 0.8 : 0.6) * (1 - 0.6 * lieK), SC.fs * (heroKind === 'moon' ? 0.36 : 0.55) * (1 - 0.6 * lieK));
+    if (hg < 0.5) shadow(P.x + (lieK > 0.5 ? (s.origin.x - P.x) * lieK : 0), P.z + (lieK > 0.5 ? (s.origin.z - P.z) * lieK : 0), (heroKind === 'moon' ? SC.fs * 0.4 : HK * (moveMode === 'float' ? 0.8 : 0.6)) * (1 - 0.6 * lieK), (heroKind === 'moon' ? SC.fs * 0.36 : HK * 0.55) * (1 - 0.6 * lieK));
     if (fDabs.visible) {
       for (let i = 0; i < fN; i++) { const ph = (worldT * 0.5 + i / fN) % 1; const a = i * 2.4 + worldT * 0.3; fPos[i * 3] = P.x + Math.cos(a) * 0.3 * (0.4 + ph); fPos[i * 3 + 1] = Math.max(0.03, gy - 0.05 + ph * 0.35); fPos[i * 3 + 2] = P.z + Math.sin(a) * 0.3 * (0.4 + ph); }
       fGeo.attributes.position.needsUpdate = true;
@@ -607,12 +641,12 @@ export function createMoonWorld(o: WorldOpts) {
       const noticed = fo.noticed ? d < NOTICE_OUT : d < NOTICE;
       fo.noticed = noticed;
       const target = picked || noticed || faceCam.has(fo.userId);
-      const wantYaw = chatting && chatK > 0 ? chatYaw : target ? Math.atan2(st.x - f.x, st.z - f.z) : Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * f.w);
+      const wantYaw = chatting && chatK > 0 ? chatYaw : target && !(fo.wd && fo.wd.mode === 'walk' && !picked) ? Math.atan2(st.x - f.x, st.z - f.z) : fo.wd ? fo.wd.heading : Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * f.w);
       let dd = wantYaw - fo.yaw;
       while (dd > Math.PI) dd -= Math.PI * 2;
       while (dd < -Math.PI) dd += Math.PI * 2;
       fo.yaw += dd * Math.min(1, dt * (picked ? 14 : 5));
-      const yJ = SC.friendY(f.y, Math.sin(st.t * BOB_RATE + f.ph), kIn);
+      const yJ = walkFriends ? SC.groundY(kIn) : SC.friendY(f.y, Math.sin(st.t * BOB_RATE + f.ph), kIn);
       let x = f.x * U, y = yJ * U, z = f.z * U;
       if (chatting && chatK > 0) {
         // the friend comes to its spot in front of the camera (eased with the camera), level with the eye; it keeps its slow bob
@@ -630,7 +664,9 @@ export function createMoonWorld(o: WorldOpts) {
         chatRectV.cx = top.x; chatRectV.top = top.y; chatRectV.bottom = foot.y; chatRectV.vis = top.z < 1;
       }
       if (chatting && !friendShown) continue;
-      if (moonKit) lift.friend(f.id, x, y + bendY(x, z) + (MF.hover + MF.feet) * sF, z, sF, Math.min(1, kIn * 1.2), d < NOTICE);
+      // the brush lift under a friend: only while it rises in (and a moment after), unless ?lift=always
+      if (kIn < 0.999) fo.liftK = 1; else fo.liftK = Math.max(0, fo.liftK - dt / 1.2);
+      if (moonKit && (o.lift === 'always' || fo.liftK > 0.01)) lift.friend(f.id, x, y + bendY(x, z) + (MF.hover + MF.feet) * sF, z, sF, Math.min(1, kIn * 1.2) * (o.lift === 'always' ? 1 : fo.liftK), d < NOTICE);
       const i = kitList.length;
       const e = kitPool[i] ?? (kitPool[i] = { x: 0, y: 0, z: 0, face: 0, s: 1, accent: '', userId: '', id: 0, d: 0, flap: 5, ph: 0 });
       e.x = x; e.y = y; e.z = z; e.face = fo.yaw; e.s = Math.max(0.001, sF); e.accent = fo.colour; e.userId = fo.userId; e.id = f.id; e.d = chatting ? 0 : d; e.ph = f.ph;
@@ -644,8 +680,9 @@ export function createMoonWorld(o: WorldOpts) {
     }
     {
       // the hero's own lift: strokes under the boots grow with speed, a trail of dabs behind, a burst when it stops (the Moon hero only; not while lying / hidden)
-      const on = heroKind === 'moon' && avatarReady && lieK < 0.05 && hg < 0.5 && ms.phase === 'plaza';
-      lift.hero(P.x, gyB + (MF.hover + MF.feet) * SC.S_U, P.z, SC.S_U, Math.min(1, P.speed / (SPEED * U * st.speedMul)), on);
+      const on = avatarReady && lieK < 0.05 && hg < 0.5 && ms.phase === 'plaza';
+      if (heroKind === 'moon') lift.hero(P.x, gyB + (MF.hover + MF.feet) * SC.S_U, P.z, SC.S_U, Math.min(1, P.speed / (SPEED * U * st.speedMul)), on, true);
+      else lift.hero(P.x, gyB + 0.02, P.z, SC.HERO_H_U * 0.9, smooth(walkSpeedJ(SC.HERO_H_J), runSpeedJ(), P.speed / U), lieK < 0.05 && hg < 0.5 && ms.phase === 'plaza', false); // walking: brush dust only when running
     }
     lift.end();
     kitList.sort((p, q) => (p.d ?? 0) - (q.d ?? 0));
@@ -679,7 +716,7 @@ export function createMoonWorld(o: WorldOpts) {
     setChatFriendVisible: (v: boolean) => { friendShown = v; },
     chatK: () => chatK,
     /** tap on a friend (first tap): Jupiter's dashTo (the player flies to it and stops short; the card shows on arrival) */
-    dashToFriend: (userId: string) => { const fo = fobjs.get(userId); return !!fo && ms.phase === 'plaza' && dashTo(st, fo.f.id); },
+    dashToFriend: (userId: string) => { const fo = fobjs.get(userId); if (!fo || ms.phase !== 'plaza') return false; if (moveMode === 'walk') st.speedMul = runSpeedJ() / SPEED; return dashTo(st, fo.f.id); },
     clearPreview: () => { st.preview = null; },
     faceCamera: (who: { kind: 'friend'; id: string } | { kind: 'bati' } | null) => {
       faceCam.clear(); B.face = false;
@@ -691,6 +728,9 @@ export function createMoonWorld(o: WorldOpts) {
     phase: () => ms.phase,
     state: () => ({ phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: moveMode, hero: heroKind }),
     friendSource: source,
+    /** per friend: {mode idle|walk, speed (units/s), heading (yaw), phase 0..1} for the walking body's shader (null unless ?friends=moonWalk) */
+    friendStates: () => [...fobjs.values()].map((f) => ({ id: f.userId, mode: f.wd?.mode ?? null, speed: f.wd?.speed ?? 0, heading: f.wd?.heading ?? f.yaw, phase: f.wd?.phase ?? 0 })),
+    runBlend: () => runBlend,
     liftCounts: () => lift.counts(),
     stats: () => ({ draws: lastCalls, tris: lastTris, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, budget: BUDGET, dome: dome.stats }),
     seatApproach: () => seats[0].approach,

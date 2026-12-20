@@ -46,10 +46,12 @@ describe('Moon friend size numbers come from the kit constants', () => {
     expect(b.DASH_STOP).toBeGreaterThan(a.DASH_STOP); expect(b.anchorGap(1, 1)).toBeGreaterThan(a.anchorGap(1, 1));
     expect(b.hitOf(0, b.S_J).r / a.hitOf(0, a.S_J).r).toBeCloseTo(1.6, 6);
   });
-  it('?fscale parses 0.5..3, default 2.4', () => { expect(fscaleFrom(null)).toBe(FSCALE_DEFAULT); expect(fscaleFrom('1.6')).toBe(1.6); expect(fscaleFrom('1')).toBe(1); expect(fscaleFrom('x')).toBe(FSCALE_DEFAULT); expect(fscaleFrom('9')).toBe(FSCALE_DEFAULT); });
-  it('the default scale: a lying figure is 55-65% of the sofa B mattress length and under half its width', () => {
+  it('?fscale parses 0.5..3, default 1.8', () => { expect(fscaleFrom(null)).toBe(FSCALE_DEFAULT); expect(fscaleFrom('1.6')).toBe(1.6); expect(fscaleFrom('1')).toBe(1); expect(fscaleFrom('x')).toBe(FSCALE_DEFAULT); expect(fscaleFrom('9')).toBe(FSCALE_DEFAULT); });
+  it('the default scale (1.8): a lying figure fits the sofa B mattress with room for a second person: 40-65% of its length, under half its width, two side by side under its width', () => {
     const sc = scaleFor(FSCALE_DEFAULT);
-    expect(sc.FRIEND_H_U / MATTRESS.length).toBeGreaterThanOrEqual(0.55); expect(sc.FRIEND_H_U / MATTRESS.length).toBeLessThanOrEqual(0.65);
+    expect(sc.FRIEND_H_U / MATTRESS.length).toBeGreaterThanOrEqual(0.4); expect(sc.FRIEND_H_U / MATTRESS.length).toBeLessThanOrEqual(0.65);
     expect((sc.FRIEND_H_U * FIGURE_WIDTH_PER_HEIGHT) / MATTRESS.width).toBeLessThanOrEqual(0.5);
+    expect(2 * sc.FRIEND_H_U * FIGURE_WIDTH_PER_HEIGHT).toBeLessThan(MATTRESS.width);
+    expect(scaleFor(FSCALE_DEFAULT).groundY(1)).toBeLessThan(0);
   });
 });
