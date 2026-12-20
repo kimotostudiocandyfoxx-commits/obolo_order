@@ -1,5 +1,6 @@
 'use client';
 
+import { lightMode } from '@/lib/perf/lightMode';
 import { BluenaMark } from '@/components/bluena/BluenaMark';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -512,7 +513,8 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
   useEffect(() => {
     if (!showOn || diveMode !== 'dive') return;
     const id = window.setInterval(() => {
-      if (warmed.current || seated || !seatNear()) return;
+      // (light mode, lib/perf/lightMode: a saver / slow net / low-end device: nothing is warmed ahead)
+      if (warmed.current || seated || !seatNear() || lightMode()) return;
       warmed.current = true;
       const idle = (f: () => void) => { const ric = (window as unknown as { requestIdleCallback?: (g: () => void, o?: { timeout: number }) => number }).requestIdleCallback; if (ric) ric(f, { timeout: 2000 }); else window.setTimeout(f, 200); };
       idle(() => void import('@/components/showtime/Showtime'));

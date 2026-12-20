@@ -1,5 +1,6 @@
 'use client';
 
+import { lightMode } from '@/lib/perf/lightMode';
 import { PaintIcon, PaperCompass, PaperPlate, accentOf, tokenSize, uiVariant } from './paperUi';
 import { islandLabel } from '@/lib/planet/plazas';
 import { skyHomeName } from '@/lib/planet/plazas';
@@ -109,7 +110,8 @@ export function SkyLab() {
   // seamless (owner 12/19: no full-screen ink between the plaza and the sky): the lift-off and the landing pass through painted cloud banks
   // (LiftClouds: down the screen as you rise, up it as you come down) while the next scene is built behind them; the landing scene opens
   // with the arrival camera swooping down. ?flyfx=wipe keeps the brush wipes.
-  const seamless = q.get('flyfx') !== 'wipe' && !creamWipe;
+  // (light mode, lib/perf/lightMode: the classic painted cover, nothing built ahead)
+  const seamless = q.get('flyfx') !== 'wipe' && !creamWipe && !lightMode();
   // the next scene, built out of sight while you approach the way out / come down (seamless: no wait under the clouds). One at most; its
   // WebGL context lives alongside the shown one only for the trip (it draws a few frames to compile, then holds), and it is dropped if
   // unused (you turned back from the gate).
@@ -124,7 +126,7 @@ export function SkyLab() {
     return k;
   };
   const prepare = (kind: 'sky' | 'home' | 'island', at = 'home') => {
-    if (!seamless) return;
+    if (!seamless || lightMode()) return;
     const p0 = preRef.current;
     if (p0 && p0.kind === kind && (kind !== 'island' || (p0.kind === 'island' && p0.at === at))) return;
     const rk = kind === 'sky' ? 'sky' : 'meadow';
@@ -162,6 +164,7 @@ export function SkyLab() {
   // warm the sky and island code a few seconds after the page settles (idle), so the first lift-off does not wait for the download
   useEffect(() => {
     const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (lightMode()) return;
     const t = window.setTimeout(() => (w.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 0)))(() => void Promise.all([import('./SkyCanvas'), import('./IslandLab')]).catch(() => undefined)), 6000);
     return () => window.clearTimeout(t);
   }, []);

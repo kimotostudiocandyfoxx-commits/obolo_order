@@ -1,5 +1,6 @@
 'use client';
 
+import { lightMode } from '@/lib/perf/lightMode';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { STANDARD_DPR } from '@/lib/screen/screenClass';
@@ -395,6 +396,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded, hold
     const ISLE_PAL = paletteOf(currentPlanet().id);
     /** lab ?risesec= slows the rise down for review */
     const RISE_SEC = QP('risesec', RISE_S);
+    /** light mode (lib/perf/lightMode): one stroke event per island instead of three */
+    const LIGHT = lightMode();
     /** the strokes lead the island by this much (lib/sky/rise.ts RISE_LEAD; lab ?riseLead=<ms>) */
     const LEAD = CALM ? 0 : QP('riseLead', RISE_LEAD * 1000) / 1000;
     const lifeOf = (id: string) => islandLife(life.get(id), CALM);
@@ -573,7 +576,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded, hold
         if (RISE_FX && !CALM && !l.fx && (l.leaving || l.k < 0.25)) {
           l.fx = true;
           const sp = l.sp, K = ISLE_FX_K, c = camRight();
-          for (const o of [-0.55, 0, 0.55]) {
+          for (const o of LIGHT ? [0] : [-0.55, 0, 0.55]) {
             const x = (R(sp.x) + c.x * o * sp.r) / K, z = (RZ(sp.z) + c.z * o * sp.r) / K;
             if (l.leaving) isleFx.vanish(x, (ISLAND_TOP - sp.r * 0.4) / K, z, (sp.r * 0.9 + BIG_H) / K, ISLE_PAL, { rx: c.x, rz: c.z });
             else isleFx.appear(x, (ISLAND_TOP - sp.r * 1.1) / K, z, (sp.r * 1.1 + BIG_H * 1.1) / K, ISLE_PAL, { rx: c.x, rz: c.z });

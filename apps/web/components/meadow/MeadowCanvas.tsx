@@ -1,5 +1,6 @@
 'use client';
 
+import { reportFrameProbe } from '@/lib/perf/lightMode';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -1271,7 +1272,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const dvA = new THREE.Vector3(), dvB = new THREE.Vector3(), dvC = new THREE.Vector3();
     let dive: { pose: { pos: [number, number, number]; look: [number, number, number]; fov: number }; t0: number; ms: number; dir: 'to' | 'from'; fov0: number } | null = null;
     const diveQ = new THREE.Quaternion(), diveP = new THREE.Vector3();
-    let warmN = 0;
+    let warmN = 0, probeN = 0;
+    const probeT: number[] = [];
     const loop = () => {
       raf = requestAnimationFrame(loop);
       // paused (also a scene preloaded out of sight: seamless sky trips): draw the first few frames (shaders compiled), then stand still
@@ -1280,6 +1282,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       // the bend uniform is shared by every scene module: a scene built out of sight (seamless trips) may have set its own; ours, each frame
       BEND.uBend.value = BEND0;
       const now = performance.now();
+      // the light-mode frame probe (lib/perf/lightMode): the frame times of the first ~2 s once the plaza is in
+      if (probeN < 120 && heroIn) { probeT.push(now - last); if (++probeN === 120 || probeT.reduce((a, b) => a + b, 0) > 2200) (probeN = 120), reportFrameProbe(probeT); }
       const dt = Math.min(0.05, (now - last) / 1000) / Math.max(1, (window as unknown as { __slowmo?: number }).__slowmo ?? SLOWMO);
       last = now;
       frames++;
