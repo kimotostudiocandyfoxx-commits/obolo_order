@@ -58,6 +58,10 @@ export type StageApi = {
   ready(): Promise<void>;
   /** finish the running moves at once (a tap during the cinematic entry / exit skips it) */
   hurry(): void;
+  /** stop drawing at once (the heavy dispose, with its context loss, can then run a little later, off the cinematic) */
+  pause(): void;
+  /** while true (the stage drawn once, hidden under the plaza's push-in): draw nothing more, so the two scenes never render together */
+  idle(on: boolean): void;
   stand(ms?: number): Promise<void>;
   /** `how` = how the current post leaves: 'keep' (flies into the pouch at `keepTo`, CSS px), 'skip-left|right|up' (thrown that way), else the gentle fly-off */
   show(image: string, fx: ShowFx, title?: string, meta?: string, how?: ShowOut, keepTo?: { x: number; y: number }): Promise<void>;
@@ -141,6 +145,9 @@ type Anim = { u: number; dur: number; step: (u: number) => void; done: () => voi
 export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: boolean; /** draw the frames as DOM (the shared kit) from framePoses(); false = the 3D placeholder */ domFrames?: boolean; /** fast sorting (client 2026-12-19): short arrivals and exits */ fast?: boolean; /** a seat at an oshi tree (components/showtime/seat.ts): where, the mini seat model, and its tree (left out: it stands behind the viewer) */ seat?: { x: number; z: number; yaw: number; treeUid: number }; /** the post's creator rides beside the frame as a live 3D figure (the meadow friends' near-LOD kit: Bati + member head), not a bake */ rider3d?: boolean; /** the cinematic entry (lib/showtime/dive.ts): the plaza's hand-off camera the stage starts at */ dive?: Pose; /** My Tree's growth stage in this plaza (the player's, or the visited host's) */ homeStage?: number }): StageApi {
   const q = QS();
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  // (R132 perf: reading each program's info log right after linking forces a synchronous compile, a long task per new material;
+  // ?shadercheck=1 brings the checks back for debugging)
+  renderer.debug.checkShaderErrors = q.get('shadercheck') === '1';
   const DPR_Q = Number(q.get('dpr')) || 0;
   let dpr = DPR_Q || Math.min(STANDARD_DPR, window.devicePixelRatio || 1);
   renderer.setPixelRatio(dpr);
@@ -243,11 +250,10 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   // (owner 12/19: it showed as a generic tree); the visited host's tree in their plaza (o.homeStage is that plaza's stage)
   const homeT = !REEF ? behind.find((t) => t.kind === 'home') : undefined;
   // the first frame waits for it (at most 2.5 s): the entry never shows the plaza without its My Tree, nor the tree popping in mid-move
-  let held = !!homeT;
-  // (the reef: My Island and the islets come from the backdrop's own loads)
-  if (reef) held = true;
-  const homeReady: Promise<unknown> = homeT || reef
-    ? Promise.race([homeT ? createHomeTree(keep, homeT, o.homeStage ?? 7, () => gone).then((g) => g && !gone && scene.add(g)) : reef!.ready, new Promise((r) => setTimeout(r, 2500))]).finally(() => (held = false))
+  // (the reef: My Island and the islets come from the backdrop's own loads; the cinematic entry also waits for its shaders, below)
+  let held = !!homeT || !!reef || !!o.dive;
+  const assetsReady: Promise<unknown> = homeT || reef
+    ? Promise.race([homeT ? createHomeTree(keep, homeT, o.homeStage ?? 7, () => gone).then((g) => g && !gone && scene.add(g)) : reef!.ready, new Promise((r) => setTimeout(r, 2500))])
     : Promise.resolve();
   if (reef) {
     reef.update(eye.x, eye.z);
@@ -948,11 +954,13 @@ void main(){
   let drewFirst = false;
   let firstFrameOk: () => void = () => undefined;
   const firstFrame = new Promise<void>((r) => (firstFrameOk = r));
+  let stopped = false, idling = false;
   const loop = () => {
+    if (stopped) return;
     raf = requestAnimationFrame(loop);
     const now = performance.now();
     // (nothing drawn until My Tree is in: the page's own sky colour shows, then the scene with the real tree)
-    if (held) return void (last = now);
+    if (held || (idling && drewFirst)) return void (last = now);
     try { frame(now); if (!drewFirst) (drewFirst = true), firstFrameOk(); } finally { cpuMs = cpuMs * 0.9 + (performance.now() - now) * 0.1; }
   };
   const frame = (now: number) => {
@@ -1208,9 +1216,42 @@ void main(){
     const r = renderer.domElement.getBoundingClientRect();
     return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
   };
+  // R132 perf (stutters at the hand-off): before the first frame, compile every program of the scene and of the front layer off the main
+  // thread where the browser can (KHR_parallel_shader_compile via compileAsync), at most 1.8 s; the swing then draws without compiling
+  const homeReady: Promise<unknown> = (held
+    ? assetsReady.then(() =>
+        o.dive
+          ? Promise.race([
+              (async () => {
+                if (renderer.extensions.has('KHR_parallel_shader_compile')) {
+                  await renderer.compileAsync(scene, cam);
+                  await renderer.compileAsync(front, cam);
+                } else {
+                  // no parallel compile (it would all run in one long task): one top-level piece per frame instead
+                  for (const [root, sc] of [[scene, scene], [front, front]] as const)
+                    for (const ch of [...root.children]) {
+                      if (gone) return;
+                      renderer.compile(ch, cam, sc);
+                      await new Promise((r) => requestAnimationFrame(r));
+                    }
+                }
+              })().catch(() => undefined),
+              new Promise((r) => setTimeout(r, 1800)),
+            ])
+          : undefined,
+      )
+    : Promise.resolve()
+  ).finally(() => (held = false));
   const api: StageApi = {
     ready: () => firstFrame,
     hurry: () => finishAll(),
+    idle(on: boolean) {
+      idling = on;
+    },
+    pause() {
+      stopped = true;
+      cancelAnimationFrame(raf);
+    },
     async sit(ms = 1500) {
       await homeReady;
       if (o.reduced) return void ((camK = 1), placeCam());

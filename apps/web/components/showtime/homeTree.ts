@@ -72,23 +72,36 @@ function leafMat(map: THREE.Texture | null, key: string) {
   return m;
 }
 
+/**
+ * the GLBs parsed once per page (R132 perf: the parse and prepareHome were long tasks inside the cinematic entry): the plaza warms them
+ * while the player is near a seat (warmHomeTree); a disposed geometry / texture is simply uploaded again by the next stage
+ */
+let mainP: Promise<{ geo: THREE.BufferGeometry; map: THREE.Texture | null; parts: ReturnType<typeof prepareHome> } | null> | null = null;
+let sproutP: Promise<{ geo: THREE.BufferGeometry; map: THREE.Texture | null } | null> | null = null;
+const mainGlb = () => (mainP ??= loadGlb('/lab/planet-mini/tree-mytree-g3d.glb').then((g) => (g ? { ...g, parts: prepareHome(g.geo) } : null)));
+const sproutGlb = () => (sproutP ??= loadGlb('/lab/planet-mini/tree-sprout-g3d.glb'));
+/** parse My Tree (and its sprout) ahead of time, in the background */
+export function warmHomeTree(stage = 7) {
+  void mainGlb();
+  if (stage <= 1) void sproutGlb();
+}
+
 /** builds My Tree at `stage` on the tree spot; resolves with its group (added by the caller), or null */
 export async function createHomeTree(keep: Keep, t: TreeSpot, stage: number, isGone: () => boolean): Promise<THREE.Group | null> {
   const s = Math.max(0, Math.min(STAGE_SCALE.length - 1, Math.round(stage)));
   const sprout = s <= 1;
-  const [got, sg] = await Promise.all([loadGlb('/lab/planet-mini/tree-mytree-g3d.glb'), sprout ? loadGlb('/lab/planet-mini/tree-sprout-g3d.glb') : Promise.resolve(null)]);
+  const [got, sg] = await Promise.all([mainGlb(), sprout ? sproutGlb() : Promise.resolve(null)]);
   if (!got || isGone()) return null;
-  keep(got.geo);
-  if (got.map) keep(got.map);
-  const parts = prepareHome(got.geo);
-  parts.pieces.forEach(keep);
+  // (shared, cached: not handed to `keep`, so a stage's dispose leaves them for the next sitting)
+  const parts = got.parts;
   const useSprout = sprout && !!sg;
-  const treeGeo = keep(useSprout ? sg!.geo : homeGeoFor(parts, s));
+  const treeGeo = useSprout ? sg!.geo.clone() : keep(homeGeoFor(parts, s));
+  if (useSprout) keep(treeGeo);
   treeGeo.computeBoundingBox();
   const crown = new Float32Array(new THREE.Color(HOME_COL).toArray());
   treeGeo.setAttribute('aCrown', new THREE.InstancedBufferAttribute(crown, 3));
   const map = useSprout ? sg!.map : got.map;
-  if (useSprout && map) keep(map);
+
   const im = new THREE.InstancedMesh(treeGeo, keep(leafMat(map, useSprout ? 'stleafsprout' : 'stleafhome')), 1);
   const H = t.h * STAGE_SCALE[s];
   im.setMatrixAt(0, new THREE.Matrix4().compose(new THREE.Vector3(t.x, 0, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, HOME_YAW, 0)), new THREE.Vector3(H, H, H)));

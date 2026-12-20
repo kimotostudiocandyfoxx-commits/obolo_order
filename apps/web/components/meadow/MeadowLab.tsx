@@ -173,18 +173,22 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
   /** the eye is back at the hand-off camera: open the plaza under the stage, then pull its camera back while the strokes peel */
   const onDiveExit = () => {
     const pose = diving?.pose;
-    const since = rendererOf('meadow');
     wantSeat.current = false;
+    // (R132 perf: the plaza stayed mounted, paused, under Showtime: no remount, no load and no shader compile on the way out; it just
+    // wakes up at the hand-off camera and pulls back while the strokes peel. A plaza that is not there (e.g. ?start=showtime) is built.)
+    const alive = !!view.current;
+    const since = alive ? null : rendererOf('meadow');
+    if (pose && alive) view.current?.diveCam?.(pose, 1, 'to');
     setSeated(false);
     const t0 = performance.now();
     const poll = () => {
-      if (!sceneReady('meadow', since) && performance.now() - t0 < 6000) return void window.setTimeout(poll, 40);
+      if (!alive && !sceneReady('meadow', since) && performance.now() - t0 < 6000) return void window.setTimeout(poll, 40);
       if (pose) view.current?.diveCam?.(pose, DIVE.pull * diveSlow, 'from');
       setDiving(null);
       setSeatAt(null);
       window.setTimeout(() => setStrokes((k) => ({ ...k, phase: 'out' })), 60);
     };
-    window.setTimeout(poll, 60);
+    window.setTimeout(poll, alive ? 30 : 60);
   };
   // the oshi tree seats (components/showtime/seat.ts): sitting plays ONLY that tree's posts; a tree with no posts <= 88 h shows a calm note instead
   const [seatAt, setSeatAt] = useState<null | { spot: SeatSpot; source: ShowSourceSpec }>(null);
@@ -496,6 +500,22 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
     return (!!near && Math.hypot(near.x - st.x, near.z - st.z) < 3.5) || Math.hypot(st.x - SOFA_SPOT.x, st.z - SOFA_SPOT.z) < 4.5;
   };
   seatNearRef.current = seatNear;
+  // R132 perf: near a seat (the sofa or an oshi seat), warm Showtime up in the background once: its code, My Tree parsed (Jupiter) or the
+  // clam model (Mercury), so the cinematic entry does not load or parse anything on the tap
+  const warmed = useRef(false);
+  useEffect(() => {
+    if (!showOn || diveMode !== 'dive') return;
+    const id = window.setInterval(() => {
+      if (warmed.current || seated || !seatNear()) return;
+      warmed.current = true;
+      const idle = (f: () => void) => { const ric = (window as unknown as { requestIdleCallback?: (g: () => void, o?: { timeout: number }) => number }).requestIdleCallback; if (ric) ric(f, { timeout: 2000 }); else window.setTimeout(f, 200); };
+      idle(() => void import('@/components/showtime/Showtime'));
+      idle(() => void import('@/components/showtime/homeTree').then((m) => !isReef() && m.warmHomeTree(homeStage)));
+      idle(() => void import('@/components/showtime/clamModel').then((m) => isReef() && void m.loadClam()));
+    }, 500);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showOn, diveMode, seated, homeStage]);
   useEffect(() => {
     // input parity: Enter sits on the sofa or the nearest shown tree seat when the player is right by it
     const onKey = (e: KeyboardEvent) => {
@@ -691,7 +711,8 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
   return (
     <div data-plaza={vs.at ?? 'me'} data-guest={visiting ? '1' : undefined} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
-      {!inside && !seated && <MeadowCanvas key={run} arrive={arriveIn && run === 0} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} geki={geki.runtime ?? undefined} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * doorSlow()); pullOut.current = null; } if (pullCrown.current != null) v.dive?.(pullCrown.current, 'out', 1500 * doorSlow(), 'crown'); /* (kept until the hand-off ends: a remount gets it too) */ if (escortActive()) (v.setHero?.(false), setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) })); }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {/* (R132 perf: with the cinematic Showtime way in, the plaza stays mounted but paused while seated: the way out needs no rebuild) */}
+      {!inside && (!seated || !!diving) && <MeadowCanvas key={run} paused={seated} arrive={arriveIn && run === 0} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} geki={geki.runtime ?? undefined} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * doorSlow()); pullOut.current = null; } if (pullCrown.current != null) v.dive?.(pullCrown.current, 'out', 1500 * doorSlow(), 'crown'); /* (kept until the hand-off ends: a remount gets it too) */ if (escortActive()) (v.setHero?.(false), setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) })); }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
       {geki.overlay}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}

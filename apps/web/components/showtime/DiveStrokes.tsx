@@ -10,6 +10,8 @@ import { DIVE } from '@/lib/showtime/dive';
  * the camera move stays visible), hold while the scenes hand over, then peel off. One 2D canvas, each dab drawn once; no glow.
  * phase: 'in' paints, 'out' peels, 'idle' clears. Palette: the planet's (Jupiter warm pastel, Mercury mint / pearl / coral).
  */
+/** at most this much painting per frame (ms) */
+const BUDGET_MS = 4;
 export const DIVE_PALETTES: Record<string, string[]> = {
   jupiter: ['#f3d6a6', '#fbeed6', '#e9b7c4', '#cfe2ad', '#f6c9a2', '#d9c6ee'],
   mercury: ['#bfeadf', '#f7f0e6', '#f3b8ad', '#d6eaf6', '#e6d4f0', '#f6dcc6'],
@@ -24,7 +26,7 @@ export function DiveStrokes({ phase, run, palette, slow = 1 }: { phase: 'in' | '
     const c = cv.current;
     if (!c) return;
     const W = window.innerWidth, H = window.innerHeight;
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(1.4e6 / (W * H)));
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(1.0e6 / (W * H)));
     c.width = Math.round(W * dpr);
     c.height = Math.round(H * dpr);
     const g = c.getContext('2d')!;
@@ -53,12 +55,14 @@ export function DiveStrokes({ phase, run, palette, slow = 1 }: { phase: 'in' | '
         if (!alive) return;
         const k = Math.min(1, (now - t0) / (DIVE.strokesIn * slow));
         const want = Math.floor(S.strokes.length * (1 - Math.pow(1 - k, 2)));
-        while (S.drawn.length < want) {
+        // (R132 perf: a time budget per frame, so painting never makes a long frame; what is left goes on the next frames)
+        const f0 = performance.now();
+        while (S.drawn.length < want && performance.now() - f0 < BUDGET_MS) {
           const d = S.strokes[S.drawn.length];
           dab(S.g!, d);
           S.drawn.push(d);
         }
-        if (k < 1) raf = requestAnimationFrame(tick);
+        if (k < 1 || S.drawn.length < want) raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
     } else if (phase === 'out') {
@@ -70,8 +74,9 @@ export function DiveStrokes({ phase, run, palette, slow = 1 }: { phase: 'in' | '
         if (!alive) return;
         const k = Math.min(1, (now - t0) / (DIVE.strokesOut * slow));
         const want = Math.floor(order.length * k);
-        for (; gone < want; gone++) erase(S.g!, order[gone]);
-        if (k < 1) raf = requestAnimationFrame(tick);
+        const f0 = performance.now();
+        for (; gone < want && performance.now() - f0 < BUDGET_MS; gone++) erase(S.g!, order[gone]);
+        if (k < 1 || gone < order.length) raf = requestAnimationFrame(tick);
         else ((S.g!.globalCompositeOperation = 'source-over'), S.g!.clearRect(0, 0, S.W, S.H), (S.drawn = []));
       };
       raf = requestAnimationFrame(tick);
