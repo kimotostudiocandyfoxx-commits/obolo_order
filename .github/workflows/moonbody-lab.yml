@@ -1,0 +1,80 @@
+name: Moon friend body lab (images, then Tripo)
+
+# The Moon floating friend's body (no head). DISPATCH ONLY. Runware only; key only from the secret RUNWARE_API_KEY, never printed.
+# Lesson from the sofa run: the sparse checkout MUST contain every folder the save step writes to (design/concepts/moon/body incl. tripo/).
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'body_dry = free dry run of the save path; body_images = pictures (about 30 yen); body_tripo = ONE Tripo call (about 46.5 yen)'
+        required: true
+        default: 'body_dry'
+      max_yen:
+        description: 'stop once this run would spend more than this many yen'
+        required: true
+        default: '40'
+
+concurrency:
+  group: moonbody-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/moonassets
+            design/concepts/moon/refs
+            design/concepts/moon/body
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+      - name: Run
+        env:
+          STAGE: ${{ github.event.inputs.stage }}
+          MAXY: ${{ github.event.inputs.max_yen }}
+          RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
+        run: |
+          export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
+          mkdir -p design/concepts/moon/body/tripo
+          if [ "$STAGE" = body_dry ]; then DRY=1 node scripts/moonassets/body-tripo.mjs design/concepts/moon/body design/concepts/moon/body/tripo
+          else
+            if [ -z "$RUNWARE_API_KEY" ]; then echo "RUNWARE_API_KEY secret is empty"; exit 1; fi
+            if [ "$STAGE" = body_images ]; then node scripts/moonassets/body-images.mjs design/concepts/moon/body
+            elif [ "$STAGE" = body_tripo ]; then node scripts/moonassets/body-tripo.mjs design/concepts/moon/body design/concepts/moon/body/tripo
+            else echo "unknown stage"; exit 1; fi
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always() && (github.event.inputs.stage == 'body_tripo' || github.event.inputs.stage == 'body_dry')
+        with:
+          name: moonbody-raw
+          path: |
+            design/concepts/moon/body/tripo/*.glb
+            design/concepts/moon/body/tripo/*.json
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Save to the branch (webp, logs, GLB up to 8 MB)
+        if: always()
+        run: |
+          git config user.name "moonbody-lab"
+          git config user.email "moonbody-lab@users.noreply.github.com"
+          git add -f design/concepts/moon/body/*.webp design/concepts/moon/body/*.json design/concepts/moon/body/*.md 2>/dev/null || true
+          if [ -d design/concepts/moon/body/tripo ]; then
+            for f in design/concepts/moon/body/tripo/*; do
+              [ -f "$f" ] || continue
+              case "$f" in *.glb) [ "$(stat -c %s "$f")" -le 8388608 ] || { echo "skip big $f"; continue; };; esac
+              git add -f "$f"
+            done
+          fi
+          git diff --cached --quiet && exit 0
+          git commit -m "Moon body lab: ${{ github.event.inputs.stage }} results [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
