@@ -126,7 +126,7 @@ describe('summon pad: place', () => {
     expect(PAD.x).toBeGreaterThan(0);
     const d = Math.hypot(PAD.x, PAD.z);
     expect(d).toBeGreaterThan(2.3 + PAD.r + 1); // outside the cloud ring
-    expect(d).toBeGreaterThan(DOME.r - PAD.r); // at least reaches the dome's rim
+    expect(d).toBeGreaterThan(DOME.r - 0.4); // on the dome's rim (the pad's centre is outside it or on it)
     expect(d).toBeLessThan(DOME.r + 2);
     expect(onPad(PAD.x, PAD.z)).toBe(true); expect(onPad(PAD.x + 2, PAD.z)).toBe(false);
   });

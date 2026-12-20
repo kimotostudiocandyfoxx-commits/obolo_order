@@ -72,13 +72,13 @@ function runeRing(radius: number, y: number, n: number, seed: number): THREE.Buf
     const b = new THREE.BoxGeometry(wid, 0.012, len);
     b.rotateY(radial ? -a : -a + Math.PI / 2);
     b.translate(Math.cos(a) * radius, y, Math.sin(a) * radius);
-    out.push(paintVerts(b, new THREE.Color(0.42, 0.4, 0.62), 0.12, seed + i));
+    out.push(paintVerts(b, new THREE.Color(0.34, 0.3, 0.58), 0.12, seed + i));
   }
   return out;
 }
 function buildStone(v: PadVariant): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
-  const white = new THREE.Color(1, 1, 1);
+  const white = new THREE.Color(0.97, 0.88, 0.76); // warm moon-stone cream: it must read against the pale lavender quilt
   const lathe = (pts: [number, number][], seg = 30) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
   if (v === 1) {
     // a low moon-stone dish: rolled rim, a shallow hollow, painted runes on the rim
@@ -96,14 +96,14 @@ function buildStone(v: PadVariant): THREE.BufferGeometry {
     for (let i = 0; i < 11; i++) {
       const a = (i / 11) * Math.PI * 2 + r() * 0.2, rad = R * (0.62 + r() * 0.12), s = 0.26 + r() * 0.1;
       const g = new THREE.SphereGeometry(s, 10, 7); g.scale(1.25, 0.62, 1.25); g.translate(Math.cos(a) * rad, 0.12 + r() * 0.04, Math.sin(a) * rad);
-      parts.push(paintVerts(g, new THREE.Color(0.98, 0.97, 1), 0.08, 30 + i));
+      parts.push(paintVerts(g, new THREE.Color(1, 0.88, 0.84), 0.08, 30 + i));
     }
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2 + 0.4, rad = R * 0.28 * (i % 2 ? 1 : 0.4), s = 0.3 + r() * 0.08;
       const g = new THREE.SphereGeometry(s, 10, 7); g.scale(1.2, 0.55, 1.2); g.translate(Math.cos(a) * rad, 0.2 + (i % 2) * 0.03, Math.sin(a) * rad);
-      parts.push(paintVerts(g, new THREE.Color(1, 1, 1), 0.05, 50 + i));
+      parts.push(paintVerts(g, new THREE.Color(1, 0.93, 0.9), 0.05, 50 + i));
     }
-    parts.push(paintVerts(new THREE.CylinderGeometry(R * 0.7, R * 0.7, 0.1, 18), new THREE.Color(0.9, 0.88, 0.97), 0.05, 9));
+    parts.push(paintVerts(new THREE.CylinderGeometry(R * 0.7, R * 0.7, 0.1, 18), new THREE.Color(0.95, 0.8, 0.78), 0.05, 9));
   }
   const geo = mergeGeometries(parts, false)!;
   parts.forEach((p) => p.dispose());
@@ -195,10 +195,10 @@ void main() {
     float bite = smoothstep(0.74 - 0.03, 0.74, b);
     c = disc * bite * 0.95;
   }
-  float a = smoothstep(0.2, 0.38, c) * vA * 0.9;
+  float a = smoothstep(0.2, 0.38, c) * vA;
   if (a < 0.01) discard;
-  vec3 rim = vec3(0.55, 0.52, 0.8), body = mix(vec3(0.99, 0.99, 1.0), vec3(0.84, 0.87, 0.98), fract(vSeed * 7.1) * 0.6);
-  gl_FragColor = vec4(mix(rim, body, smoothstep(0.42, 0.74, c)), a);
+  vec3 rim = vec3(0.42, 0.38, 0.7), body = mix(vec3(0.99, 0.99, 1.0), vec3(0.84, 0.87, 0.98), fract(vSeed * 7.1) * 0.6);
+  gl_FragColor = vec4(mix(rim, body, smoothstep(0.5, 0.86, c)), a);
   #include <colorspace_fragment>
 }`;
 
@@ -379,6 +379,8 @@ export function createSummonPad(o: PadOpts) {
   const emit = o.onEvent;
   const dispatch = (e: SummonEvent) => { const n = reduceSummon(phase, e); if (n !== phase) { phase = n; phaseT = 0; return true; } return false; };
   const cap = maxHolo(o.light);
+  /** the arc is narrower on a portrait screen (a phone) so the side holograms stay on it */
+  const spread = () => Math.min(1, Math.max(0.5, o.cam.aspect / 1.35));
   const preloadAll = (list: SummonEntry[]) => { for (const e of list.slice(0, 14)) cellOf(e); };
 
   function open(): boolean {
@@ -415,7 +417,7 @@ export function createSummonPad(o: PadOpts) {
   // ---- pointer (the world forwards presses while the picker is open) ----
   let drag: { x: number; y: number; t: number; lx: number; lt: number; v: number; moved: boolean; id: number } | null = null;
   const pxPerItem = () => {
-    const a = o.screen(PAD.x, top, PAD.z), b = o.screen(PAD.x + holoSlot(1).x, top, PAD.z + holoSlot(1).z);
+    const a = o.screen(PAD.x, top, PAD.z), b = o.screen(PAD.x + holoSlot(1).x * spread(), top, PAD.z + holoSlot(1).z);
     return Math.max(70, Math.abs(b.x - a.x));
   };
   /** the holograms on screen: for hit tests (feet point, height in px) */
@@ -423,7 +425,7 @@ export function createSummonPad(o: PadOpts) {
     const out: { i: number; x: number; y: number; h: number; w: number; off: number }[] = [];
     for (const i of aliveIndices(car.pos, car.n, cap)) {
       const off = i - car.pos, s = holoSlot(off);
-      const wx = PAD.x + s.x, wz = PAD.z + s.z, wy = top + 0.08;
+      const wx = PAD.x + s.x * spread(), wz = PAD.z + s.z, wy = top + 0.08;
       const sc = o.screen(wx, wy, wz), px = o.pxAt(wx, wy, wz);
       const h = o.figH * s.scale * px;
       out.push({ i, x: sc.x, y: sc.y, h, w: h * 0.62, off });
@@ -520,11 +522,12 @@ export function createSummonPad(o: PadOpts) {
         const e = entries[i];
         const off = i - car.pos, s = holoSlot(off);
         const isC = confirmed ? i === confirmedIdx : false;
-        let scale = s.scale, alpha = s.alpha * ok, solid = 0, x = s.x * ok, z = s.z * ok, tilt = s.tilt;
+        const sp = spread();
+        let scale = s.scale, alpha = s.alpha * ok, solid = 0, x = s.x * sp * ok, z = s.z * ok, tilt = s.tilt;
         if (phase === 'solidify' || phase === 'rising' || phase === 'chat' || phase === 'sinking') {
           if (isC) {
             const g = ease(solidP);
-            scale = s.scale + (1 - s.scale) * g; solid = g; x = s.x * (1 - g); z = s.z * (1 - g); tilt = 0; alpha = ok;
+            scale = s.scale + (1 - s.scale) * g; solid = g; x = s.x * sp * (1 - g); z = s.z * (1 - g); tilt = 0; alpha = ok;
             // once the real friend rises the card fades; Bati / groups stay as a solid figure until the chat is left
             if (e.kind === 'friend' && (phase === 'rising' || phase === 'chat' || phase === 'sinking')) alpha *= phase === 'rising' ? 1 - Math.min(1, riseP * 2.2) : 0;
             if (e.kind !== 'friend' && phase === 'sinking') alpha *= riseP;

@@ -39,7 +39,7 @@ export const pickerFrom = (q: string | null): PickerMode => (q === 'faces' ? 'fa
 
 // ---- the pad's place ----------------------------------------------------------------------------------------------------------------------------
 /** avatar heights. The dome is DOME.r = 6.2 round the sofa at the origin (lib/moon3d/params.ts): the pad stands OUTSIDE it, on the sofa's foot side (+x: sofa B's foot / table side) toward the camera */
-export const PAD = { x: 4.3, z: 4.8, r: 0.95, top: 0.2, /** the vision's open radius (the ring bands the holograms stand in) */ visionR: 2.3, /** the hero steps aside to here (relative to the pad centre) while the picker is open */ heroSpot: { x: -2.3, z: 1.7 } } as const;
+export const PAD = { x: 3.9, z: 4.7, r: 0.95, top: 0.2, /** the vision's open radius (the ring bands the holograms stand in) */ visionR: 2.3, /** the hero steps aside to here (relative to the pad centre) while the picker is open */ heroSpot: { x: -2.3, z: 1.7 } } as const;
 /** Jupiter units per avatar height is HERO_H = 2.9 (feel.ts); the plaza's friend placement works in those */
 export const PAD_J = (hero: number) => ({ x: PAD.x * hero, z: PAD.z * hero, r: PAD.r * hero });
 /** nudge a friend's anchor (Jupiter units, circle radius rad) out of the pad's disc plus a margin; `hero` = HERO_H */

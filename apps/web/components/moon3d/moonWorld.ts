@@ -358,7 +358,7 @@ export function createMoonWorld(o: WorldOpts) {
     // the summon picker: the camera comes in and looks at the pad
     padK = pad ? pad.openAmount() : 0;
     v3a.set(st.x, 0, st.z - AHEAD);
-    if (padK > 0.001) v3a.lerp(v3b.set((PAD.x - 0.4) / U, 0, (PAD.z - 0.9) / U), padK);
+    if (padK > 0.001) v3a.lerp(v3b.set(PAD.x / U, 0, (PAD.z - 0.9) / U), padK);
     focus.lerp(v3a, 1 - Math.exp(-FOLLOW_RATE * Math.max(1, st.speedMul) * dt));
     BEND.uFocus.value.set(focus.x * U, focus.z * U);
   }
