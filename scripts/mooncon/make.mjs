@@ -14,6 +14,7 @@ const CAP = Number(process.env.MAX_YEN || 40);
 const YEN = 155, EST = 6.5; // estimated yen per picture (Nano Banana 1K-class); abort before a call if spent + EST > CAP
 const MODEL = 'google:4@1';
 const W = 1344, H = 768;
+const SQ = process.env.ROUND === '3';
 let spent = 0;
 const log = (s) => { appendFileSync(`${OUT}/log.md`, `- ${new Date().toISOString().slice(0, 16)} ${s}\n`); console.log(s); };
 
@@ -45,6 +46,13 @@ const SHOTS2 = [
   ['r2c', 'SEATED STATE seen from INSIDE the dome looking up through the glass: ' + SOFA2 + DOME + 'Through the glass above and around, gentle rolling hills and round storybook trees in moon colours (silver-grey, cream, lavender, sage grey-green) under a dusk violet starry sky; tiny friends fly far outside. The player sits in the sofa seen from behind, Bati beside them.'],
 ];
 
+// ROUND=3 (owner 2026-12-20): the crescent hammock sofa ALONE, 4 views, fixed seed, plain flat light background.
+const SOFA_DESC = 'ONE single chunky, thick, soft 3D crescent-moon-shaped sofa, like a fat banana-curved crescent with a rounded thick cushion-like body, smooth cream and pale-gold pastel material, hand-painted watercolour and flat look with thin warm brown ink outline. It lies so that the inner curve of the crescent is a hammock-like seat a person could lean back into. Slightly raised pointed tips at both ends, small rounded feet. ';
+const SOFA_RULES = 'Isolated on a plain flat light cream-white background so it can be cut out, only a soft flat grey ground shadow under it. ONLY the sofa: no table, no characters, no people, no dome, no box, no scene, no text, no glow, no bloom. ';
+const SHOTS3 = [
+  ['sofa1', 'Front three-quarter view. '], ['sofa2', 'Pure side view. '], ['sofa3', 'Top-down three-quarter view looking down into the seat curve. '], ['sofa4', 'Back three-quarter view. '],
+].map(([id, v]) => [id, v + SOFA_DESC + SOFA_RULES]);
+
 const api = async (body, ms = 240_000) => {
   const res = await fetch('https://api.runware.ai/v1', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
   const j = await res.json().catch(() => ({}));
@@ -64,14 +72,14 @@ const waitFor = async (taskUUID) => {
 
 const done = [];
 const COLS = process.env.ROUND === '2' ? 3 : 3;
-for (const [id, scene] of (process.env.ROUND === '2' ? SHOTS2 : SHOTS)) {
+for (const [id, scene] of (process.env.ROUND === '3' ? SHOTS3 : process.env.ROUND === '2' ? SHOTS2 : SHOTS)) {
   if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}), stopping`); break; }
   try {
     let buf;
     if (DRY) buf = await sharp({ create: { width: W, height: H, channels: 3, background: '#445' } }).png().toBuffer();
     else {
       const taskUUID = randomUUID();
-      const j = await api([{ taskType: 'imageInference', taskUUID, model: MODEL, positivePrompt: `${scene} ${STYLE}`, width: W, height: H, numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true }]);
+      const j = await api([{ taskType: 'imageInference', taskUUID, model: MODEL, positivePrompt: `${scene} ${STYLE}`, width: SQ ? 1024 : W, height: SQ ? 1024 : H, ...(SQ ? { seed: 20261220 } : {}), numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true }]);
       let d = (j.data ?? []).find((r) => r.taskUUID === taskUUID && r.imageURL);
       if (!d) d = await waitFor(taskUUID);
       const yen = (d.cost ?? EST / YEN) * YEN; spent += yen;
@@ -79,14 +87,14 @@ for (const [id, scene] of (process.env.ROUND === '2' ? SHOTS2 : SHOTS)) {
       log(`${id}: ok ¥${yen.toFixed(2)} (total ¥${spent.toFixed(1)})`);
     }
     let q = 82, out;
-    do { out = await sharp(buf).resize(W, H, { fit: 'inside' }).webp({ quality: q }).toBuffer(); q -= 8; } while (out.length > 290_000 && q > 30);
+    do { out = await sharp(buf).resize(SQ ? 1024 : W, SQ ? 1024 : H, { fit: 'inside' }).webp({ quality: q }).toBuffer(); q -= 8; } while (out.length > 290_000 && q > 30);
     writeFileSync(`${OUT}/${id}.webp`, out); done.push(id);
   } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 250)}`); }
 }
 if (done.length) {
-  const tw = 448, th = 256;
-  const tiles = await Promise.all(done.map(async (id, i) => ({ input: await sharp(`${OUT}/${id}.webp`).resize(tw, th, { fit: 'cover' }).toBuffer(), left: (i % 3) * tw, top: Math.floor(i / 3) * th })));
-  await sharp({ create: { width: tw * 3, height: th * 2, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
+  const tw = SQ ? 384 : 448, th = SQ ? 384 : 256;
+  const tiles = await Promise.all(done.map(async (id, i) => ({ input: await sharp(`${OUT}/${id}.webp`).resize(tw, th, { fit: 'cover' }).toBuffer(), left: (i % (SQ ? 4 : 3)) * tw, top: Math.floor(i / (SQ ? 4 : 3)) * th })));
+  await sharp({ create: { width: tw * (SQ ? 4 : 3), height: SQ ? th : th * 2, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
 }
 writeFileSync(`${OUT}/spent.json`, JSON.stringify({ yen: +spent.toFixed(2), done }));
 log(`run done: ¥${spent.toFixed(1)}`);
