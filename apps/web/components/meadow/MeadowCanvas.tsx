@@ -1065,7 +1065,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // ---- frame loop ----
     const focus = new THREE.Vector3();
         const JUP_DIR = dirAt(-QP('jupaz', 0.085), topEl + THREE.MathUtils.degToRad(QP('jupel', 3.6)), 420);
-    BEND.uBend.value = QP('bend', 0.011);
+    const BEND0 = QP('bend', 0.011);
+    BEND.uBend.value = BEND0;
     let raf = 0, last = performance.now(), fps = 60, frames = 0, fpsT = 0, fpsMin = 99, slow = 0, fast = 0, sortT = 0;
     // adaptive resolution: the pixel ratio steps down while the frame rate is low and back up when there is room
     // ?dpr=2|1.5|1.25|1 fixes the render pixel ratio (the HUD is DOM, it stays sharp) and turns the adaptive steps off
@@ -1257,6 +1258,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       // paused (also a scene preloaded out of sight: seamless sky trips): draw the first few frames (shaders compiled), then stand still
       if (pausedRef.current && warmN >= 5) return void (last = performance.now());
       warmN++;
+      // the bend uniform is shared by every scene module: a scene built out of sight (seamless trips) may have set its own; ours, each frame
+      BEND.uBend.value = BEND0;
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000) / Math.max(1, (window as unknown as { __slowmo?: number }).__slowmo ?? SLOWMO);
       last = now;

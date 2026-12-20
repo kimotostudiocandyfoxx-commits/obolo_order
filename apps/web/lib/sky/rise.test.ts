@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RISE_D, islandLife } from './rise';
+import { RISE_D, RISE_LEAD, RISE_S, islandLife, riseTimeline } from './rise';
 
 describe('sky islands rise and sink (owner 12/19: no pop-in)', () => {
   it('a settled or unknown island is whole and in place', () => {
@@ -15,9 +15,19 @@ describe('sky islands rise and sink (owner 12/19: no pop-in)', () => {
     expect(Math.max(...ks.map((x) => x.s))).toBeLessThan(1.15);
     expect(ks[40]).toEqual({ s: 1, dy: 0 });
   });
-  it('sinking: shrinks and drops away to nothing', () => {
-    expect(islandLife({ k: 1, out: 1 }).s).toBe(0);
-    expect(islandLife({ k: 1, out: 0.5 }).dy).toBeGreaterThan(0);
+  it('sinking: shrinks and drops away to nothing (after its lead it stays whole)', () => {
+    expect(islandLife({ k: 1, out: 1, leaving: true }).s).toBe(0);
+    expect(islandLife({ k: 1, out: 0.5, leaving: true }).dy).toBeGreaterThan(0);
+    expect(islandLife({ k: 1, out: -0.1, leaving: true })).toEqual({ s: 1, dy: 0 });
+  });
+  it('the strokes lead: the island waits hidden during the lead, the strokes peak inside the rise window, near its fastest part', () => {
+    expect(islandLife({ k: -0.05, out: 0 })).toEqual({ s: 0, dy: RISE_D });
+    const t = riseTimeline();
+    expect(RISE_LEAD).toBeGreaterThanOrEqual(0.1);
+    expect(RISE_LEAD).toBeLessThanOrEqual(0.15);
+    expect(t.strokePeak).toBeGreaterThan(t.islandStart);
+    expect(t.strokePeak).toBeLessThan(t.islandStart + RISE_S * 0.75);
+    expect(Math.abs(t.strokePeak - t.islandFastest)).toBeLessThan(0.35);
   });
   it('reduced motion: a plain grow, no drop', () => {
     expect(islandLife({ k: 0.5, out: -1 }, true)).toEqual({ s: 0.5, dy: 0 });

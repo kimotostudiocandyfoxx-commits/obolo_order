@@ -19,7 +19,7 @@ import { CLOUD_STYLE, bankCard, cloudCard, seaTile } from './skyPaint';
 import { FLAGS, brushCliff, createBrushFx, hullOf, loadPaintTex, type PaintTex } from '@/components/meadow/extras';
 import { createUchiwaSprites } from '@/components/meadow/uchiwaSprites';
 import { paletteOf } from '@/components/meadow/plazaFx';
-import { ISLE_DAB, ISLE_FX_K, RISE_S, SINK_S, islandLife } from '@/lib/sky/rise';
+import { ISLE_DAB, ISLE_FX_K, RISE_LEAD, RISE_S, SINK_S, islandLife } from '@/lib/sky/rise';
 
 /**
  * The sky (sky exploration phase 1; design/spec/sky-explore.md): the player flies high over a painted cloud sea and looks down at the
@@ -93,7 +93,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded, hold
     const disposables: { dispose(): void }[] = [];
     const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
     let gone = false;
-    BEND.uBend.value = QP('skybend', 0.0009);
+    const SKY_BEND = QP('skybend', 0.0009);
+    BEND.uBend.value = SKY_BEND;
 
     scene.add(new THREE.HemisphereLight(new THREE.Color('#e6dcff'), new THREE.Color('#c8c4ec'), 1.25));
     const sun = new THREE.DirectionalLight(new THREE.Color('#fff2cc'), 2.0);
@@ -388,12 +389,14 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded, hold
     // what is round you, refreshed a few times a second: the live 3D islands (with hysteresis) and the card-only ones
     let live = new Set<string>();
     /** each drawn island's rise (k 0..1) / sink (out 0..1, -1 = staying): lib/sky/rise.ts */
-    const life = new Map<string, { k: number; out: number; sp: Spot & { v?: FieldIsland['v'] }; fx: boolean }>();
+    const life = new Map<string, { k: number; out: number; leaving: boolean; sp: Spot & { v?: FieldIsland['v'] }; fx: boolean }>();
     let firstRefresh = true;
     const RISE_FX = new URLSearchParams(window.location.search).get('riseFx') !== 'off';
     const ISLE_PAL = paletteOf(currentPlanet().id);
     /** lab ?risesec= slows the rise down for review */
     const RISE_SEC = QP('risesec', RISE_S);
+    /** the strokes lead the island by this much (lib/sky/rise.ts RISE_LEAD; lab ?riseLead=<ms>) */
+    const LEAD = CALM ? 0 : QP('riseLead', RISE_LEAD * 1000) / 1000;
     const lifeOf = (id: string) => islandLife(life.get(id), CALM);
     let liveSpots: (Spot & { v?: FieldIsland['v'] })[] = [];
     // the islands nearest-first for the instance writes (reused every frame) and how many of them keep the ink outline
@@ -415,10 +418,10 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded, hold
       const now = new Set(liveSpots.map((s) => s.id));
       for (const s of liveSpots) {
         const l = life.get(s.id);
-        if (!l) life.set(s.id, { k: firstRefresh || !RISE_FX || s.id === 'home' ? 1 : 0, out: -1, sp: s, fx: false });
-        else if (l.out >= 0) (l.k = Math.min(l.k, 1 - l.out)), (l.out = -1), (l.sp = s), (l.fx = true);
+        if (!l) life.set(s.id, { k: firstRefresh || !RISE_FX || s.id === 'home' ? 1 : -LEAD / RISE_SEC, out: 0, leaving: false, sp: s, fx: false });
+        else if (l.leaving) (l.k = Math.min(l.k, 1 - Math.max(0, l.out))), (l.leaving = false), (l.sp = s), (l.fx = true);
       }
-      for (const [id, l] of life) if (!now.has(id) && l.out < 0) { if (RISE_FX && id !== 'home') (l.out = 0), (l.fx = false); else life.delete(id); }
+      for (const [id, l] of life) if (!now.has(id) && !l.leaving) { if (RISE_FX && id !== 'home') (l.leaving = true), (l.out = -LEAD / SINK_S), (l.fx = false); else life.delete(id); }
       firstRefresh = false;
       for (const k of [...specs.keys()]) if (!life.has(k) && k !== 'home') specs.delete(k);
     };
@@ -485,6 +488,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded, hold
       raf = requestAnimationFrame(loop);
       // preloaded (hold): once the rider is in and a few frames are drawn, stand still (no stepping, no drawing) until it is shown
       if (holdRef.current && shown && ++warmed > 5) return void (last = performance.now());
+      // (the bend uniform is shared with a plaza / island built alongside: ours, each frame)
+      BEND.uBend.value = SKY_BEND;
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -560,23 +565,23 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded, hold
       skyOrder.length = 0;
       // rise / sink progress; the leaving ones are drawn too until they are gone
       for (const [id, l] of life) {
-        if (l.out >= 0) {
+        if (l.leaving) {
           l.out += dt / (CALM ? 0.3 : SINK_S);
           if (l.out >= 1) { life.delete(id); specs.delete(id); continue; }
         } else if (l.k < 1) l.k = Math.min(1, l.k + dt / (CALM ? 0.3 : RISE_SEC));
         // the strokes: once at the start of a rise and once per sink; across the island's width (3 of the shared appear / vanish events)
-        if (RISE_FX && !CALM && !l.fx && ((l.out < 0 && l.k < 0.25) || l.out >= 0)) {
+        if (RISE_FX && !CALM && !l.fx && (l.leaving || l.k < 0.25)) {
           l.fx = true;
           const sp = l.sp, K = ISLE_FX_K, c = camRight();
           for (const o of [-0.55, 0, 0.55]) {
             const x = (R(sp.x) + c.x * o * sp.r) / K, z = (RZ(sp.z) + c.z * o * sp.r) / K;
-            if (l.out >= 0) isleFx.vanish(x, (ISLAND_TOP - sp.r * 0.4) / K, z, (sp.r * 0.9 + BIG_H) / K, ISLE_PAL, { rx: c.x, rz: c.z });
+            if (l.leaving) isleFx.vanish(x, (ISLAND_TOP - sp.r * 0.4) / K, z, (sp.r * 0.9 + BIG_H) / K, ISLE_PAL, { rx: c.x, rz: c.z });
             else isleFx.appear(x, (ISLAND_TOP - sp.r * 1.1) / K, z, (sp.r * 1.1 + BIG_H * 1.1) / K, ISLE_PAL, { rx: c.x, rz: c.z });
           }
         }
       }
       for (const sp of liveSpots) skyOrder.push(sp);
-      for (const [id, l] of life) if (l.out >= 0 && id !== 'home') skyOrder.push(l.sp);
+      for (const [id, l] of life) if (l.leaving && id !== 'home') skyOrder.push(l.sp);
       skyOrder.sort(byNear);
       inkN = 0;
       // an island wholly off screen is not drawn (no visual change: it was drawn off screen; a generous sphere at its bent place)
@@ -671,9 +676,9 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded, hold
       {
         liveIds.clear();
         for (const sp of liveSpots) liveIds.add(sp.id);
-        for (const [id, l] of life) if (l.out >= 0) liveIds.add(id);
+        for (const [id, l] of life) if (l.leaving) liveIds.add(id);
         for (const sl of slots) if (sl.island && !liveIds.has(sl.island)) (sl.island = null), (sl.t.hidden = true);
-        for (const sp of [...liveSpots, ...[...life.values()].filter((l) => l.out >= 0).map((l) => l.sp)]) {
+        for (const sp of [...liveSpots, ...[...life.values()].filter((l) => l.leaving).map((l) => l.sp)]) {
           if (!sp.identity) continue;
           let sl = slots.find((q) => q.island === sp.id);
           if (!sl) {
