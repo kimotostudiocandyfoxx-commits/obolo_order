@@ -11,13 +11,13 @@ import { micAdvice, type MicFault } from '@/lib/mic/core';
 import { ME, NAMES, OPENING, PICS, buildChatWorld, replyTo, type ChatWorld } from '@/lib/moonchat/world';
 import { speakSeconds } from '@/lib/moonchat/mouth';
 import { CALM_LINE_S, LINE_GAP_S, charsPerLine, messageEnd, splitDisplayLines } from '@/lib/moonchat/reveal';
-import { groundLayout, type Feet } from '@/lib/moonchat/layout';
+import { groundLayout, type FigAlign, type Feet } from '@/lib/moonchat/layout';
 import { OWN_MAX, atNewest, displayOrder, newestScrollTop, type Order } from '@/lib/moonchat/timeline';
 import { Composer, composerMetrics, type Layout, type StickerMode } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
-import { useFeetFrac } from './opaque';
+import { useArtBox } from './opaque';
 
 /**
  * The Moon's 1-1 expressive chat (lab). An OVERLAY on the plaza: transparent, no bubbles, no plate, no mood backdrop.
@@ -41,6 +41,8 @@ const MAX_TEXT = 2000;
 export type MoonChatViewProps = {
   world?: ChatWorld;
   friendId: string;
+  /** the label above the figure (the plaza passes the friend's own display name; omit = the lab name of the chibi) */
+  name?: string;
   /** the friend's stickers (the speaker's look); null = the flat chibi */
   stickers?: StickerPack | null;
   /** YOUR stickers (the strip); null = the strip shows your chibi's head for every slot */
@@ -62,6 +64,8 @@ export type MoonChatViewProps = {
   enterFrom?: { x: number; y: number; scale: number } | null;
   /** where the figure's FEET stand, as fractions of the stage (the projected feet of the 3D friend); omit = a fixed floor line in the lower third */
   feet?: Feet | null;
+  /** the 3D friend on the stage (px: centre x, head top y, boots y): the figure is drawn exactly over it (same boots line, same painted height, same centre) and no slide-in is used */
+  align?: FigAlign | null;
   /** the timeline: 'bottom' (default, like an ordinary chat: newest at the bottom, scroll up for the past) | 'top' (hidden experiment: newest first) */
   order?: Order;
   onClose?: () => void;
@@ -500,8 +504,9 @@ export function MoonChatView(p: MoonChatViewProps) {
 
   // ---- layout: the figure stands on the floor line, the timeline of lines is in the upper part of the screen
   const bottomUi = composerMetrics(layout, size.w, size.h, kb, mode, segments.length > 0).bottom;
-  const G = groundLayout({ w: size.w, h: size.h, bottomUi, feet: p.feet });
-  const feetFrac = useFeetFrac(resolveSticker(p.stickers, 'neutral')?.still.url ?? `/lab/chibi2d/${friendId}.webp`);
+  const art = useArtBox(resolveSticker(p.stickers, 'neutral')?.still.url ?? `/lab/chibi2d/${friendId}.webp`);
+  const feetFrac = art.feet;
+  const G = groundLayout({ w: size.w, h: size.h, bottomUi, feet: p.feet, align: p.align ? { a: p.align, art } : null });
   // the picture has a transparent margin under the boots: shift it so the FEET (the last opaque row) stand exactly on the floor line
   const { compact, small, figH, figW, figLeft, text: T, base, floorY } = G;
   const figTop = floorY - figH * feetFrac;
@@ -513,7 +518,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const hidden = phase === 'approach';
   const cut = phase === 'cutover';
   const figStyle = !entered && from ? { transform: `translate(${from.x * size.w}px, ${from.y * size.h}px) scale(${from.scale})`, opacity: 0 } : hidden ? { transform: 'scale(1.1)', opacity: 0 } : { transform: 'none', opacity: 1 };
-  const name = NAMES[friendId] ?? '';
+  const name = p.name ?? NAMES[friendId] ?? '';
   const empty = loaded && entries.length === 0 && !hidden && !cut && !talking;
   const shown = displayOrder(entries, order);
   // a new line scrolls into view when you are at the newest edge; otherwise a "jump to newest" button counts the new ones

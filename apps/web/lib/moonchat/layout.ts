@@ -21,15 +21,32 @@ export type GroundLayout = {
   base: number;
 };
 
-export function groundLayout(o: { w: number; h: number; bottomUi: number; feet?: Feet | null; figFrac?: number }): GroundLayout {
+/**
+ * THE 3D -> 2D ALIGNMENT (owner 12/20: the flat figure appeared far from where the 3D friend stood). The 3D friend on screen is a head-top y, a boots y and a centre x (px of the
+ * stage: moonWorld chatRect). The picture is 512 x 768 with a transparent margin above the hair and under the boots: `art` = the first / last opaque row as fractions of its height
+ * (components/moonchat/opaque.ts). The figure is sized so its PAINTED height is the friend's on screen, its boots are on the friend's boots line and its centre is the friend's:
+ *   figH = (bottom - top) / (art.feet - art.top)      box top = bottom - figH * art.feet      floorY = bottom      feetX = cx
+ * so 3D friend and flat figure overlap exactly at the hand-over (one frame swap, no slide, no cross-fade of two different bodies).
+ */
+export type FigAlign = { cx: number; top: number; bottom: number };
+export type ArtBox = { top: number; feet: number };
+export function alignedFigure(a: FigAlign, art: ArtBox): { figH: number; figW: number; figLeft: number; figTop: number; floorY: number; feetX: number } {
+  const span = Math.max(0.2, art.feet - art.top);
+  const figH = Math.max(8, a.bottom - a.top) / span;
+  const figW = (figH * 512) / 768;
+  return { figH, figW, figLeft: a.cx - figW / 2, figTop: a.bottom - figH * art.feet, floorY: a.bottom, feetX: a.cx };
+}
+
+export function groundLayout(o: { w: number; h: number; bottomUi: number; feet?: Feet | null; figFrac?: number; align?: { a: FigAlign; art: ArtBox } | null }): GroundLayout {
   const { w, h } = o;
   const compact = w < 760;
   const small = h < 640;
   // the floor line: a fixed line in the lower third (the composer sits below it) unless the 3D friend's projected feet are given
-  const feetX = (o.feet ? o.feet.x : compact ? 0.5 : 0.24) * w;
-  const floorY = (o.feet ? o.feet.y : compact ? (small ? 0.62 : 0.6) : 0.78) * h;
+  const al = o.align ? alignedFigure(o.align.a, o.align.art) : null;
+  const feetX = al ? al.feetX : (o.feet ? o.feet.x : compact ? 0.5 : 0.24) * w;
+  const floorY = al ? al.floorY : (o.feet ? o.feet.y : compact ? (small ? 0.62 : 0.6) : 0.78) * h;
   const frac = o.figFrac ?? (compact ? (small ? 0.27 : 0.3) : 0.62);
-  const figH = Math.min(frac * h, floorY - 0.1 * h);
+  const figH = al ? al.figH : Math.min(frac * h, floorY - 0.1 * h);
   const figW = (figH * 512) / 768;
   const figLeft = feetX - figW / 2;
   const figTop = floorY - figH;

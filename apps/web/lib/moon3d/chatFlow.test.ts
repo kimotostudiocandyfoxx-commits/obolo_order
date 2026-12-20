@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { FRIEND_IDS } from '@/lib/moonchat/faceBoxes';
-import { CHAT, chatFigureId, chatPose, enterFrom, eyeY, heroGone, restRect, spotKitY, stepProgress } from './chatFlow';
+import { CHAT, chatFigureId, chatPose, chatViewShift, eyeY, heroGone, spotKitY, stepProgress } from './chatFlow';
+import { KIT_CHIBI, KIT_MEMBERS, whoOf } from './friendSource';
 import { EYE_FIG, HERO_H_U, S_U } from './scale';
 
 describe('chat flow maths', () => {
-  it('a plaza friend always shows as the same one of the 12 chat figures', () => {
-    for (const id of ['f0', 'f1', 'f29', 'abc']) { expect(chatFigureId(id)).toBe(chatFigureId(id)); expect(FRIEND_IDS).toContain(chatFigureId(id)); }
-    expect(new Set(Array.from({ length: 30 }, (_, i) => chatFigureId(`f${i}`))).size).toBeGreaterThan(6);
+  it('a plaza friend is ONE person: its flat chat chibi follows the same index as its 3D kit head', () => {
+    for (const id of ['f0', 'f1', 'f29', 'abc', 'kai', 'u7']) {
+      expect(chatFigureId(id)).toBe(chatFigureId(id)); expect(FRIEND_IDS).toContain(chatFigureId(id));
+      expect(chatFigureId(id)).toBe(KIT_CHIBI[KIT_MEMBERS[whoOf(id)]]);
+    }
+    expect(new Set(Array.from({ length: 60 }, (_, i) => chatFigureId(`f${i}`))).size).toBe(KIT_MEMBERS.length);
   });
   it('the friend stands 2-3 hero heights ahead of the eye, along the line to the plaza centre, and faces the eye', () => {
     const hero = { x: 5, z: 20 };
@@ -34,20 +38,11 @@ describe('chat flow maths', () => {
     expect(CHAT.moveMsLight).toBeLessThan(CHAT.moveMs);
   });
   it('the hero is whole at the start, gone before the camera is inside it', () => { expect(heroGone(0)).toBe(0); expect(heroGone(0.3)).toBe(1); expect(heroGone(1)).toBe(1); expect(heroGone(0.15)).toBeGreaterThan(0); expect(heroGone(0.15)).toBeLessThan(1); });
-  it('enterFrom puts the flat figure on the 3D friend (top, height, centre) given the view layout', () => {
-    for (const size of [{ w: 1180, h: 820 }, { w: 390, h: 844 }]) {
-      const rest = restRect(size);
-      const rect = { cx: size.w * 0.5, top: size.h * 0.3, bottom: size.h * 0.75 };
-      const f = enterFrom(rect, size);
-      // what the CSS does: translate then scale about the origin (50% 60% of the rest box)
-      const scale = f.scale, tx = f.x * size.w, ty = f.y * size.h;
-      const top = rest.oy + ty - 0.6 * rest.h * scale, h = rest.h * scale, cx = rest.ox + tx;
-      expect(top).toBeCloseTo(rect.top, 6); expect(h).toBeCloseTo(rect.bottom - rect.top, 6); expect(cx).toBeCloseTo(rect.cx, 6);
-    }
-  });
-  it('the figure rests on the left at 90% height on a wide screen, centred on a phone', () => {
-    const w = restRect({ w: 1180, h: 820 }); expect(w.h).toBeCloseTo(738, 3); expect(w.cx).toBeLessThan(1180 / 2);
-    const m = restRect({ w: 390, h: 844 }); expect(m.cx).toBeCloseTo(195, 3);
+  it('the picture shift puts the friend at CHAT.feetX on a wide screen at the end of the dolly, nothing on a phone, 0 at the start', () => {
+    expect(chatViewShift(1180, 0)).toBe(0);
+    expect(1180 / 2 - chatViewShift(1180, 1)).toBeCloseTo(1180 * CHAT.feetX, 6);
+    expect(chatViewShift(390, 1)).toBe(0);
+    expect(chatViewShift(1180, 0.5)).toBeCloseTo(chatViewShift(1180, 1) / 2, 6);
   });
   it('the sideways swing is a small bulge: 0 at both ends of the dolly', () => { expect(CHAT.sideSwing).toBeGreaterThan(0.5); expect(CHAT.sideSwing).toBeLessThan(3); expect(Math.sin(0) * 1).toBe(0); expect(Math.abs(Math.sin(Math.PI))).toBeLessThan(1e-9); });
 });

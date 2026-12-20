@@ -7,19 +7,21 @@ import { HERO_H, SPEED } from './feel';
  *
  * Numbers: Jupiter's SPEED is 7.5 units/s for a 2.9 unit hero = 2.59 hero heights per second. WALK = 0.55 of that in figure heights per second (1.42 heights/s), RUN = Jupiter's
  * absolute 7.5 units/s (for the 1.8-scaled Moon figure, 3.6 units tall: 2.06 heights/s).
+ * Owner 12/20 (iPad): running felt slow -> the Moon hero's RUN is RUN_SPEED_J = 10 units/s (2.78 heights/s); WALK is unchanged. There is NO steering ring UI (owner: the two round lines were confusing):
+ * the zones are invisible, only the speed tells.
  */
 export const STEER = {
   /** the walk disc: finger inside walkEnd walks; between runFrom and runFull the walk blends into the run; past runFull it runs. px from the hero's screen point */
   dead: 14, walkEnd: 84, runFull: 118,
-  /** the faint flat steering ring drawn while touching: the inner disc (walk zone) and the outer translucent band (run zone), px */
-  ringInner: 100, ringOuter: 190,
   /** ease of the walk <-> run blend (1 / s) */
   blendRate: 8,
 } as const;
 /** walk speed as a fraction of Jupiter's in hero heights per second */
 export const WALK_FRAC = 0.55;
+/** the Moon hero's run speed, Jupiter units per second (Jupiter's own SPEED is 7.5; the Moon-sized figure runs 1.33x of it) */
+export const RUN_SPEED_J = 10;
 /** Jupiter units per second */
-export const runSpeedJ = () => SPEED;
+export const runSpeedJ = () => RUN_SPEED_J;
 export const walkSpeedJ = (heroHJ: number) => WALK_FRAC * (SPEED / HERO_H) * heroHJ;
 export const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** 0 = walk .. 1 = run for a finger l px from the hero */

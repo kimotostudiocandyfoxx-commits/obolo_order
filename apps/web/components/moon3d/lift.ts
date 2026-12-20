@@ -1,17 +1,16 @@
 import * as THREE from 'three';
 
 /**
- * "Lifted from below": the floating friends and the gliding hero show that they hover with flat white / silver BRUSH STROKES rising under the feet and tiny painted brush
- * MARKS (commas, flecks, bristle specks, wisps, stipples: no star / cross / dot icons) that drift up and fade with an irregular shimmer. No glow, no bloom, no blur: the sparkle is many small flat marks of
- * different sizes and timings, each with a thin darker silver-lavender rim so it still reads on the pale quilt floor.
+ * "Lifted from below" / the run dust, as an ARTIST'S BRUSH (owner 12/20: the old pale translucent streaks looked cheap). Everything is OPAQUE and flat: short dry-brush strokes with
+ * bristle gaps and small painted dabs (commas, flecks, bristle specks, blots) in cream and pale lavender with a few warm accents (peach, terracotta), each with a thin darker
+ * lavender edge so it reads on the pale quilt floor. Nothing is translucent: a mark is drawn solid (alpha-tested, hard bristle edges) and is never faded with alpha; it GROWS out of the floor,
+ * slides up / away and SHRINKS to nothing. No glow, no bloom, no blur, no haze.
  *
- * ONE small shared atlas (256 x 256: dry-brush strokes on the left, eight painted brush marks on the right), TWO instanced meshes for everyone (strokes, dabs), no per-friend
- * materials, the animation in the vertex shader (the CPU writes only each emitter's position / scale / strength per frame into typed arrays, nothing is allocated).
- * Counts are capped: STROKE_CAP strokes and DAB_CAP dabs in all, a near friend gets 6 strokes + 10 dabs, a far one 3 + 4 (none beyond the draw radius: the plaza
- * only calls for friends that are drawn); light mode halves them and freezes the clock (static marks). 2 draw calls, (STROKE_CAP + DAB_CAP) * 2 triangles at most.
- * The hero adds: strokes that grow with speed, ambient dabs, a TRAIL of dabs left on the path (fade over trailLife) and a settle burst when it stops.
+ * ONE small shared atlas (256 x 256: dry-brush strokes on the left, eight brush marks on the right), TWO instanced meshes for everyone (strokes, dabs), the animation in the vertex
+ * shader (the CPU writes only each emitter's position / scale / strength per frame into typed arrays). Counts are small and capped; light mode halves them, drops the trail and freezes the clock.
+ * The hero adds (running only): a few strokes under the boots that grow with speed, a TRAIL of dabs left on the path (they shrink away over trailLife) and a settle burst when it stops.
  */
-export const LIFT = { strokeCap: 64, dabCap: 168, near: { strokes: 6, dabs: 10 }, far: { strokes: 3, dabs: 4 }, hero: { strokes: 6, dabs: 8, dabsMoving: 6 }, trailMax: 48, burst: 14, trailLife: 0.8, trailEvery: 0.045 } as const;
+export const LIFT = { strokeCap: 48, dabCap: 96, near: { strokes: 5, dabs: 7 }, far: { strokes: 3, dabs: 3 }, hero: { strokes: 5, dabs: 6, dabsMoving: 4 }, trailMax: 28, burst: 8, trailLife: 0.7, trailEvery: 0.07 } as const;
 
 /** which brush mark (atlas cells 0..7: comma, fleck, specks, wisp, stipple, mirrored comma, dry blot, double flick) */
 const KINDS = [0, 0, 1, 1, 2, 3, 3, 4, 5, 5, 6, 7];
@@ -30,10 +29,11 @@ function paintAtlas(): HTMLCanvasElement {
   let seed = 11;
   const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const rr = (a: number, b: number) => a + (b - a) * r();
-  const RIM = '120,112,172';
-  const pick = () => (r() < 0.78 ? '255,255,255' : r() < 0.6 ? '228,232,248' : '206,200,242');
+  const RIM = '126,116,172';
+  // opaque palette: cream, pale lavender, and a few warm accents (peach, terracotta)
+  const pick = () => { const q = r(); return q < 0.5 ? '250,240,216' : q < 0.78 ? '214,206,244' : q < 0.9 ? '244,198,152' : '226,150,122'; };
   /** one mark, painted twice: a faint wider rim, then the bright body (fn gets the colour, a size grow in px, an alpha factor) */
-  const twice = (fn: (col: string, grow: number, am: number) => void) => { fn(RIM, 1.4, 0.42); fn(pick(), 0, 1); };
+  const twice = (fn: (col: string, grow: number, am: number) => void) => { fn(RIM, 1.3, 1); fn(pick(), 0, 1); };
   const blot = (x: number, y: number, rad: number, col: string, a: number) => { g.fillStyle = `rgba(${col},${a})`; g.beginPath(); g.ellipse(x, y, Math.max(0.4, rad * rr(0.8, 1.2)), Math.max(0.4, rad * rr(0.8, 1.2)), r() * 6.28, 0, 6.283); g.fill(); };
   const bez = (p0: number[], p1: number[], p2: number[], t: number) => [(1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]];
   const comma = (ox: number, oy: number, flip: number, scale = 1) => {
@@ -70,32 +70,29 @@ function paintAtlas(): HTMLCanvasElement {
     for (let i = 0; i < 12; i++) blot(ox + rr(14, 50), oy + rr(18, 46), rr(1, 2.6), '0,0,0', 0.8);
     g.globalCompositeOperation = 'source-over';
   };
-  // left: two dry-brush strokes (bottom of the stroke at the bottom of its 128 px cell)
-  const stroke = (oy: number, streaks: number, spread: number, gap: number, wMin: number, wMax: number) => {
+  // left: two dry-brush swipes (bottom of the stroke at the bottom of its 128 px cell): a few BROAD bristle bands, each drawn as a darker outline then a solid body, with dry gaps
+  const stroke = (oy: number, bands: number, spread: number, gap: number, wMin: number, wMax: number) => {
     const W = 128, H = 128;
     g.lineCap = 'round';
-    for (let i = 0; i < streaks * 0.45; i++) {
-      const x = W / 2 + (r() - 0.5) * spread, len = H * rr(0.5, 0.95);
-      g.strokeStyle = `rgba(${RIM},${rr(0.12, 0.24)})`; g.lineWidth = rr(3, 5); g.beginPath(); g.moveTo(W / 2 + (x - W / 2) * 0.5, oy + H - 2); g.lineTo(x, oy + H - len); g.stroke();
-    }
-    for (let i = 0; i < streaks; i++) {
+    const specs: { x0: number; x1: number; top: number; w: number; c: string; dash: number[]; bend: number }[] = [];
+    for (let i = 0; i < bands; i++) {
       if (r() < gap) continue;
-      const x = W / 2 + (r() - 0.5) * spread, len = H * rr(0.4, 1), top = oy + H - len;
-      const grad = g.createLinearGradient(0, oy + H, 0, top);
-      const c = pick();
-      grad.addColorStop(0, `rgba(${c},0)`); grad.addColorStop(0.15, `rgba(${c},${rr(0.7, 1)})`); grad.addColorStop(0.75, `rgba(${c},${rr(0.5, 0.95)})`); grad.addColorStop(1, `rgba(${c},0)`);
-      g.strokeStyle = grad; g.lineWidth = rr(wMin, wMax);
-      g.setLineDash(r() < 0.5 ? [rr(14, 48), rr(2, 9)] : []);
-      g.beginPath(); g.moveTo(W / 2 + (x - W / 2) * 0.5, oy + H - 2); g.quadraticCurveTo((x + W / 2) / 2 + rr(-8, 8), oy + H - len * 0.5, x + rr(-6, 6), top); g.stroke();
+      const x = W / 2 + ((i + 0.5) / bands - 0.5) * spread + rr(-4, 4), len = H * rr(0.5, 0.96);
+      specs.push({ x0: W / 2 + (x - W / 2) * 0.55, x1: x + rr(-5, 5), top: oy + H - len, w: rr(wMin, wMax), c: pick(), dash: r() < 0.55 ? [rr(16, 40), rr(3, 8)] : [], bend: rr(-8, 8) });
+    }
+    for (const pass of [0, 1]) for (const q of specs) {
+      g.setLineDash(q.dash);
+      g.strokeStyle = pass === 0 ? `rgb(${RIM})` : `rgb(${q.c})`; g.lineWidth = q.w + (pass === 0 ? 4.5 : 0);
+      g.beginPath(); g.moveTo(q.x0, oy + H - 3); g.quadraticCurveTo((q.x0 + q.x1) / 2 + q.bend, oy + H - (H - (q.top - oy)) * 0.5, q.x1, q.top + q.w * 0.5); g.stroke();
     }
     g.setLineDash([]);
   };
-  stroke(0, 46, 100, 0.08, 1.6, 4.5);
-  stroke(128, 20, 112, 0.3, 3, 7.5);
+  stroke(0, 6, 104, 0.05, 9, 15);
+  stroke(128, 4, 108, 0.12, 11, 18);
   comma(128, 0, 0); fleck(192, 0); specks(128, 64); wisp(192, 64); stipple(128, 128); comma(192, 128, 1, 0.9); dryBlot(128, 192); { comma(192, 192, 0, 0.7); comma(196, 196, 1, 0.6); }
-  // a paper / bristle grain in the alpha (no two marks alike)
+  // a bristle grain in the alpha, then a HARD threshold: every pixel is fully opaque or fully empty (nothing translucent is ever drawn)
   const img = g.getImageData(0, 0, 256, 256), d = img.data;
-  for (let i = 3; i < d.length; i += 4) d[i] = Math.min(255, d[i] * (0.7 + 0.3 * r() * (r() < 0.15 ? 0.4 : 1)));
+  for (let i = 3; i < d.length; i += 4) d[i] = d[i] * (0.8 + 0.3 * r() * (r() < 0.12 ? 0.3 : 1)) > 96 ? 255 : 0;
   g.putImageData(img, 0, 0);
   return cv;
 }
@@ -116,18 +113,19 @@ void main() {
   float s = aBase.w;
   float cyc = fract(uTime * aSeed.y + aSeed.x);
   float k = sin(3.14159 * cyc);
-  float h = (0.2 + 0.3 * fract(aSeed.x * 7.3)) * s * (0.55 + 0.7 * aSeed.w);
-  float w = (0.12 + 0.2 * fract(aSeed.x * 17.3)) * s;
+  float h = (0.22 + 0.3 * fract(aSeed.x * 7.3)) * s * (0.6 + 0.7 * aSeed.w);
+  float w = (0.22 + 0.26 * fract(aSeed.x * 17.3)) * s;
   float vr = floor(fract(aSeed.x * 5.3) * 2.0);
   float a = aSeed.z;
-  vec2 p = vec2(position.x * w, position.y * h);
+  float sc = clamp(k * aSeed.w * 1.7, 0.0, 1.0); // grows out of the floor and shrinks away: size, never alpha
+  vec2 p = vec2(position.x * w, position.y * h) * sc;
   p = vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a));
   float lat = (fract(aSeed.x * 13.7) - 0.5) * 0.3 * s;
   vec3 base = aBase.xyz + right * lat + vec3(0.0, -0.1 * s + cyc * 0.05 * s, 0.0);
   vec3 wp = base + right * p.x + vec3(0.0, p.y, 0.0);
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
   vUv = vec2(0.5 * (position.x + 0.5), 0.5 * (1.0 - vr) + 0.5 * position.y);
-  vA = k * aSeed.w * step(0.0001, s) * 0.95;
+  vA = (sc > 0.08 && s > 0.0001) ? 1.0 : 0.0;
 }
 `;
 const DAB_VERT = VERT_COMMON + `
@@ -157,6 +155,7 @@ void main() {
   // every mark has its own rotation and aspect (nothing repeats), turning a little as it drifts
   float rot = aSeed.x * 37.0 + sin(uTime * 0.8 + aSeed.x * 20.0) * 0.35;
   float asp = 0.65 + 0.8 * fract(aSeed.x * 11.7);
+  size *= clamp(alpha * 2.2, 0.0, 1.0); // shrink instead of fade
   vec2 q = position.xy * vec2(asp, 1.0) * size;
   q = vec2(q.x * cos(rot) - q.y * sin(rot), q.x * sin(rot) + q.y * cos(rot));
   vec4 mv = viewMatrix * vec4(wp, 1.0);
@@ -165,7 +164,7 @@ void main() {
   float kind = floor(aSeed.w + 0.5);
   float col = mod(kind, 2.0), row = floor(kind / 2.0);
   vUv = vec2(0.5 + 0.25 * col + 0.25 * (position.x + 0.5), 1.0 - 0.25 * (row + 1.0) + 0.25 * (position.y + 0.5));
-  vA = alpha * step(0.0001, s);
+  vA = (alpha > 0.05 && s > 0.0001) ? 1.0 : 0.0;
 }
 `;
 const FRAG = `
@@ -174,9 +173,8 @@ varying vec2 vUv;
 varying float vA;
 void main() {
   vec4 t = texture2D(uMap, vUv);
-  float a = min(1.0, t.a * vA * 1.25);
-  if (a < 0.01) discard;
-  gl_FragColor = vec4(t.rgb, a);
+  if (t.a < 0.5 || vA < 0.5) discard; // opaque, hard-edged marks only
+  gl_FragColor = linearToOutputTexel(vec4(t.rgb, 1.0));
 }
 `;
 
@@ -199,7 +197,7 @@ export function createLift(o: { light: boolean }): Lift {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 2;
   const uTime = { value: 0 }, uStatic = { value: o.light ? 0 : 1 };
-  const mk = (vs: string) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: FRAG, uniforms: { uMap: { value: tex }, uTime, uStatic }, transparent: true, depthWrite: false, depthTest: true });
+  const mk = (vs: string) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: FRAG, uniforms: { uMap: { value: tex }, uTime, uStatic }, transparent: false, depthWrite: true, depthTest: true });
   const quad = (y0: number) => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, y0, 0, 0.5, y0, 0, 0.5, y0 + 1, 0, -0.5, y0 + 1, 0], 3));
