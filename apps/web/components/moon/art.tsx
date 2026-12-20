@@ -3,6 +3,7 @@
 import type { CSSProperties } from 'react';
 import { pickChibi2d, type Chibi2dPick } from '@/lib/user/chibi2d';
 import { chibiRecordOf } from '@/lib/moon/moonMock';
+import { UnreadMark } from '@/components/moonmark/UnreadMark';
 
 export const INK = '#6b4a2e';
 export const CREAM = '#fff6de';
@@ -38,18 +39,10 @@ export function Avatar({ userId, size, style }: { userId: string; size: number; 
   return <div style={{ width: size, height: size, borderRadius: '50%', background: '#f3e4c2', backgroundRepeat: 'no-repeat', border: `2px solid ${CREAM}`, boxSizing: 'border-box', flex: 'none', ...bg, ...style }} />;
 }
 
-/** unread: a small flat speech bubble with the count (no glow, no emoji) */
+/** unread: the hand-painted mark (components/moonmark; ?unread=1..6 picks the variant, default 1). `size` keeps the old badge's meaning: 26 = the mark at scale 1 */
 export function UnreadBadge({ n, size = 26, style }: { n: number; size?: number; style?: CSSProperties }) {
   if (n <= 0) return null;
-  const t = n > 99 ? '99+' : String(n);
-  const w = size * (t.length > 2 ? 1.5 : t.length > 1 ? 1.25 : 1);
-  return (
-    <svg data-unread={n} width={w} height={size * 1.2} viewBox={`0 0 ${w} ${size * 1.2}`} style={{ display: 'block', pointerEvents: 'none', ...style }}>
-      <path d={`M${size * 0.3} ${size} L${size * 0.18} ${size * 1.2} L${size * 0.55} ${size} Z`} fill="#e8573d" />
-      <rect x="0" y="0" width={w} height={size} rx={size * 0.5} fill="#e8573d" />
-      <text x={w / 2} y={size * 0.7} textAnchor="middle" fontSize={size * 0.58} fontWeight={800} fill="#fff" fontFamily={FONT}>{t}</text>
-    </svg>
-  );
+  return <UnreadMark n={n} scale={Math.max(0.6, size / 26)} style={style} />;
 }
 
 /** tiny flat white brush-dab sparkles (four-point dabs, no blur) */
