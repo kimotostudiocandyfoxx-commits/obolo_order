@@ -23,7 +23,7 @@ export type BrowseUi = {
   undoAt: number;
   /** the title of the opened bundle (the sub-row is showing), else null */
   inBundle: string | null;
-  focus: { index: number; id: string; title: string; user: boolean; empty: boolean };
+  focus: { index: number; id: string; title: string; user: boolean; empty: boolean; count: number };
   toast: string;
 };
 export type BrowseEvent =
@@ -417,7 +417,7 @@ export function createDomeBrowser(o: {
     const lf = lib.folders[fi];
     const bt = openB ? (lib.folders.find((x) => x.id === openB!.folder)?.items.find((e) => e.t === 'bundle' && e.id === openB!.bundle) as { title?: string } | undefined)?.title : undefined;
     const now = performance.now();
-    return { edit, mode: copyMode, undoAt: canUndo(undo, now) ? now + undoLeft(undo, now) : 0, inBundle: openB ? bt ?? 'まとめ' : null, focus: { index: fi, id: f?.id ?? '', title: f?.title ?? '', user: lf?.kind === 'user', empty: !!f && f.items.length === 0 }, toast };
+    return { edit, mode: copyMode, undoAt: canUndo(undo, now) ? now + undoLeft(undo, now) : 0, inBundle: openB ? bt ?? 'まとめ' : null, focus: { index: fi, id: f?.id ?? '', title: f?.title ?? '', user: lf?.kind === 'user', empty: !!f && f.items.length === 0, count: f?.items.length ?? 0 }, toast };
   };
   function rebuild(focusTo?: string) {
     const prevX = new Map(view.map((f, i) => [f.id, st.tx[i]]));

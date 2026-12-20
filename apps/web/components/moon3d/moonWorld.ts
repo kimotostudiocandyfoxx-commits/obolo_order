@@ -19,7 +19,7 @@ import { MOON_FLOAT as MF } from '@/lib/trip3d/moonFriendKits';
 import type { HeroSource } from '@/lib/moon3d/friendSource';
 import { effectiveSource, type FriendSource } from '@/lib/moon3d/friendSource';
 import { createJupiterKitFriends, type KitFriends } from './friendRender';
-import { createGlassDome, type DomeTone, type GlassDome } from './glassDome';
+import { createGlassDome, type DomeBgMode, type DomeTone, type GlassDome } from './glassDome';
 import { createDomeBrowser, type BrowseEvent, type DomeBrowser } from './DomeBrowser';
 import type { CollectionSource } from '@/lib/moon3d/domeBrowse';
 import { dabTex, earthTex, rng, skyTex, toonMat } from './paint';
@@ -70,7 +70,7 @@ export type WorldOpts = {
   member: string;
   pics: string[];
   /** the seated view: folders of round thumbnails ('folders', default) or the old arc of pictures ('arc'); null source = the arc */
-  browse?: { source: CollectionSource | null; tone: DomeTone; reduced: boolean; onEvent: (e: BrowseEvent) => void };
+  browse?: { source: CollectionSource | null; bg?: DomeBgMode; tone: DomeTone; reduced: boolean; onEvent: (e: BrowseEvent) => void };
   dpr: number;
   onPhase: (p: Phase) => void;
   onTap: (t: Target) => void;
@@ -149,8 +149,10 @@ export function createMoonWorld(o: WorldOpts) {
 
   // ---- dome ----
   const seats: SeatPose[] = sofa.seats;
-  const browser: DomeBrowser | null = o.browse?.source ? createDomeBrowser({ decorate: (m) => bend(m, 'dome'), host: o.canvas.parentElement ?? document.body, source: o.browse.source, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), project: (x, y, z) => screenB(x, y, z), onEvent: o.browse.onEvent, light: o.light, reduced: o.browse.reduced }) : null;
-  const dome: GlassDome = createGlassDome({ tone: o.browse?.tone, browser, decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), tableTop: sofa.tableTop, light: o.light });
+  let domeRef: GlassDome | null = null;
+  const browser: DomeBrowser | null = o.browse?.source ? createDomeBrowser({ decorate: (m) => bend(m, 'dome'), host: o.canvas.parentElement ?? document.body, source: o.browse.source, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), project: (x, y, z) => screenB(x, y, z), onEvent: (e) => { if (e.type === 'ui') domeRef?.setFolder(e.ui.focus.count, e.ui.focus.id); o.browse?.onEvent(e); }, light: o.light, reduced: o.browse.reduced }) : null;
+  const dome: GlassDome = createGlassDome({ bg: o.browse?.bg, reduced: o.browse?.reduced, tone: o.browse?.tone, browser, decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), tableTop: sofa.tableTop, light: o.light });
+  domeRef = dome;
   scene.add(dome.group);
   let picsReady: Promise<void> | null = null;
   const loadPics = () => (picsReady ??= dome.load(renderer));
