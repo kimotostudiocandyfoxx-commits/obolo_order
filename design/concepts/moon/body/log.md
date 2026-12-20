@@ -2,3 +2,7 @@
 - 2026-12-20T08:53 body_back: ok openai:gpt-image@2.5-sunburst ¥10.43 (total ¥19.6)
 - 2026-12-20T08:53 body_side: ok openai:gpt-image@2.5-sunburst ¥10.42 (total ¥30.0)
 - 2026-12-20T08:53 run done: ¥30.0
+- 2026-12-20T12:45 stand_hero: ok openai:gpt-image@2.5-sunburst ¥10.42 (total ¥10.4)
+- 2026-12-20T12:46 stand_side: ok openai:gpt-image@2.5-sunburst ¥11.69 (total ¥22.1)
+- 2026-12-20T12:46 stand_back: ok openai:gpt-image@2.5-sunburst ¥11.69 (total ¥33.8)
+- 2026-12-20T12:46 run done: ¥33.8
