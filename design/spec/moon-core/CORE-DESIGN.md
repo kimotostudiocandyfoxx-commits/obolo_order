@@ -28,10 +28,13 @@ Ids: UUID. Users keep the old uuid v4. Everything new is **UUIDv7** (time-sortab
 | Folder | `folders` | `id`, `user_id`, `planet`, `name`, `order` | max 8 per user per planet; each up to 88 collects (DECISIONS-LATEST §2). |
 | Collect / Kept | `collects` | `(user_id, work_id)`, `planet` (where met), `folder_id` null = 未整理 inbox, `stars` 0-3 (private marker, not a rank), `source` (`plaza`\|`sofa`\|`visit`\|`trip`), `collected_at` | the ONLY keep store. Keeping is final (no undo). Works with `price_yen > 0` are never kept by a tap (purchase instead). |
 | Purchase | `purchases` | `id`, `buyer_id`, `work_id` (the only work key), `seller_id` (snapshot), `price_yen`, `fee_yen`, `seller_yen`, `status` (`paid`\|`refunded`), `test` bool, `idempotency_key`, `created_at` | UNIQUE `(buyer_id, work_id)`: never bought twice; seller cannot buy own. |
-| Ledger | `ledger_entries` | `id`, `account_id`, `delta_yen`, `balance_after`, `reason`, `ref_type`, `ref_id`, `idempotency_key` UNIQUE, `seq`, `prev_hash`, `hash`, `created_at` | append-only; port of `mana_ledger` with the hash chain (`S/wallet/mana-chain.ts`) and `assertFlowAllowed`. |
-| Account | `accounts` | `id`, `user_id` null for platform, `type` (`pouch`\|`earnings`\|`platform`\|`payment_clearing`), `balance_yen` CHECK >= 0 (not for clearing), `updated_at` | `pouch` = prepaid balance the buyer spends (spend-only, non-redeemable, never to another user); `earnings` = seller revenue (payable). |
+| Ledger | `ledger_entries` | `id`, `account_id`, `unit` (`mana_tenths`\|`yen`), `delta` (integer in that unit; mana is integer TENTHS, 0.1 precision), `balance_after`, `reason` (`monthly_grant`, `gem_purchase`, `making`, `storage`, `work_purchase`, `work_sale`, `refund`, `payout`, `expiry_reset`, ...), `ref_type`, `ref_id`, `idempotency_key` UNIQUE, `seq`, `prev_hash`, `hash`, `created_at` | append-only; ONE ledger, owned by core (DECISIONS #8); port of `mana_ledger` with the hash chain (`S/wallet/mana-chain.ts`), tenths handling (`splitMana`, migration 0052) and `assertFlowAllowed` from `@obolo/ledger`. |
+| Account | `accounts` | `id`, `user_id` null for platform, `type` (`mana_monthly`\|`mana_gem`\|`earnings`\|`platform`\|`payment_clearing`), `unit`, `balance` CHECK >= 0 (not for clearing), `updated_at` | `mana_monthly` = the plan's 88 mana, reset at each renewal (no carry-over, DECISIONS #7); `mana_gem` = purchased gems (no expiry in test, L8); spend takes monthly first, then gems. Mana is spend-only, non-redeemable, never to another user. `earnings` = seller revenue in yen (payable). The old "pouch" IS the mana wallet: buying a work spends 8 mana. |
 | Payout | `payouts` | `id`, `user_id`, `amount_yen`, `fee_yen`, `status` (`requested`\|`approved`\|`paid`\|`failed`\|`cancelled`), `period`, `bank_ref`, `created_at`, `paid_at` | M5 only. Created by the user, approved by the operator (admin), paid manually or via provider. |
-| Charge | `charges` | `id`, `user_id`, `provider` (`stripe`\|`test`), `provider_ref`, `amount_yen`, `status` (`open`\|`paid`\|`failed`\|`refunded`), `test` bool | チャージ (pouch top-up). Webhook-driven, idempotent on `(provider, provider_ref)`. |
+| Charge | `charges` | `id`, `user_id`, `provider` (`stripe`\|`test`), `provider_ref`, `amount_yen`, `gem_id` (gem88/gem888/gem8888), `status` (`open`\|`paid`\|`failed`\|`refunded`), `test` bool | Mana Gem purchase. Webhook-driven, idempotent on `(provider, provider_ref)`. Port source: `S/billing/pay.service.ts`, `komoju.service.ts`, `MANA_GEMS`. |
+| Subscription | `subscriptions` | `id`, `user_id`, `provider`, `provider_ref`, `status`, `period_start`, `period_end`, `test` bool | the 88-yen month; each paid renewal writes `monthly_grant` +88 mana after the storage deduction (§5a). Port source: `S/billing/billing.service.ts`. |
+| Cost event | `cost_events` | `id`, `user_id`, `job_ref`, `provider`, `cost_yen_tenths`, `price_tenths`, `created_at` | one row per paid making (cost recorded, price charged); audit for the 8% rule. |
+| Storage day | `storage_days` | `(user_id, day)`, `bytes` | daily snapshot of billable bytes; the month's fee = average of the days x unit price. |
 | Head asset | `head_assets` | `(user_id, version, tier)` tier `R`\|`M`\|`S`\|`card`, `media_id`, `fit` jsonb, `status` | one folder per version (`head/<shard>/<userId>/<v>/<tier>`); pointer `users.current_head_version`; old versions swept by rule 7 days. Output of the existing head3d pipeline; core stores, does not generate (M1). |
 | Event log | `events` | `id`, `at`, `actor_id`, `type`, `ref`, `data` jsonb | audit + observability (see §9); not user data to display. |
 
@@ -65,8 +68,9 @@ Auth: `Authorization: Bearer <old session token>`. Writes accept `Idempotency-Ke
 | delete work | `DELETE /v1/works/:id` | soft (`deleted_at`), media purged after 7 days; for a sold work see §5 (buyers lose the right to view; refund only from the seller's unpaid balance) |
 | collect | `POST /v1/collects` `{workId, source, planet}` (idempotent, 409 `FOR_SALE` when priced); `PATCH /v1/collects/:workId` `{folderId?, stars?}`; `DELETE` (release); `GET /v1/me/collects?folder=&planet=` | creator never sees it |
 | folders | `GET/POST/PATCH/DELETE /v1/me/folders` | max 8 per planet |
-| pouch | `GET /v1/me/pouch` -> `{balanceYen, monthLeftYen?, history[]}` | |
-| charge | `POST /v1/charges` `{amountYen}` -> checkout url (test provider in test env) ; webhook `POST /v1/webhooks/stripe` | |
+| mana | `GET /v1/me/mana` -> `{monthlyTenths, gemTenths, nextRenewalAt, history[]}`; `GET /v1/me/storage` -> `{usedBytes, monthEstimateTenths, unitTenthsPerGb}` (Bluena shows it in one line) | amounts in tenths, the client formats 0.1 |
+| making price | `POST /v1/making/quote` -> `{priceTenths}`, `POST /v1/making` (Idempotency-Key; spends mana, then starts the generator job, refunds on failure) | M2 |
+| gem | `POST /v1/charges` `{gemId}` -> checkout url (test provider in test env); subscription `POST /v1/subscription`; webhooks `POST /v1/webhooks/stripe` | M4 |
 | buy 8 yen | `POST /v1/works/:id/purchase` (Idempotency-Key required) | one DB transaction (§5) |
 | owned | `GET /v1/me/purchases` | |
 | sales (private) | `GET /v1/me/sales` -> own earnings and per-work sale list | never exposed to others |
@@ -75,7 +79,7 @@ Auth: `Authorization: Bearer <old session token>`. Writes accept `Idempotency-Ke
 | head | `GET /v1/users/:id/head` (viewer relation checked), `POST /v1/me/head/versions` (from the pipeline) | |
 | ops | `GET /healthz`, `GET /v1/admin/ledger/verify` (hash-chain + balance = sum check) | |
 
-Error codes (stable): `FRIENDS_ONLY`, `FOR_SALE`, `NOT_ENOUGH_BALANCE`, `ALREADY_OWNED`, `OWN_WORK`, `AGE_RESTRICTED`, `MONTH_CAP`, `QUOTA_FULL`, `BAD_MEDIA_PRESET`, `FILE_TOO_LARGE`, `STEP_UP_REQUIRED`, `STALE_VERSION`, `PLAZA_FULL`, `NOT_FOUND`.
+Error codes (stable): `FRIENDS_ONLY`, `FOR_SALE`, `NOT_ENOUGH_BALANCE`, `ALREADY_OWNED`, `OWN_WORK`, `AGE_RESTRICTED`, `MONTH_CAP`, `MANA_SHORT`, `BAD_MEDIA_PRESET`, `FILE_TOO_LARGE`, `STEP_UP_REQUIRED`, `STALE_VERSION`, `PLAZA_FULL`, `NOT_FOUND`.
 
 ## 3. IDs and versioning rules
 - `userId` = old uuid, forever. `workId`, `mediaId`, `folderId`, `purchaseId` = UUIDv7. `plazaId` = the pair; string form `<userId>:<planet>`. `planetId` = shared planet list (`jupiter`..`neptune`, plus `null` = Moon).
@@ -91,7 +95,7 @@ R2 bucket obolo-core[-test]
   head/<shard>/<userId>/<version>/<tier>.glb|webp   head assets (own folder per version)
   tmp/<uploadId>                                 pending uploads, lifecycle 24 h
 ```
-Quota and file rules (DECISIONS #6): one total per user (`users.storage_quota_bytes`, default = 1 GB; `used_bytes` = sum of `media.bytes` where `state=ready` and the media is a work media; `head/` files and chibi/plaza-generated files are excluded). A full quota blocks creating new works and uploads (`QUOTA_FULL`) but never removes posted works. Cost basis: R2 has no egress fee, so cost = stored GB x monthly price, bounded per user by the quota; an add-on priced above that cost cannot lose money. **The core never converts media.** The app's export (and the server's own generators) produce the preset; the core validates it at `POST /v1/media/:id/complete` by probing the file (ffprobe-style read, no re-encode) and rejects with `BAD_MEDIA_PRESET` (which field failed) or `FILE_TOO_LARGE` (the hidden safety cap, 200 MB). The stored size is the uploaded size. Presets (first proposal; numbers follow what the old system already uses in `SH/config.ts` `MEDIA_POLICY`, `S/media/transcode.ts` and `S/mv/render.ts`; owner/engineering confirm):
+Storage is billed, not capped (DECISIONS #7): every stored byte of work media counts (`head/` files, chibi and plaza-generated files excluded); `storage_days` snapshots the billable bytes daily; the month's fee in mana tenths = ceil(average GB x unit tenths per GB-month); the unit = R2 cost per GB-month with the 8% rule (fee share first, then x 1.08), about 2.5 mana at 150 yen/USD (`STORAGE_GB_MONTH_USD` 0.015 in the old config; verify the current Cloudflare price; reviewed every 3 months and shown on screen). No free quota (decided). If mana is short, new works and uploads are refused (`MANA_SHORT`); posted works stay; 30-day grace, then the owner decides what to delete, never silent deletion. Cost basis: R2 has no egress fee and cost is linear in stored GB, so the fee covers it plus 8% at any scale. **The core never converts media.** The app's export (and the server's own generators) produce the preset; the core validates it at `POST /v1/media/:id/complete` by probing the file (ffprobe-style read, no re-encode) and rejects with `BAD_MEDIA_PRESET` (which field failed) or `FILE_TOO_LARGE` (the hidden safety cap, 200 MB). The stored size is the uploaded size. Presets (first proposal; numbers follow what the old system already uses in `SH/config.ts` `MEDIA_POLICY`, `S/media/transcode.ts` and `S/mv/render.ts`; owner/engineering confirm):
 
 | Kind | Preset (accepted) | Already in the old system |
 |---|---|---|
@@ -130,6 +134,21 @@ Rules inherited from `@obolo/ledger` §3.2 (legal architecture, keep): pouch is 
 - **Invariants checked nightly and in tests**: sum of ledger deltas = account balance; each purchase has exactly 3 balanced entries; no negative pouch; hash chain intact.
 - **Daily buy limit** 88 per user (abuse guard, same as `POUCH_BUYS_PER_DAY`); **trailer** 15 s (`POUCH_TRAILER_SECONDS`) for priced works.
 
+## 5a. Mana: plan, gems, making cost, storage fee (DECISIONS #7, #8)
+```
+ 88 yen/month plan --webhook--> storage fee of the month FIRST (mana_monthly, then mana_gem) -> reset mana_monthly -> grant +88.0 mana
+ Mana Gem 88 / 888 / 8888 yen --webhook--> mana_gem +88.0 / 888.0 / 8888.0 (tenths: 880 / 8880 / 88880)
+ making:  price = ceil( cost_yen / (1 - fee) x 1.08 x 10 ) / 10 mana   (spend monthly first, then gems; job fails -> refund entry)
+ storage: ceil( avg GB x unit ) mana at month end / renewal   (unit about 2.5 mana per GB-month)
+ work purchase: -8.0 mana from the buyer  -> seller earnings +8 yen (section 5)
+```
+- The 8% basis is decided: the payment processing fee is part of cost, then 8% is added (`fee` = 0.036 for Stripe cards today, `STRIPE_FEE_RATE`; KOMOJU methods have their own rates, to be put in config). One mana therefore buys about 1/1.12 = 0.89 yen of real cost.
+- Precision: integer tenths everywhere; rounding up to 0.1 as in `SH/manaPrice.ts`.
+- No carry-over: at each renewal `mana_monthly` is zeroed by an `expiry_reset` entry and 88.0 granted. Gems are untouched (L8 open).
+- Ledger scope: ONE ledger in core; the old system's mana balances are ignored/reset (DECISIONS #8). Port sources: `SH/manaPrice.ts` (price rule with tenths), `S/wallet/ledger.service.ts` (spend/refund/tenths), `S/wallet/mana-chain.ts` (hash chain), `S/billing/*` (Stripe/KOMOJU gem checkout, webhooks, subscription), `SH/storage.ts` + `S/storage/*` (old Bluena storage tiers: included GB, 7-day grace, `STORAGE_*` config) as ideas only; the new rule is the metered fee.
+- Integration risk (M2): the generators (images, songs, movies, voices) live in the old API and charge the OLD mana inside their services. The core must call them through an internal route that does not charge (service token plus a `noCharge` scope), record the model cost in `cost_events` (their `gen_costs` logging exists), and charge in core mana. Until that route exists nothing can be made from the core. Estimate 3-5 days inside M2.
+- Remaining loss traps (OPEN-QUESTIONS 11b): the 8-yen works market is set to fee 0 (12/13), but the platform pays the card fee on the gem that became the 8 mana and the bank fee on payouts, so at fee 0 it loses about 3.6% on every sale; recommendation: market fee at least the payment fee share (about 4%), or consciously accept it as marketing.
+
 ## 6. Age rules (all flagged legal-review, R-OPEN-13; the core only has the slots)
 | # | Item | Current conflicting sources | Core behaviour until reviewed |
 |---|---|---|---|
@@ -139,6 +158,7 @@ Rules inherited from `@obolo/ledger` §3.2 (legal architecture, keep): pouch is 
 | L4 | guardian consent method, age verification method | `users.guardian_consent_*`, `pouch_state.guardian_consent_at` (self-declared today) | not built; `birth_year` is self-declared, never trusted for money beyond the rule above |
 | L5 | tax, invoice (インボイス), 源泉, 特商法 page | `/tokushoho` exists for subscriptions | before M5 |
 | L6 | deleting a work that others bought; refunds only from the unpaid balance; the buy-screen wording | owner rule 2026-12-20 (DECISIONS #3); earlier text in `user-data-model.md` §7 #1 was open | implement as stated in §5 and §7; lawyer to confirm before M5 |
+| L8 | do Mana Gems expire? monthly mana resets each month (owner decision); prepaid payment instrument rules (前払式支払手段, Payment Services Act) and consumer-law display of expiry | owner: monthly mana does not carry over; gems unreviewed | gems do NOT expire in the test; the lawyer decides before M5; show the reset date on screen either way |
 | L7 | personal data of minors (heads/faces) | `user-head-pipeline.md`, privacy docs | viewer-relation check on head endpoints; nothing more |
 
 ## 7. Delete user = delete works
@@ -186,10 +206,10 @@ Flag: `NEXT_PUBLIC_CORE_URL` (empty = mocks, exactly today's behaviour) AND per-
 | M | Goal | Scope | Effort (one engineer + Claude) | Risk | Testable without real money? |
 |---|---|---|---|---|---|
 | **M1** data + plaza read (Jupiter, Mercury) | `apps/core` skeleton, DB, auth bridge, `users`, `friendships` mirror, `works`/`media`/`plazas`/`head_assets` read side, seed 6 test users with real uuids and 12 works each, `GET plazas/*`, works feeds, contract tests, web flag + `corePlazaProvider` + `coreContentProvider` | 8-12 working days | Medium: auth bridge to old API, figure->userId mapping, perf of first plaza paint | Yes, everything (no money) |
-| **M2** Moon create + publish | media upload, `POST works`, versions, post (planet from kind, posted once, 88 h derived), take back, check, Moon UI calls core for Jupiter art and Mercury song only; old job services produce files | 8-12 days | Medium-high: connecting old generators (jobs) to core media; two flows for a while | Yes (use generator stubs in CI, real generators in a manual run) |
+| **M2** Moon create + publish | media upload, `POST works`, versions, post (planet from kind, posted once, 88 h derived), take back, check, Moon UI calls core for Jupiter art and Mercury song only; **plus the mana ledger (monthly grant by the test provider, spend on making at cost x 1.08 in tenths, storage fee job) and the no-charge route to the old generators** (§5a); old job services produce files | 12-17 days | High: connecting old generators to core media and bypassing their old mana charge; the ledger must be right before anything is made | Yes (use generator stubs in CI, real generators in a manual run) |
 | **MC** chat (see §13) | 1-1 + group + Bati chat storage, unread, history list, Moon friend ring data, port of the voice/work message kinds | 12-18 days | High: real-time, moderation, a big old surface to port; start after M1, parallel to M2/M3 | Yes (no money) |
 | **M3** collect + kept | `collects`, `folders`, rings write, localStorage upload-once, Bluena inbox on server, internal keep counts for oshi 44 | 5-7 days | Low-medium: migration of browser data, idempotency | Yes |
-| **M4** buy + payout in test mode | accounts, ledger (port), `charges` with the `test` provider, purchase transaction, owned, private sales page, payout request/approve (manual, `TEST`), invariants job, reconciliation | 10-14 days | High (money correctness) but contained by invariants and the test env | **Yes: entire flow with fake money**; Stripe test keys optional for the charge webhook path |
+| **M4** buy + payout in test mode | Mana Gem purchase and the 88-yen subscription through the payment provider (Stripe test keys first; port of `S/billing`), `charges` with the `test` provider, earnings account and the 8-mana purchase, purchase transaction, owned, private sales page, payout request/approve (manual, `TEST`), invariants job, reconciliation | 10-14 days | High (money correctness) but contained by invariants and the test env | **Yes: entire flow with fake money**; Stripe test keys optional for the charge webhook path |
 | **M5** real money | Stripe live for charge, bank payout process, 18+ gate, terms/特商法/インボイス, refund policy live, legal sign-off L1-L7, staged rollout (10 users) | 10 days + legal lead time (weeks) | Highest: legal, tax, support | No: needs a real card and real bank transfer by design; use ¥8 purchases between your own accounts first |
 
 Order dependency: M1 -> M2 -> M3 and MC (after M1) can overlap (M3 needs works); M4 needs M2; M5 needs M4 + legal. Nothing in M1-M4 touches the old API or the old DB except the read-only auth call. Exit criteria per milestone: contract tests green against mock and core, no console errors in the lab flows on iPad, rollback = flag off.
@@ -250,7 +270,7 @@ Recommended: 1-1 and group messages kept 400 days then purged (same job pattern 
 - Risks: porting message kinds without losing the voice-clean pipeline; unread counters drifting (mitigated by recompute-on-open and a nightly check); moderation of images and text (reports + blocks + operator list before launch); two chat stores running in parallel during migration (old chat frozen read-only, new threads start empty: no data migration, DECISIONS in OPEN-QUESTIONS).
 - Effort: 12-18 days (milestone MC above), about half of it the Moon UI wiring.
 
-## 14. Login, sessions, IDs (PENDING OWNER: the answer is expected shortly; drafted from the owner's concern that money is involved and accounts must not be taken over)
+## 14. Login, sessions, IDs (DECIDED 2026-12-20, owner accepted the recommendation; sign-up stays invite-only for the 300-person test, open sign-up is a later question)
 
 ### 14.1 What the old system already does (reuse through the token bridge)
 | Piece | Where | State |
@@ -277,6 +297,7 @@ Recommended: 1-1 and group messages kept 400 days then purged (same job pattern 
 - **Sessions**: a device list (name, first/last seen, coarse place) and "log out everywhere"; sessions older than 30 days expire; a new device login sends an email.
 - **Rate limits and lockouts**: keep the existing limits; add a per-account lockout after repeated wrong codes (15 min), and a lockout alert email.
 - **Recovery never bypasses these**: lost access to the email = manual operator process with identity checks and the same 72 h cooling; no "skip the code" path.
+- **Sign-up for the test**: invite-only (the old `NOT_INVITED` rule stays, but unknown emails must get the same silent answer); open sign-up later.
 - **IDs**: hidden internal uuid (system made, never shown) + a public display name (duplicates allowed) + an optional unique **handle** chosen by the user for finding ダチ: lowercase letters, digits, underscore, 3-20 chars, changeable at most once per 30 days, reserved words blocked (admin, obolo, support, ...), old handles are not reused for 90 days. The old `card_token` link keeps working for inviting.
 - Core `users` gets `handle` + `handle_changed_at`; step-up state lives in Redis (`stepup:<userId>:<class>` with TTL).
 - Effort: the core can reuse code login on day one (0 days); step-up + session list + email-change + payout cooling are part of M4 (about 5-7 extra days); passkeys need the final domain, planned for M5.
