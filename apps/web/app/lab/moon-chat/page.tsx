@@ -5,6 +5,9 @@ import { Suspense, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { labPack } from '@/lib/moonchat/labPack';
 import { bigPack } from '@/lib/moonchat/stickers';
+import { parseOrder } from '@/lib/moonchat/timeline';
+import { parseBadge } from '@/components/moonchat/UnreadBadge';
+import { parseFrame } from '@/components/moonchat/ArcFrame';
 
 /**
  * /lab/moon-chat: the Moon's expressive 1-1 chat as an OVERLAY on the plaza (dummy friends through lib/core/chat/chatMock; not wired to the core).
@@ -20,6 +23,10 @@ import { bigPack } from '@/lib/moonchat/stickers';
  *   ?pack=24              your stickers as a pack of 24 (the selector must scale to 20-30+)     ?twoseg=1  the friend's first line has two stickers (a mark)
  *   (the mouth-flap experiment is NOT part of the chat any more: see /lab/moon-chat-flap)
  *   ?motion=talk|happy-talk|surprised-talk|banzai|jump  the friend's first line is sent with that sticker (loops while it is spoken; tap anywhere skips it to the poster)
+ *   ?order=top  hidden experiment: newest at the top (default = an ordinary chat: oldest at the top, newest at the bottom, mine right / friend's left)
+ *   ?feet=0.5,0.78  where the figure's feet stand (fractions of the stage; in the Moon: the projected feet of the 3D friend)
+ *   ?arcframe=1..5  what is painted behind the sticker arc: 1 wash, 2 brush stroke, 3 hanging garland, 4 quilted ribbon, 5 moon cradle (default 1)
+ *   ?badge=dab|moon|ribbon  three looks for the new-lines count (with ?unread=3)
  *   ?chrome=0 hide the lab buttons     ?light=1 light mode     ?sky=gradient
  */
 const MoonChatView = dynamic(() => import('@/components/moonchat/MoonChatView').then((m) => m.MoonChatView), { ssr: false });
@@ -31,6 +38,8 @@ function Lab() {
   const stickers = useMemo(() => (q.get('stickers') === 'off' ? null : labPack(friend)), [q, friend]);
   const myPack = useMemo(() => { const pk = q.get('stickers') === 'off' ? null : labPack('e01'); if (!pk) return null; const n = Number(q.get('pack') ?? 0); return n > 8 ? bigPack(pk, n) : pk; }, [q]);
   const motion = q.get('motion');
+  const f = (q.get('feet') ?? '').split(',').map(Number);
+  const feet = f.length === 2 && f.every((n) => Number.isFinite(n) && n > 0 && n < 1) ? { x: f[0], y: f[1] } : null;
   const two = q.get('twoseg') === '1';
   const sky = q.get('sky') === 'gradient' ? 'linear-gradient(#0b0a24, #1c1b4a 60%, #2a2750)' : 'url(/talk/bg-moon-plaza-wide.webp) center/cover #0b0a24';
   return (
@@ -52,6 +61,10 @@ function Lab() {
         chrome={q.get('chrome') == null ? undefined : q.get('chrome') !== '0'}
         autoCutover={enter ? 1200 : 0}
         enterFrom={null}
+        order={parseOrder(q.get('order'))}
+        badge={parseBadge(q.get('badge'))}
+        arcFrame={parseFrame(q.get('arcframe'))}
+        feet={feet}
         sim={{ offline: q.get('offline') === '1', failFirstSend: q.get('failfirst') === '1' }}
       />
     </div>

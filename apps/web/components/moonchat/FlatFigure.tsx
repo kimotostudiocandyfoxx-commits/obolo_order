@@ -220,7 +220,7 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
   const skinGrad = `sk${uid}`;
   return (
     <div data-figure={id} style={{ position: 'relative', width: w, height: h, pointerEvents: 'none' }}>
-      <div ref={r('cam') as never} style={{ position: 'absolute', inset: 0, transformOrigin: `50% ${(eyeY / ART.h) * 100}%`, willChange: 'transform' }}>
+      <div ref={r('cam') as never} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 98%', willChange: 'transform' }}>
         <div ref={r('body') as never} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 98%', willChange: 'transform' }}>
           {marks.includes('lines') && <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width={w} height={h} style={{ position: 'absolute', inset: 0, overflow: 'visible' }} aria-hidden><Burst cx={(lx + rx) / 2} ey={eyeY} /></svg>}
           {stickers ? (

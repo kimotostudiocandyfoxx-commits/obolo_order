@@ -5,6 +5,7 @@ import { createHold, HOLD } from '@/lib/moonchat/hold';
 import { loadSheet, motionClock } from '@/lib/moonchat/motionPlayer';
 import { SLOT_JA, SLOT_NAMES, orderedSlots, type StickerPack, type StickerSlot } from '@/lib/moonchat/stickers';
 import { FONT } from './TypeLine';
+import { ArcFrame, CancelCloud, DEFAULT_FRAME, type ArcState, type FrameKind } from './ArcFrame';
 
 /**
  * The Moon chat's input. MIC FIRST (owner 12/20): a big round mic at the bottom centre — HOLD to talk, release to send, slide UP to cancel —
@@ -39,6 +40,7 @@ export function composerMetrics(layout: Layout, w: number, h: number, kb: boolea
 }
 
 const CSS = `
+@keyframes mcc-sway{0%,100%{transform:rotate(-0.7deg)}50%{transform:rotate(0.7deg)}}
 @keyframes mcc-ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.75);opacity:0}}
 @keyframes mcc-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.04)}}
 @keyframes mcc-dab{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
@@ -152,6 +154,8 @@ export type ComposerProps = {
   micBlocked: boolean;
   onBlocked: () => void;
   hint: boolean;
+  /** what is painted behind the arc (1-5, see ArcFrame; default 1) */
+  arcFrame?: FrameKind;
   calm: boolean;
   onPicToggle: () => void;
   children?: React.ReactNode;
@@ -249,6 +253,12 @@ export function Composer(p: ComposerProps) {
   const vis: { i: number; o: number }[] = [];
   for (let i = Math.max(0, Math.floor(pos - 3.3)); i <= Math.min(list.length - 1, Math.ceil(pos + 3.3)); i++) vis.push({ i, o: i - pos });
 
+  const arcHalf = Math.min(p.w / 2 - 8, 3.4 * m.step + 60);
+  // the arc through the sticker centres (container pixels), and the stickers on it now: what the painted frame is drawn along
+  const arcLine = Array.from({ length: 29 }, (_, k) => { const o = -3.5 + k * 0.25; const g = geo(o); return { x: arcHalf + g.x, y: g.y + g.size / 2 }; });
+  const arcItems = vis.map(({ o }) => { const g = geo(o); return { x: arcHalf + g.x, y: g.y + g.size / 2, size: g.size, o }; });
+  const arcState: ArcState = cancelArmed ? 'cancel' : p.talking ? 'hold' : dragging ? 'swipe' : 'idle';
+
   const stripEl = (
     <div data-strip style={{ position: 'absolute', left: p.kb ? 14 : 14, right: 14, bottom: p.kb ? 64 + 6 : 14 + m.mic + 8, height: 58, display: 'flex', alignItems: 'center', gap: 8 }}>
       <div data-strip-scroll style={{ flex: 1, minWidth: 0, display: 'flex', gap: 8, overflowX: 'auto', alignItems: 'center', padding: '4px 2px', scrollSnapType: 'x proximity' }}>
@@ -307,7 +317,8 @@ export function Composer(p: ComposerProps) {
           <>
             {p.layout === 'split' && p.mode !== 'plain' && stripEl}
             {arcMode && (
-              <div data-arc data-active={dragging || p.talking ? 1 : 0} onPointerDown={arcDown} onPointerMove={arcMove} onPointerUp={arcUp} onPointerCancel={arcUp} style={{ position: 'absolute', left: micCx - Math.min(p.w / 2 - 8, 3.4 * m.step + 60), width: 2 * Math.min(p.w / 2 - 8, 3.4 * m.step + 60), bottom: 14 + m.mic + 8, height: m.arcH, touchAction: 'none', borderRadius: 28, border: dragging || p.talking ? `3px dashed ${CREAM}99` : '3px dashed transparent', background: dragging || p.talking ? '#1d163355' : 'transparent', cursor: 'grab', userSelect: 'none' }}>
+              <div data-arc data-active={dragging || p.talking ? 1 : 0} onPointerDown={arcDown} onPointerMove={arcMove} onPointerUp={arcUp} onPointerCancel={arcUp} style={{ position: 'absolute', left: micCx - arcHalf, width: 2 * arcHalf, bottom: 14 + m.mic + 8, height: m.arcH, touchAction: 'none', cursor: 'grab', userSelect: 'none' }}>
+                <ArcFrame kind={p.arcFrame ?? DEFAULT_FRAME} w={2 * arcHalf} h={m.arcH} line={arcLine} items={arcItems} state={arcState} active={dragging || p.talking} sway={dragging || p.talking} />
                 {vis.map(({ i, o }) => {
                   const g = geo(o);
                   const s = list[i];
@@ -325,7 +336,7 @@ export function Composer(p: ComposerProps) {
               </div>
             )}
             {p.talking && arcMode && (
-              <div data-cancel-zone data-armed={cancelArmed ? 1 : 0} style={{ position: 'absolute', left: micCx - 120, width: 240, bottom: 14 + m.mic + 8 + m.arcH + 12, height: 44, borderRadius: 22, border: `3px dashed ${cancelArmed ? '#ff8a7a' : CREAM + '88'}`, background: cancelArmed ? '#7b2f3acc' : '#1d163388', display: 'grid', placeItems: 'center', fontSize: 15 }}>{cancelArmed ? 'はなして とりけし' : 'うえへ で やめる'}</div>
+              <div style={{ position: 'absolute', left: micCx - 120, bottom: 14 + m.mic + 8 + m.arcH + 8 }}><CancelCloud w={240} armed={cancelArmed} /></div>
             )}
             {modeBtn}
             {micBtn}

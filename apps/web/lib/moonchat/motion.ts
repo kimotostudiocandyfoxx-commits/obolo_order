@@ -54,9 +54,10 @@ export function motionAt(kind: Motion, t: number): Pose {
   }
 }
 
-/** talking: a small bounce with the mouth's opening and the phrase nods (rad) */
+/** talking: a small stretch with the mouth's opening and the phrase nods (rad); feet planted */
 export function talkAt(open: number, nod: number): Pose {
-  return { x: 0, y: -0.006 * open, rot: nod * 1.3, sx: 1, sy: 1 + 0.004 * open };
+  // the feet stay planted: the talk rhythm is a tiny stretch from the feet, never a lift
+  return { x: 0, y: 0, rot: nod * 1.3, sx: 1, sy: 1 + 0.006 * open };
 }
 
 export const addPose = (a: Pose, b: Pose): Pose => ({ x: a.x + b.x, y: a.y + b.y, rot: a.rot + b.rot, sx: a.sx * b.sx, sy: a.sy * b.sy });
