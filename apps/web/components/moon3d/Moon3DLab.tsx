@@ -21,6 +21,8 @@ import { preloadSofaAssets } from './SofaModel';
 import { craterFrom, floorFrom } from '@/lib/moon3d/groundOpts';
 import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
 import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
+import { mockCollection } from '@/lib/moon3d/domeBrowse';
+import { DomeBrowseOverlay, hintSeen, markHintSeen, type Opened } from './DomeBrowseOverlay';
 
 /**
  * /lab/moon3d: My Moon as a 3D plaza (first version, dummy data only, not wired to the core).
@@ -60,6 +62,11 @@ export function Moon3DLab() {
   const [lines, setLines] = useState<Record<string, string>>({});
   const [loaded, setLoaded] = useState(false);
   const [phase, setPhase] = useState<Phase>('plaza');
+  // the seated browser (?browse=folders default | arc, ?mockfolders=N, ?tone=old, ?hint=1): the large view and the first-time hint
+  const [opened, setOpened] = useState<Opened | null>(null);
+  const [hint, setHint] = useState(() => typeof window === 'undefined' ? false : new URLSearchParams(window.location.search).get('hint') === '1' || !hintSeen());
+  const reduced = useMemo(() => typeof window !== 'undefined' && (new URLSearchParams(window.location.search).get('reduced') === '1' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
+  const closeOpened = useCallback(() => { setOpened(null); wref.current?.browser?.setOpen(false); }, []);
   const [thread, setThread] = useState<ChatThread | null>(null);
   const [tapState, setTapState] = useState<TapState>(tapIdle);
   const [bubble, setBubble] = useState<string | null>(null);
@@ -216,6 +223,15 @@ export function Moon3DLab() {
       friendSource: friendSourceFrom(params.get('friends')),
       member: params.get('member') ?? 'p2',
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),
+      browse: {
+        source: params.get('browse') === 'arc' ? null : mockCollection(Number(params.get('mockfolders')) || 3),
+        tone: params.get('tone') === 'old' ? 'old' : 'night',
+        reduced,
+        onEvent: (e) => {
+          if (e.type === 'moved') { setHint(false); markHintSeen(); }
+          else if (e.type === 'open') { setOpened({ folder: e.folder, item: e.item }); wref.current?.browser?.setOpen(true); }
+        },
+      },
       dpr: Number(params.get('dpr')) || 1, // 1x (R-PERF-01); ?dpr= overrides
       onPhase: (p) => { phaseRef.current = p; setPhase(p); onPhaseRef.current(p); },
       onTap: (t) => applyTapRef.current(t),
@@ -223,11 +239,12 @@ export function Moon3DLab() {
       onProject: (l) => onProjectRef.current(l),
     });
       wref.current = w;
+      if (w.phase() !== 'plaza') { phaseRef.current = w.phase(); setPhase(w.phase()); } // ?dome=1 starts seated: no transition event comes
       setLoaded(true);
       (window as unknown as { __moon3d: unknown }).__moon3d = { world: w, tap: (t: Target) => applyTapRef.current(t) };
     });
     return () => { gone = true; w?.dispose(); wref.current = null; };
-  }, [light, params]);
+  }, [light, params, reduced]);
 
   const closeThread = () => {
     setThread(null);
@@ -268,7 +285,7 @@ export function Moon3DLab() {
           </div>
         )}
       </div>
-      {(phase === 'seated' || phase === 'seatedLoading') && !thread && (
+      {(phase === 'seated' || phase === 'seatedLoading') && !thread && !opened && (
         <button data-stand aria-label="もどる" onClick={() => wref.current?.stand()} style={{ position: 'absolute', left: 16, top: 16, width: 52, height: 52, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', boxShadow: `0 3px 0 ${INK}33`, zIndex: 20 }}>
           <svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
@@ -287,6 +304,7 @@ export function Moon3DLab() {
           </Suspense>
         </div>
       )}
+      <DomeBrowseOverlay opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />
       {!chatting && <BluenaButton onPick={thread ? (it) => bluenaPick.current?.(it) : undefined} />}
     </div>
   );

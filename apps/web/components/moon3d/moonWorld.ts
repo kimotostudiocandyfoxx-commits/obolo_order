@@ -19,7 +19,9 @@ import { MOON_FLOAT as MF } from '@/lib/trip3d/moonFriendKits';
 import type { HeroSource } from '@/lib/moon3d/friendSource';
 import { effectiveSource, type FriendSource } from '@/lib/moon3d/friendSource';
 import { createJupiterKitFriends, type KitFriends } from './friendRender';
-import { createGlassDome, type GlassDome } from './glassDome';
+import { createGlassDome, type DomeTone, type GlassDome } from './glassDome';
+import { createDomeBrowser, type BrowseEvent, type DomeBrowser } from './DomeBrowser';
+import type { CollectionSource } from '@/lib/moon3d/domeBrowse';
 import { dabTex, earthTex, rng, skyTex, toonMat } from './paint';
 import { buildSofa, buildSofaGlb, type SofaBuild } from './SofaModel';
 import { setObstacles } from '@/lib/moon3d/walk';
@@ -67,6 +69,8 @@ export type WorldOpts = {
   camNear: boolean;
   member: string;
   pics: string[];
+  /** the seated view: folders of round thumbnails ('folders', default) or the old arc of pictures ('arc'); null source = the arc */
+  browse?: { source: CollectionSource | null; tone: DomeTone; reduced: boolean; onEvent: (e: BrowseEvent) => void };
   dpr: number;
   onPhase: (p: Phase) => void;
   onTap: (t: Target) => void;
@@ -145,7 +149,8 @@ export function createMoonWorld(o: WorldOpts) {
 
   // ---- dome ----
   const seats: SeatPose[] = sofa.seats;
-  const dome: GlassDome = createGlassDome({ decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), tableTop: sofa.tableTop, light: o.light });
+  const browser: DomeBrowser | null = o.browse?.source ? createDomeBrowser({ decorate: (m) => bend(m, 'dome'), source: o.browse.source, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), project: (x, y, z) => screenB(x, y, z), onEvent: o.browse.onEvent, light: o.light, reduced: o.browse.reduced }) : null;
+  const dome: GlassDome = createGlassDome({ tone: o.browse?.tone, browser, decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), tableTop: sofa.tableTop, light: o.light });
   scene.add(dome.group);
   let picsReady: Promise<void> | null = null;
   const loadPics = () => (picsReady ??= dome.load(renderer));
@@ -363,6 +368,7 @@ export function createMoonWorld(o: WorldOpts) {
     renderer.setSize(W, H, false);
     cam.aspect = W / H;
     cam.updateProjectionMatrix();
+    browser?.setView(W, H);
   }
   const ro = new ResizeObserver(resize);
   if (o.canvas.parentElement) ro.observe(o.canvas.parentElement);
@@ -429,18 +435,24 @@ export function createMoonWorld(o: WorldOpts) {
     if (l < TAP.dead) return setInp(true);
     setInp(true, dx / l, dy / l, walkAmt(l)); // Jupiter's drag: the same dead zone; the stick amount is a gentle ramp in the walk disc and 1 from its edge (steer.ts)
   };
+  /** the seated view: the browser owns the touch (horizontal = slide, vertical = folder, tap = the front item / bring one forward) */
+  const seatedBrowse = () => !!browser && ms.phase === 'seated';
+  const cr = (e: PointerEvent) => { const b = o.canvas.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
   const onDown = (e: PointerEvent) => {
+    if (seatedBrowse()) { const c = cr(e); if (browser!.down(c.x, c.y, e.timeStamp)) o.canvas.setPointerCapture?.(e.pointerId); return; }
     if (dn && dn.id !== e.pointerId) return; // one finger steers
     dn = { x: e.clientX, y: e.clientY, t: performance.now(), ts: e.timeStamp, id: e.pointerId, steered: false, onSofa: pick(e.clientX, e.clientY).kind === 'sofa' };
     o.canvas.setPointerCapture?.(e.pointerId);
   };
   const onMove = (e: PointerEvent) => {
+    if (seatedBrowse()) { const c = cr(e); browser!.move(c.x, c.y, e.timeStamp); return; }
     const d = dn;
     if (!d || d.id !== e.pointerId) return;
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > TAP.maxPx) d.steered = true;
     if (performance.now() - d.t > TAP.holdMs || d.steered) steer(e.clientX, e.clientY);
   };
   const onUp = (e: PointerEvent) => {
+    if (seatedBrowse()) { const c = cr(e); browser!.up(c.x, c.y, e.timeStamp, e.type === 'pointercancel'); return; }
     const d = dn;
     if (d && d.id !== e.pointerId) return;
     dn = null;
@@ -460,7 +472,7 @@ export function createMoonWorld(o: WorldOpts) {
   o.canvas.addEventListener('pointerup', onUp);
   o.canvas.addEventListener('pointercancel', onUp);
   const keys = new Set<string>();
-  const kd = (e: KeyboardEvent) => { if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return; keys.add(e.key.toLowerCase()); };
+  const kd = (e: KeyboardEvent) => { if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return; if (seatedBrowse() && browser!.key(e.key)) { e.preventDefault(); return; } keys.add(e.key.toLowerCase()); };
   const ku = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
 
@@ -762,6 +774,8 @@ export function createMoonWorld(o: WorldOpts) {
     liftCounts: () => lift.counts(),
     stats: () => ({ draws: lastCalls, tris: lastTris, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, budget: BUDGET, dome: dome.stats }),
     seatApproach: () => seats[0].approach,
+    /** the seated browser (null with ?browse=arc): the page tells it when a large view is open and reads the focus for the large view's neighbours */
+    browser,
     /** test / debug: every friend's place (Jupiter units), rise and drawn scale */
     friendsInfo: () => [...fobjs.values()].map((f) => ({ id: f.userId, x: f.f.x, z: f.f.z, k: f.k, s: f.ds, yaw: f.yaw, frozen: f.frozen })),
     projOf: (id: string) => proj.find((p) => p.id === id) ?? null,
