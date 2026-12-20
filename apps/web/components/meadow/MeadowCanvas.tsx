@@ -27,6 +27,8 @@ import { appearScale, createPlazaFx, vanishScale } from './plazaFx';
 import { STANDARD_DPR, fovFor, tokensFor } from '@/lib/screen/screenClass';
 import { discTapR, setLiveSkyDisc, skyDiscSpot, type DiscSpot } from '@/lib/planet/skyDisc';
 import { warpBusy } from '@/lib/planet/warp';
+import { escortActive } from '@/components/transition/escortFx';
+import { edgeGraceSeconds, edgeGraceStart, edgeSpeedOf, stepEdgeGrace } from '@/lib/meadow/edgeGrace';
 import { setHandle } from '@/lib/debugHandle';
 import { cardFxOf } from '@/components/frame/FrameDeco';
 import { BEND, GROW, PAL, disposeToonRamp, bend, bendY, growIn, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
@@ -1117,17 +1119,33 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     let soarK = 0, soarCommit = false, soarFired = false, soarDir = 0, soarAfter = 0;
     const soarSm = (k: number) => k * k * (3 - 2 * k);
     let soarAnnounced = false;
+    const smooth01 = (x: number) => x * x * (3 - 2 * x);
+    // the forgiving edge (lib/meadow/edgeGrace.ts): pushing out past the rim only lifts off after a grace you can turn back from
+    const GRACE_S = edgeGraceSeconds(window.location.search, SOAR_CALM);
+    let edge = edgeGraceStart(), edgeSent = -1;
     const stepSoar = (dt: number) => {
       // after the hand-over the flier keeps rising (the lift-off clouds cover the switch to the sky)
       if (soarFired) soarAfter += dt;
       const g0 = steps(), sl = g0[g0.length - 1];
       const onLast = Math.hypot(st.x - sl.x, st.z - sl.z) < sl.r + 0.6;
       const pushing = inp.current.hold && pushingOut(st.x, st.z, inp.current.dx, inp.current.dz);
-      if (soarK === 0 && (pushing || onLast)) soarDir = onLast ? gate().a : outwardAngle(st.x, st.z);
+      // (never from a friend's tap dash, the visit escort, a warp)
+      const pushOut = pushing && !st.dash && !warpBusy() && !escortActive();
+      if (GRACE_S != null && !soarFired && !soarCommit) {
+        edge = stepEdgeGrace(edge, pushOut, dt, GRACE_S);
+        st.edgeMul = edgeSpeedOf(edge, SOAR_CALM);
+        // the wind rises with it (SkyLab's plaza breeze / surf listens; under the viewer's sound settings)
+        const lv = Math.round(edge.v * 20) / 20;
+        if (lv !== edgeSent) (edgeSent = lv), window.dispatchEvent(new CustomEvent('meadow:edge', { detail: { k: lv } }));
+      }
+      const outReady = GRACE_S == null ? pushing : edge.phase === 'commit';
+      if (soarK === 0 && (outReady || onLast)) soarDir = onLast ? gate().a : outwardAngle(st.x, st.z);
       // (the planet carousel open or a warp running: the plaza holds still, nothing lifts off under it)
-      const want = soarFired || soarCommit || (!warpBusy() && (pushing || onLast));
+      const want = soarFired || soarCommit || (!warpBusy() && (outReady || onLast));
       soarK = want ? Math.min(1, soarK + dt / (SOAR_CALM ? 0.25 : 0.95)) : Math.max(0, soarK - dt * 2.5);
       if (want && soarK > 0.08 && !soarAnnounced) (soarAnnounced = true), soarStartCb.current?.();
+      // the grace announces the way out early (the sky can be built under the clouds meanwhile)
+      if (edge.phase === 'grace' && edge.v > 0.3 && !soarAnnounced) (soarAnnounced = true), soarStartCb.current?.();
       if (soarK > 0.33) soarCommit = true;
       const e = soarSm(soarK), ux = Math.cos(soarDir), uz = Math.sin(soarDir);
       // the flier lifts and drifts out over the edge; the camera rises after it and tips up a little
@@ -1137,8 +1155,16 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       cam.position.y += e * 16 + soarAfter * 12;
       cam.position.z += e * 4;
       cam.lookAt(camLook.x + ux * e * 4, e * 9, camLook.z + uz * e * 4);
+      // the grace: the edge mist gathers round the flier (the same clouds, low and thin), the camera widens a touch, a wind sway
+      const gv = GRACE_S != null && e <= 0.001 ? smooth01(edge.v) : 0;
+      if (gv > 0.001 && !SOAR_CALM) {
+        cam.position.y += gv * 2.2;
+        cam.position.z += gv * 1.6;
+        player.rotation.z = Math.sin(st.t * 7) * 0.05 * gv;
+      } else player.rotation.z = 0;
       // clouds push up from below round the flier and part
-      if (SOAR_CALM || e <= 0.001) soarMesh.count = 0;
+      const eC = Math.max(e, gv * 0.3);
+      if (SOAR_CALM || eC <= 0.001) soarMesh.count = 0;
       else {
         const m = sM, p = sP, sc = sS;
         const cx = player.position.x, cz = player.position.z;
@@ -1146,9 +1172,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         let n = 0;
         soarSeeds.forEach((c) => {
           if (Math.sin(c.a) > 0.35) return;
-          const rr = (5 + c.r) * (0.8 + e * 1.1);
-          p.set(cx + Math.cos(c.a) * rr, -9 + e * 17 * c.sp + soarAfter * 10, cz + Math.sin(c.a) * rr * 0.85);
-          const k = c.s * Math.min(1, e * 2.4) * (0.75 + e * 0.45);
+          const rr = (5 + c.r) * (0.8 + eC * 1.1);
+          p.set(cx + Math.cos(c.a) * rr, -9 + eC * 17 * c.sp + soarAfter * 10, cz + Math.sin(c.a) * rr * 0.85);
+          const k = c.s * Math.min(1, eC * 2.4) * (0.75 + eC * 0.45);
           soarMesh.setMatrixAt(n++, m.compose(p, cam.quaternion, sc.set(k, k, 1)));
         });
         soarMesh.count = n;

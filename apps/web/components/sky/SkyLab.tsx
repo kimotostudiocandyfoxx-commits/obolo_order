@@ -251,11 +251,14 @@ export function SkyLab() {
   useEffect(() => {
     if (!onHome) return;
     const w = currentPlanet().world.style === 'reef' ? startSurf() : startBreeze();
-    let song = false;
-    const apply = () => w.level(document.hidden ? 0 : song ? 0.3 : 1);
+    let song = false, edgeK = 0;
+    // the forgiving edge's grace (lib/meadow/edgeGrace.ts): the air rises as you lean out past the rim
+    const apply = () => w.level(document.hidden ? 0 : (song ? 0.3 : 1) * (1 + 2.5 * edgeK));
+    const onEdge = (e: Event) => ((edgeK = (e as CustomEvent<{ k: number }>).detail?.k ?? 0), apply());
     const unsub = onSongPlaying((on) => ((song = on), apply()));
     document.addEventListener('visibilitychange', apply);
-    return () => (w.stop(), unsub(), document.removeEventListener('visibilitychange', apply));
+    window.addEventListener('meadow:edge', onEdge);
+    return () => (w.stop(), unsub(), document.removeEventListener('visibilitychange', apply), window.removeEventListener('meadow:edge', onEdge));
   }, [onHome]);
   useEffect(() => {
     if (!skySt) return;
