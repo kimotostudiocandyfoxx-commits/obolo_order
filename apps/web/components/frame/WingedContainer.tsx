@@ -43,7 +43,7 @@ function Wing({ side, d, speed, delay, soft, theme, fit, wv = 'old' }: { side: '
     animation: wv === 'old' ? `${left ? 'wf-flapL' : 'wf-flapR'} ${speed}s ${delay}s ease-in-out infinite alternate` : `${left ? 'wf-inL' : 'wf-inR'} .6s ${delay}s cubic-bezier(.2,1.35,.4,1) both, ${left ? 'wf-flapL' : 'wf-flapR'} ${speed}s ${delay + 0.6}s ease-in-out infinite alternate`,
     ...(soft ? {} : { filter: 'drop-shadow(0 2px 2px rgba(80,50,20,.22))' }),
   };
-  if (wv !== 'old') return <LayeredWing variant={wv} tint={theme.wing.tint} edge={theme.wing.edge} left={left} style={{ ...style, ['--ang' as string]: '14deg' }} />;
+  if (wv !== 'old') return <LayeredWing variant={wv} tint={theme.wing.tint} edge={theme.wing.edge} left={left} style={{ ...style, ['--ang' as string]: '24deg' }} />;
   const art = theme.art.wing;
   if (art) {
     // generated art: sized by its aspect, its root (wingRoot) pinned on the ring's side; the right wing is the mirror

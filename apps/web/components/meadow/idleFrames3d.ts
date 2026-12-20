@@ -23,6 +23,9 @@ import type { IdleWorks } from '@/lib/sky/islandWorks';
  */
 const CELL = 256;
 const COLS = 4;
+/** the atlas row of a cell, counted from the TOP of the canvas (where drawAtlas draws it) and from the BOTTOM (what the shader's v needs: the CanvasTexture is flipY). R132 bug: the shader used the top count, so a friend showed another cell's picture (and normal friends showed the for-sale teaser rows) */
+export const atlasRowTop = (cell: number, cols = 4) => Math.floor(cell / cols);
+export const atlasRowGL = (cell: number, rows = 6, cols = 4) => rows - 1 - atlasRowTop(cell, cols);
 const ROWS = 6; // rows 0-2: the 12 normal works, rows 3-5: the same 12 as FOR-SALE wrapped teasers (lib/work/sale.ts)
 const NW = 12;
 const MAX = 24;
@@ -250,10 +253,10 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
     const prev = bodyMat.onBeforeCompile;
     bodyMat.onBeforeCompile = (sh, r) => {
       prev?.call(bodyMat, sh, r);
-      sh.vertexShader = 'attribute float aCell;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = (uv + vec2(mod(aCell, ' + COLS + '.0), floor(aCell / ' + COLS + '.0))) * vec2(' + (1 / COLS).toFixed(4) + ', ' + (1 / ROWS).toFixed(4) + ');\n#endif');
+      sh.vertexShader = 'attribute float aCell;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = (uv + vec2(mod(aCell, ' + COLS + '.0), ' + (ROWS - 1).toFixed(1) + ' - floor(aCell / ' + COLS + '.0))) * vec2(' + (1 / COLS).toFixed(4) + ', ' + (1 / ROWS).toFixed(4) + ');\n#endif');
     };
     const k0 = bodyMat.customProgramCacheKey.bind(bodyMat);
-    bodyMat.customProgramCacheKey = () => k0() + 'atlas';
+    bodyMat.customProgramCacheKey = () => k0() + 'atlas2';
   }
   const bodyMesh = new THREE.InstancedMesh(bodyGeo, bodyMat, MAX);
   bodyMesh.count = 0;
@@ -381,6 +384,9 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
   // debug handle (dev / ?debug=1 only): the automated idle-art === card-art check (scripts/screens/art.mjs) reads the atlas through it
   const dropHandle = setHandle('__idleArt', {
     cellOf: (id: number, who: number) => cellOf(id, who),
+    /** the frames as drawn this frame (screen px): the check crops the REAL render here and compares it with the card */
+    frames: () => list,
+    flipY: () => atlasTex.flipY,
     srcOfCell: (cell: number) => imgs[cell % NW]?.src ?? null,
     /** the picture area of a cell (the central 56 % of the picture hole's diameter) as a data URL: what the idle frame shows of the work */
     crop: (cell: number) => {

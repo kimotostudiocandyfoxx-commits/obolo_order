@@ -108,13 +108,13 @@ export function BrushRing({ r, paper = false }: { r: number; paper?: boolean }) 
  * b = three rows, slimmer pointed feathers with a faint theme-tinted tip. `old` = the painted art wing of the theme.
  */
 export type WingStyle = 'old' | 'a' | 'b';
-export const WING_DEFAULT: WingStyle = 'a';
+export const WING_DEFAULT: WingStyle = 'b';
 export const wingStyleOf = (): WingStyle => {
   if (typeof window === 'undefined') return WING_DEFAULT;
   const v = new URLSearchParams(window.location.search).get('wing');
   return v === 'old' || v === 'a' || v === 'b' ? v : WING_DEFAULT;
 };
-const WING_INK = '#7a5a3c';
+const WING_INK = '#8a6a4a';
 export function LayeredWing({ variant, tint, edge, left, style }: { variant: 'a' | 'b'; tint: [string, string]; edge: string; left: boolean; style: React.CSSProperties }) {
   const R = [98, 66] as const;
   const slim = variant === 'b';
@@ -128,18 +128,18 @@ export function LayeredWing({ variant, tint, edge, left, style }: { variant: 'a'
         <path d={d} fill={base} />
         <path d={half} fill={shade} />
         {tip && <path d={`M${x - w * 1.0} ${y - len * 0.8}C${x - w * 1.1} ${y - len * 0.9} ${x - w * 0.5} ${y - len * 1.0} ${x - w * 0.2} ${y - len}C${x + w * 0.6} ${y - len * 0.98} ${x + w * 0.9} ${y - len * 0.9} ${x + w * 0.8} ${y - len * 0.8}Q${x} ${y - len * 0.86} ${x - w * 1.0} ${y - len * 0.8}Z`} fill={tip} opacity=".7" />}
-        <path d={d} fill="none" stroke={WING_INK} strokeWidth="1.5" strokeLinejoin="round" />
+        <path d={d} fill="none" stroke={WING_INK} strokeWidth="1.15" strokeLinejoin="round" />
         <path d={`M${x} ${y - 3}Q${x - w * 0.3} ${y - len * 0.5} ${x - w * 0.15} ${y - len * 0.86}`} fill="none" stroke={WING_INK} strokeWidth=".9" strokeLinecap="round" opacity=".45" />
       </g>
     );
   };
   const rows: { rots: number[]; len: number; wd: number; base: string; shade: string; tip?: string }[] = [
     // back row: the long primaries
-    { rots: slim ? [-88, -70, -52, -34, -16] : [-86, -66, -46, -26, -8], len: slim ? 96 : 88, wd: slim ? 15 : 17, base: '#fbf7f0', shade: '#ece3da', tip: slim ? tint[0] : undefined },
+    { rots: slim ? [-84, -66, -48, -30, -12] : [-82, -62, -42, -22, -4], len: slim ? 96 : 90, wd: slim ? 17 : 21, base: '#fbf7f0', shade: '#e2d7cc', tip: slim ? tint[0] : undefined },
     // middle row: the secondaries
-    { rots: slim ? [-82, -62, -42, -22] : [-80, -58, -36, -14], len: slim ? 66 : 62, wd: slim ? 14 : 16, base: '#fffdf8', shade: '#f0e8df' },
+    { rots: slim ? [-82, -62, -42, -22] : [-80, -58, -36, -14], len: slim ? 68 : 64, wd: slim ? 16 : 19, base: '#fffdf8', shade: '#e9dfd5' },
     // front row: the short coverts (rounded)
-    { rots: slim ? [-76, -52, -28, -6] : [-74, -50, -26, -4], len: slim ? 38 : 36, wd: slim ? 11 : 13, base: '#ffffff', shade: '#f3ece6' },
+    { rots: slim ? [-76, -52, -28, -6] : [-74, -50, -26, -4], len: slim ? 40 : 38, wd: slim ? 13 : 16, base: '#ffffff', shade: '#efe6dd' },
   ];
   return (
     <svg viewBox="0 0 100 100" style={style} aria-hidden>
