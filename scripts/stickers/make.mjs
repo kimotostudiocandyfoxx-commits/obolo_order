@@ -125,22 +125,26 @@ const frameGate = async (raw, keyed, orig, ob) => {
   const z = zone(ob); let inter = 0, uni = 0;
   for (let y = 0; y < z.y1; y++) for (let x = z.xa; x < z.xb; x++) { const q = (y * W + x) * 4; const A = k.data[q + 3] > 128, B = orig.data[q + 3] > 128; if (A && B) inter++; if (A || B) uni++; }
   const iou = inter / Math.max(1, uni); if (iou < 0.8) why.push(`head IoU ${iou.toFixed(2)}`);
+  // hood UP: red robe pixels above the face (top 22% of the figure, centre columns); the originals have none there
+  let hoodPx = 0; for (let y = ob.y0; y < ob.y0 + 0.22 * (ob.y1 - ob.y0); y++) for (let x = Math.round(W * 0.2); x < Math.round(W * 0.8); x++) { const q = (y * W + x) * 4; if (isRobe(k.data[q], k.data[q + 1], k.data[q + 2], k.data[q + 3])) hoodPx++; }
+  if (hoodPx > 1500) why.push(`hood up (${hoodPx} red px above the face)`);
   return { why, hr, iou, top: b.y0 - ob.y0 };
 };
 /** open-mouth composite: the head zone (feathered) from the open edit over the closed sticker. Returns also pair diagnostics. */
 const composite = async (closedK, openK, ob) => {
   const c = await rawOf(closedK), o = await rawOf(openK), z = zone(ob);
-  const out = Buffer.from(c.data); let diffOut = 0, diffEyes = 0, eyeArea = 0, figN = 0;
+  const out = Buffer.from(c.data); let diffOut = 0, diffEyes = 0, eyeArea = 0, figN = 0, seam = 0;
   const F = 10, mouthY0 = ob.y0 + 0.2 * z.H, mouthY1 = ob.y0 + 0.4 * z.H;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const q = (y * W + x) * 4; if (c.data[q + 3] > 128) figN++;
     let m = Math.min(1, Math.max(0, (z.y1 - y) / F + 0.5)) * Math.min(1, Math.max(0, (x - z.xa) / F + 0.5)) * Math.min(1, Math.max(0, (z.xb - x) / F + 0.5));
     const d = Math.abs(c.data[q] - o.data[q]) + Math.abs(c.data[q + 1] - o.data[q + 1]) + Math.abs(c.data[q + 2] - o.data[q + 2]) + Math.abs(c.data[q + 3] - o.data[q + 3]) * 0.5;
     if (m <= 0) { if (d > 110) diffOut++; continue; }
+    if (Math.abs(c.data[q + 3] - o.data[q + 3]) > 128) seam++;
     if (y < z.y1 && !(y > mouthY0 && y < mouthY1 && x > W * 0.3 && x < W * 0.7)) { eyeArea++; if (d > 110) diffEyes++; }
     for (let k = 0; k < 4; k++) out[q + k] = Math.round(c.data[q + k] * (1 - m) + o.data[q + k] * m);
   }
-  return { buf: await sharp(out, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer(), outsideDiff: diffOut / Math.max(1, figN), upperDiff: diffEyes / Math.max(1, eyeArea) };
+  return { buf: await sharp(out, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer(), outsideDiff: diffOut / Math.max(1, figN), upperDiff: diffEyes / Math.max(1, eyeArea), seam };
 };
 
 const model = async (m, prompt, refs, seed, id) => {
@@ -187,6 +191,7 @@ const make = async (ctx, id, kind, e, refs, dir = '', maxTry = 3, mdl = MODEL, c
         comp = await composite(ctx.closedKeyed, nr.buf, ctx.ob);
         diag.outsideDiff = +comp.outsideDiff.toFixed(4); diag.upperDiff = +comp.upperDiff.toFixed(4);
         if (comp.outsideDiff > 0.075) why.push(`pose moved outside the head (${(100 * comp.outsideDiff).toFixed(1)}%)`);
+        diag.seam = comp.seam; if (comp.seam > 600) why.push(`silhouette differs inside the head zone (${comp.seam} px: a hand/arm moved)`);
         if (comp.upperDiff > 0.12) why.push(`eyes/head changed besides the mouth (${(100 * comp.upperDiff).toFixed(1)}%)`);
       }
       rec({ id, model: mdl, try: tr, ok: !why.length, usd: r.usd, yen: +(r.usd * YEN).toFixed(3), sec: +r.sec.toFixed(1), how: r.how, robeBefore: +nr.before.toFixed(1), robeAfter: +nr.dist.toFixed(1), ...diag, why: why.join('; ') });
