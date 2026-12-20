@@ -17,7 +17,7 @@ export function MoonBatiLab() {
   const host = useRef<HTMLDivElement>(null);
   const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
   const [wing, setWing] = useState<MoonWing>(parseWing(q.get('wing')));
-  const [carry, setCarry] = useState<MoonCarry | 0>(q.get('carry') === '0' ? 0 : parseCarry(q.get('carry')));
+  const [carry, setCarry] = useState<MoonCarry | 0>(parseCarry(q.get('carry')));
   const [view, setView] = useState<View>((VIEWS.find((v) => v === q.get('view')) ?? 'front'));
   const [mode, setMode] = useState<Mode>((MODES.find((v) => v === q.get('mode')) ?? 'idle'));
   const api = useRef<{ setWing: (w: MoonWing) => void; setCarry: (c: MoonCarry | 0) => void; setView: (v: View) => void; setMode: (m: Mode) => void } | null>(null);

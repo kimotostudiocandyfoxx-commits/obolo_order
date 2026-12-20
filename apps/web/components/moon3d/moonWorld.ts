@@ -757,6 +757,8 @@ export function createMoonWorld(o: WorldOpts) {
     pick,
     screenOf: (x: number, y: number, z: number) => screen(x, y, z),
     phase: () => ms.phase,
+    /** the Bati's stable anchor for a follower (the Bluena's cloud): world position of its feet, facing yaw (radians, +z forward = atan2(dx,dz)), uniform scale of the Bati and its forward unit vector */
+    batiAnchor: () => ({ x: bati.position.x, y: bati.position.y, z: bati.position.z, yaw: bati.rotation.y, scale: HK * BK, fwd: { x: Math.sin(bati.rotation.y), z: Math.cos(bati.rotation.y) }, present: batiPres }),
     state: () => ({ phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: moveMode, hero: heroKind }),
     friendSource: source,
     /** per friend: {mode idle|walk, speed (units/s), heading (yaw), phase 0..1} for the walking body's shader (null unless ?friends=moonWalk) */

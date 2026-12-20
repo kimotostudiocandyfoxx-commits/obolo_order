@@ -34,9 +34,10 @@ export function parseWing(v: string | null | undefined): MoonWing { const n = Nu
 
 /** how the Bluena (the item box) is carried: 1 hugged in front by two nubs, 2 hanging from the tuft on a ribbon (a damped pendulum), 3 balanced on the back between the wings */
 export type MoonCarry = 1 | 2 | 3;
-export const MOON_CARRY_DEFAULT: MoonCarry = 1;
+/** owner 12/20: the Bluena's cloud FOLLOWS Bati as a set, so by default Bati carries nothing (?carry=1|2|3 still shows the variants) */
+export const MOON_CARRY_DEFAULT: MoonCarry | 0 = 0;
 export const MOON_CARRY_NAMES: Record<MoonCarry, string> = { 1: 'hug', 2: 'lantern', 3: 'on-back' };
-export function parseCarry(v: string | null | undefined): MoonCarry { const n = Number(v); return n === 1 || n === 2 || n === 3 ? n : MOON_CARRY_DEFAULT; }
+export function parseCarry(v: string | null | undefined): MoonCarry | 0 { const n = Number(v); return n === 1 || n === 2 || n === 3 ? n : MOON_CARRY_DEFAULT; }
 /** the hand-sized Bluena placeholder: about 0.47 of the Bati body height (diameter) until the real model lands */
 export const CARRY_R = 0.2;
 

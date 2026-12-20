@@ -77,8 +77,8 @@ export async function createBati(planet: BatiForm = 'jupiter'): Promise<BatiComp
       const k = BATI_H / Math.max(0.01, bb.max.y - bb.min.y);
       m.root.scale.setScalar(k); m.root.position.y = -bb.min.y * k;
       root.add(m.root);
-      m.setCarry(qs.get('carry') === '0' ? 0 : carry);
-      return { root, real: true, error: null, tick: (dt) => m.tick(dt), dispose: () => { root.removeFromParent(); m.dispose(); }, carries: qs.get('carry') !== '0', present: (k) => { m.state.presented = k; }, sway: (ax, az) => { m.state.swayX = ax; m.state.swayZ = az; } };
+      m.setCarry(carry);
+      return { root, real: true, error: null, tick: (dt) => m.tick(dt), dispose: () => { root.removeFromParent(); m.dispose(); }, carries: carry !== 0, present: (k) => { m.state.presented = k; }, sway: (ax, az) => { m.state.swayX = ax; m.state.swayZ = az; } };
     } catch (e) {
       console.warn('moon3d: the Moon Bati could not be built', e);
       return { root, real: false, error: String((e as Error)?.message ?? e), tick: () => {}, dispose: () => root.removeFromParent() };
