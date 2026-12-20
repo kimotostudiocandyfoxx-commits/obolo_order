@@ -14,7 +14,7 @@ const CAP = Number(process.env.MAX_YEN || 40);
 const YEN = 155, EST = 6.5; // estimated yen per picture (Nano Banana 1K-class); abort before a call if spent + EST > CAP
 const MODEL = 'google:4@1';
 const W = 1344, H = 768;
-const SQ = ['3', '4', '5', '6', '7'].includes(process.env.ROUND);
+const SQ = ['3', '4', '5', '6', '7', '8'].includes(process.env.ROUND);
 const REF = process.env.ROUND === '4' ? readFileSync('design/concepts/moon/sofa/sofa3.webp') : null;
 const REF7 = process.env.ROUND === '7' ? `data:image/webp;base64,${readFileSync('design/concepts/moon/sofa/round4/s4_34.webp').toString('base64')}` : null;
 const REFS = process.env.ROUND === '5' ? ['design/concepts/moon/sofa/round2/sofa3.webp', 'design/concepts/moon/sofa/round2/s2back.webp'].map((f) => `data:image/webp;base64,${readFileSync(f).toString('base64')}`) : null;
@@ -87,6 +87,18 @@ const SHOTS7 = [
   ['s5c', 'Colours: cream-gold body with soft pink accents and a soft pink seat cushion. '],
 ].map(([id, c]) => [id, BIG + c + BIG_RULES]);
 
+// ROUND=8: six clearly different concepts (tilted / hammock / bed), NO reference images, random seeds.
+const COM = 'A giant, soft, plush, fluffy (mokomoko fuwafuwa) stuffed-toy-like pastel crescent-moon-shaped piece of furniture for ONE person, cute and mystical, made of puffy quilted pillow-like fabric with soft pillowy edges and visible soft creases, hand-painted watercolour and flat look with a thin warm brown ink outline, a few tiny flat stars and small flat charms. Single full front three-quarter view. NO face on the moon. ';
+const COM_RULES = 'Isolated on a plain flat light cream-white background so it can be cut out, only a soft flat grey ground shadow. ONLY the furniture: no people, no characters, no table, no scene, no text, no glow, no bloom, no blur. ';
+const TILT = 'It is a plush crescent moon TILTED BACK about 35 degrees like a reclining lounge chair, the open curve facing up and forward as a cosy leaning-back seat, the body made of puffy quilted pillow material. ';
+const HAM = 'It is a crescent-shaped HAMMOCK slung between two soft posts made of small plush clouds (or held by soft ropes at both tips), the padded body sags softly in the middle like a real hammock, plush padded. ';
+const BED = 'It is a crescent-moon-shaped DAYBED / BED: a wide low crescent mattress with a big plush pillow and a quilted blanket draped over it, and a rounded fluffy headboard in the shape of a crescent moon. ';
+const SHOTS8 = [
+  ['t1', TILT + 'Colours: cream and pale lavender. '], ['t2', TILT + 'Colours: cream and pale blue. '],
+  ['h1', HAM + 'Colours: pale lavender and cream. '], ['h2', HAM + 'Colours: pale pink and cream. '],
+  ['b1', BED + 'Colours: cream and pale blue. '], ['b2', BED + 'Colours: cream and pink. '],
+].map(([id, v]) => [id, v + COM + COM_RULES]);
+
 const api = async (body, ms = 240_000) => {
   const res = await fetch('https://api.runware.ai/v1', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
   const j = await res.json().catch(() => ({}));
@@ -107,14 +119,14 @@ const waitFor = async (taskUUID) => {
 const done = [];
 let ANCHOR = null;
 const COLS = process.env.ROUND === '2' ? 3 : 3;
-for (const [id, scene] of (process.env.ROUND === '7' ? SHOTS7 : process.env.ROUND === '6' ? SHOTS6 : process.env.ROUND === '5' ? SHOTS5 : process.env.ROUND === '4' ? SHOTS4 : process.env.ROUND === '3' ? SHOTS3 : process.env.ROUND === '2' ? SHOTS2 : SHOTS)) {
+for (const [id, scene] of (process.env.ROUND === '8' ? SHOTS8 : process.env.ROUND === '7' ? SHOTS7 : process.env.ROUND === '6' ? SHOTS6 : process.env.ROUND === '5' ? SHOTS5 : process.env.ROUND === '4' ? SHOTS4 : process.env.ROUND === '3' ? SHOTS3 : process.env.ROUND === '2' ? SHOTS2 : SHOTS)) {
   if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}), stopping`); break; }
   try {
     let buf;
     if (DRY) buf = await sharp({ create: { width: W, height: H, channels: 3, background: '#445' } }).png().toBuffer();
     else {
       const taskUUID = randomUUID();
-      const j = await api([{ taskType: 'imageInference', taskUUID, model: MODEL, positivePrompt: `${scene} ${STYLE}`, width: SQ ? 1024 : W, height: SQ ? 1024 : H, ...(SQ ? { seed: 20261220 } : {}), ...(ANCHOR ? { inputs: { referenceImages: [`data:image/jpeg;base64,${ANCHOR.toString('base64')}`] } } : {}), ...(REF7 ? { inputs: { referenceImages: [REF7] } } : {}), ...(REFS ? { inputs: { referenceImages: REFS } } : {}), ...(REF ? { inputs: { referenceImages: [`data:image/webp;base64,${REF.toString('base64')}`] } } : {}), numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true }]);
+      const j = await api([{ taskType: 'imageInference', taskUUID, model: MODEL, positivePrompt: `${scene} ${STYLE}`, width: SQ ? 1024 : W, height: SQ ? 1024 : H, ...(SQ && process.env.ROUND !== '8' ? { seed: 20261220 } : {}), ...(ANCHOR ? { inputs: { referenceImages: [`data:image/jpeg;base64,${ANCHOR.toString('base64')}`] } } : {}), ...(REF7 ? { inputs: { referenceImages: [REF7] } } : {}), ...(REFS ? { inputs: { referenceImages: REFS } } : {}), ...(REF ? { inputs: { referenceImages: [`data:image/webp;base64,${REF.toString('base64')}`] } } : {}), numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true }]);
       let d = (j.data ?? []).find((r) => r.taskUUID === taskUUID && r.imageURL);
       if (!d) d = await waitFor(taskUUID);
       const yen = (d.cost ?? EST / YEN) * YEN; spent += yen;
@@ -127,7 +139,10 @@ for (const [id, scene] of (process.env.ROUND === '7' ? SHOTS7 : process.env.ROUN
     writeFileSync(`${OUT}/${id}.webp`, out); done.push(id);
   } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 250)}`); }
 }
-if (process.env.ROUND === '7') {
+if (process.env.ROUND === '8') {
+  const tiles = await Promise.all(['t1', 't2', 'h1', 'h2', 'b1', 'b2'].map(async (i, k) => ({ input: await sharp(`${OUT}/${i}.webp`).resize(448, 448, { fit: 'cover' }).toBuffer(), left: (k % 3) * 448, top: Math.floor(k / 3) * 448 })));
+  await sharp({ create: { width: 1344, height: 896, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
+} else if (process.env.ROUND === '7') {
   const tiles = await Promise.all(['s5a', 's5b', 's5c'].map(async (i, k) => ({ input: await sharp(`${OUT}/${i}.webp`).resize(448, 448, { fit: 'cover' }).toBuffer(), left: k * 448, top: 0 })));
   await sharp({ create: { width: 1344, height: 448, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
 } else if (process.env.ROUND === '6') {
@@ -139,7 +154,7 @@ if (process.env.ROUND === '7') {
   const tiles = await Promise.all(files.map(async (f, i) => ({ input: await sharp(f).resize(384, 384, { fit: 'cover' }).toBuffer(), left: i * 384, top: 0 })));
   await sharp({ create: { width: 1536, height: 384, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
 } else if (REF) { copyFileSync('design/concepts/moon/sofa/sofa3.webp', `${OUT}/sofa3.webp`); done.push('sofa3'); }
-if (done.length && !['5', '6', '7'].includes(process.env.ROUND)) {
+if (done.length && !['5', '6', '7', '8'].includes(process.env.ROUND)) {
   const tw = SQ ? 384 : 448, th = SQ ? 384 : 256;
   const tiles = await Promise.all(done.map(async (id, i) => ({ input: await sharp(`${OUT}/${id}.webp`).resize(tw, th, { fit: 'cover' }).toBuffer(), left: (i % (SQ ? 4 : 3)) * tw, top: Math.floor(i / (SQ ? 4 : 3)) * th })));
   await sharp({ create: { width: tw * (SQ ? 4 : 3), height: SQ ? th : th * 2, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
