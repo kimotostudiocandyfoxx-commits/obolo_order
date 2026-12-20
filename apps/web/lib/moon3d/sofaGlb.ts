@@ -1,8 +1,9 @@
 import { DEG, GAZE_UP_DEG, type SeatPose, type V3 } from './params';
 
-/** which real sofa: A (sofa.glb, tall head horn at +x, 1.69 deep) or B (sofa_b.glb, head horn at -x, 2.21 deep). ?sofa=a|b (default a) */
+/** which real sofa: A (sofa.glb, tall head horn at +x, 1.69 deep) or B (sofa_b.glb, head horn at -x, 2.21 deep). ?sofa=a|b (default b) */
 export type SofaVariant = 'a' | 'b';
-export const sofaVariantFrom = (q: string | null): SofaVariant => (q === 'b' ? 'b' : 'a');
+/** sofa B is FINAL (owner 12/20); ?sofa=a still loads the other one */
+export const sofaVariantFrom = (q: string | null): SofaVariant => (q === 'a' ? 'a' : 'b');
 
 /**
  * The real Tripo sofa and cloud ring (public/lab/moon/*.glb). 1 unit = 1 avatar height. Constants + the hand-set seat anchors (tested).

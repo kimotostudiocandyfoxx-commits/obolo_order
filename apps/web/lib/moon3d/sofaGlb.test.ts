@@ -6,7 +6,7 @@ import { inSofa, inTable, planPath, resolve, setObstacles } from './walk';
 const hitOf = (v: SofaVariant) => (p: { x: number; z: number }, m: number) => { const B = GLB_SOFAS[v].box; const c = Math.cos(-SOFA_YAW), s = Math.sin(-SOFA_YAW); return Math.abs(p.x * c - p.z * s) < B.hx + m && Math.abs(p.x * s + p.z * c) < B.hz + m; };
 
 describe('?sofa=a|b', () => {
-  it('defaults to a', () => { expect(sofaVariantFrom(null)).toBe('a'); expect(sofaVariantFrom('b')).toBe('b'); expect(sofaVariantFrom('x')).toBe('a'); });
+  it('defaults to b (final)', () => { expect(sofaVariantFrom(null)).toBe('b'); expect(sofaVariantFrom('a')).toBe('a'); expect(sofaVariantFrom('x')).toBe('b'); });
   it('B is deeper and its head end is on the other side', () => { expect(GLB_SOFAS.b.box.hz).toBeGreaterThan(GLB_SOFAS.a.box.hz); expect(GLB_SOFAS.a.dir).toBe(1); expect(GLB_SOFAS.b.dir).toBe(-1); });
 });
 
