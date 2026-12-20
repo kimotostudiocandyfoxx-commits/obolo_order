@@ -26,6 +26,7 @@ jobs:
           ref: ${{ github.ref }}
           sparse-checkout: |
             scripts/moon3d
+            apps/web/public/lab/moon3d
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -40,12 +41,19 @@ jobs:
           if [ -z "$RUNWARE_API_KEY" ]; then echo "RUNWARE_API_KEY secret is empty"; exit 1; fi
           export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
           node scripts/moon3d/craters.mjs apps/web/public/lab/moon3d/craters
+      - name: Keep a copy as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moon3d-craters
+          path: apps/web/public/lab/moon3d/craters
+          if-no-files-found: warn
       - name: Save to the branch (webp + json + logs only)
         if: always()
         run: |
           git config user.name "moon3d-craters"
           git config user.email "moon3d-craters@users.noreply.github.com"
-          git add -f apps/web/public/lab/moon3d/craters/*.webp apps/web/public/lab/moon3d/craters/*.json apps/web/public/lab/moon3d/craters/log.md 2>/dev/null || true
+          git add --sparse -f apps/web/public/lab/moon3d/craters/*.webp apps/web/public/lab/moon3d/craters/*.json apps/web/public/lab/moon3d/craters/log.md || true
           git diff --cached --quiet && exit 0
           git commit -m "Moon 3D crater art: atlas, ground map, logs [skip ci]"
           for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done

@@ -12,7 +12,7 @@ const OUT = process.argv[2];
 mkdirSync(OUT, { recursive: true });
 const CAP = Number(process.env.MAX_YEN || 40);
 const YEN = 155;
-let spent = 0, est = 14;
+let spent = 0, est = 9; // the first run cost ¥8.3 per image
 const log = (s) => { appendFileSync(`${OUT}/log.md`, `- ${new Date().toISOString().slice(0, 16)} ${s}\n`); console.log(s); };
 const RULES = 'Hand-painted storybook look: soft watercolour and gouache, flat colour shapes with dry-brush edges, gentle paper grain. NO glow, NO bloom, NO lens flare, NO blur, NO neon, no text, no people, no characters, no emoji. ';
 const ATLAS = 'A sheet of NINE separate hand-painted moon crater stamps seen straight from above (top-down), arranged in a loose 3 by 3 grid with wide empty gaps between them so none touch: each is a round bowl (darker silver-lavender inside, flat shaded) with a lighter cream raised rim and a few dry-brush rim strokes; three big, three medium, three small, all slightly different and slightly irregular, colours silver-grey, cream and dusty lavender. Each stamp stands alone, with no cast shadow outside its own rim. The whole background is ONE plain flat pure magenta colour (#FF00FF) edge to edge, no gradient, no ground. ';
