@@ -1,0 +1,87 @@
+'use client';
+
+import { Component, Suspense, useLayoutEffect, useState, type ReactNode } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { OrbitControls, useGLTF } from '@react-three/drei';
+import * as THREE from 'three';
+
+/** 1 unit = 1 avatar height. Sofa about 3 long, ring about 4.4 wide (made by scripts/moonassets/process.mjs). */
+const SOFA = '/lab/moon/sofa.glb';
+const RING = '/lab/moon/cloudring.glb';
+
+class Guard extends Component<{ children: ReactNode }, { bad: boolean }> {
+  state = { bad: false };
+  static getDerivedStateFromError() { return { bad: true }; }
+  render() { return this.state.bad ? null : this.props.children; }
+}
+
+function Model({ url, wire, pos = [0, 0, 0] as [number, number, number] }: { url: string; wire: boolean; pos?: [number, number, number] }) {
+  const { scene } = useGLTF(url);
+  useLayoutEffect(() => {
+    scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+      if (m && 'wireframe' in m) m.wireframe = wire;
+    });
+  }, [scene, wire]);
+  return <primitive object={scene} position={pos} />;
+}
+
+/** scale dummies: the avatar (capsule, 1.0 tall) and the side stool with its box */
+function Dummies({ avatar, stool }: { avatar: boolean; stool: boolean }) {
+  return (
+    <>
+      {avatar && (
+        <mesh position={[2.1, 0.5, 0.6]}>
+          <capsuleGeometry args={[0.18, 0.64, 6, 12]} />
+          <meshStandardMaterial color="#c9a7e8" roughness={1} />
+        </mesh>
+      )}
+      {stool && (
+        <group position={[-2.1, 0, 0.9]}>
+          <mesh position={[0, 0.2, 0]}><cylinderGeometry args={[0.26, 0.26, 0.4, 20]} /><meshStandardMaterial color="#efe6d2" roughness={1} /></mesh>
+          <mesh position={[0, 0.46, 0]}><boxGeometry args={[0.26, 0.12, 0.2]} /><meshStandardMaterial color="#b9d4ee" roughness={1} /></mesh>
+        </group>
+      )}
+    </>
+  );
+}
+
+export function MoonAssetsViewer() {
+  const [sofa, setSofa] = useState(true);
+  const [ring, setRing] = useState(true);
+  const [avatar, setAvatar] = useState(true);
+  const [stool, setStool] = useState(true);
+  const [wire, setWire] = useState(false);
+  const [grid, setGrid] = useState(true);
+  const [lift, setLift] = useState(true);
+  const Btn = ({ on, set, label }: { on: boolean; set: (v: boolean) => void; label: string }) => (
+    <button onClick={() => set(!on)} style={{ padding: '10px 14px', borderRadius: 10, border: '1px solid #b9b0c8', background: on ? '#6b5b95' : '#f4f0fa', color: on ? '#fff' : '#3a3150', fontSize: 15 }}>{label}</button>
+  );
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: '#e4e1ea' }}>
+      <Canvas camera={{ position: [4.2, 2.6, 5.2], fov: 40 }} dpr={[1, 2]}>
+        <color attach="background" args={['#e4e1ea']} />
+        <ambientLight intensity={1.5} />
+        <directionalLight position={[3, 6, 4]} intensity={1.2} />
+        <directionalLight position={[-4, 2, -3]} intensity={0.6} />
+        {grid && <gridHelper args={[12, 12, '#9a92ad', '#c3bdd0']} />}
+        <Suspense fallback={null}>
+          {sofa && <Guard><Model url={SOFA} wire={wire} pos={[0, lift ? 0.35 : 0, 0]} /></Guard>}
+          {ring && <Guard><Model url={RING} wire={wire} /></Guard>}
+        </Suspense>
+        <Dummies avatar={avatar} stool={stool} />
+        <OrbitControls makeDefault target={[0, 0.7, 0]} />
+      </Canvas>
+      <div style={{ position: 'absolute', left: 12, top: 12, right: 12, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <Btn on={sofa} set={setSofa} label="ソファ" />
+        <Btn on={ring} set={setRing} label="雲のリング" />
+        <Btn on={avatar} set={setAvatar} label="主人公の目安" />
+        <Btn on={stool} set={setStool} label="スツール" />
+        <Btn on={lift} set={setLift} label="ソファを浮かせる" />
+        <Btn on={wire} set={setWire} label="ワイヤー" />
+        <Btn on={grid} set={setGrid} label="グリッド" />
+      </div>
+      <div style={{ position: 'absolute', left: 12, bottom: 12, fontSize: 13, color: '#3a3150' }}>1 マス = 1 主人公の高さ / ドラッグで回転、2 本指で拡大</div>
+    </div>
+  );
+}
