@@ -6,7 +6,7 @@ Read with `CORE-DESIGN.md` (§1 `collects`, `folders`; §2 API; §7 delete user)
 ## 日本語のまとめ (やさしい言葉で)
 
 - **ブルーナのかず (オーナー決定 12/20)**: フォルダは1人 **888こ** まで、ブルーナにしまえる作品は1人 **8888こ** まで、1つのフォルダに入れられるのも **8888こ** まで。いっぱいのときは「いっぱいです」と、やさしく出します。ふやしても、つくった人がほぞん代をはらっているので、こまりません。
-- **てんじ(かざる)はべつ**: 各わくせいにかざれるのは、えらんだ作品 **88こ** まで（わくせい1つにつき）。月は「88じかんのとうこう」で、てんじとはべつのものです。かざりをやめても、作品はブルーナにのこります。1つの作品を、いくつかのわくせいにかざってもOKです。
+- **てんじ(かざる)はべつ**: 各わくせいにかざれるのは、えらんだ作品 **88こ** まで（わくせい1つにつき）。月は「88じかんのとうこう」で、てんじとはべつのものです。かざりをやめても、作品はブルーナにのこります。作品のかざれるわくせいは、中身で自動できまります（曲は水星、絵は木星…）。だから1つの作品がかざれるわくせいは、かならず1つだけです。88こは、1人・1わくせいごとにかぞえます。
 - ほかの人の作品をあつめたとき、ほぞん代ははらうのは、つくった人のままです。つくった人が作品をけすと、あつめた人のフォルダ・まとめからも、じどうできえます。
 - 「あつめたら、もどせない」はそのまま（あつめるのをやめるボタンはありません）。でも、フォルダから「はずす」のは、いつでもできます。
 - ブルーナのボタンは、バティとセット（バティについてくる）になりました（MOON-UI の §6、ブランチ doc-bati-bluena のコミット 130d9f61f）。このメモのしくみには、えいきょうしません。
@@ -46,7 +46,7 @@ Defaults: a new entry goes to the FRONT of a user folder; smart folders are newe
 
 Two different things, two different limits:
 - **Bluena (this file)**: everything the user saves (collected works and their own works), folders and bundles. Limits above (888 / 8888 / 8888). Nobody ranks or counts them for anyone else.
-- **Exhibition**: the works the owner chose to DISPLAY on a planet (the My~ and the posted works of that planet). **At most 88 per planet**, per owner. One work may be exhibited on several planets (a work's planet list is chosen by the owner within the planets its kind allows; the one Work row stays, DECISIONS #1). Removing a work from display never deletes it: it stays in Bluena (the Moon / the work room). The 88 is about quality of what is shown, not storage.
+- **Exhibition**: the works the owner chose to DISPLAY on a planet (the My~ and the posted works of that planet). **At most 88 per planet**, per owner. A work can be exhibited on exactly ONE planet: its planet is decided automatically by its content kind (song -> Mercury, picture -> Jupiter, ...; the `kind -> planet` table of CORE-DESIGN §1 Work), so the same content can never go to two planets and no data-model field lists planets. The 88 is counted per user per planet (the user's exhibited works of that planet's kinds). Removing a work from display never deletes it: it stays in Bluena (the Moon / the work room). The 88 is about quality of what is shown, not storage.
 - **The Moon is not an exhibition**: Moon posts have the 88-hour flying life (computed from `posted_at`, CORE-DESIGN §1 Work). Folders do not extend or shorten it. The Moon and the planets are separate things; only the number 88 is shared by name.
 - Folders may hold works from any planet; a folder is never an exhibition, and exhibiting does not require a folder.
 - The Bluena button now belongs to the Bati + Bluena set (Bluena follows Bati; MOON-UI.md section 6 in branch `doc-bati-bluena`, commit 130d9f61f). No change to this design.
