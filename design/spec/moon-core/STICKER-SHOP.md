@@ -1,0 +1,187 @@
+# Official sticker shop: design (2026-12-20)
+
+**Status:** DESIGN + data-format groundwork only. Nothing is built into the chat or the core; **no paid call, no image generation, 0 yen spent**. Code added: `apps/web/lib/motionsticker/script.ts` (+ `script.examples.ts`, `script.test.ts`; 23 tests green with vitest 2 / tsc strict).
+Builds on `MOTION-STICKERS.md` (sheet format, limits, defaults), `STICKERS-DESIGN.md` (klein edit, gates), `M2-NOTES.md` + `DECISIONS.md` #7, #12, #14 (mana, fee, margin). Fictional / synthetic faces only, never real people's photos.
+
+## 0. 日本語まとめ（やさしく）
+- **ユーザーが自由に作るのはやめる。** 運営が、たくさんの「公式ステッカー」を高品質で作り置きする（おこり方×いろいろ、笑い方×いろいろ）。
+- 公式ステッカーは **「台本（sticker script）」** で動く。台本＝どの絵をいつ見せるか、文字をいつ・どう出すか（ドン！と出す、1文字ずつ、大きさ）、カメラ（寄る・引く・揺れる・コマ割りのカットイン・色味）。**台本は1回だけ運営が書き、全員で共有**。ふつうのチャットアプリより演出が強くなる。
+- **自分の顔**は、買った（解放した）ときに画像生成で入れる。同じ人・同じステッカーは1回だけ生成して保存（再利用）。
+- **枚数は固定しない。** 予算に合わせて3段階：**ライト**（キー絵 2〜8枚、間は動きをコードで補う）／**スタンダード**（9〜24枚）／**リッチ**（25〜36枚）。値段は生成コスト＋決済手数料＋8%から決める。
+- **¥8でいけるか：** ライトは ¥8 だと取りすぎ（原価は約¥2〜4）。目安は **ライト ¥4／スタンダード ¥8／リッチ ¥12**（式は第4章）。原価の式で計算すると全部、赤字にならない。
+- 最初の無料の3つ（ふつうに話す／うれしく話す／おどろいて話す）は今のまま。ローンチは約60個（10感情×6）。
+- 先に決めたいこと（第9章）：顔データの法務、価格、顔を変えたときの作り直し、など。**法務は私は決めません（第7章はリストだけ）。**
+
+## 1. Concept and why
+| Why | How the design answers it |
+|---|---|
+| **Quality control** | Free-form user stickers gave odd shapes and uneven art. Official stickers are authored once by us, QA'd once on a neutral reference character, so every buyer gets the same craft; the per-user step only swaps the face/figure identity. |
+| **Safety / moderation** | No user-supplied picture, prompt, text or motion enters a sticker. The only user input is *their own already-registered profile face* (already screened at profile creation) plus their typed chat line, which is rendered as plain text by our own code. This removes the whole "moderate user-made stickers" problem (MOTION-STICKERS §5.4) and the face-swap-of-others problem (only the account's own registered head is ever used). |
+| **Brand** | One consistent look + direction language (zoom, cut-in, slam text). Stickers are the Moon chat's signature, not a generic emoji pack. |
+| **Money** | A small, honest, cost-plus price in mana (DECISIONS #7, #14), one sink for monthly mana that otherwise expires. |
+| **Differentiation** | Text and camera are part of the sticker (a "sticker script"), so one tap gives a staged beat: ゴゴゴ + push-in + red tint + shake. |
+
+## 2. The sticker script (data format)
+Code: `apps/web/lib/motionsticker/script.ts` (types, `validateStickerScript`, `keyAt`, `zoomAt`, `clipMs`, `TIER_LIMITS`, `SCRIPT_LIMITS`). Pure; no UI; strict (unknown fields are errors).
+
+### 2.1 Principles
+- **Script = same for everyone; sheet = per user.** The script holds the *layout* of the sheet (`keys`, `cols`, cell size), never its URL. `user_stickers` stores the per-user sheet URL.
+- **Frame-count agnostic (owner 2026-12-20).** The picture timeline is a list of **steps**; each step shows one **key picture** (index into the sheet) for `ms` (default `1000/fps`) and says how to reach the next one: `cut` (hold, then switch), `cross` (crossfade), or `tween` (code in-between: the key picture is moved/squashed/stretched/rotated by `xf`, eased by `ease`). The same key can appear many times. So a **light** sticker is 4-8 generated pictures and the *code* (tween, squash/stretch, shake, zoom, text staging) does most of the motion; a **rich** one has up to 36. `fps` is per sticker (4-24); per-step `ms` gives per-frame durations.
+- **The 6x4 sheet is just the 'standard' packing of 24 keys** (`colsFor(24) = 6`), kept because the 3 free defaults use it. Any other count uses a near-square grid (`rows = ceil(keys/cols)`), so the size follows the frame count. The decoded sheet and file size are budgeted *per tier* (table below), not by one global rule. `MOTION_LIMITS` in `spec.ts` is unchanged and still governs the free default sheets.
+- **Cues are time-based** (ms from script start): text, camera, optional sound.
+- **Accessibility / reduced effects:** `reducedKey` = the one key picture to show; with effects reduced, the chat shows that picture + the message as plain text and ignores `steps`, `camera`, `sound`, text modes. Same fallback when the reader does not know the script version (`v` mismatch), when the sheet failed to load, and for the "only ~6 animate at once" cap. Tint is capped (alpha <= 0.35, >= 250 ms, <= 3 cues) and shake (<= 4 % of stage width, 4-16 Hz, <= 900 ms total): nothing can flash more than 3 times a second.
+- **Versioning:** integer `v` (now 1). Readers refuse unknown `v` and show the fallback. Additive changes (new enum value, new optional field) bump `v` only when old readers would mis-render; the catalogue stores the script as JSON text so old versions stay playable (`sticker_scripts.v`).
+
+### 2.2 Tier budget (in code: `TIER_LIMITS`)
+| tier | key pictures | sheet file | decoded sheet | typical use |
+|---|---|---|---|---|
+| light | 2-8 | <= 160 KB | <= 4 MB | a punchy beat; code does the in-betweens |
+| standard | 9-24 | <= 400 KB | <= 10 MB | a full 1-2 s performance (the shipped defaults) |
+| rich | 25-36 | <= 600 KB | <= 14.5 MB | hero stickers, long takes (<= 2.5 s) |
+Cell <= 256x384 for all (a 1-key-deep light sheet of 8 = 2x4 cells = 3.1 MB decoded). Script length <= 2.5 s, <= 48 steps, <= 12 text cues, <= 10 camera cues, <= 4 sound cues, literal effect word <= 8 chars.
+
+### 2.3 Schema (summary; the TypeScript is the source of truth)
+```
+StickerScript { v:1, id, title:{ja,en?}, emotion, pack, tier:'light'|'standard'|'rich',
+  sheet:{keys, cols, cellW, cellH}, fps(4-24), loop, durationMs(<=2500, >= clip), reducedKey,
+  steps: KeyStep[]  { key, ms?, blend?:'cut'|'cross'|'tween', ease?, xf?:{dx,dy ±0.15, sx,sy 0.7-1.4, rot ±20} },
+  text:  TextCue[]  { t, dur, from:'message'|'literal', literal?(<=8), mode:'fade'|'pop'|'type'|'slam'|'rise'|'shakeIn',
+                      split:'none'|'char'|'word'|'line', staggerMs?, scale 0.6-3, weight 400|500|700|900, pos:{x,y 0-1}, align?, tilt?(±15) },
+  camera: CameraCue[] { kind:'zoom'{scale 0.8-2.5 (absolute), focus} | 'shake'{amp<=0.04, hz 4-16} | 'hold'{<=400ms, freezes steps+camera}
+                      | 'cutin'{shape:'bars'|'diag'|'circle', scale, focus} | 'tint'{color, alpha<=0.35} | 'pan'{to},  t, dur, ease? },
+  sound?: {t, sound:<bank id>, gain 0-1}[] }      // sound: LATER, our own bank only, off when reduced
+```
+Push = `zoom` with scale > 1; pull = scale < 1. Easings: linear, easeIn, easeOut, easeInOut, backOut, elasticOut, steps. The message text is always the user's own line (`from:'message'`; at least one cue must show it); `literal` is a fixed effect word of the sticker.
+
+### 2.4 Three examples (all pass `validateStickerScript`; same objects as `script.examples.ts`)
+**angry-A** (light, 6 keys: tween squash/stretch + zoom + red tint + hit-stop + shake):
+```json
+{"v":1,"id":"angry-a","title":{"ja":"ぷんぷん詰め寄り","en":"Stomp-up fury"},"emotion":"angry","pack":"daily","tier":"light",
+ "sheet":{"keys":6,"cols":3,"cellW":256,"cellH":384},"fps":12,"loop":false,"durationMs":2400,"reducedKey":5,
+ "steps":[{"key":0,"ms":300},
+  {"key":1,"ms":250,"blend":"tween","ease":"easeIn","xf":{"dy":0.04,"sy":0.92,"sx":1.06}},
+  {"key":2,"ms":250,"blend":"tween","ease":"backOut","xf":{"dy":-0.06,"sy":1.1,"sx":0.95}},
+  {"key":3,"ms":400,"blend":"cross"},{"key":4,"ms":500,"blend":"cut"},{"key":5,"ms":700,"blend":"cross"}],
+ "text":[{"t":300,"dur":2100,"from":"message","mode":"slam","split":"none","scale":1.4,"weight":900,"pos":{"x":0.5,"y":0.78},"align":"center"},
+  {"t":700,"dur":900,"from":"literal","literal":"ゴゴゴ","mode":"shakeIn","split":"char","staggerMs":60,"scale":1.8,"weight":900,"pos":{"x":0.18,"y":0.22},"tilt":-8}],
+ "camera":[{"kind":"zoom","t":0,"dur":900,"ease":"easeIn","scale":1.7,"focus":{"x":0.5,"y":0.3}},
+  {"kind":"tint","t":300,"dur":1200,"color":"red","alpha":0.22,"ease":"easeInOut"},
+  {"kind":"hold","t":1000,"dur":160},{"kind":"shake","t":1000,"dur":400,"amp":0.02,"hz":12},
+  {"kind":"zoom","t":1600,"dur":700,"ease":"easeOut","scale":1,"focus":{"x":0.5,"y":0.5}}]}
+```
+**laugh-B** (standard, 12 keys at 10 fps, two keys held 200 ms, tail hold; chars pop in one by one; steps abbreviated here, full list in code):
+```json
+{"v":1,"id":"laugh-b","title":{"ja":"おなかを抱えて爆笑"},"emotion":"laugh","pack":"daily","tier":"standard",
+ "sheet":{"keys":12,"cols":4,"cellW":256,"cellH":384},"fps":10,"loop":false,"durationMs":2500,"reducedKey":4,
+ "steps":[{"key":0},{"key":1},"...",{"key":5,"ms":200},{"key":6,"ms":200},"...",{"key":11},{"key":11,"ms":700,"blend":"cross"}],
+ "text":[{"t":150,"dur":2300,"from":"message","mode":"pop","split":"char","staggerMs":40,"scale":1.2,"weight":700,"pos":{"x":0.5,"y":0.8},"align":"center"},
+  {"t":400,"dur":1200,"from":"literal","literal":"ぎゃはは","mode":"rise","split":"word","scale":1.6,"weight":900,"pos":{"x":0.8,"y":0.25},"tilt":6}],
+ "camera":[{"kind":"zoom","t":0,"dur":500,"ease":"backOut","scale":1.25,"focus":{"x":0.5,"y":0.4}},
+  {"kind":"shake","t":500,"dur":600,"amp":0.012,"hz":9},{"kind":"tint","t":400,"dur":900,"color":"gold","alpha":0.18},
+  {"kind":"zoom","t":1500,"dur":800,"ease":"easeInOut","scale":1,"focus":{"x":0.5,"y":0.5}}]}
+```
+**default-talk** (FREE default, unchanged: 24 keys, 6x4, 12 fps, loop, no camera, text just fades in):
+```json
+{"v":1,"id":"default-talk","title":{"ja":"ふつうに話す"},"emotion":"neutral","pack":"default","tier":"standard",
+ "sheet":{"keys":24,"cols":6,"cellW":256,"cellH":384},"fps":12,"loop":true,"durationMs":2000,"reducedKey":0,
+ "steps":[{"key":0},{"key":1},"...",{"key":23}],
+ "text":[{"t":0,"dur":2000,"from":"message","mode":"fade","split":"none","scale":1,"weight":500,"pos":{"x":0.5,"y":0.85},"align":"center"}],"camera":[]}
+```
+(In the real files `steps` is the full list; `uniformSteps(24)` builds the default one.)
+
+## 3. Catalogue structure
+- **Emotions (10 + neutral):** happy, laugh, angry, sad, surprised, shy, thinking, love, smug (+ neutral for the free defaults). Existing 8 chat slots map 1:1 (`SLOT_NAMES`); `love` and `smug` are new.
+- **Variants:** letter suffix per emotion: `angry-a` ... `angry-f`; each variant is a different *way* (angry: stomp-up, silent glare, table-flip puff, pout, dark aura, finger-point). Laugh: belly, tears, snort, silent-shake, evil, giggle. Ids are `<emotion>-<letter>` (<= 40 chars, lowercase); the Japanese title is the display name.
+- **Packs:** 'default' (3 free), then themed packs of 6 (one per emotion at launch: "ふだん", "ぷんぷん", "ゲラゲラ" ...), purely for browsing. **No rarity, no gacha, no ranking, no "popular" sort**; shelf order is fixed by us (emotion order, then letter).
+- **Launch size:** ~60 = 10 emotions x 6 variants. Mix of tiers, e.g. 30 light, 24 standard, 6 rich, so cheap ones are plentiful.
+- **Ops authoring pipeline (reuses `scripts/stickers/make.mjs` gates + `motion-pack-defaults.mjs` key-pose logic):**
+  1. Write the script JSON (validator in CI) and a one-line pose list per key ("hands on hips, glare, mouth closed").
+  2. Render the **base animation once** on a neutral reference character (klein edit from the reference chibi, ~¥0.16/key) -> approve by eye in `/lab/moon-chat`.
+  3. Freeze it as the template: per key a prompt + seed + base picture. Per-user render (section 4) re-runs each key as an edit with the *user's* chibi as reference, same prompt, so poses stay.
+  4. Head-size normalisation, skin normalisation, hold/tween handled by script (not baked), pack sheet, `checkMotionSheet`-style tier check.
+- **QA checklist per sticker:** script validates; reduced picture is a clean standing pose (the existing defaults' posters were crouching); loop seam if `loop`; text never covers the face at its `pos` (check at 4 text lengths: 1, 8, 24, 60 chars; long text shrinks/wraps by rule); no cue exceeds the safety limits; 3 synthetic faces (hood/no hood, glasses, dark/light skin) render with all gates passing.
+- **Known QA gaps to close before S3 (from MOTION-STICKERS / STICKERS-DESIGN):** (1) the **hood-peek** (hood slightly raised behind the head) is not caught by the red-pixel gate: add a ~¥0.3-0.5 vision check or human spot check; (2) the **eyes-open gate** is calibrated for e01/e03 only (needs `EYE_POS` per face): for per-user faces eye position must be *detected*, not tabulated. Do not ship per-user generation without both.
+
+## 4. Per-user personalisation: cost model
+Inputs (measured, `STICKERS-DESIGN.md`/`MOTION-STICKERS.md`): FLUX.2 klein 9B KV edit via Runware **¥0.161 per 512x768 picture**; 2-5.5 s each; **24 pictures took 25 tries for 2 users (~1.04x, weak gates)**; plan on 1.3-2.5x with the stricter gates (hood-peek, eyes) and unseen faces. Mana price rule (M2): `ceil( cost / (1 - 3.6%) x 1.08 )`, in 0.1 mana. Platform sells stickers itself, so the **8% "market fee" of seller sales (DECISIONS #12) does not apply** (no seller); the card-fee share + 8% margin are already inside the mana formula.
+
+Per-sticker cost = keys x ¥0.161 x retry factor + face-fit preview (1 picture, ¥0.16) + vision QA (~¥0.4, placeholder) + storage (negligible).
+
+| tier / keys | retry 1.3 | retry 1.6 | retry 2.0 | retry 2.5 | mana formula at 1.6 / 2.0 |
+|---|---|---|---|---|---|
+| light 6 keys | ¥1.8 | ¥2.1 | ¥2.5 | ¥3.0 | 2.4 / 2.8 mana |
+| light 8 keys | ¥2.2 | ¥2.6 | ¥3.1 | ¥3.8 | 3.0 / 3.6 |
+| standard 12 | ¥3.1 | ¥3.7 | ¥4.4 | ¥5.4 | 4.1 / 5.0 |
+| standard 16 | ¥3.9 | ¥4.7 | ¥5.7 | ¥7.0 | 5.3 / 6.4 |
+| standard 24 | ¥5.6 | ¥6.7 | ¥8.3 | ¥10.2 | **7.6 / 9.3** |
+| rich 36 | ¥8.1 | ¥9.8 | ¥12.2 | ¥15.1 | **11.1 / 13.7** |
+(Cost columns are yen of provider spend; the last column is the cost-plus mana price. Arithmetic: 6 keys, retry 1.6 => 6 x 0.161 x 1.6 = 1.55, +0.16 +0.4 = 2.11; 2.11/0.964 x 1.08 = 2.36 -> 2.4 mana.)
+
+**Does ¥8 work? Yes for every tier except 24-key standard at heavy retry, and it is far above cost for light.** Recommended **fixed price per tier**: **light ¥4, standard ¥8, rich ¥12**. Check: light 8 keys at retry 2.5 = 4.3 mana > ¥4 (only the worst case; light 6 keys at 2.5 = 3.4 fits); standard 24 keys is covered up to retry ~1.7; typical standard stickers will use 12-16 keys (cost ¥4-6), so the margin is healthy; rich 36 covered up to retry ~1.7. Revenue note: 1 mana is not exactly 1 yen in cash after the card fee (~3.6 %), so ¥8 of mana ~ ¥7.7 cash; at the typical standard cost ¥4.7 the gross margin is ~¥3 (~38 %). Monthly (subscription) mana that would expire anyway makes the effective cost to the user nil.
+Owner's earlier "about ¥8" is therefore the **standard** price; offering a ¥4 light tier lets many cheap, high-quality stickers exist (the point of the owner's clarification). Prices live in config (`STICKER_TIER_PRICE_TENTHS`), recomputed whenever Runware's price or the measured retry factor changes; the first 300 purchases measure the real factor before prices are fixed.
+
+**Cheaper options, honestly evaluated**
+| option | cost | verdict |
+|---|---|---|
+| **A. Key pictures only (this design)**: generate K keys per user, in-betweens by code | K x 0.161 | **Chosen.** Few keys + hold/tween/camera/text staging; code in-betweens are free, deterministic. Risk: code tween on a flat chibi looks cheap if overused (MOTION-STICKERS noted squash/stretch alone looks cheap) -> use `xf` sparingly, always combined with a real key change. |
+| B. All 24 frames generated | 24 x 0.161 = ¥3.9 raw, ¥6.7 at 1.6 | Rejected: 2-3x the cost and per-frame flicker (identity/hood drift) rises with every extra picture. |
+| C. **Face/head layer composited on shared body frames** (render the body once per sticker; per user only head/face pictures) | heads only: K_h x 0.161, e.g. 4-6 | **Not for the main line.** Saves little when K is already small; a klein *edit* is priced per image, and a smaller head crop probably prices the same or ~¥0.1 (unknown, not measured). It needs head tracking per frame (position/tilt/scale), hair/neck/hood seams, and the earlier open-mouth head composite was the source of artifacts. Use only for **face-only stickers** (body static, only expression changes: e.g. 3-key blush/wink), where it is robust and cuts cost ~40 %. Test in S2. |
+| D. Cheaper model | unknown | klein 4B `@4` is ¥0.17 (dearer); no cheaper edit model measured. Re-evaluate in S2 with a price list, not before. |
+| E. Lower resolution (384x576) | ~same price likely | The price did not drop in the 768x1152 vs 512x768 data (¥0.30 vs ¥0.161: it scales with pixels), so 384x576 might be ~¥0.1: measure in S2 (the sheet cell is only 256x384 anyway; generating at 512x768 is wasteful). **Potential 30-40 % saving, unmeasured.** |
+
+- **Storage:** one sticker sheet 0.1-0.6 MB + poster. R2 ~US$0.015/GB-month = ~¥2.25: a 0.4 MB sticker = ~¥0.001/month. 100 owned stickers = 40 MB = ~¥0.1/month. Negligible; **not charged to the user's storage meter** (see 5, open question 5).
+- **Failure and refund:** same rule as making (DECISIONS: charge at start, **full refund to the same bucket on failure**). A job fails if any key fails its gates 3 times (retry factor cap 3 per key, hard budget cap per job = tier raw cost x 3). Refund is automatic, idempotent.
+- **Idempotent flow:** `quote` (price, tier, face_version, cache hit?) -> `POST /v1/stickers/:id/purchase` with `Idempotency-Key` (user+sticker+face_version) -> mana charged (monthly then gem, M2 `postTx`), `sticker_jobs` row `queued` -> worker renders -> gates -> `ready` (sheet in R2, `user_stickers` row) or `failed` -> refund. Replays return the same job. A second tap while queued returns the same job; a purchase of an already-owned sticker (same face_version) is refused `ALREADY_OWNED` and charges nothing.
+- **Cache:** key = `(sticker_id, script_v, template_rev, face_hash)`. Same face + same sticker = generated once, ever (a re-buy after "delete" or a device change re-serves it). If the user changes their profile face (`face_hash` changes) existing stickers stay on the old face until re-rendered (open question 4).
+- **Queue / latency:** 12 keys x ~4.5 s at 4 in parallel ~15-25 s; 36 keys ~45-70 s. UI: "つくっています(~30秒)" with the chat still usable; push/ in-app notice when ready. Global concurrency cap (e.g. 4 jobs), per-user 2 queued.
+- **Daily limits:** per user 10 purchases/day, 6 free face-fit previews per user per day (1 picture each, cached per sticker+face; max ~¥1/day/user); global daily spend ceiling with a kill switch (config), alert at 70 %.
+
+## 5. Shop UX in the Moon
+- **Where:** the chat sticker arc (the fan of stickers next to the composer) ends with 「もっと」 -> opens the **shelf** (a calm sheet, no ranking: fixed order by emotion). Second entry: the Bati/Bluena shelf ("ステッカー" section), same content. No pop-ups, no countdowns, no "limited".
+- **Preview with the user's own face before paying:** tapping a sticker shows (a) the *neutral-reference* animation instantly (free; it is the base animation with the text/camera staging playing, so the buyer sees the staging for real), and (b) button 「わたしの顔で見る」 = 1 low-res klein picture of key 0 with their face (¥0.16, free to the user, 6/day/user, cached). The paid result is not guaranteed identical in every key, so the label says 「ためし1枚」.
+- **My stickers:** live in Bluena as a **wardrobe** ("わたしのステッカー"); **not Works, do not count toward the 8888** (they are bought assets, not made works; they have their own display and no posting). They are not postable, not sellable, not transferable (mana is own-service only, #14).
+- **The arc picks favourites:** the user drags up to ~8 owned stickers into the arc (fixed order = the user's own). Default arc = the 3 free ones. No usage ranking is shown to anyone.
+- **After sending (owner 2026-12-20, "chat shows my character right after I send"):** camera goes round to the partner's first-person view so the sender sees their own sticker + text staging as the partner will; replaying history stops on a message and replays that sticker (relies on `script`, not on a recording).
+
+## 6. Core / API sketch (consistent with M2)
+Tables (new migration after `0003_money.sql`, all money rows carry `test`):
+```
+sticker_catalog  (id text pk, emotion, pack, tier, title_ja, title_en, template_rev int, status 'draft'|'live'|'retired', sort int, created_at)
+sticker_scripts  (sticker_id, v int, script jsonb, sha256, primary key (sticker_id, v))     -- immutable; new version = new row
+user_stickers    (user_id, sticker_id, face_hash, script_v, template_rev, sheet_media_id, poster_media_id, status 'ready'|'stale', price_tenths, making_job_id, created_at,
+                  primary key (user_id, sticker_id, face_hash))
+sticker_jobs     (id, user_id, sticker_id, face_hash, tier, state 'queued'|'running'|'ready'|'failed'|'refunded', price_tenths, cost_micro_yen, keys_done int, tries int,
+                  idempotency_key unique, making_job_id, error, created_at, finished_at)
+```
+Reuse M2: the charge is a `making` job (`model: 'sticker.<tier>'`, `units: 1`; price rows in `modelCosts.ts` as **fixed tier prices** rather than cost formula: light 40, standard 80, rich 120 tenths), `complete`/`fail` via the existing internal routes; outputs go through `media` (register, probe, stored once per (owner, sha256)), so quota/storage code needs no change. Endpoints: `GET /v1/stickers/catalog`, `GET /v1/stickers/:id/script`, `POST /v1/stickers/:id/quote`, `POST /v1/stickers/:id/preview` (free, limited), `POST /v1/stickers/:id/purchase`, `GET /v1/me/stickers`, `PUT /v1/me/sticker-arc`. The worker is the same kind of internal caller as the generators (`x-service-token`). A message carries `meta.slot = sticker_id`; a receiver without it falls back id -> same emotion -> neutral -> chibi (existing chain in `lib/moonchat/stickers.ts`).
+
+## 7. Legal / safety list for the owner (flag only; NOT decided here)
+1. **Face data of minors**: the profile face is biometric-adjacent image data; under-15 accounts exist (friends-only forced). Parental consent? Age gate for buying (mana already restricted by age rules?)
+2. **Consent text**: explicit, specific consent that the registered face is processed by an image-generation provider to make stickers; separable from profile-image consent. Withdrawal path.
+3. **Provider data use**: Runware / the FLUX model terms: is the input image retained, logged, or used for training? Need a written no-training / short retention answer, region, sub-processors. Do not send faces to any provider without it.
+4. **Only your own face**: technically the only reference is the account's registered head image; no upload field at all; one head version active at a time. No face-swap of other people; no group/other-person reference.
+5. **Account leaves / deletion**: delete `user_stickers`, generated sheets (R2), job rows' face references, and the face-hash cache entry; ask the provider for deletion if they retain. Not served to others after deletion (partners' chat history shows a fallback picture for deleted users?). Retention of purchase *ledger* rows is separate (money records).
+6. **Others see my face in a sticker** when they receive it: it is the same visibility as the profile chibi; confirm that "friends see my chibi" consent covers it, and that a blocked/removed friend's stickers vanish from the viewer.
+7. **Parent / guardian note** for minors (purchase and face use); and **prepaid-instrument** rules for mana spend on digital goods (already L8) + consumer-law display of price/refund; "digital content, refund on failure only".
+8. **Provider output risk**: a face model can produce unflattering or sexualised variants of a real face: automated vision gate + report button on the sticker + takedown path; no mean/shaming sticker themes in the catalogue (angry stickers are cartoonish, no humiliation/violence aimed at the face).
+9. **Cost of mistakes** is ours (refund) but harm to a minor's image is not: keep S2 on synthetic faces; real faces only after 1-3 are answered.
+
+## 8. Phased plan and spend gates
+| phase | what | effort | spend |
+|---|---|---|---|
+| **S0 (done now)** | this doc; `script.ts` types + validator + tests | 0.5 d (done) | ¥0 |
+| **S1** | author **6 official stickers** for the 2 existing chibis (e01, e03) by hand through the existing klein pipeline (2 emotions x 3 variants, mix of light/standard); a small `script` player in `/lab/moon-chat` (text modes, zoom/shake/tint/cut-in, reduced fallback); owner reviews on the iPad | 4-6 d | ~¥15-30 (6 stickers x 2 chibis x ¥1-2.5), **gate G1: owner OK before any run** |
+| **S2** | face-fit pipeline test on **synthetic faces only** (10 faces incl. hood/glasses/skin range): per-key edit with template, vision QA (hood-peek), eye detection (replace `EYE_POS`), measure real retry factor, low-res cost check (E), face-only composite test (C) | 4-5 d | ~¥100-200 (10 faces x 6 stickers x ~¥2), **gate G2: legal items 1-3 answered for any real face; S2 itself synthetic only** |
+| **S3** | shop + purchase on `core-test` (tables, quote/purchase/job/refund, preview, my-stickers in Bluena, arc picks), test money only | 6-8 d | test-env generations only, ~¥50; **gate G3: price check against S2's measured retry factor; owner signs prices** |
+| **S4** | catalogue growth to ~60, then by theme packs; ops cadence ~2-3 stickers/day/person | 15-20 d for 60 (incl. QA) | base animations ~¥1-3 each (~¥150 for 60) + per-sticker QA by eye; **gate G4: real-money launch only after legal 1-8 and M4/M5 order (DECISIONS #19: M5 after legal)** |
+Nothing in S0-S4 runs a paid call without its gate being approved by the owner.
+
+## 9. Open questions for the owner (recommended answers)
+1. **Tiers and prices** (light ¥4 / standard ¥8 / rich ¥12, fixed per tier)? *Rec: yes; the first 300 purchases measure the real retry factor, then fix prices.* 価格は3段階（¥4/¥8/¥12）でよいか？ おすすめ：はい。
+2. **Launch count and mix** ~60 (30 light, 24 standard, 6 rich)? *Rec: yes, start with ~20 live and grow weekly so QA keeps up.* 最初は約60個。おすすめ：まず20個から。
+3. **Free face preview** (6 per user per day, ¥0.16 each from us)? *Rec: yes, it is the best conversion tool and capped at ~¥1/day/user.* 顔つきお試し1枚は無料でよいか？ おすすめ：はい（回数制限つき）。
+4. **When the user changes their profile face**: old stickers keep the old face until the user taps 「作りなおす」; re-render free once per sticker or at half price? *Rec: half price (so a face change cannot be farmed at our cost), first re-render within 7 days of buying free.* 顔を変えたとき、作り直しは半額でよいか？
+5. **Do stickers count toward the 8888 works / storage meter?** *Rec: not Works; not on the storage meter (cost ~¥0.001/month each).* ステッカーは8888枠・保管料に入れない、でよいか？
+6. **Camera cues vs motion-sensitive users**: ship with a global 「うごきをへらす」 that equals reduced effects, default ON when the OS asks for reduced motion? *Rec: yes.* OSの「視差効果を減らす」設定に従うか？ おすすめ：はい。
+7. **Legal gate (section 7 items 1-3)** before any real face is sent to the provider, and are under-15 accounts allowed to buy at all? *Rec: synthetic only until answered; under-15: free defaults only for now.* 実在の顔を外部に送る前に法務確認、15歳未満は無料の3つのみ、でよいか？
+8. **Sound** (cues exist in the format, off at launch): add a small own sound bank later, or never? *Rec: later, own bank, default off.* 効果音は後回し、でよいか？
