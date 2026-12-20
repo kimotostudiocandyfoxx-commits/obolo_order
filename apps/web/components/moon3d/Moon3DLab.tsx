@@ -22,6 +22,7 @@ import { craterFrom, floorFrom } from '@/lib/moon3d/groundOpts';
 import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
 import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
 import { mockCollection } from '@/lib/moon3d/domeBrowse';
+import type { BrowseUi } from './DomeBrowser';
 import { DomeBrowseOverlay, hintSeen, markHintSeen, type Opened } from './DomeBrowseOverlay';
 
 /**
@@ -66,6 +67,8 @@ export function Moon3DLab() {
   const [opened, setOpened] = useState<Opened | null>(null);
   const [hint, setHint] = useState(() => typeof window === 'undefined' ? false : new URLSearchParams(window.location.search).get('hint') === '1' || !hintSeen());
   const reduced = useMemo(() => typeof window !== 'undefined' && (new URLSearchParams(window.location.search).get('reduced') === '1' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
+  const [bui, setBui] = useState<BrowseUi | null>(null);
+  const [renaming, setRenaming] = useState<{ folder: number; title: string } | null>(null);
   const closeOpened = useCallback(() => { setOpened(null); wref.current?.browser?.setOpen(false); }, []);
   const [thread, setThread] = useState<ChatThread | null>(null);
   const [tapState, setTapState] = useState<TapState>(tapIdle);
@@ -224,11 +227,13 @@ export function Moon3DLab() {
       member: params.get('member') ?? 'p2',
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),
       browse: {
-        source: params.get('browse') === 'arc' ? null : mockCollection(Number(params.get('mockfolders')) || 3),
+        source: params.get('browse') === 'arc' ? null : mockCollection(Number(params.get('mockfolders')) || 5),
         tone: params.get('tone') === 'old' ? 'old' : 'night',
         reduced,
         onEvent: (e) => {
           if (e.type === 'moved') { setHint(false); markHintSeen(); }
+          else if (e.type === 'ui') setBui(e.ui);
+          else if (e.type === 'rename') setRenaming({ folder: e.folder, title: e.title });
           else if (e.type === 'open') { setOpened({ folder: e.folder, item: e.item }); wref.current?.browser?.setOpen(true); }
         },
       },
@@ -304,7 +309,7 @@ export function Moon3DLab() {
           </Suspense>
         </div>
       )}
-      <DomeBrowseOverlay opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />
+      <DomeBrowseOverlay ui={phase === 'seated' ? bui : null} api={wref.current?.browser ?? null} rename={renaming} onRenameDone={() => setRenaming(null)} opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />
       {!chatting && <BluenaButton onPick={thread ? (it) => bluenaPick.current?.(it) : undefined} />}
     </div>
   );

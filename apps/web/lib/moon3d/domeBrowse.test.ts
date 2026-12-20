@@ -1,21 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BROWSE, cellOf, focusFolder, focusIndex, fromCoreFolders, itemPose, mockCollection, newState, rowPose, rowsOf, rubber, snapFolder, snapItem,
+  BROWSE, cellOf, focusFolder, focusIndex, fromCoreFolders, itemPose, mockCollection, viewOf, newState, rowPose, rowsOf, rubber, snapFolder, snapItem,
   stepFolder, stepItem, tapItem, tickState, viewScale, windowOf,
 } from './domeBrowse';
 
 describe('mock collection', () => {
-  it('has many items per folder, kinds follow the folder', () => {
-    const c = mockCollection(3);
-    expect(c.folders.map((f) => f.items.length)).toEqual([40, 25, 12]);
-    expect(c.folders[0].planet).toBe('jupiter'); expect(c.folders[1].planet).toBe('mercury');
-    expect(c.folders[1].items.every((i) => i.kind === 'song' && !!i.audioUrl)).toBe(true);
-    expect(new Set(c.folders[0].items.map((i) => i.id)).size).toBe(40);
-    expect(mockCollection(9).folders.length).toBe(4); expect(mockCollection(0).folders.length).toBe(3);
+  it('3 smart folders (art 40, songs 25, own 12) then user folders with mixed content and bundles', () => {
+    const v = viewOf(mockCollection(5));
+    expect(v.map((f) => f.kind)).toEqual(['smart', 'smart', 'smart', 'user', 'user']);
+    expect(v.slice(0, 3).map((f) => f.items.length)).toEqual([40, 25, 12]);
+    expect(v[0].planet).toBe('jupiter'); expect(v[1].planet).toBe('mercury'); expect(v[3].planet).toBe('folder');
+    expect(v[3].items.some((i) => i.kind === 'bundle')).toBe(true);
+    expect(new Set(v[3].items.filter((i) => i.kind !== 'bundle').map((i) => i.kind))).toEqual(new Set(['art', 'song'])); // any content in any folder
+    expect(mockCollection(9).folders.length).toBe(8); expect(mockCollection(0).folders.length).toBe(5);
+    expect(viewOf(mockCollection(8))[7].items.length).toBe(200);
   });
-  it('the core adapter maps works to items', () => {
-    const c = fromCoreFolders([{ id: 'x', kind: 'song', name: 'S', works: [{ id: 'w', title: 'T', audio: 'a.mp3' }] }]);
-    expect(c.folders[0].items[0]).toMatchObject({ kind: 'song', audioUrl: 'a.mp3' });
+  it('smart folders are newest-collected first', () => {
+    const l = mockCollection(3); const f = viewOf(l)[0];
+    expect(f.items[0].id).toBe('a0');
+    const l2 = { ...l, collected: l.collected.map((c) => (c.workId === 'a7' ? { ...c, addedAt: c.addedAt + 1e12 } : c)) };
+    expect(viewOf(l2)[0].items[0].id).toBe('a7');
+  });
+  it('the core adapter maps smart / user folders, bundles and works', () => {
+    const w = (id: string, audio?: string) => ({ id, title: id, audio, collectedAt: 5 });
+    const c = fromCoreFolders([{ id: 's', name: 'S', kind: 'smart', rule: { kind: 'song' }, works: [w('x', 'a.mp3')] }, { id: 'u', name: 'U', kind: 'user', entries: [{ work: w('y') }, { bundle: { id: 'bb', works: [w('x', 'a.mp3'), w('z')] } }] }]);
+    const v = viewOf(c);
+    expect(v[0].items.map((i) => i.id)).toEqual(['x']); expect(v[0].items[0].kind).toBe('song');
+    expect(v[1].items.map((i) => i.kind)).toEqual(['art', 'bundle']);
   });
 });
 describe('row layout', () => {

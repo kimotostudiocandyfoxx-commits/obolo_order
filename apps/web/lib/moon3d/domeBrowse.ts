@@ -2,7 +2,7 @@ import { snapFloor } from '@/lib/interior/ring';
 
 /**
  * The seated view's collection browser (under the glass dome): FOLDERS stacked vertically, each folder a row of ROUND thumbnails
- * that slides sideways. Pure logic (layout / snapping / focus), no three.js: components/moon3d/DomeBrowser.ts draws it.
+ * that slides sideways. Pure logic (layout / snapping / focus), no three.js; the data model and the folder / bundle operations are in collectionModel.ts (re-exported here): components/moon3d/DomeBrowser.ts draws it.
  *
  * Reused from Jupiter's interiors (lib/interior/ring.ts, components/interior/InteriorRoom.tsx):
  *   - a floor = a folder (vertical page snap, `snapFloor` is used as is: 70 px / flick thresholds, finger up = the next one)
@@ -11,46 +11,7 @@ import { snapFloor } from '@/lib/interior/ring';
  *   - tap a side work = bring it to the front; tap the front work = open it large
  * Units: angles in degrees as seen from the lying eye (45 deg up is straight ahead); sizes are angular sizes.
  */
-export type BrowseKind = 'art' | 'song';
-export type BrowseItem = { id: string; title: string; kind: BrowseKind; /** the picture (art) or the cover (song) */ imageUrl?: string; audioUrl?: string; author: string };
-export type BrowseFolder = { id: string; kind: BrowseKind; title: string; /** which planet it was collected on ('own' = the user's own works) */ planet: 'jupiter' | 'mercury' | 'mars' | 'venus' | 'saturn' | 'own' | string; items: BrowseItem[] };
-export interface CollectionSource { folders: BrowseFolder[] }
-
-/** adapter point for the future core data (collect/folders, M3: apps/core works / plazas). Nothing calls the core yet. */
-export type CoreFolderLike = { id: string; kind?: string; name: string; planet?: string; works: { id: string; title: string; cover?: string; audio?: string; authorName?: string; kind?: string }[] };
-export function fromCoreFolders(rows: CoreFolderLike[]): CollectionSource {
-  return {
-    folders: rows.map((r) => {
-      const k: BrowseKind = r.kind === 'song' ? 'song' : 'art';
-      return {
-        id: r.id, kind: k, title: r.name, planet: r.planet ?? (k === 'song' ? 'mercury' : 'jupiter'),
-        items: r.works.map((w) => ({ id: w.id, title: w.title, kind: w.kind === 'song' || w.audio ? 'song' : 'art', imageUrl: w.cover, audioUrl: w.audio, author: w.authorName ?? '' })),
-      };
-    }),
-  };
-}
-
-// ---- mock collection (lab): Jupiter art 40, Mercury songs 25, the user's own works 12, a Mars folder 16 ----
-const ART_PICS = ['cover-moon', 'cover-sakura', 'cover-ocean', 'cover-forest', 'cover-candy', 'cover-dawn', 'cover-space', 'cover-city', 'cover-fire', 'cover-rain'].map((n) => `/art/${n}.jpg`)
-  .concat(['/art/mercury-island.jpg', '/art/mars-sky-canyon.jpg', '/art/mars-sky-city.jpg', '/art/mars-studio.jpg', '/art/mercury-sea.jpg', '/art/saturn-island.webp']);
-const CAST = ['bossg', 'brother', 'croco', 'ebi', 'freezy', 'gari', 'hatg', 'hipokin', 'ika', 'kaiser', 'kani', 'kimorin', 'longg', 'mikie', 'monban', 'onimonk', 'sapon', 'shari', 'sister', 'uni'];
-const WHO = ['ミオ', 'ソラ', 'ハル', 'ナギ', 'リン', 'カイ', 'ユズ', 'レン', 'アオイ', 'モモ', 'シオン', 'ツムギ'];
-const ART_T = ['あさやけ', 'ねむる森', 'ゆめの海', 'さくら道', 'ほしのまち', 'あめあがり', 'ひなた', 'つきのうえ', 'かくれんぼ', 'あまいくも'];
-const SONG_T = ['ひかりのうた', 'ミルクの夜', 'ぽんぽん', 'ゆらゆら', 'とおい星', 'おひさま', 'ことり', 'さんぽ道', 'あおいろ', 'ねがいごと'];
-export function mockCollection(nFolders = 3): CollectionSource {
-  const art = (pre: string, n: number, off: number): BrowseItem[] => Array.from({ length: n }, (_, i) => ({ id: `${pre}${i}`, title: `${ART_T[(i + off) % ART_T.length]}${i >= ART_T.length ? ` ${Math.floor(i / ART_T.length) + 1}` : ''}`, kind: 'art', imageUrl: ART_PICS[(i + off) % ART_PICS.length], author: WHO[(i * 5 + off) % WHO.length] }));
-  const songs: BrowseItem[] = Array.from({ length: 25 }, (_, i) => {
-    const key = CAST[i % CAST.length], n = i >= CAST.length ? 3 : 2; // every cast member has jacket-2 / song-2 and jacket-3 / song-3
-    return { id: `s${i}`, title: `${SONG_T[i % SONG_T.length]}${i >= SONG_T.length ? ` ${Math.floor(i / SONG_T.length) + 1}` : ''}`, kind: 'song', imageUrl: `/planets/cast/${key}/jacket-${n}.webp`, audioUrl: `/planets/cast/${key}/song-${n}.mp3`, author: WHO[(i * 7) % WHO.length] };
-  });
-  const all: BrowseFolder[] = [
-    { id: 'jupiter-art', kind: 'art', title: '木星のえ', planet: 'jupiter', items: art('a', 40, 0) },
-    { id: 'mercury-songs', kind: 'song', title: '水星のきょく', planet: 'mercury', items: songs },
-    { id: 'own-works', kind: 'art', title: 'じぶんの作品', planet: 'own', items: art('o', 12, 3).map((it) => ({ ...it, author: 'あなた' })) },
-    { id: 'mars-art', kind: 'art', title: '火星のえ', planet: 'mars', items: art('m', 16, 11) },
-  ];
-  return { folders: all.slice(0, Math.max(1, Math.min(4, Math.round(nFolders) || 3))) };
-}
+export * from './collectionModel';
 
 // ---- layout ----
 export const BROWSE = {

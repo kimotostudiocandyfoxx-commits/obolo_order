@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { DOME, DEG, type V3 } from '@/lib/moon3d/params';
 import {
-  BROWSE, cellOf, focusFolder, focusIndex, itemPose, newState, pxPerFolder, pxPerItem, rowPose, rowStepFor, rowsOf, rubber, snapFolder, snapItem,
-  stepFolder, stepItem, tapItem, tickState, viewScale, windowOf, type BrowseFolder, type BrowseItem, type CollectionSource, type Pose,
+  BROWSE, canUndo, cellOf, collageOf, createFolder, deleteFolder, focusFolder, focusIndex, itemPose, newState, placeEntry, pushUndo, pxPerFolder, pxPerItem, removeFromFolder,
+  renameFolder, rowPose, rowStepFor, rowsOf, rubber, snapFolder, snapItem, stepFolder, stepItem, tapItem, tickState, undoLeft, unbundle, makeBundle, addToBundle, viewOf,
+  viewScale, windowOf, type BrowseFolder, type BrowseItem, type CollectionSource, type Pose, type Undo,
 } from '@/lib/moon3d/domeBrowse';
 import { rng } from './paint';
 
@@ -15,10 +16,22 @@ import { rng } from './paint';
  * Textures alive: 2 (the atlas and the label atlas); the pictures themselves are fetched lazily into a 16-entry LRU, drawn into their cell and never uploaded
  * one by one (the atlas is re-uploaded at most once per frame, only when a cell changed).
  */
+/** what the page's flat buttons need to know (sent whenever it changes, never per frame) */
+export type BrowseUi = {
+  edit: boolean; mode: 'copy' | 'move';
+  /** performance.now() at which the undo runs out (0 = nothing to undo) */
+  undoAt: number;
+  /** the title of the opened bundle (the sub-row is showing), else null */
+  inBundle: string | null;
+  focus: { index: number; id: string; title: string; user: boolean; empty: boolean };
+  toast: string;
+};
 export type BrowseEvent =
   | { type: 'open'; folder: BrowseFolder; item: BrowseItem }
   | { type: 'focus'; folder: number; index: number }
-  | { type: 'moved' };
+  | { type: 'moved' }
+  | { type: 'ui'; ui: BrowseUi }
+  | { type: 'rename'; folder: number; title: string };
 export type DomeBrowser = {
   group: THREE.Group;
   load: (renderer?: THREE.WebGLRenderer) => Promise<void>;
@@ -34,8 +47,18 @@ export type DomeBrowser = {
   up: (x: number, y: number, ts: number, cancelled?: boolean) => boolean;
   key: (k: string) => boolean;
   setOpen: (open: boolean) => void;
-  /** the opened item's neighbours for the large view (-1 / +1 within the folder), null at the ends */
   focused: () => { folder: BrowseFolder; item: BrowseItem; fi: number; ii: number };
+  /** editing (also entered by a long press): the flat buttons call these */
+  setEdit: (b: boolean) => void;
+  setMode: (m: 'copy' | 'move') => void;
+  undo: () => void;
+  addFolder: () => void;
+  deleteFocused: () => void;
+  closeBundle: () => void;
+  rename: (folder: number, title: string) => void;
+  /** the current library (tests / debug) */
+  library: () => CollectionSource;
+  ui: () => BrowseUi;
   debug: () => { f: number; tf: number; x: number[]; tx: number[]; used: number };
 };
 
@@ -49,6 +72,8 @@ const pose: Pose = { x: 0, y: 0, size: 0, alpha: 0 };
 export function createDomeBrowser(o: {
   decorate?: <M extends THREE.Material>(m: M) => M;
   source: CollectionSource;
+  /** the element the drag ghost lives in (the canvas's parent) */
+  host: HTMLElement;
   eye: V3;
   gaze: V3;
   /** the world's projection with the globe bend (client px) */
@@ -58,8 +83,13 @@ export function createDomeBrowser(o: {
   reduced: boolean;
 }): DomeBrowser {
   const D = <M extends THREE.Material>(m: M): M => (o.decorate ? o.decorate(m) : m);
-  const folders = o.source.folders;
-  const st = newState(folders.map((f) => f.items.length));
+  // the library is edited in place by replacing it (immutable ops); the view (rows of items) is derived from it
+  let lib = o.source;
+  let undo: Undo = null;
+  let openB: { folder: string; bundle: string } | null = null;
+  let view: BrowseFolder[] = viewOf(lib, null);
+  let st = newState(view.map((f) => f.items.length));
+  let edit = false, copyMode: 'copy' | 'move' = 'copy', toast = '';
   const group = new THREE.Group();
   group.name = 'domeBrowser';
   const R = DOME.r;
@@ -112,13 +142,17 @@ export function createDomeBrowser(o: {
 
   // the centre / half-right of each live cell (screen hit tests on a tap)
   const ctr = new Float32Array(N_CELLS * 6);
+  // the centre / half-right of the last quad written (the labels keep theirs for the long-press hit test)
+  let ctrX = 0, ctrY = 0, ctrZ = 0, ctrRx = 0, ctrRy = 0, ctrRz = 0;
   const cellF = new Int16Array(N_CELLS).fill(-1), cellI = new Int16Array(N_CELLS).fill(-1), cellS = new Uint8Array(N_CELLS); // state 0 none, 1 placeholder, 2 picture
+  const cellId: string[] = new Array(N_CELLS).fill(''); const cellE = new Uint8Array(N_CELLS); // what the cell shows (item id / bundle version) and whether it was drawn in edit mode
+  const labCtr = new Float32Array(4 * 6); const labUsed = [false, false, false, false]; const labT: string[] = ['', '', '', ''];
   const used = new Uint8Array(N_CELLS);
   const cellA = new Float32Array(N_CELLS);
   let usedN = 0;
 
   /** the quad `q` of a geometry at (az, el) from the gaze azimuth, angular size w x h (deg), alpha a; writes ctr when c >= 0 */
-  const quad = (g: { pos: Float32Array; col: Float32Array }, q: number, az: number, el: number, w: number, h: number, a: number, c: number, shade: number) => {
+  const quad = (g: { pos: Float32Array; col: Float32Array }, q: number, az: number, el: number, w: number, h: number, a: number, c: number, shade: number, roll = 0) => {
     // the ray through the screen point (az deg right, el deg up of the gaze line)
     const tx = Math.tan(az * DEG), ty = Math.tan(el * DEG);
     let dx = gzx + crx * tx + cux * ty, dy = gzy + cry * tx + cuy * ty, dz = gzz + crz * tx + cuz * ty;
@@ -130,7 +164,8 @@ export function createDomeBrowser(o: {
     const nx = -dx, ny = -dy, nz = -dz;
     let rx = vuy * nz - vuz * ny, ry = vuz * nx - vux * nz, rz = vux * ny - vuy * nx;
     const rl = Math.hypot(rx, ry, rz) || 1; rx /= rl; ry /= rl; rz /= rl;
-    const ux = ny * rz - nz * ry, uy = nz * rx - nx * rz, uz = nx * ry - ny * rx;
+    let ux = ny * rz - nz * ry, uy = nz * rx - nx * rz, uz = nx * ry - ny * rx;
+    if (roll) { const cr = Math.cos(roll), sr = Math.sin(roll); const ax = rx, ay = ry, az2 = rz; rx = ax * cr + ux * sr; ry = ay * cr + uy * sr; rz = az2 * cr + uz * sr; ux = ux * cr - ax * sr; uy = uy * cr - ay * sr; uz = uz * cr - az2 * sr; }
     const hw = tk * Math.tan((w * DEG) / 2), hh = tk * Math.tan((h * DEG) / 2);
     const P = g.pos, i = q * 12;
     for (let k = 0; k < 4; k++) {
@@ -141,41 +176,35 @@ export function createDomeBrowser(o: {
       const ci = q * 16 + k * 4;
       g.col[ci] = g.col[ci + 1] = g.col[ci + 2] = shade; g.col[ci + 3] = a;
     }
+    ctrX = px; ctrY = py; ctrZ = pz; ctrRx = rx * hw; ctrRy = ry * hw; ctrRz = rz * hw;
     if (c >= 0) { const j = c * 6; ctr[j] = px; ctr[j + 1] = py; ctr[j + 2] = pz; ctr[j + 3] = rx * hw; ctr[j + 4] = ry * hw; ctr[j + 5] = rz * hw; }
   };
   const hide = (g: { pos: Float32Array; col: Float32Array }, q: number) => { g.pos.fill(0, q * 12, q * 12 + 12); for (let k = 0; k < 4; k++) g.col[q * 16 + k * 4 + 3] = 0; };
 
   // ---- painting a cell ----
   const placeholderCols = ['#e8b9a7', '#b9d4e8', '#d6c7ec', '#c8e3c2', '#f3dfa6', '#e8c0d8'];
-  function paintCell(c: number, item: BrowseItem, img: HTMLImageElement | null) {
-    const x0 = (c % COLS) * S, y0 = Math.floor(c / COLS) * S, cx = x0 + S / 2, cy = y0 + S / 2;
-    A.clearRect(x0, y0, S, S);
-    // the soft dark backing (contrast against the glass and the sky)
-    const g = A.createRadialGradient(cx, cy, S * 0.3, cx, cy, S * 0.5);
-    g.addColorStop(0, 'rgba(14,16,50,0.66)'); g.addColorStop(0.72, 'rgba(14,16,50,0.5)'); g.addColorStop(1, 'rgba(14,16,50,0)');
-    A.fillStyle = g; A.beginPath(); A.arc(cx, cy, S * 0.5, 0, 6.2832); A.fill();
-    // the picture, centre-cropped to the circle
-    const r = S * 0.375;
-    A.save(); A.beginPath(); A.arc(cx, cy, r, 0, 6.2832); A.clip();
+  const TAU = 6.2832;
+  let freshId = '', freshUntil = 0;
+  const drawCover = (img: HTMLImageElement | null, id: string, x: number, y: number, w: number, h: number) => {
     if (img && img.naturalWidth) {
       const m = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - m) / 2, sy = (img.naturalHeight - m) / 2;
-      A.drawImage(img, sx, sy, m, m, cx - r, cy - r, r * 2, r * 2);
+      A.drawImage(img, sx, sy, m, m, x, y, w, h);
     } else {
-      const h = hash(item.id);
-      A.fillStyle = placeholderCols[h % placeholderCols.length]; A.fillRect(cx - r, cy - r, r * 2, r * 2);
-      const rr = rng(h);
-      for (let i = 0; i < 7; i++) { A.fillStyle = `rgba(255,255,255,${0.18 + rr() * 0.2})`; A.beginPath(); A.ellipse(cx + (rr() - 0.5) * r * 1.4, cy + (rr() - 0.5) * r * 1.4, 8 + rr() * 22, 4 + rr() * 9, rr() * 3, 0, 6.2832); A.fill(); }
+      const h0 = hash(id), rr = rng(h0);
+      A.fillStyle = placeholderCols[h0 % placeholderCols.length]; A.fillRect(x, y, w, h);
+      for (let i = 0; i < 4; i++) { A.fillStyle = `rgba(255,255,255,${0.18 + rr() * 0.2})`; A.beginPath(); A.ellipse(x + rr() * w, y + rr() * h, 6 + rr() * w * 0.2, 3 + rr() * h * 0.1, rr() * 3, 0, TAU); A.fill(); }
     }
-    A.restore();
+  };
+  function ring(cx: number, cy: number, r: number, seed: number, wide: boolean) {
     // the dry-brush ring: two cream passes with small gaps and a wobbling radius, a thin silver pass inside (no glow)
-    const rr = rng(hash(item.id) ^ 0x9e3779b9);
+    const rr = rng(seed);
     A.lineCap = 'round';
     for (let pass = 0; pass < 3; pass++) {
       A.strokeStyle = pass === 2 ? 'rgba(205,214,240,0.8)' : pass === 1 ? 'rgba(246,236,210,0.62)' : 'rgba(250,243,224,0.95)';
-      A.lineWidth = pass === 2 ? 2 : pass === 1 ? 3 : 6.5;
+      A.lineWidth = (pass === 2 ? 2 : pass === 1 ? 3 : 6.5) * (wide && pass === 0 ? 1.35 : 1);
       const rad = r + (pass === 2 ? -5 : pass === 1 ? 4 : 1.5);
       let a = rr() * 6.28;
-      const end = a + 6.2832;
+      const end = a + TAU;
       while (a < end - 0.05) {
         const len = 0.5 + rr() * 0.9;
         const gap = pass === 0 ? 0 : 0.03 + rr() * 0.1;
@@ -183,30 +212,82 @@ export function createDomeBrowser(o: {
         a += len + gap;
       }
     }
+  }
+  function paintCell(c: number, item: BrowseItem, imgs: (HTMLImageElement | null)[], ed: boolean) {
+    const x0 = (c % COLS) * S, y0 = Math.floor(c / COLS) * S, cx = x0 + S / 2, cy = y0 + S / 2;
+    A.clearRect(x0, y0, S, S);
+    // the soft dark backing (contrast against the glass and the sky)
+    const g = A.createRadialGradient(cx, cy, S * 0.3, cx, cy, S * 0.5);
+    g.addColorStop(0, 'rgba(14,16,50,0.66)'); g.addColorStop(0.72, 'rgba(14,16,50,0.5)'); g.addColorStop(1, 'rgba(14,16,50,0)');
+    A.fillStyle = g; A.beginPath(); A.arc(cx, cy, S * 0.5, 0, TAU); A.fill();
+    // the picture, centre-cropped to the circle; a bundle = a collage of up to four members with thin cream seams
+    const r = S * 0.375;
+    A.save(); A.beginPath(); A.arc(cx, cy, r, 0, TAU); A.clip();
+    if (item.kind === 'bundle') {
+      const ms = collageOf(item), n = Math.max(1, ms.length), L = cx - r, T = cy - r, D2 = r * 2, h = r;
+      if (n === 1) drawCover(imgs[0], ms[0]?.id ?? item.id, L, T, D2, D2);
+      else if (n === 2) { drawCover(imgs[0], ms[0].id, L, T, h, D2); drawCover(imgs[1], ms[1].id, cx, T, h, D2); }
+      else if (n === 3) { drawCover(imgs[0], ms[0].id, L, T, h, D2); drawCover(imgs[1], ms[1].id, cx, T, h, h); drawCover(imgs[2], ms[2].id, cx, cy, h, h); }
+      else { drawCover(imgs[0], ms[0].id, L, T, h, h); drawCover(imgs[1], ms[1].id, cx, T, h, h); drawCover(imgs[2], ms[2].id, L, cy, h, h); drawCover(imgs[3], ms[3].id, cx, cy, h, h); }
+      A.strokeStyle = 'rgba(250,243,224,0.95)'; A.lineWidth = 3;
+      if (n > 1) { A.beginPath(); A.moveTo(cx, T); A.lineTo(cx, T + D2); A.stroke(); }
+      if (n > 2) { A.beginPath(); A.moveTo(n === 3 ? cx : L, cy); A.lineTo(L + D2, cy); A.stroke(); }
+    } else drawCover(imgs[0], item.id, cx - r, cy - r, r * 2, r * 2);
+    A.restore();
+    ring(cx, cy, r, hash(item.id) ^ 0x9e3779b9, item.kind === 'bundle');
+    const bx = cx + Math.cos(0.8) * (r + 2), by = cy + Math.sin(0.8) * (r + 2), br = S * 0.085;
     if (item.kind === 'song') {
       // a tiny brushed music note on the ring (lower right)
-      const bx = cx + Math.cos(0.8) * (r + 2), by = cy + Math.sin(0.8) * (r + 2), br = S * 0.085;
-      A.fillStyle = '#f6ecd2'; A.beginPath(); A.arc(bx, by, br, 0, 6.2832); A.fill();
+      A.fillStyle = '#f6ecd2'; A.beginPath(); A.arc(bx, by, br, 0, TAU); A.fill();
       A.strokeStyle = 'rgba(120,98,70,0.7)'; A.lineWidth = 1.6; A.stroke();
       A.fillStyle = '#5a4a7a'; A.strokeStyle = '#5a4a7a'; A.lineWidth = 2.6; A.lineCap = 'round';
-      A.beginPath(); A.ellipse(bx - 3.5, by + 5, 4.6, 3.4, -0.4, 0, 6.2832); A.fill();
+      A.beginPath(); A.ellipse(bx - 3.5, by + 5, 4.6, 3.4, -0.4, 0, TAU); A.fill();
       A.beginPath(); A.moveTo(bx + 0.6, by + 4); A.lineTo(bx + 0.6, by - 8); A.quadraticCurveTo(bx + 6, by - 7, bx + 7, by - 1); A.stroke();
+    } else if (item.kind === 'bundle') {
+      // the stack mark: two cream discs under one, a few lines
+      for (const [dx, dy, a] of [[4, -4, 0.7], [2, -2, 0.85], [0, 0, 1]] as const) { A.fillStyle = `rgba(246,236,210,${a})`; A.strokeStyle = 'rgba(120,98,70,0.7)'; A.lineWidth = 1.6; A.beginPath(); A.arc(bx + dx, by + dy, br * 0.82, 0, TAU); A.fill(); A.stroke(); }
+      A.strokeStyle = '#5a4a7a'; A.lineWidth = 2.4; A.lineCap = 'round';
+      A.beginPath(); A.moveTo(bx - 4, by - 2); A.lineTo(bx + 4, by - 2); A.moveTo(bx - 4, by + 3); A.lineTo(bx + 4, by + 3); A.stroke();
     }
+    if (item.id === freshId && performance.now() < freshUntil) {
+      // a brush swirl round the new bundle
+      A.strokeStyle = 'rgba(190,184,250,0.95)'; A.lineWidth = 5; A.lineCap = 'round';
+      A.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40, a = -1 + t * 9, rad = r * (1.02 + t * 0.2); A.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); } A.stroke();
+    }
+    if (ed) {
+      // the small 'move' affordance (four brushed arrows in a cream disc) at the upper left of the ring
+      const mx = cx + Math.cos(3.93) * (r + 3), my = cy + Math.sin(3.93) * (r + 3), mr = S * 0.075;
+      A.fillStyle = '#f6ecd2'; A.beginPath(); A.arc(mx, my, mr, 0, TAU); A.fill();
+      A.strokeStyle = '#5a4a7a'; A.lineWidth = 2.2; A.lineCap = 'round'; A.lineJoin = 'round';
+      A.beginPath(); A.moveTo(mx - 8, my); A.lineTo(mx + 8, my); A.moveTo(mx, my - 8); A.lineTo(mx, my + 8);
+      for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { A.moveTo(mx + ax * 8 - (ax ? ax * 3 : 3), my + ay * 8 - (ay ? ay * 3 : 3)); A.lineTo(mx + ax * 8, my + ay * 8); A.lineTo(mx + ax * 8 - (ax ? ax * 3 : -3), my + ay * 8 - (ay ? ay * 3 : -3)); }
+      A.stroke();
+    }
+    atlasDirty = true;
+  }
+  /** the empty folder's slot: a dashed brush ring with a small plus */
+  function paintEmpty(c: number) {
+    const x0 = (c % COLS) * S, y0 = Math.floor(c / COLS) * S, cx = x0 + S / 2, cy = y0 + S / 2, r = S * 0.375;
+    A.clearRect(x0, y0, S, S);
+    A.fillStyle = 'rgba(14,16,50,0.35)'; A.beginPath(); A.arc(cx, cy, r, 0, TAU); A.fill();
+    A.strokeStyle = 'rgba(246,236,210,0.8)'; A.lineWidth = 5; A.lineCap = 'round'; A.setLineDash([16, 12]); A.beginPath(); A.arc(cx, cy, r, 0, TAU); A.stroke(); A.setLineDash([]);
+    A.lineWidth = 6; A.beginPath(); A.moveTo(cx - 16, cy); A.lineTo(cx + 16, cy); A.moveTo(cx, cy - 16); A.lineTo(cx, cy + 16); A.stroke();
     atlasDirty = true;
   }
   let atlasDirty = false;
 
   // ---- label tabs ----
   function planetIcon(g: CanvasRenderingContext2D, planet: string, x: number, y: number, r: number) {
-    g.save(); g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.clip();
-    const base: Record<string, string> = { jupiter: '#e9bd8a', mercury: '#b6c0d8', mars: '#dd7a5c', venus: '#f0d58c', saturn: '#e6cf9a', own: '#f6e6a0' };
+    g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip();
+    const base: Record<string, string> = { jupiter: '#e9bd8a', mercury: '#b6c0d8', mars: '#dd7a5c', venus: '#f0d58c', saturn: '#e6cf9a', own: '#f6e6a0', folder: '#cfc6f0' };
     g.fillStyle = base[planet] ?? '#cfc8e6'; g.fillRect(x - r, y - r, r * 2, r * 2);
     if (planet === 'jupiter' || planet === 'saturn') { g.fillStyle = 'rgba(176,112,72,0.55)'; for (const k of [-0.45, -0.05, 0.38]) g.fillRect(x - r, y + k * r - 3, r * 2, 6 + (k > 0 ? 2 : 0)); }
-    else if (planet === 'mercury') { g.fillStyle = 'rgba(110,122,160,0.55)'; for (const [dx, dy, rr] of [[-0.35, -0.2, 0.2], [0.3, 0.2, 0.26], [-0.1, 0.5, 0.14]]) { g.beginPath(); g.arc(x + dx * r, y + dy * r, rr * r, 0, 6.2832); g.fill(); } }
-    else if (planet === 'mars') { g.fillStyle = 'rgba(150,64,44,0.5)'; g.beginPath(); g.ellipse(x - r * 0.2, y + r * 0.1, r * 0.5, r * 0.22, 0.3, 0, 6.2832); g.fill(); }
+    else if (planet === 'mercury') { g.fillStyle = 'rgba(110,122,160,0.55)'; for (const [dx, dy, rr] of [[-0.35, -0.2, 0.2], [0.3, 0.2, 0.26], [-0.1, 0.5, 0.14]]) { g.beginPath(); g.arc(x + dx * r, y + dy * r, rr * r, 0, TAU); g.fill(); } }
+    else if (planet === 'mars') { g.fillStyle = 'rgba(150,64,44,0.5)'; g.beginPath(); g.ellipse(x - r * 0.2, y + r * 0.1, r * 0.5, r * 0.22, 0.3, 0, TAU); g.fill(); }
     g.restore();
-    g.strokeStyle = '#7a5e44'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.stroke();
+    g.strokeStyle = '#7a5e44'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
     if (planet === 'own') { g.fillStyle = '#c9892f'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -1.5708 + i * 0.6283, rr = i % 2 ? r * 0.28 : r * 0.62; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); }
+    if (planet === 'folder') { g.fillStyle = '#6a5aa8'; g.beginPath(); g.roundRect(x - r * 0.55, y - r * 0.3, r * 1.1, r * 0.8, 4); g.fill(); g.beginPath(); g.roundRect(x - r * 0.55, y - r * 0.5, r * 0.5, r * 0.3, 3); g.fill(); }
   }
   function paintLabel(slot: number, f: BrowseFolder) {
     const y0 = slot * LH;
@@ -224,7 +305,7 @@ export function createDomeBrowser(o: {
   let labDirty = false;
   const labSlotF = new Int16Array(4).fill(-1);
 
-  // ---- images (lazy, LRU of 16) ----
+  // ---- images (lazy, LRU of 24) ----
   const imgs = new Map<string, HTMLImageElement>();
   const asked = new Set<string>();
   let pending = 0;
@@ -236,7 +317,7 @@ export function createDomeBrowser(o: {
       asked.add(url); pending++;
       const im = new Image();
       im.decoding = 'async';
-      im.onload = () => { pending--; imgs.set(url, im); asked.delete(url); if (imgs.size > 16) { const k = imgs.keys().next().value as string; const old = imgs.get(k); if (old) old.src = ''; imgs.delete(k); } };
+      im.onload = () => { pending--; imgs.set(url, im); asked.delete(url); if (imgs.size > 24) { const k = imgs.keys().next().value as string; const old = imgs.get(k); if (old) old.src = ''; imgs.delete(k); } };
       im.onerror = () => { pending--; asked.delete(url); };
       im.src = url;
     }
@@ -254,30 +335,47 @@ export function createDomeBrowser(o: {
     dirty = true;
   };
   let dirty = true;
+  let T = 0; // the clock (seconds) for the edit wiggle
+  let dragCell = -1; // the cell being dragged (drawn faint while the ghost follows the finger)
 
   // ---- the layout: write every live quad (only while something moves) ----
   const layout = () => {
-    used.fill(0); usedN = 0;
+    used.fill(0); usedN = 0; labUsed[0] = labUsed[1] = labUsed[2] = labUsed[3] = false;
     const rs = rowsOf(st.f, st.n);
     const step = rowStepFor(vs);
-    const labUsed = [false, false, false, false];
+    const wig = edit && !o.reduced;
     for (let r = rs.from; r <= rs.to; r++) {
       const rp = rowPose(r - st.f, BROWSE.rowEl, step);
       if (rp.alpha < 0.01) continue;
-      const w = windowOf(st.x[r], st.counts[r]);
-      for (let i = w.from; i <= w.to; i++) {
-        itemPose(i - st.x[r], rp.el, rp.s * vs, pose);
-        const a = pose.alpha * rp.alpha;
-        const c = cellOf(r, i);
-        if (a < 0.01) continue;
-        used[c] = 1; usedN++; cellA[c] = a;
-        if (cellF[c] !== r || cellI[c] !== i) { cellF[c] = r; cellI[c] = i; cellS[c] = 0; }
-        quad(pics, c, pose.x, pose.y, pose.size, pose.size, a, c, 0.62 + 0.38 * a);
+      const items = view[r].items, n = items.length;
+      if (n === 0) {
+        // an empty user folder: one dashed slot to drop into
+        itemPose(0, rp.el, rp.s * vs, pose);
+        const c = cellOf(r, 0);
+        used[c] = 1; usedN++; cellA[c] = rp.alpha;
+        cellF[c] = r; cellI[c] = -1;
+        if (cellId[c] !== '__empty') { cellId[c] = '__empty'; cellS[c] = 0; }
+        quad(pics, c, pose.x, pose.y, pose.size, pose.size, rp.alpha, c, 1);
+      } else {
+        const w = windowOf(st.x[r], n);
+        for (let i = w.from; i <= w.to; i++) {
+          itemPose(i - st.x[r], rp.el, rp.s * vs, pose);
+          const a = pose.alpha * rp.alpha;
+          const c = cellOf(r, i);
+          if (a < 0.01) continue;
+          used[c] = 1; usedN++; cellA[c] = a;
+          cellF[c] = r; cellI[c] = i;
+          const it = items[i], key = it.ver ?? it.id, e = edit ? 1 : 0;
+          if (cellId[c] !== key || cellE[c] !== e) { cellId[c] = key; cellE[c] = e; cellS[c] = 0; }
+          const pop = it.id === freshId && performance.now() < freshUntil ? 1 + 0.22 * Math.sin(Math.min(1, (freshUntil - performance.now()) / 700) * 3.1416) : 1;
+          quad(pics, c, pose.x, pose.y, pose.size * pop, pose.size * pop, c === dragCell ? a * 0.25 : a, c, 0.62 + 0.38 * a, wig ? 0.05 * Math.sin(T * 9 + c * 1.7) : 0);
+        }
       }
       const ls = r % 4, B = BROWSE.size * rp.s * vs;
       labUsed[ls] = true;
-      if (labSlotF[ls] !== r) { labSlotF[ls] = r; paintLabel(ls, folders[r]); }
+      if (labSlotF[ls] !== r || labT[ls] !== view[r].title) { labSlotF[ls] = r; labT[ls] = view[r].title; paintLabel(ls, view[r]); }
       quad(labs, ls, 0, rp.el + B * 0.5 + 3.4 * rp.s * vs + 1.2, 15 * rp.s * vs, 3.75 * rp.s * vs, rp.alpha, -1, 1);
+      const j = ls * 6; labCtr[j] = ctrX; labCtr[j + 1] = ctrY; labCtr[j + 2] = ctrZ; labCtr[j + 3] = ctrRx; labCtr[j + 4] = ctrRy; labCtr[j + 5] = ctrRz;
     }
     for (let c = 0; c < N_CELLS; c++) if (!used[c]) hide(pics, c);
     for (let q = 0; q < 4; q++) if (!labUsed[q]) hide(labs, q);
@@ -288,35 +386,84 @@ export function createDomeBrowser(o: {
     dirty = false;
   };
   /** fill the cells whose item changed (or whose picture just arrived): at most `budget` per call */
+  const imgBuf: (HTMLImageElement | null)[] = [null, null, null, null];
   const fill = (budget: number): boolean => {
     let more = false;
     for (let c = 0; c < N_CELLS; c++) {
-      if (!used[c]) continue;
-      if (cellS[c] === 2) continue;
-      const it = folders[cellF[c]]?.items[cellI[c]];
+      if (!used[c] || cellS[c] === 2) continue;
+      const f = view[cellF[c]];
+      if (!f) continue;
+      if (cellI[c] < 0) { if (cellS[c] === 0 && budget > 0) { paintEmpty(c); cellS[c] = 2; budget--; } continue; }
+      const it = f.items[cellI[c]];
       if (!it) continue;
-      const img = getImg(it.imageUrl);
-      if (cellS[c] === 0 || img) {
+      let ready = true, any = false;
+      if (it.kind === 'bundle') { const ms = collageOf(it); for (let k = 0; k < 4; k++) { imgBuf[k] = k < ms.length ? getImg(ms[k].imageUrl) : null; if (k < ms.length) { any = any || !!imgBuf[k]; ready = ready && !!imgBuf[k]; } } }
+      else { imgBuf[0] = getImg(it.imageUrl); ready = any = !!imgBuf[0]; }
+      if (cellS[c] === 0 || (cellS[c] === 1 && ready) || (cellS[c] === 1 && any && it.kind === 'bundle' && false)) {
         if (budget <= 0) { more = true; continue; }
-        paintCell(c, it, img); budget--;
-        cellS[c] = img ? 2 : 1;
+        paintCell(c, it, imgBuf, edit);
+        cellS[c] = ready ? 2 : 1; budget--;
       }
       if (cellS[c] === 1) more = true;
     }
     return more || pending > 0;
   };
 
+  // ---- the library: rebuild the rows after any change, keeping each folder's place ----
+  const focusId = () => view[Math.max(0, Math.min(view.length - 1, Math.round(st.tf)))]?.id ?? '';
+  const emitUi = () => { o.onEvent({ type: 'ui', ui: ui() }); };
+  const ui = (): BrowseUi => {
+    const fi = Math.max(0, Math.min(view.length - 1, Math.round(st.tf))), f = view[fi];
+    const lf = lib.folders[fi];
+    const bt = openB ? (lib.folders.find((x) => x.id === openB!.folder)?.items.find((e) => e.t === 'bundle' && e.id === openB!.bundle) as { title?: string } | undefined)?.title : undefined;
+    const now = performance.now();
+    return { edit, mode: copyMode, undoAt: canUndo(undo, now) ? now + undoLeft(undo, now) : 0, inBundle: openB ? bt ?? 'まとめ' : null, focus: { index: fi, id: f?.id ?? '', title: f?.title ?? '', user: lf?.kind === 'user', empty: !!f && f.items.length === 0 }, toast };
+  };
+  function rebuild(focusTo?: string) {
+    const prevX = new Map(view.map((f, i) => [f.id, st.tx[i]]));
+    const prevFocus = focusTo ?? focusId();
+    if (openB) {
+      const f = lib.folders.find((x) => x.id === openB!.folder);
+      if (!f || !f.items.some((e) => e.t === 'bundle' && e.id === openB!.bundle)) openB = null;
+    }
+    view = viewOf(lib, openB);
+    st = newState(view.map((f) => f.items.length));
+    view.forEach((f, i) => { const x = Math.max(0, Math.min(Math.max(0, f.items.length - 1), prevX.get(f.id) ?? 0)); st.x[i] = st.tx[i] = x; });
+    const fi = Math.max(0, view.findIndex((f) => f.id === prevFocus));
+    st.f = st.tf = fi;
+    cellId.fill(''); cellS.fill(0); cellF.fill(-1); cellI.fill(-1); labSlotF.fill(-1);
+    dirty = true;
+    layout();
+    fill(N_CELLS);
+    emitUi();
+  }
+  const say = (t: string) => { toast = t; emitUi(); toast = ''; };
+  /** apply an op result: remember the previous library for the one-step undo */
+  const commit = (res: { lib: CollectionSource; ok: boolean; reason?: string }, focusTo?: string, fresh = ''): boolean => {
+    if (!res.ok) { say(res.reason === 'smart' ? 'そこにはいれられません' : res.reason === 'full' ? 'まとめはいっぱいです' : res.reason === 'dup' ? 'もう はいっています' : ''); return false; }
+    undo = pushUndo(lib, performance.now());
+    lib = res.lib;
+    if (fresh) { freshId = fresh; freshUntil = performance.now() + 700; }
+    rebuild(focusTo);
+    return true;
+  };
+
   // ---- the focus / input ----
   let open = false;
   const rate = o.reduced ? 0 : o.light ? 16 : 11;
-  type Drag = { x0: number; y0: number; t0: number; mode: '' | 'h' | 'v'; xs: number; fs: number; row: number; lx: number; ly: number; lt: number; vx: number; vy: number };
+  type Hit = { c: number; row: number; idx: number };
+  type Drag = { x0: number; y0: number; t0: number; mode: '' | 'h' | 'v' | 'item'; xs: number; fs: number; row: number; lx: number; ly: number; lt: number; vx: number; vy: number; hit: Hit | null };
   let drag: Drag | null = null;
-  const focused = () => { const fi = focusFolder(st), ii = focusIndex(st); return { folder: folders[fi], item: folders[fi].items[ii], fi, ii }; };
+  let lpTimer = 0;
+  let ghost: HTMLDivElement | null = null;
+  const focused = () => { const fi = focusFolder(st), ii = focusIndex(st); return { folder: view[fi], item: view[fi].items[ii], fi, ii }; };
   const emitFocus = () => o.onEvent({ type: 'focus', folder: focusFolder(st), index: focusIndex(st) });
-  const hitTest = (x: number, y: number): { row: number; idx: number } | null => {
+  /** the live cell under a point (client px of the canvas), with its normalised distance; items only unless `empty` */
+  const cellAt = (x: number, y: number, empty = false): { c: number; d: number } | null => {
     let best = -1, bd = 1e9;
     for (let c = 0; c < N_CELLS; c++) {
       if (!used[c] || cellA[c] < 0.25) continue;
+      if (cellI[c] < 0 && !empty) continue;
       const j = c * 6;
       const p = o.project(ctr[j], ctr[j + 1], ctr[j + 2]);
       if (p.z > 1) continue;
@@ -325,30 +472,149 @@ export function createDomeBrowser(o: {
       const d = Math.hypot(x - p.x, y - p.y) / Math.max(1, rad);
       if (d < 1 && d < bd) { bd = d; best = c; }
     }
-    return best < 0 ? null : { row: cellF[best], idx: cellI[best] };
+    return best < 0 ? null : { c: best, d: bd };
+  };
+  const hitTest = (x: number, y: number): Hit | null => { const h = cellAt(x, y); return h ? { c: h.c, row: cellF[h.c], idx: cellI[h.c] } : null; };
+  /** the folder label under a point (its quad is a wide tab) */
+  const labelAt = (x: number, y: number): number => {
+    for (let q = 0; q < 4; q++) {
+      if (!labUsed[q]) continue;
+      const j = q * 6, p = o.project(labCtr[j], labCtr[j + 1], labCtr[j + 2]);
+      if (p.z > 1) continue;
+      const e = o.project(labCtr[j] + labCtr[j + 3], labCtr[j + 1] + labCtr[j + 4], labCtr[j + 2] + labCtr[j + 5]);
+      const hw = Math.hypot(e.x - p.x, e.y - p.y);
+      if (Math.abs(x - p.x) < hw && Math.abs(y - p.y) < hw * 0.27) return labSlotF[q];
+    }
+    return -1;
+  };
+  const openBundleAt = (row: number, id: string) => {
+    openB = { folder: view[row].id, bundle: id };
+    const fid = view[row].id; const f = lib.folders.find((x) => x.id === fid)!;
+    const bi = f.items.findIndex((e) => e.t === 'bundle' && e.id === id);
+    bundleBack = { folder: fid, x: bi };
+    rebuild(fid);
+    st.x[row] = st.tx[row] = 0;
+    dirty = true; emitUi();
+  };
+  let bundleBack: { folder: string; x: number } | null = null;
+  const closeBundle = () => {
+    if (!openB) return;
+    const back = bundleBack; openB = null; rebuild(back?.folder);
+    const r = view.findIndex((f) => f.id === back?.folder);
+    if (r >= 0 && back) { st.x[r] = st.tx[r] = Math.max(0, Math.min(view[r].items.length - 1, back.x)); }
+    bundleBack = null; dirty = true; emitUi();
+  };
+  const setEdit = (b: boolean) => {
+    if (edit === b) return;
+    edit = b; cellS.fill(0); dirty = true; fill(N_CELLS);
+    if (!b) { endGhost(); dragCell = -1; }
+    emitUi();
   };
   const tapAt = (x: number, y: number) => {
     const h = hitTest(x, y);
     if (!h) return;
+    const front = h.row === focusFolder(st) && h.idx === Math.round(st.x[h.row]);
+    const it = view[h.row].items[h.idx];
+    if (front && it?.kind === 'bundle') { openBundleAt(h.row, it.id); return; }
+    if (front && edit) return; // in edit mode a tap on a plain item does nothing (no big view while moving things around)
     const r = tapItem(st, h.row, h.idx);
     if (r === 'open') { const f = focused(); o.onEvent({ type: 'open', folder: f.folder, item: f.item }); }
     else if (r === 'moved') { o.onEvent({ type: 'moved' }); }
     dirty = true;
   };
+  // ---- drag an item (edit mode): a round ghost follows the finger ----
+  const startGhost = (it: BrowseItem, x: number, y: number) => {
+    const g = document.createElement('div');
+    const m = it.kind === 'bundle' ? it.members?.[0] : it;
+    g.setAttribute('data-drag-ghost', '1');
+    g.style.cssText = `position:absolute;left:0;top:0;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:5px solid #f6ecd2;box-sizing:border-box;background:#d6c7ec center/cover no-repeat ${m?.imageUrl ? `url(${m.imageUrl})` : ''};pointer-events:none;z-index:24;box-shadow:0 6px 0 rgba(14,16,50,.35);transform:translate(${x}px,${y}px) scale(1.1)`;
+    o.host.appendChild(g); ghost = g;
+  };
+  const moveGhost = (x: number, y: number, tone: string) => { if (ghost) { ghost.style.transform = `translate(${x}px,${y}px) scale(1.1)`; ghost.style.borderColor = tone; } };
+  function endGhost() { ghost?.remove(); ghost = null; }
+  type Drop = { kind: 'item'; row: number; idx: number } | { kind: 'row'; row: number } | { kind: 'none' };
+  /** what is under the finger: an item (drop = bundle / add), a folder row (drop = place), or nothing */
+  const dropAt = (x: number, y: number, skip: number): Drop => {
+    const ys = [0, 0, 0, 0, 0, 0, 0, 0, 0], ns = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    let best = -1, bd = 1e9;
+    for (let c = 0; c < N_CELLS; c++) {
+      if (!used[c] || cellA[c] < 0.25) continue;
+      const j = c * 6, p = o.project(ctr[j], ctr[j + 1], ctr[j + 2]);
+      if (p.z > 1) continue;
+      const r = cellF[c]; if (r >= 0 && r < 9) { ys[r] += p.y; ns[r]++; }
+      if (c === skip || cellI[c] < 0) continue;
+      const q = o.project(ctr[j] + ctr[j + 3], ctr[j + 1] + ctr[j + 4], ctr[j + 2] + ctr[j + 5]);
+      const d = Math.hypot(x - p.x, y - p.y) / Math.max(1, Math.hypot(q.x - p.x, q.y - p.y) * 0.95);
+      if (d < 1 && d < bd) { bd = d; best = c; }
+    }
+    if (best >= 0) return { kind: 'item', row: cellF[best], idx: cellI[best] };
+    let br = -1, by = 1e9;
+    for (let r = 0; r < 9; r++) if (ns[r]) { const dy = Math.abs(y - ys[r] / ns[r]); if (dy < by) { by = dy; br = r; } }
+    const band = Math.max(70, 0.45 * pxPerFolder(VH, FOV_V, vs));
+    return br >= 0 && by < band ? { kind: 'row', row: br } : { kind: 'none' };
+  };
+  const commitDrop = (src: Hit, tgt: Drop) => {
+    const now = Date.now();
+    const sf = view[src.row], si = sf.items[src.idx];
+    if (!si) return;
+    const inBundle = !!openB && sf.id === openB.folder;
+    const from = { folder: sf.id, key: si.id, bundle: inBundle ? openB!.bundle : undefined };
+    const move = copyMode === 'move';
+    const place = (toRow: number) => commit(placeEntry(lib, { from: from.folder, key: from.key, to: view[toRow].id, mode: copyMode, now, fromBundle: from.bundle }), view[toRow].id);
+    if (tgt.kind === 'none') { if (inBundle) commit(unbundle(lib, from.folder, from.bundle!, from.key), from.folder); return; }
+    if (tgt.kind === 'row') { if (tgt.row !== src.row) place(tgt.row); return; }
+    const ti = view[tgt.row].items[tgt.idx];
+    if (!ti) return;
+    if (tgt.row === src.row) {
+      if (inBundle || ti.id === si.id) return;
+      if (sf.kind === 'smart') { say('そこではまとめられません'); return; }
+      const before = new Set(lib.folders.find((f) => f.id === sf.id)!.items.map((e) => (e.t === 'item' ? e.workId : e.id)));
+      const res = makeBundle(lib, sf.id, si.id, ti.id, now);
+      const nb = res.ok ? (res.lib.folders.find((f) => f.id === sf.id)!.items.find((e) => e.t === 'bundle' && !before.has(e.id)) ?? res.lib.folders.find((f) => f.id === sf.id)!.items.find((e) => e.t === 'bundle' && e.id === ti.id)) : null;
+      commit(res, sf.id, nb && nb.t === 'bundle' ? nb.id : '');
+      return;
+    }
+    if (view[tgt.row].kind === 'smart') { say('そこにはいれられません'); return; }
+    if (ti.kind === 'bundle' && si.kind !== 'bundle') {
+      let res = addToBundle(lib, view[tgt.row].id, ti.id, si.id);
+      if (res.ok && move && sf.kind === 'user') res = from.bundle ? removeFromFolder(unbundle(res.lib, from.folder, from.bundle, from.key).lib, from.folder, from.key) : removeFromFolder(res.lib, from.folder, from.key);
+      commit(res, view[tgt.row].id, ti.id);
+      return;
+    }
+    place(tgt.row);
+  };
   const down: DomeBrowser['down'] = (x, y, ts) => {
     if (open) return false;
     const f = focusFolder(st);
-    drag = { x0: x, y0: y, t0: ts, mode: '', xs: st.x[f], fs: st.f, row: f, lx: x, ly: y, lt: ts, vx: 0, vy: 0 };
+    drag = { x0: x, y0: y, t0: ts, mode: '', xs: st.x[f], fs: st.f, row: f, lx: x, ly: y, lt: ts, vx: 0, vy: 0, hit: edit ? hitTest(x, y) : null };
     st.tf = Math.round(st.f); // a finger down stops a slide in progress
+    window.clearTimeout(lpTimer);
+    lpTimer = window.setTimeout(() => {
+      const d = drag; if (!d || d.mode) return;
+      const lab = labelAt(d.x0, d.y0);
+      if (lab >= 0) { drag = null; if (lib.folders[lab]?.kind === 'user') o.onEvent({ type: 'rename', folder: lab, title: view[lab].title }); else say('このフォルダのなまえは かえられません'); return; }
+      const h = hitTest(d.x0, d.y0);
+      if (h || edit) { if (!edit) setEdit(true); d.hit = hitTest(d.x0, d.y0); }
+    }, 520);
     return true;
   };
   const move: DomeBrowser['move'] = (x, y, ts) => {
     const d = drag;
     if (!d) return false;
     const dx = x - d.x0, dy = y - d.y0;
-    if (!d.mode && Math.hypot(dx, dy) > 10) { d.mode = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'h' : 'v'; o.onEvent({ type: 'moved' }); }
+    if (!d.mode && Math.hypot(dx, dy) > 10) {
+      window.clearTimeout(lpTimer);
+      if (edit && d.hit && view[d.hit.row]?.items[d.hit.idx]) {
+        d.mode = 'item'; dragCell = d.hit.c; dirty = true;
+        startGhost(view[d.hit.row].items[d.hit.idx], x, y);
+      } else d.mode = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'h' : 'v';
+      o.onEvent({ type: 'moved' });
+    }
     const dt = Math.max(1, ts - d.lt);
-    if (d.mode === 'h') {
+    if (d.mode === 'item') {
+      const t = dropAt(x, y, d.hit!.c);
+      moveGhost(x, y, t.kind === 'item' ? '#bdb6fa' : t.kind === 'row' ? '#f6ecd2' : '#d9d2c0');
+    } else if (d.mode === 'h') {
       const ppi = pxPerItem(VH, FOV_V, vs);
       const nx = rubber(d.xs - dx / ppi, st.counts[d.row]);
       d.vx = d.vx * 0.6 + 0.4 * (-((x - d.lx) / ppi) / (dt / 1000));
@@ -362,8 +628,14 @@ export function createDomeBrowser(o: {
   };
   const up: DomeBrowser['up'] = (x, y, ts, cancelled) => {
     const d = drag; drag = null;
+    window.clearTimeout(lpTimer);
     if (!d) return false;
     const before = [focusFolder(st), focusIndex(st)];
+    if (d.mode === 'item') {
+      const hit = d.hit!; dragCell = -1; endGhost(); dirty = true;
+      if (!cancelled) commitDrop(hit, dropAt(x, y, hit.c));
+      return true;
+    }
     if (cancelled) { st.tf = Math.round(st.f); st.tx[d.row] = Math.round(st.x[d.row]); }
     else if (!d.mode) { if (ts - d.t0 < 450) tapAt(x, y); }
     else if (d.mode === 'h') st.tx[d.row] = snapItem(st.x[d.row], d.vx, st.counts[d.row]);
@@ -374,12 +646,16 @@ export function createDomeBrowser(o: {
   };
   const key: DomeBrowser['key'] = (k) => {
     if (open) return false;
+    if (k === 'Escape') { if (edit) { setEdit(false); return true; } if (openB) { closeBundle(); return true; } return false; }
     if (k === 'ArrowLeft') stepItem(st, -1);
     else if (k === 'ArrowRight') stepItem(st, 1);
     else if (k === 'ArrowUp') stepFolder(st, -1);
     else if (k === 'ArrowDown') stepFolder(st, 1);
-    else if (k === 'Enter' || k === ' ') { const f = focused(); if (f.item) o.onEvent({ type: 'open', folder: f.folder, item: f.item }); return true; }
-    else return false;
+    else if (k === 'Enter' || k === ' ') {
+      const f = focused(); if (!f.item) return true;
+      if (f.item.kind === 'bundle') openBundleAt(f.fi, f.item.id); else if (!edit) o.onEvent({ type: 'open', folder: f.folder, item: f.item });
+      return true;
+    } else return false;
     o.onEvent({ type: 'moved' }); emitFocus(); dirty = true;
     return true;
   };
@@ -395,7 +671,7 @@ export function createDomeBrowser(o: {
     atlasDirty = labDirty = false;
   };
   group.visible = false;
-  let prog = 0, lastT = 0;
+  let prog = 0, lastT = 0, lastFocus = -1;
   const setProgress = (p: number) => {
     prog = Math.min(1, Math.max(0, p));
     const e = prog * prog;
@@ -404,15 +680,19 @@ export function createDomeBrowser(o: {
   };
   setProgress(0);
   const tick = (t: number) => {
-    const dt = Math.min(0.05, Math.max(0, t - lastT)); lastT = t;
+    const dt = Math.min(0.05, Math.max(0, t - lastT)); lastT = t; T = t;
     if (prog <= 0.002) return;
     const moving = tickState(st, dt, rate);
-    if (moving || dirty) layout();
+    if (freshId && performance.now() > freshUntil) { freshId = ''; cellS.fill(0); dirty = true; }
+    if (moving || dirty || (edit && !o.reduced) || freshId) layout();
     if (moving || dirty || pending > 0 || usedN > 0) { const more = fill(3); void more; }
+    const fz = focusFolder(st);
+    if (fz !== lastFocus) { lastFocus = fz; emitUi(); }
     if (atlasDirty) { atlas.needsUpdate = true; atlasDirty = false; }
     if (labDirty) { labTex.needsUpdate = true; labDirty = false; }
   };
   const dispose = () => {
+    window.clearTimeout(lpTimer); endGhost();
     [pics.g, labs.g].forEach((g) => g.dispose());
     [picMat, labMat].forEach((m) => m.dispose());
     [atlas, labTex].forEach((t) => t.dispose());
@@ -420,8 +700,15 @@ export function createDomeBrowser(o: {
   };
   layout();
   return {
-    group, load, setProgress, tick, dispose, setView, down, move, up, key, focused,
-    setOpen: (b) => { open = b; if (b) drag = null; },
+    group, load, setProgress, tick, dispose, setView, down, move, up, key, focused, setEdit,
+    setOpen: (b) => { open = b; if (b) { drag = null; window.clearTimeout(lpTimer); } },
+    setMode: (m) => { copyMode = m; emitUi(); },
+    undo: () => { if (undo && canUndo(undo, performance.now())) { lib = undo.lib; undo = null; rebuild(); } },
+    addFolder: () => { const r = createFolder(lib, ''); if (commit(r, r.id)) { setEdit(true); } },
+    deleteFocused: () => { const f = view[Math.round(st.tf)]; if (f) commit(deleteFolder(lib, f.id), view[Math.max(0, Math.round(st.tf) - 1)]?.id); },
+    closeBundle,
+    rename: (i, title) => { const f = view[i]; if (f) commit(renameFolder(lib, f.id, title), f.id); },
+    library: () => lib, ui,
     stats: { pictures: N_CELLS, tris: N_CELLS * 2 + 8, draws: 2 },
     debug: () => ({ f: st.f, tf: st.tf, x: [...st.x], tx: [...st.tx], used: usedN }),
   };

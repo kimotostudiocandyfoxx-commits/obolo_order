@@ -1,0 +1,120 @@
+# Collect folders and bundles (the Moon dome browser)
+
+Status: design for M3 (collect + kept). The lab version runs on mock data (`apps/web/lib/moon3d/collectionModel.ts`, tested; UI in `components/moon3d/DomeBrowser.ts`). Nothing calls the core yet. Written 2026-12-20 after the owner's rule: **the system must not restrict what goes in which folder.**
+Read with `CORE-DESIGN.md` (§1 `collects`, `folders`; §2 API; §7 delete user) and `DECISIONS.md` (#1 one Work row, #3 seller leaves, #12 fee, "keeping is final"). Where this file differs from the `folders` row of CORE-DESIGN §1, this file wins and CORE-DESIGN §1 must be updated when M3 starts (see "What changes in CORE-DESIGN").
+
+## 日本語のまとめ (やさしい言葉で)
+
+- ソファーにすわると、ガラスのドームに「フォルダ」がたてにならび、よこにスライドすると、そのフォルダの中身が丸いサムネでずらっとならびます。
+- フォルダは2しゅるいです。
+  - **おまかせフォルダ**（木星のえ・水星のきょく・じぶんの作品）。あつめたものから自動でできて、新しい順にならびます。けしたり、なまえをかえたりはできません。でも、中身を自分のフォルダにコピーできます。
+  - **じぶんのフォルダ**。なまえも、ならびも、中に入れるものも、ぜんぶ自由です。絵でも曲でも、どの星であつめたものでも、自分の作品でも、どのフォルダにでも入れられます。ひとつの作品をいくつかのフォルダに入れてもOKです。
+- **まとめ（丸いフォルダアイコン）**: いくつか（さいだい24こ）をひとつの丸にまとめられます。丸の中は3〜4まいのコラージュで、すみに小さな「かさね」マークがつきます。タップすると中身が横にならび、もどるボタンで外に出ます。
+- フォルダから作品を「はずす」だけでは、作品はきえません。あつめたままです（「あつめたら、もどせない」はそのまま）。作品がほんとうに消えるのは、つくった人が作品をけしたときだけです（そのときは、みんなのフォルダからも自動でなくなります）。
+- へんしゅう: ながおしで、丸がゆらゆらします。たてにドラッグ = 別のフォルダへ（ふだんはコピー、「うつす」にするとひっこし）。丸を丸にのせる = まとめができる。まとめから外へ出す = はずれる。ラベルのながおし = なまえをかえる。下の「＋」= あたらしいフォルダ。からっぽのじぶんのフォルダだけ、けせます。まちがえたら「もどす」（5びょう）。
+- 2つのたんまつで同時にいじったときは、あとからの人に「さいしんにしてね」と出て、よみこみなおします（ぬけた作品はそのまま）。
+
+## 1. Concepts
+
+| Term | Meaning |
+|---|---|
+| Collected work | a row in `collects` (the ONLY keep store; keeping is final). The unit the user owns. Includes the user's own works (`works.owner_id = user`), which appear in the smart folder じぶんの作品 whether or not they were "collected". |
+| Folder | a named, ordered list of REFERENCES to collected works and bundles. Two kinds: `smart` and `user`. |
+| Smart folder | derived, never stored as rows of items: a saved rule over the collected list, newest `collected_at` first. Cannot be deleted, renamed, or have items added; its items can be copied into user folders. Defaults: Jupiter art (`kind=art`), Mercury songs (`kind=song`), じぶんの作品 (own works). Rules are data (`rule` jsonb), so a later planet adds a default row without code (only Jupiter and Mercury are active until the pause ends, DECISIONS #4). |
+| User folder | created, named (<= 12 characters), ordered and filled by the user. May hold ANY collected work or own work: no kind or planet check anywhere. |
+| Folder entry | `{work}` or `{bundle}` at a position. A work may be an entry of any number of folders (and of bundles); a folder holds a given work at most once at its top level. |
+| Bundle | ONE round item grouping 2..24 works (max `BUNDLE_MAX = 24`). Belongs to one user folder. Cover = automatic collage of the first four members' covers (computed on the client from member covers, cached in the atlas; nothing stored). A bundle with fewer than 2 members dissolves into its remaining item. Bundles do not nest. |
+| Removing | "remove from folder" / "take out of bundle" delete only the reference. The work stays collected and stays in its other folders. |
+
+Defaults: a new entry goes to the FRONT of a user folder; smart folders are newest-collected first (a user can re-order only user folders). Copy is the default for drag between folders; "move" is an explicit toggle (うつす) and is possible only from a user folder (a smart source can only be copied from).
+
+## 2. Interaction rules (the dome UI, fixed by the lab)
+
+1. Seated view = vertical rows of folders; the focused row is large and centred; swipe sideways = slide the focused folder's items (snap, momentum); swipe up/down = next/previous folder (Jupiter's floor snap). Tap the front item = open it large; tap a side item or a neighbouring row = bring it forward.
+2. Tap the front BUNDLE = its members replace the row (a sub-row) and a round chip with the bundle's name appears; chip or Escape = back out (the row returns to where it was).
+3. Long press on an item = EDIT MODE (items wiggle gently, a small brushed "move" mark on each ring; no emoji, no red ×; reduced effects = no wiggle). Long press on a user folder's label = rename (keyboard; voice later).
+4. In edit mode: drag an item onto another row = copy there (or move with the うつす toggle); drag onto an item of the same user folder = a bundle forms there (a brush swirl round the new round icon); drag a plain item onto a bundle of another folder = joins it (source untouched); drag out of a bundle (into empty space) = it leaves the bundle and sits right after it; drag onto a smart row = refused with a short note. "＋" circle at the bottom = new folder (named あたらしいフォルダ, then renamed). An EMPTY user folder shows a dashed slot and a 「このフォルダをけす」 chip. Every change is undoable with one もどす button for 5 s.
+5. Limits: user folders per user `FOLDER_MAX = 24` (the screen shows about 8 at a time by scrolling); entries per folder `FOLDER_ITEMS_MAX = 200` (the lab mock holds 200); bundle 24; folder name 12 characters. These numbers are proposals for the owner to confirm; they replace "max 8 folders per planet, each up to 88 collects" of CORE-DESIGN §1.
+
+## 3. Tables (M3)
+
+`collects` stays as in CORE-DESIGN (the only keep store, `(user_id, work_id)`, `planet`, `stars`, `source`, `collected_at`). Its `folder_id` column is DROPPED (a collect is no longer in one folder) and the old `folders` table is replaced by:
+
+| Table | Columns | Notes |
+|---|---|---|
+| `collect_folders` | `id` UUIDv7, `user_id`, `kind` (`smart`\|`user`), `title` (<= 12), `rule` jsonb null (smart: `{kind?:'art'\|'song'..., planet?:..., own?:true}`), `position` int, `version` int, `created_at`, `updated_at` | `position` orders folders (user-reorderable, including moving a user folder above a smart one). Smart rows are created lazily per user (defaults) and have `title` = the localized default; `DELETE` and rename refused. UNIQUE `(user_id, id)`; CHECK `kind='smart' <=> rule is not null`. |
+| `collect_folder_items` | `folder_id`, `position` (fractional or gapped int), `entry_type` (`work`\|`bundle`), `work_id` null, `bundle_id` null, `added_at`, PK `(folder_id, position)`, UNIQUE `(folder_id, work_id)` where `entry_type='work'` | only for `user` folders. A smart folder has no item rows. `work_id` must be a work the user has collected or owns (checked on write). |
+| `bundles` | `id` UUIDv7, `user_id`, `folder_id`, `title` null, `version`, `created_at` | belongs to one user folder; deleted with it. |
+| `bundle_items` | `bundle_id`, `position`, `work_id`, `added_at`, PK `(bundle_id, position)`, UNIQUE `(bundle_id, work_id)` | max 24 per bundle (CHECK by trigger or in the service, tested). |
+
+Per-user limits are enforced in the service (409 `FOLDER_LIMIT`, `FOLDER_FULL`, `BUNDLE_FULL`). Own works: `work_id` of a work whose `owner_id` = the user is accepted without a `collects` row; the smart folder じぶんの作品 = `works where owner_id = me and deleted_at is null` newest first.
+
+Smart folder membership = `collects c join works w ... where rule matches`, ordered by `c.collected_at desc`, with the `kind -> planet` table from `packages/core-types`. Cursor pagination as the rest of the API (limit <= 88 per page; the browser asks for the window it shows plus a page ahead).
+
+## 4. Deletion and visibility rules
+
+| Action | Effect |
+|---|---|
+| Remove from a user folder / take out of a bundle | reference row deleted. Work stays collected, stays in other folders and bundles. |
+| Delete a bundle (dissolve) | members become plain entries of the folder (those not already in it). |
+| Delete an empty user folder | allowed only when it has no entries (so nothing is lost by accident). A non-empty folder must be emptied first (the lab offers the chip only when empty). |
+| Smart folder | cannot be deleted, renamed, or filled. |
+| Un-collect | NOT provided: keeping is final (CORE-DESIGN §1 `collects`, DECISIONS "keeping is final"). If CORE-DESIGN's `DELETE /v1/collects` (release) is kept for some other reason, it must first remove every `collect_folder_items` / `bundle_items` row of that work for that user in the same transaction. Folder editing never calls it. |
+| Seller deletes a work or leaves (DECISIONS #3, #16, CORE-DESIGN §5/§7) | `works.deleted_at` is set; the work disappears from every folder and bundle of every user at read time (reads join `works` and skip deleted/missing; no per-reference cascade needed for correctness). A nightly sweep deletes orphaned reference rows. A bundle that loses members shows the rest; with 0 visible members it is hidden (the row is swept). The viewer is not told who deleted it. |
+| Buyer-visible rights | a purchased work is a collect for this purpose; folders follow the right to view: when the seller leaves and the buyer is refunded, the work leaves the buyer's folders. |
+| Delete me (CORE-DESIGN §7 step 3) | folders, entries, bundles hard-deleted with the user; others' references to my works are removed with the works. |
+| Creators never see keepers | folders are private: no endpoint returns who collected or foldered a work, nor counts (CORE-DESIGN principle 7). Internal keep counts for oshi ranking (M3) are computed from `collects` only, never from folder rows. |
+
+## 5. API (REST, `/v1`, all `Authorization: Bearer`, writes accept `Idempotency-Key`)
+
+Folders and bundles are mutable documents with `version` int and optimistic concurrency (`If-Match: <version>`, 409 `STALE_VERSION` on mismatch, same rule as `PATCH /v1/plazas/me/:planet`). The folder LIST has its own version (`GET /v1/me/collect-folders` returns `listVersion`; create/delete/reorder of folders require it).
+
+| Call | Purpose |
+|---|---|
+| `GET /v1/me/collect-folders` | the folders in order (smart + user): `{id, kind, title, rule?, position, version, count}` and `listVersion`. `count` is internal use (the UI omits numbers). |
+| `POST /v1/me/collect-folders` `{title}` | create a user folder at the end. 409 `FOLDER_LIMIT`. |
+| `PATCH /v1/me/collect-folders/:id` `{title?}` + `If-Match` | rename (user only; 403 `SMART_FOLDER`). |
+| `PUT /v1/me/collect-folders/order` `{ids[]}` + `If-Match: listVersion` | reorder folders. |
+| `DELETE /v1/me/collect-folders/:id` + `If-Match` | delete an EMPTY user folder (409 `NOT_EMPTY`). |
+| `GET /v1/me/collect-folders/:id/items?cursor=&limit=` | entries in order; a work entry = work card (id, kind, title, cover, audio ref if song, author, `planet`), a bundle entry = `{bundleId, title, count, covers[4]}`. Smart folders are computed. |
+| `POST /v1/me/collect-folders/:id/items` `{workId, at?}` | add (copy) a work to a user folder (409 `DUP_IN_FOLDER`, `FOLDER_FULL`, 403 `SMART_FOLDER`, 404 if the user neither collected nor owns the work). |
+| `POST /v1/me/collect-folders/move` `{from:{folderId, entry, bundleId?}, to:{folderId, at?}, mode:'copy'\|'move'}` + `If-Match` for both folders | the drag between rows (one transaction; `move` from a smart folder behaves as copy). |
+| `PATCH /v1/me/collect-folders/:id/items/:entry` `{at}` + `If-Match` | reorder inside a user folder. |
+| `DELETE /v1/me/collect-folders/:id/items/:entry` + `If-Match` | remove the reference. |
+| `POST /v1/me/bundles` `{folderId, aEntry, bEntry, title?}` + `If-Match` | drop A on B: a bundle forms at B's place with `[B, A]` (A and B leave the top level); if B is a bundle A joins it; if A is a bundle and B a work, B joins A. |
+| `POST /v1/me/bundles/:id/items` `{workId}` / `DELETE .../items/:workId` | join (a work from anywhere the user has) / take out (the item is placed right after the bundle; the bundle dissolves below 2). `If-Match` on the bundle. |
+| `PATCH /v1/me/bundles/:id` `{title?}`, `DELETE /v1/me/bundles/:id` (dissolve) | |
+
+Undo: the client-side 5 s undo sends the inverse call(s) (a normal write). The server keeps no undo state; every call is idempotent by key.
+
+## 6. Two devices, conflicts
+
+- Every mutable document carries `version`; the client keeps the last versions it saw. A stale write returns 409 `STALE_VERSION` with the current document. The client then refetches the affected folder(s) and shows 「さいしんにしました」; the user repeats the action (no silent overwrite, no merge of drags).
+- Safe merges handled server-side without a 409: adding a reference that already exists is a no-op (`DUP_IN_FOLDER` returned as 200 with `{already:true}` for `Idempotency-Key` retries); removing a reference that is gone is a no-op; a work deleted by its seller is skipped on read.
+- Folder list changes (create / delete / reorder) use `listVersion`; item changes use the folder's `version` (bumped by any change to its entries). A bundle change bumps both the bundle's and its folder's version.
+- Offline / lost response: writes are idempotent by `Idempotency-Key = scope:userId:ref` (`@obolo/ledger` `idempotencyKey()`), so a retry never duplicates a bundle or an entry.
+- Ordering inside a folder uses gapped integers (steps of 1024) with renumbering when a gap closes, to keep one-row updates for a drag.
+
+## 7. Fit with M3 and the 88 rules
+
+- M3 (CORE-DESIGN §11) = `collects`, `folders`, rings write, localStorage upload-once, Bluena inbox on server, internal keep counts. This file REPLACES the `folders` part of M3 with the four tables above (about +2 days to the 5-7 day estimate: tables, 12 endpoints, the browser adapter); `collects` and the keep rules are unchanged. The lab adapter `fromCoreFolders()` in `collectionModel.ts` already takes `entries` (work or bundle), `rule` and `kind`, so the web side swaps the mock for the core by one provider (the pattern of CORE-DESIGN §9 `coreCollectStore`). First-run upload of existing localStorage keeps: the old inbox (`obolo.bluena.inbox`) becomes the collected list; the old per-planet folders (if any) become user folders named as they were.
+- The 88-hour life is untouched: it governs how long a POST flies, not how long a kept work is kept. A kept work stays kept after its flying life ends, as before; a folder reference never extends or shortens a flying life.
+- The old "up to 88 collects per folder / 8 folders per planet" is replaced by proposals 200 / 24 (above); the number 88 remains for the 88 h life, 88 per page, 88 daily buys, 88 mana. If the owner prefers 88 per folder, change `FOLDER_ITEMS_MAX`: the design does not depend on it.
+- Keeping is final stays: no un-collect in the folder UI. Un-collect appears nowhere in this design.
+- Priced works (`price_yen > 0`) cannot be kept by a tap (purchase instead); a purchased work is collected and can be foldered like any other (it keeps its right-to-view rule: if the work is gone, it vanishes from folders).
+
+## 8. Test list (contract + unit; the first group already exists in the lab)
+
+Lab (`lib/moon3d/collectionModel.test.ts`, `domeBrowse.test.ts`): create / rename (12-char cap, empty refused) / reorder / delete-empty-only; smart folders refuse rename, delete, add; any content into any user folder; duplicate refused; copy default, move leaves a user source only; smart source only copies; bundle forms at B's place, joins, takes an item in, max 24, bundle-on-bundle refused; take out places after the bundle and dissolves below 2; dissolve returns members; bundle copy makes a new bundle; deleted work vanishes from folders and bundles; ops never mutate input; undo valid for 5 s; newest-first for smart folders; core adapter maps smart / user / bundles.
+Core (to write in M3): all of the above against Postgres; version conflicts (two clients, 409, refetch); idempotent retries; limits (`FOLDER_LIMIT`, `FOLDER_FULL`, `BUNDLE_FULL`); smart rule queries match `kind -> planet`; own works appear in じぶんの作品 and need no collect row; seller delete hides the work everywhere and the sweep removes orphans; delete-me removes folders; no endpoint reveals keepers or counts to creators; pagination stable under concurrent inserts.
+
+## 9. What changes in CORE-DESIGN when M3 starts
+
+§1 `Folder` row and `Collect` row (`folder_id` dropped; `folders` replaced by the four tables); §2 `folders` API line and `PATCH /v1/collects` (`folderId` removed); the error-code list gains `FOLDER_LIMIT`, `FOLDER_FULL`, `BUNDLE_FULL`, `NOT_EMPTY`, `SMART_FOLDER`, `DUP_IN_FOLDER`; §8 mapping `bluena_saves + planet, folder, stars` becomes `collects` + `collect_folders`; §11 M3 line. Not applied now: CORE-DESIGN is signed off, the owner decides.
+
+## 10. Open items (recommended answers)
+
+1. Numbers: 24 user folders, 200 entries, 24 per bundle, 12-character names. Recommend: as written.
+2. Rename by voice: keyboard only at first (the hand-lettered input pattern). Recommend: voice later, after M3.
+3. Nested bundles / bundles shared between folders: not now. Recommend: keep flat.
+4. Share a folder with a ダチ (read-only link): not in M3. Recommend: later, only through the existing friends rules and without counts.

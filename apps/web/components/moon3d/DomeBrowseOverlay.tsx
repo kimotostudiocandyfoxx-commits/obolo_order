@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BrowseFolder, BrowseItem } from '@/lib/moon3d/domeBrowse';
+import type { BrowseUi, DomeBrowser } from './DomeBrowser';
 
 /**
  * The flat parts of the seated browser: the opened item (art = the whole uncropped picture in a paper frame; song = a round player card with a progress ring,
@@ -70,7 +71,63 @@ function SongCard({ it, reduced }: { it: BrowseItem; reduced: boolean }) {
   );
 }
 
-export function DomeBrowseOverlay({ opened, hint, reduced, onClose }: { opened: Opened | null; hint: boolean; reduced: boolean; onClose: () => void }) {
+const pill = (extra: React.CSSProperties = {}): React.CSSProperties => ({ height: 44, padding: '0 16px', borderRadius: 22, border: 'none', background: CREAM, color: INK, fontFamily: FONT_FAMILY, fontSize: 15, fontWeight: 700, boxShadow: `0 3px 0 ${INK}33`, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, ...extra });
+const round = (size: number, extra: React.CSSProperties = {}): React.CSSProperties => ({ width: size, height: size, borderRadius: '50%', border: 'none', background: CREAM, boxShadow: `0 3px 0 ${INK}33`, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, ...extra });
+
+/** the editing buttons: enter / leave edit, the new-folder circle, copy / move, undo (5 s), delete an empty folder, back out of a bundle, rename */
+function EditUi({ ui, api, rename, onRenameDone }: { ui: BrowseUi; api: DomeBrowser; rename: { folder: number; title: string } | null; onRenameDone: () => void }) {
+  const [, tick] = useState(0);
+  const [toast, setToast] = useState('');
+  const [name, setName] = useState('');
+  useEffect(() => { if (!ui.undoAt) return; const iv = window.setInterval(() => tick((n) => n + 1), 200); return () => window.clearInterval(iv); }, [ui.undoAt]);
+  useEffect(() => { if (!ui.toast) return; setToast(ui.toast); const t = window.setTimeout(() => setToast(''), 1800); return () => window.clearTimeout(t); }, [ui.toast, ui]);
+  useEffect(() => { if (rename) setName(rename.title); }, [rename]);
+  const left = Math.max(0, ui.undoAt - performance.now());
+  return (
+    <>
+      <style>{'@keyframes moonPop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}'}</style>
+      <div style={{ position: 'absolute', right: 16, top: 16, zIndex: 22, display: 'flex', gap: 10 }}>
+        {ui.edit
+          ? <button data-edit-done onClick={() => api.setEdit(false)} style={pill()}>おわり</button>
+          : <button data-edit-on aria-label="へんしゅう" onClick={() => api.setEdit(true)} style={round(46)}>
+              <svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 17 L5 13 L15 3 L19 7 L9 17 Z M13 5 L17 9" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>}
+      </div>
+      {ui.inBundle && (
+        <button data-bundle-back onClick={() => api.closeBundle()} style={{ ...pill({ position: 'absolute', left: 100, bottom: 28, zIndex: 22, paddingLeft: 8 }) }}>
+          <span style={round(30, { boxShadow: 'none', background: `${INK}18` })}><svg width="14" height="14" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+          {ui.inBundle}
+        </button>
+      )}
+      <div style={{ position: 'absolute', left: '50%', bottom: 24, transform: 'translateX(-50%)', zIndex: 21, display: 'flex', gap: 12, alignItems: 'center' }}>
+        {ui.edit && <button data-mode onClick={() => api.setMode(ui.mode === 'copy' ? 'move' : 'copy')} style={pill()}>{ui.mode === 'copy' ? 'コピー' : 'うつす'}<span style={{ opacity: 0.5, fontSize: 12 }}>⇄</span></button>}
+        {ui.edit && (
+          <button data-new-folder aria-label="あたらしいフォルダ" onClick={() => api.addFolder()} style={{ ...round(58), border: `3px dashed ${INK}77`, background: CREAM }}>
+            <svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 4 V22 M4 13 H22" stroke={INK} strokeWidth="4" strokeLinecap="round" /></svg>
+          </button>
+        )}
+        {ui.edit && ui.focus.user && ui.focus.empty && <button data-delete-folder onClick={() => api.deleteFocused()} style={pill()}>このフォルダをけす</button>}
+        {left > 0 && (
+          <button data-undo onClick={() => api.undo()} style={pill({ position: 'relative', overflow: 'hidden' })}>
+            もどす
+            <span style={{ position: 'absolute', left: 0, bottom: 0, height: 4, width: `${(left / 5000) * 100}%`, background: LAV, borderRadius: 2 }} />
+          </button>
+        )}
+      </div>
+      {toast && <div data-toast style={{ position: 'absolute', left: '50%', top: 22, transform: 'translateX(-50%)', zIndex: 23, background: CREAM, color: INK, fontFamily: FONT_FAMILY, fontSize: 14, padding: '8px 16px', borderRadius: 18, boxShadow: `0 3px 0 ${INK}33`, whiteSpace: 'nowrap' }}>{toast}</div>}
+      {rename && (
+        <div data-rename onClick={onRenameDone} style={{ position: 'absolute', inset: 0, zIndex: 27, background: 'rgba(14,16,50,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <form onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); api.rename(rename.folder, name); onRenameDone(); }} style={{ background: CREAM, borderRadius: 22, padding: 18, display: 'flex', gap: 10, alignItems: 'center', boxShadow: `0 4px 0 ${INK}44` }}>
+            <input autoFocus value={name} maxLength={12} onChange={(e) => setName(e.target.value)} aria-label="フォルダのなまえ" style={{ width: 190, height: 44, border: `2px solid ${INK}55`, borderRadius: 14, padding: '0 12px', fontSize: 18, fontFamily: FONT_FAMILY, color: INK, background: '#fffaf0', outline: 'none' }} />
+            <button type="submit" style={pill({ background: LAV, color: '#fff' })}>OK</button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function DomeBrowseOverlay({ opened, hint, reduced, onClose, ui, api, rename, onRenameDone }: { opened: Opened | null; hint: boolean; reduced: boolean; onClose: () => void; ui?: BrowseUi | null; api?: DomeBrowser | null; rename?: { folder: number; title: string } | null; onRenameDone?: () => void }) {
   useEffect(() => {
     if (!opened) return;
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClose(); } };
@@ -79,7 +136,8 @@ export function DomeBrowseOverlay({ opened, hint, reduced, onClose }: { opened: 
   }, [opened, onClose]);
   return (
     <>
-      {hint && !opened && <BrowseHint />}
+      {ui && api && !opened && <EditUi ui={ui} api={api} rename={rename ?? null} onRenameDone={onRenameDone ?? (() => undefined)} />}
+      {hint && !opened && !(ui?.edit) && <BrowseHint />}
       {opened && (
         <div data-browse-open={opened.item.kind} onClick={onClose} style={{ position: 'absolute', inset: 0, zIndex: 26, background: 'rgba(14,16,50,0.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONT_FAMILY, color: CREAM, animation: reduced ? undefined : 'moonFade 160ms ease-out' }}>
           <style>{'@keyframes moonFade{from{opacity:0}to{opacity:1}}@keyframes moonSpin{to{transform:rotate(360deg)}}'}</style>
@@ -106,11 +164,12 @@ export function DomeBrowseOverlay({ opened, hint, reduced, onClose }: { opened: 
 /** a small hand-painted hint (once per viewer): the sideways swipe and the up / down swipe */
 function BrowseHint() {
   return (
-    <div data-browse-hint style={{ position: 'absolute', left: '50%', bottom: 28, transform: 'translateX(-50%)', zIndex: 18, pointerEvents: 'none', display: 'flex', gap: 14, alignItems: 'center', padding: '8px 18px', borderRadius: 22, background: 'rgba(248,239,216,0.92)', color: INK, fontFamily: FONT_FAMILY, fontSize: 14, boxShadow: `0 3px 0 ${INK}33`, whiteSpace: 'nowrap' }}>
+    <div data-browse-hint style={{ position: 'absolute', left: '50%', bottom: 92, transform: 'translateX(-50%)', zIndex: 18, pointerEvents: 'none', display: 'flex', gap: 14, alignItems: 'center', padding: '8px 18px', borderRadius: 22, background: 'rgba(248,239,216,0.92)', color: INK, fontFamily: FONT_FAMILY, fontSize: 14, boxShadow: `0 3px 0 ${INK}33`, whiteSpace: 'nowrap' }}>
       <svg width="46" height="18" viewBox="0 0 46 18"><path d="M3 9 H43 M10 3 L3 9 L10 15 M36 3 L43 9 L36 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       <span>よこ：えらぶ</span>
       <svg width="18" height="34" viewBox="0 0 18 34"><path d="M9 3 V31 M3 10 L9 3 L15 10 M3 24 L9 31 L15 24" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       <span>たて：フォルダ</span>
+      <span style={{ opacity: 0.75 }}>ながおし：へんしゅう</span>
     </div>
   );
 }
