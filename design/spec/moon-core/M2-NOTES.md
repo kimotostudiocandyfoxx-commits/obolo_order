@@ -63,34 +63,33 @@ Invariants (checked by `verifyLedger`, tested including a forged row): each acco
 
 One mana buys about 0.89 yen of real cost (1/1.12). Rounding is always up, so OBOLO is never below the rule (tested over hundreds of costs).
 
-**Storage fee**: unit = R2 USD 0.015 x 150 yen = 2.25 yen per GB-month; then `/ (1 - 0.036) x 1.08` = **2.52 mana per GB-month** (25.2 tenths). Fee for a period = `ceil( sum over days of that day's bytes / days / GB x 25.2 )`, rounded up ONCE on the total. Examples (30 days, constant use): 1 GB = 26 tenths (2.6 mana), 0.5 GB = 13, 10 GB = 253, 40 GB = 1009. Days without a snapshot carry yesterday forward; deleting works lowers the fee from that day (a 0 row is written).
+**Storage fee** (owner decision 2026-12-20): 0 bytes stored = 0 mana; any storage above 0 costs at least **1.0 mana per month**; above that **2.5 mana per GB-month**, proportional: `fee = max(MIN_STORAGE_FEE_TENTHS=10, round(average GB x STORAGE_MANA_PER_GB_TENTHS=25))` in tenths, rounded to the nearest tenth (no round-up rule, no 2.52). Average = sum of each day's bytes / days in the period. Examples (30 days, constant use): 1 KB to 0.4 GB = 1.0 mana, 0.5 GB = 1.3, 1 GB = 2.5, 10 GB = 25.0, 40 GB = 100.0. Days without a snapshot carry yesterday forward; deleting works lowers the fee from that day (a 0 row is written). Nothing is charged up front.
 
 **Sale** (M4 will call it): 8 yen = 80 tenths from the buyer; seller +736, platform fee +64, clearing -800 (hundredths). Screen: 「8円が売れた / 手数料 −0.6円 / 入金 約7.4円」. Payout totals round DOWN to whole yen. Hold: 14 days (`splitEarnings`).
 
 **Seller leaves**: buyer gets the full 80 tenths back into the buckets it came from; seller's earnings -736; platform -64; clearing +800. `planSellerLeaves` refunds newest first only while the seller's unpaid balance covers each 7.36; the ledger itself refuses (`NOT_ENOUGH_BALANCE`) a reversal the balance cannot cover. Paid-out money is never clawed back. The card-fee part (about 0.29) is simply not recovered (no entry).
 
-**Renewal** (one transaction per user, idempotent on user + period start): (1) the storage bill of the period that just closed is paid FIRST from the old monthly mana, then gems; (2) the rest of the monthly bucket is reset to zero (`expiry_reset`); (3) +88.0 monthly mana; (4) a bill the old buckets could not cover is paid from what exists now. Example (test): 1 GB for 30 days, 88.0 monthly mana left: fee 2.6, 85.4 expires, 88.0 granted, gems untouched. 100 GB: fee 252.1; 88.0 old monthly + 88.0 new grant pay 176.0; 76.1 stays as debt with the grace start recorded; new making and uploads answer `MANA_SHORT`; posted works stay; a top-up pays the debt first.
+**Renewal** (one transaction per user, idempotent on user + period start): (1) the storage bill of the period that just closed is paid FIRST from the old monthly mana, then gems; (2) the rest of the monthly bucket is reset to zero (`expiry_reset`); (3) +88.0 monthly mana; (4) a bill the old buckets could not cover is paid from what exists now. Example (test): 1 GB for 30 days, 88.0 monthly mana left: fee 2.5, 85.5 expires, 88.0 granted, gems untouched. 100 GB: fee 250.0; 88.0 old monthly + 88.0 new grant pay 176.0; 74.0 stays as debt with the grace start recorded; new making and uploads answer `MANA_SHORT`; posted works stay; a top-up pays the debt first.
 
 ## 5. Tests
 
 Unit (formulas rounding tables, earnings), PGlite integration (ledger, making, storage/renewal, media and work create), property-style random operations (3 seeds x 60 ops, check clean), double-spend tests. Caveat: PGlite runs one query at a time, so the "parallel" tests prove the check-then-write logic and key handling, not Postgres row-lock behaviour under real concurrency; that is why the accounts are locked `FOR UPDATE` in id order and the key has a UNIQUE index. A run against a real Postgres is worth doing in M4 before real money.
 
-## 6. Decisions needed from the owner (plain)
+## 6. Owner decisions (all answered 2026-12-20)
 
-1. **Storage unit: 2.52 mana per GB-month, rounded up once** (1 GB for a month = 2.6 mana, not 2.5). Keep "never below cost", or make it a flat 2.5?
-2. **Making is charged when it starts and refunded if it fails** (the user pays only for a making that completed, and can never go negative). The brief said "charge on completion"; this gives the same result for the user. OK?
-3. **Storage shortfall rule**: the fee is paid first from the old monthly mana and gems; what is still missing is taken from the new 88.0 as well; if it still cannot be paid it stays a debt, new works/uploads/making pause, posted works stay, the 30-day grace is recorded, and **nothing is deleted by code**. OK that the new month's grant also pays the old fee?
-4. **A refunded making goes back to the same bucket it came from** (monthly mana refunded after a reset is simply reset again at the next renewal).
-5. **Storage counts every ready media file of the user** except head files (so chat images count too once chat stores them in `media`). Confirm chat images are billable.
-6. **Billing day boundary is Japan time (JST); one GB = 1,000,000,000 bytes.** Confirm against Cloudflare's invoice.
-7. **Making cost table and file presets are placeholders** (below).
+1. **Storage fee: flat minimum 1.0 mana, then 2.5 mana per GB-month, proportional** (section 4). Configurable: `MIN_STORAGE_FEE_TENTHS=10`, `STORAGE_MANA_PER_GB_TENTHS=25`.
+2. **Making is charged at start and fully refunded on failure.** A refunded making goes back to the bucket it came from.
+3. **Storage shortfall**: the fee is paid first from the old monthly mana and gems; what is missing is taken from the new 88.0 grant; the remainder stays a debt (new works, uploads and making pause, posted works stay, 30-day grace recorded, nothing deleted by code).
+4. **Chat images count as billable storage** (every ready `media` file of the user except head files). **Chat media expires with chat retention** (1-1 and group 400 days, Bati chat 88 days): when chat deletes a message's media, the file is marked deleted and drops out of the meter from the next daily snapshot. The core's chat code must do that marking (not part of M2).
+5. **Billing days are Japan time; 1 GB = 1,000,000,000 bytes** (check against the Cloudflare invoice later).
+6. Still to confirm: the placeholders below.
 
 ## 7. Placeholders to confirm before real money
 
 | Value | Where | Now |
 |---|---|---|
-| R2 price per GB-month | `STORAGE_USD_PER_GB_MONTH` | USD 0.015 (verify with Cloudflare; review every 3 months) |
-| USD to yen | `USD_JPY` | 150 |
+| storage price | `STORAGE_MANA_PER_GB_TENTHS` | 25 (2.5 mana per GB-month, owner); verify against the R2 invoice, reviewed every 3 months |
+| minimum storage fee | `MIN_STORAGE_FEE_TENTHS` | 10 (1.0 mana per month when any storage exists, owner) |
 | bytes in a billed GB | `STORAGE_GB_BYTES` | 1,000,000,000 |
 | card fee share, margin | `CARD_FEE_BPS`, `MANA_MARGIN_BPS` | 360 (3.6%), 800 (8%); KOMOJU methods need their own rates |
 | monthly grant | `MONTHLY_MANA_TENTHS` | 880 |

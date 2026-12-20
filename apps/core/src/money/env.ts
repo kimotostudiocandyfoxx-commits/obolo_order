@@ -14,10 +14,10 @@ export const MoneyEnv = z.object({
   MANA_MARGIN_BPS: z.coerce.number().int().min(0).max(5000).default(800),
   /** monthly plan grant in tenths of a mana (88 mana) */
   MONTHLY_MANA_TENTHS: z.coerce.number().int().min(0).max(100_000).default(880),
-  /** R2 storage price per GB-month in USD. PLACEHOLDER: verify against Cloudflare's current price (reviewed every 3 months, DECISIONS #7) */
-  STORAGE_USD_PER_GB_MONTH: z.coerce.number().min(0).max(10).default(0.015),
-  /** yen per USD used for the storage price. PLACEHOLDER (150 in DECISIONS #7) */
-  USD_JPY: z.coerce.number().min(50).max(500).default(150),
+  /** storage price: mana tenths per GB-month (25 = 2.5 mana, owner decision). PLACEHOLDER: verify against the R2 invoice (reviewed every 3 months) */
+  STORAGE_MANA_PER_GB_TENTHS: z.coerce.number().int().min(1).max(1000).default(25),
+  /** minimum fee when any storage exists (10 = 1.0 mana per month); 0 bytes costs nothing */
+  MIN_STORAGE_FEE_TENTHS: z.coerce.number().int().min(0).max(1000).default(10),
   /** bytes in one billed GB (R2 bills decimal GB). PLACEHOLDER: confirm with the provider's invoice */
   STORAGE_GB_BYTES: z.coerce.number().int().min(1_000_000).default(1_000_000_000),
   /** hidden per-file safety cap (DECISIONS #6); never shown to users */

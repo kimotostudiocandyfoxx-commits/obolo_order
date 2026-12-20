@@ -45,7 +45,7 @@ export function registerManaRoutes(c: RouteCtx): void {
     return {
       usedBytes: used,
       monthEstimateTenths: estimate,
-      unitTenthsPerGb: Math.round(storageUnitTenthsPerGb(money.storage) * 100) / 100,
+      unitTenthsPerGb: storageUnitTenthsPerGb(money.storage),
       gbBytes: money.storage.gbBytes,
       debtTenths: standing.debtTenths,
       state: standing.state,

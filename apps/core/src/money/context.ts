@@ -1,5 +1,5 @@
 import type { CoreConfig } from '../config';
-import { yenToMicro, type PriceRule, type StorageRule } from './formulas';
+import type { PriceRule, StorageRule } from './formulas';
 import type { MoneyCtx } from './mana';
 import { loadModelCosts, type ModelCost } from './modelCosts';
 
@@ -21,7 +21,7 @@ export function moneyConfigOf(cfg: CoreConfig): MoneyConfig {
   return {
     test: cfg.CORE_ENV === 'test',
     rule,
-    storage: { costMicroYenPerGb: yenToMicro(cfg.STORAGE_USD_PER_GB_MONTH * cfg.USD_JPY), gbBytes: cfg.STORAGE_GB_BYTES, rule },
+    storage: { manaPerGbTenths: cfg.STORAGE_MANA_PER_GB_TENTHS, minFeeTenths: cfg.MIN_STORAGE_FEE_TENTHS, gbBytes: cfg.STORAGE_GB_BYTES },
     models: loadModelCosts(cfg.MODEL_COSTS_JSON),
     monthlyBuysWorks: cfg.MONTHLY_MANA_BUYS_WORKS === 'on',
     monthlyGrantTenths: cfg.MONTHLY_MANA_TENTHS,

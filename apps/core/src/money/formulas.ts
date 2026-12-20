@@ -28,27 +28,27 @@ export function makingPriceTenths(costMicroYen: number, rule: PriceRule = DEFAUL
 }
 
 export interface StorageRule {
-  /** provider cost of one GB-month, micro-yen */
-  costMicroYenPerGb: number;
+  /** mana tenths per GB-month above the minimum (25 = 2.5 mana). Owner decision 2026-12-20: flat, proportional */
+  manaPerGbTenths: number;
+  /** any storage above 0 costs at least this per period (10 = 1.0 mana); 0 bytes costs nothing */
+  minFeeTenths: number;
   /** bytes in one billed GB */
   gbBytes: number;
-  rule: PriceRule;
 }
 
-/** the unit price in mana tenths per GB-month as a decimal, for display only (the fee itself is computed exactly below) */
-export function storageUnitTenthsPerGb(s: StorageRule): number {
-  return (s.costMicroYenPerGb * (10_000 + s.rule.marginBps) * 10) / (1_000_000 * (10_000 - s.rule.feeBps));
-}
+/** the unit price in mana tenths per GB-month (display) */
+export const storageUnitTenthsPerGb = (s: StorageRule): number => s.manaPerGbTenths;
 
 /**
- * The fee for `byteDays` (sum over the days of the period of that day's billable bytes) over `days` days, in tenths, rounded UP once on the
- * total: ceil( avgGB x unit ). 0 bytes -> 0. The period's average is byteDays/days.
+ * The fee for `byteDays` (sum over the days of the period of that day's billable bytes) over `days` days, in tenths:
+ * 0 bytes -> 0; otherwise max(minimum, round-to-nearest-tenth(average GB x 2.5 mana)). No round-up rule. 1 GB = 25 (2.5 mana); 0.4 GB or less = 10 (1.0 mana).
  */
 export function storageFeeTenths(byteDays: number, days: number, s: StorageRule): number {
   if (!(byteDays > 0) || days < 1) return 0;
-  const num = BigInt(Math.round(byteDays)) * BigInt(Math.round(s.costMicroYenPerGb)) * BigInt(10_000 + s.rule.marginBps) * 10n;
-  const den = BigInt(days) * BigInt(s.gbBytes) * 1_000_000n * BigInt(10_000 - s.rule.feeBps);
-  return Number(ceilDiv(num, den));
+  const num = BigInt(Math.round(byteDays)) * BigInt(s.manaPerGbTenths);
+  const den = BigInt(days) * BigInt(s.gbBytes);
+  const rounded = Number((num * 2n + den) / (den * 2n)); // nearest tenth, halves up
+  return Math.max(s.minFeeTenths, rounded);
 }
 
 /** YYYY-MM-DD in Japan time (the product's day boundary) */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { byteDaysOf, daysBetween, DEFAULT_RULE, jstDay, makingPriceTenths, storageFeeTenths, storageUnitTenthsPerGb, yenToMicro, type StorageRule } from './formulas';
+import { byteDaysOf, daysBetween, jstDay, makingPriceTenths, storageFeeTenths, storageUnitTenthsPerGb, yenToMicro, type StorageRule } from './formulas';
 
 describe('making price: ceil(cost / (1 - fee) x 1.08) in tenths of a mana', () => {
   // cost (yen) -> exact mana before rounding -> tenths charged. fee 3.6%, margin 8%.
@@ -47,27 +47,33 @@ describe('making price: ceil(cost / (1 - fee) x 1.08) in tenths of a mana', () =
   });
 });
 
-describe('storage fee: ceil(average GB x unit), unit = R2 cost with fee share then +8%', () => {
-  const s: StorageRule = { costMicroYenPerGb: yenToMicro(0.015 * 150), gbBytes: 1_000_000_000, rule: DEFAULT_RULE };
-  it('the unit is about 2.5 mana per GB-month (2.52 exact)', () => {
-    expect(storageUnitTenthsPerGb(s)).toBeCloseTo(25.2, 1);
-  });
+describe('storage fee: 0 bytes = 0; otherwise max(1.0 mana, 2.5 mana x average GB)', () => {
+  const s: StorageRule = { manaPerGbTenths: 25, minFeeTenths: 10, gbBytes: 1_000_000_000 };
+  const month = (gb: number) => storageFeeTenths(gb * 1e9 * 30, 30, s);
   it('rounding table (30-day month, constant use)', () => {
-    const month = (gb: number) => storageFeeTenths(gb * 1e9 * 30, 30, s);
     expect(month(0)).toBe(0);
-    expect(month(0.001)).toBe(1); // 1 MB: at least a tenth
-    expect(month(0.1)).toBe(3); // 2.52
-    expect(month(0.5)).toBe(13); // 12.6
-    expect(month(1)).toBe(26); // 25.2 rounded up once
-    expect(month(10)).toBe(253); // 252.07
-    expect(month(40)).toBe(1009); // 1008.3
+    expect(month(0.000001)).toBe(10); // 1 KB: the minimum, 1.0 mana
+    expect(month(0.1)).toBe(10);
+    expect(month(0.3)).toBe(10);
+    expect(month(0.4)).toBe(10); // exactly 1.0 mana
+    expect(month(0.42)).toBe(11); // 1.05 -> 1.1 (nearest tenth, halves up)
+    expect(month(0.5)).toBe(13); // 1.25 -> 1.3
+    expect(month(1)).toBe(25);
+    expect(month(2)).toBe(50);
+    expect(month(10)).toBe(250);
+    expect(month(40)).toBe(1000);
+  });
+  it('proportional above the minimum: no hidden step', () => {
+    for (let gb = 0.5; gb <= 20; gb += 0.5) expect(month(gb)).toBe(Math.round(gb * 25));
   });
   it('the average is over the days: half a month at 2 GB = one month at 1 GB', () => {
     expect(storageFeeTenths(2e9 * 15, 30, s)).toBe(storageFeeTenths(1e9 * 30, 30, s));
   });
-  it('rounds up once on the total, not per day', () => {
-    // 1 byte for 30 days would be 30 separate round-ups if rounded per day
-    expect(storageFeeTenths(30, 30, s)).toBe(1);
+  it('a few bytes for one day of the month still costs the 1.0 minimum (the owner chose a flat 1 mana for small users)', () => {
+    expect(storageFeeTenths(1_000_000, 30, s)).toBe(10);
+  });
+  it('the unit is 2.5 mana', () => {
+    expect(storageUnitTenthsPerGb(s)).toBe(25);
   });
 });
 
