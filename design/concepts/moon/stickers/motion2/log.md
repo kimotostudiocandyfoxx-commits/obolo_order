@@ -1,0 +1,3 @@
+- 2026-12-20T11:08:30 v2 stage run, model runware:400@6, 512x768, cap ¥1.2, friends e01, head-crop ref true, key present
+- 2026-12-20T11:08:36 e01-m_b2-c: ok try 1 ¥0.161 5.1 s robe 22->3
+- 2026-12-20T11:08:36 done: ¥0.16 for 1 pictures; tries 1, rejects 0, errors 0, no-flap 0
