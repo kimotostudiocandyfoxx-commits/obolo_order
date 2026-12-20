@@ -1,0 +1,183 @@
+import * as THREE from 'three';
+import { DOME, DEG, type V3 } from '@/lib/moon3d/params';
+import { PAL, brushBandTex, dabTex } from './paint';
+
+/**
+ * The translucent glass dome with the user's works projected on it, and the projector cone from Bluena on the table.
+ * Flat pale-blue panes (flat shading per pane), thin white frame lines, dummy framed pictures diagonally above the lying viewer,
+ * a few flat dry-brush bands for the cone and tiny flat white dabs drifting up it. No glow, no additive blending, no bloom.
+ * Everything is built once and hidden; setProgress(0..1) only changes scale / opacity (no allocation while it rises or lowers).
+ */
+export type GlassDome = {
+  group: THREE.Group;
+  /** fetch the pictures (they are uploaded to the GPU here, never during the rise); resolves when all are ready */
+  load: (renderer?: THREE.WebGLRenderer) => Promise<void>;
+  setProgress: (p: number) => void;
+  tick: (t: number) => void;
+  dispose: () => void;
+  stats: { pictures: number; tris: number };
+};
+
+const PIC = 0.95;
+export function createGlassDome(o: { pics: string[]; eye: V3; tableTop: THREE.Vector3; light: boolean }): GlassDome {
+  const R = DOME.r;
+  const group = new THREE.Group();
+  group.name = 'dome';
+  const segU = o.light ? 10 : DOME.segU, segV = o.light ? 4 : DOME.segV;
+  // panes: a hemisphere, flat shaded per pane, two pale blues
+  const sph = new THREE.SphereGeometry(R, segU, segV, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed();
+  const nTri = sph.attributes.position.count / 3;
+  const col = new Float32Array(nTri * 9);
+  const c1 = new THREE.Color('#d6f0ff'), c2 = new THREE.Color('#b9e2f7');
+  for (let i = 0; i < nTri; i++) { const c = ((i >> 1) + Math.floor(i / (segU * 2))) % 2 ? c1 : c2; for (let k = 0; k < 3; k++) { col[i * 9 + k * 3] = c.r; col[i * 9 + k * 3 + 1] = c.g; col[i * 9 + k * 3 + 2] = c.b; } }
+  sph.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const paneMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+  const panes = new THREE.Mesh(sph, paneMat);
+  panes.renderOrder = 5;
+  group.add(panes);
+  // frame lines: the meridians and rings of the panes
+  const lp: number[] = [];
+  const P = (th: number, el: number): [number, number, number] => [R * 1.002 * Math.sin(th) * Math.cos(el), R * 1.002 * Math.sin(el), R * 1.002 * Math.cos(th) * Math.cos(el)];
+  for (let j = 0; j < segU; j++) for (let k = 0; k < segV; k++) {
+    const th = (j / segU) * Math.PI * 2, el0 = (k / segV) * (Math.PI / 2), el1 = ((k + 1) / segV) * (Math.PI / 2);
+    lp.push(...P(th, el0), ...P(th, el1));
+    if (k > 0) lp.push(...P(th, el0), ...P(th + (Math.PI * 2) / segU, el0));
+  }
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
+  const lineMat = new THREE.LineBasicMaterial({ color: PAL.white, transparent: true, opacity: 0, depthWrite: false });
+  const lines = new THREE.LineSegments(lg, lineMat);
+  lines.renderOrder = 6;
+  group.add(lines);
+
+  // framed pictures hung diagonally above, on the inside of the glass, facing the eye
+  // slot = [azimuth offset, elevation] as seen from the lying viewer's eye (45 deg up is straight ahead); the picture hangs where that ray meets the glass
+  const slots: [number, number][] = [[-46, 27], [0, 25], [46, 27], [-24, 49], [24, 49], [0, 67]];
+  const eye = new THREE.Vector3(o.eye.x, o.eye.y, o.eye.z);
+  const gaz = Math.atan2(-o.eye.x, -o.eye.z); // azimuth of the gaze: toward the plaza centre
+  const hit = (azDeg: number, elDeg: number, k = 0.985): THREE.Vector3 => {
+    const a = gaz + azDeg * DEG, e = elDeg * DEG;
+    const d = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+    // |eye + t d| = R  (positive root)
+    const b = eye.dot(d), c = eye.lengthSq() - R * R, t = -b + Math.sqrt(Math.max(0, b * b - c));
+    return eye.clone().addScaledVector(d, t * k);
+  };
+  // the picture's up = the viewer's up (looking 45 deg up, world up with the gaze removed)
+  const gz = new THREE.Vector3(Math.sin(gaz) * Math.cos(45 * DEG), Math.sin(45 * DEG), Math.cos(gaz) * Math.cos(45 * DEG));
+  const vup = new THREE.Vector3(0, 1, 0).addScaledVector(gz, -gz.y).normalize();
+  const picMats: THREE.MeshBasicMaterial[] = [];
+  const picGeo = new THREE.PlaneGeometry(PIC, PIC);
+  const frameP: number[] = [];
+  const tmp = new THREE.Object3D();
+  const picMeshes: THREE.Mesh[] = [];
+  o.pics.slice(0, slots.length).forEach((_, i) => {
+    const [thd, eld] = slots[i];
+    const hp = hit(thd, eld);
+    const mat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+    picMats.push(mat);
+    const m = new THREE.Mesh(picGeo, mat);
+    m.position.copy(hp);
+    m.up.copy(vup);
+    m.lookAt(eye);
+    m.renderOrder = 7;
+    group.add(m);
+    picMeshes.push(m);
+    tmp.position.copy(m.position); tmp.quaternion.copy(m.quaternion); tmp.updateMatrix();
+    const h = PIC / 2 + 0.07;
+    const cs = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([a, b]) => new THREE.Vector3(a, b, 0.002).applyMatrix4(tmp.matrix));
+    for (let k = 0; k < 4; k++) { const a = cs[k], b = cs[(k + 1) % 4]; frameP.push(a.x, a.y, a.z, b.x, b.y, b.z); }
+  });
+  const fg = new THREE.BufferGeometry();
+  fg.setAttribute('position', new THREE.Float32BufferAttribute(frameP, 3));
+  const frameMat = new THREE.LineBasicMaterial({ color: PAL.white, transparent: true, opacity: 0, depthWrite: false });
+  const frames = new THREE.LineSegments(fg, frameMat);
+  frames.renderOrder = 8;
+  group.add(frames);
+
+  // projector cone: four flat dry-brush bands from the Bluena up to the pictures
+  const aim = hit(0, 45, 0.97);
+  const from = o.tableTop.clone();
+  const axis = aim.clone().sub(from);
+  const len = axis.length();
+  const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.clone().normalize());
+  const bandMats: THREE.MeshBasicMaterial[] = [];
+  const bandTex: THREE.Texture[] = [];
+  const bands: THREE.Mesh[] = [];
+  const bandGeo = new THREE.CylinderGeometry(2.7, 0.06, len, 14, 1, true);
+  for (let i = 0; i < 4; i++) {
+    const t = brushBandTex(40 + i * 7);
+    bandTex.push(t);
+    const mat = new THREE.MeshBasicMaterial({ map: t, color: '#e6f6ff', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+    bandMats.push(mat);
+    const m = new THREE.Mesh(bandGeo, mat);
+    m.position.copy(from).addScaledVector(axis, 0.5);
+    m.quaternion.copy(quat);
+    m.rotateY(i * 1.1);
+    const s = 0.55 + i * 0.16;
+    m.scale.set(s, 1, s);
+    m.renderOrder = 4;
+    group.add(m);
+    bands.push(m);
+  }
+  // tiny flat white dabs drifting up the cone
+  const N = o.light ? 10 : 24;
+  const sp = new Float32Array(N * 3);
+  const sgeo = new THREE.BufferGeometry();
+  sgeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const dab = dabTex();
+  const dabMat = new THREE.PointsMaterial({ map: dab, color: '#ffffff', size: 0.16, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, alphaTest: 0.2 });
+  const dabs = new THREE.Points(sgeo, dabMat);
+  dabs.frustumCulled = false;
+  dabs.renderOrder = 9;
+  group.add(dabs);
+  const seeds = Array.from({ length: N }, (_, i) => ({ a: i * 2.39996, r: 0.2 + ((i * 0.37) % 1) * 0.8, ph: (i * 0.173) % 1, sp: 0.07 + ((i * 0.61) % 1) * 0.06 }));
+  const up = axis.clone().normalize();
+  const side1 = new THREE.Vector3(1, 0, 0).cross(up).normalize(), side2 = up.clone().cross(side1).normalize();
+
+  const loaded: THREE.Texture[] = [];
+  const load = async (renderer?: THREE.WebGLRenderer) => {
+    const tl = new THREE.TextureLoader();
+    await Promise.all(o.pics.slice(0, slots.length).map((u, i) => tl.loadAsync(u).then((t) => {
+      t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
+      picMats[i].map = t; picMats[i].needsUpdate = true; loaded.push(t);
+      renderer?.initTexture(t);
+    }).catch(() => { /* a missing picture stays a blank frame */ })));
+    if (renderer) { renderer.initTexture(dab); bandTex.forEach((t) => renderer.initTexture(t)); }
+  };
+  group.visible = false;
+  let prog = 0;
+  const setProgress = (p: number) => {
+    prog = Math.min(1, Math.max(0, p));
+    group.visible = prog > 0.002;
+    const e = prog * prog;
+    group.scale.set(0.9 + 0.1 * prog, 0.04 + 0.96 * prog, 0.9 + 0.1 * prog);
+    paneMat.opacity = 0.3 * prog;
+    lineMat.opacity = 0.9 * prog;
+    frameMat.opacity = 0.95 * e;
+    picMats.forEach((m) => { m.opacity = 0.93 * e; });
+    bandMats.forEach((m, i) => { m.opacity = (0.2 + i * 0.03) * e; });
+    dabMat.opacity = 0.95 * e;
+  };
+  setProgress(0);
+  const tick = (t: number) => {
+    if (prog <= 0.002) return;
+    bands.forEach((b, i) => { b.rotation.y += 0.0015 * (i % 2 ? 1 : -1); });
+    for (let i = 0; i < N; i++) {
+      const s = seeds[i];
+      const k = (s.ph + t * s.sp) % 1;
+      const w = 2.7 * k * s.r * 0.9;
+      const a = s.a + t * 0.2;
+      sp[i * 3] = from.x + axis.x * k + (side1.x * Math.cos(a) + side2.x * Math.sin(a)) * w;
+      sp[i * 3 + 1] = from.y + axis.y * k + (side1.y * Math.cos(a) + side2.y * Math.sin(a)) * w;
+      sp[i * 3 + 2] = from.z + axis.z * k + (side1.z * Math.cos(a) + side2.z * Math.sin(a)) * w;
+    }
+    sgeo.attributes.position.needsUpdate = true;
+  };
+  const dispose = () => {
+    [sph, lg, fg, picGeo, bandGeo, sgeo].forEach((g) => g.dispose());
+    [paneMat, lineMat, frameMat, dabMat, ...picMats, ...bandMats].forEach((m) => m.dispose());
+    [dab, ...bandTex, ...loaded].forEach((t) => t.dispose());
+  };
+  const stats = { pictures: picMeshes.length, tris: nTri + picMeshes.length * 2 + bands.length * 28 };
+  return { group, load, setProgress, tick, dispose, stats };
+}
