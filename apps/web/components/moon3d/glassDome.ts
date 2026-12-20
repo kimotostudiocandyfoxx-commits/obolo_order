@@ -27,7 +27,7 @@ const PIC_DEG = 11.5;
 export type DomeTone = 'night' | 'old';
 /** what the seated view draws on the glass instead of the old arc of six pictures (components/moon3d/DomeBrowser.ts); null = the old arc (?browse=arc) */
 export type DomeContent = { group: THREE.Object3D; load: (renderer?: THREE.WebGLRenderer) => Promise<void>; setProgress: (p: number) => void; tick: (t: number) => void; dispose: () => void };
-/** ?domebg=glass (default: polished glass-pane frame on a smooth gradient) | old (the previous panes + frame lines) | 1 (gradient + rim) | 2 (+ drifting dry-brush clouds) | 3 (+ the folder's constellation) */
+/** ?domebg=old (default: the panes + frame lines) | glass (polished glass-pane frame on a smooth gradient) | 1 (gradient + rim) | 2 (+ drifting dry-brush clouds) | 3 (+ the folder's constellation) */
 export type DomeBgMode = 'old' | DomeBgVariant;
 export function createGlassDome(o: { bg?: DomeBgMode; reduced?: boolean; tone?: DomeTone; browser?: DomeContent | null; /** the host's look on every material (the Jupiter globe bend) */ decorate?: <M extends THREE.Material>(m: M) => M; pics: string[]; eye: V3; /** unit gaze (45 deg up) */ gaze: V3; tableTop: THREE.Vector3; light: boolean }): GlassDome {
   const R = DOME.r;
@@ -36,7 +36,7 @@ export function createGlassDome(o: { bg?: DomeBgMode; reduced?: boolean; tone?: 
   group.name = 'dome';
   const segU = o.light ? 10 : DOME.segU, segV = o.light ? 4 : DOME.segV;
   // panes: a hemisphere, flat shaded per pane, two pale blues
-  const mode: DomeBgMode = o.bg ?? 'glass';
+  const mode: DomeBgMode = o.bg ?? 'old';
   const oldBg = mode === 'old';
   const bg: DomeBg | null = oldBg ? null : createDomeBg({ decorate: o.decorate, eye: o.eye, gaze: o.gaze, variant: mode as DomeBgVariant, light: o.light, reduced: !!o.reduced });
   if (bg) group.add(bg.group);
