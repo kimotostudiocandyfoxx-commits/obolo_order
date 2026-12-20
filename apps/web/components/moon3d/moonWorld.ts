@@ -60,6 +60,9 @@ export type WorldOpts = {
   friendSource: FriendSource;
   /** ?fscale: one multiplier on the figures and every size-derived number (scale.ts scaleFor); ?cam=near: the camera distance / fscale */
   fscale: number;
+  /** far heads of the walking friends: 'lod' (default: real 3D heads, the nearest `realHeads` full, the rest decimated), 'bake' (Jupiter's baked head cards), '3d' (all full) */
+  heads?: 'lod' | 'bake' | '3d';
+  realHeads?: number;
   /** 'auto': the under-feet brush effect only for a friend rising in and for the hero's run; 'always': constant under every friend (?lift=always, for comparison) */
   lift: 'auto' | 'always';
   /** the faint steering ring (walk disc / run band) at the hero's screen point while touching */
@@ -234,7 +237,7 @@ export function createMoonWorld(o: WorldOpts) {
   // ---- friends: the Jupiter simplified kit, Jupiter's placement / rise / facing rules ----
   const source = effectiveSource(o.friendSource);
   const moonKit = source !== 'jupiterKit';
-  const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16, (m, key) => bend(m, key), source, o.bodyUrl);
+  const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16, (m, key) => bend(m, key), source, o.bodyUrl, { heads: o.heads, realHeads: o.realHeads ?? (o.light ? 2 : undefined) });
   scene.add(kitFriends.group);
   // "lifted from below": white / silver brush strokes and dabs under the friends and the hero (components/moon3d/lift.ts): 2 draws for everyone
   const lift = createLift({ light: o.light });
@@ -821,6 +824,7 @@ export function createMoonWorld(o: WorldOpts) {
     ensureFriend,
     /** per friend: {mode idle|walk, speed (units/s), heading (yaw), phase 0..1} for the walking body's shader (null unless ?friends=moonWalk) */
     friendStates: () => [...fobjs.values()].map((f) => ({ id: f.userId, mode: f.wd?.mode ?? null, speed: f.wd?.speed ?? 0, heading: f.wd?.heading ?? f.yaw, phase: f.wd?.phase ?? 0 })),
+    headStats: () => kitFriends.headStats(),
     runBlend: () => runBlend,
     debugShowAll: (v: boolean) => { showAll = v; },
     debugGait: (g: 'idle' | 'walk' | 'run' | null) => { forceGait = g; },
