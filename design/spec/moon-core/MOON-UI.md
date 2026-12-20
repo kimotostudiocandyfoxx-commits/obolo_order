@@ -6,7 +6,7 @@ Sketch files: `d37093b8-image.jpg` (final), `a335c453-image.jpg` (first). Status
 - Centre: a big oval = **Bati** (and, in the first sketch, **Bluena** inside the same oval). In the final sketch a red **sofa** sits at the oval's lower right.
 - Small blue pills scattered below the centre = **ダチ** (friends) walking around.
 - Around the Moon, circles = the planets' places. Three are drawn: **マイアイランド** (left, arrow pointing left, label 「ダチだけが見える」), **マイツリー** (lower left, arrow lower-left: 「そのまま木星へ」, label ダチだけが見える), **マイレコード** (below, arrow down: 「そのまま土星へ」, label ダチだけが見える). Unlabelled circles are other planets (top, upper left, upper right, right, lower right).
-  Note: the sketch puts マイアイランド on the left and マイツリー lower-left; the owner's brief says Jupiter lower-left, Saturn down. Mercury's マイアイランド = left. The remaining directions are open (OPEN-QUESTIONS).
+  Note: the sketch puts マイアイランド on the left and マイツリー lower-left; with the owner's brief this fixes Jupiter lower-left, Mercury left, Saturn down (paused, not shown). The remaining directions are decided when each planet resumes (DECISIONS #18).
 
 ## 2. The Moon, as a place
 | Part | Behaviour |
@@ -45,5 +45,5 @@ Gaps to design later: an expression-from-words rule set for ordinary users (the 
 ## 4. Data this screen needs from the core
 `GET /v1/me/moon/friends` (ring), `GET /v1/me/threads` (sofa list), thread open/read/send, unread sums, `GET /v1/me/works?posted=0` (Bluena 作りかけ), the list of released planets (client config). Nothing else.
 
-## 5. Not decided here (OPEN-QUESTIONS)
-Directions of the other planets; whether the ring shows friends with no chat yet (far, by friendship date); walk controls on touch (joystick or drag); what the sofa shows for Bati chats; whether Bluena is a second tap target in the centre or part of Bati.
+## 5. Left to the first build (decided to be tried on the iPad, DECISIONS #11, #18)
+Directions of the other planets (first release: Jupiter lower-left, Mercury left only); friends with no chat yet appear in the far ring by the date they became ダチ, 12 at a time (decided); walk controls on touch (joystick or drag); what the sofa shows for Bati chats; whether Bluena is a second tap target in the centre or part of Bati.

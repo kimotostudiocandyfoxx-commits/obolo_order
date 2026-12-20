@@ -1,6 +1,6 @@
 # Moon-core inventory: what exists today (2026-12-20)
 
-Status: read-only survey, no code changed. Branch `claude/solar-system-home-planets-ew766y` (origin tip at survey time).
+Status: read-only survey of the OLD system, no code changed (written before the new-core decisions; it describes what exists today: terms such as pouch, fee 0, free quota and old chat refer to the old system. The current design is in `DECISIONS.md` and `CORE-DESIGN.md`, which win on any difference). Branch `claude/solar-system-home-planets-ew766y` (origin tip at survey time).
 Purpose: owner decided to pause every planet except Jupiter and Mercury and to build a NEW clean core (Moon + data + server + money)
 beside the old one. This file answers "what is there, what overlaps, what do we keep".
 
@@ -28,7 +28,7 @@ Scale: ~40,000 tracked files (most are art/design assets); API = 80 SQL migratio
 | Collect (`bluena_saves`, web `obolo.bluena.inbox`) | PORT into `collects` + `folders` (server is the only source) |
 | 8-yen purchase (`work_purchases`, pouch) | PORT the ledger rules and the idempotent buy transaction; FLAG-OFF today, never used with real money |
 | Ledgers / wallet (`@obolo/ledger`, `mana_ledger`, `earnings_ledger`, `wallets`) | KEEP the pure rules package; PORT table shape to the core (new DB) |
-| Payments (Stripe, KOMOJU, `payments`) | KEEP in the old API for the member subscription; core calls it for チャージ in M4/M5 |
+| Payments (Stripe, KOMOJU, `payments`) | PORT SOURCE: core owns the subscription, Mana Gems and the mana ledger (DECISIONS #8); the old API keeps running for old members |
 | Payout (出金) | does not exist; NEW in core (M5) |
 | Story / onboarding days (`users.journey_*`, `onboarding_json`, `design/story*`, `lib/onboarding/day*.ts`) | FREEZE as legacy, do NOT wire into core until the owner explains it |
 | Music GPU / Deploy API / Vercel / CI | KEEP (deploy method reused); Music GPU stays a separate service the Moon create step calls |
@@ -109,7 +109,7 @@ Scale: ~40,000 tracked files (most are art/design assets); API = 80 SQL migratio
 | `work_purchases` | schema L1465 (0077) | PK (buyer, kind, work_id), `maker_id`, `price_jpy`, `maker_jpy` | FLAG-OFF | `kind` + `work_id` pair is store-specific | PORT |
 | Wallet | `wallets` (mana + earnings balances, non-negative checks), `S/wallet/ledger.service.ts`, `mana-chain.ts` (SHA-256 hash chain per user, 0034) | spend rules, tamper evidence | LIVE | "mana" name is old; pouch shows it as yen (1 mana = 1 yen) | PORT shape, rename |
 | `@obolo/ledger` | `packages/ledger/src/index.ts` (+ test) | pure rules: Ledger A (spend-only, non-redeemable, non-transferable) and B (earnings JPY); `assertFlowAllowed`, `splitRevenue`, idempotency keys | LIVE (tested) | | KEEP unchanged, reuse |
-| Stripe + KOMOJU | `S/billing/*` (checkout, webhooks, `pay.service.ts`, `komoju.service.ts`, `methods.ts`), table `payments` (0070; provider stripe/komoju/demo), config `STRIPE_*`, `KOMOJU_*`; web `/pay/return`, `/settings/order-pass`, `/tokushoho` | subscription ("order pass"), mana gems, one-time pay, under-18 monthly cap | LIVE per code; test/live mode of the keys is NOT visible in the repo | two providers; `billing.service` and `pay.service` overlap | KEEP in old API; core calls it for チャージ |
+| Stripe + KOMOJU | `S/billing/*` (checkout, webhooks, `pay.service.ts`, `komoju.service.ts`, `methods.ts`), table `payments` (0070; provider stripe/komoju/demo), config `STRIPE_*`, `KOMOJU_*`; web `/pay/return`, `/settings/order-pass`, `/tokushoho` | subscription ("order pass"), mana gems, one-time pay, under-18 monthly cap | LIVE per code; test/live mode of the keys is NOT visible in the repo | two providers; `billing.service` and `pay.service` overlap | PORT SOURCE for core gem/subscription checkout and webhooks (old API keeps running) |
 | Test payments | `POST /pouch/test-charge`, `payments.provider = 'demo'`, `mana_ledger.reason = 'demo_grant'`, `S/billing` demo mode | no real money | LIVE for testers | | PORT as core "test mode" (separate DB) |
 | Mana prices | `S/wallet/price-book.ts`, `mana-prices.controller.ts`, `W/lib/manaPrices.ts`, `docs/マナの値段.md` | cost of making things | LIVE | Moon creation cost is a separate economy from the 8 yen | FREEZE for M1-M4 |
 

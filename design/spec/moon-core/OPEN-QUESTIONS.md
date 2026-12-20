@@ -1,5 +1,7 @@
 # Moon-core: open design decisions (2026-12-20)
 
+**Status 2026-12-20: every question below is DECIDED (the owner answered おすすめどおり to all batches); the legal items L1-L12 are for the lawyer. Next step: `SIGN-OFF.md`.**
+
 Ordered by dependency (earlier batches unblock later ones). Answer one batch at a time; 「おすすめどおり」 accepts all three recommended answers of that batch. Nothing is built until these are answered and the design is signed (`DECISIONS.md` #5). Already decided items are in `DECISIONS.md`, not repeated.
 
 ## Batch A. Foundation
@@ -7,7 +9,7 @@ Ordered by dependency (earlier batches unblock later ones). Answer one batch at 
 | # | Question | Recommended answer | Why |
 |---|---|---|---|
 | 1 | **DECIDED 2026-12-20 (DECISIONS #9)** Login: email + one-time code by email (no passwords) + optional passkey; step-up re-verification (code or passkey) before money actions (real-money charge, payout, change of payout destination, change of email); email change needs confirmation from the old address and a 72 h notice; payout destination change has a 72 h cooling period with an email alert; session/device list with 'log out everywhere'; rate limits and lockouts; recovery never bypasses these. Reused from the old system: email code and sessions (token bridge). Missing: open sign-up (today invite-only), silent answer for unknown emails, passkeys, step-up, email change, session list, lockouts (`CORE-DESIGN.md` §14). | Yes, as described. | Money is involved: no passwords to steal, a fresh proof before any money action, and a cooling period so a stolen session cannot redirect payouts. |
-| 1b | Sign-up: invite-only (as today) or open email registration? | Invite-only for the 300-person test; decide open sign-up later with abuse and age checks in place. | Keeps the first users known while money and minors rules are unreviewed. |
+| 1b | **DECIDED (DECISIONS #20)** Sign-up: invite-only (as today) or open email registration? | Invite-only for the 300-person test; decide open sign-up later with abuse and age checks in place. | Keeps the first users known while money and minors rules are unreviewed. |
 | 2 | **DECIDED 2026-12-20 (DECISIONS #9)** IDs: hidden internal uuid (system made, never shown) + a public display name (duplicates allowed) + an optional unique handle chosen by the user for finding ダチ (lowercase letters, digits, underscore; changeable at most once per 30 days; reserved words blocked). | Yes, as described (the old user uuid stays as the internal id). | The user chooses only what is safe to choose; nothing important depends on a name; handles make finding friends easy. |
 | 3 | **DECIDED (DECISIONS #9)** Environments and deploy | Two core environments: `core` (real) and `core-test` (fake money, own database); deploy by hand (button) at first, never from the working branch. | The old branch auto-deploys to production; test money must never touch real data. |
 
@@ -56,24 +58,24 @@ Legal item added with this batch: L9, Bati replies use an external model (terms 
 
 | # | Question | Recommended answer | Why |
 |---|---|---|---|
-| 16 | Observability | Structured logs, an events table, alerts on 5xx, slow requests and failed money checks, a nightly ledger check, backups with a restore drill before M4. | Money and chat need to be provable and recoverable. |
-| 17 | Existing test data | Do not migrate. Seed fresh test users and works in core; old Jupiter/Mercury posts stay in the old system (a read-only adapter only if the owner wants old posts to appear). | Migrating mixed old data recreates the confusion the new core is for. |
-| 18 | Heads, looks and Bati's brain | These stay in the old system for now; core only stores finished head files (`head_assets`) and the 2D chibi and reads them by user id. | Large, working, story-bound pieces; no need to move them to finish Moon<->Jupiter/Mercury. |
+| 16 | **DECIDED (DECISIONS #17)** Observability | Structured logs, an events table, alerts on 5xx, slow requests and failed money checks, a nightly ledger check, backups with a restore drill before M4. | Money and chat need to be provable and recoverable. |
+| 17 | **DECIDED (DECISIONS #17)** Existing test data | Do not migrate. Seed fresh test users and works in core; old Jupiter/Mercury posts stay in the old system (a read-only adapter only if the owner wants old posts to appear). | Migrating mixed old data recreates the confusion the new core is for. |
+| 18 | **DECIDED (DECISIONS #17)** Heads, looks and Bati's brain | These stay in the old system for now; core only stores finished head files (`head_assets`) and the 2D chibi and reads them by user id. | Large, working, story-bound pieces; no need to move them to finish Moon<->Jupiter/Mercury. |
 
 ## Batch G. Moon screen and sign-off
 
 | # | Question | Recommended answer | Why |
 |---|---|---|---|
-| 19 | Directions of the other planets around the Moon | Only Jupiter (lower-left) and Mercury (left) in release one; the others are decided when each planet is un-paused. | Sketch shows only three; unreleased planets do not appear anyway. |
-| 20 | Friends who never chatted, and the first screen | They appear in the far ring ordered by when you became ダチ; the ring shows 12 at a time. | Everyone is reachable without a separate list. |
-| 21 | NPC characters (parked) | No NPC in M1-M4. Test users are seeded and labelled `test`; NPCs return after the owner explains them. | Keeps story and NPC questions out of the foundation. |
+| 19 | **DECIDED (DECISIONS #18)** Directions of the other planets around the Moon | Only Jupiter (lower-left) and Mercury (left) in release one; the others are decided when each planet is un-paused. | Sketch shows only three; unreleased planets do not appear anyway. |
+| 20 | **DECIDED (DECISIONS #18)** Friends who never chatted, and the first screen | They appear in the far ring ordered by when you became ダチ; the ring shows 12 at a time. | Everyone is reachable without a separate list. |
+| 21 | **DECIDED (DECISIONS #18)** NPC characters (parked) | No NPC in M1-M4. Test users are seeded and labelled `test`; NPCs return after the owner explains them. | Keeps story and NPC questions out of the foundation. |
 
 ## Batch H. Sign-off
 
 | # | Question | Recommended answer | Why |
 |---|---|---|---|
-| 22 | Approve the design and start M1 | After A-G are answered: sign `CORE-DESIGN.md`, `MOON-UI.md` and `DECISIONS.md`; start M1 (plaza read for Jupiter and Mercury) first; no code before this. | DECISIONS #5. |
-| 23 | Order of the first milestones | M1 first, then chat (MC) and M2 together, then M3, M4; M5 only after legal. | Chat is the Moon's main feature and needs only M1; money comes last and is the riskiest. |
-| 24 | Who tests and how | Owner checks each milestone on the iPad with test accounts; a milestone is done when its contract tests pass and the owner has tried the flow; rollback = switch the flag off. | Small, visible steps; nothing irreversible before M5. |
+| 22 | **DECIDED (DECISIONS #19)** Approve the design and start M1 | After A-G are answered: sign `CORE-DESIGN.md`, `MOON-UI.md` and `DECISIONS.md`; start M1 (plaza read for Jupiter and Mercury) first; no code before this. | DECISIONS #5. |
+| 23 | **DECIDED (DECISIONS #19)** Order of the first milestones | M1 first, then chat (MC) and M2 together, then M3, M4; M5 only after legal. | Chat is the Moon's main feature and needs only M1; money comes last and is the riskiest. |
+| 24 | **DECIDED (DECISIONS #19)** Who tests and how | Owner checks each milestone on the iPad with test accounts; a milestone is done when its contract tests pass and the owner has tried the flow; rollback = switch the flag off. | Small, visible steps; nothing irreversible before M5. |
 
 Working approach (DECISIONS #11): foundations are decided on paper first; look and feel (Moon visuals, motion, friend ring, list usability, expression tuning, copy) is decided while building, on the iPad. Questions 19-20 (Moon screen details) are therefore answered during the first build, not before.
