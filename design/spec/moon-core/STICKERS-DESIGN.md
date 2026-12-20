@@ -4,6 +4,14 @@ Status: **experiment only, not wired into the chat** (owner 2026-12-20). Fiction
 `.github/workflows/stickers-lab.yml` (dispatch only; key = GitHub secret `RUNWARE_API_KEY`). Pictures/logs: `design/concepts/moon/stickers/`
 (`run1` first try, `run2` v2, `cmp2`/`cmp3` model checks, `*/sheets` contact sheets + metrics).
 
+> **UPDATE 2026-12-20 (owner decision): the open/close mouth flap is ABANDONED.** Stickers are **closed-mouth only, 8 emotions per user (8 images)**.
+> Sections 3-4 below describe the earlier flap pipeline (kept as history); what ships is: closed sticker per emotion (steps 1, 2, 4, 5 of section 3, no
+> open edit, no head composite). Numbers: **~¥1.3 per set at ¥0.161/image, ~¥2 with rerolls and a gate**, ~0.45 MB per set (8 x ~58 KB webp q90), ~35 s sequential, ~10 s at 4 in parallel.
+> 300-user test ≈ ¥400-600, ~135 MB. Final sheet: `design/concepts/moon/stickers/final/final-closed-4friends.jpg` (best of run1/2/3/4).
+> Open gap: the hood-up gate (red pixels above/beside the head) cannot see a slightly raised hood (e01 surprised, e07 sad, e03 surprised show a hood peeking behind the head);
+> production needs a cheap vision check (~¥0.3-0.5) or a human spot check, and the prompt wording "hood lies flat on the shoulders" is not 100 % obeyed.
+> The data model (section 4) stays, with `open` always null.
+
 ## 1. Idea
 Each user has the flat 2.7-head chibi (`public/lab/chibi2d/<id>.webp`). A cheap image-EDIT model makes, from that picture, one full-figure
 **sticker per emotion with the matching body pose**, in two mouth states (closed / open). The chat swaps stickers; code only adds small bob / zoom /
