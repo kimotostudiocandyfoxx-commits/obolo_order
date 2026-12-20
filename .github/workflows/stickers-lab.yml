@@ -20,9 +20,9 @@ on:
         required: true
         default: 'runware:400@6'
       probe_models:
-        description: 'probe only: comma separated AIR ids'
+        description: 'probe only: comma separated model|1 (1 = with head crop, 0 = without)'
         required: false
-        default: 'runware:400@6,runware:400@4'
+        default: 'runware:400@6|1'
       size:
         description: 'WxH (multiples of 16)'
         required: true
@@ -30,7 +30,15 @@ on:
       friends:
         description: 'friend ids'
         required: true
-        default: 'e01,e03,e07'
+        default: 'e01,e03,e07,e10'
+      probe_expr:
+        description: 'probe only: expressions to try (closed picture only)'
+        required: false
+        default: 'neutral,laugh'
+      headcrop:
+        description: '1 = pass the head close-up as a 2nd reference'
+        required: true
+        default: '1'
       seed_variants:
         description: '1 = also a second seed (closed mouth only) for e01'
         required: true
@@ -80,6 +88,8 @@ jobs:
           PROBE_MODELS: ${{ github.event.inputs.probe_models }}
           SIZE: ${{ github.event.inputs.size }}
           FRIENDS: ${{ github.event.inputs.friends }}
+          PROBE_EXPR: ${{ github.event.inputs.probe_expr }}
+          HEADCROP: ${{ github.event.inputs.headcrop }}
           SEEDVARIANTS: ${{ github.event.inputs.seed_variants }}
           MAX_YEN: ${{ github.event.inputs.max_yen }}
           EST_YEN: ${{ github.event.inputs.est_yen }}
