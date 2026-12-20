@@ -29,8 +29,8 @@ import { holdWander, newWander, stepWander, wanderPos, wanderSpeedJ, type Wander
 import { MOON_FLOAT, MOON_FRIEND } from '@/lib/trip3d/moonFriendKits';
 import { BEND, bend, bendY } from '@/components/meadow/look';
 import { createGround, type Ground } from './ground';
-import { createBluena } from './bluenaModel';
-import { PRESENT_LIFT, bluenaPos, holdWorld, smooth as bluSmooth, type BluenaLook } from '@/lib/moon3d/bluena';
+import { createBluenaFollower } from './bluenaModel';
+import { BLUENA_PICK_PX, PRESENT_LIFT, bluenaWins, type BluenaLook } from '@/lib/moon3d/bluena';
 import type { CraterMode, FloorId } from '@/lib/moon3d/groundOpts';
 
 /**
@@ -131,9 +131,9 @@ export function createMoonWorld(o: WorldOpts) {
   const sofa: SofaBuild = (o.sofa === 'glb' ? buildSofaGlb(o.sofaVariant, (m, k) => bend(m, k), SC.HERO_H_U) : null) ?? buildSofa();
   setObstacles(sofa.obstacles);
   scene.add(sofa.group);
-  // the Bluena: NEW (default) = the 3D moonstone orb, carried by Bati and presented at the sofa; OLD (?bluena=old) = the starry globe sprite on the side table
+  // the Bluena: NEW (default) = the 3D moonstone orb on its cloud FOLLOWING Bati (a set) and hovering at the table while the hero lies on the sofa; OLD (?bluena=old) = the starry globe sprite on the side table
   const bluOld = o.bluena === 'old';
-  const bluObj = bluOld ? null : createBluena({ light: o.light });
+  const bluObj = bluOld ? null : createBluenaFollower({ light: o.light });
   let bluena: THREE.Object3D;
   let bluOldTex: THREE.Texture | null = null;
   if (bluObj) { bluena = bluObj.group; } else {
@@ -218,6 +218,7 @@ export function createMoonWorld(o: WorldOpts) {
     const a = await createPlayerAvatar(o.member, o.standIn);
     avatar = a; player.add(a.root); avatarReady = true; recompile();
   })();
+  let travelYaw = 0; // the way Bati last travelled (the Bluena trails behind it)
   let batiTick: (dt: number) => void = () => {}, batiDispose: () => void = () => {}, batiError: string | null = null;
   batiInner.scale.setScalar(HK * BK);
   void createBati('jupiter').then((b) => { batiInner.add(b.root); batiReal = b.real; batiError = b.error; batiTick = b.tick; batiDispose = b.dispose; recompile(); });
@@ -418,6 +419,14 @@ export function createMoonWorld(o: WorldOpts) {
       const pb = screen(bati.position.x, 0.5 * HK * BK, bati.position.z);
       const db = Math.hypot(pb.x - sx, pb.y - sy);
       if (pb.z < 1 && db / TAP.pickPx < bd) { bd = db / TAP.pickPx; best = { kind: 'bati' }; bdist = 0; }
+      // the Bluena (Bati's cloud): its own small circle; Bati keeps the tap where they overlap (bluena.ts bluenaWins)
+      if (bluObj) {
+        const c = bluObj.centre(), pu = screen(c.x, c.y, c.z);
+        const rpx = Math.max(BLUENA_PICK_PX, 0.1 * bluObj.group.scale.y * 2 * pxPerUnit(cam.position.distanceTo(v3a.set(c.x, c.y, c.z))));
+        const bs = Math.hypot(pu.x - sx, pu.y - sy) / rpx;
+        const batiScore = best.kind === 'bati' ? bd : Infinity;
+        if (pu.z < 1 && (best.kind !== 'bati' ? bs < Math.min(1, bd) : bluenaWins(bs, batiScore))) { bd = bs; best = { kind: 'bluena' }; bdist = 0; }
+      }
     }
     // the sofa is bent in the shader: hit-test it on the screen (the bed itself and the front of the ring), like Jupiter's projected-box furniture pick
     const hitSofa = (x: number, y: number, z: number, rad: number) => { const p = screenB(x, y, z); return p.z < 1 && Math.hypot(p.x - sx, p.y - sy) < rad * pxPerUnit(cam.position.distanceTo(v3a.set(x, y + bendY(x, z), z))); };
@@ -651,14 +660,10 @@ export function createMoonWorld(o: WorldOpts) {
       batiTick(dt);
       shadow(B.x, B.z, 0.55);
       if (bluObj) {
-        // the new Bluena: carried by Bati (TEMPORARY hold in front of its body, bluena.ts BLUENA_HOLD; the Bati design refines it) -> while the hero lies on the sofa it hovers at the table, the projector's source
-        bluObj.tick(dt, lying ? 'presented' : 'carried');
-        const hand = holdWorld(B.yaw, HK);
-        const hp = { x: bati.position.x + hand.x, y: bati.position.y + hand.y, z: bati.position.z + hand.z };
-        const spot = { x: sofa.tableTop.x, y: sofa.tableTop.y + PRESENT_LIFT + bendY(sofa.tableTop.x, sofa.tableTop.z), z: sofa.tableTop.z };
-        const bp = bluenaPos(hp, spot, bluObj.k());
-        bluena.position.set(bp.x, bp.y, bp.z);
-        bluena.scale.setScalar(HK + (1 - HK) * bluSmooth(bluObj.k()));
+        // the new Bluena follows Bati (behind / beside, smooth lag; her TRAVEL direction, not where she faces, so it does not swing round when she turns to the camera); while the hero lies on the sofa it hovers at the table, the projector's source
+        if (mvx * mvx + mvz * mvz > 1e-6) travelYaw = Math.atan2(mvx, mvz);
+        const spot = lying ? { x: sofa.tableTop.x, y: sofa.tableTop.y + PRESENT_LIFT + bendY(sofa.tableTop.x, sofa.tableTop.z), z: sofa.tableTop.z } : null;
+        bluObj.update(dt, { x: bati.position.x, y: bati.position.y, z: bati.position.z, yaw: travelYaw, scale: HK }, spot);
       }
     }
     shadow(0, -1.5, 3.7, 3.1);
@@ -777,7 +782,7 @@ export function createMoonWorld(o: WorldOpts) {
     pick,
     screenOf: (x: number, y: number, z: number) => screen(x, y, z),
     phase: () => ms.phase,
-    state: () => ({ bluena: bluObj ? { px: bluena.position.x, py: bluena.position.y, pz: bluena.position.z, scr: screen(bluena.position.x, bluena.position.y, bluena.position.z), k: bluObj.k(), kids: bluObj.group.children[0].children.length } : null, phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: moveMode, hero: heroKind }),
+    state: () => ({ bluena: bluObj ? { px: bluena.position.x, py: bluena.position.y, pz: bluena.position.z, scr: screen(bluena.position.x, bluena.position.y, bluena.position.z), k: bluObj.bluena.k(), kids: bluObj.group.children[0].children.length } : null, phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: moveMode, hero: heroKind }),
     friendSource: source,
     /** per friend: {mode idle|walk, speed (units/s), heading (yaw), phase 0..1} for the walking body's shader (null unless ?friends=moonWalk) */
     friendStates: () => [...fobjs.values()].map((f) => ({ id: f.userId, mode: f.wd?.mode ?? null, speed: f.wd?.speed ?? 0, heading: f.wd?.heading ?? f.yaw, phase: f.wd?.phase ?? 0 })),

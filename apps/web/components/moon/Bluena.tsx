@@ -17,6 +17,8 @@ export function BluenaButton({ onPick, items = BLUENA_ITEMS, insetBottom = 14 }:
   const [look, setLook] = useState<BluenaItem | null>(null);
   // ?bluena=old|new (default new): the new moonstone-and-crescent mark (Bluena icon A) or the old starry globe
   const [bluLook, setBluLook] = useState<BluenaLook>('new');
+  // touching Bluena in the 3D plaza (it follows Bati) emits 'openBluena': open the panel (the history UI comes later)
+  useEffect(() => { const h = () => { setLook(null); setOpen(true); }; window.addEventListener('openBluena', h); return () => window.removeEventListener('openBluena', h); }, []);
   useEffect(() => { try { setBluLook(bluenaLookFrom(new URLSearchParams(window.location.search).get('bluena'))); } catch { /* keep new */ } }, []);
   return (
     <>

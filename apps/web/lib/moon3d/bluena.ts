@@ -11,10 +11,28 @@ export type BluenaLook = 'old' | 'new';
 export const bluenaLookFrom = (q: string | null | undefined): BluenaLook => (q === 'old' ? 'old' : 'new');
 
 export type BluenaMode = 'carried' | 'presented';
-/** carried: the GLB as baked x1.5 (about 0.2 of the hero height wide: the Bati is much bigger than a hand, so a true hand size would vanish); presented: bigger, so the projector reads as coming out of it */
-export const BLUENA_SCALE: Record<BluenaMode, number> = { carried: 1.5, presented: 3.4 };
-/** where the Bati holds it, in the Bati's own frame (+z = the way it faces), in avatar heights per unit of the hero scale. TEMPORARY hold: held out at its right side, toward the hero (x < 0 = the Bati's right), so it stays visible from behind; the Bati design refines it */
-export const BLUENA_HOLD = { x: -0.5, y: 0.52, z: 0.2 } as const;
+/** carried: the GLB as baked x2.4 (about 0.3 of the hero height wide: it is Bati's cloud, not a hand-held thing); presented: bigger, so the projector reads as coming out of it */
+export const BLUENA_SCALE: Record<BluenaMode, number> = { carried: 2.4, presented: 3.6 };
+/**
+ * Owner decision (12/20): Bati and Bluena are a SET. The Bluena stays on its cloud and the cloud FOLLOWS Bati, floating beside her (on the side toward the hero) and a little behind with a smooth lag and a gentle bob
+ * (no carrying / hug pose). Offset in Bati's travel frame (+z = the way she is going, x < 0 = her right, toward the hero), in hero-scale units; the same pair on every planet.
+ */
+export const FOLLOW = { x: -0.85, y: 0.4, z: -0.2, rate: 3.2, snap: 8 } as const;
+/** the world position the Bluena drifts toward: Bati at `anchor`, last travelled toward `yaw` (rotation.y), scale `s` */
+export function followTarget(anchor: { x: number; y: number; z: number }, yaw: number, s: number, f: { x: number; y: number; z: number } = FOLLOW) {
+  const h = holdWorld(yaw, s, f);
+  return { x: anchor.x + h.x, y: anchor.y + h.y, z: anchor.z + h.z };
+}
+/** one smoothing step toward the target (exponential lag, frame-rate independent); a jump farther than FOLLOW.snap * s (teleport) snaps */
+export function followStep(cur: { x: number; y: number; z: number }, tgt: { x: number; y: number; z: number }, dt: number, s = 1, rate = FOLLOW.rate) {
+  const d = Math.hypot(tgt.x - cur.x, tgt.y - cur.y, tgt.z - cur.z);
+  const k = d > FOLLOW.snap * s ? 1 : 1 - Math.exp(-rate * Math.max(0, dt));
+  return { x: cur.x + (tgt.x - cur.x) * k, y: cur.y + (tgt.y - cur.y) * k, z: cur.z + (tgt.z - cur.z) * k };
+}
+/** screen pick radius (px) of the Bluena: smaller than Bati's so a tap on Bati is never taken by the cloud */
+export const BLUENA_PICK_PX = 34;
+/** Bati keeps the tap when both are hit: the Bluena wins only when its score (distance / radius) is clearly lower */
+export const bluenaWins = (bluenaScore: number, batiScore: number) => bluenaScore < 1 && bluenaScore < batiScore * 0.6;
 /** presented: how far above the table top the base floats (avatar heights) */
 export const PRESENT_LIFT = 0.2;
 
@@ -28,7 +46,7 @@ export const bluenaScale = (k: number) => BLUENA_SCALE.carried + (BLUENA_SCALE.p
 export const bluenaBob = (t: number, k: number) => Math.sin(t * 2.3) * (0.012 + 0.012 * smooth(k));
 export const bluenaYaw = (t: number, k: number) => t * (0.9 - 0.55 * smooth(k));
 /** Bati-frame hold point -> world offset for a Bati facing `yaw` (rotation.y), scaled by `s` */
-export function holdWorld(yaw: number, s: number, h: { x: number; y: number; z: number } = BLUENA_HOLD) {
+export function holdWorld(yaw: number, s: number, h: { x: number; y: number; z: number } = FOLLOW) {
   const c = Math.cos(yaw), sn = Math.sin(yaw);
   return { x: (h.x * c + h.z * sn) * s, y: h.y * s, z: (-h.x * sn + h.z * c) * s };
 }

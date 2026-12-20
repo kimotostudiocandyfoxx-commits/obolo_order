@@ -1,18 +1,18 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { BLUENA_GLB, BLUENA_HOLD, BLUENA_SCALE, bluenaBob, bluenaYaw, blendStep, bluenaScale, type BluenaMode } from '@/lib/moon3d/bluena';
+import { BLUENA_GLB, BLUENA_SCALE, FOLLOW, bluenaBob, bluenaYaw, blendStep, bluenaScale, bluenaPos, followStep, followTarget, smooth, type BluenaMode } from '@/lib/moon3d/bluena';
 
 /**
  * The new Bluena object: ONE mesh (the GLB, ~1,500 triangles, one 512 px texture), flat unlit, no glow, no shadow. Origin at the base centre.
  *   createBluena({ light }) -> { group, size, holdOffset, tick(dt, mode), ready, dispose }
  *   group      : add it to the scene (the host places group.position at the base and calls tick every frame; tick spins / eases the scale and adds the bob to `inner`)
  *   size       : the carried width in avatar heights (x the host's hero scale for the world size)
- *   holdOffset : where the Bati holds it in the Bati's frame (a TEMPORARY hold in front of the body; the Bati design refines it)
+ *   holdOffset : where the cloud floats relative to Bati (behind / beside, lib/moon3d/bluena.ts FOLLOW; Bati and Bluena are a set, nothing is carried)
  *   tick(dt, mode): 'carried' = gentle bob + slow spin, small; 'presented' = bigger, slowly rotating (hero lies on the sofa, the projector rises from it)
  * Before the GLB has loaded the group is empty (nothing drawn). `light` = the light mode: a texture capped to 256 px.
  */
-export type Bluena = { group: THREE.Group; size: number; holdOffset: THREE.Vector3; tick: (dt: number, mode: BluenaMode) => void; /** 0..1 how far presented (for hosts that blend positions) */ k: () => number; ready: Promise<boolean>; dispose: () => void };
+export type Bluena = { group: THREE.Group; size: number; holdOffset: THREE.Vector3; tick: (dt: number, mode: BluenaMode, calm?: boolean) => void; /** 0..1 how far presented (for hosts that blend positions) */ k: () => number; ready: Promise<boolean>; dispose: () => void };
 
 let cache: Promise<THREE.Object3D | null> | null = null;
 export function loadBluenaAsset(): Promise<THREE.Object3D | null> {
@@ -47,16 +47,43 @@ export function createBluena(o: { light?: boolean } = {}): Bluena {
     return true;
   });
   return {
-    group, size: 0.13 * BLUENA_SCALE.carried, holdOffset: new THREE.Vector3(BLUENA_HOLD.x, BLUENA_HOLD.y, BLUENA_HOLD.z),
+    group, size: 0.13 * BLUENA_SCALE.carried, holdOffset: new THREE.Vector3(FOLLOW.x, FOLLOW.y, FOLLOW.z),
     k: () => k,
-    tick(dt, mode) {
+    tick(dt, mode, calm = false) {
       t += dt;
       k = blendStep(k, mode === 'presented' ? 1 : 0, dt);
       inner.scale.setScalar(bluenaScale(k));
-      inner.position.y = bluenaBob(t, k);
-      inner.rotation.y = bluenaYaw(t, k);
+      // calm (reduced motion / light mode): no bob, no spin, it keeps facing forward
+      inner.position.y = calm ? 0 : bluenaBob(t, k);
+      inner.rotation.y = calm ? 0 : bluenaYaw(t, k);
     },
     ready,
     dispose() { for (const d of owned) d.dispose(); group.removeFromParent(); },
+  };
+}
+
+/**
+ * Reusable on every planet: the Bluena (on its cloud) FOLLOWS Bati with a smooth lag. Call update() every frame with Bati's anchor (feet world position, the yaw she TRAVELS toward,
+ * her scale); `spot` (optional) makes it hover there instead while `presented` (the Moon sofa projector). `calm` = reduced motion / light mode.
+ */
+export function createBluenaFollower(o: { light?: boolean } = {}) {
+  const b = createBluena(o);
+  let have = false;
+  let cur = { x: 0, y: 0, z: 0 };
+  const calm = () => !!o.light || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  return {
+    bluena: b,
+    group: b.group,
+    /** the world position of the object's centre (for tap picking) */
+    centre: () => ({ x: b.group.position.x, y: b.group.position.y + 0.08 * b.group.scale.y * bluenaScale(b.k()), z: b.group.position.z }),
+    update(dt: number, anchor: { x: number; y: number; z: number; yaw: number; scale: number }, spot?: { x: number; y: number; z: number } | null) {
+      b.tick(dt, spot ? 'presented' : 'carried', calm());
+      const tgt = followTarget(anchor, anchor.yaw, anchor.scale);
+      if (!have) { cur = tgt; have = true; } else cur = followStep(cur, tgt, dt, anchor.scale);
+      const p = spot ? bluenaPos(cur, spot, b.k()) : bluenaPos(cur, cur, 0);
+      b.group.position.set(p.x, p.y, p.z);
+      b.group.scale.setScalar(anchor.scale + (1 - anchor.scale) * smooth(b.k()));
+    },
+    dispose: b.dispose,
   };
 }

@@ -21,8 +21,8 @@ export default function MoonBluenaLab() {
     sc.add(b.group);
     const yaw = q.get('yaw');
     const pres = q.get('k') === '1';
-    cam.position.set(0, 0.2, 0.8 * (pres ? 3.4 / 1.5 : 1));
-    cam.lookAt(0, 0.07 * (pres ? 3.4 / 1.5 : 1), 0);
+    cam.position.set(0, 0.2, 0.8 * (pres ? 3.6 / 2.4 : 1));
+    cam.lookAt(0, 0.07 * (pres ? 3.6 / 2.4 : 1), 0);
     let raf = 0, last = performance.now();
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);

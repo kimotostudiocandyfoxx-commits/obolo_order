@@ -124,6 +124,7 @@ export function Moon3DLab() {
       }
     } else if (e.type === 'dash') w?.dashToFriend(e.id);
     else if (e.type === 'clearPreview') w?.clearPreview();
+    else if (e.type === 'openBluena') { try { window.dispatchEvent(new CustomEvent('openBluena')); } catch { /* no window */ } }
     else if (e.type === 'sit') w?.sit(0);
     else if (e.type === 'stand') w?.stand();
   }, [api]);

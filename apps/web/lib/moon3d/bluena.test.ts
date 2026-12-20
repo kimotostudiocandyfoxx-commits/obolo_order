@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
-import { BLUENA_SCALE, blendStep, bluenaLookFrom, bluenaPos, bluenaScale, holdWorld, smooth } from './bluena';
+import { BLUENA_SCALE, FOLLOW, bluenaWins, followStep, followTarget, blendStep, bluenaLookFrom, bluenaPos, bluenaScale, holdWorld, smooth } from './bluena';
 
 describe('Bluena flag and poses', () => {
   it('?bluena= defaults to new, only "old" brings the old globe back', () => {
@@ -31,6 +31,29 @@ describe('Bluena flag and poses', () => {
     expect(bluenaPos(a, b, 0)).toEqual({ x: 0, y: 1, z: 0 });
     const e = bluenaPos(a, b, 1);
     expect(e.x).toBe(2); expect(e.z).toBe(4); expect(e.y).toBeCloseTo(3);
+  });
+});
+
+describe('Bluena follows Bati (a set)', () => {
+  it('the target is a little behind (-z of her travel) and beside her, toward the hero', () => {
+    const t = followTarget({ x: 0, y: 0, z: 0 }, 0, 1);
+    expect(t.z).toBeLessThan(0); expect(t.x).toBeLessThan(0); expect(t.y).toBe(FOLLOW.y);
+    const u = followTarget({ x: 0, y: 0, z: 0 }, Math.PI, 1); // travelling toward -z: behind is +z
+    expect(u.z).toBeGreaterThan(0);
+  });
+  it('lags smoothly: moves part of the way, never overshoots, same result for two half steps', () => {
+    const a = { x: 0, y: 0, z: 0 }, tg = { x: 1, y: 0, z: 0 };
+    const one = followStep(a, tg, 0.1);
+    expect(one.x).toBeGreaterThan(0); expect(one.x).toBeLessThan(1);
+    const two = followStep(followStep(a, tg, 0.05), tg, 0.05);
+    expect(two.x).toBeCloseTo(one.x, 6);
+    expect(followStep(a, tg, 0).x).toBe(0);
+  });
+  it('snaps after a teleport', () => { expect(followStep({ x: 0, y: 0, z: 0 }, { x: 50, y: 0, z: 0 }, 0.016).x).toBe(50); });
+  it('Bati keeps the tap unless the Bluena is clearly nearer', () => {
+    expect(bluenaWins(0.5, 0.6)).toBe(false);
+    expect(bluenaWins(0.3, 0.9)).toBe(true);
+    expect(bluenaWins(1.2, 3)).toBe(false);
   });
 });
 
