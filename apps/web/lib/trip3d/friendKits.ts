@@ -274,16 +274,18 @@ function sitWings() {
 const JELLY_BELL: [number, number][] = [[0.118, 0.068], [0.158, 0.082], [0.176, 0.118], [0.17, 0.168], [0.148, 0.218], [0.118, 0.252], [0.098, 0.27], [0.086, 0.262]];
 /** the bell's pulse centre and the neck height of the member sitting in it */
 const JELLY = { cy: 0.16, neck: 0.335, rim: 0.27 };
-const bellR = (y: number) => {
-  for (let i = 1; i < JELLY_BELL.length; i++) {
-    const [r0, y0] = JELLY_BELL[i - 1], [r1, y1] = JELLY_BELL[i];
+/** Saturn: the same bell as a squashed ball (no scalloped skirt), the member sits in the dip on top (planet-saturn.md §3, Tier S) */
+const RING_BALL: [number, number][] = [[0.1, 0.07], [0.15, 0.085], [0.178, 0.12], [0.185, 0.17], [0.166, 0.22], [0.125, 0.255], [0.098, 0.27], [0.086, 0.262]];
+const bellR = (y: number, prof: [number, number][] = JELLY_BELL) => {
+  for (let i = 1; i < prof.length; i++) {
+    const [r0, y0] = prof[i - 1], [r1, y1] = prof[i];
     if (y >= Math.min(y0, y1) && y <= Math.max(y0, y1)) return r0 + ((r1 - r0) * (y - y0)) / (y1 - y0 || 1);
   }
-  return JELLY_BELL[2][0];
+  return prof[2][0];
 };
 /** jelly: bell + robe + hands + face, aPart 0 bell (instance tint), 1 robe (atlas), 2 eyes / mouth, 3 skin, 4 blush; aShade lifts the
  *  bell's crown and rim toward white (the opal look) - about 640 tris */
-function jellyBody() {
+function jellyBody(prof: [number, number][] = JELLY_BELL, lobes = true) {
   const part = (g: THREE.BufferGeometry, k: number, shade?: (x: number, y: number, z: number) => number) => {
     const n = g.attributes.position.count;
     g.setAttribute('aPart', new THREE.BufferAttribute(new Float32Array(n).fill(k), 1));
@@ -294,12 +296,12 @@ function jellyBody() {
     return g.index ? g.toNonIndexed() : g;
   };
   // the bell: a 14-sided lathe, the skirt scalloped (7 soft lobes), the rim rolled inward so the opening reads
-  const bell = new THREE.LatheGeometry(JELLY_BELL.map(([r, y]) => new THREE.Vector2(r, y)), 14);
+  const bell = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 14);
   {
     const p = bell.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x);
-      const lobe = 1 + 0.07 * Math.cos(a * 7) * THREE.MathUtils.smoothstep(0.125 - y, 0, 0.05);
+      const lobe = !lobes ? 1 : 1 + 0.07 * Math.cos(a * 7) * THREE.MathUtils.smoothstep(0.125 - y, 0, 0.05);
       p.setXYZ(i, x * lobe, y, z * lobe);
     }
     bell.computeVertexNormals();
@@ -330,7 +332,7 @@ function jellyBody() {
     return g;
   };
   // the face on the bell's front: two calm dot eyes, a small smile, two blush spots (all on the surface, a hair proud of it)
-  const fy = 0.172, fz = (y: number) => bellR(y) * 0.985;
+  const fy = 0.172, fz = (y: number) => bellR(y, prof) * 0.985;
   const eye = (x: number) => {
     const g = new THREE.SphereGeometry(0.0118, 5, 4);
     g.scale(1, 1, 0.45);
@@ -470,6 +472,128 @@ function crescentStar() {
   g.setAttribute('aT', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count).fill(1), 1));
   return g;
 }
+
+/** Saturn: the ring, a flat 16-segment torus tilted 20 degrees about the ball's centre (128 tris); it turns slowly in the vertex shader */
+function ringBand() {
+  const g = new THREE.TorusGeometry(0.265, 0.02, 4, 16);
+  g.rotateX(Math.PI / 2);
+  g.scale(1, 0.45, 1);
+  g.rotateZ(THREE.MathUtils.degToRad(20));
+  g.translate(0, JELLY.cy, 0);
+  return g;
+}
+const ringBody = () => jellyBody(RING_BALL, false);
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Venus: the simplified CLOUD-SEAT kit (PlanetConfig.rider.friendKit 'cloudseat'; design/spec/planet-venus.md §3). Four soft puff spheres
+// with the member sunk to the waist, the tiny robe + hands as the jelly kit, a sculpted face (two dot eyes and blush: no drawn mouth, the
+// hero's cloud keeps its modelled face) and two wisp ribbons trailing behind. The puffs breathe out of phase (each puff's phase is in its
+// uv.x, read by the jelly material's pulse). The jelly material and tentacle (wisp) material are reused: one program per kit, ~420 tris.
+// ---------------------------------------------------------------------------------------------------------------------------------
+const PUFFS: { x: number; y: number; z: number; r: number }[] = [
+  { x: -0.078, y: 0.15, z: 0.066, r: 0.108 }, { x: 0.078, y: 0.15, z: 0.066, r: 0.108 },
+  { x: -0.07, y: 0.16, z: -0.07, r: 0.105 }, { x: 0.07, y: 0.16, z: -0.07, r: 0.105 },
+];
+/** the front surface of the puffs at (x, y): the z where the face's dots sit */
+const puffFrontZ = (x: number, y: number) => {
+  let z = 0;
+  for (const p of PUFFS) {
+    const d2 = (x - p.x) ** 2 + (y - p.y) ** 2;
+    if (d2 < p.r * p.r) z = Math.max(z, p.z + Math.sqrt(p.r * p.r - d2));
+  }
+  return z;
+};
+function cloudSeatBody() {
+  const part = (g: THREE.BufferGeometry, k: number, shade: (x: number, y: number, z: number) => number, phase = 0) => {
+    const n = g.attributes.position.count;
+    g.setAttribute('aPart', new THREE.BufferAttribute(new Float32Array(n).fill(k), 1));
+    const sh = new Float32Array(n);
+    for (let i = 0; i < n; i++) sh[i] = shade(g.attributes.position.getX(i), g.attributes.position.getY(i), g.attributes.position.getZ(i));
+    g.setAttribute('aShade', new THREE.BufferAttribute(sh, 1));
+    // uv: the robe keeps its own; every other part carries its puff's breathing phase in uv.x (0..1 of a turn)
+    if (k !== 1) {
+      const uv = new Float32Array(n * 2);
+      for (let i = 0; i < n; i++) uv[i * 2] = phase;
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    }
+    return g.index ? g.toNonIndexed() : g;
+  };
+  const out: THREE.BufferGeometry[] = [];
+  PUFFS.forEach((p, i) => {
+    const g = new THREE.SphereGeometry(p.r, 9, 6);
+    // a soft lumpy puff: a little wider than tall, a gentle bulge toward the outside
+    const pa = g.attributes.position as THREE.BufferAttribute;
+    for (let k = 0; k < pa.count; k++) {
+      const a = Math.atan2(pa.getZ(k), pa.getX(k));
+      const l = 1 + 0.05 * Math.sin(a * 3 + i * 1.7 + pa.getY(k) * 14);
+      pa.setXYZ(k, pa.getX(k) * l * 1.05, pa.getY(k) * 0.92, pa.getZ(k) * l * 1.05);
+    }
+    g.translate(p.x, p.y, p.z);
+    out.push(part(g, 0, (x, y) => 0.38 * THREE.MathUtils.smoothstep(y, p.y, p.y + p.r) - 0.2 * (1 - THREE.MathUtils.smoothstep(y, p.y - p.r, p.y - p.r * 0.3)), i / 4));
+  });
+  // the robe, sat low in the puffs (as the jelly kit's)
+  const body = new THREE.SphereGeometry(0.068, 9, 6);
+  {
+    const pa = body.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pa.count; i++) {
+      const y = pa.getY(i) / 0.068;
+      const w = 1.12 + 0.16 * Math.max(0, -y) - 0.1 * Math.max(0, y) * Math.max(0, y);
+      pa.setXYZ(i, pa.getX(i) * w, pa.getY(i), pa.getZ(i) * w);
+    }
+    body.scale(1, 1.08, 0.92);
+    body.translate(0, 0.31, -0.008);
+  }
+  out.push(part(body, 1, () => 0));
+  const nub = (x: number, y: number, z: number, r: number) => {
+    const g = new THREE.SphereGeometry(r, 5, 4);
+    g.translate(x, y, z);
+    return g;
+  };
+  // hands resting on the front puffs
+  for (const sx of [-1, 1]) out.push(part(nub(sx * 0.054, 0.245, 0.085, 0.024), 3, () => 0));
+  // the face on the front puffs: two calm dot eyes, two blush spots; no mouth
+  const fy = 0.175;
+  for (const sx of [-1, 1]) {
+    const x = sx * 0.048, e = new THREE.SphereGeometry(0.0118, 5, 4);
+    e.scale(1, 1, 0.45);
+    e.translate(x, fy, puffFrontZ(x, fy) - 0.002);
+    out.push(part(e, 2, () => 0));
+    const b = new THREE.CircleGeometry(0.0145, 6), bx = sx * 0.078, by = fy - 0.026;
+    b.lookAt(new THREE.Vector3(bx, 0, 0.1));
+    b.translate(bx, by, puffFrontZ(bx, by) + 0.001);
+    out.push(part(b, 4, () => 0));
+  }
+  return mergeGeometries(out);
+}
+/** cloud seat: two wisp ribbons curling back from behind the puffs (aT 0 root .. 1 tip, aSide = the ribbon's own phase), 5 segments each */
+function cloudWisps() {
+  const pos: number[] = [], at: number[] = [], sd: number[] = [], idx: number[] = [];
+  const N = 5;
+  [-1, 1].forEach((sx, k) => {
+    const base = pos.length / 3;
+    for (let j = 0; j <= N; j++) {
+      const t = j / N;
+      // back and out, rising a little then drifting down, tapering to a point
+      const cx = sx * (0.1 + 0.07 * t), cy = 0.1 + 0.07 * Math.sin(t * 2.4) - 0.03 * t * t, cz = -0.1 - 0.2 * t, w = 0.034 * (1 - 0.82 * t) + 0.002;
+      pos.push(cx - sx * w, cy + w * 0.4, cz, cx + sx * w, cy - w * 0.4, cz);
+      at.push(t, t);
+      sd.push(k * 2.1, k * 2.1);
+    }
+    for (let j = 0; j < N; j++) {
+      const a = base + j * 2;
+      idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aT', new THREE.Float32BufferAttribute(at, 1));
+  g.setAttribute('aSide', new THREE.Float32BufferAttribute(sd, 1));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+/** cloud-seat friends: cream-white puffs with a breath of the friend's accent */
+const CLOUD_CREAM = new THREE.Color('#fff4ea');
 
 /** butterfly wings: two big cupped cards (3x3 grid each), pivot at the body - 36 tris */
 function butterflyWings() {
@@ -727,6 +851,8 @@ const HEAD_Z = { sit: 0, stand: 0, lie: 0.1, butterfly: 0, cloud: 0, crane: 0 } 
 const JELLY_PULSE = 0.45;
 /** jelly friends: a pastel of the friend's accent drawn toward the hero jelly's pink opal */
 const JELLY_PINK = new THREE.Color('#f49ab9');
+/** ring friends: the hero Bati's butter gold drawn a little toward the friend's accent */
+const RING_GOLD = new THREE.Color('#f1d48a');
 /** crescent friends: a pale cream-lilac drawn toward the friend's accent */
 const CRES_CREAM = new THREE.Color('#f6eed8');
 
@@ -738,7 +864,11 @@ export function createFriendKits(o: KitOptions) {
   const HS = o.headScale ?? 0.5;
   const HEAD_H = 0.62 * HS;
   /** Mercury's jelly in place of the winged Bati for the rider kits (sit / stand / lie all sit in the bell) */
-  const JL = o.form === 'jelly';
+  /** Saturn's ringed ball: rides the jelly kit's parts, atlas and tint path (ball + a slowly turning ring) */
+  const RG = o.form === 'ring';
+  /** Venus's cloud seat (four puffs, two wisps): rides the jelly kit's parts, atlas and tint path */
+  const CS = o.form === 'cloudseat';
+  const JL = o.form === 'jelly' || RG || CS;
   /** Pluto's crescent (cradle rocks, a tiny star bobs): rides the jelly kit's parts, atlas and tint path */
   const CR = o.form === 'crescent';
   const OWN = JL || CR;
@@ -793,12 +923,12 @@ export function createFriendKits(o: KitOptions) {
   const bodyGeos = CR
     ? { sit: crescentBody, stand: crescentBody, lie: crescentBody, butterfly: butterflyBody, cloud: cloudBody, crane: craneBody }
     : JL
-    ? { sit: jellyBody, stand: jellyBody, lie: jellyBody, butterfly: butterflyBody, cloud: cloudBody, crane: craneBody }
+    ? { sit: RG ? ringBody : CS ? cloudSeatBody : jellyBody, stand: RG ? ringBody : CS ? cloudSeatBody : jellyBody, lie: RG ? ringBody : CS ? cloudSeatBody : jellyBody, butterfly: butterflyBody, cloud: cloudBody, crane: craneBody }
     : { sit: () => riderBody('sit'), stand: () => riderBody('stand'), lie: () => riderBody('lie'), butterfly: butterflyBody, cloud: cloudBody, crane: craneBody };
   const wingGeos = CR
     ? { sit: crescentStar, stand: crescentStar, lie: crescentStar, butterfly: butterflyWings, cloud: cloudWings, crane: craneWings }
     : JL
-    ? { sit: jellyTentacles, stand: jellyTentacles, lie: jellyTentacles, butterfly: butterflyWings, cloud: cloudWings, crane: craneWings }
+    ? { sit: RG ? ringBand : CS ? cloudWisps : jellyTentacles, stand: RG ? ringBand : CS ? cloudWisps : jellyTentacles, lie: RG ? ringBand : CS ? cloudWisps : jellyTentacles, butterfly: butterflyWings, cloud: cloudWings, crane: craneWings }
     : { sit: sitWings, stand: sitWings, lie: sitWings, butterfly: butterflyWings, cloud: cloudWings, crane: craneWings };
   const heroWing = () => {
     const t = new THREE.TextureLoader().load(o.heroWingUrl ?? '/lab/planet-mini/jupiter-wing2.webp');
@@ -844,7 +974,7 @@ export function createFriendKits(o: KitOptions) {
   const jellyMat = (rock = false) => {
     robeT ??= keep(robeAtlas(robeSpecs));
     robeT.colorSpace = THREE.SRGBColorSpace;
-    const m = toon({ color: 0xffffff, map: robeT }, 'kbjelly');
+    const m = toon({ color: 0xffffff, map: robeT }, CS ? 'kbcloudseat' : 'kbjelly');
     const prev = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => {
       prev?.call(m, sh, r);
@@ -859,7 +989,7 @@ vJP = position;
 ${rock ? `{ float ra = 0.075 * sin(uFlapT * aFlap.x * ${JELLY_PULSE.toFixed(2)} * 1.4 + aFlap.y); float cs = cos(ra), sn = sin(ra); vec3 pv = transformed - vec3(0.0, ${CRES.pivotY.toFixed(3)}, 0.0); transformed = vec3(0.0, ${CRES.pivotY.toFixed(3)}, 0.0) + vec3(pv.x * cs - pv.y * sn, pv.x * sn + pv.y * cs, pv.z); }` : ''}
 if (!${rock} && abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
   // the bell (and the face painted on it) breathes: wider and lower, then narrower and taller; the robe and the hands stay
-  float pu = sin(uFlapT * aFlap.x * ${JELLY_PULSE.toFixed(2)} + aFlap.y);
+  float pu = sin(uFlapT * aFlap.x * ${JELLY_PULSE.toFixed(2)} + aFlap.y${CS ? ' + uv.x * 6.2832' : ''});
   transformed.xz *= 1.0 + 0.035 * pu;
   transformed.y = ${JELLY.cy.toFixed(3)} + (transformed.y - ${JELLY.cy.toFixed(3)}) * (1.0 - 0.05 * pu);
 }`,
@@ -871,7 +1001,10 @@ if (!${rock} && abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
   else if (vPart > 2.5) diffuseColor.rgb = vBodyCol;
   else if (vPart > 1.5) diffuseColor.rgb = vec3(0.3, 0.2, 0.24);
   else if (vPart > 0.5) diffuseColor.rgb = texture2D(map, vMapUv).rgb;
-  else {
+  else if (${CS ? 'true' : 'false'}) {
+    // cloud puffs: plain warm cream, the crown lifted and the underside shaded (no opal patches)
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.98, 0.95), max(vShade, 0.0)) * (1.0 + min(vShade, 0.0) * 0.6);
+  } else {
     // opal: soft lilac / sky-blue patches drifting over the tint (the hero jelly's watercolour), the crown and skirt lifted
     float pa = 0.5 + 0.5 * sin(vJP.x * 38.0 + vJP.y * 22.0) * sin(vJP.z * 31.0 - vJP.y * 17.0);
     vec3 opal = mix(vec3(0.78, 0.84, 1.0), vec3(0.9, 0.78, 1.0), step(0.0, vJP.x));
@@ -881,12 +1014,12 @@ if (!${rock} && abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
       ).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (vPart < 0.5 || vPart > 3.5) totalEmissiveRadiance += diffuseColor.rgb * 0.26;');
     };
     const k0 = m.customProgramCacheKey.bind(m);
-    m.customProgramCacheKey = () => k0() + 'jellyparts';
+    m.customProgramCacheKey = () => k0() + 'jellyparts' + (CS ? 'cs' : '');
     return m;
   };
   // the tentacles: pale, one toon colour per friend (the instance colour), swaying from the root (still) to the tip (most)
   const tentacleMat = () => {
-    const m = toon({ color: 0xffffff }, 'kwjelly');
+    const m = toon({ color: 0xffffff, ...(CS ? { side: THREE.DoubleSide } : {}) }, CS ? 'kwcloudseat' : 'kwjelly');
     const prev = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => {
       sh.uniforms.uFlapT = flapU;
@@ -903,7 +1036,7 @@ if (!${rock} && abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
       prev?.call(m, sh, r);
     };
     const k0 = m.customProgramCacheKey.bind(m);
-    m.customProgramCacheKey = () => k0() + 'kwjelly';
+    m.customProgramCacheKey = () => k0() + 'kwjelly' + (CS ? 'cs' : '');
     return m;
   };
   // the crescent's star: pale gold, rides the crescent's rock and bobs a little
@@ -927,6 +1060,24 @@ if (!${rock} && abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
     m.customProgramCacheKey = () => k0() + 'kwstar';
     return m;
   };
+  // Saturn's ring: one toon colour per friend, turning slowly about the ball's vertical axis (the tilt wobbles round it)
+  const ringMat = () => {
+    const m = toon({ color: 0xffffff, side: THREE.DoubleSide }, 'kwring');
+    const prev = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => {
+      sh.uniforms.uFlapT = flapU;
+      sh.vertexShader = 'uniform float uFlapT;\nattribute vec2 aFlap;\nattribute vec3 aWing2;\n' + sh.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+  { float a = uFlapT * aFlap.x * 0.35 + aFlap.y; float c = cos(a), s = sin(a);
+    transformed = vec3(transformed.x * c + transformed.z * s, transformed.y + sin(uFlapT * aFlap.x * ${JELLY_PULSE.toFixed(2)} + aFlap.y) * 0.006, -transformed.x * s + transformed.z * c); }`,
+      );
+      prev?.call(m, sh, r);
+    };
+    const k0 = m.customProgramCacheKey.bind(m);
+    m.customProgramCacheKey = () => k0() + 'kwring';
+    return m;
+  };
   for (const kit of KITS) {
     const bg = keep(bodyGeos[kit]());
     const aBodyCol = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
@@ -941,7 +1092,7 @@ if (!${rock} && abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
     wg.setAttribute('aWing2', aWing2);
     wg.setAttribute('aFlap', aFlap);
     const tex = wingTexs[kit]();
-    const wings = new THREE.InstancedMesh(wg, OWN && RIDER(kit) ? (CR ? starMat() : tentacleMat()) : wingMat(kit, tex ? keep(tex) : null), max);
+    const wings = new THREE.InstancedMesh(wg, OWN && RIDER(kit) ? (CR ? starMat() : RG ? ringMat() : tentacleMat()) : wingMat(kit, tex ? keep(tex) : null), max);
     wings.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
     for (const m of [body, wings]) (m.frustumCulled = false), (m.count = 0), group.add(m);
     parts[kit] = { body, wings, aWing2, aFlap, aBodyCol, aRobe, n: 0 };
@@ -1071,12 +1222,12 @@ if (!${rock} && abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
         // the kit's colours from the accent: pastel bodies, saturated butterfly wings, paper-pastel cranes
         if (OWN && RIDER(f.kit)) {
           // the jelly: the accent drawn toward the pink opal and lifted, the tentacles paler still; the robe and skin as the winged kit
-          const bell = (CR ? CRES_CREAM : JELLY_PINK).clone().lerp(acc, CR ? 0.42 : 0.35);
+          const bell = (CR ? CRES_CREAM : RG ? RING_GOLD : CS ? CLOUD_CREAM : JELLY_PINK).clone().lerp(acc, CR ? 0.42 : RG ? 0.22 : CS ? 0.1 : 0.35);
           P.body.setColorAt(i, bell);
           const sk = headParts.length ? headSkin[f.who % headParts.length] : null;
           P.aRobe.setX(i, robeRow(f.who));
           P.aBodyCol.setXYZ(i, ...((sk ?? c.set('#f2c9a5')).toArray() as [number, number, number]));
-          P.wings.setColorAt(i, CR ? white : bell.lerp(white, 0.25));
+          P.wings.setColorAt(i, CR ? white : RG ? RING_GOLD.clone().lerp(acc, 0.1).lerp(white, 0.15) : bell.lerp(white, 0.25));
           P.aWing2.setXYZ(i, 1, 1, 1);
           c.set(f.accent);
         } else if (RIDER(f.kit)) {

@@ -6,10 +6,11 @@ import { INK, brushFlow, inkLine } from './paintBrush';
  * The skylight's NEW art and its exit effects (owner 12/19: "the window still looks like a cheap picture, it pops open"), ?exitfx=new
  * (default; old = skylight.ts skyTex and the 1.45 s glide):
  *
- *   skyTexHi    the window repainted at 1.6x (2048 px wide) as a made object: a honey-wood ring with a real inner bevel (the lip shaded
- *               top-left, lit bottom-right), brass hinge straps, an ivy vine with drawn leaves and blossoms, soft ink outlines; two sashes of
- *               LEADED glass (diamond panes in three faint tints, grey cames with a light edge, flat painted reflections), wood frames with a
- *               bevel, brass hinge knuckles; a turn latch in its own cell (a separate quad that turns before the sashes swing)
+ *   skyTexHi    the window painted at 1.6x (2048 px wide), matte and hand-painted (owner 12/20: "shiny, plastic"): a honey-wood ring with
+ *               real grain, a knot and a soft shade where it turns into the opening (no lit bevel bands), matte brass hinge straps, an ivy
+ *               vine with drawn leaves and blossoms, soft ink outlines; two sashes of leaded glass where every diamond pane is its own
+ *               watercolour tint (pooled edges, broad uneven washes across), thin soft wobbly lead, at most one faint flat patch of sky light (no glossy
+ *               bands); grained wood frames, matte brass knuckles. No latch (12/20)
  *   portholeHi  Mercury: after its theme painter (shellRoom.shellSkylightTex) the sashes are repainted as a brass porthole's two glass
  *               halves (no leading), with clamp dogs on the ring and a scalloped shell rim round it
  *   createSkyFx one small extra mesh (one draw, transparent): the contact shadow on the ceiling round the frame, a fan of flat painted light
@@ -17,15 +18,65 @@ import { INK, brushFlow, inkLine } from './paintBrush';
  */
 export const HI_W = 1280;
 export const HI_K = 1.6;
-/** the latch cell (1024..1280 x 0..256) and its quad's half size in world units */
-export const LATCH_H = 0.24;
 
 const brassGrad = (g: CanvasRenderingContext2D, x: number, y: number, r: number) => {
-  const b = g.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r * 1.1);
-  b.addColorStop(0, '#fbe3a6');
-  b.addColorStop(0.55, '#d9a65a');
-  b.addColorStop(1, '#9c6a30');
+  // matte brass (owner 12/20: nothing glossy): a narrow, soft tone range
+  const b = g.createRadialGradient(x - r * 0.2, y - r * 0.2, r * 0.2, x, y, r * 1.2);
+  b.addColorStop(0, '#e2bd7c');
+  b.addColorStop(1, '#b8874a');
   return b;
+};
+/** watercolour wash: a few jittered blobs at low alpha, the last one's edge a touch darker (the pigment pooling at a wet edge) */
+const wash = (g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, col: [number, number, number], a: number, R: () => number) => {
+  const blob = (sx: number, sy: number, k: number) => {
+    g.beginPath();
+    const n = 36, ph = R() * 6.28, ph2 = R() * 6.28;
+    for (let i = 0; i <= n; i++) {
+      // a smooth, irregular outline (no facets): two slow waves round the blob
+      const t = (i / n) * Math.PI * 2, j = 1 + 0.13 * Math.sin(t * 3 + ph) + 0.07 * Math.sin(t * 5 + ph2);
+      const px = x + sx + Math.cos(t) * rx * k * j, py = y + sy + Math.sin(t) * ry * k * j;
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.closePath();
+  };
+  for (let k = 0; k < 3; k++) {
+    blob((R() - 0.5) * rx * 0.3, (R() - 0.5) * ry * 0.3, 1 - k * 0.22);
+    g.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${a})`;
+    g.fill();
+  }
+  g.lineWidth = 1.6;
+  g.strokeStyle = `rgba(${col[0] - 40},${col[1] - 40},${col[2] - 40},${a * 0.9})`;
+  g.stroke();
+};
+/** wood grain along an arc band (or a straight bar when cx is null): thin wavy darker lines, a few pale streaks, a knot; matte */
+const grainArc = (g: CanvasRenderingContext2D, cx: number, cy: number, r0: number, r1: number, a0: number, a1: number, R: () => number) => {
+  g.lineCap = 'round';
+  for (let i = 0; i < 26; i++) {
+    const r = r0 + R() * (r1 - r0), s0 = a0 + R() * (a1 - a0), len = 0.25 + R() * 0.9, dark = R() < 0.72;
+    g.lineWidth = dark ? 0.8 + R() * 1.1 : 2 + R() * 2;
+    g.strokeStyle = dark ? `rgba(104,58,26,${0.22 + R() * 0.25})` : `rgba(236,196,136,${0.16 + R() * 0.14})`;
+    g.beginPath();
+    for (let k = 0; k <= 12; k++) {
+      const a = s0 + (len * k) / 12, rr = r + Math.sin(k * 0.9 + i) * 1.6;
+      const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+      k ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+  }
+};
+const grainBar = (g: CanvasRenderingContext2D, x0: number, y0: number, w: number, h: number, R: () => number) => {
+  g.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const x = x0 + 1.5 + R() * (w - 3), dark = R() < 0.7;
+    g.lineWidth = dark ? 0.8 + R() : 1.8 + R() * 1.5;
+    g.strokeStyle = dark ? `rgba(104,58,26,${0.25 + R() * 0.2})` : `rgba(236,196,136,${0.18})`;
+    g.beginPath();
+    for (let k = 0; k <= 16; k++) {
+      const y = y0 + (h * k) / 16, px = x + Math.sin(k * 0.7 + i * 2) * 1.2;
+      k ? g.lineTo(px, y) : g.moveTo(px, y);
+    }
+    g.stroke();
+  }
 };
 const circ = (g: CanvasRenderingContext2D, x: number, y: number, r: number) => (g.beginPath(), g.arc(x, y, r, 0, Math.PI * 2));
 const arcPts = (cx: number, cy: number, r: number, a0: number, a1: number, n: number) => Array.from({ length: n }, (_, i) => { const a = a0 + ((a1 - a0) * i) / (n - 1); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r] as [number, number]; });
@@ -52,10 +103,10 @@ const strap = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: 
   g.fillStyle = brassGrad(g, x + w / 2, y + h / 2, Math.max(w, h) / 2);
   rrect(g, x, y, w, h, h / 2.2);
   g.fill();
-  g.lineWidth = 2.2;
-  g.strokeStyle = INK;
+  g.lineWidth = 2;
+  g.strokeStyle = 'rgba(91,58,34,.8)';
   g.stroke();
-  g.fillStyle = 'rgba(255,246,214,.7)';
+  g.fillStyle = 'rgba(255,240,200,.22)';
   rrect(g, x + 3, y + 2.5, w - 6, h * 0.28, h * 0.14);
   g.fill();
   for (const sx of [x + h * 0.55, x + w - h * 0.55]) {
@@ -143,22 +194,24 @@ function ring(g: CanvasRenderingContext2D) {
   g.arc(256, 256, 252, 0, Math.PI * 2);
   g.arc(256, 256, 200, 0, Math.PI * 2, true);
   g.clip();
-  g.fillStyle = '#b8783e';
+  g.fillStyle = '#bd7d42';
   g.fillRect(0, 0, 512, 512);
-  brushFlow(g, 512, 512, { n: 520, seed: 164, len: [16, 42], wid: [3, 6], angle: (x, y) => Math.atan2(y - 256, x - 256) + Math.PI / 2, light: 'rgba(244,204,140,1)', dark: 'rgba(110,60,25,1)', a: 0.32 });
+  brushFlow(g, 512, 512, { n: 420, seed: 164, len: [16, 42], wid: [3, 6], angle: (x, y) => Math.atan2(y - 256, x - 256) + Math.PI / 2, light: 'rgba(232,190,130,1)', dark: 'rgba(120,70,32,1)', a: 0.22 });
+  grainArc(g, 256, 256, 204, 250, 0, Math.PI * 2, rng(172));
+  grainArc(g, 256, 256, 204, 250, 0, Math.PI * 2, rng(173));
+  // a knot low on the right
+  g.strokeStyle = 'rgba(104,58,26,.45)';
+  g.lineWidth = 1.4;
+  for (const k of [7, 4.5, 2]) (g.beginPath(), g.ellipse(256 + Math.cos(0.3) * 228, 256 + Math.sin(0.3) * 228, k * 1.8, k, 0.3 + Math.PI / 2, 0, Math.PI * 2), g.stroke());
   g.restore();
-  // the inner lip (200..218) turns into the wall: shaded top-left, lit bottom-right; the outer roll (236..252): lit top-left
-  const TL0 = Math.PI * 0.75, TL1 = Math.PI * 1.75;
-  band(g, 256, 256, 200, 218, TL0, TL1, 'rgba(96,56,26,.55)');
-  band(g, 256, 256, 200, 218, TL1, TL0 + Math.PI * 2, 'rgba(250,214,150,.55)');
-  band(g, 256, 256, 236, 251, TL0, TL1, 'rgba(255,228,176,.42)');
-  band(g, 256, 256, 236, 251, TL1, TL0 + Math.PI * 2, 'rgba(96,56,26,.3)');
-  // the outlines: a soft ink edge outside and inside, thin lines at the bevels
-  const ringL = (r: number, w: number, sd: number, col = INK) => inkLine(g, arcPts(256, 256, r, 0, Math.PI * 2, 72), w, sd, col, true);
-  ringL(251, 5, 165);
-  ringL(218, 2.2, 166, 'rgba(91,58,34,.7)');
-  ringL(236, 2, 167, 'rgba(91,58,34,.55)');
-  ringL(201, 4.5, 168);
+  // depth without plastic: only a soft shade where the lip turns into the opening (top-left) and a quiet one under the outer edge
+  band(g, 256, 256, 200, 214, Math.PI * 0.8, Math.PI * 1.7, 'rgba(90,52,24,.24)');
+  band(g, 256, 256, 200, 207, Math.PI * 0.9, Math.PI * 1.6, 'rgba(90,52,24,.16)');
+  band(g, 256, 256, 242, 251, Math.PI * 1.8, Math.PI * 2.7, 'rgba(90,52,24,.14)');
+  // the outlines: soft ink, a little uneven
+  const ringL = (r: number, w: number, sd: number, col: string) => inkLine(g, arcPts(256, 256, r, 0, Math.PI * 2, 72), w, sd, col, true);
+  ringL(251, 3.6, 165, 'rgba(91,58,34,.85)');
+  ringL(201, 3.2, 168, 'rgba(91,58,34,.85)');
   // brass hinge straps where the sashes hang (the opening's left and right edges)
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) strap(g, 256 + sx * 226 - 26, 256 + sy * 118 - 10, 52, 20);
   // the ivy: a vine along the top-left of the ring, drawn leaves and three blossoms, one tendril hanging
@@ -176,7 +229,9 @@ function ring(g: CanvasRenderingContext2D) {
   inkLeaf(g, tend[5][0], tend[5][1], 17, -0.4, C.leaf3);
 }
 
-/** one sash (cell B = left half, C = right half): leaded glass in a bevelled wood frame */
+/** one sash (cell B = left half, C = right half), hand-painted (owner 12/20: matte, no gloss): watercolour glass in diamond panes, every pane
+ *  its own soft tint, thin soft lead lines; a wood frame with grain and a soft ink edge. Mercury (porthole): one pane of sea-tinted glass in
+ *  matte brass */
 function sash(g: CanvasRenderingContext2D, side: -1 | 1, porthole: boolean) {
   const ox = side < 0 ? 512 : 768;
   const cx = side < 0 ? ox + 256 : ox;
@@ -188,143 +243,101 @@ function sash(g: CanvasRenderingContext2D, side: -1 | 1, porthole: boolean) {
   g.closePath();
   g.clip();
   g.clearRect(ox, 0, 256, 512);
-  const gl = g.createLinearGradient(ox, 40, ox + 256, 470);
-  gl.addColorStop(0, porthole ? '#bfe7ea' : '#cfe3f7');
-  gl.addColorStop(1, porthole ? '#eaf7f3' : '#eef3fb');
-  g.fillStyle = gl;
+  // the paper under the glass: a pale cool wash, uneven
+  g.fillStyle = porthole ? '#dcefee' : '#e4ecef';
   g.fillRect(ox, 0, 256, 512);
+  const S = 46;
   if (!porthole) {
-    // diamond panes: a lattice at 45 degrees, every pane a faint tint (blue, mint, honey), then the lead cames (grey, a light edge)
-    const S = 44;
-    const tints = ['rgba(190,216,244,.55)', 'rgba(200,232,214,.5)', 'rgba(246,226,178,.45)', 'rgba(255,255,255,.35)'];
+    // the panes: each a watercolour wash of its own (sky blue, mint, a warm honey now and then, plain paper), then the pooled edge
+    const tints: [number, number, number][] = [[176, 206, 232], [186, 222, 214], [238, 214, 168], [210, 222, 236], [196, 214, 238]];
     for (let i = -8; i <= 8; i++)
       for (let j = -8; j <= 8; j++) {
         const px = cx + (i - j) * S * 0.5, py = 256 + (i + j) * S * 0.5;
-        g.fillStyle = tints[Math.floor(R() * tints.length)];
+        if (Math.abs(px - cx) > 215 || Math.abs(py - 256) > 215) continue;
+        const col = tints[R() < 0.12 ? 2 : Math.floor(R() * tints.length)];
+        g.save();
         g.beginPath();
         g.moveTo(px, py - S / 2);
         g.lineTo(px + S / 2, py);
         g.lineTo(px, py + S / 2);
         g.lineTo(px - S / 2, py);
         g.closePath();
+        g.clip();
+        // the pane: one flat tint of its own strength, the pigment pooled a little along its edges (no drops, no shine)
+        g.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${0.18 + R() * 0.18})`;
         g.fill();
+        g.lineWidth = 5;
+        g.strokeStyle = `rgba(${col[0] - 50},${col[1] - 40},${col[2] - 30},${0.07 + R() * 0.06})`;
+        g.stroke();
+        g.restore();
       }
+    // over the whole sash a few broad, uneven washes (the watercolour's own unevenness across panes)
+    for (let k = 0; k < 6; k++) wash(g, cx + side * (40 + R() * 150), 60 + R() * 390, 60 + R() * 60, 70 + R() * 70, tints[k % tints.length], 0.07, R);
+    // the lead: thin, soft, a little wobbly (a dilute grey-violet with a softer halo), no highlight line
+    const lead = (x0: number, y0: number, x1: number, y1: number) => {
+      const n = 18;
+      for (const [w, a] of [[4.2, 0.08], [1.8, 0.44]] as const) {
+        g.lineWidth = w;
+        g.strokeStyle = `rgba(96,86,98,${a})`;
+        g.beginPath();
+        for (let k = 0; k <= n; k++) {
+          const t = k / n, wob = Math.sin(t * 11 + x0 * 0.05) * 0.7;
+          const x = x0 + (x1 - x0) * t + wob, y = y0 + (y1 - y0) * t - wob;
+          k ? g.lineTo(x, y) : g.moveTo(x, y);
+        }
+        g.stroke();
+      }
+    };
     g.lineCap = 'round';
-    for (const [w, col, off] of [[4.2, '#6a6670', 0], [1.2, 'rgba(235,235,245,.8)', -1.2]] as const) {
-      g.lineWidth = w;
-      g.strokeStyle = col;
-      for (let k = -12; k <= 12; k++) {
-        const b = 256 + (k + 0.5) * S;
-        g.beginPath();
-        g.moveTo(cx - 300, b - 300 + off);
-        g.lineTo(cx + 300, b + 300 + off);
-        g.stroke();
-        g.beginPath();
-        g.moveTo(cx - 300, b + 300 + off);
-        g.lineTo(cx + 300, b - 300 + off);
-        g.stroke();
-      }
+    for (let k = -12; k <= 12; k++) {
+      const b = 256 + (k + 0.5) * S;
+      lead(cx - 300, b - 300, cx + 300, b + 300);
+      lead(cx - 300, b + 300, cx + 300, b - 300);
     }
   } else {
-    // the porthole's glass: a soft sea tint and a few calm streaks
-    brushFlow(g, 256, 512, { n: 50, seed: 190 + side, len: [40, 90], wid: [6, 12], angle: () => -0.7, light: 'rgba(255,255,255,1)', dark: 'rgba(120,200,200,1)', a: 0.25, x0: ox });
+    wash(g, cx - side * -60, 230, 150, 190, [150, 210, 206], 0.16, R);
+    wash(g, cx + side * 80, 330, 110, 90, [196, 232, 226], 0.18, R);
   }
-  // reflections: two flat white bars across the glass, a thin one beside (flat paint)
-  g.save();
-  g.translate(cx + side * 90, 200);
-  g.rotate(-0.75);
-  g.fillStyle = 'rgba(255,255,255,.5)';
-  g.fillRect(-150, -13, 300, 26);
-  g.fillStyle = 'rgba(255,255,255,.3)';
-  g.fillRect(-150, 22, 300, 9);
+  // at most one very faint, flat soft patch where the sky catches the glass (no glossy bands)
+  g.fillStyle = 'rgba(255,255,255,.1)';
+  g.beginPath();
+  g.ellipse(cx + side * 110, 170, 46, 80, -0.5 * side, 0, Math.PI * 2);
+  g.fill();
   g.restore();
-  g.restore();
-  // the frame: 186..206 with a bevel, the meeting stile, ink edges
+  // the frame (186..206): grained wood (or matte brass), a soft shade at the glass edge, soft ink
   g.save();
   g.beginPath();
   g.arc(cx, 256, 207, a0, a1);
   g.closePath();
   g.arc(cx, 256, 186, a1, a0, true);
   g.clip();
-  g.fillStyle = porthole ? '#d1a056' : '#b07038';
+  g.fillStyle = porthole ? '#cf9e58' : '#b97a40';
   g.fillRect(ox, 0, 256, 512);
-  if (!porthole) brushFlow(g, 256, 512, { n: 140, seed: 200 + side, len: [14, 34], wid: [3, 6], angle: (x, y) => Math.atan2(y - 256, x - cx) + Math.PI / 2, light: 'rgba(240,196,130,1)', dark: 'rgba(100,55,22,1)', a: 0.32, x0: ox });
+  if (porthole) for (let i = 0; i < 40; i++) (g.fillStyle = `rgba(${R() < 0.5 ? '120,80,36' : '240,214,160'},.12)`), circ(g, ox + R() * 256, R() * 512, 3 + R() * 5), g.fill();
+  else grainArc(g, cx, 256, 188, 205, a0, a1, rng(200 + side));
   g.restore();
-  band(g, cx, 256, 186, 194, a0, a1, porthole ? 'rgba(120,80,30,.45)' : 'rgba(96,56,26,.5)');
-  band(g, cx, 256, 199, 206, a0, a1, porthole ? 'rgba(255,240,200,.55)' : 'rgba(250,214,150,.5)');
+  band(g, cx, 256, 186, 191, a0, a1, 'rgba(90,52,24,.22)');
   const stX = side < 0 ? cx - 14 : cx;
-  g.fillStyle = porthole ? '#d1a056' : '#a8693a';
+  g.fillStyle = porthole ? '#cf9e58' : '#b4763d';
   g.fillRect(stX, 50, 14, 412);
-  g.fillStyle = porthole ? 'rgba(255,240,200,.55)' : 'rgba(250,214,150,.45)';
-  g.fillRect(side < 0 ? stX : stX + 9, 52, 5, 408);
-  inkLine(g, arcPts(cx, 256, 206, a0, a1, 32), 4.2, 210 + side, INK);
-  inkLine(g, arcPts(cx, 256, 186, a0 + 0.07, a1 - 0.07, 30), 2.2, 212 + side, 'rgba(91,58,34,.75)');
-  inkLine(g, [[side < 0 ? cx - 1.5 : cx + 1.5, 50], [side < 0 ? cx - 1.5 : cx + 1.5, 462]], 3, 214 + side, INK);
-  inkLine(g, [[side < 0 ? cx - 14 : cx + 14, 70], [side < 0 ? cx - 14 : cx + 14, 442]], 1.8, 216 + side, 'rgba(91,58,34,.6)');
-  // hinge knuckles on the outer edge (the strap on the ring meets them), the latch's keeper on the left sash
+  if (!porthole) grainBar(g, stX, 52, 14, 408, rng(205 + side));
+  g.fillStyle = 'rgba(90,52,24,.18)';
+  g.fillRect(side < 0 ? stX : stX + 10, 52, 4, 408);
+  const soft = 'rgba(91,58,34,.82)';
+  inkLine(g, arcPts(cx, 256, 206, a0, a1, 32), 3.4, 210 + side, soft);
+  inkLine(g, arcPts(cx, 256, 186, a0 + 0.07, a1 - 0.07, 30), 1.8, 212 + side, 'rgba(91,58,34,.55)');
+  inkLine(g, [[side < 0 ? cx - 1.5 : cx + 1.5, 50], [side < 0 ? cx - 1.5 : cx + 1.5, 462]], 2.6, 214 + side, soft);
+  inkLine(g, [[side < 0 ? cx - 14 : cx + 14, 70], [side < 0 ? cx - 14 : cx + 14, 442]], 1.5, 216 + side, 'rgba(91,58,34,.5)');
+  // hinge knuckles on the outer edge (matte brass; the strap on the ring meets them)
   const hx = side < 0 ? ox + 50 : ox + 206;
   for (const sy of [-1, 1]) {
     g.fillStyle = brassGrad(g, hx, 256 + sy * 118, 14);
     rrect(g, hx - 8, 256 + sy * 118 - 18, 16, 36, 7);
     g.fill();
-    g.lineWidth = 2;
-    g.strokeStyle = INK;
+    g.lineWidth = 1.8;
+    g.strokeStyle = soft;
     g.stroke();
   }
-  if (side > 0) strap(g, cx + 4, 271, 34, 18);
-}
-
-/** the turn latch (cell 1024..1280 x 0..256): a round brass rose and a lever with a ball end, pointing right (closed) */
-function latch(g: CanvasRenderingContext2D) {
-  const x = 1152, y = 128;
-  g.fillStyle = 'rgba(70,45,30,.25)';
-  circ(g, x + 6, y + 8, 50);
-  g.fill();
-  g.fillStyle = brassGrad(g, x, y, 46);
-  circ(g, x, y, 46);
-  g.fill();
-  g.lineWidth = 5;
-  g.strokeStyle = INK;
-  g.stroke();
-  g.fillStyle = 'rgba(255,246,214,.6)';
-  g.beginPath();
-  g.arc(x, y, 38, Math.PI * 1.0, Math.PI * 1.6);
-  g.arc(x, y, 30, Math.PI * 1.6, Math.PI * 1.0, true);
-  g.fill();
-  for (const a of [0.25, 1.25]) (g.fillStyle = '#7a5226'), circ(g, x + Math.cos(a * Math.PI) * 32, y + Math.sin(a * Math.PI) * 32, 5), g.fill();
-  // the lever (shadow, body, highlight, ink)
-  const lever = (dx: number, dy: number, col: string) => {
-    g.fillStyle = col;
-    g.beginPath();
-    g.moveTo(x + dx, y - 15 + dy);
-    g.lineTo(x + 92 + dx, y - 8 + dy);
-    g.lineTo(x + 92 + dx, y + 8 + dy);
-    g.lineTo(x + dx, y + 15 + dy);
-    g.closePath();
-    g.fill();
-    circ(g, x + 98 + dx, y + dy, 17);
-    g.fill();
-    circ(g, x + dx, y + dy, 22);
-    g.fill();
-  };
-  lever(5, 7, 'rgba(70,45,30,.3)');
-  lever(0, 0, '#e2b468');
-  g.lineWidth = 4;
-  g.strokeStyle = INK;
-  g.beginPath();
-  g.moveTo(x + 18, y - 14);
-  g.lineTo(x + 88, y - 8);
-  g.moveTo(x + 18, y + 14);
-  g.lineTo(x + 88, y + 8);
-  g.stroke();
-  circ(g, x + 98, y, 17);
-  g.stroke();
-  circ(g, x, y, 22);
-  g.stroke();
-  g.fillStyle = 'rgba(255,246,214,.75)';
-  g.fillRect(x + 20, y - 10, 66, 5);
-  circ(g, x + 93, y - 6, 6);
-  g.fill();
 }
 
 export function skyTexHi(porthole = false) {
@@ -334,7 +347,6 @@ export function skyTexHi(porthole = false) {
   ring(g);
   sash(g, -1, porthole);
   sash(g, 1, porthole);
-  latch(g);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
@@ -349,7 +361,19 @@ export function portholeHi(t: THREE.Texture) {
   sash(g, -1, true);
   sash(g, 1, true);
   g.clearRect(1024, 0, 256, 256);
-  latch(g);
+  // the brass ring repainted matte (the theme painter's ring has a bright highlight band): flat brass, a few hammered dabs, soft rims
+  g.save();
+  g.beginPath();
+  g.arc(256, 256, 250, 0, Math.PI * 2);
+  g.arc(256, 256, 200, 0, Math.PI * 2, true);
+  g.clip();
+  g.fillStyle = '#d3a35c';
+  g.fillRect(0, 0, 512, 512);
+  const Rb = rng(231);
+  for (let i = 0; i < 90; i++) (g.fillStyle = `rgba(${Rb() < 0.5 ? '130,88,40' : '238,210,150'},.14)`), circ(g, 256 + Math.cos(i * 2.4) * (204 + Rb() * 44), 256 + Math.sin(i * 2.4) * (204 + Rb() * 44), 3 + Rb() * 6), g.fill();
+  g.restore();
+  band(g, 256, 256, 200, 212, Math.PI * 0.8, Math.PI * 1.7, 'rgba(110,70,30,.22)');
+  inkLine(g, arcPts(256, 256, 201, 0, Math.PI * 2, 72), 3, 232, 'rgba(91,58,34,.8)', true);
   // the shell rim: pearl-pink scallops round the outside, each with two grooves
   for (let i = 0; i < 22; i++) {
     const a = (i / 22) * Math.PI * 2, x = 256 + Math.cos(a) * 244, y = 256 + Math.sin(a) * 244;
@@ -408,7 +432,7 @@ function fxTex(porthole: boolean) {
   g.fill();
   g.globalCompositeOperation = 'source-over';
   // shafts: four flat cream wedges, solid near the window and stepping lighter down (no gradient glow)
-  const sh = [[520, 600, 0.34], [600, 650, 0.26], [662, 716, 0.3], [728, 762, 0.22]] as const;
+  const sh = [[520, 600, 0.11], [600, 650, 0.08], [662, 716, 0.1], [728, 762, 0.07]] as const;
   for (const [x0, x1, a] of sh)
     for (let s = 0; s < 6; s++) {
       g.fillStyle = porthole ? `rgba(236,252,246,${a * (1 - s / 6)})` : `rgba(255,244,214,${a * (1 - s / 6)})`;

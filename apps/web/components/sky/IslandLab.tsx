@@ -27,7 +27,7 @@ import { DIVE_PALETTES, DoorDive, diveReady, diveSlow, diveTiming, enterFxOf, ty
 const ENTERFX = typeof window === 'undefined' ? 'dive' : enterFxOf(window.location.search);
 import { DOOR_FRONT, dashToTree } from '@/lib/oshi/approach';
 import { MeadowFocus } from '@/components/meadow/cutin/MeadowFocus';
-import { showtimeOn } from '@/components/showtime/meadowSofa';
+import { SOFA_SOLID, SOFA_SPOT, showtimeOn } from '@/components/showtime/meadowSofa';
 import { samePiece, seatSolid, seatSpotOf, seatTrees, visibleSeats, type SeatSpot } from '@/components/showtime/seat';
 import { hasFresh, itemsFromPosts, type ShowSourceSpec } from '@/lib/showtime/source';
 import { SELF_ID } from '@/lib/showtime/jupiterProvider';
@@ -94,17 +94,33 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   // the tree seats: sit = Showtime with ONLY that sub tree's posts (<= 88 h); none: a calm note instead
   const seatSpots = useMemo(() => seatTrees(st.trees).map(seatSpotOf), [st]);
   // the seats are solid wherever they are drawn (walk round them; only a tap sits)
-  useEffect(() => { st.solids = showtimeOn() ? seatSpots.map(seatSolid) : []; }, [st, seatSpots]);
+  useEffect(() => { st.solids = showtimeOn() ? [...seatSpots.map(seatSolid), SOFA_SOLID] : []; }, [st, seatSpots]);
   const [seatAt, setSeatAt] = useState<null | { spot: SeatSpot; source: ShowSourceSpec }>(null);
   const [seated, setSeated] = useState(false);
   const wantSeat = useRef(false);
   const [seatWipe, setSeatWipe] = useState(0);
   const [seatEmpty, setSeatEmpty] = useState<string | null>(null);
+  /** the sofa by the island's big centre tree (owner 12/20: like My Tree's at home): Showtime with the centre tree's posts */
+  const [onSofa, setOnSofa] = useState(false);
+  const sitSofa = () => {
+    if (wantSeat.current || inside || !showtimeOn()) return;
+    const source: ShowSourceSpec = { kind: 'tree', id: CENTRE, word: sc.island.word, items: itemsFromPosts(sc.byTree.get(CENTRE) ?? [], sc.island.id) };
+    if (showFlags(window.location.search).empty || !hasFresh(source, { dachi: [], oshi: [], oshiTree: [] }, Date.now(), SELF_ID)) {
+      setSeatEmpty(`${sc.island.word}の木は いま ねむっているみたい`);
+      window.setTimeout(() => setSeatEmpty(null), 2600);
+      return;
+    }
+    setOnSofa(true);
+    setSeatAt({ spot: { ...SOFA_SPOT, uid: 0 } as SeatSpot, source });
+    wantSeat.current = true;
+    setSeatWipe((w) => w + 1);
+  };
   const sitTree = (uid: number) => {
     if (wantSeat.current || inside) return;
     const t = st.trees.find((x) => x.uid === uid);
     const sb = sc.subOf(uid);
     if (!t || !sb) return;
+    setOnSofa(false);
     const source: ShowSourceSpec = { kind: 'tree', id: sb.id, word: sb.word, items: itemsFromPosts(sc.byTree.get(sb.id) ?? [], sc.island.id) };
     if (showFlags(window.location.search).empty || !hasFresh(source, { dachi: [], oshi: [], oshiTree: [] }, Date.now(), SELF_ID)) {
       setSeatEmpty(`${sb.word}の木は いま ねむっているみたい`);
@@ -193,6 +209,8 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
     } else if (p?.kind === 'seat') {
       // a real tap on the seat only: the press began on the same seat and never steered
       if (!press.steered && samePiece(view.current?.pick(press.x, press.y), p)) sitTree(p.uid);
+    } else if (p?.kind === 'sofa') {
+      if (!press.steered && samePiece(view.current?.pick(press.x, press.y), p)) sitSofa();
     } else if (p?.kind === 'tree' || p?.kind === 'home') enterDoor(p.kind === 'tree' ? p.uid : 0);
     else view.current?.fx(x, y);
   });
@@ -203,6 +221,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       if (e.key !== 'Enter' || seated || inside) return;
       const near = visibleSeats(seatSpots, st.x, st.z)[0];
       if (near && Math.hypot(near.x - st.x, near.z - st.z) < 3.5) sitTree(near.uid);
+      else if (Math.hypot(st.x - SOFA_SPOT.x, st.z - SOFA_SPOT.z) < 4.5) sitSofa();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -307,8 +326,8 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       <DoorDive run={diveRun} dir={diveDir.current} ready={diveReadyRef.current} focus={() => view.current?.diveAt?.() ?? diveFocus.current} palette={DIVE_PALETTES[currentPlanet().id] ?? DIVE_PALETTES.jupiter} onCovered={() => { view.current?.endDive?.(); setInside(wantIn.current); if (!wantIn.current) (setPanel(null), (returned.current = true)); }} />
       {seated && seatAt && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 31 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
-          <Showtime trees={st.trees} pushed={[]} source={seatAt.source} seat={{ x: seatAt.spot.x, z: seatAt.spot.z, yaw: seatAt.spot.yaw, treeUid: seatAt.spot.uid }}
-            onExit={() => { const sp = seatAt.spot; Object.assign(st, { x: sp.x + Math.sin(sp.yaw) * 2.6, z: sp.z + Math.cos(sp.yaw) * 2.6, vx: 0, vz: 0, face: 0 }); wantSeat.current = false; setSeatWipe((w) => w + 1); }} />
+          <Showtime trees={st.trees} pushed={[]} source={seatAt.source} seat={onSofa ? undefined : { x: seatAt.spot.x, z: seatAt.spot.z, yaw: seatAt.spot.yaw, treeUid: seatAt.spot.uid }}
+            onExit={() => { const sp = seatAt.spot; Object.assign(st, { x: sp.x + Math.sin(sp.yaw) * (onSofa ? 3.4 : 2.6), z: sp.z + Math.cos(sp.yaw) * (onSofa ? 3.4 : 2.6), vx: 0, vz: 0, face: 0 }); wantSeat.current = false; setSeatWipe((w) => w + 1); }} />
         </div>
       )}
       <InkWipe run={seatWipe} onCovered={() => { setSeated(wantSeat.current); if (!wantSeat.current) (setSeatAt(null), (returned.current = true)); }} colors={WIPE_LILAC} />

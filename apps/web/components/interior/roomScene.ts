@@ -15,7 +15,7 @@ import { RICH, daisTex, inkRim, railTex } from './paintBrush';
 import { createSkylight } from './skylight';
 import { cineMs, exitFx } from '@/components/transition/exitFx';
 
-/** ease-out with an overshoot of about (k - 1) / 6 (a sash swinging on its hinge, a latch turning) */
+/** ease-out with an overshoot of about (k - 1) / 6 (a sash swinging on its hinge) */
 const backOut = (x: number, k = 1.4) => 1 + (k + 1) * Math.pow(x - 1, 3) + k * Math.pow(x - 1, 2);
 
 /**
@@ -789,8 +789,8 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     cam.position.set(0, fy + CAM.y - pk * 0.8 + up * 0.25, CAM.z + pk * 1.2);
     cam.lookAt(0, fy + CAM.lookY - pk * 0.6 + up * 1.05, 0);
     if (cine && skyl && EXIT_NEW) {
-      // the exit (?exitfx=new, owner 12/19 "no pop"): glide up to the window and settle in front of it; the latch jiggles and turns; the
-      // sashes swing out on their hinges (ease-out with a small overshoot); flat light shafts fall in and leaves / petals drift in; then a
+      // the exit (?exitfx=new, owner 12/19 "no pop"; 12/20 no latch, open early): glide up to the window; ~0.3 s in, while the camera is
+      // still on its way, the sashes start to swing in on their hinges (a soft start, ease-out with a small overshoot); flat light shafts fall in and leaves / petals drift in; then a
       // gentle push on through the opening, the painted sky filling the view (the DOM daylight wash takes the last fifth)
       const t = Math.min(1, (now - cine.t0) / cine.dur);
       cineT = t;
@@ -801,22 +801,18 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
       const g = sm(t, 0, 0.42);
       const ge = g * g * (3 - 2 * g);
       // the push: slow in, a soft drift through (never a dash)
-      const pp = sm(t, 0.6, 1);
+      const pp = sm(t, 0.52, 1);
       const end = cineV.b.copy(w).addScaledVector(nrm, 0.16);
       cam.position.copy(cine.from).lerp(near, ge).lerp(end, pp * pp * (3 - 2 * pp));
       // a small lift on the way up (an arc, not a straight slide)
       cam.position.y += Math.sin(ge * Math.PI) * 0.35;
       const lk = cineV.c.copy(cine.look0).lerp(w, Math.min(1, ge * 1.15)).lerp(cineV.d.copy(w).addScaledVector(nrm, -4), pp);
       cam.lookAt(lk);
-      // the latch: a little push back, then a quarter turn up with a tiny overshoot
-      const l = sm(t, 0.3, 0.5);
-      skyl.uLatch.value = l < 0.3 ? -0.2 * Math.sin((l / 0.3) * Math.PI) : backOut((l - 0.3) / 0.7, 1.6) * (Math.PI / 2);
-      // the sashes: the unlatch twitch, then the swing
-      const sw = Math.max(0, Math.min(1, (t - 0.5) / 0.28));
-      skyl.uOpen.value = 0.025 * Math.sin(sm(t, 0.44, 0.5) * Math.PI) + (sw > 0 ? backOut(sw, 1.25) : 0);
+      // the sashes: a soft start (no pop) about 0.3 s in, then ease-out with a slight overshoot as the camera arrives
+      skyl.uOpen.value = backOut(sm(t, 0.16, 0.58), 1.25);
       if (skyl.fx) {
-        skyl.fx.uShaft.value = sm(t, 0.52, 0.72);
-        skyl.fx.uLeaf.value = Math.max(0, (t - 0.55) / 0.45);
+        skyl.fx.uShaft.value = sm(t, 0.28, 0.55);
+        skyl.fx.uLeaf.value = Math.max(0, (t - 0.32) / 0.6);
       }
       cineHero = true;
       if (t >= 1 && !cine.fired) {
@@ -850,10 +846,10 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
       const fw = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), upv = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), rt = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
       const p = cam.position.clone().addScaledVector(fw, 2.6).addScaledVector(upv, -0.55).addScaledVector(rt, -0.25);
       if (EXIT_NEW && skyl) {
-        // new: the player waits low on the left while the latch turns and the sashes swing (they stay in view), then flies on ahead
+        // new: the player waits low on the left while the sashes swing (they stay in view), then flies on ahead
         // through the opening, out of sight beyond it, the camera following
         p.copy(cam.position).addScaledVector(fw, 2.4).addScaledVector(upv, -0.95).addScaledVector(rt, -0.5);
-        const go = THREE.MathUtils.smoothstep(cineT, 0.56, 0.86);
+        const go = THREE.MathUtils.smoothstep(cineT, 0.48, 0.8);
         const w = skyl.mesh.position;
         p.lerp(cineV.d.copy(w).addScaledVector(cineV.n.set(0, Math.sin(SKY.tilt), Math.cos(SKY.tilt)), -1.4).add(cineV.c.set(0, 0.2, 0)), go * go);
       }
