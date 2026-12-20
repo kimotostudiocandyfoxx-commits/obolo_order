@@ -1,0 +1,81 @@
+// My Moon plaza concept images (world feel). Gemini (Nano Banana, google:4@1) through Runware only; key from env RUNWARE_API_KEY (GitHub secret), never printed.
+//   node scripts/mooncon/make.mjs <out dir>   env: RUNWARE_API_KEY, M3D_TOOLS (sharp), MAX_YEN (default 40), DRY=1
+import { mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { randomUUID } from 'node:crypto';
+
+const DRY = process.env.DRY === '1';
+const KEY = process.env.RUNWARE_API_KEY;
+if (!KEY && !DRY) throw new Error('RUNWARE_API_KEY is not set');
+const sharp = createRequire(`${process.env.M3D_TOOLS || process.cwd() + '/tools'}/`)('sharp');
+const OUT = process.argv[2];
+mkdirSync(OUT, { recursive: true });
+const CAP = Number(process.env.MAX_YEN || 40);
+const YEN = 155, EST = 6.5; // estimated yen per picture (Nano Banana 1K-class); abort before a call if spent + EST > CAP
+const MODEL = 'google:4@1';
+const W = 1344, H = 768;
+let spent = 0;
+const log = (s) => { appendFileSync(`${OUT}/log.md`, `- ${new Date().toISOString().slice(0, 16)} ${s}\n`); console.log(s); };
+
+const STYLE = 'Painted in the OBOLO storybook look: soft watercolour and gouache, flat colour shapes with dry-brush edges, thin warm brown ink outlines, gentle paper grain, calm and cosy. ' +
+  'Hard rules: NO glow, NO bloom, NO lens flare, NO soft blurry light, NO neon. Light is only crisp flat semi-transparent colour bands with dry-brush edges plus a few tiny flat white brush-dab sparkles. ' +
+  'No text anywhere except the one speech bubble line if asked, no UI, no buttons, no watermark, no emoji, no real people, no ranking.';
+const CENTRE = 'In the middle of the plaza: one BIG crescent-moon-shaped sofa (a thick curved crescent seat, cushioned, big enough for two), with a small round table beside it. ' +
+  'On the table stands a small item box called Bluena (a little blue treasure box with a lid). From the Bluena a mystical flat projector cone rises diagonally up and to the side: a crisp flat semi-transparent pale cyan and lilac colour band shaped like a wide beam, with dry-brush edges, and a framed painting-like picture projected on it. ';
+const PEOPLE = 'In the foreground the player character (a small chibi 4.5-heads-tall figure seen from behind three-quarter, with a hooded red robe) stands next to a small round cream-coloured fluffy companion creature named Bati that walks beside them. ' +
+  'Around the plaza 4 to 5 simplified little 3D-looking friend figures (chibi dolls, 4-5 heads tall, readable cute faces, different hair colours and outfits: yellow raincoat, green dress, orange hoodie, purple cape, teal jacket) float and fly slowly in the air at different distances; the nearer ones are bigger and closer to the viewer, the far ones small. ';
+const JA = 'Above one friend there is a small flat white speech bubble with the Japanese line 「今日の絵見た？」 in simple dark handwriting.';
+const JA2 = 'Above one friend there is a small flat white speech bubble with the Japanese line 「こんばんは」 in simple dark handwriting.';
+const SHOTS = [
+  ['a1', 'Wide view of a lunar dome plaza: white-grey regolith ground with many round craters, a dome-like open structure (a half-sphere white frame with open arches) at the back, black star sky with a pale blue-grey planet horizon. ' + CENTRE + PEOPLE + JA],
+  ['a2', 'Lower camera, closer view of a lunar dome plaza: pale grey regolith, craters and small boulders, an open white dome structure with arches overhead, deep navy sky with tiny stars. ' + CENTRE + PEOPLE + JA2],
+  ['b1', 'A quiet night plaza on the Moon: dark blue-grey ground with soft flat paint patches, very still mood, the Earth visible far away in the sky as a flat painted blue-and-white disc (NO glow around it, no halo). ' + CENTRE + PEOPLE + JA],
+  ['b2', 'A quiet night plaza on the Moon seen from slightly above: indigo sky full of tiny flat star dabs, the Earth small and far away on the horizon as a flat painted disc with no glow, a few low craters. ' + CENTRE + PEOPLE + JA2],
+  ['c1', 'A gentle hilly plaza on the Moon in the friendly look of the planet Jupiter\'s home meadow: rolling soft hills and a few round storybook trees, but recoloured in moon colours (silver-grey, cream, pale lavender, dusty blue, with leaves in sage green-grey). Sky is dusk violet with stars. ' + CENTRE + PEOPLE + JA],
+  ['c2', 'Another view of the same gentle hilly Moon plaza: round trees with silver-green leaves, grassy-looking hills in pale grey-lavender, a winding path, small flat stars. ' + CENTRE + PEOPLE + JA2],
+];
+
+const api = async (body, ms = 240_000) => {
+  const res = await fetch('https://api.runware.ai/v1', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
+  const j = await res.json().catch(() => ({}));
+  if (j.errors?.length && !(j.data ?? []).some((d) => d.imageURL)) throw new Error(`${res.status} ${JSON.stringify(j.errors).slice(0, 400)}`);
+  return j;
+};
+const waitFor = async (taskUUID) => {
+  for (let k = 0; k < 60; k++) {
+    await new Promise((r) => setTimeout(r, 4000));
+    const j = await api([{ taskType: 'getResponse', taskUUID }], 60_000);
+    const d = (j.data ?? []).find((r) => r.taskUUID === taskUUID);
+    if (d?.status === 'error') throw new Error(JSON.stringify(d).slice(0, 300));
+    if (d?.imageURL) return d;
+  }
+  throw new Error('timeout');
+};
+
+const done = [];
+for (const [id, scene] of SHOTS) {
+  if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}), stopping`); break; }
+  try {
+    let buf;
+    if (DRY) buf = await sharp({ create: { width: W, height: H, channels: 3, background: '#445' } }).png().toBuffer();
+    else {
+      const taskUUID = randomUUID();
+      const j = await api([{ taskType: 'imageInference', taskUUID, model: MODEL, positivePrompt: `${scene} ${STYLE}`, width: W, height: H, numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true }]);
+      let d = (j.data ?? []).find((r) => r.taskUUID === taskUUID && r.imageURL);
+      if (!d) d = await waitFor(taskUUID);
+      const yen = (d.cost ?? EST / YEN) * YEN; spent += yen;
+      buf = Buffer.from(await (await fetch(d.imageURL, { signal: AbortSignal.timeout(120_000) })).arrayBuffer());
+      log(`${id}: ok ¥${yen.toFixed(2)} (total ¥${spent.toFixed(1)})`);
+    }
+    let q = 82, out;
+    do { out = await sharp(buf).resize(W, H, { fit: 'inside' }).webp({ quality: q }).toBuffer(); q -= 8; } while (out.length > 290_000 && q > 30);
+    writeFileSync(`${OUT}/${id}.webp`, out); done.push(id);
+  } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 250)}`); }
+}
+if (done.length) {
+  const tw = 448, th = 256;
+  const tiles = await Promise.all(done.map(async (id, i) => ({ input: await sharp(`${OUT}/${id}.webp`).resize(tw, th, { fit: 'cover' }).toBuffer(), left: (i % 3) * tw, top: Math.floor(i / 3) * th })));
+  await sharp({ create: { width: tw * 3, height: th * 2, channels: 3, background: '#fff' } }).composite(tiles).webp({ quality: 80 }).toFile(`${OUT}/sheet.webp`);
+}
+writeFileSync(`${OUT}/spent.json`, JSON.stringify({ yen: +spent.toFixed(2), done }));
+log(`run done: ¥${spent.toFixed(1)}`);
