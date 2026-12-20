@@ -6000,12 +6000,38 @@
    "draft": true,
    "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Seen from directly above: the floor gap between Souta's desk (left) and Yui's desk (right) is EMPTY at the start. Then a school desk with its chair is slammed down forcefully into that gap by the gatling gauntlet coming from the bottom edge: it drops fast, lands with a heavy THUD in the exact middle between the two students, bounces very slightly and settles, a faint puff of dust. Souta and Yui look at the desk as it lands. It ends exactly as the last frame. [Acting] Restrained, realistic reactions: the two students flinch and lean back slightly, eyes wide, never exaggerated; small, fast, believable motion. [Mouths] Everyone keeps their mouths closed. Mikie is only the blazer sleeve, shoulder and the gatling gauntlet (right arm); never her face. [Camera] Locked-off overhead camera with a tiny impact shake at the landing. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes. Exclude cartoonishness, slapstick, screaming, face swaps, changes in clothing, extra people, flicker.",
    "last": "design/mv-art/out/mikiemv/ac/p1-03-desk-top2.jpg"
+  },
+  {
+   "id": "O19c",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw-24-line-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman in the blazer and floral skirt stands completely still like a statue in the exact centre, feet planted, arms hanging, facing the camera calmly: she does NOT walk, step, turn, sway or move at all (only her hair and skirt hem stir a little in the breeze). The two rows of girl dancers on both sides perform a fast, sharp, polished professional music-video choreography in perfect unison: dynamic full-body moves such as pointing arm sweeps, quick step-crosses and slides, body waves, spins, sharp stops and hits on the beat, hair whips, changes of formation and level (dropping low then snapping up), confident performer attitude. Rich, varied, continuous, expertly executed movement like a top K-pop or Broadway dance crew, never simple or repetitive. [Acting] The dancers move with big, fast, precise, professional energy; Mikie in the centre is perfectly motionless. Everyone keeps normal human eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Locked-off camera, no movement. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O20c",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw-22-park-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman in the blazer and floral skirt stands completely still like a statue in the exact centre, feet planted, arms hanging, facing the camera calmly: she does NOT walk, step, turn, sway or move at all (only her hair and skirt hem stir a little in the breeze). The four small children around her (two on each side) perform a lively, tight, professional-level music-video dance in unison on each side: dynamic moves such as quick footwork and hops, arm waves, body rolls, spins, jump-and-land poses, sharp freezes on the beat, bouncing grooves, changes of level, confident performer attitude. Rich, varied, continuous, expertly executed child-dancer choreography, never simple or repetitive; stay cute and wholesome. [Acting] The dancers move with big, fast, precise, professional energy; Mikie in the centre is perfectly motionless. Everyone keeps normal human eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Locked-off camera, no movement. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "D1r",
-  "D1t"
+  "O19c",
+  "O20c"
  ]
 }
