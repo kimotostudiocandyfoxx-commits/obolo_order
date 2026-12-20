@@ -1,0 +1,18 @@
+- 2026-12-20T11:06:52 v2 stage run, model runware:400@6, 512x768, cap ¥4, friends e01, head-crop ref true, key present
+- 2026-12-20T11:06:57 e01-m_a4-c: ok try 1 ¥0.161 4.9 s robe 20->4
+- 2026-12-20T11:06:57 e01-m_a1-c: ok try 1 ¥0.161 5.1 s robe 14->0
+- 2026-12-20T11:06:58 e01-m_a3-c: REJECT try 1: hood up (4316 red px above the face)
+- 2026-12-20T11:06:58 e01-m_a2-c: REJECT try 1: hood up (2369 red px above the face)
+- 2026-12-20T11:07:01 e01-m_a5-c: ok try 1 ¥0.161 3.9 s robe 18->2
+- 2026-12-20T11:07:02 e01-m_a3-c: ok try 2 ¥0.161 4.2 s robe 18->3
+- 2026-12-20T11:07:02 e01-m_a6-c: ok try 1 ¥0.161 4.9 s robe 22->3
+- 2026-12-20T11:07:03 e01-m_a2-c: ok try 2 ¥0.161 4.8 s robe 22->0
+- 2026-12-20T11:07:10 e01-m_b1-c: ok try 1 ¥0.161 8.2 s robe 20->4
+- 2026-12-20T11:07:11 e01-m_b3-c: ok try 1 ¥0.161 8.0 s robe 15->1
+- 2026-12-20T11:07:11 e01-m_b2-c: REJECT try 1: hood up (4149 red px above the face)
+- 2026-12-20T11:07:13 e01-m_b4-c: ok try 1 ¥0.161 10.2 s robe 21->2
+- 2026-12-20T11:07:15 e01-m_b6-c: ok try 1 ¥0.161 4.4 s robe 15->2
+- 2026-12-20T11:07:15 e01-m_b2-c: ok try 2 ¥0.161 4.3 s robe 10->1
+- 2026-12-20T11:07:16 e01-m_b5-c: REJECT try 1: hood up (2941 red px above the face)
+- 2026-12-20T11:07:25 e01-m_b5-c: ok try 2 ¥0.161 8.1 s robe 20->2
+- 2026-12-20T11:07:25 done: ¥2.58 for 16 pictures; tries 16, rejects 4, errors 0, no-flap 0
