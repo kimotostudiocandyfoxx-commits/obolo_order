@@ -1,8 +1,8 @@
 # Moon-core: first design proposal (2026-12-20)
 
-Status: PROPOSAL. Nothing built. Inputs: `INVENTORY.md` (this folder), `design/spec/user-data-model.md` (2026-12-19, owner decisions in its §7),
+Status: PROPOSAL, updated 2026-12-20 with the owner's decisions (`DECISIONS.md`), the Moon screen (`MOON-UI.md`) and chat (§13). Nothing is built, and **nothing is built until the owner signs this design** (DECISIONS #5). Inputs: `INVENTORY.md` (this folder), `design/spec/user-data-model.md` (2026-12-19, owner decisions in its §7),
 `design/spec/visit-plaza.md`, `design/RULEBOOK.md` (R-DATA-15/16/17, R-OPEN-13), `design/DECISIONS-LATEST.md`, `design/pouch/DESIGN.md`.
-Scope: Moon (make, private store) + plaza data + collect + 8-yen buy + payout, wired first for **Jupiter and Mercury only**.
+Scope: Moon (chat, make, Bluena private store) + plaza data (the My~ places) + collect + 8-yen buy + payout, wired first for **Jupiter and Mercury only**. Open decisions: `OPEN-QUESTIONS.md`.
 
 ## 0. Principles
 1. **One source of truth per concept.** One `works` table, one `media` table, one `collects` table, one `ledger`. No copies between stores.
@@ -22,12 +22,12 @@ Ids: UUID. Users keep the old uuid v4. Everything new is **UUIDv7** (time-sortab
 | User | `users` | `id` (= old users.id), `handle`, `display_name`, `birth_year` (int, nullable), `age_band` (generated: `u15`,`15-17`,`18+`; nullable = unknown), `plaza_lock` (`open`\|`friends`), `member_color` (8 ids), `kind` (`member`\|`npc`\|`test`), `status` (`active`\|`deleted`), `current_head_version`, `created_at` | ONE lock for all planets (decision 12/19). `ageClass` is never sent to other clients. |
 | Friendship | `friendships` | `(user_id, friend_id)`, `status` (`requested`\|`mutual`), `created_at` | needed for the relation. M1: read-only mirror filled by a sync job from old `follows`; later the source. Blocks: `blocks (blocker_id, blocked_id)`. |
 | Media | `media` | `id`, `owner_id`, `kind` (`image`\|`audio`\|`video`\|`model`), `mime`, `bytes`, `sha256`, `storage_key`, `state` (`pending`\|`ready`\|`deleted`), `meta` jsonb (w, h, seconds, poster_media_id) | immutable once `ready`. A work refers to media by id only, never a raw URL. |
-| Work | `works` | `id`, `owner_id`, `kind` (8: `art voice song radio book video model3d game`, = web `WorkKind`), `title`, `cover_media_id`, `current_version`, `tags` text[], `category_id`, `state` (`private`\|`published`\|`removed`), `planet` (null when private), `published_at`, `fly_until` (= published_at + 88 h), `pinned` bool, `price_yen` (0 or 8), `check_state` (`unchecked`\|`ok`\|`held`), `created_at`, `deleted_at` | the Moon copy and the planet copy are the SAME row; "飛ばす" = `state=published, planet=x`. `kind` is fixed at creation. Looks/bati/lookup (Moon kinds that are not works) are NOT works: they are `head_assets`/profile, kept in the old system until the owner says. |
-| Work version | `work_versions` | `(work_id, version)`, `media_refs` jsonb `[{role, media_id}]`, `payload` jsonb (lyrics, pages, game entry), `origin` jsonb (thread/talk ids), `created_at` | edit = new version (old ones kept for the Moon's 戻す). `works.current_version` points at one. A buyer buys the work, not a version: they play `current_version`. |
+| Work | `works` | `id`, `owner_id`, `kind` (8: `art voice song radio book video model3d game`, = web `WorkKind`), `title`, `cover_media_id`, `current_version`, `tags` text[], `category_id`, `posted_at` (null = private, in Bluena; set once when posted), `pinned` bool, `price_yen` (0 or 8), `check_state` (`unchecked`\|`ok`\|`held`), `created_at`, `deleted_at` | **ONE row per work, one stable id, never copied** (DECISIONS #1). The planet is NOT stored: it is derived from `kind` (art -> Jupiter, song -> Mercury, voice -> Saturn, video -> Mars, radio -> Venus, book -> Pluto, game -> Neptune, model3d -> Uranus; the table lives in `packages/core-types`, voice->Saturn to be confirmed). "Posting" = setting `posted_at`. The 88 h flying life is computed: flying while `now < posted_at + 88 h`, then the work lives inside its My~ (no field, no cron). Not re-posted after the 88 h: the author makes a new work (DECISIONS #2). Look/bati/lookup Moon kinds are not works. |
+| Work version | `work_versions` | `(work_id, version)`, `media_refs` jsonb `[{role, media_id}]`, `payload` jsonb (lyrics, pages, game entry), `origin` jsonb (thread/talk ids), `created_at` | edit = new version (old ones kept for the Moon's 戻す). `works.current_version` points at one. A buyer buys the work (keyed by `work_id`), not a version: they play `current_version`. Media is stored once; versions only point at it. |
 | Plaza | `plazas` | `(user_id, planet)`, `rings` jsonb `[{id,name,order,workIds}]` (the `rings.v1` shape), `oshi` jsonb (<= 8 `{categoryId, word}`), `form` jsonb, `version` int, `last_visit_at`, `updated_at` | lazy: no row until written; every user has one on every planet (R-DATA-15). Growth stage is computed (`works count`), never stored. |
 | Folder | `folders` | `id`, `user_id`, `planet`, `name`, `order` | max 8 per user per planet; each up to 88 collects (DECISIONS-LATEST §2). |
 | Collect / Kept | `collects` | `(user_id, work_id)`, `planet` (where met), `folder_id` null = 未整理 inbox, `stars` 0-3 (private marker, not a rank), `source` (`plaza`\|`sofa`\|`visit`\|`trip`), `collected_at` | the ONLY keep store. Keeping is final (no undo). Works with `price_yen > 0` are never kept by a tap (purchase instead). |
-| Purchase | `purchases` | `id`, `buyer_id`, `work_id`, `seller_id` (snapshot), `price_yen`, `fee_yen`, `seller_yen`, `status` (`paid`\|`refunded`), `test` bool, `idempotency_key`, `created_at` | UNIQUE `(buyer_id, work_id)`: never bought twice; seller cannot buy own. |
+| Purchase | `purchases` | `id`, `buyer_id`, `work_id` (the only work key), `seller_id` (snapshot), `price_yen`, `fee_yen`, `seller_yen`, `status` (`paid`\|`refunded`), `test` bool, `idempotency_key`, `created_at` | UNIQUE `(buyer_id, work_id)`: never bought twice; seller cannot buy own. |
 | Ledger | `ledger_entries` | `id`, `account_id`, `delta_yen`, `balance_after`, `reason`, `ref_type`, `ref_id`, `idempotency_key` UNIQUE, `seq`, `prev_hash`, `hash`, `created_at` | append-only; port of `mana_ledger` with the hash chain (`S/wallet/mana-chain.ts`) and `assertFlowAllowed`. |
 | Account | `accounts` | `id`, `user_id` null for platform, `type` (`pouch`\|`earnings`\|`platform`\|`payment_clearing`), `balance_yen` CHECK >= 0 (not for clearing), `updated_at` | `pouch` = prepaid balance the buyer spends (spend-only, non-redeemable, never to another user); `earnings` = seller revenue (payable). |
 | Payout | `payouts` | `id`, `user_id`, `amount_yen`, `fee_yen`, `status` (`requested`\|`approved`\|`paid`\|`failed`\|`cancelled`), `period`, `bank_ref`, `created_at`, `paid_at` | M5 only. Created by the user, approved by the operator (admin), paid manually or via provider. |
@@ -35,11 +35,11 @@ Ids: UUID. Users keep the old uuid v4. Everything new is **UUIDv7** (time-sortab
 | Head asset | `head_assets` | `(user_id, version, tier)` tier `R`\|`M`\|`S`\|`card`, `media_id`, `fit` jsonb, `status` | one folder per version (`head/<shard>/<userId>/<v>/<tier>`); pointer `users.current_head_version`; old versions swept by rule 7 days. Output of the existing head3d pipeline; core stores, does not generate (M1). |
 | Event log | `events` | `id`, `at`, `actor_id`, `type`, `ref`, `data` jsonb | audit + observability (see §9); not user data to display. |
 
-Not in core (stay old/frozen): chat, groups, push, billing subscription, story, voices, spells, the 60+ lab tables, continents/trips.
+In core: chat (§13). Not in core (stay old/frozen): push, billing subscription, story, voices, spells, the 60+ lab tables, continents/trips.
 
 Lock / visibility, one rule set (one function `viewerRelation(viewer, owner)` -> `self|dachi|guest|blocked`):
 - Plaza readable if `owner.plaza_lock = open` or relation in (`self`,`dachi`); else `403 {reason:'friends'}`.
-- A work is visible to others only when `state=published`. `private` works (padlock) only to the owner.
+- A work is visible to others only when `posted_at` is set and `deleted_at` is null. Unposted works (drafts, work in progress, things only I see) live in Bluena and are visible only to the owner. A My~ shows posted works only.
 - Under-15 owners: lock forced `friends` (R-DATA-17, legal-review item L1).
 
 ## 2. API surface (REST, JSON, `/v1`)
@@ -51,18 +51,18 @@ Auth: `Authorization: Bearer <old session token>`. Writes accept `Idempotency-Ke
 | plaza get | `GET /v1/plazas/:userId/:planet` | the shape in `user-data-model.md` §4 (`displayName, look{icon,figure,head3d}, stage, memberColor, oshi[], lock, relation, online, form, friends[<=12], feeds`). 403 `friends` when locked. `ageClass` NOT returned. |
 | plaza of a figure (`ofWho`) | gone: figures carry the real `userId`; web `ofWho(who)` becomes `get(userId)`. | |
 | plaza list | `GET /v1/plazas?planet=jupiter&near=me` | friends + suggestions (M1: friends + a few seeded NPC/test users). |
-| plaza works | `GET /v1/plazas/:userId/:planet/works?ring=&cursor=` (inside, max 88) and `GET .../flying` (the 88 h posts) | `flying` = `published` and `now < fly_until`; inside = the rest of published. |
+| plaza works | `GET /v1/plazas/:userId/:planet/works?ring=&cursor=` (inside, max 88) and `GET .../flying` (the 88 h posts) | `flying` = posted and `now < posted_at + 88 h`; inside = the rest of the posted works of the kinds of that planet. |
 | edit own plaza | `PATCH /v1/plazas/me/:planet` `{rings?, oshi?, form?}` + `If-Match: <version>` | optimistic concurrency, 409 on mismatch |
 | lock | `PUT /v1/me/plaza-lock` `{lock:'open'|'friends'}` | one per user |
 | me | `GET /v1/me`, `PATCH /v1/me` (display name, colour, frame shape) | |
 | media upload | `POST /v1/media` -> `{mediaId, uploadUrl}` (presigned R2 PUT), `POST /v1/media/:id/complete` | server checks size, mime, sha256 |
 | work create (Moon) | `POST /v1/works` `{kind, title, versions[0]}` -> private work | called by the Moon create step with a finished job result |
 | work version | `POST /v1/works/:id/versions`, `PUT /v1/works/:id/current` | |
-| work publish ("飛ばす") | `POST /v1/works/:id/publish` `{planet, price?:0|8}` | sets `published_at=now`, `fly_until=+88 h`; runs the check (tags/safety) first; **89th rule**: if the plaza already has 88 published unpinned works on that planet, the oldest unpinned returns to private in the same transaction (`state=private`, event logged) |
-| work recall ("月へもどす") | `POST /v1/works/:id/recall` | back to private; keeps its undo |
-| 88 h expiry | no endpoint, no cron: state is derived (`now < fly_until` = flying, else inside). A nightly job only refreshes caches/counters. | testable with a fake clock |
+| work post ("星へ飛ばす") | `POST /v1/works/:id/post` `{price?:0|8}` | no planet parameter: the planet comes from `kind`. Sets `posted_at=now` once, after the check (tags/safety). A posted work cannot be posted again (DECISIONS #2). Capacity of a My~ inside: 88; see OPEN-QUESTIONS (the old "89th publish returns the oldest" rule conflicts with post-once). |
+| work take back ("月へもどす") | `POST /v1/works/:id/unpost` | hides it from the My~ (keeps `posted_at`, so it cannot be flown again); whether it may come back inside: OPEN-QUESTIONS |
+| 88 h life | no endpoint, no cron: derived from `posted_at` (flying vs inside). | testable with a fake clock |
 | work get/list | `GET /v1/works/:id`, `GET /v1/me/works?state=` | |
-| delete work | `DELETE /v1/works/:id` | soft (`deleted_at`) then purge job removes media after 7 days unless sold (see §7) |
+| delete work | `DELETE /v1/works/:id` | soft (`deleted_at`), media purged after 7 days; for a sold work see §5 (buyers lose the right to view; refund only from the seller's unpaid balance) |
 | collect | `POST /v1/collects` `{workId, source, planet}` (idempotent, 409 `FOR_SALE` when priced); `PATCH /v1/collects/:workId` `{folderId?, stars?}`; `DELETE` (release); `GET /v1/me/collects?folder=&planet=` | creator never sees it |
 | folders | `GET/POST/PATCH/DELETE /v1/me/folders` | max 8 per planet |
 | pouch | `GET /v1/me/pouch` -> `{balanceYen, monthLeftYen?, history[]}` | |
@@ -113,8 +113,9 @@ Rules: key always contains `ownerId`, so deleting a user = list+delete the prefi
 ```
 Rules inherited from `@obolo/ledger` §3.2 (legal architecture, keep): pouch is spend-only and non-redeemable; pouch to another user is forbidden; earnings are the only money that can leave, and only by payout. The pouch is a 自家型前払式支払手段 (the old design's reading; legal review L2).
 - **Fee**: configurable `FEE_BPS`, default 0 (owner 12/13). The inventory's 800 bps (`PLATFORM_FEE_BPS`) is the older economy and is NOT used.
-- **Refund** (recommended policy, owner decides): a purchase can be refunded by the operator within 14 days (no self-service at first): `purchases.status=refunded`, pouch +8, earnings -8 (if earnings were already paid out, the platform absorbs the 8 yen). Card refunds via Stripe are separate and touch the pouch only if the money is unspent.
-- **Hold**: earnings become payable 14 days after the sale (covers refunds/chargebacks); `earnings.available` vs `pending` shown to the seller.
+- **Hold**: earnings become payable 14 days after the sale. Payout is monthly; `earnings.available` (past the hold) vs `pending` (inside the hold) vs `paid out`. The buy screen states: 「作品がある間だけ観られる。作った人が消したら、観られなくなるよ」 (the right to view lasts while the work exists), DECISIONS #3.
+- **Seller leaves / deletes a work that was bought** (owner rule, replaces the earlier "refund from the platform", which risked paying twice): the work is deleted and buyers lose the right to view it. Buyers are refunded to their pouch **only from the seller's not-yet-paid-out balance** (pending + available), newest purchases first, until that balance is used up (`purchases.status=refunded`, pouch +8, earnings -8, same transaction). Amounts already paid out are NOT refunded. Platform pays nothing. Legal-review item L6.
+- **Operator refunds** (mistakes, fraud) within 14 days, manual at first, same ledger entries.
 - **Test mode**: `provider='test'` charges (no card), `test=true` on charge/purchase rows, separate DB `core-test`, a banner in the web, payouts mark `bank_ref='TEST'`. The ledger code path is identical to real mode (only the provider adapter differs). `accounts` of `kind=test` users cannot exist in the real DB.
 - **Invariants checked nightly and in tests**: sum of ledger deltas = account balance; each purchase has exactly 3 balanced entries; no negative pouch; hash chain intact.
 - **Daily buy limit** 88 per user (abuse guard, same as `POUCH_BUYS_PER_DAY`); **trailer** 15 s (`POUCH_TRAILER_SECONDS`) for priced works.
@@ -127,15 +128,15 @@ Rules inherited from `@obolo/ledger` §3.2 (legal architecture, keep): pouch is 
 | L3 | who may buy / sell | `SH/pouch.ts`: buy from 13, sell 13-15 only with guardian; monthly caps 888 / 8,888 yen; R-DATA-17: "same idea" for 8 yen | **real-money buy/sell = 18+ only** at M5 launch (recommendation); test mode has no age gate |
 | L4 | guardian consent method, age verification method | `users.guardian_consent_*`, `pouch_state.guardian_consent_at` (self-declared today) | not built; `birth_year` is self-declared, never trusted for money beyond the rule above |
 | L5 | tax, invoice (インボイス), 源泉, 特商法 page | `/tokushoho` exists for subscriptions | before M5 |
-| L6 | deleting a work that others bought | `user-data-model.md` §7 #1 open | see §7 |
+| L6 | deleting a work that others bought; refunds only from the unpaid balance; the buy-screen wording | owner rule 2026-12-20 (DECISIONS #3); earlier text in `user-data-model.md` §7 #1 was open | implement as stated in §5 and §7; lawyer to confirm before M5 |
 | L7 | personal data of minors (heads/faces) | `user-head-pipeline.md`, privacy docs | viewer-relation check on head endpoints; nothing more |
 
 ## 7. Delete user = delete works
 `DELETE /v1/me` (after a confirm step) runs a registry of per-domain delete handlers (the idea of `user-data-model.md` §3), in this order:
 1. mark `users.status='deleted'` (reads return 404 immediately; old API session refused via its existing `deleted:<id>` flag).
-2. works: for each work, if it has **no purchases** -> hard delete rows + media (prefix delete in R2). If it **has purchases** -> policy P (owner decision, OWNER-JA #3): recommended **P = refund buyers 8 yen to their pouch (reversal entries) and then hard delete**; alternative P' = keep the file for buyers only, author hidden, until legal review says how long.
+2. works: hard delete rows + media (prefix delete in R2). For works that have purchases, run the §5 rule first (refund buyers only from the leaver's unpaid earnings, newest purchases first; no platform money; paid-out amounts are not refunded), then delete.
 3. collects, folders, plaza, friendships, head assets, media: hard delete. Others' collects of the deleted user's works are removed with the works.
-4. money rows (`ledger_entries`, `purchases`, `charges`, `payouts`) are kept for the legal retention period with `user_id` replaced by a tombstone id; unpaid earnings are paid out or forfeited per terms (owner + legal).
+4. money rows (`ledger_entries`, `purchases`, `charges`, `payouts`) are kept for the legal retention period with `user_id` replaced by a tombstone id; what remains of the unpaid earnings after refunds is paid out per terms (owner + legal).
 5. Registry test: a table with a `user_id` column that is not in the registry fails CI.
 
 ## 8. Mapping of `user-data-model.md`
@@ -175,14 +176,66 @@ Flag: `NEXT_PUBLIC_CORE_URL` (empty = mocks, exactly today's behaviour) AND per-
 | M | Goal | Scope | Effort (one engineer + Claude) | Risk | Testable without real money? |
 |---|---|---|---|---|---|
 | **M1** data + plaza read (Jupiter, Mercury) | `apps/core` skeleton, DB, auth bridge, `users`, `friendships` mirror, `works`/`media`/`plazas`/`head_assets` read side, seed 6 test users with real uuids and 12 works each, `GET plazas/*`, works feeds, contract tests, web flag + `corePlazaProvider` + `coreContentProvider` | 8-12 working days | Medium: auth bridge to old API, figure->userId mapping, perf of first plaza paint | Yes, everything (no money) |
-| **M2** Moon create + publish | media upload, `POST works`, versions, publish with the 88 h rule and the 89th rule, recall, check, Moon UI calls core for Jupiter art and Mercury song only; old job services produce files | 8-12 days | Medium-high: connecting old generators (jobs) to core media; two flows for a while | Yes (use generator stubs in CI, real generators in a manual run) |
+| **M2** Moon create + publish | media upload, `POST works`, versions, post (planet from kind, posted once, 88 h derived), take back, check, Moon UI calls core for Jupiter art and Mercury song only; old job services produce files | 8-12 days | Medium-high: connecting old generators (jobs) to core media; two flows for a while | Yes (use generator stubs in CI, real generators in a manual run) |
+| **MC** chat (see §13) | 1-1 + group + Bati chat storage, unread, history list, Moon friend ring data, port of the voice/work message kinds | 12-18 days | High: real-time, moderation, a big old surface to port; start after M1, parallel to M2/M3 | Yes (no money) |
 | **M3** collect + kept | `collects`, `folders`, rings write, localStorage upload-once, Bluena inbox on server, internal keep counts for oshi 44 | 5-7 days | Low-medium: migration of browser data, idempotency | Yes |
 | **M4** buy + payout in test mode | accounts, ledger (port), `charges` with the `test` provider, purchase transaction, owned, private sales page, payout request/approve (manual, `TEST`), invariants job, reconciliation | 10-14 days | High (money correctness) but contained by invariants and the test env | **Yes: entire flow with fake money**; Stripe test keys optional for the charge webhook path |
 | **M5** real money | Stripe live for charge, bank payout process, 18+ gate, terms/特商法/インボイス, refund policy live, legal sign-off L1-L7, staged rollout (10 users) | 10 days + legal lead time (weeks) | Highest: legal, tax, support | No: needs a real card and real bank transfer by design; use ¥8 purchases between your own accounts first |
 
-Order dependency: M1 -> M2 -> M3 can overlap (M3 needs works); M4 needs M2; M5 needs M4 + legal. Nothing in M1-M4 touches the old API or the old DB except the read-only auth call. Exit criteria per milestone: contract tests green against mock and core, no console errors in the lab flows on iPad, rollback = flag off.
+Order dependency: M1 -> M2 -> M3 and MC (after M1) can overlap (M3 needs works); M4 needs M2; M5 needs M4 + legal. Nothing in M1-M4 touches the old API or the old DB except the read-only auth call. Exit criteria per milestone: contract tests green against mock and core, no console errors in the lab flows on iPad, rollback = flag off.
 
 ## 12. Open technical points for the owner's later answer
 1. Whether Moon creation (AI making) costs balance in core (today "mana" costs): recommendation = free in M1-M4 (generators keep charging the old mana), unify at M5.
 2. When to move login/subscription into core (recommendation: after M5, not before).
 3. NPC/test users: who writes them (recommendation: seeded by script, labelled `kind=test|npc`).
+
+## 13. Chat (the Moon's main feature)
+
+UI in `MOON-UI.md`. This section is the server side. Today's chat is split: 1-1 and groups on `dachi_messages` (voice-centred: a recorded voice cleaned on the device with the transcript as caption, or a work card, or words, or a 📎 file), an older `dm_messages` (text / voice), Bati chat on `bati_rooms` + `bati_talk_messages` (kept 88 days, purge in `S/moon/talks-purge.service.ts`), plus `buddy_*`, `call_sessions`, `deliveries`, story characters as members. Calls and Earth comms (`docs/earth-comms.md`, Firebase on the web) are separate.
+
+### 13.1 What from the old chat is ported or rewritten
+| Old part | Where | Decision |
+|---|---|---|
+| Group rules: max 8 members, name <= 20, admin = maker, invite own ダチ, leave, last one leaves = gone, blocked people never seen | `SH/dachiGroup.ts` (`GROUP_MAX_MEMBERS`, `GROUP_NAME_MAX`) | PORT the rules (copy constants and tests into `core-types`) |
+| History order: newest first, pages of 20 (`DACHI_HISTORY_PAGE`, `historyOrder`, `historyPage`) | `SH/dachiVoice.ts` | PORT (pure, tested) |
+| Per-member read marker for groups (`dachi_group_members.read_at`), 1-1 `read_at` per message | schema | REWRITE as one `read_state` per (user, thread): simpler unread counts |
+| Message kinds voice / work / words / file | `dachi_messages.kind`, `work_json` | PORT kinds `text`, `voice`, `work` (a work reference = `work_id`, not a JSON copy), `image`; `file` later |
+| Voice message pipeline (device-side cleaning, transcription caption) | `W/lib/dachi/voiceSend.ts`, `cleanTake.ts`, `S/dachi/voice-draft.service.ts` | KEEP as a client feature; core only stores audio media + caption |
+| Reactions, kept (marks) | `talk-reactions.ts`, `kept.ts` | LATER (not in MC) |
+| Story characters as members (kimorin/mikie/misako), `character`, `lineId` | `dachi_messages.character`, `S/dachi/*` | NOT ported (story, frozen) |
+| `dm_messages` (older 1-1) | schema | FREEZE (two 1-1 stores exist today; the core has one) |
+| Bati chat store + 88-day retention | `bati_rooms`, `bati_talk_messages` | REWRITE as thread type `bati` in the same tables; Bati's brain (`S/buddy`, `@obolo/ai`) stays a black box called by the Moon screen; the draft work it makes goes into core `works` unposted |
+| Voices / cute voice / tune | `S/dachi/*voice*` | FREEZE |
+| Block / report | `user_blocks`, `user_reports` | PORT as core `blocks` (already in §1) + `reports` |
+
+### 13.2 Data model
+| Table | Fields | Notes |
+|---|---|---|
+| `threads` | `id`, `type` (`dm`\|`group`\|`bati`), `name` (group), `created_by`, `last_message_at`, `last_message_id`, `deleted_at` | `dm` thread is unique per user pair (`pair_key = min(a,b):max(a,b)` UNIQUE); `bati` thread one per (user, `topic`) |
+| `thread_members` | `(thread_id, user_id)`, `role` (`member`\|`admin`), `muted`, `joined_at`, `left_at`, `last_read_message_id`, `unread_count` (denormalised, updated in the send transaction) | unread = a counter per member; the Moon badge sums it |
+| `messages` | `id` (UUIDv7: orders itself), `thread_id`, `sender_id` (null for Bati), `kind` (`text`\|`voice`\|`image`\|`work`\|`system`), `text`, `media_id`, `seconds`, `work_id`, `mood` (for the chat effect), `created_at`, `deleted_at` | sender cannot edit; delete = tombstone |
+| `reports` | `id`, `reporter_id`, `message_id`/`user_id`, `reason`, `state` | feeds the operator list (port `S/admin/reports.controller.ts`) |
+
+Friend ring on the Moon (`MOON-UI.md`) needs, per friend, `last_message_at` and `unread_count` of the dm thread: one query joining `friendships` and `thread_members` (index `(user_id, last_message_at DESC)`).
+
+### 13.3 API
+| Need | Endpoint |
+|---|---|
+| friends ring | `GET /v1/me/moon/friends?cursor=&limit=12` -> `[{userId, displayName, chibi, lastChatAt, band:'near'\|'mid'\|'far', unread}]`, nearest first, cursor streams more as the player walks out |
+| history list | `GET /v1/me/threads?q=&unread=1&cursor=` (search by name and by message text for the user's own threads; group chats flagged `type=group` with up to 5 member heads) |
+| open a thread | `POST /v1/threads/dm` `{friendId}` (get-or-create), `GET /v1/threads/:id/messages?before=&limit=30` (newest first; the client resumes at `last_read_message_id`) |
+| send | `POST /v1/threads/:id/messages` (Idempotency-Key; text/voice/image/work) |
+| read | `POST /v1/threads/:id/read` `{upToMessageId}` |
+| groups | `POST /v1/threads/group`, `PATCH /v1/threads/:id`, `POST/DELETE /v1/threads/:id/members`, `PUT /v1/threads/:id/mute` |
+| live | `GET /v1/stream` (Server-Sent Events: new message, unread change, typing) with a polling fallback `GET /v1/me/threads/changes?since=`; WebSocket only if SSE proves insufficient |
+| moderation | `POST /v1/reports`, blocks via the `blocks` endpoints; a blocked pair sees no messages of each other (rule from `dachiGroup.ts`) |
+| Bati | `POST /v1/threads/bati/messages` is a thin call into the existing Bati service; its reply is stored as a `messages` row (sender null) |
+
+### 13.4 Retention, privacy, safety (decisions in OPEN-QUESTIONS)
+Recommended: 1-1 and group messages kept 400 days then purged (same job pattern as the Bati 88-day purge); Bati chat kept 88 days (existing rule, `docs/privacy/room-bookmarks.md`); deleting the account deletes the user's messages (tombstone text for the other side's context is not kept; groups show 「いなくなったダチ」). Message text is not read by operators except through reports. Images in chat go through the same media check as works. Chat is only between mutual ダチ and group members (no strangers), which keeps the moderation load small; under-15 rules (L1) apply to who may be added.
+
+### 13.5 Cost and risk
+- Storage and DB cost are small (text rows). Voice and image media dominate: use the media quota and 24 h upload cleanup.
+- Real-time: SSE on Cloud Run needs `min-instances >= 1` and request timeouts raised to 3600 s; or polling every 5-10 s while a chat is open (cheaper, good enough for the first release). Recommendation: polling first, SSE in a later step.
+- Risks: porting message kinds without losing the voice-clean pipeline; unread counters drifting (mitigated by recompute-on-open and a nightly check); moderation of images and text (reports + blocks + operator list before launch); two chat stores running in parallel during migration (old chat frozen read-only, new threads start empty: no data migration, DECISIONS in OPEN-QUESTIONS).
+- Effort: 12-18 days (milestone MC above), about half of it the Moon UI wiring.
