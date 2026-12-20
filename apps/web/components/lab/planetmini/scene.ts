@@ -674,8 +674,14 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     }
     let cheekS = 0, cheek = 0;
     for (let s = 0; s < Math.floor(N * 0.7); s++) { const w = sk[s][1] - sk[s][0]; if (w > cheek) { cheek = w; cheekS = s; } }
-    let neckS = 1, wmin = 9;
-    for (let s = 0; s < cheekS; s++) { const w = sk[s][1] - sk[s][0]; if (w > 0 && w < wmin) { wmin = w; neckS = s; } }
+    // never above the mouth when the eyes are known (R132 hero p2: the slice finder took a slice at the eyes' level, 0.39, for its
+    // neck, and the skin cut under it took the whole lower face away: the hair's inside showed through)
+    const eyeM = (await headMeta)[m.id] ?? extraMeta[m.id];
+    let mouthBefore = 0;
+    if (eyeM && !eyeM.flag && sample) { const uvA = geo.attributes.uv; let zMax = -9; for (let i = 0; i < pos.count; i++) zMax = Math.max(zMax, pos.getZ(i)); for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (y < eyeM.eyeY - 1.0 * eyeM.eyeFrac || y > eyeM.eyeY - 0.6 * eyeM.eyeFrac || pos.getZ(i) < zMax - 0.25) continue; if (isSkinN(sample(uvA.getX(i), uvA.getY(i)))) mouthBefore++; } }
+    const sMax = eyeM && !eyeM.flag ? Math.floor((eyeM.eyeY - 0.9 * eyeM.eyeFrac) * N) : cheekS;
+    let neckS = eyeM && !eyeM.flag ? Math.max(1, Math.floor((eyeM.eyeY - 1.4 * eyeM.eyeFrac) * N)) : 1, wmin = 9;
+    for (let s = 0; s < Math.min(cheekS, sMax); s++) { const w = sk[s][1] - sk[s][0]; if (w > 0 && w < wmin) { wmin = w; neckS = s; } }
     // the neck line: the R head's (a smaller tier), else the one measured by the job and stored with the head (meta.neckY,
     // scripts/head3d/neck.mjs: from the eye line, e2e 2026-12-19 — the skin-slice finder floated hijab / locs / ponytail
     // heads), else the narrowest skin slice below the cheeks (the lab's sample heads)
@@ -758,7 +764,13 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       seat = { x: st.x, y: st.y, z: st.z };
       // the cut's level: the skin chin, never a beard's bottom (round 5, e08: cut under its beard, the head's own thick neck stayed
       // behind it): no lower than CHIN_IO[1] interoculars under the eyes, as the seat's chin point
-      const jawCut = byEye && hm.eye ? Math.max(hm.jawY, hm.eye.y - CHIN_IO[1] * hm.eye.frac) : hm.jawY;
+      // a jaw the profile did not find, or one the eye-line clamp held at its HIGH end (the mouth), is not trusted: the cut then goes
+      // at the lowest plausible chin (CHIN_IO[1] interoculars under the eyes). R132 hero (p2, an old lab head with no clear jaw
+      // step): its cut went through the mouth, the hair's inside showed where the lower face had been
+      const jawLow = hm.eye ? hm.eye.y - CHIN_IO[1] * hm.eye.frac : hm.jawY;
+      const jawTrusted = hm.jawFound && !(hm.jawClamped && hm.eye && hm.jawY >= hm.eye.y - CHIN_IO[0] * hm.eye.frac - 1e-6);
+      const jawCut = byEye && hm.eye ? (jawTrusted ? Math.max(hm.jawY, jawLow) : jawLow) : hm.jawY;
+      info[`head_${m.id}_jawTrusted`] = jawTrusted ? 1 : 0;
       neckTrim = { y0: jawCut, cut: st.cutY, cx: st.neckAxis.x, cz: st.neckAxis.z, r: st.neckRMax, ...(byEye ? { plane: { zF: hm.face.front, drop: S.seatTry?.drop ?? NO_NECK.drop, slope: S.seatTry?.slope ?? NO_NECK.slope } } : {}) };
       const q = seatQa(st);
       info[`head_${m.id}_seat`] = JSON.stringify({ clamp: hm.jawClamped, push: +st.world.rimPush.toFixed(4), face: +st.world.faceOverChest.toFixed(4), chin: +st.world.chinGap.toFixed(4), neck: +st.world.neckFrac.toFixed(3), rim: +st.world.rimClear.toFixed(4), jaw: hm.jawFound, eyeH: +st.world.eyeH.toFixed(4), plane: +st.world.plane.toFixed(4), cranium: +st.world.cranium.toFixed(4), ears: !!hm.eye?.earsFound, raise: +st.world.chinRaise.toFixed(4), qa: q.fails.join('; ') || 'ok' });
@@ -854,6 +866,18 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       }
       pa.needsUpdate = true;
       if (sample) { const uvB = geo.attributes.uv as THREE.BufferAttribute; let su = 0.5, sv = 0.5, best = 1e9; for (let i = 0; i < pa.count; i++) { const col = sample(uvB.getX(i), uvB.getY(i)); if (!isSkinM(col)) continue; const dd = Math.abs(pa.getY(i) - nt.y0); if (dd < best) { best = dd; su = uvB.getX(i); sv = uvB.getY(i); } } capHoles(geo, su, sv, -0.002, nt.r * 2); }
+    }
+    // QA (R132 hero fix): how much of the MOUTH band (0.6-1.0 interoculars under the eyes, the front half) is still there after the
+    // head's processing; the hero check (scripts/head3d/hero-check.mjs) fails under 0.9. A cut through the face shows here first.
+    if (eyeM && !eyeM.flag && sample) {
+      const band = (g: THREE.BufferGeometry) => {
+        const P = g.attributes.position as THREE.BufferAttribute, U = g.attributes.uv as THREE.BufferAttribute, ix = g.index ? (g.index.array as ArrayLike<number>) : null;
+        const used = new Uint8Array(P.count); if (ix) for (let t = 0; t < ix.length; t++) used[ix[t]] = 1; else used.fill(1);
+        let zMax = -9; for (let i = 0; i < P.count; i++) if (used[i]) zMax = Math.max(zMax, P.getZ(i));
+        let n = 0; for (let i = 0; i < P.count; i++) { if (!used[i]) continue; const y = P.getY(i); if (y < eyeM.eyeY - 1.0 * eyeM.eyeFrac || y > eyeM.eyeY - 0.6 * eyeM.eyeFrac || P.getZ(i) < zMax - 0.25) continue; if (isSkinN(sample(U.getX(i), U.getY(i)))) n++; }
+        return n;
+      };
+      info[`head_${m.id}_mouthKept`] = mouthBefore > 0 ? +(band(geo) / mouthBefore).toFixed(3) : 1;
     }
     geo.translate(-seat.x, -seat.y, -seat.z);
     geo.scale(k, k, k);

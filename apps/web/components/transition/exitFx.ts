@@ -1,5 +1,5 @@
 /**
- * The skylight (top-floor window) exit's look: ?exitfx=new (default: the repainted window, the latch + hinged swing + drift, the plaza
+ * The skylight (top-floor window) exit's look: ?exitfx=new (default: the repainted window, the hinged swing (no latch) + drift, the plaza
  * camera coming down from the crown with paper strokes at the edges, components/transition/WindowHandoff) | old (the 1.45 s glide and the
  * full ink wipe). Owner 12/19.
  */
@@ -9,7 +9,7 @@ export const exitFx = (): ExitFx => (typeof window === 'undefined' ? 'new' : exi
 /** the room cinematic's length (lab ?cinems= stretches it for frame captures) */
 export const cineMs = (): number => {
   const q = typeof window === 'undefined' ? null : Number(new URLSearchParams(window.location.search).get('cinems'));
-  return q || (exitFx() === 'new' ? 2150 : 1450);
+  return q || (exitFx() === 'new' ? 1900 : 1450);
 };
 /** the daylight the window exit ends on (the rooms' DOM wash) and the plaza hand-off starts from: the same paint, so the cut is invisible */
 export const DAY_WASH = 'linear-gradient(180deg,#8fc3f2 0%,#cfe2f6 55%,#fde6c8 100%)';
