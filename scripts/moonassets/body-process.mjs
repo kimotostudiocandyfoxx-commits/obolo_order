@@ -1,6 +1,6 @@
 // Raw Tripo body GLB -> the Moon friend body GLB: weld, decimate to a triangle target, texture <= 512 px, turn the front to +z,
 // scale to a height, put the neck at the origin's x/z and the top of the collar at y = --top (figure units, 1 = the figure height; the head is added by the kit).
-//   node scripts/moonassets/body-process.mjs raw.glb out.glb --tris 950 --height 0.2 --top 0.318 [--tex 512] [--yaw -90] [--cx 0 --cz 0]   env: M3D_TOOLS
+//   node scripts/moonassets/body-process.mjs raw.glb out.glb --tris 950 --height 0.2 --top 0.318 [--tex 512] [--wxz 1] [--yaw -90] [--cx 0 --cz 0]   env: M3D_TOOLS
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { statSync } from 'node:fs';
@@ -13,6 +13,7 @@ const sharp = req('sharp');
 const [inp, out, ...rest] = process.argv.slice(2);
 const arg = (k, d) => (rest.includes(`--${k}`) ? Number(rest[rest.indexOf(`--${k}`) + 1]) : d);
 const TRIS = arg('tris', 950), HEIGHT = arg('height', 0.2), TOP = arg('top', 0.318), TEX = arg('tex', 512), YAW = arg('yaw', -90) * Math.PI / 180;
+const WXZ = arg('wxz', 1);
 const CX = arg('cx', null), CZ = arg('cz', null);
 await MeshoptSimplifier.ready; await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
@@ -37,7 +38,7 @@ const k = HEIGHT / (b.max[1] - b.min[1]);
 let sx = 0, sz = 0, n = 0;
 for (const prim of prims) { const pos = prim.getAttribute('POSITION'); const a = [0, 0, 0]; for (let i = 0; i < pos.getCount(); i++) { pos.getElement(i, a); if (a[1] > b.max[1] - 0.06 * (b.max[1] - b.min[1])) (sx += a[0], sz += a[2], n++); } }
 const cx = CX ?? sx / n, cz = CZ ?? sz / n;
-for (const prim of prims) { const pos = prim.getAttribute('POSITION'); const a = [0, 0, 0]; for (let i = 0; i < pos.getCount(); i++) { pos.getElement(i, a); pos.setElement(i, [(a[0] - cx) * k, (a[1] - b.max[1]) * k + TOP, (a[2] - cz) * k]); } }
+for (const prim of prims) { const pos = prim.getAttribute('POSITION'); const a = [0, 0, 0]; for (let i = 0; i < pos.getCount(); i++) { pos.getElement(i, a); pos.setElement(i, [(a[0] - cx) * k * WXZ, (a[1] - b.max[1]) * k + TOP, (a[2] - cz) * k * WXZ]); } }
 await doc.transform(textureCompress({ encoder: sharp, targetFormat: 'jpeg', resize: [TEX, TEX], quality: 80 }));
 for (const m of doc.getRoot().listMaterials()) { m.setRoughnessFactor(1); m.setMetallicFactor(0); }
 await io.write(out, doc);

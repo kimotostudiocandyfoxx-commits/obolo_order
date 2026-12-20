@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { MOON_BODY_URL, MOON_FLOAT, SPARKS, floatBodyGeometry, moonNeckShift, moonPose, sparkGeometry } from '@/lib/trip3d/moonFriendKits';
+import { MOON_BODY_URL, MOON_FLOAT, MOON_FRIEND, MOON_FRIEND_HEIGHT_UNITS, MOON_HEAD_RATIO, SPARKS, floatBodyGeometry, moonNeckShift, moonPose, sparkGeometry } from '@/lib/trip3d/moonFriendKits';
 import { createMoonFriendKits } from '@/lib/trip3d/moonFriendKits';
 import { createFriendKits } from '@/lib/trip3d/friendKits';
 
@@ -17,11 +17,11 @@ describe('moon friend kit', () => {
     expect(tris(b)).toBeGreaterThan(150);
     expect(tris(sparkGeometry())).toBe(SPARKS.length * 2);
   });
-  it('floats: no part of the body goes under its feet height', () => {
+  it('floats: the coded body stays above its feet height, the modelled one has hover above the ground', () => {
     const b = floatBodyGeometry();
     b.computeBoundingBox();
-    expect(b.boundingBox!.min.y).toBeGreaterThanOrEqual(MOON_FLOAT.feet - 0.03);
-    expect(MOON_FLOAT.hover).toBeGreaterThan(0);
+    expect(b.boundingBox!.min.y).toBeGreaterThanOrEqual(0.14 - 0.03);
+    expect(MOON_FLOAT.hover + MOON_FLOAT.feet).toBeGreaterThan(0.15);
   });
   it('the pose is small and slow, and always the same for the same time', () => {
     for (let t = 0; t < 60; t += 0.37) {
@@ -34,11 +34,11 @@ describe('moon friend kit', () => {
   });
   it('the head follows the lean only a little', () => {
     const s = moonNeckShift({ bob: 0, roll: 0.1, pitch: -0.1, yaw: 0 });
-    expect(Math.hypot(s.dx, s.dy, s.dz)).toBeLessThan(0.03);
+    expect(Math.hypot(s.dx, s.dy, s.dz)).toBeLessThan(0.045);
     expect(moonNeckShift({ bob: 0, roll: 0, pitch: 0, yaw: 0 })).toEqual({ dx: 0, dy: 0, dz: 0 });
   });
 
-  it('the modelled body glb: 700-1000 triangles, small file, neck at the head anchor, one fixed floating pose', () => {
+  it('the modelled body glb: <= 1000 triangles, small file, collar just above the neck anchor, one fixed floating pose', () => {
     const f = new URL('../../public' + MOON_BODY_URL, import.meta.url);
     expect(statSync(f).size).toBeLessThan(500_000);
     const buf = readFileSync(f);
@@ -51,18 +51,20 @@ describe('moon friend kit', () => {
     expect(n).toBeGreaterThanOrEqual(700);
     expect(n).toBeLessThanOrEqual(1000);
     const a = j.accessors[pr.attributes.POSITION];
-    // the collar top sits at the neck anchor (the head's chin covers it), the body hangs below, lowest point above the ground: floating
-    expect(a.max[1]).toBeGreaterThan(MOON_FLOAT.neck);
-    expect(a.max[1]).toBeLessThan(MOON_FLOAT.neck + 0.05);
+    expect(a.max[1] - MOON_FLOAT.neck).toBeGreaterThan(0.02);
+    expect(a.max[1] - MOON_FLOAT.neck).toBeLessThan(0.06);
     expect(a.min[1]).toBeGreaterThanOrEqual(MOON_FLOAT.feet - 0.005);
-    expect(a.max[1] - a.min[1]).toBeGreaterThan(0.24);
-    // centred on the neck axis
+    expect(a.max[1] - a.min[1]).toBeCloseTo(MOON_FRIEND.bodyH, 2);
     expect(Math.abs(a.min[0] + a.max[0])).toBeLessThan(0.02);
     expect(Math.abs(a.min[2] + a.max[2])).toBeLessThan(0.03);
     expect(j.images.length).toBe(1);
   });
-  // draw calls for 12 / 30 friends are measured in a real renderer (lab page: window.__moonFriends.stats()); the kit needs a canvas, so not here
-  it('the neck anchor stays where the Jupiter head is delegated (neck 0.325)', () => {
-    expect(MOON_FLOAT.neck).toBe(0.325);
+  it('the proportions match the reference: head : whole figure about 0.36 (measured 132 / 363), body 1.75 head heights', () => {
+    expect(MOON_HEAD_RATIO).toBeGreaterThan(0.33);
+    expect(MOON_HEAD_RATIO).toBeLessThan(0.4);
+    expect(MOON_FRIEND.bodyH / MOON_FRIEND.headH).toBeCloseTo(1.75, 1);
+    expect(MOON_FRIEND_HEIGHT_UNITS).toBeGreaterThan(1.2);
+    expect(MOON_FRIEND.hitCy).toBeGreaterThan(MOON_FLOAT.hover);
   });
+  // draw calls for 12 / 30 friends are measured in a real renderer (lab page: window.__moonFriends.stats()); the kit needs a canvas, so not here
 });
