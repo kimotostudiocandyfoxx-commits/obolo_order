@@ -83554,10 +83554,69 @@
     "design/mv-art/out/mikiemv/look/cs-yui.jpg"
    ],
    "prompt": "Use the FIRST reference image as the exact composition, characters, lighting and brushwork. Repaint it with ONE change: Yui sits on the booth sofa shown in the SECOND reference image: the same teal/blue-green padded vinyl sofa with a tall smooth rounded backrest. Copy its color, material and shape exactly (not brown leather, not tufted, not a wooden chair); the sofa back is visible behind and beside her shoulders. Use the second reference ONLY for the sofa; do not copy its people, notebook or objects. Nothing else changes: same table and drink, Mikie's blurred hair and shoulder in the foreground right with her gatling and J-hook on the table, golden window light. Heads fully inside the frame, restrained acting, mouths closed. No angels, no cherubs, no clouds, no ceiling painting, no text, no added people or objects."
+  },
+  {
+   "id": "mikiemv/ac/raw/p1-03-desk-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/hw-p1-03-gap-g3.jpg",
+    "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+    "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+    "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+    "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the style and scene anchor: copy its rich painterly oil/gouache feature-film rendering, brush strokes, warm golden window light with volumetric shafts, depth of field and production quality exactly (NOT flat cartoon anime). Same classroom, same SOUTA (messy black hair, navy blazer, white shirt, red tie) and same YUI (brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) from the model sheets; windows on the students' left; 6 columns of wooden desks. Restrained realistic acting: startled, wide-eyed but small, no exaggerated cartoon reactions, mouths closed or barely parted. Mikie's RIGHT arm is the big gunmetal multi-barrel gatling gauntlet with two small soy-sauce tanks; she is seen only as her navy blazer sleeve, shoulder and wavy black hair, never her face. A school desk with a chair has just been slammed down onto the bare floor in the empty gap between Souta's desk (left) and Yui's desk (right), with a puff of dust, a few splinters and flying paper. Natural proportions, not stretched. Heads never cropped. No angels, no clouds, no text, no letters, no logos, no added people. SHOT: low-angle cinematic medium-wide from the front of the classroom. The gatling arm comes in from the LOWER-RIGHT foreground corner of the frame, the gatling barrels pressed down onto the desk top in the gap, her sleeve and shoulder big and dark and blurred at the frame edge. Souta at left and Yui at right lean away slightly, rim-lit, the class behind them."
+  },
+  {
+   "id": "mikiemv/ac/raw/p1-03-desk-l",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/hw-p1-03-gap-g3.jpg",
+    "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+    "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+    "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+    "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the style and scene anchor: copy its rich painterly oil/gouache feature-film rendering, brush strokes, warm golden window light with volumetric shafts, depth of field and production quality exactly (NOT flat cartoon anime). Same classroom, same SOUTA (messy black hair, navy blazer, white shirt, red tie) and same YUI (brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) from the model sheets; windows on the students' left; 6 columns of wooden desks. Restrained realistic acting: startled, wide-eyed but small, no exaggerated cartoon reactions, mouths closed or barely parted. Mikie's RIGHT arm is the big gunmetal multi-barrel gatling gauntlet with two small soy-sauce tanks; she is seen only as her navy blazer sleeve, shoulder and wavy black hair, never her face. A school desk with a chair has just been slammed down onto the bare floor in the empty gap between Souta's desk (left) and Yui's desk (right), with a puff of dust, a few splinters and flying paper. Natural proportions, not stretched. Heads never cropped. No angels, no clouds, no text, no letters, no logos, no added people. SHOT: low-angle cinematic medium-wide from the front of the classroom. The gatling arm comes in from the LOWER-LEFT foreground corner of the frame, the gatling barrels pressed down onto the desk top in the gap, her sleeve and shoulder big and dark and blurred at the frame edge. Souta at left and Yui at right lean away slightly, rim-lit, the class behind them."
+  },
+  {
+   "id": "mikiemv/ac/raw/p1-03-desk-top",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/hw-p1-03-gap-g3.jpg",
+    "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+    "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+    "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+    "design/mv-art/out/mikiemv/look/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the style and scene anchor: copy its rich painterly oil/gouache feature-film rendering, brush strokes, warm golden window light with volumetric shafts, depth of field and production quality exactly (NOT flat cartoon anime). Same classroom, same SOUTA (messy black hair, navy blazer, white shirt, red tie) and same YUI (brown ponytail, navy blazer, beige cardigan, white shirt, red ribbon) from the model sheets; windows on the students' left; 6 columns of wooden desks. Restrained realistic acting: startled, wide-eyed but small, no exaggerated cartoon reactions, mouths closed or barely parted. Mikie's RIGHT arm is the big gunmetal multi-barrel gatling gauntlet with two small soy-sauce tanks; she is seen only as her navy blazer sleeve, shoulder and wavy black hair, never her face. A school desk with a chair has just been slammed down onto the bare floor in the empty gap between Souta's desk (left) and Yui's desk (right), with a puff of dust, a few splinters and flying paper. Natural proportions, not stretched. Heads never cropped. No angels, no clouds, no text, no letters, no logos, no added people. SHOT: a straight-down overhead bird's-eye view from the ceiling, looking directly down at the floor. Souta's desk and chair at the left and Yui's desk and chair at the right, each student seen from above (hair, shoulders and hands on the desk; face turned up in surprise, heads fully inside the frame), the rows of desks around them, and the new desk landing between them in the gap with a ring of dust and flying paper. Mikie's gatling arm and blazer sleeve enter from the bottom edge and hold the desk down. Wood floor with window light stripes falling across it."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/c6-hw-c3"
+  "mikiemv/ac/raw/p1-03-desk-r",
+  "mikiemv/ac/raw/p1-03-desk-l",
+  "mikiemv/ac/raw/p1-03-desk-top"
  ]
 }
