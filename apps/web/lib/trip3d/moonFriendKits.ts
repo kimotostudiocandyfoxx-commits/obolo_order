@@ -247,7 +247,7 @@ export function skinMaskOf(geo: THREE.BufferGeometry, map: THREE.Texture | null)
 // the kit
 // ---------------------------------------------------------------------------------------------------------------------------------
 /** a member's skin from the front of the head texture (median texel at cheek height), as Jupiter's kit does; null when it cannot be read */
-function skinOf(hp: HeadPart): THREE.Color | null {
+export function skinOf(hp: HeadPart): THREE.Color | null {
   const img = hp.map?.image as (CanvasImageSource & { width: number; height: number }) | undefined;
   const uv = hp.geo.attributes.uv as THREE.BufferAttribute | undefined;
   if (!img || !uv || !img.width || typeof document === 'undefined') return null;
@@ -292,7 +292,7 @@ export function chinOf(geo: THREE.BufferGeometry): number {
 /** the chin height (head units) the body's collar was fitted to */
 export const MOON_CHIN = 0.12;
 
-const SKIN_DEFAULT = '#f2c9a5';
+export const SKIN_DEFAULT = '#f2c9a5';
 const TRIM = new THREE.Color('#f7ead6');
 const BOOT = new THREE.Color('#5a4440');
 const SPARK_WHITE = new THREE.Color('#ffffff');
