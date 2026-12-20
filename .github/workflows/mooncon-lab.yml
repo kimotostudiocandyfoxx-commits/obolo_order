@@ -45,7 +45,7 @@ jobs:
         run: |
           if [ -z "$RUNWARE_API_KEY" ]; then echo "RUNWARE_API_KEY secret is empty"; exit 1; fi
           export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
-          OUTD=design/concepts/moon; [ "$ROUND" = 2 ] && OUTD=design/concepts/moon/round2; [ "$ROUND" = 3 ] && OUTD=design/concepts/moon/sofa; [ "$ROUND" = 4 ] && OUTD=design/concepts/moon/sofa/round2
+          OUTD=design/concepts/moon; [ "$ROUND" = 2 ] && OUTD=design/concepts/moon/round2; [ "$ROUND" = 3 ] && OUTD=design/concepts/moon/sofa; [ "$ROUND" = 4 ] && OUTD=design/concepts/moon/sofa/round2; [ "$ROUND" = 5 ] && OUTD=design/concepts/moon/sofa/round3
           echo "OUTD=$OUTD" >> "$GITHUB_ENV"
           export ROUND
           node scripts/mooncon/make.mjs "$OUTD"
