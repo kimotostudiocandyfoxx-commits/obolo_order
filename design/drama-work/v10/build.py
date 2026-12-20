@@ -378,8 +378,11 @@ def add_tail(x, rt60):
     w *= np.clip((L - np.arange(L)) / (0.25 * SR), 0, 1); w[:ov] *= np.linspace(0, 1, ov)
     y = np.concatenate([x, np.zeros(L - ov, np.float32)]).astype(np.float32); y[len(x) - ov:len(x)] *= np.linspace(1, 0, ov)
     y[len(x) - ov:] += w.astype(np.float32); return y
+VOTRIM = {('Mi', '……あそこが、いい'): 0.07}   # M-R587: TTSの頭にあるプチ音（約50ms）を切る
 def voice(sp, tx):
     x = load(f'{VO}/{key(sp, tx)}.wav')
+    if (sp, tx) in VOTRIM:
+        k = int(VOTRIM[(sp, tx)] * SR); x = x[k:].copy(); x[:int(0.01 * SR)] *= np.linspace(0, 1, int(0.01 * SR))
     return add_tail(x, TAILS[sp]) if sp in TAILS else x
 def add(mix, x, t, g=1.0):
     i = max(0, int(t * SR)); x = x[:max(0, len(mix) - i)]; mix[i:i + len(x)] += x * g
