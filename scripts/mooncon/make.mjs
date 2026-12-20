@@ -1,6 +1,6 @@
 // My Moon plaza concept images (world feel). Gemini (Nano Banana, google:4@1) through Runware only; key from env RUNWARE_API_KEY (GitHub secret), never printed.
 //   node scripts/mooncon/make.mjs <out dir>   env: RUNWARE_API_KEY, M3D_TOOLS (sharp), MAX_YEN (default 40), DRY=1
-import { mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, appendFileSync, readFileSync, copyFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 
@@ -14,7 +14,8 @@ const CAP = Number(process.env.MAX_YEN || 40);
 const YEN = 155, EST = 6.5; // estimated yen per picture (Nano Banana 1K-class); abort before a call if spent + EST > CAP
 const MODEL = 'google:4@1';
 const W = 1344, H = 768;
-const SQ = process.env.ROUND === '3';
+const SQ = ['3', '4'].includes(process.env.ROUND);
+const REF = process.env.ROUND === '4' ? readFileSync('design/concepts/moon/sofa/sofa3.webp') : null;
 let spent = 0;
 const log = (s) => { appendFileSync(`${OUT}/log.md`, `- ${new Date().toISOString().slice(0, 16)} ${s}\n`); console.log(s); };
 
@@ -53,6 +54,11 @@ const SHOTS3 = [
   ['sofa1', 'Front three-quarter view. '], ['sofa2', 'Pure side view. '], ['sofa3', 'Top-down three-quarter view looking down into the seat curve. '], ['sofa4', 'Back three-quarter view. '],
 ].map(([id, v]) => [id, v + SOFA_DESC + SOFA_RULES]);
 
+// ROUND=4: sofa redo. The word banana is never used. sofa3.webp (top-down, round 3) is the image reference for the other views and stays view 4.
+const SOFA4 = 'a thick, soft, rounded crescent-moon-shaped upholstered hammock sofa with a seat cushion and a low curved back, cream and pale-gold pastel, small rounded feet, hand-painted watercolour and flat look with thin warm brown ink outline';
+const SHOTS4 = [['s2front', 'front three-quarter view'], ['s2side', 'pure side view'], ['s2back', 'back three-quarter view']].map(([id, v]) =>
+  [id, `Draw EXACTLY the same sofa as in the reference picture (identical shape, proportions, colours, cushion and feet): ${SOFA4}. Show it from a different camera: ${v}. Isolated on a plain flat light cream-white background so it can be cut out, only a soft flat grey ground shadow under it. ONLY the sofa: no table, no people, no characters, no box, no scene, no text, no glow, no bloom. `]);
+
 const api = async (body, ms = 240_000) => {
   const res = await fetch('https://api.runware.ai/v1', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
   const j = await res.json().catch(() => ({}));
@@ -72,14 +78,14 @@ const waitFor = async (taskUUID) => {
 
 const done = [];
 const COLS = process.env.ROUND === '2' ? 3 : 3;
-for (const [id, scene] of (process.env.ROUND === '3' ? SHOTS3 : process.env.ROUND === '2' ? SHOTS2 : SHOTS)) {
+for (const [id, scene] of (process.env.ROUND === '4' ? SHOTS4 : process.env.ROUND === '3' ? SHOTS3 : process.env.ROUND === '2' ? SHOTS2 : SHOTS)) {
   if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}), stopping`); break; }
   try {
     let buf;
     if (DRY) buf = await sharp({ create: { width: W, height: H, channels: 3, background: '#445' } }).png().toBuffer();
     else {
       const taskUUID = randomUUID();
-      const j = await api([{ taskType: 'imageInference', taskUUID, model: MODEL, positivePrompt: `${scene} ${STYLE}`, width: SQ ? 1024 : W, height: SQ ? 1024 : H, ...(SQ ? { seed: 20261220 } : {}), numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true }]);
+      const j = await api([{ taskType: 'imageInference', taskUUID, model: MODEL, positivePrompt: `${scene} ${STYLE}`, width: SQ ? 1024 : W, height: SQ ? 1024 : H, ...(SQ ? { seed: 20261220 } : {}), ...(REF ? { inputs: { referenceImages: [`data:image/webp;base64,${REF.toString('base64')}`] } } : {}), numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true }]);
       let d = (j.data ?? []).find((r) => r.taskUUID === taskUUID && r.imageURL);
       if (!d) d = await waitFor(taskUUID);
       const yen = (d.cost ?? EST / YEN) * YEN; spent += yen;
@@ -91,6 +97,7 @@ for (const [id, scene] of (process.env.ROUND === '3' ? SHOTS3 : process.env.ROUN
     writeFileSync(`${OUT}/${id}.webp`, out); done.push(id);
   } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 250)}`); }
 }
+if (REF) { copyFileSync('design/concepts/moon/sofa/sofa3.webp', `${OUT}/sofa3.webp`); done.push('sofa3'); }
 if (done.length) {
   const tw = SQ ? 384 : 448, th = SQ ? 384 : 256;
   const tiles = await Promise.all(done.map(async (id, i) => ({ input: await sharp(`${OUT}/${id}.webp`).resize(tw, th, { fit: 'cover' }).toBuffer(), left: (i % (SQ ? 4 : 3)) * tw, top: Math.floor(i / (SQ ? 4 : 3)) * th })));
