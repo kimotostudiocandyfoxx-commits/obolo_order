@@ -69,3 +69,10 @@ StickerSlot  { slotId: EmotionId, closed: {url, thumb, w, h}, open?: {url, thumb
 ## 6. Honest status
 See the experiment report: identity and style hold well, body poses match emotions, robe colour fixed by normalisation, but the open-mouth edit often moves hands (hands-on-face
 poses), the hood sometimes goes up, and a few pairs show a seam; a human must still check each set by eye before a user sees it.
+
+
+## 7. Decisions 2026-12-20 (owner): how stickers are chosen and sent
+- **The sender chooses, per message** (not the system): the Moon chat's input is voice; the selected sticker is the speaker while the sender holds the mic; sliding sideways while holding switches the sticker from that point in the sentence (a mark `{at, slot}` in the message meta). The keyboard has a strip: tapping another sticker starts it from the caret. Setting 自分で (default) / 自動 (the mood rules choose from the text after transcription) / ふつう (neutral only).
+- **Per-phrase switching** is end to end in the lab (meta `marks`, max 12, ids not emotion names only). The receiver plays one continuous line and the figure swaps at each mark when that part of the text appears.
+- **Packs, not 8 fixed slots:** `StickerPack` / `StickerSlot` (apps/web/lib/moonchat/stickers.ts): ordered, ids, an optional `emotion` (for the auto choice and fallbacks), an optional motion variant (`kind:'motion'`, url, frames, durationMs). The selector scales to 20-30+. Users making their own (image or video generation), paid extras and motion stickers are LATER: no creation or purchase UI exists; nothing is decided about prices or limits. A motion sticker would play instead of the still while its line is spoken.
+- Closed-mouth stickers only (section 0 above): the open-mouth pairs are not used.
