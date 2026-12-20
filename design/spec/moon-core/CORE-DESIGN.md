@@ -8,7 +8,7 @@ Scope: Moon (chat, make, Bluena private store) + plaza data (the My~ places) + c
 1. **One source of truth per concept.** One `works` table, one `media` table, one `collects` table, one `ledger`. No copies between stores.
 2. **Own deployable, own database.** New service `apps/core` (Cloud Run Tokyo, its own Postgres DB `obolo_core`, its own migrations folder `apps/core/migrations`). It never writes to the old DB and the old API never writes to it. Because the old branch auto-deploys to production (INVENTORY D1), core has its own workflow `deploy-core.yml` (manual + tag only) and a separate `core-test` environment with its own DB so test money cannot mix with real money.
 3. **Same stack, smaller surface**: TypeScript, zod DTOs, Drizzle + Postgres 16, Cloud Run, R2 for files, Upstash Redis only if rate limits are needed. About 12 tables. Reuse pure code that is already good: `packages/ledger` (flow rules, idempotency keys, `splitRevenue`), `packages/media` (R2 backend), `SH/flying.ts` 88-hour maths (copied into `packages/core-types`, not imported from the 200-file `shared`).
-4. **Identity stays old for now.** Core trusts the old API's session: it verifies the bearer token against the old `GET /auth/me` (cached 60 s) and uses the same `users.id` uuid. Core keeps its own `users` row (id, handle, display name, age band, lock, colour, kind). Login, OTP, Stripe subscriptions stay in the old API until the owner decides to move them.
+4. **Identity stays old for now (login design pending owner, §14).** Core trusts the old API's session: it verifies the bearer token against the old `GET /auth/me` (cached 60 s) and uses the same `users.id` uuid. Core keeps its own `users` row (id, handle, display name, age band, lock, colour, kind). Login, OTP, Stripe subscriptions stay in the old API until the owner decides to move them.
 5. **Story is outside.** No story/onboarding table, field or endpoint in core. A frozen legacy bridge may read it later; core never depends on it.
 6. **Server decides, client renders.** Time (88 h), relation (self/dachi/guest/blocked), price, fee: server only.
 7. **Counts of keeps are internal.** No endpoint returns who kept or how many kept a work (rule: no ranking, creators never see keepers).
@@ -75,7 +75,7 @@ Auth: `Authorization: Bearer <old session token>`. Writes accept `Idempotency-Ke
 | head | `GET /v1/users/:id/head` (viewer relation checked), `POST /v1/me/head/versions` (from the pipeline) | |
 | ops | `GET /healthz`, `GET /v1/admin/ledger/verify` (hash-chain + balance = sum check) | |
 
-Error codes (stable): `FRIENDS_ONLY`, `FOR_SALE`, `NOT_ENOUGH_BALANCE`, `ALREADY_OWNED`, `OWN_WORK`, `AGE_RESTRICTED`, `MONTH_CAP`, `STALE_VERSION`, `PLAZA_FULL`, `NOT_FOUND`.
+Error codes (stable): `FRIENDS_ONLY`, `FOR_SALE`, `NOT_ENOUGH_BALANCE`, `ALREADY_OWNED`, `OWN_WORK`, `AGE_RESTRICTED`, `MONTH_CAP`, `QUOTA_FULL`, `STEP_UP_REQUIRED`, `STALE_VERSION`, `PLAZA_FULL`, `NOT_FOUND`.
 
 ## 3. IDs and versioning rules
 - `userId` = old uuid, forever. `workId`, `mediaId`, `folderId`, `purchaseId` = UUIDv7. `plazaId` = the pair; string form `<userId>:<planet>`. `planetId` = shared planet list (`jupiter`..`neptune`, plus `null` = Moon).
@@ -91,7 +91,8 @@ R2 bucket obolo-core[-test]
   head/<shard>/<userId>/<version>/<tier>.glb|webp   head assets (own folder per version)
   tmp/<uploadId>                                 pending uploads, lifecycle 24 h
 ```
-Rules: key always contains `ownerId`, so deleting a user = list+delete the prefix (fast, provable). The DB row is the authority; an object without a row is swept. No raw public URL stored in a work; URLs are derived (`R2_PUBLIC_BASE` + key) or signed for sold works (the trailer is public 15 s, the full file is signed per buyer, 10 min). Sold works' files are not quota-counted for the seller; storage quota = later.
+Quota and file rules (DECISIONS #6): one total per user (`users.storage_quota_bytes`, default = 1 GB; `used_bytes` = sum of `media.bytes` where `state=ready` and kind is a work media; `head/` files and chibi/plaza-generated files are excluded). Video is accepted up to a technical safety cap (200 MB, not shown as a rule), transcoded to 720p (480p fallback) and the original deleted after the transcode succeeds; images resized and recompressed once; audio compressed once; `media.bytes` is the stored (transcoded) size. A full quota blocks creating new works/uploads (`QUOTA_FULL`) but never removes posted works. Cost basis: R2 has no egress fee, so cost = stored GB x monthly price, bounded per user by the quota; an add-on priced above that cost cannot lose money. Extra compute cost: video transcoding (a Cloud Run job or the existing media/transcode code, `S/media/transcode.ts`, to be measured in M2). Unpaid add-on: 30-day grace suggested, then the owner decides what to delete, never silent deletion (later decision).
+Rules: key always contains `ownerId`, so deleting a user = list+delete the prefix (fast, provable). The DB row is the authority; an object without a row is swept. No raw public URL stored in a work; URLs are derived (`R2_PUBLIC_BASE` + key) or signed for sold works (the trailer is public 15 s, the full file is signed per buyer, 10 min). 
 
 ## 5. Money flow
 
@@ -239,3 +240,34 @@ Recommended: 1-1 and group messages kept 400 days then purged (same job pattern 
 - Real-time: SSE on Cloud Run needs `min-instances >= 1` and request timeouts raised to 3600 s; or polling every 5-10 s while a chat is open (cheaper, good enough for the first release). Recommendation: polling first, SSE in a later step.
 - Risks: porting message kinds without losing the voice-clean pipeline; unread counters drifting (mitigated by recompute-on-open and a nightly check); moderation of images and text (reports + blocks + operator list before launch); two chat stores running in parallel during migration (old chat frozen read-only, new threads start empty: no data migration, DECISIONS in OPEN-QUESTIONS).
 - Effort: 12-18 days (milestone MC above), about half of it the Moon UI wiring.
+
+## 14. Login, sessions, IDs (PENDING OWNER: the answer is expected shortly; drafted from the owner's concern that money is involved and accounts must not be taken over)
+
+### 14.1 What the old system already does (reuse through the token bridge)
+| Piece | Where | State |
+|---|---|---|
+| Email one-time code: 6 digits, stored hashed (`otp:<email>`), valid 10 min, max 5 tries then the code is deleted, rate limits (code requests 20/h per IP, 5 per 15 min per email; verify 60/h per IP) | `S/auth/auth.service.ts`, `auth.controller.ts` (`request-code`, `verify`, `logout`), `S/common/rate-limit.ts` | works; core reuses it as is |
+| Session: random 256-bit bearer token in Redis `sess:<token>` -> userId, 30 days (`SESSION_TTL_DAYS`); suspended (`susp:`) and deleted (`deleted:`) flags checked on every request | `S/auth/auth.guard.ts`, `S/infra/kv.ts` | works; the core bridge verifies this token |
+| Email sending | `S/infra/email.ts`, `EMAIL_DRIVER=console|resend` | needs the real driver and a verified sender domain |
+| Handle: unique text, `HANDLE_TAKEN` check on profile update | `S/users/users.service.ts` | exists, but no format rule, no change limit, no reserved words |
+
+### 14.2 What is missing for a money app
+1. **Open sign-up.** Accounts are created only from invitations today (`NOT_INVITED`); the owner wants email registration as the first step. `requestCode` also reveals whether an email is known (placeholder P-INV-3): must become silent (same answer for known and unknown emails).
+2. **Passkeys.** Only a placeholder (P-AUTH-1) because the relying-party domain is not final: needs the final domain first.
+3. **Step-up re-verification** (a fresh code or passkey within 10 minutes) before money actions: none exists.
+4. **Email change** and **payout destination**: no flow exists (nothing found in `S/auth` or `S/users`).
+5. **Session list and "log out everywhere"**: sessions are keyed by token only, no per-user index; needs a `sessions` table or a per-user set in Redis.
+6. **Lockouts/alerts**: per-IP/email rate limits exist; no per-account lockout, no security email alerts.
+7. Handle rules and change limit; display name stays free text.
+
+### 14.3 Proposed design (pending owner)
+- **Login = email + one-time code by email (no passwords) + optional passkey (Face ID / Touch ID).** No password means nothing to steal or reuse; passkeys resist phishing.
+- **Step-up before money actions**: buying with real money (charge), payout request, change of payout destination, change of email. Re-verify with a code or a passkey; valid 10 minutes, per action class. Small 8-yen purchases from the existing pouch balance do not need step-up (the money was already put in with a step-up); a daily spend ceiling applies.
+- **Email change**: needs a confirmation from the OLD address (link/code) and the NEW address (code), then a 72 h notice email to the old address with an undo link; during those 72 h payouts are held.
+- **Payout destination change**: 72 h cooling period with an email alert to the account email; payouts to the new destination start after it.
+- **Sessions**: a device list (name, first/last seen, coarse place) and "log out everywhere"; sessions older than 30 days expire; a new device login sends an email.
+- **Rate limits and lockouts**: keep the existing limits; add a per-account lockout after repeated wrong codes (15 min), and a lockout alert email.
+- **Recovery never bypasses these**: lost access to the email = manual operator process with identity checks and the same 72 h cooling; no "skip the code" path.
+- **IDs**: hidden internal uuid (system made, never shown) + a public display name (duplicates allowed) + an optional unique **handle** chosen by the user for finding ダチ: lowercase letters, digits, underscore, 3-20 chars, changeable at most once per 30 days, reserved words blocked (admin, obolo, support, ...), old handles are not reused for 90 days. The old `card_token` link keeps working for inviting.
+- Core `users` gets `handle` + `handle_changed_at`; step-up state lives in Redis (`stepup:<userId>:<class>` with TTL).
+- Effort: the core can reuse code login on day one (0 days); step-up + session list + email-change + payout cooling are part of M4 (about 5-7 extra days); passkeys need the final domain, planned for M5.
