@@ -203,15 +203,15 @@ if os.environ.get('OPHW', '0') == '1': OPSHOTS = [(st, hw[3:]) for (st, _), hw i
 OPSTORY = [(0.0,'hw2-01-aerial'),(2.40,'hw2-02-car-n'),(4.43,'hw2-04-tracking-n3-arm'),
   (7.25,'TITLE'),(8.70,'hw2-02-gate-n-arm'),(11.40,'hw2-07-hokkaido'),(13.90,'hw-09-neon-low-arm'),(16.70,'hw-08-neon-crane-arm'),
   (19.50,'hw2-16-party-in-arm'),(22.56,'hw2-19-monday-a-k2'),(23.92,'hw-13-drive'),(25.22,'hw2-14-leap-k'),
-  (26.50,'hw-16-run-k'),(27.90,'hw2-26-run3'),(29.70,'hw2-28-run4-k'),
-  (31.90,'hw-24-line-arm'),(34.44,'hw2-38-lead-arm'),(36.60,'hw-22-park-arm'),(38.10,'hw-26-pose-arm'),(44.10,'hw-27-gate-arm')]
+  (26.50,'hw-16-run-k'),(27.90,'hw2-26-run3'),(29.20,'hw2-28-run4-k'),
+  (30.50,'hw-24-line-arm'),(34.44,'hw-22-park-arm'),(36.50,'hw2-38-lead-arm'),(38.10,'hw-26-pose-arm'),(44.10,'hw-27-gate-arm')]
 # M-R526: cuts placed on the sung words (title on the first "MIKIE DRILL", Hokkaido on the birthplace line, party on "party e GO",
 # Monday on "getsuyoubi", kids' dance on "naku ko mo yokoyure", school gate on "maniatta")
 if os.environ.get('OPSTORY', '1') == '1': OPSHOTS = OPSTORY
 _OPN = ['hw2-01-aerial','hw2-02-car-n','hw2-04-tracking-n3-arm','hw2-05-hero-walk-n-arm','hw2-02-gate-n-arm','hw-08-neon-crane-arm','hw2-07-hokkaido','hw-09-neon-low-arm','hw-13-drive','hw-12-necklace-party','hw2-party-b-k-arm','hw2-16-party-in-arm','hw2-19-monday-a-k2','hw2-14-leap-k','hw-16-run-k','hw2-26-run3','hw-19-gym-top-arm','hw2-28-run4-k','hw-24-line-arm','hw-22-park-arm','hw2-38-lead-arm','hw-26-pose-arm','hw-27-gate-arm']
 OPVID = {n: '/home/user/obolo_order/design/mv-art/video/O%02d.mp4' % (i + 1) for i, n in enumerate(_OPN)}
 OPVID['hw-09-neon-low-arm'] = '/home/user/obolo_order/design/mv-art/video/O08b.mp4'
-for _n, _i in (('hw-22-park-arm', 'O20b'), ('hw-24-line-arm', 'O19b'), ('hw-26-pose-arm', 'O22c')): OPVID[_n] = f'/home/user/obolo_order/design/mv-art/video/{_i}.mp4'   # ミキエは棒立ち、周りが踊る版（M-R556）
+for _n, _i in (('hw-22-park-arm', 'O20c'), ('hw-24-line-arm', 'O19c'), ('hw-26-pose-arm', 'O22c')): OPVID[_n] = f'/home/user/obolo_order/design/mv-art/video/{_i}.mp4'   # ミキエは棒立ち、周りが踊る版（M-R556）
 for _n in ('hw-09-neon-low-arm', 'hw-22-park-arm', 'hw-24-line-arm', 'hw-26-pose-arm'):   # 作り直した版がまだ無いときは、元のクリップを使う
     if not os.path.exists(OPVID[_n]): OPVID[_n] = '/home/user/obolo_order/design/mv-art/video/O%02d.mp4' % (_OPN.index(_n) + 1)
 def opimg(nm):
@@ -337,7 +337,7 @@ def beat_clips(s, part, f0, f1, first):
             if ov and os.path.exists(ov):
                 # M-R557: do not start a shot on the eased-in first second (dancing/running looks frozen there): use the clip's lively part;
                 # the pose clip (first frame = standing, last = final pose) must play from its first frame
-                dur = n / FPS; L = vlen(ov); mx = 0.0 if ov.endswith('O22b.mp4') else (1.0 if ov.endswith(('O19b.mp4', 'O20b.mp4')) else motion_start(ov))
+                dur = n / FPS; L = vlen(ov); mx = 0.0 if ov.endswith('O22b.mp4') else (1.0 if ov.endswith(('O19b.mp4', 'O20b.mp4', 'O19c.mp4', 'O20c.mp4')) else motion_start(ov))
                 st0 = mx if (L - mx) * 1.4 >= dur else max(0.0, L - dur / 1.4)
                 video_clip(ov, n, p, st0); parts.append(p); continue
             im = __import__('title_card').card(WW, HH) if nm == 'TITLE' else wide(Image.open(opimg(nm)))
