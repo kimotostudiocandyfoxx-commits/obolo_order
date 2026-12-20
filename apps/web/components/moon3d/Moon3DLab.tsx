@@ -23,11 +23,11 @@ import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
 /**
  * /lab/moon3d: My Moon as a 3D plaza (first version, dummy data only, not wired to the core).
  * Queries: ?data=mock (default)  ?light=1|0  ?sofa=placeholder  ?dome=1 (dome up from the start)  ?nav=0 (no travel; the My~ gates are not in this version)
- *          ?friends=moon (default: the Moon friend, 1.276x a Jupiter friend) | jupiter | standin (the Moon kit's coded body)
+ *          ?friends=moonWalk (default: the standing Moon body, friends walk on the ground) | moon (the floating Moon body) | jupiter | standin
  *          ?sofa=a|b (default b = final; placeholder = the lathe crescent)  ?floor=1..5|4|4a..4g|quilt (default 4g = quilt = the plain quilt; 4d = the same with stars and moons)  ?crater=a|b|c|none (default none)
  *          ?fscale=1|1.3|1.6|2 (figures and all size-derived numbers x N, camera unchanged)  ?cam=near (with fscale: camera distance / N)
  *          ?body=3000 (the prepared 3000-triangle body for all figures; default 950)
- *          ?hero=avatar (default: the walking Planet-mini avatar; walk / run by the drag) | moon (the floating Moon body with the player's head) | moonBody (later)
+ *          ?hero=moonBody (default: the standing walk / run Moon body with the player's head; walk / run by the drag) | avatar (the old walking avatar) | moon (the floating body)
  *          ?friends=moonWalk (friends wander on the ground: state machine only, drawn with the floating body until the walking one lands)  ?lift=always (constant brush lift under friends)
  *          ?move=walk (default) | float (the avatar hero only)  ?avatar=standin (the avatar hero's stand-in)  ?member=<id>  ?stream=N  ?debug=1
  */

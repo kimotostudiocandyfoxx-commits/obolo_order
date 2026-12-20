@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rng } from '@/lib/meadow/world';
-import { WANDER, newWander, stepWander, wanderPos, wanderSpeedJ } from './wander';
+import { WANDER, holdWander, newWander, stepWander, wanderPos, wanderSpeedJ } from './wander';
 import { walkSpeedJ } from './steer';
 
 describe('friend wander state machine', () => {
@@ -34,5 +34,10 @@ describe('friend wander state machine', () => {
   it('the walk phase advances only while walking and stays in 0..1', () => {
     const r = rng(4), w = newWander(r, 0, 1); w.mode = 'idle'; w.left = 100; const p0 = w.phase; for (let k = 0; k < 60; k++) stepWander(w, 1 / 30, 1, 1, r); expect(w.phase).toBe(p0);
     w.mode = 'walk'; w.left = 100; for (let k = 0; k < 300; k++) { stepWander(w, 1 / 30, 1, 1, r); expect(w.phase).toBeGreaterThanOrEqual(0); expect(w.phase).toBeLessThan(1); }
+  });
+  it('a held friend eases to a stop and its angle and timers wait', () => {
+    const r = rng(2), w = newWander(r, 0, 1); w.mode = 'walk'; w.left = 100; for (let i = 0; i < 60; i++) stepWander(w, 1 / 30, 1.5, 1.5, r);
+    const a = w.ang, left = w.left; for (let i = 0; i < 90; i++) holdWander(w, 1 / 30);
+    expect(w.speed).toBe(0); expect(w.left).toBe(left); expect(w.ang).toBeGreaterThanOrEqual(a);
   });
 });

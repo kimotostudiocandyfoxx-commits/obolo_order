@@ -47,7 +47,10 @@ export function chatPose(hero: V2, friend: V2, centre: V2 = { x: 0, z: 0 }, dist
 /** the eye height (avatar heights above the ground) of the Moon-bodied hero floating at its glide, and of the walking avatar (0.9 of its height) */
 export const eyeY = (moonHero: boolean, sc?: Pick<FScale, 'HERO_FLOAT_J' | 'S_U' | 'HERO_H_U'>) => (moonHero ? (sc?.HERO_FLOAT_J ?? HERO_FLOAT_J) * U + EYE_FIG * (sc?.S_U ?? S_U) : 0.9 * (sc?.HERO_H_U ?? 1));
 /** the friend's kit y (its origin) that puts ITS eyes at the camera's eye height: level, face to face */
-export const spotKitY = (eye: number, scale = S_U) => eye - EYE_FIG * scale;
+export const spotKitY = (eye: number, scale = S_U, eyeFig = EYE_FIG) => eye - eyeFig * scale;
+/** the eye height of the hero by kind: the floating Moon body (glides), the standing Moon body (on the ground), the avatar (0.9 of its height) */
+export const eyeYOf = (kind: 'moon' | 'moonBody' | 'avatar', sc: Pick<FScale, 'HERO_FLOAT_J' | 'S_U' | 'floatS_U' | 'HERO_H_U' | 'eyeFig' | 'body'>) =>
+  kind === 'moon' ? sc.HERO_FLOAT_J * U + EYE_FIG * sc.floatS_U : kind === 'moonBody' ? sc.eyeFig * sc.S_U : 0.9 * sc.HERO_H_U;
 
 /** how far through the chat move we are: -1 / 1 direction, dt in s, move time in ms; clamps 0..1 */
 export const stepProgress = (k: number, dir: 1 | -1, dt: number, moveMs: number) => Math.min(1, Math.max(0, k + (dir * dt) / (moveMs / 1000)));

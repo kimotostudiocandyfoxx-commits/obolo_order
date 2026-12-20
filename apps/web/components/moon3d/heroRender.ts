@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { loadHead, type KitDraw } from '@/lib/trip3d/friendKits';
 import { createMoonFriendKits } from '@/lib/trip3d/moonFriendKits';
+import { createMoonHeroKit, type MoonGait } from '@/lib/trip3d/moonWalk';
 import { HERO_K, HERO_FLOAT_J, S_U } from '@/lib/moon3d/scale';
 import { toonRamp } from './paint';
 import type { Avatar } from './avatar';
@@ -55,3 +56,39 @@ export function createMoonHero(member: string, cam: THREE.Camera, body: 'glb' | 
   };
 }
 export const HERO_GLIDE_J = HERO_FLOAT_J;
+
+/**
+ * ?hero=moonBody (the default): the STANDING walk / run Moon body (lib/trip3d/moonWalk.ts createMoonHeroKit, the same body and the same shader pose as the friends) with the
+ * player's own head (the same loadHead path as the friends and the floating hero). Drawn unbent inside the `player` group at the local origin (the feet): the plaza moves and turns the
+ * group (steering, the lying pose on the sofa); this only sets the gait (idle / walk / run) and the ground speed that sets the step cadence.
+ */
+export type MoonBodyHero = Avatar & { ready: Promise<boolean>; tris: () => number; drive: (mode: MoonGait, speedU: number) => void };
+export function createMoonBodyHero(member: string, cam: THREE.Camera, sU: number, bodyUrl?: string): MoonBodyHero {
+  const root = new THREE.Group();
+  const disposables: { dispose(): void }[] = [];
+  const keep = <T extends { dispose(): void }>(x: T) => { disposables.push(x); return x; };
+  const blank = keep(new THREE.DataTexture(new Uint8Array([255, 255, 255, 0]), 1, 1, THREE.RGBAFormat));
+  blank.needsUpdate = true;
+  const kit = createMoonHeroKit({ keep, cardTex: blank, headCell: () => 0, gradientMap: toonRamp(), decorate: (m) => m, headScale: 0.5, headMode: 'full', fullHeads: 1, fullIn: 1e4, fullOut: 1e4 + 1, form: 'winged', bodyUrl });
+  root.add(kit.group);
+  const draw = kit.drive(0, 0, 0, 0, 'idle', 0, sU, 0);
+  let t = 0, ok = false, gone = false, mode: MoonGait = 'idle', speed = 0;
+  const step = (dt: number) => { t += dt; kit.setMotion(0, { mode, speed, heading: 0 }); kit.update([draw], t, cam); };
+  const ready = loadHead(`/lab/planet-mini/heads/${member}.glb`, -90).then(async (hp) => {
+    if (gone || !hp) return false;
+    keep(hp.geo);
+    kit.setHeads([hp]);
+    for (let i = 0; i < 5; i++) step(0.1);
+    for (let i = 0; i < 80 && kit.bodyKind() === 'loading' && !gone; i++) await new Promise((r) => setTimeout(r, 100));
+    ok = kit.bodyKind() === 'walk';
+    return ok;
+  }).catch(() => false);
+  return {
+    root, real: true, ready,
+    setClip: () => {},
+    drive: (m, sp) => { mode = m; speed = sp; },
+    tick: (dt) => { if (ok) step(dt); },
+    tris: () => Object.values(kit.tris()).reduce((a, b) => a + b, 0),
+    dispose: () => { gone = true; root.removeFromParent(); kit.group.removeFromParent(); for (const d of disposables) d.dispose(); },
+  };
+}

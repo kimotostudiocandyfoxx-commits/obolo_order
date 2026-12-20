@@ -109,10 +109,10 @@ vec3 walkPose(vec3 p0, vec4 rig, vec4 mv) {
   p = rotX(p, vec3(-${WALK.hipX}, ${WALK.hipY}, 0.0),  legAmp * sw * rig.y);
   p.y += lift * (max(0.0, cos(ph)) * rig.x + max(0.0, -cos(ph)) * rig.y) * ssm(0.2, 0.05, p0.y);
   // arms about the shoulders against the legs, the forearm bends forward in a run
-  float fa = ssm(0.17, 0.2, abs(p0.x));
+  float fa = ssm(0.17, 0.27, abs(p0.x)); // a wider ramp: the forearm bends in with the sleeve, no tear at the elbow
   p = rotX(p, vec3( ${WALK.shoulderX}, ${WALK.shoulderY}, 0.0),  armAmp * sw * rig.z);
   p = rotX(p, vec3(-${WALK.shoulderX}, ${WALK.shoulderY}, 0.0), -armAmp * sw * rig.w);
-  float bend = -run * amp * 0.7;
+  float bend = -run * amp * 0.32; // was 0.7: the run forearm bend made the sleeve cuff and hand spiky (owner 12/20, soften)
   p = rotX(p, vec3( ${WALK.elbowX}, ${WALK.elbowY}, 0.0), bend * fa * rig.z);
   p = rotX(p, vec3(-${WALK.elbowX}, ${WALK.elbowY}, 0.0), bend * fa * rig.w);
   // the robe hem drags behind and sways

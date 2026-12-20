@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createFriendKits, loadHead, type KitDraw } from '@/lib/trip3d/friendKits';
 import { createMoonFriendKits } from '@/lib/trip3d/moonFriendKits';
+import { createMoonWalkKits, type MoonMotion } from '@/lib/trip3d/moonWalk';
 import type { FriendSource } from '@/lib/moon3d/friendSource';
 import { KIT_MEMBERS, whoOf } from '@/lib/moon3d/friendSource';
 import { toonRamp } from './paint';
@@ -19,6 +20,10 @@ export type KitFriends = {
   /** list: nearest first (MeadowCanvas.tsx: the first FULL_HEADS wear the real head); flap / ph as Jupiter computes them */
   update: (list: (Omit<KitDraw, 'who' | 'kit' | 'head'> & { userId: string })[], t: number, cam: THREE.Camera) => void;
   tris: () => Record<string, number>;
+  /** drive one friend's gait (the standing walk body only; a no-op for the other kits): id = the KitDraw id */
+  setMotion: (id: number, m: MoonMotion) => void;
+  /** 'walk' (loaded) | 'loading' | 'failed' for the standing body; 'n/a' for the other kits */
+  bodyKind: () => string;
   dispose: () => void;
 };
 
@@ -32,7 +37,8 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16,
     headScale: 0.5, headMode: 'full' as const, fullHeads: source === 'jupiterKit' ? FULL_HEADS : FULL_HEADS_MOON, form: 'winged' as const, // fullIn / fullOut: the kit's defaults (8 / 9.5 units), as on Jupiter
   };
   // the Moon friend (lib/trip3d/moonFriendKits.ts) takes Jupiter's options and head code as they are; 'standin' = its coded body (what draws before the modelled one has loaded)
-  const kits = source === 'jupiterKit' ? createFriendKits(o) : createMoonFriendKits({ ...o, body: source === 'standin' ? 'coded' : 'glb', bodyUrl });
+  const kits = source === 'jupiterKit' ? createFriendKits(o) : source === 'moonWalk' ? createMoonWalkKits({ ...o, body: 'glb' }) : createMoonFriendKits({ ...o, body: source === 'standin' ? 'coded' : 'glb', bodyUrl });
+  const walkKit = source === 'moonWalk' ? (kits as ReturnType<typeof createMoonWalkKits>) : null;
   const bakeScene = new THREE.Scene();
   bakeScene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#bfe0a0'), 1.55));
   const sun = new THREE.DirectionalLight(new THREE.Color('#fff1dc'), 1.65);
@@ -83,6 +89,8 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16,
       kits.update(draws, t, cam);
     },
     tris: () => kits.tris(),
+    setMotion: (id, m) => walkKit?.setMotion(id, m),
+    bodyKind: () => (walkKit ? walkKit.bodyKind() : 'n/a'),
     dispose() { gone = true; kits.group.removeFromParent(); for (const d of disposables) d.dispose(); },
   };
 }

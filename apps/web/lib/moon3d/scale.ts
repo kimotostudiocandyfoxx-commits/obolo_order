@@ -1,4 +1,5 @@
 import { MOON_FLOAT, MOON_FRIEND, MOON_FRIEND_HEIGHT_UNITS } from '@/lib/trip3d/moonFriendKits';
+import { WALK } from '@/lib/trip3d/moonWalk';
 import { BOB, FIG, SINK_Y, U } from './feel';
 
 /**
@@ -67,6 +68,8 @@ export const EYE_FIG = MOON_FLOAT.hover + MOON_FLOAT.neck + MOON_FRIEND.headH * 
 export type FScale = {
   fs: number; S_J: number; S_U: number; FRIEND_H_J: number; FRIEND_H_U: number; MOON_DROP: number; MIN_FEET_J: number; MOON_SINK_J: number;
   FIGURE_R: number; HERO_R: number; DASH_STOP: number; KEEP_OFF: number; DOME_CLEAR: number; HERO_FLOAT_J: number; HERO_BOB_J: number; HERO_H_J: number; HERO_H_U: number;
+  /** the body: 'float' (the floating Moon body) or 'walk' (the standing walk / run body, lib/trip3d/moonWalk.ts) */
+  body: 'float' | 'walk'; bodyH: number; headTop: number; /** the boots' height above the kit's y (figure units): hover + feet for the floating body, 0 for the standing one */ feetOff: number; eyeFig: number; floatS_U: number;
   anchorGap: (a: number, b: number) => number; groundY: (k: number) => number; friendY: (fy: number, bobT: number, k: number) => number; hitOf: (y: number, s: number) => { cy: number; r: number }; headAnchorY: (y: number, s: number) => number;
 };
 /** 1.8 (owner 12/20, after trying 2.4 on the iPad: too big to see the plaza; 1.6 was closest, "a little bigger"): the Moon figure is 0.698 avatar heights at fscale 1, so 1.256; a lying figure is 45% of sofa B's mattress (2.8 along the slope: 1.3 flat + 1.5 up the pillows) and 33% of its width: it fits with room for a second person */
@@ -76,21 +79,27 @@ export const MATTRESS = { length: 2.8, width: 1.9 } as const;
 /** the Moon figure's arm span over its height (body GLB 0.407 wide, 0.81 tall) */
 export const FIGURE_WIDTH_PER_HEIGHT = 0.5;
 export const fscaleFrom = (q: string | null): number => { const n = Number(q); return q != null && Number.isFinite(n) && n >= 0.5 && n <= 3 ? n : FSCALE_DEFAULT; };
-export function scaleFor(fs: number): FScale {
-  const SJ = FIG * fs, SU = SJ * U;
+export function scaleFor(fs: number, body: 'float' | 'walk' = 'float'): FScale {
+  // the standing body is 0.78 figure units tall against the floating one's 0.81: the per-figure scale is raised by 0.81 / 0.78 so a walking Moon friend is exactly as tall as the floating one
+  // (and as tall as the hero, who is the same body): the Moon-wide fscale look is kept
+  const bodyK = body === 'walk' ? MOON_FRIEND.height / WALK.height : 1;
+  const SJ = FIG * fs * bodyK, SU = SJ * U;
+  const H0 = body === 'walk' ? WALK.height : MOON_FRIEND.height, hitCy = body === 'walk' ? WALK.hitCy : MOON_FRIEND.hitCy, hitR = body === 'walk' ? WALK.hitR : MOON_FRIEND.hitR;
+  const headTop0 = body === 'walk' ? WALK.height : MOON_FRIEND.headTop, feetOff = body === 'walk' ? 0 : MOON_FLOAT.hover + MOON_FLOAT.feet;
+  const eyeFig = body === 'walk' ? WALK.neck + MOON_FRIEND.headH * 0.5 : MOON_FLOAT.hover + MOON_FLOAT.neck + MOON_FRIEND.headH * 0.5;
   const FIGR = 0.2 * SJ, HR = FIGR;
   // the ground-level numbers that are not about the figure itself (the 0.26 J centre match, the 0.3 J boot clearance, the bob) scale with it too
-  const drop = (MOON_FRIEND.hitCy * SJ + 0.26 * fs) / SJ;
+  const drop = (hitCy * SJ + 0.26 * fs) / SJ;
   const minFeet = MIN_FEET_J * fs, sink = MOON_SINK_J * fs;
   return {
-    fs, S_J: SJ, S_U: SU, FRIEND_H_J: MOON_FRIEND.height * SJ, FRIEND_H_U: MOON_FRIEND.height * SU, MOON_DROP: drop, MIN_FEET_J: minFeet, MOON_SINK_J: sink,
+    fs, S_J: SJ, S_U: SU, FRIEND_H_J: H0 * SJ, FRIEND_H_U: H0 * SU, body, bodyH: H0, headTop: headTop0, feetOff, eyeFig, floatS_U: FIG * fs * U, MOON_DROP: drop, MIN_FEET_J: minFeet, MOON_SINK_J: sink,
     FIGURE_R: FIGR, HERO_R: HR, DASH_STOP: FIGR + HR + 1.35 * fs, KEEP_OFF: FIGR + HR + 0.25 * fs, DOME_CLEAR: 1.2 + FIGR,
-    HERO_FLOAT_J: HERO_FLOAT_J * fs, HERO_BOB_J: HERO_BOB_J * fs, HERO_H_J: MOON_FRIEND.height * SJ * HERO_K, HERO_H_U: MOON_FRIEND.height * SU * HERO_K,
+    HERO_FLOAT_J: HERO_FLOAT_J * fs, HERO_BOB_J: HERO_BOB_J * fs, HERO_H_J: H0 * SJ * HERO_K, HERO_H_U: H0 * SU * HERO_K,
     anchorGap: (a, b) => Math.max(3.2, a + b + 2 * FIGR + 0.9 * fs),
     friendY: (fy, bobT, k) => Math.max(fy - drop * SJ, minFeet - (MOON_FLOAT.hover + MOON_FLOAT.feet) * SJ) + Math.max(0, fy - 1.6) * 0.6 * fs + bobT * BOB * fs - (1 - k) * (1 - k) * sink,
     // the walking body stands on the ground: its boots are at 0, no hover; the rise from below is the same
-    groundY: (k) => -(MOON_FLOAT.hover + MOON_FLOAT.feet) * SJ - (1 - k) * (1 - k) * sink,
-    hitOf: (y, s) => ({ cy: y + MOON_FRIEND.hitCy * s, r: MOON_FRIEND.hitR * s }),
-    headAnchorY: (y, s) => y + (MOON_FRIEND.headTop + 0.05) * s,
+    groundY: (k) => -feetOff * SJ - (1 - k) * (1 - k) * sink,
+    hitOf: (y, s) => ({ cy: y + hitCy * s, r: hitR * s }),
+    headAnchorY: (y, s) => y + (headTop0 + 0.05) * s,
   };
 }

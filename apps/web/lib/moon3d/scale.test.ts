@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MOON_FLOAT, MOON_FRIEND, MOON_FRIEND_HEIGHT_UNITS } from '@/lib/trip3d/moonFriendKits';
 import { FIG, HERO_H, U } from './feel';
+import { WALK } from '@/lib/trip3d/moonWalk';
 import { FSCALE_DEFAULT, FIGURE_WIDTH_PER_HEIGHT, MATTRESS, fscaleFrom, scaleFor, DASH_STOP, EYE_FIG, FIGURE_R, FRIEND_H_J, FRIEND_H_U, HERO_H_U, KEEP_OFF, MIN_FEET_J, MOON_DROP, MOON_SINK_J, anchorGap, friendY, headAnchorY, hitOf, S_J } from './scale';
 
 describe('Moon friend size numbers come from the kit constants', () => {
@@ -53,5 +54,11 @@ describe('Moon friend size numbers come from the kit constants', () => {
     expect((sc.FRIEND_H_U * FIGURE_WIDTH_PER_HEIGHT) / MATTRESS.width).toBeLessThanOrEqual(0.5);
     expect(2 * sc.FRIEND_H_U * FIGURE_WIDTH_PER_HEIGHT).toBeLessThan(MATTRESS.width);
     expect(scaleFor(FSCALE_DEFAULT).groundY(1)).toBeLessThan(0);
+  });
+  it('the walking body is scaled so a walking friend is as tall as the floating one (and the hero); it stands on the ground', () => {
+    const f = scaleFor(FSCALE_DEFAULT), w = scaleFor(FSCALE_DEFAULT, 'walk');
+    expect(w.FRIEND_H_U).toBeCloseTo(f.FRIEND_H_U, 9); expect(w.HERO_H_U).toBeCloseTo(f.HERO_H_U, 9); expect(w.S_U).toBeGreaterThan(f.S_U);
+    expect(w.feetOff).toBe(0); expect(f.feetOff).toBeGreaterThan(0); expect(w.groundY(1)).toBeCloseTo(0, 9); expect(w.groundY(0)).toBeLessThan(0);
+    expect(w.hitOf(0, w.S_J).r).toBeCloseTo(WALK.hitR * w.S_J, 9); expect(w.headAnchorY(0, 1)).toBeGreaterThan(WALK.height);
   });
 });

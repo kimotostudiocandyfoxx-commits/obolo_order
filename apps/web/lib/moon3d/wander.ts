@@ -53,3 +53,10 @@ export function stepWander(w: Wander, dt: number, rad: number, vmax: number, r: 
 }
 /** where the friend is on its circle (anchor ax, az, radius rad) */
 export const wanderPos = (w: Wander, ax: number, az: number, rad: number) => ({ x: ax + Math.cos(w.ang) * rad, z: az + Math.sin(w.ang) * rad });
+
+/** the friend is held (the player is near, it is tapped, in a chat, or far in light mode): it eases to a stop and stays; the timers and the phase wait */
+export function holdWander(w: Wander, dt: number): Wander {
+  w.speed += (0 - w.speed) * (1 - Math.exp(-WANDER.ease * 2 * dt));
+  if (w.speed < 0.01) w.speed = 0;
+  return w;
+}
