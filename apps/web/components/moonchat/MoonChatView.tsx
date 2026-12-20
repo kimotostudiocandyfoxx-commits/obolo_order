@@ -12,6 +12,7 @@ import { ME, NAMES, OPENING, PICS, buildChatWorld, replyTo, type ChatWorld } fro
 import { speakSeconds } from '@/lib/moonchat/mouth';
 import { CALM_LINE_S, LINE_GAP_S, charsPerLine, messageEnd, splitDisplayLines } from '@/lib/moonchat/reveal';
 import { groundLayout, type Feet } from '@/lib/moonchat/layout';
+import { followsNewest, isScrollMove, type Pt } from '@/lib/moonchat/scrollGesture';
 import { OWN_MAX, atNewest, displayOrder, newestScrollTop, type Order } from '@/lib/moonchat/timeline';
 import { Composer, composerMetrics, type Layout, type StickerMode } from './Composer';
 import { FlatFigure } from './FlatFigure';
@@ -152,6 +153,8 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [hint, setHint] = useState(false);
   const [micDead, setMicDead] = useState(false);
   const [skipN, setSkipN] = useState(0);
+  const downPt = useRef<Pt | null>(null);
+  const movedRef = useRef(false);
   const [motionOn, setMotionOn] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const dict = useRef<Dictation | null>(null);
@@ -554,6 +557,13 @@ export function MoonChatView(p: MoonChatViewProps) {
     return () => clearTimeout(t);
   }, []);
   useEffect(() => () => { dict.current?.cancel(); }, []);
+  // Escape is the only key that leaves (with the back button); no swipe / drag does
+  useEffect(() => {
+    if (!p.onClose) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onClose?.(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [p.onClose]);
 
   // ---- layout: the figure stands on the floor line, the timeline of lines is in the upper part of the screen
   const bottomUi = composerMetrics(layout, size.w, size.h, kb, mode, segments.length > 0).bottom;
@@ -577,7 +587,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const onList = () => {
     const el = listEl.current;
     if (!el) return;
-    const at = atNewest(el, order);
+    const at = order === 'bottom' ? followsNewest(el) : atNewest(el, order);
     pinnedRef.current = at;
     setPinned(at);
     if (at) setUnseen(0);
@@ -609,7 +619,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const edge = order === 'top' ? 'linear-gradient(#000 calc(100% - 56px), transparent)' : 'linear-gradient(transparent, #000 56px)';
 
   return (
-    <div ref={box} onPointerDownCapture={() => { if (motionOn) setSkipN((n) => n + 1); pvM.current?.skip(); }} data-moonchat data-motion={motionOn ? 1 : 0} data-phase={phase} data-friend={friendId} data-mood={cur?.plan.mood ?? 'none'} data-net={netDown ? 'down' : 'up'} style={{ position: 'absolute', inset: 0, overflow: 'hidden', fontFamily: FONT, color: CREAM, background: 'transparent' }}>
+    <div ref={box} onPointerDownCapture={(e) => { downPt.current = { x: e.clientX, y: e.clientY }; }} onPointerUpCapture={(e) => { const d = downPt.current; downPt.current = null; movedRef.current = !!d && isScrollMove(d, { x: e.clientX, y: e.clientY }); if (motionOn && !movedRef.current) setSkipN((n) => n + 1); if (!movedRef.current) pvM.current?.skip(); }} data-moonchat data-motion={motionOn ? 1 : 0} data-phase={phase} data-friend={friendId} data-mood={cur?.plan.mood ?? 'none'} data-net={netDown ? 'down' : 'up'} style={{ position: 'absolute', inset: 0, overflow: 'hidden', fontFamily: FONT, color: CREAM, background: 'transparent' }}>
       <style>{TYPE_CSS}</style>
       <div aria-hidden data-tint style={{ position: 'absolute', inset: 0, background: cur?.plan.colour ?? 'transparent', opacity: cur && cur.plan.mood !== 'calm' && !calm ? 0.07 : 0, transition: 'opacity 900ms ease, background 900ms ease' }} />
       {p.onClose && <button aria-label="もどる" onClick={p.onClose} style={{ position: 'absolute', left: 12, top: 12, width: 44, height: 44, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', zIndex: 5 }}><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
@@ -624,7 +634,7 @@ export function MoonChatView(p: MoonChatViewProps) {
       </div>
 
       {/* ONE vertical chronological timeline in the upper part of the screen (the dark sky): oldest at the top, newest at the bottom (auto-scrolls; scroll up for the past); your lines right, the friend's left; no bubbles; the top edge fades */}
-      <div data-timeline data-order={order} ref={listEl} onScroll={onList} onClick={skipReveal} style={{ position: 'absolute', left: T.left, top: T.top, width: T.width, height: T.height, overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : '56px 4px 6px', display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: `calc(var(--pv-to, 1) * ${hidden || cut ? 0 : 1})`, transition: pv ? 'none' : 'opacity 300ms', zIndex: 3, overscrollBehavior: 'contain' }}>
+      <div data-timeline data-order={order} ref={listEl} onScroll={onList} onClick={() => { if (movedRef.current) { movedRef.current = false; return; } skipReveal(); }} style={{ position: 'absolute', left: T.left, top: T.top, width: T.width, height: T.height, overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : '56px 4px 6px', display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: `calc(var(--pv-to, 1) * ${hidden || cut ? 0 : 1})`, transition: pv ? 'none' : 'opacity 300ms', zIndex: 3, overscrollBehavior: 'contain', touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' }}>
         <div ref={contentEl} data-timeline-content style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', justifyContent: order === 'bottom' ? 'flex-end' : 'flex-start' }}>
         {order === 'top' && talking && liveText && <TimelineRow live side="me" compact={compact} base={myBase}><TypeLine plan={renderPlan({ text: liveText, speaker: { id: ME } })} base={myBase} calm instant tone="me" /></TimelineRow>}
         {order === 'top' && talking && !liveText && <div data-live style={{ fontSize: 18, padding: '6px 0', textAlign: 'right', WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</div>}

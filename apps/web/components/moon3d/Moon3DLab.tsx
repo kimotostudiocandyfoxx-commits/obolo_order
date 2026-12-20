@@ -23,6 +23,9 @@ import { preloadSofaAssets } from './SofaModel';
 import { craterFrom, floorFrom } from '@/lib/moon3d/groundOpts';
 import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
 import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
+import { mockCollection } from '@/lib/moon3d/domeBrowse';
+import type { BrowseUi } from './DomeBrowser';
+import { DomeBrowseOverlay, hintSeen, markHintSeen, type Opened } from './DomeBrowseOverlay';
 import { SummonPicker, type LabelApi } from './SummonPicker';
 import type { PadEvent } from './SummonPad';
 import { mergeEntries, mockSummonSource, padVariantFrom, pickerFrom, summonOn, FIRST_PAGE, type SummonEntry, type SummonSource } from '@/lib/moon3d/summon';
@@ -69,13 +72,19 @@ export function Moon3DLab() {
   const [lines, setLines] = useState<Record<string, string>>({});
   const [loaded, setLoaded] = useState(false);
   const [phase, setPhase] = useState<Phase>('plaza');
+  // the seated browser (?browse=folders default | arc, ?mockfolders=N, ?tone=old, ?domebg=glass|old|1|2|3 (the inside of the closed dome; default glass), ?hint=1): the large view and the first-time hint
+  const [opened, setOpened] = useState<Opened | null>(null);
+  const [hint, setHint] = useState(() => typeof window === 'undefined' ? false : new URLSearchParams(window.location.search).get('hint') === '1' || !hintSeen());
+  const reduced = useMemo(() => typeof window !== 'undefined' && (new URLSearchParams(window.location.search).get('reduced') === '1' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
+  const [bui, setBui] = useState<BrowseUi | null>(null);
+  const [renaming, setRenaming] = useState<{ folder: number; title: string } | null>(null);
+  const closeOpened = useCallback(() => { setOpened(null); wref.current?.browser?.setOpen(false); }, []);
   const [thread, setThread] = useState<ChatThread | null>(null);
   const [tapState, setTapState] = useState<TapState>(tapIdle);
   const [bubble, setBubble] = useState<string | null>(null);
   const [overlay, setOverlay] = useState<ChatOverlay | null>(null);
   const overlayRef = useRef<ChatOverlay | null>(null);
   const timers = useRef<number[]>([]);
-  const swipe = useRef<{ x: number; y: number; t: number } | null>(null);
   const tapRef = useRef<TapState>(tapIdle);
   const phaseRef = useRef<Phase>('plaza');
   const [stream, setStream] = useState(Number(params.get('stream') ?? 0) || 0);
@@ -184,7 +193,7 @@ export function Moon3DLab() {
     timers.current.push(window.setTimeout(() => wref.current?.setChatFriendVisible(false), light ? 0 : CHAT.hideFriendMs));
     if (!light) timers.current.push(window.setTimeout(() => { if (overlayRef.current) { overlayRef.current = { ...overlayRef.current, phase: 'idle' }; setOverlay(overlayRef.current); } }, CHAT.cutoverMs));
   }, [light]);
-  /** back / swipe down: the flat chat zooms back into the 3D friend and fades, the camera goes back to Jupiter's view, the friends rise */
+  /** back button / Escape only (no swipe): the flat chat zooms back into the 3D friend and fades, the camera goes back to Jupiter's view, the friends rise */
   const leaveChat = useCallback(() => {
     const w = wref.current;
     if (!w || (phaseRef.current !== 'chat' && phaseRef.current !== 'approachingChat')) return;
@@ -277,6 +286,18 @@ export function Moon3DLab() {
       friendSource: friendSourceFrom(params.get('friends')),
       member: params.get('member') ?? 'p2',
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),
+      browse: {
+        source: params.get('browse') === 'arc' ? null : mockCollection(Number(params.get('mockfolders')) || 5),
+        tone: params.get('tone') === 'old' ? 'old' : 'night',
+        bg: ((v) => (v === 'old' ? 'old' : v === '1' ? 1 : v === '2' ? 2 : v === '3' ? 3 : 'glass') as 'old' | 1 | 2 | 3 | 'glass')(params.get('domebg')),
+        reduced,
+        onEvent: (e) => {
+          if (e.type === 'moved') { setHint(false); markHintSeen(); }
+          else if (e.type === 'ui') setBui(e.ui);
+          else if (e.type === 'rename') setRenaming({ folder: e.folder, title: e.title });
+          else if (e.type === 'open') { setOpened({ folder: e.folder, item: e.item }); wref.current?.browser?.setOpen(true); }
+        },
+      },
       dpr: Number(params.get('dpr')) || 1, // 1x (R-PERF-01); ?dpr= overrides
       onPhase: (p) => { phaseRef.current = p; setPhase(p); onPhaseRef.current(p); },
       onTap: (t) => applyTapRef.current(t),
@@ -285,12 +306,13 @@ export function Moon3DLab() {
       onProject: (l) => onProjectRef.current(l),
     });
       wref.current = w;
+      if (w.phase() !== 'plaza') { phaseRef.current = w.phase(); setPhase(w.phase()); } // ?dome=1 starts seated: no transition event comes
       setLoaded(true);
       void loadPad(false);
       (window as unknown as { __moon3d: unknown }).__moon3d = { world: w, tap: (t: Target) => applyTapRef.current(t) };
     });
     return () => { gone = true; w?.dispose(); wref.current = null; };
-  }, [light, params]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [light, params, reduced]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const closeThread = () => {
     setThread(null);
@@ -332,7 +354,7 @@ export function Moon3DLab() {
           </div>
         )}
       </div>
-      {(phase === 'seated' || phase === 'seatedLoading') && !thread && (
+      {(phase === 'seated' || phase === 'seatedLoading') && !thread && !opened && (
         <button data-stand aria-label="もどる" onClick={() => wref.current?.stand()} style={{ position: 'absolute', left: 16, top: 16, width: 52, height: 52, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', boxShadow: `0 3px 0 ${INK}33`, zIndex: 20 }}>
           <svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
@@ -346,15 +368,14 @@ export function Moon3DLab() {
       {overlay && (
         <div
           data-moonchat-host data-leaving={overlay.leaving ? '1' : '0'}
-          onPointerDown={(e) => { const t = e.target as HTMLElement; swipe.current = t.closest('input,button') ? null : { x: e.clientX, y: e.clientY, t: performance.now() }; }}
-          onPointerUp={(e) => { const d = swipe.current; swipe.current = null; if (d && e.clientY - d.y > 110 && Math.abs(e.clientX - d.x) < 70 && performance.now() - d.t < 800) leaveChat(); }}
-          style={{ position: 'absolute', inset: 0, zIndex: 30, touchAction: 'none', opacity: overlay.leaving ? 0 : 1, transform: overlay.leaving ? 'scale(0.6)' : 'none', transformOrigin: `${overlay.cx}px ${overlay.cy}px`, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease, transform ${light ? 0 : CHAT.fadeOutMs}ms cubic-bezier(.4,0,.8,.6)` }}
+          style={{ position: 'absolute', inset: 0, zIndex: 30, opacity: overlay.leaving ? 0 : 1, transform: overlay.leaving ? 'scale(0.6)' : 'none', transformOrigin: `${overlay.cx}px ${overlay.cy}px`, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease, transform ${light ? 0 : CHAT.fadeOutMs}ms cubic-bezier(.4,0,.8,.6)` }}
         >
           <Suspense fallback={null}>
             <MoonChatLazy world={overlay.world} friendId={overlay.fig} phase={overlay.phase} enterFrom={overlay.from} onClose={leaveChat} onReady={startCut} chrome={false} myPack={MY_PACK} myFigureId="e01" />
           </Suspense>
         </div>
       )}
+      <DomeBrowseOverlay ui={phase === 'seated' ? bui : null} api={wref.current?.browser ?? null} rename={renaming} onRenameDone={() => setRenaming(null)} opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />
       {!chatting && <BluenaButton onPick={thread ? (it) => bluenaPick.current?.(it) : undefined} />}
     </div>
   );
