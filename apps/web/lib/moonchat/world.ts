@@ -39,10 +39,14 @@ const ANSWERS: Record<ChatMood, string[]> = {
   calm: ['うん、そうだね', 'おつかれさま、ゆっくりやすんでね', 'きょうね、月の魔法でお花がさいたの。ほんとにきれいだったから、あとでいっしょに見にいこうよ。ぜったい気に入ると思う！'],
 };
 let n = 0;
+let lastAnswer = '';
 export function replyTo(userText: string): string {
   const list = ANSWERS[moodOf(userText)];
-  // the calm list's long line comes up now and then (the drama camera)
-  return list[(n++ + userText.length) % list.length];
+  // the calm list's long line comes up now and then (the drama camera); the same line never comes twice in a row
+  let a = list[(n++ + userText.length) % list.length];
+  if (a === lastAnswer && list.length > 1) a = list[(n++ + userText.length) % list.length];
+  lastAnswer = a;
+  return a;
 }
 
 /** the meta a sender's phone attaches (the mood the rules found; a few bytes) */

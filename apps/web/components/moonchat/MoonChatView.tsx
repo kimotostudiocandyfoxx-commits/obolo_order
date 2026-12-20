@@ -12,10 +12,13 @@ import { ME, NAMES, OPENING, PICS, buildChatWorld, replyTo, type ChatWorld } fro
 import { speakSeconds } from '@/lib/moonchat/mouth';
 import { CALM_LINE_S, LINE_GAP_S, charsPerLine, messageEnd, splitDisplayLines } from '@/lib/moonchat/reveal';
 import { groundLayout, type FigAlign, type Feet } from '@/lib/moonchat/layout';
+import { followsNewest, isScrollMove, type Pt } from '@/lib/moonchat/scrollGesture';
 import { OWN_MAX, atNewest, displayOrder, newestScrollTop, type Order } from '@/lib/moonchat/timeline';
 import { Composer, composerMetrics, type Layout, type StickerMode } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
+import { VoiceSheet } from './VoiceSheet';
+import { browserVoiceQueue, readTune, readVoiceOn, saveTune, saveVoiceOn, type VoiceOverrides, type VoiceQueue } from '@/lib/moonchat/voice';
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
 import { useArtBox } from './opaque';
 
@@ -57,6 +60,10 @@ export type MoonChatViewProps = {
   /** the friend's first line carries this meta (marks etc.) */
   firstMeta?: Record<string, unknown>;
   effects?: 'normal' | 'reduced';
+  /** EXPERIMENTAL: read the friend's lines aloud (browser speechSynthesis, on device). undefined = the saved setting (default off) */
+  voice?: boolean;
+  /** lab only: the small tuning sheet (?voicelab=1) */
+  voiceLab?: boolean;
   phase?: Phase;
   autoCutover?: number;
   onPhase?: (p: Phase) => void;
@@ -96,6 +103,20 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [friendId, setFriendId] = useState(p.friendId);
   const [effects, setEffects] = useState<'normal' | 'reduced'>(() => { try { return p.effects ?? (localStorage.getItem('obolo.moonchat.effects') === 'reduced' ? 'reduced' : 'normal'); } catch { return p.effects ?? 'normal'; } });
   const setFx = (v: 'normal' | 'reduced') => { setEffects(v); try { localStorage.setItem('obolo.moonchat.effects', v); } catch { /* not saved */ } };
+  const [voiceOn, setVoiceOn] = useState(false);
+  const [voiceSheet, setVoiceSheet] = useState(false);
+  const [tune, setTuneS] = useState<VoiceOverrides>({});
+  const vq = useRef<VoiceQueue | null>(null);
+  useEffect(() => {
+    const on = p.voice ?? readVoiceOn();
+    const t = readTune();
+    setVoiceOn(on); setTuneS(t);
+    vq.current = browserVoiceQueue({ enabled: on, overrides: t });
+    return () => { vq.current?.cancel(); vq.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const toggleVoice = () => { const on = !voiceOn; setVoiceOn(on); saveVoiceOn(on); vq.current?.setEnabled(on); if (on) vq.current?.unlock(); };
+  const setTune = (t: VoiceOverrides) => { setTuneS(t); saveTune(t); vq.current?.setOverrides(t); };
   const [mode, setModeS] = useState<StickerMode>(() => { const v = LS('obolo.moonchat.sticker2'); return v === 'auto' || v === 'plain' ? v : 'manual'; });
   const setMode = (m: StickerMode) => { setModeS(m); LS('obolo.moonchat.sticker2', m); setPick(null); };
   const light = useMemo(() => lightMode(), []);
@@ -123,6 +144,8 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [hint, setHint] = useState(false);
   const [micDead, setMicDead] = useState(false);
   const [skipN, setSkipN] = useState(0);
+  const downPt = useRef<Pt | null>(null);
+  const movedRef = useRef(false);
   const [motionOn, setMotionOn] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const dict = useRef<Dictation | null>(null);
@@ -226,6 +249,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     const dur = (c: Chunk) => (calmRef.current ? CALM_LINE_S : speakSeconds(c.plan.text));
     const show = (c: Chunk, first: boolean) => {
       r.curKey = c.key;
+      vq.current?.say(m.senderId ?? friendId, c.plan.text); // read aloud as the line starts to appear (never your own lines: play() is only for the friend's)
       if (first) setEntries((cl) => [...cl, { key: ek, side: 'them' as const, kind: 'text' as const, chunks: [c] }].slice(-80));
       else setEntries((cl) => cl.map((e) => (e.key === ek ? { ...e, chunks: [...e.chunks, c] } : e)));
       // the next line (or the end of the message) waits for THIS line to finish appearing, plus a short natural gap
@@ -239,10 +263,12 @@ export function MoonChatView(p: MoonChatViewProps) {
       else { if (rv.current === r) rv.current = null; done(); }
     }
     show(chunks[0], true);
-  }, [addEntryText]);
+  }, [addEntryText, friendId]);
   const skipReveal = useCallback(() => {
+    vq.current?.unlock(); // a tap on the chat is the user gesture iOS needs
     const r = rv.current;
     if (!r) return;
+    vq.current?.cancel();
     r.taps++;
     if (r.timer) { clearTimeout(r.timer); r.timer = null; }
     if (r.taps === 1) {
@@ -284,6 +310,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   useEffect(() => {
     let live = true;
     seen.current = new Set();
+    vq.current?.cancel();
     played.current = new Set();
     readyRef.current = false;
     timers.current.forEach(clearTimeout); timers.current = [];
@@ -501,6 +528,13 @@ export function MoonChatView(p: MoonChatViewProps) {
     return () => clearTimeout(t);
   }, []);
   useEffect(() => () => { dict.current?.cancel(); }, []);
+  // Escape is the only key that leaves (with the back button); no swipe / drag does
+  useEffect(() => {
+    if (!p.onClose) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onClose?.(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [p.onClose]);
 
   // ---- layout: the figure stands on the floor line, the timeline of lines is in the upper part of the screen
   const bottomUi = composerMetrics(layout, size.w, size.h, kb, mode, segments.length > 0).bottom;
@@ -525,7 +559,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const onList = () => {
     const el = listEl.current;
     if (!el) return;
-    const at = atNewest(el, order);
+    const at = order === 'bottom' ? followsNewest(el) : atNewest(el, order);
     pinnedRef.current = at;
     setPinned(at);
     if (at) setUnseen(0);
@@ -557,7 +591,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const edge = order === 'top' ? 'linear-gradient(#000 calc(100% - 56px), transparent)' : 'linear-gradient(transparent, #000 56px)';
 
   return (
-    <div ref={box} onPointerDownCapture={() => { if (motionOn) setSkipN((n) => n + 1); }} data-moonchat data-motion={motionOn ? 1 : 0} data-phase={phase} data-friend={friendId} data-mood={cur?.plan.mood ?? 'none'} data-net={netDown ? 'down' : 'up'} style={{ position: 'absolute', inset: 0, overflow: 'hidden', fontFamily: FONT, color: CREAM, background: 'transparent' }}>
+    <div ref={box} onPointerDownCapture={(e) => { downPt.current = { x: e.clientX, y: e.clientY }; }} onPointerUpCapture={(e) => { const d = downPt.current; downPt.current = null; movedRef.current = !!d && isScrollMove(d, { x: e.clientX, y: e.clientY }); if (motionOn && !movedRef.current) setSkipN((n) => n + 1); }} data-moonchat data-motion={motionOn ? 1 : 0} data-phase={phase} data-friend={friendId} data-mood={cur?.plan.mood ?? 'none'} data-net={netDown ? 'down' : 'up'} style={{ position: 'absolute', inset: 0, overflow: 'hidden', fontFamily: FONT, color: CREAM, background: 'transparent' }}>
       <style>{TYPE_CSS}</style>
       <div aria-hidden data-tint style={{ position: 'absolute', inset: 0, background: cur?.plan.colour ?? 'transparent', opacity: cur && cur.plan.mood !== 'calm' && !calm ? 0.07 : 0, transition: 'opacity 900ms ease, background 900ms ease' }} />
       {p.onClose && <button aria-label="もどる" onClick={p.onClose} style={{ position: 'absolute', left: 12, top: 12, width: 44, height: 44, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', zIndex: 5 }}><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
@@ -572,7 +606,7 @@ export function MoonChatView(p: MoonChatViewProps) {
       </div>
 
       {/* ONE vertical chronological timeline in the upper part of the screen (the dark sky): oldest at the top, newest at the bottom (auto-scrolls; scroll up for the past); your lines right, the friend's left; no bubbles; the top edge fades */}
-      <div data-timeline data-order={order} ref={listEl} onScroll={onList} onClick={skipReveal} style={{ position: 'absolute', left: T.left, top: T.top, width: T.width, height: T.height, overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : '56px 4px 6px', display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: hidden || cut ? 0 : 1, transition: 'opacity 300ms', zIndex: 3, overscrollBehavior: 'contain' }}>
+      <div data-timeline data-order={order} ref={listEl} onScroll={onList} onClick={() => { if (movedRef.current) { movedRef.current = false; return; } skipReveal(); }} style={{ position: 'absolute', left: T.left, top: T.top, width: T.width, height: T.height, overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : '56px 4px 6px', display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: hidden || cut ? 0 : 1, transition: 'opacity 300ms', zIndex: 3, overscrollBehavior: 'contain', touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' }}>
         <div ref={contentEl} data-timeline-content style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', justifyContent: order === 'bottom' ? 'flex-end' : 'flex-start' }}>
         {order === 'top' && talking && liveText && <TimelineRow live side="me" compact={compact} base={myBase}><TypeLine plan={renderPlan({ text: liveText, speaker: { id: ME } })} base={myBase} calm instant tone="me" /></TimelineRow>}
         {order === 'top' && talking && !liveText && <div data-live style={{ fontSize: 18, padding: '6px 0', textAlign: 'right', WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</div>}
@@ -656,11 +690,14 @@ export function MoonChatView(p: MoonChatViewProps) {
           {FRIEND_IDS.map((id) => (
             <button key={id} data-pick={id} aria-label={NAMES[id]} onClick={() => setFriendId(id)} style={{ width: 28, height: 28, borderRadius: '50%', border: `2px solid ${id === friendId ? CREAM : 'transparent'}`, padding: 0, background: `#f3e4c2 url(/lab/chibi2d/${id}-t.webp) 50% 3%/210% auto no-repeat`, cursor: 'pointer' }} />
           ))}
+          <button data-voice-toggle={voiceOn ? 'on' : 'off'} onClick={toggleVoice} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: voiceOn ? CREAM : 'transparent', color: voiceOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{voiceOn ? 'こえ：あり' : 'こえ：なし'}</button>
+          {p.voiceLab && <button data-voice-sheet-open onClick={() => setVoiceSheet((v) => !v)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>こえの設定</button>}
           {(['normal', 'reduced'] as const).map((v) => (
             <button key={v} data-effects={v} onClick={() => setFx(v)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: effects === v ? CREAM : 'transparent', color: effects === v ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{v === 'normal' ? 'エフェクト：ふつう' : 'ひかえめ'}</button>
           ))}
         </div>
       )}
+      {p.voiceLab && voiceSheet && <VoiceSheet ids={FRIEND_IDS} names={NAMES} queue={vq.current} tune={tune} onTune={setTune} onClose={() => setVoiceSheet(false)} initial={friendId} />}
     </div>
   );
 }
