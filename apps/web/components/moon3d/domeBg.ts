@@ -9,10 +9,14 @@ import { canvasTex, rng } from './paint';
  *   variant 2 (default): + slowly drifting hand-painted dry-brush cloud swirls on the inner wall (a procedural seeded brush atlas, flat, no glow) and two
  *              faint flat curved reflection strokes painted into the same atlas
  *   variant 3: + the focused folder's works as a loose constellation of flat brush dabs (<= 88) that drift slowly closer, one extra draw
+ *   'glass' (the DEFAULT, owner choice after seeing all of them): the smooth gradient sphere of variant 1 behind a polished glass-pane frame: evenly spaced
+ *              curved ribs (20 meridians every 18 deg and 4 latitude rings every 18 deg, built as thin flat ribbons of constant world width so they thin with
+ *              distance, no 1-px lines = no aliasing or wobble), a well-finished base rim (a ring and a hairline inside it) and three flat painted
+ *              reflection strokes (no glow). Cost: 3 draws.
  * Cost: variant 1 = 2 draws, 2 = 3, 3 = 4; all built once, hidden; setProgress only changes opacity. Light mode = variant 1 (static). Reduced effects = no drift.
  * ?domebg=old keeps the previous panes + frame lines (glassDome.ts).
  */
-export type DomeBgVariant = 1 | 2 | 3;
+export type DomeBgVariant = 1 | 2 | 3 | 'glass';
 export type DomeBg = {
   group: THREE.Group;
   setProgress: (p: number) => void;
@@ -30,7 +34,8 @@ export function createDomeBg(o: { decorate?: <M extends THREE.Material>(m: M) =>
   const R = DOME.r;
   const group = new THREE.Group();
   group.name = 'domeBg';
-  const variant: DomeBgVariant = o.light ? 1 : o.variant;
+  const variant: DomeBgVariant = o.light && o.variant !== 'glass' ? 1 : o.variant;
+  const glass = variant === 'glass';
   const eye = new THREE.Vector3(o.eye.x, o.eye.y, o.eye.z);
   const gaze = new THREE.Vector3(o.gaze.x, o.gaze.y, o.gaze.z).normalize();
 
@@ -64,9 +69,77 @@ export function createDomeBg(o: { decorate?: <M extends THREE.Material>(m: M) =>
   rim.renderOrder = 7;
   group.add(rim);
 
+  // ---- glass: ribs and reflection strokes as one merged ribbon mesh (vertex alpha), a hairline inside the rim ----
+  let ribs: THREE.Mesh | null = null, ribGeo: THREE.BufferGeometry | null = null, ribMat: THREE.MeshBasicMaterial | null = null, hairG: THREE.TorusGeometry | null = null, hairMat: THREE.MeshBasicMaterial | null = null;
+  if (glass) {
+    const P: number[] = [], C: number[] = [], I: number[] = [];
+    const gAz0 = Math.atan2(gaze.x, gaze.z);
+    const RR = R * 1.003;
+    const at = (az: number, el: number) => [RR * Math.sin(az) * Math.cos(el), RR * Math.sin(el), RR * Math.cos(az) * Math.cos(el)] as const;
+    /** a flat ribbon along (az, el) points on the sphere: world width w(t), alpha a(t) */
+    const ribbon = (pts: [number, number][], w: (t: number) => number, a: (t: number) => number, closed = false) => {
+      const n = pts.length, base = P.length / 3;
+      for (let i = 0; i < n; i++) {
+        const [az, el] = pts[i], q = at(az, el);
+        const [az2, el2] = pts[closed ? (i + 1) % n : Math.min(n - 1, i + 1)], [az1, el1] = pts[closed ? (i + n - 1) % n : Math.max(0, i - 1)];
+        const p2 = at(az2, el2), p1 = at(az1, el1);
+        const tx = p2[0] - p1[0], ty = p2[1] - p1[1], tz = p2[2] - p1[2];
+        // side = normal x tangent
+        const nx = q[0] / RR, ny = q[1] / RR, nz = q[2] / RR;
+        let sx = ny * tz - nz * ty, sy = nz * tx - nx * tz, sz = nx * ty - ny * tx;
+        const sl = Math.hypot(sx, sy, sz) || 1; const hw = w(i / (n - 1)) / 2; sx = (sx / sl) * hw; sy = (sy / sl) * hw; sz = (sz / sl) * hw;
+        P.push(q[0] - sx, q[1] - sy, q[2] - sz, q[0] + sx, q[1] + sy, q[2] + sz);
+        const al = a(i / (n - 1));
+        C.push(1, 1, 1, al, 1, 1, 1, al);
+      }
+      for (let i = 0; i < n - 1; i++) { const k = base + i * 2; I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+      if (closed) { const k = base + (n - 1) * 2; I.push(k, k + 1, base, k + 1, base + 1, base); }
+    };
+    const NM = 20, NR = o.light ? 48 : 120, NE = o.light ? 20 : 44, W = 0.017;
+    const off = 9 * DEG; // a rib pair straddles the line of sight, so the centre pane is clean
+    for (let k = 0; k < NM; k++) { // meridians: from the rim up to a small ring near the top, thinning towards the top
+      const az = gAz0 + off + (k / NM) * Math.PI * 2;
+      const pts: [number, number][] = [];
+      for (let i = 0; i <= NE; i++) pts.push([az, (0.6 + (i / NE) * 76.4) * DEG]);
+      ribbon(pts, (t) => W * (1 - 0.45 * t), () => 0.62);
+    }
+    for (const eDeg of [18, 36, 54, 72]) { // latitude rings, evenly spaced
+      const pts: [number, number][] = [];
+      for (let i = 0; i < NR; i++) pts.push([(i / NR) * Math.PI * 2, eDeg * DEG]);
+      ribbon(pts, () => W * (eDeg > 60 ? 0.85 : 1), () => 0.62, true);
+    }
+    // the top cap ring
+    { const pts: [number, number][] = []; for (let i = 0; i < 48; i++) pts.push([(i / 48) * Math.PI * 2, 77 * DEG]); ribbon(pts, () => W * 0.8, () => 0.62, true); }
+    // flat painted reflection strokes (white, tapered ends, no glow): in the upper left and right of the view, one faint low one
+    const stroke = (az0: number, az1: number, el: number, width: number, alpha: number) => {
+      const pts: [number, number][] = [];
+      for (let i = 0; i <= 28; i++) { const t = i / 28; pts.push([gAz0 + (az0 + (az1 - az0) * t) * DEG, (el + Math.sin(t * Math.PI) * 1.2) * DEG]); }
+      ribbon(pts, (t) => width * Math.sin(Math.PI * Math.min(1, Math.max(0.05, t))), (t) => alpha * Math.min(1, Math.sin(Math.PI * t) * 2.2));
+    };
+    stroke(-66, -24, 45, 0.16, 0.26); stroke(-62, -38, 47.6, 0.07, 0.2);
+    stroke(30, 58, 62, 0.14, 0.22); stroke(-18, 10, 27, 0.1, 0.14);
+    ribGeo = new THREE.BufferGeometry();
+    ribGeo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    ribGeo.setAttribute('color', new THREE.Float32BufferAttribute(C, 4));
+    ribGeo.setIndex(I);
+    ribGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), R * 1.2);
+    ribMat = D(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+    ribs = new THREE.Mesh(ribGeo, ribMat);
+    ribs.frustumCulled = false;
+    ribs.renderOrder = 6;
+    group.add(ribs);
+    // the base rim: the ring above plus a hairline just inside it
+    hairG = new THREE.TorusGeometry(R * 0.985, 0.018, 4, o.light ? 48 : 128);
+    hairG.rotateX(Math.PI / 2); hairG.translate(0, 0.16, 0);
+    hairMat = D(new THREE.MeshBasicMaterial({ color: '#e9edff', transparent: true, opacity: 0, depthWrite: false }));
+    const hair = new THREE.Mesh(hairG, hairMat);
+    hair.renderOrder = 7;
+    group.add(hair);
+  }
+
   // ---- clouds: a seeded dry-brush atlas on a slightly smaller sphere, drifting round slowly ----
   let cloud: THREE.Mesh | null = null, cloudTex: THREE.CanvasTexture | null = null, cloudMat: THREE.MeshBasicMaterial | null = null, cloudGeo: THREE.SphereGeometry | null = null;
-  if (variant >= 2) {
+  if (variant === 2 || variant === 3) {
     const W = 1024, H = 256;
     cloudTex = canvasTex(W, H, (g, w, h) => {
       g.lineCap = 'round'; g.lineJoin = 'round';
@@ -109,7 +182,7 @@ export function createDomeBg(o: { decorate?: <M extends THREE.Material>(m: M) =>
   const sp = new Float32Array(STARS_MAX * 3), sc = new Float32Array(STARS_MAX * 4);
   const sAz = new Float32Array(STARS_MAX), sEl = new Float32Array(STARS_MAX), sPh = new Float32Array(STARS_MAX), sSp = new Float32Array(STARS_MAX), sHit = new Float32Array(STARS_MAX), sTone = new Float32Array(STARS_MAX);
   let nStars = 0, folderT0 = 0, fadeIn = 1;
-  if (variant >= 3) {
+  if (variant === 3) {
     // a rounded brush dab (an irregular blob), not the outside sky's four-point star
     starsTex = canvasTex(48, 48, (g) => {
       const r = rng(7); g.fillStyle = '#fff'; g.beginPath();
@@ -156,6 +229,8 @@ export function createDomeBg(o: { decorate?: <M extends THREE.Material>(m: M) =>
     wallMat.opacity = 0.94 * prog; // nearly opaque: the glass is closed, the outside sky is not seen through it
     rimMat.opacity = 0.7 * prog;
     if (cloudMat) cloudMat.opacity = 0.95 * prog;
+    if (ribMat) ribMat.opacity = 0.95 * prog;
+    if (hairMat) hairMat.opacity = 0.55 * prog;
     if (starsMat) starsMat.opacity = prog * prog;
   };
   setProgress(0);
@@ -179,9 +254,9 @@ export function createDomeBg(o: { decorate?: <M extends THREE.Material>(m: M) =>
     }
   };
   const dispose = () => {
-    [sph, rimG, cloudGeo, starsGeo].forEach((g) => g?.dispose());
-    [wallMat, rimMat, cloudMat, starsMat].forEach((m) => m?.dispose());
+    [sph, rimG, cloudGeo, starsGeo, ribGeo, hairG].forEach((g) => g?.dispose());
+    [wallMat, rimMat, cloudMat, starsMat, ribMat, hairMat].forEach((m) => m?.dispose());
     [cloudTex, starsTex].forEach((t) => t?.dispose());
   };
-  return { group, setProgress, tick, setFolder, dispose, stats: { tris: sph.index!.count / 3 + (rimG.index?.count ?? 0) / 3 + (cloudGeo?.index ? cloudGeo.index.count / 3 : 0), draws: 2 + (variant >= 2 ? 1 : 0) + (variant >= 3 ? 1 : 0) } };
+  return { group, setProgress, tick, setFolder, dispose, stats: { tris: sph.index!.count / 3 + (rimG.index?.count ?? 0) / 3 + (ribGeo?.index ? ribGeo.index.count / 3 : 0) + (hairG?.index ? hairG.index.count / 3 : 0) + (cloudGeo?.index ? cloudGeo.index.count / 3 : 0), draws: 2 + (glass ? 2 : 0) + (variant === 2 || variant === 3 ? 1 : 0) + (variant === 3 ? 1 : 0) } };
 }
