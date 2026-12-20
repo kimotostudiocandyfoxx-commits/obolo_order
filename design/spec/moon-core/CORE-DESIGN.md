@@ -55,7 +55,7 @@ Auth: `Authorization: Bearer <old session token>`. Writes accept `Idempotency-Ke
 | edit own plaza | `PATCH /v1/plazas/me/:planet` `{rings?, oshi?, form?}` + `If-Match: <version>` | optimistic concurrency, 409 on mismatch |
 | lock | `PUT /v1/me/plaza-lock` `{lock:'open'|'friends'}` | one per user |
 | me | `GET /v1/me`, `PATCH /v1/me` (display name, colour, frame shape) | |
-| media upload | `POST /v1/media` -> `{mediaId, uploadUrl}` (presigned R2 PUT), `POST /v1/media/:id/complete` | server checks size, mime, sha256 |
+| media upload | `POST /v1/media` -> `{mediaId, uploadUrl}` (presigned R2 PUT), `POST /v1/media/:id/complete` | server probes the file against the preset (validate only, never converts), checks size, mime, sha256, quota |
 | work create (Moon) | `POST /v1/works` `{kind, title, versions[0]}` -> private work | called by the Moon create step with a finished job result |
 | work version | `POST /v1/works/:id/versions`, `PUT /v1/works/:id/current` | |
 | work post ("星へ飛ばす") | `POST /v1/works/:id/post` `{price?:0|8}` | no planet parameter: the planet comes from `kind`. Sets `posted_at=now` once, after the check (tags/safety). A posted work cannot be posted again (DECISIONS #2). Capacity of a My~ inside: 88; see OPEN-QUESTIONS (the old "89th publish returns the oldest" rule conflicts with post-once). |
@@ -75,7 +75,7 @@ Auth: `Authorization: Bearer <old session token>`. Writes accept `Idempotency-Ke
 | head | `GET /v1/users/:id/head` (viewer relation checked), `POST /v1/me/head/versions` (from the pipeline) | |
 | ops | `GET /healthz`, `GET /v1/admin/ledger/verify` (hash-chain + balance = sum check) | |
 
-Error codes (stable): `FRIENDS_ONLY`, `FOR_SALE`, `NOT_ENOUGH_BALANCE`, `ALREADY_OWNED`, `OWN_WORK`, `AGE_RESTRICTED`, `MONTH_CAP`, `QUOTA_FULL`, `STEP_UP_REQUIRED`, `STALE_VERSION`, `PLAZA_FULL`, `NOT_FOUND`.
+Error codes (stable): `FRIENDS_ONLY`, `FOR_SALE`, `NOT_ENOUGH_BALANCE`, `ALREADY_OWNED`, `OWN_WORK`, `AGE_RESTRICTED`, `MONTH_CAP`, `QUOTA_FULL`, `BAD_MEDIA_PRESET`, `FILE_TOO_LARGE`, `STEP_UP_REQUIRED`, `STALE_VERSION`, `PLAZA_FULL`, `NOT_FOUND`.
 
 ## 3. IDs and versioning rules
 - `userId` = old uuid, forever. `workId`, `mediaId`, `folderId`, `purchaseId` = UUIDv7. `plazaId` = the pair; string form `<userId>:<planet>`. `planetId` = shared planet list (`jupiter`..`neptune`, plus `null` = Moon).
@@ -91,7 +91,16 @@ R2 bucket obolo-core[-test]
   head/<shard>/<userId>/<version>/<tier>.glb|webp   head assets (own folder per version)
   tmp/<uploadId>                                 pending uploads, lifecycle 24 h
 ```
-Quota and file rules (DECISIONS #6): one total per user (`users.storage_quota_bytes`, default = 1 GB; `used_bytes` = sum of `media.bytes` where `state=ready` and kind is a work media; `head/` files and chibi/plaza-generated files are excluded). Video is accepted up to a technical safety cap (200 MB, not shown as a rule), transcoded to 720p (480p fallback) and the original deleted after the transcode succeeds; images resized and recompressed once; audio compressed once; `media.bytes` is the stored (transcoded) size. A full quota blocks creating new works/uploads (`QUOTA_FULL`) but never removes posted works. Cost basis: R2 has no egress fee, so cost = stored GB x monthly price, bounded per user by the quota; an add-on priced above that cost cannot lose money. Extra compute cost: video transcoding (a Cloud Run job or the existing media/transcode code, `S/media/transcode.ts`, to be measured in M2). Unpaid add-on: 30-day grace suggested, then the owner decides what to delete, never silent deletion (later decision).
+Quota and file rules (DECISIONS #6): one total per user (`users.storage_quota_bytes`, default = 1 GB; `used_bytes` = sum of `media.bytes` where `state=ready` and the media is a work media; `head/` files and chibi/plaza-generated files are excluded). A full quota blocks creating new works and uploads (`QUOTA_FULL`) but never removes posted works. Cost basis: R2 has no egress fee, so cost = stored GB x monthly price, bounded per user by the quota; an add-on priced above that cost cannot lose money. **The core never converts media.** The app's export (and the server's own generators) produce the preset; the core validates it at `POST /v1/media/:id/complete` by probing the file (ffprobe-style read, no re-encode) and rejects with `BAD_MEDIA_PRESET` (which field failed) or `FILE_TOO_LARGE` (the hidden safety cap, 200 MB). The stored size is the uploaded size. Presets (first proposal; numbers follow what the old system already uses in `SH/config.ts` `MEDIA_POLICY`, `S/media/transcode.ts` and `S/mv/render.ts`; owner/engineering confirm):
+
+| Kind | Preset (accepted) | Already in the old system |
+|---|---|---|
+| video | container mp4 (faststart), H.264 (main/high), yuv420p, AAC audio, shorter side <= 720 px, <= 30 fps, video bitrate <= 1.5 Mbps (maxrate), audio <= 96-128 kbps, duration <= 60 s by default (per kind up to 180 s for MV, `MV_MAX_SECONDS`) | `MEDIA_POLICY.video` (720, 1500k, 96k, 60 s), MV render 720 px at 24 fps H.264 (`mv/render.ts`), upload re-encode (`media/transcode.ts`) |
+| image | WebP (or JPEG), longer side <= 1600 px, no EXIF/GPS | `MEDIA_POLICY.photo` (1600, quality 80), done server-side today by `sharp` |
+| audio (songs, radio, voice) | AAC in mp4/m4a (or mp3/opus), <= 160 kbps, <= 30 min (`CLIP_AUDIO_MAX_SECONDS`); a voice message <= 3 MB (`VOICE_MAX_BYTES`) | `mix.ts` writes AAC 160k; songs stored as audio/mp4 or audio/mpeg; recordings from `MediaRecorder` (`useRecorder.ts`) in webm/mp4 |
+| poster/cover | WebP, <= 480 px square thumbnail or 1024 px cover | poster 480 px (`mv/render.ts`), generator output 1024 px |
+
+The old upload path DOES convert (photos to WebP 1600, videos to 720p H.264 1.5 Mbps, trimmed) and allows imports through the Bluena clip sheet (`CLIP_MAX_BYTES`: photo 25 MB, video 100 MB, audio 30 MB, file 20 MB; `MEDIA_POLICY.video.maxUploadBytes` 120 MB). The core drops the conversion and the import door (see OPEN-QUESTIONS Batch B). Imported videos, if ever allowed, must be re-encoded to the preset on the device before upload.
 Rules: key always contains `ownerId`, so deleting a user = list+delete the prefix (fast, provable). The DB row is the authority; an object without a row is swept. No raw public URL stored in a work; URLs are derived (`R2_PUBLIC_BASE` + key) or signed for sold works (the trailer is public 15 s, the full file is signed per buyer, 10 min). 
 
 ## 5. Money flow
