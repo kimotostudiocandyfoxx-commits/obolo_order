@@ -22,10 +22,11 @@ import { createJupiterKitFriends, type KitFriends } from './friendRender';
 import { createGlassDome, type DomeBgMode, type DomeTone, type GlassDome } from './glassDome';
 import { createDomeBrowser, type BrowseEvent, type DomeBrowser } from './DomeBrowser';
 import type { CollectionSource } from '@/lib/moon3d/domeBrowse';
-import { dabTex, earthTex, rng, skyTex, toonMat } from './paint';
+import { dabTex, jupiterTex, rng, skyTex, toonMat } from './paint';
 import { buildSofa, buildSofaGlb, type SofaBuild } from './SofaModel';
 import { setObstacles } from '@/lib/moon3d/walk';
 import { HERO_LEAN, scaleFor } from '@/lib/moon3d/scale';
+import { releasedPlanets, pickSky, skyDrift, withSky, skyTapAllowed, type SkyPlanet } from '@/lib/moon3d/planets';
 import { STEER, cycleRate, runLean, runSpeedJ, runTarget, smooth, speedAt, stepBlend, walkAmt, walkSpeedJ } from '@/lib/moon3d/steer';
 import { holdWander, newWander, stepWander, wanderPos, wanderSpeedJ, type Wander } from '@/lib/moon3d/wander';
 import { MOON_FLOAT, MOON_FRIEND } from '@/lib/trip3d/moonFriendKits';
@@ -38,7 +39,7 @@ import { BLUENA_PICK_PX, PRESENT_LIFT, bluenaWins, type BluenaLook } from '@/lib
 import type { CraterMode, FloorId } from '@/lib/moon3d/groundOpts';
 
 /**
- * The 3D Moon plaza scene: ground with a few craters, a painted far Earth, a starry sky, the crescent sofa + table (SofaModel.tsx, replaceable), the player
+ * The 3D Moon plaza scene: ground with a few craters, a starry sky with the planet-jump planets (Jupiter), the crescent sofa + table (SofaModel.tsx, replaceable), the player
  * (real avatar, walks or floats), Bati as the companion, friends flying on orbits, and the glass dome + projector (glassDome.ts).
  * Flat toon look, no glow / bloom. All GPU objects are built (and shaders compiled) once at start; transitions allocate nothing.
  */
@@ -83,6 +84,10 @@ export type WorldOpts = {
   dpr: number;
   onPhase: (p: Phase) => void;
   onTap: (t: Target) => void;
+  /** the planet-jump sky planets (lib/moon3d/planets.ts): on (default) / off (?jump=off), and still (no drift) */
+  jump?: { on: boolean; still?: boolean };
+  /** the page tells the world a modal (the planet picker) is open: the sky does not answer a press */
+  skyBlocked?: () => boolean;
   /** the friend whose card (bubble) is up: Jupiter's st.preview (set when the dash to the friend arrives, cleared 7 units away) */
   onPreview: (userId: string | null) => void;
   onProject: (list: Proj[]) => void;
@@ -124,9 +129,17 @@ export function createMoonWorld(o: WorldOpts) {
   stars.renderOrder = -9;
   stars.rotation.x = SKY_TILT;
   scene.add(stars);
-  const earthMat = new THREE.MeshBasicMaterial({ map: earthTex(), transparent: true, depthWrite: false, fog: false });
-  const earth = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), earthMat);
-  scene.add(earth);
+  // the planet-jump planets (lib/moon3d/planets.ts): flat painted discs far away in the sky (the Earth that hung here is gone: it is not a destination). Plaza view only (faded out on the sofa / in the chat)
+  type SkyObj = { p: SkyPlanet; mat: THREE.MeshBasicMaterial; mesh: THREE.Mesh; x: number; y: number; rPx: number; vis: boolean };
+  const skyObjs: SkyObj[] = (o.jump?.on === false ? [] : releasedPlanets()).map((p) => {
+    const fallback = jupiterTex();
+    const mat = new THREE.MeshBasicMaterial({ map: fallback, transparent: true, depthWrite: false, fog: false });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(p.sky.size, p.sky.size), mat);
+    mesh.renderOrder = -8;
+    scene.add(mesh);
+    new THREE.TextureLoader().load(p.icon, (t) => { t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.needsUpdate = true; fallback.dispose(); });
+    return { p, mat, mesh, x: 0, y: 0, rPx: 0, vis: false };
+  });
   // the Jupiter globe bend (components/meadow/look.ts BEND / bend / bendY, the same shader patch): the ground, the sofa / ring / table, the dome, the friends' kit and the shadows are bent in
   // the shader; the player, Bati and the Bluena sprite are placed at bendY. Jupiter's constant 0.011 is per Jupiter unit: in avatar heights
   // the same curve is 0.011 * HERO_H (a point d avatar heights from the focus drops 0.011 * 2.9 * d^2).
@@ -482,19 +495,24 @@ export function createMoonWorld(o: WorldOpts) {
     if ((hitSofa(0, 1.3, 0, 1.7) || hitSofa(0, 0.3, 1.5, 1.1)) && (best.kind === 'none' || sd <= bdist)) return { kind: 'sofa' };
     ndc.set((sx / W) * 2 - 1, -(sy / H) * 2 + 1);
     if (best.kind !== 'none') return best;
+    // the sky planets answer only where nothing else was hit (planets.ts withSky) and only on the plaza with nothing open
+    if (skyObjs.length && skyTapAllowed({ phase: ms.phase, chat: chatK > 0 || !!ms.chat, padOpen: !!pad?.isOpen(), pickerOpen: !!o.skyBlocked?.() })) {
+      const hit = pickSky(sx, sy, skyObjs.map((so) => ({ id: so.p.id, x: so.x, y: so.y, rPx: so.rPx, vis: so.vis })));
+      if (hit) return withSky<Target>({ kind: 'none' }, hit) as Target;
+    }
     return ms.phase === 'plaza' ? { kind: 'ground', x: 0, z: 0 } : { kind: 'none' };
   }
   // ---- input: Jupiter's (MeadowLab.tsx L383-475): hold = move toward the finger (screen direction = world direction), a short tap picks ----
   const inp: MeadowInput = { hold: false, dx: 0, dz: 0, amt: 0 };
   const setInp = (hold: boolean, dx = 0, dz = 0, amt = 0) => { inp.hold = hold; inp.dx = dx; inp.dz = dz; inp.amt = amt; };
-  type Down = { x: number; y: number; t: number; ts: number; id: number; steered: boolean; onSofa: boolean };
+  type Down = { x: number; y: number; t: number; ts: number; id: number; steered: boolean; onSofa: boolean; onSky: boolean };
   let dn: Down | null = null;
   const anchor = () => { const a = screenB(P.x, 0.45, P.z); return { x: a.x + o.canvas.getBoundingClientRect().left, y: a.y + o.canvas.getBoundingClientRect().top }; };
   /** walk <-> run: the finger's distance from the hero (px), the eased blend 0..1, and the ring state sent to the page */
   let steerL = 0, runBlend = 0;
   const ringState = { on: false, x: 0, y: 0, run: 0 };
   const steer = (x: number, y: number) => {
-    if (ms.phase !== 'plaza' || pad?.isOpen()) return;
+    if (ms.phase !== 'plaza' || pad?.isOpen() || dn?.onSky) return;
     const a = anchor();
     const dx = x - a.x, dy = y - a.y, l = Math.hypot(dx, dy);
     steerL = l < TAP.dead ? 0 : l;
@@ -515,7 +533,8 @@ export function createMoonWorld(o: WorldOpts) {
     if (padPtr('down', e)) return;
     if (seatedBrowse()) { const c = cr(e); if (browser!.down(c.x, c.y, e.timeStamp)) o.canvas.setPointerCapture?.(e.pointerId); return; }
     if (dn && dn.id !== e.pointerId) return; // one finger steers
-    dn = { x: e.clientX, y: e.clientY, t: performance.now(), ts: e.timeStamp, id: e.pointerId, steered: false, onSofa: pick(e.clientX, e.clientY).kind === 'sofa' };
+    dn = { x: e.clientX, y: e.clientY, t: performance.now(), ts: e.timeStamp, id: e.pointerId, steered: false, onSofa: pick(e.clientX, e.clientY).kind === 'sofa', onSky: false };
+    dn.onSky = pick(e.clientX, e.clientY).kind === 'planet'; // a press on a sky planet never walks the hero (tap = the picker, hold = nothing)
     o.canvas.setPointerCapture?.(e.pointerId);
   };
   const onMove = (e: PointerEvent) => {
@@ -833,9 +852,17 @@ export function createMoonWorld(o: WorldOpts) {
 
     updateCamera();
     sky.position.copy(cam.position); stars.position.copy(cam.position);
-    // the painted Earth: fixed in the sky above the curved horizon, upper left (a little above the top of the curved horizon on the left), far away
-    earth.position.set(cam.position.x - Math.sin(0.3) * 300, cam.position.y - 50, cam.position.z - Math.cos(0.3) * 300);
-    earth.lookAt(cam.position);
+    // the sky planets: fixed in the sky (the plaza camera never turns) with a very slow drift; faded out when the camera leaves the plaza view
+    const skyA = Math.max(0, 1 - 3 * Math.max(camK, chatK));
+    const dr = skyDrift(st.t, !!o.jump?.still || o.light);
+    for (const so of skyObjs) {
+      const az = so.p.sky.az + dr.az;
+      so.mesh.position.set(cam.position.x - Math.sin(az) * 300, cam.position.y + so.p.sky.el + dr.el, cam.position.z - Math.cos(az) * 300);
+      so.mesh.lookAt(cam.position);
+      so.mat.opacity = skyA; so.mesh.visible = skyA > 0.01;
+      const sp = screen(so.mesh.position.x, so.mesh.position.y, so.mesh.position.z);
+      so.x = sp.x; so.y = sp.y; so.vis = sp.z < 1 && so.mesh.visible; so.rPx = 0.5 * so.p.sky.size * pxPerUnit(300);
+    }
     renderer.render(scene, cam);
     lastCalls = renderer.info.render.calls; lastTris = renderer.info.render.triangles;
     if (!o.light || frames % 2 === 0) o.onProject(proj);
@@ -863,6 +890,8 @@ export function createMoonWorld(o: WorldOpts) {
       if (who?.kind === 'bati') B.face = true;
     },
     pick,
+    /** test / debug: the sky planets' screen circles */
+    skyPlanets: () => skyObjs.map((so) => ({ id: so.p.id, x: Math.round(so.x), y: Math.round(so.y), rPx: Math.round(so.rPx), vis: so.vis })),
     screenOf: (x: number, y: number, z: number) => screen(x, y, z),
     phase: () => ms.phase,
     /** the Bati's stable anchor for a follower (the Bluena's cloud): world position of its feet, facing yaw (radians, +z forward = atan2(dx,dz)), uniform scale of the Bati and its forward unit vector */
@@ -897,7 +926,8 @@ export function createMoonWorld(o: WorldOpts) {
       kitFriends.dispose(); lift.dispose();
       ground.dispose();
       [skyGeo, shGeo, fGeo, starGeo].forEach((g) => g.dispose());
-      [skyMat, earthMat, shMat, starMat].forEach((m) => m.dispose());
+      [skyMat, shMat, starMat].forEach((m) => m.dispose());
+      skyObjs.forEach((so) => { so.mesh.geometry.dispose(); so.mat.map?.dispose(); so.mat.dispose(); });
       [fTex, starTex, ...(bluOldTex ? [bluOldTex] : [])].forEach((t) => t.dispose());
       renderer.dispose();
     },

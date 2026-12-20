@@ -1,0 +1,53 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { CREAM, FONT, INK } from '@/components/moon/art';
+import { jumpToast, pickerRow, planetById, type JumpMode } from '@/lib/moon3d/planets';
+
+/**
+ * The planet-jump picker (opened by a tap on a planet in the plaza sky): the released planets' icons in a row, the tapped one centred and biggest,
+ * a single "いく" button and a back. Flat cream card, no glow. Lab default (trial): "いく" emits `planetJump` and shows "ジュピターへ(ためし)" but does not leave;
+ * ?jump=1 (real) navigates to the planet's route, and only from this button.
+ */
+export function PlanetJump({ id, mode, onClose, compact }: { id: string; mode: JumpMode; onClose: () => void; compact: boolean }) {
+  const [sel, setSel] = useState(id);
+  const [toast, setToast] = useState<string | null>(null);
+  useEffect(() => setSel(id), [id]);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose]);
+  const { row } = pickerRow(sel);
+  const cur = planetById(sel);
+  if (!cur) return null;
+  const go = () => {
+    try { window.dispatchEvent(new CustomEvent('planetJump', { detail: { id: cur.id, route: cur.route, mode } })); } catch { /* no window */ }
+    if (mode === 'real') { window.location.assign(cur.route); return; }
+    setToast(jumpToast(cur));
+    window.setTimeout(() => { setToast(null); onClose(); }, 1800);
+  };
+  const big = compact ? 96 : 120, small = compact ? 56 : 68;
+  return (
+    <div data-planet-jump style={{ position: 'absolute', inset: 0, zIndex: 35, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: compact ? 24 : 40, fontFamily: FONT, color: INK, background: 'rgba(8,10,36,0.38)', touchAction: 'none' }}
+      onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div style={{ background: CREAM, border: `2px solid ${INK}44`, borderRadius: 24, padding: '16px 22px 18px', boxShadow: `0 3px 0 ${INK}22`, minWidth: compact ? 260 : 340, textAlign: 'center' }}>
+        <div style={{ display: 'flex', gap: 18, alignItems: 'center', justifyContent: 'center', minHeight: big }}>
+          {row.map((p) => {
+            const on = p.id === sel, s = on ? big : small;
+            return (
+              <button key={p.id} data-planet-icon={p.id} aria-label={p.nameJa} onClick={() => setSel(p.id)} style={{ width: s, height: s, padding: 0, border: 'none', background: 'none', cursor: 'pointer', opacity: on ? 1 : 0.6 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.icon} alt="" draggable={false} style={{ width: '100%', height: '100%', display: 'block' }} />
+              </button>
+            );
+          })}
+        </div>
+        <div style={{ fontWeight: 800, fontSize: 18, margin: '8px 0 12px' }}>{cur.nameJa}</div>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
+          <button data-planet-back onClick={onClose} aria-label="もどる" style={{ minWidth: 64, height: 56, display: 'grid', placeItems: 'center', borderRadius: 28, border: `2px solid ${INK}44`, background: CREAM, color: INK, fontFamily: FONT, fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>
+            <svg width="20" height="20" viewBox="0 0 18 18" style={{ verticalAlign: 'middle' }}><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+          <button data-planet-go onClick={go} style={{ minWidth: 150, height: 56, borderRadius: 28, border: 'none', background: '#f4b24a', color: INK, fontFamily: FONT, fontSize: 20, fontWeight: 800, cursor: 'pointer', boxShadow: `0 3px 0 ${INK}33` }}>いく</button>
+        </div>
+      </div>
+      {toast && <div data-planet-toast style={{ position: 'absolute', top: '16%', left: '50%', transform: 'translateX(-50%)', background: CREAM, border: `2px solid ${INK}44`, borderRadius: 18, padding: '10px 20px', fontSize: 18, fontWeight: 700 }}>{toast}</div>}
+    </div>
+  );
+}

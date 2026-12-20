@@ -27,6 +27,8 @@ import { mockCollection } from '@/lib/moon3d/domeBrowse';
 import type { BrowseUi } from './DomeBrowser';
 import { DomeBrowseOverlay, hintSeen, markHintSeen, type Opened } from './DomeBrowseOverlay';
 import { SummonPicker, type LabelApi } from './SummonPicker';
+import { PlanetJump } from './PlanetJump';
+import { jumpModeFrom } from '@/lib/moon3d/planets';
 import type { PadEvent } from './SummonPad';
 import { mergeEntries, mockSummonSource, padVariantFrom, pickerFrom, summonOn, FIRST_PAGE, type SummonEntry, type SummonSource } from '@/lib/moon3d/summon';
 
@@ -102,6 +104,11 @@ export function Moon3DLab() {
     if (s.on) el.style.transform = `translate(${s.x - STEER.ringOuter}px, ${s.y - STEER.ringOuter}px)`;
     if (runEl.current) runEl.current.style.opacity = String(0.55 + 0.45 * s.run);
   };
+  // the planet-jump picker (lib/moon3d/planets.ts): opened by a tap on a sky planet; ?jump=1 navigates for real from its button, ?jump=off hides the sky planets
+  const [jumpId, setJumpId] = useState<string | null>(null);
+  const jumpRef = useRef<string | null>(null);
+  jumpRef.current = jumpId;
+  useEffect(() => { if (phase !== 'plaza') setJumpId(null); }, [phase]);
   const bubbleId = useRef<string | null>(null);
   const debugEl = useRef<HTMLPreElement>(null);
 
@@ -166,6 +173,7 @@ export function Moon3DLab() {
     else if (e.type === 'clearPreview') w?.clearPreview();
     else if (e.type === 'openPad') { void loadPad(false); w?.summon?.open(); }
     else if (e.type === 'openBluena') { try { window.dispatchEvent(new CustomEvent('openBluena')); } catch { /* no window */ } }
+    else if (e.type === 'openPlanet') { w?.clearPreview(); setJumpId(e.id); }
     else if (e.type === 'sit') w?.sit(0);
     else if (e.type === 'stand') w?.stand();
   }, [api, loadPad]);
@@ -301,6 +309,8 @@ export function Moon3DLab() {
       dpr: Number(params.get('dpr')) || 1, // 1x (R-PERF-01); ?dpr= overrides
       onPhase: (p) => { phaseRef.current = p; setPhase(p); onPhaseRef.current(p); },
       onTap: (t) => applyTapRef.current(t),
+      jump: { on: params.get('jump') !== 'off', still: light || reduced },
+      skyBlocked: () => jumpRef.current != null,
       summon: summonOn(params.get('summon')) ? { variant: padVariantFrom(params.get('pad')), picker: pickerFrom(params.get('picker')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,
       onPreview: (id) => { bubbleId.current = id; setBubble(id); },
       onProject: (l) => onProjectRef.current(l),
@@ -363,6 +373,7 @@ export function Moon3DLab() {
         <SummonPicker mode={pickerMode} open={padOpen} alive={padAlive} centre={padCentre} entries={padEntries} compact={compact} apiRef={labelApi}
           onConfirm={() => wref.current?.summon?.confirm()} onClose={() => wref.current?.summon?.close()} onPickFace={(e) => wref.current?.summon?.confirm(e)} onMore={() => void loadPad(true)} />
       )}
+      {jumpId && phase === 'plaza' && !thread && <PlanetJump id={jumpId} mode={jumpModeFrom(params.get('jump'))} compact={compact} onClose={() => setJumpId(null)} />}
       {params.get('debug') === '1' && <pre ref={debugEl} style={{ position: 'absolute', right: 8, top: 8, margin: 0, padding: '4px 8px', background: '#000a', color: '#fff', fontSize: 11, zIndex: 40, pointerEvents: 'none' }} />}
       {thread && <ChatView key={thread.id} api={api} friendApi={world.friendApi} thread={thread} bati={thread.type === 'bati'} compact={compact} onBack={closeThread} onChanged={() => setRev((r) => r + 1)} bluenaPick={bluenaPick} />}
       {overlay && (

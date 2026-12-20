@@ -58,19 +58,19 @@ export function skyTex(): THREE.CanvasTexture {
   });
 }
 
-/** the Earth, painted flat (ocean, a few land patches, white swirls, a flat shade side) */
-export function earthTex(): THREE.CanvasTexture {
+/** Jupiter, painted flat (the fallback while the watercolour icon loads, and when it fails): cream-orange bands, a rust storm dab, a tiny moon; no glow, hard brush edges */
+export function jupiterTex(): THREE.CanvasTexture {
   return canvasTex(256, 256, (g) => {
-    g.beginPath(); g.arc(128, 128, 120, 0, 6.3); g.clip();
-    g.fillStyle = '#4d88d8'; g.fillRect(0, 0, 256, 256);
-    g.fillStyle = '#6fae5e';
-    const land: [number, number, number, number][] = [[70, 90, 40, 30], [120, 70, 26, 20], [150, 130, 36, 42], [80, 170, 30, 22], [190, 80, 22, 16]];
-    for (const [x, y, a, b] of land) { g.beginPath(); g.ellipse(x, y, a, b, 0.5, 0, 6.3); g.fill(); }
-    g.fillStyle = '#f5f7fb'; g.globalAlpha = 0.9;
-    for (const [x, y, a, b] of [[100, 50, 40, 8], [60, 140, 34, 7], [170, 190, 38, 8], [200, 120, 26, 6]] as [number, number, number, number][]) { g.beginPath(); g.ellipse(x, y, a, b, -0.4, 0, 6.3); g.fill(); }
-    g.globalAlpha = 1;
-    g.fillStyle = '#2a4f9a'; g.globalAlpha = 0.45;
-    g.beginPath(); g.arc(128, 128, 120, -1.2, 1.9); g.arc(70, 128, 140, 1.9, -1.2, true); g.fill();
+    g.save();
+    g.beginPath(); g.arc(128, 128, 112, 0, 6.3); g.clip();
+    const bands = ['#f3dcb4', '#e2a96c', '#f7e6c6', '#c98552', '#ecc48e', '#f5dcb0', '#d79a63', '#f1d3a0'];
+    const r = rng(11);
+    bands.forEach((c, i) => { g.fillStyle = c; const y0 = (i / bands.length) * 256, h = 256 / bands.length + 3; g.beginPath(); g.moveTo(0, y0); for (let x = 0; x <= 256; x += 16) g.lineTo(x, y0 + Math.sin(x * 0.05 + i) * 3 + (r() - 0.5) * 2); g.lineTo(256, y0 + h); g.lineTo(0, y0 + h); g.closePath(); g.fill(); });
+    g.fillStyle = '#b8603c'; g.beginPath(); g.ellipse(160, 158, 22, 12, 0, 0, 6.3); g.fill();
+    g.fillStyle = '#e9a77a'; g.beginPath(); g.ellipse(160, 158, 11, 5, 0, 0, 6.3); g.fill();
+    g.fillStyle = '#a0613e'; g.globalAlpha = 0.28; g.beginPath(); g.arc(128, 128, 112, -1.2, 1.9); g.arc(70, 128, 130, 1.9, -1.2, true); g.fill();
+    g.restore();
+    g.strokeStyle = '#b07d52'; g.lineWidth = 3; g.beginPath(); g.arc(128, 128, 111, 0, 6.3); g.stroke();
   });
 }
 
