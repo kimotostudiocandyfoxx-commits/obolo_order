@@ -68,7 +68,6 @@ export function Moon3DLab() {
   const [overlay, setOverlay] = useState<ChatOverlay | null>(null);
   const overlayRef = useRef<ChatOverlay | null>(null);
   const timers = useRef<number[]>([]);
-  const swipe = useRef<{ x: number; y: number; t: number } | null>(null);
   const tapRef = useRef<TapState>(tapIdle);
   const phaseRef = useRef<Phase>('plaza');
   const [stream, setStream] = useState(Number(params.get('stream') ?? 0) || 0);
@@ -152,7 +151,7 @@ export function Moon3DLab() {
     timers.current.push(window.setTimeout(() => wref.current?.setChatFriendVisible(false), light ? 0 : CHAT.hideFriendMs));
     if (!light) timers.current.push(window.setTimeout(() => { if (overlayRef.current) { overlayRef.current = { ...overlayRef.current, phase: 'idle' }; setOverlay(overlayRef.current); } }, CHAT.cutoverMs));
   }, [light]);
-  /** back / swipe down: the flat chat zooms back into the 3D friend and fades, the camera goes back to Jupiter's view, the friends rise */
+  /** back button / Escape only (no swipe): the flat chat zooms back into the 3D friend and fades, the camera goes back to Jupiter's view, the friends rise */
   const leaveChat = useCallback(() => {
     const w = wref.current;
     if (!w || (phaseRef.current !== 'chat' && phaseRef.current !== 'approachingChat')) return;
@@ -284,9 +283,7 @@ export function Moon3DLab() {
       {overlay && (
         <div
           data-moonchat-host data-leaving={overlay.leaving ? '1' : '0'}
-          onPointerDown={(e) => { const t = e.target as HTMLElement; swipe.current = t.closest('input,button') ? null : { x: e.clientX, y: e.clientY, t: performance.now() }; }}
-          onPointerUp={(e) => { const d = swipe.current; swipe.current = null; if (d && e.clientY - d.y > 110 && Math.abs(e.clientX - d.x) < 70 && performance.now() - d.t < 800) leaveChat(); }}
-          style={{ position: 'absolute', inset: 0, zIndex: 30, touchAction: 'none', opacity: overlay.leaving ? 0 : 1, transform: overlay.leaving ? 'scale(0.6)' : 'none', transformOrigin: `${overlay.cx}px ${overlay.cy}px`, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease, transform ${light ? 0 : CHAT.fadeOutMs}ms cubic-bezier(.4,0,.8,.6)` }}
+          style={{ position: 'absolute', inset: 0, zIndex: 30, opacity: overlay.leaving ? 0 : 1, transform: overlay.leaving ? 'scale(0.6)' : 'none', transformOrigin: `${overlay.cx}px ${overlay.cy}px`, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease, transform ${light ? 0 : CHAT.fadeOutMs}ms cubic-bezier(.4,0,.8,.6)` }}
         >
           <Suspense fallback={null}>
             <MoonChatLazy world={overlay.world} friendId={overlay.fig} phase={overlay.phase} enterFrom={overlay.from} onClose={leaveChat} onReady={startCut} chrome={false} />
