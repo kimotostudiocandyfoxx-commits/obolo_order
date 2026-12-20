@@ -1,0 +1,20 @@
+{
+ "yen": 31.52,
+ "costs": [
+  {
+   "pic": "sofab_hero",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 9.65
+  },
+  {
+   "pic": "sofab_back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 10.93
+  },
+  {
+   "pic": "sofab_top",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 10.93
+  }
+ ]
+}
