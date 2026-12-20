@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clipMs, colsFor, keyAt, SCRIPT_LIMITS, sheetPx, TIER_LIMITS, validateStickerScript, zoomAt, type StickerScript } from './script';
+import { clipMs, colsFor, COST_BUDGET_YEN, estimateCostYen, keyAt, MAX_KEYS, SCRIPT_LIMITS, sheetPx, validateStickerScript, zoomAt, type StickerScript } from './script';
 import { ANGRY_A, DEFAULT_TALK, LAUGH_B, SCRIPT_EXAMPLES } from './script.examples';
 
 const clone = (s: StickerScript = ANGRY_A) => JSON.parse(JSON.stringify(s)) as any;
@@ -15,21 +15,20 @@ describe('validateStickerScript', () => {
     const s = clone(); s.v = 2;
     expect(codes(s)).toContain('version');
   });
-  it('is frame-count agnostic inside each tier but enforces the tier budget', () => {
-    for (const n of [2, 4, 8]) { const s = clone(); s.sheet.keys = n; s.sheet.cols = colsFor(n); s.steps = s.steps.map((x: any) => ({ ...x, key: x.key % n })); s.reducedKey = n - 1; expect(validateStickerScript(s).ok).toBe(true); }
-    const big = clone(); big.sheet.keys = 9; big.sheet.cols = 3;
-    expect(codes(big)).toContain('tier');
-    const rich = clone(); rich.tier = 'rich'; rich.sheet = { keys: 36, cols: 6, cellW: 256, cellH: 384 }; rich.steps = [{ key: 35 }];
-    expect(sheetPx(rich.sheet)).toEqual({ w: 1536, h: 2304 });
-    expect(validateStickerScript(rich).ok).toBe(true);
-    rich.sheet.keys = 37;
-    expect(codes(rich)).toContain('tier');
-    const heavy = clone(LAUGH_B); heavy.sheet = { keys: 16, cols: 4, cellW: 256, cellH: 384 }; heavy.steps = [{ key: 15 }];
-    expect(validateStickerScript(heavy).ok).toBe(true);
-    heavy.tier = 'light'; heavy.sheet.keys = 8; heavy.sheet.cols = 2; // light decoded budget 4 MB: 2x4 cells of 256x384 = 3.1 MB ok
-    heavy.steps = [{ key: 7 }]; heavy.reducedKey = 7;
-    expect(validateStickerScript(heavy).ok).toBe(true);
-    expect(TIER_LIMITS.light.maxKeys).toBe(8);
+  it('is frame-count agnostic; the key cap comes from the ONE cost budget (7.14 yen, 27 keys)', () => {
+    expect(COST_BUDGET_YEN).toBeCloseTo(7.1407, 3);
+    expect(MAX_KEYS).toBe(27);
+    expect(estimateCostYen(27)).toBeCloseTo(7.08, 2);
+    expect(estimateCostYen(28)).toBeGreaterThan(COST_BUDGET_YEN);
+    for (const n of [2, 4, 8, 12, 24, 27]) {
+      const s = clone(); s.sheet.keys = n; s.sheet.cols = colsFor(n); s.steps = s.steps.map((x: any) => ({ ...x, key: x.key % n })); s.reducedKey = n - 1;
+      expect(validateStickerScript(s)).toEqual({ ok: true, problems: [] });
+    }
+    const over = clone(); over.sheet.keys = 28; over.sheet.cols = 6;
+    expect(codes(over)).toContain('cost');
+    const one = clone(); one.sheet.keys = 1; one.sheet.cols = 1; one.steps = [{ key: 0 }]; one.reducedKey = 0;
+    expect(codes(one)).toContain('sheet');
+    expect(sheetPx({ keys: 27, cols: 6, cellW: 256, cellH: 384 })).toEqual({ w: 1536, h: 1920 });
   });
   it('checks the picture timeline', () => {
     const s = clone(); s.steps[0].key = 6;
