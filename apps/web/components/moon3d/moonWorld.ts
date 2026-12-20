@@ -11,7 +11,8 @@ import { effectiveSource, type FriendSource } from '@/lib/moon3d/friendSource';
 import { createJupiterKitFriends, type KitFriends } from './friendRender';
 import { createGlassDome, type GlassDome } from './glassDome';
 import { PAL, dabTex, earthTex, groundTex, rng, skyTex, toonMat } from './paint';
-import { buildSofa, type SofaBuild } from './SofaModel';
+import { buildSofa, buildSofaGlb, type SofaBuild } from './SofaModel';
+import { setObstacles } from '@/lib/moon3d/walk';
 
 /**
  * The 3D Moon plaza scene: ground with a few craters, a painted far Earth, a starry sky, the crescent sofa + table (SofaModel.tsx, replaceable), the player
@@ -25,6 +26,8 @@ export type WorldOpts = {
   move: 'walk' | 'float';
   forceDome: boolean;
   standIn: boolean;
+  /** 'glb' = the real Tripo sofa + ring (preloaded by the page), 'placeholder' = the lathe crescent */
+  sofa: 'glb' | 'placeholder';
   /** where the flying friends come from (lib/moon3d/friendSource.ts) */
   friendSource: FriendSource;
   member: string;
@@ -117,12 +120,13 @@ export function createMoonWorld(o: WorldOpts) {
   }
 
   // ---- sofa + table, Bluena ----
-  const sofa: SofaBuild = buildSofa();
+  const sofa: SofaBuild = (o.sofa === 'glb' ? buildSofaGlb() : null) ?? buildSofa();
+  setObstacles(sofa.obstacles);
   scene.add(sofa.group);
   const bluTex = new THREE.TextureLoader().load('/ui/bluena/orb-closed.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
   const bluena = new THREE.Sprite(new THREE.SpriteMaterial({ map: bluTex, transparent: true, depthWrite: false }));
   bluena.scale.set(0.46, 0.46, 1);
-  bluena.position.set(0, sofa.tableTop.y + 0.2, 0);
+  bluena.position.set(sofa.tableTop.x, sofa.tableTop.y + 0.2, sofa.tableTop.z);
   scene.add(bluena);
 
   // ---- blob shadows (one instanced draw) ----
@@ -140,7 +144,7 @@ export function createMoonWorld(o: WorldOpts) {
 
   // ---- dome ----
   const seats: SeatPose[] = sofa.seats;
-  const dome: GlassDome = createGlassDome({ pics: o.pics, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), tableTop: sofa.tableTop, light: o.light });
+  const dome: GlassDome = createGlassDome({ pics: o.pics, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), tableTop: sofa.tableTop, light: o.light });
   scene.add(dome.group);
   let picsReady: Promise<void> | null = null;
   const loadPics = () => (picsReady ??= dome.load(renderer));
@@ -227,6 +231,7 @@ export function createMoonWorld(o: WorldOpts) {
   // ---- camera ----
   const focus = new THREE.Vector3(0, 0.7, 2), camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), seatPos = new THREE.Vector3(), seatLook = new THREE.Vector3();
   const plazaPos = new THREE.Vector3(), plazaLook = new THREE.Vector3();
+  let dbg: { pos: THREE.Vector3; look: THREE.Vector3 } | null = null;
   function updateCamera(dt: number) {
     const tgt = v3a.set(P.x, 0.7, P.z).lerp(v3b.set(CENTRE.x, 0.7, CENTRE.z + 0.5), 1 - CAM.follow);
     focus.lerp(tgt, 1 - Math.exp(-4 * dt));
@@ -242,6 +247,7 @@ export function createMoonWorld(o: WorldOpts) {
     cam.fov = CAM.fov + (CAM.seatFov - CAM.fov) * k;
     cam.updateProjectionMatrix();
     cam.lookAt(camLook);
+    if (dbg) { cam.position.copy(dbg.pos); cam.lookAt(dbg.look); }
   }
 
   // ---- sizing / compile ----
@@ -477,6 +483,9 @@ export function createMoonWorld(o: WorldOpts) {
 
   const api = {
     scene,
+    /** first hit going down at (x, z) on the sofa group (debug: used to place the seat anchors) */
+    rayDown: (x: number, z: number, y0 = 4) => { sofa.group.updateMatrixWorld(true); ray.set(new THREE.Vector3(x, y0, z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObject(sofa.group, true)[0]; return h ? +h.point.y.toFixed(3) : null; },
+    debugCam: (pos: number[] | null, look?: number[]) => { dbg = pos ? { pos: new THREE.Vector3(...pos), look: new THREE.Vector3(...(look ?? [0, 1, 0])) } : null; },
     setFriends,
     sit, stand, walkTo,
     select: (id: string | null) => { selected.id = id; },
@@ -497,7 +506,7 @@ export function createMoonWorld(o: WorldOpts) {
       cancelAnimationFrame(raf); ro.disconnect();
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      avatar?.dispose(); batiDispose(); dome.dispose(); sofa.dispose();
+      setObstacles(null); avatar?.dispose(); batiDispose(); dome.dispose(); sofa.dispose();
       for (const f of friends.values()) if (f.mesh) { f.mesh.geometry.dispose(); (f.mesh.material as THREE.Material).dispose(); }
       kitFriends?.dispose();
       [skyGeo, shGeo, fGeo, starGeo, ...ridgeGeos].forEach((g) => g.dispose());

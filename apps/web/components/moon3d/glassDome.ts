@@ -18,8 +18,9 @@ export type GlassDome = {
   stats: { pictures: number; tris: number };
 };
 
-const PIC = 0.95;
-export function createGlassDome(o: { pics: string[]; eye: V3; tableTop: THREE.Vector3; light: boolean }): GlassDome {
+/** the angular size of one picture as seen from the lying eye (degrees): every picture the same, whatever the distance to the glass */
+const PIC_DEG = 11.5;
+export function createGlassDome(o: { pics: string[]; eye: V3; /** unit gaze (45 deg up) */ gaze: V3; tableTop: THREE.Vector3; light: boolean }): GlassDome {
   const R = DOME.r;
   const group = new THREE.Group();
   group.name = 'dome';
@@ -52,9 +53,9 @@ export function createGlassDome(o: { pics: string[]; eye: V3; tableTop: THREE.Ve
 
   // framed pictures hung diagonally above, on the inside of the glass, facing the eye
   // slot = [azimuth offset, elevation] as seen from the lying viewer's eye (45 deg up is straight ahead); the picture hangs where that ray meets the glass
-  const slots: [number, number][] = [[-46, 27], [0, 25], [46, 27], [-24, 49], [24, 49], [0, 67]];
+  const slots: [number, number][] = [[-58, 47], [-35, 52], [-12, 55], [12, 55], [35, 52], [58, 47]];
   const eye = new THREE.Vector3(o.eye.x, o.eye.y, o.eye.z);
-  const gaz = Math.atan2(-o.eye.x, -o.eye.z); // azimuth of the gaze: toward the plaza centre
+  const gaz = Math.atan2(o.gaze.x, o.gaze.z); // azimuth of the gaze
   const hit = (azDeg: number, elDeg: number, k = 0.985): THREE.Vector3 => {
     const a = gaz + azDeg * DEG, e = elDeg * DEG;
     const d = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
@@ -66,7 +67,7 @@ export function createGlassDome(o: { pics: string[]; eye: V3; tableTop: THREE.Ve
   const gz = new THREE.Vector3(Math.sin(gaz) * Math.cos(45 * DEG), Math.sin(45 * DEG), Math.cos(gaz) * Math.cos(45 * DEG));
   const vup = new THREE.Vector3(0, 1, 0).addScaledVector(gz, -gz.y).normalize();
   const picMats: THREE.MeshBasicMaterial[] = [];
-  const picGeo = new THREE.PlaneGeometry(PIC, PIC);
+  const picGeo = new THREE.PlaneGeometry(1, 1); // scaled per picture to the same angular size
   const frameP: number[] = [];
   const tmp = new THREE.Object3D();
   const picMeshes: THREE.Mesh[] = [];
@@ -77,13 +78,15 @@ export function createGlassDome(o: { pics: string[]; eye: V3; tableTop: THREE.Ve
     picMats.push(mat);
     const m = new THREE.Mesh(picGeo, mat);
     m.position.copy(hp);
+    const pw = 2 * hp.distanceTo(eye) * Math.tan((PIC_DEG * DEG) / 2);
+    m.scale.set(pw, pw, 1);
     m.up.copy(vup);
     m.lookAt(eye);
     m.renderOrder = 7;
     group.add(m);
     picMeshes.push(m);
     tmp.position.copy(m.position); tmp.quaternion.copy(m.quaternion); tmp.updateMatrix();
-    const h = PIC / 2 + 0.07;
+    const h = pw / 2 + pw * 0.06;
     const cs = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([a, b]) => new THREE.Vector3(a, b, 0.002).applyMatrix4(tmp.matrix));
     for (let k = 0; k < 4; k++) { const a = cs[k], b = cs[(k + 1) % 4]; frameP.push(a.x, a.y, a.z, b.x, b.y, b.z); }
   });
@@ -95,7 +98,7 @@ export function createGlassDome(o: { pics: string[]; eye: V3; tableTop: THREE.Ve
   group.add(frames);
 
   // projector cone: four flat dry-brush bands from the Bluena up to the pictures
-  const aim = hit(0, 45, 0.97);
+  const aim = hit(0, 52, 0.97);
   const from = o.tableTop.clone();
   const axis = aim.clone().sub(from);
   const len = axis.length();
@@ -103,7 +106,7 @@ export function createGlassDome(o: { pics: string[]; eye: V3; tableTop: THREE.Ve
   const bandMats: THREE.MeshBasicMaterial[] = [];
   const bandTex: THREE.Texture[] = [];
   const bands: THREE.Mesh[] = [];
-  const bandGeo = new THREE.CylinderGeometry(2.7, 0.06, len, 14, 1, true);
+  const bandGeo = new THREE.CylinderGeometry(4.6, 0.06, len, 16, 1, true);
   for (let i = 0; i < 4; i++) {
     const t = brushBandTex(40 + i * 7);
     bandTex.push(t);
@@ -155,7 +158,7 @@ export function createGlassDome(o: { pics: string[]; eye: V3; tableTop: THREE.Ve
     lineMat.opacity = 0.9 * prog;
     frameMat.opacity = 0.95 * e;
     picMats.forEach((m) => { m.opacity = 0.93 * e; });
-    bandMats.forEach((m, i) => { m.opacity = (0.2 + i * 0.03) * e; });
+    bandMats.forEach((m, i) => { m.opacity = (0.42 + i * 0.05) * e; });
     dabMat.opacity = 0.95 * e;
   };
   setProgress(0);
@@ -165,7 +168,7 @@ export function createGlassDome(o: { pics: string[]; eye: V3; tableTop: THREE.Ve
     for (let i = 0; i < N; i++) {
       const s = seeds[i];
       const k = (s.ph + t * s.sp) % 1;
-      const w = 2.7 * k * s.r * 0.9;
+      const w = 4.6 * k * s.r * 0.9;
       const a = s.a + t * 0.2;
       sp[i * 3] = from.x + axis.x * k + (side1.x * Math.cos(a) + side2.x * Math.sin(a)) * w;
       sp[i * 3 + 1] = from.y + axis.y * k + (side1.y * Math.cos(a) + side2.y * Math.sin(a)) * w;

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { SOFA, TABLE, seatPoses, sofaGeom, type SeatPose, type SofaParams } from '@/lib/moon3d/params';
 import { PAL, fluffTex, toonMat } from './paint';
+import type { ObstacleLayout } from '@/lib/moon3d/walk';
 
 /**
  * THE REPLACEABLE SOFA MODULE (placeholder). The final sofa design replaces this file; the rest of the Moon 3D code only uses this contract:
@@ -10,7 +11,7 @@ import { PAL, fluffTex, toonMat } from './paint';
  * Size and recline are the constants SOFA / TABLE in lib/moon3d/params.ts (default: ~3.0 avatar heights long, reclined ~52 deg, head end higher).
  * Look: a smooth pastel shell outside, a fluffy cream seat inside (the owner's two references). Placeholder crescent = partial lathe round the centre.
  */
-export type SofaBuild = { group: THREE.Group; seats: SeatPose[]; /** the table's top centre, where Bluena stands */ tableTop: THREE.Vector3; dispose: () => void };
+export type SofaBuild = { group: THREE.Group; seats: SeatPose[]; /** null = the placeholder crescent (walk.ts defaults) */ obstacles: ObstacleLayout | null; /** radius of everything standing (ring / crescent), for the dome */ radius: number; /** the table's top centre, where Bluena stands */ tableTop: THREE.Vector3; dispose: () => void };
 
 function lathe(pts: [number, number][], span: number, mat: THREE.Material): THREE.Mesh {
   const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 20, Math.PI - span / 2, span);
@@ -56,5 +57,78 @@ export function buildSofa(p: SofaParams = SOFA): SofaBuild {
   group.name = 'sofa';
   const geos = new Set<THREE.BufferGeometry>();
   group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) geos.add(m.geometry); });
-  return { group, seats, tableTop: new THREE.Vector3(0, TABLE.h + 0.03, 0), dispose: () => { geos.forEach((x) => x.dispose()); fluff.dispose(); } };
+  return { group, seats, obstacles: null, radius: g.rimR + 0.3, tableTop: new THREE.Vector3(0, TABLE.h + 0.03, 0), dispose: () => { geos.forEach((x) => x.dispose()); fluff.dispose(); } };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// the real Tripo models (owner-approved): /lab/moon/sofa.glb (3.0 long on x, ~1.7 deep, 2.63 tall, base centre at the origin) and /lab/moon/cloudring.glb
+// (4.4 wide, 1.0 tall). Preloaded before the plaza shows (preloadSofaAssets); buildSofaGlb() then builds synchronously from the cache.
+// ---------------------------------------------------------------------------------------------------------------------------------
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { GLB_SOFA, GLB_TABLE, RING_FLOOR, RING_SCALE_Y, RING_TINT, SOFA_BOX, SOFA_LIFT, SOFA_TINT, SOFA_YAW, glbSeats } from '@/lib/moon3d/sofaGlb';
+
+type Cache = { sofa: THREE.Object3D; ring: THREE.Object3D };
+let cache: Cache | null = null;
+let loading: Promise<Cache | null> | null = null;
+export function preloadSofaAssets(): Promise<Cache | null> {
+  loading ??= (async () => {
+    try {
+      const l = new GLTFLoader();
+      l.setMeshoptDecoder(MeshoptDecoder);
+      const [s, r] = await Promise.all([l.loadAsync(GLB_SOFA.sofaUrl), l.loadAsync(GLB_SOFA.ringUrl)]);
+      cache = { sofa: s.scene, ring: r.scene };
+    } catch (e) { console.warn('moon3d: sofa / ring glb failed, using the placeholder', e); cache = null; }
+    return cache;
+  })();
+  return loading;
+}
+export const sofaAssetsReady = () => !!cache;
+
+/** flat / toon-friendly: the baked texture kept, roughness 1 / metalness 0 look through the plaza's toon ramp (no specular) */
+function toToon(o: THREE.Object3D, tint = 1): THREE.Material[] {
+  const mats: THREE.Material[] = [];
+  o.traverse((c) => {
+    const m = c as THREE.Mesh;
+    if (!m.isMesh) return;
+    const old = m.material as THREE.MeshStandardMaterial;
+    const nm = toonMat({ map: old.map ?? null, color: new THREE.Color(tint, tint, tint), side: THREE.FrontSide });
+    if (nm.map) nm.map.colorSpace = THREE.SRGBColorSpace;
+    m.material = nm; mats.push(nm);
+  });
+  return mats;
+}
+
+/** the real sofa + ring + a small table, with the hand-set seat anchors (lib/moon3d/sofaGlb.ts); null when the glb files are not loaded */
+export function buildSofaGlb(): SofaBuild | null {
+  if (!cache) return null;
+  const group = new THREE.Group();
+  const ring = cache.ring.clone(true);
+  ring.scale.set(1, RING_SCALE_Y, 1);
+  const sofa = cache.sofa.clone(true);
+  sofa.rotation.y = SOFA_YAW;
+  sofa.position.y = SOFA_LIFT;
+  const mats = [...toToon(ring, RING_TINT), ...toToon(sofa, SOFA_TINT)];
+  group.add(ring, sofa);
+  const wood = toonMat({ color: PAL.wood });
+  const T = GLB_TABLE;
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(T.r, T.r, 0.04, 16), wood);
+  top.position.set(T.x, T.h, T.z);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, T.h, 8), toonMat({ color: '#c9a574' }));
+  stem.position.set(T.x, T.h / 2 + RING_FLOOR, T.z);
+  top.position.y += RING_FLOOR; 
+  group.add(top, stem);
+  group.name = 'sofa-glb';
+  const hit = (p: { x: number; z: number }, m: number) => {
+    const c = Math.cos(-SOFA_YAW), s = Math.sin(-SOFA_YAW);
+    const lx = p.x * c - p.z * s, lz = p.x * s + p.z * c;
+    return Math.abs(lx) < SOFA_BOX.hx + m && Math.abs(lz) < SOFA_BOX.hz + m;
+  };
+  const geos = new Set<THREE.BufferGeometry>();
+  group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) geos.add(m.geometry); });
+  return {
+    group, seats: glbSeats(), obstacles: { sofaHit: hit, table: { x: T.x, z: T.z, r: T.r }, radius: 2.3 }, radius: 2.3,
+    tableTop: new THREE.Vector3(T.x, T.h + RING_FLOOR + 0.03, T.z),
+    dispose: () => { mats.forEach((m) => m.dispose()); top.geometry.dispose(); stem.geometry.dispose(); },
+  };
 }

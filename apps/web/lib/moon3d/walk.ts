@@ -4,7 +4,14 @@ import { CENTRE, SOFA, TABLE, WALK_R, sofaGeom, type SofaParams, type SeatPose }
 export type P2 = { x: number; z: number };
 const PLAYER_R = 0.28;
 
+/** an obstacle layout other than the placeholder crescent (the real sofa glb): a footprint test, the table disc and the radius round everything */
+export type ObstacleLayout = { sofaHit: (p: P2, margin: number) => boolean; table: { x: number; z: number; r: number }; radius: number };
+let override: ObstacleLayout | null = null;
+/** the world sets this when the sofa is not the placeholder (null = the placeholder crescent) */
+export const setObstacles = (l: ObstacleLayout | null) => { override = l; };
+
 export function inSofa(p: P2, sp: SofaParams = SOFA, margin = PLAYER_R): boolean {
+  if (override) return override.sofaHit(p, margin);
   const g = sofaGeom(sp);
   const dx = p.x - CENTRE.x, dz = p.z - CENTRE.z;
   const r = Math.hypot(dx, dz);
@@ -12,7 +19,10 @@ export function inSofa(p: P2, sp: SofaParams = SOFA, margin = PLAYER_R): boolean
   const phi = Math.atan2(dx, -dz);
   return Math.abs(phi) <= g.span / 2 + margin / Math.max(0.5, r);
 }
-export const inTable = (p: P2, margin = PLAYER_R) => Math.hypot(p.x - CENTRE.x, p.z - CENTRE.z) < TABLE.r + margin;
+export const inTable = (p: P2, margin = PLAYER_R) => {
+  const t = override?.table ?? { x: CENTRE.x, z: CENTRE.z, r: TABLE.r };
+  return Math.hypot(p.x - t.x, p.z - t.z) < t.r + margin;
+};
 
 /** push a point out of the obstacles and inside the walkable disc; the sofa is only entered through the sit action */
 export function resolve(p: P2, sp: SofaParams = SOFA): P2 {
@@ -20,11 +30,16 @@ export function resolve(p: P2, sp: SofaParams = SOFA): P2 {
   const d = Math.hypot(q.x, q.z);
   if (d > WALK_R) q = { x: (q.x / d) * WALK_R, z: (q.z / d) * WALK_R };
   if (inTable(q)) {
-    const dx = q.x - CENTRE.x, dz = q.z - CENTRE.z, l = Math.hypot(dx, dz) || 1;
-    const r = TABLE.r + PLAYER_R;
-    q = { x: CENTRE.x + (dx / l) * r, z: CENTRE.z + (dz / l) * r };
+    const t = override?.table ?? { x: CENTRE.x, z: CENTRE.z, r: TABLE.r };
+    const dx = q.x - t.x, dz = q.z - t.z, l = Math.hypot(dx, dz) || 1;
+    const r = t.r + PLAYER_R + 0.02;
+    q = { x: t.x + (dx / l) * r, z: t.z + (dz / l) * r };
   }
-  if (inSofa(q, sp)) {
+  if (override && inSofa(q, sp)) {
+    // push out along the line from the centre until free
+    const l = Math.hypot(q.x, q.z) || 1;
+    for (let r = l; r < override.radius + 2; r += 0.05) { const c = { x: (q.x / l) * r, z: (q.z / l) * r }; if (!override.sofaHit(c, PLAYER_R)) { q = c; break; } }
+  } else if (inSofa(q, sp)) {
     const g = sofaGeom(sp);
     const dx = q.x - CENTRE.x, dz = q.z - CENTRE.z, r = Math.hypot(dx, dz) || 1;
     const target = r < (sp.rIn + g.rimR) / 2 ? sp.rIn - PLAYER_R * 0.3 - 0.02 : g.rimR + PLAYER_R + 0.12;
@@ -39,7 +54,7 @@ export function planPath(from: P2, to: P2, sp: SofaParams = SOFA): P2[] {
   const hits = (a: P2, b: P2) => { for (let i = 1; i <= 16; i++) { const t = i / 16; if (inSofa({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }, sp, 0.1)) return true; } return false; };
   if (!hits(from, to)) return [to];
   const side = from.x >= 0 ? 1 : -1;
-  const out = g.rimR + 1.2;
+  const out = (override ? override.radius : g.rimR) + 1.2;
   return [{ x: side * out, z: from.z < 0 ? 0.4 : from.z }, { x: side * 1.4, z: 1.6 }, { x: to.x, z: Math.max(to.z, 0.5) }, to];
 }
 
