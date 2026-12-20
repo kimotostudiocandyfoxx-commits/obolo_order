@@ -1,6 +1,8 @@
 # Moon chat stickers (expression + pose images) — experiment result and design
 
-Status: **experiment only, not wired into the chat** (owner 2026-12-20). Fictional test people only. Code: `scripts/stickers/make.mjs`,
+**UPDATE 2026-12-20 (owner): STICKERS ARE CLOSED-MOUTH ONLY.** Mouth flapping and the open-mouth pictures are abandoned (they looked wrong): a slot is ONE image, 8 images per user (neutral, happy, laugh, surprised, sad, angry, shy, thinking), about 8 x ¥0.16 = ¥1.3 per user, about ¥2 with rerolls; a 300-user test about ¥400-600 and ~0.5 MB per user (q90). The lip track only drives the bob / pulse rhythm; the vector mouth exists only on the no-sticker fallback chibi (?mouth=vector). Sections 1, 3 and 4 below describe the abandoned open/closed pair: read them as closed-only (`StickerSlot` = one `{url, thumb, w, h}`; no `open`; the open-mouth gate and head-zone compositing steps are dropped). Wired in the lab: `/lab/moon-chat` (stickers of e01, e03, e07 copied from run2). The sender chooses the sticker per message (strip above the input; auto by the mood rules by default) and it travels in the message `meta.slot`.
+
+Status before that update: experiment only, not wired into the chat (owner 2026-12-20). Fictional test people only. Code: `scripts/stickers/make.mjs`,
 `.github/workflows/stickers-lab.yml` (dispatch only; key = GitHub secret `RUNWARE_API_KEY`). Pictures/logs: `design/concepts/moon/stickers/`
 (`run1` first try, `run2` v2, `cmp2`/`cmp3` model checks, `*/sheets` contact sheets + metrics).
 
