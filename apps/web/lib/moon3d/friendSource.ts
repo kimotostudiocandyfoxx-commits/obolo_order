@@ -23,11 +23,10 @@ export const effectiveSource = (s: FriendSource, moonKitAvailable = true): Frien
 /**
  * The flat chat picture of each kit head (owner 12/20: tapping a friend showed ANOTHER face in the flat chat). The plaza friend wears one of the 6 kit heads (whoOf) and
  * the flat chat has 12 chibis; a friend is now ONE identity: the chibi is derived from the SAME index (chatFigureId = KIT_CHIBI[whoOf(id)]), so the 3D head and the
- * 2D chibi always go together and the 6 other chibis are simply not used on the plaza. Matched by look (no new art): p1 young woman, dark hair -> e01 (dark bob, round glasses),
- * p7 older woman with glasses -> e12 (dark hair, round glasses; the nearest bespectacled chibi: there is no older one, so age and gender only roughly match), s03p beard -> e03 (turban, beard), s06 afro -> d05 (afro), s13 braids -> e07 (braids), hijab -> e04 (hijab).
+ * 2D chibi always go together and the 6 other chibis are simply not used on the plaza. Matched by look (no new art): p1 young woman, dark hair -> e12 (dark hair), p7 older woman -> e05 (no older chibi exists: only roughly matched; e01 is kept free: it is the player's own chibi in the flat chat), s03p beard -> e03 (turban, beard), s06 afro -> d05 (afro), s13 braids -> e07 (braids), hijab -> e04 (hijab).
  * In production the member's own head and chibi are made from the same person, so this table disappears.
  */
-export const KIT_CHIBI: Record<(typeof KIT_MEMBERS)[number], string> = { p1: 'e01', p7: 'e12', s03p: 'e03', s06: 'd05', s13: 'e07', hijab: 'e04' };
+export const KIT_CHIBI: Record<(typeof KIT_MEMBERS)[number], string> = { p1: 'e12', p7: 'e05', s03p: 'e03', s06: 'd05', s13: 'e07', hijab: 'e04' };
 
 /** the member head a friend wears (stable) */
 export function whoOf(userId: string): number {

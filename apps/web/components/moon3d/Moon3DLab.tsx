@@ -12,6 +12,7 @@ import { fscaleFrom } from '@/lib/moon3d/scale';
 import { CHAT, chatFigureId } from '@/lib/moon3d/chatFlow';
 import type { ChatWorld } from '@/lib/moonchat/world';
 import { measureArt } from '@/components/moonchat/opaque';
+import { labPack } from '@/lib/moonchat/labPack';
 import { CREAM, FONT, INK } from '@/components/moon/art';
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
 import { ANCHOR, markScale } from '@/components/moonmark/unreadMark';
@@ -47,6 +48,8 @@ import { mergeEntries, mockSummonSource, padVariantFrom, pickerFrom, summonOn, F
  * chibi picture, so the second tap never waits for a network: the chunk is in by the time the camera arrives.
  */
 const loadChatMod = () => import('@/components/moonchat/MoonChatView');
+/** the lab's own-user stickers (the 3 default motion stickers + samples): the own-line preview plays them */
+const MY_PACK = labPack('e01');
 const MoonChatLazy = lazy(() => loadChatMod().then((m) => ({ default: m.MoonChatView })));
 let chatWorld: Promise<ChatWorld> | null = null;
 const preloadChat = (userId?: string) => {
@@ -356,7 +359,7 @@ export function Moon3DLab() {
           style={{ position: 'absolute', inset: 0, zIndex: 30, opacity: overlay.leaving ? 0 : 1, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease` }}
         >
           <Suspense fallback={null}>
-            <MoonChatLazy world={overlay.world} friendId={overlay.fig} name={overlay.name} phase={overlay.phase} align={overlay.align} onClose={leaveChat} onReady={startCut} chrome={false} />
+            <MoonChatLazy world={overlay.world} friendId={overlay.fig} name={overlay.name} phase={overlay.phase} align={overlay.align} onClose={leaveChat} onReady={startCut} chrome={false} myPack={MY_PACK} myFigureId="e01" />
           </Suspense>
         </div>
       )}
