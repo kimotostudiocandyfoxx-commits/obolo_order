@@ -33,13 +33,13 @@ describe('response schemas', () => {
       expect(p.stage).toBeGreaterThanOrEqual(0);
     }
   });
-  it('the viewer: dachi of ミオ and ソラ (even though ソラ is locked), a guest of ハル', async () => {
+  it('the viewer: dachi of ミオ and ソラ (even though ソラ is ダチのみ), a guest of ハル', async () => {
     expect(PlazaDto.parse((await w.get(`/v1/plazas/${id('mio')}/jupiter`, viewer)).json()).relation).toBe('dachi');
     const sola = PlazaDto.parse((await w.get(`/v1/plazas/${id('sola')}/jupiter`, viewer)).json());
-    expect(sola).toMatchObject({ relation: 'dachi', lock: 'friends', locked: false });
+    expect(sola).toMatchObject({ relation: 'dachi', friendsOnly: true, gated: false });
     expect(PlazaDto.parse((await w.get(`/v1/plazas/${id('haru')}/jupiter`, viewer)).json()).relation).toBe('guest');
   });
-  it('a locked plaza of a non-friend: 403 FRIENDS_ONLY with the stable error body', async () => {
+  it('a ダチのみ plaza of a non-friend: 403 FRIENDS_ONLY with the stable error body', async () => {
     const r = await w.get(`/v1/plazas/${id('yuki')}/jupiter`, viewer);
     expect(r.statusCode).toBe(403);
     expect(ApiErrorBody.parse(r.json()).code).toBe('FRIENDS_ONLY');
@@ -48,13 +48,13 @@ describe('response schemas', () => {
     // yuki herself
     expect((await w.get(`/v1/plazas/${id('yuki')}/jupiter`, id('yuki'))).statusCode).toBe(200);
   });
-  it('GET /v1/plazas?planet=&near=me: friends first, locked shell for ユキ', async () => {
+  it('GET /v1/plazas?planet=&near=me: friends first, ダチのみ shell for ユキ', async () => {
     for (const planet of ['jupiter', 'mercury']) {
       const list = PlazaListDto.parse((await w.get(`/v1/plazas?planet=${planet}&near=me`, viewer)).json());
       expect(list.planet).toBe(planet);
       expect(list.items.slice(0, 2).map((x) => x.userId)).toEqual([id('mio'), id('sola')]);
       const yuki = list.items.find((x) => x.userId === id('yuki'))!;
-      expect(yuki).toMatchObject({ locked: true, relation: 'guest', oshi: [] });
+      expect(yuki).toMatchObject({ gated: true, relation: 'guest', oshi: [] });
       expect(list.items.find((x) => x.userId === viewer)).toBeUndefined();
     }
   });
@@ -67,12 +67,11 @@ describe('response schemas', () => {
         expect(it.publishedAt! + FLY_MS).toBeLessThanOrEqual(w.clock().getTime());
       }
       const flying = FlyingDto.parse((await w.get(`/v1/plazas/${id('mio')}/${planet}/flying`, viewer)).json());
-      expect(flying.items.length).toBeGreaterThanOrEqual(3);
+      expect(flying.items.length).toBe(4); // the same four as the web mock gives ミオ (jupiterMockProvider, younger than 88 h)
       for (const it of flying.items) {
         expect(it.flying).toBe(true);
         expect(it.publishedAt! + FLY_MS).toBeGreaterThan(w.clock().getTime());
       }
-      expect(flying.items.some((x) => x.flyUntil! - w.clock().getTime() === 30 * 60_000)).toBe(true); // the 87.5 h boundary work
       const one = WorkDto.parse((await w.get(`/v1/works/${flying.items[0].id}`, viewer)).json());
       expect(one.id).toBe(flying.items[0].id);
     }

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MemberColorId, PlazaLock } from './user';
+import { MemberColorId } from './user';
 import { PLANET_IDS } from './planets';
 
 export const PlanetIdSchema = z.enum(PLANET_IDS);
@@ -35,10 +35,11 @@ export const PlazaDto = z.object({
   stage: z.number().int().min(0).max(8),
   oshi: z.array(OshiSpot).max(8),
   online: z.boolean(),
-  lock: PlazaLock,
+  /** the owner's ダチのみ switch as it really applies (forced on for an under-15 owner) */
+  friendsOnly: z.boolean(),
   relation: Relation,
-  /** true when the viewer may not enter (a locked plaza seen in a list): fields above are blank */
-  locked: z.boolean(),
+  /** true when the viewer is a stranger to a ダチのみ plaza (seen in a list): the web shows the calm note 'ダチだけ'; fields above are blank */
+  gated: z.boolean(),
   rings: z.array(Ring).max(8),
   form: z.record(z.string(), z.unknown()).nullable(),
   version: z.number().int().min(0),

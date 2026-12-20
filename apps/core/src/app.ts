@@ -1,15 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import Fastify, { LogController, type FastifyInstance } from 'fastify';
 import { z, ZodError } from 'zod';
-import { PlazaLockBody, PlazaPatchBody, PlanetIdSchema, effectiveLockOf, type MeDto } from './app-shared';
+import { FriendsOnlyBody, PlazaPatchBody, PlanetIdSchema, effectiveFriendsOnlyOf, type MeDto } from './app-shared';
 import { OldApiBridge } from './auth/bridge';
 import { authenticate, requireViewer } from './auth/guard';
 import type { CoreConfig } from './config';
+import { corsPolicy } from './cors';
 import type { Db } from './db/db';
 import { CoreError } from './errors';
 import { headOf } from './heads/service';
 import { loggerOptions, REQUEST_ID_RE, userPrefix } from './obs/log';
-import { assertMayEnter, assertReleased, buildPlaza, listPlazas, loadOwner, parseIfMatch, patchOwnPlaza, setPlazaLock } from './plazas/service';
+import { assertMayEnter, assertReleased, buildPlaza, listPlazas, loadOwner, parseIfMatch, patchOwnPlaza, setFriendsOnly } from './plazas/service';
 import { getPlazaRow, getWorkRow, listFlying, listInside, toDtos, type WorksDeps } from './works/service';
 import { planetOfKind, isReleasedPlanet, type WorkKind } from '@obolo/core-types';
 
@@ -21,6 +22,8 @@ export interface AppDeps {
   bridge?: OldApiBridge | null;
   /** the clock of the server: tests move it (88 h boundary), production uses the real one */
   clock?: () => Date;
+  /** where the JSON log lines go (tests read them; production leaves it out: stdout) */
+  logStream?: NodeJS.WritableStream;
 }
 
 const Id = z.guid();
@@ -36,8 +39,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   const wd: WorksDeps = { db, mediaBase: cfg.MEDIA_PUBLIC_BASE, clock };
 
   const app = Fastify({
-    logger: loggerOptions(cfg),
+    logger: { ...loggerOptions(cfg), ...(deps.logStream ? { stream: deps.logStream } : {}) },
     logController: new LogController({ disableRequestLogging: true }),
+    requestIdLogLabel: 'requestId',
     genReqId: (req) => {
       const h = req.headers['x-request-id'];
       return typeof h === 'string' && REQUEST_ID_RE.test(h) ? h : randomUUID();
@@ -45,16 +49,35 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     bodyLimit: 64 * 1024,
   });
 
+  const cors = corsPolicy(cfg);
   app.addHook('onRequest', async (req, reply) => {
     reply.header('x-request-id', req.id);
     reply.header('cache-control', 'private, no-store');
+    // CORS (src/cors.ts): bearer token in a header, no cookies, so no credentials header; an unknown origin gets no CORS header at all
+    const origin = req.headers.origin;
+    if (origin) {
+      reply.header('vary', 'Origin');
+      if (cors.allows(origin)) {
+        reply.header('access-control-allow-origin', origin);
+        reply.header('access-control-expose-headers', 'x-request-id, etag');
+        if (req.method === 'OPTIONS') {
+          reply.header('access-control-allow-methods', cors.methods);
+          reply.header('access-control-allow-headers', cors.headers);
+          reply.header('access-control-max-age', '600');
+        }
+      }
+    }
+    if (req.method === 'OPTIONS') return reply.status(204).send();
   });
-  // one structured line per request: requestId, route, status, ms, a hashed user prefix (never a name or an e-mail)
+  // one structured line per request: requestId, route, status, ms, a hashed user prefix (never a name or an e-mail).
+  // 5xx -> ERROR and slow (>= SLOW_REQUEST_MS) -> WARNING so the alerts in src/obs/alerts.ts are one filter each.
   app.addHook('onResponse', async (req, reply) => {
-    req.log.info(
-      { requestId: req.id, route: req.routeOptions?.url ?? 'unmatched', method: req.method, status: reply.statusCode, ms: Math.round(reply.elapsedTime), user: req.viewer ? userPrefix(req.viewer.id) : null },
-      'req',
-    );
+    const ms = Math.round(reply.elapsedTime);
+    const slow = ms >= cfg.SLOW_REQUEST_MS;
+    const line = { requestId: req.id, route: req.routeOptions?.url ?? 'unmatched', method: req.method, status: reply.statusCode, ms, slow, user: req.viewer ? userPrefix(req.viewer.id) : null };
+    if (reply.statusCode >= 500) req.log.error(line, 'req');
+    else if (slow) req.log.warn(line, 'req');
+    else req.log.info(line, 'req');
   });
 
   app.setErrorHandler((err, req, reply) => {
@@ -72,13 +95,15 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   };
 
   // --- ops (no login) ---------------------------------------------------------------------------------------------------------
-  app.get('/healthz', async (_req, reply) => {
+  app.get('/healthz', async (req, reply) => {
+    const base = { env: cfg.CORE_ENV, test: cfg.CORE_ENV === 'test', devAuth: cfg.devAuth, sha: cfg.GIT_SHA };
     try {
       await deps.ping();
     } catch {
-      return reply.status(503).send({ ok: false, code: 'db' });
+      req.log.error({ requestId: req.id }, 'healthz: database not reachable');
+      return reply.status(503).send({ ok: false, db: 'down', ...base });
     }
-    return { ok: true, env: cfg.CORE_ENV, sha: cfg.GIT_SHA };
+    return { ok: true, db: 'ok', ...base };
   });
   app.get('/readyz', async () => ({ ok: true }));
 
@@ -88,16 +113,16 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     displayName: u.displayName,
     handle: u.handle,
     memberColor: (u.memberColor as MeDto['memberColor']) ?? null,
-    plazaLock: u.plazaLock as MeDto['plazaLock'],
-    effectiveLock: effectiveLockOf(u, clock()),
+    friendsOnly: u.friendsOnly,
+    effectiveFriendsOnly: effectiveFriendsOnlyOf(u, clock()),
     kind: u.kind as MeDto['kind'],
     test: u.test,
   });
   app.get('/v1/me', { preHandler: authed }, async (req) => meDto(requireViewer(req).row));
-  app.put('/v1/me/plaza-lock', { preHandler: authed }, async (req) => {
+  app.put('/v1/me/friends-only', { preHandler: authed }, async (req) => {
     const me = requireViewer(req).row;
-    const { lock } = PlazaLockBody.parse(req.body);
-    return meDto(await setPlazaLock({ ...wd, db }, me, lock));
+    const { friendsOnly } = FriendsOnlyBody.parse(req.body);
+    return meDto(await setFriendsOnly({ ...wd, db }, me, friendsOnly));
   });
 
   // --- plazas -----------------------------------------------------------------------------------------------------------------

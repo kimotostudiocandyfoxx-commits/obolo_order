@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { assertSeedAllowed, SEED_USERS, seedId, seedTest } from '../src/seed/seed';
+import { INSIDE_COUNT, flyingPlan } from '../src/seed/mockAlign';
 import { makeWorld, type World } from './setup';
 
 const publicDir = resolve(__dirname, '../../web/public');
@@ -26,18 +27,21 @@ describe('seed', () => {
     expect(await count('users', `kind = 'test'`)).toBe(7);
     expect(SEED_USERS.map((u) => u.name).slice(0, 6)).toEqual(['ミオ', 'ソラ', 'ハル', 'ミナ', 'ユキ', 'リク']);
   });
-  it('12-20 works per user per planet (Jupiter art, Mercury song), plazas with at most 8 oshi', async () => {
-    for (const u of SEED_USERS.filter((x) => x.works)) {
+  it('works per plaza = the web mock (inside + flying + 3 hidden extras): Jupiter art, Mercury song; plazas with at most 8 oshi', async () => {
+    const since = new Date(w.clock().getTime() - 88 * 3600_000).toISOString();
+    for (const u of SEED_USERS.filter((x) => INSIDE_COUNT[x.key])) {
       const id = seedId(`user:${u.key}`);
-      const j = await count('works', `owner_id = '${id}' AND kind = 'art'`);
-      expect(j, u.key).toBeGreaterThanOrEqual(12);
-      expect(j).toBeLessThanOrEqual(20);
-      if (u.oshi.mercury) {
-        const m = await count('works', `owner_id = '${id}' AND kind = 'song'`);
-        expect(m, u.key).toBeGreaterThanOrEqual(12);
-        expect(m).toBeLessThanOrEqual(20);
-      } else expect(await count('works', `owner_id = '${id}' AND kind = 'song'`)).toBe(0);
+      const expectInside = INSIDE_COUNT[u.key];
+      const expectFlying = flyingPlan(u.key).length;
+      for (const [planet, kind, has] of [['jupiter', 'art', !!u.oshi.jupiter], ['mercury', 'song', !!u.oshi.mercury]] as const) {
+        const all = await count('works', `owner_id = '${id}' AND kind = '${kind}'`);
+        if (!has) { expect(all, `${u.key} ${planet}`).toBe(0); continue; }
+        expect(all, `${u.key} ${planet}`).toBe(expectInside + expectFlying + 3);
+        const ins = await count('works', `owner_id = '${id}' AND kind = '${kind}' AND posted_at <= '${since}' AND taken_back_at IS NULL AND check_state = 'ok'`);
+        expect(ins, `${u.key} ${planet} inside`).toBe(expectInside);
+      }
     }
+    expect(await count('works', `owner_id = '${seedId('user:viewer')}'`)).toBe(0);
     expect(await count('plazas', `jsonb_array_length(oshi) > 8`)).toBe(0);
   });
   it('is idempotent: a second run changes no row count and no id', async () => {
@@ -47,7 +51,7 @@ describe('seed', () => {
     expect(after).toEqual(before);
     expect(again.works).toBe(first.works);
   });
-  it('has works inside and flying, a boundary work, and hidden extras (private, taken back, held)', async () => {
+  it('has works inside and flying, and hidden extras (private, taken back, held)', async () => {
     const since = new Date(w.clock().getTime() - 88 * 3600_000).toISOString();
     const flying = await count('works', `posted_at > '${since}'`);
     expect(flying).toBeGreaterThan(0);
@@ -58,7 +62,7 @@ describe('seed', () => {
   it('writes a media manifest: key -> public source file, deterministic keys under m/<shard>/<ownerId>/', () => {
     expect(first.manifest.length).toBeGreaterThan(0);
     for (const m of first.manifest) {
-      expect(m.key).toMatch(/^m\/[0-9a-f]{2}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|mp3)$/);
+      expect(m.key).toMatch(/^m\/[0-9a-f]{2}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|mp3)$/);
       expect(m.bytes).toBeGreaterThan(0); // the source file exists in apps/web/public
       expect(m.sha256).toMatch(/^[0-9a-f]{64}$/);
     }

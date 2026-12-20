@@ -14,7 +14,7 @@ export interface WorksDeps {
 
 /**
  * What a visitor may see of an owner's works on one planet (CORE-DESIGN §1): posted, not taken back, not deleted, not held by the check,
- * of the kinds of that planet. The owner sees held works too. The plaza lock is checked by the caller BEFORE any of this runs.
+ * of the kinds of that planet. The owner sees held works too. The ダチのみ switch is checked by the caller BEFORE any of this runs.
  */
 function shownWhere(ownerId: string, planet: PlanetId, self: boolean) {
   return and(

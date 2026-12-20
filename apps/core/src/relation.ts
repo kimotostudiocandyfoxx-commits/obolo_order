@@ -1,5 +1,5 @@
 import { and, eq, or } from 'drizzle-orm';
-import { ageBandOf, type PlazaLock } from '@obolo/core-types';
+import { ageBandOf } from '@obolo/core-types';
 import type { Db } from './db/db';
 import { blocks, friendships } from './db/schema';
 
@@ -27,11 +27,10 @@ export async function viewerRelation(db: Db, viewerId: string, ownerId: string):
   return relationOf({ self: false, blocked: !!b, mutual: !!f });
 }
 
-/** the lock that really applies: an under-15 owner is always 'friends' (R-DATA-17, legal review L1) */
-export function effectiveLock(owner: { plazaLock: string; birthYear: number | null }, now: Date): PlazaLock {
-  if (ageBandOf(owner.birthYear, now) === 'u15') return 'friends';
-  return owner.plazaLock === 'friends' ? 'friends' : 'open';
+/** the ダチのみ switch that really applies: forced ON for an under-15 owner (R-DATA-17, legal review L1), else the stored switch */
+export function effectiveFriendsOnly(owner: { friendsOnly: boolean; birthYear: number | null }, now: Date): boolean {
+  return ageBandOf(owner.birthYear, now) === 'u15' ? true : owner.friendsOnly;
 }
 
-/** may this relation enter a plaza with this effective lock? (self and dachi always; guests only when open) */
-export const mayEnter = (relation: Exclude<ViewerRelation, 'blocked'>, lock: PlazaLock): boolean => relation !== 'guest' || lock === 'open';
+/** may this relation enter a plaza? (self and dachi always; a stranger only while ダチのみ is off) */
+export const mayEnter = (relation: Exclude<ViewerRelation, 'blocked'>, friendsOnly: boolean): boolean => relation !== 'guest' || !friendsOnly;

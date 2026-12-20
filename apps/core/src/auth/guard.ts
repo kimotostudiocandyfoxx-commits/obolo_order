@@ -41,7 +41,7 @@ export async function authenticate(req: FastifyRequest, d: AuthDeps): Promise<Vi
     const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
     if (!TOKEN_RE.test(token)) throw new CoreError('UNAUTHENTICATED', 'Login required');
     if (!d.bridge) throw new CoreError('UPSTREAM_UNAVAILABLE', 'Login service is not configured');
-    const who = await d.bridge.whoAmI(token);
+    const who = await d.bridge.whoAmI(token, req.id);
     row = await upsertFromOld(d.db, who, now);
   }
   if (row.status !== 'active') throw new CoreError('ACCOUNT_DELETED', 'This account was deleted');

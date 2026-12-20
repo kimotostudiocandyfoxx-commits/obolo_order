@@ -17,26 +17,26 @@ describe('relationOf', () => {
   });
 });
 
-describe('GET /v1/plazas/:userId/:planet: relation x lock (table-driven)', () => {
-  const cases: { rel: 'self' | 'dachi' | 'guest' | 'blocked'; lock: 'open' | 'friends'; expect: number; code?: string }[] = [
-    { rel: 'self', lock: 'open', expect: 200 },
-    { rel: 'self', lock: 'friends', expect: 200 },
-    { rel: 'dachi', lock: 'open', expect: 200 },
-    { rel: 'dachi', lock: 'friends', expect: 200 },
-    { rel: 'guest', lock: 'open', expect: 200 },
-    { rel: 'guest', lock: 'friends', expect: 403, code: 'FRIENDS_ONLY' },
-    { rel: 'blocked', lock: 'open', expect: 404, code: 'NOT_FOUND' },
-    { rel: 'blocked', lock: 'friends', expect: 404, code: 'NOT_FOUND' },
+describe('GET /v1/plazas/:userId/:planet: relation x ダチのみ (table-driven)', () => {
+  const cases: { rel: 'self' | 'dachi' | 'guest' | 'blocked'; fo: boolean; expect: number; code?: string }[] = [
+    { rel: 'self', fo: false, expect: 200 },
+    { rel: 'self', fo: true, expect: 200 },
+    { rel: 'dachi', fo: false, expect: 200 },
+    { rel: 'dachi', fo: true, expect: 200 },
+    { rel: 'guest', fo: false, expect: 200 },
+    { rel: 'guest', fo: true, expect: 403, code: 'FRIENDS_ONLY' },
+    { rel: 'blocked', fo: false, expect: 404, code: 'NOT_FOUND' },
+    { rel: 'blocked', fo: true, expect: 404, code: 'NOT_FOUND' },
   ];
-  it.each(cases)('$rel viewing a $lock plaza -> $expect', async (c) => {
-    const owner = await w.user(`owner-${c.rel}-${c.lock}`, { plazaLock: c.lock });
-    const viewer = c.rel === 'self' ? owner : await w.user(`viewer-${c.rel}-${c.lock}`);
+  it.each(cases)('$rel viewing a plaza with ダチのみ=$fo -> $expect', async (c) => {
+    const owner = await w.user(`owner-${c.rel}-${c.fo}`, { friendsOnly: c.fo });
+    const viewer = c.rel === 'self' ? owner : await w.user(`viewer-${c.rel}-${c.fo}`);
     if (c.rel === 'dachi') await w.friends(owner, viewer);
     if (c.rel === 'blocked') await w.block(viewer, owner);
     const r = await w.get(`/v1/plazas/${owner}/jupiter`, viewer);
     expect(r.statusCode).toBe(c.expect);
     if (c.code) expect(r.json().code).toBe(c.code);
-    else expect(r.json()).toMatchObject({ userId: owner, planet: 'jupiter', relation: c.rel, lock: c.lock, locked: false });
+    else expect(r.json()).toMatchObject({ userId: owner, planet: 'jupiter', relation: c.rel, friendsOnly: c.fo, gated: false });
   });
   it('the blocked side cannot see either (blocking hides both ways)', async () => {
     const a = await w.user('blk-a');
@@ -46,20 +46,20 @@ describe('GET /v1/plazas/:userId/:planet: relation x lock (table-driven)', () =>
     expect((await w.get(`/v1/plazas/${b}/jupiter`, a)).statusCode).toBe(404);
   });
   it('a one-way "requested" friendship is not a dachi', async () => {
-    const o = await w.user('req-o', { plazaLock: 'friends' });
+    const o = await w.user('req-o', { friendsOnly: true });
     const v = await w.user('req-v');
     await w.db.insert((await import('../src/db/schema')).friendships).values({ userId: v, friendId: o, status: 'requested', test: true });
     expect((await w.get(`/v1/plazas/${o}/jupiter`, v)).statusCode).toBe(403);
   });
-  it('under-15 owner is always friends-only, whatever the stored lock', async () => {
-    const o = await w.user('kid', { plazaLock: 'open', birthYear: 2016 });
+  it('under-15 owner is always ダチのみ, whatever the stored switch', async () => {
+    const o = await w.user('kid', { friendsOnly: false, birthYear: 2016 });
     const v = await w.user('kid-guest');
     const r = await w.get(`/v1/plazas/${o}/jupiter`, v);
     expect(r.statusCode).toBe(403);
     await w.friends(o, v);
     const ok = await w.get(`/v1/plazas/${o}/jupiter`, v);
     expect(ok.statusCode).toBe(200);
-    expect(ok.json().lock).toBe('friends');
+    expect(ok.json().friendsOnly).toBe(true);
   });
   it('ageClass / birth year / age band never appear in any plaza, list or me response', async () => {
     const o = await w.user('age-o', { birthYear: 2016 });
@@ -114,26 +114,26 @@ describe('plaza shape', () => {
 });
 
 describe('GET /v1/plazas?planet=&near=me', () => {
-  it('friends first in the order they became dachi, then seeded test users; locked plazas of strangers are shells; blocked never appear', async () => {
+  it('friends first in the order they became dachi, then seeded test users; ダチのみ plazas of strangers are shells; blocked never appear', async () => {
     const me = await w.user('list-me');
     const f2 = await w.user('list-f2');
     const f1 = await w.user('list-f1');
     await w.friends(me, f2, '2026-12-02T00:00:00Z');
     await w.friends(me, f1, '2026-12-01T00:00:00Z');
     const stranger = await w.user('list-stranger');
-    const lockedStranger = await w.user('list-locked', { plazaLock: 'friends' });
+    const gatedStranger = await w.user('list-gated', { friendsOnly: true });
     const blockedOne = await w.user('list-blocked');
     await w.block(me, blockedOne);
     await w.db.insert(plazas).values({ userId: f1, planet: 'jupiter', oshi: [{ categoryId: 'cat', word: 'ねこ' }], test: true });
-    const items = (await w.get('/v1/plazas?planet=jupiter&near=me&limit=88', me)).json().items as { userId: string; relation: string; locked: boolean; oshi: unknown[] }[];
+    const items = (await w.get('/v1/plazas?planet=jupiter&near=me&limit=88', me)).json().items as { userId: string; relation: string; gated: boolean; oshi: unknown[] }[];
     const ids = items.map((x) => x.userId);
     expect(ids.slice(0, 2)).toEqual([f1, f2]);
     expect(ids).toContain(stranger);
     expect(ids).not.toContain(blockedOne);
     expect(ids).not.toContain(me);
-    expect(items.find((x) => x.userId === f1)).toMatchObject({ relation: 'dachi', locked: false });
+    expect(items.find((x) => x.userId === f1)).toMatchObject({ relation: 'dachi', gated: false });
     expect(items.find((x) => x.userId === f1)!.oshi).toHaveLength(1);
-    expect(items.find((x) => x.userId === lockedStranger)).toMatchObject({ relation: 'guest', locked: true, oshi: [], worksCount: 0, lock: 'friends' });
+    expect(items.find((x) => x.userId === gatedStranger)).toMatchObject({ relation: 'guest', gated: true, oshi: [], worksCount: 0, friendsOnly: true });
   });
   it('rejects an unreleased planet', async () => {
     const me = await w.user('list-me2');
@@ -141,25 +141,27 @@ describe('GET /v1/plazas?planet=&near=me', () => {
   });
 });
 
-describe('PUT /v1/me/plaza-lock', () => {
-  it('sets the one lock for all planets and records an event', async () => {
-    const me = await w.user('lock-me');
-    const r = await w.send('PUT', '/v1/me/plaza-lock', me, { lock: 'friends' });
+describe('PUT /v1/me/friends-only', () => {
+  it('sets the one ダチのみ switch for all planets and records an event', async () => {
+    const me = await w.user('fo-me');
+    expect((await w.get('/v1/me', me)).json()).toMatchObject({ friendsOnly: false, effectiveFriendsOnly: false }); // default off
+    const r = await w.send('PUT', '/v1/me/friends-only', me, { friendsOnly: true });
     expect(r.statusCode).toBe(200);
-    expect(r.json()).toMatchObject({ plazaLock: 'friends', effectiveLock: 'friends' });
-    const ev = await w.db.select().from(events).where(and(eq(events.type, 'plaza.lock'), eq(events.actorId, me)));
+    expect(r.json()).toMatchObject({ friendsOnly: true, effectiveFriendsOnly: true });
+    const ev = await w.db.select().from(events).where(and(eq(events.type, 'friends_only.set'), eq(events.actorId, me)));
     expect(ev).toHaveLength(1);
     expect(ev[0].test).toBe(true);
-    expect((await w.send('PUT', '/v1/me/plaza-lock', me, { lock: 'nobody' })).statusCode).toBe(400);
-    expect((await w.send('PUT', '/v1/me/plaza-lock', me, { lock: 'open', extra: 1 })).statusCode).toBe(400);
+    expect((await w.send('PUT', '/v1/me/friends-only', me, { friendsOnly: 'nobody' })).statusCode).toBe(400);
+    expect((await w.send('PUT', '/v1/me/friends-only', me, { friendsOnly: false, extra: 1 })).statusCode).toBe(400);
+    expect((await w.send('PUT', '/v1/me/plaza-lock', me, { friendsOnly: false })).statusCode).toBe(404); // the old route is gone (nothing used it)
   });
-  it('an under-15 user cannot open it', async () => {
-    const kid = await w.user('lock-kid', { birthYear: 2016, plazaLock: 'friends' });
-    const r = await w.send('PUT', '/v1/me/plaza-lock', kid, { lock: 'open' });
+  it('an under-15 user cannot switch it off', async () => {
+    const kid = await w.user('fo-kid', { birthYear: 2016, friendsOnly: true });
+    const r = await w.send('PUT', '/v1/me/friends-only', kid, { friendsOnly: false });
     expect(r.statusCode).toBe(403);
     expect(r.json().code).toBe('AGE_RESTRICTED');
     const [row] = await w.db.select().from(users).where(eq(users.id, kid));
-    expect(row.plazaLock).toBe('friends');
+    expect(row.friendsOnly).toBe(true);
   });
 });
 
@@ -196,7 +198,7 @@ describe('PATCH /v1/plazas/me/:planet (If-Match)', () => {
     const nine = Array.from({ length: 9 }, (_, i) => ({ categoryId: 'c', word: String(i) }));
     expect((await w.send('PATCH', '/v1/plazas/me/jupiter', me, { oshi: nine }, { 'if-match': '0' })).statusCode).toBe(400);
     expect((await w.send('PATCH', '/v1/plazas/me/jupiter', me, {}, { 'if-match': '0' })).statusCode).toBe(400);
-    expect((await w.send('PATCH', '/v1/plazas/me/jupiter', me, { lock: 'open' }, { 'if-match': '0' })).statusCode).toBe(400);
+    expect((await w.send('PATCH', '/v1/plazas/me/jupiter', me, { friendsOnly: false }, { 'if-match': '0' })).statusCode).toBe(400);
     expect((await w.send('PATCH', '/v1/plazas/me/jupiter', me, { form: {} }, { 'if-match': 'abc' })).statusCode).toBe(400);
     expect((await w.send('PATCH', '/v1/plazas/me/saturn', me, { form: {} }, { 'if-match': '0' })).json().code).toBe('PLANET_NOT_OPEN');
   });

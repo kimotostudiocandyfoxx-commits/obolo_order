@@ -22,7 +22,7 @@ export const users = pgTable('users', {
   displayName: text('display_name').notNull(),
   /** the age band is computed from this at read time (core-types ageBandOf); never sent to clients */
   birthYear: integer('birth_year'),
-  plazaLock: text('plaza_lock').notNull().default('open'),
+  friendsOnly: boolean('friends_only').notNull().default(false),
   memberColor: text('member_color'),
   kind: text('kind').notNull().default('member'),
   status: text('status').notNull().default('active'),

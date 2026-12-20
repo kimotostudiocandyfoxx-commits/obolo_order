@@ -5,7 +5,7 @@ import type { Db } from '../db/db';
 import { blocks, friendships, plazas, users, works } from '../db/schema';
 import { CoreError, notFound } from '../errors';
 import { recordEvent } from '../obs/events';
-import { effectiveLock, mayEnter, viewerRelation } from '../relation';
+import { effectiveFriendsOnly, mayEnter, viewerRelation } from '../relation';
 import { insideCount, listInside, type WorksDeps } from '../works/service';
 
 export interface PlazaDeps extends WorksDeps {
@@ -26,16 +26,16 @@ export async function loadOwner(d: PlazaDeps, viewerId: string, ownerId: string)
   return { owner, relation: rel };
 }
 
-/** 403 FRIENDS_ONLY when the owner's lock keeps this viewer out */
+/** 403 FRIENDS_ONLY when the owner's ダチのみ switch keeps this viewer out */
 export function assertMayEnter(d: PlazaDeps, owner: UserRow, relation: Relation): void {
-  if (!mayEnter(relation, effectiveLock(owner, d.clock()))) throw new CoreError('FRIENDS_ONLY', 'This plaza is for friends only');
+  if (!mayEnter(relation, effectiveFriendsOnly(owner, d.clock()))) throw new CoreError('FRIENDS_ONLY', 'This plaza is for friends only');
 }
 
 function ringsFor(row: { rings: { id: string; name: string; order: number; workIds: string[] }[] } | undefined, visible: Set<string>) {
   return (row?.rings ?? []).map((r) => ({ ...r, workIds: r.workIds.filter((id) => visible.has(id)) }));
 }
 
-/** the whole plaza shape in one go (the viewer has already passed the lock check) */
+/** the whole plaza shape in one go (the viewer has already passed the ダチのみ check) */
 export async function buildPlaza(d: PlazaDeps, owner: UserRow, planet: PlanetId, relation: Relation): Promise<PlazaDto> {
   const self = relation === 'self';
   const now = d.clock();
@@ -55,26 +55,26 @@ export async function buildPlaza(d: PlazaDeps, owner: UserRow, planet: PlanetId,
     stage: growthStage(worksCount),
     oshi: (row?.oshi ?? []).slice(0, 8),
     online: self ? true : isOnline(owner.lastSeenAt, now),
-    lock: effectiveLock(owner, now),
+    friendsOnly: effectiveFriendsOnly(owner, now),
     relation,
-    locked: false,
+    gated: false,
     rings,
     form: row?.form ?? null,
     version: row?.version ?? 0,
   };
 }
 
-/** a locked plaza seen in a list: who it is, nothing about what is inside */
-function lockedShell(owner: UserRow, planet: PlanetId, relation: Relation, now: Date): PlazaDto {
+/** a ダチのみ plaza of a stranger seen in a list: who it is, nothing about what is inside */
+function gatedShell(owner: UserRow, planet: PlanetId, relation: Relation, now: Date): PlazaDto {
   return {
     userId: owner.id, planet, displayName: owner.displayName, memberColor: (owner.memberColor as PlazaDto['memberColor']) ?? null,
-    worksCount: 0, stage: 0, oshi: [], online: false, lock: effectiveLock(owner, now), relation, locked: true, rings: [], form: null, version: 0,
+    worksCount: 0, stage: 0, oshi: [], online: false, friendsOnly: effectiveFriendsOnly(owner, now), relation, gated: true, rings: [], form: null, version: 0,
   };
 }
 
 /**
  * GET /v1/plazas?planet=&near=me: the viewer's mutual friends first (in the order they became ダチ), then the seeded test / npc users
- * (M1: "friends + a few seeded users"). Blocked pairs never appear. A locked plaza of a non-friend is a shell (`locked: true`).
+ * (M1: "friends + a few seeded users"). Blocked pairs never appear. A ダチのみ plaza of a stranger is a shell (`gated: true`).
  */
 export async function listPlazas(d: PlazaDeps, viewerId: string, planet: PlanetId, limit: number): Promise<PlazaDto[]> {
   const now = d.clock();
@@ -103,7 +103,7 @@ export async function listPlazas(d: PlazaDeps, viewerId: string, planet: PlanetI
     const owner = owners.get(id);
     if (!owner) continue;
     const relation: Relation = friendSet.has(id) ? 'dachi' : 'guest';
-    out.push(mayEnter(relation, effectiveLock(owner, now)) ? await buildPlaza(d, owner, planet, relation) : lockedShell(owner, planet, relation, now));
+    out.push(mayEnter(relation, effectiveFriendsOnly(owner, now)) ? await buildPlaza(d, owner, planet, relation) : gatedShell(owner, planet, relation, now));
   }
   return out;
 }
@@ -164,11 +164,11 @@ export async function patchOwnPlaza(d: PlazaDeps, me: UserRow, planet: PlanetId,
   return buildPlaza(d, me, planet, 'self');
 }
 
-/** PUT /v1/me/plaza-lock (one lock for all planets); an under-15 user cannot open it */
-export async function setPlazaLock(d: PlazaDeps, me: UserRow, lock: 'open' | 'friends'): Promise<UserRow> {
-  // an under-15 user's lock is 'friends' whatever is asked (R-DATA-17, legal review L1)
-  if (lock === 'open' && effectiveLock({ plazaLock: 'open', birthYear: me.birthYear }, d.clock()) === 'friends') throw new CoreError('AGE_RESTRICTED', 'This plaza stays friends only');
-  const [u] = await d.db.update(users).set({ plazaLock: lock, updatedAt: d.clock() }).where(eq(users.id, me.id)).returning();
-  await recordEvent(d.db, { actorId: me.id, type: 'plaza.lock', ref: me.id, data: { lock }, test: me.test });
+/** PUT /v1/me/friends-only (ONE ダチのみ switch for all planets); an under-15 user cannot switch it off */
+export async function setFriendsOnly(d: PlazaDeps, me: UserRow, friendsOnly: boolean): Promise<UserRow> {
+  // an under-15 user's switch is ON whatever is asked (R-DATA-17, legal review L1)
+  if (!friendsOnly && effectiveFriendsOnly({ friendsOnly: false, birthYear: me.birthYear }, d.clock())) throw new CoreError('AGE_RESTRICTED', 'This plaza stays friends only');
+  const [u] = await d.db.update(users).set({ friendsOnly, updatedAt: d.clock() }).where(eq(users.id, me.id)).returning();
+  await recordEvent(d.db, { actorId: me.id, type: 'friends_only.set', ref: me.id, data: { friendsOnly }, test: me.test });
   return u;
 }

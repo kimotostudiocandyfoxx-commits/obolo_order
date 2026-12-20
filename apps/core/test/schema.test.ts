@@ -13,7 +13,7 @@ describe('migrations', () => {
     const again = await migrate(h.sql);
     expect(again.applied).toEqual([]);
     const r = await h.sql.query<{ name: string }>('SELECT name FROM _migrations ORDER BY name');
-    expect(r.rows.map((x) => x.name)).toEqual(['0000_init.sql']);
+    expect(r.rows.map((x) => x.name)).toEqual(['0000_init.sql', '0001_friends_only.sql']);
   });
   it('the Drizzle schema and the migrated tables have the same columns', async () => {
     for (const t of Object.values(allTables)) {

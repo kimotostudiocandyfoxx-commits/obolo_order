@@ -48,7 +48,7 @@ export class OldApiBridge {
   }
 
   /** who owns this bearer token? throws CoreError UNAUTHENTICATED / ACCOUNT_DELETED / ACCOUNT_SUSPENDED / UPSTREAM_UNAVAILABLE */
-  async whoAmI(token: string): Promise<WhoAmI> {
+  async whoAmI(token: string, requestId?: string): Promise<WhoAmI> {
     const key = createHash('sha256').update(token).digest('hex'); // the raw token is never kept as a key
     const hit = this.cache.get(key);
     if (hit && hit.until > this.now()) {
@@ -57,7 +57,7 @@ export class OldApiBridge {
     }
     const pending = this.inflight.get(key);
     if (pending) return pending;
-    const p = this.ask(token, key).finally(() => this.inflight.delete(key));
+    const p = this.ask(token, key, requestId).finally(() => this.inflight.delete(key));
     this.inflight.set(key, p);
     return p;
   }
@@ -70,11 +70,12 @@ export class OldApiBridge {
     this.cache.set(key, e);
   }
 
-  private async ask(token: string, key: string): Promise<WhoAmI> {
+  private async ask(token: string, key: string, requestId?: string): Promise<WhoAmI> {
     let res: Response;
     try {
       res = await this.fetchImpl(`${this.o.baseUrl.replace(/\/$/, '')}/me`, {
-        headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
+        // the same request id goes to the old API, so one user action can be followed across both logs
+        headers: { authorization: `Bearer ${token}`, accept: 'application/json', ...(requestId ? { 'x-request-id': requestId } : {}) },
         signal: AbortSignal.timeout(this.o.timeoutMs),
       });
     } catch {

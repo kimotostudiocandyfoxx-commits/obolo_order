@@ -59,8 +59,8 @@ describe('what a viewer may see', () => {
     for (const id of [back, del]) expect((await w.get(`/v1/works/${id}`, o)).statusCode).toBe(404);
     expect((await w.get(`/v1/works/${pub}`, v)).statusCode).toBe(200);
   });
-  it('a locked plaza keeps its works out too: 403 FRIENDS_ONLY for a stranger, ok for a dachi; blocked is 404', async () => {
-    const o = await w.user('lk-o', { plazaLock: 'friends' });
+  it('a ダチのみ plaza keeps its works out too: 403 FRIENDS_ONLY for a stranger, ok for a dachi; blocked is 404', async () => {
+    const o = await w.user('lk-o', { friendsOnly: true });
     const stranger = await w.user('lk-s');
     const dachi = await w.user('lk-d');
     const blocked = await w.user('lk-b');
@@ -172,7 +172,7 @@ describe('inside list: cap 88, pins first, paging, rings', () => {
 
 describe('heads: GET /v1/users/:id/head', () => {
   it('none when there is no head; the record with urls when ready; relation checked first', async () => {
-    const o = await w.user('hd-o', { plazaLock: 'friends' });
+    const o = await w.user('hd-o', { friendsOnly: true });
     const dachi = await w.user('hd-d');
     const stranger = await w.user('hd-s');
     await w.friends(o, dachi);

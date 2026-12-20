@@ -20,6 +20,10 @@ const Env = z.object({
   AUTH_CACHE_SECONDS: z.coerce.number().int().min(0).max(300).default(60),
   /** public base of the media bucket: url = base + storage_key (R2 public base; empty = keys are returned as relative paths) */
   MEDIA_PUBLIC_BASE: z.string().default(''),
+  /** extra browser origins allowed to call the core (comma list; exact origins or https://*.example.com); the built-in list is in cors.ts */
+  CORS_ORIGINS: z.string().default(''),
+  /** a request slower than this (ms) is logged at warn with `slow: true` (the slow-request alert reads it) */
+  SLOW_REQUEST_MS: z.coerce.number().int().min(50).max(60_000).default(1500),
   GIT_SHA: z.string().default('dev'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });

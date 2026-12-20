@@ -23,7 +23,7 @@ describe('auth: token bridge + guard', () => {
     const r = await w.get('/v1/me', undefined, bearer());
     expect(r.statusCode).toBe(200);
     const me = r.json();
-    expect(me).toMatchObject({ id: OLD_ID, displayName: 'テスト太郎', handle: 'taro_1', kind: 'member', test: false, effectiveLock: 'open' });
+    expect(me).toMatchObject({ id: OLD_ID, displayName: 'テスト太郎', handle: 'taro_1', kind: 'member', test: false, friendsOnly: false, effectiveFriendsOnly: false });
     expect(JSON.stringify(me)).not.toMatch(/email|birth|age/i);
     const [row] = await w.db.select().from(users).where(eq(users.id, OLD_ID));
     expect(row.birthYear).toBe(1990);
