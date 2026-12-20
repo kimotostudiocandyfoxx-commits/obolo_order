@@ -46,11 +46,13 @@ const CSS = `
 
 /** a round sticker: the picture cropped to head and shoulders, flat cream edge */
 function Medal({ slot, size, chibi, edge = 4, style }: { slot: StickerSlot | null; size: number; chibi: string; edge?: number; style?: React.CSSProperties }) {
+  const motion = slot?.kind === 'motion';
   const src = slot?.still.url ?? chibi;
   return (
     <div style={{ width: size, height: size, borderRadius: '50%', overflow: 'hidden', border: `${edge}px solid ${CREAM}`, boxShadow: `0 0 0 2px ${NIGHT}`, background: '#f3e4c2', position: 'relative', boxSizing: 'border-box', flex: 'none', ...style }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt="" loading="lazy" decoding="async" draggable={false} style={{ position: 'absolute', width: '178%', left: '-39%', top: '-3%', maxWidth: 'none', pointerEvents: 'none' }} />
+      {motion && <span data-motion-mark style={{ position: 'absolute', right: '6%', bottom: '6%', width: '32%', height: '32%', borderRadius: '50%', background: NIGHT, border: `2px solid ${CREAM}`, display: 'grid', placeItems: 'center' }}><svg width="55%" height="55%" viewBox="0 0 10 10"><path d="M2.5 1 L9 5 L2.5 9 Z" fill={CREAM} /></svg></span>}
     </div>
   );
 }

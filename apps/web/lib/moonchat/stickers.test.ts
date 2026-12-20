@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { labStickerSet } from './labStickers';
+import { labStickerSet } from './labPack';
 import { bigPack, emotionOfId, filledSlots, isSlot, isStickerId, orderedSlots, packOfSet, packUrls, resolveSticker, usablePack, resolveFrame, stickerUrls, usable, type EmotionSlots } from './stickers';
 
 const slots: EmotionSlots = { neutral: 'n.webp', happy: 'h.webp' };
@@ -45,9 +45,12 @@ describe('packs', () => {
     expect(resolveSticker({ id: 'e', slots: [] }, 'happy')).toBeNull();
     expect(packUrls(pack)).toHaveLength(8);
   });
-  it('motion variants are optional data', () => {
-    const p = { id: 'm', slots: [{ id: 'neutral', order: 0, still: { kind: 'still' as const, url: 'a' }, motion: { kind: 'motion' as const, url: 'b', frames: 8, durationMs: 900 } }] };
-    expect(packUrls(p)).toEqual(['a', 'b']);
+  it('a motion slot keeps its still; its sheet is not preloaded; open-mouth pictures only when asked', () => {
+    const sheet = { url: 'sheet', frames: 24, cols: 6, cellW: 256, cellH: 384, durationMs: 2000, loop: false };
+    const p = { id: 'm', slots: [{ id: 'neutral', order: 0, still: { kind: 'still' as const, url: 'a' }, openMouth: { raw: 'r', head: 'h' } }, { id: 'm01', order: 1, kind: 'motion' as const, emotion: 'happy' as const, still: { kind: 'still' as const, url: 'p' }, motion: sheet }] };
+    expect(packUrls(p)).toEqual(['a', 'p']);
+    expect(packUrls(p, true)).toEqual(['a', 'r', 'h', 'p']);
+    expect(resolveSticker(p, 'm01')?.motion).toEqual(sheet);
   });
   it('ids are short and safe', () => {
     expect(isStickerId('x12')).toBe(true);

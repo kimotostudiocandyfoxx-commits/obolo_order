@@ -11,6 +11,7 @@ import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailab
 import { micAdvice, type MicFault } from '@/lib/mic/core';
 import { ME, NAMES, OPENING, PICS, buildChatWorld, replyTo, type ChatWorld } from '@/lib/moonchat/world';
 import { speakSeconds } from '@/lib/moonchat/mouth';
+import type { FlapMode } from '@/lib/moonchat/flap';
 import { Composer, composerMetrics, type Layout, type StickerMode } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
@@ -48,6 +49,9 @@ export type MoonChatViewProps = {
   /** lab: 'fake' (a scripted recogniser, text in micScript), 'denied', 'unsupported'; omit = the browser's own */
   mic?: 'fake' | 'denied' | 'unsupported';
   micScript?: string;
+  /** the mouth-flap swap experiment: 'none' (default, closed only) | 'raw' | 'head' and the minimum dwell per picture (ms) */
+  flap?: FlapMode;
+  flapMs?: number;
   /** the friend's first line carries this meta (marks etc.) */
   firstMeta?: Record<string, unknown>;
   effects?: 'normal' | 'reduced';
@@ -105,6 +109,8 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [hint, setHint] = useState(false);
   const [micDead, setMicDead] = useState(false);
+  const [skipN, setSkipN] = useState(0);
+  const [motionOn, setMotionOn] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const dict = useRef<Dictation | null>(null);
   const liveRef = useRef<{ base: string; marks: Mark[]; text: string }>({ base: 'neutral', marks: [], text: '' });
@@ -304,7 +310,9 @@ export function MoonChatView(p: MoonChatViewProps) {
       setLines((c) => c.map((l) => (l.key === key ? { ...l, status: 'sent' as const, msgId: r.message.id, undo: !isImg } : l)));
       if (!isImg) later(() => setLines((c) => c.map((l) => (l.key === key ? { ...l, undo: false } : l))), UNDO_MS);
       const answer = isImg ? 'わあ、いい絵だね！' : replyTo((o as { text: string }).text);
-      const rt = window.setTimeout(() => { replyTimers.current.delete(key); void world.friendApi(friendId).send(threadId, { kind: 'text', text: answer, meta: metaOf(renderPlan({ text: answer, speaker: { id: friendId } })) }); }, isImg ? 1000 : UNDO_MS + 700);
+      // lab: a friend with that motion sticker answers with it (so the receiving side can be seen)
+      const echo = !isImg && p.stickers?.slots.find((sl) => sl.id === (o as { slot: string }).slot && sl.kind === 'motion') ? (o as { slot: string }).slot : undefined;
+      const rt = window.setTimeout(() => { replyTimers.current.delete(key); void world.friendApi(friendId).send(threadId, { kind: 'text', text: answer, meta: metaOf(renderPlan({ text: answer, speaker: { id: friendId } }), echo) }); }, isImg ? 1000 : UNDO_MS + 700);
       replyTimers.current.set(key, rt);
       timers.current.push(rt);
     } catch {
@@ -446,7 +454,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const histMsgs = msgs.filter((m) => (m.text || imgOf(m)) && !m.deleted);
 
   return (
-    <div ref={box} data-moonchat data-phase={phase} data-friend={friendId} data-mood={cur?.plan.mood ?? 'none'} data-net={netDown ? 'down' : 'up'} style={{ position: 'absolute', inset: 0, overflow: 'hidden', fontFamily: FONT, color: CREAM, background: 'transparent' }}>
+    <div ref={box} onPointerDownCapture={() => { if (motionOn) setSkipN((n) => n + 1); }} data-moonchat data-motion={motionOn ? 1 : 0} data-phase={phase} data-friend={friendId} data-mood={cur?.plan.mood ?? 'none'} data-net={netDown ? 'down' : 'up'} style={{ position: 'absolute', inset: 0, overflow: 'hidden', fontFamily: FONT, color: CREAM, background: 'transparent' }}>
       <style>{TYPE_CSS}</style>
       <div aria-hidden data-tint style={{ position: 'absolute', inset: 0, background: cur?.plan.colour ?? 'transparent', opacity: cur && cur.plan.mood !== 'calm' && !calm ? 0.07 : 0, transition: 'opacity 900ms ease, background 900ms ease' }} />
       {p.onClose && <button aria-label="もどる" onClick={p.onClose} style={{ position: 'absolute', left: 12, top: 12, width: 44, height: 44, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', zIndex: 5 }}><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
@@ -456,7 +464,7 @@ export function MoonChatView(p: MoonChatViewProps) {
       {/* the speaker, frontal and big */}
       <div data-tap-figure onClick={() => { if (history) closeHistory(); else if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ position: 'absolute', left: figLeft, bottom: compact ? size.h - figH - (small ? 44 : 70) : size.h * 0.01, width: figW, height: figH, transition: `transform ${cut ? CUTOVER_MS : 650}ms cubic-bezier(.2,.9,.25,1), opacity ${cut ? CUTOVER_MS : 300}ms ease`, transformOrigin: '50% 60%', cursor: 'pointer', ...figStyle }}>
         <div aria-hidden style={{ position: 'absolute', left: '14%', right: '14%', bottom: -figH * 0.01, height: figH * 0.045, borderRadius: '50%', background: '#0b0820', opacity: 0.35 }} />
-        <FlatFigure id={friendId} h={figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} />
+        <FlatFigure id={friendId} h={figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} flap={p.flap ?? 'none'} flapMs={p.flapMs} skipMotion={skipN} onMotion={setMotionOn} />
         {cut && !calm && <CutDabs />}
       </div>
 
