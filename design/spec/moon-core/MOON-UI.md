@@ -69,3 +69,8 @@ Directions of the other planets (first release: Jupiter lower-left, Mercury left
 - Safety for 15+ (moderation, forbidden makes, report flow) and legal items for the owner.
 - UI: Moon chat look, price card above the composer, Bluena shows Bati and friend threads together.
 - Phases: P1 lab prototype (no LLM, no cost) -> P2 real chat (owner approval) -> P3 real makes (approval each run) -> P4 Bluena history.
+
+## 7. Moon chat: own-line preview (built) and history replay (stage 2, design only)
+**Own-line preview (built, lab; `lib/moonchat/preview.ts`, `components/moonchat/OwnPreview.tsx`).** After you send a line with a motion sticker, the view shows YOUR figure (grounded like the friend's) playing that sticker with the line in the friend's text style for 1.0-1.8 s, then returns to the friend; the swap is a flat opaque jagged dry-brush wipe plus a 2D push-in (1.0 to 1.06). No sticker (plain mode) = nothing; a still sticker = 0.5 s text echo; reduced effects or reduced motion = a 0.8 s crossfade. Friend replies queue behind it. Tap anywhere skips ("とばす"). Setting "じぶんの見え方: する/しない", default する.
+
+**History replay (stage 2, not built).** When the user scrolls back and rests about 0.6 s on a line, the stretch around it replays automatically in order friend / me / friend / me with the same figures and the same wipe: only the few lines visible at that moment (max 4), each side's figure plays that line's own sticker. A tap stops it and returns to the list at that position; scrolling again also stops it. Reduced effects = off (no replay). Reuse `PreviewMachine` per step with a queue of steps; the machine already supports skip and idle callbacks. Replay never marks anything read and never plays voice.
