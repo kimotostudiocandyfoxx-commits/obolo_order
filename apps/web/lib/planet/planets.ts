@@ -21,9 +21,9 @@ export type WorkKind = 'art' | 'voice' | 'song' | 'radio' | 'book' | 'video' | '
 export type RiderForm = 'jupiter' | 'saturn' | 'mercury' | 'venus' | 'pluto' | 'mars' | 'uranus' | 'neptune' | 'none';
 /**
  * the SIMPLIFIED Bati the plaza's friends ride (lib/trip3d/friendKits.ts FRIEND_FORMS; pipeline: design/spec/planet-characters.md):
- * 'winged' = Jupiter's round winged Bati, 'jelly' = Mercury's jellyfish, 'ring' = Saturn's ringed ball. A planet without its own simplified kit yet borrows 'winged'.
+ * 'winged' = Jupiter's round winged Bati, 'jelly' = Mercury's jellyfish. A planet without its own simplified kit yet borrows 'winged'.
  */
-export const FRIEND_KITS = ['winged', 'jelly', 'ring'] as const;
+export const FRIEND_KITS = ['winged', 'jelly', 'crescent', 'ring'] as const;
 export type FriendKitId = (typeof FRIEND_KITS)[number];
 
 export type WorldLook = {
@@ -41,10 +41,10 @@ export type WorldLook = {
   door?: 'wood' | 'shell';
   /** the plaza's dressing: 'meadow' (Jupiter's grass, trees, tufts) or 'reef' (Mercury: sea ground, the conch My Island and 8 shell oshi
    * islands, components/planet/reef). Missing = 'meadow' */
-  style?: 'meadow' | 'reef' | 'dunes';
+  style?: 'meadow' | 'reef' | 'library' | 'dunes';
   /** the movement effect behind whoever moves: 'brush' (Jupiter's painted dab trail) or 'sea' (Mercury's foam wake on the water,
    * components/planet/reef/seaWake.ts). Missing = 'brush' */
-  wake?: 'brush' | 'sea';
+  wake?: 'brush' | 'sea' | 'snow';
   /**
    * the planet floating in this plaza's sky (the tap target that opens the planet carousel, design/spec/planet-warp.md). `planet` = whose painted
    * disc hangs there (Mercury shows Jupiter: the other available planet reads as the way out; Jupiter keeps its own disc, owner 12/18-19
@@ -95,7 +95,7 @@ export type PlanetConfig = {
    * seat design, and a tint. Left out: the reef planets get the reef + shell seats, every other planet the meadow + cloud seats. The rider
    * always comes from `rider` (form for the rich rig, friendKit for the light kit) and the frames / type from `theme`.
    */
-  showtime?: { background?: 'meadow' | 'reef' | 'dunes'; seat?: 'cloud' | 'shell'; tint?: string | null };
+  showtime?: { background?: 'meadow' | 'reef' | 'library' | 'dunes'; seat?: 'cloud' | 'shell'; tint?: string | null };
   /** the counts of the template (owner 2026-12-19): 88 works inside the My-○○, 8 oshi-○○, 88 inside each oshi-○○, 88 h outside */
   caps: { display: 88; oshi: 8; perOshi: 88; freshHours: 88 };
   /** the planet's own 8 oshi words (one list for the sails / fans, the oshi rooms, seat Showtime): missing = the shared categories
@@ -211,8 +211,13 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
   },
   pluto: {
     id: 'pluto', planetColor: 'fuji', nameJa: '冥王星', nameEn: 'Pluto', kind: 'book', consumedAt: 'later', kindJa: '本', magic: 'ブック魔法',
-    home: { name: 'マイ図書館', oshiName: '推し図書館' }, theme: 'pluto', ui: 'pluto', rider: { form: 'pluto', friendKit: 'winged' },
-    world: borrowed('#d9d2ec', '#e0d6f2'), caps: CAPS, growth: GROWTH,
+    home: { name: 'マイ図書館', oshiName: '推し図書館' }, theme: 'pluto', ui: 'pluto', rider: { form: 'pluto', friendKit: 'crescent' },
+    oshiWords: ['ファンタジー', '恋愛', 'ミステリー', '詩', 'エッセイ', '絵本', 'ホラー', 'マンガ'],
+    // R-PLANET-04: the snowy lilac book land (direction A, owner 12/19): tower of giant books, 8 book cottages, snowfall; rooms still borrow Jupiter's gallery
+    world: { groundTexDir: '/lab/planet/pluto/tex/', groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, style: 'library', wake: 'snow', explore: false,
+      skyDisc: { planet: 'jupiter', ...SKY_DISC } }, caps: CAPS, growth: GROWTH,
+    // Showtime for Pluto is a later slice (snow background + book-stack seat): it keeps the template backdrop until then
+    showtime: { background: 'library' },
     available: false, paint: { bands: ['#ece5f5', '#d9cfee', '#e7dff4', '#cbbfe6', '#eee8f7'], spot: '#f4eadf', wipe: ['#d9cfee', '#f8f3ff', '#b9a6e0', '#cbbfe6', '#efe6fb'] },
   },
   mars: {

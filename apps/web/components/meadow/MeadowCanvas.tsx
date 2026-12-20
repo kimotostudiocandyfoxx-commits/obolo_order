@@ -37,8 +37,10 @@ import { HOME_LEAF_GLSL, leafMaskOf, GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, 
 import { tallTreeFraming } from '@/lib/screen/screenClass';
 import { conchTintOf, treeTintOf, type MemberColorId } from '@/lib/planet/memberColor';
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
-import { createDunes, dunesCliff, dunesGround, isDunes } from '@/components/planet/dunes/dunesWorld';
 import { createSeaWake } from '@/components/planet/reef/seaWake';
+import { createDunes, dunesCliff, dunesGround, isDunes } from '@/components/planet/dunes/dunesWorld';
+import { createLibraryIslands, isLibrary, libraryCliff, libraryGround, librarySky } from '@/components/planet/library/libraryWorld';
+import { createSnowWake } from '@/components/planet/library/snowWake';
 import { exploreOn } from '@/lib/planet/current';
 import { createGekiRig } from './gekiRig';
 import { pullStep, type PullFriend } from '@/lib/gekioshi/pull';
@@ -183,10 +185,13 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const parts: Record<string, THREE.Object3D[]> = {};
     // Mercury's pastel reef (components/planet/reef): same plaza, sea ground, shell islands instead of trees; no grass dressing
     // a sea-trip island on Mercury (design/spec/sea-explore.md) is a reef too: the category conch in the middle, 8 shell sub islands
-    const REEF = isReef();
-    // Saturn's Ring Dunes (components/planet/dunes): the same hooks as the reef (own ground, records instead of trees)
+    // Pluto's snowy book land (components/planet/library) is dressed the same way: its own ground, islands (the tower, the book cottages), no grass dressing
+    const LIB = isLibrary();
+    // Saturn's Ring Dunes (components/planet/dunes) is dressed the same way: sand ground, records instead of trees
     const DUNES = isDunes();
-    const off = REEF || DUNES ? new Set([...OFF, 'bushes', 'tufts', 'flowers', ...(!exploreOn() ? ['gate'] : [])]) : OFF;
+    const REEF = isReef() || LIB || DUNES;
+    // (Pluto: the sand path is left out, the snowfield keeps its footprints instead)
+    const off = REEF ? new Set([...OFF, 'bushes', 'tufts', 'flowers', ...(LIB ? ['path'] : []), ...(!exploreOn() ? ['gate'] : [])]) : OFF;
     const add = (name: string, o: THREE.Object3D) => {
       scene.add(o);
       (parts[name] ??= []).push(o);
@@ -211,6 +216,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         fragmentShader: 'uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform float top; varying vec3 vp; void main(){ float h = vp.y - top; vec3 col = mix(c, b, smoothstep(0.0, 0.13, h)); col = mix(col, a, smoothstep(0.16, 0.34, h)); gl_FragColor = vec4(col, 1.0);\n#include <colorspace_fragment>\n}',
       })),
     );
+    if (isLibrary()) librarySky((sky.material as THREE.ShaderMaterial).uniforms as never, scene);
     sky.renderOrder = -10;
     add('sky', sky);
     const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(planetDiscTex({ styleable: true })), color: discColour(), transparent: true, fog: false, depthWrite: false })));
@@ -294,8 +300,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const groundMat = keep(toon({ vertexColors: true, map: gTex }, 'g'));
     tintGround(groundMat);
     const ground = new THREE.Mesh(keep(groundGeo()), groundMat);
-    if (REEF) reefGround(ground.geometry);
-    else if (DUNES) dunesGround(ground.geometry);
+    if (REEF) (LIB ? libraryGround : DUNES ? dunesGround : reefGround)(ground.geometry);
     ground.frustumCulled = false;
     add('ground', ground);
     const pTex = keep(pathTex());
@@ -305,8 +310,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const cliffMat = keep(toon({ vertexColors: true }, 'c'));
     if (FLAGS.paint) brushCliff(cliffMat);
     const cliff = new THREE.Mesh(keep(cliffGeo()), cliffMat);
-    if (REEF) reefCliff(cliff.geometry);
-    else if (DUNES) dunesCliff(cliff.geometry);
+    if (REEF) (LIB ? libraryCliff : DUNES ? dunesCliff : reefCliff)(cliff.geometry);
     cliff.frustumCulled = false;
     add('cliff', cliff);
 
@@ -335,7 +339,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // trees: one instanced trunk draw and two crown draws (near = full lumps, far = the 5-lump LOD), per-instance crown colour and
     // an occluder fade; instances are re-sorted into near / far a few times a second (cheap: ~20 trees)
     const trees = st.trees;
-    const procTrees = trees.filter((t) => !((REEF || DUNES) && (t.kind === 'home' || t.kind === 'ring')) && (t.kind === 'home' ? !USE_GLB0 : t.kind === 'plain' || !CAT_GLB0));
+    const procTrees = trees.filter((t) => !(REEF && (t.kind === 'home' || t.kind === 'ring')) && (t.kind === 'home' ? !USE_GLB0 : t.kind === 'plain' || !CAT_GLB0));
     const nT = Math.max(1, procTrees.length);
     const fadeGeo = (g: THREE.BufferGeometry) => { g.setAttribute('aFade', new THREE.InstancedBufferAttribute(new Float32Array(nT), 1)); return g; };
     const trunkMesh = new THREE.InstancedMesh(keep(fadeGeo(trunkGeo())), keep(fadeable(toon({ color: new THREE.Color('#d39447') }, 't'), true, 't')), nT);
@@ -376,7 +380,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // the oshi uchiwa on the 8 pushed trees: painted cut-out sprite cards by default (uchiwaSprites.ts, client R115), ?uchiwa=proc the
     // procedural arms + fans (uchiwa.ts), ?uchiwa=off none. The sprites set each tree's accent (= its fan rim) for its butterflies.
     const ring8 = trees.filter((t) => t.kind === 'ring');
-    const UCHIWA = BASE_LOOK || REEF || DUNES || !ring8.length ? 'off' : (new URLSearchParams(window.location.search).get('uchiwa') ?? 'sprite');
+    const UCHIWA = BASE_LOOK || REEF || !ring8.length ? 'off' : (new URLSearchParams(window.location.search).get('uchiwa') ?? 'sprite');
     const uchiwa = UCHIWA === 'proc'
       ? createUchiwa(keep, ring8.map((t, i) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? CATEGORIES[t.cat]?.name ?? '', yaw: Math.atan2(t.x * 0.4, 20), rim: TREE_ACCENTS[i % TREE_ACCENTS.length] })))
       : null;
@@ -485,24 +489,21 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       return m;
     };
     const glbTrees: { kind: 'home' | 'a' | 'b'; url: string; list: typeof trees; tris: number }[] = [
-      { kind: 'home', url: '/lab/planet-mini/tree-mytree-g3d.glb', list: REEF || DUNES ? [] : trees.filter((t) => t.kind === 'home'), tris: QP('hometris', 0) },
+      { kind: 'home', url: '/lab/planet-mini/tree-mytree-g3d.glb', list: REEF ? [] : trees.filter((t) => t.kind === 'home'), tris: QP('hometris', 0) },
       { kind: 'a', url: '/lab/planet-mini/tree-felt-3d.glb', list: CAT_GLB ? trees.filter((t) => (t.kind === 'ring' || t.kind === 'cat') && t.uid % 2 === 0) : [], tris: QP('cattris', 1400) },
       { kind: 'b', url: '/lab/planet-mini/tree-nihonga-3d.glb', list: CAT_GLB ? trees.filter((t) => (t.kind === 'ring' || t.kind === 'cat') && t.uid % 2 === 1) : [], tris: QP('cattris', 1400) },
     ];
     let homeFade: { value: number } | null = null;
     // the reef's look: the meadow's ink hulls, its brush tile (the planet's bark tile) as paint detail, the planet's word face on the sails
-    const reefPaint = REEF || DUNES ? loadPaintTex('c', 'bark') : null;
-    const reefLook = REEF || DUNES ? {
-          hull: FLAGS.outline ? { material: (w: number, k: string) => keep(hullMaterial(w, k)), of: (im: THREE.InstancedMesh, w: number, k: string) => hullOf(im, w, k, keep) } : undefined,
-          paint: (m: THREE.Material, scale: number, key: string, strength: number) => void reefPaint!.then((p) => { if (p && !gone) (keep(p.tex), paintDetail(m, p, scale, key, strength)); }),
+    const reefPaint = REEF ? loadPaintTex('c', 'bark') : null;
+    const reef = REEF
+      ? (LIB ? createLibraryIslands : DUNES ? createDunes : createReefIslands)(keep, trees, loadGlb, {
+          hull: FLAGS.outline ? { material: (w, k) => keep(hullMaterial(w, k)), of: (im, w, k) => hullOf(im, w, k, keep) } : undefined,
+          paint: (m, scale, key, strength) => void reefPaint!.then((p) => { if (p && !gone) (keep(p.tex), paintDetail(m, p, scale, key, strength)); }),
           wordFont: loadWordFont('mercury'),
           bend,
           homeTint: homeColorRef.current ? conchTintOf(homeColorRef.current) : null,
-        } : null;
-    const reef = DUNES
-      ? createDunes(keep, trees, loadGlb, reefLook!)
-      : REEF
-      ? createReefIslands(keep, trees, loadGlb, reefLook!)
+        })
       : null;
     if (reef) add('home', reef.group);
     if (reef?.foam) add('home', reef.foam);
@@ -717,7 +718,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
 
     // the oshi trees' doors (oshiDoor.ts, owner 12/19): one instanced card draw; entry is only by tapping a door (pick below)
     // (Mercury's reef islands carry their own modelled doors: no card there; their islands keep the whole-island tap until reefWorld exposes door spots)
-    const doors = REEF || DUNES || QS('doors', '1') === '0' ? null : createOshiDoors(keep, doorTrees(trees, !!island), currentPlanet().world.door ?? 'wood');
+    const doors = REEF || QS('doors', '1') === '0' ? null : createOshiDoors(keep, doorTrees(trees, !!island), currentPlanet().world.door ?? 'wood');
     if (doors) add('doors', doors.mesh);
 
     // bushes, tufts, flowers
@@ -779,7 +780,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
 
     // blob shadows (trees, bushes, the player, friends): one instanced draw, rewritten for the movers each frame
     const nStatic = trees.length + bushes.length;
-    const blobMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color(REEF ? '#2f7f86' : '#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false }), 'bl')), nStatic + 1 + 60);
+    const blobMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color(LIB ? '#8c7ab8' : REEF ? '#2f7f86' : '#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false }), 'bl')), nStatic + 1 + 60);
     blobMesh.frustumCulled = false;
     blobMesh.renderOrder = 1;
     const bm = new THREE.Matrix4(), flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
@@ -851,7 +852,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           fullHeads: FULL_HEADS,
           // a full head off screen is not drawn (the globe bend taken into account)
           bendDrop: QS('headcull', '1') === '0' ? undefined : (x: number, z: number) => BEND.uBend.value * ((x - BEND.uFocus.value.x) ** 2 + (z - BEND.uFocus.value.y) ** 2),
-          form: qs0.get('fkit') === 'winged' || qs0.get('fkit') === 'jelly' || qs0.get('fkit') === 'ring' ? (qs0.get('fkit') as 'winged' | 'jelly' | 'ring') : currentPlanet().rider.friendKit,
+          form: qs0.get('fkit') === 'winged' || qs0.get('fkit') === 'jelly' || qs0.get('fkit') === 'ring' ? (qs0.get('fkit') as 'winged' | 'jelly') : currentPlanet().rider.friendKit,
         })
       : null;
     if (fv2) add('friends3d', fv2.group);
@@ -1653,7 +1654,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     };
     const fx = FLAGS.brush ? createBrushFx(scene, keep) : null;
     // the planet's movement effect (world.wake): Jupiter's brush trail (fx above), or Mercury's foam wake on the water
-    const seaWake = !island && currentPlanet().world.wake === 'sea' ? createSeaWake(keep, bend, SPEED * 1.6) : null;
+    const seaWake = !island && currentPlanet().world.wake === 'sea' ? createSeaWake(keep, bend, SPEED * 1.6) : !island && currentPlanet().world.wake === 'snow' ? createSnowWake(keep, bend, SPEED * 1.6) : null;
     if (seaWake) add('wake', seaWake.mesh);
     const wakeHero = { x: 0, z: 0, vx: 0, vz: 0 };
     const post = FLAGS.kuwahara ? createKuwaharaPass(renderer) : null;
