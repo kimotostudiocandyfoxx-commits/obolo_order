@@ -8,10 +8,11 @@ import { BOB, BOB_RATE, FIG_DROP, SINK_Y } from '@/lib/moon3d/feel';
 import { appearScale } from '@/components/meadow/plazaFx';
 import { SOFA_YAW, type SofaVariant } from '@/lib/moon3d/sofaGlb';
 import { domeWanted, ease, initial, othersHidden, reduce, type MoonEvent, type MoonState, type Phase } from '@/lib/moon3d/stateMachine';
-import { CHAT, chatPose, eyeYOf, heroGone, spotKitY, stepProgress } from '@/lib/moon3d/chatFlow';
+import { CHAT, chatViewShift, stepProgress } from '@/lib/moon3d/chatFlow';
+import { circlesOfSolids, detourOffset, pickChatCamera } from '@/lib/moon3d/chatCam';
 import type { Target } from '@/lib/moon3d/tapLogic';
 import { planPath, stepToward, type P2 } from '@/lib/moon3d/walk';
-import { DOME } from '@/lib/moon3d/params';
+import { DOME, WALK_R } from '@/lib/moon3d/params';
 import { BATI_H, batiFormFromQuery, createBati, createPlayerAvatar, type Avatar } from './avatar';
 import { createMoonBodyHero, createMoonHero, type MoonBodyHero } from './heroRender';
 import { createLift } from './lift';
@@ -72,8 +73,6 @@ export type WorldOpts = {
   realHeads?: number;
   /** 'auto': the under-feet brush effect only for a friend rising in and for the hero's run; 'always': constant under every friend (?lift=always, for comparison) */
   lift: 'auto' | 'always';
-  /** the faint steering ring (walk disc / run band) at the hero's screen point while touching */
-  onSteer?: (s: { on: boolean; x: number; y: number; run: number }) => void;
   /** ?body=3000: the 3000-triangle Moon body for every figure (prepared LOD, off by default) */
   bodyUrl?: string;
   camNear: boolean;
@@ -344,10 +343,11 @@ export function createMoonWorld(o: WorldOpts) {
   // ---- tap-to-chat (plaza -> approachingChat -> chat -> leavingChat -> plaza): the camera goes to the player's first-person view, the friend comes to the front ----
   let chatK = 0; // 0 = Jupiter's third-person camera .. 1 = the first-person chat view (eased when used)
   let friendShown = true; // the 3D chat friend is drawn (it is hidden when the flat chat has taken over)
-  const chatSpot = { x: 0, z: 0 }, chatRectV = { cx: 0, top: 0, bottom: 0, vis: false };
-  let chatYaw = 0, chatEye = 0.9;
-  /** the dolly swings sideways (a bulge that is 0 at both ends) so the friend is never half hidden by the hero: the unit side vector, chosen at the start */
-  const chatSide = { x: 1, z: 0 };
+  /** the chat camera's end point and the friend it looks at (avatar heights); the friend is NOT moved, the camera goes to it (lib/moon3d/chatCam.ts) */
+  const chatDetour = { x: 0, z: 0 };
+  const chatCamXZ = { x: 0, z: 0 }, chatTarget = { x: 0, z: 0 }, chatRectV = { cx: 0, top: 0, bottom: 0, vis: false };
+  let chatYaw = 0, chatEye = 0.9; // chatEye: the friend's own eye height, the camera comes to it (face to face, level)
+  const chatCircles = [...circlesOfSolids(solids, U), { x: 0, z: 0, r: DOME.r + 0.1 }];
   const moveMs = () => (o.light ? CHAT.moveMsLight : CHAT.moveMs);
   /** tap on a friend a second time: start the chat with it (false = not now: only from the plaza, and the friend must be risen) */
   function startChat(userId: string): boolean {
@@ -355,15 +355,14 @@ export function createMoonWorld(o: WorldOpts) {
     if (ms.phase !== 'plaza' || !fo || fo.leaving || fo.k < 0.5) return false;
     st.dash = null; st.preview = null; st.vx = st.vz = 0; setInp(false); dn = null;
     chatId = userId; friendShown = true;
-    const pz = chatPose({ x: P.x, z: P.z }, { x: fo.dx, z: fo.dz }, { x: 0, z: 0 }, CHAT.dist * SC.HERO_H_U);
-    chatSpot.x = pz.spot.x; chatSpot.z = pz.spot.z; chatYaw = pz.yaw; chatEye = eyeYOf(heroKind, SC);
-    {
-      // sideways = perpendicular to the plaza camera -> friend line (toward +x when there is a choice)
-      const lx = fo.dx - plazaPos.x, lz = fo.dz - plazaPos.z, ll = Math.hypot(lx, lz) || 1;
-      let sx = -lz / ll, sz = lx / ll;
-      if (sx < 0) { sx = -sx; sz = -sz; }
-      chatSide.x = sx; chatSide.z = sz;
-    }
+    // the friend stays where it stands; the camera picks the open side of it (not through the sofa / table / dome / hero, inside the plaza) and the friend turns there in place
+    chatTarget.x = fo.dx; chatTarget.z = fo.dz;
+    const otherFriends = [...fobjs.values()].filter((q) => q !== fo && !q.leaving && q.k > 0.1).map((q) => ({ x: q.dx, z: q.dz, r: 0.8 }));
+    const pk = pickChatCamera({ friend: { x: fo.dx, z: fo.dz }, hero: { x: P.x, z: P.z }, dist: CHAT.dist * SC.HERO_H_U, circles: [...chatCircles, ...otherFriends], heroR: 1.2, bound: { centre: { x: 0, z: 0 }, r: Math.max(WALK_R + 2, Math.hypot(fo.dx, fo.dz) + 0.6) }, friendYaw: fo.yaw });
+    chatCamXZ.x = pk.cam.x; chatCamXZ.z = pk.cam.z; chatYaw = pk.yaw; chatEye = fo.dy + SC.eyeFig * fo.ds;
+    // the way there bulges round the sofa / dome / other friends when the straight line would cut through them
+    const d0 = detourOffset({ x: cam.position.x, z: cam.position.z }, chatCamXZ, [...chatCircles, ...otherFriends, { x: P.x, z: P.z, r: 0.5 }]);
+    chatDetour.x = d0.x; chatDetour.z = d0.z;
     dispatch({ type: 'chatStart', id: userId });
     return true;
   }
@@ -398,10 +397,14 @@ export function createMoonWorld(o: WorldOpts) {
     padK = pad ? pad.openAmount() : 0;
     v3a.set(st.x, 0, st.z - AHEAD);
     if (padK > 0.001) v3a.lerp(v3b.set(PAD.x / U, 0, (PAD.z - 0.9) / U), padK);
-    focus.lerp(v3a, 1 - Math.exp(-FOLLOW_RATE * Math.max(1, st.speedMul) * dt));
+    // the chat camera goes to the friend, so the follow focus (and with it the globe bend) goes there too: the ground round the friend is flat, never the far-away hero's
+    const kf = chatK > 0 ? ease(chatK) : 0;
+    if (kf > 0) v3a.lerp(tmpV.set(chatTarget.x / U, 0, chatTarget.z / U), kf);
+    focus.lerp(v3a, 1 - Math.exp(-FOLLOW_RATE * Math.max(1, st.speedMul) * dt * (kf > 0 ? 2 : 1)));
     BEND.uFocus.value.set(focus.x * U, focus.z * U);
   }
   BEND.uFocus.value.set(focus.x * U, focus.z * U);
+  let shifted = false;
   function updateCamera() {
     const cd = camDist * (1 - 0.55 * padK);
     plazaPos.set(focus.x, Math.sin(PITCH) * cd, focus.z + Math.cos(PITCH) * cd).multiplyScalar(U);
@@ -415,16 +418,18 @@ export function createMoonWorld(o: WorldOpts) {
     camLook.lerpVectors(plazaLook, seatLook, k);
     const kc = chatK > 0 ? ease(chatK) : 0;
     if (kc > 0) {
-      // the player's first-person view: the eye where the player's eye is, looking level toward the friend's spot (the plaza centre's side)
-      camPos.lerp(v3b.set(P.x, chatEye + bendY(P.x, P.z), P.z), kc);
-      const swing = Math.sin(Math.PI * kc) * CHAT.sideSwing * SC.HERO_H_U; // eased with the dolly: 0 at the start and at the eye
-      camPos.x += chatSide.x * swing; camPos.z += chatSide.z * swing;
-      camLook.lerp(tmpV.set(chatSpot.x, chatEye + bendY(chatSpot.x, chatSpot.z), chatSpot.z), kc);
+      // the camera goes to the friend: eye level (the friend's own eye height), looking level at it
+      camPos.lerp(v3b.set(chatCamXZ.x, chatEye + bendY(chatCamXZ.x, chatCamXZ.z), chatCamXZ.z), kc);
+      camPos.x += 4 * kc * (1 - kc) * chatDetour.x; camPos.z += 4 * kc * (1 - kc) * chatDetour.z;
+      camLook.lerp(tmpV.set(chatTarget.x, chatEye + bendY(chatTarget.x, chatTarget.z), chatTarget.z), kc);
     }
     cam.position.copy(camPos);
     const fov0 = aspectFov(cam.aspect);
     cam.fov = fov0 + (CAM.seatFov - fov0) * k + (CHAT.fov - fov0) * kc;
     cam.updateProjectionMatrix();
+    // wide screens: the picture is shifted sideways by the dolly so the friend ends where the flat chat keeps its figure (chatFlow.ts chatViewShift); the projections (chatRect, pick) follow the matrix
+    const vs = chatViewShift(W, kc);
+    if (vs !== 0 || shifted) { if (vs !== 0) cam.setViewOffset(W, H, vs, 0, W, H); else cam.clearViewOffset(); shifted = vs !== 0; }
     cam.lookAt(camLook);
     if (dbg) { cam.position.copy(dbg.pos); cam.lookAt(dbg.look); }
   }
@@ -508,9 +513,8 @@ export function createMoonWorld(o: WorldOpts) {
   type Down = { x: number; y: number; t: number; ts: number; id: number; steered: boolean; onSofa: boolean; onSky: boolean };
   let dn: Down | null = null;
   const anchor = () => { const a = screenB(P.x, 0.45, P.z); return { x: a.x + o.canvas.getBoundingClientRect().left, y: a.y + o.canvas.getBoundingClientRect().top }; };
-  /** walk <-> run: the finger's distance from the hero (px), the eased blend 0..1, and the ring state sent to the page */
+  /** walk <-> run: the finger's distance from the hero (px) and the eased blend 0..1 (no ring is drawn: the zones are invisible, owner 12/20) */
   let steerL = 0, runBlend = 0;
-  const ringState = { on: false, x: 0, y: 0, run: 0 };
   const steer = (x: number, y: number) => {
     if (ms.phase !== 'plaza' || pad?.isOpen() || dn?.onSky) return;
     const a = anchor();
@@ -604,8 +608,6 @@ export function createMoonWorld(o: WorldOpts) {
       runBlend = stepBlend(runBlend, want, dt * (inp.hold || dashing ? 1 : 0.6));
       st.speedMul = dashing ? runSpeedJ() / SPEED : speedAt(runBlend, SC.HERO_H_J) / SPEED;
     } else st.speedMul = MOON_SPEED_MULT; // the glide boost only for ?move=float / the floating Moon hero
-    if (dn && inp.hold && o.onSteer) { const a = anchor(); ringState.on = true; ringState.x = a.x; ringState.y = a.y; ringState.run = runBlend; o.onSteer(ringState); }
-    else if (ringState.on) { ringState.on = false; o.onSteer?.(ringState); }
     // a tapped friend (dash, card up, chat) holds still: its orbit is frozen where it is (angle kept), so the player can stop beside it and the bubble stays put; it goes on circling when let go
     const rideNow = pad?.ride() ?? null, rideId = rideNow?.entry.id ?? null;
     const padHold = !!pad?.isOpen();
@@ -709,7 +711,7 @@ export function createMoonWorld(o: WorldOpts) {
     const gyB = gy + bendY(P.x, P.z);
     player.position.set(P.x, gyB, P.z);
     player.rotation.set(P.lean, P.yaw, 0, 'YXZ');
-    const hg = chatK > 0 ? heroGone(chatK) : 0; // the camera comes inside the hero: it shrinks away, hidden at the eye
+    const hg = 0; // the hero stays where it is and whole (the camera goes to the friend, not into the hero)
     player.scale.setScalar(Math.max(0.001, 1 - hg) * (heroKind === 'avatar' ? SC.HERO_H_U : 1)); player.visible = hg < 0.999;
     if (lieK > 0.001) {
       const k = ease(lieK);
@@ -800,13 +802,8 @@ export function createMoonWorld(o: WorldOpts) {
       fo.yaw += dd * Math.min(1, dt * (picked ? 14 : 5));
       const yJ = walkFriends ? SC.groundY(kIn) : SC.friendY(f.y, Math.sin(st.t * BOB_RATE + f.ph), kIn);
       let x = ride ? PAD.x : f.x * U, y = yJ * U + (ride && pad ? pad.top : 0), z = ride ? PAD.z : f.z * U;
-      if (chatting && chatK > 0) {
-        // the friend comes to its spot in front of the camera (eased with the camera), level with the eye; it keeps its slow bob
-        const ec = ease(chatK);
-        x += (chatSpot.x - x) * ec; z += (chatSpot.z - z) * ec;
-        y += (spotKitY(chatEye, sF, SC.eyeFig) + (walkFriends ? 0 : Math.sin(st.t * BOB_RATE + f.ph) * BOB * U * 0.6) - y) * ec;
-      }
       fo.dx = x; fo.dy = y; fo.dz = z; fo.ds = sF;
+      if (chatting && chatK > 0) chatEye = y + SC.eyeFig * sF; // the camera keeps level with the friend's eyes (a floating friend bobs a little)
       const hit = SC.hitOf(y, sF);
       fo.dcy = hit.cy; fo.dr = hit.r;
       const pxu = pxPerUnit(cam.position.distanceTo(v3a.set(x, y + bendY(x, z), z)));

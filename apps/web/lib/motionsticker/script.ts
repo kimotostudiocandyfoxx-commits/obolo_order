@@ -2,20 +2,40 @@
  * Sticker script v1: the "director's notes" of an OFFICIAL motion sticker (design/spec/moon-core/STICKER-SHOP.md).
  * A script is authored ONCE by us and is the same for every user; only the sprite sheet (the key pictures, drawn with the user's own face)
  * differs per user. A script says which KEY PICTURES are shown when (hold / blend / code tween between them), WHEN the text appears and HOW,
- * and what the CAMERA does. The number of key pictures is NOT fixed: it is whatever the sticker's cost TIER allows (light 4-8, standard
- * 9-24, rich 25-36); the 6x4 sheet of the default pack is just the 'standard' packing. Pure types + a pure validator (no DOM, no deps).
+ * and what the CAMERA does. The number of key pictures is NOT fixed: ONE flat price (¥8) means ONE cost budget; the cap on key pictures
+ * comes out of the arithmetic below (27). The 6x4 sheet of the default pack is just a 24-key packing. Pure types + validator (no DOM, no deps).
  */
 export const SCRIPT_VERSION = 1 as const;
 
-export const TIERS = ['light', 'standard', 'rich'] as const;
-export type StickerTier = (typeof TIERS)[number];
-/** per-tier budget: number of key pictures, file size of the sheet, decoded memory of the sheet; price is in the doc / core config, not here */
-export const TIER_LIMITS: Record<StickerTier, { minKeys: number; maxKeys: number; maxBytes: number; maxDecodedBytes: number }> = {
-  light: { minKeys: 2, maxKeys: 8, maxBytes: 160 * 1024, maxDecodedBytes: 4 * 1024 * 1024 },
-  standard: { minKeys: 9, maxKeys: 24, maxBytes: 400 * 1024, maxDecodedBytes: 10 * 1024 * 1024 },
-  rich: { minKeys: 25, maxKeys: 36, maxBytes: 600 * 1024, maxDecodedBytes: 14.5 * 1024 * 1024 },
-};
-/** the three FREE defaults are 24-key looping sheets (6x4) and are exempt from the min-key rule of their tier ('default' pack) */
+/**
+ * ONE flat price: every official sticker costs exactly 8 yen (owner 2026-12-20). The mana price rule is ceil(cost / (1 - 3.6%) x 1.08),
+ * so the generation cost one sticker may incur is 8 x 0.964 / 1.08 = 7.14 yen. A script whose ESTIMATED cost exceeds it is rejected.
+ */
+export const PRICE_YEN = 8;
+export const COST_BUDGET_YEN = (PRICE_YEN * 0.964) / 1.08; // 7.1407
+export const COST_MODEL = {
+  /** FLUX.2 klein 9B KV edit, 512x768, Runware */
+  perPictureYen: 0.161,
+  /** assumed average tries per key picture (gates, rerolls) */
+  retryFactor: 1.5,
+  /** the one paid face-fit preview picture */
+  previewYen: 0.161,
+  /** vision QA (hood peek etc.), placeholder */
+  qaYen: 0.4,
+} as const;
+/** estimated generation cost (yen) of a sticker with `keys` key pictures */
+export function estimateCostYen(keys: number): number {
+  const C = COST_MODEL;
+  return keys * C.perPictureYen * C.retryFactor + C.previewYen + C.qaYen;
+}
+/** the largest key count whose estimate fits the budget (27 with the numbers above) */
+export const MAX_KEYS = (() => {
+  let k = 0;
+  while (estimateCostYen(k + 1) <= COST_BUDGET_YEN + 1e-12) k++;
+  return k;
+})();
+/** size budget of ONE sticker's sheet: file <= 400 KB (the same cap as the free defaults); decoded <= 12 MB (a 6x5 sheet of 256x384 cells = 11.8 MB) */
+export const SHEET_BUDGET = { minKeys: 2, maxKeys: MAX_KEYS, maxBytes: 400 * 1024, maxDecodedBytes: 12 * 1024 * 1024 } as const;
 export const DEFAULT_PACK = 'default';
 
 export const SCRIPT_LIMITS = {
@@ -122,7 +142,6 @@ export interface StickerScript {
   emotion: StickerEmotion;
   /** pack id, e.g. 'daily', 'default' */
   pack: string;
-  tier: StickerTier;
   /** the sprite sheet LAYOUT every user's render of this sticker has (the url is per user, not part of the script). rows = ceil(keys / cols) */
   sheet: { keys: number; cols: number; cellW: number; cellH: number };
   /** default step length is 1000/fps; stepped feel: 6-12 for light/standard, up to 24 for rich */
@@ -140,7 +159,7 @@ export interface StickerScript {
 }
 
 export type ScriptProblemCode =
-  | 'type' | 'version' | 'id' | 'emotion' | 'pack' | 'title' | 'tier' | 'sheet' | 'fps' | 'steps' | 'duration' | 'reduced-key' | 'count' | 'time'
+  | 'type' | 'version' | 'id' | 'emotion' | 'pack' | 'title' | 'cost' | 'sheet' | 'fps' | 'steps' | 'duration' | 'reduced-key' | 'count' | 'time'
   | 'range' | 'enum' | 'literal' | 'shake-total' | 'tint' | 'unknown-key' | 'sound';
 export interface ScriptProblem { path: string; code: ScriptProblemCode; msg: string }
 export interface ScriptResult { ok: boolean; problems: ScriptProblem[] }
@@ -176,7 +195,7 @@ export function validateStickerScript(input: unknown): ScriptResult {
   };
   if (!isObj(input)) return { ok: false, problems: [{ path: '$', code: 'type', msg: 'script must be an object' }] };
   const s = input;
-  keys(s, ['v', 'id', 'title', 'emotion', 'pack', 'tier', 'sheet', 'fps', 'steps', 'loop', 'durationMs', 'reducedKey', 'text', 'camera', 'sound'], '$');
+  keys(s, ['v', 'id', 'title', 'emotion', 'pack', 'sheet', 'fps', 'steps', 'loop', 'durationMs', 'reducedKey', 'text', 'camera', 'sound'], '$');
   if (s.v !== SCRIPT_VERSION) add('$.v', 'version', `unsupported version (this reader knows ${SCRIPT_VERSION}); show the reduced fallback`);
   if (typeof s.id !== 'string' || !ID_RE.test(s.id) || s.id.length > 40) add('$.id', 'id', 'lowercase letters/digits/hyphens, <= 40');
   if (typeof s.pack !== 'string' || !ID_RE.test(s.pack)) add('$.pack', 'pack', 'lowercase pack id');
@@ -185,23 +204,19 @@ export function validateStickerScript(input: unknown): ScriptResult {
   else keys(s.title, ['ja', 'en'], '$.title');
   if (typeof s.loop !== 'boolean') add('$.loop', 'type', 'boolean');
 
-  // tier + sheet: the key count must fit the tier; the picture must fit the tier's size/memory budget
+  // sheet: the key count must fit the ONE cost budget (7.14 yen) and the size budget
   let nKeys = 0;
-  const tier = inEnum(TIERS, s.tier) ? s.tier : null;
-  if (!tier) add('$.tier', 'tier', TIERS.join('|'));
   if (!isObj(s.sheet)) add('$.sheet', 'sheet', 'missing');
   else {
     const h = s.sheet;
     keys(h, ['keys', 'cols', 'cellW', 'cellH'], '$.sheet');
     nKeys = isNum(h.keys) ? h.keys : 0;
     const okCell = isNum(h.cellW) && isNum(h.cellH) && h.cellW > 0 && h.cellH > 0 && h.cellW <= L.maxCellW && h.cellH <= L.maxCellH;
-    if (!(Number.isInteger(h.keys) && nKeys >= 2 && Number.isInteger(h.cols) && (h.cols as number) >= 1 && okCell)) add('$.sheet', 'sheet', 'keys>=2, cols>=1, cell <= 256x384');
-    else if (tier) {
-      const T = TIER_LIMITS[tier];
-      const isDefault = s.pack === DEFAULT_PACK;
-      if (nKeys > T.maxKeys || (nKeys < T.minKeys && !isDefault && tier !== 'light')) add('$.sheet.keys', 'tier', `${tier} allows ${T.minKeys}-${T.maxKeys} key pictures`);
+    if (!(Number.isInteger(h.keys) && nKeys >= SHEET_BUDGET.minKeys && Number.isInteger(h.cols) && (h.cols as number) >= 1 && okCell)) add('$.sheet', 'sheet', 'keys>=2, cols>=1, cell <= 256x384');
+    else {
+      if (estimateCostYen(nKeys) > COST_BUDGET_YEN) add('$.sheet.keys', 'cost', `${nKeys} keys would cost ~${estimateCostYen(nKeys).toFixed(2)} yen to make; the budget is ${COST_BUDGET_YEN.toFixed(2)} (max ${MAX_KEYS} keys)`);
       const px = sheetPx(h as { keys: number; cols: number; cellW: number; cellH: number });
-      if (px.w * px.h * 4 > T.maxDecodedBytes) add('$.sheet', 'sheet', `decoded sheet over the ${tier} budget`);
+      if (px.w * px.h * 4 > SHEET_BUDGET.maxDecodedBytes) add('$.sheet', 'sheet', 'decoded sheet over the 12 MB budget');
     }
   }
   if (!(isNum(s.fps) && s.fps >= L.minFps && s.fps <= L.maxFps)) add('$.fps', 'fps', `${L.minFps}..${L.maxFps}`);

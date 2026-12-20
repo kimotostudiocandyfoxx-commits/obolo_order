@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groundLayout } from './layout';
+import { alignedFigure, groundLayout } from './layout';
 import { OWN_MAX, atNewest, displayOrder, newestScrollTop, parseOrder } from './timeline';
 
 describe('grounded layout', () => {
@@ -52,5 +52,29 @@ describe('timeline', () => {
     expect(newestScrollTop(m, 'top')).toBe(0);
     expect(newestScrollTop(m, 'bottom')).toBe(800);
     expect(newestScrollTop({ clientHeight: 400, scrollHeight: 300 }, 'bottom')).toBe(0);
+  });
+});
+
+describe('3D -> 2D alignment', () => {
+  const art = { top: 0.04, feet: 0.95 };
+  const a = { cx: 300, top: 220, bottom: 640 };
+  it('the painted figure spans exactly head-top .. boots at the 3D friend centre', () => {
+    const f = alignedFigure(a, art);
+    expect(f.figTop + f.figH * art.top).toBeCloseTo(a.top, 6);
+    expect(f.figTop + f.figH * art.feet).toBeCloseTo(a.bottom, 6);
+    expect(f.figLeft + f.figW / 2).toBeCloseTo(a.cx, 6);
+    expect(f.floorY).toBe(a.bottom);
+  });
+  it('groundLayout uses it (iPad and phone) and the text still sits clear of the figure', () => {
+    for (const [w, h] of [[1180, 820], [390, 844]]) {
+      const g = groundLayout({ w, h, bottomUi: 270, align: { a, art } });
+      expect(g.floorY).toBe(640); expect(g.figLeft + g.figW / 2).toBeCloseTo(300, 6);
+      expect(g.floorY - g.figH * art.feet + g.figH * art.feet).toBeCloseTo(640, 6); expect(g.figH * (art.feet - art.top)).toBeCloseTo(420, 6);
+      if (w > 760) expect(g.text.left).toBeGreaterThan(g.figLeft + g.figW * 0.85);
+    }
+  });
+  it('a degenerate rect (friend off screen) does not blow up', () => {
+    const f = alignedFigure({ cx: 0, top: 10, bottom: 10 }, art);
+    expect(Number.isFinite(f.figH)).toBe(true); expect(f.figH).toBeGreaterThan(0);
   });
 });

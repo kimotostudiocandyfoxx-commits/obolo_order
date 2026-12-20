@@ -1,4 +1,4 @@
-import { FRIEND_IDS } from '@/lib/moonchat/faceBoxes';
+import { KIT_CHIBI, KIT_MEMBERS, whoOf } from './friendSource';
 import { HERO_FLOAT_J, HERO_H_U, EYE_FIG, S_U, type FScale } from './scale';
 import { U } from './feel';
 
@@ -14,10 +14,12 @@ export const CHAT = {
   dist: 2.6,
   /** the camera swings sideways by this many hero heights at the middle of the dolly (0 at both ends), so the tapped friend is not half hidden by the hero */
   sideSwing: 1.6,
+  /** wide screens: where the friend ends, as a fraction of the width (the flat chat's figure column; the lines go to its right) */
+  feetX: 0.26,
   /** the first-person vertical fov (the plaza's own is Jupiter's, ~38 widened by the aspect) */
   fov: 46,
-  /** the flat chat's cross-fade starts when the 3D friend is hidden: ms after the chat view mounted (it is half opaque by then) */
-  hideFriendMs: 420,
+  /** the 3D friend is hidden this many ms after the flat figure is up and loaded (one frame is enough: they are drawn on the same spot, so there is no cross-fade) */
+  hideFriendMs: 50,
   /** the flat chat's own hand-over time (MoonChatView CUTOVER_MS) and the fade of the chat view when leaving */
   cutoverMs: 700,
   fadeOutMs: 380,
@@ -25,12 +27,8 @@ export const CHAT = {
   heroGone: [0.05, 0.3] as const,
 } as const;
 
-/** the flat chat's pictures exist for the 12 test friends (lib/moonchat/faceBoxes FRIEND_IDS): a plaza friend shows as one of them, by a stable hash of its id */
-export function chatFigureId(userId: string): string {
-  let h = 2166136261 >>> 0;
-  for (const c of userId) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-  return FRIEND_IDS[h % FRIEND_IDS.length];
-}
+/** the flat chat's picture of a plaza friend: the chibi that goes with the friend's 3D kit head (friendSource.ts KIT_CHIBI), so the 3D friend and the flat chat are the same person */
+export const chatFigureId = (userId: string): string => KIT_CHIBI[KIT_MEMBERS[whoOf(userId)]];
 
 export type V2 = { x: number; z: number };
 /**
@@ -61,22 +59,14 @@ export function heroGone(k: number): number {
   return x * x * (3 - 2 * x);
 }
 
-/** MoonChatView's own layout (components/moonchat/MoonChatView.tsx): where the figure rests, so the 2D figure can start exactly on the 3D friend */
-export function restRect(size: { w: number; h: number }): { cx: number; top: number; h: number; ox: number; oy: number } {
-  const compact = size.w < 760;
-  const figH = compact ? Math.min(size.h * 0.46, 430) : size.h * 0.9;
-  const figW = (figH * 512) / 768;
-  const left = compact ? (size.w - figW) / 2 : size.w * 0.1;
-  const top = compact ? 70 : size.h - size.h * 0.01 - figH;
-  return { cx: left + figW / 2, top, h: figH, ox: left + figW / 2, oy: top + figH * 0.6 };
-}
 /**
- * `enterFrom` for MoonChatView ({x, y} as fractions of the view's width / height, scale): the figure's transform-origin is 50% 60% of its rest box, so the figure
- * lands with its top at the 3D friend's head top and its height equal to the friend's on screen. `rect` = the 3D friend on screen: head-top y, feet y, centre x (px).
+ * THE HAND-OVER GEOMETRY (owner 12/20: the flat figure appeared far from the 3D friend, and a tall 3D body overlapped the fading flat one).
+ * Nobody is moved (owner 12/20): the friend stays where it stands and turns to the camera in place; the camera goes to it (chatCam.ts picks the open side). At the end of the dolly the
+ * camera is CHAT.dist hero heights from the friend, level with its eyes, looking at it; its boots are on the ground. On a wide screen the picture is shifted sideways by `chatViewShift` (a camera view offset, 0 at the start of the
+ * dolly) so the friend ends at x = CHAT.feetX of the width, where the flat chat keeps its figure and leaves the right side for the lines.
+ * The flat figure is NOT slid in from somewhere: MoonChatView `align` gets moonWorld.chatRect (the friend's projected head-top y, boots y, centre x) and sizes / places the
+ * picture so its PAINTED height (first to last opaque row, lib/moonchat/layout.ts alignedFigure) spans exactly head-top..boots and its centre is the friend's centre.
+ * So the flat figure's grounded feet line is the 3D friend's boots line, its height is the friend's height on screen, and the swap is one frame (the 3D friend is hidden the frame
+ * the flat figure is up; the flat figure is already opaque: no two bodies are ever drawn half-transparent on top of each other).
  */
-export function enterFrom(rect: { cx: number; top: number; bottom: number }, size: { w: number; h: number }): { x: number; y: number; scale: number } {
-  const rest = restRect(size);
-  const hpx = Math.max(8, rect.bottom - rect.top);
-  const scale = hpx / rest.h;
-  return { x: (rect.cx - rest.ox) / size.w, y: (rect.top + 0.6 * hpx - rest.oy) / size.h, scale };
-}
+export const chatViewShift = (w: number, kc: number): number => (w >= 760 ? (0.5 - CHAT.feetX) * w * Math.min(1, Math.max(0, kc)) : 0);

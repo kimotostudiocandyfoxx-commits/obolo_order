@@ -2,9 +2,9 @@ import { colsFor, uniformSteps, type StickerScript } from './script';
 
 /** three worked examples (the same JSON appears in design/spec/moon-core/STICKER-SHOP.md section 2) */
 
-/** angry-A: LIGHT tier, 6 key pictures; most of the motion is code (xf squash/stretch, shake, zoom) */
+/** angry-A: 6 key pictures; most of the motion is code (xf squash/stretch, shake, zoom) */
 export const ANGRY_A: StickerScript = {
-  v: 1, id: 'angry-a', title: { ja: 'ぷんぷん詰め寄り', en: 'Stomp-up fury' }, emotion: 'angry', pack: 'daily', tier: 'light',
+  v: 1, id: 'angry-a', title: { ja: 'ぷんぷん詰め寄り', en: 'Stomp-up fury' }, emotion: 'angry', pack: 'daily',
   sheet: { keys: 6, cols: colsFor(6), cellW: 256, cellH: 384 }, fps: 12, loop: false, durationMs: 2400, reducedKey: 5,
   steps: [
     { key: 0, ms: 300 },
@@ -27,9 +27,9 @@ export const ANGRY_A: StickerScript = {
   ],
 };
 
-/** laugh-B: STANDARD tier, 12 key pictures at 10 fps with two held beats (per-step ms) */
+/** laugh-B: 12 key pictures at 10 fps with two held beats (per-step ms) */
 export const LAUGH_B: StickerScript = {
-  v: 1, id: 'laugh-b', title: { ja: 'おなかを抱えて爆笑', en: 'Belly laugh' }, emotion: 'laugh', pack: 'daily', tier: 'standard',
+  v: 1, id: 'laugh-b', title: { ja: 'おなかを抱えて爆笑', en: 'Belly laugh' }, emotion: 'laugh', pack: 'daily',
   sheet: { keys: 12, cols: colsFor(12), cellW: 256, cellH: 384 }, fps: 10, loop: false, durationMs: 2500, reducedKey: 4,
   steps: [...uniformSteps(12).map((s) => (s.key === 5 || s.key === 6 ? { ...s, ms: 200 } : s)), { key: 11, ms: 700, blend: 'cross' as const }],
   text: [
@@ -46,7 +46,7 @@ export const LAUGH_B: StickerScript = {
 
 /** a DEFAULT (free) sticker, unchanged format of the shipped pack: 24 key pictures, 6x4, 12 fps, loops, no camera */
 export const DEFAULT_TALK: StickerScript = {
-  v: 1, id: 'default-talk', title: { ja: 'ふつうに話す' }, emotion: 'neutral', pack: 'default', tier: 'standard',
+  v: 1, id: 'default-talk', title: { ja: 'ふつうに話す' }, emotion: 'neutral', pack: 'default',
   sheet: { keys: 24, cols: 6, cellW: 256, cellH: 384 }, fps: 12, loop: true, durationMs: 2000, reducedKey: 0,
   steps: uniformSteps(24),
   text: [{ t: 0, dur: 2000, from: 'message', mode: 'fade', split: 'none', scale: 1, weight: 500, pos: { x: 0.5, y: 0.85 }, align: 'center' }],
