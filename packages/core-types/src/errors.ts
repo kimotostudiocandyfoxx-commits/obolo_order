@@ -25,6 +25,11 @@ export const ERROR_CODES = [
   'FILE_TOO_LARGE',
   'STEP_UP_REQUIRED',
   'PLAZA_FULL',
+  // M2
+  'ALREADY_POSTED',
+  'QUOTA_EXCEEDED',
+  'IDEMPOTENCY_CONFLICT',
+  'STATE_CONFLICT',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -45,4 +50,14 @@ export const ERROR_STATUS: Partial<Record<ErrorCode, number>> = {
   PRECONDITION_REQUIRED: 428,
   UPSTREAM_UNAVAILABLE: 503,
   INTERNAL: 500,
+  // M2 (money, media, posting)
+  MANA_SHORT: 402,
+  NOT_ENOUGH_BALANCE: 402,
+  BAD_MEDIA_PRESET: 422,
+  FILE_TOO_LARGE: 413,
+  QUOTA_EXCEEDED: 413,
+  PLAZA_FULL: 409,
+  ALREADY_POSTED: 409,
+  IDEMPOTENCY_CONFLICT: 409,
+  STATE_CONFLICT: 409,
 };

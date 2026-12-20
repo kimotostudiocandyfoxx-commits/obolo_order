@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { MONEY_TEST_TABLES } from './schema-money';
 
 /** the smallest thing both node-postgres and PGlite give us: run one SQL string (several statements allowed) */
 export interface SqlRunner {
@@ -44,7 +45,7 @@ export async function ensureEnv(db: SqlRunner, env: 'test' | 'real'): Promise<vo
 
 /** the real environment must never hold test rows (checked at startup) */
 export async function assertNoTestRows(db: SqlRunner): Promise<void> {
-  for (const t of ['users', 'works', 'media', 'plazas', 'friendships']) {
+  for (const t of ['users', 'works', 'media', 'plazas', 'friendships', ...MONEY_TEST_TABLES]) {
     const r = await db.query<{ n: string }>(`SELECT count(*)::text AS n FROM ${t} WHERE test`);
     if (Number(r.rows[0].n) > 0) throw new Error(`The real environment holds test rows in ${t}`);
   }

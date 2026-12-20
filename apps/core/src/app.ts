@@ -13,6 +13,9 @@ import { loggerOptions, REQUEST_ID_RE, userPrefix } from './obs/log';
 import { assertMayEnter, assertReleased, buildPlaza, listPlazas, loadOwner, parseIfMatch, patchOwnPlaza, setFriendsOnly } from './plazas/service';
 import { getPlazaRow, getWorkRow, listFlying, listInside, toDtos, type WorksDeps } from './works/service';
 import { planetOfKind, isReleasedPlanet, type WorkKind } from '@obolo/core-types';
+import { UnconfiguredBackend, type MediaBackend } from './media/backend';
+import { moneyConfigOf } from './money/context';
+import { registerMoneyRoutes } from './routes';
 
 export interface AppDeps {
   cfg: CoreConfig;
@@ -24,6 +27,8 @@ export interface AppDeps {
   clock?: () => Date;
   /** where the JSON log lines go (tests read them; production leaves it out: stdout) */
   logStream?: NodeJS.WritableStream;
+  /** the object store (presigned PUT + probe); the fake in tests, R2 later. Without one, uploads answer 503 (M2). */
+  mediaBackend?: MediaBackend;
 }
 
 const Id = z.guid();
@@ -204,6 +209,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     assertMayEnter({ ...wd, db }, owner, relation);
     return headOf(db, owner.id, owner.currentHeadVersion, cfg.MEDIA_PUBLIC_BASE);
   });
+
+  // --- M2: mana, making, media upload, work create/post (src/routes) ---------------------------------------------------------------
+  registerMoneyRoutes({ app, cfg, db, clock, wd, money: moneyConfigOf(cfg), backend: deps.mediaBackend ?? new UnconfiguredBackend(), authed });
 
   return app;
 }

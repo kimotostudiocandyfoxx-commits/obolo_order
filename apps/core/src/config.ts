@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MoneyEnv } from './money/env';
 
 /**
  * Environment (zod, same style as apps/api/src/config.ts). CORE_ENV says which world this process is:
@@ -7,6 +8,7 @@ import { z } from 'zod';
  * Nothing here ever defaults to 'real': a missing CORE_ENV is an error, so a test process cannot be mistaken for a real one.
  */
 const Env = z.object({
+  ...MoneyEnv.shape, // mana, making cost, storage fee (M2)
   CORE_ENV: z.enum(['test', 'real']),
   /** only honoured when CORE_ENV=test; `on` lets a request name a user with the x-dev-user header (tests and local lab only) */
   CORE_DEV_AUTH: z.enum(['on', 'off']).default('off'),

@@ -93,6 +93,8 @@ export const works = pgTable(
     pinned: boolean('pinned').notNull().default(false),
     priceYen: integer('price_yen').notNull().default(0),
     checkState: text('check_state').notNull().default('unchecked'),
+    /** client key of POST /v1/works (Idempotency-Key): the same key never makes a second work (migration 0003) */
+    createKey: text('create_key'),
     test: boolean('test').notNull().default(false),
     createdAt: ts('created_at').notNull().defaultNow(),
     deletedAt: ts('deleted_at'),
