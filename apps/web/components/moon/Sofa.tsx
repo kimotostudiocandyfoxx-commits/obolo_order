@@ -53,11 +53,11 @@ export function Sofa({ api, rev, onOpen, onClose }: { api: ChatApi; rev: number;
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
                   <b style={{ fontSize: 16, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.type === 'bati' ? 'バティ' : (t.name ?? '')}</b>
+                  {t.unread > 0 && <span style={{ position: 'relative', width: 26, height: 18, flex: 'none', alignSelf: 'center' }}><UnreadBadge n={t.unread} size={10} style={{ position: 'absolute', left: 0, top: -5 }} /></span>}
                   <span style={{ fontSize: 12, opacity: 0.6, marginLeft: 'auto', flex: 'none' }}>{ago(t.sortAt)}</span>
                 </div>
                 <div style={{ fontSize: 14, opacity: 0.75, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.lastMessage ? (t.lastMessage.kind === 'image' ? 'しゃしん' : t.lastMessage.preview) : ''}</div>
               </div>
-              <UnreadBadge n={t.unread} size={22} />
             </button>
           );
         })}

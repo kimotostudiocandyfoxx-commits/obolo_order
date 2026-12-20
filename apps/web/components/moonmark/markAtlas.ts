@@ -1,27 +1,14 @@
 /**
- * The ONE shared atlas of the unread marks, painted at load with seeded brush stamps (no icons, no emoji, no glow, no blur; like the brush-dab atlas in moon3d/lift.ts).
- * 1152 x 280, cells are 2x the CSS size of the mark (sharp on a 2x iPad):
- *   row 0: six bases (crescent, seal, letter, cloud, ribbon), three moon-phase dabs, four white brush sparkles
- *   row 1/2: hand-lettered brush numerals 0-9 and "+", cream with a plum rim (for the sky / the floor) and plain plum ink (on the light bases)
- * Everything is composed from it with drawImage, so a mark costs no per-friend material and no extra draw call (it is DOM / 2D canvas, not WebGL).
+ * The shared atlas of the unread mark, painted at load with seeded brush stamps (no icons, no emoji, no glow, no blur; like the brush-dab atlas in moon3d/lift.ts):
+ * the thick dry-brush crescent (cell is 2x the CSS size, sharp on a 2x iPad) and four tiny white brush sparkles for the arrival shimmer. No numerals: the mark never shows a count.
  */
 export type Rect = { x: number; y: number; w: number; h: number };
-export const ATLAS_W = 1152;
-export const ATLAS_H = 280;
-export const GLYPHS = '0123456789+';
+export const ATLAS_W = 352;
+export const ATLAS_H = 128;
 export const CELLS = {
   crescent: { x: 0, y: 0, w: 128, h: 128 },
-  seal: { x: 128, y: 0, w: 128, h: 128 },
-  letter: { x: 256, y: 0, w: 128, h: 128 },
-  cloud: { x: 384, y: 0, w: 160, h: 128 },
-  ribbon: { x: 544, y: 0, w: 192, h: 128 },
-  phase: [0, 1, 2].map((i): Rect => ({ x: 736 + i * 64, y: 0, w: 64, h: 64 })),
-  spark: [0, 1, 2, 3].map((i): Rect => ({ x: 928 + i * 56, y: 0, w: 56, h: 56 })),
+  spark: [0, 1, 2, 3].map((i): Rect => ({ x: 128 + i * 56, y: 0, w: 56, h: 56 })),
 } as const;
-export const GLYPH_W = 48;
-export const GLYPH_H = 64;
-export type Ink = 'rim' | 'ink';
-export const glyphCell = (ch: string, ink: Ink): Rect => ({ x: Math.max(0, GLYPHS.indexOf(ch)) * GLYPH_W, y: ink === 'rim' ? 136 : 208, w: GLYPH_W, h: GLYPH_H });
 
 const C = { plum: '#4b3d73', plumSoft: '#6b5a9c', lav: '#b9a8e4', lavDeep: '#8f7bc8', lavPale: '#ddd4f3', silver: '#cfd3e6', cream: '#fff6de', gold: '#f1d68c', goldDeep: '#d2a84a', ink: '#4b3d73' };
 
@@ -137,157 +124,22 @@ function cell(atlas: CanvasRenderingContext2D, rc: Rect, fn: (g: CanvasRendering
   atlas.drawImage(out, rc.x, rc.y);
 }
 
-// ---------------------------------------------------------------- numerals
-/** centre lines of the numerals in a unit box (x 0..1, y 0..1): each glyph is one or two brush strokes */
-const SKELETON: Record<string, Pt[][]> = {
-  '0': [[[0.5, 0.0], [0.15, 0.2], [0.1, 0.62], [0.3, 0.96], [0.62, 0.98], [0.86, 0.66], [0.88, 0.28], [0.7, 0.04], [0.5, 0.0]]],
-  '1': [[[0.2, 0.26], [0.5, 0.0], [0.52, 0.5], [0.5, 1.0]]],
-  '2': [[[0.1, 0.24], [0.28, 0.02], [0.62, 0.02], [0.82, 0.22], [0.7, 0.46], [0.4, 0.7], [0.12, 0.98], [0.9, 0.97]]],
-  '3': [[[0.1, 0.12], [0.45, 0.0], [0.8, 0.14], [0.7, 0.4], [0.38, 0.5], [0.8, 0.62], [0.86, 0.86], [0.5, 1.0], [0.1, 0.88]]],
-  '4': [[[0.68, 0.0], [0.1, 0.66], [0.94, 0.7]], [[0.7, 0.2], [0.68, 1.0]]],
-  '5': [[[0.82, 0.02], [0.2, 0.05], [0.14, 0.45], [0.55, 0.38], [0.86, 0.62], [0.78, 0.92], [0.45, 1.0], [0.1, 0.88]]],
-  '6': [[[0.78, 0.08], [0.4, 0.0], [0.15, 0.4], [0.12, 0.76], [0.3, 1.0], [0.66, 0.98], [0.86, 0.74], [0.66, 0.5], [0.3, 0.55], [0.14, 0.72]]],
-  '7': [[[0.08, 0.06], [0.86, 0.02], [0.52, 0.5], [0.36, 1.0]]],
-  '8': [[[0.5, 0.5], [0.2, 0.34], [0.3, 0.04], [0.66, 0.04], [0.78, 0.34], [0.5, 0.5], [0.16, 0.72], [0.24, 0.98], [0.6, 1.0], [0.86, 0.74], [0.5, 0.5]]],
-  '9': [[[0.22, 0.92], [0.6, 1.0], [0.85, 0.6], [0.88, 0.24], [0.7, 0.0], [0.34, 0.02], [0.14, 0.26], [0.34, 0.5], [0.7, 0.45], [0.86, 0.28]]],
-  '+': [[[0.5, 0.22], [0.5, 0.8]], [[0.14, 0.52], [0.86, 0.5]]],
-};
-
-function paintGlyph(g: CanvasRenderingContext2D, ch: string, ink: Ink, seed: number) {
-  const r = mulberry(seed);
-  const bx = 9, by = 9, bw = 30, bh = 46;
-  const plus = ch === '+';
-  const strokes = SKELETON[ch].map((s) => s.map(([x, y]): Pt => [bx + (plus ? 0.1 + x * 0.8 : x) * bw + rr(r, -0.8, 0.8), by + (plus ? 0.1 + y * 0.8 : y) * bh + rr(r, -0.8, 0.8)]));
-  const w = plus ? 7.6 : 7.2;
-  if (ink === 'rim') {
-    for (const s of strokes) brushLine(g, r, s, { w0: w + 4.6, w1: w + 3.8, col: C.plum, alpha: 0.95, bristles: 0, taper: false });
-    for (const s of strokes) brushLine(g, r, s, { w0: w + 0.2, w1: w - 0.8, col: C.cream, alpha: 0.98, bristle: '#e9dcf6', bristles: 2, taper: false });
-  } else {
-    for (const s of strokes) brushLine(g, r, s, { w0: w, w1: w - 0.8, col: C.ink, alpha: 0.96, bristle: '#2d2350', bristles: 2, taper: false });
-  }
-}
-
-// ---------------------------------------------------------------- the bases
 function paintCrescent(rc: Rect): (g: CanvasRenderingContext2D) => HTMLCanvasElement {
-  return (g) => {
-    const r = mulberry(31), cvs = g.canvas;
+  return () => {
+    const r = mulberry(31);
     const shape = newCanvas(rc.w, rc.h), s = shape.getContext('2d')!;
-    wash(s, r, ring(60, 68, 46, 47, 0.07, r, 18), { fill: '#cfc4ee', rim: C.lavDeep, bloom: C.cream, dark: C.lavDeep, edge: 0.45 });
-    // the bite: a wobbly disc taken out toward the upper right
-    s.globalCompositeOperation = 'destination-out'; s.fillStyle = '#000'; s.globalAlpha = 1; smoothPath(s, ring(94, 42, 40, 41, 0.06, r, 18)); s.fill();
+    // a thick crescent: a cream wash disc, a wobbly bite taken out toward the upper right
+    wash(s, r, ring(58, 68, 53, 54, 0.06, r, 20), { fill: '#fbf0dc', rim: C.lavDeep, bloom: '#e9defa', dark: C.lavDeep, edge: 0.4 });
+    s.globalCompositeOperation = 'destination-out'; s.fillStyle = '#000'; s.globalAlpha = 1; smoothPath(s, ring(101, 35, 39, 40, 0.05, r, 20)); s.fill();
     s.globalCompositeOperation = 'source-atop';
-    // dry-brush strokes following the curve: silver-lavender low left, cream light on the outer top, pale gold at the lower tip
-    const arc = (a0: number, a1: number, rad: number): Pt[] => Array.from({ length: 7 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / 6; return [60 + Math.cos(a) * rad + rr(r, -1, 1), 68 + Math.sin(a) * rad + rr(r, -1, 1)] as Pt; });
-    brushLine(s, r, arc(1.7, 3.5, 36), { w0: 12, w1: 8, col: C.lav, alpha: 0.75, bristles: 4 });
-    brushLine(s, r, arc(2.6, 4.6, 40), { w0: 7, w1: 4, col: C.cream, alpha: 0.9, bristles: 3, dry: 0.12 });
-    brushLine(s, r, arc(0.7, 1.8, 38), { w0: 9, w1: 5, col: C.gold, alpha: 0.85, bristles: 2 });
-    brushLine(s, r, arc(3.4, 5.0, 24), { w0: 5, w1: 3, col: C.lavPale, alpha: 0.7, bristles: 2 });
+    // dry-brush strokes that follow the curve: lavender on the low left, pale gold at the tip, a few bristle lines in plum
+    const arc = (a0: number, a1: number, rad: number): Pt[] => Array.from({ length: 7 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / 6; return [58 + Math.cos(a) * rad + rr(r, -1, 1), 68 + Math.sin(a) * rad + rr(r, -1, 1)] as Pt; });
+    brushLine(s, r, arc(1.6, 3.6, 40), { w0: 16, w1: 10, col: C.lav, alpha: 0.8, bristles: 4 });
+    brushLine(s, r, arc(2.4, 4.4, 28), { w0: 8, w1: 5, col: '#e3d8f7', alpha: 0.9, bristles: 2 });
+    brushLine(s, r, arc(0.6, 1.8, 44), { w0: 12, w1: 6, col: C.gold, alpha: 0.9, bristles: 2 });
+    brushLine(s, r, arc(3.2, 4.8, 46), { w0: 5, w1: 3, col: C.plumSoft, alpha: 0.35, bristles: 1, dry: 0.2 });
     s.globalCompositeOperation = 'source-over';
-    void cvs;
-    return rimmed(shape, C.plumSoft, 2.6, r);
-  };
-}
-
-function paintSeal(rc: Rect): (g: CanvasRenderingContext2D) => HTMLCanvasElement {
-  return () => {
-    const r = mulberry(47);
-    const shape = newCanvas(rc.w, rc.h), s = shape.getContext('2d')!;
-    wash(s, r, ring(64, 62, 47, 45, 0.11, r, 18), { fill: C.lav, rim: C.lavDeep, bloom: C.lavPale, dark: C.lavDeep, edge: 1.2 });
-    // a drip of wax at the lower right
-    wash(s, r, ring(88, 100, 11, 13, 0.18, r, 10), { fill: C.lav, rim: C.lavDeep, edge: 0.8 });
-    wash(s, r, ring(64, 62, 33, 32, 0.09, r, 16), { fill: C.gold, rim: C.goldDeep, bloom: C.cream, dark: C.goldDeep, edge: 0.9 });
-    // the pressed ring: a thin broken line in the pale gold, a few bristle arcs on the lavender
-    for (let k = 0; k < 3; k++) { const a0 = rr(r, 0, 6.28), p: Pt[] = Array.from({ length: 6 }, (_, i) => { const a = a0 + i * 0.32; return [64 + Math.cos(a) * 40 + rr(r, -1, 1), 62 + Math.sin(a) * 39 + rr(r, -1, 1)] as Pt; }); brushLine(s, r, p, { w0: 3.4, col: C.lavPale, alpha: 0.8, bristles: 1 }); }
-    return rimmed(shape, C.plumSoft, 2.6, r);
-  };
-}
-
-function paintLetter(rc: Rect): (g: CanvasRenderingContext2D) => HTMLCanvasElement {
-  return () => {
-    const r = mulberry(59);
-    const shape = newCanvas(rc.w, rc.h), s = shape.getContext('2d')!;
-    s.save(); s.translate(60, 60); s.rotate(-0.1); s.translate(-60, -60);
-    // the paper: a slightly crooked folded sheet
-    const paper: Pt[] = [[14, 26], [58, 20], [104, 24], [108, 56], [106, 92], [60, 96], [16, 90], [12, 58]];
-    wash(s, r, paper, { fill: C.cream, rim: '#bfb2dc', bloom: '#ece4f8', dark: '#cdbfe6', edge: 0.6 });
-    // fold lines: the flap (a V from the top corners) and the bottom folds
-    brushLine(s, r, [[17, 29], [40, 50], [60, 62], [80, 50], [101, 28]], { w0: 3.2, col: '#a99bd0', alpha: 0.85, bristles: 1 });
-    brushLine(s, r, [[16, 88], [38, 66], [52, 60]], { w0: 2.2, col: '#c4b8e2', alpha: 0.8, bristles: 0 });
-    brushLine(s, r, [[104, 88], [82, 66], [68, 60]], { w0: 2.2, col: '#c4b8e2', alpha: 0.8, bristles: 0 });
-    // the ribbon string around the middle, a gold bow on top
-    brushLine(s, r, [[12, 58], [40, 60], [70, 56], [108, 58]], { w0: 5, col: C.goldDeep, alpha: 0.92, bristle: C.gold, bristles: 2, taper: false });
-    brushLine(s, r, [[60, 56], [44, 40], [38, 52], [60, 58]], { w0: 5, col: C.gold, alpha: 0.95, bristle: C.goldDeep, bristles: 2, closed: false, taper: false });
-    brushLine(s, r, [[60, 56], [78, 38], [86, 50], [62, 58]], { w0: 5, col: C.gold, alpha: 0.95, bristle: C.goldDeep, bristles: 2, taper: false });
-    brushLine(s, r, [[60, 58], [52, 74], [46, 82]], { w0: 4, w1: 2, col: C.gold, alpha: 0.95, bristles: 1 });
-    brushLine(s, r, [[62, 58], [72, 72], [80, 76]], { w0: 4, w1: 2, col: C.gold, alpha: 0.95, bristles: 1 });
-    wash(s, r, ring(60, 56, 6, 5.5, 0.15, r, 8), { fill: C.goldDeep, edge: 0.5 });
-    s.restore();
-    // the count dab: a lavender painted blot at the lower right, holds the numeral
-    wash(s, r, ring(92, 94, 28, 26, 0.12, r, 14), { fill: C.lav, rim: C.lavDeep, bloom: C.lavPale, dark: C.lavDeep, edge: 1 });
-    wash(s, r, ring(92, 94, 21, 19, 0.1, r, 12), { fill: C.cream, bloom: C.lavPale, edge: 0.7, alpha: 0.96 });
-    return rimmed(shape, C.plumSoft, 2.4, r);
-  };
-}
-
-function paintCloud(rc: Rect): (g: CanvasRenderingContext2D) => HTMLCanvasElement {
-  return () => {
-    const r = mulberry(71);
-    const shape = newCanvas(rc.w, rc.h), s = shape.getContext('2d')!;
-    // a soft speech cloud: lumpy body + a tail curling to the lower left
-    const body: Pt[] = [[28, 62], [34, 36], [58, 24], [84, 20], [112, 30], [134, 44], [138, 70], [120, 90], [90, 96], [60, 98], [42, 92], [30, 84]];
-    wash(s, r, body.map(([x, y]) => [x + rr(r, -2, 2), y + rr(r, -2, 2)] as Pt), { fill: C.cream, rim: '#a99bd6', bloom: '#e9e1fa', dark: '#cbbfe8', edge: 1.3 });
-    wash(s, r, [[36, 86], [52, 96], [60, 104], [44, 116], [30, 112], [38, 102]], { fill: C.cream, rim: '#a99bd6', edge: 1 });
-    // a few light wash strokes along the inside, lavender at the lower edge, pale gold up top
-    brushLine(s, r, [[44, 80], [70, 90], [104, 88], [128, 72]], { w0: 6, w1: 4, col: '#d8cdf2', alpha: 0.7, bristles: 3 });
-    brushLine(s, r, [[44, 40], [66, 32], [92, 30]], { w0: 4, w1: 3, col: C.gold, alpha: 0.6, bristles: 1 });
-    return rimmed(shape, C.plumSoft, 2.4, r);
-  };
-}
-
-function paintRibbon(rc: Rect): (g: CanvasRenderingContext2D) => HTMLCanvasElement {
-  return () => {
-    const r = mulberry(83);
-    const shape = newCanvas(rc.w, rc.h), s = shape.getContext('2d')!;
-    // a streamer: a wavy band, wide in the middle, swallow-tail at the right; the top and bottom edges follow the same wave
-    const top: Pt[] = [], bot: Pt[] = [];
-    for (let i = 0; i <= 8; i++) {
-      const t = i / 8, x = 22 + t * 138, wave = Math.sin(t * 5.2 + 0.4) * 9 - t * 4, wd = 15 + Math.sin(t * 3.14) * 10;
-      top.push([x, 62 + wave - wd]); bot.push([x, 62 + wave + wd]);
-    }
-    const tailTop: Pt = [176, top[8][1] - 6], tailBot: Pt = [178, bot[8][1] + 8], notch: Pt = [164, (top[8][1] + bot[8][1]) / 2];
-    const outline: Pt[] = [...top, tailTop, notch, tailBot, ...bot.reverse(), [16, 66]];
-    s.save();
-    const grad = s.createLinearGradient(20, 0, 176, 0);
-    grad.addColorStop(0, '#cdbfee'); grad.addColorStop(0.45, '#f6efdc'); grad.addColorStop(1, '#f1d68c');
-    s.fillStyle = grad; s.globalAlpha = 0.98; smoothPath(s, outline); s.fill();
-    s.restore();
-    s.save(); smoothPath(s, outline); s.clip();
-    // dry bristle streaks along the length
-    for (let k = 0; k < 7; k++) { const dy = (k - 3) * 6; brushLine(s, r, Array.from({ length: 7 }, (_, i) => [24 + i * 22, 62 + dy + Math.sin(i * 0.87 + 0.4) * 9 + rr(r, -1, 1) - i * 0.7] as Pt), { w0: rr(r, 1.4, 3), col: k % 2 ? C.lavDeep : C.goldDeep, alpha: rr(r, 0.2, 0.4), bristles: 0, dry: 0.15 }); }
-    s.restore();
-    // the knot at the left end, two tiny tails
-    wash(s, r, ring(26, 62, 9, 10, 0.2, r, 9), { fill: C.goldDeep, rim: '#a47c2a', edge: 0.6 });
-    brushLine(s, r, [[22, 70], [14, 84], [10, 94]], { w0: 4, w1: 2, col: C.gold, alpha: 0.95, bristles: 1 });
-    brushLine(s, r, [[28, 70], [26, 86], [30, 96]], { w0: 4, w1: 2, col: C.lav, alpha: 0.95, bristles: 1 });
-    return rimmed(shape, C.plumSoft, 2.4, r);
-  };
-}
-
-/** a moon-phase dab: the dark part in a soft lavender, the lit part in pale gold; kind 0 crescent, 1 half, 2 gibbous */
-function paintPhase(kind: number, rc: Rect): (g: CanvasRenderingContext2D) => HTMLCanvasElement {
-  return () => {
-    const r = mulberry(97 + kind * 13);
-    const shape = newCanvas(rc.w, rc.h), s = shape.getContext('2d')!;
-    const R = 24, cx = 32, cy = 33;
-    wash(s, r, ring(cx, cy, R, R, 0.07, r, 14), { fill: '#a597d6', alpha: 0.9, edge: 0.7 });
-    const lit = newCanvas(rc.w, rc.h), l = lit.getContext('2d')!;
-    wash(l, r, ring(cx, cy, R * 0.97, R * 0.97, 0.06, r, 14), { fill: kind === 0 ? '#f5e6b0' : C.gold, bloom: C.cream, edge: 0.7 });
-    l.globalCompositeOperation = 'destination-out'; l.fillStyle = '#000';
-    if (kind === 0) { smoothPath(l, ring(cx + 15, cy - 3, R * 0.95, R * 0.98, 0.05, r, 14)); l.fill(); }
-    else if (kind === 1) { l.fillRect(cx + 1, 0, rc.w, rc.h); }
-    else { smoothPath(l, ring(cx + R * 1.18, cy, R * 0.55, R * 1.1, 0.05, r, 12)); l.fill(); }
-    s.drawImage(lit, 0, 0);
-    return rimmed(shape, C.plumSoft, 1.6, r);
+    return rimmed(shape, C.plum, 3.4, r);
   };
 }
 
@@ -312,18 +164,10 @@ export function getAtlas(): HTMLCanvasElement | null {
   const cv = newCanvas(ATLAS_W, ATLAS_H);
   const g = cv.getContext('2d', { willReadFrequently: true })!;
   cell(g, CELLS.crescent, paintCrescent(CELLS.crescent));
-  cell(g, CELLS.seal, paintSeal(CELLS.seal));
-  cell(g, CELLS.letter, paintLetter(CELLS.letter));
-  cell(g, CELLS.cloud, paintCloud(CELLS.cloud));
-  cell(g, CELLS.ribbon, paintRibbon(CELLS.ribbon));
-  CELLS.phase.forEach((rc, i) => cell(g, rc, paintPhase(i, rc)));
   CELLS.spark.forEach((rc, i) => cell(g, rc, paintSpark(i, rc)));
-  for (const ink of ['rim', 'ink'] as const) {
-    [...GLYPHS].forEach((ch, i) => cell(g, glyphCell(ch, ink), (gg) => paintGlyph(gg, ch, ink, 500 + i * 17 + (ink === 'ink' ? 3 : 0))));
-  }
-  // paper grain: the alpha is thinned a little by a seeded noise (kept light so the numerals stay sharp)
+  // paper grain: the alpha is thinned a little by a seeded noise
   const im = g.getImageData(0, 0, ATLAS_W, ATLAS_H), d = im.data, r = mulberry(7);
-  for (let i = 3; i < d.length; i += 4) if (d[i] > 0 && d[i] < 255 + 1) { const n = r(); if (n < 0.025) d[i] = Math.round(d[i] * 0.6); else if (n < 0.1) d[i] = Math.round(d[i] * 0.88); }
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 0) { const n = r(); if (n < 0.02) d[i] = Math.round(d[i] * 0.6); else if (n < 0.08) d[i] = Math.round(d[i] * 0.9); }
   g.putImageData(im, 0, 0);
   atlasCache = cv;
   return cv;
@@ -332,13 +176,4 @@ export function getAtlas(): HTMLCanvasElement | null {
 /** draw a cell scaled to a CSS-px box */
 export function blit(g: CanvasRenderingContext2D, atlas: HTMLCanvasElement, rc: Rect, dx: number, dy: number, dw: number, dh: number) {
   g.drawImage(atlas, rc.x, rc.y, rc.w, rc.h, dx, dy, dw, dh);
-}
-
-/** draw numeral glyphs centred on (cx, cy), each `h` px tall (the glyph box is 30 x 46 of 48 x 64) */
-export function drawGlyphs(g: CanvasRenderingContext2D, atlas: HTMLCanvasElement, glyphs: string[], cx: number, cy: number, h: number, ink: Ink) {
-  const sc = h / 46, cw = GLYPH_W * sc, ch = GLYPH_H * sc;
-  const adv = (c: string) => (c === '+' ? 24 : 26) * sc;
-  const total = glyphs.reduce((a, c) => a + adv(c), 0);
-  let x = cx - total / 2;
-  for (const c of glyphs) { blit(g, atlas, glyphCell(c, ink), x + adv(c) / 2 - cw / 2, cy - ch / 2, cw, ch); x += adv(c); }
 }

@@ -16,7 +16,7 @@ import { OWN_MAX, atNewest, displayOrder, newestScrollTop, type Order } from '@/
 import { Composer, composerMetrics, type Layout, type StickerMode } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
-import { UnreadBadge, type BadgeKind } from './UnreadBadge';
+import { UnreadMark } from '@/components/moonmark/UnreadMark';
 import { useFeetFrac } from './opaque';
 
 /**
@@ -75,8 +75,6 @@ export type MoonChatViewProps = {
   /** vector mouth on the flat chibi (fallback only; ?mouth=vector). Ignored when stickers are given */
   mouth?: boolean;
   /** what is painted behind the sticker arc: 1 wash (default), 2 brush, 3 garland, 4 quilt, 5 cradle */
-  /** the look of the new-lines count (three ideas: 'dab' | 'moon' | 'ribbon') */
-  badge?: BadgeKind;
   /** lab: simulate a failing network */
   sim?: { offline?: boolean; failFirstSend?: boolean };
 };
@@ -596,7 +594,7 @@ export function MoonChatView(p: MoonChatViewProps) {
       {!pinned && (
         <button data-jump aria-label="いちばん あたらしい ところへ" onClick={jump} style={{ position: 'absolute', left: T.left + T.width - 52, top: order === 'top' ? T.top + 4 : T.top + T.height - 52, width: 48, height: 48, borderRadius: '50%', border: `2px solid ${CREAM}aa`, background: '#1d1633ee', cursor: 'pointer', padding: 0, display: 'grid', placeItems: 'center', zIndex: 6 }}>
           <svg width="18" height="18" viewBox="0 0 14 14" style={{ transform: order === 'top' ? undefined : 'rotate(180deg)' }}><path d="M2 9 L7 4 L12 9" fill="none" stroke={CREAM} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          {unseen > 0 && <span data-unseen style={{ position: 'absolute', right: -10, top: -10, display: 'inline-flex' }}><UnreadBadge n={unseen} kind={p.badge ?? 'dab'} size={22} /></span>}
+          {unseen > 0 && <span data-unseen style={{ position: 'absolute', right: -10, top: -10, display: 'inline-flex' }}><UnreadMark n={unseen} scale={0.55} /></span>}
         </button>
       )}
 
@@ -646,7 +644,7 @@ export function MoonChatView(p: MoonChatViewProps) {
         {[...text].length > MAX_TEXT * 0.9 && <span data-count style={{ position: 'absolute', right: 80, bottom: bottomUi + 4, fontSize: 11, opacity: 0.8 }}>{MAX_TEXT - [...text].length}</span>}
       </Composer>
 
-      <b style={{ position: 'absolute', left: figLeft + figW / 2, transform: 'translateX(-50%)', top: Math.max(8, figTop - 30), fontSize: 16, pointerEvents: 'none', color: CREAM, WebkitTextStroke: `4px ${NIGHT}`, paintOrder: 'stroke fill', display: 'flex', gap: 6, alignItems: 'center' }}>{name}{unread > 0 && <span data-unread={unread} style={{ WebkitTextStroke: '0', display: 'inline-flex' }}><UnreadBadge n={unread} kind={p.badge ?? 'dab'} size={26} /></span>}</b>
+      <b style={{ position: 'absolute', left: figLeft + figW / 2, transform: 'translateX(-50%)', top: Math.max(8, figTop - 30), fontSize: 16, pointerEvents: 'none', color: CREAM, WebkitTextStroke: `4px ${NIGHT}`, paintOrder: 'stroke fill', display: 'flex', gap: 6, alignItems: 'center' }}>{name}{unread > 0 && <span data-unread={unread} style={{ WebkitTextStroke: '0', display: 'inline-flex' }}><UnreadMark n={unread} scale={0.62} /></span>}</b>
 
       {(p.chrome ?? !compact) && (
         <div data-lab-chrome style={{ position: 'absolute', right: 10, top: 8, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: compact ? '70%' : '56%', zIndex: 6, fontSize: 12 }}>

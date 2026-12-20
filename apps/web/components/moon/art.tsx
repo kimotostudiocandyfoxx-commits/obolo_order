@@ -39,10 +39,10 @@ export function Avatar({ userId, size, style }: { userId: string; size: number; 
   return <div style={{ width: size, height: size, borderRadius: '50%', background: '#f3e4c2', backgroundRepeat: 'no-repeat', border: `2px solid ${CREAM}`, boxSizing: 'border-box', flex: 'none', ...bg, ...style }} />;
 }
 
-/** unread: the hand-painted mark (components/moonmark; ?unread=1..6 picks the variant, default 1). `size` keeps the old badge's meaning: 26 = the mark at scale 1 */
+/** unread: the hand-painted crescent (components/moonmark), no number. `size` keeps the old badge's meaning: 26 = the mark at scale 1 */
 export function UnreadBadge({ n, size = 26, style }: { n: number; size?: number; style?: CSSProperties }) {
   if (n <= 0) return null;
-  return <UnreadMark n={n} scale={Math.max(0.6, size / 26)} style={style} />;
+  return <UnreadMark n={n} scale={Math.max(0.3, size / 26)} style={style} />;
 }
 
 /** tiny flat white brush-dab sparkles (four-point dabs, no blur) */
