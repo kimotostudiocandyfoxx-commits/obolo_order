@@ -29,6 +29,7 @@ import { showFlags } from '@/lib/showtime/flags';
 import { flyerName } from '@/lib/showtime/jupiterProvider';
 import { SOFA_SOLID, SOFA_SPOT, showtimeOn } from '@/components/showtime/meadowSofa';
 import { isReef, reefWordOf } from '@/components/planet/reef/reefWorld';
+import { isLibrary, libraryWordOf } from '@/components/planet/library/libraryWorld';
 import { samePiece, seatSolid, seatSpotOf, seatTrees, visibleSeats, type SeatSpot } from '@/components/showtime/seat';
 import { hasFresh, type ShowSourceSpec } from '@/lib/showtime/source';
 import { SELF_ID } from '@/lib/showtime/jupiterProvider';
@@ -48,6 +49,7 @@ import { OWN_MOCK_MEMBER_COLOR, VISIT_NEXT_KEY, mockPlazaProvider, othersPlazaNa
 import { setVisitContext, visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
 import { START, VISIT_ARRIVE, addOwner } from '@/lib/meadow/world';
 import { playSe } from '@/lib/brushui/sound';
+import { hostShowSource } from '@/lib/planet/hostShow';
 import { escortActive, runEscort, setEscortTarget, visitFxOf, type Box } from '@/components/transition/escortFx';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { planetTheme } from '@/lib/planet/current';
@@ -79,6 +81,7 @@ const playVisitSe = () => playSe('transition');
 /** the escort's streak colours: Jupiter's gold / cream / sky, Mercury's sea / sand / shell pink */
 const ESCORT_MEADOW = ['#d9a94b', '#fff1d0', '#8fb8e8', '#c98a4e', '#f3ead0'];
 const ESCORT_REEF = ['#5fc6c3', '#f4e3c3', '#f6b7c9', '#b9ecd9', '#fff6e6'];
+const ESCORT_DOME = ['#f2b48e', '#fff2e4', '#e58b78', '#f6c9a6', '#fde6cf'];
 // the prototype's works are the cast's arts (production: the members' real works)
 const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'onimonk', 'sapon', 'shari', 'bossg', 'kimorin'];
 const WORK_SRC = (n: number) => `/planets/cast/${CASTS[n % CASTS.length]}/art.webp`;
@@ -331,7 +334,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
         const a = (i / 64) * Math.PI * 2, r = edgeR(a) * k;
         g.lineTo(W / 2 + Math.cos(a) * r, W / 2 + Math.sin(a) * r);
       }
-      g.fillStyle = currentPlanet().world.style === 'reef' ? '#9fe0cf' : '#8fd06e';
+      g.fillStyle = currentPlanet().world.style === 'reef' ? '#9fe0cf' : currentPlanet().world.style === 'library' ? '#e6dcf6' : currentPlanet().world.style === 'dome' ? '#f6d2b6' : '#8fd06e';
       g.fill();
       g.strokeStyle = '#efd596';
       g.lineWidth = 3 * u;
@@ -348,7 +351,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
       }
       for (const t of st.trees) {
         const ri = ringIx.get(t.uid);
-        g.fillStyle = t.kind === 'home' ? (currentPlanet().world.style === 'reef' ? '#f19cb8' : '#3f8f45') : !BASE_LOOK && ri != null ? TREE_ACCENTS[ri % TREE_ACCENTS.length] : t.cat >= 0 ? CATEGORIES[t.cat].crown[1] : '#5aa854';
+        g.fillStyle = t.kind === 'home' ? (currentPlanet().world.style === 'reef' ? '#f19cb8' : currentPlanet().world.style === 'dome' ? '#e0735a' : '#3f8f45') : !BASE_LOOK && ri != null ? TREE_ACCENTS[ri % TREE_ACCENTS.length] : t.cat >= 0 ? CATEGORIES[t.cat].crown[1] : '#5aa854';
         g.beginPath();
         g.arc(W / 2 + t.x * k, W / 2 + oy + t.z * k, (t.kind === 'home' ? 4.5 : 2.4) * u, 0, Math.PI * 2);
         g.fill();
@@ -481,7 +484,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
     if (!t) return;
     const cat = CATEGORIES[t.cat];
     // (a reef planet's oshi island is named by its sail word, never Jupiter's category name)
-    const source: ShowSourceSpec = { kind: 'tree', id: `tree-${uid}`, word: (isReef() ? reefWordOf(st.trees, uid) : null) ?? t.word ?? cat?.name ?? '', category: cat?.id };
+    const source: ShowSourceSpec = { kind: 'tree', id: `tree-${uid}`, word: (isReef() ? reefWordOf(st.trees, uid) : isLibrary() ? libraryWordOf(st.trees, uid) : null) ?? t.word ?? cat?.name ?? '', category: cat?.id };
     const ctx = showCtx();
     // (lab: ?showempty=1 = every seat's tree is empty, to see the note)
     if (showFlags(window.location.search).empty || !hasFresh(source, await planetProvider().load(ctx), ctx.now, SELF_ID)) {
@@ -629,7 +632,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
         v.setHero?.(false);
         setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) });
         runEscort({
-          hero: { ...hero, box: hb, back: v.heroCard?.('back')?.src ?? null }, friend, palette: currentPlanet().world.style === 'reef' ? ESCORT_REEF : ESCORT_MEADOW,
+          hero: { ...hero, box: hb, back: v.heroCard?.('back')?.src ?? null }, friend, palette: currentPlanet().world.style === 'reef' ? ESCORT_REEF : currentPlanet().world.style === 'dome' ? ESCORT_DOME : ESCORT_MEADOW,
           reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, slow: Number(q.get('escortslow')) || 1,
           onPeak: onVisitCovered, ready: () => sceneReady('meadow', coverFrom.current), stage: document.querySelector('canvas')?.parentElement as HTMLElement | null,
         });
@@ -783,7 +786,8 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
             pushed={pushed.map((p) => p.categoryId)}
             dachi={st.friends.filter((f) => f.host === 0).map((f) => ({ id: `f${f.id}`, name: friendNameOf(f.who), seed: workNo(f.id, f.who) }))}
             treeFlyers={st.friends.filter((f) => f.host !== 0).map((f, i) => ({ id: `f${f.id}`, name: flyerName(i), seed: workNo(f.id, f.who), category: CATEGORIES[st.trees.find((t) => t.uid === f.host)?.cat ?? 0]?.id ?? '' }))}
-            source={seatAt?.source}
+            // (the sofa in someone's plaza plays the HOST's works, owner 12/20; lib/planet/hostShow.ts)
+            source={seatAt?.source ?? (guest ? hostShowSource(guest) : undefined)}
             seat={seatAt ? { x: seatAt.spot.x, z: seatAt.spot.z, yaw: seatAt.spot.yaw, treeUid: seatAt.spot.uid } : undefined}
             onExit={() => {
               // stand up where you sat: in front of the sofa, or in front of the tree seat
