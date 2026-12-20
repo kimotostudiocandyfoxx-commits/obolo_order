@@ -35,6 +35,16 @@ const SHOTS = [
   ['c2', 'Another view of the same gentle hilly Moon plaza: round trees with silver-green leaves, grassy-looking hills in pale grey-lavender, a winding path, small flat stars. ' + CENTRE + PEOPLE + JA2],
 ];
 
+// ROUND=2 (owner 2026-12-20): chunky 3D crescent hammock sofa; normal state = open plaza, seated state = glass dome rises.
+const SOFA2 = 'The sofa is a chunky 3D crescent moon: a thick, soft, rounded cream-coloured crescent-shaped hammock-like body, smooth pastel material, hand-painted watercolour and flat look; the inner curve of the crescent is the seat to lean back in. A small round table stands beside it with a small blue treasure box (Bluena) on it. ';
+const FRIENDS2 = 'Simplified little 3D-looking chibi friend figures (4-5 heads tall, readable cute faces, different hair colours and outfits) fly slowly in the open sky at different distances, nearer ones bigger; one or two have a small flat white speech bubble with a short Japanese line. ';
+const DOME = 'A translucent glass dome has risen and surrounds the sofa like a private room: flat crisp pale-blue translucent panes with thin white frame lines and a few flat white highlight strokes (NO glow, NO blur). From the Bluena a flat crisp semi-transparent projector cone rises diagonally, and several framed paintings (works) are projected onto the dome glass. ';
+const SHOTS2 = [
+  ['r2a', 'NORMAL STATE, wide view of an open lunar plaza: white-grey regolith with craters, a low open white arched structure far in the background, black star sky. ' + SOFA2 + 'NO dome over the sofa, only the sofa and table in the open. The player (small chibi 4.5-heads figure in a red hooded robe, seen from behind) stands beside a small round cream fluffy companion creature, Bati. ' + FRIENDS2],
+  ['r2b', 'SEATED STATE at night: the player sits leaning back in the crescent hammock sofa. ' + SOFA2 + DOME + 'Outside the glass the night plaza is dark blue-grey, and far away in the sky is the Earth as a small flat painted blue-and-white disc with no glow. A few tiny friends are visible far outside the glass, small. Bati sits beside the sofa.'],
+  ['r2c', 'SEATED STATE seen from INSIDE the dome looking up through the glass: ' + SOFA2 + DOME + 'Through the glass above and around, gentle rolling hills and round storybook trees in moon colours (silver-grey, cream, lavender, sage grey-green) under a dusk violet starry sky; tiny friends fly far outside. The player sits in the sofa seen from behind, Bati beside them.'],
+];
+
 const api = async (body, ms = 240_000) => {
   const res = await fetch('https://api.runware.ai/v1', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
   const j = await res.json().catch(() => ({}));
@@ -53,7 +63,8 @@ const waitFor = async (taskUUID) => {
 };
 
 const done = [];
-for (const [id, scene] of SHOTS) {
+const COLS = process.env.ROUND === '2' ? 3 : 3;
+for (const [id, scene] of (process.env.ROUND === '2' ? SHOTS2 : SHOTS)) {
   if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}), stopping`); break; }
   try {
     let buf;
