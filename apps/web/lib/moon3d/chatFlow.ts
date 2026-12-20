@@ -45,7 +45,7 @@ export function chatPose(hero: V2, friend: V2, centre: V2 = { x: 0, z: 0 }, dist
   return { dir, spot: { x: hero.x + dir.x * dist, z: hero.z + dir.z * dist }, yaw: Math.atan2(-dir.x, -dir.z) };
 }
 /** the eye height (avatar heights above the ground) of the Moon-bodied hero floating at its glide, and of the walking avatar (0.9 of its height) */
-export const eyeY = (moonHero: boolean, sc?: Pick<FScale, 'HERO_FLOAT_J' | 'S_U' | 'fs'>) => (moonHero ? (sc?.HERO_FLOAT_J ?? HERO_FLOAT_J) * U + EYE_FIG * (sc?.S_U ?? S_U) : 0.9 * (sc?.fs ?? 1));
+export const eyeY = (moonHero: boolean, sc?: Pick<FScale, 'HERO_FLOAT_J' | 'S_U' | 'HERO_H_U'>) => (moonHero ? (sc?.HERO_FLOAT_J ?? HERO_FLOAT_J) * U + EYE_FIG * (sc?.S_U ?? S_U) : 0.9 * (sc?.HERO_H_U ?? 1));
 /** the friend's kit y (its origin) that puts ITS eyes at the camera's eye height: level, face to face */
 export const spotKitY = (eye: number, scale = S_U) => eye - EYE_FIG * scale;
 

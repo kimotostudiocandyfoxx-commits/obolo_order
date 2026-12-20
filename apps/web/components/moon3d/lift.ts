@@ -187,7 +187,7 @@ export type Lift = {
   /** a floating friend: boots' baseline (world, bend included), figure scale s, strength 0..1 (rising in / fading), near = one of the nearest few */
   friend: (id: number, x: number, y: number, z: number, s: number, strength: number, near: boolean) => void;
   /** the gliding hero: same, plus its speed 0..1 (strokes grow, a trail is left); on = false while it is hidden / lying */
-  hero: (x: number, y: number, z: number, s: number, speed01: number, on: boolean) => void;
+  hero: (x: number, y: number, z: number, s: number, speed01: number, on: boolean, always?: boolean) => void;
   end: () => void;
   counts: () => { strokes: number; dabs: number; trail: number };
   tris: () => number;
@@ -238,7 +238,7 @@ export function createLift(o: { light: boolean }): Lift {
   };
   // the hero's trail: a ring of dropped dabs (world positions), written to the instances each frame while they live
   const T = { x: new Float32Array(LIFT.trailMax), y: new Float32Array(LIFT.trailMax), z: new Float32Array(LIFT.trailMax), s: new Float32Array(LIFT.trailMax), born: new Float32Array(LIFT.trailMax).fill(-99), seed: new Float32Array(LIFT.trailMax), kind: new Float32Array(LIFT.trailMax) };
-  let ti = 0, sinceDrop = 0, wasMoving = false, seq = 1, nTrail = 0;
+  let ti = 0, sinceDrop = 0, wasMoving = false, wasRun = false, seq = 1, nTrail = 0;
   const drop = (x: number, y: number, z: number, s: number, spread: number) => {
     const k = ti++ % LIFT.trailMax;
     T.x[k] = x + (hash(seq, 1) - 0.5) * spread * s; T.y[k] = y + (hash(seq, 3) - 0.1) * 0.1 * s; T.z[k] = z + (hash(seq, 2) - 0.5) * spread * s;
@@ -253,8 +253,25 @@ export function createLift(o: { light: boolean }): Lift {
       strokes(id, x, y, z, s, Math.max(1, Math.round(c.strokes * per)), 0.7 * strength);
       dabs(id, x, y, z, s * strength, Math.max(1, Math.round(c.dabs * per)));
     },
-    hero(x, y, z, s, speed01, on) {
-      if (!on) { wasMoving = false; return; }
+    hero(x, y, z, s, speed01, on, always = true) {
+      if (!on) { wasMoving = false; wasRun = false; return; }
+      if (!always) {
+        // a walking hero: brush dust only while RUNNING (a few strokes under the feet, a short trail), brief marks on the start and on the stop
+        if (speed01 > 0.05) {
+          strokes(9002, x, y, z, s, Math.max(1, Math.round(3 * per)), 0.3 + 0.5 * speed01);
+          dabs(9002, x, y, z, s, Math.round((3 + 4 * speed01) * per));
+          if (!o.light) {
+            sinceDrop += frameDt;
+            if (speed01 > 0.3 && sinceDrop >= 0.06) { sinceDrop = 0; drop(x, y + 0.04 * s, z, s, 0.2); }
+            if (!wasRun && speed01 > 0.3) for (let i = 0; i < 5; i++) drop(x, y + 0.02 * s, z, s, 0.4);
+          }
+          if (speed01 > 0.3) wasRun = true;
+        } else {
+          if (wasRun && !o.light) for (let i = 0; i < 8; i++) drop(x, y + 0.02 * s, z, s, 0.45);
+          wasRun = false;
+        }
+        return;
+      }
       strokes(9001, x, y, z, s, Math.round(LIFT.hero.strokes * per), 0.45 + 0.55 * speed01);
       dabs(9001, x, y, z, s, Math.round((LIFT.hero.dabs + LIFT.hero.dabsMoving * speed01) * per));
       if (!o.light) {
