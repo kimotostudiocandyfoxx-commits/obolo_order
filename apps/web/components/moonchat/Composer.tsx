@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { createHold, HOLD } from '@/lib/moonchat/hold';
+import { loadSheet, motionClock } from '@/lib/moonchat/motionPlayer';
 import { SLOT_JA, SLOT_NAMES, orderedSlots, type StickerPack, type StickerSlot } from '@/lib/moonchat/stickers';
 import { FONT } from './TypeLine';
 
@@ -44,15 +45,79 @@ const CSS = `
 @media (prefers-reduced-motion: reduce){[data-mcc-anim]{animation:none!important}}
 `;
 
+/** head-and-shoulders crop of a picture from its opaque bounding box (the posters of motion stickers have the figure at different heights: a fixed crop showed an empty circle). Cached per url. */
+type Crop = { w: number; l: number; t: number };
+const crops = new Map<string, Crop>();
+const DEFAULT_CROP: Crop = { w: 178, l: -39, t: -3 };
+function useHeadCrop(url: string): Crop {
+  const [c, setC] = useState<Crop>(crops.get(url) ?? DEFAULT_CROP);
+  useEffect(() => {
+    const hit = crops.get(url);
+    if (hit) { setC(hit); return; }
+    if (!url) return;
+    let dead = false;
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const cv = document.createElement('canvas');
+        const W = 64;
+        const H = Math.max(1, Math.round((im.naturalHeight / im.naturalWidth) * W));
+        cv.width = W; cv.height = H;
+        const g = cv.getContext('2d', { willReadFrequently: true });
+        if (!g) return;
+        g.drawImage(im, 0, 0, W, H);
+        const d = g.getImageData(0, 0, W, H).data;
+        let x0 = W, x1 = 0, y0 = H, y1 = 0;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 <= x0 || y1 <= y0) return;
+        // a square of 0.42 x the figure's height, centred on it, from the top of the figure (all in fractions of the picture's width)
+        const bh = (y1 - y0 + 1) / W;
+        const S = Math.max(0.3, 0.42 * bh);
+        const cx = (x0 + x1 + 1) / 2 / W;
+        const r: Crop = { w: 100 / S, l: -((cx - S / 2) / S) * 100, t: -((y0 / W) / S) * 100 - 2 };
+        crops.set(url, r);
+        if (!dead) setC(r);
+      } catch { /* the default crop stays */ }
+    };
+    im.src = url;
+    return () => { dead = true; };
+  }, [url]);
+  return c;
+}
+
 /** a round sticker: the picture cropped to head and shoulders, flat cream edge */
-function Medal({ slot, size, chibi, edge = 4, style }: { slot: StickerSlot | null; size: number; chibi: string; edge?: number; style?: React.CSSProperties }) {
+function Medal({ slot, size, chibi, edge = 4, style, play }: { slot: StickerSlot | null; size: number; chibi: string; edge?: number; style?: React.CSSProperties; /** loop the motion sticker's sheet here (the sticker over the mic while the mic is held) */ play?: boolean }) {
   const motion = slot?.kind === 'motion';
+  const cv = useRef<HTMLCanvasElement>(null);
+  const m = slot?.motion;
+  const crop = useHeadCrop(slot?.still.url ?? chibi);
+  useEffect(() => {
+    if (!play || !m) return;
+    let raf = 0;
+    let dead = false;
+    let im: HTMLImageElement | null = null;
+    void loadSheet(m.url).then((x) => { im = x; });
+    const t0 = performance.now();
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      const c = cv.current;
+      const g = c?.getContext('2d');
+      if (!c || !g || !im || dead) return;
+      if (c.width !== m.cellW) { c.width = m.cellW; c.height = m.cellH; }
+      const { frame } = motionClock({ ...m, loop: true }, performance.now() - t0);
+      g.clearRect(0, 0, m.cellW, m.cellH);
+      g.drawImage(im, (frame % m.cols) * m.cellW, Math.floor(frame / m.cols) * m.cellH, m.cellW, m.cellH, 0, 0, m.cellW, m.cellH);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => { dead = true; cancelAnimationFrame(raf); };
+  }, [play, m]);
   const src = slot?.still.url ?? chibi;
   return (
     <div style={{ width: size, height: size, borderRadius: '50%', overflow: 'hidden', border: `${edge}px solid ${CREAM}`, boxShadow: `0 0 0 2px ${NIGHT}`, background: '#f3e4c2', position: 'relative', boxSizing: 'border-box', flex: 'none', ...style }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" loading="lazy" decoding="async" draggable={false} style={{ position: 'absolute', width: '178%', left: '-39%', top: '-3%', maxWidth: 'none', pointerEvents: 'none' }} />
-      {motion && <span data-motion-mark style={{ position: 'absolute', right: '6%', bottom: '6%', width: '32%', height: '32%', borderRadius: '50%', background: NIGHT, border: `2px solid ${CREAM}`, display: 'grid', placeItems: 'center' }}><svg width="55%" height="55%" viewBox="0 0 10 10"><path d="M2.5 1 L9 5 L2.5 9 Z" fill={CREAM} /></svg></span>}
+      <img src={src} alt="" loading="lazy" decoding="async" draggable={false} style={{ position: 'absolute', width: `${crop.w}%`, left: `${crop.l}%`, top: `${crop.t}%`, maxWidth: 'none', pointerEvents: 'none' }} />
+      {play && m && <canvas ref={cv} data-medal-canvas style={{ position: 'absolute', width: `${crop.w}%`, left: `${crop.l}%`, top: `${crop.t}%`, maxWidth: 'none', pointerEvents: 'none' }} />}
+      {motion && !play && <span data-motion-mark style={{ position: 'absolute', right: '6%', bottom: '6%', width: '32%', height: '32%', borderRadius: '50%', background: NIGHT, border: `2px solid ${CREAM}`, display: 'grid', placeItems: 'center' }}><svg width="55%" height="55%" viewBox="0 0 10 10"><path d="M2.5 1 L9 5 L2.5 9 Z" fill={CREAM} /></svg></span>}
     </div>
   );
 }
@@ -251,7 +316,7 @@ export function Composer(p: ComposerProps) {
                     <div key={s.id} data-arc-slot={s.id} data-center={center ? 1 : 0} style={{ position: 'absolute', left: `calc(50% + ${g.x}px)`, top: g.y, width: g.size, height: g.size, marginLeft: -g.size / 2, opacity: g.op, transition: dragging ? 'none' : 'left 220ms cubic-bezier(.3,.8,.3,1), top 220ms, width 220ms, height 220ms, margin 220ms, opacity 220ms' }}>
                       <div data-mcc-anim style={{ width: '100%', height: '100%', animation: center && speaking ? 'mcc-bob .55s ease-in-out infinite' : undefined, position: 'relative' }}>
                         {center && speaking && [0, 1].map((k) => <span key={k} data-mcc-anim style={{ position: 'absolute', inset: -4, borderRadius: '50%', border: `3px solid ${CREAM}`, animation: `mcc-ring 1.1s ease-out ${k * 0.55}s infinite`, pointerEvents: 'none' }} />)}
-                        <Medal slot={s.still.url ? s : null} size={g.size} chibi={chibi} edge={center ? 5 : 3} style={{ outline: center ? `3px solid ${NIGHT}` : undefined }} />
+                        <Medal slot={s.still.url ? s : null} size={g.size} chibi={chibi} edge={center ? 5 : 3} play={center && speaking} style={{ outline: center ? `3px solid ${NIGHT}` : undefined }} />
                         {center && speaking && [[-12, 8], [g.size - 4, 2], [g.size * 0.8, g.size - 10]].map(([x, y], k) => <svg key={k} data-mcc-anim width="14" height="14" viewBox="-7 -7 14 14" style={{ position: 'absolute', left: x, top: y, animation: `mcc-dab .8s ease-in-out ${k * 0.25}s infinite`, pointerEvents: 'none' }}><path d="M0 -6 L2 -2 L6 0 L2 2 L0 6 L-2 2 L-6 0 L-2 -2 Z" fill="#fff" /></svg>)}
                       </div>
                     </div>

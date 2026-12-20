@@ -139,7 +139,7 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
       // stickers: the picture for this feeling (closed mouth; with ?flap the open one at the smoothed lip timings; a motion sticker plays its sheet)
       let motionShown = false;
       if (stickers) {
-        const slot = resolveSticker(stickers, id0(p, t));
+        const slot = resolveSticker(stickers, id0(p, t), p?.expr);
         const baseUrl = slot?.still.url ?? null;
         if (baseUrl !== st.lastBase) { if (st.lastBase !== null && t >= 0) st.swapAt = now; st.lastBase = baseUrl; }
         let want = baseUrl;
@@ -147,15 +147,17 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
         const open = !!openUrl && flapAt(L.flapEv, t);
         if (open && openUrl) want = openUrl;
         if (open !== st.lastOpen) { st.lastOpen = open; st.flapSwap = now; }
-        // a motion sticker: the sheet on a canvas (once, or looping if flagged); a tap skips it; reduced effects show the still
-        if (slot?.kind === 'motion' && slot.motion && t >= 0) {
+        // a motion sticker LOOPS while the line is spoken (the sheet on a canvas); otherwise (idle, after the line, reduced effects, loading, a tap
+        // that skipped it) its poster — the first frame — is shown
+        const speaking = t >= 0 && !!p && t < Math.max(L.tr?.dur ?? 0, 0.4) + 0.15;
+        if (slot?.kind === 'motion' && slot.motion && speaking) {
           if (st.motionId !== slot.id) {
             st.motionId = slot.id; st.motionT0 = now; st.motionSkip = skipRef.current;
             if (st.sheetUrl !== slot.motion.url) { st.sheetUrl = slot.motion.url; st.sheet = null; if (!calm) void loadSheet(slot.motion.url).then((im) => { if (st.sheetUrl === slot.motion?.url) st.sheet = im; }); }
           }
           if (skipRef.current !== st.motionSkip) st.motionSkip = -1;
-          const clk = motionClock(slot.motion, (now - st.motionT0) * 1000);
-          const play = shouldPlayMotion({ calm, skipped: st.motionSkip === -1, playing: 0 }) && !!st.sheet && !clk.done;
+          const clk = motionClock({ ...slot.motion, loop: true }, (now - st.motionT0) * 1000);
+          const play = shouldPlayMotion({ calm, skipped: st.motionSkip === -1, playing: 0 }) && !!st.sheet;
           if (play && st.sheet) {
             const cv = refs.current['mcanvas'] as HTMLCanvasElement | null;
             const g = cv?.getContext('2d');

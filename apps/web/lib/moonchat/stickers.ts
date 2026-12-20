@@ -61,15 +61,29 @@ export const isStickerId = (x: unknown): x is string => typeof x === 'string' &&
 export const orderedSlots = (p: StickerPack | null | undefined): StickerSlot[] => [...(p?.slots ?? [])].sort((a, b) => a.order - b.order).slice(0, MAX_PACK);
 /** the feeling of a sticker id (a built-in's own name; else the slot's `emotion`; else neutral) */
 export const emotionOfId = (p: StickerPack | null | undefined, id: string): Expr => (isSlot(id) ? id : p?.slots.find((s) => s.id === id)?.emotion ?? 'neutral');
-/** the slot to show for an id: id -> a sticker of the same emotion -> neutral -> null (= the original chibi) */
-export function resolveSticker(p: StickerPack | null | undefined, id: string): StickerSlot | null {
+/** when a feeling has no sticker of its own, the nearest one (laugh -> happy; sad / angry / shy / thinking -> neutral) */
+const NEAR: Record<Expr, Expr[]> = { neutral: [], happy: ['laugh'], laugh: ['happy'], surprised: [], sad: ['neutral'], angry: ['neutral'], shy: ['neutral'], thinking: ['neutral'] };
+const emoOfSlot = (s: StickerSlot): Expr | undefined => s.emotion ?? (isSlot(s.id) ? s.id : undefined);
+/**
+ * The sticker to show for an id: the id itself -> a sticker of the same feeling (`hint` when the id is unknown: the line's own feeling) ->
+ * the nearest feeling -> the neutral one -> the first of the pack -> null (= the flat chibi). So a pack of THREE still answers every message.
+ */
+export function resolveSticker(p: StickerPack | null | undefined, id: string, hint?: Expr): StickerSlot | null {
   if (!p?.slots.length) return null;
   const slots = orderedSlots(p);
-  return slots.find((s) => s.id === id) ?? slots.find((s) => (s.emotion ?? (isSlot(s.id) ? s.id : undefined)) === emotionOfId(p, id)) ?? slots.find((s) => (s.emotion ?? s.id) === 'neutral') ?? null;
+  const exact = slots.find((s) => s.id === id);
+  if (exact) return exact;
+  const emo = id === 'neutral' ? 'neutral' : p.slots.find((s) => s.id === id)?.emotion ?? (isSlot(id) ? id : hint ?? 'neutral');
+  for (const e of [emo, ...NEAR[emo], 'neutral' as Expr]) {
+    const m = slots.find((s) => emoOfSlot(s) === e);
+    if (m) return m;
+  }
+  return slots[0];
 }
-/** the pictures to preload: stills and open-mouth pictures (a motion sheet is NOT preloaded: it is fetched when it will play, lib/moonchat/motionPlayer) */
+/** the sticker id the mood rules pick for a feeling out of THIS pack (the text-based 自動 choice) */
+export const autoStickerId = (p: StickerPack | null | undefined, emotion: Expr): string => resolveSticker(p, emotion)?.id ?? 'neutral';
 export const packUrls = (p: StickerPack | null | undefined, withOpen = false): string[] => [...new Set(orderedSlots(p).flatMap((s) => [s.still.url, ...(withOpen ? [s.openMouth?.raw, s.openMouth?.head].filter((u): u is string => !!u) : [])]))];
-export const usablePack = (p: StickerPack | null | undefined): p is StickerPack => !!p && !!resolveSticker(p, 'neutral');
+export const usablePack = (p: StickerPack | null | undefined): p is StickerPack => !!p && p.slots.length > 0;
 
 /** the 8-slot lab set as a pack (ids = emotion names, in the slot order) */
 export function packOfSet(set: StickerSet): StickerPack {

@@ -20,7 +20,7 @@ import { bigPack } from '@/lib/moonchat/stickers';
  *   ?mic=fake|denied|unsupported  fake = a scripted recogniser (text in ?mictext=) so it works with no microphone; default = the browser's own
  *   ?pack=24              your stickers as a pack of 24 (the selector must scale to 20-30+)     ?twoseg=1  the friend's first line has two stickers (a mark)
  *   ?flap=none|raw|head  mouth-flap swap experiment (closed <-> open picture; default none)   ?flaprate=140  minimum ms per picture   (side by side: /lab/moon-chat-flap)
- *   ?motion=m01|m02  the friend's first line is a motion sticker (e01 has two samples; once / looping); tap anywhere to skip
+ *   ?motion=talk|banzai|jump  the friend's first line is sent with that sticker (loops while it is spoken; tap anywhere skips it to the poster)
  *   ?chrome=0 hide the lab buttons     ?light=1 light mode     ?sky=gradient
  */
 const MoonChatView = dynamic(() => import('@/components/moonchat/MoonChatView').then((m) => m.MoonChatView), { ssr: false });

@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { renderPlan } from '@/lib/moonchat/adapter';
 import { FLAP_DWELLS, parseDwell, type FlapMode } from '@/lib/moonchat/flap';
-import { OPENS, labPack } from '@/lib/moonchat/labPack';
+import { OPENS, labFlapPack } from '@/lib/moonchat/labFlapPack';
 import { FlatFigure } from '@/components/moonchat/FlatFigure';
 
 /**
@@ -28,7 +28,7 @@ function Lab() {
   const [n, setN] = useState(0);
   const [auto, setAuto] = useState(q.get('auto') !== '0');
   const [h, setH] = useState(560);
-  const pack = useMemo(() => labPack(friend), [friend]);
+  const pack = useMemo(() => labFlapPack(friend), [friend]);
   const opens = OPENS[friend] ?? [];
   const plan = useMemo(() => renderPlan({ text: LINE, speaker: { id: friend }, meta: { v: 1, mood: 'joy', slot: emotion } }), [friend, emotion]);
   useEffect(() => {

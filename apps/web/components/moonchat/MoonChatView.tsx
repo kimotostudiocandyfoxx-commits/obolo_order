@@ -6,7 +6,7 @@ import { lightMode } from '@/lib/perf/lightMode';
 import { autoSlot, metaOf, renderPlan, type Mark, type RenderPlan } from '@/lib/moonchat/adapter';
 import { chunkText } from '@/lib/moonchat/chunks';
 import { FRIEND_IDS } from '@/lib/moonchat/faceBoxes';
-import { packUrls, usablePack, type StickerPack } from '@/lib/moonchat/stickers';
+import { autoStickerId, orderedSlots, packUrls, usablePack, type StickerPack } from '@/lib/moonchat/stickers';
 import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailability, type RecognizerCtor } from '@/lib/moonchat/speech';
 import { micAdvice, type MicFault } from '@/lib/mic/core';
 import { ME, NAMES, OPENING, PICS, buildChatWorld, replyTo, type ChatWorld } from '@/lib/moonchat/world';
@@ -102,6 +102,8 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [kb, setKb] = useState(!!p.keyboard);
   const [sel, setSelS] = useState<string>(() => LS('obolo.moonchat.lastSticker') ?? 'neutral');
   const setSel = (id: string) => { setSelS(id); LS('obolo.moonchat.lastSticker', id); };
+  // the selection must exist in YOUR pack (the old 8-emotion ids are not in the pack of three): else the first sticker
+  const selOk = p.myPack?.slots.some((x) => x.id === sel) ? sel : orderedSlots(p.myPack)[0]?.id ?? 'neutral';
   const [kbBase, setKbBase] = useState<string | null>(null);
   const [textMarks, setTextMarks] = useState<Mark[]>([]);
   const [talking, setTalking] = useState(false);
@@ -336,14 +338,14 @@ export function MoonChatView(p: MoonChatViewProps) {
   /** what a finished message carries: by the sticker setting */
   const stickerFor = (t: string, base: string, marks: Mark[]): { slot: string; marks: Mark[] } => {
     const n = [...t].length;
-    if (mode === 'plain') return { slot: 'neutral', marks: [] };
-    if (mode === 'auto') return { slot: pick ?? autoSlot(t), marks: [] };
+    if (mode === 'plain') return { slot: orderedSlots(p.myPack)[0]?.id ?? 'neutral', marks: [] };
+    if (mode === 'auto') return { slot: pick ?? autoStickerId(p.myPack, autoSlot(t)), marks: [] };
     return { slot: base, marks: marks.filter((k) => k.at > 0 && k.at < n) };
   };
 
   // the keyboard
   const textNow = text.trim();
-  const kbCur = kbBase ?? sel;
+  const kbCur = kbBase ?? selOk;
   const onStripPick = (id: string) => {
     if (mode === 'auto') { setPick(pick === id ? null : id); return; }
     const caret = inputRef.current?.selectionStart ?? text.length;
@@ -378,7 +380,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const onTalkStart = () => {
     if (!micCtor) return;
     setNotice(null);
-    liveRef.current = { base: sel, marks: [], text: '' };
+    liveRef.current = { base: selOk, marks: [], text: '' };
     setLiveText('');
     const d = new Dictation(micCtor);
     dict.current = d;
@@ -539,7 +541,7 @@ export function MoonChatView(p: MoonChatViewProps) {
         w={size.w}
         h={size.h}
         pack={p.myPack ?? null}
-        sel={mode === 'plain' ? 'neutral' : sel}
+        sel={mode === 'plain' ? orderedSlots(p.myPack)[0]?.id ?? 'neutral' : selOk}
         setSel={onSel}
         mode={mode}
         setMode={setMode}
@@ -550,7 +552,7 @@ export function MoonChatView(p: MoonChatViewProps) {
         inputRef={inputRef}
         onSendText={submit}
         onStripPick={onStripPick}
-        strip={{ chosen: mode === 'auto' ? pick : mode === 'manual' ? (textMarks.length ? textMarks[textMarks.length - 1].slot : kbCur) : null, auto: mode === 'auto' && textNow ? autoSlot(text) : null }}
+        strip={{ chosen: mode === 'auto' ? pick : mode === 'manual' ? (textMarks.length ? textMarks[textMarks.length - 1].slot : kbCur) : null, auto: mode === 'auto' && textNow ? autoStickerId(p.myPack, autoSlot(text)) : null }}
         segments={segments}
         talking={talking}
         cancelling={false}
