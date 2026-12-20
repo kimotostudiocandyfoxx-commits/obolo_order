@@ -25,6 +25,10 @@ export const ERROR_CODES = [
   'FILE_TOO_LARGE',
   'STEP_UP_REQUIRED',
   'PLAZA_FULL',
+  // chat (MC)
+  'RATE_LIMITED',
+  'IDEMPOTENCY_CONFLICT',
+  'FORBIDDEN',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -45,4 +49,7 @@ export const ERROR_STATUS: Partial<Record<ErrorCode, number>> = {
   PRECONDITION_REQUIRED: 428,
   UPSTREAM_UNAVAILABLE: 503,
   INTERNAL: 500,
+  RATE_LIMITED: 429,
+  IDEMPOTENCY_CONFLICT: 409,
+  FORBIDDEN: 403,
 };

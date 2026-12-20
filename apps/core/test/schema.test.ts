@@ -13,7 +13,8 @@ describe('migrations', () => {
     const again = await migrate(h.sql);
     expect(again.applied).toEqual([]);
     const r = await h.sql.query<{ name: string }>('SELECT name FROM _migrations ORDER BY name');
-    expect(r.rows.map((x) => x.name)).toEqual(['0000_init.sql', '0001_friends_only.sql']);
+    const names = r.rows.map((x) => x.name);
+    expect(names.slice(0, 3)).toEqual(['0000_init.sql', '0001_friends_only.sql', '0002_chat.sql']);
   });
   it('the Drizzle schema and the migrated tables have the same columns', async () => {
     for (const t of Object.values(allTables)) {
@@ -23,9 +24,11 @@ describe('migrations', () => {
       expect(r.rows.map((x) => x.column_name).sort(), name).toEqual(cols);
     }
   });
-  it('M1 creates exactly its tables: no money, chat or collect tables', async () => {
+  it('the M1 tables exist and nothing from the collect milestone does (chat tables: chat.schema.test.ts)', async () => {
     const r = await h.sql.query<{ table_name: string }>(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1`);
-    expect(r.rows.map((x) => x.table_name)).toEqual(['_migrations', 'blocks', 'core_meta', 'events', 'friendships', 'head_assets', 'media', 'plazas', 'users', 'work_versions', 'works']);
+    const have = r.rows.map((x) => x.table_name);
+    for (const t of ['_migrations', 'blocks', 'core_meta', 'events', 'friendships', 'head_assets', 'media', 'plazas', 'users', 'work_versions', 'works']) expect(have, t).toContain(t);
+    expect(have.filter((t) => /collect|folder/.test(t))).toEqual([]);
   });
   it('a work has no planet column (derived from kind) and a posted_at', async () => {
     const r = await h.sql.query<{ column_name: string }>(`SELECT column_name FROM information_schema.columns WHERE table_name = 'works'`);

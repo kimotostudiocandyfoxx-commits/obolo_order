@@ -11,6 +11,7 @@ import { CoreError } from './errors';
 import { headOf } from './heads/service';
 import { loggerOptions, REQUEST_ID_RE, userPrefix } from './obs/log';
 import { assertMayEnter, assertReleased, buildPlaza, listPlazas, loadOwner, parseIfMatch, patchOwnPlaza, setFriendsOnly } from './plazas/service';
+import { registerChatRoutes } from './chat/routes';
 import { getPlazaRow, getWorkRow, listFlying, listInside, toDtos, type WorksDeps } from './works/service';
 import { planetOfKind, isReleasedPlanet, type WorkKind } from '@obolo/core-types';
 
@@ -204,6 +205,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     assertMayEnter({ ...wd, db }, owner, relation);
     return headOf(db, owner.id, owner.currentHeadVersion, cfg.MEDIA_PUBLIC_BASE);
   });
+
+  // --- chat (MC): threads, messages, read state, the Moon's friend ring, reports and blocks (src/chat) ------------------------------
+  registerChatRoutes(app, { db, clock, mediaBase: cfg.MEDIA_PUBLIC_BASE, authed });
 
   return app;
 }
