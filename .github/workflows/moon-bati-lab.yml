@@ -1,0 +1,52 @@
+name: Moon Bati lab (4 pictures)
+
+# The moon-form Bati candidates. DISPATCH ONLY (a push can never start a paid run). GPT Image 2.5 via Runware; key only from the GitHub secret RUNWARE_API_KEY. Hard cap max_yen (default 50).
+on:
+  workflow_dispatch:
+    inputs:
+      max_yen:
+        description: 'stop once this run would spend more than this many yen'
+        required: true
+        default: '50'
+
+concurrency:
+  group: moon-bati-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/mooncon
+            design/concepts/moon/bati
+            design/style-ac/planetmini/r18/out
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+      - name: Run
+        env:
+          MAXY: ${{ github.event.inputs.max_yen }}
+          RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
+        run: |
+          if [ -z "$RUNWARE_API_KEY" ]; then echo "RUNWARE_API_KEY secret is empty"; exit 1; fi
+          export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
+          node scripts/mooncon/bati.mjs design/concepts/moon/bati
+      - name: Save to the branch (webp + logs only)
+        if: always()
+        run: |
+          git config user.name "moon-bati-lab"
+          git config user.email "moon-bati-lab@users.noreply.github.com"
+          git add -f design/concepts/moon/bati/*.webp design/concepts/moon/bati/log.md design/concepts/moon/bati/spent.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Moon Bati lab: pictures and logs [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
