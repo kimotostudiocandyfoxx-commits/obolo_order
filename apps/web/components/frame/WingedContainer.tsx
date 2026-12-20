@@ -2,7 +2,7 @@
 
 import { SALE_CSS, SaleLayer } from './SaleLayer';
 import type { SaleVariant } from '@/lib/work/sale';
-import { BrushRing, FrameBevel, artBoxOf, cardFxOf, type CardFx } from './FrameDeco';
+import { BrushRing, FrameBevel, LayeredWing, artBoxOf, cardFxOf, wingStyleOf, type CardFx, type WingStyle } from './FrameDeco';
 import { FRAME_FONT_CSS, titleFamily, titleWeight } from './fonts';
 import { useId, type CSSProperties } from 'react';
 import { FRAME_GEO, frameBox } from './frameGeometry';
@@ -21,14 +21,16 @@ import type { FrameShape } from '@/lib/frame/shape';
 export const FRAME_CSS = FRAME_FONT_CSS + SALE_CSS + `
 @keyframes wf-flapL{from{transform:rotate(calc(var(--ang) * -1 - 16deg))}to{transform:rotate(calc(var(--ang) * -1 + 7deg))}}
 @keyframes wf-flapR{from{transform:rotate(calc(var(--ang) + 16deg))}to{transform:rotate(calc(var(--ang) - 7deg))}}
+@keyframes wf-inL{0%{transform:rotate(calc(var(--ang) * -1 + 40deg)) scale(.7);opacity:0}55%{opacity:1;transform:rotate(calc(var(--ang) * -1 - 24deg)) scale(1.03)}100%{transform:rotate(calc(var(--ang) * -1 - 16deg))}}
+@keyframes wf-inR{0%{transform:rotate(calc(var(--ang) - 40deg)) scale(.7);opacity:0}55%{opacity:1;transform:rotate(calc(var(--ang) + 24deg)) scale(1.03)}100%{transform:rotate(calc(var(--ang) + 16deg))}}
 @keyframes wf-bob{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
 @media (prefers-reduced-motion: reduce){.wf,.wf *{animation:none!important}}
 `;
 
 /** `fit` re-anchors the wings: the root at `dx` (diameters) from the centre line, on the row `cy` (diameters from the top) and scaled by `k` (the for-sale figure-8: the wings sit on the upper ring's sides) */
-function Wing({ side, d, speed, delay, soft, theme, fit }: { side: 'l' | 'r'; d: number; speed: number; delay: number; soft: boolean; theme: FrameTheme; fit?: { dx: number; cy: number; k: number } }) {
+function Wing({ side, d, speed, delay, soft, theme, fit, wv = 'old' }: { side: 'l' | 'r'; d: number; speed: number; delay: number; soft: boolean; theme: FrameTheme; fit?: { dx: number; cy: number; k: number }; /** the redrawn layered wing (big frames; 'old' = the theme's art wing) */ wv?: WingStyle }) {
   const g = FRAME_GEO.wing;
-  const K = fit?.k ?? 1;
+  const K = (fit?.k ?? 1) * (wv === 'old' ? 1 : 0.9);
   const w = d * g.w * K, h = d * g.h * K;
   const id = useId().replace(/:/g, '');
   const left = side === 'l';
@@ -38,9 +40,10 @@ function Wing({ side, d, speed, delay, soft, theme, fit }: { side: 'l' | 'r'; d:
   const style: CSSProperties = {
     position: 'absolute', left: left ? rx - w : rx, top: ry - h * 0.66, width: w, height: h, overflow: 'visible',
     transformOrigin: left ? '98% 66%' : '2% 66%', ['--ang' as string]: `${g.angle}deg`,
-    animation: `${left ? 'wf-flapL' : 'wf-flapR'} ${speed}s ${delay}s ease-in-out infinite alternate`,
+    animation: wv === 'old' ? `${left ? 'wf-flapL' : 'wf-flapR'} ${speed}s ${delay}s ease-in-out infinite alternate` : `${left ? 'wf-inL' : 'wf-inR'} .6s ${delay}s cubic-bezier(.2,1.35,.4,1) both, ${left ? 'wf-flapL' : 'wf-flapR'} ${speed}s ${delay + 0.6}s ease-in-out infinite alternate`,
     ...(soft ? {} : { filter: 'drop-shadow(0 2px 2px rgba(80,50,20,.22))' }),
   };
+  if (wv !== 'old') return <LayeredWing variant={wv} tint={theme.wing.tint} edge={theme.wing.edge} left={left} style={{ ...style, ['--ang' as string]: '14deg' }} />;
   const art = theme.art.wing;
   if (art) {
     // generated art: sized by its aspect, its root (wingRoot) pinned on the ring's side; the right wing is the mirror
@@ -119,11 +122,12 @@ function Lock({ d }: { d: number }) {
   );
 }
 
-export function WingedContainer({ d, src, title, theme, shape = 'round', locked = false, sale = false, unwrap = false, small = false, speed = 0.9, delay = 0, bob = true, style, className, titleSize, deco: decoProp }: { /** the card craft variant (default: ?cardfx / the recommended one) */ deco?: CardFx; d: number; src: string; title?: string; theme?: string | FrameTheme; shape?: FrameShape; locked?: boolean; /** FOR SALE (flat 8 yen): the wrapped teaser form 'a' | 'b' (figure-8) | 'c', see SaleLayer; false / undefined = a normal work */ sale?: SaleVariant | false; /** the wrap opens (the mock purchase): the normal frame shows */ unwrap?: boolean; small?: boolean; speed?: number; delay?: number; bob?: boolean; style?: CSSProperties; className?: string; titleSize?: number }) {
+export function WingedContainer({ d, src, title, theme, shape = 'round', locked = false, sale = false, unwrap = false, small = false, speed = 0.9, delay = 0, bob = true, style, className, titleSize, deco: decoProp, wing: wingProp }: { /** the wing redraw variant (default ?wing / the recommended one) */ wing?: WingStyle; /** the card craft variant (default: ?cardfx / the recommended one) */ deco?: CardFx; d: number; src: string; title?: string; theme?: string | FrameTheme; shape?: FrameShape; locked?: boolean; /** FOR SALE (flat 8 yen): the wrapped teaser form 'a' | 'b' (figure-8) | 'c', see SaleLayer; false / undefined = a normal work */ sale?: SaleVariant | false; /** the wrap opens (the mock purchase): the normal frame shows */ unwrap?: boolean; small?: boolean; speed?: number; delay?: number; bob?: boolean; style?: CSSProperties; className?: string; titleSize?: number }) {
   const id = useId().replace(/:/g, '');
   const th = themeOf(theme);
   // R131: the big (card) frame gets bevel / brush-ring craft (?cardfx=old|a|b|c); the small idle frames and tiny uses stay as they were
   const deco: CardFx = small || d < 160 ? 'old' : decoProp ?? cardFxOf();
+  const wv: WingStyle = deco === 'old' ? 'old' : wingProp ?? wingStyleOf();
   const box = frameBox(d);
   const { ring, plate } = FRAME_GEO;
   const cx = box.w / 2, cy = d * ring.cy;
@@ -141,8 +145,8 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
   return (
     <div className={`wf ${className ?? ''}`} style={{ position: 'relative', width: box.w, height: box.h, animation: bob ? `wf-bob ${3 + (delay % 1)}s ${delay}s ease-in-out infinite alternate` : undefined, ...style }} data-testid="winged-frame" data-theme={th.id} data-shape={shape}>
       {deco !== 'old' && deco !== 'a' && <div style={{ position: 'absolute', left: cx + (artBoxOf(th.id).cx - 0.5) * d, top: cy + (artBoxOf(th.id).cy - 0.5) * d, width: 0, height: 0 }}><BrushRing r={d * artBoxOf(th.id).r} paper={deco === 'c'} /></div>}
-      <Wing side="l" d={d} speed={speed} delay={delay} soft={small} theme={th} fit={wingFit} />
-      <Wing side="r" d={d} speed={speed} delay={delay + 0.05} soft={small} theme={th} fit={wingFit} />
+      <Wing side="l" d={d} speed={speed} delay={delay} soft={small} theme={th} fit={wingFit} wv={wv} />
+      <Wing side="r" d={d} speed={speed} delay={delay + 0.05} soft={small} theme={th} fit={wingFit} wv={wv} />
       {showNormal && (
         <div style={{ position: 'absolute', inset: 0, ...(eight ? reveal : undefined) }}>
       <div style={{ position: 'absolute', left: cx - side / 2, top: cy - side / 2, width: side, height: side, borderRadius: sq ? side * 0.2 : '50%', overflow: 'hidden', background: contain ? th.holeBg ?? '#fff0e6' : '#3a2a1a', display: contain ? 'grid' : undefined, placeItems: contain ? 'center' : undefined }}>

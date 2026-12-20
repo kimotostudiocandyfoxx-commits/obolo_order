@@ -9,6 +9,7 @@ import { ensureFontCss } from './fonts';
 
 /** ?mode=cardfx2 in /lab/cutin-gallery: the big winged frame, old vs A (refined gilt) vs B (+ brush ring) vs C (+ paper), Jupiter and Mercury, normal and for sale */
 const V: CardFx[] = ['old', 'a', 'b', 'c'];
+const WINGS = ['old', 'a', 'b'] as const;
 export function CardFxSheet() {
   const [ready, setReady] = useState(false);
   useEffect(() => { ensureFontCss(); void document.fonts?.load('700 20px "JupiterTitle"', 'ラーメンの星').then(() => setReady(true), () => setReady(true)); }, []);
@@ -34,6 +35,15 @@ export function CardFxSheet() {
             ))}
           </div>
         ))}
+      </div>
+      <h3 style={{ margin: '24px 0 8px' }}>wings (frame craft B): old art / A layered rounded / B layered slim</h3>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${WINGS.length * 2}, 330px)`, gap: 10 }}>
+        {['jupiter', 'mercury'].flatMap((th) => WINGS.map((w) => (
+          <div key={th + w} style={{ position: 'relative', height: 400, display: 'grid', placeItems: 'center' }}>
+            <div style={{ position: 'absolute', top: 0, fontWeight: 700 }}>{th} wing {w}</div>
+            <Planet id={th}><WingedContainer d={230} src={th === 'jupiter' ? '/planets/cast/croco/art.webp' : '/planets/cast/croco/jacket-2.webp'} title={th === 'jupiter' ? 'ラーメンの星' : '夜明けの海'} theme={th} bob={false} deco="b" wing={w} /></Planet>
+          </div>
+        )))}
       </div>
     </main>
   );

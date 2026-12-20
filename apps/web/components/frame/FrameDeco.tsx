@@ -101,3 +101,52 @@ export function BrushRing({ r, paper = false }: { r: number; paper?: boolean }) 
   }, [r, S, paper]);
   return <canvas ref={ref} width={S} height={S} style={{ position: 'absolute', left: '50%', top: '50%', width: S, height: S, transform: 'translate(-50%,-50%)', pointerEvents: 'none' }} data-testid="frame-brushring" />;
 }
+
+/**
+ * The big frame's wings, redrawn (R132 follow-up; owner: layered feathers in 2-3 rows with a brown ink outline and flat shading, smaller and more elegant, no glow).
+ * Pure SVG, drawn once per wing (no per-frame cost beyond the CSS flap). ?wing=old|a|b: a = three rows (coverts / secondaries / primaries), soft rounded feathers;
+ * b = three rows, slimmer pointed feathers with a faint theme-tinted tip. `old` = the painted art wing of the theme.
+ */
+export type WingStyle = 'old' | 'a' | 'b';
+export const WING_DEFAULT: WingStyle = 'a';
+export const wingStyleOf = (): WingStyle => {
+  if (typeof window === 'undefined') return WING_DEFAULT;
+  const v = new URLSearchParams(window.location.search).get('wing');
+  return v === 'old' || v === 'a' || v === 'b' ? v : WING_DEFAULT;
+};
+const WING_INK = '#7a5a3c';
+export function LayeredWing({ variant, tint, edge, left, style }: { variant: 'a' | 'b'; tint: [string, string]; edge: string; left: boolean; style: React.CSSProperties }) {
+  const R = [98, 66] as const;
+  const slim = variant === 'b';
+  // one feather rooted at R, rotated `rot` degrees (0 = straight up), length `len`, half-width `wd`; flat shading = a darker half along one side, a quill line
+  const feather = (rot: number, len: number, wd: number, base: string, shade: string, tip?: string, key?: string) => {
+    const [x, y] = R, w = slim ? wd * 0.78 : wd, pt = slim ? 0.04 : 0.2; // pointed vs rounded tip
+    const d = `M${x} ${y}C${x - w * 1.1} ${y - len * 0.2} ${x - w * 1.2} ${y - len * (0.8 - pt)} ${x - w * 0.2} ${y - len}C${x + w * 0.9} ${y - len * (0.97 - pt * 0.4)} ${x + w * 0.9} ${y - len * 0.3} ${x} ${y}Z`;
+    const half = `M${x} ${y}C${x + w * 0.9} ${y - len * 0.3} ${x + w * 0.9} ${y - len * (0.97 - pt * 0.4)} ${x - w * 0.2} ${y - len}C${x - w * 0.1} ${y - len * 0.6} ${x} ${y - len * 0.3} ${x} ${y}Z`;
+    return (
+      <g key={key} transform={`rotate(${rot} ${x} ${y})`}>
+        <path d={d} fill={base} />
+        <path d={half} fill={shade} />
+        {tip && <path d={`M${x - w * 1.0} ${y - len * 0.8}C${x - w * 1.1} ${y - len * 0.9} ${x - w * 0.5} ${y - len * 1.0} ${x - w * 0.2} ${y - len}C${x + w * 0.6} ${y - len * 0.98} ${x + w * 0.9} ${y - len * 0.9} ${x + w * 0.8} ${y - len * 0.8}Q${x} ${y - len * 0.86} ${x - w * 1.0} ${y - len * 0.8}Z`} fill={tip} opacity=".7" />}
+        <path d={d} fill="none" stroke={WING_INK} strokeWidth="1.5" strokeLinejoin="round" />
+        <path d={`M${x} ${y - 3}Q${x - w * 0.3} ${y - len * 0.5} ${x - w * 0.15} ${y - len * 0.86}`} fill="none" stroke={WING_INK} strokeWidth=".9" strokeLinecap="round" opacity=".45" />
+      </g>
+    );
+  };
+  const rows: { rots: number[]; len: number; wd: number; base: string; shade: string; tip?: string }[] = [
+    // back row: the long primaries
+    { rots: slim ? [-88, -70, -52, -34, -16] : [-86, -66, -46, -26, -8], len: slim ? 96 : 88, wd: slim ? 15 : 17, base: '#fbf7f0', shade: '#ece3da', tip: slim ? tint[0] : undefined },
+    // middle row: the secondaries
+    { rots: slim ? [-82, -62, -42, -22] : [-80, -58, -36, -14], len: slim ? 66 : 62, wd: slim ? 14 : 16, base: '#fffdf8', shade: '#f0e8df' },
+    // front row: the short coverts (rounded)
+    { rots: slim ? [-76, -52, -28, -6] : [-74, -50, -26, -4], len: slim ? 38 : 36, wd: slim ? 11 : 13, base: '#ffffff', shade: '#f3ece6' },
+  ];
+  return (
+    <svg viewBox="0 0 100 100" style={style} aria-hidden>
+      <g transform={left ? undefined : 'translate(100 0) scale(-1 1)'}>
+        {rows.map((r, i) => <g key={i}>{r.rots.map((rot, k) => feather(rot, r.len, r.wd, r.base, r.shade, r.tip, `${i}${k}`))}</g>)}
+        <circle cx={R[0]} cy={R[1]} r="2.6" fill={edge} opacity=".25" />
+      </g>
+    </svg>
+  );
+}
