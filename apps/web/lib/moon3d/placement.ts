@@ -1,7 +1,7 @@
 import type { ChatBand } from '@/lib/core/chat/types';
 import { HOVER_Y, rng, type Friend } from '@/lib/meadow/world';
 import { whoOf } from './friendSource';
-import { DOME_CLEAR_MOON, anchorGap } from './scale';
+import { DOME_CLEAR_MOON, anchorGap, type FScale } from './scale';
 
 /**
  * Where the Moon plaza's friends stand: Jupiter's own rules (lib/meadow/world.ts addFriend: a little circle of radius 0.8-2.2 round an anchor, angular
@@ -18,11 +18,12 @@ export const RIM = 34;
 
 const hash = (s: string) => { let h = 2166136261 >>> 0; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h || 1; };
 
-export function placeFriend(id: number, userId: string, band: ChatBand, taken: { ax: number; az: number; rad: number }[], domeR: number): Friend {
+export function placeFriend(id: number, userId: string, band: ChatBand, taken: { ax: number; az: number; rad: number }[], domeR: number, sc?: Pick<FScale, 'anchorGap' | 'DOME_CLEAR'>): Friend {
+  const gap = sc?.anchorGap ?? anchorGap, domeClear = sc?.DOME_CLEAR ?? DOME_CLEAR;
   const r = rng(hash(userId));
   const { d0, d1 } = BAND_D[band];
   const rad = 0.8 + r() * 1.4; // the host-0 rule of addFriend
-  const dMin = Math.max(d0, domeR + rad + DOME_CLEAR);
+  const dMin = Math.max(d0, domeR + rad + domeClear);
   let ax = 0, az = 0, best = -Infinity;
   for (let k = 0; k < 40; k++) {
     // near / mid: the south half like My Tree's crowd (a = pi (0.1..0.9), a quarter flipped north); far: all round
@@ -32,7 +33,7 @@ export function placeFriend(id: number, userId: string, band: ChatBand, taken: {
     const rr = Math.hypot(cx, cz);
     if (rr > RIM - rad) { cx *= (RIM - rad) / rr; cz *= (RIM - rad) / rr; }
     // keep friends apart: both orbits and both (bigger) Moon figures, never under addFriend's 3.2; the best of the tries if none is clear
-    const clear = taken.reduce((m, o) => Math.min(m, Math.hypot(o.ax - cx, o.az - cz) - anchorGap(o.rad, rad)), Infinity);
+    const clear = taken.reduce((m, o) => Math.min(m, Math.hypot(o.ax - cx, o.az - cz) - gap(o.rad, rad)), Infinity);
     if (clear > best) { best = clear; ax = cx; az = cz; }
     if (clear >= 0) break;
   }

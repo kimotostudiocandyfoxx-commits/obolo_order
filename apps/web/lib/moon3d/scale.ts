@@ -18,7 +18,7 @@ export { MOON_FRIEND_HEIGHT_UNITS };
 /** where the kit's y puts the figure: the Jupiter friend's CENTRE was at f.y - 0.26 J; the Moon figure's centre (hitCy) is put there too, so the bigger figure grows up and down about the same middle */
 export const MOON_DROP = (MOON_FRIEND.hitCy * S_J + 0.26) / S_J;
 /** the lowest boot above the ground at f.y = 1.6 (the lowest orbit height) is never under 0.3 J */
-export const MIN_FEET_J = 0.3;
+export const MIN_FEET_J = 0.45;
 /** the rise from below: the whole figure (not only Jupiter's 1.6) must start under the ground */
 export const MOON_SINK_J = SINK_Y * MOON_FRIEND_HEIGHT_UNITS;
 
@@ -58,3 +58,37 @@ export const HERO_H_J = FRIEND_H_J * HERO_K;
 export const HERO_H_U = FRIEND_H_U * HERO_K;
 /** the eye of the Moon hero / friend above the kit's y (figure units): the middle of the face */
 export const EYE_FIG = MOON_FLOAT.hover + MOON_FLOAT.neck + MOON_FRIEND.headH * 0.5;
+
+/**
+ * ?fscale=N (owner 12/20: the player and the friends feel too small): ONE uniform multiplier on every size-derived number above (figure scale, hit circle,
+ * rise offsets, hover, spacing, dome clearance, dash stop, keep-off, hero glide, eye height); Jupiter's camera, speed and the world are unchanged, so figures simply
+ * appear bigger on screen. fscale 1 gives exactly the constants above. `?cam=near` additionally shortens the camera distance by the same factor (feel.ts CAM_J.dist / fs).
+ */
+export type FScale = {
+  fs: number; S_J: number; S_U: number; FRIEND_H_J: number; FRIEND_H_U: number; MOON_DROP: number; MIN_FEET_J: number; MOON_SINK_J: number;
+  FIGURE_R: number; HERO_R: number; DASH_STOP: number; KEEP_OFF: number; DOME_CLEAR: number; HERO_FLOAT_J: number; HERO_BOB_J: number; HERO_H_J: number; HERO_H_U: number;
+  anchorGap: (a: number, b: number) => number; friendY: (fy: number, bobT: number, k: number) => number; hitOf: (y: number, s: number) => { cy: number; r: number }; headAnchorY: (y: number, s: number) => number;
+};
+/** 2.4: a lying figure is ~60% of sofa B's mattress (2.8 along the slope: 1.3 flat + 1.5 up the pillows): the Moon figure is 0.698 avatar heights at fscale 1, so 0.6 * 2.8 / 0.698 */
+export const FSCALE_DEFAULT = 2.4;
+/** sofa B's lying surface, measured with down rays (avatar heights): along the slope ~2.8 (the flat bowl x 1.3 .. -0.05, then the rising pillows to the horn, 32 deg), across ~1.9 between the walls */
+export const MATTRESS = { length: 2.8, width: 1.9 } as const;
+/** the Moon figure's arm span over its height (body GLB 0.407 wide, 0.81 tall) */
+export const FIGURE_WIDTH_PER_HEIGHT = 0.5;
+export const fscaleFrom = (q: string | null): number => { const n = Number(q); return q != null && Number.isFinite(n) && n >= 0.5 && n <= 3 ? n : FSCALE_DEFAULT; };
+export function scaleFor(fs: number): FScale {
+  const SJ = FIG * fs, SU = SJ * U;
+  const FIGR = 0.2 * SJ, HR = FIGR;
+  // the ground-level numbers that are not about the figure itself (the 0.26 J centre match, the 0.3 J boot clearance, the bob) scale with it too
+  const drop = (MOON_FRIEND.hitCy * SJ + 0.26 * fs) / SJ;
+  const minFeet = MIN_FEET_J * fs, sink = MOON_SINK_J * fs;
+  return {
+    fs, S_J: SJ, S_U: SU, FRIEND_H_J: MOON_FRIEND.height * SJ, FRIEND_H_U: MOON_FRIEND.height * SU, MOON_DROP: drop, MIN_FEET_J: minFeet, MOON_SINK_J: sink,
+    FIGURE_R: FIGR, HERO_R: HR, DASH_STOP: FIGR + HR + 1.35 * fs, KEEP_OFF: FIGR + HR + 0.25 * fs, DOME_CLEAR: 1.2 + FIGR,
+    HERO_FLOAT_J: HERO_FLOAT_J * fs, HERO_BOB_J: HERO_BOB_J * fs, HERO_H_J: MOON_FRIEND.height * SJ * HERO_K, HERO_H_U: MOON_FRIEND.height * SU * HERO_K,
+    anchorGap: (a, b) => Math.max(3.2, a + b + 2 * FIGR + 0.9 * fs),
+    friendY: (fy, bobT, k) => Math.max(fy - drop * SJ, minFeet - (MOON_FLOAT.hover + MOON_FLOAT.feet) * SJ) + Math.max(0, fy - 1.6) * 0.6 * fs + bobT * BOB * fs - (1 - k) * (1 - k) * sink,
+    hitOf: (y, s) => ({ cy: y + MOON_FRIEND.hitCy * s, r: MOON_FRIEND.hitR * s }),
+    headAnchorY: (y, s) => y + (MOON_FRIEND.headTop + 0.05) * s,
+  };
+}

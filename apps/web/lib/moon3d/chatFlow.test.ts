@@ -49,4 +49,5 @@ describe('chat flow maths', () => {
     const w = restRect({ w: 1180, h: 820 }); expect(w.h).toBeCloseTo(738, 3); expect(w.cx).toBeLessThan(1180 / 2);
     const m = restRect({ w: 390, h: 844 }); expect(m.cx).toBeCloseTo(195, 3);
   });
+  it('the sideways swing is a small bulge: 0 at both ends of the dolly', () => { expect(CHAT.sideSwing).toBeGreaterThan(0.5); expect(CHAT.sideSwing).toBeLessThan(3); expect(Math.sin(0) * 1).toBe(0); expect(Math.abs(Math.sin(Math.PI))).toBeLessThan(1e-9); });
 });

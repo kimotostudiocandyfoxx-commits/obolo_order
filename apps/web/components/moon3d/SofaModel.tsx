@@ -99,7 +99,7 @@ function toToon(o: THREE.Object3D, tint = 1): THREE.Material[] {
 }
 
 /** the real sofa + ring + a small table, with the hand-set seat anchors (lib/moon3d/sofaGlb.ts); null when the glb files are not loaded */
-export function buildSofaGlb(v: SofaVariant = 'a', decorate: <M extends THREE.Material>(m: M, key: string) => M = (m) => m): SofaBuild | null {
+export function buildSofaGlb(v: SofaVariant = 'a', decorate: <M extends THREE.Material>(m: M, key: string) => M = (m) => m, heroH = 1): SofaBuild | null {
   const cache = caches[v];
   if (!cache) return null;
   const S = GLB_SOFAS[v];
@@ -127,7 +127,7 @@ export function buildSofaGlb(v: SofaVariant = 'a', decorate: <M extends THREE.Ma
   const geos = new Set<THREE.BufferGeometry>();
   group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) geos.add(m.geometry); });
   return {
-    group, seats: glbSeats(v), obstacles: { sofaHit: hit, table: { x: T.x, z: T.z, r: T.r }, radius: 2.3, box: S.box }, radius: 2.3,
+    group, seats: glbSeats(v, heroH), obstacles: { sofaHit: hit, table: { x: T.x, z: T.z, r: T.r }, radius: 2.3, box: S.box }, radius: 2.3,
     tableTop: new THREE.Vector3(T.x, T.h + RING_FLOOR + 0.03, T.z),
     dispose: () => { mats.forEach((m) => m.dispose()); top.geometry.dispose(); stem.geometry.dispose(); },
   };

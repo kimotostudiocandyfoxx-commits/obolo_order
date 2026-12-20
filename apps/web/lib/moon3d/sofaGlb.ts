@@ -46,7 +46,9 @@ export const RING_TINT = 1;
  * the middle, the surface rises toward the HEAD end (pillows, then the tall horn behind). A person lies along x, feet at foot.x, head up the slope at slopeDeg;
  * two people side by side on z. The face looks along the surface normal: up and toward the foot end, the gaze 45 deg up.
  */
-export function glbSeats(v: SofaVariant = 'a'): SeatPose[] {
+export function glbSeats(v: SofaVariant = 'a', H = 1): SeatPose[] {
+  // H = the lying figure's height in avatar heights (1 = the old avatar): a bigger figure is placed farther out on the rows, and its eye is higher up the slope
+  const spread = H > 1.3 ? 1.25 : 1;
   const S = GLB_SOFAS[v];
   const c = Math.cos(SOFA_YAW), s = Math.sin(SOFA_YAW);
   const rot = (p: V3): V3 => ({ x: p.x * c + p.z * s, y: p.y, z: -p.x * s + p.z * c });
@@ -54,9 +56,11 @@ export function glbSeats(v: SofaVariant = 'a'): SeatPose[] {
   return S.seatZ.map((z, i) => {
     const up = rot({ x: d * Math.cos(th), y: Math.sin(th), z: 0 });
     const front = rot({ x: -d * Math.sin(th), y: Math.cos(th), z: 0 });
-    const foot = rot({ x: S.foot.x, y: S.foot.y, z });
-    const origin = { x: foot.x + front.x * 0.2, y: foot.y + front.y * 0.2, z: foot.z + front.z * 0.2 };
-    const eye = { x: origin.x + up.x * 1.25 + front.x * 0.5, y: origin.y + up.y * 1.25 + front.y * 0.5, z: origin.z + up.z * 1.25 + front.z * 0.5 };
+    const foot = rot({ x: S.foot.x, y: S.foot.y, z: z * spread });
+    const lift = 0.2 * H;
+    const origin = { x: foot.x + front.x * lift, y: foot.y + front.y * lift, z: foot.z + front.z * lift };
+    const eu = 0.8 + 0.45 * H, en = 0.3 + 0.2 * H; // H = 1: 1.25 up the slope, 0.5 off the surface (the old values)
+    const eye = { x: origin.x + up.x * eu + front.x * en, y: origin.y + up.y * eu + front.y * en, z: origin.z + up.z * eu + front.z * en };
     const gz = rot({ x: -d * Math.cos(GAZE_UP_DEG * DEG), y: Math.sin(GAZE_UP_DEG * DEG), z: 0 });
     return { slot: i, origin, up, front, approach: rot({ x: S.foot.x - d * 0.1, y: 0, z: z > 0 ? S.approachZ : -S.approachZ }), zone: 0.5, eye, gaze: gz };
   });

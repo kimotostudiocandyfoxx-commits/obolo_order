@@ -8,6 +8,7 @@ import { friendSourceFrom, heroSourceFrom } from '@/lib/moon3d/friendSource';
 import { pickFriends } from '@/lib/moon3d/orbits';
 import { idle as tapIdle, tap, closeChat, type Target, type TapState, type Who } from '@/lib/moon3d/tapLogic';
 import { inChat, type Phase } from '@/lib/moon3d/stateMachine';
+import { fscaleFrom } from '@/lib/moon3d/scale';
 import { CHAT, chatFigureId, enterFrom } from '@/lib/moon3d/chatFlow';
 import type { ChatWorld } from '@/lib/moonchat/world';
 import { CREAM, FONT, INK, UnreadBadge } from '@/components/moon/art';
@@ -23,6 +24,7 @@ import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
  * Queries: ?data=mock (default)  ?light=1|0  ?sofa=placeholder  ?dome=1 (dome up from the start)  ?nav=0 (no travel; the My~ gates are not in this version)
  *          ?friends=moon (default: the Moon friend, 1.276x a Jupiter friend) | jupiter | standin (the Moon kit's coded body)
  *          ?sofa=a|b (default b = final; placeholder = the lathe crescent)  ?floor=1..5|4|4a..4g|quilt (default 4g = quilt = the plain quilt; 4d = the same with stars and moons)  ?crater=a|b|c|none (default none)
+ *          ?fscale=1|1.3|1.6|2 (figures and all size-derived numbers x N, camera unchanged)  ?cam=near (with fscale: camera distance / N)
  *          ?hero=moon (default: the Moon friend body with the player's head, always floating) | avatar (the walking Planet-mini avatar)
  *          ?move=walk (default) | float (the avatar hero only)  ?avatar=standin (the avatar hero's stand-in)  ?member=<id>  ?stream=N  ?debug=1
  */
@@ -177,6 +179,8 @@ export function Moon3DLab() {
       canvas, light,
       move: params.get('move') === 'float' ? 'float' : 'walk',
       hero: heroSourceFrom(params.get('hero')),
+      fscale: fscaleFrom(params.get('fscale')),
+      camNear: params.get('cam') === 'near',
       forceDome: params.get('dome') === '1',
       standIn: params.get('avatar') === 'standin',
       sofa: params.get('sofa') === 'placeholder' ? 'placeholder' : 'glb',

@@ -21,7 +21,7 @@ import type { Avatar } from './avatar';
  */
 export type MoonHero = Avatar & { ready: Promise<boolean>; tris: () => number; skin: () => string };
 
-export function createMoonHero(member: string, cam: THREE.Camera, body: 'glb' | 'coded' = 'glb'): MoonHero {
+export function createMoonHero(member: string, cam: THREE.Camera, body: 'glb' | 'coded' = 'glb', sU: number = S_U * HERO_K): MoonHero {
   const root = new THREE.Group();
   const disposables: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T) => { disposables.push(x); return x; };
@@ -32,7 +32,7 @@ export function createMoonHero(member: string, cam: THREE.Camera, body: 'glb' | 
     headScale: 0.5, headMode: 'full', fullHeads: 1, fullIn: 1e4, fullOut: 1e4 + 1, form: 'winged', body,
   });
   root.add(kit.group);
-  const draw: KitDraw = { x: 0, y: 0, z: 0, face: 0, s: S_U * HERO_K, who: 0, kit: 'sit', accent: '#ffd77a', flap: 1, ph: 0.7, head: 'full', id: 0, d: 0 };
+  const draw: KitDraw = { x: 0, y: 0, z: 0, face: 0, s: sU, who: 0, kit: 'sit', accent: '#ffd77a', flap: 1, ph: 0.7, head: 'full', id: 0, d: 0 };
   let t = 0, headOk = false, gone = false;
   const step = (dt: number) => { t += dt; draw.y = 0; kit.update([draw], t, cam); };
   const ready = loadHead(`/lab/planet-mini/heads/${member}.glb`, -90).then(async (hp) => {

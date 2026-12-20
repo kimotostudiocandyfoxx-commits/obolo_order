@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MOON_FLOAT, MOON_FRIEND, MOON_FRIEND_HEIGHT_UNITS } from '@/lib/trip3d/moonFriendKits';
 import { FIG, HERO_H, U } from './feel';
-import { DASH_STOP, EYE_FIG, FIGURE_R, FRIEND_H_J, FRIEND_H_U, HERO_H_U, KEEP_OFF, MIN_FEET_J, MOON_DROP, MOON_SINK_J, anchorGap, friendY, headAnchorY, hitOf, S_J } from './scale';
+import { FSCALE_DEFAULT, FIGURE_WIDTH_PER_HEIGHT, MATTRESS, fscaleFrom, scaleFor, DASH_STOP, EYE_FIG, FIGURE_R, FRIEND_H_J, FRIEND_H_U, HERO_H_U, KEEP_OFF, MIN_FEET_J, MOON_DROP, MOON_SINK_J, anchorGap, friendY, headAnchorY, hitOf, S_J } from './scale';
 
 describe('Moon friend size numbers come from the kit constants', () => {
   it('the figure is 1.276x a Jupiter friend, and 0.81 figure units tall at the Jupiter scale', () => {
@@ -39,4 +39,17 @@ describe('Moon friend size numbers come from the kit constants', () => {
     expect(anchorGap(2.2, 2.2)).toBeGreaterThan(anchorGap(0.8, 0.8));
   });
   it('the eye is in the middle of the face', () => { expect(EYE_FIG).toBeGreaterThan(MOON_FLOAT.neck); expect(EYE_FIG).toBeLessThan(MOON_FRIEND.headTop); });
+  it('fscale 1 is exactly the constants; every size number scales together', () => {
+    const a = scaleFor(1), b = scaleFor(1.6);
+    expect(a.S_J).toBe(S_J); expect(a.DASH_STOP).toBeCloseTo(DASH_STOP, 9); expect(a.KEEP_OFF).toBeCloseTo(KEEP_OFF, 9); expect(a.MOON_SINK_J).toBeCloseTo(MOON_SINK_J, 9); expect(a.friendY(1.6, 0.3, 0.5)).toBeCloseTo(friendY(1.6, 0.3, 0.5), 9);
+    for (const k of ['S_J', 'S_U', 'FRIEND_H_J', 'FIGURE_R', 'MOON_SINK_J', 'HERO_FLOAT_J', 'HERO_H_U'] as const) expect(b[k] / a[k]).toBeCloseTo(1.6, 6);
+    expect(b.DASH_STOP).toBeGreaterThan(a.DASH_STOP); expect(b.anchorGap(1, 1)).toBeGreaterThan(a.anchorGap(1, 1));
+    expect(b.hitOf(0, b.S_J).r / a.hitOf(0, a.S_J).r).toBeCloseTo(1.6, 6);
+  });
+  it('?fscale parses 0.5..3, default 2.4', () => { expect(fscaleFrom(null)).toBe(FSCALE_DEFAULT); expect(fscaleFrom('1.6')).toBe(1.6); expect(fscaleFrom('1')).toBe(1); expect(fscaleFrom('x')).toBe(FSCALE_DEFAULT); expect(fscaleFrom('9')).toBe(FSCALE_DEFAULT); });
+  it('the default scale: a lying figure is 55-65% of the sofa B mattress length and under half its width', () => {
+    const sc = scaleFor(FSCALE_DEFAULT);
+    expect(sc.FRIEND_H_U / MATTRESS.length).toBeGreaterThanOrEqual(0.55); expect(sc.FRIEND_H_U / MATTRESS.length).toBeLessThanOrEqual(0.65);
+    expect((sc.FRIEND_H_U * FIGURE_WIDTH_PER_HEIGHT) / MATTRESS.width).toBeLessThanOrEqual(0.5);
+  });
 });
