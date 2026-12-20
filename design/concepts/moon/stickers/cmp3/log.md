@@ -1,0 +1,5 @@
+- 2026-12-20T10:03:12 v2 stage probe, model runware:400@6, 512x768, cap ¥1, friends e03, head-crop ref true, key present
+- 2026-12-20T10:03:18 e03-neutral-c.runware_400_6_crop: ok try 1 ¥0.161 5.3 s robe 14->2
+- 2026-12-20T10:03:22 e03-laugh-c.runware_400_6_crop: ok try 1 ¥0.161 4.3 s robe 12->1
+- 2026-12-20T10:03:26 e03-surprised-c.runware_400_6_crop: ok try 1 ¥0.161 3.7 s robe 18->3
+- 2026-12-20T10:03:26 done: ¥0.48 for 3 pictures; tries 3, rejects 0, errors 0, no-flap 0
