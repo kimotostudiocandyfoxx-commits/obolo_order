@@ -5,6 +5,7 @@ import { appearScale } from '@/components/meadow/plazaFx';
 import { AHEAD, CAM_J, FIG, FR_IN, FR_OUT, HERO_H, RISE_RATE, U, aspectFov } from './feel';
 import { DOME } from './params';
 import { BAND_D, RIM, placeFriend } from './placement';
+import { FIGURE_R, anchorGap } from './scale';
 
 describe('the Moon plaza uses the Jupiter numbers', () => {
   it('shared constants are the Jupiter code itself', () => {
@@ -22,7 +23,7 @@ describe('the Moon plaza uses the Jupiter numbers', () => {
 
 describe('friend placement (Jupiter addFriend rules, outside the dome)', () => {
   const DOME_J = DOME.r * HERO_H;
-  const place = (band: 'near' | 'mid' | 'far', n: number) => { const taken: { ax: number; az: number }[] = []; return Array.from({ length: n }, (_, i) => { const f = placeFriend(i + 1, `${band}${i}`, band, taken, DOME_J); taken.push(f); return f; }); };
+  const place = (band: 'near' | 'mid' | 'far', n: number) => { const taken: { ax: number; az: number; rad: number }[] = []; return Array.from({ length: n }, (_, i) => { const f = placeFriend(i + 1, `${band}${i}`, band, taken, DOME_J); taken.push(f); return f; }); };
   it('no friend circle ever touches the glass dome', () => {
     for (const band of ['near', 'mid', 'far'] as const) for (const f of place(band, 20)) expect(Math.hypot(f.ax, f.az) - f.rad).toBeGreaterThan(DOME_J);
   });
@@ -37,6 +38,13 @@ describe('friend placement (Jupiter addFriend rules, outside the dome)', () => {
   });
   it('near friends are on the player-start side (south, +z) like the My Tree crowd, mostly', () => {
     const l = place('near', 40); expect(l.filter((f) => f.az > 0).length).toBeGreaterThanOrEqual(l.length * 0.5);
+  });
+  it('bigger Moon figures: friends keep their orbits and bodies apart (anchorGap), and the dome clearance includes the body', () => {
+    const taken: { ax: number; az: number; rad: number }[] = [];
+    const all = Array.from({ length: 12 }, (_, i) => { const f = placeFriend(i + 1, `m${i}`, i < 4 ? 'near' : i < 8 ? 'mid' : 'far', taken, DOME_J); taken.push(f); return f; });
+    for (let i = 0; i < all.length; i++) for (let j = 0; j < i; j++) expect(Math.hypot(all[i].ax - all[j].ax, all[i].az - all[j].az)).toBeGreaterThanOrEqual(anchorGap(all[i].rad, all[j].rad) - 1e-6);
+    for (const f of all) expect(Math.hypot(f.ax, f.az) - f.rad - FIGURE_R).toBeGreaterThan(DOME_J);
+    expect(anchorGap(0.8, 0.8)).toBeGreaterThanOrEqual(3.2);
   });
   it('is deterministic per friend', () => { expect(placeFriend(1, 'a', 'near', [], DOME_J)).toEqual(placeFriend(1, 'a', 'near', [], DOME_J)); });
 });

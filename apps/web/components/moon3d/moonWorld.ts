@@ -18,6 +18,8 @@ import { createGlassDome, type GlassDome } from './glassDome';
 import { dabTex, earthTex, rng, skyTex, toonMat } from './paint';
 import { buildSofa, buildSofaGlb, type SofaBuild } from './SofaModel';
 import { setObstacles } from '@/lib/moon3d/walk';
+import { DASH_STOP, FRIEND_H_J, KEEP_OFF, MOON_SINK_J, S_J, friendY, headAnchorY, hitOf } from '@/lib/moon3d/scale';
+import { MOON_FRIEND } from '@/lib/trip3d/moonFriendKits';
 import { BEND, bend, bendY } from '@/components/meadow/look';
 import { createGround, type Ground } from './ground';
 import type { CraterMode, FloorId } from '@/lib/moon3d/groundOpts';
@@ -28,7 +30,7 @@ import type { CraterMode, FloorId } from '@/lib/moon3d/groundOpts';
  * Flat toon look, no glow / bloom. All GPU objects are built (and shaders compiled) once at start; transitions allocate nothing.
  */
 /** x, y: the head top (badge / bubble anchor); cx, cy: the figure centre (the hit-test point); px: the figure's height on screen */
-export type Proj = { id: string; x: number; y: number; cx: number; cy: number; vis: boolean; px: number };
+export type Proj = { id: string; x: number; y: number; cx: number; cy: number; vis: boolean; px: number; /** the tap circle's radius on screen, px */ r?: number };
 export type WorldOpts = {
   canvas: HTMLCanvasElement;
   light: boolean;
@@ -168,11 +170,12 @@ export function createMoonWorld(o: WorldOpts) {
 
   // ---- friends: the Jupiter simplified kit, Jupiter's placement / rise / facing rules ----
   const source = effectiveSource(o.friendSource);
-  const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16, (m, key) => bend(m, key));
+  const moonKit = source !== 'jupiterKit';
+  const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16, (m, key) => bend(m, key), source);
   scene.add(kitFriends.group);
   kitFriends.group.frustumCulled = false;
   void kitFriends.ready.then(() => recompile());
-  type FObj = { userId: string; f: Friend; band: string; colour: string; k: number; yaw: number; leaving: boolean; noticed: boolean };
+  type FObj = { userId: string; f: Friend; band: string; colour: string; k: number; yaw: number; leaving: boolean; noticed: boolean; frozen: boolean; w0: number; /** the drawn figure (avatar heights): kit y, scale, tap-circle centre height and radius */ dx: number; dy: number; dz: number; ds: number; dcy: number; dr: number };
   const fobjs = new Map<string, FObj>();
   const byId = new Map<number, FObj>();
   let idSeq = 1;
@@ -181,6 +184,8 @@ export function createMoonWorld(o: WorldOpts) {
   const DOME_J = DOME.r * HERO_H; // the glass dome in Jupiter units: no friend circle may touch it (placement.ts)
   let worldT = 0;
   const faceCam = new Set<string>();
+  /** the friend in a chat now (frozen in place, never hidden) */
+  let chatId: string | null = null;
   /** which friends exist: the ring's pick (lib/moon3d/orbits.ts) in order; new ones get Jupiter-rule anchors, gone ones sink away */
   function setFriends(picks: Picked[], info: { id: string; colour?: string | null }[] = []) {
     const want = new Set(picks.map((x) => x.userId));
@@ -191,7 +196,7 @@ export function createMoonWorld(o: WorldOpts) {
       const fr = placeFriend(idSeq++, pk.userId, pk.band, st.friends, DOME_J);
       st.friends.push(fr);
       const colour = friendColour({ userId: pk.userId, memberColor: info.find((i) => i.id === pk.userId)?.colour ?? null });
-      const ob: FObj = { userId: pk.userId, f: fr, band: pk.band, colour, k: 0, yaw: 0, leaving: false, noticed: false };
+      const ob: FObj = { userId: pk.userId, f: fr, band: pk.band, colour, k: 0, yaw: 0, leaving: false, noticed: false, frozen: false, w0: fr.w, dx: 0, dy: 0, dz: 0, ds: S_J * U, dcy: 0, dr: 0 };
       fobjs.set(pk.userId, ob); byId.set(fr.id, ob);
     }
   }
@@ -283,17 +288,20 @@ export function createMoonWorld(o: WorldOpts) {
   function pick(cx: number, cy: number): Target {
     const rect = o.canvas.getBoundingClientRect();
     const sx = cx - rect.left, sy = cy - rect.top;
-    let best: Target = { kind: 'none' }, bd: number = TAP.pickPx, bdist = Infinity;
+    let best: Target = { kind: 'none' }, bd = 1, bdist = Infinity; // bd = the best score so far (distance / allowed distance, < 1 hits)
     if (ms.phase === 'plaza') {
+      // a Moon figure is picked by its own tap circle (scale.ts hitOf: centre height hitCy, radius hitR, times the drawn scale), at least Jupiter's 46 px
       for (const fo of fobjs.values()) {
         if (fo.leaving || fo.k < 0.5) continue;
-        const p = screenB(fo.f.x * U, fo.f.y * U, fo.f.z * U);
+        const p = screenB(fo.dx, fo.dcy, fo.dz);
         const d = Math.hypot(p.x - sx, p.y - sy);
-        if (p.z < 1 && d < bd) { bd = d; best = { kind: 'friend', id: fo.userId }; bdist = cam.position.distanceTo(v3a.set(fo.f.x * U, fo.f.y * U + bendY(fo.f.x * U, fo.f.z * U), fo.f.z * U)); }
+        const rpx = fo.dr * pxPerUnit(cam.position.distanceTo(v3a.set(fo.dx, fo.dcy + bendY(fo.dx, fo.dz), fo.dz)));
+        const score = d / Math.max(TAP.pickPx, rpx);
+        if (p.z < 1 && score < bd) { bd = score; best = { kind: 'friend', id: fo.userId }; bdist = cam.position.distanceTo(v3a.set(fo.dx, fo.dcy + bendY(fo.dx, fo.dz), fo.dz)); }
       }
       const pb = screen(bati.position.x, 0.5, bati.position.z);
       const db = Math.hypot(pb.x - sx, pb.y - sy);
-      if (pb.z < 1 && db < bd) { bd = db; best = { kind: 'bati' }; bdist = 0; }
+      if (pb.z < 1 && db / TAP.pickPx < bd) { bd = db / TAP.pickPx; best = { kind: 'bati' }; bdist = 0; }
     }
     // the sofa is bent in the shader: hit-test it on the screen (the bed itself and the front of the ring), like Jupiter's projected-box furniture pick
     const hitSofa = (x: number, y: number, z: number, rad: number) => { const p = screenB(x, y, z); return p.z < 1 && Math.hypot(p.x - sx, p.y - sy) < rad * pxPerUnit(cam.position.distanceTo(v3a.set(x, y + bendY(x, z), z))); };
@@ -376,7 +384,36 @@ export function createMoonWorld(o: WorldOpts) {
     // the player: Jupiter's stepMeadow (speed 7.5 units/s, the same acceleration, turning, dash to a tapped friend, solids). While seating, the sit walk drives it.
     const seating = ms.phase !== 'plaza';
     if (seating) { st.vx = st.vz = 0; setInp(false); }
+    // a tapped friend (dash, card up, chat) holds still: its orbit is frozen where it is (angle kept), so the player can stop beside it and the bubble stays put; it goes on circling when let go
+    for (const fo of fobjs.values()) {
+      const f = fo.f;
+      const hold = st.preview === f.id || st.dash?.id === f.id || chatId === fo.userId;
+      if (hold && !fo.frozen) { fo.w0 = f.w; f.ph = st.t * f.w + f.ph; f.w = 0; fo.frozen = true; }
+      else if (!hold && fo.frozen) { f.w = fo.w0; f.ph = f.ph - st.t * f.w; fo.frozen = false; }
+    }
+    const dash0 = st.dash, px0 = st.x, pz0 = st.z;
     stepMeadow(st, inp, dt);
+    // Jupiter's dash stops 1.6 units short of the friend (world.ts, a file this scene must not edit); the Moon figures are bigger, so the stop is re-done here with scale.ts DASH_STOP (same ease, same duration)
+    if (dash0) {
+      const fr = byId.get(dash0.id)?.f;
+      const k = Math.min(1, dash0.t / dash0.dur);
+      if (fr && (st.dash === dash0 || k >= 1)) {
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        const ddx = fr.x - dash0.x0, ddz = fr.z - dash0.z0, len = Math.hypot(ddx, ddz) || 1;
+        const stop = Math.min(DASH_STOP, len * 0.5);
+        st.x = dash0.x0 + ddx * e - (ddx / len) * stop * e;
+        st.z = dash0.z0 + ddz * e - (ddz / len) * stop * e;
+        st.vx = (st.x - px0) / Math.max(dt, 1e-3); st.vz = (st.z - pz0) / Math.max(dt, 1e-3);
+      }
+    }
+    // never walk through a friend: pushed out to KEEP_OFF (the figures hover, but they are solid to the eye)
+    if (ms.phase === 'plaza' && !st.dash) {
+      for (const fo of fobjs.values()) {
+        if (fo.leaving || fo.k < 0.5) continue;
+        const ex = st.x - fo.f.x, ez = st.z - fo.f.z, dist = Math.hypot(ex, ez);
+        if (dist < KEEP_OFF && dist > 1e-4) { st.x = fo.f.x + (ex / dist) * KEEP_OFF; st.z = fo.f.z + (ez / dist) * KEEP_OFF; }
+      }
+    }
     let moving = Math.hypot(st.vx, st.vz) > 0.3;
     if (ms.phase === 'seatedLoading' && sitStage === 'walk') {
       const tgt = path[0];
@@ -459,8 +496,8 @@ export function createMoonWorld(o: WorldOpts) {
     }
     shadow(0, -1.5, 3.7, 3.1);
 
-    // friends: MeadowCanvas.tsx L1484-1531. Inside FR_IN a friend rises in (1 / 2.2 s, from 1.6 units below, appearScale), past FR_OUT it sinks away; it turns to the
-    // player inside NOTICE; its height is f.y + a 0.15 bob - FIG * 0.42 (its centre), size FIG.
+    // friends: MeadowCanvas.tsx L1484-1531. Inside FR_IN a friend rises in (1 / 2.2 s, appearScale), past FR_OUT it sinks away; it turns to the player inside NOTICE.
+    // The Moon figure is taller (lib/moon3d/scale.ts): the rise starts under the ground from MOON_SINK_J, the drawn y puts the figure's middle where Jupiter's friend was.
     proj.length = 0;
     kitList.length = 0;
     for (const fo of [...fobjs.values()]) {
@@ -483,16 +520,22 @@ export function createMoonWorld(o: WorldOpts) {
       while (dd > Math.PI) dd -= Math.PI * 2;
       while (dd < -Math.PI) dd += Math.PI * 2;
       fo.yaw += dd * Math.min(1, dt * (picked ? 14 : 5));
-      const yJ = f.y + Math.sin(st.t * BOB_RATE + f.ph) * BOB - FIG * FIG_DROP - (1 - kIn) * (1 - kIn) * SINK_Y;
+      const yJ = friendY(f.y, Math.sin(st.t * BOB_RATE + f.ph), kIn);
       const x = f.x * U, y = yJ * U, z = f.z * U;
+      fo.dx = x; fo.dy = y; fo.dz = z; fo.ds = sF;
+      const hit = hitOf(y, sF);
+      fo.dcy = hit.cy; fo.dr = hit.r;
       const i = kitList.length;
       const e = kitPool[i] ?? (kitPool[i] = { x: 0, y: 0, z: 0, face: 0, s: 1, accent: '', userId: '', id: 0, d: 0, flap: 5, ph: 0 });
-      e.x = x; e.y = y; e.z = z; e.face = fo.yaw; e.s = Math.max(0.001, sF); e.accent = fo.colour; e.userId = fo.userId; e.id = f.id; e.d = d; e.flap = 5 + Math.abs(f.w) * f.rad * 4 + (target ? 2 : 0); e.ph = f.ph; // MeadowCanvas.tsx L1522
+      e.x = x; e.y = y; e.z = z; e.face = fo.yaw; e.s = Math.max(0.001, sF); e.accent = fo.colour; e.userId = fo.userId; e.id = f.id; e.d = d; e.ph = f.ph;
+      const flap = 5 + Math.abs(f.w) * f.rad * 4 + (target ? 2 : 0); // MeadowCanvas.tsx L1522
+      e.flap = moonKit ? flap / 6 : flap; // the Moon kit's own rate is about 1 (its drift is slow: lib/trip3d/moonFriendKits.ts)
       kitList.push(e);
-      shadow(x, z, 0.5 * sF * (1 - Math.min(0.5, y * 0.4)) * Math.min(1, kIn * 1.5));
-      const head = screenB(x, y + sF * 0.95, z);
-      const ctr = screenB(f.x * U, f.y * U, f.z * U);
-      proj.push({ id: fo.userId, x: head.x, y: head.y, cx: ctr.x, cy: ctr.y, vis: head.z < 1 && ms.phase === 'plaza' && kIn > 0.6, px: sF * pxPerUnit(cam.position.distanceTo(v3a.set(x, y + bendY(x, z), z))) });
+      shadow(x, z, 0.42 * sF * (1 - Math.min(0.5, y * 0.4)) * Math.min(1, kIn * 1.5) * (moonKit ? 1 : 1.2));
+      const head = screenB(x, headAnchorY(y, sF), z);
+      const ctr = screenB(x, hit.cy, z);
+      const pxu = pxPerUnit(cam.position.distanceTo(v3a.set(x, y + bendY(x, z), z)));
+      proj.push({ id: fo.userId, x: head.x, y: head.y, cx: ctr.x, cy: ctr.y, vis: head.z < 1 && ms.phase === 'plaza' && kIn > 0.6, px: MOON_FRIEND.height * sF * pxu, r: hit.r * pxu });
     }
     kitList.sort((p, q) => (p.d ?? 0) - (q.d ?? 0));
     kitFriends.update(kitList, st.t, cam);
@@ -533,6 +576,8 @@ export function createMoonWorld(o: WorldOpts) {
     friendSource: source,
     stats: () => ({ draws: lastCalls, tris: lastTris, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, budget: BUDGET, dome: dome.stats }),
     seatApproach: () => seats[0].approach,
+    /** test / debug: every friend's place (Jupiter units), rise and drawn scale */
+    friendsInfo: () => [...fobjs.values()].map((f) => ({ id: f.userId, x: f.f.x, z: f.f.z, k: f.k, s: f.ds, yaw: f.yaw, frozen: f.frozen })),
     projOf: (id: string) => proj.find((p) => p.id === id) ?? null,
     /** test hook: put the player somewhere (avatar heights) */
     teleport: (x: number, z: number) => { st.x = x / U; st.z = z / U; st.vx = st.vz = 0; focus.set(st.x, 0, st.z - AHEAD); },

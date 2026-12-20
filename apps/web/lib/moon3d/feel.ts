@@ -27,6 +27,8 @@ export const RISE_RATE = 2.2, SINK_Y = 1.6, BOB = 0.15, FIG_DROP = 0.42, BOB_RAT
 export const NOTICE = 11, NOTICE_OUT = 13;
 /** MeadowCanvas.tsx L850: how many of the nearest friends wear the real 3D head */
 export const FULL_HEADS = 1;
+/** the Moon friend is bigger (1.276x) so two of the nearest wear the real head (the chat friend is always one of them) */
+export const FULL_HEADS_MOON = 2;
 /** the friends' draw radius: Jupiter's PlanetConfig.friendRadius (14), hysteresis +3 (MeadowCanvas.tsx L852) */
 export const FR_IN: number = PLANETS.jupiter.friendRadius ?? PLAZA_FRIEND_R;
 export const FR_OUT = FR_IN + 3;

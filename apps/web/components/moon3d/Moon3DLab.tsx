@@ -19,7 +19,7 @@ import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
 /**
  * /lab/moon3d: My Moon as a 3D plaza (first version, dummy data only, not wired to the core).
  * Queries: ?data=mock (default)  ?light=1|0  ?sofa=placeholder  ?dome=1 (dome up from the start)  ?nav=0 (no travel; the My~ gates are not in this version)
- *          ?friends=jupiter (default) | moon (falls back to jupiter until the Moon kit exists) | standin
+ *          ?friends=moon (default: the Moon friend, 1.276x a Jupiter friend) | jupiter | standin (the Moon kit's coded body)
  *          ?sofa=a|b (default b = final; placeholder = the lathe crescent)  ?floor=1..5|4|4a..4f (default 4, the quilt)  ?crater=a|b|c|none (default none)
  *          ?move=walk (default) | float (low-gravity drift)  ?avatar=standin (player only)  ?member=<id>  ?stream=N  ?debug=1
  */

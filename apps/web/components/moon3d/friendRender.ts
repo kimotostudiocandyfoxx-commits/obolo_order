@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { createFriendKits, loadHead, type KitDraw } from '@/lib/trip3d/friendKits';
+import { createMoonFriendKits } from '@/lib/trip3d/moonFriendKits';
+import type { FriendSource } from '@/lib/moon3d/friendSource';
 import { KIT_MEMBERS, whoOf } from '@/lib/moon3d/friendSource';
 import { toonRamp } from './paint';
-import { FULL_HEADS } from '@/lib/moon3d/feel';
+import { FULL_HEADS, FULL_HEADS_MOON } from '@/lib/moon3d/feel';
 
 /**
  * The Jupiter simplified friend model for the Moon plaza (friendKits.ts, the same module the Jupiter plaza uses): per kit instanced bodies (1 body draw
@@ -20,15 +22,17 @@ export type KitFriends = {
   dispose: () => void;
 };
 
-export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16, decorate: <M extends THREE.Material>(m: M, key: string) => M = (m) => m): KitFriends {
+export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16, decorate: <M extends THREE.Material>(m: M, key: string) => M = (m) => m, source: FriendSource = 'jupiterKit'): KitFriends {
   const disposables: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T) => { disposables.push(x); return x; };
   const CELL = 256, ROWS = 4;
   const atlas = keep(new THREE.WebGLRenderTarget(CELL * 4, CELL * ROWS, { samples: 4, colorSpace: THREE.SRGBColorSpace }));
-  const kits = createFriendKits({
-    keep, max, cardTex: atlas.texture, headCell: (who) => 8 + (who % KIT_MEMBERS.length), gradientMap: toonRamp(), decorate,
-    headScale: 0.5, headMode: 'full', fullHeads: FULL_HEADS, form: 'winged', // fullIn / fullOut: the kit's defaults (8 / 9.5 units), as on Jupiter
-  });
+  const o = {
+    keep, max, cardTex: atlas.texture, headCell: (who: number) => 8 + (who % KIT_MEMBERS.length), gradientMap: toonRamp(), decorate,
+    headScale: 0.5, headMode: 'full' as const, fullHeads: source === 'jupiterKit' ? FULL_HEADS : FULL_HEADS_MOON, form: 'winged' as const, // fullIn / fullOut: the kit's defaults (8 / 9.5 units), as on Jupiter
+  };
+  // the Moon friend (lib/trip3d/moonFriendKits.ts) takes Jupiter's options and head code as they are; 'standin' = its coded body (what draws before the modelled one has loaded)
+  const kits = source === 'jupiterKit' ? createFriendKits(o) : createMoonFriendKits({ ...o, body: source === 'standin' ? 'coded' : 'glb' });
   const bakeScene = new THREE.Scene();
   bakeScene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#bfe0a0'), 1.55));
   const sun = new THREE.DirectionalLight(new THREE.Color('#fff1dc'), 1.65);
@@ -68,13 +72,14 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16,
     for (let i = 0; i < KIT_MEMBERS.length; i++) { const h = kits.headMesh(i); if (h) bakeCell(8 + i, h); }
     renderer.setClearColor(clearColor, ca);
   })().catch((e) => console.warn('moon3d: Jupiter friend kit heads failed', e));
+  const FH = source === 'jupiterKit' ? FULL_HEADS : FULL_HEADS_MOON;
   const draws: KitDraw[] = [];
   return {
     group: kits.group,
     ready,
     update(list, t, cam) {
       draws.length = 0;
-      list.forEach((f, i) => draws.push({ x: f.x, y: f.y, z: f.z, face: f.face, s: f.s, who: whoOf(f.userId), kit: 'sit', accent: f.accent, flap: f.flap, ph: f.ph, head: i < FULL_HEADS ? 'full' : 'card', id: f.id, d: f.d }));
+      list.forEach((f, i) => draws.push({ x: f.x, y: f.y, z: f.z, face: f.face, s: f.s, who: whoOf(f.userId), kit: 'sit', accent: f.accent, flap: f.flap, ph: f.ph, head: i < FH ? 'full' : 'card', id: f.id, d: f.d }));
       kits.update(draws, t, cam);
     },
     tris: () => kits.tris(),
