@@ -6,14 +6,19 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, loadPushed, pushCategory, savePushed, unpushCategory, MAX_PUSHED, type PushedTree } from '@/lib/trip3d/categoryTrees';
 import { mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
 import { InkWipe } from '@/components/trip3d/InkWipe';
+import { WindowHandoff } from '@/components/transition/WindowHandoff';
+import { exitFxOf } from '@/components/transition/exitFx';
 import { DIVE_PALETTES as DOOR_PALETTES, DoorDive, diveReady, diveSlow as doorSlow, diveTiming, enterFxOf, type DiveDir } from '@/components/transition/DoorDive';
 /** ?enterfx=dive (default: the door dive) | wipe (the old scene wipe) */
 const ENTERFX = typeof window === 'undefined' ? 'dive' : enterFxOf(window.location.search);
+const EXITFX = typeof window === 'undefined' ? 'new' : exitFxOf(window.location.search);
 import { BASE_LOOK, CZ, RX, RZ, TREE_ACCENTS, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, steps, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
 import { syncKept } from '@/lib/sky/kept';
 import { MeadowCutin } from './cutin/MeadowCutin';
 import { useUiScale } from '@/lib/meadow/useUiScale';
+import { useGekioshi } from './useGekioshi';
+import { inBluena, loadInbox } from '@/lib/gekioshi/inbox';
 import { MeadowFocus } from './cutin/MeadowFocus';
 import { useKeySteer } from '@/lib/input/parity';
 import { MeadowHint } from './MeadowHint';
@@ -197,8 +202,17 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
   const diveFocus = useRef<{ x: number; y: number } | null>(null);
   const diveReadyRef = useRef<(() => boolean) | undefined>(undefined);
   const pullOut = useRef<number | 'home' | null>(null);
-  const goInside = (v: boolean, door?: number | 'home' | 'window') => {
+  // the window exit (?exitfx=new): the daylight hand-off with paper strokes at the edges; the plaza camera starts up at the crown
+  const [handRun, setHandRun] = useState(0);
+  const pullCrown = useRef<number | 'home' | null>(null);
+  const goInside = (v: boolean, door?: number | 'home' | 'window', crownOf?: number | 'home') => {
     wantInside.current = v;
+    if (!v && door === 'window' && EXITFX === 'new') {
+      // (a lab start straight inside a tree has no door on record: the daylight hand-off alone)
+      if (crownOf != null && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) pullCrown.current = crownOf;
+      diveReadyRef.current = diveReady('out', rendererOf('meadow'), (since) => sceneReady('meadow', since));
+      return void setHandRun((r) => r + 1);
+    }
     const dive = ENTERFX === 'dive' && door != null && door !== 'window';
     if (!dive) return void setWipeRun((r) => r + 1);
     diveDir.current = v ? 'in' : 'out';
@@ -234,6 +248,8 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
   const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
   useKeySteer(inp, !inside && !seated && !diving); // arrows / WASD steer the hero (input parity)
   const view = useRef<MeadowView | null>(null);
+  // 激推しモード (design/spec/gekioshi.md; lab ?gekioshi=1, default off): the long press on the hero, the run, the sorting on the sofa
+  const geki = useGekioshi({ enabled: !visiting, st, view, busy: inside || seated, sit, clearSeat: () => setSeatAt(null), uiK });
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '', preview: null as null | { id: number; work: number } });
   const prepRef = useRef(onPrepare);
   prepRef.current = onPrepare;
@@ -287,13 +303,13 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
       if (!interiorOld) {
         const dh = Math.hypot(st.x, st.z);
         if (dh > 6 * homeK()) doorArmed.current = true;
-        else if (doorArmed.current && !wantInside.current && dh < 3.8 * homeK() && st.z > 2.4 * homeK() && Math.abs(st.x) < 1.6 * Math.max(0.6, homeK()) && inp.current.hold && inp.current.dz < -0.3) (doorArmed.current = false), goInside(true, 'home');
+        else if (doorArmed.current && !wantInside.current && !geki.active() && dh < 3.8 * homeK() && st.z > 2.4 * homeK() && Math.abs(st.x) < 1.6 * Math.max(0.6, homeK()) && inp.current.hold && inp.current.dz < -0.3) (doorArmed.current = false), goInside(true, 'home');
       }
       // ... or holding the finger outward at the rim anywhere for a moment
       // with the sky exploration on, keeps go into the trip-wide Bluena list (the count is the same at home and on the islands)
       // (nothing to update while the gallery / Showtime covers the meadow; and only re-render when a shown value changed: this ran 4x/s with a fresh object each time)
       if (wantInside.current || wantSeat.current) return;
-      const next = { n: leave.current ? syncKept(`home-${keptScene}`, st.collected) : st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: debug && s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' };
+      const next = { n: leave.current ? syncKept(`home-${keptScene}`, st.collected) : st.collected.length + (geki.on ? loadInbox().filter(inBluena).length : 0), atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: debug && s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' };
       setHud((p) => (p.n === next.n && p.atGate === next.atGate && p.stats === next.stats && p.preview?.id === next.preview?.id && p.preview?.work === next.preview?.work ? p : next));
       // the little round map
       // the round map: the small one in the HUD, and the big one when it is open (〔ちず〕); sizes scale with the canvas (u)
@@ -357,7 +373,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
   }, [st]);
 
   // touch: hold = move toward the finger (screen direction = world direction: the camera never turns); a short tap = pick
-  const down = useRef<{ x: number; y: number; t: number; /** the input's own time (event.timeStamp): a busy frame must not turn a tap into a hold */ ts: number; id: number; steered?: boolean; at?: { kind: string; uid?: number } | null } | null>(null);
+  const down = useRef<{ x: number; y: number; t: number; /** the input's own time (event.timeStamp): a busy frame must not turn a tap into a hold */ ts: number; id: number; steered?: boolean; /** 激推しモード: the press began on the hero */ onHero?: boolean; at?: { kind: string; uid?: number } | null } | null>(null);
   const steer = (x: number, y: number) => {
     const a = view.current?.anchor() ?? { x: window.innerWidth / 2, y: window.innerHeight * 0.62 };
     const dx = x - a.x, dy = y - a.y, l = Math.hypot(dx, dy);
@@ -371,18 +387,22 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
     if (down.current && down.current.id !== e.pointerId) return;
     // what the finger went down on (the sofa / a seat sit only when the press both starts and ends on it)
     const at = view.current?.pick(e.clientX, e.clientY);
-    down.current = { x: e.clientX, y: e.clientY, t: performance.now(), ts: e.timeStamp, id: e.pointerId, at: at && (at.kind === 'sofa' || at.kind === 'seat') ? at : null };
+    // (激推しモード: a press that starts ON the hero is the strain; the hero stands still until the finger travels)
+    const onHero = !at && geki.pressDown(e.clientX, e.clientY);
+    down.current = { x: e.clientX, y: e.clientY, t: performance.now(), ts: e.timeStamp, id: e.pointerId, onHero, at: at && (at.kind === 'sofa' || at.kind === 'seat') ? at : null };
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
   };
   const onMove = (e: React.PointerEvent) => {
     const d = down.current;
     if (!d || d.id !== e.pointerId) return;
     // a finger that travelled is steering: its release is never a tap on the furniture, even back where it began
-    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) d.steered = true;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) (d.steered = true), geki.pressEnd();
+    if (d.onHero && !d.steered) return;
     if (performance.now() - d.t > 140 || d.steered) steer(e.clientX, e.clientY);
   };
   // collecting rule: tap = fly there and see the work; tap the same one again (or double-tap) = keep it in Bluena
   const tapFriend = (id: number) => {
+    if (geki.active()) return; // 激推しモード: friends are pulled in by the hero, not tapped
     const now = performance.now();
     const dbl = lastTap.current?.id === id && now - lastTap.current.t < 450;
     lastTap.current = { id, t: now };
@@ -419,9 +439,11 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
     const d = down.current;
     if (d && d.id !== e.pointerId) return;
     down.current = null;
+    geki.pressEnd();
     inp.current = { hold: false, dx: 0, dz: 0, amt: 0 };
     // a cancelled touch (the browser took it over) releases the hold but is never a tap
     if (!d || e.type === 'pointercancel') return;
+    if (geki.active()) return; // (a run: no taps on trees, doors, the sofa or friends)
     if (e.timeStamp - d.ts < 260 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) {
       const p = view.current?.pick(e.clientX, e.clientY);
       if (p?.kind === 'friend') tapFriend(p.id);
@@ -440,7 +462,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
     // hold without moving the finger still moves (toward where it rests)
     const id = window.setInterval(() => {
       const d = down.current;
-      if (d && performance.now() - d.t > 140 && !inp.current.hold) steer(d.x, d.y);
+      if (d && !(d.onHero && !d.steered) && performance.now() - d.t > 140 && !inp.current.hold) steer(d.x, d.y);
     }, 60);
     return () => window.clearInterval(id);
   }, []);
@@ -672,7 +694,8 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
   return (
     <div data-plaza={vs.at ?? 'me'} data-guest={visiting ? '1' : undefined} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
-      {!inside && !seated && <MeadowCanvas key={run} arrive={arriveIn && run === 0} paused={hold} onSoarStart={onPrepare} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * doorSlow()); pullOut.current = null; } if (escortActive()) (v.setHero?.(false), setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) })); }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {!inside && !seated && <MeadowCanvas key={run} arrive={arriveIn && run === 0} paused={hold} onSoarStart={onPrepare} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} geki={geki.runtime ?? undefined} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * doorSlow()); pullOut.current = null; } if (pullCrown.current != null) v.dive?.(pullCrown.current, 'out', 1500 * doorSlow(), 'crown'); /* (kept until the hand-off ends: a remount gets it too) */ if (escortActive()) (v.setHero?.(false), setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) })); }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {geki.overlay}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
@@ -729,12 +752,14 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
       {!inside && !seated && tapMode !== 'off' && <MeadowFocus view={view} />}
       <MeadowCutin onActive={setCutOn} />
       {tapMode !== 'off' && <MeadowTapCard st={st} view={view} hidden={cutOn} onPending={setPending} miniOf={miniOf} onVisit={tapMini} />}
-      {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{oshi ? <OshiTreeRoom treeId={oshi.treeId} word={oshi.word} crown={oshi.crown} pushed={pushed.some((x) => x.categoryId === oshi.treeId)} onPush={() => pushTree(oshi.treeId)} member={q.get('member') ?? 'p2'} onExit={(via) => { Object.assign(st, { x: oshi.x, z: oshi.z + 4.5, vx: 0, vz: 0 }); goInside(false, via === 'window' ? 'window' : oshi.uid); }} /> : interiorOld ? <TripGallery title={guest ? `${guest.displayName}の${currentPlanet().home.name}のなか` : `${currentPlanet().home.name}のなか`} works={oldWorks(member)} big={false} bg={galleryBg()} onExit={() => goInside(false)} /> : <InteriorRoom key={guest?.userId ?? 'me'} visitKey={guest ? plazaOwnerKey(guest.userId, guest.worksCount) : null} ownerName={guest?.displayName} member={q.get('member') ?? 'p2'} onExit={(via) => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false, via === 'window' ? 'window' : 'home'); }} />}</div> : null}
+      {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{oshi ? <OshiTreeRoom treeId={oshi.treeId} word={oshi.word} crown={oshi.crown} pushed={pushed.some((x) => x.categoryId === oshi.treeId)} onPush={() => pushTree(oshi.treeId)} member={q.get('member') ?? 'p2'} onExit={(via) => { Object.assign(st, { x: oshi.x, z: oshi.z + 4.5, vx: 0, vz: 0 }); goInside(false, via === 'window' ? 'window' : oshi.uid, oshi.uid); }} /> : interiorOld ? <TripGallery title={guest ? `${guest.displayName}の${currentPlanet().home.name}のなか` : `${currentPlanet().home.name}のなか`} works={oldWorks(member)} big={false} bg={galleryBg()} onExit={() => goInside(false)} /> : <InteriorRoom key={guest?.userId ?? 'me'} visitKey={guest ? plazaOwnerKey(guest.userId, guest.worksCount) : null} ownerName={guest?.displayName} member={q.get('member') ?? 'p2'} onExit={(via) => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false, via === 'window' ? 'window' : 'home', 'home'); }} />}</div> : null}
       <InkWipe run={wipeRun} onCovered={() => (setInside(wantInside.current), !wantInside.current && setOshi(null))} colors={interiorOld ? undefined : WIPE_GOLD} />
+      <WindowHandoff run={handRun} ready={diveReadyRef.current} palette={DOOR_PALETTES[currentPlanet().id] ?? DOOR_PALETTES.jupiter} onCovered={() => (setInside(false), setOshi(null))} onDone={() => (pullCrown.current = null)} />
       <DoorDive run={diveRun} dir={diveDir.current} ready={diveReadyRef.current} focus={() => view.current?.diveAt?.() ?? diveFocus.current} palette={DOOR_PALETTES[currentPlanet().id] ?? DOOR_PALETTES.jupiter} onCovered={() => (view.current?.endDive?.(), setInside(wantInside.current), !wantInside.current && setOshi(null))} />
       {(seated || diving) && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 6, opacity: diving && !diving.revealed ? 0 : 1, pointerEvents: diving && !diving.revealed ? 'none' : undefined }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <Showtime
+            sorting={geki.sorting}
             homeStage={homeStage}
             trees={st.trees}
             pushed={pushed.map((p) => p.categoryId)}
@@ -748,6 +773,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
               Object.assign(st, { x: sp.x + Math.sin(sp.yaw) * (seatAt ? 2.6 : 3.4), z: sp.z + Math.cos(sp.yaw) * (seatAt ? 2.6 : 3.4), vx: 0, vz: 0, face: 0 });
               if (diving) onDiveExit();
               else sit(false);
+              geki.sortingOver();
             }}
             dive={diving?.pose}
             revealed={!diving || diving.revealed}

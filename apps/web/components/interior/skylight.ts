@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { C, canvas, rng, stroke, tex } from './paint';
 import { INK, brushFlow, inkLine } from './paintBrush';
+import { HI_W, LATCH_H, createSkyFx, portholeHi, skyTexHi } from './skylightHi';
 
 /**
  * The oshi room's skylight (the top-floor way out): a round window set in the dome, with two glazed sashes that swing open outward for the
@@ -127,46 +128,68 @@ function skyTex() {
 }
 
 /** `paint` (a planet's room theme, roomTheme.ts) may repaint the texture, given the Jupiter painter (Mercury: a brass porthole onto the sea) */
-export function createSkylight(keep: <T extends { dispose(): void }>(x: T) => T, paint?: (base: () => THREE.Texture) => THREE.Texture) {
+export function createSkylight(keep: <T extends { dispose(): void }>(x: T) => T, paint?: (base: () => THREE.Texture) => THREE.Texture, hi = false) {
   const pos: number[] = [], uv: number[] = [], sash: number[] = [], idx: number[] = [];
-  const quad = (x0: number, x1: number, y0: number, y1: number, z: number, u0: number, u1: number, s: number) => {
+  // the old texture is 1024 wide (cells of 512 / 256 / 256); the new one 1280 (+ the latch cell)
+  const U = hi ? 512 / HI_W : 0.5;
+  const quad = (x0: number, x1: number, y0: number, y1: number, z: number, u0: number, u1: number, s: number, v0 = 0, v1 = 1) => {
     const b = pos.length / 3;
     pos.push(x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z);
-    uv.push(u0, 0, u1, 0, u1, 1, u0, 1);
+    uv.push(u0, v0, u1, v0, u1, v1, u0, v1);
     sash.push(s, s, s, s);
     idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
   };
   const S = SKY_R;
-  quad(-S, S, -S, S, 0, 0, 0.5, 0);
+  quad(-S, S, -S, S, 0, 0, U, 0);
   // the sashes cover the opening (the ring's inside, radius 206/256 of S) just in front of the view
   const r = S * (206 / 256);
-  quad(-S, 0, -S, S, 0.02, 0.5, 0.75, -1);
-  quad(0, S, -S, S, 0.02, 0.75, 1, 1);
+  quad(-S, 0, -S, S, 0.02, U, U * 1.5, -1);
+  quad(0, S, -S, S, 0.02, U * 1.5, U * 2, 1);
+  // new: the turn latch on the meeting line (it turns first, then swings away with the left sash)
+  const latchY = -S * (24 / 256);
+  const latchX = -0.12;
+  if (hi) quad(latchX - LATCH_H, latchX + LATCH_H, latchY - LATCH_H, latchY + LATCH_H, 0.04, U * 2, 1, 2, 0.5, 1);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute('aSash', new THREE.Float32BufferAttribute(sash, 1));
   g.setIndex(idx);
   keep(g);
-  const t = keep(paint ? paint(skyTex) : skyTex());
-  const uOpen = { value: 0 }, uHinge = { value: r };
+  // (Mercury's painter repaints Jupiter's window as a porthole; new: then clean porthole sashes, the clamp dogs and the shell rim)
+  const t = keep(hi ? (paint ? portholeHi(paint(() => skyTexHi(true))) : skyTexHi()) : paint ? paint(skyTex) : skyTex());
+  const uOpen = { value: 0 }, uHinge = { value: r }, uLatch = { value: 0 }, uLatchP = { value: new THREE.Vector2(latchX, latchY) };
   const mat = keep(new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide }));
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uOpen = uOpen;
     sh.uniforms.uHinge = uHinge;
-    sh.vertexShader = 'attribute float aSash;\nuniform float uOpen;\nuniform float uHinge;\n' + sh.vertexShader.replace(
+    sh.uniforms.uLatch = uLatch;
+    sh.uniforms.uLatchP = uLatchP;
+    sh.uniforms.uIn = { value: hi ? 1 : 0 };
+    sh.vertexShader = 'attribute float aSash;\nuniform float uOpen;\nuniform float uHinge;\nuniform float uLatch;\nuniform vec2 uLatchP;\nuniform float uIn;\n' + sh.vertexShader.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
-  if (aSash != 0.0) {
-    // turn round the outer hinge (x = aSash * uHinge) away from the room (-z): open outward
-    float th = uOpen * 1.95;
-    float dx = (transformed.x - aSash * uHinge) * -aSash;
-    transformed.x = aSash * uHinge - aSash * dx * cos(th);
-    transformed.z = transformed.z - dx * sin(th);
+  float sa = aSash;
+  if (sa > 1.5) {
+    // the latch (on the left sash, its lever over the right one's keeper): turns round its own centre, then rides on the left sash
+    vec2 q = transformed.xy - uLatchP;
+    float c = cos(uLatch), s = sin(uLatch);
+    transformed.xy = uLatchP + vec2(c * q.x - s * q.y, s * q.x + c * q.y);
+    sa = -1.0;
+  }
+  if (sa != 0.0) {
+    // turn round the outer hinge (x = sa * uHinge). Old: away from the room (-z), 1.95 rad (they vanish behind the painted view at once);
+    // new (uIn = 1): INTO the room, 1.45 rad, so the swing is seen and the camera passes between the open sashes
+    float th = uOpen * mix(1.95, 1.45, uIn);
+    float dx = (transformed.x - sa * uHinge) * -sa;
+    transformed.x = sa * uHinge - sa * dx * cos(th);
+    transformed.z = transformed.z + mix(-1.0, 1.0, uIn) * dx * sin(th);
   }`,
     );
   };
-  mat.customProgramCacheKey = () => 'skylight';
+  mat.customProgramCacheKey = () => (hi ? 'skylight-hi' : 'skylight');
   const mesh = new THREE.Mesh(g, mat);
-  return { mesh, uOpen, inner: r };
+  // new: the contact shadow, the light shafts and the drifting leaves / petals (one small transparent mesh riding on the window)
+  const fx = hi ? createSkyFx(keep, S, r, !!paint) : null;
+  if (fx) mesh.add(fx.mesh);
+  return { mesh, uOpen, uLatch, inner: r, fx };
 }

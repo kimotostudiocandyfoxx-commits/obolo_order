@@ -47,3 +47,18 @@ export function syncKept(scene: string, ids: readonly (number | string)[]): numb
     return before.length + ids.length;
   }
 }
+
+/** a work thrown away in a sorting step (激推しモード): it leaves the list and the pouch count goes down by one (the one place a keep is undone: it is a NEW sort action, not a cancelled collect) */
+export function dropKept(scene: string, id: number | string): number {
+  const before = loadKept();
+  const key = `${scene}:${id}`;
+  if (!before.includes(key)) return nextTotal(0, before.length, 0);
+  try {
+    const total = Math.max(0, Math.max(Number(localStorage.getItem(TOTAL_KEY) ?? 0), before.length) - 1);
+    localStorage.setItem(KEY, JSON.stringify(before.filter((k) => k !== key)));
+    localStorage.setItem(TOTAL_KEY, String(total));
+    return total;
+  } catch {
+    return Math.max(0, before.length - 1);
+  }
+}

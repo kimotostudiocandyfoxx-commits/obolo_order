@@ -15,11 +15,11 @@ export const EXPRS: Expr[] = ['normal', 'happy', 'wow', 'sleepy', 'effort', 'che
  * user-ref-liked-mercury-venus.png): two small dark dot eyes set wide with one small catch-light, a tiny smile,
  * soft rosy cheeks; every expression keeps those proportions.
  */
-/** mouth 'cat' (the default, owner 12/19): a small cat-like ω; 'catbig' the same about 15 % bigger (to compare); 'smile' the earlier arc;
+/** mouth 'catbig' (the default, owner 12/20): a cat-like ω about 15 % bigger; 'cat' the smaller one (owner 12/19); 'smile' the earlier arc;
  *  'open' a small open smile. ?batimouth=cat|catbig|smile overrides every Bati */
 export type FaceMouth = 'smile' | 'open' | 'cat' | 'catbig';
 const MOUTH_Q = typeof window !== 'undefined' ? (new URLSearchParams(window.location.search).get('batimouth') as FaceMouth | null) : null;
-export function faceCanvas(e: Expr, light = false, mouth0: FaceMouth = 'cat', smileK = 1): HTMLCanvasElement {
+export function faceCanvas(e: Expr, light = false, mouth0: FaceMouth = 'catbig', smileK = 1): HTMLCanvasElement {
   const mouth = MOUTH_Q && mouth0 !== 'open' ? MOUTH_Q : mouth0;
   // drawn at 2x (512 x 320) for crisp eyes at 3/4 angles (client 2026-12-17: "blurry eyes"); same 256 x 160 design space
   const c = document.createElement('canvas'); c.width = 512; c.height = 320;
@@ -57,7 +57,7 @@ export function faceCanvas(e: Expr, light = false, mouth0: FaceMouth = 'cat', sm
 /** one CanvasTexture per expression, shared by every Bati and every form */
 const faceTex = new Map<string, THREE.CanvasTexture>();
 /** light = cream lines for the dark palettes (night): the dot eyes stay readable */
-export function faceTexture(e: Expr, light = false, mouth: FaceMouth = 'cat', smileK = 1) {
+export function faceTexture(e: Expr, light = false, mouth: FaceMouth = 'catbig', smileK = 1) {
   let t = faceTex.get(e + light + mouth + smileK);
   if (!t) { t = new THREE.CanvasTexture(faceCanvas(e, light, mouth, smileK)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; faceTex.set(e + light + mouth + smileK, t); }
   return t;

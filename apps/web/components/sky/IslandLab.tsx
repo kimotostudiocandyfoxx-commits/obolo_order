@@ -21,6 +21,8 @@ import { runEscort, setEscortTarget, visitFxOf } from '@/components/transition/e
 import { VISIT_NEXT_KEY, canVisit, lockedNote, mockPlazaProvider, userIdOfName } from '@/lib/planet/plazas';
 import dynamic from 'next/dynamic';
 import { InkWipe } from '@/components/trip3d/InkWipe';
+import { WindowHandoff } from '@/components/transition/WindowHandoff';
+import { exitFxOf } from '@/components/transition/exitFx';
 import { DIVE_PALETTES, DoorDive, diveReady, diveSlow, diveTiming, enterFxOf, type DiveDir } from '@/components/transition/DoorDive';
 const ENTERFX = typeof window === 'undefined' ? 'dive' : enterFxOf(window.location.search);
 import { DOOR_FRONT, dashToTree } from '@/lib/oshi/approach';
@@ -65,8 +67,16 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member, h
   const diveReadyRef = useRef<(() => boolean) | undefined>(undefined);
   const pullOut = useRef<number | null>(null);
   const diveUid = useRef<number | null>(null);
+  // the window exit (?exitfx=new): the daylight hand-off with edge strokes, the camera coming down from the crown of the tree it left
+  const [handRun, setHandRun] = useState(0);
+  const pullCrown = useRef<number | null>(null);
   const goIn = (v: boolean, door?: number | 'window') => {
     wantIn.current = v;
+    if (!v && door === 'window' && exitFxOf(window.location.search) === 'new') {
+      if (diveUid.current != null && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) pullCrown.current = diveUid.current;
+      diveReadyRef.current = diveReady('out', rendererOf('meadow'), (since) => sceneReady('meadow', since));
+      return void setHandRun((r) => r + 1);
+    }
     if (ENTERFX !== 'dive' || door == null || door === 'window') return void setWipe((w) => w + 1);
     diveDir.current = v ? 'in' : 'out';
     if (v) {
@@ -238,7 +248,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member, h
   };
   return (
     <div style={{ position: 'absolute', inset: 0, touchAction: 'none' }} {...touch} data-island={sc.island.id}>
-      {!inside && !seated && <MeadowCanvas paused={hold} st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current, workOf: islandWorkOf, srcs: sc.srcs }} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * diveSlow()); pullOut.current = null; } }} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
+      {!inside && !seated && <MeadowCanvas paused={hold} st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current, workOf: islandWorkOf, srcs: sc.srcs }} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * diveSlow()); pullOut.current = null; } if (pullCrown.current != null) v.dive?.(pullCrown.current, 'out', 1500 * diveSlow(), 'crown'); /* (kept until the hand-off ends: a remount gets it too) */ }} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
       {!inside && !seated && <MeadowFocus view={view} />}
       <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none', transform: `scale(${hs})`, transformOrigin: '0 0' }}>
         <div data-meadow-pouch style={{ ...round, width: 56, height: 56, position: 'relative' }}>
@@ -293,6 +303,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member, h
         </div>
       )}
       <InkWipe run={wipe} onCovered={() => { setInside(wantIn.current); if (!wantIn.current) (setPanel(null), (returned.current = true)); }} colors={WIPE_GOLD} />
+      <WindowHandoff run={handRun} ready={diveReadyRef.current} palette={DIVE_PALETTES[currentPlanet().id] ?? DIVE_PALETTES.jupiter} onCovered={() => { setInside(false); setPanel(null); returned.current = true; }} onDone={() => (pullCrown.current = null)} />
       <DoorDive run={diveRun} dir={diveDir.current} ready={diveReadyRef.current} focus={() => view.current?.diveAt?.() ?? diveFocus.current} palette={DIVE_PALETTES[currentPlanet().id] ?? DIVE_PALETTES.jupiter} onCovered={() => { view.current?.endDive?.(); setInside(wantIn.current); if (!wantIn.current) (setPanel(null), (returned.current = true)); }} />
       {seated && seatAt && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 31 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>

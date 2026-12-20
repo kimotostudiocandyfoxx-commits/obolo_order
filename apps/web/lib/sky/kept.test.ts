@@ -20,3 +20,16 @@ describe('the trip-wide Bluena list', () => {
     expect(nextTotal(NaN, 3, 1)).toBe(4);
   });
 });
+
+describe('dropKept (a sorting-step discard, 激推しモード)', () => {
+  it('removes one key and lowers the pouch total by one; an unknown key changes nothing', async () => {
+    const store = new Map<string, string>();
+    (globalThis as unknown as { localStorage: Storage }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } as unknown as Storage;
+    const { syncKept, dropKept, loadKept } = await import('./kept');
+    expect(syncKept('geki', ['a', 'b'])).toBe(2);
+    expect(dropKept('geki', 'a')).toBe(1);
+    expect(loadKept()).toEqual(['geki:b']);
+    expect(dropKept('geki', 'zzz')).toBe(1);
+    delete (globalThis as unknown as { localStorage?: Storage }).localStorage;
+  });
+});
