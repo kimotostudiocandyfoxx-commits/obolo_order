@@ -4,8 +4,9 @@ import { useEffect, useId, useRef } from 'react';
 import { nodAt, type LipTrack } from '@/lib/rig/lipsync';
 import { ART, EYE_R, FACE_BOXES } from '@/lib/moonchat/faceBoxes';
 import type { Expr, MarkKind, RenderPlan } from '@/lib/moonchat/adapter';
+import { pickFrame, resolveFrame, stickerUrls, usable, type StickerSet } from '@/lib/moonchat/stickers';
 import { lineTrack, mouthAtTime, CLOSED } from '@/lib/moonchat/mouth';
-import { addPose, BLINK_S, camTarget, idleAt, motionAt, nextBlink, talkAt } from '@/lib/moonchat/motion';
+import { addPose, BLINK_S, camTarget, idleAt, popAt, motionAt, nextBlink, talkAt } from '@/lib/moonchat/motion';
 
 /**
  * The Moon chat's speaker: the flat ~2.7-head chibi (public/lab/chibi2d/<id>.webp, 512x768) moved by code, plus flat overlays drawn in
@@ -24,11 +25,15 @@ export type FlatFigureProps = {
   plan: RenderPlan | null;
   lineKey: string;
   mouth?: boolean;
+  /** expression stickers (closed/open pair per feeling): when given they replace the chibi picture, the lids and the vector mouth; the code only flaps, bobs, pops and adds marks */
+  stickers?: StickerSet | null;
   /** reduced motion / light mode: breathing only, no camera, no overlay motion beyond the face */
   calm?: boolean;
 };
 
 const INK = '#3a2418';
+/** the feeling showing at `t` s into the line (it holds through the words and a moment after) */
+const expr0 = (p: RenderPlan | null, t: number, tr: LipTrack | null): Expr => (p && t >= 0 && t < (tr?.dur ?? 0) + p.exprHold ? p.expr : 'neutral');
 const mix = (hex: string, to: string, k: number) => {
   const a = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const b = [1, 3, 5].map((i) => parseInt(to.slice(i, i + 2), 16));
@@ -41,17 +46,19 @@ function lidPath(expr: Expr, cx: number, cy: number, side: -1 | 1, closed: boole
   const w = 22;
   if (closed) return `M${cx - w} ${cy + 1} Q${cx} ${cy + 9} ${cx + w} ${cy + 1}`;
   switch (expr) {
+    case 'laugh':
     case 'happy': return `M${cx - w} ${cy + 6} Q${cx} ${cy - 13} ${cx + w} ${cy + 6}`;
-    case 'soft': return `M${cx - w} ${cy + 1} Q${cx} ${cy + 9} ${cx + w} ${cy + 1}`;
+    case 'shy': return `M${cx - w} ${cy + 1} Q${cx} ${cy + 9} ${cx + w} ${cy + 1}`;
     case 'sad': return `M${cx - w} ${cy - 3 + (side === -1 ? 5 : -2)} Q${cx} ${cy - 3} ${cx + w} ${cy - 3 + (side === -1 ? -2 : 5)}`;
     case 'angry': return `M${cx - w} ${cy - 3 + (side === -1 ? -6 : 5)} L${cx + w} ${cy - 3 + (side === -1 ? 5 : -6)}`;
     default: return `M${cx - w} ${cy} L${cx + w} ${cy}`;
   }
 }
 /** how much of the eye the lid patch covers by expression: 1 = all (closed arcs), 0.5 = the upper half, 0 = none */
-const COVER: Record<Expr, number> = { neutral: 0, wide: 0, happy: 1, soft: 1, sad: 0.5, angry: 0.5 };
+const COVER: Record<Expr, number> = { neutral: 0, surprised: 0, thinking: 0, happy: 1, laugh: 1, shy: 1, sad: 0.5, angry: 0.5 };
 
-export function FlatFigure({ id, h, plan, lineKey, mouth = true, calm = false }: FlatFigureProps) {
+export function FlatFigure({ id, h, plan, lineKey, mouth = true, calm = false, stickers: given = null }: FlatFigureProps) {
+  const stickers = usable(given) ? given : null;
   const fb = FACE_BOXES[id] ?? FACE_BOXES.e01;
   const uid = useId().replace(/:/g, '');
   const w = (h * ART.w) / ART.h;
@@ -106,7 +113,13 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = true, calm = false }:
       const m = p ? mouthAtTime(L.tr, t, p.hold) : CLOSED;
       let pose = idleAt(now);
       if (p && !calm) pose = addPose(addPose(pose, motionAt(p.motion, t)), talkAt(m.open, L.tr ? nodAt(L.tr, t) : 0));
-      css('body', 'transform', `translate(${(pose.x * h).toFixed(1)}px, ${(pose.y * h).toFixed(1)}px) rotate(${pose.rot.toFixed(4)}rad) scale(${pose.sx.toFixed(4)}, ${pose.sy.toFixed(4)})`);
+      const pop = p && !calm ? popAt(t, stickers ? 0.05 : 0.02) : 1;
+      css('body', 'transform', `translate(${(pose.x * h).toFixed(1)}px, ${(pose.y * h).toFixed(1)}px) rotate(${pose.rot.toFixed(4)}rad) scale(${(pose.sx * pop).toFixed(4)}, ${(pose.sy * pop).toFixed(4)})`);
+      // stickers: the picture for this feeling, closed or open with the lip track
+      if (stickers) {
+        const want = pickFrame(stickers.slots, expr0(p, t, L.tr), m.open);
+        for (const u of stickerUrls(stickers.slots)) css(`st:${u}`, 'display', u === want ? 'block' : 'none');
+      }
       // camera
       const target = p && !calm ? camTarget(p.cam.push, p.cam.slow, t, p.seconds) : 1;
       st.cam += (target - st.cam) * (1 - Math.exp(-dt * (target > st.cam ? 7 : 2.6)));
@@ -117,7 +130,7 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = true, calm = false }:
       if (now >= st.blinkAt && st.blinkEnd < 0) st.blinkEnd = now + BLINK_S;
       const blinking = st.blinkEnd > 0 && now < st.blinkEnd;
       if (st.blinkEnd > 0 && now >= st.blinkEnd) (st.blinkEnd = -1), (st.blinkAt = nextBlink(now, seed));
-      const closed = blinking && expr !== 'happy' && expr !== 'soft';
+      const closed = blinking && COVER[expr] === 0;
       const cover = closed ? 1 : COVER[expr];
       for (const [name, cx, cy, side] of [['L', lx, ly, -1], ['R', rx, ry, 1]] as const) {
         set(`lid${name}`, 'opacity', String(cover > 0 ? 1 : 0));
@@ -147,7 +160,7 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = true, calm = false }:
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [id, h, mouth, calm, lx, ly, rx, ry, mx, my, mw]);
+  }, [id, h, mouth, calm, stickers, lx, ly, rx, ry, mx, my, mw]);
 
   const marks = plan?.marks ?? [];
   const has = (kk: MarkKind) => marks.includes(kk);
@@ -157,9 +170,16 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = true, calm = false }:
       <div ref={r('cam') as never} style={{ position: 'absolute', inset: 0, transformOrigin: `50% ${(eyeY / ART.h) * 100}%`, willChange: 'transform' }}>
         <div ref={r('body') as never} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 98%', willChange: 'transform' }}>
           {marks.includes('lines') && <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width={w} height={h} style={{ position: 'absolute', inset: 0, overflow: 'visible' }} aria-hidden><Burst cx={(lx + rx) / 2} ey={eyeY} /></svg>}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/lab/chibi2d/${id}.webp`} alt="" draggable={false} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
-          <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width={w} height={h} style={{ position: 'absolute', inset: 0, overflow: 'visible' }} aria-hidden>
+          {stickers ? (
+            stickerUrls(stickers.slots).map((u) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={u} ref={r(`st:${u}`) as never} data-sticker src={u} alt="" draggable={false} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: u === resolveFrame(stickers.slots, 'neutral')?.closed ? 'block' : 'none' }} />
+            ))
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/lab/chibi2d/${id}.webp`} alt="" draggable={false} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
+          )}
+          <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width={w} height={h} style={{ position: 'absolute', inset: 0, overflow: 'visible', display: stickers ? 'none' : undefined }} aria-hidden>
             <defs>
               <radialGradient id={skinGrad}>
                 <stop offset="0" stopColor={fb.skin} stopOpacity="1" />

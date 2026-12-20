@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Motion } from './adapter';
-import { camTarget, idleAt, motionAt, nextBlink, REST } from './motion';
+import { popAt, camTarget, idleAt, motionAt, nextBlink, REST } from './motion';
 
 const ALL: Motion[] = ['none', 'nod', 'hop', 'jolt', 'sway', 'shake', 'tremble', 'droop', 'shrink'];
 
@@ -39,5 +39,10 @@ describe('chibi motion', () => {
     expect(camTarget(0.12, false, 4, 2)).toBe(1);
     expect(camTarget(0.07, true, 1, 4)).toBeLessThan(camTarget(0.07, true, 3.5, 4));
     expect(camTarget(0, false, 1, 2)).toBe(1);
+  });
+  it('the pop-zoom bumps and settles', () => {
+    expect(popAt(0.1)).toBeGreaterThan(1.01);
+    expect(popAt(1)).toBeCloseTo(1, 2);
+    expect(popAt(-1)).toBe(1);
   });
 });

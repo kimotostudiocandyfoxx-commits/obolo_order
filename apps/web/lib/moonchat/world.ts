@@ -2,7 +2,7 @@ import { createMockChatWorld } from '@/lib/core/chat/chatMock';
 import type { ChatApi } from '@/lib/core/chat/types';
 import { moodOf, type ChatMood } from '@/lib/talk/chatFx';
 import { FRIEND_IDS } from './faceBoxes';
-import { MOON_LEVEL, metaOf, renderPlan } from './adapter';
+import { metaOf, renderPlan } from './adapter';
 
 /** the lab's dummy world: me + the 12 fictional test friends (each has a 2D chibi), through the same mock the Moon lab uses */
 export const ME = 'me';
@@ -46,4 +46,4 @@ export function replyTo(userText: string): string {
 }
 
 /** the meta a sender's phone attaches (the mood the rules found; a few bytes) */
-export const metaFor = (text: string, speakerId: string) => metaOf(renderPlan({ text, speaker: { id: speakerId }, level: MOON_LEVEL }));
+export const metaFor = (text: string, speakerId: string) => metaOf(renderPlan({ text, speaker: { id: speakerId } }));
