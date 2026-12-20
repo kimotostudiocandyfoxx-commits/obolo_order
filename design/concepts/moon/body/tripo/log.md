@@ -1,1 +1,2 @@
 - 2026-12-20T08:51 [DRY] dry run: wrote body-dry.glb through the save path, no call made
+- 2026-12-20T08:57 body: ok 1698528 bytes, cost $0.3 = ¥46.5 pics=body_hero taskUUID=5df0200c-2e16-4560-9ef2-59d55c6975b1
