@@ -49,7 +49,7 @@ import { Icon, INK, PAPER, ACCENT, PaintedEmpty, Phrased, round, stop, token, us
  */
 const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.name ?? id;
 
-export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }: { sc: IslandScene; ring: RingTree[]; setRing: (r: RingTree[]) => void; onLeave: () => void; onHome: () => void; flash: (s: string) => void; member: string }) {
+export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member, hold = false }: { /** preloaded out of sight (seamless landing): built, a few frames drawn, then held until shown */ hold?: boolean; sc: IslandScene; ring: RingTree[]; setRing: (r: RingTree[]) => void; onLeave: () => void; onHome: () => void; flash: (s: string) => void; member: string }) {
   const st = sc.st;
   const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
   const view = useRef<MeadowView | null>(null);
@@ -267,7 +267,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   };
   return (
     <div style={{ position: 'absolute', inset: 0, touchAction: 'none' }} {...touch} data-island={sc.island.id}>
-      {!inside && !seated && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current, workOf: islandWorkOf, srcs: sc.srcs }} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * diveSlow()); pullOut.current = null; } if (pullCrown.current != null) v.dive?.(pullCrown.current, 'out', 1500 * diveSlow(), 'crown'); /* (kept until the hand-off ends: a remount gets it too) */ }} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
+      {!inside && !seated && <MeadowCanvas paused={hold} st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current, workOf: islandWorkOf, srcs: sc.srcs }} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * diveSlow()); pullOut.current = null; } if (pullCrown.current != null) v.dive?.(pullCrown.current, 'out', 1500 * diveSlow(), 'crown'); /* (kept until the hand-off ends: a remount gets it too) */ }} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
       {!inside && !seated && <MeadowFocus view={view} />}
       <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none', transform: `scale(${hs})`, transformOrigin: '0 0' }}>
         <div data-meadow-pouch style={{ ...round, width: 56, height: 56, position: 'relative' }}>

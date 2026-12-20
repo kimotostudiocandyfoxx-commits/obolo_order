@@ -19,7 +19,7 @@ import { CLOUD_STYLE, bankCard, cloudCard, seaTile } from './skyPaint';
 import { FLAGS, brushCliff, createBrushFx, hullOf, loadPaintTex, type PaintTex } from '@/components/meadow/extras';
 import { createUchiwaSprites } from '@/components/meadow/uchiwaSprites';
 import { paletteOf } from '@/components/meadow/plazaFx';
-import { ISLE_DAB, ISLE_FX_K, RISE_S, SINK_S, islandLife } from '@/lib/sky/rise';
+import { ISLE_DAB, ISLE_FX_K, RISE_LEAD, RISE_S, SINK_S, islandLife } from '@/lib/sky/rise';
 
 /**
  * The sky (sky exploration phase 1; design/spec/sky-explore.md): the player flies high over a painted cloud sea and looks down at the
@@ -59,8 +59,10 @@ const LOOKS: Record<string, { tint: string; shape: [number, number] }> = {
 /** prefers-reduced-motion: a short lift, no island bob, calmer fliers */
 const CALM = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { st: SkyState; inp: React.MutableRefObject<SkyInput>; member: string; intro: boolean; ring: RingTree[]; onView: (v: SkyView) => void; onLanded: (to: string) => void }) {
+export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded, hold = false }: { st: SkyState; inp: React.MutableRefObject<SkyInput>; member: string; intro: boolean; ring: RingTree[]; onView: (v: SkyView) => void; onLanded: (to: string) => void; /** preloaded under the plaza (seamless lift-off): build and draw a few frames (shaders compiled, rider in), then hold still until shown */ hold?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
+  const holdRef = useRef(hold);
+  holdRef.current = hold;
   const landed = useRef(onLanded);
   landed.current = onLanded;
   useEffect(() => {
@@ -91,7 +93,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const disposables: { dispose(): void }[] = [];
     const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
     let gone = false;
-    BEND.uBend.value = QP('skybend', 0.0009);
+    const SKY_BEND = QP('skybend', 0.0009);
+    BEND.uBend.value = SKY_BEND;
 
     scene.add(new THREE.HemisphereLight(new THREE.Color('#e6dcff'), new THREE.Color('#c8c4ec'), 1.25));
     const sun = new THREE.DirectionalLight(new THREE.Color('#fff2cc'), 2.0);
@@ -312,21 +315,16 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     };
 
     // soft altitude shadows on the cloud sea (live islands, the flier)
-    const blobs = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#8f88c8'), transparent: true, opacity: 0.32, depthWrite: false }), 'skybl')), CAP + 1);
+    const blobs = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#ffffff'), transparent: true, opacity: 0.32, depthWrite: false }), 'skybl')), CAP + 2);
+    // per-instance colour: the islands' lilac altitude shadows and the flier's own darker one share this one draw (the explore scene's budget)
+    blobs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array((CAP + 2) * 3), 3);
+    const BLOB_COL = new THREE.Color(SEA ? '#3f8f95' : '#8f88c8'), HERO_SH_COL = new THREE.Color(SEA ? '#1f6f76' : '#2d6a2a');
     blobs.frustumCulled = false;
     blobs.renderOrder = 1;
     // at sea the blobs are the pale shallows round the islands (and the flier's soft shadow on the water)
-    if (SEA) ((blobs.material as THREE.MeshBasicMaterial).color.set('#3f8f95'), ((blobs.material as THREE.MeshBasicMaterial).opacity = 0.22));
+    if (SEA) (blobs.material as THREE.MeshBasicMaterial).opacity = 0.22;
     const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
     scene.add(blobs);
-    // the flier's own shadow: one small draw (its opacity follows the height, so it is not one of the shared blobs)
-    const heroShadowMat = keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color(SEA ? '#2f7f86' : '#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false }), 'skyhs'));
-    const heroShadow = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), heroShadowMat);
-    heroShadow.quaternion.copy(flat);
-    heroShadow.renderOrder = 2;
-    heroShadow.frustumCulled = false;
-    heroShadow.visible = false;
-    scene.add(heroShadow);
 
     // mid-air painted clouds (between the flier and the islands): they slide by below you and give the height its depth (a wrapped set
     // round you); extra ones round the start for the lift-off (you rise up through them)
@@ -391,12 +389,14 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     // what is round you, refreshed a few times a second: the live 3D islands (with hysteresis) and the card-only ones
     let live = new Set<string>();
     /** each drawn island's rise (k 0..1) / sink (out 0..1, -1 = staying): lib/sky/rise.ts */
-    const life = new Map<string, { k: number; out: number; sp: Spot & { v?: FieldIsland['v'] }; fx: boolean }>();
+    const life = new Map<string, { k: number; out: number; leaving: boolean; sp: Spot & { v?: FieldIsland['v'] }; fx: boolean }>();
     let firstRefresh = true;
     const RISE_FX = new URLSearchParams(window.location.search).get('riseFx') !== 'off';
     const ISLE_PAL = paletteOf(currentPlanet().id);
     /** lab ?risesec= slows the rise down for review */
     const RISE_SEC = QP('risesec', RISE_S);
+    /** the strokes lead the island by this much (lib/sky/rise.ts RISE_LEAD; lab ?riseLead=<ms>) */
+    const LEAD = CALM ? 0 : QP('riseLead', RISE_LEAD * 1000) / 1000;
     const lifeOf = (id: string) => islandLife(life.get(id), CALM);
     let liveSpots: (Spot & { v?: FieldIsland['v'] })[] = [];
     // the islands nearest-first for the instance writes (reused every frame) and how many of them keep the ink outline
@@ -418,10 +418,10 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       const now = new Set(liveSpots.map((s) => s.id));
       for (const s of liveSpots) {
         const l = life.get(s.id);
-        if (!l) life.set(s.id, { k: firstRefresh || !RISE_FX || s.id === 'home' ? 1 : 0, out: -1, sp: s, fx: false });
-        else if (l.out >= 0) (l.k = Math.min(l.k, 1 - l.out)), (l.out = -1), (l.sp = s), (l.fx = true);
+        if (!l) life.set(s.id, { k: firstRefresh || !RISE_FX || s.id === 'home' ? 1 : -LEAD / RISE_SEC, out: 0, leaving: false, sp: s, fx: false });
+        else if (l.leaving) (l.k = Math.min(l.k, 1 - Math.max(0, l.out))), (l.leaving = false), (l.sp = s), (l.fx = true);
       }
-      for (const [id, l] of life) if (!now.has(id) && l.out < 0) { if (RISE_FX && id !== 'home') (l.out = 0), (l.fx = false); else life.delete(id); }
+      for (const [id, l] of life) if (!now.has(id) && !l.leaving) { if (RISE_FX && id !== 'home') (l.leaving = true), (l.out = -LEAD / SINK_S), (l.fx = false); else life.delete(id); }
       firstRefresh = false;
       for (const k of [...specs.keys()]) if (!life.has(k) && k !== 'home') specs.delete(k);
     };
@@ -483,8 +483,13 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const PERIOD = 1520;
     const wrap = (v: number, c: number) => c + ((((v - c + PERIOD / 2) % PERIOD) + PERIOD) % PERIOD) - PERIOD / 2;
     refresh(st.x, st.z - 100);
+    let warmed = 0;
     const loop = () => {
       raf = requestAnimationFrame(loop);
+      // preloaded (hold): once the rider is in and a few frames are drawn, stand still (no stepping, no drawing) until it is shown
+      if (holdRef.current && shown && ++warmed > 5) return void (last = performance.now());
+      // (the bend uniform is shared with a plaza / island built alongside: ours, each frame)
+      BEND.uBend.value = SKY_BEND;
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -560,23 +565,23 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       skyOrder.length = 0;
       // rise / sink progress; the leaving ones are drawn too until they are gone
       for (const [id, l] of life) {
-        if (l.out >= 0) {
+        if (l.leaving) {
           l.out += dt / (CALM ? 0.3 : SINK_S);
           if (l.out >= 1) { life.delete(id); specs.delete(id); continue; }
         } else if (l.k < 1) l.k = Math.min(1, l.k + dt / (CALM ? 0.3 : RISE_SEC));
         // the strokes: once at the start of a rise and once per sink; across the island's width (3 of the shared appear / vanish events)
-        if (RISE_FX && !CALM && !l.fx && ((l.out < 0 && l.k < 0.25) || l.out >= 0)) {
+        if (RISE_FX && !CALM && !l.fx && (l.leaving || l.k < 0.25)) {
           l.fx = true;
           const sp = l.sp, K = ISLE_FX_K, c = camRight();
           for (const o of [-0.55, 0, 0.55]) {
             const x = (R(sp.x) + c.x * o * sp.r) / K, z = (RZ(sp.z) + c.z * o * sp.r) / K;
-            if (l.out >= 0) isleFx.vanish(x, (ISLAND_TOP - sp.r * 0.4) / K, z, (sp.r * 0.9 + BIG_H) / K, ISLE_PAL, { rx: c.x, rz: c.z });
+            if (l.leaving) isleFx.vanish(x, (ISLAND_TOP - sp.r * 0.4) / K, z, (sp.r * 0.9 + BIG_H) / K, ISLE_PAL, { rx: c.x, rz: c.z });
             else isleFx.appear(x, (ISLAND_TOP - sp.r * 1.1) / K, z, (sp.r * 1.1 + BIG_H * 1.1) / K, ISLE_PAL, { rx: c.x, rz: c.z });
           }
         }
       }
       for (const sp of liveSpots) skyOrder.push(sp);
-      for (const [id, l] of life) if (l.out >= 0 && id !== 'home') skyOrder.push(l.sp);
+      for (const [id, l] of life) if (l.leaving && id !== 'home') skyOrder.push(l.sp);
       skyOrder.sort(byNear);
       inkN = 0;
       // an island wholly off screen is not drawn (no visual change: it was drawn off screen; a generous sphere at its bent place)
@@ -586,7 +591,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         // the island itself is off screen (the shadow lies elsewhere)
         const lf = lifeOf(sp.id);
         if (lf.s <= 0.001) continue;
-        if (nb < CAP && !SEA) blobs.setMatrixAt(nb++, mm.compose(tmpP.set(R(sp.x) + 6, 0.6, RZ(sp.z) + 8), flat, tmpS.set(sp.r * 2.3 * lf.s, sp.r * 2.1 * lf.s, 1)));
+        if (nb < CAP && !SEA) (blobs.setColorAt(nb, BLOB_COL), blobs.setMatrixAt(nb++, mm.compose(tmpP.set(R(sp.x) + 6, 0.6, RZ(sp.z) + 8), flat, tmpS.set(sp.r * 2.3 * lf.s, sp.r * 2.1 * lf.s, 1))));
         if (ISLE_CULL) {
           isleSph.center.set(R(sp.x), ISLAND_TOP + BIG_H * 0.5, RZ(sp.z));
           const bx = isleSph.center.x - BEND.uFocus.value.x, bz = isleSph.center.z - BEND.uFocus.value.y;
@@ -655,24 +660,25 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         if (m.instanceColor) m.instanceColor.needsUpdate = true;
       }
       // the flier's shadow (owner 12/19: it slid to an odd place on the way down): straight below the hero, on what is really there
-      blobs.count = nb;
       {
+        // (one of the blobs: it fades by shrinking away as the flier rises)
         const sh = heroShadowAt(st.x, st.z, flyY, liveSpots, SEA ? SEA_Y + 0.3 : CLOUD_Y);
-        heroShadow.visible = sh.k > 0.02;
-        if (heroShadow.visible) {
-          heroShadow.position.set(pX, sh.y, pZ);
-          heroShadow.scale.set(sh.size, sh.size * 0.8, 1);
-          heroShadowMat.opacity = 0.42 * sh.k;
+        if (sh.k > 0.02) {
+          const z = sh.size * Math.sqrt(sh.k);
+          blobs.setColorAt(nb, HERO_SH_COL);
+          blobs.setMatrixAt(nb++, mm.compose(tmpP.set(pX, sh.y, pZ), flat, tmpS.set(z, z * 0.8, 1)));
         }
       }
+      blobs.count = nb;
       blobs.instanceMatrix.needsUpdate = true;
+      if (blobs.instanceColor) blobs.instanceColor.needsUpdate = true;
       // the fans: lend a slot of the right kind to each live island (kept while it stays live), the rest hidden
       {
         liveIds.clear();
         for (const sp of liveSpots) liveIds.add(sp.id);
-        for (const [id, l] of life) if (l.out >= 0) liveIds.add(id);
+        for (const [id, l] of life) if (l.leaving) liveIds.add(id);
         for (const sl of slots) if (sl.island && !liveIds.has(sl.island)) (sl.island = null), (sl.t.hidden = true);
-        for (const sp of [...liveSpots, ...[...life.values()].filter((l) => l.out >= 0).map((l) => l.sp)]) {
+        for (const sp of [...liveSpots, ...[...life.values()].filter((l) => l.leaving).map((l) => l.sp)]) {
           if (!sp.identity) continue;
           let sl = slots.find((q) => q.island === sp.id);
           if (!sl) {

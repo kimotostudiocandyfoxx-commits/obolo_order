@@ -38,6 +38,9 @@ import { Compass, FONT, Icon, INK, PAPER, Phrased, round, stop, token, useHoldSt
 type Scene = { kind: 'home'; n: number; arrive?: boolean } | { kind: 'sky'; st: SkyState; intro: boolean } | { kind: 'island'; sc: IslandScene; at: string };
 
 const PLACE_KEY = 'sky-place-v1';
+/** the shown scene's layer, and a scene built out of sight (under the shown one, invisible, untouchable) */
+const LAYER_ON: React.CSSProperties = { position: 'absolute', inset: 0 };
+const LAYER_OFF: React.CSSProperties = { position: 'absolute', inset: 0, visibility: 'hidden', pointerEvents: 'none' };
 
 export function SkyLab() {
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
@@ -107,6 +110,34 @@ export function SkyLab() {
   // (LiftClouds: down the screen as you rise, up it as you come down) while the next scene is built behind them; the landing scene opens
   // with the arrival camera swooping down. ?flyfx=wipe keeps the brush wipes.
   const seamless = q.get('flyfx') !== 'wipe' && !creamWipe;
+  // the next scene, built out of sight while you approach the way out / come down (seamless: no wait under the clouds). One at most; its
+  // WebGL context lives alongside the shown one only for the trip (it draws a few frames to compile, then holds), and it is dropped if
+  // unused (you turned back from the gate).
+  const [pre, setPre] = useState<Scene | null>(null);
+  const preRef = useRef<Scene | null>(null);
+  preRef.current = pre;
+  const sceneKeys = useRef(new WeakMap<Scene, string>());
+  const keyN = useRef(0);
+  const keyOf = (s0: Scene) => {
+    let k = sceneKeys.current.get(s0);
+    if (!k) sceneKeys.current.set(s0, (k = `scene-${++keyN.current}`));
+    return k;
+  };
+  const prepare = (kind: 'sky' | 'home' | 'island', at = 'home') => {
+    if (!seamless) return;
+    const p0 = preRef.current;
+    if (p0 && p0.kind === kind && (kind !== 'island' || (p0.kind === 'island' && p0.at === at))) return;
+    const rk = kind === 'sky' ? 'sky' : 'meadow';
+    waitFor.current = { kind: rk, since: rendererOf(rk) };
+    const s0: Scene = kind === 'sky' ? { kind: 'sky', st: sky0(at), intro: true } : kind === 'home' ? { kind: 'home', n: Date.now(), arrive: true } : { kind: 'island', sc: buildIslandScene(identityOf(at) ?? ISLAND_BY_ID.get('ramen')!), at };
+    preRef.current = s0;
+    setPre(s0);
+  };
+  const promote = (s0: Scene) => {
+    preRef.current = null;
+    setPre(null);
+    setScene(s0);
+  };
   const waitFor = useRef<{ kind: 'sky' | 'meadow'; since: unknown } | null>(null);
   const nextReady = useCallback(() => !waitFor.current || sceneReady(waitFor.current.kind, waitFor.current.since), []);
   const hs = useHudScale();
@@ -121,12 +152,13 @@ export function SkyLab() {
     if (f === f0) return;
     flowRef.current = f;
     setFlow(f);
-    if (f.mode === 'lift') (setLiftRun((n) => n + 1), playSe('transition'));
+    if (f.mode === 'lift') (setLiftRun((n) => n + 1), playSe('transition'), prepareRef.current(f.to === 'home' ? 'home' : 'sky', f.from));
     // the browser's back button: one history entry while away from home, popping it lifts you home
     if (f.mode === 'home' && away.current) (away.current = false), history.state?.sky && history.back();
     if ((f.mode === 'sky' || f.mode === 'island') && !away.current) (away.current = true), history.pushState({ sky: 1 }, '');
   }, []);
   const away = useRef(false);
+  const prepareRef = useRef<(kind: 'sky' | 'home' | 'island', at?: string) => void>(() => undefined);
   // warm the sky and island code a few seconds after the page settles (idle), so the first lift-off does not wait for the download
   useEffect(() => {
     const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
@@ -153,6 +185,13 @@ export function SkyLab() {
   const onLiftCovered = () => {
     const f = flowRef.current;
     if (f.mode !== 'lift') return;
+    // seamless: the next scene was built under the clouds (preload); it is shown as it is (the sky placed at the real exit point)
+    const pr = preRef.current;
+    if (pr && (f.to === 'home' ? pr.kind === 'home' : pr.kind === 'sky')) {
+      if (pr.kind === 'sky') Object.assign(pr.st, sky0(f.from));
+      promote(pr);
+      return;
+    }
     const kind = f.to === 'home' ? 'meadow' : 'sky';
     waitFor.current = { kind, since: rendererOf(kind) };
     if (f.to === 'home') setScene({ kind: 'home', n: Date.now() });
@@ -169,6 +208,13 @@ export function SkyLab() {
   const onWipeCovered = () => {
     const f = flowRef.current;
     if (f.mode !== 'descend') return;
+    const pr = preRef.current;
+    if (pr && (f.to === 'home' ? pr.kind === 'home' : pr.kind === 'island' && pr.at === f.to)) {
+      if (pr.kind === 'island') (markVisited(pr.at), setVisited(loadVisited()));
+      promote(pr);
+      go({ t: 'descendDone' });
+      return;
+    }
     waitFor.current = { kind: 'meadow', since: rendererOf('meadow') };
     setScene(f.to === 'home' ? { kind: 'home', n: Date.now(), arrive: true } : enterIsland(f.to));
     go({ t: 'descendDone' });
@@ -180,6 +226,22 @@ export function SkyLab() {
   const [skyHud, setSkyHud] = useState<{ over: string | null; auto: string | null; edge: boolean; pins: { id: string; x: number; y: number; a: number; on: boolean }[]; nearest: { word: string; dir: string } | null; homeDir: string; stats: string; descending: boolean }>({ over: null, auto: null, edge: false, pins: [], nearest: null, homeDir: '', stats: '', descending: false });
   const [map, setMap] = useState(false);
   const skySt = scene.kind === 'sky' ? scene.st : null;
+  prepareRef.current = prepare;
+  // coming down (the land button, or the home token's autopilot landing): build the place below while the sky dives
+  const descTo = skySt?.descend?.to ?? null;
+  useEffect(() => {
+    if (skyHud.descending && skySt?.descend) prepare(skySt.descend.to === 'home' ? 'home' : 'island', skySt.descend.to);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [skyHud.descending, descTo]);
+  // a scene built for a way out you did not take (you turned back from the gate): dropped after a while
+  useEffect(() => {
+    if (!pre) return;
+    const id = window.setTimeout(() => {
+      const m = flowRef.current.mode;
+      if (preRef.current === pre && m !== 'lift' && m !== 'descend') (preRef.current = null), setPre(null);
+    }, 12000);
+    return () => window.clearTimeout(id);
+  }, [pre]);
   const discoveredIds = useRef(new Set(loadDiscovered().map((d) => d.id)));
   // the wind at altitude while the sky is open; one-time hint the first time
   const [hint, setHint] = useState('');
@@ -189,11 +251,14 @@ export function SkyLab() {
   useEffect(() => {
     if (!onHome) return;
     const w = currentPlanet().world.style === 'reef' ? startSurf() : startBreeze();
-    let song = false;
-    const apply = () => w.level(document.hidden ? 0 : song ? 0.3 : 1);
+    let song = false, edgeK = 0;
+    // the forgiving edge's grace (lib/meadow/edgeGrace.ts): the air rises as you lean out past the rim
+    const apply = () => w.level(document.hidden ? 0 : (song ? 0.3 : 1) * (1 + 2.5 * edgeK));
+    const onEdge = (e: Event) => ((edgeK = (e as CustomEvent<{ k: number }>).detail?.k ?? 0), apply());
     const unsub = onSongPlaying((on) => ((song = on), apply()));
     document.addEventListener('visibilitychange', apply);
-    return () => (w.stop(), unsub(), document.removeEventListener('visibilitychange', apply));
+    window.addEventListener('meadow:edge', onEdge);
+    return () => (w.stop(), unsub(), document.removeEventListener('visibilitychange', apply), window.removeEventListener('meadow:edge', onEdge));
   }, [onHome]);
   useEffect(() => {
     if (!skySt) return;
@@ -271,6 +336,7 @@ export function SkyLab() {
   }, [skySt, hs]);
   const land = (to: string) => {
     if (!skySt || !startDescend(skySt, to)) return;
+    prepare(to === 'home' ? 'home' : 'island', to);
     go({ t: 'land', to });
   };
   const skyTouch = useHoldSteer(skyInp, () => skyView.current?.anchor() ?? { x: window.innerWidth / 2, y: window.innerHeight * 0.7 }, (x, y) => {
@@ -286,11 +352,15 @@ export function SkyLab() {
 
   return (
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: FONT }} data-flow={flow.mode} data-scene={scene.kind}>
-      {scene.kind === 'home' && <MeadowLab key={scene.n} arrive={!!scene.arrive && seamless} onLeave={(dir) => ((exitDir.current = dir), go({ t: 'leaveHome' }))} />}
-      {scene.kind === 'island' && <IslandLab key={scene.at} sc={scene.sc} ring={ring} setRing={setRing} onLeave={() => go({ t: 'leaveIsland' })} onHome={() => go({ t: 'home' })} flash={flash} member={member} />}
-      {scene.kind === 'sky' && (
-        <div style={{ position: 'absolute', inset: 0 }} {...skyTouch}>
-          <SkyCanvas st={scene.st} inp={skyInp} member={member} intro={scene.intro} ring={ring} onView={(v) => (skyView.current = v)} onLanded={onLanded} />
+      {/* the shown scene and (seamless trips) the next one built out of sight: the same keyed layer, so it is shown as it was built */}
+      {[pre, scene].map((s0) => s0 && (
+        <div key={keyOf(s0)} style={s0 === scene ? LAYER_ON : LAYER_OFF} aria-hidden={s0 === scene ? undefined : true}>
+      {s0.kind === 'home' && <MeadowLab key={s0.n} hold={s0 !== scene} arrive={!!s0.arrive && seamless} onPrepare={() => prepare('sky', 'home')} onLeave={(dir) => ((exitDir.current = dir), go({ t: 'leaveHome' }))} />}
+      {s0.kind === 'island' && <IslandLab key={s0.at} hold={s0 !== scene} sc={s0.sc} ring={ring} setRing={setRing} onLeave={() => go({ t: 'leaveIsland' })} onHome={() => go({ t: 'home' })} flash={flash} member={member} />}
+      {s0.kind === 'sky' && (
+        <div style={{ position: 'absolute', inset: 0 }} {...(s0 === scene ? skyTouch : {})}>
+          <SkyCanvas st={s0.st} hold={s0 !== scene} inp={skyInp} member={member} intro={s0.intro} ring={ring} onView={(v) => (skyView.current = v)} onLanded={onLanded} />
+          {s0 === scene && (<>
           {/* top-left: the compass and where the nearest island is */}
           <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'none', transform: `scale(${hs})`, transformOrigin: '0 0' }}>
             {uiVariant() === 'old' ? <Compass /> : <PaperCompass accent={accentOf(member)} />}
@@ -326,8 +396,11 @@ export function SkyLab() {
           {hint && <div onPointerDown={(e) => (e.stopPropagation(), setHint(''))} data-hint style={{ ...token, position: 'absolute', top: `calc(${TOP} + ${66 * hs}px)`, left: '50%', transform: 'translateX(-50%)', fontSize: 13 * hs, padding: '9px 14px', maxWidth: 'calc(100% - 130px)', whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.5, borderRadius: 16, background: '#fffaf0' }}><Phrased text={hint} /></div>}
           {debug && <div style={{ ...token, position: 'absolute', left: 12, right: 70, bottom: 14, fontSize: 11, borderRadius: 10, pointerEvents: 'none' }} data-stats>{skyHud.stats}</div>}
           {map && skySt && <SkyMap me={{ x: skySt.x, z: skySt.z }} speed={speed} discovered={discovered} visited={visited} pushedIslands={pushedIslands} onClose={() => setMap(false)} onFly={(id) => (setMap(false), flyTo(skySt, id), flash(`${word(id)}へ飛ぶよ`))} />}
+          </>)}
         </div>
       )}
+        </div>
+      ))}
       {liftClouds || seamless ? <LiftClouds run={liftRun} onCovered={onLiftCovered} ready={nextReady} onDone={() => go({ t: 'liftDone' })} label={flow.mode === 'lift' && flow.to === 'home' ? homeName : 'そらへ'} /> : <SkyWipe run={liftRun} onCovered={onLiftCovered} ready={nextReady} onDone={() => go({ t: 'liftDone' })} />}
       {seamless ? <LiftClouds run={wipeRun} dir="up" onCovered={onWipeCovered} ready={nextReady} onDone={() => undefined} label={flow.mode === 'descend' ? word(flow.to) : ''} /> : creamWipe ? <BrushWipe run={wipeRun} onCovered={onWipeCovered} /> : <SkyWipe run={wipeRun} onCovered={onWipeCovered} ready={nextReady} />}
       {toast && <div style={{ ...token, position: 'absolute', top: '42%', left: '50%', transform: `translateX(-50%) scale(${hs})`, fontSize: 13, whiteSpace: 'nowrap', zIndex: 60, background: PAPER }}>{toast}</div>}

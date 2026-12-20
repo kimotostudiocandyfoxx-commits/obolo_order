@@ -171,6 +171,8 @@ export type MeadowState = {
   /** a scene with its own feed (a sky island, lib/sky/island.ts): a collected friend is replaced by this tree's next post (or none
    * when the tree has no more), never by a mock stranger; missing = the plaza's mock replacement */
   spawn?: (host: number) => Friend | null;
+  /** the forgiving edge's slow-down while pushing out past the rim (lib/meadow/edgeGrace.ts; missing = 1) */
+  edgeMul?: number;
 };
 /** a solid piece on the ground: a capsule of radius r round the segment centre +- half along its local x (world dir (cos yaw, -sin yaw)) */
 export type Solid = { x: number; z: number; yaw: number; half: number; r: number };
@@ -285,7 +287,7 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
     }
   } else {
     const k = st.speedMul;
-    const want = inp.hold ? SPEED * k * clamp(inp.amt, 0.35, 1) : 0;
+    const want = inp.hold ? SPEED * k * (st.edgeMul ?? 1) * clamp(inp.amt, 0.35, 1) : 0;
     const tx = inp.hold ? inp.dx * want : 0, tz = inp.hold ? inp.dz * want : 0;
     // a faster player also gets up to speed and stops a little quicker (keeps the same feel of control)
     st.vx += (tx - st.vx) * ease((inp.hold ? 7 : 5) * Math.sqrt(k), dt);
