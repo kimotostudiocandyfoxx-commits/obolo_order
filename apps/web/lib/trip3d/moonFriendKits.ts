@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createFriendKits, ROBE_RED, type HeadPart, type KitDraw, type KitOptions } from '@/lib/trip3d/friendKits';
 
 /**
@@ -18,6 +19,11 @@ import { createFriendKits, ROBE_RED, type HeadPart, type KitDraw, type KitOption
  *   body   - one mesh, one material: robe bell, collar / hem trim, tucked legs, loose arms, hands - ~400 triangles, 1 draw for everyone
  *   sparks - 3 flat diamonds per friend (6 triangles), orbiting in the vertex shader, 1 draw for everyone
  * Everything else (bob, lean, curl) is CPU matrices per friend, so the whole crowd is 2 extra draws on top of the head draws.
+ * BODY (owner 2026-12-20, "the coded body looks cheap"): the default body is now a real modelled chibi body (public/lab/moon/friend_body.glb:
+ * robe with woven trim, tassel clasp, baggy trousers, lace boots, hands; ONE fixed floating pose, ~950 triangles, a 512 px texture, the same mesh
+ * for every friend, drawn as ONE instanced mesh; made from the owner's reference with scripts/moonassets/body-*.mjs). The coded body below stays as
+ * the fallback: it is used until the GLB has loaded, when it fails to load, and with `body: 'coded'` (lab: ?body=coded). The pose is never animated
+ * on the skeleton (there is none): the code only bobs / leans / yaws the whole body, exactly as before.
  * Units: 1 = the figure height; the caller scales (KitDraw.s). The figure's feet hang at MOON_FLOAT.feet (a hover above the given y).
  */
 
@@ -28,9 +34,13 @@ export const MOON_FLOAT = {
   pivotY: 0.2,
   /** how far above the given y the figure floats (the lowest foot is at feet) */
   hover: 0.1,
-  /** lowest point of the body above its own origin */
-  feet: 0.14,
+  /** lowest point of the body above its own origin (the modelled body: 0.082; the coded one: 0.14) */
+  feet: 0.082,
 } as const;
+
+/** the modelled body: front +z, collar top at y 0.352 (just above MOON_FLOAT.neck, so the chin covers the rim), height 0.27, hands outermost */
+export const MOON_BODY_URL = '/lab/moon/friend_body.glb';
+export type MoonKitOptions = KitOptions & { body?: 'coded' | 'glb'; bodyUrl?: string };
 
 /** the gentle floating motion of one friend: all small, all slow (low gravity) */
 export type MoonPose = { bob: number; roll: number; pitch: number; yaw: number };
@@ -144,6 +154,56 @@ export function sparkGeometry(): THREE.BufferGeometry {
   return g;
 }
 
+/**
+ * The first mesh of a loaded body GLB as plain float geometry (position, normal, uv, index) plus its colour map, and a per-vertex skin mask
+ * (aSkinM: 1 on the hands, 0 elsewhere) so every member's own skin tone can replace the baked tan: a vertex counts as hand when it is out at
+ * the arm tips (|x| beyond the torso, between waist and shoulder height) and its texel looks like skin (orange, not the red robe or cream trim).
+ */
+export function bodyFromGltf(scene: THREE.Object3D): { geo: THREE.BufferGeometry; map: THREE.Texture | null } | null {
+  let mesh: THREE.Mesh | null = null;
+  scene.traverse((c) => { if (!mesh && (c as THREE.Mesh).isMesh) mesh = c as THREE.Mesh; });
+  if (!mesh) return null;
+  const m = mesh as THREE.Mesh;
+  const src = m.geometry;
+  const geo = new THREE.BufferGeometry();
+  // copied element by element: the glTF attribute may be interleaved or normalised
+  for (const a of ['position', 'normal', 'uv']) {
+    const at = src.attributes[a] as THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined;
+    if (!at) continue;
+    const f = new Float32Array(at.count * at.itemSize);
+    for (let i = 0; i < at.count; i++) for (let k = 0; k < at.itemSize; k++) f[i * at.itemSize + k] = k === 0 ? at.getX(i) : k === 1 ? at.getY(i) : k === 2 ? at.getZ(i) : at.getW(i);
+    geo.setAttribute(a, new THREE.BufferAttribute(f, at.itemSize));
+  }
+  if (src.index) geo.setIndex(Array.from(src.index.array));
+  m.updateWorldMatrix(true, false);
+  geo.applyMatrix4(m.matrixWorld);
+  geo.computeBoundingBox();
+  const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial;
+  return { geo, map: mat?.map ?? null };
+}
+export function skinMaskOf(geo: THREE.BufferGeometry, map: THREE.Texture | null): Float32Array {
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const uv = geo.attributes.uv as THREE.BufferAttribute | undefined;
+  const out = new Float32Array(pos.count);
+  const img = map?.image as (CanvasImageSource & { width: number; height: number }) | undefined;
+  if (!uv || !img || !img.width || typeof document === 'undefined') return out;
+  const W = 256, cv = document.createElement('canvas');
+  cv.width = cv.height = W;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  if (!g) return out;
+  g.drawImage(img, 0, 0, W, W);
+  const px = g.getImageData(0, 0, W, W).data;
+  const flip = map!.flipY;
+  for (let i = 0; i < pos.count; i++) {
+    if (Math.abs(pos.getX(i)) < 0.05 || pos.getY(i) > 0.285 || pos.getY(i) < 0.17) continue;
+    const u = uv.getX(i), v = flip ? 1 - uv.getY(i) : uv.getY(i);
+    const k = (Math.min(W - 1, Math.max(0, Math.floor(v * W))) * W + Math.min(W - 1, Math.max(0, Math.floor(u * W)))) * 4;
+    const r = px[k] + 1, gg = px[k + 1], b = px[k + 2];
+    if (r > 150 && gg / r > 0.5 && gg / r < 0.85 && b / r > 0.3 && b / r < 0.62) out[i] = 1;
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------------------------------------------------------------
 // the kit
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -182,9 +242,10 @@ const TRIM = new THREE.Color('#f7ead6');
 const BOOT = new THREE.Color('#5a4440');
 const SPARK_WHITE = new THREE.Color('#ffffff');
 
-export function createMoonFriendKits(o: KitOptions) {
+export function createMoonFriendKits(o: MoonKitOptions) {
   // the head side is Jupiter's, as it is (form 'winged' so nothing else is built that the Moon would not use)
-  const inner = createFriendKits({ ...o, form: 'winged' });
+  const { body: bodyOpt, bodyUrl, ...ko } = o;
+  const inner = createFriendKits({ ...ko, form: 'winged' });
   const { keep, max } = o;
   const group = inner.group;
   // switch Jupiter's Bati bodies and wings off (the first 2 * KITS children: body, wings per kit); the heads (cards, pillows, full heads) stay
@@ -268,6 +329,44 @@ vPart = aPart; vRobe = aRobeCol; vSkin = aSkin;
   sparks.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
   for (const m of [body, sparks]) (m.frustumCulled = false), (m.count = 0), group.add(m);
 
+  // the modelled body: loaded once, one instanced mesh for everyone; until it is there (or if it never is) the coded body above draws
+  let glb: THREE.InstancedMesh | null = null;
+  const wantGlb = bodyOpt !== 'coded' && !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('body') === 'coded');
+  if (wantGlb && typeof window !== 'undefined') {
+    new GLTFLoader().loadAsync(bodyUrl ?? MOON_BODY_URL).then((gl) => {
+      const b = bodyFromGltf(gl.scene);
+      if (!b || !b.map) return;
+      const geo = keep(b.geo);
+      keep(b.map);
+      b.map.colorSpace = THREE.SRGBColorSpace;
+      geo.setAttribute('aSkinM', new THREE.BufferAttribute(skinMaskOf(geo, b.map), 1));
+      geo.setAttribute('aSkin', aSkin);
+      const mat = toon({ map: b.map, color: 0xffffff }, 'kmoonglb');
+      const prev = mat.onBeforeCompile;
+      mat.onBeforeCompile = (sh, r) => {
+        prev?.call(mat, sh, r);
+        sh.vertexShader =
+          'attribute float aSkinM;\nattribute vec3 aSkin;\nvarying float vSkinM;\nvarying vec3 vSkinC;\n' +
+          sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkinM = aSkinM; vSkinC = aSkin;');
+        sh.fragmentShader =
+          'varying float vSkinM;\nvarying vec3 vSkinC;\n' +
+          sh.fragmentShader.replace(
+            '#include <color_fragment>',
+            `#include <color_fragment>
+  { float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vSkinC * clamp(lum / 0.42, 0.5, 1.25), smoothstep(0.3, 0.7, vSkinM)); }`,
+          );
+      };
+      const k0 = mat.customProgramCacheKey.bind(mat);
+      mat.customProgramCacheKey = () => k0() + 'moonglb';
+      const im = new THREE.InstancedMesh(geo, mat, max);
+      im.frustumCulled = false;
+      im.count = 0;
+      group.add(im);
+      glb = im;
+      body.visible = false;
+    }).catch(() => { /* keep the coded body */ });
+  }
+
   const skins: (THREE.Color | null)[] = [];
   let nHeads = 0;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qy = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), p = new THREE.Vector3();
@@ -304,7 +403,7 @@ vPart = aPart; vRobe = aRobeCol; vSkin = aSkin;
         tmp2.compose(p.set(f.x, f.y + hov, f.z).add(piv), q, sc.set(s, s, s));
         tmp3.makeTranslation(0, -MOON_FLOAT.pivotY, 0);
         m4.multiplyMatrices(tmp2, tmp3);
-        body.setMatrixAt(n, m4);
+        (glb ?? body).setMatrixAt(n, m4);
         // sparks follow the friend's yaw only (they drift on their own), not the lean
         tmp2.compose(p.set(f.x, f.y + hov, f.z), qy, sc);
         sparks.setMatrixAt(n, tmp2);
@@ -323,15 +422,19 @@ vPart = aPart; vRobe = aRobeCol; vSkin = aSkin;
         n++;
       }
       inner.update(heads, t, cam);
-      body.count = sparks.count = n;
-      body.instanceMatrix.needsUpdate = sparks.instanceMatrix.needsUpdate = true;
+      const act = glb ?? body;
+      act.count = sparks.count = n;
+      if (act !== body) body.count = 0;
+      act.instanceMatrix.needsUpdate = sparks.instanceMatrix.needsUpdate = true;
       if (sparks.instanceColor) sparks.instanceColor.needsUpdate = true;
       aRobeCol.needsUpdate = aSkin.needsUpdate = aFlapB.needsUpdate = aFlapS.needsUpdate = true;
     },
+    /** which body draws now: 'glb' (loaded) or 'coded' (fallback / not loaded yet) */
+    bodyKind: () => (glb ? 'glb' : 'coded') as 'glb' | 'coded',
     tris() {
       const out = inner.tris();
       for (const k of Object.keys(out)) if (/Body$|Wings$/.test(k)) delete out[k];
-      out.moonBody = tb(bg);
+      out.moonBody = tb(glb ? glb.geometry : bg);
       out.moonSparks = tb(sg);
       return out;
     },

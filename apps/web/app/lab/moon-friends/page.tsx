@@ -9,6 +9,7 @@ import { headOf } from '@/lib/moon/moonMock';
 /**
  * /lab/moon-friends: the Jupiter simplified friend (left) and the Moon floating friend (right), side by side, the same dummy friends
  * (lib/moon/moonMock.ts: f0..f29 and their heads) in the same places. Lab only; nothing shipped reads it.
+ *   ?body=glb|coded   the Moon body: the modelled chibi body (default) or the old coded one
  *   ?n=12|30   how many friends (default 12)      ?close=1   three friends, near      ?freeze=3.2   stop the clock at that time (s)
  *   window.__moonFriends.stats() -> draw calls / triangles per side
  */
@@ -28,10 +29,10 @@ const rnd = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7
 
 export default function MoonFriendsLab() {
   const host = useRef<HTMLDivElement>(null);
-  const [q, setQ] = useState({ n: 12, close: false });
+  const [q, setQ] = useState({ n: 12, close: false, body: 'glb' as 'glb' | 'coded' });
   useEffect(() => {
     const sp = new URLSearchParams(location.search);
-    setQ({ n: Math.max(1, Math.min(30, Number(sp.get('n')) || 12)), close: sp.get('close') === '1' });
+    setQ({ n: Math.max(1, Math.min(30, Number(sp.get('n')) || 12)), close: sp.get('close') === '1', body: sp.get('body') === 'coded' ? 'coded' : 'glb' });
   }, []);
   useEffect(() => {
     const el = host.current;
@@ -63,7 +64,7 @@ export default function MoonFriendsLab() {
       yawAtlas: { tex: yawRT.texture, cols: YAW_STEPS, rows: ROWS, cell: (who: number, k: number) => (who % ROWS) * YAW_STEPS + k },
     };
     const jup = createFriendKits({ ...base, form: 'winged' });
-    const moon = createMoonFriendKits(base);
+    const moon = createMoonFriendKits({ ...base, body: q.body });
 
     const mkScene = (bg: string, ground: string) => {
       const s = new THREE.Scene();
@@ -172,7 +173,7 @@ export default function MoonFriendsLab() {
     };
     frame();
     (window as unknown as { __moonFriends: unknown }).__moonFriends = {
-      stats: () => ({ ...stats, ready, n: N, kitTris: { jupiter: jup.tris(), moon: moon.tris() } }),
+      stats: () => ({ ...stats, ready, n: N, body: moon.bodyKind(), kitTris: { jupiter: jup.tris(), moon: moon.tris() } }),
     };
     return () => {
       gone = true;
@@ -187,9 +188,9 @@ export default function MoonFriendsLab() {
     <div style={{ position: 'fixed', inset: 0, background: '#111', color: '#fff', font: '13px system-ui, sans-serif' }}>
       <div ref={host} style={{ position: 'absolute', inset: 0 }} />
       <div style={{ position: 'absolute', left: 12, top: 8, letterSpacing: 1 }}>Jupiter</div>
-      <div style={{ position: 'absolute', right: 12, top: 8, letterSpacing: 1 }}>Moon</div>
+      <div style={{ position: 'absolute', right: 12, top: 8, letterSpacing: 1 }}>Moon ({q.body})</div>
       <div style={{ position: 'absolute', left: '50%', bottom: 8, transform: 'translateX(-50%)', display: 'flex', gap: 8 }}>
-        {[['12', '?n=12'], ['30', '?n=30'], ['close', '?close=1']].map(([l, h]) => (
+        {[['12', '?n=12'], ['30', '?n=30'], ['close', '?close=1'], ['body: glb', '?body=glb'], ['body: coded', '?body=coded']].map(([l, h]) => (
           <a key={l} href={h} style={{ color: '#fff', background: '#0008', padding: '4px 10px', borderRadius: 10, textDecoration: 'none' }}>{l}</a>
         ))}
       </div>
