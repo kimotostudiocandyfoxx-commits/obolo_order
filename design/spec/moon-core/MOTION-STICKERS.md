@@ -199,3 +199,14 @@ So the **motion sticker made from an AI video is 60-140 yen**, ~100x a klein-edi
 Four defaults in `apps/web/public/lab/motion-stickers/defaults/` (also `design/concepts/moon/stickers/motion/`, with strips): `banzai` and `surprise-jump` (e01, 6 klein key poses
 + code hold/squash/bounce, 24 frames, ~280 KB each, ~¥2.7 for 13 key-pose pictures incl. rerolls) and two free code presets `bounce-burst`, `spin-pop` (from the existing happy / neutral stickers).
 All pass `checkMotionSheet`. Script: `scripts/stickers/motion-pack.mjs`; shown in `/lab/motion-stickers` ("Defaults").
+
+### Decision update 2026-12-20 (owner): no still-only stickers; default pack = 3 calm conversational motion stickers
+Every sticker is a looping motion sticker (the still is only the poster = first frame, for reduced effects / loading). The default pack per user is exactly THREE
+loops for ordinary conversation, each 24 frames at 12 fps, closed mouth, small motions so that a 10 s sentence can loop 5x without tiring:
+`ふつうに話す` (original chibi + 4 calm key poses: small nod, open-palm gesture, hands together), `うれしく話す` (smiling, small sway/hand gestures, eyes bright),
+`おどろいて話す` (wide eyes, hands near chest/cheeks, tiny tiptoe hop). Big motions (ばんざい, びっくり飛び上がり) are samples of what users can make themselves; the 4th sticker onward is user-made.
+Code-only presets (bounce-burst, spin-pop) are experiments only (code stretch/squash looks cheap).
+Pipeline (`scripts/stickers/motion-pack-defaults.mjs`): key poses by klein edit (12 pictures per user: talk 4, happy 4, surprised 4; the original chibi is key 1 of ふつうに話す) ->
+head-size normalisation (head width at a fixed depth under the top of the head, all poses scaled to the original's head) -> hold 4 frames per key with 1 % breathing + 1-2 px bob ->
+last frame = first frame (seamless loop) -> 6x4 sheet (webp q78, 326-358 KB) + poster + manifest. Figure drawn at 0.5 of the canvas (363 of 384 px; was 318).
+Per-user cost: 12 pictures x ¥0.161 = ¥1.9 + rerolls (run: 25 tries for 24 pictures, ¥4.03 for two users = ¥2.0 each). 300-user test ≈ ¥600-700, ~1.0 MB per user (3 sheets + 3 posters).

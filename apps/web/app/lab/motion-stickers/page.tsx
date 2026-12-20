@@ -212,8 +212,10 @@ function Vp9Video({ ctl, i, distinct, onStat }: { ctl: Ctl; i: number; distinct:
 
 
 /** the four default motion stickers (two klein stop-motion, two free code presets): manifests under /lab/motion-stickers/defaults/ */
-const DEFAULT_IDS = ['banzai', 'surprise-jump', 'bounce-burst', 'spin-pop'];
-type DefaultManifest = MotionStickerSlot & { id: string; title: string; source: string; cost_yen: number };
+const DEFAULT_PACK = ['e01-talk', 'e01-happy-talk', 'e01-surprised-talk', 'e03-talk', 'e03-happy-talk', 'e03-surprised-talk'];
+const SAMPLE_IDS = ['banzai', 'surprise-jump'];
+const EXPERIMENT_IDS = ['bounce-burst', 'spin-pop'];
+type DefaultManifest = MotionStickerSlot & { id: string; title: string; source: string; cost_yen?: number; friend?: string };
 
 function DefaultTile({ m, ctl }: { m: DefaultManifest; ctl: Ctl }) {
   const cv = useRef<HTMLCanvasElement>(null);
@@ -254,23 +256,24 @@ function DefaultTile({ m, ctl }: { m: DefaultManifest; ctl: Ctl }) {
       <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 12, marginTop: 4 }}>
         <b>{m.title}</b> ({m.id})<br />
         {m.frames} frames · {m.durationMs} ms · {bytes != null ? `${(bytes / 1024).toFixed(0)} KB` : '…'}<br />
-        {m.source}; cost ¥{m.cost_yen}
+        {m.source}{m.cost_yen != null ? `; cost ¥${m.cost_yen}` : ''}
       </div>
     </div>
   );
 }
 
-function Defaults({ ctl }: { ctl: Ctl }) {
+function Defaults({ ctl, title, note, ids }: { ctl: Ctl; title: string; note: string; ids: string[] }) {
   const [list, setList] = useState<DefaultManifest[]>([]);
   useEffect(() => {
     let dead = false;
-    Promise.all(DEFAULT_IDS.map((id) => fetch(`${B}defaults/${id}.json`).then((r) => r.json()))).then((l) => !dead && setList(l)).catch(() => {});
+    Promise.all(ids.map((id) => fetch(`${B}defaults/${id}.json`).then((r) => r.json()))).then((l) => !dead && setList(l)).catch(() => {});
     return () => { dead = true; };
-  }, []);
+  }, [ids]);
   return (
     <div style={{ marginBottom: 18 }}>
-      <h2 style={{ fontSize: 16, margin: '0 0 6px' }}>Defaults (made by us; users add their own later)</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 12 }}>
+      <h2 style={{ fontSize: 16, margin: '0 0 2px' }}>{title}</h2>
+      <div style={{ opacity: 0.75, marginBottom: 6 }}>{note}</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 12 }}>
         {list.map((m) => <DefaultTile key={m.id} m={m} ctl={ctl} />)}
       </div>
     </div>
@@ -336,7 +339,9 @@ function Lab() {
         page rAF: {page.fps.toFixed(0)} fps · frames &gt; 50 ms: {page.slow} · worst frame: {page.worst.toFixed(0)} ms · {n > 1 ? `${n} x ${LABEL[stressFmt]}${distinct ? ' (distinct files)' : ''}; avg load ${avgLoad.toFixed(0)} ms; ${loaded.length}/${n} ready` : 'side by side'}
         {n > 1 && stat('0').fps != null ? ` · tile 0 draw fps ${stat('0').fps!.toFixed(1)}` : ''}
       </div>
-      <Defaults ctl={ctl} />
+      <Defaults ctl={ctl} ids={DEFAULT_PACK} title="Defaults: the pack every user starts with (3 calm conversational loops; e01 and e03)" note="ふつうに話す / うれしく話す / おどろいて話す: 24 frames, 12 fps, closed mouth, small motions; they loop while the user talks. The 4th sticker onward is made by the users." />
+      <Defaults ctl={ctl} ids={SAMPLE_IDS} title="Samples: big motions (examples of what users can make; not in the default pack)" note="ばんざい / びっくり飛び上がり: klein key poses + code squash (older pipeline)." />
+      <Defaults ctl={ctl} ids={EXPERIMENT_IDS} title="Experiments: code-only presets (not defaults: stretch/squash by code looks cheap)" note="Free presets from the existing stickers, kept only for comparison." />
       {sideBySide ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 12 }}>
           {FMTS.map((f, k) => {

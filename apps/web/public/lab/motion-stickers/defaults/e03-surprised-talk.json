@@ -1,0 +1,17 @@
+{
+ "kind": "motion",
+ "url": "/lab/motion-stickers/defaults/e03-surprised-talk.sheet.webp",
+ "still": "/lab/motion-stickers/defaults/e03-surprised-talk.still.webp",
+ "frames": 24,
+ "cols": 6,
+ "cellW": 256,
+ "cellH": 384,
+ "durationMs": 2000,
+ "loop": true,
+ "id": "e03-surprised-talk",
+ "title": "おどろいて話す",
+ "friend": "e03",
+ "group": "default",
+ "source": "klein key poses + code hold/breath",
+ "keyPoses": 4
+}

@@ -1,0 +1,17 @@
+{
+ "kind": "motion",
+ "url": "/lab/motion-stickers/defaults/e01-happy-talk.sheet.webp",
+ "still": "/lab/motion-stickers/defaults/e01-happy-talk.still.webp",
+ "frames": 24,
+ "cols": 6,
+ "cellW": 256,
+ "cellH": 384,
+ "durationMs": 2000,
+ "loop": true,
+ "id": "e01-happy-talk",
+ "title": "うれしく話す",
+ "friend": "e01",
+ "group": "default",
+ "source": "klein key poses + code hold/breath",
+ "keyPoses": 4
+}
