@@ -81,6 +81,7 @@ const playVisitSe = () => playSe('transition');
 /** the escort's streak colours: Jupiter's gold / cream / sky, Mercury's sea / sand / shell pink */
 const ESCORT_MEADOW = ['#d9a94b', '#fff1d0', '#8fb8e8', '#c98a4e', '#f3ead0'];
 const ESCORT_REEF = ['#5fc6c3', '#f4e3c3', '#f6b7c9', '#b9ecd9', '#fff6e6'];
+const ESCORT_DOME = ['#f2b48e', '#fff2e4', '#e58b78', '#f6c9a6', '#fde6cf'];
 // the prototype's works are the cast's arts (production: the members' real works)
 const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'onimonk', 'sapon', 'shari', 'bossg', 'kimorin'];
 const WORK_SRC = (n: number) => `/planets/cast/${CASTS[n % CASTS.length]}/art.webp`;
@@ -329,7 +330,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
         const a = (i / 64) * Math.PI * 2, r = edgeR(a) * k;
         g.lineTo(W / 2 + Math.cos(a) * r, W / 2 + Math.sin(a) * r);
       }
-      g.fillStyle = currentPlanet().world.style === 'reef' ? '#9fe0cf' : currentPlanet().world.style === 'library' ? '#e6dcf6' : '#8fd06e';
+      g.fillStyle = currentPlanet().world.style === 'reef' ? '#9fe0cf' : currentPlanet().world.style === 'library' ? '#e6dcf6' : currentPlanet().world.style === 'dome' ? '#f6d2b6' : '#8fd06e';
       g.fill();
       g.strokeStyle = '#efd596';
       g.lineWidth = 3 * u;
@@ -346,7 +347,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
       }
       for (const t of st.trees) {
         const ri = ringIx.get(t.uid);
-        g.fillStyle = t.kind === 'home' ? (currentPlanet().world.style === 'reef' ? '#f19cb8' : '#3f8f45') : !BASE_LOOK && ri != null ? TREE_ACCENTS[ri % TREE_ACCENTS.length] : t.cat >= 0 ? CATEGORIES[t.cat].crown[1] : '#5aa854';
+        g.fillStyle = t.kind === 'home' ? (currentPlanet().world.style === 'reef' ? '#f19cb8' : currentPlanet().world.style === 'dome' ? '#e0735a' : '#3f8f45') : !BASE_LOOK && ri != null ? TREE_ACCENTS[ri % TREE_ACCENTS.length] : t.cat >= 0 ? CATEGORIES[t.cat].crown[1] : '#5aa854';
         g.beginPath();
         g.arc(W / 2 + t.x * k, W / 2 + oy + t.z * k, (t.kind === 'home' ? 4.5 : 2.4) * u, 0, Math.PI * 2);
         g.fill();
@@ -611,7 +612,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false }: { /** sky explo
         v.setHero?.(false);
         setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) });
         runEscort({
-          hero: { ...hero, box: hb, back: v.heroCard?.('back')?.src ?? null }, friend, palette: currentPlanet().world.style === 'reef' ? ESCORT_REEF : ESCORT_MEADOW,
+          hero: { ...hero, box: hb, back: v.heroCard?.('back')?.src ?? null }, friend, palette: currentPlanet().world.style === 'reef' ? ESCORT_REEF : currentPlanet().world.style === 'dome' ? ESCORT_DOME : ESCORT_MEADOW,
           reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, slow: Number(q.get('escortslow')) || 1,
           onPeak: onVisitCovered, ready: () => sceneReady('meadow', coverFrom.current), stage: document.querySelector('canvas')?.parentElement as HTMLElement | null,
         });

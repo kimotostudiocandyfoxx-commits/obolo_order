@@ -21,9 +21,9 @@ export type WorkKind = 'art' | 'voice' | 'song' | 'radio' | 'book' | 'video' | '
 export type RiderForm = 'jupiter' | 'saturn' | 'mercury' | 'venus' | 'pluto' | 'mars' | 'uranus' | 'neptune' | 'none';
 /**
  * the SIMPLIFIED Bati the plaza's friends ride (lib/trip3d/friendKits.ts FRIEND_FORMS; pipeline: design/spec/planet-characters.md):
- * 'winged' = Jupiter's round winged Bati, 'jelly' = Mercury's jellyfish. A planet without its own simplified kit yet borrows 'winged'.
+ * 'winged' = Jupiter's round winged Bati, 'jelly' = Mercury's jellyfish, 'cloudseat' = Venus's cloud puffs (no wings). A planet without its own simplified kit yet borrows 'winged'.
  */
-export const FRIEND_KITS = ['winged', 'jelly', 'crescent', 'ring'] as const;
+export const FRIEND_KITS = ['winged', 'jelly', 'crescent', 'ring', 'cloudseat'] as const;
 export type FriendKitId = (typeof FRIEND_KITS)[number];
 
 export type WorldLook = {
@@ -41,10 +41,10 @@ export type WorldLook = {
   door?: 'wood' | 'shell';
   /** the plaza's dressing: 'meadow' (Jupiter's grass, trees, tufts) or 'reef' (Mercury: sea ground, the conch My Island and 8 shell oshi
    * islands, components/planet/reef). Missing = 'meadow' */
-  style?: 'meadow' | 'reef' | 'library' | 'dunes';
+  style?: 'meadow' | 'reef' | 'library' | 'dunes' | 'dome';
   /** the movement effect behind whoever moves: 'brush' (Jupiter's painted dab trail) or 'sea' (Mercury's foam wake on the water,
-   * components/planet/reef/seaWake.ts). Missing = 'brush' */
-  wake?: 'brush' | 'sea' | 'snow';
+   * components/planet/reef/seaWake.ts; 'cloud' = Venus's cream cloud puffs, components/planet/dome/cloudWake.ts). Missing = 'brush' */
+  wake?: 'brush' | 'sea' | 'snow' | 'cloud';
   /**
    * the planet floating in this plaza's sky (the tap target that opens the planet carousel, design/spec/planet-warp.md). `planet` = whose painted
    * disc hangs there (Mercury shows Jupiter: the other available planet reads as the way out; Jupiter keeps its own disc, owner 12/18-19
@@ -205,8 +205,14 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
   },
   venus: {
     id: 'venus', planetColor: 'coral', nameJa: '金星', nameEn: 'Venus', kind: 'radio', consumedAt: 'later', kindJa: 'ラジオ', magic: 'ラジオ魔法',
-    home: { name: 'マイホール', oshiName: '推しホール' }, theme: 'venus', ui: 'venus', rider: { form: 'venus', friendKit: 'winged' },
-    world: borrowed('#f6d2c8', '#ffd9b0'), caps: CAPS, growth: GROWTH,
+    home: { name: 'マイドーム', oshiName: '推しドーム' }, theme: 'venus', ui: 'venus', rider: { form: 'venus', friendKit: 'cloudseat', heroKeep: true },
+    sample: SONG_SAMPLE,
+    // placeholder words (design/spec/planet-venus.md §2, owner OK 12/19): the antenna pennants, rooms and seat Showtime read this one list
+    oshiWords: ['深夜ラジオ', '恋バナ', 'お悩み相談', '雑談', '推し語り', '怖い話', '勉強ラジオ', 'おやすみ'],
+    // world A "Cloud Terrace Radio Town" (design/spec/planet-venus.md §1): apricot cloud-top ground, the tube-radio dome and 8 radio cottages.
+    // Exploration stays off (spec §6: later), Showtime / rooms are not built in this slice.
+    world: { groundTexDir: '/lab/planet/venus/tex/', groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, style: 'dome', wake: 'cloud', explore: false,
+      skyDisc: { planet: 'jupiter', u: 0.2, v: 0.2, size: 0.15 } }, caps: CAPS, growth: GROWTH,
     available: false, paint: { bands: ['#fde6cf', '#f7d2b0', '#fbe0c4', '#f2c59f', '#fae0c6'], wipe: ['#f7d2b0', '#fff2e4', '#eab48a', '#f3c9a4', '#fbe3c8'] },
   },
   pluto: {
