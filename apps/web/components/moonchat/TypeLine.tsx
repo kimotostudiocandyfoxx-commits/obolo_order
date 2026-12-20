@@ -11,7 +11,8 @@ import type { RenderPlan } from '@/lib/moonchat/adapter';
  * The line is sized from its length so a long one still fits.
  */
 export const FONT = "'Kaisei Decol', 'M PLUS Rounded 1c', system-ui, sans-serif";
-const INK = '#5a3a22';
+const FILL = { them: '#fff3d4', me: '#d6ecff' } as const;
+const EDGE = '#1d1633';
 
 export const TYPE_CSS = `
 @keyframes mc-in{0%{opacity:0;transform:translateY(.35em) scale(1.5)}60%{opacity:1;transform:translateY(-.05em) scale(.96)}100%{opacity:1;transform:none}}
@@ -27,7 +28,7 @@ export const TYPE_CSS = `
 `;
 
 type Cell = { ch: string; run: number };
-export function TypeLine({ plan, base, calm }: { plan: RenderPlan; base: number; calm?: boolean }) {
+export function TypeLine({ plan, base, calm, tone = 'them' }: { plan: RenderPlan; base: number; calm?: boolean; tone?: 'them' | 'me' }) {
   const { cells, groups } = useMemo(() => {
     const cells: Cell[] = [];
     plan.runs.forEach((r, ri) => [...r.text].forEach((ch) => cells.push({ ch, run: ri })));
@@ -44,7 +45,7 @@ export function TypeLine({ plan, base, calm }: { plan: RenderPlan; base: number;
   const per = Math.min(0.14, plan.seconds / n);
   const anim = calm ? 'mc-fade' : plan.textFx === 'fade' ? 'mc-fade' : plan.textFx === 'rune' ? 'mc-rune' : 'mc-in';
   const dur = plan.textFx === 'fade' ? 520 : 300;
-  const lineStyle: CSSProperties = { fontFamily: FONT, color: INK, lineHeight: 1.32, letterSpacing: plan.textFx === 'rune' ? '0.12em' : '0.02em', textAlign: 'left', wordBreak: 'keep-all', overflowWrap: 'anywhere' };
+  const lineStyle: CSSProperties = { fontFamily: FONT, color: FILL[tone], lineHeight: 1.32, letterSpacing: plan.textFx === 'rune' ? '0.12em' : '0.02em', textAlign: 'left', wordBreak: 'keep-all', overflowWrap: 'anywhere' };
   const shake = plan.textFx === 'shake' && !calm;
   return (
     <div data-typeline data-mood={plan.mood} data-fx={plan.textFx ?? ''} style={{ position: 'relative', fontSize: base, ...lineStyle }}>
@@ -61,10 +62,10 @@ export function TypeLine({ plan, base, calm }: { plan: RenderPlan; base: number;
                 fontWeight: run.weight,
                 transform: run.tilt ? `rotate(${run.tilt}deg)` : undefined,
                 animation: `${anim} ${dur}ms cubic-bezier(.2,1.2,.4,1) ${(ci * per).toFixed(3)}s both`,
-                WebkitTextStroke: '0.16em #fff6de',
+                WebkitTextStroke: `0.2em ${EDGE}`,
                 paintOrder: 'stroke fill',
-                color: word === 'impact' ? '#c4452a' : word === 'bounce' ? '#d9822b' : word === 'shake' ? '#b8322a' : word === 'glow' ? '#c4607a' : word === 'sparkle' ? '#7a58c4' : INK,
-                textDecoration: word === 'glow' ? 'underline wavy #f2b8c6 0.09em' : undefined,
+                color: word === 'impact' ? '#ff9a6a' : word === 'bounce' ? '#ffc65a' : word === 'shake' ? '#ff7f6e' : word === 'glow' ? '#ffb4cc' : word === 'sparkle' ? '#cdb8ff' : FILL[tone],
+                textDecoration: word === 'glow' ? 'underline wavy #ffb4cc 0.09em' : undefined,
                 textUnderlineOffset: '0.18em',
               };
               const inner = word && (word === 'shake' || word === 'bounce' || word === 'impact') ? (
@@ -99,28 +100,6 @@ function Confetti({ n }: { n: number }) {
   return (
     <div style={{ position: 'absolute', left: 0, right: 0, top: -20, height: 0, pointerEvents: 'none' }} aria-hidden>
       {Array.from({ length: n }, (_, i) => <i key={i} data-mc-anim style={{ position: 'absolute', left: `${(i * 37) % 100}%`, width: 8, height: 12, background: CONF[i % CONF.length], animation: `mc-fall 1.6s ease-in ${(i % 5) * 0.18}s 1 both` }} />)}
-    </div>
-  );
-}
-
-/** drifting particles beside the figure from the recipe (flat shapes; none in light mode) */
-export function Particles({ kind, n = 12 }: { kind: NonNullable<RenderPlan['particles']>; n?: number }) {
-  if (kind === 'marks') return null;
-  const shape = (i: number) => {
-    const c = CONF[i % CONF.length];
-    if (kind === 'hearts') return <svg width="22" height="22" viewBox="0 0 40 40"><path d="M20 34 C6 24 5 13 12 10 C16 8.5 19 11 20 14 C21 11 24 8.5 28 10 C35 13 34 24 20 34 Z" fill="#ef6f86" /></svg>;
-    if (kind === 'sparkles') return <svg width="18" height="18" viewBox="-10 -10 20 20"><path d="M0 -9 L3 -3 L9 0 L3 3 L0 9 L-3 3 L-9 0 L-3 -3 Z" fill="#fff" stroke="#e7c76a" strokeWidth="1" /></svg>;
-    if (kind === 'petals') return <svg width="16" height="12" viewBox="0 0 16 12"><ellipse cx="8" cy="6" rx="8" ry="5" fill="#f7b8c8" /></svg>;
-    if (kind === 'rain') return <i style={{ display: 'block', width: 3, height: 18, background: '#7cc4ee', borderRadius: 2 }} />;
-    if (kind === 'speed') return <i style={{ display: 'block', width: 3, height: 40, background: '#fff', opacity: 0.8, borderRadius: 2 }} />;
-    return <i style={{ display: 'block', width: 9, height: 13, background: c }} />;
-  };
-  const up = kind === 'hearts' || kind === 'sparkles';
-  return (
-    <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
-      {Array.from({ length: n }, (_, i) => (
-        <span key={i} data-mc-anim style={{ position: 'absolute', left: `${8 + ((i * 53) % 84)}%`, top: up ? '55%' : '8%', animation: `${up ? 'mc-float' : 'mc-fall'} ${1.8 + (i % 4) * 0.3}s ease-out ${(i % 6) * 0.14}s 1 both` }}>{shape(i)}</span>
-      ))}
     </div>
   );
 }

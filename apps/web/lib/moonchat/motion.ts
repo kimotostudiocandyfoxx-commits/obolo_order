@@ -74,3 +74,6 @@ export function camTarget(push: number, slow: boolean, t: number, seconds: numbe
   if (t > seconds + 1.1) return 1;
   return 1 + (slow ? push * Math.min(1, t / Math.max(1, seconds)) : push);
 }
+
+/** a pop-zoom at the line's start (a sticker swap lands with a small bump): scale >= 1, back to 1 within ~0.5 s */
+export const popAt = (t: number, amount = 0.045): number => (t < 0 ? 1 : 1 + amount * Math.exp(-t * 9) * Math.min(1, t / 0.04));
