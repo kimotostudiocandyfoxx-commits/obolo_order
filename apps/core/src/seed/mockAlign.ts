@@ -31,13 +31,17 @@ export function hashStr(str: string): number {
 export const mockPriceOf = (n: number): number => (((Math.imul(n * 2 + 1, 2654435761) >>> 8) % 6) === 0 ? 8 : 0);
 
 export type PlanetKey = 'jupiter' | 'mercury';
+/** the song titles of the record jackets (apps/web/lib/planetTemplate/castSongsMore.json: cast -> [{ n, title }]); set by the seed when the file is at hand */
+let songTitles: Record<string, { n: number; title: string }[]> = {};
+export const setSongTitles = (t: typeof songTitles): void => void (songTitles = t);
+const jacketTitle = (cast: string, file: string): string | null => songTitles[cast]?.find((x) => `jacket-${x.n}` === file)?.title ?? null;
 export interface Pic { rel: string; title: string | null }
 /** lib/interior/mock castArt (Jupiter: art / jacket-2 / book-1) and lib/planet/covers castCover (Mercury: jacket-2 / jacket-3) */
 export function castPic(n: number, planet: PlanetKey): Pic {
   const k = ((n % 36) + 36) % 36;
   const cast = CAST_KEYS[k % CAST_KEYS.length];
   const idx = Math.floor(k / CAST_KEYS.length);
-  if (planet === 'mercury') return { rel: `planets/cast/${cast}/${idx % 2 ? 'jacket-3' : 'jacket-2'}.webp`, title: null };
+  if (planet === 'mercury') { const f = idx % 2 ? 'jacket-3' : 'jacket-2'; return { rel: `planets/cast/${cast}/${f}.webp`, title: jacketTitle(cast, f) }; }
   const kind = KINDS[idx];
   return { rel: `planets/cast/${cast}/${kind}.webp`, title: kind === 'art' ? ART_TITLE[cast] : TITLE_BY_KIND[cast][kind] };
 }
@@ -45,7 +49,7 @@ export function castPic(n: number, planet: PlanetKey): Pic {
 export function showPic(n: number, planet: PlanetKey): Pic {
   const cast = CAST_KEYS[((n % 12) + 12) % 12];
   const idx = Math.floor(n / 12);
-  if (planet === 'mercury') return { rel: `planets/cast/${cast}/${idx % 2 ? 'jacket-3' : 'jacket-2'}.webp`, title: null };
+  if (planet === 'mercury') { const f = idx % 2 ? 'jacket-3' : 'jacket-2'; return { rel: `planets/cast/${cast}/${f}.webp`, title: jacketTitle(cast, f) }; }
   return { rel: `planets/cast/${cast}/art.webp`, title: ART_TITLE[cast] };
 }
 

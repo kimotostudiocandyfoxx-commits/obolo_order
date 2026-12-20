@@ -68,10 +68,13 @@ export function plazaRoom(userId: string, count: number, now: number): RoomState
   }).filter((f) => f.workIds.length);
   return { works, floors };
 }
+/** the core adapter (lib/core, flag on): a visited plaza's real room; null = not a core plaza, the generated mock room below */
+let roomSource: ((userId: string, now: number) => RoomState | null) | null = null;
+export const installRoomSource = (f: typeof roomSource): void => void (roomSource = f);
 export function mockRoom(owner: MockOwner, now: number): RoomState {
   if (owner.startsWith('plaza:')) {
     const { userId, count } = parsePlazaOwner(owner as PlazaOwner);
-    return plazaRoom(userId, count, now);
+    return roomSource?.(userId, now) ?? plazaRoom(userId, count, now);
   }
   if (owner === 'empty') return { works: [work(0, 0, null, now), work(0, 1, 6, now), work(0, 2, 50, now)], floors: [] };
   if (owner === 'friend1') {

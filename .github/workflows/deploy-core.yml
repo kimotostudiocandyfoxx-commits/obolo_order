@@ -70,6 +70,7 @@ jobs:
             GIT_SHA=${{ github.sha }}
             OLD_API_URL=${{ vars.CORE_OLD_API_URL }}
             MEDIA_PUBLIC_BASE=${{ vars.CORE_TEST_MEDIA_PUBLIC_BASE }}
+            CORS_ORIGINS=${{ vars.CORE_CORS_ORIGINS }}
           secrets: |
             DATABASE_URL=obolo-core-test-database-url:latest
 
@@ -87,4 +88,5 @@ jobs:
 #   GCP_PROJECT_ID, GCP_PROJECT_NUMBER (existing)
 #   CORE_OLD_API_URL           the old API's address (the token bridge asks it GET /me)
 #   CORE_TEST_MEDIA_PUBLIC_BASE  public base of the core-test media bucket
+#   CORE_CORS_ORIGINS          optional extra web origins (comma list); obolo.life, www.obolo.life and the web's Vercel previews are built in
 #   CORE_TEST_CLOUDSQL_INSTANCE, CORE_RUNTIME_SA (optional overrides)

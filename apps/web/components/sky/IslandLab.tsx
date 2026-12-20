@@ -18,7 +18,7 @@ import { MeadowTapCard } from '@/components/meadow/cutin/MeadowTapCard';
 import { currentPlanet } from '@/lib/planet/current';
 import { rendererOf, sceneReady } from '@/components/sky/SkyWipe';
 import { runEscort, setEscortTarget, visitFxOf } from '@/components/transition/escortFx';
-import { VISIT_NEXT_KEY, canVisit, lockedNote, mockPlazaProvider, userIdOfName } from '@/lib/planet/plazas';
+import { VISIT_NEXT_KEY, canVisit, friendsOnlyNote, getPlazaProvider, userIdOfName } from '@/lib/planet/plazas';
 import dynamic from 'next/dynamic';
 import { InkWipe } from '@/components/trip3d/InkWipe';
 import { WindowHandoff } from '@/components/transition/WindowHandoff';
@@ -295,11 +295,11 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member, h
       )}
       <MeadowTapCard st={st} view={view} hidden={panel != null || !!swap} onPending={setPending} workOf={islandWorkOf}
         // every post's maker has a plaza (owner 12/19): the card's mini flies there; SkyLab brings you home first, then MeadowLab opens it
-        miniOf={(_who, id) => { const p = sc.posts.get(id); const u = p?.name ? mockPlazaProvider.get(userIdOfName(p.name), currentPlanet().id) : null; return u ? { userId: u.userId, name: u.displayName } : null; }}
+        miniOf={(_who, id) => { const p = sc.posts.get(id); const u = p?.name ? getPlazaProvider().get(userIdOfName(p.name), currentPlanet().id) : null; return u ? { userId: u.userId, name: u.displayName } : null; }}
         onVisit={(userId, card, from) => {
-          const u = mockPlazaProvider.get(userId, currentPlanet().id);
+          const u = getPlazaProvider().get(userId, currentPlanet().id);
           const ok = canVisit(u);
-          if (!ok.ok) return u && ok.reason === 'friends' ? { note: lockedNote(u) } : {};
+          if (!ok.ok) return u && ok.reason === 'friendsOnly' ? { note: friendsOnlyNote(u) } : {};
           try { sessionStorage.setItem(VISIT_NEXT_KEY, userId); } catch { /* private window: you land at home */ }
           // the escort: the friend takes the hero off the island; at the streaks' peak SkyLab swaps to the plaza underneath (its own wipe is hidden)
           const v = view.current, hero = visitFxOf(window.location.search) === 'escort' ? v?.heroCard?.() : null, hb = hero ? v?.heroBox?.() : null;

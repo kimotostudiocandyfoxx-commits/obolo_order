@@ -7,8 +7,9 @@ import { PaintedEmpty } from '@/components/sky/ui';
 import { playSe } from '@/lib/brushui/sound';
 import { setCurrentPlanet } from '@/lib/planet/current';
 import { PLANETS, type PlanetConfig, type PlanetId } from '@/lib/planet/planets';
-import { mockPlazaProvider } from '@/lib/planet/plazas';
+import { getPlazaProvider } from '@/lib/planet/plazas';
 import { currentHost, openPlanets, setWarpBusy, setWarpHost, visitPlanet, warpNext, warpUrl, type Confirm, type WarpState } from '@/lib/planet/warp';
+import { CoreGate } from '@/components/core/CoreGate';
 import { PlanetCarousel } from './PlanetCarousel';
 import { WarpHint } from './WarpHint';
 import { preloadPlanet } from './preload';
@@ -84,9 +85,9 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
       return;
     }
     if (c.kind !== 'warp') return;
-    // a guest flies to the SAME host's plaza on that planet (or meets a calm locked note)
-    const land = visitPlanet(currentHost(), c.to, mockPlazaProvider);
-    if (land.kind === 'locked') {
+    // a guest flies to the SAME host's plaza on that planet (or meets a calm ダチのみ note)
+    const land = visitPlanet(currentHost(), c.to, getPlazaProvider());
+    if (land.kind === 'friendsOnly') {
       setNote(land.note);
       window.setTimeout(() => setNote((n) => (n === land.note ? null : n)), 2600);
       return;
@@ -152,7 +153,7 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
   return (
     <div data-planet={cfg.id} data-warp={w.s} style={{ position: 'fixed', inset: 0 }}>
       {/* (the plaza in its own fragment: its key never meets the carousel's) */}
-      <>{children(cfg, n)}</>
+      <CoreGate>{children(cfg, n)}</CoreGate>
       {(w.s === 'picking' || w.s === 'cover') && (
         <PlanetCarousel key={`carousel-${n}`} here={here} leaving={w.s === 'cover' ? w.to : null} onCentre={(id) => void preloadPlanet(id)} onClose={() => dispatch({ e: 'close' })} onConfirm={onConfirm} />
       )}

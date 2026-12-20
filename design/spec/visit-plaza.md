@@ -1,7 +1,7 @@
 # Visiting another user's plaza (ユアツリー)
 
 2026-12-19, lab / mock (no server). Rules: RULEBOOK R-PLAY-13 (how to fly there, guest), R-DATA-15 (every user has a plaza from the
-same template), R-DATA-16 (public by default, ダチのみ lock), R-DATA-17 / R-OPEN-13 (age rules: data only, nothing built), R-PLANET-06
+same template), R-DATA-16 (public by default, the ダチのみ switch), R-DATA-17 / R-OPEN-13 (age rules: data only, nothing built), R-PLANET-06
 (マイ＜惑星名＞), R-BASE-07 (the plaza is the user's exhibition and shop), R-PLAY-02 (auto-keep), R-LOOK-10 (the wipe), R-PERF-02/04.
 Decisions: `DECISIONS-LATEST.md` §3b.
 
@@ -37,11 +37,11 @@ Decisions: `DECISIONS-LATEST.md` §3b.
 6. **Back and home:** the browser's **back** (the phone's edge swipe) goes **one step back along the chain** (one history entry per hop,
    `?plaza=` in the URL; forward works too). The HUD **home icon** goes straight to your own plaza (one new entry), at your My-○○'s door;
    the banner says 「マイジュピター」.
-7. **Warp:** while you stand in someone's plaza, warping to another planet lands in THAT user's plaza there (「ミオのマーキュリー」; the lock
+7. **Warp:** while you stand in someone's plaza, warping to another planet lands in THAT user's plaza there (「ミオのマーキュリー」; the ダチのみ rule
    applies); at home, your own plaza there. `lib/planet/visit.ts` `visitContext()` / `warpDestination(planet)` (MeadowLab keeps the
    context; the warp code reads it).
 
-A plaza locked to **ダチのみ** by a user who is not your ダチ: the mini still shows, a tap shows a calm note under it
+A plaza with **ダチのみ** on, by a user who is not your ダチ: the mini still shows, a tap shows a calm note under it
 (「ユキのジュピターは ダチだけ」, fades with the mini); no flight, the card's auto-keep goes on as usual. No other new UI: no new
 buttons, the mini is the only affordance.
 
@@ -75,7 +75,7 @@ type UserPlaza = { userId; displayName; planetId; worksCount; oshiTrees: { categ
   or `u:<name>` (sky island post authors, Showtime oshi flyers). A sky island's mini stores the target (`VISIT_NEXT_KEY`, sessionStorage),
   SkyLab flies you home, MeadowLab opens that plaza as a new history step.
 - **Demo vs server:** the provider is the interface (`PlazaProvider.get / ofWho / list`); the server replaces it later with the same
-  shape: real ids, real oshi trees and words, the real ダチ relation and lock, online presence, the works room by id (today: two mock rooms
+  shape: real ids, real oshi trees and words, the real ダチ relation and ダチのみ switch, online presence, the works room by id (today: two mock rooms
   `friend1` / `friend2` shared by everyone), friend figures by real user (today: 6 faces, `who % 6`), and names for strangers (today:
   generated). Nothing else changes in the flow.
 - Per planet oshi lists (Jupiter art words, Mercury song words); a planet without its own list borrows the Jupiter list.

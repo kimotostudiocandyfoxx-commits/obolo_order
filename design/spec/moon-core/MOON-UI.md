@@ -17,7 +17,7 @@ Sketch files: `d37093b8-image.jpg` (final), `a335c453-image.jpg` (first). Status
 | Tap a friend | opens the chat with that friend and **resumes where it ended** (the first unread message, else the last). |
 | Sofa | sitting on the sofa opens the **chat history list**: newest first, search box, 「未読だけ」 filter; groups shown as small clusters. Rows open the chat the same way. |
 | Planet places (My~) | each planet's My~ (マイツリー, マイアイランド, マイレコード ...) appears **one at a time**, rising from below, when the player walks toward that planet's fixed compass direction. Planets that are not released do not appear. Walking into it **flies straight to that planet's My plaza** (the existing escort/visit flight). |
-| What a My~ is | a place **others can visit**: posted works only. Friends-only visibility is the ONE per-user ダチのみ lock; switching it changes all planets at once (sketch label ダチだけが見える). |
+| What a My~ is | a place **others can visit**: posted works only. Friends-only visibility is the ONE per-user ダチのみ switch; switching it changes all planets at once (sketch label ダチだけが見える). |
 | Private things | drafts, unfinished works, things only I see live in **Bluena** (the 「作りかけ」 folder), not in a My~. |
 | Making | drafts are made in the **Bati chat**; 「星へ飛ばす」 posts by kind (CORE-DESIGN `POST /works/:id/post`). Nothing is made on a planet. |
 

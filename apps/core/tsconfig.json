@@ -1,5 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "outDir": "dist", "rootDir": ".", "declaration": false, "noEmit": true },
-  "include": ["src", "scripts", "test", "vitest.config.ts"]
+  "include": ["src", "scripts", "test", "vitest.config.ts"],
+  // glue that loads the web app's files (their own tsc covers them); vitest runs it
+  "exclude": ["test/webAdapter.contract.test.ts"]
 }

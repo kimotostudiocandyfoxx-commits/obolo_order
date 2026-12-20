@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEGACY_VISIT, PLAZA_NAMES, canVisit, lockedNote, othersPlazaName, mockPlazaProvider as P, plazaFromSearch, plazaNameOf, plazaPushed } from './plazas';
+import { LEGACY_VISIT, PLAZA_NAMES, canVisit, friendsOnlyNote, othersPlazaName, mockPlazaProvider as P, plazaFromSearch, plazaNameOf, plazaPushed } from './plazas';
 import { PLANET_IDS } from './planets';
 import { visitStart, visitStep, warpDestination } from './visit';
 import { friendNameOf } from '@/lib/meadow/cutinWork';
@@ -47,7 +47,7 @@ describe('plaza provider (mock users)', () => {
     // someone else's: ＜名前＞の＜惑星名＞, never マイ
     expect(othersPlazaName('ミオ', 'jupiter')).toBe('ミオのジュピター');
     expect(othersPlazaName('ミオ', 'mercury')).toBe('ミオのマーキュリー');
-    expect(lockedNote(P.get('yuki', 'jupiter')!)).toBe('ユキのジュピターは ダチだけ');
+    expect(friendsOnlyNote(P.get('yuki', 'jupiter')!)).toBe('ユキのジュピターは ダチだけ');
     expect(Object.keys(PLAZA_NAMES).sort()).toEqual([...PLANET_IDS].sort());
   });
   it('?plaza= and the old ?visit= pick a plaza; unknown or me = own', () => {
@@ -64,7 +64,7 @@ describe('plaza provider (mock users)', () => {
   it('ダチのみ: friends may visit, others may not; public: anyone', () => {
     expect(canVisit(P.get('mio', 'jupiter'))).toEqual({ ok: true });
     expect(canVisit(P.get('sola', 'jupiter'))).toEqual({ ok: true }); // friends-only but a ダチ
-    expect(canVisit(P.get('yuki', 'jupiter'))).toEqual({ ok: false, reason: 'friends' });
+    expect(canVisit(P.get('yuki', 'jupiter'))).toEqual({ ok: false, reason: 'friendsOnly' });
     expect(canVisit(null)).toEqual({ ok: false, reason: 'none' });
   });
 });
@@ -89,7 +89,7 @@ describe('visit state machine', () => {
     expect(step(visitStart(), { t: 'tapMini', userId: 'haru', card: 'keep' }).fx.keep).toBe(false);
     expect(step(visitStart(), { t: 'tapMini', userId: 'haru', card: 'gone' }).fx.keep).toBe(false);
   });
-  it('locked plaza: a calm note, no wipe, no keep forced', () => {
+  it('ダチのみ plaza: a calm note, no wipe, no keep forced', () => {
     const r = step(visitStart(), { t: 'tapMini', userId: 'yuki', card: 'settle' });
     expect(r.fx.wipe).toBeUndefined();
     expect(r.fx.note).toContain('ダチだけ');
@@ -129,7 +129,7 @@ describe('visit state machine', () => {
     // a lock still holds on a goto
     expect(step(s0, { t: 'goto', userId: 'yuki' }).fx).toEqual({});
   });
-  it('warp while visiting: the host\'s plaza on the chosen planet; at home: your own; a locked host: the note', () => {
+  it('warp while visiting: the host\'s plaza on the chosen planet; at home: your own; a ダチのみ host: the note', () => {
     expect(warpDestination('mercury', P, 'mio')).toEqual({ plaza: 'mio', search: 'plaza=mio', banner: 'ミオのマーキュリー' });
     expect(warpDestination('mercury', P, null)).toEqual({ plaza: null, search: '', banner: 'マイマーキュリー' });
     expect(warpDestination('jupiter', P, 'yuki')).toEqual({ note: 'ユキのジュピターは ダチだけ' });

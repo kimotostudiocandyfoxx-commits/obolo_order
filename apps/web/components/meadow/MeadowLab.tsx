@@ -46,7 +46,7 @@ import { loadRings } from '@/lib/interior/store';
 import { ringsView } from '@/lib/interior/rings';
 import { plazaOwnerKey } from '@/lib/interior/mock';
 import { memberColorFromSearch } from '@/lib/planet/memberColor';
-import { OWN_MOCK_MEMBER_COLOR, VISIT_NEXT_KEY, mockPlazaProvider, othersPlazaName, plazaFromSearch, plazaIdOfKey, plazaNameOf, plazaPushed } from '@/lib/planet/plazas';
+import { OWN_MOCK_MEMBER_COLOR, VISIT_NEXT_KEY, getPlazaProvider, othersPlazaName, plazaFromSearch, plazaIdOfKey, plazaNameOf, plazaPushed } from '@/lib/planet/plazas';
 import { setVisitContext, visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
 import { START, VISIT_ARRIVE, addOwner } from '@/lib/meadow/world';
 import { playSe } from '@/lib/brushui/sound';
@@ -117,7 +117,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
   // whose plaza (マイ＜惑星名＞): mine, or another user's as a read-only guest (design/spec/visit-plaza.md; R-PLAY-13, R-DATA-15/16):
   // ?plaza=<userId> (lib/planet/plazas.ts mock users; the old ?visit=friend1|friend2 maps to ミオ / ソラ), or fly there from a work card's mini
-  const plazas = mockPlazaProvider;
+  const plazas = getPlazaProvider();
   const planetId = currentPlanet().id;
   // (a flight asked for from a sky island arrives here: SkyLab brings you home first, then this plaza opens; lib/planet/plazas VISIT_NEXT_KEY)
   const nextFromSky = useMemo(() => { try { const v = sessionStorage.getItem(VISIT_NEXT_KEY); if (v) sessionStorage.removeItem(VISIT_NEXT_KEY); return v && plazas.get(v, currentPlanet().id) ? v : null; } catch { return null; } }, []); // eslint-disable-line react-hooks/exhaustive-deps

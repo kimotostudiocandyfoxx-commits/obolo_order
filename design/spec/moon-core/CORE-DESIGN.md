@@ -19,7 +19,7 @@ Ids: UUID. Users keep the old uuid v4. Everything new is **UUIDv7** (time-sortab
 
 | Entity | Table | Key fields | Notes |
 |---|---|---|---|
-| User | `users` | `id` (= old users.id), `handle`, `display_name`, `birth_year` (int, nullable), `age_band` (generated: `u15`,`15-17`,`18+`; nullable = unknown), `plaza_lock` (`open`\|`friends`), `member_color` (8 ids), `kind` (`member`\|`npc`\|`test`), `status` (`active`\|`deleted`), `current_head_version`, `created_at` | ONE lock for all planets (decision 12/19). `ageClass` is never sent to other clients. |
+| User | `users` | `id` (= old users.id), `handle`, `display_name`, `birth_year` (int, nullable), `age_band` (generated: `u15`,`15-17`,`18+`; nullable = unknown), `friends_only` (boolean, default false: the one ダチのみ switch), `member_color` (8 ids), `kind` (`member`\|`npc`\|`test`), `status` (`active`\|`deleted`), `current_head_version`, `created_at` | ONE lock for all planets (decision 12/19). `ageClass` is never sent to other clients. |
 | Friendship | `friendships` | `(user_id, friend_id)`, `status` (`requested`\|`mutual`), `created_at` | needed for the relation. M1: read-only mirror filled by a sync job from old `follows`; later the source. Blocks: `blocks (blocker_id, blocked_id)`. |
 | Media | `media` | `id`, `owner_id`, `kind` (`image`\|`audio`\|`video`\|`model`), `mime`, `bytes`, `sha256`, `storage_key`, `state` (`pending`\|`ready`\|`deleted`), `meta` jsonb (w, h, seconds, poster_media_id) | immutable once `ready`. A work refers to media by id only, never a raw URL. |
 | Work | `works` | `id`, `owner_id`, `kind` (8: `art voice song radio book video model3d game`, = web `WorkKind`), `title`, `cover_media_id`, `current_version`, `tags` text[], `category_id`, `posted_at` (null = private, in Bluena; set once when posted), `pinned` bool, `price_yen` (0 or 8), `check_state` (`unchecked`\|`ok`\|`held`), `created_at`, `deleted_at` | **ONE row per work, one stable id, never copied** (DECISIONS #1). The planet is NOT stored: it is derived from `kind` (art -> Jupiter, song -> Mercury, voice -> Saturn, video -> Mars, radio -> Venus, book -> Pluto, game -> Neptune, model3d -> Uranus; the table lives in `packages/core-types`, voice -> Saturn follows the old `saturn_posts` and `design/spec/planet-saturn.md`; fixed. Only Jupiter (art) and Mercury (song) are active now). "Posting" = setting `posted_at`. The 88 h flying life is computed: flying while `now < posted_at + 88 h`, then the work lives inside its My~ (no field, no cron). Not re-posted after the 88 h: the author makes a new work (DECISIONS #2). Look/bati/lookup Moon kinds are not works. |
@@ -40,10 +40,10 @@ Ids: UUID. Users keep the old uuid v4. Everything new is **UUIDv7** (time-sortab
 
 In core: chat (§13). Not in core (stay old/frozen): push, billing subscription, story, voices, spells, the 60+ lab tables, continents/trips.
 
-Lock / visibility, one rule set (one function `viewerRelation(viewer, owner)` -> `self|dachi|guest|blocked`):
-- Plaza readable if `owner.plaza_lock = open` or relation in (`self`,`dachi`); else `403 {reason:'friends'}`.
+ダチのみ / visibility, one rule set (one function `viewerRelation(viewer, owner)` -> `self|dachi|guest|blocked`):
+- Plaza readable if the owner's ダチのみ switch is off (`friends_only = false`) or the relation is `self` or `dachi`; else `403 {code:'FRIENDS_ONLY'}`. In a list a stranger gets a shell (`gated: true`, nothing inside); the web shows the calm note 「ダチだけ」 (no emoji) instead of the plaza.
 - A work is visible to others only when `posted_at` is set and `deleted_at` is null. Unposted works (drafts, work in progress, things only I see) live in Bluena and are visible only to the owner. A My~ shows posted works only.
-- Under-15 owners: lock forced `friends` (R-DATA-17, legal-review item L1).
+- Under-15 owners: ダチのみ forced ON (never stored as forced; computed at read time) (R-DATA-17, legal-review item L1).
 
 ## 2. API surface (REST, JSON, `/v1`)
 
@@ -51,12 +51,12 @@ Auth: `Authorization: Bearer <old session token>`. Writes accept `Idempotency-Ke
 
 | Need | Endpoint | Notes |
 |---|---|---|
-| plaza get | `GET /v1/plazas/:userId/:planet` | the shape in `user-data-model.md` §4 (`displayName, look{icon,figure,head3d}, stage, memberColor, oshi[], lock, relation, online, form, friends[<=12], feeds`). 403 `friends` when locked. `ageClass` NOT returned. |
+| plaza get | `GET /v1/plazas/:userId/:planet` | the shape in `user-data-model.md` §4 (`displayName, look{icon,figure,head3d}, stage, memberColor, oshi[], friendsOnly, relation, online, form, friends[<=12], feeds`). 403 `friends` when locked. `ageClass` NOT returned. |
 | plaza of a figure (`ofWho`) | gone: figures carry the real `userId`; web `ofWho(who)` becomes `get(userId)`. | |
 | plaza list | `GET /v1/plazas?planet=jupiter&near=me` | friends + suggestions (M1: friends + a few seeded NPC/test users). |
 | plaza works | `GET /v1/plazas/:userId/:planet/works?ring=&cursor=` (inside, max 88) and `GET .../flying` (the 88 h posts) | `flying` = posted and `now < posted_at + 88 h`; inside = the rest of the posted works of the kinds of that planet. |
 | edit own plaza | `PATCH /v1/plazas/me/:planet` `{rings?, oshi?, form?}` + `If-Match: <version>` | optimistic concurrency, 409 on mismatch |
-| lock | `PUT /v1/me/plaza-lock` `{lock:'open'|'friends'}` | one per user |
+| ダチのみ | `PUT /v1/me/friends-only` `{friendsOnly: boolean}` | one per user, all planets, default off; an under-15 user cannot switch it off (`403 AGE_RESTRICTED`) |
 | me | `GET /v1/me`, `PATCH /v1/me` (display name, colour, frame shape) | |
 | media upload | `POST /v1/media` -> `{mediaId, uploadUrl}` (presigned R2 PUT), `POST /v1/media/:id/complete` | server probes the file against the preset (validate only, never converts), checks size, mime, sha256, quota |
 | work create (Moon) | `POST /v1/works` `{kind, title, versions[0]}` -> private work | called by the Moon create step with a finished job result |
@@ -160,7 +160,7 @@ Rules inherited from `@obolo/ledger` §3.2 (legal architecture, keep): mana is s
 ## 6. Age rules (all flagged legal-review, R-OPEN-13; the core only has the slots)
 | # | Item | Current conflicting sources | Core behaviour until reviewed |
 |---|---|---|---|
-| L1 | plaza visibility by age | R-DATA-17: under 15 always ダチのみ; 15-17 start locked, open with a guardian; 18+ free | store `age_band`; enforce only "under 15 => lock=friends"; the guardian flow is NOT built |
+| L1 | plaza visibility by age | R-DATA-17: under 15 always ダチのみ; 15-17 start with ダチのみ on, open with a guardian; 18+ free | store `age_band`; enforce only "under 15 => ダチのみ forced on"; the guardian flow is NOT built |
 | L2 | mana = own-service prepaid instrument; earnings as payable; payout | `@obolo/ledger` header (自家型前払式支払手段, no 資金移動業), `docs/地球の銀行_調査メモ.md` | architecture kept; lawyer must confirm before M5 |
 | L3 | who may buy / sell | `SH/pouch.ts`: buy from 13, sell 13-15 only with guardian; monthly caps 888 / 8,888 yen; R-DATA-17: "same idea" for 8 yen | **real-money buy/sell = 18+ only** at M5 launch (recommendation); test mode has no age gate |
 | L4 | guardian consent method, age verification method | `users.guardian_consent_*`, `pouch_state.guardian_consent_at` (self-declared today) | not built; `birth_year` is self-declared, never trusted for money beyond the rule above |
@@ -186,13 +186,13 @@ Rules inherited from `@obolo/ledger` §3.2 (legal architecture, keep): mana is s
 |---|---|
 | §2 ids (`userId`, `planetId`, `plazaId`, `workId`, `ringId`) | §3 (adds UUIDv7 rule, versions) |
 | §3 registry | §7 registry with delete handlers, same test idea |
-| `plazas (user_id, planet, lock, oshi_json, rings_json, ...)` | `plazas` (lock moved to `users.plaza_lock`, as decided) |
-| `users.plaza_lock`, `users.settings_json` | `users.plaza_lock`, `users.member_color`, `users.settings` jsonb (frame shape) |
+| `plazas (user_id, planet, lock, oshi_json, rings_json, ...)` | `plazas` (the switch moved to `users.friends_only`, as decided) |
+| `users.plaza_lock`, `users.settings_json` | `users.friends_only`, `users.member_color`, `users.settings` jsonb (frame shape) |
 | `bluena_saves + planet, folder, stars` | `collects` + `folders` |
 | works adapter `works(user, planet)` over old tables | not needed for new data; read-only legacy adapter for Jupiter/Mercury history only (§10 step 7) |
 | §4 real `PlazaProvider` shape | `GET /v1/plazas/:userId/:planet` identical shape |
 | §5 migration steps 1-7 | replaced by milestones M1-M5 below (steps 1 and 7 become "do not touch old tables") |
-| §7 owner decisions #1 delete works, #2 one lock, #3 per-work dachi dropped | adopted as is; #4 deliveries/old characters stay frozen |
+| §7 owner decisions #1 delete works, #2 one ダチのみ switch, #3 per-work dachi dropped | adopted as is; #4 deliveries/old characters stay frozen |
 | NPC `users.kind='npc'` | adopted (`users.kind`) |
 | oshiTrees later | out of scope |
 

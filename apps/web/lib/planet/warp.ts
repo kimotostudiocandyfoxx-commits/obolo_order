@@ -156,13 +156,13 @@ export function arcItemAt(a: ArcLayout, idx: number, count: number, x: number, y
  * ---- warping while a guest (owner 2026-12-19) ----
  * The interface with the visit side (lib/planet/visit.ts, plazas.ts; the visit worker owns those):
  *   currentHost()            whose plaza the viewer stands in now (null = their own) = visit.ts visitContext; MeadowLab sets it on every arrival.
- *   visitPlanet(host, to)    where a warp to `to` lands for that host: their plaza on `to`, or a calm locked note (ダチのみ, viewer not ダチ).
+ *   visitPlanet(host, to)    where a warp to `to` lands for that host: their plaza on `to`, or a calm ダチのみ note (viewer not ダチ).
  * HOME stays the visit side's: the home token always brings the viewer back to their own plaza.
  */
 // ONE implementation of the visit context: lib/planet/visit.ts (the visit side) holds it; these are the warp's names for it
 export { visitContext as currentHost, setVisitContext as setCurrentHost } from './visit';
-export type WarpLanding = { kind: 'go'; host: string | null; banner: string } | { kind: 'locked'; note: string };
+export type WarpLanding = { kind: 'go'; host: string | null; banner: string } | { kind: 'friendsOnly'; note: string };
 export function visitPlanet(host: string | null, to: PlanetId, provider: PlazaProvider): WarpLanding {
   const d = warpDestination(to, provider, host);
-  return 'note' in d ? { kind: 'locked', note: d.note } : { kind: 'go', host: d.plaza, banner: d.banner };
+  return 'note' in d ? { kind: 'friendsOnly', note: d.note } : { kind: 'go', host: d.plaza, banner: d.banner };
 }

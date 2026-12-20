@@ -62,7 +62,7 @@ Legend — **Del**: what account deletion (`AccountService.deleteAccount`: `DELE
 | Old part | Conflict / duplicate | Proposal |
 |---|---|---|
 | Per-planet work tables (`jupiter_posts`, `saturn_posts`, `planet_posts`, …) with different columns | the new design has ONE work shape for all planets (`lib/planet/work.ts` WorkRef) | **keep** the tables (they hold real data and money links), add one read view / adapter `works(user, planet)`; new planets write through one `works` API |
-| `scope` on posts (planet / dachi / mine) + `planet_work_meta.visibility` | two visibility places; new rule: the **plaza** lock 「ダチのみ」, works are public or private (Moon) | **change**: keep `mine` = private on the Moon; plaza lock decides who sees the rest; retire per-work `dachi` later (ask the owner) |
+| `scope` on posts (planet / dachi / mine) + `planet_work_meta.visibility` | two visibility places; new rule: the **plaza** switch 「ダチのみ」, works are public or private (Moon) | **change**: keep `mine` = private on the Moon; plaza lock decides who sees the rest; retire per-work `dachi` later (ask the owner) |
 | `planet_homes.order_json` (the old home arrangement) | My-○○ rings (`rings.v1`) replace it | **change**: `planet_homes` becomes the plaza row (user, planet) and gains `rings_json` (or a `plaza_rings` table) |
 | `jupiter_branches` (4 branch names on `users`) | rings with names replace branches | **drop** after rings ship |
 | `bluena_saves` (collected works) | matches 「集める」; lacks `planet` | **keep**, add `planet` and `folder` / `stars` (from the web inbox shape) |
@@ -117,10 +117,10 @@ A small server module `apps/api/src/userdata/registry.ts` (to build) lists every
 ### Domains of the new foundation (missing today → to add)
 | Domain | Scope | Store (proposal) | Visibility | Retention |
 |---|---|---|---|---|
-| Plaza (per planet) | user×planet | `planet_homes` grows into `plazas (user_id, planet, lock, oshi_json, rings_json, frame_shape?, updated_at)` | owner edits; visitors read | account |
+| Plaza (per planet) | user×planet | `planet_homes` grows into `plazas (user_id, planet, oshi_json, rings_json, frame_shape?, updated_at)` | owner edits; visitors read | account |
 | My-○○ rings / folders | user×planet | `plazas.rings_json` `[{ id, name, order, workIds }]` (the `rings.v1` shape) | plaza | account |
 | Tree / island growth stage | derived from works count (`growthStage`) | none (computed) | own: real; visitor: neutral (owner default) | — |
-| Lock 「ダチのみ」 | user (one switch) or user×planet | `users.plaza_lock` (one switch, RULEBOOK R-DATA-16) | self | account |
+| 「ダチのみ」 switch | user (one switch) or user×planet | `users.friends_only` (one switch, default off, RULEBOOK R-DATA-16; the core is built this way, `apps/core`) | self | account |
 | Oshi trees + words (8 per planet) | user×planet | `plazas.oshi_json` `[{ categoryId, word }]` | plaza | account |
 | Works per planet | user×planet | existing tables via one `works(user, planet)` adapter | public / plaza | account (delete, not only hide) |
 | Collected works (集める) | user×planet | `bluena_saves` + `planet`, `folder`, `stars` | self | account |
@@ -130,7 +130,7 @@ A small server module `apps/api/src/userdata/registry.ts` (to build) lists every
 | Frame shape (丸 / 四角) | user | `users.settings_json.frameShape` | self | account |
 | Rider / friend-kit choice (planet forms) | user×planet | `plazas.form_json` | plaza | account |
 | Visit history / collect history | user | `visits (user_id, plaza_id, at)` capped, `bluena_saves.created_at` | self | 400 days |
-| Online flag | user | KV `online:<userId>` with TTL (heartbeat) | plaza (ダチ only if locked) | ttl |
+| Online flag | user | KV `online:<userId>` with TTL (heartbeat) | plaza (ダチ only if ダチのみ is on) | ttl |
 | Member colour (one of 8 soft colours, owner 12/19, DECISIONS-LATEST §5c) | user (one for every planet) | `users.settings_json.memberColor` (id: `sakura`…`ruri`; るり replaced すな 12/19; the same 8 colours are the planets' colours, `PlanetConfig.planetColor`, not tied to the user's colour); default = deterministic from the user id until chosen | plaza (visitors see it on the host's My-○○) | account |
 | **`oshiTrees` — user-made oshi trees (LATER, NOT BUILT; owner idea 12/19, DECISIONS-LATEST §5d)** | user (creator) × planet | `oshi_trees (id, creator_user_id, planet, category / content kind, word, leaf_color, fan_shape, created_at)`; `word` = typeset text, `leaf_color` = an id of the fixed palette (like the member colours), `fan_shape` = an id of a preset set. **No image generation for the fan face**: the app typesets word + colour + preset shape | plaza / public (to decide with the feature) | account (creator) — what happens to a tree others gather in when its creator leaves: open |
 
@@ -144,7 +144,7 @@ A small server module `apps/api/src/userdata/registry.ts` (to build) lists every
   stage: number,                     // tree / island growth; visitors get NEUTRAL_STAGE unless the owner decides otherwise
   memberColor: 'sakura' | 'coral' | 'tamago' | 'wakaba' | 'mint' | 'sky' | 'fuji' | 'ruri',   // tints the host's My-○○ lead part
   oshi: [{ categoryId, word }],      // up to 8
-  lock: 'public' | 'friends', relation: 'self' | 'dachi' | 'guest',
+  friendsOnly: boolean, relation: 'self' | 'dachi' | 'guest',
   online: boolean,                   // shown only to whom may see the plaza
   form: { rider?, kit? },
   friends: [{ userId, displayName, look: { icon, card } }],   // the host's figures in the plaza (≤ 12)
@@ -153,9 +153,9 @@ A small server module `apps/api/src/userdata/registry.ts` (to build) lists every
 
 - Locked and the viewer not ダチ → `403 { reason: 'friends' }` (the client's calm note, `canVisit`).
 - `GET /plazas/:userId/:planet/works?ring=<id>&cursor=` → the works inside (88 max), `GET …/flying` → 88-hour posts.
-- `PATCH /plazas/me/:planet` (rings, oshi words, form), `PUT /me/plaza-lock`, `POST /me/collect { workId, kind }` (集める).
+- `PATCH /plazas/me/:planet` (rings, oshi words, form), `PUT /me/friends-only`, `POST /me/collect { workId, kind }` (集める).
 - Mapping from the mock: `mockPlazaProvider.get(userId, planet)` → `GET /plazas/:userId/:planet`; `list(planet)` → `GET /plazas?planet=&near=me`
-  (friends + suggestions); `ofWho(who)` → gone (figures carry real `userId`); `UserPlaza.worksCount` → `stage`; `visibility` → `lock`;
+  (friends + suggestions); `ofWho(who)` → gone (figures carry real `userId`); `UserPlaza.worksCount` → `stage`; `visibility` → `friendsOnly`;
   `dachi` → `relation`; `ageClass` → **not sent** (R-OPEN-13); `who` / `roomKey` → `look` / feeds.
 
 ## 5. Migration plan (smallest first)
@@ -163,7 +163,7 @@ A small server module `apps/api/src/userdata/registry.ts` (to build) lists every
 1. **Registry + test** (no behaviour change): list today's domains (§1.2) with their current delete rules; the test that every
    `user_id` table is listed. Fixes found by it: delete (not hide) works and `planet_homes` / `trip_passes` / `work_homecomings` on account
    deletion — owner OK needed (works bought by others stay playable? → ask).
-2. **Plaza row:** add `plazas` (or extend `planet_homes`) with `rings_json`, `oshi_json`, `form_json`; `users.plaza_lock`,
+2. **Plaza row:** add `plazas` (or extend `planet_homes`) with `rings_json`, `oshi_json`, `form_json`; `users.friends_only`,
    `users.settings_json`. Read endpoint `GET /plazas/:userId/:planet` behind a flag; web `PlazaProvider` gets a real implementation.
 3. **Rings and collects to the server:** `obolo.interior.rings.v1.me` and `obolo.bluena.inbox` upload once, then the server is the source;
    `bluena_saves` gains `planet`, `folder`, `stars`.
@@ -177,15 +177,15 @@ A small server module `apps/api/src/userdata/registry.ts` (to build) lists every
 - Deleting works on account deletion vs buyers' rights (8 円 purchases): owner + legal.
 - Hidden-not-deleted rows today keep dead file URLs; harmless but untidy until step 1.
 - Mock ids built from names (`u:<name>`) must never be sent to the server; step 2 replaces them.
-- One lock for all planets (RULEBOOK) vs per-planet lock: proposal = one switch (simpler, as decided); per planet only if the owner asks.
+- One ダチのみ switch for all planets (RULEBOOK) vs per-planet: proposal = one switch (simpler, as decided); per planet only if the owner asks.
 
 ## 7. Owner decisions (2026-12-19; also in DECISIONS-LATEST §5b)
 
 | # | Question | Status |
 |---|---|---|
 | 1 | A leaving user's works: hide or delete | **decided: delete** (registry `onDeleteAccount` deletes works rows + files). Works bought for 8 円: **open — legal check** (buyers' access vs deletion) |
-| 2 | 「ダチのみ」 lock: one or per planet | **decided: one per user, all planets** (`users.plaza_lock`) |
-| 3 | Per-work 「ダチだけ」 visibility (`scope = dachi`, `planet_work_meta.visibility`) | **decided: dropped**, the plaza lock decides; `mine` (Moon-private) unchanged. Migration: existing `dachi`-scoped works → treat as public under the plaza lock (or Moon-private if the owner prefers: ask at migration time) |
+| 2 | 「ダチのみ」 lock: one or per planet | **decided: one per user, all planets** (`users.friends_only`) |
+| 3 | Per-work 「ダチだけ」 visibility (`scope = dachi`, `planet_work_meta.visibility`) | **decided: dropped**, the ダチのみ switch decides; `mine` (Moon-private) unchanged. Migration: existing `dachi`-scoped works → treat as public under the plaza lock (or Moon-private if the owner prefers: ask at migration time) |
 | 4 | Old characters, 「ダチに届ける」 (`deliveries`) | **open** until the owner explains the story; kept read-only, nothing removed |
 
 ### 7a. Later (not built): users create their own oshi trees (owner idea, 2026-12-19)

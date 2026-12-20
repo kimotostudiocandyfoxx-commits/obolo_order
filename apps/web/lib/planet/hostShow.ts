@@ -12,7 +12,12 @@ import { othersPlazaName, type UserPlaza } from './plazas';
  */
 const HOUR = 3600e3;
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+/** the core adapter (lib/core, flag on): the host's real flying works for the sofa; null = not a core plaza, use the mock below */
+let hostOverride: ((p: UserPlaza) => ShowItem[] | null) | null = null;
+export const installHostShow = (f: typeof hostOverride): void => void (hostOverride = f);
 export function hostShowItems(p: UserPlaza, now = Date.now()): ShowItem[] {
+  const real = hostOverride?.(p);
+  if (real) return real;
   const n = Math.max(1, Math.min(12, p.worksCount));
   const h0 = hash(p.userId);
   return Array.from({ length: n }, (_, i) => {

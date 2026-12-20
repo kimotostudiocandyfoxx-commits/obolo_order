@@ -149,11 +149,11 @@ describe('warping as a guest (owner 12/19: the same host, on the chosen planet)'
     expect(warpUrl('mercury', '?plaza=mio&start=sky&hint=off', 'mio')).toBe('/lab/planet/mercury?hint=off&plaza=mio');
     setCurrentHost(null);
   });
-  it('a host locked to ダチのみ on that planet (viewer not ダチ): a calm note, no warp', () => {
-    const p: PlazaProvider = { ...mockPlazaProvider, get: (id, planet) => { const u = mockPlazaProvider.get(id, planet); return u && planet === 'mercury' ? { ...u, visibility: 'friends', dachi: false } : u; } };
+  it('a host with ダチのみ on that planet (viewer not ダチ): a calm note, no warp', () => {
+    const p: PlazaProvider = { ...mockPlazaProvider, get: (id, planet) => { const u = mockPlazaProvider.get(id, planet); return u && planet === 'mercury' ? { ...u, friendsOnly: true, dachi: false } : u; } };
     const l = visitPlanet('haru', 'mercury', p);
-    expect(l.kind).toBe('locked');
-    expect(l.kind === 'locked' && l.note).toContain('ダチだけ');
+    expect(l.kind).toBe('friendsOnly');
+    expect(l.kind === 'friendsOnly' && l.note).toContain('ダチだけ');
   });
   it('a host the provider does not know falls back to your own plaza', () => {
     const none: PlazaProvider = { ...mockPlazaProvider, get: () => null };

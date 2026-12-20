@@ -134,7 +134,7 @@ Scale: ~40,000 tracked files (most are art/design assets); API = 80 SQL migratio
 
 | What | Where | What it does | Status | Overlaps / conflicts | Verdict |
 |---|---|---|---|---|---|
-| ダチ (mutual follow) | `follows`, `dachi_requests` (0008, 0072), `S/dachi/*`, `W/lib/dachi/*`, card token link `/dachi/<token>` | the relation behind the 「ダチのみ」 lock | LIVE | web mock `UserPlaza.dachi` | KEEP as the source for the relation in M1 (read adapter), PORT later |
+| ダチ (mutual follow) | `follows`, `dachi_requests` (0008, 0072), `S/dachi/*`, `W/lib/dachi/*`, card token link `/dachi/<token>` | the relation behind the 「ダチのみ」 switch | LIVE | web mock `UserPlaza.dachi` | KEEP as the source for the relation in M1 (read adapter), PORT later |
 | Groups, chat, DMs, calls | `dachi_groups*`, `dachi_messages`, `dm_messages`, `call_sessions`, `bati_rooms`, `bati_talk_messages`, `S/dachi`, `S/buddy`, `S/comms`, `SH/dachi*.ts` | talk | LIVE | | FREEZE (not part of core) |
 | Blocks / reports / hides | `user_blocks`, `user_reports`, `person_hides`, `work_hides`, `S/admin/reports.controller.ts`, `S/planets/work-safety.*` | safety | LIVE | | KEEP; core must respect blocks (viewer relation) |
 | Push | `push_subscriptions`, `S/push/*` | notifications | LIVE | | KEEP |

@@ -117,6 +117,9 @@ export function loadImg(src: string) {
     p = new Promise((res) => {
       const im = new Image();
       im.decoding = 'async';
+      // a picture from another origin (the core's media bucket) must be asked for with CORS, or it taints the atlas canvas and the frame stays blank;
+      // same-origin pictures (every mock one) are requested exactly as before
+      if (/^(https?:)?\/\//.test(src) && new URL(src, location.href).origin !== location.origin) im.crossOrigin = 'anonymous';
       im.onload = () => res(im);
       // a failure is not cached (a transient network error must not leave the frame blank for the whole session)
       im.onerror = () => (imgCache.delete(src), res(null));

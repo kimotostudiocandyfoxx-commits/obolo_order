@@ -1,4 +1,4 @@
-import { canVisit, lockedNote, mockPlazaProvider, othersPlazaName, plazaNameOf, type PlazaProvider } from './plazas';
+import { canVisit, friendsOnlyNote, getPlazaProvider, othersPlazaName, plazaNameOf, type PlazaProvider } from './plazas';
 
 /**
  * Flying to another user's plaza (ユアツリー; RULEBOOK R-PLAY-13, design/spec/visit-plaza.md): a tiny pure state machine, no DOM.
@@ -7,7 +7,7 @@ import { canVisit, lockedNote, mockPlazaProvider, othersPlazaName, plazaNameOf, 
  *   anywhere --goto(user | null) (browser back / forward, the edge swipe: one step along the chain)--> going --covered--> there
  * Plaza to plaza endlessly: every user has a plaza (lib/planet/plazas.ts), so every hop can lead on (owner 12/19).
  * The work on the card is KEPT when the visit starts unless it was swiped away first (auto-keep, R-PLAY-02): `keep` says so.
- * A plaza locked to ダチのみ (R-DATA-16) for a non-friend: no visit, a calm note instead.
+ * A plaza with ダチのみ on (R-DATA-16) for a non-friend: no visit, a calm note instead.
  */
 export type CardPhase = 'settle' | 'keep' | 'dismiss' | 'gone';
 export type VisitState = {
@@ -19,7 +19,7 @@ export type VisitState = {
 export type VisitEvent =
   | { t: 'tapMini'; userId: string; card: CardPhase }
   | { t: 'home' }
-  /** the browser's back / forward (the edge swipe): straight to that step of the chain (null = home); a lock still holds */
+  /** the browser's back / forward (the edge swipe): straight to that step of the chain (null = home); ダチのみ still holds */
   | { t: 'goto'; userId: string | null }
   | { t: 'covered' };
 export type VisitEffects = { wipe?: boolean; keep?: boolean; note?: string; arrive?: string | null };
@@ -33,7 +33,7 @@ export function visitStep(s: VisitState, e: VisitEvent, provider: PlazaProvider,
       if (going(s)) return { s, fx: {} };
       const p = provider.get(e.userId, planet);
       const ok = canVisit(p);
-      if (!ok.ok) return { s, fx: p && ok.reason === 'friends' ? { note: lockedNote(p) } : {} };
+      if (!ok.ok) return { s, fx: p && ok.reason === 'friendsOnly' ? { note: friendsOnlyNote(p) } : {} };
       // the work on the card is kept as the visit starts (unless swiped away, or already kept)
       const keep = e.card === 'settle';
       // already standing in their plaza: nothing to fly to (the card's keep still applies)
@@ -56,18 +56,18 @@ export function visitStep(s: VisitState, e: VisitEvent, provider: PlazaProvider,
 
 /**
  * The visit context the planet warp reads (owner 12/19): while you stand in someone's plaza, warping to another planet takes you to THAT
- * user's plaza on the chosen planet (their マイ＜惑星名＞ there, the lock rule applies); at home it is your own plaza there. MeadowLab sets it
+ * user's plaza on the chosen planet (their マイ＜惑星名＞ there, the ダチのみ rule applies); at home it is your own plaza there. MeadowLab sets it
  * on every arrival. HOME always returns to the viewer's own plaza.
  */
 let host: string | null = null;
 export const setVisitContext = (h: string | null) => void (host = h);
 export const visitContext = (): string | null => host;
-/** where a warp to `planet` lands: { plaza: host id | null (own), search: the ?plaza= query part, banner } or a calm note when locked */
-export function warpDestination(planet: string, provider: PlazaProvider = mockPlazaProvider, h: string | null = host): { plaza: string | null; search: string; banner: string } | { note: string } {
+/** where a warp to `planet` lands: { plaza: host id | null (own), search: the ?plaza= query part, banner } or a calm note when ダチのみ keeps you out */
+export function warpDestination(planet: string, provider: PlazaProvider = getPlazaProvider(), h: string | null = host): { plaza: string | null; search: string; banner: string } | { note: string } {
   if (!h) return { plaza: null, search: '', banner: plazaNameOf(planet) };
   const p = provider.get(h, planet);
   const ok = canVisit(p);
-  if (!p || !ok.ok) return p ? { note: lockedNote(p) } : { plaza: null, search: '', banner: plazaNameOf(planet) };
+  if (!p || !ok.ok) return p ? { note: friendsOnlyNote(p) } : { plaza: null, search: '', banner: plazaNameOf(planet) };
   return { plaza: p.userId, search: `plaza=${encodeURIComponent(p.userId)}`, banner: othersPlazaName(p.displayName, planet) };
 }
 /** the planet warp (lib/planet/warp.ts) reads this context as currentHost() and lands through warpDestination (its visitPlanet) */

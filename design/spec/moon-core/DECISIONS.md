@@ -52,4 +52,4 @@ Plain facts, one line of why each. These override anything in `CORE-DESIGN.md` o
 
 20. **Sign-up stays invite-only for the 300-person test (owner, 2026-12-20).** Unknown emails get the same silent answer as known ones. Open sign-up is a later decision (OPEN-QUESTIONS Q1b).
 
-Earlier decisions that stay (from `design/DECISIONS-LATEST.md` and `user-data-model.md` §7): one plaza lock 「ダチのみ」 per user for all planets; per-work 「ダチだけ」 dropped; delete user = delete works; no rankings, creators never see who kept; keeping is final; ~~maker gets all 8 yen (fee 0, 12/13)~~ superseded by #12 (8% gross market fee).
+Earlier decisions that stay (from `design/DECISIONS-LATEST.md` and `user-data-model.md` §7): one 「ダチのみ」 switch per user for all planets (default off, forced on under 15; strangers meet the calm note 「ダチだけ」); per-work 「ダチだけ」 dropped; delete user = delete works; no rankings, creators never see who kept; keeping is final; ~~maker gets all 8 yen (fee 0, 12/13)~~ superseded by #12 (8% gross market fee).

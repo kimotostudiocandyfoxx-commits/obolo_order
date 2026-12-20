@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { Db } from '../db/db';
 import { friendships, media, plazas, users, works, workVersions } from '../db/schema';
 import { uuidv5 } from '../ids';
-import { INSIDE_COUNT, castPic, flyingPlan, insidePlan, mockPriceOf, ringNameOf, showPic } from './mockAlign';
+import { INSIDE_COUNT, setSongTitles, castPic, flyingPlan, insidePlan, mockPriceOf, ringNameOf, showPic } from './mockAlign';
 
 /**
  * Test users and works for the core-test environment (M1-PLAN §4). FICTIONAL people only; every row has test = true.
@@ -103,6 +103,9 @@ export async function seedTest(db: Db, o: { now?: Date; publicDir?: string | nul
   const publicDir = o.publicDir ?? null;
   const HOUR = 3600_000;
   const manifest = new Map<string, SeedMediaFile>();
+  // the web's song titles for the record jackets (Mercury); without the file the seed's own titles are used
+  const titlesFile = publicDir ? join(publicDir, '../lib/planetTemplate/castSongsMore.json') : null;
+  setSongTitles(titlesFile && existsSync(titlesFile) ? JSON.parse(readFileSync(titlesFile, 'utf8')) : {});
   const result: SeedResult = { users: 0, works: 0, media: 0, friendships: 0, manifest: [] };
 
   for (const u of SEED_USERS) {

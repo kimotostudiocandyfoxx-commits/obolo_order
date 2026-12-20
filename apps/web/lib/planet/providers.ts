@@ -9,8 +9,13 @@ import type { PlanetId } from './planets';
  * planet (stable identity for effects).
  */
 const cache = new Map<PlanetId, ContentProvider>();
+/** the core adapter (lib/core, flag on) answers for the planets the core serves; null / undefined = the mock below, as always */
+let override: ((planet: PlanetId) => ContentProvider | null) | null = null;
+export const installContentProviders = (f: typeof override): void => void (override = f);
 export function planetProvider(): ContentProvider {
   const id = currentPlanet().id;
+  const o = override?.(id);
+  if (o) return o;
   let p = cache.get(id);
   if (!p) cache.set(id, (p = id === 'jupiter' ? jupiterMockProvider : { ...jupiterMockProvider, planet: id }));
   return p;

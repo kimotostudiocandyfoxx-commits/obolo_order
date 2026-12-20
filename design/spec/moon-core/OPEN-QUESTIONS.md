@@ -50,7 +50,7 @@ Legal item added with this batch: L9, Bati replies use an external model (terms 
 
 | # | Question | Recommended answer | Why |
 |---|---|---|---|
-| 13 | **DECIDED (DECISIONS #16; legal L1/L3/L12)** Age rules | Real-money buy/sell 18+ only at launch; under 15: plaza locked to ダチのみ (decided); 15-17 after legal review and a guardian flow. Test mode has no age gate. | Safest start and easy to widen later; all of it is R-OPEN-13. |
+| 13 | **DECIDED (DECISIONS #16; legal L1/L3/L12)** Age rules | Real-money buy/sell 18+ only at launch; under 15: ダチのみ forced on (decided); 15-17 after legal review and a guardian flow. Test mode has no age gate. | Safest start and easy to widen later; all of it is R-OPEN-13. |
 | 14 | **DECIDED (DECISIONS #16)** Notifications | Reuse the old push for: unread chat (one per chat per hour at most) and a quiet private note when a work sells. Nothing else, no counts of keeps. | Push already exists; quiet by design (sales are private). |
 | 15 | **DECIDED (DECISIONS #16)** Account deletion and privacy | One 'delete me' that removes works, files, collects, chat, plaza and heads; money records are kept for the legal period without the name; refunds on sold works follow DECISIONS #3; a data export request later. | One registry, one test that no table is forgotten; money records are required by law. |
 

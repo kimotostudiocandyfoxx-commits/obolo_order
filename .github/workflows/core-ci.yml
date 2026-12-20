@@ -1,13 +1,15 @@
 # apps/core + packages/core-types: build, typecheck, tests (in-process Postgres), and the migrations + seed against a real Postgres 16.
 # Checks only. This workflow has NO deploy step, NO cloud credentials and NO secrets.
+# The web adapter (apps/web/lib/core and the few web files it reads, pure TypeScript with no packages) is tested against this server here
+# (apps/core/test/webAdapter.contract.test.ts), so a change to those web folders runs this job too.
 name: Core CI
 
 on:
   push:
     branches: [main, 'claude/**']
-    paths: ['apps/core/**', 'packages/core-types/**', '.github/workflows/core-ci.yml']
+    paths: ['apps/core/**', 'packages/core-types/**', 'apps/web/lib/core/**', 'apps/web/lib/planet/**', 'apps/web/lib/interior/**', 'apps/web/lib/showtime/**', 'apps/web/lib/api/token.ts', '.github/workflows/core-ci.yml']
   pull_request:
-    paths: ['apps/core/**', 'packages/core-types/**', '.github/workflows/core-ci.yml']
+    paths: ['apps/core/**', 'packages/core-types/**', 'apps/web/lib/core/**', 'apps/web/lib/planet/**', 'apps/web/lib/interior/**', 'apps/web/lib/showtime/**', 'apps/web/lib/api/token.ts', '.github/workflows/core-ci.yml']
 
 permissions:
   contents: read
