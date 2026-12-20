@@ -1,0 +1,81 @@
+import * as THREE from 'three';
+import { createFriendKits, loadHead, type KitDraw } from '@/lib/trip3d/friendKits';
+import { KIT_MEMBERS, whoOf } from '@/lib/moon3d/friendSource';
+import { toonRamp } from './paint';
+
+/**
+ * The Jupiter simplified friend model for the Moon plaza (friendKits.ts, the same module the Jupiter plaza uses): per kit instanced bodies (1 body draw
+ * + 1 wing draw), the member's real head on the nearest friend and a baked head card (2 triangles, 1 draw) on the rest. Built exactly like the Jupiter plaza:
+ * a 4 x 4 head-card atlas baked once from the members' heads (cell 8 + member), kit 'sit' (the tiny winged Bati, default), form 'winged'.
+ * Friends float: the plaza drives position / bob / yaw; nothing is allocated per frame.
+ */
+export type KitFriends = {
+  group: THREE.Group;
+  /** bake the head cards and load the heads (async; shaders are compiled by the caller afterwards) */
+  ready: Promise<void>;
+  update: (list: (Omit<KitDraw, 'who' | 'kit' | 'flap' | 'ph' | 'head'> & { userId: string })[], t: number, cam: THREE.Camera) => void;
+  tris: () => Record<string, number>;
+  dispose: () => void;
+};
+
+export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16): KitFriends {
+  const disposables: { dispose(): void }[] = [];
+  const keep = <T extends { dispose(): void }>(x: T) => { disposables.push(x); return x; };
+  const CELL = 256, ROWS = 4;
+  const atlas = keep(new THREE.WebGLRenderTarget(CELL * 4, CELL * ROWS, { samples: 4, colorSpace: THREE.SRGBColorSpace }));
+  const kits = createFriendKits({
+    keep, max, cardTex: atlas.texture, headCell: (who) => 8 + (who % KIT_MEMBERS.length), gradientMap: toonRamp(), decorate: (m) => m,
+    headScale: 0.5, headMode: 'full', fullHeads: 1, fullIn: 12, fullOut: 14, form: 'winged',
+  });
+  const bakeScene = new THREE.Scene();
+  bakeScene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#bfe0a0'), 1.55));
+  const sun = new THREE.DirectionalLight(new THREE.Color('#fff1dc'), 1.65);
+  sun.position.set(-0.55, 1, 0.65);
+  bakeScene.add(sun);
+  const bakeCam = new THREE.PerspectiveCamera(22, 1, 0.1, 50);
+  let gone = false;
+  const bakeCell = (i: number, obj: THREE.Object3D) => {
+    bakeScene.add(obj);
+    obj.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(obj);
+    const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+    const r = Math.max(sz.x, sz.y) * 0.54;
+    const d = r / Math.tan(THREE.MathUtils.degToRad(11));
+    bakeCam.position.set(c.x, c.y + d * 0.12, c.z + d);
+    bakeCam.lookAt(c);
+    const x0 = (i % 4) * CELL, y0 = Math.floor(i / 4) * CELL;
+    atlas.viewport.set(x0, y0, CELL, CELL);
+    atlas.scissor.set(x0, y0, CELL, CELL);
+    atlas.scissorTest = true;
+    renderer.setRenderTarget(atlas);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(bakeScene, bakeCam);
+    atlas.scissorTest = false;
+    atlas.viewport.set(0, 0, CELL * 4, CELL * ROWS);
+    renderer.setRenderTarget(null);
+    bakeScene.remove(obj);
+  };
+  const ready = (async () => {
+    const parts = await Promise.all(KIT_MEMBERS.map((id) => loadHead(`/lab/planet-mini/heads/${id}.glb`, -90)));
+    if (gone) return;
+    for (const p of parts) if (p) keep(p.geo);
+    kits.setHeads(parts);
+    const clearColor = new THREE.Color(); renderer.getClearColor(clearColor);
+    const ca = renderer.getClearAlpha();
+    for (let i = 0; i < KIT_MEMBERS.length; i++) { const h = kits.headMesh(i); if (h) bakeCell(8 + i, h); }
+    renderer.setClearColor(clearColor, ca);
+  })().catch((e) => console.warn('moon3d: Jupiter friend kit heads failed', e));
+  const draws: KitDraw[] = [];
+  return {
+    group: kits.group,
+    ready,
+    update(list, t, cam) {
+      draws.length = 0;
+      for (const f of list) draws.push({ x: f.x, y: f.y, z: f.z, face: f.face, s: f.s, who: whoOf(f.userId), kit: 'sit', accent: f.accent, flap: 7, ph: (whoOf(f.userId) * 1.3 + f.x) % 6.28, head: 'card', id: f.id, d: f.d });
+      kits.update(draws, t, cam);
+    },
+    tris: () => kits.tris(),
+    dispose() { gone = true; kits.group.removeFromParent(); for (const d of disposables) d.dispose(); },
+  };
+}

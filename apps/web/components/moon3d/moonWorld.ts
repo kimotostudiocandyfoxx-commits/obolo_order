@@ -7,6 +7,8 @@ import { planPath, seatZoneAt, stepToward, type P2 } from '@/lib/moon3d/walk';
 import { DOME } from '@/lib/moon3d/params';
 import { createBati, createPlayerAvatar, type Avatar } from './avatar';
 import { buildFriendMesh } from './figures';
+import { effectiveSource, type FriendSource } from '@/lib/moon3d/friendSource';
+import { createJupiterKitFriends, type KitFriends } from './friendRender';
 import { createGlassDome, type GlassDome } from './glassDome';
 import { PAL, dabTex, earthTex, groundTex, rng, skyTex, toonMat } from './paint';
 import { buildSofa, type SofaBuild } from './SofaModel';
@@ -23,8 +25,8 @@ export type WorldOpts = {
   move: 'walk' | 'float';
   forceDome: boolean;
   standIn: boolean;
-  /** use the planet-mini Bati glb instead of the painted-look stand-in */
-  batiModel: boolean;
+  /** where the flying friends come from (lib/moon3d/friendSource.ts) */
+  friendSource: FriendSource;
   member: string;
   pics: string[];
   dpr: number;
@@ -32,7 +34,7 @@ export type WorldOpts = {
   onTap: (t: Target) => void;
   onProject: (list: Proj[]) => void;
 };
-type FriendObj = { id: string; root: THREE.Group; mesh: THREE.Mesh; orbit: Orbit; k: number; leaving: boolean; lt: number; yaw: number; colour: string };
+type FriendObj = { id: string; root: THREE.Group; mesh: THREE.Mesh | null; orbit: Orbit; num: number; k: number; leaving: boolean; lt: number; yaw: number; colour: string };
 
 export function createMoonWorld(o: WorldOpts) {
   const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: 'high-performance' });
@@ -157,7 +159,8 @@ export function createMoonWorld(o: WorldOpts) {
   const B = { x: 1.6, z: 6.2, yaw: Math.PI, face: false };
   let avatarReady = false;
   void createPlayerAvatar(o.member, o.standIn).then((a) => { avatar = a; player.add(a.root); avatarReady = true; recompile(); });
-  void createBati(!o.batiModel).then((b) => { batiInner.add(b.root); batiReal = b.real; recompile(); });
+  let batiTick: (dt: number) => void = () => {}, batiDispose: () => void = () => {}, batiError: string | null = null;
+  void createBati('jupiter').then((b) => { batiInner.add(b.root); batiReal = b.real; batiError = b.error; batiTick = b.tick; batiDispose = b.dispose; recompile(); });
   // float mode: flat white dabs drifting at the feet
   const fN = 10, fPos = new Float32Array(fN * 3);
   const fGeo = new THREE.BufferGeometry();
@@ -170,7 +173,15 @@ export function createMoonWorld(o: WorldOpts) {
 
   // ---- friends ----
   const friends = new Map<string, FriendObj>();
-  let worldT = 0;
+  // the flying friends: the Jupiter simplified friend kit (default) or the first stand-in; 'moonKit' falls back to the Jupiter kit until it exists
+  const source = effectiveSource(o.friendSource);
+  const kitFriends: KitFriends | null = source === 'jupiterKit' ? createJupiterKitFriends(renderer, 16) : null;
+  if (kitFriends) { scene.add(kitFriends.group); kitFriends.group.frustumCulled = false; void kitFriends.ready.then(() => recompile()); }
+  /** the kit's figure is small next to the stand-in: scaled so a near friend is about the size of the player */
+  const KIT_S = 2.3;
+  const kitList: Parameters<KitFriends['update']>[0] = [];
+  const kitPool: Parameters<KitFriends['update']>[0] = [];
+  let worldT = 0, friendNum = 0;
   const selected = { id: null as string | null };
   const faceCam = new Set<string>();
   function setFriends(orbits: Orbit[], info: { id: string; colour?: string | null }[] = []) {
@@ -180,12 +191,11 @@ export function createMoonWorld(o: WorldOpts) {
       const ex = friends.get(ob.userId);
       if (ex) { ex.orbit = ob; ex.leaving = false; continue; }
       const colour = friendColour({ userId: ob.userId, memberColor: info.find((i) => i.id === ob.userId)?.colour ?? null });
-      const mesh = buildFriendMesh(ob.userId, colour);
+      const mesh = kitFriends ? null : buildFriendMesh(ob.userId, colour);
       const root = new THREE.Group();
-      root.add(mesh);
+      if (mesh) { root.add(mesh); scene.add(root); } // with the Jupiter kit the group is only an anchor (position / scale for picking), the kit draws the bodies
       root.scale.setScalar(0.001);
-      scene.add(root);
-      friends.set(ob.userId, { id: ob.userId, root, mesh, orbit: ob, k: 0, leaving: false, lt: worldT, yaw: 0, colour });
+      friends.set(ob.userId, { id: ob.userId, root, mesh, orbit: ob, k: 0, leaving: false, lt: worldT, yaw: 0, colour, num: ++friendNum });
       recompile();
     }
   }
@@ -419,12 +429,14 @@ export function createMoonWorld(o: WorldOpts) {
       B.yaw = lerpAngle(B.yaw, wantYaw, 1 - Math.exp(-6 * dt));
       bati.position.set(B.x, 0.12 + Math.sin(worldT * 2.1) * 0.05, B.z);
       bati.rotation.y = B.yaw;
+      batiTick(dt);
       shadow(B.x, B.z, 0.55);
     }
     shadow(CENTRE.x, CENTRE.z - 1.5, 3.7, 3.1);
 
     // friends on their orbits
     proj.length = 0;
+    kitList.length = 0;
     for (const f of friends.values()) {
       const sel = selected.id === f.id;
       f.lt += dt * (sel ? 0.15 : 1);
@@ -432,17 +444,24 @@ export function createMoonWorld(o: WorldOpts) {
       const kk = Math.min(1, Math.max(0, f.k));
       const op = orbitPoint(f.orbit, f.lt);
       f.root.position.set(op.x, op.y, op.z);
-      const sc = f.orbit.scale * ease(kk);
+      const sc = f.orbit.scale * ease(kk) * (kitFriends ? KIT_S : 1);
       f.root.scale.setScalar(Math.max(0.001, sc));
       const wantYaw = faceCam.has(f.id) ? Math.atan2(cam.position.x - op.x, cam.position.z - op.z) : op.heading;
       f.yaw = lerpAngle(f.yaw, wantYaw, 1 - Math.exp(-6 * dt));
       f.root.rotation.y = f.yaw;
       f.root.rotation.z = Math.sin(f.lt * 1.3 + f.orbit.bobPhase) * 0.05;
-      shadow(op.x, op.z, 0.5 * f.orbit.scale * (1.3 - Math.min(0.9, op.y * 0.12)) * ease(kk));
-      if (f.leaving && f.k <= 0) { f.root.removeFromParent(); f.mesh.geometry.dispose(); (f.mesh.material as THREE.Material).dispose(); friends.delete(f.id); continue; }
+      shadow(op.x, op.z, 0.5 * f.orbit.scale * (kitFriends ? KIT_S * 0.7 : 1) * (1.3 - Math.min(0.9, op.y * 0.12)) * ease(kk));
+      if (f.leaving && f.k <= 0) { f.root.removeFromParent(); if (f.mesh) { f.mesh.geometry.dispose(); (f.mesh.material as THREE.Material).dispose(); } friends.delete(f.id); continue; }
+      if (kitFriends && kk > 0.001) {
+        const i = kitList.length;
+        const e = kitPool[i] ?? (kitPool[i] = { x: 0, y: 0, z: 0, face: 0, s: 1, accent: '', userId: '', id: 0, d: 0 });
+        e.x = op.x; e.y = op.y - 0.15 * sc; e.z = op.z; e.face = f.yaw; e.s = Math.max(0.001, sc); e.accent = f.colour; e.userId = f.id; e.id = f.num; e.d = cam.position.distanceTo(f.root.position);
+        kitList.push(e);
+      }
       projV.set(op.x, op.y + 0.78 * sc, op.z).project(cam);
       proj.push({ id: f.id, x: (projV.x * 0.5 + 0.5) * W, y: (-projV.y * 0.5 + 0.5) * H, vis: projV.z < 1 && ms.phase === 'plaza' && kk > 0.6, px: sc * pxPerUnit(cam.position.distanceTo(f.root.position)) });
     }
+    if (kitFriends) { kitList.sort((a, b) => (a.d ?? 0) - (b.d ?? 0)); kitFriends.update(kitList, worldT, cam); }
     projV.set(bati.position.x, 0.85, bati.position.z).project(cam);
     proj.push({ id: 'bati', x: (projV.x * 0.5 + 0.5) * W, y: (-projV.y * 0.5 + 0.5) * H, vis: projV.z < 1 && ms.phase === 'plaza', px: 0 });
     shadows.count = shN;
@@ -469,7 +488,8 @@ export function createMoonWorld(o: WorldOpts) {
     pick,
     screenOf: (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z).project(cam); return { x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H }; },
     phase: () => ms.phase,
-    state: () => ({ phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, avatarReal: !!avatar?.real, batiReal, friends: [...friends.keys()], fps, worstFrameMs: worstMs, light: o.light, move: o.move }),
+    state: () => ({ phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...friends.keys()], fps, worstFrameMs: worstMs, light: o.light, move: o.move }),
+    friendSource: source,
     stats: () => ({ draws: lastCalls, tris: lastTris, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, budget: BUDGET, dome: dome.stats }),
     seatApproach: () => seats[0].approach,
     projOf: (id: string) => proj.find((p) => p.id === id) ?? null,
@@ -477,8 +497,9 @@ export function createMoonWorld(o: WorldOpts) {
       cancelAnimationFrame(raf); ro.disconnect();
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      avatar?.dispose(); dome.dispose(); sofa.dispose();
-      for (const f of friends.values()) { f.mesh.geometry.dispose(); (f.mesh.material as THREE.Material).dispose(); }
+      avatar?.dispose(); batiDispose(); dome.dispose(); sofa.dispose();
+      for (const f of friends.values()) if (f.mesh) { f.mesh.geometry.dispose(); (f.mesh.material as THREE.Material).dispose(); }
+      kitFriends?.dispose();
       [skyGeo, shGeo, fGeo, starGeo, ...ridgeGeos].forEach((g) => g.dispose());
       [skyMat, earthMat, shMat, starMat, ...ridgeMats].forEach((m) => m.dispose());
       [gTex, bluTex, fTex, starTex].forEach((t) => t.dispose());

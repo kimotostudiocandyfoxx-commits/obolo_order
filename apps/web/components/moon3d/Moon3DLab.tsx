@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChatRingFriend, ChatThread } from '@/lib/core/chat/types';
 import { lightMode } from '@/lib/perf/lightMode';
 import { BLUENA_ITEMS, buildMoonWorld, type BluenaItem } from '@/lib/moon/moonMock';
+import { friendSourceFrom } from '@/lib/moon3d/friendSource';
 import { planOrbits } from '@/lib/moon3d/orbits';
 import { idle as tapIdle, tap, closeChat, type Target, type TapState, type Who } from '@/lib/moon3d/tapLogic';
 import type { Phase } from '@/lib/moon3d/stateMachine';
@@ -15,7 +16,8 @@ import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
 /**
  * /lab/moon3d: My Moon as a 3D plaza (first version, dummy data only, not wired to the core).
  * Queries: ?data=mock (default)  ?light=1|0  ?sofa=placeholder  ?dome=1 (dome up from the start)  ?nav=0 (no travel; the My~ gates are not in this version)
- *          ?move=walk (default) | float (low-gravity drift)  ?avatar=standin  ?member=<id>  ?stream=N  ?debug=1
+ *          ?friends=jupiter (default) | moon (falls back to jupiter until the Moon kit exists) | standin
+ *          ?move=walk (default) | float (low-gravity drift)  ?avatar=standin (player only)  ?member=<id>  ?stream=N  ?debug=1
  */
 export function Moon3DLab() {
   const light = useMemo(() => lightMode(), []);
@@ -97,7 +99,7 @@ export function Moon3DLab() {
       move: params.get('move') === 'float' ? 'float' : 'walk',
       forceDome: params.get('dome') === '1',
       standIn: params.get('avatar') === 'standin',
-      batiModel: params.get('bati') === 'glb',
+      friendSource: friendSourceFrom(params.get('friends')),
       member: params.get('member') ?? 'p2',
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),
       dpr: Number(params.get('dpr')) || (light ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)),

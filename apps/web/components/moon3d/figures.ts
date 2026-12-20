@@ -54,31 +54,5 @@ export function buildPlayerStandIn(): THREE.Mesh {
   return m;
 }
 
-/** Bati stand-in: a round golden-brown ball with short spikes (a soft look-alike of the painted Bati), dark face */
-export function buildBatiStandIn(): THREE.Mesh {
-  const parts: THREE.BufferGeometry[] = [paint(at(new THREE.SphereGeometry(0.3, 12, 9), 0, 0.3, 0), '#7a4a2a')];
-  const spike = new THREE.ConeGeometry(0.055, 0.2, 5);
-  const up = new THREE.Vector3(0, 1, 0);
-  for (let i = 0; i < 46; i++) {
-    const y = 1 - (i + 0.5) / 23, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996;
-    const d = new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
-    if (d.z > 0.55 && Math.abs(d.x) < 0.7 && d.y > -0.2 && d.y < 0.5) continue; // keep the face clear
-    const s = spike.clone();
-    s.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, d));
-    s.translate(d.x * 0.36, 0.3 + d.y * 0.36, d.z * 0.36);
-    parts.push(paint(s, i % 3 ? '#e8a63a' : '#f2c25a'));
-  }
-  parts.push(paint(at(new THREE.SphereGeometry(0.2, 10, 8), 0, 0.28, 0.17, 1, 0.85, 0.7), '#6a4030'));
-  parts.push(paint(at(new THREE.SphereGeometry(0.035, 6, 4), -0.07, 0.31, 0.34), '#ffffff'));
-  parts.push(paint(at(new THREE.SphereGeometry(0.035, 6, 4), 0.07, 0.31, 0.34), '#ffffff'));
-  parts.push(paint(at(new THREE.SphereGeometry(0.02, 5, 4), -0.07, 0.31, 0.365), '#201010'));
-  parts.push(paint(at(new THREE.SphereGeometry(0.02, 5, 4), 0.07, 0.31, 0.365), '#201010'));
-  parts.push(paint(at(new THREE.SphereGeometry(0.03, 6, 4), -0.13, 0.24, 0.31, 1, 0.7, 0.4), '#ff9aa0'));
-  parts.push(paint(at(new THREE.SphereGeometry(0.03, 6, 4), 0.13, 0.24, 0.31, 1, 0.7, 0.4), '#ff9aa0'));
-  const m = mergeGeometries(parts, false)!;
-  parts.forEach((p) => p.dispose());
-  spike.dispose();
-  return new THREE.Mesh(m, toonMat({ vertexColors: true }));
-}
 export const tris = (o: THREE.Object3D) => { let n = 0; o.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && m.visible) { const g = m.geometry; n += (g.index ? g.index.count : g.attributes.position.count) / 3 * ((m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1); } }); return n; };
 export { PAL };
