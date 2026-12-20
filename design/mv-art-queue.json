@@ -83708,10 +83708,25 @@
     "design/mv-art/out/mikiemv/ac/raw/hw-s1-d20-faces-k.jpg"
    ],
    "prompt": "Edit the first reference image (the close two-shot of the dark-haired woman in round sunglasses with the mechanical gatling arm, and the ponytail schoolgirl beside her). Keep both of them, their poses, faces, uniforms, the desk and the framing exactly as they are. Replace ONLY the background with the classroom of the second reference image: light blue painted wall, a wooden double door with frosted glass panes and a row of high frosted transom windows on the left, a cork notice board with papers, grey lockers, tall sunlit windows on the right. The students in the background sit in orderly rows at their desks facing forward toward the front of the classroom, exactly like the second reference, with calm, neutral, closed-mouth faces looking ahead (no surprised or open-mouth expressions). Same warm painterly rendering and golden light. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text."
+  },
+  {
+   "id": "mikiemv/ac/raw/op-hw2-19-monday-bust",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/op-hw2-19-monday-a-k2.jpg"
+   ],
+   "prompt": "Edit the reference image into a tighter bust-up close-up of the dark-haired woman in round sunglasses, same ballroom lounge, same moment. Camera moves in close: frame her from the chest up, centered-right, her face large in frame, her head fully inside the frame with space above. She keeps the same wavy dark hair, round black sunglasses, pearl necklace, pale floral coat over pink satin blouse, with the same face and expression, glancing down toward the phone, lit by its cool glow. At the left edge only the shoulder of the man in the dark suit and the hand holding the phone are partly visible, his face out of frame. Behind her the same blurred ballroom: red velvet sofa back, chandeliers, disco ball, colourful stage lights, guests in bokeh. Same warm painterly rendering. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people, no text."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/p1-03-my-bust6"
+  "mikiemv/ac/raw/op-hw2-19-monday-bust"
  ]
 }
