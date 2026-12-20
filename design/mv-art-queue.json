@@ -83694,7 +83694,7 @@
    "prompt": "Edit the reference image (overhead view). REMOVE the extra desk and chair in the middle gap between Souta's desk and Yui's desk, leaving the bare floor with window light stripes. The gap is completely EMPTY. Mikie's gatling arm and head stay at the bottom edge, the gatling raised slightly above the empty floor. Souta and Yui keep looking toward the empty middle gap. Keep everything else identical: same painterly rendering, faces, uniforms, lighting, camera, framing, other desks and students. Natural proportions, not stretched. No angels, no clouds, no text, no added people."
   },
   {
-   "id": "mikiemv/ac/raw/p1-03-gap-g3-start",
+   "id": "mikiemv/ac/raw/p1-03-my-bust6",
    "model": "openai:gpt-image@2.5-sunburst",
    "w": 1536,
    "h": 1024,
@@ -83704,13 +83704,14 @@
    ],
    "always": false,
    "refs": [
-    "design/mv-art/out/mikiemv/ac/raw/p1-03-gap-g3.jpg"
+    "design/mv-art/out/mikiemv/ac/raw/p1-03-my-bust5.jpg",
+    "design/mv-art/out/mikiemv/ac/raw/hw-s1-d20-faces-k.jpg"
    ],
-   "prompt": "Edit the reference image. Same classroom, same camera, same framing, same students and desks. Only change Mikie (back of her head and shoulder at the right foreground): her gatling arm is relaxed and LOWERED, hanging down at her side with the barrels pointing toward the floor and the soy tanks hanging low, only the top of the gatling visible at the bottom right edge, NOT aimed at anyone. Souta and Yui sit upright looking forward at the front of the class, neutral calm faces, not looking at Mikie. The floor gap between their desks is empty and clear. Keep everything else identical: painterly rendering, faces, uniforms, window light stripes. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text."
+   "prompt": "Edit the first reference image (the close two-shot of the dark-haired woman in round sunglasses with the mechanical gatling arm, and the ponytail schoolgirl beside her). Keep both of them, their poses, faces, uniforms, the desk and the framing exactly as they are. Replace ONLY the background with the classroom of the second reference image: light blue painted wall, a wooden double door with frosted glass panes and a row of high frosted transom windows on the left, a cork notice board with papers, grey lockers, tall sunlit windows on the right. The students in the background sit in orderly rows at their desks facing forward toward the front of the classroom, exactly like the second reference, with calm, neutral, closed-mouth faces looking ahead (no surprised or open-mouth expressions). Same warm painterly rendering and golden light. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/p1-03-gap-g3-start"
+  "mikiemv/ac/raw/p1-03-my-bust6"
  ]
 }
