@@ -69,7 +69,7 @@ export function Moon3DLab() {
   const [lines, setLines] = useState<Record<string, string>>({});
   const [loaded, setLoaded] = useState(false);
   const [phase, setPhase] = useState<Phase>('plaza');
-  // the seated browser (?browse=folders default | arc, ?mockfolders=N, ?tone=old, ?domebg=glass|old|1|2|3 (the inside of the closed dome; default glass), ?hint=1): the large view and the first-time hint
+  // the seated browser (?browse=folders default | arc, ?mockfolders=N, ?tone=old, ?domebg=old|glass|1|2|3 (the inside of the closed dome; default old), ?hint=1): the large view and the first-time hint
   const [opened, setOpened] = useState<Opened | null>(null);
   const [hint, setHint] = useState(() => typeof window === 'undefined' ? false : new URLSearchParams(window.location.search).get('hint') === '1' || !hintSeen());
   const reduced = useMemo(() => typeof window !== 'undefined' && (new URLSearchParams(window.location.search).get('reduced') === '1' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
@@ -286,7 +286,7 @@ export function Moon3DLab() {
       browse: {
         source: params.get('browse') === 'arc' ? null : mockCollection(Number(params.get('mockfolders')) || 5),
         tone: params.get('tone') === 'old' ? 'old' : 'night',
-        bg: ((v) => (v === 'old' ? 'old' : v === '1' ? 1 : v === '2' ? 2 : v === '3' ? 3 : 'glass') as 'old' | 1 | 2 | 3 | 'glass')(params.get('domebg')),
+        bg: ((v) => (v === 'glass' ? 'glass' : v === '1' ? 1 : v === '2' ? 2 : v === '3' ? 3 : 'old') as 'old' | 1 | 2 | 3 | 'glass')(params.get('domebg')),
         reduced,
         onEvent: (e) => {
           if (e.type === 'moved') { setHint(false); markHintSeen(); }

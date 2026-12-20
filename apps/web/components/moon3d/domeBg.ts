@@ -6,15 +6,15 @@ import { canvasTex, rng } from './paint';
  * The inside of the CLOSED dome (seated view): a seamless inner sphere with no panel lines, so it reads as one round glass ball and not as the
  * Moon's starry outside sky.
  *   variant 1: a soft radial gradient (lighter blue-violet where you look, darker toward the edges = vignette) + ONE thin curved glass rim near the floor
- *   variant 2 (default): + slowly drifting hand-painted dry-brush cloud swirls on the inner wall (a procedural seeded brush atlas, flat, no glow) and two
+ *   variant 2: + slowly drifting hand-painted dry-brush cloud swirls on the inner wall (a procedural seeded brush atlas, flat, no glow) and two
  *              faint flat curved reflection strokes painted into the same atlas
  *   variant 3: + the focused folder's works as a loose constellation of flat brush dabs (<= 88) that drift slowly closer, one extra draw
- *   'glass' (the DEFAULT, owner choice after seeing all of them): the smooth gradient sphere of variant 1 behind a polished glass-pane frame: evenly spaced
+ *   'glass' (an option; the owner kept ?domebg=old as the default): the smooth gradient sphere of variant 1 behind a polished glass-pane frame: evenly spaced
  *              curved ribs (20 meridians every 18 deg and 4 latitude rings every 18 deg, built as thin flat ribbons of constant world width so they thin with
  *              distance, no 1-px lines = no aliasing or wobble), a well-finished base rim (a ring and a hairline inside it) and three flat painted
  *              reflection strokes (no glow). Cost: 3 draws.
  * Cost: variant 1 = 2 draws, 2 = 3, 3 = 4; all built once, hidden; setProgress only changes opacity. Light mode = variant 1 (static). Reduced effects = no drift.
- * ?domebg=old keeps the previous panes + frame lines (glassDome.ts).
+ * ?domebg=old (the default) is the previous panes + frame lines (glassDome.ts).
  */
 export type DomeBgVariant = 1 | 2 | 3 | 'glass';
 export type DomeBg = {
