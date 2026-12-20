@@ -83540,10 +83540,24 @@
     "design/mv-art/out/mikiemv/look/cs-yui.jpg"
    ],
    "prompt": "Use the FIRST reference image as the exact composition, characters, lighting and brushwork; repaint it with ONE change: Yui is sitting on a cushioned upholstered booth sofa (a padded bench seat with a tall padded backrest in deep brown leather, clearly a sofa, not a wooden chair), the sofa back visible behind and beside her shoulders. Nothing else changes: same cafe, same table and drink, Mikie's blurred hair and shoulder in the foreground right with her gatling and J-hook on the table, golden light. Everyone's heads fully inside the frame, restrained acting, mouths closed. No angels, no cherubs, no clouds, no ceiling painting, no text, no added people or objects."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-hw-c3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1536,
+    1024
+   ],
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/c6-hw-c.jpg",
+    "design/mv-art/out/mikiemv/ac/c6-n-draw-b2.jpg",
+    "design/mv-art/out/mikiemv/look/cs-yui.jpg"
+   ],
+   "prompt": "Use the FIRST reference image as the exact composition, characters, lighting and brushwork. Repaint it with ONE change: Yui sits on the booth sofa shown in the SECOND reference image: the same teal/blue-green padded vinyl sofa with a tall smooth rounded backrest. Copy its color, material and shape exactly (not brown leather, not tufted, not a wooden chair); the sofa back is visible behind and beside her shoulders. Use the second reference ONLY for the sofa; do not copy its people, notebook or objects. Nothing else changes: same table and drink, Mikie's blurred hair and shoulder in the foreground right with her gatling and J-hook on the table, golden window light. Heads fully inside the frame, restrained acting, mouths closed. No angels, no cherubs, no clouds, no ceiling painting, no text, no added people or objects."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/c6-hw-c2"
+  "mikiemv/ac/raw/c6-hw-c3"
  ]
 }
