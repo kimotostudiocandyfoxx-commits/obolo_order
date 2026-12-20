@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { createFriendKits, ROBE_RED, type HeadPart, type KitDraw } from '@/lib/trip3d/friendKits';
+import { createFriendKits, loadHead, ROBE_RED, type HeadPart, type KitDraw } from '@/lib/trip3d/friendKits';
 import {
   JUPITER_NECK, MOON_CHIN, MOON_FRIEND, NECK_PATCH, SKIN_DEFAULT, bodyFromGltf, chinOf, skinMaskOf, skinOf, type MoonKitOptions,
 } from '@/lib/trip3d/moonFriendKits';
@@ -134,13 +134,30 @@ vec3 walkPose(vec3 p0, vec4 rig, vec4 mv) {
 }
 `;
 
-export function createMoonWalkKits(o: MoonKitOptions) {
-  const { body: _b, bodyUrl, ...ko } = o;
-  const inner = createFriendKits({ ...ko, form: 'winged' });
+/**
+ * FAR HEADS (owner 12/20: a far friend drawn as a flat head card looked unnatural: the baked card is unlit, shows one yaw per 45 deg, billboards without the body's lean / twist, and
+ * its neck sat differently). The walking kit now draws EVERY head itself as a real 3D head, with the same material, neck anchor, chin fit and body lean / twist as the near ones:
+ *   real   the member's full head (4000 triangles) for the nearest `realHeads` friends (default REAL_HEADS), with distance hysteresis
+ *   lod    a decimated copy of the same head (about 1200-2000 triangles, public/lab/moon/heads_lod, made by scripts/moonassets/heads-lod.mjs: same UVs, the full head's texture) for the rest
+ * Natural at every angle, nothing baked, nothing to cross-fade. `heads: 'bake'` keeps Jupiter's baked head cards (comparison), `heads: '3d'` makes every head real.
+ * One instanced mesh per member and level (a member's friends share it): the draws are the members on screen, not the friends.
+ */
+export const REAL_HEADS = 3;
+/** a head is real inside HEAD_IN (the plaza passes Jupiter units as the distance) and goes back to the LOD past HEAD_OUT; both only while it is among the nearest `realHeads` */
+export const HEAD_IN = 16, HEAD_OUT = 18;
+export type HeadMode = 'lod' | 'bake' | '3d';
+export type MoonWalkOptions = MoonKitOptions & { heads?: HeadMode; realHeads?: number; /** the LOD head GLB per member (same order as setHeads) */ headLodUrls?: string[] };
+
+export function createMoonWalkKits(o: MoonWalkOptions) {
+  const { body: _b, bodyUrl, heads: headsOpt = 'lod', realHeads = REAL_HEADS, headLodUrls, ...ko } = o;
+  const ownHeads = headsOpt !== 'bake';
+  const realN = headsOpt === '3d' ? 9999 : realHeads;
+  const inner = createFriendKits({ ...ko, form: 'winged', ...(ownHeads ? { fullHeads: 0 } : {}) });
   const { keep, max } = o;
   const group = inner.group;
   let off = 0;
-  for (const c of group.children) if ((c as THREE.InstancedMesh).isInstancedMesh && off < 12) ((c.visible = false), off++);
+  // Jupiter's Bati bodies and wings are off; with our own heads its head cards and pillows (the next two instanced meshes) are off too
+  for (const c of group.children) if ((c as THREE.InstancedMesh).isInstancedMesh && off < (ownHeads ? 14 : 12)) ((c.visible = false), off++);
 
   const aMove = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
   const aSkin = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
@@ -202,11 +219,29 @@ export function createMoonWalkKits(o: MoonKitOptions) {
   const skins: (THREE.Color | null)[] = [];
   const chins: number[] = [];
   let nHeads = 0;
+  // our own head layer: per member a full and a LOD instanced mesh, one material (the head texture, toon ramp, the host's bend)
+  type HeadSet = { full: THREE.InstancedMesh; lod: THREE.InstancedMesh; nFull: number; nLod: number };
+  const headSets: HeadSet[] = [];
+  const realNow = new Set<number>();
+  const HEAD_H = 0.62 * (o.headScale ?? 0.5);
+  const buildHeads = (list: (HeadPart | null)[]) => {
+    list.forEach((hp, i) => {
+      if (!hp) return;
+      const mat = keep(o.decorate(new THREE.MeshToonMaterial({ gradientMap: o.gradientMap, map: hp.map ?? undefined, color: 0xffffff }), 'kmoonhead'));
+      const mk = (geo: THREE.BufferGeometry) => { const m = new THREE.InstancedMesh(geo, mat, max); m.frustumCulled = false; m.count = 0; group.add(m); return m; };
+      const set: HeadSet = { full: mk(hp.geo), lod: mk(hp.geo), nFull: 0, nLod: 0 };
+      headSets[i] = set;
+      // the decimated head replaces the full geometry in the LOD mesh once it has loaded (until then, or if it fails, the LOD mesh shows the full head)
+      const url = headLodUrls?.[i];
+      if (url) void loadHead(url, -90).then((lp) => { if (lp) { keep(lp.geo); set.lod.geometry = lp.geo; } }).catch(() => {});
+    });
+  };
   type St = { mode: MoonGait; speed?: number; heading?: number; phase: number; amp: number; run: number; idleT: number; yaw?: number; seen: boolean };
   const state = new Map<number, St>();
   let lastT: number | null = null;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), tmp = new THREE.Vector3();
-  const YUP = new THREE.Vector3(0, 1, 0);
+  const YUP = new THREE.Vector3(0, 1, 0), XAXIS = new THREE.Vector3(1, 0, 0);
+  const qh = new THREE.Quaternion(), qx = new THREE.Quaternion();
   const c = new THREE.Color();
   const tb = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.attributes.position.count) / 3;
   const stOf = (id: number): St => {
@@ -224,6 +259,7 @@ export function createMoonWalkKits(o: MoonKitOptions) {
       nHeads = list.length;
       list.forEach((hp, i) => ((skins[i] = hp ? skinOf(hp) : null), (chins[i] = hp ? chinOf(hp.geo) : MOON_CHIN)));
       inner.setHeads(list);
+      if (ownHeads) buildHeads(list);
     },
     /** drive one friend (id = KitDraw.id): its gait, the ground speed (world units / s, sets the cadence) and heading (rad, 0 = +z) */
     setMotion(id: number, m: MoonMotion) {
@@ -238,6 +274,7 @@ export function createMoonWalkKits(o: MoonKitOptions) {
       lastT = t;
       const heads: KitDraw[] = [];
       let n = 0;
+      for (const hs of headSets) if (hs) hs.nFull = hs.nLod = 0;
       for (const f of list) {
         if (n >= max) break;
         const s = stOf(f.id ?? n);
@@ -269,10 +306,26 @@ export function createMoonWalkKits(o: MoonKitOptions) {
         const chin = nHeads ? chins[f.who % nHeads] ?? MOON_CHIN : MOON_CHIN;
         tmp.set(ns.dx, 0, ns.dz).applyQuaternion(q);
         const up = WALK.neck - JUPITER_NECK + ns.dy + (MOON_CHIN - chin) * MOON_FRIEND.headH;
-        heads.push({ ...f, kit: 'sit', face: yaw + ns.yaw, x: f.x + tmp.x * f.s, y: f.y + up * f.s, z: f.z + tmp.z * f.s });
+        if (ownHeads) {
+          // OUR head: the neck anchor (leaning, bobbing, twisting with the body: the same walkNeckShift) plus the chin fit; the head turns with the torso (yaw + twist) and tips with its lean
+          const set = headSets[nHeads ? f.who % nHeads : 0];
+          if (set) {
+            const rank = n, dd = f.d ?? 0, id = f.id ?? n;
+            const was = realNow.has(id), real = rank < realN && (headsOpt === '3d' || (was ? dd < HEAD_OUT : dd < HEAD_IN));
+            if (real !== was) (real ? realNow.add(id) : realNow.delete(id));
+            const pose = walkPose(s.amp, s.run, s.phase, idleT);
+            qh.setFromAxisAngle(YUP, yaw + ns.yaw);
+            qx.setFromAxisAngle(XAXIS, pose.lean);
+            qh.multiply(qx);
+            const mesh = real ? set.full : set.lod, k = real ? set.nFull++ : set.nLod++;
+            m4.compose(p.set(f.x + tmp.x * f.s, f.y + (WALK.neck + ns.dy + (MOON_CHIN - chin) * MOON_FRIEND.headH) * f.s, f.z + tmp.z * f.s), qh, sc.set(HEAD_H * f.s, HEAD_H * f.s, HEAD_H * f.s));
+            mesh.setMatrixAt(k, m4);
+          }
+        } else heads.push({ ...f, kit: 'sit', face: yaw + ns.yaw, x: f.x + tmp.x * f.s, y: f.y + up * f.s, z: f.z + tmp.z * f.s });
         n++;
       }
       inner.update(heads, t, cam);
+      for (const hs of headSets) if (hs) { hs.full.count = hs.nFull; hs.lod.count = hs.nLod; hs.full.instanceMatrix.needsUpdate = hs.lod.instanceMatrix.needsUpdate = true; }
       if (walk) {
         walk.count = n;
         walk.instanceMatrix.needsUpdate = true;
@@ -280,6 +333,8 @@ export function createMoonWalkKits(o: MoonKitOptions) {
       aMove.needsUpdate = aSkin.needsUpdate = true;
     },
     chins: () => chins.slice(),
+    /** how many heads are drawn real / LOD this frame (debug) */
+    headStats: () => headSets.reduce((a, h) => (h ? { real: a.real + h.nFull, lod: a.lod + h.nLod } : a), { real: 0, lod: 0 }),
     bodyKind: () => (walk ? 'walk' : failed ? 'failed' : 'loading') as 'walk' | 'failed' | 'loading',
     tris() {
       const out = inner.tris();
@@ -295,7 +350,7 @@ export type MoonWalkKits = ReturnType<typeof createMoonWalkKits>;
  * The hero (the player's own figure): the same kit with one friend, the player's head at index 0 of setHeads. Drive it each frame with
  * `drive(x, y, z, heading, mode, speed)` and draw with `update([...])`; the head / neck / chin fit is the friends' path, so the hero looks the same.
  */
-export function createMoonHeroKit(o: Omit<MoonKitOptions, 'max'>) {
+export function createMoonHeroKit(o: Omit<MoonWalkOptions, 'max'>) {
   const kit = createMoonWalkKits({ ...o, max: 1 });
   return {
     ...kit,
