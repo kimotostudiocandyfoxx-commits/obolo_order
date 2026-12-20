@@ -21,6 +21,9 @@ import { preloadSofaAssets } from './SofaModel';
 import { craterFrom, floorFrom } from '@/lib/moon3d/groundOpts';
 import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
 import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
+import { SummonPicker, type LabelApi } from './SummonPicker';
+import type { PadEvent } from './SummonPad';
+import { mergeEntries, mockSummonSource, padVariantFrom, pickerFrom, summonOn, FIRST_PAGE, type SummonEntry, type SummonSource } from '@/lib/moon3d/summon';
 
 /**
  * /lab/moon3d: My Moon as a 3D plaza (first version, dummy data only, not wired to the core).
@@ -31,6 +34,7 @@ import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
  *          ?body=3000 (the prepared 3000-triangle body for all figures; default 950)
  *          ?hero=moonBody (default: the standing walk / run Moon body with the player's head; walk / run by the drag) | avatar (the old walking avatar) | moon (the floating body)
  *          ?friends=moonWalk (friends wander on the ground: state machine only, drawn with the floating body until the walking one lands)  ?lift=always (constant brush lift under friends)
+ *          ?summon=1 (default) | 0 (the summon pad beside the sofa: the chat list lives there)  ?pad=1|2|3 (the pad design, default 1)  ?picker=holo (default: hologram carousel on the pad) | faces (round portraits, comparison)
  *          ?move=walk (default) | float (the avatar hero only)  ?avatar=standin (the avatar hero's stand-in)  ?member=<id>  ?stream=N  ?debug=1
  */
 /**
@@ -87,6 +91,30 @@ export function Moon3DLab() {
   const bubbleId = useRef<string | null>(null);
   const debugEl = useRef<HTMLPreElement>(null);
 
+  // ---- the summon pad: the chat list is a hologram carousel on the pad (lib/moon3d/summon.ts, SummonPad.tsx, SummonPicker.tsx) ----
+  const padOn = useMemo(() => summonOn(params.get('summon')), [params]);
+  const pickerMode = useMemo(() => pickerFrom(params.get('picker')), [params]);
+  const [padAlive, setPadAlive] = useState<SummonEntry[]>([]);
+  const [padCentre, setPadCentre] = useState<SummonEntry | null>(null);
+  const [padEntries, setPadEntries] = useState<SummonEntry[]>([]);
+  const [padOpen, setPadOpen] = useState(false);
+  const labelApi = useRef<LabelApi | null>(null);
+  const summonSrc = useMemo<SummonSource>(() => mockSummonSource(api, world.nameOf), [api, world]);
+  const padList = useRef<{ items: SummonEntry[]; next: string | null; busy: boolean }>({ items: [], next: null, busy: false });
+  const loadPad = useCallback(async (more: boolean) => {
+    const pl = padList.current;
+    if (pl.busy || (more && !pl.next)) return;
+    pl.busy = true;
+    try {
+      const r = await summonSrc.list({ cursor: more ? pl.next : null, limit: FIRST_PAGE });
+      pl.items = more ? mergeEntries(pl.items, r.items) : mergeEntries([], r.items);
+      pl.next = r.next;
+      setPadEntries(pl.items);
+      wref.current?.summon?.setEntries(pl.items, !!pl.next);
+    } finally { pl.busy = false; }
+  }, [summonSrc]);
+  const padEvRef = useRef<(e: PadEvent) => void>(() => {});
+
   const loadRing = useCallback(async () => {
     const all: ChatRingFriend[] = [];
     let cursor: string | undefined;
@@ -122,9 +150,10 @@ export function Moon3DLab() {
       }
     } else if (e.type === 'dash') w?.dashToFriend(e.id);
     else if (e.type === 'clearPreview') w?.clearPreview();
+    else if (e.type === 'openPad') { void loadPad(false); w?.summon?.open(); }
     else if (e.type === 'sit') w?.sit(0);
     else if (e.type === 'stand') w?.stand();
-  }, [api]);
+  }, [api, loadPad]);
   /** the flat chat over the 3D scene: mounted when the friend has arrived in front of the camera, starting exactly on the 3D friend */
   const mountChat = useCallback(async () => {
     const w = wref.current, id = tapRef.current.chat?.kind === 'friend' ? tapRef.current.chat.id : null;
@@ -173,6 +202,29 @@ export function Moon3DLab() {
   useEffect(() => { if (bubble) preloadChat(bubble); }, [bubble]);
   const applyTapRef = useRef(applyTap);
   applyTapRef.current = applyTap;
+  padEvRef.current = (e) => {
+    const w = wref.current;
+    if (e.type === 'labels') labelApi.current?.apply(e.list);
+    else if (e.type === 'alive') setPadAlive(e.entries);
+    else if (e.type === 'centre') setPadCentre(e.entry);
+    else if (e.type === 'open') { setPadOpen(true); void loadPad(false); }
+    else if (e.type === 'closed') { setPadOpen(false); setPadAlive([]); }
+    else if (e.type === 'more') void loadPad(true);
+    else if (e.type === 'confirm') { setPadOpen(false); if (e.entry.kind === 'friend') void preloadChat(e.entry.id); else void loadChatMod(); }
+    else if (e.type === 'arrived') {
+      // the summoned friend stands on the pad: the existing tap-to-chat flow takes over (camera to the first-person view, 3D -> 2D hand-over, the floating chat)
+      const en = e.entry;
+      if (en.kind === 'friend') {
+        const who: Who = { kind: 'friend', id: en.id };
+        tapRef.current = { last: null, chat: who }; setTapState(tapRef.current);
+        if (!w?.startChat(en.id)) { const s = closeChat(tapRef.current); tapRef.current = s; setTapState(s); w?.summon?.leftChat(); }
+      } else {
+        tapRef.current = { last: null, chat: { kind: 'bati' } }; setTapState(tapRef.current);
+        if (en.kind === 'bati') { w?.faceCamera({ kind: 'bati' }); void api.openBati().then(setThread); }
+        else void api.thread(en.id).then(setThread);
+      }
+    }
+  };
 
   const onProject = useCallback((list: Proj[]) => {
     for (const p of list) {
@@ -219,18 +271,21 @@ export function Moon3DLab() {
       dpr: Number(params.get('dpr')) || 1, // 1x (R-PERF-01); ?dpr= overrides
       onPhase: (p) => { phaseRef.current = p; setPhase(p); onPhaseRef.current(p); },
       onTap: (t) => applyTapRef.current(t),
+      summon: summonOn(params.get('summon')) ? { variant: padVariantFrom(params.get('pad')), picker: pickerFrom(params.get('picker')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,
       onPreview: (id) => { bubbleId.current = id; setBubble(id); },
       onProject: (l) => onProjectRef.current(l),
     });
       wref.current = w;
       setLoaded(true);
+      void loadPad(false);
       (window as unknown as { __moon3d: unknown }).__moon3d = { world: w, tap: (t: Target) => applyTapRef.current(t) };
     });
     return () => { gone = true; w?.dispose(); wref.current = null; };
-  }, [light, params]);
+  }, [light, params]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const closeThread = () => {
     setThread(null);
+    if (wref.current?.summon?.phase() === 'chat') wref.current.summon.leftChat();
     const s = closeChat(tapRef.current);
     tapRef.current = s; setTapState(s);
     wref.current?.faceCamera(null);
@@ -272,6 +327,10 @@ export function Moon3DLab() {
         <button data-stand aria-label="もどる" onClick={() => wref.current?.stand()} style={{ position: 'absolute', left: 16, top: 16, width: 52, height: 52, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', boxShadow: `0 3px 0 ${INK}33`, zIndex: 20 }}>
           <svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
+      )}
+      {padOn && (
+        <SummonPicker mode={pickerMode} open={padOpen} alive={padAlive} centre={padCentre} entries={padEntries} compact={compact} apiRef={labelApi}
+          onConfirm={() => wref.current?.summon?.confirm()} onClose={() => wref.current?.summon?.close()} onPickFace={(e) => wref.current?.summon?.confirm(e)} onMore={() => void loadPad(true)} />
       )}
       {params.get('debug') === '1' && <pre ref={debugEl} style={{ position: 'absolute', right: 8, top: 8, margin: 0, padding: '4px 8px', background: '#000a', color: '#fff', fontSize: 11, zIndex: 40, pointerEvents: 'none' }} />}
       {thread && <ChatView key={thread.id} api={api} friendApi={world.friendApi} thread={thread} bati={thread.type === 'bati'} compact={compact} onBack={closeThread} onChanged={() => setRev((r) => r + 1)} bluenaPick={bluenaPick} />}

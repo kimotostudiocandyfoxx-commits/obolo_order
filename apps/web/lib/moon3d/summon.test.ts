@@ -1,0 +1,139 @@
+import { describe, expect, it } from 'vitest';
+import {
+  PAD, aliveIndices, avoidPad, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, mergeEntries, needMore, onPad, orderEntries, padVariantFrom, pickerFrom,
+  reduceSummon, release, settled, stepCarousel, summonOn, summonTimes, totalSummonS, type SummonEntry, type SummonPhase,
+} from './summon';
+import { DOME } from './params';
+
+const E = (id: string, lastAt: number | null, kind: SummonEntry['kind'] = 'friend', unread = 0): SummonEntry => ({ id, kind, name: id, fig: 'e01', unread, lastAt });
+
+describe('summon pad: entries', () => {
+  it('Bati first, then the most recent chat first, never-chatted last', () => {
+    const l = orderEntries([E('a', 10), E('never', null), E('b', 30), E('bati', 5, 'bati'), E('g', 20, 'group')]);
+    expect(l.map((e) => e.id)).toEqual(['bati', 'b', 'g', 'a', 'never']);
+  });
+  it('is stable for ties (by name) and works without Bati', () => {
+    expect(orderEntries([E('b', 1), E('a', 1)]).map((e) => e.id)).toEqual(['a', 'b']);
+    expect(orderEntries([E('x', 2), E('y', 9)]).map((e) => e.id)).toEqual(['y', 'x']);
+  });
+  it('merges streamed pages without duplicates, newer copy wins', () => {
+    const m = mergeEntries([E('a', 5), E('b', 4)], [E('b', 9, 'friend', 2), E('c', 1)]);
+    expect(m.map((e) => e.id)).toEqual(['b', 'a', 'c']);
+    expect(m[0].unread).toBe(2);
+  });
+  it('asks for more near the end only when there is a next page', () => {
+    expect(needMore(8, 12, true)).toBe(true);
+    expect(needMore(2, 12, true)).toBe(false);
+    expect(needMore(11, 12, false)).toBe(false);
+  });
+  it('flags', () => {
+    expect(summonOn(null)).toBe(true); expect(summonOn('0')).toBe(false); expect(summonOn('1')).toBe(true);
+    expect(padVariantFrom(null)).toBe(1); expect(padVariantFrom('2')).toBe(2); expect(padVariantFrom('3')).toBe(3); expect(padVariantFrom('x')).toBe(1);
+    expect(pickerFrom(null)).toBe('holo'); expect(pickerFrom('faces')).toBe('faces');
+  });
+});
+
+describe('summon pad: carousel', () => {
+  it('a drag moves the row with the finger, release snaps to the nearest item', () => {
+    let c = carousel(10, 3);
+    c = dragStart(c); c = dragBy(c, -0.4); // finger moved left: the next item comes in
+    expect(c.pos).toBeCloseTo(3.4);
+    c = release(c, 0);
+    expect(c.target).toBe(3);
+    for (let i = 0; i < 40; i++) c = stepCarousel(c, 1 / 60);
+    expect(c.pos).toBe(3); expect(settled(c)).toBe(true);
+  });
+  it('a fling carries on (a few items), but never past the ends', () => {
+    let c = dragStart(carousel(10, 2));
+    c = release(c, -6); // finger flung left fast
+    expect(c.target).toBeGreaterThan(3);
+    expect(release(dragStart(carousel(5, 4)), -20).target).toBe(4);
+    expect(release(dragStart(carousel(5, 0)), 20).target).toBe(0);
+  });
+  it('snaps within about 250 ms', () => {
+    let c = goTo(carousel(10, 0), 1), t = 0;
+    while (!settled(c) && t < 2) { c = stepCarousel(c, 1 / 60); t += 1 / 60; }
+    expect(t).toBeLessThan(0.45);
+    expect(centreOf(c)).toBe(1);
+  });
+  it('arrow keys step one at a time and stack', () => {
+    let c = carousel(6, 0);
+    c = goBy(c, 1); c = goBy(c, 1); expect(c.target).toBe(2);
+    c = goBy(c, -5); expect(c.target).toBe(0);
+  });
+  it('a pull past the end rubber-bands a little and comes back', () => {
+    let c = dragStart(carousel(4, 3)); c = dragBy(c, -3);
+    expect(c.pos).toBeLessThan(3.5);
+    c = release(c, 0); for (let i = 0; i < 60; i++) c = stepCarousel(c, 1 / 60);
+    expect(c.pos).toBe(3);
+  });
+  it('an empty or one-item row is safe', () => {
+    expect(centreOf(carousel(0))).toBe(0);
+    expect(release(dragStart(carousel(1)), -9).target).toBe(0);
+  });
+});
+
+describe('summon pad: hologram slots', () => {
+  it('the middle one is biggest and fully there, the sides smaller and fainter, far ones gone', () => {
+    const m = holoSlot(0), s1 = holoSlot(1), s2 = holoSlot(2), far = holoSlot(3);
+    expect(m.centre).toBe(1); expect(m.x).toBe(0); expect(m.scale).toBeGreaterThan(s1.scale);
+    expect(s1.alpha).toBeLessThan(m.alpha); expect(s1.scale).toBeLessThan(0.6); expect(s2.alpha).toBeLessThan(s1.alpha);
+    expect(far.alpha).toBe(0);
+    expect(holoSlot(-1).x).toBeCloseTo(-s1.x); expect(holoSlot(-1).tilt).toBeCloseTo(-s1.tilt);
+  });
+  it('is continuous (a swipe never jumps)', () => {
+    let p = holoSlot(-2.4);
+    for (let o = -2.35; o <= 2.4; o += 0.05) { const q = holoSlot(o); expect(Math.abs(q.x - p.x)).toBeLessThan(0.25); expect(Math.abs(q.scale - p.scale)).toBeLessThan(0.08); p = q; }
+  });
+  it('at most 5 alive (3 in light mode), nearest first', () => {
+    expect(aliveIndices(5, 12).length).toBe(5);
+    expect(aliveIndices(5, 12)[0]).toBe(5);
+    expect(aliveIndices(5, 12, maxHolo(true)).length).toBe(3);
+    expect(aliveIndices(0, 12)).toEqual([0, 1, 2]);
+    expect(aliveIndices(0, 0)).toEqual([]);
+  });
+});
+
+describe('summon pad: state machine', () => {
+  const run = (evs: Parameters<typeof reduceSummon>[1]['type'][], from: SummonPhase = 'closed') => evs.reduce((p, t) => reduceSummon(p, { type: t } as never), from);
+  it('open -> solidify -> rising -> chat -> sinking -> closed', () => {
+    expect(run(['open'])).toBe('open');
+    expect(run(['open', 'confirm'])).toBe('solidify');
+    expect(run(['open', 'confirm', 'solidified'])).toBe('rising');
+    expect(run(['open', 'confirm', 'solidified', 'risen'])).toBe('chat');
+    expect(run(['open', 'confirm', 'solidified', 'risen', 'leftChat'])).toBe('sinking');
+    expect(run(['open', 'confirm', 'solidified', 'risen', 'leftChat', 'sunk'])).toBe('closed');
+  });
+  it('closing only from open; ignores events that do not fit', () => {
+    expect(run(['open', 'close'])).toBe('closed');
+    expect(run(['open', 'confirm', 'close'])).toBe('solidify');
+    expect(run(['confirm'])).toBe('closed');
+    expect(run(['solidified'], 'open')).toBe('open');
+    expect(run(['open'], 'chat')).toBe('chat');
+  });
+  it('a chat that cannot start sends the friend back down', () => {
+    expect(run(['leftChat'], 'rising')).toBe('sinking');
+  });
+  it('the whole summon takes about 1.4 s; light shorter; reduced effects instant', () => {
+    expect(totalSummonS(summonTimes(false, false))).toBeCloseTo(1.4);
+    expect(totalSummonS(summonTimes(true, false))).toBeLessThan(1);
+    expect(totalSummonS(summonTimes(false, true))).toBe(0);
+  });
+});
+
+describe('summon pad: place', () => {
+  it('stands on the sofa foot side, clear of the ring, near the dome rim, reachable', () => {
+    expect(PAD.x).toBeGreaterThan(0);
+    const d = Math.hypot(PAD.x, PAD.z);
+    expect(d).toBeGreaterThan(2.3 + PAD.r + 1); // outside the cloud ring
+    expect(d).toBeGreaterThan(DOME.r - PAD.r); // at least reaches the dome's rim
+    expect(d).toBeLessThan(DOME.r + 2);
+    expect(onPad(PAD.x, PAD.z)).toBe(true); expect(onPad(PAD.x + 2, PAD.z)).toBe(false);
+  });
+  it('friend anchors are pushed off the pad', () => {
+    const H = 2.9;
+    const a = avoidPad(PAD.x * H + 0.2, PAD.z * H, 0.5, H);
+    expect(Math.hypot(a.ax - PAD.x * H, a.az - PAD.z * H)).toBeGreaterThan(PAD.r * H + 0.5);
+    expect(avoidPad(-40, 0, 1, H)).toEqual({ ax: -40, az: 0 });
+  });
+});
