@@ -1,0 +1,76 @@
+name: Moon assets lab (images, then Tripo)
+
+# My Moon plaza 3D assets (crescent bed-sofa, cloud ring). DISPATCH ONLY (a push can never start a paid run).
+# Runware only (images and Tripo); key only from the GitHub secret RUNWARE_API_KEY, never printed.
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'images = modeling pictures (round1); tripo = image-to-3D from those pictures'
+        required: true
+        default: 'images'
+      max_yen:
+        description: 'stop once this run would spend more than this many yen'
+        required: true
+        default: '100'
+      targets:
+        description: 'tripo only: comma list of sofa,cloud'
+        required: false
+        default: 'sofa,cloud'
+      sofa_mode:
+        description: 'tripo only: hero = one picture, multi = front, side, back pictures'
+        required: false
+        default: 'hero'
+
+concurrency:
+  group: moonassets-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/moonassets
+            design/concepts/moon/refs
+            design/concepts/moon/models
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+      - name: Run
+        env:
+          STAGE: ${{ github.event.inputs.stage }}
+          MAXY: ${{ github.event.inputs.max_yen }}
+          TARGETS: ${{ github.event.inputs.targets }}
+          SOFA_MODE: ${{ github.event.inputs.sofa_mode }}
+          RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
+        run: |
+          if [ -z "$RUNWARE_API_KEY" ]; then echo "RUNWARE_API_KEY secret is empty"; exit 1; fi
+          export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
+          if [ "$STAGE" = images ]; then node scripts/moonassets/images.mjs design/concepts/moon/models/round1
+          else node scripts/moonassets/tripo.mjs design/concepts/moon/models/round1 design/concepts/moon/tripo; fi
+      - name: Save to the branch (webp, logs, GLB up to 8 MB)
+        if: always()
+        run: |
+          git config user.name "moonassets-lab"
+          git config user.email "moonassets-lab@users.noreply.github.com"
+          git add -f design/concepts/moon/models/round1/*.webp design/concepts/moon/models/round1/*.json design/concepts/moon/models/round1/*.md 2>/dev/null || true
+          if [ -d design/concepts/moon/tripo ]; then
+            for f in design/concepts/moon/tripo/*; do
+              [ -f "$f" ] || continue
+              case "$f" in *.glb) [ "$(stat -c %s "$f")" -le 8388608 ] || { echo "skip big $f"; continue; };; esac
+              git add -f "$f"
+            done
+          fi
+          git diff --cached --quiet && exit 0
+          git commit -m "Moon assets lab: ${{ github.event.inputs.stage }} results [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done

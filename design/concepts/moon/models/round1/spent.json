@@ -1,0 +1,35 @@
+{
+ "yen": 62.43,
+ "costs": [
+  {
+   "pic": "sofa_hero",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 9.54
+  },
+  {
+   "pic": "sofa_side",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 10.84
+  },
+  {
+   "pic": "sofa_back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 10.83
+  },
+  {
+   "pic": "sofa_top",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 10.83
+  },
+  {
+   "pic": "cloud_hi34",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 9.54
+  },
+  {
+   "pic": "cloud_top",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "yen": 10.84
+  }
+ ]
+}

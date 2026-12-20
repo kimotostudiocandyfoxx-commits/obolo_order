@@ -1,0 +1,10 @@
+- 2026-12-20T07:55 nano-banana-2/n1: ok ¥10.69 (total ¥10.7)
+- 2026-12-20T07:56 nano-banana-2/n2: ok ¥10.69 (total ¥21.4)
+- 2026-12-20T07:56 nano-banana-2/n3: ok ¥10.69 (total ¥32.1)
+- 2026-12-20T07:57 seedream-5-pro/n1: ok ¥7.46 (total ¥39.5)
+- 2026-12-20T07:58 seedream-5-pro/n2: ok ¥7.46 (total ¥47.0)
+- 2026-12-20T07:59 seedream-5-pro/n3: ok ¥7.46 (total ¥54.5)
+- 2026-12-20T08:00 gpt-image-2-5/n1: ok ¥8.42 (total ¥62.9)
+- 2026-12-20T08:00 gpt-image-2-5/n2: ok ¥8.43 (total ¥71.3)
+- 2026-12-20T08:01 gpt-image-2-5/n3: ok ¥8.44 (total ¥79.7)
+- 2026-12-20T08:01 run done: ¥79.7

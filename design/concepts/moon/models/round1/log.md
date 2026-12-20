@@ -1,0 +1,7 @@
+- 2026-12-20T08:14 sofa_hero: ok openai:gpt-image@2.5-sunburst ¥9.54 (total ¥9.5)
+- 2026-12-20T08:15 sofa_side: ok openai:gpt-image@2.5-sunburst ¥10.84 (total ¥20.4)
+- 2026-12-20T08:15 sofa_back: ok openai:gpt-image@2.5-sunburst ¥10.83 (total ¥31.2)
+- 2026-12-20T08:16 sofa_top: ok openai:gpt-image@2.5-sunburst ¥10.83 (total ¥42.0)
+- 2026-12-20T08:16 cloud_hi34: ok openai:gpt-image@2.5-sunburst ¥9.54 (total ¥51.6)
+- 2026-12-20T08:17 cloud_top: ok openai:gpt-image@2.5-sunburst ¥10.84 (total ¥62.4)
+- 2026-12-20T08:17 run done: ¥62.4
