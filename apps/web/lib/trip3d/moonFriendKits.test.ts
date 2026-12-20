@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { MOON_BODY_URL, MOON_FLOAT, MOON_FRIEND, MOON_FRIEND_HEIGHT_UNITS, MOON_HEAD_RATIO, SPARKS, floatBodyGeometry, moonNeckShift, moonPose, sparkGeometry } from '@/lib/trip3d/moonFriendKits';
+import { MOON_CHIN, chinOf, MOON_BODY_URL, NECK_PATCH, NECK_PATCH_TRIS, MOON_FLOAT, MOON_FRIEND, MOON_FRIEND_HEIGHT_UNITS, MOON_HEAD_RATIO, SPARKS, floatBodyGeometry, moonNeckShift, moonPose, sparkGeometry } from '@/lib/trip3d/moonFriendKits';
 import { createMoonFriendKits } from '@/lib/trip3d/moonFriendKits';
 import { createFriendKits } from '@/lib/trip3d/friendKits';
 
@@ -51,8 +51,12 @@ describe('moon friend kit', () => {
     expect(n).toBeGreaterThanOrEqual(700);
     expect(n).toBeLessThanOrEqual(1000);
     const a = j.accessors[pr.attributes.POSITION];
-    expect(a.max[1] - MOON_FLOAT.neck).toBeGreaterThan(0.02);
-    expect(a.max[1] - MOON_FLOAT.neck).toBeLessThan(0.06);
+    // the head's jaw sits INSIDE the collar: the rim is 0.05-0.1 above the neck anchor, and the neck patch reaches up past the anchor
+    expect(a.max[1] - MOON_FLOAT.neck).toBeGreaterThan(0.05);
+    expect(a.max[1] - MOON_FLOAT.neck).toBeLessThan(0.1);
+    expect(NECK_PATCH.y + NECK_PATCH.h / 2).toBeGreaterThan(MOON_FLOAT.neck + 0.03);
+    expect(NECK_PATCH.y + NECK_PATCH.h / 2).toBeLessThanOrEqual(a.max[1] + 0.05);
+    expect(n + NECK_PATCH_TRIS).toBeLessThanOrEqual(1020);
     expect(a.min[1]).toBeGreaterThanOrEqual(MOON_FLOAT.feet - 0.005);
     expect(a.max[1] - a.min[1]).toBeCloseTo(MOON_FRIEND.bodyH, 2);
     expect(Math.abs(a.min[0] + a.max[0])).toBeLessThan(0.02);
@@ -67,4 +71,11 @@ describe('moon friend kit', () => {
     expect(MOON_FRIEND.hitCy).toBeGreaterThan(MOON_FLOAT.hover);
   });
   // draw calls for 12 / 30 friends are measured in a real renderer (lab page: window.__moonFriends.stats()); the kit needs a canvas, so not here
+  it('chinOf: the lowest point of the front-centre strip, not hair hanging at the sides', () => {
+    const g = new THREE.BufferGeometry();
+    // front chin at y 0.3, a braid hanging at the side down to y 0.05, a back point at y 0.0
+    g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.3, 0.5, 0, 0.6, 0.5, 0.3, 0.05, 0.2, 0, 0, -0.5], 3));
+    expect(chinOf(g)).toBeCloseTo(0.3, 5);
+    expect(MOON_CHIN).toBeGreaterThan(0);
+  });
 });

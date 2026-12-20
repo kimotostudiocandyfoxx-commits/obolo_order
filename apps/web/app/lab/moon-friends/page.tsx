@@ -10,6 +10,8 @@ import { headOf } from '@/lib/moon/moonMock';
  * /lab/moon-friends: the Jupiter simplified friend (left) and the Moon floating friend (right), side by side, the same dummy friends
  * (lib/moon/moonMock.ts: f0..f29 and their heads) in the same places. Lab only; nothing shipped reads it.
  *   ?body=glb|coded   the Moon body: the modelled chibi body (default) or the old coded one
+ *   ?cam=front|side|back|low|high   the close view's camera (with ?close)
+ *   ?off=3   start at friend f3 (which heads show)      ?close=4   four friends near (default 3)
  *   ?n=12|30   how many friends (default 12)      ?close=1   three friends, near      ?freeze=3.2   stop the clock at that time (s)
  *   window.__moonFriends.stats() -> draw calls / triangles per side
  */
@@ -29,17 +31,17 @@ const rnd = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7
 
 export default function MoonFriendsLab() {
   const host = useRef<HTMLDivElement>(null);
-  const [q, setQ] = useState({ n: 12, close: false, body: 'glb' as 'glb' | 'coded' });
+  const [q, setQ] = useState({ n: 12, close: 0, off: 0, cam: 'front', body: 'glb' as 'glb' | 'coded' });
   useEffect(() => {
     const sp = new URLSearchParams(location.search);
-    setQ({ n: Math.max(1, Math.min(30, Number(sp.get('n')) || 12)), close: sp.get('close') === '1', body: sp.get('body') === 'coded' ? 'coded' : 'glb' });
+    setQ({ n: Math.max(1, Math.min(30, Number(sp.get('n')) || 12)), close: sp.has('close') ? Math.max(1, Math.min(6, Number(sp.get('close')) || 1)) * (Number(sp.get('close')) > 1 ? 1 : 3) : 0, off: Math.max(0, Math.min(20, Number(sp.get('off')) || 0)), cam: sp.get('cam') || 'front', body: sp.get('body') === 'coded' ? 'coded' : 'glb' });
   }, []);
   useEffect(() => {
     const el = host.current;
     if (!el) return;
     const sp = new URLSearchParams(location.search);
     const freeze = sp.has('freeze') ? Number(sp.get('freeze')) : null;
-    const N = q.close ? 3 : q.n;
+    const N = q.close || q.n;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.autoClear = false;
@@ -54,13 +56,13 @@ export default function MoonFriendsLab() {
 
     // the heads: the dummy friends' own heads (distinct ones, up to 12)
     const headIds: string[] = [];
-    for (const id of FRIEND_IDS.slice(0, N)) { const h = headOf(id); if (!headIds.includes(h) && headIds.length < 12) headIds.push(h); }
-    const whoOf = (i: number) => headIds.indexOf(headOf(FRIEND_IDS[i]));
+    for (const id of FRIEND_IDS.slice(q.off, q.off + N)) { const h = headOf(id); if (!headIds.includes(h) && headIds.length < 12) headIds.push(h); }
+    const whoOf = (i: number) => headIds.indexOf(headOf(FRIEND_IDS[q.off + i]));
     const YAW_CELL = 160, ROWS = Math.max(1, headIds.length);
     const yawRT = keep(new THREE.WebGLRenderTarget(YAW_CELL * YAW_STEPS, YAW_CELL * ROWS, { samples: 4, colorSpace: THREE.SRGBColorSpace }));
     const base = {
       keep, max: N, cardTex: blank, headCell: () => 0, gradientMap: ramp, decorate: <M extends THREE.Material>(m: M) => m,
-      headScale: 0.5, headMode: 'full' as const, fullHeads: q.close ? 3 : 2, fullIn: 7, fullOut: 8.5,
+      headScale: 0.5, headMode: 'full' as const, fullHeads: q.close ? Math.max(3, N) : 2, fullIn: 7, fullOut: 8.5,
       yawAtlas: { tex: yawRT.texture, cols: YAW_STEPS, rows: ROWS, cell: (who: number, k: number) => (who % ROWS) * YAW_STEPS + k },
     };
     const jup = createFriendKits({ ...base, form: 'winged' });
@@ -86,14 +88,24 @@ export default function MoonFriendsLab() {
 
     // the friends: the same places for both sides (a loose arc, nearer ones lower on screen), facing the camera with a little variety
     const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
-    const camPos = q.close ? new THREE.Vector3(0, 0.75, 3.1) : new THREE.Vector3(0, 1.6, 8.2);
-    const look = q.close ? new THREE.Vector3(0, 0.45, 0) : new THREE.Vector3(0, 0.4, 0);
+    const look = q.close ? new THREE.Vector3(0, 0.55, 0) : new THREE.Vector3(0, 0.4, 0);
+    const camPos = q.close ? new THREE.Vector3(0, 0.85, 3.1) : new THREE.Vector3(0, 1.6, 8.2);
+    // the close view's camera: round the friends (side / back), from below (low) or above (high); the line of friends turns with it
+    const ang = q.close ? ({ side: Math.PI / 2, back: Math.PI }[q.cam] ?? 0) : 0;
+    if (q.close) {
+      const off = camPos.clone().sub(look).applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+      camPos.copy(look).add(off);
+      if (q.cam === 'low') camPos.y = 0.02;
+      if (q.cam === 'high') camPos.y = 1.9;
+    }
+    const axis = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
     cam.position.copy(camPos);
     cam.lookAt(look);
     const places = Array.from({ length: N }, (_, i) => {
-      const x = q.close ? (i - 1) * 0.6 : (rnd(i, 1) - 0.5) * 3.8;
-      const z = q.close ? 0 : -1.8 + rnd(i, 2) * 3.2;
-      return { x, z, face: (rnd(i, 3) - 0.5) * 1.3 + Math.sin(x * 0.2) * 0.3, flap: 0.8 + rnd(i, 4) * 0.5, ph: rnd(i, 5) * 6.28, acc: TREE[i % TREE.length] };
+      const o = (i - (N - 1) / 2) * 0.62;
+      const x = q.close ? axis.x * o : (rnd(i, 1) - 0.5) * 3.8;
+      const z = q.close ? axis.z * o : -1.8 + rnd(i, 2) * 3.2;
+      return { x, z, face: q.close ? 0 : (rnd(i, 3) - 0.5) * 1.3 + Math.sin(x * 0.2) * 0.3, flap: 0.8 + rnd(i, 4) * 0.5, ph: rnd(i, 5) * 6.28, acc: TREE[i % TREE.length] };
     });
     const draws = (jupSide: boolean): KitDraw[] =>
       places
@@ -173,7 +185,7 @@ export default function MoonFriendsLab() {
     };
     frame();
     (window as unknown as { __moonFriends: unknown }).__moonFriends = {
-      stats: () => ({ ...stats, ready, n: N, body: moon.bodyKind(), kitTris: { jupiter: jup.tris(), moon: moon.tris() } }),
+      stats: () => ({ ...stats, ready, n: N, body: moon.bodyKind(), chins: moon.chins(), kitTris: { jupiter: jup.tris(), moon: moon.tris() } }),
     };
     return () => {
       gone = true;
