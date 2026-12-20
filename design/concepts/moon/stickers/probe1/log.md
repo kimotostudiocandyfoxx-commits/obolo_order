@@ -1,0 +1,6 @@
+- 2026-12-20T09:45:21 stage probe, model runware:400@6, 512x768, cap ¥3, friends e01,e03,e07, key present
+- 2026-12-20T09:45:26 e01-happy-c.runware_400_6: error Error: ENOENT: no such file or directory, open 'design/concepts/moon/stickers/probe1/probe/raw/e01-happy-c.runware_400_6.png'
+- 2026-12-20T09:45:28 e01-happy-c.runware_400_6: error Error: ENOENT: no such file or directory, open 'design/concepts/moon/stickers/probe1/probe/raw/e01-happy-c.runware_400_6.png'
+- 2026-12-20T09:45:31 e01-happy-c.runware_400_4: error Error: ENOENT: no such file or directory, open 'design/concepts/moon/stickers/probe1/probe/raw/e01-happy-c.runware_400_4.png'
+- 2026-12-20T09:45:33 e01-happy-c.runware_400_4: error Error: ENOENT: no such file or directory, open 'design/concepts/moon/stickers/probe1/probe/raw/e01-happy-c.runware_400_4.png'
+- 2026-12-20T09:45:33 done: ¥0.66 for 4 pictures
