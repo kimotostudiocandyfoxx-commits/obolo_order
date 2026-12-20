@@ -83628,10 +83628,45 @@
     "design/mv-art/out/mikiemv/look/cs-souta.jpg"
    ],
    "prompt": "Edit the FIRST reference image. Keep SOUTA's face, hair, expression, uniform, the students in the background, the lighting, composition, camera and painterly rendering exactly the same. Make exactly two changes. (1) The smartphone Souta holds with both hands must be held VERTICALLY (portrait orientation, the tall narrow side upright, thumbs on its sides), the back of the phone toward the camera, not sideways. (2) The room wall visible in the background on the LEFT side behind the students is wrong: there must be NO big sunny window there. Replace that left background wall with the plain pale-blue plastered wall, wooden double door with frosted glass panes, and the row of small frosted transom windows high on the wall, exactly as in the SECOND reference image (use it only for that wall, door and small high windows; do not copy its people). Keep the background students on the left exactly as they are. Natural proportions, not stretched. No text, no logos, no added people, no angels, no clouds."
+  },
+  {
+   "id": "mikiemv/ac/raw/p1-03-desk-r2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/p1-03-desk-r.jpg",
+    "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+    "design/mv-art/out/mikiemv/look/cs-yui.jpg"
+   ],
+   "prompt": "Edit the FIRST reference image. Keep everything the same (Souta at left, Yui at right, the gatling gauntlet and Mikie's dark shoulder and hair at the lower right, the rows of students behind) and change ONLY the new desk and chair in the gap: they are completely INTACT and undamaged - no cracks, no splinters, no flying wood, no debris, no flying or scattered papers or sheets, no dust cloud on the floor (at most a very faint haze). The desk with its chair sits neatly on the floor exactly in the MIDDLE of the gap between Souta's desk and Yui's desk, centered between the two of them, with all four legs on the floor, the chair tucked under or just behind it, the gatling barrels resting on its desktop edge from the lower right. Keep the same painterly rendering, brush strokes, golden light, faces, uniforms, classroom and camera. Natural proportions, not stretched. Heads never cropped. No angels, no clouds, no text, no logos, no added people."
+  },
+  {
+   "id": "mikiemv/ac/raw/p1-03-desk-top2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/p1-03-desk-top.jpg",
+    "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+    "design/mv-art/out/mikiemv/look/cs-yui.jpg"
+   ],
+   "prompt": "Edit the FIRST reference image. Keep everything the same (overhead view, Souta's desk at left, Yui's desk at right, the center desk, Mikie's gatling arm from the bottom edge) and change ONLY where the two students look: Souta and Yui are both looking at the desk in the MIDDLE between them, their faces and eyes turned toward the center desk (not up at the camera), with startled, wary expressions. Heads fully inside the frame. The center desk and chair stay intact and undamaged, no splinters, no scattered papers, no dust cloud. Keep the same painterly rendering, brush strokes, golden light, faces, uniforms, classroom and camera. Natural proportions, not stretched. Heads never cropped. No angels, no clouds, no text, no logos, no added people."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/p1-04-ai-souta2"
+  "mikiemv/ac/raw/p1-03-desk-r2",
+  "mikiemv/ac/raw/p1-03-desk-top2"
  ]
 }
