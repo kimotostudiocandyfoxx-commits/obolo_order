@@ -20,7 +20,7 @@ NAME = {'Mi': 'ミキエ', 'S': 'ソウタ', 'SN': 'ソウタ（ナレーショ�
 PROG = 'New Generation K-POP'
 # ---------- levels (edit here)
 VGAIN = {'Rn': 1.15, 'K': 1.2, 'MS': 1.05, 'AI': 1.1}
-SEGAIN = {'drone': 0.55, 'hall': 0.45, 'notifs': 0.9, 'news': 0.75, 'shutter': 0.7, 'whisper': 0.7, 'zawa': 0.8, 'heart': 1.1, 'slam': 1.2, 'zun': 1.2,
+SEGAIN = {'deskdrop': 1.3, 'drone': 0.55, 'hall': 0.45, 'notifs': 0.9, 'news': 0.75, 'shutter': 0.7, 'whisper': 0.7, 'zawa': 0.8, 'heart': 1.1, 'slam': 1.2, 'zun': 1.2,
           'applause': 0.7, 'murmur': 0.7, 'gasha': 0.8, 'chime': 0.7, 'pop': 0.8, 'whoosh': 0.8, 'glasses': 0.8}
 BGMGAIN = {'run': 0.4, 'intro': 0.55, 'demo': 0.42, 'roof': 0.34, 'songx': 0.7, 'cafe': 0.34, 'gate': 0.42, 'stage_rina': 0.6, 'stage_n19': 0.65}
 # ---------- live comments in 4 languages (JP / EN / KO / ES), rotated per comment
