@@ -700,8 +700,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       });
     }
 
-    // Showtime (components/showtime): the sofa next to My Tree (home meadow only; ?showtime=off hides it)
-    const sofa = !island && showtimeOn() ? createMeadowSofa(keep) : null;
+    // Showtime (components/showtime): the sofa next to the centre tree: My Tree at home or in a visited plaza, and the island's big tree in the
+    // sky (owner 12/20: every plaza's centre has its sofa); ?showtime=off hides it
+    const sofa = showtimeOn() ? createMeadowSofa(keep) : null;
     if (sofa) add('sofa', sofa.group);
     // Showtime seats at the oshi trees (home plaza and islands): one instanced draw (+ ink), shown only near the player
     const seats = showtimeOn() ? createTreeSeats(keep, st.trees, { reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, planet: currentPlanet() }) : null;
