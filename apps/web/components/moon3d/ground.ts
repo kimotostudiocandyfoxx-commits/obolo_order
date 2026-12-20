@@ -11,15 +11,17 @@ import { canvasTex, rng } from './paint';
  * Craters: (a) hand-painted stamp atlas as instanced decals (1 draw), (b) a painted ground map with craters baked in over the plaza plate (1 draw, 1 texture),
  * (c) craters drawn in the floor's own fragment shader (cells + brush-noise rim bands, no extra draw, no texture).
  */
-export const TILE: Record<FloorId, number> = { 1: 16, 2: 22, 3: 9, 4: 12, 5: 26 };
+export const TILE: Record<FloorId, number> = { '1': 16, '2': 22, '3': 9, '4': 12, '4a': 11, '4b': 8, '4c': 12, '4d': 12, '4e': 8, '4f': 8, '5': 26 };
 const S = 512;
+/** the floor fades into the night between these distances from the plaza centre (avatar heights): Jupiter's island is ~11.7 across, the bent horizon shows ~20 */
+export const NIGHT_FADE = [7, 16] as const;
 
 /** draw `f` at the 9 wrapped offsets so the tile is seamless */
 const wrap = (g: CanvasRenderingContext2D, f: () => void) => { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { g.save(); g.translate(ox, oy); f(); g.restore(); } };
 
 function paintFloor(id: FloorId, g: CanvasRenderingContext2D) {
-  const r = rng(id * 101 + 7);
-  if (id === 1) {
+  const r = rng(id.charCodeAt(0) * 101 + (id.charCodeAt(1) || 0) * 17 + 7);
+  if (id === '1') {
     g.fillStyle = '#e8e0d4'; g.fillRect(0, 0, S, S);
     // large soft lavender and cream dry-brush strokes: a wide band made of many thin bristle lines, ragged ends
     for (let n = 0; n < 26; n++) {
@@ -32,7 +34,7 @@ function paintFloor(id: FloorId, g: CanvasRenderingContext2D) {
       });
     }
     g.globalAlpha = 1;
-  } else if (id === 2) {
+  } else if (id === '2') {
     g.fillStyle = '#e9e3da'; g.fillRect(0, 0, S, S);
     // watercolour washes: big soft pools with a slightly darker pooled edge
     for (let n = 0; n < 34; n++) {
@@ -44,9 +46,9 @@ function paintFloor(id: FloorId, g: CanvasRenderingContext2D) {
     g.globalAlpha = 1;
     // paper grain
     for (let i = 0; i < 9000; i++) { g.fillStyle = r() < 0.5 ? 'rgba(120,105,130,0.07)' : 'rgba(255,255,255,0.18)'; g.fillRect(r() * S, r() * S, 1 + r() * 1.5, 1 + r() * 1.5); }
-  } else if (id === 3) {
+  } else if (id === '3') {
     g.fillStyle = '#ddd6e4'; g.fillRect(0, 0, S, S); // replaced by the Jupiter tile when it loads (loadJupiterTile)
-  } else if (id === 4) {
+  } else if (id === '4') {
     g.fillStyle = '#c9c0d8'; g.fillRect(0, 0, S, S);
     const C = 64, cols = ['#f3ece0', '#e3dbee', '#dbe5ee', '#f0dfe3'];
     for (let j = 0; j < S / C; j++) for (let i = 0; i < S / C; i++) {
@@ -56,6 +58,8 @@ function paintFloor(id: FloorId, g: CanvasRenderingContext2D) {
       g.fillStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.ellipse(x + w * 0.38, y + w * 0.34, w * 0.22, w * 0.14, -0.5, 0, 6.3); g.fill();
       g.strokeStyle = 'rgba(150,135,170,0.45)'; g.lineWidth = 1.5; g.setLineDash([5, 5]); g.beginPath(); g.roundRect(x + 5, y + 5, w - 10, w - 10, 14); g.stroke(); g.setLineDash([]);
     }
+  } else if (id !== '5') {
+    paintQuilt(id, g, r);
   } else {
     g.fillStyle = '#ebe3d6'; g.fillRect(0, 0, S, S);
     // long soft dune ripples: sinuous stripes (cream / lavender) that wrap, with fine dry-brush dots
@@ -66,6 +70,71 @@ function paintFloor(id: FloorId, g: CanvasRenderingContext2D) {
       g.stroke();
     }
     for (let i = 0; i < 1400; i++) { g.fillStyle = r() < 0.5 ? 'rgba(160,145,185,0.18)' : 'rgba(255,255,255,0.3)'; g.fillRect(r() * S, r() * S, 2, 1.5); }
+  }
+}
+
+
+/** the quilt family (owner 12/20: pattern 4 direction): every variant is one seamless 512 px tile of soft stitched cells, painted once */
+type Q = { C: number; base: string; cols: string[]; rad: number; stitch: string; style: 'cells' | 'puff' | 'argyle'; buttons?: boolean; stars?: boolean };
+const QUILT: Record<string, Q> = {
+  // larger softer cells, lavender and cream, visible stitching lines and tiny tufted button dots at the corners
+  '4a': { C: 128, base: '#cfc6e0', cols: ['#f6efe4', '#e8e1f3', '#f0e8f4', '#f3ece2'], rad: 44, stitch: 'rgba(130,114,165,0.75)', style: 'cells', buttons: true },
+  // pale blue + cream + lavender, smaller cells
+  '4b': { C: 32, base: '#b6c4dc', cols: ['#dbe8f2', '#f4ecdf', '#e6dff1', '#cfe0ee'], rad: 9, stitch: 'rgba(120,135,170,0.6)', style: 'cells' },
+  // (4c: the medallion is in the shader) a calm mid-size quilt as the base
+  '4c': { C: 64, base: '#cdc4de', cols: ['#f1eadf', '#e3dcee', '#ebe3f1', '#f2e9e4'], rad: 20, stitch: 'rgba(135,118,170,0.6)', style: 'cells' },
+  // a few tiny flat embroidered stars and crescent moons, sparse
+  '4d': { C: 64, base: '#c9c0da', cols: ['#f1eadf', '#e5deef', '#ece4f2', '#f2ebe3'], rad: 20, stitch: 'rgba(135,118,170,0.55)', style: 'cells', stars: true },
+  // cloud-quilt: puffy pillow cells with soft dry-brush shading, half-offset rows
+  '4e': { C: 128, base: '#c4bad8', cols: ['#fbf4ea', '#efe8f6', '#f6ecf1', '#e9eff6'], rad: 52, stitch: 'rgba(140,124,175,0.5)', style: 'puff' },
+  // warmer cream + peach + lavender with diamond (argyle) stitching
+  '4f': { C: 128, base: '#dfc7bc', cols: ['#f8efe2', '#f6d9c8', '#e5dcef', '#f3e4d9'], rad: 0, stitch: 'rgba(150,118,140,0.65)', style: 'argyle' },
+};
+function star(g: CanvasRenderingContext2D, x: number, y: number, R: number) { g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? R * 0.45 : R; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); }
+function moon(g: CanvasRenderingContext2D, x: number, y: number, R: number) { g.beginPath(); g.arc(x, y, R, 0.5, Math.PI * 2 - 0.5); g.arc(x + R * 0.45, y, R * 0.78, Math.PI * 2 - 0.9, 0.9, true); g.closePath(); g.fill(); }
+function paintQuilt(id: FloorId, g: CanvasRenderingContext2D, r: () => number) {
+  const q = QUILT[id];
+  g.fillStyle = q.base; g.fillRect(0, 0, S, S);
+  const N = S / q.C;
+  if (q.style === 'argyle') {
+    for (let j = -1; j <= N; j++) for (let i = -1; i <= N; i++) {
+      const cx = i * q.C + (j % 2 ? q.C / 2 : 0), cy = j * q.C / 2 + q.C / 2, h = q.C / 2 - 3;
+      wrap(g, () => {
+        g.fillStyle = q.cols[(i + j * 2 + 40) % q.cols.length]; g.beginPath(); g.moveTo(cx, cy - h); g.lineTo(cx + h, cy); g.lineTo(cx, cy + h); g.lineTo(cx - h, cy); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.ellipse(cx - h * 0.2, cy - h * 0.25, h * 0.3, h * 0.14, -0.5, 0, 6.3); g.fill();
+        g.strokeStyle = q.stitch; g.lineWidth = 1.6; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(cx, cy - h + 7); g.lineTo(cx + h - 7, cy); g.lineTo(cx, cy + h - 7); g.lineTo(cx - h + 7, cy); g.closePath(); g.stroke(); g.setLineDash([]);
+      });
+    }
+    return;
+  }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const off = q.style === 'puff' && j % 2 ? q.C / 2 : 0, pad = q.style === 'puff' ? 3 : Math.max(2, q.C / 16);
+    const x = i * q.C + off + pad, y = j * q.C + pad, w = q.C - pad * 2, k = (i * 3 + j * 5 + Math.floor(r() * 4)) % q.cols.length;
+    wrap(g, () => {
+      if (q.style === 'puff') {
+        const gr = g.createRadialGradient(x + w * 0.36, y + w * 0.32, w * 0.05, x + w * 0.5, y + w * 0.5, w * 0.62);
+        gr.addColorStop(0, '#fffaf2'); gr.addColorStop(0.55, q.cols[k]); gr.addColorStop(1, 'rgba(165,148,195,1)');
+        g.fillStyle = gr; g.beginPath(); g.roundRect(x, y, w, w, q.rad); g.fill();
+        // soft dry-brush shading along the lower edge
+        for (let b = 0; b < 4; b++) { g.strokeStyle = `rgba(150,132,185,${0.06 + r() * 0.08})`; g.lineWidth = 2 + r() * 2; g.beginPath(); const yy = y + w * (0.7 + b * 0.04); g.moveTo(x + w * 0.2 + r() * 8, yy); g.lineTo(x + w * 0.8 - r() * 8, yy + (r() - 0.5) * 3); g.stroke(); }
+      } else {
+        g.fillStyle = q.cols[k]; g.beginPath(); g.roundRect(x, y, w, w, q.rad); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.ellipse(x + w * 0.38, y + w * 0.34, w * 0.22, w * 0.14, -0.5, 0, 6.3); g.fill();
+        g.strokeStyle = q.stitch; g.lineWidth = q.C > 100 ? 2.2 : 1.4; g.setLineDash(q.C > 100 ? [8, 7] : [4, 4]); g.beginPath(); g.roundRect(x + q.C / 12, y + q.C / 12, w - q.C / 6, w - q.C / 6, Math.max(2, q.rad - q.C / 12)); g.stroke(); g.setLineDash([]);
+      }
+    });
+  }
+  if (q.buttons) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) wrap(g, () => { const x = i * q.C, y = j * q.C; g.fillStyle = '#9f92bb'; g.beginPath(); g.arc(x, y, 6.5, 0, 6.3); g.fill(); g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.arc(x - 1.8, y - 2, 2.2, 0, 6.3); g.fill(); g.strokeStyle = 'rgba(80,66,110,0.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 2.5, y - 2.5); g.lineTo(x + 2.5, y + 2.5); g.moveTo(x + 2.5, y - 2.5); g.lineTo(x - 2.5, y + 2.5); g.stroke(); });
+  if (q.stars) {
+    // a few tiny flat embroidered stars and crescents (gold-cream thread), sparse: about 7 per tile, never on neighbouring cells
+    const used = new Set<number>();
+    for (let n = 0; n < 7; n++) {
+      let i = 0, j = 0, tries = 0;
+      do { i = Math.floor(r() * N); j = Math.floor(r() * N); tries++; } while (used.has(i * 100 + j) && tries < 20);
+      used.add(i * 100 + j);
+      const cx = i * q.C + q.C / 2, cy = j * q.C + q.C / 2;
+      wrap(g, () => { g.fillStyle = n % 3 === 2 ? '#e8b6c4' : '#f1cf7c'; if (n % 2) moon(g, cx - 3, cy, 12); else star(g, cx, cy + 1, 13); });
+    }
   }
 }
 
@@ -146,18 +215,32 @@ export function createGround(o: { floor: FloorId; crater: CraterMode; light: boo
   const mat = keep(new THREE.MeshBasicMaterial({ map: tex }));
   // (b) the painted ground map lives IN the floor's shader (over the plaza plate, fading out at its rim): no second surface, so no depth fighting with the bent floor
   const plate = { uPlate: { value: null as THREE.Texture | null }, uPlateOn: { value: 0 } };
-  if (o.crater === 'c' || o.crater === 'b') {
+  {
     const prev = mat.onBeforeCompile;
     mat.onBeforeCompile = (sh, r) => {
       prev?.call(mat, sh, r);
       sh.uniforms.uPlate = plate.uPlate; sh.uniforms.uPlateOn = plate.uPlateOn;
       sh.vertexShader = 'varying vec2 vCp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCp = position.xz;');
-      const frag = o.crater === 'c'
+      const frag = o.crater === 'none' || o.crater === 'a' ? '#include <map_fragment>'
+        : o.crater === 'c'
         ? '#include <map_fragment>\ndiffuseColor.rgb = craters(diffuseColor.rgb, vCp);'
         : `#include <map_fragment>
 float pm = (1.0 - smoothstep(${(PLATE_R * 0.72).toFixed(2)}, ${PLATE_R.toFixed(2)}, length(vCp))) * uPlateOn;
 diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(uPlate, vCp / ${(PLATE_R * 2).toFixed(2)} + 0.5).rgb, pm);`;
-      sh.fragmentShader = 'varying vec2 vCp;\nuniform sampler2D uPlate;\nuniform float uPlateOn;\n' + (o.crater === 'c' ? CRATER_GLSL : '') + '\n' + sh.fragmentShader.replace('#include <map_fragment>', frag);
+      // the edge of the plaza fades into the night (the sky's horizon blue), so the horizon is soft, never an abrupt cut; floor 4c lays a stitched rug medallion round the sofa
+      const lin = (hex: string) => { const c = new THREE.Color(hex); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; };
+      const tail = `
+float rr = length(vCp);
+${o.floor === '4c' ? `{
+  float md = 1.0 - smoothstep(8.5, 13.0, rr);
+  diffuseColor.rgb = mix(diffuseColor.rgb, ${lin('#e2daec')}, (1.0 - md) * 0.55);
+  float ang = atan(vCp.y, vCp.x);
+  for (int k = 0; k < 4; k++) { float R0 = 4.6 + float(k) * 1.6; float ln = smoothstep(0.09, 0.0, abs(rr - R0)); float dash = step(0.5, fract(ang * R0 * 1.3)); diffuseColor.rgb = mix(diffuseColor.rgb, ${lin('#8f80b4')}, ln * dash * md * 0.85); }
+  float band = smoothstep(0.0, 0.12, rr - 10.0) * (1.0 - smoothstep(0.55, 0.7, rr - 10.0));
+  diffuseColor.rgb = mix(diffuseColor.rgb, ${lin('#cbbfe3')}, band * 0.7);
+}` : ''}
+diffuseColor.rgb = mix(diffuseColor.rgb, ${lin('#454b88')}, smoothstep(${NIGHT_FADE[0].toFixed(1)}, ${NIGHT_FADE[1].toFixed(1)}, rr));`;
+      sh.fragmentShader = 'varying vec2 vCp;\nuniform sampler2D uPlate;\nuniform float uPlateOn;\n' + (o.crater === 'c' ? CRATER_GLSL : '') + '\n' + sh.fragmentShader.replace('#include <map_fragment>', frag + tail);
     };
   }
   bend(mat, 'gr' + o.floor + o.crater);
@@ -166,7 +249,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(uPlate, vCp / ${(PLATE_R * 2)
   group.add(floor);
   let tris = pr.rings * pr.sectors * 2;
   const loads: Promise<void>[] = [];
-  if (o.floor === 3 && g2) loads.push(loadJupiterTile(g2, tex));
+  if (o.floor === '3' && g2) loads.push(loadJupiterTile(g2, tex));
 
   if (o.crater === 'a') {
     // painted stamp decals: one instanced draw. atlas.webp (alpha) + atlas.json (rects) come from the dispatch-only crater workflow
