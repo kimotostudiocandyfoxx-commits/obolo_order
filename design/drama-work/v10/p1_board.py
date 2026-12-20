@@ -34,12 +34,12 @@ b('s1-tp-door-i2-a', d=1.1, note='扉が開く。ガシャン', sfx=['door', 'ga
 b('s1-d19-drill', d=1.5, shake=True, sfx='zun')
 b('s1-d21-doorway', d=1.2)
 b('s1-tp-walk3-a', d=4.0, note='扉から入って先生の前を横切る（M-R551）', sfx='gasha')
+b('s1-d20-faces', d=1.0, note='ミキエが入ってきて固まる教室（M-R584）')
 b('s1-tp-walk2-a', d=2.6, note='教壇へ。ガシャン、ガシャン', sfx='gasha')
 b('s1-tp-calm3-b', ('T','じゃあ、自己紹介を頼む'))
 b('hw-s1-d25-intro-close', ('Mi','……ミキエドリル。65歳'), note='黒板の前、正面で自己紹介')
 b('s1-eyes-souta-oneF', d=1.3, note='ソウタの目のドアップ。驚き、シリアスな空気（M-R547）', sfx='drone')
 b('s1-eyes-yui-one', d=1.3, note='ユイの目のドアップ。驚き（M-R547）')
-b('s1-d20-faces', d=1.0, note='65歳？　固まる教室')
 b('s1-d22c-backs', ('SN','俺の人生が変わったのは、この転校生が来てからだ'))
 # 2 OP
 b('op', note='オープニング（イントロ約4秒＋歌詞テロップ）')
