@@ -204,14 +204,14 @@ OPSTORY = [(0.0,'hw2-01-aerial'),(2.40,'hw2-02-car-n'),(4.43,'hw2-04-tracking-n3
   (7.25,'TITLE'),(8.70,'hw2-02-gate-n-arm'),(11.40,'hw2-07-hokkaido'),(13.90,'hw-09-neon-low-arm'),(16.70,'hw-08-neon-crane-arm'),
   (19.50,'hw2-16-party-in-arm'),(22.56,'hw2-19-monday-a-k2'),(23.92,'hw-13-drive'),(25.22,'hw2-14-leap-k'),
   (26.50,'hw-16-run-k'),(27.90,'hw2-26-run3'),(29.70,'hw2-28-run4-k'),
-  (31.90,'hw-24-line-arm'),(34.44,'hw2-38-lead-arm'),(36.60,'hw-22-park-arm'),(38.10,'hw-26-pose-arm'),(39.10,'hw-27-gate-arm')]
+  (31.90,'hw-24-line-arm'),(34.44,'hw2-38-lead-arm'),(36.60,'hw-22-park-arm'),(38.10,'hw-26-pose-arm'),(44.10,'hw-27-gate-arm')]
 # M-R526: cuts placed on the sung words (title on the first "MIKIE DRILL", Hokkaido on the birthplace line, party on "party e GO",
 # Monday on "getsuyoubi", kids' dance on "naku ko mo yokoyure", school gate on "maniatta")
 if os.environ.get('OPSTORY', '1') == '1': OPSHOTS = OPSTORY
 _OPN = ['hw2-01-aerial','hw2-02-car-n','hw2-04-tracking-n3-arm','hw2-05-hero-walk-n-arm','hw2-02-gate-n-arm','hw-08-neon-crane-arm','hw2-07-hokkaido','hw-09-neon-low-arm','hw-13-drive','hw-12-necklace-party','hw2-party-b-k-arm','hw2-16-party-in-arm','hw2-19-monday-a-k2','hw2-14-leap-k','hw-16-run-k','hw2-26-run3','hw-19-gym-top-arm','hw2-28-run4-k','hw-24-line-arm','hw-22-park-arm','hw2-38-lead-arm','hw-26-pose-arm','hw-27-gate-arm']
 OPVID = {n: '/home/user/obolo_order/design/mv-art/video/O%02d.mp4' % (i + 1) for i, n in enumerate(_OPN)}
 OPVID['hw-09-neon-low-arm'] = '/home/user/obolo_order/design/mv-art/video/O08b.mp4'
-for _n, _i in (('hw-22-park-arm', 'O20b'), ('hw-24-line-arm', 'O19b'), ('hw-26-pose-arm', 'O22b')): OPVID[_n] = f'/home/user/obolo_order/design/mv-art/video/{_i}.mp4'   # ミキエは棒立ち、周りが踊る版（M-R556）
+for _n, _i in (('hw-22-park-arm', 'O20b'), ('hw-24-line-arm', 'O19b'), ('hw-26-pose-arm', 'O22c')): OPVID[_n] = f'/home/user/obolo_order/design/mv-art/video/{_i}.mp4'   # ミキエは棒立ち、周りが踊る版（M-R556）
 for _n in ('hw-09-neon-low-arm', 'hw-22-park-arm', 'hw-24-line-arm', 'hw-26-pose-arm'):   # 作り直した版がまだ無いときは、元のクリップを使う
     if not os.path.exists(OPVID[_n]): OPVID[_n] = '/home/user/obolo_order/design/mv-art/video/O%02d.mp4' % (_OPN.index(_n) + 1)
 def opimg(nm):
