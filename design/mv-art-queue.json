@@ -83692,11 +83692,25 @@
     "design/mv-art/out/mikiemv/ac/raw/p1-03-desk-top2.jpg"
    ],
    "prompt": "Edit the reference image (overhead view). REMOVE the extra desk and chair in the middle gap between Souta's desk and Yui's desk, leaving the bare floor with window light stripes. The gap is completely EMPTY. Mikie's gatling arm and head stay at the bottom edge, the gatling raised slightly above the empty floor. Souta and Yui keep looking toward the empty middle gap. Keep everything else identical: same painterly rendering, faces, uniforms, lighting, camera, framing, other desks and students. Natural proportions, not stretched. No angels, no clouds, no text, no added people."
+  },
+  {
+   "id": "mikiemv/ac/raw/p1-03-gap-g3-start",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/p1-03-gap-g3.jpg"
+   ],
+   "prompt": "Edit the reference image. Same classroom, same camera, same framing, same students and desks. Only change Mikie (back of her head and shoulder at the right foreground): her gatling arm is relaxed and LOWERED, hanging down at her side with the barrels pointing toward the floor and the soy tanks hanging low, only the top of the gatling visible at the bottom right edge, NOT aimed at anyone. Souta and Yui sit upright looking forward at the front of the class, neutral calm faces, not looking at Mikie. The floor gap between their desks is empty and clear. Keep everything else identical: painterly rendering, faces, uniforms, window light stripes. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/p1-03-desk-r2-start",
-  "mikiemv/ac/raw/p1-03-desk-top2-start"
+  "mikiemv/ac/raw/p1-03-gap-g3-start"
  ]
 }
