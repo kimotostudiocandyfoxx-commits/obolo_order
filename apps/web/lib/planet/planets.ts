@@ -38,7 +38,7 @@ export type WorldLook = {
   /** true while the planet still borrows Jupiter's world art */
   placeholder: boolean;
   /** the oshi-○○ entrance painted at each oshi tree's base (components/meadow/oshiDoor.ts DOOR_PAINTERS); missing = 'wood' */
-  door?: 'wood' | 'shell' | 'book';
+  door?: 'wood' | 'shell';
   /** the plaza's dressing: 'meadow' (Jupiter's grass, trees, tufts) or 'reef' (Mercury: sea ground, the conch My Island and 8 shell oshi
    * islands, components/planet/reef). Missing = 'meadow' */
   style?: 'meadow' | 'reef' | 'library';
@@ -203,7 +203,7 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
   },
   pluto: {
     id: 'pluto', planetColor: 'fuji', nameJa: '冥王星', nameEn: 'Pluto', kind: 'book', consumedAt: 'later', kindJa: '本', magic: 'ブック魔法',
-    home: { name: 'マイ図書館', oshiName: '推し図書館' }, theme: 'pluto', ui: 'pluto', rider: { form: 'pluto', friendKit: 'crescent', heroKeep: true },
+    home: { name: 'マイ図書館', oshiName: '推し図書館' }, theme: 'pluto', ui: 'pluto', rider: { form: 'pluto', friendKit: 'crescent' },
     oshiWords: ['ファンタジー', '恋愛', 'ミステリー', '詩', 'エッセイ', '絵本', 'ホラー', 'マンガ'],
     // R-PLANET-04: the snowy lilac book land (direction A, owner 12/19): tower of giant books, 8 book cottages, snowfall; rooms still borrow Jupiter's gallery
     world: { groundTexDir: '/lab/planet/pluto/tex/', groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, style: 'library', wake: 'snow', explore: false,
