@@ -21,7 +21,7 @@ const RULES = 'The camera is raised about 28 degrees above the horizon in ALL vi
 const PICS = [
   { id: 'front', p: 'View: exactly FRONT (the open bowl is nearest to the camera, the ribbed inside of the open lid stands behind it, the crescent pearl on the back lip, symmetrical). ' },
   { id: 'side', p: 'View: exactly the LEFT SIDE (90 degrees to the left of the front): the hinge at the back is on the RIGHT of the picture, the open lid seen edge-on tilted back at about 60 degrees, the profile of the thick rounded lip and the cloud bumps, the bowl floor visible as a thin slice from the raised camera. ' },
-  { id: 'back', p: 'View: exactly the BACK (180 degrees from the front): the camera is behind the shell, the smooth cloud-bump outside of the open lid with its soft ribs fills the picture, the hinge, and over the top of it the inside of the bowl floor seen from the slight raised angle. Same colours and same size as the front. ' },
+  { id: 'back', p: 'View: exactly the BACK (the camera stands behind the shell, 180 degrees from the front, looking at the hinge side). The open lid now faces AWAY from the camera: we see the OUTSIDE (convex back) of the lid, smooth with soft rib bumps and puffy cloud-bump edges, tilted at the same open angle; we do NOT see the pink inside of the lid. In front of it (lower in the picture) the back edge of the bowl with the hinge and the crescent pearl may peek; the bowl floor is mostly hidden behind the bowl wall. Same colours, size and baseline as the front. ' },
 ];
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const todo = PICS.filter((p) => !only || only.includes(p.id));
