@@ -92,12 +92,6 @@ function EditUi({ ui, api, rename, onRenameDone }: { ui: BrowseUi; api: DomeBrow
           ? <button data-edit-done onClick={() => api.setEdit(false)} style={pill()}>おわり</button>
           : <BrushButton data-edit-on glyph="pencil" label="へんしゅう" size={54} onClick={() => api.setEdit(true)} />}
       </div>
-      {ui.inBundle && (
-        <button data-bundle-back onClick={() => api.closeBundle()} style={{ ...pill({ position: 'absolute', left: 100, bottom: 28, zIndex: 22, paddingLeft: 8 }) }}>
-          <span style={round(30, { boxShadow: 'none', background: `${INK}18` })}><svg width="14" height="14" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-          {ui.inBundle}
-        </button>
-      )}
       <div style={{ position: 'absolute', left: '50%', bottom: 24, transform: 'translateX(-50%)', zIndex: 21, display: 'flex', gap: 12, alignItems: 'center' }}>
         {ui.edit && <button data-mode onClick={() => api.setMode(ui.mode === 'copy' ? 'move' : 'copy')} style={pill()}>{ui.mode === 'copy' ? 'コピー' : 'うつす'}<span style={{ opacity: 0.5, fontSize: 12 }}>⇄</span></button>}
         {ui.edit && (

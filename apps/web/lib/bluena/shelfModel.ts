@@ -27,11 +27,10 @@ export type TapAction = 'select' | 'preview' | 'openBundle' | 'menu' | 'bundleWi
 export function tapAction(mode: ShelfMode, item: BrowseItem, o: { editing?: boolean; pendingBundle?: boolean } = {}): TapAction {
   if (o.pendingBundle) return 'bundleWith';
   if (o.editing) return 'menu';
-  if (mode === 'send') return 'select';
-  return item.kind === 'bundle' ? 'openBundle' : 'preview';
+  if (item.kind === 'bundle') return 'openBundle'; // a bundle icon always unfolds / folds its column; send mode selects it whole through the column's 'まるごと えらぶ'
+  return mode === 'send' ? 'select' : 'preview';
 }
-/** in send mode a bundle is selected as ONE item, so it needs its own way to open (a small chip on it) */
-export const showsOpenChip = (mode: ShelfMode, item: BrowseItem, editing: boolean) => mode === 'send' && item.kind === 'bundle' && !editing;
+
 
 export const toCard = (b: BrowseItem): CardItem => (b.kind === 'bundle'
   ? { id: b.id, title: b.title, kind: 'bundle', collage: collageOf(b).map((m) => m.imageUrl!).filter(Boolean), count: b.members?.length ?? 0 }
@@ -41,10 +40,10 @@ export const toCard = (b: BrowseItem): CardItem => (b.kind === 'bundle'
 export const toggle = (sel: readonly string[], id: string) => toggleSelect(sel, id, SHELF_MAX);
 /** the selected items as chat cards, in the order they were picked; ids that no longer exist are dropped */
 export function selectedCards(rows: readonly BrowseFolder[], sel: readonly string[]): CardItem[] {
-  const by = new Map(rows.flatMap((r) => r.items).map((i) => [i.id, i]));
+  const by = new Map(rows.flatMap((r) => r.items.flatMap((i) => [i, ...(i.members ?? [])])).map((i) => [i.id, i]));
   return sel.map((id) => by.get(id)).filter((x): x is BrowseItem => !!x).map(toCard);
 }
-export const pruneSelection = (rows: readonly BrowseFolder[], sel: readonly string[]) => { const ids = new Set(rows.flatMap((r) => r.items.map((i) => i.id))); return sel.filter((s) => ids.has(s)); };
+export const pruneSelection = (rows: readonly BrowseFolder[], sel: readonly string[]) => { const ids = new Set(rows.flatMap((r) => r.items.flatMap((i) => [i.id, ...(i.members ?? []).map((m) => m.id)]))); return sel.filter((s) => ids.has(s)); };
 
 /** the selection counter, e.g. '2 / 4' */
 export const countLabel = (n: number) => `${n} / ${SHELF_MAX}`;

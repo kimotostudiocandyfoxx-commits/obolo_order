@@ -46,6 +46,8 @@ Storage is shown as a fluffy hand-painted **bag** (same soft pink-cream cloud fa
 
 Three drawings are in the lab (`?bag=1|2|3`: 1 round cloud pouch with a knotted ribbon, 2 drawstring cloud sack, 3 plump cloth bundle with a crescent patch); recommended and default: **2**, because the drawstring pulled tight reads instantly as "full" and the wide body shows the fill level at 36 px. Code: `components/bluena/BagMeter.tsx`, `lib/bluena/bag.ts`. Details: VERSION-BUNDLES.md.
 
+**Opening a bundle (owner 2026-12-21):** tapping a bundle's round icon unfolds its items as a VERTICAL column on a hand-painted plate right beside the icon (left of it near the right screen edge, growing upward near the bottom; at most 60 % of the visible area, scrolls inside with faded edges); tapping the same icon folds it back; only one is open at a time; there is no 'まとめ' back chip. A gesture that starts outside the column closes it and goes on as the normal scroll (a plain tap outside only closes it); the dome's pull-past-the-edge leave is off while a column is open. Send mode: select members (the icon shows a count) or 'まるごと えらぶ' for the bundle as one. Code: `lib/bluena/bundleColumn.ts` (pure, tested), `components/bluena/BundleColumn.tsx`, over the dome canvas by `components/moon3d/DomeBundleColumn.tsx`.
+
 ## 1. Concepts
 
 | Term | Meaning |

@@ -376,7 +376,7 @@ const SONG_T = ['ひかりのうた', 'ミルクの夜', 'ぽんぽん', 'ゆら
 const HOUR = 3_600_000;
 const shelfByteHash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 /** `nFolders` = how many folders in all (3 smart first, then user folders; 1..8; 8 adds a 200-item user folder) */
-export function mockCollection(nFolders = 5, now = 1_766_000_000_000, withVersions = true): CollectionSource {
+export function mockCollection(nFolders = 5, now = 1_766_000_000_000, withVersions = true, manyVersions = false): CollectionSource {
   const art = (pre: string, n: number, off: number, planet: string, who?: string): BrowseItem[] => Array.from({ length: n }, (_, i) => ({ id: `${pre}${i}`, title: `${ART_T[(i + off) % ART_T.length]}${i >= ART_T.length ? ` ${Math.floor(i / ART_T.length) + 1}` : ''}`, kind: 'art' as const, imageUrl: ART_PICS[(i + off) % ART_PICS.length], author: who ?? WHO[(i * 5 + off) % WHO.length], planet }));
   const songs: BrowseItem[] = Array.from({ length: 25 }, (_, i) => {
     const key = CAST[i % CAST.length], n = i >= CAST.length ? 3 : 2; // every cast member has jacket-2 / song-2 and jacket-3 / song-3
@@ -397,6 +397,7 @@ export function mockCollection(nFolders = 5, now = 1_766_000_000_000, withVersio
     mk('t-cat', 'つきよのねこ', 'art', [220, 260, 310, 280], ['/art/cover-moon.jpg', '/art/cover-dawn.jpg', '/art/cover-forest.jpg', '/art/cover-candy.jpg']);
     mk('t-song', 'ねむるうた', 'song', [90, 96, 110, 104], ['/planets/cast/ebi/jacket-2.webp', '/planets/cast/kani/jacket-2.webp', '/planets/cast/ika/jacket-3.webp', '/planets/cast/uni/jacket-2.webp'], ['/planets/cast/ebi/song-2.mp3']);
     mk('t-sea', 'ゆめのうみ', 'art', [180, 200, 240, 210], ['/art/cover-ocean.jpg', '/art/mercury-sea.jpg', '/art/cover-rain.jpg', '/art/cover-space.jpg']);
+    if (manyVersions) mk('t-many', 'たくさん つくった', 'art', Array.from({ length: 12 }, (_, i) => 90 + i * 7), ['/art/cover-moon.jpg', '/art/cover-sakura.jpg', '/art/cover-ocean.jpg', '/art/cover-forest.jpg', '/art/cover-candy.jpg', '/art/cover-dawn.jpg']);
     for (const w of works) if (w.mine && !w.threadId) w.bytes = 4 * MB;
   }
   const collected: ItemRef[] = works.map((w, i) => ({ t: 'item', workId: w.id, addedAt: w.threadId ? now + (w.version ?? 0) * HOUR : now - i * HOUR }));
