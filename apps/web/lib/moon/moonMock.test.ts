@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildMoonWorld, ME } from './moonMock';
+import { DEMO_FRIEND_IDS } from '@/lib/moon3d/demoFriends';
 import { layoutRing } from './ringLayout';
 
 describe('moon mock world', () => {
@@ -9,7 +10,7 @@ describe('moon mock world', () => {
     expect(p1.items.length).toBe(12);
     expect(p1.nextCursor).toBe('12');
     const all = [...p1.items, ...(await w.api.ring({ cursor: '12', limit: 12 })).items, ...(await w.api.ring({ cursor: '24', limit: 12 })).items];
-    expect(all.length).toBe(30);
+    expect(all.length).toBe(DEMO_FRIEND_IDS.length); // only the demo friends (their 3D head has a 2D partner)
     const firstNever = all.findIndex((f) => !f.lastChatAt);
     expect(all.slice(firstNever).every((f) => !f.lastChatAt && f.band === 'far')).toBe(true);
     expect(all.slice(0, firstNever).filter((f) => f.band === 'near').length).toBeGreaterThan(3);
@@ -24,12 +25,12 @@ describe('moon mock world', () => {
     expect(ring.unreadTotal).toBeGreaterThan(10);
     const list = await w.api.threads({ unread: true });
     expect(list.items.every((t) => t.unread > 0)).toBe(true);
-    expect((await w.api.threads({ q: 'ミオ' })).items.length).toBe(1);
+    expect((await w.api.threads({ q: w.nameOf(w.ids[0]) })).items.length).toBeGreaterThanOrEqual(1);
     expect((await w.api.threads({ type: 'group' })).items.length).toBe(2);
   });
   it('sending works and counts as read', async () => {
     const w = buildMoonWorld(Date.UTC(2026, 11, 20));
-    const th = await w.api.openDm('f0');
+    const th = await w.api.openDm(w.ids[0]);
     expect(th.unread).toBeGreaterThan(0);
     const r = await w.api.send(th.id, { kind: 'text', text: 'やあ' });
     expect(r.message.senderId).toBe(ME);

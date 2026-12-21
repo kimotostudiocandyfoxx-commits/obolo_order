@@ -26,6 +26,7 @@ export const effectiveSource = (s: FriendSource, moonKitAvailable = true): Frien
  * 2D chibi always go together and the 6 other chibis are simply not used on the plaza. Matched by look (no new art): p1 young woman, dark hair -> e12 (dark hair), p7 older woman -> e05 (no older chibi exists: only roughly matched; e01 is kept free: it is the player's own chibi in the flat chat), s03p beard -> e03 (turban, beard), s06 afro -> d05 (afro), s13 braids -> e07 (braids), hijab -> e04 (hijab).
  * In production the member's own head and chibi are made from the same person, so this table disappears.
  */
+/** THE single head -> chibi table. Known mismatches (audit 12/21, lib/moon3d/demoFriends.ts IDENTITY_GRADE, /lab/identity-sheet): p1 -> e12 BAD (long dark hair vs boy with glasses), p7 -> e05 BAD (older woman vs red curly hair), hijab -> e04 rough (scarf colour); the demo friend list leaves p1 / p7 people out. */
 export const KIT_CHIBI: Record<(typeof KIT_MEMBERS)[number], string> = { p1: 'e12', p7: 'e05', s03p: 'e03', s06: 'd05', s13: 'e07', hijab: 'e04' };
 
 /** the member head a friend wears (stable) */

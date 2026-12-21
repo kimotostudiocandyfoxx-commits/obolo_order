@@ -1,12 +1,13 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bendY } from '@/components/meadow/look';
 import { ease } from '@/lib/moon3d/stateMachine';
 import {
-  PAD, aliveIndices, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
+  PAD, LID_IDLE, aliveIndices, isShell, lidAmount, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
   type Carousel, type PadVariant, type PickerMode, type SummonEntry, type SummonEvent, type SummonPhase,
 } from '@/lib/moon3d/summon';
 import { canvasTex, rng, toonMat } from './paint';
+import { buildDesign } from './padDesigns';
+import { LID_OPEN } from './shellPad';
 
 /**
  * THE SUMMON PAD, the 3D part (the logic is lib/moon3d/summon.ts, the DOM names / unread crescents / よぶ button are SummonPicker.tsx).
@@ -38,8 +39,6 @@ export type PadOpts = {
   pxAt: (x: number, y: number, z: number) => number;
   onEvent: (e: PadEvent) => void;
 };
-/** where a stone's top is (the friend's feet stand here) */
-export const TOP: Record<PadVariant, number> = { 1: 0.2, 2: 0.2, 3: 0.3 };
 const R = PAD.r;
 
 // ---- the stone ---------------------------------------------------------------------------------------------------------------------------------------
@@ -49,7 +48,7 @@ function stoneTex(): THREE.CanvasTexture {
     const r = rng(41);
     for (let i = 0; i < 260; i++) {
       g.fillStyle = r() < 0.45 ? '#cfc8e0' : r() < 0.6 ? '#f7f3fb' : '#d9d3e8';
-      g.globalAlpha = 0.25 + r() * 0.35;
+      g.globalAlpha = 0.12 + r() * 0.22;
       g.beginPath(); g.ellipse(r() * w, r() * h, 4 + r() * 18, 2 + r() * 7, r() * 3, 0, 6.3); g.fill();
     }
     g.globalAlpha = 1;
@@ -57,65 +56,12 @@ function stoneTex(): THREE.CanvasTexture {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }
-function paintVerts(g: THREE.BufferGeometry, c: THREE.Color, jitter = 0, seed = 1) {
-  const n = g.attributes.position.count, a = new Float32Array(n * 3), r = rng(seed);
-  for (let i = 0; i < n; i++) { const j = 1 + (r() - 0.5) * jitter; a[i * 3] = c.r * j; a[i * 3 + 1] = c.g * j; a[i * 3 + 2] = c.b * j; }
-  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
-  return g;
-}
-function runeRing(radius: number, y: number, n: number, seed: number): THREE.BufferGeometry[] {
-  const out: THREE.BufferGeometry[] = [], r = rng(seed);
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2 + (r() - 0.5) * 0.08;
-    const len = 0.08 + r() * 0.1, wid = 0.022 + r() * 0.02;
-    const radial = r() < 0.55;
-    const b = new THREE.BoxGeometry(wid, 0.012, len);
-    b.rotateY(radial ? -a : -a + Math.PI / 2);
-    b.translate(Math.cos(a) * radius, y, Math.sin(a) * radius);
-    out.push(paintVerts(b, new THREE.Color(0.34, 0.3, 0.58), 0.12, seed + i));
-  }
-  return out;
-}
-function buildStone(v: PadVariant): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  const white = new THREE.Color(0.97, 0.88, 0.76); // warm moon-stone cream: it must read against the pale lavender quilt
-  const lathe = (pts: [number, number][], seg = 30) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
-  if (v === 1) {
-    // a low moon-stone dish: rolled rim, a shallow hollow, painted runes on the rim
-    parts.push(paintVerts(lathe([[0, 0.0], [R, 0.0], [R * 1.02, 0.07], [R * 0.98, 0.15], [R * 0.9, 0.2], [R * 0.74, 0.185], [R * 0.5, 0.15], [0, 0.14]]), white, 0.06, 3));
-    parts.push(...runeRing(R * 0.82, 0.206, 16, 7));
-    parts.push(...runeRing(R * 0.58, 0.162, 8, 19));
-  } else if (v === 2) {
-    // a small pedestal: a flat base disc, a tapering column, a cup on top
-    parts.push(paintVerts(lathe([[0, 0], [R * 0.78, 0], [R * 0.8, 0.07], [R * 0.7, 0.12], [R * 0.2, 0.16], [0, 0.16]]), white, 0.06, 4));
-    parts.push(paintVerts(lathe([[0, 0.1], [0.2, 0.12], [0.15, 0.3], [0.13, 0.44], [0.24, 0.56], [0.26, 0.62], [0.17, 0.6], [0, 0.6]], 20), white, 0.05, 5));
-    parts.push(...runeRing(R * 0.58, 0.128, 12, 11));
-  } else {
-    // a cloud-puff base: a ring of flat puffs and a higher one in the middle
-    const r = rng(23);
-    for (let i = 0; i < 11; i++) {
-      const a = (i / 11) * Math.PI * 2 + r() * 0.2, rad = R * (0.62 + r() * 0.12), s = 0.26 + r() * 0.1;
-      const g = new THREE.SphereGeometry(s, 10, 7); g.scale(1.25, 0.62, 1.25); g.translate(Math.cos(a) * rad, 0.12 + r() * 0.04, Math.sin(a) * rad);
-      parts.push(paintVerts(g, new THREE.Color(1, 0.88, 0.84), 0.08, 30 + i));
-    }
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2 + 0.4, rad = R * 0.28 * (i % 2 ? 1 : 0.4), s = 0.3 + r() * 0.08;
-      const g = new THREE.SphereGeometry(s, 10, 7); g.scale(1.2, 0.55, 1.2); g.translate(Math.cos(a) * rad, 0.2 + (i % 2) * 0.03, Math.sin(a) * rad);
-      parts.push(paintVerts(g, new THREE.Color(1, 0.93, 0.9), 0.05, 50 + i));
-    }
-    parts.push(paintVerts(new THREE.CylinderGeometry(R * 0.7, R * 0.7, 0.1, 18), new THREE.Color(0.95, 0.8, 0.78), 0.05, 9));
-  }
-  const geo = mergeGeometries(parts, false)!;
-  parts.forEach((p) => p.dispose());
-  return geo;
-}
-
 // ---- the vision (flat brush marks, one instanced draw) ----------------------------------------------------------------------------------------------------------
 const VIS_VERT = `
 attribute vec4 aP;
 attribute vec4 aQ;
 attribute vec4 aR;
-uniform float uTime, uOpen, uIdle, uSum;
+uniform float uTime, uOpen, uIdle, uSum, uSeam;
 varying vec2 vUv;
 varying float vA, vType, vSeed, vInner;
 void main() {
@@ -145,7 +91,8 @@ void main() {
     gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
   } else if (type < 2.5) {
     float sz = aQ.x, t, ang, rad;
-    if (g > 1.5) { t = clamp(uSum * 1.1 - aR.z * 0.2, 0.0, 1.0); ang = seed * 6.2832 + t * 1.4; rad = aQ.y * (0.3 + 0.9 * t); c += vec3(cos(ang) * rad, t * aR.y * 1.7, sin(ang) * rad); A = sin(3.14159 * t); }
+    if (g > 2.5) { t = fract(uTime * aR.y + seed); c.y += t * 0.28; A = uSeam * sin(3.14159 * t); sz *= 0.9; }
+    else if (g > 1.5) { t = clamp(uSum * 1.1 - aR.z * 0.2, 0.0, 1.0); ang = seed * 6.2832 + t * 1.4; rad = aQ.y * (0.3 + 0.9 * t); c += vec3(cos(ang) * rad, t * aR.y * 1.7, sin(ang) * rad); A = sin(3.14159 * t); }
     else { t = fract(uTime * aR.y + seed); ang = seed * 6.2832 + t * 1.4; rad = aQ.y * (0.5 + 0.5 * t); c += vec3(cos(ang) * rad, t * 0.9, sin(ang) * rad); A = sin(3.14159 * t) * uIdle * (1.0 - 0.8 * uOpen); }
     float rot = seed * 37.0 + uTime * 0.4, asp = 0.7 + 0.8 * fract(seed * 11.7);
     vec2 q = p * vec2(asp, 1.0) * sz; float cr = cos(rot), sr = sin(rot);
@@ -153,16 +100,25 @@ void main() {
     vec4 mv = viewMatrix * vec4(c, 1.0); mv.xy += q;
     vA = A * aR.w;
     gl_Position = projectionMatrix * mv;
-  } else {
+  } else if (type < 3.5) {
     float a = uTime * 0.9;
     c.y += sin(uTime * 1.3) * 0.04;
     wp = c + vec3(cos(a) * p.x * aQ.x, p.y * aQ.x, sin(a) * p.x * aQ.x);
     vA = uIdle * (1.0 - 0.92 * uOpen) * aR.w;
     gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+  } else {
+    // a moon-phase disc lying flat on the dial's rim (aR.z = the phase 0..7)
+    float cr = cos(aQ.z), sr = sin(aQ.z);
+    vec2 q = p * aQ.x * 2.0;
+    q = vec2(q.x * cr - q.y * sr, q.x * sr + q.y * cr);
+    wp = c + vec3(q.x, 0.0, q.y);
+    vSeed = aR.z; vA = aR.w;
+    gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
   }
 }`;
 const VIS_FRAG = `
 varying vec2 vUv;
+uniform float uSel;
 varying float vA, vType, vSeed, vInner;
 float h11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
 float vn(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h11(i), h11(i + 1.0), f); }
@@ -170,6 +126,7 @@ void main() {
   if (vA < 0.01) discard;
   vec2 q = vUv * 2.0 - 1.0;
   float c = 0.0;
+  vec3 ov = vec3(-1.0);
   if (vType < 0.5) {
     float r = length(q), ang = atan(q.y, q.x);
     float n = vn(ang * 7.0 + vSeed * 40.0 + 20.0) * 0.045 + vn(ang * 23.0 + vSeed * 9.0 + 20.0) * 0.02;
@@ -187,6 +144,18 @@ void main() {
     float ang = atan(q.y, q.x);
     float d = length(q * vec2(1.0, 1.25)) + (vn(ang * 3.0 + vSeed * 50.0 + 20.0) - 0.5) * 0.3;
     c = (1.0 - smoothstep(0.5, 0.86, d)) * mix(0.55, 1.0, smoothstep(0.2, 0.5, vn(vUv.x * 14.0 + vSeed * 33.0)));
+  } else if (vType > 4.5) {
+    c = 1.0 - smoothstep(0.55, 0.99, length(q));
+    ov = vec3(0.36, 0.3, 0.55);
+  } else if (vType > 3.5) {
+    float r = length(q), a2 = 0.785398 * vSeed;
+    float z = sqrt(max(0.0, 1.0 - r * r));
+    float lit = smoothstep(-0.03, 0.03, q.x * sin(a2) - z * cos(a2));
+    float sel = 1.0 - smoothstep(0.35, 0.65, abs(vSeed - uSel));
+    vec3 litC = mix(vec3(0.9, 0.86, 0.96), vec3(1.0, 0.92, 0.6), sel), darkC = mix(vec3(0.62, 0.56, 0.82), vec3(0.5, 0.42, 0.74), sel);
+    ov = mix(darkC, litC, lit);
+    ov = mix(ov, vec3(0.38, 0.32, 0.6), smoothstep(0.76, 0.86, r) * 0.85);
+    c = 1.0 - smoothstep(0.88, 0.97, r);
   } else {
     float a = length(q), b = length(q - vec2(0.42, 0.12));
     float ang = atan(q.y, q.x);
@@ -198,12 +167,13 @@ void main() {
   float a = smoothstep(0.2, 0.38, c) * vA;
   if (a < 0.01) discard;
   vec3 rim = vec3(0.42, 0.38, 0.7), body = mix(vec3(0.99, 0.99, 1.0), vec3(0.84, 0.87, 0.98), fract(vSeed * 7.1) * 0.6);
-  gl_FragColor = vec4(mix(rim, body, smoothstep(0.5, 0.86, c)), a);
+  gl_FragColor = vec4(ov.x >= 0.0 ? ov : mix(rim, body, smoothstep(0.5, 0.86, c)), a);
   #include <colorspace_fragment>
 }`;
 
 // ---- the holograms (one instanced draw) ------------------------------------------------------------------------------------------------------------
 const HOLO_N = 6;
+const HOLO_CAP = 12; // the second six are the pond's mirrored copies
 const CELL_W = 256, CELL_H = 384, COLS = 4, ROWS = 4;
 const HOLO_VERT = `
 attribute vec4 aA; // x, z (pad local), height, alpha
@@ -212,6 +182,7 @@ uniform float uTime, uBase;
 varying vec2 vUv;
 varying float vH, vAlpha, vSolid, vSeed;
 void main() {
+  float mir = aA.w < 0.0 ? -1.0 : 1.0;
   vec3 base = (modelMatrix * vec4(aA.x, uBase, aA.y, 1.0)).xyz;
   vec3 right = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0]));
   float ct = cos(aB.z), st = sin(aB.z);
@@ -219,12 +190,12 @@ void main() {
   right = right * ct + fwd * st;
   float h = aA.z, w = h * 0.6667;
   float bh = 1.0 + 0.012 * sin(uTime * 1.7 + aB.w * 20.0);
-  vec3 wp = base + right * (position.x * w) + vec3(0.0, (position.y + 0.5) * h * bh, 0.0);
+  vec3 wp = base + right * (position.x * w) + vec3(0.0, (position.y + 0.5) * h * bh * mir, 0.0);
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
   float cx = mod(aB.x, ${COLS}.0), cy = floor(aB.x / ${COLS}.0);
   float u = position.x + 0.5, v = position.y + 0.5;
   vUv = vec2((cx + u) / ${COLS}.0, 1.0 - (cy + 1.0 - v) / ${ROWS}.0);
-  vH = v; vAlpha = aA.w; vSolid = aB.y; vSeed = aB.w;
+  vH = v; vAlpha = abs(aA.w) * (mir < 0.0 ? 0.3 : 1.0); vSolid = aB.y; vSeed = aB.w;
 }`;
 const HOLO_FRAG = `
 uniform sampler2D uMap;
@@ -256,36 +227,32 @@ const CHIBI = (fig: string) => `/lab/chibi2d/${fig}-t.webp`;
 export function createSummonPad(o: PadOpts) {
   const group = new THREE.Group();
   group.name = 'summon-pad';
-  const top = TOP[o.variant];
-  const times = summonTimes(o.light, o.reduced);
+  const design = buildDesign(o.variant, R, o.light);
+  const top = design.top;
+  const times = summonTimes(o.light, o.reduced, isShell(o.variant));
   // stone
   const stoneMap = stoneTex();
-  const stoneMat = toonMat({ map: stoneMap, vertexColors: true });
-  const stoneGeo = buildStone(o.variant);
+  const stoneMat = toonMat({ map: stoneMap, vertexColors: true, side: THREE.DoubleSide });
+  const stoneGeo = design.geo;
+  // the shells: the lid's vertices (aLid) swing about the hinge in the vertex shader (no extra draw)
+  const shell = isShell(o.variant);
+  const lidU = { uLidA: { value: 0 }, uHinge: { value: new THREE.Vector2(design.lid?.hingeY ?? 0, design.lid?.hingeZ ?? 0) } };
+  if (design.lid) {
+    stoneMat.onBeforeCompile = (sh) => {
+      sh.uniforms.uLidA = lidU.uLidA; sh.uniforms.uHinge = lidU.uHinge;
+      sh.vertexShader = 'attribute float aLid;\nuniform float uLidA;\nuniform vec2 uHinge;\n' + sh.vertexShader
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nif (aLid > 0.5) { float lc = cos(uLidA), ls = sin(uLidA); objectNormal = vec3(objectNormal.x, objectNormal.y * lc - objectNormal.z * ls, objectNormal.y * ls + objectNormal.z * lc); }')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nif (aLid > 0.5) { float lc = cos(uLidA), ls = sin(uLidA); vec3 hp = transformed - vec3(0.0, uHinge.x, uHinge.y); transformed = vec3(hp.x, hp.y * lc - hp.z * ls, hp.y * ls + hp.z * lc) + vec3(0.0, uHinge.x, uHinge.y); }');
+    };
+  }
+  let lidCur = LID_IDLE;
   const stone = new THREE.Mesh(stoneGeo, stoneMat);
   group.add(stone);
   // vision
-  const uni = { uTime: { value: 1.3 }, uOpen: { value: 0 }, uIdle: { value: 1 }, uSum: { value: 0 } };
-  const inst: number[][] = []; // [aP x4, aQ x4, aR x4]
-  const rr = rng(77);
+  const uni = { uTime: { value: 1.3 }, uOpen: { value: 0 }, uIdle: { value: 1 }, uSum: { value: 0 }, uSel: { value: 0 }, uSeam: { value: 0 } };
+  const inst: number[][] = design.inst.slice();
+  const rr = rng(78 + o.variant);
   const add = (type: number, x: number, y: number, z: number, w: number, h: number, rot: number, g: number, seed: number, speed: number, p1: number, p2: number) => inst.push([x, y, z, type, w, h, rot, g, seed, speed, p1, p2]);
-  const idleDabs = (n: number, spread: number) => { for (let i = 0; i < n; i++) add(2, 0, top + 0.05, 0, 0.07 + rr() * 0.08, spread * (0.5 + rr() * 0.8), 0, 0, rr(), 0.1 + rr() * 0.12, 0, 0.8); };
-  if (o.variant === 1) {
-    // the hologram table: a stack of concentric flat ring bands, each turning at its own pace
-    [0.82, 0.68, 0.54, 0.4, 0.27].forEach((r, i) => add(0, 0, top + 0.14 + i * 0.075, 0, r, 0.78 - i * 0.03, rr() * 6, 0, rr(), (i % 2 ? -1 : 1) * (0.18 + i * 0.05), 0, 0.5));
-    idleDabs(o.light ? 5 : 9, 0.5);
-    for (let i = 0; i < 4; i++) add(1, (rr() - 0.5) * 0.2, top + 0.2, (rr() - 0.5) * 0.2, 0.08 + rr() * 0.05, 0.5 + rr() * 0.4, 0, 0, rr(), 0.12 + rr() * 0.08, 0, 0.45);
-  } else if (o.variant === 2) {
-    // the floating painted crescent disc, spinning over the pedestal, with two faint rings round its cup
-    add(3, 0, top + 0.9, 0, 0.55, 0, 0, 0, 0.3, 0, 0, 0.95);
-    [0.46, 0.33].forEach((r, i) => add(0, 0, top + 0.5 + i * 0.1, 0, r, 0.8, rr() * 6, 0, rr(), (i ? -1 : 1) * 0.3, 0, 0.4));
-    idleDabs(o.light ? 5 : 9, 0.4);
-  } else {
-    // a column of vertical dry-brush strokes rising out of the cloud
-    for (let i = 0; i < (o.light ? 8 : 14); i++) add(1, (rr() - 0.5) * 0.42, top - 0.02, (rr() - 0.5) * 0.42, 0.1 + rr() * 0.1, 0.7 + rr() * 0.7, 0, 0, rr(), 0.1 + rr() * 0.1, 0, 0.8);
-    [0.7, 0.5].forEach((r, i) => add(0, 0, top + 0.05 + i * 0.12, 0, r, 0.82, rr() * 6, 0, rr(), (i ? -1 : 1) * 0.22, 0, 0.35));
-    idleDabs(o.light ? 5 : 9, 0.45);
-  }
   // the opened vision: ring bands under the holograms
   [2.3, 1.85, 1.45, 1.12].forEach((r, i) => add(0, 0, top + 0.02 + i * 0.012, 0, r, 0.86 - i * 0.02, rr() * 6, 1, rr(), (i % 2 ? -1 : 1) * (0.1 + i * 0.04), 0, 0.5));
   // the summon: a column of strokes, expanding ring marks, dabs (the figure is about 1.26 tall)
@@ -355,9 +322,9 @@ export function createSummonPad(o: PadOpts) {
   const hg = new THREE.InstancedBufferGeometry();
   const hq = new THREE.PlaneGeometry(1, 1);
   hg.index = hq.index; hg.setAttribute('position', hq.attributes.position);
-  const HA = new Float32Array(HOLO_N * 4), HB = new Float32Array(HOLO_N * 4);
+  const HA = new Float32Array(HOLO_CAP * 4), HB = new Float32Array(HOLO_CAP * 4);
   const haA = new THREE.InstancedBufferAttribute(HA, 4), haB = new THREE.InstancedBufferAttribute(HB, 4);
-  hg.setAttribute('aA', haA); hg.setAttribute('aB', haB); hg.instanceCount = HOLO_N;
+  hg.setAttribute('aA', haA); hg.setAttribute('aB', haB); hg.instanceCount = design.reflect ? HOLO_CAP : HOLO_N;
   const hu = { uMap: { value: atlas }, uTime: uni.uTime, uStripes: { value: o.light || o.reduced ? 0 : 1 }, uBase: { value: top + 0.08 } };
   const holoMat = new THREE.ShaderMaterial({ vertexShader: HOLO_VERT, fragmentShader: HOLO_FRAG, uniforms: hu, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   const holo = new THREE.Mesh(hg, holoMat);
@@ -377,7 +344,7 @@ export function createSummonPad(o: PadOpts) {
   const ownsHolo = o.picker === 'holo';
   const labels: PadLabel[] = [];
   const emit = o.onEvent;
-  const dispatch = (e: SummonEvent) => { const n = reduceSummon(phase, e); if (n !== phase) { phase = n; phaseT = 0; return true; } return false; };
+  const dispatch = (e: SummonEvent) => { const n = reduceSummon(phase, e, shell); if (n !== phase) { phase = n; phaseT = 0; return true; } return false; };
   const cap = maxHolo(o.light);
   /** the arc is narrower on a portrait screen (a phone) so the side holograms stay on it */
   const spread = () => Math.min(1, Math.max(0.5, o.cam.aspect / 1.35));
@@ -482,7 +449,9 @@ export function createSummonPad(o: PadOpts) {
     HA[j * 4] = x; HA[j * 4 + 1] = z; HA[j * 4 + 2] = h; HA[j * 4 + 3] = a;
     HB[j * 4] = cell; HB[j * 4 + 1] = solid; HB[j * 4 + 2] = tilt; HB[j * 4 + 3] = seed;
   };
-  function tick(dt: number, t: number) {
+  let timeScale = 1, extraT = 0; // test hooks: freeze the pad's clock and step it by hand (the lab's frame-exact captures)
+  function tick(dt0: number, t: number) {
+    const dt = dt0 * timeScale + extraT; extraT = 0;
     clock = t;
     group.position.set(PAD.x, bendY(PAD.x, PAD.z), PAD.z);
     phaseT += dt;
@@ -496,15 +465,28 @@ export function createSummonPad(o: PadOpts) {
     uni.uOpen.value = ease(openK);
     // phases
     if (phase === 'solidify' && phaseT >= times.solidify) { dispatch({ type: 'solidified' }); if (confirmed) emit({ type: 'rise', entry: confirmed }); }
+    if (phase === 'closing' && phaseT >= times.closing) dispatch({ type: 'lidShut' });
+    if (phase === 'hold' && phaseT >= times.hold) { dispatch({ type: 'held' }); if (confirmed) emit({ type: 'rise', entry: confirmed }); }
     if (phase === 'rising' && phaseT >= times.rise) { dispatch({ type: 'risen' }); if (confirmed) emit({ type: 'arrived', entry: confirmed }); }
     if (phase === 'sinking' && phaseT >= times.sink) { dispatch({ type: 'sunk' }); confirmed = null; confirmedIdx = -1; emit({ type: 'closed' }); }
+    const closeP = phase === 'closing' ? (times.closing ? Math.min(1, phaseT / times.closing) : 1) : phase === 'hold' ? 1 : 0;
+    const holdP = phase === 'hold' ? (times.hold ? Math.min(1, phaseT / times.hold) : 1) : 0;
     const solidP = phase === 'solidify' ? (times.solidify ? Math.min(1, phaseT / times.solidify) : 1) : phase === 'open' || phase === 'closed' ? 0 : 1;
     const riseP = phase === 'solidify' ? 0 : phase === 'rising' ? (times.rise ? Math.min(1, phaseT / times.rise) : 1) : phase === 'chat' ? 1 : phase === 'sinking' ? 1 - (times.sink ? Math.min(1, phaseT / times.sink) : 1) : 0;
     sumK = phase === 'rising' || phase === 'sinking' || phase === 'chat' ? riseP : 0;
+    if (shell) {
+      // the lid: programmed through the sequence, eased everywhere else; the seam pulse of flat marks while it is shut
+      const prog = phase === 'closing' ? closeP : phase === 'hold' ? holdP : phase === 'rising' ? (times.rise ? Math.min(1, phaseT / times.rise) : 1) : phase === 'sinking' ? (times.sink ? Math.min(1, phaseT / times.sink) : 1) : 0;
+      const target = lidAmount(phase, prog, ease(openK));
+      lidCur = phase === 'closed' || phase === 'open' ? lidCur + (target - lidCur) * Math.min(1, dt * 5) : target;
+      lidU.uLidA.value = -LID_OPEN * (design.lid ? lidCur : 0);
+      uni.uSeam.value = phase === 'closing' ? closeP * 0.55 : phase === 'hold' ? 0.55 + 0.45 * Math.sin(Math.PI * holdP) : phase === 'rising' ? Math.max(0, 0.55 - riseP * 4) : 0;
+    }
     uni.uSum.value = sumK;
     // carousel
     car = stepCarousel(car, dt);
     const centre = entries[centreOf(car)] ?? null;
+    if (design.dial) uni.uSel.value = (confirmed ? confirmedIdx : centreOf(car)) % 8;
     if (phase === 'open' && centre) {
       const key = centre.kind + centre.id;
       if (key !== lastCentre) { lastCentre = key; emit({ type: 'centre', entry: centre }); }
@@ -524,27 +506,34 @@ export function createSummonPad(o: PadOpts) {
         const isC = confirmed ? i === confirmedIdx : false;
         const sp = spread();
         let scale = s.scale, alpha = s.alpha * ok, solid = 0, x = s.x * sp * ok, z = s.z * ok, tilt = s.tilt;
-        if (phase === 'solidify' || phase === 'rising' || phase === 'chat' || phase === 'sinking') {
+        if (phase === 'closing' || phase === 'hold') {
+          // the shell shuts: the hologram sinks into the bowl, the others fold away
+          const f = phase === 'hold' ? 1 : ease(closeP);
+          alpha = ok * (1 - f) * (isC ? 1 : s.alpha); scale = s.scale * (1 - 0.55 * (isC ? f : 0)); if (!isC) { x *= 1 - f * 0.9; z *= 1 - f * 0.9; }
+        } else if (phase === 'solidify' || phase === 'rising' || phase === 'chat' || phase === 'sinking') {
           if (isC) {
             const g = ease(solidP);
             scale = s.scale + (1 - s.scale) * g; solid = g; x = s.x * sp * (1 - g); z = s.z * (1 - g); tilt = 0; alpha = ok;
             // once the real friend rises the card fades; Bati / groups stay as a solid figure until the chat is left
             if (e.kind === 'friend' && (phase === 'rising' || phase === 'chat' || phase === 'sinking')) alpha *= phase === 'rising' ? 1 - Math.min(1, riseP * 2.2) : 0;
             if (e.kind !== 'friend' && phase === 'sinking') alpha *= riseP;
+            if (e.kind !== 'friend' && shell && phase === 'rising') alpha *= riseP;
           } else {
             const f = phase === 'solidify' ? ease(solidP) : 1;
             alpha *= 1 - f; x *= 1 - f * 0.9; z *= 1 - f * 0.9; scale *= 1 - 0.4 * f;
           }
         }
         const cell = cellOf(e);
-        setHolo(j, x, z, o.figH * scale * (1 - sinkAt * 0.6), cell < 0 ? 0 : alpha, Math.max(0, cell), solid, tilt, (i * 0.137) % 1);
+        const hh = o.figH * scale * (1 - sinkAt * 0.6), al = cell < 0 ? 0 : alpha;
+        setHolo(j, x, z, hh, al, Math.max(0, cell), solid, tilt, (i * 0.137) % 1);
+        if (design.reflect) setHolo(HOLO_N + j, x, z, hh, -al - 1e-4, Math.max(0, cell), solid, tilt, (i * 0.137) % 1);
         aliveEntries.push(e);
         const sc = o.screen(PAD.x + x, top + 0.08, PAD.z + z), px = o.pxAt(PAD.x + x, top + 0.08, PAD.z + z);
         labels.push({ id: e.id, x: sc.x, y: sc.y, hpx: o.figH * scale * px, a: phase === 'open' ? Math.max(0, Math.min(1, alpha)) : 0, c: s.centre });
         j++;
       }
     }
-    for (; j < HOLO_N; j++) setHolo(j, 0, 0, 0, 0, 0, 0, 0, 0);
+    for (; j < HOLO_N; j++) { setHolo(j, 0, 0, 0, 0, 0, 0, 0, 0); setHolo(HOLO_N + j, 0, 0, 0, 0, 0, 0, 0, 0); }
     haA.needsUpdate = true; haB.needsUpdate = true;
     const aliveKey = aliveEntries.map((e) => e.id).join('|');
     if (aliveKey !== lastAlive) { lastAlive = aliveKey; emit({ type: 'alive', entries: aliveEntries.slice() }); }
@@ -559,7 +548,7 @@ export function createSummonPad(o: PadOpts) {
     /** the friend of a friend summon, for the world: its rise 0..1 (0 = under the pad .. 1 = standing) while the pad owns it */
     ride: (): { entry: SummonEntry; stage: 'solidify' | 'rising' | 'chat' | 'sinking'; k: number } | null => {
       if (!confirmed || confirmed.kind !== 'friend') return null;
-      if (phase === 'solidify' || phase === 'rising' || phase === 'chat' || phase === 'sinking') return { entry: confirmed, stage: phase, k: phase === 'solidify' ? 0 : phase === 'chat' ? 1 : phase === 'rising' ? (times.rise ? Math.min(1, phaseT / times.rise) : 1) : 1 - (times.sink ? Math.min(1, phaseT / times.sink) : 1) };
+      if (phase === 'solidify' || phase === 'closing' || phase === 'hold' || phase === 'rising' || phase === 'chat' || phase === 'sinking') return { entry: confirmed, stage: phase === 'closing' || phase === 'hold' ? 'solidify' : phase, k: phase === 'solidify' || phase === 'closing' || phase === 'hold' ? 0 : phase === 'chat' ? 1 : phase === 'rising' ? (times.rise ? Math.min(1, phaseT / times.rise) : 1) : 1 - (times.sink ? Math.min(1, phaseT / times.sink) : 1) };
       return null;
     },
     top, times,
@@ -567,7 +556,8 @@ export function createSummonPad(o: PadOpts) {
     draws: 3,
     state: () => ({ phase, pos: car.pos, centre: entries[centreOf(car)]?.id ?? null, n: car.n, openK, sumK, alive: lastAlive, cells: cells.size, painted: painted.size, instances: N }),
     /** test hooks */
-    debug: { setPos: (p: number) => { car = { ...car, pos: p, target: null }; }, setSum: (k: number) => { sumK = k; uni.uSum.value = k; }, setOpenK: (k: number) => { openK = k; } },
+    lid: () => lidCur,
+    debug: { freeze: (on: boolean) => { timeScale = on ? 0 : 1; }, step: (sec: number) => { extraT += sec; }, setPos: (p: number) => { car = { ...car, pos: p, target: null }; }, setSum: (k: number) => { sumK = k; uni.uSum.value = k; }, setOpenK: (k: number) => { openK = k; } },
     dispose() {
       window.removeEventListener('keydown', onKey);
       group.removeFromParent();

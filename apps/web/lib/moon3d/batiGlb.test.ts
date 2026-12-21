@@ -33,9 +33,9 @@ describe('moon Bati GLB (asset budget)', () => {
 });
 
 describe('Bati size', () => {
-  it('defaults to half size and clamps ?batisize', () => {
-    expect(BATI_SIZE_DEFAULT).toBe(0.5);
-    expect(parseBatiSize(null)).toBe(0.5); expect(parseBatiSize('')).toBe(0.5); expect(parseBatiSize('x')).toBe(0.5);
+  it('defaults to a third of the size (0.33) and clamps ?batisize', () => {
+    expect(BATI_SIZE_DEFAULT).toBe(0.33);
+    expect(parseBatiSize(null)).toBe(0.33); expect(parseBatiSize('')).toBe(0.33); expect(parseBatiSize('x')).toBe(0.33); expect(parseBatiSize('0.5')).toBe(0.5);
     expect(parseBatiSize('0.33')).toBeCloseTo(0.33, 6); expect(parseBatiSize('1')).toBe(1); expect(parseBatiSize('0.01')).toBe(0.2); expect(parseBatiSize('9')).toBe(1.5);
   });
   it('the follow offset shrinks less than the body', () => { expect(batiOffsetScale(1)).toBe(1); expect(batiOffsetScale(0.5)).toBe(0.75); expect(batiOffsetScale(0.33)).toBeGreaterThan(0.33); });
