@@ -5,6 +5,9 @@
 import { batiLook } from './looks';
 import { cornerInset } from '../moonchat/bubble';
 
+/** the thread search field in the history drawer: hidden until it works (see BATI-TALK-MAKE.md 'Thread search (later, P4)'); no dead controls in the Bati chat */
+export const SHOW_THREAD_SEARCH = false;
+
 export type TalkLayout = 1 | 2 | 3 | 4 | 5;
 export const LAYOUTS: readonly TalkLayout[] = [5, 1, 2, 3, 4];
 export const LAYOUT_JA: Record<TalkLayout, string> = { 1: 'くちから', 2: 'のっかる', 3: 'そらのもじ', 4: 'くも', 5: 'おおきなふきだし' };
