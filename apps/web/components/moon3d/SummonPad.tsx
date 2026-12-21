@@ -38,6 +38,8 @@ export type PadOpts = {
   screen: (x: number, y: number, z: number) => { x: number; y: number; z: number };
   pxAt: (x: number, y: number, z: number) => number;
   onEvent: (e: PadEvent) => void;
+  /** the preloaded modelled shell (?pad=9); null / omitted = the procedural clam */
+  shell?: import('./shellGlb').ShellData | null;
 };
 const R = PAD.r;
 
@@ -227,15 +229,15 @@ const CHIBI = (fig: string) => `/lab/chibi2d/${fig}-t.webp`;
 export function createSummonPad(o: PadOpts) {
   const group = new THREE.Group();
   group.name = 'summon-pad';
-  const design = buildDesign(o.variant, R, o.light);
+  const design = buildDesign(o.variant, R, o.light, o.shell);
   const top = design.top;
   const times = summonTimes(o.light, o.reduced, isShell(o.variant));
   // stone
   const stoneMap = stoneTex();
-  const stoneMat = toonMat({ map: stoneMap, vertexColors: true, side: THREE.DoubleSide });
+  const stoneMat = toonMat({ map: design.map ?? stoneMap, vertexColors: true, side: THREE.DoubleSide });
   const stoneGeo = design.geo;
   // the shells: the lid's vertices (aLid) swing about the hinge in the vertex shader (no extra draw)
-  const shell = isShell(o.variant);
+  const shell = !!design.lid;
   const lidU = { uLidA: { value: 0 }, uHinge: { value: new THREE.Vector2(design.lid?.hingeY ?? 0, design.lid?.hingeZ ?? 0) } };
   if (design.lid) {
     stoneMat.onBeforeCompile = (sh) => {
@@ -479,7 +481,7 @@ export function createSummonPad(o: PadOpts) {
       const prog = phase === 'closing' ? closeP : phase === 'hold' ? holdP : phase === 'rising' ? (times.rise ? Math.min(1, phaseT / times.rise) : 1) : phase === 'sinking' ? (times.sink ? Math.min(1, phaseT / times.sink) : 1) : 0;
       const target = lidAmount(phase, prog, ease(openK));
       lidCur = phase === 'closed' || phase === 'open' ? lidCur + (target - lidCur) * Math.min(1, dt * 5) : target;
-      lidU.uLidA.value = -LID_OPEN * (design.lid ? lidCur : 0);
+      lidU.uLidA.value = design.lid?.modelled !== undefined ? design.lid.modelled - LID_OPEN * lidCur : -LID_OPEN * (design.lid ? lidCur : 0);
       uni.uSeam.value = phase === 'closing' ? closeP * 0.55 : phase === 'hold' ? 0.55 + 0.45 * Math.sin(Math.PI * holdP) : phase === 'rising' ? Math.max(0, 0.55 - riseP * 4) : 0;
     }
     uni.uSum.value = sumK;

@@ -30,13 +30,13 @@ export interface SummonSource {
 
 /** ?summon=0 turns it off; default on */
 export const summonOn = (q: string | null) => q !== '0';
-export type PadVariant = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type PadVariant = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 /** the default pad: 1 = the stone dish with the rune ring and the concentric rings */
-export const PAD_DEFAULT: PadVariant = 8; // the cloud clam with the crescent pearl (owner picked concept s3); the Tripo GLB replaces it later
+export const PAD_DEFAULT: PadVariant = 9; // the modelled cloud clam (Tripo GLB of the owner's concept s3); it falls back to 8 (the procedural clam) if the GLB does not load
 export const padVariantFrom = (q: string | null): PadVariant => {
   if (q === '5a') return 5; if (q === '5b') return 7; if (q === '5c') return 8; // the shell family: 5 = 5a classic scallop, 7 = 5b conch, 8 = 5c cloud clam
   const n = Number(q);
-  return Number.isInteger(n) && n >= 1 && n <= 8 ? (n as PadVariant) : PAD_DEFAULT;
+  return Number.isInteger(n) && n >= 1 && n <= 9 ? (n as PadVariant) : PAD_DEFAULT;
 };
 export type PickerMode = 'holo' | 'faces';
 export const pickerFrom = (q: string | null): PickerMode => (q === 'faces' ? 'faces' : 'holo');
@@ -223,7 +223,7 @@ export function summonTimes(light: boolean, reduced: boolean, shell = false): Su
 }
 export const totalSummonS = (t: SummonTimes) => t.solidify + t.closing + t.hold + t.rise;
 /** the shell pads: 5 (classic scallop, the default shell), 7 (conch / spiral hybrid), 8 (big cloud-edged clam with a crescent pearl) */
-export const isShell = (v: PadVariant) => v === 5 || v === 7 || v === 8;
+export const isShell = (v: PadVariant) => v === 5 || v === 7 || v === 8 || v === 9;
 /**
  * The shell lid's openness 0 (shut) .. 1 (open ~55 deg) for the phase and the progress through it (0..1) (pure, tested). `idle` is the slightly-open resting amount.
  */

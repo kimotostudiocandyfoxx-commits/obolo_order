@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { rng } from './paint';
 import { paintVerts, type Design } from './padDesigns';
 import type { PadVariant } from '@/lib/moon3d/summon';
+import type { ShellData } from './shellGlb';
 
 /**
  * The SHELL pads (owner's favourite: ?pad=5 classic scallop = 5a, ?pad=7 conch / spiral hybrid = 5b, ?pad=8 big cloud-edged clam with a crescent pearl = 5c).
@@ -155,4 +156,13 @@ export function buildShell(v: PadVariant, R: number, light: boolean): Design {
   // the seam pulse (group 3): flat marks round the closed seam, shown by uSeam (SummonPad.tsx)
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + rr() * 0.3; add(2, Math.cos(a) * RS * 0.95, 0.3, Math.sin(a) * RS * 0.8, 0.06 + rr() * 0.05, 0.0, 0, 3, rr(), 0.3 + rr() * 0.4, 0, 0.9); }
   return { geo, top, inst, reflect: false, dial: false, lid: { hingeY, hingeZ: v === 8 ? -R * 1.1 * 0.8 : hingeZ, open: LID_OPEN } };
+}
+
+/** the modelled shell (summon_shell.glb): its merged geometry, its own texture, the lid hinge; the vision marks are the procedural clam's, lifted to the bowl floor */
+export function buildGlbShell(sh: ShellData, R: number, light: boolean): Design {
+  const base = buildShell(8, R, light);
+  const dy = sh.floorY + 0.02 - base.top;
+  for (const i of base.inst) if (i[3] !== 5) i[1] += dy; // everything but the ground shadow rides up to the modelled bowl's floor
+  base.geo.dispose();
+  return { geo: sh.geo, top: sh.floorY + 0.02, inst: base.inst, reflect: false, dial: false, lid: { hingeY: sh.hingeY, hingeZ: sh.hingeZ, open: LID_OPEN, modelled: sh.thetaM }, map: sh.map };
 }

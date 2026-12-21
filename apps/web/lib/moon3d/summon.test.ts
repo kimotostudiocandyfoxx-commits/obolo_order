@@ -28,7 +28,7 @@ describe('summon pad: entries', () => {
   });
   it('flags', () => {
     expect(summonOn(null)).toBe(true); expect(summonOn('0')).toBe(false); expect(summonOn('1')).toBe(true);
-    expect(padVariantFrom(null)).toBe(8); expect(padVariantFrom('2')).toBe(2); expect(padVariantFrom('3')).toBe(3); expect(padVariantFrom('x')).toBe(8); expect(padVariantFrom('1')).toBe(1);
+    expect(padVariantFrom(null)).toBe(9); expect(padVariantFrom('2')).toBe(2); expect(padVariantFrom('3')).toBe(3); expect(padVariantFrom('x')).toBe(9); expect(padVariantFrom('9')).toBe(9); expect(padVariantFrom('10')).toBe(9); expect(padVariantFrom('1')).toBe(1);
     expect(pickerFrom(null)).toBe('holo'); expect(pickerFrom('faces')).toBe('faces');
   });
 });
@@ -167,5 +167,5 @@ describe('summon pad: the shell sequence', () => {
     expect(lidAmount('sinking', 0.2, 1)).toBe(1); expect(lidAmount('sinking', 1, 1)).toBe(0);
     let prev = 1; for (let i = 0; i <= 20; i++) { const v = lidAmount('closing', i / 20, 1); expect(v).toBeLessThanOrEqual(prev + 1e-9); prev = v; }
   });
-  it('which pads are shells', () => { expect([1, 2, 3, 4, 5, 6, 7, 8].filter((v) => isShell(v as never))).toEqual([5, 7, 8]); expect(padVariantFrom('5b')).toBe(7); expect(padVariantFrom('5c')).toBe(8); expect(padVariantFrom('5a')).toBe(5); });
+  it('which pads are shells', () => { expect([1, 2, 3, 4, 5, 6, 7, 8, 9].filter((v) => isShell(v as never))).toEqual([5, 7, 8, 9]); expect(padVariantFrom('5b')).toBe(7); expect(padVariantFrom('5c')).toBe(8); expect(padVariantFrom('5a')).toBe(5); });
 });

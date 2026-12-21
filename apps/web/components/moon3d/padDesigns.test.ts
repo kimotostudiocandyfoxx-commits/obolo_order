@@ -30,6 +30,10 @@ describe('summon pad designs', () => {
     }
     expect(buildDesign(1, 1, false).lid).toBeUndefined();
   });
+  it('pad 9 without the GLB falls back to the procedural clam (same lid, same hinge)', () => {
+    const a = buildDesign(9, 1, false), b = buildDesign(8, 1, false);
+    expect(a.lid).toEqual(b.lid); expect(a.top).toBe(b.top); expect(a.map).toBeUndefined();
+  });
   it('only the dial has phase discs (8 of them) and only the pond reflects', () => {
     for (const v of [1, 2, 3, 4, 5, 6, 7, 8] as PadVariant[]) {
       const d = buildDesign(v, 1, false);

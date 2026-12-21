@@ -21,6 +21,7 @@ import { BluenaButton } from '@/components/moon/Bluena';
 import { bluenaLookFrom } from '@/lib/moon3d/bluena';
 import { ChatThread as ChatView } from '@/components/moon/ChatThread';
 import { preloadSofaAssets } from './SofaModel';
+import { loadShellGlb } from './shellGlb';
 import { craterFrom, floorFrom } from '@/lib/moon3d/groundOpts';
 import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
 import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
@@ -43,7 +44,7 @@ import { mergeEntries, mockSummonSource, padVariantFrom, pickerFrom, summonOn, F
  *          ?body=3000 (the prepared 3000-triangle body for all figures; default 950)
  *          ?hero=moonBody (default: the standing walk / run Moon body with the player's head; walk / run by the drag) | avatar (the old walking avatar) | moon (the floating body)
  *          ?friends=moonWalk (friends wander on the ground: state machine only, drawn with the floating body until the walking one lands)  ?lift=always (constant brush lift under friends)
- *          ?summon=1 (default) | 0 (the summon pad beside the sofa: the chat list lives there)  ?pad=1..6 (the pad design, default 1: 1 stone dish, 2 cushion + crescent bench, 3 moon gate, 4 moon-phase dial, 5 shell, 6 sky pond)  ?picker=holo (default: hologram carousel on the pad) | faces (round portraits, comparison)
+ *          ?summon=1 (default) | 0 (the summon pad beside the sofa: the chat list lives there)  ?pad=1..9 (the pad design, default 9: 1 stone dish, 2 cushion + crescent bench, 3 moon gate, 4 moon-phase dial, 5 shell (5a), 6 sky pond, 7 conch (5b), 8 cloud clam (5c, procedural), 9 the modelled cloud clam (Tripo GLB; falls back to 8))  ?picker=holo (default: hologram carousel on the pad) | faces (round portraits, comparison)
  *          ?move=walk (default) | float (the avatar hero only)  ?avatar=standin (the avatar hero's stand-in)  ?member=<id>  ?stream=N  ?debug=1
  */
 /**
@@ -289,7 +290,10 @@ export function Moon3DLab() {
     let w: MoonWorld | null = null;
     // the sofa and the ring are fetched BEFORE the plaza is built (no pop-in); ?sofa=placeholder skips them
     const sofaV = sofaVariantFrom(params.get('sofa'));
-    void (params.get('sofa') === 'placeholder' ? Promise.resolve(null) : preloadSofaAssets(sofaV)).then(() => {
+    // the modelled shell pad (?pad=9, the default) is fetched with the sofa: if it does not load, the procedural clam (pad 8) is used
+    const padV = padVariantFrom(params.get('pad'));
+    const shellP = summonOn(params.get('summon')) && padV === 9 ? loadShellGlb() : Promise.resolve(null);
+    void Promise.all([params.get('sofa') === 'placeholder' ? Promise.resolve(null) : preloadSofaAssets(sofaV), shellP]).then(([, shellData]) => {
       if (gone) return;
       w = createMoonWorld({
       canvas, light,
@@ -328,7 +332,7 @@ export function Moon3DLab() {
       onTap: (t) => applyTapRef.current(t),
       jump: { on: params.get('jump') !== 'off', still: light || reduced },
       skyBlocked: () => jumpRef.current != null,
-      summon: summonOn(params.get('summon')) ? { variant: padVariantFrom(params.get('pad')), picker: pickerFrom(params.get('picker')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,
+      summon: summonOn(params.get('summon')) ? { variant: padV === 9 && !shellData ? 8 : padV, shell: shellData, picker: pickerFrom(params.get('picker')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,
       onPreview: (id) => { bubbleId.current = id; setBubble(id); },
       onProject: (l) => onProjectRef.current(l),
     });

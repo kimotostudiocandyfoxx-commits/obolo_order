@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng } from './paint';
 import type { PadVariant } from '@/lib/moon3d/summon';
-import { buildShell } from './shellPad';
+import { buildShell, buildGlbShell } from './shellPad';
+import type { ShellData } from './shellGlb';
 
 /**
  * The summon pad's DESIGNS (?pad=1..6): each is ONE merged stone mesh (vertex colours + the shared painted stone texture, <= ~1.6k triangles) and a list of vision marks
@@ -25,7 +26,9 @@ export type Design = {
   /** has moon-phase discs (they read uSel) */
   dial: boolean;
   /** a lid that swings about a hinge (the shells): the stone shader reads aLid / uLidA */
-  lid?: { hingeY: number; hingeZ: number; open: number };
+  lid?: { hingeY: number; hingeZ: number; open: number; /** the GLB lid is modelled OPEN at this angle: the shader rotates by modelled - amount * open (the procedural lid is modelled shut) */ modelled?: number };
+  /** the stone's own texture (the GLB's), else the shared painted stone */
+  map?: THREE.Texture;
 };
 
 export function paintVerts(g: THREE.BufferGeometry, c: THREE.Color | ((x: number, y: number, z: number) => THREE.Color), jitter = 0, seed = 1) {
@@ -61,7 +64,8 @@ const puff = (x: number, y: number, z: number, s: number, sy: number, col: THREE
   return paintVerts(g, col, 0.08, seed);
 };
 
-export function buildDesign(v: PadVariant, R: number, light: boolean): Design {
+export function buildDesign(v: PadVariant, R: number, light: boolean, shell?: ShellData | null): Design {
+  if (v === 9) return shell ? buildGlbShell(shell, R, light) : buildShell(8, R, light); // the modelled clam, or the procedural one when it did not load
   if (v === 5 || v === 7 || v === 8) return buildShell(v, R, light);
   const parts: THREE.BufferGeometry[] = [];
   const inst: number[][] = [];
