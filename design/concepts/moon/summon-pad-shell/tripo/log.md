@@ -3,3 +3,4 @@
 - 2026-12-21T04:45 [DRY] dry run: wrote shell-dry.glb through the save path, no call made
 - 2026-12-21T04:47 [DRY] dry run: built the multiview request (3 images): {"pbr":false,"textureAlignment":"original_image","faceLimit":2000}
 - 2026-12-21T04:47 [DRY] dry run: wrote shell-dry.glb through the save path, no call made
+- 2026-12-21T04:49 shell: ok 525752 bytes, cost $0.3 = ¥46.5 pics=front+side+back taskUUID=734e6804-0578-408e-87a8-c7e65ab580c6
