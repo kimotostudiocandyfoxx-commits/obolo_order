@@ -140,3 +140,4 @@
 - R136 2026-12-21T03:06Z f70261381 — Moon: Bati chat labs, mic tap or hold, button art, reveal style, sticker shop design, own-line bubble, brush effects, gait and camera fixes, per-planet Bati looks; core server stays off
 - R137 2026-12-21T05:08Z e6d9e18b3 — Moon: stuck-run fix, slower walk, Bati chat layout and own-line bubble, Bluena shelf, Bati camera approach and small Bati, Bluena button, cloud hole fix, demo friend identity cleanup; core server stays off
 - R138 2026-12-21T06:15Z 0af20a6b9 — Moon: summon pad shell, Bluena shelf (bottom-up rows, bag meter, brush-style labels), summon close fix, gait tuning; core server stays off
+- R139 2026-12-21T07:38Z 60f2a4af8 — Moon: Bati follow/shadow/handover, summon pad redesign and collider, swipe back to plaza, friend chat bubble, run-to-friend, composer buttons, opaque brush fx, faster movement; core server stays off
