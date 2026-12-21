@@ -70,3 +70,17 @@ export function heroGone(k: number): number {
  * the flat figure is up; the flat figure is already opaque: no two bodies are ever drawn half-transparent on top of each other).
  */
 export const chatViewShift = (w: number, kc: number): number => (w >= 760 ? (0.5 - CHAT.feetX) * w * Math.min(1, Math.max(0, kc)) : 0);
+
+/**
+ * The Bati chat has NO ground shadow (owner 12/21: the flat shadow under the 2D Bati and the 3D plaza's own Bati shadow looked unnatural).
+ * Set true to bring both back. While false, the 3D Bati's blob shadow fades out over `fadeMs` as the camera arrives (so none is visible at the cutover to
+ * the flat Bati) and fades back in over the same stretch when the chat is left: a function of the chat camera progress (0 = plaza .. 1 = chat), symmetric.
+ */
+export const BATI_CHAT_SHADOW = false;
+export const BATI_SHADOW_FADE_MS = 250;
+export function batiShadowK(chatK: number, moveMs: number, o: { fadeMs?: number; enabled?: boolean } = {}): number {
+  if (o.enabled ?? BATI_CHAT_SHADOW) return 1;
+  const f = Math.min(1, Math.max(0.02, (o.fadeMs ?? BATI_SHADOW_FADE_MS) / Math.max(1, moveMs)));
+  const t = Math.min(1, Math.max(0, (chatK - (1 - f)) / f));
+  return 1 - t * t * (3 - 2 * t);
+}

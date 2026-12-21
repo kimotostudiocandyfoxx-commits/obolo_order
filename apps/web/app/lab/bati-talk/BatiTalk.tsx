@@ -13,6 +13,9 @@ import { BATI_VOICE_ID, browserVoiceQueue, cleanForSpeech, readTune, readVoiceOn
 import { BigBubble } from '@/components/moonchat/BigBubble';
 import { ThreadDrawer, ThreadRail } from '@/components/moonchat/ThreadRail';
 import { groupByDay, mockThreads, railReducer, type RailState, type Thread, type ThreadItem } from '@/lib/bati/threads';
+import { BATI_CHAT_SHADOW } from '@/lib/moon3d/chatFlow';
+import { BrushPlate } from '@/components/moonchat/BrushPlate';
+import { shelfHash } from '@/lib/bluena/shelfStyle';
 import { Composer } from '@/components/moonchat/Composer';
 import { useSwipeLeave } from '@/components/moon3d/useSwipeLeave';
 import { parseMicStyle } from '@/lib/moonchat/micMode';
@@ -122,7 +125,7 @@ function ResultCard({ it, base, onOpen }: { it: Extract<Item, { kind: 'result' }
 
 /** compact one-line form of an item for the faded history above the bubble */
 function Undo({ onClick }: { onClick: () => void }) {
-  return <button data-undo onClick={onClick} style={{ flex: 'none', minHeight: 44, padding: '0 14px', borderRadius: 999, border: `2px solid ${CREAM}`, background: '#1d1633ee', color: CREAM, fontFamily: FONT, fontSize: 14, cursor: 'pointer' }}>なおす</button>;
+  return <BrushPlate as="button" data-undo onClick={onClick} seed={shelfHash('undo')} fill="#1d1633" line={CREAM} style={{ flex: 'none', minHeight: 44, padding: '0 16px', border: 'none', background: 'none', color: CREAM, fontFamily: FONT, fontSize: 14, cursor: 'pointer' }}>なおす</BrushPlate>;
 }
 
 function Mini({ it, base, preview, onRetract }: { it: Item; base: number; preview: (c: CardItem) => void; onRetract: (id: number) => void }) {
@@ -148,7 +151,7 @@ function History({ items, base, preview, onRetract, style }: { items: Item[]; ba
 function Inside({ items, base, onDecide, preview, onRetract, wipe }: { items: Item[]; base: number; onDecide: (id: number, ok: boolean) => void; preview: (c: CardItem) => void; onRetract: (id: number) => void; wipe: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { const el = ref.current; if (el) el.scrollTop = el.scrollHeight; }, [items.length, items[items.length - 1]]);
-  const small = (mine: boolean): CSSProperties => ({ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '94%', padding: `${base * 0.4}px ${base * 0.6}px`, background: mine ? '#4a4796' : '#36408f', border: `3px solid ${CREAM}66`, borderRadius: mine ? '26px 24px 8px 26px / 24px 26px 10px 24px' : '24px 26px 26px 8px / 26px 24px 24px 10px', boxSizing: 'border-box' });
+  const small = (mine: boolean): CSSProperties => ({ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '94%', padding: `${base * 0.4}px ${base * 0.6}px`, boxSizing: 'border-box' });
   return (
     <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
       <div ref={ref} data-inside-list key={wipe} style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: base * 0.4, padding: '6px 4px', scrollbarWidth: 'none', overscrollBehavior: 'contain', animation: wipe ? 'bt-swap .45s ease-out both' : undefined }}>
@@ -156,13 +159,13 @@ function Inside({ items, base, onDecide, preview, onRetract, wipe }: { items: It
         {items.map((it) => {
           const mine = it.kind === 'me' || it.kind === 'cards';
           return (
-            <div key={it.id} data-row={it.kind} style={it.kind === 'cards' ? { alignSelf: 'flex-end', maxWidth: '92%' } : small(mine)}>
+            <BrushPlate key={it.id} data-row={it.kind} seed={shelfHash(`m${it.id}`)} fill={it.kind === 'cards' ? 'transparent' : mine ? '#4a4796' : '#36408f'} line={it.kind === 'cards' ? 'transparent' : mine ? '#a9a6e6' : '#8f95d0'} style={it.kind === 'cards' ? { alignSelf: 'flex-end', maxWidth: '92%' } : small(mine)}>
               {it.kind === 'me' ? <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{it.undo && <Undo onClick={() => onRetract(it.id)} />}{it.text ? <Line text={it.text} base={base * 0.94} tone="me" instant /> : <span data-live style={{ fontSize: base * 0.8, color: CREAM, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</span>}</div>
                 : it.kind === 'bati' ? <Line text={it.text} base={base} instant={it.instant} />
                 : it.kind === 'price' ? <PriceCard it={it} base={base} onDecide={onDecide} />
                 : it.kind === 'result' ? <ResultCard it={it} base={base} onOpen={preview} />
                 : <WorkCardView items={it.cards} side="me" base={base * 0.75} onOpen={preview} />}
-            </div>
+            </BrushPlate>
           );
         })}
       </div>
@@ -469,7 +472,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
     stage = (
       <div data-fit={fit} style={{ position: 'relative', height: '100%' }}>
         {bubble}
-        <div data-bati-box ref={boxRef} style={{ visibility: overlay?.align ? 'hidden' : undefined, position: 'absolute', left: g.bati.left, bottom: g.bati.bottom, width: figW, zIndex: 2, paddingBottom: 6 }}>{floor}{fig(figH)}</div>
+        <div data-bati-box ref={boxRef} style={{ visibility: overlay?.align ? 'hidden' : undefined, position: 'absolute', left: g.bati.left, bottom: g.bati.bottom, width: figW, zIndex: 2, paddingBottom: 6 }}>{BATI_CHAT_SHADOW && floor}{fig(figH)}</div>
         {landscape
           ? <ThreadRail groups={groups} current={rail.current} onSelect={switchTo} onNew={newThread} onDrawer={() => dispatch({ t: 'drawer', open: true })} orientation="v" size={52} style={{ position: 'absolute', left: 0, top: 0, height: stageH, width: railW, padding: '4px 0', zIndex: 3 }} />
           : <ThreadRail groups={groups} current={rail.current} onSelect={switchTo} onNew={newThread} onDrawer={() => dispatch({ t: 'drawer', open: true })} orientation="h" size={48} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: stripH, padding: '0 8px', zIndex: 3 }} />}
@@ -504,7 +507,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
         <Timeline items={shown} base={base} onDecide={decide} preview={prev.open} onRetract={retract} landscape={landscape} innerH={innerH} />
         <div style={{ flex: 'none', height: figH + 14, position: 'relative', display: 'grid', placeItems: 'end center' }}>
-          <div style={{ position: 'absolute', bottom: 4, width: figW * 1.15, height: 12, borderRadius: '50%', background: '#0b0a24', opacity: 0.55 }} />
+          {BATI_CHAT_SHADOW && <div style={{ position: 'absolute', bottom: 4, width: figW * 1.15, height: 12, borderRadius: '50%', background: '#0b0a24', opacity: 0.55 }} />}
           {fig(figH, { marginBottom: 6 })}
         </div>
       </div>

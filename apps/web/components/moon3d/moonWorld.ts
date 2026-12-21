@@ -9,7 +9,7 @@ import { BOB, BOB_RATE, FIG_DROP, SINK_Y } from '@/lib/moon3d/feel';
 import { appearScale } from '@/components/meadow/plazaFx';
 import { SOFA_YAW, type SofaVariant } from '@/lib/moon3d/sofaGlb';
 import { domeWanted, ease, initial, othersHidden, reduce, type MoonEvent, type MoonState, type Phase } from '@/lib/moon3d/stateMachine';
-import { CHAT, chatViewShift, stepProgress } from '@/lib/moon3d/chatFlow';
+import { CHAT, batiShadowK, chatViewShift, stepProgress } from '@/lib/moon3d/chatFlow';
 import { HIDE_S, chatDistFor, circlesOfSolids, detourOffset, hideSchedule, pickChatCamera, type HideFig } from '@/lib/moon3d/chatCam';
 import type { Target } from '@/lib/moon3d/tapLogic';
 import { planPath, stepToward, type P2 } from '@/lib/moon3d/walk';
@@ -868,7 +868,9 @@ export function createMoonWorld(o: WorldOpts) {
         chatRectV.cx = top.x; chatRectV.top = top.y; chatRectV.bottom = foot.y; chatRectV.vis = top.z < 1; chatEye = by + bh * 0.5;
         if (!friendShown) bati.visible = false;
       }
-      if (bati.visible) shadow(B.x, B.z, 0.55 * BATI_SIZE * (1 - hb));
+      // the Bati chat has no shadow: it fades out as the camera arrives (and back in on leaving), see chatFlow.batiShadowK
+      const sk = chatId === 'bati' ? batiShadowK(chatK, moveMs()) : 1;
+      if (bati.visible && sk > 0.004) shadow(B.x, B.z, 0.55 * BATI_SIZE * (1 - hb) * sk);
       if (bluObj) {
         // the new Bluena follows Bati (behind / beside, smooth lag; her TRAVEL direction, not where she faces, so it does not swing round when she turns to the camera); while the hero lies on the sofa it hovers at the table, the projector's source
         if (mvx * mvx + mvz * mvz > 1e-6) travelYaw = Math.atan2(mvx, mvz);
