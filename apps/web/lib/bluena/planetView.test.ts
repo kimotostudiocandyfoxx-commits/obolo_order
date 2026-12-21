@@ -60,7 +60,7 @@ import { backdropUrl, coverUv, PLANET_IMAGES } from './planetView';
 describe('flat backdrops', () => {
   it('portrait pictures for aspect < 0.8 (?bg=2 picks the second), the landscape one otherwise; a planet without a picture has none', () => {
     expect(backdropUrl('moon', 390 / 844)).toBe(PLANET_IMAGES.moon.port![0]); expect(backdropUrl('moon', 390 / 844, 2)).toBe(PLANET_IMAGES.moon.port![1]);
-    expect(backdropUrl('jupiter', 820 / 1180)).toContain('JUPITER_1'); expect(backdropUrl('jupiter', 1180 / 820)).toBe(PLANET_IMAGES.jupiter.land); expect(backdropUrl('mercury', 0.79)).toContain('MERCURY'); expect(backdropUrl('mercury', 0.8)).toBe(PLANET_IMAGES.mercury.land);
+    expect(backdropUrl('jupiter', 820 / 1180)).toContain('JUPITER_2'); expect(backdropUrl('jupiter', 1180 / 820)).toBe(PLANET_IMAGES.jupiter.land); expect(backdropUrl('mercury', 0.79)).toContain('MERCURY'); expect(backdropUrl('mercury', 0.8)).toBe(PLANET_IMAGES.mercury.land);
     expect(backdropUrl('saturn', 0.5)).toBeNull();
   });
   it('cover-fit keeps the top of the picture (the hero) and fills the screen', () => {

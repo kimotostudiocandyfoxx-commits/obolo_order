@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PLANET_SLOTS, LOCKED_TOAST, settle, planetSlot } from '@/lib/bluena/planetView';
-import { LETTER_FONT, TAG, smoothPath, tagOutline } from '@/lib/bluena/shelfStyle';
+import { PL, TYPES, entranceDelay, type TypeSet } from '@/lib/bluena/planetariumTheme';
 
 /**
  * The planet strip of the seated dome (owner 2026-12-21): eight painted planet discs at the bottom, swipeable with snap; the one in the centre (a gold-hairline selector ring) is the chosen view.
@@ -11,7 +11,7 @@ import { LETTER_FONT, TAG, smoothPath, tagOutline } from '@/lib/bluena/shelfStyl
  */
 const ITEM = 54, GAP = 10, STEP = ITEM + GAP;
 export function PlanetDisc({ id, size, locked }: { id: string; size: number; locked?: boolean }) {
-  const c = planetSlot(id)?.color ?? '#cfc8e6', ink = '#4a3a5c';
+  const c = planetSlot(id)?.color ?? '#cfc8e6', ink = PL.brass;
   const uid = useMemo(() => `pc${id}${Math.round(size)}`, [id, size]);
   return (
     <svg width={size} height={size} viewBox="-30 -30 60 60" aria-hidden style={{ display: 'block', filter: locked ? 'grayscale(0.75) brightness(0.62)' : undefined }}>
@@ -25,13 +25,13 @@ export function PlanetDisc({ id, size, locked }: { id: string; size: number; loc
         {!['moon', 'jupiter', 'mercury', 'saturn'].includes(id) && [-12, 2, 14].map((y) => <rect key={y} x="-30" y={y} width="60" height="5" fill="rgba(60,50,90,.28)" />)}
         <circle cx="10" cy="9" r="30" fill="rgba(10,6,40,.2)" /><circle r="24" fill="none" stroke="rgba(0,0,0,0)" />
       </g>
-      <circle r="24" fill="none" stroke={ink} strokeWidth="2.4" />
-      {locked && <g><rect x="-7" y="-2" width="14" height="11" rx="2.4" fill="#f3e6c6" stroke={ink} strokeWidth="1.8" /><path d="M-4 -2V-6a4 4 0 0 1 8 0V-2" fill="none" stroke={ink} strokeWidth="1.8" strokeLinecap="round" /></g>}
+      <circle r="24" fill="none" stroke={ink} strokeWidth="0.9" strokeOpacity=".85" />
+      {locked && <g><rect x="-6" y="-2" width="12" height="9" rx="1.5" fill="rgba(5,5,15,.7)" stroke={PL.ivory} strokeWidth="1" /><path d="M-3.5 -2V-5a3.5 3.5 0 0 1 7 0V-2" fill="none" stroke={PL.ivory} strokeWidth="1" strokeLinecap="round" /></g>}
     </svg>
   );
 }
 
-export function PlanetStrip({ value, onChange, reduced = false }: { value: string; onChange: (id: string) => void; reduced?: boolean }) {
+export function PlanetStrip({ value, onChange, reduced = false, type = TYPES[1] }: { value: string; onChange: (id: string) => void; reduced?: boolean; type?: TypeSet }) {
   const sc = useRef<HTMLDivElement>(null), tm = useRef<number | null>(null), progScroll = useRef(false);
   const [pos, setPos] = useState(() => Math.max(0, PLANET_SLOTS.findIndex((p) => p.id === value)));
   const [toast, setToast] = useState('');
@@ -51,12 +51,11 @@ export function PlanetStrip({ value, onChange, reduced = false }: { value: strin
     if (tm.current) window.clearTimeout(tm.current);
     tm.current = window.setTimeout(() => { if (!progScroll.current) evaluate(); }, 140);
   };
-  const plate = useMemo(() => smoothPath(tagOutline(77, 330, 78, 39, 1.6, 12)), []);
   return (
-    <div data-planet-strip style={{ position: 'absolute', left: '50%', bottom: 12, transform: 'translateX(-50%)', width: 'min(330px, calc(100% - 150px))', height: 78, zIndex: 19, fontFamily: LETTER_FONT }}>
-      <svg aria-hidden viewBox="0 0 330 78" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' }}>
-        <path d={plate} transform="translate(2 3)" fill="rgba(4,4,22,.5)" /><path d={plate} fill="rgba(16,14,48,.86)" stroke="#c9a24a" strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeOpacity=".9" />
-      </svg>
+    <div data-planet-strip style={{ position: 'absolute', left: '50%', bottom: 12, transform: 'translateX(-50%)', width: 'min(330px, calc(100% - 150px))', height: 78, zIndex: 19, fontFamily: type.body, animation: reduced ? undefined : `plRise 600ms ${PL.ease} ${entranceDelay('strip', false)}ms both` }}>
+      <i aria-hidden style={{ position: 'absolute', left: 6, right: 6, top: 0, height: 1, background: `linear-gradient(90deg,transparent,${PL.champagne}aa,transparent)` }} />
+      <i aria-hidden style={{ position: 'absolute', left: 6, right: 6, bottom: 0, height: 1, background: `linear-gradient(90deg,transparent,${PL.champagne}55,transparent)` }} />
+      <style>{'@keyframes plRise{from{opacity:0}to{opacity:1}}'}</style>
       <div ref={sc} onScroll={onScroll} style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden', display: 'flex', gap: GAP, alignItems: 'center', paddingInline: `calc(50% - ${ITEM / 2}px)`, scrollSnapType: 'x mandatory', scrollbarWidth: 'none', overscrollBehaviorX: 'contain', touchAction: 'pan-x', WebkitOverflowScrolling: 'touch' }}>
         {PLANET_SLOTS.map((p, i) => {
           const d = Math.abs(i - pos), sz = Math.round(ITEM * (0.72 + 0.28 * Math.max(0, 1 - d)));
@@ -67,10 +66,10 @@ export function PlanetStrip({ value, onChange, reduced = false }: { value: strin
           );
         })}
       </div>
-      <svg aria-hidden viewBox="-40 -40 80 80" style={{ position: 'absolute', left: '50%', top: '50%', width: ITEM + 18, height: ITEM + 18, transform: 'translate(-50%,-50%)', pointerEvents: 'none' }}>
-        <circle r="35" fill="none" stroke="#c9a24a" strokeWidth="2.6" strokeDasharray="70 8 30 9 58 7" strokeLinecap="round" /><circle r="38" fill="none" stroke="#f6ecd2" strokeOpacity=".55" strokeWidth="1.2" />
+      <svg aria-hidden viewBox="-40 -40 80 80" style={{ position: 'absolute', left: '50%', top: '50%', width: ITEM + 16, height: ITEM + 16, transform: 'translate(-50%,-50%)', pointerEvents: 'none' }}>
+        <circle r="37" fill="none" stroke={PL.champagne} strokeWidth="0.9" />
       </svg>
-      {toast && <div data-planet-toast style={{ position: 'absolute', left: '50%', bottom: 86, transform: 'translateX(-50%)', background: TAG.paper, color: TAG.outline, fontSize: 14, fontWeight: 700, padding: '8px 16px', borderRadius: 18, boxShadow: `0 3px 0 ${TAG.outline}33`, whiteSpace: 'nowrap' }}>{toast}</div>}
+      {toast && <div data-planet-toast role="status" style={{ position: 'absolute', left: '50%', bottom: 118, transform: 'translateX(-50%)', color: PL.ivory, fontFamily: type.ja, fontWeight: type.jaWeight, fontSize: 13, letterSpacing: '0.3em', paddingLeft: '0.3em', padding: '9px 18px', background: 'rgba(8,8,24,0.82)', borderTop: `1px solid ${PL.champagne}`, borderBottom: `1px solid ${PL.champagne}`, whiteSpace: 'nowrap', animation: `plRise ${PL.ms}ms ${PL.ease} both` }}>{toast}</div>}
     </div>
   );
 }

@@ -68,9 +68,10 @@ export const titleFor = (id: string): { en: string; ja: string } => (selectable(
 
 /** the generated epic backdrops per planet: a landscape 3:2 picture (iPad / wide) and portrait 2:3 pictures (phones; `?bg=2` picks the second). Cover-fit, never mapped on the sphere. */
 export const PLANET_IMAGES: Record<string, { land: string; port?: string[] }> = {
+  // the first portrait of each is the recommended one (?bg=2 = the other): Moon 1 (the horizon the owner chose as C), Jupiter 2 (the ring), Mercury 2 (the big sunrise limb)
   moon: { land: '/lab/moon/epic/C_moon_horizon_dusk.webp', port: ['/lab/moon/epic/portrait/MOON_1.webp', '/lab/moon/epic/portrait/MOON_2.webp'] },
-  jupiter: { land: '/lab/moon/epic/J2_jupiter_limb.webp', port: ['/lab/moon/epic/portrait/JUPITER_1.webp', '/lab/moon/epic/portrait/JUPITER_2.webp'] },
-  mercury: { land: '/lab/moon/epic/M2_mercury_orbit.webp', port: ['/lab/moon/epic/portrait/MERCURY_1.webp', '/lab/moon/epic/portrait/MERCURY_2.webp'] },
+  jupiter: { land: '/lab/moon/epic/J2_jupiter_limb.webp', port: ['/lab/moon/epic/portrait/JUPITER_2.webp', '/lab/moon/epic/portrait/JUPITER_1.webp'] },
+  mercury: { land: '/lab/moon/epic/M2_mercury_orbit.webp', port: ['/lab/moon/epic/portrait/MERCURY_2.webp', '/lab/moon/epic/portrait/MERCURY_1.webp'] },
 };
 /** the picture for a planet and a viewport: portrait pictures for aspect < 0.8 (phones, iPad portrait), the landscape one otherwise */
 export const backdropUrl = (id: string, aspect: number, variant = 1, images = PLANET_IMAGES): string | null => { const e = images[id]; if (!e) return null; return aspect < 0.8 && e.port?.length ? e.port[Math.min(e.port.length, Math.max(1, variant)) - 1] : e.land; };

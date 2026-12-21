@@ -8,6 +8,7 @@ import {
 import { rng } from './paint';
 import type { DomeTheme } from '@/lib/bluena/domeThemes';
 import { MOON, viewForPlanet } from '@/lib/bluena/planetView';
+import { PL, rowName, loadDomeFonts, type TypeSet } from '@/lib/bluena/planetariumTheme';
 import { SHELF_COLORS, PLANET_BASE, MARKS, ringStrokes, ringSeed, BADGE, LETTER_FONT, NOTE, VTAG, starPath, CLOUD_MARK, PEBBLE, TAG, tagOutline, smoothPath } from '@/lib/bluena/shelfStyle';
 
 /**
@@ -88,6 +89,8 @@ const pose: Pose = { x: 0, y: 0, size: 0, alpha: 0 };
 export function createDomeBrowser(o: {
   /** the seated planet space: thumbnails are the bare round picture on a soft dark feathered shadow (no rings) */
   feather?: boolean;
+  /** the planetarium type direction: the labels are tracked English caps + a tiny Japanese line over a champagne hairline (no paper tag) */
+  pl?: TypeSet | null;
   /** ?domestyle=1..5: the premium theme's frame / label tokens (null = the standard look) */
   theme?: DomeTheme | null;
   decorate?: <M extends THREE.Material>(m: M) => M;
@@ -270,7 +273,7 @@ export function createDomeBrowser(o: {
       A.strokeStyle = SHELF_COLORS.badgeInk; A.lineWidth = 2.8; A.lineCap = 'round';
       A.beginPath(); A.moveTo(bx - 5, by - 2.5); A.lineTo(bx + 5, by - 2.5); A.moveTo(bx - 5, by + 3.5); A.lineTo(bx + 5, by + 3.5); A.stroke();
     }
-    if (item.kind === 'bundle' && item.id === colId) { A.strokeStyle = '#ffd67a'; A.lineWidth = 6; A.lineCap = 'round'; A.setLineDash([30, 9, 14, 11]); A.beginPath(); A.arc(cx, cy, r + 11, 0, TAU); A.stroke(); A.setLineDash([]); }
+    if (item.kind === 'bundle' && item.id === colId) { A.strokeStyle = o.pl ? PL.champagne : '#ffd67a'; A.lineWidth = o.pl ? 2 : 6; A.lineCap = 'round'; A.setLineDash(o.pl ? [] : [30, 9, 14, 11]); A.beginPath(); A.arc(cx, cy, r + 11, 0, TAU); A.stroke(); A.setLineDash([]); }
     if (item.vmark !== undefined) {
       // the hand-lettered 'V3' mark (lower left): a small tilted cream tag
       const vx = cx + Math.cos(VTAG.angle) * (r + 4), vy = cy + Math.sin(VTAG.angle) * (r + 4);
@@ -345,11 +348,30 @@ export function createDomeBrowser(o: {
     }
     planetIcon(g, planet, x, y, r);
   }
+  /** planetarium label: no tag; centred tracked caps (English, first), the Japanese tiny and quiet below, one champagne hairline between and a soft dark feather behind for legibility */
+  function paintPlLabel(slot: number, f: BrowseFolder, t: TypeSet) {
+    const y0 = slot * LH, cx = LW / 2, nm = rowName(f.id, f.title);
+    const bg = L.createRadialGradient(cx, y0 + LH / 2, 4, cx, y0 + LH / 2, LW * 0.5); bg.addColorStop(0, 'rgba(3,3,14,.55)'); bg.addColorStop(1, 'rgba(3,3,14,0)');
+    L.save(); L.translate(0, y0); L.scale(1, 0.36); L.translate(0, (LH * 0.5) / 0.36 - LH * 0.5); L.fillStyle = bg; L.fillRect(0, -LH * 3, LW, LH * 6); L.restore();
+    L.save(); L.beginPath(); L.rect(0, y0, LW, LH); L.clip(); L.textBaseline = 'middle'; L.textAlign = 'left';
+    const draw = (txt: string, y: number, size: number, font: string, col: string, track: number) => {
+      L.font = font.replace('SIZE', String(size)); L.fillStyle = col;
+      const chars = [...txt], gaps = size * track; let w = 0; for (const c of chars) w += L.measureText(c).width + gaps; w -= gaps;
+      const avail = LW - 70; const k = w > avail ? avail / w : 1; let x = cx - (w * k) / 2;
+      L.save(); L.translate(x, y); L.scale(k, 1); x = 0; for (const c of chars) { L.fillText(c, x, 0); x += L.measureText(c).width + gaps; } L.restore();
+    };
+    const hasEn = !!nm.en;
+    if (hasEn) draw(nm.en, y0 + 38, 46, `${t.titleWeight} SIZEpx ${t.title}`, PL.ivory, 0.3);
+    L.fillStyle = PL.champagne; L.globalAlpha *= 0.9; L.fillRect(cx - 80, y0 + (hasEn ? 66 : 60), 160, 1.6); L.globalAlpha = f.dim ? 0.42 : 1;
+    draw(nm.ja, y0 + (hasEn ? 94 : 36), hasEn ? 27 : 40, `${t.jaWeight} SIZEpx ${t.ja}`, hasEn ? PL.quiet : PL.ivory2, 0.32);
+    L.restore();
+  }
   function paintLabel(slot: number, f: BrowseFolder) {
     // a hand-cut paper tag: wobbling dry-brush outline, soft shadow, paper speckle and streaks, a painted kind icon and the title in the hand-lettered face
     const y0 = slot * LH, seed = hash(f.id), rr = rng(seed ^ 0x51ed270b);
     L.clearRect(0, y0, LW, LH);
     L.globalAlpha = f.dim ? 0.42 : 1; // an empty folder in a planet view's edit mode is dimmed
+    if (o.pl) { paintPlLabel(slot, f, o.pl); L.globalAlpha = 1; labDirty = true; return; }
     const tw = LW - 30, th = LH - 38, LT = o.theme?.label, shape = LT?.shape ?? 'paper';
     const path = shape === 'plaque' ? (() => { const q = new Path2D(); q.roundRect(0, 0, tw, th, 14); return q; })() : new Path2D(smoothPath(tagOutline(seed, tw, th, 34, shape === 'deckle' ? 3.4 : shape === 'scallop' ? 3.2 : 1.8, shape === 'deckle' ? 5 : shape === 'scallop' ? 13 : 7)));
     const paper = LT?.paper ?? TAG.paper, paper2 = LT?.paper2 ?? TAG.paper2, edge = LT?.outline ?? TAG.outline;
@@ -782,7 +804,8 @@ export function createDomeBrowser(o: {
   };
   layout();
   // the hand-lettered label face is a web font: paint the tags again once it is ready
-  if (typeof document !== 'undefined' && document.fonts?.load) void document.fonts.load(`700 40px ${LETTER_FONT}`, 'つくったもの').then(() => { labSlotF.fill(-1); dirty = true; }).catch(() => undefined);
+  if (o.pl) loadDomeFonts(o.pl, () => { labSlotF.fill(-1); dirty = true; });
+  else if (typeof document !== 'undefined' && document.fonts?.load) void document.fonts.load(`700 40px ${LETTER_FONT}`, 'つくったもの').then(() => { labSlotF.fill(-1); dirty = true; }).catch(() => undefined);
   return {
     group, load, setProgress, tick, dispose, setView, down, move, up, key, focused, setEdit,
     edges: () => { const f = Math.round(st.tf); return { atTop: f <= 0, atBottom: f >= st.n - 1, busy: open || edit || !!openB || !!colId }; },

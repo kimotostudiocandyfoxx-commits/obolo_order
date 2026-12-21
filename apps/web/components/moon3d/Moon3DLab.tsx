@@ -31,6 +31,8 @@ import type { BrowseFolder, BrowseItem } from '@/lib/moon3d/domeBrowse';
 import { DomeBundleColumn } from './DomeBundleColumn';
 import { BrushButton } from '@/components/bluena/BrushButton';
 import { domeStyleFrom, DOME_THEMES } from '@/lib/bluena/domeThemes';
+import { typeFrom, TYPES } from '@/lib/bluena/planetariumTheme';
+import { PlButton } from './PlButton';
 import { PlanetStrip } from './PlanetStrip';
 import { PlanetTitle } from './PlanetTitle';
 import { DomeBrowseOverlay, hintSeen, markHintSeen, type Opened } from './DomeBrowseOverlay';
@@ -101,6 +103,8 @@ export function Moon3DLab() {
   useEffect(() => { if (phase !== 'seated' && colUi) closeCol(); }, [phase, colUi, closeCol]);
   const domeTheme = useMemo(() => { const id = typeof window === 'undefined' ? null : domeStyleFrom(new URLSearchParams(window.location.search).get('domestyle')); return id ? DOME_THEMES[id] : null; }, []);
   // the planet strip: the last choice is remembered for the session
+  const [domeType, setDomeType] = useState<1 | 2 | 3>(1);
+  useEffect(() => { setDomeType(typeFrom(new URLSearchParams(window.location.search).get('dometype'))); }, []);
   const planetsOn = useMemo(() => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('domeplanets') !== '0', []);
   const [planet, setPlanetState] = useState(lastDomePlanet);
   const choosePlanet = useCallback((id: string) => { lastDomePlanet = id; setPlanetState(id); wref.current?.setDomePlanet(id); }, []);
@@ -345,6 +349,7 @@ export function Moon3DLab() {
         reduced,
         style: domeStyleFrom(params.get('domestyle')),
         planets: params.get('domeplanets') !== '0',
+        pl: params.get('domeplanets') !== '0' && !domeStyleFrom(params.get('domestyle')) ? TYPES[typeFrom(params.get('dometype'))] : null,
         bgVariant: Number(params.get('bg')) === 2 ? 2 : 1,
         onEvent: (e) => {
           if (e.type === 'moved') { setHint(false); markHintSeen(); }
@@ -418,7 +423,8 @@ export function Moon3DLab() {
         )}
       </div>
       {(phase === 'seated' || phase === 'seatedLoading') && !thread && !opened && (
-        <BrushButton data-stand accent={domeTheme?.button} glyph="back" label="もどる" size={54} onClick={() => wref.current?.stand()} style={{ position: 'absolute', left: 14, top: 14, zIndex: 20 }} />
+        planetsOn && !domeTheme ? <PlButton data-stand glyph="back" label="もどる" onClick={() => wref.current?.stand()} style={{ position: 'absolute', left: 12, top: 12, zIndex: 20 }} />
+        : <BrushButton data-stand accent={domeTheme?.button} glyph="back" label="もどる" size={54} onClick={() => wref.current?.stand()} style={{ position: 'absolute', left: 14, top: 14, zIndex: 20 }} />
       )}
       {padOn && (
         <SummonPicker mode={pickerMode} open={padOpen} alive={padAlive} centre={padCentre} entries={padEntries} compact={compact} apiRef={labelApi}
@@ -442,11 +448,11 @@ export function Moon3DLab() {
           <Suspense fallback={null}><BatiTalkLazy overlay={{ onBack: leaveChat, align: batiOv.align, leaving: batiOv.leaving }} /></Suspense>
         </div>
       )}
-      {phase === 'seated' && colUi && <DomeBundleColumn colUi={colUi} edit={!!bui?.edit} reduced={reduced} canvas={canvasRef.current} onClose={closeCol} onPick={(m) => { setOpened({ folder: colUi.folder, item: m }); wref.current?.browser?.setOpen(true); }} onTakeOut={(m) => { wref.current?.browser?.takeOut(colUi.folder.id, colUi.item.id, m.id); closeCol(); }} suppress={() => wref.current?.browser?.suppressNextTap()} />}
+      {phase === 'seated' && colUi && <DomeBundleColumn pl={planetsOn && !domeTheme ? TYPES[domeType] : null} colUi={colUi} edit={!!bui?.edit} reduced={reduced} canvas={canvasRef.current} onClose={closeCol} onPick={(m) => { setOpened({ folder: colUi.folder, item: m }); wref.current?.browser?.setOpen(true); }} onTakeOut={(m) => { wref.current?.browser?.takeOut(colUi.folder.id, colUi.item.id, m.id); closeCol(); }} suppress={() => wref.current?.browser?.suppressNextTap()} />}
       {phase === 'seated' && domeTheme && domeTheme.vignette > 0 && <div data-dome-vignette aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 3, pointerEvents: 'none', background: `radial-gradient(ellipse at 50% 46%, rgba(6,4,22,0) 52%, rgba(6,4,22,${domeTheme.vignette}) 100%)`, animation: reduced ? undefined : 'domeBreathe 9s ease-in-out infinite' }}><style>{'@keyframes domeBreathe{0%,100%{opacity:.78}50%{opacity:1}}'}</style></div>}
-      {phase === 'seated' && planetsOn && !opened && <PlanetTitle id={planet} reduced={reduced} />}
-      {phase === 'seated' && planetsOn && !opened && !colUi && !bui?.edit && <PlanetStrip value={planet} onChange={choosePlanet} reduced={reduced} />}
-      <DomeBrowseOverlay accent={domeTheme?.button} ui={phase === 'seated' ? bui : null} api={wref.current?.browser ?? null} rename={renaming} onRenameDone={() => setRenaming(null)} opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />
+      {phase === 'seated' && planetsOn && !opened && <PlanetTitle id={planet} reduced={reduced} type={TYPES[domeType]} />}
+      {phase === 'seated' && planetsOn && !opened && !colUi && !bui?.edit && <PlanetStrip value={planet} onChange={choosePlanet} reduced={reduced} type={TYPES[domeType]} />}
+      <DomeBrowseOverlay pl={planetsOn && !domeTheme ? TYPES[domeType] : null} accent={domeTheme?.button} ui={phase === 'seated' ? bui : null} api={wref.current?.browser ?? null} rename={renaming} onRenameDone={() => setRenaming(null)} opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />
       {!chatting && <BluenaButton onPick={thread ? (it) => bluenaPick.current?.(it) : undefined} />}
     </div>
   );

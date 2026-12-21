@@ -52,7 +52,7 @@ export function createDomePlanetBg(o: { decorate?: <M extends THREE.Material>(m:
   const mat = new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 vUv; uniform vec2 uShift; void main(){ vUv = uv; gl_Position = vec4(position.xy * 1.03 + uShift, 0.0, 1.0); }',
-    fragmentShader: 'varying vec2 vUv; uniform sampler2D map; uniform float uOpacity; uniform vec2 uScale; uniform vec2 uOff; void main(){ vec4 c = texture2D(map, vUv * uScale + uOff); gl_FragColor = vec4(c.rgb, c.a * uOpacity); #include <colorspace_fragment>\n }',
+    fragmentShader: 'varying vec2 vUv; uniform sampler2D map; uniform float uOpacity; uniform vec2 uScale; uniform vec2 uOff; void main(){ vec4 c = texture2D(map, vUv * uScale + uOff); gl_FragColor = vec4(c.rgb, c.a * uOpacity);\n#include <colorspace_fragment>\n}',
   });
   const quadG = new THREE.PlaneGeometry(2, 2); const quad = new THREE.Mesh(quadG, mat); quad.frustumCulled = false; quad.renderOrder = 5; group.add(quad);
   group.visible = false;

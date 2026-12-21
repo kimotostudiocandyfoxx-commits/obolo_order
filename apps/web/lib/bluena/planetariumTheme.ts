@@ -41,6 +41,17 @@ export const TEXT_PAIRS: [string, string][] = [[PL.ivory, PL.ink1], [PL.ivory, S
 // ---- styles of the DOM parts of the seated space ----
 /** a thin text button: uppercase tracked English + a tiny Japanese, a hairline underline (primary) or a hairline border */
 export const plText = (t: TypeSet, extra: CSSProperties = {}): CSSProperties => ({ minHeight: 44, padding: '0 14px', border: 'none', background: 'transparent', color: PL.ivory, fontFamily: t.title, fontWeight: t.titleWeight, fontSize: 13, letterSpacing: `${t.tracking * 0.6}em`, textTransform: 'uppercase', borderBottom: `${PL.hair}px solid ${PL.champagne}`, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8, touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', ...extra });
-export const plBox = (t: TypeSet, extra: CSSProperties = {}): CSSProperties => ({ ...plText(t), borderBottom: undefined, border: `${PL.hair}px solid ${PL.champagne}`, background: 'rgba(8,8,24,0.72)', padding: '0 16px', ...extra });
+export const plBox = (t: TypeSet, extra: CSSProperties = {}): CSSProperties => { const { borderBottom: _b, ...base } = plText(t); void _b; return { ...base, border: `${PL.hair}px solid ${PL.champagne}`, background: 'rgba(8,8,24,0.72)', padding: '0 16px', ...extra }; };
 /** a dark matte panel with a hairline border (sheets, toasts, rename) */
 export const plPanel = (extra: CSSProperties = {}): CSSProperties => ({ background: PL.panel, border: `${PL.hair}px solid ${PL.brass}`, color: PL.ivory, padding: 20, ...extra });
+
+/** loads the chosen direction's web fonts once (font-display: swap via the Google css), then calls back when the faces are usable (canvas textures repaint) */
+export function loadDomeFonts(t: TypeSet, done?: () => void): void {
+  if (typeof document === 'undefined') return;
+  if (!document.querySelector(`link[data-dome-type="${t.id}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = t.href; l.setAttribute('data-dome-type', String(t.id)); document.head.appendChild(l); }
+  if (!done || !document.fonts?.load) return;
+  void Promise.all([document.fonts.load(`${t.titleWeight} 20px ${t.title}`, 'MADE COLLECTED'), document.fonts.load(`${t.jaWeight} 14px ${t.ja}`, '作ったもの')]).then(done).catch(() => undefined);
+}
+/** the entrance of the seated space ('house lights down'): the delay (ms) of each part, title first, then the strip, then the rows, 60 ms apart; reduced effects = none */
+export const ENTRANCE = { scrimMs: 800, parts: ['title', 'strip', 'rows'] as const, stagger: 60, base: 500 };
+export const entranceDelay = (part: (typeof ENTRANCE.parts)[number], reduced: boolean): number => (reduced ? 0 : ENTRANCE.base + ENTRANCE.parts.indexOf(part) * ENTRANCE.stagger);
