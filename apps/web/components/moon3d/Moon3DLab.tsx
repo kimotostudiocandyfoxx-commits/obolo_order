@@ -40,7 +40,7 @@ import { SummonPicker, type LabelApi } from './SummonPicker';
 import { PlanetJump } from './PlanetJump';
 import { jumpModeFrom } from '@/lib/moon3d/planets';
 import type { PadEvent } from './SummonPad';
-import { mergeEntries, mockSummonSource, padVariantFrom, pickerFrom, summonOn, FIRST_PAGE, type SummonEntry, type SummonSource } from '@/lib/moon3d/summon';
+import { holoFrom, mergeEntries, mockSummonSource, padVariantFrom, pickerFrom, summonOn, FIRST_PAGE, type SummonEntry, type SummonSource } from '@/lib/moon3d/summon';
 
 /**
  * /lab/moon3d: My Moon as a 3D plaza (first version, dummy data only, not wired to the core).
@@ -372,7 +372,7 @@ export function Moon3DLab() {
       onTap: (t) => applyTapRef.current(t),
       jump: { on: params.get('jump') !== 'off', still: light || reduced },
       skyBlocked: () => jumpRef.current != null,
-      summon: summonOn(params.get('summon')) ? { variant: padV === 9 && !shellData ? 8 : padV, shell: shellData, picker: pickerFrom(params.get('picker')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,
+      summon: summonOn(params.get('summon')) ? { holo: holoFrom(params.get('holo')), variant: padV === 9 && !shellData ? 8 : padV, shell: shellData, picker: pickerFrom(params.get('picker')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,
       onPreview: (id) => { bubbleId.current = id; setBubble(id); },
       onProject: (l) => onProjectRef.current(l),
     });

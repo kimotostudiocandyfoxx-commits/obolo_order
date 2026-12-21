@@ -2,21 +2,22 @@
 
 import { useEffect, useId, useRef } from 'react';
 import { nodAt, type LipTrack } from '@/lib/rig/lipsync';
-import { ART, EYE_R, FACE_BOXES } from '@/lib/moonchat/faceBoxes';
-import { slotAt, type Expr, type MarkKind, type RenderPlan } from '@/lib/moonchat/adapter';
-import { emotionOfId, isSlot, packUrls, resolveSticker, usablePack, type StickerPack } from '@/lib/moonchat/stickers';
+import { ART, FACE_BOXES } from '@/lib/moonchat/faceBoxes';
+import { slotAt, type MarkKind, type RenderPlan } from '@/lib/moonchat/adapter';
+import { packUrls, resolveSticker, usablePack, type StickerPack } from '@/lib/moonchat/stickers';
 import { lineTrack, mouthAtTime, CLOSED } from '@/lib/moonchat/mouth';
 import { flapAt, flapSchedule, FLAP_DWELL_MS, type FlapEvent, type FlapMode } from '@/lib/moonchat/flap';
 import { loadSheet, motionClock, shouldPlayMotion } from '@/lib/moonchat/motionPlayer';
-import { addPose, BLINK_S, camTarget, idleAt, popAt, motionAt, nextBlink, talkAt } from '@/lib/moonchat/motion';
+import { addPose, camTarget, idleAt, popAt, motionAt, talkAt } from '@/lib/moonchat/motion';
 
 /**
  * The Moon chat's speaker: the flat ~2.7-head chibi (public/lab/chibi2d/<id>.webp, 512x768) moved by code, plus flat overlays drawn in
- * the picture's own pixel space (SVG, viewBox = the art): lids (blink, happy, soft, sad, angry), a vector mouth that follows the
+ * the picture's own pixel space (SVG, viewBox = the art): a vector mouth that follows the
  * words' lip track (lib/rig/lipsync via lib/moonchat/mouth), cheek blush, tears and the gag marks. One requestAnimationFrame loop writes
  * a few attributes; React renders once per line. `mouth={false}` = the fallback (body bob only, no overlay mouth).
  * One-figure camera: a push-in around the face (lib/moonchat/motion camTarget).
  * Hook for the 3D -> 2D hand-over: the caller animates this component's wrapper (MoonChatView `enterFrom`).
+ * NO eye overlays (owner 12/21): the figure never blinks and never closes or covers its eyes (no lids, no squint, no expression swap that shuts them).
  * TODO(stage 2): arm swaps and the painted gag faces (plan.hooks) — only flat marks are drawn today.
  */
 export type FlatFigureProps = {
@@ -44,34 +45,12 @@ export type FlatFigureProps = {
 const INK = '#3a2418';
 /** the feeling showing at `t` s into the line (the sender's slot, with their per-phrase marks; it holds through the words and a moment after) */
 const id0 = (p: RenderPlan | null, t: number): string => (p ? slotAt(p, t) : 'neutral');
-/** the feeling for the vector-lid fallback: the sticker id's emotion (a built-in's own name), else the plan's */
-const expr0 = (p: RenderPlan | null, t: number, pack: StickerPack | null): Expr => {
-  const id = id0(p, t);
-  if (id === 'neutral') return 'neutral';
-  return pack ? emotionOfId(pack, id) : isSlot(id) ? id : (p?.expr ?? 'neutral');
-};
 const mix = (hex: string, to: string, k: number) => {
   const a = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const b = [1, 3, 5].map((i) => parseInt(to.slice(i, i + 2), 16));
   return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join('');
 };
 const seedOf = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 5);
-
-/** the lid line of one eye for an expression; `side` -1 = left eye (outer end left), +1 = right */
-function lidPath(expr: Expr, cx: number, cy: number, side: -1 | 1, closed: boolean): string {
-  const w = 22;
-  if (closed) return `M${cx - w} ${cy + 1} Q${cx} ${cy + 9} ${cx + w} ${cy + 1}`;
-  switch (expr) {
-    case 'laugh':
-    case 'happy': return `M${cx - w} ${cy + 6} Q${cx} ${cy - 13} ${cx + w} ${cy + 6}`;
-    case 'shy': return `M${cx - w} ${cy + 1} Q${cx} ${cy + 9} ${cx + w} ${cy + 1}`;
-    case 'sad': return `M${cx - w} ${cy - 3 + (side === -1 ? 5 : -2)} Q${cx} ${cy - 3} ${cx + w} ${cy - 3 + (side === -1 ? -2 : 5)}`;
-    case 'angry': return `M${cx - w} ${cy - 3 + (side === -1 ? -6 : 5)} L${cx + w} ${cy - 3 + (side === -1 ? 5 : -6)}`;
-    default: return `M${cx - w} ${cy} L${cx + w} ${cy}`;
-  }
-}
-/** how much of the eye the lid patch covers by expression: 1 = all (closed arcs), 0.5 = the upper half, 0 = none */
-const COVER: Record<Expr, number> = { neutral: 0, surprised: 0, thinking: 0, happy: 1, laugh: 1, shy: 1, sad: 0.5, angry: 0.5 };
 
 export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, stickers: given = null, flap = 'none', flapMs = FLAP_DWELL_MS, skipMotion = 0, onMotion }: FlatFigureProps) {
   const stickers = usablePack(given) ? given : null;
@@ -103,7 +82,7 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
 
   useEffect(() => {
     const seed = seedOf(id);
-    const st = { lastBase: null as string | null, lastOpen: false, flapSwap: -1e9, motionId: '', motionT0: 0, motionSkip: skipRef.current, motionLive: false, sheet: null as HTMLImageElement | null, sheetUrl: '', lastWant: null as string | null, swapAt: -1e9, blinkAt: nextBlink(0, seed), blinkEnd: -1, cam: 1, last: performance.now() / 1000, lastDraw: 0, memo: {} as Record<string, string> };
+    const st = { lastBase: null as string | null, lastOpen: false, flapSwap: -1e9, motionId: '', motionT0: 0, motionSkip: skipRef.current, motionLive: false, sheet: null as HTMLImageElement | null, sheetUrl: '', lastWant: null as string | null, swapAt: -1e9, cam: 1, last: performance.now() / 1000, lastDraw: 0, memo: {} as Record<string, string> };
     const set = (name: string, attr: string, v: string) => {
       const key = `${name}.${attr}`;
       if (st.memo[key] === v) return;
@@ -178,19 +157,6 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
       const target = p && !calm ? camTarget(p.cam.push, p.cam.slow, t, p.seconds) : 1;
       st.cam += (target - st.cam) * (1 - Math.exp(-dt * (target > st.cam ? 7 : 2.6)));
       css('cam', 'transform', `scale(${st.cam.toFixed(4)})`);
-      // face: expression holds through the words and a moment after
-      const expr: Expr = expr0(p, t, stickers);
-      if (now >= st.blinkAt && st.blinkEnd < 0) st.blinkEnd = now + BLINK_S;
-      const blinking = st.blinkEnd > 0 && now < st.blinkEnd;
-      if (st.blinkEnd > 0 && now >= st.blinkEnd) (st.blinkEnd = -1), (st.blinkAt = nextBlink(now, seed));
-      const closed = blinking && COVER[expr] === 0;
-      const cover = closed ? 1 : COVER[expr];
-      for (const [name, cx, cy, side] of [['L', lx, ly, -1], ['R', rx, ry, 1]] as const) {
-        set(`lid${name}`, 'opacity', String(cover > 0 ? 1 : 0));
-        set(`lidp${name}`, 'd', lidPath(expr, cx, cy, side, closed));
-        set(`patch${name}`, 'ry', String(cover >= 1 ? EYE_R.y : EYE_R.y * 0.62));
-        set(`patch${name}`, 'cy', String(cover >= 1 ? cy : cy - EYE_R.y * 0.38));
-      }
       // mouth (the vector overlay follows the lip track; closed = the painted smile shows through)
       if (mouth && !stickers) {
         const open = m.open;
@@ -246,13 +212,6 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
                 <stop offset="1" stopColor={fb.mskin} stopOpacity="0" />
               </radialGradient>
             </defs>
-            {/* lids: the skin over the eye (feathered edge), then the lid line */}
-            {([['L', lx, ly], ['R', rx, ry]] as const).map(([n, cx, cy]) => (
-              <g key={n} ref={r(`lid${n}`) as never} opacity="0">
-                <ellipse ref={r(`patch${n}`) as never} cx={cx} cy={cy} rx={EYE_R.x} ry={EYE_R.y} fill={`url(#${skinGrad})`} />
-                <path ref={r(`lidp${n}`) as never} d={lidPath('neutral', cx, cy, n === 'L' ? -1 : 1, false)} fill="none" stroke={INK} strokeWidth="3.6" strokeLinecap="round" />
-              </g>
-            ))}
             {has('blush') && [[lx - 6, ly + 36], [rx + 6, ry + 36]].map(([x, y], i) => <ellipse key={i} cx={x} cy={y} rx="22" ry="11" fill="#f08a8a" opacity="0.45" />)}
             {mouth && !stickers && (
               <g>

@@ -311,3 +311,7 @@ export function padCamOffset(k: number, pitch0: number, dist: number): { x: numb
 }
 /** the focus point at the full pad view (a little behind the shell along its axis so it sits low enough to leave the hologram row room) */
 export const padFocus = () => { const f = padFront(); return { x: PAD.x - f.x * CAM_FOR_PAD.focusBack, z: PAD.z - f.z * CAM_FOR_PAD.focusBack }; };
+
+/** the people hologram look: the default 'tint' (monochrome violet-blue, scanline bands) or `?holo=color` (flat colour cut-outs with a brush outline) */
+export type HoloStyle = 'tint' | 'color';
+export const holoFrom = (v: string | null | undefined): HoloStyle => (v === 'color' ? 'color' : 'tint');
