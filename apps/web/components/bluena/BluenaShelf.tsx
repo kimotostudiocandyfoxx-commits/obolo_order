@@ -1,16 +1,18 @@
 'use client';
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { mockCollection, collageOf, createFolder, renameFolder, deleteFolder, pushUndo, undoLeft, UNDO_MS, usageOf, meterText, planDeleteVersion, planKeepOnly, planDeleteBundle, GB, bottomUp, PLANET_ROW, type BrowseFolder, type BrowseItem, type CollectionSource, type Undo } from '@/lib/moon3d/collectionModel';
+import { mockCollection, collageOf, createFolder, renameFolder, deleteFolder, pushUndo, undoLeft, UNDO_MS, usageOf, planDeleteVersion, planKeepOnly, planDeleteBundle, GB, bottomUp, PLANET_ROW, type BrowseFolder, type BrowseItem, type CollectionSource, type Undo } from '@/lib/moon3d/collectionModel';
 import type { CardItem } from '@/lib/moonchat/workCard';
 import {
   BADGE, MARKS, REF_R, SHELF_COLORS as C, SHELF_FONT, labelText, placeholderOf, planetBase, ringSeed, ringStrokes, sheetFraction, thumbSize, SHEET,
 } from '@/lib/bluena/shelfStyle';
 import {
   planetChips, toggleChip, withChip, marksOf,
-  countLabel, menuActions, sortBySize, confirmText, sizeLabel, moveTargets, pruneSelection, reasonText, runEdit, selectedCards, shelfRows, showsOpenChip, tapAction, toggle, SHELF_MAX,
+  countLabel, menuActions, sortBySize, confirmText, moveTargets, pruneSelection, reasonText, runEdit, selectedCards, shelfRows, showsOpenChip, tapAction, toggle, SHELF_MAX,
   type EditOp, type MenuAction, type Confirm, type ShelfMode, type ShelfOpen,
 } from '@/lib/bluena/shelfModel';
+import { BagMeter } from './BagMeter';
+import { afterLine, bagLine, bagVariantFrom, cardText, detailLine, dotsOf, graceLine, overLine, type BagVariant } from '@/lib/bluena/bag';
 import { OpenedView, type Opened } from '@/components/moon3d/DomeBrowseOverlay';
 import { BluenaIcon } from '@/components/moonchat/BluenaButton';
 
@@ -131,15 +133,18 @@ export type ShelfProps = {
   reduced?: boolean;
   /** lab: start in edit mode / with this bundle open */
   initialEdit?: boolean; initialOpen?: ShelfOpen;
-  /** the storage the user pays for (bytes); default 5 GB, or 2 GB with ?quota=over (the over-quota demo) */
+  /** the size of the bag the user pays for (bytes); default 5 GB; lab: ?paid=<GB>, or ?quota=over = 2 GB (the over-quota demo) */
   paidBytes?: number;
 };
 
 export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, open = true, position = 'absolute', initialSel, reduced = false, initialEdit = false, initialOpen = null, paidBytes }: ShelfProps) {
   const [lib, setLib] = useState<CollectionSource>(() => source ?? mockCollection(5, undefined, true));
-  const [quotaOver, setQuotaOver] = useState(false);
-  useEffect(() => { setQuotaOver(new URLSearchParams(window.location.search).get('quota') === 'over'); }, []);
-  const paid = paidBytes ?? (quotaOver ? 2 * GB : 5 * GB);
+  // lab flags: ?quota=over, ?paid=<GB>, ?bag=1|2|3 (the bag drawing; 2 is the recommended default)
+  const [flags, setFlags] = useState<{ over: boolean; paidGb: number; bag: BagVariant }>({ over: false, paidGb: 0, bag: 2 });
+  useEffect(() => { const q = new URLSearchParams(window.location.search); setFlags({ over: q.get('quota') === 'over', paidGb: Number(q.get('paid')) || 0, bag: bagVariantFrom(q.get('bag')) }); }, []);
+  const paid = paidBytes ?? (flags.paidGb > 0 ? flags.paidGb * GB : flags.over ? 2 * GB : 5 * GB);
+  const [bagCard, setBagCard] = useState(false);
+  const [detail, setDetail] = useState(false);
   const usage = useMemo(() => usageOf(lib, paid), [lib, paid]);
   const [bySize, setBySize] = useState(false);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
@@ -256,14 +261,15 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
           </div>
 
           {usage.usedBytes > 0 && (
-            <div data-meter data-over={usage.over ? 1 : 0} style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px 6px', fontSize: 12 }}>
-              <span aria-hidden style={{ position: 'relative', width: 88, height: 8, borderRadius: 4, background: `${CREAM}2e`, overflow: 'hidden', flex: 'none' }}>
-                <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(1, usage.ratio) * 100}%`, borderRadius: 4, background: usage.over ? GOLD : LAV }} />
-              </span>
-              <span data-meter-text style={{ opacity: 0.9 }}>{meterText(usage)}</span>
-              {usage.over && !edit && <span data-over-note style={{ color: GOLD, flex: 1, minWidth: 0 }}>いっぱいだよ。ふるい版を せいりしよう</span>}
-              {edit && <button data-sort-size aria-pressed={bySize} onClick={() => setBySize((v) => !v)} style={pill({ minHeight: 28, fontSize: 12, padding: '0 12px', marginLeft: 'auto', background: bySize ? LAV : C.tab, color: bySize ? '#fff' : INK })}>おおきい順</button>}
-              {usage.over && edit && <span data-over-note style={{ color: GOLD, fontSize: 11 }}>{keepPick ? 'のこす版を タップ' : ''}</span>}
+            <div data-meter data-over={usage.over ? 1 : 0} style={{ flex: 'none', padding: '0 16px 4px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <button data-bag-open aria-label="ふくろ" onClick={() => { setBagCard(true); setDetail(false); }} style={{ display: 'flex', alignItems: 'center', gap: 8, border: 'none', background: 'none', padding: '2px 8px 2px 0', color: CREAM, fontFamily: SHELF_FONT, fontSize: 14, cursor: 'pointer', minHeight: 44, touchAction: 'manipulation' }}>
+                  <BagMeter variant={flags.bag} fill={usage.ratio} over={usage.over} reduced={reduced} size={42} />
+                  <span data-meter-text>{bagLine(usage)}</span>
+                </button>
+                {edit && <button data-sort-size aria-pressed={bySize} onClick={() => setBySize((v) => !v)} style={pill({ minHeight: 30, fontSize: 12, padding: '0 12px', marginLeft: 'auto', background: bySize ? LAV : C.tab, color: bySize ? '#fff' : INK })}>おおきい順</button>}
+              </div>
+              {usage.over && <div data-over-note style={{ color: GOLD, fontSize: 12, lineHeight: 1.5, paddingBottom: 2 }}>{overLine(usage)}<br />{graceLine()}</div>}
             </div>
           )}
 
@@ -298,7 +304,7 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
                         <button data-pick={b.id} aria-label={b.title} aria-pressed={mode === 'send' ? on : undefined} onClick={() => tapItem(r, b)} onPointerDown={lpStart} onPointerMove={lpMove} onPointerUp={lpEnd} onPointerCancel={lpEnd} onPointerLeave={lpEnd} onContextMenu={(e) => e.preventDefault()} style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', display: 'block', touchAction: 'pan-x pan-y', WebkitTouchCallout: 'none', userSelect: 'none', WebkitTapHighlightColor: 'transparent' }}>
                           <ShelfThumb item={b} size={size} selected={mode === 'send' && on} editing={edit} />
                         </button>
-                        {edit && sizeLabel(b) && <span data-size style={{ display: 'block', textAlign: 'center', fontSize: 11, opacity: 0.8, marginTop: -2 }}>{sizeLabel(b)}</span>}
+                        {edit && dotsOf(b.bytes ?? 0, paid) > 0 && <span data-dots={dotsOf(b.bytes ?? 0, paid)} aria-hidden style={{ display: 'flex', justifyContent: 'center', gap: 3, marginTop: -1 }}>{Array.from({ length: dotsOf(b.bytes ?? 0, paid) }, (_, i) => <i key={i} style={{ width: 5, height: 5, borderRadius: '50%', background: CREAM, opacity: 0.85, display: 'block' }} />)}</span>}
                         {showsOpenChip(mode, b, edit) && <button data-open-bundle={b.id} aria-label="ひらく" onClick={() => openBundle(r.id, b.id)} style={{ position: 'absolute', left: -6, top: -6, width: 34, height: 34, borderRadius: '50%', border: 'none', background: C.tab, boxShadow: `0 2px 0 ${INK}33`, padding: 0, display: 'grid', placeItems: 'center', cursor: 'pointer' }}><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 5L8 10L13 5" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
                       </span>
                     );
@@ -318,7 +324,7 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
             </div>
           )}
 
-          {toast && <div data-toast style={{ position: 'absolute', left: '50%', top: 8, transform: 'translateX(-50%)', zIndex: 5, background: C.tab, color: INK, fontSize: 14, padding: '8px 16px', borderRadius: 18, boxShadow: `0 3px 0 ${INK}33`, whiteSpace: 'nowrap' }}>{toast}</div>}
+          {toast && <div data-toast style={{ position: 'absolute', left: '50%', top: 8, transform: 'translateX(-50%)', zIndex: 9, background: C.tab, color: INK, fontSize: 14, padding: '8px 16px', borderRadius: 18, boxShadow: `0 3px 0 ${INK}33`, whiteSpace: 'nowrap' }}>{toast}</div>}
 
           {menu && menuItem && menuRow && (
             <div data-shelf-menu onClick={() => setMenu(null)} style={{ position: 'absolute', inset: 0, zIndex: 4, background: 'rgba(14,16,50,0.55)', display: 'flex', alignItems: 'flex-end' }}>
@@ -367,10 +373,38 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
             </div>
           )}
 
+          {bagCard && (
+            <div data-bag-card onClick={() => setBagCard(false)} style={{ position: 'absolute', inset: 0, zIndex: 8, background: 'rgba(14,16,50,0.62)', display: 'flex', alignItems: 'flex-end' }}>
+              <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', background: C.tab, color: INK, borderRadius: '18px 18px 0 0', padding: '16px 16px max(16px, env(safe-area-inset-bottom))', boxSizing: 'border-box', display: 'grid', gap: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <div style={{ background: SHEET_BG, borderRadius: 18, padding: 8, flex: 'none' }}><BagMeter variant={flags.bag} fill={usage.ratio} over={usage.over} reduced={reduced} size={76} /></div>
+                  <div style={{ display: 'grid', gap: 6 }}>
+                    <b style={{ fontSize: 17 }}>{bagLine(usage)}</b>
+                    <span data-bag-card-text style={{ fontSize: 14, lineHeight: 1.5 }}>{cardText(usage)}</span>
+                  </div>
+                </div>
+                {usage.over && <span style={{ fontSize: 13, color: '#9a5a14', lineHeight: 1.5 }}>{overLine(usage)}<br />{graceLine()}</span>}
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <button data-bag-bigger onClick={() => setToast('マナで おおきく できます（あとで）')} style={pill({ minHeight: 48, background: LAV, color: '#fff' })}>おおきくする</button>
+                  <button data-bag-detail aria-pressed={detail} onClick={() => setDetail((v) => !v)} style={pill({ minHeight: 40, background: `${INK}14`, boxShadow: 'none' })}>くわしく</button>
+                  <button data-bag-close onClick={() => setBagCard(false)} style={pill({ minHeight: 40, marginLeft: 'auto', background: `${INK}14`, boxShadow: 'none' })}>とじる</button>
+                </div>
+                <span style={{ fontSize: 12, opacity: 0.7 }}>マナで もっと おおきい ふくろに できます（まだ つかえません）</span>
+                {detail && <span data-bag-detail-text style={{ fontSize: 13 }}>{detailLine(usage)}</span>}
+              </div>
+            </div>
+          )}
+
           {confirm && (
             <div data-confirm onClick={() => setConfirm(null)} style={{ position: 'absolute', inset: 0, zIndex: 7, background: 'rgba(14,16,50,0.62)', display: 'flex', alignItems: 'flex-end' }}>
               <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', background: C.tab, color: INK, borderRadius: '18px 18px 0 0', padding: '16px 16px max(16px, env(safe-area-inset-bottom))', boxSizing: 'border-box', display: 'grid', gap: 14 }}>
-                <b data-confirm-text style={{ fontSize: 16, lineHeight: 1.5 }}>{confirmText(confirm)}</b>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <div style={{ background: SHEET_BG, borderRadius: 16, padding: 6, flex: 'none' }}><BagMeter variant={flags.bag} fill={Math.max(0, usage.usedBytes - confirm.plan.bytes) / paid} freed={confirm.plan.bytes / paid} over={false} reduced size={64} /></div>
+                  <div style={{ display: 'grid', gap: 6 }}>
+                    <b data-confirm-text style={{ fontSize: 16, lineHeight: 1.5 }}>{confirmText(confirm)}</b>
+                    <span data-confirm-bag style={{ fontSize: 14 }}>{afterLine(usage.usedBytes, confirm.plan.bytes, paid)}</span>
+                  </div>
+                </div>
                 <span style={{ fontSize: 12, opacity: 0.7 }}>けしたら もとに もどせないよ（5びょうだけ もどせる）</span>
                 <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
                   <button data-confirm-cancel onClick={() => setConfirm(null)} style={pill({ minHeight: 48, minWidth: 96, justifyContent: 'center', background: `${INK}18`, boxShadow: 'none' })}>やめる</button>

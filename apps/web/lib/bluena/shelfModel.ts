@@ -1,5 +1,5 @@
 import {
-  collageOf, viewOf, placeEntry, removeFromFolder, unbundle, dissolveBundle, makeBundle, keepOnly, deleteVersion, deleteVersionBundle, pinCover, fmtBytes, sizeOf,
+  collageOf, viewOf, placeEntry, removeFromFolder, unbundle, dissolveBundle, makeBundle, keepOnly, deleteVersion, deleteVersionBundle, pinCover, sizeOf,
   type Plan, PLANET_ROW,
   type BrowseFolder, type BrowseItem, type CollectionSource, type Res,
 } from '@/lib/moon3d/collectionModel';
@@ -106,15 +106,12 @@ export const reasonText = (r?: string) => (r && REASON_TEXT[r]) || 'できなか
 /** the rows with the biggest first inside each row (edit mode 'おおきい順'; display only, nothing is ranked or stored) */
 export const sortBySize = (rows: readonly BrowseFolder[]): BrowseFolder[] => rows.map((r) => ({ ...r, items: r.items.slice().sort((a, b) => (b.bytes ?? 0) - (a.bytes ?? 0)) }));
 export type Confirm = { act: 'keepOnly' | 'deleteVersion' | 'deleteBundle'; bundle: string; key: string; plan: Plan };
-/** the sentence of the delete confirmation: how many versions and how many MB / GB will go */
+/** the sentence of the delete confirmation: how many versions go (no MB / GB; the bag shows the size, see bag.ts) */
 export function confirmText(c: Confirm): string {
-  const sz = fmtBytes(c.plan.bytes);
-  if (c.act === 'keepOnly') return `この版だけ のこして、ほかの ${c.plan.count}こ（${sz}）を けします`;
-  if (c.act === 'deleteVersion') return `この版（${sz}）を けします`;
-  return `${c.plan.count}この版 ぜんぶ（${sz}）を けします`;
+  if (c.act === 'keepOnly') return `この版だけ のこして、ほかの ${c.plan.count}こ を けします`;
+  if (c.act === 'deleteVersion') return 'この版を けします';
+  return `${c.plan.count}この版 ぜんぶ を けします`;
 }
-/** the tiny size text under an item in edit mode ('' when it has none) */
-export const sizeLabel = (b: BrowseItem): string => (b.bytes ? fmtBytes(b.bytes) : '');
 export { sizeOf };
 
 // ---- planet chips (the fixed 'from the planets' row): small round planet icons above the row; tap = filter, tap again = clear ----

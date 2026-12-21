@@ -128,7 +128,7 @@ describe('version bundles and storage', () => {
   });
 });
 
-import { confirmText, sizeLabel, sortBySize } from './shelfModel';
+import { confirmText, sortBySize } from './shelfModel';
 import { planDeleteBundle, planDeleteVersion } from '@/lib/moon3d/collectionModel';
 describe('version bundle menu and confirm text', () => {
   const lib = mockCollection(5, undefined, true);
@@ -139,14 +139,8 @@ describe('version bundle menu and confirm text', () => {
     const m = shelfRows(lib, { folder: 'bati-made', bundle: vb.id }).find((r) => r.id === 'bati-made')!.items[0];
     expect(menuActions(lib, own, m, true)).toEqual(['move', 'keepOnly', 'pinCover', 'deleteVersion']);
   });
-  it('confirm sentences name the count and the size', () => {
-    expect(confirmText({ act: 'keepOnly', bundle: 'vb-t-cat', key: 't-cat-3', plan: planKeepOnly(lib, 'vb-t-cat', 't-cat-3') })).toBe('この版だけ のこして、ほかの 3こ（760 MB）を けします');
-    expect(confirmText({ act: 'deleteVersion', bundle: 'vb-t-cat', key: 't-cat-1', plan: planDeleteVersion(lib, 't-cat-1') })).toBe('この版（220 MB）を けします');
-    expect(confirmText({ act: 'deleteBundle', bundle: 'vb-t-song', key: 'vb-t-song', plan: planDeleteBundle(lib, 'vb-t-song') })).toBe('4この版 ぜんぶ（400 MB）を けします');
-  });
   it('size labels and the biggest-first sort (display only)', () => {
-    expect(sizeLabel(vb)).toMatch(/MB|GB/);
-    const sorted = sortBySize(rows).find((r) => r.id === 'bati-made')!.items.map((i) => i.bytes ?? 0);
+        const sorted = sortBySize(rows).find((r) => r.id === 'bati-made')!.items.map((i) => i.bytes ?? 0);
     expect(sorted).toEqual(sorted.slice().sort((a, b) => b - a));
     expect(sorted[0]).toBe(1070 * MB);
   });

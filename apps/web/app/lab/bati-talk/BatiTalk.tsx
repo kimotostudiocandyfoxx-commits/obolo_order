@@ -5,6 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import { renderPlan } from '@/lib/moonchat/adapter';
 import { parseSky, skyBackground } from '@/lib/moonchat/sky';
 import { FONT, TYPE_CSS, TypeLine } from '@/components/moonchat/TypeLine';
+import { overLine } from '@/lib/bluena/bag';
+import { GB, mockCollection, usageOf } from '@/lib/moon3d/collectionModel';
 import { BluenaIcon } from '@/components/moonchat/BluenaButton';
 import { VoiceSheet } from '@/components/moonchat/VoiceSheet';
 import { BATI_VOICE_ID, browserVoiceQueue, cleanForSpeech, readTune, readVoiceOn, saveTune, saveVoiceOn, type VoiceOverrides, type VoiceQueue } from '@/lib/moonchat/voice';
@@ -102,7 +104,7 @@ function PriceCard({ it, base, onDecide }: { it: Extract<Item, { kind: 'price' }
   );
 }
 /** the lab's re-make hook (set by BatiTalk each render): the latest version number and the canned 'もういっかい つくる' */
-const RK = { ver: 1, start: 1, remake: () => {} };
+const RK = { ver: 1, start: 1, remake: () => {}, blocked: '' };
 function ResultCard({ it, base, onOpen }: { it: Extract<Item, { kind: 'result' }>; base: number; onOpen: (c: CardItem) => void }) {
   const s = Math.round(Math.max(72, base * 3.2));
   return (
@@ -111,7 +113,7 @@ function ResultCard({ it, base, onOpen }: { it: Extract<Item, { kind: 'result' }
         {it.pic ? <Round item={{ id: 'r', title: it.title, kind: 'art', imageUrl: it.pic }} size={s} mark={false} /> : <CatPic size={s} />}
         <span data-result-ver={it.ver ?? RK.start} style={{ position: 'absolute', left: -4, bottom: -2, minWidth: 34, height: 24, padding: '0 8px', boxSizing: 'border-box', borderRadius: 10, background: CREAM, color: '#5a4a7a', border: '2px solid #78624699', fontFamily: FONT, fontWeight: 800, fontSize: 14, display: 'grid', placeItems: 'center', transform: 'rotate(-4deg)' }}>V{it.ver ?? RK.start}</span>
       </span>
-      <span style={{ display: 'grid', gap: 2 }}><b style={{ fontSize: Math.max(18, base * 0.8), WebkitTextStroke: `${base * 0.16}px ${NIGHT}`, paintOrder: 'stroke fill' }}>できたよ！</b><span style={{ fontSize: Math.max(13, base * 0.55), WebkitTextStroke: `${Math.max(3, base * 0.14)}px ${NIGHT}`, paintOrder: 'stroke fill', }}>{it.title}</span>{(it.ver ?? RK.start) === RK.ver && <span role="button" data-remake onClick={(e) => { e.stopPropagation(); RK.remake(); }} style={{ marginTop: 6, justifySelf: 'start', minHeight: 44, padding: '0 16px', borderRadius: 999, border: `2px solid ${CREAM}`, background: '#1d1633ee', color: CREAM, fontFamily: FONT, fontSize: 15, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', whiteSpace: 'nowrap' }}>もういっかい つくる</span>}</span>
+      <span style={{ display: 'grid', gap: 2 }}><b style={{ fontSize: Math.max(18, base * 0.8), WebkitTextStroke: `${base * 0.16}px ${NIGHT}`, paintOrder: 'stroke fill' }}>できたよ！</b><span style={{ fontSize: Math.max(13, base * 0.55), WebkitTextStroke: `${Math.max(3, base * 0.14)}px ${NIGHT}`, paintOrder: 'stroke fill', }}>{it.title}</span>{(it.ver ?? RK.start) === RK.ver && RK.blocked && <span data-blocked style={{ marginTop: 6, maxWidth: 260, fontSize: 13, lineHeight: 1.5, color: '#ffd67a', WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>{RK.blocked}</span>}{(it.ver ?? RK.start) === RK.ver && !RK.blocked && <span role="button" data-remake onClick={(e) => { e.stopPropagation(); RK.remake(); }} style={{ marginTop: 6, justifySelf: 'start', minHeight: 44, padding: '0 16px', borderRadius: 999, border: `2px solid ${CREAM}`, background: '#1d1633ee', color: CREAM, fontFamily: FONT, fontSize: 15, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', whiteSpace: 'nowrap' }}>もういっかい つくる</span>}</span>
     </button>
   );
 }
@@ -346,6 +348,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
     add({ kind: 'bati', text: 'もういっかい つくるね。まってて。' });
     later(() => { add({ kind: 'result', title: 'つきよのねこ', ver: nv }); setPulse((n) => n + 1); }, 1500);
   }, [ver, add, later]);
+  RK.blocked = q.get('quota') === 'over' ? overLine(usageOf(mockCollection(5), 2 * GB)) : ''; // over the bag: making is blocked with the same words as the shelf
   RK.ver = ver; RK.remake = remake; if (RK.start !== Math.max(1, Number(q.get('ver') ?? 1) || 1)) RK.start = Math.max(1, Number(q.get('ver') ?? 1) || 1);
   const [stub, setStub] = useState(false);
   const [talking, setTalking] = useState(false);

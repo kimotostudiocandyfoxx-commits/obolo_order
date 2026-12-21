@@ -24,6 +24,20 @@ Read with `CORE-DESIGN.md` (§1 `collects`, `folders`; §2 API; §7 delete user)
 
 Bluena (the dome browser AND the compact sheet, in the plaza, in chats, seated) **starts at the BOTTOM and lists upward**, like a chat. From the bottom: (1) **「バティと つくった もの」** (fixed, automatic: the version bundles of Bati creation threads, newest first; see VERSION-BUNDLES.md), (2) **「わくせいで あつめた もの」** (fixed, automatic: everything from the planets, own or collected, newest first; a tiny planet mark and a tiny 'mine' star on each thumbnail, plus small planet chips above the row to filter: tap = filter, tap again = clear), (3...) the user's own rows going UP in the user's order; a new row lands right above the fixed rows. The two fixed rows replace the old smart rows (木星のえ / 水星のきょく / じぶんの作品): their rules are by ORIGIN (`rule.origin = 'bati'` = the work has a creation thread, `'planet'` = it has none). They cannot be renamed, deleted or reordered; their items can be copied into user rows and bundles (an item may live in several rows; removing a reference never deletes a work). Lab: `BATI_ROW` / `PLANET_ROW` in `collectionModel.ts`; stored bottom first (`folders[0]` = the bottom row), the sheet and the dome show `bottomUp(rows)`.
 
+## 0a. Bag (ふくろ) metaphor (owner-approved 2026-12-21)
+
+Storage is shown as a fluffy hand-painted **bag** (same soft pink-cream cloud family as Bluena's cloud) that fills from the bottom as the user's own works use more of what they pay for. Vocabulary (UI, plain Japanese):
+
+| word | meaning |
+|---|---|
+| ふくろ | the user's storage (never 'ストレージ', never MB/GB in the main UI) |
+| わり (割) | tenths of the bag: `7わり`; under 1 割 = `ほんの すこし`; empty = `からっぽ` |
+| いっぱい | 10 割 (from 9.5 on) or over: the bag bulges, the knot is pulled tight |
+| おおきくする | buy a bigger bag with mana (stub, later) |
+| くわしく | the only place that shows MB / GB (inside the bag card) |
+
+Three drawings are in the lab (`?bag=1|2|3`: 1 round cloud pouch with a knotted ribbon, 2 drawstring cloud sack, 3 plump cloth bundle with a crescent patch); recommended and default: **2**, because the drawstring pulled tight reads instantly as "full" and the wide body shows the fill level at 36 px. Code: `components/bluena/BagMeter.tsx`, `lib/bluena/bag.ts`. Details: VERSION-BUNDLES.md.
+
 ## 1. Concepts
 
 | Term | Meaning |
