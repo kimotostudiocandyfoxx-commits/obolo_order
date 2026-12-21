@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GAIT, HIP_Y, LEG_A0, ampForStride, bootAt, cadenceFor, gaitFor, legAngle, legWave, slideAt, strideFig } from './gait';
+import { GAIT, HIP_Y, LEG_A0, LEG_A1, SLIP_K, ampForStride, bootAt, cadenceFor, gaitFor, legAngle, legWave, slideAt, strideFig } from './gait';
 import { WALK } from './moonWalk';
 import { RUN_HZ, WALK_HZ, RUN_SPEED_J, WALK_SPEED_J, figScaleJ, HERO_REF_H_J } from '@/lib/moon3d/steer';
 import { WANDER, wanderSpeedJ } from '@/lib/moon3d/wander';
@@ -29,9 +29,13 @@ describe('gait: stride, cadence, no foot sliding', () => {
     for (const vJ of speeds) {
       const run = Math.min(1, Math.max(0, (vJ - WALK_SPEED_J) / (RUN_SPEED_J - WALK_SPEED_J)));
       const r = slideAt(vJ / SJ, run);
-      expect(r.rms).toBeLessThan(0.14); expect(Math.abs(r.mean)).toBeLessThan(0.03);
+      expect(r.rms).toBeLessThan(0.16); expect(Math.abs(r.mean)).toBeLessThan(0.09); // the planted boot slips about 6 % on average (SLIP_K) with the wave's own ripple: under 16 % rms
       expect(r.hz).toBeGreaterThan(0.1); expect(r.hz).toBeLessThanOrEqual(GAIT.maxHz);
     }
+  });
+  it('the leg swing stays natural: walk <= 44 deg, run <= 58 deg, cadence no higher than the R137 cadence (1.65 / 2.0)', () => {
+    expect((LEG_A0 * 180) / Math.PI).toBeLessThanOrEqual(44); expect(((LEG_A0 + LEG_A1) * 180) / Math.PI).toBeLessThanOrEqual(58.1);
+    expect(WALK_HZ).toBeLessThanOrEqual(1.65); expect(RUN_HZ).toBeLessThanOrEqual(2.0);
   });
   it('the design speeds: walk and run cadences are the two knobs in steer.ts at full amplitude; the cadence is the same for any hero size', () => {
     const SJ = figScaleJ(HERO_REF_H_J);
@@ -43,7 +47,7 @@ describe('gait: stride, cadence, no foot sliding', () => {
     const g = gaitFor(v, 0);
     expect(WANDER.speedFrac).toBe(0.3);
     expect(g.hz).toBeGreaterThanOrEqual(GAIT.minHz - 1e-9); expect(g.amp).toBeLessThan(0.6); expect(g.amp).toBeGreaterThanOrEqual(GAIT.ampFloor);
-    expect(strideFig(g.amp, 0) * g.hz).toBeCloseTo(v, 3); // the ground covered per second is the speed
+    expect(strideFig(g.amp, 0) * SLIP_K * g.hz).toBeCloseTo(v, 3); // the ground covered per second is the speed
     expect(cadenceFor(v, g.amp, 0)).toBeCloseTo(g.hz, 3);
   });
   it('the cadence follows the ground speed continuously (no jump through the walk -> run blend)', () => {

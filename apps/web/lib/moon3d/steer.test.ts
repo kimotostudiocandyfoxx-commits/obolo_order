@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HERO_H, SPEED } from './feel';
 import { scaleFor } from './scale';
 import { WALK } from '@/lib/trip3d/moonWalk';
-import { strideFig } from '@/lib/trip3d/gait';
+import { SLIP_K, strideFig } from '@/lib/trip3d/gait';
 import { BODY_H_FIG, HERO_REF_H_J, RUN_SPEED_J, STEER, WALK_FRAC, WALK_HZ, WALK_SPEED_J, runSpeedJ, cycleRate, runLean, runTarget, speedAt, stepBlend, walkAmt, walkSpeedJ } from './steer';
 
 describe('walk / run steering', () => {
@@ -12,10 +12,10 @@ describe('walk / run steering', () => {
     const m = runTarget((STEER.walkEnd + STEER.runFull) / 2); expect(m).toBeGreaterThan(0.3); expect(m).toBeLessThan(0.7);
     let prev = 0; for (let l = 0; l < 200; l += 5) { const v = runTarget(l); expect(v).toBeGreaterThanOrEqual(prev); prev = v; }
   });
-  it('speeds come from the body: cadence x stride x figure scale (walk 4.3, run 6.7 units/s for the default hero), the run is slower than Jupiter\'s 7.5', () => {
-    expect(WALK_SPEED_J).toBeCloseTo(WALK_HZ * strideFig(1, 0) * (HERO_REF_H_J / BODY_H_FIG), 9);
-    expect(WALK_SPEED_J).toBeGreaterThan(4.1); expect(WALK_SPEED_J).toBeLessThan(4.6);
-    expect(RUN_SPEED_J).toBeGreaterThan(6.4); expect(RUN_SPEED_J).toBeLessThan(7.0); expect(RUN_SPEED_J).toBeLessThan(SPEED);
+  it('speeds come from the body: cadence x stride x figure scale (walk 5.0, run 7.7 units/s for the default hero)', () => {
+    expect(WALK_SPEED_J).toBeCloseTo(WALK_HZ * strideFig(1, 0) * SLIP_K * (HERO_REF_H_J / BODY_H_FIG), 9);
+    expect(WALK_SPEED_J).toBeGreaterThan(4.8); expect(WALK_SPEED_J).toBeLessThan(5.2);
+    expect(RUN_SPEED_J).toBeGreaterThan(7.5); expect(RUN_SPEED_J).toBeLessThan(8.0);
     expect(runSpeedJ()).toBe(RUN_SPEED_J); expect(runSpeedJ(HERO_REF_H_J)).toBe(RUN_SPEED_J); expect(walkSpeedJ(HERO_REF_H_J)).toBe(WALK_SPEED_J);
     expect(speedAt(1, h)).toBeCloseTo(runSpeedJ(h), 9); expect(speedAt(0, h)).toBeCloseTo(walkSpeedJ(h), 9);
     expect(walkSpeedJ(h) / h).toBeCloseTo(WALK_FRAC * (SPEED / HERO_H), 9);
