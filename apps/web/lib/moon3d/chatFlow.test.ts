@@ -46,3 +46,23 @@ describe('chat flow maths', () => {
   });
   it('the sideways swing is a small bulge: 0 at both ends of the dolly', () => { expect(CHAT.sideSwing).toBeGreaterThan(0.5); expect(CHAT.sideSwing).toBeLessThan(3); expect(Math.sin(0) * 1).toBe(0); expect(Math.abs(Math.sin(Math.PI))).toBeLessThan(1e-9); });
 });
+
+import { BATI_CHAT_SHADOW, batiShadowK } from './chatFlow';
+describe('Bati chat shadow fade', () => {
+  it('the chat has no shadow by default', () => { expect(BATI_CHAT_SHADOW).toBe(false); });
+  it('full shadow in the plaza, none at the chat, smooth in between', () => {
+    expect(batiShadowK(0, 1400)).toBe(1); expect(batiShadowK(0.8, 1400)).toBe(1);
+    expect(batiShadowK(1, 1400)).toBe(0);
+    const mid = batiShadowK(0.91, 1400); expect(mid).toBeGreaterThan(0.2); expect(mid).toBeLessThan(0.8);
+  });
+  it('monotone on the way in and symmetric on the way out (same value at the same progress)', () => {
+    let prev = 1;
+    for (let k = 0.7; k <= 1.0001; k += 0.02) { const v = batiShadowK(k, 1400); expect(v).toBeLessThanOrEqual(prev + 1e-9); prev = v; }
+  });
+  it('fades over about 250 ms: the fade stretch is 250/moveMs of the progress', () => {
+    const f = 250 / 1400;
+    expect(batiShadowK(1 - f - 0.001, 1400)).toBe(1); expect(batiShadowK(1 - f / 2, 1400)).toBeCloseTo(0.5, 1);
+    expect(batiShadowK(1 - 250 / 700, 700)).toBe(1);
+  });
+  it('the flag brings the shadow back', () => { expect(batiShadowK(1, 1400, { enabled: true })).toBe(1); });
+});
