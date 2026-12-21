@@ -1,3 +1,4 @@
+import { HUG_P, textMaxHeight, textMaxWidth } from './bubble';
 /**
  * The two-shot friend chat (prototype, `?chatlayout=duo`; `solo` = the current look): the friend on the LEFT turned a little to the right-front, your own figure on the RIGHT
  * turned a little to the left-front, one frame, one shared floor line. SPEAKER-FOCUS CAMERA: whoever speaks gets the camera (a 2D move on the flat scene): the speaker's
@@ -34,8 +35,10 @@ export function duoLayout(o: { w: number; h: number; bottomUi: number; /** px th
   const slot: Record<Who, number> = phone ? { friend: 0.27 * w, me: 0.73 * w } : { friend: 0.3 * w, me: 0.7 * w };
   const bubbleBottom = floorY - figH * peak - 12; // ONE fixed place above the tallest head any camera mode reaches: the bubble never moves vertically (owner: it was hard to read) and never covers a face
   const listTop = 8;
-  const listH = Math.max(0, bubbleBottom - bubbleMaxH - 8 - listTop);
-  return { w, h, phone, floorY, figH, figW, slot, bubbleBottom, bubbleMaxW: Math.round(phone ? w * 0.9 : w * 0.62), bubbleMaxH, listTop, listH };
+  // a tall screen has more room above the fixed base: the bubble may grow upward (long lines get a bigger font) while about 68 px stay for the history plates
+  const maxH = phone ? Math.max(bubbleMaxH, Math.min(260, Math.floor(bubbleBottom - listTop - 60))) : bubbleMaxH;
+  const listH = Math.max(0, bubbleBottom - maxH - 8 - listTop);
+  return { w, h, phone, floorY, figH, figW, slot, bubbleBottom, bubbleMaxW: Math.round(phone ? w * 0.9 : w * 0.62), bubbleMaxH: maxH, listTop, listH };
 }
 /** where a figure stands now: its centre x and scale (about its feet) for the camera focus */
 export function figurePose(g: DuoGeo, who: Who, focus: DuoFocus): { cx: number; s: number } {
@@ -124,3 +127,41 @@ export function screenBox(g: DuoGeo, who: Who, p: DuoPoses): { cx: number; half:
 }
 export const poseCss = (who: Who, p: Pose): string => `translateX(${p.shift.toFixed(1)}px) scale(${p.s}) perspective(700px) rotateY(${who === 'friend' ? FOCUS.turnDeg : -FOCUS.turnDeg}deg)`;
 export const camCss = (c: { c: number; dx: number }): string => `translateX(${c.dx.toFixed(1)}px) scale(${c.c})`;
+
+/**
+ * The BACKDROP follows the camera (owner: the push-in must move the scenery too). The same push and pan as the figures' camera, with parallax:
+ * the far scenery moves PARALLAX of the way (scale 1 + (c-1) * PARALLAX, pan dx * PARALLAX). The pan is clamped so the picture never shows an edge
+ * (scaling about (w/2, floorY): the left/right edges stay covered while |dx| <= w * (c-1) / 2). The scale is never below 1.
+ */
+export const BACKDROP = { parallax: 0.6 } as const;
+export function backdropCam(g: DuoGeo, cam: { c: number; dx: number }): { c: number; dx: number } {
+  const c = Math.max(1, 1 + (cam.c - 1) * BACKDROP.parallax);
+  const lim = (g.w * (c - 1)) / 2;
+  return { c, dx: Math.max(-lim, Math.min(lim, cam.dx * BACKDROP.parallax)) };
+}
+export const backdropCss = (g: DuoGeo, cam: { c: number; dx: number }): { transform: string; origin: string } => {
+  const b = backdropCam(g, cam);
+  return { transform: b.c === 1 && b.dx === 0 ? 'none' : `translateX(${b.dx.toFixed(1)}px) scale(${b.c.toFixed(4)})`, origin: `${(g.w / 2).toFixed(1)}px ${g.floorY.toFixed(1)}px` };
+};
+
+/** the smallest font factor for a long line in the fixed bubble (0.6 of 20 px is 12 px); below it the bubble scrolls inside */
+export const FIT_MIN = 0.6;
+
+/**
+ * How a long line fits the fixed bubble: `{ k, pad, lh }` = font factor (FIT_MIN..1), the clear padding round the text and the line height. Estimate: full-width glyphs and one extra
+ * line of slack for the line-breaking rules. Down to 0.8 only the font shrinks; below that the padding and line height tighten as well (tight mode), then the font keeps
+ * shrinking to FIT_MIN. The view starts from this and the bubble's own overflow check (BigBubble onOverflow) corrects it if the real wrap differs.
+ */
+export const TIGHT = { pad: 12, lh: 1.25 } as const;
+export function fitPlan(chars: number, g: Pick<DuoGeo, 'bubbleMaxW' | 'bubbleMaxH'>, base: number, pad: number): { k: number; pad: number; lh: number; fits: boolean } {
+  const tryIt = (k: number, pd: number, lh: number) => {
+    const tw = textMaxWidth(g.bubbleMaxW, { pad: pd, p: HUG_P }), th = textMaxHeight(g.bubbleMaxH, { pad: pd, p: HUG_P });
+    const perLine = Math.max(1, Math.floor(tw / (base * k * 1.04)));
+    const lines = Math.ceil(chars / perLine) + (chars > perLine ? 1 : 0);
+    return lines * base * k * lh <= th;
+  };
+  for (let k = 1; k >= FIT_MIN - 1e-9; k = +(k - 0.02).toFixed(2)) {
+    if (k >= 0.8 ? tryIt(k, pad, 1.35) : tryIt(k, TIGHT.pad, TIGHT.lh)) return k >= 0.8 ? { k, pad, lh: 1.35, fits: true } : { k, pad: TIGHT.pad, lh: TIGHT.lh, fits: true };
+  }
+  return { k: FIT_MIN, pad: TIGHT.pad, lh: TIGHT.lh, fits: false };
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { duoPoses, screenBox, overlapFor, HYBRID, DOLLY, camTransform, dollyCam, dollyListenerX, parseDuoCam, FOCUS, IDLE, bubbleBottomY, parseChatLayout, bubbleCx, duoLayout, figurePose, focusStart, focusTick, handoverTransform, holdMs, poseTransform } from './duo';
+import { HUG_P, textMaxHeight, textMaxWidth } from './bubble';
+import { fitPlan, FIT_MIN, backdropCam, duoPoses, screenBox, overlapFor, HYBRID, DOLLY, camTransform, dollyCam, dollyListenerX, parseDuoCam, FOCUS, IDLE, bubbleBottomY, parseChatLayout, bubbleCx, duoLayout, figurePose, focusStart, focusTick, handoverTransform, holdMs, poseTransform } from './duo';
 
 const PHONE = duoLayout({ w: 390, h: 844, bottomUi: 130 });
 const PAD = duoLayout({ w: 1180, h: 820, bottomUi: 130 });
@@ -105,5 +106,45 @@ describe('hybrid camera and overlap', () => {
   it('overlap lowers the floor line by about 0.7 of the tray height and never moves it up', () => {
     const a = duoLayout({ w: 390, h: 844, bottomUi: 230 }), b = duoLayout({ w: 390, h: 844, bottomUi: 230, overlap: overlapFor(106) });
     expect(b.floorY - a.floorY).toBe(74); expect(overlapFor(0)).toBe(0);
+  });
+});
+
+describe('long lines and the safe area', () => {
+  const sizes = [[360, 640, 184, 52], [390, 844, 184, 52], [430, 932, 184, 52], [820, 1180, 130, 0], [1180, 820, 130, 0]] as const;
+  it('the fixed bubble stays on screen: its top edge is inside the safe area and its base above the floor', () => {
+    for (const [w, h, b, o] of sizes) {
+      const g = duoLayout({ w, h, bottomUi: b, overlap: o });
+      expect(g.bubbleBottom - g.bubbleMaxH).toBeGreaterThanOrEqual(8);
+      expect(g.bubbleBottom).toBeLessThan(g.floorY);
+    }
+  });
+  it('the longest realistic line (80 to 120 characters) fits with a readable font on every phone and iPad, the smallest phone included', () => {
+    for (const [w, h, b, o] of sizes) {
+      const g = duoLayout({ w, h, bottomUi: b, overlap: o });
+      const phone = w < 760, base = phone ? 20 : 23, pad = phone ? 22 : 30;
+      for (const n of [24, 80, 100, 120]) {
+        const f = fitPlan(n, g, base, pad);
+        expect(f.fits).toBe(true);
+        expect(f.k).toBeGreaterThanOrEqual(FIT_MIN);
+        expect(base * f.k).toBeGreaterThanOrEqual(12);
+      }
+    }
+  });
+  it('a short line keeps the full size', () => { const g = duoLayout({ w: 390, h: 844, bottomUi: 184, overlap: 52 }); expect(fitPlan(20, g, 20, 22)).toMatchObject({ k: 1, pad: 22, lh: 1.35 }); });
+});
+
+describe('the backdrop follows the camera', () => {
+  it('push and pan with parallax, never below 1, never showing an edge', () => {
+    for (const [w, h, b, o] of [[360, 640, 184, 52], [390, 844, 184, 52], [1180, 820, 130, 0]] as const) {
+      const g = duoLayout({ w, h, bottomUi: b, overlap: o });
+      for (const cam of ['dolly', 'hybrid'] as const) for (const f of ['friend', 'me'] as const) {
+        const c = duoPoses(g, f, cam).cam, bd = backdropCam(g, c);
+        expect(bd.c).toBeGreaterThan(1); expect(bd.c).toBeLessThan(c.c); // moves, but less than the figures (parallax)
+        expect(Math.abs(bd.dx)).toBeLessThanOrEqual((g.w * (bd.c - 1)) / 2 + 1e-6);
+        expect(g.w / 2 - bd.c * (g.w / 2) + bd.dx).toBeLessThanOrEqual(1e-6); // left edge covered
+        expect(g.w / 2 + bd.c * (g.w / 2) + bd.dx).toBeGreaterThanOrEqual(g.w - 1e-6); // right edge covered
+      }
+      expect(backdropCam(g, { c: 1, dx: 0 })).toEqual({ c: 1, dx: 0 });
+    }
   });
 });
