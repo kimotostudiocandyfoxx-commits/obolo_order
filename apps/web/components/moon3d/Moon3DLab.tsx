@@ -12,7 +12,8 @@ import { inChat, type Phase } from '@/lib/moon3d/stateMachine';
 import { fscaleFrom } from '@/lib/moon3d/scale';
 import { CHAT, chatFigureId } from '@/lib/moon3d/chatFlow';
 import type { ChatWorld } from '@/lib/moonchat/world';
-import { measureArt } from '@/components/moonchat/opaque';
+import { ART_DEFAULT, cachedArt, measureArt } from '@/components/moonchat/opaque';
+import { parseChatLayout } from '@/lib/moonchat/duo';
 import { labPack } from '@/lib/moonchat/labPack';
 import { parseRevealStyle, parseSpeed } from '@/lib/moonchat/revealStyle';
 import { CREAM, FONT, INK } from '@/components/moon/art';
@@ -393,6 +394,7 @@ export function Moon3DLab() {
       },
       dpr: Number(params.get('dpr')) || 1, // 1x (R-PERF-01); ?dpr= overrides
       onPhase: (p) => { phaseRef.current = p; setPhase(p); onPhaseRef.current(p); },
+      twoShot: { on: parseChatLayout(params.get('chatlayout')) === 'duo', artOf: (id) => cachedArt(`/lab/chibi2d/${chatFigureId(id)}.webp`) ?? ART_DEFAULT },
       onChatCancel: () => { const s = closeChat(tapRef.current); tapRef.current = s; setTapState(s); },
       onTap: (t) => applyTapRef.current(t),
       jump: { on: params.get('jump') !== 'off', still: light || reduced },
@@ -466,7 +468,7 @@ export function Moon3DLab() {
           style={{ position: 'absolute', inset: 0, zIndex: 30, opacity: overlay.leaving ? 0 : 1, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease` }}
         >
           <Suspense fallback={null}>
-            <MoonChatLazy onBackdrop={onBackdrop} world={overlay.world} friendId={overlay.fig} name={overlay.name} phase={overlay.phase} align={overlay.align} onClose={leaveChat} onReady={startCut} chrome={false} myPack={MY_PACK} myFigureId="e01" revealStyle={parseRevealStyle(params.get('reveal')) ?? undefined} revealSpeed={parseSpeed(params.get('speed')) ?? undefined} />
+            <MoonChatLazy onBackdrop={onBackdrop} world={overlay.world} friendId={overlay.fig} name={overlay.name} phase={overlay.phase} align={overlay.align} heroBeside={parseChatLayout(params.get('chatlayout')) === 'duo'} onClose={leaveChat} onReady={startCut} chrome={false} myPack={MY_PACK} myFigureId="e01" revealStyle={parseRevealStyle(params.get('reveal')) ?? undefined} revealSpeed={parseSpeed(params.get('speed')) ?? undefined} />
           </Suspense>
         </div>
       )}

@@ -68,3 +68,35 @@ describe('hologram style', () => {
     expect(holoFrom(null)).toBe('tint'); expect(holoFrom(undefined)).toBe('tint'); expect(holoFrom('x')).toBe('tint'); expect(holoFrom('color')).toBe('color');
   });
 });
+
+import { HERO_SLOT, PICK_CAM, holoSlot, holoSpread, padFriendSpot, padHeroSlot, padPickDist } from './summon';
+describe('the picker close-up and the hero\'s slot (owner 12/21: a frontal close-up, the hero in front of the shell)', () => {
+  const ASPECTS = [360 / 640, 390 / 844, 430 / 932, 768 / 1024, 1024 / 768, 1180 / 820, 1366 / 1024];
+  it('the hologram row fills the width and the row with the shell fits the height, at every aspect', () => {
+    for (const a of ASPECTS) {
+      const fov = 38, t = Math.tan((fov * Math.PI) / 360), d = padPickDist(a, fov);
+      const halfW = Math.abs(holoSlot(1).x) * holoSpread(a) + PICK_CAM.holoHalfW;
+      expect(d).toBeGreaterThanOrEqual(PICK_CAM.minDist);
+      if (d < PICK_CAM.maxDist) {
+        expect(d * t * a).toBeGreaterThanOrEqual(halfW - 1e-9); // the row is inside the width
+        expect((PICK_CAM.up + PICK_CAM.down) / (2 * d * t)).toBeLessThanOrEqual(PICK_CAM.fillH + 1e-9); // and inside the height share
+      }
+    }
+  });
+  it('closer on a wide screen than on a narrow phone would not crop: the row is never wider than the screen', () => {
+    expect(padPickDist(0.46, 38)).toBeGreaterThan(padPickDist(1.4, 38) * 0.6);
+  });
+  it('the hero slot is in front of the shell, outside its collider, left of the view line', () => {
+    const s = padHeroSlot(), f = padFront();
+    const rel = { x: s.x - PAD.x, z: s.z - PAD.z };
+    expect(rel.x * f.x + rel.z * f.z).toBeCloseTo(HERO_SLOT.front, 6); // along the shell's front
+    expect(Math.hypot(rel.x, rel.z)).toBeGreaterThan(padColliderR(0.25) + 0.2);
+    // the camera sits in front on the axis looking back: its left is (-f.z, f.x)
+    expect(rel.x * -f.z + rel.z * f.x).toBeCloseTo(HERO_SLOT.left, 6);
+  });
+  it('the summoned friend steps to a spot just outside the collider, in front', () => {
+    const r = padColliderR(0.25), s = padFriendSpot(r), f = padFront();
+    expect(Math.hypot(s.x - PAD.x, s.z - PAD.z)).toBeGreaterThan(r + 0.5);
+    expect((s.x - PAD.x) * f.x + (s.z - PAD.z) * f.z).toBeGreaterThan(0);
+  });
+});

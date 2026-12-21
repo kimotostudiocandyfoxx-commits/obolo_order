@@ -301,7 +301,30 @@ export const padBusy = (p: SummonPhase) => p === 'open' || p === 'solidify' || p
  * hologram row are seen head-on. The follow camera's yaw (0) and pitch blend to these with the pad's open amount k (0..1; the 0.55 s open ease gives the 0.6-0.8 s dolly), so the path is smooth.
  * Everything (picker, summon sequence, the friend standing, the chat approach) shares the same focus; on close k returns to 0 and the normal follow camera is back.
  */
-export const CAM_FOR_PAD = { yaw: PAD_YAW, pitch: (27 * Math.PI) / 180, focusBack: 0.1 };
+export const CAM_FOR_PAD = { yaw: PAD_YAW, pitch: (13 * Math.PI) / 180, focusBack: 0.1 };
+/**
+ * THE PICKER'S CLOSE-UP (owner 12/21, real iPad: the camera hung far above and behind the hero, the pad was small and the holograms tiny): the camera comes round to the FRONT of the shell
+ * (CAM_FOR_PAD.yaw), a little above eye level (pitch 13 degrees), and close enough that the hologram row (its half width at this aspect + a margin) fills the screen's width and the
+ * row with the shell fills `fillH` of its height. `lookY` = the height (avatar heights) the camera looks at: the middle of the row.
+ * The hero stands at `padHeroSlot` (in front of the shell, a little to the left of the view line, facing it).
+ */
+export const PICK_CAM = { lookY: 0.55, up: 1.2, down: 0.45, marginW: 1.12, fillH: 0.6, minDist: 3.2, maxDist: 12, /** the hologram's own half width beyond its slot, heights */ holoHalfW: 0.4 } as const;
+/** how wide the hologram row spreads (SummonPad.tsx spread: a narrow screen packs the row tighter) */
+export const holoSpread = (aspect: number) => Math.min(1, Math.max(0.5, aspect / 1.35));
+/** the camera's distance from the pad (avatar heights) that frames the holograms at this aspect and vertical fov (deg) */
+export function padPickDist(aspect: number, fovV: number): number {
+  const t = Math.tan((fovV * Math.PI) / 360);
+  const halfW = (Math.abs(holoSlot(1).x) * holoSpread(aspect) + PICK_CAM.holoHalfW) * PICK_CAM.marginW;
+  const byW = halfW / (t * aspect);
+  const byH = (PICK_CAM.up + PICK_CAM.down) / (2 * t * PICK_CAM.fillH);
+  return Math.min(PICK_CAM.maxDist, Math.max(PICK_CAM.minDist, byW, byH));
+}
+/** the hero's place while the picker is up: in front of the shell, a little to the left of the view line (so it never stands between the camera and the holograms) */
+export const HERO_SLOT = { front: 1.55, left: 0.6 } as const;
+export function padHeroSlot(yaw = PAD_YAW): { x: number; z: number } {
+  const f = padFront(yaw);
+  return { x: PAD.x + f.x * HERO_SLOT.front - f.z * HERO_SLOT.left, z: PAD.z + f.z * HERO_SLOT.front + f.x * HERO_SLOT.left };
+}
 /** the pad's front normal on the ground (unit, x / z) */
 export const padFront = (yaw = PAD_YAW) => ({ x: Math.sin(yaw), z: Math.cos(yaw) });
 /** the camera offset from its focus (unit direction scaled by dist) for the follow pitch0 blended with the pad's by k */
@@ -315,3 +338,10 @@ export const padFocus = () => { const f = padFront(); return { x: PAD.x - f.x * 
 /** the people hologram look: the default 'tint' (monochrome violet-blue, scanline bands) or `?holo=color` (flat colour cut-outs with a brush outline) */
 export type HoloStyle = 'tint' | 'color';
 export const holoFrom = (v: string | null | undefined): HoloStyle => (v === 'color' ? 'color' : 'tint');
+
+/** the summoned friend steps off the shell to here for the chat (the two-shot stands on open ground): in front of the shell, just outside its collider (avatar heights) */
+export const FRIEND_STEP = 0.8;
+export function padFriendSpot(colliderR: number, yaw = PAD_YAW): { x: number; z: number } {
+  const f = padFront(yaw), d = colliderR + FRIEND_STEP;
+  return { x: PAD.x + f.x * d, z: PAD.z + f.z * d };
+}

@@ -112,6 +112,8 @@ export type MoonChatViewProps = {
   feet?: Feet | null;
   /** the 3D friend on the stage (px: centre x, head top y, boots y): the figure is drawn exactly over it (same boots line, same painted height, same centre) and no slide-in is used */
   align?: FigAlign | null;
+  /** the plaza's two-shot hand-over: the 3D hero already stands in its slot beside the friend, so the flat hero is up at once on the same spot (no slide-in) and the friend's flat figure starts in its neutral pose */
+  heroBeside?: boolean;
   /** the timeline: 'bottom' (default, like an ordinary chat: newest at the bottom, scroll up for the past) | 'top' (hidden experiment: newest first) */
   order?: Order;
   onClose?: () => void;
@@ -931,7 +933,8 @@ export function MoonChatView(p: MoonChatViewProps) {
         const origin = `50% ${(feetFrac * 100).toFixed(1)}%`;
         const dolly = duoCam !== 'scale'; // dolly / hybrid move the camera (a wrapper transform)
         const poses = duoPoses(dz, settled ? dFocus.focus : 'none', duoCam);
-        const tr = (who: 'friend' | 'me') => (!settled && who === 'friend' && fromRect ? handoverTransform(dz, fromRect) : poseCss(who, poses[who]));
+        const seam = !!p.heroBeside && !!p.align; // the 3D pair already stands on the slots: nothing slides, flips or fades in
+        const tr = (who: 'friend' | 'me') => (!settled && who === 'friend' && fromRect && !seam ? handoverTransform(dz, fromRect) : poseCss(who, poses[who]));
         const trans = (cutover: boolean) => (calm || !settled ? 'none' : `transform ${cutover ? 350 : FOCUS.moveMs}ms cubic-bezier(.2,.9,.25,1), filter ${FOCUS.moveMs}ms ease, opacity 300ms ease`);
         const tint = (who: 'friend' | 'me') => (duoCam === 'scale' && dFocus.focus !== 'none' && dFocus.focus !== who && settled ? 'brightness(0.88) saturate(0.92)' : 'none');
         const box = (who: 'friend' | 'me'): React.CSSProperties => ({ position: 'absolute', left: dz.slot[who] - dz.figW / 2, top: dz.floorY - dz.figH * feetFrac, width: dz.figW, height: dz.figH, transformOrigin: origin, transform: tr(who), transition: trans(false), filter: tint(who), zIndex: dFocus.focus === who ? 3 : 2 });
@@ -940,11 +943,11 @@ export function MoonChatView(p: MoonChatViewProps) {
           <div data-duo-cam={duoCam} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', transformOrigin: `${size.w / 2}px ${dz.floorY}px`, transform: dolly && settled ? camCss(poses.cam) : 'none', transition: calm || !dolly || !settled ? 'none' : `transform ${DOLLY.ms}ms cubic-bezier(.4,0,.2,1)` }}>
             <div data-duo-figure="friend" onClick={() => { if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ ...box('friend'), opacity: hidden ? 0 : 1, cursor: 'pointer', pointerEvents: 'auto' }}>
               {shadow}
-              <div data-flip={needsFlip(friendId, 'left') ? 1 : 0} style={{ width: '100%', height: '100%', transform: settled && needsFlip(friendId, 'left') ? 'scaleX(-1)' : 'none', transition: calm ? 'none' : 'transform 280ms ease' }}>
+              <div data-flip={needsFlip(friendId, 'left') ? 1 : 0} style={{ width: '100%', height: '100%', transform: (settled || seam) && needsFlip(friendId, 'left') ? 'scaleX(-1)' : 'none', transition: calm || seam ? 'none' : 'transform 280ms ease' }}>
               <FlatFigure id={friendId} h={dz.figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} />
               </div>
             </div>
-            <div data-duo-figure="me" style={{ ...box('me'), opacity: settled ? 1 : 0, ...(settled ? null : { transform: `${tr('me')} translateX(40px)` }), transition: calm ? 'none' : `transform ${FOCUS.moveMs}ms cubic-bezier(.2,.9,.25,1), filter ${FOCUS.moveMs}ms ease, opacity 300ms ease` }}>
+            <div data-duo-figure="me" style={{ ...box('me'), opacity: settled || seam ? 1 : 0, ...(settled || seam ? null : { transform: `${tr('me')} translateX(40px)` }), transition: calm || seam ? 'none' : `transform ${FOCUS.moveMs}ms cubic-bezier(.2,.9,.25,1), filter ${FOCUS.moveMs}ms ease, opacity 300ms ease` }}>
               {shadow}
               <div data-flip={needsFlip(p.myFigureId ?? 'e01', 'right') ? 1 : 0} style={{ width: '100%', height: '100%', transform: needsFlip(p.myFigureId ?? 'e01', 'right') ? 'scaleX(-1)' : 'none' }}>
               <FlatFigure id={p.myFigureId ?? 'e01'} h={dz.figH} plan={duoMe?.rp ?? null} lineKey={duoMe?.key ?? 'none'} mouth={false} calm={calm} stickers={p.myPack ?? null} />

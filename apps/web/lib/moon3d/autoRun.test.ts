@@ -71,3 +71,15 @@ describe('the autoRun state (cannot latch)', () => {
     expect(stepRun(startRun({ x: 0, z: 0 }, { x: 5, z: 0 }, []), { dt: 0.05, pos: { x: 0, z: 0 }, abort: true }).s.phase).toBe('aborted');
   });
 });
+
+describe('stepRun options for the two-shot (a larger glide radius, an early hand-over to the settle)', () => {
+  const s0 = startRun({ x: 0, z: 0 }, { x: 10, z: 0 }, []);
+  it('glide starts at the given radius instead of RUN.glideR', () => {
+    expect(stepRun(s0, { dt: 0.016, pos: { x: 7, z: 0 } }).glide).toBe(false);
+    expect(stepRun(s0, { dt: 0.016, pos: { x: 7, z: 0 }, glideR: 4 }).glide).toBe(true);
+  });
+  it('arrives at the given radius (the hero never has to hit the exact spot while running)', () => {
+    expect(stepRun(s0, { dt: 0.016, pos: { x: 9.2, z: 0 } }).s.phase).toBe('running');
+    expect(stepRun(s0, { dt: 0.016, pos: { x: 9.2, z: 0 }, arriveR: 1 }).s.phase).toBe('arrived');
+  });
+});

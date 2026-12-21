@@ -81,16 +81,16 @@ export const idleRun = (): RunState => ({ phase: 'idle', wp: [], i: 0, t: 0 });
 export const startRun = (from: V2, to: V2, circles: Circle[]): RunState => ({ phase: 'running', wp: planRun(from, to, circles), i: 0, t: 0 });
 export type RunStep = { s: RunState; /** unit direction to steer (null = stop) */ dir: V2 | null; /** the hero is close enough that the camera may start its glide */ glide: boolean };
 /** one step of dt seconds from the hero's position `pos`; `pointer` = a new pointerdown arrived (aborts); `abort` = leaving / another state */
-export function stepRun(s: RunState, o: { dt: number; pos: V2; pointer?: boolean; abort?: boolean }): RunStep {
+export function stepRun(s: RunState, o: { dt: number; pos: V2; pointer?: boolean; abort?: boolean; /** the camera may start its glide this close to the stop point (default RUN.glideR) */ glideR?: number; /** arrived within this of the stop (default RUN.arriveR): the two-shot hands the last stretch to a smooth settle */ arriveR?: number }): RunStep {
   if (s.phase !== 'running') return { s, dir: null, glide: false };
   if (o.pointer || o.abort) return { s: { ...s, phase: 'aborted' }, dir: null, glide: false };
   const t = s.t + o.dt;
   if (t > RUN.maxS) return { s: { ...s, t, phase: 'timeout' }, dir: null, glide: false };
   const goal = s.wp[s.wp.length - 1];
   const toGoal = d2(o.pos, goal);
-  if (toGoal <= RUN.arriveR) return { s: { ...s, t, phase: 'arrived' }, dir: null, glide: true };
+  if (toGoal <= (o.arriveR ?? RUN.arriveR)) return { s: { ...s, t, phase: 'arrived' }, dir: null, glide: true };
   let i = s.i;
   while (i < s.wp.length - 1 && d2(o.pos, s.wp[i]) < 0.35) i++;
   const w = s.wp[i], l = d2(o.pos, w) || 1;
-  return { s: { ...s, t, i }, dir: { x: (w.x - o.pos.x) / l, z: (w.z - o.pos.z) / l }, glide: toGoal <= RUN.glideR };
+  return { s: { ...s, t, i }, dir: { x: (w.x - o.pos.x) / l, z: (w.z - o.pos.z) / l }, glide: toGoal <= (o.glideR ?? RUN.glideR) };
 }
