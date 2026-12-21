@@ -6091,12 +6091,24 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "M04",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/s7-24-mikiefront3.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Mikie, a 65-year-old woman with wavy dark shoulder-length hair, sits facing the camera across a cafe table: pearl necklace, navy blazer, pink blouse; her gatling arm and chrome hook rest on the table beside a tall colourful iced drink with a straw. Mikie wears round black sunglasses that stay on; her right forearm is a gatling gauntlet and her left forearm a chrome J-hook, never human hands; she keeps her mouth closed. [Action] She stays perfectly calm and nearly still: one slow breath, light shimmering on her sunglasses lenses; the ice in the drink settles slightly. Mouths stay closed. [Camera] One very slow push-in, ending about 8% closer; her whole head stays inside the frame. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "M02",
-  "M03"
+  "M04"
  ]
 }
