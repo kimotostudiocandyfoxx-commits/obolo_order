@@ -286,6 +286,8 @@ Bati and Bluena are a set. On every planet and on the Moon, tapping Bati opens t
 
 ### 6.6 Layout patterns, composer and Bluena picker (lab `/lab/bati-talk`, 2026-12-21)
 
+- **Opening line (owner 12/21):** Bati's first line when the chat opens is exactly 「やっほ♪なにしたい？」 (`OPENING_LINE` in `lib/bati/talkLab.ts`; used by the scripted run and the overlay's first bubble). The ♪ is kept on screen (M PLUS Rounded 1c has the glyph); the read-aloud path drops it (`cleanForSpeech`), so the voice says 「やっほ なにしたい？」. No other emoji.
+
 - **Four layouts compared** (`?layout=1|2|3|4`, lab only, canned replies, no LLM): 1 one big hand-painted shape from Bati's mouth, 2 Bati sits on the bubble, 3 sky text with Bati grounded (the friend-chat look), 4 Bluena's cloud is the bubble. Recommendation: 3 as the base (one pattern across the app), with the price and result cards in the flow.
 - **Composer = the friend chat's** (`components/moonchat/Composer`, plain mode: no sticker arc): big mic centre bottom (hold to talk, release sends, slide up cancels, live words in the hand-lettered text, 3 s `なおす`), keyboard button right, **Bluena button just left of the mic**; the text input appears only after the keyboard button. No image button, no send arrow of the old screen.
 - **Keyboard-aware**: `visualViewport` gives the docked keyboard's height (`lib/moonchat/keyboard.ts`, `keyboardReserve` in `lib/bati/talkLab.ts`); the composer rides above it, the figure shrinks, the newest text stays in the upper part. A floating / split iPad keyboard does not resize the viewport: while an input is focused the lower ~42% is treated as covered.

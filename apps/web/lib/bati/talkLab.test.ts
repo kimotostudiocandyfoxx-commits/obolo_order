@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blobPath, cannedReply, cloudPath, figureHeight, keyboardReserve, parseLayout, SCRIPT, tailPath, textBase } from './talkLab';
+import { blobPath, cannedReply, cloudPath, figureHeight, keyboardReserve, parseLayout, OPENING_LINE, SCRIPT, tailPath, textBase } from './talkLab';
 import { BATI_PROFILE, BATI_VOICE_ID, cleanForSpeech, pickVoice, profileFor, resolveProfile } from '../moonchat/voice';
 import { spokenText } from './talkLab';
 import { readWorkCard, toggleSelect, workCardMeta, WORKCARD_MAX } from '../moonchat/workCard';
@@ -33,6 +33,11 @@ describe('script', () => {
     for (let i = 1; i < SCRIPT.length; i++) expect(SCRIPT[i].at).toBeGreaterThan(SCRIPT[i - 1].at);
     expect(SCRIPT.some((s) => s.kind === 'price')).toBe(true);
     expect(SCRIPT.some((s) => s.kind === 'result')).toBe(true);
+  });
+  it('opens with exactly やっほ♪なにしたい？, which is spoken without the ♪', () => {
+    expect(OPENING_LINE).toBe('やっほ♪なにしたい？');
+    expect(SCRIPT[0]).toMatchObject({ kind: 'bati', text: OPENING_LINE });
+    expect(spokenText({ kind: 'bati', text: OPENING_LINE }, cleanForSpeech)).toBe('やっほ なにしたい？');
   });
   it('no AI word, no emoji', () => { const all = JSON.stringify(SCRIPT) + cannedReply(0); expect(/AI|ＡＩ|[\u{1F300}-\u{1FAFF}]/u.test(all)).toBe(false); });
   it('canned replies cycle', () => { expect(cannedReply(0)).toBe(cannedReply(4)); expect(cannedReply(-1)).toBeTruthy(); });
