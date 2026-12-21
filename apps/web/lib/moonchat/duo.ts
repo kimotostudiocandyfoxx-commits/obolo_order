@@ -31,7 +31,7 @@ export function duoLayout(o: { w: number; h: number; bottomUi: number; /** px th
   const tight = phone && floorY - 8 < 300;
   const bubbleMaxH = tight ? Math.max(100, Math.round((floorY - 8) * 0.55)) : phone ? 190 : 200;
   // the enlarged speaker's head must still leave room for the bubble above it (and a little list): cap the idle height by what the floor line allows
-  const peak = Math.max(FOCUS.speaker, HYBRID.speaker * HYBRID.push, DOLLY.push); // the tallest a head ever gets on screen (x idle height)
+  const peak = Math.max(FOCUS.speaker, HYBRID.speaker * HYBRID.push); // the tallest a head ever gets on screen (x idle height)
   const roomH = Math.max(tight ? 56 : 120, (floorY - bubbleMaxH - 26) / peak);
   // phone: each figure about 46 % of the width. Wide screens (owner: the pair was too far apart and too small): as tall as the room allows (a bubble above, the composer below), but the pair
   // (two figures and a gap of WIDE_GAP figure widths) uses at most 80 % of the width, and the pair stays together in the middle of a stage of at most 1.6 x the figure height
@@ -78,41 +78,20 @@ export const parseChatLayout = (v: string | null | undefined): ChatLayout => (v 
 /** the bubble's bottom edge (y): FIXED (independent of who speaks, the scale and the camera push), above the tallest head any mode reaches */
 export const bubbleBottomY = (g: DuoGeo, _focus?: DuoFocus): number => g.bubbleBottom;
 
-/**
- * Speaker-focus VARIANT 'dolly' (`?duocam=dolly`): the figures keep their idle size; the CAMERA moves: the two-shot is scaled (push-in x1.35) and panned about the floor
- * line so the speaker comes toward the middle and the listener drifts to the edge, partly out of frame. 'scale' (default for now) only enlarges the speaker.
- */
-export type DuoCam = 'scale' | 'dolly' | 'hybrid';
-/** default: hybrid (owner 12/21: the listener stays fully on screen, the speaker grows AND the camera pushes in) */
-export const parseDuoCam = (v: string | null | undefined): DuoCam => (v === 'dolly' ? 'dolly' : v === 'scale' ? 'scale' : 'hybrid');
 /** how far the feet reach into the sticker tray: about 0.8 of its height (then they stand at the height of the keyboard-open framing) */
 export const overlapFor = (arcH: number): number => Math.round(arcH * 0.7);
-export const DOLLY = { push: FOCUS.speaker, speakerAt: 0.38, ms: 520 } as const;
-/** the camera for a focus: scale about (w/2, floorY) and a pan, so the speaker's slot lands at `speakerAt` of the width (a little toward the listener's side of the middle) */
-export function dollyCam(g: DuoGeo, focus: DuoFocus): { c: number; dx: number } {
-  if (focus === 'none') return { c: 1, dx: 0 };
-  const xs = g.slot[focus], c = DOLLY.push;
-  const target = g.w / 2 + (focus === 'friend' ? DOLLY.speakerAt - 0.5 : 0.5 - DOLLY.speakerAt) * g.stageW;
-  return { c, dx: target - g.w / 2 - c * (xs - g.w / 2) };
-}
-/** where the listener's slot ends up on screen (px): partly in frame, never fully gone */
-export function dollyListenerX(g: DuoGeo, focus: 'friend' | 'me'): number {
-  const { c, dx } = dollyCam(g, focus);
-  const xl = g.slot[focus === 'friend' ? 'me' : 'friend'];
-  return g.w / 2 + c * (xl - g.w / 2) + dx;
-}
-export const camTransform = (g: DuoGeo, focus: DuoFocus): string => { const { c, dx } = dollyCam(g, focus); return `translateX(${dx.toFixed(1)}px) scale(${c})`; };
+/** the camera's move time (ms) */
+export const DOLLY = { ms: 520 } as const;
 
 /**
- * HYBRID (`?duocam=hybrid`): a push-in of the whole two-shot (x1.2) with a pan toward the speaker, plus a scale change (speaker x1.2, listener x0.9 relative; the speaker ends about x1.44 of idle).
+ * HYBRID (the speaker-focus camera; the earlier `scale` and `dolly` variants were removed): a push-in of the whole two-shot (x1.2) with a pan toward the speaker, plus a scale change (speaker x1.2, listener x0.9 relative; the speaker ends about x1.44 of idle).
  * The listener stays FULLY in frame (no half-cropped figure): each figure's final screen box is clamped inside the screen by a small local shift (the two may overlap in the middle).
  */
 export const HYBRID = { push: 1.2, speaker: 1.2, listener: 0.9, pull: 0.35, margin: 2 } as const;
 export type Pose = { s: number; shift: number };
 export type DuoPoses = { cam: { c: number; dx: number }; friend: Pose; me: Pose };
-export function duoPoses(g: DuoGeo, focus: DuoFocus, cam: DuoCam): DuoPoses {
-  if (cam === 'dolly') return { cam: dollyCam(g, focus), friend: { s: 1, shift: 0 }, me: { s: 1, shift: 0 } };
-  if (cam === 'scale' || focus === 'none') {
+export function duoPoses(g: DuoGeo, focus: DuoFocus): DuoPoses {
+  if (focus === 'none') {
     const f = figurePose(g, 'friend', focus), m = figurePose(g, 'me', focus);
     return { cam: { c: 1, dx: 0 }, friend: { s: f.s, shift: f.cx - g.slot.friend }, me: { s: m.s, shift: m.cx - g.slot.me } };
   }
