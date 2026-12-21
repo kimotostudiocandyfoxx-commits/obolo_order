@@ -241,3 +241,24 @@ export function lidAmount(p: SummonPhase, t: number, openK: number): number {
     case 'sinking': { const y = Math.min(1, Math.max(0, (x - 0.35) / 0.5)); return 1 - y * y * (3 - 2 * y); }
   }
 }
+
+/**
+ * Which things may be seen in each phase (pure, tested; SummonPad.tsx obeys it). The 2D hologram cards are visible only while the picker is up ('open'); on the shell pads they
+ * may fade through the FIRST PART of 'closing' only while they sink fully inside the bowl (CARD_GONE of the way through the shut), and are gone before the lid is over them; in the
+ * closed hold, the opening, the chat and the sink there are no cards (a Bati / group figure fades back in during the opening, a friend never has a card again: the real 3D friend rises).
+ * The real friend is drawn only from the opening on.
+ */
+export const CARD_GONE = 0.45;
+export type Visibility = { cards: boolean; friend: boolean };
+/** the card alpha factor (0..1) for a phase and its progress 0..1 (closing / solidify progress): 1 while the picker is up, a quick fade through the first part of the shell's shut */
+export function cardAlpha(phase: SummonPhase, shell: boolean, t: number): number {
+  switch (phase) {
+    case 'open': return 1;
+    case 'solidify': return shell ? 0 : 1;
+    case 'closing': { const x = Math.min(1, Math.max(0, t / CARD_GONE)); return 1 - x * x * (3 - 2 * x); }
+    default: return 0;
+  }
+}
+export function visibility(phase: SummonPhase, shell: boolean): Visibility {
+  return { cards: phase === 'open' || (!shell && phase === 'solidify') || (shell && phase === 'closing'), friend: phase === 'rising' || phase === 'chat' || phase === 'sinking' };
+}

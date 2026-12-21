@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   PAD, aliveIndices, avoidPad, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, mergeEntries, needMore, onPad, orderEntries, padVariantFrom, pickerFrom,
-  LID_IDLE, isShell, lidAmount, reduceSummon, release, settled, stepCarousel, summonOn, summonTimes, totalSummonS, type SummonEntry, type SummonPhase,
+  CARD_GONE, LID_IDLE, cardAlpha, isShell, visibility, lidAmount, reduceSummon, release, settled, stepCarousel, summonOn, summonTimes, totalSummonS, type SummonEntry, type SummonPhase,
 } from './summon';
 import { DOME } from './params';
 
@@ -168,4 +168,39 @@ describe('summon pad: the shell sequence', () => {
     let prev = 1; for (let i = 0; i <= 20; i++) { const v = lidAmount('closing', i / 20, 1); expect(v).toBeLessThanOrEqual(prev + 1e-9); prev = v; }
   });
   it('which pads are shells', () => { expect([1, 2, 3, 4, 5, 6, 7, 8, 9].filter((v) => isShell(v as never))).toEqual([5, 7, 8, 9]); expect(padVariantFrom('5b')).toBe(7); expect(padVariantFrom('5c')).toBe(8); expect(padVariantFrom('5a')).toBe(5); });
+});
+
+describe('summon pad: what may be seen in each phase', () => {
+  const phases: SummonPhase[] = ['closed', 'open', 'solidify', 'closing', 'hold', 'rising', 'chat', 'sinking'];
+  it('shell pads: cards only while the picker is up and through the first part of the shut; the real friend only from the opening on', () => {
+    const t = Object.fromEntries(phases.map((p) => [p, visibility(p, true)]));
+    expect(phases.filter((p) => t[p].cards)).toEqual(['open', 'closing']);
+    expect(phases.filter((p) => t[p].friend)).toEqual(['rising', 'chat', 'sinking']);
+    expect(t.hold).toEqual({ cards: false, friend: false }); expect(t.closing.friend).toBe(false);
+  });
+  it('other pads keep the solid card through the solidify', () => {
+    expect(visibility('solidify', false).cards).toBe(true); expect(visibility('solidify', true).cards).toBe(false);
+    expect(visibility('hold', false).cards).toBe(false);
+  });
+  it('the card alpha: 1 while open, gone by CARD_GONE of the shut (before the lid is over it), 0 in the hold and after, never a jump at the boundaries', () => {
+    expect(cardAlpha('open', true, 0)).toBe(1); expect(cardAlpha('closing', true, 0)).toBe(1);
+    expect(cardAlpha('closing', true, CARD_GONE)).toBe(0); expect(cardAlpha('closing', true, 1)).toBe(0);
+    for (const p of ['hold', 'rising', 'chat', 'sinking', 'closed'] as SummonPhase[]) expect(cardAlpha(p, true, 0.5)).toBe(0);
+    let prev = 1; for (let i = 0; i <= 40; i++) { const a = cardAlpha('closing', true, i / 40); expect(a).toBeLessThanOrEqual(prev + 1e-9); expect(prev - a).toBeLessThan(0.2); prev = a; }
+  });
+  it('an exhaustive walk of the shell sequence at 60 fps never shows a card or the friend where the table forbids it', () => {
+    const t = summonTimes(false, false, true); let ph: SummonPhase = 'open', el = 0;
+    ph = reduceSummon(ph, { type: 'confirm' }, true);
+    const seen: string[] = [];
+    for (let f = 0; f < 60 * 4; f++) {
+      el += 1 / 60;
+      const lim = ph === 'closing' ? t.closing : ph === 'hold' ? t.hold : ph === 'rising' ? t.rise : 99;
+      if (el >= lim) { const nx = reduceSummon(ph, { type: ph === 'closing' ? 'lidShut' : ph === 'hold' ? 'held' : 'risen' } as never, true); if (nx !== ph) { ph = nx; el = 0; } }
+      const prog = ph === 'closing' ? el / t.closing : 1;
+      const v = visibility(ph, true), a = cardAlpha(ph, true, prog);
+      if (!v.cards) expect(a).toBe(0);
+      seen.push(`${ph}:${v.cards ? 'C' : '-'}${v.friend ? 'F' : '-'}`);
+    }
+    expect([...new Set(seen)]).toEqual(['closing:C-', 'hold:--', 'rising:-F', 'chat:-F']);
+  });
 });

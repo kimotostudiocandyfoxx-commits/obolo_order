@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { bendY } from '@/components/meadow/look';
 import { ease } from '@/lib/moon3d/stateMachine';
 import {
-  PAD, LID_IDLE, aliveIndices, isShell, lidAmount, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
+  PAD, CARD_GONE, LID_IDLE, aliveIndices, cardAlpha, isShell, lidAmount, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
   type Carousel, type PadVariant, type PickerMode, type SummonEntry, type SummonEvent, type SummonPhase,
 } from '@/lib/moon3d/summon';
 import { canvasTex, rng, toonMat } from './paint';
@@ -224,6 +224,7 @@ void main() {
   gl_FragColor = vec4(col, a);
   #include <colorspace_fragment>
 }`;
+const CARD_GONE_T = CARD_GONE;
 const CHIBI = (fig: string) => `/lab/chibi2d/${fig}-t.webp`;
 
 export function createSummonPad(o: PadOpts) {
@@ -509,15 +510,15 @@ export function createSummonPad(o: PadOpts) {
         const sp = spread();
         let scale = s.scale, alpha = s.alpha * ok, solid = 0, x = s.x * sp * ok, z = s.z * ok, tilt = s.tilt;
         if (phase === 'closing' || phase === 'hold') {
-          // the shell shuts: the hologram sinks into the bowl, the others fold away
-          const f = phase === 'hold' ? 1 : ease(closeP);
-          alpha = ok * (1 - f) * (isC ? 1 : s.alpha); scale = s.scale * (1 - 0.55 * (isC ? f : 0)); if (!isC) { x *= 1 - f * 0.9; z *= 1 - f * 0.9; }
+          // the shell shuts: every card sinks into the bowl and is GONE (cardAlpha) before the lid is over it; none is drawn in the hold
+          const g = cardAlpha(phase, true, closeP), q = Math.min(1, closeP / CARD_GONE_T);
+          alpha = ok * g * (isC ? 1 : s.alpha); scale = s.scale * (1 - 0.7 * ease(q)); x *= 1 - ease(q) * 0.9; z *= 1 - ease(q) * 0.9;
         } else if (phase === 'solidify' || phase === 'rising' || phase === 'chat' || phase === 'sinking') {
           if (isC) {
             const g = ease(solidP);
             scale = s.scale + (1 - s.scale) * g; solid = g; x = s.x * sp * (1 - g); z = s.z * (1 - g); tilt = 0; alpha = ok;
             // once the real friend rises the card fades; Bati / groups stay as a solid figure until the chat is left
-            if (e.kind === 'friend' && (phase === 'rising' || phase === 'chat' || phase === 'sinking')) alpha *= phase === 'rising' ? 1 - Math.min(1, riseP * 2.2) : 0;
+            if (e.kind === 'friend' && (phase === 'rising' || phase === 'chat' || phase === 'sinking')) alpha *= shell ? 0 : phase === 'rising' ? 1 - Math.min(1, riseP * 2.2) : 0; // a friend has no card once the real one rises (the shells never show it at all)
             if (e.kind !== 'friend' && phase === 'sinking') alpha *= riseP;
             if (e.kind !== 'friend' && shell && phase === 'rising') alpha *= riseP;
           } else {
@@ -559,6 +560,8 @@ export function createSummonPad(o: PadOpts) {
     state: () => ({ phase, pos: car.pos, centre: entries[centreOf(car)]?.id ?? null, n: car.n, openK, sumK, alive: lastAlive, cells: cells.size, painted: painted.size, instances: N }),
     /** test hooks */
     lid: () => lidCur,
+    /** test: the largest card alpha now (0 = no hologram is drawn) */
+    cardMax: () => { let m = 0; for (let i = 0; i < HOLO_CAP; i++) m = Math.max(m, Math.abs(HA[i * 4 + 3])); return m; },
     debug: { freeze: (on: boolean) => { timeScale = on ? 0 : 1; }, step: (sec: number) => { extraT += sec; }, setPos: (p: number) => { car = { ...car, pos: p, target: null }; }, setSum: (k: number) => { sumK = k; uni.uSum.value = k; }, setOpenK: (k: number) => { openK = k; } },
     dispose() {
       window.removeEventListener('keydown', onKey);

@@ -915,7 +915,7 @@ export function createMoonWorld(o: WorldOpts) {
       if (sF < 0.002) continue; // scaled away while the chat camera passes it
       const i = kitList.length;
       const e = kitPool[i] ?? (kitPool[i] = { x: 0, y: 0, z: 0, face: 0, s: 1, accent: '', userId: '', id: 0, d: 0, flap: 5, ph: 0 });
-      e.x = x; e.y = y; e.z = z; e.face = fo.yaw; e.s = Math.max(0.001, sF); e.accent = fo.colour; e.userId = fo.userId; e.id = f.id; e.d = chatting ? 0 : d; e.ph = f.ph;
+      e.x = x; e.y = y; e.z = z; e.face = fo.yaw; e.s = Math.max(0.001, sF); e.accent = fo.colour; e.userId = fo.userId; e.id = f.id; e.d = chatting || ride ? 0 : d; /* a summoned friend is the nearest figure: it wears the real head (a far friend would get the baked head card, which showed upside down while it rose) */ e.ph = f.ph;
       const flap = 5 + Math.abs(f.w) * f.rad * 4 + (target ? 2 : 0); // MeadowCanvas.tsx L1522
       e.flap = moonKit ? flap / 6 : flap; // the Moon kit's own rate is about 1 (its drift is slow: lib/trip3d/moonFriendKits.ts)
       if (walkFriends) {
