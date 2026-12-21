@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { NOTE_EMPTY, NOTE_UNAVAILABLE, noteForFault, pickMic, takeOutcome } from './micSel';
-import { fakeRecognizer, type RecognizerCtor } from '../moonchat/speech';
+import { NOTE_EMPTY, NOTE_UNAVAILABLE, micGate, noteForFault, pickMic, takeOutcome } from './micSel';
+import { micEnv } from '../mic/core';
+import { fakeRecognizer, recognizerCtor, type RecognizerCtor } from '../moonchat/speech';
 
 const REAL = class {} as unknown as RecognizerCtor;
 const fake = () => fakeRecognizer('ねこ');
@@ -20,4 +21,40 @@ describe('take outcome', () => {
     expect(noteForFault('unsupported').keyboard).toBe(true);
   });
   it('the words', () => { expect(NOTE_EMPTY).toBe('きこえなかったよ。もういちど'); expect(NOTE_UNAVAILABLE).toBe('マイクが つかえません'); });
+});
+
+const IPAD_SAFARI = micEnv('Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1');
+const IPAD_CHROME = micEnv('Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120.0 Mobile/15E148 Safari/604.1');
+describe('mic gate (real mic by default)', () => {
+  const g = globalThis as unknown as { window?: unknown };
+  const had = 'window' in g, prev = g.window;
+  const withWindow = (w: unknown, f: () => void) => { g.window = w; try { f(); } finally { if (had) g.window = prev; else delete g.window; } };
+  it('webkitSpeechRecognition present: the mic is ENABLED with no URL param', () => {
+    withWindow({ webkitSpeechRecognition: REAL }, () => {
+      const m = pickMic(null, recognizerCtor(), fake, denied);
+      expect(m.kind).toBe('real');
+      expect(micGate(m.kind, m.ctor, IPAD_SAFARI)).toEqual({ blocked: false, reason: 'ok' });
+    });
+  });
+  it('SpeechRecognition (standard name) works the same', () => { withWindow({ SpeechRecognition: REAL }, () => { expect(recognizerCtor()).toBe(REAL); }); });
+  it('absent (headless / old browser): blocked, the note is shown', () => {
+    withWindow({}, () => {
+      const m = pickMic(null, recognizerCtor(), fake, denied);
+      expect(m.kind).toBe('none');
+      expect(micGate(m.kind, m.ctor, IPAD_SAFARI)).toEqual({ blocked: true, reason: 'none' });
+      expect(noteForFault('unsupported').note).toBe(NOTE_UNAVAILABLE);
+    });
+  });
+  it('?mic=real is the same as no param', () => {
+    withWindow({ webkitSpeechRecognition: REAL }, () => {
+      const a = pickMic(null, recognizerCtor(), fake, denied), b = pickMic('real', recognizerCtor(), fake, denied);
+      expect(b).toEqual(a); expect(micGate(b.kind, b.ctor, IPAD_SAFARI).blocked).toBe(false);
+    });
+  });
+  it('blocked only for unusable environments, simulated failures or a refused permission', () => {
+    expect(micGate('real', REAL, IPAD_CHROME)).toEqual({ blocked: true, reason: 'unusable' });
+    expect(micGate('unsupported', null, IPAD_SAFARI).blocked).toBe(true);
+    expect(micGate('real', REAL, IPAD_SAFARI, true)).toEqual({ blocked: true, reason: 'denied' });
+    expect(micGate('fake', fake(), IPAD_CHROME).blocked).toBe(false);
+  });
 });

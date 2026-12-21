@@ -16,14 +16,15 @@ import { groupByDay, mockThreads, railReducer, type RailState, type Thread, type
 import { BATI_CHAT_SHADOW } from '@/lib/moon3d/chatFlow';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
 import { shelfHash } from '@/lib/bluena/shelfStyle';
+import { alignTransform, measureOpaque } from '@/lib/bati/handover';
 import { Composer } from '@/components/moonchat/Composer';
 import { useAttach } from '@/components/moonchat/AttachTray';
 import { revokeItem } from '@/lib/moonchat/attachBrowser';
 import { toCards, type AttachItem } from '@/lib/moonchat/attach';
 import { useSwipeLeave } from '@/components/moon3d/useSwipeLeave';
 import { parseMicStyle } from '@/lib/moonchat/micMode';
-import { NOTE_UNAVAILABLE, noteForFault, pickMic, takeOutcome } from '@/lib/bati/micSel';
-import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailability, type RecognizerCtor } from '@/lib/moonchat/speech';
+import { NOTE_UNAVAILABLE, micGate, noteForFault, pickMic, takeOutcome } from '@/lib/bati/micSel';
+import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, type RecognizerCtor } from '@/lib/moonchat/speech';
 import { BluenaSheet } from '@/components/moonchat/BluenaSheet';
 import { CardPreview, Round, WorkCardView, cardTitle, useCardPreview } from '@/components/moonchat/WorkCardView';
 import type { CardItem } from '@/lib/moonchat/workCard';
@@ -383,7 +384,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   const [micErr, setMicErr] = useState('-');
   const noteTimer = useRef<number | null>(null);
   const showNote = (text: string, keys: boolean) => { setNote({ text, keys }); if (noteTimer.current) clearTimeout(noteTimer.current); noteTimer.current = window.setTimeout(() => setNote(null), 6000); };
-  const micBlocked = !micCtor || micDead || (mic.kind === 'real' && !speechAvailability(micCtor, micEnv).ok);
+  const micBlocked = micGate(mic.kind, micCtor, micEnv, micDead).blocked; // lib/bati/micSel.ts: enabled by default wherever a recogniser works
   const submit = () => { const t = text.trim(); if (!t) return; setText(''); sendMe(t); };
   useEffect(() => { if (typing) { const t = window.setTimeout(() => inputRef.current?.focus(), 30); return () => clearTimeout(t); } }, [typing]);
   useEffect(() => {
@@ -437,22 +438,26 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   const boxRef = useRef<HTMLDivElement>(null);
   const alignRef = useRef(overlay?.align);
   useEffect(() => {
-    // two frames after mount (the viewport size has settled, the layout is final), still hidden until then
-    let r2 = 0, t = 0;
-    const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => {
+    // the flat Bati is first drawn so its OPAQUE body sits exactly on the 3D Bati's projected rect (head top / boots / centre; the transparent wing margins of the
+    // picture do not count), then glides (0.35 s) to its layout slot. Two frames after mount (the layout is final); hidden until then: a one-frame cut.
+    let r2 = 0, t = 0, dead = false;
+    const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(async () => {
       const a = alignRef.current, el = boxRef.current, img = figRef.current;
       alignRef.current = undefined;
-      if (el) el.style.visibility = 'visible';
-      if (!a || !el || !img) return;
-      const r = img.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const k = (a.bottom - a.top) / r.height, dx = a.cx - (r.left + r.width / 2), dy = a.bottom - r.bottom;
+      if (!a || !el || !img) { if (el) el.style.visibility = 'visible'; return; }
+      const op = await measureOpaque(BATI_LOOK.src);
+      if (dead) return;
+      const r = img.getBoundingClientRect(), b = el.getBoundingClientRect();
+      if (!r.width || !r.height) { el.style.visibility = 'visible'; return; }
+      const origin = { x: b.left + b.width / 2, y: b.bottom };
+      const tr = alignTransform(a, origin, { left: r.left, top: r.top, width: r.width, height: r.height }, op);
       el.style.transformOrigin = '50% 100%';
       el.style.transition = 'none';
-      el.style.transform = `translate(${dx}px, ${dy}px) scale(${k})`;
-      t = window.setTimeout(() => { el.style.transition = 'transform 560ms cubic-bezier(.2,.9,.25,1)'; el.style.transform = 'none'; }, 420);
+      el.style.transform = `translate(${tr.dx}px, ${tr.dy}px) scale(${tr.k})`;
+      el.style.visibility = 'visible';
+      t = window.setTimeout(() => { el.style.transition = 'transform 350ms cubic-bezier(.2,.9,.25,1)'; el.style.transform = 'none'; }, 260);
     }); });
-    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); clearTimeout(t); };
+    return () => { dead = true; cancelAnimationFrame(r1); cancelAnimationFrame(r2); clearTimeout(t); };
   }, []);
   /** where the tail points: Bati's mouth, in client coordinates */
   const mouth = () => { const r = figRef.current?.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width * BATI_LOOK.mouth.x, y: r.top + r.height * BATI_LOOK.mouth.y } : null; };
