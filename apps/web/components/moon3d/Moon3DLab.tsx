@@ -340,6 +340,7 @@ export function Moon3DLab() {
         reduced,
         style: domeStyleFrom(params.get('domestyle')),
         planets: params.get('domeplanets') !== '0',
+        bgVariant: Number(params.get('bg')) === 2 ? 2 : 1,
         onEvent: (e) => {
           if (e.type === 'moved') { setHint(false); markHintSeen(); }
           else if (e.type === 'ui') setBui(e.ui);

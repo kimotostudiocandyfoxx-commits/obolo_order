@@ -65,3 +65,19 @@ export const PLANET_TITLES: Record<string, { en: string; ja: string }> = {
 export const LOCKED_TITLE = '· · · · ·';
 /** what the title area shows for a slot: the name when it is released, the dotted mark when it is locked */
 export const titleFor = (id: string): { en: string; ja: string } => (selectable(id) ? PLANET_TITLES[id] ?? { en: id.toUpperCase(), ja: '' } : { en: LOCKED_TITLE, ja: '' });
+
+/** the generated epic backdrops per planet: a landscape 3:2 picture (iPad / wide) and portrait 2:3 pictures (phones; `?bg=2` picks the second). Cover-fit, never mapped on the sphere. */
+export const PLANET_IMAGES: Record<string, { land: string; port?: string[] }> = {
+  moon: { land: '/lab/moon/epic/C_moon_horizon_dusk.webp', port: ['/lab/moon/epic/portrait/MOON_1.webp', '/lab/moon/epic/portrait/MOON_2.webp'] },
+  jupiter: { land: '/lab/moon/epic/J2_jupiter_limb.webp', port: ['/lab/moon/epic/portrait/JUPITER_1.webp', '/lab/moon/epic/portrait/JUPITER_2.webp'] },
+  mercury: { land: '/lab/moon/epic/M2_mercury_orbit.webp', port: ['/lab/moon/epic/portrait/MERCURY_1.webp', '/lab/moon/epic/portrait/MERCURY_2.webp'] },
+};
+/** the picture for a planet and a viewport: portrait pictures for aspect < 0.8 (phones, iPad portrait), the landscape one otherwise */
+export const backdropUrl = (id: string, aspect: number, variant = 1, images = PLANET_IMAGES): string | null => { const e = images[id]; if (!e) return null; return aspect < 0.8 && e.port?.length ? e.port[Math.min(e.port.length, Math.max(1, variant)) - 1] : e.land; };
+/** where the hero subject sits (0 = left / top, 1 = right / bottom): the cover-fit crop keeps it visible */
+export const COVER_ANCHOR = { x: 0.5, y: 0 } as const;
+/** cover-fit of a picture (aspect ia) on a screen (aspect sa): the uv scale and offset (v up; the anchor y = 0 keeps the TOP of the picture) */
+export function coverUv(ia: number, sa: number, ax = COVER_ANCHOR.x, ay = COVER_ANCHOR.y): { sx: number; sy: number; ox: number; oy: number } {
+  if (sa < ia) { const sx = sa / ia; return { sx, sy: 1, ox: (1 - sx) * ax, oy: 0 }; }
+  const sy = ia / sa; return { sx: 1, sy, ox: 0, oy: (1 - sy) * (1 - ay) };
+}

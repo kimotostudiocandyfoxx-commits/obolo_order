@@ -86,6 +86,8 @@ const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; 
 const pose: Pose = { x: 0, y: 0, size: 0, alpha: 0 };
 
 export function createDomeBrowser(o: {
+  /** the seated planet space: thumbnails are the bare round picture on a soft dark feathered shadow (no rings) */
+  feather?: boolean;
   /** ?domestyle=1..5: the premium theme's frame / label tokens (null = the standard look) */
   theme?: DomeTheme | null;
   decorate?: <M extends THREE.Material>(m: M) => M;
@@ -108,6 +110,7 @@ export function createDomeBrowser(o: {
   // bottom-up (owner 2026-12-21): the rows are stored bottom first; the dome lays them out top-down, so it takes them reversed and starts focused on the LAST (bottom-most) row
   // the per-planet view (the strip at the bottom): 'moon' = everything; another planet = only its works, empty folders hidden (edit mode shows them dimmed, a folder just created stays)
   let planetId = MOON, freshFolder = '';
+  const FEATHER = !!o.feather;
   const buildView = (open: { folder: string; bundle: string } | null) => bottomUp(viewForPlanet(lib, planetId, { edit, fresh: freshFolder, open }));
   let view: BrowseFolder[] = bottomUp(viewOf(lib, null));
   let st = newState(view.map((f) => f.items.length), view.length - 1);
@@ -231,11 +234,12 @@ export function createDomeBrowser(o: {
     const x0 = (c % COLS) * S, y0 = Math.floor(c / COLS) * S, cx = x0 + S / 2, cy = y0 + S / 2;
     A.clearRect(x0, y0, S, S);
     // the soft dark backing (contrast against the glass and the sky)
-    const g = A.createRadialGradient(cx, cy, S * 0.3, cx, cy, S * 0.5);
-    g.addColorStop(0, 'rgba(14,16,50,0.66)'); g.addColorStop(0.72, 'rgba(14,16,50,0.5)'); g.addColorStop(1, 'rgba(14,16,50,0)');
+    const g = FEATHER ? A.createRadialGradient(cx, cy + S * 0.04, S * 0.08, cx, cy + S * 0.04, S * 0.5) : A.createRadialGradient(cx, cy, S * 0.3, cx, cy, S * 0.5);
+    if (FEATHER) { g.addColorStop(0, 'rgba(2,2,12,0.62)'); g.addColorStop(0.55, 'rgba(2,2,12,0.5)'); g.addColorStop(0.8, 'rgba(2,2,12,0.18)'); g.addColorStop(1, 'rgba(2,2,12,0)'); } // a soft dark feather (1.6x the picture), slightly below it
+    else { g.addColorStop(0, 'rgba(14,16,50,0.66)'); g.addColorStop(0.72, 'rgba(14,16,50,0.5)'); g.addColorStop(1, 'rgba(14,16,50,0)'); }
     A.fillStyle = g; A.beginPath(); A.arc(cx, cy, S * 0.5, 0, TAU); A.fill();
     // the picture, centre-cropped to the circle; a bundle = a collage of up to four members with thin cream seams
-    const r = S * 0.375;
+    const r = FEATHER ? S * 0.3 : S * 0.375; // feather mode: the circle is smaller inside the cell, the quad is drawn bigger
     A.save(); A.beginPath(); A.arc(cx, cy, r, 0, TAU); A.clip();
     if (item.kind === 'bundle') {
       const ms = collageOf(item), n = Math.max(1, ms.length), L = cx - r, T = cy - r, D2 = r * 2, h = r;
@@ -248,7 +252,7 @@ export function createDomeBrowser(o: {
       if (n > 2) { A.beginPath(); A.moveTo(n === 3 ? cx : L, cy); A.lineTo(L + D2, cy); A.stroke(); }
     } else drawCover(imgs[0], item.id, cx - r, cy - r, r * 2, r * 2);
     A.restore();
-    ring(cx, cy, r, ringSeed(item.id), item.kind === 'bundle');
+    if (!FEATHER) ring(cx, cy, r, ringSeed(item.id), item.kind === 'bundle');
     const bx = cx + Math.cos(BADGE.angle) * (r + 2), by = cy + Math.sin(BADGE.angle) * (r + 2), br = S * BADGE.cellShare;
     const disc = (x: number, y: number, rad: number) => { A.fillStyle = SHELF_COLORS.cream; A.beginPath(); A.arc(x, y, rad, 0, TAU); A.fill(); A.strokeStyle = TAG.outline; A.lineWidth = 2.2; A.stroke(); A.strokeStyle = SHELF_COLORS.badgeLine; A.lineWidth = 1; A.beginPath(); A.arc(x, y, rad - 3, 0, TAU); A.stroke(); };
     if (item.kind === 'song') {
@@ -444,7 +448,7 @@ export function createDomeBrowser(o: {
           const it = items[i], key = (it.ver ?? it.id) + (it.id === colId ? '|o' : ''), e = edit ? 1 : 0;
           if (cellId[c] !== key || cellE[c] !== e) { cellId[c] = key; cellE[c] = e; cellS[c] = 0; }
           const pop = it.id === freshId && performance.now() < freshUntil ? 1 + 0.22 * Math.sin(Math.min(1, (freshUntil - performance.now()) / 700) * 3.1416) : 1;
-          quad(pics, c, pose.x, pose.y, pose.size * pop, pose.size * pop, c === dragCell ? a * 0.25 : a, c, 0.62 + 0.38 * a, wig ? 0.05 * Math.sin(T * 9 + c * 1.7) : 0);
+          quad(pics, c, pose.x, pose.y, pose.size * pop * (FEATHER ? 1.25 : 1), pose.size * pop * (FEATHER ? 1.25 : 1), c === dragCell ? a * 0.25 : a, c, 0.62 + 0.38 * a, wig ? 0.05 * Math.sin(T * 9 + c * 1.7) : 0);
         }
       }
       const ls = r % 4, B = BROWSE.size * rp.s * vs;

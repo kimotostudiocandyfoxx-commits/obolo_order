@@ -55,3 +55,17 @@ describe('planet titles', () => {
     for (const p of PLANET_SLOTS) expect(PLANET_TITLES[p.id].en).toBe(PLANET_TITLES[p.id].en.toUpperCase());
   });
 });
+
+import { backdropUrl, coverUv, PLANET_IMAGES } from './planetView';
+describe('flat backdrops', () => {
+  it('portrait pictures for aspect < 0.8 (?bg=2 picks the second), the landscape one otherwise; a planet without a picture has none', () => {
+    expect(backdropUrl('moon', 390 / 844)).toBe(PLANET_IMAGES.moon.port![0]); expect(backdropUrl('moon', 390 / 844, 2)).toBe(PLANET_IMAGES.moon.port![1]);
+    expect(backdropUrl('jupiter', 820 / 1180)).toContain('JUPITER_1'); expect(backdropUrl('jupiter', 1180 / 820)).toBe(PLANET_IMAGES.jupiter.land); expect(backdropUrl('mercury', 0.79)).toContain('MERCURY'); expect(backdropUrl('mercury', 0.8)).toBe(PLANET_IMAGES.mercury.land);
+    expect(backdropUrl('saturn', 0.5)).toBeNull();
+  });
+  it('cover-fit keeps the top of the picture (the hero) and fills the screen', () => {
+    const a = coverUv(1.5, 390 / 844); expect(a.sy).toBe(1); expect(a.sx).toBeCloseTo((390 / 844) / 1.5); expect(a.ox).toBeCloseTo((1 - a.sx) * 0.5); expect(a.oy).toBe(0);
+    const b = coverUv(2 / 3, 390 / 844); expect(b.sx).toBeCloseTo(390 / 844 / (2 / 3)); // a portrait picture on a phone: nearly the whole width
+    const c = coverUv(0.5, 1.5); expect(c.sx).toBe(1); expect(c.sy).toBeCloseTo(0.5 / 1.5); expect(c.oy).toBeCloseTo(1 - c.sy); // v up: the top rows
+  });
+});

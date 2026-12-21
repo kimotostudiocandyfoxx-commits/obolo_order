@@ -25,6 +25,7 @@ export type DomeBg = {
   setFolder: (n: number, seed: string) => void;
   /** the planet strip's choice: swaps the backdrop (a short fade through dark) */
   setPlanet?: (id: string) => void;
+  setView?: (w: number, h: number) => void;
   dispose: () => void;
   stats: { tris: number; draws: number };
 };

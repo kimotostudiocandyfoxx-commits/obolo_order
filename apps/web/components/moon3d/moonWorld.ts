@@ -88,7 +88,7 @@ export type WorldOpts = {
   member: string;
   pics: string[];
   /** the seated view: folders of round thumbnails ('folders', default) or the old arc of pictures ('arc'); null source = the arc */
-  browse?: { source: CollectionSource | null; bg?: DomeBgMode; style?: DomeStyleId | null; /** the planet strip + per-planet backdrops (default on for the seated view; ?domeplanets=0 = the old single view) */ planets?: boolean; tone: DomeTone; reduced: boolean; onEvent: (e: BrowseEvent) => void };
+  browse?: { source: CollectionSource | null; bg?: DomeBgMode; style?: DomeStyleId | null; /** the planet strip + per-planet backdrops (default on for the seated view; ?domeplanets=0 = the old single view) */ planets?: boolean; /** ?bg=2 */ bgVariant?: number; tone: DomeTone; reduced: boolean; onEvent: (e: BrowseEvent) => void };
   dpr: number;
   onPhase: (p: Phase) => void;
   /** the hero's run to a chat friend ended without a chat (a press / the 6 s limit): the page forgets the chat it had started */
@@ -203,8 +203,8 @@ export function createMoonWorld(o: WorldOpts) {
   // ---- dome ----
   const seats: SeatPose[] = sofa.seats;
   let domeRef: GlassDome | null = null;
-  const browser: DomeBrowser | null = o.browse?.source ? createDomeBrowser({ theme: o.browse?.style ? DOME_THEMES[o.browse.style] : o.browse?.planets ? DOME_THEMES[1] : null, decorate: (m) => bend(m, 'dome'), host: o.canvas.parentElement ?? document.body, source: o.browse.source, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), project: (x, y, z) => screenB(x, y, z), onEvent: (e) => { if (e.type === 'ui') domeRef?.setFolder(e.ui.focus.count, e.ui.focus.id); o.browse?.onEvent(e); }, light: o.light, reduced: o.browse.reduced }) : null;
-  const dome: GlassDome = createGlassDome({ bg: o.browse?.bg, style: o.browse?.style, planets: o.browse?.planets, reduced: o.browse?.reduced, tone: o.browse?.tone, browser, decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), tableTop: sofa.tableTop, light: o.light });
+  const browser: DomeBrowser | null = o.browse?.source ? createDomeBrowser({ feather: !!o.browse?.planets && o.browse?.style == null, theme: o.browse?.style ? DOME_THEMES[o.browse.style] : o.browse?.planets ? DOME_THEMES[1] : null, decorate: (m) => bend(m, 'dome'), host: o.canvas.parentElement ?? document.body, source: o.browse.source, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), project: (x, y, z) => screenB(x, y, z), onEvent: (e) => { if (e.type === 'ui') domeRef?.setFolder(e.ui.focus.count, e.ui.focus.id); o.browse?.onEvent(e); }, light: o.light, reduced: o.browse.reduced }) : null;
+  const dome: GlassDome = createGlassDome({ bg: o.browse?.bg, style: o.browse?.style, planets: o.browse?.planets, variant: o.browse?.bgVariant, reduced: o.browse?.reduced, tone: o.browse?.tone, browser, decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), tableTop: sofa.tableTop, light: o.light });
   domeRef = dome;
   scene.add(dome.group);
   let picsReady: Promise<void> | null = null;
@@ -527,7 +527,7 @@ export function createMoonWorld(o: WorldOpts) {
     renderer.setSize(W, H, false);
     cam.aspect = W / H;
     cam.updateProjectionMatrix();
-    browser?.setView(W, H);
+    browser?.setView(W, H); dome.setView(W, H);
   }
   const ro = new ResizeObserver(resize);
   if (o.canvas.parentElement) ro.observe(o.canvas.parentElement);
