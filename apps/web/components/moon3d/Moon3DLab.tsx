@@ -43,7 +43,7 @@ import { SummonPicker, type LabelApi } from './SummonPicker';
 import { PlanetJump } from './PlanetJump';
 import { jumpModeFrom } from '@/lib/moon3d/planets';
 import type { PadEvent } from './SummonPad';
-import { mergeEntries, mockSummonSource, pickerFrom, summonOn, FIRST_PAGE, type SummonEntry, type SummonSource } from '@/lib/moon3d/summon';
+import { mergeEntries, mockSummonSource, summonOn, FIRST_PAGE, type SummonEntry, type SummonSource } from '@/lib/moon3d/summon';
 
 /**
  * /lab/moon3d: My Moon as a 3D plaza (first version, dummy data only, not wired to the core).
@@ -55,7 +55,7 @@ import { mergeEntries, mockSummonSource, pickerFrom, summonOn, FIRST_PAGE, type 
  *          ?body=3000 (the prepared 3000-triangle body for all figures; default 950)
  *          ?hero=moonBody (default: the standing walk / run Moon body with the player's head; walk / run by the drag) | avatar (the old walking avatar) | moon (the floating body)
  *          ?friends=moonWalk (friends wander on the ground: state machine only, drawn with the floating body until the walking one lands)  ?lift=always (constant brush lift under friends)
- *          ?summon=1 (default) | 0 (the summon pad beside the sofa: the chat list lives there)  ?picker=holo (default: hologram carousel on the pad) | faces (round portraits, comparison)
+ *          ?summon=1 (default) | 0 (the summon pad beside the sofa: the chat list lives there)
  *          ?move=walk (default) | float (the avatar hero only)  ?avatar=standin (the avatar hero's stand-in)  ?member=<id>  ?stream=N  ?debug=1
  */
 /**
@@ -154,7 +154,6 @@ export function Moon3DLab() {
 
   // ---- the summon pad: the chat list is a hologram carousel on the pad (lib/moon3d/summon.ts, SummonPad.tsx, SummonPicker.tsx) ----
   const padOn = useMemo(() => summonOn(params.get('summon')), [params]);
-  const pickerMode = useMemo(() => pickerFrom(params.get('picker')), [params]);
   const [padAlive, setPadAlive] = useState<SummonEntry[]>([]);
   const [padCentre, setPadCentre] = useState<SummonEntry | null>(null);
   const [padEntries, setPadEntries] = useState<SummonEntry[]>([]);
@@ -392,7 +391,7 @@ export function Moon3DLab() {
       onTap: (t) => applyTapRef.current(t),
       jump: { on: params.get('jump') !== 'off', still: light || reduced },
       skyBlocked: () => jumpRef.current != null,
-      summon: summonOn(params.get('summon')) ? { variant: shellData ? 9 : 8, shell: shellData, picker: pickerFrom(params.get('picker')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,
+      summon: summonOn(params.get('summon')) ? { variant: shellData ? 9 : 8, shell: shellData, picker: 'holo', reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,
       onPreview: (id) => { bubbleId.current = id; setBubble(id); },
       onProject: (l) => onProjectRef.current(l),
     });
@@ -450,8 +449,8 @@ export function Moon3DLab() {
         : <BrushButton data-stand accent={domeTheme?.button} glyph="back" label="もどる" size={54} onClick={() => wref.current?.stand()} style={{ position: 'absolute', left: 14, top: 14, zIndex: 20 }} />
       )}
       {padOn && (
-        <SummonPicker mode={pickerMode} open={padOpen} alive={padAlive} centre={padCentre} entries={padEntries} compact={compact} apiRef={labelApi}
-          onConfirm={() => wref.current?.summon?.confirm()} onClose={() => wref.current?.summon?.close()} onPickFace={(e) => wref.current?.summon?.confirm(e)} onMore={() => void loadPad(true)} />
+        <SummonPicker open={padOpen} alive={padAlive} centre={padCentre} compact={compact} apiRef={labelApi}
+          onConfirm={() => wref.current?.summon?.confirm()} onClose={() => wref.current?.summon?.close()} />
       )}
       {jumpId && phase === 'plaza' && !thread && <PlanetJump id={jumpId} mode={jumpModeFrom(params.get('jump'))} compact={compact} onClose={() => setJumpId(null)} />}
       {params.get('debug') === '1' && <pre ref={debugEl} style={{ position: 'absolute', right: 8, top: 8, margin: 0, padding: '4px 8px', background: '#000a', color: '#fff', fontSize: 11, zIndex: 40, pointerEvents: 'none' }} />}

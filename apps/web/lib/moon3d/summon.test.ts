@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PAD_BODY, RIM_DWELL, nearPadRim, outsidePad, padColliderR, mockSummonSource, startIndex, PAD, PAD_BURST, PAD_YAW, padYaw, PORTRAIT_PAN, START_X, isPortraitView, aliveIndices, avoidPad, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, mergeEntries, needMore, onPad, orderEntries, pickerFrom,
+  PAD_BODY, RIM_DWELL, nearPadRim, outsidePad, padColliderR, mockSummonSource, startIndex, PAD, PAD_BURST, PAD_YAW, padYaw, PORTRAIT_PAN, START_X, isPortraitView, aliveIndices, avoidPad, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, mergeEntries, needMore, onPad, orderEntries,
   CARD_GONE, LID_IDLE, cardAlpha, isShell, visibility, lidAmount, reduceSummon, release, settled, stepCarousel, summonOn, summonTimes, totalSummonS, type SummonEntry, type SummonPhase,
 } from './summon';
 import { DOME } from './params';
@@ -29,7 +29,6 @@ describe('summon pad: entries', () => {
   });
   it('flags', () => {
     expect(summonOn(null)).toBe(true); expect(summonOn('0')).toBe(false); expect(summonOn('1')).toBe(true);
-    expect(pickerFrom(null)).toBe('holo'); expect(pickerFrom('faces')).toBe('faces');
   });
 });
 

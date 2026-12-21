@@ -8,22 +8,17 @@ import type { PadLabel } from './SummonPad';
 
 /**
  * The DOM over the 3D summon pad (SummonPad.tsx draws the holograms): the tiny hand-lettered NAME under each hologram, the unread crescent above its head (never a number), the
- * small hand-painted よぶ button under the middle name, and the back button. No vertical list anywhere. `?picker=faces` shows the earlier idea instead, for comparison:
- * a horizontal swipe row of round face portraits at the bottom (CSS scroll-snap: momentum + snap for free), the middle one larger with a painted ring, tap it again to summon.
+ * small hand-painted よぶ button under the middle name, and the back button. No vertical list anywhere.
  * Positions come from the 3D side every frame as refs (no React render per frame).
  */
 export type LabelApi = { apply: (list: PadLabel[]) => void };
 type Props = {
-  mode: 'holo' | 'faces';
   /** the picker is up and swipeable (the pad's phase is 'open') */
   open: boolean;
   alive: SummonEntry[];
   centre: SummonEntry | null;
-  entries: SummonEntry[];
   onConfirm: () => void;
   onClose: () => void;
-  onPickFace: (e: SummonEntry) => void;
-  onMore: () => void;
   apiRef: MutableRefObject<LabelApi | null>;
   compact: boolean;
 };
@@ -47,7 +42,7 @@ export function Face({ e, size, ring }: { e: SummonEntry; size: number; ring?: b
   return <div style={{ ...base, background: `#e9e4f6 url(${chibi(e.fig)}) 50% 6% / 172% auto no-repeat` }} />;
 }
 
-export function SummonPicker({ mode, open, alive, centre, entries, onConfirm, onClose, onPickFace, onMore, apiRef, compact }: Props) {
+export function SummonPicker({ open, alive, centre, onConfirm, onClose, apiRef, compact }: Props) {
   const els = useRef(new Map<string, HTMLElement>());
   const marks = useRef(new Map<string, HTMLElement>());
   const aliveRef = useRef(alive);
@@ -70,46 +65,6 @@ export function SummonPicker({ mode, open, alive, centre, entries, onConfirm, on
     for (const [id, el] of els.current) if (!seen.has(id)) el.style.opacity = '0';
   }, [compact]);
   useEffect(() => { apiRef.current = { apply }; return () => { apiRef.current = null; }; }, [apply, apiRef]);
-
-  // ---- faces mode: a horizontal scroll-snap row ----
-  const rowRef = useRef<HTMLDivElement>(null);
-  const centreIdx = useRef(0);
-  const onScroll = useCallback(() => {
-    const r = rowRef.current; if (!r) return;
-    const item = r.firstElementChild?.nextElementSibling as HTMLElement | null;
-    const w = item ? item.getBoundingClientRect().width + 10 : 84;
-    const i = Math.max(0, Math.min(entries.length - 1, Math.round(r.scrollLeft / w)));
-    if (i !== centreIdx.current) {
-      centreIdx.current = i;
-      r.querySelectorAll<HTMLElement>('[data-face]').forEach((n, k) => { const c = k === i; n.style.transform = c ? 'scale(1.32)' : 'scale(0.9)'; n.style.opacity = c ? '1' : '0.75'; });
-    }
-    if (i >= entries.length - 5) onMore();
-  }, [entries.length, onMore]);
-
-  if (mode === 'faces') {
-    if (!open) return null;
-    return (
-      <>
-        <BackBtn onClose={onClose} />
-        <div data-summon-faces style={{ position: 'absolute', left: 0, right: 0, bottom: compact ? 24 : 18, height: 112, zIndex: 25 }}>
-          <div ref={rowRef} onScroll={onScroll} style={{ display: 'flex', alignItems: 'center', gap: 10, overflowX: 'auto', scrollSnapType: 'x mandatory', height: '100%', padding: '0 calc(50% - 38px)', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x' }}>
-            <span style={{ flex: '0 0 0' }} />
-            {entries.map((e, i) => (
-              <button key={keyOf(e)} data-face={e.id} onClick={() => { const r = rowRef.current; if (i === centreIdx.current) onPickFace(e); else r?.scrollTo({ left: i * 84, behavior: 'smooth' }); }}
-                style={{ flex: '0 0 auto', width: 76, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, border: 'none', background: 'none', padding: 0, cursor: 'pointer', scrollSnapAlign: 'center', transition: 'transform 200ms ease, opacity 200ms ease', transform: i === 0 ? 'scale(1.32)' : 'scale(0.9)', opacity: i === 0 ? 1 : 0.75, fontFamily: FONT }}>
-                <span style={{ position: 'relative', display: 'block' }}>
-                  <Face e={e} size={60} ring={i === 0} />
-                  {e.unread > 0 && <span style={{ position: 'absolute', right: -10, top: -14 }}><UnreadMark n={e.unread} scale={0.4} /></span>}
-                </span>
-                <span style={{ fontSize: 10, color: CREAM, textShadow: `0 1px 2px ${INK}`, whiteSpace: 'nowrap', maxWidth: 72, overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.name}</span>
-              </button>
-            ))}
-            <span style={{ flex: '0 0 0' }} />
-          </div>
-        </div>
-      </>
-    );
-  }
 
   return (
     <>

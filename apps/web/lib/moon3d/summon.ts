@@ -6,7 +6,7 @@ import { chatFigureId } from './chatFlow';
  * middle, the neighbours on a shallow arc, smaller and fainter), the player swipes sideways to bring the next one to the middle, taps the middle one (or よぶ) and that
  * friend is summoned: the hologram solidifies, the real friend rises out of the pad and the existing tap-to-chat flow starts. Pure logic here (tested): the entry order,
  * the carousel (drag, momentum, snap), the hologram slots, the summon state machine and its timings, the pad's place. The look is components/moon3d/SummonPad.tsx.
- * ?summon=1 (default) | 0   ?picker=holo (default) | faces (round portraits at the bottom, for comparison)
+ * ?summon=1 (default) | 0
  */
 export type SummonKind = 'friend' | 'group';
 export type SummonEntry = {
@@ -32,8 +32,7 @@ export interface SummonSource {
 export const summonOn = (q: string | null) => q !== '0';
 /** 9 = the modelled cloud clam (Tripo GLB of the owner's concept s3); 8 = the procedural clam, used only when the GLB does not load (the other pad designs were removed) */
 export type PadVariant = 8 | 9;
-export type PickerMode = 'holo' | 'faces';
-export const pickerFrom = (q: string | null): PickerMode => (q === 'faces' ? 'faces' : 'holo');
+export type PickerMode = 'holo'; // the hologram carousel on the pad (the round-faces row was removed)
 
 // ---- the pad's place ----------------------------------------------------------------------------------------------------------------------------
 /**
