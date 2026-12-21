@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { DOLLY, camTransform, dollyCam, dollyListenerX, parseDuoCam, FOCUS, IDLE, bubbleBottomY, parseChatLayout, bubbleCx, duoLayout, figurePose, focusStart, focusTick, handoverTransform, holdMs, poseTransform } from './duo';
+
+const PHONE = duoLayout({ w: 390, h: 844, bottomUi: 130 });
+const PAD = duoLayout({ w: 1180, h: 820, bottomUi: 130 });
+describe('focus state', () => {
+  it('the speaker takes the camera and releases after the line + 0.4 s', () => {
+    let s = focusStart('friend', 1000, 2);
+    expect(s.focus).toBe('friend'); expect(s.releaseAt).toBe(1000 + 2000 + 400);
+    expect(focusTick(s, 3300).focus).toBe('friend');
+    expect(focusTick(s, 3400)).toEqual(IDLE);
+    s = focusStart('me', 1500, 0.2); expect(s.releaseAt).toBe(1500 + holdMs(0.2)); expect(holdMs(0.2)).toBe(1400);
+  });
+  it('a new line swings the camera to the other side', () => { const a = focusStart('me', 0, 1); const b = focusStart('friend', 500, 1); expect(a.focus).not.toBe(b.focus); });
+});
+describe('geometry', () => {
+  it('phone: each figure about 46 % of the width, the friend left and me right on one floor', () => {
+    expect(PHONE.figW / 390).toBeCloseTo(0.46, 2); expect(PHONE.slot.friend).toBeLessThan(195); expect(PHONE.slot.me).toBeGreaterThan(195);
+  });
+  it('speaker x1.35 (about 62 % of the phone width), listener x0.85, neutral x1', () => {
+    expect(figurePose(PHONE, 'friend', 'friend').s).toBe(1.35); expect(figurePose(PHONE, 'me', 'friend').s).toBe(0.85); expect(figurePose(PHONE, 'friend', 'none').s).toBe(1);
+    expect(PHONE.figW * 1.35 / 390).toBeCloseTo(0.62, 1);
+  });
+  it('the speaker slides toward the centre, the listener stays at its edge', () => {
+    expect(figurePose(PHONE, 'friend', 'friend').cx).toBeGreaterThan(PHONE.slot.friend);
+    expect(figurePose(PHONE, 'me', 'me').cx).toBeLessThan(PHONE.slot.me);
+    expect(figurePose(PHONE, 'me', 'friend').cx).toBeGreaterThanOrEqual(PHONE.slot.me);
+  });
+  it('figures stay on the screen in every focus', () => {
+    for (const g of [PHONE, PAD]) for (const who of ['friend', 'me'] as const) for (const f of ['none', 'friend', 'me'] as const) {
+      const p = figurePose(g, who, f), half = (g.figW * p.s) / 2;
+      expect(p.cx - half).toBeGreaterThanOrEqual(0); expect(p.cx + half).toBeLessThanOrEqual(g.w);
+    }
+  });
+  it('the bubble leans toward the speaker and sits above the tallest head (never over a face)', () => {
+    expect(bubbleCx(PHONE, 'friend')).toBeLessThan(195); expect(bubbleCx(PHONE, 'me')).toBeGreaterThan(195); expect(bubbleCx(PHONE, 'none')).toBe(195);
+    expect(PHONE.bubbleBottom).toBeLessThanOrEqual(PHONE.floorY - PHONE.figH * FOCUS.speaker);
+  });
+  it('the bubble fits above the enlarged head on every screen (nothing runs off the top)', () => {
+    for (const [w, h, b] of [[390, 844, 130], [360, 640, 120], [820, 1180, 140], [1180, 820, 280], [1180, 820, 130]] as const) { const g = duoLayout({ w, h, bottomUi: b }); expect(g.bubbleBottom - g.bubbleMaxH).toBeGreaterThanOrEqual(8); }
+  });
+  it('the history list sits above the bubble', () => { expect(PHONE.listTop + PHONE.listH).toBeLessThanOrEqual(PHONE.bubbleBottom - PHONE.bubbleMaxH); });
+  it('wider screens: more spacing, the height limits the size', () => { expect(PAD.slot.me - PAD.slot.friend).toBeGreaterThan(PHONE.slot.me - PHONE.slot.friend); expect(PAD.figH).toBeLessThanOrEqual(0.34 * 820 + 1); expect(PAD.bubbleBottom - PAD.bubbleMaxH).toBeGreaterThan(0); });
+});
+describe('transforms', () => {
+  it('the friend turns right, mine turns left', () => { expect(poseTransform(PHONE, 'friend', 'none')).toContain('rotateY(10deg)'); expect(poseTransform(PHONE, 'me', 'none')).toContain('rotateY(-10deg)'); });
+  it('the hand-over starts at the 3D friend rect and glides to the slot', () => {
+    const t = handoverTransform(PHONE, { cx: PHONE.slot.friend + 20, bottom: PHONE.floorY - 10, h: PHONE.figH * 1.2 });
+    expect(t).toContain('translate(20.0px, -10.0px)'); expect(t).toContain('scale(1.200)');
+  });
+});
+
+describe('default and bubble anchor', () => {
+  it('duo is the default, solo only when asked', () => { expect(parseChatLayout(null)).toBe('duo'); expect(parseChatLayout('')).toBe('duo'); expect(parseChatLayout('solo')).toBe('solo'); expect(parseChatLayout('duo')).toBe('duo'); });
+  it('the bubble sits above the idle heads, and higher (still above the head) while someone speaks', () => {
+    expect(bubbleBottomY(PHONE, 'none')).toBe(PHONE.floorY - PHONE.figH - 14);
+    expect(bubbleBottomY(PHONE, 'friend')).toBeLessThan(bubbleBottomY(PHONE, 'none'));
+    expect(bubbleBottomY(PHONE, 'friend')).toBeLessThanOrEqual(PHONE.bubbleBottom);
+  });
+});
+
+describe('dolly camera variant', () => {
+  it('scale is the default; dolly only when asked', () => { expect(parseDuoCam(null)).toBe('scale'); expect(parseDuoCam('dolly')).toBe('dolly'); });
+  it('neutral = no camera move', () => { expect(dollyCam(PHONE, 'none')).toEqual({ c: 1, dx: 0 }); expect(camTransform(PHONE, 'none')).toBe('translateX(0.0px) scale(1)'); });
+  it('the speaker comes to the middle (a little toward the listener side), pushed in x1.35', () => {
+    for (const f of ['friend', 'me'] as const) {
+      const { c, dx } = dollyCam(PHONE, f);
+      expect(c).toBe(DOLLY.push);
+      const x = PHONE.w / 2 + c * (PHONE.slot[f] - PHONE.w / 2) + dx;
+      expect(x).toBeCloseTo(f === 'friend' ? 0.38 * PHONE.w : 0.62 * PHONE.w, 3);
+    }
+  });
+  it('the listener stays partly in frame (its centre is on the screen), on the far side', () => {
+    expect(dollyListenerX(PHONE, 'friend')).toBeGreaterThan(PHONE.w * 0.8); expect(dollyListenerX(PHONE, 'friend')).toBeLessThanOrEqual(PHONE.w * 1.02);
+    expect(dollyListenerX(PHONE, 'me')).toBeLessThan(PHONE.w * 0.2); expect(dollyListenerX(PHONE, 'me')).toBeGreaterThanOrEqual(-PHONE.w * 0.02);
+  });
+  it('swinging from friend to me moves the pan smoothly through a single transform (no size jump)', () => { expect(dollyCam(PHONE, 'friend').c).toBe(dollyCam(PHONE, 'me').c); });
+});
