@@ -56,7 +56,7 @@ export function skyUp(s: SkyState, w: number, released: readonly boolean[]): { s
     const j = neighbour(s.index, dir, released.length);
     if (j >= 0 && released[j]) target = j; else if (j >= 0) locked = true;
   }
-  return { state: { ...s, target, drag: null, vel: 0 }, picked: target !== s.index ? target : null, locked };
+  return { state: { ...s, target, index: target, drag: null, vel: 0 }, picked: target !== s.index ? target : null, locked };
 }
 
 /** a tap on the planet strip: the index to go to (null when locked / unchanged) */

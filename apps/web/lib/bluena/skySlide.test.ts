@@ -27,6 +27,12 @@ describe('sky slide', () => {
     expect(s.pos).toBe(1); expect(s.index).toBe(1);
     expect(skyStep({ ...skyInit(0), target: 2 }, 0.016, true).pos).toBe(2);
   });
+  it('a committed swipe makes the neighbour the settled planet at once, so the next swipe counts from it', () => {
+    const r = skyUp(drag(0, -140), W, REL);
+    let s = r.state; expect(s.index).toBe(1);
+    s = skyDown({ ...s, pos: 0.97 }, 200, 0); s = skyMove(s, 60, 300, W, 0, 2);
+    expect(skyUp(s, W, REL).picked).toBe(2);
+  });
   it('a tap on a locked strip icon changes nothing', () => { const s = skyInit(1); expect(skyGo(s, 5, REL)).toBe(s); expect(skyGo(s, 2, REL).target).toBe(2); });
   it('draws only the selectable planets round the pos', () => {
     expect(skyVisible(0, REL)).toEqual([{ i: 0, off: 0 }]);
