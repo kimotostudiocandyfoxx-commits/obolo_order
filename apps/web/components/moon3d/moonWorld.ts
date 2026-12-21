@@ -44,7 +44,7 @@ import { BEND, bend, bendY } from '@/components/meadow/look';
 import { createGround, type Ground } from './ground';
 import { createSummonPad, type PadEvent, type SummonPad } from './SummonPad';
 import type { ShellData } from './shellGlb';
-import { PAD, PICK_CAM, padFocus, padCamOffset, padHeroSlot, padPickDist, RIM_DWELL, RIM_STOP_SPEED, nearPadRim, outsidePad, padColliderR, padFriendSpot, PORTRAIT_PAN, START_X, avoidPad, isPortraitView, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
+import { PAD, PICK_CAM, padFocus, padCamOffset, padHeroSlot, padPickDist, RIM_DWELL, RIM_STOP_SPEED, nearPadRim, outsidePad, padColliderR, padExitSpot, padFriendSpot, padGap, dwellIdle, dwellStep, PORTRAIT_PAN, START_X, avoidPad, isPortraitView, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
 import { SKY_BOT, SKY_TOP } from '@/lib/bluena/skyLook';
 import { createBluenaFollower } from './bluenaModel';
 import { lightsWant, scrimAlpha, stepLights } from '@/lib/bluena/cinema';
@@ -327,7 +327,8 @@ export function createMoonWorld(o: WorldOpts) {
   /** which friends exist: the ring's pick (lib/moon3d/orbits.ts) in order; new ones get Jupiter-rule anchors, gone ones sink away */
   let wantSet = new Set<string>();
   let padLastX = 0, padLastZ = 0;
-  let padDwell = 0; // seconds the hero has stood still by the pad's rim
+  let padDwellS = dwellIdle(); // the rim-dwell trigger: disarmed while the picker is up / after it, re-armed once the hero has left the zone (summon.ts dwellStep)
+  let padExit: { x: number; z: number } | null = null;
   let padBurst = 0; // 0 = none yet, 1 = the opening burst played, 2 = the calm one played
   /** a summoned friend is made if it is not in the plaza's pick (it stands on the pad; it sinks away afterwards unless the ring wants it) */
   const chatting0 = (fo: { userId: string }) => fo.userId === chatId;
@@ -873,9 +874,9 @@ export function createMoonWorld(o: WorldOpts) {
       // "stopped" = it really is not moving (a hero pressing into the rim keeps a wanted velocity but its position no longer changes)
       const moved = Math.hypot(st.x - padLastX, st.z - padLastZ) * U / Math.max(dt, 1e-3);
       padLastX = st.x; padLastZ = st.z;
-      const nearRim = nearPadRim(st.x * U, st.z * U, SC.HERO_R * U) && moved < RIM_STOP_SPEED;
-      padDwell = ms.phase === 'plaza' && !pad.isOpen() && nearRim ? padDwell + dt : 0;
-      if (padDwell >= RIM_DWELL) { padDwell = 0; pad.open(); }
+      const dw = dwellStep(padDwellS, { dt, gap: padGap(st.x * U, st.z * U, SC.HERO_R * U), stopped: moved < RIM_STOP_SPEED, plaza: ms.phase === 'plaza' && run.phase !== 'running', open: pad.isOpen() });
+      padDwellS = dw.s;
+      if (dw.fire) pad.open();
       // the picker is up (tap or dwell): the hero WALKS round to the front of the shell (summon.ts padHeroSlot) on a path clear of the sofa / dome / pad / friends, and faces the shell
       const pickerOn = pad.isOpen() && ms.phase === 'plaza';
       if (pickerOn && !padWasOpen) {
@@ -883,8 +884,16 @@ export function createMoonWorld(o: WorldOpts) {
         const circ = [...chatCircles, ...[...fobjs.values()].filter((q) => !q.leaving && q.k > 0.1).map((q) => ({ x: q.dx, z: q.dz, r: 0.8 }))];
         padWalk = { wp: planRun({ x: P.x, z: P.z }, padHeroSlot(), circ), i: 0 };
       }
+      // the picker just closed (back / swipe away / confirmed): the hero steps back out of the trigger zone
+      if (!pickerOn && padWasOpen && ms.phase === 'plaza' && pad.phase() === 'closed') padExit = padExitSpot(padColliderR(SC.HERO_R * U));
       padWasOpen = pickerOn;
       if (!pickerOn) padWalk = null;
+      if (padExit) {
+        // walk out (cancelled by any steering input or a chat / sit)
+        const gx = padExit.x / U - st.x, gz = padExit.z / U - st.z, gd = Math.hypot(gx, gz);
+        if (ms.phase !== 'plaza' || inp.hold || gd * U < 0.1 || pad.isOpen()) padExit = null;
+        else { const v = Math.min(runSpeedJ(SC.HERO_H_J) * 0.6, gd * 3.2), stp = Math.min(gd, v * dt); st.x += (gx / gd) * stp; st.z += (gz / gd) * stp; st.vx = (gx / gd) * stp / Math.max(dt, 1e-3); st.vz = (gz / gd) * stp / Math.max(dt, 1e-3); st.face = Math.atan2(gx, -gz); }
+      }
       if (pickerOn && padWalk) {
         st.dash = null; st.preview = null;
         const last = padWalk.i >= padWalk.wp.length - 1, tgt = padWalk.wp[padWalk.i];

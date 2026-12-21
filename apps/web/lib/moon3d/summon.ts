@@ -60,6 +60,30 @@ export const padColliderR = (walkerR: number) => PAD.r * PAD_BODY + walkerR;
 /** the picker opens when the hero stands near the pad's rim (within RIM_NEAR of the collider) and has stopped for DWELL seconds; a tap on the pad always opens it */
 export const RIM_NEAR = 0.6, RIM_DWELL = 0.4, RIM_STOP_SPEED = 0.5;
 export const nearPadRim = (x: number, z: number, walkerR: number) => Math.hypot(x - PAD.x, z - PAD.z) - padColliderR(walkerR) < RIM_NEAR;
+/** the gap between the hero's edge and the collider (avatar heights) */
+export const padGap = (x: number, z: number, walkerR: number) => Math.hypot(x - PAD.x, z - PAD.z) - padColliderR(walkerR);
+/**
+ * THE DWELL TRIGGER'S RE-ARM RULE (owner 12/21: pressing back closed nothing, the picker came straight back): the hero's front slot lies inside the rim zone, so the dwell fired again the moment the
+ * picker closed. Now the trigger is DISARMED whenever the pad opens (by dwell or by a tap) and only re-arms once the hero has been farther than REARM_GAP from the collider (it has left the zone);
+ * a deliberate tap on the pad opens it regardless. After the picker closes the hero also walks out to `padExitSpot`, beyond the re-arm gap.
+ */
+export const REARM_GAP = RIM_NEAR + 0.5;
+export type Dwell = { armed: boolean; t: number };
+export const dwellIdle = (): Dwell => ({ armed: true, t: 0 });
+export function dwellStep(s: Dwell, o: { dt: number; gap: number; stopped: boolean; plaza: boolean; open: boolean }): { s: Dwell; fire: boolean } {
+  if (o.open) return { s: { armed: false, t: 0 }, fire: false };
+  const armed = s.armed || o.gap > REARM_GAP;
+  if (!armed) return { s: { armed, t: 0 }, fire: false };
+  const near = o.plaza && o.gap < RIM_NEAR && o.stopped;
+  const t = near ? s.t + o.dt : 0;
+  if (t >= RIM_DWELL) return { s: { armed: false, t: 0 }, fire: true };
+  return { s: { armed, t }, fire: false };
+}
+/** where the hero steps out to when the picker closes: in front of the shell, outside the re-arm gap */
+export function padExitSpot(colliderR: number, yaw = PAD_YAW): { x: number; z: number } {
+  const f = padFront(yaw), d = colliderR + REARM_GAP + 0.4;
+  return { x: PAD.x + f.x * d - f.z * HERO_SLOT.left, z: PAD.z + f.z * d + f.x * HERO_SLOT.left };
+}
 /** a point (avatar heights) pushed out of the collider radius round the pad (radially; a point at the dead centre goes out the front, toward +z) */
 export function outsidePad(x: number, z: number, r: number): { x: number; z: number } {
   const dx = x - PAD.x, dz = z - PAD.z, d = Math.hypot(dx, dz);
