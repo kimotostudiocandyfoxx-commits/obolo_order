@@ -29,10 +29,14 @@ export const bluenaGlyph = () => (
   </g>
 );
 
-export function BluenaButton({ onClick, size = 56, style, calm, active }: { onClick: () => void; size?: number; style?: CSSProperties; calm?: boolean; active?: boolean }) {
+/** `pulse`: a counter; each change plays one tiny pulse (a new version arrived in a bundle). Flat scale only, no glow. */
+export function BluenaButton({ onClick, size = 56, style, calm, active, pulse }: { onClick: () => void; size?: number; style?: CSSProperties; calm?: boolean; active?: boolean; pulse?: number }) {
   return (
-    <button data-bluena-btn aria-label="ブルーナ" onClick={onClick} style={{ width: size, height: size, border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, flex: 'none', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', ...style }}>
-      <BtnArt kind="bluena" size={size} glyph={bluenaGlyph} state={active ? 'pressed' : 'idle'} calm={calm} />
+    <button data-bluena-btn data-pulse={pulse ?? 0} aria-label="ブルーナ" onClick={onClick} style={{ width: size, height: size, border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, flex: 'none', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', ...style }}>
+      <span key={pulse ?? 0} style={{ display: 'block', width: size, height: size, animation: pulse ? 'bluenaPulse 650ms ease-out 1' : undefined }}>
+        <BtnArt kind="bluena" size={size} glyph={bluenaGlyph} state={active ? 'pressed' : 'idle'} calm={calm} />
+      </span>
+      <style>{'@keyframes bluenaPulse{0%{transform:scale(1)}35%{transform:scale(1.18)}70%{transform:scale(.96)}100%{transform:scale(1)}}'}</style>
     </button>
   );
 }
