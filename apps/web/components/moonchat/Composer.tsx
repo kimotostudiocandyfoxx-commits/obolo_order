@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { MIC, createMicMode, type MicCfg, type MicEvent, type MicStyle } from '@/lib/moonchat/micMode';
 import { AttachTrayView, type AttachApi } from './AttachTray';
-import { BtnArt, PAINT, crossGlyph, kbGlyph, micGlyph, phoneGlyph, type BtnState } from './ButtonArt';
+import { BtnArt, PAINT, crossGlyph, kbGlyph, micGlyph, phoneGlyph, planeGlyph, type BtnState } from './ButtonArt';
 import { loadSheet, motionClock } from '@/lib/moonchat/motionPlayer';
 import { SLOT_JA, SLOT_NAMES, orderedSlots, type StickerPack, type StickerSlot } from '@/lib/moonchat/stickers';
 import { FONT } from './TypeLine';
 import { ArcFrame, CancelCloud, type ArcState } from './ArcFrame';
 import { BluenaButton } from './BluenaButton';
+import { BrushPlate } from './BrushPlate';
 
 /**
  * The Moon chat's input. MIC FIRST (owner 12/20): a big round mic at the bottom centre — HOLD to talk, release to send, slide UP to cancel —
@@ -162,7 +163,6 @@ export type ComposerProps = {
   onBlocked: () => void;
   hint: boolean;
   calm: boolean;
-  onPicToggle: () => void;
   /** the round Bluena button just LEFT of the mic (owner 12/21; same place in the friend chat and the Bati chat); opens the Bluena picker */
   onBluena?: () => void;
   /** a smaller sticker tray (see composerMetrics) */
@@ -171,8 +171,6 @@ export type ComposerProps = {
   kbHighlight?: boolean;
   /** a counter: each change plays one tiny pulse on the Bluena button (a new version arrived) */
   bluenaPulse?: number;
-  /** no image button in the keyboard row (the Bati chat) */
-  hidePic?: boolean;
   /** the phone button (pictures / videos from the phone) just left of Bluena + the tray above the composer; omit = no button */
   attach?: AttachApi;
   children?: React.ReactNode;
@@ -325,6 +323,7 @@ export function Composer(p: ComposerProps) {
   const gap = narrow ? 8 : 12;
   const micSize = narrow ? Math.min(m.mic + 8, 92) : m.mic + 8;
   const rowBottom = (size: number) => 14 + m.mic / 2 - size / 2;
+  const rowBtn = p.w < 400 ? 44 : 48; // the keyboard row's buttons: one ring size for phone, Bluena and mic
   const slot1 = micCx - micSize / 2 - gap - bw; // the slot left of the mic (Bluena; とりけし while a take is latched)
   const slot2 = slot1 - gap - bw; // the slot left of that (the phone)
   const kbBtn = (
@@ -371,12 +370,16 @@ export function Composer(p: ComposerProps) {
               </div>
             )}
             <div data-textbar style={{ position: 'absolute', left: 14, right: 14, bottom: 0, height: 64, display: 'flex', gap: 8, alignItems: 'center', paddingBottom: 'max(6px, env(safe-area-inset-bottom))' }}>
-              <button data-mic-back aria-label="はなす" onClick={() => p.setKb(false)} style={{ width: MIN_HIT, height: MIN_HIT, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', flex: 'none', padding: 0, display: 'grid', placeItems: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill={NIGHT} /><path d="M5 11 C5 16 8 18.5 12 18.5 C16 18.5 19 16 19 11" fill="none" stroke={NIGHT} strokeWidth="2" strokeLinecap="round" /></svg></button>
-              {p.onBluena && <BluenaButton onClick={p.onBluena} pulse={p.bluenaPulse} size={44} />}
-              {p.attach && <button data-phone-btn aria-label="スマホから えらぶ" onClick={() => fileIn.current?.click()} style={{ ...reset, width: 48, height: 48, flex: 'none' }}><BtnArt kind="phone" size={48} glyph={phoneGlyph} calm={p.calm} /></button>}
-              {!p.hidePic && <button data-pic-toggle aria-label="しゃしん" onClick={p.onPicToggle} style={{ width: 44, height: 44, borderRadius: '50%', border: `2px solid ${CREAM}66`, background: 'transparent', cursor: 'pointer', flex: 'none', padding: 0, display: 'grid', placeItems: 'center' }}><svg width="20" height="20" viewBox="0 0 22 22"><rect x="2" y="4" width="18" height="14" rx="3" fill="none" stroke={CREAM} strokeWidth="2" /><circle cx="8" cy="9.5" r="2" fill={CREAM} /><path d="M3 16 L9 11 L13 14 L16 12 L20 16" fill="none" stroke={CREAM} strokeWidth="2" strokeLinejoin="round" /></svg></button>}
-              <input ref={p.inputRef} data-chat-input value={p.text} maxLength={2000} onChange={(e) => p.setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) p.onSendText(); }} style={{ flex: 1, minWidth: 0, fontSize: 17, padding: '12px 18px', borderRadius: 999, border: `2px solid ${CREAM}55`, background: '#1d163399', color: CREAM, fontFamily: FONT, outline: 'none' }} />
-              <button data-chat-send aria-label="おくる" disabled={!p.text.trim()} onClick={p.onSendText} style={{ width: MIN_HIT, height: MIN_HIT, borderRadius: '50%', border: 'none', background: CREAM, cursor: p.text.trim() ? 'pointer' : 'default', opacity: p.text.trim() ? 1 : 0.5, flex: 'none' }}><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10 L17 3 L13 17 L10 11 Z" fill={NIGHT} /></svg></button>
+              {/* the same order and look as the voice row: phone | Bluena | mic (cream brush rings, one size), then the field and send */}
+              {p.attach && <button data-phone-btn aria-label="スマホから えらぶ" onClick={() => fileIn.current?.click()} style={{ ...reset, width: rowBtn, height: rowBtn, flex: 'none' }}><BtnArt kind="phone" size={rowBtn} glyph={phoneGlyph} calm={p.calm} /></button>}
+              {p.onBluena && <BluenaButton onClick={p.onBluena} pulse={p.bluenaPulse} calm={p.calm} size={rowBtn} />}
+              <button data-mic-back aria-label="はなす" onClick={() => p.setKb(false)} style={{ ...reset, width: rowBtn, height: rowBtn, flex: 'none' }}><BtnArt kind="mic" size={rowBtn} glyph={micGlyph(false)} calm={p.calm} /></button>
+              {/* the field: a hand-drawn brush frame on soft paper, dark readable words (16 px or more, so iOS does not zoom) */}
+              <BrushPlate seed={7} fill="#fff6de" line={NIGHT} r={22} data-chat-field="" style={{ flex: 1, minWidth: 0, height: rowBtn }}>
+                <input ref={p.inputRef} data-chat-input value={p.text} maxLength={2000} onChange={(e) => p.setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) p.onSendText(); }} style={{ display: 'block', width: '100%', height: rowBtn, boxSizing: 'border-box', fontSize: 17, padding: '0 18px', border: 'none', background: 'transparent', color: NIGHT, caretColor: NIGHT, fontFamily: FONT, outline: 'none' }} />
+              </BrushPlate>
+              {/* send: a brush-ring button with a hand-drawn paper plane; clearly off when empty, a bright cream ring when there are words */}
+              <button data-chat-send data-active={p.text.trim() ? 1 : 0} aria-label="おくる" disabled={!p.text.trim()} onClick={p.onSendText} style={{ ...reset, width: rowBtn, height: rowBtn, flex: 'none', cursor: p.text.trim() ? 'pointer' : 'default' }}><BtnArt kind="send" size={rowBtn} glyph={planeGlyph} state={p.text.trim() ? 'idle' : 'disabled'} calm={p.calm} /></button>
             </div>
           </>
         ) : (
