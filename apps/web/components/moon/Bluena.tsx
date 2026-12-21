@@ -1,43 +1,37 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BluenaMark } from '@/components/bluena/BluenaMark';
-import { BLUENA_ITEMS, type BluenaItem } from '@/lib/moon/moonMock';
-import { CREAM, INK } from './art';
+import { BluenaShelf } from '@/components/bluena/BluenaShelf';
+import { mockCollection, type CollectionSource } from '@/lib/moon3d/collectionModel';
+import type { BluenaItem } from '@/lib/moon/moonMock';
 
 /**
- * Bluena is carried at all times: ONE small button (the Bluena icon A: the moonstone orb on its cloud, no text; the old starry globe is gone from the Moon) fixed in the same screen corner on the Moon, inside chat
- * threads, and (a hook, not wired yet) in the plazas. One tap opens the panel with the user's own items (first version: own items only,
- * no friends-only / for-sale handling). `onPick` is given while a chat is open: choosing an item then puts it into the conversation.
- * HOOK: plazas can mount <BluenaButton /> unchanged (position: fixed, bottom-left).
+ * Bluena is carried at all times: ONE small button (the Bluena icon A: the moonstone orb on its cloud, no text) fixed in the same screen corner on the Moon (and in plazas).
+ * One tap, or a tap on the Bluena cloud that follows Bati (the 3D plaza emits 'openBluena'), slides up the Bluena SHELF: the very same folders / rows / bundles as the
+ * seated dome browser, compact (components/bluena/BluenaShelf.tsx; the old empty 4x2 grid is gone).
+ * Without `onPick` it is the browse presentation (tap = look, a bundle opens); with `onPick` (a chat is open on the 2D Moon) it is the send presentation:
+ * the chosen items go to the conversation one by one.
  */
-export function BluenaButton({ onPick, items = BLUENA_ITEMS, insetBottom = 14 }: { onPick?: (it: BluenaItem) => void; items?: BluenaItem[]; insetBottom?: number }) {
+export function BluenaButton({ onPick, insetBottom = 14, source }: { onPick?: (it: BluenaItem) => void; insetBottom?: number; source?: CollectionSource }) {
   const [open, setOpen] = useState(false);
-  const [look, setLook] = useState<BluenaItem | null>(null);
-  // touching Bluena in the 3D plaza (it follows Bati) emits 'openBluena': open the panel (the history UI comes later)
-  useEffect(() => { const h = () => { setLook(null); setOpen(true); }; window.addEventListener('openBluena', h); return () => window.removeEventListener('openBluena', h); }, []);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => { if (open) setSeen(true); }, [open]);
+  const lib = useRef<CollectionSource>(source ?? mockCollection(5));
+  // touching Bluena in the 3D plaza (it follows Bati) emits 'openBluena'
+  useEffect(() => { const h = () => setOpen(true); window.addEventListener('openBluena', h); return () => window.removeEventListener('openBluena', h); }, []);
   return (
     <>
-      {open && (
-        <div data-bluena-panel onClick={(e) => e.stopPropagation()} style={{ position: 'fixed', left: 14, bottom: insetBottom + 72, zIndex: 60, width: 'min(340px, calc(100vw - 28px))', background: CREAM, borderRadius: 18, padding: 10, boxShadow: '0 3px 0 #d9c49a', border: `2px solid ${INK}33`, boxSizing: 'border-box' }}>
-          {look && !onPick ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={look.img} alt="" onClick={() => setLook(null)} style={{ width: '100%', borderRadius: 12, display: 'block' }} />
-          ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
-              {items.map((it) => (
-                <button key={it.id} data-bluena-item={it.id} aria-label="えらぶ" onClick={() => { if (onPick) { onPick(it); setOpen(false); } else setLook(it); }} style={{ border: 'none', padding: 0, borderRadius: 10, overflow: 'hidden', aspectRatio: '1', background: '#f3e4c2', cursor: 'pointer' }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={it.img} alt="" draggable={false} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+      {(open || seen) && <BluenaShelf
+        mode={onPick ? 'send' : 'browse'} open={open} position="fixed" source={lib.current} onSourceChange={(l) => { lib.current = l; }}
+        onClose={() => setOpen(false)}
+        onSend={(cards) => { for (const c of cards) onPick?.({ id: c.id, img: c.imageUrl ?? c.collage?.[0] ?? '' }); setOpen(false); }}
+      />}
+      {!open && (
+        <button data-bluena-button aria-label="ブルーナ" onClick={(e) => { e.stopPropagation(); setOpen(true); }} style={{ position: 'fixed', left: 14, bottom: insetBottom, zIndex: 61, width: 58, height: 58, borderRadius: '50%', border: 'none', background: 'transparent', padding: 0, cursor: 'pointer' }}>
+          <BluenaMark size={58} flat={false} />
+        </button>
       )}
-      <button data-bluena-button aria-label="ブルーナ" onClick={(e) => { e.stopPropagation(); setLook(null); setOpen((v) => !v); }} style={{ position: 'fixed', left: 14, bottom: insetBottom, zIndex: 61, width: 58, height: 58, borderRadius: '50%', border: 'none', background: 'transparent', padding: 0, cursor: 'pointer' }}>
-        <BluenaMark size={58} flat={false} />
-      </button>
     </>
   );
 }

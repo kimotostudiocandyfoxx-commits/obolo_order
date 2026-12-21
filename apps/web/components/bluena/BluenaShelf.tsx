@@ -1,0 +1,325 @@
+'use client';
+
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { mockCollection, collageOf, createFolder, renameFolder, deleteFolder, pushUndo, undoLeft, UNDO_MS, type BrowseFolder, type BrowseItem, type CollectionSource, type Undo } from '@/lib/moon3d/collectionModel';
+import type { CardItem } from '@/lib/moonchat/workCard';
+import {
+  BADGE, REF_R, SHELF_COLORS as C, SHELF_FONT, labelText, placeholderOf, planetBase, ringSeed, ringStrokes, sheetFraction, thumbSize, SHEET,
+} from '@/lib/bluena/shelfStyle';
+import {
+  countLabel, menuActions, moveTargets, pruneSelection, reasonText, runEdit, selectedCards, shelfRows, showsOpenChip, tapAction, toggle, SHELF_MAX,
+  type EditOp, type MenuAction, type ShelfMode, type ShelfOpen,
+} from '@/lib/bluena/shelfModel';
+import { OpenedView, type Opened } from '@/components/moon3d/DomeBrowseOverlay';
+import { BluenaIcon } from '@/components/moonchat/BluenaButton';
+
+/**
+ * THE Bluena shelf, compact presentation (owner 12/21): the seated dome browser's picture as a bottom sheet. Same data and rows as the dome
+ * (lib/moon3d/collectionModel.ts through lib/bluena/shelfModel.ts), same look through lib/bluena/shelfStyle.ts: folder rows (a cream label tab with the kind icon, then ROUND thumbnails
+ * with the brushed ring, a music badge for songs, a collage + stack mark for a bundle) in a vertical list; each row slides sideways.
+ * mode 'browse' (the plaza): tap = look at it, a bundle opens into its members. mode 'send' (Bati chat / friend chat): tap = select (up to 4), 'おくる' / 'やめる'.
+ * Edit (the pencil, or a long-press on a thumbnail): the same operations as the dome, but through a 'move to...' menu instead of dragging between rows (the sheet is
+ * a vertical scroller, a drag between rows would fight the scroll); 'bundle with...' = tap the partner. Slides up (<= 55% of the height on an iPad, <= 70% on a phone), a
+ * soft dry-brush top edge, flat, no glow. `position`: 'fixed' for the plaza (over the screen), 'absolute' inside a chat view.
+ */
+const CREAM = '#fff6de', NIGHT = '#1d1633', INK = C.tabInk, SHEET_BG = '#232a63', LAV = '#8f8be0', GOLD = '#ffd67a';
+const pt = (a: number, r: number) => `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
+
+/** the kind icon of a folder label (the same discs as the dome's label tab) */
+function PlanetDot({ planet, size = 24 }: { planet: string; size?: number }) {
+  const r = 10;
+  return (
+    <svg width={size} height={size} viewBox="-12 -12 24 24" aria-hidden style={{ flex: 'none' }}>
+      <clipPath id={`pd-${planet}`}><circle r={r} /></clipPath>
+      <g clipPath={`url(#pd-${planet})`}>
+        <rect x={-r} y={-r} width={r * 2} height={r * 2} fill={planetBase(planet)} />
+        {(planet === 'jupiter' || planet === 'saturn') && [-0.45, -0.05, 0.38].map((k) => <rect key={k} x={-r} y={k * r - 1} width={r * 2} height={k > 0 ? 2.8 : 2} fill="rgba(176,112,72,0.55)" />)}
+        {planet === 'mercury' && [[-0.35, -0.2, 0.2], [0.3, 0.2, 0.26], [-0.1, 0.5, 0.14]].map(([dx, dy, rr], i) => <circle key={i} cx={dx * r} cy={dy * r} r={rr * r} fill="rgba(110,122,160,0.55)" />)}
+        {planet === 'mars' && <ellipse cx={-r * 0.2} cy={r * 0.1} rx={r * 0.5} ry={r * 0.22} transform="rotate(17)" fill="rgba(150,64,44,0.5)" />}
+      </g>
+      <circle r={r} fill="none" stroke={C.iconLine} strokeWidth="1.4" />
+      {planet === 'own' && <path d={Array.from({ length: 10 }, (_, i) => { const a = -1.5708 + i * 0.6283, rr = i % 2 ? r * 0.28 : r * 0.62; return `${i ? 'L' : 'M'}${(Math.cos(a) * rr).toFixed(2)} ${(Math.sin(a) * rr).toFixed(2)}`; }).join('') + 'Z'} fill="#c9892f" />}
+      {planet === 'folder' && <><rect x={-r * 0.55} y={-r * 0.3} width={r * 1.1} height={r * 0.8} rx="1.6" fill="#6a5aa8" /><rect x={-r * 0.55} y={-r * 0.5} width={r * 0.5} height={r * 0.3} rx="1.2" fill="#6a5aa8" /></>}
+    </svg>
+  );
+}
+
+/** a round thumbnail drawn like the dome's cell: the picture in a circle, the brushed ring, the badge */
+export const ShelfThumb = memo(function ShelfThumb({ item, size, selected, editing }: { item: BrowseItem; size: number; selected?: boolean; editing?: boolean }) {
+  const bundle = item.kind === 'bundle';
+  const strokes = useMemo(() => ringStrokes(ringSeed(item.id), bundle), [item.id, bundle]);
+  const ms = bundle ? collageOf(item) : [];
+  const bx = Math.cos(BADGE.angle) * (REF_R + 2), by = Math.sin(BADGE.angle) * (REF_R + 2), br = BADGE.cell * BADGE.cellShare;
+  const mx = Math.cos(3.93) * (REF_R + 3), my = Math.sin(3.93) * (REF_R + 3), mr = BADGE.cell * 0.075;
+  return (
+    <span data-thumb={item.id} data-kind={item.kind} style={{ position: 'relative', display: 'block', width: size, height: size }}>
+      <span style={{ position: 'absolute', left: '10%', top: '10%', width: '80%', height: '80%', borderRadius: '50%', overflow: 'hidden', background: placeholderOf(item.id) }}>
+        {bundle ? (
+          <span style={{ position: 'absolute', inset: 0, display: 'grid', gap: 1.5, background: C.cream, gridTemplateColumns: ms.length > 1 ? '1fr 1fr' : '1fr', gridTemplateRows: ms.length > 2 ? '1fr 1fr' : '1fr' }}>
+            {ms.map((m, i) => (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img key={m.id} src={m.imageUrl} alt="" loading="lazy" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', pointerEvents: 'none', gridRow: ms.length === 3 && i === 0 ? '1 / span 2' : undefined, background: placeholderOf(m.id) }} />
+            ))}
+          </span>
+        ) : item.imageUrl ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src={item.imageUrl} alt="" loading="lazy" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', pointerEvents: 'none' }} />
+        ) : null}
+      </span>
+      <svg viewBox="-90 -90 180 180" width={size} height={size} aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible' }}>
+        {strokes.map((s, i) => { const R = REF_R + s.off; return <path key={i} d={`M${pt(s.a0, R)}A${R} ${R} 0 ${s.a1 - s.a0 > Math.PI ? 1 : 0} 1 ${pt(s.a1, R)}`} stroke={s.color} strokeWidth={s.w} strokeLinecap="round" fill="none" />; })}
+        {item.kind === 'song' && (
+          <g transform={`translate(${bx} ${by})`}>
+            <circle r={br} fill={C.cream} stroke={C.badgeLine} strokeWidth="1.6" />
+            <ellipse cx="-3.5" cy="5" rx="4.6" ry="3.4" transform="rotate(-23)" fill={C.badgeInk} />
+            <path d="M0.6 4V-8Q6 -7 7 -1" stroke={C.badgeInk} strokeWidth="2.6" strokeLinecap="round" fill="none" />
+          </g>
+        )}
+        {bundle && (
+          <g transform={`translate(${bx} ${by})`} data-stack>
+            {([[4, -4, 0.7], [2, -2, 0.85], [0, 0, 1]] as const).map(([dx, dy, a]) => <circle key={dx} cx={dx} cy={dy} r={br * 0.82} fill={`rgba(246,236,210,${a})`} stroke={C.badgeLine} strokeWidth="1.6" />)}
+            <path d="M-4 -2H4M-4 3H4" stroke={C.badgeInk} strokeWidth="2.4" strokeLinecap="round" />
+          </g>
+        )}
+        {editing && (
+          <g transform={`translate(${mx} ${my})`} data-move-mark>
+            <circle r={mr} fill={C.cream} />
+            <path d="M-8 0H8M0 -8V8M5 -3L8 0L5 3M-5 -3L-8 0L-5 3M-3 5L0 8L3 5M-3 -5L0 -8L3 -5" stroke={C.badgeInk} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          </g>
+        )}
+        {selected && (
+          <g data-selected>
+            <circle r={REF_R + 12} fill="none" stroke={GOLD} strokeWidth="8" strokeDasharray="120 10 60 14" strokeLinecap="round" />
+            <g transform={`translate(${Math.cos(-0.8) * (REF_R + 6)} ${Math.sin(-0.8) * (REF_R + 6)})`}><circle r="19" fill={GOLD} stroke={NIGHT} strokeWidth="3" /><path d="M-8 0L-2.5 6L8 -6" stroke={NIGHT} strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>
+          </g>
+        )}
+      </svg>
+    </span>
+  );
+});
+
+const pill = (extra: React.CSSProperties = {}): React.CSSProperties => ({ minHeight: 40, padding: '0 14px', borderRadius: 999, border: 'none', background: C.tab, color: INK, fontFamily: SHELF_FONT, fontSize: 14, fontWeight: 700, boxShadow: `0 3px 0 ${INK}33`, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8, touchAction: 'manipulation', ...extra });
+const roundBtn = (size: number, extra: React.CSSProperties = {}): React.CSSProperties => ({ width: size, height: size, borderRadius: '50%', border: 'none', background: C.tab, boxShadow: `0 3px 0 ${INK}33`, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0, flex: 'none', touchAction: 'manipulation', ...extra });
+const MENU_LABEL: Record<MenuAction, string> = { move: 'うつす / コピー', remove: 'フォルダからはずす', bundleWith: 'ほかと まとめる', unbundle: 'まとめから だす', dissolve: 'まとめを ばらす', open: 'ひらく' };
+
+export type ShelfProps = {
+  mode: ShelfMode;
+  /** the library (default: the lab mock, the same one the dome browses) */
+  source?: CollectionSource;
+  /** called when edits change the library (the host may keep it) */
+  onSourceChange?: (lib: CollectionSource) => void;
+  onSend?: (items: CardItem[]) => void;
+  onClose: () => void;
+  open?: boolean;
+  position?: 'absolute' | 'fixed';
+  initialSel?: string[];
+  reduced?: boolean;
+  /** lab: start in edit mode / with this bundle open */
+  initialEdit?: boolean; initialOpen?: ShelfOpen;
+};
+
+export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, open = true, position = 'absolute', initialSel, reduced = false, initialEdit = false, initialOpen = null }: ShelfProps) {
+  const [lib, setLib] = useState<CollectionSource>(() => source ?? mockCollection(5));
+  useEffect(() => { if (source) setLib(source); }, [source]);
+  const [openB, setOpenB] = useState<ShelfOpen>(initialOpen);
+  const [sel, setSel] = useState<string[]>(initialSel ?? []);
+  const [edit, setEdit] = useState(initialEdit);
+  const [copyMode, setCopyMode] = useState<'copy' | 'move'>('copy');
+  const [menu, setMenu] = useState<{ row: string; id: string; inBundle: boolean } | null>(null);
+  const [pending, setPending] = useState<{ folder: string; key: string } | null>(null);
+  const [undo, setUndo] = useState<Undo>(null);
+  const [, tick] = useState(0);
+  const [toast, setToast] = useState('');
+  const [rename, setRename] = useState<{ id: string; title: string } | null>(null);
+  const [look, setLook] = useState<Opened | null>(null);
+  const [box, setBox] = useState({ w: 1180, h: 820 });
+  const root = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const rows = useMemo(() => shelfRows(lib, openB), [lib, openB]);
+
+  // the size of what we sit in (the window when fixed, the chat view when absolute)
+  useEffect(() => {
+    const el = root.current; if (!el) return;
+    const m = () => { const r = el.getBoundingClientRect(); if (r.width && r.height) setBox((b) => (b.w === Math.round(r.width) && b.h === Math.round(r.height) ? b : { w: Math.round(r.width), h: Math.round(r.height) })); };
+    m();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(m) : null; ro?.observe(el);
+    window.addEventListener('resize', m);
+    return () => { ro?.disconnect(); window.removeEventListener('resize', m); };
+  }, []);
+  const size = thumbSize(box.w, box.h), frac = sheetFraction(box.w, box.h);
+
+  useEffect(() => { if (!undo) return; const iv = window.setInterval(() => { tick((n) => n + 1); if (undoLeft(undo, Date.now()) <= 0) setUndo(null); }, 250); return () => window.clearInterval(iv); }, [undo]);
+  useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(''), 1800); return () => window.clearTimeout(t); }, [toast]);
+  useEffect(() => { setSel((s) => pruneSelection(rows, s)); }, [rows]);
+  useEffect(() => { if (!open) { setMenu(null); setPending(null); setRename(null); setLook(null); } }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !look) { e.preventDefault(); onClose(); } };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [open, look, onClose]);
+
+  const commitLib = useCallback((next: CollectionSource, prev: CollectionSource) => { setLib(next); setUndo(pushUndo(prev, Date.now())); onSourceChange?.(next); }, [onSourceChange]);
+  const doEdit = useCallback((op: EditOp, okText = '') => {
+    const r = runEdit(lib, op, Date.now());
+    if (!r.ok) { setToast(reasonText(r.reason)); return false; }
+    commitLib(r.lib, lib); if (okText) setToast(okText); return true;
+  }, [lib, commitLib]);
+  const doUndo = () => { if (!undo) return; setLib(undo.lib); onSourceChange?.(undo.lib); setUndo(null); };
+
+  // long-press on a thumbnail = edit mode (and the click that follows is swallowed)
+  const lp = useRef<{ t: number | null; x: number; y: number; fired: boolean }>({ t: null, x: 0, y: 0, fired: false });
+  const lpStart = (e: React.PointerEvent) => { lp.current.x = e.clientX; lp.current.y = e.clientY; lp.current.fired = false; if (lp.current.t) window.clearTimeout(lp.current.t); lp.current.t = window.setTimeout(() => { lp.current.fired = true; lp.current.t = null; setEdit(true); }, 520); };
+  const lpMove = (e: React.PointerEvent) => { if (lp.current.t && Math.hypot(e.clientX - lp.current.x, e.clientY - lp.current.y) > 9) { window.clearTimeout(lp.current.t); lp.current.t = null; } };
+  const lpEnd = () => { if (lp.current.t) { window.clearTimeout(lp.current.t); lp.current.t = null; } };
+
+  const tapItem = (row: BrowseFolder, it: BrowseItem) => {
+    if (lp.current.fired) { lp.current.fired = false; return; }
+    const a = tapAction(mode, it, { editing: edit, pendingBundle: !!pending });
+    const inBundle = !!openB && openB.folder === row.id;
+    if (a === 'select') setSel((s) => toggle(s, it.id));
+    else if (a === 'preview') setLook({ folder: row, item: it });
+    else if (a === 'openBundle') openBundle(row.id, it.id);
+    else if (a === 'menu') setMenu({ row: row.id, id: it.id, inBundle });
+    else if (a === 'bundleWith' && pending) {
+      if (pending.folder !== row.id || pending.key === it.id) { setPending(null); return; }
+      if (doEdit({ t: 'bundle', folder: row.id, a: pending.key, b: it.id }, 'まとめたよ')) setPending(null);
+    }
+  };
+  const openBundle = (folder: string, bundle: string) => { setOpenB({ folder, bundle }); window.setTimeout(() => scroller.current?.querySelector(`[data-shelf-row="${folder}"]`)?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }), 30); };
+  const rowOf = (id: string) => rows.find((r) => r.id === id);
+  const menuItem = menu ? rowOf(menu.row)?.items.find((i) => i.id === menu.id) : undefined;
+  const menuRow = menu ? rowOf(menu.row) : undefined;
+  const send = () => { const cards = selectedCards(rows, sel); if (cards.length) { onSend?.(cards); setSel([]); } };
+  const close = () => { setSel([]); setEdit(false); setOpenB(null); onClose(); };
+  const addFolder = () => { const r = createFolder(lib, ''); if (!r.ok) { setToast(reasonText(r.reason)); return; } commitLib(r.lib, lib); setRename({ id: r.id, title: '' }); };
+  const openBundleTitle = openB ? (lib.folders.find((f) => f.id === openB.folder)?.items.find((e) => e.t === 'bundle' && e.id === openB.bundle) as { title?: string } | undefined)?.title ?? 'まとめ' : '';
+
+  return (
+    <div ref={root} data-bluena-shelf data-mode={mode} data-open={open ? 1 : 0} data-edit={edit ? 1 : 0} aria-hidden={!open} style={{ position, inset: 0, zIndex: position === 'fixed' ? 60 : 20, pointerEvents: 'none', fontFamily: SHELF_FONT, color: CREAM }}>
+      {open && position === 'fixed' && <div data-shelf-backdrop onClick={close} style={{ position: 'absolute', inset: 0, pointerEvents: 'auto' }} />}
+      <div data-shelf-sheet onClick={(e) => e.stopPropagation()} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: `${frac * 100}%`, transform: open ? 'translateY(0)' : 'translateY(104%)', transition: reduced ? 'none' : 'transform 260ms cubic-bezier(.2,.9,.3,1)', pointerEvents: open ? 'auto' : 'none', display: 'flex', flexDirection: 'column' }}>
+        {/* the soft dry-brush top edge (flat, uneven) */}
+        <svg width="100%" height="16" viewBox="0 0 400 16" preserveAspectRatio="none" style={{ display: 'block', flex: 'none', marginBottom: -1 }} aria-hidden><path d="M0 16V9C20 4 40 10 70 6S130 3 170 8 240 10 290 5 360 4 400 8V16Z" fill={SHEET_BG} /><path d="M0 9C20 4 40 10 70 6S130 3 170 8 240 10 290 5 360 4 400 8" stroke={CREAM} strokeOpacity=".55" strokeWidth="2" strokeDasharray="26 9 6 12" fill="none" vectorEffect="non-scaling-stroke" /></svg>
+        <div style={{ flex: 1, minHeight: 0, background: SHEET_BG, display: 'flex', flexDirection: 'column', position: 'relative' }}>
+          <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 10, padding: '4px 14px 4px 16px', minHeight: 48 }}>
+            {openB ? (
+              <button data-bundle-back onClick={() => setOpenB(null)} style={pill({ paddingLeft: 6 })}>
+                <span style={roundBtn(28, { boxShadow: 'none', background: `${INK}18` })}><svg width="13" height="13" viewBox="0 0 18 18"><path d="M11 3L5 9L11 15" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+                {openBundleTitle}
+              </button>
+            ) : <><BluenaIcon size={28} /><b style={{ fontSize: 16 }}>ブルーナ</b></>}
+            {pending && <span data-pending style={{ fontSize: 13, background: `${LAV}`, color: '#fff', borderRadius: 999, padding: '4px 12px' }}>まとめる あいてを タップ</span>}
+            <span style={{ flex: 1 }} />
+            {mode === 'send' && <span data-sel-count style={{ fontSize: 13, opacity: 0.9 }}>{countLabel(sel.length)}</span>}
+            {edit
+              ? <button data-edit-done onClick={() => { setEdit(false); setPending(null); setMenu(null); }} style={pill()}>おわり</button>
+              : <button data-edit-on aria-label="へんしゅう" onClick={() => setEdit(true)} style={roundBtn(40)}><svg width="20" height="20" viewBox="0 0 22 22"><path d="M4 17L5 13L15 3L19 7L9 17ZM13 5L17 9" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
+            {mode === 'browse' && <button data-shelf-close aria-label="とじる" onClick={close} style={roundBtn(40)}><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 6.5L9 12.5L15 6.5" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
+          </div>
+
+          <div ref={scroller} data-sheet-rows style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '0 0 10px', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}>
+            {rows.map((r) => (
+              <div key={r.id} data-shelf-row={r.id} data-kind={r.kind} style={{ padding: '6px 0 2px' }}>
+                <div style={{ padding: '0 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <button data-folder-label={r.id} disabled={!(edit && r.kind === 'user')} onClick={() => setRename({ id: r.id, title: r.title })} style={pill({ minHeight: 34, padding: '0 14px 0 8px', cursor: edit && r.kind === 'user' ? 'pointer' : 'default', fontSize: 13 })}>
+                    <PlanetDot planet={r.planet} size={22} /><span>{labelText(r.title)}</span>
+                  </button>
+                  {edit && r.kind === 'user' && !r.items.length && !openB && <button data-delete-folder onClick={() => doEdit0(() => deleteFolder(lib, r.id), lib, commitLib, setToast)} style={pill({ minHeight: 30, fontSize: 12, padding: '0 10px' })}>このフォルダをけす</button>}
+                  <span style={{ fontSize: 12, opacity: 0.55, marginLeft: 'auto' }}>{r.items.length}</span>
+                </div>
+                <div data-shelf-strip style={{ display: 'flex', gap: SHEET.gap, overflowX: 'auto', padding: '8px 16px 6px', scrollbarWidth: 'none', overscrollBehaviorX: 'contain', touchAction: 'pan-x pan-y' }}>
+                  {r.items.length === 0 && <span aria-hidden style={{ width: size, height: size, flex: 'none', borderRadius: '50%', border: `4px dashed ${C.emptyRing}`, boxSizing: 'border-box', display: 'grid', placeItems: 'center' }}><svg width="40%" height="40%" viewBox="0 0 20 20"><path d="M10 3V17M3 10H17" stroke={C.emptyRing} strokeWidth="3" strokeLinecap="round" /></svg></span>}
+                  {r.items.map((b) => {
+                    const on = sel.includes(b.id);
+                    return (
+                      <span key={b.id} style={{ position: 'relative', flex: 'none', display: 'block' }}>
+                        <button data-pick={b.id} aria-label={b.title} aria-pressed={mode === 'send' ? on : undefined} onClick={() => tapItem(r, b)} onPointerDown={lpStart} onPointerMove={lpMove} onPointerUp={lpEnd} onPointerCancel={lpEnd} onPointerLeave={lpEnd} onContextMenu={(e) => e.preventDefault()} style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', display: 'block', touchAction: 'pan-x pan-y', WebkitTouchCallout: 'none', userSelect: 'none', WebkitTapHighlightColor: 'transparent' }}>
+                          <ShelfThumb item={b} size={size} selected={mode === 'send' && on} editing={edit} />
+                        </button>
+                        {showsOpenChip(mode, b, edit) && <button data-open-bundle={b.id} aria-label="ひらく" onClick={() => openBundle(r.id, b.id)} style={{ position: 'absolute', left: -6, top: -6, width: 34, height: 34, borderRadius: '50%', border: 'none', background: C.tab, boxShadow: `0 2px 0 ${INK}33`, padding: 0, display: 'grid', placeItems: 'center', cursor: 'pointer' }}><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 5L8 10L13 5" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+            {edit && !openB && (
+              <div style={{ padding: '8px 16px 4px', display: 'flex', alignItems: 'center', gap: 10 }}>
+                <button data-new-folder aria-label="あたらしいフォルダ" onClick={addFolder} style={roundBtn(52, { border: `3px dashed ${INK}77` })}><svg width="24" height="24" viewBox="0 0 26 26"><path d="M13 4V22M4 13H22" stroke={INK} strokeWidth="4" strokeLinecap="round" /></svg></button>
+                <span style={{ fontSize: 13, opacity: 0.8 }}>あたらしいフォルダ</span>
+              </div>
+            )}
+          </div>
+
+          {(mode === 'send' || undo) && (
+            <div style={{ flex: 'none', display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'flex-end', padding: '8px 16px max(10px, env(safe-area-inset-bottom))', borderTop: `1px solid ${CREAM}33` }}>
+              {undo && undoLeft(undo, Date.now()) > 0 && <button data-undo onClick={doUndo} style={pill({ position: 'relative', overflow: 'hidden', marginRight: 'auto' })}>もどす<span style={{ position: 'absolute', left: 0, bottom: 0, height: 4, width: `${(undoLeft(undo, Date.now()) / UNDO_MS) * 100}%`, background: LAV }} /></button>}
+              {mode === 'send' && <>
+                <button data-sheet-cancel onClick={close} style={{ minHeight: 48, minWidth: 96, borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: SHELF_FONT, fontSize: 16, cursor: 'pointer' }}>やめる</button>
+                <button data-sheet-send onClick={send} disabled={!sel.length} style={{ minHeight: 48, minWidth: 120, borderRadius: 999, border: `2px solid ${NIGHT}`, background: sel.length ? CREAM : '#fff6de55', color: NIGHT, fontFamily: SHELF_FONT, fontSize: 16, cursor: sel.length ? 'pointer' : 'default' }}>おくる{sel.length ? ` (${sel.length})` : ''}</button>
+              </>}
+            </div>
+          )}
+
+          {toast && <div data-toast style={{ position: 'absolute', left: '50%', top: 8, transform: 'translateX(-50%)', zIndex: 5, background: C.tab, color: INK, fontSize: 14, padding: '8px 16px', borderRadius: 18, boxShadow: `0 3px 0 ${INK}33`, whiteSpace: 'nowrap' }}>{toast}</div>}
+
+          {menu && menuItem && menuRow && (
+            <div data-shelf-menu onClick={() => setMenu(null)} style={{ position: 'absolute', inset: 0, zIndex: 4, background: 'rgba(14,16,50,0.55)', display: 'flex', alignItems: 'flex-end' }}>
+              <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxHeight: '100%', overflowY: 'auto', background: C.tab, color: INK, borderRadius: '18px 18px 0 0', padding: '12px 16px max(14px, env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+                  <div style={{ width: 52, flex: 'none' }}><ShelfThumb item={menuItem} size={52} /></div>
+                  <b style={{ fontSize: 16, flex: 1, minWidth: 0 }}>{menuItem.title}</b>
+                  <button data-menu-close aria-label="とじる" onClick={() => setMenu(null)} style={roundBtn(36, { background: `${INK}18`, boxShadow: 'none' })}><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3L11 11M11 3L3 11" stroke={INK} strokeWidth="2.6" strokeLinecap="round" /></svg></button>
+                </div>
+                {(() => {
+                  const acts = menuActions(lib, menuRow, menuItem, menu.inBundle);
+                  const targets = moveTargets(lib, menuRow.id, copyMode);
+                  const key = menuItem.id;
+                  const fromBundle = menu.inBundle && openB ? openB.bundle : undefined;
+                  return (
+                    <>
+                      <div style={{ display: 'flex', gap: 8, marginBottom: 8, alignItems: 'center' }}>
+                        <span style={{ fontSize: 13, opacity: 0.75 }}>どこへ？</span>
+                        <button data-mode-copy aria-pressed={copyMode === 'copy'} onClick={() => setCopyMode('copy')} style={pill({ minHeight: 32, fontSize: 13, background: copyMode === 'copy' ? LAV : `${INK}14`, color: copyMode === 'copy' ? '#fff' : INK, boxShadow: 'none' })}>コピー</button>
+                        <button data-mode-move aria-pressed={copyMode === 'move'} disabled={menuRow.kind === 'smart'} onClick={() => setCopyMode('move')} style={pill({ minHeight: 32, fontSize: 13, background: copyMode === 'move' ? LAV : `${INK}14`, color: copyMode === 'move' ? '#fff' : INK, boxShadow: 'none', opacity: menuRow.kind === 'smart' ? 0.4 : 1 })}>うつす</button>
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+                        {targets.map((t) => <button key={t.id} data-move-to={t.id} onClick={() => { if (doEdit({ t: 'place', from: menuRow.id, key, to: t.id, mode: menuRow.kind === 'smart' ? 'copy' : copyMode, fromBundle }, copyMode === 'move' && menuRow.kind === 'user' ? 'うつしたよ' : 'コピーしたよ')) setMenu(null); }} style={pill({ minHeight: 40, background: '#fffaf0', boxShadow: `0 0 0 2px ${INK}33` })}><PlanetDot planet="folder" size={20} />{t.title}</button>)}
+                        {!targets.length && <span style={{ fontSize: 13, opacity: 0.7 }}>フォルダが ないよ</span>}
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                        {acts.filter((a) => a !== 'move').map((a) => (
+                          <button key={a} data-menu={a} onClick={() => {
+                            if (a === 'open') { setMenu(null); setEdit(false); openBundle(menuRow.id, key); }
+                            else if (a === 'remove') { if (doEdit({ t: 'remove', folder: menuRow.id, key }, 'はずしたよ')) setMenu(null); }
+                            else if (a === 'unbundle' && openB) { if (doEdit({ t: 'unbundle', folder: menuRow.id, bundle: openB.bundle, key }, 'だしたよ')) setMenu(null); }
+                            else if (a === 'dissolve') { if (doEdit({ t: 'dissolve', folder: menuRow.id, bundle: key }, 'ばらしたよ')) setMenu(null); }
+                            else if (a === 'bundleWith') { setPending({ folder: menuRow.id, key }); setMenu(null); }
+                          }} style={pill({ background: '#fffaf0', boxShadow: `0 0 0 2px ${INK}33` })}>{MENU_LABEL[a]}</button>
+                        ))}
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+            </div>
+          )}
+
+          {rename && (
+            <div data-rename onClick={() => setRename(null)} style={{ position: 'absolute', inset: 0, zIndex: 6, background: 'rgba(14,16,50,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <form onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); const r = renameFolder(lib, rename.id, rename.title); if (r.ok) commitLib(r.lib, lib); else setToast(reasonText(r.reason)); setRename(null); }} style={{ background: C.tab, borderRadius: 22, padding: 16, display: 'flex', gap: 10, alignItems: 'center', boxShadow: `0 4px 0 ${INK}44` }}>
+                <input autoFocus value={rename.title} maxLength={12} onChange={(e) => setRename({ ...rename, title: e.target.value })} aria-label="フォルダのなまえ" style={{ width: 180, height: 44, border: `2px solid ${INK}55`, borderRadius: 14, padding: '0 12px', fontSize: 18, fontFamily: SHELF_FONT, color: INK, background: '#fffaf0', outline: 'none' }} />
+                <button type="submit" style={pill({ background: LAV, color: '#fff' })}>OK</button>
+              </form>
+            </div>
+          )}
+        </div>
+      </div>
+      {look && <div style={{ pointerEvents: 'auto' }}><OpenedView opened={look} reduced={reduced} onClose={() => setLook(null)} fixed={position === 'fixed'} /></div>}
+    </div>
+  );
+}
+
+function doEdit0(f: () => { lib: CollectionSource; ok: boolean; reason?: string }, lib: CollectionSource, commit: (n: CollectionSource, p: CollectionSource) => void, toast: (s: string) => void) {
+  const r = f(); if (r.ok) commit(r.lib, lib); else toast(reasonText(r.reason));
+}

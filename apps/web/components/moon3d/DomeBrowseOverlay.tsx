@@ -127,36 +127,41 @@ function EditUi({ ui, api, rename, onRenameDone }: { ui: BrowseUi; api: DomeBrow
   );
 }
 
-export function DomeBrowseOverlay({ opened, hint, reduced, onClose, ui, api, rename, onRenameDone }: { opened: Opened | null; hint: boolean; reduced: boolean; onClose: () => void; ui?: BrowseUi | null; api?: DomeBrowser | null; rename?: { folder: number; title: string } | null; onRenameDone?: () => void }) {
+/** the opened item (art: the whole picture in a paper frame; song: the round player). Used by the seated browser and by the compact Bluena sheet (`fixed` = cover the whole screen) */
+export function OpenedView({ opened, reduced, onClose, fixed }: { opened: Opened; reduced: boolean; onClose: () => void; fixed?: boolean }) {
   useEffect(() => {
-    if (!opened) return;
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClose(); } };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [opened, onClose]);
   return (
+    <div data-browse-open={opened.item.kind} onClick={onClose} style={{ position: fixed ? 'fixed' : 'absolute', inset: 0, zIndex: 26, background: 'rgba(14,16,50,0.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONT_FAMILY, color: CREAM, animation: reduced ? undefined : 'moonFade 160ms ease-out' }}>
+      <style>{'@keyframes moonFade{from{opacity:0}to{opacity:1}}@keyframes moonSpin{to{transform:rotate(360deg)}}'}</style>
+      <button data-browse-close aria-label="もどる" onClick={(e) => { e.stopPropagation(); onClose(); }} style={{ position: 'absolute', left: 16, top: 16, width: 52, height: 52, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', boxShadow: `0 3px 0 ${INK}33`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+        <svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, maxWidth: '92vw', maxHeight: '92vh' }}>
+        {opened.item.kind === 'art' ? (
+          <div style={{ background: CREAM, padding: 12, borderRadius: 6, boxShadow: '0 4px 0 rgba(0,0,0,0.25)', transform: 'rotate(-0.6deg)' }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img data-art-full src={opened.item.imageUrl} alt={opened.item.title} draggable={false} style={{ display: 'block', maxWidth: 'min(86vw, 640px)', maxHeight: '68vh', objectFit: 'contain', borderRadius: 2 }} />
+          </div>
+        ) : <SongCard key={opened.item.id} it={opened.item} reduced={reduced} />}
+        <div style={{ textAlign: 'center', lineHeight: 1.35 }}>
+          <div style={{ fontSize: 22, fontWeight: 700 }}>{opened.item.title}</div>
+          <div style={{ fontSize: 14, opacity: 0.8 }}>{opened.item.author}・{opened.folder.title}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function DomeBrowseOverlay({ opened, hint, reduced, onClose, ui, api, rename, onRenameDone }: { opened: Opened | null; hint: boolean; reduced: boolean; onClose: () => void; ui?: BrowseUi | null; api?: DomeBrowser | null; rename?: { folder: number; title: string } | null; onRenameDone?: () => void }) {
+  return (
     <>
       {ui && api && !opened && <EditUi ui={ui} api={api} rename={rename ?? null} onRenameDone={onRenameDone ?? (() => undefined)} />}
       {hint && !opened && !(ui?.edit) && <BrowseHint />}
-      {opened && (
-        <div data-browse-open={opened.item.kind} onClick={onClose} style={{ position: 'absolute', inset: 0, zIndex: 26, background: 'rgba(14,16,50,0.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONT_FAMILY, color: CREAM, animation: reduced ? undefined : 'moonFade 160ms ease-out' }}>
-          <style>{'@keyframes moonFade{from{opacity:0}to{opacity:1}}@keyframes moonSpin{to{transform:rotate(360deg)}}'}</style>
-          <button data-browse-close aria-label="もどる" onClick={(e) => { e.stopPropagation(); onClose(); }} style={{ position: 'absolute', left: 16, top: 16, width: 52, height: 52, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', boxShadow: `0 3px 0 ${INK}33`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
-            <svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
-          <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, maxWidth: '92vw', maxHeight: '92vh' }}>
-            {opened.item.kind === 'art' ? (
-              <div style={{ background: CREAM, padding: 12, borderRadius: 6, boxShadow: '0 4px 0 rgba(0,0,0,0.25)', transform: 'rotate(-0.6deg)' }}>
-                <img data-art-full src={opened.item.imageUrl} alt={opened.item.title} draggable={false} style={{ display: 'block', maxWidth: 'min(86vw, 640px)', maxHeight: '68vh', objectFit: 'contain', borderRadius: 2 }} />
-              </div>
-            ) : <SongCard key={opened.item.id} it={opened.item} reduced={reduced} />}
-            <div style={{ textAlign: 'center', lineHeight: 1.35 }}>
-              <div style={{ fontSize: 22, fontWeight: 700 }}>{opened.item.title}</div>
-              <div style={{ fontSize: 14, opacity: 0.8 }}>{opened.item.author}・{opened.folder.title}</div>
-            </div>
-          </div>
-        </div>
-      )}
+      {opened && <OpenedView opened={opened} reduced={reduced} onClose={onClose} />}
     </>
   );
 }

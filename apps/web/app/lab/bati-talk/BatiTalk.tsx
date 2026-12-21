@@ -393,7 +393,7 @@ export default function BatiTalk() {
         <Shape kind="cloud" fill={CLOUD} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           <div style={{ padding: `${base * 0.9}px ${base * 1.3}px`, overflowY: 'auto', maxHeight: stageH - 60 }}>{cur && content(cur, base)}</div>
         </Shape>
-        <button data-cloud-orb aria-label="ブルーナ" onClick={() => setStub(true)} style={{ position: 'absolute', right: 14, bottom: 2, width: 52, height: 52, borderRadius: '50%', border: 'none', background: 'none', padding: 0, cursor: 'pointer', zIndex: 3 }}><BluenaIcon size={52} /></button>
+        <button data-cloud-orb aria-label="ブルーナ" onClick={() => setSheet(true)} style={{ position: 'absolute', right: 14, bottom: 2, width: 52, height: 52, borderRadius: '50%', border: 'none', background: 'none', padding: 0, cursor: 'pointer', zIndex: 3 }}><BluenaIcon size={52} /></button>
       </div>
     );
     stage = side ? (
