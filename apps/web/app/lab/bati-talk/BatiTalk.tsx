@@ -19,6 +19,9 @@ import {
 const CREAM = '#fff6de';
 const NIGHT = '#1d1633';
 const UNDO_MS = 3000;
+const REVEAL_SCALE = 0.55;
+/** Bati starts answering this soon after your line (first words well under 1 s); 'なおす' still pulls the line AND her answer back */
+const REPLY_MS = 350;
 const BUBBLE = '#26306b';
 const CLOUD = '#2f3b86';
 
@@ -86,7 +89,8 @@ function Shape({ kind, fill, children, style, seed = 3, tail }: { kind: 'blob' |
 }
 
 function Line({ text, base, tone = 'them', instant, calm, dim }: { text: string; base: number; tone?: 'them' | 'me'; instant?: boolean; calm?: boolean; dim?: boolean }) {
-  const plan = useMemo(() => renderPlan({ text, speaker: { id: tone === 'me' ? 'me' : 'bati' } }), [text, tone]);
+  // fast reveal (owner 12/21: crisp, no waiting): the voice pace is shortened to REVEAL_SCALE
+  const plan = useMemo(() => { const p = renderPlan({ text, speaker: { id: tone === 'me' ? 'me' : 'bati' } }); return { ...p, seconds: p.seconds * REVEAL_SCALE }; }, [text, tone]);
   return <div style={{ opacity: dim ? 0.62 : 1 }}><TypeLine plan={plan} base={base} tone={tone} instant={instant} calm={calm || tone === 'me'} /></div>;
 }
 
@@ -225,30 +229,31 @@ export default function BatiTalk() {
         else add({ kind: 'result', title: s.title });
       }, s.at * 1000);
     }
-    later(() => { scripted.current = false; }, 9000);
+    later(() => { scripted.current = false; }, 8000);
     return () => { timers.current.forEach((t) => clearTimeout(t)); timers.current = []; };
   }, [autoplay, run, add, decide, later]);
 
   const replyTimer = useRef<Map<number, number>>(new Map());
+  const replyOf = useRef<Map<number, number>>(new Map());
   /** your line (typed or spoken); for 3 s it can be pulled back ('なおす'); Bati answers after that, as in the friend chat */
   const sendMe = (text: string) => {
     if (!text.trim()) return;
     const id = nextId.current++;
     setItems((l) => [...l, { id, kind: 'me', text, instant: true, undo: true }]);
     later(() => setItems((l) => l.map((x) => (x.id === id && x.kind === 'me' ? { ...x, undo: false } : x))), UNDO_MS);
-    const rt = window.setTimeout(() => { replyTimer.current.delete(id); add({ kind: 'bati', text: cannedReply(replies.current++) }); }, UNDO_MS + 700);
+    const rt = window.setTimeout(() => { replyTimer.current.delete(id); replyOf.current.set(id, add({ kind: 'bati', text: cannedReply(replies.current++) })); }, REPLY_MS);
     replyTimer.current.set(id, rt);
     timers.current.push(rt);
   };
   const retract = (id: number) => {
     const rt = replyTimer.current.get(id);
     if (rt) { clearTimeout(rt); replyTimer.current.delete(id); }
-    setItems((l) => { const it = l.find((x) => x.id === id); if (it && it.kind === 'me') { setText(it.text); setTyping(true); } return l.filter((x) => x.id !== id); });
+    setItems((l) => { const it = l.find((x) => x.id === id); if (it && it.kind === 'me') { setText(it.text); setTyping(true); } const ans = replyOf.current.get(id); replyOf.current.delete(id); return l.filter((x) => x.id !== id && x.id !== ans); });
   };
   const sendCards = (cards: CardItem[]) => {
     add({ kind: 'cards', cards, instant: true });
     setSheet(false);
-    later(() => add({ kind: 'bati', text: CARD_REPLY }), 700);
+    later(() => add({ kind: 'bati', text: CARD_REPLY }), REPLY_MS);
   };
 
   // ---- the composer: the SAME component as the friend chat (mic first; hold to talk, slide up to cancel, keyboard button on the right,

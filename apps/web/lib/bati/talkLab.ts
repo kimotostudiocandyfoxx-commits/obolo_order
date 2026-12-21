@@ -88,14 +88,14 @@ export type TalkStep =
   | { at: number; kind: 'result'; title: string };
 export const SCRIPT: readonly TalkStep[] = [
   { at: 0.3, kind: 'bati', text: 'やあ！ なにを つくろうか？' },
-  { at: 2.3, kind: 'me', text: 'ねこの えを つくって' },
-  { at: 3.0, kind: 'bati', text: 'いいね。つきあかりの ねこを かくよ。' },
-  { at: 4.8, kind: 'price', mana: 20, what: 'ねこの え' },
-  { at: 6.0, kind: 'ok' },
-  { at: 6.2, kind: 'bati', text: 'つくるね。まってて。' },
-  { at: 7.6, kind: 'result', title: 'つきよのねこ' },
+  { at: 2.0, kind: 'me', text: 'ねこの えを つくって' },
+  { at: 2.35, kind: 'bati', text: 'いいね。つきあかりの ねこを かくよ。' },
+  { at: 4.0, kind: 'price', mana: 20, what: 'ねこの え' },
+  { at: 5.0, kind: 'ok' },
+  { at: 5.3, kind: 'bati', text: 'つくるね。まってて。' },
+  { at: 6.5, kind: 'result', title: 'つきよのねこ' },
 ];
-export const SCRIPT_END = 8.8;
+export const SCRIPT_END = 7.6;
 export const CANNED = ['うん、いいよ。', 'もうすこし くわしく おしえてくれる？', 'それ、たのしそう。', 'わかった。よういするね。'] as const;
 export const cannedReply = (n: number): string => CANNED[((n % CANNED.length) + CANNED.length) % CANNED.length];
 export const CARD_REPLY = 'これを もとに つくる？ ひとこと おしえてね。';
