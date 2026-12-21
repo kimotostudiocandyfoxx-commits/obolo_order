@@ -163,6 +163,8 @@ export type ComposerProps = {
   onPicToggle: () => void;
   /** the round Bluena button just LEFT of the mic (owner 12/21; same place in the friend chat and the Bati chat); opens the Bluena picker */
   onBluena?: () => void;
+  /** ring the keyboard button (the mic cannot be used: the keyboard is the alternative) */
+  kbHighlight?: boolean;
   /** a counter: each change plays one tiny pulse on the Bluena button (a new version arrived) */
   bluenaPulse?: number;
   /** no image button in the keyboard row (the Bati chat) */
@@ -313,6 +315,7 @@ export function Composer(p: ComposerProps) {
   const [kbDown, setKbDown] = useState(false);
   const kbBtn = (
     <button data-kb aria-label="キーボード" onClick={() => p.setKb(!p.kb)} onPointerDown={() => setKbDown(true)} onPointerUp={() => setKbDown(false)} onPointerLeave={() => setKbDown(false)} onPointerCancel={() => setKbDown(false)} style={{ ...reset, position: 'absolute', right: 16, bottom: 14 + m.mic / 2 - 32, width: 64, height: 64, zIndex: 6 }}>
+      {p.kbHighlight && <span data-kb-hint aria-hidden style={{ position: 'absolute', inset: -2, borderRadius: '50%', border: '4px solid #ffd67a', outline: '2px solid #1d1633', pointerEvents: 'none' }} />}
       <BtnArt kind="kb" size={64} glyph={kbGlyph} state={kbDown ? 'pressed' : 'idle'} calm={p.calm} />
     </button>
   );

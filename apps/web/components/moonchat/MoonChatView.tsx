@@ -181,6 +181,9 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [hint, setHint] = useState(false);
   const [micDead, setMicDead] = useState(false);
+  /** ?micdebug=1: a tiny line with the recogniser kind (real / fake), the state and the last error (for reports) */
+  const [micErr, setMicErr] = useState('-');
+  const micDebug = typeof location !== 'undefined' && new URLSearchParams(location.search).get('micdebug') === '1';
   const [skipN, setSkipN] = useState(0);
   const downPt = useRef<Pt | null>(null);
   const movedRef = useRef(false);
@@ -571,7 +574,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     setTalking(true);
     d.start({
       onText: (t) => { liveRef.current.text = t; setLiveText(t); },
-      onFault: (f) => { setTalking(false); setLiveText(''); if (f === 'denied' || f === 'unsupported') setMicDead(true); showNotice(f); },
+      onFault: (f) => { setTalking(false); setLiveText(''); setMicErr(String(f)); if (f === 'denied' || f === 'unsupported') setMicDead(true); showNotice(f); },
       onEnd: (t, capped) => {
         setTalking(false);
         setLiveText('');
@@ -686,6 +689,7 @@ export function MoonChatView(p: MoonChatViewProps) {
       {netDown && <div data-offline role="status" style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', background: '#1d1633ee', border: `2px solid ${CREAM}66`, borderRadius: 999, padding: '4px 14px', fontSize: 13, zIndex: 8 }}>つながっていません</div>}
 
       {/* the big bubble sits BEHIND the figure (so its tail seems to come from the head) */}
+      {micDebug && <div data-micdebug style={{ position: 'absolute', left: 6, top: 6, zIndex: 40, fontSize: 10, fontFamily: 'ui-monospace, monospace', background: '#000a', color: '#9f9', padding: '2px 6px', borderRadius: 6 }}>mic: {p.mic ?? 'real'}{micDead ? ' (dead)' : ''}{micBlocked ? ' (blocked)' : ''} · {talking ? 'listening' : 'idle'} · err: {micErr}</div>}
       <style>{`[data-body] [data-typeline]{font-family:'M PLUS Rounded 1c','Zen Maru Gothic',system-ui,sans-serif!important;line-height:1.35!important;letter-spacing:.03em!important}[data-body] [data-mc-char]{font-weight:700!important;-webkit-text-stroke:.1em #1d1633!important}@keyframes mc-slideup{0%{opacity:0;transform:translateY(26px)}100%{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){[data-body]{animation:none!important}}`}</style>
       {lastThem >= 0 && (() => {
         const e = shown[lastThem];
