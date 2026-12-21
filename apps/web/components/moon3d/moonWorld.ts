@@ -16,7 +16,6 @@ import { planPath, stepToward, type P2 } from '@/lib/moon3d/walk';
 import { DOME, WALK_R } from '@/lib/moon3d/params';
 import { BATI_H, batiFormFromQuery, batiSizeFromQuery, createBati, createPlayerAvatar, type Avatar } from './avatar';
 import { createMoonBodyHero, createMoonHero, type MoonBodyHero } from './heroRender';
-import { createLift } from './lift';
 import { TRAIL_RUN_S, TRAIL_WALK_S, createMoonFx } from './jupFx';
 import { MOON_FLOAT as MF } from '@/lib/trip3d/moonFriendKits';
 import type { HeroSource } from '@/lib/moon3d/friendSource';
@@ -48,7 +47,7 @@ import { PAD, PICK_CAM, padFocus, padCamOffset, padHeroSlot, padPickDist, RIM_DW
 import { SKY_BOT } from '@/lib/bluena/skyLook';
 import { createBluenaFollower } from './bluenaModel';
 import { lightsWant, scrimAlpha, stepLights } from '@/lib/bluena/cinema';
-import { BLUENA_PICK_PX, PRESENT_LIFT, bluenaWins, type BluenaLook } from '@/lib/moon3d/bluena';
+import { BLUENA_PICK_PX, PRESENT_LIFT, bluenaWins } from '@/lib/moon3d/bluena';
 import type { CraterMode, FloorId } from '@/lib/moon3d/groundOpts';
 
 /**
@@ -66,8 +65,6 @@ export type WorldOpts = {
   /** ?hero=moon (default: the Moon friend body with the player's head, floating) | avatar (the walking Planet-mini avatar) */
   hero: HeroSource;
   forceDome: boolean;
-  /** ?bluena=old|new (default new): the new 3D Bluena carried by Bati / presented at the sofa, or the old starry globe sprite on the side table */
-  bluena?: BluenaLook;
   standIn: boolean;
   /** 'glb' = the real Tripo sofa + ring (preloaded by the page), 'placeholder' = the lathe crescent */
   sofa: 'glb' | 'placeholder';
@@ -83,8 +80,6 @@ export type WorldOpts = {
   /** far heads of the walking friends: 'lod' (default: real 3D heads, the nearest `realHeads` full, the rest decimated), 'bake' (Jupiter's baked head cards), '3d' (all full) */
   heads?: 'lod' | 'bake' | '3d';
   realHeads?: number;
-  /** 'auto': the under-feet brush effect only for a friend rising in and for the hero's run; 'always': constant under every friend (?lift=always, for comparison) */
-  lift: 'auto' | 'always' | 'old';
   /** ?body=3000: the 3000-triangle Moon body for every figure (prepared LOD, off by default) */
   bodyUrl?: string;
   camNear: boolean;
@@ -169,18 +164,9 @@ export function createMoonWorld(o: WorldOpts) {
   const sofa: SofaBuild = (o.sofa === 'glb' ? buildSofaGlb(o.sofaVariant, (m, k) => bend(m, k), SC.HERO_H_U) : null) ?? buildSofa();
   setObstacles(sofa.obstacles);
   scene.add(sofa.group);
-  // the Bluena: NEW (default) = the 3D moonstone orb on its cloud FOLLOWING Bati (a set) and hovering at the table while the hero lies on the sofa; OLD (?bluena=old) = the starry globe sprite on the side table
-  const bluOld = o.bluena === 'old';
-  const bluObj = bluOld ? null : createBluenaFollower({ light: o.light });
-  let bluena: THREE.Object3D;
-  let bluOldTex: THREE.Texture | null = null;
-  if (bluObj) { bluena = bluObj.group; } else {
-    const bluTex = new THREE.TextureLoader().load('/ui/bluena/orb-closed.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
-    bluena = new THREE.Sprite(new THREE.SpriteMaterial({ map: bluTex, transparent: true, depthWrite: false }));
-    bluOldTex = bluTex;
-    bluena.scale.set(0.46, 0.46, 1);
-    bluena.position.set(sofa.tableTop.x, sofa.tableTop.y + 0.2, sofa.tableTop.z);
-  }
+  // the Bluena: NEW (default) = the 3D moonstone orb on its cloud FOLLOWING Bati (a set) and hovering at the table while the hero lies on the sofa
+  const bluObj = createBluenaFollower({ light: o.light });
+  const bluena: THREE.Object3D = bluObj.group;
   scene.add(bluena);
 
   // ---- the summon pad (components/moon3d/SummonPad.tsx): 3 draws (stone, vision, holograms) ----
@@ -295,12 +281,8 @@ export function createMoonWorld(o: WorldOpts) {
   const moonKit = source !== 'jupiterKit';
   const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16, (m, key) => bend(m, key), source, o.bodyUrl, { heads: o.heads, realHeads: o.realHeads ?? (o.light ? 2 : undefined) });
   scene.add(kitFriends.group);
-  // "lifted from below": white / silver brush strokes and dabs under the friends and the hero (components/moon3d/lift.ts): 2 draws for everyone
   // owner 12/21: the Moon's own brush dust / rise-in looked meh: the default is now JUPITER's brush effects (jupFx.ts); ?lift=old / ?lift=always keep the Moon's own for comparison
-  const legacyLift = o.lift === 'old' || o.lift === 'always';
-  const lift = createLift({ light: o.light });
-  if (legacyLift) for (const m of lift.meshes) scene.add(m);
-  const mfx = legacyLift ? null : createMoonFx({ scene, cam, light: o.light });
+  const mfx = createMoonFx({ scene, cam, light: o.light });
   kitFriends.group.frustumCulled = false;
   // the friends' real-head meshes are made the first time a friend is near: make (and compile) the pool now, off screen and tiny, so the chat's first near friend never stalls a frame on a shader compile
   void kitFriends.ready.then(() => {
@@ -934,7 +916,6 @@ export function createMoonWorld(o: WorldOpts) {
     }
     P.x = st.x * U; P.z = st.z * U;
     focusStep(dt);
-    if (bluOld) bluena.position.set(sofa.tableTop.x, sofa.tableTop.y + 0.2 + bendY(sofa.tableTop.x, sofa.tableTop.z), sofa.tableTop.z);
     if (!seating) P.yaw = Math.PI - st.face; // MeadowCanvas.tsx L1417: player.rotation.y = PI - st.face
     // the two-shot: the hero turns to face the friend (a little toward the camera) as it stops
     if (shot && chatId && ms.phase !== 'plaza' && run.phase !== 'running') {
@@ -1073,7 +1054,6 @@ export function createMoonWorld(o: WorldOpts) {
     // The Moon figure is taller (lib/moon3d/scale.ts): the rise starts under the ground from MOON_SINK_J, the drawn y puts the figure's middle where Jupiter's friend was.
     proj.length = 0;
     kitList.length = 0;
-    if (legacyLift) lift.begin(worldT, dt);
     if (walkFriends && !bodyCompiled && kitFriends.bodyKind() === 'walk') { bodyCompiled = true; recompile(); } // the standing body's shader is compiled once, the frame it arrives
     const bodyOk = !walkFriends || bodyCompiled;
     for (const fo of [...fobjs.values()]) {
@@ -1123,9 +1103,6 @@ export function createMoonWorld(o: WorldOpts) {
         chatRectV.cx = top.x; chatRectV.top = top.y; chatRectV.bottom = foot.y; chatRectV.vis = top.z < 1;
       }
       if (chatting && !friendShown) continue;
-      // the brush lift under a friend: only while it rises in (and a moment after), unless ?lift=always
-      if (kIn < 0.999) fo.liftK = 1; else fo.liftK = Math.max(0, fo.liftK - dt / 1.2);
-      if (legacyLift && moonKit && (o.lift === 'always' || fo.liftK > 0.01)) lift.friend(f.id, x, y + bendY(x, z) + SC.feetOff * sF, z, sF, Math.min(1, kIn * 1.2) * (o.lift === 'always' ? 1 : fo.liftK), d < NOTICE);
       if (sF < 0.002) continue; // scaled away while the chat camera passes it
       const i = kitList.length;
       const e = kitPool[i] ?? (kitPool[i] = { x: 0, y: 0, z: 0, face: 0, s: 1, accent: '', userId: '', id: 0, d: 0, flap: 5, ph: 0 });
@@ -1145,13 +1122,8 @@ export function createMoonWorld(o: WorldOpts) {
       proj.push({ id: fo.userId, x: head.x, y: head.y, cx: ctr.x, cy: ctr.y, vis: head.z < 1 && ms.phase === 'plaza' && kIn > 0.6, px: SC.bodyH * sF * pxu, r: hit.r * pxu });
     }
     {
-      // the hero's dust. Jupiter's trail (jupFx.ts): one pink-white brush dab behind the boots, every 0.11 s walking .. 0.04 s running (Jupiter's own interval); the Moon's own lift (?lift=old)
+      // the hero's dust. Jupiter's trail (jupFx.ts): one pink-white brush dab behind the boots, every 0.11 s walking .. 0.04 s running (Jupiter's own interval)
       const on = avatarReady && lieK < 0.05 && hg < 0.5 && ms.phase === 'plaza';
-      if (legacyLift) {
-        if (heroKind === 'moon') lift.hero(P.x, gyB + (MF.hover + MF.feet) * SC.S_U, P.z, SC.S_U, Math.min(1, P.speed / (SPEED * U * st.speedMul)), on, true);
-        else lift.hero(P.x, gyB + 0.02, P.z, SC.HERO_H_U * 0.9, smooth(walkSpeedJ(SC.HERO_H_J), runSpeedJ(SC.HERO_H_J), P.speed / U), on, false); // walking: brush dust only when running
-        lift.end();
-      }
       if (mfx) {
         const sp = Math.hypot(st.vx, st.vz), sj = P.speed / U;
         const runK = smooth(walkSpeedJ(SC.HERO_H_J), runSpeedJ(SC.HERO_H_J), sj);
@@ -1213,7 +1185,7 @@ export function createMoonWorld(o: WorldOpts) {
     phase: () => ms.phase,
     /** the Bati's stable anchor for a follower (the Bluena's cloud): world position of its feet, facing yaw (radians, +z forward = atan2(dx,dz)), uniform scale of the Bati and its forward unit vector */
     batiAnchor,
-    state: () => ({ bluena: bluObj ? { px: bluena.position.x, py: bluena.position.y, pz: bluena.position.z, scr: screen(bluena.position.x, bluena.position.y, bluena.position.z), k: bluObj.bluena.k(), kids: bluObj.group.children[0].children.length } : null, phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: moveMode, hero: heroKind }),
+    state: () => ({ bluena: { px: bluena.position.x, py: bluena.position.y, pz: bluena.position.z, scr: screen(bluena.position.x, bluena.position.y, bluena.position.z), k: bluObj.bluena.k(), kids: bluObj.group.children[0].children.length }, phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: moveMode, hero: heroKind }),
     friendSource: source,
     /** test: the Moon's brush effects' own clock (scale 0 freezes it, step moves it by hand) */
     /** the summon pad (null with ?summon=0) */
@@ -1226,7 +1198,6 @@ export function createMoonWorld(o: WorldOpts) {
     runBlend: () => runBlend,
     debugShowAll: (v: boolean) => { showAll = v; },
     debugGait: (g: 'idle' | 'walk' | 'run' | null) => { forceGait = g; },
-    liftCounts: () => lift.counts(),
     /** test / debug: the steering state, and a way to release it like a system event */
     runInfo: () => ({ phase: run.phase, pending: pendingChat, chatId, stop: { ...stopSpot }, shot: shot ? { hero: shot.hero, cam: shot.cam, mid: shot.mid, sep: shot.rig.sep, D: shot.rig.D, ok: shot.ok, lens: { ...shotLens }, friend: chatId ? { x: fobjs.get(chatId)?.dx, z: fobjs.get(chatId)?.dz } : null } : null }),
     steerInfo: () => ({ active: sm.active, reason: sm.reason, forced: sm.forced, hold: inp.hold, dn: !!dn }),
@@ -1253,12 +1224,12 @@ export function createMoonWorld(o: WorldOpts) {
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp); o.canvas.removeEventListener('pointercancel', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
       pad?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
-      kitFriends.dispose(); lift.dispose();
+      kitFriends.dispose();
       ground.dispose();
       [skyGeo, shGeo, fGeo, starGeo].forEach((g) => g.dispose());
       [skyMat, shMat, starMat].forEach((m) => m.dispose());
       skyObjs.forEach((so) => { so.mesh.geometry.dispose(); so.mat.map?.dispose(); so.mat.dispose(); });
-      [fTex, starTex, ...(bluOldTex ? [bluOldTex] : [])].forEach((t) => t.dispose());
+      [fTex, starTex].forEach((t) => t.dispose());
       renderer.dispose();
     },
   };

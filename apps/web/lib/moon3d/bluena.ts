@@ -1,14 +1,11 @@
 /**
  * The NEW Bluena in the Moon plaza (owner: "Bluena icon A", a moonstone orb with a cream crescent in a cloud cradle; 3D model public/lab/moon/bluena.glb).
- * Pure helpers (tested): the ?bluena=old|new flag, the carry / presented poses. The Moon Bati carries it behind the hero; when the hero lies down
+ * Pure helpers (tested): the carry / presented poses. The Moon Bati carries it behind the hero; when the hero lies down
  * on the sofa the Bati presents it near the table and the flat projector rises from it.
  *
  * Units: scene units are avatar heights. The GLB is baked 0.13 wide (figure heights), origin at the base centre, y up, front +z.
  */
 export const BLUENA_GLB = '/lab/moon/bluena.glb';
-/** ?bluena=old keeps the old starry globe sprite on the side table (before / after); default new */
-export type BluenaLook = 'old' | 'new';
-export const bluenaLookFrom = (q: string | null | undefined): BluenaLook => (q === 'old' ? 'old' : 'new');
 
 export type BluenaMode = 'carried' | 'presented';
 /** carried: the GLB as baked x2.4 (about 0.3 of the hero height wide: it is Bati's cloud, not a hand-held thing); presented: bigger, so the projector reads as coming out of it */

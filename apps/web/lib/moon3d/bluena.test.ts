@@ -1,14 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
-import { BLUENA_SCALE, FOLLOW, bluenaWins, followStep, followTarget, blendStep, bluenaLookFrom, bluenaPos, bluenaScale, holdWorld, smooth } from './bluena';
+import { BLUENA_SCALE, FOLLOW, bluenaWins, followStep, followTarget, blendStep, bluenaPos, bluenaScale, holdWorld, smooth } from './bluena';
 
-describe('Bluena flag and poses', () => {
-  it('?bluena= defaults to new, only "old" brings the old globe back', () => {
-    expect(bluenaLookFrom(null)).toBe('new');
-    expect(bluenaLookFrom('x')).toBe('new');
-    expect(bluenaLookFrom('old')).toBe('old');
-  });
+describe('Bluena poses', () => {
   it('blend steps toward the target and stays in 0..1', () => {
     expect(blendStep(0, 1, 0.45)).toBeCloseTo(0.5);
     expect(blendStep(0.9, 1, 5)).toBe(1);

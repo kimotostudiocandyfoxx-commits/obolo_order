@@ -21,7 +21,6 @@ import { CREAM, FONT, INK } from '@/components/moon/art';
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
 import { ANCHOR, markScale } from '@/components/moonmark/unreadMark';
 import { BluenaButton } from '@/components/moon/Bluena';
-import { bluenaLookFrom } from '@/lib/moon3d/bluena';
 import { ChatThread as ChatView } from '@/components/moon/ChatThread';
 import { preloadSofaAssets } from './SofaModel';
 import { loadShellGlb } from './shellGlb';
@@ -52,7 +51,7 @@ import { mergeEntries, mockSummonSource, summonOn, FIRST_PAGE, type SummonEntry,
  *          ?heads=lod (default: all heads are real 3D, the nearest 3 full (2 in light mode), the rest decimated) | bake (Jupiter's baked head cards) | 3d (all full)  ?realheads=N
  *          ?body=3000 (the prepared 3000-triangle body for all figures; default 950)
  *          ?hero=moonBody (default: the standing walk / run Moon body with the player's head; walk / run by the drag) | avatar (the old walking avatar) | moon (the floating body)
- *          ?friends=moonWalk (friends wander on the ground: state machine only, drawn with the floating body until the walking one lands)  ?lift=always (constant brush lift under friends)
+ *          ?friends=moonWalk (friends wander on the ground: state machine only, drawn with the floating body until the walking one lands)
  *          ?summon=1 (default) | 0 (the summon pad beside the sofa: the chat list lives there)
  *          ?move=walk (default) | float (the avatar hero only)  ?avatar=standin (the avatar hero's stand-in)  ?member=<id>  ?stream=N  ?debug=1
  */
@@ -339,12 +338,10 @@ export function Moon3DLab() {
       fscale: fscaleFrom(params.get('fscale')),
       heads: params.get('heads') === 'bake' || params.get('heads') === 'cards' ? 'bake' : params.get('heads') === '3d' ? '3d' : 'lod',
       realHeads: params.get('realheads') != null ? Math.max(0, Number(params.get('realheads')) || 0) : undefined,
-      lift: params.get('lift') === 'always' ? 'always' : params.get('lift') === 'old' ? 'old' : 'auto',
       bodyUrl: params.get('body') === '3000' ? '/lab/moon/friend_body_3000.glb' : undefined,
       camNear: params.get('cam') === 'near',
       forceDome: params.get('dome') === '1',
       onLights: (a) => { const el = lightsEl.current; if (el) el.style.opacity = String(a); },
-      bluena: bluenaLookFrom(params.get('bluena')),
       standIn: params.get('avatar') === 'standin',
       sofa: params.get('sofa') === 'placeholder' ? 'placeholder' : 'glb',
       sofaVariant: sofaV,
