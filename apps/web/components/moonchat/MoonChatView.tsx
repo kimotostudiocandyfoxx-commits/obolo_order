@@ -74,8 +74,6 @@ export type MoonChatViewProps = {
   myPack?: StickerPack | null;
   /** 'arc' (default): stickers on an arc above the big mic; 'split': a strip above the mic */
   composer?: Layout;
-  /** the friend's current line in one big bubble (lab experiment; also ?bubble=1) */
-  bubble?: boolean;
   /** the composition (prototype): 'solo' = the friend alone (default); 'duo' = a two-shot with a speaker-focus camera (also ?chatlayout=duo) */
   chatLayout?: 'solo' | 'duo';
   /** open the keyboard composer at the start */
@@ -206,8 +204,6 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [dFocus, setDFocus] = useState<FocusState>(IDLE);
   const [duoMe, setDuoMe] = useState<{ rp: RenderPlan; key: string } | null>(null);
   const [settled, setSettled] = useState(false);
-  const [bubbleQ, setBubbleQ] = useState(true);
-  useEffect(() => { setBubbleQ(p.bubble ?? (typeof location === 'undefined' || new URLSearchParams(location.search).get('bubble') !== '0')); }, [p.bubble]);
   const [sel, setSelS] = useState<string>(() => LS('obolo.moonchat.lastSticker') ?? 'neutral');
   const setSel = (id: string) => { setSelS(id); LS('obolo.moonchat.lastSticker', id); };
   // the selection must exist in YOUR pack (the old 8-emotion ids are not in the pack of three): else the first sticker
@@ -741,7 +737,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const bubblePad = compact ? 22 : 30;
   // duo: the lines are cut for the PAGE plan (wide bubble, readable font, 4+ rows); a long message turns pages instead of shrinking into a tall column of small text
   const pp = duo ? pagePlan(dz, bubbleBase, compact ? DUO_PAD.phone : DUO_PAD.pad) : null;
-  cplRef.current = pp ? pp.cpl : bubbleQ && order === 'bottom' ? Math.max(8, Math.floor(textMaxWidth(bubbleMaxW, { pad: bubblePad, p: HUG_P }) / (bubbleBase * 1.0))) : charsPerLine(T.width, base * 0.9);
+  cplRef.current = pp ? pp.cpl : order === 'bottom' ? Math.max(8, Math.floor(textMaxWidth(bubbleMaxW, { pad: bubblePad, p: HUG_P }) / (bubbleBase * 1.0))) : charsPerLine(T.width, base * 0.9);
   calmRef.current = calm;
   const myBase = compact ? 20 : 26;
   const from = p.enterFrom;
@@ -751,7 +747,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const name = p.name ?? NAMES[friendId] ?? '';
   const empty = loaded && entries.length === 0 && !hidden && !cut && !talking;
   const shown = displayOrder(entries, order);
-  const bubbleOn = (bubbleQ || duo) && order === 'bottom';
+  const bubbleOn = order === 'bottom';
   // solo: the newest FRIEND line is in the bubble; duo: the newest line of either side (the bubble leans toward who speaks)
   const lastThem = bubbleOn ? shown.reduce((a, e, i) => ((duo || e.side === 'them') && e.kind === 'text' ? i : a), -1) : -1;
   const lastBKey = lastThem >= 0 ? shown[lastThem].key : '';
