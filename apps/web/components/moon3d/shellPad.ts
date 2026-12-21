@@ -6,7 +6,7 @@ import type { PadVariant } from '@/lib/moon3d/summon';
 import type { ShellData } from './shellGlb';
 
 /**
- * The SHELL pads (owner's favourite: ?pad=5 classic scallop = 5a, ?pad=7 conch / spiral hybrid = 5b, ?pad=8 big cloud-edged clam with a crescent pearl = 5c).
+ * The SHELL pads (pad 8: the big cloud-edged clam with a crescent pearl; the fallback when the modelled shell GLB does not load; the earlier scallop 5 and conch 7 were removed).
  * One merged mesh; the LID's vertices carry aLid = 1 and the stone material (SummonPad.tsx) swings them about the hinge by uLidA in the vertex shader, so the lid
  * opens and shuts with no extra draw. The lid is modelled SHUT (lying over the bowl); open = rotated about the hinge by LID_OPEN (about 55 degrees), so it frames the hologram
  * from behind without hiding it. Flat hand-painted look through vertex colours: a nacre pink-cream gradient inside the bowl, ribs and groove shading outside,
@@ -70,53 +70,7 @@ export function buildShell(v: PadVariant, R: number, light: boolean): Design {
   const lipC = () => LIP.clone();
   const inside = (t: number) => (_a: number, rib: number) => mix(mix(BLUSH, NACRE, t), CREAM, 0.3 * smooth(0.2, 0.8, rib) + t * 0.4);
 
-  if (v === 5) {
-    // 5a: a classic scallop
-    const o: ShellOpts = { seg: SEG, ribs: 13, rim: 0.07, groove: 0.03, fan: 0.8, hingeZ };
-    const bowlProf: Pt[] = [
-      { r: 0, y: 0.02, col: outside(0.1) }, { r: R * 0.7, y: 0.02, col: outside(0.1) }, { r: R * 0.98, y: 0.1, col: outside(0.1) }, { r: R * 1.06, y: 0.23, col: outside(0.2), groove: 0.4 },
-      { r: R * 1.03, y: 0.3, col: lipC, groove: 0 }, { r: R * 0.95, y: 0.29, col: lipC, groove: 0 }, { r: R * 0.9, y: 0.23, col: inside(0.9) }, { r: R * 0.65, y: 0.14, col: inside(0.55) }, { r: R * 0.3, y: 0.115, col: inside(0.25) }, { r: 0, y: 0.11, col: inside(0.15) },
-    ];
-    bowl.push(flag(shellLathe(R, bowlProf, o), 0));
-    const lidProf: Pt[] = [
-      { r: R * 1.06, y: 0.28, col: lipC, groove: 0 }, { r: R * 1.04, y: 0.36, col: outside(0.1) }, { r: R * 0.86, y: 0.56, col: outside(0) }, { r: R * 0.56, y: 0.74, col: outside(0.1) }, { r: R * 0.26, y: 0.82, col: outside(0.25) }, { r: 0, y: 0.84, col: outside(0.3) },
-      { r: 0, y: 0.78, col: inside(0.2) }, { r: R * 0.3, y: 0.76, col: inside(0.3) }, { r: R * 0.6, y: 0.68, col: inside(0.6) }, { r: R * 0.88, y: 0.5, col: inside(0.85) }, { r: R * 0.99, y: 0.33, col: inside(1) },
-    ];
-    lid.push(flag(shellLathe(R, lidProf, o), 1));
-    // the hinge: a soft cream pill with two small ears
-    const h = new THREE.CapsuleGeometry(0.1, R * 0.5, 4, 8); h.rotateZ(Math.PI / 2); h.translate(0, hingeY, hingeZ + 0.02); bowl.push(flag(paintVerts(h, mix(CREAM, ROSE, 0.3), 0.05, 5), 0));
-    for (const sx of [-1, 1]) { const e = new THREE.SphereGeometry(0.17, 8, 5); e.scale(1.3, 0.35, 0.8); e.translate(sx * R * 0.62, 0.2, hingeZ + 0.1); bowl.push(flag(paintVerts(e, mix(CREAM, ROSE, 0.4), 0.05, 6 + sx), 0)); }
-    bowl.push(pearl(-R * 0.32, 0.135, R * 0.42, 0.065, WHITE, 0, 11), pearl(R * 0.12, 0.135, R * 0.52, 0.045, WHITE, 0, 12), pearl(R * 0.4, 0.14, R * 0.35, 0.055, C(1, 0.92, 0.95), 0, 13));
-    top = 0.13; hingeY = 0.27;
-  } else if (v === 7) {
-    // 5b: a conch / spiral hybrid: a wide flared smooth mouth (the bowl), a coiled whorl tower behind it, a round operculum for the lid
-    const o: ShellOpts = { seg: SEG, ribs: 0, rim: 0, groove: 0, fan: 0.9, hingeZ };
-    const bowlProf: Pt[] = [
-      { r: 0, y: 0.02, col: outside(0.1) }, { r: R * 0.7, y: 0.02, col: outside(0.1) }, { r: R * 1.0, y: 0.1, col: outside(0.15) }, { r: R * 1.12, y: 0.24, col: outside(0.3) },
-      { r: R * 1.08, y: 0.33, col: lipC, groove: 0 }, { r: R * 1.0, y: 0.32, col: lipC, groove: 0 }, { r: R * 0.95, y: 0.24, col: inside(0.9) }, { r: R * 0.65, y: 0.14, col: inside(0.55) }, { r: R * 0.3, y: 0.115, col: inside(0.25) }, { r: 0, y: 0.11, col: inside(0.15) },
-    ];
-    bowl.push(flag(shellLathe(R, bowlProf, o), 0));
-    // the whorl: a spiral tube that narrows, banded pink / cream, standing behind the mouth and leaning back
-    const pts: THREE.Vector3[] = [];
-    const N = 22;
-    for (let i = 0; i <= N; i++) { const t = i / N, a = t * Math.PI * 5.2, rad = 0.55 * R * (1 - t * 0.8); pts.push(new THREE.Vector3(Math.cos(a) * rad * 0.9, 0.34 + t * 1.05 * R, hingeZ - 0.15 + Math.sin(a) * rad * 0.45 - t * 0.25)); }
-    const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 56, 0.22 * R, 7, false);
-    const tp = tube.attributes.position, taper = new Float32Array(tp.count * 3);
-    for (let i = 0; i < tp.count; i++) { const t = Math.min(1, Math.max(0, (tp.getY(i) - 0.3) / (1.05 * R))); const c = mix(mix(BLUSH, CREAM, 0.5 + 0.5 * Math.sin(t * 30)), WHITE, t * 0.4); taper[i * 3] = c.r * 0.9; taper[i * 3 + 1] = c.g * 0.9; taper[i * 3 + 2] = c.b * 0.9; }
-    tube.setAttribute('color', new THREE.BufferAttribute(taper, 3));
-    // taper the tube toward the tip
-    for (let i = 0; i < tp.count; i++) { const t = Math.min(1, Math.max(0, (tp.getY(i) - 0.34) / (1.05 * R))); const k = 1 - t * 0.7; const cx = 0, cz = hingeZ - 0.15 - t * 0.25; tp.setX(i, cx + (tp.getX(i) - cx) * (0.55 + 0.45 * k)); tp.setZ(i, cz + (tp.getZ(i) - cz) * (0.6 + 0.4 * k)); }
-    tube.computeVertexNormals();
-    bowl.push(flag(ensureIdx(tube), 0));
-    // the operculum: a round plate with a spiral groove, hinged at the back, lies over the mouth when shut
-    const lidProf: Pt[] = [
-      { r: R * 1.04, y: 0.34, col: lipC, groove: 0 }, { r: R * 0.98, y: 0.4, col: outside(0.2) }, { r: R * 0.6, y: 0.46, col: outside(0.35) }, { r: 0, y: 0.48, col: outside(0.4) },
-      { r: 0, y: 0.43, col: inside(0.3) }, { r: R * 0.6, y: 0.41, col: inside(0.6) }, { r: R * 0.97, y: 0.36, col: inside(0.9) },
-    ];
-    lid.push(flag(shellLathe(R, lidProf, { ...o, ribs: 7, groove: 0.035, rim: 0.03 }), 1));
-    bowl.push(pearl(-R * 0.3, 0.135, R * 0.45, 0.06, WHITE, 0, 21), pearl(R * 0.25, 0.135, R * 0.5, 0.045, WHITE, 0, 22));
-    top = 0.13; hingeY = 0.3;
-  } else {
+  {
     // 5c: a larger cloud-edged clam: puffy cloud-bump rims on both valves, plush smooth lid, a crescent pearl on the back lip
     const RR = R * 1.1;
     const o: ShellOpts = { seg: SEG, ribs: 9, rim: 0.0, groove: 0.018, fan: 0.88, hingeZ: -RR * 0.8 };

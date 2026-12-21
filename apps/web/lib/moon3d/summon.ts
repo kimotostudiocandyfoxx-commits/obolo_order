@@ -6,7 +6,7 @@ import { chatFigureId } from './chatFlow';
  * middle, the neighbours on a shallow arc, smaller and fainter), the player swipes sideways to bring the next one to the middle, taps the middle one (or よぶ) and that
  * friend is summoned: the hologram solidifies, the real friend rises out of the pad and the existing tap-to-chat flow starts. Pure logic here (tested): the entry order,
  * the carousel (drag, momentum, snap), the hologram slots, the summon state machine and its timings, the pad's place. The look is components/moon3d/SummonPad.tsx.
- * ?summon=1 (default) | 0   ?pad=1|2|3 (the pad design)   ?picker=holo (default) | faces (round portraits at the bottom, for comparison)
+ * ?summon=1 (default) | 0   ?picker=holo (default) | faces (round portraits at the bottom, for comparison)
  */
 export type SummonKind = 'friend' | 'group';
 export type SummonEntry = {
@@ -30,14 +30,8 @@ export interface SummonSource {
 
 /** ?summon=0 turns it off; default on */
 export const summonOn = (q: string | null) => q !== '0';
-export type PadVariant = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
-/** the default pad: 1 = the stone dish with the rune ring and the concentric rings */
-export const PAD_DEFAULT: PadVariant = 9; // the modelled cloud clam (Tripo GLB of the owner's concept s3); it falls back to 8 (the procedural clam) if the GLB does not load
-export const padVariantFrom = (q: string | null): PadVariant => {
-  if (q === '5a') return 5; if (q === '5b') return 7; if (q === '5c') return 8; // the shell family: 5 = 5a classic scallop, 7 = 5b conch, 8 = 5c cloud clam
-  const n = Number(q);
-  return Number.isInteger(n) && n >= 1 && n <= 9 ? (n as PadVariant) : PAD_DEFAULT;
-};
+/** 9 = the modelled cloud clam (Tripo GLB of the owner's concept s3); 8 = the procedural clam, used only when the GLB does not load (the other pad designs were removed) */
+export type PadVariant = 8 | 9;
 export type PickerMode = 'holo' | 'faces';
 export const pickerFrom = (q: string | null): PickerMode => (q === 'faces' ? 'faces' : 'holo');
 
@@ -271,10 +265,10 @@ export const totalSummonS = (t: SummonTimes) => t.solidify + t.closing + t.hold 
 /** the shell pads: 5 (classic scallop, the default shell), 7 (conch / spiral hybrid), 8 (big cloud-edged clam with a crescent pearl) */
 /** the shell's yaw (rad, about +y): turned so its bowl opening faces the lower left (the player's start) and its hinge / back angles toward the sofa, which is to the pad's left */
 export const PAD_YAW = (25 * Math.PI) / 180;
-export const padYaw = (v: PadVariant) => (v === 5 || v === 7 || v === 8 || v === 9 ? PAD_YAW : 0);
+export const padYaw = (_v: PadVariant) => PAD_YAW;
 /** the pad's own brush burst (the Jupiter-style appear, tinted): the shell's rose / blush / cream / lavender, and how big and many at the opening and for the calmer column */
 export const PAD_BURST = { palette: ['#f4a6ba', '#ffd2da', '#fff0c8', '#d6c6f4', '#f7b9a6'], open: { area: 1.0, count: 2.6 }, calm: { area: 0.7, count: 1.2 }, calmAt: 0.45, openLight: { area: 0.9, count: 1.4 } } as const;
-export const isShell = (v: PadVariant) => v === 5 || v === 7 || v === 8 || v === 9;
+export const isShell = (_v: PadVariant) => true;
 /**
  * The shell lid's openness 0 (shut) .. 1 (open ~55 deg) for the phase and the progress through it (0..1) (pure, tested). `idle` is the slightly-open resting amount.
  */

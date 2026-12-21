@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PAD_BODY, RIM_DWELL, nearPadRim, outsidePad, padColliderR, mockSummonSource, startIndex, PAD, PAD_BURST, PAD_YAW, padYaw, PORTRAIT_PAN, START_X, isPortraitView, aliveIndices, avoidPad, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, mergeEntries, needMore, onPad, orderEntries, padVariantFrom, pickerFrom,
+  PAD_BODY, RIM_DWELL, nearPadRim, outsidePad, padColliderR, mockSummonSource, startIndex, PAD, PAD_BURST, PAD_YAW, padYaw, PORTRAIT_PAN, START_X, isPortraitView, aliveIndices, avoidPad, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, mergeEntries, needMore, onPad, orderEntries, pickerFrom,
   CARD_GONE, LID_IDLE, cardAlpha, isShell, visibility, lidAmount, reduceSummon, release, settled, stepCarousel, summonOn, summonTimes, totalSummonS, type SummonEntry, type SummonPhase,
 } from './summon';
 import { DOME } from './params';
@@ -29,7 +29,6 @@ describe('summon pad: entries', () => {
   });
   it('flags', () => {
     expect(summonOn(null)).toBe(true); expect(summonOn('0')).toBe(false); expect(summonOn('1')).toBe(true);
-    expect(padVariantFrom(null)).toBe(9); expect(padVariantFrom('2')).toBe(2); expect(padVariantFrom('3')).toBe(3); expect(padVariantFrom('x')).toBe(9); expect(padVariantFrom('9')).toBe(9); expect(padVariantFrom('10')).toBe(9); expect(padVariantFrom('1')).toBe(1);
     expect(pickerFrom(null)).toBe('holo'); expect(pickerFrom('faces')).toBe('faces');
   });
 });
@@ -172,8 +171,7 @@ describe('summon pad: the shell sequence', () => {
     expect(lidAmount('sinking', 0.2, 1)).toBe(1); expect(lidAmount('sinking', 1, 1)).toBe(0);
     let prev = 1; for (let i = 0; i <= 20; i++) { const v = lidAmount('closing', i / 20, 1); expect(v).toBeLessThanOrEqual(prev + 1e-9); prev = v; }
   });
-  it('which pads are shells', () => { expect([1, 2, 3, 4, 5, 6, 7, 8, 9].filter((v) => isShell(v as never))).toEqual([5, 7, 8, 9]); expect(padVariantFrom('5b')).toBe(7); expect(padVariantFrom('5c')).toBe(8); expect(padVariantFrom('5a')).toBe(5); });
-});
+  });
 
 describe('summon pad: what may be seen in each phase', () => {
   const phases: SummonPhase[] = ['closed', 'open', 'solidify', 'closing', 'hold', 'rising', 'chat', 'sinking'];
@@ -223,8 +221,7 @@ describe('summon pad: shell yaw and the pad burst', () => {
     expect(deg).toBeGreaterThanOrEqual(20); expect(deg).toBeLessThanOrEqual(30);
     const bx = -Math.sin(PAD_YAW), bz = -Math.cos(PAD_YAW);
     expect(bx).toBeLessThan(0); expect(bz).toBeLessThan(0);
-    for (const v of [5, 7, 8, 9] as const) expect(padYaw(v)).toBe(PAD_YAW);
-    for (const v of [1, 2, 3, 4, 6] as const) expect(padYaw(v)).toBe(0);
+    for (const v of [8, 9] as const) expect(padYaw(v)).toBe(PAD_YAW);
   });
   it('the burst: five pastel colours, big at the opening, a calmer one later, lighter in light mode', () => {
     expect(PAD_BURST.palette.length).toBe(5);
