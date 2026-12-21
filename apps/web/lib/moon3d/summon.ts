@@ -30,16 +30,16 @@ export interface SummonSource {
 
 /** ?summon=0 turns it off; default on */
 export const summonOn = (q: string | null) => q !== '0';
-export type PadVariant = 1 | 2 | 3;
+export type PadVariant = 1 | 2 | 3 | 4 | 5 | 6;
 /** the default pad: 1 = the stone dish with the rune ring and the concentric rings */
 export const PAD_DEFAULT: PadVariant = 1;
-export const padVariantFrom = (q: string | null): PadVariant => (q === '2' ? 2 : q === '3' ? 3 : q === '1' ? 1 : PAD_DEFAULT);
+export const padVariantFrom = (q: string | null): PadVariant => { const n = Number(q); return Number.isInteger(n) && n >= 1 && n <= 6 ? (n as PadVariant) : PAD_DEFAULT; };
 export type PickerMode = 'holo' | 'faces';
 export const pickerFrom = (q: string | null): PickerMode => (q === 'faces' ? 'faces' : 'holo');
 
 // ---- the pad's place ----------------------------------------------------------------------------------------------------------------------------
-/** avatar heights. The dome is DOME.r = 6.2 round the sofa at the origin (lib/moon3d/params.ts): the pad stands OUTSIDE it, on the sofa's foot side (+x: sofa B's foot / table side) toward the camera */
-export const PAD = { x: 3.9, z: 4.7, r: 0.95, top: 0.2, /** the vision's open radius (the ring bands the holograms stand in) */ visionR: 2.3, /** the hero steps aside to here (relative to the pad centre) while the picker is open */ heroSpot: { x: -2.3, z: 1.7 } } as const;
+/** avatar heights. In front of the sofa's opening, just outside the cloud ring (2.3), a little to the right: on a PORTRAIT phone the plaza view is only ~2.8 avatar heights wide, so this is the only spot where the whole pad (r 1.0) is in the first view and clear of the player. It is inside the glass dome's footprint (r 6.2): the dome only rises while lying on the sofa. */
+export const PAD = { x: 0.35, z: 4.0, r: 1.0, top: 0.2, /** the vision's open radius (the ring bands the holograms stand in) */ visionR: 2.3, /** the hero steps aside to here (relative to the pad centre) while the picker is open */ heroSpot: { x: -2.0, z: 1.7 } } as const;
 /** Jupiter units per avatar height is HERO_H = 2.9 (feel.ts); the plaza's friend placement works in those */
 export const PAD_J = (hero: number) => ({ x: PAD.x * hero, z: PAD.z * hero, r: PAD.r * hero });
 /** nudge a friend's anchor (Jupiter units, circle radius rad) out of the pad's disc plus a margin; `hero` = HERO_H */

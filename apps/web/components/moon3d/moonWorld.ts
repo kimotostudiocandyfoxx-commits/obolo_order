@@ -442,7 +442,7 @@ export function createMoonWorld(o: WorldOpts) {
   BEND.uFocus.value.set(focus.x * U, focus.z * U);
   let shifted = false;
   function updateCamera() {
-    const cd = camDist * (1 - 0.55 * padK);
+    const cd = camDist * (1 - (cam.aspect < 1 ? 0.3 : 0.55) * padK); // a portrait phone is narrow: come in less
     plazaPos.set(focus.x, Math.sin(PITCH) * cd, focus.z + Math.cos(PITCH) * cd).multiplyScalar(U);
     plazaLook.set(focus.x, 0, focus.z).multiplyScalar(U);
     const s = seats[ms.slot] ?? seats[0];
@@ -691,7 +691,7 @@ export function createMoonWorld(o: WorldOpts) {
     }
     if (pad) {
       // walking onto the pad opens the picker; while it is up the hero steps aside (beside the pad) so the holograms are in the clear
-      if (ms.phase === 'plaza' && !pad.isOpen() && onPad(st.x * U, st.z * U)) pad.open();
+      if (ms.phase === 'plaza' && !pad.isOpen() && onPad(st.x * U, st.z * U) && Math.hypot(st.vx, st.vz) < 0.6) pad.open();
       if (pad.isOpen() && ms.phase === 'plaza') {
         const k = 1 - Math.exp(-4 * dt);
         st.dash = null; st.preview = null; st.vx = st.vz = 0;

@@ -43,7 +43,7 @@ import { mergeEntries, mockSummonSource, padVariantFrom, pickerFrom, summonOn, F
  *          ?body=3000 (the prepared 3000-triangle body for all figures; default 950)
  *          ?hero=moonBody (default: the standing walk / run Moon body with the player's head; walk / run by the drag) | avatar (the old walking avatar) | moon (the floating body)
  *          ?friends=moonWalk (friends wander on the ground: state machine only, drawn with the floating body until the walking one lands)  ?lift=always (constant brush lift under friends)
- *          ?summon=1 (default) | 0 (the summon pad beside the sofa: the chat list lives there)  ?pad=1|2|3 (the pad design, default 1)  ?picker=holo (default: hologram carousel on the pad) | faces (round portraits, comparison)
+ *          ?summon=1 (default) | 0 (the summon pad beside the sofa: the chat list lives there)  ?pad=1..6 (the pad design, default 1: 1 stone dish, 2 cushion + crescent bench, 3 moon gate, 4 moon-phase dial, 5 shell, 6 sky pond)  ?picker=holo (default: hologram carousel on the pad) | faces (round portraits, comparison)
  *          ?move=walk (default) | float (the avatar hero only)  ?avatar=standin (the avatar hero's stand-in)  ?member=<id>  ?stream=N  ?debug=1
  */
 /**

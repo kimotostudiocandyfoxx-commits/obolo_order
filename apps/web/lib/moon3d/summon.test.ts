@@ -122,12 +122,11 @@ describe('summon pad: state machine', () => {
 });
 
 describe('summon pad: place', () => {
-  it('stands on the sofa foot side, clear of the ring, near the dome rim, reachable', () => {
-    expect(PAD.x).toBeGreaterThan(0);
+  it('stands in front of the sofa, clear of the cloud ring, inside the first view', () => {
     const d = Math.hypot(PAD.x, PAD.z);
-    expect(d).toBeGreaterThan(2.3 + PAD.r + 1); // outside the cloud ring
-    expect(d).toBeGreaterThan(DOME.r - 0.4);
-    expect(d).toBeLessThan(DOME.r + 2);
+    expect(d).toBeGreaterThan(2.3 + PAD.r * 0.85); // outside the cloud ring
+    expect(PAD.z).toBeLessThan(5.17 - PAD.r); // north of the player's start, not under it
+    expect(Math.abs(PAD.x) + PAD.r).toBeLessThan(1.45); // within a portrait phone's half view
     expect(onPad(PAD.x, PAD.z)).toBe(true); expect(onPad(PAD.x + 2, PAD.z)).toBe(false);
   });
   it('friend anchors are pushed off the pad', () => {
