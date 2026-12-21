@@ -28,11 +28,12 @@ const MIN_HIT = 56;
 export type Layout = 'arc' | 'split';
 
 export type Metrics = { bottom: number; mic: number; center: number; arcH: number; step: number };
-export function composerMetrics(layout: Layout, w: number, h: number, kb: boolean, noStickers: boolean, segments = false): Metrics {
+/** `compact` (the two-shot friend chat on a phone): a smaller sticker tray: the centre sticker 72 px (was 108), the arc 106 px high (was 148), the mic 88 px */
+export function composerMetrics(layout: Layout, w: number, h: number, kb: boolean, noStickers: boolean, segments = false, compact = false): Metrics {
   const small = h < 640;
-  const mic = small ? 80 : 96;
-  const center = small ? 88 : 108;
-  const arcH = center + 40;
+  const mic = small ? 80 : compact ? 88 : 96;
+  const center = compact ? 72 : small ? 88 : 108;
+  const arcH = center + (compact ? 34 : 40);
   const step = w < 360 ? 62 : w < 760 ? 72 : 96;
   const strip = noStickers ? 0 : 58;
   const bottom = kb ? 64 + strip + (segments ? 38 : 0) + 10 : layout === 'arc' ? 14 + mic + 8 + (noStickers ? 0 : arcH) : 14 + mic + 8 + strip;
@@ -164,6 +165,8 @@ export type ComposerProps = {
   onPicToggle: () => void;
   /** the round Bluena button just LEFT of the mic (owner 12/21; same place in the friend chat and the Bati chat); opens the Bluena picker */
   onBluena?: () => void;
+  /** a smaller sticker tray (see composerMetrics) */
+  compactTray?: boolean;
   /** ring the keyboard button (the mic cannot be used: the keyboard is the alternative) */
   kbHighlight?: boolean;
   /** a counter: each change plays one tiny pulse on the Bluena button (a new version arrived) */
@@ -176,7 +179,7 @@ export type ComposerProps = {
 };
 
 export function Composer(p: ComposerProps) {
-  const m = composerMetrics(p.layout, p.w, p.h, p.kb, !!p.noStickers, p.segments.length > 0);
+  const m = composerMetrics(p.layout, p.w, p.h, p.kb, !!p.noStickers, p.segments.length > 0, !!p.compactTray);
   const slots = useMemo(() => orderedSlots(p.pack), [p.pack]);
   const list: StickerSlot[] = useMemo(() => (slots.length ? slots : SLOT_NAMES.map((e, i) => ({ id: e, order: i, name: SLOT_JA[e], emotion: e, still: { kind: 'still' as const, url: '' } }))), [slots]);
   const selIdx = Math.max(0, list.findIndex((s) => s.id === p.sel));
