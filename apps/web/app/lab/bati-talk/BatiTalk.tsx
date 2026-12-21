@@ -31,7 +31,7 @@ import { BluenaSheet } from '@/components/moonchat/BluenaSheet';
 import { CardPreview, Round, WorkCardView, cardTitle, useCardPreview } from '@/components/moonchat/WorkCardView';
 import type { CardItem } from '@/lib/moonchat/workCard';
 import {
-  BATI_LOOK, CARD_REPLY, OPENING_LINE, LAYOUTS, LAYOUT_JA, SCRIPT, TOP_H, blobPath, cannedReply, cloudPath, composerHeight, spokenText, figureHeight, keyboardReserve, parseLayout, tailPath, textBase, fitGeometry, insideBase, INSIDE_LINE_HEIGHT, INSIDE_FONT, INSIDE_LETTER_SPACING, parseFit,
+  BATI_LOOK, CARD_REPLY, OPENING_LINE, SCRIPT, TOP_H, blobPath, cannedReply, cloudPath, composerHeight, spokenText, figureHeight, keyboardReserve, tailPath, textBase, fitGeometry, insideBase, INSIDE_LINE_HEIGHT, INSIDE_FONT, INSIDE_LETTER_SPACING, parseFit,
   type TalkLayout,
 } from '@/lib/bati/talkLab';
 
@@ -142,17 +142,6 @@ function Mini({ it, base, preview, onRetract }: { it: Item; base: number; previe
   return <div style={{ textAlign: 'right', opacity: 0.9 }}><WorkCardView items={it.cards} side="me" base={base * 0.7} onOpen={preview} /></div>;
 }
 
-function History({ items, base, preview, onRetract, style }: { items: Item[]; base: number; preview: (c: CardItem) => void; onRetract: (id: number) => void; style?: CSSProperties }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { const el = ref.current; if (el) el.scrollTop = el.scrollHeight; }, [items.length]);
-  return (
-    <div ref={ref} data-history style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4, padding: '14px 18px 6px', maskImage: 'linear-gradient(transparent 0, #000 28px)', WebkitMaskImage: 'linear-gradient(transparent 0, #000 28px)', scrollbarWidth: 'none', overscrollBehavior: 'contain', ...style }}>
-      <div style={{ flex: 1 }} />
-      {items.map((it) => <div key={it.id} style={{ flex: 'none' }}><Mini it={it} base={base * (it.kind === 'me' ? 0.8 : 0.62)} preview={preview} onRetract={onRetract} /></div>)}
-    </div>
-  );
-}
-
 /** layout 5: the messages INSIDE the one big bubble, each in a small hand-painted bubble (Bati's left, yours right); the newest stays in view */
 function Inside({ items, base, onDecide, preview, onRetract, wipe }: { items: Item[]; base: number; onDecide: (id: number, ok: boolean) => void; preview: (c: CardItem) => void; onRetract: (id: number) => void; wipe: number }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -180,28 +169,6 @@ function Inside({ items, base, onDecide, preview, onRetract, wipe }: { items: It
   );
 }
 
-function Timeline({ items, base, onDecide, preview, onRetract, landscape, innerH }: { items: Item[]; base: number; onDecide: (id: number, ok: boolean) => void; preview: (c: CardItem) => void; onRetract: (id: number) => void; landscape: boolean; innerH: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { const el = ref.current; if (el) el.scrollTop = el.scrollHeight; }, [items.length, innerH]);
-  return (
-    <div ref={ref} data-timeline style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '16px 20px 10px', display: 'flex', flexDirection: 'column', gap: base * 0.55, maskImage: 'linear-gradient(transparent 0, #000 36px)', WebkitMaskImage: 'linear-gradient(transparent 0, #000 36px)', scrollbarWidth: 'none', overscrollBehavior: 'contain' }}>
-      <div style={{ flex: 1 }} />
-      {items.map((it) => {
-        const mine = it.kind === 'me' || it.kind === 'cards';
-        return (
-          <div key={it.id} data-row={it.kind} style={{ flex: 'none', alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: landscape ? '62%' : '88%' }}>
-            {it.kind === 'me' ? <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>{it.undo && <Undo onClick={() => onRetract(it.id)} />}{it.text ? <Line text={it.text} base={base * 0.88} tone="me" instant /> : <span data-live style={{ fontSize: base * 0.8, color: CREAM, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</span>}</div>
-              : it.kind === 'bati' ? <Line text={it.text} base={base} instant={it.instant} />
-              : it.kind === 'price' ? <PriceCard it={it} base={base} onDecide={onDecide} />
-              : it.kind === 'result' ? <ResultCard it={it} base={base} onOpen={preview} />
-              : <WorkCardView items={it.cards} side="me" base={base * 0.75} onOpen={preview} />}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 /**
  * OVERLAY MODE (owner 12/21): the Moon plaza mounts this very chat (layout 5) over the 3D scene when Bati is tapped: transparent over the sky like the friend chat, a back button, the
  * conversation starts with Bati's greeting. `align` = where the 3D Bati is on screen (centre x, head top y, boots y, px): the flat Bati starts exactly there (one frame swap) and glides into its place
@@ -211,8 +178,8 @@ export type BatiOverlay = { onBack: () => void; align?: { cx: number; top: numbe
 
 export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   const sp = useSearchParams();
-  const q = useMemo(() => { if (!overlay) return sp; const u = new URLSearchParams(sp.toString()); u.set('layout', '5'); u.set('play', '0'); u.set('chrome', '0'); return u; }, [sp, overlay]);
-  const layout = parseLayout(q.get('layout'));
+  const q = useMemo(() => { if (!overlay) return sp; const u = new URLSearchParams(sp.toString()); u.set('play', '0'); u.set('chrome', '0'); return u; }, [sp, overlay]);
+  const layout: TalkLayout = 5; // the other four layouts (mouth shape, sitting on the bubble, sky text, cloud) were removed
   const rootRef = useRef<HTMLDivElement>(null);
   /** overlay: a vertical swipe anywhere except the message list / thread rail / buttons / inputs goes back to the plaza; off while a take, a sheet, the keyboard, the drawer or a preview is up */
   const swipeOff = useRef(true);
@@ -387,7 +354,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   const [talking, setTalking] = useState(false);
   const [liveText, setLiveText] = useState('');
   const [hint, setHint] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const prev = useCardPreview();
   const dict = useRef<Dictation | null>(null);
   // the REAL recogniser by default; the fake one only with an explicit ?mic=fake (lib/bati/micSel.ts)
@@ -522,70 +489,6 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
           : <ThreadRail groups={groups} current={rail.current} onSelect={switchTo} onNew={newThread} onDrawer={() => dispatch({ t: 'drawer', open: true })} orientation="h" size={48} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: stripH, padding: '0 8px', zIndex: 3 }} />}
       </div>
     );
-  } else if (layout === 1) {
-    stage = (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-        <History items={hist} base={base} preview={prev.open} onRetract={retract} style={{ flex: 1, minHeight: 0 }} />
-        <div style={{ flex: 'none', position: 'relative', width: bw, alignSelf: 'center' }}>
-          <Shape kind="blob" fill={BUBBLE} seed={4} tip={mouth} watch={() => figRef.current} style={{ zIndex: 1, minHeight: kb ? 70 : 150, maxHeight: Math.max(120, stageH - figH - 90), overflow: 'visible' }}>
-            <div style={{ padding: `${base * 0.7}px ${base * 0.95}px`, maxHeight: Math.max(100, stageH - figH - 110), overflowY: 'auto' }}>{cur && content(cur, base)}</div>
-          </Shape>
-        </div>
-        <div style={{ flex: 'none', height: figH + 18, display: 'grid', placeItems: 'end center', position: 'relative', zIndex: 2 }}>{fig(figH, { marginTop: 18 })}</div>
-      </div>
-    );
-  } else if (layout === 2) {
-    stage = (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-        <History items={hist} base={base} preview={prev.open} onRetract={retract} style={{ flex: 1, minHeight: 0 }} />
-        <div style={{ flex: 'none', height: figH, marginBottom: -figH * 0.2, position: 'relative', zIndex: 2, display: 'flex', justifyContent: landscape ? 'flex-start' : 'center', paddingLeft: landscape ? '18%' : 0 }}>{fig(figH, { alignSelf: 'flex-end', transform: 'rotate(-3deg)' })}</div>
-        <div style={{ flex: '0 1 auto', minHeight: 0, width: Math.min(W - 20, landscape ? 880 : 700), alignSelf: 'center', display: 'flex', paddingBottom: 6 }}>
-          <Shape kind="cloud" fill={BUBBLE} style={{ flex: 1, minHeight: Math.min(stageH * 0.34, 300), display: 'flex', flexDirection: 'column' }}>
-            <div style={{ padding: `${figH * 0.26 + 10}px ${base * 1.2}px ${base * 0.7}px`, overflowY: 'auto', maxHeight: stageH - figH * 0.8 }}>{cur && content(cur, base)}</div>
-          </Shape>
-        </div>
-      </div>
-    );
-  } else if (layout === 3) {
-    stage = (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-        <Timeline items={shown} base={base} onDecide={decide} preview={prev.open} onRetract={retract} landscape={landscape} innerH={innerH} />
-        <div style={{ flex: 'none', height: figH + 14, position: 'relative', display: 'grid', placeItems: 'end center' }}>
-          {BATI_CHAT_SHADOW && <div style={{ position: 'absolute', bottom: 4, width: figW * 1.15, height: 12, borderRadius: '50%', background: '#0b0a24', opacity: 0.55 }} />}
-          {fig(figH, { marginBottom: 6 })}
-        </div>
-      </div>
-    );
-  } else {
-    const side = landscape;
-    const puffs = (
-      <svg width={64} height={70} viewBox="0 0 64 70" style={{ position: 'absolute', zIndex: 1, left: side ? figW * 0.62 : figW * 0.7, top: side ? -62 : -66, pointerEvents: 'none' }} aria-hidden>
-        <circle cx="12" cy="58" r="6" fill={CLOUD} stroke={CREAM} strokeWidth="3.5" /><circle cx="26" cy="38" r="9" fill={CLOUD} stroke={CREAM} strokeWidth="3.5" /><circle cx="46" cy="16" r="12" fill={CLOUD} stroke={CREAM} strokeWidth="3.5" />
-      </svg>
-    );
-    const cloud = (
-      <div style={{ flex: 1, minHeight: 0, minWidth: 0, display: 'flex', position: 'relative', padding: '8px 10px 14px' }}>
-        <Shape kind="cloud" fill={CLOUD} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          <div style={{ padding: `${base * 0.9}px ${base * 1.3}px`, overflowY: 'auto', maxHeight: stageH - 60 }}>{cur && content(cur, base)}</div>
-        </Shape>
-        <button key={`orb${pulse}`} data-cloud-orb data-pulse={pulse} aria-label="ブルーナ" onClick={() => setSheet(true)} style={{ animation: pulse ? 'bluenaPulse 650ms ease-out 1' : undefined, position: 'absolute', right: 14, bottom: 2, width: 52, height: 52, borderRadius: '50%', border: 'none', background: 'none', padding: 0, cursor: 'pointer', zIndex: 3 }}><BluenaIcon size={52} /><style>{'@keyframes bluenaPulse{0%{transform:scale(1)}35%{transform:scale(1.18)}70%{transform:scale(.96)}100%{transform:scale(1)}}'}</style></button>
-      </div>
-    );
-    stage = side ? (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-        <History items={hist} base={base} preview={prev.open} onRetract={retract} style={{ flex: '0 1 auto', maxHeight: '22%' }} />
-        <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'flex-end' }}>
-          <div style={{ flex: 'none', position: 'relative', width: figW + 70, paddingLeft: 30, paddingBottom: 6 }}>{puffs}{fig(figH)}</div>
-          {cloud}
-        </div>
-      </div>
-    ) : (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-        <History items={hist} base={base} preview={prev.open} onRetract={retract} style={{ flex: '0 1 auto', maxHeight: kb ? 50 : '17%' }} />
-        {cloud}
-        <div style={{ flex: 'none', position: 'relative', height: figH + 8, paddingLeft: 18 }}>{puffs}{fig(figH, { marginTop: 8 })}</div>
-      </div>
-    );
   }
 
   return (
@@ -609,7 +512,6 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
           {!chrome && <button data-babble-toggle={babbleOn ? 'on' : 'off'} aria-pressed={babbleOn} aria-label="おと" onClick={toggleBabble} style={{ marginLeft: 'auto', flex: 'none', minWidth: 44, height: 44, padding: '0 12px', borderRadius: 999, border: `2px solid ${CREAM}`, background: babbleOn ? CREAM : 'rgba(0,0,0,0.25)', color: babbleOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 13, cursor: 'pointer' }}>{babbleOn ? 'おと' : 'おと ×'}</button>}
           {chrome && (
             <div data-lab-chrome style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center', fontSize: 12, minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
-              {LAYOUTS.map((l) => <a key={l} href={`?layout=${l}${q.get('play') === '0' ? '&play=0' : ''}`} data-switch={l} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: l === layout ? CREAM : 'transparent', color: l === layout ? NIGHT : CREAM, textDecoration: 'none', whiteSpace: 'nowrap' }}>{W < 600 ? l : `${l} ${LAYOUT_JA[l]}`}</a>)}
               <button data-babble-toggle={babbleOn ? 'on' : 'off'} onClick={toggleBabble} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: babbleOn ? CREAM : 'transparent', color: babbleOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>{babbleOn ? 'おと：あり' : 'おと：なし'}</button>
               <button data-voice-toggle={voiceOn ? 'on' : 'off'} onClick={toggleVoice} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: voiceOn ? CREAM : 'transparent', color: voiceOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>{voiceOn ? 'こえ：あり' : 'こえ：なし'}</button>
               {q.get('voicelab') === '1' && <button data-voice-sheet-open onClick={() => setVoiceSheet((v) => !v)} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>こえの設定</button>}

@@ -8,11 +8,7 @@ import { cornerInset } from '../moonchat/bubble';
 /** the thread search field in the history drawer: hidden until it works (see BATI-TALK-MAKE.md 'Thread search (later, P4)'); no dead controls in the Bati chat */
 export const SHOW_THREAD_SEARCH = false;
 
-export type TalkLayout = 1 | 2 | 3 | 4 | 5;
-export const LAYOUTS: readonly TalkLayout[] = [5, 1, 2, 3, 4];
-export const LAYOUT_JA: Record<TalkLayout, string> = { 1: 'くちから', 2: 'のっかる', 3: 'そらのもじ', 4: 'くも', 5: 'おおきなふきだし' };
-/** the default is 5 (rail + Bati + one big bubble with the messages inside); 1-4 stay for comparison */
-export const parseLayout = (v: string | null | undefined): TalkLayout => (v === '1' ? 1 : v === '2' ? 2 : v === '3' ? 3 : v === '4' ? 4 : 5);
+export type TalkLayout = 5; // the one adopted layout: rail + Bati + one big bubble with the messages inside (layouts 1-4 were removed)
 
 /** the Moon Bati picture (the winged 3D render, 967 x 768) and its mouth, fractions of the picture (x from the left, y from the top) */
 export const BATI_LOOK = { src: batiLook('moon').image, ratio: 967 / 768, mouth: { x: 0.67, y: 0.55 } } as const;
@@ -89,9 +85,8 @@ export function fitGeometry(fit: Fit, o: Parameters<typeof fitRaw>[1]): FitGeo {
 }
 
 /** the figure's height in a stage of `stageH` (stage = screen minus top bar, composer and the keyboard reserve) */
-export function figureHeight(layout: TalkLayout, stageH: number, w: number, kb: boolean): number {
-  const k = layout === 2 ? 0.27 : layout === 3 ? 0.3 : layout === 4 ? 0.3 : layout === 5 ? 0.5 : 0.31;
-  const f = Math.min(stageH * k, w * (layout === 5 && w < 900 ? 0.42 : 0.5), layout === 3 ? 230 : layout === 5 ? 420 : 280);
+export function figureHeight(_layout: TalkLayout, stageH: number, w: number, kb: boolean): number {
+  const f = Math.min(stageH * 0.5, w * (w < 900 ? 0.42 : 0.5), 420);
   return Math.round(Math.max(kb ? 64 : 90, kb ? f * 0.62 : f));
 }
 

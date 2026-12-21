@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { blobPath, cannedReply, cloudPath, figureHeight, keyboardReserve, parseLayout, OPENING_LINE, SCRIPT, tailPath, textBase } from './talkLab';
+import { blobPath, cannedReply, cloudPath, figureHeight, keyboardReserve, OPENING_LINE, SCRIPT, tailPath, textBase } from './talkLab';
 import { BATI_PROFILE, BATI_VOICE_ID, cleanForSpeech, pickVoice, profileFor, resolveProfile } from '../moonchat/voice';
 import { spokenText } from './talkLab';
 import { readWorkCard, toggleSelect, workCardMeta, WORKCARD_MAX } from '../moonchat/workCard';
 
 describe('layout + keyboard', () => {
-  it('parses layouts', () => { expect(parseLayout('3')).toBe(3); expect(parseLayout('9')).toBe(5); expect(parseLayout(null)).toBe(5); expect(parseLayout('1')).toBe(1); });
   it('docked keyboard shrinks the viewport', () => { expect(keyboardReserve({ innerH: 1180, vv: { height: 780, offsetTop: 0 }, focused: true })).toBe(400); });
   it('ignores browser bars', () => { expect(keyboardReserve({ innerH: 844, vv: { height: 800, offsetTop: 0 }, focused: false })).toBe(0); });
   it('floating keyboard: focused with no shrink assumes a share', () => { expect(keyboardReserve({ innerH: 820, vv: { height: 820, offsetTop: 0 }, focused: true })).toBe(344); });
   it('fake wins', () => { expect(keyboardReserve({ innerH: 820, vv: null, focused: false, fake: 300 })).toBe(300); });
   it('closed = 0', () => { expect(keyboardReserve({ innerH: 820, vv: { height: 820, offsetTop: 0 }, focused: false })).toBe(0); });
   it('the figure shrinks with the keyboard and never takes over the stage', () => {
-    for (const l of [1, 2, 3, 4] as const) {
+    for (const l of [5] as const) {
       const a = figureHeight(l, 600, 820, false), b = figureHeight(l, 250, 820, true);
       expect(b).toBeLessThan(a);
       expect(b).toBeLessThanOrEqual(250 * 0.5);
