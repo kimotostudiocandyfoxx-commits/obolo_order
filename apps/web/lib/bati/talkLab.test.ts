@@ -99,9 +99,9 @@ describe('layout 5 fit and text size', () => {
     const g = fitGeometry('inside', { ...o, landscape: false });
     expect(g.pad.bottom).toBeGreaterThan(o.compH + o.figH * 0.6);
   });
-  it('text is about 0.86 x and never tiny', () => {
-    expect(INSIDE_TEXT_SCALE).toBeCloseTo(0.86);
-    expect(insideBase(1180, false)).toBeCloseTo(textBase(1180, false) * 0.86, 0);
+  it('text is 0.78 x and never tiny', () => {
+    expect(INSIDE_TEXT_SCALE).toBeCloseTo(0.78);
+    expect(insideBase(1180, false)).toBeCloseTo(textBase(1180, false) * INSIDE_TEXT_SCALE, 0);
     expect(insideBase(390, true)).toBeGreaterThanOrEqual(17);
   });
 });

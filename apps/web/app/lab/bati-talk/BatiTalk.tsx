@@ -18,7 +18,7 @@ import { BluenaSheet } from '@/components/moonchat/BluenaSheet';
 import { CardPreview, Round, WorkCardView, cardTitle, useCardPreview } from '@/components/moonchat/WorkCardView';
 import type { CardItem } from '@/lib/moonchat/workCard';
 import {
-  BATI_LOOK, CARD_REPLY, LAYOUTS, LAYOUT_JA, SCRIPT, TOP_H, blobPath, cannedReply, cloudPath, composerHeight, spokenText, figureHeight, keyboardReserve, parseLayout, tailPath, textBase, fitGeometry, insideBase, INSIDE_LINE_HEIGHT, parseFit,
+  BATI_LOOK, CARD_REPLY, LAYOUTS, LAYOUT_JA, SCRIPT, TOP_H, blobPath, cannedReply, cloudPath, composerHeight, spokenText, figureHeight, keyboardReserve, parseLayout, tailPath, textBase, fitGeometry, insideBase, INSIDE_LINE_HEIGHT, INSIDE_FONT, INSIDE_LETTER_SPACING, parseFit,
   type TalkLayout,
 } from '@/lib/bati/talkLab';
 
@@ -139,7 +139,7 @@ function History({ items, base, preview, onRetract, style }: { items: Item[]; ba
 function Inside({ items, base, onDecide, preview, onRetract, wipe }: { items: Item[]; base: number; onDecide: (id: number, ok: boolean) => void; preview: (c: CardItem) => void; onRetract: (id: number) => void; wipe: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { const el = ref.current; if (el) el.scrollTop = el.scrollHeight; }, [items.length, items[items.length - 1]]);
-  const small = (mine: boolean): CSSProperties => ({ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '94%', padding: `${base * 0.28}px ${base * 0.5}px`, background: mine ? '#4a4796' : '#36408f', border: `3px solid ${CREAM}66`, borderRadius: mine ? '26px 24px 8px 26px / 24px 26px 10px 24px' : '24px 26px 26px 8px / 26px 24px 24px 10px', boxSizing: 'border-box' });
+  const small = (mine: boolean): CSSProperties => ({ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '94%', padding: `${base * 0.4}px ${base * 0.6}px`, background: mine ? '#4a4796' : '#36408f', border: `3px solid ${CREAM}66`, borderRadius: mine ? '26px 24px 8px 26px / 24px 26px 10px 24px' : '24px 26px 26px 8px / 26px 24px 24px 10px', boxSizing: 'border-box' });
   return (
     <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
       <div ref={ref} data-inside-list key={wipe} style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: base * 0.4, padding: '6px 4px', scrollbarWidth: 'none', overscrollBehavior: 'contain', animation: wipe ? 'bt-swap .45s ease-out both' : undefined }}>
@@ -423,7 +423,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
     const g = fitGeometry(fit, { w: W, stageH, compH, landscape, railW, stripH, figW, figH });
     const ib = insideBase(W, kb);
     const bubble = (
-      <Shape kind={fit === 'inside' ? 'cloud' : 'blob'} fill={BUBBLE} seed={7} tip={fit === 'inside' ? undefined : mouth} watch={() => figRef.current}
+      <Shape kind={fit === 'inside' ? 'cloud' : 'blob'} fill={BUBBLE} seed={7} tip={undefined /* no tail in the Bati chat (owner 12/21); pass `mouth` to bring it back */} watch={() => figRef.current}
         style={{ position: 'absolute', left: g.bubble.left, top: g.bubble.top, right: g.bubble.right, bottom: g.bubble.bottom, display: 'flex', flexDirection: 'column' }}
         innerStyle={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', padding: `${g.pad.top}px ${g.pad.right}px ${g.pad.bottom}px ${g.pad.left}px` }}>
         <div data-inside style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
@@ -512,7 +512,8 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
       <style>{TYPE_CSS + `
 @keyframes bt-idle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
 @keyframes bt-talk{0%,100%{transform:scale(1,1) translateY(0)}35%{transform:scale(1.035,.965) translateY(0)}70%{transform:scale(.98,1.03) translateY(-3px)}}
-[data-inside] [data-typeline]{line-height:${INSIDE_LINE_HEIGHT}!important}
+[data-inside] [data-typeline]{line-height:${INSIDE_LINE_HEIGHT}!important;font-family:${INSIDE_FONT}!important;letter-spacing:${INSIDE_LETTER_SPACING}!important}
+[data-inside] [data-mc-char]{font-weight:700!important;-webkit-text-stroke:0.1em #1d1633!important}
 @keyframes bt-swap{0%{opacity:0;transform:translateX(24px)}100%{opacity:1;transform:none}}
 @keyframes bt-wipe{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @keyframes bt-ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.7);opacity:0}}

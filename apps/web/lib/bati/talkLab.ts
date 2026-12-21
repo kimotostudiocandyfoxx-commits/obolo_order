@@ -40,9 +40,12 @@ export function keyboardReserve(o: { innerH: number; vv: VV; focused: boolean; f
 export const TOP_H = 56;
 export const composerHeight = (kb: boolean) => (kb ? 72 : 124);
 export const textBase = (w: number, kb: boolean) => Math.max(18, (w >= 900 ? 34 : w >= 600 ? 30 : 25) - (kb ? 4 : 0));
-/** layout 5 message text: ONE constant for the size of the text inside the small message bubbles (owner 12/21: a little smaller, about 0.86 x) */
-export const INSIDE_TEXT_SCALE = 0.86;
-export const INSIDE_LINE_HEIGHT = 1.2;
+/** layout 5 message text: ONE constant for the size of the text inside the small message bubbles (owner 12/21: smaller again, 0.78 x) */
+export const INSIDE_TEXT_SCALE = 0.78;
+export const INSIDE_LINE_HEIGHT = 1.3;
+/** body text in the conversation: a cleaner rounded face, a little heavier, a touch wider, a thinner edge (the hand-lettered face stays for names and titles) */
+export const INSIDE_FONT = "'M PLUS Rounded 1c', 'Zen Maru Gothic', system-ui, sans-serif";
+export const INSIDE_LETTER_SPACING = '0.04em';
 export const insideBase = (w: number, kb: boolean) => Math.max(17, Math.round(textBase(w, kb) * INSIDE_TEXT_SCALE * 10) / 10);
 
 /** layout 5 background bubble and Bati: 'overlap' = the big bubble reaches the bottom edge and Bati is drawn over its left/lower edge; 'inside' = one big soft cloud contains Bati (lower left) and the messages (upper right) */
