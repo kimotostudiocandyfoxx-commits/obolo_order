@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CAM, DEG, BUDGET, type SeatPose } from '@/lib/moon3d/params';
 import { friendColour, type Picked } from '@/lib/moon3d/orbits';
-import { batiOffsetScale } from '@/lib/moon3d/batiGlb';
+import { followTarget, stepFollow, type Project } from '@/lib/moon3d/batiFollow';
 import { AHEAD, CAM_J, FIG, JUP_BEND, FOLLOW_RATE, FR_IN, FR_OUT, FULL_HEADS, HERO_H, HOVER_Y, NOTICE, NOTICE_OUT, RISE_RATE, SPEED, TAP, U, aspectFov, MOON_SPEED_MULT, BATI_CAP } from '@/lib/moon3d/feel';
 import { placeFriend } from '@/lib/moon3d/placement';
 import { dashTo, stepMeadow, type Friend, type MeadowInput, type MeadowState, type Solid } from '@/lib/meadow/world';
@@ -236,7 +236,7 @@ export function createMoonWorld(o: WorldOpts) {
   let moveMode: 'walk' | 'float' = heroKind === 'moon' ? 'float' : o.move;
   /** the Moon hero is the friends' figure (0.7 avatar heights): Bati and the follow offsets keep their proportion to the player */
   /** Bati is at most BATI_CAP of the player's height: its model is BATI_H (0.85) of an avatar height at scale 1 */
-  const BATI_SIZE = batiSizeFromQuery(), BOFF = batiOffsetScale(BATI_SIZE);
+  const BATI_SIZE = batiSizeFromQuery();
   const BK = (BATI_CAP * BATI_SIZE) / BATI_H;
   let HK = SC.HERO_H_U;
   void (async () => {
@@ -826,11 +826,16 @@ export function createMoonWorld(o: WorldOpts) {
     {
       const lying = ms.phase !== 'plaza';
       // lying on the sofa: the Moon Bati flies to the front of the sofa and presents the Bluena (held up, bigger, at about the projector line)
-      const tx = lying ? (batiPresent ? sofa.tableTop.x : 1.5) : P.x + (Math.cos(P.yaw) * 1.05 - Math.sin(P.yaw) * 1.0) * HK * BOFF;
-      const tz = lying ? (batiPresent ? sofa.tableTop.z + 0.9 : 1.6) : P.z + (-Math.sin(P.yaw) * 1.05 - Math.cos(P.yaw) * 1.0) * HK * BOFF;
-      const k = chatId === 'bati' ? 0 : 1 - Math.exp(-3.2 * dt); // Bati stays where it is while it is chatted with
+      const projB: Project = (x, z) => { const q = screen(x, bendY(x, z) + 0.3 * HK * BATI_SIZE, z); return { x: q.x, y: q.y, ok: q.z < 1 }; };
+      const viewB = { W, H };
+      // in the plaza Bati keeps beside the hero, inside the visible frame (lib/moon3d/batiFollow.ts, BATI_FOLLOW); lying on the sofa / in a chat the special spots stay
+      const heroT = followTarget({ x: P.x, z: P.z }, P.yaw, HK, projB, viewB);
+      const tx = lying ? (batiPresent ? sofa.tableTop.x : 1.5) : heroT.x;
+      const tz = lying ? (batiPresent ? sofa.tableTop.z + 0.9 : 1.6) : heroT.z;
       const px = B.x, pz = B.z;
-      B.x += (tx - B.x) * k; B.z += (tz - B.z) * k;
+      if (chatId === 'bati') { /* Bati stays where it is while it is chatted with */ }
+      else if (lying) { const k = 1 - Math.exp(-3.2 * dt); B.x += (tx - B.x) * k; B.z += (tz - B.z) * k; }
+      else { const r = stepFollow({ x: B.x, z: B.z }, { x: tx, z: tz }, { x: P.x, z: P.z }, HK, dt, P.speed / (SPEED * U * st.speedMul), projB, viewB); B.x = r.pos.x; B.z = r.pos.z; }
       const mvx = B.x - px, mvz = B.z - pz;
       let wantYaw = B.yaw;
       if (B.face) wantYaw = Math.atan2(cam.position.x - B.x, cam.position.z - B.z);
