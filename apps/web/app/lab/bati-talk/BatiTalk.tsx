@@ -6,13 +6,15 @@ import { renderPlan } from '@/lib/moonchat/adapter';
 import { parseSky, skyBackground } from '@/lib/moonchat/sky';
 import { FONT, TYPE_CSS, TypeLine } from '@/components/moonchat/TypeLine';
 import { BluenaIcon } from '@/components/moonchat/BluenaButton';
+import { VoiceSheet } from '@/components/moonchat/VoiceSheet';
+import { BATI_VOICE_ID, browserVoiceQueue, cleanForSpeech, readTune, readVoiceOn, saveTune, saveVoiceOn, type VoiceOverrides, type VoiceQueue } from '@/lib/moonchat/voice';
 import { Composer } from '@/components/moonchat/Composer';
 import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailability, type RecognizerCtor } from '@/lib/moonchat/speech';
 import { BluenaSheet } from '@/components/moonchat/BluenaSheet';
 import { CardPreview, Round, WorkCardView, cardTitle, useCardPreview } from '@/components/moonchat/WorkCardView';
 import type { CardItem } from '@/lib/moonchat/workCard';
 import {
-  BATI_LOOK, CARD_REPLY, LAYOUTS, LAYOUT_JA, SCRIPT, TOP_H, blobPath, cannedReply, cloudPath, composerHeight, figureHeight, keyboardReserve, parseLayout, tailPath, textBase,
+  BATI_LOOK, CARD_REPLY, LAYOUTS, LAYOUT_JA, SCRIPT, TOP_H, blobPath, cannedReply, cloudPath, composerHeight, spokenText, figureHeight, keyboardReserve, parseLayout, tailPath, textBase,
   type TalkLayout,
 } from '@/lib/bati/talkLab';
 
@@ -194,6 +196,24 @@ export default function BatiTalk() {
   const innerH = vp.h - reserve; // everything lives in this (the keyboard's part stays empty)
   const W = vp.w;
 
+  // ---- Bati's voice: free on-device speech (lib/moonchat/voice.ts, the 'bati' preset: high and cute); ON by default with ?voice=1, else the toggle.
+  // Only her chat sentences are spoken (never your lines, price / result cards, numbers). The pitch effect can be weak on some iOS voices.
+  const vq = useRef<VoiceQueue | null>(null);
+  const [voiceOn, setVoiceOn] = useState(false);
+  const [voiceSheet, setVoiceSheet] = useState(false);
+  const [tune, setTune] = useState<VoiceOverrides>({});
+  useEffect(() => {
+    const queue = browserVoiceQueue({ enabled: false });
+    vq.current = queue;
+    const on = readVoiceOn(q.get('voice'));
+    const t = readTune();
+    setTune(t); queue?.setOverrides(t);
+    setVoiceOn(on); queue?.setEnabled(on);
+    return () => { queue?.cancel(); vq.current = null; };
+  }, [q]);
+  const toggleVoice = () => { const on = !voiceOn; setVoiceOn(on); saveVoiceOn(on); vq.current?.unlock(); vq.current?.setEnabled(on); };
+  const onTune = (t: VoiceOverrides) => { setTune(t); saveTune(t); vq.current?.setOverrides(t); };
+
   // ---- the conversation
   const [items, setItems] = useState<Item[]>(() => (autoplay ? [] : show === 'sent' ? [...FINISHED, { id: 7, kind: 'cards', cards: SAMPLE_CARDS, instant: true }, { id: 8, kind: 'bati', text: CARD_REPLY, instant: true }] : FINISHED));
   const [speaking, setSpeaking] = useState(false);
@@ -205,7 +225,7 @@ export default function BatiTalk() {
   const later = useCallback((f: () => void, ms: number) => { timers.current.push(window.setTimeout(f, ms)); }, []);
   const speakFor = useCallback((text: string) => { setSpeaking(true); later(() => setSpeaking(false), Math.min(3200, 600 + text.length * 120)); }, [later]);
   type NewItem = Item extends infer T ? (T extends { id: number } ? Omit<T, 'id'> : never) : never;
-  const add = useCallback((it: NewItem): number => { const id = nextId.current++; setItems((l) => [...l, { ...it, id } as Item]); if (it.kind === 'bati') speakFor(it.text); return id; }, [speakFor]);
+  const add = useCallback((it: NewItem): number => { const id = nextId.current++; setItems((l) => [...l, { ...it, id } as Item]); if (it.kind === 'bati') { speakFor(it.text); const t = spokenText(it, cleanForSpeech); if (t) vq.current?.say(BATI_VOICE_ID, t); } return id; }, [speakFor]);
   const decide = useCallback((id: number, ok: boolean, fromScript = false) => {
     setItems((l) => l.map((x) => (x.id === id && x.kind === 'price' ? { ...x, state: ok ? 'ok' : 'no' } : x)));
     if (fromScript) return;
@@ -216,6 +236,7 @@ export default function BatiTalk() {
   useEffect(() => {
     timers.current.forEach((t) => clearTimeout(t));
     timers.current = [];
+    vq.current?.cancel();
     if (!autoplay) return;
     setItems([]);
     scripted.current = true;
@@ -246,6 +267,7 @@ export default function BatiTalk() {
     timers.current.push(rt);
   };
   const retract = (id: number) => {
+    vq.current?.cancel();
     const rt = replyTimer.current.get(id);
     if (rt) { clearTimeout(rt); replyTimer.current.delete(id); }
     setItems((l) => { const it = l.find((x) => x.id === id); if (it && it.kind === 'me') { setText(it.text); setTyping(true); } const ans = replyOf.current.get(id); replyOf.current.delete(id); return l.filter((x) => x.id !== id && x.id !== ans); });
@@ -391,7 +413,7 @@ export default function BatiTalk() {
   }
 
   return (
-    <div data-bati-talk data-layout={layout} data-kb={kb ? 1 : 0} data-reserve={reserve} style={{ position: 'fixed', left: 0, top: vp.top, width: '100%', height: vp.h, overflow: 'hidden', background: sky, backgroundSize: 'cover', backgroundPosition: 'center bottom', fontFamily: FONT, color: CREAM, touchAction: 'manipulation' }}>
+    <div data-bati-talk data-layout={layout} data-kb={kb ? 1 : 0} data-reserve={reserve} style={{ position: 'fixed', left: 0, top: vp.top, width: '100%', height: vp.h, overflow: 'hidden', background: sky, backgroundSize: 'cover', backgroundPosition: 'center bottom', fontFamily: FONT, color: CREAM, touchAction: 'manipulation' }} onPointerDownCapture={() => vq.current?.unlock()}>
       <style>{TYPE_CSS + `
 @keyframes bt-idle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
 @keyframes bt-talk{0%,100%{transform:scale(1,1) translateY(0)}35%{transform:scale(1.035,.965) translateY(0)}70%{transform:scale(.98,1.03) translateY(-3px)}}
@@ -405,6 +427,8 @@ export default function BatiTalk() {
           {chrome && (
             <div data-lab-chrome style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center', fontSize: 12, minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
               {LAYOUTS.map((l) => <a key={l} href={`?layout=${l}${q.get('play') === '0' ? '&play=0' : ''}`} data-switch={l} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: l === layout ? CREAM : 'transparent', color: l === layout ? NIGHT : CREAM, textDecoration: 'none', whiteSpace: 'nowrap' }}>{W < 600 ? l : `${l} ${LAYOUT_JA[l]}`}</a>)}
+              <button data-voice-toggle={voiceOn ? 'on' : 'off'} onClick={toggleVoice} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: voiceOn ? CREAM : 'transparent', color: voiceOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>{voiceOn ? 'こえ：あり' : 'こえ：なし'}</button>
+              {q.get('voicelab') === '1' && <button data-voice-sheet-open onClick={() => setVoiceSheet((v) => !v)} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>こえの設定</button>}
               <button onClick={() => setRun((n) => n + 1)} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>もういちど</button>
               <button data-kbsim onClick={() => { const on = !fakeKb; setFakeKb(on ? Math.round(vp.h * 0.42) : 0); setTyping(on); }} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: fakeKb ? CREAM : 'transparent', color: fakeKb ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>キーボード</button>
             </div>
@@ -413,6 +437,7 @@ export default function BatiTalk() {
         {/* stage */}
         <div data-stage style={{ position: 'absolute', left: 0, right: 0, top: TOP_H, height: stageH }}>{stage}</div>
         <Composer layout="arc" w={W} h={innerH} pack={null} sel="neutral" setSel={() => {}} mode="plain" setMode={() => {}} kb={typing} setKb={(v) => { setTyping(v); if (!v) { setFocused(false); setFakeKb(0); } }} text={text} setText={setText} inputRef={inputRef} onSendText={submit} onStripPick={() => {}} strip={{ chosen: null, auto: null }} segments={[]} talking={talking} cancelling={false} onTalkStart={onTalkStart} onTalkEnd={onTalkEnd} micBlocked={micBlocked} onBlocked={() => { setHint(true); later(() => setHint(false), 3500); }} hint={hint} calm={false} onPicToggle={() => {}} onBluena={() => setSheet(true)} hidePic />
+        {voiceSheet && <VoiceSheet ids={[BATI_VOICE_ID]} names={{ [BATI_VOICE_ID]: 'バティ' }} queue={vq.current} tune={tune} onTune={onTune} onClose={() => setVoiceSheet(false)} initial={BATI_VOICE_ID} />}
         <BluenaSheet open={sheet} w={W} onSend={sendCards} onClose={() => setSheet(false)} initialSel={show === 'sel' ? ['a2', 's0', 'a5'] : undefined} />
         {stub && (
           <div data-bluena-stub onClick={() => setStub(false)} style={{ position: 'absolute', inset: 0, zIndex: 30, background: '#0b0a24e6', display: 'grid', placeItems: 'center', textAlign: 'center', padding: 24 }}>

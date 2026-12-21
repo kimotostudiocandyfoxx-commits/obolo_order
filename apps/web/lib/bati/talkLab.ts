@@ -10,6 +10,11 @@ export const parseLayout = (v: string | null | undefined): TalkLayout => (v === 
 
 export const BATI_LOOK = { src: '/lab/moon/bati-original.webp', ratio: 476 / 446, /** the mouth, fractions of the picture (x from the left, y from the top) */ mouth: { x: 0.5, y: 0.59 } } as const;
 
+/** what Bati says aloud: ONLY her chat sentences (never your own lines, price / result card text or numbers) */
+export function spokenText(it: { kind: string; text?: string }, clean: (t: string) => string | null): string | null {
+  return it.kind === 'bati' && typeof it.text === 'string' ? clean(it.text) : null;
+}
+
 /** ---- the keyboard ---- */
 export type VV = { height: number; offsetTop: number } | null;
 /**

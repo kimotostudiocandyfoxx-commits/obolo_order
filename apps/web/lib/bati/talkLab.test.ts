@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { blobPath, cannedReply, cloudPath, figureHeight, keyboardReserve, parseLayout, SCRIPT, tailPath, textBase } from './talkLab';
+import { BATI_PROFILE, BATI_VOICE_ID, cleanForSpeech, pickVoice, profileFor, resolveProfile } from '../moonchat/voice';
+import { spokenText } from './talkLab';
 import { readWorkCard, toggleSelect, workCardMeta, WORKCARD_MAX } from '../moonchat/workCard';
 
 describe('layout + keyboard', () => {
@@ -49,5 +51,29 @@ describe('work card', () => {
     expect(readWorkCard({})).toBeNull();
     expect(readWorkCard({ wc: { v: 2, items: [] } })).toBeNull();
     expect(workCardMeta([])).toBeNull();
+  });
+});
+
+describe('Bati voice', () => {
+  it('preset is high, quick and deterministic', () => {
+    const p = profileFor(BATI_VOICE_ID);
+    expect(p).toEqual(BATI_PROFILE);
+    expect(p.pitch).toBeGreaterThanOrEqual(1.8); expect(p.pitch).toBeLessThanOrEqual(2);
+    expect(p.rate).toBeGreaterThanOrEqual(1.05); expect(p.rate).toBeLessThanOrEqual(1.15);
+    expect(resolveProfile(BATI_VOICE_ID, { bati: { pitch: 5 } }).pitch).toBe(2);
+    expect(resolveProfile(BATI_VOICE_ID).female).toBe(true);
+  });
+  it('prefers a Japanese female voice, falls back to any Japanese voice', () => {
+    const vs = [{ name: 'Ichiro', lang: 'ja-JP', voiceURI: 'a' }, { name: 'Kyoko', lang: 'ja-JP', voiceURI: 'b' }, { name: 'Alex', lang: 'en-US', voiceURI: 'c' }];
+    expect(pickVoice(vs, profileFor(BATI_VOICE_ID))?.voiceURI).toBe('b');
+    expect(pickVoice([vs[0], vs[2]], profileFor(BATI_VOICE_ID))?.voiceURI).toBe('a');
+    expect(pickVoice([vs[2]], profileFor(BATI_VOICE_ID))).toBeNull();
+  });
+  it('only her chat sentences are spoken', () => {
+    expect(spokenText({ kind: 'bati', text: 'いいね。ねこを かくよ。' }, cleanForSpeech)).toBe('いいね。ねこを かくよ。');
+    expect(spokenText({ kind: 'me', text: 'ねこの え' }, cleanForSpeech)).toBeNull();
+    expect(spokenText({ kind: 'price', text: '20マナ' } as never, cleanForSpeech)).toBeNull();
+    expect(spokenText({ kind: 'result', text: 'できたよ' } as never, cleanForSpeech)).toBeNull();
+    expect(spokenText({ kind: 'bati', text: '   ' }, cleanForSpeech)).toBeNull();
   });
 });
