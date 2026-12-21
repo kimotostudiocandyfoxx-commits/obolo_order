@@ -11,13 +11,14 @@ describe('Bati looks per planet', () => {
     expect(BATI_PLANET_IDS).toContain('moon');
     for (const id of BATI_PLANET_IDS) expect(BATI_LOOKS[id], id).toBeTruthy();
   });
-  it('the Moon is the original Moon Bati, not the standing 2D one', () => {
+  it('the Moon is the original Moon Bati, and it is the fallback', () => {
     const l = batiLook('moon');
     expect(l.image).toBe('/lab/moon/bati-original.webp');
-    expect(l.image).not.toBe(DEFAULT_BATI_LOOK.image);
+    expect(l.image).not.toContain('/talk/bati/');
     expect(l.name).toBe('バティ');
   });
   it('an unknown / missing planet falls back to the default look', () => {
+    expect(DEFAULT_BATI_LOOK).toBe(BATI_LOOKS.moon);
     expect(batiLook('pluto')).toBe(DEFAULT_BATI_LOOK);
     expect(batiLook(null)).toBe(DEFAULT_BATI_LOOK);
     expect(batiLook(undefined)).toBe(DEFAULT_BATI_LOOK);
