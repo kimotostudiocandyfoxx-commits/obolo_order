@@ -14,9 +14,31 @@ export const SKY_PAL = {
   /** Mercury: teal / mint on top (#a4dcc7 #b4e4cf), cream and sand swirls below (#e0dcb8 #e4e5c7) */
   mercury: { mint: '#b4e4cf', teal: '#8fd3c0', deep: '#5fb5a3', cream: '#f0ecd0', sand: '#e0dcb8', sandDeep: '#cfc596' },
 } as const;
-/** ?skystyle=1 watercolour (default) | 2 Van Gogh | 3 visible brush | 4 chalk pastel */
+/** ?skystyle=1 watercolour (default) | 2 Van Gogh | 3 visible brush | 4 chalk pastel. Style 1 has variants: ?skystyle=1a..1e (or ?s1=a..e) */
 export type SkyStyle = 1 | 2 | 3 | 4;
-export const skyStyleFrom = (search: string): SkyStyle => { const v = Number(new URLSearchParams(search).get('skystyle')); return v === 2 || v === 3 || v === 4 ? v : 1; };
+export type SkyVariantId = '' | 'a' | 'b' | 'c' | 'd' | 'e';
+/** how a style-1 variant differs; every field is a shader uniform value. grain: paper grain strength; wash: white wash over the pigment; sat / contrast: colour; bias: texture blur (band softness, mip bias); wet: wet-edge darkening at the rim; line: brown outline weight (0 = none); stip: stipple and splatter strength; pool: pigment pooling strength */
+export type SkyVariant = { name: string; grain: number; wash: number; sat: number; contrast: number; bias: number; wet: number; line: number; stip: number; pool: number };
+export const SKY_VARIANTS: Record<SkyVariantId, SkyVariant> = {
+  '': { name: 'S1 watercolour', grain: 0.07, wash: 0.07, sat: 0.92, contrast: 1, bias: 0, wet: 0.2, line: 1, stip: 0, pool: 0.09 },
+  a: { name: 'S1a airy pastel', grain: 0.04, wash: 0.26, sat: 0.78, contrast: 0.82, bias: 1.4, wet: 0.08, line: 0.6, stip: 0, pool: 0.05 },
+  b: { name: 'S1b deep pigment', grain: 0.06, wash: 0, sat: 1.32, contrast: 1.28, bias: 0, wet: 0.5, line: 1.5, stip: 0, pool: 0.22 },
+  c: { name: 'S1c cold-press paper', grain: 0.26, wash: 0.1, sat: 0.95, contrast: 1.05, bias: 0.4, wet: 0.16, line: 1.1, stip: 0, pool: 0.12 },
+  d: { name: 'S1d wet-in-wet bloom', grain: 0.05, wash: 0.1, sat: 1.05, contrast: 0.95, bias: 2.2, wet: 0.45, line: 0.8, stip: 0, pool: 0.2 },
+  e: { name: 'S1e stipple and splatter', grain: 0.08, wash: 0.07, sat: 0.98, contrast: 1.05, bias: 0.3, wet: 0.2, line: 1.2, stip: 1, pool: 0.09 },
+};
+export function skyLookFrom(search: string): { style: SkyStyle; variant: SkyVariantId } {
+  const q = new URLSearchParams(search), raw = (q.get('skystyle') ?? '').toLowerCase(), m = /^([1-4])([a-e])?$/.exec(raw), s1 = (q.get('s1') ?? '').toLowerCase();
+  const style = (m ? Number(m[1]) : 1) as SkyStyle;
+  const v = (m?.[2] ?? (style === 1 && /^[a-e]$/.test(s1) ? s1 : '')) as SkyVariantId;
+  return { style, variant: style === 1 ? v : '' };
+}
+export const skyStyleFrom = (search: string): SkyStyle => skyLookFrom(search).style;
+/** ?skysrc=img (the generated image as the planet face) | imgbase (the image as the base colour under the procedural S1 shading and outline) | anything else: procedural only */
+export type SkySrc = 'proc' | 'img' | 'imgbase';
+export const skySrcFrom = (search: string): SkySrc => { const v = new URLSearchParams(search).get('skysrc'); return v === 'img' || v === 'imgbase' ? v : 'proc'; };
+/** where the generated discs live (public/lab/skydisc/<planet>.webp, made by .github/workflows/sky-disc.yml) */
+export const skyDiscUrl = (id: string) => `/lab/skydisc/${id}.webp`;
 
 export const hexRgb = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 

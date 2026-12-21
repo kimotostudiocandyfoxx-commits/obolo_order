@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SKY_PAL, hexRgb, skyDiscPx, skyEntrance, skyLayout, skyStyleFrom } from './skyLook';
+import { SKY_PAL, hexRgb, skyDiscPx, skyEntrance, skyLayout, skyLookFrom, skySrcFrom, skyStyleFrom, SKY_VARIANTS } from './skyLook';
 
 describe('skyEntrance', () => {
   it('starts hidden and slightly small, ends fully shown at scale 1', () => {
@@ -32,3 +32,14 @@ describe('palettes', () => {
 });
 
 describe('skyStyleFrom', () => { it('defaults to 1 and accepts 1..4 only', () => { expect(skyStyleFrom('')).toBe(1); expect(skyStyleFrom('?skystyle=3')).toBe(3); expect(skyStyleFrom('?skystyle=4')).toBe(4); expect(skyStyleFrom('?skystyle=9')).toBe(1); }); });
+
+describe('skyLookFrom / skySrcFrom', () => {
+  it('parses styles and the style-1 variants', () => {
+    expect(skyLookFrom('?skystyle=1c')).toEqual({ style: 1, variant: 'c' });
+    expect(skyLookFrom('?s1=e')).toEqual({ style: 1, variant: 'e' });
+    expect(skyLookFrom('?skystyle=2a')).toEqual({ style: 2, variant: '' });
+    expect(skyLookFrom('?skystyle=zz')).toEqual({ style: 1, variant: '' });
+    expect(Object.keys(SKY_VARIANTS)).toHaveLength(6);
+  });
+  it('knows the image source flags', () => { expect(skySrcFrom('?skysrc=img')).toBe('img'); expect(skySrcFrom('?skysrc=imgbase')).toBe('imgbase'); expect(skySrcFrom('')).toBe('proc'); });
+});
