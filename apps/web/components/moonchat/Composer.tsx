@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { MIC, createMicMode, type MicCfg, type MicEvent, type MicStyle } from '@/lib/moonchat/micMode';
 import { AttachTrayView, type AttachApi } from './AttachTray';
-import { BtnArt, PAINT, crossGlyph, kbGlyph, micGlyph, phoneGlyph, planeGlyph, type BtnState } from './ButtonArt';
+import { BtnArt, PAINT, INK, blobPath, crossGlyph, kbGlyph, micGlyph, phoneGlyph, planeGlyph, type BtnState } from './ButtonArt';
 import { loadSheet, motionClock } from '@/lib/moonchat/motionPlayer';
 import { SLOT_JA, SLOT_NAMES, orderedSlots, type StickerPack, type StickerSlot } from '@/lib/moonchat/stickers';
 import { FONT } from './TypeLine';
+import { STRIP_H, STRIP_RAISE, STRIP_REST_SCALE, STRIP_SEL_SCALE, STRIP_SEL_SLOT, STRIP_TAP, STRIP_GAP, STRIP_PAD, scrollToChosen, slotWidth } from '@/lib/moonchat/stripSel';
 import { ArcFrame, CancelCloud, type ArcState } from './ArcFrame';
 import { BluenaButton } from './BluenaButton';
 import { BrushPlate } from './BrushPlate';
@@ -36,7 +37,7 @@ export function composerMetrics(layout: Layout, w: number, h: number, kb: boolea
   const center = compact ? 72 : small ? 88 : 108;
   const arcH = center + (compact ? 2 : 40); // compact: the tray is just as tall as the centre sticker, which rests right over the mic
   const step = compact ? 64 : w < 360 ? 62 : w < 760 ? 72 : 96;
-  const strip = noStickers ? 0 : 58;
+  const strip = noStickers ? 0 : STRIP_H;
   const bottom = kb ? 64 + strip + (segments ? 38 : 0) + 10 : layout === 'arc' ? 14 + mic + 8 + (noStickers ? 0 : arcH) : 14 + mic + 8 + strip;
   return { bottom, mic, center, arcH, step };
 }
@@ -44,9 +45,10 @@ export function composerMetrics(layout: Layout, w: number, h: number, kb: boolea
 const CSS = `
 @keyframes mcc-ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.75);opacity:0}}
 @keyframes mcc-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.04)}}
+@keyframes mcs-pop{0%{transform:scale(.7) rotate(-8deg);opacity:0}60%{transform:scale(1.06) rotate(1deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
 @keyframes mcc-dab{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
 [data-mcc-ui]>*{pointer-events:auto}
-@media (prefers-reduced-motion: reduce){[data-mcc-anim]{animation:none!important}}
+@media (prefers-reduced-motion: reduce){[data-mcc-anim]{animation:none!important}[data-strip-it],[data-strip-btn]{transition:none!important}}
 `;
 
 /** head-and-shoulders crop of a picture from its opaque bounding box (the posters of motion stickers have the figure at different heights: a fixed crop showed an empty circle). Cached per url. */
@@ -300,14 +302,37 @@ export function Composer(p: ComposerProps) {
   const arcItems = vis.map(({ o }) => { const g = geo(o); return { x: arcHalf + g.x, y: g.y + g.size / 2, size: g.size, o }; });
   const arcState: ArcState = cancelArmed ? 'cancel' : p.talking ? 'hold' : dragging ? 'swipe' : 'idle';
 
+  // keyboard / split strip: the chosen sticker is bigger, raised and ringed with paint; the rest are calmer (see lib/moonchat/stripSel)
+  const chosenId = p.kb ? p.strip.chosen : p.sel;
+  const chosenIdx = list.findIndex((s) => s.id === chosenId);
+  const stripScroll = useRef<HTMLDivElement>(null);
+  const stripSeen = useRef(false);
+  useEffect(() => {
+    const el = stripScroll.current;
+    if (!el || chosenIdx < 0) return;
+    const left = scrollToChosen(chosenIdx, list.length, el.clientWidth, el.scrollLeft);
+    if (Math.abs(left - el.scrollLeft) > 0.5) el.scrollTo({ left, behavior: stripSeen.current ? 'smooth' : 'auto' });
+    stripSeen.current = true;
+  }, [chosenIdx, list.length, p.kb, p.layout]);
   const stripEl = (
-    <div data-strip style={{ position: 'absolute', left: p.kb ? 14 : 14, right: 14, bottom: p.kb ? 64 + 6 : 14 + m.mic + 8, height: 58, display: 'flex', alignItems: 'center', gap: 8 }}>
-      <div data-strip-scroll style={{ flex: 1, minWidth: 0, display: 'flex', gap: 8, overflowX: 'auto', alignItems: 'center', padding: '4px 2px', scrollSnapType: 'x proximity' }}>
+    <div data-strip style={{ position: 'absolute', left: 14, right: 14, bottom: p.kb ? 64 + 6 : 14 + m.mic + 8, height: STRIP_H, display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div ref={stripScroll} data-strip-scroll style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', gap: STRIP_GAP, overflowX: 'auto', overflowY: 'hidden', alignItems: 'center', padding: `${STRIP_PAD}px ${STRIP_PAD}px`, WebkitOverflowScrolling: 'touch' }}>
         {list.map((s) => {
-          const chosen = (p.kb ? p.strip.chosen : p.sel) === s.id;
+          const chosen = chosenId === s.id;
+          const w = slotWidth(chosen);
           return (
-            <button key={s.id} data-slot={s.id} data-chosen={chosen ? 1 : 0} title={s.name ?? SLOT_JA[s.emotion ?? 'neutral']} aria-label={s.name ?? s.id} onClick={() => (p.kb ? p.onStripPick(s.id) : p.setSel(s.id, 'strip'))} style={{ flex: 'none', width: MIN_HIT, height: MIN_HIT, padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', scrollSnapAlign: 'start', borderRadius: '50%', outline: chosen ? `4px solid ${CREAM}` : 'none', outlineOffset: 1 }}>
-              <Medal slot={s.still.url ? s : null} size={MIN_HIT} chibi={chibi} edge={2} />
+            <button key={s.id} data-slot={s.id} data-chosen={chosen ? 1 : 0} data-strip-btn title={s.name ?? SLOT_JA[s.emotion ?? 'neutral']} aria-label={s.name ?? s.id} aria-pressed={chosen} onClick={() => (p.kb ? p.onStripPick(s.id) : p.setSel(s.id, 'strip'))} style={{ flex: 'none', width: w, height: chosen ? STRIP_SEL_SLOT : STRIP_TAP, padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', borderRadius: '50%', position: 'relative', display: 'grid', placeItems: 'center', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', zIndex: chosen ? 2 : 1, transition: 'width 220ms cubic-bezier(.3,.8,.3,1), height 220ms cubic-bezier(.3,.8,.3,1)' }}>
+              <span data-strip-it style={{ display: 'block', width: STRIP_TAP, height: STRIP_TAP, transform: chosen ? `translateY(-${STRIP_RAISE}px) scale(${STRIP_SEL_SCALE})` : `scale(${STRIP_REST_SCALE})`, opacity: chosen ? 1 : 0.78, transition: 'transform 240ms cubic-bezier(.3,.8,.3,1), opacity 200ms', filter: chosen ? undefined : 'saturate(.8)' }}>
+                <Medal slot={s.still.url ? s : null} size={STRIP_TAP} chibi={chibi} edge={2} />
+              </span>
+              {chosen && (
+                <svg data-strip-ring aria-hidden viewBox="0 0 100 100" width={STRIP_SEL_SLOT} height={STRIP_SEL_SLOT} style={{ position: 'absolute', left: (w - STRIP_SEL_SLOT) / 2, top: 0, pointerEvents: 'none', transform: `translateY(-${STRIP_RAISE}px)`, overflow: 'visible' }}>
+                  <g data-mcc-anim style={{ transformOrigin: '50px 50px', animation: 'mcs-pop 320ms cubic-bezier(.3,.8,.3,1) both' }}>
+                    <path d={blobPath(11, 46.5, 0.03)} fill="none" stroke={INK} strokeWidth="10.5" strokeLinejoin="round" />
+                    <path d={blobPath(11, 46.5, 0.03)} fill="none" stroke={PAINT} strokeWidth="6.5" strokeLinejoin="round" strokeLinecap="round" strokeDasharray="268 7" />
+                  </g>
+                </svg>
+              )}
             </button>
           );
         })}
@@ -361,7 +386,7 @@ export function Composer(p: ComposerProps) {
           <>
             {!p.noStickers && stripEl}
             {p.segments.length > 0 && (
-              <div data-segments style={{ position: 'absolute', left: 14, right: 14, bottom: 64 + 6 + (p.noStickers ? 0 : 58), height: 34, display: 'flex', gap: 6, alignItems: 'center', overflowX: 'auto', fontSize: 14 }}>
+              <div data-segments style={{ position: 'absolute', left: 14, right: 14, bottom: 64 + 6 + (p.noStickers ? 0 : STRIP_H), height: 34, display: 'flex', gap: 6, alignItems: 'center', overflowX: 'auto', fontSize: 14 }}>
                 {p.segments.map((s, i) => (
                   <span key={i} style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1d1633cc', border: `2px solid ${CREAM}55`, borderRadius: 999, padding: '2px 10px 2px 3px' }}>
                     <Medal slot={list.find((l) => l.id === s.slot) ?? null} size={24} chibi={chibi} edge={1} />{s.text || '…'}
