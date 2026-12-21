@@ -1,14 +1,16 @@
 /**
  * Bati chat layout lab (pure numbers, no React): the four layout patterns, the keyboard reserve, the speech shapes, the canned exchange.
- * Lab only: canned replies, no LLM, no cost. The Moon Bati picture is the owner's reference cut-out (/lab/moon/bati-original.webp).
- * NOTE: the per-planet Bati look registry (lib/bati/looks.ts, another branch) is not on this base; BATI_LOOK is a tiny local stand-in.
+ * Lab only: canned replies, no LLM, no cost. The Moon Bati picture comes from the per-planet registry: batiLook('moon') (lib/bati/looks.ts).
  */
+import { batiLook } from './looks';
+
 export type TalkLayout = 1 | 2 | 3 | 4;
 export const LAYOUTS: readonly TalkLayout[] = [1, 2, 3, 4];
 export const LAYOUT_JA: Record<TalkLayout, string> = { 1: 'くちから', 2: 'のっかる', 3: 'そらのもじ', 4: 'くも' };
 export const parseLayout = (v: string | null | undefined): TalkLayout => (v === '2' ? 2 : v === '3' ? 3 : v === '4' ? 4 : 1);
 
-export const BATI_LOOK = { src: '/lab/moon/bati-original.webp', ratio: 476 / 446, /** the mouth, fractions of the picture (x from the left, y from the top) */ mouth: { x: 0.5, y: 0.59 } } as const;
+/** the Moon Bati picture (the winged 3D render, 967 x 768) and its mouth, fractions of the picture (x from the left, y from the top) */
+export const BATI_LOOK = { src: batiLook('moon').image, ratio: 967 / 768, mouth: { x: 0.67, y: 0.55 } } as const;
 
 /** what Bati says aloud: ONLY her chat sentences (never your own lines, price / result card text or numbers) */
 export function spokenText(it: { kind: string; text?: string }, clean: (t: string) => string | null): string | null {

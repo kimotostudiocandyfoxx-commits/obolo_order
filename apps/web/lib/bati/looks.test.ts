@@ -1,6 +1,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { BATI_LOOK } from './talkLab';
 import { BATI_LOOKS, BATI_PLANET_IDS, DEFAULT_BATI_LOOK, batiLook, batiTint } from './looks';
 
 const PUBLIC = join(__dirname, '../../public');
@@ -40,6 +41,9 @@ describe('Bati looks per planet', () => {
     expect(new Set(BATI_PLANET_IDS.map((id) => batiLook(id).image)).size).toBe(BATI_PLANET_IDS.length);
     expect(batiLook('jupiter').image).toBe('/lab/bati/jupiter.webp');
     expect(batiLook('mercury').image).toBe('/lab/bati/mercury.webp');
+  });
+  it('the Bati lab uses the registry Moon look', () => {
+    expect(BATI_LOOK.src).toBe(batiLook('moon').image);
   });
   it('the tint derives from the accent', () => {
     expect(batiTint(batiLook('moon'))).toContain(batiLook('moon').accent);
