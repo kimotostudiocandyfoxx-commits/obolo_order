@@ -1,0 +1,29 @@
+{
+ "yen": 39.06,
+ "costs": [
+  {
+   "pic": "J1_jupiter_storms",
+   "yen": 9.77,
+   "size": "1536x1024",
+   "bytes": 172752
+  },
+  {
+   "pic": "J2_jupiter_limb",
+   "yen": 9.77,
+   "size": "1536x1024",
+   "bytes": 131262
+  },
+  {
+   "pic": "M1_mercury_horizon",
+   "yen": 9.76,
+   "size": "1536x1024",
+   "bytes": 224948
+  },
+  {
+   "pic": "M2_mercury_orbit",
+   "yen": 9.76,
+   "size": "1536x1024",
+   "bytes": 172308
+  }
+ ]
+}
