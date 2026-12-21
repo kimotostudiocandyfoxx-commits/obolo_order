@@ -85,3 +85,25 @@ def add(*items):
 def final_of(draft_id, uid=None):
     """ドラフトが OK だった時の 1080p 本番（ドラフトと同じ動きになる）"""
     return dict(id=uid or draft_id.replace('-draft', '-final'), draftOf=draft_id, model=MODEL)
+
+
+# ---- M-R605 最小プロンプト版（映っているものだけを書く） ----
+LEAN_STYLE = ("Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting "
+              "of the first frame. Not live-action, not 3D CG. ")
+LEAN_END = ("Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, "
+            "no flicker, no exaggerated expressions.")
+LEAN_MIKIE = ("Mikie wears round black sunglasses that stay on; her right forearm is a gatling gauntlet and her left forearm a chrome J-hook, "
+              "never human hands; she keeps her mouth closed. ")
+
+
+def lean(uid, image, dur, subjects, action, camera='static', mikie=False, mouth_closed=True, last=None, draft=True):
+    """映っている人物・物だけを書く短いプロンプト。subjects は『絵に映っているものだけ』を英語で。
+    mikie=True の時だけミキエの装備文を入れる。action は動作1つ。camera は CAM のキーか自由文。"""
+    path = image if '/' in image else _find(image)
+    p = (LEAN_STYLE + f"[Subjects] {subjects} " + (LEAN_MIKIE if mikie else '') +
+         f"[Action] {action} " + ("Mouths stay closed. " if mouth_closed else '') +
+         f"[Camera] {CAM.get(camera, camera)} " + LEAN_END)
+    it = dict(id=uid, model=MODEL, always=False, image=path, duration=dur, prompt=p, frameSize=[1920, 1080])
+    if last: it['last'] = last if '/' in last else _find(last)
+    if draft: it['draft'] = True
+    return it
