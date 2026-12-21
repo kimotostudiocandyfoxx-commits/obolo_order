@@ -85,6 +85,14 @@ export function Moon3DLab() {
   const world = useMemo(() => buildMoonWorld(), []);
   const api = world.api;
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const backdropEl = useRef<HTMLDivElement>(null);
+  // the duo chat's camera push: the scenery follows (a CSS transform on the canvas' wrapper: no extra draw calls, no re-render)
+  const onBackdrop = useCallback((b: { transform: string; origin: string; ms: number } | null) => {
+    const el = backdropEl.current; if (!el) return;
+    el.style.transition = b ? `transform ${b.ms}ms cubic-bezier(.4,0,.2,1)` : 'none';
+    el.style.transformOrigin = b ? b.origin : '50% 50%';
+    el.style.transform = b ? b.transform : 'none';
+  }, []);
   const wref = useRef<MoonWorld | null>(null);
   const [friends, setFriends] = useState<ChatRingFriend[]>([]);
   const friendsRef = useRef<ChatRingFriend[]>([]);
@@ -413,7 +421,7 @@ export function Moon3DLab() {
 
   return (
     <div data-moon3d data-phase={phase} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#0d1334', fontFamily: FONT, color: INK, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
-      <div style={{ position: 'absolute', inset: 0 }}>
+      <div ref={backdropEl} data-backdrop style={{ position: 'absolute', inset: 0 }}>
         <canvas ref={canvasRef} data-moon3d-canvas style={{ width: '100%', height: '100%', display: 'block' }} />
       </div>
       {/* the house lights: a dark layer over the plaza that dims while the hero sits and clears as the dome takes the picture (driven by the world, no re-render) */}
@@ -451,7 +459,7 @@ export function Moon3DLab() {
           style={{ position: 'absolute', inset: 0, zIndex: 30, opacity: overlay.leaving ? 0 : 1, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease` }}
         >
           <Suspense fallback={null}>
-            <MoonChatLazy world={overlay.world} friendId={overlay.fig} name={overlay.name} phase={overlay.phase} align={overlay.align} onClose={leaveChat} onReady={startCut} chrome={false} myPack={MY_PACK} myFigureId="e01" revealStyle={parseRevealStyle(params.get('reveal')) ?? undefined} revealSpeed={parseSpeed(params.get('speed')) ?? undefined} />
+            <MoonChatLazy onBackdrop={onBackdrop} world={overlay.world} friendId={overlay.fig} name={overlay.name} phase={overlay.phase} align={overlay.align} onClose={leaveChat} onReady={startCut} chrome={false} myPack={MY_PACK} myFigureId="e01" revealStyle={parseRevealStyle(params.get('reveal')) ?? undefined} revealSpeed={parseSpeed(params.get('speed')) ?? undefined} />
           </Suspense>
         </div>
       )}

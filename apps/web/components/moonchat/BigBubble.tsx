@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { blobPath, cloudPath, fitBlob, HUG_P, tailGeometry, tailPathTo, textMaxHeight, textMaxWidth } from '@/lib/moonchat/bubble';
 
 /**
@@ -10,7 +10,7 @@ import { blobPath, cloudPath, fitBlob, HUG_P, tailGeometry, tailPathTo, textMaxH
  * drawn above the bubble (higher z-index) hides the tail's end, so it seems to come out of the mouth.
  */
 const CREAM = '#fff6de';
-export function BigBubble({ kind = 'blob', fill, seed = 3, tip, watch, style, innerStyle, hug, children, edge = 4 }: { kind?: 'blob' | 'cloud'; fill: string; seed?: number; tip?: () => { x: number; y: number } | null; /** extra element whose size/position changes move the tip */ watch?: () => Element | null; style?: CSSProperties; /** the content box (e.g. flex: 1 to fill a tall bubble) */ innerStyle?: CSSProperties; /** size the bubble FROM its text (measured): clear padding all round, wraps at maxW */ hug?: { pad: number; maxW: number; /** taller text scrolls (newest line kept in view) */ maxH?: number; minW?: number; minH?: number }; children?: ReactNode; edge?: number }) {
+export function BigBubble({ kind = 'blob', fill, seed = 3, tip, watch, style, innerStyle, hug, children, edge = 4, onOverflow }: { /** hug + maxH: called (every 150 ms while true) when the text is taller than the bubble can hold: the owner shrinks the font so nothing is ever clipped */ onOverflow?: () => void; kind?: 'blob' | 'cloud'; fill: string; seed?: number; tip?: () => { x: number; y: number } | null; /** extra element whose size/position changes move the tip */ watch?: () => Element | null; style?: CSSProperties; /** the content box (e.g. flex: 1 to fill a tall bubble) */ innerStyle?: CSSProperties; /** size the bubble FROM its text (measured): clear padding all round, wraps at maxW */ hug?: { pad: number; maxW: number; /** taller text scrolls (newest line kept in view) */ maxH?: number; minW?: number; minH?: number }; children?: ReactNode; edge?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [t, setT] = useState<{ x: number; y: number } | null>(null);
@@ -54,6 +54,12 @@ export function BigBubble({ kind = 'blob', fill, seed = 3, tip, watch, style, in
     return () => ro.disconnect();
   }, [!!hug]);
   useLayoutEffect(() => { const el = probe.current; if (hug?.maxH && el) el.scrollTop = el.scrollHeight; }, [tb.h, hug?.maxH]);
+  const ovRef = useRef(onOverflow); ovRef.current = onOverflow;
+  useEffect(() => {
+    if (!hug?.maxH || !onOverflow) return;
+    const id = window.setInterval(() => { const el = probe.current; if (el && el.scrollHeight > el.clientHeight + 1) ovRef.current?.(); }, 150);
+    return () => clearInterval(id);
+  }, [!!hug?.maxH, !!onOverflow]);
   const hugSize = hug && tb.w ? fitBlob(tb.w, tb.h, { pad: hug.pad, p: HUG_P, minW: hug.minW, minH: hug.minH }) : null;
   const { w, h } = box;
   const bumps = Math.max(9, Math.round((w + h) / 42));

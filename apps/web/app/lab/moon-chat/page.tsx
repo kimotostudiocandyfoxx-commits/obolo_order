@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { labPack } from '@/lib/moonchat/labPack';
 import { bigPack } from '@/lib/moonchat/stickers';
@@ -47,9 +47,18 @@ function Lab() {
   useEffect(() => { const f = () => setPortrait(window.innerHeight > window.innerWidth); f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
   const kind = q.get('sky') ? parseSky(q.get('sky')) : q.get('light') === '1' ? 'gradient' : 'still'; // light mode: the plain gradient unless ?sky= says otherwise
   const sky = skyBackground(kind, portrait);
+  const bdEl = useRef<HTMLDivElement>(null);
+  const onBackdrop = useCallback((b: { transform: string; origin: string; ms: number } | null) => {
+    const el = bdEl.current; if (!el) return;
+    el.style.transition = b ? `transform ${b.ms}ms cubic-bezier(.4,0,.2,1)` : 'none';
+    el.style.transformOrigin = b ? b.origin : '50% 50%';
+    el.style.transform = b ? b.transform : 'none';
+  }, []);
   return (
-    <div style={{ position: 'fixed', inset: 0, background: sky }}>
+    <div style={{ position: 'fixed', inset: 0, overflow: 'hidden' }}>
+      <div ref={bdEl} data-backdrop style={{ position: 'absolute', inset: 0, background: sky }} />
       <MoonChatView
+        onBackdrop={onBackdrop}
         friendId={friend}
         stickers={stickers}
         myPack={myPack}
