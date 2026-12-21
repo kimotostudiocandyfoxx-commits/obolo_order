@@ -257,8 +257,8 @@ export function createMoonWorld(o: WorldOpts) {
   let travelYaw = 0; // the way Bati last travelled (the Bluena trails behind it)
   let batiTick: (dt: number) => void = () => {}, batiDispose: () => void = () => {}, batiError: string | null = null;
   batiInner.scale.setScalar(HK * BK);
-  let batiPresent: ((k: number) => void) | undefined, batiSway: ((ax: number, az: number) => void) | undefined, batiPres = 0, batiVx = 0, batiVz = 0;
-  void createBati(batiFormFromQuery()).then((b) => { batiInner.add(b.root); batiReal = b.real; batiError = b.error; batiTick = b.tick; batiDispose = b.dispose; batiPresent = b.present; batiSway = b.sway; if (b.carries) bluena.visible = false; /* the Moon Bati carries the Bluena */ recompile(); });
+  let batiMove: ((s: number) => void) | undefined, batiPresent: ((k: number) => void) | undefined, batiSway: ((ax: number, az: number) => void) | undefined, batiPres = 0, batiVx = 0, batiVz = 0;
+  void createBati(batiFormFromQuery()).then((b) => { batiInner.add(b.root); batiReal = b.real; batiError = b.error; batiTick = b.tick; batiDispose = b.dispose; batiPresent = b.present; batiSway = b.sway; batiMove = b.move; if (b.carries) bluena.visible = false; /* the Moon Bati carries the Bluena */ recompile(); });
   // float mode (?move=float): flat white dabs drifting at the feet
   const fN = 10, fPos = new Float32Array(fN * 3);
   const fGeo = new THREE.BufferGeometry();
@@ -758,6 +758,7 @@ export function createMoonWorld(o: WorldOpts) {
       bati.rotation.y = B.yaw;
       if (batiSway && dt > 0) { const vx = mvx / dt, vz = mvz / dt, ax = (vx - batiVx) / dt, az = (vz - batiVz) / dt; batiVx = vx; batiVz = vz; const c = Math.cos(B.yaw), sn = Math.sin(B.yaw); batiSway(Math.max(-1, Math.min(1, (ax * c - az * sn) * 0.02)), Math.max(-1, Math.min(1, (ax * sn + az * c) * 0.02))); }
       batiPresent?.(batiPres);
+      if (dt > 0) batiMove?.(Math.hypot(mvx, mvz) / dt / HK);
       batiTick(dt);
       shadow(B.x, B.z, 0.55);
       if (bluObj) {
