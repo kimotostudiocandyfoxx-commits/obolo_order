@@ -1,0 +1,4 @@
+- 2026-12-21T02:38 front: ok ¥10.35 (total ¥10.4)
+- 2026-12-21T02:38 side: ok ¥10.38 (total ¥20.7)
+- 2026-12-21T02:38 back: skipped, cap ¥30 would be exceeded (spent ¥20.7)
+- 2026-12-21T02:38 run done: ¥20.7
