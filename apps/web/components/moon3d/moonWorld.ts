@@ -92,7 +92,7 @@ export type WorldOpts = {
   member: string;
   pics: string[];
   /** the seated view: folders of round thumbnails ('folders', default) or the old arc of pictures ('arc'); null source = the arc */
-  browse?: { source: CollectionSource | null; bg?: DomeBgMode; style?: DomeStyleId | null; /** the planet strip + per-planet backdrops (default on for the seated view; ?domeplanets=0 = the old single view) */ planets?: boolean; /** ?bg=2 */ bgVariant?: number; /** the planetarium type direction (seated planet space) */ pl?: TypeSet | null; tone: DomeTone; reduced: boolean; onEvent: (e: BrowseEvent) => void };
+  browse?: { /** ?sky=1: the layered sky backdrop (big 3D planet above, optional ground below); onPick = a swipe chose a planet, onLocked = it wanted a locked one */ sky?: { ground: boolean; onPick: (id: string) => void; onLocked: () => void; startId?: string } | null; source: CollectionSource | null; bg?: DomeBgMode; style?: DomeStyleId | null; /** the planet strip + per-planet backdrops (default on for the seated view; ?domeplanets=0 = the old single view) */ planets?: boolean; /** ?bg=2 */ bgVariant?: number; /** the planetarium type direction (seated planet space) */ pl?: TypeSet | null; tone: DomeTone; reduced: boolean; onEvent: (e: BrowseEvent) => void };
   dpr: number;
   onPhase: (p: Phase) => void;
   /** the hero's run to a chat friend ended without a chat (a press / the 6 s limit): the page forgets the chat it had started */
@@ -207,8 +207,8 @@ export function createMoonWorld(o: WorldOpts) {
   // ---- dome ----
   const seats: SeatPose[] = sofa.seats;
   let domeRef: GlassDome | null = null;
-  const browser: DomeBrowser | null = o.browse?.source ? createDomeBrowser({ pl: o.browse?.pl ?? null, feather: !!o.browse?.planets && o.browse?.style == null, theme: o.browse?.style ? DOME_THEMES[o.browse.style] : o.browse?.planets ? DOME_THEMES[1] : null, decorate: (m) => bend(m, 'dome'), host: o.canvas.parentElement ?? document.body, source: o.browse.source, gaze: seats[0].gaze, eye: seats[0].eye, project: (x, y, z) => screenB(x, y, z), onEvent: (e) => { if (e.type === 'ui') domeRef?.setFolder(e.ui.focus.count, e.ui.focus.id); o.browse?.onEvent(e); }, light: o.light, reduced: o.browse.reduced }) : null;
-  const dome: GlassDome = createGlassDome({ bg: o.browse?.bg, style: o.browse?.style, planets: o.browse?.planets, variant: o.browse?.bgVariant, reduced: o.browse?.reduced, tone: o.browse?.tone, browser, decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats[0].eye, tableTop: sofa.tableTop, light: o.light });
+  const browser: DomeBrowser | null = o.browse?.source ? createDomeBrowser({ rowDrop: o.browse?.sky ? 7 : 0, pl: o.browse?.pl ?? null, feather: !!o.browse?.planets && o.browse?.style == null, theme: o.browse?.style ? DOME_THEMES[o.browse.style] : o.browse?.planets ? DOME_THEMES[1] : null, decorate: (m) => bend(m, 'dome'), host: o.canvas.parentElement ?? document.body, source: o.browse.source, gaze: seats[0].gaze, eye: seats[0].eye, project: (x, y, z) => screenB(x, y, z), onEvent: (e) => { if (e.type === 'ui') domeRef?.setFolder(e.ui.focus.count, e.ui.focus.id); o.browse?.onEvent(e); }, light: o.light, reduced: o.browse.reduced }) : null;
+  const dome: GlassDome = createGlassDome({ sky: o.browse?.sky, bg: o.browse?.bg, style: o.browse?.style, planets: o.browse?.planets, variant: o.browse?.bgVariant, reduced: o.browse?.reduced, tone: o.browse?.tone, browser, decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats[0].eye, tableTop: sofa.tableTop, light: o.light });
   domeRef = dome;
   scene.add(dome.group);
   let picsReady: Promise<void> | null = null;
@@ -532,7 +532,7 @@ export function createMoonWorld(o: WorldOpts) {
     renderer.setSize(W, H, false);
     cam.aspect = W / H;
     cam.updateProjectionMatrix();
-    browser?.setView(W, H); dome.setView(W, H);
+    browser?.setView(W, H); dome.setView(W, H, renderer.getPixelRatio());
   }
   const ro = new ResizeObserver(resize);
   if (o.canvas.parentElement) ro.observe(o.canvas.parentElement);
@@ -602,6 +602,7 @@ export function createMoonWorld(o: WorldOpts) {
   const setInp = (hold: boolean, dx = 0, dz = 0, amt = 0) => { inp.hold = hold; inp.dx = dx; inp.dz = dz; inp.amt = amt; };
   type Down = { x: number; y: number; t: number; ts: number; id: number; steered: boolean; onSofa: boolean; onSky: boolean };
   let dn: Down | null = null;
+  let skyPtr = -1; // the pointer that is swiping the sky planets (?sky=1)
   const anchor = () => { const a = screenB(P.x, 0.45, P.z); return { x: a.x + o.canvas.getBoundingClientRect().left, y: a.y + o.canvas.getBoundingClientRect().top }; };
   /** walk <-> run: the finger's distance from the hero (px) and the eased blend 0..1 (no ring is drawn: the zones are invisible, owner 12/20) */
   let steerL = 0, runBlend = 0;
@@ -634,7 +635,7 @@ export function createMoonWorld(o: WorldOpts) {
     if (e.pointerType === 'mouse') mouseButtons = e.buttons;
     if (run.phase === 'running') { cancelRunChat(); } // a new touch ends the auto-run at once (it can never latch)
     if (padPtr('down', e)) return;
-    if (seatedBrowse()) { const c = cr(e); if (browser!.down(c.x, c.y, e.timeStamp)) o.canvas.setPointerCapture?.(e.pointerId); return; }
+    if (seatedBrowse()) { const c = cr(e); if (dome.sky && !browser!.edges().busy && !browser!.hitsItem(c.x, c.y) && dome.sky.pointer('down', c.x, c.y, e.timeStamp)) { skyPtr = e.pointerId; o.canvas.setPointerCapture?.(e.pointerId); return; } if (browser!.down(c.x, c.y, e.timeStamp)) o.canvas.setPointerCapture?.(e.pointerId); return; }
     // the NEWEST finger steers: a new press replaces a stale one (a lost pointerup used to block every later touch for good)
     feed({ t: 'down', id: e.pointerId, type: ptype(e), x: e.clientX, y: e.clientY, now: performance.now() });
     dn = { x: e.clientX, y: e.clientY, t: performance.now(), ts: e.timeStamp, id: e.pointerId, steered: false, onSofa: pick(e.clientX, e.clientY).kind === 'sofa', onSky: false };
@@ -645,6 +646,7 @@ export function createMoonWorld(o: WorldOpts) {
     if (e.pointerType === 'mouse') mouseButtons = e.buttons;
     if (dn && dn.id === e.pointerId) feed({ t: 'move', id: e.pointerId, x: e.clientX, y: e.clientY, now: performance.now() });
     if (padPtr('move', e)) return;
+    if (skyPtr === e.pointerId && dome.sky) { const c = cr(e); dome.sky.pointer('move', c.x, c.y, e.timeStamp); return; }
     if (seatedBrowse()) { const c = cr(e); browser!.move(c.x, c.y, e.timeStamp); return; }
     const d = dn;
     if (!d || d.id !== e.pointerId) return;
@@ -657,6 +659,7 @@ export function createMoonWorld(o: WorldOpts) {
     const mine = !!dn && dn.id === e.pointerId;
     if (mine && (pad?.isOpen() || seatedBrowse())) { feed(e.type === 'pointercancel' ? { t: 'cancel', id: e.pointerId, now: performance.now() } : { t: 'up', id: e.pointerId, now: performance.now() }); dn = null; setInp(false); steerL = 0; }
     if (padPtr('up', e)) return;
+    if (skyPtr === e.pointerId && dome.sky) { const c = cr(e); skyPtr = -1; dome.sky.pointer('up', c.x, c.y, e.timeStamp); return; }
     if (seatedBrowse()) { const c = cr(e); browser!.up(c.x, c.y, e.timeStamp, e.type === 'pointercancel'); return; }
     const d = dn;
     if (d && d.id !== e.pointerId) return;
@@ -1126,6 +1129,8 @@ export function createMoonWorld(o: WorldOpts) {
     browser,
     /** the planet strip's choice: the rows and the backdrop follow */
     setDomePlanet: (id: string) => { browser?.setPlanet(id); dome.setPlanet(id); },
+    /** test / debug: the sky's slide state and a scripted press (canvas px) */
+    sky: () => dome.sky,
     /** test / debug: every friend's place (Jupiter units), rise and drawn scale */
     friendsInfo: () => [...fobjs.values()].map((f) => ({ id: f.userId, x: f.f.x, z: f.f.z, k: f.k, s: f.ds, yaw: f.yaw, frozen: f.frozen })),
     projOf: (id: string) => proj.find((p) => p.id === id) ?? null,

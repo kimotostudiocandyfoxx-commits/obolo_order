@@ -45,6 +45,8 @@ export type DomeBrowser = {
   setProgress: (p: number) => void;
   /** the swipe-to-leave gesture's view of the rows (owner 12/21): on the LAST row the finger may pull up past it, on the FIRST row down past it; `busy` = a large view / edit mode / an opened bundle is up (no leaving then) */
   edges: () => { atTop: boolean; atBottom: boolean; busy: boolean };
+  /** is a thumbnail (or its row label) under this canvas point: the sky swipe never takes such a press */
+  hitsItem: (x: number, y: number) => boolean;
   tick: (t: number) => void;
   dispose: () => void;
   stats: { pictures: number; tris: number; draws: number };
@@ -88,6 +90,8 @@ const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; 
 const pose: Pose = { x: 0, y: 0, size: 0, alpha: 0 };
 
 export function createDomeBrowser(o: {
+  /** degrees to lower every row (the sky prototype ?sky=1 makes room for the big planet above); 0 = unchanged */
+  rowDrop?: number;
   /** the seated planet space: thumbnails are the bare round picture on a soft dark feathered shadow (no rings) */
   feather?: boolean;
   /** the planetarium type direction: the labels are tracked English caps + a tiny Japanese line over a champagne hairline (no paper tag) */
@@ -445,11 +449,11 @@ export function createDomeBrowser(o: {
   };
 
   // ---- view / scale ----
-  let VW = 1180, VH = 820, rowEl: number = BROWSE.rowEl;
+  let VW = 1180, VH = 820, rowEl: number = BROWSE.rowEl - (o.rowDrop ?? 0);
   const FOV_V = 56;
   let vs = 1;
   const setView = (w: number, h: number) => {
-    VW = w; VH = h; rowEl = rowElFor(w, h);
+    VW = w; VH = h; rowEl = rowElFor(w, h) - (o.rowDrop ?? 0);
     const hf = (2 * Math.atan(Math.tan((FOV_V * DEG) / 2) * (w / Math.max(1, h)))) / DEG;
     vs = viewScale(hf);
     dirty = true;
@@ -845,6 +849,7 @@ export function createDomeBrowser(o: {
   else if (typeof document !== 'undefined' && document.fonts?.load) void document.fonts.load(`700 40px ${LETTER_FONT}`, 'つくったもの').then(() => { labSlotF.fill(-1); dirty = true; }).catch(() => undefined);
   return {
     group, load, setProgress, tick, dispose, setView, down, move, up, key, focused, setEdit,
+    hitsItem: (x, y) => !!hitTest(x, y) || labelAt(x, y) >= 0,
     edges: () => { const f = Math.round(st.tf); return { atTop: f <= 0, atBottom: f >= st.n - 1, busy: open || edit || !!openB || !!colId }; },
     setOpen: (b) => { open = b; if (b) { drag = null; window.clearTimeout(lpTimer); } },
     setMode: (m) => { copyMode = m; emitUi(); },

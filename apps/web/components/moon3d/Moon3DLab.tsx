@@ -34,6 +34,7 @@ import { domeStyleFrom, DOME_THEMES } from '@/lib/bluena/domeThemes';
 import { typeFrom, TYPES } from '@/lib/bluena/planetariumTheme';
 import { PlButton } from './PlButton';
 import { PlanetStrip } from './PlanetStrip';
+import { skyFlags } from '@/lib/bluena/skySlide';
 import { PlanetTitle } from './PlanetTitle';
 import { DomeBrowseOverlay, hintSeen, markHintSeen, type Opened } from './DomeBrowseOverlay';
 import { SummonPicker, type LabelApi } from './SummonPicker';
@@ -108,7 +109,10 @@ export function Moon3DLab() {
   const planetsOn = useMemo(() => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('domeplanets') !== '0', []);
   const [planet, setPlanetState] = useState(lastDomePlanet);
   const lightsEl = useRef<HTMLDivElement>(null);
+  const skyOpts = useMemo(() => (typeof window === 'undefined' ? { sky: false, ground: false } : skyFlags(window.location.search)), []);
+  const [lockedNote, setLockedNote] = useState(0);
   const choosePlanet = useCallback((id: string) => { lastDomePlanet = id; setPlanetState(id); wref.current?.setDomePlanet(id); }, []);
+  const pickRef = useRef(choosePlanet); pickRef.current = choosePlanet;
   const closeOpened = useCallback(() => { setOpened(null); wref.current?.browser?.setOpen(false); }, []);
   const [thread, setThread] = useState<ChatThread | null>(null);
   const [tapState, setTapState] = useState<TapState>(tapIdle);
@@ -345,6 +349,7 @@ export function Moon3DLab() {
       member: params.get('member') ?? 'p2',
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),
       browse: {
+        sky: skyOpts.sky && planetsOn ? { ground: skyOpts.ground, onPick: (id) => pickRef.current(id), onLocked: () => setLockedNote((n) => n + 1), startId: lastDomePlanet } : null,
         source: params.get('browse') === 'arc' ? null : mockCollection(Number(params.get('mockfolders')) || 5),
         tone: params.get('tone') === 'old' ? 'old' : 'night',
         bg: ((v) => (v === 'glass' ? 'glass' : v === '1' ? 1 : v === '2' ? 2 : v === '3' ? 3 : 'old') as 'old' | 1 | 2 | 3 | 'glass')(params.get('domebg')),
@@ -455,7 +460,7 @@ export function Moon3DLab() {
       {phase === 'seated' && colUi && <DomeBundleColumn pl={planetsOn && !domeTheme ? TYPES[domeType] : null} colUi={colUi} edit={!!bui?.edit} reduced={reduced} canvas={canvasRef.current} onClose={closeCol} onPick={(m) => { setOpened({ folder: colUi.folder, item: m }); wref.current?.browser?.setOpen(true); }} onTakeOut={(m) => { wref.current?.browser?.takeOut(colUi.folder.id, colUi.item.id, m.id); closeCol(); }} suppress={() => wref.current?.browser?.suppressNextTap()} />}
       {phase === 'seated' && domeTheme && domeTheme.vignette > 0 && <div data-dome-vignette aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 3, pointerEvents: 'none', background: `radial-gradient(ellipse at 50% 46%, rgba(6,4,22,0) 52%, rgba(6,4,22,${domeTheme.vignette}) 100%)`, animation: reduced ? undefined : 'domeBreathe 9s ease-in-out infinite' }}><style>{'@keyframes domeBreathe{0%,100%{opacity:.78}50%{opacity:1}}'}</style></div>}
       {(phase === 'seated' || phase === 'leaving') && planetsOn && !opened && <PlanetTitle id={planet} reduced={reduced} leaving={phase === 'leaving'} type={TYPES[domeType]} />}
-      {(phase === 'seated' || phase === 'leaving') && planetsOn && !opened && !colUi && !bui?.edit && <PlanetStrip value={planet} onChange={choosePlanet} reduced={reduced} leaving={phase === 'leaving'} type={TYPES[domeType]} />}
+      {(phase === 'seated' || phase === 'leaving') && planetsOn && !opened && !colUi && !bui?.edit && <PlanetStrip value={planet} onChange={choosePlanet} note={lockedNote} reduced={reduced} leaving={phase === 'leaving'} type={TYPES[domeType]} />}
       <DomeBrowseOverlay pl={planetsOn && !domeTheme ? TYPES[domeType] : null} accent={domeTheme?.button} ui={phase === 'seated' ? bui : null} api={wref.current?.browser ?? null} rename={renaming} onRenameDone={() => setRenaming(null)} opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />
       {!chatting && <BluenaButton onPick={thread ? (it) => bluenaPick.current?.(it) : undefined} />}
     </div>

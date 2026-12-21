@@ -32,7 +32,7 @@ export function PlanetDisc({ id, size, locked }: { id: string; size: number; loc
   );
 }
 
-export function PlanetStrip({ value, onChange, reduced = false, leaving = false, type = TYPES[1] }: { value: string; onChange: (id: string) => void; reduced?: boolean; leaving?: boolean; type?: TypeSet }) {
+export function PlanetStrip({ value, onChange, reduced = false, leaving = false, type = TYPES[1], note = 0 }: { /** a counter: each increase shows 'まだ いけないよ' (the sky swipe reached a locked planet) */ note?: number; value: string; onChange: (id: string) => void; reduced?: boolean; leaving?: boolean; type?: TypeSet }) {
   const sc = useRef<HTMLDivElement>(null), tm = useRef<number | null>(null), progScroll = useRef(false);
   const [pos, setPos] = useState(() => Math.max(0, PLANET_SLOTS.findIndex((p) => p.id === value)));
   const [toast, setToast] = useState('');
@@ -45,6 +45,7 @@ export function PlanetStrip({ value, onChange, reduced = false, leaving = false,
   };
   const goto = (i: number, smooth = true) => { const e = sc.current; if (!e) return; progScroll.current = true; e.scrollTo({ left: i * STEP, behavior: smooth && !reduced ? 'smooth' : 'auto' }); window.setTimeout(() => { progScroll.current = false; if (smooth) evaluate(); }, smooth && !reduced ? 480 : 50); };
   useEffect(() => { goto(idxOf(value), false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (note > 0) setToast(LOCKED_TOAST); }, [note]);
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(''), 1700); return () => window.clearTimeout(t); }, [toast]);
   const onScroll = () => {
     const e = sc.current; if (!e) return;
