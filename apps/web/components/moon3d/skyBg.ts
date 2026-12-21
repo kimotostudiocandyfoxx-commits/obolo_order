@@ -10,7 +10,7 @@ import { newPainter, paintSlice, type Painter, type SkyKind } from './skyTex';
  *   -> optionally the Moon ground at the bottom (`?ground=1`; fixed, the user sits on the Moon). Without it the bottom is deep space with a dark vignette.
  * A horizontal swipe in the sky area slides the planets sideways (the layers move at different speeds); lib/bluena/skySlide.ts is the pure state.
  * Owner exception: glow is allowed in this scene only (the atmosphere rim and the planet halo are soft and additive); everything else stays flat.
- * Cost: bg 1 draw (2 tris), stars 1 (Points, ~260), halo 1-2 (2 tris), sphere 1-2 (~3.7k tris each), cloud 1 (3.7k), ground 1 (2 tris) => 6-9 draws, < 15k tris, 3 textures (<= 2K, 1K on small screens).
+ * Cost: bg 1 draw (2 tris), stars 1 (Points, ~260), halo 1-2 (2 tris), sphere 1-2 (~3.7k tris each), cloud 1 (3.7k), ground 1 (2 tris) => 6-9 draws, < 15k tris, 3 textures (1024 x 512, 1536 x 768 on tablets; the limit is 2K).
  */
 export type SkyBg = DomeBg & {
   setPlanet: (id: string) => void; setView: (w: number, h: number, pr?: number) => void;
@@ -77,7 +77,7 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
   const queuePaint = (id: string) => {
     const look = LOOK[id]; if (!look || tex[id]) return;
     tex[id] = { map: flat, cloud: look.cloud ? flatC : null, ok: false, clOk: !look.cloud, at: 0 };
-    const w = big ? 2048 : 1024; painters.push({ p: newPainter(look.kind, w, w / 2), id, cloud: false });
+    const w = big ? 1536 : 1024; painters.push({ p: newPainter(look.kind, w, w / 2), id, cloud: false });
     if (look.cloud) painters.push({ p: newPainter('clouds', big ? 1024 : 512, big ? 512 : 256), id, cloud: true });
   };
   let paintTimer = 0;

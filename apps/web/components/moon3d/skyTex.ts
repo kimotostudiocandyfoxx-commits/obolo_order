@@ -28,7 +28,8 @@ type C3 = [number, number, number];
 const hex = (h: string): C3 => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mc = (a: C3, b: C3, t: number): C3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 
-const hash1 = (x: number, y: number, z: number) => { const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - Math.floor(h); };
+/** integer-lattice hash (the cells are integers here): a table lookup, far cheaper than a sine hash */
+const hash1 = (x: number, y: number, z: number) => lat3(x | 0, (y | 0) + 91, (z | 0) + 53);
 /** craters: the nearest of 8 jittered cell centres on the sphere; returns a signed shade (-1 dark floor .. +1 bright rim) */
 function craters(px: number, py: number, pz: number, scale: number, seed: number): number {
   const x = px * scale, y = py * scale, z = pz * scale, cx = Math.floor(x), cy = Math.floor(y), cz = Math.floor(z);
