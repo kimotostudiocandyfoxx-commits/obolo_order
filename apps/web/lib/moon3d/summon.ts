@@ -54,6 +54,19 @@ export const PORTRAIT_PAN = 0.7;
 export const START_X = 0.5;
 export const isPortraitView = (w: number, h: number) => w < h * 0.8;
 /** Jupiter units per avatar height is HERO_H = 2.9 (feel.ts); the plaza's friend placement works in those */
+/** the pad is SOLID: nobody walks into the shell. The collider (avatar heights) covers the bowl (the modelled clam's outer radius is 1.15 x the pad radius) plus the walker's own radius */
+export const PAD_BODY = 1.2;
+export const padColliderR = (walkerR: number) => PAD.r * PAD_BODY + walkerR;
+/** the picker opens when the hero stands near the pad's rim (within RIM_NEAR of the collider) and has stopped for DWELL seconds; a tap on the pad always opens it */
+export const RIM_NEAR = 0.6, RIM_DWELL = 0.4, RIM_STOP_SPEED = 0.5;
+export const nearPadRim = (x: number, z: number, walkerR: number) => Math.hypot(x - PAD.x, z - PAD.z) - padColliderR(walkerR) < RIM_NEAR;
+/** a point (avatar heights) pushed out of the collider radius round the pad (radially; a point at the dead centre goes out the front, toward +z) */
+export function outsidePad(x: number, z: number, r: number): { x: number; z: number } {
+  const dx = x - PAD.x, dz = z - PAD.z, d = Math.hypot(dx, dz);
+  if (d >= r) return { x, z };
+  const l = d < 1e-4 ? 1 : d;
+  return { x: PAD.x + (d < 1e-4 ? 0 : dx / l) * r, z: PAD.z + (d < 1e-4 ? 1 : dz / l) * r };
+}
 export const PAD_J = (hero: number) => ({ x: PAD.x * hero, z: PAD.z * hero, r: PAD.r * hero });
 /** nudge a friend's anchor (Jupiter units, circle radius rad) out of the pad's disc plus a margin; `hero` = HERO_H */
 export function avoidPad(ax: number, az: number, rad: number, hero: number, margin = 1.2): { ax: number; az: number } {

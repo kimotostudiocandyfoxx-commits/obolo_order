@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createBrushFx } from '@/components/meadow/extras';
 import { createPlazaFx, JUPITER_PAL } from '@/components/meadow/plazaFx';
 import { U } from '@/lib/moon3d/feel';
+import { createStrokeFx, type StrokeFx } from './strokeFx';
 
 /**
  * THE MOON'S BRUSH EFFECTS ARE JUPITER'S (owner 12/21: the Moon's own dust and rise-in brushes still looked "meh"; the ones on Jupiter's plaza are good): this builds Jupiter's own
@@ -28,10 +29,29 @@ export type MoonFx = {
   /** each frame: dt, the camera, and (while the hero moves) where to drop the trail (Jupiter units, behind the boots) with the drop interval; null = none */
   update: (dt: number, cam: THREE.Camera, trail: { x: number; y: number; z: number; every: number } | null) => void;
   live: () => number;
+  /** the opaque stroke engine (null with style 'jupiter'): avatar-height units */
+  raw: StrokeFx | null;
   dispose: () => void;
 };
 
-export function createMoonFx(o: { scene: THREE.Scene; cam: THREE.Camera; light: boolean; reduced?: boolean }): MoonFx {
+export function createMoonFx(o: { scene: THREE.Scene; cam: THREE.Camera; light: boolean; reduced?: boolean; style?: 'opaque' | 'jupiter' }): MoonFx {
+  if ((o.style ?? 'opaque') === 'opaque') {
+    // THE MOON'S OWN LOOK (owner 12/21): opaque hand-painted brush strokes, no alpha blending, no round shapes (components/moon3d/strokeFx.ts). Jupiter's createBrushFx below stays as it was (?fx=jupiter).
+    const sfx = createStrokeFx({ scene: o.scene, light: o.light, reduced: o.reduced });
+    let acc = 0;
+    return {
+      group: new THREE.Group(),
+      appear: (x, y, z, h, palette, more) => sfx.appear(x * U, y * U, z * U, h * U, palette, more),
+      update(dt, cam, trail) {
+        sfx.update(dt, cam);
+        acc += dt;
+        if (trail && !o.reduced && !(o.light && trail.every > TRAIL_RUN_S * 1.5) && acc >= trail.every) { acc = 0; sfx.drop(trail.x * U, trail.y * U, trail.z * U, 1.9); }
+      },
+      live: () => sfx.live(),
+      raw: sfx,
+      dispose: () => sfx.dispose(),
+    };
+  }
   const group = new THREE.Group();
   group.scale.setScalar(U * FX_K);
   o.scene.add(group);
@@ -50,6 +70,7 @@ export function createMoonFx(o: { scene: THREE.Scene; cam: THREE.Camera; light: 
       fx.update(dt, cam, trail ? { x: trail.x * k, y: trail.y * k, z: trail.z * k } : null, trail?.every);
     },
     live: () => fx.live(),
+    raw: null,
     dispose() { group.removeFromParent(); for (const d of disposables) d.dispose(); },
   };
 }

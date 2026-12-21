@@ -4,7 +4,7 @@ import { friendColour, type Picked } from '@/lib/moon3d/orbits';
 import { followTarget, stepFollow, type Project } from '@/lib/moon3d/batiFollow';
 import { AHEAD, CAM_J, FIG, JUP_BEND, FOLLOW_RATE, FR_IN, FR_OUT, FULL_HEADS, HERO_H, HOVER_Y, NOTICE, NOTICE_OUT, RISE_RATE, SPEED, TAP, U, aspectFov, MOON_SPEED_MULT, BATI_CAP } from '@/lib/moon3d/feel';
 import { placeFriend } from '@/lib/moon3d/placement';
-import { dashTo, stepMeadow, type Friend, type MeadowInput, type MeadowState, type Solid } from '@/lib/meadow/world';
+import { dashTo, pushOutOf, stepMeadow, type Friend, type MeadowInput, type MeadowState, type Solid } from '@/lib/meadow/world';
 import { BOB, BOB_RATE, FIG_DROP, SINK_Y } from '@/lib/moon3d/feel';
 import { appearScale } from '@/components/meadow/plazaFx';
 import { SOFA_YAW, type SofaVariant } from '@/lib/moon3d/sofaGlb';
@@ -40,7 +40,7 @@ import { BEND, bend, bendY } from '@/components/meadow/look';
 import { createGround, type Ground } from './ground';
 import { createSummonPad, type PadEvent, type SummonPad } from './SummonPad';
 import type { ShellData } from './shellGlb';
-import { PAD, PAD_BURST, PORTRAIT_PAN, START_X, avoidPad, isPortraitView, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
+import { PAD, PAD_BURST, RIM_DWELL, RIM_STOP_SPEED, nearPadRim, outsidePad, padColliderR, PORTRAIT_PAN, START_X, avoidPad, isPortraitView, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
 import { createBluenaFollower } from './bluenaModel';
 import { BLUENA_PICK_PX, PRESENT_LIFT, bluenaWins, type BluenaLook } from '@/lib/moon3d/bluena';
 import type { CraterMode, FloorId } from '@/lib/moon3d/groundOpts';
@@ -82,6 +82,8 @@ export type WorldOpts = {
   /** ?body=3000: the 3000-triangle Moon body for every figure (prepared LOD, off by default) */
   bodyUrl?: string;
   camNear: boolean;
+  /** ?fx=jupiter: the earlier translucent Jupiter-style brush effects (for comparison); default 'opaque' */
+  fxStyle?: 'opaque' | 'jupiter';
   member: string;
   pics: string[];
   /** the seated view: folders of round thumbnails ('folders', default) or the old arc of pictures ('arc'); null source = the arc */
@@ -191,7 +193,7 @@ export function createMoonWorld(o: WorldOpts) {
   const shadow = (x: number, z: number, sx: number, sz = sx) => { if (shN < SH_MAX) shadows.setMatrixAt(shN++, mat4.compose(v3a.set(x, 0.02, z), q0, v3b.set(sx, 1, sz))); };
 
   pad = o.summon ? createSummonPad({
-    variant: o.summon.variant, shell: o.summon.shell, light: o.light, reduced: o.summon.reduced, picker: o.summon.picker, scene, cam, figH: SC.FRIEND_H_U,
+    variant: o.summon.variant, shell: o.summon.shell, fx: () => mfx?.raw ?? null, light: o.light, reduced: o.summon.reduced, picker: o.summon.picker, scene, cam, figH: SC.FRIEND_H_U,
     screen: (x, y, z) => screenB(x, y, z),
     pxAt: (x, y, z) => pxPerUnit(cam.position.distanceTo(v3a.set(x, y + bendY(x, z), z))),
     onEvent: (e) => { if (e.type === 'confirm' && e.entry.kind === 'friend') ensureFriend(e.entry.id); o.summon?.onEvent(e); },
@@ -226,6 +228,8 @@ export function createMoonWorld(o: WorldOpts) {
     const t = sofa.obstacles.table;
     solids.push({ x: t.x * HERO_H, z: t.z * HERO_H, yaw: 0, half: 0, r: (t.r + 0.3) * HERO_H });
   } else solids.push({ x: 0, z: -1.0 * HERO_H, yaw: 0, half: 0.9 * HERO_H, r: 1.0 * HERO_H });
+  // the summon pad is a SOLID round obstacle too: the hero slides round the shell's rim and can never stand inside it (stepMeadow's push-out runs every frame, so teleports and the start are resolved too; the chat's run / camera detours read the same list)
+  if (o.summon) solids.push({ x: PAD.x * HERO_H, z: PAD.z * HERO_H, yaw: 0, half: 0, r: padColliderR(SC.HERO_R * U) * HERO_H });
   /** where the player starts: south of the centre, so the near friends are in the first view (Jupiter's start is south of My Tree too) */
   const START = { x: START_X / U, z: 15 }; // a little right of the centre line (lib/moon3d/summon.ts START_X): the summon pad stands diagonally right of the sofa
   const st: MeadowState = { t: 0, x: START.x, z: START.z, face: 0, vx: 0, vz: 0, trees: [], friends: [], dash: null, collected: [], atGate: false, preview: null, speedMul: o.hero === 'moon' ? MOON_SPEED_MULT : 1, seq: 0, solids };
@@ -288,7 +292,7 @@ export function createMoonWorld(o: WorldOpts) {
   const legacyLift = o.lift === 'old' || o.lift === 'always';
   const lift = createLift({ light: o.light });
   if (legacyLift) for (const m of lift.meshes) scene.add(m);
-  const mfx = legacyLift ? null : createMoonFx({ scene, cam, light: o.light });
+  const mfx = legacyLift ? null : createMoonFx({ scene, cam, light: o.light, style: o.fxStyle });
   kitFriends.group.frustumCulled = false;
   // the friends' real-head meshes are made the first time a friend is near: make (and compile) the pool now, off screen and tiny, so the chat's first near friend never stalls a frame on a shader compile
   void kitFriends.ready.then(() => {
@@ -312,6 +316,8 @@ export function createMoonWorld(o: WorldOpts) {
   let chatId: string | null = null;
   /** which friends exist: the ring's pick (lib/moon3d/orbits.ts) in order; new ones get Jupiter-rule anchors, gone ones sink away */
   let wantSet = new Set<string>();
+  let padLastX = 0, padLastZ = 0;
+  let padDwell = 0; // seconds the hero has stood still by the pad's rim
   let padBurst = 0; // 0 = none yet, 1 = the opening burst played, 2 = the calm one played
   /** a summoned friend is made if it is not in the plaza's pick (it stands on the pad; it sinks away afterwards unless the ring wants it) */
   const chatting0 = (fo: { userId: string }) => fo.userId === chatId;
@@ -765,6 +771,8 @@ export function createMoonWorld(o: WorldOpts) {
         st.vx = (st.x - px0) / Math.max(dt, 1e-3); st.vz = (st.z - pz0) / Math.max(dt, 1e-3);
       }
     }
+    // the dash's own path ignores the solids: whatever it wrote is pushed out of them again (a dash ending inside the pad stops on its rim)
+    if (dash0) for (const c of solids) { const q = pushOutOf(c, st.x, st.z); if (q) { st.x = q.x; st.z = q.z; } }
     // friends that WALK (?friends=moonWalk): each wanders on its small anchor circle (lib/moon3d/wander.ts: idles, walks at 0.3 of the hero's walk, pauses, faces where it goes);
     // the position is written over Jupiter's orbit step. A tapped friend (frozen) or the chat friend stands still.
     if (walkFriends) {
@@ -788,7 +796,13 @@ export function createMoonWorld(o: WorldOpts) {
     }
     if (pad) {
       // walking onto the pad opens the picker; while it is up the hero steps aside (beside the pad) so the holograms are in the clear
-      if (ms.phase === 'plaza' && !pad.isOpen() && onPad(st.x * U, st.z * U) && Math.hypot(st.vx, st.vz) < 0.6) pad.open();
+      // the picker opens by a tap on the pad (pick), or when the hero has walked up to the rim and stood still there for a moment (the pad is solid: nobody walks onto it)
+      // "stopped" = it really is not moving (a hero pressing into the rim keeps a wanted velocity but its position no longer changes)
+      const moved = Math.hypot(st.x - padLastX, st.z - padLastZ) * U / Math.max(dt, 1e-3);
+      padLastX = st.x; padLastZ = st.z;
+      const nearRim = nearPadRim(st.x * U, st.z * U, SC.HERO_R * U) && moved < RIM_STOP_SPEED;
+      padDwell = ms.phase === 'plaza' && !pad.isOpen() && nearRim ? padDwell + dt : 0;
+      if (padDwell >= RIM_DWELL) { padDwell = 0; pad.open(); }
       if (pad.isOpen() && ms.phase === 'plaza') {
         const k = 1 - Math.exp(-4 * dt);
         st.dash = null; st.preview = null; st.vx = st.vz = 0;
@@ -890,8 +904,10 @@ export function createMoonWorld(o: WorldOpts) {
       const viewB = { W, H };
       // in the plaza Bati keeps beside the hero, inside the visible frame (lib/moon3d/batiFollow.ts, BATI_FOLLOW); lying on the sofa / in a chat the special spots stay
       const heroT = followTarget({ x: P.x, z: P.z }, P.yaw, HK, projB, viewB);
-      const tx = lying ? (batiPresent ? sofa.tableTop.x : 1.5) : heroT.x;
-      const tz = lying ? (batiPresent ? sofa.tableTop.z + 0.9 : 1.6) : heroT.z;
+      const tx0 = lying ? (batiPresent ? sofa.tableTop.x : 1.5) : heroT.x;
+      const tz0 = lying ? (batiPresent ? sofa.tableTop.z + 0.9 : 1.6) : heroT.z;
+      // Bati never hovers inside the shell: his target is pushed out of the pad's footprint
+      const bt = o.summon ? outsidePad(tx0, tz0, PAD.r * 1.2 + 0.3) : { x: tx0, z: tz0 }, tx = bt.x, tz = bt.z;
       const px = B.x, pz = B.z;
       if (chatId === 'bati') { /* Bati stays where it is while it is chatted with */ }
       else if (lying) { const k = 1 - Math.exp(-3.2 * dt); B.x += (tx - B.x) * k; B.z += (tz - B.z) * k; }
@@ -1071,6 +1087,8 @@ export function createMoonWorld(o: WorldOpts) {
     batiAnchor,
     state: () => ({ bluena: bluObj ? { px: bluena.position.x, py: bluena.position.y, pz: bluena.position.z, scr: screen(bluena.position.x, bluena.position.y, bluena.position.z), k: bluObj.bluena.k(), kids: bluObj.group.children[0].children.length } : null, phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: moveMode, hero: heroKind }),
     friendSource: source,
+    /** test: the Moon's brush effects' own clock (scale 0 freezes it, step moves it by hand) */
+    fxDebug: mfx?.raw?.debug ?? null,
     /** the summon pad (null with ?summon=0) */
     summon: pad,
     /** the summoned friend's own chat start: the world's startChat but the friend is already on the pad */

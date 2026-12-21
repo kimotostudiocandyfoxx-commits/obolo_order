@@ -3,7 +3,7 @@ import { bendY } from '@/components/meadow/look';
 import { ease } from '@/lib/moon3d/stateMachine';
 import { isLeaveSwipe } from '@/lib/moon3d/swipeLeave';
 import {
-  PAD, CARD_GONE, padYaw, startIndex, LID_IDLE, aliveIndices, cardAlpha, isShell, lidAmount, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
+  PAD, PAD_BURST, CARD_GONE, padYaw, startIndex, LID_IDLE, aliveIndices, cardAlpha, isShell, lidAmount, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
   type Carousel, type PadVariant, type PickerMode, type SummonEntry, type SummonEvent, type SummonPhase,
 } from '@/lib/moon3d/summon';
 import { canvasTex, rng, toonMat } from './paint';
@@ -41,6 +41,8 @@ export type PadOpts = {
   onEvent: (e: PadEvent) => void;
   /** the preloaded modelled shell (?pad=9); null / omitted = the procedural clam */
   shell?: import('./shellGlb').ShellData | null;
+  /** the Moon's opaque brush strokes (strokeFx.ts), when the world has them: the shell pads draw their ambient marks and the opened vision with these instead of the translucent vision mesh */
+  fx?: () => import('./strokeFx').StrokeFx | null;
 };
 const R = PAD.r;
 
@@ -279,6 +281,7 @@ export function createSummonPad(o: PadOpts) {
     };
   }
   let lidCur = LID_IDLE;
+  let ambA = 0, ambB = 0, seamDone = false;
   const stone = new THREE.Mesh(stoneGeo, stoneMat);
   stone.rotation.y = padYaw(o.variant); // the shells turn a little: the bowl faces the player's start, the hinge angles toward the sofa (the holograms, rings and the rise point stay on the pad's axis)
   group.add(stone);
@@ -508,6 +511,20 @@ export function createSummonPad(o: PadOpts) {
       uni.uSeam.value = phase === 'closing' ? closeP * 0.55 : phase === 'hold' ? 0.55 + 0.45 * Math.sin(Math.PI * holdP) : phase === 'rising' ? Math.max(0, 0.55 - riseP * 4) : 0;
     }
     uni.uSum.value = sumK;
+    // the shells' marks are OPAQUE hand-painted strokes (strokeFx.ts), not the translucent vision mesh: ambient flicks and a spiral of broken arc strokes while idle / open, a seam pulse in the hold
+    const sfx = shell ? o.fx?.() ?? null : null;
+    vis.visible = !sfx;
+    if (sfx && dt > 0) {
+      const px = PAD.x, pz = PAD.z, pal = [...PAD_BURST.palette];
+      ambA += dt; ambB += dt;
+      if (phase === 'closed' || phase === 'open') {
+        const every = phase === 'open' ? 0.4 : 1.3;
+        if (ambA >= every) { ambA = 0; sfx.flicks(px, top + 0.04, pz, 0.45, pal, phase === 'open' ? 2 : 1); }
+        const rEvery = phase === 'open' ? 1.3 : 4.2;
+        if (ambB >= rEvery) { ambB = 0; sfx.arcRing(px, top + 0.02, pz, phase === 'open' ? 1.45 : 0.6, pal, { count: phase === 'open' ? 11 : 6, dur: phase === 'open' ? 1.7 : 1.4 }); }
+      } else if (phase === 'hold' && !seamDone) { seamDone = true; sfx.arcRing(px, top + 0.02, pz, 0.8, pal, { count: 8, dur: 0.6, grow: 1.4 }); }
+      if (phase !== 'hold') seamDone = false;
+    }
     // carousel
     car = stepCarousel(car, dt);
     const centre = entries[centreOf(car)] ?? null;

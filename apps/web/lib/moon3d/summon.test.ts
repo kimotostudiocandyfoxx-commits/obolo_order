@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  mockSummonSource, startIndex, PAD, PAD_BURST, PAD_YAW, padYaw, PORTRAIT_PAN, START_X, isPortraitView, aliveIndices, avoidPad, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, mergeEntries, needMore, onPad, orderEntries, padVariantFrom, pickerFrom,
+  PAD_BODY, RIM_DWELL, nearPadRim, outsidePad, padColliderR, mockSummonSource, startIndex, PAD, PAD_BURST, PAD_YAW, padYaw, PORTRAIT_PAN, START_X, isPortraitView, aliveIndices, avoidPad, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, mergeEntries, needMore, onPad, orderEntries, padVariantFrom, pickerFrom,
   CARD_GONE, LID_IDLE, cardAlpha, isShell, visibility, lidAmount, reduceSummon, release, settled, stepCarousel, summonOn, summonTimes, totalSummonS, type SummonEntry, type SummonPhase,
 } from './summon';
 import { DOME } from './params';
+import { pushOutOf, type Solid } from '@/lib/meadow/world';
 
 const E = (id: string, lastAt: number | null, kind: SummonEntry['kind'] = 'friend', unread = 0): SummonEntry => ({ id, kind, name: id, fig: 'e01', unread, lastAt });
 
@@ -247,5 +248,46 @@ describe('summon pad: the mock source lists friends and groups only', () => {
   it('the carousel starts on the most recent FRIEND, even when a group is more recent', () => {
     expect(startIndex([E('g', 9, 'group'), E('f', 8), E('h', 7)])).toBe(1);
     expect(startIndex([E('f', 8)])).toBe(0); expect(startIndex([E('g', 9, 'group')])).toBe(0); expect(startIndex([])).toBe(0);
+  });
+});
+
+describe('summon pad: a solid obstacle', () => {
+  const HERO_H = 2.9, hr = 0.31;
+  const col: Solid = { x: PAD.x * HERO_H, z: PAD.z * HERO_H, yaw: 0, half: 0, r: padColliderR(hr) * HERO_H };
+  it('the collider covers the bowl (the clam\'s outer radius is 1.15 x the pad radius) plus the walker', () => {
+    expect(PAD_BODY).toBeGreaterThanOrEqual(1.15); expect(padColliderR(hr)).toBeCloseTo(PAD.r * PAD_BODY + hr);
+    expect(padColliderR(hr)).toBeGreaterThan(PAD.r * 1.15 + 0.2);
+  });
+  it('a hero driven straight at the pad centre from 8 directions for 5 s never gets inside, and slides along the rim', () => {
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2; let x = col.x + Math.cos(a) * 9, z = col.z + Math.sin(a) * 9, minD = 99;
+      for (let f = 0; f < 300; f++) {
+        const dx = col.x - x, dz = col.z - z, d = Math.hypot(dx, dz) || 1, sp = 7.5 / 60;
+        x += (dx / d) * sp; z += (dz / d) * sp + (k % 2 ? 0.01 : -0.01); // a hair of sideways drift so a dead-centre hit still slides
+        const q = pushOutOf(col, x, z); if (q) { x = q.x; z = q.z; }
+        minD = Math.min(minD, Math.hypot(x - col.x, z - col.z));
+      }
+      expect(minD).toBeGreaterThanOrEqual(col.r - 1e-6);
+    }
+  });
+  it('a teleport or start inside the pad is pushed out to the rim on the next step (dead centre goes out the front)', () => {
+    const q = pushOutOf(col, col.x + 0.2, col.z - 0.1)!; expect(Math.hypot(q.x - col.x, q.z - col.z)).toBeCloseTo(col.r);
+    const c = pushOutOf(col, col.x, col.z)!; expect(c.z).toBeGreaterThan(col.z);
+    expect(pushOutOf(col, col.x + col.r + 0.5, col.z)).toBeNull();
+  });
+  it('a point (a dash target, Bati\'s follow spot) inside the pad is clamped to the rim, one outside is untouched', () => {
+    const r = padColliderR(hr);
+    const q = outsidePad(PAD.x + 0.1, PAD.z + 0.1, r); expect(Math.hypot(q.x - PAD.x, q.z - PAD.z)).toBeCloseTo(r);
+    expect(outsidePad(PAD.x + r + 1, PAD.z, r)).toEqual({ x: PAD.x + r + 1, z: PAD.z });
+    expect(outsidePad(PAD.x, PAD.z, r).z).toBeGreaterThan(PAD.z);
+  });
+  it('the table and the sofa do not overlap the collider (nobody is trapped), and the hero\'s step-aside spot is outside it', () => {
+    expect(Math.hypot(PAD.x - 1.2, PAD.z - 1.05)).toBeGreaterThan(padColliderR(hr) + 0.3 + 0.3);
+    expect(Math.hypot(PAD.heroSpot.x, PAD.heroSpot.z)).toBeGreaterThan(padColliderR(hr));
+  });
+  it('the proximity trigger: close to the rim counts, far does not; the dwell is short', () => {
+    const r = padColliderR(hr);
+    expect(nearPadRim(PAD.x, PAD.z + r + 0.3, hr)).toBe(true); expect(nearPadRim(PAD.x, PAD.z + r + 1.5, hr)).toBe(false);
+    expect(RIM_DWELL).toBeGreaterThanOrEqual(0.3); expect(RIM_DWELL).toBeLessThanOrEqual(0.6);
   });
 });
