@@ -45,7 +45,7 @@ def make_vids():
     m = clip_map()
     for nm, files in m.items():
         dst = VDIR + 'cl-' + nm + '.mp4'
-        if os.path.exists(dst): continue
+        if os.path.exists(dst) and all(os.path.getmtime(dst) >= os.path.getmtime(f) for f in files) and not os.path.exists(dst + '.stale'): continue   # 古いキャッシュを使わない
         if len(files) == 1:
             os.system(f'cp "{files[0]}" "{dst}"')
         else:
