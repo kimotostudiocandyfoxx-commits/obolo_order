@@ -291,7 +291,12 @@ export type BabblePlayer = {
   playBlips: (blips: Blip[], delay?: number) => () => void;
   setVolume: (v: number) => void;
   stopAll: () => void;
+  /** the AudioContext state ('none' until the first unlock) */
+  state: () => AudioContextState | 'none';
 };
+
+/** counters for the ?babbledebug=1 status (what the owner can read on the iPad) */
+export const babbleDebug = { lastText: '', lines: 0, blips: 0, oscStarted: 0, unlockCalls: 0, lastUnlock: '' };
 
 export function createBabblePlayer(volume = 0.6): BabblePlayer {
   let ctx: Ctx | null = null;
@@ -339,7 +344,7 @@ export function createBabblePlayer(volume = 0.6): BabblePlayer {
         const l = c.createOscillator(); l.frequency.value = b.vibHz; const lg = c.createGain(); lg.gain.value = b.vibCents;
         l.connect(lg); lg.connect(o.detune); l.start(at); l.stop(end + 0.05); oscs.push(l);
       }
-      o.start(at); o.stop(end + 0.05); oscs.push(o);
+      o.start(at); o.stop(end + 0.05); oscs.push(o); babbleDebug.oscStarted++;
     };
     part('sine', 1, 1 - b.tri);
     part('triangle', 1, b.tri);
@@ -353,6 +358,7 @@ export function createBabblePlayer(volume = 0.6): BabblePlayer {
   const playBlips = (blips: readonly Blip[], delay = 0): (() => void) => {
     const c = ensure(); if (!c || !master) return () => {};
     const t0 = c.currentTime + 0.03 + Math.max(0, delay);
+    babbleDebug.blips += blips.length;
     const killers = blips.map((b) => render(c, b, t0 + b.t));
     const stop = () => { killers.forEach((k) => k()); stops.delete(stop); };
     stops.add(stop);
@@ -362,20 +368,29 @@ export function createBabblePlayer(volume = 0.6): BabblePlayer {
   };
 
   return {
-    async unlock() {
-      const c = ensure(); if (!c) return false;
+    /**
+     * MUST run synchronously inside a tap handler (iOS): create the context, ask for resume() right away (no await before it), queue a silent tick in
+     * the same gesture. Every call asks again (a resume() asked outside a real gesture stays pending on iOS, so it must never be reused). Resolves true
+     * once the context is running, or false after 0.7 s.
+     */
+    unlock() {
+      babbleDebug.unlockCalls++;
+      const c = ensure(); if (!c) { babbleDebug.lastUnlock = 'no AudioContext'; return Promise.resolve(false); }
+      let p: Promise<void> | null = null;
       try {
         // iOS: let the page's sound play even with the ring/silent switch on (Safari 16.4+), where supported
         const nav = navigator as Navigator & { audioSession?: { type: string } };
         if (nav.audioSession) nav.audioSession.type = 'playback';
-        if (c.state !== 'running') await c.resume();
-        // a silent one-sample tick: some iOS versions only unlock on the first scheduled sound
-        const b = c.createBuffer(1, 1, 22050); const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0);
       } catch { /* ignore */ }
-      return c.state === 'running';
+      try { if (c.state !== 'running') p = c.resume(); } catch { /* ignore */ }
+      try { const b = c.createBuffer(1, 1, 22050); const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch { /* ignore */ }
+      if (!p) { babbleDebug.lastUnlock = c.state; return Promise.resolve(c.state === 'running'); }
+      return Promise.race([p.then(() => c.state === 'running').catch(() => false), new Promise<boolean>((r) => setTimeout(() => r(c.state === 'running'), 700))]).then((ok) => { babbleDebug.lastUnlock = c.state; return ok; });
     },
+    state() { return ctx ? ctx.state : 'none'; },
     play(text, profile, opts = {}) {
       const schedule = babbleSchedule(text, profile, opts);
+      babbleDebug.lines++; babbleDebug.lastText = text;
       const stop = playBlips(schedule.blips, opts.delay ?? 0);
       return { duration: schedule.duration, schedule, stop };
     },

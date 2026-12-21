@@ -1,6 +1,7 @@
 'use client';
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BabbleDebug } from '@/components/moonchat/BabbleDebug';
 import { installBabbleUnlock } from '@/lib/moonchat/babbleWire';
 import type { ChatRingFriend, ChatThread } from '@/lib/core/chat/types';
 import { lightMode } from '@/lib/perf/lightMode';
@@ -430,6 +431,7 @@ export function Moon3DLab() {
 
   return (
     <div data-moon3d data-phase={phase} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#0d1334', fontFamily: FONT, color: INK, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
+      <BabbleDebug />
       <div ref={backdropEl} data-backdrop style={{ position: 'absolute', inset: 0 }}>
         <canvas ref={canvasRef} data-moon3d-canvas style={{ width: '100%', height: '100%', display: 'block' }} />
       </div>

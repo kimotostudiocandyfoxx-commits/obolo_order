@@ -8,9 +8,10 @@ import { FRIEND_IDS } from '@/lib/moonchat/faceBoxes';
 import { orderedSlots, packUrls, resolveSticker, usablePack, type StickerPack } from '@/lib/moonchat/stickers';
 import { Dictation, MAX_RESTARTS_IOS, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailability, speechStats, type RecognizerCtor } from '@/lib/moonchat/speech';
 import { denyAlt, micAdvice, type MicFault } from '@/lib/mic/core';
-import { ME, NAMES, OPENING, PICS, buildChatWorld, replyTo, type ChatWorld } from '@/lib/moonchat/world';
+import { ME, NAMES, OPENING, buildChatWorld, replyTo, type ChatWorld } from '@/lib/moonchat/world';
 import { DEFAULT_REVEAL, SPEED_DEFAULT, lineSeconds, type RevealStyle } from '@/lib/moonchat/revealStyle';
 import { needsFlip } from '@/lib/moonchat/facing';
+import { HIST, closedHist, dragScrollTop, inertiaStep, onHistDrag, onHistScroll, onHistWheel, type HistState } from '@/lib/moonchat/history';
 import { DUO_PAD, draftTail, pagePlan, pageWindow, plateSlices } from '@/lib/moonchat/pages';
 import { CALM_LINE_S, LINE_GAP_S, MESSAGE_GAP_S, charsPerLine, messageEnd, retimeToReveal, splitDisplayLines } from '@/lib/moonchat/reveal';
 import { groundLayout, type FigAlign, type Feet } from '@/lib/moonchat/layout';
@@ -21,6 +22,7 @@ import { Composer, composerMetrics, type Layout } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
 import { VoiceSheet } from './VoiceSheet';
+import { BabbleDebug } from '@/components/moonchat/BabbleDebug';
 import { browserBabbleVoice, installBabbleUnlock, readBabbleOn, saveBabbleOn, type BabbleVoice } from '@/lib/moonchat/babbleWire';
 import { browserVoiceQueue, readTune, readVoiceOn, saveTune, saveVoiceOn, type VoiceOverrides, type VoiceQueue } from '@/lib/moonchat/voice';
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
@@ -37,6 +39,7 @@ import { toCards, type AttachItem } from '@/lib/moonchat/attach';
 import { BigBubble } from './BigBubble';
 import { backdropCss, FOCUS, DOLLY, IDLE, camCss, duoPoses, overlapFor, poseCss, parseDuoCam, bubbleBottomY, parseChatLayout, bubbleCx, duoLayout, focusStart, handoverTransform, holdMs, poseTransform, type FocusState } from '@/lib/moonchat/duo';
 import { BrushPlate } from './BrushPlate';
+import { BtnArt } from './ButtonArt';
 import { shelfHash } from '@/lib/bluena/shelfStyle';
 import { HUG_P, textMaxWidth } from '@/lib/moonchat/bubble';
 import { CardPreview, WorkCardView, useCardPreview } from './WorkCardView';
@@ -236,8 +239,11 @@ export function MoonChatView(p: MoonChatViewProps) {
   const dict = useRef<Dictation | null>(null);
   const liveRef = useRef<{ base: string; marks: Mark[]; text: string }>({ base: 'neutral', marks: [], text: '' });
   const replyTimers = useRef(new Map<string, number>());
-  const [tray, setTray] = useState(false);
   const [unseen, setUnseen] = useState(0);
+  // duo: the history (the plates above the figures) opens over the scene when you go back through the talk (lib/moonchat/history.ts)
+  const [hist, setHist] = useState<HistState>(closedHist());
+  const histRef = useRef(hist); histRef.current = hist;
+  const stickBottom = useRef(false);
   const [pinned, setPinned] = useState(true);
   const listEl = useRef<HTMLDivElement>(null);
   const contentEl = useRef<HTMLDivElement>(null);
@@ -716,7 +722,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const { compact, small, figH, figW, figLeft, text: T, base, floorY } = G;
   const figTop = floorY - figH * feetFrac;
   compactRef.current = compact;
-  swipeOff.current = !p.onClose || phase === 'approach' || phase === 'cutover' || talking || sheet || kb || voiceSheet || tray || !!pv || !!cardPv.it;
+  swipeOff.current = !p.onClose || phase === 'approach' || phase === 'cutover' || talking || sheet || kb || voiceSheet || !!pv || !!cardPv.it || hist.open; // an open history scrolls: a vertical drag never leaves the chat then
   // the big bubble (?bubble=1) has its own measure: lines are cut for ITS text width (up to the viewport minus 12 px margins on a phone)
   const duo = duoQ && order === 'bottom';
   duoRef.current = duo;
@@ -762,10 +768,10 @@ export function MoonChatView(p: MoonChatViewProps) {
   const plateRows = useMemo(() => {
     const by: Record<number, { ix: number; page: number; start: number; end: number; key: string }[]> = {};
     if (!duo) return by;
-    plateSlices(shown.map((x) => (x.kind === 'text' ? x.chunks.length : 0)), lastThem, pp?.rows ?? 99, curWin.page).forEach((x) => { (by[x.ix] ??= []).push(x); });
+    plateSlices(shown.map((x) => (x.kind === 'text' ? x.chunks.length : 0)), lastThem, pp?.rows ?? 99, hist.open ? 99 : curWin.page).forEach((x) => { (by[x.ix] ??= []).push(x); });
     return by;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [duo, shown, lastThem, pp?.rows, curWin.page]);
+  }, [duo, shown, lastThem, pp?.rows, curWin.page, hist.open]);
   // the camera: whoever speaks gets it; it goes back to the neutral two-shot after the line
   useEffect(() => {
     if (!duo || !lastBKey) return;
@@ -791,6 +797,10 @@ export function MoonChatView(p: MoonChatViewProps) {
     pinnedRef.current = at;
     setPinned(at);
     if (at) setUnseen(0);
+    if (duo) {
+      const nx = onHistScroll(histRef.current, { scrollTop: el.scrollTop, scrollHeight: el.scrollHeight, clientHeight: el.clientHeight });
+      if (nx !== histRef.current) { histRef.current = nx; setHist(nx); if (!nx.open) setUnseen(0); }
+    }
   };
   const lastKey = entries[entries.length - 1]?.key;
   const nEntries = entries.length;
@@ -865,6 +875,44 @@ export function MoonChatView(p: MoonChatViewProps) {
     contentH.current = h;
     if (!first && d > 2 && !calm && !prefersReduced()) c.animate([{ transform: `translateY(${d}px)` }, { transform: 'translateY(0)' }], { duration: 400, easing: 'cubic-bezier(.4,0,.2,1)' });
   }, [duo, nPlates, calm]);
+  // ---- the history zone: the area above the figures. A vertical drag / wheel there goes back through the talk (it never leaves the chat); momentum after the finger lifts
+  const histH = Math.max(120, Math.round(dz.bubbleBottom - dz.listTop + 4));
+  const zoneDrag = useRef<{ id: number; y: number; t: number; v: number; moved: boolean } | null>(null);
+  const zoneRaf = useRef(0);
+  const scrollList = (dy: number) => { const el = listEl.current; if (el) el.scrollTop = dragScrollTop({ scrollTop: el.scrollTop, scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }, dy); };
+  const openHist = (dy: number) => {
+    const nx = onHistDrag(histRef.current, dy);
+    if (nx !== histRef.current) { stickBottom.current = true; histRef.current = nx; setHist(nx); }
+  };
+  useLayoutEffect(() => { if (hist.open && stickBottom.current) { stickBottom.current = false; const el = listEl.current; if (el) el.scrollTop = el.scrollHeight; } }, [hist.open]);
+  const zoneDown = (e: React.PointerEvent) => { cancelAnimationFrame(zoneRaf.current); zoneDrag.current = { id: e.pointerId, y: e.clientY, t: e.timeStamp, v: 0, moved: false }; };
+  const zoneMove = (e: React.PointerEvent) => {
+    const d = zoneDrag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dy = e.clientY - d.y, dt = Math.max(1, e.timeStamp - d.t);
+    if (Math.abs(dy) > HIST.dragSlop) d.moved = true;
+    if (!d.moved) return;
+    d.v = d.v * 0.6 + 0.4 * (dy / dt);
+    d.y = e.clientY; d.t = e.timeStamp;
+    if (!histRef.current.open) { if (dy > 0) openHist(dy + HIST.dragSlop); return; }
+    scrollList(dy);
+  };
+  const zoneUp = (e: React.PointerEvent) => {
+    const d = zoneDrag.current; zoneDrag.current = null;
+    if (!d || d.id !== e.pointerId) return;
+    if (!d.moved) { if (!(e.currentTarget as HTMLElement).hasAttribute('data-timeline')) skipReveal(); return; } // a tap on the live bubble area completes the line as before (a tap on the plates has its own handler)
+    movedRef.current = false;
+    let v = d.v, last = performance.now();
+    const tick = (now: number) => { const r = inertiaStep(v, Math.min(48, now - last)); last = now; v = r.v; scrollList(r.dy); if (v !== 0) zoneRaf.current = requestAnimationFrame(tick); };
+    if (histRef.current.open && Math.abs(v) > HIST.minV) zoneRaf.current = requestAnimationFrame(tick);
+  };
+  const zoneWheel = (e: React.WheelEvent) => {
+    const nx = onHistWheel(histRef.current, e.deltaY);
+    if (nx !== histRef.current) { stickBottom.current = true; histRef.current = nx; setHist(nx); }
+    else if (histRef.current.open) scrollList(-e.deltaY);
+  };
+  useEffect(() => () => cancelAnimationFrame(zoneRaf.current), []);
+  const backLatest = () => { const el = listEl.current; if (el && el.scrollHeight - el.clientHeight - el.scrollTop <= HIST.closePx) { histRef.current = closedHist(); setHist(closedHist()); setUnseen(0); return; } if (el) el.scrollTo({ top: el.scrollHeight, behavior: calm ? 'auto' : 'smooth' }); setUnseen(0); if (calm || !el) { histRef.current = closedHist(); setHist(closedHist()); } };
   const edgeH = bubbleOn ? 18 : 56; // a short soft top edge when the list is small (bubble mode)
   const edge = order === 'top' ? `linear-gradient(#000 calc(100% - ${edgeH}px), transparent)` : `linear-gradient(transparent, #000 ${edgeH}px)`;
 
@@ -889,7 +937,7 @@ export function MoonChatView(p: MoonChatViewProps) {
         const pageLines = pp ? fullAll.slice(win.start, win.end) : fullAll;
         const bFocus = lastSide === 'me' ? 'me' : 'friend'; // the bubble's side follows who it belongs to, not the camera: it stays put for the whole line
         return (
-          <div ref={bubbleHost} data-bubble-host data-duo={duo ? dFocus.focus : undefined} data-bubble-key={bubbleKey} onClick={duo ? () => skipReveal() : undefined} style={duo ? { position: 'absolute', left: Math.round(Math.min(size.w - bubbleMaxW - 8, Math.max(8, bubbleCx(dz, bFocus) - bubbleMaxW / 2))), bottom: size.h - bubbleBottomY(dz, bFocus), width: bubbleMaxW, height: Math.max(80, bubbleBottomY(dz, bFocus) - (dz.listTop + dz.listH + 4)), maxHeight: dz.bubbleMaxH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', transition: 'none', boxSizing: 'border-box', cursor: 'pointer' } : { position: 'absolute', left: Math.round((size.w - bubbleMaxW) / 2), top: Math.max(T.top + 64 + 8, T.top + T.height - bubbleH), width: bubbleMaxW, height: bubbleH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 26, boxSizing: 'border-box' }}>
+          <div ref={bubbleHost} data-bubble-host data-duo={duo ? dFocus.focus : undefined} data-bubble-key={bubbleKey} onClick={duo ? () => skipReveal() : undefined} style={duo ? { position: 'absolute', left: Math.round(Math.min(size.w - bubbleMaxW - 8, Math.max(8, bubbleCx(dz, bFocus) - bubbleMaxW / 2))), bottom: size.h - bubbleBottomY(dz, bFocus), width: bubbleMaxW, height: Math.max(80, bubbleBottomY(dz, bFocus) - (dz.listTop + dz.listH + 4)), maxHeight: dz.bubbleMaxH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', transition: 'opacity .2s ease', opacity: hist.open ? 0 : 1, pointerEvents: hist.open ? 'none' : 'auto', boxSizing: 'border-box', cursor: 'pointer' } : { position: 'absolute', left: Math.round((size.w - bubbleMaxW) / 2), top: Math.max(T.top + 64 + 8, T.top + T.height - bubbleH), width: bubbleMaxW, height: bubbleH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 26, boxSizing: 'border-box' }}>
             {/* no tail (owner 12/21): a soft hand-painted shape near the head; sized from the measured text, clear padding all round, grows upward from its base */}
             <BigBubble key={bubbleKey} kind="blob" fill="#26306b" seed={9} innerStyle={undefined} hug={{ p: pp?.p, pad: pp ? pp.pad : bubblePad, maxW: bubbleMaxW, maxH: duo ? dz.bubbleMaxH : Math.max(120, T.top + T.height - 40), minW: 140, minH: 84 }} style={{ flex: 'none', ...(duo && !calm ? { animation: 'mc-bubble-in .26s cubic-bezier(.2,.9,.25,1) .08s both', transformOrigin: '50% 100%' } : null) }}>
               {pageLines.map((c, k) => {
@@ -964,8 +1012,10 @@ export function MoonChatView(p: MoonChatViewProps) {
       </div>
       )}
 
+      {duo && <div aria-hidden data-hist-backdrop style={{ position: 'absolute', left: 0, top: 0, width: size.w, height: histH + 10, background: 'linear-gradient(rgba(7,9,28,.82), rgba(7,9,28,.7) 80%, rgba(7,9,28,0))', opacity: hist.open ? 1 : 0, transition: calm ? 'none' : 'opacity .24s ease', pointerEvents: 'none', zIndex: 2 }} />}
+      {duo && !hist.open && <div data-history-zone onPointerDown={zoneDown} onPointerMove={zoneMove} onPointerUp={zoneUp} onPointerCancel={() => { zoneDrag.current = null; }} onWheel={zoneWheel} style={{ position: 'absolute', left: 0, top: 0, width: size.w, height: histH, zIndex: 2, touchAction: 'none' }} />}
       {/* ONE vertical chronological timeline in the upper part of the screen (the dark sky): oldest at the top, newest at the bottom (auto-scrolls; scroll up for the past); your lines right, the friend's left; no bubbles; the top edge fades */}
-      <div data-timeline data-order={order} ref={listEl} onScroll={onList} onClick={() => { if (movedRef.current) { movedRef.current = false; return; } skipReveal(); }} style={{ position: 'absolute', left: duo ? 12 : T.left, top: duo ? dz.listTop : T.top, width: duo ? size.w - 24 : T.width, height: duo ? dz.listH : Math.max(bubbleH ? 84 : 0, T.height - (bubbleH ? bubbleH + 8 : 0)), overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : `${edgeH}px 4px 6px`, display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: hidden || cut ? 0 : 1, transition: 'opacity 300ms', zIndex: 3, overscrollBehavior: 'contain', touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' }}>
+      <div data-timeline data-history={duo ? (hist.open ? 'open' : 'closed') : undefined} data-order={order} ref={listEl} {...(duo && !hist.open ? { onPointerDown: zoneDown, onPointerMove: zoneMove, onPointerUp: zoneUp, onWheel: zoneWheel } : null)} onScroll={onList} onClick={() => { if (movedRef.current) { movedRef.current = false; return; } skipReveal(); }} style={{ position: 'absolute', left: duo ? 12 : T.left, top: duo ? dz.listTop : T.top, width: duo ? size.w - 24 : T.width, height: duo ? (hist.open ? histH : dz.listH) : Math.max(bubbleH ? 84 : 0, T.height - (bubbleH ? bubbleH + 8 : 0)), overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : `${edgeH}px 4px 6px`, display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: hidden || cut ? 0 : 1, transition: duo ? 'height .24s cubic-bezier(.2,.9,.25,1), opacity 300ms' : 'opacity 300ms', zIndex: duo && hist.open ? 4 : 3, overscrollBehavior: 'contain', touchAction: duo && !hist.open ? 'none' : 'pan-y', WebkitOverflowScrolling: 'touch', userSelect: duo ? 'none' : undefined, WebkitUserSelect: duo ? 'none' : undefined }}>
         <div ref={contentEl} data-timeline-content style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', justifyContent: order === 'bottom' ? 'flex-end' : 'flex-start' }}>
         {order === 'top' && !duo && talking && liveText && <TimelineRow live side="me" compact={compact} base={myBase}><TypeLine plan={renderPlan({ text: liveText, speaker: { id: ME } })} base={myBase} calm instant tone="me" /></TimelineRow>}
         {order === 'top' && !duo && talking && !liveText && <div data-live style={{ fontSize: 18, padding: '6px 0', textAlign: 'right', WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</div>}
@@ -1000,7 +1050,13 @@ export function MoonChatView(p: MoonChatViewProps) {
         {order === 'bottom' && !duo && talking && !liveText && <div data-live style={{ fontSize: 18, padding: '6px 0', textAlign: 'right', WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</div>}
         </div>
       </div>
-      {!pinned && (
+      {duo && hist.open && (
+        <button data-jump data-hist-latest aria-label="いちばん あたらしい ところへ" onClick={backLatest} style={{ position: 'absolute', right: 14, top: Math.max(8, histH - 54), width: 44, height: 44, padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', zIndex: 6 }}>
+          <BtnArt kind="cancel" size={44} glyph={({ color }) => <path d="M5.5 9.2 C8.4 12 10.2 14 12 15.8 C13.8 14 15.6 12 18.5 9.2" fill="none" stroke={color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />} calm={calm} />
+          {unseen > 0 && <span data-unseen style={{ position: 'absolute', right: -8, top: -8, display: 'inline-flex' }}><UnreadMark n={unseen} scale={0.55} /></span>}
+        </button>
+      )}
+      {!duo && !pinned && (
         <button data-jump aria-label="いちばん あたらしい ところへ" onClick={jump} style={{ position: 'absolute', left: T.left + T.width - 52, top: order === 'top' ? T.top + 4 : T.top + T.height - 52, width: 48, height: 48, borderRadius: '50%', border: `2px solid ${CREAM}aa`, background: '#1d1633ee', cursor: 'pointer', padding: 0, display: 'grid', placeItems: 'center', zIndex: 6 }}>
           <svg width="18" height="18" viewBox="0 0 14 14" style={{ transform: order === 'top' ? undefined : 'rotate(180deg)' }}><path d="M2 9 L7 4 L12 9" fill="none" stroke={CREAM} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           {unseen > 0 && <span data-unseen style={{ position: 'absolute', right: -10, top: -10, display: 'inline-flex' }}><UnreadMark n={unseen} scale={0.55} /></span>}
@@ -1013,14 +1069,6 @@ export function MoonChatView(p: MoonChatViewProps) {
           <span>{notice.text}{notice.alt && <><br /><span style={{ opacity: 0.85, fontSize: 13 }}>{notice.alt}</span></>}</span>
           {notice.retry && <button data-notice-retry onClick={retryMic} style={{ flex: 'none', minHeight: 44, padding: '0 12px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 13, cursor: 'pointer' }}>もういちど ためす</button>}
           {notice.keys && <button data-notice-kb onClick={() => { setKb(true); setNotice(null); }} style={{ flex: 'none', minHeight: 44, padding: '0 12px', borderRadius: 999, border: 'none', background: CREAM, color: NIGHT, fontFamily: FONT, fontSize: 13, cursor: 'pointer' }}>キーボード</button>}
-        </div>
-      )}
-      {tray && (
-        <div data-tray style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', width: Math.min(size.w - 28, 460), bottom: bottomUi + 8, display: 'flex', gap: 8, padding: 8, background: '#1d1633ee', borderRadius: 14, border: `2px solid ${CREAM}44`, overflowX: 'auto', zIndex: 9 }}>
-          {PICS.map((u) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={u} data-pic src={u} alt="" onClick={() => { setTray(false); void deliver({ img: u }); }} style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 10, cursor: 'pointer', flex: 'none' }} />
-          ))}
         </div>
       )}
       <Composer compactTray={duoQ && size.w < 760}
@@ -1050,7 +1098,6 @@ export function MoonChatView(p: MoonChatViewProps) {
         onBlocked={() => { if (micBlocked) showNotice('unsupported'); else { setHint(true); later(() => setHint(false), 3500); } }}
         hint={hint}
         calm={calm}
-        onPicToggle={() => setTray((v) => !v)}
         onBluena={() => setSheet(true)}
         attach={attach}
       >
@@ -1080,6 +1127,7 @@ export function MoonChatView(p: MoonChatViewProps) {
           ))}
         </div>
       )}
+      <BabbleDebug />
       <BluenaSheet open={sheet} w={size.w} onSend={(it) => void sendCards(it)} onClose={() => setSheet(false)} />
       <CardPreview item={cardPv.it} onClose={cardPv.close} />
       {p.voiceLab && voiceSheet && <VoiceSheet ids={FRIEND_IDS} names={NAMES} queue={vq.current} tune={tune} onTune={setTune} onClose={() => setVoiceSheet(false)} initial={friendId} />}

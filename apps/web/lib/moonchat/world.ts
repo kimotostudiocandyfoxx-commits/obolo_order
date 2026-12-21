@@ -52,5 +52,3 @@ export function replyTo(userText: string): string {
 /** the meta a sender's phone attaches (the mood the rules found; a few bytes) */
 export const metaFor = (text: string, speakerId: string) => metaOf(renderPlan({ text, speaker: { id: speakerId } }));
 
-/** dummy pictures for the picture tray (existing art) */
-export const PICS = ['/art/cover-moon.jpg', '/art/cover-sakura.jpg', '/art/cover-ocean.jpg', '/art/cover-forest.jpg', '/art/cover-candy.jpg', '/art/cover-dawn.jpg'];

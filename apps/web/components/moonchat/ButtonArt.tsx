@@ -62,9 +62,20 @@ export function KeyGlyph({ color = INK, w = 2.1 }: { color?: string; w?: number 
 export function BluenaGlyph({ color = INK, fill = '#fffbee', w = 2.1 }: { color?: string; fill?: string; w?: number }) {
   return (
     <g fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 1.9 C15.3 1.8 18.1 4.4 18 7.8 C17.9 11.2 15.3 13.8 12 13.7 C8.7 13.8 6.1 11.2 6 7.8 C5.9 4.4 8.7 1.8 12 1.9 Z" fill={fill} />
-      <path d="M14.9 4.5 C12.1 4.1 9.7 6.4 10 8.9 C10.2 10.5 11.3 11.5 12.7 11.7 C10.5 10.3 10.7 6.7 14.9 4.5 Z" fill={color} strokeWidth={w * 0.4} />
-      <path d="M4.2 21.6 C1.8 21.4 1.1 18.7 2.9 17.6 C2.6 15.6 4.8 14.7 6.3 15.8 C7.1 14.6 9.1 14.5 10.1 15.6 C11.1 14.5 13.3 14.6 14.1 15.9 C15.5 14.9 17.8 15.5 18 17.3 C20 17.1 22 18.7 21.4 20.3 C21 21.3 20 21.6 19 21.6 Z" fill={fill} />
+      {/* the moonstone orb: round, with a crescent inside, RESTING on the cloud (its foot just touches the scalloped top) */}
+      <path d="M12 2.2 C15.5 2.1 18.2 4.9 18.1 8.4 C18 11.9 15.4 14.6 12 14.5 C8.6 14.6 6 11.9 5.9 8.4 C5.8 4.9 8.5 2.1 12 2.2 Z" fill={fill} />
+      <path d="M13.9 4.8 C11.2 4.7 9.3 6.9 9.6 9.3 C9.8 10.8 10.7 11.8 12 12 C10.1 10.6 10.3 7.2 13.9 4.8 Z" fill={color} strokeWidth={w * 0.35} />
+      {/* the soft cloud: a low, wide cushion (twice as wide as the orb) with a scalloped top, no shoulders */}
+      <path d="M2.4 21.8 C0.9 21.7 1 18.7 2.9 18.4 C3.1 16.3 5.9 15.7 7.3 17 C8.1 15.2 11.5 14.9 12.6 16.7 C14.2 15.4 17.2 15.9 17.5 18.1 C19.7 17.7 22.5 19.1 22.1 20.7 C21.9 21.6 21.1 21.8 20.1 21.8 Z" fill={fill} />
+    </g>
+  );
+}
+/** the paper plane of the send button: a wobbly folded plane in the same linework (a 24 box) */
+export function PlaneGlyph({ color = INK, w = 2.1 }: { color?: string; w?: number }) {
+  return (
+    <g fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2.9 11.3 C8 8.7 15.2 5.3 21.1 3.3 C19.7 9.1 17.3 15.7 15.5 20.7 C14.3 17.9 12.9 15.3 11.9 13.5 C8.9 12.9 5.7 12.1 2.9 11.3 Z" />
+      <path d="M11.9 13.5 C14.5 10.9 17.1 8.2 21.1 3.3" strokeWidth={w * 0.75} />
     </g>
   );
 }
@@ -92,7 +103,7 @@ const CSS = `
 `;
 
 type ShellProps = {
-  kind: 'mic' | 'kb' | 'cancel' | 'bluena' | 'phone';
+  kind: 'mic' | 'kb' | 'cancel' | 'bluena' | 'phone' | 'send';
   state?: BtnState;
   size: number;
   calm?: boolean;
@@ -109,7 +120,7 @@ export function BtnArt({ kind, state = 'idle', size, calm, glyph, label }: Shell
   const pressed = state === 'pressed';
   const body = live ? PAINT : pressed ? CREAM_DEEP : CREAM;
   const iconC = live ? CREAM : INK;
-  const gs = size * (kind === 'phone' ? 0.66 : kind === 'bluena' ? 0.62 : 0.5);
+  const gs = size * (kind === 'phone' ? 0.66 : kind === 'bluena' ? 0.62 : kind === 'send' ? 0.56 : 0.5);
   return (
     <svg data-bart data-state={state} width={size} height={size} viewBox="0 0 100 100" style={{ overflow: 'visible', display: 'block', transform: pressed ? 'scale(.94) translateY(2px)' : undefined, transition: 'transform 90ms', opacity: state === 'disabled' ? 0.5 : 1 }} aria-hidden>
       <style>{CSS}</style>
@@ -126,5 +137,6 @@ export function BtnArt({ kind, state = 'idle', size, calm, glyph, label }: Shell
 export const micGlyph = (latched: boolean) => ({ color, fill }: { color: string; fill: string }) => (latched ? <StopGlyph color={color} /> : <MicGlyph color={color} fill={color === CREAM ? 'none' : fill} />);
 export const kbGlyph = ({ color }: { color: string; fill: string }) => <KeyGlyph color={color} />;
 export const bluenaGlyph = ({ color, fill }: { color: string; fill: string }) => <BluenaGlyph color={color} fill={fill} />;
+export const planeGlyph = ({ color }: { color: string; fill: string }) => <PlaneGlyph color={color} />;
 export const phoneGlyph = ({ color }: { color: string; fill: string }) => <PhoneGlyph color={color} />;
 export const crossGlyph = ({ color }: { color: string; fill: string }) => <CrossGlyph color={color} />;
