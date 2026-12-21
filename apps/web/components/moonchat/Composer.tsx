@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { createHold, HOLD } from '@/lib/moonchat/hold';
+import { MIC, createMicMode, type MicCfg, type MicEvent, type MicStyle } from '@/lib/moonchat/micMode';
+import { BtnArt, PAINT, crossGlyph, kbGlyph, micGlyph, type BtnState, type BtnVariant } from './ButtonArt';
 import { loadSheet, motionClock } from '@/lib/moonchat/motionPlayer';
 import { SLOT_JA, SLOT_NAMES, orderedSlots, type StickerPack, type StickerSlot } from '@/lib/moonchat/stickers';
 import { FONT } from './TypeLine';
@@ -43,6 +44,7 @@ const CSS = `
 @keyframes mcc-ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.75);opacity:0}}
 @keyframes mcc-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.04)}}
 @keyframes mcc-dab{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+[data-mcc-ui]>*{pointer-events:auto}
 @media (prefers-reduced-motion: reduce){[data-mcc-anim]{animation:none!important}}
 `;
 
@@ -149,6 +151,14 @@ export type ComposerProps = {
   cancelling: boolean;
   onTalkStart: () => void;
   onTalkEnd: (cancel: boolean) => void;
+  /** mic input style (setting): hold / tap / both */
+  micStyle?: MicStyle;
+  /** painted button variant 1 | 2 | 3 (?btn=) */
+  btn?: BtnVariant;
+  /** the words so far (any change = something was heard: the silence timer restarts) */
+  liveText?: string;
+  /** extra round buttons left of the mic (the Bluena button, the device-files button) */
+  leftTools?: React.ReactNode;
   /** the mic cannot be used here (no support / refused): the button stays, a press shows why via onBlocked */
   micBlocked: boolean;
   onBlocked: () => void;
@@ -169,7 +179,11 @@ export function Composer(p: ComposerProps) {
   const posRef = useRef(pos);
   posRef.current = pos;
   const arcDrag = useRef<{ x: number; pos: number; moved: boolean } | null>(null);
-  const hold = useRef(createHold());
+  const micStyle = p.micStyle ?? 'both';
+  const micCfg = useRef<MicCfg>({ ...MIC });
+  const mic = useRef(createMicMode(micStyle, () => performance.now(), micCfg.current));
+  const [latched, setLatched] = useState(false);
+  const [micHeld, setMicHeld] = useState(false);
   const timer = useRef<number | null>(null);
   const [cancelArmed, setCancelArmed] = useState(false);
   const [pressing, setPressing] = useState(false);
@@ -180,7 +194,7 @@ export function Composer(p: ComposerProps) {
 
   // ---- the arc's swipe
   const arcDown = (e: React.PointerEvent) => {
-    if (p.talking) return;
+    if (p.talking && !latched) return;
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     arcDrag.current = { x: e.clientX, pos: posRef.current, moved: false };
     setDragging(true);
@@ -209,33 +223,55 @@ export function Composer(p: ComposerProps) {
     p.setSel(list[i].id, 'arc');
   };
 
-  // ---- the mic's hold
+  // ---- the mic: hold (press, release sends, slide up cancels) and tap (start, tap again sends) on one button (lib/moonchat/micMode.ts)
   const cancelDy = -(m.mic / 2 + m.arcH + 16);
-  const feed = (evs: ReturnType<typeof hold.current.down>) => {
+  const feed = (evs: MicEvent[]) => {
     for (const ev of evs) {
-      if (ev.type === 'hold') { setPressing(true); p.onTalkStart(); }
+      if (ev.type === 'start') { setPressing(true); setLatched(ev.style === 'tap'); p.onTalkStart(); }
       else if (ev.type === 'step') {
-        // sliding right brings the previous sticker over the mic (the arc follows the finger)
+        // sliding right brings the previous sticker over the mic (the arc follows the finger); only in hold mode
         const i = clamp(Math.round(posRef.current) - ev.delta);
         setPos(i);
         p.setSel(list[i].id, 'slide');
       } else if (ev.type === 'zone') setCancelArmed(ev.cancel);
-      else if (ev.type === 'release') { setPressing(false); setCancelArmed(false); p.onTalkEnd(ev.cancelled); }
-      else if (ev.type === 'tap') p.onBlocked();
+      else if (ev.type === 'stop') { setPressing(false); setLatched(false); setCancelArmed(false); p.onTalkEnd(!ev.send); }
+      else if (ev.type === 'hint') p.onBlocked();
     }
   };
+  useEffect(() => { mic.current.style = micStyle; }, [micStyle]);
+  micCfg.current.cancelDy = cancelDy;
   const micDown = (e: React.PointerEvent) => {
     if (p.micBlocked) { p.onBlocked(); return; }
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-    hold.current = createHold({ ...HOLD, cancelDy });
-    feed(hold.current.down(e.clientX, e.clientY, performance.now()));
+    setMicHeld(true);
+    feed(mic.current.down(e.clientX, e.clientY));
     if (timer.current) clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => feed(hold.current.tick(performance.now())), HOLD.holdMs + 5);
+    timer.current = window.setTimeout(() => feed(mic.current.tick()), MIC.tapMs + 5);
   };
-  const micMove = (e: React.PointerEvent) => feed(hold.current.move(e.clientX, e.clientY, performance.now()));
-  const micUp = (e: React.PointerEvent) => { if (timer.current) clearTimeout(timer.current); feed(hold.current.up(performance.now())); void e; };
-  const micCancel = () => { if (timer.current) clearTimeout(timer.current); feed(hold.current.abort()); };
+  const micMove = (e: React.PointerEvent) => feed(mic.current.move(e.clientX, e.clientY));
+  const micUp = () => { setMicHeld(false); if (timer.current) clearTimeout(timer.current); feed(mic.current.up()); };
+  const micCancel = () => { setMicHeld(false); if (timer.current) clearTimeout(timer.current); feed(mic.current.pointerCancel()); };
+  const cancelTake = () => feed(mic.current.cancelTake());
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  // the take ended by itself (denied, recogniser failed, capped): the machine goes idle
+  useEffect(() => { if ((pressing || latched) && !p.talking) { mic.current.ended(); setPressing(false); setLatched(false); setCancelArmed(false); } }, [p.talking, pressing, latched]);
+  // silence / length: a clock while a take is on
+  useEffect(() => {
+    if (!pressing) return;
+    const iv = window.setInterval(() => feed(mic.current.tick()), 250);
+    return () => clearInterval(iv);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pressing]);
+  useEffect(() => { mic.current.heard(); }, [p.liveText]);
+  // the app goes to the background: stop and throw the take away
+  useEffect(() => {
+    const off = () => { if (document.hidden) feed(mic.current.background()); };
+    const off2 = () => feed(mic.current.background());
+    document.addEventListener('visibilitychange', off);
+    window.addEventListener('pagehide', off2);
+    return () => { document.removeEventListener('visibilitychange', off); window.removeEventListener('pagehide', off2); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const arcMode = p.layout === 'arc' && !p.kb && p.mode !== 'plain';
   const micCx = p.w / 2;
@@ -275,22 +311,32 @@ export function Composer(p: ComposerProps) {
   const modeBtn = (
     <button data-sticker-mode onClick={() => p.setMode(MODES[(MODES.indexOf(p.mode) + 1) % MODES.length])} title="ステッカーのえらびかた" style={{ position: 'absolute', left: 16, bottom: 14 + m.mic / 2 - 24, width: MIN_HIT, height: 48, borderRadius: 16, border: `2px solid ${CREAM}88`, background: '#1d1633cc', color: CREAM, fontFamily: FONT, fontSize: 13, cursor: 'pointer' }}>{MODE_JA[p.mode]}</button>
   );
+  const bv: BtnVariant = p.btn ?? 1;
+  const reset: React.CSSProperties = { border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' };
+  const [kbDown, setKbDown] = useState(false);
   const kbBtn = (
-    <button data-kb aria-label="キーボード" onClick={() => p.setKb(!p.kb)} style={{ position: 'absolute', right: 16, bottom: 14 + m.mic / 2 - MIN_HIT / 2, width: MIN_HIT, height: MIN_HIT, borderRadius: '50%', border: `2px solid ${CREAM}88`, background: '#1d1633cc', cursor: 'pointer', padding: 0, display: 'grid', placeItems: 'center', zIndex: 6 }}>
-      <svg width="28" height="28" viewBox="0 0 28 28"><rect x="2" y="7" width="24" height="15" rx="3" fill="none" stroke={CREAM} strokeWidth="2" />{[6, 10.5, 15, 19.5].map((x) => <rect key={x} x={x} y="10.5" width="2.4" height="2.4" fill={CREAM} />)}{[8.5, 13, 17.5].map((x) => <rect key={x} x={x} y="14.5" width="2.4" height="2.4" fill={CREAM} />)}<rect x="9" y="18" width="10" height="2" fill={CREAM} /></svg>
+    <button data-kb aria-label="キーボード" onClick={() => p.setKb(!p.kb)} onPointerDown={() => setKbDown(true)} onPointerUp={() => setKbDown(false)} onPointerLeave={() => setKbDown(false)} onPointerCancel={() => setKbDown(false)} style={{ ...reset, position: 'absolute', right: 16, bottom: 14 + m.mic / 2 - 32, width: 64, height: 64, zIndex: 6 }}>
+      <BtnArt variant={bv} kind="kb" size={64} glyph={kbGlyph} state={kbDown ? 'pressed' : 'idle'} calm={p.calm} />
     </button>
   );
+  const micState: BtnState = p.micBlocked ? 'disabled' : pressing ? 'listening' : micHeld ? 'pressed' : 'idle';
+  const micSize = m.mic + 8;
   const micBtn = (
-    <button data-mic data-holding={pressing ? 1 : 0} aria-label="はなす" onPointerDown={micDown} onPointerMove={micMove} onPointerUp={micUp} onPointerCancel={micCancel} onContextMenu={(e) => e.preventDefault()} style={{ position: 'absolute', left: micCx - m.mic / 2, bottom: 14, width: m.mic, height: m.mic, borderRadius: '50%', border: 'none', background: pressing ? (cancelArmed ? '#7b2f3a' : '#e8573d') : CREAM, cursor: 'pointer', padding: 0, display: 'grid', placeItems: 'center', touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', zIndex: 5, outline: pressing ? `5px solid ${CREAM}` : `4px solid ${NIGHT}`, outlineOffset: pressing ? 3 : 0, opacity: p.micBlocked ? 0.55 : 1, transition: 'background 120ms' }}>
-      <svg width={m.mic * 0.42} height={m.mic * 0.42} viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill={pressing ? '#fff' : NIGHT} /><path d="M5 11 C5 16 8 18.5 12 18.5 C16 18.5 19 16 19 11" fill="none" stroke={pressing ? '#fff' : NIGHT} strokeWidth="2" strokeLinecap="round" /><path d="M12 18.5 L12 22 M8.5 22 L15.5 22" stroke={pressing ? '#fff' : NIGHT} strokeWidth="2" strokeLinecap="round" /></svg>
-      {p.micBlocked && <svg style={{ position: 'absolute' }} width={m.mic * 0.8} height={m.mic * 0.8} viewBox="0 0 24 24"><path d="M3 3 L21 21" stroke="#e8573d" strokeWidth="2.5" strokeLinecap="round" /></svg>}
+    <button data-mic data-holding={pressing ? 1 : 0} data-latched={latched ? 1 : 0} data-listening={pressing ? 1 : 0} aria-label={latched ? 'おくる' : 'はなす'} onPointerDown={micDown} onPointerMove={micMove} onPointerUp={micUp} onPointerCancel={micCancel} onContextMenu={(e) => e.preventDefault()} style={{ ...reset, position: 'absolute', left: micCx - micSize / 2, bottom: 14 - 4, width: micSize, height: micSize, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', zIndex: 5 }}>
+      <BtnArt variant={bv} kind="mic" size={micSize} glyph={micGlyph(latched)} state={micState} calm={p.calm} />
+      {p.micBlocked && <svg style={{ position: 'absolute', left: micSize * 0.1, top: micSize * 0.1 }} width={micSize * 0.8} height={micSize * 0.8} viewBox="0 0 24 24"><path d="M3.2 3.4 C9 9.4 15 15.6 20.8 20.6" stroke={PAINT} strokeWidth="2.6" strokeLinecap="round" fill="none" /></svg>}
     </button>
   );
+  const cancelBtn = latched ? (
+    <button data-mic-cancel aria-label="とりけし" onClick={cancelTake} style={{ ...reset, position: 'absolute', left: micCx - micSize / 2 - 12 - 60, bottom: 14 + (m.mic - 60) / 2, width: 60, height: 60, zIndex: 6 }}>
+      <BtnArt variant={bv} kind="cancel" size={60} glyph={crossGlyph} label="とりけし" calm={p.calm} />
+    </button>
+  ) : null;
 
   return (
     <div data-composer={p.layout} data-kb={p.kb ? 1 : 0} data-talking={p.talking ? 1 : 0} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', fontFamily: FONT, color: CREAM, zIndex: 7 }}>
       <style>{CSS}</style>
-      <div style={{ pointerEvents: 'auto' }}>
+      <div data-mcc-ui style={{ pointerEvents: 'none', position: 'absolute', inset: 0, transform: p.kb ? undefined : 'translateY(calc(-1 * env(safe-area-inset-bottom, 0px)))' }}>
         {p.kb ? (
           <>
             {p.mode !== 'plain' && stripEl}
@@ -333,15 +379,17 @@ export function Composer(p: ComposerProps) {
               </div>
             )}
             {p.talking && arcMode && (
-              <div style={{ position: 'absolute', left: micCx - 120, bottom: 14 + m.mic + 8 + m.arcH + 8 }}><CancelCloud w={240} armed={cancelArmed} /></div>
+              <div data-cancel-cloud onClick={latched ? cancelTake : undefined} style={{ position: 'absolute', left: micCx - 120, bottom: 14 + m.mic + 8 + m.arcH + 8, cursor: latched ? 'pointer' : undefined }}><CancelCloud w={240} armed={cancelArmed} /></div>
             )}
             {modeBtn}
+            {cancelBtn}
+            {p.leftTools}
             {micBtn}
             {kbBtn}
           </>
         )}
       </div>
-      {p.hint && !p.kb && !p.talking && <div data-hint style={{ position: 'absolute', left: 0, right: 0, bottom: m.bottom + 6, textAlign: 'center', fontSize: 14, pointerEvents: 'none' }}><span style={{ background: '#1d1633dd', border: `2px solid ${CREAM}55`, borderRadius: 999, padding: '4px 14px' }}>ながおしで はなす ・ よこにずらして ひょうじょうを えらぶ</span></div>}
+      {p.hint && !p.kb && !p.talking && <div data-hint style={{ position: 'absolute', left: 0, right: 0, bottom: m.bottom + 6, textAlign: 'center', fontSize: 14, pointerEvents: 'none' }}><span style={{ background: '#1d1633dd', border: `2px solid ${CREAM}55`, borderRadius: 999, padding: '4px 14px' }}>{micStyle === 'tap' ? 'マイクを タップで はなす' : micStyle === 'hold' ? 'ながおしで はなす' : 'マイクを タップ か ながおしで はなす'}</span></div>}
       {p.children}
     </div>
   );

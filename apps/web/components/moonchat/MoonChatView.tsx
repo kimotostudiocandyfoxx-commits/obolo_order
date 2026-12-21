@@ -14,6 +14,8 @@ import { CALM_LINE_S, LINE_GAP_S, charsPerLine, messageEnd, splitDisplayLines } 
 import { groundLayout, type FigAlign, type Feet } from '@/lib/moonchat/layout';
 import { followsNewest, isScrollMove, type Pt } from '@/lib/moonchat/scrollGesture';
 import { OWN_MAX, atNewest, displayOrder, newestScrollTop, type Order } from '@/lib/moonchat/timeline';
+import { parseMicStyle, MIC_STYLES, MIC_STYLE_JA, type MicStyle } from '@/lib/moonchat/micMode';
+import { parseBtn, type BtnVariant } from './ButtonArt';
 import { Composer, composerMetrics, type Layout, type StickerMode } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
@@ -58,6 +60,12 @@ export type MoonChatViewProps = {
   keyboard?: boolean;
   /** lab: 'fake' (a scripted recogniser, text in micScript), 'denied', 'unsupported'; omit = the browser's own */
   mic?: 'fake' | 'denied' | 'unsupported';
+  /** mic input style: hold | tap | both (default: the saved setting, else both) */
+  micStyle?: MicStyle;
+  /** painted button variant 1|2|3 (default: ?btn= in the URL, else 1) */
+  btn?: BtnVariant;
+  /** extra round buttons left of the mic */
+  leftTools?: React.ReactNode;
   micScript?: string;
   /** the friend's first line carries this meta (marks etc.) */
   firstMeta?: Record<string, unknown>;
@@ -130,6 +138,9 @@ export function MoonChatView(p: MoonChatViewProps) {
   }, []);
   const toggleVoice = () => { const on = !voiceOn; setVoiceOn(on); saveVoiceOn(on); vq.current?.setEnabled(on); if (on) vq.current?.unlock(); };
   const setTune = (t: VoiceOverrides) => { setTuneS(t); saveTune(t); vq.current?.setOverrides(t); };
+  const [micStyle, setMicStyleS] = useState<MicStyle>(() => p.micStyle ?? parseMicStyle(LS('obolo.moonchat.micmode')));
+  const setMicStyle = (v: MicStyle) => { setMicStyleS(v); LS('obolo.moonchat.micmode', v); };
+  const [btn, setBtn] = useState<BtnVariant>(() => p.btn ?? parseBtn(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('btn') : null));
   const [mode, setModeS] = useState<StickerMode>(() => { const v = LS('obolo.moonchat.sticker2'); return v === 'auto' || v === 'plain' ? v : 'manual'; });
   const setMode = (m: StickerMode) => { setModeS(m); LS('obolo.moonchat.sticker2', m); setPick(null); };
   const light = useMemo(() => lightMode(), []);
@@ -546,7 +557,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   };
   const onSel = (id: string, from: 'arc' | 'slide' | 'strip') => {
     setSel(id);
-    if (from === 'slide' && talking) {
+    if ((from === 'slide' || from === 'arc') && talking) {
       const lr = liveRef.current;
       const at = [...lr.text].length;
       if (at === 0) lr.base = id;
@@ -707,6 +718,10 @@ export function MoonChatView(p: MoonChatViewProps) {
         cancelling={false}
         onTalkStart={onTalkStart}
         onTalkEnd={onTalkEnd}
+        micStyle={micStyle}
+        btn={btn}
+        liveText={liveText}
+        leftTools={p.leftTools}
         micBlocked={micBlocked}
         onBlocked={() => { if (micBlocked) showNotice(micDead ? 'denied' : 'unsupported'); else { setHint(true); later(() => setHint(false), 3500); } }}
         hint={hint}
@@ -725,6 +740,8 @@ export function MoonChatView(p: MoonChatViewProps) {
           {FRIEND_IDS.map((id) => (
             <button key={id} data-pick={id} aria-label={NAMES[id]} onClick={() => setFriendId(id)} style={{ width: 28, height: 28, borderRadius: '50%', border: `2px solid ${id === friendId ? CREAM : 'transparent'}`, padding: 0, background: `#f3e4c2 url(/lab/chibi2d/${id}-t.webp) 50% 3%/210% auto no-repeat`, cursor: 'pointer' }} />
           ))}
+          <button data-mic-style={micStyle} onClick={() => setMicStyle(MIC_STYLES[(MIC_STYLES.indexOf(micStyle) + 1) % MIC_STYLES.length])} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>マイク：{MIC_STYLE_JA[micStyle]}</button>
+          {([1, 2, 3] as const).map((v) => <button key={v} data-btn-variant={v} onClick={() => { setBtn(v); try { const u = new URL(window.location.href); u.searchParams.set('btn', String(v)); window.history.replaceState(null, '', u); } catch { /* lab only */ } }} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: btn === v ? CREAM : 'transparent', color: btn === v ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>ボタン{v}</button>)}
           <button data-voice-toggle={voiceOn ? 'on' : 'off'} onClick={toggleVoice} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: voiceOn ? CREAM : 'transparent', color: voiceOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{voiceOn ? 'こえ：あり' : 'こえ：なし'}</button>
           {p.voiceLab && <button data-voice-sheet-open onClick={() => setVoiceSheet((v) => !v)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>こえの設定</button>}
           <button data-own-toggle={ownOn ? 'on' : 'off'} onClick={() => setOwnOn(!ownOn)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: ownOn ? CREAM : 'transparent', color: ownOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{ownOn ? 'じぶんの見え方：する' : 'じぶんの見え方：しない'}</button>

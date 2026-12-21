@@ -28,6 +28,7 @@ import { parseSky, skyBackground } from '@/lib/moonchat/sky';
  *   ?preview=1|0  じぶんの見え方: your figure plays the line you sent, as the friend sees it, then back (default on; own figure = e01 with the e01 pack)
  *   ?chrome=0 hide the lab buttons     ?light=1 light mode     ?sky=still|gradient (default still: the current plaza)
  */
+import { parseMicStyle } from '@/lib/moonchat/micMode';
 const MoonChatView = dynamic(() => import('@/components/moonchat/MoonChatView').then((m) => m.MoonChatView), { ssr: false });
 
 function Lab() {
@@ -53,6 +54,7 @@ function Lab() {
         composer={q.get('composer') === 'split' ? 'split' : 'arc'}
         keyboard={q.get('kb') === '1'}
         mic={q.get('mic') === 'fake' || q.get('mic') === 'denied' || q.get('mic') === 'unsupported' ? (q.get('mic') as 'fake' | 'denied' | 'unsupported') : undefined}
+        micStyle={q.get('micmode') ? parseMicStyle(q.get('micmode')) : undefined}
         micScript={q.get('mictext') ?? undefined}
         firstLine={two ? 'ありがとう。でも、驚いたよ。' : motion ? 'ほら、見て！' : q.get('say') ?? undefined}
         firstMeta={two ? { v: 1, mood: 'joy', slot: 'happy', marks: [{ at: 6, slot: 'surprised' }] } : motion ? { v: 1, mood: 'joy', slot: motion } : undefined}
