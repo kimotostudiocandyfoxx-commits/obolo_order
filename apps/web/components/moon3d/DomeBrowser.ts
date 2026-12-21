@@ -37,6 +37,8 @@ export type DomeBrowser = {
   group: THREE.Group;
   load: (renderer?: THREE.WebGLRenderer) => Promise<void>;
   setProgress: (p: number) => void;
+  /** the swipe-to-leave gesture's view of the rows (owner 12/21): on the LAST row the finger may pull up past it, on the FIRST row down past it; `busy` = a large view / edit mode / an opened bundle is up (no leaving then) */
+  edges: () => { atTop: boolean; atBottom: boolean; busy: boolean };
   tick: (t: number) => void;
   dispose: () => void;
   stats: { pictures: number; tris: number; draws: number };
@@ -746,6 +748,7 @@ export function createDomeBrowser(o: {
   if (typeof document !== 'undefined' && document.fonts?.load) void document.fonts.load(`700 40px ${LETTER_FONT}`, 'つくったもの').then(() => { labSlotF.fill(-1); dirty = true; }).catch(() => undefined);
   return {
     group, load, setProgress, tick, dispose, setView, down, move, up, key, focused, setEdit,
+    edges: () => { const f = Math.round(st.tf); return { atTop: f <= 0, atBottom: f >= st.n - 1, busy: open || edit || !!openB }; },
     setOpen: (b) => { open = b; if (b) { drag = null; window.clearTimeout(lpTimer); } },
     setMode: (m) => { copyMode = m; emitUi(); },
     undo: () => { if (undo && canUndo(undo, performance.now())) { lib = undo.lib; undo = null; rebuild(); } },

@@ -23,6 +23,7 @@ import { browserVoiceQueue, readTune, readVoiceOn, saveTune, saveVoiceOn, type V
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
 import { useArtBox } from './opaque';
 import { OwnPreview } from './OwnPreview';
+import { useSwipeLeave } from '@/components/moon3d/useSwipeLeave';
 import { PreviewMachine, bubbleGeom, planPreview, type PreviewPlan } from '@/lib/moonchat/preview';
 import { useKeyboardInset } from '@/lib/moonchat/keyboard';
 import { readWorkCard, workCardMeta, type CardItem } from '@/lib/moonchat/workCard';
@@ -159,6 +160,9 @@ export function MoonChatView(p: MoonChatViewProps) {
   const reduced = useMemo(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, []);
   const calm = light || reduced || effects === 'reduced';
   const box = useRef<HTMLDivElement>(null);
+  // a vertical swipe anywhere except the history / buttons / inputs goes back to the plaza (the back button's job); off while a take, a sheet, the keyboard or the own-line preview is up, and during the hand-over
+  const swipeOff = useRef(true);
+  useSwipeLeave(box, { enabled: () => !swipeOff.current, onLeave: () => p.onClose?.(), reduced: () => calmRef.current });
   const [size, setSize] = useState({ w: 1180, h: 820 });
   const [msgs, setMsgs] = useState<ChatMessage[]>([]);
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -625,6 +629,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const { compact, small, figH, figW, figLeft, text: T, base, floorY } = G;
   const figTop = floorY - figH * feetFrac;
   compactRef.current = compact;
+  swipeOff.current = !p.onClose || phase === 'approach' || phase === 'cutover' || talking || sheet || kb || voiceSheet || tray || !!pv || !!cardPv.it;
   // the big bubble (?bubble=1) has its own measure: lines are cut for ITS text width (up to the viewport minus 12 px margins on a phone)
   const bubbleMaxW = Math.round(compact ? size.w * 0.9 : size.w * 0.62);
   /** the bubble's body text: ~20 px phone, ~23 px iPad (rounded face, weight 700, line height 1.35 via [data-body]); the older list is smaller */

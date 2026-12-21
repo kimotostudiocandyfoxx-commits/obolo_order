@@ -14,6 +14,7 @@ import { BigBubble } from '@/components/moonchat/BigBubble';
 import { ThreadDrawer, ThreadRail } from '@/components/moonchat/ThreadRail';
 import { groupByDay, mockThreads, railReducer, type RailState, type Thread, type ThreadItem } from '@/lib/bati/threads';
 import { Composer } from '@/components/moonchat/Composer';
+import { useSwipeLeave } from '@/components/moon3d/useSwipeLeave';
 import { parseMicStyle } from '@/lib/moonchat/micMode';
 import { NOTE_UNAVAILABLE, noteForFault, pickMic, takeOutcome } from '@/lib/bati/micSel';
 import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailability, type RecognizerCtor } from '@/lib/moonchat/speech';
@@ -203,6 +204,10 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   const sp = useSearchParams();
   const q = useMemo(() => { if (!overlay) return sp; const u = new URLSearchParams(sp.toString()); u.set('layout', '5'); u.set('play', '0'); u.set('chrome', '0'); return u; }, [sp, overlay]);
   const layout = parseLayout(q.get('layout'));
+  const rootRef = useRef<HTMLDivElement>(null);
+  /** overlay: a vertical swipe anywhere except the message list / thread rail / buttons / inputs goes back to the plaza; off while a take, a sheet, the keyboard, the drawer or a preview is up */
+  const swipeOff = useRef(true);
+  useSwipeLeave(rootRef, { enabled: () => !swipeOff.current, onLeave: () => overlay?.onBack(), reduced: () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches });
   const autoplay = q.get('play') !== '0';
   const kbFake = Number(q.get('kb') ?? 0) || 0;
   const show = q.get('show');
@@ -409,6 +414,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   const portraitSky = innerH > W;
   const sky = skyBackground(parseSky(q.get('sky')), portraitSky);
 
+  swipeOff.current = !overlay || !!overlay.leaving || talking || sheet || stub || voiceSheet || kb || rail.drawer || !!prev.it;
   const shown: Item[] = talking ? [...items, { id: -1, kind: 'me', text: liveText, instant: true, live: true }] : items;
   const lastBati = (() => { for (let i = items.length - 1; i >= 0; i--) { const k = items[i].kind; if (k === 'bati' || k === 'price' || k === 'result') return i; } return -1; })();
   const hist = lastBati < 0 ? shown : shown.filter((_, i) => i !== lastBati);
@@ -536,7 +542,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   }
 
   return (
-    <div data-bati-talk data-layout={layout} data-kb={kb ? 1 : 0} data-reserve={reserve} style={{ position: 'fixed', left: 0, top: vp.top, width: '100%', height: vp.h, overflow: 'hidden', background: overlay ? 'transparent' : sky, backgroundSize: 'cover', backgroundPosition: 'center bottom', fontFamily: FONT, color: CREAM, touchAction: 'manipulation' }} onPointerDownCapture={() => vq.current?.unlock()}>
+    <div ref={rootRef} data-bati-talk data-layout={layout} data-kb={kb ? 1 : 0} data-reserve={reserve} style={{ position: 'fixed', left: 0, top: vp.top, width: '100%', height: vp.h, overflow: 'hidden', background: overlay ? 'transparent' : sky, backgroundSize: 'cover', backgroundPosition: 'center bottom', fontFamily: FONT, color: CREAM, touchAction: 'manipulation' }} onPointerDownCapture={() => vq.current?.unlock()}>
       <style>{TYPE_CSS + `
 @keyframes bt-idle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
 @keyframes bt-talk{0%,100%{transform:scale(1,1) translateY(0)}35%{transform:scale(1.035,.965) translateY(0)}70%{transform:scale(.98,1.03) translateY(-3px)}}
