@@ -10,13 +10,13 @@ describe('same picture as the dome', () => {
       const lib = mockCollection(n);
       expect(shelfRows(lib).map((r) => [r.id, r.title, r.kind, r.planet, r.items.map((i) => i.id)])).toEqual(viewOf(lib).map((r) => [r.id, r.title, r.kind, r.planet, r.items.map((i) => i.id)]));
     }
-    expect(shelfRows(mockCollection(5)).slice(0, 3).map((r) => r.title)).toEqual(['木星のえ', '水星のきょく', 'じぶんの作品']);
+    expect(shelfRows(mockCollection(5)).slice(0, 2).map((r) => r.title)).toEqual(['バティと つくった もの', 'わくせいで あつめた もの']); // the two fixed rows, bottom first
   });
   it('opening a bundle shows its members in that folder, like the dome', () => {
     const lib = mockCollection(5);
     const rows = shelfRows(lib, { folder: 'u-fav', bundle: 'b-sea' });
     expect(rows.find((r) => r.id === 'u-fav')!.items.map((i) => i.id)).toEqual(['a2', 'm4', 'a14', 'a22', 'm9']);
-    expect(rows.find((r) => r.id === 'jupiter-art')!.items.length).toBe(40);
+    expect(rows.find((r) => r.id === 'planet-collected')!.items.length).toBe(93);
   });
   it('label text and the ring recipe are deterministic and shared', () => {
     expect(labelText('  ねるまえ ')).toBe('ねるまえ'); expect(labelText('  ')).toBe('フォルダ');
@@ -29,7 +29,7 @@ describe('same picture as the dome', () => {
 
 describe('mode switching and selection', () => {
   const lib = mockCollection(5); const rows = shelfRows(lib);
-  const art = rows[0].items[0], song = rows[1].items[0], bundle = rows[3].items.find((i) => i.kind === 'bundle')!;
+  const art = rows[1].items[0], song = rows[1].items.find((i) => i.kind === 'song')!, bundle = rows[2].items.find((i) => i.kind === 'bundle')!;
   it('browse: art / song = preview, bundle = open; send: tap = select; edit: tap = menu; pending bundle wins', () => {
     expect(tapAction('browse', art)).toBe('preview'); expect(tapAction('browse', song)).toBe('preview'); expect(tapAction('browse', bundle)).toBe('openBundle');
     expect(tapAction('send', art)).toBe('select'); expect(tapAction('send', bundle)).toBe('select');
@@ -56,10 +56,10 @@ describe('mode switching and selection', () => {
 });
 
 describe('compact edit = the same operations as the dome', () => {
-  const lib = mockCollection(7);
+  const lib = mockCollection(6);
   it('menu actions: smart items can only be moved (copied out); user items can be removed, bundled; bundle members can be taken out', () => {
     const rows = shelfRows(lib); const fav = rows.find((r) => r.id === 'u-fav')!;
-    expect(menuActions(lib, rows[0], rows[0].items[0], false)).toEqual(['move']);
+    expect(menuActions(lib, rows[1], rows[1].items[0], false)).toEqual(['move']);
     const b = fav.items.find((i) => i.kind === 'bundle')!;
     expect(menuActions(lib, fav, b, false)).toEqual(['move', 'open', 'dissolve', 'bundleWith', 'remove']);
     expect(menuActions(lib, fav, fav.items.find((i) => i.kind === 'art')!, false)).toEqual(['move', 'bundleWith', 'remove']);
@@ -70,9 +70,9 @@ describe('compact edit = the same operations as the dome', () => {
     expect(moveTargets(lib, 'u-fav', 'move').map((f) => f.id)).toEqual(['u-sleep', 'u-3', 'u-4']);
   });
   it('copy from a smart folder into a user folder, then move, then bundle, then dissolve', () => {
-    let r = runEdit(lib, { t: 'place', from: 'jupiter-art', key: 'a30', to: 'u-4', mode: 'copy' }, 1);
+    let r = runEdit(lib, { t: 'place', from: 'planet-collected', key: 'a30', to: 'u-4', mode: 'copy' }, 1);
     expect(r.ok).toBe(true); expect(shelfRows(r.lib).find((x) => x.id === 'u-4')!.items[0].id).toBe('a30');
-    expect(shelfRows(r.lib)[0].items.some((i) => i.id === 'a30')).toBe(true);
+    expect(shelfRows(r.lib)[1].items.some((i) => i.id === 'a30')).toBe(true);
     r = runEdit(r.lib, { t: 'place', from: 'u-4', key: 'a30', to: 'u-3', mode: 'move' }, 2);
     expect(shelfRows(r.lib).find((x) => x.id === 'u-4')!.items.some((i) => i.id === 'a30')).toBe(false);
     r = runEdit(r.lib, { t: 'bundle', folder: 'u-3', a: 'a30', b: 'o1' }, 3);
@@ -80,7 +80,7 @@ describe('compact edit = the same operations as the dome', () => {
     expect(bd.members!.map((m) => m.id).sort()).toEqual(['a30', 'o1']);
     r = runEdit(r.lib, { t: 'dissolve', folder: 'u-3', bundle: bd.id }, 4);
     expect(shelfRows(r.lib).find((x) => x.id === 'u-3')!.items.some((i) => i.kind === 'bundle')).toBe(false);
-    expect(runEdit(lib, { t: 'place', from: 'u-fav', key: 'a5', to: 'jupiter-art', mode: 'copy' }, 1)).toMatchObject({ ok: false, reason: 'smart' });
+    expect(runEdit(lib, { t: 'place', from: 'u-fav', key: 'a5', to: 'planet-collected', mode: 'copy' }, 1)).toMatchObject({ ok: false, reason: 'smart' });
   });
 });
 
@@ -88,23 +88,23 @@ import { coverOf, deleteVersion, deleteVersionBundle, fmtBytes, keepOnly, meterT
 
 describe('version bundles and storage', () => {
   const lib = mockCollection(5, undefined, true);
-  const own = () => shelfRows(lib).find((r) => r.id === 'own-works')!;
+  const own = () => shelfRows(lib).find((r) => r.id === 'bati-made')!;
   it('each creation thread is ONE versions bundle in the own folder, newest first, with a V mark = latest number; the cover is the latest by default', () => {
     const bs = own().items.filter((i) => i.bundleKind === 'versions');
     expect(bs.map((b) => b.id).sort()).toEqual(['vb-t-cat', 'vb-t-sea', 'vb-t-song']);
     expect(bs.every((b) => b.vmark === 4 && b.members!.map((m) => m.version).join() === '4,3,2,1')).toBe(true);
     expect(collageOf(bs[0]).length).toBe(1); expect(collageOf(bs[0])[0].id).toBe(coverOf(lib, bs[0].id));
     expect(coverOf(lib, 'vb-t-cat')).toBe('t-cat-4');
-    expect(own().items.length).toBe(12 + 3); // 12 plain own works + 3 bundles, versions are not listed separately
+    expect(own().items.length).toBe(3); // only the 3 version bundles; the versions are not listed separately
   });
   it('opened, the members are V4..V1 with their own marks', () => {
-    const rows = shelfRows(lib, { folder: 'own-works', bundle: 'vb-t-cat' });
-    const r = rows.find((x) => x.id === 'own-works')!;
+    const rows = shelfRows(lib, { folder: 'bati-made', bundle: 'vb-t-cat' });
+    const r = rows.find((x) => x.id === 'bati-made')!;
     expect(r.items.map((i) => [i.version, i.vmark])).toEqual([[4, 4], [3, 3], [2, 2], [1, 1]]);
   });
   it('pin a cover; deleting the pinned cover falls back to the latest', () => {
     let r = pinCover(lib, 'vb-t-cat', 't-cat-2'); expect(coverOf(r.lib, 'vb-t-cat')).toBe('t-cat-2');
-    expect(shelfRows(r.lib).find((x) => x.id === 'own-works')!.items.find((i) => i.id === 'vb-t-cat')!.coverId).toBe('t-cat-2');
+    expect(shelfRows(r.lib).find((x) => x.id === 'bati-made')!.items.find((i) => i.id === 'vb-t-cat')!.coverId).toBe('t-cat-2');
     r = deleteVersion(r.lib, 't-cat-2'); expect(r.ok).toBe(true); expect(coverOf(r.lib, 'vb-t-cat')).toBe('t-cat-4'); expect(versionsOf(r.lib, 'vb-t-cat').length).toBe(3);
   });
   it('keep only one favourite: the rest are deleted for good (works, collected, folders) and the bundle becomes the single work', () => {
@@ -112,7 +112,7 @@ describe('version bundles and storage', () => {
     const r = keepOnly(lib, 'vb-t-cat', 't-cat-3'); expect(r.ok).toBe(true);
     expect(r.lib.works.filter((w) => w.threadId === 't-cat').map((w) => w.id)).toEqual(['t-cat-3']);
     expect(r.lib.collected.some((c) => c.workId === 't-cat-1')).toBe(false);
-    const o = shelfRows(r.lib).find((x) => x.id === 'own-works')!; expect(o.items.find((i) => i.id === 't-cat-3')!.kind).toBe('art'); expect(o.items.some((i) => i.id === 'vb-t-cat')).toBe(false);
+    const o = shelfRows(r.lib).find((x) => x.id === 'bati-made')!; expect(o.items.find((i) => i.id === 't-cat-3')!.kind).toBe('art'); expect(o.items.some((i) => i.id === 'vb-t-cat')).toBe(false);
     expect(keepOnly(lib, 'vb-t-cat', 'nope').ok).toBe(false);
   });
   it('delete a whole bundle; a plain bundle in a user folder loses deleted members and dissolves', () => {
@@ -132,11 +132,11 @@ import { confirmText, sizeLabel, sortBySize } from './shelfModel';
 import { planDeleteBundle, planDeleteVersion } from '@/lib/moon3d/collectionModel';
 describe('version bundle menu and confirm text', () => {
   const lib = mockCollection(5, undefined, true);
-  const rows = shelfRows(lib); const own = rows.find((r) => r.id === 'own-works')!;
+  const rows = shelfRows(lib); const own = rows.find((r) => r.id === 'bati-made')!;
   const vb = own.items.find((i) => i.bundleKind === 'versions')!;
   it('actions: a versions bundle opens / keep-pick / delete-all (in a smart folder too); its members: keep only, pin cover, delete', () => {
     expect(menuActions(lib, own, vb, false)).toEqual(['move', 'open', 'keepPick', 'deleteBundle']);
-    const m = shelfRows(lib, { folder: 'own-works', bundle: vb.id }).find((r) => r.id === 'own-works')!.items[0];
+    const m = shelfRows(lib, { folder: 'bati-made', bundle: vb.id }).find((r) => r.id === 'bati-made')!.items[0];
     expect(menuActions(lib, own, m, true)).toEqual(['move', 'keepOnly', 'pinCover', 'deleteVersion']);
   });
   it('confirm sentences name the count and the size', () => {
@@ -146,8 +146,42 @@ describe('version bundle menu and confirm text', () => {
   });
   it('size labels and the biggest-first sort (display only)', () => {
     expect(sizeLabel(vb)).toMatch(/MB|GB/);
-    const sorted = sortBySize(rows).find((r) => r.id === 'own-works')!.items.map((i) => i.bytes ?? 0);
+    const sorted = sortBySize(rows).find((r) => r.id === 'bati-made')!.items.map((i) => i.bytes ?? 0);
     expect(sorted).toEqual(sorted.slice().sort((a, b) => b - a));
     expect(sorted[0]).toBe(1070 * MB);
+  });
+});
+
+import { bottomUp, BATI_ROW, PLANET_ROW, createFolder, removeFromFolder, placeEntry, entriesOf } from '@/lib/moon3d/collectionModel';
+import { marksOf, planetChips, toggleChip, withChip } from './shelfModel';
+describe('bottom-up layout and the two fixed rows', () => {
+  const lib = mockCollection(5);
+  it('stored bottom first: Bati row, planet row, then user rows; the sheet / dome show them reversed (the bottom row last)', () => {
+    expect(lib.folders.map((f) => f.id)).toEqual([BATI_ROW, PLANET_ROW, 'u-fav', 'u-sleep', 'u-3']);
+    expect(bottomUp(shelfRows(lib)).map((r) => r.id)).toEqual(['u-3', 'u-sleep', 'u-fav', PLANET_ROW, BATI_ROW]);
+  });
+  it('the planet row has everything from planets, own or collected, newest first; the Bati row only thread works (a single-version thread is a plain item)', () => {
+    const rows = shelfRows(lib); const planet = rows.find((r) => r.id === PLANET_ROW)!;
+    expect(planet.items.some((i) => i.mine) && planet.items.some((i) => !i.mine)).toBe(true);
+    expect(planet.items.every((i) => !i.threadId && i.bundleKind !== 'versions')).toBe(true);
+    expect(planet.items.every((i) => !!i.planet)).toBe(true);
+  });
+  it('fixed rows cannot be renamed or deleted, but their items copy into user rows; removing a reference never deletes the work', () => {
+    const r = placeEntry(lib, { from: PLANET_ROW, key: 'a9', to: 'u-sleep', mode: 'copy', now: 1 });
+    expect(r.ok).toBe(true); const r2 = removeFromFolder(r.lib, 'u-sleep', 'a9');
+    expect(r2.lib.works.some((w) => w.id === 'a9')).toBe(true); expect(entriesOf(r2.lib, r2.lib.folders[1]).some((e) => e.t === 'item' && e.workId === 'a9')).toBe(true);
+    expect(removeFromFolder(lib, PLANET_ROW, 'a9')).toMatchObject({ ok: false, reason: 'smart' });
+  });
+  it('a new user row lands right above the fixed rows (the bottom side)', () => {
+    const r = createFolder(lib, 'ほし'); expect(r.lib.folders.map((f) => f.id).slice(0, 4)).toEqual([BATI_ROW, PLANET_ROW, r.id, 'u-fav']);
+  });
+  it('planet chips: the planets in the row, tap = filter, tap again = clear; marks = planet + mine', () => {
+    const planet = shelfRows(lib).find((r) => r.id === PLANET_ROW)!;
+    const chips = planetChips(planet); expect(chips).toEqual(expect.arrayContaining(['jupiter', 'mercury', 'mars']));
+    let c: string | null = null; c = toggleChip(c, 'mars'); expect(c).toBe('mars'); expect(toggleChip(c, 'mars')).toBeNull();
+    const f = withChip(shelfRows(lib), 'mars').find((r) => r.id === PLANET_ROW)!; expect(f.items.length).toBeGreaterThan(0); expect(f.items.every((i) => i.planet === 'mars')).toBe(true);
+    expect(withChip(shelfRows(lib), 'venus').find((r) => r.id === PLANET_ROW)!.items.length).toBe(planet.items.length); // a chip that is not in the row does nothing
+    const own = planet.items.find((i) => i.mine)!; expect(marksOf(own)).toEqual({ planet: own.planet, mine: true });
+    expect(marksOf(planet.items.find((i) => !i.mine)!).mine).toBe(false);
   });
 });

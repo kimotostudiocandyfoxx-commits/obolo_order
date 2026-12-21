@@ -13,13 +13,15 @@ Status: DECIDED, owner-approved 2026-12-21 ("おすすめどおり"; DECISIONS.m
 - だれかが あつめている さくひんを けす とき は「だれかが あつめています」と だけ しらせる(なんにん、は いわない)。
 - マナで ようりょうを はらえない ときも おなじ(かってに けさない、おしらせ、30にち、そのあと せいりを おねがい)。
 
+**Layout (owner-approved 2026-12-21):** Bluena starts at the BOTTOM and lists upward. Row 1 (bottom) = 「バティと つくった もの」: THESE version bundles, newest first from the left (a fixed automatic row, `rule.origin = 'bati'`); row 2 = 「わくせいで あつめた もの」 (everything from the planets); then free user rows going up. See COLLECT-FOLDERS.md section 0.
+
 ## 1. Concepts
 
 - A **creation thread** = one Bati making conversation (several re-makes). Every work it produces is reflected into Bluena automatically (collected as an own work) and becomes **version N** of that thread.
 - A thread with 2+ works is shown as ONE round **versions bundle** (kind `versions`): the stack mark plus a small hand-painted `V3` badge (the latest number). Opened, it is a row V(n)..V1, newest first, each round thumbnail with its own `Vk` mark. A thread with 1 work is a plain item.
 - Cover = the latest version by default; the user may pin any version as the cover (`pinCover`); if the pinned cover is deleted the cover falls back to the latest.
 - Order is fixed (newest first), no manual reorder, a versions bundle cannot be nested into another bundle and has no member cap (differs from the plain user bundle: max 24).
-- Versions bundles are DERIVED (like smart folders): grouped by `works.parent_thread_id` in the smart "own works" folder; they act on the works themselves (so the delete actions work in any folder, smart or user). Copying one into a user folder makes an ordinary plain bundle of references.
+- Versions bundles are DERIVED (like smart folders): grouped by `works.parent_thread_id` in the fixed row 「バティと つくった もの」; they act on the works themselves (so the delete actions work in any folder, smart or user). Copying one into a user folder makes an ordinary plain bundle of references.
 
 ## 2. Rules
 

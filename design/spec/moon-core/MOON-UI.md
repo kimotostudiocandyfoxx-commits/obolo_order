@@ -82,3 +82,5 @@ some pairs are not the same person (audit: `lib/moon3d/demoFriends.ts`, `/lab/id
 This is a demo artefact, not a design: **in production each user's 3D head, 2D chibi and sticker sets must be derived from the SAME face source record** (one identity id -> head model + chibi + sticker sets;
 a head version change regenerates all three). Before the paid 300-user test this must be verified with the real pipeline (generate for real test users, compare 3D head vs chibi vs stickers per person).
 Still open: the legal check for minors' faces. The `KIT_CHIBI` table and the demo hash disappear once the pipeline exists.
+
+**Bluena layout (owner, 2026-12-21):** the shelf opens at the BOTTOM and lists upward (like a chat): bottom row 「バティと つくった もの」 (version bundles), then 「わくせいで あつめた もの」, then the user's own rows going up; same in the seated dome browser and in the compact sheet (plaza, chats). See COLLECT-FOLDERS.md section 0.

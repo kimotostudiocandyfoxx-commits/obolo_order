@@ -73,3 +73,6 @@ export const isPhoneBox = (w: number, h: number) => Math.min(w, h) < 600;
 /** the share of the container's height the sheet may take: <= 55% on an iPad (either orientation), <= 70% on a phone */
 export const sheetFraction = (w: number, h: number) => (isPhoneBox(w, h) ? SHEET.maxPhone : SHEET.maxPad);
 export const thumbSize = (w: number, h: number) => (isPhoneBox(w, h) ? SHEET.thumbPhone : SHEET.thumbPad);
+
+/** the tiny marks on a thumbnail (reference units like BADGE): the planet disc on top, the 'mine' star at the bottom; both small, flat */
+export const MARKS = { planetAngle: -1.5708, mineAngle: 1.5708, r: 11, star: '#c9892f' } as const;

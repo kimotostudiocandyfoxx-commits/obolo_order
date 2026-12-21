@@ -1,6 +1,6 @@
 import {
   collageOf, viewOf, placeEntry, removeFromFolder, unbundle, dissolveBundle, makeBundle, keepOnly, deleteVersion, deleteVersionBundle, pinCover, fmtBytes, sizeOf,
-  type Plan,
+  type Plan, PLANET_ROW,
   type BrowseFolder, type BrowseItem, type CollectionSource, type Res,
 } from '@/lib/moon3d/collectionModel';
 import { toggleSelect, WORKCARD_MAX, type CardItem } from '@/lib/moonchat/workCard';
@@ -116,3 +116,12 @@ export function confirmText(c: Confirm): string {
 /** the tiny size text under an item in edit mode ('' when it has none) */
 export const sizeLabel = (b: BrowseItem): string => (b.bytes ? fmtBytes(b.bytes) : '');
 export { sizeOf };
+
+// ---- planet chips (the fixed 'from the planets' row): small round planet icons above the row; tap = filter, tap again = clear ----
+/** the planets present in a row, in order of first appearance (bundles and items without a planet are skipped) */
+export const planetChips = (row: BrowseFolder): string[] => { const out: string[] = []; for (const i of row.items) if (i.kind !== 'bundle' && i.planet && !out.includes(i.planet)) out.push(i.planet); return out; };
+export const toggleChip = (cur: string | null, p: string): string | null => (cur === p ? null : p);
+/** show only one planet's works in the planet row (display only); a chip that is no longer in the row clears itself */
+export const withChip = (rows: readonly BrowseFolder[], chip: string | null): BrowseFolder[] => rows.map((r) => (r.id === PLANET_ROW && chip && planetChips(r).includes(chip) ? { ...r, items: r.items.filter((i) => i.planet === chip) } : r));
+/** the tiny marks of an item: its planet (where it came from) and whether it is yours */
+export const marksOf = (b: BrowseItem): { planet?: string; mine: boolean } => (b.kind === 'bundle' ? { mine: false } : { planet: b.planet, mine: !!b.mine });

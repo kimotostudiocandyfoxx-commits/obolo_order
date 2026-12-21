@@ -1,12 +1,13 @@
 'use client';
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { mockCollection, collageOf, createFolder, renameFolder, deleteFolder, pushUndo, undoLeft, UNDO_MS, usageOf, meterText, planDeleteVersion, planKeepOnly, planDeleteBundle, GB, type BrowseFolder, type BrowseItem, type CollectionSource, type Undo } from '@/lib/moon3d/collectionModel';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { mockCollection, collageOf, createFolder, renameFolder, deleteFolder, pushUndo, undoLeft, UNDO_MS, usageOf, meterText, planDeleteVersion, planKeepOnly, planDeleteBundle, GB, bottomUp, PLANET_ROW, type BrowseFolder, type BrowseItem, type CollectionSource, type Undo } from '@/lib/moon3d/collectionModel';
 import type { CardItem } from '@/lib/moonchat/workCard';
 import {
-  BADGE, REF_R, SHELF_COLORS as C, SHELF_FONT, labelText, placeholderOf, planetBase, ringSeed, ringStrokes, sheetFraction, thumbSize, SHEET,
+  BADGE, MARKS, REF_R, SHELF_COLORS as C, SHELF_FONT, labelText, placeholderOf, planetBase, ringSeed, ringStrokes, sheetFraction, thumbSize, SHEET,
 } from '@/lib/bluena/shelfStyle';
 import {
+  planetChips, toggleChip, withChip, marksOf,
   countLabel, menuActions, sortBySize, confirmText, sizeLabel, moveTargets, pruneSelection, reasonText, runEdit, selectedCards, shelfRows, showsOpenChip, tapAction, toggle, SHELF_MAX,
   type EditOp, type MenuAction, type Confirm, type ShelfMode, type ShelfOpen,
 } from '@/lib/bluena/shelfModel';
@@ -81,6 +82,13 @@ export const ShelfThumb = memo(function ShelfThumb({ item, size, selected, editi
             <path d="M-4 -2H4M-4 3H4" stroke={C.badgeInk} strokeWidth="2.4" strokeLinecap="round" />
           </g>
         )}
+        {(() => {
+          const mk = marksOf(item);
+          return (<>
+            {mk.planet && !selected && <g transform={`translate(${Math.cos(MARKS.planetAngle) * (REF_R + 1)} ${Math.sin(MARKS.planetAngle) * (REF_R + 1)})`} data-planet-mark={mk.planet}><circle r={MARKS.r} fill={planetBase(mk.planet)} stroke={C.iconLine} strokeWidth="2" /><path d={`M${-MARKS.r} 0Q0 ${MARKS.r * 0.5} ${MARKS.r} 0`} stroke="rgba(110,80,60,.35)" strokeWidth="2" fill="none" /></g>}
+            {mk.mine && <g transform={`translate(${Math.cos(MARKS.mineAngle) * (REF_R + 1)} ${Math.sin(MARKS.mineAngle) * (REF_R + 1)})`} data-mine-mark><circle r={MARKS.r} fill={C.cream} stroke={C.badgeLine} strokeWidth="2" /><path d={Array.from({ length: 10 }, (_, i) => { const a = -1.5708 + i * 0.6283, rr = i % 2 ? MARKS.r * 0.3 : MARKS.r * 0.68; return `${i ? 'L' : 'M'}${(Math.cos(a) * rr).toFixed(2)} ${(Math.sin(a) * rr).toFixed(2)}`; }).join('') + 'Z'} fill={MARKS.star} /></g>}
+          </>);
+        })()}
         {item.vmark !== undefined && (
           <g transform={`translate(${Math.cos(2.34) * (REF_R + 4)} ${Math.sin(2.34) * (REF_R + 4)})`} data-vmark={item.vmark}>
             <rect x="-21" y="-13" width="42" height="26" rx="10" fill={C.cream} stroke={C.badgeLine} strokeWidth="1.6" transform="rotate(-4)" />
@@ -151,8 +159,19 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
   const [box, setBox] = useState({ w: 1180, h: 820 });
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const baseRows = useMemo(() => shelfRows(lib, openB), [lib, openB]);
+  const [chip, setChip] = useState<string | null>(null);
+  const baseRows = useMemo(() => withChip(shelfRows(lib, openB), chip), [lib, openB, chip]);
   const rows = useMemo(() => (edit && bySize ? sortBySize(baseRows) : baseRows), [baseRows, edit, bySize]);
+  // bottom-up (owner 2026-12-21): the data is stored bottom first, the sheet shows it reversed and starts scrolled to the BOTTOM (like a chat); a row change keeps the distance from the bottom
+  const shown = useMemo(() => bottomUp(rows), [rows]);
+  const fromBottom = useRef(0), prevOpen = useRef(false);
+  const onRowsScroll = () => { const e = scroller.current; if (e) fromBottom.current = e.scrollHeight - e.scrollTop - e.clientHeight; };
+  useLayoutEffect(() => {
+    const e = scroller.current; if (!e) return;
+    if (open && !prevOpen.current) fromBottom.current = 0;
+    prevOpen.current = open;
+    e.scrollTop = Math.max(0, e.scrollHeight - e.clientHeight - fromBottom.current);
+  }, [shown, edit, open, box.h]);
 
   // the size of what we sit in (the window when fixed, the chat view when absolute)
   useEffect(() => {
@@ -248,9 +267,15 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
             </div>
           )}
 
-          <div ref={scroller} data-sheet-rows style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '0 0 10px', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}>
-            {rows.map((r) => (
+          <div ref={scroller} data-sheet-rows onScroll={onRowsScroll} style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '0 0 10px', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}>
+            {shown.map((r, ri) => (
               <div key={r.id} data-shelf-row={r.id} data-kind={r.kind} style={{ padding: '6px 0 2px' }}>
+                {edit && !openB && r.kind === 'smart' && shown[ri - 1]?.kind !== 'smart' && (
+                  <div style={{ padding: '2px 16px 10px', display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <button data-new-folder aria-label="あたらしいフォルダ" onClick={addFolder} style={roundBtn(52, { border: `3px dashed ${INK}77` })}><svg width="24" height="24" viewBox="0 0 26 26"><path d="M13 4V22M4 13H22" stroke={INK} strokeWidth="4" strokeLinecap="round" /></svg></button>
+                    <span style={{ fontSize: 13, opacity: 0.8 }}>あたらしいフォルダ</span>
+                  </div>
+                )}
                 <div style={{ padding: '0 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <button data-folder-label={r.id} disabled={!(edit && r.kind === 'user')} onClick={() => setRename({ id: r.id, title: r.title })} style={pill({ minHeight: 34, padding: '0 14px 0 8px', cursor: edit && r.kind === 'user' ? 'pointer' : 'default', fontSize: 13 })}>
                     <PlanetDot planet={r.planet} size={22} /><span>{labelText(r.title)}</span>
@@ -258,6 +283,12 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
                   {edit && r.kind === 'user' && !r.items.length && !openB && <button data-delete-folder onClick={() => doEdit0(() => deleteFolder(lib, r.id), lib, commitLib, setToast)} style={pill({ minHeight: 30, fontSize: 12, padding: '0 10px' })}>このフォルダをけす</button>}
                   <span style={{ fontSize: 12, opacity: 0.55, marginLeft: 'auto' }}>{r.items.length}</span>
                 </div>
+                {r.id === PLANET_ROW && (() => { const all = planetChips(baseRowsAll(lib, openB)); return all.length > 1 ? (
+                  <div data-planet-chips style={{ display: 'flex', gap: 6, padding: '6px 16px 0', alignItems: 'center' }}>
+                    {all.map((p) => <button key={p} data-chip={p} aria-pressed={chip === p} aria-label={p} onClick={() => setChip((c) => toggleChip(c, p))} style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: chip === p ? `${CREAM}38` : 'transparent', padding: 0, display: 'grid', placeItems: 'center', cursor: 'pointer', outline: chip === p ? `2px solid ${GOLD}` : 'none' }}><PlanetDot planet={p} size={26} /></button>)}
+                    <span style={{ fontSize: 11, opacity: 0.6 }}>タップで しぼる</span>
+                  </div>
+                ) : null; })()}
                 <div data-shelf-strip style={{ display: 'flex', gap: SHEET.gap, overflowX: 'auto', padding: '8px 16px 6px', scrollbarWidth: 'none', overscrollBehaviorX: 'contain', touchAction: 'pan-x pan-y' }}>
                   {r.items.length === 0 && <span aria-hidden style={{ width: size, height: size, flex: 'none', borderRadius: '50%', border: `4px dashed ${C.emptyRing}`, boxSizing: 'border-box', display: 'grid', placeItems: 'center' }}><svg width="40%" height="40%" viewBox="0 0 20 20"><path d="M10 3V17M3 10H17" stroke={C.emptyRing} strokeWidth="3" strokeLinecap="round" /></svg></span>}
                   {r.items.map((b) => {
@@ -275,12 +306,6 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
                 </div>
               </div>
             ))}
-            {edit && !openB && (
-              <div style={{ padding: '8px 16px 4px', display: 'flex', alignItems: 'center', gap: 10 }}>
-                <button data-new-folder aria-label="あたらしいフォルダ" onClick={addFolder} style={roundBtn(52, { border: `3px dashed ${INK}77` })}><svg width="24" height="24" viewBox="0 0 26 26"><path d="M13 4V22M4 13H22" stroke={INK} strokeWidth="4" strokeLinecap="round" /></svg></button>
-                <span style={{ fontSize: 13, opacity: 0.8 }}>あたらしいフォルダ</span>
-              </div>
-            )}
           </div>
 
           {(mode === 'send' || undo) && (
@@ -377,3 +402,6 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
 function doEdit0(f: () => { lib: CollectionSource; ok: boolean; reason?: string }, lib: CollectionSource, commit: (n: CollectionSource, p: CollectionSource) => void, toast: (s: string) => void) {
   const r = f(); if (r.ok) commit(r.lib, lib); else toast(reasonText(r.reason));
 }
+
+/** the planets of the fixed planet row before any chip filter (so the chips stay while one is on) */
+const baseRowsAll = (lib: CollectionSource, open: ShelfOpen) => shelfRows(lib, open).find((r) => r.id === PLANET_ROW) ?? { id: '', kind: 'smart' as const, title: '', planet: '', items: [] };
