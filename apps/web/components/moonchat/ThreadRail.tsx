@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties } from 'react';
 import { threadTitle, type DayGroup, type Thread } from '@/lib/bati/threads';
 import { batiLook } from '@/lib/bati/looks';
+import { SHOW_THREAD_SEARCH } from '@/lib/bati/talkLab';
 import { FONT } from './TypeLine';
 
 /**
@@ -74,7 +75,7 @@ export function ThreadDrawer({ open, groups, current, onSelect, onNew, onClose }
           <b style={{ fontSize: 18, flex: 1 }}>バティと はなした こと</b>
           <NewButton onClick={onNew} size={44} />
         </div>
-        <div style={{ flex: 'none', margin: '0 14px 6px', padding: '8px 14px', borderRadius: 999, border: `2px dashed ${CREAM}55`, fontSize: 13, opacity: 0.7 }}>さがす（あとで）</div>
+        {SHOW_THREAD_SEARCH && <div style={{ flex: 'none', margin: '0 14px 6px', padding: '8px 14px', borderRadius: 999, border: `2px dashed ${CREAM}55`, fontSize: 13, opacity: 0.7 }}>さがす（あとで）</div>}
         <div data-drawer-list style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '0 8px 16px', overscrollBehavior: 'contain' }}>
           {groups.map((g) => (
             <div key={g.key}>

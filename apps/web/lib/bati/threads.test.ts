@@ -28,6 +28,13 @@ describe('switching', () => {
     const n = railReducer(base(), { t: 'new', id: 'n1', at: NOW });
     expect(n.threads[0].id).toBe('n1'); expect(n.current).toBe('n1'); expect(n.wipe).toBe(1);
   });
+  it('new conversations get distinct titles', () => {
+    let s = base();
+    for (let i = 0; i < 3; i++) s = railReducer(s, { t: 'new', id: `n${i}`, at: NOW + i });
+    const titles = s.threads.map((t) => t.title);
+    expect(new Set(titles).size).toBe(titles.length);
+    expect(titles.slice(0, 3)).toEqual(['おはなし 3', 'おはなし 2', 'おはなし 1']);
+  });
   it('drawer toggles', () => { expect(railReducer({ ...base(), drawer: false }, { t: 'drawer', open: true }).drawer).toBe(true); });
 });
 describe('bubble geometry', () => {

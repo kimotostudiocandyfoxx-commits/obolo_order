@@ -47,7 +47,9 @@ export function railReducer(s: RailState, a: RailAction): RailState {
     if (a.id === s.current) return s.drawer ? { ...s, drawer: false } : s;
     return { ...s, current: a.id, drawer: false, wipe: s.wipe + 1, threads: s.threads.map((x) => (x.id === a.id ? { ...x, unread: false } : x)) };
   }
-  const t: Thread = { id: a.id, title: a.title ?? 'あたらしいおはなし', at: a.at, thumb: null, unread: false, items: [] };
+  // a new conversation gets a distinct working title (auto-titles from the first exchange come later): おはなし 1, おはなし 2 ...
+  const n = s.threads.filter((x) => /^おはなし \d+$/.test(x.title)).length + 1;
+  const t: Thread = { id: a.id, title: a.title ?? `おはなし ${n}`, at: a.at, thumb: null, unread: false, items: [] };
   return { ...s, current: a.id, drawer: false, wipe: s.wipe + 1, threads: [t, ...s.threads] };
 }
 /** the title shown for a thread: its own, else the first line of the conversation */
