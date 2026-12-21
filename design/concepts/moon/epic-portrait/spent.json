@@ -1,0 +1,41 @@
+{
+ "yen": 49.25,
+ "costs": [
+  {
+   "pic": "MOON_1",
+   "yen": 8.23,
+   "size": "1024x1536",
+   "bytes": 146462
+  },
+  {
+   "pic": "MOON_2",
+   "yen": 8.2,
+   "size": "1024x1536",
+   "bytes": 177332
+  },
+  {
+   "pic": "JUPITER_1",
+   "yen": 8.21,
+   "size": "1024x1536",
+   "bytes": 130478
+  },
+  {
+   "pic": "JUPITER_2",
+   "yen": 8.2,
+   "size": "1024x1536",
+   "bytes": 126654
+  },
+  {
+   "pic": "MERCURY_1",
+   "yen": 8.2,
+   "size": "1024x1536",
+   "bytes": 158364
+  },
+  {
+   "pic": "MERCURY_2",
+   "yen": 8.2,
+   "size": "1024x1536",
+   "bytes": 167258
+  }
+ ]
+}
