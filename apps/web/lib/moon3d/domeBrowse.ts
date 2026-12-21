@@ -57,6 +57,8 @@ export function rowPose(e: number, rowEl: number = BROWSE.rowEl, step: number = 
 }
 /** responsive scale: a narrow (phone portrait) view gets smaller thumbnails so three still fit across (hfov in degrees) */
 export const viewScale = (hfovDeg: number) => Math.min(1, Math.max(0.5, hfovDeg / 66));
+/** the focused row's elevation: a tall (phone portrait) view lowers it a little, so the row above keeps its whole label on the screen and the gap to the planet title shrinks (the vertical fov is the same, so a tall view has the room) */
+export const rowElFor = (w: number, h: number): number => (w < h * 0.8 ? BROWSE.rowEl - 4.5 : BROWSE.rowEl);
 /** the row spacing shrinks a little with the thumbnails so the label tabs still fit between rows */
 export const rowStepFor = (scale: number) => BROWSE.rowStep * (0.7 + 0.3 * scale);
 

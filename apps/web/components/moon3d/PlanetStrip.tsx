@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { PLANET_SLOTS, LOCKED_TOAST, settle, planetSlot } from '@/lib/bluena/planetView';
-import { PL, TYPES, entranceDelay, type TypeSet } from '@/lib/bluena/planetariumTheme';
+import { PL, TYPES, type TypeSet } from '@/lib/bluena/planetariumTheme';
+import { CINEMA, CINEMA_CSS, entranceDelay, entranceMs } from '@/lib/bluena/cinema';
 
 /**
  * The planet strip of the seated dome (owner 2026-12-21): eight painted planet discs at the bottom, swipeable with snap; the one in the centre (a gold-hairline selector ring) is the chosen view.
@@ -31,7 +32,7 @@ export function PlanetDisc({ id, size, locked }: { id: string; size: number; loc
   );
 }
 
-export function PlanetStrip({ value, onChange, reduced = false, type = TYPES[1] }: { value: string; onChange: (id: string) => void; reduced?: boolean; type?: TypeSet }) {
+export function PlanetStrip({ value, onChange, reduced = false, leaving = false, type = TYPES[1] }: { value: string; onChange: (id: string) => void; reduced?: boolean; leaving?: boolean; type?: TypeSet }) {
   const sc = useRef<HTMLDivElement>(null), tm = useRef<number | null>(null), progScroll = useRef(false);
   const [pos, setPos] = useState(() => Math.max(0, PLANET_SLOTS.findIndex((p) => p.id === value)));
   const [toast, setToast] = useState('');
@@ -52,11 +53,11 @@ export function PlanetStrip({ value, onChange, reduced = false, type = TYPES[1] 
     tm.current = window.setTimeout(() => { if (!progScroll.current) evaluate(); }, 140);
   };
   return (
-    <div data-planet-strip style={{ position: 'absolute', left: '50%', bottom: 12, transform: 'translateX(-50%)', width: 'min(330px, calc(100% - 150px))', height: 78, zIndex: 19, fontFamily: type.body, animation: reduced ? undefined : `plRise 600ms ${PL.ease} ${entranceDelay('strip', false)}ms both` }}>
+    <div data-planet-strip style={{ position: 'absolute', left: '50%', bottom: 12, transform: 'translateX(-50%)', width: 'min(330px, calc(100% - 150px))', height: 78, zIndex: 19, fontFamily: type.body, pointerEvents: leaving ? 'none' : undefined, '--rise': `${CINEMA.risePx.strip}px`, animation: leaving ? `clOut ${reduced ? 200 : 380}ms ease-in both` : `${reduced ? 'clFade' : 'clIn'} ${entranceMs(reduced)}ms ${PL.ease} ${entranceDelay('strip', reduced)}ms both` } as CSSProperties}>
       <i aria-hidden style={{ position: 'absolute', left: 6, right: 6, top: 0, height: 1, background: `linear-gradient(90deg,transparent,${PL.champagne}aa,transparent)` }} />
       <i aria-hidden style={{ position: 'absolute', left: 6, right: 6, bottom: 0, height: 1, background: `linear-gradient(90deg,transparent,${PL.champagne}55,transparent)` }} />
-      <style>{'@keyframes plRise{from{opacity:0}to{opacity:1}}'}</style>
-      <div ref={sc} onScroll={onScroll} style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden', display: 'flex', gap: GAP, alignItems: 'center', paddingInline: `calc(50% - ${ITEM / 2}px)`, scrollSnapType: 'x mandatory', scrollbarWidth: 'none', overscrollBehaviorX: 'contain', touchAction: 'pan-x', WebkitOverflowScrolling: 'touch' }}>
+      <style>{CINEMA_CSS + '@keyframes plRise{from{opacity:0}to{opacity:1}}'}</style>
+      <div ref={sc} onScroll={onScroll} style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden', display: 'flex', gap: GAP, alignItems: 'center', paddingInline: `calc(50% - ${ITEM / 2}px)`, scrollSnapType: 'x mandatory', maskImage: 'linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent)', scrollbarWidth: 'none', overscrollBehaviorX: 'contain', touchAction: 'pan-x', WebkitOverflowScrolling: 'touch' }}>
         {PLANET_SLOTS.map((p, i) => {
           const d = Math.abs(i - pos), sz = Math.round(ITEM * (0.72 + 0.28 * Math.max(0, 1 - d)));
           return (
@@ -69,7 +70,7 @@ export function PlanetStrip({ value, onChange, reduced = false, type = TYPES[1] 
       <svg aria-hidden viewBox="-40 -40 80 80" style={{ position: 'absolute', left: '50%', top: '50%', width: ITEM + 16, height: ITEM + 16, transform: 'translate(-50%,-50%)', pointerEvents: 'none' }}>
         <circle r="37" fill="none" stroke={PL.champagne} strokeWidth="0.9" />
       </svg>
-      {toast && <div data-planet-toast role="status" style={{ position: 'absolute', left: '50%', bottom: 118, transform: 'translateX(-50%)', color: PL.ivory, fontFamily: type.ja, fontWeight: type.jaWeight, fontSize: 13, letterSpacing: '0.3em', paddingLeft: '0.3em', padding: '9px 18px', background: 'rgba(8,8,24,0.82)', borderTop: `1px solid ${PL.champagne}`, borderBottom: `1px solid ${PL.champagne}`, whiteSpace: 'nowrap', animation: `plRise ${PL.ms}ms ${PL.ease} both` }}>{toast}</div>}
+      {toast && <div data-planet-toast role="status" style={{ position: 'absolute', left: '50%', bottom: 190, transform: 'translateX(-50%)', color: PL.ivory, fontFamily: type.ja, fontWeight: type.jaWeight, fontSize: 13, letterSpacing: '0.3em', paddingLeft: '0.3em', padding: '9px 18px', background: 'rgba(8,8,24,0.82)', borderTop: `1px solid ${PL.champagne}`, borderBottom: `1px solid ${PL.champagne}`, whiteSpace: 'nowrap', animation: `plRise ${PL.ms}ms ${PL.ease} both` }}>{toast}</div>}
     </div>
   );
 }

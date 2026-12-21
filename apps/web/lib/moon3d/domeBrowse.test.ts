@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BROWSE, bottomUp, cellOf, focusFolder, focusIndex, fromCoreFolders, itemPose, mockCollection, viewOf, newState, rowPose, rowsOf, rubber, snapFolder, snapItem,
+  BROWSE, rowElFor, bottomUp, cellOf, focusFolder, focusIndex, fromCoreFolders, itemPose, mockCollection, viewOf, newState, rowPose, rowsOf, rubber, snapFolder, snapItem,
   stepFolder, stepItem, tapItem, tickState, viewScale, windowOf,
 } from './domeBrowse';
 
@@ -112,5 +112,8 @@ describe('focus state', () => {
     expect(tapItem(s, 0, 2)).toBe('moved'); expect(s.tx[0]).toBe(2);
     expect(tapItem(s, 1, 0)).toBe('moved'); expect(s.tf).toBe(1);
     expect(tapItem(s, 9, 0)).toBe('none'); expect(tapItem(s, 0, 99)).toBe('none');
+  });
+  it('a tall (phone portrait) view lowers the focused row; wide views keep it', () => {
+    expect(rowElFor(390, 844)).toBeLessThan(BROWSE.rowEl); expect(rowElFor(1180, 820)).toBe(BROWSE.rowEl); expect(rowElFor(820, 1180)).toBeLessThan(BROWSE.rowEl);
   });
 });

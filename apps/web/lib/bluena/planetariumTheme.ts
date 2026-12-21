@@ -52,6 +52,3 @@ export function loadDomeFonts(t: TypeSet, done?: () => void): void {
   if (!done || !document.fonts?.load) return;
   void Promise.all([document.fonts.load(`${t.titleWeight} 20px ${t.title}`, 'MADE COLLECTED'), document.fonts.load(`${t.jaWeight} 14px ${t.ja}`, '作ったもの')]).then(done).catch(() => undefined);
 }
-/** the entrance of the seated space ('house lights down'): the delay (ms) of each part, title first, then the strip, then the rows, 60 ms apart; reduced effects = none */
-export const ENTRANCE = { scrimMs: 800, parts: ['title', 'strip', 'rows'] as const, stagger: 60, base: 500 };
-export const entranceDelay = (part: (typeof ENTRANCE.parts)[number], reduced: boolean): number => (reduced ? 0 : ENTRANCE.base + ENTRANCE.parts.indexOf(part) * ENTRANCE.stagger);

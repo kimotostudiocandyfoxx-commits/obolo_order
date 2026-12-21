@@ -3,13 +3,14 @@ import { DOME, DEG, type V3 } from '@/lib/moon3d/params';
 import {
   BROWSE, canUndo, cellOf, collageOf, createFolder, deleteFolder, focusFolder, focusIndex, itemPose, newState, placeEntry, pushUndo, pxPerFolder, pxPerItem, removeFromFolder,
   entriesOf, bottomUp, renameFolder, rowPose, rowStepFor, rowsOf, rubber, snapFolder, snapItem, stepFolder, stepItem, tapItem, tickState, undoLeft, unbundle, makeBundle, addToBundle, viewOf,
-  viewScale, windowOf, type BrowseFolder, type BrowseItem, type CollectionSource, type Pose, type Undo,
+  viewScale, windowOf, rowElFor, type BrowseFolder, type BrowseItem, type CollectionSource, type Pose, type Undo,
 } from '@/lib/moon3d/domeBrowse';
 import { rng } from './paint';
 import type { DomeTheme } from '@/lib/bluena/domeThemes';
 import { MOON, viewForPlanet } from '@/lib/bluena/planetView';
 import { PL, rowName, loadDomeFonts, type TypeSet } from '@/lib/bluena/planetariumTheme';
 import { SHELF_COLORS, PLANET_BASE, MARKS, ringStrokes, ringSeed, BADGE, LETTER_FONT, NOTE, VTAG, starPath, CLOUD_MARK, PEBBLE, TAG, tagOutline, smoothPath } from '@/lib/bluena/shelfStyle';
+import { CINEMA, LIFT, entranceEndMs, liftStep, rowK } from '@/lib/bluena/cinema';
 
 /**
  * The seated view's collection browser on the glass: FOLDER ROWS stacked vertically (the focused one large and centred, the neighbours above / below smaller
@@ -164,11 +165,17 @@ export function createDomeBrowser(o: {
   const pics = mk(N_CELLS, (q) => { const cx = q % COLS, cy = Math.floor(q / COLS); return [cx / COLS, 1 - (cy + 1) / ROWS, (cx + 1) / COLS, 1 - cy / ROWS]; });
   const labs = mk(4, (q) => [0, 1 - (q + 1) / 4, 1, 1 - q / 4]);
   const mkMat = (map: THREE.Texture) => D(new THREE.MeshBasicMaterial({ map, vertexColors: true, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
-  const picMat = mkMat(atlas), labMat = mkMat(labTex);
+  // the focused thumbnail's lift shadow (a deeper soft feather under it; two quads so a hand-over between two thumbnails is smooth). A tiny texture painted once.
+  const shC = document.createElement('canvas'); shC.width = shC.height = 128;
+  { const g2 = shC.getContext('2d')!, g = g2.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(2,2,12,0.9)'); g.addColorStop(0.5, 'rgba(2,2,12,0.62)'); g.addColorStop(0.75, 'rgba(2,2,12,0.2)'); g.addColorStop(1, 'rgba(2,2,12,0)'); g2.fillStyle = g; g2.fillRect(0, 0, 128, 128); }
+  const shTex = new THREE.CanvasTexture(shC); shTex.colorSpace = THREE.SRGBColorSpace; shTex.generateMipmaps = false; shTex.minFilter = THREE.LinearFilter;
+  const shd = mk(2, () => [0, 0, 1, 1]);
+  const picMat = mkMat(atlas), labMat = mkMat(labTex), shMat = mkMat(shTex);
+  const shMesh = new THREE.Mesh(shd.g, shMat); shMesh.frustumCulled = false; shMesh.renderOrder = 7;
   const picMesh = new THREE.Mesh(pics.g, picMat), labMesh = new THREE.Mesh(labs.g, labMat);
   picMesh.frustumCulled = labMesh.frustumCulled = false;
   picMesh.renderOrder = 8; labMesh.renderOrder = 9;
-  group.add(picMesh, labMesh);
+  group.add(shMesh, picMesh, labMesh);
 
   // the centre / half-right of each live cell (screen hit tests on a tap)
   const ctr = new Float32Array(N_CELLS * 6);
@@ -179,6 +186,10 @@ export function createDomeBrowser(o: {
   const labCtr = new Float32Array(4 * 6); const labUsed = [false, false, false, false]; const labT: string[] = ['', '', '', ''];
   const used = new Uint8Array(N_CELLS);
   const cellA = new Float32Array(N_CELLS);
+  const cellL = new Float32Array(N_CELLS); // each cell's lift level (the focused thumbnail eases up, the others back down)
+  let liftBusy = false, curDt = 0.016;
+  // the entrance (owner 12/21 'house lights'): ms since the dome began to rise; rows fade / rise in with a stagger, the focused row first
+  let entT = 0, entOn = false;
   let usedN = 0;
 
   /** the quad `q` of a geometry at (az, el) from the gaze azimuth, angular size w x h (deg), alpha a; writes ctr when c >= 0 */
@@ -304,9 +315,16 @@ export function createDomeBrowser(o: {
     atlasDirty = true;
   }
   /** the empty folder's slot: a dashed brush ring with a small plus */
-  function paintEmpty(c: number) {
-    const x0 = (c % COLS) * S, y0 = Math.floor(c / COLS) * S, cx = x0 + S / 2, cy = y0 + S / 2, r = S * 0.375;
+  function paintEmpty(c: number, quiet = false) {
+    const x0 = (c % COLS) * S, y0 = Math.floor(c / COLS) * S, cx = x0 + S / 2, cy = y0 + S / 2, r = FEATHER ? S * 0.3 : S * 0.375;
     A.clearRect(x0, y0, S, S);
+    if (FEATHER) {
+      // the planetarium look: a thin champagne dashed hairline circle; a fixed row with no works yet (a planet view) is only a quiet circle, a user folder to drop into keeps its small plus
+      A.fillStyle = 'rgba(2,2,12,0.35)'; A.beginPath(); A.arc(cx, cy, r, 0, TAU); A.fill();
+      A.strokeStyle = quiet ? 'rgba(216,191,138,0.4)' : 'rgba(216,191,138,0.75)'; A.lineWidth = 2; A.lineCap = 'round'; A.setLineDash([9, 9]); A.beginPath(); A.arc(cx, cy, r, 0, TAU); A.stroke(); A.setLineDash([]);
+      if (!quiet) { A.lineWidth = 2.4; A.beginPath(); A.moveTo(cx - 14, cy); A.lineTo(cx + 14, cy); A.moveTo(cx, cy - 14); A.lineTo(cx, cy + 14); A.stroke(); }
+      atlasDirty = true; return;
+    }
     A.fillStyle = 'rgba(14,16,50,0.35)'; A.beginPath(); A.arc(cx, cy, r, 0, TAU); A.fill();
     A.strokeStyle = 'rgba(246,236,210,0.8)'; A.lineWidth = 5; A.lineCap = 'round'; A.setLineDash([16, 12]); A.beginPath(); A.arc(cx, cy, r, 0, TAU); A.stroke(); A.setLineDash([]);
     A.lineWidth = 6; A.beginPath(); A.moveTo(cx - 16, cy); A.lineTo(cx + 16, cy); A.moveTo(cx, cy - 16); A.lineTo(cx, cy + 16); A.stroke();
@@ -427,11 +445,11 @@ export function createDomeBrowser(o: {
   };
 
   // ---- view / scale ----
-  let VW = 1180, VH = 820;
+  let VW = 1180, VH = 820, rowEl: number = BROWSE.rowEl;
   const FOV_V = 56;
   let vs = 1;
   const setView = (w: number, h: number) => {
-    VW = w; VH = h;
+    VW = w; VH = h; rowEl = rowElFor(w, h);
     const hf = (2 * Math.atan(Math.tan((FOV_V * DEG) / 2) * (w / Math.max(1, h)))) / DEG;
     vs = viewScale(hf);
     dirty = true;
@@ -444,25 +462,27 @@ export function createDomeBrowser(o: {
   const layout = () => {
     used.fill(0); usedN = 0; labUsed[0] = labUsed[1] = labUsed[2] = labUsed[3] = false;
     const rs = rowsOf(st.f, st.n);
+    const fr = Math.round(st.f); let shN = 0; liftBusy = false;
     const step = rowStepFor(vs);
     const wig = edit && !o.reduced;
     for (let r = rs.from; r <= rs.to; r++) {
-      const rp = rowPose(r - st.f, BROWSE.rowEl, step);
+      const rp = rowPose(r - st.f, rowEl, step);
       if (rp.alpha < 0.01) continue;
+      const ea = entOn ? rowK(entT, r - fr, o.reduced) : 1, ra = rp.alpha * ea, rel = rp.el - (o.reduced ? 0 : (1 - ea) * CINEMA.riseDeg);
       const items = view[r].items, n = items.length;
       if (n === 0) {
         // an empty user folder: one dashed slot to drop into
-        itemPose(0, rp.el, rp.s * vs, pose);
+        itemPose(0, rel, rp.s * vs, pose);
         const c = cellOf(r, 0);
-        used[c] = 1; usedN++; cellA[c] = rp.alpha;
+        used[c] = 1; usedN++; cellA[c] = ra;
         cellF[c] = r; cellI[c] = -1;
-        if (cellId[c] !== '__empty') { cellId[c] = '__empty'; cellS[c] = 0; }
-        quad(pics, c, pose.x, pose.y, pose.size, pose.size, rp.alpha, c, 1);
+        const ek = view[r].kind === 'smart' ? '__empty_s' : '__empty'; if (cellId[c] !== ek) { cellId[c] = ek; cellS[c] = 0; }
+        quad(pics, c, pose.x, pose.y, pose.size, pose.size, ra, c, 1);
       } else {
         const w = windowOf(st.x[r], n);
         for (let i = w.from; i <= w.to; i++) {
-          itemPose(i - st.x[r], rp.el, rp.s * vs, pose);
-          const a = pose.alpha * rp.alpha;
+          itemPose(i - st.x[r], rel, rp.s * vs, pose);
+          const a = pose.alpha * ra;
           const c = cellOf(r, i);
           if (a < 0.01) continue;
           used[c] = 1; usedN++; cellA[c] = a;
@@ -470,18 +490,29 @@ export function createDomeBrowser(o: {
           const it = items[i], key = (it.ver ?? it.id) + (it.id === colId ? '|o' : ''), e = edit ? 1 : 0;
           if (cellId[c] !== key || cellE[c] !== e) { cellId[c] = key; cellE[c] = e; cellS[c] = 0; }
           const pop = it.id === freshId && performance.now() < freshUntil ? 1 + 0.22 * Math.sin(Math.min(1, (freshUntil - performance.now()) / 700) * 3.1416) : 1;
-          quad(pics, c, pose.x, pose.y, pose.size * pop * (FEATHER ? 1.25 : 1), pose.size * pop * (FEATHER ? 1.25 : 1), c === dragCell ? a * 0.25 : a, c, 0.62 + 0.38 * a, wig ? 0.05 * Math.sin(T * 9 + c * 1.7) : 0);
+          // the soft lift of the focused thumbnail (planet space only): a slight scale-up and a deeper feathered shadow under it, no frame
+          let lf = 0;
+          if (FEATHER) {
+            const tgt = r === fr && i === Math.round(st.x[r]) && !edit && dragCell < 0 ? 1 : 0;
+            if (cellL[c] !== tgt) { cellL[c] = liftStep(cellL[c], tgt, curDt); liftBusy = true; }
+            lf = o.reduced ? 0 : cellL[c];
+          }
+          const sz = pose.size * pop * (FEATHER ? 1.25 : 1) * (1 + LIFT.scale * lf);
+          if (lf > 0.01 && shN < 2) { quad(shd, shN++, pose.x, pose.y - pose.size * 0.06 * lf, sz * 1.16, sz * 1.16, a * LIFT.shadow * lf, -1, 1); }
+          quad(pics, c, pose.x, pose.y, sz, sz, c === dragCell ? a * 0.25 : a, c, 0.62 + 0.38 * a, wig ? 0.05 * Math.sin(T * 9 + c * 1.7) : 0);
         }
       }
       const ls = r % 4, B = BROWSE.size * rp.s * vs;
       labUsed[ls] = true;
       if (labSlotF[ls] !== r || labT[ls] !== view[r].title + (view[r].dim ? '|dim' : '')) { labSlotF[ls] = r; labT[ls] = view[r].title + (view[r].dim ? '|dim' : ''); paintLabel(ls, view[r]); }
       const lsz = (0.84 + 0.16 * rp.s) * vs; // far rows keep their label a little bigger so it stays legible in perspective
-      quad(labs, ls, 0, rp.el + B * 0.5 + 3.8 * rp.s * vs + 1.8, 28 * lsz, 5.6 * lsz, rp.alpha, -1, 1);
+      quad(labs, ls, 0, rel + B * 0.5 + 3.8 * rp.s * vs + 1.8, 28 * lsz, 5.6 * lsz, ra, -1, 1);
       const j = ls * 6; labCtr[j] = ctrX; labCtr[j + 1] = ctrY; labCtr[j + 2] = ctrZ; labCtr[j + 3] = ctrRx; labCtr[j + 4] = ctrRy; labCtr[j + 5] = ctrRz;
     }
-    for (let c = 0; c < N_CELLS; c++) if (!used[c]) hide(pics, c);
+    for (let c = 0; c < N_CELLS; c++) if (!used[c]) { hide(pics, c); cellL[c] = 0; }
+    for (let q = shN; q < 2; q++) hide(shd, q);
     for (let q = 0; q < 4; q++) if (!labUsed[q]) hide(labs, q);
+    (shd.g.attributes.position as THREE.BufferAttribute).needsUpdate = true; (shd.g.attributes.color as THREE.BufferAttribute).needsUpdate = true;
     (pics.g.attributes.position as THREE.BufferAttribute).needsUpdate = true;
     (pics.g.attributes.color as THREE.BufferAttribute).needsUpdate = true;
     (labs.g.attributes.position as THREE.BufferAttribute).needsUpdate = true;
@@ -496,7 +527,7 @@ export function createDomeBrowser(o: {
       if (!used[c] || cellS[c] === 2) continue;
       const f = view[cellF[c]];
       if (!f) continue;
-      if (cellI[c] < 0) { if (cellS[c] === 0 && budget > 0) { paintEmpty(c); cellS[c] = 2; budget--; } continue; }
+      if (cellI[c] < 0) { if (cellS[c] === 0 && budget > 0) { paintEmpty(c, f.kind === 'smart'); cellS[c] = 2; budget--; } continue; }
       const it = f.items[cellI[c]];
       if (!it) continue;
       let ready = true, any = false;
@@ -777,18 +808,24 @@ export function createDomeBrowser(o: {
   group.visible = false;
   let prog = 0, lastT = 0, lastFocus = -1;
   const setProgress = (p: number) => {
-    prog = Math.min(1, Math.max(0, p));
-    const e = prog * prog;
-    picMat.opacity = e; labMat.opacity = e;
+    const np = Math.min(1, Math.max(0, p));
+    if (prog <= 0.002 && np > 0.002) { entT = 0; entOn = true; dirty = true; } // the dome starts to rise: the rows' entrance begins
+    else if (np < prog) entOn = false; // lowering: the rows follow the dome out (the soft reverse)
+    prog = np;
+    // the rows take over once the dome is well up and leave early as it lowers (no flattened sliver of thumbnails while the glass squashes)
+    const t = Math.min(1, Math.max(0, (prog - 0.4) / 0.45)), e = t * t * (3 - 2 * t);
+    picMat.opacity = e; labMat.opacity = e; shMat.opacity = e;
     group.visible = prog > 0.002;
   };
   setProgress(0);
   const tick = (t: number) => {
     const dt = Math.min(0.05, Math.max(0, t - lastT)); lastT = t; T = t;
     if (prog <= 0.002) return;
+    curDt = dt;
+    if (entOn) { entT += dt * 1000; dirty = true; if (entT >= entranceEndMs(view.length, o.reduced)) { entOn = false; } }
     const moving = tickState(st, dt, rate);
     if (freshId && performance.now() > freshUntil) { freshId = ''; cellS.fill(0); dirty = true; }
-    if (moving || dirty || (edit && !o.reduced) || freshId) layout();
+    if (moving || dirty || liftBusy || (edit && !o.reduced) || freshId) layout();
     if (moving || dirty || pending > 0 || usedN > 0) { const more = fill(3); void more; }
     const fz = focusFolder(st);
     if (fz !== lastFocus) { lastFocus = fz; emitUi(); }
@@ -797,9 +834,9 @@ export function createDomeBrowser(o: {
   };
   const dispose = () => {
     window.clearTimeout(lpTimer); endGhost();
-    [pics.g, labs.g].forEach((g) => g.dispose());
-    [picMat, labMat].forEach((m) => m.dispose());
-    [atlas, labTex].forEach((t) => t.dispose());
+    [pics.g, labs.g, shd.g].forEach((g) => g.dispose());
+    [picMat, labMat, shMat].forEach((m) => m.dispose());
+    [atlas, labTex, shTex].forEach((t) => t.dispose());
     imgs.forEach((im) => { im.src = ''; }); imgs.clear();
   };
   layout();

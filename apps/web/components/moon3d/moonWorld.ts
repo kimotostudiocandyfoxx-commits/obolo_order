@@ -44,6 +44,7 @@ import { createSummonPad, type PadEvent, type SummonPad } from './SummonPad';
 import type { ShellData } from './shellGlb';
 import { PAD, padFocus, padCamOffset, RIM_DWELL, RIM_STOP_SPEED, nearPadRim, outsidePad, padColliderR, PORTRAIT_PAN, START_X, avoidPad, isPortraitView, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
 import { createBluenaFollower } from './bluenaModel';
+import { lightsWant, scrimAlpha, stepLights } from '@/lib/bluena/cinema';
 import { BLUENA_PICK_PX, PRESENT_LIFT, bluenaWins, type BluenaLook } from '@/lib/moon3d/bluena';
 import type { CraterMode, FloorId } from '@/lib/moon3d/groundOpts';
 
@@ -84,6 +85,8 @@ export type WorldOpts = {
   /** ?body=3000: the 3000-triangle Moon body for every figure (prepared LOD, off by default) */
   bodyUrl?: string;
   camNear: boolean;
+  /** the house lights' scrim (0..1 opacity; the host paints it: a dark layer over the plaza while the hero sits and the dome rises, and the reverse on leaving). Called only when it changes. */
+  onLights?: (alpha: number) => void;
   /** ?fx=jupiter: the earlier translucent Jupiter-style brush effects (for comparison); default 'opaque' */
   fxStyle?: 'opaque' | 'jupiter';
   member: string;
@@ -204,8 +207,8 @@ export function createMoonWorld(o: WorldOpts) {
   // ---- dome ----
   const seats: SeatPose[] = sofa.seats;
   let domeRef: GlassDome | null = null;
-  const browser: DomeBrowser | null = o.browse?.source ? createDomeBrowser({ pl: o.browse?.pl ?? null, feather: !!o.browse?.planets && o.browse?.style == null, theme: o.browse?.style ? DOME_THEMES[o.browse.style] : o.browse?.planets ? DOME_THEMES[1] : null, decorate: (m) => bend(m, 'dome'), host: o.canvas.parentElement ?? document.body, source: o.browse.source, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), project: (x, y, z) => screenB(x, y, z), onEvent: (e) => { if (e.type === 'ui') domeRef?.setFolder(e.ui.focus.count, e.ui.focus.id); o.browse?.onEvent(e); }, light: o.light, reduced: o.browse.reduced }) : null;
-  const dome: GlassDome = createGlassDome({ bg: o.browse?.bg, style: o.browse?.style, planets: o.browse?.planets, variant: o.browse?.bgVariant, reduced: o.browse?.reduced, tone: o.browse?.tone, browser, decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats.reduce((a, s) => ({ x: a.x + s.eye.x / seats.length, y: a.y + s.eye.y / seats.length, z: a.z + s.eye.z / seats.length }), { x: 0, y: 0, z: 0 }), tableTop: sofa.tableTop, light: o.light });
+  const browser: DomeBrowser | null = o.browse?.source ? createDomeBrowser({ pl: o.browse?.pl ?? null, feather: !!o.browse?.planets && o.browse?.style == null, theme: o.browse?.style ? DOME_THEMES[o.browse.style] : o.browse?.planets ? DOME_THEMES[1] : null, decorate: (m) => bend(m, 'dome'), host: o.canvas.parentElement ?? document.body, source: o.browse.source, gaze: seats[0].gaze, eye: seats[0].eye, project: (x, y, z) => screenB(x, y, z), onEvent: (e) => { if (e.type === 'ui') domeRef?.setFolder(e.ui.focus.count, e.ui.focus.id); o.browse?.onEvent(e); }, light: o.light, reduced: o.browse.reduced }) : null;
+  const dome: GlassDome = createGlassDome({ bg: o.browse?.bg, style: o.browse?.style, planets: o.browse?.planets, variant: o.browse?.bgVariant, reduced: o.browse?.reduced, tone: o.browse?.tone, browser, decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats[0].eye, tableTop: sofa.tableTop, light: o.light });
   domeRef = dome;
   scene.add(dome.group);
   let picsReady: Promise<void> | null = null;
@@ -356,6 +359,7 @@ export function createMoonWorld(o: WorldOpts) {
   let lieK = o.forceDome ? 1 : 0; // 0 standing .. 1 lying
   let camK = o.forceDome ? 1 : 0;
   let domeP = o.forceDome ? 1 : 0;
+  let lightsK = 0, lastScrim = -1;
   let path: P2[] = [];
   let sitStage: 'walk' | 'lie' | 'idle' = 'idle';
   let picsOk = false;
@@ -851,9 +855,14 @@ export function createMoonWorld(o: WorldOpts) {
     if (ms.phase === 'seatedLoading' && sitStage === 'lie' && lieK >= 1 && camK >= 1 && (picsOk || o.forceDome)) dispatch({ type: 'settled' });
     // dome
     const want = domeWanted(ms) ? 1 : 0;
-    const rate = dt / ((want ? DOME.riseMs : DOME.lowerMs) / 1000);
+    const rate = (dt / ((want ? DOME.riseMs : DOME.lowerMs) / 1000)) * (o.browse?.reduced ? 2 : 1); // reduced motion: the dome rises / lowers twice as fast (a short cross-fade)
     domeP += Math.sign(want - domeP) * Math.min(Math.abs(want - domeP), rate);
     dome.setProgress(ease(domeP));
+    if (o.onLights) {
+      lightsK = stepLights(lightsK, lightsWant(ms.phase, sitStage === 'lie', domeP, lieK, camK), dt, !!o.browse?.reduced);
+      const sa = Math.round(scrimAlpha(lightsK, ease(domeP)) * 1000) / 1000;
+      if (sa !== lastScrim) { lastScrim = sa; o.onLights(sa); }
+    }
     dome.tick(worldT);
     if (ms.phase === 'leaving' && domeP <= 0 && lieK <= 0 && camK <= 0) dispatch({ type: 'domeDown' });
 

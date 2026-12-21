@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENTRANCE, PL, entranceDelay, ROW_NAMES, TEXT_PAIRS, TYPES, contrast, rowName, typeFrom } from './planetariumTheme';
+import { PL, ROW_NAMES, TEXT_PAIRS, TYPES, contrast, rowName, typeFrom } from './planetariumTheme';
 
 describe('planetarium tokens', () => {
   it('every text colour reads at >= 4.5:1 on the backdrops it sits on', () => { for (const [fg, bg] of TEXT_PAIRS) expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5); });
@@ -16,8 +16,5 @@ describe('planetarium tokens', () => {
   it('row names: the two fixed rows have English tracked caps with the Japanese under; user rows only their own title', () => {
     expect(rowName('made', 'つくった もの')).toEqual({ en: 'MADE', ja: '作ったもの' }); expect(rowName('collected', 'x')).toEqual({ en: 'COLLECTED', ja: 'あつめたもの' });
     expect(rowName('u-fav', 'おきにいり')).toEqual({ en: '', ja: 'おきにいり' }); expect(Object.keys(ROW_NAMES)).toEqual(['made', 'collected']);
-  });
-  it('entrance: title, strip, rows 60 ms apart; reduced = instant', () => {
-    expect((['title', 'strip', 'rows'] as const).map((p) => entranceDelay(p, false))).toEqual([500, 560, 620]); expect(entranceDelay('rows', true)).toBe(0); expect(ENTRANCE.scrimMs).toBe(800);
   });
 });

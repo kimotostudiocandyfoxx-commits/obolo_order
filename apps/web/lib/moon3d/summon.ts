@@ -50,7 +50,7 @@ export const pickerFrom = (q: string | null): PickerMode => (q === 'faces' ? 'fa
  */
 export const PAD = { x: 2.1, z: 3.0, r: 0.85, top: 0.2, /** the vision's open radius (the ring bands the holograms stand in) */ visionR: 2.3, /** the hero steps aside to here (relative to the pad centre) while the picker is open */ heroSpot: { x: -2.1, z: 1.4 } } as const;
 /** the first view of a portrait screen is shifted this many heights to the right (the camera looks past the hero toward the pad), and the hero starts this far right of the centre line */
-export const PORTRAIT_PAN = 0.7;
+export const PORTRAIT_PAN = 0.4;
 export const START_X = 0.5;
 export const isPortraitView = (w: number, h: number) => w < h * 0.8;
 /** Jupiter units per avatar height is HERO_H = 2.9 (feel.ts); the plaza's friend placement works in those */
