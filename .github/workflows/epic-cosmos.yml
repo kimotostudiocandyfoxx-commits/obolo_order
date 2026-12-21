@@ -1,0 +1,57 @@
+name: Epic cosmos (dome theme 6, 4 Earth backdrops)
+
+# DISPATCH ONLY. GPT Image 2.5 via Runware; key only from the GitHub secret RUNWARE_API_KEY. Hard cap max_yen. dry_run=true makes no API call.
+on:
+  workflow_dispatch:
+    inputs:
+      max_yen:
+        description: 'stop once this run would spend more than this many yen'
+        required: true
+        default: '45'
+      dry_run:
+        description: 'true = plan only, no paid call'
+        required: true
+        default: 'true'
+
+concurrency:
+  group: epic-cosmos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/moonassets
+            design/concepts/moon/epic-cosmos/refs
+            design/concepts/moon/epic-cosmos
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+      - name: Run
+        env:
+          MAXY: ${{ github.event.inputs.max_yen }}
+          DRY: ${{ github.event.inputs.dry_run }}
+          RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
+        run: |
+          export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
+          if [ "$DRY" = "true" ]; then export DRY_RUN=1; else [ -n "$RUNWARE_API_KEY" ] || { echo "RUNWARE_API_KEY secret is empty"; exit 1; }; fi
+          node scripts/moonassets/epic-cosmos.mjs design/concepts/moon/epic-cosmos
+      - name: Save to the branch (webp + logs only)
+        if: always()
+        run: |
+          git config user.name "epic-cosmos-lab"
+          git config user.email "epic-cosmos-lab@users.noreply.github.com"
+          git add -f design/concepts/moon/epic-cosmos/*.webp design/concepts/moon/epic-cosmos/log.md design/concepts/moon/epic-cosmos/spent.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Epic cosmos lab: pictures and logs [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
