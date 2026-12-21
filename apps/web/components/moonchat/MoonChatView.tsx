@@ -21,6 +21,7 @@ import { Composer, composerMetrics, type Layout } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
 import { VoiceSheet } from './VoiceSheet';
+import { browserBabbleVoice, installBabbleUnlock, readBabbleOn, saveBabbleOn, type BabbleVoice } from '@/lib/moonchat/babbleWire';
 import { browserVoiceQueue, readTune, readVoiceOn, saveTune, saveVoiceOn, type VoiceOverrides, type VoiceQueue } from '@/lib/moonchat/voice';
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
 import { useArtBox } from './opaque';
@@ -164,10 +165,19 @@ export function MoonChatView(p: MoonChatViewProps) {
     const t = readTune();
     setVoiceOn(on); setTuneS(t);
     vq.current = browserVoiceQueue({ enabled: on, overrides: t });
-    return () => { vq.current?.cancel(); vq.current = null; };
+    // babble (the cute syllable sound, free, on device): ON by default at a low volume; never together with the real read-aloud
+    const bon = readBabbleOn();
+    setBabbleOn(bon);
+    const bv = browserBabbleVoice({ enabled: bon, readAloud: on });
+    bb.current = bv;
+    const off = installBabbleUnlock(); // the first tap anywhere starts the audio (iOS)
+    return () => { vq.current?.cancel(); vq.current = null; bv.dispose(); bb.current = null; off(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const toggleVoice = () => { const on = !voiceOn; setVoiceOn(on); saveVoiceOn(on); vq.current?.setEnabled(on); if (on) vq.current?.unlock(); };
+  const bb = useRef<BabbleVoice | null>(null);
+  const [babbleOn, setBabbleOn] = useState(true);
+  const toggleVoice = () => { const on = !voiceOn; setVoiceOn(on); saveVoiceOn(on); vq.current?.setEnabled(on); bb.current?.setReadAloud(on); if (on) vq.current?.unlock(); };
+  const toggleBabble = () => { const on = !babbleOn; setBabbleOn(on); saveBabbleOn(on); bb.current?.setEnabled(on); if (on) bb.current?.unlock(); };
   const setTune = (t: VoiceOverrides) => { setTuneS(t); saveTune(t); vq.current?.setOverrides(t); };
   const [micStyle, setMicStyleS] = useState<MicStyle>(() => p.micStyle ?? parseMicStyle(LS('obolo.moonchat.micmode')));
   const setMicStyle = (v: MicStyle) => { setMicStyleS(v); LS('obolo.moonchat.micmode', v); };
@@ -331,6 +341,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     const show = (c: Chunk, first: boolean) => {
       r.curKey = c.key;
       vq.current?.say(m.senderId ?? friendId, c.plan.text); // read aloud as the line starts to appear (never your own lines: play() is only for the friend's)
+      bb.current?.say(m.senderId ?? friendId, c.plan.text, dur(c)); // the babble sound, for exactly as long as this line takes to appear (the friend's lines only)
       if (first) setEntries((cl) => [...cl, { key: ek, side: 'them' as const, kind: 'text' as const, chunks: [c], full: chunks }].slice(-80));
       else setEntries((cl) => cl.map((e) => (e.key === ek ? { ...e, chunks: [...e.chunks, c] } : e)));
       // the next line (or the end of the message) waits for THIS line to finish appearing, plus a short natural gap
@@ -347,9 +358,11 @@ export function MoonChatView(p: MoonChatViewProps) {
   }, [addEntryText, friendId]);
   const skipReveal = useCallback(() => {
     vq.current?.unlock(); // a tap on the chat is the user gesture iOS needs
+    bb.current?.unlock();
     const r = rv.current;
     if (!r) return;
     vq.current?.cancel();
+    bb.current?.cancel(); // tap to complete: no babble for the rest of this line
     r.taps++;
     if (r.timer) { clearTimeout(r.timer); r.timer = null; }
     if (r.taps === 1) {
@@ -397,6 +410,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     let live = true;
     seen.current = new Set();
     vq.current?.cancel();
+    bb.current?.cancel();
     played.current = new Set();
     readyRef.current = false;
     timers.current.forEach(clearTimeout); timers.current = [];
@@ -1044,12 +1058,17 @@ export function MoonChatView(p: MoonChatViewProps) {
 
       {pv && !duo && <OwnPreview machine={getPv()} plan={pv.plan} rp={pv.rp} lineKey={pv.key} host={box.current} figId={p.myFigureId ?? 'e01'} pack={p.myPack ?? null} name="あなた" calm={calm} geo={bubbleGeom({ w: size.w, h: size.h, bottomUi })} base={base} onDone={() => setPv(null)} />}
 
+      {!(p.chrome ?? !compact) && (
+        // the one simple sound setting for everyone (the lab chrome below has its own): the babble on / off, saved on this device
+        <button data-babble-toggle={babbleOn ? 'on' : 'off'} aria-pressed={babbleOn} aria-label="おと" onClick={toggleBabble} style={{ position: 'absolute', right: 12, top: 12, minWidth: 44, height: 44, padding: '0 12px', borderRadius: 999, border: `2px solid ${CREAM}`, background: babbleOn ? CREAM : 'rgba(0,0,0,0.25)', color: babbleOn ? INK : CREAM, fontFamily: FONT, fontSize: 13, cursor: 'pointer', zIndex: 5, WebkitTapHighlightColor: 'transparent' }}>{babbleOn ? 'おと' : 'おと ×'}</button>
+      )}
       {(p.chrome ?? !compact) && (
         <div data-lab-chrome style={{ position: 'absolute', right: 10, top: 8, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: compact ? '70%' : '56%', zIndex: 6, fontSize: 12 }}>
           {FRIEND_IDS.map((id) => (
             <button key={id} data-pick={id} aria-label={NAMES[id]} onClick={() => setFriendId(id)} style={{ width: 28, height: 28, borderRadius: '50%', border: `2px solid ${id === friendId ? CREAM : 'transparent'}`, padding: 0, background: `#f3e4c2 url(/lab/chibi2d/${id}-t.webp) 50% 3%/210% auto no-repeat`, cursor: 'pointer' }} />
           ))}
           <button data-mic-style={micStyle} onClick={() => setMicStyle(MIC_STYLES[(MIC_STYLES.indexOf(micStyle) + 1) % MIC_STYLES.length])} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>マイク：{MIC_STYLE_JA[micStyle]}</button>
+          <button data-babble-toggle={babbleOn ? 'on' : 'off'} onClick={toggleBabble} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: babbleOn ? CREAM : 'transparent', color: babbleOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{babbleOn ? 'おと：あり' : 'おと：なし'}</button>
           <button data-voice-toggle={voiceOn ? 'on' : 'off'} onClick={toggleVoice} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: voiceOn ? CREAM : 'transparent', color: voiceOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{voiceOn ? 'こえ：あり' : 'こえ：なし'}</button>
           {p.voiceLab && <button data-voice-sheet-open onClick={() => setVoiceSheet((v) => !v)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>こえの設定</button>}
           <button data-own-toggle={ownOn ? 'on' : 'off'} onClick={() => setOwnOn(!ownOn)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: ownOn ? CREAM : 'transparent', color: ownOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{ownOn ? 'じぶんの見え方：する' : 'じぶんの見え方：しない'}</button>

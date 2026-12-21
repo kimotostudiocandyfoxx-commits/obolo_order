@@ -134,7 +134,7 @@ export default function BabbleLab() {
       </div>
 
       <div className="box">
-        <label>おんりょう<input type="range" min={0} max={1} step={0.01} value={vol} onChange={(e) => { const v = Number(e.target.value); setVol(v); player.current?.setVolume(v); }} /></label>
+        <label><span style={{ whiteSpace: 'nowrap' }}>おんりょう</span><input type="range" min={0} max={1} step={0.01} value={vol} onChange={(e) => { const v = Number(e.target.value); setVol(v); player.current?.setVolume(v); }} /></label>
         <label><input type="checkbox" checked={sparse} onChange={(e) => setSparse(e.target.checked)} />おとを すくなめに</label>
         <label><input type="checkbox" checked={pop} onChange={(e) => setPop(e.target.checked)} />ふきだしが でる「ぽん」</label>
         <label><input type="checkbox" checked={sparkle} onChange={(e) => setSparkle(e.target.checked)} />スタンプの「きらっ」</label>

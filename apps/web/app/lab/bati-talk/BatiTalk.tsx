@@ -9,6 +9,7 @@ import { overLine } from '@/lib/bluena/bag';
 import { GB, mockCollection, usageOf } from '@/lib/moon3d/collectionModel';
 import { BluenaIcon } from '@/components/moonchat/BluenaButton';
 import { VoiceSheet } from '@/components/moonchat/VoiceSheet';
+import { browserBabbleVoice, installBabbleUnlock, readBabbleOn, saveBabbleOn, type BabbleVoice } from '@/lib/moonchat/babbleWire';
 import { BATI_VOICE_ID, browserVoiceQueue, cleanForSpeech, readTune, readVoiceOn, saveTune, saveVoiceOn, type VoiceOverrides, type VoiceQueue } from '@/lib/moonchat/voice';
 import { BigBubble } from '@/components/moonchat/BigBubble';
 import { ThreadDrawer, ThreadRail } from '@/components/moonchat/ThreadRail';
@@ -254,9 +255,20 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
     const t = readTune();
     setTune(t); queue?.setOverrides(t);
     setVoiceOn(on); queue?.setEnabled(on);
-    return () => { queue?.cancel(); vq.current = null; };
+    // Bati's babble (a cute syllable sound per character while her words appear; free, on device): ON by default, low volume; never with the real read-aloud
+    const bon = readBabbleOn();
+    setBabbleOn(bon);
+    const bv = browserBabbleVoice({ enabled: bon, readAloud: on });
+    bb.current = bv;
+    const off = installBabbleUnlock();
+    return () => { queue?.cancel(); vq.current = null; bv.dispose(); bb.current = null; off(); };
   }, [q]);
-  const toggleVoice = () => { const on = !voiceOn; setVoiceOn(on); saveVoiceOn(on); vq.current?.unlock(); vq.current?.setEnabled(on); };
+  const bb = useRef<BabbleVoice | null>(null);
+  const [babbleOn, setBabbleOn] = useState(true);
+  const toggleVoice = () => { const on = !voiceOn; setVoiceOn(on); saveVoiceOn(on); vq.current?.unlock(); vq.current?.setEnabled(on); bb.current?.setReadAloud(on); };
+  const toggleBabble = () => { const on = !babbleOn; setBabbleOn(on); saveBabbleOn(on); bb.current?.setEnabled(on); if (on) bb.current?.unlock(); };
+  // babble for Bati's chat sentences only (never price / result cards or numbers): as long as the line takes to appear (the same pace as <Line>)
+  const babbleFor = useCallback((text: string) => { const t = spokenText({ kind: 'bati', text } as Item, cleanForSpeech); if (t) bb.current?.say(BATI_VOICE_ID, t, renderPlan({ text, speaker: { id: 'bati' } }).seconds * REVEAL_SCALE); }, []);
   const onTune = (t: VoiceOverrides) => { setTune(t); saveTune(t); vq.current?.setOverrides(t); };
 
   // ---- the conversation
@@ -270,7 +282,9 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   const later = useCallback((f: () => void, ms: number) => { timers.current.push(window.setTimeout(f, ms)); }, []);
   const speakFor = useCallback((text: string) => { setSpeaking(true); later(() => setSpeaking(false), Math.min(3200, 600 + text.length * 120)); }, [later]);
   type NewItem = Item extends infer T ? (T extends { id: number } ? Omit<T, 'id'> : never) : never;
-  const add = useCallback((it: NewItem): number => { const id = nextId.current++; setItems((l) => [...l, { ...it, id } as Item]); if (it.kind === 'bati') { speakFor(it.text); const t = spokenText(it, cleanForSpeech); if (t) vq.current?.say(BATI_VOICE_ID, t); } return id; }, [speakFor]);
+  // the opening line (「やっほ♪なにしたい？」) babbles too, when the chat opens from the plaza (the tap that opened it already unlocked the audio)
+  useEffect(() => { if (overlay && !autoplay) babbleFor(OPENING_LINE); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const add = useCallback((it: NewItem): number => { const id = nextId.current++; setItems((l) => [...l, { ...it, id } as Item]); if (it.kind === 'bati') { speakFor(it.text); const t = spokenText(it, cleanForSpeech); if (t) vq.current?.say(BATI_VOICE_ID, t); babbleFor(it.text); } return id; }, [speakFor, babbleFor]);
   const decide = useCallback((id: number, ok: boolean, fromScript = false) => {
     setItems((l) => l.map((x) => (x.id === id && x.kind === 'price' ? { ...x, state: ok ? 'ok' : 'no' } : x)));
     if (fromScript) return;
@@ -281,7 +295,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   useEffect(() => {
     timers.current.forEach((t) => clearTimeout(t));
     timers.current = [];
-    vq.current?.cancel();
+    vq.current?.cancel(); bb.current?.cancel();
     if (!autoplay) return;
     setItems([]);
     scripted.current = true;
@@ -312,7 +326,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
     timers.current.push(rt);
   };
   const retract = (id: number) => {
-    vq.current?.cancel();
+    vq.current?.cancel(); bb.current?.cancel();
     const rt = replyTimer.current.get(id);
     if (rt) { clearTimeout(rt); replyTimer.current.delete(id); }
     setItems((l) => { const it = l.find((x) => x.id === id); if (it && it.kind === 'me') { setText(it.text); setTyping(true); } const ans = replyOf.current.get(id); replyOf.current.delete(id); return l.filter((x) => x.id !== id && x.id !== ans); });
@@ -338,14 +352,14 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   });
   const switchTo = (id: string) => {
     if (id === rail.current) { dispatch({ t: 'select', id }); return; }
-    timers.current.forEach((t) => clearTimeout(t)); timers.current = []; replyTimer.current.clear(); vq.current?.cancel();
+    timers.current.forEach((t) => clearTimeout(t)); timers.current = []; replyTimer.current.clear(); vq.current?.cancel(); bb.current?.cancel();
     store.current[rail.current] = items;
     const th = rail.threads.find((x) => x.id === id);
     setItems(store.current[id] ?? (th ? toItems(th) : []));
     dispatch({ t: 'select', id });
   };
   const newThread = () => {
-    timers.current.forEach((t) => clearTimeout(t)); timers.current = []; vq.current?.cancel();
+    timers.current.forEach((t) => clearTimeout(t)); timers.current = []; vq.current?.cancel(); bb.current?.cancel();
     store.current[rail.current] = items;
     const id = `n${nextId.current++}`;
     setItems([]);
@@ -573,7 +587,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   }
 
   return (
-    <div ref={rootRef} data-bati-talk data-layout={layout} data-kb={kb ? 1 : 0} data-reserve={reserve} style={{ position: 'fixed', left: 0, top: vp.top, width: '100%', height: vp.h, overflow: 'hidden', background: overlay ? 'transparent' : sky, backgroundSize: 'cover', backgroundPosition: 'center bottom', fontFamily: FONT, color: CREAM, touchAction: 'manipulation' }} onPointerDownCapture={() => vq.current?.unlock()}>
+    <div ref={rootRef} data-bati-talk data-layout={layout} data-kb={kb ? 1 : 0} data-reserve={reserve} style={{ position: 'fixed', left: 0, top: vp.top, width: '100%', height: vp.h, overflow: 'hidden', background: overlay ? 'transparent' : sky, backgroundSize: 'cover', backgroundPosition: 'center bottom', fontFamily: FONT, color: CREAM, touchAction: 'manipulation' }} onPointerDownCapture={() => { vq.current?.unlock(); bb.current?.unlock(); }}>
       <style>{TYPE_CSS + `
 @keyframes bt-idle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
 @keyframes bt-talk{0%,100%{transform:scale(1,1) translateY(0)}35%{transform:scale(1.035,.965) translateY(0)}70%{transform:scale(.98,1.03) translateY(-3px)}}
@@ -589,9 +603,11 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
         <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: TOP_H, display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px' }}>
           {overlay && <button data-back aria-label="もどる" onClick={overlay.onBack} style={{ flex: 'none', width: 44, height: 44, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', display: 'grid', placeItems: 'center' }}><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={NIGHT} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
           <b style={{ fontSize: 18, flex: 'none', whiteSpace: 'nowrap', WebkitTextStroke: `4px ${NIGHT}`, paintOrder: 'stroke fill' }}>バティ</b>
+          {!chrome && <button data-babble-toggle={babbleOn ? 'on' : 'off'} aria-pressed={babbleOn} aria-label="おと" onClick={toggleBabble} style={{ marginLeft: 'auto', flex: 'none', minWidth: 44, height: 44, padding: '0 12px', borderRadius: 999, border: `2px solid ${CREAM}`, background: babbleOn ? CREAM : 'rgba(0,0,0,0.25)', color: babbleOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 13, cursor: 'pointer' }}>{babbleOn ? 'おと' : 'おと ×'}</button>}
           {chrome && (
             <div data-lab-chrome style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center', fontSize: 12, minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
               {LAYOUTS.map((l) => <a key={l} href={`?layout=${l}${q.get('play') === '0' ? '&play=0' : ''}`} data-switch={l} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: l === layout ? CREAM : 'transparent', color: l === layout ? NIGHT : CREAM, textDecoration: 'none', whiteSpace: 'nowrap' }}>{W < 600 ? l : `${l} ${LAYOUT_JA[l]}`}</a>)}
+              <button data-babble-toggle={babbleOn ? 'on' : 'off'} onClick={toggleBabble} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: babbleOn ? CREAM : 'transparent', color: babbleOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>{babbleOn ? 'おと：あり' : 'おと：なし'}</button>
               <button data-voice-toggle={voiceOn ? 'on' : 'off'} onClick={toggleVoice} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: voiceOn ? CREAM : 'transparent', color: voiceOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>{voiceOn ? 'こえ：あり' : 'こえ：なし'}</button>
               {q.get('voicelab') === '1' && <button data-voice-sheet-open onClick={() => setVoiceSheet((v) => !v)} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>こえの設定</button>}
               <button onClick={() => setRun((n) => n + 1)} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>もういちど</button>

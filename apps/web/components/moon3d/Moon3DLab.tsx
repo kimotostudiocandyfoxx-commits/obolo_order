@@ -1,6 +1,7 @@
 'use client';
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { installBabbleUnlock } from '@/lib/moonchat/babbleWire';
 import type { ChatRingFriend, ChatThread } from '@/lib/core/chat/types';
 import { lightMode } from '@/lib/perf/lightMode';
 import { BLUENA_ITEMS, buildMoonWorld, type BluenaItem } from '@/lib/moon/moonMock';
@@ -114,6 +115,8 @@ export function Moon3DLab() {
   const domeTheme = useMemo(() => { const id = typeof window === 'undefined' ? null : domeStyleFrom(new URLSearchParams(window.location.search).get('domestyle')); return id ? DOME_THEMES[id] : null; }, []);
   // the planet strip: the last choice is remembered for the session
   const [domeType, setDomeType] = useState<1 | 2 | 3>(1);
+  // the first tap anywhere (also the one that opens a chat) starts the chat babble's audio (iOS needs a gesture); nothing plays before that
+  useEffect(() => installBabbleUnlock(), []);
   useEffect(() => { setDomeType(typeFrom(new URLSearchParams(window.location.search).get('dometype'))); }, []);
   const planetsOn = useMemo(() => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('domeplanets') !== '0', []);
   const skyOn = useMemo(() => typeof window !== 'undefined' && skyFlags(window.location.search).sky && new URLSearchParams(window.location.search).get('domeplanets') !== '0', []);
