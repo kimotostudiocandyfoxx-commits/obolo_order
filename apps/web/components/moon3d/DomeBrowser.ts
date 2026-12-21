@@ -32,7 +32,9 @@ export type BrowseEvent =
   | { type: 'focus'; folder: number; index: number }
   | { type: 'moved' }
   | { type: 'ui'; ui: BrowseUi }
-  | { type: 'rename'; folder: number; title: string };
+  | { type: 'rename'; folder: number; title: string }
+  /** a bundle icon was tapped: the host unfolds its column beside it (rect = the icon's circle in canvas client px) */
+  | { type: 'bundle'; folder: BrowseFolder; item: BrowseItem; rect: { x: number; y: number; size: number } };
 export type DomeBrowser = {
   group: THREE.Group;
   load: (renderer?: THREE.WebGLRenderer) => Promise<void>;
@@ -58,6 +60,12 @@ export type DomeBrowser = {
   addFolder: () => void;
   deleteFocused: () => void;
   closeBundle: () => void;
+  /** the id of the bundle whose column is open (its icon shows the open ring; the edge-swipe leave is off meanwhile), or null */
+  setColumn: (id: string | null) => void;
+  /** the next tap (the gesture that is just starting) must open nothing: it only closed a column */
+  suppressNextTap: () => void;
+  /** take a member out of a bundle (edit mode) */
+  takeOut: (folderId: string, bundleId: string, workId: string) => void;
   rename: (folder: number, title: string) => void;
   /** the current library (tests / debug) */
   library: () => CollectionSource;
@@ -241,10 +249,12 @@ export function createDomeBrowser(o: {
       A.restore();
     } else if (item.kind === 'bundle') {
       // the stack mark: two cream discs under one, a few lines
-      for (const [dx, dy, a] of [[5, -5, 0.7], [2.5, -2.5, 0.85], [0, 0, 1]] as const) { A.fillStyle = `rgba(246,236,210,${a})`; A.strokeStyle = TAG.outline; A.lineWidth = 2; A.beginPath(); A.arc(bx + dx, by + dy, br * 0.86, 0, TAU); A.fill(); A.stroke(); }
+      const fl = item.id === colId ? -1 : 1; // an open bundle shows its stack mark flipped
+      for (const [dx, dy, a] of [[5 * fl, -5 * fl, 0.7], [2.5 * fl, -2.5 * fl, 0.85], [0, 0, 1]] as const) { A.fillStyle = `rgba(246,236,210,${a})`; A.strokeStyle = TAG.outline; A.lineWidth = 2; A.beginPath(); A.arc(bx + dx, by + dy, br * 0.86, 0, TAU); A.fill(); A.stroke(); }
       A.strokeStyle = SHELF_COLORS.badgeInk; A.lineWidth = 2.8; A.lineCap = 'round';
       A.beginPath(); A.moveTo(bx - 5, by - 2.5); A.lineTo(bx + 5, by - 2.5); A.moveTo(bx - 5, by + 3.5); A.lineTo(bx + 5, by + 3.5); A.stroke();
     }
+    if (item.kind === 'bundle' && item.id === colId) { A.strokeStyle = '#ffd67a'; A.lineWidth = 6; A.lineCap = 'round'; A.setLineDash([30, 9, 14, 11]); A.beginPath(); A.arc(cx, cy, r + 11, 0, TAU); A.stroke(); A.setLineDash([]); }
     if (item.vmark !== undefined) {
       // the hand-lettered 'V3' mark (lower left): a small tilted cream tag
       const vx = cx + Math.cos(VTAG.angle) * (r + 4), vy = cy + Math.sin(VTAG.angle) * (r + 4);
@@ -409,7 +419,7 @@ export function createDomeBrowser(o: {
           if (a < 0.01) continue;
           used[c] = 1; usedN++; cellA[c] = a;
           cellF[c] = r; cellI[c] = i;
-          const it = items[i], key = it.ver ?? it.id, e = edit ? 1 : 0;
+          const it = items[i], key = (it.ver ?? it.id) + (it.id === colId ? '|o' : ''), e = edit ? 1 : 0;
           if (cellId[c] !== key || cellE[c] !== e) { cellId[c] = key; cellE[c] = e; cellS[c] = 0; }
           const pop = it.id === freshId && performance.now() < freshUntil ? 1 + 0.22 * Math.sin(Math.min(1, (freshUntil - performance.now()) / 700) * 3.1416) : 1;
           quad(pics, c, pose.x, pose.y, pose.size * pop, pose.size * pop, c === dragCell ? a * 0.25 : a, c, 0.62 + 0.38 * a, wig ? 0.05 * Math.sin(T * 9 + c * 1.7) : 0);
@@ -532,15 +542,15 @@ export function createDomeBrowser(o: {
     }
     return -1;
   };
-  const openBundleAt = (row: number, id: string) => {
-    openB = { folder: view[row].id, bundle: id };
-    const fid = view[row].id; const f = lib.folders.find((x) => x.id === fid)!;
-    const bi = entriesOf(lib, f).findIndex((e) => e.t === 'bundle' && e.id === id);
-    bundleBack = { folder: fid, x: bi };
-    rebuild(fid);
-    st.x[row] = st.tx[row] = 0;
-    dirty = true; emitUi();
+  let colId = '', skipTap = false;
+  /** tell the host to unfold the column of the bundle in cell `c` (its icon's screen circle) */
+  const emitBundle = (row: number, c: number) => {
+    const j = c * 6, p = o.project(ctr[j], ctr[j + 1], ctr[j + 2]), q = o.project(ctr[j] + ctr[j + 3], ctr[j + 1] + ctr[j + 4], ctr[j + 2] + ctr[j + 5]);
+    const rr = Math.hypot(q.x - p.x, q.y - p.y) * 0.75; // the thumbnail circle is 75 % of the cell's half size
+    const item = view[row].items[cellI[c]];
+    if (item) o.onEvent({ type: 'bundle', folder: view[row], item, rect: { x: p.x - rr, y: p.y - rr, size: rr * 2 } });
   };
+  const cellOfItem = (row: number, idx: number) => { for (let c = 0; c < N_CELLS; c++) if (used[c] && cellF[c] === row && cellI[c] === idx) return c; return -1; };
   let bundleBack: { folder: string; x: number } | null = null;
   const closeBundle = () => {
     if (!openB) return;
@@ -560,7 +570,7 @@ export function createDomeBrowser(o: {
     if (!h) return;
     const front = h.row === focusFolder(st) && h.idx === Math.round(st.x[h.row]);
     const it = view[h.row].items[h.idx];
-    if (front && it?.kind === 'bundle') { openBundleAt(h.row, it.id); return; }
+    if (it?.kind === 'bundle') { emitBundle(h.row, h.c); return; }
     if (front && edit) return; // in edit mode a tap on a plain item does nothing (no big view while moving things around)
     const r = tapItem(st, h.row, h.idx);
     if (r === 'open') { const f = focused(); o.onEvent({ type: 'open', folder: f.folder, item: f.item }); }
@@ -682,7 +692,7 @@ export function createDomeBrowser(o: {
       return true;
     }
     if (cancelled) { st.tf = Math.round(st.f); st.tx[d.row] = Math.round(st.x[d.row]); }
-    else if (!d.mode) { if (ts - d.t0 < 450) tapAt(x, y); }
+    else if (!d.mode) { const sk = skipTap; skipTap = false; if (ts - d.t0 < 450 && !sk) tapAt(x, y); }
     else if (d.mode === 'h') st.tx[d.row] = snapItem(st.x[d.row], d.vx, st.counts[d.row]);
     else st.tf = snapFolder(Math.round(d.fs), y - d.y0, d.vy, st.n);
     dirty = true;
@@ -698,7 +708,7 @@ export function createDomeBrowser(o: {
     else if (k === 'ArrowDown') stepFolder(st, 1);
     else if (k === 'Enter' || k === ' ') {
       const f = focused(); if (!f.item) return true;
-      if (f.item.kind === 'bundle') openBundleAt(f.fi, f.item.id); else if (!edit) o.onEvent({ type: 'open', folder: f.folder, item: f.item });
+      if (f.item.kind === 'bundle') { const c = cellOfItem(f.fi, f.ii); if (c >= 0) emitBundle(f.fi, c); } else if (!edit) o.onEvent({ type: 'open', folder: f.folder, item: f.item });
       return true;
     } else return false;
     o.onEvent({ type: 'moved' }); emitFocus(); dirty = true;
@@ -748,13 +758,16 @@ export function createDomeBrowser(o: {
   if (typeof document !== 'undefined' && document.fonts?.load) void document.fonts.load(`700 40px ${LETTER_FONT}`, 'つくったもの').then(() => { labSlotF.fill(-1); dirty = true; }).catch(() => undefined);
   return {
     group, load, setProgress, tick, dispose, setView, down, move, up, key, focused, setEdit,
-    edges: () => { const f = Math.round(st.tf); return { atTop: f <= 0, atBottom: f >= st.n - 1, busy: open || edit || !!openB }; },
+    edges: () => { const f = Math.round(st.tf); return { atTop: f <= 0, atBottom: f >= st.n - 1, busy: open || edit || !!openB || !!colId }; },
     setOpen: (b) => { open = b; if (b) { drag = null; window.clearTimeout(lpTimer); } },
     setMode: (m) => { copyMode = m; emitUi(); },
     undo: () => { if (undo && canUndo(undo, performance.now())) { lib = undo.lib; undo = null; rebuild(); } },
     addFolder: () => { const r = createFolder(lib, ''); if (commit(r, r.id)) { setEdit(true); } },
     deleteFocused: () => { const f = view[Math.round(st.tf)]; if (f) commit(deleteFolder(lib, f.id), view[Math.max(0, Math.round(st.tf) - 1)]?.id); },
     closeBundle,
+    setColumn: (id) => { colId = id ?? ''; cellS.fill(0); dirty = true; fill(N_CELLS); },
+    suppressNextTap: () => { skipTap = true; },
+    takeOut: (folderId, bundleId, workId) => { commit(unbundle(lib, folderId, bundleId, workId), folderId); },
     rename: (i, title) => { const f = view[i]; if (f) commit(renameFolder(lib, f.id, title), f.id); },
     library: () => lib, ui,
     stats: { pictures: N_CELLS, tris: N_CELLS * 2 + 8, draws: 2 },

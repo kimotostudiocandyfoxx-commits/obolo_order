@@ -8,11 +8,13 @@ import {
 } from '@/lib/bluena/shelfStyle';
 import {
   planetChips, toggleChip, withChip, marksOf,
-  countLabel, menuActions, sortBySize, confirmText, moveTargets, pruneSelection, reasonText, runEdit, selectedCards, shelfRows, showsOpenChip, tapAction, toggle, SHELF_MAX,
+  countLabel, menuActions, sortBySize, confirmText, moveTargets, pruneSelection, reasonText, runEdit, selectedCards, shelfRows, tapAction, toggle, SHELF_MAX,
   type EditOp, type MenuAction, type Confirm, type ShelfMode, type ShelfOpen,
 } from '@/lib/bluena/shelfModel';
 import { BagMeter } from './BagMeter';
 import { BrushButton } from './BrushButton';
+import { BundleColumn } from './BundleColumn';
+import { colGestureStart, selectedIn, type Anchor, type Rect } from '@/lib/bluena/bundleColumn';
 import { afterLine, bagLine, bagVariantFrom, cardText, detailLine, dotsOf, graceLine, overLine, type BagVariant } from '@/lib/bluena/bag';
 import { OpenedView, type Opened } from '@/components/moon3d/DomeBrowseOverlay';
 import { BluenaIcon } from '@/components/moonchat/BluenaButton';
@@ -86,7 +88,7 @@ function BrushPill({ seed, onClick, disabled, children, ...rest }: { seed: strin
 const shelfHashLocal = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 
 /** a round thumbnail drawn like the dome's cell: the picture in a circle, the brushed ring, the badge */
-export const ShelfThumb = memo(function ShelfThumb({ item, size, selected, editing }: { item: BrowseItem; size: number; selected?: boolean; editing?: boolean }) {
+export const ShelfThumb = memo(function ShelfThumb({ item, size, selected, editing, open, selCount }: { item: BrowseItem; size: number; selected?: boolean; editing?: boolean; /** this bundle's column is open: a stronger ring and the stack mark flipped */ open?: boolean; /** send mode: how many of this bundle's members are selected */ selCount?: number }) {
   const bundle = item.kind === 'bundle';
   const strokes = useMemo(() => ringStrokes(ringSeed(item.id), bundle), [item.id, bundle]);
   const ms = bundle ? collageOf(item) : [];
@@ -117,7 +119,7 @@ export const ShelfThumb = memo(function ShelfThumb({ item, size, selected, editi
         )}
         {bundle && (
           <g transform={`translate(${bx} ${by})`} data-stack>
-            {([[4, -4, 0.7], [2, -2, 0.85], [0, 0, 1]] as const).map(([dx, dy, a]) => <circle key={dx} cx={dx} cy={dy} r={br * 0.82} fill={`rgba(246,236,210,${a})`} stroke={C.badgeLine} strokeWidth="1.6" />)}
+            {([[4, -4, 0.7], [2, -2, 0.85], [0, 0, 1]] as const).map(([dx, dy, a]) => <circle key={dx} cx={open ? -dx : dx} cy={open ? -dy : dy} r={br * 0.82} fill={`rgba(246,236,210,${a})`} stroke={C.badgeLine} strokeWidth="1.6" />)}
             <path d="M-4 -2H4M-4 3H4" stroke={C.badgeInk} strokeWidth="2.4" strokeLinecap="round" />
           </g>
         )}
@@ -141,6 +143,8 @@ export const ShelfThumb = memo(function ShelfThumb({ item, size, selected, editi
             <path d="M-8 0H8M0 -8V8M5 -3L8 0L5 3M-5 -3L-8 0L-5 3M-3 5L0 8L3 5M-3 -5L0 -8L3 -5" stroke={C.badgeInk} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
           </g>
         )}
+        {open && <circle data-open-ring r={REF_R + 11} fill="none" stroke="#ffd67a" strokeWidth="6" strokeDasharray="30 8 14 10" strokeLinecap="round" />}
+        {!!selCount && <g transform={`translate(${Math.cos(-0.8) * (REF_R + 4)} ${Math.sin(-0.8) * (REF_R + 4)})`} data-sel-count-badge={selCount}><circle r="20" fill="#ffd67a" stroke={TAG.outline} strokeWidth="2.6" /><text y="1" textAnchor="middle" dominantBaseline="central" fontSize="24" fontWeight="800" fill={TAG.outline} fontFamily={LETTER_FONT}>{selCount}</text></g>}
         {selected && (
           <g data-selected>
             <circle r={REF_R + 12} fill="none" stroke={GOLD} strokeWidth="8" strokeDasharray="120 10 60 14" strokeLinecap="round" />
@@ -154,7 +158,7 @@ export const ShelfThumb = memo(function ShelfThumb({ item, size, selected, editi
 
 const pill = (extra: React.CSSProperties = {}): React.CSSProperties => ({ minHeight: 40, padding: '0 14px', borderRadius: 999, border: 'none', background: C.tab, color: INK, fontFamily: SHELF_FONT, fontSize: 14, fontWeight: 700, boxShadow: `0 3px 0 ${INK}33`, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8, touchAction: 'manipulation', ...extra });
 const roundBtn = (size: number, extra: React.CSSProperties = {}): React.CSSProperties => ({ width: size, height: size, borderRadius: '50%', border: 'none', background: C.tab, boxShadow: `0 3px 0 ${INK}33`, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0, flex: 'none', touchAction: 'manipulation', ...extra });
-const MENU_LABEL: Record<MenuAction, string> = { move: 'うつす / コピー', remove: 'フォルダからはずす', bundleWith: 'ほかと まとめる', unbundle: 'まとめから だす', dissolve: 'まとめを ばらす', open: 'ひらく', pinCover: 'ひょうしにする', keepOnly: 'この版だけのこす', deleteVersion: 'この版をけす', deleteBundle: 'ぜんぶけす', keepPick: 'のこして ほかをけす' };
+const MENU_LABEL: Record<MenuAction, string> = { move: 'うつす / コピー', remove: 'フォルダからはずす', bundleWith: 'ほかと まとめる', unbundle: 'とりだす', dissolve: 'まとめを ばらす', open: 'ひらく', pinCover: 'ひょうしにする', keepOnly: 'この版だけのこす', deleteVersion: 'この版をけす', deleteBundle: 'ぜんぶけす', keepPick: 'のこして ほかをけす' };
 
 export type ShelfProps = {
   mode: ShelfMode;
@@ -175,7 +179,7 @@ export type ShelfProps = {
 };
 
 export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, open = true, position = 'absolute', initialSel, reduced = false, initialEdit = false, initialOpen = null, paidBytes }: ShelfProps) {
-  const [lib, setLib] = useState<CollectionSource>(() => source ?? mockCollection(5, undefined, true));
+  const [lib, setLib] = useState<CollectionSource>(() => source ?? mockCollection(5, undefined, true, typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('many') === '1'));
   // lab flags: ?quota=over, ?paid=<GB>, ?bag=1|2|3 (the bag drawing; 2 is the recommended default)
   const [flags, setFlags] = useState<{ over: boolean; paidGb: number; bag: BagVariant }>({ over: false, paidGb: 0, bag: 2 });
   useEffect(() => { const q = new URLSearchParams(window.location.search); setFlags({ over: q.get('quota') === 'over', paidGb: Number(q.get('paid')) || 0, bag: bagVariantFrom(q.get('bag')) }); }, []);
@@ -187,7 +191,11 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [keepPick, setKeepPick] = useState<string | null>(null);
   useEffect(() => { if (source) setLib(source); }, [source]);
-  const [openB, setOpenB] = useState<ShelfOpen>(initialOpen);
+  const [openB, setOpenB] = useState<ShelfOpen>(null);
+  void initialOpen;
+  const [col, setCol] = useState<{ anchor: Anchor; bounds: Rect } | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const swallow = useRef(false);
   const [sel, setSel] = useState<string[]>(initialSel ?? []);
   const [edit, setEdit] = useState(initialEdit);
   const [copyMode, setCopyMode] = useState<'copy' | 'move'>('copy');
@@ -202,7 +210,7 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const [chip, setChip] = useState<string | null>(null);
-  const baseRows = useMemo(() => withChip(shelfRows(lib, openB), chip), [lib, openB, chip]);
+  const baseRows = useMemo(() => withChip(shelfRows(lib, null), chip), [lib, chip]);
   const rows = useMemo(() => (edit && bySize ? sortBySize(baseRows) : baseRows), [baseRows, edit, bySize]);
   // bottom-up (owner 2026-12-21): the data is stored bottom first, the sheet shows it reversed and starts scrolled to the BOTTOM (like a chat); a row change keeps the distance from the bottom
   const shown = useMemo(() => bottomUp(rows), [rows]);
@@ -250,28 +258,51 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
   const lpMove = (e: React.PointerEvent) => { if (lp.current.t && Math.hypot(e.clientX - lp.current.x, e.clientY - lp.current.y) > 9) { window.clearTimeout(lp.current.t); lp.current.t = null; } };
   const lpEnd = () => { if (lp.current.t) { window.clearTimeout(lp.current.t); lp.current.t = null; } };
 
-  const tapItem = (row: BrowseFolder, it: BrowseItem) => {
+  /** members of a bundle as the column draws them (a versions bundle: newest first, each with its V mark) */
+  const membersOf = (b: BrowseItem): BrowseItem[] => (b.members ?? []).map((m) => (b.bundleKind === 'versions' ? { ...m, vmark: m.version } : m));
+  const closeCol = () => { setOpenB(null); setCol(null); };
+  /** open / fold the column of a bundle (found in the DOM by its ids: the icon stays in place, the column unfolds beside it) */
+  const toggleBundle = (folder: string, bundle: string) => {
+    if (openB && openB.bundle === bundle) { closeCol(); return; }
+    const body = bodyRef.current, sc = scroller.current, el = scroller.current?.querySelector(`[data-shelf-row="${folder}"] [data-pick="${bundle}"]`);
+    if (!body || !sc || !el) return;
+    const br = body.getBoundingClientRect(), er = el.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+    const iconSize = Math.min(er.width, er.height) * 0.8;
+    setCol({ anchor: { x: er.left - br.left + er.width * 0.1, y: er.top - br.top + er.height * 0.1, size: iconSize }, bounds: { x: 0, y: sr.top - br.top, w: br.width, h: sr.height } });
+    setOpenB({ folder, bundle });
+  };
+  const tapItem = (row: BrowseFolder, it: BrowseItem, fromColumn = false) => {
+    if (swallow.current) { swallow.current = false; return; }
     if (lp.current.fired) { lp.current.fired = false; return; }
-    const inBundle = !!openB && openB.folder === row.id;
+    const inBundle = fromColumn;
     if (keepPick && inBundle && it.vmark !== undefined && it.kind !== 'bundle') { setConfirm({ act: 'keepOnly', bundle: keepPick, key: it.id, plan: planKeepOnly(lib, keepPick, it.id) }); setKeepPick(null); return; }
     const a = tapAction(mode, it, { editing: edit, pendingBundle: !!pending });
     if (a === 'select') setSel((s) => toggle(s, it.id));
     else if (a === 'preview') setLook({ folder: row, item: it });
-    else if (a === 'openBundle') openBundle(row.id, it.id);
+    else if (a === 'openBundle') toggleBundle(row.id, it.id);
     else if (a === 'menu') setMenu({ row: row.id, id: it.id, inBundle });
     else if (a === 'bundleWith' && pending) {
       if (pending.folder !== row.id || pending.key === it.id) { setPending(null); return; }
       if (doEdit({ t: 'bundle', folder: row.id, a: pending.key, b: it.id }, 'まとめたよ')) setPending(null);
     }
   };
-  const openBundle = (folder: string, bundle: string) => { setOpenB({ folder, bundle }); window.setTimeout(() => scroller.current?.querySelector(`[data-shelf-row="${folder}"]`)?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }), 30); };
+  /** a gesture starting OUTSIDE the open column closes it at once and goes on as the normal scroll; a plain tap outside only closes it */
+  const onBodyPointerDown = (e: React.PointerEvent) => {
+    if (!openB) return;
+    const t = e.target as Element;
+    const inside = !!t.closest('[data-column]') || !!t.closest(`[data-pick="${openB.bundle}"]`) || !!t.closest('[data-shelf-menu],[data-confirm],[data-bag-card],[data-rename]');
+    const g = colGestureStart({ open: openB.bundle }, inside);
+    if (g.swallowTap) { closeCol(); swallow.current = true; window.setTimeout(() => { swallow.current = false; }, 450); }
+  };
   const rowOf = (id: string) => rows.find((r) => r.id === id);
-  const menuItem = menu ? rowOf(menu.row)?.items.find((i) => i.id === menu.id) : undefined;
+  const menuItem = menu ? rowOf(menu.row)?.items.flatMap((i) => [i, ...(i.kind === 'bundle' ? membersOf(i) : [])]).find((i) => i.id === menu.id) : undefined;
   const menuRow = menu ? rowOf(menu.row) : undefined;
+  const colRow = openB ? rowOf(openB.folder) : undefined;
+  const colBundle = colRow?.items.find((i) => i.id === openB?.bundle && i.kind === 'bundle');
+  useEffect(() => { if (openB && !colBundle) closeCol(); }, [openB, colBundle]); // eslint-disable-line react-hooks/exhaustive-deps
   const send = () => { const cards = selectedCards(rows, sel); if (cards.length) { onSend?.(cards); setSel([]); } };
-  const close = () => { setSel([]); setEdit(false); setOpenB(null); onClose(); };
+  const close = () => { setSel([]); setEdit(false); closeCol(); onClose(); };
   const addFolder = () => { const r = createFolder(lib, ''); if (!r.ok) { setToast(reasonText(r.reason)); return; } commitLib(r.lib, lib); setRename({ id: r.id, title: '' }); };
-  const openBundleTitle = openB ? shelfRows(lib).find((f) => f.id === openB.folder)?.items.find((i) => i.id === openB.bundle)?.title ?? 'まとめ' : '';
 
   return (
     <div ref={root} data-bluena-shelf data-mode={mode} data-open={open ? 1 : 0} data-edit={edit ? 1 : 0} aria-hidden={!open} style={{ position, inset: 0, zIndex: position === 'fixed' ? 60 : 20, pointerEvents: 'none', fontFamily: SHELF_FONT, color: CREAM }}>
@@ -279,14 +310,9 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
       <div data-shelf-sheet onClick={(e) => e.stopPropagation()} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: `${frac * 100}%`, transform: open ? 'translateY(0)' : 'translateY(104%)', transition: reduced ? 'none' : 'transform 260ms cubic-bezier(.2,.9,.3,1)', pointerEvents: open ? 'auto' : 'none', display: 'flex', flexDirection: 'column' }}>
         {/* the soft dry-brush top edge (flat, uneven) */}
         <svg width="100%" height="16" viewBox="0 0 400 16" preserveAspectRatio="none" style={{ display: 'block', flex: 'none', marginBottom: -1 }} aria-hidden><path d="M0 16V9C20 4 40 10 70 6S130 3 170 8 240 10 290 5 360 4 400 8V16Z" fill={SHEET_BG} /><path d="M0 9C20 4 40 10 70 6S130 3 170 8 240 10 290 5 360 4 400 8" stroke={CREAM} strokeOpacity=".55" strokeWidth="2" strokeDasharray="26 9 6 12" fill="none" vectorEffect="non-scaling-stroke" /></svg>
-        <div style={{ flex: 1, minHeight: 0, background: SHEET_BG, display: 'flex', flexDirection: 'column', position: 'relative' }}>
+        <div ref={bodyRef} onPointerDownCapture={onBodyPointerDown} style={{ flex: 1, minHeight: 0, background: SHEET_BG, display: 'flex', flexDirection: 'column', position: 'relative' }}>
           <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 10, padding: '4px 14px 4px 16px', minHeight: 48 }}>
-            {openB ? (
-              <button data-bundle-back onClick={() => setOpenB(null)} style={pill({ paddingLeft: 6 })}>
-                <span style={roundBtn(28, { boxShadow: 'none', background: `${INK}18` })}><svg width="13" height="13" viewBox="0 0 18 18"><path d="M11 3L5 9L11 15" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-                {openBundleTitle}
-              </button>
-            ) : <><BluenaIcon size={28} /><b style={{ fontSize: 18, fontFamily: LETTER_FONT, WebkitTextStroke: '0.4px #1d1633' }}>ブルーナ</b></>}
+            {<><BluenaIcon size={28} /><b style={{ fontSize: 18, fontFamily: LETTER_FONT, WebkitTextStroke: '0.4px #1d1633' }}>ブルーナ</b></>}
             {keepPick && <span data-pending style={{ fontSize: 13, background: LAV, color: '#fff', borderRadius: 999, padding: '4px 12px' }}>のこす版を タップ</span>}
             {pending && <span data-pending style={{ fontSize: 13, background: `${LAV}`, color: '#fff', borderRadius: 999, padding: '4px 12px' }}>まとめる あいてを タップ</span>}
             <span style={{ flex: 1 }} />
@@ -313,7 +339,7 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
           <div ref={scroller} data-sheet-rows onScroll={onRowsScroll} style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '0 0 10px', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}>
             {shown.map((r, ri) => (
               <div key={r.id} data-shelf-row={r.id} data-kind={r.kind} style={{ padding: '6px 0 2px' }}>
-                {edit && !openB && r.kind === 'smart' && shown[ri - 1]?.kind !== 'smart' && (
+                {edit && r.kind === 'smart' && shown[ri - 1]?.kind !== 'smart' && (
                   <div style={{ padding: '2px 16px 10px', display: 'flex', alignItems: 'center', gap: 10 }}>
                     <button data-new-folder aria-label="あたらしいフォルダ" onClick={addFolder} style={roundBtn(52, { border: `3px dashed ${INK}77` })}><svg width="24" height="24" viewBox="0 0 26 26"><path d="M13 4V22M4 13H22" stroke={INK} strokeWidth="4" strokeLinecap="round" /></svg></button>
                     <span style={{ fontSize: 13, opacity: 0.8 }}>あたらしいフォルダ</span>
@@ -323,10 +349,10 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
                   <BrushPill seed={r.id} data-folder-label={r.id} disabled={!(edit && r.kind === 'user')} onClick={() => setRename({ id: r.id, title: r.title })}>
                     <PlanetDot planet={r.planet} size={24} /><span>{labelText(r.title)}</span>
                   </BrushPill>
-                  {edit && r.kind === 'user' && !r.items.length && !openB && <button data-delete-folder onClick={() => doEdit0(() => deleteFolder(lib, r.id), lib, commitLib, setToast)} style={pill({ minHeight: 30, fontSize: 12, padding: '0 10px' })}>このフォルダをけす</button>}
+                  {edit && r.kind === 'user' && !r.items.length && <button data-delete-folder onClick={() => doEdit0(() => deleteFolder(lib, r.id), lib, commitLib, setToast)} style={pill({ minHeight: 30, fontSize: 12, padding: '0 10px' })}>このフォルダをけす</button>}
                   <span data-count style={{ fontSize: 12, fontFamily: LETTER_FONT, opacity: 0.7, marginLeft: 'auto', padding: '1px 9px', borderRadius: 10, border: `1.5px dashed ${CREAM}66` }}>{r.items.length}</span>
                 </div>
-                {r.id === COLLECTED_ROW && (() => { const all = planetChips(baseRowsAll(lib, openB)); return all.length > 1 ? (
+                {r.id === COLLECTED_ROW && (() => { const all = planetChips(baseRowsAll(lib)); return all.length > 1 ? (
                   <div data-planet-chips style={{ display: 'flex', gap: 6, padding: '6px 16px 0', alignItems: 'center' }}>
                     {all.map((p) => <button key={p} data-chip={p} aria-pressed={chip === p} aria-label={p} onClick={() => setChip((c) => toggleChip(c, p))} style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: chip === p ? `${CREAM}38` : 'transparent', padding: 0, display: 'grid', placeItems: 'center', cursor: 'pointer', outline: chip === p ? `2px solid ${GOLD}` : 'none' }}><PlanetDot planet={p} size={26} /></button>)}
                     <span style={{ fontSize: 11, opacity: 0.6 }}>タップで しぼる</span>
@@ -339,10 +365,9 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
                     return (
                       <span key={b.id} style={{ position: 'relative', flex: 'none', display: 'block' }}>
                         <button data-pick={b.id} aria-label={b.title} aria-pressed={mode === 'send' ? on : undefined} onClick={() => tapItem(r, b)} onPointerDown={lpStart} onPointerMove={lpMove} onPointerUp={lpEnd} onPointerCancel={lpEnd} onPointerLeave={lpEnd} onContextMenu={(e) => e.preventDefault()} style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', display: 'block', touchAction: 'pan-x pan-y', WebkitTouchCallout: 'none', userSelect: 'none', WebkitTapHighlightColor: 'transparent' }}>
-                          <ShelfThumb item={b} size={size} selected={mode === 'send' && on} editing={edit} />
+                          <ShelfThumb item={b} size={size} selected={mode === 'send' && on} editing={edit} open={openB?.bundle === b.id} selCount={mode === 'send' && b.kind === 'bundle' ? selectedIn((b.members ?? []).map((m) => m.id), b.id, sel).count : 0} />
                         </button>
                         {edit && dotsOf(b.bytes ?? 0, paid) > 0 && <span data-dots={dotsOf(b.bytes ?? 0, paid)} aria-hidden style={{ display: 'flex', justifyContent: 'center', gap: 3, marginTop: -1 }}>{Array.from({ length: dotsOf(b.bytes ?? 0, paid) }, (_, i) => <i key={i} style={{ width: 5, height: 5, borderRadius: '50%', background: CREAM, opacity: 0.85, display: 'block' }} />)}</span>}
-                        {showsOpenChip(mode, b, edit) && <button data-open-bundle={b.id} aria-label="ひらく" onClick={() => openBundle(r.id, b.id)} style={{ position: 'absolute', left: -6, top: -6, width: 34, height: 34, borderRadius: '50%', border: 'none', background: C.tab, boxShadow: `0 2px 0 ${INK}33`, padding: 0, display: 'grid', placeItems: 'center', cursor: 'pointer' }}><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 5L8 10L13 5" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
                       </span>
                     );
                   })}
@@ -359,6 +384,19 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
                 <button data-sheet-send onClick={send} disabled={!sel.length} style={{ minHeight: 48, minWidth: 120, borderRadius: 999, border: `2px solid ${NIGHT}`, background: sel.length ? CREAM : '#fff6de55', color: NIGHT, fontFamily: SHELF_FONT, fontSize: 16, cursor: sel.length ? 'pointer' : 'default' }}>おくる{sel.length ? ` (${sel.length})` : ''}</button>
               </>}
             </div>
+          )}
+
+          {openB && col && colBundle && colRow && (
+            <BundleColumn bundleId={openB.bundle} anchor={col.anchor} bounds={col.bounds} itemSize={Math.min(size, 72)} items={membersOf(colBundle)} reduced={reduced}
+              onWhole={mode === 'send' ? () => setSel((s) => toggle(s, openB.bundle)) : undefined} whole={sel.includes(openB.bundle)}
+              renderItem={(m) => (
+                <span style={{ position: 'relative', display: 'block' }}>
+                  <button data-pick={m.id} data-in-column aria-label={m.title} aria-pressed={mode === 'send' ? sel.includes(m.id) : undefined} onClick={() => tapItem(colRow, m, true)} style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', display: 'block', touchAction: 'pan-y', WebkitTouchCallout: 'none', userSelect: 'none', WebkitTapHighlightColor: 'transparent' }}>
+                    <ShelfThumb item={m} size={Math.min(size, 72)} selected={mode === 'send' && sel.includes(m.id)} editing={edit} />
+                  </button>
+                  {edit && dotsOf(m.bytes ?? 0, paid) > 0 && <span data-dots={dotsOf(m.bytes ?? 0, paid)} aria-hidden style={{ display: 'flex', justifyContent: 'center', gap: 3 }}>{Array.from({ length: dotsOf(m.bytes ?? 0, paid) }, (_, i) => <i key={i} style={{ width: 5, height: 5, borderRadius: '50%', background: CREAM, opacity: 0.85, display: 'block' }} />)}</span>}
+                </span>
+              )} />
           )}
 
           {toast && <div data-toast style={{ position: 'absolute', left: '50%', top: 8, transform: 'translateX(-50%)', zIndex: 9, background: C.tab, color: INK, fontSize: 14, padding: '8px 16px', borderRadius: 18, boxShadow: `0 3px 0 ${INK}33`, whiteSpace: 'nowrap' }}>{toast}</div>}
@@ -390,8 +428,8 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                         {acts.filter((a) => a !== 'move').map((a) => (
                           <button key={a} data-menu={a} onClick={() => {
-                            if (a === 'open') { setMenu(null); setEdit(false); openBundle(menuRow.id, key); }
-                            else if (a === 'keepPick') { setMenu(null); setKeepPick(key); openBundle(menuRow.id, key); }
+                            if (a === 'open') { setMenu(null); toggleBundle(menuRow.id, key); }
+                            else if (a === 'keepPick') { setMenu(null); setKeepPick(key); toggleBundle(menuRow.id, key); }
                             else if (a === 'pinCover' && openB) { if (doEdit({ t: 'pin', bundle: openB.bundle, key }, 'ひょうしに したよ')) setMenu(null); }
                             else if (a === 'keepOnly' && openB) { setConfirm({ act: 'keepOnly', bundle: openB.bundle, key, plan: planKeepOnly(lib, openB.bundle, key) }); setMenu(null); }
                             else if (a === 'deleteVersion' && openB) { setConfirm({ act: 'deleteVersion', bundle: openB.bundle, key, plan: planDeleteVersion(lib, key) }); setMenu(null); }
@@ -448,7 +486,7 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
                   <button data-confirm-ok onClick={() => {
                     const c = confirm; setConfirm(null);
                     const op: EditOp = c.act === 'keepOnly' ? { t: 'keepOnly', bundle: c.bundle, key: c.key } : c.act === 'deleteVersion' ? { t: 'deleteVersion', key: c.key } : { t: 'deleteBundle', bundle: c.bundle };
-                    if (doEdit(op, 'けしたよ')) { setOpenB(null); }
+                    if (doEdit(op, 'けしたよ')) { closeCol(); }
                   }} style={pill({ minHeight: 48, minWidth: 120, justifyContent: 'center', background: LAV, color: '#fff' })}>けす</button>
                 </div>
               </div>
@@ -475,4 +513,4 @@ function doEdit0(f: () => { lib: CollectionSource; ok: boolean; reason?: string 
 }
 
 /** the planets of the fixed planet row before any chip filter (so the chips stay while one is on) */
-const baseRowsAll = (lib: CollectionSource, open: ShelfOpen) => shelfRows(lib, open).find((r) => r.id === COLLECTED_ROW) ?? { id: '', kind: 'smart' as const, title: '', planet: '', items: [] };
+const baseRowsAll = (lib: CollectionSource) => shelfRows(lib, null).find((r) => r.id === COLLECTED_ROW) ?? { id: '', kind: 'smart' as const, title: '', planet: '', items: [] };

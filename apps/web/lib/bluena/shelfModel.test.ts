@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mockCollection, viewOf } from '@/lib/moon3d/collectionModel';
 import { cellOf } from '@/lib/moon3d/domeBrowse';
 import { ringStrokes, sheetFraction, thumbSize, labelText, REF_R } from './shelfStyle';
-import { menuActions, moveTargets, pruneSelection, runEdit, selectedCards, shelfRows, showsOpenChip, tapAction, toggle, SHELF_MAX } from './shelfModel';
+import { menuActions, moveTargets, pruneSelection, runEdit, selectedCards, shelfRows, tapAction, toggle, SHELF_MAX } from './shelfModel';
 
 describe('same picture as the dome', () => {
   it('the sheet rows are the dome rows (same folders, order, kinds, items)', () => {
@@ -32,10 +32,9 @@ describe('mode switching and selection', () => {
   const art = rows[1].items[0], song = rows[1].items.find((i) => i.kind === 'song')!, bundle = rows[2].items.find((i) => i.kind === 'bundle')!;
   it('browse: art / song = preview, bundle = open; send: tap = select; edit: tap = menu; pending bundle wins', () => {
     expect(tapAction('browse', art)).toBe('preview'); expect(tapAction('browse', song)).toBe('preview'); expect(tapAction('browse', bundle)).toBe('openBundle');
-    expect(tapAction('send', art)).toBe('select'); expect(tapAction('send', bundle)).toBe('select');
+    expect(tapAction('send', art)).toBe('select'); expect(tapAction('send', bundle)).toBe('openBundle');
     expect(tapAction('send', art, { editing: true })).toBe('menu'); expect(tapAction('browse', bundle, { editing: true })).toBe('menu');
     expect(tapAction('browse', art, { editing: true, pendingBundle: true })).toBe('bundleWith');
-    expect(showsOpenChip('send', bundle, false)).toBe(true); expect(showsOpenChip('browse', bundle, false)).toBe(false); expect(showsOpenChip('send', art, false)).toBe(false);
   });
   it('at most 4 selected, a 5th is ignored, tapping again unselects', () => {
     let s: string[] = [];

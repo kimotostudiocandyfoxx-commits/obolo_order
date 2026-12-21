@@ -27,6 +27,8 @@ import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
 import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
 import { mockCollection } from '@/lib/moon3d/domeBrowse';
 import type { BrowseUi } from './DomeBrowser';
+import type { BrowseFolder, BrowseItem } from '@/lib/moon3d/domeBrowse';
+import { DomeBundleColumn } from './DomeBundleColumn';
 import { BrushButton } from '@/components/bluena/BrushButton';
 import { DomeBrowseOverlay, hintSeen, markHintSeen, type Opened } from './DomeBrowseOverlay';
 import { SummonPicker, type LabelApi } from './SummonPicker';
@@ -88,6 +90,10 @@ export function Moon3DLab() {
   const reduced = useMemo(() => typeof window !== 'undefined' && (new URLSearchParams(window.location.search).get('reduced') === '1' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
   const [bui, setBui] = useState<BrowseUi | null>(null);
   const [renaming, setRenaming] = useState<{ folder: number; title: string } | null>(null);
+  // the expanded bundle column over the dome (owner 2026-12-21): a DOM column beside the tapped bundle icon, the same one as the compact sheet's
+  const [colUi, setColUi] = useState<{ folder: BrowseFolder; item: BrowseItem; anchor: { x: number; y: number; size: number }; bounds: { x: number; y: number; w: number; h: number } } | null>(null);
+  const closeCol = useCallback(() => { setColUi(null); wref.current?.browser?.setColumn(null); }, []);
+  useEffect(() => { if (phase !== 'seated' && colUi) closeCol(); }, [phase, colUi, closeCol]);
   const closeOpened = useCallback(() => { setOpened(null); wref.current?.browser?.setOpen(false); }, []);
   const [thread, setThread] = useState<ChatThread | null>(null);
   const [tapState, setTapState] = useState<TapState>(tapIdle);
@@ -327,6 +333,14 @@ export function Moon3DLab() {
           else if (e.type === 'ui') setBui(e.ui);
           else if (e.type === 'rename') setRenaming({ folder: e.folder, title: e.title });
           else if (e.type === 'open') { setOpened({ folder: e.folder, item: e.item }); wref.current?.browser?.setOpen(true); }
+          else if (e.type === 'bundle') {
+            setColUi((cur) => {
+              if (cur && cur.item.id === e.item.id) { wref.current?.browser?.setColumn(null); return null; }
+              const w = canvasRef.current?.clientWidth ?? window.innerWidth, h = canvasRef.current?.clientHeight ?? window.innerHeight;
+              wref.current?.browser?.setColumn(e.item.id);
+              return { folder: e.folder, item: e.item, anchor: e.rect, bounds: { x: 8, y: 72, w: w - 16, h: h - 72 - 16 } };
+            });
+          }
         },
       },
       dpr: Number(params.get('dpr')) || 1, // 1x (R-PERF-01); ?dpr= overrides
@@ -409,6 +423,7 @@ export function Moon3DLab() {
           <Suspense fallback={null}><BatiTalkLazy overlay={{ onBack: leaveChat, align: batiOv.align, leaving: batiOv.leaving }} /></Suspense>
         </div>
       )}
+      {phase === 'seated' && colUi && <DomeBundleColumn colUi={colUi} edit={!!bui?.edit} reduced={reduced} canvas={canvasRef.current} onClose={closeCol} onPick={(m) => { setOpened({ folder: colUi.folder, item: m }); wref.current?.browser?.setOpen(true); }} onTakeOut={(m) => { wref.current?.browser?.takeOut(colUi.folder.id, colUi.item.id, m.id); closeCol(); }} suppress={() => wref.current?.browser?.suppressNextTap()} />}
       <DomeBrowseOverlay ui={phase === 'seated' ? bui : null} api={wref.current?.browser ?? null} rename={renaming} onRenameDone={() => setRenaming(null)} opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />
       {!chatting && <BluenaButton onPick={thread ? (it) => bluenaPick.current?.(it) : undefined} />}
     </div>
