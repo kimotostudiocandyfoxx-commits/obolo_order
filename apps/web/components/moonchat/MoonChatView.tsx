@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChatApi, ChatMessage } from '@/lib/core/chat/types';
 import { lightMode } from '@/lib/perf/lightMode';
-import { autoSlot, metaOf, renderPlan, type Mark, type RenderPlan } from '@/lib/moonchat/adapter';
+import { metaOf, renderPlan, type Mark, type RenderPlan } from '@/lib/moonchat/adapter';
 import { FRIEND_IDS } from '@/lib/moonchat/faceBoxes';
-import { autoStickerId, orderedSlots, packUrls, resolveSticker, usablePack, type StickerPack } from '@/lib/moonchat/stickers';
+import { orderedSlots, packUrls, resolveSticker, usablePack, type StickerPack } from '@/lib/moonchat/stickers';
 import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailability, type RecognizerCtor } from '@/lib/moonchat/speech';
 import { micAdvice, type MicFault } from '@/lib/mic/core';
 import { ME, NAMES, OPENING, PICS, buildChatWorld, replyTo, type ChatWorld } from '@/lib/moonchat/world';
@@ -15,8 +15,7 @@ import { groundLayout, type FigAlign, type Feet } from '@/lib/moonchat/layout';
 import { followsNewest, isScrollMove, type Pt } from '@/lib/moonchat/scrollGesture';
 import { OWN_MAX, atNewest, displayOrder, newestScrollTop, type Order } from '@/lib/moonchat/timeline';
 import { parseMicStyle, MIC_STYLES, MIC_STYLE_JA, type MicStyle } from '@/lib/moonchat/micMode';
-import { parseBtn, type BtnVariant } from './ButtonArt';
-import { Composer, composerMetrics, type Layout, type StickerMode } from './Composer';
+import { Composer, composerMetrics, type Layout } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
 import { VoiceSheet } from './VoiceSheet';
@@ -66,8 +65,6 @@ export type MoonChatViewProps = {
   mic?: 'fake' | 'denied' | 'unsupported';
   /** mic input style: hold | tap | both (default: the saved setting, else both) */
   micStyle?: MicStyle;
-  /** painted button variant 1|2|3 (default: ?btn= in the URL, else 1) */
-  btn?: BtnVariant;
   /** extra round buttons left of the mic */
   leftTools?: React.ReactNode;
   micScript?: string;
@@ -155,9 +152,6 @@ export function MoonChatView(p: MoonChatViewProps) {
   const setTune = (t: VoiceOverrides) => { setTuneS(t); saveTune(t); vq.current?.setOverrides(t); };
   const [micStyle, setMicStyleS] = useState<MicStyle>(() => p.micStyle ?? parseMicStyle(LS('obolo.moonchat.micmode')));
   const setMicStyle = (v: MicStyle) => { setMicStyleS(v); LS('obolo.moonchat.micmode', v); };
-  const [btn, setBtn] = useState<BtnVariant>(() => p.btn ?? parseBtn(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('btn') : null));
-  const [mode, setModeS] = useState<StickerMode>(() => { const v = LS('obolo.moonchat.sticker2'); return v === 'auto' || v === 'plain' ? v : 'manual'; });
-  const setMode = (m: StickerMode) => { setModeS(m); LS('obolo.moonchat.sticker2', m); setPick(null); };
   const light = useMemo(() => lightMode(), []);
   const reduced = useMemo(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, []);
   const calm = light || reduced || effects === 'reduced';
@@ -168,7 +162,6 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [cur, setCur] = useState<{ key: string; plan: RenderPlan } | null>(null);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [text, setText] = useState('');
-  const [pick, setPick] = useState<string | null>(null);
   const layout: Layout = p.composer ?? 'arc';
   const [kb, setKb] = useState(!!p.keyboard);
   const [sel, setSelS] = useState<string>(() => LS('obolo.moonchat.lastSticker') ?? 'neutral');
@@ -458,7 +451,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     const m = getPv();
     if (m.busy || busy.current || phaseRef.current === 'approach' || phaseRef.current === 'cutover') return;
     const st = resolveSticker(p.myPack, slot);
-    const kind = mode === 'plain' || !st ? 'none' : st.kind === 'motion' && st.motion ? 'motion' : 'still';
+    const kind = !st ? 'none' : st.kind === 'motion' && st.motion ? 'motion' : 'still';
     const pl = planPreview({ enabled: ownOn, sticker: kind, stickerMs: st?.motion?.durationMs, speakMs: line.seconds * 1000, calm });
     if (!pl) return;
     const cut = splitDisplayLines(t, cplRef.current);
@@ -523,19 +516,15 @@ export function MoonChatView(p: MoonChatViewProps) {
   };
   const retry = (l: Entry) => { if (l.kind === 'text' && l.text) void deliver({ text: l.text, slot: l.slot ?? 'neutral', marks: l.marks }, l.key); else if (l.src) void deliver({ img: l.src }, l.key); };
 
-  /** what a finished message carries: by the sticker setting */
+  /** what a finished message carries: the sticker you chose (the one on the arc when you started, plus the slides while talking as marks) */
   const stickerFor = (t: string, base: string, marks: Mark[]): { slot: string; marks: Mark[] } => {
     const n = [...t].length;
-    if (mode === 'plain') return { slot: orderedSlots(p.myPack)[0]?.id ?? 'neutral', marks: [] };
-    if (mode === 'auto') return { slot: pick ?? autoStickerId(p.myPack, autoSlot(t)), marks: [] };
     return { slot: base, marks: marks.filter((k) => k.at > 0 && k.at < n) };
   };
 
   // the keyboard
-  const textNow = text.trim();
   const kbCur = kbBase ?? selOk;
   const onStripPick = (id: string) => {
-    if (mode === 'auto') { setPick(pick === id ? null : id); return; }
     const caret = inputRef.current?.selectionStart ?? text.length;
     const idx = [...text.slice(0, caret)].length;
     if (!text.trim() || idx === 0) { setKbBase(id); setTextMarks([]); }
@@ -543,7 +532,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     setSel(id);
   };
   const segments = useMemo(() => {
-    if (mode !== 'manual' || !textMarks.length) return [] as { text: string; slot: string }[];
+    if (!textMarks.length) return [] as { text: string; slot: string }[];
     const cs = [...text];
     const cuts = textMarks.filter((k) => k.at > 0 && k.at < cs.length);
     const out: { text: string; slot: string }[] = [];
@@ -552,7 +541,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     for (const k of cuts) { out.push({ text: cs.slice(from, k.at).join(''), slot }); from = k.at; slot = k.slot; }
     out.push({ text: cs.slice(from).join(''), slot });
     return out;
-  }, [mode, textMarks, text, kbCur]);
+  }, [textMarks, text, kbCur]);
   const submit = () => {
     const t = text.trim();
     if (!t) return;
@@ -560,7 +549,6 @@ export function MoonChatView(p: MoonChatViewProps) {
     setText('');
     setTextMarks([]);
     setKbBase(null);
-    if (mode === 'auto') setPick(null);
     void deliver({ text: t, ...st });
   };
 
@@ -618,7 +606,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   }, [p.onClose]);
 
   // ---- layout: the figure stands on the floor line, the timeline of lines is in the upper part of the screen
-  const bottomUi = composerMetrics(layout, size.w, size.h, kb, mode, segments.length > 0).bottom;
+  const bottomUi = composerMetrics(layout, size.w, size.h, kb, false, segments.length > 0).bottom;
   const art = useArtBox(resolveSticker(p.stickers, 'neutral')?.still.url ?? `/lab/chibi2d/${friendId}.webp`);
   const feetFrac = art.feet;
   const G = groundLayout({ w: size.w, h: size.h, bottomUi, feet: p.feet, align: p.align ? { a: p.align, art } : null });
@@ -738,10 +726,8 @@ export function MoonChatView(p: MoonChatViewProps) {
         w={size.w}
         h={size.h}
         pack={p.myPack ?? null}
-        sel={mode === 'plain' ? orderedSlots(p.myPack)[0]?.id ?? 'neutral' : selOk}
+        sel={selOk}
         setSel={onSel}
-        mode={mode}
-        setMode={setMode}
         kb={kb}
         setKb={setKb}
         text={text}
@@ -749,14 +735,13 @@ export function MoonChatView(p: MoonChatViewProps) {
         inputRef={inputRef}
         onSendText={submit}
         onStripPick={onStripPick}
-        strip={{ chosen: mode === 'auto' ? pick : mode === 'manual' ? (textMarks.length ? textMarks[textMarks.length - 1].slot : kbCur) : null, auto: mode === 'auto' && textNow ? autoStickerId(p.myPack, autoSlot(text)) : null }}
+        strip={{ chosen: textMarks.length ? textMarks[textMarks.length - 1].slot : kbCur }}
         segments={segments}
         talking={talking}
         cancelling={false}
         onTalkStart={onTalkStart}
         onTalkEnd={onTalkEnd}
         micStyle={micStyle}
-        btn={btn}
         liveText={liveText}
         leftTools={p.leftTools}
         micBlocked={micBlocked}
@@ -779,7 +764,6 @@ export function MoonChatView(p: MoonChatViewProps) {
             <button key={id} data-pick={id} aria-label={NAMES[id]} onClick={() => setFriendId(id)} style={{ width: 28, height: 28, borderRadius: '50%', border: `2px solid ${id === friendId ? CREAM : 'transparent'}`, padding: 0, background: `#f3e4c2 url(/lab/chibi2d/${id}-t.webp) 50% 3%/210% auto no-repeat`, cursor: 'pointer' }} />
           ))}
           <button data-mic-style={micStyle} onClick={() => setMicStyle(MIC_STYLES[(MIC_STYLES.indexOf(micStyle) + 1) % MIC_STYLES.length])} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>マイク：{MIC_STYLE_JA[micStyle]}</button>
-          {([1, 2, 3] as const).map((v) => <button key={v} data-btn-variant={v} onClick={() => { setBtn(v); try { const u = new URL(window.location.href); u.searchParams.set('btn', String(v)); window.history.replaceState(null, '', u); } catch { /* lab only */ } }} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: btn === v ? CREAM : 'transparent', color: btn === v ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>ボタン{v}</button>)}
           <button data-voice-toggle={voiceOn ? 'on' : 'off'} onClick={toggleVoice} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: voiceOn ? CREAM : 'transparent', color: voiceOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{voiceOn ? 'こえ：あり' : 'こえ：なし'}</button>
           {p.voiceLab && <button data-voice-sheet-open onClick={() => setVoiceSheet((v) => !v)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>こえの設定</button>}
           <button data-own-toggle={ownOn ? 'on' : 'off'} onClick={() => setOwnOn(!ownOn)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: ownOn ? CREAM : 'transparent', color: ownOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{ownOn ? 'じぶんの見え方：する' : 'じぶんの見え方：しない'}</button>

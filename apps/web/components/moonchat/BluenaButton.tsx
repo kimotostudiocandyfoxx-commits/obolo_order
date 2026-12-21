@@ -1,7 +1,7 @@
 'use client';
 
 import type { CSSProperties } from 'react';
-import { BtnArt, type BtnVariant } from './ButtonArt';
+import { BtnArt } from './ButtonArt';
 
 /**
  * The Bluena button (owner 12/21): a round button just LEFT of the mic in every chat composer (friend chat and Bati chat). Opens the Bluena picker sheet.
@@ -29,10 +29,10 @@ export const bluenaGlyph = () => (
   </g>
 );
 
-export function BluenaButton({ onClick, size = 56, style, variant = 1, calm, active }: { onClick: () => void; size?: number; style?: CSSProperties; variant?: BtnVariant; calm?: boolean; active?: boolean }) {
+export function BluenaButton({ onClick, size = 56, style, calm, active }: { onClick: () => void; size?: number; style?: CSSProperties; calm?: boolean; active?: boolean }) {
   return (
     <button data-bluena-btn aria-label="ブルーナ" onClick={onClick} style={{ width: size, height: size, border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, flex: 'none', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', ...style }}>
-      <BtnArt variant={variant} kind="bluena" size={size} glyph={bluenaGlyph} state={active ? 'pressed' : 'idle'} calm={calm} />
+      <BtnArt kind="bluena" size={size} glyph={bluenaGlyph} state={active ? 'pressed' : 'idle'} calm={calm} />
     </button>
   );
 }

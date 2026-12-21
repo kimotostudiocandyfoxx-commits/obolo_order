@@ -97,8 +97,6 @@ export const metaOf = (p: Pick<RenderPlan, 'mood' | 'expr'>, slot?: string, mark
   return { v: 1, mood: p.mood, slot: slot ?? p.expr, ...(mk.length ? { marks: mk } : {}) };
 };
 
-/** the sticker the mood rules pick for this text (the sender's AUTO choice; neutral when unsure) */
-export const autoSlot = (text: string): Expr => renderPlan({ text, speaker: { id: '' } }).expr;
 
 /** the sticker id showing `t` seconds into the line: the sender's marks (as times), else the line's sticker while it holds, else neutral */
 export function slotAt(p: Pick<RenderPlan, 'slotId' | 'exprHold' | 'span' | 'slotMarks'>, t: number): string {

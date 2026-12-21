@@ -1,17 +1,13 @@
 'use client';
 
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import { type CSSProperties, type ReactNode } from 'react';
 
 /**
  * The composer's painted buttons (mic, keyboard, cancel, and the Bluena ring): flat, hand-painted, slightly deformed; no glow, no emoji,
  * no gradients. Everything is inline SVG with irregular hand-made outlines (a seeded wobble: no filters, so it is cheap on an iPad).
- *   variant 1  cream round buttons, brush-outlined icons, a dry-brush rim
- *   variant 2  small painted pebbles / moons: the mic pebble has a crescent notch, the keyboard sits on a flat pebble
- *   variant 3  soft cloud puffs (the Bluena cloud family) with painted icons
+ * Style (owner 12/21, final): cream round buttons, brush-outlined icons, a dry-brush rim.
  * States: idle | pressed | listening (a calm brush ring that pulses: flat, opaque; static when `calm`) | disabled.
  */
-export type BtnVariant = 1 | 2 | 3;
-export const parseBtn = (v: string | null | undefined): BtnVariant => (v === '2' ? 2 : v === '3' ? 3 : 1);
 export type BtnState = 'idle' | 'pressed' | 'listening' | 'disabled';
 export const INK = '#1d1633';
 export const CREAM = '#fff6de';
@@ -37,21 +33,8 @@ export function blobPath(seed: number, r = 44, wobble = 0.05, n = 12, sx = 1, sy
   }
   return d + 'Z';
 }
-/** a scalloped cloud outline: k bumps around a ring */
-export function cloudPath(seed: number, r = 40, k = 8): string {
-  const R = rnd(seed);
-  const pts: [number, number][] = [];
-  for (let i = 0; i < k; i++) { const a = (i / k) * Math.PI * 2 - Math.PI / 2 + (R() - 0.5) * 0.1; const rr = r * (1 + (R() - 0.5) * 0.08); pts.push([50 + Math.cos(a) * rr, 50 + Math.sin(a) * rr]); }
-  let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
-  const br = r * Math.sin(Math.PI / k) * 1.18;
-  for (let i = 1; i <= k; i++) { const p = pts[i % k]; d += ` A${f(br * (0.95 + R() * 0.1))} ${f(br)} 0 0 1 ${f(p[0])} ${f(p[1])}`; }
-  return d + 'Z';
-}
 const BLOB = blobPath(7, 43, 0.045);
 const BLOB_RIM = blobPath(19, 45, 0.05);
-const PEBBLE = blobPath(11, 43, 0.07, 10);
-const PEBBLE_FLAT = blobPath(23, 43, 0.05, 12, 1.02, 0.78);
-const CLOUD = cloudPath(5, 38, 8);
 
 /** the tiny hand-drawn mic: a chubby capsule, a wobbly cradle, a short stem and a foot (a 24 box) */
 export function MicGlyph({ color = INK, fill = 'none', w = 2.1 }: { color?: string; fill?: string; w?: number }) {
@@ -86,7 +69,6 @@ const CSS = `
 `;
 
 type ShellProps = {
-  variant: BtnVariant;
   kind: 'mic' | 'kb' | 'cancel' | 'bluena';
   state?: BtnState;
   size: number;
@@ -99,28 +81,19 @@ type ShellProps = {
 };
 
 /** the painted body of a button: no event handling (the real <button> sits around it) */
-export function BtnArt({ variant, kind, state = 'idle', size, calm, glyph, label }: ShellProps) {
-  const id = useId().replace(/:/g, '');
+export function BtnArt({ kind, state = 'idle', size, calm, glyph, label }: ShellProps) {
   const live = state === 'listening';
   const pressed = state === 'pressed';
   const body = live ? PAINT : pressed ? CREAM_DEEP : CREAM;
   const iconC = live ? CREAM : INK;
   const gs = size * 0.5;
-  const pebbleNotch = variant === 2 && kind === 'mic';
-  const shape = variant === 3 ? CLOUD : variant === 2 ? (kind === 'mic' || kind === 'bluena' ? PEBBLE : PEBBLE_FLAT) : BLOB;
-  const rim = variant === 3 ? cloudPath(31, 40, 8) : variant === 2 ? (kind === 'kb' ? blobPath(37, 45, 0.05, 12, 1.03, 0.8) : blobPath(37, 45, 0.07, 10)) : BLOB_RIM;
-  const maskId = `m${id}`;
   return (
-    <svg data-bart={variant} data-state={state} width={size} height={size} viewBox="0 0 100 100" style={{ overflow: 'visible', display: 'block', transform: pressed ? 'scale(.94) translateY(2px)' : undefined, transition: 'transform 90ms', opacity: state === 'disabled' ? 0.5 : 1 }} aria-hidden>
+    <svg data-bart data-state={state} width={size} height={size} viewBox="0 0 100 100" style={{ overflow: 'visible', display: 'block', transform: pressed ? 'scale(.94) translateY(2px)' : undefined, transition: 'transform 90ms', opacity: state === 'disabled' ? 0.5 : 1 }} aria-hidden>
       <style>{CSS}</style>
-      {pebbleNotch && <defs><mask id={maskId}><rect width="100" height="100" fill="#fff" /><circle cx="80" cy="22" r="17" fill="#000" /></mask></defs>}
-      {live && <path data-ring data-bart-anim d={variant === 3 ? cloudPath(41, 46, 8) : blobPath(43, 52, 0.04)} fill="none" stroke={PAINT} strokeWidth="5" strokeLinecap="round" strokeDasharray="38 7 20 6 44 5" style={{ transformOrigin: '50px 50px', animation: calm ? undefined : 'bart-ring 1.3s ease-in-out infinite' }} />}
-      <g mask={pebbleNotch ? `url(#${maskId})` : undefined}>
-        <path d={shape} fill={body} stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
-        {/* dry-brush rim: a second, broken, thinner outline slightly off */}
-        <path d={rim} fill="none" stroke={INK} strokeWidth="2" strokeLinecap="butt" strokeDasharray="30 9 14 6 40 11 8 7" opacity={live ? 0.55 : 0.7} />
-      </g>
-      {variant === 2 && kind === 'mic' && <path d="M72 6 C64 8 62 20 70 29 C74 33 80 35 86 34" fill="none" stroke={INK} strokeWidth="3.6" strokeLinecap="round" />}
+      {live && <path data-ring data-bart-anim d={blobPath(43, 52, 0.04)} fill="none" stroke={PAINT} strokeWidth="5" strokeLinecap="round" strokeDasharray="38 7 20 6 44 5" style={{ transformOrigin: '50px 50px', animation: calm ? undefined : 'bart-ring 1.3s ease-in-out infinite' }} />}
+      <path d={BLOB} fill={body} stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
+      {/* dry-brush rim: a second, broken, thinner outline slightly off */}
+      <path d={BLOB_RIM} fill="none" stroke={INK} strokeWidth="2" strokeLinecap="butt" strokeDasharray="30 9 14 6 40 11 8 7" opacity={live ? 0.55 : 0.7} />
       <svg x={50 - gs / 2} y={label ? 50 - gs * 0.62 : 50 - gs / 2} width={gs} height={gs} viewBox="0 0 24 24" overflow="visible">{glyph({ color: iconC, fill: live ? CREAM : '#fffbee' })}</svg>
       {label && <text x="50" y="80" textAnchor="middle" fontSize="13" fontWeight="700" fill={INK} stroke={body} strokeWidth="3" paintOrder="stroke" style={{ fontFamily: 'inherit' }}>{label}</text>}
     </svg>
