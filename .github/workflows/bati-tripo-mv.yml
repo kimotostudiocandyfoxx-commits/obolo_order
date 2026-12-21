@@ -8,6 +8,10 @@ on:
         description: 'dry = free save-path check; tripo = ONE paid call'
         required: true
         default: 'dry'
+      fourth:
+        description: 'empty = [front, left, back]; mirror = add the left view mirrored as the 4th (right) image'
+        required: false
+        default: ''
       max_yen:
         description: 'hard cap in yen'
         required: true
@@ -42,7 +46,7 @@ jobs:
           MAXY: ${{ github.event.inputs.max_yen }}
           RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
         run: |
-          export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
+          export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY" FOURTH="${{ github.event.inputs.fourth }}"
           mkdir -p design/concepts/moon/bati-original-wings/tripo-mv
           if [ "$STAGE" = dry ]; then DRY=1 node scripts/moonassets/bati-tripo-mv.mjs design/concepts/moon/bati-original-wings/turnaround/graded design/concepts/moon/bati-original-wings/tripo-mv
           elif [ "$STAGE" = tripo ]; then

@@ -37,6 +37,7 @@ if (DRY) {
   process.exit(0);
 }
 const images = [await jpg('front'), await jpg('side'), await jpg('back')];
+if (process.env.FOURTH === 'mirror') images.push(`data:image/jpeg;base64,${(await sharp(`${PIC}/side.webp`).flop().flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer()).toString('base64')}`);
 const taskUUID = randomUUID();
 const settings = { pbr: false, textureAlignment: 'original_image', faceLimit: 6000 };
 try {

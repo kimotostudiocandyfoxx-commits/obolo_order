@@ -1,6 +1,7 @@
 // Raw Tripo GLB of the Moon Bati (winged) -> game GLB: weld, decimate (<= TRIS), orient the face to +z, split the fused mesh into
 // body + two wings (nodes `body`, `wingL`, `wingR`, each wing's origin = its hinge, so flapping is an open/close swing about y), regraded texture (1024 jpeg), feet at y=0.
-//   node scripts/moonassets/bati-process.mjs raw.glb graded.jpg out.glb [--tris 1450]   env: M3D_TOOLS
+//   node scripts/moonassets/bati-process.mjs raw.glb graded.jpg out.glb [--tris 1450] [--mirror]   env: M3D_TOOLS
+// --mirror (tried, NOT used): the raw multiview model is flat on its right side (no right picture was sent); mirroring the good half across z=0 also mirrors the swirl into a vase-like neck, so the plain model is used and its good side is the left side (+x after orienting), the side that faces the player when Bati follows on the right.
 import { createRequire } from 'node:module';
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,6 +16,34 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const d = await io.read(inp);
 await d.transform(dequantize(), dedup(), flatten(), joinMeshes(), weld({ tolerance: 1e-5 }));
 const count = () => d.getRoot().listMeshes().reduce((n, m) => n + m.listPrimitives().reduce((k, p) => k + p.getIndices().getCount() / 3, 0), 0);
+if (rest.includes('--mirror')) { // build the symmetric body from the good half (z <= 0): clamp the cut vertices to the plane, add the mirrored copy with reversed winding, weld the seam
+  const pr = d.getRoot().listMeshes()[0].listPrimitives()[0];
+  const P0 = pr.getAttribute('POSITION'), N0 = pr.getAttribute('NORMAL'), U0 = pr.getAttribute('TEXCOORD_0'), I0 = pr.getIndices().getArray();
+  // clip every triangle against the plane z = 0 (keep z <= 0), interpolating position, normal and uv, so the seam is exact; then mirror the result
+  const V = (i) => { const p = [0, 0, 0], n = [0, 0, 0], u = [0, 0]; P0.getElement(i, p); N0.getElement(i, n); U0.getElement(i, u); return [...p, ...n, ...u]; }; // 8 floats
+  const lerp = (A, B, t) => A.map((x, k) => x + (B[k] - x) * t);
+  const tris = [];
+  for (let t = 0; t < I0.length; t += 3) {
+    const poly = [V(I0[t]), V(I0[t + 1]), V(I0[t + 2])], out = [];
+    for (let k = 0; k < 3; k++) {
+      const A = poly[k], B = poly[(k + 1) % 3], ina = A[2] <= 0, inb = B[2] <= 0;
+      if (ina) out.push(A);
+      if (ina !== inb) { const c = lerp(A, B, (0 - A[2]) / (B[2] - A[2])); c[2] = 0; out.push(c); }
+    }
+    for (let k = 1; k + 1 < out.length; k++) tris.push([out[0], out[k], out[k + 1]]);
+  }
+  const m = tris.length * 3;
+  const pos = new Float32Array(m * 6), nor = new Float32Array(m * 6), uv = new Float32Array(m * 4), idx = new Uint32Array(m * 2);
+  tris.forEach((T, i) => T.forEach((v, k) => {
+    const j = i * 3 + k;
+    pos.set([v[0], v[1], v[2]], j * 3); pos.set([v[0], v[1], -v[2]], (m + j) * 3);
+    nor.set([v[3], v[4], v[5]], j * 3); nor.set([v[3], v[4], -v[5]], (m + j) * 3);
+    uv.set([v[6], v[7]], j * 2); uv.set([v[6], v[7]], (m + j) * 2);
+    idx[j] = j; idx[m + i * 3 + (k === 1 ? 2 : k === 2 ? 1 : 0)] = m + j; // mirrored copy: reversed winding
+  }));
+  pr.getAttribute('POSITION').setArray(pos); pr.getAttribute('NORMAL').setArray(nor); pr.getAttribute('TEXCOORD_0').setArray(uv); pr.getIndices().setArray(idx);
+  await d.transform(weld({ tolerance: 1e-5 }));
+}
 const before = count();
 // the split loses a few triangles to the rounding of the cut: aim a little above so the final count stays within the budget
 await d.transform(simplify({ simplifier: MeshoptSimplifier, ratio: TRIS / before, error: 0.05, lockBorder: false }), prune());
