@@ -284,6 +284,20 @@ Bati and Bluena are a set. On every planet and on the Moon, tapping Bati opens t
 - **Bati's own sticker set is needed**: closed-mouth motion stickers (MOTION-STICKERS.md style) for a short list: listening, thinking, working, happy, sorry, resting. P1 uses existing still poses as placeholders; the art is an owner/artist task.
 - Thin top strip: close, and the unread crescent.
 
+### 6.6 Layout patterns, composer and Bluena picker (lab `/lab/bati-talk`, 2026-12-21)
+
+- **Four layouts compared** (`?layout=1|2|3|4`, lab only, canned replies, no LLM): 1 one big hand-painted shape from Bati's mouth, 2 Bati sits on the bubble, 3 sky text with Bati grounded (the friend-chat look), 4 Bluena's cloud is the bubble. Recommendation: 3 as the base (one pattern across the app), with the price and result cards in the flow.
+- **Composer = the friend chat's** (`components/moonchat/Composer`, plain mode: no sticker arc): big mic centre bottom (hold to talk, release sends, slide up cancels, live words in the hand-lettered text, 3 s `なおす`), keyboard button right, **Bluena button just left of the mic**; the text input appears only after the keyboard button. No image button, no send arrow of the old screen.
+- **Keyboard-aware**: `visualViewport` gives the docked keyboard's height (`lib/moonchat/keyboard.ts`, `keyboardReserve` in `lib/bati/talkLab.ts`); the composer rides above it, the figure shrinks, the newest text stays in the upper part. A floating / split iPad keyboard does not resize the viewport: while an input is focused the lower ~42% is treated as covered.
+- **Bluena picker sheet** (slides up, <= 55% of the height): folder rows of round thumbnails (bundles = round collage; data from `lib/moon3d/collectionModel.ts`), tap = select (flat ring), up to 4 per send (a bundle counts as one), `おくる` / `やめる`. A sent item is a **'work-card' message** (`lib/moonchat/workCard.ts`: kind `work`, the card in `meta.wc`, backward compatible) shown on both sides as round thumbnails + title, tap = preview.
+- **Open rules** (not enforced yet): you may send your own works and collected works **by reference**; a collected work disappears from the chat preview if its creator deletes it; adult / blocked items are not sendable; sending costs no mana. In the Bati chat the card is context for Bati ('これをもとにつくって' later); a real-person face image as a generation input is a legal item and stays **blocked for now**.
+
+### 6.7 Chosen layout and speed (owner 12/21)
+
+- **Layout 1 is the Bati chat** (one big soft shape rising from Bati's mouth; older lines small and faded above, scrollable). The lab defaults to it; 2-4 stay as `?layout=`.
+- **Speed is part of the feel.** The owner dislikes slow replies; text must come out crisply (サクサク). The lab reveals at about 0.55 x the voice pace and Bati's canned answer starts 0.35 s after your line ('なおす' still pulls back your line and her answer).
+- **For the real LLM (later):** stream tokens as they arrive and start revealing at once (never wait for the full reply); keep replies short by default; a fast model for plain chat (Haiku-class) and a bigger model only when the request needs it; while waiting, only a minimal 'considering' mark (a tiny brush-dot animation, no text); target: first visible word in under 1 s.
+
 ### 6.3 Cards
 
 - **Price card**: directly above the composer, low and centered (thumb reach). A one-line summary ("a calm night picture, square"), the price in mana (one number), two buttons **ok / cancel**, remaining mana small. "Change it" = just say it again. Fades visibly at expiry. On confirm it turns into the progress card in place.

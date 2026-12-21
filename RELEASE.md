@@ -136,3 +136,4 @@
 - R132 2026-12-20T00:39Z 078a50ca — visit escort, window exit, watercolour planet icons, crisp Bati faces + big cat mouth, sky islands rise, flights without ink wipe, member colour on leaves only, card/frame upgrade, gekioshi lab flag (off by default)
 - R133 2026-12-20T12:05Z d30af904 — Moon lab chat and sticker packs, Moon plaza and sofa, motion stickers (lab only); core server foundation (off); card frame and sky/meadow polish; planet warp and Bati face updates
 - R134 2026-12-20T14:53Z d27a5e5af — Moon plaza: walking Moon body, LOD heads, steering ring; Moon chat: timeline, motion stickers, sticker arc, unread crescent; lab pages and assets (core server stays off)
+- R135 2026-12-21T01:26Z 86aaa5311 — Moon: friend chat camera approach, summon pad, Bati and Bluena set, dome folders, voice reading test, own-line preview, planet jump (lab); core server stays off
