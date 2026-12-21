@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PAD, aliveIndices, avoidPad, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, mergeEntries, needMore, onPad, orderEntries, padVariantFrom, pickerFrom,
+  PAD, PORTRAIT_PAN, START_X, isPortraitView, aliveIndices, avoidPad, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, mergeEntries, needMore, onPad, orderEntries, padVariantFrom, pickerFrom,
   CARD_GONE, LID_IDLE, cardAlpha, isShell, visibility, lidAmount, reduceSummon, release, settled, stepCarousel, summonOn, summonTimes, totalSummonS, type SummonEntry, type SummonPhase,
 } from './summon';
 import { DOME } from './params';
@@ -122,11 +122,15 @@ describe('summon pad: state machine', () => {
 });
 
 describe('summon pad: place', () => {
-  it('stands in front of the sofa, clear of the cloud ring, inside the first view', () => {
-    const d = Math.hypot(PAD.x, PAD.z);
-    expect(d).toBeGreaterThan(2.3 + PAD.r * 0.85); // outside the cloud ring
-    expect(PAD.z).toBeLessThan(5.17 - PAD.r); // north of the player's start, not under it
-    expect(Math.abs(PAD.x) + PAD.r).toBeLessThan(1.45); // within a portrait phone's half view
+  it('stands diagonally to the sofa\'s right: ~25-45 deg off its forward axis, outside the cloud ring, clear of the table, the sofa box and the seat approach', () => {
+    const d = Math.hypot(PAD.x, PAD.z), ang = (Math.atan2(PAD.x, PAD.z) * 180) / Math.PI;
+    expect(PAD.x).toBeGreaterThan(0); expect(ang).toBeGreaterThan(25); expect(ang).toBeLessThan(45);
+    expect(d).toBeGreaterThan(2.3 + PAD.r + 0.2); // outside the cloud ring, with a gap
+    expect(Math.hypot(PAD.x - 1.2, PAD.z - 1.05)).toBeGreaterThan(0.3 + PAD.r + 0.5); // the side table (sofa B)
+    expect(PAD.x - PAD.r).toBeGreaterThan(1.55 - 0.4); expect(PAD.z - PAD.r).toBeGreaterThan(1.15); // not on the sofa's box
+    expect(PAD.z - PAD.r).toBeGreaterThan(1.45); // not on the front seat approach (z 1.45)
+    expect(PAD.z + PAD.r).toBeLessThan(5.17 - 0.8); // north of the player's start
+    expect(PAD.x + PAD.r + PORTRAIT_PAN).toBeLessThan(4); // not far off to the side
     expect(onPad(PAD.x, PAD.z)).toBe(true); expect(onPad(PAD.x + 2, PAD.z)).toBe(false);
   });
   it('friend anchors are pushed off the pad', () => {
@@ -202,5 +206,12 @@ describe('summon pad: what may be seen in each phase', () => {
       seen.push(`${ph}:${v.cards ? 'C' : '-'}${v.friend ? 'F' : '-'}`);
     }
     expect([...new Set(seen)]).toEqual(['closing:C-', 'hold:--', 'rising:-F', 'chat:-F']);
+  });
+});
+
+describe('summon pad: the portrait first view', () => {
+  it('a narrow screen pans right, a wide one does not; the hero starts a little right of the centre line', () => {
+    expect(isPortraitView(390, 844)).toBe(true); expect(isPortraitView(1180, 820)).toBe(false); expect(isPortraitView(820, 1180)).toBe(true);
+    expect(PORTRAIT_PAN).toBeGreaterThan(0); expect(START_X).toBeGreaterThanOrEqual(0); expect(START_X).toBeLessThan(1);
   });
 });
