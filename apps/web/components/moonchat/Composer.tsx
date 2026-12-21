@@ -6,6 +6,7 @@ import { loadSheet, motionClock } from '@/lib/moonchat/motionPlayer';
 import { SLOT_JA, SLOT_NAMES, orderedSlots, type StickerPack, type StickerSlot } from '@/lib/moonchat/stickers';
 import { FONT } from './TypeLine';
 import { ArcFrame, CancelCloud, type ArcState } from './ArcFrame';
+import { BluenaButton } from './BluenaButton';
 
 /**
  * The Moon chat's input. MIC FIRST (owner 12/20): a big round mic at the bottom centre — HOLD to talk, release to send, slide UP to cancel —
@@ -155,6 +156,10 @@ export type ComposerProps = {
   hint: boolean;
   calm: boolean;
   onPicToggle: () => void;
+  /** the round Bluena button just LEFT of the mic (owner 12/21; same place in the friend chat and the Bati chat); opens the Bluena picker */
+  onBluena?: () => void;
+  /** no image button in the keyboard row (the Bati chat) */
+  hidePic?: boolean;
   children?: React.ReactNode;
 };
 
@@ -280,6 +285,7 @@ export function Composer(p: ComposerProps) {
       <svg width="28" height="28" viewBox="0 0 28 28"><rect x="2" y="7" width="24" height="15" rx="3" fill="none" stroke={CREAM} strokeWidth="2" />{[6, 10.5, 15, 19.5].map((x) => <rect key={x} x={x} y="10.5" width="2.4" height="2.4" fill={CREAM} />)}{[8.5, 13, 17.5].map((x) => <rect key={x} x={x} y="14.5" width="2.4" height="2.4" fill={CREAM} />)}<rect x="9" y="18" width="10" height="2" fill={CREAM} /></svg>
     </button>
   );
+  const bluenaBtn = p.onBluena ? <BluenaButton onClick={p.onBluena} size={MIN_HIT} style={{ position: 'absolute', left: micCx - m.mic / 2 - 14 - MIN_HIT, bottom: 14 + m.mic / 2 - MIN_HIT / 2, zIndex: 6 }} /> : null;
   const micBtn = (
     <button data-mic data-holding={pressing ? 1 : 0} aria-label="はなす" onPointerDown={micDown} onPointerMove={micMove} onPointerUp={micUp} onPointerCancel={micCancel} onContextMenu={(e) => e.preventDefault()} style={{ position: 'absolute', left: micCx - m.mic / 2, bottom: 14, width: m.mic, height: m.mic, borderRadius: '50%', border: 'none', background: pressing ? (cancelArmed ? '#7b2f3a' : '#e8573d') : CREAM, cursor: 'pointer', padding: 0, display: 'grid', placeItems: 'center', touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', zIndex: 5, outline: pressing ? `5px solid ${CREAM}` : `4px solid ${NIGHT}`, outlineOffset: pressing ? 3 : 0, opacity: p.micBlocked ? 0.55 : 1, transition: 'background 120ms' }}>
       <svg width={m.mic * 0.42} height={m.mic * 0.42} viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill={pressing ? '#fff' : NIGHT} /><path d="M5 11 C5 16 8 18.5 12 18.5 C16 18.5 19 16 19 11" fill="none" stroke={pressing ? '#fff' : NIGHT} strokeWidth="2" strokeLinecap="round" /><path d="M12 18.5 L12 22 M8.5 22 L15.5 22" stroke={pressing ? '#fff' : NIGHT} strokeWidth="2" strokeLinecap="round" /></svg>
@@ -305,7 +311,8 @@ export function Composer(p: ComposerProps) {
             )}
             <div data-textbar style={{ position: 'absolute', left: 14, right: 14, bottom: 0, height: 64, display: 'flex', gap: 8, alignItems: 'center', paddingBottom: 'max(6px, env(safe-area-inset-bottom))' }}>
               <button data-mic-back aria-label="はなす" onClick={() => p.setKb(false)} style={{ width: MIN_HIT, height: MIN_HIT, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', flex: 'none', padding: 0, display: 'grid', placeItems: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill={NIGHT} /><path d="M5 11 C5 16 8 18.5 12 18.5 C16 18.5 19 16 19 11" fill="none" stroke={NIGHT} strokeWidth="2" strokeLinecap="round" /></svg></button>
-              <button data-pic-toggle aria-label="しゃしん" onClick={p.onPicToggle} style={{ width: 44, height: 44, borderRadius: '50%', border: `2px solid ${CREAM}66`, background: 'transparent', cursor: 'pointer', flex: 'none', padding: 0, display: 'grid', placeItems: 'center' }}><svg width="20" height="20" viewBox="0 0 22 22"><rect x="2" y="4" width="18" height="14" rx="3" fill="none" stroke={CREAM} strokeWidth="2" /><circle cx="8" cy="9.5" r="2" fill={CREAM} /><path d="M3 16 L9 11 L13 14 L16 12 L20 16" fill="none" stroke={CREAM} strokeWidth="2" strokeLinejoin="round" /></svg></button>
+              {p.onBluena && <BluenaButton onClick={p.onBluena} size={44} />}
+              {!p.hidePic && <button data-pic-toggle aria-label="しゃしん" onClick={p.onPicToggle} style={{ width: 44, height: 44, borderRadius: '50%', border: `2px solid ${CREAM}66`, background: 'transparent', cursor: 'pointer', flex: 'none', padding: 0, display: 'grid', placeItems: 'center' }}><svg width="20" height="20" viewBox="0 0 22 22"><rect x="2" y="4" width="18" height="14" rx="3" fill="none" stroke={CREAM} strokeWidth="2" /><circle cx="8" cy="9.5" r="2" fill={CREAM} /><path d="M3 16 L9 11 L13 14 L16 12 L20 16" fill="none" stroke={CREAM} strokeWidth="2" strokeLinejoin="round" /></svg></button>}
               <input ref={p.inputRef} data-chat-input value={p.text} maxLength={2000} onChange={(e) => p.setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) p.onSendText(); }} style={{ flex: 1, minWidth: 0, fontSize: 17, padding: '12px 18px', borderRadius: 999, border: `2px solid ${CREAM}55`, background: '#1d163399', color: CREAM, fontFamily: FONT, outline: 'none' }} />
               <button data-chat-send aria-label="おくる" disabled={!p.text.trim()} onClick={p.onSendText} style={{ width: MIN_HIT, height: MIN_HIT, borderRadius: '50%', border: 'none', background: CREAM, cursor: p.text.trim() ? 'pointer' : 'default', opacity: p.text.trim() ? 1 : 0.5, flex: 'none' }}><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10 L17 3 L13 17 L10 11 Z" fill={NIGHT} /></svg></button>
             </div>
@@ -335,13 +342,14 @@ export function Composer(p: ComposerProps) {
             {p.talking && arcMode && (
               <div style={{ position: 'absolute', left: micCx - 120, bottom: 14 + m.mic + 8 + m.arcH + 8 }}><CancelCloud w={240} armed={cancelArmed} /></div>
             )}
-            {modeBtn}
+            {!(p.onBluena && p.mode === 'plain') && modeBtn}
+            {bluenaBtn}
             {micBtn}
             {kbBtn}
           </>
         )}
       </div>
-      {p.hint && !p.kb && !p.talking && <div data-hint style={{ position: 'absolute', left: 0, right: 0, bottom: m.bottom + 6, textAlign: 'center', fontSize: 14, pointerEvents: 'none' }}><span style={{ background: '#1d1633dd', border: `2px solid ${CREAM}55`, borderRadius: 999, padding: '4px 14px' }}>ながおしで はなす ・ よこにずらして ひょうじょうを えらぶ</span></div>}
+      {p.hint && !p.kb && !p.talking && <div data-hint style={{ position: 'absolute', left: 0, right: 0, bottom: m.bottom + 6, textAlign: 'center', fontSize: 14, pointerEvents: 'none' }}><span style={{ background: '#1d1633dd', border: `2px solid ${CREAM}55`, borderRadius: 999, padding: '4px 14px' }}>{p.mode === 'plain' ? 'ながおしで はなす ・ うえに ずらすと やめる' : 'ながおしで はなす ・ よこにずらして ひょうじょうを えらぶ'}</span></div>}
       {p.children}
     </div>
   );
