@@ -13,7 +13,8 @@ import { babbleProfileFor, createBabblePlayer, type BabblePlayer, type BabblePro
 
 const KEY_ON = 'obolo.babble.on';
 const KEY_VOL = 'obolo.babble.vol';
-export const BABBLE_VOLUME_DEFAULT = 0.35;
+/** the master curve is volume squared, so 0.35 was only about 0.12 of full: too quiet on an iPad speaker. 0.55 is about 0.30: soft but clearly audible. */
+export const BABBLE_VOLUME_DEFAULT = 0.55;
 const store = () => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } };
 /** default ON (only an explicit "0" turns it off) */
 export function readBabbleOn(): boolean { try { return store()?.getItem(KEY_ON) !== '0'; } catch { return true; } }
@@ -63,32 +64,34 @@ export function createBabbleVoice(o: {
   return self;
 }
 
-/* ---- the shared browser player: one for the whole app; the first tap anywhere unlocks it ---- */
+/* ---- the shared browser player: one for the whole app; a tap anywhere unlocks it ---- */
 let shared: BabblePlayer | null = null;
 let pendingShared: Promise<boolean> | null = null;
-const unlockShared = (): Promise<boolean> => {
-  if (unlockedShared) return Promise.resolve(true);
-  return (pendingShared ??= sharedBabblePlayer().unlock().then((ok) => { if (ok) unlockedShared = true; pendingShared = null; return ok; }).catch(() => { pendingShared = null; return false; }));
-};
-let unlockedShared = false;
 let installed = false;
 export function sharedBabblePlayer(): BabblePlayer { return (shared ??= createBabblePlayer(readBabbleVolume())); }
-export function babbleUnlocked(): boolean { return unlockedShared; }
-/** tap (pointerup / touchend / click / key) anywhere = the user gesture: create / resume the AudioContext once; then the listeners go away. Returns a remover. */
+/** the audio is really running right now (not a remembered flag: iOS can suspend / interrupt it again, e.g. after the mic or a phone call) */
+export function babbleRunning(): boolean { return shared?.state() === 'running'; }
+/** asks the shared context to start; call ONLY inside a tap handler. Every call asks again (never reuse an old pending resume: on iOS one asked outside a gesture stays pending forever). */
+export function unlockShared(): Promise<boolean> {
+  const p = sharedBabblePlayer().unlock();
+  pendingShared = p;
+  void p.then(() => { if (pendingShared === p) pendingShared = null; });
+  return p;
+}
+/** a tap (pointerup / touchend / click / key) anywhere = the user gesture; while the audio is not running, each one asks again. The listeners stay (they do nothing once running). Returns a remover. */
 export function installBabbleUnlock(): () => void {
-  if (typeof document === 'undefined' || installed || unlockedShared) return () => {};
+  if (typeof document === 'undefined' || installed) return () => {};
   installed = true;
   const evs = ['pointerup', 'touchend', 'click', 'keydown'] as const;
-  const off = () => { evs.forEach((e) => document.removeEventListener(e, on, true)); installed = false; };
-  const on = () => { void unlockShared().then((ok) => { if (ok) off(); }); };
-  evs.forEach((e) => document.addEventListener(e, on, true));
-  return off;
+  const on = () => { if (!babbleRunning()) void unlockShared(); };
+  evs.forEach((e) => document.addEventListener(e, on, { capture: true, passive: true }));
+  return () => { evs.forEach((e) => document.removeEventListener(e, on, true)); installed = false; };
 }
 
 /** the browser controller on the shared player, with a "page hidden" stop. Unlocked state follows the shared player. */
 export function browserBabbleVoice(o: { enabled: boolean; readAloud?: boolean }): BabbleVoice {
   const pl = sharedBabblePlayer();
-  const bv = createBabbleVoice({ player: { unlock: unlockShared, setVolume: pl.setVolume, stopAll: pl.stopAll, play: pl.play }, enabled: o.enabled, readAloud: o.readAloud, isUnlocked: () => unlockedShared, pending: () => pendingShared });
+  const bv = createBabbleVoice({ player: { unlock: unlockShared, setVolume: pl.setVolume, stopAll: pl.stopAll, play: pl.play }, enabled: o.enabled, readAloud: o.readAloud, isUnlocked: babbleRunning, pending: () => pendingShared });
   const hide = () => { if (document.hidden) bv.cancel(); };
   document.addEventListener('visibilitychange', hide);
   window.addEventListener('pagehide', bv.cancel);

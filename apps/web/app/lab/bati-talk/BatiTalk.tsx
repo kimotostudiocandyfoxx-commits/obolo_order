@@ -9,6 +9,7 @@ import { overLine } from '@/lib/bluena/bag';
 import { GB, mockCollection, usageOf } from '@/lib/moon3d/collectionModel';
 import { BluenaIcon } from '@/components/moonchat/BluenaButton';
 import { VoiceSheet } from '@/components/moonchat/VoiceSheet';
+import { BabbleDebug } from '@/components/moonchat/BabbleDebug';
 import { browserBabbleVoice, installBabbleUnlock, readBabbleOn, saveBabbleOn, type BabbleVoice } from '@/lib/moonchat/babbleWire';
 import { BATI_VOICE_ID, browserVoiceQueue, cleanForSpeech, readTune, readVoiceOn, saveTune, saveVoiceOn, type VoiceOverrides, type VoiceQueue } from '@/lib/moonchat/voice';
 import { BigBubble } from '@/components/moonchat/BigBubble';
@@ -282,8 +283,6 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   const later = useCallback((f: () => void, ms: number) => { timers.current.push(window.setTimeout(f, ms)); }, []);
   const speakFor = useCallback((text: string) => { setSpeaking(true); later(() => setSpeaking(false), Math.min(3200, 600 + text.length * 120)); }, [later]);
   type NewItem = Item extends infer T ? (T extends { id: number } ? Omit<T, 'id'> : never) : never;
-  // the opening line (「やっほ♪なにしたい？」) babbles too, when the chat opens from the plaza (the tap that opened it already unlocked the audio)
-  useEffect(() => { if (overlay && !autoplay) babbleFor(OPENING_LINE); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const add = useCallback((it: NewItem): number => { const id = nextId.current++; setItems((l) => [...l, { ...it, id } as Item]); if (it.kind === 'bati') { speakFor(it.text); const t = spokenText(it, cleanForSpeech); if (t) vq.current?.say(BATI_VOICE_ID, t); babbleFor(it.text); } return id; }, [speakFor, babbleFor]);
   const decide = useCallback((id: number, ok: boolean, fromScript = false) => {
     setItems((l) => l.map((x) => (x.id === id && x.kind === 'price' ? { ...x, state: ok ? 'ok' : 'no' } : x)));
@@ -325,6 +324,9 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
     replyTimer.current.set(id, rt);
     timers.current.push(rt);
   };
+  // the opening line (「やっほ♪なにしたい？」) babbles too, when the chat opens from the plaza (the tap that opened it already unlocked the audio).
+  // This effect must stay AFTER the effect above that cancels the voices on a (re)start, or that one would cancel this line the moment it starts.
+  useEffect(() => { if (overlay && !autoplay) babbleFor(OPENING_LINE); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const retract = (id: number) => {
     vq.current?.cancel(); bb.current?.cancel();
     const rt = replyTimer.current.get(id);
@@ -588,6 +590,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
 
   return (
     <div ref={rootRef} data-bati-talk data-layout={layout} data-kb={kb ? 1 : 0} data-reserve={reserve} style={{ position: 'fixed', left: 0, top: vp.top, width: '100%', height: vp.h, overflow: 'hidden', background: overlay ? 'transparent' : sky, backgroundSize: 'cover', backgroundPosition: 'center bottom', fontFamily: FONT, color: CREAM, touchAction: 'manipulation' }} onPointerDownCapture={() => { vq.current?.unlock(); bb.current?.unlock(); }}>
+      <BabbleDebug />
       <style>{TYPE_CSS + `
 @keyframes bt-idle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
 @keyframes bt-talk{0%,100%{transform:scale(1,1) translateY(0)}35%{transform:scale(1.035,.965) translateY(0)}70%{transform:scale(.98,1.03) translateY(-3px)}}

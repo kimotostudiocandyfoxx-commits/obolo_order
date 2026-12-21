@@ -63,7 +63,7 @@ describe('saved setting', () => {
   it('defaults to ON at a low volume and remembers off', () => {
     const mem = new Map<string, string>();
     vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, v); } });
-    expect(readBabbleOn()).toBe(true); expect(readBabbleVolume()).toBe(BABBLE_VOLUME_DEFAULT); expect(BABBLE_VOLUME_DEFAULT).toBeLessThanOrEqual(0.4);
+    expect(readBabbleOn()).toBe(true); expect(readBabbleVolume()).toBe(BABBLE_VOLUME_DEFAULT); expect(BABBLE_VOLUME_DEFAULT).toBeLessThanOrEqual(0.7); expect(BABBLE_VOLUME_DEFAULT).toBeGreaterThanOrEqual(0.5);
     saveBabbleOn(false); expect(readBabbleOn()).toBe(false); saveBabbleOn(true); expect(readBabbleOn()).toBe(true);
     vi.unstubAllGlobals();
   });
@@ -71,5 +71,23 @@ describe('saved setting', () => {
     vi.stubGlobal('localStorage', { getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('x'); } });
     expect(readBabbleOn()).toBe(true); expect(() => saveBabbleOn(false)).not.toThrow(); expect(readBabbleVolume()).toBe(BABBLE_VOLUME_DEFAULT);
     vi.unstubAllGlobals();
+  });
+});
+
+// an iOS-like AudioContext: resume() asked outside a real gesture (pointerup) stays pending; inside touchend / click it works
+describe('iOS-like unlock', () => {
+  it('every tap asks again: a pending resume from a non-gesture event must not block the real gesture', async () => {
+    let gesture = false; const log: string[] = [];
+    class FakeCtx { state = 'suspended'; currentTime = 0; destination = {}; resume() { log.push(gesture ? 'resume-ok' : 'resume-pending'); if (gesture) { this.state = 'running'; return Promise.resolve(); } return new Promise<void>(() => {}); }
+      createBuffer() { return {}; } createBufferSource() { return { connect() {}, start() {}, buffer: null }; } createGain() { return { gain: { value: 1, setValueAtTime() {}, setTargetAtTime() {}, linearRampToValueAtTime() {} }, connect() {}, disconnect() {} }; }
+      createDynamicsCompressor() { return { threshold: {}, ratio: {}, attack: {}, release: {}, connect() {} }; } }
+    vi.stubGlobal('window', { AudioContext: FakeCtx }); vi.stubGlobal('navigator', {});
+    vi.useFakeTimers();
+    const { createBabblePlayer } = await import('./babble');
+    const p = createBabblePlayer(0.5);
+    gesture = false; const first = p.unlock(); await vi.advanceTimersByTimeAsync(800); expect(await first).toBe(false); expect(p.state()).toBe('suspended');
+    gesture = true; const second = p.unlock(); await vi.advanceTimersByTimeAsync(10); expect(await second).toBe(true); expect(p.state()).toBe('running');
+    expect(log).toEqual(['resume-pending', 'resume-ok']);
+    vi.useRealTimers(); vi.unstubAllGlobals();
   });
 });
