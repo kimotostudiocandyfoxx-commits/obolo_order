@@ -33,7 +33,7 @@ describe('keyboard sticker strip: the chosen one stands out', () => {
   });
 });
 
-import { CAR_MAX_JUMP, CAR_NEAR, CAR_SLOP, CAR_W, carScale, carX, dragPos, nearestIdx, settleIdx, tapIdx } from './stripSel';
+import { carOpacity, CAR_MAX_JUMP, CAR_NEAR, CAR_SLOP, CAR_W, carScale, carX, dragPos, nearestIdx, settleIdx, tapIdx } from './stripSel';
 describe('keyboard carousel: centre = chosen, swipe, snap', () => {
   it('nearest to the centre, clamped at both ends', () => {
     expect(nearestIdx(2.4, 5)).toBe(2);
@@ -64,12 +64,24 @@ describe('keyboard carousel: centre = chosen, swipe, snap', () => {
   it('geometry: the centre is big, a neighbour is half visible in the window, tap slop is small', () => {
     expect(carScale(0)).toBeCloseTo(1.34);
     expect(carScale(1)).toBeCloseTo(0.92);
-    expect(carScale(3)).toBeCloseTo(0.92);
+    expect(carScale(2)).toBeCloseTo(0.72);
+    expect(carScale(3)).toBeCloseTo(0.72);
+    expect(carScale(1.5)).toBeLessThan(0.92);
+    expect(carOpacity(0)).toBe(1);
+    expect(carOpacity(2)).toBeCloseTo(0.6);
     expect(carX(1)).toBe(CAR_NEAR);
-    const left = carX(1) - 22; const right = carX(1) + 22;
-    expect(left).toBeLessThan(CAR_W / 2);
-    expect(right).toBeGreaterThan(CAR_W / 2); // cut by the window: half visible = swipe is discoverable
-    expect(carX(2) - 22).toBeGreaterThanOrEqual(CAR_W / 2 - 1); // the second neighbour is out
+    // five fit the window: 2 small, the centre, 2 small; the third one out is cut
+    expect(carX(2) + 16).toBeLessThanOrEqual(CAR_W / 2);
+    expect(carX(-2) - 16).toBeGreaterThanOrEqual(-CAR_W / 2);
+    expect(carX(3) - 14).toBeGreaterThanOrEqual(CAR_W / 2 - 14);
+    expect(carX(2) - carX(1)).toBeGreaterThan(20); // the outer pair does not sit on the inner pair
     expect(CAR_SLOP).toBeLessThan(12);
+  });
+});
+
+describe('carousel scale', () => {
+  it('a scaled window drags and taps in its own pixels', () => {
+    expect(dragPos(1, -CAR_NEAR * 0.8, 5, 0.8)).toBeCloseTo(2);
+    expect(tapIdx(2, carX(1) * 0.8, 5, 0.8)).toBe(3);
   });
 });

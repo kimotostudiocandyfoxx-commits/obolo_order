@@ -235,7 +235,8 @@ export function MoonChatView(p: MoonChatViewProps) {
   const downPt = useRef<Pt | null>(null);
   const movedRef = useRef(false);
   const [motionOn, setMotionOn] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [barExtra, setBarExtra] = useState(0);
   const dict = useRef<Dictation | null>(null);
   const liveRef = useRef<{ base: string; marks: Mark[]; text: string }>({ base: 'neutral', marks: [], text: '' });
   const replyTimers = useRef(new Map<string, number>());
@@ -713,7 +714,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   }, [p.onClose]);
 
   // ---- layout: the figure stands on the floor line, the timeline of lines is in the upper part of the screen
-  const cm = composerMetrics(layout, size.w, size.h, kb, false, segments.length > 0, duoQ && size.w < 760);
+  const cm = composerMetrics(layout, size.w, size.h, kb, false, segments.length > 0, duoQ && size.w < 760, barExtra);
   const bottomUi = cm.bottom;
   const art = useArtBox(resolveSticker(p.stickers, 'neutral')?.still.url ?? `/lab/chibi2d/${friendId}.webp`);
   const feetFrac = art.feet;
@@ -1083,6 +1084,7 @@ export function MoonChatView(p: MoonChatViewProps) {
         text={text}
         setText={setText}
         inputRef={inputRef}
+        onBarExtra={setBarExtra}
         onSendText={submit}
         onStripPick={onStripPick}
         strip={{ chosen: textMarks.length ? textMarks[textMarks.length - 1].slot : kbCur }}

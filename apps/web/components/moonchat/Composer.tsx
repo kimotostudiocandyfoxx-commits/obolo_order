@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { MIC, createMicMode, type MicCfg, type MicEvent, type MicStyle } from '@/lib/moonchat/micMode';
 import { AttachTrayView, type AttachApi } from './AttachTray';
 import { BtnArt, PAINT, INK, blobPath, crossGlyph, kbGlyph, micGlyph, phoneGlyph, planeGlyph, type BtnState } from './ButtonArt';
 import { loadSheet, motionClock } from '@/lib/moonchat/motionPlayer';
 import { SLOT_JA, SLOT_NAMES, orderedSlots, type StickerPack, type StickerSlot } from '@/lib/moonchat/stickers';
 import { FONT } from './TypeLine';
-import { CAR_NEAR, CAR_SMALL, carRowH, isShortScreen, CAR_SLOP, CAR_W, carScale, carX, dragPos, nearestIdx, settleIdx, tapIdx, STRIP_H, STRIP_RAISE, STRIP_REST_SCALE, STRIP_SEL_SCALE, STRIP_SEL_SLOT, STRIP_TAP, STRIP_GAP, STRIP_PAD, scrollToChosen, slotWidth } from '@/lib/moonchat/stripSel';
+import { maxLinesFor, FIELD_LINE, FIELD_PAD_V, fieldExtra, fieldHeight, FIELD_MIN, carWidthScale } from '@/lib/moonchat/fieldGrow';
+import { CAR_NEAR, CAR_SMALL, carRowH, carOpacity, isShortScreen, CAR_SLOP, CAR_W, carScale, carX, dragPos, nearestIdx, settleIdx, tapIdx, STRIP_H, STRIP_RAISE, STRIP_REST_SCALE, STRIP_SEL_SCALE, STRIP_SEL_SLOT, STRIP_TAP, STRIP_GAP, STRIP_PAD, scrollToChosen, slotWidth } from '@/lib/moonchat/stripSel';
 import { ArcFrame, CancelCloud, type ArcState } from './ArcFrame';
 import { BluenaButton } from './BluenaButton';
 import { BrushPlate } from './BrushPlate';
@@ -31,14 +32,14 @@ export type Layout = 'arc' | 'split';
 
 export type Metrics = { bottom: number; mic: number; center: number; arcH: number; step: number };
 /** `compact` (the two-shot friend chat on a phone): a smaller sticker tray: the centre sticker 72 px (was 108), the arc 106 px high (was 148), the mic 88 px */
-export function composerMetrics(layout: Layout, w: number, h: number, kb: boolean, noStickers: boolean, segments = false, compact = false): Metrics {
+export function composerMetrics(layout: Layout, w: number, h: number, kb: boolean, noStickers: boolean, segments = false, compact = false, extra = 0): Metrics {
   const small = h < 640;
   const mic = small ? 80 : compact ? 88 : 96;
   const center = compact ? 72 : small ? 88 : 108;
   const arcH = center + (compact ? 2 : 40); // compact: the tray is just as tall as the centre sticker, which rests right over the mic
   const step = compact ? 64 : w < 360 ? 62 : w < 760 ? 72 : 96;
   const strip = noStickers ? 0 : kb ? carRowH(h) : STRIP_H;
-  const bottom = kb ? 64 + strip + (segments ? 38 : 0) + 10 : layout === 'arc' ? 14 + mic + 8 + (noStickers ? 0 : arcH) : 14 + mic + 8 + strip;
+  const bottom = kb ? 64 + extra + strip + (segments ? 38 : 0) + 10 : layout === 'arc' ? 14 + mic + 8 + (noStickers ? 0 : arcH) : 14 + mic + 8 + strip;
   return { bottom, mic, center, arcH, step };
 }
 
@@ -142,7 +143,9 @@ export type ComposerProps = {
   setKb: (v: boolean) => void;
   text: string;
   setText: (t: string) => void;
-  inputRef: RefObject<HTMLInputElement | null>;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
+  /** the keyboard field grew by this many px (0 = one line): the stage makes that much room */
+  onBarExtra?: (n: number) => void;
   onSendText: () => void;
   /** keyboard strip: the sticker that starts at the caret / the first one */
   onStripPick: (id: string) => void;
@@ -179,7 +182,9 @@ export type ComposerProps = {
 };
 
 export function Composer(p: ComposerProps) {
-  const m = composerMetrics(p.layout, p.w, p.h, p.kb, !!p.noStickers, p.segments.length > 0, !!p.compactTray);
+  const [fieldH, setFieldH] = useState(FIELD_MIN);
+  const extra = p.kb ? fieldExtra(fieldH) : 0;
+  const m = composerMetrics(p.layout, p.w, p.h, p.kb, !!p.noStickers, p.segments.length > 0, !!p.compactTray, extra);
   const slots = useMemo(() => orderedSlots(p.pack), [p.pack]);
   const list: StickerSlot[] = useMemo(() => (slots.length ? slots : SLOT_NAMES.map((e, i) => ({ id: e, order: i, name: SLOT_JA[e], emotion: e, still: { kind: 'still' as const, url: '' } }))), [slots]);
   const selIdx = Math.max(0, list.findIndex((s) => s.id === p.sel));
@@ -321,6 +326,12 @@ export function Composer(p: ComposerProps) {
   kposRef.current = kpos;
   const kd = useRef<{ x: number; pos: number; moved: boolean; s: { x: number; t: number }[] } | null>(null);
   useEffect(() => { if (!kd.current && chosenIdx >= 0 && nearestIdx(kposRef.current, list.length) !== chosenIdx) setKpos(chosenIdx); }, [chosenIdx, list.length]);
+  // the tools (phone | Bluena | mic) sit left of the carousel on the same row: the window is scaled down on narrow phones so both fit; a short screen scales it down a little more
+  const toolBtn = p.w < 400 ? 44 : 48;
+  const toolsN = (p.attach ? 1 : 0) + (p.onBluena ? 1 : 0) + 1;
+  const toolsW = toolsN * toolBtn + (toolsN - 1) * 8;
+  const widthSc = carWidthScale(p.w, CAR_W, toolsW);
+  const carSc = widthSc * (isShortScreen(p.h) ? CAR_SMALL : 1);
   const kDown = (e: React.PointerEvent) => {
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     kd.current = { x: e.clientX, pos: kposRef.current, moved: false, s: [{ x: e.clientX, t: performance.now() }] };
@@ -333,7 +344,7 @@ export function Composer(p: ComposerProps) {
     if (Math.abs(dx) > CAR_SLOP) d.moved = true;
     d.s.push({ x: e.clientX, t: performance.now() });
     if (d.s.length > 6) d.s.shift();
-    if (d.moved) setKpos(dragPos(d.pos, dx, list.length));
+    if (d.moved) setKpos(dragPos(d.pos, dx, list.length, carSc));
   };
   const kUp = (e: React.PointerEvent) => {
     const d = kd.current;
@@ -343,26 +354,26 @@ export function Composer(p: ComposerProps) {
     let i: number;
     if (!d.moved) {
       const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      i = tapIdx(kposRef.current, e.clientX - (r.left + r.width / 2), list.length);
+      i = tapIdx(kposRef.current, e.clientX - (r.left + r.width / 2), list.length, carSc);
     } else {
       const a = d.s[0], b = d.s[d.s.length - 1];
       const dt = Math.max(16, b.t - a.t);
-      const v = e.type === 'pointercancel' || performance.now() - b.t > 90 ? 0 : -((b.x - a.x) / dt) * 1000 / CAR_NEAR; // places per second
+      const v = e.type === 'pointercancel' || performance.now() - b.t > 90 ? 0 : -((b.x - a.x) / dt) * 1000 / (CAR_NEAR * carSc); // places per second
       i = settleIdx(kposRef.current, v, list.length);
     }
     setKpos(i);
     if (list[i]) p.onStripPick(list[i].id);
   };
   const carEl = (
-    <div data-carousel data-kdrag={kdrag ? 1 : 0} onPointerDown={kDown} onPointerMove={kMove} onPointerUp={kUp} onPointerCancel={kUp} style={{ position: 'absolute', right: 14, bottom: 64 + 6, width: CAR_W, height: carRowH(p.h), touchAction: 'none', cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none', overflow: 'hidden', maskImage: 'linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%)', WebkitMaskImage: 'linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%)' }}>
-      <div style={{ position: 'absolute', inset: 0, transform: isShortScreen(p.h) ? `scale(${CAR_SMALL})` : undefined, transformOrigin: '50% 50%' }}>
+    <div data-carousel data-kdrag={kdrag ? 1 : 0} onPointerDown={kDown} onPointerMove={kMove} onPointerUp={kUp} onPointerCancel={kUp} style={{ position: 'relative', flex: 'none', width: Math.round(CAR_W * widthSc), height: carRowH(p.h), touchAction: 'none', cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none', overflow: 'hidden', maskImage: 'linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%)', WebkitMaskImage: 'linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%)' }}>
+      <div style={{ position: 'absolute', top: 0, bottom: 0, left: '50%', width: CAR_W, marginLeft: -CAR_W / 2, transform: `scale(${carSc})`, transformOrigin: '50% 50%' }}>
       {list.map((s, i) => {
         const o = i - kpos;
-        if (Math.abs(o) > 2.6) return null;
+        if (Math.abs(o) > 3) return null;
         const center = i === nearestIdx(kpos, list.length);
         const sc = carScale(o);
         return (
-          <div key={s.id} data-slot={s.id} data-chosen={chosenId === s.id ? 1 : 0} data-center={center ? 1 : 0} data-car-it role="button" aria-label={s.name ?? s.id} aria-pressed={chosenId === s.id} title={s.name ?? SLOT_JA[s.emotion ?? 'neutral']} style={{ position: 'absolute', left: `calc(50% + ${carX(o)}px)`, top: '50%', width: STRIP_TAP, height: STRIP_TAP, marginLeft: -STRIP_TAP / 2, marginTop: -STRIP_TAP / 2 - (center ? STRIP_RAISE : 0), transform: `scale(${sc})`, opacity: center ? 1 : 0.78, filter: center ? undefined : 'saturate(.8)', zIndex: center ? 2 : 1, transition: kdrag ? 'none' : 'left 260ms cubic-bezier(.3,.8,.3,1), transform 260ms cubic-bezier(.3,.8,.3,1), opacity 200ms, margin 200ms' }}>
+          <div key={s.id} data-slot={s.id} data-chosen={chosenId === s.id ? 1 : 0} data-center={center ? 1 : 0} data-car-it role="button" aria-label={s.name ?? s.id} aria-pressed={chosenId === s.id} title={s.name ?? SLOT_JA[s.emotion ?? 'neutral']} style={{ position: 'absolute', left: `calc(50% + ${carX(o)}px)`, top: '50%', width: STRIP_TAP, height: STRIP_TAP, marginLeft: -STRIP_TAP / 2, marginTop: -STRIP_TAP / 2 - (center ? STRIP_RAISE : 0), transform: `scale(${sc})`, opacity: carOpacity(o), filter: center ? undefined : 'saturate(.8)', zIndex: center ? 2 : 1, transition: kdrag ? 'none' : 'left 260ms cubic-bezier(.3,.8,.3,1), transform 260ms cubic-bezier(.3,.8,.3,1), opacity 200ms, margin 200ms' }}>
             <Medal slot={s.still.url ? s : null} size={STRIP_TAP} chibi={chibi} edge={2} />
             {center && (
               <svg key={`r${s.id}`} data-strip-ring aria-hidden viewBox="0 0 100 100" width={STRIP_TAP * 1.2} height={STRIP_TAP * 1.2} style={{ position: 'absolute', left: -STRIP_TAP * 0.1, top: -STRIP_TAP * 0.1, pointerEvents: 'none', overflow: 'visible' }}>
@@ -406,6 +417,17 @@ export function Composer(p: ComposerProps) {
 
   const reset: React.CSSProperties = { border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' };
   const [kbDown, setKbDown] = useState(false);
+  // the field grows with its text (lib/moonchat/fieldGrow): measure with height auto, then set; tell the stage how much room it needs
+  useLayoutEffect(() => {
+    const ta = p.inputRef.current;
+    if (!p.kb || !ta) return;
+    ta.style.height = 'auto';
+    const h = fieldHeight(ta.scrollHeight, maxLinesFor(p.h));
+    ta.style.height = `${h}px`;
+    setFieldH((o) => (o === h ? o : h));
+  }, [p.text, p.kb, p.w, p.h, p.inputRef]);
+  const onBarExtra = p.onBarExtra;
+  useEffect(() => { onBarExtra?.(p.kb ? fieldExtra(fieldH) : 0); }, [fieldH, p.kb, onBarExtra]);
   // the row: phone | Bluena | mic | keyboard, mic centred; narrow phones (< 400 px) get 56 px buttons, 8 px gaps and a slightly smaller mic
   const narrow = p.w < 400;
   const bw = narrow ? 56 : 64;
@@ -448,9 +470,8 @@ export function Composer(p: ComposerProps) {
       <div data-mcc-ui style={{ pointerEvents: 'none', position: 'absolute', inset: 0, transform: p.kb ? undefined : 'translateY(calc(-1 * env(safe-area-inset-bottom, 0px)))' }}>
         {p.kb ? (
           <>
-            {!p.noStickers && carEl}
             {p.segments.length > 0 && (
-              <div data-segments style={{ position: 'absolute', left: 14, right: 14, bottom: 64 + 6 + (p.noStickers ? 0 : carRowH(p.h)), height: 34, display: 'flex', gap: 6, alignItems: 'center', overflowX: 'auto', fontSize: 14 }}>
+              <div data-segments style={{ position: 'absolute', left: 14, right: 14, bottom: 64 + extra + 6 + (p.noStickers ? 0 : carRowH(p.h)), height: 34, display: 'flex', gap: 6, alignItems: 'center', overflowX: 'auto', fontSize: 14 }}>
                 {p.segments.map((s, i) => (
                   <span key={i} style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1d1633cc', border: `2px solid ${CREAM}55`, borderRadius: 999, padding: '2px 10px 2px 3px' }}>
                     <Medal slot={list.find((l) => l.id === s.slot) ?? null} size={24} chibi={chibi} edge={1} />{s.text || '…'}
@@ -458,16 +479,20 @@ export function Composer(p: ComposerProps) {
                 ))}
               </div>
             )}
-            <div data-textbar style={{ position: 'absolute', left: 14, right: 14, bottom: 0, height: 64, display: 'flex', gap: 8, alignItems: 'center', paddingBottom: 'max(6px, env(safe-area-inset-bottom))' }}>
-              {/* the same order and look as the voice row: phone | Bluena | mic (cream brush rings, one size), then the field and send */}
-              {p.attach && <button data-phone-btn aria-label="スマホから えらぶ" onClick={() => fileIn.current?.click()} style={{ ...reset, width: rowBtn, height: rowBtn, flex: 'none' }}><BtnArt kind="phone" size={rowBtn} glyph={phoneGlyph} calm={p.calm} /></button>}
-              {p.onBluena && <BluenaButton onClick={p.onBluena} pulse={p.bluenaPulse} calm={p.calm} size={rowBtn} />}
-              <button data-mic-back aria-label="はなす" onClick={() => p.setKb(false)} style={{ ...reset, width: rowBtn, height: rowBtn, flex: 'none' }}><BtnArt kind="mic" size={rowBtn} glyph={micGlyph(false)} calm={p.calm} /></button>
-              {/* the field: a hand-drawn brush frame on soft paper, dark readable words (16 px or more, so iOS does not zoom) */}
-              <BrushPlate seed={7} fill="#fff6de" line={NIGHT} r={22} data-chat-field="" style={{ flex: 1, minWidth: 0, height: rowBtn }}>
-                <input ref={p.inputRef} data-chat-input value={p.text} maxLength={2000} onChange={(e) => p.setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) p.onSendText(); }} style={{ display: 'block', width: '100%', height: rowBtn, boxSizing: 'border-box', fontSize: 17, padding: '0 18px', border: 'none', background: 'transparent', color: NIGHT, caretColor: NIGHT, fontFamily: FONT, outline: 'none' }} />
+            {/* the upper row: the tools (phone | Bluena | mic, the same order as the voice row) at the left, the 5-sticker carousel at the right */}
+            <div data-kbrow style={{ position: 'absolute', left: 14, right: 14, bottom: 64 + extra + 6, height: p.noStickers ? toolBtn : carRowH(p.h), display: 'flex', alignItems: 'center', justifyContent: 'space-between', pointerEvents: 'none' }}>
+              <div data-tools style={{ display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'auto' }}>
+                {p.attach && <button data-phone-btn aria-label="スマホから えらぶ" onClick={() => fileIn.current?.click()} style={{ ...reset, width: toolBtn, height: toolBtn, flex: 'none' }}><BtnArt kind="phone" size={toolBtn} glyph={phoneGlyph} calm={p.calm} /></button>}
+                {p.onBluena && <BluenaButton onClick={p.onBluena} pulse={p.bluenaPulse} calm={p.calm} size={toolBtn} />}
+                <button data-mic-back aria-label="はなす" onClick={() => p.setKb(false)} style={{ ...reset, width: toolBtn, height: toolBtn, flex: 'none' }}><BtnArt kind="mic" size={toolBtn} glyph={micGlyph(false)} calm={p.calm} /></button>
+              </div>
+              {!p.noStickers && <div style={{ pointerEvents: 'auto' }}>{carEl}</div>}
+            </div>
+            {/* the lower row: the field over the whole width (it grows with its text, up to 4 lines) and the send button at the right end, bottom aligned */}
+            <div data-textbar style={{ position: 'absolute', left: 14, right: 14, bottom: 0, display: 'flex', gap: 8, alignItems: 'flex-end', paddingTop: 8, paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}>
+              <BrushPlate seed={7} fill="#fff6de" line={NIGHT} r={22} data-chat-field="" style={{ flex: 1, minWidth: 0, height: fieldH }}>
+                <textarea ref={p.inputRef} data-chat-input rows={1} enterKeyHint="send" value={p.text} maxLength={2000} onChange={(e) => p.setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); p.onSendText(); } }} style={{ display: 'block', width: '100%', height: fieldH, boxSizing: 'border-box', fontSize: 17, lineHeight: `${FIELD_LINE}px`, padding: `${FIELD_PAD_V}px 18px`, border: 'none', background: 'transparent', color: NIGHT, caretColor: NIGHT, fontFamily: FONT, outline: 'none', resize: 'none', overflowY: fieldH >= FIELD_MIN + FIELD_LINE * (maxLinesFor(p.h) - 1) ? 'auto' : 'hidden' }} />
               </BrushPlate>
-              {/* send: a brush-ring button with a hand-drawn paper plane; clearly off when empty, a bright cream ring when there are words */}
               <button data-chat-send data-active={p.text.trim() ? 1 : 0} aria-label="おくる" disabled={!p.text.trim()} onClick={p.onSendText} style={{ ...reset, width: rowBtn, height: rowBtn, flex: 'none', cursor: p.text.trim() ? 'pointer' : 'default' }}><BtnArt kind="send" size={rowBtn} glyph={planeGlyph} state={p.text.trim() ? 'idle' : 'disabled'} calm={p.calm} /></button>
             </div>
           </>

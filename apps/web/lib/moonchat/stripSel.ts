@@ -35,10 +35,11 @@ export function scrollToChosen(index: number, count: number, view: number, curre
 
 // ---- the keyboard carousel (owner 12/21, 2nd round): on the RIGHT, the centre sticker is the chosen one (big, red ring), the neighbours half visible; swipe sideways, snap
 /** centre-to-centre distance of the centre sticker and its neighbour (px); beyond the neighbour the spacing is CAR_STEP */
-export const CAR_NEAR = 58;
-export const CAR_STEP = 52;
+export const CAR_NEAR = 56;
+/** the spacing from the inner neighbour to the outer one */
+export const CAR_STEP = 39;
 /** the window: the centre slot, a neighbour half visible on each side */
-export const CAR_W = 132;
+export const CAR_W = 232;
 /** how far (px) the finger must travel before it counts as a swipe rather than a tap */
 export const CAR_SLOP = 6;
 /** where the momentum carries the carousel after release: this many seconds of the release speed (index per second) */
@@ -53,10 +54,16 @@ export function carX(o: number): number {
   const a = Math.abs(o);
   return Math.sign(o) * (a <= 1 ? a * CAR_NEAR : CAR_NEAR + (a - 1) * CAR_STEP);
 }
-/** the picture scale at offset o: the centre 1.34x, the neighbours and beyond 0.92x, smoothly between */
+/** the picture scale at offset o: the centre 1.34x, the inner neighbours 0.92x, the outer ones 0.72x (a gentle falloff) */
+export const CAR_OUTER_SCALE = 0.72;
 export function carScale(o: number): number {
-  const a = Math.min(1, Math.abs(o));
-  return STRIP_SEL_SCALE + (STRIP_REST_SCALE - STRIP_SEL_SCALE) * a;
+  const a = Math.min(2, Math.abs(o));
+  return a <= 1 ? STRIP_SEL_SCALE + (STRIP_REST_SCALE - STRIP_SEL_SCALE) * a : STRIP_REST_SCALE + (CAR_OUTER_SCALE - STRIP_REST_SCALE) * (a - 1);
+}
+/** opacity at offset o: 1, 0.85, 0.6 */
+export function carOpacity(o: number): number {
+  const a = Math.min(2, Math.abs(o));
+  return a <= 1 ? 1 - 0.15 * a : 0.85 - 0.25 * (a - 1);
 }
 /** the sticker that is in the centre now (nearest to the centre) */
 export function nearestIdx(pos: number, count: number): number {
@@ -68,7 +75,8 @@ export function settleIdx(pos: number, velocity: number, count: number): number 
   return clampIdx(Math.round(pos + carry), count);
 }
 /** a tap dx px from the window centre while the carousel is at `pos`: the sticker under the finger (the nearest one on screen) */
-export function tapIdx(pos: number, dx: number, count: number): number {
+export function tapIdx(pos: number, dx: number, count: number, scale = 1): number {
+  dx /= scale;
   let best = nearestIdx(pos, count);
   let bd = Infinity;
   for (let i = Math.max(0, Math.floor(pos) - 3); i <= Math.min(count - 1, Math.ceil(pos) + 3); i++) {
@@ -78,8 +86,8 @@ export function tapIdx(pos: number, dx: number, count: number): number {
   return best;
 }
 /** dragging dx px moves the carousel by dx / CAR_NEAR places (the finger and the stickers go the same way) */
-export function dragPos(startPos: number, dx: number, count: number): number {
-  return clampIdx(startPos - dx / CAR_NEAR, count);
+export function dragPos(startPos: number, dx: number, count: number, scale = 1): number {
+  return clampIdx(startPos - dx / (CAR_NEAR * scale), count);
 }
 
 /** a short screen (the visible part above an open on-screen keyboard, under 460 px): the carousel is drawn at CAR_SMALL of its size and its row is lower, so the bubble and both faces keep their room */
