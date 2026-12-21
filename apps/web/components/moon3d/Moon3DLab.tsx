@@ -276,7 +276,12 @@ export function Moon3DLab() {
       if (en.kind === 'friend') {
         const who: Who = { kind: 'friend', id: en.id };
         tapRef.current = { last: null, chat: who }; setTapState(tapRef.current);
-        if (!w?.startChat(en.id)) { const s = closeChat(tapRef.current); tapRef.current = s; setTapState(s); w?.summon?.leftChat(); }
+        // the summon IS the request to talk: the chat starts a moment after the friend stands (0.4 s)
+        window.setTimeout(() => {
+          const w2 = wref.current;
+          if (!w2 || w2.summon?.phase() !== 'chat') return;
+          if (!w2.startChat(en.id)) { const s = closeChat(tapRef.current); tapRef.current = s; setTapState(s); w2.summon?.leftChat(); }
+        }, 400);
       } else {
         // a group chat: the thread overlay (the tap state is parked on a chat-in-progress marker so the plaza ignores taps meanwhile)
         tapRef.current = { last: null, chat: { kind: 'bati' } }; setTapState(tapRef.current);

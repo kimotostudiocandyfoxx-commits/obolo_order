@@ -41,7 +41,7 @@ import { BEND, bend, bendY } from '@/components/meadow/look';
 import { createGround, type Ground } from './ground';
 import { createSummonPad, type PadEvent, type SummonPad } from './SummonPad';
 import type { ShellData } from './shellGlb';
-import { PAD, PAD_BURST, RIM_DWELL, RIM_STOP_SPEED, nearPadRim, outsidePad, padColliderR, PORTRAIT_PAN, START_X, avoidPad, isPortraitView, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
+import { PAD, padFocus, padCamOffset, RIM_DWELL, RIM_STOP_SPEED, nearPadRim, outsidePad, padColliderR, PORTRAIT_PAN, START_X, avoidPad, isPortraitView, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
 import { createBluenaFollower } from './bluenaModel';
 import { BLUENA_PICK_PX, PRESENT_LIFT, bluenaWins, type BluenaLook } from '@/lib/moon3d/bluena';
 import type { CraterMode, FloorId } from '@/lib/moon3d/groundOpts';
@@ -194,7 +194,7 @@ export function createMoonWorld(o: WorldOpts) {
   const shadow = (x: number, z: number, sx: number, sz = sx) => { if (shN < SH_MAX) shadows.setMatrixAt(shN++, mat4.compose(v3a.set(x, 0.02, z), q0, v3b.set(sx, 1, sz))); };
 
   pad = o.summon ? createSummonPad({
-    variant: o.summon.variant, shell: o.summon.shell, fx: () => mfx?.raw ?? null, light: o.light, reduced: o.summon.reduced, picker: o.summon.picker, scene, cam, figH: SC.FRIEND_H_U,
+    variant: o.summon.variant, shell: o.summon.shell, light: o.light, reduced: o.summon.reduced, picker: o.summon.picker, scene, cam, figH: SC.FRIEND_H_U,
     screen: (x, y, z) => screenB(x, y, z),
     pxAt: (x, y, z) => pxPerUnit(cam.position.distanceTo(v3a.set(x, y + bendY(x, z), z))),
     onEvent: (e) => { if (e.type === 'confirm' && e.entry.kind === 'friend') ensureFriend(e.entry.id); o.summon?.onEvent(e); },
@@ -481,7 +481,7 @@ export function createMoonWorld(o: WorldOpts) {
     // the summon picker: the camera comes in and looks at the pad
     padK = pad ? pad.openAmount() : 0;
     v3a.set(st.x + (isPortraitView(W, H) ? PORTRAIT_PAN / U : 0), 0, st.z - AHEAD); // portrait: look a little to the right so the pad stays in the first view
-    if (padK > 0.001) v3a.lerp(v3b.set(PAD.x / U, 0, (PAD.z - 0.9) / U), padK);
+    if (padK > 0.001) { const pf = padFocus(); v3a.lerp(v3b.set(pf.x / U, 0, pf.z / U), padK); }
     // the chat camera goes to the friend, so the follow focus (and with it the globe bend) goes there too: the ground round the friend is flat, never the far-away hero's
     const kf = chatK > 0 ? ease(chatK) : 0;
     if (kf > 0) v3a.lerp(tmpV.set(chatTarget.x / U, 0, chatTarget.z / U), kf);
@@ -491,8 +491,8 @@ export function createMoonWorld(o: WorldOpts) {
   BEND.uFocus.value.set(focus.x * U, focus.z * U);
   let shifted = false;
   function updateCamera() {
-    const cd = camDist * (1 - (cam.aspect < 1 ? 0.3 : 0.55) * padK); // a portrait phone is narrow: come in less
-    plazaPos.set(focus.x, Math.sin(PITCH) * cd, focus.z + Math.cos(PITCH) * cd).multiplyScalar(U);
+    const cd = camDist * (1 - (cam.aspect < 1 ? -0.2 : 0.4) * padK); // a portrait phone is narrow: come in less
+    { const po = padCamOffset(padK, PITCH, cd); plazaPos.set(focus.x + po.x, po.y, focus.z + po.z).multiplyScalar(U); }
     plazaLook.set(focus.x, 0, focus.z).multiplyScalar(U);
     const s = seats[ms.slot] ?? seats[0];
     const dE = bendY(s.eye.x, s.eye.z);
@@ -735,7 +735,11 @@ export function createMoonWorld(o: WorldOpts) {
       run = r.s;
       if (r.dir) setInp(true, r.dir.x, r.dir.z, 1);
       if (r.glide && pendingChat) beginGlide(pendingChat);
-      if (run.phase === 'timeout' || run.phase === 'aborted') cancelRunChat();
+      if (run.phase === 'timeout' && pendingChat) {
+        // the run could not finish in time: the chat starts anyway, from where the hero stands (never a silent nothing)
+        if (steerDbg) steerDbg.textContent = 'run timeout -> chat from here';
+        run = idleRun(); setInp(false); st.vx = st.vz = 0; stopSpot.x = P.x; stopSpot.z = P.z; beginGlide(pendingChat);
+      } else if (run.phase === 'timeout' || run.phase === 'aborted') cancelRunChat();
     }
     if (run.phase === 'arrived') { setInp(false); run = idleRun(); }
     const running = run.phase === 'running';
@@ -970,9 +974,8 @@ export function createMoonWorld(o: WorldOpts) {
       // Jupiter's appear: strokes sweep up from below into the figure as it rises in (queued one per 90 ms; the rise itself is appearScale below)
       if (mfx && was <= 0.001 && !ride && !fo.leaving) mfx.appear(f.x, 0.1, f.z, SC.FRIEND_H_J);
       if (mfx && ride && pad) {
-        // the pad's own burst: Jupiter's appear strokes in the shell's pastel, big at the opening, a calmer one a little later
-        if (ride.stage === 'rising' && padBurst === 0) { padBurst = 1; mfx.appear(PAD.x / U, pad.top / U, PAD.z / U, SC.FRIEND_H_J, [...PAD_BURST.palette], o.light ? PAD_BURST.openLight : PAD_BURST.open); }
-        if (ride.stage === 'rising' && padBurst === 1 && ride.k > PAD_BURST.calmAt && !o.light) { padBurst = 2; mfx.appear(PAD.x / U, pad.top / U, PAD.z / U, SC.FRIEND_H_J, [...PAD_BURST.palette], PAD_BURST.calm); }
+        // the summon plays EXACTLY the plaza's own friend-appear effect (the same call as above: same atlas, palette, timing), at the bowl floor, as the lid opens; no pad-only extras
+        if (ride.stage === 'rising' && padBurst === 0) { padBurst = 1; mfx.appear(PAD.x / U, pad.top / U, PAD.z / U, SC.FRIEND_H_J); }
       } else if (padBurst) padBurst = 0;
       const sF = SC.S_U * (kIn >= 1 ? 1 : appearScale(kIn)) * (1 - smooth(0, 1, hideK.get('f:' + fo.userId) ?? 0));
       const a = st.t * f.w + f.ph;

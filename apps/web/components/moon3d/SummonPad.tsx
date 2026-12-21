@@ -3,12 +3,14 @@ import { bendY } from '@/components/meadow/look';
 import { ease } from '@/lib/moon3d/stateMachine';
 import { isLeaveSwipe } from '@/lib/moon3d/swipeLeave';
 import {
-  PAD, PAD_BURST, CARD_GONE, padYaw, startIndex, LID_IDLE, aliveIndices, cardAlpha, isShell, lidAmount, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
+  PAD, CARD_GONE, padBusy, padYaw, startIndex, LID_IDLE, aliveIndices, cardAlpha, isShell, lidAmount, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
   type Carousel, type PadVariant, type PickerMode, type SummonEntry, type SummonEvent, type SummonPhase,
 } from '@/lib/moon3d/summon';
 import { canvasTex, rng, toonMat } from './paint';
 import { buildDesign } from './padDesigns';
 import { LID_OPEN } from './shellPad';
+import { CARD, paintOutline } from './holoCard';
+import { createPadSparkle, sparkleCount, sparkleWanted } from './padSparkle';
 
 /**
  * THE SUMMON PAD, the 3D part (the logic is lib/moon3d/summon.ts, the DOM names / unread crescents / よぶ button are SummonPicker.tsx).
@@ -42,7 +44,6 @@ export type PadOpts = {
   /** the preloaded modelled shell (?pad=9); null / omitted = the procedural clam */
   shell?: import('./shellGlb').ShellData | null;
   /** the Moon's opaque brush strokes (strokeFx.ts), when the world has them: the shell pads draw their ambient marks and the opened vision with these instead of the translucent vision mesh */
-  fx?: () => import('./strokeFx').StrokeFx | null;
 };
 const R = PAD.r;
 
@@ -208,7 +209,7 @@ void main() {
 // ---- the holograms (one instanced draw) ------------------------------------------------------------------------------------------------------------
 const HOLO_N = 6;
 const HOLO_CAP = 12; // the second six are the pond's mirrored copies
-const CELL_W = 256, CELL_H = 384, COLS = 4, ROWS = 4;
+const CELL_W = 256, CELL_H = 384, COLS = 4, ROWS = 4, ACOLS = 8; // the atlas is 8 wide: the figures in columns 0..3, their brush outlines in 4..7
 const HOLO_VERT = `
 attribute vec4 aA; // x, z (pad local), height, alpha
 attribute vec4 aB; // atlas cell, solid 0..1, tilt, seed
@@ -222,38 +223,38 @@ void main() {
   float ct = cos(aB.z), st = sin(aB.z);
   vec3 fwd = vec3(-right.z, 0.0, right.x);
   right = right * ct + fwd * st;
-  float h = aA.z, w = h * 0.6667;
+  float sk = clamp(abs(aA.w) * (mir < 0.0 ? 1.0 : 1.0), 0.0, 1.0); // fade = shrink (no translucency)
+  float h = aA.z * sk, w = h * 0.6667;
   float bh = 1.0 + 0.012 * sin(uTime * 1.7 + aB.w * 20.0);
   vec3 wp = base + right * (position.x * w) + vec3(0.0, (position.y + 0.5) * h * bh * mir, 0.0);
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
   float cx = mod(aB.x, ${COLS}.0), cy = floor(aB.x / ${COLS}.0);
   float u = position.x + 0.5, v = position.y + 0.5;
-  vUv = vec2((cx + u) / ${COLS}.0, 1.0 - (cy + 1.0 - v) / ${ROWS}.0);
-  vH = v; vAlpha = abs(aA.w) * (mir < 0.0 ? 0.3 : 1.0); vSolid = aB.y; vSeed = aB.w;
+  vUv = vec2((cx + u) / ${ACOLS}.0, 1.0 - (cy + 1.0 - v) / ${ROWS}.0);
+  vH = v; vAlpha = sk > 0.02 ? 1.0 : 0.0; vSolid = aB.y; vSeed = aB.w;
 }`;
 const HOLO_FRAG = `
 uniform sampler2D uMap;
 uniform float uTime, uStripes;
 varying vec2 vUv;
 varying float vH, vAlpha, vSolid, vSeed;
+float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void main() {
-  if (vAlpha < 0.01) discard;
+  if (vAlpha < 0.5) discard;
   vec4 t = texture2D(uMap, vUv);
-  vec2 px = vec2(1.0 / ${CELL_W * COLS}.0, 1.0 / ${CELL_H * ROWS}.0) * 2.2;
-  float an = min(min(texture2D(uMap, vUv + vec2(px.x, 0.0)).a, texture2D(uMap, vUv - vec2(px.x, 0.0)).a), min(texture2D(uMap, vUv + vec2(0.0, px.y)).a, texture2D(uMap, vUv - vec2(0.0, px.y)).a));
-  float edge = clamp(t.a - an, 0.0, 1.0);
+  // the brush outline (columns 4..7): boiling line - its sampling jumps a pixel or two every ~0.25 s (static with reduced effects / light mode)
+  float fr = floor(uTime * 4.0) * uStripes;
+  vec2 jit = (vec2(hs(vec2(fr, vSeed * 17.0)), hs(vec2(vSeed * 5.0, fr + 3.0))) - 0.5) * vec2(3.2 / ${CELL_W * ACOLS}.0, 3.2 / ${CELL_H * ROWS}.0);
+  vec4 o = texture2D(uMap, vUv + vec2(${COLS}.0 / ${ACOLS}.0, 0.0) + jit);
+  float figA = step(0.5, t.a), outA = step(0.5, o.a);
+  if (figA + outA < 0.5) discard;
+  float emph = vSolid;
   float lum = dot(t.rgb, vec3(0.3, 0.55, 0.15));
-  float bands = step(0.5, fract(vH * 17.0 - uTime * 0.28 * uStripes + vSeed * 3.0));
-  float flick = 1.0 - 0.14 * step(0.9, fract(sin(floor(uTime * 7.0 * uStripes) + vSeed * 91.0) * 43758.5));
-  vec3 holo = vec3(0.30, 0.38, 0.92) * (0.55 + 0.85 * lum);
-  holo *= mix(0.8, 1.04, bands);
-  holo = mix(holo, vec3(0.93, 0.95, 1.0), edge * 0.95);
-  float holoA = mix(0.68, 0.95, bands) * flick;
-  vec3 col = mix(holo, t.rgb, vSolid);
-  float a = mix(max(t.a * holoA, edge * 0.85), t.a, vSolid) * vAlpha;
-  a *= smoothstep(0.0, 0.06, vH);
-  if (a < 0.01) discard;
-  gl_FragColor = vec4(col, a);
+  vec3 fig = mix(vec3(lum), t.rgb, mix(0.72, 1.0, emph)); // depth by saturation, not transparency
+  vec3 cream = vec3(1.0, 0.96, 0.86) * mix(0.84, 1.0, emph);
+  vec3 ink = mix(vec3(0.36, 0.40, 0.56), vec3(0.89, 0.67, 0.22), emph); // muted ink-navy at the sides, warm gold at the centre
+  vec3 oc = mix(cream, ink, step(0.5, o.g));
+  gl_FragColor = vec4(figA > 0.5 ? fig : oc, 1.0);
   #include <colorspace_fragment>
 }`;
 const CARD_GONE_T = CARD_GONE;
@@ -281,10 +282,11 @@ export function createSummonPad(o: PadOpts) {
     };
   }
   let lidCur = LID_IDLE;
-  let ambA = 0, ambB = 0, seamDone = false;
+  let sparkle: ReturnType<typeof createPadSparkle> | null = null;
   const stone = new THREE.Mesh(stoneGeo, stoneMat);
   stone.rotation.y = padYaw(o.variant); // the shells turn a little: the bowl faces the player's start, the hinge angles toward the sofa (the holograms, rings and the rise point stay on the pad's axis)
   group.add(stone);
+  if (shell) sparkle = createPadSparkle({ group, n: sparkleCount(o.light), rad: R, base: top + 0.03, reduced: o.reduced });
   // vision
   const uni = { uTime: { value: 1.3 }, uOpen: { value: 0 }, uIdle: { value: 1 }, uSum: { value: 0 }, uSel: { value: 0 }, uSeam: { value: 0 }, uShell: { value: 0 } };
   const inst: number[][] = design.inst.slice();
@@ -315,7 +317,7 @@ export function createSummonPad(o: PadOpts) {
   group.add(vis);
   // holograms
   const atlasCv = document.createElement('canvas');
-  atlasCv.width = CELL_W * COLS; atlasCv.height = CELL_H * ROWS;
+  atlasCv.width = CELL_W * ACOLS; atlasCv.height = CELL_H * ROWS;
   const ag = atlasCv.getContext('2d')!;
   const atlas = new THREE.CanvasTexture(atlasCv);
   atlas.colorSpace = THREE.SRGBColorSpace; atlas.generateMipmaps = false; atlas.minFilter = THREE.LinearFilter;
@@ -331,8 +333,11 @@ export function createSummonPad(o: PadOpts) {
     const cc = c;
     const x0 = (cc % COLS) * CELL_W, y0 = Math.floor(cc / COLS) * CELL_H;
     void (async () => {
-      ag.clearRect(x0, y0, CELL_W, CELL_H);
-      const draw = (im: HTMLImageElement, dx: number, dy: number, dw: number, dh: number) => { ag.drawImage(im, x0 + dx, y0 + dy, dw, dh); };
+      ag.clearRect(x0, y0, CELL_W, CELL_H); ag.clearRect(x0 + CELL_W * COLS, y0, CELL_W, CELL_H);
+      const fig = document.createElement('canvas'); fig.width = CELL_W; fig.height = CELL_H;
+      const fg = fig.getContext('2d')!;
+      // the figure inside the card's box (a margin for the sticker border, a strip under the feet for the ground mark)
+      const draw = (im: HTMLImageElement, dx: number, dy: number, dw: number, dh: number) => { fg.drawImage(im, CARD.x + dx * CARD.k, CARD.y + dy * CARD.k, dw * CARD.k, dh * CARD.k); };
       if (e.kind === 'group') {
         const ms = e.members?.length ? e.members : ['e01', 'e02', 'e05'];
         const ims = await Promise.all(ms.slice(0, 3).map((m) => loadImg(CHIBI(m))));
@@ -342,6 +347,8 @@ export function createSummonPad(o: PadOpts) {
         const im = await loadImg(CHIBI(e.fig));
         if (im) draw(im, 0, 0, CELL_W, CELL_H);
       }
+      ag.drawImage(fig, x0, y0);
+      ag.drawImage(paintOutline(fig, cc * 31 + 7), x0 + CELL_W * COLS, y0);
       painted.add(cc); atlas.needsUpdate = true;
     })();
     return -1;
@@ -352,8 +359,8 @@ export function createSummonPad(o: PadOpts) {
   const HA = new Float32Array(HOLO_CAP * 4), HB = new Float32Array(HOLO_CAP * 4);
   const haA = new THREE.InstancedBufferAttribute(HA, 4), haB = new THREE.InstancedBufferAttribute(HB, 4);
   hg.setAttribute('aA', haA); hg.setAttribute('aB', haB); hg.instanceCount = design.reflect ? HOLO_CAP : HOLO_N;
-  const hu = { uMap: { value: atlas }, uTime: uni.uTime, uStripes: { value: o.light || o.reduced ? 0 : 1 }, uBase: { value: top + 0.08 } };
-  const holoMat = new THREE.ShaderMaterial({ vertexShader: HOLO_VERT, fragmentShader: HOLO_FRAG, uniforms: hu, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const hu = { uMap: { value: atlas }, uTime: uni.uTime, uStripes: { value: o.reduced ? 0 : 1 }, uBase: { value: top + 0.08 } };
+  const holoMat = new THREE.ShaderMaterial({ vertexShader: HOLO_VERT, fragmentShader: HOLO_FRAG, uniforms: hu, side: THREE.DoubleSide });
   const holo = new THREE.Mesh(hg, holoMat);
   holo.frustumCulled = false; holo.renderOrder = 6;
   group.add(holo);
@@ -511,19 +518,10 @@ export function createSummonPad(o: PadOpts) {
       uni.uSeam.value = phase === 'closing' ? closeP * 0.55 : phase === 'hold' ? 0.55 + 0.45 * Math.sin(Math.PI * holdP) : phase === 'rising' ? Math.max(0, 0.55 - riseP * 4) : 0;
     }
     uni.uSum.value = sumK;
-    // the shells' marks are OPAQUE hand-painted strokes (strokeFx.ts), not the translucent vision mesh: ambient flicks and a spiral of broken arc strokes while idle / open, a seam pulse in the hold
-    const sfx = shell ? o.fx?.() ?? null : null;
-    vis.visible = !sfx;
-    if (sfx && dt > 0) {
-      const px = PAD.x, pz = PAD.z, pal = [...PAD_BURST.palette];
-      ambA += dt; ambB += dt;
-      if (phase === 'closed' || phase === 'open') {
-        const every = phase === 'open' ? 0.4 : 1.3;
-        if (ambA >= every) { ambA = 0; sfx.flicks(px, top + 0.04, pz, 0.45, pal, phase === 'open' ? 2 : 1); }
-        const rEvery = phase === 'open' ? 1.3 : 4.2;
-        if (ambB >= rEvery) { ambB = 0; sfx.arcRing(px, top + 0.02, pz, phase === 'open' ? 1.45 : 0.6, pal, { count: phase === 'open' ? 11 : 6, dur: phase === 'open' ? 1.7 : 1.4 }); }
-      } else if (phase === 'hold' && !seamDone) { seamDone = true; sfx.arcRing(px, top + 0.02, pz, 0.8, pal, { count: 8, dur: 0.6, grow: 1.4 }); }
-      if (phase !== 'hold') seamDone = false;
+    // the shells have NO pad-specific marks: the translucent vision mesh stays hidden; at rest a few tiny white / silver brush-dab specks twinkle over the bowl (padSparkle.ts), and the summon plays the plaza's own friend-appear strokes (moonWorld.ts)
+    if (shell) {
+      vis.visible = false;
+      sparkle?.update(dt, sparkleWanted(phase), 1 / Math.max(1, o.pxAt(PAD.x, top + 0.4, PAD.z)));
     }
     // carousel
     car = stepCarousel(car, dt);
@@ -567,7 +565,7 @@ export function createSummonPad(o: PadOpts) {
         }
         const cell = cellOf(e);
         const hh = o.figH * scale * (1 - sinkAt * 0.6), al = cell < 0 ? 0 : alpha;
-        setHolo(j, x, z, hh, al, Math.max(0, cell), solid, tilt, (i * 0.137) % 1);
+        setHolo(j, x, z, hh, al, Math.max(0, cell), s.centre ? 1 : 0, tilt, (i * 0.137) % 1);
         if (design.reflect) setHolo(HOLO_N + j, x, z, hh, -al - 1e-4, Math.max(0, cell), solid, tilt, (i * 0.137) % 1);
         aliveEntries.push(e);
         const sc = o.screen(PAD.x + x, top + 0.08, PAD.z + z), px = o.pxAt(PAD.x + x, top + 0.08, PAD.z + z);
@@ -584,7 +582,7 @@ export function createSummonPad(o: PadOpts) {
 
   return {
     group, tick, open, close, confirm, leftChat, pointer, hit, setEntries, preload: () => preloadAll(entries),
-    isOpen: () => phase !== 'closed', phase: () => phase,
+    isOpen: () => padBusy(phase), phase: () => phase,
     /** 0..1 while the picker is up: the camera comes in and looks at the pad */
     openAmount: () => ease(openK),
     /** the friend of a friend summon, for the world: its rise 0..1 (0 = under the pad .. 1 = standing) while the pad owns it */
@@ -605,6 +603,7 @@ export function createSummonPad(o: PadOpts) {
     dispose() {
       window.removeEventListener('keydown', onKey);
       group.removeFromParent();
+      sparkle?.dispose();
       stoneGeo.dispose(); stoneMat.dispose(); stoneMap.dispose(); vg.dispose(); visMat.dispose(); hg.dispose(); holoMat.dispose(); atlas.dispose(); quad.dispose(); hq.dispose();
     },
   };
