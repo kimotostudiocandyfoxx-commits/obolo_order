@@ -201,7 +201,7 @@ export default function BatiTalk() {
   const later = useCallback((f: () => void, ms: number) => { timers.current.push(window.setTimeout(f, ms)); }, []);
   const speakFor = useCallback((text: string) => { setSpeaking(true); later(() => setSpeaking(false), Math.min(3200, 600 + text.length * 120)); }, [later]);
   type NewItem = Item extends infer T ? (T extends { id: number } ? Omit<T, 'id'> : never) : never;
-  const add = useCallback((it: NewItem) => { setItems((l) => [...l, { ...it, id: nextId.current++ } as Item]); if (it.kind === 'bati') speakFor(it.text); }, [speakFor]);
+  const add = useCallback((it: NewItem): number => { const id = nextId.current++; setItems((l) => [...l, { ...it, id } as Item]); if (it.kind === 'bati') speakFor(it.text); return id; }, [speakFor]);
   const decide = useCallback((id: number, ok: boolean, fromScript = false) => {
     setItems((l) => l.map((x) => (x.id === id && x.kind === 'price' ? { ...x, state: ok ? 'ok' : 'no' } : x)));
     if (fromScript) return;
@@ -220,7 +220,7 @@ export default function BatiTalk() {
       later(() => {
         if (s.kind === 'bati') add({ kind: 'bati', text: s.text });
         else if (s.kind === 'me') add({ kind: 'me', text: s.text, instant: true });
-        else if (s.kind === 'price') { priceId = nextId.current; add({ kind: 'price', mana: s.mana, what: s.what, state: 'ask' }); }
+        else if (s.kind === 'price') { priceId = add({ kind: 'price', mana: s.mana, what: s.what, state: 'ask' }); }
         else if (s.kind === 'ok') { setItems((l) => l.map((x) => (x.id === priceId && x.kind === 'price' ? { ...x, state: 'pressed' } : x))); later(() => decide(priceId, true, true), 260); }
         else add({ kind: 'result', title: s.title });
       }, s.at * 1000);
