@@ -22,6 +22,7 @@ import { Composer, composerMetrics, type Layout } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
 import { VoiceSheet } from './VoiceSheet';
+import { BabbleDebug } from '@/components/moonchat/BabbleDebug';
 import { browserBabbleVoice, installBabbleUnlock, readBabbleOn, saveBabbleOn, type BabbleVoice } from '@/lib/moonchat/babbleWire';
 import { browserVoiceQueue, readTune, readVoiceOn, saveTune, saveVoiceOn, type VoiceOverrides, type VoiceQueue } from '@/lib/moonchat/voice';
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
@@ -1123,6 +1124,7 @@ export function MoonChatView(p: MoonChatViewProps) {
           ))}
         </div>
       )}
+      <BabbleDebug />
       <BluenaSheet open={sheet} w={size.w} onSend={(it) => void sendCards(it)} onClose={() => setSheet(false)} />
       <CardPreview item={cardPv.it} onClose={cardPv.close} />
       {p.voiceLab && voiceSheet && <VoiceSheet ids={FRIEND_IDS} names={NAMES} queue={vq.current} tune={tune} onTune={setTune} onClose={() => setVoiceSheet(false)} initial={friendId} />}
