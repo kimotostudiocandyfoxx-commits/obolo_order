@@ -30,10 +30,14 @@ export interface SummonSource {
 
 /** ?summon=0 turns it off; default on */
 export const summonOn = (q: string | null) => q !== '0';
-export type PadVariant = 1 | 2 | 3 | 4 | 5 | 6;
+export type PadVariant = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 /** the default pad: 1 = the stone dish with the rune ring and the concentric rings */
-export const PAD_DEFAULT: PadVariant = 1;
-export const padVariantFrom = (q: string | null): PadVariant => { const n = Number(q); return Number.isInteger(n) && n >= 1 && n <= 6 ? (n as PadVariant) : PAD_DEFAULT; };
+export const PAD_DEFAULT: PadVariant = 8; // the cloud clam with the crescent pearl (owner picked concept s3); the Tripo GLB replaces it later
+export const padVariantFrom = (q: string | null): PadVariant => {
+  if (q === '5a') return 5; if (q === '5b') return 7; if (q === '5c') return 8; // the shell family: 5 = 5a classic scallop, 7 = 5b conch, 8 = 5c cloud clam
+  const n = Number(q);
+  return Number.isInteger(n) && n >= 1 && n <= 8 ? (n as PadVariant) : PAD_DEFAULT;
+};
 export type PickerMode = 'holo' | 'faces';
 export const pickerFrom = (q: string | null): PickerMode => (q === 'faces' ? 'faces' : 'holo');
 
@@ -186,27 +190,54 @@ export function aliveIndices(pos: number, n: number, max = MAX_HOLO): number[] {
  *     -> sinking (the chat is left: the friend sinks back into the pad, the reverse effect; ~0.8 s) -> closed
  *   open -> closed (tap outside / the back button: the holograms sink into the pad)
  */
-export type SummonPhase = 'closed' | 'open' | 'solidify' | 'rising' | 'chat' | 'sinking';
-export type SummonEvent = { type: 'open' } | { type: 'close' } | { type: 'confirm' } | { type: 'solidified' } | { type: 'risen' } | { type: 'leftChat' } | { type: 'sunk' };
-export function reduceSummon(p: SummonPhase, e: SummonEvent): SummonPhase {
+export type SummonPhase = 'closed' | 'open' | 'solidify' | 'closing' | 'hold' | 'rising' | 'chat' | 'sinking';
+export type SummonEvent = { type: 'open' } | { type: 'close' } | { type: 'confirm' } | { type: 'solidified' } | { type: 'lidShut' } | { type: 'held' } | { type: 'risen' } | { type: 'leftChat' } | { type: 'sunk' };
+/**
+ * `shell` = the shell pads (5, 7, 8): the owner's sequence. confirm -> closing (the lid shuts once, the hologram sinks into the bowl) -> hold (a beat, a soft pulse of marks round
+ * the seam) -> rising (the lid OPENS and the brush burst plays at the same moment, the real friend rises) -> chat. The other pads: confirm -> solidify -> rising.
+ * Leaving: sinking (the friend sinks, the lid closes) -> closed (the lid opens slightly to idle).
+ */
+export function reduceSummon(p: SummonPhase, e: SummonEvent, shell = false): SummonPhase {
   switch (e.type) {
     case 'open': return p === 'closed' ? 'open' : p;
     case 'close': return p === 'open' ? 'closed' : p;
-    case 'confirm': return p === 'open' ? 'solidify' : p;
+    case 'confirm': return p === 'open' ? (shell ? 'closing' : 'solidify') : p;
     case 'solidified': return p === 'solidify' ? 'rising' : p;
+    case 'lidShut': return p === 'closing' ? 'hold' : p;
+    case 'held': return p === 'hold' ? 'rising' : p;
     case 'risen': return p === 'rising' ? 'chat' : p;
-    case 'leftChat': return p === 'chat' || p === 'rising' || p === 'solidify' ? 'sinking' : p;
+    case 'leftChat': return p === 'chat' || p === 'rising' || p === 'solidify' || p === 'closing' || p === 'hold' ? 'sinking' : p;
     case 'sunk': return p === 'sinking' ? 'closed' : p;
   }
 }
 /** the picker is up (the player is stopped, the other friends freeze) */
 export const holding = (p: SummonPhase) => p !== 'closed';
-/** the carousel answers swipes */
+/** the carousel answers swipes (nothing else answers a tap while a summon is under way: no double taps) */
 export const swipeable = (p: SummonPhase) => p === 'open';
-export type SummonTimes = { solidify: number; rise: number; sink: number; open: number };
-/** ~1.4 s in all (solidify 0.6 + rise 0.8); light mode shorter; reduced effects: instant */
-export function summonTimes(light: boolean, reduced: boolean): SummonTimes {
-  if (reduced) return { solidify: 0, rise: 0, sink: 0, open: 0 };
-  return light ? { solidify: 0.3, rise: 0.4, sink: 0.4, open: 0.25 } : { solidify: 0.6, rise: 0.8, sink: 0.8, open: 0.55 };
+export type SummonTimes = { solidify: number; closing: number; hold: number; rise: number; sink: number; open: number };
+/** ~1.4 s (solidify 0.6 + rise 0.8); the shell: closing 0.4 + hold 0.15 + rise 0.8; light mode shorter and WITHOUT the shut (just the open); reduced effects: instant */
+export function summonTimes(light: boolean, reduced: boolean, shell = false): SummonTimes {
+  if (reduced) return { solidify: 0, closing: 0, hold: 0, rise: 0, sink: 0, open: 0 };
+  if (light) return { solidify: shell ? 0 : 0.3, closing: 0, hold: 0, rise: 0.4, sink: 0.4, open: 0.25 };
+  return { solidify: shell ? 0 : 0.6, closing: shell ? 0.4 : 0, hold: shell ? 0.15 : 0, rise: 0.8, sink: 0.8, open: 0.55 };
 }
-export const totalSummonS = (t: SummonTimes) => t.solidify + t.rise;
+export const totalSummonS = (t: SummonTimes) => t.solidify + t.closing + t.hold + t.rise;
+/** the shell pads: 5 (classic scallop, the default shell), 7 (conch / spiral hybrid), 8 (big cloud-edged clam with a crescent pearl) */
+export const isShell = (v: PadVariant) => v === 5 || v === 7 || v === 8;
+/**
+ * The shell lid's openness 0 (shut) .. 1 (open ~55 deg) for the phase and the progress through it (0..1) (pure, tested). `idle` is the slightly-open resting amount.
+ */
+export const LID_IDLE = 0.28;
+export function lidAmount(p: SummonPhase, t: number, openK: number): number {
+  const x = Math.min(1, Math.max(0, t)), e = x * x * (3 - 2 * x);
+  switch (p) {
+    case 'closed': return LID_IDLE; // idle (the pad eases it in from wherever it was)
+    case 'open': return LID_IDLE + (1 - LID_IDLE) * openK;
+    case 'solidify': return 1;
+    case 'closing': return 1 - e;
+    case 'hold': return 0;
+    case 'rising': return Math.min(1, Math.max(0, t / 0.6)) ** 2 * (3 - 2 * Math.min(1, Math.max(0, t / 0.6)));
+    case 'chat': return 1;
+    case 'sinking': { const y = Math.min(1, Math.max(0, (x - 0.35) / 0.5)); return 1 - y * y * (3 - 2 * y); }
+  }
+}

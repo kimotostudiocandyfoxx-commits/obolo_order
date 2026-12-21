@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   PAD, aliveIndices, avoidPad, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, mergeEntries, needMore, onPad, orderEntries, padVariantFrom, pickerFrom,
-  reduceSummon, release, settled, stepCarousel, summonOn, summonTimes, totalSummonS, type SummonEntry, type SummonPhase,
+  LID_IDLE, isShell, lidAmount, reduceSummon, release, settled, stepCarousel, summonOn, summonTimes, totalSummonS, type SummonEntry, type SummonPhase,
 } from './summon';
 import { DOME } from './params';
 
@@ -28,7 +28,7 @@ describe('summon pad: entries', () => {
   });
   it('flags', () => {
     expect(summonOn(null)).toBe(true); expect(summonOn('0')).toBe(false); expect(summonOn('1')).toBe(true);
-    expect(padVariantFrom(null)).toBe(1); expect(padVariantFrom('2')).toBe(2); expect(padVariantFrom('3')).toBe(3); expect(padVariantFrom('x')).toBe(1);
+    expect(padVariantFrom(null)).toBe(8); expect(padVariantFrom('2')).toBe(2); expect(padVariantFrom('3')).toBe(3); expect(padVariantFrom('x')).toBe(8); expect(padVariantFrom('1')).toBe(1);
     expect(pickerFrom(null)).toBe('holo'); expect(pickerFrom('faces')).toBe('faces');
   });
 });
@@ -135,4 +135,37 @@ describe('summon pad: place', () => {
     expect(Math.hypot(a.ax - PAD.x * H, a.az - PAD.z * H)).toBeGreaterThan(PAD.r * H + 0.5);
     expect(avoidPad(-40, 0, 1, H)).toEqual({ ax: -40, az: 0 });
   });
+});
+
+describe('summon pad: the shell sequence', () => {
+  const run = (evs: string[], from: SummonPhase = 'closed' as SummonPhase, shell = true) => evs.reduce((p, t) => reduceSummon(p as SummonPhase, { type: t } as never, shell), from as SummonPhase);
+  it('shell: confirm -> closing -> hold -> rising (opening + burst) -> chat; others skip the shut', () => {
+    expect(run(['open', 'confirm'])).toBe('closing');
+    expect(run(['open', 'confirm', 'lidShut'])).toBe('hold');
+    expect(run(['open', 'confirm', 'lidShut', 'held'])).toBe('rising');
+    expect(run(['open', 'confirm', 'lidShut', 'held', 'risen'])).toBe('chat');
+    expect(run(['open', 'confirm'], 'closed', false)).toBe('solidify');
+  });
+  it('no double taps: confirm only works from open; the shut phases ignore everything else but leaving', () => {
+    expect(run(['confirm'], 'closing')).toBe('closing'); expect(run(['close'], 'hold')).toBe('hold'); expect(run(['open'], 'hold')).toBe('hold');
+    expect(run(['held'], 'closing')).toBe('closing'); expect(run(['lidShut'], 'open')).toBe('open');
+    expect(run(['leftChat'], 'hold')).toBe('sinking'); expect(run(['leftChat', 'sunk'], 'chat')).toBe('closed');
+  });
+  it('timing: about 0.4 + 0.15 + 0.8; light: no shut, a short open; reduced: instant', () => {
+    const t = summonTimes(false, false, true);
+    expect(t.closing).toBeGreaterThanOrEqual(0.35); expect(t.closing).toBeLessThanOrEqual(0.45); expect(t.hold).toBeCloseTo(0.15);
+    expect(totalSummonS(t)).toBeCloseTo(1.35);
+    const l = summonTimes(true, false, true); expect(l.closing).toBe(0); expect(l.hold).toBe(0); expect(l.rise).toBeLessThan(0.5);
+    expect(totalSummonS(summonTimes(false, true, true))).toBe(0);
+    expect(summonTimes(false, false, false).closing).toBe(0);
+  });
+  it('the lid: idle a little open, wide open while picking, shuts through closing, stays shut in the hold, opens as the burst starts, closes again when the friend sinks', () => {
+    expect(lidAmount('closed', 0, 0)).toBe(LID_IDLE);
+    expect(lidAmount('open', 0, 1)).toBe(1); expect(lidAmount('open', 0, 0)).toBe(LID_IDLE);
+    expect(lidAmount('closing', 0, 1)).toBe(1); expect(lidAmount('closing', 1, 1)).toBe(0); expect(lidAmount('hold', 0.5, 1)).toBe(0);
+    expect(lidAmount('rising', 0, 1)).toBe(0); expect(lidAmount('rising', 0.3, 1)).toBeGreaterThan(0.2); expect(lidAmount('rising', 0.6, 1)).toBe(1); expect(lidAmount('chat', 0, 1)).toBe(1);
+    expect(lidAmount('sinking', 0.2, 1)).toBe(1); expect(lidAmount('sinking', 1, 1)).toBe(0);
+    let prev = 1; for (let i = 0; i <= 20; i++) { const v = lidAmount('closing', i / 20, 1); expect(v).toBeLessThanOrEqual(prev + 1e-9); prev = v; }
+  });
+  it('which pads are shells', () => { expect([1, 2, 3, 4, 5, 6, 7, 8].filter((v) => isShell(v as never))).toEqual([5, 7, 8]); expect(padVariantFrom('5b')).toBe(7); expect(padVariantFrom('5c')).toBe(8); expect(padVariantFrom('5a')).toBe(5); });
 });

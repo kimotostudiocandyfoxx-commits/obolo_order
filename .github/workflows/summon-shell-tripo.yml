@@ -1,4 +1,4 @@
-name: Summon pad shell (Tripo, one call, AFTER the owner approved a concept)
+name: Summon pad shell (Tripo multiview, one call, AFTER the owner approved the 3 views)
 
 # DISPATCH ONLY. stage=dry is a free dry run of the save path; stage=tripo is exactly ONE Tripo call (about 46.5 yen, cap max_yen); refuses to call again when a result exists.
 on:
@@ -8,10 +8,6 @@ on:
         description: 'dry = free save-path check; tripo = ONE paid call'
         required: true
         default: 'dry'
-      pic:
-        description: 'the concept picture id the owner chose (s1_classic_scallop, s2_conch_spiral, s3_cloud_clam_pearl, s4_quilted_lined)'
-        required: true
-        default: 's1_classic_scallop'
       max_yen:
         description: 'hard cap in yen'
         required: true
@@ -33,7 +29,7 @@ jobs:
           ref: ${{ github.ref }}
           sparse-checkout: |
             scripts/moonassets
-            design/concepts/moon/summon-pad-shell
+            design/concepts/moon/summon-pad-shell/turnaround
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -43,16 +39,15 @@ jobs:
       - name: Run
         env:
           STAGE: ${{ github.event.inputs.stage }}
-          PICK: ${{ github.event.inputs.pic }}
           MAXY: ${{ github.event.inputs.max_yen }}
           RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
         run: |
           export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
           mkdir -p design/concepts/moon/summon-pad-shell/tripo
-          if [ "$STAGE" = dry ]; then DRY=1 node scripts/moonassets/summon-shell-tripo.mjs design/concepts/moon/summon-pad-shell design/concepts/moon/summon-pad-shell/tripo
+          if [ "$STAGE" = dry ]; then DRY=1 node scripts/moonassets/summon-shell-tripo.mjs design/concepts/moon/summon-pad-shell/turnaround design/concepts/moon/summon-pad-shell/tripo
           elif [ "$STAGE" = tripo ]; then
             [ -n "$RUNWARE_API_KEY" ] || { echo "RUNWARE_API_KEY secret is empty"; exit 1; }
-            node scripts/moonassets/summon-shell-tripo.mjs design/concepts/moon/summon-pad-shell design/concepts/moon/summon-pad-shell/tripo
+            node scripts/moonassets/summon-shell-tripo.mjs design/concepts/moon/summon-pad-shell/turnaround design/concepts/moon/summon-pad-shell/tripo
           else echo "unknown stage"; exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
