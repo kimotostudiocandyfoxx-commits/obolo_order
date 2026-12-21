@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { duoLayout } from './duo';
 import { splitDisplayLines } from './reveal';
-import { livePage, nextPage, pageMinHeight, pagePlan, pageWindow, PAGE_MIN_ROWS } from './pages';
+import { draftTail, livePage, pagePlan, pageWindow, plateSlices, splitBubbles, PAGE_MIN_ROWS } from './pages';
 
 const SIZES = [[360, 640, 184, 52], [390, 844, 184, 52], [430, 932, 184, 52], [820, 1180, 130, 0], [1180, 820, 130, 0]] as const;
 const LONG = 'やあ、きょうは とっても いい てんきだね。さっき つきの まほうで おはなが さいていたから、いっしょに みにいこうよ。おべんとうも もっていって、ひなたぼっこを しながら ゆっくり はなそうね。';
@@ -45,18 +45,23 @@ describe('bubble pages', () => {
     expect(pageWindow(5, rows, null)).toMatchObject({ start: 4, end: 5, page: 1, pages: 2 });
     expect(pageWindow(9, rows, null)).toMatchObject({ start: 8, end: 9, page: 2, pages: 3 });
   });
-  it('a reader-turned page is kept inside the range; taps cycle round to the first', () => {
-    expect(pageWindow(9, 4, 0)).toMatchObject({ start: 0, end: 4, page: 0 });
-    expect(pageWindow(9, 4, 7)).toMatchObject({ page: 2 });
-    expect(pageWindow(9, 4, -3)).toMatchObject({ page: 0 });
-    expect(nextPage(0, 3)).toBe(1); expect(nextPage(2, 3)).toBe(0); expect(nextPage(0, 1)).toBe(0);
-  });
-  it('the pages keep the bubble from collapsing, and fit the fixed box', () => {
-    for (const [w, h, b, o] of SIZES) {
-      const g = duoLayout({ w, h, bottomUi: b, overlap: o });
-      const phone = w < 760, base = phone ? 20 : 23, p = pagePlan(g, base, phone ? 22 : 30);
-      expect(pageMinHeight(p, base)).toBeLessThanOrEqual(g.bubbleMaxH + 2);
+  it('a long line splits into separate bubbles of at most `rows` lines: no line lost, none twice', () => {
+    for (const total of [1, 4, 5, 8, 9, 12]) for (const rows of [4, 5]) {
+      const bs = splitBubbles(total, rows);
+      expect(bs.length).toBe(Math.max(1, Math.ceil(total / rows)));
+      expect(bs.flatMap((b) => Array.from({ length: b.end - b.start }, (_, i) => b.start + i))).toEqual(Array.from({ length: total }, (_, i) => i));
+      for (const b of bs) expect(b.end - b.start).toBeLessThanOrEqual(rows);
     }
+    expect(splitBubbles(16, 4).length).toBe(4); // a 100+ character line is about 4 bubbles
+  });
+  it('history plates: oldest first, earlier bubbles of the newest message last, the on-screen bubble is not a plate', () => {
+    const pl = plateSlices([9, 2, 10], 2, 4, 1);
+    expect(pl.map((x) => x.key)).toEqual(['0#0', '0#1', '0#2', '1#0', '2#0']);
+    expect(pl.find((x) => x.key === '0#2')).toMatchObject({ start: 8, end: 9 });
+    expect(plateSlices([9, 2, 10], 2, 4, 0).map((x) => x.key)).toEqual(['0#0', '0#1', '0#2', '1#0']);
+    const before = plateSlices([9], 0, 4, 1).map((x) => x.key), after = plateSlices([9], 0, 4, 2).map((x) => x.key);
+    expect(after).toEqual([...before, '0#1']); // a bubble leaving the screen becomes the plate with the same key (the morph target)
+    expect(plateSlices([], -1, 4, 0)).toEqual([]);
   });
   it('the page line set never depends on how many lines have arrived (the bubble is sized once, before the reveal)', () => {
     for (const total of [1, 3, 4, 5, 9, 12]) for (const rows of [4, 5]) {
@@ -83,5 +88,11 @@ describe('bubble pages', () => {
     for (let n = 1; n <= per; n++) { const t = livePage(LONG.slice(0, n), p); expect(t.page).toBe(0); expect(t.text.startsWith(prev)).toBe(true); prev = t.text; }
     const next = livePage(LONG.slice(0, per + 1), p);
     expect(next.page).toBe(1); expect(next.text).toBe([...LONG][per]);
+  });
+  it('draft text: short words untouched, a long take shows its newest end inside rows x cpl characters', () => {
+    expect(draftTail('おべんとう', 16, 2)).toBe('おべんとう');
+    const t = draftTail(LONG, 16, 2);
+    expect([...t].length).toBe(32); expect(t.startsWith('…')).toBe(true); expect(LONG.endsWith(t.slice(1))).toBe(true);
+    expect(draftTail('', 16, 2)).toBe('');
   });
 });

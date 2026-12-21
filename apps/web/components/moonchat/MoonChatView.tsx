@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ChatApi, ChatMessage } from '@/lib/core/chat/types';
 import { lightMode } from '@/lib/perf/lightMode';
 import { metaOf, renderPlan, type Mark, type RenderPlan } from '@/lib/moonchat/adapter';
@@ -10,7 +10,7 @@ import { Dictation, MAX_RESTARTS_IOS, currentMicEnv, fakeRecognizer, recognizerC
 import { denyAlt, micAdvice, type MicFault } from '@/lib/mic/core';
 import { ME, NAMES, OPENING, PICS, buildChatWorld, replyTo, type ChatWorld } from '@/lib/moonchat/world';
 import { DEFAULT_REVEAL, SPEED_DEFAULT, lineSeconds, type RevealStyle } from '@/lib/moonchat/revealStyle';
-import { PAGE_DOTS_H, livePage, nextPage, pageMinHeight, pagePlan, pageWindow } from '@/lib/moonchat/pages';
+import { draftTail, pagePlan, pageWindow, plateSlices } from '@/lib/moonchat/pages';
 import { CALM_LINE_S, LINE_GAP_S, MESSAGE_GAP_S, charsPerLine, messageEnd, retimeToReveal, splitDisplayLines } from '@/lib/moonchat/reveal';
 import { groundLayout, type FigAlign, type Feet } from '@/lib/moonchat/layout';
 import { followsNewest, isScrollMove, type Pt } from '@/lib/moonchat/scrollGesture';
@@ -33,7 +33,7 @@ import { useAttach } from './AttachTray';
 import { revokeItem } from '@/lib/moonchat/attachBrowser';
 import { toCards, type AttachItem } from '@/lib/moonchat/attach';
 import { BigBubble } from './BigBubble';
-import { FIT_MIN, backdropCss, FOCUS, DOLLY, IDLE, camCss, duoPoses, overlapFor, poseCss, parseDuoCam, bubbleBottomY, parseChatLayout, bubbleCx, duoLayout, focusStart, handoverTransform, holdMs, poseTransform, type FocusState } from '@/lib/moonchat/duo';
+import { backdropCss, FOCUS, DOLLY, IDLE, camCss, duoPoses, overlapFor, poseCss, parseDuoCam, bubbleBottomY, parseChatLayout, bubbleCx, duoLayout, focusStart, handoverTransform, holdMs, poseTransform, type FocusState } from '@/lib/moonchat/duo';
 import { BrushPlate } from './BrushPlate';
 import { shelfHash } from '@/lib/bluena/shelfStyle';
 import { HUG_P, textMaxWidth } from '@/lib/moonchat/bubble';
@@ -132,7 +132,8 @@ type Chunk = { key: string; plan: RenderPlan; instant?: boolean };
 type Entry = { /** duo: ALL the lines of the message (the bubble is sized from them before the reveal) */ full?: Chunk[]; key: string; side: 'them' | 'me'; kind: 'text' | 'image' | 'cards'; cards?: CardItem[]; chunks: Chunk[]; src?: string; instant?: boolean; status?: 'sending' | 'sent' | 'failed'; text?: string; slot?: string; marks?: Mark[]; msgId?: string; undo?: boolean };
 type Notice = { text: string; alt?: string; keys: boolean; /** a fresh single attempt can be made from the note */ retry?: boolean };
 const LS = (k: string, v?: string): string | null => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
-export const UNDO_MS = 3000;
+export const DRAFT_MS = 2600;
+const UNDO_MS = 3000;
 const imgOf = (m: ChatMessage): string | null => (m.media?.url ?? (typeof m.meta?.img === 'string' ? (m.meta.img as string) : null));
 
 export function MoonChatView(p: MoonChatViewProps) {
@@ -205,10 +206,10 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [textMarks, setTextMarks] = useState<Mark[]>([]);
   const [talking, setTalking] = useState(false);
   const [liveText, setLiveText] = useState('');
-  // text must never be clipped: when the words are taller than the fixed bubble can hold the font shrinks step by step (back to full size for the next line)
-  const [fitK, setFitK] = useState(1);
-  const [pageSel, setPageSel] = useState<{ key: string; n: number; page: number } | null>(null); // a page the reader turned to (after the reveal); any new line follows the newest again
-  const shrinkFit = () => setFitK((k) => (k > FIT_MIN ? Math.max(FIT_MIN, +(k * 0.92).toFixed(3)) : k));
+  // duo: the words you speak are a DRAFT just above the stickers (dashed outline = not yet a bubble); after the take it waits DRAFT_MS to be sent: cancel (x) or edit (pencil / tap the words) in that time
+  const [draft, setDraft] = useState<{ text: string; slot: string; marks?: Mark[] } | null>(null);
+  const draftRef = useRef<typeof draft>(null);
+  const draftTimer = useRef<number | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [hint, setHint] = useState(false);
     /** ?micdebug=1: a tiny line with the recogniser kind (real / fake), the state and the last error (for reports) */
@@ -602,9 +603,24 @@ export function MoonChatView(p: MoonChatViewProps) {
     void deliver({ text: t, ...st });
   };
 
+  /** the draft: sent after DRAFT_MS unless it is cancelled or edited; a new take / a typed send flushes it at once */
+  const clearDraftTimer = () => { if (draftTimer.current) { clearTimeout(draftTimer.current); draftTimer.current = null; } };
+  const sendDraft = () => { clearDraftTimer(); const d = draftRef.current; draftRef.current = null; setDraft(null); if (d) void deliver(d); };
+  const holdDraft = (d: NonNullable<typeof draft>) => {
+    clearDraftTimer(); draftRef.current = d; setDraft(d);
+    draftTimer.current = window.setTimeout(sendDraft, DRAFT_MS);
+    timers.current.push(draftTimer.current);
+  };
+  const cancelDraft = () => { clearDraftTimer(); draftRef.current = null; setDraft(null); };
+  const editDraft = () => {
+    const d = draftRef.current; if (!d) return;
+    cancelDraft(); setText(d.text); setKb(true);
+    window.setTimeout(() => inputRef.current?.focus(), 120);
+  };
   // the mic: hold to talk, slide sideways to switch the sticker (a mark), slide up to cancel
   const onTalkStart = () => {
     if (!micCtor) return;
+    if (draftRef.current) sendDraft();
     setNotice(null);
     liveRef.current = { base: selOk, marks: [], text: '' };
     setLiveText('');
@@ -621,6 +637,7 @@ export function MoonChatView(p: MoonChatViewProps) {
         const lr = liveRef.current;
         const st = stickerFor(t, lr.base, lr.marks);
         if (capped) setNotice({ text: 'ながいので ここまでを おくったよ', keys: false });
+        if (duoRef.current) { holdDraft({ text: t, ...st }); return; }
         void deliver({ text: t, ...st });
       },
     });
@@ -695,10 +712,10 @@ export function MoonChatView(p: MoonChatViewProps) {
   // while you speak the camera is on YOUR figure; it lets go a moment after the take ends (a sent line takes over with its own hold)
   useEffect(() => {
     if (!duo) return;
-    if (talking) { setDFocus({ focus: 'me', releaseAt: Infinity }); return; }
+    if (talking || draft) { setDFocus({ focus: 'me', releaseAt: Infinity }); return; }
     const t = window.setTimeout(() => setDFocus((f) => (f.releaseAt === Infinity ? IDLE : f)), 2200);
     return () => clearTimeout(t);
-  }, [duo, talking]);
+  }, [duo, talking, !!draft]);
   const bubbleMaxW = duo ? dz.bubbleMaxW : Math.round(compact ? size.w * 0.9 : size.w * 0.62);
   /** the bubble's body text: ~20 px phone, ~23 px iPad (rounded face, weight 700, line height 1.35 via [data-body]); the older list is smaller */
   const bubbleBase = compact ? 20 : 23;
@@ -720,8 +737,18 @@ export function MoonChatView(p: MoonChatViewProps) {
   // solo: the newest FRIEND line is in the bubble; duo: the newest line of either side (the bubble leans toward who speaks)
   const lastThem = bubbleOn ? shown.reduce((a, e, i) => ((duo || e.side === 'them') && e.kind === 'text' ? i : a), -1) : -1;
   const lastBKey = lastThem >= 0 ? shown[lastThem].key : '';
-  useEffect(() => { setFitK(1); }, [lastBKey, talking]);
   const lastSide = lastThem >= 0 ? shown[lastThem].side : 'them';
+  // the bubble on screen is ONE page (bubble) of the newest message; a long message turns into separate bubbles one after another
+  const lastE = lastThem >= 0 ? shown[lastThem] : null;
+  const curWin = pageWindow(lastE ? (lastE.full ?? lastE.chunks).length : 0, pp?.rows ?? 99, null, lastE ? lastE.chunks.length : 0);
+  const bubbleKey = lastE ? `${lastE.key}#${curWin.page}` : '';
+  const plateRows = useMemo(() => {
+    const by: Record<number, { ix: number; page: number; start: number; end: number; key: string }[]> = {};
+    if (!duo) return by;
+    plateSlices(shown.map((x) => (x.kind === 'text' ? x.chunks.length : 0)), lastThem, pp?.rows ?? 99, curWin.page).forEach((x) => { (by[x.ix] ??= []).push(x); });
+    return by;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [duo, shown, lastThem, pp?.rows, curWin.page]);
   // the camera: whoever speaks gets it; it goes back to the neutral two-shot after the line
   useEffect(() => {
     if (!duo || !lastBKey) return;
@@ -772,6 +799,55 @@ export function MoonChatView(p: MoonChatViewProps) {
     return () => ro.disconnect();
   }, [order, loaded]);
   const jump = () => { const el = listEl.current; if (el) el.scrollTo({ top: newestScrollTop(el, order), behavior: calm ? 'auto' : 'smooth' }); setUnseen(0); };
+  // the bubble that leaves does NOT vanish: it flies up and changes into its history plate (same key), ~0.4 s; the newest bubble stays at its fixed base. Reduced motion: a quick cross-fade.
+  const bubbleHost = useRef<HTMLDivElement>(null);
+  const bubbleSnap = useRef<{ key: string; node: HTMLElement; r: Rect } | null>(null);
+  const [ghost, setGhost] = useState<{ id: number; node: HTMLElement; from: Rect; to: Rect | null; key: string } | null>(null);
+  const nArr = lastE ? lastE.chunks.length : 0;
+  // 1) the moment the bubble changes (before paint): the old one stays on screen as a ghost at its place, so there is no blank frame
+  useLayoutEffect(() => {
+    if (!duo || !bubbleKey) return;
+    const prev = bubbleSnap.current;
+    if (prev && prev.key !== bubbleKey && !calm) setGhost({ id: Date.now(), node: prev.node, from: prev.r, to: null, key: prev.key });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [duo, bubbleKey]);
+  // 2) a frame later the plate has its place: the ghost glides into it
+  useEffect(() => {
+    if (!ghost || ghost.to) return;
+    const id = requestAnimationFrame(() => {
+      const plate = (box.current?.querySelector(`[data-plate="${ghost.key}"] [data-body]`) ?? box.current?.querySelector(`[data-plate="${ghost.key}"]`)) as HTMLElement | null, b0 = box.current?.getBoundingClientRect();
+      if (!plate || !b0) { setGhost(null); return; }
+      const pr = plate.getBoundingClientRect();
+      setGhost((g) => (g && g.id === ghost.id ? { ...g, to: { l: pr.left - b0.left, t: pr.top - b0.top, w: pr.width, h: pr.height } } : g));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [ghost]);
+  // 3) keep a copy of the bubble on screen (taken once it has its size, and again whenever a line arrives): it is what flies away next time
+  useEffect(() => {
+    if (!duo || !bubbleKey) { bubbleSnap.current = null; return; }
+    let r2 = 0;
+    const r1 = requestAnimationFrame(() => {
+      r2 = requestAnimationFrame(() => {
+        const host = bubbleHost.current, bb = host?.querySelector('[data-bigbubble]') as HTMLElement | null, b0 = box.current?.getBoundingClientRect();
+        if (!host || !bb || !b0 || !bb.offsetWidth) return;
+        const hr = host.getBoundingClientRect();
+        bubbleSnap.current = { key: bubbleKey, node: bb.cloneNode(true) as HTMLElement, r: { l: hr.left - b0.left + bb.offsetLeft, t: hr.top - b0.top + bb.offsetTop, w: bb.offsetWidth, h: bb.offsetHeight } };
+      });
+    });
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [duo, bubbleKey, nArr, calm]);
+  // the older plates slide up when a plate is added (the list is bottom-aligned, so adding one moves them instantly: start from the old place and glide)
+  const nPlates = Object.values(plateRows).reduce((a, r) => a + r.length, 0);
+  const contentH = useRef(0);
+  useLayoutEffect(() => {
+    const c = contentEl.current;
+    if (!c || !duo) return;
+    const h = c.scrollHeight, d = h - contentH.current;
+    const first = contentH.current === 0;
+    contentH.current = h;
+    if (!first && d > 2 && !calm && !prefersReduced()) c.animate([{ transform: `translateY(${d}px)` }, { transform: 'translateY(0)' }], { duration: 400, easing: 'cubic-bezier(.4,0,.2,1)' });
+  }, [duo, nPlates, calm]);
   const edgeH = bubbleOn ? 18 : 56; // a short soft top edge when the list is small (bubble mode)
   const edge = order === 'top' ? `linear-gradient(#000 calc(100% - ${edgeH}px), transparent)` : `linear-gradient(transparent, #000 ${edgeH}px)`;
 
@@ -785,35 +861,52 @@ export function MoonChatView(p: MoonChatViewProps) {
 
       {/* the big bubble sits BEHIND the figure (so its tail seems to come from the head) */}
       {micDebug && <div data-micdebug style={{ position: 'absolute', left: 6, top: 6, zIndex: 40, fontSize: 10, fontFamily: 'ui-monospace, monospace', background: '#000a', color: '#9f9', padding: '2px 6px', borderRadius: 6 }}>mic: {p.mic ?? 'real'}{micBlocked ? ' (blocked)' : ''} · {talking ? 'listening' : 'idle'} · err: {micErr} · starts {speechStats.starts} takes {speechStats.takes} restarts {speechStats.restarts}</div>}
-      <style>{`[data-body] [data-typeline]{font-family:'M PLUS Rounded 1c','Zen Maru Gothic',system-ui,sans-serif!important;line-height:1.35!important;letter-spacing:.03em!important}[data-body][data-tight] [data-typeline]{line-height:1.25!important}[data-body] [data-mc-char]{font-weight:700!important;-webkit-text-stroke:.1em #1d1633!important}@keyframes mc-bubble-in{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:none}}@keyframes mc-slideup{0%{opacity:0;transform:translateY(26px)}100%{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){[data-body]{animation:none!important}}`}</style>
-      {(lastThem >= 0 || (duo && talking)) && (() => {
-        const e = shown[lastThem >= 0 ? lastThem : 0];
-        const liveB = duo && talking; // your live words (or 「きいているよ…」) take the one fixed bubble place, leaning to your side; nothing else moves
+      <style>{`[data-body] [data-typeline]{font-family:'M PLUS Rounded 1c','Zen Maru Gothic',system-ui,sans-serif!important;line-height:1.35!important;letter-spacing:.03em!important}[data-body][data-tight] [data-typeline]{line-height:1.25!important}[data-body] [data-mc-char]{font-weight:700!important;-webkit-text-stroke:.1em #1d1633!important}[data-ghost],[data-ghost] *{animation:none!important}@keyframes mc-plate-in{0%{opacity:0}100%{opacity:1}}@keyframes mc-bubble-in{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:none}}@keyframes mc-slideup{0%{opacity:0;transform:translateY(26px)}100%{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){[data-body]{animation:none!important}}`}</style>
+      {lastThem >= 0 && (() => {
+        const e = shown[lastThem];
         const kk = pp ? pp.k : 1; // the plan's font (a constant of the screen size): it never changes while a line appears
-        // the bubble's shape is decided BEFORE the reveal: from the page's full line set (all lines of the message are in the DOM, the ones that have not appeared yet hidden);
-        // your live bubble has a fixed comfortable size (rows x width) that the words fill. Nothing resizes, re-wraps or moves while text appears.
-        const fullAll = e && !liveB ? (e.full ?? e.chunks) : [];
-        const arrived = e && !liveB ? e.chunks.length : 0;
-        const win = pageWindow(fullAll.length, pp?.rows ?? 99, pageSel && pageSel.key === lastBKey && pageSel.n === fullAll.length ? pageSel.page : null, arrived);
+        // the bubble's shape is decided BEFORE the reveal: all lines of this bubble are in the layout from the start (the ones that have not appeared yet hidden), so it never
+        // resizes, re-wraps or moves while the text appears. A long message is several separate bubbles, one after another (pages = bubbles).
+        const fullAll = e.full ?? e.chunks;
+        const win = curWin;
         const pageLines = pp ? fullAll.slice(win.start, win.end) : fullAll;
-        const multi = !!pp && win.pages > 1;
-        const fixed = !!pp && (liveB || multi);
-        const bFocus = liveB || lastSide === 'me' ? 'me' : 'friend'; // the bubble's side follows who it belongs to, not the camera: it stays put for the whole line
-        const lv = pp && liveB ? livePage(liveText, pp) : null;
+        const bFocus = lastSide === 'me' ? 'me' : 'friend'; // the bubble's side follows who it belongs to, not the camera: it stays put for the whole line
         return (
-          <div data-bubble-host data-duo={duo ? dFocus.focus : undefined} onClick={duo ? () => { if (rv.current || liveB) skipReveal(); else if (win.pages > 1) setPageSel({ key: lastBKey, n: fullAll.length, page: nextPage(win.page, win.pages) }); } : undefined} style={duo ? { position: 'absolute', left: Math.round(Math.min(size.w - bubbleMaxW - 8, Math.max(8, bubbleCx(dz, bFocus) - bubbleMaxW / 2))), bottom: size.h - bubbleBottomY(dz, bFocus), width: bubbleMaxW, height: Math.max(80, bubbleBottomY(dz, bFocus) - (dz.listTop + dz.listH + 4)), maxHeight: dz.bubbleMaxH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', transition: 'none', boxSizing: 'border-box', cursor: 'pointer' } : { position: 'absolute', left: Math.round((size.w - bubbleMaxW) / 2), top: Math.max(T.top + 64 + 8, T.top + T.height - bubbleH), width: bubbleMaxW, height: bubbleH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 26, boxSizing: 'border-box' }}>
+          <div ref={bubbleHost} data-bubble-host data-duo={duo ? dFocus.focus : undefined} data-bubble-key={bubbleKey} onClick={duo ? () => skipReveal() : undefined} style={duo ? { position: 'absolute', left: Math.round(Math.min(size.w - bubbleMaxW - 8, Math.max(8, bubbleCx(dz, bFocus) - bubbleMaxW / 2))), bottom: size.h - bubbleBottomY(dz, bFocus), width: bubbleMaxW, height: Math.max(80, bubbleBottomY(dz, bFocus) - (dz.listTop + dz.listH + 4)), maxHeight: dz.bubbleMaxH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', transition: 'none', boxSizing: 'border-box', cursor: 'pointer' } : { position: 'absolute', left: Math.round((size.w - bubbleMaxW) / 2), top: Math.max(T.top + 64 + 8, T.top + T.height - bubbleH), width: bubbleMaxW, height: bubbleH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 26, boxSizing: 'border-box' }}>
             {/* no tail (owner 12/21): a soft hand-painted shape near the head; sized from the measured text, clear padding all round, grows upward from its base */}
-            <BigBubble key={liveB ? 'live' : e?.key} kind="blob" fill="#26306b" seed={9} innerStyle={fixed && pp ? { width: textMaxWidth(bubbleMaxW, { pad: pp.pad, p: HUG_P }), height: Math.round(pp.rows * bubbleBase * kk * pp.lh) + (multi ? PAGE_DOTS_H : 0), overflowY: 'visible' } : undefined} hug={{ pad: pp ? pp.pad : bubblePad, maxW: bubbleMaxW, maxH: duo ? dz.bubbleMaxH : Math.max(120, T.top + T.height - 40), minW: fixed && pp ? Math.round(bubbleMaxW * 0.92) : 140, minH: fixed && pp ? pageMinHeight(pp, bubbleBase) : 84 }} style={{ flex: 'none', ...(duo && !calm ? { animation: 'mc-bubble-in .24s cubic-bezier(.2,.9,.25,1) both', transformOrigin: '50% 100%' } : null) }}>
-              {liveB ? <div data-body data-live data-tight={pp && pp.lh < 1.3 ? '' : undefined} style={{ lineBreak: 'strict', overflowWrap: 'anywhere' }}>{lv && lv.text ? <TypeLine plan={renderPlan({ text: lv.text, speaker: { id: ME } })} base={bubbleBase * kk} calm instant tone="me" /> : <span style={{ fontSize: bubbleBase * kk, fontWeight: 700, opacity: 0.9 }}>きいているよ…</span>}</div> : pageLines.map((c, k) => {
+            <BigBubble key={bubbleKey} kind="blob" fill="#26306b" seed={9} innerStyle={undefined} hug={{ pad: pp ? pp.pad : bubblePad, maxW: bubbleMaxW, maxH: duo ? dz.bubbleMaxH : Math.max(120, T.top + T.height - 40), minW: 140, minH: 84 }} style={{ flex: 'none', ...(duo && !calm ? { animation: 'mc-bubble-in .26s cubic-bezier(.2,.9,.25,1) .08s both', transformOrigin: '50% 100%' } : null) }}>
+              {pageLines.map((c, k) => {
                 const real = e.chunks[win.start + k];
-                const live1 = (cc: Chunk, hide: boolean) => <div key={cc.key + (hide ? '.ph' : '')} data-body data-tight={pp && pp.lh < 1.3 ? '' : undefined} style={{ textWrap: 'balance', lineBreak: 'strict', visibility: hide ? 'hidden' : undefined }} aria-hidden={hide || undefined}><TypeLine plan={cc.plan} base={(cc.plan.text.length > 22 ? bubbleBase * 0.96 : bubbleBase) * kk} calm={calm} atOnce={calm} rv={rvProp} instant={hide || e.instant || cc.instant} tone={e.side === 'me' ? 'me' : 'them'} /></div>;
-                return real ? live1(real, false) : live1(c, true); // a line that has not appeared yet already holds its place (hidden)
+                const line = (cc: Chunk, hide: boolean) => <div key={cc.key + (hide ? '.ph' : '')} data-body data-tight={pp && pp.lh < 1.3 ? '' : undefined} style={{ textWrap: 'balance', lineBreak: 'strict', visibility: hide ? 'hidden' : undefined }} aria-hidden={hide || undefined}><TypeLine plan={cc.plan} base={(cc.plan.text.length > 22 ? bubbleBase * 0.96 : bubbleBase) * kk} calm={calm} atOnce={calm} rv={rvProp} instant={hide || e.instant || cc.instant} tone={e.side === 'me' ? 'me' : 'them'} /></div>;
+                return real ? line(real, false) : line(c, true); // a line that has not appeared yet already holds its place (hidden)
               })}
-              {multi && !liveB && <div data-pages aria-label={`${win.page + 1} / ${win.pages}`} style={{ display: 'flex', justifyContent: 'center', gap: 6, paddingTop: 4, height: PAGE_DOTS_H, boxSizing: 'border-box' }}>{Array.from({ length: win.pages }, (_, i) => <span key={i} style={{ width: 7, height: 7, borderRadius: '50%', background: i === win.page ? '#f3e4c2' : 'transparent', border: '1.5px solid #f3e4c2', opacity: i === win.page ? 1 : 0.6 }} />)}</div>}
             </BigBubble>
           </div>
         );
       })()}
+      {duo && !kb && (talking || draft) && (() => {
+        // the DRAFT: not yet a bubble (dashed outline, see-through fill, small words), right above the sticker row; x cancels, the pencil / the words edit; after DRAFT_MS it is sent and becomes a solid bubble
+        const live = talking;
+        const words = live ? liveText : draft?.text ?? '';
+        const cpl = Math.max(6, Math.floor((size.w - 24 - 88 - 28) / (15 * 1.04)));
+        const btn: React.CSSProperties = { flex: 'none', width: 44, height: 44, borderRadius: '50%', border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, display: 'grid', placeItems: 'center' };
+        return (
+          <div data-draft data-state={live ? 'listening' : 'pending'} style={{ position: 'absolute', left: 12, width: size.w - 24, bottom: bottomUi + 6, height: 60, zIndex: 8, display: 'flex', alignItems: 'center', borderRadius: 26, border: `2.5px dashed ${CREAM}b8`, background: 'rgba(38,48,107,.36)', boxSizing: 'border-box', animation: calm ? undefined : 'mc-plate-in .2s ease-out both' }}>
+            <button data-draft-cancel aria-label="とりけし" onClick={() => (live ? onTalkEnd(true) : cancelDraft())} style={btn}>
+              <svg width="20" height="20" viewBox="0 0 20 20"><path d="M4.5 4.5 C8 8.2 11.8 11.8 15.5 15.5 M15.5 4.5 C11.8 8.2 8 11.8 4.5 15.5" fill="none" stroke={CREAM} strokeWidth="2.6" strokeLinecap="round" /></svg>
+            </button>
+            <div data-draft-text onClick={live ? undefined : editDraft} style={{ flex: 1, minWidth: 0, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', fontFamily: "'M PLUS Rounded 1c','Zen Maru Gothic',system-ui,sans-serif", fontWeight: 700, fontSize: 15, lineHeight: 1.3, color: '#fff3d4', textAlign: 'center', opacity: words ? 1 : 0.8, cursor: live ? 'default' : 'text' }}>
+              <span style={{ display: 'block', maxHeight: 40, overflow: 'hidden', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{words ? draftTail(words, cpl, 2) : 'きいているよ…'}</span>
+            </div>
+            {live ? <span style={{ flex: 'none', width: 44 }} /> : (
+              <button data-draft-edit aria-label="なおす" onClick={editDraft} style={btn}>
+                <svg width="20" height="20" viewBox="0 0 20 20"><path d="M3.5 16.5 L4.4 12.4 L13.2 3.6 C14 2.8 15.2 2.8 16 3.6 C16.8 4.4 16.8 5.6 16 6.4 L7.2 15.2 Z" fill="none" stroke={CREAM} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>
+              </button>
+            )}
+          </div>
+        );
+      })()}
+      {ghost && <BubbleGhost key={ghost.id} g={ghost} reduced={prefersReduced()} onDone={() => setGhost(null)} />}
       {/* the speaker STANDS on the floor line: the picture's bottom is the feet, a flat soft shadow under them */}
       {duo && (() => {
         // the two-shot: both figures on one floor line, a little turned toward each other; the speaker is enlarged (CSS transforms about the feet, flat tint for the listener, no transparency)
@@ -853,25 +946,31 @@ export function MoonChatView(p: MoonChatViewProps) {
         {order === 'top' && !duo && talking && liveText && <TimelineRow live side="me" compact={compact} base={myBase}><TypeLine plan={renderPlan({ text: liveText, speaker: { id: ME } })} base={myBase} calm instant tone="me" /></TimelineRow>}
         {order === 'top' && !duo && talking && !liveText && <div data-live style={{ fontSize: 18, padding: '6px 0', textAlign: 'right', WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</div>}
         {empty && <div data-empty style={{ fontSize: compact ? 18 : 24, opacity: 0.85, padding: '6px 0', WebkitTextStroke: `0.28em ${NIGHT}`, paintOrder: 'stroke fill', textShadow: `0 0.07em 0 ${NIGHT}` }}>はなしかけてみよう</div>}
-        {shown.map((e, ix) => {
-          if (ix === lastThem) return null; // shown in the big bubble below
+        {shown.flatMap((e, ix) => {
+          if (ix === lastThem && !duo) return []; // shown in the big bubble below
+          // duo: every bubble that has left the screen is a plate of its own (a long message = one plate per bubble); the newest message gives only its earlier bubbles
+          const slices: ({ start: number; end: number; page: number } | null)[] = duo && e.kind === 'text' ? (plateRows[ix] ?? []).filter((x) => x.end > x.start) : [null];
+          return slices.map((sl) => {
+          const chunksP = sl ? e.chunks.slice(sl.start, sl.end) : e.chunks;
+          const pk = sl ? `${e.key}#${sl.page}` : e.key;
           const mineE = e.side === 'me';
           const b = mineE ? myBase : base;
           const old = lastThem >= 0 && !mineE && ix < lastThem;
           const listed = bubbleOn; // bubble mode: the list is small text on dark plates; legacy mode: the old floating text on a softer scrim
           return (
-            <div key={e.key} style={listed && !calm && (old || mineE) ? { animation: 'mc-slideup .2s ease-out both' } : undefined}>
+            <div key={pk} data-plate={pk} style={listed && !calm && (old || mineE) ? { animation: duo ? 'mc-plate-in .36s ease-out both' : 'mc-slideup .2s ease-out both' } : undefined}>
             <TimelineRow side={e.side} compact={compact} base={b} status={e.status} dataKey={e.key}>
               {e.status === 'failed' && <button data-retry onClick={() => retry(e)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flex: 'none', background: 'none', border: 'none', cursor: 'pointer', color: CREAM, fontFamily: FONT, padding: 0, minHeight: 44 }}><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#e8573d" stroke={NIGHT} strokeWidth="2" /><path d="M13 6 L13 15" stroke="#fff" strokeWidth="3" strokeLinecap="round" /><circle cx="13" cy="19.5" r="1.8" fill="#fff" /></svg><span style={{ fontSize: 13, WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>もういちど</span></button>}
               {e.kind === 'cards' && e.cards ? <WorkCardView items={e.cards} side={mineE ? 'me' : 'them'} base={compact ? 15 : 18} onOpen={cardPv.open} /> : e.kind === 'image' && e.src ? <FloatPic src={e.src} h={compact ? 100 : 140} tilt={mineE ? 1.5 : -1.5} /> : (
-                <BrushPlate seed={shelfHash(e.key)} fill={listed ? 'rgba(24,19,56,.82)' : 'rgba(24,19,56,.5)'} line={listed ? '#8a8fbd' : 'transparent'} data-body={listed ? '' : undefined} style={{ minWidth: 0, opacity: e.status === 'sending' ? 0.7 : 1, padding: listed ? (compact ? '5px 12px' : '7px 16px') : (compact ? '2px 10px' : '3px 14px'), boxSizing: 'border-box', maxWidth: '100%' }}>
-                  {e.chunks.map((c) => <div key={c.key}><TypeLine plan={c.plan} base={listed ? oldBase : (c.plan.text.length > 22 && !mineE ? base * 0.9 : b)} calm={calm || mineE} atOnce={calm} rv={rvProp} instant={e.instant || c.instant || (lastThem >= 0 && !mineE && shown.indexOf(e) < lastThem)} tone={mineE ? 'me' : 'them'} /></div>)}
+                <BrushPlate seed={shelfHash(pk)} fill={listed ? 'rgba(24,19,56,.82)' : 'rgba(24,19,56,.5)'} line={listed ? '#8a8fbd' : 'transparent'} data-body={listed ? '' : undefined} style={{ minWidth: 0, opacity: e.status === 'sending' ? 0.7 : 1, padding: listed ? (compact ? '5px 12px' : '7px 16px') : (compact ? '2px 10px' : '3px 14px'), boxSizing: 'border-box', maxWidth: '100%' }}>
+                  {chunksP.map((c) => <div key={c.key}><TypeLine plan={c.plan} base={listed ? oldBase : (c.plan.text.length > 22 && !mineE ? base * 0.9 : b)} calm={calm || mineE} atOnce={calm} rv={rvProp} instant={e.instant || c.instant || (lastThem >= 0 && !mineE && shown.indexOf(e) < lastThem)} tone={mineE ? 'me' : 'them'} /></div>)}
                 </BrushPlate>
               )}
               {e.undo && <button data-undo onClick={() => void retract(e)} style={{ flex: 'none', minHeight: 44, padding: '0 14px', borderRadius: 999, border: `2px solid ${CREAM}`, background: '#1d1633ee', color: CREAM, fontFamily: FONT, fontSize: 14, cursor: 'pointer' }}>なおす</button>}
             </TimelineRow>
             </div>
           );
+          });
         })}
         {order === 'bottom' && !duo && talking && liveText && <TimelineRow live side="me" compact={compact} base={myBase}><TypeLine plan={renderPlan({ text: liveText, speaker: { id: ME } })} base={myBase} calm instant tone="me" /></TimelineRow>}
         {order === 'bottom' && !duo && talking && !liveText && <div data-live style={{ fontSize: 18, padding: '6px 0', textAlign: 'right', WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</div>}
@@ -960,6 +1059,33 @@ export function MoonChatView(p: MoonChatViewProps) {
 }
 
 /** one row of the timeline: your own lines carry a small soft marker and a different soft colour (TypeLine tone 'me'); the friend's are in the main light colour */
+
+type Rect = { l: number; t: number; w: number; h: number };
+const prefersReduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/** the bubble that just made way: a copy of it flies up from its place and shrinks into its history plate (opacity out in the second half) */
+function BubbleGhost({ g, reduced, onDone }: { g: { id: number; node: HTMLElement; from: Rect; to: Rect | null }; reduced: boolean; onDone: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || el.firstChild === g.node) return;
+    g.node.style.position = 'absolute'; g.node.style.left = '0'; g.node.style.top = '0'; g.node.style.margin = '0'; g.node.style.visibility = 'visible';
+    el.appendChild(g.node);
+  }, [g.node]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !g.to) return;
+    const dx = g.to.l - g.from.l, dy = g.to.t - g.from.t, sx = g.to.w / g.from.w, sy = g.to.h / g.from.h;
+    const kf: Keyframe[] = reduced
+      ? [{ opacity: 1 }, { opacity: 0 }]
+      : [{ transform: 'translate(0,0) scale(1,1)', opacity: 1, offset: 0 }, { opacity: 1, offset: 0.55 }, { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, opacity: 0, offset: 1 }];
+    const a = el.animate(kf, { duration: reduced ? 160 : 420, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    a.onfinish = onDone;
+    return () => { a.cancel(); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [g.to]);
+  return <div ref={ref} data-ghost style={{ position: 'absolute', left: g.from.l, top: g.from.t, width: g.from.w, height: g.from.h, transformOrigin: '0 0', pointerEvents: 'none', zIndex: 4 }} />;
+}
+
 function TimelineRow({ side, compact, base, status, dataKey, live, children }: { side: 'them' | 'me'; compact: boolean; base: number; status?: string; dataKey?: string; live?: boolean; children: React.ReactNode }) {
   const me = side === 'me';
   return (
