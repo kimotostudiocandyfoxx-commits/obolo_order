@@ -24,10 +24,13 @@ export function duoLayout(o: { w: number; h: number; bottomUi: number }): DuoGeo
   const phone = w < 760;
   const floorY = h - o.bottomUi - 4; // the feet stand just above the composer's mic
   // idle size: phone: each figure about 46 % of the width; wider screens: limited by the height
-  const figW = phone ? 0.46 * w : Math.min(0.2 * w, (0.44 * h) * ART_RATIO);
+  const bubbleMaxH = phone ? 190 : 200;
+  // the enlarged speaker's head must still leave room for the bubble above it (and a little list): cap the idle height by what the floor line allows
+  const roomH = Math.max(120, (floorY - bubbleMaxH - 26) / FOCUS.speaker);
+  const figW0 = phone ? 0.46 * w : Math.min(0.2 * w, (0.34 * h) * ART_RATIO);
+  const figW = Math.min(figW0, roomH * ART_RATIO);
   const figH = figW / ART_RATIO;
   const slot: Record<Who, number> = phone ? { friend: 0.27 * w, me: 0.73 * w } : { friend: 0.3 * w, me: 0.7 * w };
-  const bubbleMaxH = phone ? 190 : 230;
   const bubbleBottom = floorY - figH * FOCUS.speaker - 14; // above the tallest (focused) head: never over a face
   const listTop = 8;
   const listH = Math.max(0, bubbleBottom - bubbleMaxH - 8 - listTop);
@@ -56,3 +59,31 @@ export function handoverTransform(g: DuoGeo, from: { cx: number; bottom: number;
   const k = from.h / g.figH;
   return `translate(${(from.cx - g.slot.friend).toFixed(1)}px, ${(from.bottom - g.floorY).toFixed(1)}px) scale(${k.toFixed(3)})`;
 }
+
+/** the composition: the two-shot is the default (owner 12/21); `?chatlayout=solo` keeps the friend alone */
+export type ChatLayout = 'solo' | 'duo';
+export const parseChatLayout = (v: string | null | undefined): ChatLayout => (v === 'solo' ? 'solo' : 'duo');
+/** the bubble's bottom edge (y): just above the speaker's head (neutral: above the idle heads; focus: above the enlarged head), so it never covers a face */
+export const bubbleBottomY = (g: DuoGeo, focus: DuoFocus): number => g.floorY - g.figH * (focus === 'none' ? 1 : FOCUS.speaker) - 14;
+
+/**
+ * Speaker-focus VARIANT 'dolly' (`?duocam=dolly`): the figures keep their idle size; the CAMERA moves: the two-shot is scaled (push-in x1.35) and panned about the floor
+ * line so the speaker comes toward the middle and the listener drifts to the edge, partly out of frame. 'scale' (default for now) only enlarges the speaker.
+ */
+export type DuoCam = 'scale' | 'dolly';
+export const parseDuoCam = (v: string | null | undefined): DuoCam => (v === 'dolly' ? 'dolly' : 'scale');
+export const DOLLY = { push: FOCUS.speaker, speakerAt: 0.38, ms: 520 } as const;
+/** the camera for a focus: scale about (w/2, floorY) and a pan, so the speaker's slot lands at `speakerAt` of the width (a little toward the listener's side of the middle) */
+export function dollyCam(g: DuoGeo, focus: DuoFocus): { c: number; dx: number } {
+  if (focus === 'none') return { c: 1, dx: 0 };
+  const xs = g.slot[focus], c = DOLLY.push;
+  const target = focus === 'friend' ? DOLLY.speakerAt * g.w : (1 - DOLLY.speakerAt) * g.w;
+  return { c, dx: target - g.w / 2 - c * (xs - g.w / 2) };
+}
+/** where the listener's slot ends up on screen (px): partly in frame, never fully gone */
+export function dollyListenerX(g: DuoGeo, focus: 'friend' | 'me'): number {
+  const { c, dx } = dollyCam(g, focus);
+  const xl = g.slot[focus === 'friend' ? 'me' : 'friend'];
+  return g.w / 2 + c * (xl - g.w / 2) + dx;
+}
+export const camTransform = (g: DuoGeo, focus: DuoFocus): string => { const { c, dx } = dollyCam(g, focus); return `translateX(${dx.toFixed(1)}px) scale(${c})`; };
