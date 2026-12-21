@@ -43,8 +43,8 @@ describe('sky slide', () => {
     expect(skyTapSide(10, 390)).toBe(-1); expect(skyTapSide(380, 390)).toBe(1); expect(skyTapSide(195, 390)).toBe(0);
     expect(skyTapSide(43, 300)).toBe(-1); expect(skyTapSide(46, 300)).toBe(0);
   });
-  it('the sky zone is the top part only; flags default off', () => {
+  it('the bottom sky zone; the sky is on by default', () => {
     expect(inSkyZone(780, 844)).toBe(true); expect(inSkyZone(500, 844)).toBe(false); expect(inSkyZone(100, 844)).toBe(false);
-    expect(skyFlags('')).toEqual({ sky: false, ground: false }); expect(skyFlags('?sky=1&ground=1')).toEqual({ sky: true, ground: true });
+    expect(skyFlags('')).toEqual({ sky: true, ground: false, pos: 'bottom' }); expect(skyFlags('?sky=1&ground=1')).toEqual({ sky: true, ground: true, pos: 'bottom' }); expect(skyFlags('?sky=0').sky).toBe(false); expect(skyFlags('?skypos=top').pos).toBe('top');
   });
 });

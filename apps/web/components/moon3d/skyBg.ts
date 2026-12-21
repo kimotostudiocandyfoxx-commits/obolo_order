@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import type { DomeBg } from './domeBg';
 import { PLANET_SLOTS } from '@/lib/bluena/planetView';
-import { SKY, inSkyZone, skyDown, skyGo, skyInit, skyMove, skyStep, skyTapSide, skyUp, skyVisible, type SkyState } from '@/lib/bluena/skySlide';
+import { SKY, skyDown, skyGo, skyInit, skyMove, skyStep, skyTapSide, skyUp, skyVisible, type SkyState } from '@/lib/bluena/skySlide';
 import { newPainter, paintSlice, brushData, type Painter, type SkyKind } from './skyTex';
-import { SKY_DIST, SKY_FOV, skyEntrance, skyLayout, skyLookFrom, skySrcFrom, skyDiscUrl, SKY_VARIANTS } from '@/lib/bluena/skyLook';
+import { SKY_DIST, SKY_FOV, skyEntrance, skyLayout, skyZoneHit, type SkyPos, skyLookFrom, skySrcFrom, skyDiscUrl, SKY_VARIANTS } from '@/lib/bluena/skyLook';
 
 /**
  * The seated space's SKY (prototype, `?sky=1`; owner 2026-12-21): layered, drawn first behind the thumbnail rows, all in sky space with its own camera (the plaza camera plays no part):
@@ -36,7 +36,7 @@ const FS_COMMON = 'uniform float uOpacity; uniform vec3 uLight;';
 /** ?skystyle=1 watercolour | 2 Van Gogh | 3 visible brush (gouache) | 4 chalk pastel */
 const SEARCH = typeof window === 'undefined' ? '' : window.location.search;
 const { style: STYLE, variant: VARIANT } = skyLookFrom(SEARCH), VAR = SKY_VARIANTS[VARIANT], SRC = skySrcFrom(SEARCH);
-export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boolean; onPick: (id: string) => void; onLocked: () => void; startId?: string }): SkyBg {
+export function createSkyBg(o: { pos?: SkyPos; reduced: boolean; light: boolean; ground: boolean; onPick: (id: string) => void; onLocked: () => void; startId?: string }): SkyBg {
   const group = new THREE.Group(); group.name = 'sky'; group.visible = false;
   let nowT = 0, W = 390, H = 844, PR = 1, progress = 0, spin = 0, lastT = -1, st: SkyState = skyInit(Math.max(0, PL_IDS.indexOf(o.startId ?? 'moon')));
   const proj = new THREE.Matrix4();
@@ -169,11 +169,9 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
   const ground = ro(new THREE.Mesh(quadG, groundMat), 5.15); ground.visible = o.ground;
 
   group.add(bg, stars, ...slots.flatMap((s) => [s.sph]), ground); // no halo, no cloud shell: a crisp clean edge
-  /** the planet sits at the BOTTOM like a big horizon arc: its top edge is at TOP_F of the height from the top; the neighbours peek in at the side edges (spacing = the slide distance) */
-  const TOP_F = 0.72;
   const layout = () => {
     proj.makePerspective(-TAN * (W / H) * 0.1, TAN * (W / H) * 0.1, TAN * 0.1, -TAN * 0.1, 0.1, 100);
-    return skyLayout(W, H);
+    return skyLayout(W, H, o.pos ?? 'bottom');
   };
   let lay = layout();
   const spaceW = () => W * lay.space; // the slide spacing in px: the planet follows the finger 1:1
@@ -216,7 +214,7 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
   const setPlanet = (id: string) => { const i = PL_IDS.indexOf(id); if (i < 0 || i === st.target) return; st = skyGo(st, i, RELEASED); };
   const setView = (w: number, h: number, pr?: number) => { W = Math.max(1, w); H = Math.max(1, h); if (pr) PR = pr; if (group.visible) place(); };
   const pointer: SkyBg['pointer'] = (type, x, y, t) => {
-    if (type === 'down') { if (!inSkyZone(y, H) || !group.visible) return false; tapDown = { x, y, t }; st = skyDown(st, x, t); return true; }
+    if (type === 'down') { if (!skyZoneHit(y, H, o.pos ?? 'bottom', W) || !group.visible) return false; tapDown = { x, y, t }; st = skyDown(st, x, t); return true; }
     if (!st.drag) return false;
     if (type === 'move') { st = skyMove(st, x, t, spaceW(), lo, hi); return true; }
     const r = skyUp(st, spaceW(), RELEASED); st = r.state;

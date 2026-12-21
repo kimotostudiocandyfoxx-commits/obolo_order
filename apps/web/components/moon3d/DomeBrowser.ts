@@ -87,11 +87,14 @@ const KA = 2, KL = 3; // the canvases are painted at KA x (thumbnails) and KL x 
 const K_IN = 0.985; // the thumbnails hang a hair inside the glass
 const FONTS = '"Hiragino Maru Gothic ProN","Zen Maru Gothic","Yu Gothic","Noto Sans JP",sans-serif';
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+const sstepD = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const pose: Pose = { x: 0, y: 0, size: 0, alpha: 0 };
 
 export function createDomeBrowser(o: {
   /** degrees to lower every row (the sky prototype ?sky=1 makes room for the big planet above); 0 = unchanged */
-  rowDrop?: number;
+  rowDrop?: number | ((w: number, h: number) => number);
+  /** only the focused row shows its label (the sky layout: a faint label of the row above must never reach the planet) */
+  soloLabel?: boolean;
   /** the seated planet space: thumbnails are the bare round picture on a soft dark feathered shadow (no rings) */
   feather?: boolean;
   /** the planetarium type direction: the labels are tracked English caps + a tiny Japanese line over a champagne hairline (no paper tag) */
@@ -449,11 +452,12 @@ export function createDomeBrowser(o: {
   };
 
   // ---- view / scale ----
-  let VW = 1180, VH = 820, rowEl: number = BROWSE.rowEl - (o.rowDrop ?? 0);
+  const dropOf = (w: number, h: number) => (typeof o.rowDrop === 'function' ? o.rowDrop(w, h) : o.rowDrop ?? 0);
+  let VW = 1180, VH = 820, rowEl: number = BROWSE.rowEl - dropOf(1180, 820);
   const FOV_V = 56;
   let vs = 1;
   const setView = (w: number, h: number) => {
-    VW = w; VH = h; rowEl = rowElFor(w, h) - (o.rowDrop ?? 0);
+    VW = w; VH = h; rowEl = rowElFor(w, h) - dropOf(w, h);
     const hf = (2 * Math.atan(Math.tan((FOV_V * DEG) / 2) * (w / Math.max(1, h)))) / DEG;
     vs = viewScale(hf);
     dirty = true;
@@ -510,7 +514,7 @@ export function createDomeBrowser(o: {
       labUsed[ls] = true;
       if (labSlotF[ls] !== r || labT[ls] !== view[r].title + (view[r].dim ? '|dim' : '')) { labSlotF[ls] = r; labT[ls] = view[r].title + (view[r].dim ? '|dim' : ''); paintLabel(ls, view[r]); }
       const lsz = (0.84 + 0.16 * rp.s) * vs; // far rows keep their label a little bigger so it stays legible in perspective
-      quad(labs, ls, 0, rel + B * 0.5 + 3.8 * rp.s * vs + 1.8, 28 * lsz, 5.6 * lsz, ra, -1, 1);
+      quad(labs, ls, 0, rel + B * 0.5 + 3.8 * rp.s * vs + 1.8, 28 * lsz, 5.6 * lsz, o.soloLabel ? ra * (1 - sstepD(0.3, 0.75, Math.abs(r - st.f))) : ra, -1, 1);
       const j = ls * 6; labCtr[j] = ctrX; labCtr[j + 1] = ctrY; labCtr[j + 2] = ctrZ; labCtr[j + 3] = ctrRx; labCtr[j + 4] = ctrRy; labCtr[j + 5] = ctrRz;
     }
     for (let c = 0; c < N_CELLS; c++) if (!used[c]) { hide(pics, c); cellL[c] = 0; }

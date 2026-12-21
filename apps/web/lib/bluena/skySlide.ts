@@ -91,8 +91,11 @@ export const skyTapSide = (x: number, w: number): -1 | 0 | 1 => { const e = Math
 /** is the press in the sky area (the bottom band: a swipe here changes the planet; the thumbnail rows own the rest) */
 export const inSkyZone = (y: number, h: number): boolean => y >= h * (1 - SKY.zone) && y <= h;
 
-/** `?sky=1` (the prototype) and `?ground=0|1` (the Moon ground at the bottom; default OFF, owner 12/21 'maybe richer without') */
-export function skyFlags(search: string): { sky: boolean; ground: boolean } {
+/**
+ * The seated sky is the DEFAULT seated look (owner 2026-12-21). `?sky=0` (or `?domeplanets=0`, handled by the page) brings the old planet strip view back; `?skypos=top` puts the planet at the top
+ * instead of the bottom (kept for comparison); `?ground=1` adds the Moon ground at the bottom.
+ */
+export function skyFlags(search: string): { sky: boolean; ground: boolean; pos: 'top' | 'bottom' } {
   const p = new URLSearchParams(search);
-  return { sky: p.get('sky') === '1', ground: p.get('ground') === '1' };
+  return { sky: p.get('sky') !== '0', ground: p.get('ground') === '1', pos: p.get('skypos') === 'top' ? 'top' : 'bottom' };
 }

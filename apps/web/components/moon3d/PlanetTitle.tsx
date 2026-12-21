@@ -9,7 +9,7 @@ import { CINEMA, CINEMA_CSS, entranceDelay, entranceMs } from '@/lib/bluena/cine
  * The chosen planet's TITLE in the seated planetarium (owner 2026-12-21): like a film title card. The English name in tracked capitals (the direction's title face), a single champagne hairline over the
  * tiny, quiet Japanese name. A change fades the old out and reveals the new with the letter-spacing easing in slowly (0.6 s). Flat text, no glow; reduced effects: instant. Never takes a touch.
  */
-export function PlanetTitle({ id, reduced = false, leaving = false, type = TYPES[1], bottom = 104 }: { /** CSS bottom of the title (px or any CSS length): the sky prototype lifts it above the planet at the bottom */ bottom?: number | string; id: string; reduced?: boolean; leaving?: boolean; type?: TypeSet }) {
+export function PlanetTitle({ id, reduced = false, leaving = false, type = TYPES[1], bottom = 104, top }: { /** CSS top of the title (the sky layout puts it right under the planet at the top); when set it replaces `bottom` */ top?: number | string; /** CSS bottom of the title (px or any CSS length): the sky prototype lifts it above the planet at the bottom */ bottom?: number | string; id: string; reduced?: boolean; leaving?: boolean; type?: TypeSet }) {
   const [prev, setPrev] = useState<string | null>(null);
   const last = useRef(id);
   useEffect(() => { loadDomeFonts(type); }, [type]);
@@ -25,7 +25,7 @@ export function PlanetTitle({ id, reduced = false, leaving = false, type = TYPES
     );
   };
   return (
-    <div data-planet-title-host aria-hidden style={{ position: 'absolute', left: 0, right: 0, bottom, zIndex: 18, pointerEvents: 'none', display: 'grid', justifyItems: 'center', '--rise': `${CINEMA.risePx.title}px`, animation: leaving ? `clOut ${reduced ? 200 : 380}ms ease-in both` : `${reduced ? 'clFade' : 'clIn'} ${entranceMs(reduced)}ms ${PL.ease} ${entranceDelay('title', reduced)}ms both` } as CSSProperties}>
+    <div data-planet-title-host aria-hidden style={{ position: 'absolute', left: 0, right: 0, ...(top !== undefined ? { top } : { bottom }), zIndex: 18, pointerEvents: 'none', display: 'grid', justifyItems: 'center', '--rise': `${CINEMA.risePx.title}px`, animation: leaving ? `clOut ${reduced ? 200 : 380}ms ease-in both` : `${reduced ? 'clFade' : 'clIn'} ${entranceMs(reduced)}ms ${PL.ease} ${entranceDelay('title', reduced)}ms both` } as unknown as CSSProperties}>
       <style>{CINEMA_CSS + '@keyframes ptIn{from{opacity:0}to{opacity:1}}@keyframes ptSpace{from{letter-spacing:.8em}}@keyframes ptOut{from{opacity:1}to{opacity:0}}'}</style>
       <div style={{ position: 'relative' }}>{prev && one(prev, true)}{one(id, false)}</div>
     </div>
