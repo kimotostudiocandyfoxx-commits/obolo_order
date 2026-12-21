@@ -161,8 +161,11 @@ export function buildShell(v: PadVariant, R: number, light: boolean): Design {
 /** the modelled shell (summon_shell.glb): its merged geometry, its own texture, the lid hinge; the vision marks are the procedural clam's, lifted to the bowl floor */
 export function buildGlbShell(sh: ShellData, R: number, light: boolean): Design {
   const base = buildShell(8, R, light);
-  const dy = sh.floorY + 0.02 - base.top;
+  const k = R; // the modelled bowl is 2.3 wide at R = 1: it is scaled to the pad's radius (a clone: the loaded geometry is cached)
+  const geo = sh.geo.clone(); geo.scale(k, k, k);
+  const top = sh.floorY * k + 0.02;
+  const dy = top - base.top;
   for (const i of base.inst) if (i[3] !== 5) i[1] += dy; // everything but the ground shadow rides up to the modelled bowl's floor
   base.geo.dispose();
-  return { geo: sh.geo, top: sh.floorY + 0.02, inst: base.inst, reflect: false, dial: false, lid: { hingeY: sh.hingeY, hingeZ: sh.hingeZ, open: LID_OPEN, modelled: sh.thetaM }, map: sh.map };
+  return { geo, top, inst: base.inst, reflect: false, dial: false, lid: { hingeY: sh.hingeY * k, hingeZ: sh.hingeZ * k, open: LID_OPEN, modelled: sh.thetaM }, map: sh.map };
 }

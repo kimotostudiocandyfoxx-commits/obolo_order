@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CAM, DEG, BUDGET, type SeatPose } from '@/lib/moon3d/params';
 import { friendColour, type Picked } from '@/lib/moon3d/orbits';
-import { batiOffsetScale } from '@/lib/moon3d/batiGlb';
+import { followTarget, stepFollow, type Project } from '@/lib/moon3d/batiFollow';
 import { AHEAD, CAM_J, FIG, JUP_BEND, FOLLOW_RATE, FR_IN, FR_OUT, FULL_HEADS, HERO_H, HOVER_Y, NOTICE, NOTICE_OUT, RISE_RATE, SPEED, TAP, U, aspectFov, MOON_SPEED_MULT, BATI_CAP } from '@/lib/moon3d/feel';
 import { placeFriend } from '@/lib/moon3d/placement';
 import { dashTo, stepMeadow, type Friend, type MeadowInput, type MeadowState, type Solid } from '@/lib/meadow/world';
@@ -38,7 +38,7 @@ import { BEND, bend, bendY } from '@/components/meadow/look';
 import { createGround, type Ground } from './ground';
 import { createSummonPad, type PadEvent, type SummonPad } from './SummonPad';
 import type { ShellData } from './shellGlb';
-import { PAD, avoidPad, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
+import { PAD, PORTRAIT_PAN, START_X, avoidPad, isPortraitView, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
 import { createBluenaFollower } from './bluenaModel';
 import { BLUENA_PICK_PX, PRESENT_LIFT, bluenaWins, type BluenaLook } from '@/lib/moon3d/bluena';
 import type { CraterMode, FloorId } from '@/lib/moon3d/groundOpts';
@@ -223,7 +223,7 @@ export function createMoonWorld(o: WorldOpts) {
     solids.push({ x: t.x * HERO_H, z: t.z * HERO_H, yaw: 0, half: 0, r: (t.r + 0.3) * HERO_H });
   } else solids.push({ x: 0, z: -1.0 * HERO_H, yaw: 0, half: 0.9 * HERO_H, r: 1.0 * HERO_H });
   /** where the player starts: south of the centre, so the near friends are in the first view (Jupiter's start is south of My Tree too) */
-  const START = { x: 0, z: 15 };
+  const START = { x: START_X / U, z: 15 }; // a little right of the centre line (lib/moon3d/summon.ts START_X): the summon pad stands diagonally right of the sofa
   const st: MeadowState = { t: 0, x: START.x, z: START.z, face: 0, vx: 0, vz: 0, trees: [], friends: [], dash: null, collected: [], atGate: false, preview: null, speedMul: o.hero === 'moon' ? MOON_SPEED_MULT : 1, seq: 0, solids };
   const P = { x: st.x * U, z: st.z * U, yaw: Math.PI, speed: 0, lean: 0 };
   player.position.set(P.x, 0, P.z);
@@ -236,7 +236,7 @@ export function createMoonWorld(o: WorldOpts) {
   let moveMode: 'walk' | 'float' = heroKind === 'moon' ? 'float' : o.move;
   /** the Moon hero is the friends' figure (0.7 avatar heights): Bati and the follow offsets keep their proportion to the player */
   /** Bati is at most BATI_CAP of the player's height: its model is BATI_H (0.85) of an avatar height at scale 1 */
-  const BATI_SIZE = batiSizeFromQuery(), BOFF = batiOffsetScale(BATI_SIZE);
+  const BATI_SIZE = batiSizeFromQuery();
   const BK = (BATI_CAP * BATI_SIZE) / BATI_H;
   let HK = SC.HERO_H_U;
   void (async () => {
@@ -424,7 +424,7 @@ export function createMoonWorld(o: WorldOpts) {
   function stand() { dispatch({ type: 'stand' }); sitStage = 'idle'; path = []; }
 
   // ---- camera: Jupiter's (MeadowCanvas.tsx L1316-1331): pitch 33 deg, distance 30, fov 38 (fovFor), looking 8.6 north of the player, follow rate 6 ----
-  const focus = new THREE.Vector3(st.x, 0, st.z - AHEAD);
+  const focus = new THREE.Vector3(st.x + (typeof window !== 'undefined' && isPortraitView(window.innerWidth, window.innerHeight) ? PORTRAIT_PAN / U : 0), 0, st.z - AHEAD);
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), seatPos = new THREE.Vector3(), seatLook = new THREE.Vector3();
   const plazaPos = new THREE.Vector3(), plazaLook = new THREE.Vector3();
   let dbg: { pos: THREE.Vector3; look: THREE.Vector3 } | null = null;
@@ -433,7 +433,7 @@ export function createMoonWorld(o: WorldOpts) {
   function focusStep(dt: number) {
     // the summon picker: the camera comes in and looks at the pad
     padK = pad ? pad.openAmount() : 0;
-    v3a.set(st.x, 0, st.z - AHEAD);
+    v3a.set(st.x + (isPortraitView(W, H) ? PORTRAIT_PAN / U : 0), 0, st.z - AHEAD); // portrait: look a little to the right so the pad stays in the first view
     if (padK > 0.001) v3a.lerp(v3b.set(PAD.x / U, 0, (PAD.z - 0.9) / U), padK);
     // the chat camera goes to the friend, so the follow focus (and with it the globe bend) goes there too: the ground round the friend is flat, never the far-away hero's
     const kf = chatK > 0 ? ease(chatK) : 0;
@@ -826,11 +826,16 @@ export function createMoonWorld(o: WorldOpts) {
     {
       const lying = ms.phase !== 'plaza';
       // lying on the sofa: the Moon Bati flies to the front of the sofa and presents the Bluena (held up, bigger, at about the projector line)
-      const tx = lying ? (batiPresent ? sofa.tableTop.x : 1.5) : P.x + (Math.cos(P.yaw) * 1.05 - Math.sin(P.yaw) * 1.0) * HK * BOFF;
-      const tz = lying ? (batiPresent ? sofa.tableTop.z + 0.9 : 1.6) : P.z + (-Math.sin(P.yaw) * 1.05 - Math.cos(P.yaw) * 1.0) * HK * BOFF;
-      const k = chatId === 'bati' ? 0 : 1 - Math.exp(-3.2 * dt); // Bati stays where it is while it is chatted with
+      const projB: Project = (x, z) => { const q = screen(x, bendY(x, z) + 0.3 * HK * BATI_SIZE, z); return { x: q.x, y: q.y, ok: q.z < 1 }; };
+      const viewB = { W, H };
+      // in the plaza Bati keeps beside the hero, inside the visible frame (lib/moon3d/batiFollow.ts, BATI_FOLLOW); lying on the sofa / in a chat the special spots stay
+      const heroT = followTarget({ x: P.x, z: P.z }, P.yaw, HK, projB, viewB);
+      const tx = lying ? (batiPresent ? sofa.tableTop.x : 1.5) : heroT.x;
+      const tz = lying ? (batiPresent ? sofa.tableTop.z + 0.9 : 1.6) : heroT.z;
       const px = B.x, pz = B.z;
-      B.x += (tx - B.x) * k; B.z += (tz - B.z) * k;
+      if (chatId === 'bati') { /* Bati stays where it is while it is chatted with */ }
+      else if (lying) { const k = 1 - Math.exp(-3.2 * dt); B.x += (tx - B.x) * k; B.z += (tz - B.z) * k; }
+      else { const r = stepFollow({ x: B.x, z: B.z }, { x: tx, z: tz }, { x: P.x, z: P.z }, HK, dt, P.speed / (SPEED * U * st.speedMul), projB, viewB); B.x = r.pos.x; B.z = r.pos.z; }
       const mvx = B.x - px, mvz = B.z - pz;
       let wantYaw = B.yaw;
       if (B.face) wantYaw = Math.atan2(cam.position.x - B.x, cam.position.z - B.z);

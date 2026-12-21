@@ -42,8 +42,17 @@ export type PickerMode = 'holo' | 'faces';
 export const pickerFrom = (q: string | null): PickerMode => (q === 'faces' ? 'faces' : 'holo');
 
 // ---- the pad's place ----------------------------------------------------------------------------------------------------------------------------
-/** avatar heights. In front of the sofa's opening, just outside the cloud ring (2.3), a little to the right: on a PORTRAIT phone the plaza view is only ~2.8 avatar heights wide, so this is the only spot where the whole pad (r 1.0) is in the first view and clear of the player. It is inside the glass dome's footprint (r 6.2): the dome only rises while lying on the sofa. */
-export const PAD = { x: 0.35, z: 4.0, r: 1.0, top: 0.2, /** the vision's open radius (the ring bands the holograms stand in) */ visionR: 2.3, /** the hero steps aside to here (relative to the pad centre) while the picker is open */ heroSpot: { x: -2.0, z: 1.7 } } as const;
+/**
+ * avatar heights. DIAGONALLY to the sofa's RIGHT (owner): about 33 degrees off the sofa's forward axis (+z), just outside the cloud ring (2.3) so it never overlaps it, clear of the side table
+ * (1.2, 1.05), the sofa's box (half 1.55 x 1.15) and the front seat approach, and in the plaza's first view. r = 0.85 (the modelled clam is scaled to it). A PORTRAIT phone sees only ~2.8 heights across, so
+ * the first view pans PORTRAIT_PAN to the right and the hero starts START_X to the right of the centre line (both only on a narrow screen / the start); see moonWorld.ts. It is inside the glass
+ * dome's footprint (r 6.2): the dome only rises while lying on the sofa.
+ */
+export const PAD = { x: 2.1, z: 3.0, r: 0.85, top: 0.2, /** the vision's open radius (the ring bands the holograms stand in) */ visionR: 2.3, /** the hero steps aside to here (relative to the pad centre) while the picker is open */ heroSpot: { x: -2.1, z: 1.4 } } as const;
+/** the first view of a portrait screen is shifted this many heights to the right (the camera looks past the hero toward the pad), and the hero starts this far right of the centre line */
+export const PORTRAIT_PAN = 0.7;
+export const START_X = 0.5;
+export const isPortraitView = (w: number, h: number) => w < h * 0.8;
 /** Jupiter units per avatar height is HERO_H = 2.9 (feel.ts); the plaza's friend placement works in those */
 export const PAD_J = (hero: number) => ({ x: PAD.x * hero, z: PAD.z * hero, r: PAD.r * hero });
 /** nudge a friend's anchor (Jupiter units, circle radius rad) out of the pad's disc plus a margin; `hero` = HERO_H */
