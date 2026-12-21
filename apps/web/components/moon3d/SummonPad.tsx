@@ -43,7 +43,6 @@ export type PadOpts = {
   onEvent: (e: PadEvent) => void;
   /** the preloaded modelled shell (?pad=9); null / omitted = the procedural clam */
   shell?: import('./shellGlb').ShellData | null;
-  /** the Moon's opaque brush strokes (strokeFx.ts), when the world has them: the shell pads draw their ambient marks and the opened vision with these instead of the translucent vision mesh */
 };
 const R = PAD.r;
 

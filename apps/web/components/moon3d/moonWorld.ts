@@ -90,8 +90,6 @@ export type WorldOpts = {
   camNear: boolean;
   /** the house lights' scrim (0..1 opacity; the host paints it: a dark layer over the plaza while the hero sits and the dome rises, and the reverse on leaving). Called only when it changes. */
   onLights?: (alpha: number) => void;
-  /** ?fx=jupiter: the earlier translucent Jupiter-style brush effects (for comparison); default 'opaque' */
-  fxStyle?: 'opaque' | 'jupiter';
   member: string;
   pics: string[];
   /** the seated view: folders of round thumbnails ('folders', default) or the old arc of pictures ('arc'); null source = the arc */
@@ -302,7 +300,7 @@ export function createMoonWorld(o: WorldOpts) {
   const legacyLift = o.lift === 'old' || o.lift === 'always';
   const lift = createLift({ light: o.light });
   if (legacyLift) for (const m of lift.meshes) scene.add(m);
-  const mfx = legacyLift ? null : createMoonFx({ scene, cam, light: o.light, style: o.fxStyle });
+  const mfx = legacyLift ? null : createMoonFx({ scene, cam, light: o.light });
   kitFriends.group.frustumCulled = false;
   // the friends' real-head meshes are made the first time a friend is near: make (and compile) the pool now, off screen and tiny, so the chat's first near friend never stalls a frame on a shader compile
   void kitFriends.ready.then(() => {
@@ -1218,7 +1216,6 @@ export function createMoonWorld(o: WorldOpts) {
     state: () => ({ bluena: bluObj ? { px: bluena.position.x, py: bluena.position.y, pz: bluena.position.z, scr: screen(bluena.position.x, bluena.position.y, bluena.position.z), k: bluObj.bluena.k(), kids: bluObj.group.children[0].children.length } : null, phase: ms.phase, domeP, lieK, camK, player: { x: P.x, z: P.z }, playerJ: { x: st.x, z: st.z, vx: st.vx, vz: st.vz }, preview: lastPreview, dashing: !!st.dash, avatarReal: !!avatar?.real, batiReal, batiError, friends: [...fobjs.keys()], shown: [...fobjs.values()].filter((f) => f.k > 0.5).map((f) => f.userId), fps, worstFrameMs: worstMs, light: o.light, move: moveMode, hero: heroKind }),
     friendSource: source,
     /** test: the Moon's brush effects' own clock (scale 0 freezes it, step moves it by hand) */
-    fxDebug: mfx?.raw?.debug ?? null,
     /** the summon pad (null with ?summon=0) */
     summon: pad,
     /** the summoned friend's own chat start: the world's startChat but the friend is already on the pad */
