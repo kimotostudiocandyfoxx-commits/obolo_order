@@ -12,7 +12,7 @@ export const STRIP_SEL_SLOT = Math.ceil(STRIP_TAP * STRIP_SEL_SCALE) + 8;
 /** the chosen sticker is lifted by this many px */
 export const STRIP_RAISE = 3;
 export const STRIP_GAP = 8;
-export const STRIP_PAD = 4;
+export const STRIP_PAD = 2;
 /** the strip's height: the chosen slot, its lift and a little air */
 export const STRIP_H = STRIP_SEL_SLOT + STRIP_RAISE + STRIP_PAD * 2 + 2;
 

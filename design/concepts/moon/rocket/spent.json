@@ -1,0 +1,26 @@
+{
+ "yen": 35.81,
+ "costs": [
+  {
+   "pic": "1_chubby_pastel",
+   "yen": 11.94,
+   "usd": 0.077015,
+   "size": "1024x1024",
+   "bytes": 136066
+  },
+  {
+   "pic": "2_crescent_moon",
+   "yen": 11.94,
+   "usd": 0.07703,
+   "size": "1024x1024",
+   "bytes": 142166
+  },
+  {
+   "pic": "3_shell_pearl",
+   "yen": 11.93,
+   "usd": 0.076985,
+   "size": "1024x1024",
+   "bytes": 106126
+  }
+ ]
+}

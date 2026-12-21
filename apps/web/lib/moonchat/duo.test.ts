@@ -41,7 +41,7 @@ describe('geometry', () => {
     for (const [w, h, b] of [[390, 844, 130], [360, 640, 120], [820, 1180, 140], [1180, 820, 280], [1180, 820, 130]] as const) { const g = duoLayout({ w, h, bottomUi: b }); expect(g.bubbleBottom - g.bubbleMaxH).toBeGreaterThanOrEqual(8); }
   });
   it('the history list sits above the bubble', () => { expect(PHONE.listTop + PHONE.listH).toBeLessThanOrEqual(PHONE.bubbleBottom - PHONE.bubbleMaxH); });
-  it('wider screens: more spacing, the height limits the size', () => { expect(PAD.slot.me - PAD.slot.friend).toBeGreaterThan(PHONE.slot.me - PHONE.slot.friend); expect(PAD.figH).toBeLessThanOrEqual(0.34 * 820 + 1); expect(PAD.bubbleBottom - PAD.bubbleMaxH).toBeGreaterThan(0); });
+  it('wider screens: the pair is bigger than before and bubble room is kept', () => { expect(PAD.figH).toBeGreaterThan(0.34 * 820 + 1); expect(PAD.bubbleBottom - PAD.bubbleMaxH).toBeGreaterThan(0); });
 });
 describe('transforms', () => {
   it('the friend turns right, mine turns left', () => { expect(poseTransform(PHONE, 'friend', 'none')).toContain('rotateY(10deg)'); expect(poseTransform(PHONE, 'me', 'none')).toContain('rotateY(-10deg)'); });
@@ -145,6 +145,45 @@ describe('the backdrop follows the camera', () => {
         expect(g.w / 2 + bd.c * (g.w / 2) + bd.dx).toBeGreaterThanOrEqual(g.w - 1e-6); // right edge covered
       }
       expect(backdropCam(g, { c: 1, dx: 0 })).toEqual({ c: 1, dx: 0 });
+    }
+  });
+});
+
+describe('wide screens: the pair stays close together and large', () => {
+  const WIDE: [number, number][] = [[768, 1024], [820, 1180], [1024, 768], [1180, 820], [1366, 1024], [1440, 900], [1920, 1080]];
+  const geo = (w: number, h: number) => { const arcH = w < 760 ? 74 : 148; const bottom = 14 + (w < 760 ? 88 : 96) + 8 + arcH; return duoLayout({ w, h, bottomUi: bottom, overlap: overlapFor(arcH) }); };
+  it('the gap between the figures is 1.25 figure widths (a phone has about 1.0), never the screen edges', () => {
+    for (const [w, h] of WIDE) { const g = geo(w, h); expect((g.slot.me - g.slot.friend) / g.figW).toBeCloseTo(1.25, 5); expect(g.slot.friend + g.slot.me).toBeCloseTo(w, 5); }
+    const p = duoLayout({ w: 390, h: 844, bottomUi: 184, overlap: 52 });
+    expect((p.slot.me - p.slot.friend) / p.figW).toBeCloseTo(1.0, 5);
+  });
+  it('the stage is at most 1.6 x the figure height (or the pair itself) and the pair is inside it, centred', () => {
+    for (const [w, h] of WIDE) {
+      const g = geo(w, h);
+      expect(g.stageW).toBeLessThanOrEqual(Math.max(1.6 * g.figH, g.slot.me - g.slot.friend + g.figW) + 1e-6);
+      expect(g.stageW).toBeLessThanOrEqual(w);
+      expect(g.slot.friend - g.figW / 2).toBeGreaterThanOrEqual(w / 2 - g.stageW / 2 - 1e-6);
+      expect(g.slot.me + g.figW / 2).toBeLessThanOrEqual(w / 2 + g.stageW / 2 + 1e-6);
+    }
+  });
+  it('the figures are as tall as the room allows (bubble above, composer below) and bigger than the old 0.34 h cap', () => {
+    for (const [w, h] of [[1180, 820], [1440, 900], [1920, 1080]] as [number, number][]) { const g = geo(w, h); expect(g.figH).toBeGreaterThan(0.34 * h); expect(g.bubbleBottom - g.bubbleMaxH).toBeGreaterThanOrEqual(8); expect(g.bubbleBottom).toBeLessThan(g.floorY); }
+  });
+  it('the pair uses at most 80 % of the width and the bubble keeps a reading width', () => {
+    for (const [w, h] of WIDE) { const g = geo(w, h); expect(g.slot.me - g.slot.friend + g.figW).toBeLessThanOrEqual(0.8 * w + 1e-6); expect(g.bubbleMaxW).toBeLessThanOrEqual(680); }
+  });
+  it('the phone is unchanged: slots at 27 % / 73 %, stage = the screen', () => {
+    const p = duoLayout({ w: 390, h: 844, bottomUi: 184, overlap: 52 });
+    expect(p.slot.friend).toBeCloseTo(0.27 * 390, 8); expect(p.slot.me).toBeCloseTo(0.73 * 390, 8); expect(p.stageW).toBe(390); expect(p.figW).toBeCloseTo(0.46 * 390, 8);
+  });
+  it('speaker focus on a wide screen moves figures by the stage, not by the screen, and the pair stays on screen', () => {
+    for (const [w, h] of WIDE) {
+      const g = geo(w, h);
+      for (const cam of ['scale', 'hybrid'] as const) for (const f of ['friend', 'me'] as const) { // (dolly lets the listener leave the frame partly, by design)
+        const pz = duoPoses(g, f, cam);
+        for (const who of ['friend', 'me'] as const) { const b = screenBox(g, who, pz); expect(b.cx - b.half).toBeGreaterThanOrEqual(-1); expect(b.cx + b.half).toBeLessThanOrEqual(w + 1); }
+      }
+      expect(bubbleCx(g, 'me') - g.w / 2).toBeLessThanOrEqual(0.1 * g.stageW + 1e-6);
     }
   });
 });
