@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { duoLayout } from './duo';
+import { fitBlob, textMaxWidth } from './bubble';
 import { splitDisplayLines } from './reveal';
-import { draftTail, livePage, pagePlan, pageWindow, plateSlices, splitBubbles, PAGE_MIN_ROWS } from './pages';
+import { CHAR_EM, DUO_PAD, DUO_P, draftTail, livePage, pagePlan, pageWindow, plateSlices, splitBubbles, PAGE_MIN_ROWS } from './pages';
 
 const SIZES = [[360, 640, 184, 52], [390, 844, 184, 52], [430, 932, 184, 52], [820, 1180, 130, 0], [1180, 820, 130, 0]] as const;
 const LONG = 'やあ、きょうは とっても いい てんきだね。さっき つきの まほうで おはなが さいていたから、いっしょに みにいこうよ。おべんとうも もっていって、ひなたぼっこを しながら ゆっくり はなそうね。';
@@ -94,5 +95,42 @@ describe('bubble pages', () => {
     const t = draftTail(LONG, 16, 2);
     expect([...t].length).toBe(32); expect(t.startsWith('…')).toBe(true); expect(LONG.endsWith(t.slice(1))).toBe(true);
     expect(draftTail('', 16, 2)).toBe('');
+  });
+  it('wide text column: about 11-14 characters per line on a phone, and the bubble is close to the full width (95%) for a long line', () => {
+    for (const [w, h, b, o] of SIZES.filter((x) => x[0] < 760)) {
+      const g = duoLayout({ w, h, bottomUi: b, overlap: o });
+      expect(g.bubbleMaxW).toBeGreaterThanOrEqual(Math.round(w * 0.95) - 1);
+      const p = pagePlan(g, 20, DUO_PAD.phone);
+      const tw = textMaxWidth(g.bubbleMaxW, { pad: p.pad, p: DUO_P });
+      expect(tw / g.bubbleMaxW).toBeGreaterThanOrEqual(0.74); // was 0.67: less empty room left and right of the text
+      if (w === 390) { expect(p.cpl).toBeGreaterThanOrEqual(11); expect(p.cpl).toBeLessThanOrEqual(15); }
+      // a full line (cpl characters) makes a bubble of nearly the max width
+      const full = fitBlob(p.cpl * 20 * p.k * CHAR_EM, 3 * 20 * p.k * 1.35, { pad: p.pad, p: DUO_P });
+      expect(full.w).toBeGreaterThanOrEqual(g.bubbleMaxW * 0.93);
+      expect(full.w).toBeLessThanOrEqual(g.bubbleMaxW + 1);
+    }
+  });
+  it('a short line gets a small bubble that fits it (natural padding), decided from the text alone', () => {
+    const g = duoLayout({ w: 390, h: 844, bottomUi: 184, overlap: 52 });
+    const p = pagePlan(g, 20, DUO_PAD.phone);
+    const short = fitBlob(4 * 20 * CHAR_EM, 1 * 20 * 1.35, { pad: p.pad, p: DUO_P, minW: 140, minH: 84 }); // 「そうね。」
+    expect(short.w).toBeLessThan(g.bubbleMaxW * 0.5);
+    const medium = fitBlob(9 * 20 * CHAR_EM, 2 * 20 * 1.35, { pad: p.pad, p: DUO_P, minW: 140, minH: 84 });
+    expect(medium.w).toBeGreaterThan(short.w); expect(medium.w).toBeLessThan(g.bubbleMaxW);
+  });
+});
+
+describe('line breaks with room to spare', () => {
+  const T = 'おべんとうも もっていって、ひなたぼっこを しながら ゆっくり はなそうね。やあ、きょうは とっても いい てんきだね。いっしょに みにいこうよ。';
+  it('with 2 characters of room no line is left with 1-2 characters, none starts with a mark, and no text is lost', () => {
+    for (const cpl of [11, 12, 13]) {
+      const ls = splitDisplayLines(T, cpl, 2);
+      expect(ls.join('')).toBe(splitDisplayLines(T, cpl, 0).join(''));
+      for (const l of ls) { expect([...l].length).toBeLessThanOrEqual(cpl + 2); expect(/^[。、！？]/.test(l)).toBe(false); }
+      for (const l of ls.slice(0, -1)) expect([...l].length).toBeGreaterThan(2);
+    }
+  });
+  it('without room (the older callers) the cut stays at cpl', () => {
+    for (const l of splitDisplayLines(T, 12)) expect([...l].length).toBeLessThanOrEqual(12);
   });
 });

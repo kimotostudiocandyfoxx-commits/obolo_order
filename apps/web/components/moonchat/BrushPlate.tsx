@@ -7,7 +7,7 @@ import { brushFrame } from '@/lib/moonchat/brushFrame';
  * A flat painted plate with a hand-drawn brush outline (owner 12/21), sized from its content (measured; the path is cached by size + seed): for the small
  * message bubbles. Fill = a flat colour, the outline = one wobbly stroke with a tiny gap plus a thin dry-brush pass. No filters, no per-frame work.
  */
-export function BrushPlate({ seed, fill, line = '#8a8fbd', r, style, children, as = 'div', onClick, ...rest }: { seed: number; fill: string; line?: string; r?: number; style?: CSSProperties; children?: ReactNode; as?: 'div' | 'button'; onClick?: () => void } & Record<string, unknown>) {
+export function BrushPlate({ seed, fill, line = '#8a8fbd', r, style, children, as = 'div', onClick, dashed, ...rest }: { /** an uneven painted-dash pattern for the outline (a draft: not yet a bubble) */ dashed?: string; seed: number; fill: string; line?: string; r?: number; style?: CSSProperties; children?: ReactNode; as?: 'div' | 'button'; onClick?: () => void } & Record<string, unknown>) {
   const ref = useRef<HTMLElement | null>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
@@ -27,7 +27,7 @@ export function BrushPlate({ seed, fill, line = '#8a8fbd', r, style, children, a
       {f && (
         <svg width={box.w} height={box.h} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' }} aria-hidden data-brush>
           <path d={f.fill} fill={fill} />
-          <path d={f.line.d} fill="none" stroke={line} strokeWidth={f.line.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={f.line.dash} />
+          <path d={f.line.d} fill="none" stroke={line} strokeWidth={f.line.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={dashed ?? f.line.dash} />
           <path d={f.dry.d} fill="none" stroke={line} strokeOpacity={f.dry.opacity} strokeWidth={f.dry.width} strokeLinecap="round" strokeDasharray={f.dry.dash} />
         </svg>
       )}

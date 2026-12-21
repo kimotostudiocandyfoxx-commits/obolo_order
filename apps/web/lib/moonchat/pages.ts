@@ -1,4 +1,9 @@
-import { HUG_P, fitBlob, textMaxHeight, textMaxWidth } from './bubble';
+import { fitBlob, textMaxHeight, textMaxWidth } from './bubble';
+
+/** the duo bubble's blob: squarer corners than the default (4.2), so the text column can fill the bubble (about 76% of its width instead of 67%) */
+export const DUO_P = 6;
+/** the clear padding between the text and the brush frame (px): phone / iPad */
+export const DUO_PAD = { phone: 14, pad: 20 } as const;
 
 /**
  * PAGES in the fixed duo bubble (owner): the bubble stays WIDE and the text stays readable (about 20 px, never under 17 px); a long line is shown as pages of
@@ -6,22 +11,26 @@ import { HUG_P, fitBlob, textMaxHeight, textMaxWidth } from './bubble';
  * so the page simply follows them: when the next line would not fit, the bubble turns to a fresh page starting with it. After the reveal a tap turns the pages.
  * Pure logic, no DOM.
  */
-export type PagePlan = { k: number; pad: number; lh: number; rows: number; cpl: number };
+export type PagePlan = { k: number; pad: number; lh: number; rows: number; cpl: number; p: number };
 export const PAGE_MIN_ROWS = 4;
+/** a bubble holds at most this many lines (the owner's design: a 100+ character line = about 4 bubbles of 4 lines) */
+export const PAGE_MAX_ROWS = 4;
+/** the width of one character in em on a line (full-width glyphs 1em + the 0.02em letter spacing + the larger kanji / ！？ of the manga runs, about 1.17em in all) */
+export const CHAR_EM = 1.17;
 const STEPS: { k: number; pad: number | null; lh: number }[] = [
   { k: 1, pad: null, lh: 1.35 }, // the normal look
-  { k: 0.92, pad: 16, lh: 1.3 },
-  { k: 0.85, pad: 12, lh: 1.25 }, // the smallest phone: 17 px of 20
+  { k: 0.92, pad: 12, lh: 1.3 },
+  { k: 0.85, pad: 10, lh: 1.25 }, // the smallest phone: 17 px of 20
 ];
 /** how many lines of the base font fit the bubble (geometry only, text independent) and how many characters go on one line */
-export function pagePlan(g: { bubbleMaxW: number; bubbleMaxH: number }, base: number, pad: number): PagePlan {
+export function pagePlan(g: { bubbleMaxW: number; bubbleMaxH: number }, base: number, pad: number, p: number = DUO_P): PagePlan {
   let last: PagePlan | null = null;
   for (const s of STEPS) {
     const pd = s.pad ?? pad;
-    const tw = textMaxWidth(g.bubbleMaxW, { pad: pd, p: HUG_P }), th = textMaxHeight(g.bubbleMaxH, { pad: pd, p: HUG_P });
-    const rows = Math.floor(th / (base * s.k * s.lh));
-    const cpl = Math.max(6, Math.floor(tw / (base * s.k * 1.04)));
-    last = { k: s.k, pad: pd, lh: s.lh, rows, cpl };
+    const tw = textMaxWidth(g.bubbleMaxW, { pad: pd, p }), th = textMaxHeight(g.bubbleMaxH, { pad: pd, p });
+    const rows = Math.min(PAGE_MAX_ROWS, Math.floor(th / (base * s.k * s.lh)));
+    const cpl = Math.max(6, Math.floor(tw / (base * s.k * CHAR_EM))); // real width / the width one character takes
+    last = { k: s.k, pad: pd, lh: s.lh, rows, cpl, p };
     if (rows >= PAGE_MIN_ROWS) return last;
   }
   return last!;

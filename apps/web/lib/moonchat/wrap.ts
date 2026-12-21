@@ -2,15 +2,15 @@
  * Line fixes for Japanese display lines (pure): the chat cuts a message into lines of at most `cpl` characters (chunks.ts); this makes sure
  *  - kinsoku: no line starts with 。、，．！？」』）ー… or a small kana (the character goes up to the end of the previous line),
  *  - no orphan: the last line is not 1-2 characters long when the whole text is longer (the previous line gives it a few characters, or they merge).
- * Joined, the lines still give the text back. A line is never longer than `cpl`.
+ * Joined, the lines still give the text back. A line is never longer than `cpl` + `extra` (extra = 0 unless the caller says its width has room).
  */
 const NO_START = new Set([...'。、，．,.！？!?」』）】〕〉》ー〜…・：；ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ'.split('')]);
 /** a line this short (or shorter) next to longer ones is an orphan */
 const ORPHAN = 3;
 export const startsBadly = (s: string): boolean => !!s && NO_START.has([...s][0]);
-export function fixLines(lines: readonly string[], cpl: number): string[] {
+export function fixLines(lines: readonly string[], cpl: number, extra = 0): string[] {
   const out = lines.map((l) => [...l]);
-  const slack = cpl; // a line never gets longer than the cut the chat made
+  const slack = cpl + extra; // a line may take `extra` more characters than the cut (the duo bubble's width has that much room) when that saves an orphan or a mark at a line start
   // kinsoku, front to back
   for (let i = 1; i < out.length; i++) {
     while (out[i].length > 0 && NO_START.has(out[i][0])) {

@@ -10,7 +10,8 @@ import { Dictation, MAX_RESTARTS_IOS, currentMicEnv, fakeRecognizer, recognizerC
 import { denyAlt, micAdvice, type MicFault } from '@/lib/mic/core';
 import { ME, NAMES, OPENING, PICS, buildChatWorld, replyTo, type ChatWorld } from '@/lib/moonchat/world';
 import { DEFAULT_REVEAL, SPEED_DEFAULT, lineSeconds, type RevealStyle } from '@/lib/moonchat/revealStyle';
-import { draftTail, pagePlan, pageWindow, plateSlices } from '@/lib/moonchat/pages';
+import { needsFlip } from '@/lib/moonchat/facing';
+import { DUO_PAD, draftTail, pagePlan, pageWindow, plateSlices } from '@/lib/moonchat/pages';
 import { CALM_LINE_S, LINE_GAP_S, MESSAGE_GAP_S, charsPerLine, messageEnd, retimeToReveal, splitDisplayLines } from '@/lib/moonchat/reveal';
 import { groundLayout, type FigAlign, type Feet } from '@/lib/moonchat/layout';
 import { followsNewest, isScrollMove, type Pt } from '@/lib/moonchat/scrollGesture';
@@ -299,7 +300,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const compactRef = useRef(false);
   const addEntryText = useCallback((m: ChatMessage, instant: boolean) => {
     const text = m.text ?? '';
-    const lines = splitDisplayLines(text, cplRef.current);
+    const lines = splitDisplayLines(text, cplRef.current, duoRef.current ? 2 : 0);
     const sender = m.senderId ?? friendId;
     const whole = renderPlan({ text, speaker: { id: sender }, meta: m.meta, chunkMax: cplRef.current });
     const end = calmRef.current ? lines.length * (CALM_LINE_S + LINE_GAP_S) : messageEnd(lines, rvRef.current);
@@ -497,7 +498,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     const kind = !st ? 'none' : st.kind === 'motion' && st.motion ? 'motion' : 'still';
     const pl = planPreview({ enabled: ownOn, sticker: kind, stickerMs: st?.motion?.durationMs, speakMs: line.seconds * 1000, calm });
     if (!pl) return;
-    const cut = splitDisplayLines(t, cplRef.current);
+    const cut = splitDisplayLines(t, cplRef.current, duoRef.current ? 2 : 0);
     const shortT = cut.length > 2 ? cut.slice(0, 2).join('') : t;
     const rp = renderPlan({ text: shortT, speaker: { id: ME }, meta: metaOf(renderPlan({ text: shortT, speaker: { id: ME } }), slot, shortT === t ? marks : []) });
     if (duoRef.current) { setDuoMe({ rp, key: `${key}.pv` }); later(() => setDuoMe(null), Math.min(1800, Math.max(1000, rp.seconds * 1000))); return; } // two-shot: my figure plays it in place
@@ -722,7 +723,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const oldBase = compact ? 15.5 : 16.5;
   const bubblePad = compact ? 22 : 30;
   // duo: the lines are cut for the PAGE plan (wide bubble, readable font, 4+ rows); a long message turns pages instead of shrinking into a tall column of small text
-  const pp = duo ? pagePlan(dz, bubbleBase, bubblePad) : null;
+  const pp = duo ? pagePlan(dz, bubbleBase, compact ? DUO_PAD.phone : DUO_PAD.pad) : null;
   cplRef.current = pp ? pp.cpl : bubbleQ && order === 'bottom' ? Math.max(8, Math.floor(textMaxWidth(bubbleMaxW, { pad: bubblePad, p: HUG_P }) / (bubbleBase * 1.0))) : charsPerLine(T.width, base * 0.9);
   calmRef.current = calm;
   const myBase = compact ? 20 : 26;
@@ -874,10 +875,10 @@ export function MoonChatView(p: MoonChatViewProps) {
         return (
           <div ref={bubbleHost} data-bubble-host data-duo={duo ? dFocus.focus : undefined} data-bubble-key={bubbleKey} onClick={duo ? () => skipReveal() : undefined} style={duo ? { position: 'absolute', left: Math.round(Math.min(size.w - bubbleMaxW - 8, Math.max(8, bubbleCx(dz, bFocus) - bubbleMaxW / 2))), bottom: size.h - bubbleBottomY(dz, bFocus), width: bubbleMaxW, height: Math.max(80, bubbleBottomY(dz, bFocus) - (dz.listTop + dz.listH + 4)), maxHeight: dz.bubbleMaxH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', transition: 'none', boxSizing: 'border-box', cursor: 'pointer' } : { position: 'absolute', left: Math.round((size.w - bubbleMaxW) / 2), top: Math.max(T.top + 64 + 8, T.top + T.height - bubbleH), width: bubbleMaxW, height: bubbleH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 26, boxSizing: 'border-box' }}>
             {/* no tail (owner 12/21): a soft hand-painted shape near the head; sized from the measured text, clear padding all round, grows upward from its base */}
-            <BigBubble key={bubbleKey} kind="blob" fill="#26306b" seed={9} innerStyle={undefined} hug={{ pad: pp ? pp.pad : bubblePad, maxW: bubbleMaxW, maxH: duo ? dz.bubbleMaxH : Math.max(120, T.top + T.height - 40), minW: 140, minH: 84 }} style={{ flex: 'none', ...(duo && !calm ? { animation: 'mc-bubble-in .26s cubic-bezier(.2,.9,.25,1) .08s both', transformOrigin: '50% 100%' } : null) }}>
+            <BigBubble key={bubbleKey} kind="blob" fill="#26306b" seed={9} innerStyle={undefined} hug={{ p: pp?.p, pad: pp ? pp.pad : bubblePad, maxW: bubbleMaxW, maxH: duo ? dz.bubbleMaxH : Math.max(120, T.top + T.height - 40), minW: 140, minH: 84 }} style={{ flex: 'none', ...(duo && !calm ? { animation: 'mc-bubble-in .26s cubic-bezier(.2,.9,.25,1) .08s both', transformOrigin: '50% 100%' } : null) }}>
               {pageLines.map((c, k) => {
                 const real = e.chunks[win.start + k];
-                const line = (cc: Chunk, hide: boolean) => <div key={cc.key + (hide ? '.ph' : '')} data-body data-tight={pp && pp.lh < 1.3 ? '' : undefined} style={{ textWrap: 'balance', lineBreak: 'strict', visibility: hide ? 'hidden' : undefined }} aria-hidden={hide || undefined}><TypeLine plan={cc.plan} base={(cc.plan.text.length > 22 ? bubbleBase * 0.96 : bubbleBase) * kk} calm={calm} atOnce={calm} rv={rvProp} instant={hide || e.instant || cc.instant} tone={e.side === 'me' ? 'me' : 'them'} /></div>;
+                const line = (cc: Chunk, hide: boolean) => <div key={cc.key + (hide ? '.ph' : '')} data-body data-tight={pp && pp.lh < 1.3 ? '' : undefined} style={{ textWrap: 'pretty', lineBreak: 'strict', visibility: hide ? 'hidden' : undefined }} aria-hidden={hide || undefined}><TypeLine plan={cc.plan} base={(cc.plan.text.length > 22 ? bubbleBase * 0.96 : bubbleBase) * kk} calm={calm} atOnce={calm} rv={rvProp} instant={hide || e.instant || cc.instant} tone={e.side === 'me' ? 'me' : 'them'} /></div>;
                 return real ? line(real, false) : line(c, true); // a line that has not appeared yet already holds its place (hidden)
               })}
             </BigBubble>
@@ -891,19 +892,21 @@ export function MoonChatView(p: MoonChatViewProps) {
         const cpl = Math.max(6, Math.floor((size.w - 24 - 88 - 28) / (15 * 1.04)));
         const btn: React.CSSProperties = { flex: 'none', width: 44, height: 44, borderRadius: '50%', border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, display: 'grid', placeItems: 'center' };
         return (
-          <div data-draft data-state={live ? 'listening' : 'pending'} style={{ position: 'absolute', left: 12, width: size.w - 24, bottom: bottomUi + 6, height: 60, zIndex: 8, display: 'flex', alignItems: 'center', borderRadius: 26, border: `2.5px dashed ${CREAM}b8`, background: 'rgba(38,48,107,.36)', boxSizing: 'border-box', animation: calm ? undefined : 'mc-plate-in .2s ease-out both' }}>
-            <button data-draft-cancel aria-label="とりけし" onClick={() => (live ? onTalkEnd(true) : cancelDraft())} style={btn}>
-              <svg width="20" height="20" viewBox="0 0 20 20"><path d="M4.5 4.5 C8 8.2 11.8 11.8 15.5 15.5 M15.5 4.5 C11.8 8.2 8 11.8 4.5 15.5" fill="none" stroke={CREAM} strokeWidth="2.6" strokeLinecap="round" /></svg>
-            </button>
-            <div data-draft-text onClick={live ? undefined : editDraft} style={{ flex: 1, minWidth: 0, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', fontFamily: "'M PLUS Rounded 1c','Zen Maru Gothic',system-ui,sans-serif", fontWeight: 700, fontSize: 15, lineHeight: 1.3, color: '#fff3d4', textAlign: 'center', opacity: words ? 1 : 0.8, cursor: live ? 'default' : 'text' }}>
-              <span style={{ display: 'block', maxHeight: 40, overflow: 'hidden', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{words ? draftTail(words, cpl, 2) : 'きいているよ…'}</span>
-            </div>
-            {live ? <span style={{ flex: 'none', width: 44 }} /> : (
-              <button data-draft-edit aria-label="なおす" onClick={editDraft} style={btn}>
-                <svg width="20" height="20" viewBox="0 0 20 20"><path d="M3.5 16.5 L4.4 12.4 L13.2 3.6 C14 2.8 15.2 2.8 16 3.6 C16.8 4.4 16.8 5.6 16 6.4 L7.2 15.2 Z" fill="none" stroke={CREAM} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>
+          <BrushPlate dashed="15 8 9 7 21 9 7 8 13 10 6 9" seed={shelfHash('draft')} fill="rgba(24,28,74,.95)" line="#f3e4c2" r={26} data-draft="" data-state={live ? 'listening' : 'pending'} style={{ position: 'absolute', left: 12, width: size.w - 24, bottom: bottomUi + 10, height: 60, zIndex: 8, boxSizing: 'border-box', animation: calm ? undefined : 'mc-plate-in .2s ease-out both' }}>
+            <div style={{ display: 'flex', alignItems: 'center', height: 55 }}>
+              <button data-draft-cancel aria-label="とりけし" onClick={() => (live ? onTalkEnd(true) : cancelDraft())} style={btn}>
+                <svg width="20" height="20" viewBox="0 0 20 20"><path d="M4.5 4.5 C8 8.2 11.8 11.8 15.5 15.5 M15.5 4.5 C11.8 8.2 8 11.8 4.5 15.5" fill="none" stroke={CREAM} strokeWidth="2.6" strokeLinecap="round" /></svg>
               </button>
-            )}
-          </div>
+              <div data-draft-text onClick={live ? undefined : editDraft} style={{ flex: 1, minWidth: 0, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', fontFamily: "'M PLUS Rounded 1c','Zen Maru Gothic',system-ui,sans-serif", fontWeight: 700, fontSize: 15, lineHeight: 1.3, color: '#fff3d4', textAlign: 'center', opacity: words ? 1 : 0.8, cursor: live ? 'default' : 'text' }}>
+                <span style={{ display: 'block', maxHeight: 40, overflow: 'hidden', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{words ? draftTail(words, cpl, 2) : 'きいているよ…'}</span>
+              </div>
+              {live ? <span style={{ flex: 'none', width: 44 }} /> : (
+                <button data-draft-edit aria-label="なおす" onClick={editDraft} style={btn}>
+                  <svg width="20" height="20" viewBox="0 0 20 20"><path d="M3.5 16.5 L4.4 12.4 L13.2 3.6 C14 2.8 15.2 2.8 16 3.6 C16.8 4.4 16.8 5.6 16 6.4 L7.2 15.2 Z" fill="none" stroke={CREAM} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>
+                </button>
+              )}
+            </div>
+          </BrushPlate>
         );
       })()}
       {ghost && <BubbleGhost key={ghost.id} g={ghost} reduced={prefersReduced()} onDone={() => setGhost(null)} />}
@@ -923,11 +926,15 @@ export function MoonChatView(p: MoonChatViewProps) {
           <div data-duo-cam={duoCam} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', transformOrigin: `${size.w / 2}px ${dz.floorY}px`, transform: dolly && settled ? camCss(poses.cam) : 'none', transition: calm || !dolly || !settled ? 'none' : `transform ${DOLLY.ms}ms cubic-bezier(.4,0,.2,1)` }}>
             <div data-duo-figure="friend" onClick={() => { if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ ...box('friend'), opacity: hidden ? 0 : 1, cursor: 'pointer', pointerEvents: 'auto' }}>
               {shadow}
+              <div data-flip={needsFlip(friendId, 'left') ? 1 : 0} style={{ width: '100%', height: '100%', transform: settled && needsFlip(friendId, 'left') ? 'scaleX(-1)' : 'none', transition: calm ? 'none' : 'transform 280ms ease' }}>
               <FlatFigure id={friendId} h={dz.figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} />
+              </div>
             </div>
             <div data-duo-figure="me" style={{ ...box('me'), opacity: settled ? 1 : 0, ...(settled ? null : { transform: `${tr('me')} translateX(40px)` }), transition: calm ? 'none' : `transform ${FOCUS.moveMs}ms cubic-bezier(.2,.9,.25,1), filter ${FOCUS.moveMs}ms ease, opacity 300ms ease` }}>
               {shadow}
+              <div data-flip={needsFlip(p.myFigureId ?? 'e01', 'right') ? 1 : 0} style={{ width: '100%', height: '100%', transform: needsFlip(p.myFigureId ?? 'e01', 'right') ? 'scaleX(-1)' : 'none' }}>
               <FlatFigure id={p.myFigureId ?? 'e01'} h={dz.figH} plan={duoMe?.rp ?? null} lineKey={duoMe?.key ?? 'none'} mouth={false} calm={calm} stickers={p.myPack ?? null} />
+              </div>
             </div>
           </div>
         );

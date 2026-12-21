@@ -58,6 +58,16 @@ export function KeyGlyph({ color = INK, w = 2.1 }: { color?: string; w?: number 
     </g>
   );
 }
+/** Bluena: the moonstone orb (a crescent inside) resting on a soft cloud, hand-drawn in the same brush linework as the other glyphs (a 24 box). Pure SVG: nothing to load. */
+export function BluenaGlyph({ color = INK, fill = '#fffbee', w = 2.1 }: { color?: string; fill?: string; w?: number }) {
+  return (
+    <g fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 1.9 C15.3 1.8 18.1 4.4 18 7.8 C17.9 11.2 15.3 13.8 12 13.7 C8.7 13.8 6.1 11.2 6 7.8 C5.9 4.4 8.7 1.8 12 1.9 Z" fill={fill} />
+      <path d="M14.9 4.5 C12.1 4.1 9.7 6.4 10 8.9 C10.2 10.5 11.3 11.5 12.7 11.7 C10.5 10.3 10.7 6.7 14.9 4.5 Z" fill={color} strokeWidth={w * 0.4} />
+      <path d="M4.2 21.6 C1.8 21.4 1.1 18.7 2.9 17.6 C2.6 15.6 4.8 14.7 6.3 15.8 C7.1 14.6 9.1 14.5 10.1 15.6 C11.1 14.5 13.3 14.6 14.1 15.9 C15.5 14.9 17.8 15.5 18 17.3 C20 17.1 22 18.7 21.4 20.3 C21 21.3 20 21.6 19 21.6 Z" fill={fill} />
+    </g>
+  );
+}
 /** the chubby phone: a wobbly rounded body, a screen with a tiny mountain and moon, a speaker dash and a home dot (a 24 box) */
 export function PhoneGlyph({ color = INK, w = 1.9 }: { color?: string; w?: number }) {
   return (
@@ -99,7 +109,7 @@ export function BtnArt({ kind, state = 'idle', size, calm, glyph, label }: Shell
   const pressed = state === 'pressed';
   const body = live ? PAINT : pressed ? CREAM_DEEP : CREAM;
   const iconC = live ? CREAM : INK;
-  const gs = size * (kind === 'phone' ? 0.66 : 0.5);
+  const gs = size * (kind === 'phone' ? 0.66 : kind === 'bluena' ? 0.62 : 0.5);
   return (
     <svg data-bart data-state={state} width={size} height={size} viewBox="0 0 100 100" style={{ overflow: 'visible', display: 'block', transform: pressed ? 'scale(.94) translateY(2px)' : undefined, transition: 'transform 90ms', opacity: state === 'disabled' ? 0.5 : 1 }} aria-hidden>
       <style>{CSS}</style>
@@ -115,5 +125,6 @@ export function BtnArt({ kind, state = 'idle', size, calm, glyph, label }: Shell
 
 export const micGlyph = (latched: boolean) => ({ color, fill }: { color: string; fill: string }) => (latched ? <StopGlyph color={color} /> : <MicGlyph color={color} fill={color === CREAM ? 'none' : fill} />);
 export const kbGlyph = ({ color }: { color: string; fill: string }) => <KeyGlyph color={color} />;
+export const bluenaGlyph = ({ color, fill }: { color: string; fill: string }) => <BluenaGlyph color={color} fill={fill} />;
 export const phoneGlyph = ({ color }: { color: string; fill: string }) => <PhoneGlyph color={color} />;
 export const crossGlyph = ({ color }: { color: string; fill: string }) => <CrossGlyph color={color} />;

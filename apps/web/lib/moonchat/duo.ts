@@ -38,7 +38,7 @@ export function duoLayout(o: { w: number; h: number; bottomUi: number; /** px th
   // a tall screen has more room above the fixed base: the bubble may grow upward (long lines get a bigger font) while about 68 px stay for the history plates
   const maxH = phone ? Math.max(bubbleMaxH, Math.min(260, Math.floor(bubbleBottom - listTop - 60))) : bubbleMaxH;
   const listH = Math.max(0, bubbleBottom - maxH - 8 - listTop);
-  return { w, h, phone, floorY, figH, figW, slot, bubbleBottom, bubbleMaxW: Math.round(phone ? w * 0.9 : w * 0.62), bubbleMaxH: maxH, listTop, listH };
+  return { w, h, phone, floorY, figH, figW, slot, bubbleBottom, bubbleMaxW: Math.round(phone ? w * 0.95 : w * 0.66), bubbleMaxH: maxH, listTop, listH };
 }
 /** where a figure stands now: its centre x and scale (about its feet) for the camera focus */
 export function figurePose(g: DuoGeo, who: Who, focus: DuoFocus): { cx: number; s: number } {
