@@ -30,6 +30,7 @@ import { buildSofa, buildSofaGlb, type SofaBuild } from './SofaModel';
 import { setObstacles } from '@/lib/moon3d/walk';
 import { HERO_LEAN, scaleFor } from '@/lib/moon3d/scale';
 import { releasedPlanets, pickSky, skyDrift, withSky, skyTapAllowed, type SkyPlanet } from '@/lib/moon3d/planets';
+import { attachSwipeLeave } from './swipeAttach';
 import { initialSteer, stepSteer, steerText, type PtrType, type SteerEvent } from '@/lib/moon3d/steerInput';
 import { STEER, cycleRate, runLean, runSpeedJ, runTarget, smooth, speedAt, stepBlend, walkAmt, walkSpeedJ } from '@/lib/moon3d/steer';
 import { holdWander, newWander, stepWander, wanderPos, wanderSpeedJ, type Wander } from '@/lib/moon3d/wander';
@@ -640,6 +641,15 @@ export function createMoonWorld(o: WorldOpts) {
   const ku = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
 
+  // owner 12/21: on the dome's last row, pulling on past it (the first row: past the top) goes back to the plaza, like the back button (swipeAttach.ts / lib/moon3d/swipeLeave.ts: 96 / 120 px, mostly vertical)
+  const detachSwipe = attachSwipeLeave(o.canvas, {
+    enabled: () => ms.phase === 'seated' && !!browser && domeP >= 0.98 && !browser.edges().busy,
+    allow: () => { const e = browser?.edges(); return { up: !!e?.atBottom, down: !!e?.atTop }; },
+    exempt: () => false,
+    onLeave: () => { if (ms.phase === 'seated') stand(); },
+    reduced: () => !!o.browse?.reduced,
+    hintHost: o.canvas.parentElement,
+  });
   // ?steerdebug=1: the steering state as small text (the owner can report it)
   const steerDbg = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('steerdebug') === '1' ? document.createElement('div') : null;
   if (steerDbg) { steerDbg.dataset.steerdebug = '1'; steerDbg.style.cssText = 'position:absolute;left:6px;bottom:6px;z-index:60;font:10px/1.3 monospace;color:#fff;background:#000a;padding:3px 6px;white-space:pre;pointer-events:none;border-radius:4px'; o.canvas.parentElement?.appendChild(steerDbg); }
@@ -1026,6 +1036,7 @@ export function createMoonWorld(o: WorldOpts) {
     teleport: (x: number, z: number) => { st.x = x / U; st.z = z / U; st.vx = st.vz = 0; focus.set(st.x, 0, st.z - AHEAD); },
     dispose() {
       cancelAnimationFrame(raf); ro.disconnect(); window.clearInterval(hold);
+      detachSwipe();
       window.removeEventListener('pointerup', onLost); window.removeEventListener('pointercancel', onLost); o.canvas.removeEventListener('lostpointercapture', onLost); o.canvas.removeEventListener('contextmenu', onCtx);
       for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) window.removeEventListener(t, onTouch);
       document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', onBlur); window.removeEventListener('pagehide', onPageHide); steerDbg?.remove();

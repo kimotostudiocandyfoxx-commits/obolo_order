@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { bendY } from '@/components/meadow/look';
 import { ease } from '@/lib/moon3d/stateMachine';
+import { isLeaveSwipe } from '@/lib/moon3d/swipeLeave';
 import {
   PAD, CARD_GONE, LID_IDLE, aliveIndices, cardAlpha, isShell, lidAmount, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
   type Carousel, type PadVariant, type PickerMode, type SummonEntry, type SummonEvent, type SummonPhase,
@@ -427,7 +428,8 @@ export function createSummonPad(o: PadOpts) {
         if (hitI >= 0) { if (hitI === centreOf(car)) confirm(); else car = goTo(car, hitI); }
         else close();
       } else if (swipeable(phase)) close();
-    } else if (swipeable(phase) && ownsHolo) car = release(car, d.v);
+    } else if (swipeable(phase) && isLeaveSwipe(x - d.x, y - d.y, ts - d.t)) { car = { ...car, dragging: false }; close(); } // a vertical swipe anywhere on the picker goes back to the plaza
+    else if (swipeable(phase) && ownsHolo) car = release(car, d.v);
     return true;
   }
   const onKey = (e: KeyboardEvent) => {
