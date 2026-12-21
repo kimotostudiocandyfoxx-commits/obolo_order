@@ -7,6 +7,7 @@ import {
 } from '@/lib/moon3d/domeBrowse';
 import { rng } from './paint';
 import type { DomeTheme } from '@/lib/bluena/domeThemes';
+import { MOON, viewForPlanet } from '@/lib/bluena/planetView';
 import { SHELF_COLORS, PLANET_BASE, MARKS, ringStrokes, ringSeed, BADGE, LETTER_FONT, NOTE, VTAG, starPath, CLOUD_MARK, PEBBLE, TAG, tagOutline, smoothPath } from '@/lib/bluena/shelfStyle';
 
 /**
@@ -61,6 +62,8 @@ export type DomeBrowser = {
   addFolder: () => void;
   deleteFocused: () => void;
   closeBundle: () => void;
+  /** the planet strip's choice ('moon' = all): the rows show only that planet's works */
+  setPlanet: (id: string) => void;
   /** the id of the bundle whose column is open (its icon shows the open ring; the edge-swipe leave is off meanwhile), or null */
   setColumn: (id: string | null) => void;
   /** the next tap (the gesture that is just starting) must open nothing: it only closed a column */
@@ -103,6 +106,9 @@ export function createDomeBrowser(o: {
   let undo: Undo = null;
   let openB: { folder: string; bundle: string } | null = null;
   // bottom-up (owner 2026-12-21): the rows are stored bottom first; the dome lays them out top-down, so it takes them reversed and starts focused on the LAST (bottom-most) row
+  // the per-planet view (the strip at the bottom): 'moon' = everything; another planet = only its works, empty folders hidden (edit mode shows them dimmed, a folder just created stays)
+  let planetId = MOON, freshFolder = '';
+  const buildView = (open: { folder: string; bundle: string } | null) => bottomUp(viewForPlanet(lib, planetId, { edit, fresh: freshFolder, open }));
   let view: BrowseFolder[] = bottomUp(viewOf(lib, null));
   let st = newState(view.map((f) => f.items.length), view.length - 1);
   let edit = false, copyMode: 'copy' | 'move' = 'copy', toast = '';
@@ -339,6 +345,7 @@ export function createDomeBrowser(o: {
     // a hand-cut paper tag: wobbling dry-brush outline, soft shadow, paper speckle and streaks, a painted kind icon and the title in the hand-lettered face
     const y0 = slot * LH, seed = hash(f.id), rr = rng(seed ^ 0x51ed270b);
     L.clearRect(0, y0, LW, LH);
+    L.globalAlpha = f.dim ? 0.42 : 1; // an empty folder in a planet view's edit mode is dimmed
     const tw = LW - 30, th = LH - 38, LT = o.theme?.label, shape = LT?.shape ?? 'paper';
     const path = shape === 'plaque' ? (() => { const q = new Path2D(); q.roundRect(0, 0, tw, th, 14); return q; })() : new Path2D(smoothPath(tagOutline(seed, tw, th, 34, shape === 'deckle' ? 3.4 : shape === 'scallop' ? 3.2 : 1.8, shape === 'deckle' ? 5 : shape === 'scallop' ? 13 : 7)));
     const paper = LT?.paper ?? TAG.paper, paper2 = LT?.paper2 ?? TAG.paper2, edge = LT?.outline ?? TAG.outline;
@@ -368,6 +375,7 @@ export function createDomeBrowser(o: {
     const wd = L.measureText(f.title).width; if (wd > avail) { fs = Math.max(30, Math.floor((fs * avail) / wd)); L.font = `700 ${fs}px ${LETTER_FONT}`; }
     L.fillText(f.title, x0, th / 2 + 3, avail);
     L.restore();
+    L.globalAlpha = 1;
     labDirty = true;
   }
   let labDirty = false;
@@ -441,7 +449,7 @@ export function createDomeBrowser(o: {
       }
       const ls = r % 4, B = BROWSE.size * rp.s * vs;
       labUsed[ls] = true;
-      if (labSlotF[ls] !== r || labT[ls] !== view[r].title) { labSlotF[ls] = r; labT[ls] = view[r].title; paintLabel(ls, view[r]); }
+      if (labSlotF[ls] !== r || labT[ls] !== view[r].title + (view[r].dim ? '|dim' : '')) { labSlotF[ls] = r; labT[ls] = view[r].title + (view[r].dim ? '|dim' : ''); paintLabel(ls, view[r]); }
       const lsz = (0.84 + 0.16 * rp.s) * vs; // far rows keep their label a little bigger so it stays legible in perspective
       quad(labs, ls, 0, rp.el + B * 0.5 + 3.8 * rp.s * vs + 1.8, 28 * lsz, 5.6 * lsz, rp.alpha, -1, 1);
       const j = ls * 6; labCtr[j] = ctrX; labCtr[j + 1] = ctrY; labCtr[j + 2] = ctrZ; labCtr[j + 3] = ctrRx; labCtr[j + 4] = ctrRy; labCtr[j + 5] = ctrRz;
@@ -495,7 +503,7 @@ export function createDomeBrowser(o: {
       const f = lib.folders.find((x) => x.id === openB!.folder);
       if (!f || !entriesOf(lib, f).some((e) => e.t === 'bundle' && e.id === openB!.bundle)) openB = null;
     }
-    view = bottomUp(viewOf(lib, openB));
+    view = buildView(openB);
     st = newState(view.map((f) => f.items.length));
     view.forEach((f, i) => { const x = Math.max(0, Math.min(Math.max(0, f.items.length - 1), prevX.get(f.id) ?? 0)); st.x[i] = st.tx[i] = x; });
     const fi0 = view.findIndex((f) => f.id === prevFocus), fi = fi0 >= 0 ? fi0 : view.length - 1;
@@ -577,6 +585,7 @@ export function createDomeBrowser(o: {
     if (edit === b) return;
     edit = b; cellS.fill(0); dirty = true; fill(N_CELLS);
     if (!b) { endGhost(); dragCell = -1; }
+    if (planetId !== MOON) rebuild(focusId()); // the hidden empty folders appear (dimmed) in edit mode and go again after it
     emitUi();
   };
   const tapAt = (x: number, y: number) => {
@@ -776,7 +785,8 @@ export function createDomeBrowser(o: {
     setOpen: (b) => { open = b; if (b) { drag = null; window.clearTimeout(lpTimer); } },
     setMode: (m) => { copyMode = m; emitUi(); },
     undo: () => { if (undo && canUndo(undo, performance.now())) { lib = undo.lib; undo = null; rebuild(); } },
-    addFolder: () => { const r = createFolder(lib, ''); if (commit(r, r.id)) { setEdit(true); } },
+    addFolder: () => { const r = createFolder(lib, ''); freshFolder = r.id; if (commit(r, r.id)) { setEdit(true); } },
+    setPlanet: (id) => { if (id === planetId) return; planetId = id; freshFolder = ''; openB = null; rebuild('made'); },
     deleteFocused: () => { const f = view[Math.round(st.tf)]; if (f) commit(deleteFolder(lib, f.id), view[Math.max(0, Math.round(st.tf) - 1)]?.id); },
     closeBundle,
     setColumn: (id) => { colId = id ?? ''; cellS.fill(0); dirty = true; fill(N_CELLS); },

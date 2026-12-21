@@ -49,7 +49,7 @@ export type LibFolder = { id: string; title: string; kind: 'smart' | 'user'; rul
 /** the whole library: the works (by id), the collected list (what the user keeps), the folders in order, and a counter for new ids */
 export interface CollectionSource { works: BrowseItem[]; collected: ItemRef[]; folders: LibFolder[]; seq: number; /** creation threads (title, pinned cover); a thread with 2+ works is shown as one versions bundle `vb-<thread>` in the smart folders */ threads?: Record<string, { title: string; cover?: string }> }
 /** what the renderer draws: a folder with its entries as items */
-export type BrowseFolder = { id: string; kind: 'smart' | 'user'; title: string; /** the label's planet icon ('folder' for a user folder) */ planet: string; items: BrowseItem[] };
+export type BrowseFolder = { id: string; kind: 'smart' | 'user'; title: string; /** the label's planet icon ('folder' for a user folder) */ planet: string; items: BrowseItem[]; /** shown dimmed: an empty folder in a planet view's edit mode */ dim?: boolean };
 
 export const MAX_BUNDLE = 24;
 /** Bluena limits (owner 2026-12-20): up to 888 user folders per user, up to 8888 saved (collected) works per user in total, up to 8888 entries per folder.
@@ -384,15 +384,17 @@ export function mockCollection(nFolders = 5, now = 1_766_000_000_000, withVersio
   });
   const big = nFolders >= 8 ? art('g', 200, 2, 'jupiter') : [];
   const works = [...art('a', 40, 0, 'jupiter'), ...songs, ...art('o', 12, 3, 'own', 'あなた'), ...art('m', 16, 11, 'mars'), ...big];
-  const OWN_PLANETS = ['jupiter', 'mercury', 'mars'];
+  const OWN_PLANETS = ['jupiter', 'mercury', 'moon'];
   works.filter((w) => w.id.startsWith('o')).forEach((w, i) => { w.planet = OWN_PLANETS[i % 3]; w.mine = true; }); // your own works were made on a planet
+  // each work belongs to a planet for the per-planet views: pictures -> Jupiter, songs -> Mercury, the Moon's own (mars-style art in the mock) -> the Moon
+  for (const w of works) if (w.id.startsWith('a') || w.id.startsWith('g')) w.planet = 'jupiter'; else if (w.id.startsWith('s')) w.planet = 'mercury'; else if (w.id.startsWith('m')) w.planet = 'moon';
   for (const w of works) w.bytes = (w.kind === 'song' ? 6_000_000 : 3_000_000) + (shelfByteHash(w.id) % 4_000_000);
   const threads: Record<string, { title: string; cover?: string }> = {};
   if (withVersions) {
     // 3 creation threads made with Bati: V1..V4 each (sizes in MB), the newest version collected last = first in the folder
     const mk = (t: string, title: string, kind: 'art' | 'song', mbs: number[], pics: string[], audio?: string[]) => {
       threads[t] = { title };
-      mbs.forEach((mb, i) => works.push({ id: `${t}-${i + 1}`, title: `${title} V${i + 1}`, kind, imageUrl: pics[i % pics.length], audioUrl: audio?.[i % audio.length], author: 'あなた', mine: true, threadId: t, version: i + 1, bytes: mb * MB }));
+      mbs.forEach((mb, i) => works.push({ id: `${t}-${i + 1}`, title: `${title} V${i + 1}`, kind, imageUrl: pics[i % pics.length], audioUrl: audio?.[i % audio.length], author: 'あなた', mine: true, threadId: t, planet: t === 't-cat' ? 'moon' : t === 't-song' ? 'mercury' : 'jupiter', version: i + 1, bytes: mb * MB }));
     };
     mk('t-cat', 'つきよのねこ', 'art', [220, 260, 310, 280], ['/art/cover-moon.jpg', '/art/cover-dawn.jpg', '/art/cover-forest.jpg', '/art/cover-candy.jpg']);
     mk('t-song', 'ねむるうた', 'song', [90, 96, 110, 104], ['/planets/cast/ebi/jacket-2.webp', '/planets/cast/kani/jacket-2.webp', '/planets/cast/ika/jacket-3.webp', '/planets/cast/uni/jacket-2.webp'], ['/planets/cast/ebi/song-2.mp3']);

@@ -23,6 +23,8 @@ export type DomeBg = {
   tick: (t: number) => void;
   /** the focused folder: how many works (<= 88 stars are drawn) and a seed (its id) for the constellation's shape */
   setFolder: (n: number, seed: string) => void;
+  /** the planet strip's choice: swaps the backdrop (a short fade through dark) */
+  setPlanet?: (id: string) => void;
   dispose: () => void;
   stats: { tris: number; draws: number };
 };

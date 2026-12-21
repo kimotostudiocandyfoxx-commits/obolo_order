@@ -47,7 +47,7 @@ export const DOME_THEMES: Record<DomeStyleId, DomeTheme> = {
 // ---- the painting space: the view as seen from the eye: azimuth from the gaze (+-100 deg = 200 deg) and elevation (-8 .. 90 deg) ----
 export const AZ_SPAN = 200, EL_TOP = 90, EL_BOT = -8;
 /** angles (deg) -> texture uv (0..1, v up) */
-export const angToUv = (az: number, el: number) => ({ u: Math.min(1, Math.max(0, az / AZ_SPAN + 0.5)), v: Math.min(1, Math.max(0, (el - EL_BOT) / (EL_TOP - EL_BOT))) });
+export const angToUv = (az: number, el: number, span = AZ_SPAN) => ({ u: Math.min(1, Math.max(0, az / span + 0.5)), v: Math.min(1, Math.max(0, (el - EL_BOT) / (EL_TOP - EL_BOT))) });
 /** angles -> canvas pixels */
 export const angToPx = (az: number, el: number, w: number, h: number) => { const t = angToUv(az, el); return { x: t.u * w, y: (1 - t.v) * h }; };
 /** a direction from the eye -> (azimuth from the gaze, elevation) in degrees */

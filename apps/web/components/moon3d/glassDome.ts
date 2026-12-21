@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { DOME, DEG, type V3 } from '@/lib/moon3d/params';
 import { PAL, brushBandTex, dabTex } from './paint';
-import { createDomeTheme } from './domeTheme';
+import { createDomePlanetBg, createDomeTheme } from './domeTheme';
 import type { DomeStyleId } from '@/lib/bluena/domeThemes';
 import { createDomeBg, type DomeBg, type DomeBgVariant } from './domeBg';
 
@@ -19,6 +19,7 @@ export type GlassDome = {
   tick: (t: number) => void;
   /** the focused folder (how many works, its id): the constellation of ?domebg=3 */
   setFolder: (n: number, seed: string) => void;
+  setPlanet: (id: string) => void;
   dispose: () => void;
   stats: { pictures: number; tris: number };
 };
@@ -31,7 +32,7 @@ export type DomeTone = 'night' | 'old';
 export type DomeContent = { group: THREE.Object3D; load: (renderer?: THREE.WebGLRenderer) => Promise<void>; setProgress: (p: number) => void; tick: (t: number) => void; dispose: () => void };
 /** ?domebg=old (default: the panes + frame lines) | glass (polished glass-pane frame on a smooth gradient) | 1 (gradient + rim) | 2 (+ drifting dry-brush clouds) | 3 (+ the folder's constellation) */
 export type DomeBgMode = 'old' | DomeBgVariant;
-export function createGlassDome(o: { bg?: DomeBgMode; /** ?domestyle=1..5: one of the five premium themes (overrides bg) */ style?: DomeStyleId | null; reduced?: boolean; tone?: DomeTone; browser?: DomeContent | null; /** the host's look on every material (the Jupiter globe bend) */ decorate?: <M extends THREE.Material>(m: M) => M; pics: string[]; eye: V3; /** unit gaze (45 deg up) */ gaze: V3; tableTop: THREE.Vector3; light: boolean }): GlassDome {
+export function createGlassDome(o: { bg?: DomeBgMode; /** ?domestyle=1..5: one of the five premium themes (overrides bg) */ style?: DomeStyleId | null; /** the seated planet strip is on: the per-planet backdrops (the Moon's epic image, the others painted) */ planets?: boolean; reduced?: boolean; tone?: DomeTone; browser?: DomeContent | null; /** the host's look on every material (the Jupiter globe bend) */ decorate?: <M extends THREE.Material>(m: M) => M; pics: string[]; eye: V3; /** unit gaze (45 deg up) */ gaze: V3; tableTop: THREE.Vector3; light: boolean }): GlassDome {
   const R = DOME.r;
   const D = <M extends THREE.Material>(m: M): M => (o.decorate ? o.decorate(m) : m);
   const group = new THREE.Group();
@@ -39,9 +40,9 @@ export function createGlassDome(o: { bg?: DomeBgMode; /** ?domestyle=1..5: one o
   const segU = o.light ? 10 : DOME.segU, segV = o.light ? 4 : DOME.segV;
   // panes: a hemisphere, flat shaded per pane, two pale blues
   const mode: DomeBgMode = o.bg ?? 'old';
-  const themed = o.style != null;
+  const themed = o.style != null || !!o.planets;
   const oldBg = !themed && mode === 'old';
-  const bg: DomeBg | null = themed ? createDomeTheme({ decorate: o.decorate, eye: o.eye, gaze: o.gaze, style: o.style!, light: o.light, reduced: !!o.reduced }) : oldBg ? null : createDomeBg({ decorate: o.decorate, eye: o.eye, gaze: o.gaze, variant: mode as DomeBgVariant, light: o.light, reduced: !!o.reduced });
+  const bg: DomeBg | null = o.planets && o.style == null ? createDomePlanetBg({ decorate: o.decorate, eye: o.eye, gaze: o.gaze, light: o.light, reduced: !!o.reduced }) : themed ? createDomeTheme({ decorate: o.decorate, eye: o.eye, gaze: o.gaze, style: o.style!, light: o.light, reduced: !!o.reduced }) : oldBg ? null : createDomeBg({ decorate: o.decorate, eye: o.eye, gaze: o.gaze, variant: mode as DomeBgVariant, light: o.light, reduced: !!o.reduced });
   if (bg) group.add(bg.group);
   const sph = new THREE.SphereGeometry(R, segU, segV, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed();
   const nTri = sph.attributes.position.count / 3;
@@ -212,5 +213,5 @@ export function createGlassDome(o: { bg?: DomeBgMode; /** ?domestyle=1..5: one o
     bg?.dispose();
   };
   const stats = { pictures: picMeshes.length, tris: (oldBg ? nTri : bg!.stats.tris) + picMeshes.length * 2 + bands.length * 28 + (o.browser ? 64 : 0) };
-  return { group, load, setProgress, tick, dispose, stats, setFolder: (n, seed) => bg?.setFolder(n, seed) };
+  return { group, load, setProgress, tick, dispose, stats, setFolder: (n, seed) => bg?.setFolder(n, seed), setPlanet: (id) => bg?.setPlanet?.(id) };
 }

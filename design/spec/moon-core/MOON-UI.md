@@ -86,3 +86,5 @@ Still open: the legal check for minors' faces. The `KIT_CHIBI` table and the dem
 **Bluena layout (owner, 2026-12-21, revised):** the shelf opens at the BOTTOM and lists upward (like a chat): bottom row 「つくった もの」 (everything I made, version bundles per creation thread), then 「あつめた もの」 (others' works collected from planets), then my own rows going up; same in the seated dome browser and in the compact sheet. See COLLECT-FOLDERS.md section 0.
 
 **Storage shown as a bag (owner, 2026-12-21):** the shelf header shows a fluffy bag that fills (`ふくろ 7わり`), no 'ストレージ' and no MB/GB in the main UI (only under `くわしく`); see COLLECT-FOLDERS.md section 0a.
+
+**Seated planet selector (owner, 2026-12-21):** on the Moon sofa a strip of 8 planet icons (Moon = all, Jupiter, Mercury, five locked) at the bottom chooses which planet's works the dome shows (only folders that contain that planet's works), with a per-planet backdrop and a film-style title (MOON / JUPITER / MERCURY; the Japanese name tiny under it); see COLLECT-FOLDERS.md section 0b.

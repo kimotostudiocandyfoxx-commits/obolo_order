@@ -170,9 +170,9 @@ describe('bottom-up layout and the two fixed rows', () => {
   });
   it('planet chips: the planets in the row, tap = filter, tap again = clear; marks', () => {
     const planet = shelfRows(lib).find((r) => r.id === COLLECTED_ROW)!;
-    const chips = planetChips(planet); expect(chips).toEqual(expect.arrayContaining(['jupiter', 'mercury', 'mars']));
-    let c: string | null = null; c = toggleChip(c, 'mars'); expect(c).toBe('mars'); expect(toggleChip(c, 'mars')).toBeNull();
-    const f = withChip(shelfRows(lib), 'mars').find((r) => r.id === COLLECTED_ROW)!; expect(f.items.length).toBeGreaterThan(0); expect(f.items.every((i) => i.planet === 'mars')).toBe(true);
+    const chips = planetChips(planet); expect(chips).toEqual(expect.arrayContaining(['jupiter', 'mercury', 'moon']));
+    let c: string | null = null; c = toggleChip(c, 'moon'); expect(c).toBe('moon'); expect(toggleChip(c, 'moon')).toBeNull();
+    const f = withChip(shelfRows(lib), 'moon').find((r) => r.id === COLLECTED_ROW)!; expect(f.items.length).toBeGreaterThan(0); expect(f.items.every((i) => i.planet === 'moon')).toBe(true);
     expect(withChip(shelfRows(lib), 'venus').find((r) => r.id === COLLECTED_ROW)!.items.length).toBe(planet.items.length); // a chip that is not in the row does nothing
     const own = shelfRows(lib).find((r) => r.id === 'made')!.items.find((i) => i.mine && i.kind !== 'bundle')!; expect(marksOf(own)).toEqual({ planet: own.planet, mine: true });
     expect(marksOf(planet.items[0]).mine).toBe(false);
