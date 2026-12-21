@@ -1,0 +1,23 @@
+[
+ {
+  "taskType": "3dInference",
+  "taskUUID": "<uuid>",
+  "model": "tripo:v3.1@0",
+  "inputs": {
+   "images": [
+    "<data-uri jpeg 184247 chars>",
+    "<data-uri jpeg 128531 chars>",
+    "<data-uri jpeg 180319 chars>"
+   ]
+  },
+  "settings": {
+   "pbr": false,
+   "textureAlignment": "original_image",
+   "faceLimit": 2000
+  },
+  "outputType": "URL",
+  "outputFormat": "GLB",
+  "deliveryMethod": "async",
+  "includeCost": true
+ }
+]
