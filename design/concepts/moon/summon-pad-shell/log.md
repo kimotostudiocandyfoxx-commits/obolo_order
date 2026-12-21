@@ -1,0 +1,10 @@
+- 2026-12-21T04:19 [DRY] DRY RUN: model openai:gpt-image@2.5-sunburst quality high, ref design/concepts/moon/summon-pad-shell/ref-pad5.webp exists=true, cap ¥45, est ¥11/pic, 4 pics (max 4 fit the cap)
+- 2026-12-21T04:19 [DRY] plan s1_classic_scallop: 1706 chars, exists=false
+- 2026-12-21T04:19 [DRY] plan s2_conch_spiral: 1771 chars, exists=false
+- 2026-12-21T04:19 [DRY] plan s3_cloud_clam_pearl: 1758 chars, exists=false
+- 2026-12-21T04:19 [DRY] plan s4_quilted_lined: 1762 chars, exists=false
+- 2026-12-21T04:21 s1_classic_scallop: ok ¥9.51 (total ¥9.5)
+- 2026-12-21T04:22 s2_conch_spiral: ok ¥9.52 (total ¥19.0)
+- 2026-12-21T04:22 s3_cloud_clam_pearl: ok ¥9.52 (total ¥28.6)
+- 2026-12-21T04:23 s4_quilted_lined: ok ¥9.52 (total ¥38.1)
+- 2026-12-21T04:23 run done: ¥38.1
