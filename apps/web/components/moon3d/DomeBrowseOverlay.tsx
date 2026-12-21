@@ -76,7 +76,7 @@ const pill = (extra: React.CSSProperties = {}): React.CSSProperties => ({ height
 const round = (size: number, extra: React.CSSProperties = {}): React.CSSProperties => ({ width: size, height: size, borderRadius: '50%', border: 'none', background: CREAM, boxShadow: `0 3px 0 ${INK}33`, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, ...extra });
 
 /** the editing buttons: enter / leave edit, the new-folder circle, copy / move, undo (5 s), delete an empty folder, back out of a bundle, rename */
-function EditUi({ ui, api, rename, onRenameDone }: { ui: BrowseUi; api: DomeBrowser; rename: { folder: number; title: string } | null; onRenameDone: () => void }) {
+function EditUi({ ui, api, rename, onRenameDone, accent }: { accent?: string | null; ui: BrowseUi; api: DomeBrowser; rename: { folder: number; title: string } | null; onRenameDone: () => void }) {
   const [, tick] = useState(0);
   const [toast, setToast] = useState('');
   const [name, setName] = useState('');
@@ -90,7 +90,7 @@ function EditUi({ ui, api, rename, onRenameDone }: { ui: BrowseUi; api: DomeBrow
       <div style={{ position: 'absolute', right: 16, top: 16, zIndex: 22, display: 'flex', gap: 10 }}>
         {ui.edit
           ? <button data-edit-done onClick={() => api.setEdit(false)} style={pill()}>おわり</button>
-          : <BrushButton data-edit-on glyph="pencil" label="へんしゅう" size={54} onClick={() => api.setEdit(true)} />}
+          : <BrushButton data-edit-on accent={accent} glyph="pencil" label="へんしゅう" size={54} onClick={() => api.setEdit(true)} />}
       </div>
       <div style={{ position: 'absolute', left: '50%', bottom: 24, transform: 'translateX(-50%)', zIndex: 21, display: 'flex', gap: 12, alignItems: 'center' }}>
         {ui.edit && <button data-mode onClick={() => api.setMode(ui.mode === 'copy' ? 'move' : 'copy')} style={pill()}>{ui.mode === 'copy' ? 'コピー' : 'うつす'}<span style={{ opacity: 0.5, fontSize: 12 }}>⇄</span></button>}
@@ -147,10 +147,10 @@ export function OpenedView({ opened, reduced, onClose, fixed }: { opened: Opened
   );
 }
 
-export function DomeBrowseOverlay({ opened, hint, reduced, onClose, ui, api, rename, onRenameDone }: { opened: Opened | null; hint: boolean; reduced: boolean; onClose: () => void; ui?: BrowseUi | null; api?: DomeBrowser | null; rename?: { folder: number; title: string } | null; onRenameDone?: () => void }) {
+export function DomeBrowseOverlay({ opened, hint, reduced, onClose, ui, api, rename, onRenameDone, accent }: { accent?: string | null; opened: Opened | null; hint: boolean; reduced: boolean; onClose: () => void; ui?: BrowseUi | null; api?: DomeBrowser | null; rename?: { folder: number; title: string } | null; onRenameDone?: () => void }) {
   return (
     <>
-      {ui && api && !opened && <EditUi ui={ui} api={api} rename={rename ?? null} onRenameDone={onRenameDone ?? (() => undefined)} />}
+      {ui && api && !opened && <EditUi ui={ui} api={api} rename={rename ?? null} onRenameDone={onRenameDone ?? (() => undefined)} accent={accent} />}
       {hint && !opened && !(ui?.edit) && <BrowseHint />}
       {opened && <OpenedView opened={opened} reduced={reduced} onClose={onClose} />}
     </>

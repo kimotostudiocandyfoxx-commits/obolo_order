@@ -15,9 +15,10 @@ const G: Record<BrushGlyph, (c: string) => ReactNode> = {
   plus: (c) => <path d="M12 4V20M4 12H20" fill="none" stroke={c} strokeWidth="3.2" strokeLinecap="round" />,
   cross: (c) => <path d="M5 5L19 19M19 5L5 19" fill="none" stroke={c} strokeWidth="3" strokeLinecap="round" />,
 };
-export function BrushButton({ glyph, size = 48, label, onClick, style, ...rest }: { glyph: BrushGlyph; size?: number; label: string; onClick: (e: React.MouseEvent) => void; style?: CSSProperties } & Record<`data-${string}`, string | number | boolean | undefined>) {
+export function BrushButton({ glyph, size = 48, label, onClick, style, accent, ...rest }: { glyph: BrushGlyph; size?: number; label: string; onClick: (e: React.MouseEvent) => void; style?: CSSProperties; /** a matte gold hairline round the ring (the premium dome themes) */ accent?: string | null } & Record<`data-${string}`, string | number | boolean | undefined>) {
   return (
-    <button {...rest} aria-label={label} onClick={onClick} style={{ width: Math.max(44, size), height: Math.max(44, size), border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', display: 'grid', placeItems: 'center', flex: 'none', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', ...style }}>
+    <button {...rest} aria-label={label} onClick={onClick} style={{ width: Math.max(44, size), height: Math.max(44, size), border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', display: 'grid', placeItems: 'center', flex: 'none', position: 'relative', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', ...style }}>
+      {accent && <svg aria-hidden viewBox="0 0 100 100" style={{ position: 'absolute', left: '50%', top: '50%', width: size * 1.14, height: size * 1.14, transform: 'translate(-50%,-50%)', pointerEvents: 'none' }}><circle cx="50" cy="50" r="48" fill="none" stroke={accent} strokeWidth="2.2" strokeDasharray="58 6 22 7 84 5" strokeLinecap="round" /></svg>}
       <BtnArt kind="cancel" size={size} glyph={({ color }) => <g transform="translate(12 12) scale(1.5) translate(-12 -12)">{G[glyph](color)}</g>} />
     </button>
   );

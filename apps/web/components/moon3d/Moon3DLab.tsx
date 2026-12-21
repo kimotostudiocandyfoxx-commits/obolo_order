@@ -30,6 +30,7 @@ import type { BrowseUi } from './DomeBrowser';
 import type { BrowseFolder, BrowseItem } from '@/lib/moon3d/domeBrowse';
 import { DomeBundleColumn } from './DomeBundleColumn';
 import { BrushButton } from '@/components/bluena/BrushButton';
+import { domeStyleFrom, DOME_THEMES } from '@/lib/bluena/domeThemes';
 import { DomeBrowseOverlay, hintSeen, markHintSeen, type Opened } from './DomeBrowseOverlay';
 import { SummonPicker, type LabelApi } from './SummonPicker';
 import { PlanetJump } from './PlanetJump';
@@ -94,6 +95,7 @@ export function Moon3DLab() {
   const [colUi, setColUi] = useState<{ folder: BrowseFolder; item: BrowseItem; anchor: { x: number; y: number; size: number }; bounds: { x: number; y: number; w: number; h: number } } | null>(null);
   const closeCol = useCallback(() => { setColUi(null); wref.current?.browser?.setColumn(null); }, []);
   useEffect(() => { if (phase !== 'seated' && colUi) closeCol(); }, [phase, colUi, closeCol]);
+  const domeTheme = useMemo(() => { const id = typeof window === 'undefined' ? null : domeStyleFrom(new URLSearchParams(window.location.search).get('domestyle')); return id ? DOME_THEMES[id] : null; }, []);
   const closeOpened = useCallback(() => { setOpened(null); wref.current?.browser?.setOpen(false); }, []);
   const [thread, setThread] = useState<ChatThread | null>(null);
   const [tapState, setTapState] = useState<TapState>(tapIdle);
@@ -328,6 +330,7 @@ export function Moon3DLab() {
         tone: params.get('tone') === 'old' ? 'old' : 'night',
         bg: ((v) => (v === 'glass' ? 'glass' : v === '1' ? 1 : v === '2' ? 2 : v === '3' ? 3 : 'old') as 'old' | 1 | 2 | 3 | 'glass')(params.get('domebg')),
         reduced,
+        style: domeStyleFrom(params.get('domestyle')),
         onEvent: (e) => {
           if (e.type === 'moved') { setHint(false); markHintSeen(); }
           else if (e.type === 'ui') setBui(e.ui);
@@ -399,7 +402,7 @@ export function Moon3DLab() {
         )}
       </div>
       {(phase === 'seated' || phase === 'seatedLoading') && !thread && !opened && (
-        <BrushButton data-stand glyph="back" label="もどる" size={54} onClick={() => wref.current?.stand()} style={{ position: 'absolute', left: 14, top: 14, zIndex: 20 }} />
+        <BrushButton data-stand accent={domeTheme?.button} glyph="back" label="もどる" size={54} onClick={() => wref.current?.stand()} style={{ position: 'absolute', left: 14, top: 14, zIndex: 20 }} />
       )}
       {padOn && (
         <SummonPicker mode={pickerMode} open={padOpen} alive={padAlive} centre={padCentre} entries={padEntries} compact={compact} apiRef={labelApi}
@@ -424,7 +427,8 @@ export function Moon3DLab() {
         </div>
       )}
       {phase === 'seated' && colUi && <DomeBundleColumn colUi={colUi} edit={!!bui?.edit} reduced={reduced} canvas={canvasRef.current} onClose={closeCol} onPick={(m) => { setOpened({ folder: colUi.folder, item: m }); wref.current?.browser?.setOpen(true); }} onTakeOut={(m) => { wref.current?.browser?.takeOut(colUi.folder.id, colUi.item.id, m.id); closeCol(); }} suppress={() => wref.current?.browser?.suppressNextTap()} />}
-      <DomeBrowseOverlay ui={phase === 'seated' ? bui : null} api={wref.current?.browser ?? null} rename={renaming} onRenameDone={() => setRenaming(null)} opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />
+      {phase === 'seated' && domeTheme && domeTheme.vignette > 0 && <div data-dome-vignette aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 3, pointerEvents: 'none', background: `radial-gradient(ellipse at 50% 46%, rgba(6,4,22,0) 52%, rgba(6,4,22,${domeTheme.vignette}) 100%)`, animation: reduced ? undefined : 'domeBreathe 9s ease-in-out infinite' }}><style>{'@keyframes domeBreathe{0%,100%{opacity:.78}50%{opacity:1}}'}</style></div>}
+      <DomeBrowseOverlay accent={domeTheme?.button} ui={phase === 'seated' ? bui : null} api={wref.current?.browser ?? null} rename={renaming} onRenameDone={() => setRenaming(null)} opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />
       {!chatting && <BluenaButton onPick={thread ? (it) => bluenaPick.current?.(it) : undefined} />}
     </div>
   );

@@ -6,6 +6,7 @@ import {
   viewScale, windowOf, type BrowseFolder, type BrowseItem, type CollectionSource, type Pose, type Undo,
 } from '@/lib/moon3d/domeBrowse';
 import { rng } from './paint';
+import type { DomeTheme } from '@/lib/bluena/domeThemes';
 import { SHELF_COLORS, PLANET_BASE, MARKS, ringStrokes, ringSeed, BADGE, LETTER_FONT, NOTE, VTAG, starPath, CLOUD_MARK, PEBBLE, TAG, tagOutline, smoothPath } from '@/lib/bluena/shelfStyle';
 
 /**
@@ -82,6 +83,8 @@ const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; 
 const pose: Pose = { x: 0, y: 0, size: 0, alpha: 0 };
 
 export function createDomeBrowser(o: {
+  /** ?domestyle=1..5: the premium theme's frame / label tokens (null = the standard look) */
+  theme?: DomeTheme | null;
   decorate?: <M extends THREE.Material>(m: M) => M;
   source: CollectionSource;
   /** the element the drag ghost lives in (the canvas's parent) */
@@ -214,6 +217,9 @@ export function createDomeBrowser(o: {
     // the dry-brush ring (the recipe is shared with the compact sheet: lib/bluena/shelfStyle.ts)
     A.lineCap = 'round';
     for (const st of ringStrokes(seed, wide)) { A.strokeStyle = st.color; A.lineWidth = st.w; A.beginPath(); A.arc(cx, cy, r + st.off, st.a0, st.a1); A.stroke(); }
+    const th = o.theme;
+    if (th?.ring.inner) { A.strokeStyle = th.ring.inner; A.lineWidth = th.ring.innerW; A.setLineDash([]); A.beginPath(); A.arc(cx, cy, r - 4, 0, TAU); A.stroke(); }
+    if (th?.ring.gold) { A.strokeStyle = th.ring.gold; A.lineWidth = th.ring.goldW; A.beginPath(); A.arc(cx, cy, r + 9.5, 0, TAU); A.stroke(); A.lineWidth = 1; A.strokeStyle = 'rgba(255,240,200,0.6)'; A.beginPath(); A.arc(cx, cy, r + 8, 0, TAU); A.stroke(); } // a matte gold hairline outside the cream ring (the double ring)
   }
   function paintCell(c: number, item: BrowseItem, imgs: (HTMLImageElement | null)[], ed: boolean) {
     const x0 = (c % COLS) * S, y0 = Math.floor(c / COLS) * S, cx = x0 + S / 2, cy = y0 + S / 2;
@@ -333,23 +339,31 @@ export function createDomeBrowser(o: {
     // a hand-cut paper tag: wobbling dry-brush outline, soft shadow, paper speckle and streaks, a painted kind icon and the title in the hand-lettered face
     const y0 = slot * LH, seed = hash(f.id), rr = rng(seed ^ 0x51ed270b);
     L.clearRect(0, y0, LW, LH);
-    const tw = LW - 30, th = LH - 38;
-    const path = new Path2D(smoothPath(tagOutline(seed, tw, th, 34, 1.8, 7)));
+    const tw = LW - 30, th = LH - 38, LT = o.theme?.label, shape = LT?.shape ?? 'paper';
+    const path = shape === 'plaque' ? (() => { const q = new Path2D(); q.roundRect(0, 0, tw, th, 14); return q; })() : new Path2D(smoothPath(tagOutline(seed, tw, th, 34, shape === 'deckle' ? 3.4 : shape === 'scallop' ? 3.2 : 1.8, shape === 'deckle' ? 5 : shape === 'scallop' ? 13 : 7)));
+    const paper = LT?.paper ?? TAG.paper, paper2 = LT?.paper2 ?? TAG.paper2, edge = LT?.outline ?? TAG.outline;
     L.save(); L.translate(14, y0 + 12); L.lineJoin = 'round'; L.lineCap = 'round';
     L.save(); L.translate(3, 6); L.fillStyle = TAG.shadow; L.fill(path); L.restore();
-    const gr = L.createLinearGradient(0, 0, 0, th); gr.addColorStop(0, TAG.paper); gr.addColorStop(1, TAG.paper2);
+    const gr = L.createLinearGradient(0, 0, 0, th); gr.addColorStop(0, paper); gr.addColorStop(1, paper2);
     L.fillStyle = gr; L.fill(path);
     L.save(); L.clip(path);
     L.fillStyle = TAG.speck; for (let i = 0; i < 46; i++) { L.beginPath(); L.arc(rr() * tw, rr() * th, 0.8 + rr() * 1.6, 0, TAU); L.fill(); }
-    L.strokeStyle = 'rgba(122,94,68,0.22)'; L.lineWidth = 2;
-    for (let i = 0; i < 7; i++) { const yy = 6 + rr() * (th - 12), xx = rr() * tw * 0.5; L.beginPath(); L.moveTo(xx, yy); L.lineTo(xx + 40 + rr() * 120, yy + (rr() - 0.5) * 3); L.stroke(); }
+    if (shape !== 'plaque') { L.strokeStyle = 'rgba(122,94,68,0.22)'; L.lineWidth = 2; for (let i = 0; i < 7; i++) { const yy = 6 + rr() * (th - 12), xx = rr() * tw * 0.5; L.beginPath(); L.moveTo(xx, yy); L.lineTo(xx + 40 + rr() * 120, yy + (rr() - 0.5) * 3); L.stroke(); } }
     L.restore();
-    L.strokeStyle = TAG.outline; L.lineWidth = 4.2; L.stroke(path);
-    L.save(); L.translate(tw / 2, th / 2); L.scale((tw - 14) / tw, (th - 12) / th); L.translate(-tw / 2, -th / 2);
-    L.strokeStyle = 'rgba(91,70,48,0.42)'; L.lineWidth = 1.6; L.setLineDash([20, 7, 6, 10]); L.stroke(path); L.setLineDash([]); L.restore();
+    if (shape === 'plaque') {
+      // an engraved brass-and-cream plaque: a brass frame, a thin engraved line inside, four small rivets
+      L.strokeStyle = LT!.accent; L.lineWidth = 9; L.stroke(path);
+      L.strokeStyle = edge; L.lineWidth = 2.2; L.stroke(path);
+      L.strokeStyle = 'rgba(58,42,18,0.45)'; L.lineWidth = 1.6; const ip = new Path2D(); ip.roundRect(9, 9, tw - 18, th - 18, 8); L.stroke(ip);
+      for (const [rx, ry] of [[16, 16], [tw - 16, 16], [16, th - 16], [tw - 16, th - 16]]) { L.fillStyle = LT!.accent; L.beginPath(); L.arc(rx, ry, 4, 0, TAU); L.fill(); L.strokeStyle = edge; L.lineWidth = 1.2; L.stroke(); }
+    } else {
+      L.strokeStyle = shape === 'scallop' ? LT!.accent : edge; L.lineWidth = shape === 'deckle' ? 2.6 : shape === 'scallop' ? 5 : 4.2; L.stroke(path);
+      if (shape === 'paper') { L.save(); L.translate(tw / 2, th / 2); L.scale((tw - 14) / tw, (th - 12) / th); L.translate(-tw / 2, -th / 2); L.strokeStyle = 'rgba(91,70,48,0.42)'; L.lineWidth = 1.6; L.setLineDash([20, 7, 6, 10]); L.stroke(path); L.setLineDash([]); L.restore(); }
+      if (shape === 'scallop') { L.strokeStyle = edge; L.lineWidth = 1.6; L.stroke(path); }
+    }
     kindIcon(L, f.planet, 52, th / 2, 25);
     const x0 = 94, avail = tw - x0 - 26; let fs = 58;
-    L.fillStyle = TAG.outline; L.textBaseline = 'middle'; L.textAlign = 'left';
+    L.fillStyle = o.theme?.label.ink ?? TAG.outline; L.textBaseline = 'middle'; L.textAlign = 'left';
     L.font = `700 ${fs}px ${LETTER_FONT}`;
     const wd = L.measureText(f.title).width; if (wd > avail) { fs = Math.max(30, Math.floor((fs * avail) / wd)); L.font = `700 ${fs}px ${LETTER_FONT}`; }
     L.fillText(f.title, x0, th / 2 + 3, avail);

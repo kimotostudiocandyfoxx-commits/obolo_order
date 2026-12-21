@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { DOME, DEG, type V3 } from '@/lib/moon3d/params';
 import { PAL, brushBandTex, dabTex } from './paint';
+import { createDomeTheme } from './domeTheme';
+import type { DomeStyleId } from '@/lib/bluena/domeThemes';
 import { createDomeBg, type DomeBg, type DomeBgVariant } from './domeBg';
 
 /**
@@ -29,7 +31,7 @@ export type DomeTone = 'night' | 'old';
 export type DomeContent = { group: THREE.Object3D; load: (renderer?: THREE.WebGLRenderer) => Promise<void>; setProgress: (p: number) => void; tick: (t: number) => void; dispose: () => void };
 /** ?domebg=old (default: the panes + frame lines) | glass (polished glass-pane frame on a smooth gradient) | 1 (gradient + rim) | 2 (+ drifting dry-brush clouds) | 3 (+ the folder's constellation) */
 export type DomeBgMode = 'old' | DomeBgVariant;
-export function createGlassDome(o: { bg?: DomeBgMode; reduced?: boolean; tone?: DomeTone; browser?: DomeContent | null; /** the host's look on every material (the Jupiter globe bend) */ decorate?: <M extends THREE.Material>(m: M) => M; pics: string[]; eye: V3; /** unit gaze (45 deg up) */ gaze: V3; tableTop: THREE.Vector3; light: boolean }): GlassDome {
+export function createGlassDome(o: { bg?: DomeBgMode; /** ?domestyle=1..5: one of the five premium themes (overrides bg) */ style?: DomeStyleId | null; reduced?: boolean; tone?: DomeTone; browser?: DomeContent | null; /** the host's look on every material (the Jupiter globe bend) */ decorate?: <M extends THREE.Material>(m: M) => M; pics: string[]; eye: V3; /** unit gaze (45 deg up) */ gaze: V3; tableTop: THREE.Vector3; light: boolean }): GlassDome {
   const R = DOME.r;
   const D = <M extends THREE.Material>(m: M): M => (o.decorate ? o.decorate(m) : m);
   const group = new THREE.Group();
@@ -37,8 +39,9 @@ export function createGlassDome(o: { bg?: DomeBgMode; reduced?: boolean; tone?: 
   const segU = o.light ? 10 : DOME.segU, segV = o.light ? 4 : DOME.segV;
   // panes: a hemisphere, flat shaded per pane, two pale blues
   const mode: DomeBgMode = o.bg ?? 'old';
-  const oldBg = mode === 'old';
-  const bg: DomeBg | null = oldBg ? null : createDomeBg({ decorate: o.decorate, eye: o.eye, gaze: o.gaze, variant: mode as DomeBgVariant, light: o.light, reduced: !!o.reduced });
+  const themed = o.style != null;
+  const oldBg = !themed && mode === 'old';
+  const bg: DomeBg | null = themed ? createDomeTheme({ decorate: o.decorate, eye: o.eye, gaze: o.gaze, style: o.style!, light: o.light, reduced: !!o.reduced }) : oldBg ? null : createDomeBg({ decorate: o.decorate, eye: o.eye, gaze: o.gaze, variant: mode as DomeBgVariant, light: o.light, reduced: !!o.reduced });
   if (bg) group.add(bg.group);
   const sph = new THREE.SphereGeometry(R, segU, segV, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed();
   const nTri = sph.attributes.position.count / 3;
@@ -182,7 +185,7 @@ export function createGlassDome(o: { bg?: DomeBgMode; reduced?: boolean; tone?: 
     frameMat.opacity = 0.95 * e;
     picMats.forEach((m) => { m.opacity = 0.93 * e; });
     bandMats.forEach((m, i) => { m.opacity = (0.42 + i * 0.05) * e * bandK; });
-    dabMat.opacity = (oldBg || mode === 'glass' ? 0.95 : 0) * e; // the new inside has no star-like dabs: it must not look like the outside sky
+    dabMat.opacity = (!themed && (oldBg || mode === 'glass') ? 0.95 : 0) * e; // the new inside has no star-like dabs: it must not look like the outside sky
   };
   setProgress(0);
   const tick = (t: number) => {
