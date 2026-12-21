@@ -55,7 +55,8 @@ export async function createPlayerAvatar(member: string, standIn: boolean): Prom
  */
 export type BatiCompanion = { root: THREE.Group; real: boolean; error: string | null; tick: (dt: number) => void; dispose: () => void;
   /** Moon form only: it carries the Bluena. present(k): 0..1 hold it up in front, bigger (the sofa presentation); sway(ax, az): the flight's acceleration in its own frame (the lantern's pendulum) */
-  carries?: boolean; present?: (k: number) => void; sway?: (ax: number, az: number) => void };
+  carries?: boolean; present?: (k: number) => void; sway?: (ax: number, az: number) => void;
+  /** Moon form: the ground speed (avatar heights per second), drives how lively the wings flap */ move?: (speed: number) => void };
 export type BatiForm = 'jupiter' | 'mercury' | 'moon';
 /** the Moon plaza's Bati: the Moon form by default (owner 12/20), ?bati=jupiter for the old Jupiter form, ?bati=mercury */
 export function batiFormFromQuery(): BatiForm {
@@ -65,20 +66,17 @@ export function batiFormFromQuery(): BatiForm {
 export async function createBati(planet: BatiForm = 'jupiter'): Promise<BatiCompanion> {
   const root = new THREE.Group();
   if (planet === 'moon') {
-    // the Moon form is built in code (planetmini/moonBati.ts): oval cream body, the regular Bati face, painted flapping wings
+    // the Moon form: the owner's original Bati with small butterfly wings (Tripo GLB public/lab/moon/bati-moon.glb, components/moon3d/moonBatiGlb.ts)
     try {
-      const { createMoonBati, parseWing, parseCarry } = await import('@/components/lab/planetmini/moonBati');
-      const qs = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
-      const carry = parseCarry(qs.get('carry'));
-      const m = createMoonBati({ wing: parseWing(qs.get('batiwing')), carry: 0 }); // sized without the carried box, then it picks it up
-      m.tick(0);
-      m.root.updateMatrixWorld(true);
-      const bb = new THREE.Box3().setFromObject(m.root);
+      const { createMoonBatiGlb } = await import('./moonBatiGlb');
+      const g = await createMoonBatiGlb();
+      g.tick(0);
+      g.root.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(g.root);
       const k = BATI_H / Math.max(0.01, bb.max.y - bb.min.y);
-      m.root.scale.setScalar(k); m.root.position.y = -bb.min.y * k;
-      root.add(m.root);
-      m.setCarry(carry);
-      return { root, real: true, error: null, tick: (dt) => m.tick(dt), dispose: () => { root.removeFromParent(); m.dispose(); }, carries: carry !== 0, present: (k) => { m.state.presented = k; }, sway: (ax, az) => { m.state.swayX = ax; m.state.swayZ = az; } };
+      g.root.scale.setScalar(k); g.root.position.y = -bb.min.y * k;
+      root.add(g.root);
+      return { root, real: true, error: null, tick: (dt) => g.tick(dt), dispose: () => { root.removeFromParent(); g.dispose(); }, carries: false, present: (k) => { g.state.presented = k; }, move: (s) => { g.state.move = s; } };
     } catch (e) {
       console.warn('moon3d: the Moon Bati could not be built', e);
       return { root, real: false, error: String((e as Error)?.message ?? e), tick: () => {}, dispose: () => root.removeFromParent() };

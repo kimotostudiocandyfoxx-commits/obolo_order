@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { labStickerSet } from './labFlapPack';
 import { DEFAULT_IDS, SAMPLE_IDS, labPack } from './labPack';
-import { autoStickerId, bigPack, emotionOfId, filledSlots, isSlot, isStickerId, orderedSlots, packOfSet, packUrls, resolveSticker, usablePack, resolveFrame, stickerUrls, usable, type EmotionSlots } from './stickers';
+import { bigPack, emotionOfId, filledSlots, isSlot, isStickerId, orderedSlots, packOfSet, packUrls, resolveSticker, usablePack, resolveFrame, stickerUrls, usable, type EmotionSlots } from './stickers';
 
 const slots: EmotionSlots = { neutral: 'n.webp', happy: 'h.webp' };
 
@@ -81,12 +81,6 @@ describe('the default pack: three calm motion stickers (+ two optional samples),
     expect(jump.motion?.poster).toBe(23);
     expect(banzai.emotion).toBeUndefined();
     expect(banzai.still.url).toContain('poster');
-  });
-  it('the text-based auto choice: neutral / sad / angry / shy / thinking -> talk, happy / laugh -> happy-talk, surprised -> surprised-talk (the samples are never auto)', () => {
-    const pick = (e: Parameters<typeof autoStickerId>[1]) => autoStickerId(p, e);
-    expect(['neutral', 'sad', 'angry', 'shy', 'thinking'].map((e) => pick(e as never))).toEqual(['talk', 'talk', 'talk', 'talk', 'talk']);
-    expect([pick('happy'), pick('laugh')]).toEqual(['happy-talk', 'happy-talk']);
-    expect(pick('surprised')).toBe('surprised-talk');
   });
   it("a receiver whose pack lacks the sent id answers by the line's feeling; a friend with no pack gets the flat chibi (null); e03 has the 3 real, e07 the temporary 3", () => {
     expect(resolveSticker(p, 'mine-17', 'surprised')?.id).toBe('surprised-talk');

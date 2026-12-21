@@ -80,8 +80,6 @@ export function resolveSticker(p: StickerPack | null | undefined, id: string, hi
   }
   return slots[0];
 }
-/** the sticker id the mood rules pick for a feeling out of THIS pack (the text-based 自動 choice) */
-export const autoStickerId = (p: StickerPack | null | undefined, emotion: Expr): string => resolveSticker(p, emotion)?.id ?? 'neutral';
 export const packUrls = (p: StickerPack | null | undefined, withOpen = false): string[] => [...new Set(orderedSlots(p).flatMap((s) => [s.still.url, ...(withOpen ? [s.openMouth?.raw, s.openMouth?.head].filter((u): u is string => !!u) : [])]))];
 export const usablePack = (p: StickerPack | null | undefined): p is StickerPack => !!p && p.slots.length > 0;
 

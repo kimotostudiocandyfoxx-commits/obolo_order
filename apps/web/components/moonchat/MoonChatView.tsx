@@ -3,18 +3,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChatApi, ChatMessage } from '@/lib/core/chat/types';
 import { lightMode } from '@/lib/perf/lightMode';
-import { autoSlot, metaOf, renderPlan, type Mark, type RenderPlan } from '@/lib/moonchat/adapter';
+import { metaOf, renderPlan, type Mark, type RenderPlan } from '@/lib/moonchat/adapter';
 import { FRIEND_IDS } from '@/lib/moonchat/faceBoxes';
-import { autoStickerId, orderedSlots, packUrls, resolveSticker, usablePack, type StickerPack } from '@/lib/moonchat/stickers';
+import { orderedSlots, packUrls, resolveSticker, usablePack, type StickerPack } from '@/lib/moonchat/stickers';
 import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailability, type RecognizerCtor } from '@/lib/moonchat/speech';
 import { micAdvice, type MicFault } from '@/lib/mic/core';
 import { ME, NAMES, OPENING, PICS, buildChatWorld, replyTo, type ChatWorld } from '@/lib/moonchat/world';
-import { speakSeconds } from '@/lib/moonchat/mouth';
-import { CALM_LINE_S, LINE_GAP_S, charsPerLine, messageEnd, splitDisplayLines } from '@/lib/moonchat/reveal';
+import { DEFAULT_REVEAL, SPEED_DEFAULT, SPEED_PRESETS, REVEAL_STYLES, STYLE_INFO, lineSeconds, readSpeed, readStyle, saveSpeed, saveStyle, type RevealStyle } from '@/lib/moonchat/revealStyle';
+import { CALM_LINE_S, LINE_GAP_S, MESSAGE_GAP_S, charsPerLine, messageEnd, splitDisplayLines } from '@/lib/moonchat/reveal';
 import { groundLayout, type FigAlign, type Feet } from '@/lib/moonchat/layout';
 import { followsNewest, isScrollMove, type Pt } from '@/lib/moonchat/scrollGesture';
 import { OWN_MAX, atNewest, displayOrder, newestScrollTop, type Order } from '@/lib/moonchat/timeline';
-import { Composer, composerMetrics, type Layout, type StickerMode } from './Composer';
+import { parseMicStyle, MIC_STYLES, MIC_STYLE_JA, type MicStyle } from '@/lib/moonchat/micMode';
+import { Composer, composerMetrics, type Layout } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
 import { VoiceSheet } from './VoiceSheet';
@@ -62,10 +63,18 @@ export type MoonChatViewProps = {
   keyboard?: boolean;
   /** lab: 'fake' (a scripted recogniser, text in micScript), 'denied', 'unsupported'; omit = the browser's own */
   mic?: 'fake' | 'denied' | 'unsupported';
+  /** mic input style: hold | tap | both (default: the saved setting, else both) */
+  micStyle?: MicStyle;
+  /** extra round buttons left of the mic */
+  leftTools?: React.ReactNode;
   micScript?: string;
   /** the friend's first line carries this meta (marks etc.) */
   firstMeta?: Record<string, unknown>;
   effects?: 'normal' | 'reduced';
+  /** how the friend's text appears (?reveal=): undefined = the viewer's saved choice (the comparison page), else soft-fade */
+  revealStyle?: RevealStyle;
+  /** the reveal speed multiplier (?speed=0.7..2.5): undefined = the saved setting, else はやい (1.6) */
+  revealSpeed?: number;
   /** じぶんの見え方: after you send a line your own figure plays it for a moment, as the friend sees it. undefined = the saved setting (default on) */
   ownPreview?: boolean;
   /** which chibi is YOU in the preview (the lab: the one whose pack is myPack) */
@@ -113,6 +122,13 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [friendId, setFriendId] = useState(p.friendId);
   const [effects, setEffects] = useState<'normal' | 'reduced'>(() => { try { return p.effects ?? (localStorage.getItem('obolo.moonchat.effects') === 'reduced' ? 'reduced' : 'normal'); } catch { return p.effects ?? 'normal'; } });
   const setFx = (v: 'normal' | 'reduced') => { setEffects(v); try { localStorage.setItem('obolo.moonchat.effects', v); } catch { /* not saved */ } };
+  const [rvStyle, setRvStyleS] = useState<RevealStyle>(() => p.revealStyle ?? readStyle() ?? DEFAULT_REVEAL);
+  const [rvSpeed, setRvSpeedS] = useState<number>(() => p.revealSpeed ?? readSpeed() ?? SPEED_DEFAULT);
+  const setRvStyle = (v: RevealStyle) => { setRvStyleS(v); saveStyle(v); };
+  const setRvSpeed = (v: number) => { setRvSpeedS(v); saveSpeed(v); };
+  const rvRef = useRef({ style: rvStyle, speed: rvSpeed });
+  rvRef.current = { style: rvStyle, speed: rvSpeed };
+  const rvProp = useMemo(() => ({ style: rvStyle, speed: rvSpeed }), [rvStyle, rvSpeed]);
   const [ownOn, setOwnOnS] = useState<boolean>(() => p.ownPreview ?? LS('obolo.moonchat.ownpreview') !== '0');
   const setOwnOn = (v: boolean) => { setOwnOnS(v); LS('obolo.moonchat.ownpreview', v ? '1' : '0'); };
   const pvM = useRef<PreviewMachine | null>(null);
@@ -134,8 +150,8 @@ export function MoonChatView(p: MoonChatViewProps) {
   }, []);
   const toggleVoice = () => { const on = !voiceOn; setVoiceOn(on); saveVoiceOn(on); vq.current?.setEnabled(on); if (on) vq.current?.unlock(); };
   const setTune = (t: VoiceOverrides) => { setTuneS(t); saveTune(t); vq.current?.setOverrides(t); };
-  const [mode, setModeS] = useState<StickerMode>(() => { const v = LS('obolo.moonchat.sticker2'); return v === 'auto' || v === 'plain' ? v : 'manual'; });
-  const setMode = (m: StickerMode) => { setModeS(m); LS('obolo.moonchat.sticker2', m); setPick(null); };
+  const [micStyle, setMicStyleS] = useState<MicStyle>(() => p.micStyle ?? parseMicStyle(LS('obolo.moonchat.micmode')));
+  const setMicStyle = (v: MicStyle) => { setMicStyleS(v); LS('obolo.moonchat.micmode', v); };
   const light = useMemo(() => lightMode(), []);
   const reduced = useMemo(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, []);
   const calm = light || reduced || effects === 'reduced';
@@ -146,7 +162,6 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [cur, setCur] = useState<{ key: string; plan: RenderPlan } | null>(null);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [text, setText] = useState('');
-  const [pick, setPick] = useState<string | null>(null);
   const layout: Layout = p.composer ?? 'arc';
   const [kb, setKb] = useState(!!p.keyboard);
   const [sel, setSelS] = useState<string>(() => LS('obolo.moonchat.lastSticker') ?? 'neutral');
@@ -247,7 +262,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     const lines = splitDisplayLines(text, cplRef.current);
     const sender = m.senderId ?? friendId;
     const whole = renderPlan({ text, speaker: { id: sender }, meta: m.meta, chunkMax: cplRef.current });
-    const end = calmRef.current ? lines.length * (CALM_LINE_S + LINE_GAP_S) : messageEnd(lines);
+    const end = calmRef.current ? lines.length * (CALM_LINE_S + LINE_GAP_S) : messageEnd(lines, rvRef.current);
     setCur({ key: `${m.id}.${Date.now()}`, plan: { ...whole, seconds: instant ? Math.min(whole.seconds, 1) : Math.max(whole.seconds, end) } });
     const chunks: Chunk[] = lines.map((c, i) => ({ key: `${m.id}.${i}`, instant, plan: renderPlan({ text: c, speaker: { id: sender }, meta: { v: 1, mood: whole.mood, slot: whole.expr } }) }));
     return { ek: `${m.id}.t`, chunks };
@@ -269,14 +284,14 @@ export function MoonChatView(p: MoonChatViewProps) {
     const { ek, chunks } = addEntryText(m, false);
     const r = { ek, pending: chunks.slice(1), timer: null as number | null, curKey: null as string | null, taps: 0, done, step: () => step() };
     rv.current = r;
-    const dur = (c: Chunk) => (calmRef.current ? CALM_LINE_S : speakSeconds(c.plan.text));
+    const dur = (c: Chunk) => (calmRef.current ? CALM_LINE_S : lineSeconds([...c.plan.text].length, rvRef.current.style, rvRef.current.speed));
     const show = (c: Chunk, first: boolean) => {
       r.curKey = c.key;
       vq.current?.say(m.senderId ?? friendId, c.plan.text); // read aloud as the line starts to appear (never your own lines: play() is only for the friend's)
       if (first) setEntries((cl) => [...cl, { key: ek, side: 'them' as const, kind: 'text' as const, chunks: [c] }].slice(-80));
       else setEntries((cl) => cl.map((e) => (e.key === ek ? { ...e, chunks: [...e.chunks, c] } : e)));
       // the next line (or the end of the message) waits for THIS line to finish appearing, plus a short natural gap
-      r.timer = window.setTimeout(step, (dur(c) + (r.pending.length ? LINE_GAP_S : 0.45)) * 1000);
+      r.timer = window.setTimeout(step, (dur(c) + (r.pending.length ? LINE_GAP_S : MESSAGE_GAP_S)) * 1000);
       timers.current.push(r.timer);
     };
     function step() {
@@ -436,7 +451,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     const m = getPv();
     if (m.busy || busy.current || phaseRef.current === 'approach' || phaseRef.current === 'cutover') return;
     const st = resolveSticker(p.myPack, slot);
-    const kind = mode === 'plain' || !st ? 'none' : st.kind === 'motion' && st.motion ? 'motion' : 'still';
+    const kind = !st ? 'none' : st.kind === 'motion' && st.motion ? 'motion' : 'still';
     const pl = planPreview({ enabled: ownOn, sticker: kind, stickerMs: st?.motion?.durationMs, speakMs: line.seconds * 1000, calm });
     if (!pl) return;
     const cut = splitDisplayLines(t, cplRef.current);
@@ -501,19 +516,15 @@ export function MoonChatView(p: MoonChatViewProps) {
   };
   const retry = (l: Entry) => { if (l.kind === 'text' && l.text) void deliver({ text: l.text, slot: l.slot ?? 'neutral', marks: l.marks }, l.key); else if (l.src) void deliver({ img: l.src }, l.key); };
 
-  /** what a finished message carries: by the sticker setting */
+  /** what a finished message carries: the sticker you chose (the one on the arc when you started, plus the slides while talking as marks) */
   const stickerFor = (t: string, base: string, marks: Mark[]): { slot: string; marks: Mark[] } => {
     const n = [...t].length;
-    if (mode === 'plain') return { slot: orderedSlots(p.myPack)[0]?.id ?? 'neutral', marks: [] };
-    if (mode === 'auto') return { slot: pick ?? autoStickerId(p.myPack, autoSlot(t)), marks: [] };
     return { slot: base, marks: marks.filter((k) => k.at > 0 && k.at < n) };
   };
 
   // the keyboard
-  const textNow = text.trim();
   const kbCur = kbBase ?? selOk;
   const onStripPick = (id: string) => {
-    if (mode === 'auto') { setPick(pick === id ? null : id); return; }
     const caret = inputRef.current?.selectionStart ?? text.length;
     const idx = [...text.slice(0, caret)].length;
     if (!text.trim() || idx === 0) { setKbBase(id); setTextMarks([]); }
@@ -521,7 +532,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     setSel(id);
   };
   const segments = useMemo(() => {
-    if (mode !== 'manual' || !textMarks.length) return [] as { text: string; slot: string }[];
+    if (!textMarks.length) return [] as { text: string; slot: string }[];
     const cs = [...text];
     const cuts = textMarks.filter((k) => k.at > 0 && k.at < cs.length);
     const out: { text: string; slot: string }[] = [];
@@ -530,7 +541,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     for (const k of cuts) { out.push({ text: cs.slice(from, k.at).join(''), slot }); from = k.at; slot = k.slot; }
     out.push({ text: cs.slice(from).join(''), slot });
     return out;
-  }, [mode, textMarks, text, kbCur]);
+  }, [textMarks, text, kbCur]);
   const submit = () => {
     const t = text.trim();
     if (!t) return;
@@ -538,7 +549,6 @@ export function MoonChatView(p: MoonChatViewProps) {
     setText('');
     setTextMarks([]);
     setKbBase(null);
-    if (mode === 'auto') setPick(null);
     void deliver({ text: t, ...st });
   };
 
@@ -572,7 +582,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   };
   const onSel = (id: string, from: 'arc' | 'slide' | 'strip') => {
     setSel(id);
-    if (from === 'slide' && talking) {
+    if ((from === 'slide' || from === 'arc') && talking) {
       const lr = liveRef.current;
       const at = [...lr.text].length;
       if (at === 0) lr.base = id;
@@ -596,7 +606,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   }, [p.onClose]);
 
   // ---- layout: the figure stands on the floor line, the timeline of lines is in the upper part of the screen
-  const bottomUi = composerMetrics(layout, size.w, size.h, kb, mode, segments.length > 0).bottom;
+  const bottomUi = composerMetrics(layout, size.w, size.h, kb, false, segments.length > 0).bottom;
   const art = useArtBox(resolveSticker(p.stickers, 'neutral')?.still.url ?? `/lab/chibi2d/${friendId}.webp`);
   const feetFrac = art.feet;
   const G = groundLayout({ w: size.w, h: size.h, bottomUi, feet: p.feet, align: p.align ? { a: p.align, art } : null });
@@ -678,7 +688,7 @@ export function MoonChatView(p: MoonChatViewProps) {
               {e.status === 'failed' && <button data-retry onClick={() => retry(e)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flex: 'none', background: 'none', border: 'none', cursor: 'pointer', color: CREAM, fontFamily: FONT, padding: 0, minHeight: 44 }}><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#e8573d" stroke={NIGHT} strokeWidth="2" /><path d="M13 6 L13 15" stroke="#fff" strokeWidth="3" strokeLinecap="round" /><circle cx="13" cy="19.5" r="1.8" fill="#fff" /></svg><span style={{ fontSize: 13, WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>もういちど</span></button>}
               {e.kind === 'cards' && e.cards ? <WorkCardView items={e.cards} side={mineE ? 'me' : 'them'} base={compact ? 15 : 18} onOpen={cardPv.open} /> : e.kind === 'image' && e.src ? <FloatPic src={e.src} h={compact ? 100 : 140} tilt={mineE ? 1.5 : -1.5} /> : (
                 <div style={{ minWidth: 0, opacity: e.status === 'sending' ? 0.7 : 1 }}>
-                  {e.chunks.map((c) => <div key={c.key}><TypeLine plan={c.plan} base={(c.plan.text.length > 22 && !mineE ? base * 0.9 : b)} calm={calm || mineE} atOnce={calm} instant={e.instant || c.instant} tone={mineE ? 'me' : 'them'} /></div>)}
+                  {e.chunks.map((c) => <div key={c.key}><TypeLine plan={c.plan} base={(c.plan.text.length > 22 && !mineE ? base * 0.9 : b)} calm={calm || mineE} atOnce={calm} rv={rvProp} instant={e.instant || c.instant} tone={mineE ? 'me' : 'them'} /></div>)}
                 </div>
               )}
               {e.undo && <button data-undo onClick={() => void retract(e)} style={{ flex: 'none', minHeight: 44, padding: '0 14px', borderRadius: 999, border: `2px solid ${CREAM}`, background: '#1d1633ee', color: CREAM, fontFamily: FONT, fontSize: 14, cursor: 'pointer' }}>なおす</button>}
@@ -716,10 +726,8 @@ export function MoonChatView(p: MoonChatViewProps) {
         w={size.w}
         h={size.h}
         pack={p.myPack ?? null}
-        sel={mode === 'plain' ? orderedSlots(p.myPack)[0]?.id ?? 'neutral' : selOk}
+        sel={selOk}
         setSel={onSel}
-        mode={mode}
-        setMode={setMode}
         kb={kb}
         setKb={setKb}
         text={text}
@@ -727,12 +735,15 @@ export function MoonChatView(p: MoonChatViewProps) {
         inputRef={inputRef}
         onSendText={submit}
         onStripPick={onStripPick}
-        strip={{ chosen: mode === 'auto' ? pick : mode === 'manual' ? (textMarks.length ? textMarks[textMarks.length - 1].slot : kbCur) : null, auto: mode === 'auto' && textNow ? autoStickerId(p.myPack, autoSlot(text)) : null }}
+        strip={{ chosen: textMarks.length ? textMarks[textMarks.length - 1].slot : kbCur }}
         segments={segments}
         talking={talking}
         cancelling={false}
         onTalkStart={onTalkStart}
         onTalkEnd={onTalkEnd}
+        micStyle={micStyle}
+        liveText={liveText}
+        leftTools={p.leftTools}
         micBlocked={micBlocked}
         onBlocked={() => { if (micBlocked) showNotice(micDead ? 'denied' : 'unsupported'); else { setHint(true); later(() => setHint(false), 3500); } }}
         hint={hint}
@@ -752,9 +763,14 @@ export function MoonChatView(p: MoonChatViewProps) {
           {FRIEND_IDS.map((id) => (
             <button key={id} data-pick={id} aria-label={NAMES[id]} onClick={() => setFriendId(id)} style={{ width: 28, height: 28, borderRadius: '50%', border: `2px solid ${id === friendId ? CREAM : 'transparent'}`, padding: 0, background: `#f3e4c2 url(/lab/chibi2d/${id}-t.webp) 50% 3%/210% auto no-repeat`, cursor: 'pointer' }} />
           ))}
+          <button data-mic-style={micStyle} onClick={() => setMicStyle(MIC_STYLES[(MIC_STYLES.indexOf(micStyle) + 1) % MIC_STYLES.length])} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>マイク：{MIC_STYLE_JA[micStyle]}</button>
           <button data-voice-toggle={voiceOn ? 'on' : 'off'} onClick={toggleVoice} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: voiceOn ? CREAM : 'transparent', color: voiceOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{voiceOn ? 'こえ：あり' : 'こえ：なし'}</button>
           {p.voiceLab && <button data-voice-sheet-open onClick={() => setVoiceSheet((v) => !v)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>こえの設定</button>}
           <button data-own-toggle={ownOn ? 'on' : 'off'} onClick={() => setOwnOn(!ownOn)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: ownOn ? CREAM : 'transparent', color: ownOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{ownOn ? 'じぶんの見え方：する' : 'じぶんの見え方：しない'}</button>
+          <button data-reveal-style={rvStyle} onClick={() => setRvStyle(REVEAL_STYLES[(REVEAL_STYLES.indexOf(rvStyle) + 1) % REVEAL_STYLES.length])} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{`もじの でかた：${STYLE_INFO[rvStyle].label}`}</button>
+          {SPEED_PRESETS.filter((x) => x.id !== 'faster').map((x) => (
+            <button key={x.id} data-reveal-speed={x.id} onClick={() => setRvSpeed(x.speed)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: Math.abs(rvSpeed - x.speed) < 0.05 ? CREAM : 'transparent', color: Math.abs(rvSpeed - x.speed) < 0.05 ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{x.id === 'normal' ? 'もじの はやさ：ふつう' : 'はやい'}</button>
+          ))}
           {(['normal', 'reduced'] as const).map((v) => (
             <button key={v} data-effects={v} onClick={() => setFx(v)} style={{ padding: '3px 8px', borderRadius: 999, border: `2px solid ${CREAM}`, background: effects === v ? CREAM : 'transparent', color: effects === v ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer' }}>{v === 'normal' ? 'エフェクト：ふつう' : 'ひかえめ'}</button>
           ))}

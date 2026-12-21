@@ -6,6 +6,7 @@ import { moodOf, type ChatMood } from '@/lib/talk/chatFx';
 import { mouthAt, track, type LipTrack, type Viseme } from '@/lib/rig/lipsync';
 import { CANNED, DUMMY_PICS, ME, type BluenaItem } from '@/lib/moon/moonMock';
 import { CREAM, Dabs, FONT, Figure, INK, Mark, type MarkKind } from './art';
+import { batiLook, batiTint, type BatiLook } from '@/lib/bati/looks';
 
 /** the mood of a line -> the flat mark by the head (no emoji, no glow) */
 export const MARK_OF: Partial<Record<ChatMood, MarkKind>> = { joy: 'sparkle', praise: 'sparkle', celebrate: 'sparkle', magic: 'sparkle', moved: 'heart', surprise: 'lines', shock: 'lines', angry: 'anger', awkward: 'sweat', fail: 'sweat' };
@@ -17,7 +18,7 @@ const openness = (p: { a: Viseme; b: Viseme; k: number; amp: number }) => (OPEN[
  * TODO(mouth): a flat open/closed mouth overlay for the per-user chibi (placed from the head's front view; MOON-UI.md §3.1 gap) and the
  * expression-from-words rule set for ordinary users. Today: nod + a flat mark chosen by lib/talk/chatFx moodOf, driven by lib/rig/lipsync.
  */
-function Speaker({ bati, userId, line, h }: { bati: boolean; userId: string; line: { id: string; text: string } | null; h: number }) {
+function Speaker({ bati, look, userId, line, h }: { bati: boolean; look: BatiLook; userId: string; line: { id: string; text: string } | null; h: number }) {
   const [open, setOpen] = useState(0);
   const [mark, setMark] = useState<MarkKind | null>(null);
   const trk = useRef<LipTrack | null>(null);
@@ -45,7 +46,7 @@ function Speaker({ bati, userId, line, h }: { bati: boolean; userId: string; lin
       <div style={{ transform: `translateY(${nod}px)`, transition: 'transform 90ms', position: 'relative' }}>
         {bati ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={open > 0.35 ? '/talk/bati/stand-talk.webp' : '/talk/bati/stand.webp'} alt="" draggable={false} style={{ height: h, display: 'block' }} />
+          <img data-bati-look src={open > 0.35 && look.imageAlt ? look.imageAlt : look.image} alt="" draggable={false} style={{ height: h, maxWidth: '100%', objectFit: 'contain', display: 'block' }} />
         ) : (
           <Figure userId={userId} h={h} />
         )}
@@ -77,8 +78,8 @@ const Bubble = ({ m, mine, onTap }: { m: ChatMessage; mine: boolean; onTap: () =
  * Opens where it ended: the first unread message, else the last. Text and 2D images; sending works against the mock (local state).
  * `bluenaPick` is the hook the Bluena button uses to put one of the user's own items into this conversation.
  */
-export function ChatThread({ api, friendApi, thread, bati, compact, onBack, onChanged, bluenaPick }: {
-  api: ChatApi; friendApi: (id: string) => ChatApi; thread: Thread; bati: boolean; compact: boolean; onBack: () => void; onChanged: () => void;
+export function ChatThread({ api, friendApi, thread, bati, planetId = 'moon', compact, onBack, onChanged, bluenaPick }: {
+  api: ChatApi; friendApi: (id: string) => ChatApi; thread: Thread; bati: boolean; /** the planet Bati was tapped on: its look (lib/bati/looks.ts) */ planetId?: string; compact: boolean; onBack: () => void; onChanged: () => void;
   bluenaPick: { current: ((it: BluenaItem) => void) | null };
 }) {
   const [msgs, setMsgs] = useState<ChatMessage[]>([]);
@@ -90,7 +91,8 @@ export function ChatThread({ api, friendApi, thread, bati, compact, onBack, onCh
   const etag = useRef<string | null>(null);
   const first = useRef(true);
   const other = thread.members.find((m) => m.userId !== ME);
-  const name = bati ? 'バティ' : (thread.type === 'group' ? thread.name : other?.displayName) ?? '';
+  const look = batiLook(planetId);
+  const name = bati ? look.name : (thread.type === 'group' ? thread.name : other?.displayName) ?? '';
   const speakerId = other?.userId ?? '';
 
   const merge = useCallback((items: ChatMessage[]) => {
@@ -171,7 +173,7 @@ export function ChatThread({ api, friendApi, thread, bati, compact, onBack, onCh
 
   const figH = compact ? 150 : 520;
   return (
-    <div data-chat={thread.id} data-type={thread.type} onClick={(e) => e.stopPropagation()} style={{ position: 'absolute', inset: 0, zIndex: 50, display: 'flex', flexDirection: compact ? 'column' : 'row', background: 'linear-gradient(#cfe0f5, #e8dcc2)', fontFamily: FONT, color: INK }}>
+    <div data-chat={thread.id} data-type={thread.type} data-planet={bati ? planetId : undefined} onClick={(e) => e.stopPropagation()} style={{ position: 'absolute', inset: 0, zIndex: 50, display: 'flex', flexDirection: compact ? 'column' : 'row', background: bati ? `linear-gradient(${batiTint(look)}, #e8dcc2)` : 'linear-gradient(#cfe0f5, #e8dcc2)', fontFamily: FONT, color: INK }}>
       <div style={{ position: 'relative', flex: compact ? 'none' : '0 0 38%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: compact ? '8px 0 0' : '0 0 40px' }}>
         <button aria-label="もどる" data-chat-back onClick={onBack} style={{ position: 'absolute', left: 12, top: 12, width: 44, height: 44, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', zIndex: 2 }}>
           <svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -180,7 +182,7 @@ export function ChatThread({ api, friendApi, thread, bati, compact, onBack, onCh
         {thread.type === 'group' ? (
           <div style={{ display: 'flex', gap: compact ? 4 : 10, alignItems: 'flex-end', marginTop: 40 }}>{thread.members.filter((m) => m.userId !== ME).slice(0, 3).map((m) => <Figure key={m.userId} userId={m.userId} h={compact ? 96 : 300} />)}</div>
         ) : (
-          <Speaker bati={bati} userId={speakerId} line={line} h={figH} />
+          <Speaker bati={bati} look={look} userId={speakerId} line={line} h={figH} />
         )}
       </div>
       <div style={{ flex: 1, minHeight: 0, minWidth: 0, display: 'flex', flexDirection: 'column', background: CREAM, borderLeft: compact ? 'none' : `3px solid ${INK}22`, borderTop: compact ? `3px solid ${INK}22` : 'none' }}>

@@ -9,6 +9,7 @@ import { BluenaIcon } from '@/components/moonchat/BluenaButton';
 import { VoiceSheet } from '@/components/moonchat/VoiceSheet';
 import { BATI_VOICE_ID, browserVoiceQueue, cleanForSpeech, readTune, readVoiceOn, saveTune, saveVoiceOn, type VoiceOverrides, type VoiceQueue } from '@/lib/moonchat/voice';
 import { Composer } from '@/components/moonchat/Composer';
+import { parseMicStyle } from '@/lib/moonchat/micMode';
 import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailability, type RecognizerCtor } from '@/lib/moonchat/speech';
 import { BluenaSheet } from '@/components/moonchat/BluenaSheet';
 import { CardPreview, Round, WorkCardView, cardTitle, useCardPreview } from '@/components/moonchat/WorkCardView';
@@ -436,7 +437,7 @@ export default function BatiTalk() {
         </div>
         {/* stage */}
         <div data-stage style={{ position: 'absolute', left: 0, right: 0, top: TOP_H, height: stageH }}>{stage}</div>
-        <Composer layout="arc" w={W} h={innerH} pack={null} sel="neutral" setSel={() => {}} mode="plain" setMode={() => {}} kb={typing} setKb={(v) => { setTyping(v); if (!v) { setFocused(false); setFakeKb(0); } }} text={text} setText={setText} inputRef={inputRef} onSendText={submit} onStripPick={() => {}} strip={{ chosen: null, auto: null }} segments={[]} talking={talking} cancelling={false} onTalkStart={onTalkStart} onTalkEnd={onTalkEnd} micBlocked={micBlocked} onBlocked={() => { setHint(true); later(() => setHint(false), 3500); }} hint={hint} calm={false} onPicToggle={() => {}} onBluena={() => setSheet(true)} hidePic />
+        <Composer layout="arc" w={W} h={innerH} pack={null} sel="neutral" setSel={() => {}} noStickers kb={typing} setKb={(v) => { setTyping(v); if (!v) { setFocused(false); setFakeKb(0); } }} text={text} setText={setText} inputRef={inputRef} onSendText={submit} onStripPick={() => {}} strip={{ chosen: null }} segments={[]} talking={talking} cancelling={false} onTalkStart={onTalkStart} onTalkEnd={onTalkEnd} micStyle={parseMicStyle(q.get('micmode') ?? (() => { try { return localStorage.getItem('obolo.moonchat.micmode'); } catch { return null; } })())} liveText={liveText} micBlocked={micBlocked} onBlocked={() => { setHint(true); later(() => setHint(false), 3500); }} hint={hint} calm={false} onPicToggle={() => {}} onBluena={() => setSheet(true)} hidePic />
         {voiceSheet && <VoiceSheet ids={[BATI_VOICE_ID]} names={{ [BATI_VOICE_ID]: 'バティ' }} queue={vq.current} tune={tune} onTune={onTune} onClose={() => setVoiceSheet(false)} initial={BATI_VOICE_ID} />}
         <BluenaSheet open={sheet} w={W} onSend={sendCards} onClose={() => setSheet(false)} initialSel={show === 'sel' ? ['a2', 's0', 'a5'] : undefined} />
         {stub && (
