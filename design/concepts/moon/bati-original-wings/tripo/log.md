@@ -1,1 +1,2 @@
 - 2026-12-21T02:08 [DRY] dry run: wrote bati-dry.glb through the save path, no call made
+- 2026-12-21T02:11 bati: ok 907972 bytes, cost $0.3 = ¥46.5 pics=bati_w1g taskUUID=07c4cae6-17b7-4548-8f2a-8929555b0ce3
