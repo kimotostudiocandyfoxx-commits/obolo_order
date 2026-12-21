@@ -5,7 +5,7 @@ import { spokenText } from './talkLab';
 import { readWorkCard, toggleSelect, workCardMeta, WORKCARD_MAX } from '../moonchat/workCard';
 
 describe('layout + keyboard', () => {
-  it('parses layouts', () => { expect(parseLayout('3')).toBe(3); expect(parseLayout('9')).toBe(1); expect(parseLayout(null)).toBe(1); });
+  it('parses layouts', () => { expect(parseLayout('3')).toBe(3); expect(parseLayout('9')).toBe(5); expect(parseLayout(null)).toBe(5); expect(parseLayout('1')).toBe(1); });
   it('docked keyboard shrinks the viewport', () => { expect(keyboardReserve({ innerH: 1180, vv: { height: 780, offsetTop: 0 }, focused: true })).toBe(400); });
   it('ignores browser bars', () => { expect(keyboardReserve({ innerH: 844, vv: { height: 800, offsetTop: 0 }, focused: false })).toBe(0); });
   it('floating keyboard: focused with no shrink assumes a share', () => { expect(keyboardReserve({ innerH: 820, vv: { height: 820, offsetTop: 0 }, focused: true })).toBe(344); });
