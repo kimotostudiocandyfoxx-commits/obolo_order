@@ -66,3 +66,44 @@ export function tailPathTo(from: Tip, tip: Tip, base: number): string {
   const m = { x: (from.x + tip.x) / 2, y: (from.y + tip.y) / 2 };
   return `M${f1(a.x)} ${f1(a.y)}Q${f1(m.x + px * base * 0.1)} ${f1(m.y + py * base * 0.1)} ${f1(tip.x)} ${f1(tip.y)}Q${f1(m.x - px * base * 0.2)} ${f1(m.y - py * base * 0.2)} ${f1(b.x)} ${f1(b.y)}Z`;
 }
+
+/**
+ * Fit a bubble to its text (owner 12/21: the text must never touch or cross the painted edge). The bubble is a superellipse (exponent p) with a little
+ * wobble, so a text RECTANGLE needs a shape about 2^(1/p) = 1.24 x larger than the rectangle plus padding (its corners are the tight spot), plus the wobble.
+ * `pad` = the clear space between the text rectangle and the edge along the axes (iPad >= 28-30, phone >= 20-22).
+ */
+export const BLOB_P = 3.2;
+export const BLOB_ROUGH = 0.035;
+export const BLOB_PATH_PAD = 4;
+export function fitBlob(textW: number, textH: number, o: { pad: number; p?: number; rough?: number; path?: number; minW?: number; minH?: number }): { w: number; h: number } {
+  const p = o.p ?? BLOB_P, rough = o.rough ?? BLOB_ROUGH, path = o.path ?? BLOB_PATH_PAD;
+  const k = 2 ** (1 / p) / (1 - rough);
+  const rx = (textW / 2 + o.pad) * k, ry = (textH / 2 + o.pad) * k;
+  return { w: Math.max(o.minW ?? 0, Math.ceil(2 * (rx + path))), h: Math.max(o.minH ?? 0, Math.ceil(2 * (ry + path))) };
+}
+/** the widest text rectangle that fits a bubble of at most `maxW` (the inverse of fitBlob's width) */
+export function textMaxWidth(maxW: number, o: { pad: number; p?: number; rough?: number; path?: number }): number {
+  const p = o.p ?? BLOB_P, rough = o.rough ?? BLOB_ROUGH, path = o.path ?? BLOB_PATH_PAD;
+  const k = 2 ** (1 / p) / (1 - rough);
+  return Math.max(40, Math.floor(2 * ((maxW / 2 - path) / k - o.pad)));
+}
+/** does a text rectangle (centred) lie inside a w x h blob with its wobble? */
+export function textFits(textW: number, textH: number, w: number, h: number, o: { p?: number; rough?: number; path?: number } = {}): boolean {
+  const p = o.p ?? BLOB_P, rough = o.rough ?? BLOB_ROUGH, path = o.path ?? BLOB_PATH_PAD;
+  const rx = (w / 2 - path) * (1 - rough), ry = (h / 2 - path) * (1 - rough);
+  return (textW / 2 / rx) ** p + (textH / 2 / ry) ** p <= 1;
+}
+/** for a BIG bubble that holds a text area: the inset (px, all sides) the area needs so its corners stay inside the shape (wobble included) */
+export function cornerInset(w: number, h: number, o: { p?: number; rough?: number; path?: number; min?: number } = {}): number {
+  const p = o.p ?? BLOB_P, rough = o.rough ?? BLOB_ROUGH, path = o.path ?? BLOB_PATH_PAD;
+  const rx = (w / 2 - path) * (1 - rough), ry = (h / 2 - path) * (1 - rough);
+  let lo = 0, hi = Math.min(rx, ry);
+  for (let i = 0; i < 30; i++) { const t = (lo + hi) / 2; if (((rx - t) / rx) ** p + ((ry - t) / ry) ** p <= 1) hi = t; else lo = t; }
+  // measured from the bubble's bounding box (the outline sits `path` + wobble inside it)
+  return Math.max(o.min ?? 0, Math.ceil(hi + Math.max(w / 2 - rx, h / 2 - ry)));
+}
+
+/** the tallest text block that fits a bubble of at most `maxH` (inverse of fitBlob's height) */
+export function textMaxHeight(maxH: number, o: { pad: number; p?: number; rough?: number; path?: number }): number {
+  return textMaxWidth(maxH, o);
+}

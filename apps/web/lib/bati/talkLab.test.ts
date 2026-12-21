@@ -77,3 +77,58 @@ describe('Bati voice', () => {
     expect(spokenText({ kind: 'bati', text: '   ' }, cleanForSpeech)).toBeNull();
   });
 });
+
+import { fitGeometry, insideBase, INSIDE_TEXT_SCALE, parseFit } from './talkLab';
+describe('layout 5 fit and text size', () => {
+  const o = { w: 1180, stageH: 640, compH: 124, landscape: true, railW: 72, stripH: 64, figW: 380, figH: 300 };
+  it('parses the fit', () => { expect(parseFit('overlap')).toBe('overlap'); expect(parseFit('inside')).toBe('inside'); expect(parseFit(null)).toBe('inside'); });
+  it('both bubbles reach the bottom edge (into the composer band)', () => {
+    for (const f of ['overlap', 'inside'] as const) for (const l of [true, false]) {
+      const g = fitGeometry(f, { ...o, landscape: l });
+      expect(g.bubble.bottom).toBeLessThan(0);
+      expect(g.pad.bottom).toBeGreaterThan(0);
+    }
+  });
+  it('overlap: Bati is drawn over the bubble edge; inside: the text starts right of Bati', () => {
+    const a = fitGeometry('overlap', o), b = fitGeometry('inside', o);
+    expect(a.bubble.left).toBeLessThan(a.bati.left + o.figW);
+    expect(a.bubble.left).toBeGreaterThan(a.bati.left);
+    expect(b.bubble.left + b.pad.left).toBeGreaterThanOrEqual(b.bati.left + o.figW);
+  });
+  it('portrait: the text keeps clear of Bati\'s head', () => {
+    const g = fitGeometry('inside', { ...o, landscape: false });
+    expect(g.pad.bottom).toBeGreaterThan(o.compH + o.figH * 0.6);
+  });
+  it('text is about 0.86 x and never tiny', () => {
+    expect(INSIDE_TEXT_SCALE).toBeCloseTo(0.86);
+    expect(insideBase(1180, false)).toBeCloseTo(textBase(1180, false) * 0.86, 0);
+    expect(insideBase(390, true)).toBeGreaterThanOrEqual(17);
+  });
+});
+
+import { cornerInset, fitBlob, textFits, textMaxWidth } from '../moonchat/bubble';
+describe('bubble fits its text', () => {
+  // [text width, text height] samples: short, long one line, the 3-line friend example (iPad / phone sizes)
+  const samples: [number, number][] = [[120, 42], [520, 44], [330, 130], [240, 120], [280, 150]];
+  it('text never touches the edge: clear padding along the axes and corners inside the wobbly shape', () => {
+    for (const pad of [20, 22, 28, 30]) for (const [tw, th] of samples) {
+      const { w, h } = fitBlob(tw, th, { pad });
+      expect(textFits(tw + 2 * pad, th + 2 * pad, w, h)).toBe(true);
+      expect(w).toBeGreaterThanOrEqual(tw + 2 * pad); expect(h).toBeGreaterThanOrEqual(th + 2 * pad);
+    }
+  });
+  it('minimum size and the width cap', () => {
+    expect(fitBlob(10, 10, { pad: 20, minW: 140, minH: 84 })).toEqual({ w: 140, h: 84 });
+    const cap = 700, tw = textMaxWidth(cap, { pad: 30 });
+    expect(fitBlob(tw, 60, { pad: 30 }).w).toBeLessThanOrEqual(cap);
+  });
+  it('a big bubble has a corner inset that keeps a text area inside', () => {
+    const w = 900, h = 640, t = cornerInset(w, h);
+    expect(t).toBeGreaterThan(20);
+    expect(textFits(w - 2 * t, h - 2 * t, w, h)).toBe(true);
+  });
+  it('layout 5 text areas respect the corner inset', () => {
+    const g = fitGeometry('inside', { w: 1180, stageH: 640, compH: 124, landscape: true, railW: 72, stripH: 64, figW: 380, figH: 300 });
+    expect(g.pad.top).toBeGreaterThanOrEqual(24); expect(g.pad.right).toBeGreaterThanOrEqual(26);
+  });
+});

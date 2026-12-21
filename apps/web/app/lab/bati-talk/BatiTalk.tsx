@@ -18,7 +18,7 @@ import { BluenaSheet } from '@/components/moonchat/BluenaSheet';
 import { CardPreview, Round, WorkCardView, cardTitle, useCardPreview } from '@/components/moonchat/WorkCardView';
 import type { CardItem } from '@/lib/moonchat/workCard';
 import {
-  BATI_LOOK, CARD_REPLY, LAYOUTS, LAYOUT_JA, SCRIPT, TOP_H, blobPath, cannedReply, cloudPath, composerHeight, spokenText, figureHeight, keyboardReserve, parseLayout, tailPath, textBase,
+  BATI_LOOK, CARD_REPLY, LAYOUTS, LAYOUT_JA, SCRIPT, TOP_H, blobPath, cannedReply, cloudPath, composerHeight, spokenText, figureHeight, keyboardReserve, parseLayout, tailPath, textBase, fitGeometry, insideBase, INSIDE_LINE_HEIGHT, parseFit,
   type TalkLayout,
 } from '@/lib/bati/talkLab';
 
@@ -148,10 +148,10 @@ function Inside({ items, base, onDecide, preview, onRetract, wipe }: { items: It
           const mine = it.kind === 'me' || it.kind === 'cards';
           return (
             <div key={it.id} data-row={it.kind} style={it.kind === 'cards' ? { alignSelf: 'flex-end', maxWidth: '92%' } : small(mine)}>
-              {it.kind === 'me' ? <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{it.undo && <Undo onClick={() => onRetract(it.id)} />}{it.text ? <Line text={it.text} base={base * 0.82} tone="me" instant /> : <span data-live style={{ fontSize: base * 0.8, color: CREAM, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</span>}</div>
-                : it.kind === 'bati' ? <Line text={it.text} base={base * 0.9} instant={it.instant} />
-                : it.kind === 'price' ? <PriceCard it={it} base={base * 0.9} onDecide={onDecide} />
-                : it.kind === 'result' ? <ResultCard it={it} base={base * 0.9} onOpen={preview} />
+              {it.kind === 'me' ? <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{it.undo && <Undo onClick={() => onRetract(it.id)} />}{it.text ? <Line text={it.text} base={base * 0.94} tone="me" instant /> : <span data-live style={{ fontSize: base * 0.8, color: CREAM, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</span>}</div>
+                : it.kind === 'bati' ? <Line text={it.text} base={base} instant={it.instant} />
+                : it.kind === 'price' ? <PriceCard it={it} base={base} onDecide={onDecide} />
+                : it.kind === 'result' ? <ResultCard it={it} base={base} onOpen={preview} />
                 : <WorkCardView items={it.cards} side="me" base={base * 0.75} onOpen={preview} />}
             </div>
           );
@@ -368,6 +368,7 @@ export default function BatiTalk() {
   const stageH = Math.max(120, innerH - TOP_H - compH);
   const figH = figureHeight(layout, stageH, W, kb);
   const figW = Math.round(figH * BATI_LOOK.ratio);
+  const fit = parseFit(q.get('bubblefit'));
   const landscape = W > vp.h * 1.1 && W >= 700; // by the whole screen, not the part the keyboard leaves
   const portraitSky = innerH > W;
   const sky = skyBackground(parseSky(q.get('sky')), portraitSky);
@@ -389,34 +390,26 @@ export default function BatiTalk() {
 
   let stage: ReactNode = null;
   if (layout === 5) {
-    const railW = 72, strip = !landscape;
-    const inside = (
-      <div data-inside style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-        <Inside items={shown} base={base} onDecide={decide} preview={prev.open} onRetract={retract} wipe={rail.wipe} />
-      </div>
-    );
+    const railW = 72, stripH = 64;
+    const g = fitGeometry(fit, { w: W, stageH, compH, landscape, railW, stripH, figW, figH });
+    const ib = insideBase(W, kb);
     const bubble = (
-      <Shape kind="blob" fill={BUBBLE} seed={7} tip={mouth} watch={() => figRef.current} style={{ flex: 1, minHeight: 0, minWidth: 0, display: 'flex', flexDirection: 'column', margin: strip ? '2px 12px 14px' : '6px 14px 10px 0' }} innerStyle={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', padding: `${base * 0.55}px ${base * 0.7}px` }}>
-        {inside}
+      <Shape kind={fit === 'inside' ? 'cloud' : 'blob'} fill={BUBBLE} seed={7} tip={fit === 'overlap' ? mouth : undefined} watch={() => figRef.current}
+        style={{ position: 'absolute', left: g.bubble.left, top: g.bubble.top, right: g.bubble.right, bottom: g.bubble.bottom, display: 'flex', flexDirection: 'column' }}
+        innerStyle={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', padding: `${g.pad.top}px ${g.pad.right}px ${g.pad.bottom}px ${g.pad.left}px` }}>
+        <div data-inside style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <Inside items={shown} base={ib} onDecide={decide} preview={prev.open} onRetract={retract} wipe={rail.wipe} />
+        </div>
       </Shape>
     );
     const floor = <div style={{ position: 'absolute', bottom: 4, left: '50%', transform: 'translateX(-50%)', width: figW * 1.1, height: 12, borderRadius: '50%', background: '#0b0a24', opacity: 0.5 }} />;
-    const batiBox = (
-      <div data-bati-box style={{ flex: 'none', position: 'relative', width: landscape ? figW + 36 : undefined, height: strip ? figH + 14 : undefined, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', zIndex: 2, paddingBottom: 6, paddingLeft: strip ? 14 : 0 }}>
-        {floor}{fig(figH)}
-      </div>
-    );
-    stage = strip ? (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-        <ThreadRail groups={groups} current={rail.current} onSelect={switchTo} onNew={newThread} onDrawer={() => dispatch({ t: 'drawer', open: true })} orientation="h" size={48} style={{ flex: 'none', height: 64, padding: '0 8px' }} />
+    stage = (
+      <div data-fit={fit} style={{ position: 'relative', height: '100%' }}>
         {bubble}
-        <div style={{ flex: 'none', display: 'flex', justifyContent: 'flex-start' }}>{batiBox}</div>
-      </div>
-    ) : (
-      <div style={{ display: 'flex', height: '100%' }}>
-        <ThreadRail groups={groups} current={rail.current} onSelect={switchTo} onNew={newThread} onDrawer={() => dispatch({ t: 'drawer', open: true })} orientation="v" size={52} style={{ flex: 'none', width: railW, padding: '4px 0' }} />
-        {batiBox}
-        {bubble}
+        <div data-bati-box style={{ position: 'absolute', left: g.bati.left, bottom: g.bati.bottom, width: figW, zIndex: 2, paddingBottom: 6 }}>{floor}{fig(figH)}</div>
+        {landscape
+          ? <ThreadRail groups={groups} current={rail.current} onSelect={switchTo} onNew={newThread} onDrawer={() => dispatch({ t: 'drawer', open: true })} orientation="v" size={52} style={{ position: 'absolute', left: 0, top: 0, height: stageH, width: railW, padding: '4px 0', zIndex: 3 }} />
+          : <ThreadRail groups={groups} current={rail.current} onSelect={switchTo} onNew={newThread} onDrawer={() => dispatch({ t: 'drawer', open: true })} orientation="h" size={48} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: stripH, padding: '0 8px', zIndex: 3 }} />}
       </div>
     );
   } else if (layout === 1) {
@@ -490,6 +483,7 @@ export default function BatiTalk() {
       <style>{TYPE_CSS + `
 @keyframes bt-idle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
 @keyframes bt-talk{0%,100%{transform:scale(1,1) translateY(0)}35%{transform:scale(1.035,.965) translateY(0)}70%{transform:scale(.98,1.03) translateY(-3px)}}
+[data-inside] [data-typeline]{line-height:${INSIDE_LINE_HEIGHT}!important}
 @keyframes bt-swap{0%{opacity:0;transform:translateX(24px)}100%{opacity:1;transform:none}}
 @keyframes bt-wipe{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @keyframes bt-ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.7);opacity:0}}

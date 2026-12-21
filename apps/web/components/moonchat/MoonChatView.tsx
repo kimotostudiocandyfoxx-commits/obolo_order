@@ -680,11 +680,11 @@ export function MoonChatView(p: MoonChatViewProps) {
       {/* the big bubble sits BEHIND the figure (so its tail seems to come from the head) */}
       {lastThem >= 0 && (() => {
         const e = shown[lastThem];
-        const headTip = () => { const r = box.current?.getBoundingClientRect(); return r ? { x: r.left + figLeft + figW / 2, y: r.top + figTop + figH * 0.27 } : null; };
         return (
-          <div data-bubble-host style={{ position: 'absolute', left: Math.max(2, T.left - 10), top: Math.max(T.top + 64 + 8, T.top + T.height - bubbleH), width: Math.min(T.width + 20, compact ? T.width + 20 : 680), height: bubbleH, display: 'flex', alignItems: 'flex-end' }}>
-            <BigBubble kind="blob" fill="#26306b" seed={9} tip={headTip} style={{ flex: '0 1 auto', width: '100%', maxHeight: bubbleH, minWidth: 0, display: 'flex' }} innerStyle={{ flex: 1, minHeight: 0, maxHeight: bubbleH, overflowY: 'auto', padding: `${base * 0.4}px ${base * 0.3}px`, display: 'flex', flexDirection: 'column', }}>
-              <div style={{ margin: 'auto 0' }}>{e.chunks.map((c) => <div key={c.key}><TypeLine plan={c.plan} base={(c.plan.text.length > 22 ? base * 0.9 : base)} calm={calm} atOnce={calm} rv={rvProp} instant={e.instant || c.instant} tone="them" /></div>)}</div>
+          <div data-bubble-host style={{ position: 'absolute', left: Math.max(2, T.left - 10), top: Math.max(T.top + 64 + 8, T.top + T.height - bubbleH), width: Math.round(compact ? size.w - 8 : size.w * 0.62), height: bubbleH, display: 'flex', alignItems: 'flex-end' }}>
+            {/* no tail (owner 12/21): a soft hand-painted shape near the head; sized from the measured text, clear padding all round, grows upward from its base */}
+            <BigBubble kind="blob" fill="#26306b" seed={9} hug={{ pad: compact ? 22 : 30, maxW: Math.round(compact ? size.w - 8 : size.w * 0.62), maxH: Math.max(120, T.top + T.height - 14), minW: 140, minH: 84 }} style={{ flex: 'none' }}>
+              {e.chunks.map((c) => <div key={c.key}><TypeLine plan={c.plan} base={(c.plan.text.length > 22 ? base * 0.9 : base) * (compact ? 0.78 : 1)} calm={calm} atOnce={calm} rv={rvProp} instant={e.instant || c.instant} tone="them" /></div>)}
             </BigBubble>
           </div>
         );

@@ -3,6 +3,7 @@
  * Lab only: canned replies, no LLM, no cost. The Moon Bati picture comes from the per-planet registry: batiLook('moon') (lib/bati/looks.ts).
  */
 import { batiLook } from './looks';
+import { cornerInset } from '../moonchat/bubble';
 
 export type TalkLayout = 1 | 2 | 3 | 4 | 5;
 export const LAYOUTS: readonly TalkLayout[] = [5, 1, 2, 3, 4];
@@ -39,10 +40,42 @@ export function keyboardReserve(o: { innerH: number; vv: VV; focused: boolean; f
 export const TOP_H = 56;
 export const composerHeight = (kb: boolean) => (kb ? 72 : 124);
 export const textBase = (w: number, kb: boolean) => Math.max(18, (w >= 900 ? 34 : w >= 600 ? 30 : 25) - (kb ? 4 : 0));
+/** layout 5 message text: ONE constant for the size of the text inside the small message bubbles (owner 12/21: a little smaller, about 0.86 x) */
+export const INSIDE_TEXT_SCALE = 0.86;
+export const INSIDE_LINE_HEIGHT = 1.2;
+export const insideBase = (w: number, kb: boolean) => Math.max(17, Math.round(textBase(w, kb) * INSIDE_TEXT_SCALE * 10) / 10);
+
+/** layout 5 background bubble and Bati: 'overlap' = the big bubble reaches the bottom edge and Bati is drawn over its left/lower edge; 'inside' = one big soft cloud contains Bati (lower left) and the messages (upper right) */
+export type Fit = 'overlap' | 'inside';
+export const parseFit = (v: string | null | undefined): Fit => (v === 'overlap' ? 'overlap' : 'inside');
+export type FitGeo = { bubble: { left: number; top: number; right: number; bottom: number }; bati: { left: number; bottom: number }; pad: { top: number; right: number; bottom: number; left: number } };
+/** pixel boxes in STAGE coordinates (origin top-left of the stage; a negative bottom reaches into the composer's band down to the screen's bottom edge) */
+function fitRaw(fit: Fit, o: { w: number; stageH: number; compH: number; landscape: boolean; railW: number; stripH: number; figW: number; figH: number }): FitGeo {
+  const down = -(o.compH - 6); // the bubble reaches the bottom edge of the screen
+  if (o.landscape) {
+    const batiLeft = o.railW + 8;
+    const left = fit === 'overlap' ? batiLeft + o.figW * 0.6 : o.railW + 4;
+    const batiX = fit === 'overlap' ? batiLeft : o.railW + 34;
+    const padLeft = fit === 'overlap' ? o.figW * 0.4 + 22 : batiX - left + o.figW + 22;
+    return { bubble: { left, top: 4, right: 10, bottom: down }, bati: { left: batiX, bottom: 6 }, pad: { top: 24, right: 26, bottom: o.compH + 8, left: padLeft } };
+  }
+  // portrait / phone: the bubble spans the width under the strip; Bati stands at the lower left, the messages above his head
+  const padBottom = o.compH + o.figH + 14; // the text stays above Bati's head
+  return { bubble: { left: fit === 'overlap' ? 8 : 4, top: o.stripH + 2, right: fit === 'overlap' ? 8 : 4, bottom: down }, bati: { left: fit === 'overlap' ? 8 : 16, bottom: 6 }, pad: { top: 20, right: 20, bottom: padBottom, left: 20 } };
+}
+
+export function fitGeometry(fit: Fit, o: Parameters<typeof fitRaw>[1]): FitGeo {
+  const g = fitRaw(fit, o);
+  // the text area's corners must stay inside the painted shape (superellipse / cloud with its wobble): never less than the corner inset
+  const bw = o.w - g.bubble.left - g.bubble.right, bh = o.stageH - g.bubble.top - g.bubble.bottom;
+  const ins = cornerInset(bw, bh, fit === 'inside' ? { p: 2.6, path: 18, rough: 0.04 } : {});
+  return { ...g, pad: { top: Math.max(g.pad.top, ins), right: Math.max(g.pad.right, ins), bottom: g.pad.bottom, left: Math.max(g.pad.left, ins) } };
+}
+
 /** the figure's height in a stage of `stageH` (stage = screen minus top bar, composer and the keyboard reserve) */
 export function figureHeight(layout: TalkLayout, stageH: number, w: number, kb: boolean): number {
   const k = layout === 2 ? 0.27 : layout === 3 ? 0.3 : layout === 4 ? 0.3 : layout === 5 ? 0.5 : 0.31;
-  const f = Math.min(stageH * k, w * 0.5, layout === 3 ? 230 : layout === 5 ? 420 : 280);
+  const f = Math.min(stageH * k, w * (layout === 5 && w < 900 ? 0.42 : 0.5), layout === 3 ? 230 : layout === 5 ? 420 : 280);
   return Math.round(Math.max(kb ? 64 : 90, kb ? f * 0.62 : f));
 }
 
