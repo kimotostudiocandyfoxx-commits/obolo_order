@@ -60,11 +60,12 @@ export function frameAt(plan: PreviewPlan, elapsedMs: number): PreviewFrame {
 /**
  * THE BUBBLE'S PLACE (px, in the chat view of w x h; bottomUi = the composer's height from the bottom; floorY = the friend's floor line). Width: 36 % of the view on a wide screen (min 220 px),
  * 62 % on a phone; tall (portrait): up to 1.6 x its width, never taller than the free band between the top margin and the composer. It hugs the RIGHT edge (12 px margin); `hiddenX` is how far
- * it sits to the right of its place while off screen (the slide is a translateX from hiddenX to 0). The figure takes the upper part, the text the lower part; the tail's tip is on the
- * LEFT edge (toward the friend / the middle of the screen) at tailY from the top.
+ * it sits to the right of its place while off screen (the slide is a translateX from hiddenX to 0). The TEXT is on top, the figure stands low (feet footPad above the bottom edge); the tail's tip is on the
+ * RIGHT edge at tailY from the top.
  */
 export type BubbleGeo = { left: number; top: number; width: number; height: number; hiddenX: number; fig: { left: number; top: number; width: number; height: number }; text: { left: number; top: number; width: number; height: number }; tailY: number; tailLen: number; compact: boolean };
-export const BUBBLE = { wide: 0.36, phone: 0.62, minWide: 220, minPhone: 200, margin: 12, aspect: 1.6, tail: 22 } as const;
+/** margin: the gap to the right edge of the view (wide enough for the tail, which points to the right); textFrac: the text's share of the bubble's height (ABOVE the figure); footPad: the gap under the figure's feet */
+export const BUBBLE = { wide: 0.36, phone: 0.62, minWide: 220, minPhone: 200, margin: 32, aspect: 1.6, tail: 22, textFrac: 0.3, footPad: 8 } as const;
 export function bubbleGeom(o: { w: number; h: number; bottomUi: number }): BubbleGeo {
   const { w, h } = o;
   const compact = w < 760;
@@ -75,15 +76,17 @@ export function bubbleGeom(o: { w: number; h: number; bottomUi: number }): Bubbl
   const left = w - BUBBLE.margin - width;
   const top = Math.round(topMargin + (free - height) / 2);
   const pad = Math.round(width * 0.06);
-  const figH = Math.round(height * 0.62);
-  const fig = { left: pad, top: pad, width: width - 2 * pad, height: figH };
-  const text = { left: pad, top: pad + figH + 4, width: width - 2 * pad, height: Math.max(40, height - figH - 2 * pad - 4) };
-  return { left, top, width, height, hiddenX: width + BUBBLE.margin + 8, fig, text, tailY: Math.round(height * 0.5), tailLen: BUBBLE.tail, compact };
+  // the TEXT is on top (owner 12/21), the figure stands low: its feet are footPad above the bubble's bottom edge
+  const textH = Math.round(height * BUBBLE.textFrac);
+  const text = { left: pad, top: pad, width: width - 2 * pad, height: textH };
+  const figTop = pad + textH + 2;
+  const fig = { left: pad, top: figTop, width: width - 2 * pad, height: Math.max(60, height - figTop - BUBBLE.footPad) };
+  return { left, top, width, height, hiddenX: width + BUBBLE.margin + BUBBLE.tail + 8, fig, text, tailY: Math.round(height * 0.62), tailLen: BUBBLE.tail, compact };
 }
 
 /**
  * The panel's outline as one SVG path in px (0,0 = the bubble's top-left): a rounded rectangle whose edge wobbles a little (a fixed, deterministic hand-painted wobble, no randomness at draw time)
- * with a small tail on the LEFT edge, tip at (-tailLen, tailY). Closed. The view strokes it with a dark line and a cream dry-brush line on top; nothing is translucent.
+ * with a small tail on the RIGHT edge (owner 12/21: your own line, said from your side), tip at (w + tailLen, tailY + 3). Closed. The view strokes it with a dark line and a cream dry-brush line on top; nothing is translucent.
  */
 export function bubblePath(w: number, h: number, tailY: number, tailLen: number, r = 22): string {
   const wob = (i: number) => Math.sin(i * 12.9898 + 4.1) * 1.6 + Math.sin(i * 7.7 + 1.3) * 1.1;
@@ -98,15 +101,15 @@ export function bubblePath(w: number, h: number, tailY: number, tailLen: number,
   };
   seg(r, 0, w - r, 0, 'x');
   pts.push(`Q ${n(w, 0)} ${n(w, r)}`);
-  seg(w, r, w, h - r, 'y');
+  // right edge, top -> bottom, with the tail
+  const t0 = Math.max(r + 4, tailY - 16), t1 = Math.min(h - r - 4, tailY + 16);
+  seg(w, r, w, t0, 'y');
+  pts.push(`L ${n(w, t0)} L ${n(w + tailLen, tailY + 3)} L ${n(w, t1)}`);
+  seg(w, t1, w, h - r, 'y');
   pts.push(`Q ${n(w, h)} ${n(w - r, h)}`);
   seg(w - r, h, r, h, 'x');
   pts.push(`Q ${n(0, h)} ${n(0, h - r)}`);
-  // left edge, bottom -> top, with the tail
-  const t0 = Math.min(h - r - 4, tailY + 16), t1 = Math.max(r + 4, tailY - 16);
-  seg(0, h - r, 0, t0, 'y');
-  pts.push(`L ${n(0, t0)} L ${n(-tailLen, tailY + 3)} L ${n(0, t1)}`);
-  seg(0, t1, 0, r, 'y');
+  seg(0, h - r, 0, r, 'y');
   pts.push(`Q ${n(0, 0)} ${n(r, 0)} Z`);
   return pts.join(' ');
 }

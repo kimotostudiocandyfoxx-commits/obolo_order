@@ -123,17 +123,18 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
       if (qT <= 0) (qT = 0.09), run();
       else queue.unshift(run);
     },
-    appear(x: number, y: number, z: number, h: number, pal: string[], b: { rx: number; rz: number }) {
+    appear(x: number, y: number, z: number, h: number, pal: string[], b: { rx: number; rz: number }, more: { /** the spread round the spot, x (default 1) */ area?: number; /** the stroke count, x (default 1) */ count?: number } = {}) {
       // owner 12/19: it RISES from below: the strokes start low round the spot's foot and sweep up, bottom first, into the figure's height
       queue.push(() => {
-        const n = Math.min(22, Math.max(8, 60 - dabs.length * 0.4) | 0);
+        const area = more.area ?? 1, cnt = more.count ?? 1;
+        const n = Math.min(Math.round(22 * cnt), Math.max(8, Math.round((60 - dabs.length * 0.4) * cnt)) | 0);
         for (let k = 0; k < n; k++) {
           const u = k / n, yy = y + h * u * 0.92 + 0.1;
-          const side = r() < 0.5 ? -1 : 1, rr = 0.25 + r() * 0.75;
+          const side = r() < 0.5 ? -1 : 1, rr = (0.25 + r() * 0.75) * area;
           const sx = x + side * rr * b.rx, sz = z + side * rr * b.rz;
-          spawn({ x: sx, y: y - 0.15, z: sz, from: [sx, y - 0.15, sz], to: [x + (r() - 0.5) * 0.35 * b.rx, yy, z + (r() - 0.5) * 0.35 * b.rz], delay: u * 0.34, fly: 0.42 + r() * 0.22, arc: -0.1 + r() * 0.25, hb: true, s: 0.5 + r() * 0.4, a: 1.5 + r() * 0.8, rot: Math.PI / 2 + (r() - 0.5) * 0.7 + side * 0.25, life: 0.95 + u * 0.2, flat: false, g: 0, col: new THREE.Color(pal[k % pal.length]) });
+          spawn({ x: sx, y: y - 0.15, z: sz, from: [sx, y - 0.15, sz], to: [x + (r() - 0.5) * 0.35 * area * b.rx, yy, z + (r() - 0.5) * 0.35 * area * b.rz], delay: u * 0.34, fly: 0.42 + r() * 0.22, arc: -0.1 + r() * 0.25, hb: true, s: 0.5 + r() * 0.4, a: 1.5 + r() * 0.8, rot: Math.PI / 2 + (r() - 0.5) * 0.7 + side * 0.25, life: 0.95 + u * 0.2, flat: false, g: 0, col: new THREE.Color(pal[k % pal.length]) });
         }
-        for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; spawn({ x, y: y + h * 0.5, z, from: [x, y + h * 0.5, z], to: [x + Math.cos(a) * 0.8, y + h * 0.5 + 0.3, z + Math.sin(a) * 0.8], delay: 0.55, fly: 0.3, arc: 0.1, hb: true, s: 0.1, a: 1, life: 0.8, flat: false, g: 0, col: new THREE.Color('#ffffff') }); }
+        for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; spawn({ x, y: y + h * 0.5, z, from: [x, y + h * 0.5, z], to: [x + Math.cos(a) * 0.8 * area, y + h * 0.5 + 0.3, z + Math.sin(a) * 0.8 * area], delay: 0.55, fly: 0.3, arc: 0.1, hb: true, s: 0.1, a: 1, life: 0.8, flat: false, g: 0, col: new THREE.Color('#ffffff') }); }
       });
     },
     /** 激推しモード: a brush stroke flying from a friend into the hero (a few stretched dabs on a soft arc along the way; flat paint, no glow) */

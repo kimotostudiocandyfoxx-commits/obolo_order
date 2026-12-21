@@ -30,6 +30,7 @@ import { buildSofa, buildSofaGlb, type SofaBuild } from './SofaModel';
 import { setObstacles } from '@/lib/moon3d/walk';
 import { HERO_LEAN, scaleFor } from '@/lib/moon3d/scale';
 import { releasedPlanets, pickSky, skyDrift, withSky, skyTapAllowed, type SkyPlanet } from '@/lib/moon3d/planets';
+import { initialSteer, stepSteer, steerText, type PtrType, type SteerEvent } from '@/lib/moon3d/steerInput';
 import { STEER, cycleRate, runLean, runSpeedJ, runTarget, smooth, speedAt, stepBlend, walkAmt, walkSpeedJ } from '@/lib/moon3d/steer';
 import { holdWander, newWander, stepWander, wanderPos, wanderSpeedJ, type Wander } from '@/lib/moon3d/wander';
 import { MOON_FLOAT, MOON_FRIEND } from '@/lib/trip3d/moonFriendKits';
@@ -569,15 +570,26 @@ export function createMoonWorld(o: WorldOpts) {
     if (type === 'down') o.canvas.setPointerCapture?.(e.pointerId);
     return pad.pointer(type, e.clientX - r.left, e.clientY - r.top, e.pointerId, e.timeStamp);
   };
+  // the steering state machine (lib/moon3d/steerInput.ts): a press is only active while events keep proving it; the watchdog / system events / overlays release it
+  let sm = initialSteer();
+  let touchN: number | null = null, mouseButtons: number | null = null;
+  const feed = (e: SteerEvent) => { sm = stepSteer(sm, e); };
+  const ptype = (e: PointerEvent): PtrType => (e.pointerType === 'mouse' ? 'mouse' : e.pointerType === 'pen' ? 'pen' : 'touch');
+  /** let go of everything: the press, the stick, the keys (blur, visibilitychange, pagehide, contextmenu, an overlay, the watchdog) */
+  const releaseSteer = (reason: string) => { feed({ t: 'reset', reason, now: performance.now() }); dn = null; setInp(false); steerL = 0; keys.clear(); };
   const onDown = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') mouseButtons = e.buttons;
     if (padPtr('down', e)) return;
     if (seatedBrowse()) { const c = cr(e); if (browser!.down(c.x, c.y, e.timeStamp)) o.canvas.setPointerCapture?.(e.pointerId); return; }
-    if (dn && dn.id !== e.pointerId) return; // one finger steers
+    // the NEWEST finger steers: a new press replaces a stale one (a lost pointerup used to block every later touch for good)
+    feed({ t: 'down', id: e.pointerId, type: ptype(e), x: e.clientX, y: e.clientY, now: performance.now() });
     dn = { x: e.clientX, y: e.clientY, t: performance.now(), ts: e.timeStamp, id: e.pointerId, steered: false, onSofa: pick(e.clientX, e.clientY).kind === 'sofa', onSky: false };
     dn.onSky = pick(e.clientX, e.clientY).kind === 'planet'; // a press on a sky planet never walks the hero (tap = the picker, hold = nothing)
     o.canvas.setPointerCapture?.(e.pointerId);
   };
   const onMove = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') mouseButtons = e.buttons;
+    if (dn && dn.id === e.pointerId) feed({ t: 'move', id: e.pointerId, x: e.clientX, y: e.clientY, now: performance.now() });
     if (padPtr('move', e)) return;
     if (seatedBrowse()) { const c = cr(e); browser!.move(c.x, c.y, e.timeStamp); return; }
     const d = dn;
@@ -586,10 +598,15 @@ export function createMoonWorld(o: WorldOpts) {
     if (performance.now() - d.t > TAP.holdMs || d.steered) steer(e.clientX, e.clientY);
   };
   const onUp = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') mouseButtons = e.buttons;
+    // the press that was steering ends whatever else handles the pointer (the pad / the browser used to swallow this and leave it latched)
+    const mine = !!dn && dn.id === e.pointerId;
+    if (mine && (pad?.isOpen() || seatedBrowse())) { feed(e.type === 'pointercancel' ? { t: 'cancel', id: e.pointerId, now: performance.now() } : { t: 'up', id: e.pointerId, now: performance.now() }); dn = null; setInp(false); steerL = 0; }
     if (padPtr('up', e)) return;
     if (seatedBrowse()) { const c = cr(e); browser!.up(c.x, c.y, e.timeStamp, e.type === 'pointercancel'); return; }
     const d = dn;
     if (d && d.id !== e.pointerId) return;
+    feed(e.type === 'pointercancel' ? { t: 'cancel', id: e.pointerId, now: performance.now() } : { t: 'up', id: e.pointerId, now: performance.now() });
     dn = null;
     setInp(false);
     steerL = 0;
@@ -606,11 +623,25 @@ export function createMoonWorld(o: WorldOpts) {
   o.canvas.addEventListener('pointermove', onMove);
   o.canvas.addEventListener('pointerup', onUp);
   o.canvas.addEventListener('pointercancel', onUp);
+  // a press whose pointerup never reaches the canvas (iPad system gestures, an element mounting under the finger, capture dropped): window-level and capture-loss listeners, the touch list, and blur / hide
+  const lostPtr = (e: PointerEvent) => { if (dn && dn.id === e.pointerId) { feed({ t: 'cancel', id: e.pointerId, now: performance.now() }); dn = null; setInp(false); steerL = 0; } };
+  const onLost = (e: Event) => lostPtr(e as PointerEvent);
+  const onTouch = (e: TouchEvent) => { touchN = e.touches.length; };
+  const onHide = () => { if (document.hidden) releaseSteer('visibilitychange'); };
+  const onBlur = () => releaseSteer('blur');
+  const onPageHide = () => releaseSteer('pagehide');
+  const onCtx = () => releaseSteer('contextmenu');
+  window.addEventListener('pointerup', onLost); window.addEventListener('pointercancel', onLost); o.canvas.addEventListener('lostpointercapture', onLost);
+  for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) window.addEventListener(t, onTouch, { passive: true });
+  document.addEventListener('visibilitychange', onHide); window.addEventListener('blur', onBlur); window.addEventListener('pagehide', onPageHide); o.canvas.addEventListener('contextmenu', onCtx);
   const keys = new Set<string>();
   const kd = (e: KeyboardEvent) => { if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return; if (seatedBrowse() && browser!.key(e.key)) { e.preventDefault(); return; } keys.add(e.key.toLowerCase()); };
   const ku = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
 
+  // ?steerdebug=1: the steering state as small text (the owner can report it)
+  const steerDbg = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('steerdebug') === '1' ? document.createElement('div') : null;
+  if (steerDbg) { steerDbg.dataset.steerdebug = '1'; steerDbg.style.cssText = 'position:absolute;left:6px;bottom:6px;z-index:60;font:10px/1.3 monospace;color:#fff;background:#000a;padding:3px 6px;white-space:pre;pointer-events:none;border-radius:4px'; o.canvas.parentElement?.appendChild(steerDbg); }
   // ---- the frame ----
   const proj: Proj[] = [];
   const lieQ = new THREE.Quaternion(), standQ = new THREE.Quaternion(), qm = new THREE.Matrix4(), tmpV = new THREE.Vector3();
@@ -628,6 +659,11 @@ export function createMoonWorld(o: WorldOpts) {
     worldT += dt;
     shN = 0;
 
+    // the watchdog: a press that has gone quiet and that the touch list / mouse buttons no longer confirm is released; so is any press while an overlay owns the screen
+    feed({ t: 'tick', now: performance.now(), touches: touchN, buttons: mouseButtons });
+    if (dn && !sm.active) releaseSteer(sm.reason);
+    if ((dn || inp.hold) && (pad?.isOpen() || ms.phase !== 'plaza' || o.skyBlocked?.()) && !keys.size) releaseSteer(ms.phase !== 'plaza' ? 'phase' : 'overlay');
+    if (steerDbg) steerDbg.textContent = `${steerText(sm, performance.now())}\nhold=${inp.hold ? 1 : 0} dn=${dn ? dn.id : '-'} touches=${touchN ?? '?'} keys=${keys.size} dash=${st.dash ? 1 : 0}`;
     // keyboard (iPad keyboard / desktop): the same input as the finger, full speed
     if (ms.phase === 'plaza' && !dn && !pad?.isOpen()) {
       const kx = (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0);
@@ -975,6 +1011,9 @@ export function createMoonWorld(o: WorldOpts) {
     debugShowAll: (v: boolean) => { showAll = v; },
     debugGait: (g: 'idle' | 'walk' | 'run' | null) => { forceGait = g; },
     liftCounts: () => lift.counts(),
+    /** test / debug: the steering state, and a way to release it like a system event */
+    steerInfo: () => ({ active: sm.active, reason: sm.reason, forced: sm.forced, hold: inp.hold, dn: !!dn }),
+    releaseSteer,
     stats: () => ({ draws: lastCalls, tris: lastTris, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, budget: BUDGET, dome: dome.stats }),
     seatApproach: () => seats[0].approach,
     /** the seated browser (null with ?browse=arc): the page tells it when a large view is open and reads the focus for the large view's neighbours */
@@ -986,6 +1025,9 @@ export function createMoonWorld(o: WorldOpts) {
     teleport: (x: number, z: number) => { st.x = x / U; st.z = z / U; st.vx = st.vz = 0; focus.set(st.x, 0, st.z - AHEAD); },
     dispose() {
       cancelAnimationFrame(raf); ro.disconnect(); window.clearInterval(hold);
+      window.removeEventListener('pointerup', onLost); window.removeEventListener('pointercancel', onLost); o.canvas.removeEventListener('lostpointercapture', onLost); o.canvas.removeEventListener('contextmenu', onCtx);
+      for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) window.removeEventListener(t, onTouch);
+      document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', onBlur); window.removeEventListener('pagehide', onPageHide); steerDbg?.remove();
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp); o.canvas.removeEventListener('pointercancel', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
       pad?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
