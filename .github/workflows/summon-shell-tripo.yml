@@ -30,6 +30,7 @@ jobs:
           sparse-checkout: |
             scripts/moonassets
             design/concepts/moon/summon-pad-shell/turnaround
+            design/concepts/moon/summon-pad-shell/tripo
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
