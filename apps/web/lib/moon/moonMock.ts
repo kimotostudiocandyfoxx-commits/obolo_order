@@ -1,5 +1,6 @@
 import { createMockChatWorld } from '@/lib/core/chat/chatMock';
 import type { ChatApi } from '@/lib/core/chat/types';
+import { isDemoFriend } from '@/lib/moon3d/demoFriends';
 import { labChibi2dRecord, type Chibi2dRecord } from '@/lib/user/chibi2d';
 
 /**
@@ -49,8 +50,12 @@ export function buildMoonWorld(nowMs = Date.now()): MoonWorld {
   world.addUser(ME, 'あなた');
   const ids: string[] = [];
   const nameById = new Map<string, string>([[ME, 'あなた']]);
+  // only the demo friends exist (lib/moon3d/demoFriends.ts: people whose plaza head has no good 2D partner are left out); `at[k]` = the PLAN row of ids[k]
+  const rows: number[] = [];
   PLAN.forEach(([age, since], i) => {
     const id = `f${i}`;
+    if (!isDemoFriend(id)) return;
+    rows.push(i);
     ids.push(id);
     nameById.set(id, NAMES[i % NAMES.length]);
     world.addUser(id, NAMES[i % NAMES.length]);
@@ -60,10 +65,11 @@ export function buildMoonWorld(nowMs = Date.now()): MoonWorld {
   const at = async (t: number, f: () => Promise<unknown>) => { clock = t; await f(); clock = null; };
   // seeding is async in the mock but runs in one tick of promises; the caller awaits `ready`
   const seed = (async () => {
-    for (let i = 0; i < PLAN.length; i++) {
+    for (let k = 0; k < rows.length; k++) {
+      const i = rows[k];
       const [age, , unread] = PLAN[i];
       if (age == null) continue;
-      const id = ids[i];
+      const id = ids[k];
       const t0 = nowMs - age * DAY;
       clock = t0 - 120_000; // the thread is created before its first message (members only see messages from joining)
       const th = await me.openDm(id);
@@ -74,7 +80,7 @@ export function buildMoonWorld(nowMs = Date.now()): MoonWorld {
       await at(t0, () => them.send(th.id, { kind: 'text', text: b }));
       if (unread > 0) {
         for (let k = 1; k < unread; k++) await at(t0 + k * 1000, () => them.send(th.id, { kind: 'text', text: ['ねえねえ', 'きいてる？', 'あとでおしえてね！'][k % 3] }));
-        if (i === 0) await at(t0 + 4000, () => them.send(th.id, { kind: 'image', mediaId: 'local', meta: { img: DUMMY_PICS[1] }, text: 'これ、かいてみた' }));
+        if (k === 0) await at(t0 + 4000, () => them.send(th.id, { kind: 'image', mediaId: 'local', meta: { img: DUMMY_PICS[1] }, text: 'これ、かいてみた' }));
       } else await me.markRead(th.id);
     }
     // a group of three and the Bati chat

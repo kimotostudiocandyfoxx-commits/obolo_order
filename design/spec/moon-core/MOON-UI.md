@@ -74,3 +74,11 @@ Directions of the other planets (first release: Jupiter lower-left, Mercury left
 **Own-line preview (built, lab; `lib/moonchat/preview.ts`, `components/moonchat/OwnPreview.tsx`).** After you send a line with a motion sticker, the view shows YOUR figure (grounded like the friend's) playing that sticker with the line in the friend's text style for 1.0-1.8 s, then returns to the friend; the swap is a flat opaque jagged dry-brush wipe plus a 2D push-in (1.0 to 1.06). No sticker (plain mode) = nothing; a still sticker = 0.5 s text echo; reduced effects or reduced motion = a 0.8 s crossfade. Friend replies queue behind it. Tap anywhere skips ("とばす"). Setting "じぶんの見え方: する/しない", default する.
 
 **History replay (stage 2, not built).** When the user scrolls back and rests about 0.6 s on a line, the stretch around it replays automatically in order friend / me / friend / me with the same figures and the same wipe: only the few lines visible at that moment (max 4), each side's figure plays that line's own sticker. A tap stops it and returns to the list at that position; scrolling again also stops it. Reduced effects = off (no replay). Reuse `PreviewMachine` per step with a queue of steps; the machine already supports skip and idle callbacks. Replay never marks anything read and never plays voice.
+
+## 8. IDENTITY-PIPELINE (open item, owner decision 2026-12-21: no spend now)
+
+In the demo a friend's plaza (3D) head is picked by a hash of its id from six kit heads and the flat chat shows a chibi from a hand-made table (`KIT_CHIBI`, lib/moon3d/friendSource.ts). They are different art sets, so
+some pairs are not the same person (audit: `lib/moon3d/demoFriends.ts`, `/lab/identity-sheet`; p1 and p7 are bad pairs and are left out of the demo list `DEMO_FRIEND_IDS`; the hijab pair differs in scarf colour).
+This is a demo artefact, not a design: **in production each user's 3D head, 2D chibi and sticker sets must be derived from the SAME face source record** (one identity id -> head model + chibi + sticker sets;
+a head version change regenerates all three). Before the paid 300-user test this must be verified with the real pipeline (generate for real test users, compare 3D head vs chibi vs stickers per person).
+Still open: the legal check for minors' faces. The `KIT_CHIBI` table and the demo hash disappear once the pipeline exists.
