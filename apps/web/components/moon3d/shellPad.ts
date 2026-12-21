@@ -109,7 +109,7 @@ export function buildShell(v: PadVariant, R: number, light: boolean): Design {
   add(5, 0, 0.012, 0.05, RS * 1.45, 0, 0, 0, 0.5, 0, 5, 0.34);
   // the seam pulse (group 3): flat marks round the closed seam, shown by uSeam (SummonPad.tsx)
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + rr() * 0.3; add(2, Math.cos(a) * RS * 0.95, 0.3, Math.sin(a) * RS * 0.8, 0.06 + rr() * 0.05, 0.0, 0, 3, rr(), 0.3 + rr() * 0.4, 0, 0.9); }
-  return { geo, top, inst, reflect: false, dial: false, lid: { hingeY, hingeZ: v === 8 ? -R * 1.1 * 0.8 : hingeZ, open: LID_OPEN } };
+  return { geo, top, inst, lid: { hingeY, hingeZ: v === 8 ? -R * 1.1 * 0.8 : hingeZ, open: LID_OPEN } };
 }
 
 /** the modelled shell (summon_shell.glb): its merged geometry, its own texture, the lid hinge; the vision marks are the procedural clam's, lifted to the bowl floor */
@@ -121,5 +121,5 @@ export function buildGlbShell(sh: ShellData, R: number, light: boolean): Design 
   const dy = top - base.top;
   for (const i of base.inst) if (i[3] !== 5) i[1] += dy; // everything but the ground shadow rides up to the modelled bowl's floor
   base.geo.dispose();
-  return { geo, top, inst: base.inst, reflect: false, dial: false, lid: { hingeY: sh.hingeY * k, hingeZ: sh.hingeZ * k, open: LID_OPEN, modelled: sh.thetaM }, map: sh.map };
+  return { geo, top, inst: base.inst, lid: { hingeY: sh.hingeY * k, hingeZ: sh.hingeZ * k, open: LID_OPEN, modelled: sh.thetaM }, map: sh.map };
 }

@@ -14,10 +14,6 @@ export type Design = {
   top: number;
   /** [aP x4 (x y z type), aQ x4 (w h rot group), aR x4 (seed speed p1 p2)] */
   inst: number[][];
-  /** the holograms are mirrored under the surface (the pond) */
-  reflect: boolean;
-  /** has moon-phase discs (they read uSel) */
-  dial: boolean;
   /** a lid that swings about a hinge (the shells): the stone shader reads aLid / uLidA */
   lid?: { hingeY: number; hingeZ: number; open: number; /** the GLB lid is modelled OPEN at this angle: the shader rotates by modelled - amount * open (the procedural lid is modelled shut) */ modelled?: number };
   /** the stone's own texture (the GLB's), else the shared painted stone */

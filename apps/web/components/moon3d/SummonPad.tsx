@@ -206,7 +206,7 @@ void main() {
 
 // ---- the holograms (one instanced draw) ------------------------------------------------------------------------------------------------------------
 const HOLO_N = 6;
-const HOLO_CAP = 12; // the second six are the pond's mirrored copies
+const HOLO_CAP = HOLO_N;
 const CELL_W = 256, CELL_H = 384, COLS = 4, ROWS = 4, ACOLS = 8; // the atlas is 8 wide: the figures in columns 0..3, their brush outlines in 4..7
 // the hologram look: the monochrome violet-blue tinted figure, scanline bands, stepped flicker, gentle breathing (R138 / R139)
 const HOLO_VERT_TINT = `
@@ -356,7 +356,7 @@ export function createSummonPad(o: PadOpts) {
   hg.index = hq.index; hg.setAttribute('position', hq.attributes.position);
   const HA = new Float32Array(HOLO_CAP * 4), HB = new Float32Array(HOLO_CAP * 4);
   const haA = new THREE.InstancedBufferAttribute(HA, 4), haB = new THREE.InstancedBufferAttribute(HB, 4);
-  hg.setAttribute('aA', haA); hg.setAttribute('aB', haB); hg.instanceCount = design.reflect ? HOLO_CAP : HOLO_N;
+  hg.setAttribute('aA', haA); hg.setAttribute('aB', haB); hg.instanceCount = HOLO_N;
   const hu = { uMap: { value: atlas }, uTime: uni.uTime, uStripes: { value: (o.light || o.reduced) ? 0 : 1 }, uBase: { value: top + 0.08 } };
   const holoMat = new THREE.ShaderMaterial({ vertexShader: HOLO_VERT_TINT, fragmentShader: HOLO_FRAG_TINT, uniforms: hu, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   const holo = new THREE.Mesh(hg, holoMat);
@@ -524,7 +524,6 @@ export function createSummonPad(o: PadOpts) {
     // carousel
     car = stepCarousel(car, dt);
     const centre = entries[centreOf(car)] ?? null;
-    if (design.dial) uni.uSel.value = (confirmed ? confirmedIdx : centreOf(car)) % 8;
     if (phase === 'open' && centre) {
       const key = centre.kind + centre.id;
       if (key !== lastCentre) { lastCentre = key; emit({ type: 'centre', entry: centre }); }
@@ -564,14 +563,13 @@ export function createSummonPad(o: PadOpts) {
         const cell = cellOf(e);
         const hh = o.figH * scale * (1 - sinkAt * 0.6), al = cell < 0 ? 0 : alpha;
         setHolo(j, x, z, hh, al, Math.max(0, cell), solid, tilt, (i * 0.137) % 1);
-        if (design.reflect) setHolo(HOLO_N + j, x, z, hh, -al - 1e-4, Math.max(0, cell), solid, tilt, (i * 0.137) % 1);
         aliveEntries.push(e);
         const sc = o.screen(PAD.x + x, top + 0.08, PAD.z + z), px = o.pxAt(PAD.x + x, top + 0.08, PAD.z + z);
         labels.push({ id: e.id, x: sc.x, y: sc.y, hpx: o.figH * scale * px, a: phase === 'open' ? Math.max(0, Math.min(1, alpha)) : 0, c: s.centre });
         j++;
       }
     }
-    for (; j < HOLO_N; j++) { setHolo(j, 0, 0, 0, 0, 0, 0, 0, 0); setHolo(HOLO_N + j, 0, 0, 0, 0, 0, 0, 0, 0); }
+    for (; j < HOLO_N; j++) { setHolo(j, 0, 0, 0, 0, 0, 0, 0, 0); }
     haA.needsUpdate = true; haB.needsUpdate = true;
     const aliveKey = aliveEntries.map((e) => e.id).join('|');
     if (aliveKey !== lastAlive) { lastAlive = aliveKey; emit({ type: 'alive', entries: aliveEntries.slice() }); }
