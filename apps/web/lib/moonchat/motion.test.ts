@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Motion } from './adapter';
-import { popAt, camTarget, idleAt, motionAt, nextBlink, REST } from './motion';
+import { popAt, camTarget, idleAt, motionAt, REST } from './motion';
 
 const ALL: Motion[] = ['none', 'nod', 'hop', 'jolt', 'sway', 'shake', 'tremble', 'droop', 'shrink'];
 
@@ -28,11 +28,14 @@ describe('chibi motion', () => {
   it('breathing is tiny', () => {
     for (let t = 0; t < 10; t += 0.1) expect(Math.abs(idleAt(t).sy - 1)).toBeLessThan(0.01);
   });
-  it('blinks every 2.6 to 5.6 s, the same for the same friend', () => {
-    const a = nextBlink(0, 3);
-    expect(a).toBeGreaterThan(2.5);
-    expect(a).toBeLessThan(5.7);
-    expect(nextBlink(0, 3)).toBe(a);
+  it('there is no blink state: the friend figure never closes its eyes', async () => {
+    const M = (await import('./motion')) as Record<string, unknown>;
+    expect('nextBlink' in M).toBe(false); expect('BLINK_S' in M).toBe(false);
+    const { readFileSync } = await import('node:fs');
+    for (const f of ['../../components/moonchat/FlatFigure.tsx', '../../components/moonchat/OwnPreview.tsx', '../../components/moonchat/MoonChatView.tsx']) {
+      const src = readFileSync(new URL(f, import.meta.url), 'utf8');
+      expect(src).not.toMatch(/nextBlink|BLINK_S|blinkAt|blinkEnd|lidPath|\bCOVER\b|patchL|lidL/);
+    }
   });
   it('the camera pushes in, holds, releases after the line; ひかえめ (push 0) stays put', () => {
     expect(camTarget(0.12, false, 0.5, 2)).toBeCloseTo(1.12);

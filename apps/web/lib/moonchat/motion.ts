@@ -62,12 +62,7 @@ export function talkAt(open: number, nod: number): Pose {
 
 export const addPose = (a: Pose, b: Pose): Pose => ({ x: a.x + b.x, y: a.y + b.y, rot: a.rot + b.rot, sx: a.sx * b.sx, sy: a.sy * b.sy });
 
-/** a blink: the next time (s) after `t`, seeded so a friend always blinks the same way */
-export function nextBlink(t: number, seed: number): number {
-  const r = Math.abs(Math.sin(seed * 12.9898 + t * 78.233) * 43758.5453) % 1;
-  return t + 2.6 + r * 3;
-}
-export const BLINK_S = 0.14;
+// (no blink: the friend figure never closes its eyes, owner 12/21)
 
 /** the camera's target scale: a quick push at the line's start, held, released after the words (a long line pushes slowly over the whole line) */
 export function camTarget(push: number, slow: boolean, t: number, seconds: number): number {
