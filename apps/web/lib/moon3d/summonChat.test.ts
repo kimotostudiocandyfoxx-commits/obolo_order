@@ -61,3 +61,10 @@ describe('pad sparkle', () => {
     expect(sparkleStep(1, false, 0.3)).toBe(0); expect(sparkleStep(0, true, 0.3)).toBeLessThan(0.5);
   });
 });
+
+import { holoFrom } from './summon';
+describe('hologram style', () => {
+  it("defaults to the monochrome 'tint' look; ?holo=color opts into the colour cut-outs", () => {
+    expect(holoFrom(null)).toBe('tint'); expect(holoFrom(undefined)).toBe('tint'); expect(holoFrom('x')).toBe('tint'); expect(holoFrom('color')).toBe('color');
+  });
+});

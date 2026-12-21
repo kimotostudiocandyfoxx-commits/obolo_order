@@ -3,7 +3,7 @@ import { bendY } from '@/components/meadow/look';
 import { ease } from '@/lib/moon3d/stateMachine';
 import { isLeaveSwipe } from '@/lib/moon3d/swipeLeave';
 import {
-  PAD, CARD_GONE, padBusy, padYaw, startIndex, LID_IDLE, aliveIndices, cardAlpha, isShell, lidAmount, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
+  PAD, CARD_GONE, padBusy, type HoloStyle, padYaw, startIndex, LID_IDLE, aliveIndices, cardAlpha, isShell, lidAmount, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
   type Carousel, type PadVariant, type PickerMode, type SummonEntry, type SummonEvent, type SummonPhase,
 } from '@/lib/moon3d/summon';
 import { canvasTex, rng, toonMat } from './paint';
@@ -33,7 +33,7 @@ export type PadEvent =
   | { type: 'arrived'; entry: SummonEntry }
   | { type: 'more' };
 export type PadOpts = {
-  variant: PadVariant; light: boolean; reduced: boolean; picker: PickerMode;
+  variant: PadVariant; light: boolean; reduced: boolean; picker: PickerMode; /** the people holograms: 'tint' (default: violet-blue, scanline bands) | 'color' (flat colour cut-outs with a brush outline) */ holo?: HoloStyle;
   scene: THREE.Scene; cam: THREE.PerspectiveCamera;
   /** a whole friend's height, avatar heights */
   figH: number;
@@ -210,6 +210,7 @@ void main() {
 const HOLO_N = 6;
 const HOLO_CAP = 12; // the second six are the pond's mirrored copies
 const CELL_W = 256, CELL_H = 384, COLS = 4, ROWS = 4, ACOLS = 8; // the atlas is 8 wide: the figures in columns 0..3, their brush outlines in 4..7
+// ?holo=color: flat opaque colour cut-outs with a sticker border and a brush contour
 const HOLO_VERT = `
 attribute vec4 aA; // x, z (pad local), height, alpha
 attribute vec4 aB; // atlas cell, solid 0..1, tilt, seed
@@ -257,10 +258,59 @@ void main() {
   gl_FragColor = vec4(figA > 0.5 ? fig : oc, 1.0);
   #include <colorspace_fragment>
 }`;
+// the previous (default) look: the monochrome violet-blue tinted figure, scanline bands, stepped flicker, gentle breathing (R138 / R139)
+const HOLO_VERT_TINT = `
+attribute vec4 aA; // x, z (pad local), height, alpha
+attribute vec4 aB; // atlas cell, solid 0..1, tilt, seed
+uniform float uTime, uBase;
+varying vec2 vUv;
+varying float vH, vAlpha, vSolid, vSeed;
+void main() {
+  float mir = aA.w < 0.0 ? -1.0 : 1.0;
+  vec3 base = (modelMatrix * vec4(aA.x, uBase, aA.y, 1.0)).xyz;
+  vec3 right = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0]));
+  float ct = cos(aB.z), st = sin(aB.z);
+  vec3 fwd = vec3(-right.z, 0.0, right.x);
+  right = right * ct + fwd * st;
+  float h = aA.z, w = h * 0.6667;
+  float bh = 1.0 + 0.012 * sin(uTime * 1.7 + aB.w * 20.0);
+  vec3 wp = base + right * (position.x * w) + vec3(0.0, (position.y + 0.5) * h * bh * mir, 0.0);
+  gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+  float cx = mod(aB.x, ${COLS}.0), cy = floor(aB.x / ${COLS}.0);
+  float u = position.x + 0.5, v = position.y + 0.5;
+  vUv = vec2((cx + u) / ${ACOLS}.0, 1.0 - (cy + 1.0 - v) / ${ROWS}.0);
+  vH = v; vAlpha = abs(aA.w) * (mir < 0.0 ? 0.3 : 1.0); vSolid = aB.y; vSeed = aB.w;
+}`;
+const HOLO_FRAG_TINT = `
+uniform sampler2D uMap;
+uniform float uTime, uStripes;
+varying vec2 vUv;
+varying float vH, vAlpha, vSolid, vSeed;
+void main() {
+  if (vAlpha < 0.01) discard;
+  vec4 t = texture2D(uMap, vUv);
+  vec2 px = vec2(1.0 / ${CELL_W * ACOLS}.0, 1.0 / ${CELL_H * ROWS}.0) * 2.2;
+  float an = min(min(texture2D(uMap, vUv + vec2(px.x, 0.0)).a, texture2D(uMap, vUv - vec2(px.x, 0.0)).a), min(texture2D(uMap, vUv + vec2(0.0, px.y)).a, texture2D(uMap, vUv - vec2(0.0, px.y)).a));
+  float edge = clamp(t.a - an, 0.0, 1.0);
+  float lum = dot(t.rgb, vec3(0.3, 0.55, 0.15));
+  float bands = step(0.5, fract(vH * 17.0 - uTime * 0.28 * uStripes + vSeed * 3.0));
+  float flick = 1.0 - 0.14 * step(0.9, fract(sin(floor(uTime * 7.0 * uStripes) + vSeed * 91.0) * 43758.5));
+  vec3 holo = vec3(0.30, 0.38, 0.92) * (0.55 + 0.85 * lum);
+  holo *= mix(0.8, 1.04, bands);
+  holo = mix(holo, vec3(0.93, 0.95, 1.0), edge * 0.95);
+  float holoA = mix(0.68, 0.95, bands) * flick;
+  vec3 col = mix(holo, t.rgb, vSolid);
+  float a = mix(max(t.a * holoA, edge * 0.85), t.a, vSolid) * vAlpha;
+  a *= smoothstep(0.0, 0.06, vH);
+  if (a < 0.01) discard;
+  gl_FragColor = vec4(col, a);
+  #include <colorspace_fragment>
+}`;
 const CARD_GONE_T = CARD_GONE;
 const CHIBI = (fig: string) => `/lab/chibi2d/${fig}-t.webp`;
 
 export function createSummonPad(o: PadOpts) {
+  const colorHolo = o.holo === 'color';
   const group = new THREE.Group();
   group.name = 'summon-pad';
   const design = buildDesign(o.variant, R, o.light, o.shell);
@@ -337,7 +387,7 @@ export function createSummonPad(o: PadOpts) {
       const fig = document.createElement('canvas'); fig.width = CELL_W; fig.height = CELL_H;
       const fg = fig.getContext('2d')!;
       // the figure inside the card's box (a margin for the sticker border, a strip under the feet for the ground mark)
-      const draw = (im: HTMLImageElement, dx: number, dy: number, dw: number, dh: number) => { fg.drawImage(im, CARD.x + dx * CARD.k, CARD.y + dy * CARD.k, dw * CARD.k, dh * CARD.k); };
+      const draw = (im: HTMLImageElement, dx: number, dy: number, dw: number, dh: number) => { if (colorHolo) fg.drawImage(im, CARD.x + dx * CARD.k, CARD.y + dy * CARD.k, dw * CARD.k, dh * CARD.k); else fg.drawImage(im, dx, dy, dw, dh); };
       if (e.kind === 'group') {
         const ms = e.members?.length ? e.members : ['e01', 'e02', 'e05'];
         const ims = await Promise.all(ms.slice(0, 3).map((m) => loadImg(CHIBI(m))));
@@ -348,7 +398,7 @@ export function createSummonPad(o: PadOpts) {
         if (im) draw(im, 0, 0, CELL_W, CELL_H);
       }
       ag.drawImage(fig, x0, y0);
-      ag.drawImage(paintOutline(fig, cc * 31 + 7), x0 + CELL_W * COLS, y0);
+      if (colorHolo) ag.drawImage(paintOutline(fig, cc * 31 + 7), x0 + CELL_W * COLS, y0);
       painted.add(cc); atlas.needsUpdate = true;
     })();
     return -1;
@@ -359,8 +409,10 @@ export function createSummonPad(o: PadOpts) {
   const HA = new Float32Array(HOLO_CAP * 4), HB = new Float32Array(HOLO_CAP * 4);
   const haA = new THREE.InstancedBufferAttribute(HA, 4), haB = new THREE.InstancedBufferAttribute(HB, 4);
   hg.setAttribute('aA', haA); hg.setAttribute('aB', haB); hg.instanceCount = design.reflect ? HOLO_CAP : HOLO_N;
-  const hu = { uMap: { value: atlas }, uTime: uni.uTime, uStripes: { value: o.reduced ? 0 : 1 }, uBase: { value: top + 0.08 } };
-  const holoMat = new THREE.ShaderMaterial({ vertexShader: HOLO_VERT, fragmentShader: HOLO_FRAG, uniforms: hu, side: THREE.DoubleSide });
+  const hu = { uMap: { value: atlas }, uTime: uni.uTime, uStripes: { value: (colorHolo ? o.reduced : o.light || o.reduced) ? 0 : 1 }, uBase: { value: top + 0.08 } };
+  const holoMat = colorHolo
+    ? new THREE.ShaderMaterial({ vertexShader: HOLO_VERT, fragmentShader: HOLO_FRAG, uniforms: hu, side: THREE.DoubleSide })
+    : new THREE.ShaderMaterial({ vertexShader: HOLO_VERT_TINT, fragmentShader: HOLO_FRAG_TINT, uniforms: hu, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   const holo = new THREE.Mesh(hg, holoMat);
   holo.frustumCulled = false; holo.renderOrder = 6;
   group.add(holo);
@@ -492,7 +544,7 @@ export function createSummonPad(o: PadOpts) {
     phaseT += dt;
     const frozenT = o.light || o.reduced;
     uni.uTime.value = frozenT ? 1.3 : t;
-    hu.uStripes.value = frozenT ? 0 : 1;
+    hu.uStripes.value = (colorHolo ? o.reduced : frozenT) ? 0 : 1;
     // the open amount: up while the picker is up (and through the summon), down after closing
     const want = phase === 'closed' ? 0 : 1;
     const rate = dt / Math.max(0.001, times.open || 0.001);
@@ -565,7 +617,7 @@ export function createSummonPad(o: PadOpts) {
         }
         const cell = cellOf(e);
         const hh = o.figH * scale * (1 - sinkAt * 0.6), al = cell < 0 ? 0 : alpha;
-        setHolo(j, x, z, hh, al, Math.max(0, cell), s.centre ? 1 : 0, tilt, (i * 0.137) % 1);
+        setHolo(j, x, z, hh, al, Math.max(0, cell), colorHolo ? (s.centre ? 1 : 0) : solid, tilt, (i * 0.137) % 1);
         if (design.reflect) setHolo(HOLO_N + j, x, z, hh, -al - 1e-4, Math.max(0, cell), solid, tilt, (i * 0.137) % 1);
         aliveEntries.push(e);
         const sc = o.screen(PAD.x + x, top + 0.08, PAD.z + z), px = o.pxAt(PAD.x + x, top + 0.08, PAD.z + z);
