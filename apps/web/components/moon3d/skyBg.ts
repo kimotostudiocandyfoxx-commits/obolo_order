@@ -3,7 +3,7 @@ import type { DomeBg } from './domeBg';
 import { PLANET_SLOTS } from '@/lib/bluena/planetView';
 import { SKY, inSkyZone, skyDown, skyGo, skyInit, skyMove, skyStep, skyTapSide, skyUp, skyVisible, type SkyState } from '@/lib/bluena/skySlide';
 import { newPainter, paintSlice, brushData, type Painter, type SkyKind } from './skyTex';
-import { SKY_DIST, SKY_FOV, skyEntrance, skyLayout } from '@/lib/bluena/skyLook';
+import { SKY_DIST, SKY_FOV, skyEntrance, skyLayout, skyStyleFrom } from '@/lib/bluena/skyLook';
 
 /**
  * The seated space's SKY (prototype, `?sky=1`; owner 2026-12-21): layered, drawn first behind the thumbnail rows, all in sky space with its own camera (the plaza camera plays no part):
@@ -33,6 +33,8 @@ const LOCK_TEX = { map: null as unknown as THREE.Texture, cloud: null, ok: true,
 const VS_SKY = 'uniform mat4 uProj; uniform vec3 uPos; uniform float uScl; varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vN = normal; vec4 w = vec4(position * uScl + uPos, 1.0); vV = normalize(-w.xyz); gl_Position = uProj * w; }';
 const FS_COMMON = 'uniform float uOpacity; uniform vec3 uLight;';
 
+/** ?skystyle=1 watercolour | 2 Van Gogh | 3 visible brush (gouache) | 4 chalk pastel */
+const STYLE = skyStyleFrom(typeof window === 'undefined' ? '' : window.location.search);
 export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boolean; onPick: (id: string) => void; onLocked: () => void; startId?: string }): SkyBg {
   const group = new THREE.Group(); group.name = 'sky'; group.visible = false;
   let nowT = 0, W = 390, H = 844, PR = 1, progress = 0, spin = 0, lastT = -1, st: SkyState = skyInit(Math.max(0, PL_IDS.indexOf(o.startId ?? 'moon')));
@@ -103,13 +105,24 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
   for (const id of ['moon', 'jupiter', 'mercury']) queuePaint(id);
   kick();
 
-  const PLANET_FS = 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; uniform sampler2D uMap; uniform float uSpin; uniform vec3 uRim; uniform float uSpec; uniform float uNight; uniform float uFade; uniform sampler2D uBrush; uniform float uPaint; ' + FS_COMMON +
-    ' void main(){ vec3 N = normalize(vN); vec2 bq = N.xy * 1.9 + vec2(0.37 * N.z, 0.0); vec4 br = texture2D(uBrush, bq); vec4 br2 = texture2D(uBrush, bq * 2.7 + 0.31);' +
-    ' vec2 flow = (br.gb - 0.5) * 0.012 * uPaint; vec4 t = texture2D(uMap, vec2(vUv.x + uSpin + flow.x, vUv.y + flow.y)); float ndl = dot(N, uLight); float day = smoothstep(-0.18, 0.32, ndl);' +
-    ' vec3 col = t.rgb * (uNight + 1.05 * max(ndl, 0.0) * day); float strokeL = (br.r - 0.5) * 0.20 + (br2.r - 0.5) * 0.09; col *= 1.0 + strokeL * uPaint; float lum = dot(col, vec3(0.3, 0.59, 0.11)); col = mix(vec3(lum), col, 1.0 + 0.16 * uPaint); float fr = pow(1.0 - max(dot(N, vV), 0.0), 3.0);' +
-    ' vec3 H = normalize(uLight + vV); float sp = pow(max(dot(N, H), 0.0), 60.0) * uSpec * t.a * day; col += vec3(1.0, 0.97, 0.9) * sp;' +
-    ' col += uRim * fr * (0.15 + 0.85 * day) * 0.9; float dusk = smoothstep(-0.12, 0.05, ndl) * (1.0 - smoothstep(0.05, 0.3, ndl)); col += uRim * dusk * fr * 0.5;' +
-    ' gl_FragColor = vec4(col, uOpacity * uFade);\n#include <colorspace_fragment>\n}';
+  /** the planet shader: soft round lighting (no night black, NO rim glow, NO halo: owner 2026-12-21), a crisp anti-aliased silhouette, and ONE of four paint looks chosen by `uStyle` (?skystyle=1..4) */
+  const PLANET_FS = 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; uniform sampler2D uMap; uniform float uSpin; uniform vec3 uRim; uniform float uSpec; uniform float uNight; uniform float uFade; uniform sampler2D uBrush; uniform float uPaint; uniform float uStyle; ' + FS_COMMON +
+    ' vec2 rot(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }' +
+    ' void main(){ vec3 N = normalize(vN); float ndv = max(dot(N, normalize(vV)), 0.0); float ndl = dot(N, uLight); float lit = 0.42 + 0.7 * smoothstep(-0.3, 0.85, ndl);' +
+    ' vec2 bq = N.xy * 1.9 + vec2(0.37 * N.z, 0.0); vec4 br = texture2D(uBrush, bq); vec4 br2 = texture2D(uBrush, bq * 2.7 + 0.31); vec2 flow = (br.gb - 0.5) * 0.012; float st = uStyle; vec3 col; float edgeDark = 0.0;' +
+    ' if (st < 1.5) { flow *= 0.7; vec4 t = texture2D(uMap, vec2(vUv.x + uSpin + flow.x, vUv.y + flow.y)); col = t.rgb; float grain = texture2D(uBrush, bq * 5.3).r - 0.5; float pool = smoothstep(0.55, 0.95, br2.r);' +
+    '   col = mix(col, vec3(1.0), 0.07); col *= 1.0 - 0.09 * pool + grain * 0.07 + (br.r - 0.5) * 0.07; col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))), 0.08); edgeDark = 0.2; }' +
+    ' else if (st < 2.5) { float ang = (sin(N.x * 4.6 + N.y * 2.7 + uSpin * 6.0) + sin(N.y * 6.3 - N.x * 2.1)) * 1.25; vec2 p = rot(N.xy, ang); vec4 s1 = texture2D(uBrush, p * vec2(1.9, 1.3) + 0.13); vec4 s2 = texture2D(uBrush, rot(N.xy, ang * 0.7 + 1.1) * vec2(3.0, 1.8) + 0.51);' +
+    '   vec2 fl = (s1.gb - 0.5) * 0.05 + vec2(sin(N.y * 9.0), cos(N.x * 9.0)) * 0.008; vec4 t = texture2D(uMap, vec2(vUv.x + uSpin + fl.x, vUv.y + fl.y)); col = t.rgb;' +
+    '   col *= 1.0 + (s1.r - 0.5) * 0.62 + (s2.r - 0.5) * 0.28; col += vec3(s1.g - 0.5, (s2.b - 0.5) * 0.6, s1.b - s2.g) * 0.2; float bump = (s1.r - texture2D(uBrush, p * vec2(1.9, 1.3) + 0.13 + vec2(0.012, 0.01)).r) * 9.0;' +
+    '   col += vec3(1.0, 0.96, 0.85) * max(bump, 0.0) * 0.28 * smoothstep(-0.1, 0.5, ndl); col = mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))), col, 1.28); edgeDark = 0.1; }' +
+    ' else if (st < 3.5) { vec4 t = texture2D(uMap, vec2(vUv.x + uSpin + flow.x * 0.5, vUv.y + flow.y * 0.5)); col = t.rgb; float bris = texture2D(uBrush, vec2(bq.x * 0.3, bq.y * 8.0)).r - 0.5; float mark = smoothstep(0.36, 0.64, br.r) - 0.5;' +
+    '   col = floor(col * 7.0 + 0.5) / 7.0 * 0.55 + col * 0.45; col *= 1.0 + mark * 0.2 + bris * 0.16 + (br2.r - 0.5) * 0.05; float edgeMark = smoothstep(0.5, 0.56, abs(br.r - 0.5) + 0.4); col *= 1.0 - 0.06 * (1.0 - edgeMark); edgeDark = 0.12; }' +
+    ' else { vec4 t = texture2D(uMap, vec2(vUv.x + uSpin + flow.x * 0.4, vUv.y + flow.y * 0.4)); col = t.rgb; float chalk = smoothstep(0.38, 0.72, texture2D(uBrush, bq * 6.1).r * 0.7 + (br.r - 0.5) * 0.5 + 0.2);' +
+    '   vec3 paper = vec3(0.93, 0.89, 0.84); col = mix(col * 0.9 + paper * 0.18, col * 1.06 + 0.03, chalk); float hatch = smoothstep(0.55, 0.9, abs(sin((N.x * 1.0 + N.y * 0.8) * 70.0 + (br.r - 0.5) * 5.0))) * (1.0 - smoothstep(0.05, 0.5, ndl));' +
+    '   col *= 1.0 - hatch * 0.26; col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))), 0.05); edgeDark = 0.06; }' +
+    ' col *= lit; col *= 1.0 - edgeDark * pow(1.0 - ndv, 2.2); float aa = clamp(ndv / max(fwidth(ndv) * 1.4, 1e-4), 0.0, 1.0);' +
+    ' gl_FragColor = vec4(col, uOpacity * uFade * aa);\n#include <colorspace_fragment>\n}';
   const CLOUD_FS = 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; uniform sampler2D uMap; uniform float uSpin; uniform float uFade; ' + FS_COMMON +
     ' void main(){ vec3 N = normalize(vN); float a = texture2D(uMap, vec2(vUv.x + uSpin, vUv.y)).a; float ndl = dot(N, uLight); float day = smoothstep(-0.2, 0.3, ndl); vec3 col = vec3(0.04) + vec3(1.0, 0.99, 0.97) * max(ndl, 0.0) * 1.05 * day;' +
     ' gl_FragColor = vec4(col, a * uOpacity * uFade);\n#include <colorspace_fragment>\n}';
@@ -118,7 +131,7 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
     ' float g = exp(-max(d - 1.0, 0.0) * 7.5) * (1.0 - smoothstep(1.0, 1.34, d)) * side; gl_FragColor = vec4(uCol, uOpacity * uFade * g * uK);\n#include <colorspace_fragment>\n}';
   type Slot = { halo: THREE.Mesh; sph: THREE.Mesh; cloud: THREE.Mesh; pm: THREE.ShaderMaterial; cm: THREE.ShaderMaterial; hm: THREE.ShaderMaterial; id: string };
   const slots: Slot[] = [0, 1, 2].map((n) => {
-    const pm = mk({ uMap: { value: flat }, uSpin: { value: 0 }, uRim: { value: new THREE.Color(0.4, 0.6, 1) }, uSpec: { value: 0 }, uNight: { value: 0.05 }, uFade: { value: 1 }, uBrush: { value: brushTex }, uPaint: { value: 1 }, uPos: { value: new THREE.Vector3() }, uScl: { value: 1 } }, VS_SKY, PLANET_FS);
+    const pm = mk({ uMap: { value: flat }, uSpin: { value: 0 }, uRim: { value: new THREE.Color(0.4, 0.6, 1) }, uSpec: { value: 0 }, uNight: { value: 0.05 }, uFade: { value: 1 }, uBrush: { value: brushTex }, uPaint: { value: 1 }, uStyle: { value: STYLE }, uPos: { value: new THREE.Vector3() }, uScl: { value: 1 } }, VS_SKY, PLANET_FS);
     const cm = mk({ uMap: { value: flatC }, uSpin: { value: 0 }, uFade: { value: 1 }, uPos: { value: new THREE.Vector3() }, uScl: { value: 1 } }, VS_SKY, CLOUD_FS);
     const hm = mk({ uCol: { value: new THREE.Color(0.3, 0.5, 1) }, uK: { value: 1 }, uFade: { value: 1 }, uPos: { value: new THREE.Vector3() }, uScl: { value: 1 } }, VS_SKY, HALO_FS, THREE.AdditiveBlending);
     const halo = ro(new THREE.Mesh(haloG, hm), 5.2), sph = ro(new THREE.Mesh(sphG, pm), 5.3), cloud = ro(new THREE.Mesh(sphG, cm), 5.4);
@@ -138,7 +151,7 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
     ' float edge = smoothstep(0.012, -0.004, d); gl_FragColor = vec4(base, edge * uOpacity);\n#include <colorspace_fragment>\n}');
   const ground = ro(new THREE.Mesh(quadG, groundMat), 5.15); ground.visible = o.ground;
 
-  group.add(bg, stars, ...slots.flatMap((s) => [s.halo, s.sph, s.cloud]), ground);
+  group.add(bg, stars, ...slots.flatMap((s) => [s.sph]), ground); // no halo, no cloud shell: a crisp clean edge
   /** the planet sits at the BOTTOM like a big horizon arc: its top edge is at TOP_F of the height from the top; the neighbours peek in at the side edges (spacing = the slide distance) */
   const TOP_F = 0.72;
   const layout = () => {
@@ -202,6 +215,6 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
   return {
     group, setProgress, tick, setFolder: () => undefined, setPlanet, setView, pointer, state: () => st, ready: () => PL_IDS.every((id) => !LOOK[id] || (tex[id]?.ok && tex[id]?.clOk)),
     dispose: () => { window.clearTimeout(paintTimer); [quadG, sphG, haloG, starG].forEach((g) => g.dispose()); [bgMat, starMat, groundMat, ...slots.flatMap((s) => [s.pm, s.cm, s.hm])].forEach((m) => m.dispose()); nebTex.dispose(); brushTex.dispose(); flat.dispose(); flatC.dispose(); for (const e of Object.values(tex)) { if (e.map !== flat) e.map.dispose(); if (e.cloud && e.cloud !== flatC) e.cloud.dispose(); } },
-    stats: { tris: 2 + 4 + 3 * segs[0] * segs[1] * 2 + 2, draws: 9 },
+    stats: { tris: 2 + 4 + 3 * segs[0] * segs[1] * 2 + 2, draws: 6 },
   };
 }

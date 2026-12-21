@@ -7,13 +7,16 @@
  *  - skyLayout: where the planet sits (radius and centre, in sky units) for a screen size.
  */
 export const SKY_PAL = {
-  /** the Moon: planet jump's Moon icon is silver-white / pearl grey (wc #d6dbe2 .. #eff0ef) with ice-blue shade in the painted globe (#90abd9 #c4cfe5); the strip's own colour is lavender #e3d9f0 */
-  moon: { light: '#f1eee8', cream: '#e6dfd2', grey: '#c3c5cf', lav: '#b9b0d6', mare: '#8f93ae', deep: '#6f7396', rim: '#d8d2ee' },
-  /** Jupiter: the painted globe is cream and orange stripes (#f8d88f #e6b766 #e49840 #9c5c26) with forest-green belts; the warp disc paint is JUPITER_BANDS (cream/peach) with spot #d58b6a */
-  jupiter: { cream: '#f7e8d6', peach: '#efcfae', gold: '#f2c779', orange: '#e49840', brown: '#a8672e', green: '#6f9a52', greenDark: '#4b6b3a', spot: '#d58b6a', swirl: '#f6d58a' },
-  /** Mercury: the painted globe is a deep night sea (#0c2758 #14407f #33669f), white foam (#dcddd3), a green-violet aurora; the disc is mint #a4dcc7 + sand #e0dcb8 (planetColor mint #8FD3C0) */
-  mercury: { deep: '#0c2758', sea: '#14407f', mid: '#33669f', light: '#7facc1', foam: '#e6e7dc', mint: '#8fd3c0', violet: '#8c7bd0', sand: '#e0dcb8' },
+  /** the watercolour discs (public/ui/planets/wc, owner 2026-12-21 reference): Moon pale blue-grey / white with lighter soft craters */
+  moon: { white: '#eff0ef', pale: '#e7eaec', grey: '#cbd0d7', blue: '#b9c5d8', shade: '#a9b4c8', crater: '#f6f8f9' },
+  /** Jupiter: fresh green (#9ab87a .. #e2efc2) with lighter horizontal bands */
+  jupiter: { light: '#e2efc2', pale: '#d1e4ae', mid: '#a8c98a', deep: '#8fb070', dark: '#789c5e' },
+  /** Mercury: teal / mint on top (#a4dcc7 #b4e4cf), cream and sand swirls below (#e0dcb8 #e4e5c7) */
+  mercury: { mint: '#b4e4cf', teal: '#8fd3c0', deep: '#5fb5a3', cream: '#f0ecd0', sand: '#e0dcb8', sandDeep: '#cfc596' },
 } as const;
+/** ?skystyle=1 watercolour (default) | 2 Van Gogh | 3 visible brush | 4 chalk pastel */
+export type SkyStyle = 1 | 2 | 3 | 4;
+export const skyStyleFrom = (search: string): SkyStyle => { const v = Number(new URLSearchParams(search).get('skystyle')); return v === 2 || v === 3 || v === 4 ? v : 1; };
 
 export const hexRgb = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 

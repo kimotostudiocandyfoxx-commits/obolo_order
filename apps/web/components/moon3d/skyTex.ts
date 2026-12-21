@@ -54,49 +54,38 @@ export type Painter = { kind: SkyKind; w: number; h: number; data: Uint8Array; y
 export const newPainter = (kind: SkyKind, w: number, h: number): Painter => ({ kind, w, h, data: new Uint8Array(w * h * 4), y: 0, done: false });
 
 const P = SKY_PAL, rgb = (h: string): C3 => hexRgb(h);
-const C = { mCream: rgb(P.moon.cream), mLight: rgb(P.moon.light), mGrey: rgb(P.moon.grey), mLav: rgb(P.moon.lav), mMare: rgb(P.moon.mare), mDeep: rgb(P.moon.deep),
-  jCream: rgb(P.jupiter.cream), jPeach: rgb(P.jupiter.peach), jGold: rgb(P.jupiter.gold), jOr: rgb(P.jupiter.orange), jBr: rgb(P.jupiter.brown), jGr: rgb(P.jupiter.green), jGrD: rgb(P.jupiter.greenDark), jSpot: rgb(P.jupiter.spot), jSw: rgb(P.jupiter.swirl),
-  sDeep: rgb(P.mercury.deep), sSea: rgb(P.mercury.sea), sMid: rgb(P.mercury.mid), sLight: rgb(P.mercury.light), sFoam: rgb(P.mercury.foam), sMint: rgb(P.mercury.mint), sVio: rgb(P.mercury.violet), sSand: rgb(P.mercury.sand) };
+const C = { mWhite: rgb(P.moon.white), mPale: rgb(P.moon.pale), mGrey: rgb(P.moon.grey), mBlue: rgb(P.moon.blue), mShade: rgb(P.moon.shade), mCrater: rgb(P.moon.crater),
+  jLight: rgb(P.jupiter.light), jPale: rgb(P.jupiter.pale), jMid: rgb(P.jupiter.mid), jDeep: rgb(P.jupiter.deep), jDark: rgb(P.jupiter.dark),
+  sMint: rgb(P.mercury.mint), sTeal: rgb(P.mercury.teal), sDeep: rgb(P.mercury.deep), sCream: rgb(P.mercury.cream), sSand: rgb(P.mercury.sand), sSandD: rgb(P.mercury.sandDeep) };
 
 function pixel(kind: SkyKind, lon: number, lat: number): [number, number, number, number] {
   const cl_ = Math.cos(lat), px = cl_ * Math.cos(lon), py = Math.sin(lat), pz = cl_ * Math.sin(lon);
   if (kind === 'moon') {
-    // planet jump's Moon: pearl grey and cream, lavender in the shade, soft blue-lavender maria; the craters tint toward lavender instead of going black (painterly, no harsh contrast)
-    const warp = fbm(px * 2 + 3, py * 2, pz * 2, 3) - 0.5, base = fbm(px * 3 + warp * 0.8, py * 3 + warp * 0.6, pz * 3 - warp * 0.8, 5);
-    const maria = sstep(0.5, 0.62, fbm(px * 1.5 + 11, py * 1.5 + 4, pz * 1.5, 4) + 0.06 * (fbm(px * 7, py * 7, pz * 7, 2) - 0.5));
-    let c = mc(C.mCream, C.mLight, sstep(0.3, 0.75, base));
-    c = mc(c, C.mGrey, sstep(0.35, 0.7, fbm(px * 4 + 21, py * 4, pz * 4, 3)) * 0.55);
-    c = mc(c, C.mMare, maria * 0.78);
-    const sh = craters(px, py, pz, 4, 1) * 1.25 + craters(px, py, pz, 9, 7) * 0.95 + craters(px, py, pz, 19, 13) * 0.5;
-    c = sh < 0 ? mc(c, C.mDeep, cl(-sh * 0.95)) : mc(c, [255, 252, 246], cl(sh * 0.7));
-    const lav = sstep(0.45, 0.8, fbm(px * 2.2 + 31, py * 2.2, pz * 2.2, 3)); c = mc(c, C.mLav, lav * 0.3);
+    // the watercolour Moon disc: pale blue-grey and white washes, soft LIGHTER craters (a pale floor with a faint blue-grey ring), no hard shadows
+    const warp = fbm(px * 2 + 3, py * 2, pz * 2, 3) - 0.5, base = fbm(px * 2.6 + warp * 0.8, py * 2.6 + warp * 0.6, pz * 2.6 - warp * 0.8, 4);
+    let c = mc(C.mGrey, C.mWhite, sstep(0.25, 0.75, base));
+    c = mc(c, C.mBlue, sstep(0.55, 0.85, fbm(px * 1.7 + 11, py * 1.7 + 4, pz * 1.7, 3)) * 0.4);
+    const sh = craters(px, py, pz, 4, 1) * 1.1 + craters(px, py, pz, 8, 7) * 0.9 + craters(px, py, pz, 16, 13) * 0.45;
+    c = sh < 0 ? mc(c, C.mCrater, cl(-sh * 0.9)) : mc(c, C.mShade, cl(sh * 0.5));
     return [c[0], c[1], c[2], 0];
   }
   if (kind === 'jupiter') {
-    // the painted globe: cream / orange stripes, forest-green belts, a gold swirl (the great spot as a spiral); bands are painted with wobble, then streaked
-    const n = fbm(px * 2.3, py * 9, pz * 2.3, 5), n2 = fbm(px * 6 + 9, py * 24, pz * 6, 3), wob = (n - 0.5) * 2.8;
-    const ph = py * 8.5 + wob, band = Math.sin(ph) * 0.5 + 0.5, band2 = Math.sin(ph * 0.5 + 1.3 + (n2 - 0.5)) * 0.5 + 0.5;
-    let c = mc(C.jCream, C.jPeach, sstep(0.2, 0.5, band));
-    c = mc(c, C.jGold, sstep(0.45, 0.75, band));
-    c = mc(c, C.jOr, sstep(0.72, 0.95, band) * 0.9);
-    c = mc(c, C.jBr, sstep(0.9, 1.0, band) * 0.6);
-    const belt = sstep(0.68, 0.9, band2) * (1 - sstep(0.6, 0.95, band)); // the green belts sit between the warm stripes
-    c = mc(c, mc(C.jGr, C.jGrD, fbm(px * 8, py * 20, pz * 8, 3)), belt * 0.78);
-    c = mc(c, C.jCream, sstep(0.72, 0.95, n2) * 0.3 * (1 - band));
-    const gl = -0.33, dl = Math.atan2(Math.sin(lon - 1.2), Math.cos(lon - 1.2)), ex = (dl * Math.cos(lat)) / 0.26, ey = (lat - gl) / 0.125, r = Math.hypot(ex, ey);
-    if (r < 1.6) { const ang = Math.atan2(ey, ex), sw = 0.5 + 0.5 * Math.sin(ang * 2 + r * 9), spot = 1 - sstep(0.7, 1, r), ring = sstep(0.95, 1.12, r) * (1 - sstep(1.12, 1.6, r));
-      c = mc(c, C.jSw, ring * 0.6); c = mc(c, mc(C.jSpot, C.jSw, sw * 0.7), spot); }
+    // the watercolour Jupiter disc: fresh green with lighter horizontal bands (soft wobble), a few thin darker lines
+    const n = fbm(px * 2.3, py * 8, pz * 2.3, 5), n2 = fbm(px * 5 + 9, py * 20, pz * 5, 3), wob = (n - 0.5) * 2.4;
+    const band = Math.sin(py * 9 + wob) * 0.5 + 0.5, fine = Math.sin(py * 23 + wob * 2.2 + (n2 - 0.5) * 2) * 0.5 + 0.5;
+    let c = mc(C.jMid, C.jPale, sstep(0.25, 0.8, band));
+    c = mc(c, C.jLight, sstep(0.7, 1.0, band) * 0.8);
+    c = mc(c, C.jDeep, sstep(0.82, 1.0, fine) * 0.35 * (1 - band * 0.6));
+    c = mc(c, C.jDark, sstep(0.9, 1.0, fine) * sstep(0.6, 0.9, n2) * 0.25);
+    c = mc(c, C.jLight, sstep(0.72, 0.95, n2) * 0.22);
     return [c[0], c[1], c[2], 0];
   }
-  // mercury: the night sea of the painted globe: deep navy to cobalt waves with white foam crests, small dark islands with sand rims, a mint and violet aurora over the north
-  const w = fbm(px * 2.5 + 7, py * 2.5, pz * 2.5, 3) - 0.5, wv = fbm(px * 3 + w * 1.6, py * 3 + w * 1.3, pz * 3 - w * 1.6, 5);
-  const stripe = Math.sin((wv * 14 + py * 3) * Math.PI) * 0.5 + 0.5, depth = sstep(0.3, 0.7, fbm(px * 1.4 + 2, py * 1.4, pz * 1.4, 4));
-  let c = mc(C.sDeep, C.sSea, sstep(0.2, 0.8, wv * 0.6 + depth * 0.5));
-  c = mc(c, C.sMid, sstep(0.55, 0.95, stripe) * (0.35 + 0.4 * depth));
-  c = mc(c, C.sLight, sstep(0.86, 1.0, stripe * (0.7 + 0.5 * wv)) * 0.45);
-  const crest = sstep(0.74, 0.92, fbm(px * 9, py * 9, pz * 9, 3) * (0.6 + 0.8 * stripe)); c = mc(c, C.sFoam, crest * 0.3);
-  const isl = fbm(px * 2.2 + 50, py * 2.2, pz * 2.2, 4); if (isl > 0.66) { const k = sstep(0.66, 0.72, isl); c = mc(c, C.sSand, k * 0.35 * (1 - sstep(0.72, 0.8, isl))); c = mc(c, C.sDeep, sstep(0.72, 0.8, isl) * 0.8); }
-  const au = sstep(0.55, 1.1, lat) * (0.5 + 0.5 * Math.sin(lon * 3 + w * 8)); c = mc(c, mc(C.sMint, C.sVio, 0.5 + 0.5 * Math.sin(lon * 2 + lat * 7)), au * 0.6);
+  // mercury: the watercolour disc: teal / mint on top, cream and sand swirls below
+  const w = fbm(px * 2.2 + 7, py * 2.2, pz * 2.2, 3) - 0.5, wv = fbm(px * 2.6 + w * 1.8, py * 2.6 + w * 1.4, pz * 2.6 - w * 1.8, 5);
+  const k = sstep(-0.62, -0.08, lat + w * 0.5); // the texture rows run bottom-up: 0 = teal on the TOP of the screen .. 1 = sand below
+  let top = mc(C.sTeal, C.sMint, sstep(0.3, 0.75, wv)); top = mc(top, C.sDeep, sstep(0.62, 0.9, fbm(px * 5, py * 5, pz * 5, 3)) * 0.25);
+  const sw = Math.sin((wv * 11 + py * 4) * Math.PI) * 0.5 + 0.5; let low = mc(C.sSand, C.sCream, sstep(0.3, 0.8, sw)); low = mc(low, C.sSandD, sstep(0.8, 1.0, sw) * 0.5);
+  const c = mc(top, low, k);
   return [c[0], c[1], c[2], 0];
 }
 

@@ -53,3 +53,7 @@ Colours below were read from the images (median-cut of the disc centre) and from
 - `lib/bluena/skyLook.ts` `SKY_PAL`: the planet-jump palettes; `skyTex.ts` paints Moon / Jupiter / Mercury from them.
 - Painterly brush overlay: a 128 px tileable stroke texture (`brushData`) read in the planet shader: stroke brightness, a small colour drag along the stroke flow, a second finer grain pass, and a mild saturation lift. 1 extra texture, no extra draws.
 - The Moon view shows the Moon; no cloud shell (one draw and ~3.7k tris less).
+
+## 6. Update 2026-12-21 (later): watercolour-disc colours, four looks, no glow
+
+The planet-jump navy/orange palette is no longer the target. The sky planets use the watercolour discs' colours: Moon pale blue-grey and white with soft lighter craters, Jupiter fresh green with lighter horizontal bands, Mercury teal/mint over cream and sand swirls. The halo and the atmosphere rim are removed (crisp anti-aliased edge). Looks (`?skystyle=`, default 1): 1 watercolour, 2 Van Gogh, 3 visible brush (gouache), 4 chalk pastel on toned paper. One shared surface texture per planet; the look is a shader branch (no extra textures or draws).

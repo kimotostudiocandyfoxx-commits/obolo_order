@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SKY_PAL, hexRgb, skyDiscPx, skyEntrance, skyLayout } from './skyLook';
+import { SKY_PAL, hexRgb, skyDiscPx, skyEntrance, skyLayout, skyStyleFrom } from './skyLook';
 
 describe('skyEntrance', () => {
   it('starts hidden and slightly small, ends fully shown at scale 1', () => {
@@ -30,3 +30,5 @@ describe('the planet stays a sphere', () => {
 describe('palettes', () => {
   it('are valid hex colours', () => { for (const pal of Object.values(SKY_PAL)) for (const c of Object.values(pal)) expect(hexRgb(c).every((v) => v >= 0 && v <= 255 && !Number.isNaN(v))).toBe(true); });
 });
+
+describe('skyStyleFrom', () => { it('defaults to 1 and accepts 1..4 only', () => { expect(skyStyleFrom('')).toBe(1); expect(skyStyleFrom('?skystyle=3')).toBe(3); expect(skyStyleFrom('?skystyle=4')).toBe(4); expect(skyStyleFrom('?skystyle=9')).toBe(1); }); });
