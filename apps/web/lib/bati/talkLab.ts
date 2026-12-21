@@ -46,11 +46,20 @@ export const INSIDE_LINE_HEIGHT = 1.2;
 export const insideBase = (w: number, kb: boolean) => Math.max(17, Math.round(textBase(w, kb) * INSIDE_TEXT_SCALE * 10) / 10);
 
 /** layout 5 background bubble and Bati: 'overlap' = the big bubble reaches the bottom edge and Bati is drawn over its left/lower edge; 'inside' = one big soft cloud contains Bati (lower left) and the messages (upper right) */
-export type Fit = 'overlap' | 'inside';
-export const parseFit = (v: string | null | undefined): Fit => (v === 'overlap' ? 'overlap' : 'inside');
+export type Fit = 'beside' | 'overlap' | 'inside';
+/** default 'beside' (owner 12/21: the earlier look): Bati on the left, one big bubble to its right with the tail to his mouth, no overlap */
+export const parseFit = (v: string | null | undefined): Fit => (v === 'overlap' ? 'overlap' : v === 'inside' ? 'inside' : 'beside');
 export type FitGeo = { bubble: { left: number; top: number; right: number; bottom: number }; bati: { left: number; bottom: number }; pad: { top: number; right: number; bottom: number; left: number } };
 /** pixel boxes in STAGE coordinates (origin top-left of the stage; a negative bottom reaches into the composer's band down to the screen's bottom edge) */
 function fitRaw(fit: Fit, o: { w: number; stageH: number; compH: number; landscape: boolean; railW: number; stripH: number; figW: number; figH: number }): FitGeo {
+  if (fit === 'beside') {
+    if (o.landscape) {
+      const batiLeft = o.railW + 8;
+      return { bubble: { left: batiLeft + o.figW + 30, top: 6, right: 14, bottom: 10 }, bati: { left: batiLeft, bottom: 6 }, pad: { top: 22, right: 24, bottom: 22, left: 26 } };
+    }
+    // portrait / phone: the strip, the bubble across the width, Bati below it at the left (the tail goes down to his mouth)
+    return { bubble: { left: 12, top: o.stripH + 2, right: 12, bottom: o.figH + 22 }, bati: { left: 14, bottom: 6 }, pad: { top: 20, right: 22, bottom: 20, left: 22 } };
+  }
   const down = -(o.compH - 6); // the bubble reaches the bottom edge of the screen
   if (o.landscape) {
     const batiLeft = o.railW + 8;
@@ -69,6 +78,7 @@ export function fitGeometry(fit: Fit, o: Parameters<typeof fitRaw>[1]): FitGeo {
   // the text area's corners must stay inside the painted shape (superellipse / cloud with its wobble): never less than the corner inset
   const bw = o.w - g.bubble.left - g.bubble.right, bh = o.stageH - g.bubble.top - g.bubble.bottom;
   const ins = cornerInset(bw, bh, fit === 'inside' ? { p: 2.6, path: 18, rough: 0.04 } : {});
+  if (fit === 'beside') return { ...g, pad: { top: Math.max(g.pad.top, ins), right: Math.max(g.pad.right, ins), bottom: Math.max(g.pad.bottom, ins), left: Math.max(g.pad.left, ins) } };
   return { ...g, pad: { top: Math.max(g.pad.top, ins), right: Math.max(g.pad.right, ins), bottom: g.pad.bottom, left: Math.max(g.pad.left, ins) } };
 }
 

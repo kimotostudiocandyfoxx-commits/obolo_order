@@ -81,7 +81,7 @@ describe('Bati voice', () => {
 import { fitGeometry, insideBase, INSIDE_TEXT_SCALE, parseFit } from './talkLab';
 describe('layout 5 fit and text size', () => {
   const o = { w: 1180, stageH: 640, compH: 124, landscape: true, railW: 72, stripH: 64, figW: 380, figH: 300 };
-  it('parses the fit', () => { expect(parseFit('overlap')).toBe('overlap'); expect(parseFit('inside')).toBe('inside'); expect(parseFit(null)).toBe('inside'); });
+  it('parses the fit', () => { expect(parseFit('overlap')).toBe('overlap'); expect(parseFit('inside')).toBe('inside'); expect(parseFit(null)).toBe('beside'); expect(parseFit('beside')).toBe('beside'); });
   it('both bubbles reach the bottom edge (into the composer band)', () => {
     for (const f of ['overlap', 'inside'] as const) for (const l of [true, false]) {
       const g = fitGeometry(f, { ...o, landscape: l });
@@ -130,5 +130,30 @@ describe('bubble fits its text', () => {
   it('layout 5 text areas respect the corner inset', () => {
     const g = fitGeometry('inside', { w: 1180, stageH: 640, compH: 124, landscape: true, railW: 72, stripH: 64, figW: 380, figH: 300 });
     expect(g.pad.top).toBeGreaterThanOrEqual(24); expect(g.pad.right).toBeGreaterThanOrEqual(26);
+  });
+});
+
+describe('beside (the default fit)', () => {
+  const o = { w: 1180, stageH: 640, compH: 124, landscape: true, railW: 72, stripH: 64, figW: 380, figH: 300 };
+  it('landscape: the bubble starts right of Bati (no overlap) and stays above the composer', () => {
+    const g = fitGeometry('beside', o);
+    expect(g.bubble.left).toBeGreaterThanOrEqual(g.bati.left + o.figW);
+    expect(g.bubble.bottom).toBeGreaterThanOrEqual(0);
+  });
+  it('portrait: the bubble ends above Bati\'s head', () => {
+    const g = fitGeometry('beside', { ...o, landscape: false, w: 390, figW: 190, figH: 160 });
+    expect(g.bubble.bottom).toBeGreaterThanOrEqual(160 + g.bati.bottom);
+    expect(g.pad.left).toBeGreaterThanOrEqual(22);
+  });
+});
+
+import { HUG_P } from '../moonchat/bubble';
+describe('hugging bubble with the squarer exponent', () => {
+  it('text fits with clear padding', () => {
+    for (const [tw, th] of [[120, 42], [234, 130], [204, 120]] as [number, number][]) {
+      const { w, h } = fitBlob(tw, th, { pad: 22, p: HUG_P });
+      expect(textFits(tw + 44, th + 44, w, h, { p: HUG_P })).toBe(true);
+    }
+    expect(fitBlob(234, 120, { pad: 22, p: HUG_P }).w).toBeLessThan(fitBlob(234, 120, { pad: 22 }).w);
   });
 });

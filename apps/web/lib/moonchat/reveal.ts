@@ -1,4 +1,5 @@
 import { chunkText } from './chunks';
+import { fixLines } from './wrap';
 import { DEFAULT_REVEAL, SPEED_DEFAULT, lineSeconds, revealTiming, type RevealStyle } from './revealStyle';
 
 /**
@@ -16,7 +17,7 @@ export const CALM_LINE_S = 0.3;
 export const charsPerLine = (widthPx: number, basePx: number): number => Math.max(8, Math.floor(widthPx / (basePx * 1.3)));
 
 /** a message as display lines: sentence ends first, then commas, then by length; every line is at most `cpl` characters; joined they give the text back */
-export const splitDisplayLines = (text: string, cpl: number): string[] => chunkText(text, cpl);
+export const splitDisplayLines = (text: string, cpl: number): string[] => fixLines(chunkText(text, cpl), cpl);
 
 export type RevealLine = { msg: number; line: number; text: string; start: number; end: number };
 

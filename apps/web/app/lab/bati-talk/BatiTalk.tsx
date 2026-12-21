@@ -83,7 +83,7 @@ const Shape = BigBubble;
 function Line({ text, base, tone = 'them', instant, calm, dim }: { text: string; base: number; tone?: 'them' | 'me'; instant?: boolean; calm?: boolean; dim?: boolean }) {
   // fast reveal (owner 12/21: crisp, no waiting): the voice pace is shortened to REVEAL_SCALE
   const plan = useMemo(() => { const p = renderPlan({ text, speaker: { id: tone === 'me' ? 'me' : 'bati' } }); return { ...p, seconds: p.seconds * REVEAL_SCALE }; }, [text, tone]);
-  return <div style={{ opacity: dim ? 0.62 : 1 }}><TypeLine plan={plan} base={base} tone={tone} instant={instant} calm={calm || tone === 'me'} /></div>;
+  return <div style={{ opacity: dim ? 0.62 : 1, textWrap: 'balance', lineBreak: 'strict' }}><TypeLine plan={plan} base={base} tone={tone} instant={instant} calm={calm || tone === 'me'} /></div>;
 }
 
 function PriceCard({ it, base, onDecide }: { it: Extract<Item, { kind: 'price' }>; base: number; onDecide: (id: number, ok: boolean) => void }) {
@@ -139,7 +139,7 @@ function History({ items, base, preview, onRetract, style }: { items: Item[]; ba
 function Inside({ items, base, onDecide, preview, onRetract, wipe }: { items: Item[]; base: number; onDecide: (id: number, ok: boolean) => void; preview: (c: CardItem) => void; onRetract: (id: number) => void; wipe: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { const el = ref.current; if (el) el.scrollTop = el.scrollHeight; }, [items.length, items[items.length - 1]]);
-  const small = (mine: boolean): CSSProperties => ({ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '86%', padding: `${base * 0.28}px ${base * 0.5}px`, background: mine ? '#4a4796' : '#36408f', border: `3px solid ${CREAM}66`, borderRadius: mine ? '26px 24px 8px 26px / 24px 26px 10px 24px' : '24px 26px 26px 8px / 26px 24px 24px 10px', boxSizing: 'border-box' });
+  const small = (mine: boolean): CSSProperties => ({ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '94%', padding: `${base * 0.28}px ${base * 0.5}px`, background: mine ? '#4a4796' : '#36408f', border: `3px solid ${CREAM}66`, borderRadius: mine ? '26px 24px 8px 26px / 24px 26px 10px 24px' : '24px 26px 26px 8px / 26px 24px 24px 10px', boxSizing: 'border-box' });
   return (
     <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
       <div ref={ref} data-inside-list key={wipe} style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: base * 0.4, padding: '6px 4px', scrollbarWidth: 'none', overscrollBehavior: 'contain', animation: wipe ? 'bt-swap .45s ease-out both' : undefined }}>
@@ -394,7 +394,7 @@ export default function BatiTalk() {
     const g = fitGeometry(fit, { w: W, stageH, compH, landscape, railW, stripH, figW, figH });
     const ib = insideBase(W, kb);
     const bubble = (
-      <Shape kind={fit === 'inside' ? 'cloud' : 'blob'} fill={BUBBLE} seed={7} tip={fit === 'overlap' ? mouth : undefined} watch={() => figRef.current}
+      <Shape kind={fit === 'inside' ? 'cloud' : 'blob'} fill={BUBBLE} seed={7} tip={fit === 'inside' ? undefined : mouth} watch={() => figRef.current}
         style={{ position: 'absolute', left: g.bubble.left, top: g.bubble.top, right: g.bubble.right, bottom: g.bubble.bottom, display: 'flex', flexDirection: 'column' }}
         innerStyle={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', padding: `${g.pad.top}px ${g.pad.right}px ${g.pad.bottom}px ${g.pad.left}px` }}>
         <div data-inside style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
