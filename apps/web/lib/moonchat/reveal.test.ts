@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CALM_LINE_S, LINE_GAP_S, charsPerLine, markTime, messageEnd, revealPlan, sequential, splitDisplayLines } from './reveal';
-import { lineSeconds } from './revealStyle';
+import { CALM_LINE_S, LINE_GAP_S, charsPerLine, markTime, messageEnd, retimeToReveal, revealPlan, sequential, splitDisplayLines } from './reveal';
+import { lineSeconds, revealTiming } from './revealStyle';
 
 const LONG = 'きょうね、月の魔法でお花がさいたの。ほんとにきれいだったから、あとでいっしょに見にいこうよ。ぜったい気に入ると思う！';
 
@@ -43,6 +43,27 @@ describe('sequential line reveal', () => {
     expect(messageEnd(lines)).toBeCloseTo(plan[plan.length - 1].end, 6);
     const t = markTime(lines);
     expect(t(0)).toBe(0);
-    expect(t(0)).toBe(0); // marks stay on the voice pace (the figure speaks at that pace), not on the faster text schedule
+    expect(t([...lines[0]].length)).toBeCloseTo(plan[1].start, 6); // the first character of line 2 appears when line 2 starts
+    const n0 = [...lines[0]].length;
+    expect(t(n0 + 3)).toBeCloseTo(plan[1].start + revealTiming([...lines[1]].length).delays[3], 6);
+  });
+});
+
+describe('the figure follows the reveal pace', () => {
+  const lines = splitDisplayLines(LONG, 14);
+  const base = { seconds: 9, span: 9, slotMarks: [{ at: 7.7, slot: 'happy', ch: 20 }, { at: 1, slot: 'x' }] };
+  it('its talk / sticker loop ends when the text has finished appearing (not at the old voice pace)', () => {
+    const r = retimeToReveal(base, lines);
+    expect(r.seconds).toBeCloseTo(messageEnd(lines), 6);
+    expect(r.span).toBe(r.seconds);
+    expect(r.seconds).toBeLessThan(base.seconds / 2);
+  });
+  it('a mark lands on its character in the per-character schedule; a faster speed moves it earlier; marks without a position are kept', () => {
+    const slow = retimeToReveal(base, lines, { speed: 1 });
+    const fast = retimeToReveal(base, lines, { speed: 2.5 });
+    expect(slow.slotMarks[0].at).toBeCloseTo(markTime(lines, { speed: 1 })(20), 6);
+    expect(fast.slotMarks[0].at).toBeLessThan(slow.slotMarks[0].at);
+    expect(slow.slotMarks[1]).toEqual({ at: 1, slot: 'x' });
+    expect(fast.slotMarks[0].at).toBeGreaterThan(0);
   });
 });

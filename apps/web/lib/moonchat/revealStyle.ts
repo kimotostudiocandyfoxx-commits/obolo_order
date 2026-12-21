@@ -64,11 +64,3 @@ export const sweepSeconds = (n: number, speed = SPEED_DEFAULT): number => lineSe
 /** the soft edge mask for brush-sweep: a 300%-wide gradient slid across the line (position 100% = hidden, 0% = shown) */
 export const SWEEP_MASK = 'linear-gradient(90deg,#000 44%,rgba(0,0,0,0) 56%)';
 export const SWEEP_SIZE = '300% 100%';
-
-export const STYLE_KEY = 'obolo.moonchat.reveal';
-export const SPEED_KEY = 'obolo.moonchat.revealspeed';
-/** the viewer's saved style / speed (localStorage may throw or be empty) */
-export const readStyle = (): RevealStyle | null => { try { return parseRevealStyle(localStorage.getItem(STYLE_KEY)); } catch { return null; } };
-export const saveStyle = (s: RevealStyle): void => { try { localStorage.setItem(STYLE_KEY, s); } catch { /* not saved */ } };
-export const readSpeed = (): number | null => { try { return parseSpeed(localStorage.getItem(SPEED_KEY)); } catch { return null; } };
-export const saveSpeed = (v: number): void => { try { localStorage.setItem(SPEED_KEY, String(v)); } catch { /* not saved */ } };

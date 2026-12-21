@@ -28,7 +28,7 @@ export type RenderPlan = {
   /** the sticker (id) the line starts with: the sender's pick, else the mood rules' emotion */
   slotId: string;
   /** the sender's per-phrase changes, as TIMES: from `at` seconds into the line (the voice pace) the sticker is `slot` */
-  slotMarks: { at: number; slot: string }[];
+  slotMarks: { at: number; slot: string; /** the mark's character index in the text (so a later retime to the reveal schedule can place it) */ ch?: number }[];
   /** how long the whole line takes to appear (s) */
   span: number;
   /** the sender's sticker choice was explicit (meta.slot) */
@@ -123,7 +123,7 @@ export function renderPlan(i: { text: string; speaker: { id: string; name?: stri
     textFx: MOOD_FX[mood],
     expr,
     slotId: meta?.slot ?? auto,
-    slotMarks: (meta?.marks ?? []).filter((k) => k.at < [...text].length).map((k) => ({ at: at(k.at), slot: k.slot })),
+    slotMarks: (meta?.marks ?? []).filter((k) => k.at < [...text].length).map((k) => ({ at: at(k.at), slot: k.slot, ch: k.at })),
     span: Math.max(speakSeconds(text), scheduleEnd(chunks)),
     chosen: !!meta?.slot,
     exprHold: HOLD_S[expr],

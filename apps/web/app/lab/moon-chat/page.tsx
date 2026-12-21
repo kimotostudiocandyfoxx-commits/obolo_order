@@ -26,7 +26,7 @@ import { parseRevealStyle, parseSpeed } from '@/lib/moonchat/revealStyle';
  *   ?order=top  hidden experiment: newest at the top (default = an ordinary chat: oldest at the top, newest at the bottom, mine right / friend's left)
  *   ?feet=0.5,0.78  where the figure's feet stand (fractions of the stage; in the Moon: the projected feet of the 3D friend)
  *   ?voice=1|0  EXPERIMENTAL read the friend's lines aloud (speechSynthesis, on device; saved)    ?voicelab=1  the small 'こえの設定' tuning sheet
- *   ?reveal=soft-fade|soft-wave|word-bloom|ink-wash|brush-sweep  how the text appears (default: the choice made at /lab/moon-chat-reveal, else soft-fade)   ?speed=0.7..2.5  reveal speed (default 1.6 = はやい)
+ *   ?reveal=soft-fade|soft-wave|word-bloom|ink-wash|brush-sweep  how the text appears (lab only; default and final: soft-fade)   ?speed=0.7..2.5  reveal speed (default 1.6 = はやい)
  *   ?preview=1|0  じぶんの見え方: your figure plays the line you sent, as the friend sees it, then back (default on; own figure = e01 with the e01 pack)
  *   ?chrome=0 hide the lab buttons     ?light=1 light mode     ?sky=still|gradient (default still: the current plaza)
  */

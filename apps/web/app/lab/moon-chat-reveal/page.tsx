@@ -4,12 +4,12 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { TYPE_CSS, TypeLine, FONT } from '@/components/moonchat/TypeLine';
 import { renderPlan } from '@/lib/moonchat/adapter';
 import { LINE_GAP_S, revealPlan, splitDisplayLines } from '@/lib/moonchat/reveal';
-import { DEFAULT_REVEAL, REVEAL_STYLES, SPEED_PRESETS, STYLE_INFO, readStyle, saveStyle, type RevealStyle } from '@/lib/moonchat/revealStyle';
+import { DEFAULT_REVEAL, REVEAL_STYLES, SPEED_PRESETS, STYLE_INFO, type RevealStyle } from '@/lib/moonchat/revealStyle';
 import { parseSky, skyBackground } from '@/lib/moonchat/sky';
 
 /**
  * /lab/moon-chat-reveal (lab only): the same three lines revealed with each of the five styles side by side on the Moon-sky backdrop.
- * Tap a panel to choose it (saved in this browser; the chat uses it when no ?reveal= is given). ?auto=1 replays on load (for recordings); ?speed=1|1.6|2.5.
+ * The owner chose soft-fade at はやい (final); the chat no longer reads any stored choice. Tapping a panel only marks it here. ?auto=1 replays on load (for recordings); ?speed=1|1.6|2.5.
  */
 const SAMPLES = ['こんにちは！', 'きょうは月が、とてもきれいだよ。あとで一緒に見にいこうね。', 'バティ、ありがとう！うれしいな。'];
 
@@ -24,12 +24,11 @@ function Lab() {
     const sp = Number(q.get('speed'));
     if (sp > 0) setSpeed(sp);
     setOnly(q.get('only'));
-    setPick(readStyle() ?? DEFAULT_REVEAL);
     const f = () => setPortrait(window.innerHeight > window.innerWidth);
     f(); window.addEventListener('resize', f);
     return () => window.removeEventListener('resize', f);
   }, []);
-  const choose = (s: RevealStyle) => { setPick(s); saveStyle(s); };
+  const choose = (s: RevealStyle) => setPick(s);
   const again = () => setRun((n) => n + 1);
   const styles = REVEAL_STYLES.filter((s) => !only || only.split(',').includes(s));
   const solo = styles.length === 1; // one big panel (for recordings)

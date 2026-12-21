@@ -1,5 +1,5 @@
-import { chunkText, charTimes } from './chunks';
-import { DEFAULT_REVEAL, SPEED_DEFAULT, lineSeconds, type RevealStyle } from './revealStyle';
+import { chunkText } from './chunks';
+import { DEFAULT_REVEAL, SPEED_DEFAULT, lineSeconds, revealTiming, type RevealStyle } from './revealStyle';
 
 /**
  * STRICTLY SEQUENTIAL line reveal (owner 12/20: two lines must never start appearing at the same time). A message is split into DISPLAY LINES — each short
@@ -47,5 +47,30 @@ export function sequential(plan: readonly RevealLine[]): boolean {
 /** the time the whole message has finished appearing (the figure keeps speaking until then) */
 export const messageEnd = (lines: readonly string[], o: { style?: RevealStyle; speed?: number } = {}): number => { const p = revealPlan([lines], o); return p.length ? p[p.length - 1].end : 0; };
 
-/** the sender's marks (character positions) as times on the VOICE-PACED schedule (the figure and the voice keep that pace; only the text appears faster), for the figure's sticker switches */
-export const markTime = (lines: readonly string[]) => charTimes([...lines]);
+/**
+ * The sender's marks (character positions of the whole text, the lines joined) as times on THE REVEAL schedule: character i of line k appears at the line's
+ * start (same gaps as revealPlan) plus its own delay in that line, so the figure's sticker switches land when the words appear.
+ */
+export function markTime(lines: readonly string[], o: { style?: RevealStyle; speed?: number } = {}): (i: number) => number {
+  const style = o.style ?? DEFAULT_REVEAL;
+  const speed = o.speed ?? SPEED_DEFAULT;
+  const plan = revealPlan([lines], { style, speed });
+  const starts: { from: number; at: number; delays: number[] }[] = [];
+  let from = 0;
+  plan.forEach((l) => { const n = [...l.text].length; starts.push({ from, at: l.start, delays: revealTiming(n, style, speed).delays }); from += n; });
+  return (i: number) => {
+    let k = starts[0];
+    for (const s of starts) if (i >= s.from) k = s;
+    return k ? k.at + (k.delays[Math.min(k.delays.length - 1, i - k.from)] ?? 0) : 0;
+  };
+}
+
+/**
+ * The figure follows the REVEAL pace (not the old voice pace): its talk / sticker loop (`seconds`, `span`) ends when the lines have finished appearing and
+ * the marks {at, slot} are timed against the per-character schedule. `ch` (the mark's character index) is kept by the adapter for this.
+ */
+export function retimeToReveal<P extends { seconds: number; span: number; slotMarks: { at: number; slot: string; ch?: number }[] }>(plan: P, lines: readonly string[], o: { style?: RevealStyle; speed?: number } = {}): P {
+  const end = Math.max(0.5, messageEnd(lines, o));
+  const t = markTime(lines, o);
+  return { ...plan, seconds: end, span: end, slotMarks: plan.slotMarks.map((k) => (k.ch == null ? k : { ...k, at: t(k.ch) })) };
+}
