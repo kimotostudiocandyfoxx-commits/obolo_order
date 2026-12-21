@@ -166,7 +166,8 @@ export function createStrokeFx(o: { scene: THREE.Object3D; light: boolean; reduc
         p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.ang += p.spin * dt;
         p.vy *= 1 - 0.8 * dt;
         aP[n * 4] = p.x; aP[n * 4 + 1] = p.y; aP[n * 4 + 2] = p.z; aP[n * 4 + 3] = p.flat;
-        aA[n * 4] = p.len * 1.25; aA[n * 4 + 1] = p.wid * (p.cell >= 8 ? 7.5 : 5.5); // the painted stroke fills about 1/6 (a flick 1/8) of its cell's width and 4/5 of its height aA[n * 4 + 2] = p.ang; aA[n * 4 + 3] = p.cell;
+        aA[n * 4] = p.len * 1.25; aA[n * 4 + 1] = p.wid * (p.cell >= 8 ? 7.5 : 5.5); // the painted stroke fills about 1/6 (a flick 1/8) of its cell's width and 4/5 of its height
+        aA[n * 4 + 2] = p.ang; aA[n * 4 + 3] = p.cell;
         aC[n * 4] = p.col.r; aC[n * 4 + 1] = p.col.g; aC[n * 4 + 2] = p.col.b; aC[n * 4 + 3] = p.seed;
         aL[n * 2] = life; aL[n * 2 + 1] = 0;
         n++;

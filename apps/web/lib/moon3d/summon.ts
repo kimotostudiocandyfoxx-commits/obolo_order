@@ -289,3 +289,25 @@ export function cardAlpha(phase: SummonPhase, shell: boolean, t: number): number
 export function visibility(phase: SummonPhase, shell: boolean): Visibility {
   return { cards: phase === 'open' || (!shell && phase === 'solidify') || (shell && phase === 'closing'), friend: phase === 'rising' || phase === 'chat' || phase === 'sinking' };
 }
+
+/**
+ * The pad owns the pointer / holds the hero while the picker or the summon sequence plays. Once the friend STANDS ('chat') or sinks away the world owns the hero again: the chat's
+ * run-to-friend and glide must not be aborted by the pad (the R138 bug: isOpen() was `phase !== 'closed'`, so the auto-run aborted on its first frame and the chat never started).
+ */
+export const padBusy = (p: SummonPhase) => p === 'open' || p === 'solidify' || p === 'closing' || p === 'hold' || p === 'rising';
+
+/**
+ * The picker / summon camera looks at the shell FRONTALLY (owner 12/21): along the shell's facing direction (its front normal = PAD_YAW about +y), ~27 degrees down, so the lid, the bowl and the
+ * hologram row are seen head-on. The follow camera's yaw (0) and pitch blend to these with the pad's open amount k (0..1; the 0.55 s open ease gives the 0.6-0.8 s dolly), so the path is smooth.
+ * Everything (picker, summon sequence, the friend standing, the chat approach) shares the same focus; on close k returns to 0 and the normal follow camera is back.
+ */
+export const CAM_FOR_PAD = { yaw: PAD_YAW, pitch: (27 * Math.PI) / 180, focusBack: 0.1 };
+/** the pad's front normal on the ground (unit, x / z) */
+export const padFront = (yaw = PAD_YAW) => ({ x: Math.sin(yaw), z: Math.cos(yaw) });
+/** the camera offset from its focus (unit direction scaled by dist) for the follow pitch0 blended with the pad's by k */
+export function padCamOffset(k: number, pitch0: number, dist: number): { x: number; y: number; z: number } {
+  const e = Math.min(1, Math.max(0, k)), yaw = CAM_FOR_PAD.yaw * e, pitch = pitch0 + (CAM_FOR_PAD.pitch - pitch0) * e;
+  return { x: Math.sin(yaw) * Math.cos(pitch) * dist, y: Math.sin(pitch) * dist, z: Math.cos(yaw) * Math.cos(pitch) * dist };
+}
+/** the focus point at the full pad view (a little behind the shell along its axis so it sits low enough to leave the hologram row room) */
+export const padFocus = () => { const f = padFront(); return { x: PAD.x - f.x * CAM_FOR_PAD.focusBack, z: PAD.z - f.z * CAM_FOR_PAD.focusBack }; };
