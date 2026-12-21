@@ -62,7 +62,7 @@ export function OwnPreview({ machine, plan, rp, lineKey, figId, pack, name, calm
   const { width: W, height: H, fig, text: T, tailY, tailLen } = geo;
   const d = bubblePath(W, H, tailY, tailLen);
   const figH = fig.height, figW = (figH * 512) / 768;
-  const figTop = fig.top + fig.height - figH * feetFrac - 6; // the feet stand 6 px above the figure box's bottom edge
+  const figTop = fig.top + fig.height - figH * feetFrac; // the feet stand on the figure box's bottom edge (footPad above the bubble's bottom)
   const textPlan: RenderPlan = { ...rp, seconds: Math.max(0.3, Math.min(rp.seconds, (plan.holdMs * 0.7) / 1000)) };
   return (
     <div
@@ -75,7 +75,7 @@ export function OwnPreview({ machine, plan, rp, lineKey, figId, pack, name, calm
         transform: fade ? 'none' : `translate3d(${hiddenX}px,0,0)`, opacity: fade ? 0 : 1, willChange: fade ? 'opacity' : 'transform',
       }}
     >
-      <svg width={W + tailLen + 8} height={H + 8} viewBox={`${-tailLen - 4} -4 ${W + tailLen + 8} ${H + 8}`} style={{ position: 'absolute', left: -tailLen - 4, top: -4, overflow: 'visible' }} aria-hidden>
+      <svg width={W + tailLen + 8} height={H + 8} viewBox={`-4 -4 ${W + tailLen + 8} ${H + 8}`} style={{ position: 'absolute', left: -4, top: -4, overflow: 'visible' }} aria-hidden>
         <path d={d} fill={NIGHT} stroke={NIGHT} strokeWidth={9} strokeLinejoin="round" />
         <path d={d} fill={PANEL} stroke={CREAM} strokeWidth={4} strokeLinejoin="round" />
         {/* the dry-brush line: a broken gold stroke just inside the rim */}
@@ -87,9 +87,9 @@ export function OwnPreview({ machine, plan, rp, lineKey, figId, pack, name, calm
           <FlatFigure id={figId} h={figH} plan={plan.sticker || plan.kind === 'echo' ? rp : null} lineKey={lineKey} calm={calm} stickers={pack} />
         </div>
       </div>
-      <b style={{ position: 'absolute', left: fig.left + 6, top: 6, fontSize: 14, color: CREAM, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>{name}</b>
-      <div data-own-text style={{ position: 'absolute', left: T.left, top: T.top, width: T.width, height: T.height, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 2px', overflow: 'hidden', textAlign: 'center' }}>
-        <TypeLine plan={textPlan} base={Math.max(15, Math.min(base * 0.8, geo.compact ? 20 : 26))} calm={calm} atOnce={calm} tone="them" />
+      <b style={{ position: 'absolute', left: fig.left + 6, top: fig.top + 2, fontSize: 14, color: CREAM, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>{name}</b>
+      <div data-own-text style={{ position: 'absolute', left: T.left, top: T.top, width: T.width, height: T.height, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '0 2px 4px', overflow: 'hidden', textAlign: 'center' }}>
+        <TypeLine plan={textPlan} base={Math.max(19, Math.min(base * 1.0, geo.compact ? 25 : 32))} calm={calm} atOnce={calm} tone="them" />
       </div>
     </div>
   );
