@@ -6,7 +6,7 @@ import {
   viewScale, windowOf, type BrowseFolder, type BrowseItem, type CollectionSource, type Pose, type Undo,
 } from '@/lib/moon3d/domeBrowse';
 import { rng } from './paint';
-import { SHELF_COLORS, PLANET_BASE, MARKS, ringStrokes, ringSeed, BADGE } from '@/lib/bluena/shelfStyle';
+import { SHELF_COLORS, PLANET_BASE, MARKS, ringStrokes, ringSeed, BADGE, LETTER_FONT, NOTE, VTAG, starPath, CLOUD_MARK, PEBBLE, TAG, tagOutline, smoothPath } from '@/lib/bluena/shelfStyle';
 
 /**
  * The seated view's collection browser on the glass: FOLDER ROWS stacked vertically (the focused one large and centred, the neighbours above / below smaller
@@ -64,7 +64,8 @@ export type DomeBrowser = {
 };
 
 const S = 192, COLS = 4, ROWS = 7, N_CELLS = COLS * ROWS; // atlas 768 x 1344
-const LW = 512, LH = 128; // a label tab
+const LW = 640, LH = 128; // a label tab (logical units; 5:1)
+const KA = 2, KL = 3; // the canvases are painted at KA x (thumbnails) and KL x (labels) their logical size, so the painted details stay crisp on a dsf 3 phone
 const K_IN = 0.985; // the thumbnails hang a hair inside the glass
 const FONTS = '"Hiragino Maru Gothic ProN","Zen Maru Gothic","Yu Gothic","Noto Sans JP",sans-serif';
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
@@ -106,15 +107,17 @@ export function createDomeBrowser(o: {
 
   // ---- the atlas (circle mask + backing + dry-brush ring baked per cell) ----
   const atlasC = document.createElement('canvas');
-  atlasC.width = S * COLS; atlasC.height = S * ROWS;
+  atlasC.width = S * COLS * KA; atlasC.height = S * ROWS * KA;
   const A = atlasC.getContext('2d')!;
+  A.setTransform(KA, 0, 0, KA, 0, 0); A.imageSmoothingQuality = 'high';
   const atlas = new THREE.CanvasTexture(atlasC);
   atlas.colorSpace = THREE.SRGBColorSpace; atlas.generateMipmaps = false; atlas.minFilter = THREE.LinearFilter; atlas.anisotropy = 1;
   const labC = document.createElement('canvas');
-  labC.width = LW; labC.height = LH * 4;
+  labC.width = LW * KL; labC.height = LH * 4 * KL;
   const L = labC.getContext('2d')!;
+  L.setTransform(KL, 0, 0, KL, 0, 0); L.imageSmoothingQuality = 'high';
   const labTex = new THREE.CanvasTexture(labC);
-  labTex.colorSpace = THREE.SRGBColorSpace; labTex.generateMipmaps = false; labTex.minFilter = THREE.LinearFilter; labTex.anisotropy = 1;
+  labTex.colorSpace = THREE.SRGBColorSpace; labTex.generateMipmaps = true; labTex.minFilter = THREE.LinearMipmapLinearFilter; labTex.magFilter = THREE.LinearFilter; labTex.anisotropy = 8; // mipmaps + anisotropy: the label text stays sharp at the tag's on-screen size, also when the row is far
 
   // ---- geometry: N quads each, preallocated ----
   const mk = (n: number, uvOf: (q: number) => [number, number, number, number]) => {
@@ -225,18 +228,28 @@ export function createDomeBrowser(o: {
     A.restore();
     ring(cx, cy, r, ringSeed(item.id), item.kind === 'bundle');
     const bx = cx + Math.cos(BADGE.angle) * (r + 2), by = cy + Math.sin(BADGE.angle) * (r + 2), br = S * BADGE.cellShare;
+    const disc = (x: number, y: number, rad: number) => { A.fillStyle = SHELF_COLORS.cream; A.beginPath(); A.arc(x, y, rad, 0, TAU); A.fill(); A.strokeStyle = TAG.outline; A.lineWidth = 2.2; A.stroke(); A.strokeStyle = SHELF_COLORS.badgeLine; A.lineWidth = 1; A.beginPath(); A.arc(x, y, rad - 3, 0, TAU); A.stroke(); };
     if (item.kind === 'song') {
-      // a tiny brushed music note on the ring (lower right)
-      A.fillStyle = '#f6ecd2'; A.beginPath(); A.arc(bx, by, br, 0, TAU); A.fill();
-      A.strokeStyle = 'rgba(120,98,70,0.7)'; A.lineWidth = 1.6; A.stroke();
-      A.fillStyle = '#5a4a7a'; A.strokeStyle = '#5a4a7a'; A.lineWidth = 2.6; A.lineCap = 'round';
-      A.beginPath(); A.ellipse(bx - 3.5, by + 5, 4.6, 3.4, -0.4, 0, TAU); A.fill();
-      A.beginPath(); A.moveTo(bx + 0.6, by + 4); A.lineTo(bx + 0.6, by - 8); A.quadraticCurveTo(bx + 6, by - 7, bx + 7, by - 1); A.stroke();
+      // the music note badge: a cream disc with a brush outline and a painted note (the recipe is shared with the sheet: shelfStyle NOTE)
+      disc(bx, by, br);
+      A.save(); A.translate(bx, by); A.scale(NOTE.scale, NOTE.scale);
+      A.fillStyle = SHELF_COLORS.badgeInk; A.strokeStyle = SHELF_COLORS.badgeInk; A.lineWidth = 2.6; A.lineCap = 'round';
+      A.beginPath(); A.ellipse(NOTE.head.cx, NOTE.head.cy, NOTE.head.rx, NOTE.head.ry, NOTE.head.rot, 0, TAU); A.fill();
+      A.stroke(new Path2D(NOTE.stem));
+      A.restore();
     } else if (item.kind === 'bundle') {
       // the stack mark: two cream discs under one, a few lines
-      for (const [dx, dy, a] of [[4, -4, 0.7], [2, -2, 0.85], [0, 0, 1]] as const) { A.fillStyle = `rgba(246,236,210,${a})`; A.strokeStyle = 'rgba(120,98,70,0.7)'; A.lineWidth = 1.6; A.beginPath(); A.arc(bx + dx, by + dy, br * 0.82, 0, TAU); A.fill(); A.stroke(); }
-      A.strokeStyle = '#5a4a7a'; A.lineWidth = 2.4; A.lineCap = 'round';
-      A.beginPath(); A.moveTo(bx - 4, by - 2); A.lineTo(bx + 4, by - 2); A.moveTo(bx - 4, by + 3); A.lineTo(bx + 4, by + 3); A.stroke();
+      for (const [dx, dy, a] of [[5, -5, 0.7], [2.5, -2.5, 0.85], [0, 0, 1]] as const) { A.fillStyle = `rgba(246,236,210,${a})`; A.strokeStyle = TAG.outline; A.lineWidth = 2; A.beginPath(); A.arc(bx + dx, by + dy, br * 0.86, 0, TAU); A.fill(); A.stroke(); }
+      A.strokeStyle = SHELF_COLORS.badgeInk; A.lineWidth = 2.8; A.lineCap = 'round';
+      A.beginPath(); A.moveTo(bx - 5, by - 2.5); A.lineTo(bx + 5, by - 2.5); A.moveTo(bx - 5, by + 3.5); A.lineTo(bx + 5, by + 3.5); A.stroke();
+    }
+    if (item.vmark !== undefined) {
+      // the hand-lettered 'V3' mark (lower left): a small tilted cream tag
+      const vx = cx + Math.cos(VTAG.angle) * (r + 4), vy = cy + Math.sin(VTAG.angle) * (r + 4);
+      A.save(); A.translate(vx, vy); A.rotate(VTAG.tilt);
+      A.beginPath(); A.roundRect(-VTAG.w / 2, -VTAG.h / 2, VTAG.w, VTAG.h, VTAG.r); A.fillStyle = SHELF_COLORS.cream; A.fill(); A.strokeStyle = TAG.outline; A.lineWidth = 2.2; A.stroke();
+      A.fillStyle = SHELF_COLORS.badgeInk; A.font = `${VTAG.font} ${VTAG.size}px ${LETTER_FONT}`; A.textAlign = 'center'; A.textBaseline = 'middle'; A.fillText(`V${item.vmark}`, 0, 1.5);
+      A.restore();
     }
     if (item.kind !== 'bundle' && !ed) {
       // the tiny marks (shared with the compact sheet): where it came from (a planet disc on top) and whether it is yours (a gold star at the bottom)
@@ -244,8 +257,8 @@ export function createDomeBrowser(o: {
       if (item.planet) { const px = cx + Math.cos(MARKS.planetAngle) * off, py = cy + Math.sin(MARKS.planetAngle) * off; A.save(); A.lineWidth = 2; planetIcon(A, item.planet, px, py, mr); A.restore(); }
       if (item.mine) {
         const px = cx + Math.cos(MARKS.mineAngle) * off, py = cy + Math.sin(MARKS.mineAngle) * off;
-        A.fillStyle = SHELF_COLORS.cream; A.strokeStyle = SHELF_COLORS.badgeLine; A.lineWidth = 2; A.beginPath(); A.arc(px, py, mr, 0, TAU); A.fill(); A.stroke();
-        A.fillStyle = MARKS.star; A.beginPath(); for (let i = 0; i < 10; i++) { const an = -1.5708 + i * 0.6283, rr2 = i % 2 ? mr * 0.3 : mr * 0.68; A.lineTo(px + Math.cos(an) * rr2, py + Math.sin(an) * rr2); } A.closePath(); A.fill();
+        A.fillStyle = SHELF_COLORS.cream; A.strokeStyle = TAG.outline; A.lineWidth = 2.2; A.beginPath(); A.arc(px, py, mr, 0, TAU); A.fill(); A.stroke();
+        A.save(); A.translate(px, py); A.fillStyle = MARKS.star; A.strokeStyle = TAG.outline; A.lineWidth = 1.2; A.lineJoin = 'round'; const sp = new Path2D(starPath(mr * 1.05)); A.fill(sp); A.stroke(sp); A.restore();
       }
     }
     if (item.id === freshId && performance.now() < freshUntil) {
@@ -288,17 +301,47 @@ export function createDomeBrowser(o: {
     if (planet === 'own') { g.fillStyle = '#c9892f'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -1.5708 + i * 0.6283, rr = i % 2 ? r * 0.28 : r * 0.62; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); }
     if (planet === 'folder') { g.fillStyle = '#6a5aa8'; g.beginPath(); g.roundRect(x - r * 0.55, y - r * 0.3, r * 1.1, r * 0.8, 4); g.fill(); g.beginPath(); g.roundRect(x - r * 0.55, y - r * 0.5, r * 0.5, r * 0.3, 3); g.fill(); }
   }
+  /** the kind icon of a label: the Bluena cloud mark (Bati row), the painted pebble (user rows) or a planet disc (shared recipes: shelfStyle CLOUD_MARK / PEBBLE) */
+  function kindIcon(g: CanvasRenderingContext2D, planet: string, x: number, y: number, r: number) {
+    if (planet === 'bati') {
+      const k = (r * 2.3) / 40; g.save(); g.translate(x - 20 * k, y - 20 * k); g.scale(k, k); g.lineJoin = 'round'; g.lineCap = 'round';
+      const cl = new Path2D(CLOUD_MARK.cloud); g.fillStyle = CLOUD_MARK.cloudFill; g.fill(cl); g.strokeStyle = CLOUD_MARK.ink; g.lineWidth = 2.4; g.stroke(cl);
+      g.strokeStyle = CLOUD_MARK.swishCol; g.lineWidth = 2; g.stroke(new Path2D(CLOUD_MARK.swish));
+      g.beginPath(); g.arc(CLOUD_MARK.orb.cx, CLOUD_MARK.orb.cy, CLOUD_MARK.orb.r, 0, TAU); g.fillStyle = CLOUD_MARK.orbFill; g.fill(); g.strokeStyle = CLOUD_MARK.ink; g.lineWidth = 2.4; g.stroke();
+      g.restore(); return;
+    }
+    if (planet === 'folder') {
+      const k = r / 11; g.save(); g.translate(x, y); g.scale(k, k); g.lineJoin = 'round';
+      const pb = new Path2D(PEBBLE.d); g.fillStyle = PEBBLE.fill; g.fill(pb); g.strokeStyle = TAG.outline; g.lineWidth = 1.8; g.stroke(pb);
+      g.fillStyle = PEBBLE.ink; g.fill(new Path2D(PEBBLE.tab)); g.restore(); return;
+    }
+    planetIcon(g, planet, x, y, r);
+  }
   function paintLabel(slot: number, f: BrowseFolder) {
-    const y0 = slot * LH;
+    // a hand-cut paper tag: wobbling dry-brush outline, soft shadow, paper speckle and streaks, a painted kind icon and the title in the hand-lettered face
+    const y0 = slot * LH, seed = hash(f.id), rr = rng(seed ^ 0x51ed270b);
     L.clearRect(0, y0, LW, LH);
-    const rr = rng(hash(f.id));
-    L.fillStyle = 'rgba(248,239,216,0.96)';
-    L.beginPath(); L.roundRect(6, y0 + 14, LW - 12, LH - 28, 30); L.fill();
-    L.strokeStyle = 'rgba(122,94,68,0.55)'; L.lineWidth = 3; L.lineCap = 'round';
-    for (let i = 0; i < 6; i++) { const a = rr() * 0.8; L.beginPath(); L.moveTo(24 + rr() * 60 + i * 70, y0 + 15 + a); L.lineTo(24 + rr() * 60 + i * 70 + 50 + rr() * 40, y0 + 15 + a); L.stroke(); }
-    planetIcon(L, f.planet, 62, y0 + LH / 2, 30);
-    L.fillStyle = '#5b4630'; L.font = `700 46px ${FONTS}`; L.textBaseline = 'middle'; L.textAlign = 'left';
-    L.fillText(f.title, 112, y0 + LH / 2 + 2, LW - 150);
+    const tw = LW - 30, th = LH - 38;
+    const path = new Path2D(smoothPath(tagOutline(seed, tw, th, 34, 1.8, 7)));
+    L.save(); L.translate(14, y0 + 12); L.lineJoin = 'round'; L.lineCap = 'round';
+    L.save(); L.translate(3, 6); L.fillStyle = TAG.shadow; L.fill(path); L.restore();
+    const gr = L.createLinearGradient(0, 0, 0, th); gr.addColorStop(0, TAG.paper); gr.addColorStop(1, TAG.paper2);
+    L.fillStyle = gr; L.fill(path);
+    L.save(); L.clip(path);
+    L.fillStyle = TAG.speck; for (let i = 0; i < 46; i++) { L.beginPath(); L.arc(rr() * tw, rr() * th, 0.8 + rr() * 1.6, 0, TAU); L.fill(); }
+    L.strokeStyle = 'rgba(122,94,68,0.22)'; L.lineWidth = 2;
+    for (let i = 0; i < 7; i++) { const yy = 6 + rr() * (th - 12), xx = rr() * tw * 0.5; L.beginPath(); L.moveTo(xx, yy); L.lineTo(xx + 40 + rr() * 120, yy + (rr() - 0.5) * 3); L.stroke(); }
+    L.restore();
+    L.strokeStyle = TAG.outline; L.lineWidth = 4.2; L.stroke(path);
+    L.save(); L.translate(tw / 2, th / 2); L.scale((tw - 14) / tw, (th - 12) / th); L.translate(-tw / 2, -th / 2);
+    L.strokeStyle = 'rgba(91,70,48,0.42)'; L.lineWidth = 1.6; L.setLineDash([20, 7, 6, 10]); L.stroke(path); L.setLineDash([]); L.restore();
+    kindIcon(L, f.planet, 52, th / 2, 25);
+    const x0 = 94, avail = tw - x0 - 26; let fs = 58;
+    L.fillStyle = TAG.outline; L.textBaseline = 'middle'; L.textAlign = 'left';
+    L.font = `700 ${fs}px ${LETTER_FONT}`;
+    const wd = L.measureText(f.title).width; if (wd > avail) { fs = Math.max(30, Math.floor((fs * avail) / wd)); L.font = `700 ${fs}px ${LETTER_FONT}`; }
+    L.fillText(f.title, x0, th / 2 + 3, avail);
+    L.restore();
     labDirty = true;
   }
   let labDirty = false;
@@ -373,7 +416,8 @@ export function createDomeBrowser(o: {
       const ls = r % 4, B = BROWSE.size * rp.s * vs;
       labUsed[ls] = true;
       if (labSlotF[ls] !== r || labT[ls] !== view[r].title) { labSlotF[ls] = r; labT[ls] = view[r].title; paintLabel(ls, view[r]); }
-      quad(labs, ls, 0, rp.el + B * 0.5 + 3.4 * rp.s * vs + 1.2, 15 * rp.s * vs, 3.75 * rp.s * vs, rp.alpha, -1, 1);
+      const lsz = (0.84 + 0.16 * rp.s) * vs; // far rows keep their label a little bigger so it stays legible in perspective
+      quad(labs, ls, 0, rp.el + B * 0.5 + 3.8 * rp.s * vs + 1.8, 28 * lsz, 5.6 * lsz, rp.alpha, -1, 1);
       const j = ls * 6; labCtr[j] = ctrX; labCtr[j + 1] = ctrY; labCtr[j + 2] = ctrZ; labCtr[j + 3] = ctrRx; labCtr[j + 4] = ctrRy; labCtr[j + 5] = ctrRz;
     }
     for (let c = 0; c < N_CELLS; c++) if (!used[c]) hide(pics, c);
@@ -698,6 +742,8 @@ export function createDomeBrowser(o: {
     imgs.forEach((im) => { im.src = ''; }); imgs.clear();
   };
   layout();
+  // the hand-lettered label face is a web font: paint the tags again once it is ready
+  if (typeof document !== 'undefined' && document.fonts?.load) void document.fonts.load(`700 40px ${LETTER_FONT}`, 'バティとつくった').then(() => { labSlotF.fill(-1); dirty = true; }).catch(() => undefined);
   return {
     group, load, setProgress, tick, dispose, setView, down, move, up, key, focused, setEdit,
     setOpen: (b) => { open = b; if (b) { drag = null; window.clearTimeout(lpTimer); } },

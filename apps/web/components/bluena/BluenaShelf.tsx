@@ -4,7 +4,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { mockCollection, collageOf, createFolder, renameFolder, deleteFolder, pushUndo, undoLeft, UNDO_MS, usageOf, planDeleteVersion, planKeepOnly, planDeleteBundle, GB, bottomUp, PLANET_ROW, type BrowseFolder, type BrowseItem, type CollectionSource, type Undo } from '@/lib/moon3d/collectionModel';
 import type { CardItem } from '@/lib/moonchat/workCard';
 import {
-  BADGE, MARKS, REF_R, SHELF_COLORS as C, SHELF_FONT, labelText, placeholderOf, planetBase, ringSeed, ringStrokes, sheetFraction, thumbSize, SHEET,
+  BADGE, MARKS, REF_R, LETTER_FONT, NOTE, VTAG, starPath, CLOUD_MARK, PEBBLE, TAG, tagOutline, smoothPath, SHELF_COLORS as C, SHELF_FONT, labelText, placeholderOf, planetBase, ringSeed, ringStrokes, sheetFraction, thumbSize, SHEET,
 } from '@/lib/bluena/shelfStyle';
 import {
   planetChips, toggleChip, withChip, marksOf,
@@ -12,6 +12,7 @@ import {
   type EditOp, type MenuAction, type Confirm, type ShelfMode, type ShelfOpen,
 } from '@/lib/bluena/shelfModel';
 import { BagMeter } from './BagMeter';
+import { BrushButton } from './BrushButton';
 import { afterLine, bagLine, bagVariantFrom, cardText, detailLine, dotsOf, graceLine, overLine, type BagVariant } from '@/lib/bluena/bag';
 import { OpenedView, type Opened } from '@/components/moon3d/DomeBrowseOverlay';
 import { BluenaIcon } from '@/components/moonchat/BluenaButton';
@@ -28,9 +29,24 @@ import { BluenaIcon } from '@/components/moonchat/BluenaButton';
 const CREAM = '#fff6de', NIGHT = '#1d1633', INK = C.tabInk, SHEET_BG = '#232a63', LAV = '#8f8be0', GOLD = '#ffd67a';
 const pt = (a: number, r: number) => `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
 
-/** the kind icon of a folder label (the same discs as the dome's label tab) */
+/** the kind icon of a folder label: the Bluena cloud mark (Bati row), the painted pebble (user rows) or a planet disc; the same recipes as the dome's tags (shelfStyle) */
 function PlanetDot({ planet, size = 24 }: { planet: string; size?: number }) {
   const r = 10;
+  if (planet === 'bati') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden style={{ flex: 'none' }} data-kind-icon="bati">
+        <path d={CLOUD_MARK.cloud} fill={CLOUD_MARK.cloudFill} stroke={CLOUD_MARK.ink} strokeWidth="2.4" strokeLinejoin="round" /><path d={CLOUD_MARK.swish} stroke={CLOUD_MARK.swishCol} strokeWidth="2" strokeLinecap="round" fill="none" />
+        <circle cx={CLOUD_MARK.orb.cx} cy={CLOUD_MARK.orb.cy} r={CLOUD_MARK.orb.r} fill={CLOUD_MARK.orbFill} stroke={CLOUD_MARK.ink} strokeWidth="2.4" />
+      </svg>
+    );
+  }
+  if (planet === 'folder') {
+    return (
+      <svg width={size} height={size} viewBox="-12 -12 24 24" aria-hidden style={{ flex: 'none' }} data-kind-icon="folder">
+        <path d={PEBBLE.d} fill={PEBBLE.fill} stroke={TAG.outline} strokeWidth="1.4" strokeLinejoin="round" /><path d={PEBBLE.tab} fill={PEBBLE.ink} />
+      </svg>
+    );
+  }
   return (
     <svg width={size} height={size} viewBox="-12 -12 24 24" aria-hidden style={{ flex: 'none' }}>
       <clipPath id={`pd-${planet}`}><circle r={r} /></clipPath>
@@ -41,11 +57,25 @@ function PlanetDot({ planet, size = 24 }: { planet: string; size?: number }) {
         {planet === 'mars' && <ellipse cx={-r * 0.2} cy={r * 0.1} rx={r * 0.5} ry={r * 0.22} transform="rotate(17)" fill="rgba(150,64,44,0.5)" />}
       </g>
       <circle r={r} fill="none" stroke={C.iconLine} strokeWidth="1.4" />
-      {planet === 'own' && <path d={Array.from({ length: 10 }, (_, i) => { const a = -1.5708 + i * 0.6283, rr = i % 2 ? r * 0.28 : r * 0.62; return `${i ? 'L' : 'M'}${(Math.cos(a) * rr).toFixed(2)} ${(Math.sin(a) * rr).toFixed(2)}`; }).join('') + 'Z'} fill="#c9892f" />}
-      {planet === 'folder' && <><rect x={-r * 0.55} y={-r * 0.3} width={r * 1.1} height={r * 0.8} rx="1.6" fill="#6a5aa8" /><rect x={-r * 0.55} y={-r * 0.5} width={r * 0.5} height={r * 0.3} rx="1.2" fill="#6a5aa8" /></>}
+      {planet === 'own' && <path d={starPath(r)} fill="#c9892f" />}
     </svg>
   );
 }
+
+/** the label tab of a row: the same hand-cut paper tag as the dome's (wobbling dry-brush outline, soft shadow), the painted kind icon and the title in the hand-lettered face */
+function BrushPill({ seed, onClick, disabled, children, ...rest }: { seed: string; onClick?: () => void; disabled?: boolean; children: React.ReactNode } & Record<`data-${string}`, string | undefined>) {
+  const d = useMemo(() => smoothPath(tagOutline(shelfHashLocal(seed), 200, 36, 18, 1.2, 8)), [seed]);
+  return (
+    <button {...rest} disabled={disabled} onClick={onClick} style={{ position: 'relative', border: 'none', background: 'none', padding: '0 18px 0 10px', minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 8, color: TAG.outline, fontFamily: LETTER_FONT, fontWeight: 700, fontSize: 15, cursor: disabled ? 'default' : 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}>
+      <svg aria-hidden viewBox="0 0 200 36" preserveAspectRatio="none" style={{ position: 'absolute', left: 0, right: 0, top: 4, bottom: 4, width: '100%', height: 'calc(100% - 8px)', overflow: 'visible' }}>
+        <path d={d} transform="translate(2 3.5)" fill={TAG.shadow} />
+        <path d={d} fill={TAG.paper} stroke={TAG.outline} strokeWidth="1.9" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 8 }}>{children}</span>
+    </button>
+  );
+}
+const shelfHashLocal = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 
 /** a round thumbnail drawn like the dome's cell: the picture in a circle, the brushed ring, the badge */
 export const ShelfThumb = memo(function ShelfThumb({ item, size, selected, editing }: { item: BrowseItem; size: number; selected?: boolean; editing?: boolean }) {
@@ -73,9 +103,8 @@ export const ShelfThumb = memo(function ShelfThumb({ item, size, selected, editi
         {strokes.map((s, i) => { const R = REF_R + s.off; return <path key={i} d={`M${pt(s.a0, R)}A${R} ${R} 0 ${s.a1 - s.a0 > Math.PI ? 1 : 0} 1 ${pt(s.a1, R)}`} stroke={s.color} strokeWidth={s.w} strokeLinecap="round" fill="none" />; })}
         {item.kind === 'song' && (
           <g transform={`translate(${bx} ${by})`}>
-            <circle r={br} fill={C.cream} stroke={C.badgeLine} strokeWidth="1.6" />
-            <ellipse cx="-3.5" cy="5" rx="4.6" ry="3.4" transform="rotate(-23)" fill={C.badgeInk} />
-            <path d="M0.6 4V-8Q6 -7 7 -1" stroke={C.badgeInk} strokeWidth="2.6" strokeLinecap="round" fill="none" />
+            <circle r={br} fill={C.cream} stroke={TAG.outline} strokeWidth="2.2" /><circle r={br - 3} fill="none" stroke={C.badgeLine} strokeWidth="1" />
+            <g transform={`scale(${NOTE.scale})`}><ellipse cx={NOTE.head.cx} cy={NOTE.head.cy} rx={NOTE.head.rx} ry={NOTE.head.ry} transform={`rotate(${(NOTE.head.rot * 180) / Math.PI} ${NOTE.head.cx} ${NOTE.head.cy})`} fill={C.badgeInk} /><path d={NOTE.stem} stroke={C.badgeInk} strokeWidth="2.6" strokeLinecap="round" fill="none" /></g>
           </g>
         )}
         {bundle && (
@@ -87,15 +116,16 @@ export const ShelfThumb = memo(function ShelfThumb({ item, size, selected, editi
         {(() => {
           const mk = marksOf(item);
           return (<>
-            {mk.planet && !selected && <g transform={`translate(${Math.cos(MARKS.planetAngle) * (REF_R + 1)} ${Math.sin(MARKS.planetAngle) * (REF_R + 1)})`} data-planet-mark={mk.planet}><circle r={MARKS.r} fill={planetBase(mk.planet)} stroke={C.iconLine} strokeWidth="2" /><path d={`M${-MARKS.r} 0Q0 ${MARKS.r * 0.5} ${MARKS.r} 0`} stroke="rgba(110,80,60,.35)" strokeWidth="2" fill="none" /></g>}
-            {mk.mine && <g transform={`translate(${Math.cos(MARKS.mineAngle) * (REF_R + 1)} ${Math.sin(MARKS.mineAngle) * (REF_R + 1)})`} data-mine-mark><circle r={MARKS.r} fill={C.cream} stroke={C.badgeLine} strokeWidth="2" /><path d={Array.from({ length: 10 }, (_, i) => { const a = -1.5708 + i * 0.6283, rr = i % 2 ? MARKS.r * 0.3 : MARKS.r * 0.68; return `${i ? 'L' : 'M'}${(Math.cos(a) * rr).toFixed(2)} ${(Math.sin(a) * rr).toFixed(2)}`; }).join('') + 'Z'} fill={MARKS.star} /></g>}
+            {mk.planet && !selected && <g transform={`translate(${Math.cos(MARKS.planetAngle) * (REF_R + 1)} ${Math.sin(MARKS.planetAngle) * (REF_R + 1)})`} data-planet-mark={mk.planet}><circle r={MARKS.r} fill={planetBase(mk.planet)} stroke={TAG.outline} strokeWidth="2.2" /><path d={`M${-MARKS.r} 0Q0 ${MARKS.r * 0.5} ${MARKS.r} 0`} stroke="rgba(110,80,60,.35)" strokeWidth="2" fill="none" /></g>}
+            {mk.mine && <g transform={`translate(${Math.cos(MARKS.mineAngle) * (REF_R + 1)} ${Math.sin(MARKS.mineAngle) * (REF_R + 1)})`} data-mine-mark><circle r={MARKS.r} fill={C.cream} stroke={TAG.outline} strokeWidth="2.2" /><path d={starPath(MARKS.r * 1.05)} fill={MARKS.star} stroke={TAG.outline} strokeWidth="1.2" strokeLinejoin="round" /></g>}
           </>);
         })()}
         {item.vmark !== undefined && (
           <g transform={`translate(${Math.cos(2.34) * (REF_R + 4)} ${Math.sin(2.34) * (REF_R + 4)})`} data-vmark={item.vmark}>
-            <rect x="-21" y="-13" width="42" height="26" rx="10" fill={C.cream} stroke={C.badgeLine} strokeWidth="1.6" transform="rotate(-4)" />
-            <path d="M-14 11Q0 13 14 10" stroke={C.badgeInk} strokeOpacity=".35" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-            <text x="0" y="6.5" textAnchor="middle" fontSize="19" fontWeight="800" fill={C.badgeInk} fontFamily={SHELF_FONT}>V{item.vmark}</text>
+            <g transform={`rotate(${(VTAG.tilt * 180) / Math.PI})`}>
+              <rect x={-VTAG.w / 2} y={-VTAG.h / 2} width={VTAG.w} height={VTAG.h} rx={VTAG.r} fill={C.cream} stroke={TAG.outline} strokeWidth="2.2" />
+              <text x="0" y="1.5" textAnchor="middle" dominantBaseline="central" fontSize={VTAG.size} fontWeight={VTAG.font} fill={C.badgeInk} fontFamily={LETTER_FONT}>V{item.vmark}</text>
+            </g>
           </g>
         )}
         {editing && (
@@ -249,21 +279,21 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
                 <span style={roundBtn(28, { boxShadow: 'none', background: `${INK}18` })}><svg width="13" height="13" viewBox="0 0 18 18"><path d="M11 3L5 9L11 15" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
                 {openBundleTitle}
               </button>
-            ) : <><BluenaIcon size={28} /><b style={{ fontSize: 16 }}>ブルーナ</b></>}
+            ) : <><BluenaIcon size={28} /><b style={{ fontSize: 18, fontFamily: LETTER_FONT, WebkitTextStroke: '0.4px #1d1633' }}>ブルーナ</b></>}
             {keepPick && <span data-pending style={{ fontSize: 13, background: LAV, color: '#fff', borderRadius: 999, padding: '4px 12px' }}>のこす版を タップ</span>}
             {pending && <span data-pending style={{ fontSize: 13, background: `${LAV}`, color: '#fff', borderRadius: 999, padding: '4px 12px' }}>まとめる あいてを タップ</span>}
             <span style={{ flex: 1 }} />
             {mode === 'send' && <span data-sel-count style={{ fontSize: 13, opacity: 0.9 }}>{countLabel(sel.length)}</span>}
             {edit
-              ? <button data-edit-done onClick={() => { setEdit(false); setPending(null); setMenu(null); setKeepPick(null); setBySize(false); }} style={pill()}>おわり</button>
-              : <button data-edit-on aria-label="へんしゅう" onClick={() => setEdit(true)} style={roundBtn(40)}><svg width="20" height="20" viewBox="0 0 22 22"><path d="M4 17L5 13L15 3L19 7L9 17ZM13 5L17 9" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
-            {mode === 'browse' && <button data-shelf-close aria-label="とじる" onClick={close} style={roundBtn(40)}><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 6.5L9 12.5L15 6.5" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
+              ? <button data-edit-done onClick={() => { setEdit(false); setPending(null); setMenu(null); setKeepPick(null); setBySize(false); }} style={pill({ minHeight: 44, border: `2px solid ${INK}`, fontFamily: LETTER_FONT })}>おわり</button>
+              : <BrushButton data-edit-on glyph="pencil" label="へんしゅう" size={48} onClick={() => setEdit(true)} />}
+            {mode === 'browse' && <BrushButton data-shelf-close glyph="down" label="とじる" size={48} onClick={close} />}
           </div>
 
           {usage.usedBytes > 0 && (
             <div data-meter data-over={usage.over ? 1 : 0} style={{ flex: 'none', padding: '0 16px 4px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <button data-bag-open aria-label="ふくろ" onClick={() => { setBagCard(true); setDetail(false); }} style={{ display: 'flex', alignItems: 'center', gap: 8, border: 'none', background: 'none', padding: '2px 8px 2px 0', color: CREAM, fontFamily: SHELF_FONT, fontSize: 14, cursor: 'pointer', minHeight: 44, touchAction: 'manipulation' }}>
+                <button data-bag-open aria-label="ふくろ" onClick={() => { setBagCard(true); setDetail(false); }} style={{ display: 'flex', alignItems: 'center', gap: 8, border: 'none', background: 'none', padding: '2px 8px 2px 0', color: CREAM, fontFamily: LETTER_FONT, fontWeight: 700, fontSize: 15, cursor: 'pointer', minHeight: 44, touchAction: 'manipulation' }}>
                   <BagMeter variant={flags.bag} fill={usage.ratio} over={usage.over} reduced={reduced} size={42} />
                   <span data-meter-text>{bagLine(usage)}</span>
                 </button>
@@ -283,11 +313,11 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
                   </div>
                 )}
                 <div style={{ padding: '0 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <button data-folder-label={r.id} disabled={!(edit && r.kind === 'user')} onClick={() => setRename({ id: r.id, title: r.title })} style={pill({ minHeight: 34, padding: '0 14px 0 8px', cursor: edit && r.kind === 'user' ? 'pointer' : 'default', fontSize: 13 })}>
-                    <PlanetDot planet={r.planet} size={22} /><span>{labelText(r.title)}</span>
-                  </button>
+                  <BrushPill seed={r.id} data-folder-label={r.id} disabled={!(edit && r.kind === 'user')} onClick={() => setRename({ id: r.id, title: r.title })}>
+                    <PlanetDot planet={r.planet} size={24} /><span>{labelText(r.title)}</span>
+                  </BrushPill>
                   {edit && r.kind === 'user' && !r.items.length && !openB && <button data-delete-folder onClick={() => doEdit0(() => deleteFolder(lib, r.id), lib, commitLib, setToast)} style={pill({ minHeight: 30, fontSize: 12, padding: '0 10px' })}>このフォルダをけす</button>}
-                  <span style={{ fontSize: 12, opacity: 0.55, marginLeft: 'auto' }}>{r.items.length}</span>
+                  <span data-count style={{ fontSize: 12, fontFamily: LETTER_FONT, opacity: 0.7, marginLeft: 'auto', padding: '1px 9px', borderRadius: 10, border: `1.5px dashed ${CREAM}66` }}>{r.items.length}</span>
                 </div>
                 {r.id === PLANET_ROW && (() => { const all = planetChips(baseRowsAll(lib, openB)); return all.length > 1 ? (
                   <div data-planet-chips style={{ display: 'flex', gap: 6, padding: '6px 16px 0', alignItems: 'center' }}>

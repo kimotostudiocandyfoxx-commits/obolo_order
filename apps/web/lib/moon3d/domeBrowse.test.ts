@@ -11,7 +11,7 @@ describe('mock collection', () => {
     expect(v.map((f) => f.id).slice(0, 2)).toEqual(['bati-made', 'planet-collected']);
     expect(v[0].items.every((i) => i.bundleKind === 'versions')).toBe(true); expect(v[0].items.length).toBe(3);
     expect(v[1].items.length).toBe(40 + 25 + 12 + 16);
-    expect(v[0].planet).toBe('own'); expect(v[1].planet).toBe('saturn'); expect(v[2].planet).toBe('folder');
+    expect(v[0].planet).toBe('bati'); expect(v[1].planet).toBe('saturn'); expect(v[2].planet).toBe('folder');
     expect(v[2].items.some((i) => i.kind === 'bundle')).toBe(true);
     expect(new Set(v[2].items.filter((i) => i.kind !== 'bundle').map((i) => i.kind))).toEqual(new Set(['art', 'song'])); // any content in any folder
     expect(mockCollection(9).folders.length).toBe(7); expect(mockCollection(0).folders.length).toBe(5);

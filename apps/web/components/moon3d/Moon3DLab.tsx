@@ -27,6 +27,7 @@ import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
 import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
 import { mockCollection } from '@/lib/moon3d/domeBrowse';
 import type { BrowseUi } from './DomeBrowser';
+import { BrushButton } from '@/components/bluena/BrushButton';
 import { DomeBrowseOverlay, hintSeen, markHintSeen, type Opened } from './DomeBrowseOverlay';
 import { SummonPicker, type LabelApi } from './SummonPicker';
 import { PlanetJump } from './PlanetJump';
@@ -382,9 +383,7 @@ export function Moon3DLab() {
         )}
       </div>
       {(phase === 'seated' || phase === 'seatedLoading') && !thread && !opened && (
-        <button data-stand aria-label="もどる" onClick={() => wref.current?.stand()} style={{ position: 'absolute', left: 16, top: 16, width: 52, height: 52, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', boxShadow: `0 3px 0 ${INK}33`, zIndex: 20 }}>
-          <svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </button>
+        <BrushButton data-stand glyph="back" label="もどる" size={54} onClick={() => wref.current?.stand()} style={{ position: 'absolute', left: 14, top: 14, zIndex: 20 }} />
       )}
       {padOn && (
         <SummonPicker mode={pickerMode} open={padOpen} alive={padAlive} centre={padCentre} entries={padEntries} compact={compact} apiRef={labelApi}

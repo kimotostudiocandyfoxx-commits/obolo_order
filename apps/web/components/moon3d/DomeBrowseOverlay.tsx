@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BrowseFolder, BrowseItem } from '@/lib/moon3d/domeBrowse';
+import { BrushButton } from '@/components/bluena/BrushButton';
 import type { BrowseUi, DomeBrowser } from './DomeBrowser';
 
 /**
@@ -89,9 +90,7 @@ function EditUi({ ui, api, rename, onRenameDone }: { ui: BrowseUi; api: DomeBrow
       <div style={{ position: 'absolute', right: 16, top: 16, zIndex: 22, display: 'flex', gap: 10 }}>
         {ui.edit
           ? <button data-edit-done onClick={() => api.setEdit(false)} style={pill()}>おわり</button>
-          : <button data-edit-on aria-label="へんしゅう" onClick={() => api.setEdit(true)} style={round(46)}>
-              <svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 17 L5 13 L15 3 L19 7 L9 17 Z M13 5 L17 9" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </button>}
+          : <BrushButton data-edit-on glyph="pencil" label="へんしゅう" size={54} onClick={() => api.setEdit(true)} />}
       </div>
       {ui.inBundle && (
         <button data-bundle-back onClick={() => api.closeBundle()} style={{ ...pill({ position: 'absolute', left: 100, bottom: 28, zIndex: 22, paddingLeft: 8 }) }}>
@@ -137,9 +136,7 @@ export function OpenedView({ opened, reduced, onClose, fixed }: { opened: Opened
   return (
     <div data-browse-open={opened.item.kind} onClick={onClose} style={{ position: fixed ? 'fixed' : 'absolute', inset: 0, zIndex: 26, background: 'rgba(14,16,50,0.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONT_FAMILY, color: CREAM, animation: reduced ? undefined : 'moonFade 160ms ease-out' }}>
       <style>{'@keyframes moonFade{from{opacity:0}to{opacity:1}}@keyframes moonSpin{to{transform:rotate(360deg)}}'}</style>
-      <button data-browse-close aria-label="もどる" onClick={(e) => { e.stopPropagation(); onClose(); }} style={{ position: 'absolute', left: 16, top: 16, width: 52, height: 52, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', boxShadow: `0 3px 0 ${INK}33`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
-        <svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </button>
+      <BrushButton data-browse-close glyph="back" label="もどる" size={54} onClick={(e) => { e.stopPropagation(); onClose(); }} style={{ position: 'absolute', left: 14, top: 14 }} />
       <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, maxWidth: '92vw', maxHeight: '92vh' }}>
         {opened.item.kind === 'art' ? (
           <div style={{ background: CREAM, padding: 12, borderRadius: 6, boxShadow: '0 4px 0 rgba(0,0,0,0.25)', transform: 'rotate(-0.6deg)' }}>

@@ -415,7 +415,7 @@ export function mockCollection(nFolders = 5, now = 1_766_000_000_000, withVersio
     { id: 'u-5', title: 'ぜんぶ', kind: 'user', items: big.map((w, i) => ref(w.id, i)) },
   ] as LibFolder[]).filter((f) => f.id !== 'u-5' || big.length);
   const smart: LibFolder[] = [
-    { id: BATI_ROW, title: BATI_ROW_TITLE, kind: 'smart', rule: { origin: 'bati', icon: 'own' }, items: [] },
+    { id: BATI_ROW, title: BATI_ROW_TITLE, kind: 'smart', rule: { origin: 'bati', icon: 'bati' }, items: [] },
     { id: PLANET_ROW, title: PLANET_ROW_TITLE, kind: 'smart', rule: { origin: 'planet', icon: 'saturn' }, items: [] },
   ];
   const n = Math.max(1, Math.min(8, Math.round(nFolders) || 5));

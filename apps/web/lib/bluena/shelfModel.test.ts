@@ -179,3 +179,17 @@ describe('bottom-up layout and the two fixed rows', () => {
     expect(marksOf(planet.items.find((i) => !i.mine)!).mine).toBe(false);
   });
 });
+
+import { tagOutline, smoothPath, starPath, kindIconOf, LETTER_FONT, NOTE, VTAG } from './shelfStyle';
+describe('shared painted-tag recipes (dome canvas and sheet SVG)', () => {
+  it('the hand-cut tag outline is seeded (same tag on both surfaces), closed, wobbles within the amplitude', () => {
+    const a = tagOutline(7, 200, 36, 18, 1.2, 8), b = tagOutline(7, 200, 36, 18, 1.2, 8), c = tagOutline(8, 200, 36, 18, 1.2, 8);
+    expect(a).toEqual(b); expect(a).not.toEqual(c); expect(a.length).toBeGreaterThan(30);
+    for (const [x, y] of a) { expect(x).toBeGreaterThan(-2); expect(x).toBeLessThan(202); expect(y).toBeGreaterThan(-2); expect(y).toBeLessThan(38); }
+    const d = smoothPath(a); expect(d.startsWith('M')).toBe(true); expect(d.endsWith('Z')).toBe(true); expect(smoothPath([[0, 0]])).toBe('');
+  });
+  it('icons, star, note and the V mark recipes', () => {
+    expect(kindIconOf('bati')).toBe('bati'); expect(kindIconOf('folder')).toBe('folder'); expect(kindIconOf('mars')).toBe('planet');
+    expect(starPath(10).split('L').length).toBe(10); expect(NOTE.scale).toBeGreaterThan(1); expect(VTAG.w).toBeGreaterThan(VTAG.h); expect(LETTER_FONT).toContain('Kaisei Decol');
+  });
+});
