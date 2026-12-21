@@ -6,19 +6,19 @@ import {
 
 const NOW = 2e12;
 const ids = (l: CollectionSource, folder: string) => viewOf(l).find((f) => f.id === folder)!.items.map((i) => i.id);
-const lib = () => mockCollection(7);
+const lib = () => mockCollection(6);
 const user = (l: CollectionSource, id: string) => l.folders.find((f) => f.id === id)!.items;
 
 describe('folders', () => {
   it('create, rename, reorder; smart folders cannot be renamed or deleted; only empty user folders are deleted', () => {
     let r = createFolder(lib(), '  ほし  '); expect(r.ok).toBe(true);
-    let l = r.lib; expect(l.folders.at(-1)).toMatchObject({ title: 'ほし', kind: 'user' }); expect(l.folders.length).toBe(8);
-    expect(createFolder(l, '').lib.folders.at(-1)!.title).toBe('あたらしいフォルダ');
-    expect(renameFolder(l, r.id, 'つき').ok).toBe(true); expect(renameFolder(l, 'jupiter-art', 'x')).toMatchObject({ ok: false, reason: 'smart' });
+    let l = r.lib; expect(l.folders[2]).toMatchObject({ title: 'ほし', kind: 'user' }); expect(l.folders.length).toBe(7); // a new row lands right above the fixed rows (the bottom side)
+    expect(createFolder(l, '').lib.folders[2].title).toBe('あたらしいフォルダ');
+    expect(renameFolder(l, r.id, 'つき').ok).toBe(true); expect(renameFolder(l, 'planet-collected', 'x')).toMatchObject({ ok: false, reason: 'smart' });
     expect(renameFolder(l, r.id, '   ').ok).toBe(false);
-    expect(renameFolder(l, r.id, 'あいうえおかきくけこさしすせそ').lib.folders.at(-1)!.title.length).toBe(12);
-    expect(deleteFolder(l, 'u-fav')).toMatchObject({ ok: false, reason: 'notEmpty' }); expect(deleteFolder(l, 'jupiter-art').reason).toBe('smart');
-    l = deleteFolder(l, r.id).lib; expect(l.folders.length).toBe(7);
+    expect(renameFolder(l, r.id, 'あいうえおかきくけこさしすせそ').lib.folders[2].title.length).toBe(12);
+    expect(deleteFolder(l, 'u-fav')).toMatchObject({ ok: false, reason: 'notEmpty' }); expect(deleteFolder(l, 'planet-collected').reason).toBe('smart');
+    l = deleteFolder(l, r.id).lib; expect(l.folders.length).toBe(6);
     l = moveFolder(l, 'u-sleep', 3).lib; expect(l.folders[3].id).toBe('u-sleep');
     expect(r.lib).not.toBe(l);
   });
@@ -34,23 +34,23 @@ describe('items in folders', () => {
     for (const w of ['s20', 'o7', 'm3', 'a1']) { const r = addToFolder(l, 'u-sleep', w, NOW); expect(r.ok).toBe(true); l = r.lib; }
     expect(ids(l, 'u-sleep').slice(0, 4)).toEqual(['a1', 'm3', 'o7', 's20']); // new entries go to the front
     expect(addToFolder(l, 'u-sleep', 'a1', NOW).reason).toBe('dup');
-    expect(addToFolder(l, 'jupiter-art', 'a1', NOW).reason).toBe('smart'); expect(addToFolder(l, 'u-sleep', 'nope', NOW).reason).toBe('noWork');
+    expect(addToFolder(l, 'planet-collected', 'a1', NOW).reason).toBe('smart'); expect(addToFolder(l, 'u-sleep', 'nope', NOW).reason).toBe('noWork');
   });
   it('an item lives in several folders; removing it from one never un-collects it or removes it from the others', () => {
     let l = lib();
     l = addToFolder(l, 'u-3', 's0', NOW).lib; expect(ids(l, 'u-3')).toContain('s0'); expect(ids(l, 'u-fav')).toContain('s0');
     const before = l.collected.length;
     l = removeFromFolder(l, 'u-fav', 's0').lib;
-    expect(ids(l, 'u-fav')).not.toContain('s0'); expect(ids(l, 'u-3')).toContain('s0'); expect(ids(l, 'mercury-songs')).toContain('s0'); expect(l.collected.length).toBe(before);
-    expect(removeFromFolder(l, 'jupiter-art', 'a1').reason).toBe('smart');
+    expect(ids(l, 'u-fav')).not.toContain('s0'); expect(ids(l, 'u-3')).toContain('s0'); expect(ids(l, 'planet-collected')).toContain('s0'); expect(l.collected.length).toBe(before);
+    expect(removeFromFolder(l, 'planet-collected', 'a1').reason).toBe('smart');
   });
   it('copy (default) keeps the source; move leaves a user source but a smart source can only be copied', () => {
     let l = lib();
-    let r = placeEntry(l, { from: 'jupiter-art', key: 'a10', to: 'u-sleep', mode: 'move', now: NOW }); expect(r.ok).toBe(true);
-    expect(ids(r.lib, 'u-sleep')[0]).toBe('a10'); expect(ids(r.lib, 'jupiter-art')).toContain('a10');
+    let r = placeEntry(l, { from: 'planet-collected', key: 'a10', to: 'u-sleep', mode: 'move', now: NOW }); expect(r.ok).toBe(true);
+    expect(ids(r.lib, 'u-sleep')[0]).toBe('a10'); expect(ids(r.lib, 'planet-collected')).toContain('a10');
     r = placeEntry(l, { from: 'u-sleep', key: 's7', to: 'u-3', mode: 'copy', now: NOW }); expect(ids(r.lib, 'u-sleep')).toContain('s7'); expect(ids(r.lib, 'u-3')[0]).toBe('s7');
     r = placeEntry(l, { from: 'u-sleep', key: 's7', to: 'u-3', mode: 'move', now: NOW }); expect(ids(r.lib, 'u-sleep')).not.toContain('s7'); expect(ids(r.lib, 'u-3')[0]).toBe('s7');
-    expect(placeEntry(l, { from: 'u-sleep', key: 's7', to: 'jupiter-art', mode: 'copy', now: NOW }).reason).toBe('smart');
+    expect(placeEntry(l, { from: 'u-sleep', key: 's7', to: 'planet-collected', mode: 'copy', now: NOW }).reason).toBe('smart');
     l = r.lib; expect(placeEntry(l, { from: 'u-3', key: 's7', to: 'u-3', mode: 'copy', now: NOW }).ok).toBe(false);
     expect(placeEntry(lib(), { from: 'u-sleep', key: 'a1', to: 'u-3', mode: 'copy', now: NOW }).reason).toBe('missing');
   });
@@ -72,7 +72,7 @@ describe('bundles', () => {
     expect(v.items.length).toBe(n0 - 1);
     const b = v.items.find((i) => i.kind === 'bundle')!; expect(b.members!.map((m) => m.id)).toEqual(['s12', 'a8']);
     expect(collageOf(b).length).toBe(2);
-    expect(makeBundle(l, 'u-sleep', 'a8', 'a8', NOW).ok).toBe(false); expect(makeBundle(l, 'jupiter-art', 'a1', 'a2', NOW).reason).toBe('smart');
+    expect(makeBundle(l, 'u-sleep', 'a8', 'a8', NOW).ok).toBe(false); expect(makeBundle(l, 'planet-collected', 'a1', 'a2', NOW).reason).toBe('smart');
   });
   it('dropping on a bundle joins it (max 24); a bundle dropped on an item takes the item in; two bundles do not merge', () => {
     let l = makeBundle(lib(), 'u-sleep', 'a8', 's12', NOW).lib;
@@ -86,7 +86,7 @@ describe('bundles', () => {
   it('a work from another folder joins a bundle without leaving its source; the limit is 24', () => {
     let l = addToBundle(lib(), 'u-fav', 'b-night', 'a1').lib;
     expect((user(l, 'u-fav').find((e) => e.t === 'bundle' && e.id === 'b-night') as BundleRef).items.map((x) => x.workId)).toContain('a1');
-    expect(ids(l, 'jupiter-art')).toContain('a1'); expect(addToBundle(l, 'u-fav', 'b-night', 'a1').reason).toBe('dup');
+    expect(ids(l, 'planet-collected')).toContain('a1'); expect(addToBundle(l, 'u-fav', 'b-night', 'a1').reason).toBe('dup');
     for (let i = 0; i < 40; i++) l = addToBundle(l, 'u-fav', 'b-night', `a${i}`).lib;
     expect((user(l, 'u-fav').find((e) => e.t === 'bundle' && e.id === 'b-night') as BundleRef).items.length).toBe(MAX_BUNDLE);
     expect(addToBundle(l, 'u-fav', 'b-night', 'a39').reason).toBe('full');
@@ -114,7 +114,7 @@ describe('bundles', () => {
 describe('works that disappear / undo', () => {
   it('a work removed from the library (a deleted seller) vanishes from every folder and bundle', () => {
     const l = lib(); const g = { ...l, works: l.works.filter((w) => w.id !== 'a2') };
-    expect(ids(g, 'jupiter-art')).not.toContain('a2');
+    expect(ids(g, 'planet-collected')).not.toContain('a2');
     expect(viewOf(g).find((f) => f.id === 'u-fav')!.items.find((i) => i.id === 'b-sea')!.members!.map((m) => m.id)).not.toContain('a2');
   });
   it('undo is one step for 5 seconds', () => {
@@ -128,23 +128,23 @@ describe('works that disappear / undo', () => {
 describe('Bluena limits (888 folders, 8888 saved, 8888 per folder)', () => {
   it('the numbers', () => { expect([FOLDER_MAX, SAVED_MAX, FOLDER_ITEMS_MAX]).toEqual([888, 8888, 8888]); });
   it('the 889th user folder is refused (smart folders do not count)', () => {
-    let l = mockCollection(3); // 3 smart folders only
+    let l = mockCollection(2); // the 2 fixed rows only
     for (let i = 0; i < FOLDER_MAX; i++) l = createFolder(l, `f${i}`).lib;
     expect(l.folders.filter((f) => f.kind === 'user').length).toBe(888);
     const r = createFolder(l, 'x'); expect(r).toMatchObject({ ok: false, reason: 'folderLimit' }); expect(r.lib).toBe(l);
     expect(deleteFolder(l, l.folders.at(-1)!.id).ok).toBe(true);
   });
   it('a folder holds up to 8888 entries; copying or adding into a full folder is refused, removing frees a place', () => {
-    let l = mockCollection(7);
+    let l = mockCollection(6);
     const f = l.folders.find((x) => x.id === 'u-sleep')!;
     const works = Array.from({ length: FOLDER_ITEMS_MAX }, (_, i) => ({ id: `w${i}`, title: 't', kind: 'art' as const, author: '' }));
     l = { ...l, works: [...l.works, ...works], folders: l.folders.map((x) => (x.id === f.id ? { ...x, items: works.map((w) => ({ t: 'item' as const, workId: w.id, addedAt: 0 })) } : x)) };
     expect(addToFolder(l, 'u-sleep', 'a1', NOW)).toMatchObject({ ok: false, reason: 'folderFull' });
-    expect(placeEntry(l, { from: 'jupiter-art', key: 'a1', to: 'u-sleep', mode: 'copy', now: NOW }).reason).toBe('folderFull');
+    expect(placeEntry(l, { from: 'planet-collected', key: 'a1', to: 'u-sleep', mode: 'copy', now: NOW }).reason).toBe('folderFull');
     const r = removeFromFolder(l, 'u-sleep', 'w5'); expect(addToFolder(r.lib, 'u-sleep', 'a1', NOW).ok).toBe(true);
   });
   it('the saved-works total is 8888; the collect itself belongs to the core, the lab asks canSave()', () => {
-    const l = mockCollection(3);
+    const l = mockCollection(2);
     expect(canSave(l)).toBe(true);
     expect(canSave({ ...l, collected: Array.from({ length: SAVED_MAX }, (_, i) => ({ t: 'item' as const, workId: `x${i}`, addedAt: 0 })) })).toBe(false);
   });

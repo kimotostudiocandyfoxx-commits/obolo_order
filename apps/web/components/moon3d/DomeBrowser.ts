@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import { DOME, DEG, type V3 } from '@/lib/moon3d/params';
 import {
   BROWSE, canUndo, cellOf, collageOf, createFolder, deleteFolder, focusFolder, focusIndex, itemPose, newState, placeEntry, pushUndo, pxPerFolder, pxPerItem, removeFromFolder,
-  renameFolder, rowPose, rowStepFor, rowsOf, rubber, snapFolder, snapItem, stepFolder, stepItem, tapItem, tickState, undoLeft, unbundle, makeBundle, addToBundle, viewOf,
+  entriesOf, bottomUp, renameFolder, rowPose, rowStepFor, rowsOf, rubber, snapFolder, snapItem, stepFolder, stepItem, tapItem, tickState, undoLeft, unbundle, makeBundle, addToBundle, viewOf,
   viewScale, windowOf, type BrowseFolder, type BrowseItem, type CollectionSource, type Pose, type Undo,
 } from '@/lib/moon3d/domeBrowse';
 import { rng } from './paint';
-import { SHELF_COLORS, PLANET_BASE, ringStrokes, ringSeed, BADGE } from '@/lib/bluena/shelfStyle';
+import { SHELF_COLORS, PLANET_BASE, MARKS, ringStrokes, ringSeed, BADGE } from '@/lib/bluena/shelfStyle';
 
 /**
  * The seated view's collection browser on the glass: FOLDER ROWS stacked vertically (the focused one large and centred, the neighbours above / below smaller
@@ -88,8 +88,9 @@ export function createDomeBrowser(o: {
   let lib = o.source;
   let undo: Undo = null;
   let openB: { folder: string; bundle: string } | null = null;
-  let view: BrowseFolder[] = viewOf(lib, null);
-  let st = newState(view.map((f) => f.items.length));
+  // bottom-up (owner 2026-12-21): the rows are stored bottom first; the dome lays them out top-down, so it takes them reversed and starts focused on the LAST (bottom-most) row
+  let view: BrowseFolder[] = bottomUp(viewOf(lib, null));
+  let st = newState(view.map((f) => f.items.length), view.length - 1);
   let edit = false, copyMode: 'copy' | 'move' = 'copy', toast = '';
   const group = new THREE.Group();
   group.name = 'domeBrowser';
@@ -236,6 +237,16 @@ export function createDomeBrowser(o: {
       for (const [dx, dy, a] of [[4, -4, 0.7], [2, -2, 0.85], [0, 0, 1]] as const) { A.fillStyle = `rgba(246,236,210,${a})`; A.strokeStyle = 'rgba(120,98,70,0.7)'; A.lineWidth = 1.6; A.beginPath(); A.arc(bx + dx, by + dy, br * 0.82, 0, TAU); A.fill(); A.stroke(); }
       A.strokeStyle = '#5a4a7a'; A.lineWidth = 2.4; A.lineCap = 'round';
       A.beginPath(); A.moveTo(bx - 4, by - 2); A.lineTo(bx + 4, by - 2); A.moveTo(bx - 4, by + 3); A.lineTo(bx + 4, by + 3); A.stroke();
+    }
+    if (item.kind !== 'bundle' && !ed) {
+      // the tiny marks (shared with the compact sheet): where it came from (a planet disc on top) and whether it is yours (a gold star at the bottom)
+      const mr = MARKS.r, off = r + 1;
+      if (item.planet) { const px = cx + Math.cos(MARKS.planetAngle) * off, py = cy + Math.sin(MARKS.planetAngle) * off; A.save(); A.lineWidth = 2; planetIcon(A, item.planet, px, py, mr); A.restore(); }
+      if (item.mine) {
+        const px = cx + Math.cos(MARKS.mineAngle) * off, py = cy + Math.sin(MARKS.mineAngle) * off;
+        A.fillStyle = SHELF_COLORS.cream; A.strokeStyle = SHELF_COLORS.badgeLine; A.lineWidth = 2; A.beginPath(); A.arc(px, py, mr, 0, TAU); A.fill(); A.stroke();
+        A.fillStyle = MARKS.star; A.beginPath(); for (let i = 0; i < 10; i++) { const an = -1.5708 + i * 0.6283, rr2 = i % 2 ? mr * 0.3 : mr * 0.68; A.lineTo(px + Math.cos(an) * rr2, py + Math.sin(an) * rr2); } A.closePath(); A.fill();
+      }
     }
     if (item.id === freshId && performance.now() < freshUntil) {
       // a brush swirl round the new bundle
@@ -402,7 +413,7 @@ export function createDomeBrowser(o: {
   const emitUi = () => { o.onEvent({ type: 'ui', ui: ui() }); };
   const ui = (): BrowseUi => {
     const fi = Math.max(0, Math.min(view.length - 1, Math.round(st.tf))), f = view[fi];
-    const lf = lib.folders[fi];
+    const lf = view[fi];
     const bt = openB ? (lib.folders.find((x) => x.id === openB!.folder)?.items.find((e) => e.t === 'bundle' && e.id === openB!.bundle) as { title?: string } | undefined)?.title : undefined;
     const now = performance.now();
     return { edit, mode: copyMode, undoAt: canUndo(undo, now) ? now + undoLeft(undo, now) : 0, inBundle: openB ? bt ?? 'まとめ' : null, focus: { index: fi, id: f?.id ?? '', title: f?.title ?? '', user: lf?.kind === 'user', empty: !!f && f.items.length === 0, count: f?.items.length ?? 0 }, toast };
@@ -412,12 +423,12 @@ export function createDomeBrowser(o: {
     const prevFocus = focusTo ?? focusId();
     if (openB) {
       const f = lib.folders.find((x) => x.id === openB!.folder);
-      if (!f || !f.items.some((e) => e.t === 'bundle' && e.id === openB!.bundle)) openB = null;
+      if (!f || !entriesOf(lib, f).some((e) => e.t === 'bundle' && e.id === openB!.bundle)) openB = null;
     }
-    view = viewOf(lib, openB);
+    view = bottomUp(viewOf(lib, openB));
     st = newState(view.map((f) => f.items.length));
     view.forEach((f, i) => { const x = Math.max(0, Math.min(Math.max(0, f.items.length - 1), prevX.get(f.id) ?? 0)); st.x[i] = st.tx[i] = x; });
-    const fi = Math.max(0, view.findIndex((f) => f.id === prevFocus));
+    const fi0 = view.findIndex((f) => f.id === prevFocus), fi = fi0 >= 0 ? fi0 : view.length - 1;
     st.f = st.tf = fi;
     cellId.fill(''); cellS.fill(0); cellF.fill(-1); cellI.fill(-1); labSlotF.fill(-1);
     dirty = true;
@@ -478,7 +489,7 @@ export function createDomeBrowser(o: {
   const openBundleAt = (row: number, id: string) => {
     openB = { folder: view[row].id, bundle: id };
     const fid = view[row].id; const f = lib.folders.find((x) => x.id === fid)!;
-    const bi = f.items.findIndex((e) => e.t === 'bundle' && e.id === id);
+    const bi = entriesOf(lib, f).findIndex((e) => e.t === 'bundle' && e.id === id);
     bundleBack = { folder: fid, x: bi };
     rebuild(fid);
     st.x[row] = st.tx[row] = 0;
@@ -580,7 +591,7 @@ export function createDomeBrowser(o: {
     lpTimer = window.setTimeout(() => {
       const d = drag; if (!d || d.mode) return;
       const lab = labelAt(d.x0, d.y0);
-      if (lab >= 0) { drag = null; if (lib.folders[lab]?.kind === 'user') o.onEvent({ type: 'rename', folder: lab, title: view[lab].title }); else say('このフォルダのなまえは かえられません'); return; }
+      if (lab >= 0) { drag = null; if (view[lab]?.kind === 'user') o.onEvent({ type: 'rename', folder: lab, title: view[lab].title }); else say('このフォルダのなまえは かえられません'); return; }
       const h = hitTest(d.x0, d.y0);
       if (h || edit) { if (!edit) setEdit(true); d.hit = hitTest(d.x0, d.y0); }
     }, 520);

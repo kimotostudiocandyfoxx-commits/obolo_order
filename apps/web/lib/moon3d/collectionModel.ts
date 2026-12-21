@@ -16,6 +16,8 @@ export type BrowseItem = {
   imageUrl?: string; audioUrl?: string; author: string;
   /** where it was collected ('own' = the user's own work); smart folders match on this */
   planet?: string;
+  /** made by the user (shows a tiny mark); undefined = collected from someone else */
+  mine?: boolean;
   /** bundle view only: the members (the cover is a collage of the first 4) */
   members?: BrowseItem[];
   /** the cache key of the drawn cover (a bundle's changes with its members) */
@@ -36,7 +38,13 @@ export type BundleRef = { t: 'bundle'; id: string; title?: string; items: ItemRe
 /** the id prefix of a versions bundle (derived from a creation thread) */
 export const VB = 'vb-';
 export type Entry = ItemRef | BundleRef;
-export type SmartRule = { kind?: BrowseKind; planet?: string };
+/** the automatic rows are chosen by ORIGIN: 'bati' = made in Bati creation chats (version bundles), 'planet' = everything from the planets (own or collected). `icon` = the label's kind icon. */
+export type SmartRule = { kind?: BrowseKind; planet?: string; origin?: 'bati' | 'planet'; icon?: string };
+/** the two fixed rows (owner 2026-12-21): they sit at the BOTTOM (the list grows upward), cannot be renamed, deleted or reordered; everything else is user rows */
+export const BATI_ROW = 'bati-made', PLANET_ROW = 'planet-collected';
+export const BATI_ROW_TITLE = 'バティと つくった もの', PLANET_ROW_TITLE = 'わくせいで あつめた もの';
+/** the rows are stored bottom first (index 0 = the bottom-most row); both presentations start at the bottom and list upward. The dome lays them out top-down, so it takes them reversed. */
+export const bottomUp = <T,>(a: readonly T[]): T[] => a.slice().reverse();
 export type LibFolder = { id: string; title: string; kind: 'smart' | 'user'; rule?: SmartRule; /** smart folders ignore this (derived) */ items: Entry[] };
 /** the whole library: the works (by id), the collected list (what the user keeps), the folders in order, and a counter for new ids */
 export interface CollectionSource { works: BrowseItem[]; collected: ItemRef[]; folders: LibFolder[]; seq: number; /** creation threads (title, pinned cover); a thread with 2+ works is shown as one versions bundle `vb-<thread>` in the smart folders */ threads?: Record<string, { title: string; cover?: string }> }
@@ -64,7 +72,7 @@ const workMap = (l: CollectionSource) => new Map(l.works.map((w) => [w.id, w]));
 export function entriesOf(l: CollectionSource, f: LibFolder): Entry[] {
   if (f.kind === 'user') return f.items;
   const wm = workMap(l), r = f.rule ?? {};
-  const hit = l.collected.filter((c) => { const w = wm.get(c.workId); return !!w && (!r.kind || w.kind === r.kind) && (!r.planet || w.planet === r.planet); });
+  const hit = l.collected.filter((c) => { const w = wm.get(c.workId); return !!w && (!r.kind || w.kind === r.kind) && (!r.planet || w.planet === r.planet) && (!r.origin || (r.origin === 'bati') === !!w.threadId); });
   // the works of one creation thread (2 or more) are ONE versions bundle at the place of their newest, members newest version first
   const by = new Map<string, ItemRef[]>();
   for (const c of hit) { const t = wm.get(c.workId)!.threadId; if (t) by.set(t, [...(by.get(t) ?? []), c]); }
@@ -105,7 +113,7 @@ export function viewOf(l: CollectionSource, open: { folder: string; bundle: stri
         });
       }
     }
-    return { id: f.id, kind: f.kind, title: f.title, planet: f.kind === 'user' ? 'folder' : f.rule?.planet ?? 'folder', items };
+    return { id: f.id, kind: f.kind, title: f.title, planet: f.kind === 'user' ? 'folder' : f.rule?.icon ?? f.rule?.planet ?? 'folder', items };
   });
 }
 /** the bundle collage: which images to draw (the first four members that have one) */
@@ -121,7 +129,8 @@ export function createFolder(l: CollectionSource, title: string): Res & { id: st
   const t = title.trim().slice(0, 12) || 'あたらしいフォルダ';
   const id = `u${l.seq + 1}`;
   const n = clone(l); n.seq++;
-  n.folders.push({ id, title: t, kind: 'user', items: [] });
+  const at = n.folders.findIndex((f) => f.kind === 'user');
+  n.folders.splice(at < 0 ? n.folders.length : at, 0, { id, title: t, kind: 'user', items: [] }); // right above the fixed rows (the bottom side)
   return { lib: n, ok: true, id };
 }
 export function renameFolder(l: CollectionSource, id: string, title: string): Res {
@@ -313,8 +322,8 @@ export const sizeOf = (l: CollectionSource, key: string): number => {
   for (const f of l.folders) for (const e of f.items) if (e.t === 'bundle' && e.id === key) return e.items.reduce((a, x) => a + (wm.get(x.workId)?.bytes ?? 0), 0);
   return 0;
 };
-/** the user's own storage: works they made (planet 'own'); what they collected from others is the makers' */
-export const usedBytes = (l: CollectionSource): number => l.works.reduce((a, w) => a + (w.planet === 'own' ? (w.bytes ?? 0) : 0), 0);
+/** the user's own storage: works they made (`mine`); what they collected from others is the makers' */
+export const usedBytes = (l: CollectionSource): number => l.works.reduce((a, w) => a + (w.mine ? (w.bytes ?? 0) : 0), 0);
 export type Usage = { usedBytes: number; paidBytes: number; ratio: number; over: boolean; overBytes: number };
 export const usageOf = (l: CollectionSource, paidBytes: number): Usage => { const used = usedBytes(l); return { usedBytes: used, paidBytes, ratio: paidBytes > 0 ? used / paidBytes : 1, over: used > paidBytes, overBytes: Math.max(0, used - paidBytes) }; };
 /** 1 GB = 1,000,000,000 bytes (M2-NOTES.md); a calm short text: '830 MB', '2.3 GB' */
@@ -357,7 +366,7 @@ export function fromCoreFolders(rows: CoreFolderLike[]): CollectionSource {
   return { works: [...works.values()], collected: [...collected.values()], folders, seq: 1000 };
 }
 
-// ---- mock library (lab): Jupiter art 40, Mercury songs 25, own works 12 (smart) + user folders with mixed content and two bundles ----
+// ---- mock library (lab): the two fixed rows (Bati-made: 3 version bundles; from the planets: Jupiter art 40, Mercury songs 25, Mars 16, your own 12) + user folders with mixed content and two bundles ----
 const ART_PICS = ['cover-moon', 'cover-sakura', 'cover-ocean', 'cover-forest', 'cover-candy', 'cover-dawn', 'cover-space', 'cover-city', 'cover-fire', 'cover-rain'].map((n) => `/art/${n}.jpg`)
   .concat(['/art/mercury-island.jpg', '/art/mars-sky-canyon.jpg', '/art/mars-sky-city.jpg', '/art/mars-studio.jpg', '/art/mercury-sea.jpg', '/art/saturn-island.webp']);
 const CAST = ['bossg', 'brother', 'croco', 'ebi', 'freezy', 'gari', 'hatg', 'hipokin', 'ika', 'kaiser', 'kani', 'kimorin', 'longg', 'mikie', 'monban', 'onimonk', 'sapon', 'shari', 'sister', 'uni'];
@@ -367,7 +376,7 @@ const SONG_T = ['ひかりのうた', 'ミルクの夜', 'ぽんぽん', 'ゆら
 const HOUR = 3_600_000;
 const shelfByteHash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 /** `nFolders` = how many folders in all (3 smart first, then user folders; 1..8; 8 adds a 200-item user folder) */
-export function mockCollection(nFolders = 5, now = 1_766_000_000_000, withVersions = false): CollectionSource {
+export function mockCollection(nFolders = 5, now = 1_766_000_000_000, withVersions = true): CollectionSource {
   const art = (pre: string, n: number, off: number, planet: string, who?: string): BrowseItem[] => Array.from({ length: n }, (_, i) => ({ id: `${pre}${i}`, title: `${ART_T[(i + off) % ART_T.length]}${i >= ART_T.length ? ` ${Math.floor(i / ART_T.length) + 1}` : ''}`, kind: 'art' as const, imageUrl: ART_PICS[(i + off) % ART_PICS.length], author: who ?? WHO[(i * 5 + off) % WHO.length], planet }));
   const songs: BrowseItem[] = Array.from({ length: 25 }, (_, i) => {
     const key = CAST[i % CAST.length], n = i >= CAST.length ? 3 : 2; // every cast member has jacket-2 / song-2 and jacket-3 / song-3
@@ -375,18 +384,20 @@ export function mockCollection(nFolders = 5, now = 1_766_000_000_000, withVersio
   });
   const big = nFolders >= 8 ? art('g', 200, 2, 'jupiter') : [];
   const works = [...art('a', 40, 0, 'jupiter'), ...songs, ...art('o', 12, 3, 'own', 'あなた'), ...art('m', 16, 11, 'mars'), ...big];
+  const OWN_PLANETS = ['jupiter', 'mercury', 'mars'];
+  works.filter((w) => w.id.startsWith('o')).forEach((w, i) => { w.planet = OWN_PLANETS[i % 3]; w.mine = true; }); // your own works were made on a planet
   for (const w of works) w.bytes = (w.kind === 'song' ? 6_000_000 : 3_000_000) + (shelfByteHash(w.id) % 4_000_000);
   const threads: Record<string, { title: string; cover?: string }> = {};
   if (withVersions) {
     // 3 creation threads made with Bati: V1..V4 each (sizes in MB), the newest version collected last = first in the folder
     const mk = (t: string, title: string, kind: 'art' | 'song', mbs: number[], pics: string[], audio?: string[]) => {
       threads[t] = { title };
-      mbs.forEach((mb, i) => works.push({ id: `${t}-${i + 1}`, title: `${title} V${i + 1}`, kind, imageUrl: pics[i % pics.length], audioUrl: audio?.[i % audio.length], author: 'あなた', planet: 'own', threadId: t, version: i + 1, bytes: mb * MB }));
+      mbs.forEach((mb, i) => works.push({ id: `${t}-${i + 1}`, title: `${title} V${i + 1}`, kind, imageUrl: pics[i % pics.length], audioUrl: audio?.[i % audio.length], author: 'あなた', mine: true, threadId: t, version: i + 1, bytes: mb * MB }));
     };
     mk('t-cat', 'つきよのねこ', 'art', [220, 260, 310, 280], ['/art/cover-moon.jpg', '/art/cover-dawn.jpg', '/art/cover-forest.jpg', '/art/cover-candy.jpg']);
     mk('t-song', 'ねむるうた', 'song', [90, 96, 110, 104], ['/planets/cast/ebi/jacket-2.webp', '/planets/cast/kani/jacket-2.webp', '/planets/cast/ika/jacket-3.webp', '/planets/cast/uni/jacket-2.webp'], ['/planets/cast/ebi/song-2.mp3']);
     mk('t-sea', 'ゆめのうみ', 'art', [180, 200, 240, 210], ['/art/cover-ocean.jpg', '/art/mercury-sea.jpg', '/art/cover-rain.jpg', '/art/cover-space.jpg']);
-    for (const w of works) if (w.planet === 'own' && !w.threadId) w.bytes = 4 * MB;
+    for (const w of works) if (w.mine && !w.threadId) w.bytes = 4 * MB;
   }
   const collected: ItemRef[] = works.map((w, i) => ({ t: 'item', workId: w.id, addedAt: w.threadId ? now + (w.version ?? 0) * HOUR : now - i * HOUR }));
   const ref = (id: string, i = 0): ItemRef => ({ t: 'item', workId: id, addedAt: now - i * HOUR });
@@ -404,9 +415,8 @@ export function mockCollection(nFolders = 5, now = 1_766_000_000_000, withVersio
     { id: 'u-5', title: 'ぜんぶ', kind: 'user', items: big.map((w, i) => ref(w.id, i)) },
   ] as LibFolder[]).filter((f) => f.id !== 'u-5' || big.length);
   const smart: LibFolder[] = [
-    { id: 'jupiter-art', title: '木星のえ', kind: 'smart', rule: { kind: 'art', planet: 'jupiter' }, items: [] },
-    { id: 'mercury-songs', title: '水星のきょく', kind: 'smart', rule: { kind: 'song', planet: 'mercury' }, items: [] },
-    { id: 'own-works', title: 'じぶんの作品', kind: 'smart', rule: { planet: 'own' }, items: [] },
+    { id: BATI_ROW, title: BATI_ROW_TITLE, kind: 'smart', rule: { origin: 'bati', icon: 'own' }, items: [] },
+    { id: PLANET_ROW, title: PLANET_ROW_TITLE, kind: 'smart', rule: { origin: 'planet', icon: 'saturn' }, items: [] },
   ];
   const n = Math.max(1, Math.min(8, Math.round(nFolders) || 5));
   return { works, collected, folders: [...smart, ...user].slice(0, n), seq: 100, ...(withVersions ? { threads } : {}) };

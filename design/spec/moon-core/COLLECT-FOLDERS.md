@@ -13,12 +13,16 @@ Read with `CORE-DESIGN.md` (§1 `collects`, `folders`; §2 API; §7 delete user)
 
 - ソファーにすわると、ガラスのドームに「フォルダ」がたてにならび、よこにスライドすると、そのフォルダの中身が丸いサムネでずらっとならびます。
 - フォルダは2しゅるいです。
-  - **おまかせフォルダ**（木星のえ・水星のきょく・じぶんの作品）。あつめたものから自動でできて、新しい順にならびます。けしたり、なまえをかえたりはできません。でも、中身を自分のフォルダにコピーできます。
+  - **おまかせの2つの列**（いちばん下から「バティとつくったもの」「わくせいであつめたもの」。ブルーナはいちばん下から上にならぶ）。あつめたものから自動でできて、新しい順にならびます。けしたり、なまえをかえたりはできません。でも、中身を自分のフォルダにコピーできます。
   - **じぶんのフォルダ**。なまえも、ならびも、中に入れるものも、ぜんぶ自由です。絵でも曲でも、どの星であつめたものでも、自分の作品でも、どのフォルダにでも入れられます。ひとつの作品をいくつかのフォルダに入れてもOKです。
 - **まとめ（丸いフォルダアイコン）**: いくつか（さいだい24こ）をひとつの丸にまとめられます。丸の中は3〜4まいのコラージュで、すみに小さな「かさね」マークがつきます。タップすると中身が横にならび、もどるボタンで外に出ます。
 - フォルダから作品を「はずす」だけでは、作品はきえません。あつめたままです（「あつめたら、もどせない」はそのまま）。作品がほんとうに消えるのは、つくった人が作品をけしたときだけです（そのときは、みんなのフォルダからも自動でなくなります）。
 - へんしゅう: ながおしで、丸がゆらゆらします。たてにドラッグ = 別のフォルダへ（ふだんはコピー、「うつす」にするとひっこし）。丸を丸にのせる = まとめができる。まとめから外へ出す = はずれる。ラベルのながおし = なまえをかえる。下の「＋」= あたらしいフォルダ。からっぽのじぶんのフォルダだけ、けせます。まちがえたら「もどす」（5びょう）。
 - 2つのたんまつで同時にいじったときは、あとからの人に「さいしんにしてね」と出て、よみこみなおします（ぬけた作品はそのまま）。
+
+## 0. Layout (owner-approved 2026-12-21): two fixed rows + free user rows, bottom-up
+
+Bluena (the dome browser AND the compact sheet, in the plaza, in chats, seated) **starts at the BOTTOM and lists upward**, like a chat. From the bottom: (1) **「バティと つくった もの」** (fixed, automatic: the version bundles of Bati creation threads, newest first; see VERSION-BUNDLES.md), (2) **「わくせいで あつめた もの」** (fixed, automatic: everything from the planets, own or collected, newest first; a tiny planet mark and a tiny 'mine' star on each thumbnail, plus small planet chips above the row to filter: tap = filter, tap again = clear), (3...) the user's own rows going UP in the user's order; a new row lands right above the fixed rows. The two fixed rows replace the old smart rows (木星のえ / 水星のきょく / じぶんの作品): their rules are by ORIGIN (`rule.origin = 'bati'` = the work has a creation thread, `'planet'` = it has none). They cannot be renamed, deleted or reordered; their items can be copied into user rows and bundles (an item may live in several rows; removing a reference never deletes a work). Lab: `BATI_ROW` / `PLANET_ROW` in `collectionModel.ts`; stored bottom first (`folders[0]` = the bottom row), the sheet and the dome show `bottomUp(rows)`.
 
 ## 1. Concepts
 
@@ -57,7 +61,7 @@ Two different things, two different limits:
 
 | Table | Columns | Notes |
 |---|---|---|
-| `collect_folders` | `id` UUIDv7, `user_id`, `kind` (`smart`\|`user`), `title` (<= 12), `rule` jsonb null (smart: `{kind?:'art'\|'song'..., planet?:..., own?:true}`), `position` int, `version` int, `created_at`, `updated_at` | `position` orders folders (user-reorderable, including moving a user folder above a smart one). Smart rows are created lazily per user (defaults) and have `title` = the localized default; `DELETE` and rename refused. UNIQUE `(user_id, id)`; CHECK `kind='smart' <=> rule is not null`. |
+| `collect_folders` | `id` UUIDv7, `user_id`, `kind` (`smart`\|`user`), `title` (<= 12), `rule` jsonb null (smart: `{origin:'bati'\|'planet'}` for the two fixed rows; older shape `{kind?, planet?}` still allowed), `position` int, `version` int, `created_at`, `updated_at` | `position` orders folders (user-reorderable, including moving a user folder above a smart one). Smart rows are created lazily per user (defaults) and have `title` = the localized default; `DELETE` and rename refused. UNIQUE `(user_id, id)`; CHECK `kind='smart' <=> rule is not null`. |
 | `collect_folder_items` | `folder_id`, `position` (fractional or gapped int), `entry_type` (`work`\|`bundle`), `work_id` null, `bundle_id` null, `added_at`, PK `(folder_id, position)`, UNIQUE `(folder_id, work_id)` where `entry_type='work'` | only for `user` folders. A smart folder has no item rows. `work_id` must be a work the user has collected or owns (checked on write). |
 | `bundles` | `id` UUIDv7, `user_id`, `folder_id`, `title` null, `version`, `created_at` | belongs to one user folder; deleted with it. |
 | `bundle_items` | `bundle_id`, `position`, `work_id`, `added_at`, PK `(bundle_id, position)`, UNIQUE `(bundle_id, work_id)` | max 24 per bundle (CHECK by trigger or in the service, tested). |

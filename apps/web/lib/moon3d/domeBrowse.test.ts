@@ -1,25 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BROWSE, cellOf, focusFolder, focusIndex, fromCoreFolders, itemPose, mockCollection, viewOf, newState, rowPose, rowsOf, rubber, snapFolder, snapItem,
+  BROWSE, bottomUp, cellOf, focusFolder, focusIndex, fromCoreFolders, itemPose, mockCollection, viewOf, newState, rowPose, rowsOf, rubber, snapFolder, snapItem,
   stepFolder, stepItem, tapItem, tickState, viewScale, windowOf,
 } from './domeBrowse';
 
 describe('mock collection', () => {
-  it('3 smart folders (art 40, songs 25, own 12) then user folders with mixed content and bundles', () => {
+  it('2 fixed rows (made with Bati: version bundles; from the planets: art 40 + songs 25 + own 12 + mars 16) then user folders with mixed content and bundles', () => {
     const v = viewOf(mockCollection(5));
-    expect(v.map((f) => f.kind)).toEqual(['smart', 'smart', 'smart', 'user', 'user']);
-    expect(v.slice(0, 3).map((f) => f.items.length)).toEqual([40, 25, 12]);
-    expect(v[0].planet).toBe('jupiter'); expect(v[1].planet).toBe('mercury'); expect(v[3].planet).toBe('folder');
-    expect(v[3].items.some((i) => i.kind === 'bundle')).toBe(true);
-    expect(new Set(v[3].items.filter((i) => i.kind !== 'bundle').map((i) => i.kind))).toEqual(new Set(['art', 'song'])); // any content in any folder
-    expect(mockCollection(9).folders.length).toBe(8); expect(mockCollection(0).folders.length).toBe(5);
-    expect(viewOf(mockCollection(8))[7].items.length).toBe(200);
+    expect(v.map((f) => f.kind)).toEqual(['smart', 'smart', 'user', 'user', 'user']);
+    expect(v.map((f) => f.id).slice(0, 2)).toEqual(['bati-made', 'planet-collected']);
+    expect(v[0].items.every((i) => i.bundleKind === 'versions')).toBe(true); expect(v[0].items.length).toBe(3);
+    expect(v[1].items.length).toBe(40 + 25 + 12 + 16);
+    expect(v[0].planet).toBe('own'); expect(v[1].planet).toBe('saturn'); expect(v[2].planet).toBe('folder');
+    expect(v[2].items.some((i) => i.kind === 'bundle')).toBe(true);
+    expect(new Set(v[2].items.filter((i) => i.kind !== 'bundle').map((i) => i.kind))).toEqual(new Set(['art', 'song'])); // any content in any folder
+    expect(mockCollection(9).folders.length).toBe(7); expect(mockCollection(0).folders.length).toBe(5);
+    expect(viewOf(mockCollection(8))[6].items.length).toBe(200);
   });
-  it('smart folders are newest-collected first', () => {
-    const l = mockCollection(3); const f = viewOf(l)[0];
+  it('rows are stored bottom first: the bottom-up view puts the Bati row last (the dome starts focused there)', () => {
+    const v = viewOf(mockCollection(5)); const r = bottomUp(v);
+    expect(r[r.length - 1].id).toBe('bati-made'); expect(r[r.length - 2].id).toBe('planet-collected'); expect(r[0].id).toBe(v[v.length - 1].id);
+    expect(newState(r.map((f) => f.items.length), r.length - 1).f).toBe(r.length - 1);
+  });
+  it('the fixed rows are newest-collected first', () => {
+    const l = mockCollection(2); const f = viewOf(l)[1];
     expect(f.items[0].id).toBe('a0');
     const l2 = { ...l, collected: l.collected.map((c) => (c.workId === 'a7' ? { ...c, addedAt: c.addedAt + 1e12 } : c)) };
-    expect(viewOf(l2)[0].items[0].id).toBe('a7');
+    expect(viewOf(l2)[1].items[0].id).toBe('a7');
   });
   it('the core adapter maps smart / user folders, bundles and works', () => {
     const w = (id: string, audio?: string) => ({ id, title: id, audio, collectedAt: 5 });
