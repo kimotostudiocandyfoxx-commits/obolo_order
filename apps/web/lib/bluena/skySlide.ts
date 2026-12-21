@@ -5,8 +5,10 @@
  */
 export type SkyState = { index: number; target: number; pos: number; vel: number; drag: { startPos: number; x0: number; samples: { x: number; t: number }[] } | null };
 export const SKY = {
-  /** the top part of the screen (fraction of the height) where a horizontal swipe changes the planet */
-  zone: 0.36,
+  /** the BOTTOM part of the screen (fraction of the height) where a horizontal swipe changes the planet (the planet sits there; the thumbnail rows are above) */
+  zone: 0.30,
+  /** a press this close to a side edge (fraction of the width, at least 44 px) with no movement is a tap on the neighbour peeking in there */
+  edgeTap: 0.14,
   /** a drag beyond this fraction of the screen width commits to the neighbour */
   commit: 0.2,
   /** a flick faster than this (screens / s) commits even when short */
@@ -76,15 +78,18 @@ export function skyStep(s: SkyState, dt: number, reduced: boolean): SkyState {
   return done ? { ...s, pos: s.target, vel: 0, index: s.target } : { ...s, pos, vel };
 }
 
-/** the slots to draw for a pos: the two planets round it (only selectable ones), each with its offset in screens */
-export function skyVisible(pos: number, released: readonly boolean[]): { i: number; off: number }[] {
+/** the planets to draw for a pos: every slot within 1.3 screens' worth of slide (the neighbours peek in at the edges; locked ones are drawn as dark silhouettes), each with its offset */
+export function skyVisible(pos: number, n: number): { i: number; off: number }[] {
   const out: { i: number; off: number }[] = [];
-  for (let i = Math.max(0, Math.floor(pos) - 0); i <= Math.min(released.length - 1, Math.ceil(pos)); i++) if (released[i]) out.push({ i, off: i - pos });
+  for (let i = Math.max(0, Math.floor(pos - 1.3)); i <= Math.min(n - 1, Math.ceil(pos + 1.3)); i++) if (Math.abs(i - pos) < 1.3) out.push({ i, off: i - pos });
   return out;
 }
 
-/** is the press in the sky area (a swipe here changes the planet; the thumbnail rows own the rest) */
-export const inSkyZone = (y: number, h: number): boolean => y >= 0 && y < h * SKY.zone;
+/** a still tap near a side edge of the sky area: -1 = the previous planet, 1 = the next one, 0 = elsewhere (tapping the planet itself does nothing) */
+export const skyTapSide = (x: number, w: number): -1 | 0 | 1 => { const e = Math.max(44, w * SKY.edgeTap); return x < e ? -1 : x > w - e ? 1 : 0; };
+
+/** is the press in the sky area (the bottom band: a swipe here changes the planet; the thumbnail rows own the rest) */
+export const inSkyZone = (y: number, h: number): boolean => y >= h * (1 - SKY.zone) && y <= h;
 
 /** `?sky=1` (the prototype) and `?ground=0|1` (the Moon ground at the bottom; default OFF, owner 12/21 'maybe richer without') */
 export function skyFlags(search: string): { sky: boolean; ground: boolean } {

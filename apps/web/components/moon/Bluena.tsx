@@ -13,7 +13,7 @@ import type { BluenaItem } from '@/lib/moon/moonMock';
  * Without `onPick` it is the browse presentation (tap = look, a bundle opens); with `onPick` (a chat is open on the 2D Moon) it is the send presentation:
  * the chosen items go to the conversation one by one.
  */
-export function BluenaButton({ onPick, insetBottom = 14, source }: { onPick?: (it: BluenaItem) => void; insetBottom?: number; source?: CollectionSource }) {
+export function BluenaButton({ onPick, insetBottom = 14, source, hideButton = false }: { /** hide the round cloud button (the shelf itself stays: Bati's Bluena / the 'openBluena' event still open it) */ hideButton?: boolean; onPick?: (it: BluenaItem) => void; insetBottom?: number; source?: CollectionSource }) {
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(false);
   useEffect(() => { if (open) setSeen(true); }, [open]);
@@ -27,7 +27,7 @@ export function BluenaButton({ onPick, insetBottom = 14, source }: { onPick?: (i
         onClose={() => setOpen(false)}
         onSend={(cards) => { for (const c of cards) onPick?.({ id: c.id, img: c.imageUrl ?? c.collage?.[0] ?? '' }); setOpen(false); }}
       />}
-      {!open && (
+      {!open && !hideButton && (
         <button data-bluena-button aria-label="ブルーナ" onClick={(e) => { e.stopPropagation(); setOpen(true); }} style={{ position: 'fixed', left: 14, bottom: insetBottom, zIndex: 61, width: 58, height: 58, borderRadius: '50%', border: 'none', background: 'transparent', padding: 0, cursor: 'pointer' }}>
           <BluenaMark size={58} flat={false} />
         </button>
