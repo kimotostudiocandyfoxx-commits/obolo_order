@@ -1,0 +1,78 @@
+name: Summon pad shell (Tripo, one call, AFTER the owner approved a concept)
+
+# DISPATCH ONLY. stage=dry is a free dry run of the save path; stage=tripo is exactly ONE Tripo call (about 46.5 yen, cap max_yen); refuses to call again when a result exists.
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'dry = free save-path check; tripo = ONE paid call'
+        required: true
+        default: 'dry'
+      pic:
+        description: 'the concept picture id the owner chose (s1_classic_scallop, s2_conch_spiral, s3_cloud_clam_pearl, s4_quilted_lined)'
+        required: true
+        default: 's1_classic_scallop'
+      max_yen:
+        description: 'hard cap in yen'
+        required: true
+        default: '50'
+
+concurrency:
+  group: summon-shell-tripo-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/moonassets
+            design/concepts/moon/summon-pad-shell
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+      - name: Run
+        env:
+          STAGE: ${{ github.event.inputs.stage }}
+          PICK: ${{ github.event.inputs.pic }}
+          MAXY: ${{ github.event.inputs.max_yen }}
+          RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
+        run: |
+          export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
+          mkdir -p design/concepts/moon/summon-pad-shell/tripo
+          if [ "$STAGE" = dry ]; then DRY=1 node scripts/moonassets/summon-shell-tripo.mjs design/concepts/moon/summon-pad-shell design/concepts/moon/summon-pad-shell/tripo
+          elif [ "$STAGE" = tripo ]; then
+            [ -n "$RUNWARE_API_KEY" ] || { echo "RUNWARE_API_KEY secret is empty"; exit 1; }
+            node scripts/moonassets/summon-shell-tripo.mjs design/concepts/moon/summon-pad-shell design/concepts/moon/summon-pad-shell/tripo
+          else echo "unknown stage"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: summon-shell-tripo-raw
+          path: |
+            design/concepts/moon/summon-pad-shell/tripo/*.glb
+            design/concepts/moon/summon-pad-shell/tripo/*.json
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Save to the branch (GLB up to 8 MB, json, log)
+        if: always()
+        run: |
+          git config user.name "summon-shell-tripo"
+          git config user.email "summon-shell-tripo@users.noreply.github.com"
+          for f in design/concepts/moon/summon-pad-shell/tripo/*; do
+            [ -f "$f" ] || continue
+            case "$f" in *.glb) [ "$(stat -c %s "$f")" -le 8388608 ] || { echo "skip big $f"; continue; };; esac
+            git add -f "$f"
+          done
+          git diff --cached --quiet && exit 0
+          git commit -m "Summon shell Tripo: ${{ github.event.inputs.stage }} results [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
