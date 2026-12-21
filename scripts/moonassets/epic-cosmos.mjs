@@ -35,7 +35,21 @@ const PICS_PLANETS = [
   { id: 'M1_mercury_horizon', p: 'SUBJECT: MERCURY, a small grey-blue jelly-like cratered world: a thin low cool grey-blue horizon along the bottom edge (under 10% of the height), a bright sun flare low at the right edge in a cool blue-violet nebula sky, rich stars. Calm dark centre and lower area. ' },
   { id: 'M2_mercury_orbit', p: 'SUBJECT: MERCURY in the upper left, a smooth grey-blue cratered sphere with a soft jelly-like sheen and a thin bright rim lit by a huge distant sun flare at the upper right, a cool teal-violet nebula and fine stars around. Lower 60% calm dark deep-indigo space. ' },
 ];
-const PICS = process.env.SET === 'planets' ? PICS_PLANETS : PICS_EARTH;
+// SET=portrait: PORTRAIT 2:3 backdrops for the phone (1024x1536), the grand subject in the UPPER ~40 %, the middle and lower 55 % calm and dark for the UI rows; the owner's chosen landscape picture of each planet is the style reference
+const PBASE = 'The reference pictures are the owner\'s style references: the first is the chosen landscape version of this very scene, the others show the cinematic photoreal style (deep space, natural luminous atmosphere light, fine real stars). Make the PORTRAIT (2:3, tall, for a phone screen) version of this scene, recomposed deliberately for a tall frame: ';
+const PCOMP = 'COMPOSITION RULE: user-interface rows and round thumbnails will be laid over the picture, so keep the MIDDLE and the LOWER 55 % of the frame calm, dark and low-detail (deep indigo to near-black, only sparse subtle stars and faint nebula there, no bright shapes); the grand subject sits in the UPPER 40 %, well placed. ';
+const R_C = ['design/concepts/moon/epic-cosmos/C_moon_horizon_dusk.webp', 'design/concepts/moon/epic-cosmos/refs/ref-earth-aurora.webp'];
+const R_J = ['design/concepts/moon/epic-planets/J2_jupiter_limb.webp', 'design/concepts/moon/epic-cosmos/refs/ref-ringed-planet.webp'];
+const R_M = ['design/concepts/moon/epic-planets/M2_mercury_orbit.webp', 'design/concepts/moon/epic-cosmos/refs/ref-earth-aurora.webp'];
+const PICS_PORTRAIT = [
+  { id: 'MOON_1', refs: R_C, p: PBASE + 'the EARTH seen from the Moon at dusk-purple: a big Earth rising over a thin lunar horizon high in the frame near the upper centre-left, a thin golden atmosphere line, city lights on its night side, a soft sun flare at the limb, a faint Milky Way. Only a very thin lunar ridge in soft pink-cream, placed at the upper horizon under the Earth (NOT at the bottom). ' + PCOMP },
+  { id: 'MOON_2', refs: R_C, p: PBASE + 'a large crescent Moon surface curve in the upper left foreground with the EARTH rising big behind it at the upper right, thin blue atmosphere rim, golden sunrise flare, subtle stars. ' + PCOMP },
+  { id: 'JUPITER_1', refs: R_J, p: PBASE + 'JUPITER\'s enormous curved banded limb sweeps across the TOP of the frame, glowing amber and cream atmosphere bands with swirling storms and the great red spot, a golden sun flare at the limb\'s edge, one tiny moon, faint rose nebula. ' + PCOMP },
+  { id: 'JUPITER_2', refs: R_J, p: PBASE + 'JUPITER large in the upper half, partly cropped by the top edge, amber and cream bands and storms, faint thin rings arcing across, a small moon, a rose-gold nebula behind it. ' + PCOMP },
+  { id: 'MERCURY_1', refs: R_M, p: PBASE + 'MERCURY, a small grey-blue cratered jelly-sheen sphere in the upper left third, lit by a huge distant sun flare at the very top right, a cool teal-violet nebula around, fine stars. ' + PCOMP },
+  { id: 'MERCURY_2', refs: R_M, p: PBASE + 'a bright sun-lit cratered grey-blue horizon of MERCURY curving across the top of the frame with a brilliant sun flare behind its edge, cool violet-teal nebula above, fine stars. ' + PCOMP },
+];
+const PICS = process.env.SET === 'portrait' ? PICS_PORTRAIT : process.env.SET === 'planets' ? PICS_PLANETS : PICS_EARTH;
 
 const api = async (body, ms = 240_000) => {
   const res = await fetch('https://api.runware.ai/v1', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
@@ -55,8 +69,8 @@ const waitFor = async (taskUUID) => {
 };
 
 if (DRY) {
-  log(`DRY RUN: model openai:gpt-image@2.5-sunburst quality high, size ${SIZE.w}x${SIZE.h}, refs ${REFS.map((r) => `${r} exists=${existsSync(r)}`).join(' ')}, cap ¥${CAP}, already spent ¥${spent}, est ¥${est}/pic, ${PICS.length} pics (max ${Math.floor((CAP - spent) / est)} fit the cap)`);
-  for (const pic of PICS) log(`plan ${pic.id}: ${(BASE + pic.p + RULES).length} chars, exists=${existsSync(`${OUT}/${pic.id}.webp`)}`);
+  log(`DRY RUN: model openai:gpt-image@2.5-sunburst quality high, size ${SIZE.w}x${SIZE.h}, refs ${[...new Set([...REFS, ...(process.env.SET === 'portrait' ? [...R_C, ...R_J, ...R_M] : [])])].map((r) => `${r} exists=${existsSync(r)}`).join(' ')}, cap ¥${CAP}, already spent ¥${spent}, est ¥${est}/pic, ${PICS.length} pics (max ${Math.floor((CAP - spent) / est)} fit the cap)`);
+  for (const pic of PICS) log(`plan ${pic.id}: ${((process.env.SET === 'portrait' ? '' : BASE) + pic.p + RULES).length} chars, exists=${existsSync(`${OUT}/${pic.id}.webp`)}`);
   process.exit(0);
 }
 const sharp = createRequire(`${process.env.M3D_TOOLS || process.cwd() + '/tools'}/`)('sharp');
@@ -68,14 +82,14 @@ for (const pic of PICS) {
   if (existsSync(`${OUT}/${pic.id}.webp`)) { log(`${pic.id}: already exists, not repeating`); continue; }
   try {
     const taskUUID = randomUUID();
-    const j = await api([{ taskType: 'imageInference', taskUUID, model: 'openai:gpt-image@2.5-sunburst', positivePrompt: BASE + pic.p + RULES, width: SIZE.w, height: SIZE.h, numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true, inputs: { referenceImages: REFS.map(b64) }, settings: { quality: 'high' } }]);
+    const j = await api([{ taskType: 'imageInference', taskUUID, model: 'openai:gpt-image@2.5-sunburst', positivePrompt: (process.env.SET === 'portrait' ? '' : BASE) + pic.p + RULES, width: SIZE.w, height: SIZE.h, numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true, inputs: { referenceImages: (pic.refs ?? REFS).map(b64) }, settings: { quality: 'high' } }]);
     let d = (j.data ?? []).find((r) => r.taskUUID === taskUUID && r.imageURL);
     if (!d) d = await waitFor(taskUUID);
     const yen = (d.cost ?? est / YEN) * YEN; spent += yen; est = Math.max(est, yen);
     const buf = Buffer.from(await (await fetch(d.imageURL, { signal: AbortSignal.timeout(120_000) })).arrayBuffer());
     const meta = await sharp(buf).metadata();
-    let q = 86, out;
-    do { out = await sharp(buf).resize(2048, 2048, { fit: 'inside', withoutEnlargement: true }).webp({ quality: q }).toBuffer(); q -= 6; } while (out.length > 600_000 && q > 30);
+    const PORT = process.env.SET === 'portrait'; let q = 86, out;
+    do { out = await sharp(buf).resize(PORT ? 1024 : 2048, PORT ? 1536 : 2048, { fit: 'inside', withoutEnlargement: true }).webp({ quality: q }).toBuffer(); q -= 6; } while (out.length > (PORT ? 450_000 : 600_000) && q > 30);
     writeFileSync(`${OUT}/${pic.id}.webp`, out);
     costs.push({ pic: pic.id, yen: +yen.toFixed(2), size: `${meta.width}x${meta.height}`, bytes: out.length });
     log(`${pic.id}: ok ¥${yen.toFixed(2)} ${meta.width}x${meta.height} ${out.length} bytes (total ¥${spent.toFixed(1)})`);
@@ -83,9 +97,9 @@ for (const pic of PICS) {
 }
 const done = PICS.map((p) => p.id).filter((id) => existsSync(`${OUT}/${id}.webp`));
 if (done.length) {
-  const TW = 768, TH = 512;
-  const tiles = await Promise.all(done.map(async (id, i) => ({ input: await sharp(`${OUT}/${id}.webp`).resize(TW, TH, { fit: 'cover' }).toBuffer(), left: (i % 2) * TW, top: Math.floor(i / 2) * TH })));
-  await sharp({ create: { width: TW * 2, height: TH * Math.ceil(done.length / 2), channels: 3, background: '#000' } }).composite(tiles).webp({ quality: 84 }).toFile(`${OUT}/sheet.webp`);
+  const PT = process.env.SET === 'portrait', TW = PT ? 341 : 768, TH = 512, COLS = PT ? 3 : 2;
+  const tiles = await Promise.all(done.map(async (id, i) => ({ input: await sharp(`${OUT}/${id}.webp`).resize(TW, TH, { fit: 'cover' }).toBuffer(), left: (i % COLS) * TW, top: Math.floor(i / COLS) * TH })));
+  await sharp({ create: { width: TW * COLS, height: TH * Math.ceil(done.length / COLS), channels: 3, background: '#000' } }).composite(tiles).webp({ quality: 84 }).toFile(`${OUT}/sheet.webp`);
 }
 writeFileSync(`${OUT}/spent.json`, JSON.stringify({ yen: +spent.toFixed(2), costs }, null, 1));
 log(`run done: ¥${spent.toFixed(1)}`);
