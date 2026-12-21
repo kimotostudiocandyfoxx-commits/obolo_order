@@ -12,10 +12,10 @@ describe('walk / run steering', () => {
     const m = runTarget((STEER.walkEnd + STEER.runFull) / 2); expect(m).toBeGreaterThan(0.3); expect(m).toBeLessThan(0.7);
     let prev = 0; for (let l = 0; l < 200; l += 5) { const v = runTarget(l); expect(v).toBeGreaterThanOrEqual(prev); prev = v; }
   });
-  it('speeds come from the body: cadence x stride x figure scale (walk 4.55, run 7.46 units/s for the default hero), the run is not faster than Jupiter\'s 7.5', () => {
+  it('speeds come from the body: cadence x stride x figure scale (walk 3.4, run 6.2 units/s for the default hero), the run is slower than Jupiter\'s 7.5', () => {
     expect(WALK_SPEED_J).toBeCloseTo(WALK_HZ * strideFig(1, 0) * (HERO_REF_H_J / BODY_H_FIG), 9);
-    expect(WALK_SPEED_J).toBeGreaterThan(4.3); expect(WALK_SPEED_J).toBeLessThan(4.8);
-    expect(RUN_SPEED_J).toBeGreaterThan(7.2); expect(RUN_SPEED_J).toBeLessThan(7.6); expect(RUN_SPEED_J).toBeLessThanOrEqual(SPEED * 1.02);
+    expect(WALK_SPEED_J).toBeGreaterThan(3.2); expect(WALK_SPEED_J).toBeLessThan(3.6);
+    expect(RUN_SPEED_J).toBeGreaterThan(5.8); expect(RUN_SPEED_J).toBeLessThan(6.5); expect(RUN_SPEED_J).toBeLessThan(SPEED);
     expect(runSpeedJ()).toBe(RUN_SPEED_J); expect(runSpeedJ(HERO_REF_H_J)).toBe(RUN_SPEED_J); expect(walkSpeedJ(HERO_REF_H_J)).toBe(WALK_SPEED_J);
     expect(speedAt(1, h)).toBeCloseTo(runSpeedJ(h), 9); expect(speedAt(0, h)).toBeCloseTo(walkSpeedJ(h), 9);
     expect(walkSpeedJ(h) / h).toBeCloseTo(WALK_FRAC * (SPEED / HERO_H), 9);

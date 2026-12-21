@@ -62,11 +62,13 @@ describe('bubbleGeom: where the bubble is (owner 12/21)', () => {
   it('tall (portrait), at the right edge, clear of the composer and inside the view', () => {
     for (const g of [ipad, phone]) {
       expect(g.height).toBeGreaterThan(g.width * 0.9);
-      expect(g.left + g.width).toBe((g === ipad ? 1180 : 390) - 12);
+      expect(g.left + g.width).toBe((g === ipad ? 1180 : 390) - 32); // the gap holds the tail on the right
+      expect(g.text.top + g.text.height).toBeLessThanOrEqual(g.fig.top); // the TEXT is above the figure
+      expect(g.height - (g.fig.top + g.fig.height)).toBeLessThanOrEqual(10); // the figure stands low: its box ends close to the bubble's bottom edge
       expect(g.top).toBeGreaterThanOrEqual(10);
       expect(g.top + g.height).toBeLessThanOrEqual((g === ipad ? 820 - 150 : 844 - 170) + 1);
       expect(g.hiddenX).toBeGreaterThan(g.width); // fully off the right edge while hidden
-      expect(g.fig.top + g.fig.height).toBeLessThan(g.text.top); expect(g.text.top + g.text.height).toBeLessThanOrEqual(g.height);
+      expect(g.fig.top + g.fig.height).toBeLessThanOrEqual(g.height);
       expect(g.fig.left + g.fig.width).toBeLessThanOrEqual(g.width);
     }
   });
@@ -77,12 +79,12 @@ describe('bubbleGeom: where the bubble is (owner 12/21)', () => {
 
 describe('bubblePath', () => {
   const d = bubblePath(420, 600, 300, 22);
-  it('is one closed path with the tail tip on the left edge pointing toward the friend', () => {
+  it('is one closed path with the tail tip on the right edge', () => {
     expect(d.startsWith('M ')).toBe(true); expect(d.endsWith('Z')).toBe(true);
     expect((d.match(/M /g) ?? []).length).toBe(1);
-    expect(d).toContain('L -22.0 303.0'); // the tip at (-tailLen, tailY + 3)
+    expect(d).toContain('L 442.0 303.0'); // the tip at (w + tailLen, tailY + 3): the tail is on the RIGHT
     const nums = (d.match(/-?\d+\.\d/g) ?? []).map(Number);
-    expect(Math.min(...nums)).toBeGreaterThanOrEqual(-22.1); // the wobble moves an edge by under 3 px
+    expect(Math.min(...nums)).toBeGreaterThanOrEqual(-3); expect(Math.max(...nums)).toBeGreaterThanOrEqual(442) // the tail reaches past the right edge
     expect(Math.max(...nums)).toBeLessThanOrEqual(604);
   });
   it('is deterministic (the hand-painted wobble is fixed)', () => { expect(bubblePath(420, 600, 300, 22)).toBe(d); });

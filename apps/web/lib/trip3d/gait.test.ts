@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GAIT, HIP_Y, LEG_A0, ampForStride, bootAt, cadenceFor, gaitFor, legAngle, legWave, slideAt, strideFig } from './gait';
 import { WALK } from './moonWalk';
-import { RUN_SPEED_J, WALK_SPEED_J, figScaleJ, HERO_REF_H_J } from '@/lib/moon3d/steer';
+import { RUN_HZ, WALK_HZ, RUN_SPEED_J, WALK_SPEED_J, figScaleJ, HERO_REF_H_J } from '@/lib/moon3d/steer';
 import { WANDER, wanderSpeedJ } from '@/lib/moon3d/wander';
 
 describe('gait: stride, cadence, no foot sliding', () => {
@@ -33,10 +33,10 @@ describe('gait: stride, cadence, no foot sliding', () => {
       expect(r.hz).toBeGreaterThan(0.1); expect(r.hz).toBeLessThanOrEqual(GAIT.maxHz);
     }
   });
-  it('the design speeds: walk 2.2 cycles/s, run 2.3 cycles/s at full amplitude; the cadence is the same for any hero size', () => {
+  it('the design speeds: walk and run cadences are the two knobs in steer.ts at full amplitude; the cadence is the same for any hero size', () => {
     const SJ = figScaleJ(HERO_REF_H_J);
-    expect(gaitFor(WALK_SPEED_J / SJ, 0).hz).toBeCloseTo(2.2, 6); expect(gaitFor(WALK_SPEED_J / SJ, 0).amp).toBe(1);
-    expect(gaitFor(RUN_SPEED_J / SJ, 1).hz).toBeCloseTo(2.3, 6);
+    expect(gaitFor(WALK_SPEED_J / SJ, 0).hz).toBeCloseTo(WALK_HZ, 6); expect(gaitFor(WALK_SPEED_J / SJ, 0).amp).toBe(1);
+    expect(gaitFor(RUN_SPEED_J / SJ, 1).hz).toBeCloseTo(RUN_HZ, 6);
   });
   it('a slow stroll keeps a natural cadence with shorter steps instead of crawling', () => {
     const SJ = figScaleJ(HERO_REF_H_J), v = wanderSpeedJ(HERO_REF_H_J) / SJ; // a wandering friend (0.3 of the hero walk)

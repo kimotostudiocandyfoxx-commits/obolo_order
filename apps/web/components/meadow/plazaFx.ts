@@ -37,9 +37,9 @@ export function createPlazaFx(fx: BrushFx | null, cam: THREE.Camera, planetId: s
   };
   const ok = () => !!fx && !opts.reduced && fx.live() < MAX_INFLIGHT;
   return {
-    playAppear(p: { x: number; y: number; z: number }, h = FRIEND_H, palette = pal): boolean {
+    playAppear(p: { x: number; y: number; z: number }, h = FRIEND_H, palette = pal, more?: { area?: number; count?: number }): boolean {
       if (!ok()) return false;
-      fx!.appear(p.x, p.y, p.z, h, palette, basis());
+      fx!.appear(p.x, p.y, p.z, h, palette, basis(), more);
       return true;
     },
     playVanish(p: { x: number; y: number; z: number }, h = FRIEND_H, palette = pal): boolean {

@@ -28,6 +28,7 @@ import { useKeyboardInset } from '@/lib/moonchat/keyboard';
 import { readWorkCard, workCardMeta, type CardItem } from '@/lib/moonchat/workCard';
 import { BluenaSheet } from './BluenaSheet';
 import { BigBubble } from './BigBubble';
+import { HUG_P, textMaxWidth } from '@/lib/moonchat/bubble';
 import { CardPreview, WorkCardView, useCardPreview } from './WorkCardView';
 
 /**
@@ -621,7 +622,11 @@ export function MoonChatView(p: MoonChatViewProps) {
   const { compact, small, figH, figW, figLeft, text: T, base, floorY } = G;
   const figTop = floorY - figH * feetFrac;
   compactRef.current = compact;
-  cplRef.current = charsPerLine(T.width, base * 0.9);
+  // the big bubble (?bubble=1) has its own measure: lines are cut for ITS text width (up to the viewport minus 12 px margins on a phone)
+  const bubbleMaxW = Math.round(compact ? size.w - 24 : size.w * 0.62);
+  const bubblePad = compact ? 22 : 30;
+  const bubbleScale = compact ? 0.84 : 1;
+  cplRef.current = bubbleQ && order === 'bottom' ? Math.max(8, Math.floor(textMaxWidth(bubbleMaxW, { pad: bubblePad, p: HUG_P }) / (base * 0.9 * bubbleScale * 1.0))) : charsPerLine(T.width, base * 0.9);
   calmRef.current = calm;
   const myBase = compact ? 20 : 26;
   const from = p.enterFrom;
@@ -681,10 +686,10 @@ export function MoonChatView(p: MoonChatViewProps) {
       {lastThem >= 0 && (() => {
         const e = shown[lastThem];
         return (
-          <div data-bubble-host style={{ position: 'absolute', left: Math.max(2, T.left - 10), top: Math.max(T.top + 64 + 8, T.top + T.height - bubbleH), width: Math.round(compact ? size.w - 8 : size.w * 0.62), height: bubbleH, display: 'flex', alignItems: 'flex-end' }}>
+          <div data-bubble-host style={{ position: 'absolute', left: compact ? 12 : Math.max(12, T.left - 10), top: Math.max(T.top + 64 + 8, T.top + T.height - bubbleH), width: bubbleMaxW, height: bubbleH, display: 'flex', alignItems: 'flex-end' }}>
             {/* no tail (owner 12/21): a soft hand-painted shape near the head; sized from the measured text, clear padding all round, grows upward from its base */}
-            <BigBubble kind="blob" fill="#26306b" seed={9} hug={{ pad: compact ? 22 : 30, maxW: Math.round(compact ? size.w - 8 : size.w * 0.62), maxH: Math.max(120, T.top + T.height - 14), minW: 140, minH: 84 }} style={{ flex: 'none' }}>
-              {e.chunks.map((c) => <div key={c.key}><TypeLine plan={c.plan} base={(c.plan.text.length > 22 ? base * 0.9 : base) * (compact ? 0.78 : 1)} calm={calm} atOnce={calm} rv={rvProp} instant={e.instant || c.instant} tone="them" /></div>)}
+            <BigBubble kind="blob" fill="#26306b" seed={9} hug={{ pad: bubblePad, maxW: bubbleMaxW, maxH: Math.max(120, T.top + T.height - 14), minW: 140, minH: 84 }} style={{ flex: 'none' }}>
+              {e.chunks.map((c) => <div key={c.key} style={{ textWrap: 'balance', lineBreak: 'strict' }}><TypeLine plan={c.plan} base={(c.plan.text.length > 22 ? base * 0.9 : base) * bubbleScale} calm={calm} atOnce={calm} rv={rvProp} instant={e.instant || c.instant} tone="them" /></div>)}
             </BigBubble>
           </div>
         );

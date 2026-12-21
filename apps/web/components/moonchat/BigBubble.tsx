@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { blobPath, cloudPath, fitBlob, tailGeometry, tailPathTo, textMaxHeight, textMaxWidth } from '@/lib/moonchat/bubble';
+import { blobPath, cloudPath, fitBlob, HUG_P, tailGeometry, tailPathTo, textMaxHeight, textMaxWidth } from '@/lib/moonchat/bubble';
 
 /**
  * ONE big soft hand-painted speech bubble (owner 12/21), shared by the Bati chat and the friend chat. Flat fill, cream edge, a faint dry-brush inner line, no glow.
@@ -54,11 +54,11 @@ export function BigBubble({ kind = 'blob', fill, seed = 3, tip, watch, style, in
     return () => ro.disconnect();
   }, [!!hug]);
   useLayoutEffect(() => { const el = probe.current; if (hug?.maxH && el) el.scrollTop = el.scrollHeight; }, [tb.h, hug?.maxH]);
-  const hugSize = hug && tb.w ? fitBlob(tb.w, tb.h, { pad: hug.pad, minW: hug.minW, minH: hug.minH }) : null;
+  const hugSize = hug && tb.w ? fitBlob(tb.w, tb.h, { pad: hug.pad, p: HUG_P, minW: hug.minW, minH: hug.minH }) : null;
   const { w, h } = box;
   const bumps = Math.max(9, Math.round((w + h) / 42));
-  const d = w && h ? (kind === 'cloud' ? cloudPath(w, h, { bumps, pad: 18 }) : blobPath(w, h, { seed, pad: 4 })) : '';
-  const d2 = w && h ? (kind === 'cloud' ? cloudPath(w, h, { bumps, pad: 28 }) : blobPath(w, h, { seed: seed + 5, pad: 13, rough: 0.05 })) : '';
+  const d = w && h ? (kind === 'cloud' ? cloudPath(w, h, { bumps, pad: 18 }) : blobPath(w, h, { seed, pad: 4, p: hug ? HUG_P : undefined })) : '';
+  const d2 = w && h ? (kind === 'cloud' ? cloudPath(w, h, { bumps, pad: 28 }) : blobPath(w, h, { seed: seed + 5, pad: 13, rough: 0.05, p: hug ? HUG_P : undefined })) : '';
   // a tip inside the bubble (the speaker stands over it) needs no tail
   const inside = !!t && t.x > 0 && t.x < w && t.y > 0 && t.y < h;
   const tg = w && h && t && !inside ? tailGeometry(w, h, t) : null;
@@ -71,7 +71,7 @@ export function BigBubble({ kind = 'blob', fill, seed = 3, tip, watch, style, in
         {tg && t && <path d={tailPathTo({ x: tg.from.x + (tg.side === 'left' ? 3 : tg.side === 'right' ? -3 : 0), y: tg.from.y + (tg.side === 'top' ? 3 : tg.side === 'bottom' ? -3 : 0) }, t, tg.base - edge * 1.6)} fill={fill} />}
         <path d={d2} fill="none" stroke={CREAM} strokeOpacity=".22" strokeWidth="2" strokeDasharray="46 12 9 20" strokeLinecap="round" />
       </svg>
-      {hug ? <div ref={probe} data-hug-text style={{ position: 'relative', width: 'max-content', maxWidth: textMaxWidth(hug.maxW, { pad: hug.pad }), ...(hug.maxH ? { maxHeight: textMaxHeight(hug.maxH, { pad: hug.pad }), overflowY: 'auto' as const, scrollbarWidth: 'none' as const } : null), ...innerStyle }}>{children}</div> : <div style={{ position: 'relative', ...innerStyle }}>{children}</div>}
+      {hug ? <div ref={probe} data-hug-text style={{ position: 'relative', width: 'max-content', maxWidth: textMaxWidth(hug.maxW, { pad: hug.pad, p: HUG_P }), ...(hug.maxH ? { maxHeight: textMaxHeight(hug.maxH, { pad: hug.pad, p: HUG_P }), overflowY: 'auto' as const, scrollbarWidth: 'none' as const } : null), ...innerStyle }}>{children}</div> : <div style={{ position: 'relative', ...innerStyle }}>{children}</div>}
     </div>
   );
 }

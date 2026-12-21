@@ -17,6 +17,8 @@ import { U } from '@/lib/moon3d/feel';
 /** the Moon figure over Jupiter's: the whole effect is drawn K times as big (the hero is 3.5 units tall against 2.9; the friends are 1.5x the Jupiter friend) */
 export const FX_K = 1.4;
 /** Jupiter's own trail interval (extras.ts update); the walking hero drops sparser */
+/** the Moon's friends are bigger than Jupiter's (owner 12/21): the rise-in strokes spread 1.6x wider and number 1.8x as many (light mode: 1.2x), still the one instanced draw (200 dabs, 2 triangles each) */
+export const APPEAR_AREA = 1.6, APPEAR_COUNT = 1.8, APPEAR_COUNT_LIGHT = 1.2;
 export const TRAIL_RUN_S = 0.04, TRAIL_WALK_S = 0.11;
 
 export type MoonFx = {
@@ -41,7 +43,7 @@ export function createMoonFx(o: { scene: THREE.Scene; cam: THREE.Camera; light: 
   const k = 1 / FX_K;
   return {
     group,
-    appear: (x, y, z, h) => plaza.playAppear({ x: x * k, y: y * k, z: z * k }, h * k, o.light ? JUPITER_PAL.slice(0, 3) : JUPITER_PAL),
+    appear: (x, y, z, h) => plaza.playAppear({ x: x * k, y: y * k, z: z * k }, h * k, o.light ? JUPITER_PAL.slice(0, 3) : JUPITER_PAL, o.light ? { area: APPEAR_AREA, count: APPEAR_COUNT_LIGHT } : { area: APPEAR_AREA, count: APPEAR_COUNT }),
     update(dt, cam, trail) {
       // reduced: nothing; light mode: the trail only while running
       if (o.reduced || (o.light && trail && trail.every > TRAIL_RUN_S * 1.5)) trail = null;

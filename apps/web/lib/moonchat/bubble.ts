@@ -74,6 +74,8 @@ export function tailPathTo(from: Tip, tip: Tip, base: number): string {
  */
 export const BLOB_P = 3.2;
 export const BLOB_ROUGH = 0.035;
+/** the squarer exponent used when a bubble hugs its text (less corner waste: 2^(1/p) is 1.17 instead of 1.24) */
+export const HUG_P = 4.2;
 export const BLOB_PATH_PAD = 4;
 export function fitBlob(textW: number, textH: number, o: { pad: number; p?: number; rough?: number; path?: number; minW?: number; minH?: number }): { w: number; h: number } {
   const p = o.p ?? BLOB_P, rough = o.rough ?? BLOB_ROUGH, path = o.path ?? BLOB_PATH_PAD;
