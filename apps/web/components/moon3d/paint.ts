@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { rng } from '@/lib/bluena/shelfStyle';
 
 /** Flat, hand-painted look helpers for the Moon plaza: 3-step toon ramp, painted canvases (no glow, no bloom). */
 export const PAL = {
@@ -29,7 +30,7 @@ export function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext
   return t;
 }
 /** a small deterministic random generator (the painted textures are the same every time) */
-export function rng(seed: number) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+export { rng };
 
 /** the moon ground: soft warm grey with hand-painted dabs */
 export function groundTex(): THREE.CanvasTexture {

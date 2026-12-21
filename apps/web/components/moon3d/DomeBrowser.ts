@@ -6,6 +6,7 @@ import {
   viewScale, windowOf, type BrowseFolder, type BrowseItem, type CollectionSource, type Pose, type Undo,
 } from '@/lib/moon3d/domeBrowse';
 import { rng } from './paint';
+import { SHELF_COLORS, PLANET_BASE, ringStrokes, ringSeed, BADGE } from '@/lib/bluena/shelfStyle';
 
 /**
  * The seated view's collection browser on the glass: FOLDER ROWS stacked vertically (the focused one large and centred, the neighbours above / below smaller
@@ -182,7 +183,7 @@ export function createDomeBrowser(o: {
   const hide = (g: { pos: Float32Array; col: Float32Array }, q: number) => { g.pos.fill(0, q * 12, q * 12 + 12); for (let k = 0; k < 4; k++) g.col[q * 16 + k * 4 + 3] = 0; };
 
   // ---- painting a cell ----
-  const placeholderCols = ['#e8b9a7', '#b9d4e8', '#d6c7ec', '#c8e3c2', '#f3dfa6', '#e8c0d8'];
+  const placeholderCols: readonly string[] = SHELF_COLORS.placeholders;
   const TAU = 6.2832;
   let freshId = '', freshUntil = 0;
   const drawCover = (img: HTMLImageElement | null, id: string, x: number, y: number, w: number, h: number) => {
@@ -196,22 +197,9 @@ export function createDomeBrowser(o: {
     }
   };
   function ring(cx: number, cy: number, r: number, seed: number, wide: boolean) {
-    // the dry-brush ring: two cream passes with small gaps and a wobbling radius, a thin silver pass inside (no glow)
-    const rr = rng(seed);
+    // the dry-brush ring (the recipe is shared with the compact sheet: lib/bluena/shelfStyle.ts)
     A.lineCap = 'round';
-    for (let pass = 0; pass < 3; pass++) {
-      A.strokeStyle = pass === 2 ? 'rgba(205,214,240,0.8)' : pass === 1 ? 'rgba(246,236,210,0.62)' : 'rgba(250,243,224,0.95)';
-      A.lineWidth = (pass === 2 ? 2 : pass === 1 ? 3 : 6.5) * (wide && pass === 0 ? 1.35 : 1);
-      const rad = r + (pass === 2 ? -5 : pass === 1 ? 4 : 1.5);
-      let a = rr() * 6.28;
-      const end = a + TAU;
-      while (a < end - 0.05) {
-        const len = 0.5 + rr() * 0.9;
-        const gap = pass === 0 ? 0 : 0.03 + rr() * 0.1;
-        A.beginPath(); A.arc(cx, cy, rad + (rr() - 0.5) * 1.6, a, Math.min(end, a + len)); A.stroke();
-        a += len + gap;
-      }
-    }
+    for (const st of ringStrokes(seed, wide)) { A.strokeStyle = st.color; A.lineWidth = st.w; A.beginPath(); A.arc(cx, cy, r + st.off, st.a0, st.a1); A.stroke(); }
   }
   function paintCell(c: number, item: BrowseItem, imgs: (HTMLImageElement | null)[], ed: boolean) {
     const x0 = (c % COLS) * S, y0 = Math.floor(c / COLS) * S, cx = x0 + S / 2, cy = y0 + S / 2;
@@ -234,8 +222,8 @@ export function createDomeBrowser(o: {
       if (n > 2) { A.beginPath(); A.moveTo(n === 3 ? cx : L, cy); A.lineTo(L + D2, cy); A.stroke(); }
     } else drawCover(imgs[0], item.id, cx - r, cy - r, r * 2, r * 2);
     A.restore();
-    ring(cx, cy, r, hash(item.id) ^ 0x9e3779b9, item.kind === 'bundle');
-    const bx = cx + Math.cos(0.8) * (r + 2), by = cy + Math.sin(0.8) * (r + 2), br = S * 0.085;
+    ring(cx, cy, r, ringSeed(item.id), item.kind === 'bundle');
+    const bx = cx + Math.cos(BADGE.angle) * (r + 2), by = cy + Math.sin(BADGE.angle) * (r + 2), br = S * BADGE.cellShare;
     if (item.kind === 'song') {
       // a tiny brushed music note on the ring (lower right)
       A.fillStyle = '#f6ecd2'; A.beginPath(); A.arc(bx, by, br, 0, TAU); A.fill();
@@ -279,7 +267,7 @@ export function createDomeBrowser(o: {
   // ---- label tabs ----
   function planetIcon(g: CanvasRenderingContext2D, planet: string, x: number, y: number, r: number) {
     g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip();
-    const base: Record<string, string> = { jupiter: '#e9bd8a', mercury: '#b6c0d8', mars: '#dd7a5c', venus: '#f0d58c', saturn: '#e6cf9a', own: '#f6e6a0', folder: '#cfc6f0' };
+    const base = PLANET_BASE;
     g.fillStyle = base[planet] ?? '#cfc8e6'; g.fillRect(x - r, y - r, r * 2, r * 2);
     if (planet === 'jupiter' || planet === 'saturn') { g.fillStyle = 'rgba(176,112,72,0.55)'; for (const k of [-0.45, -0.05, 0.38]) g.fillRect(x - r, y + k * r - 3, r * 2, 6 + (k > 0 ? 2 : 0)); }
     else if (planet === 'mercury') { g.fillStyle = 'rgba(110,122,160,0.55)'; for (const [dx, dy, rr] of [[-0.35, -0.2, 0.2], [0.3, 0.2, 0.26], [-0.1, 0.5, 0.14]]) { g.beginPath(); g.arc(x + dx * r, y + dy * r, rr * r, 0, TAU); g.fill(); } }

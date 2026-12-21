@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { buildPlayerStandIn } from './figures';
+import { parseBatiSize } from '@/lib/moon3d/batiGlb';
 
 /**
  * The player's character. REAL = the same figure and the same clips the other plazas use: createPlanetMini(..., { embed: true, lite: true }) from
@@ -62,6 +63,10 @@ export type BatiForm = 'jupiter' | 'mercury' | 'moon';
 export function batiFormFromQuery(): BatiForm {
   const v = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('bati') : null;
   return v === 'jupiter' || v === 'mercury' ? v : 'moon';
+}
+/** ?batisize= (see lib/moon3d/batiGlb.ts): the Moon Bati's size multiplier, default 0.5 */
+export function batiSizeFromQuery(): number {
+  return parseBatiSize(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('batisize') : null);
 }
 export async function createBati(planet: BatiForm = 'jupiter'): Promise<BatiCompanion> {
   const root = new THREE.Group();
