@@ -24,7 +24,7 @@ import { toCards, type AttachItem } from '@/lib/moonchat/attach';
 import { useSwipeLeave } from '@/components/moon3d/useSwipeLeave';
 import { parseMicStyle } from '@/lib/moonchat/micMode';
 import { NOTE_UNAVAILABLE, micGate, noteForFault, pickMic, takeOutcome } from '@/lib/bati/micSel';
-import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, type RecognizerCtor } from '@/lib/moonchat/speech';
+import { Dictation, MAX_RESTARTS_IOS, speechStats, currentMicEnv, fakeRecognizer, recognizerCtor, type RecognizerCtor } from '@/lib/moonchat/speech';
 import { BluenaSheet } from '@/components/moonchat/BluenaSheet';
 import { CardPreview, Round, WorkCardView, cardTitle, useCardPreview } from '@/components/moonchat/WorkCardView';
 import type { CardItem } from '@/lib/moonchat/workCard';
@@ -375,16 +375,17 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   const prev = useCardPreview();
   const dict = useRef<Dictation | null>(null);
   // the REAL recogniser by default; the fake one only with an explicit ?mic=fake (lib/bati/micSel.ts)
-  const [mic] = useState(() => pickMic(q.get('mic'), recognizerCtor(), () => fakeRecognizer(q.get('say') ?? 'ねこの えを つくって', { charMs: 110 }), () => fakeRecognizer('', { fail: 'not-allowed' })));
+  // chosen AFTER mount (the server has no recogniser: choosing at render would not hydrate); until then the mic is simply not ready
+  const [mic, setMic] = useState<ReturnType<typeof pickMic>>({ kind: 'none', ctor: null });
+  useEffect(() => { setMic(pickMic(q.get('mic'), recognizerCtor(), () => fakeRecognizer(q.get('say') ?? 'ねこの えを つくって', { charMs: 110 }), () => fakeRecognizer('', { fail: 'not-allowed' }))); }, [q]);
   const micCtor: RecognizerCtor | null = mic.ctor;
   const micEnv = useMemo(() => currentMicEnv(), []);
-  const [micDead, setMicDead] = useState(false);
-  const [note, setNote] = useState<{ text: string; keys: boolean } | null>(null);
+  const [note, setNote] = useState<{ text: string; alt?: string; keys: boolean; retry?: boolean } | null>(null);
   const [micState, setMicState] = useState<'idle' | 'listening'>('idle');
   const [micErr, setMicErr] = useState('-');
   const noteTimer = useRef<number | null>(null);
-  const showNote = (text: string, keys: boolean) => { setNote({ text, keys }); if (noteTimer.current) clearTimeout(noteTimer.current); noteTimer.current = window.setTimeout(() => setNote(null), 6000); };
-  const micBlocked = micGate(mic.kind, micCtor, micEnv, micDead).blocked; // lib/bati/micSel.ts: enabled by default wherever a recogniser works
+  const showNote = (text: string, keys: boolean, retry = false, alt?: string) => { setNote({ text, keys, retry, alt }); if (noteTimer.current) clearTimeout(noteTimer.current); noteTimer.current = window.setTimeout(() => setNote(null), 6000); };
+  const micBlocked = micGate(mic.kind, micCtor, micEnv).blocked; // no 'dead' latch: every press tries afresh // lib/bati/micSel.ts: enabled by default wherever a recogniser works
   const submit = () => { const t = text.trim(); if (!t) return; setText(''); sendMe(t); };
   useEffect(() => { if (typing) { const t = window.setTimeout(() => inputRef.current?.focus(), 30); return () => clearTimeout(t); } }, [typing]);
   useEffect(() => {
@@ -398,15 +399,30 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
     setNote(null);
     setLiveText('');
     setMicState('listening');
-    const d = new Dictation(micCtor);
+    const d = new Dictation(micCtor, { maxRestarts: micEnv.os === 'ios' ? MAX_RESTARTS_IOS : undefined });
     dict.current = d;
     setTalking(true);
     d.start({
       onText: (t) => setLiveText(t),
-      onFault: (f) => { setTalking(false); setLiveText(''); setMicState('idle'); setMicErr(String(f)); const n = noteForFault(String(f)); if (f === 'denied' || f === 'unsupported') setMicDead(true); showNote(n.note, n.keyboard); },
+      onFault: (f) => { setTalking(false); setLiveText(''); setMicState('idle'); setMicErr(String(f)); const n = noteForFault(String(f), micEnv); showNote(n.note, n.keyboard, n.retry, n.alt); },
       onEnd: (t) => { setTalking(false); setLiveText(''); setMicState('idle'); const o = takeOutcome(t); if (o.send) sendMe(o.send); else if (o.note) showNote(o.note, false); },
     });
   };
+  /** 'もういちど ためす': ONE fresh start attempt from the tap (a user gesture); dropped after 0.7 s if nothing was refused, and the note stays gone */
+  const retryMic = () => {
+    setNote(null);
+    if (!micCtor) return;
+    const d = new Dictation(micCtor, { maxRestarts: 0 });
+    dict.current = d;
+    let faulted = false;
+    d.start({ onText: () => {}, onFault: (f) => { faulted = true; setMicErr(String(f)); const n = noteForFault(String(f), micEnv); showNote(n.note, n.keyboard, n.retry, n.alt); }, onEnd: () => {} });
+    later(() => { if (!faulted) d.cancel(); }, 700);
+  };
+  useEffect(() => {
+    const on = () => { if (document.visibilityState === 'visible') setNote((n) => (n && n.retry ? null : n)); };
+    document.addEventListener('visibilitychange', on); window.addEventListener('focus', on);
+    return () => { document.removeEventListener('visibilitychange', on); window.removeEventListener('focus', on); };
+  }, []);
   const onTalkEnd = (cancel: boolean) => {
     const d = dict.current;
     if (!d?.running) { setTalking(false); setMicState('idle'); return; }
@@ -588,8 +604,8 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
         <Composer layout="arc" w={W} h={innerH} pack={null} sel="neutral" setSel={() => {}} noStickers kb={typing} setKb={(v) => { setTyping(v); if (!v) { setFocused(false); setFakeKb(0); } }} text={text} setText={setText} inputRef={inputRef} onSendText={submit} onStripPick={() => {}} strip={{ chosen: null }} segments={[]} talking={talking} cancelling={false} onTalkStart={onTalkStart} onTalkEnd={onTalkEnd} micStyle={parseMicStyle(q.get('micmode') ?? (() => { try { return localStorage.getItem('obolo.moonchat.micmode'); } catch { return null; } })())} liveText={liveText} micBlocked={micBlocked} onBlocked={() => { if (micBlocked) showNote(NOTE_UNAVAILABLE, true); else { setHint(true); later(() => setHint(false), 3500); } }} kbHighlight={!!note?.keys} hint={hint} calm={false} onPicToggle={() => {}} onBluena={() => setSheet(true)} attach={attach} bluenaPulse={pulse} hidePic />
         {voiceSheet && <VoiceSheet ids={[BATI_VOICE_ID]} names={{ [BATI_VOICE_ID]: 'バティ' }} queue={vq.current} tune={tune} onTune={onTune} onClose={() => setVoiceSheet(false)} initial={BATI_VOICE_ID} />}
         {layout === 5 && <ThreadDrawer open={rail.drawer} groups={groups} current={rail.current} onSelect={switchTo} onNew={newThread} onClose={() => dispatch({ t: 'drawer', open: false })} />}
-        {note && <div data-notice role="status" style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: compH + 8, width: 'max-content', maxWidth: Math.min(W - 24, 420), background: '#1d1633f2', border: `2px solid ${CREAM}77`, borderRadius: 16, padding: '8px 16px', fontFamily: FONT, fontSize: 15, zIndex: 12, textAlign: 'center' }}>{note.text}</div>}
-        {q.get('micdebug') === '1' && <div data-micdebug style={{ position: 'absolute', left: 6, top: TOP_H - 10, zIndex: 40, fontSize: 10, fontFamily: 'ui-monospace, monospace', background: '#000a', color: '#9f9', padding: '2px 6px', borderRadius: 6 }}>mic: {mic.kind}{micDead ? ' (dead)' : ''} · {micState} · err: {micErr}</div>}
+        {note && <div data-notice role="status" style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: compH + 8, width: 'max-content', maxWidth: Math.min(W - 24, 420), background: '#1d1633f2', border: `2px solid ${CREAM}77`, borderRadius: 16, padding: '8px 16px', fontFamily: FONT, fontSize: 15, zIndex: 12, textAlign: 'center' }}>{note.text}{note.alt && <><br /><span style={{ opacity: 0.85, fontSize: 13 }}>{note.alt}</span></>}{note.retry && <button data-notice-retry onClick={retryMic} style={{ marginLeft: 10, minHeight: 44, padding: '0 12px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 13, cursor: 'pointer' }}>もういちど ためす</button>}</div>}
+        {q.get('micdebug') === '1' && <div data-micdebug style={{ position: 'absolute', left: 6, top: TOP_H - 10, zIndex: 40, fontSize: 10, fontFamily: 'ui-monospace, monospace', background: '#000a', color: '#9f9', padding: '2px 6px', borderRadius: 6 }}>mic: {mic.kind}{micBlocked ? ' (blocked)' : ''} · {micState} · err: {micErr} · starts {speechStats.starts} takes {speechStats.takes} restarts {speechStats.restarts}</div>}
         <BluenaSheet open={sheet} w={W} onSend={sendCards} onClose={() => setSheet(false)} initialSel={show === 'sel' ? ['a2', 's0', 'a5'] : undefined} />
         {stub && (
           <div data-bluena-stub onClick={() => setStub(false)} style={{ position: 'absolute', inset: 0, zIndex: 30, background: '#0b0a24e6', display: 'grid', placeItems: 'center', textAlign: 'center', padding: 24 }}>

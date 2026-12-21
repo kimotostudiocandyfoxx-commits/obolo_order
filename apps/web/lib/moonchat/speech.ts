@@ -44,8 +44,10 @@ export function speechAvailability(ctor: RecognizerCtor | null, env: MicEnv): { 
 /** a recogniser error code -> the app's fault words (lib/mic/core MicFault) */
 export function faultOfSpeech(code: string): MicFault | null {
   if (code === 'no-speech' || code === 'aborted') return null;
-  if (code === 'not-allowed' || code === 'service-not-allowed') return 'denied';
-  if (code === 'audio-capture') return 'no-device';
+  if (code === 'not-allowed') return 'denied'; // the microphone permission was refused
+  if (code === 'service-not-allowed') return 'dictation'; // speech recognition (dictation) is off in the device settings
+  if (code === 'audio-capture') return 'capture'; // no microphone / another app has it
+  if (code === 'language-not-supported') return 'lang';
   if (code === 'network') return 'network';
   return 'failed';
 }
@@ -81,6 +83,17 @@ export type DictationHandlers = {
 };
 
 /** one hold-to-talk take. start() -> words stream in -> stop() (send) or cancel() (throw away) */
+/**
+ * Counters for ?micdebug=1 and the tests: how many takes were begun and how many times a recogniser's start() was called in this page session
+ * (iOS Safari can ask for the microphone at every start(): the flow must call it ONCE per press, no overlapping sessions, no restart loop).
+ */
+export const speechStats = { takes: 0, starts: 0, restarts: 0, lastError: '-' };
+export const resetSpeechStats = () => { speechStats.takes = 0; speechStats.starts = 0; speechStats.restarts = 0; speechStats.lastError = '-'; };
+/** the one live take (a new take stops the old one first: two overlapping recognisers make iOS refuse or ask again) */
+let active: Dictation | null = null;
+/** auto-restarts of one take after the recogniser ended by itself (Chrome ends after silence); on iOS each restart can re-ask, so at most this many there */
+export const MAX_RESTARTS_IOS = 1;
+
 export class Dictation {
   private r: Recognizer | null = null;
   private t = new Transcript();
@@ -92,12 +105,19 @@ export class Dictation {
   private safety: ReturnType<typeof setTimeout> | null = null;
   private capped = false;
   private h: DictationHandlers | null = null;
-  constructor(private readonly ctor: RecognizerCtor, private readonly o: { lang?: string; maxMs?: number; now?: () => number } = {}) {}
+  private restarts = 0;
+  constructor(private readonly ctor: RecognizerCtor, private readonly o: { lang?: string; maxMs?: number; now?: () => number; /** at most this many auto-restarts of the recogniser in one take (default unlimited as before; iOS: MAX_RESTARTS_IOS) */ maxRestarts?: number } = {}) {}
 
   get running() { return !this.done; }
   get text() { return this.t.text; }
 
   start(h: DictationHandlers) {
+    // one session at a time: an older take is thrown away first (silently); no start while the page is hidden
+    if (active && active !== this && active.running) active.cancel();
+    active = this;
+    this.restarts = 0;
+    speechStats.takes++;
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') { this.h = h; this.done = false; this.want = false; this.finish('capture'); return; }
     this.h = h;
     this.t = new Transcript();
     this.want = true;
@@ -112,6 +132,7 @@ export class Dictation {
     r.onresult = (e) => { this.t.feed(e); h.onText(this.t.text); };
     r.onerror = (e) => {
       const f = faultOfSpeech(e.error);
+      if (f) speechStats.lastError = e.error;
       if (!f) return;
       this.want = false;
       this.finish(f);
@@ -121,13 +142,13 @@ export class Dictation {
       const plan = restartPlan({ want: this.want, quickEnds: this.quickEnds, ranMs: now - this.startedAt, hadError: false });
       this.quickEnds = plan.quickEnds;
       this.t.nextRun();
-      if (plan.restart) {
-        try { this.startedAt = now; r.start(); return; } catch { /* cannot restart: over */ }
+      if (plan.restart && this.restarts < (this.o.maxRestarts ?? Infinity)) {
+        try { this.startedAt = now; this.restarts++; speechStats.restarts++; speechStats.starts++; r.start(); return; } catch { /* cannot restart: over */ }
       }
       this.finish(null);
     };
     this.startedAt = (this.o.now ?? Date.now)();
-    try { r.start(); } catch { this.want = false; this.finish('busy'); return; }
+    try { speechStats.starts++; r.start(); } catch { this.want = false; this.finish('busy'); return; }
     this.capTimer = setTimeout(() => { this.capped = true; this.stop(); }, this.o.maxMs ?? MAX_TALK_MS);
   }
   /** release: the words so far are kept (a short safety timer in case the recogniser never says it is over) */
@@ -148,6 +169,7 @@ export class Dictation {
   private finish(fault: MicFault | null, silent = false) {
     if (this.done) return;
     this.done = true;
+    if (active === this) active = null;
     if (this.capTimer) clearTimeout(this.capTimer);
     if (this.safety) clearTimeout(this.safety);
     const r = this.r;

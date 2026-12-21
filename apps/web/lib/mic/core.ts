@@ -191,6 +191,12 @@ export type MicFault =
   | 'stt'
   /** the network */
   | 'network'
+  /** speech recognition (dictation) is switched off on this device: iOS 設定 > 一般 > キーボード > 音声入力 (SpeechRecognition 'service-not-allowed') */
+  | 'dictation'
+  /** the microphone could not be captured now: another app / a call has it (SpeechRecognition 'audio-capture') */
+  | 'capture'
+  /** the recogniser does not take this language ('language-not-supported') */
+  | 'lang'
   | 'failed';
 
 /** getUserMedia / MediaRecorder errors → the fault (by the error's name; older WebKit / Chrome names too) */
@@ -248,11 +254,17 @@ export function micAdvice(fault: MicFault, env: MicEnv): MicAdvice {
       if (env.inApp) return { text: `このアプリの中では、マイクが使えないよ。メニューから「${leaveApp(env)}」をえらんでね`, action: 'check' };
       if (env.os === 'ios') {
         if (env.standalone) return { text: 'マイクが許可されていないよ。iPhoneの「設定」→「Safari」→「マイク」を「許可」にして、アプリを開き直してね', action: 'check' };
-        if (env.browser === 'safari') return { text: 'マイクが許可されていないよ。iPhoneの「設定」→「Safari」→「マイク」を「許可」にして、ページを開き直してね', action: 'check' };
+        if (env.browser === 'safari') return { text: 'マイクが許可されていないよ。iPhoneやiPadの「設定」→「Safari」→「マイク」を「許可」にして、開き直してね', action: 'check' };
         return { text: `マイクが許可されていないよ。iPhoneの「設定」→「${BROWSER_NAME[env.browser]}」→「マイク」をオンにして、ページを開き直してね`, action: 'check' };
       }
       if (env.os === 'android') return { text: 'マイクが許可されていないよ。アドレスバーの左のマーク →「権限」→「マイク」を「許可」にしてね', action: 'check' };
       return { text: 'マイクが許可されていないよ。アドレスバーの左のマークから、マイクを「許可」にしてね', action: 'check' };
+    case 'dictation':
+      return { text: 'おんせい にゅうりょくが オフに なっているよ。「設定」→「一般」→「キーボード」→「音声入力」をオンにしてね', action: 'check' };
+    case 'capture':
+      return { text: 'マイクを ほかの アプリが つかっているかも。もういちど ためしてね', action: 'retry' };
+    case 'lang':
+      return { text: 'にほんごの おんせい にゅうりょくが つかえないよ。キーボードで うってね', action: 'keys' };
     case 'no-device':
       return { text: 'マイクが見つからないよ。イヤホンやマイクのつなぎ方を、たしかめてね', action: 'check' };
     case 'busy':
@@ -272,6 +284,9 @@ export function micAdvice(fault: MicFault, env: MicEnv): MicAdvice {
       return { text: 'マイクがうまく動かなかったよ。もう一度ためしてね', action: 'check' };
   }
 }
+
+/** a second way to allow the microphone on iPhone / iPad Safari (the address bar), shown under the 'denied' note */
+export const denyAlt = (env: MicEnv): string | null => (env.os === 'ios' && !env.inApp && env.browser === 'safari' ? 'または アドレスバーの「ぁあ」→「Webサイトの設定」→「マイク」→「許可」' : null);
 
 /**
  * PROVISIONAL wording: how to allow the microphone on this phone, step by step (the mic check shows it when the mic is

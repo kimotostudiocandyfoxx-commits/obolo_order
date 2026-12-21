@@ -16,9 +16,16 @@ describe('mic selection', () => {
 describe('take outcome', () => {
   it('an empty transcript sends nothing and shows the calm note', () => { for (const t of ['', '   ', null, undefined]) expect(takeOutcome(t)).toEqual({ send: null, note: NOTE_EMPTY }); });
   it('words are sent trimmed', () => { expect(takeOutcome(' ねこの え ')).toEqual({ send: 'ねこの え', note: null }); });
-  it('unsupported / denied: the mic note and the keyboard as the alternative', () => {
-    expect(noteForFault('denied')).toEqual({ note: NOTE_UNAVAILABLE, keyboard: true });
-    expect(noteForFault('unsupported').keyboard).toBe(true);
+  it('unsupported: the mic note and the keyboard as the alternative', () => {
+    expect(noteForFault('unsupported')).toEqual({ note: NOTE_UNAVAILABLE, keyboard: true, retry: false });
+  });
+  it('each cause has its own note (not everything is permission denied)', () => {
+    const d = noteForFault('denied', IPAD_SAFARI), s = noteForFault('dictation', IPAD_SAFARI), c = noteForFault('capture', IPAD_SAFARI), n = noteForFault('network', IPAD_SAFARI);
+    expect(d.note).toContain('「Safari」→「マイク」'); expect(d.alt).toContain('ぁあ');
+    expect(s.note).toContain('音声入力'); expect(s.note).toContain('キーボード');
+    expect(c.note).toContain('ほかの アプリ'); expect(c.retry).toBe(true);
+    expect(n.retry).toBe(true);
+    expect(new Set([d.note, s.note, c.note, n.note]).size).toBe(4);
   });
   it('the words', () => { expect(NOTE_EMPTY).toBe('きこえなかったよ。もういちど'); expect(NOTE_UNAVAILABLE).toBe('マイクが つかえません'); });
 });

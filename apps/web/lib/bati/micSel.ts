@@ -1,5 +1,5 @@
 import { speechAvailability, type RecognizerCtor } from '@/lib/moonchat/speech';
-import type { MicEnv } from '@/lib/mic/core';
+import { denyAlt, micAdvice, type MicEnv } from '@/lib/mic/core';
 
 /**
  * Which recogniser the Bati chat uses (owner bug 12/21: on a real iPad the lab's FAKE recogniser answered instead of the microphone).
@@ -21,8 +21,19 @@ export function takeOutcome(text: string | null | undefined): { send: string | n
   const t = (text ?? '').trim();
   return t ? { send: t, note: null } : { send: null, note: NOTE_EMPTY };
 }
-/** the note for a failed take: no recogniser / permission refused -> the mic cannot be used and the keyboard is the alternative */
-export const noteForFault = (fault: string): { note: string; keyboard: boolean } => ({ note: NOTE_UNAVAILABLE, keyboard: fault === 'denied' || fault === 'unsupported' || fault === 'no-device' || fault === 'failed' || fault === 'network' });
+/**
+ * The note for a failed take, by CAUSE (not everything is 'permission denied'): denied = the microphone permission, dictation = speech recognition is off
+ * in the device settings, capture = another app has the mic, network, lang, unsupported (no recogniser). `retry` = a fresh single attempt makes sense;
+ * `keyboard` = the keyboard is the alternative (ringed).
+ */
+export function noteForFault(fault: string, env?: MicEnv): { note: string; alt?: string; keyboard: boolean; retry: boolean } {
+  const e: MicEnv = env ?? { os: 'ios', browser: 'safari', inApp: false, standalone: false };
+  const known = ['denied', 'dictation', 'capture', 'network', 'lang', 'unsupported', 'no-device', 'busy', 'stt', 'failed'];
+  const f = (known.includes(fault) ? fault : 'failed') as Parameters<typeof micAdvice>[0];
+  if (f === 'unsupported') return { note: NOTE_UNAVAILABLE, keyboard: true, retry: false };
+  const a = micAdvice(f, e);
+  return { note: a.text, alt: f === 'denied' ? denyAlt(e) ?? undefined : undefined, keyboard: f === 'denied' || f === 'dictation' || f === 'lang' || f === 'stt', retry: a.action !== 'keys' };
+}
 
 /**
  * Is the mic button usable? EXPLICIT rule (no URL param is needed for the real mic): it is enabled whenever the browser has a recogniser that works here

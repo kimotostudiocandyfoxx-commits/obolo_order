@@ -6,8 +6,8 @@ import { lightMode } from '@/lib/perf/lightMode';
 import { metaOf, renderPlan, type Mark, type RenderPlan } from '@/lib/moonchat/adapter';
 import { FRIEND_IDS } from '@/lib/moonchat/faceBoxes';
 import { orderedSlots, packUrls, resolveSticker, usablePack, type StickerPack } from '@/lib/moonchat/stickers';
-import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailability, type RecognizerCtor } from '@/lib/moonchat/speech';
-import { micAdvice, type MicFault } from '@/lib/mic/core';
+import { Dictation, MAX_RESTARTS_IOS, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailability, speechStats, type RecognizerCtor } from '@/lib/moonchat/speech';
+import { denyAlt, micAdvice, type MicFault } from '@/lib/mic/core';
 import { ME, NAMES, OPENING, PICS, buildChatWorld, replyTo, type ChatWorld } from '@/lib/moonchat/world';
 import { DEFAULT_REVEAL, SPEED_DEFAULT, lineSeconds, type RevealStyle } from '@/lib/moonchat/revealStyle';
 import { CALM_LINE_S, LINE_GAP_S, MESSAGE_GAP_S, charsPerLine, messageEnd, retimeToReveal, splitDisplayLines } from '@/lib/moonchat/reveal';
@@ -122,7 +122,7 @@ export type MoonChatViewProps = {
 type Chunk = { key: string; plan: RenderPlan; instant?: boolean };
 /** one message in the timeline: the friend's text comes as chunks at the voice pace; a picture has none */
 type Entry = { key: string; side: 'them' | 'me'; kind: 'text' | 'image' | 'cards'; cards?: CardItem[]; chunks: Chunk[]; src?: string; instant?: boolean; status?: 'sending' | 'sent' | 'failed'; text?: string; slot?: string; marks?: Mark[]; msgId?: string; undo?: boolean };
-type Notice = { text: string; keys: boolean };
+type Notice = { text: string; alt?: string; keys: boolean; /** a fresh single attempt can be made from the note */ retry?: boolean };
 const LS = (k: string, v?: string): string | null => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
 export const UNDO_MS = 3000;
 const imgOf = (m: ChatMessage): string | null => (m.media?.url ?? (typeof m.meta?.img === 'string' ? (m.meta.img as string) : null));
@@ -189,8 +189,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [liveText, setLiveText] = useState('');
   const [notice, setNotice] = useState<Notice | null>(null);
   const [hint, setHint] = useState(false);
-  const [micDead, setMicDead] = useState(false);
-  /** ?micdebug=1: a tiny line with the recogniser kind (real / fake), the state and the last error (for reports) */
+    /** ?micdebug=1: a tiny line with the recogniser kind (real / fake), the state and the last error (for reports) */
   const [micErr, setMicErr] = useState('-');
   const micDebug = typeof location !== 'undefined' && new URLSearchParams(location.search).get('micdebug') === '1';
   const [skipN, setSkipN] = useState(0);
@@ -459,10 +458,11 @@ export function MoonChatView(p: MoonChatViewProps) {
   const micCtor: RecognizerCtor | null = useMemo(() => (p.mic === 'fake' ? fakeRecognizer(p.micScript ?? 'ありがとう。でも、驚いたよ。') : p.mic === 'denied' ? fakeRecognizer('', { fail: 'not-allowed' }) : p.mic === 'unsupported' ? null : recognizerCtor()), [p.mic, p.micScript]);
   const micEnv = useMemo(() => currentMicEnv(), []);
   const avail = useMemo(() => speechAvailability(micCtor, micEnv), [micCtor, micEnv]);
-  const micBlocked = !avail.ok || micDead;
+  // no 'dead' latch (owner 12/21: the mic stopped for good after ONE refused take): every press re-checks; only a browser with no recogniser stays blocked
+  const micBlocked = !avail.ok;
   const showNotice = useCallback((fault: MicFault) => {
     const a = micAdvice(fault, micEnv);
-    setNotice({ text: a.text, keys: a.action === 'keys' || fault === 'denied' || fault === 'unsupported' });
+    setNotice({ text: a.text, alt: fault === 'denied' ? denyAlt(micEnv) ?? undefined : undefined, keys: a.action === 'keys' || fault === 'denied' || fault === 'unsupported' || fault === 'dictation' || fault === 'lang', retry: a.action !== 'keys' });
     later(() => setNotice((n) => (n && n.text === a.text ? null : n)), 7000);
   }, [micEnv]);
 
@@ -585,12 +585,12 @@ export function MoonChatView(p: MoonChatViewProps) {
     setNotice(null);
     liveRef.current = { base: selOk, marks: [], text: '' };
     setLiveText('');
-    const d = new Dictation(micCtor);
+    const d = new Dictation(micCtor, { maxRestarts: micEnv.os === 'ios' ? MAX_RESTARTS_IOS : undefined });
     dict.current = d;
     setTalking(true);
     d.start({
       onText: (t) => { liveRef.current.text = t; setLiveText(t); },
-      onFault: (f) => { setTalking(false); setLiveText(''); setMicErr(String(f)); if (f === 'denied' || f === 'unsupported') setMicDead(true); showNotice(f); },
+      onFault: (f) => { setTalking(false); setLiveText(''); setMicErr(String(f)); showNotice(f); },
       onEnd: (t, capped) => {
         setTalking(false);
         setLiveText('');
@@ -602,6 +602,23 @@ export function MoonChatView(p: MoonChatViewProps) {
       },
     });
   };
+  /** 'もういちど ためす' on the note: ONE fresh start attempt (a tap = a user gesture); it is dropped after 0.7 s if nothing was refused, and the note then stays gone */
+  const retryMic = () => {
+    setNotice(null);
+    if (!micCtor) return;
+    const d = new Dictation(micCtor, { maxRestarts: 0 });
+    dict.current = d;
+    let faulted = false;
+    d.start({ onText: () => {}, onFault: (f) => { faulted = true; setMicErr(String(f)); showNotice(f); }, onEnd: () => {} });
+    later(() => { if (!faulted) d.cancel(); }, 700);
+  };
+  // the person may fix the setting and come back: the old note goes, the next press tries afresh
+  useEffect(() => {
+    const on = () => { if (document.visibilityState === 'visible') setNotice((n) => (n && n.retry ? null : n)); };
+    document.addEventListener('visibilitychange', on);
+    window.addEventListener('focus', on);
+    return () => { document.removeEventListener('visibilitychange', on); window.removeEventListener('focus', on); };
+  }, []);
   const onTalkEnd = (cancel: boolean) => {
     const d = dict.current;
     if (!d?.running) { setTalking(false); return; }
@@ -706,7 +723,7 @@ export function MoonChatView(p: MoonChatViewProps) {
       {netDown && <div data-offline role="status" style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', background: '#1d1633ee', border: `2px solid ${CREAM}66`, borderRadius: 999, padding: '4px 14px', fontSize: 13, zIndex: 8 }}>つながっていません</div>}
 
       {/* the big bubble sits BEHIND the figure (so its tail seems to come from the head) */}
-      {micDebug && <div data-micdebug style={{ position: 'absolute', left: 6, top: 6, zIndex: 40, fontSize: 10, fontFamily: 'ui-monospace, monospace', background: '#000a', color: '#9f9', padding: '2px 6px', borderRadius: 6 }}>mic: {p.mic ?? 'real'}{micDead ? ' (dead)' : ''}{micBlocked ? ' (blocked)' : ''} · {talking ? 'listening' : 'idle'} · err: {micErr}</div>}
+      {micDebug && <div data-micdebug style={{ position: 'absolute', left: 6, top: 6, zIndex: 40, fontSize: 10, fontFamily: 'ui-monospace, monospace', background: '#000a', color: '#9f9', padding: '2px 6px', borderRadius: 6 }}>mic: {p.mic ?? 'real'}{micBlocked ? ' (blocked)' : ''} · {talking ? 'listening' : 'idle'} · err: {micErr} · starts {speechStats.starts} takes {speechStats.takes} restarts {speechStats.restarts}</div>}
       <style>{`[data-body] [data-typeline]{font-family:'M PLUS Rounded 1c','Zen Maru Gothic',system-ui,sans-serif!important;line-height:1.35!important;letter-spacing:.03em!important}[data-body] [data-mc-char]{font-weight:700!important;-webkit-text-stroke:.1em #1d1633!important}@keyframes mc-slideup{0%{opacity:0;transform:translateY(26px)}100%{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){[data-body]{animation:none!important}}`}</style>
       {lastThem >= 0 && (() => {
         const e = shown[lastThem];
@@ -766,7 +783,8 @@ export function MoonChatView(p: MoonChatViewProps) {
       {/* the live words while you talk, and the notices */}
       {notice && (
         <div data-notice role="status" style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: bottomUi + 14, maxWidth: Math.min(size.w - 24, 420), background: '#1d1633f2', border: `2px solid ${CREAM}77`, borderRadius: 16, padding: '8px 14px', fontSize: 14, lineHeight: 1.45, zIndex: 9, display: 'flex', gap: 10, alignItems: 'center' }}>
-          <span>{notice.text}</span>
+          <span>{notice.text}{notice.alt && <><br /><span style={{ opacity: 0.85, fontSize: 13 }}>{notice.alt}</span></>}</span>
+          {notice.retry && <button data-notice-retry onClick={retryMic} style={{ flex: 'none', minHeight: 44, padding: '0 12px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 13, cursor: 'pointer' }}>もういちど ためす</button>}
           {notice.keys && <button data-notice-kb onClick={() => { setKb(true); setNotice(null); }} style={{ flex: 'none', minHeight: 44, padding: '0 12px', borderRadius: 999, border: 'none', background: CREAM, color: NIGHT, fontFamily: FONT, fontSize: 13, cursor: 'pointer' }}>キーボード</button>}
         </div>
       )}
@@ -802,7 +820,7 @@ export function MoonChatView(p: MoonChatViewProps) {
         liveText={liveText}
         leftTools={p.leftTools}
         micBlocked={micBlocked}
-        onBlocked={() => { if (micBlocked) showNotice(micDead ? 'denied' : 'unsupported'); else { setHint(true); later(() => setHint(false), 3500); } }}
+        onBlocked={() => { if (micBlocked) showNotice('unsupported'); else { setHint(true); later(() => setHint(false), 3500); } }}
         hint={hint}
         calm={calm}
         onPicToggle={() => setTray((v) => !v)}
