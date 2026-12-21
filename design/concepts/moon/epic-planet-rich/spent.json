@@ -1,0 +1,19 @@
+{
+ "yen": 19.19,
+ "costs": [
+  {
+   "pic": "JUPITER_RICH",
+   "yen": 9.59,
+   "usd": 0.061877,
+   "size": "1024x1024",
+   "bytes": 243968
+  },
+  {
+   "pic": "MERCURY_RICH",
+   "yen": 9.6,
+   "usd": 0.061912,
+   "size": "1024x1024",
+   "bytes": 267154
+  }
+ ]
+}
