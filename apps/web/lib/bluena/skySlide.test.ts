@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SKY, inSkyZone, skyDown, skyFlags, skyGo, skyInit, skyMove, skyStep, skyUp, skyVisible } from './skySlide';
+import { SKY, inSkyZone, skyDown, skyFlags, skyGo, skyInit, skyMove, skyStep, skyTapSide, skyUp, skyVisible } from './skySlide';
 
 const REL = [true, true, true, false, false, false, false, false];
 const W = 390;
@@ -34,13 +34,17 @@ describe('sky slide', () => {
     expect(skyUp(s, W, REL).picked).toBe(2);
   });
   it('a tap on a locked strip icon changes nothing', () => { const s = skyInit(1); expect(skyGo(s, 5, REL)).toBe(s); expect(skyGo(s, 2, REL).target).toBe(2); });
-  it('draws only the selectable planets round the pos', () => {
-    expect(skyVisible(0, REL)).toEqual([{ i: 0, off: 0 }]);
-    expect(skyVisible(0.4, REL).map((v) => v.i)).toEqual([0, 1]);
-    expect(skyVisible(2.3, REL).map((v) => v.i)).toEqual([2]);
+  it('draws the planet and the neighbours peeking in (locked ones too)', () => {
+    expect(skyVisible(0, 8).map((v) => v.i)).toEqual([0, 1]);
+    expect(skyVisible(2, 8).map((v) => v.i)).toEqual([1, 2, 3]);
+    expect(skyVisible(2, 8)[0].off).toBeCloseTo(-1, 5);
+  });
+  it('a tap on a side edge picks the neighbour; the middle does nothing; the target is at least 44 px', () => {
+    expect(skyTapSide(10, 390)).toBe(-1); expect(skyTapSide(380, 390)).toBe(1); expect(skyTapSide(195, 390)).toBe(0);
+    expect(skyTapSide(43, 300)).toBe(-1); expect(skyTapSide(46, 300)).toBe(0);
   });
   it('the sky zone is the top part only; flags default off', () => {
-    expect(inSkyZone(100, 844)).toBe(true); expect(inSkyZone(500, 844)).toBe(false);
+    expect(inSkyZone(780, 844)).toBe(true); expect(inSkyZone(500, 844)).toBe(false); expect(inSkyZone(100, 844)).toBe(false);
     expect(skyFlags('')).toEqual({ sky: false, ground: false }); expect(skyFlags('?sky=1&ground=1')).toEqual({ sky: true, ground: true });
   });
 });

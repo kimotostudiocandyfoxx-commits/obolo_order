@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { DomeBg } from './domeBg';
 import { PLANET_SLOTS } from '@/lib/bluena/planetView';
-import { SKY, inSkyZone, skyDown, skyGo, skyInit, skyMove, skyStep, skyUp, skyVisible, type SkyState } from '@/lib/bluena/skySlide';
+import { SKY, inSkyZone, skyDown, skyGo, skyInit, skyMove, skyStep, skyTapSide, skyUp, skyVisible, type SkyState } from '@/lib/bluena/skySlide';
 import { newPainter, paintSlice, type Painter, type SkyKind } from './skyTex';
 
 /**
@@ -26,6 +26,8 @@ const LOOK: Record<string, { kind: SkyKind; cloud: boolean; halo: [number, numbe
   jupiter: { kind: 'jupiter', cloud: false, halo: [1.0, 0.72, 0.45], haloK: 0.55, rim: [1.0, 0.78, 0.55], spec: 0, night: 0.08, tilt: 0.05 },
   mercury: { kind: 'mercury', cloud: false, halo: [0.75, 0.8, 1.0], haloK: 0.22, rim: [0.8, 0.84, 1.0], spec: 0, night: 0.03, tilt: 0.0 },
 };
+const LOCK_LOOK = { kind: 'mercury' as SkyKind, cloud: false, halo: [0.4, 0.45, 0.8] as [number, number, number], haloK: 0.12, rim: [0.45, 0.5, 0.9] as [number, number, number], spec: 0, night: 0.5, tilt: 0 };
+const LOCK_TEX = { map: null as unknown as THREE.Texture, cloud: null, ok: true, clOk: true, at: 0 };
 const VS_SKY = 'uniform mat4 uProj; varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vN = normal; vec4 w = modelMatrix * vec4(position, 1.0); vV = normalize(-w.xyz); gl_Position = uProj * w; }';
 const FS_COMMON = 'uniform float uOpacity; uniform vec3 uLight;';
 
@@ -33,7 +35,7 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
   const group = new THREE.Group(); group.name = 'sky'; group.visible = false;
   let nowT = 0, W = 390, H = 844, PR = 1, progress = 0, spin = 0, lastT = -1, st: SkyState = skyInit(Math.max(0, PL_IDS.indexOf(o.startId ?? 'moon')));
   const proj = new THREE.Matrix4();
-  const L = new THREE.Vector3(-0.62, 0.38, 0.69).normalize();
+  const L = new THREE.Vector3(-0.42, 0.64, 0.64).normalize();
   const U = { uProj: { value: proj }, uOpacity: { value: 0 }, uLight: { value: L } };
   const mk = (extra: Record<string, THREE.IUniform>, vs: string, fs: string, blending: THREE.Blending = THREE.NormalBlending) => new THREE.ShaderMaterial({ uniforms: { ...U, ...extra }, vertexShader: vs, fragmentShader: fs, transparent: true, depthTest: false, depthWrite: false, blending, side: THREE.FrontSide });
   const ro = <T extends THREE.Object3D>(m: T, n: number): T => { m.renderOrder = n; m.frustumCulled = false; return m; };
@@ -70,6 +72,7 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
   const sphG = new THREE.SphereGeometry(1, segs[0], segs[1]);
   const haloG = new THREE.PlaneGeometry(1, 1);
   const flat = new THREE.DataTexture(new Uint8Array([60, 60, 80, 255]), 1, 1); flat.colorSpace = THREE.SRGBColorSpace; flat.needsUpdate = true;
+  const lockFlat = new THREE.DataTexture(new Uint8Array([34, 36, 62, 255]), 1, 1); lockFlat.colorSpace = THREE.SRGBColorSpace; lockFlat.needsUpdate = true; // a locked planet: a dark silhouette, not shown as a surface yet
   const flatC = new THREE.DataTexture(new Uint8Array([255, 255, 255, 0]), 1, 1); flatC.needsUpdate = true;
   const tex: Record<string, { map: THREE.Texture; cloud: THREE.Texture | null; ok: boolean; clOk: boolean; at: number }> = {};
   const big = typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) >= 600 && !o.light;
@@ -111,7 +114,7 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
     ' void main(){ vec2 p = (vUv - 0.5) * 2.0 * 1.34; float d = length(p); float side = 0.35 + 0.65 * smoothstep(-0.5, 0.9, dot(normalize(p + 1e-4), normalize(uLight.xy)));' +
     ' float g = exp(-max(d - 1.0, 0.0) * 7.5) * (1.0 - smoothstep(1.0, 1.34, d)) * side; gl_FragColor = vec4(uCol, uOpacity * uFade * g * uK);\n#include <colorspace_fragment>\n}';
   type Slot = { halo: THREE.Mesh; sph: THREE.Mesh; cloud: THREE.Mesh; pm: THREE.ShaderMaterial; cm: THREE.ShaderMaterial; hm: THREE.ShaderMaterial; id: string };
-  const slots: Slot[] = [0, 1].map((n) => {
+  const slots: Slot[] = [0, 1, 2].map((n) => {
     const pm = mk({ uMap: { value: flat }, uSpin: { value: 0 }, uRim: { value: new THREE.Color(0.4, 0.6, 1) }, uSpec: { value: 0 }, uNight: { value: 0.05 }, uFade: { value: 1 } }, VS_SKY, PLANET_FS);
     const cm = mk({ uMap: { value: flatC }, uSpin: { value: 0 }, uFade: { value: 1 } }, VS_SKY, CLOUD_FS);
     const hm = mk({ uCol: { value: new THREE.Color(0.3, 0.5, 1) }, uK: { value: 1 }, uFade: { value: 1 } }, VS_SKY, HALO_FS, THREE.AdditiveBlending);
@@ -130,32 +133,36 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
     ' vec2 cc = vec2(p.x * 1.6 / uAsp * 0.5 + 0.18, (p.y + 0.82) * 5.5); vec2 cell = floor(cc * 0.9), f = fract(cc * 0.9) - 0.5; float rr = 0.22 + 0.2 * h2(cell); float cd = length(f - (vec2(h2(cell + 3.0), h2(cell + 7.0)) - 0.5) * 0.4) / rr; float crater = (h2(cell + 1.0) > 0.45 ? 1.0 : 0.0) * (smoothstep(1.0, 0.7, cd) * -0.5 + smoothstep(1.25, 1.0, cd) * smoothstep(0.85, 1.0, cd) * 0.45);' +
     ' float depth = clamp(-d / 0.3, 0.0, 1.0); vec3 base = mix(vec3(0.21, 0.20, 0.31), vec3(0.06, 0.057, 0.10), pow(depth, 0.6)); base *= 0.78 + 0.5 * g + crater * 0.35; base = mix(base, uEarth * 0.55, (1.0 - smoothstep(0.0, 0.07, -d)) * 0.4);' +
     ' float edge = smoothstep(0.012, -0.004, d); gl_FragColor = vec4(base, edge * uOpacity);\n#include <colorspace_fragment>\n}');
-  const ground = ro(new THREE.Mesh(quadG, groundMat), 5.5); ground.visible = o.ground;
+  const ground = ro(new THREE.Mesh(quadG, groundMat), 5.15); ground.visible = o.ground;
 
   group.add(bg, stars, ...slots.flatMap((s) => [s.halo, s.sph, s.cloud]), ground);
+  /** the planet sits at the BOTTOM like a big horizon arc: its top edge is at TOP_F of the height from the top; the neighbours peek in at the side edges (spacing = the slide distance) */
+  const TOP_F = 0.72;
   const layout = () => {
     proj.makePerspective(-TAN * (W / H) * 0.1, TAN * (W / H) * 0.1, TAN * 0.1, -TAN * 0.1, 0.1, 100);
     const halfH = DIST * TAN, halfW = halfH * (W / H), portrait = W / H < 0.8;
-    const R = portrait ? Math.min(halfW * 0.96, halfH * (W / H > 0.6 ? 0.33 : 0.31)) : halfH * 0.27;
-    return { halfH, halfW, R, cy: halfH - R * (portrait ? 0.62 : 0.6), span: halfW * 2, portrait };
+    const R = portrait ? halfW * 0.85 : Math.min(halfH * 0.95, halfW * 0.45);
+    const topY = halfH - TOP_F * 2 * halfH, spacing = 2 * R * 1.0;
+    return { halfH, halfW, R, cy: topY - R, spacing, space: spacing / (2 * halfW), portrait };
   };
   let lay = layout();
+  const spaceW = () => W * lay.space; // the slide spacing in px: the planet follows the finger 1:1
   const place = () => {
     lay = layout(); starMat.uniforms.uPx.value = PR; groundMat.uniforms.uAsp.value = W / H;
-    const vis = skyVisible(st.pos, RELEASED);
+    const vis = skyVisible(st.pos, RELEASED.length).sort((p, q) => Math.abs(p.off) - Math.abs(q.off)).slice(0, 3);
     slots.forEach((s, n) => {
       const v = vis[n]; const on = !!v; s.halo.visible = s.sph.visible = on; s.cloud.visible = false;
       if (!v) return;
-      const id = PL_IDS[v.i], look = LOOK[id], e = tex[id];
+      const locked = !RELEASED[v.i], id = locked ? 'mercury' : PL_IDS[v.i], look = locked ? LOCK_LOOK : LOOK[id], e = locked ? LOCK_TEX : tex[id];
       if (s.id !== id) { s.id = id; }
-      const kk = !e?.ok ? 0 : o.reduced ? 1 : Math.min(1, Math.max(0, (nowT - e.at) / 0.7)), a = Math.abs(v.off), fade = (1 - Math.min(1, a) * 0.55) * kk, sc = lay.R * (1 - 0.1 * Math.min(1, a));
-      const x = v.off * lay.span, y = lay.cy - a * lay.R * 0.12;
+      const kk = locked ? 0.85 : !e?.ok ? 0 : o.reduced ? 1 : Math.min(1, Math.max(0, (nowT - e.at) / 0.7)), a = Math.abs(v.off), fade = (1 - Math.min(1, a) * 0.35) * kk, sc = lay.R * (1 - 0.06 * Math.min(1, a));
+      const x = v.off * lay.spacing, y = lay.cy - a * lay.R * 0.05 - (o.reduced ? 0 : (1 - progress) * lay.R * 0.4);
       s.sph.position.set(x, y, -DIST); s.sph.scale.setScalar(sc);
       s.halo.position.set(x, y, -DIST); s.halo.scale.setScalar(sc * 2 * 1.34);
-      s.pm.uniforms.uMap.value = e?.map ?? flat; s.pm.uniforms.uSpin.value = spin * (id === 'jupiter' ? 1.6 : 1) + (id === 'mercury' ? 0.4 : 0); s.pm.uniforms.uFade.value = fade;
+      s.pm.uniforms.uMap.value = locked ? lockFlat : e?.map ?? flat; s.pm.uniforms.uSpin.value = spin * (id === 'jupiter' ? 1.6 : 1) + (id === 'mercury' ? 0.4 : 0); s.pm.uniforms.uFade.value = fade;
       s.pm.uniforms.uRim.value.setRGB(look.rim[0], look.rim[1], look.rim[2]); s.pm.uniforms.uSpec.value = look.spec; s.pm.uniforms.uNight.value = look.night;
       s.hm.uniforms.uCol.value.setRGB(look.halo[0], look.halo[1], look.halo[2]); s.hm.uniforms.uK.value = look.haloK * 0.55; s.hm.uniforms.uFade.value = fade;
-      if (look.cloud && e?.clOk) { s.cloud.visible = true; s.cloud.position.copy(s.sph.position); s.cloud.scale.setScalar(sc * 1.014); s.cm.uniforms.uMap.value = e.cloud ?? flatC; s.cm.uniforms.uSpin.value = spin * 1.35 + 0.1; s.cm.uniforms.uFade.value = fade; }
+      if (!locked && look.cloud && e?.clOk) { s.cloud.visible = true; s.cloud.position.copy(s.sph.position); s.cloud.scale.setScalar(sc * 1.014); s.cm.uniforms.uMap.value = e.cloud ?? flatC; s.cm.uniforms.uSpin.value = spin * 1.35 + 0.1; s.cm.uniforms.uFade.value = fade; }
     });
     const sh = st.pos * SKY.parallax.stars * 0.5;
     starMat.uniforms.uShift.value = sh; bgMat.uniforms.uShift.value = st.pos * SKY.parallax.nebula * 0.5;
@@ -164,6 +171,7 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
   const apply = () => { U.uOpacity.value = progress; };
 
   const lo = RELEASED.indexOf(true), hi = RELEASED.lastIndexOf(true);
+  let tapDown: { x: number; y: number; t: number } | null = null;
   const setProgress = (p: number) => { progress = p; group.visible = p > 0.001; apply(); if (group.visible) place(); };
   const tick = (t: number) => {
     const dt = lastT < 0 ? 0 : Math.min(0.1, t - lastT); lastT = t; nowT = t;
@@ -176,10 +184,16 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
   const setPlanet = (id: string) => { const i = PL_IDS.indexOf(id); if (i < 0 || i === st.target) return; st = skyGo(st, i, RELEASED); };
   const setView = (w: number, h: number, pr?: number) => { W = Math.max(1, w); H = Math.max(1, h); if (pr) PR = pr; if (group.visible) place(); };
   const pointer: SkyBg['pointer'] = (type, x, y, t) => {
-    if (type === 'down') { if (!inSkyZone(y, H) || !group.visible) return false; st = skyDown(st, x, t); return true; }
+    if (type === 'down') { if (!inSkyZone(y, H) || !group.visible) return false; tapDown = { x, y, t }; st = skyDown(st, x, t); return true; }
     if (!st.drag) return false;
-    if (type === 'move') { st = skyMove(st, x, t, W, lo, hi); return true; }
-    const r = skyUp(st, W, RELEASED); st = r.state;
+    if (type === 'move') { st = skyMove(st, x, t, spaceW(), lo, hi); return true; }
+    const r = skyUp(st, spaceW(), RELEASED); st = r.state;
+    const still = tapDown && Math.hypot(x - tapDown.x, y - tapDown.y) < 8 && t - tapDown.t < 400; tapDown = null;
+    if (still) { // a still tap: only the peeking neighbours answer (>= 44 px wide); the planet itself does nothing
+      const side = skyTapSide(x, W);
+      if (side) { const j = st.index + side; if (j >= 0 && j < RELEASED.length) { if (RELEASED[j]) { st = skyGo(st, j, RELEASED); o.onPick(PL_IDS[j]); } else o.onLocked(); } }
+      return true;
+    }
     if (r.picked != null) o.onPick(PL_IDS[r.picked]); else if (r.locked) o.onLocked();
     return true;
   };
