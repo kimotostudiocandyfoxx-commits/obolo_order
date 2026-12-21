@@ -30,7 +30,7 @@ type Props = {
 const chibi = (fig: string) => `/lab/chibi2d/${fig}-t.webp`;
 const keyOf = (e: SummonEntry) => e.kind + e.id;
 
-/** a round face: the chibi's head (the top of the picture), Bati's picture, or a small cluster of three for a group */
+/** a round face: the chibi's head (the top of the picture) or a small cluster of three for a group */
 export function Face({ e, size, ring }: { e: SummonEntry; size: number; ring?: boolean }) {
   const base = { width: size, height: size, borderRadius: '50%', overflow: 'hidden', position: 'relative' as const, background: '#e9e4f6', boxShadow: ring ? `0 0 0 3px ${CREAM}, 0 0 0 5px ${INK}88` : `0 0 0 2px ${CREAM}cc`, flex: '0 0 auto' };
   if (e.kind === 'group') {
@@ -44,7 +44,7 @@ export function Face({ e, size, ring }: { e: SummonEntry; size: number; ring?: b
       </div>
     );
   }
-  return <div style={{ ...base, background: e.kind === 'bati' ? 'radial-gradient(circle at 42% 42%, #f7e3b0 0 46%, #e9cd8a 47% 62%, #e9e4f6 63%)' : `#e9e4f6 url(${chibi(e.fig)}) 50% 6% / 172% auto no-repeat` }} />;
+  return <div style={{ ...base, background: `#e9e4f6 url(${chibi(e.fig)}) 50% 6% / 172% auto no-repeat` }} />;
 }
 
 export function SummonPicker({ mode, open, alive, centre, entries, onConfirm, onClose, onPickFace, onMore, apiRef, compact }: Props) {
@@ -114,7 +114,7 @@ export function SummonPicker({ mode, open, alive, centre, entries, onConfirm, on
   return (
     <>
       {open && <BackBtn onClose={onClose} />}
-      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 22 }}>
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 22, writingMode: 'horizontal-tb' }}>
         {alive.map((e) => (
           <div key={keyOf(e)} ref={(el) => { if (el) els.current.set(e.id, el); else els.current.delete(e.id); }} data-holo-label={e.id}
             style={{ position: 'absolute', left: 0, top: 0, opacity: 0, willChange: 'transform, opacity', fontFamily: FONT }}>
@@ -124,7 +124,7 @@ export function SummonPicker({ mode, open, alive, centre, entries, onConfirm, on
             </div>
             {centre && centre.id === e.id && centre.kind === e.kind && open && (
               <button data-summon-go onClick={(ev) => { ev.stopPropagation(); onConfirm(); }} onPointerDown={(ev) => ev.stopPropagation()}
-                style={{ position: 'absolute', left: 0, top: 30, transform: 'translateX(-50%)', pointerEvents: 'auto', border: `2px solid ${INK}66`, background: CREAM, color: INK, borderRadius: 999, padding: '5px 18px', fontSize: 13, fontWeight: 700, fontFamily: FONT, cursor: 'pointer', boxShadow: `0 2px 0 ${INK}33` }}>よぶ</button>
+                style={{ position: 'absolute', left: 0, top: 30, transform: 'translateX(-50%)', pointerEvents: 'auto', writingMode: 'horizontal-tb', whiteSpace: 'nowrap', width: 'max-content', minWidth: 104, height: 46, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', border: `2px solid ${INK}77`, background: CREAM, color: INK, borderRadius: 999, padding: '0 26px', fontSize: 18, letterSpacing: '0.12em', fontWeight: 700, fontFamily: FONT, cursor: 'pointer', boxShadow: `0 3px 0 ${INK}33, inset 0 0 0 3px ${CREAM}, inset 0 0 0 4.5px ${INK}33` }}>よぶ</button>
             )}
           </div>
         ))}
@@ -135,7 +135,7 @@ export function SummonPicker({ mode, open, alive, centre, entries, onConfirm, on
 
 function BackBtn({ onClose }: { onClose: () => void }) {
   return (
-    <button data-summon-close aria-label="もどる" onClick={onClose} style={{ position: 'absolute', left: 16, top: 16, width: 52, height: 52, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', boxShadow: `0 3px 0 ${INK}33`, zIndex: 26 }}>
+    <button data-summon-close aria-label="もどる" onClick={onClose} style={{ position: 'absolute', left: 16, top: 16, width: 52, height: 52, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', boxShadow: `0 3px 0 ${INK}33`, zIndex: 26, writingMode: 'horizontal-tb' }}>
       <svg width="20" height="20" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
   );

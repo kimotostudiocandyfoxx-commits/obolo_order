@@ -262,9 +262,9 @@ export function Moon3DLab() {
         tapRef.current = { last: null, chat: who }; setTapState(tapRef.current);
         if (!w?.startChat(en.id)) { const s = closeChat(tapRef.current); tapRef.current = s; setTapState(s); w?.summon?.leftChat(); }
       } else {
+        // a group chat: the thread overlay (the tap state is parked on a chat-in-progress marker so the plaza ignores taps meanwhile)
         tapRef.current = { last: null, chat: { kind: 'bati' } }; setTapState(tapRef.current);
-        if (en.kind === 'bati') { w?.faceCamera({ kind: 'bati' }); void api.openBati().then(setThread); }
-        else void api.thread(en.id).then(setThread);
+        void api.thread(en.id).then(setThread);
       }
     }
   };
