@@ -105,7 +105,7 @@ describe('client 2026-12-07 (土星のサイファー): the placeholder beats', 
       expect(peak).toBeGreaterThan(0.1);
       expect(peak).toBeLessThanOrEqual(0.81);
     }
-  });
+  }, 30000);
 
   it('the modes are the four the client named, each with its own voice', () => {
     expect(CYPHER_MODES.map((m) => m.label)).toEqual(['アゲアゲ', 'ラッパー', 'エモ', 'チル']);

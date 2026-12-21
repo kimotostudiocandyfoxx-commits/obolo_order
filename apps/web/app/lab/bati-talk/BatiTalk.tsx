@@ -35,7 +35,7 @@ type Item =
   | { id: number; kind: 'bati'; text: string; instant?: boolean }
   | { id: number; kind: 'me'; text: string; instant?: boolean; undo?: boolean; live?: boolean }
   | { id: number; kind: 'price'; mana: number; what: string; state: 'ask' | 'pressed' | 'ok' | 'no'; instant?: boolean }
-  | { id: number; kind: 'result'; title: string; pic?: string; instant?: boolean }
+  | { id: number; kind: 'result'; title: string; pic?: string; instant?: boolean; /** the version this result is in its creation thread (V1, V2...; one Bluena bundle per thread) */ ver?: number }
   | { id: number; kind: 'cards'; cards: CardItem[]; instant?: boolean };
 
 const SAMPLE_CARDS: CardItem[] = [
@@ -101,12 +101,17 @@ function PriceCard({ it, base, onDecide }: { it: Extract<Item, { kind: 'price' }
     </div>
   );
 }
+/** the lab's re-make hook (set by BatiTalk each render): the latest version number and the canned 'もういっかい つくる' */
+const RK = { ver: 1, start: 1, remake: () => {} };
 function ResultCard({ it, base, onOpen }: { it: Extract<Item, { kind: 'result' }>; base: number; onOpen: (c: CardItem) => void }) {
   const s = Math.round(Math.max(72, base * 3.2));
   return (
     <button data-result-card onClick={() => onOpen({ id: 'r', title: it.title, kind: 'art', imageUrl: it.pic })} style={{ display: 'flex', alignItems: 'center', gap: 14, border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontFamily: FONT, color: CREAM, textAlign: 'left' }}>
-      {it.pic ? <Round item={{ id: 'r', title: it.title, kind: 'art', imageUrl: it.pic }} size={s} mark={false} /> : <CatPic size={s} />}
-      <span style={{ display: 'grid', gap: 2 }}><b style={{ fontSize: Math.max(18, base * 0.8), WebkitTextStroke: `${base * 0.16}px ${NIGHT}`, paintOrder: 'stroke fill' }}>できたよ！</b><span style={{ fontSize: Math.max(13, base * 0.55), WebkitTextStroke: `${Math.max(3, base * 0.14)}px ${NIGHT}`, paintOrder: 'stroke fill', }}>{it.title}</span></span>
+      <span style={{ position: 'relative', display: 'block', flex: 'none' }}>
+        {it.pic ? <Round item={{ id: 'r', title: it.title, kind: 'art', imageUrl: it.pic }} size={s} mark={false} /> : <CatPic size={s} />}
+        <span data-result-ver={it.ver ?? RK.start} style={{ position: 'absolute', left: -4, bottom: -2, minWidth: 34, height: 24, padding: '0 8px', boxSizing: 'border-box', borderRadius: 10, background: CREAM, color: '#5a4a7a', border: '2px solid #78624699', fontFamily: FONT, fontWeight: 800, fontSize: 14, display: 'grid', placeItems: 'center', transform: 'rotate(-4deg)' }}>V{it.ver ?? RK.start}</span>
+      </span>
+      <span style={{ display: 'grid', gap: 2 }}><b style={{ fontSize: Math.max(18, base * 0.8), WebkitTextStroke: `${base * 0.16}px ${NIGHT}`, paintOrder: 'stroke fill' }}>できたよ！</b><span style={{ fontSize: Math.max(13, base * 0.55), WebkitTextStroke: `${Math.max(3, base * 0.14)}px ${NIGHT}`, paintOrder: 'stroke fill', }}>{it.title}</span>{(it.ver ?? RK.start) === RK.ver && <span role="button" data-remake onClick={(e) => { e.stopPropagation(); RK.remake(); }} style={{ marginTop: 6, justifySelf: 'start', minHeight: 44, padding: '0 16px', borderRadius: 999, border: `2px solid ${CREAM}`, background: '#1d1633ee', color: CREAM, fontFamily: FONT, fontSize: 15, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', whiteSpace: 'nowrap' }}>もういっかい つくる</span>}</span>
     </button>
   );
 }
@@ -333,6 +338,15 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   // Bluena button left of the mic); no sticker arc here (plain mode)
   const [text, setText] = useState('');
   const [sheet, setSheet] = useState(show === 'sheet' || show === 'sel');
+  // versions: one creation thread = one Bluena bundle (V1, V2...); the canned re-make adds the next one and pulses the Bluena button
+  const [ver, setVer] = useState(Math.max(1, Number(q.get('ver') ?? 1) || 1));
+  const [pulse, setPulse] = useState(0);
+  const remake = useCallback(() => {
+    const nv = ver + 1; setVer(nv);
+    add({ kind: 'bati', text: 'もういっかい つくるね。まってて。' });
+    later(() => { add({ kind: 'result', title: 'つきよのねこ', ver: nv }); setPulse((n) => n + 1); }, 1500);
+  }, [ver, add, later]);
+  RK.ver = ver; RK.remake = remake; if (RK.start !== Math.max(1, Number(q.get('ver') ?? 1) || 1)) RK.start = Math.max(1, Number(q.get('ver') ?? 1) || 1);
   const [stub, setStub] = useState(false);
   const [talking, setTalking] = useState(false);
   const [liveText, setLiveText] = useState('');
@@ -487,7 +501,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
         <Shape kind="cloud" fill={CLOUD} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           <div style={{ padding: `${base * 0.9}px ${base * 1.3}px`, overflowY: 'auto', maxHeight: stageH - 60 }}>{cur && content(cur, base)}</div>
         </Shape>
-        <button data-cloud-orb aria-label="ブルーナ" onClick={() => setSheet(true)} style={{ position: 'absolute', right: 14, bottom: 2, width: 52, height: 52, borderRadius: '50%', border: 'none', background: 'none', padding: 0, cursor: 'pointer', zIndex: 3 }}><BluenaIcon size={52} /></button>
+        <button key={`orb${pulse}`} data-cloud-orb data-pulse={pulse} aria-label="ブルーナ" onClick={() => setSheet(true)} style={{ animation: pulse ? 'bluenaPulse 650ms ease-out 1' : undefined, position: 'absolute', right: 14, bottom: 2, width: 52, height: 52, borderRadius: '50%', border: 'none', background: 'none', padding: 0, cursor: 'pointer', zIndex: 3 }}><BluenaIcon size={52} /><style>{'@keyframes bluenaPulse{0%{transform:scale(1)}35%{transform:scale(1.18)}70%{transform:scale(.96)}100%{transform:scale(1)}}'}</style></button>
       </div>
     );
     stage = side ? (
@@ -536,7 +550,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
         </div>
         {/* stage */}
         <div data-stage style={{ position: 'absolute', left: 0, right: 0, top: TOP_H, height: stageH }}>{stage}</div>
-        <Composer layout="arc" w={W} h={innerH} pack={null} sel="neutral" setSel={() => {}} noStickers kb={typing} setKb={(v) => { setTyping(v); if (!v) { setFocused(false); setFakeKb(0); } }} text={text} setText={setText} inputRef={inputRef} onSendText={submit} onStripPick={() => {}} strip={{ chosen: null }} segments={[]} talking={talking} cancelling={false} onTalkStart={onTalkStart} onTalkEnd={onTalkEnd} micStyle={parseMicStyle(q.get('micmode') ?? (() => { try { return localStorage.getItem('obolo.moonchat.micmode'); } catch { return null; } })())} liveText={liveText} micBlocked={micBlocked} onBlocked={() => { setHint(true); later(() => setHint(false), 3500); }} hint={hint} calm={false} onPicToggle={() => {}} onBluena={() => setSheet(true)} hidePic />
+        <Composer layout="arc" w={W} h={innerH} pack={null} sel="neutral" setSel={() => {}} noStickers kb={typing} setKb={(v) => { setTyping(v); if (!v) { setFocused(false); setFakeKb(0); } }} text={text} setText={setText} inputRef={inputRef} onSendText={submit} onStripPick={() => {}} strip={{ chosen: null }} segments={[]} talking={talking} cancelling={false} onTalkStart={onTalkStart} onTalkEnd={onTalkEnd} micStyle={parseMicStyle(q.get('micmode') ?? (() => { try { return localStorage.getItem('obolo.moonchat.micmode'); } catch { return null; } })())} liveText={liveText} micBlocked={micBlocked} onBlocked={() => { setHint(true); later(() => setHint(false), 3500); }} hint={hint} calm={false} onPicToggle={() => {}} onBluena={() => setSheet(true)} bluenaPulse={pulse} hidePic />
         {voiceSheet && <VoiceSheet ids={[BATI_VOICE_ID]} names={{ [BATI_VOICE_ID]: 'バティ' }} queue={vq.current} tune={tune} onTune={onTune} onClose={() => setVoiceSheet(false)} initial={BATI_VOICE_ID} />}
         {layout === 5 && <ThreadDrawer open={rail.drawer} groups={groups} current={rail.current} onSelect={switchTo} onNew={newThread} onClose={() => dispatch({ t: 'drawer', open: false })} />}
         <BluenaSheet open={sheet} w={W} onSend={sendCards} onClose={() => setSheet(false)} initialSel={show === 'sel' ? ['a2', 's0', 'a5'] : undefined} />

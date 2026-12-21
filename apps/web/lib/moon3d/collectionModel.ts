@@ -20,14 +20,26 @@ export type BrowseItem = {
   members?: BrowseItem[];
   /** the cache key of the drawn cover (a bundle's changes with its members) */
   ver?: string;
+  /** storage this work uses (bytes); a bundle's is the sum of its members */
+  bytes?: number;
+  /** a work made in a Bati creation chat: the thread it came from and its version number (V1, V2...) */
+  threadId?: string; version?: number;
+  /** bundle view only: 'versions' = the auto bundle of one creation thread (members newest first); the id of the cover member; the latest version number (the 'V3' mark) */
+  bundleKind?: BundleKind; coverId?: string;
+  /** shown as a small 'V2' mark: a version bundle (its latest number) or a member of an opened version bundle */
+  vmark?: number;
 };
+/** 'plain' = the user's own bundle (max 24); 'versions' = the automatic bundle of one creation thread (VERSION-BUNDLES.md): no cap, newest first, cannot be nested or reordered */
+export type BundleKind = 'plain' | 'versions';
 export type ItemRef = { t: 'item'; workId: string; addedAt: number };
-export type BundleRef = { t: 'bundle'; id: string; title?: string; items: ItemRef[]; addedAt: number };
+export type BundleRef = { t: 'bundle'; id: string; title?: string; items: ItemRef[]; addedAt: number; kind?: BundleKind };
+/** the id prefix of a versions bundle (derived from a creation thread) */
+export const VB = 'vb-';
 export type Entry = ItemRef | BundleRef;
 export type SmartRule = { kind?: BrowseKind; planet?: string };
 export type LibFolder = { id: string; title: string; kind: 'smart' | 'user'; rule?: SmartRule; /** smart folders ignore this (derived) */ items: Entry[] };
 /** the whole library: the works (by id), the collected list (what the user keeps), the folders in order, and a counter for new ids */
-export interface CollectionSource { works: BrowseItem[]; collected: ItemRef[]; folders: LibFolder[]; seq: number }
+export interface CollectionSource { works: BrowseItem[]; collected: ItemRef[]; folders: LibFolder[]; seq: number; /** creation threads (title, pinned cover); a thread with 2+ works is shown as one versions bundle `vb-<thread>` in the smart folders */ threads?: Record<string, { title: string; cover?: string }> }
 /** what the renderer draws: a folder with its entries as items */
 export type BrowseFolder = { id: string; kind: 'smart' | 'user'; title: string; /** the label's planet icon ('folder' for a user folder) */ planet: string; items: BrowseItem[] };
 
@@ -41,7 +53,7 @@ export const FOLDER_ITEMS_MAX = 8888;
 export const canSave = (l: CollectionSource) => l.collected.length < SAVED_MAX;
 export const UNDO_MS = 5000;
 export const entryKey = (e: Entry) => (e.t === 'item' ? e.workId : e.id);
-const clone = (l: CollectionSource): CollectionSource => ({ ...l, collected: l.collected.slice(), folders: l.folders.map((f) => ({ ...f, items: f.items.map((e) => (e.t === 'bundle' ? { ...e, items: e.items.slice() } : e)) })) });
+const clone = (l: CollectionSource): CollectionSource => ({ ...l, threads: l.threads ? Object.fromEntries(Object.entries(l.threads).map(([k, v]) => [k, { ...v }])) : undefined, collected: l.collected.slice(), folders: l.folders.map((f) => ({ ...f, items: f.items.map((e) => (e.t === 'bundle' ? { ...e, items: e.items.slice() } : e)) })) });
 export type Res = { lib: CollectionSource; ok: boolean; reason?: string };
 const no = (lib: CollectionSource, reason: string): Res => ({ lib, ok: false, reason });
 const find = (l: CollectionSource, id: string) => l.folders.find((f) => f.id === id);
@@ -52,7 +64,19 @@ const workMap = (l: CollectionSource) => new Map(l.works.map((w) => [w.id, w]));
 export function entriesOf(l: CollectionSource, f: LibFolder): Entry[] {
   if (f.kind === 'user') return f.items;
   const wm = workMap(l), r = f.rule ?? {};
-  return l.collected.filter((c) => { const w = wm.get(c.workId); return !!w && (!r.kind || w.kind === r.kind) && (!r.planet || w.planet === r.planet); }).sort((a, b) => b.addedAt - a.addedAt);
+  const hit = l.collected.filter((c) => { const w = wm.get(c.workId); return !!w && (!r.kind || w.kind === r.kind) && (!r.planet || w.planet === r.planet); });
+  // the works of one creation thread (2 or more) are ONE versions bundle at the place of their newest, members newest version first
+  const by = new Map<string, ItemRef[]>();
+  for (const c of hit) { const t = wm.get(c.workId)!.threadId; if (t) by.set(t, [...(by.get(t) ?? []), c]); }
+  const out: Entry[] = [];
+  for (const c of hit.slice().sort((a, b) => b.addedAt - a.addedAt)) {
+    const t = wm.get(c.workId)!.threadId, grp = t ? by.get(t)! : null;
+    if (!t || !grp || grp.length < 2) { out.push(c); continue; }
+    if (out.some((e) => e.t === 'bundle' && e.id === `${VB}${t}`)) continue;
+    const items = grp.slice().sort((a, b) => (wm.get(b.workId)!.version ?? 0) - (wm.get(a.workId)!.version ?? 0));
+    out.push({ t: 'bundle', id: `${VB}${t}`, title: l.threads?.[t]?.title, kind: 'versions', items, addedAt: Math.max(...grp.map((g) => g.addedAt)) });
+  }
+  return out;
 }
 /** the browser's rows. A work that no longer exists (a deleted seller's work) simply disappears from every folder. `open` shows one bundle's members instead of its folder. */
 export function viewOf(l: CollectionSource, open: { folder: string; bundle: string } | null = null): BrowseFolder[] {
@@ -60,23 +84,36 @@ export function viewOf(l: CollectionSource, open: { folder: string; bundle: stri
   const item = (r: ItemRef) => wm.get(r.workId) ?? null;
   return l.folders.map((f) => {
     let es = entriesOf(l, f);
+    let openV = false;
     if (open && open.folder === f.id) {
       const b = es.find((e): e is BundleRef => e.t === 'bundle' && e.id === open.bundle);
-      if (b) es = b.items;
+      if (b) { es = b.items; openV = b.kind === 'versions'; }
     }
     const items: BrowseItem[] = [];
     for (const e of es) {
-      if (e.t === 'item') { const w = item(e); if (w) items.push(w); }
+      if (e.t === 'item') { const w = item(e); if (w) items.push(openV ? { ...w, vmark: w.version } : w); }
       else {
         const members = e.items.map(item).filter((w): w is BrowseItem => !!w);
-        if (members.length) items.push({ id: e.id, title: e.title ?? 'まとめ', kind: 'bundle', author: '', members, ver: `${e.id}|${members.slice(0, 4).map((m) => m.id).join(',')}|${members.length}` });
+        if (!members.length) continue;
+        const versions = e.kind === 'versions', t = versions ? e.id.slice(VB.length) : '';
+        const cover = versions ? (members.find((m) => m.id === l.threads?.[t]?.cover) ?? members[0]).id : undefined;
+        const latest = versions ? Math.max(...members.map((m) => m.version ?? 0)) : undefined;
+        items.push({
+          id: e.id, title: e.title ?? 'まとめ', kind: 'bundle', author: '', members, bytes: members.reduce((a, m) => a + (m.bytes ?? 0), 0),
+          ...(versions ? { bundleKind: 'versions' as const, coverId: cover, vmark: latest, threadId: t } : {}),
+          ver: versions ? `${e.id}|v|${cover}|${members.length}|${latest}` : `${e.id}|${members.slice(0, 4).map((m) => m.id).join(',')}|${members.length}`,
+        });
       }
     }
     return { id: f.id, kind: f.kind, title: f.title, planet: f.kind === 'user' ? 'folder' : f.rule?.planet ?? 'folder', items };
   });
 }
 /** the bundle collage: which images to draw (the first four members that have one) */
-export const collageOf = (b: BrowseItem): BrowseItem[] => (b.members ?? []).filter((m) => !!m.imageUrl).slice(0, 4);
+export const collageOf = (b: BrowseItem): BrowseItem[] => {
+  // a versions bundle shows ONE picture: its cover (the pinned version, else the latest)
+  if (b.bundleKind === 'versions') { const c = (b.members ?? []).find((m) => m.id === b.coverId) ?? (b.members ?? [])[0]; return c?.imageUrl ? [c] : []; }
+  return (b.members ?? []).filter((m) => !!m.imageUrl).slice(0, 4);
+};
 
 // ---- folder ops ----
 export function createFolder(l: CollectionSource, title: string): Res & { id: string } {
@@ -227,6 +264,65 @@ export function addToBundle(l: CollectionSource, folderId: string, bundleId: str
   return { lib: n, ok: true };
 }
 
+// ---- version bundles and storage (VERSION-BUNDLES.md): the works of one creation thread, deletes that really free storage ----
+const settle = (f: LibFolder) => {
+  for (let i = f.items.length - 1; i >= 0; i--) { const e = f.items[i]; if (e.t === 'bundle') settleBundle(f, i); }
+};
+/** remove works for good (the creator deletes them): out of the works, the collected list, every folder and bundle; a bundle left with 1 / 0 dissolves; a pinned cover that is gone is forgotten */
+export function deleteWorks(l: CollectionSource, ids: readonly string[]): Res {
+  const gone = new Set(ids);
+  if (!ids.length || !l.works.some((w) => gone.has(w.id))) return no(l, 'missing');
+  const n = clone(l);
+  n.works = n.works.filter((w) => !gone.has(w.id));
+  n.collected = n.collected.filter((c) => !gone.has(c.workId));
+  for (const f of n.folders) {
+    f.items = f.items.filter((e) => e.t === 'bundle' || !gone.has(e.workId));
+    for (const e of f.items) if (e.t === 'bundle') e.items = e.items.filter((x) => !gone.has(x.workId));
+    settle(f);
+  }
+  if (n.threads) for (const [t, v] of Object.entries(n.threads)) { if (v.cover && gone.has(v.cover)) delete v.cover; if (!n.works.some((w) => w.threadId === t)) delete n.threads[t]; }
+  return { lib: n, ok: true };
+}
+const threadOf = (bundleId: string) => (bundleId.startsWith(VB) ? bundleId.slice(VB.length) : '');
+/** the versions of a thread (a `vb-` bundle id), newest first */
+export const versionsOf = (l: CollectionSource, bundleId: string): BrowseItem[] => { const t = threadOf(bundleId); return l.works.filter((w) => w.threadId === t).sort((a, b) => (b.version ?? 0) - (a.version ?? 0)); };
+/** the cover work of a versions bundle: the pinned one, else the latest */
+export const coverOf = (l: CollectionSource, bundleId: string): string | undefined => { const t = threadOf(bundleId), v = versionsOf(l, bundleId); return (l.threads?.[t]?.cover && v.some((w) => w.id === l.threads![t].cover) ? l.threads![t].cover : v[0]?.id); };
+export function pinCover(l: CollectionSource, bundleId: string, workId: string): Res {
+  const t = threadOf(bundleId); if (!t || !versionsOf(l, bundleId).some((w) => w.id === workId)) return no(l, 'missing');
+  const n = clone(l); n.threads = { ...(n.threads ?? {}), [t]: { title: n.threads?.[t]?.title ?? '', ...(n.threads?.[t] ?? {}), cover: workId } }; return { lib: n, ok: true };
+}
+/** what a delete would free: how many works and how many bytes (shown in the confirm sheet) */
+export type Plan = { ids: string[]; count: number; bytes: number };
+const planOf = (l: CollectionSource, ids: string[]): Plan => { const wm = workMap(l); return { ids, count: ids.length, bytes: ids.reduce((a, id) => a + (wm.get(id)?.bytes ?? 0), 0) }; };
+export const planDeleteVersion = (l: CollectionSource, workId: string): Plan => planOf(l, l.works.some((w) => w.id === workId) ? [workId] : []);
+export const planKeepOnly = (l: CollectionSource, bundleId: string, workId: string): Plan => planOf(l, versionsOf(l, bundleId).filter((w) => w.id !== workId).map((w) => w.id));
+export const planDeleteBundle = (l: CollectionSource, bundleId: string): Plan => planOf(l, versionsOf(l, bundleId).map((w) => w.id));
+/** keep ONE favourite version and delete the rest (the rejects) in one go; the bundle dissolves into the single work */
+export function keepOnly(l: CollectionSource, bundleId: string, workId: string): Res {
+  if (!versionsOf(l, bundleId).some((w) => w.id === workId)) return no(l, 'missing');
+  return deleteWorks(l, planKeepOnly(l, bundleId, workId).ids);
+}
+export const deleteVersion = (l: CollectionSource, workId: string): Res => deleteWorks(l, [workId]);
+/** delete a whole versions bundle (every version) */
+export const deleteVersionBundle = (l: CollectionSource, bundleId: string): Res => deleteWorks(l, planDeleteBundle(l, bundleId).ids);
+/** storage: what an item or a bundle uses (bytes) */
+export const sizeOf = (l: CollectionSource, key: string): number => {
+  const wm = workMap(l); const w = wm.get(key); if (w) return w.bytes ?? 0;
+  if (key.startsWith(VB)) return versionsOf(l, key).reduce((a, m) => a + (m.bytes ?? 0), 0);
+  for (const f of l.folders) for (const e of f.items) if (e.t === 'bundle' && e.id === key) return e.items.reduce((a, x) => a + (wm.get(x.workId)?.bytes ?? 0), 0);
+  return 0;
+};
+/** the user's own storage: works they made (planet 'own'); what they collected from others is the makers' */
+export const usedBytes = (l: CollectionSource): number => l.works.reduce((a, w) => a + (w.planet === 'own' ? (w.bytes ?? 0) : 0), 0);
+export type Usage = { usedBytes: number; paidBytes: number; ratio: number; over: boolean; overBytes: number };
+export const usageOf = (l: CollectionSource, paidBytes: number): Usage => { const used = usedBytes(l); return { usedBytes: used, paidBytes, ratio: paidBytes > 0 ? used / paidBytes : 1, over: used > paidBytes, overBytes: Math.max(0, used - paidBytes) }; };
+/** 1 GB = 1,000,000,000 bytes (M2-NOTES.md); a calm short text: '830 MB', '2.3 GB' */
+export const GB = 1_000_000_000, MB = 1_000_000;
+export const fmtBytes = (b: number): string => (b >= GB ? `${(b / GB).toFixed(b >= 10 * GB ? 0 : 1)} GB` : b >= MB ? `${Math.round(b / MB)} MB` : b > 0 ? `${Math.max(1, Math.round(b / 1000))} KB` : '0');
+/** 'used / paid' for the meter: '2.3 / 5 GB' */
+export const meterText = (u: Usage): string => `${(u.usedBytes / GB).toFixed(1)} / ${+(u.paidBytes / GB).toFixed(1)} GB`;
+
 // ---- undo (one step, for 5 s) ----
 export type Undo = { lib: CollectionSource; at: number } | null;
 export const pushUndo = (prev: CollectionSource, now: number): Undo => ({ lib: prev, at: now });
@@ -269,8 +365,9 @@ const WHO = ['ミオ', 'ソラ', 'ハル', 'ナギ', 'リン', 'カイ', 'ユズ
 const ART_T = ['あさやけ', 'ねむる森', 'ゆめの海', 'さくら道', 'ほしのまち', 'あめあがり', 'ひなた', 'つきのうえ', 'かくれんぼ', 'あまいくも'];
 const SONG_T = ['ひかりのうた', 'ミルクの夜', 'ぽんぽん', 'ゆらゆら', 'とおい星', 'おひさま', 'ことり', 'さんぽ道', 'あおいろ', 'ねがいごと'];
 const HOUR = 3_600_000;
+const shelfByteHash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 /** `nFolders` = how many folders in all (3 smart first, then user folders; 1..8; 8 adds a 200-item user folder) */
-export function mockCollection(nFolders = 5, now = 1_766_000_000_000): CollectionSource {
+export function mockCollection(nFolders = 5, now = 1_766_000_000_000, withVersions = false): CollectionSource {
   const art = (pre: string, n: number, off: number, planet: string, who?: string): BrowseItem[] => Array.from({ length: n }, (_, i) => ({ id: `${pre}${i}`, title: `${ART_T[(i + off) % ART_T.length]}${i >= ART_T.length ? ` ${Math.floor(i / ART_T.length) + 1}` : ''}`, kind: 'art' as const, imageUrl: ART_PICS[(i + off) % ART_PICS.length], author: who ?? WHO[(i * 5 + off) % WHO.length], planet }));
   const songs: BrowseItem[] = Array.from({ length: 25 }, (_, i) => {
     const key = CAST[i % CAST.length], n = i >= CAST.length ? 3 : 2; // every cast member has jacket-2 / song-2 and jacket-3 / song-3
@@ -278,7 +375,20 @@ export function mockCollection(nFolders = 5, now = 1_766_000_000_000): Collectio
   });
   const big = nFolders >= 8 ? art('g', 200, 2, 'jupiter') : [];
   const works = [...art('a', 40, 0, 'jupiter'), ...songs, ...art('o', 12, 3, 'own', 'あなた'), ...art('m', 16, 11, 'mars'), ...big];
-  const collected: ItemRef[] = works.map((w, i) => ({ t: 'item', workId: w.id, addedAt: now - i * HOUR }));
+  for (const w of works) w.bytes = (w.kind === 'song' ? 6_000_000 : 3_000_000) + (shelfByteHash(w.id) % 4_000_000);
+  const threads: Record<string, { title: string; cover?: string }> = {};
+  if (withVersions) {
+    // 3 creation threads made with Bati: V1..V4 each (sizes in MB), the newest version collected last = first in the folder
+    const mk = (t: string, title: string, kind: 'art' | 'song', mbs: number[], pics: string[], audio?: string[]) => {
+      threads[t] = { title };
+      mbs.forEach((mb, i) => works.push({ id: `${t}-${i + 1}`, title: `${title} V${i + 1}`, kind, imageUrl: pics[i % pics.length], audioUrl: audio?.[i % audio.length], author: 'あなた', planet: 'own', threadId: t, version: i + 1, bytes: mb * MB }));
+    };
+    mk('t-cat', 'つきよのねこ', 'art', [220, 260, 310, 280], ['/art/cover-moon.jpg', '/art/cover-dawn.jpg', '/art/cover-forest.jpg', '/art/cover-candy.jpg']);
+    mk('t-song', 'ねむるうた', 'song', [90, 96, 110, 104], ['/planets/cast/ebi/jacket-2.webp', '/planets/cast/kani/jacket-2.webp', '/planets/cast/ika/jacket-3.webp', '/planets/cast/uni/jacket-2.webp'], ['/planets/cast/ebi/song-2.mp3']);
+    mk('t-sea', 'ゆめのうみ', 'art', [180, 200, 240, 210], ['/art/cover-ocean.jpg', '/art/mercury-sea.jpg', '/art/cover-rain.jpg', '/art/cover-space.jpg']);
+    for (const w of works) if (w.planet === 'own' && !w.threadId) w.bytes = 4 * MB;
+  }
+  const collected: ItemRef[] = works.map((w, i) => ({ t: 'item', workId: w.id, addedAt: w.threadId ? now + (w.version ?? 0) * HOUR : now - i * HOUR }));
   const ref = (id: string, i = 0): ItemRef => ({ t: 'item', workId: id, addedAt: now - i * HOUR });
   const mix = ['a3', 's2', 'm1', 'o0', 'a11', 's9', 'm5', 'a20', 's14', 'o4'];
   const user: LibFolder[] = ([
@@ -299,5 +409,5 @@ export function mockCollection(nFolders = 5, now = 1_766_000_000_000): Collectio
     { id: 'own-works', title: 'じぶんの作品', kind: 'smart', rule: { planet: 'own' }, items: [] },
   ];
   const n = Math.max(1, Math.min(8, Math.round(nFolders) || 5));
-  return { works, collected, folders: [...smart, ...user].slice(0, n), seq: 100 };
+  return { works, collected, folders: [...smart, ...user].slice(0, n), seq: 100, ...(withVersions ? { threads } : {}) };
 }

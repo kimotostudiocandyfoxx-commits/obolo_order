@@ -17,7 +17,7 @@ export function BluenaButton({ onPick, insetBottom = 14, source }: { onPick?: (i
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(false);
   useEffect(() => { if (open) setSeen(true); }, [open]);
-  const lib = useRef<CollectionSource>(source ?? mockCollection(5));
+  const lib = useRef<CollectionSource>(source ?? mockCollection(5, undefined, true));
   // touching Bluena in the 3D plaza (it follows Bati) emits 'openBluena'
   useEffect(() => { const h = () => setOpen(true); window.addEventListener('openBluena', h); return () => window.removeEventListener('openBluena', h); }, []);
   return (

@@ -1,5 +1,6 @@
 import {
-  collageOf, viewOf, placeEntry, removeFromFolder, unbundle, dissolveBundle, makeBundle,
+  collageOf, viewOf, placeEntry, removeFromFolder, unbundle, dissolveBundle, makeBundle, keepOnly, deleteVersion, deleteVersionBundle, pinCover, fmtBytes, sizeOf,
+  type Plan,
   type BrowseFolder, type BrowseItem, type CollectionSource, type Res,
 } from '@/lib/moon3d/collectionModel';
 import { toggleSelect, WORKCARD_MAX, type CardItem } from '@/lib/moonchat/workCard';
@@ -49,11 +50,14 @@ export const pruneSelection = (rows: readonly BrowseFolder[], sel: readonly stri
 export const countLabel = (n: number) => `${n} / ${SHELF_MAX}`;
 
 // ---- the edit menu ----
-export type MenuAction = 'move' | 'remove' | 'bundleWith' | 'unbundle' | 'dissolve' | 'open';
+export type MenuAction = 'move' | 'remove' | 'bundleWith' | 'unbundle' | 'dissolve' | 'open' | 'pinCover' | 'keepOnly' | 'deleteVersion' | 'deleteBundle' | 'keepPick';
 /** which actions a tapped item offers in edit mode. `row` = the row's folder, `inBundle` = it is a member of the open bundle. A smart folder's items can only be copied out. */
 export function menuActions(lib: CollectionSource, row: BrowseFolder, item: BrowseItem, inBundle: boolean): MenuAction[] {
   const user = row.kind === 'user';
   const out: MenuAction[] = ['move'];
+  // version bundles (a creation thread): their own set of actions, in ANY folder (they act on the works, not on a folder entry)
+  if (item.bundleKind === 'versions') return [...out, 'open', 'keepPick', 'deleteBundle'];
+  if (inBundle && item.vmark !== undefined) return [...out, 'keepOnly', 'pinCover', 'deleteVersion'];
   if (item.kind === 'bundle') out.push('open');
   if (!user) return out;
   if (inBundle) out.push('unbundle');
@@ -74,7 +78,11 @@ export type EditOp =
   | { t: 'remove'; folder: string; key: string }
   | { t: 'unbundle'; folder: string; bundle: string; key: string }
   | { t: 'dissolve'; folder: string; bundle: string }
-  | { t: 'bundle'; folder: string; a: string; b: string };
+  | { t: 'bundle'; folder: string; a: string; b: string }
+  | { t: 'keepOnly'; bundle: string; key: string }
+  | { t: 'deleteVersion'; key: string }
+  | { t: 'deleteBundle'; bundle: string }
+  | { t: 'pin'; bundle: string; key: string };
 /** run one edit on the library (the same functions the dome uses) */
 export function runEdit(lib: CollectionSource, op: EditOp, now: number): Res {
   switch (op.t) {
@@ -83,9 +91,28 @@ export function runEdit(lib: CollectionSource, op: EditOp, now: number): Res {
     case 'unbundle': return unbundle(lib, op.folder, op.bundle, op.key);
     case 'dissolve': return dissolveBundle(lib, op.folder, op.bundle);
     case 'bundle': return makeBundle(lib, op.folder, op.a, op.b, now);
+    case 'keepOnly': return keepOnly(lib, op.bundle, op.key);
+    case 'deleteVersion': return deleteVersion(lib, op.key);
+    case 'deleteBundle': return deleteVersionBundle(lib, op.bundle);
+    case 'pin': return pinCover(lib, op.bundle, op.key);
   }
 }
 /** the line shown when an edit is refused */
 export const REASON_TEXT: Record<string, string> = { dup: 'もう はいっているよ', smart: 'ここには いれられないよ', folderFull: 'いっぱいだよ', full: 'いっぱいだよ', same: 'おなじ ばしょだよ', missing: 'みつからないよ', notEmpty: 'からっぽに してね', folderLimit: 'フォルダが いっぱいだよ', bundleOnBundle: 'まとめは まとめられないよ', empty: 'なまえを かいてね' };
 export const reasonText = (r?: string) => (r && REASON_TEXT[r]) || 'できなかったよ';
 
+
+// ---- tidy-up: sizes ----
+/** the rows with the biggest first inside each row (edit mode 'おおきい順'; display only, nothing is ranked or stored) */
+export const sortBySize = (rows: readonly BrowseFolder[]): BrowseFolder[] => rows.map((r) => ({ ...r, items: r.items.slice().sort((a, b) => (b.bytes ?? 0) - (a.bytes ?? 0)) }));
+export type Confirm = { act: 'keepOnly' | 'deleteVersion' | 'deleteBundle'; bundle: string; key: string; plan: Plan };
+/** the sentence of the delete confirmation: how many versions and how many MB / GB will go */
+export function confirmText(c: Confirm): string {
+  const sz = fmtBytes(c.plan.bytes);
+  if (c.act === 'keepOnly') return `この版だけ のこして、ほかの ${c.plan.count}こ（${sz}）を けします`;
+  if (c.act === 'deleteVersion') return `この版（${sz}）を けします`;
+  return `${c.plan.count}この版 ぜんぶ（${sz}）を けします`;
+}
+/** the tiny size text under an item in edit mode ('' when it has none) */
+export const sizeLabel = (b: BrowseItem): string => (b.bytes ? fmtBytes(b.bytes) : '');
+export { sizeOf };

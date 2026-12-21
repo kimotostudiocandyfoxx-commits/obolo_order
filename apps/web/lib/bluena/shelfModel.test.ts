@@ -83,3 +83,71 @@ describe('compact edit = the same operations as the dome', () => {
     expect(runEdit(lib, { t: 'place', from: 'u-fav', key: 'a5', to: 'jupiter-art', mode: 'copy' }, 1)).toMatchObject({ ok: false, reason: 'smart' });
   });
 });
+
+import { coverOf, deleteVersion, deleteVersionBundle, fmtBytes, keepOnly, meterText, pinCover, planKeepOnly, sizeOf, usageOf, versionsOf, collageOf, GB, MB } from '@/lib/moon3d/collectionModel';
+
+describe('version bundles and storage', () => {
+  const lib = mockCollection(5, undefined, true);
+  const own = () => shelfRows(lib).find((r) => r.id === 'own-works')!;
+  it('each creation thread is ONE versions bundle in the own folder, newest first, with a V mark = latest number; the cover is the latest by default', () => {
+    const bs = own().items.filter((i) => i.bundleKind === 'versions');
+    expect(bs.map((b) => b.id).sort()).toEqual(['vb-t-cat', 'vb-t-sea', 'vb-t-song']);
+    expect(bs.every((b) => b.vmark === 4 && b.members!.map((m) => m.version).join() === '4,3,2,1')).toBe(true);
+    expect(collageOf(bs[0]).length).toBe(1); expect(collageOf(bs[0])[0].id).toBe(coverOf(lib, bs[0].id));
+    expect(coverOf(lib, 'vb-t-cat')).toBe('t-cat-4');
+    expect(own().items.length).toBe(12 + 3); // 12 plain own works + 3 bundles, versions are not listed separately
+  });
+  it('opened, the members are V4..V1 with their own marks', () => {
+    const rows = shelfRows(lib, { folder: 'own-works', bundle: 'vb-t-cat' });
+    const r = rows.find((x) => x.id === 'own-works')!;
+    expect(r.items.map((i) => [i.version, i.vmark])).toEqual([[4, 4], [3, 3], [2, 2], [1, 1]]);
+  });
+  it('pin a cover; deleting the pinned cover falls back to the latest', () => {
+    let r = pinCover(lib, 'vb-t-cat', 't-cat-2'); expect(coverOf(r.lib, 'vb-t-cat')).toBe('t-cat-2');
+    expect(shelfRows(r.lib).find((x) => x.id === 'own-works')!.items.find((i) => i.id === 'vb-t-cat')!.coverId).toBe('t-cat-2');
+    r = deleteVersion(r.lib, 't-cat-2'); expect(r.ok).toBe(true); expect(coverOf(r.lib, 'vb-t-cat')).toBe('t-cat-4'); expect(versionsOf(r.lib, 'vb-t-cat').length).toBe(3);
+  });
+  it('keep only one favourite: the rest are deleted for good (works, collected, folders) and the bundle becomes the single work', () => {
+    const plan = planKeepOnly(lib, 'vb-t-cat', 't-cat-3'); expect(plan.count).toBe(3); expect(plan.bytes).toBe((220 + 260 + 280) * MB);
+    const r = keepOnly(lib, 'vb-t-cat', 't-cat-3'); expect(r.ok).toBe(true);
+    expect(r.lib.works.filter((w) => w.threadId === 't-cat').map((w) => w.id)).toEqual(['t-cat-3']);
+    expect(r.lib.collected.some((c) => c.workId === 't-cat-1')).toBe(false);
+    const o = shelfRows(r.lib).find((x) => x.id === 'own-works')!; expect(o.items.find((i) => i.id === 't-cat-3')!.kind).toBe('art'); expect(o.items.some((i) => i.id === 'vb-t-cat')).toBe(false);
+    expect(keepOnly(lib, 'vb-t-cat', 'nope').ok).toBe(false);
+  });
+  it('delete a whole bundle; a plain bundle in a user folder loses deleted members and dissolves', () => {
+    const r = deleteVersionBundle(lib, 'vb-t-sea'); expect(r.lib.works.some((w) => w.threadId === 't-sea')).toBe(false); expect(r.lib.threads!['t-sea']).toBeUndefined();
+    const l2 = mockCollection(5); const r2 = deleteVersion(l2, 'a2'); // b-sea in u-fav had a2
+    expect(shelfRows(r2.lib).find((x) => x.id === 'u-fav')!.items.find((i) => i.id === 'b-sea')!.members!.length).toBe(4);
+  });
+  it('sizes, totals and the meter: used counts only your own works; over-quota state', () => {
+    expect(sizeOf(lib, 't-cat-3')).toBe(310 * MB); expect(sizeOf(lib, 'vb-t-cat')).toBe(1070 * MB);
+    const u = usageOf(lib, 5 * GB); expect(u.over).toBe(false); expect(meterText(u)).toBe('2.3 / 5 GB');
+    const o = usageOf(lib, 2 * GB); expect(o.over).toBe(true); expect(o.ratio).toBeGreaterThan(1); expect(o.overBytes).toBe(o.usedBytes - 2 * GB);
+    expect([fmtBytes(0), fmtBytes(4_200), fmtBytes(830 * MB), fmtBytes(2.34 * GB), fmtBytes(12 * GB)]).toEqual(['0', '4 KB', '830 MB', '2.3 GB', '12 GB']);
+  });
+});
+
+import { confirmText, sizeLabel, sortBySize } from './shelfModel';
+import { planDeleteBundle, planDeleteVersion } from '@/lib/moon3d/collectionModel';
+describe('version bundle menu and confirm text', () => {
+  const lib = mockCollection(5, undefined, true);
+  const rows = shelfRows(lib); const own = rows.find((r) => r.id === 'own-works')!;
+  const vb = own.items.find((i) => i.bundleKind === 'versions')!;
+  it('actions: a versions bundle opens / keep-pick / delete-all (in a smart folder too); its members: keep only, pin cover, delete', () => {
+    expect(menuActions(lib, own, vb, false)).toEqual(['move', 'open', 'keepPick', 'deleteBundle']);
+    const m = shelfRows(lib, { folder: 'own-works', bundle: vb.id }).find((r) => r.id === 'own-works')!.items[0];
+    expect(menuActions(lib, own, m, true)).toEqual(['move', 'keepOnly', 'pinCover', 'deleteVersion']);
+  });
+  it('confirm sentences name the count and the size', () => {
+    expect(confirmText({ act: 'keepOnly', bundle: 'vb-t-cat', key: 't-cat-3', plan: planKeepOnly(lib, 'vb-t-cat', 't-cat-3') })).toBe('この版だけ のこして、ほかの 3こ（760 MB）を けします');
+    expect(confirmText({ act: 'deleteVersion', bundle: 'vb-t-cat', key: 't-cat-1', plan: planDeleteVersion(lib, 't-cat-1') })).toBe('この版（220 MB）を けします');
+    expect(confirmText({ act: 'deleteBundle', bundle: 'vb-t-song', key: 'vb-t-song', plan: planDeleteBundle(lib, 'vb-t-song') })).toBe('4この版 ぜんぶ（400 MB）を けします');
+  });
+  it('size labels and the biggest-first sort (display only)', () => {
+    expect(sizeLabel(vb)).toMatch(/MB|GB/);
+    const sorted = sortBySize(rows).find((r) => r.id === 'own-works')!.items.map((i) => i.bytes ?? 0);
+    expect(sorted).toEqual(sorted.slice().sort((a, b) => b - a));
+    expect(sorted[0]).toBe(1070 * MB);
+  });
+});
