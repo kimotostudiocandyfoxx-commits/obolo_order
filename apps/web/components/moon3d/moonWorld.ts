@@ -45,7 +45,7 @@ import { createGround, type Ground } from './ground';
 import { createSummonPad, type PadEvent, type SummonPad } from './SummonPad';
 import type { ShellData } from './shellGlb';
 import { PAD, PICK_CAM, padFocus, padCamOffset, padHeroSlot, padPickDist, RIM_DWELL, RIM_STOP_SPEED, nearPadRim, outsidePad, padColliderR, padExitSpot, padFriendSpot, padGap, dwellIdle, dwellStep, PORTRAIT_PAN, START_X, avoidPad, isPortraitView, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
-import { SKY_BOT, SKY_TOP } from '@/lib/bluena/skyLook';
+import { SKY_BOT } from '@/lib/bluena/skyLook';
 import { createBluenaFollower } from './bluenaModel';
 import { lightsWant, scrimAlpha, stepLights } from '@/lib/bluena/cinema';
 import { BLUENA_PICK_PX, PRESENT_LIFT, bluenaWins, type BluenaLook } from '@/lib/moon3d/bluena';
@@ -95,7 +95,7 @@ export type WorldOpts = {
   member: string;
   pics: string[];
   /** the seated view: folders of round thumbnails ('folders', default) or the old arc of pictures ('arc'); null source = the arc */
-  browse?: { /** ?sky=1: the layered sky backdrop (big 3D planet above, optional ground below); onPick = a swipe chose a planet, onLocked = it wanted a locked one */ sky?: { pos?: 'top' | 'bottom'; ground: boolean; onPick: (id: string) => void; onLocked: () => void; startId?: string } | null; source: CollectionSource | null; bg?: DomeBgMode; style?: DomeStyleId | null; /** the planet strip + per-planet backdrops (default on for the seated view; ?domeplanets=0 = the old single view) */ planets?: boolean; /** ?bg=2 */ bgVariant?: number; /** the planetarium type direction (seated planet space) */ pl?: TypeSet | null; tone: DomeTone; reduced: boolean; onEvent: (e: BrowseEvent) => void };
+  browse?: { /** the layered sky backdrop (the big 3D planet at the bottom); onPick = a swipe chose a planet, onLocked = it wanted a locked one */ sky?: { onPick: (id: string) => void; onLocked: () => void; startId?: string } | null; source: CollectionSource | null; bg?: DomeBgMode; style?: DomeStyleId | null; /** the planet strip + per-planet backdrops (always on in the seated view) */ planets?: boolean; /** ?bg=2 */ bgVariant?: number; /** the planetarium type direction (seated planet space) */ pl?: TypeSet | null; tone: DomeTone; reduced: boolean; onEvent: (e: BrowseEvent) => void };
   dpr: number;
   onPhase: (p: Phase) => void;
   /** the hero's run to a chat friend ended without a chat (a press / the 6 s limit): the page forgets the chat it had started */
@@ -212,7 +212,7 @@ export function createMoonWorld(o: WorldOpts) {
   // ---- dome ----
   const seats: SeatPose[] = sofa.seats;
   let domeRef: GlassDome | null = null;
-  const browser: DomeBrowser | null = o.browse?.source ? createDomeBrowser({ rowDrop: o.browse?.sky ? (w: number, h: number) => { const q = new URLSearchParams(typeof location === 'undefined' ? '' : location.search).get('rowdrop'); if (q != null && q !== '') return Number(q); const top = o.browse?.sky?.pos === 'top', wide = w >= h * 0.8; return top ? (wide ? SKY_TOP.rowDropWide : SKY_TOP.rowDrop) : wide ? SKY_BOT.rowDropWide : SKY_BOT.rowDrop; } : 0, soloLabel: !!o.browse?.sky, pl: o.browse?.pl ?? null, feather: !!o.browse?.planets && o.browse?.style == null, theme: o.browse?.style ? DOME_THEMES[o.browse.style] : o.browse?.planets ? DOME_THEMES[1] : null, decorate: (m) => bend(m, 'dome'), host: o.canvas.parentElement ?? document.body, source: o.browse.source, gaze: seats[0].gaze, eye: seats[0].eye, project: (x, y, z) => screenB(x, y, z), onEvent: (e) => { if (e.type === 'ui') domeRef?.setFolder(e.ui.focus.count, e.ui.focus.id); o.browse?.onEvent(e); }, light: o.light, reduced: o.browse.reduced }) : null;
+  const browser: DomeBrowser | null = o.browse?.source ? createDomeBrowser({ rowDrop: o.browse?.sky ? (w: number, h: number) => { const q = new URLSearchParams(typeof location === 'undefined' ? '' : location.search).get('rowdrop'); if (q != null && q !== '') return Number(q); const wide = w >= h * 0.8; return wide ? SKY_BOT.rowDropWide : SKY_BOT.rowDrop; } : 0, soloLabel: !!o.browse?.sky, pl: o.browse?.pl ?? null, feather: !!o.browse?.planets && o.browse?.style == null, theme: o.browse?.style ? DOME_THEMES[o.browse.style] : o.browse?.planets ? DOME_THEMES[1] : null, decorate: (m) => bend(m, 'dome'), host: o.canvas.parentElement ?? document.body, source: o.browse.source, gaze: seats[0].gaze, eye: seats[0].eye, project: (x, y, z) => screenB(x, y, z), onEvent: (e) => { if (e.type === 'ui') domeRef?.setFolder(e.ui.focus.count, e.ui.focus.id); o.browse?.onEvent(e); }, light: o.light, reduced: o.browse.reduced }) : null;
   const dome: GlassDome = createGlassDome({ sky: o.browse?.sky, bg: o.browse?.bg, style: o.browse?.style, planets: o.browse?.planets, variant: o.browse?.bgVariant, reduced: o.browse?.reduced, tone: o.browse?.tone, browser, decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats[0].eye, tableTop: sofa.tableTop, light: o.light });
   domeRef = dome;
   scene.add(dome.group);

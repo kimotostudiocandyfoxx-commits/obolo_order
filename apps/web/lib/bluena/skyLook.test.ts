@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SKY_PAL, hexRgb, skyDiscPx, skyEntrance, skyLayout, skyZoneHit, SKY_TOP, SKY_BOT, skyBotTop, skyIsWide } from './skyLook';
+import { SKY_PAL, hexRgb, skyDiscPx, skyEntrance, skyLayout, skyZoneHit, SKY_BOT, skyBotTop, skyIsWide } from './skyLook';
 
 describe('skyEntrance', () => {
   it('starts hidden and slightly small, ends fully shown at scale 1', () => {
@@ -18,8 +18,8 @@ describe('the planet stays a sphere', () => {
   const screens: [string, number, number][] = [['iphone 390', 390, 844], ['iphone 360', 360, 800], ['iphone 430', 430, 932], ['ipad portrait', 820, 1180], ['ipad landscape', 1180, 820]];
   for (const [name, W, H] of screens) {
     it(`${name}: width / height of the disc is ~1 at every entrance step and for the neighbours`, () => {
-      for (const pos of ['top', 'bottom'] as const) {
-      const L = skyLayout(W, H, pos);
+      {
+      const L = skyLayout(W, H);
       for (let i = 0; i <= 10; i++) {
         const e = skyEntrance(i / 10, false), r = L.R * e.scale, y = L.cy - e.rise * L.R;
         for (const off of [-1, 0, 1]) { const d = skyDiscPx(W, H, off * L.spacing, y, r); expect(d.w / d.h).toBeGreaterThan(0.93); expect(d.w / d.h).toBeLessThan(1.07); }

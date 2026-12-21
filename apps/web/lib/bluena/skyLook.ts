@@ -25,7 +25,6 @@ export function skyEntrance(p: number, reduced: boolean): { fade: number; rise: 
 }
 
 export const SKY_FOV = 36, SKY_DIST = 10;
-export type SkyPos = 'top' | 'bottom';
 /**
  * The BOTTOM layout (default; owner 2026-12-21): the planet's top edge is at `top` of the screen height from the top, so about a third of the screen is the planet; the neighbours peek in from both sides. The thumbnail rows are
  * raised a little (`rowDrop` is negative = up, in degrees) and the planet title sits just above the planet (`SKY_BOT.titleBottom`, a CSS length from the bottom). `zoneTop`: a press below this fraction of the height can swipe the planets.
@@ -36,22 +35,16 @@ export const SKY_BOT = { top: 0.66, zoneTop: 0.64, rowDrop: -3, rowDropWide: 5, 
 export const skyIsWide = (W: number, H: number) => W >= H * 0.8;
 /** the planet's top edge as a fraction of the height from the top (bottom layout) */
 export const skyBotTop = (W: number, H: number) => (skyIsWide(W, H) ? SKY_BOT.topWide : SKY_BOT.top);
-/** the TOP layout (`?skypos=top`, kept for comparison): a whole planet near the top edge; the rows are lowered by `rowDrop` degrees */
-export const SKY_TOP = { diam: 0.27, margin: 0.02, rowDrop: 12, rowDropWide: 19, zoneBottom: 0.31 } as const;
 /** the planet's radius R and centre height cy (sky units at distance SKY_DIST), the slide spacing and the viewport's half extents */
-export function skyLayout(W: number, H: number, pos: SkyPos = 'bottom') {
+export function skyLayout(W: number, H: number) {
   const tan = Math.tan((SKY_FOV * Math.PI) / 360), halfH = SKY_DIST * tan, halfW = halfH * (W / H), portrait = W / H < 0.8;
-  if (pos === 'top') {
-    const R = Math.min(SKY_TOP.diam * halfH, halfW * 0.58), cy = halfH - (SKY_TOP.margin * 2 * halfH) - R, spacing = 2 * R * (portrait ? 1.1 : 1.45);
-    return { tan, halfH, halfW, R, cy, spacing, space: spacing / (2 * halfW), portrait };
-  }
   // bottom: phones are limited by the width (82 % of it), tablets by the height; wide screens get a calmer planet with the neighbours fully visible beside it
   const R = portrait ? Math.min(halfW * 0.82, halfH * 0.42) : Math.min(halfH * 0.46, halfW * 0.3);
   const topY = halfH - skyBotTop(W, H) * 2 * halfH, spacing = portrait ? 2 * R * 0.97 : 2 * R * 1.45;
   return { tan, halfH, halfW, R, cy: topY - R, spacing, space: spacing / (2 * halfW), portrait };
 }
 /** is a press (canvas px) in the area where a horizontal swipe changes the planet: the band round the planet */
-export const skyZoneHit = (y: number, H: number, pos: SkyPos = 'bottom', W = 0): boolean => (pos === 'top' ? y >= 0 && y <= H * SKY_TOP.zoneBottom : y >= H * (W > 0 && skyIsWide(W, H) ? SKY_BOT.zoneTopWide : SKY_BOT.zoneTop) && y <= H);
+export const skyZoneHit = (y: number, H: number, W = 0): boolean => y >= H * (W > 0 && skyIsWide(W, H) ? SKY_BOT.zoneTopWide : SKY_BOT.zoneTop) && y <= H;
 /** the on-screen size (px) of a disc of radius r at world (x, y, -SKY_DIST) under the sky's own perspective (the same matrix skyBg builds): the ratio w / h must be ~1 (a sphere, not an oval) */
 export function skyDiscPx(W: number, H: number, x: number, y: number, r: number): { w: number; h: number } {
   const tan = Math.tan((SKY_FOV * Math.PI) / 360), xs: number[] = [], ys: number[] = [];

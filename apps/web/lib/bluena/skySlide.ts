@@ -17,8 +17,8 @@ export const SKY = {
   rubber: 0.28,
   /** spring (1 / s): critically damped, about 0.5 s to settle */
   stiff: 11,
-  /** the layers' slide against the planet: stars slower, ground fixed */
-  parallax: { stars: 0.22, nebula: 0.1, planet: 1, ground: 0 },
+  /** the layers' slide against the planet: stars slower */
+  parallax: { stars: 0.22, nebula: 0.1, planet: 1 },
 } as const;
 
 export const skyInit = (index: number): SkyState => ({ index, target: index, pos: index, vel: 0, drag: null });
@@ -90,12 +90,3 @@ export const skyTapSide = (x: number, w: number): -1 | 0 | 1 => { const e = Math
 
 /** is the press in the sky area (the bottom band: a swipe here changes the planet; the thumbnail rows own the rest) */
 export const inSkyZone = (y: number, h: number): boolean => y >= h * (1 - SKY.zone) && y <= h;
-
-/**
- * The seated sky is the DEFAULT seated look (owner 2026-12-21). `?sky=0` (or `?domeplanets=0`, handled by the page) brings the old planet strip view back; `?skypos=top` puts the planet at the top
- * instead of the bottom (kept for comparison); `?ground=1` adds the Moon ground at the bottom.
- */
-export function skyFlags(search: string): { sky: boolean; ground: boolean; pos: 'top' | 'bottom' } {
-  const p = new URLSearchParams(search);
-  return { sky: p.get('sky') !== '0', ground: p.get('ground') === '1', pos: p.get('skypos') === 'top' ? 'top' : 'bottom' };
-}

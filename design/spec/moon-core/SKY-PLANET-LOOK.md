@@ -72,3 +72,5 @@ The planet-jump navy/orange palette is no longer the target. The sky planets use
 ## 9. Cleanup (after R142): only the adopted look remains
 
 Removed (owner: keep what is adopted): looks 2, 3, 4 (`?skystyle=2|3|4`), the S1 variants a to e (`?skystyle=1a..1e`, `?s1=`, `SKY_VARIANTS`), and the generated-image modes (`?skysrc=img|imgbase`, `&imgr=`, `skyDiscUrl`). The shader is now the S1 watercolour with its constants inlined (grain 0.07, wash 0.07, saturation 0.92, pool 0.09, wet edge 0.2, outline weight 1) and the brown outline. The surfaces are baked files (`public/lab/moon/sky/*.webp`, made by `scripts/moonassets/bake-sky-textures.mjs`); the code painter `components/moon3d/skyTex.ts` is loaded lazily only if a baked file fails. See FLAGS.md.
+
+Also removed after R142: `?ground=1` (Moon ground), `?skypos=top` (top layout, `SKY_TOP`, the `pos` argument of `skyLayout` / `skyZoneHit`), `?sky=0` and `?domeplanets=0` (the old planet strip view: `PlanetStrip.tsx` deleted, `skyFlags` deleted). The seated space always shows the bottom sky planet.

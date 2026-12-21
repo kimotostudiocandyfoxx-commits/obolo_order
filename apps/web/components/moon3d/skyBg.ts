@@ -3,15 +3,15 @@ import type { DomeBg } from './domeBg';
 import { PLANET_SLOTS } from '@/lib/bluena/planetView';
 import { SKY, skyDown, skyGo, skyInit, skyMove, skyStep, skyTapSide, skyUp, skyVisible, type SkyState } from '@/lib/bluena/skySlide';
 import type { Painter, SkyKind } from './skyTex';
-import { SKY_DIST, SKY_FOV, skyEntrance, skyLayout, skyZoneHit, type SkyPos } from '@/lib/bluena/skyLook';
+import { SKY_DIST, SKY_FOV, skyEntrance, skyLayout, skyZoneHit } from '@/lib/bluena/skyLook';
 
 /**
  * The seated space's SKY (prototype, `?sky=1`; owner 2026-12-21): layered, drawn first behind the thumbnail rows, all in sky space with its own camera (the plaza camera plays no part):
  *   far nebula + starfield (slowest) -> a LARGE real 3D planet in the upper part (one sphere, a cloud shell on Earth, a soft atmosphere rim, slow spin, day / night shading)
- *   -> optionally the Moon ground at the bottom (`?ground=1`; fixed, the user sits on the Moon). Without it the bottom is deep space with a dark vignette.
+ *   -> the bottom is deep space with a dark vignette (no Moon ground: owner 2026-12-21).
  * A horizontal swipe in the sky area slides the planets sideways (the layers move at different speeds); lib/bluena/skySlide.ts is the pure state.
  * Owner exception: glow is allowed in this scene only (the atmosphere rim and the planet halo are soft and additive); everything else stays flat.
- * Cost: bg 1 draw (2 tris), stars 1 (Points, ~260), halo 1-2 (2 tris), sphere 1-2 (~3.7k tris each), cloud 1 (3.7k), ground 1 (2 tris) => 6-9 draws, < 15k tris, 3 textures (1024 x 512, 1536 x 768 on tablets; the limit is 2K).
+ * Cost: bg 1 draw (2 tris), stars 1 (Points, ~260), halo 1-2 (2 tris), sphere 1-2 (~3.7k tris each), cloud 1 (3.7k) => 6-9 draws, < 15k tris, 3 textures (1024 x 512, 1536 x 768 on tablets; the limit is 2K).
  */
 export type SkyBg = DomeBg & {
   setPlanet: (id: string) => void; setView: (w: number, h: number, pr?: number) => void;
@@ -35,7 +35,7 @@ const VS_SKY = 'uniform mat4 uProj; uniform vec3 uPos; uniform float uScl; varyi
 const SKY_BAKED = '/lab/moon/sky/';
 const FS_COMMON = 'uniform float uOpacity; uniform vec3 uLight;';
 
-export function createSkyBg(o: { pos?: SkyPos; reduced: boolean; light: boolean; ground: boolean; onPick: (id: string) => void; onLocked: () => void; startId?: string }): SkyBg {
+export function createSkyBg(o: { reduced: boolean; light: boolean; onPick: (id: string) => void; onLocked: () => void; startId?: string }): SkyBg {
   const group = new THREE.Group(); group.name = 'sky'; group.visible = false;
   let nowT = 0, W = 390, H = 844, PR = 1, progress = 0, spin = 0, lastT = -1, st: SkyState = skyInit(Math.max(0, PL_IDS.indexOf(o.startId ?? 'moon')));
   const proj = new THREE.Matrix4();
@@ -52,7 +52,7 @@ export function createSkyBg(o: { pos?: SkyPos; reduced: boolean; light: boolean;
     const blobs: [number, number, number, string][] = [[60, 90, 150, 'rgba(70,50,150,0.55)'], [200, 230, 170, 'rgba(30,70,130,0.45)'], [90, 360, 160, 'rgba(90,40,120,0.4)'], [210, 470, 120, 'rgba(40,40,110,0.4)']];
     for (const [x, y, rad, c] of blobs) { const gr = g.createRadialGradient(x + (r() - 0.5) * 20, y, 4, x, y, rad); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 512); } }
   const nebTex = new THREE.CanvasTexture(nebCv); nebTex.colorSpace = THREE.SRGBColorSpace; nebTex.wrapS = THREE.RepeatWrapping; nebTex.minFilter = THREE.LinearFilter; nebTex.generateMipmaps = false;
-  const bgMat = mk({ uNeb: { value: nebTex }, uShift: { value: 0 }, uDark: { value: o.ground ? 0.55 : 1.0 } }, NDC_VS,
+  const bgMat = mk({ uNeb: { value: nebTex }, uShift: { value: 0 }, uDark: { value: 1.0 } }, NDC_VS,
     'varying vec2 vUv; uniform sampler2D uNeb; uniform float uShift; uniform float uDark; ' + FS_COMMON + ' void main(){ vec2 q = vec2(vUv.x * 0.7 + uShift, 1.0 - vUv.y); vec3 neb = texture2D(uNeb, q).rgb;' +
     ' vec3 top = vec3(0.020, 0.022, 0.085), mid = vec3(0.012, 0.012, 0.050), bot = vec3(0.004, 0.004, 0.016); float y = vUv.y;' +
     ' vec3 c = mix(bot, mid, smoothstep(0.0, 0.34, y)); c = mix(c, top, smoothstep(0.45, 1.0, y)); c += neb * 0.55 * smoothstep(0.12, 0.7, y);' +
@@ -148,26 +148,15 @@ export function createSkyBg(o: { pos?: SkyPos; reduced: boolean; light: boolean;
   });
   // the halo quad's own vertex shader must not use `normal`: it is fine, PlaneGeometry has one
 
-  // 4. the Moon ground (?ground=1): a low curved horizon at the bottom, flat lavender-grey with soft craters, lit by the planet's light from above (earthlight); fixed
-  const groundMat = mk({ uAsp: { value: 0.46 }, uShift: { value: 0 }, uEarth: { value: new THREE.Color(0.35, 0.5, 0.9) } }, NDC_VS,
-    'varying vec2 vUv; uniform float uAsp; uniform float uShift; uniform vec3 uEarth; ' + FS_COMMON +
-    ' float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }' +
-    ' void main(){ vec2 p = vUv * 2.0 - 1.0; float hor = -0.70 - 0.10 * p.x * p.x; float d = p.y - hor; if (d > 0.012) discard;' +
-    ' vec2 q = vec2(p.x / uAsp * 0.5 + uShift, p.y * 1.0) * 6.0; float g = n2(q * 1.3) * 0.55 + n2(q * 3.1) * 0.3 + n2(q * 7.0) * 0.15;' +
-    ' vec2 cc = vec2(p.x * 1.6 / uAsp * 0.5 + 0.18, (p.y + 0.82) * 5.5); vec2 cell = floor(cc * 0.9), f = fract(cc * 0.9) - 0.5; float rr = 0.22 + 0.2 * h2(cell); float cd = length(f - (vec2(h2(cell + 3.0), h2(cell + 7.0)) - 0.5) * 0.4) / rr; float crater = (h2(cell + 1.0) > 0.45 ? 1.0 : 0.0) * (smoothstep(1.0, 0.7, cd) * -0.5 + smoothstep(1.25, 1.0, cd) * smoothstep(0.85, 1.0, cd) * 0.45);' +
-    ' float depth = clamp(-d / 0.3, 0.0, 1.0); vec3 base = mix(vec3(0.21, 0.20, 0.31), vec3(0.06, 0.057, 0.10), pow(depth, 0.6)); base *= 0.78 + 0.5 * g + crater * 0.35; base = mix(base, uEarth * 0.55, (1.0 - smoothstep(0.0, 0.07, -d)) * 0.4);' +
-    ' float edge = smoothstep(0.012, -0.004, d); gl_FragColor = vec4(base, edge * uOpacity);\n#include <colorspace_fragment>\n}');
-  const ground = ro(new THREE.Mesh(quadG, groundMat), 5.15); ground.visible = o.ground;
-
-  group.add(bg, stars, ...slots.flatMap((s) => [s.sph]), ground); // no halo, no cloud shell: a crisp clean edge
+  group.add(bg, stars, ...slots.flatMap((s) => [s.sph])); // no halo, no cloud shell: a crisp clean edge
   const layout = () => {
     proj.makePerspective(-TAN * (W / H) * 0.1, TAN * (W / H) * 0.1, TAN * 0.1, -TAN * 0.1, 0.1, 100);
-    return skyLayout(W, H, o.pos ?? 'bottom');
+    return skyLayout(W, H);
   };
   let lay = layout();
   const spaceW = () => W * lay.space; // the slide spacing in px: the planet follows the finger 1:1
   const place = () => {
-    lay = layout(); starMat.uniforms.uPx.value = PR; groundMat.uniforms.uAsp.value = W / H;
+    lay = layout(); starMat.uniforms.uPx.value = PR;
     const vis = skyVisible(st.pos, RELEASED.length).sort((p, q) => Math.abs(p.off) - Math.abs(q.off)).slice(0, 3);
     slots.forEach((s, n) => {
       const v = vis[n]; const on = !!v; s.halo.visible = s.sph.visible = on; s.cloud.visible = false;
@@ -187,7 +176,6 @@ export function createSkyBg(o: { pos?: SkyPos; reduced: boolean; light: boolean;
     });
     const sh = st.pos * SKY.parallax.stars * 0.5;
     starMat.uniforms.uShift.value = sh; bgMat.uniforms.uShift.value = st.pos * SKY.parallax.nebula * 0.5;
-    groundMat.uniforms.uShift.value = st.pos * SKY.parallax.ground;
   };
   const apply = () => { U.uOpacity.value = progress; };
 
@@ -205,7 +193,7 @@ export function createSkyBg(o: { pos?: SkyPos; reduced: boolean; light: boolean;
   const setPlanet = (id: string) => { const i = PL_IDS.indexOf(id); if (i < 0 || i === st.target) return; st = skyGo(st, i, RELEASED); };
   const setView = (w: number, h: number, pr?: number) => { W = Math.max(1, w); H = Math.max(1, h); if (pr) PR = pr; if (group.visible) place(); };
   const pointer: SkyBg['pointer'] = (type, x, y, t) => {
-    if (type === 'down') { if (!skyZoneHit(y, H, o.pos ?? 'bottom', W) || !group.visible) return false; tapDown = { x, y, t }; st = skyDown(st, x, t); return true; }
+    if (type === 'down') { if (!skyZoneHit(y, H, W) || !group.visible) return false; tapDown = { x, y, t }; st = skyDown(st, x, t); return true; }
     if (!st.drag) return false;
     if (type === 'move') { st = skyMove(st, x, t, spaceW(), lo, hi); return true; }
     const r = skyUp(st, spaceW(), RELEASED); st = r.state;
@@ -220,7 +208,7 @@ export function createSkyBg(o: { pos?: SkyPos; reduced: boolean; light: boolean;
   };
   return {
     group, setProgress, tick, setFolder: () => undefined, setPlanet, setView, pointer, state: () => st, ready: () => PL_IDS.every((id) => !LOOK[id] || (tex[id]?.ok && tex[id]?.clOk)),
-    dispose: () => { window.clearTimeout(paintTimer); [quadG, sphG, haloG, starG].forEach((g) => g.dispose()); [bgMat, starMat, groundMat, ...slots.flatMap((s) => [s.pm, s.cm, s.hm])].forEach((m) => m.dispose()); nebTex.dispose(); brushTex.dispose(); brushU.value.dispose(); flat.dispose(); flatC.dispose(); for (const e of Object.values(tex)) { if (e.map !== flat) e.map.dispose(); if (e.cloud && e.cloud !== flatC) e.cloud.dispose(); } },
+    dispose: () => { window.clearTimeout(paintTimer); [quadG, sphG, haloG, starG].forEach((g) => g.dispose()); [bgMat, starMat, ...slots.flatMap((s) => [s.pm, s.cm, s.hm])].forEach((m) => m.dispose()); nebTex.dispose(); brushTex.dispose(); brushU.value.dispose(); flat.dispose(); flatC.dispose(); for (const e of Object.values(tex)) { if (e.map !== flat) e.map.dispose(); if (e.cloud && e.cloud !== flatC) e.cloud.dispose(); } },
     stats: { tris: 2 + 4 + 3 * segs[0] * segs[1] * 2 + 2, draws: 6 },
   };
 }
