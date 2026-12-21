@@ -113,7 +113,7 @@ export function createSkyBg(o: { pos?: SkyPos; reduced: boolean; light: boolean;
     ' vec2 rot(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }' +
     ' float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hh(i), hh(i + vec2(1.0, 0.0)), f.x), mix(hh(i + vec2(0.0, 1.0)), hh(i + vec2(1.0, 1.0)), f.x), f.y); }' +
     ' float dots(vec2 p, float fq, float thr, float rad){ vec2 q = p * fq, c = floor(q), f = fract(q) - 0.5; float hv = hh(c); vec2 off = (vec2(hh(c + 3.1), hh(c + 7.7)) - 0.5) * 0.5; return step(thr, hv) * smoothstep(rad, rad * 0.55, length(f - off)); }' +
-    ' float h1(float x){ return fract(sin(x * 127.1) * 43758.5453); } float n1(float x){ float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h1(i), h1(i + 1.0), f); }' +
+    ' float h1(float x){ return fract(sin(x * 127.1) * 43758.5453); } float n1(float x){ float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h1(i), h1(i + 1.0), f); } float pn(float a, float k, float sd){ float t = (a / 6.2831853 + 0.5) * k; float i = floor(t), f = fract(t); f = f * f * (3.0 - 2.0 * f); return mix(h1(mod(i, k) + sd), h1(mod(i + 1.0, k) + sd), f); }' +
     ' void main(){ vec3 N = normalize(vN); float ndv = max(dot(N, normalize(vV)), 0.0); float ndl = dot(N, uLight); float lit = 0.42 + 0.7 * smoothstep(-0.3, 0.85, ndl);' +
     ' vec2 bq = N.xy * 1.9 + vec2(0.37 * N.z, 0.0); vec4 br = texture2D(uBrush, bq); vec4 br2 = texture2D(uBrush, bq * 2.7 + 0.31); vec2 flow = (br.gb - 0.5) * 0.012; float st = uStyle; vec3 col; float edgeDark = 0.0;' +
     ' vec3 base0 = texture2D(uImg, vec2(0.5 + N.x * uImgR, 0.5 - N.y * uImgR)).rgb; float direct = step(0.5, uImgMode) * (1.0 - step(1.5, uImgMode));' +
@@ -133,10 +133,10 @@ export function createSkyBg(o: { pos?: SkyPos; reduced: boolean; light: boolean;
     // the generated painting shown as is (?skysrc=img): the picture already has its own outline and shading
     ' if (direct > 0.5) { col = base0 * (0.9 + 0.2 * smoothstep(-0.3, 0.85, ndl)); }' +
     // the hand-painted brown outline: an uneven band along the silhouette (thickness varies round the disc, a few thin gaps and short double strokes), crisp, no glow
-    ' else if (uV2.z > 0.001) { float th = atan(N.y, N.x); float w0 = 0.032 * uV2.z * (0.62 + 0.75 * n1(th * 2.6 + 3.0) + 0.3 * n1(th * 9.0 + 11.0)); float gap = smoothstep(0.82, 0.9, n1(th * 4.3 + 7.0)); w0 *= 1.0 - 0.72 * gap;' +
+    ' else if (uV2.z > 0.001) { float th = atan(N.y, N.x); float w0 = 0.032 * uV2.z * (0.62 + 0.75 * pn(th, 3.0, 3.0) + 0.3 * pn(th, 9.0, 11.0)); float gap = smoothstep(0.82, 0.9, pn(th, 4.0, 7.0)); w0 *= 1.0 - 0.72 * gap;' +
     '   float nT = sqrt(2.0 * w0 - w0 * w0); float aaw = max(fwidth(ndv), 0.004); float ring = 1.0 - smoothstep(nT - aaw, nT + aaw, ndv);' +
-    '   float dbl = smoothstep(0.78, 0.86, n1(th * 3.1 + 21.0)) * step(nT * 1.45, ndv) * (1.0 - smoothstep(nT * 1.45 + aaw, nT * 1.45 + aaw * 2.0 + 0.03, ndv)) * 0.7; float ink = max(ring, dbl);' +
-    '   float dry = 0.88 + 0.12 * smoothstep(0.3, 0.7, texture2D(uBrush, vec2(th * 2.0, ndv * 2.0)).r); vec3 brown = mix(vec3(0.13, 0.065, 0.03), vec3(0.2, 0.11, 0.055), n1(th * 6.0 + 1.0)) * (0.95 + (br.r - 0.5) * 0.3);' +
+    '   float dbl = smoothstep(0.78, 0.86, pn(th, 3.0, 21.0)) * step(nT * 1.45, ndv) * (1.0 - smoothstep(nT * 1.45 + aaw, nT * 1.45 + aaw * 2.0 + 0.03, ndv)) * 0.7; float ink = max(ring, dbl);' +
+    '   float dry = 0.88 + 0.12 * smoothstep(0.3, 0.7, texture2D(uBrush, vec2(th * 0.95493, ndv * 2.0)).r); vec3 brown = mix(vec3(0.13, 0.065, 0.03), vec3(0.2, 0.11, 0.055), pn(th, 6.0, 1.0)) * (0.95 + (br.r - 0.5) * 0.3);' +
     '   col = mix(col, brown, ink * dry * uPaint); }' +
     ' float aa = clamp(ndv / max(fwidth(ndv) * 1.4, 1e-4), 0.0, 1.0);' +
     ' gl_FragColor = vec4(col, uOpacity * uFade * aa);\n#include <colorspace_fragment>\n}';

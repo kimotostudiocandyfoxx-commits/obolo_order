@@ -56,9 +56,9 @@ export type SkyPos = 'top' | 'bottom';
  * The BOTTOM layout (default; owner 2026-12-21): the planet's top edge is at `top` of the screen height from the top, so about a third of the screen is the planet; the neighbours peek in from both sides. The thumbnail rows are
  * raised a little (`rowDrop` is negative = up, in degrees) and the planet title sits just above the planet (`SKY_BOT.titleBottom`, a CSS length from the bottom). `zoneTop`: a press below this fraction of the height can swipe the planets.
  */
-export const SKY_BOT = { top: 0.66, zoneTop: 0.64, rowDrop: -3, rowDropWide: -1, titleBottom: 'calc(34% + 14px)', toastBottom: 'calc(34% + 72px)',
+export const SKY_BOT = { top: 0.66, zoneTop: 0.64, rowDrop: -3, rowDropWide: 5, titleBottom: 'calc(34% + 14px)', toastBottom: 'calc(9% + 8px)',
   /** wide screens (iPad landscape): the planet sits lower and smaller, so the big thumbnails and the title above it have room */
-  topWide: 0.76, zoneTopWide: 0.74, titleBottomWide: 'calc(24% + 12px)', toastBottomWide: 'calc(24% + 70px)' } as const;
+  topWide: 0.8, zoneTopWide: 0.78, titleBottomWide: 'calc(20% + 10px)', toastBottomWide: 'calc(9% + 8px)' } as const;
 export const skyIsWide = (W: number, H: number) => W >= H * 0.8;
 /** the planet's top edge as a fraction of the height from the top (bottom layout) */
 export const skyBotTop = (W: number, H: number) => (skyIsWide(W, H) ? SKY_BOT.topWide : SKY_BOT.top);
@@ -72,7 +72,7 @@ export function skyLayout(W: number, H: number, pos: SkyPos = 'bottom') {
     return { tan, halfH, halfW, R, cy, spacing, space: spacing / (2 * halfW), portrait };
   }
   // bottom: phones are limited by the width (82 % of it), tablets by the height; wide screens get a calmer planet with the neighbours fully visible beside it
-  const R = portrait ? Math.min(halfW * 0.82, halfH * 0.42) : Math.min(halfH * 0.42, halfW * 0.3);
+  const R = portrait ? Math.min(halfW * 0.82, halfH * 0.42) : Math.min(halfH * 0.46, halfW * 0.3);
   const topY = halfH - skyBotTop(W, H) * 2 * halfH, spacing = portrait ? 2 * R * 0.97 : 2 * R * 1.45;
   return { tan, halfH, halfW, R, cy: topY - R, spacing, space: spacing / (2 * halfW), portrait };
 }
