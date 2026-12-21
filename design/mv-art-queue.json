@@ -83739,10 +83739,26 @@
     "design/mv-art/out/mikiemv/ac/raw/p1-03-my-bust6.jpg"
    ],
    "prompt": "Edit the first reference image into a tighter bust-up close-up of the dark-haired woman in round sunglasses, same ballroom lounge. IMPORTANT STYLE: hand-painted oil/gouache animated-film painting exactly like both references: visible chunky brush strokes, canvas texture, stylized painterly faces with simplified skin planes and clean shapes, NOT photographic, NOT photoreal, no skin pores, no 3D render look. Match the painterly face rendering of the woman in the second reference (a painted illustration, softly stylized). Frame her from the chest up, face large, her whole head with hair fully inside the frame with space above. Same wavy dark hair, round black sunglasses, pearl necklace, pale floral coat over pink satin blouse, same expression, glancing down at the phone, lit by its cool glow. At the left edge only the shoulder of the man in the dark suit and the hand holding the phone are partly visible, his face out of frame. Behind her the blurred painted ballroom: red velvet sofa back, chandeliers, disco ball, coloured stage lights, guests in bokeh. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people, no text."
+  },
+  {
+   "id": "mikiemv/ac/raw/s7-24-mikiefront3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/s7-24-mikiefront2.jpg",
+    "design/mv-art/out/mikiemv/ac/raw/p1-03-my-bust6.jpg"
+   ],
+   "prompt": "Edit the first reference image (a woman seated across a cafe table, facing us, with the large gatling arm and the chrome J-hook resting on the table beside a colourful iced drink). The original frame cuts her off at the neck. Re-frame the same scene slightly wider so her WHOLE HEAD is inside the frame with space above it. Her face and hair match the woman in the second reference: wavy dark shoulder-length hair, round black sunglasses worn on her face, calm closed-mouth expression, pearl necklace, navy blazer, pink blouse. Keep everything else the same: the table, the tall iced drink, the gatling arm on the left and the hook on the right, cafe window and warm light. Hand-painted oil/gouache painterly rendering with visible brush strokes, not photographic. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/op-hw2-19-monday-bust2"
+  "mikiemv/ac/raw/s7-24-mikiefront3"
  ]
 }
