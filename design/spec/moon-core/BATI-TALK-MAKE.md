@@ -377,3 +377,5 @@ First release (P1-P4 with picture + sticker): **about 23-31 days**. Song adds 6-
 Owner answers §8 (ideally the recommended answers). P1 can then start at once: it spends nothing and touches only the lab and the mock.
 
 - **Line wrapping.** `lib/moonchat/wrap.ts` (`fixLines`, used by `splitDisplayLines`): kinsoku (no line starts with 。、！？ー or a small kana) and no orphan lines of 1-3 characters; plus `text-wrap: balance` / `line-break: strict` in the bubbles. The friend bubble cuts its lines for ITS measured text width (phone: the viewport minus 12 px margins).
+
+- **Friend chat is bubble mode by default (owner 12/21)**: the newest friend line is in one soft bubble centred above the head (no tail, body face M PLUS Rounded 1c, 700, ~20 px phone / ~23 px iPad, line height 1.35); earlier lines and yours are a small list (15.5-16.5 px) on dark plates above, the previous bubble text slides up into it (0.2 s; instant in reduced effects). `?bubble=0` = the old floating text, now on softer plates. Applies to `/lab/moon-chat` and the 3D chat (MoonChatView).

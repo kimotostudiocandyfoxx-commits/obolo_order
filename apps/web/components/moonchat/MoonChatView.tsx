@@ -167,9 +167,9 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [text, setText] = useState('');
   const layout: Layout = p.composer ?? 'arc';
   const [kb, setKb] = useState(!!p.keyboard);
-  /** ?bubble=1 (lab): the friend's current line sits in ONE big soft bubble with a tail to the head; older lines fade above (default off: the floating text) */
-  const [bubbleQ, setBubbleQ] = useState(false);
-  useEffect(() => { setBubbleQ(p.bubble ?? (typeof location !== 'undefined' && new URLSearchParams(location.search).get('bubble') === '1')); }, [p.bubble]);
+  /** DEFAULT (owner 12/21): the newest friend line sits in ONE soft bubble centred above the head (no tail, readable body face); older lines are a small list on dark plates above. `?bubble=0` = the old floating text (now on soft plates too) */
+  const [bubbleQ, setBubbleQ] = useState(true);
+  useEffect(() => { setBubbleQ(p.bubble ?? (typeof location === 'undefined' || new URLSearchParams(location.search).get('bubble') !== '0')); }, [p.bubble]);
   const [sel, setSelS] = useState<string>(() => LS('obolo.moonchat.lastSticker') ?? 'neutral');
   const setSel = (id: string) => { setSelS(id); LS('obolo.moonchat.lastSticker', id); };
   // the selection must exist in YOUR pack (the old 8-emotion ids are not in the pack of three): else the first sticker
@@ -623,10 +623,12 @@ export function MoonChatView(p: MoonChatViewProps) {
   const figTop = floorY - figH * feetFrac;
   compactRef.current = compact;
   // the big bubble (?bubble=1) has its own measure: lines are cut for ITS text width (up to the viewport minus 12 px margins on a phone)
-  const bubbleMaxW = Math.round(compact ? size.w - 24 : size.w * 0.62);
+  const bubbleMaxW = Math.round(compact ? size.w * 0.9 : size.w * 0.62);
+  /** the bubble's body text: ~20 px phone, ~23 px iPad (rounded face, weight 700, line height 1.35 via [data-body]); the older list is smaller */
+  const bubbleBase = compact ? 20 : 23;
+  const oldBase = compact ? 15.5 : 16.5;
   const bubblePad = compact ? 22 : 30;
-  const bubbleScale = compact ? 0.84 : 1;
-  cplRef.current = bubbleQ && order === 'bottom' ? Math.max(8, Math.floor(textMaxWidth(bubbleMaxW, { pad: bubblePad, p: HUG_P }) / (base * 0.9 * bubbleScale * 1.0))) : charsPerLine(T.width, base * 0.9);
+  cplRef.current = bubbleQ && order === 'bottom' ? Math.max(8, Math.floor(textMaxWidth(bubbleMaxW, { pad: bubblePad, p: HUG_P }) / (bubbleBase * 1.0))) : charsPerLine(T.width, base * 0.9);
   calmRef.current = calm;
   const myBase = compact ? 20 : 26;
   const from = p.enterFrom;
@@ -672,7 +674,8 @@ export function MoonChatView(p: MoonChatViewProps) {
     return () => ro.disconnect();
   }, [order, loaded]);
   const jump = () => { const el = listEl.current; if (el) el.scrollTo({ top: newestScrollTop(el, order), behavior: calm ? 'auto' : 'smooth' }); setUnseen(0); };
-  const edge = order === 'top' ? 'linear-gradient(#000 calc(100% - 56px), transparent)' : 'linear-gradient(transparent, #000 56px)';
+  const edgeH = bubbleOn ? 18 : 56; // a short soft top edge when the list is small (bubble mode)
+  const edge = order === 'top' ? `linear-gradient(#000 calc(100% - ${edgeH}px), transparent)` : `linear-gradient(transparent, #000 ${edgeH}px)`;
 
   return (
     <div ref={box} onPointerDownCapture={(e) => { downPt.current = { x: e.clientX, y: e.clientY }; }} onPointerUpCapture={(e) => { const d = downPt.current; downPt.current = null; movedRef.current = !!d && isScrollMove(d, { x: e.clientX, y: e.clientY }); if (motionOn && !movedRef.current) setSkipN((n) => n + 1); if (!movedRef.current) pvM.current?.skip(); }} data-moonchat data-motion={motionOn ? 1 : 0} data-phase={phase} data-friend={friendId} data-mood={cur?.plan.mood ?? 'none'} data-net={netDown ? 'down' : 'up'} style={{ position: 'absolute', inset: 0, bottom: kbInset, overflow: 'hidden', fontFamily: FONT, color: CREAM, background: 'transparent' }}>
@@ -683,13 +686,14 @@ export function MoonChatView(p: MoonChatViewProps) {
       {netDown && <div data-offline role="status" style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', background: '#1d1633ee', border: `2px solid ${CREAM}66`, borderRadius: 999, padding: '4px 14px', fontSize: 13, zIndex: 8 }}>つながっていません</div>}
 
       {/* the big bubble sits BEHIND the figure (so its tail seems to come from the head) */}
+      <style>{`[data-body] [data-typeline]{font-family:'M PLUS Rounded 1c','Zen Maru Gothic',system-ui,sans-serif!important;line-height:1.35!important;letter-spacing:.03em!important}[data-body] [data-mc-char]{font-weight:700!important;-webkit-text-stroke:.1em #1d1633!important}@keyframes mc-slideup{0%{opacity:0;transform:translateY(26px)}100%{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){[data-body]{animation:none!important}}`}</style>
       {lastThem >= 0 && (() => {
         const e = shown[lastThem];
         return (
-          <div data-bubble-host style={{ position: 'absolute', left: compact ? 12 : Math.max(12, T.left - 10), top: Math.max(T.top + 64 + 8, T.top + T.height - bubbleH), width: bubbleMaxW, height: bubbleH, display: 'flex', alignItems: 'flex-end' }}>
+          <div data-bubble-host style={{ position: 'absolute', left: Math.round((size.w - bubbleMaxW) / 2), top: Math.max(T.top + 64 + 8, T.top + T.height - bubbleH), width: bubbleMaxW, height: bubbleH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 26, boxSizing: 'border-box' }}>
             {/* no tail (owner 12/21): a soft hand-painted shape near the head; sized from the measured text, clear padding all round, grows upward from its base */}
-            <BigBubble kind="blob" fill="#26306b" seed={9} hug={{ pad: bubblePad, maxW: bubbleMaxW, maxH: Math.max(120, T.top + T.height - 14), minW: 140, minH: 84 }} style={{ flex: 'none' }}>
-              {e.chunks.map((c) => <div key={c.key} style={{ textWrap: 'balance', lineBreak: 'strict' }}><TypeLine plan={c.plan} base={(c.plan.text.length > 22 ? base * 0.9 : base) * bubbleScale} calm={calm} atOnce={calm} rv={rvProp} instant={e.instant || c.instant} tone="them" /></div>)}
+            <BigBubble kind="blob" fill="#26306b" seed={9} innerStyle={undefined} hug={{ pad: bubblePad, maxW: bubbleMaxW, maxH: Math.max(120, T.top + T.height - 40), minW: 140, minH: 84 }} style={{ flex: 'none' }}>
+              {e.chunks.map((c) => <div key={c.key} data-body style={{ textWrap: 'balance', lineBreak: 'strict' }}><TypeLine plan={c.plan} base={c.plan.text.length > 22 ? bubbleBase * 0.96 : bubbleBase} calm={calm} atOnce={calm} rv={rvProp} instant={e.instant || c.instant} tone="them" /></div>)}
             </BigBubble>
           </div>
         );
@@ -702,7 +706,7 @@ export function MoonChatView(p: MoonChatViewProps) {
       </div>
 
       {/* ONE vertical chronological timeline in the upper part of the screen (the dark sky): oldest at the top, newest at the bottom (auto-scrolls; scroll up for the past); your lines right, the friend's left; no bubbles; the top edge fades */}
-      <div data-timeline data-order={order} ref={listEl} onScroll={onList} onClick={() => { if (movedRef.current) { movedRef.current = false; return; } skipReveal(); }} style={{ position: 'absolute', left: T.left, top: T.top, width: T.width, height: Math.max(bubbleH ? 64 : 0, T.height - (bubbleH ? bubbleH + 8 : 0)), overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : '56px 4px 6px', display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: hidden || cut ? 0 : 1, transition: 'opacity 300ms', zIndex: 3, overscrollBehavior: 'contain', touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' }}>
+      <div data-timeline data-order={order} ref={listEl} onScroll={onList} onClick={() => { if (movedRef.current) { movedRef.current = false; return; } skipReveal(); }} style={{ position: 'absolute', left: T.left, top: T.top, width: T.width, height: Math.max(bubbleH ? 84 : 0, T.height - (bubbleH ? bubbleH + 8 : 0)), overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : `${edgeH}px 4px 6px`, display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: hidden || cut ? 0 : 1, transition: 'opacity 300ms', zIndex: 3, overscrollBehavior: 'contain', touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' }}>
         <div ref={contentEl} data-timeline-content style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', justifyContent: order === 'bottom' ? 'flex-end' : 'flex-start' }}>
         {order === 'top' && talking && liveText && <TimelineRow live side="me" compact={compact} base={myBase}><TypeLine plan={renderPlan({ text: liveText, speaker: { id: ME } })} base={myBase} calm instant tone="me" /></TimelineRow>}
         {order === 'top' && talking && !liveText && <div data-live style={{ fontSize: 18, padding: '6px 0', textAlign: 'right', WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</div>}
@@ -712,13 +716,14 @@ export function MoonChatView(p: MoonChatViewProps) {
           const mineE = e.side === 'me';
           const b = mineE ? myBase : base;
           const old = lastThem >= 0 && !mineE && ix < lastThem;
+          const listed = bubbleOn; // bubble mode: the list is small text on dark plates; legacy mode: the old floating text on a softer scrim
           return (
-            <div key={e.key} style={old ? { opacity: 0.5 } : undefined}>
+            <div key={e.key} style={listed && !calm && (old || mineE) ? { animation: 'mc-slideup .2s ease-out both' } : undefined}>
             <TimelineRow side={e.side} compact={compact} base={b} status={e.status} dataKey={e.key}>
               {e.status === 'failed' && <button data-retry onClick={() => retry(e)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flex: 'none', background: 'none', border: 'none', cursor: 'pointer', color: CREAM, fontFamily: FONT, padding: 0, minHeight: 44 }}><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#e8573d" stroke={NIGHT} strokeWidth="2" /><path d="M13 6 L13 15" stroke="#fff" strokeWidth="3" strokeLinecap="round" /><circle cx="13" cy="19.5" r="1.8" fill="#fff" /></svg><span style={{ fontSize: 13, WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>もういちど</span></button>}
               {e.kind === 'cards' && e.cards ? <WorkCardView items={e.cards} side={mineE ? 'me' : 'them'} base={compact ? 15 : 18} onOpen={cardPv.open} /> : e.kind === 'image' && e.src ? <FloatPic src={e.src} h={compact ? 100 : 140} tilt={mineE ? 1.5 : -1.5} /> : (
-                <div style={{ minWidth: 0, opacity: e.status === 'sending' ? 0.7 : 1 }}>
-                  {e.chunks.map((c) => <div key={c.key}><TypeLine plan={c.plan} base={(c.plan.text.length > 22 && !mineE ? base * 0.9 : b)} calm={calm || mineE} atOnce={calm} rv={rvProp} instant={e.instant || c.instant || (lastThem >= 0 && !mineE && shown.indexOf(e) < lastThem)} tone={mineE ? 'me' : 'them'} /></div>)}
+                <div data-body={listed ? '' : undefined} style={{ minWidth: 0, opacity: e.status === 'sending' ? 0.7 : 1, background: listed ? 'rgba(24,19,56,.8)' : 'rgba(24,19,56,.5)', borderRadius: listed ? 16 : 14, padding: listed ? (compact ? '5px 12px' : '7px 16px') : (compact ? '2px 10px' : '3px 14px'), boxSizing: 'border-box', maxWidth: '100%' }}>
+                  {e.chunks.map((c) => <div key={c.key}><TypeLine plan={c.plan} base={listed ? oldBase : (c.plan.text.length > 22 && !mineE ? base * 0.9 : b)} calm={calm || mineE} atOnce={calm} rv={rvProp} instant={e.instant || c.instant || (lastThem >= 0 && !mineE && shown.indexOf(e) < lastThem)} tone={mineE ? 'me' : 'them'} /></div>)}
                 </div>
               )}
               {e.undo && <button data-undo onClick={() => void retract(e)} style={{ flex: 'none', minHeight: 44, padding: '0 14px', borderRadius: 999, border: `2px solid ${CREAM}`, background: '#1d1633ee', color: CREAM, fontFamily: FONT, fontSize: 14, cursor: 'pointer' }}>なおす</button>}
