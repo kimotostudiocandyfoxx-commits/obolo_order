@@ -184,8 +184,8 @@ export function MoonChatView(p: MoonChatViewProps) {
   /** DEFAULT (owner 12/21): the newest friend line sits in ONE soft bubble centred above the head (no tail, readable body face); older lines are a small list on dark plates above. `?bubble=0` = the old floating text (now on soft plates too) */
   const [duoCam, setDuoCam] = useState<'scale' | 'dolly' | 'hybrid'>('hybrid'); // ?duocam=scale|dolly: enlarge the speaker, or move the camera toward them
   useEffect(() => { setDuoCam(parseDuoCam(p.duoCam ?? (typeof location !== 'undefined' ? new URLSearchParams(location.search).get('duocam') : null))); }, [p.duoCam]);
-  const [duoOverlap, setDuoOverlap] = useState(false); // ?duooverlap=1: the feet reach a little into the sticker tray (the composer stays on top: every button stays tappable)
-  useEffect(() => { setDuoOverlap(typeof location !== 'undefined' && new URLSearchParams(location.search).get('duooverlap') === '1'); }, []);
+  const [duoOverlap, setDuoOverlap] = useState(true); // default on (owner); ?duooverlap=0 restores the old framing: the feet reach a little into the sticker tray (the composer stays on top: every button stays tappable)
+  useEffect(() => { setDuoOverlap(typeof location !== 'undefined' && new URLSearchParams(location.search).get('duooverlap') !== '0'); }, []);
   const [duoQ, setDuoQ] = useState(true); // the two-shot is the default; ?chatlayout=solo keeps the friend alone
   useEffect(() => { setDuoQ(parseChatLayout(p.chatLayout ?? (typeof location !== 'undefined' ? new URLSearchParams(location.search).get('chatlayout') : null)) === 'duo'); }, [p.chatLayout]);
   const duoRef = useRef(false);

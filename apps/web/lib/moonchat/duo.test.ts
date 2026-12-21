@@ -52,10 +52,16 @@ describe('transforms', () => {
 
 describe('default and bubble anchor', () => {
   it('duo is the default, solo only when asked', () => { expect(parseChatLayout(null)).toBe('duo'); expect(parseChatLayout('')).toBe('duo'); expect(parseChatLayout('solo')).toBe('solo'); expect(parseChatLayout('duo')).toBe('duo'); });
-  it('the bubble sits above the idle heads, and higher (still above the head) while someone speaks', () => {
-    expect(bubbleBottomY(PHONE, 'none')).toBe(PHONE.floorY - PHONE.figH - 14);
-    expect(bubbleBottomY(PHONE, 'friend')).toBeLessThan(bubbleBottomY(PHONE, 'none'));
-    expect(bubbleBottomY(PHONE, 'friend')).toBeLessThanOrEqual(PHONE.bubbleBottom);
+  it('the bubble stays at ONE fixed y for every focus and camera, above the tallest head', () => {
+    for (const g of [PHONE, PAD]) {
+      const y = bubbleBottomY(g, 'none');
+      for (const f of ['friend', 'me', 'none'] as const) expect(bubbleBottomY(g, f)).toBe(y);
+      for (const cam of ['scale', 'dolly', 'hybrid'] as const) for (const f of ['friend', 'me'] as const) {
+        const p = duoPoses(g, f, cam);
+        const head = g.floorY - g.figH * Math.max(p.friend.s, p.me.s) * p.cam.c;
+        expect(y).toBeLessThanOrEqual(head - 4);
+      }
+    }
   });
 });
 
@@ -96,8 +102,8 @@ describe('hybrid camera and overlap', () => {
   it('scale and dolly keep their old behaviour through duoPoses', () => {
     expect(duoPoses(PHONE, 'friend', 'scale').friend.s).toBe(1.35); expect(duoPoses(PHONE, 'friend', 'dolly').cam.c).toBe(1.35);
   });
-  it('overlap lowers the floor line by about 0.8 of the tray height and never moves it up', () => {
+  it('overlap lowers the floor line by about 0.7 of the tray height and never moves it up', () => {
     const a = duoLayout({ w: 390, h: 844, bottomUi: 230 }), b = duoLayout({ w: 390, h: 844, bottomUi: 230, overlap: overlapFor(106) });
-    expect(b.floorY - a.floorY).toBe(85); expect(overlapFor(0)).toBe(0);
+    expect(b.floorY - a.floorY).toBe(74); expect(overlapFor(0)).toBe(0);
   });
 });

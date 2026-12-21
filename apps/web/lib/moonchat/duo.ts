@@ -26,12 +26,13 @@ export function duoLayout(o: { w: number; h: number; bottomUi: number; /** px th
   // idle size: phone: each figure about 46 % of the width; wider screens: limited by the height
   const bubbleMaxH = phone ? 190 : 200;
   // the enlarged speaker's head must still leave room for the bubble above it (and a little list): cap the idle height by what the floor line allows
-  const roomH = Math.max(120, (floorY - bubbleMaxH - 26) / FOCUS.speaker);
+  const peak = Math.max(FOCUS.speaker, HYBRID.speaker * HYBRID.push, DOLLY.push); // the tallest a head ever gets on screen (x idle height)
+  const roomH = Math.max(120, (floorY - bubbleMaxH - 26) / peak);
   const figW0 = phone ? 0.46 * w : Math.min(0.2 * w, (0.34 * h) * ART_RATIO);
   const figW = Math.min(figW0, roomH * ART_RATIO);
   const figH = figW / ART_RATIO;
   const slot: Record<Who, number> = phone ? { friend: 0.27 * w, me: 0.73 * w } : { friend: 0.3 * w, me: 0.7 * w };
-  const bubbleBottom = floorY - figH * FOCUS.speaker - 14; // above the tallest (focused) head: never over a face
+  const bubbleBottom = floorY - figH * peak - 12; // ONE fixed place above the tallest head any camera mode reaches: the bubble never moves vertically (owner: it was hard to read) and never covers a face
   const listTop = 8;
   const listH = Math.max(0, bubbleBottom - bubbleMaxH - 8 - listTop);
   return { w, h, phone, floorY, figH, figW, slot, bubbleBottom, bubbleMaxW: Math.round(phone ? w * 0.9 : w * 0.62), bubbleMaxH, listTop, listH };
@@ -63,8 +64,8 @@ export function handoverTransform(g: DuoGeo, from: { cx: number; bottom: number;
 /** the composition: the two-shot is the default (owner 12/21); `?chatlayout=solo` keeps the friend alone */
 export type ChatLayout = 'solo' | 'duo';
 export const parseChatLayout = (v: string | null | undefined): ChatLayout => (v === 'solo' ? 'solo' : 'duo');
-/** the bubble's bottom edge (y): just above the speaker's head (neutral: above the idle heads; focus: above the enlarged head), so it never covers a face */
-export const bubbleBottomY = (g: DuoGeo, focus: DuoFocus): number => g.floorY - g.figH * (focus === 'none' ? 1 : FOCUS.speaker) - 14;
+/** the bubble's bottom edge (y): FIXED (independent of who speaks, the scale and the camera push), above the tallest head any mode reaches */
+export const bubbleBottomY = (g: DuoGeo, _focus?: DuoFocus): number => g.bubbleBottom;
 
 /**
  * Speaker-focus VARIANT 'dolly' (`?duocam=dolly`): the figures keep their idle size; the CAMERA moves: the two-shot is scaled (push-in x1.35) and panned about the floor
@@ -74,7 +75,7 @@ export type DuoCam = 'scale' | 'dolly' | 'hybrid';
 /** default: hybrid (owner 12/21: the listener stays fully on screen, the speaker grows AND the camera pushes in) */
 export const parseDuoCam = (v: string | null | undefined): DuoCam => (v === 'dolly' ? 'dolly' : v === 'scale' ? 'scale' : 'hybrid');
 /** how far the feet reach into the sticker tray: about 0.8 of its height (then they stand at the height of the keyboard-open framing) */
-export const overlapFor = (arcH: number): number => Math.round(arcH * 0.8);
+export const overlapFor = (arcH: number): number => Math.round(arcH * 0.7);
 export const DOLLY = { push: FOCUS.speaker, speakerAt: 0.38, ms: 520 } as const;
 /** the camera for a focus: scale about (w/2, floorY) and a pan, so the speaker's slot lands at `speakerAt` of the width (a little toward the listener's side of the middle) */
 export function dollyCam(g: DuoGeo, focus: DuoFocus): { c: number; dx: number } {
