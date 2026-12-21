@@ -1,0 +1,29 @@
+{
+ "yen": 39.12,
+ "costs": [
+  {
+   "pic": "A_limb_aurora",
+   "yen": 9.78,
+   "size": "1536x1024",
+   "bytes": 157496
+  },
+  {
+   "pic": "B_moon_earth_rise",
+   "yen": 9.78,
+   "size": "1536x1024",
+   "bytes": 216268
+  },
+  {
+   "pic": "C_moon_horizon_dusk",
+   "yen": 9.78,
+   "size": "1536x1024",
+   "bytes": 226882
+  },
+  {
+   "pic": "D_earth_ringed_nebula",
+   "yen": 9.77,
+   "size": "1536x1024",
+   "bytes": 195804
+  }
+ ]
+}
