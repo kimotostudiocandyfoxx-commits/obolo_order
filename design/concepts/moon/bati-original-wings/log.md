@@ -1,0 +1,5 @@
+- 2026-12-21T02:00 w1_small_butterfly: ok ¥9.08 (total ¥9.1)
+- 2026-12-21T02:00 w2_large_butterfly: ok ¥9.08 (total ¥18.2)
+- 2026-12-21T02:01 w3_round_fairy: ok ¥9.08 (total ¥27.2)
+- 2026-12-21T02:01 w4_swirl_motif: ok ¥9.09 (total ¥36.3)
+- 2026-12-21T02:01 run done: ¥36.3

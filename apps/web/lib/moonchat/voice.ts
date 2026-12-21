@@ -4,7 +4,11 @@
  * Pure parts (profile, cleanup, queue) are tested with a mocked speechSynthesis; the browser parts are thin. Spec: design/spec/moon-core/VOICE-READING.md
  */
 
-export type VoiceProfile = { voicePref: number; pitch: number; rate: number };
+export type VoiceProfile = { voicePref: number; pitch: number; rate: number; /** prefer a female-sounding Japanese voice */ female?: boolean };
+/** Bati's own voice (owner 12/21: a high, cute character voice; free on-device speech; pitch 2 is the maximum the browser allows) */
+export const BATI_VOICE_ID = 'bati';
+export const BATI_PROFILE: VoiceProfile = { voicePref: 0, pitch: 1.9, rate: 1.1, female: true };
+export const BATI_SAMPLE = 'バティだよ、きょうは なにを つくろうか';
 export type VoiceOverride = Partial<VoiceProfile> & { voiceURI?: string };
 export type VoiceOverrides = Record<string, VoiceOverride>;
 
@@ -22,6 +26,7 @@ export function hashId(id: string): number {
 
 /** the friend's default voice: always the same for the same id; pitch 1.3-2.0, rate 0.9-1.3 */
 export function profileFor(id: string): VoiceProfile {
+  if (id === BATI_VOICE_ID) return { ...BATI_PROFILE };
   const h = hashId(id);
   const a = (h % 1000) / 999;
   const b = (Math.imul(h ^ 0x9e3779b9, 2654435761) >>> 0) % 1000 / 999;
@@ -32,7 +37,7 @@ export function profileFor(id: string): VoiceProfile {
 export function resolveProfile(id: string, o?: VoiceOverrides): VoiceProfile & { voiceURI?: string } {
   const base = profileFor(id); const x = o?.[id];
   if (!x) return base;
-  return { voicePref: Math.max(0, Math.floor(num(x.voicePref, base.voicePref))), pitch: clamp(num(x.pitch, base.pitch), PITCH_MIN, PITCH_MAX), rate: clamp(num(x.rate, base.rate), RATE_MIN, RATE_MAX), voiceURI: x.voiceURI };
+  return { female: base.female, voicePref: Math.max(0, Math.floor(num(x.voicePref, base.voicePref))), pitch: clamp(num(x.pitch, base.pitch), PITCH_MIN, PITCH_MAX), rate: clamp(num(x.rate, base.rate), RATE_MIN, RATE_MAX), voiceURI: x.voiceURI };
 }
 
 const EMOJI = /[\p{Extended_Pictographic}\p{Emoji_Presentation}\u200d\ufe0f\u20e3]/gu;
@@ -56,9 +61,11 @@ export function japaneseVoices<T extends VoiceLike>(all: readonly T[]): T[] {
   return all.filter(isJa).sort((a, b) => Number(/^ja[-_]JP$/i.test(b.lang)) - Number(/^ja[-_]JP$/i.test(a.lang)));
 }
 /** the voice for a friend: the owner's pick if still there, else the deterministic preference among Japanese voices; null = none (the browser default is used) */
-export function pickVoice<T extends VoiceLike>(all: readonly T[], p: { voicePref: number; voiceURI?: string }): T | null {
+const FEMALE_NAME = /kyoko|o-?ren|nanami|haruka|mizuki|ayumi|sayaka|ichiro-?no|female|google\s*日本語|女/i;
+export function pickVoice<T extends VoiceLike>(all: readonly T[], p: { voicePref: number; voiceURI?: string; female?: boolean }): T | null {
   if (p.voiceURI) { const m = all.find((v) => v.voiceURI === p.voiceURI); if (m) return m; }
-  const ja = japaneseVoices(all);
+  let ja = japaneseVoices(all);
+  if (p.female) ja = [...ja.filter((v) => FEMALE_NAME.test(v.name) && !/ichiro/i.test(v.name)), ...ja.filter((v) => !FEMALE_NAME.test(v.name) || /ichiro/i.test(v.name))];
   return ja.length ? ja[p.voicePref % ja.length] : null;
 }
 
@@ -107,7 +114,7 @@ export function createVoiceQueue(synth: SynthLike, Utt: UtteranceCtor, o: { enab
     setOverrides(x) { overrides = x; },
     setEnabled(on) { enabled = on; if (!on) { count = 0; try { synth.cancel(); } catch { /* ignore */ } } },
     voices() { try { return synth.getVoices(); } catch { return []; } },
-    test(id, text = 'こんにちは。きょうは、おつきさまがきれいだね。') { try { synth.cancel(); speakNow(text, id); } catch { /* ignore */ } },
+    test(id, text = id === BATI_VOICE_ID ? BATI_SAMPLE : 'こんにちは。きょうは、おつきさまがきれいだね。') { try { synth.cancel(); speakNow(text, id); } catch { /* ignore */ } },
     get count() { return count; },
   };
 }

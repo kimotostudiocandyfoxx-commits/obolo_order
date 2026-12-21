@@ -25,6 +25,10 @@ import { UnreadMark } from '@/components/moonmark/UnreadMark';
 import { useArtBox } from './opaque';
 import { OwnPreview } from './OwnPreview';
 import { PreviewMachine, planPreview, type PreviewPlan } from '@/lib/moonchat/preview';
+import { useKeyboardInset } from '@/lib/moonchat/keyboard';
+import { readWorkCard, workCardMeta, type CardItem } from '@/lib/moonchat/workCard';
+import { BluenaSheet } from './BluenaSheet';
+import { CardPreview, WorkCardView, useCardPreview } from './WorkCardView';
 
 /**
  * The Moon's 1-1 expressive chat (lab). An OVERLAY on the plaza: transparent, no bubbles, no plate, no mood backdrop.
@@ -106,7 +110,7 @@ export type MoonChatViewProps = {
 
 type Chunk = { key: string; plan: RenderPlan; instant?: boolean };
 /** one message in the timeline: the friend's text comes as chunks at the voice pace; a picture has none */
-type Entry = { key: string; side: 'them' | 'me'; kind: 'text' | 'image'; chunks: Chunk[]; src?: string; instant?: boolean; status?: 'sending' | 'sent' | 'failed'; text?: string; slot?: string; marks?: Mark[]; msgId?: string; undo?: boolean };
+type Entry = { key: string; side: 'them' | 'me'; kind: 'text' | 'image' | 'cards'; cards?: CardItem[]; chunks: Chunk[]; src?: string; instant?: boolean; status?: 'sending' | 'sent' | 'failed'; text?: string; slot?: string; marks?: Mark[]; msgId?: string; undo?: boolean };
 type Notice = { text: string; keys: boolean };
 const LS = (k: string, v?: string): string | null => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
 export const UNDO_MS = 3000;
@@ -261,6 +265,12 @@ export function MoonChatView(p: MoonChatViewProps) {
   }, [friendId]);
   const play = useCallback((m: ChatMessage, done: () => void) => {
     const src = imgOf(m);
+    const wc = m.kind === 'work' ? readWorkCard(m.meta) : null;
+    if (wc) {
+      setEntries((c) => [...c, { key: `${m.id}.w`, side: 'them' as const, kind: 'cards' as const, cards: wc.items, chunks: [] }].slice(-80));
+      later(done, 900);
+      return;
+    }
     if (m.kind === 'image' && src) {
       setEntries((c) => [...c, { key: `${m.id}.i`, side: 'them' as const, kind: 'image' as const, chunks: [], src }].slice(-80));
       later(done, 1850);
@@ -368,7 +378,9 @@ export function MoonChatView(p: MoonChatViewProps) {
             // what was said before you opened the chat is already on the timeline (no reveal)
             const src = imgOf(m);
             if (m.deleted) return;
-            if (m.kind === 'image' && src) hist.push({ key: `${m.id}.h`, side: m.senderId === ME ? 'me' : 'them', kind: 'image', chunks: [], src, instant: true });
+            const wch = m.kind === 'work' ? readWorkCard(m.meta) : null;
+            if (wch) hist.push({ key: `${m.id}.h`, side: m.senderId === ME ? 'me' : 'them', kind: 'cards', cards: wch.items, chunks: [], instant: true });
+            else if (m.kind === 'image' && src) hist.push({ key: `${m.id}.h`, side: m.senderId === ME ? 'me' : 'them', kind: 'image', chunks: [], src, instant: true });
             else if (m.text) hist.push({ key: `${m.id}.h`, side: m.senderId === ME ? 'me' : 'them', kind: 'text', chunks: [{ key: `${m.id}.h0`, plan: renderPlan({ text: m.text, speaker: { id: m.senderId ?? '' }, meta: m.meta }) }], instant: true });
           } else { seen.current.add(m.id); inbox.current.push(m); }
         });
@@ -471,6 +483,20 @@ export function MoonChatView(p: MoonChatViewProps) {
     } catch {
       setEntries((c) => c.map((l) => (l.key === key ? { ...l, status: 'failed' as const } : l)));
     }
+  };
+  /** the Bluena picker (owner 12/21): items from your shelf go into the chat as a work card (by reference; no mana) */
+  const [sheet, setSheet] = useState(false);
+  const cardPv = useCardPreview();
+  const kbInset = useKeyboardInset();
+  const sendCards = async (items: CardItem[]) => {
+    setSheet(false);
+    const wc = workCardMeta(items);
+    if (!wc || !threadId) return;
+    const key = `${Date.now()}.card`;
+    setEntries((c) => [...c, { key, side: 'me' as const, kind: 'cards' as const, cards: items, chunks: [], status: 'sent' as const, instant: true }]);
+    try { const r = await api.send(threadId, { kind: 'work', workId: wc.workId, meta: wc.meta }); seen.current.add(r.message.id); lastSeq.current = r.message.seq; setMsgs((c) => (c.some((m) => m.id === r.message.id) ? c : [...c, r.message])); } catch { /* shown here anyway; the lab mock may not take work messages */ }
+    const rt = window.setTimeout(() => { void world.friendApi(friendId).send(threadId, { kind: 'text', text: 'わあ、すてき！', meta: metaOf(renderPlan({ text: 'わあ、すてき！', speaker: { id: friendId } })) }); }, 1000);
+    timers.current.push(rt);
   };
   /** pull a just-sent line back: the message is deleted, the words return to the keyboard to edit */
   const retract = async (l: Entry) => {
@@ -635,7 +661,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const edge = order === 'top' ? 'linear-gradient(#000 calc(100% - 56px), transparent)' : 'linear-gradient(transparent, #000 56px)';
 
   return (
-    <div ref={box} onPointerDownCapture={(e) => { downPt.current = { x: e.clientX, y: e.clientY }; }} onPointerUpCapture={(e) => { const d = downPt.current; downPt.current = null; movedRef.current = !!d && isScrollMove(d, { x: e.clientX, y: e.clientY }); if (motionOn && !movedRef.current) setSkipN((n) => n + 1); if (!movedRef.current) pvM.current?.skip(); }} data-moonchat data-motion={motionOn ? 1 : 0} data-phase={phase} data-friend={friendId} data-mood={cur?.plan.mood ?? 'none'} data-net={netDown ? 'down' : 'up'} style={{ position: 'absolute', inset: 0, overflow: 'hidden', fontFamily: FONT, color: CREAM, background: 'transparent' }}>
+    <div ref={box} onPointerDownCapture={(e) => { downPt.current = { x: e.clientX, y: e.clientY }; }} onPointerUpCapture={(e) => { const d = downPt.current; downPt.current = null; movedRef.current = !!d && isScrollMove(d, { x: e.clientX, y: e.clientY }); if (motionOn && !movedRef.current) setSkipN((n) => n + 1); if (!movedRef.current) pvM.current?.skip(); }} data-moonchat data-motion={motionOn ? 1 : 0} data-phase={phase} data-friend={friendId} data-mood={cur?.plan.mood ?? 'none'} data-net={netDown ? 'down' : 'up'} style={{ position: 'absolute', inset: 0, bottom: kbInset, overflow: 'hidden', fontFamily: FONT, color: CREAM, background: 'transparent' }}>
       <style>{TYPE_CSS}</style>
       <div aria-hidden data-tint style={{ position: 'absolute', inset: 0, background: cur?.plan.colour ?? 'transparent', opacity: cur && cur.plan.mood !== 'calm' && !calm ? 0.07 : 0, transition: 'opacity 900ms ease, background 900ms ease' }} />
       {p.onClose && <button aria-label="もどる" onClick={p.onClose} style={{ position: 'absolute', left: 12, top: 12, width: 44, height: 44, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', zIndex: 5 }}><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
@@ -661,7 +687,7 @@ export function MoonChatView(p: MoonChatViewProps) {
           return (
             <TimelineRow key={e.key} side={e.side} compact={compact} base={b} status={e.status} dataKey={e.key}>
               {e.status === 'failed' && <button data-retry onClick={() => retry(e)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flex: 'none', background: 'none', border: 'none', cursor: 'pointer', color: CREAM, fontFamily: FONT, padding: 0, minHeight: 44 }}><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#e8573d" stroke={NIGHT} strokeWidth="2" /><path d="M13 6 L13 15" stroke="#fff" strokeWidth="3" strokeLinecap="round" /><circle cx="13" cy="19.5" r="1.8" fill="#fff" /></svg><span style={{ fontSize: 13, WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>もういちど</span></button>}
-              {e.kind === 'image' && e.src ? <FloatPic src={e.src} h={compact ? 100 : 140} tilt={mineE ? 1.5 : -1.5} /> : (
+              {e.kind === 'cards' && e.cards ? <WorkCardView items={e.cards} side={mineE ? 'me' : 'them'} base={compact ? 15 : 18} onOpen={cardPv.open} /> : e.kind === 'image' && e.src ? <FloatPic src={e.src} h={compact ? 100 : 140} tilt={mineE ? 1.5 : -1.5} /> : (
                 <div style={{ minWidth: 0, opacity: e.status === 'sending' ? 0.7 : 1 }}>
                   {e.chunks.map((c) => <div key={c.key}><TypeLine plan={c.plan} base={(c.plan.text.length > 22 && !mineE ? base * 0.9 : b)} calm={calm || mineE} atOnce={calm} instant={e.instant || c.instant} tone={mineE ? 'me' : 'them'} /></div>)}
                 </div>
@@ -727,6 +753,7 @@ export function MoonChatView(p: MoonChatViewProps) {
         hint={hint}
         calm={calm}
         onPicToggle={() => setTray((v) => !v)}
+        onBluena={() => setSheet(true)}
       >
         {[...text].length > MAX_TEXT * 0.9 && <span data-count style={{ position: 'absolute', right: 80, bottom: bottomUi + 4, fontSize: 11, opacity: 0.8 }}>{MAX_TEXT - [...text].length}</span>}
       </Composer>
@@ -750,6 +777,8 @@ export function MoonChatView(p: MoonChatViewProps) {
           ))}
         </div>
       )}
+      <BluenaSheet open={sheet} w={size.w} onSend={(it) => void sendCards(it)} onClose={() => setSheet(false)} />
+      <CardPreview item={cardPv.it} onClose={cardPv.close} />
       {p.voiceLab && voiceSheet && <VoiceSheet ids={FRIEND_IDS} names={NAMES} queue={vq.current} tune={tune} onTune={setTune} onClose={() => setVoiceSheet(false)} initial={friendId} />}
     </div>
   );
