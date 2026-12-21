@@ -51,11 +51,26 @@ const root = d.getRoot(); const mesh = root.listMeshes()[0]; const prim = mesh.l
 const P = prim.getAttribute('POSITION'), N = prim.getAttribute('NORMAL'), U = prim.getAttribute('TEXCOORD_0'), idx = prim.getIndices().getArray();
 const pos = [], nor = [], uv = []; const a = [0, 0, 0], n = [0, 0, 0], u = [0, 0];
 for (let i = 0; i < P.getCount(); i++) { P.getElement(i, a); N.getElement(i, n); U.getElement(i, u); pos.push([-a[2], a[1], a[0]]); nor.push([-n[2], n[1], n[0]]); uv.push([u[0], u[1]]); } // Tripo's face looks +x: x' = -z, z' = x puts it on +z
+const WING_X = 0.31;
 const groups = { body: [], L: [], R: [] };
 for (let t = 0; t < idx.length; t += 3) {
   const v = [idx[t], idx[t + 1], idx[t + 2]].map((i) => pos[i]);
   const cx = (v[0][0] + v[1][0] + v[2][0]) / 3, cz = (v[0][2] + v[1][2] + v[2][2]) / 3;
-  groups[Math.abs(cx) > 0.31 && cz < 0.08 ? (cx > 0 ? 'L' : 'R') : 'body'].push(idx[t], idx[t + 1], idx[t + 2]);
+  const e1 = v[1].map((c, i) => c - v[0][i]), e2 = v[2].map((c, i) => c - v[0][i]);
+  const nrm = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; const nl = Math.hypot(...nrm) || 1;
+  // a wing plate faces front / back (normal along z); the body's own side patches near the same x face sideways, so they stay with the body
+  const plate = Math.abs(nrm[2] / nl) > 0.5 || Math.abs(cx) > 0.40;
+  groups[Math.abs(cx) > WING_X && cz < 0.08 && plate ? (cx > 0 ? 'L' : 'R') : 'body'].push(idx[t], idx[t + 1], idx[t + 2]);
+}
+// the cut also catches patches of the body's own side: keep only the biggest connected piece of each wing group as the wing, give the rest back to the body
+for (const k of ['L', 'R']) {
+  const g = groups[k], par = new Map(); const pk = (i) => pos[i].map((c) => Math.round(c * 2000)).join(','); const f = (a) => { let r = a; while (par.has(r)) r = par.get(r); while (par.has(a) && par.get(a) !== r) { const n = par.get(a); par.set(a, r); a = n; } return r; };
+  for (let i = 0; i < g.length; i += 3) for (const j of [1, 2]) { const a = f(pk(g[i])), b = f(pk(g[i + j])); if (a !== b) par.set(a, b); }
+  const comp = new Map(); for (let i = 0; i < g.length; i += 3) { const r = f(pk(g[i])); (comp.get(r) ?? comp.set(r, []).get(r)).push(i); }
+  const big = [...comp.entries()].sort((a, b) => b[1].length - a[1].length)[0][0];
+  console.error(k, "pieces", [...comp.values()].map((v) => v.length).sort((a, b) => b - a).slice(0, 8).join(","));
+  const keep = []; for (const [r, list] of comp) for (const i of list) (r === big ? keep : groups.body).push(g[i], g[i + 1], g[i + 2]);
+  groups[k] = keep;
 }
 const bodyV = [...new Set(groups.body)].map((i) => pos[i]);
 const bx = [Math.min(...bodyV.map((p) => p[0])), Math.max(...bodyV.map((p) => p[0]))], bz = [Math.min(...bodyV.map((p) => p[2])), Math.max(...bodyV.map((p) => p[2]))], y0 = Math.min(...pos.map((p) => p[1]));

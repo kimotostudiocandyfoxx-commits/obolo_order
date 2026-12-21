@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BATI_GLB, BATI_GLB_MAX_BYTES, BATI_GLB_MAX_TRIS, FLAP_AMP_IDLE, FLAP_AMP_MOVE, FLAP_HZ_MOVE, FLAP_REST, flapAngle, flapParams, moveAmount } from './batiGlb';
+import { BATI_GLB, BATI_GLB_MAX_BYTES, BATI_GLB_MAX_TRIS, FLAP_AMP_IDLE, FLAP_AMP_MOVE, FLAP_HZ_MOVE, FLAP_REST, flapAngle, flapParams, moveAmount, batiOffsetScale, parseBatiSize, BATI_SIZE_DEFAULT } from './batiGlb';
 
 const file = join(process.cwd(), 'public', BATI_GLB.replace(/^\//, ''));
 const buf = readFileSync(file);
 const jsonLen = buf.readUInt32LE(12);
-const gltf = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8')) as { nodes: { name?: string; mesh?: number }[]; meshes: { primitives: { indices: number }[] }[]; accessors: { count: number }[]; images?: unknown[]; textures?: unknown[] };
+const gltf = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8')) as { nodes: { name?: string; mesh?: number }[]; meshes: { primitives: { indices: number; material?: number }[] }[]; materials: { name?: string; doubleSided?: boolean; pbrMetallicRoughness?: { baseColorTexture?: { index: number } } }[]; accessors: { count: number }[]; images?: unknown[]; textures?: unknown[] };
 
 describe('moon Bati GLB (asset budget)', () => {
   it('is a binary glTF within the size budget', () => {
@@ -22,8 +22,23 @@ describe('moon Bati GLB (asset budget)', () => {
     const names = gltf.nodes.map((n) => n.name);
     for (const n of ['body', 'wingL', 'wingR']) expect(names).toContain(n);
     for (const n of ['body', 'wingL', 'wingR']) expect(gltf.nodes.find((x) => x.name === n)?.mesh).toBeTypeOf('number');
-    expect(gltf.textures?.length).toBe(1); // one shared painted texture
+    expect(gltf.textures?.length).toBe(3); // the body atlas and one own texture per wing
   });
+  it('each wing has its own texture and material (front = back look), the body its atlas, all double sided', () => {
+    const matOf = (name: string) => gltf.materials[gltf.meshes[gltf.nodes.find((x) => x.name === name)!.mesh!].primitives[0].material!];
+    const tex = ['body', 'wingL', 'wingR'].map((n) => matOf(n).pbrMetallicRoughness?.baseColorTexture?.index);
+    expect(new Set(tex).size).toBe(3);
+    for (const n of ['body', 'wingL', 'wingR']) expect(matOf(n).doubleSided).toBe(true);
+  });
+});
+
+describe('Bati size', () => {
+  it('defaults to half size and clamps ?batisize', () => {
+    expect(BATI_SIZE_DEFAULT).toBe(0.5);
+    expect(parseBatiSize(null)).toBe(0.5); expect(parseBatiSize('')).toBe(0.5); expect(parseBatiSize('x')).toBe(0.5);
+    expect(parseBatiSize('0.33')).toBeCloseTo(0.33, 6); expect(parseBatiSize('1')).toBe(1); expect(parseBatiSize('0.01')).toBe(0.2); expect(parseBatiSize('9')).toBe(1.5);
+  });
+  it('the follow offset shrinks less than the body', () => { expect(batiOffsetScale(1)).toBe(1); expect(batiOffsetScale(0.5)).toBe(0.75); expect(batiOffsetScale(0.33)).toBeGreaterThan(0.33); });
 });
 
 describe('wing flap maths', () => {

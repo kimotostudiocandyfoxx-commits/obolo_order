@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CAM, DEG, BUDGET, type SeatPose } from '@/lib/moon3d/params';
 import { friendColour, type Picked } from '@/lib/moon3d/orbits';
+import { batiOffsetScale } from '@/lib/moon3d/batiGlb';
 import { AHEAD, CAM_J, FIG, JUP_BEND, FOLLOW_RATE, FR_IN, FR_OUT, FULL_HEADS, HERO_H, HOVER_Y, NOTICE, NOTICE_OUT, RISE_RATE, SPEED, TAP, U, aspectFov, MOON_SPEED_MULT, BATI_CAP } from '@/lib/moon3d/feel';
 import { placeFriend } from '@/lib/moon3d/placement';
 import { dashTo, stepMeadow, type Friend, type MeadowInput, type MeadowState, type Solid } from '@/lib/meadow/world';
@@ -13,7 +14,7 @@ import { HIDE_S, circlesOfSolids, detourOffset, hideSchedule, pickChatCamera, ty
 import type { Target } from '@/lib/moon3d/tapLogic';
 import { planPath, stepToward, type P2 } from '@/lib/moon3d/walk';
 import { DOME, WALK_R } from '@/lib/moon3d/params';
-import { BATI_H, batiFormFromQuery, createBati, createPlayerAvatar, type Avatar } from './avatar';
+import { BATI_H, batiFormFromQuery, batiSizeFromQuery, createBati, createPlayerAvatar, type Avatar } from './avatar';
 import { createMoonBodyHero, createMoonHero, type MoonBodyHero } from './heroRender';
 import { createLift } from './lift';
 import { TRAIL_RUN_S, TRAIL_WALK_S, createMoonFx } from './jupFx';
@@ -233,7 +234,8 @@ export function createMoonWorld(o: WorldOpts) {
   let moveMode: 'walk' | 'float' = heroKind === 'moon' ? 'float' : o.move;
   /** the Moon hero is the friends' figure (0.7 avatar heights): Bati and the follow offsets keep their proportion to the player */
   /** Bati is at most BATI_CAP of the player's height: its model is BATI_H (0.85) of an avatar height at scale 1 */
-  const BK = BATI_CAP / BATI_H;
+  const BATI_SIZE = batiSizeFromQuery(), BOFF = batiOffsetScale(BATI_SIZE);
+  const BK = (BATI_CAP * BATI_SIZE) / BATI_H;
   let HK = SC.HERO_H_U;
   void (async () => {
     if (heroKind === 'moon') {
@@ -764,8 +766,8 @@ export function createMoonWorld(o: WorldOpts) {
     {
       const lying = ms.phase !== 'plaza';
       // lying on the sofa: the Moon Bati flies to the front of the sofa and presents the Bluena (held up, bigger, at about the projector line)
-      const tx = lying ? (batiPresent ? sofa.tableTop.x : 1.5) : P.x + (Math.cos(P.yaw) * 1.05 - Math.sin(P.yaw) * 1.0) * HK;
-      const tz = lying ? (batiPresent ? sofa.tableTop.z + 0.9 : 1.6) : P.z + (-Math.sin(P.yaw) * 1.05 - Math.cos(P.yaw) * 1.0) * HK;
+      const tx = lying ? (batiPresent ? sofa.tableTop.x : 1.5) : P.x + (Math.cos(P.yaw) * 1.05 - Math.sin(P.yaw) * 1.0) * HK * BOFF;
+      const tz = lying ? (batiPresent ? sofa.tableTop.z + 0.9 : 1.6) : P.z + (-Math.sin(P.yaw) * 1.05 - Math.cos(P.yaw) * 1.0) * HK * BOFF;
       const k = 1 - Math.exp(-3.2 * dt);
       const px = B.x, pz = B.z;
       B.x += (tx - B.x) * k; B.z += (tz - B.z) * k;
@@ -776,7 +778,7 @@ export function createMoonWorld(o: WorldOpts) {
       else wantYaw = Math.atan2(cam.position.x - B.x, cam.position.z - B.z);
       B.yaw = lerpAngle(B.yaw, wantYaw, 1 - Math.exp(-6 * dt));
       batiPres += Math.sign((lying ? 1 : 0) - batiPres) * Math.min(Math.abs((lying ? 1 : 0) - batiPres), dt / 1.2);
-      bati.position.set(B.x, 0.12 + Math.sin(worldT * 2.1) * 0.05 + bendY(B.x, B.z) + (batiPresent ? batiPres * 0.35 : 0), B.z);
+      bati.position.set(B.x, (0.12 + Math.sin(worldT * 2.1) * 0.05) * BATI_SIZE + bendY(B.x, B.z) + (batiPresent ? batiPres * 0.35 * BATI_SIZE : 0), B.z);
       bati.rotation.y = B.yaw;
       if (batiSway && dt > 0) { const vx = mvx / dt, vz = mvz / dt, ax = (vx - batiVx) / dt, az = (vz - batiVz) / dt; batiVx = vx; batiVz = vz; const c = Math.cos(B.yaw), sn = Math.sin(B.yaw); batiSway(Math.max(-1, Math.min(1, (ax * c - az * sn) * 0.02)), Math.max(-1, Math.min(1, (ax * sn + az * c) * 0.02))); }
       batiPresent?.(batiPres);
@@ -784,7 +786,7 @@ export function createMoonWorld(o: WorldOpts) {
       batiTick(dt);
       const hb = smooth(0, 1, hideK.get('bati') ?? 0);
       bati.scale.setScalar(Math.max(0.001, 1 - hb)); bati.visible = hb < 0.999;
-      if (hb < 0.999) shadow(B.x, B.z, 0.55 * (1 - hb));
+      if (hb < 0.999) shadow(B.x, B.z, 0.55 * BATI_SIZE * (1 - hb));
       if (bluObj) {
         // the new Bluena follows Bati (behind / beside, smooth lag; her TRAVEL direction, not where she faces, so it does not swing round when she turns to the camera); while the hero lies on the sofa it hovers at the table, the projector's source
         if (mvx * mvx + mvz * mvz > 1e-6) travelYaw = Math.atan2(mvx, mvz);
