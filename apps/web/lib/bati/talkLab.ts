@@ -105,8 +105,10 @@ export type TalkStep =
   | { at: number; kind: 'price'; mana: number; what: string }
   | { at: number; kind: 'ok' }
   | { at: number; kind: 'result'; title: string };
+/** Bati's first line when the chat opens (owner 12/21: exactly this, the ♪ is his; the voice path drops ♪ in cleanForSpeech) */
+export const OPENING_LINE = 'やっほ♪なにしたい？';
 export const SCRIPT: readonly TalkStep[] = [
-  { at: 0.3, kind: 'bati', text: 'やあ！ なにを つくろうか？' },
+  { at: 0.3, kind: 'bati', text: OPENING_LINE },
   { at: 2.0, kind: 'me', text: 'ねこの えを つくって' },
   { at: 2.35, kind: 'bati', text: 'いいね。つきあかりの ねこを かくよ。' },
   { at: 4.0, kind: 'price', mana: 20, what: 'ねこの え' },

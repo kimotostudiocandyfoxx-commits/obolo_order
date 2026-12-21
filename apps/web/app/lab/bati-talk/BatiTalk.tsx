@@ -29,7 +29,7 @@ import { BluenaSheet } from '@/components/moonchat/BluenaSheet';
 import { CardPreview, Round, WorkCardView, cardTitle, useCardPreview } from '@/components/moonchat/WorkCardView';
 import type { CardItem } from '@/lib/moonchat/workCard';
 import {
-  BATI_LOOK, CARD_REPLY, LAYOUTS, LAYOUT_JA, SCRIPT, TOP_H, blobPath, cannedReply, cloudPath, composerHeight, spokenText, figureHeight, keyboardReserve, parseLayout, tailPath, textBase, fitGeometry, insideBase, INSIDE_LINE_HEIGHT, INSIDE_FONT, INSIDE_LETTER_SPACING, parseFit,
+  BATI_LOOK, CARD_REPLY, OPENING_LINE, LAYOUTS, LAYOUT_JA, SCRIPT, TOP_H, blobPath, cannedReply, cloudPath, composerHeight, spokenText, figureHeight, keyboardReserve, parseLayout, tailPath, textBase, fitGeometry, insideBase, INSIDE_LINE_HEIGHT, INSIDE_FONT, INSIDE_LETTER_SPACING, parseFit,
   type TalkLayout,
 } from '@/lib/bati/talkLab';
 
@@ -55,7 +55,7 @@ const SAMPLE_CARDS: CardItem[] = [
   { id: 'a5', title: 'ひなた', kind: 'art', imageUrl: '/art/cover-dawn.jpg' },
 ];
 const FINISHED: Item[] = [
-  { id: 1, kind: 'bati', text: 'やあ！ なにを つくろうか？', instant: true },
+  { id: 1, kind: 'bati', text: OPENING_LINE, instant: true },
   { id: 2, kind: 'me', text: 'ねこの えを つくって', instant: true },
   { id: 3, kind: 'bati', text: 'いいね。つきあかりの ねこを かくよ。', instant: true },
   { id: 4, kind: 'price', mana: 20, what: 'ねこの え', state: 'ok', instant: true },
@@ -260,7 +260,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   const onTune = (t: VoiceOverrides) => { setTune(t); saveTune(t); vq.current?.setOverrides(t); };
 
   // ---- the conversation
-  const [items, setItems] = useState<Item[]>(() => (autoplay ? [] : overlay ? [{ id: 1, kind: 'bati', text: 'やあ！ なにを つくろうか？' }] : show === 'sent' ? [...FINISHED, { id: 7, kind: 'cards', cards: SAMPLE_CARDS, instant: true }, { id: 8, kind: 'bati', text: CARD_REPLY, instant: true }] : FINISHED));
+  const [items, setItems] = useState<Item[]>(() => (autoplay ? [] : overlay ? [{ id: 1, kind: 'bati', text: OPENING_LINE }] : show === 'sent' ? [...FINISHED, { id: 7, kind: 'cards', cards: SAMPLE_CARDS, instant: true }, { id: 8, kind: 'bati', text: CARD_REPLY, instant: true }] : FINISHED));
   const [speaking, setSpeaking] = useState(false);
   const [run, setRun] = useState(0);
   const nextId = useRef(100);
