@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { META_MAX_BYTES, autoSlot, cleanMarks, metaOf, readMeta, renderPlan, slotAt } from './adapter';
+import { META_MAX_BYTES, cleanMarks, metaOf, readMeta, renderPlan, slotAt } from './adapter';
 
 const P = (text: string, meta?: unknown) => renderPlan({ text, speaker: { id: 'e01' }, meta });
 
@@ -58,10 +58,6 @@ describe('meta', () => {
 });
 
 describe('sticker choice in meta', () => {
-  it('auto = the mood rules, neutral when unsure', () => {
-    expect(autoSlot('やったー！')).toBe('happy');
-    expect(autoSlot('おつかれさま')).toBe('neutral');
-  });
   it("the sender's pick wins and is what the receiver shows (an id: built-in or pack)", () => {
     const m = metaOf(P('やったー！'), 'sad');
     expect(m.slot).toBe('sad');
