@@ -1,3 +1,5 @@
 - 2026-12-21T04:36 [DRY] dry run: wrote shell-dry.glb through the save path, no call made
 - 2026-12-21T04:45 [DRY] dry run: built the multiview request (3 images): {"pbr":false,"textureAlignment":"original_image","faceLimit":2000}
 - 2026-12-21T04:45 [DRY] dry run: wrote shell-dry.glb through the save path, no call made
+- 2026-12-21T04:47 [DRY] dry run: built the multiview request (3 images): {"pbr":false,"textureAlignment":"original_image","faceLimit":2000}
+- 2026-12-21T04:47 [DRY] dry run: wrote shell-dry.glb through the save path, no call made
