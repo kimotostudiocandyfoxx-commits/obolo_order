@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DOLLY, camTransform, dollyCam, dollyListenerX, parseDuoCam, FOCUS, IDLE, bubbleBottomY, parseChatLayout, bubbleCx, duoLayout, figurePose, focusStart, focusTick, handoverTransform, holdMs, poseTransform } from './duo';
+import { duoPoses, screenBox, overlapFor, HYBRID, DOLLY, camTransform, dollyCam, dollyListenerX, parseDuoCam, FOCUS, IDLE, bubbleBottomY, parseChatLayout, bubbleCx, duoLayout, figurePose, focusStart, focusTick, handoverTransform, holdMs, poseTransform } from './duo';
 
 const PHONE = duoLayout({ w: 390, h: 844, bottomUi: 130 });
 const PAD = duoLayout({ w: 1180, h: 820, bottomUi: 130 });
@@ -52,15 +52,21 @@ describe('transforms', () => {
 
 describe('default and bubble anchor', () => {
   it('duo is the default, solo only when asked', () => { expect(parseChatLayout(null)).toBe('duo'); expect(parseChatLayout('')).toBe('duo'); expect(parseChatLayout('solo')).toBe('solo'); expect(parseChatLayout('duo')).toBe('duo'); });
-  it('the bubble sits above the idle heads, and higher (still above the head) while someone speaks', () => {
-    expect(bubbleBottomY(PHONE, 'none')).toBe(PHONE.floorY - PHONE.figH - 14);
-    expect(bubbleBottomY(PHONE, 'friend')).toBeLessThan(bubbleBottomY(PHONE, 'none'));
-    expect(bubbleBottomY(PHONE, 'friend')).toBeLessThanOrEqual(PHONE.bubbleBottom);
+  it('the bubble stays at ONE fixed y for every focus and camera, above the tallest head', () => {
+    for (const g of [PHONE, PAD]) {
+      const y = bubbleBottomY(g, 'none');
+      for (const f of ['friend', 'me', 'none'] as const) expect(bubbleBottomY(g, f)).toBe(y);
+      for (const cam of ['scale', 'dolly', 'hybrid'] as const) for (const f of ['friend', 'me'] as const) {
+        const p = duoPoses(g, f, cam);
+        const head = g.floorY - g.figH * Math.max(p.friend.s, p.me.s) * p.cam.c;
+        expect(y).toBeLessThanOrEqual(head - 4);
+      }
+    }
   });
 });
 
 describe('dolly camera variant', () => {
-  it('scale is the default; dolly only when asked', () => { expect(parseDuoCam(null)).toBe('scale'); expect(parseDuoCam('dolly')).toBe('dolly'); });
+  it('hybrid is the default; scale and dolly only when asked', () => { expect(parseDuoCam(null)).toBe('hybrid'); expect(parseDuoCam('dolly')).toBe('dolly'); expect(parseDuoCam('scale')).toBe('scale'); });
   it('neutral = no camera move', () => { expect(dollyCam(PHONE, 'none')).toEqual({ c: 1, dx: 0 }); expect(camTransform(PHONE, 'none')).toBe('translateX(0.0px) scale(1)'); });
   it('the speaker comes to the middle (a little toward the listener side), pushed in x1.35', () => {
     for (const f of ['friend', 'me'] as const) {
@@ -75,4 +81,29 @@ describe('dolly camera variant', () => {
     expect(dollyListenerX(PHONE, 'me')).toBeLessThan(PHONE.w * 0.2); expect(dollyListenerX(PHONE, 'me')).toBeGreaterThanOrEqual(-PHONE.w * 0.02);
   });
   it('swinging from friend to me moves the pan smoothly through a single transform (no size jump)', () => { expect(dollyCam(PHONE, 'friend').c).toBe(dollyCam(PHONE, 'me').c); });
+});
+
+describe('hybrid camera and overlap', () => {
+  it('parses hybrid', () => { expect(parseDuoCam('hybrid')).toBe('hybrid'); });
+  it('push-in x1.2, speaker x1.2, listener x0.9', () => {
+    const p = duoPoses(PHONE, 'friend', 'hybrid');
+    expect(p.cam.c).toBe(1.2); expect(p.friend.s).toBe(1.2); expect(p.me.s).toBe(0.9);
+  });
+  it('BOTH figures stay fully inside the screen in every focus, on every screen', () => {
+    for (const g of [PHONE, PAD, duoLayout({ w: 360, h: 640, bottomUi: 120 }), duoLayout({ w: 430, h: 932, bottomUi: 130 })]) for (const f of ['none', 'friend', 'me'] as const) {
+      const p = duoPoses(g, f, 'hybrid');
+      for (const who of ['friend', 'me'] as const) { const b = screenBox(g, who, p); expect(b.cx - b.half).toBeGreaterThanOrEqual(HYBRID.margin - 1e-6); expect(b.cx + b.half).toBeLessThanOrEqual(g.w - HYBRID.margin + 1e-6); }
+    }
+  });
+  it('the speaker is nearer the middle than the listener', () => {
+    const p = duoPoses(PHONE, 'friend', 'hybrid');
+    expect(Math.abs(screenBox(PHONE, 'friend', p).cx - 195)).toBeLessThan(Math.abs(screenBox(PHONE, 'me', p).cx - 195));
+  });
+  it('scale and dolly keep their old behaviour through duoPoses', () => {
+    expect(duoPoses(PHONE, 'friend', 'scale').friend.s).toBe(1.35); expect(duoPoses(PHONE, 'friend', 'dolly').cam.c).toBe(1.35);
+  });
+  it('overlap lowers the floor line by about 0.7 of the tray height and never moves it up', () => {
+    const a = duoLayout({ w: 390, h: 844, bottomUi: 230 }), b = duoLayout({ w: 390, h: 844, bottomUi: 230, overlap: overlapFor(106) });
+    expect(b.floorY - a.floorY).toBe(74); expect(overlapFor(0)).toBe(0);
+  });
 });

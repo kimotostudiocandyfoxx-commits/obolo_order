@@ -28,12 +28,13 @@ const MIN_HIT = 56;
 export type Layout = 'arc' | 'split';
 
 export type Metrics = { bottom: number; mic: number; center: number; arcH: number; step: number };
-export function composerMetrics(layout: Layout, w: number, h: number, kb: boolean, noStickers: boolean, segments = false): Metrics {
+/** `compact` (the two-shot friend chat on a phone): a smaller sticker tray: the centre sticker 72 px (was 108), the arc 106 px high (was 148), the mic 88 px */
+export function composerMetrics(layout: Layout, w: number, h: number, kb: boolean, noStickers: boolean, segments = false, compact = false): Metrics {
   const small = h < 640;
-  const mic = small ? 80 : 96;
-  const center = small ? 88 : 108;
-  const arcH = center + 40;
-  const step = w < 360 ? 62 : w < 760 ? 72 : 96;
+  const mic = small ? 80 : compact ? 88 : 96;
+  const center = compact ? 72 : small ? 88 : 108;
+  const arcH = center + (compact ? 2 : 40); // compact: the tray is just as tall as the centre sticker, which rests right over the mic
+  const step = compact ? 64 : w < 360 ? 62 : w < 760 ? 72 : 96;
   const strip = noStickers ? 0 : 58;
   const bottom = kb ? 64 + strip + (segments ? 38 : 0) + 10 : layout === 'arc' ? 14 + mic + 8 + (noStickers ? 0 : arcH) : 14 + mic + 8 + strip;
   return { bottom, mic, center, arcH, step };
@@ -164,6 +165,8 @@ export type ComposerProps = {
   onPicToggle: () => void;
   /** the round Bluena button just LEFT of the mic (owner 12/21; same place in the friend chat and the Bati chat); opens the Bluena picker */
   onBluena?: () => void;
+  /** a smaller sticker tray (see composerMetrics) */
+  compactTray?: boolean;
   /** ring the keyboard button (the mic cannot be used: the keyboard is the alternative) */
   kbHighlight?: boolean;
   /** a counter: each change plays one tiny pulse on the Bluena button (a new version arrived) */
@@ -176,7 +179,7 @@ export type ComposerProps = {
 };
 
 export function Composer(p: ComposerProps) {
-  const m = composerMetrics(p.layout, p.w, p.h, p.kb, !!p.noStickers, p.segments.length > 0);
+  const m = composerMetrics(p.layout, p.w, p.h, p.kb, !!p.noStickers, p.segments.length > 0, !!p.compactTray);
   const slots = useMemo(() => orderedSlots(p.pack), [p.pack]);
   const list: StickerSlot[] = useMemo(() => (slots.length ? slots : SLOT_NAMES.map((e, i) => ({ id: e, order: i, name: SLOT_JA[e], emotion: e, still: { kind: 'still' as const, url: '' } }))), [slots]);
   const selIdx = Math.max(0, list.findIndex((s) => s.id === p.sel));
@@ -288,7 +291,7 @@ export function Composer(p: ComposerProps) {
   const geo = (o: number) => {
     const a = Math.abs(o);
     const size = a <= 1 ? m.center + (MIN_HIT + 6 - m.center) * a : Math.max(46, MIN_HIT + 6 - (a - 1) * 8);
-    return { x: o * m.step * (a > 1 ? 1 : 1) + Math.sign(o) * Math.min(a, 1) * (m.center - 64) * 0.5, y: a * a * 14 + (a <= 1 ? (m.center - size) * 0.55 : 0), size, op: a > 3.2 ? 0 : a > 2.6 ? 0.4 : 1 };
+    return { x: o * m.step * (a > 1 ? 1 : 1) + Math.sign(o) * Math.min(a, 1) * (m.center - 64) * 0.5, y: a * a * (m.arcH - m.center < 10 ? 6 : 14) + (a <= 1 ? (m.center - size) * 0.55 : 0), size, op: a > 3.2 ? 0 : a > 2.6 ? 0.4 : 1 };
   };
   const vis: { i: number; o: number }[] = [];
   for (let i = Math.max(0, Math.floor(pos - 3.3)); i <= Math.min(list.length - 1, Math.ceil(pos + 3.3)); i++) vis.push({ i, o: i - pos });
@@ -410,8 +413,7 @@ export function Composer(p: ComposerProps) {
           </>
         )}
       </div>
-      {p.hint && !p.kb && !p.talking && !p.attach?.tray.items.length && <div data-hint style={{ position: 'absolute', left: 0, right: 0, bottom: m.bottom + 6, textAlign: 'center', fontSize: 14, pointerEvents: 'none' }}><span style={{ background: '#1d1633dd', border: `2px solid ${CREAM}55`, borderRadius: 999, padding: '4px 14px' }}>{micStyle === 'tap' ? 'マイクを タップで はなす' : micStyle === 'hold' ? 'ながおしで はなす' : 'マイクを タップ か ながおしで はなす'}</span></div>}
-      {p.attach && <input ref={fileIn} data-phone-input type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { void p.attach?.files(e.target.files); e.target.value = ''; }} />}
+            {p.attach && <input ref={fileIn} data-phone-input type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { void p.attach?.files(e.target.files); e.target.value = ''; }} />}
       {p.attach && !p.talking && <AttachTrayView a={p.attach} bottom={p.kb ? m.bottom + 6 : m.bottom + 8} />}
       {p.children}
     </div>

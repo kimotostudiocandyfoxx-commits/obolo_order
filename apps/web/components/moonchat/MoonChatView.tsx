@@ -32,7 +32,7 @@ import { useAttach } from './AttachTray';
 import { revokeItem } from '@/lib/moonchat/attachBrowser';
 import { toCards, type AttachItem } from '@/lib/moonchat/attach';
 import { BigBubble } from './BigBubble';
-import { FOCUS, DOLLY, IDLE, camTransform, parseDuoCam, bubbleBottomY, parseChatLayout, bubbleCx, duoLayout, focusStart, handoverTransform, holdMs, poseTransform, type FocusState } from '@/lib/moonchat/duo';
+import { FOCUS, DOLLY, IDLE, camCss, duoPoses, overlapFor, poseCss, parseDuoCam, bubbleBottomY, parseChatLayout, bubbleCx, duoLayout, focusStart, handoverTransform, holdMs, poseTransform, type FocusState } from '@/lib/moonchat/duo';
 import { BrushPlate } from './BrushPlate';
 import { shelfHash } from '@/lib/bluena/shelfStyle';
 import { HUG_P, textMaxWidth } from '@/lib/moonchat/bubble';
@@ -73,7 +73,7 @@ export type MoonChatViewProps = {
   /** the composition (prototype): 'solo' = the friend alone (default); 'duo' = a two-shot with a speaker-focus camera (also ?chatlayout=duo) */
   chatLayout?: 'solo' | 'duo';
   /** two-shot speaker focus: 'scale' enlarges the speaker, 'dolly' moves the camera toward them (also ?duocam=) */
-  duoCam?: 'scale' | 'dolly';
+  duoCam?: 'scale' | 'dolly' | 'hybrid';
   /** open the keyboard composer at the start */
   keyboard?: boolean;
   /** lab: 'fake' (a scripted recogniser, text in micScript), 'denied', 'unsupported'; omit = the browser's own */
@@ -182,8 +182,10 @@ export function MoonChatView(p: MoonChatViewProps) {
   const layout: Layout = p.composer ?? 'arc';
   const [kb, setKb] = useState(!!p.keyboard);
   /** DEFAULT (owner 12/21): the newest friend line sits in ONE soft bubble centred above the head (no tail, readable body face); older lines are a small list on dark plates above. `?bubble=0` = the old floating text (now on soft plates too) */
-  const [duoCam, setDuoCam] = useState<'scale' | 'dolly'>('scale'); // ?duocam=scale|dolly: enlarge the speaker, or move the camera toward them
+  const [duoCam, setDuoCam] = useState<'scale' | 'dolly' | 'hybrid'>('hybrid'); // ?duocam=scale|dolly: enlarge the speaker, or move the camera toward them
   useEffect(() => { setDuoCam(parseDuoCam(p.duoCam ?? (typeof location !== 'undefined' ? new URLSearchParams(location.search).get('duocam') : null))); }, [p.duoCam]);
+  const [duoOverlap, setDuoOverlap] = useState(true); // default on (owner); ?duooverlap=0 restores the old framing: the feet reach a little into the sticker tray (the composer stays on top: every button stays tappable)
+  useEffect(() => { setDuoOverlap(typeof location !== 'undefined' && new URLSearchParams(location.search).get('duooverlap') !== '0'); }, []);
   const [duoQ, setDuoQ] = useState(true); // the two-shot is the default; ?chatlayout=solo keeps the friend alone
   useEffect(() => { setDuoQ(parseChatLayout(p.chatLayout ?? (typeof location !== 'undefined' ? new URLSearchParams(location.search).get('chatlayout') : null)) === 'duo'); }, [p.chatLayout]);
   const duoRef = useRef(false);
@@ -664,7 +666,8 @@ export function MoonChatView(p: MoonChatViewProps) {
   }, [p.onClose]);
 
   // ---- layout: the figure stands on the floor line, the timeline of lines is in the upper part of the screen
-  const bottomUi = composerMetrics(layout, size.w, size.h, kb, false, segments.length > 0).bottom;
+  const cm = composerMetrics(layout, size.w, size.h, kb, false, segments.length > 0, duoQ && size.w < 760);
+  const bottomUi = cm.bottom;
   const art = useArtBox(resolveSticker(p.stickers, 'neutral')?.still.url ?? `/lab/chibi2d/${friendId}.webp`);
   const feetFrac = art.feet;
   const G = groundLayout({ w: size.w, h: size.h, bottomUi, feet: p.feet, align: p.align ? { a: p.align, art } : null });
@@ -676,7 +679,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   // the big bubble (?bubble=1) has its own measure: lines are cut for ITS text width (up to the viewport minus 12 px margins on a phone)
   const duo = duoQ && order === 'bottom';
   duoRef.current = duo;
-  const dz = duoLayout({ w: size.w, h: size.h, bottomUi });
+  const dz = duoLayout({ w: size.w, h: size.h, bottomUi, overlap: duoOverlap && !kb ? overlapFor(cm.arcH) : 0 });
   const bubbleMaxW = duo ? dz.bubbleMaxW : Math.round(compact ? size.w * 0.9 : size.w * 0.62);
   /** the bubble's body text: ~20 px phone, ~23 px iPad (rounded face, weight 700, line height 1.35 via [data-body]); the older list is smaller */
   const bubbleBase = compact ? 20 : 23;
@@ -777,15 +780,15 @@ export function MoonChatView(p: MoonChatViewProps) {
         // the two-shot: both figures on one floor line, a little turned toward each other; the speaker is enlarged (CSS transforms about the feet, flat tint for the listener, no transparency)
         const fromRect = p.align ? { cx: G.feetX, bottom: G.floorY, h: G.figH } : null;
         const origin = `50% ${(feetFrac * 100).toFixed(1)}%`;
-        const dolly = duoCam === 'dolly';
-        const poseFocus = dolly || !settled ? 'none' : dFocus.focus; // dolly: the figures keep their size, the camera moves
-        const tr = (who: 'friend' | 'me') => (!settled && who === 'friend' && fromRect ? handoverTransform(dz, fromRect) : poseTransform(dz, who, poseFocus));
+        const dolly = duoCam !== 'scale'; // dolly / hybrid move the camera (a wrapper transform)
+        const poses = duoPoses(dz, settled ? dFocus.focus : 'none', duoCam);
+        const tr = (who: 'friend' | 'me') => (!settled && who === 'friend' && fromRect ? handoverTransform(dz, fromRect) : poseCss(who, poses[who]));
         const trans = (cutover: boolean) => (calm || !settled ? 'none' : `transform ${cutover ? 350 : FOCUS.moveMs}ms cubic-bezier(.2,.9,.25,1), filter ${FOCUS.moveMs}ms ease, opacity 300ms ease`);
-        const tint = (who: 'friend' | 'me') => (!dolly && dFocus.focus !== 'none' && dFocus.focus !== who && settled ? 'brightness(0.88) saturate(0.92)' : 'none');
+        const tint = (who: 'friend' | 'me') => (duoCam === 'scale' && dFocus.focus !== 'none' && dFocus.focus !== who && settled ? 'brightness(0.88) saturate(0.92)' : 'none');
         const box = (who: 'friend' | 'me'): React.CSSProperties => ({ position: 'absolute', left: dz.slot[who] - dz.figW / 2, top: dz.floorY - dz.figH * feetFrac, width: dz.figW, height: dz.figH, transformOrigin: origin, transform: tr(who), transition: trans(false), filter: tint(who), zIndex: dFocus.focus === who ? 3 : 2 });
         const shadow = <div aria-hidden data-ground-shadow style={{ position: 'absolute', left: '14%', right: '14%', bottom: (1 - feetFrac) * dz.figH - dz.figH * 0.03, height: dz.figH * 0.06, borderRadius: '50%', background: '#0b0820', opacity: 0.42 }} />;
         return (
-          <div data-duo-cam={duoCam} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', transformOrigin: `${size.w / 2}px ${dz.floorY}px`, transform: dolly && settled ? camTransform(dz, dFocus.focus) : 'none', transition: calm || !dolly || !settled ? 'none' : `transform ${DOLLY.ms}ms cubic-bezier(.4,0,.2,1)` }}>
+          <div data-duo-cam={duoCam} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', transformOrigin: `${size.w / 2}px ${dz.floorY}px`, transform: dolly && settled ? camCss(poses.cam) : 'none', transition: calm || !dolly || !settled ? 'none' : `transform ${DOLLY.ms}ms cubic-bezier(.4,0,.2,1)` }}>
             <div data-duo-figure="friend" onClick={() => { if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ ...box('friend'), opacity: hidden ? 0 : 1, cursor: 'pointer', pointerEvents: 'auto' }}>
               {shadow}
               <FlatFigure id={friendId} h={dz.figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} />
@@ -858,7 +861,7 @@ export function MoonChatView(p: MoonChatViewProps) {
           ))}
         </div>
       )}
-      <Composer
+      <Composer compactTray={duoQ && size.w < 760}
         layout={layout}
         w={size.w}
         h={size.h}
