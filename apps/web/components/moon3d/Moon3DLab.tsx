@@ -272,7 +272,7 @@ export function Moon3DLab() {
       fscale: fscaleFrom(params.get('fscale')),
       heads: params.get('heads') === 'bake' || params.get('heads') === 'cards' ? 'bake' : params.get('heads') === '3d' ? '3d' : 'lod',
       realHeads: params.get('realheads') != null ? Math.max(0, Number(params.get('realheads')) || 0) : undefined,
-      lift: params.get('lift') === 'always' ? 'always' : 'auto',
+      lift: params.get('lift') === 'always' ? 'always' : params.get('lift') === 'old' ? 'old' : 'auto',
       bodyUrl: params.get('body') === '3000' ? '/lab/moon/friend_body_3000.glb' : undefined,
       camNear: params.get('cam') === 'near',
       forceDome: params.get('dome') === '1',

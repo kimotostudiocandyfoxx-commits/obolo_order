@@ -164,13 +164,13 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
       this.sparkle([x, y + 0.8, z], 1.1, 1, 0, 18, 0.05);
     },
     /** trail: where the Bati is now (its body height, already behind it along the motion), camera-facing dabs that sink only a little */
-    update(dt: number, cam: THREE.Camera, trail: { x: number; y: number; z: number } | null) {
+    update(dt: number, cam: THREE.Camera, trail: { x: number; y: number; z: number } | null, trailEvery = 0.04) {
       // staggered starts: at most one queued event per 90 ms, and at most 6 waiting (the rest are dropped)
       qT -= dt;
       if (queue.length > 6) queue.splice(0, queue.length - 6);
       if (queue.length && qT <= 0) (qT = 0.09), queue.shift()!();
       if (trail && (trailT -= dt) <= 0) {
-        trailT = 0.04;
+        trailT = trailEvery;
         spawn({ x: trail.x + (r() - 0.5) * 0.5, y: trail.y + (r() - 0.5) * 0.35, z: trail.z + (r() - 0.5) * 0.5, s: 0.6 + r() * 0.35, life: 0.45, flat: false, g: 0.4, col: new THREE.Color('#fde3ee') });
       }
       for (let i = dabs.length - 1; i >= 0; i--) {

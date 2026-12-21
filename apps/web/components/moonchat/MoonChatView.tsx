@@ -22,7 +22,7 @@ import { browserVoiceQueue, readTune, readVoiceOn, saveTune, saveVoiceOn, type V
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
 import { useArtBox } from './opaque';
 import { OwnPreview } from './OwnPreview';
-import { PreviewMachine, planPreview, type PreviewPlan } from '@/lib/moonchat/preview';
+import { PreviewMachine, bubbleGeom, planPreview, type PreviewPlan } from '@/lib/moonchat/preview';
 import { useKeyboardInset } from '@/lib/moonchat/keyboard';
 import { readWorkCard, workCardMeta, type CardItem } from '@/lib/moonchat/workCard';
 import { BluenaSheet } from './BluenaSheet';
@@ -658,14 +658,14 @@ export function MoonChatView(p: MoonChatViewProps) {
       {netDown && <div data-offline role="status" style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', background: '#1d1633ee', border: `2px solid ${CREAM}66`, borderRadius: 999, padding: '4px 14px', fontSize: 13, zIndex: 8 }}>つながっていません</div>}
 
       {/* the speaker STANDS on the floor line: the picture's bottom is the feet, a flat soft shadow under them */}
-      <div data-tap-figure data-floor={Math.round(floorY)} onClick={() => { if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ position: 'absolute', left: figLeft, top: figTop, width: figW, height: figH, transition: `transform ${cut ? CUTOVER_MS : 650}ms cubic-bezier(.2,.9,.25,1)${pv ? '' : `, opacity ${cut ? CUTOVER_MS : 300}ms ease`}`, transformOrigin: '50% 100%', cursor: 'pointer', ...figStyle, opacity: `calc(var(--pv-fo, 1) * ${figStyle.opacity})`, clipPath: 'var(--pv-fc, none)' }}>
+      <div data-tap-figure data-floor={Math.round(floorY)} onClick={() => { if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ position: 'absolute', left: figLeft, top: figTop, width: figW, height: figH, transition: `transform ${cut ? CUTOVER_MS : 650}ms cubic-bezier(.2,.9,.25,1)${pv ? '' : `, opacity ${cut ? CUTOVER_MS : 300}ms ease`}`, transformOrigin: '50% 100%', cursor: 'pointer', ...figStyle, opacity: figStyle.opacity }}>
         <div aria-hidden data-ground-shadow style={{ position: 'absolute', left: '14%', right: '14%', bottom: (1 - feetFrac) * figH - figH * 0.03, height: figH * 0.06, borderRadius: '50%', background: '#0b0820', opacity: 0.42 }} />
         <FlatFigure id={friendId} h={figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} />
         {cut && !calm && <CutDabs />}
       </div>
 
       {/* ONE vertical chronological timeline in the upper part of the screen (the dark sky): oldest at the top, newest at the bottom (auto-scrolls; scroll up for the past); your lines right, the friend's left; no bubbles; the top edge fades */}
-      <div data-timeline data-order={order} ref={listEl} onScroll={onList} onClick={() => { if (movedRef.current) { movedRef.current = false; return; } skipReveal(); }} style={{ position: 'absolute', left: T.left, top: T.top, width: T.width, height: T.height, overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : '56px 4px 6px', display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: `calc(var(--pv-to, 1) * ${hidden || cut ? 0 : 1})`, transition: pv ? 'none' : 'opacity 300ms', zIndex: 3, overscrollBehavior: 'contain', touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' }}>
+      <div data-timeline data-order={order} ref={listEl} onScroll={onList} onClick={() => { if (movedRef.current) { movedRef.current = false; return; } skipReveal(); }} style={{ position: 'absolute', left: T.left, top: T.top, width: T.width, height: T.height, overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : '56px 4px 6px', display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: hidden || cut ? 0 : 1, transition: 'opacity 300ms', zIndex: 3, overscrollBehavior: 'contain', touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' }}>
         <div ref={contentEl} data-timeline-content style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', justifyContent: order === 'bottom' ? 'flex-end' : 'flex-start' }}>
         {order === 'top' && talking && liveText && <TimelineRow live side="me" compact={compact} base={myBase}><TypeLine plan={renderPlan({ text: liveText, speaker: { id: ME } })} base={myBase} calm instant tone="me" /></TimelineRow>}
         {order === 'top' && talking && !liveText && <div data-live style={{ fontSize: 18, padding: '6px 0', textAlign: 'right', WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</div>}
@@ -743,9 +743,9 @@ export function MoonChatView(p: MoonChatViewProps) {
         {[...text].length > MAX_TEXT * 0.9 && <span data-count style={{ position: 'absolute', right: 80, bottom: bottomUi + 4, fontSize: 11, opacity: 0.8 }}>{MAX_TEXT - [...text].length}</span>}
       </Composer>
 
-      <b style={{ position: 'absolute', left: figLeft + figW / 2, transform: 'translateX(-50%)', top: Math.max(8, figTop - 30), fontSize: 16, pointerEvents: 'none', color: CREAM, WebkitTextStroke: `4px ${NIGHT}`, paintOrder: 'stroke fill', display: 'flex', gap: 6, alignItems: 'center', opacity: 'var(--pv-fo, 1)' as unknown as number, clipPath: 'var(--pv-fc, none)' }}>{name}{unread > 0 && <span data-unread={unread} style={{ WebkitTextStroke: '0', display: 'inline-flex' }}><UnreadMark n={unread} scale={0.62} /></span>}</b>
+      <b style={{ position: 'absolute', left: figLeft + figW / 2, transform: 'translateX(-50%)', top: Math.max(8, figTop - 30), fontSize: 16, pointerEvents: 'none', color: CREAM, WebkitTextStroke: `4px ${NIGHT}`, paintOrder: 'stroke fill', display: 'flex', gap: 6, alignItems: 'center' }}>{name}{unread > 0 && <span data-unread={unread} style={{ WebkitTextStroke: '0', display: 'inline-flex' }}><UnreadMark n={unread} scale={0.62} /></span>}</b>
 
-      {pv && <OwnPreview machine={getPv()} plan={pv.plan} rp={pv.rp} lineKey={pv.key} host={box.current} figId={p.myFigureId ?? 'e01'} pack={p.myPack ?? null} name="あなた" calm={calm} geo={{ figLeft, figW, figH, floorY, text: T, base }} onDone={() => setPv(null)} />}
+      {pv && <OwnPreview machine={getPv()} plan={pv.plan} rp={pv.rp} lineKey={pv.key} host={box.current} figId={p.myFigureId ?? 'e01'} pack={p.myPack ?? null} name="あなた" calm={calm} geo={bubbleGeom({ w: size.w, h: size.h, bottomUi })} base={base} onDone={() => setPv(null)} />}
 
       {(p.chrome ?? !compact) && (
         <div data-lab-chrome style={{ position: 'absolute', right: 10, top: 8, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: compact ? '70%' : '56%', zIndex: 6, fontSize: 12 }}>

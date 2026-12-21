@@ -1,21 +1,23 @@
 /**
- * OWN-LINE PREVIEW (pure; no DOM, no timers of its own). After you send a line, the view briefly shows YOUR figure playing the sticker you chose,
- * with the line's text, as the friend sees it, then returns to the friend. idle -> previewing -> returning -> idle.
+ * OWN-LINE PREVIEW (pure; no DOM, no timers of its own). After you send a line, a tall speech-bubble panel slides in from the RIGHT edge of the screen: YOUR figure plays the sticker you
+ * chose inside it, with your line's text under it, as the friend sees it. The friend stays where it is (owner 12/21: swapping into the centre where the chat partner stands overlapped and was
+ * confusing); then the bubble slides away. idle -> previewing -> returning -> idle.
  * The clock is injected (`now()` in ms), so tests drive it by hand. The view reads `tick()` each animation frame and writes the numbers to CSS.
  *
- * Timings (total 1.0-1.8 s with a motion sticker):  wipe in 220 | hold = the sticker's length clamped to 560-1360 | wipe out 220.
- *   still / no motion sticker: a 0.5 s text echo.   sticker 'none' (plain mode) or setting off: no preview at all.
- *   reduced effects / reduced motion: a plain 0.8 s crossfade, no push-in, no wipe.
- * The wipe is a flat, opaque, jagged (dry-brush) edge sweeping across: `wipePolys`. The only camera feel is a 2D push-in 1.0 -> 1.06.
- * Replies of the friend queue behind a running preview (`whenIdle`), so the two never overlap.
- * STAGE 2 (history replay) is designed in design/spec/moon-core/MOON-UI.md, not built.
+ * Timings (total 1.0-1.8 s with a motion sticker):  slide in 240 | hold = the sticker's length clamped to 600-1300 | slide out 200  (1.04 .. 1.74 s).
+ *   still / no motion sticker: a 0.5 s echo (fast slide, text only).   sticker 'none' (plain mode) or setting off: no preview at all.
+ *   reduced effects / reduced motion: the bubble is simply faded in and out in place (0.8 s), no slide.
+ * Width: about 36 % of the viewport on a wide screen (never under 220 px), about 62 % on a phone (`bubbleGeom`); the panel is a flat hand-painted shape with a small tail pointing toward the
+ * friend / the middle of the screen and a dry-brush edge (`bubblePath`): opaque, no glow, no translucent haze.
+ * Replies of the friend queue behind a running preview (`whenIdle`), so the two never overlap. Tap anywhere skips (the bubble goes at once).
+ * STAGE 2 (history replay in this bubble) is designed in design/spec/moon-core/MOON-UI.md, NOT built.
  */
 export type PreviewPhase = 'idle' | 'previewing' | 'returning';
-export type PreviewKind = 'brush' | 'echo' | 'fade';
-export type PreviewPlan = { kind: PreviewKind; inMs: number; holdMs: number; outMs: number; totalMs: number; /** 2D push-in applies */ push: boolean; /** a motion sticker plays (else only the text echo) */ sticker: boolean };
-export type PreviewFrame = { phase: PreviewPhase; /** how much of the stage is YOUR view: 0 = friend, 1 = you */ own: number; /** push-in progress 0..1 (scale = 1 + PUSH * push) */ push: number; elapsedMs: number };
+export type PreviewKind = 'bubble' | 'echo' | 'fade';
+export type PreviewPlan = { kind: PreviewKind; inMs: number; holdMs: number; outMs: number; totalMs: number; /** the bubble slides in from the right (false = it only fades in place) */ slide: boolean; /** a motion sticker plays (else a still figure and the text) */ sticker: boolean };
+export type PreviewFrame = { phase: PreviewPhase; /** how far the bubble is in: 0 = off the right edge (or invisible), 1 = in place */ own: number; elapsedMs: number };
 
-export const PREVIEW = { wipeMs: 220, minHoldMs: 560, maxHoldMs: 1360, echoMs: 500, fadeMs: 800, skipMs: 160, push: 0.06 } as const;
+export const PREVIEW = { slideInMs: 240, slideOutMs: 200, minHoldMs: 600, maxHoldMs: 1300, echoMs: 500, fadeMs: 800, skipMs: 160 } as const;
 
 export type PreviewInput = {
   /** the setting じぶんの見え方 */
@@ -35,11 +37,11 @@ const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 /** the plan for one sent line, or null = no preview */
 export function planPreview(o: PreviewInput): PreviewPlan | null {
   if (!o.enabled || o.sticker === 'none') return null;
-  if (o.calm) { const e = Math.round(PREVIEW.fadeMs * 0.3); return { kind: 'fade', inMs: e, holdMs: PREVIEW.fadeMs - 2 * e, outMs: e, totalMs: PREVIEW.fadeMs, push: false, sticker: false }; }
-  if (o.sticker === 'still') { const e = 120; return { kind: 'echo', inMs: e, holdMs: PREVIEW.echoMs - 2 * e, outMs: e, totalMs: PREVIEW.echoMs, push: false, sticker: false }; }
+  if (o.calm) { const e = Math.round(PREVIEW.fadeMs * 0.3); return { kind: 'fade', inMs: e, holdMs: PREVIEW.fadeMs - 2 * e, outMs: e, totalMs: PREVIEW.fadeMs, slide: false, sticker: false }; }
+  if (o.sticker === 'still') { const i = 140, t = 140; return { kind: 'echo', inMs: i, holdMs: PREVIEW.echoMs - i - t, outMs: t, totalMs: PREVIEW.echoMs, slide: true, sticker: false }; }
   const len = Math.min(o.stickerMs && o.stickerMs > 0 ? o.stickerMs : PREVIEW.maxHoldMs, o.speakMs && o.speakMs > 0 ? Math.max(o.speakMs, PREVIEW.minHoldMs) : PREVIEW.maxHoldMs);
   const hold = Math.round(clamp(len, PREVIEW.minHoldMs, PREVIEW.maxHoldMs));
-  return { kind: 'brush', inMs: PREVIEW.wipeMs, holdMs: hold, outMs: PREVIEW.wipeMs, totalMs: PREVIEW.wipeMs * 2 + hold, push: true, sticker: true };
+  return { kind: 'bubble', inMs: PREVIEW.slideInMs, holdMs: hold, outMs: PREVIEW.slideOutMs, totalMs: PREVIEW.slideInMs + hold + PREVIEW.slideOutMs, slide: true, sticker: true };
 }
 
 const easeOut = (k: number) => 1 - Math.pow(1 - clamp(k, 0, 1), 3);
@@ -49,29 +51,64 @@ const easeInOut = (k: number) => { const x = clamp(k, 0, 1); return x < 0.5 ? 4 
 export function frameAt(plan: PreviewPlan, elapsedMs: number): PreviewFrame {
   const e = Math.max(0, elapsedMs);
   const { inMs, holdMs, outMs, totalMs } = plan;
-  const pushK = plan.push ? clamp(e / (inMs + holdMs), 0, 1) : 0;
-  if (e >= totalMs) return { phase: 'idle', own: 0, push: 0, elapsedMs: e };
-  if (e < inMs) return { phase: 'previewing', own: easeOut(e / inMs), push: pushK, elapsedMs: e };
-  if (e < inMs + holdMs) return { phase: 'previewing', own: 1, push: pushK, elapsedMs: e };
-  return { phase: 'returning', own: 1 - easeInOut((e - inMs - holdMs) / outMs), push: pushK, elapsedMs: e };
+  if (e >= totalMs) return { phase: 'idle', own: 0, elapsedMs: e };
+  if (e < inMs) return { phase: 'previewing', own: easeOut(e / inMs), elapsedMs: e };
+  if (e < inMs + holdMs) return { phase: 'previewing', own: 1, elapsedMs: e };
+  return { phase: 'returning', own: 1 - easeInOut((e - inMs - holdMs) / outMs), elapsedMs: e };
 }
 
 /**
- * The jagged dry-brush edge as two CSS polygons in percent of the stage. `own` 0..1: the edge sweeps left -> right; YOUR view is left of it,
- * the friend's is right of it. The teeth are fixed (deterministic), so the two polygons always meet exactly.
+ * THE BUBBLE'S PLACE (px, in the chat view of w x h; bottomUi = the composer's height from the bottom; floorY = the friend's floor line). Width: 36 % of the view on a wide screen (min 220 px),
+ * 62 % on a phone; tall (portrait): up to 1.6 x its width, never taller than the free band between the top margin and the composer. It hugs the RIGHT edge (12 px margin); `hiddenX` is how far
+ * it sits to the right of its place while off screen (the slide is a translateX from hiddenX to 0). The figure takes the upper part, the text the lower part; the tail's tip is on the
+ * LEFT edge (toward the friend / the middle of the screen) at tailY from the top.
  */
-const TEETH = [0, 3.4, -2.2, 4.1, -3, 2.6, -1.4, 3.8, -3.6, 1.8, -2.6, 3.2, -0.8, 2.4, -3.2, 3.6, -1.8, 2.2, -2.8, 3];
-export const BRUSH_N = TEETH.length - 1;
-export function edgePoints(own: number): [number, number][] {
-  const edge = -10 + clamp(own, 0, 1) * 120;
-  return TEETH.map((t, i) => [edge + t, (i / BRUSH_N) * 100] as [number, number]);
+export type BubbleGeo = { left: number; top: number; width: number; height: number; hiddenX: number; fig: { left: number; top: number; width: number; height: number }; text: { left: number; top: number; width: number; height: number }; tailY: number; tailLen: number; compact: boolean };
+export const BUBBLE = { wide: 0.36, phone: 0.62, minWide: 220, minPhone: 200, margin: 12, aspect: 1.6, tail: 22 } as const;
+export function bubbleGeom(o: { w: number; h: number; bottomUi: number }): BubbleGeo {
+  const { w, h } = o;
+  const compact = w < 760;
+  const width = Math.round(Math.min(w - 2 * BUBBLE.margin, compact ? Math.max(BUBBLE.minPhone, BUBBLE.phone * w) : Math.max(BUBBLE.minWide, BUBBLE.wide * w)));
+  const topMargin = Math.max(12, Math.round(0.06 * h)), bottomMargin = 10;
+  const free = Math.max(160, h - o.bottomUi - bottomMargin - topMargin);
+  const height = Math.round(Math.min(width * BUBBLE.aspect, free));
+  const left = w - BUBBLE.margin - width;
+  const top = Math.round(topMargin + (free - height) / 2);
+  const pad = Math.round(width * 0.06);
+  const figH = Math.round(height * 0.62);
+  const fig = { left: pad, top: pad, width: width - 2 * pad, height: figH };
+  const text = { left: pad, top: pad + figH + 4, width: width - 2 * pad, height: Math.max(40, height - figH - 2 * pad - 4) };
+  return { left, top, width, height, hiddenX: width + BUBBLE.margin + 8, fig, text, tailY: Math.round(height * 0.5), tailLen: BUBBLE.tail, compact };
 }
-export function wipePolys(own: number): { own: string; friend: string } {
-  const pts = edgePoints(own);
-  const f = (p: [number, number]) => `${p[0].toFixed(2)}% ${p[1].toFixed(2)}%`;
-  const line = pts.map(f).join(',');
-  const back = [...pts].reverse().map(f).join(',');
-  return { own: `polygon(-1% 0%,${line},-1% 100%)`, friend: `polygon(101% 100%,${back},101% 0%)` };
+
+/**
+ * The panel's outline as one SVG path in px (0,0 = the bubble's top-left): a rounded rectangle whose edge wobbles a little (a fixed, deterministic hand-painted wobble, no randomness at draw time)
+ * with a small tail on the LEFT edge, tip at (-tailLen, tailY). Closed. The view strokes it with a dark line and a cream dry-brush line on top; nothing is translucent.
+ */
+export function bubblePath(w: number, h: number, tailY: number, tailLen: number, r = 22): string {
+  const wob = (i: number) => Math.sin(i * 12.9898 + 4.1) * 1.6 + Math.sin(i * 7.7 + 1.3) * 1.1;
+  const pts: string[] = [];
+  const n = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+  let i = 0;
+  // top edge, left -> right
+  pts.push(`M ${n(r, wob(i++))}`);
+  const seg = (x0: number, y0: number, x1: number, y1: number, along: 'x' | 'y') => {
+    const len = Math.abs(along === 'x' ? x1 - x0 : y1 - y0), m = Math.max(2, Math.round(len / 46));
+    for (let k = 1; k <= m; k++) { const t = k / m, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, o = k === m ? 0 : wob(i++); pts.push(`L ${along === 'x' ? n(x, y + o) : n(x + o, y)}`); }
+  };
+  seg(r, 0, w - r, 0, 'x');
+  pts.push(`Q ${n(w, 0)} ${n(w, r)}`);
+  seg(w, r, w, h - r, 'y');
+  pts.push(`Q ${n(w, h)} ${n(w - r, h)}`);
+  seg(w - r, h, r, h, 'x');
+  pts.push(`Q ${n(0, h)} ${n(0, h - r)}`);
+  // left edge, bottom -> top, with the tail
+  const t0 = Math.min(h - r - 4, tailY + 16), t1 = Math.max(r + 4, tailY - 16);
+  seg(0, h - r, 0, t0, 'y');
+  pts.push(`L ${n(0, t0)} L ${n(-tailLen, tailY + 3)} L ${n(0, t1)}`);
+  seg(0, t1, 0, r, 'y');
+  pts.push(`Q ${n(0, 0)} ${n(r, 0)} Z`);
+  return pts.join(' ');
 }
 
 /** the state machine: injectable clock, one preview at a time, replies queued behind it */
@@ -101,10 +138,10 @@ export class PreviewMachine {
   }
   private read(): PreviewFrame {
     const p = this.plan;
-    if (!p) return { phase: 'idle', own: 0, push: 0, elapsedMs: 0 };
+    if (!p) return { phase: 'idle', own: 0, elapsedMs: 0 };
     if (this.skipped) {
       const k = (this.now() - this.skipped.t) / PREVIEW.skipMs;
-      return k >= 1 ? { phase: 'idle', own: 0, push: 0, elapsedMs: 0 } : { phase: 'returning', own: this.skipped.own * (1 - easeInOut(k)), push: p.push ? 1 : 0, elapsedMs: this.now() - this.t0 };
+      return k >= 1 ? { phase: 'idle', own: 0, elapsedMs: 0 } : { phase: 'returning', own: this.skipped.own * (1 - easeInOut(k)), elapsedMs: this.now() - this.t0 };
     }
     return frameAt(p, this.now() - this.t0);
   }

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { HIP_Y, LEG_A0, LEG_A1, LEG_TRI, cadenceFor, gaitFor, strideFig } from '@/lib/trip3d/gait';
 import { createFriendKits, loadHead, ROBE_RED, type HeadPart, type KitDraw } from '@/lib/trip3d/friendKits';
 import {
   JUPITER_NECK, MOON_CHIN, MOON_FRIEND, NECK_PATCH, SKIN_DEFAULT, bodyFromGltf, chinOf, skinMaskOf, skinOf, type MoonKitOptions,
@@ -24,20 +25,22 @@ import {
  * smoothly (amp / run are low-passed). `speed` (when given) sets the cadence: one cycle covers WALK_STRIDE figure units of ground (x KitDraw.s).
  */
 export type MoonGait = 'idle' | 'walk' | 'run';
-export type MoonMotion = { mode: MoonGait; speed?: number; heading?: number };
+export type MoonMotion = { mode: MoonGait; speed?: number; heading?: number; /** 0..1: how much of a run the pose is (default: 1 for 'run', else 0). A continuous value blends walk -> run with the speed (no snap at a threshold) */ run?: number };
 
 /** the standing body: neck (the head anchor), figure units above the feet; the hip and shoulder pivots the shader swings about */
 export const WALK = {
   url: '/lab/moon/friend_body_stand.glb',
   /** the head anchor: the collar top is at 0.54, the jaw sits 0.07 inside it (the same fit as the floating body) */
   neck: 0.47,
-  hipY: 0.24, hipX: 0.045,
+  hipY: HIP_Y, hipX: 0.045,
   shoulderY: 0.4, shoulderX: 0.11,
   elbowY: 0.31, elbowX: 0.165,
-  /** ground covered by one full cycle (two steps), figure units; and the default cadences (cycles per second) */
-  stride: 0.42,
-  walkHz: 1.5,
-  runHz: 2.7,
+  /** ground covered by one full cycle (two steps) at full amplitude, figure units (lib/trip3d/gait.ts: 4 * hipY * sin(leg amplitude): the planted boot does not slide) */
+  stride: strideFig(1, 0),
+  strideRun: strideFig(1, 1),
+  /** the cadences (cycles per second) used when no ground speed is given */
+  walkHz: 2.2,
+  runHz: 2.3,
   /** the tap / hit circle for a standing friend (figure units above the feet) */
   hitCy: 0.39,
   hitR: 0.4,
@@ -101,12 +104,17 @@ vec3 walkPose(vec3 p0, vec4 rig, vec4 mv) {
   float ph = mv.x, amp = mv.y, run = mv.z, it = mv.w;
   float sw = sin(ph);
   vec3 p = p0;
-  float legAmp = amp * (0.5 + 0.35 * run);
+  float legA = min(amp * (${LEG_A0} + ${LEG_A1} * run), 1.4);
   float armAmp = amp * (0.4 + 0.5 * run) + (1.0 - amp) * 0.03 * sin(it * 1.3);
-  float lift = amp * (0.012 + 0.022 * run);
-  // legs about the hips, opposite phases (forward = a negative angle about x); the swinging foot lifts
-  p = rotX(p, vec3( ${WALK.hipX}, ${WALK.hipY}, 0.0), -legAmp * sw * rig.x);
-  p = rotX(p, vec3(-${WALK.hipX}, ${WALK.hipY}, 0.0),  legAmp * sw * rig.y);
+  float lift = amp * (0.022 + 0.03 * run);
+  // legs about the hips, opposite phases (forward = a negative angle about x). The leg wave is a smoothed triangle and the angle is asin(sin(A) * wave), so the boot's fore-aft
+  // position is LINEAR in the wave: a planted boot slides back at a near-constant speed (lib/trip3d/gait.ts), matched to the ground speed by the cadence. The rigid leg's arc
+  // (the boot rising as the leg swings) is cancelled, so a planted boot stays on the ground; only the swinging boot lifts.
+  float lw = ${1 - LEG_TRI} * sin(ph) + ${LEG_TRI} * 0.6366198 * asin(sin(ph));
+  float th = asin(clamp(sin(legA) * lw, -1.0, 1.0));
+  p = rotX(p, vec3( ${WALK.hipX}, ${WALK.hipY}, 0.0), -th * rig.x);
+  p = rotX(p, vec3(-${WALK.hipX}, ${WALK.hipY}, 0.0),  th * rig.y);
+  p.y -= ${WALK.hipY} * (1.0 - cos(th)) * (rig.x + rig.y);
   p.y += lift * (max(0.0, cos(ph)) * rig.x + max(0.0, -cos(ph)) * rig.y) * ssm(0.2, 0.05, p0.y);
   // arms about the shoulders against the legs, the forearm bends forward in a run
   float fa = ssm(0.17, 0.27, abs(p0.x)); // a wider ramp: the forearm bends in with the sleeve, no tear at the elbow
@@ -236,7 +244,7 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
       if (url) void loadHead(url, -90).then((lp) => { if (lp) { keep(lp.geo); set.lod.geometry = lp.geo; } }).catch(() => {});
     });
   };
-  type St = { mode: MoonGait; speed?: number; heading?: number; phase: number; amp: number; run: number; idleT: number; yaw?: number; seen: boolean };
+  type St = { mode: MoonGait; speed?: number; heading?: number; runT?: number; phase: number; amp: number; run: number; idleT: number; yaw?: number; seen: boolean };
   const state = new Map<number, St>();
   let lastT: number | null = null;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), tmp = new THREE.Vector3();
@@ -267,6 +275,7 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
       s.mode = m.mode;
       s.speed = m.speed;
       s.heading = m.heading;
+      s.runT = m.run;
     },
     motionOf: (id: number): MoonMotion => { const s = state.get(id); return s ? { mode: s.mode, speed: s.speed, heading: s.heading } : { mode: 'idle' }; },
     update(list: KitDraw[], t: number, cam: THREE.Camera) {
@@ -279,17 +288,20 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
         if (n >= max) break;
         const s = stOf(f.id ?? n);
         const moving = s.mode !== 'idle';
-        const hz = s.mode === 'run' ? WALK.runHz : WALK.walkHz;
-        const cad = s.speed != null && moving ? Math.min(3.4, Math.max(0.7, s.speed / (WALK.stride * f.s))) : hz;
-        if (!s.seen) { s.seen = true; s.phase = f.ph + t * cad * Math.PI * 2; s.amp = moving ? 1 : 0; s.run = s.mode === 'run' ? 1 : 0; }
+        const runT = s.runT ?? (s.mode === 'run' ? 1 : 0);
+        // the gait from the ground speed (figure units / s): the pose amplitude it asks for, and the cadence that keeps the planted boot still (lib/trip3d/gait.ts)
+        const sf = s.speed != null && moving ? s.speed / f.s : null;
+        const want = sf != null ? gaitFor(sf, s.run) : { hz: s.mode === 'run' ? WALK.runHz : WALK.walkHz, amp: 1 };
+        if (!s.seen) { s.seen = true; s.phase = f.ph + t * want.hz * Math.PI * 2; s.amp = moving ? want.amp : 0; s.run = runT; }
         const k = 1 - Math.exp(-dt * 8);
-        s.amp += ((moving ? 1 : 0) - s.amp) * k;
-        s.run += ((s.mode === 'run' ? 1 : 0) - s.run) * k;
-        s.phase += dt * cad * Math.PI * 2 * (0.25 + 0.75 * s.amp);
+        s.amp += ((moving ? want.amp : 0) - s.amp) * k;
+        s.run += (runT - s.run) * k;
+        const cad = sf != null ? cadenceFor(sf, s.amp, s.run) : moving ? want.hz : 1;
+        s.phase += dt * cad * Math.PI * 2;
         s.idleT += dt;
         // the body's yaw: the caller's heading (smoothed) or KitDraw.face
-        const want = s.heading ?? f.face;
-        s.yaw = s.yaw == null ? want : s.yaw + wrap(want - s.yaw) * Math.min(1, dt * 10 + (dt === 0 ? 1 : 0));
+        const wantYaw = s.heading ?? f.face;
+        s.yaw = s.yaw == null ? wantYaw : s.yaw + wrap(wantYaw - s.yaw) * Math.min(1, dt * 10 + (dt === 0 ? 1 : 0));
         const yaw = s.heading == null ? f.face : s.yaw;
         const idleT = s.idleT + f.ph * 3;
         q.setFromAxisAngle(YUP, yaw);

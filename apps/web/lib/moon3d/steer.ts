@@ -1,14 +1,18 @@
 import { HERO_H, SPEED } from './feel';
+import { strideFig } from '@/lib/trip3d/gait';
 
 /**
  * Two speeds for the walking hero (owner 12/20): Jupiter's drag steering (dead zone 14 px, full speed at 110 px: feel.ts TAP) is split in two zones round the hero's screen
- * point. While the finger is NEAR the hero (inside the inner disc) the hero WALKS; pushed out into the outer band it RUNS, at Jupiter's own speed. The two are blended
- * with a short ease (no jerk); the walk cycle rate and the lean follow the speed. All pure (tested); the world applies them through Jupiter's own speedMul.
+ * point. While the finger is NEAR the hero (inside the inner disc) the hero WALKS; pushed out into the outer band it RUNS. The two are blended with a short ease (no jerk); the walk
+ * cycle rate and the lean follow the speed. All pure (tested); the world applies them through Jupiter's own speedMul.
  *
- * Numbers: Jupiter's SPEED is 7.5 units/s for a 2.9 unit hero = 2.59 hero heights per second. WALK = 0.55 of that in figure heights per second (1.42 heights/s), RUN = Jupiter's
- * absolute 7.5 units/s (for the 1.8-scaled Moon figure, 3.6 units tall: 2.06 heights/s).
- * Owner 12/20 (iPad): running felt slow -> the Moon hero's RUN is RUN_SPEED_J = 10 units/s (2.78 heights/s); WALK is unchanged. There is NO steering ring UI (owner: the two round lines were confusing):
- * the zones are invisible, only the speed tells.
+ * SPEEDS FROM THE BODY (owner 12/21, iPad: the run was too fast and the feet slid): a speed is no longer a free number, it is  cadence x stride x figure scale.
+ * The stride is the one the standing body's legs make (lib/trip3d/gait.ts: 4 * hipY * sin(leg swing) = 0.460 figure units per cycle walking, 0.721 running), the figure scale is
+ * hero height / body height (the default hero, fscale 1.8, is 3.51 units tall = 4.5 units per figure unit), and the cadence is a natural one for each gait:
+ *   walk  2.2 cycles/s x 0.460 x 4.5 = 4.55 units/s   (was 5.0: Jupiter's 0.55 fraction)
+ *   run   2.3 cycles/s x 0.721 x 4.5 = 7.46 units/s   (was 10: that asked 4.9 cycles/s of legs whose cadence was capped at 3.4, so the boots slid; Jupiter's own is 7.5)
+ * A boot planted by that stride does not slide (gait.test.ts measures it: the ground speed of a planted boot stays within about 12 % of the body speed).
+ * There is NO steering ring UI (owner: the two round lines were confusing): the zones are invisible, only the speed tells.
  */
 export const STEER = {
   /** the walk disc: finger inside walkEnd walks; between runFrom and runFull the walk blends into the run; past runFull it runs. px from the hero's screen point */
@@ -16,23 +20,32 @@ export const STEER = {
   /** ease of the walk <-> run blend (1 / s) */
   blendRate: 8,
 } as const;
-/** walk speed as a fraction of Jupiter's in hero heights per second */
-export const WALK_FRAC = 0.55;
-/** the Moon hero's run speed, Jupiter units per second (Jupiter's own SPEED is 7.5; the Moon-sized figure runs 1.33x of it) */
-export const RUN_SPEED_J = 10;
-/** Jupiter units per second */
-export const runSpeedJ = () => RUN_SPEED_J;
-export const walkSpeedJ = (heroHJ: number) => WALK_FRAC * (SPEED / HERO_H) * heroHJ;
+/** the cadences (cycles / s) of the two gaits: a chibi's quick, light steps */
+export const WALK_HZ = 2.2, RUN_HZ = 2.3;
+/** the standing body's height in figure units (lib/trip3d/moonWalk.ts WALK.height) */
+export const BODY_H_FIG = 0.78;
+/** the default hero's height, Jupiter units (scale.ts scaleFor(1.8, 'walk').HERO_H_J = 0.78 x 2.5 x 1.8) */
+export const HERO_REF_H_J = 3.51;
+/** Jupiter units per figure unit for a hero of height heroHJ */
+export const figScaleJ = (heroHJ: number) => heroHJ / BODY_H_FIG;
+/** walk speed as a fraction of Jupiter's in hero heights per second (derived; kept for the tests / the README of the numbers) */
+export const WALK_FRAC = (WALK_HZ * strideFig(1, 0) * figScaleJ(HERO_REF_H_J)) / ((SPEED / HERO_H) * HERO_REF_H_J);
+/** the speeds, Jupiter units per second, for the default hero */
+export const WALK_SPEED_J = WALK_HZ * strideFig(1, 0) * figScaleJ(HERO_REF_H_J);
+export const RUN_SPEED_J = RUN_HZ * strideFig(1, 1) * figScaleJ(HERO_REF_H_J);
+/** Jupiter units per second (the stride follows the hero's size: a bigger hero takes longer steps at the same cadence) */
+export const runSpeedJ = (heroHJ: number = HERO_REF_H_J) => RUN_HZ * strideFig(1, 1) * figScaleJ(heroHJ);
+export const walkSpeedJ = (heroHJ: number) => WALK_HZ * strideFig(1, 0) * figScaleJ(heroHJ);
 export const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** 0 = walk .. 1 = run for a finger l px from the hero */
 export const runTarget = (l: number) => smooth(STEER.walkEnd, STEER.runFull, l);
 /** the stick amount (Jupiter's inp.amt, 0.35..1) inside the walk disc: a gentle ramp from the dead zone, so a light touch is a slow walk; 1 once running */
 export const walkAmt = (l: number) => Math.min(1, 0.55 + 0.45 * Math.min(1, Math.max(0, (l - STEER.dead) / (STEER.walkEnd - STEER.dead))));
 /** the speed (units/s) for a blend 0..1 */
-export const speedAt = (blend: number, heroHJ: number) => walkSpeedJ(heroHJ) + (runSpeedJ() - walkSpeedJ(heroHJ)) * blend;
+export const speedAt = (blend: number, heroHJ: number) => walkSpeedJ(heroHJ) + (runSpeedJ(heroHJ) - walkSpeedJ(heroHJ)) * blend;
 /** eased blend toward a target */
 export const stepBlend = (cur: number, target: number, dt: number) => cur + (target - cur) * (1 - Math.exp(-STEER.blendRate * dt));
 /** how fast the walk cycle plays at a ground speed (units/s): 1 at walking speed, faster running; clamped */
 export const cycleRate = (speedJ: number, heroHJ: number) => Math.min(2.2, Math.max(0.5, speedJ / walkSpeedJ(heroHJ)));
 /** the forward lean (rad) of a running body: 0 walking, full at the run */
-export const runLean = (speedJ: number, heroHJ: number) => 0.16 * smooth(walkSpeedJ(heroHJ), runSpeedJ(), speedJ);
+export const runLean = (speedJ: number, heroHJ: number) => 0.16 * smooth(walkSpeedJ(heroHJ), runSpeedJ(heroHJ), speedJ);
