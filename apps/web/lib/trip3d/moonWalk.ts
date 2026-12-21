@@ -39,8 +39,8 @@ export const WALK = {
   stride: strideFig(1, 0),
   strideRun: strideFig(1, 1),
   /** the cadences (cycles per second) used when no ground speed is given */
-  walkHz: 1.5,
-  runHz: 1.85,
+  walkHz: 1.6,
+  runHz: 2.0,
   /** the tap / hit circle for a standing friend (figure units above the feet) */
   hitCy: 0.39,
   hitR: 0.4,

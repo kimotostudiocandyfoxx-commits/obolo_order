@@ -21,6 +21,7 @@ export function Round({ item, size, selected, mark }: { item: CardItem; size: nu
           /* eslint-disable-next-line @next/next/no-img-element */ <img src={item.imageUrl} alt="" loading="lazy" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} />
         ) : null}
       </span>
+      {item.media === 'video' && mark !== false && <span data-video-mark style={{ position: 'absolute', left: '50%', top: '50%', width: '38%', height: '38%', marginLeft: '-19%', marginTop: '-19%', borderRadius: '50%', background: NIGHT, border: `2px solid ${CREAM}`, display: 'grid', placeItems: 'center' }}><svg width="55%" height="55%" viewBox="0 0 10 10"><path d="M2.5 1 L9 5 L2.5 9 Z" fill={CREAM} /></svg></span>}
       {item.kind === 'song' && mark !== false && <span style={{ position: 'absolute', right: '4%', bottom: '4%', width: '32%', height: '32%', borderRadius: '50%', background: NIGHT, border: `2px solid ${CREAM}`, display: 'grid', placeItems: 'center' }}><svg width="55%" height="55%" viewBox="0 0 10 10"><path d="M2.5 1 L9 5 L2.5 9 Z" fill={CREAM} /></svg></span>}
       {selected && (
         <>
@@ -52,7 +53,7 @@ export function CardPreview({ item, onClose }: { item: CardItem | null; onClose:
   return (
     <div data-card-preview onClick={onClose} style={{ position: 'absolute', inset: 0, zIndex: 30, background: '#0b0a24e6', display: 'grid', placeItems: 'center', fontFamily: FONT, color: CREAM }}>
       <div style={{ display: 'grid', gap: 12, justifyItems: 'center' }}>
-        <Round item={item} size={Math.min(300, typeof window === 'undefined' ? 300 : window.innerWidth * 0.7)} mark={false} />
+        {item.videoUrl ? <video data-card-video src={item.videoUrl} controls playsInline autoPlay muted style={{ maxWidth: '80vw', maxHeight: '50vh', borderRadius: 18, border: `4px solid ${CREAM}` }} onClick={(e) => e.stopPropagation()} /> : <Round item={item} size={Math.min(300, typeof window === 'undefined' ? 300 : window.innerWidth * 0.7)} mark={false} />}
         <b style={{ fontSize: 20 }}>{item.title}</b>
         <span style={{ fontSize: 13, opacity: 0.8 }}>タップで とじる</span>
       </div>

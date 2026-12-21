@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { MIC, createMicMode, type MicCfg, type MicEvent, type MicStyle } from '@/lib/moonchat/micMode';
-import { BtnArt, PAINT, crossGlyph, kbGlyph, micGlyph, type BtnState } from './ButtonArt';
+import { AttachTrayView, type AttachApi } from './AttachTray';
+import { BtnArt, PAINT, crossGlyph, kbGlyph, micGlyph, phoneGlyph, type BtnState } from './ButtonArt';
 import { loadSheet, motionClock } from '@/lib/moonchat/motionPlayer';
 import { SLOT_JA, SLOT_NAMES, orderedSlots, type StickerPack, type StickerSlot } from '@/lib/moonchat/stickers';
 import { FONT } from './TypeLine';
@@ -169,6 +170,8 @@ export type ComposerProps = {
   bluenaPulse?: number;
   /** no image button in the keyboard row (the Bati chat) */
   hidePic?: boolean;
+  /** the phone button (pictures / videos from the phone) just left of Bluena + the tray above the composer; omit = no button */
+  attach?: AttachApi;
   children?: React.ReactNode;
 };
 
@@ -313,24 +316,38 @@ export function Composer(p: ComposerProps) {
 
   const reset: React.CSSProperties = { border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' };
   const [kbDown, setKbDown] = useState(false);
+  // the row: phone | Bluena | mic | keyboard, mic centred; narrow phones (< 400 px) get 56 px buttons, 8 px gaps and a slightly smaller mic
+  const narrow = p.w < 400;
+  const bw = narrow ? 56 : 64;
+  const gap = narrow ? 8 : 12;
+  const micSize = narrow ? Math.min(m.mic + 8, 92) : m.mic + 8;
+  const rowBottom = (size: number) => 14 + m.mic / 2 - size / 2;
+  const slot1 = micCx - micSize / 2 - gap - bw; // the slot left of the mic (Bluena; とりけし while a take is latched)
+  const slot2 = slot1 - gap - bw; // the slot left of that (the phone)
   const kbBtn = (
-    <button data-kb aria-label="キーボード" onClick={() => p.setKb(!p.kb)} onPointerDown={() => setKbDown(true)} onPointerUp={() => setKbDown(false)} onPointerLeave={() => setKbDown(false)} onPointerCancel={() => setKbDown(false)} style={{ ...reset, position: 'absolute', right: 16, bottom: 14 + m.mic / 2 - 32, width: 64, height: 64, zIndex: 6 }}>
+    <button data-kb aria-label="キーボード" onClick={() => p.setKb(!p.kb)} onPointerDown={() => setKbDown(true)} onPointerUp={() => setKbDown(false)} onPointerLeave={() => setKbDown(false)} onPointerCancel={() => setKbDown(false)} style={{ ...reset, position: 'absolute', left: micCx + micSize / 2 + gap, bottom: rowBottom(bw), width: bw, height: bw, zIndex: 6 }}>
       {p.kbHighlight && <span data-kb-hint aria-hidden style={{ position: 'absolute', inset: -2, borderRadius: '50%', border: '4px solid #ffd67a', outline: '2px solid #1d1633', pointerEvents: 'none' }} />}
-      <BtnArt kind="kb" size={64} glyph={kbGlyph} state={kbDown ? 'pressed' : 'idle'} calm={p.calm} />
+      <BtnArt kind="kb" size={bw} glyph={kbGlyph} state={kbDown ? 'pressed' : 'idle'} calm={p.calm} />
     </button>
   );
   const micState: BtnState = p.micBlocked ? 'disabled' : pressing ? 'listening' : micHeld ? 'pressed' : 'idle';
-  const micSize = m.mic + 8;
-  const bluenaBtn = p.onBluena ? <BluenaButton onClick={p.onBluena} pulse={p.bluenaPulse} calm={p.calm} size={64} style={{ position: 'absolute', left: micCx - m.mic / 2 - 12 - 64, bottom: 14 + m.mic / 2 - 32, zIndex: 6 }} /> : null;
+  const bluenaBtn = p.onBluena ? <BluenaButton onClick={p.onBluena} pulse={p.bluenaPulse} calm={p.calm} size={bw} style={{ position: 'absolute', left: slot1, bottom: rowBottom(bw), zIndex: 6 }} /> : null;
+  const fileIn = useRef<HTMLInputElement>(null);
+  const [phoneDown, setPhoneDown] = useState(false);
+  const phoneBtn = p.attach ? (
+    <button data-phone-btn aria-label="スマホから えらぶ" onClick={() => fileIn.current?.click()} onPointerDown={() => setPhoneDown(true)} onPointerUp={() => setPhoneDown(false)} onPointerLeave={() => setPhoneDown(false)} onPointerCancel={() => setPhoneDown(false)} style={{ ...reset, position: 'absolute', left: p.onBluena ? slot2 : slot1, bottom: rowBottom(bw), width: bw, height: bw, zIndex: 6 }}>
+      <BtnArt kind="phone" size={bw} glyph={phoneGlyph} state={phoneDown ? 'pressed' : 'idle'} calm={p.calm} />
+    </button>
+  ) : null;
   const micBtn = (
-    <button data-mic data-holding={pressing ? 1 : 0} data-latched={latched ? 1 : 0} data-listening={pressing ? 1 : 0} aria-label={latched ? 'おくる' : 'はなす'} onPointerDown={micDown} onPointerMove={micMove} onPointerUp={micUp} onPointerCancel={micCancel} onContextMenu={(e) => e.preventDefault()} style={{ ...reset, position: 'absolute', left: micCx - micSize / 2, bottom: 14 - 4, width: micSize, height: micSize, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', zIndex: 5 }}>
+    <button data-mic data-holding={pressing ? 1 : 0} data-latched={latched ? 1 : 0} data-listening={pressing ? 1 : 0} aria-label={latched ? 'おくる' : 'はなす'} onPointerDown={micDown} onPointerMove={micMove} onPointerUp={micUp} onPointerCancel={micCancel} onContextMenu={(e) => e.preventDefault()} style={{ ...reset, position: 'absolute', left: micCx - micSize / 2, bottom: rowBottom(micSize), width: micSize, height: micSize, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', zIndex: 5 }}>
       <BtnArt kind="mic" size={micSize} glyph={micGlyph(latched)} state={micState} calm={p.calm} />
       {p.micBlocked && <svg style={{ position: 'absolute', left: micSize * 0.1, top: micSize * 0.1 }} width={micSize * 0.8} height={micSize * 0.8} viewBox="0 0 24 24"><path d="M3.2 3.4 C9 9.4 15 15.6 20.8 20.6" stroke={PAINT} strokeWidth="2.6" strokeLinecap="round" fill="none" /></svg>}
     </button>
   );
   const cancelBtn = latched ? (
-    <button data-mic-cancel aria-label="とりけし" onClick={cancelTake} style={{ ...reset, position: 'absolute', left: micCx - micSize / 2 - 12 - 60, bottom: 14 + (m.mic - 60) / 2, width: 60, height: 60, zIndex: 6 }}>
-      <BtnArt kind="cancel" size={60} glyph={crossGlyph} label="とりけし" calm={p.calm} />
+    <button data-mic-cancel aria-label="とりけし" onClick={cancelTake} style={{ ...reset, position: 'absolute', left: slot1, bottom: rowBottom(bw), width: bw, height: bw, zIndex: 6 }}>
+      <BtnArt kind="cancel" size={bw} glyph={crossGlyph} label="とりけし" calm={p.calm} />
     </button>
   ) : null;
 
@@ -353,6 +370,7 @@ export function Composer(p: ComposerProps) {
             <div data-textbar style={{ position: 'absolute', left: 14, right: 14, bottom: 0, height: 64, display: 'flex', gap: 8, alignItems: 'center', paddingBottom: 'max(6px, env(safe-area-inset-bottom))' }}>
               <button data-mic-back aria-label="はなす" onClick={() => p.setKb(false)} style={{ width: MIN_HIT, height: MIN_HIT, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', flex: 'none', padding: 0, display: 'grid', placeItems: 'center' }}><svg width="26" height="26" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill={NIGHT} /><path d="M5 11 C5 16 8 18.5 12 18.5 C16 18.5 19 16 19 11" fill="none" stroke={NIGHT} strokeWidth="2" strokeLinecap="round" /></svg></button>
               {p.onBluena && <BluenaButton onClick={p.onBluena} pulse={p.bluenaPulse} size={44} />}
+              {p.attach && <button data-phone-btn aria-label="スマホから えらぶ" onClick={() => fileIn.current?.click()} style={{ ...reset, width: 48, height: 48, flex: 'none' }}><BtnArt kind="phone" size={48} glyph={phoneGlyph} calm={p.calm} /></button>}
               {!p.hidePic && <button data-pic-toggle aria-label="しゃしん" onClick={p.onPicToggle} style={{ width: 44, height: 44, borderRadius: '50%', border: `2px solid ${CREAM}66`, background: 'transparent', cursor: 'pointer', flex: 'none', padding: 0, display: 'grid', placeItems: 'center' }}><svg width="20" height="20" viewBox="0 0 22 22"><rect x="2" y="4" width="18" height="14" rx="3" fill="none" stroke={CREAM} strokeWidth="2" /><circle cx="8" cy="9.5" r="2" fill={CREAM} /><path d="M3 16 L9 11 L13 14 L16 12 L20 16" fill="none" stroke={CREAM} strokeWidth="2" strokeLinejoin="round" /></svg></button>}
               <input ref={p.inputRef} data-chat-input value={p.text} maxLength={2000} onChange={(e) => p.setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) p.onSendText(); }} style={{ flex: 1, minWidth: 0, fontSize: 17, padding: '12px 18px', borderRadius: 999, border: `2px solid ${CREAM}55`, background: '#1d163399', color: CREAM, fontFamily: FONT, outline: 'none' }} />
               <button data-chat-send aria-label="おくる" disabled={!p.text.trim()} onClick={p.onSendText} style={{ width: MIN_HIT, height: MIN_HIT, borderRadius: '50%', border: 'none', background: CREAM, cursor: p.text.trim() ? 'pointer' : 'default', opacity: p.text.trim() ? 1 : 0.5, flex: 'none' }}><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10 L17 3 L13 17 L10 11 Z" fill={NIGHT} /></svg></button>
@@ -385,13 +403,16 @@ export function Composer(p: ComposerProps) {
             )}
                         {cancelBtn}
             {!latched && bluenaBtn}
+            {!latched && phoneBtn}
             {p.leftTools}
             {micBtn}
             {kbBtn}
           </>
         )}
       </div>
-      {p.hint && !p.kb && !p.talking && <div data-hint style={{ position: 'absolute', left: 0, right: 0, bottom: m.bottom + 6, textAlign: 'center', fontSize: 14, pointerEvents: 'none' }}><span style={{ background: '#1d1633dd', border: `2px solid ${CREAM}55`, borderRadius: 999, padding: '4px 14px' }}>{micStyle === 'tap' ? 'マイクを タップで はなす' : micStyle === 'hold' ? 'ながおしで はなす' : 'マイクを タップ か ながおしで はなす'}</span></div>}
+      {p.hint && !p.kb && !p.talking && !p.attach?.tray.items.length && <div data-hint style={{ position: 'absolute', left: 0, right: 0, bottom: m.bottom + 6, textAlign: 'center', fontSize: 14, pointerEvents: 'none' }}><span style={{ background: '#1d1633dd', border: `2px solid ${CREAM}55`, borderRadius: 999, padding: '4px 14px' }}>{micStyle === 'tap' ? 'マイクを タップで はなす' : micStyle === 'hold' ? 'ながおしで はなす' : 'マイクを タップ か ながおしで はなす'}</span></div>}
+      {p.attach && <input ref={fileIn} data-phone-input type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { void p.attach?.files(e.target.files); e.target.value = ''; }} />}
+      {p.attach && !p.talking && <AttachTrayView a={p.attach} bottom={p.kb ? m.bottom + 6 : m.bottom + 8} />}
       {p.children}
     </div>
   );

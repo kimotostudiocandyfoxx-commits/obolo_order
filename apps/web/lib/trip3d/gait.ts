@@ -9,8 +9,10 @@
  * rush in the middle of the step and crawl at the ends: visible foot sliding at any single speed).
  */
 export const HIP_Y = 0.24;
-/** leg swing amplitude (rad): walk (0.72 = 41 deg each way), and what a full run adds (0.98 = 56 deg). R139 (owner: slower limbs, faster travel): the swing was 0.5 / 0.85; bigger swing = longer strides, so the same ground speed needs fewer cycles per second. The hip pivot is only 0.24 figure units above the boots, so stride <= 4 * 0.24 = 0.96 is the hard ceiling of a rigid leg */
-export const LEG_A0 = 0.72, LEG_A1 = 0.26;
+/** leg swing amplitude (rad): walk (0.76 = 43.5 deg each way), and what a full run adds (1.01 = 58 deg). R139 (owner: slower limbs, faster travel): the swing was 0.5 / 0.85; bigger swing = longer strides, so the same ground speed needs fewer cycles per second. The hip pivot is only 0.24 figure units above the boots, so stride <= 4 * 0.24 = 0.96 is the hard ceiling of a rigid leg */
+export const LEG_A0 = 0.76, LEG_A1 = 0.25;
+/** R140 (owner: still a bit faster): the body travels SLIP_K x the planted stride per cycle, i.e. the planted boot is allowed to slide back a little (mean 6 %, with the wave's own ripple about 13 % rms in all) so the ground speed rises without more cycles per second or a swing past 44 / 58 degrees */
+export const SLIP_K = 1.06;
 export const legAmpOf = (run: number) => LEG_A0 + LEG_A1 * run;
 /** how triangular the leg wave is (0 = the old sine, 1 = a pure triangle) */
 export const LEG_TRI = 0.86;
@@ -28,14 +30,14 @@ export const GAIT = { minHz: 1.5, maxHz: 3.2, ampFloor: 0.2 } as const;
  * Fast enough: full amplitude, cadence = speed / stride. Slow (a friend's stroll): the cadence stays at MIN_HZ and the stride shrinks (amplitude) so the boots still do not slide.
  */
 export function gaitFor(speedFig: number, run: number): { hz: number; amp: number } {
-  const full = strideFig(1, run);
+  const full = strideFig(1, run) * SLIP_K;
   const hz0 = speedFig / full;
   if (hz0 >= GAIT.minHz) return { hz: Math.min(GAIT.maxHz, hz0), amp: 1 };
-  const amp = Math.max(GAIT.ampFloor, ampForStride(speedFig / GAIT.minHz, run));
-  return { hz: Math.max(0.2, speedFig / Math.max(1e-4, strideFig(amp, run))), amp };
+  const amp = Math.max(GAIT.ampFloor, ampForStride(speedFig / GAIT.minHz / SLIP_K, run));
+  return { hz: Math.max(0.2, speedFig / Math.max(1e-4, strideFig(amp, run) * SLIP_K)), amp };
 }
 /** the cadence (cycles / s) for the CURRENT pose amplitude (the smoothed one): ground speed over the stride that amplitude gives */
-export const cadenceFor = (speedFig: number, amp: number, run: number) => Math.min(GAIT.maxHz + 0.6, speedFig / Math.max(0.05, strideFig(Math.max(amp, GAIT.ampFloor), run)));
+export const cadenceFor = (speedFig: number, amp: number, run: number) => Math.min(GAIT.maxHz + 0.6, speedFig / Math.max(0.05, strideFig(Math.max(amp, GAIT.ampFloor), run) * SLIP_K));
 
 /** the leg's swing angle (rad) at phase ph: chosen so the boot's FORE-AFT position is  HIP_Y * sin(amp * LEG_A) * lw  (linear in the wave: a triangle gives a constant ground speed) */
 export const legAngle = (ph: number, amp: number, run: number) => Math.asin(Math.max(-1, Math.min(1, Math.sin(Math.min(1.4, amp * legAmpOf(run))) * legWave(ph))));

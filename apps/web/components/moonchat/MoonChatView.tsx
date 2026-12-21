@@ -28,7 +28,12 @@ import { PreviewMachine, bubbleGeom, planPreview, type PreviewPlan } from '@/lib
 import { useKeyboardInset } from '@/lib/moonchat/keyboard';
 import { readWorkCard, workCardMeta, type CardItem } from '@/lib/moonchat/workCard';
 import { BluenaSheet } from './BluenaSheet';
+import { useAttach } from './AttachTray';
+import { revokeItem } from '@/lib/moonchat/attachBrowser';
+import { toCards, type AttachItem } from '@/lib/moonchat/attach';
 import { BigBubble } from './BigBubble';
+import { BrushPlate } from './BrushPlate';
+import { shelfHash } from '@/lib/bluena/shelfStyle';
 import { HUG_P, textMaxWidth } from '@/lib/moonchat/bubble';
 import { CardPreview, WorkCardView, useCardPreview } from './WorkCardView';
 
@@ -507,6 +512,13 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [sheet, setSheet] = useState(false);
   const cardPv = useCardPreview();
   const kbInset = useKeyboardInset();
+  // pictures / videos from the phone (MOCK: local object URLs, shown as a media card; revoked when the chat closes)
+  const sentMedia = useRef<AttachItem[]>([]);
+  useEffect(() => () => { sentMedia.current.forEach(revokeItem); }, []);
+  const attach = useAttach(false, (items) => {
+    sentMedia.current.push(...items);
+    setEntries((c) => [...c, { key: `media${Date.now()}`, side: 'me' as const, kind: 'cards' as const, cards: toCards(items), chunks: [], status: 'sent' as const, instant: true }]);
+  });
   const sendCards = async (items: CardItem[]) => {
     setSheet(false);
     const wc = workCardMeta(items);
@@ -731,9 +743,9 @@ export function MoonChatView(p: MoonChatViewProps) {
             <TimelineRow side={e.side} compact={compact} base={b} status={e.status} dataKey={e.key}>
               {e.status === 'failed' && <button data-retry onClick={() => retry(e)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flex: 'none', background: 'none', border: 'none', cursor: 'pointer', color: CREAM, fontFamily: FONT, padding: 0, minHeight: 44 }}><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#e8573d" stroke={NIGHT} strokeWidth="2" /><path d="M13 6 L13 15" stroke="#fff" strokeWidth="3" strokeLinecap="round" /><circle cx="13" cy="19.5" r="1.8" fill="#fff" /></svg><span style={{ fontSize: 13, WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>もういちど</span></button>}
               {e.kind === 'cards' && e.cards ? <WorkCardView items={e.cards} side={mineE ? 'me' : 'them'} base={compact ? 15 : 18} onOpen={cardPv.open} /> : e.kind === 'image' && e.src ? <FloatPic src={e.src} h={compact ? 100 : 140} tilt={mineE ? 1.5 : -1.5} /> : (
-                <div data-body={listed ? '' : undefined} style={{ minWidth: 0, opacity: e.status === 'sending' ? 0.7 : 1, background: listed ? 'rgba(24,19,56,.8)' : 'rgba(24,19,56,.5)', borderRadius: listed ? 16 : 14, padding: listed ? (compact ? '5px 12px' : '7px 16px') : (compact ? '2px 10px' : '3px 14px'), boxSizing: 'border-box', maxWidth: '100%' }}>
+                <BrushPlate seed={shelfHash(e.key)} fill={listed ? 'rgba(24,19,56,.82)' : 'rgba(24,19,56,.5)'} line={listed ? '#8a8fbd' : 'transparent'} data-body={listed ? '' : undefined} style={{ minWidth: 0, opacity: e.status === 'sending' ? 0.7 : 1, padding: listed ? (compact ? '5px 12px' : '7px 16px') : (compact ? '2px 10px' : '3px 14px'), boxSizing: 'border-box', maxWidth: '100%' }}>
                   {e.chunks.map((c) => <div key={c.key}><TypeLine plan={c.plan} base={listed ? oldBase : (c.plan.text.length > 22 && !mineE ? base * 0.9 : b)} calm={calm || mineE} atOnce={calm} rv={rvProp} instant={e.instant || c.instant || (lastThem >= 0 && !mineE && shown.indexOf(e) < lastThem)} tone={mineE ? 'me' : 'them'} /></div>)}
-                </div>
+                </BrushPlate>
               )}
               {e.undo && <button data-undo onClick={() => void retract(e)} style={{ flex: 'none', minHeight: 44, padding: '0 14px', borderRadius: 999, border: `2px solid ${CREAM}`, background: '#1d1633ee', color: CREAM, fontFamily: FONT, fontSize: 14, cursor: 'pointer' }}>なおす</button>}
             </TimelineRow>
@@ -795,6 +807,7 @@ export function MoonChatView(p: MoonChatViewProps) {
         calm={calm}
         onPicToggle={() => setTray((v) => !v)}
         onBluena={() => setSheet(true)}
+        attach={attach}
       >
         {[...text].length > MAX_TEXT * 0.9 && <span data-count style={{ position: 'absolute', right: 80, bottom: bottomUi + 4, fontSize: 11, opacity: 0.8 }}>{MAX_TEXT - [...text].length}</span>}
       </Composer>
