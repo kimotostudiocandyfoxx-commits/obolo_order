@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { DomeBg } from './domeBg';
 import { PLANET_SLOTS } from '@/lib/bluena/planetView';
 import { SKY, skyDown, skyGo, skyInit, skyMove, skyStep, skyTapSide, skyUp, skyVisible, type SkyState } from '@/lib/bluena/skySlide';
-import { newPainter, paintSlice, brushData, type Painter, type SkyKind } from './skyTex';
+import type { Painter, SkyKind } from './skyTex';
 import { SKY_DIST, SKY_FOV, skyEntrance, skyLayout, skyZoneHit, type SkyPos, skyLookFrom, skySrcFrom, skyDiscUrl, SKY_VARIANTS } from '@/lib/bluena/skyLook';
 
 /**
@@ -31,6 +31,8 @@ const LOCK_LOOK = { kind: 'mercury' as SkyKind, cloud: false, halo: [0.4, 0.45, 
 const LOCK_TEX = { map: null as unknown as THREE.Texture, cloud: null, ok: true, clOk: true, at: 0 };
 /** The planet's place comes ONLY from uPos / uScl (one uniform scale): never from modelMatrix, because the dome group above scales itself non-uniformly while it rises (y 0.04 -> 1), which squashed the planet into an oval */
 const VS_SKY = 'uniform mat4 uProj; uniform vec3 uPos; uniform float uScl; varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vN = normal; vec4 w = vec4(position * uScl + uPos, 1.0); vV = normalize(-w.xyz); gl_Position = uProj * w; }';
+/** where the baked sky textures live */
+const SKY_BAKED = '/lab/moon/sky/';
 const FS_COMMON = 'uniform float uOpacity; uniform vec3 uLight;';
 
 /** ?skystyle=1 watercolour | 2 Van Gogh | 3 visible brush (gouache) | 4 chalk pastel */
@@ -78,35 +80,43 @@ export function createSkyBg(o: { pos?: SkyPos; reduced: boolean; light: boolean;
   const haloG = new THREE.PlaneGeometry(1, 1);
   const flat = new THREE.DataTexture(new Uint8Array([60, 60, 80, 255]), 1, 1); flat.colorSpace = THREE.SRGBColorSpace; flat.needsUpdate = true;
   const lockFlat = new THREE.DataTexture(new Uint8Array([34, 36, 62, 255]), 1, 1); lockFlat.colorSpace = THREE.SRGBColorSpace; lockFlat.needsUpdate = true; // a locked planet: a dark silhouette, not shown as a surface yet
-  const brushTex = new THREE.DataTexture(brushData(128) as Uint8Array<ArrayBuffer>, 128, 128, THREE.RGBAFormat); brushTex.wrapS = brushTex.wrapT = THREE.RepeatWrapping; brushTex.minFilter = brushTex.magFilter = THREE.LinearFilter; brushTex.generateMipmaps = false; brushTex.needsUpdate = true;
+  // the brush overlay: baked (public/lab/moon/sky/brush.png, scripts/moonassets/bake-sky-textures.mjs); a neutral 1 px stand-in until it is in, the code-made one (skyTex.brushData) only if the file fails
+  const brushTex = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, THREE.RGBAFormat); brushTex.wrapS = brushTex.wrapT = THREE.RepeatWrapping; brushTex.minFilter = brushTex.magFilter = THREE.LinearFilter; brushTex.generateMipmaps = false; brushTex.needsUpdate = true;
+  const brushU: THREE.IUniform<THREE.Texture> = { value: brushTex }; // shared by the three planet materials; swapped for the baked texture when it arrives
+  const brushSet = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.flipY = false; t.needsUpdate = true; brushU.value = t; };
+  if (typeof window !== 'undefined') new THREE.TextureLoader().load(SKY_BAKED + 'brush.png', brushSet, undefined, () => { void import('./skyTex').then((m) => brushSet(new THREE.DataTexture(m.brushData(128) as Uint8Array<ArrayBuffer>, 128, 128, THREE.RGBAFormat))); });
   const imgTex: Record<string, THREE.Texture | null> = {};
   if (SRC !== 'proc' && typeof window !== 'undefined') for (const id of ['moon', 'jupiter', 'mercury']) { imgTex[id] = null; new THREE.TextureLoader().load(skyDiscUrl(id), (t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; imgTex[id] = t; }, undefined, () => undefined); }
   const flatC = new THREE.DataTexture(new Uint8Array([255, 255, 255, 0]), 1, 1); flatC.needsUpdate = true;
   const tex: Record<string, { map: THREE.Texture; cloud: THREE.Texture | null; ok: boolean; clOk: boolean; at: number }> = {};
   const big = typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) >= 600 && !o.light;
-  const painters: { p: Painter; id: string; cloud: boolean }[] = [];
+  // the planet surfaces are BAKED files (scripts/moonassets/bake-sky-textures.mjs, the S1 watercolour painter run offline): the start planet loads at once, the neighbours when the browser is idle.
+  // The code painter (skyTex.ts, loaded only on a failure) is the fallback when a file does not load.
+  const painters: { p: Painter; id: string }[] = [];
+  const mkTex = (img: unknown) => { const t = new THREE.Texture(img as HTMLImageElement); t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
+  const setMap = (id: string, t: THREE.Texture) => { const e = tex[id]; if (e && !e.ok) { e.map = t; e.ok = true; e.at = nowT; } };
   const queuePaint = (id: string) => {
     const look = LOOK[id]; if (!look || tex[id]) return;
-    tex[id] = { map: flat, cloud: look.cloud ? flatC : null, ok: false, clOk: !look.cloud, at: 0 };
-    const w = big ? 1536 : 1024; painters.push({ p: newPainter(look.kind, w, w / 2), id, cloud: false });
+    tex[id] = { map: flat, cloud: null, ok: false, clOk: true, at: 0 };
+    const w = big ? 1536 : 1024;
+    new THREE.TextureLoader().load(`${SKY_BAKED}${id}-${w}.webp`, (t) => { const m = mkTex(t.image); t.dispose(); setMap(id, m); }, undefined, () => {
+      void import('./skyTex').then((m) => { painters.push({ p: m.newPainter(look.kind, w, w / 2), id }); kick(); });
+    });
   };
   let paintTimer = 0;
   let pumpEnd = 0;
   const pump = () => {
     paintTimer = 0; const cur = painters[0]; if (!cur) return;
-    const t0 = performance.now(), budget = pumpEnd ? Math.min(40, Math.max(7, (t0 - pumpEnd) * 0.3)) : 7; // ~30 % of the time the page leaves free: 7 ms at 60 fps, more when frames are slow
-    const fin = paintSlice(cur.p, budget); pumpEnd = performance.now();
-    if (fin) {
-      const t = new THREE.DataTexture(cur.p.data as Uint8Array<ArrayBuffer>, cur.p.w, cur.p.h, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.colorSpace = cur.cloud ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.needsUpdate = true;
-      const e = tex[cur.id]; if (cur.cloud) { e.cloud = t; e.clOk = true; } else { e.map = t; e.ok = true; e.at = nowT; }
-      painters.shift();
-    }
-    if (painters.length) paintTimer = window.setTimeout(pump, 0);
+    const t0 = performance.now(), budget = pumpEnd ? Math.min(40, Math.max(7, (t0 - pumpEnd) * 0.3)) : 7;
+    void import('./skyTex').then((m) => {
+      const fin = m.paintSlice(cur.p, budget); pumpEnd = performance.now();
+      if (fin) { const t = new THREE.DataTexture(cur.p.data as Uint8Array<ArrayBuffer>, cur.p.w, cur.p.h, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; setMap(cur.id, t); painters.shift(); }
+      if (painters.length) paintTimer = window.setTimeout(pump, 0);
+    });
   };
   const kick = () => { if (!paintTimer && painters.length) paintTimer = window.setTimeout(pump, 0); };
-  for (const id of ['moon', 'jupiter', 'mercury']) { if (id === (o.startId ?? 'moon')) queuePaint(id); }
-  for (const id of ['moon', 'jupiter', 'mercury']) queuePaint(id);
-  kick();
+  queuePaint(o.startId && LOOK[o.startId] ? o.startId : 'moon');
+  if (typeof window !== 'undefined') { const rest = () => { for (const id of ['moon', 'jupiter', 'mercury']) queuePaint(id); }; const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback; if (ric) ric(rest, { timeout: 1500 }); else window.setTimeout(rest, 300); }
 
   /** the planet shader: soft round lighting (no night black, NO rim glow, NO halo: owner 2026-12-21), a crisp anti-aliased silhouette, and ONE of four paint looks chosen by `uStyle` (?skystyle=1..4) */
   const PLANET_FS = 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; uniform sampler2D uMap; uniform float uSpin; uniform vec3 uRim; uniform float uSpec; uniform float uNight; uniform float uFade; uniform sampler2D uBrush; uniform float uPaint; uniform float uStyle; uniform vec4 uV1; uniform vec4 uV2; uniform vec4 uV3; uniform sampler2D uImg; uniform float uImgMode; uniform float uImgR; ' + FS_COMMON +
@@ -148,7 +158,7 @@ export function createSkyBg(o: { pos?: SkyPos; reduced: boolean; light: boolean;
     ' float g = exp(-max(d - 1.0, 0.0) * 7.5) * (1.0 - smoothstep(1.0, 1.34, d)) * side; gl_FragColor = vec4(uCol, uOpacity * uFade * g * uK);\n#include <colorspace_fragment>\n}';
   type Slot = { halo: THREE.Mesh; sph: THREE.Mesh; cloud: THREE.Mesh; pm: THREE.ShaderMaterial; cm: THREE.ShaderMaterial; hm: THREE.ShaderMaterial; id: string };
   const slots: Slot[] = [0, 1, 2].map((n) => {
-    const pm = mk({ uMap: { value: flat }, uSpin: { value: 0 }, uRim: { value: new THREE.Color(0.4, 0.6, 1) }, uSpec: { value: 0 }, uNight: { value: 0.05 }, uFade: { value: 1 }, uBrush: { value: brushTex }, uPaint: { value: 1 }, uStyle: { value: STYLE }, uV1: { value: new THREE.Vector4(VAR.grain, VAR.wash, VAR.sat, VAR.contrast) }, uV2: { value: new THREE.Vector4(VAR.bias, VAR.wet, VAR.line, VAR.stip) }, uV3: { value: new THREE.Vector4(VAR.pool, 0, 0, 0) }, uImg: { value: flat }, uImgMode: { value: 0 }, uImgR: { value: Number(new URLSearchParams(SEARCH).get('imgr')) || 0.4 }, uPos: { value: new THREE.Vector3() }, uScl: { value: 1 } }, VS_SKY, PLANET_FS);
+    const pm = mk({ uMap: { value: flat }, uSpin: { value: 0 }, uRim: { value: new THREE.Color(0.4, 0.6, 1) }, uSpec: { value: 0 }, uNight: { value: 0.05 }, uFade: { value: 1 }, uBrush: brushU, uPaint: { value: 1 }, uStyle: { value: STYLE }, uV1: { value: new THREE.Vector4(VAR.grain, VAR.wash, VAR.sat, VAR.contrast) }, uV2: { value: new THREE.Vector4(VAR.bias, VAR.wet, VAR.line, VAR.stip) }, uV3: { value: new THREE.Vector4(VAR.pool, 0, 0, 0) }, uImg: { value: flat }, uImgMode: { value: 0 }, uImgR: { value: Number(new URLSearchParams(SEARCH).get('imgr')) || 0.4 }, uPos: { value: new THREE.Vector3() }, uScl: { value: 1 } }, VS_SKY, PLANET_FS);
     const cm = mk({ uMap: { value: flatC }, uSpin: { value: 0 }, uFade: { value: 1 }, uPos: { value: new THREE.Vector3() }, uScl: { value: 1 } }, VS_SKY, CLOUD_FS);
     const hm = mk({ uCol: { value: new THREE.Color(0.3, 0.5, 1) }, uK: { value: 1 }, uFade: { value: 1 }, uPos: { value: new THREE.Vector3() }, uScl: { value: 1 } }, VS_SKY, HALO_FS, THREE.AdditiveBlending);
     const halo = ro(new THREE.Mesh(haloG, hm), 5.2), sph = ro(new THREE.Mesh(sphG, pm), 5.3), cloud = ro(new THREE.Mesh(sphG, cm), 5.4);
@@ -229,7 +239,7 @@ export function createSkyBg(o: { pos?: SkyPos; reduced: boolean; light: boolean;
   };
   return {
     group, setProgress, tick, setFolder: () => undefined, setPlanet, setView, pointer, state: () => st, ready: () => PL_IDS.every((id) => !LOOK[id] || (tex[id]?.ok && tex[id]?.clOk)),
-    dispose: () => { window.clearTimeout(paintTimer); [quadG, sphG, haloG, starG].forEach((g) => g.dispose()); [bgMat, starMat, groundMat, ...slots.flatMap((s) => [s.pm, s.cm, s.hm])].forEach((m) => m.dispose()); nebTex.dispose(); brushTex.dispose(); flat.dispose(); flatC.dispose(); for (const e of Object.values(tex)) { if (e.map !== flat) e.map.dispose(); if (e.cloud && e.cloud !== flatC) e.cloud.dispose(); } },
+    dispose: () => { window.clearTimeout(paintTimer); [quadG, sphG, haloG, starG].forEach((g) => g.dispose()); [bgMat, starMat, groundMat, ...slots.flatMap((s) => [s.pm, s.cm, s.hm])].forEach((m) => m.dispose()); nebTex.dispose(); brushTex.dispose(); brushU.value.dispose(); flat.dispose(); flatC.dispose(); for (const e of Object.values(tex)) { if (e.map !== flat) e.map.dispose(); if (e.cloud && e.cloud !== flatC) e.cloud.dispose(); } },
     stats: { tris: 2 + 4 + 3 * segs[0] * segs[1] * 2 + 2, draws: 6 },
   };
 }
