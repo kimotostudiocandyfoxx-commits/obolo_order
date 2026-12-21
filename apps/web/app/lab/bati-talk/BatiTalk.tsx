@@ -184,8 +184,16 @@ function Timeline({ items, base, onDecide, preview, onRetract, landscape, innerH
   );
 }
 
-export default function BatiTalk() {
-  const q = useSearchParams();
+/**
+ * OVERLAY MODE (owner 12/21): the Moon plaza mounts this very chat (layout 5) over the 3D scene when Bati is tapped: transparent over the sky like the friend chat, a back button, the
+ * conversation starts with Bati's greeting. `align` = where the 3D Bati is on screen (centre x, head top y, boots y, px): the flat Bati starts exactly there (one frame swap) and glides into its place
+ * in the big bubble.
+ */
+export type BatiOverlay = { onBack: () => void; align?: { cx: number; top: number; bottom: number }; /** the host is fading the chat out (leaving) */ leaving?: boolean };
+
+export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
+  const sp = useSearchParams();
+  const q = useMemo(() => { if (!overlay) return sp; const u = new URLSearchParams(sp.toString()); u.set('layout', '5'); u.set('play', '0'); u.set('chrome', '0'); return u; }, [sp, overlay]);
   const layout = parseLayout(q.get('layout'));
   const autoplay = q.get('play') !== '0';
   const kbFake = Number(q.get('kb') ?? 0) || 0;
@@ -232,7 +240,7 @@ export default function BatiTalk() {
   const onTune = (t: VoiceOverrides) => { setTune(t); saveTune(t); vq.current?.setOverrides(t); };
 
   // ---- the conversation
-  const [items, setItems] = useState<Item[]>(() => (autoplay ? [] : show === 'sent' ? [...FINISHED, { id: 7, kind: 'cards', cards: SAMPLE_CARDS, instant: true }, { id: 8, kind: 'bati', text: CARD_REPLY, instant: true }] : FINISHED));
+  const [items, setItems] = useState<Item[]>(() => (autoplay ? [] : overlay ? [{ id: 1, kind: 'bati', text: 'やあ！ なにを つくろうか？' }] : show === 'sent' ? [...FINISHED, { id: 7, kind: 'cards', cards: SAMPLE_CARDS, instant: true }, { id: 8, kind: 'bati', text: CARD_REPLY, instant: true }] : FINISHED));
   const [speaking, setSpeaking] = useState(false);
   const [run, setRun] = useState(0);
   const nextId = useRef(100);
@@ -381,6 +389,27 @@ export default function BatiTalk() {
   const content = (it: Item, b: number) => it.kind === 'price' ? <PriceCard it={it} base={b} onDecide={decide} /> : it.kind === 'result' ? <ResultCard it={it} base={b} onOpen={prev.open} /> : it.kind === 'bati' ? <Line key={it.id} text={it.text} base={b} instant={it.instant} /> : null;
 
   const figRef = useRef<HTMLImageElement>(null);
+  // the hand-over from the 3D Bati: the flat Bati is first drawn exactly over it (same head top / boots / centre), then glides into its place in the big bubble
+  const boxRef = useRef<HTMLDivElement>(null);
+  const alignRef = useRef(overlay?.align);
+  useEffect(() => {
+    // two frames after mount (the viewport size has settled, the layout is final), still hidden until then
+    let r2 = 0, t = 0;
+    const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => {
+      const a = alignRef.current, el = boxRef.current, img = figRef.current;
+      alignRef.current = undefined;
+      if (el) el.style.visibility = 'visible';
+      if (!a || !el || !img) return;
+      const r = img.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const k = (a.bottom - a.top) / r.height, dx = a.cx - (r.left + r.width / 2), dy = a.bottom - r.bottom;
+      el.style.transformOrigin = '50% 100%';
+      el.style.transition = 'none';
+      el.style.transform = `translate(${dx}px, ${dy}px) scale(${k})`;
+      t = window.setTimeout(() => { el.style.transition = 'transform 560ms cubic-bezier(.2,.9,.25,1)'; el.style.transform = 'none'; }, 420);
+    }); });
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); clearTimeout(t); };
+  }, []);
   /** where the tail points: Bati's mouth, in client coordinates */
   const mouth = () => { const r = figRef.current?.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width * BATI_LOOK.mouth.x, y: r.top + r.height * BATI_LOOK.mouth.y } : null; };
   const fig = (h: number, style?: CSSProperties) => (
@@ -406,7 +435,7 @@ export default function BatiTalk() {
     stage = (
       <div data-fit={fit} style={{ position: 'relative', height: '100%' }}>
         {bubble}
-        <div data-bati-box style={{ position: 'absolute', left: g.bati.left, bottom: g.bati.bottom, width: figW, zIndex: 2, paddingBottom: 6 }}>{floor}{fig(figH)}</div>
+        <div data-bati-box ref={boxRef} style={{ visibility: overlay?.align ? 'hidden' : undefined, position: 'absolute', left: g.bati.left, bottom: g.bati.bottom, width: figW, zIndex: 2, paddingBottom: 6 }}>{floor}{fig(figH)}</div>
         {landscape
           ? <ThreadRail groups={groups} current={rail.current} onSelect={switchTo} onNew={newThread} onDrawer={() => dispatch({ t: 'drawer', open: true })} orientation="v" size={52} style={{ position: 'absolute', left: 0, top: 0, height: stageH, width: railW, padding: '4px 0', zIndex: 3 }} />
           : <ThreadRail groups={groups} current={rail.current} onSelect={switchTo} onNew={newThread} onDrawer={() => dispatch({ t: 'drawer', open: true })} orientation="h" size={48} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: stripH, padding: '0 8px', zIndex: 3 }} />}
@@ -479,7 +508,7 @@ export default function BatiTalk() {
   }
 
   return (
-    <div data-bati-talk data-layout={layout} data-kb={kb ? 1 : 0} data-reserve={reserve} style={{ position: 'fixed', left: 0, top: vp.top, width: '100%', height: vp.h, overflow: 'hidden', background: sky, backgroundSize: 'cover', backgroundPosition: 'center bottom', fontFamily: FONT, color: CREAM, touchAction: 'manipulation' }} onPointerDownCapture={() => vq.current?.unlock()}>
+    <div data-bati-talk data-layout={layout} data-kb={kb ? 1 : 0} data-reserve={reserve} style={{ position: 'fixed', left: 0, top: vp.top, width: '100%', height: vp.h, overflow: 'hidden', background: overlay ? 'transparent' : sky, backgroundSize: 'cover', backgroundPosition: 'center bottom', fontFamily: FONT, color: CREAM, touchAction: 'manipulation' }} onPointerDownCapture={() => vq.current?.unlock()}>
       <style>{TYPE_CSS + `
 @keyframes bt-idle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
 @keyframes bt-talk{0%,100%{transform:scale(1,1) translateY(0)}35%{transform:scale(1.035,.965) translateY(0)}70%{transform:scale(.98,1.03) translateY(-3px)}}
@@ -492,6 +521,7 @@ export default function BatiTalk() {
       <div data-inner style={{ position: 'absolute', left: 0, right: 0, top: 0, height: innerH, overflow: 'hidden' }}>
         {/* top bar */}
         <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: TOP_H, display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px' }}>
+          {overlay && <button data-back aria-label="もどる" onClick={overlay.onBack} style={{ flex: 'none', width: 44, height: 44, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', display: 'grid', placeItems: 'center' }}><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={NIGHT} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
           <b style={{ fontSize: 18, flex: 'none', whiteSpace: 'nowrap', WebkitTextStroke: `4px ${NIGHT}`, paintOrder: 'stroke fill' }}>バティ</b>
           {chrome && (
             <div data-lab-chrome style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center', fontSize: 12, minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
