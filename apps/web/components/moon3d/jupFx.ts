@@ -35,8 +35,8 @@ export type MoonFx = {
 };
 
 export function createMoonFx(o: { scene: THREE.Scene; cam: THREE.Camera; light: boolean; reduced?: boolean; style?: 'opaque' | 'jupiter' }): MoonFx {
-  if ((o.style ?? 'opaque') === 'opaque') {
-    // THE MOON'S OWN LOOK (owner 12/21): opaque hand-painted brush strokes, no alpha blending, no round shapes (components/moon3d/strokeFx.ts). Jupiter's createBrushFx below stays as it was (?fx=jupiter).
+  if (o.style === 'opaque') {
+    // OPT-IN (?fx=opaque; the owner preferred the Jupiter-style look, so it is NOT the default): opaque hand-painted brush strokes, no alpha blending, no round shapes (components/moon3d/strokeFx.ts). Jupiter's createBrushFx below stays as it was (?fx=jupiter).
     const sfx = createStrokeFx({ scene: o.scene, light: o.light, reduced: o.reduced });
     let acc = 0;
     return {
