@@ -62,13 +62,6 @@ describe('pad sparkle', () => {
   });
 });
 
-import { holoFrom } from './summon';
-describe('hologram style', () => {
-  it("defaults to the monochrome 'tint' look; ?holo=color opts into the colour cut-outs", () => {
-    expect(holoFrom(null)).toBe('tint'); expect(holoFrom(undefined)).toBe('tint'); expect(holoFrom('x')).toBe('tint'); expect(holoFrom('color')).toBe('color');
-  });
-});
-
 import { HERO_SLOT, PICK_CAM, holoSlot, holoSpread, padFriendSpot, padHeroSlot, padPickDist } from './summon';
 describe('the picker close-up and the hero\'s slot (owner 12/21: a frontal close-up, the hero in front of the shell)', () => {
   const ASPECTS = [360 / 640, 390 / 844, 430 / 932, 768 / 1024, 1024 / 768, 1180 / 820, 1366 / 1024];

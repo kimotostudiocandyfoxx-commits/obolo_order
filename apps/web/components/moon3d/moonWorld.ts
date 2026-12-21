@@ -109,7 +109,7 @@ export type WorldOpts = {
   onPreview: (userId: string | null) => void;
   onProject: (list: Proj[]) => void;
   /** the summon pad (lib/moon3d/summon.ts): null / omitted = no pad (?summon=0) */
-  summon?: { holo?: 'tint' | 'color'; variant: PadVariant; picker: PickerMode; reduced: boolean; onEvent: (e: PadEvent) => void; shell?: ShellData | null } | null;
+  summon?: { variant: PadVariant; picker: PickerMode; reduced: boolean; onEvent: (e: PadEvent) => void; shell?: ShellData | null } | null;
 };
 
 export function createMoonWorld(o: WorldOpts) {
@@ -201,7 +201,7 @@ export function createMoonWorld(o: WorldOpts) {
   const shadow = (x: number, z: number, sx: number, sz = sx) => { if (shN < SH_MAX) shadows.setMatrixAt(shN++, mat4.compose(v3a.set(x, 0.02, z), q0, v3b.set(sx, 1, sz))); };
 
   pad = o.summon ? createSummonPad({
-    variant: o.summon.variant, holo: o.summon.holo, shell: o.summon.shell, light: o.light, reduced: o.summon.reduced, picker: o.summon.picker, scene, cam, figH: SC.FRIEND_H_U,
+    variant: o.summon.variant, shell: o.summon.shell, light: o.light, reduced: o.summon.reduced, picker: o.summon.picker, scene, cam, figH: SC.FRIEND_H_U,
     screen: (x, y, z) => screenB(x, y, z),
     pxAt: (x, y, z) => pxPerUnit(cam.position.distanceTo(v3a.set(x, y + bendY(x, z), z))),
     onEvent: (e) => { if (e.type === 'confirm' && e.entry.kind === 'friend') ensureFriend(e.entry.id); o.summon?.onEvent(e); },
