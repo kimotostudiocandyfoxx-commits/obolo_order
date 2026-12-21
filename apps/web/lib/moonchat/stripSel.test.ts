@@ -32,3 +32,44 @@ describe('keyboard sticker strip: the chosen one stands out', () => {
     expect(STRIP_PAD + (STRIP_TAP + 8)).toBeGreaterThanOrEqual(s);
   });
 });
+
+import { CAR_MAX_JUMP, CAR_NEAR, CAR_SLOP, CAR_W, carScale, carX, dragPos, nearestIdx, settleIdx, tapIdx } from './stripSel';
+describe('keyboard carousel: centre = chosen, swipe, snap', () => {
+  it('nearest to the centre, clamped at both ends', () => {
+    expect(nearestIdx(2.4, 5)).toBe(2);
+    expect(nearestIdx(2.6, 5)).toBe(3);
+    expect(nearestIdx(-0.7, 5)).toBe(0);
+    expect(nearestIdx(9, 5)).toBe(4);
+  });
+  it('a slow release snaps to the nearest, a flick carries on, never past the ends or more than a few places', () => {
+    expect(settleIdx(2.3, 0, 10)).toBe(2);
+    expect(settleIdx(2.3, 1, 10)).toBe(2);
+    expect(settleIdx(2.3, 12, 10)).toBe(4); // a flick towards higher
+    expect(settleIdx(2.3, -12, 10)).toBe(1);
+    expect(settleIdx(2.3, 500, 10)).toBe(Math.round(2.3 + CAR_MAX_JUMP));
+    expect(settleIdx(3.8, 40, 5)).toBe(4);
+    expect(settleIdx(0.2, -40, 5)).toBe(0);
+  });
+  it('dragging left (negative dx) brings the later stickers to the centre; the ends clamp', () => {
+    expect(dragPos(1, -CAR_NEAR, 5)).toBeCloseTo(2);
+    expect(dragPos(1, CAR_NEAR * 3, 5)).toBe(0);
+    expect(dragPos(3, -CAR_NEAR * 3, 5)).toBe(4);
+  });
+  it('a tap on a side sticker picks it; a tap on the centre picks the centre', () => {
+    expect(tapIdx(2, 0, 5)).toBe(2);
+    expect(tapIdx(2, carX(1) + 3, 5)).toBe(3);
+    expect(tapIdx(2, carX(-1) - 3, 5)).toBe(1);
+    expect(tapIdx(0, carX(-1), 5)).toBe(0);
+  });
+  it('geometry: the centre is big, a neighbour is half visible in the window, tap slop is small', () => {
+    expect(carScale(0)).toBeCloseTo(1.34);
+    expect(carScale(1)).toBeCloseTo(0.92);
+    expect(carScale(3)).toBeCloseTo(0.92);
+    expect(carX(1)).toBe(CAR_NEAR);
+    const left = carX(1) - 22; const right = carX(1) + 22;
+    expect(left).toBeLessThan(CAR_W / 2);
+    expect(right).toBeGreaterThan(CAR_W / 2); // cut by the window: half visible = swipe is discoverable
+    expect(carX(2) - 22).toBeGreaterThanOrEqual(CAR_W / 2 - 1); // the second neighbour is out
+    expect(CAR_SLOP).toBeLessThan(12);
+  });
+});

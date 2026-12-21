@@ -7,7 +7,7 @@ import { BtnArt, PAINT, INK, blobPath, crossGlyph, kbGlyph, micGlyph, phoneGlyph
 import { loadSheet, motionClock } from '@/lib/moonchat/motionPlayer';
 import { SLOT_JA, SLOT_NAMES, orderedSlots, type StickerPack, type StickerSlot } from '@/lib/moonchat/stickers';
 import { FONT } from './TypeLine';
-import { STRIP_H, STRIP_RAISE, STRIP_REST_SCALE, STRIP_SEL_SCALE, STRIP_SEL_SLOT, STRIP_TAP, STRIP_GAP, STRIP_PAD, scrollToChosen, slotWidth } from '@/lib/moonchat/stripSel';
+import { CAR_NEAR, CAR_SMALL, carRowH, isShortScreen, CAR_SLOP, CAR_W, carScale, carX, dragPos, nearestIdx, settleIdx, tapIdx, STRIP_H, STRIP_RAISE, STRIP_REST_SCALE, STRIP_SEL_SCALE, STRIP_SEL_SLOT, STRIP_TAP, STRIP_GAP, STRIP_PAD, scrollToChosen, slotWidth } from '@/lib/moonchat/stripSel';
 import { ArcFrame, CancelCloud, type ArcState } from './ArcFrame';
 import { BluenaButton } from './BluenaButton';
 import { BrushPlate } from './BrushPlate';
@@ -37,7 +37,7 @@ export function composerMetrics(layout: Layout, w: number, h: number, kb: boolea
   const center = compact ? 72 : small ? 88 : 108;
   const arcH = center + (compact ? 2 : 40); // compact: the tray is just as tall as the centre sticker, which rests right over the mic
   const step = compact ? 64 : w < 360 ? 62 : w < 760 ? 72 : 96;
-  const strip = noStickers ? 0 : STRIP_H;
+  const strip = noStickers ? 0 : kb ? carRowH(h) : STRIP_H;
   const bottom = kb ? 64 + strip + (segments ? 38 : 0) + 10 : layout === 'arc' ? 14 + mic + 8 + (noStickers ? 0 : arcH) : 14 + mic + 8 + strip;
   return { bottom, mic, center, arcH, step };
 }
@@ -314,6 +314,70 @@ export function Composer(p: ComposerProps) {
     if (Math.abs(left - el.scrollLeft) > 0.5) el.scrollTo({ left, behavior: stripSeen.current ? 'smooth' : 'auto' });
     stripSeen.current = true;
   }, [chosenIdx, list.length, p.kb, p.layout]);
+  // ---- keyboard carousel: on the right, the centre sticker = the chosen one (big, painted ring), neighbours half visible; swipe sideways, it snaps (lib/moonchat/stripSel)
+  const [kpos, setKpos] = useState(Math.max(0, chosenIdx));
+  const [kdrag, setKdrag] = useState(false);
+  const kposRef = useRef(kpos);
+  kposRef.current = kpos;
+  const kd = useRef<{ x: number; pos: number; moved: boolean; s: { x: number; t: number }[] } | null>(null);
+  useEffect(() => { if (!kd.current && chosenIdx >= 0 && nearestIdx(kposRef.current, list.length) !== chosenIdx) setKpos(chosenIdx); }, [chosenIdx, list.length]);
+  const kDown = (e: React.PointerEvent) => {
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    kd.current = { x: e.clientX, pos: kposRef.current, moved: false, s: [{ x: e.clientX, t: performance.now() }] };
+    setKdrag(true);
+  };
+  const kMove = (e: React.PointerEvent) => {
+    const d = kd.current;
+    if (!d) return;
+    const dx = e.clientX - d.x;
+    if (Math.abs(dx) > CAR_SLOP) d.moved = true;
+    d.s.push({ x: e.clientX, t: performance.now() });
+    if (d.s.length > 6) d.s.shift();
+    if (d.moved) setKpos(dragPos(d.pos, dx, list.length));
+  };
+  const kUp = (e: React.PointerEvent) => {
+    const d = kd.current;
+    kd.current = null;
+    setKdrag(false);
+    if (!d) return;
+    let i: number;
+    if (!d.moved) {
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      i = tapIdx(kposRef.current, e.clientX - (r.left + r.width / 2), list.length);
+    } else {
+      const a = d.s[0], b = d.s[d.s.length - 1];
+      const dt = Math.max(16, b.t - a.t);
+      const v = e.type === 'pointercancel' || performance.now() - b.t > 90 ? 0 : -((b.x - a.x) / dt) * 1000 / CAR_NEAR; // places per second
+      i = settleIdx(kposRef.current, v, list.length);
+    }
+    setKpos(i);
+    if (list[i]) p.onStripPick(list[i].id);
+  };
+  const carEl = (
+    <div data-carousel data-kdrag={kdrag ? 1 : 0} onPointerDown={kDown} onPointerMove={kMove} onPointerUp={kUp} onPointerCancel={kUp} style={{ position: 'absolute', right: 14, bottom: 64 + 6, width: CAR_W, height: carRowH(p.h), touchAction: 'none', cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none', overflow: 'hidden', maskImage: 'linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%)', WebkitMaskImage: 'linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%)' }}>
+      <div style={{ position: 'absolute', inset: 0, transform: isShortScreen(p.h) ? `scale(${CAR_SMALL})` : undefined, transformOrigin: '50% 50%' }}>
+      {list.map((s, i) => {
+        const o = i - kpos;
+        if (Math.abs(o) > 2.6) return null;
+        const center = i === nearestIdx(kpos, list.length);
+        const sc = carScale(o);
+        return (
+          <div key={s.id} data-slot={s.id} data-chosen={chosenId === s.id ? 1 : 0} data-center={center ? 1 : 0} data-car-it role="button" aria-label={s.name ?? s.id} aria-pressed={chosenId === s.id} title={s.name ?? SLOT_JA[s.emotion ?? 'neutral']} style={{ position: 'absolute', left: `calc(50% + ${carX(o)}px)`, top: '50%', width: STRIP_TAP, height: STRIP_TAP, marginLeft: -STRIP_TAP / 2, marginTop: -STRIP_TAP / 2 - (center ? STRIP_RAISE : 0), transform: `scale(${sc})`, opacity: center ? 1 : 0.78, filter: center ? undefined : 'saturate(.8)', zIndex: center ? 2 : 1, transition: kdrag ? 'none' : 'left 260ms cubic-bezier(.3,.8,.3,1), transform 260ms cubic-bezier(.3,.8,.3,1), opacity 200ms, margin 200ms' }}>
+            <Medal slot={s.still.url ? s : null} size={STRIP_TAP} chibi={chibi} edge={2} />
+            {center && (
+              <svg key={`r${s.id}`} data-strip-ring aria-hidden viewBox="0 0 100 100" width={STRIP_TAP * 1.2} height={STRIP_TAP * 1.2} style={{ position: 'absolute', left: -STRIP_TAP * 0.1, top: -STRIP_TAP * 0.1, pointerEvents: 'none', overflow: 'visible' }}>
+                <g data-mcc-anim style={{ transformOrigin: '50px 50px', animation: 'mcs-pop 320ms cubic-bezier(.3,.8,.3,1) both' }}>
+                  <path d={blobPath(11, 46.5, 0.03)} fill="none" stroke={INK} strokeWidth="10.5" strokeLinejoin="round" />
+                  <path d={blobPath(11, 46.5, 0.03)} fill="none" stroke={PAINT} strokeWidth="6.5" strokeLinejoin="round" strokeLinecap="round" strokeDasharray="268 7" />
+                </g>
+              </svg>
+            )}
+          </div>
+        );
+      })}
+      </div>
+    </div>
+  );
   const stripEl = (
     <div data-strip style={{ position: 'absolute', left: 14, right: 14, bottom: p.kb ? 64 + 6 : 14 + m.mic + 8, height: STRIP_H, display: 'flex', alignItems: 'center', gap: 8 }}>
       <div ref={stripScroll} data-strip-scroll style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', gap: STRIP_GAP, overflowX: 'auto', overflowY: 'hidden', alignItems: 'center', padding: `${STRIP_PAD}px ${STRIP_PAD}px`, WebkitOverflowScrolling: 'touch' }}>
@@ -384,9 +448,9 @@ export function Composer(p: ComposerProps) {
       <div data-mcc-ui style={{ pointerEvents: 'none', position: 'absolute', inset: 0, transform: p.kb ? undefined : 'translateY(calc(-1 * env(safe-area-inset-bottom, 0px)))' }}>
         {p.kb ? (
           <>
-            {!p.noStickers && stripEl}
+            {!p.noStickers && carEl}
             {p.segments.length > 0 && (
-              <div data-segments style={{ position: 'absolute', left: 14, right: 14, bottom: 64 + 6 + (p.noStickers ? 0 : STRIP_H), height: 34, display: 'flex', gap: 6, alignItems: 'center', overflowX: 'auto', fontSize: 14 }}>
+              <div data-segments style={{ position: 'absolute', left: 14, right: 14, bottom: 64 + 6 + (p.noStickers ? 0 : carRowH(p.h)), height: 34, display: 'flex', gap: 6, alignItems: 'center', overflowX: 'auto', fontSize: 14 }}>
                 {p.segments.map((s, i) => (
                   <span key={i} style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1d1633cc', border: `2px solid ${CREAM}55`, borderRadius: 999, padding: '2px 10px 2px 3px' }}>
                     <Medal slot={list.find((l) => l.id === s.slot) ?? null} size={24} chibi={chibi} edge={1} />{s.text || '…'}

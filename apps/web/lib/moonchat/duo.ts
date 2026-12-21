@@ -25,10 +25,12 @@ export function duoLayout(o: { w: number; h: number; bottomUi: number; /** px th
   const phone = w < 760;
   const floorY = h - o.bottomUi - 4 + (o.overlap ?? 0); // the feet stand just above the composer's tray (or a little into it)
   // idle size: phone: each figure about 46 % of the width; wider screens: limited by the height
-  const bubbleMaxH = phone ? 190 : 200;
+  // a short visible area (an open on-screen keyboard on a small phone): the bubble gets what fits (about 55 % of the room above the floor, at least 100 px) and the figures shrink to leave it
+  const tight = phone && floorY - 8 < 300;
+  const bubbleMaxH = tight ? Math.max(100, Math.round((floorY - 8) * 0.55)) : phone ? 190 : 200;
   // the enlarged speaker's head must still leave room for the bubble above it (and a little list): cap the idle height by what the floor line allows
   const peak = Math.max(FOCUS.speaker, HYBRID.speaker * HYBRID.push, DOLLY.push); // the tallest a head ever gets on screen (x idle height)
-  const roomH = Math.max(120, (floorY - bubbleMaxH - 26) / peak);
+  const roomH = Math.max(tight ? 56 : 120, (floorY - bubbleMaxH - 26) / peak);
   const figW0 = phone ? 0.46 * w : Math.min(0.2 * w, (0.34 * h) * ART_RATIO);
   const figW = Math.min(figW0, roomH * ART_RATIO);
   const figH = figW / ART_RATIO;
@@ -36,7 +38,7 @@ export function duoLayout(o: { w: number; h: number; bottomUi: number; /** px th
   const bubbleBottom = floorY - figH * peak - 12; // ONE fixed place above the tallest head any camera mode reaches: the bubble never moves vertically (owner: it was hard to read) and never covers a face
   const listTop = 8;
   // a tall screen has more room above the fixed base: the bubble may grow upward (long lines get a bigger font) while about 68 px stay for the history plates
-  const maxH = phone ? Math.max(bubbleMaxH, Math.min(260, Math.floor(bubbleBottom - listTop - 60))) : bubbleMaxH;
+  const maxH = phone && !tight ? Math.max(bubbleMaxH, Math.min(260, Math.floor(bubbleBottom - listTop - 60))) : bubbleMaxH;
   const listH = Math.max(0, bubbleBottom - maxH - 8 - listTop);
   return { w, h, phone, floorY, figH, figW, slot, bubbleBottom, bubbleMaxW: Math.round(phone ? w * 0.95 : w * 0.66), bubbleMaxH: maxH, listTop, listH };
 }
