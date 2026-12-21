@@ -28,6 +28,9 @@ import { PreviewMachine, bubbleGeom, planPreview, type PreviewPlan } from '@/lib
 import { useKeyboardInset } from '@/lib/moonchat/keyboard';
 import { readWorkCard, workCardMeta, type CardItem } from '@/lib/moonchat/workCard';
 import { BluenaSheet } from './BluenaSheet';
+import { useAttach } from './AttachTray';
+import { revokeItem } from '@/lib/moonchat/attachBrowser';
+import { toCards, type AttachItem } from '@/lib/moonchat/attach';
 import { BigBubble } from './BigBubble';
 import { HUG_P, textMaxWidth } from '@/lib/moonchat/bubble';
 import { CardPreview, WorkCardView, useCardPreview } from './WorkCardView';
@@ -507,6 +510,13 @@ export function MoonChatView(p: MoonChatViewProps) {
   const [sheet, setSheet] = useState(false);
   const cardPv = useCardPreview();
   const kbInset = useKeyboardInset();
+  // pictures / videos from the phone (MOCK: local object URLs, shown as a media card; revoked when the chat closes)
+  const sentMedia = useRef<AttachItem[]>([]);
+  useEffect(() => () => { sentMedia.current.forEach(revokeItem); }, []);
+  const attach = useAttach(false, (items) => {
+    sentMedia.current.push(...items);
+    setEntries((c) => [...c, { key: `media${Date.now()}`, side: 'me' as const, kind: 'cards' as const, cards: toCards(items), chunks: [], status: 'sent' as const, instant: true }]);
+  });
   const sendCards = async (items: CardItem[]) => {
     setSheet(false);
     const wc = workCardMeta(items);
@@ -795,6 +805,7 @@ export function MoonChatView(p: MoonChatViewProps) {
         calm={calm}
         onPicToggle={() => setTray((v) => !v)}
         onBluena={() => setSheet(true)}
+        attach={attach}
       >
         {[...text].length > MAX_TEXT * 0.9 && <span data-count style={{ position: 'absolute', right: 80, bottom: bottomUi + 4, fontSize: 11, opacity: 0.8 }}>{MAX_TEXT - [...text].length}</span>}
       </Composer>

@@ -14,6 +14,9 @@ import { BigBubble } from '@/components/moonchat/BigBubble';
 import { ThreadDrawer, ThreadRail } from '@/components/moonchat/ThreadRail';
 import { groupByDay, mockThreads, railReducer, type RailState, type Thread, type ThreadItem } from '@/lib/bati/threads';
 import { Composer } from '@/components/moonchat/Composer';
+import { useAttach } from '@/components/moonchat/AttachTray';
+import { revokeItem } from '@/lib/moonchat/attachBrowser';
+import { toCards, type AttachItem } from '@/lib/moonchat/attach';
 import { useSwipeLeave } from '@/components/moon3d/useSwipeLeave';
 import { parseMicStyle } from '@/lib/moonchat/micMode';
 import { NOTE_UNAVAILABLE, noteForFault, pickMic, takeOutcome } from '@/lib/bati/micSel';
@@ -310,6 +313,10 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
     if (rt) { clearTimeout(rt); replyTimer.current.delete(id); }
     setItems((l) => { const it = l.find((x) => x.id === id); if (it && it.kind === 'me') { setText(it.text); setTyping(true); } const ans = replyOf.current.get(id); replyOf.current.delete(id); return l.filter((x) => x.id !== id && x.id !== ans); });
   };
+  // pictures / videos from the phone: the tray works, but 'おくる' is closed while ALLOW_PHOTO_INPUT_TO_BATI is false (legal item pending)
+  const sentMedia = useRef<AttachItem[]>([]);
+  useEffect(() => () => { sentMedia.current.forEach(revokeItem); }, []);
+  const attach = useAttach(true, (its) => { sentMedia.current.push(...its); add({ kind: 'cards', cards: toCards(its), instant: true }); later(() => add({ kind: 'bati', text: CARD_REPLY }), REPLY_MS); });
   const sendCards = (cards: CardItem[]) => {
     add({ kind: 'cards', cards, instant: true });
     setSheet(false);
@@ -570,7 +577,7 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
         </div>
         {/* stage */}
         <div data-stage style={{ position: 'absolute', left: 0, right: 0, top: TOP_H, height: stageH }}>{stage}</div>
-        <Composer layout="arc" w={W} h={innerH} pack={null} sel="neutral" setSel={() => {}} noStickers kb={typing} setKb={(v) => { setTyping(v); if (!v) { setFocused(false); setFakeKb(0); } }} text={text} setText={setText} inputRef={inputRef} onSendText={submit} onStripPick={() => {}} strip={{ chosen: null }} segments={[]} talking={talking} cancelling={false} onTalkStart={onTalkStart} onTalkEnd={onTalkEnd} micStyle={parseMicStyle(q.get('micmode') ?? (() => { try { return localStorage.getItem('obolo.moonchat.micmode'); } catch { return null; } })())} liveText={liveText} micBlocked={micBlocked} onBlocked={() => { if (micBlocked) showNote(NOTE_UNAVAILABLE, true); else { setHint(true); later(() => setHint(false), 3500); } }} kbHighlight={!!note?.keys} hint={hint} calm={false} onPicToggle={() => {}} onBluena={() => setSheet(true)} bluenaPulse={pulse} hidePic />
+        <Composer layout="arc" w={W} h={innerH} pack={null} sel="neutral" setSel={() => {}} noStickers kb={typing} setKb={(v) => { setTyping(v); if (!v) { setFocused(false); setFakeKb(0); } }} text={text} setText={setText} inputRef={inputRef} onSendText={submit} onStripPick={() => {}} strip={{ chosen: null }} segments={[]} talking={talking} cancelling={false} onTalkStart={onTalkStart} onTalkEnd={onTalkEnd} micStyle={parseMicStyle(q.get('micmode') ?? (() => { try { return localStorage.getItem('obolo.moonchat.micmode'); } catch { return null; } })())} liveText={liveText} micBlocked={micBlocked} onBlocked={() => { if (micBlocked) showNote(NOTE_UNAVAILABLE, true); else { setHint(true); later(() => setHint(false), 3500); } }} kbHighlight={!!note?.keys} hint={hint} calm={false} onPicToggle={() => {}} onBluena={() => setSheet(true)} attach={attach} bluenaPulse={pulse} hidePic />
         {voiceSheet && <VoiceSheet ids={[BATI_VOICE_ID]} names={{ [BATI_VOICE_ID]: 'バティ' }} queue={vq.current} tune={tune} onTune={onTune} onClose={() => setVoiceSheet(false)} initial={BATI_VOICE_ID} />}
         {layout === 5 && <ThreadDrawer open={rail.drawer} groups={groups} current={rail.current} onSelect={switchTo} onNew={newThread} onClose={() => dispatch({ t: 'drawer', open: false })} />}
         {note && <div data-notice role="status" style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: compH + 8, width: 'max-content', maxWidth: Math.min(W - 24, 420), background: '#1d1633f2', border: `2px solid ${CREAM}77`, borderRadius: 16, padding: '8px 16px', fontFamily: FONT, fontSize: 15, zIndex: 12, textAlign: 'center' }}>{note.text}</div>}

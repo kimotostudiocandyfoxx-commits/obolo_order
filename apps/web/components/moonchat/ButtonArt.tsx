@@ -58,6 +58,19 @@ export function KeyGlyph({ color = INK, w = 2.1 }: { color?: string; w?: number 
     </g>
   );
 }
+/** the chubby phone: a wobbly rounded body, a screen with a tiny mountain and moon, a speaker dash and a home dot (a 24 box) */
+export function PhoneGlyph({ color = INK, w = 1.9 }: { color?: string; w?: number }) {
+  return (
+    <g fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7.2 2.2 C9.6 1.7 14.5 1.8 16.8 2.2 C18.5 2.5 19.2 3.5 19.1 5.2 L19.2 18.9 C19.2 20.6 18.4 21.6 16.7 21.9 C14.4 22.3 9.7 22.2 7.3 21.9 C5.6 21.6 4.8 20.6 4.9 18.8 L4.8 5.3 C4.8 3.6 5.5 2.6 7.2 2.2 Z" />
+      <path d="M7.6 6.3 C10 6 14 6.1 16.4 6.3 L16.5 16 C14 16.3 10 16.2 7.5 16 Z" strokeWidth={w * 0.7} />
+      <path d="M8 15.6 L10.7 11.2 L12.6 13.6 L14 12 L16 15.4" strokeWidth={w * 0.75} />
+      <path d="M13.9 8.6 l.1 .05" strokeWidth={w * 1.5} />
+      <path d="M11 4.2 C11.6 4.1 12.4 4.2 13 4.2" strokeWidth={w * 0.6} />
+      <path d="M12 19.2 l.1 .02" strokeWidth={w * 1.3} />
+    </g>
+  );
+}
 export function CrossGlyph({ color = INK, w = 2.4 }: { color?: string; w?: number }) {
   return <g fill="none" stroke={color} strokeWidth={w} strokeLinecap="round"><path d="M6.4 6.8 C10 10.2 14 14 17.7 17.4" /><path d="M17.4 6.5 C14 10 10 14 6.5 17.6" /></g>;
 }
@@ -69,7 +82,7 @@ const CSS = `
 `;
 
 type ShellProps = {
-  kind: 'mic' | 'kb' | 'cancel' | 'bluena';
+  kind: 'mic' | 'kb' | 'cancel' | 'bluena' | 'phone';
   state?: BtnState;
   size: number;
   calm?: boolean;
@@ -86,7 +99,7 @@ export function BtnArt({ kind, state = 'idle', size, calm, glyph, label }: Shell
   const pressed = state === 'pressed';
   const body = live ? PAINT : pressed ? CREAM_DEEP : CREAM;
   const iconC = live ? CREAM : INK;
-  const gs = size * 0.5;
+  const gs = size * (kind === 'phone' ? 0.66 : 0.5);
   return (
     <svg data-bart data-state={state} width={size} height={size} viewBox="0 0 100 100" style={{ overflow: 'visible', display: 'block', transform: pressed ? 'scale(.94) translateY(2px)' : undefined, transition: 'transform 90ms', opacity: state === 'disabled' ? 0.5 : 1 }} aria-hidden>
       <style>{CSS}</style>
@@ -102,4 +115,5 @@ export function BtnArt({ kind, state = 'idle', size, calm, glyph, label }: Shell
 
 export const micGlyph = (latched: boolean) => ({ color, fill }: { color: string; fill: string }) => (latched ? <StopGlyph color={color} /> : <MicGlyph color={color} fill={color === CREAM ? 'none' : fill} />);
 export const kbGlyph = ({ color }: { color: string; fill: string }) => <KeyGlyph color={color} />;
+export const phoneGlyph = ({ color }: { color: string; fill: string }) => <PhoneGlyph color={color} />;
 export const crossGlyph = ({ color }: { color: string; fill: string }) => <CrossGlyph color={color} />;
