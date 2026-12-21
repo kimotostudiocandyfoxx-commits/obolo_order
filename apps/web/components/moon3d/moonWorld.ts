@@ -31,6 +31,7 @@ import { setObstacles } from '@/lib/moon3d/walk';
 import { HERO_LEAN, scaleFor } from '@/lib/moon3d/scale';
 import { releasedPlanets, pickSky, skyDrift, withSky, skyTapAllowed, type SkyPlanet } from '@/lib/moon3d/planets';
 import { attachSwipeLeave } from './swipeAttach';
+import { RUN, idleRun, startRun, stepRun, stopPointFor, type RunState } from '@/lib/moon3d/autoRun';
 import { initialSteer, stepSteer, steerText, type PtrType, type SteerEvent } from '@/lib/moon3d/steerInput';
 import { STEER, cycleRate, runLean, runSpeedJ, runTarget, smooth, speedAt, stepBlend, walkAmt, walkSpeedJ } from '@/lib/moon3d/steer';
 import { holdWander, newWander, stepWander, wanderPos, wanderSpeedJ, type Wander } from '@/lib/moon3d/wander';
@@ -87,6 +88,8 @@ export type WorldOpts = {
   browse?: { source: CollectionSource | null; bg?: DomeBgMode; tone: DomeTone; reduced: boolean; onEvent: (e: BrowseEvent) => void };
   dpr: number;
   onPhase: (p: Phase) => void;
+  /** the hero's run to a chat friend ended without a chat (a press / the 6 s limit): the page forgets the chat it had started */
+  onChatCancel?: () => void;
   onTap: (t: Target) => void;
   /** the planet-jump sky planets (lib/moon3d/planets.ts): on (default) / off (?jump=off), and still (no drift) */
   jump?: { on: boolean; still?: boolean };
@@ -356,32 +359,67 @@ export function createMoonWorld(o: WorldOpts) {
   /** the chat camera's end point and the friend it looks at (avatar heights); the friend is NOT moved, the camera goes to it (lib/moon3d/chatCam.ts) */
   const chatDetour = { x: 0, z: 0 };
   const chatCamXZ = { x: 0, z: 0 }, chatTarget = { x: 0, z: 0 }, chatRectV = { cx: 0, top: 0, bottom: 0, vis: false };
+  let run: RunState = idleRun();
   let chatYaw = 0, chatEye = 0.9; // chatEye: the friend's own eye height, the camera comes to it (face to face, level)
   /** figure id ('hero' | 'bati' | 'f:<userId>') -> the eased chat progress at which it scales away (chatCam.ts hideSchedule); hideK: how far it is scaled away now, 0..1 */
   const hideAt = new Map<string, number | null>(), hideK = new Map<string, number>();
   const chatCircles = [...circlesOfSolids(solids, U), { x: 0, z: 0, r: DOME.r + 0.1 }];
   const moveMs = () => (o.light ? CHAT.moveMsLight : CHAT.moveMs);
   /** tap on a friend a second time: start the chat with it (false = not now: only from the plaza, and the friend must be risen) */
+  /**
+   * Tap / summon a friend (owner 12/21, the redesign: the chat is the HERO'S FIRST-PERSON view). The friend turns to face the hero (it pauses wandering at once); the hero stands at a conversation distance
+   * (RUN.heights hero heights) from the friend: when it is far, it RUNS there first (an 'autoRun' that cannot latch, lib/moon3d/autoRun.ts: a clear path round the sofa / dome / other friends, a 6 s limit,
+   * ends on arrival, on timeout or on any new press); when it is within RUN.glideR of the stop point the camera glides into the hero's eye (hero hidden, the others near the way scaled away);
+   * a hero that is already close skips the run. Then the usual 3D -> 2D cut-over (the flat figure is aligned to the friend's screen position).
+   */
+  let pendingChat: string | null = null;
+  const stopSpot = { x: 0, z: 0 };
   function startChat(userId: string): boolean {
     const fo = fobjs.get(userId);
     if (ms.phase !== 'plaza' || !fo || fo.leaving || fo.k < 0.5) return false;
-    st.dash = null; st.preview = null; st.vx = st.vz = 0; setInp(false); dn = null;
+    st.dash = null; st.preview = null; setInp(false); dn = null;
     chatId = userId; friendShown = true;
-    // the friend stays where it stands; the camera picks the open side of it (not through the sofa / table / dome / hero, inside the plaza) and the friend turns there in place
     chatTarget.x = fo.dx; chatTarget.z = fo.dz;
     const otherFriends = [...fobjs.values()].filter((q) => q !== fo && !q.leaving && q.k > 0.1).map((q) => ({ x: q.dx, z: q.dz, r: 0.8 }));
-    const pk = pickChatCamera({ friend: { x: fo.dx, z: fo.dz }, hero: { x: P.x, z: P.z }, dist: CHAT.dist * SC.HERO_H_U, circles: [...chatCircles, ...otherFriends], heroR: 1.2, bound: { centre: { x: 0, z: 0 }, r: Math.max(WALK_R + 2, Math.hypot(fo.dx, fo.dz) + 0.6) }, friendYaw: fo.yaw, frame: { fovV: CHAT.fov, aspect: cam.aspect } });
-    chatCamXZ.x = pk.cam.x; chatCamXZ.z = pk.cam.z; chatYaw = pk.yaw; chatEye = fo.dy + SC.eyeFig * fo.ds;
-    // the way there bulges round the sofa / dome / other friends when the straight line would cut through them
-    const d0 = detourOffset({ x: cam.position.x, z: cam.position.z }, chatCamXZ, [...chatCircles, ...otherFriends, { x: P.x, z: P.z, r: 0.5 }]);
+    const bound = { centre: { x: 0, z: 0 }, r: Math.max(WALK_R + 2, Math.hypot(fo.dx, fo.dz) + 0.6) };
+    const stop = stopPointFor({ friend: { x: fo.dx, z: fo.dz }, hero: { x: P.x, z: P.z }, dist: RUN.heights * SC.HERO_H_U, circles: [...chatCircles, ...otherFriends], bound });
+    stopSpot.x = stop.p.x; stopSpot.z = stop.p.z;
+    const far = Math.hypot(P.x - stop.p.x, P.z - stop.p.z) > RUN.skipR;
+    if (far) {
+      // the hero runs to the stop point first (phase stays 'plaza': the camera follows as usual, the other friends stay up); the glide starts when it is close
+      run = startRun({ x: P.x, z: P.z }, stop.p, [...chatCircles, ...otherFriends]);
+      pendingChat = userId;
+      return true;
+    }
+    st.vx = st.vz = 0;
+    beginGlide(userId);
+    return true;
+  }
+  /** the camera glide into the hero's eye and the hand-over: the hero is hidden, the figures near the way scale away */
+  function beginGlide(userId: string) {
+    const fo = fobjs.get(userId);
+    pendingChat = null;
+    if (!fo || ms.phase !== 'plaza') { chatId = null; return; }
+    const otherFriends = [...fobjs.values()].filter((q) => q !== fo && !q.leaving && q.k > 0.1).map((q) => ({ x: q.dx, z: q.dz, r: 0.8 }));
+    chatTarget.x = fo.dx; chatTarget.z = fo.dz;
+    // the camera ends at the hero's eye: the stop point when it ran there, the hero's own place when it was already close
+    const hereX = stopSpot.x, hereZ = stopSpot.z;
+    chatCamXZ.x = hereX; chatCamXZ.z = hereZ;
+    chatYaw = Math.atan2(hereX - fo.dx, hereZ - fo.dz); // the friend turns to the hero
+    chatEye = fo.dy + SC.eyeFig * fo.ds;
+    const d0 = detourOffset({ x: cam.position.x, z: cam.position.z }, chatCamXZ, [...chatCircles, ...otherFriends]);
     chatDetour.x = d0.x; chatDetour.z = d0.z;
-    // who must go while the camera swings round (owner 12/21: the hero ended up in the chat picture / the camera went through a figure): the hero, Bati and the other friends that stand in the
-    // chat picture or within PATH_HIDE of the camera's way scale away in 0.25 s when the camera gets there (nobody is moved) and come back as it leaves
-    const figs: HideFig[] = [{ id: 'hero', x: P.x, z: P.z, r: 0.45 }, { id: 'bati', x: B.x, z: B.z, r: 0.35 }, ...[...fobjs.values()].filter((q) => q !== fo && !q.leaving && q.k > 0.05).map((q) => ({ id: 'f:' + q.userId, x: q.dx, z: q.dz, r: 0.5 }))];
+    // who must go while the camera glides in: the hero (the camera sits at its eye), Bati and the other friends that stand in the chat picture or within PATH_HIDE of the camera's way
+    const figs: HideFig[] = [{ id: 'bati', x: B.x, z: B.z, r: 0.35 }, ...otherFriends.map((q, i) => ({ id: 'f:' + [...fobjs.values()].filter((z) => z !== fo && !z.leaving && z.k > 0.1)[i].userId, x: q.x, z: q.z, r: 0.5 }))];
     hideAt.clear();
     for (const [id, k] of Object.entries(hideSchedule({ from: { x: cam.position.x, z: cam.position.z }, to: chatCamXZ, detour: chatDetour, target: chatTarget, frame: { fovV: CHAT.fov, aspect: cam.aspect }, figs }))) hideAt.set(id, k);
+    hideAt.set('hero', 0.45);
     dispatch({ type: 'chatStart', id: userId });
-    return true;
+  }
+  /** the run is over without a chat (a press, the 6 s limit, leaving): everything is released */
+  function cancelRunChat() {
+    run = idleRun(); setInp(false);
+    if (pendingChat) { pendingChat = null; chatId = null; o.onChatCancel?.(); }
   }
   /** Bati's own height now (avatar heights): its model height times its scale */
   const batiHeight = () => BATI_H * batiInner.scale.y;
@@ -582,6 +620,7 @@ export function createMoonWorld(o: WorldOpts) {
   const releaseSteer = (reason: string) => { feed({ t: 'reset', reason, now: performance.now() }); dn = null; setInp(false); steerL = 0; keys.clear(); };
   const onDown = (e: PointerEvent) => {
     if (e.pointerType === 'mouse') mouseButtons = e.buttons;
+    if (run.phase === 'running') { cancelRunChat(); } // a new touch ends the auto-run at once (it can never latch)
     if (padPtr('down', e)) return;
     if (seatedBrowse()) { const c = cr(e); if (browser!.down(c.x, c.y, e.timeStamp)) o.canvas.setPointerCapture?.(e.pointerId); return; }
     // the NEWEST finger steers: a new press replaces a stale one (a lost pointerup used to block every later touch for good)
@@ -674,23 +713,33 @@ export function createMoonWorld(o: WorldOpts) {
     // the watchdog: a press that has gone quiet and that the touch list / mouse buttons no longer confirm is released; so is any press while an overlay owns the screen
     feed({ t: 'tick', now: performance.now(), touches: touchN, buttons: mouseButtons });
     if (dn && !sm.active) releaseSteer(sm.reason);
-    if ((dn || inp.hold) && (pad?.isOpen() || ms.phase !== 'plaza' || o.skyBlocked?.()) && !keys.size) releaseSteer(ms.phase !== 'plaza' ? 'phase' : 'overlay');
+    if ((dn || inp.hold) && (pad?.isOpen() || ms.phase !== 'plaza' || o.skyBlocked?.()) && !keys.size && run.phase !== 'running') releaseSteer(ms.phase !== 'plaza' ? 'phase' : 'overlay');
     if (steerDbg) steerDbg.textContent = `${steerText(sm, performance.now())}\nhold=${inp.hold ? 1 : 0} dn=${dn ? dn.id : '-'} touches=${touchN ?? '?'} keys=${keys.size} dash=${st.dash ? 1 : 0}`;
     // keyboard (iPad keyboard / desktop): the same input as the finger, full speed
-    if (ms.phase === 'plaza' && !dn && !pad?.isOpen()) {
+    if (ms.phase === 'plaza' && !dn && !pad?.isOpen() && run.phase !== 'running') {
       const kx = (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0);
       const kz = (keys.has('arrowdown') || keys.has('s') ? 1 : 0) - (keys.has('arrowup') || keys.has('w') ? 1 : 0);
       if (kx || kz) { const l = Math.hypot(kx, kz); setInp(true, kx / l, kz / l, 1); } else if (inp.hold) setInp(false);
     }
     // the player: Jupiter's stepMeadow (speed 7.5 units/s, the same acceleration, turning, dash to a tapped friend, solids). While seating, the sit walk drives it.
-    const seating = ms.phase !== 'plaza';
+    // the auto-run to a chat friend (autoRun.ts): steers toward the next waypoint at the run speed; the glide starts when it is close; it ends on arrival / the 6 s limit / a new press / leaving
+    if (run.phase === 'running') {
+      const r = stepRun(run, { dt, pos: { x: P.x, z: P.z }, abort: !chatId || !!pad?.isOpen() });
+      run = r.s;
+      if (r.dir) setInp(true, r.dir.x, r.dir.z, 1);
+      if (r.glide && pendingChat) beginGlide(pendingChat);
+      if (run.phase === 'timeout' || run.phase === 'aborted') cancelRunChat();
+    }
+    if (run.phase === 'arrived') { setInp(false); run = idleRun(); }
+    const running = run.phase === 'running';
+    const seating = ms.phase !== 'plaza' && !running;
     if (seating) { st.vx = st.vz = 0; setInp(false); }
     // two speeds (steer.ts): walking by default, running when the finger is pushed out (or Shift) and on the dash to a tapped friend, blended with an ease; it is Jupiter's own speedMul
     if (moveMode === 'walk') {
       const dashing = !!st.dash;
-      const want = dashing ? 1 : keys.has('shift') && inp.hold ? 1 : dn && inp.hold ? runTarget(steerL) : 0;
+      const want = dashing || running ? 1 : keys.has('shift') && inp.hold ? 1 : dn && inp.hold ? runTarget(steerL) : 0;
       runBlend = stepBlend(runBlend, want, dt * (inp.hold || dashing ? 1 : 0.6));
-      st.speedMul = dashing ? runSpeedJ(SC.HERO_H_J) / SPEED : speedAt(runBlend, SC.HERO_H_J) / SPEED;
+      st.speedMul = running ? (runSpeedJ(SC.HERO_H_J) * RUN.speedK) / SPEED : dashing ? runSpeedJ(SC.HERO_H_J) / SPEED : speedAt(runBlend, SC.HERO_H_J) / SPEED;
     } else st.speedMul = MOON_SPEED_MULT; // the glide boost only for ?move=float / the floating Moon hero
     // a tapped friend (dash, card up, chat) holds still: its orbit is frozen where it is (angle kept), so the player can stop beside it and the bubble stays put; it goes on circling when let go
     const rideNow = pad?.ride() ?? null, rideId = rideNow?.entry.id ?? null;
@@ -913,7 +962,7 @@ export function createMoonWorld(o: WorldOpts) {
       const picked = st.preview === f.id || st.dash?.id === f.id;
       const noticed = fo.noticed ? d < NOTICE_OUT : d < NOTICE;
       fo.noticed = noticed;
-      const target = picked || noticed || faceCam.has(fo.userId);
+      const target = picked || noticed || faceCam.has(fo.userId) || chatting; // a chat friend turns to the hero (first-person chat)
       const wantYaw = chatting && chatK > 0 ? chatYaw : ride ? Math.atan2(cam.position.x - PAD.x, cam.position.z - PAD.z) : target ? Math.atan2(st.x - f.x, st.z - f.z) : fo.wd ? fo.wd.heading : Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * f.w);
       let dd = wantYaw - fo.yaw;
       while (dd > Math.PI) dd -= Math.PI * 2;
@@ -1036,6 +1085,7 @@ export function createMoonWorld(o: WorldOpts) {
     debugGait: (g: 'idle' | 'walk' | 'run' | null) => { forceGait = g; },
     liftCounts: () => lift.counts(),
     /** test / debug: the steering state, and a way to release it like a system event */
+    runInfo: () => ({ phase: run.phase, pending: pendingChat, chatId, stop: { ...stopSpot } }),
     steerInfo: () => ({ active: sm.active, reason: sm.reason, forced: sm.forced, hold: inp.hold, dn: !!dn }),
     releaseSteer,
     stats: () => ({ draws: lastCalls, tris: lastTris, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, budget: BUDGET, dome: dome.stats }),
@@ -1046,7 +1096,7 @@ export function createMoonWorld(o: WorldOpts) {
     friendsInfo: () => [...fobjs.values()].map((f) => ({ id: f.userId, x: f.f.x, z: f.f.z, k: f.k, s: f.ds, yaw: f.yaw, frozen: f.frozen })),
     projOf: (id: string) => proj.find((p) => p.id === id) ?? null,
     /** test hook: put the player somewhere (avatar heights) */
-    teleport: (x: number, z: number) => { st.x = x / U; st.z = z / U; st.vx = st.vz = 0; focus.set(st.x, 0, st.z - AHEAD); },
+    teleport: (x: number, z: number) => { st.x = x / U; st.z = z / U; P.x = x; P.z = z; st.vx = st.vz = 0; focus.set(st.x, 0, st.z - AHEAD); },
     dispose() {
       cancelAnimationFrame(raf); ro.disconnect(); window.clearInterval(hold);
       detachSwipe();
