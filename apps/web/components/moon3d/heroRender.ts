@@ -62,7 +62,7 @@ export const HERO_GLIDE_J = HERO_FLOAT_J;
  * player's own head (the same loadHead path as the friends and the floating hero). Drawn unbent inside the `player` group at the local origin (the feet): the plaza moves and turns the
  * group (steering, the lying pose on the sofa); this only sets the gait (idle / walk / run) and the ground speed that sets the step cadence.
  */
-export type MoonBodyHero = Avatar & { ready: Promise<boolean>; tris: () => number; drive: (mode: MoonGait, speedU: number) => void };
+export type MoonBodyHero = Avatar & { ready: Promise<boolean>; tris: () => number; drive: (mode: MoonGait, speedU: number, run?: number) => void };
 export function createMoonBodyHero(member: string, cam: THREE.Camera, sU: number, bodyUrl?: string): MoonBodyHero {
   const root = new THREE.Group();
   const disposables: { dispose(): void }[] = [];
@@ -72,8 +72,8 @@ export function createMoonBodyHero(member: string, cam: THREE.Camera, sU: number
   const kit = createMoonHeroKit({ keep, cardTex: blank, headCell: () => 0, gradientMap: toonRamp(), decorate: (m) => m, headScale: 0.5, headMode: 'full', fullHeads: 1, fullIn: 1e4, fullOut: 1e4 + 1, form: 'winged', bodyUrl });
   root.add(kit.group);
   const draw = kit.drive(0, 0, 0, 0, 'idle', 0, sU, 0);
-  let t = 0, ok = false, gone = false, mode: MoonGait = 'idle', speed = 0;
-  const step = (dt: number) => { t += dt; kit.setMotion(0, { mode, speed, heading: 0 }); kit.update([draw], t, cam); };
+  let t = 0, ok = false, gone = false, mode: MoonGait = 'idle', speed = 0, runK: number | undefined;
+  const step = (dt: number) => { t += dt; kit.setMotion(0, { mode, speed, heading: 0, run: runK }); kit.update([draw], t, cam); };
   const ready = loadHead(`/lab/planet-mini/heads/${member}.glb`, -90).then(async (hp) => {
     if (gone || !hp) return false;
     keep(hp.geo);
@@ -86,7 +86,7 @@ export function createMoonBodyHero(member: string, cam: THREE.Camera, sU: number
   return {
     root, real: true, ready,
     setClip: () => {},
-    drive: (m, sp) => { mode = m; speed = sp; },
+    drive: (m, sp, run) => { mode = m; speed = sp; runK = run; },
     tick: (dt) => { if (ok) step(dt); },
     tris: () => Object.values(kit.tris()).reduce((a, b) => a + b, 0),
     dispose: () => { gone = true; root.removeFromParent(); kit.group.removeFromParent(); for (const d of disposables) d.dispose(); },

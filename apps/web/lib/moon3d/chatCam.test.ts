@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAM_CLEAR, circlesOfSolids, detourOffset, pickChatCamera, type Circle } from './chatCam';
+import { CAM_CLEAR, PATH_HIDE, circlesOfSolids, detourOffset, heroInFrame, hideSchedule, pathAt, pathDistance, pickChatCamera, type Circle, type Frame } from './chatCam';
 
 const bound = { centre: { x: 0, z: 0 }, r: 14 };
 const sofa: Circle[] = [{ x: 0, z: 0, r: 3.2 }];
@@ -60,3 +60,64 @@ describe('chat camera side', () => {
     expect(Math.abs(c.x)).toBeGreaterThan(1);
   });
 });
+
+const frame: Frame = { fovV: 46, aspect: 1.44 };
+describe('the hero in the chat picture (owner 12/21)', () => {
+  const friend = { x: 8, z: 8 };
+  it('a hero in front of the friend (between the lens and the friend) is in the frame; one behind the lens or far to the side is not', () => {
+    const cam = { x: 8, z: 10.6 };
+    expect(heroInFrame(cam, friend, { x: 8, z: 9.4 }, frame).inFrame).toBe(true); // in front of the friend
+    expect(heroInFrame(cam, friend, { x: 8, z: 12 }, frame).inFrame).toBe(false); // behind the lens
+    expect(heroInFrame(cam, friend, { x: 20, z: 10.6 }, frame).inFrame).toBe(false); // far to the side
+    expect(heroInFrame(cam, friend, { x: 8, z: 6.8 }, frame)).toMatchObject({ inFrame: true, behind: true }); // straight behind the friend: the friend hides it
+  });
+  it('with a frame the camera does NOT take the hero side: the hero (1.2 from the friend) ends behind the friend or out of the picture', () => {
+    const hero = { x: 8, z: 9.2 }; // dashed to 1.2 from the friend, on the +z side
+    const old = pickChatCamera({ friend, hero, dist: 2.6, circles: sofa, bound });
+    expect(old.dir.z).toBeGreaterThan(0.8); // the old rule: the hero's side
+    expect(heroInFrame(old.cam, friend, hero, frame).inFrame).toBe(true); // ... and the hero is right in the picture
+    const p = pickChatCamera({ friend, hero, dist: 2.6, circles: sofa, bound, frame });
+    expect(p.dir.z).toBeLessThan(-0.7); // the far side: the hero is straight behind the friend
+    const hf = heroInFrame(p.cam, friend, hero, frame, 0.15);
+    expect(hf.inFrame && !hf.behind).toBe(false);
+  });
+  it('a hero beside the friend: the pick never leaves it standing in the open next to the friend when a side hides it', () => {
+    for (let a = 0; a < 360; a += 45) {
+      const hero = { x: friend.x + Math.sin((a * Math.PI) / 180) * 1.2, z: friend.z + Math.cos((a * Math.PI) / 180) * 1.2 };
+      const p = pickChatCamera({ friend, hero, dist: 2.6, circles: sofa, bound, frame });
+      expect(p.clear).toBe(true);
+      const hf = heroInFrame(p.cam, friend, hero, frame, 0.15);
+      expect(hf.inFrame && !hf.behind).toBe(false);
+    }
+  });
+});
+
+describe('hiding figures near the camera (owner 12/21: hero in front of the lens / camera through a figure)', () => {
+  const from = { x: 0, z: 26 }, to = { x: 8, z: 10.6 }, target = { x: 8, z: 8 }, none = { x: 0, z: 0 };
+  const fig = (id: string, x: number, z: number) => ({ id, x, z });
+  it('a hero in front of the friend (in the end frustum) is scheduled to go; one far outside the picture and the way stays', () => {
+    const r = hideSchedule({ from, to, detour: none, target, frame, figs: [fig('hero', 8, 9.4), fig('far', -20, 5), fig('behindLens', 8, 14)] });
+    expect(r.hero).not.toBeNull(); expect(r.hero!).toBeLessThanOrEqual(0.5);
+    expect(r.far).toBeNull();
+    expect(r.behindLens).not.toBeNull(); // 3.4 behind the lens is inside the picture's way (the camera passes within 1.5 of it on the last stretch? no: 3.4 away) -> only the frustum decides
+  });
+  it('a figure within PATH_HIDE of the camera way is hidden from just before the camera gets there; a figure beyond is not', () => {
+    const r = hideSchedule({ from, to, detour: none, target, frame, figs: [fig('onWay', 4, 18.3), fig('wide', 4 + PATH_HIDE + 3, 18.3)] });
+    expect(r.onWay).not.toBeNull();
+    const q = pathAt(from, to, none, r.onWay!);
+    expect(Math.hypot(q.x - 4, q.z - 18.3)).toBeGreaterThan(PATH_HIDE * 0.9); // gone before the camera is on it
+    expect(pathDistance(from, to, none, { x: 4, z: 18.3 }).d).toBeLessThan(PATH_HIDE);
+    expect(r.wide).toBeNull();
+  });
+  it('with the bulge: the way is the bulged one (a figure on the straight line but clear of the bulge stays)', () => {
+    const detour = { x: 6, z: 0 };
+    const mid = pathAt(from, to, detour, 0.5), straight = pathAt(from, to, none, 0.5);
+    expect(Math.hypot(mid.x - straight.x, mid.z - straight.z)).toBeGreaterThan(5);
+    const r = hideSchedule({ from, to, detour, target, frame, figs: [fig('onStraight', straight.x, straight.z)] });
+    expect(r.onStraight).toBeNull();
+  });
+  it('the way starts at the camera (k = 0) and ends at the chat point (k = 1)', () => {
+    expect(pathAt(from, to, { x: 3, z: -2 }, 0)).toEqual(from); expect(pathAt(from, to, { x: 3, z: -2 }, 1)).toEqual(to);
+  });
+});
+

@@ -9,13 +9,14 @@ import { appearScale } from '@/components/meadow/plazaFx';
 import { SOFA_YAW, type SofaVariant } from '@/lib/moon3d/sofaGlb';
 import { domeWanted, ease, initial, othersHidden, reduce, type MoonEvent, type MoonState, type Phase } from '@/lib/moon3d/stateMachine';
 import { CHAT, chatViewShift, stepProgress } from '@/lib/moon3d/chatFlow';
-import { circlesOfSolids, detourOffset, pickChatCamera } from '@/lib/moon3d/chatCam';
+import { HIDE_S, circlesOfSolids, detourOffset, hideSchedule, pickChatCamera, type HideFig } from '@/lib/moon3d/chatCam';
 import type { Target } from '@/lib/moon3d/tapLogic';
 import { planPath, stepToward, type P2 } from '@/lib/moon3d/walk';
 import { DOME, WALK_R } from '@/lib/moon3d/params';
 import { BATI_H, batiFormFromQuery, createBati, createPlayerAvatar, type Avatar } from './avatar';
 import { createMoonBodyHero, createMoonHero, type MoonBodyHero } from './heroRender';
 import { createLift } from './lift';
+import { TRAIL_RUN_S, TRAIL_WALK_S, createMoonFx } from './jupFx';
 import { MOON_FLOAT as MF } from '@/lib/trip3d/moonFriendKits';
 import type { HeroSource } from '@/lib/moon3d/friendSource';
 import { effectiveSource, type FriendSource } from '@/lib/moon3d/friendSource';
@@ -72,7 +73,7 @@ export type WorldOpts = {
   heads?: 'lod' | 'bake' | '3d';
   realHeads?: number;
   /** 'auto': the under-feet brush effect only for a friend rising in and for the hero's run; 'always': constant under every friend (?lift=always, for comparison) */
-  lift: 'auto' | 'always';
+  lift: 'auto' | 'always' | 'old';
   /** ?body=3000: the 3000-triangle Moon body for every figure (prepared LOD, off by default) */
   bodyUrl?: string;
   camNear: boolean;
@@ -275,8 +276,11 @@ export function createMoonWorld(o: WorldOpts) {
   const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16, (m, key) => bend(m, key), source, o.bodyUrl, { heads: o.heads, realHeads: o.realHeads ?? (o.light ? 2 : undefined) });
   scene.add(kitFriends.group);
   // "lifted from below": white / silver brush strokes and dabs under the friends and the hero (components/moon3d/lift.ts): 2 draws for everyone
+  // owner 12/21: the Moon's own brush dust / rise-in looked meh: the default is now JUPITER's brush effects (jupFx.ts); ?lift=old / ?lift=always keep the Moon's own for comparison
+  const legacyLift = o.lift === 'old' || o.lift === 'always';
   const lift = createLift({ light: o.light });
-  for (const m of lift.meshes) scene.add(m);
+  if (legacyLift) for (const m of lift.meshes) scene.add(m);
+  const mfx = legacyLift ? null : createMoonFx({ scene, cam, light: o.light });
   kitFriends.group.frustumCulled = false;
   // the friends' real-head meshes are made the first time a friend is near: make (and compile) the pool now, off screen and tiny, so the chat's first near friend never stalls a frame on a shader compile
   void kitFriends.ready.then(() => {
@@ -347,6 +351,8 @@ export function createMoonWorld(o: WorldOpts) {
   const chatDetour = { x: 0, z: 0 };
   const chatCamXZ = { x: 0, z: 0 }, chatTarget = { x: 0, z: 0 }, chatRectV = { cx: 0, top: 0, bottom: 0, vis: false };
   let chatYaw = 0, chatEye = 0.9; // chatEye: the friend's own eye height, the camera comes to it (face to face, level)
+  /** figure id ('hero' | 'bati' | 'f:<userId>') -> the eased chat progress at which it scales away (chatCam.ts hideSchedule); hideK: how far it is scaled away now, 0..1 */
+  const hideAt = new Map<string, number | null>(), hideK = new Map<string, number>();
   const chatCircles = [...circlesOfSolids(solids, U), { x: 0, z: 0, r: DOME.r + 0.1 }];
   const moveMs = () => (o.light ? CHAT.moveMsLight : CHAT.moveMs);
   /** tap on a friend a second time: start the chat with it (false = not now: only from the plaza, and the friend must be risen) */
@@ -358,11 +364,16 @@ export function createMoonWorld(o: WorldOpts) {
     // the friend stays where it stands; the camera picks the open side of it (not through the sofa / table / dome / hero, inside the plaza) and the friend turns there in place
     chatTarget.x = fo.dx; chatTarget.z = fo.dz;
     const otherFriends = [...fobjs.values()].filter((q) => q !== fo && !q.leaving && q.k > 0.1).map((q) => ({ x: q.dx, z: q.dz, r: 0.8 }));
-    const pk = pickChatCamera({ friend: { x: fo.dx, z: fo.dz }, hero: { x: P.x, z: P.z }, dist: CHAT.dist * SC.HERO_H_U, circles: [...chatCircles, ...otherFriends], heroR: 1.2, bound: { centre: { x: 0, z: 0 }, r: Math.max(WALK_R + 2, Math.hypot(fo.dx, fo.dz) + 0.6) }, friendYaw: fo.yaw });
+    const pk = pickChatCamera({ friend: { x: fo.dx, z: fo.dz }, hero: { x: P.x, z: P.z }, dist: CHAT.dist * SC.HERO_H_U, circles: [...chatCircles, ...otherFriends], heroR: 1.2, bound: { centre: { x: 0, z: 0 }, r: Math.max(WALK_R + 2, Math.hypot(fo.dx, fo.dz) + 0.6) }, friendYaw: fo.yaw, frame: { fovV: CHAT.fov, aspect: cam.aspect } });
     chatCamXZ.x = pk.cam.x; chatCamXZ.z = pk.cam.z; chatYaw = pk.yaw; chatEye = fo.dy + SC.eyeFig * fo.ds;
     // the way there bulges round the sofa / dome / other friends when the straight line would cut through them
     const d0 = detourOffset({ x: cam.position.x, z: cam.position.z }, chatCamXZ, [...chatCircles, ...otherFriends, { x: P.x, z: P.z, r: 0.5 }]);
     chatDetour.x = d0.x; chatDetour.z = d0.z;
+    // who must go while the camera swings round (owner 12/21: the hero ended up in the chat picture / the camera went through a figure): the hero, Bati and the other friends that stand in the
+    // chat picture or within PATH_HIDE of the camera's way scale away in 0.25 s when the camera gets there (nobody is moved) and come back as it leaves
+    const figs: HideFig[] = [{ id: 'hero', x: P.x, z: P.z, r: 0.45 }, { id: 'bati', x: B.x, z: B.z, r: 0.35 }, ...[...fobjs.values()].filter((q) => q !== fo && !q.leaving && q.k > 0.05).map((q) => ({ id: 'f:' + q.userId, x: q.dx, z: q.dz, r: 0.5 }))];
+    hideAt.clear();
+    for (const [id, k] of Object.entries(hideSchedule({ from: { x: cam.position.x, z: cam.position.z }, to: chatCamXZ, detour: chatDetour, target: chatTarget, frame: { fovV: CHAT.fov, aspect: cam.aspect }, figs }))) hideAt.set(id, k);
     dispatch({ type: 'chatStart', id: userId });
     return true;
   }
@@ -606,7 +617,7 @@ export function createMoonWorld(o: WorldOpts) {
       const dashing = !!st.dash;
       const want = dashing ? 1 : keys.has('shift') && inp.hold ? 1 : dn && inp.hold ? runTarget(steerL) : 0;
       runBlend = stepBlend(runBlend, want, dt * (inp.hold || dashing ? 1 : 0.6));
-      st.speedMul = dashing ? runSpeedJ() / SPEED : speedAt(runBlend, SC.HERO_H_J) / SPEED;
+      st.speedMul = dashing ? runSpeedJ(SC.HERO_H_J) / SPEED : speedAt(runBlend, SC.HERO_H_J) / SPEED;
     } else st.speedMul = MOON_SPEED_MULT; // the glide boost only for ?move=float / the floating Moon hero
     // a tapped friend (dash, card up, chat) holds still: its orbit is frozen where it is (angle kept), so the player can stop beside it and the bubble stays put; it goes on circling when let go
     const rideNow = pad?.ride() ?? null, rideId = rideNow?.entry.id ?? null;
@@ -711,7 +722,17 @@ export function createMoonWorld(o: WorldOpts) {
     const gyB = gy + bendY(P.x, P.z);
     player.position.set(P.x, gyB, P.z);
     player.rotation.set(P.lean, P.yaw, 0, 'YXZ');
-    const hg = 0; // the hero stays where it is and whole (the camera goes to the friend, not into the hero)
+    // the hero is never moved; while the chat camera swings round it scales away when it would stand in the picture or in the camera's way (0.25 s), and comes back on leaving
+    {
+      const kcE = chatK > 0 ? ease(chatK) : 0, step = dt / HIDE_S;
+      for (const id of new Set([...hideAt.keys(), ...hideK.keys()])) {
+        const at = hideAt.get(id), want = chatId !== null && at != null && kcE >= at ? 1 : 0, cur = hideK.get(id) ?? 0;
+        const nx = cur + Math.max(-step, Math.min(step, want - cur));
+        if (nx <= 0 && !hideAt.has(id)) hideK.delete(id); else hideK.set(id, nx);
+      }
+      if (chatId === null && chatK <= 0 && [...hideK.values()].every((v) => v <= 0)) { hideAt.clear(); hideK.clear(); }
+    }
+    const hg = smooth(0, 1, hideK.get('hero') ?? 0);
     player.scale.setScalar(Math.max(0.001, 1 - hg) * (heroKind === 'avatar' ? SC.HERO_H_U : 1)); player.visible = hg < 0.999;
     if (lieK > 0.001) {
       const k = ease(lieK);
@@ -725,8 +746,9 @@ export function createMoonWorld(o: WorldOpts) {
     if (avatar) {
       if (bodyHero) {
         // the standing body's gait: idle below a crawl or while lying, run past the middle of the walk -> run speeds, else walk; the ground speed sets the step cadence
-        const sj = P.speed / U, mid = (walkSpeedJ(SC.HERO_H_J) + runSpeedJ()) / 2;
-        bodyHero.drive(forceGait ? forceGait : lieK > 0.05 || sj < 0.3 ? 'idle' : sj > mid ? 'run' : 'walk', forceGait === 'run' ? runSpeedJ() * U : forceGait === 'walk' ? walkSpeedJ(SC.HERO_H_J) * U : P.speed);
+        // the run amount is continuous (0 = walk .. 1 = run, from the ground speed) and the kit derives cadence and step length from the speed itself (lib/trip3d/gait.ts): no snap at a threshold
+        const sj = P.speed / U, rk = smooth(walkSpeedJ(SC.HERO_H_J), runSpeedJ(SC.HERO_H_J), sj);
+        bodyHero.drive(forceGait ? forceGait : lieK > 0.05 || sj < 0.3 ? 'idle' : rk > 0.5 ? 'run' : 'walk', forceGait === 'run' ? runSpeedJ(SC.HERO_H_J) * U : forceGait === 'walk' ? walkSpeedJ(SC.HERO_H_J) * U : P.speed, forceGait === 'run' ? 1 : forceGait === 'walk' ? 0 : rk);
       }
       avatar.setClip(moveMode === 'walk' && moving && lieK < 0.05 ? 'walk' : 'idle');
       avatar.tick(dt * (moveMode === 'walk' ? (moving ? cycleRate(P.speed / U, SC.HERO_H_J) : 1) : 0.7)); // the walk cycle: 1x at walking speed, faster running
@@ -760,13 +782,16 @@ export function createMoonWorld(o: WorldOpts) {
       batiPresent?.(batiPres);
       if (dt > 0) batiMove?.(Math.hypot(mvx, mvz) / dt / HK);
       batiTick(dt);
-      shadow(B.x, B.z, 0.55);
+      const hb = smooth(0, 1, hideK.get('bati') ?? 0);
+      bati.scale.setScalar(Math.max(0.001, 1 - hb)); bati.visible = hb < 0.999;
+      if (hb < 0.999) shadow(B.x, B.z, 0.55 * (1 - hb));
       if (bluObj) {
         // the new Bluena follows Bati (behind / beside, smooth lag; her TRAVEL direction, not where she faces, so it does not swing round when she turns to the camera); while the hero lies on the sofa it hovers at the table, the projector's source
         if (mvx * mvx + mvz * mvz > 1e-6) travelYaw = Math.atan2(mvx, mvz);
         const spot = lying ? { x: sofa.tableTop.x, y: sofa.tableTop.y + PRESENT_LIFT + bendY(sofa.tableTop.x, sofa.tableTop.z), z: sofa.tableTop.z } : null;
         const ba = batiAnchor(); // Bati's stable anchor (feet, bob included); the travel yaw (not her facing) decides which side is behind
-        bluObj.update(dt, { x: ba.x, y: ba.y, z: ba.z, yaw: travelYaw, scale: HK }, spot);
+        bluObj.update(dt, { x: ba.x, y: ba.y, z: ba.z, yaw: travelYaw, scale: HK * Math.max(0.001, 1 - hb) }, spot);
+        bluObj.group.visible = hb < 0.999;
       }
     }
     shadow(0, -1.5, 3.7, 3.1);
@@ -775,7 +800,7 @@ export function createMoonWorld(o: WorldOpts) {
     // The Moon figure is taller (lib/moon3d/scale.ts): the rise starts under the ground from MOON_SINK_J, the drawn y puts the figure's middle where Jupiter's friend was.
     proj.length = 0;
     kitList.length = 0;
-    lift.begin(worldT, dt);
+    if (legacyLift) lift.begin(worldT, dt);
     if (walkFriends && !bodyCompiled && kitFriends.bodyKind() === 'walk') { bodyCompiled = true; recompile(); } // the standing body's shader is compiled once, the frame it arrives
     const bodyOk = !walkFriends || bodyCompiled;
     for (const fo of [...fobjs.values()]) {
@@ -790,7 +815,9 @@ export function createMoonWorld(o: WorldOpts) {
       if (fo.leaving && fo.k <= 0.001) { st.friends.splice(st.friends.indexOf(f), 1); fobjs.delete(fo.userId); byId.delete(f.id); continue; }
       const kIn = fo.k;
       if (kIn <= 0.001) continue;
-      const sF = SC.S_U * (kIn >= 1 ? 1 : appearScale(kIn));
+      // Jupiter's appear: strokes sweep up from below into the figure as it rises in (queued one per 90 ms; the rise itself is appearScale below)
+      if (mfx && was <= 0.001 && !ride && !fo.leaving) mfx.appear(f.x, 0.1, f.z, SC.FRIEND_H_J);
+      const sF = SC.S_U * (kIn >= 1 ? 1 : appearScale(kIn)) * (1 - smooth(0, 1, hideK.get('f:' + fo.userId) ?? 0));
       const a = st.t * f.w + f.ph;
       const picked = st.preview === f.id || st.dash?.id === f.id;
       const noticed = fo.noticed ? d < NOTICE_OUT : d < NOTICE;
@@ -816,7 +843,8 @@ export function createMoonWorld(o: WorldOpts) {
       if (chatting && !friendShown) continue;
       // the brush lift under a friend: only while it rises in (and a moment after), unless ?lift=always
       if (kIn < 0.999) fo.liftK = 1; else fo.liftK = Math.max(0, fo.liftK - dt / 1.2);
-      if (moonKit && (o.lift === 'always' || fo.liftK > 0.01)) lift.friend(f.id, x, y + bendY(x, z) + SC.feetOff * sF, z, sF, Math.min(1, kIn * 1.2) * (o.lift === 'always' ? 1 : fo.liftK), d < NOTICE);
+      if (legacyLift && moonKit && (o.lift === 'always' || fo.liftK > 0.01)) lift.friend(f.id, x, y + bendY(x, z) + SC.feetOff * sF, z, sF, Math.min(1, kIn * 1.2) * (o.lift === 'always' ? 1 : fo.liftK), d < NOTICE);
+      if (sF < 0.002) continue; // scaled away while the chat camera passes it
       const i = kitList.length;
       const e = kitPool[i] ?? (kitPool[i] = { x: 0, y: 0, z: 0, face: 0, s: 1, accent: '', userId: '', id: 0, d: 0, flap: 5, ph: 0 });
       e.x = x; e.y = y; e.z = z; e.face = fo.yaw; e.s = Math.max(0.001, sF); e.accent = fo.colour; e.userId = fo.userId; e.id = f.id; e.d = chatting ? 0 : d; e.ph = f.ph;
@@ -835,12 +863,21 @@ export function createMoonWorld(o: WorldOpts) {
       proj.push({ id: fo.userId, x: head.x, y: head.y, cx: ctr.x, cy: ctr.y, vis: head.z < 1 && ms.phase === 'plaza' && kIn > 0.6, px: SC.bodyH * sF * pxu, r: hit.r * pxu });
     }
     {
-      // the hero's own lift: strokes under the boots grow with speed, a trail of dabs behind, a burst when it stops (the Moon hero only; not while lying / hidden)
+      // the hero's dust. Jupiter's trail (jupFx.ts): one pink-white brush dab behind the boots, every 0.11 s walking .. 0.04 s running (Jupiter's own interval); the Moon's own lift (?lift=old)
       const on = avatarReady && lieK < 0.05 && hg < 0.5 && ms.phase === 'plaza';
-      if (heroKind === 'moon') lift.hero(P.x, gyB + (MF.hover + MF.feet) * SC.S_U, P.z, SC.S_U, Math.min(1, P.speed / (SPEED * U * st.speedMul)), on, true);
-      else lift.hero(P.x, gyB + 0.02, P.z, SC.HERO_H_U * 0.9, smooth(walkSpeedJ(SC.HERO_H_J), runSpeedJ(), P.speed / U), lieK < 0.05 && hg < 0.5 && ms.phase === 'plaza', false); // walking: brush dust only when running
+      if (legacyLift) {
+        if (heroKind === 'moon') lift.hero(P.x, gyB + (MF.hover + MF.feet) * SC.S_U, P.z, SC.S_U, Math.min(1, P.speed / (SPEED * U * st.speedMul)), on, true);
+        else lift.hero(P.x, gyB + 0.02, P.z, SC.HERO_H_U * 0.9, smooth(walkSpeedJ(SC.HERO_H_J), runSpeedJ(SC.HERO_H_J), P.speed / U), on, false); // walking: brush dust only when running
+        lift.end();
+      }
+      if (mfx) {
+        const sp = Math.hypot(st.vx, st.vz), sj = P.speed / U;
+        const runK = smooth(walkSpeedJ(SC.HERO_H_J), runSpeedJ(SC.HERO_H_J), sj);
+        // behind the boots along the motion (Jupiter: 1.1 behind the body), at ankle height
+        const back = 0.9 + 0.5 * runK;
+        mfx.update(dt, cam, on && sp > 0.4 && sj > 0.5 * walkSpeedJ(SC.HERO_H_J) ? { x: st.x - (st.vx / sp) * back, y: 0.35, z: st.z - (st.vz / sp) * back, every: TRAIL_WALK_S + (TRAIL_RUN_S - TRAIL_WALK_S) * runK } : null);
+      }
     }
-    lift.end();
     kitList.sort((p, q) => (p.d ?? 0) - (q.d ?? 0));
     kitFriends.update(kitList, st.t, cam);
     const bp = screen(bati.position.x, 0.85 * HK * BK, bati.position.z);
@@ -880,7 +917,7 @@ export function createMoonWorld(o: WorldOpts) {
     setChatFriendVisible: (v: boolean) => { friendShown = v; },
     chatK: () => chatK,
     /** tap on a friend (first tap): Jupiter's dashTo (the player flies to it and stops short; the card shows on arrival) */
-    dashToFriend: (userId: string) => { const fo = fobjs.get(userId); if (!fo || ms.phase !== 'plaza') return false; if (moveMode === 'walk') st.speedMul = runSpeedJ() / SPEED; return dashTo(st, fo.f.id); },
+    dashToFriend: (userId: string) => { const fo = fobjs.get(userId); if (!fo || ms.phase !== 'plaza') return false; if (moveMode === 'walk') st.speedMul = runSpeedJ(SC.HERO_H_J) / SPEED; return dashTo(st, fo.f.id); },
     clearPreview: () => { st.preview = null; },
     faceCamera: (who: { kind: 'friend'; id: string } | { kind: 'bati' } | null) => {
       faceCam.clear(); B.face = false;

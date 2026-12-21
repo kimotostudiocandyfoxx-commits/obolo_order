@@ -7,6 +7,8 @@
  */
 export type V2 = { x: number; z: number };
 export type Circle = { x: number; z: number; r: number };
+/** the camera's picture, for the hero-in-frame test: vertical fov (deg), aspect and the extra angle (deg) that covers the sideways view offset of wide screens (chatViewShift) */
+export type Frame = { fovV: number; aspect: number; marginDeg?: number };
 export type CamPick = { /** unit vector friend -> camera */ dir: V2; cam: V2; /** the yaw (0 = +z) the friend faces: toward the camera */ yaw: number; /** the distance actually used (shortened when cramped) */ dist: number; /** every test passed */ clear: boolean; score: number };
 
 /** the camera stays at least this far (avatar heights) from any obstacle's edge; the view line to the friend is checked with it, thinner */
@@ -36,6 +38,8 @@ export function pickChatCamera(o: {
   bound: { centre: V2; r: number };
   /** the friend's current yaw (0 = +z): a side near where it already faces wins ties (a small turn) */
   friendYaw?: number;
+  /** the chat camera's picture: a side that keeps the hero OUT of the frame (or hidden behind the friend) wins; without it the old rule (the hero's side) applies */
+  frame?: Frame;
 }): CamPick {
   const { friend, hero, circles, bound } = o;
   const circs: Circle[] = [...circles, { x: hero.x, z: hero.z, r: o.heroR ?? 0.3 }];
@@ -55,7 +59,11 @@ export function pickChatCamera(o: {
       for (let k = 2; k <= 8; k++) { const t = k / 8, p = { x: friend.x + dir.x * dist * t, z: friend.z + dir.z * dist * t }; for (const c of circs) line = Math.min(line, distToCircle(p, c)); }
       const inside = Math.hypot(cam.x - bound.centre.x, cam.z - bound.centre.z) <= bound.r;
       const ok = clearance >= CAM_CLEAR && line >= LINE_CLEAR && inside;
-      const score = (dir.x * hx + dir.z * hz) + 0.5 * (dir.x * fx + dir.z * fz) + 0.5 * Math.min(1, Math.max(-1, clearance / 3)) - (inside ? 0 : 3);
+      // owner 12/21: the hero used to land IN FRONT of the friend in the chat picture (the camera took the hero's side, the hero stood 1.2 heights from the friend): with a frame, the side where
+      // the hero is out of the picture wins; the hero is always within ~1.2 of the friend, so the best a side can do is put it straight behind the friend (hidden by it), and that wins
+      const hf = o.frame ? heroInFrame(cam, friend, hero, o.frame, (o.heroR ?? 0.3) * 0.5) : null;
+      const heroTerm = hf ? (hf.inFrame ? (hf.behind ? -0.3 : -3) : 0.2) - 0.8 * (dir.x * hx + dir.z * hz) : dir.x * hx + dir.z * hz;
+      const score = heroTerm + 0.5 * (dir.x * fx + dir.z * fz) + 0.5 * Math.min(1, Math.max(-1, clearance / 3)) - (inside ? 0 : 3);
       const pick: CamPick = { dir, cam, yaw: Math.atan2(dir.x, dir.z), dist, clear: ok, score };
       if (ok && (!best || score > best.score + 1e-9)) best = pick;
       const fb = { ...pick, score: Math.min(clearance, line + 0.3) - (inside ? 0 : 5) + 0.01 * score };
@@ -92,4 +100,59 @@ export function detourOffset(a: V2, b: V2, circles: Circle[], margin = 1.2): V2 
     corr.x += (nx * shift) / w; corr.z += (nz * shift) / w;
   }
   return corr;
+}
+
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// The hero (and any figure) in the chat picture / on the camera's way (owner 12/21): hidden, never moved
+// ---------------------------------------------------------------------------------------------------------------------------------
+const DEG = Math.PI / 180;
+/** a figure within this many avatar heights of the camera's way is hidden (scaled away in 0.25 s) while the camera passes */
+export const PATH_HIDE = 1.5;
+/** how long a figure takes to scale away / come back, seconds */
+export const HIDE_S = 0.25;
+/** the chat camera's way, k = 0 (where the camera is) .. 1 (the chat point): a straight blend plus the sideways bulge (the same maths moonWorld's updateCamera uses, with k already eased) */
+export const pathAt = (a: V2, b: V2, detour: V2, k: number): V2 => ({ x: a.x + (b.x - a.x) * k + 4 * k * (1 - k) * detour.x, z: a.z + (b.z - a.z) * k + 4 * k * (1 - k) * detour.z });
+/** the shortest distance from p to the camera's way (sampled), and the k where it is shortest */
+export function pathDistance(a: V2, b: V2, detour: V2, p: V2, n = 40): { d: number; k: number } {
+  let best = { d: Infinity, k: 0 };
+  for (let i = 0; i <= n; i++) { const k = i / n, q = pathAt(a, b, detour, k), d = Math.hypot(q.x - p.x, q.z - p.z); if (d < best.d) best = { d, k }; }
+  return best;
+}
+/**
+ * Is a figure (a disc of radius r) in the picture of a camera at `cam` looking at `target`? Horizontal test (the figures are as tall as the picture's middle band):
+ * in front of the lens, and within half the horizontal fov plus the margin and the disc's own angular size. `behind` = it is also farther than the target and within the target's
+ * own angular width (the friend hides it).
+ */
+export function heroInFrame(cam: V2, target: V2, p: V2, f: Frame, r = 0.3): { inFrame: boolean; behind: boolean; angleDeg: number; dist: number } {
+  const fx = target.x - cam.x, fz = target.z - cam.z, fl = Math.hypot(fx, fz) || 1;
+  const px = p.x - cam.x, pz = p.z - cam.z, pl = Math.hypot(px, pz) || 1e-6;
+  const cos = (fx * px + fz * pz) / (fl * pl);
+  const ang = Math.acos(Math.min(1, Math.max(-1, cos)));
+  const half = Math.atan(Math.tan((f.fovV * DEG) / 2) * f.aspect) + (f.marginDeg ?? 10) * DEG;
+  const size = Math.asin(Math.min(1, r / pl));
+  const inFrame = cos > 0 && ang - size < half;
+  const behind = inFrame && pl > fl && ang < Math.asin(Math.min(1, 0.45 / fl)) + size * 0.5;
+  return { inFrame, behind, angleDeg: ang / DEG, dist: pl };
+}
+export type HideFig = { id: string; x: number; z: number; r?: number };
+/**
+ * WHEN each figure has to go: the eased chat progress k (0..1, the same k as pathAt) at which it is scaled away, or null = it stays.
+ *   on the camera's way: within PATH_HIDE (+ its radius) of the way: gone from just before the camera gets there
+ *   in the chat picture: inside the end frustum (the chat framing): gone from the middle of the move on, so it never swims into the picture
+ * Nobody is moved; leaving the chat plays it backwards (a figure is back when k falls below its value).
+ */
+export function hideSchedule(o: { from: V2; to: V2; detour: V2; target: V2; frame: Frame; figs: HideFig[]; clear?: number; frameFrom?: number }): Record<string, number | null> {
+  const out: Record<string, number | null> = {};
+  const clear = o.clear ?? PATH_HIDE, frameFrom = o.frameFrom ?? 0.5;
+  for (const fig of o.figs) {
+    const r = fig.r ?? 0.3;
+    let kHide: number | null = null;
+    const n = 40;
+    for (let i = 0; i <= n && kHide == null; i++) { const k = i / n, q = pathAt(o.from, o.to, o.detour, k); if (Math.hypot(q.x - fig.x, q.z - fig.z) < clear + r) kHide = Math.max(0, k - 1.5 / n); }
+    const hf = heroInFrame(o.to, o.target, fig, o.frame, r);
+    if (hf.inFrame) kHide = kHide == null ? frameFrom : Math.min(kHide, frameFrom);
+    out[fig.id] = kHide;
+  }
+  return out;
 }

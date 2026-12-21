@@ -1,35 +1,37 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PREVIEW, PreviewMachine, frameAt, planPreview, wipePolys } from './preview';
+import { PREVIEW, PreviewMachine, bubbleGeom, bubblePath, frameAt, planPreview } from './preview';
 
 const base = { enabled: true, sticker: 'motion' as const, stickerMs: 2000, speakMs: 3000, calm: false };
 
 describe('planPreview', () => {
-  it('motion sticker: 1.0-1.8 s total, sticker length capped', () => {
+  it('motion sticker: 1.0-1.8 s total, sticker length capped, the bubble slides', () => {
     const a = planPreview(base)!;
-    expect(a.kind).toBe('brush');
+    expect(a.kind).toBe('bubble');
+    expect(a.slide).toBe(true); expect(a.sticker).toBe(true);
     expect(a.totalMs).toBeGreaterThanOrEqual(1000);
     expect(a.totalMs).toBeLessThanOrEqual(1800);
     expect(a.holdMs).toBe(PREVIEW.maxHoldMs);
     const short = planPreview({ ...base, stickerMs: 100, speakMs: 100 })!;
     expect(short.totalMs).toBeGreaterThanOrEqual(1000);
+    expect(short.holdMs).toBe(PREVIEW.minHoldMs);
   });
-  it('none / off = no preview; still = a 0.5 s echo; calm = a plain 0.8 s crossfade without push', () => {
+  it('none / off = no preview; still = a 0.5 s echo that still slides; calm = a plain 0.8 s fade in place, no slide', () => {
     expect(planPreview({ ...base, sticker: 'none' })).toBeNull();
     expect(planPreview({ ...base, enabled: false })).toBeNull();
     const echo = planPreview({ ...base, sticker: 'still' })!;
     expect(echo.totalMs).toBe(500);
-    expect(echo.push).toBe(false);
+    expect(echo.slide).toBe(true); expect(echo.sticker).toBe(false);
     const calm = planPreview({ ...base, calm: true })!;
     expect(calm.kind).toBe('fade');
     expect(calm.totalMs).toBe(800);
-    expect(calm.push).toBe(false);
+    expect(calm.slide).toBe(false);
     expect(planPreview({ ...base, calm: true, sticker: 'none' })).toBeNull();
   });
 });
 
 describe('frameAt', () => {
   const p = planPreview(base)!;
-  it('wipes in, holds on you, wipes out, ends idle', () => {
+  it('slides in, holds, slides out, ends idle', () => {
     expect(frameAt(p, 0)).toMatchObject({ phase: 'previewing', own: 0 });
     expect(frameAt(p, p.inMs).own).toBe(1);
     expect(frameAt(p, p.inMs + 10).phase).toBe('previewing');
@@ -39,23 +41,51 @@ describe('frameAt', () => {
     expect(out.own).toBeLessThan(1);
     expect(frameAt(p, p.totalMs).phase).toBe('idle');
   });
-  it('push-in only rises 0 -> 1 and never exceeds the 6 % scale', () => {
-    let last = 0;
-    for (let t = 0; t < p.totalMs; t += 20) { const f = frameAt(p, t); expect(f.push).toBeGreaterThanOrEqual(last - 1e-9); last = f.push; expect(1 + PREVIEW.push * f.push).toBeLessThanOrEqual(1.06 + 1e-9); }
-    expect(frameAt(planPreview({ ...base, calm: true })!, 300).push).toBe(0);
+  it('own rises 0 -> 1 monotonically on the way in and falls 1 -> 0 on the way out', () => {
+    let last = -1;
+    for (let t = 0; t <= p.inMs; t += 10) { const f = frameAt(p, t); expect(f.own).toBeGreaterThanOrEqual(last - 1e-9); last = f.own; }
+    last = 2;
+    for (let t = p.inMs + p.holdMs; t < p.totalMs; t += 10) { const f = frameAt(p, t); expect(f.own).toBeLessThanOrEqual(last + 1e-9); last = f.own; }
   });
 });
 
-describe('wipePolys', () => {
-  it('own and friend regions meet at the same teeth; fully on / off at the ends', () => {
-    const a = wipePolys(0.5);
-    expect(a.own.startsWith('polygon(')).toBe(true);
-    const ptsOwn = a.own.slice(8, -1).split(',').slice(1, -1);
-    const ptsFr = a.friend.slice(8, -1).split(',').slice(1, -1).reverse();
-    expect(ptsOwn).toEqual(ptsFr);
-    expect(wipePolys(0).own).toContain('-10');
-    expect(wipePolys(1).friend).toContain('110');
+describe('bubbleGeom: where the bubble is (owner 12/21)', () => {
+  const ipad = bubbleGeom({ w: 1180, h: 820, bottomUi: 150 });
+  const phone = bubbleGeom({ w: 390, h: 844, bottomUi: 170 });
+  it('about 36 % of the viewport on an iPad landscape (min 220 px), about 62 % on a phone', () => {
+    expect(ipad.width / 1180).toBeCloseTo(0.36, 2); expect(ipad.compact).toBe(false);
+    expect(phone.width / 390).toBeCloseTo(0.62, 2); expect(phone.compact).toBe(true);
+    expect(bubbleGeom({ w: 700, h: 700, bottomUi: 100 }).width).toBeGreaterThanOrEqual(220); // a narrow tablet window: the 220 px floor (62 % applies below 760 px)
+    expect(bubbleGeom({ w: 800, h: 600, bottomUi: 100 }).width).toBe(288); // 36 % of 800 = 288
+    expect(bubbleGeom({ w: 560, h: 800, bottomUi: 100 }).width).toBeGreaterThanOrEqual(200);
   });
+  it('tall (portrait), at the right edge, clear of the composer and inside the view', () => {
+    for (const g of [ipad, phone]) {
+      expect(g.height).toBeGreaterThan(g.width * 0.9);
+      expect(g.left + g.width).toBe((g === ipad ? 1180 : 390) - 12);
+      expect(g.top).toBeGreaterThanOrEqual(10);
+      expect(g.top + g.height).toBeLessThanOrEqual((g === ipad ? 820 - 150 : 844 - 170) + 1);
+      expect(g.hiddenX).toBeGreaterThan(g.width); // fully off the right edge while hidden
+      expect(g.fig.top + g.fig.height).toBeLessThan(g.text.top); expect(g.text.top + g.text.height).toBeLessThanOrEqual(g.height);
+      expect(g.fig.left + g.fig.width).toBeLessThanOrEqual(g.width);
+    }
+  });
+  it('the friend (left of the right 36 %) is not covered on a wide screen: the iPad bubble starts right of the figure column (26 %)', () => {
+    expect(ipad.left).toBeGreaterThan(0.5 * 1180);
+  });
+});
+
+describe('bubblePath', () => {
+  const d = bubblePath(420, 600, 300, 22);
+  it('is one closed path with the tail tip on the left edge pointing toward the friend', () => {
+    expect(d.startsWith('M ')).toBe(true); expect(d.endsWith('Z')).toBe(true);
+    expect((d.match(/M /g) ?? []).length).toBe(1);
+    expect(d).toContain('L -22.0 303.0'); // the tip at (-tailLen, tailY + 3)
+    const nums = (d.match(/-?\d+\.\d/g) ?? []).map(Number);
+    expect(Math.min(...nums)).toBeGreaterThanOrEqual(-22.1); // the wobble moves an edge by under 3 px
+    expect(Math.max(...nums)).toBeLessThanOrEqual(604);
+  });
+  it('is deterministic (the hand-painted wobble is fixed)', () => { expect(bubblePath(420, 600, 300, 22)).toBe(d); });
 });
 
 describe('PreviewMachine', () => {
