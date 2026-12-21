@@ -1,0 +1,1 @@
+- 2026-12-21T02:49 [DRY] dry run: built the multiview request (3 images, no call made): {"pbr":false,"textureAlignment":"original_image","faceLimit":6000}
