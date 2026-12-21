@@ -21,6 +21,10 @@ Each removal is one commit (`git revert <sha>` restores it).
 | `duooverlap` | 0 | feet not overlapping the sticker tray | overlap on | `MoonChatView.tsx` | removed (same commit) |
 | `bubble` (+ prop) | 0 | no big bubble (old floating text) | on | `MoonChatView.tsx` only (nobody passed the prop) | removed (phase 2) |
 | `layout` (bati-talk) | 1..4 | four rejected Bati chat layouts, the layout-4 cloud with its "later" stub (`data-cloud-orb`), switcher links, `History` / `Timeline` | 5 | `BatiTalk.tsx`, `lib/bati/talkLab.ts` (`LAYOUTS`, `LAYOUT_JA`, `parseLayout`), its test, `app/lab/bati-talk/page.tsx` | removed. `?layout=5` is now implicit |
+| `lift` | old / always | the Moon's own brush-lift under friends and the hero (`lift.ts`) | Jupiter-style fx (`jupFx.ts`) | removed ("remove the legacy Moon lift effect ..."); `liftCounts` had no caller |
+| `bluena` | old | old starry globe sprite on the side table | the 3D Bluena follower | removed (same commit); `createBluenaFollower` never returned null, so the sprite was not a fallback |
+| `domestyle` 2-5 (and the flag), `dometype` 2 / 3, `domebg`, `bg=2`, `tone=old` | various | alternative dome themes / backdrops / tints | theme 1, type 1, the sky backdrop | removed ("Seated dome: remove the non-default look flags ..."): `domeBg.ts`, `domeTheme.ts`, the theme painter in `domeThemes.ts`, `/lab/dome-themes` deleted; `DOME_THEMES[1]` (label / ring tokens, used by the default) and `TYPES` kept. In the default (sky always on) the legacy panes, frame lines, `?bg=2` backdrops and the `tone` only fed code paths that were never drawn. Seated stills at 390x844 before / after: identical rows and labels; planets differ only by the spin phase |
+| `design.dial` / `design.reflect` | internal | moon-phase dial and mirrored pond holograms in SummonPad | false | removed (TS side). The GLSL branch for the phase discs (`vType > 3.5`) is still in the shader string: dead but untouched to avoid shader risk |
 
 ## B. KEPT (adopted behaviour or developer tooling)
 
@@ -36,11 +40,10 @@ Each removal is one commit (`git revert <sha>` restores it).
 | `mic`, `micdebug`, `voice`, `voicelab`, `babbledebug`, `speed`, `reveal`, `mouth`, `flap`, `order` | various | chat voice / reveal / mouth debug and test hooks (`mic=fake` is used by lab tests) | off | KEPT (the real read-aloud and babble features are untouched) |
 | `chatlayout` | duo / solo | duo (adopted) vs solo friend alone | duo | KEPT FOR NOW: see C |
 
-## C. REJECTED / REPLACED but NOT yet removed (needs a decision or a bigger step)
+## C. NOT removed (decision or per-flag verification still open)
 
-| Flag(s) | Why not removed now | Suggested next step |
+| Flag(s) | Why not removed | Next step |
 |---|---|---|
-| `chatlayout=solo` (`parseChatLayout`, `duoQ`, 56 `duo` branches in `MoonChatView.tsx`, `twoShot.on`, `?order=top`) | The whole composition fork runs through the 1200-line chat view and the 3D two-shot; a safe removal needs visual regression runs of the chat (phone, tablet, keyboard) which were not possible in this session. | Own step with screenshots; then drop `chatLayout`, `duoQ`, `OwnPreview` solo path, the solo timeline rows. |
-| `domestyle` 1..5, `dometype` 1..3, `domebg` old/glass/1/2/3, `bg=2`, `tone=old` (`domeThemes.ts` + test, `domeTheme.ts`, `/lab/dome-themes`, label themes in `DomeBrowser.ts`, `glassDome` branches) | Entangled with `DomeBrowser` label rendering and the dome wall; the default (`old` bg, type 1) is itself one value of these flags, so deleting needs a visual check of the seated dome. | Confirm with the owner which `dometype` (1, 2, 3) is the adopted one, then collapse. `/lab/dome-themes` page is lab-only. |
-| `.github/workflows/sky-disc.yml` and `scripts/moonassets/epic-sky-disc.mjs` | `.github` is a production-critical path that must stay unchanged in this job. Nothing in `apps/web` calls them any more. `design/concepts/moon/sky-disc` art is kept. | Owner OK to delete the two files (safe: no code reads their output). |
-| `lift=old|always`, `bluena=old`, `floor`, `crater`, `fscale`, `cam=near`, `heads`, `body`, `hero=avatar|moon`, `friends`, `sofa`, `move`, `avatar` | Older comparison variants of the plaza figures / floor / sofa. Not touched: they are not in the list of rejected items and each needs its own check. | Owner list which are rejected. |
+| `chatlayout=solo`, `order=top` (`parseChatLayout`, `duoQ`, ~56 `duo` branches in `MoonChatView.tsx`, `twoShot.on`) | One fork through the 1200-line chat view and the 3D two-shot. A safe removal needs screenshot checks (390x844, 360x640, tablet, keyboard open, plaza hand-over) and another agent edits these files. Not started. | Own step with screenshots. |
+| `floor`, `crater`, `fscale`, `cam=near`, `heads`, `body`, `hero=avatar|moon`, `friends`, `sofa`, `move`, `avatar` | Not verified one by one (each defaults to a production value but touches figure / ground / sofa code and tests); nothing deleted on a guess. | Do per flag with the default path checked in a build. |
+| `.github/workflows/sky-disc.yml`, `scripts/moonassets/epic-sky-disc.mjs` | Kept on the owner's instruction. | none |
