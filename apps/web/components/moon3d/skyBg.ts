@@ -81,9 +81,12 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
     if (look.cloud) painters.push({ p: newPainter('clouds', big ? 1024 : 512, big ? 512 : 256), id, cloud: true });
   };
   let paintTimer = 0;
+  let pumpEnd = 0;
   const pump = () => {
     paintTimer = 0; const cur = painters[0]; if (!cur) return;
-    if (paintSlice(cur.p, 7)) {
+    const t0 = performance.now(), budget = pumpEnd ? Math.min(40, Math.max(7, (t0 - pumpEnd) * 0.3)) : 7; // ~30 % of the time the page leaves free: 7 ms at 60 fps, more when frames are slow
+    const fin = paintSlice(cur.p, budget); pumpEnd = performance.now();
+    if (fin) {
       const t = new THREE.DataTexture(cur.p.data as Uint8Array<ArrayBuffer>, cur.p.w, cur.p.h, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.colorSpace = cur.cloud ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.needsUpdate = true;
       const e = tex[cur.id]; if (cur.cloud) { e.cloud = t; e.clOk = true; } else { e.map = t; e.ok = true; e.at = nowT; }
       painters.shift();
@@ -133,8 +136,8 @@ export function createSkyBg(o: { reduced: boolean; light: boolean; ground: boole
   const layout = () => {
     proj.makePerspective(-TAN * (W / H) * 0.1, TAN * (W / H) * 0.1, TAN * 0.1, -TAN * 0.1, 0.1, 100);
     const halfH = DIST * TAN, halfW = halfH * (W / H), portrait = W / H < 0.8;
-    const R = portrait ? Math.min(halfW * 0.96, halfH * 0.31) : Math.min(halfW * 0.5, halfH * 0.5);
-    return { halfH, halfW, R, cy: halfH - R * (portrait ? 0.62 : 0.78), span: halfW * 2, portrait };
+    const R = portrait ? Math.min(halfW * 0.96, halfH * (W / H > 0.6 ? 0.33 : 0.31)) : halfH * 0.27;
+    return { halfH, halfW, R, cy: halfH - R * (portrait ? 0.62 : 0.6), span: halfW * 2, portrait };
   };
   let lay = layout();
   const place = () => {
