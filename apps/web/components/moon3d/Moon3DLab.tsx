@@ -362,7 +362,7 @@ export function Moon3DLab() {
       )}
       {jumpId && phase === 'plaza' && !thread && <PlanetJump id={jumpId} mode={jumpModeFrom(params.get('jump'))} compact={compact} onClose={() => setJumpId(null)} />}
       {params.get('debug') === '1' && <pre ref={debugEl} style={{ position: 'absolute', right: 8, top: 8, margin: 0, padding: '4px 8px', background: '#000a', color: '#fff', fontSize: 11, zIndex: 40, pointerEvents: 'none' }} />}
-      {thread && <ChatView key={thread.id} api={api} friendApi={world.friendApi} thread={thread} bati={thread.type === 'bati'} planetId="moon" compact={compact} onBack={closeThread} onChanged={() => setRev((r) => r + 1)} bluenaPick={bluenaPick} />}
+      {thread && <ChatView key={thread.id} api={api} friendApi={world.friendApi} thread={thread} bati={thread.type === 'bati'} planetId={params.get('batilook') ?? 'moon'} compact={compact} onBack={closeThread} onChanged={() => setRev((r) => r + 1)} bluenaPick={bluenaPick} />}
       {overlay && (
         <div
           data-moonchat-host data-leaving={overlay.leaving ? '1' : '0'}

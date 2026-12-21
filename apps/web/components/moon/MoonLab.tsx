@@ -1,5 +1,6 @@
 'use client';
 
+import { batiLook } from '@/lib/bati/looks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChatRingFriend, ChatThread, ChatThreadSummary } from '@/lib/core/chat/types';
 import { lightMode } from '@/lib/perf/lightMode';
@@ -183,7 +184,7 @@ export function MoonLab() {
             {/* the centre: big Bati alone */}
             <button data-bati onClick={guardTap(() => void open(api.openBati()))} aria-label="バティ" style={{ position: 'absolute', left: '50%', top: '79%', transform: 'translate(-50%, -100%)', border: 'none', background: 'none', padding: 0, cursor: 'pointer', zIndex: 56 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/talk/bati/stand.webp" alt="" draggable={false} style={{ height: batiH, width: batiH * 1.467, display: 'block', animation: light ? undefined : 'moonbob2 3.4s ease-in-out infinite' }} />
+              <img src={batiLook('moon').image} alt="" draggable={false} style={{ height: batiH, width: 'auto', maxWidth: '100%', display: 'block', animation: light ? undefined : 'moonbob2 3.4s ease-in-out infinite' }} />
             </button>
             {/* the sofa (lower right of the centre) = the chat history list */}
             <button data-sofa-btn onClick={guardTap(() => setSofa((v) => !v))} aria-label="ソファ" style={{ position: 'absolute', left: '60%', top: '82%', width: sofaPx, transform: 'translate(0, -100%)', border: 'none', background: 'none', padding: 0, cursor: 'pointer', zIndex: 57 }}>

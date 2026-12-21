@@ -30,9 +30,15 @@ describe('Bati looks per planet', () => {
       for (const src of [l.image, l.imageAlt].filter((x): x is string => !!x)) {
         const f = join(PUBLIC, src);
         expect(existsSync(f), src).toBe(true);
-        expect(statSync(f).size, src).toBeLessThanOrEqual(src.startsWith('/lab/moon/') ? 100 * KB : 260 * KB);
+        expect(statSync(f).size, src).toBeLessThanOrEqual(src.startsWith('/lab/moon/') ? 100 * KB : 120 * KB);
       }
     }
+  });
+  it('no look uses the old standing Bati, and each planet has its own picture', () => {
+    for (const l of [...Object.values(BATI_LOOKS), DEFAULT_BATI_LOOK]) { expect(l.image).not.toContain('/talk/bati/'); expect(l.imageAlt ?? '').not.toContain('/talk/bati/'); }
+    expect(new Set(BATI_PLANET_IDS.map((id) => batiLook(id).image)).size).toBe(BATI_PLANET_IDS.length);
+    expect(batiLook('jupiter').image).toBe('/lab/bati/jupiter.webp');
+    expect(batiLook('mercury').image).toBe('/lab/bati/mercury.webp');
   });
   it('the tint derives from the accent', () => {
     expect(batiTint(batiLook('moon'))).toContain(batiLook('moon').accent);
