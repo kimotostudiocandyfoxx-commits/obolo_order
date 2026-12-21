@@ -3,7 +3,7 @@ import { bendY } from '@/components/meadow/look';
 import { ease } from '@/lib/moon3d/stateMachine';
 import { isLeaveSwipe } from '@/lib/moon3d/swipeLeave';
 import {
-  PAD, CARD_GONE, LID_IDLE, aliveIndices, cardAlpha, isShell, lidAmount, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
+  PAD, CARD_GONE, padYaw, startIndex, LID_IDLE, aliveIndices, cardAlpha, isShell, lidAmount, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
   type Carousel, type PadVariant, type PickerMode, type SummonEntry, type SummonEvent, type SummonPhase,
 } from '@/lib/moon3d/summon';
 import { canvasTex, rng, toonMat } from './paint';
@@ -64,7 +64,7 @@ const VIS_VERT = `
 attribute vec4 aP;
 attribute vec4 aQ;
 attribute vec4 aR;
-uniform float uTime, uOpen, uIdle, uSum, uSeam;
+uniform float uTime, uOpen, uIdle, uSum, uSeam, uShell;
 varying vec2 vUv;
 varying float vA, vType, vSeed, vInner;
 void main() {
@@ -87,7 +87,18 @@ void main() {
   } else if (type < 1.5) {
     vec3 right = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0]));
     float w = aQ.x, h = aQ.y;
-    if (g > 1.5) { float t = clamp(uSum * 1.25 - aR.z * 0.25, 0.0, 1.0); A = sin(3.14159 * t); c.y += t * 0.5 * h - 0.15; h *= 0.4 + 0.6 * t; }
+    if (g > 1.5) {
+      float t = clamp(uSum * 1.25 - aR.z * 0.25, 0.0, 1.0); A = sin(3.14159 * t); c.y += t * 0.5 * h - 0.15; h *= 0.4 + 0.6 * t;
+      if (uShell > 0.5) {
+        // petals / sea-foam: each stroke is an ARC that curls to one side as it rises and sways a little, strong at the opening, calmer after
+        float bend = (fract(seed * 13.7) - 0.5) * 1.8, yy = p.y + 0.5;
+        A *= mix(1.0, 0.6, smoothstep(0.35, 1.0, uSum));
+        wp = c + right * (p.x * w + bend * yy * yy * h * 0.7 + sin(t * 5.0 + seed * 6.2832) * 0.06 * t) + vec3(0.0, yy * h, 0.0);
+        vA = A * aR.w;
+        gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+        return;
+      }
+    }
     else { float cyc = fract(uTime * aR.y + seed); A = sin(3.14159 * cyc) * uIdle * (1.0 - 0.9 * uOpen); c.y += cyc * 0.35 * h; }
     wp = c + right * (p.x * w) + vec3(0.0, (p.y + 0.5) * h, 0.0);
     vA = A * aR.w;
@@ -102,6 +113,13 @@ void main() {
     q = vec2(q.x * cr - q.y * sr, q.x * sr + q.y * cr);
     vec4 mv = viewMatrix * vec4(c, 1.0); mv.xy += q;
     vA = A * aR.w;
+    gl_Position = projectionMatrix * mv;
+  } else if (type > 5.5) {
+    // a flat round bubble: rises from the bowl with a little wobble, opaque, gone at the end of its rise
+    float t = clamp(uSum * 1.15 - aR.z * 0.3, 0.0, 1.0);
+    c += vec3(sin(t * 9.0 + seed * 20.0) * 0.07, t * aR.y * 1.6, cos(t * 7.0 + seed * 11.0) * 0.05);
+    vec4 mv = viewMatrix * vec4(c, 1.0); mv.xy += p * aQ.x * 2.0;
+    vA = (t > 0.001 ? 1.0 - smoothstep(0.82, 1.0, t) : 0.0) * step(0.001, uSum) * step(uSum, 0.999);
     gl_Position = projectionMatrix * mv;
   } else if (type < 3.5) {
     float a = uTime * 0.9;
@@ -121,7 +139,7 @@ void main() {
 }`;
 const VIS_FRAG = `
 varying vec2 vUv;
-uniform float uSel;
+uniform float uSel, uShell;
 varying float vA, vType, vSeed, vInner;
 float h11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
 float vn(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h11(i), h11(i + 1.0), f); }
@@ -147,6 +165,11 @@ void main() {
     float ang = atan(q.y, q.x);
     float d = length(q * vec2(1.0, 1.25)) + (vn(ang * 3.0 + vSeed * 50.0 + 20.0) - 0.5) * 0.3;
     c = (1.0 - smoothstep(0.5, 0.86, d)) * mix(0.55, 1.0, smoothstep(0.2, 0.5, vn(vUv.x * 14.0 + vSeed * 33.0)));
+  } else if (vType > 5.5) {
+    float r = length(q);
+    c = 1.0 - smoothstep(0.86, 0.97, r);
+    vec3 pk = vSeed < 0.33 ? vec3(1.0, 0.82, 0.88) : vSeed < 0.66 ? vec3(1.0, 0.95, 0.8) : vec3(0.88, 0.82, 0.98);
+    ov = mix(pk, vec3(0.78, 0.46, 0.55), smoothstep(0.62, 0.8, r) * 0.9); // a rose rim, a flat cream / pink / lavender body
   } else if (vType > 4.5) {
     c = 1.0 - smoothstep(0.55, 0.99, length(q));
     ov = vec3(0.36, 0.3, 0.55);
@@ -170,6 +193,12 @@ void main() {
   float a = smoothstep(0.2, 0.38, c) * vA;
   if (a < 0.01) discard;
   vec3 rim = vec3(0.42, 0.38, 0.7), body = mix(vec3(0.99, 0.99, 1.0), vec3(0.84, 0.87, 0.98), fract(vSeed * 7.1) * 0.6);
+  if (uShell > 0.5) {
+    // the shell pads: rose-rimmed pink / cream / lavender strokes (the nacre), not white
+    float pk = fract(vSeed * 3.7);
+    body = pk < 0.34 ? vec3(1.0, 0.8, 0.87) : pk < 0.68 ? vec3(1.0, 0.94, 0.78) : vec3(0.87, 0.8, 0.98);
+    rim = vec3(0.74, 0.42, 0.54);
+  }
   gl_FragColor = vec4(ov.x >= 0.0 ? ov : mix(rim, body, smoothstep(0.5, 0.86, c)), a);
   #include <colorspace_fragment>
 }`;
@@ -251,18 +280,22 @@ export function createSummonPad(o: PadOpts) {
   }
   let lidCur = LID_IDLE;
   const stone = new THREE.Mesh(stoneGeo, stoneMat);
+  stone.rotation.y = padYaw(o.variant); // the shells turn a little: the bowl faces the player's start, the hinge angles toward the sofa (the holograms, rings and the rise point stay on the pad's axis)
   group.add(stone);
   // vision
-  const uni = { uTime: { value: 1.3 }, uOpen: { value: 0 }, uIdle: { value: 1 }, uSum: { value: 0 }, uSel: { value: 0 }, uSeam: { value: 0 } };
+  const uni = { uTime: { value: 1.3 }, uOpen: { value: 0 }, uIdle: { value: 1 }, uSum: { value: 0 }, uSel: { value: 0 }, uSeam: { value: 0 }, uShell: { value: 0 } };
   const inst: number[][] = design.inst.slice();
   const rr = rng(78 + o.variant);
   const add = (type: number, x: number, y: number, z: number, w: number, h: number, rot: number, g: number, seed: number, speed: number, p1: number, p2: number) => inst.push([x, y, z, type, w, h, rot, g, seed, speed, p1, p2]);
   // the opened vision: ring bands under the holograms
   [2.3, 1.85, 1.45, 1.12].forEach((r, i) => add(0, 0, top + 0.02 + i * 0.012, 0, r, 0.86 - i * 0.02, rr() * 6, 1, rr(), (i % 2 ? -1 : 1) * (0.1 + i * 0.04), 0, 0.5));
   // the summon: a column of strokes, expanding ring marks, dabs (the figure is about 1.26 tall)
-  for (let i = 0; i < (o.light ? 9 : 16); i++) add(1, (rr() - 0.5) * 0.7, top - 0.05, (rr() - 0.5) * 0.7, 0.12 + rr() * 0.12, 1.0 + rr() * 0.7, 0, 2, rr(), 0, rr(), 0.95);
+  const sprd = shell ? 1.3 : 0.7;
+  for (let i = 0; i < (o.light ? 9 : shell ? 22 : 16); i++) add(1, (rr() - 0.5) * sprd, top - 0.05, (rr() - 0.5) * sprd, 0.12 + rr() * 0.12, 1.0 + rr() * 0.7, 0, 2, rr(), 0, rr(), 0.95);
   for (let i = 0; i < 4; i++) add(0, 0, top + 0.03 + i * 0.01, 0, 1.0 + i * 0.12, 0.7 + i * 0.05, rr() * 6, 2, rr(), (i % 2 ? -1 : 1) * 0.6, rr(), 0.8);
   for (let i = 0; i < (o.light ? 10 : 22); i++) add(2, 0, top + 0.02, 0, 0.07 + rr() * 0.1, 0.2 + rr() * 0.7, 0, 2, rr(), 0.5 + rr() * 0.7, rr(), 0.9);
+  if (shell) for (let i = 0; i < (o.light ? 6 : 14); i++) add(6, (rr() - 0.5) * 1.1, top + 0.03, (rr() - 0.5) * 1.1, 0.045 + rr() * 0.05, 0, 0, 2, rr(), 0.5 + rr() * 0.7, rr(), 1);
+  uni.uShell.value = shell ? 1 : 0;
   const N = inst.length;
   const quad = new THREE.PlaneGeometry(1, 1);
   const vg = new THREE.InstancedBufferGeometry();
@@ -302,19 +335,6 @@ export function createSummonPad(o: PadOpts) {
         const ims = await Promise.all(ms.slice(0, 3).map((m) => loadImg(CHIBI(m))));
         const pos = [[70, 30, 0.62], [4, 120, 0.64], [124, 120, 0.64]];
         ims.forEach((im, i) => { if (im) { const s = pos[i % 3][2]; draw(im, pos[i % 3][0], pos[i % 3][1], CELL_W * s, CELL_H * s); } });
-      } else if (e.kind === 'bati') {
-        // Bati is the winged Moon now: painted here as a small flat crescent-moon with two little wings (the 2D picture of the new Bati replaces this when it exists)
-        const cx = x0 + CELL_W / 2, cy = y0 + CELL_H * 0.62;
-        ag.save(); ag.translate(cx, cy + 22); ag.scale(1.2, 1.2); ag.translate(-cx, -cy);
-        const wing = (sx: number) => { ag.save(); ag.translate(cx + sx * 64, cy - 22); ag.rotate(sx * -0.5); ag.fillStyle = '#fbe7f0'; ag.strokeStyle = '#c9a3c0'; ag.lineWidth = 3; ag.beginPath(); ag.ellipse(0, 0, 22, 54, 0, 0, 6.3); ag.fill(); ag.stroke(); ag.fillStyle = '#ffffffaa'; ag.beginPath(); ag.ellipse(sx * 3, -10, 10, 30, 0, 0, 6.3); ag.fill(); ag.restore(); };
-        wing(-1); wing(1);
-        ag.fillStyle = '#f7e3b0'; ag.strokeStyle = '#c9a86a'; ag.lineWidth = 4;
-        ag.beginPath(); ag.arc(cx, cy, 70, 0, 6.3); ag.fill(); ag.stroke();
-        ag.fillStyle = '#e9cd8a'; ag.beginPath(); ag.arc(cx + 26, cy - 14, 54, 0, 6.3); ag.fill();
-        ag.fillStyle = '#6b4a2e'; ag.beginPath(); ag.arc(cx - 26, cy - 4, 5, 0, 6.3); ag.arc(cx + 8, cy - 4, 5, 0, 6.3); ag.fill();
-        ag.strokeStyle = '#6b4a2e'; ag.lineWidth = 3; ag.beginPath(); ag.arc(cx - 9, cy + 6, 9, 0.2, 2.9); ag.stroke();
-        ag.fillStyle = '#f4a8a8aa'; ag.beginPath(); ag.arc(cx - 38, cy + 8, 7, 0, 6.3); ag.arc(cx + 20, cy + 8, 7, 0, 6.3); ag.fill();
-        ag.restore();
       } else {
         const im = await loadImg(CHIBI(e.fig));
         if (im) draw(im, 0, 0, CELL_W, CELL_H);
@@ -381,7 +401,7 @@ export function createSummonPad(o: PadOpts) {
     const id = entries[centreOf(car)]?.id;
     const keep = id ? list.findIndex((e) => e.id === id) : -1;
     entries = list; hasNext = next; asked = false;
-    car = { ...car, n: list.length, pos: keep >= 0 ? keep + (car.pos - Math.round(car.pos)) : Math.min(car.pos, Math.max(0, list.length - 1)), target: null };
+    car = { ...car, n: list.length, pos: keep >= 0 ? keep + (car.pos - Math.round(car.pos)) : id === undefined ? startIndex(list) : Math.min(car.pos, Math.max(0, list.length - 1)), target: null };
     if (phase !== 'closed') preloadAll(list);
   }
 
@@ -519,7 +539,7 @@ export function createSummonPad(o: PadOpts) {
           if (isC) {
             const g = ease(solidP);
             scale = s.scale + (1 - s.scale) * g; solid = g; x = s.x * sp * (1 - g); z = s.z * (1 - g); tilt = 0; alpha = ok;
-            // once the real friend rises the card fades; Bati / groups stay as a solid figure until the chat is left
+            // once the real friend rises the card fades; groups stay as a solid figure until the chat is left
             if (e.kind === 'friend' && (phase === 'rising' || phase === 'chat' || phase === 'sinking')) alpha *= shell ? 0 : phase === 'rising' ? 1 - Math.min(1, riseP * 2.2) : 0; // a friend has no card once the real one rises (the shells never show it at all)
             if (e.kind !== 'friend' && phase === 'sinking') alpha *= riseP;
             if (e.kind !== 'friend' && shell && phase === 'rising') alpha *= riseP;

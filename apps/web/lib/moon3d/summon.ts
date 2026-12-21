@@ -8,13 +8,13 @@ import { chatFigureId } from './chatFlow';
  * the carousel (drag, momentum, snap), the hologram slots, the summon state machine and its timings, the pad's place. The look is components/moon3d/SummonPad.tsx.
  * ?summon=1 (default) | 0   ?pad=1|2|3 (the pad design)   ?picker=holo (default) | faces (round portraits at the bottom, for comparison)
  */
-export type SummonKind = 'friend' | 'bati' | 'group';
+export type SummonKind = 'friend' | 'group';
 export type SummonEntry = {
-  /** friend: the user id (the plaza's friend id) · bati: 'bati' · group: the thread id */
+  /** friend: the user id (the plaza's friend id) · group: the thread id (Bati is not in the list: tap Bati himself) */
   id: string;
   kind: SummonKind;
   name: string;
-  /** the picture it wears: a test chibi id (public/lab/chibi2d/<fig>.webp), 'bati' or a group */
+  /** the picture it wears: a test chibi id (public/lab/chibi2d/<fig>.webp), or a group */
   fig: string;
   /** a group's member pictures (2-3 small figures) */
   members?: string[];
@@ -70,15 +70,15 @@ export const onPad = (x: number, z: number, k = 0.7) => Math.hypot(x - PAD.x, z 
 /** the picture of a friend entry (the 12 test chibis: a stable hash of the id, as the flat chat does) */
 export const figOf = (userId: string) => chatFigureId(userId);
 /**
- * Bati first (the Bati chat is always the first in the row), then every chat by recency: the most recent first, never-chatted last (by name, stable).
- * Groups sort in with the rest by their last message. `bati` may be missing (then the row starts with the most recent chat).
+ * Every chat by recency: the most recent first (the carousel starts on it), never-chatted last (by name, stable). Groups sort in with the rest by their last message. Bati is NOT listed (owner): tap Bati himself.
  */
 export function orderEntries(list: SummonEntry[]): SummonEntry[] {
-  const bati = list.filter((e) => e.kind === 'bati');
-  const rest = list.filter((e) => e.kind !== 'bati');
+  const rest = list.filter((e) => (e.kind as string) !== 'bati'); // a stray Bati entry is dropped: the picker lists friends (and group clusters) only
   rest.sort((a, b) => (b.lastAt ?? -Infinity) - (a.lastAt ?? -Infinity) || a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1));
-  return [...bati.slice(0, 1), ...rest];
+  return rest;
 }
+/** the carousel starts on the most recent FRIEND (a group cluster ahead of it is one swipe to the left) */
+export const startIndex = (list: SummonEntry[]) => Math.max(0, list.findIndex((e) => e.kind === 'friend'));
 /** merge a streamed-in page into the row: no duplicates (the newer copy wins), the order rules above */
 export function mergeEntries(have: SummonEntry[], more: SummonEntry[]): SummonEntry[] {
   const m = new Map<string, SummonEntry>();
@@ -118,7 +118,7 @@ export function mockSummonSource(api: Pick<ChatApi, 'ring' | 'threads'>, nameOf:
 }
 function entryOfThread(th: ChatThreadSummary, nameOf: (id: string) => string): SummonEntry | null {
   const lastAt = th.lastMessage ? Date.parse(th.lastMessage.createdAt) : Date.parse(th.sortAt) || null;
-  if (th.type === 'bati') return { id: 'bati', kind: 'bati', name: 'バティ', fig: 'bati', unread: th.unread, lastAt };
+  if (th.type === 'bati') return null; // the Bati chat is reached by tapping Bati, not from the pad
   const others = th.members.filter((m) => m.userId !== 'me');
   if (th.type === 'dm') {
     const o = others[0];
@@ -232,6 +232,11 @@ export function summonTimes(light: boolean, reduced: boolean, shell = false): Su
 }
 export const totalSummonS = (t: SummonTimes) => t.solidify + t.closing + t.hold + t.rise;
 /** the shell pads: 5 (classic scallop, the default shell), 7 (conch / spiral hybrid), 8 (big cloud-edged clam with a crescent pearl) */
+/** the shell's yaw (rad, about +y): turned so its bowl opening faces the lower left (the player's start) and its hinge / back angles toward the sofa, which is to the pad's left */
+export const PAD_YAW = (25 * Math.PI) / 180;
+export const padYaw = (v: PadVariant) => (v === 5 || v === 7 || v === 8 || v === 9 ? PAD_YAW : 0);
+/** the pad's own brush burst (the Jupiter-style appear, tinted): the shell's rose / blush / cream / lavender, and how big and many at the opening and for the calmer column */
+export const PAD_BURST = { palette: ['#f4a6ba', '#ffd2da', '#fff0c8', '#d6c6f4', '#f7b9a6'], open: { area: 1.0, count: 2.6 }, calm: { area: 0.7, count: 1.2 }, calmAt: 0.45, openLight: { area: 0.9, count: 1.4 } } as const;
 export const isShell = (v: PadVariant) => v === 5 || v === 7 || v === 8 || v === 9;
 /**
  * The shell lid's openness 0 (shut) .. 1 (open ~55 deg) for the phase and the progress through it (0..1) (pure, tested). `idle` is the slightly-open resting amount.

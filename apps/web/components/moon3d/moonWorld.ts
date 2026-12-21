@@ -40,7 +40,7 @@ import { BEND, bend, bendY } from '@/components/meadow/look';
 import { createGround, type Ground } from './ground';
 import { createSummonPad, type PadEvent, type SummonPad } from './SummonPad';
 import type { ShellData } from './shellGlb';
-import { PAD, PORTRAIT_PAN, START_X, avoidPad, isPortraitView, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
+import { PAD, PAD_BURST, PORTRAIT_PAN, START_X, avoidPad, isPortraitView, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
 import { createBluenaFollower } from './bluenaModel';
 import { BLUENA_PICK_PX, PRESENT_LIFT, bluenaWins, type BluenaLook } from '@/lib/moon3d/bluena';
 import type { CraterMode, FloorId } from '@/lib/moon3d/groundOpts';
@@ -312,6 +312,7 @@ export function createMoonWorld(o: WorldOpts) {
   let chatId: string | null = null;
   /** which friends exist: the ring's pick (lib/moon3d/orbits.ts) in order; new ones get Jupiter-rule anchors, gone ones sink away */
   let wantSet = new Set<string>();
+  let padBurst = 0; // 0 = none yet, 1 = the opening burst played, 2 = the calm one played
   /** a summoned friend is made if it is not in the plaza's pick (it stands on the pad; it sinks away afterwards unless the ring wants it) */
   const chatting0 = (fo: { userId: string }) => fo.userId === chatId;
   function ensureFriend(userId: string) {
@@ -949,6 +950,11 @@ export function createMoonWorld(o: WorldOpts) {
       if (kIn <= 0.001) continue;
       // Jupiter's appear: strokes sweep up from below into the figure as it rises in (queued one per 90 ms; the rise itself is appearScale below)
       if (mfx && was <= 0.001 && !ride && !fo.leaving) mfx.appear(f.x, 0.1, f.z, SC.FRIEND_H_J);
+      if (mfx && ride && pad) {
+        // the pad's own burst: Jupiter's appear strokes in the shell's pastel, big at the opening, a calmer one a little later
+        if (ride.stage === 'rising' && padBurst === 0) { padBurst = 1; mfx.appear(PAD.x / U, pad.top / U, PAD.z / U, SC.FRIEND_H_J, [...PAD_BURST.palette], o.light ? PAD_BURST.openLight : PAD_BURST.open); }
+        if (ride.stage === 'rising' && padBurst === 1 && ride.k > PAD_BURST.calmAt && !o.light) { padBurst = 2; mfx.appear(PAD.x / U, pad.top / U, PAD.z / U, SC.FRIEND_H_J, [...PAD_BURST.palette], PAD_BURST.calm); }
+      } else if (padBurst) padBurst = 0;
       const sF = SC.S_U * (kIn >= 1 ? 1 : appearScale(kIn)) * (1 - smooth(0, 1, hideK.get('f:' + fo.userId) ?? 0));
       const a = st.t * f.w + f.ph;
       const picked = st.preview === f.id || st.dash?.id === f.id;

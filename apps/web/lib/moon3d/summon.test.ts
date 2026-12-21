@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PAD, PORTRAIT_PAN, START_X, isPortraitView, aliveIndices, avoidPad, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, mergeEntries, needMore, onPad, orderEntries, padVariantFrom, pickerFrom,
+  mockSummonSource, startIndex, PAD, PAD_BURST, PAD_YAW, padYaw, PORTRAIT_PAN, START_X, isPortraitView, aliveIndices, avoidPad, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, mergeEntries, needMore, onPad, orderEntries, padVariantFrom, pickerFrom,
   CARD_GONE, LID_IDLE, cardAlpha, isShell, visibility, lidAmount, reduceSummon, release, settled, stepCarousel, summonOn, summonTimes, totalSummonS, type SummonEntry, type SummonPhase,
 } from './summon';
 import { DOME } from './params';
@@ -8,9 +8,9 @@ import { DOME } from './params';
 const E = (id: string, lastAt: number | null, kind: SummonEntry['kind'] = 'friend', unread = 0): SummonEntry => ({ id, kind, name: id, fig: 'e01', unread, lastAt });
 
 describe('summon pad: entries', () => {
-  it('Bati first, then the most recent chat first, never-chatted last', () => {
-    const l = orderEntries([E('a', 10), E('never', null), E('b', 30), E('bati', 5, 'bati'), E('g', 20, 'group')]);
-    expect(l.map((e) => e.id)).toEqual(['bati', 'b', 'g', 'a', 'never']);
+  it('the most recent chat first (the carousel starts on it), never-chatted last, Bati never listed', () => {
+    const l = orderEntries([E('a', 10), E('never', null), E('b', 30), E('bati', 5, 'bati' as never), E('g', 20, 'group')]);
+    expect(l.map((e) => e.id)).toEqual(['b', 'g', 'a', 'never']);
   });
   it('is stable for ties (by name) and works without Bati', () => {
     expect(orderEntries([E('b', 1), E('a', 1)]).map((e) => e.id)).toEqual(['a', 'b']);
@@ -213,5 +213,39 @@ describe('summon pad: the portrait first view', () => {
   it('a narrow screen pans right, a wide one does not; the hero starts a little right of the centre line', () => {
     expect(isPortraitView(390, 844)).toBe(true); expect(isPortraitView(1180, 820)).toBe(false); expect(isPortraitView(820, 1180)).toBe(true);
     expect(PORTRAIT_PAN).toBeGreaterThan(0); expect(START_X).toBeGreaterThanOrEqual(0); expect(START_X).toBeLessThan(1);
+  });
+});
+
+describe('summon pad: shell yaw and the pad burst', () => {
+  it('the shell is turned 20-30 degrees so its back angles toward the sofa (the pad\'s left); other pads are not turned', () => {
+    const deg = (PAD_YAW * 180) / Math.PI;
+    expect(deg).toBeGreaterThanOrEqual(20); expect(deg).toBeLessThanOrEqual(30);
+    const bx = -Math.sin(PAD_YAW), bz = -Math.cos(PAD_YAW);
+    expect(bx).toBeLessThan(0); expect(bz).toBeLessThan(0);
+    for (const v of [5, 7, 8, 9] as const) expect(padYaw(v)).toBe(PAD_YAW);
+    for (const v of [1, 2, 3, 4, 6] as const) expect(padYaw(v)).toBe(0);
+  });
+  it('the burst: five pastel colours, big at the opening, a calmer one later, lighter in light mode', () => {
+    expect(PAD_BURST.palette.length).toBe(5);
+    for (const c of PAD_BURST.palette) expect(c).toMatch(/^#[0-9a-f]{6}$/);
+    expect(PAD_BURST.open.count).toBeGreaterThan(PAD_BURST.calm.count); expect(PAD_BURST.openLight.count).toBeLessThan(PAD_BURST.open.count);
+    expect(PAD_BURST.calmAt).toBeGreaterThan(0.2); expect(PAD_BURST.calmAt).toBeLessThan(0.7);
+  });
+});
+describe('summon pad: the mock source lists friends and groups only', () => {
+  it('drops the Bati thread, starts with the most recent friend', async () => {
+    const now = Date.now();
+    const th = (id: string, type: string, at: number, members: { userId: string; displayName: string }[] = [], name: string | null = null) => ({ id, type, name, members: members.map((m) => ({ ...m, memberColor: null, headVersion: null, gone: false, role: 'member' })), memberCount: members.length, lastMessage: { id: 'm' + id, seq: '1', senderId: null, kind: 'text', preview: '', createdAt: new Date(at).toISOString(), deleted: false }, sortAt: new Date(at).toISOString(), unread: 0, muted: false, rev: '1' });
+    const api = {
+      threads: async () => ({ items: [th('t0', 'bati', now - 10), th('t1', 'dm', now - 5000, [{ userId: 'f1', displayName: 'ミオ' }]), th('t2', 'dm', now - 9000, [{ userId: 'f2', displayName: 'ハル' }])], nextCursor: null, unreadTotal: 0, rev: '1' }),
+      ring: async () => ({ items: [], nextCursor: null, unreadTotal: 0 }),
+    };
+    const r = await mockSummonSource(api as never, (id) => id).list({ limit: 12 });
+    expect(r.items.map((e) => e.id)).toEqual(['f1', 'f2']);
+    expect(r.items.some((e) => (e.kind as string) === 'bati')).toBe(false);
+  });
+  it('the carousel starts on the most recent FRIEND, even when a group is more recent', () => {
+    expect(startIndex([E('g', 9, 'group'), E('f', 8), E('h', 7)])).toBe(1);
+    expect(startIndex([E('f', 8)])).toBe(0); expect(startIndex([E('g', 9, 'group')])).toBe(0); expect(startIndex([])).toBe(0);
   });
 });

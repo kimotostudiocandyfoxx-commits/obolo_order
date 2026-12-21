@@ -24,7 +24,7 @@ export const TRAIL_RUN_S = 0.04, TRAIL_WALK_S = 0.11;
 export type MoonFx = {
   group: THREE.Group;
   /** a friend appears at its feet (Jupiter units: ground at y = 0; h its height); false when the effect is full / reduced (the caller still scales the figure) */
-  appear: (x: number, y: number, z: number, h: number) => boolean;
+  appear: (x: number, y: number, z: number, h: number, palette?: string[], more?: { area?: number; count?: number }) => boolean;
   /** each frame: dt, the camera, and (while the hero moves) where to drop the trail (Jupiter units, behind the boots) with the drop interval; null = none */
   update: (dt: number, cam: THREE.Camera, trail: { x: number; y: number; z: number; every: number } | null) => void;
   live: () => number;
@@ -43,7 +43,7 @@ export function createMoonFx(o: { scene: THREE.Scene; cam: THREE.Camera; light: 
   const k = 1 / FX_K;
   return {
     group,
-    appear: (x, y, z, h) => plaza.playAppear({ x: x * k, y: y * k, z: z * k }, h * k, o.light ? JUPITER_PAL.slice(0, 3) : JUPITER_PAL, o.light ? { area: APPEAR_AREA, count: APPEAR_COUNT_LIGHT } : { area: APPEAR_AREA, count: APPEAR_COUNT }),
+    appear: (x, y, z, h, palette, more) => plaza.playAppear({ x: x * k, y: y * k, z: z * k }, h * k, palette ?? (o.light ? JUPITER_PAL.slice(0, 3) : JUPITER_PAL), more ?? (o.light ? { area: APPEAR_AREA, count: APPEAR_COUNT_LIGHT } : { area: APPEAR_AREA, count: APPEAR_COUNT })),
     update(dt, cam, trail) {
       // reduced: nothing; light mode: the trail only while running
       if (o.reduced || (o.light && trail && trail.every > TRAIL_RUN_S * 1.5)) trail = null;
