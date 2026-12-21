@@ -9,8 +9,8 @@
  * rush in the middle of the step and crawl at the ends: visible foot sliding at any single speed).
  */
 export const HIP_Y = 0.24;
-/** leg swing amplitude (rad): walk, and what a full run adds */
-export const LEG_A0 = 0.5, LEG_A1 = 0.35;
+/** leg swing amplitude (rad): walk (0.72 = 41 deg each way), and what a full run adds (0.98 = 56 deg). R139 (owner: slower limbs, faster travel): the swing was 0.5 / 0.85; bigger swing = longer strides, so the same ground speed needs fewer cycles per second. The hip pivot is only 0.24 figure units above the boots, so stride <= 4 * 0.24 = 0.96 is the hard ceiling of a rigid leg */
+export const LEG_A0 = 0.72, LEG_A1 = 0.26;
 export const legAmpOf = (run: number) => LEG_A0 + LEG_A1 * run;
 /** how triangular the leg wave is (0 = the old sine, 1 = a pure triangle) */
 export const LEG_TRI = 0.86;
@@ -22,7 +22,7 @@ export const strideFig = (amp: number, run: number) => 4 * HIP_Y * Math.sin(Math
 export const ampForStride = (stride: number, run: number) => Math.min(1, Math.max(0, Math.asin(Math.min(1, stride / (4 * HIP_Y))) / legAmpOf(run)));
 
 /** gait limits: below MIN_HZ the legs take SHORTER steps (smaller amplitude) instead of crawling; MAX_HZ caps the cadence */
-export const GAIT = { minHz: 1.5, maxHz: 3.2, ampFloor: 0.3 } as const;
+export const GAIT = { minHz: 1.5, maxHz: 3.2, ampFloor: 0.2 } as const;
 /**
  * The gait for a ground speed (figure units / s): the cadence and the pose amplitude target.
  * Fast enough: full amplitude, cadence = speed / stride. Slow (a friend's stroll): the cadence stays at MIN_HZ and the stride shrinks (amplitude) so the boots still do not slide.

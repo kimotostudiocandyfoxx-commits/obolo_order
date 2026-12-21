@@ -8,7 +8,7 @@ describe('gait: stride, cadence, no foot sliding', () => {
   it('the hip height is the shader pivot of the walking body', () => { expect(HIP_Y).toBe(WALK.hipY); expect(WALK.stride).toBeCloseTo(strideFig(1, 0), 9); expect(WALK.strideRun).toBeCloseTo(strideFig(1, 1), 9); });
   it('the stride is 4 * hip height * sin(swing): longer when running, smaller with a smaller amplitude', () => {
     expect(strideFig(1, 0)).toBeCloseTo(4 * HIP_Y * Math.sin(LEG_A0), 9);
-    expect(strideFig(1, 1)).toBeGreaterThan(strideFig(1, 0) * 1.4);
+    expect(strideFig(1, 1)).toBeGreaterThan(strideFig(1, 0) * 1.2);
     expect(strideFig(0.5, 0)).toBeLessThan(strideFig(1, 0));
     expect(strideFig(ampForStride(0.2, 0), 0)).toBeCloseTo(0.2, 6);
   });
@@ -16,7 +16,7 @@ describe('gait: stride, cadence, no foot sliding', () => {
     expect(legWave(Math.PI / 2)).toBeCloseTo(1, 6); expect(legWave(-Math.PI / 2)).toBeCloseTo(-1, 6); expect(legWave(0)).toBeCloseTo(0, 9);
     expect(legWave(0.3)).toBeGreaterThan(legWave(0)); expect(legWave(Math.PI + 0.3)).toBeLessThan(legWave(Math.PI));
     // the boot's fore-aft position is linear in the wave (the angle is asin of it)
-    const A = 0.5;
+    const A = LEG_A0;
     for (const ph of [0.2, 0.9, 1.4, 2.5, 4]) expect(HIP_Y * Math.sin(legAngle(ph, 1, 0))).toBeCloseTo(HIP_Y * Math.sin(A) * legWave(ph), 9);
   });
   it('a planted boot stays on the ground (the arc is cancelled in the shader): only the swinging boot lifts', () => {

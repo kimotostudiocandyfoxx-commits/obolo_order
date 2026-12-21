@@ -9,8 +9,8 @@ import { strideFig } from '@/lib/trip3d/gait';
  * SPEEDS FROM THE BODY (owner 12/21, iPad: the run was too fast and the feet slid): a speed is no longer a free number, it is  cadence x stride x figure scale.
  * The stride is the one the standing body's legs make (lib/trip3d/gait.ts: 4 * hipY * sin(leg swing) = 0.460 figure units per cycle walking, 0.721 running), the figure scale is
  * hero height / body height (the default hero, fscale 1.8, is 3.51 units tall = 4.5 units per figure unit), and the cadence is a natural one for each gait:
- *   walk  1.65 cycles/s x 0.460 x 4.5 = 3.42 units/s  (was 4.55, and 5.0 before the gait work: Jupiter's 0.55 fraction)
- *   run   1.9 cycles/s x 0.721 x 4.5 = 6.17 units/s   (was 7.46, and 10 before: that asked 4.9 cycles/s of legs whose cadence was capped at 3.4, so the boots slid; Jupiter's own is 7.5)
+ *   walk  1.5 cycles/s x 0.632 x 4.5 = 4.26 units/s  (R137 3.4, R136 4.55)
+ *   run   1.85 cycles/s x 0.798 x 4.5 = 6.65 units/s   (R137 6.2, R136 7.46, 10 before that; Jupiter's own is 7.5)
  * A boot planted by that stride does not slide (gait.test.ts measures it: the ground speed of a planted boot stays within about 12 % of the body speed).
  * There is NO steering ring UI (owner: the two round lines were confusing): the zones are invisible, only the speed tells.
  */
@@ -21,8 +21,8 @@ export const STEER = {
   blendRate: 8,
 } as const;
 /** the cadences (cycles / s) of the two gaits: a chibi's quick, light steps */
-/** THE TWO KNOBS (owner 12/21, 2nd round: still too fast): change only these; every speed, the gait cadence and the friends' stroll follow. walk 1.65 -> 3.4 units/s, run 1.9 -> 6.2 units/s for the default hero */
-export const WALK_HZ = 1.65, RUN_HZ = 1.9;
+/** THE TWO KNOBS (owner 12/21, 2nd round: still too fast): change only these; every speed, the gait cadence and the friends' stroll follow. walk 1.5 -> 4.3 units/s, run 1.85 -> 6.7 units/s for the default hero (R139: faster travel, fewer limb cycles: the strides are longer, see gait.ts) */
+export const WALK_HZ = 1.5, RUN_HZ = 1.85;
 /** the standing body's height in figure units (lib/trip3d/moonWalk.ts WALK.height) */
 export const BODY_H_FIG = 0.78;
 /** the default hero's height, Jupiter units (scale.ts scaleFor(1.8, 'walk').HERO_H_J = 0.78 x 2.5 x 1.8) */

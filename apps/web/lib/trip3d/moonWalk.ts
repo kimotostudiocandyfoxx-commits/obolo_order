@@ -39,8 +39,8 @@ export const WALK = {
   stride: strideFig(1, 0),
   strideRun: strideFig(1, 1),
   /** the cadences (cycles per second) used when no ground speed is given */
-  walkHz: 1.65,
-  runHz: 1.9,
+  walkHz: 1.5,
+  runHz: 1.85,
   /** the tap / hit circle for a standing friend (figure units above the feet) */
   hitCy: 0.39,
   hitR: 0.4,
@@ -105,7 +105,7 @@ vec3 walkPose(vec3 p0, vec4 rig, vec4 mv) {
   float sw = sin(ph);
   vec3 p = p0;
   float legA = min(amp * (${LEG_A0} + ${LEG_A1} * run), 1.4);
-  float armAmp = amp * (0.4 + 0.5 * run) + (1.0 - amp) * 0.03 * sin(it * 1.3);
+  float armAmp = amp * (0.3 + 0.4 * run) + (1.0 - amp) * 0.03 * sin(it * 1.3); // moderate: the arms swing less than before (the legs got longer strides)
   float lift = amp * (0.022 + 0.03 * run);
   // legs about the hips, opposite phases (forward = a negative angle about x). The leg wave is a smoothed triangle and the angle is asin(sin(A) * wave), so the boot's fore-aft
   // position is LINEAR in the wave: a planted boot slides back at a near-constant speed (lib/trip3d/gait.ts), matched to the ground speed by the cadence. The rigid leg's arc
