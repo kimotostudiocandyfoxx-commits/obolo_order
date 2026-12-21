@@ -5,7 +5,7 @@ import { SHOT, angDiff, pickTwoShot, projectLevel, stageBottom, stageGeo, turned
 import type { Circle } from './chatCam';
 
 const ART = { top: 0.04, feet: 0.97 };
-const SIZES: [number, number][] = [[390, 844], [360, 640], [430, 932], [375, 667], [768, 1024], [1024, 768], [1180, 820], [1366, 1024]];
+const SIZES: [number, number][] = [[390, 844], [360, 640], [430, 932], [375, 667], [768, 1024], [1024, 768], [1180, 820], [1366, 1024], [1440, 900], [1920, 1080]];
 const BODY = 0.7, EYE = 0.62;
 
 describe('stage geometry = the duo chat\'s own', () => {
@@ -119,5 +119,13 @@ describe('who scales away', () => {
   it('one well to the side, outside the view and the way, stays', () => {
     const side = { id: 's', x: p.mid.x + p.right.x * 25, z: p.mid.z + p.right.z * 25 };
     expect(twoShotHide({ ...base, figs: [side] }).s).toBeNull();
+  });
+});
+
+describe('wide stages: the hero stops where the duo slots are (never clamped to the least separation)', () => {
+  for (const [w, h] of SIZES.filter(([w0]) => w0 >= 760)) it(`${w}x${h}`, () => {
+    const geo = stageGeo(w, h);
+    const rig = twoShotRig({ geo, art: ART, bodyH: BODY, eyeH: EYE });
+    expect(rig.sep).toBeGreaterThan(SHOT.minSep + 1e-9); // the separation comes from the slot gap, so the 3D pair matches the flat pair exactly
   });
 });

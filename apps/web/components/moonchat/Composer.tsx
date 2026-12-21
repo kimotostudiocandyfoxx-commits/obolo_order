@@ -390,7 +390,7 @@ export function Composer(p: ComposerProps) {
     </div>
   );
   const stripEl = (
-    <div data-strip style={{ position: 'absolute', left: 14, right: 14, bottom: p.kb ? 64 + 6 : 14 + m.mic + 8, height: STRIP_H, display: 'flex', alignItems: 'center', gap: 8 }}>
+    <div data-strip style={{ position: 'absolute', left: Math.max(14, (p.w - 760) / 2), right: Math.max(14, (p.w - 760) / 2), bottom: p.kb ? 64 + 6 : 14 + m.mic + 8, height: STRIP_H, display: 'flex', alignItems: 'center', gap: 8 }}>
       <div ref={stripScroll} data-strip-scroll style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', gap: STRIP_GAP, overflowX: 'auto', overflowY: 'hidden', alignItems: 'center', padding: `${STRIP_PAD}px ${STRIP_PAD}px`, WebkitOverflowScrolling: 'touch' }}>
         {list.map((s) => {
           const chosen = chosenId === s.id;
@@ -471,7 +471,7 @@ export function Composer(p: ComposerProps) {
         {p.kb ? (
           <>
             {p.segments.length > 0 && (
-              <div data-segments style={{ position: 'absolute', left: 14, right: 14, bottom: 64 + extra + 6 + (p.noStickers ? 0 : carRowH(p.h)), height: 34, display: 'flex', gap: 6, alignItems: 'center', overflowX: 'auto', fontSize: 14 }}>
+              <div data-segments style={{ position: 'absolute', left: Math.max(14, (p.w - 760) / 2), right: Math.max(14, (p.w - 760) / 2), bottom: 64 + extra + 6 + (p.noStickers ? 0 : carRowH(p.h)), height: 34, display: 'flex', gap: 6, alignItems: 'center', overflowX: 'auto', fontSize: 14 }}>
                 {p.segments.map((s, i) => (
                   <span key={i} style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1d1633cc', border: `2px solid ${CREAM}55`, borderRadius: 999, padding: '2px 10px 2px 3px' }}>
                     <Medal slot={list.find((l) => l.id === s.slot) ?? null} size={24} chibi={chibi} edge={1} />{s.text || '…'}
@@ -480,7 +480,7 @@ export function Composer(p: ComposerProps) {
               </div>
             )}
             {/* the upper row: the tools (phone | Bluena | mic, the same order as the voice row) at the left, the 5-sticker carousel at the right */}
-            <div data-kbrow style={{ position: 'absolute', left: 14, right: 14, bottom: 64 + extra + 6, height: p.noStickers ? toolBtn : carRowH(p.h), display: 'flex', alignItems: 'center', justifyContent: 'space-between', pointerEvents: 'none' }}>
+            <div data-kbrow style={{ position: 'absolute', left: Math.max(14, (p.w - 760) / 2), right: Math.max(14, (p.w - 760) / 2), bottom: 64 + extra + 6, height: p.noStickers ? toolBtn : carRowH(p.h), display: 'flex', alignItems: 'center', justifyContent: 'space-between', pointerEvents: 'none' }}>
               <div data-tools style={{ display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'auto' }}>
                 {p.attach && <button data-phone-btn aria-label="スマホから えらぶ" onClick={() => fileIn.current?.click()} style={{ ...reset, width: toolBtn, height: toolBtn, flex: 'none' }}><BtnArt kind="phone" size={toolBtn} glyph={phoneGlyph} calm={p.calm} /></button>}
                 {p.onBluena && <BluenaButton onClick={p.onBluena} pulse={p.bluenaPulse} calm={p.calm} size={toolBtn} />}
@@ -489,7 +489,7 @@ export function Composer(p: ComposerProps) {
               {!p.noStickers && <div style={{ pointerEvents: 'auto' }}>{carEl}</div>}
             </div>
             {/* the lower row: the field over the whole width (it grows with its text, up to 4 lines) and the send button at the right end, bottom aligned */}
-            <div data-textbar style={{ position: 'absolute', left: 14, right: 14, bottom: 0, display: 'flex', gap: 8, alignItems: 'flex-end', paddingTop: 8, paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}>
+            <div data-textbar style={{ position: 'absolute', left: Math.max(14, (p.w - 760) / 2), right: Math.max(14, (p.w - 760) / 2), bottom: 0, display: 'flex', gap: 8, alignItems: 'flex-end', paddingTop: 8, paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}>
               <BrushPlate seed={7} fill="#fff6de" line={NIGHT} r={22} data-chat-field="" style={{ flex: 1, minWidth: 0, height: fieldH }}>
                 <textarea ref={p.inputRef} data-chat-input rows={1} enterKeyHint="send" value={p.text} maxLength={2000} onChange={(e) => p.setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); p.onSendText(); } }} style={{ display: 'block', width: '100%', height: fieldH, boxSizing: 'border-box', fontSize: 17, lineHeight: `${FIELD_LINE}px`, padding: `${FIELD_PAD_V}px 18px`, border: 'none', background: 'transparent', color: NIGHT, caretColor: NIGHT, fontFamily: FONT, outline: 'none', resize: 'none', overflowY: fieldH >= FIELD_MIN + FIELD_LINE * (maxLinesFor(p.h) - 1) ? 'auto' : 'hidden' }} />
               </BrushPlate>

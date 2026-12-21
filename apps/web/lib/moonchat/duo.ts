@@ -8,6 +8,8 @@ import { HUG_P, textMaxHeight, textMaxWidth } from './bubble';
 export type DuoFocus = 'none' | 'friend' | 'me';
 export type Who = 'friend' | 'me';
 export const FOCUS = { speaker: 1.35, listener: 0.85, moveMs: 400, holdAfterMs: 400, slide: 0.09, edge: 0.02, turnDeg: 10 } as const;
+/** wide screens: the distance between the two figures' centres, in figure widths (a phone has about 1.0; a bit more here) */
+export const WIDE_GAP = 1.25;
 export const ART_RATIO = 512 / 768;
 
 export type FocusState = { focus: DuoFocus; releaseAt: number };
@@ -19,7 +21,7 @@ export const focusStart = (who: Who, now: number, lineSeconds: number): FocusSta
 /** time passes: the camera goes back to the neutral two-shot when the hold is over */
 export const focusTick = (s: FocusState, now: number): FocusState => (s.focus !== 'none' && now >= s.releaseAt ? IDLE : s);
 
-export type DuoGeo = { w: number; h: number; phone: boolean; floorY: number; figH: number; figW: number; slot: Record<Who, number>; bubbleBottom: number; bubbleMaxW: number; bubbleMaxH: number; listTop: number; listH: number };
+export type DuoGeo = { w: number; h: number; phone: boolean; floorY: number; figH: number; figW: number; slot: Record<Who, number>; /** the width of the stage the pair lives in: the screen on a phone, at most 1.6 x the figure height on a wide screen (the pair stays together in the middle) */ stageW: number; bubbleBottom: number; bubbleMaxW: number; bubbleMaxH: number; listTop: number; listH: number };
 export function duoLayout(o: { w: number; h: number; bottomUi: number; /** px the feet reach down into the sticker tray (a soft overlap; ?duooverlap=1), the composer stays on top so every button remains tappable */ overlap?: number }): DuoGeo {
   const { w, h } = o;
   const phone = w < 760;
@@ -31,30 +33,34 @@ export function duoLayout(o: { w: number; h: number; bottomUi: number; /** px th
   // the enlarged speaker's head must still leave room for the bubble above it (and a little list): cap the idle height by what the floor line allows
   const peak = Math.max(FOCUS.speaker, HYBRID.speaker * HYBRID.push, DOLLY.push); // the tallest a head ever gets on screen (x idle height)
   const roomH = Math.max(tight ? 56 : 120, (floorY - bubbleMaxH - 26) / peak);
-  const figW0 = phone ? 0.46 * w : Math.min(0.2 * w, (0.34 * h) * ART_RATIO);
+  // phone: each figure about 46 % of the width. Wide screens (owner: the pair was too far apart and too small): as tall as the room allows (a bubble above, the composer below), but the pair
+  // (two figures and a gap of WIDE_GAP figure widths) uses at most 80 % of the width, and the pair stays together in the middle of a stage of at most 1.6 x the figure height
+  const figW0 = phone ? 0.46 * w : Math.min(roomH * ART_RATIO, (0.8 * w) / (1 + WIDE_GAP));
   const figW = Math.min(figW0, roomH * ART_RATIO);
   const figH = figW / ART_RATIO;
-  const slot: Record<Who, number> = phone ? { friend: 0.27 * w, me: 0.73 * w } : { friend: 0.3 * w, me: 0.7 * w };
+  const gap = phone ? 0.46 * w : WIDE_GAP * figW; // slot centre to slot centre
+  const slot: Record<Who, number> = phone ? { friend: 0.27 * w, me: 0.73 * w } : { friend: w / 2 - gap / 2, me: w / 2 + gap / 2 };
+  const stageW = phone ? w : Math.min(w, Math.max(gap + figW, 1.6 * figH));
   const bubbleBottom = floorY - figH * peak - 12; // ONE fixed place above the tallest head any camera mode reaches: the bubble never moves vertically (owner: it was hard to read) and never covers a face
   const listTop = 8;
   // a tall screen has more room above the fixed base: the bubble may grow upward (long lines get a bigger font) while about 68 px stay for the history plates
   const maxH = phone && !tight ? Math.max(bubbleMaxH, Math.min(260, Math.floor(bubbleBottom - listTop - 60))) : bubbleMaxH;
   const listH = Math.max(0, bubbleBottom - maxH - 8 - listTop);
-  return { w, h, phone, floorY, figH, figW, slot, bubbleBottom, bubbleMaxW: Math.round(phone ? w * 0.95 : w * 0.66), bubbleMaxH: maxH, listTop, listH };
+  return { w, h, phone, floorY, figH, figW, slot, stageW, bubbleBottom, bubbleMaxW: Math.round(phone ? w * 0.95 : Math.min(w * 0.66, 680)), bubbleMaxH: maxH, listTop, listH };
 }
 /** where a figure stands now: its centre x and scale (about its feet) for the camera focus */
 export function figurePose(g: DuoGeo, who: Who, focus: DuoFocus): { cx: number; s: number } {
   const dir = who === 'friend' ? 1 : -1; // toward the centre
   const base = g.slot[who];
   let cx = base, s = 1;
-  if (focus === who) { s = FOCUS.speaker; cx = base + dir * FOCUS.slide * g.w; } else if (focus !== 'none') { s = FOCUS.listener; cx = base - dir * FOCUS.edge * g.w; }
+  if (focus === who) { s = FOCUS.speaker; cx = base + dir * FOCUS.slide * g.stageW; } else if (focus !== 'none') { s = FOCUS.listener; cx = base - dir * FOCUS.edge * g.stageW; }
   // stay inside the screen
   const half = (g.figW * s) / 2;
   cx = Math.min(g.w - half - 2, Math.max(half + 2, cx));
   return { cx, s };
 }
 /** the bubble leans toward the speaker's side: its centre x */
-export const bubbleCx = (g: DuoGeo, focus: DuoFocus): number => g.w / 2 + (focus === 'friend' ? -1 : focus === 'me' ? 1 : 0) * 0.1 * g.w;
+export const bubbleCx = (g: DuoGeo, focus: DuoFocus): number => g.w / 2 + (focus === 'friend' ? -1 : focus === 'me' ? 1 : 0) * (g.phone ? 0.1 : 0.03) * g.stageW; // wide screens: the bubble stays (almost) centred above the pair
 /** the CSS transform of a figure box that is laid out at its idle slot: translate to the pose and scale about the feet */
 export function poseTransform(g: DuoGeo, who: Who, focus: DuoFocus): string {
   const p = figurePose(g, who, focus);
@@ -86,7 +92,7 @@ export const DOLLY = { push: FOCUS.speaker, speakerAt: 0.38, ms: 520 } as const;
 export function dollyCam(g: DuoGeo, focus: DuoFocus): { c: number; dx: number } {
   if (focus === 'none') return { c: 1, dx: 0 };
   const xs = g.slot[focus], c = DOLLY.push;
-  const target = focus === 'friend' ? DOLLY.speakerAt * g.w : (1 - DOLLY.speakerAt) * g.w;
+  const target = g.w / 2 + (focus === 'friend' ? DOLLY.speakerAt - 0.5 : 0.5 - DOLLY.speakerAt) * g.stageW;
   return { c, dx: target - g.w / 2 - c * (xs - g.w / 2) };
 }
 /** where the listener's slot ends up on screen (px): partly in frame, never fully gone */
