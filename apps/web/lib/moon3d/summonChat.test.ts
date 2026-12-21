@@ -100,3 +100,36 @@ describe('the picker close-up and the hero\'s slot (owner 12/21: a frontal close
     expect((s.x - PAD.x) * f.x + (s.z - PAD.z) * f.z).toBeGreaterThan(0);
   });
 });
+
+import { REARM_GAP, RIM_DWELL, RIM_NEAR, dwellIdle, dwellStep, nearPadRim, padExitSpot, padGap, padHeroSlot as heroSlot2 } from './summon';
+describe('the rim-dwell trigger re-arms only after the hero leaves the zone (the picker must not reopen by itself)', () => {
+  const stand = (s: ReturnType<typeof dwellIdle>, gap: number, secs: number, open = false) => {
+    let cur = s, fired = false;
+    for (let t = 0; t < secs; t += 0.05) { const r = dwellStep(cur, { dt: 0.05, gap, stopped: true, plaza: true, open }); cur = r.s; fired = fired || r.fire; }
+    return { s: cur, fired };
+  };
+  it('the front slot is inside the rim zone (the cause of the bug)', () => {
+    const h = heroSlot2(); expect(nearPadRim(h.x, h.z, 0.2)).toBe(true);
+  });
+  it('armed: standing still in the zone fires after the dwell; walking in on purpose still works', () => {
+    expect(stand(dwellIdle(), 0.3, RIM_DWELL + 0.2).fired).toBe(true);
+    expect(stand(dwellIdle(), 0.3, RIM_DWELL - 0.2).fired).toBe(false);
+  });
+  it('after it opened (by dwell or a tap) it is disarmed: standing in the zone for many seconds never fires', () => {
+    const s = stand(dwellIdle(), 0.3, 1, true).s;
+    expect(s.armed).toBe(false);
+    expect(stand(s, 0.3, 20).fired).toBe(false);
+    expect(stand(s, RIM_NEAR + 0.1, 20).fired).toBe(false); // just outside the zone but inside the re-arm gap: still disarmed
+  });
+  it('re-arms only once the hero has been beyond the re-arm gap, then fires again on a new dwell', () => {
+    let s = stand(dwellIdle(), 0.3, 1, true).s;
+    s = stand(s, REARM_GAP + 0.1, 0.2).s;
+    expect(s.armed).toBe(true);
+    expect(stand(s, 0.3, RIM_DWELL + 0.2).fired).toBe(true);
+  });
+  it('the exit spot is beyond the re-arm gap and the picker\'s hero slot is not', () => {
+    const e = padExitSpot(padColliderR(0.2));
+    expect(padGap(e.x, e.z, 0.2)).toBeGreaterThan(REARM_GAP);
+    const h = heroSlot2(); expect(padGap(h.x, h.z, 0.2)).toBeLessThan(REARM_GAP);
+  });
+});
