@@ -1,12 +1,14 @@
 import { chunkText, charTimes } from './chunks';
-import { speakSeconds } from './mouth';
+import { DEFAULT_REVEAL, SPEED_DEFAULT, lineSeconds, type RevealStyle } from './revealStyle';
 
 /**
  * STRICTLY SEQUENTIAL line reveal (owner 12/20: two lines must never start appearing at the same time). A message is split into DISPLAY LINES — each short
  * enough to fit one visual line at the current width and font size — and the lines appear ONE AT A TIME at the voice pace: the next line starts only after the
  * previous one has finished appearing plus a short natural gap, in order; messages that arrive together queue behind the current reveal. Pure numbers, tested.
  */
-export const LINE_GAP_S = 0.15;
+export const LINE_GAP_S = 0.1; // was 0.15 before the faster reveal (R136)
+/** the wait after the last line of a message before the next message may begin */
+export const MESSAGE_GAP_S = 0.3;
 /** in reduced effects a line appears at once (a short fade), still one after another */
 export const CALM_LINE_S = 0.3;
 
@@ -22,13 +24,13 @@ export type RevealLine = { msg: number; line: number; text: string; start: numbe
  * The reveal schedule of a queue of messages (each a list of display lines): global seconds, one line at a time, `gap` between lines (and between
  * messages). `calm` = each line takes CALM_LINE_S instead of its voice-pace time.
  */
-export function revealPlan(messages: readonly (readonly string[])[], o: { gap?: number; calm?: boolean; t0?: number } = {}): RevealLine[] {
+export function revealPlan(messages: readonly (readonly string[])[], o: { gap?: number; calm?: boolean; t0?: number; style?: RevealStyle; speed?: number } = {}): RevealLine[] {
   const gap = o.gap ?? LINE_GAP_S;
   let t = o.t0 ?? 0;
   const out: RevealLine[] = [];
   messages.forEach((lines, msg) =>
     lines.forEach((text, line) => {
-      const dur = o.calm ? CALM_LINE_S : speakSeconds(text);
+      const dur = o.calm ? CALM_LINE_S : lineSeconds([...text].length, o.style ?? DEFAULT_REVEAL, o.speed ?? SPEED_DEFAULT);
       out.push({ msg, line, text, start: t, end: t + dur });
       t += dur + gap;
     }),
@@ -43,7 +45,7 @@ export function sequential(plan: readonly RevealLine[]): boolean {
 }
 
 /** the time the whole message has finished appearing (the figure keeps speaking until then) */
-export const messageEnd = (lines: readonly string[]): number => { const p = revealPlan([lines]); return p.length ? p[p.length - 1].end : 0; };
+export const messageEnd = (lines: readonly string[], o: { style?: RevealStyle; speed?: number } = {}): number => { const p = revealPlan([lines], o); return p.length ? p[p.length - 1].end : 0; };
 
-/** the sender's marks (character positions) as times on THIS schedule (same lines, same gaps), for the figure's sticker switches */
+/** the sender's marks (character positions) as times on the VOICE-PACED schedule (the figure and the voice keep that pace; only the text appears faster), for the figure's sticker switches */
 export const markTime = (lines: readonly string[]) => charTimes([...lines]);

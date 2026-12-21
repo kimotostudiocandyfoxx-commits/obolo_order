@@ -7,6 +7,7 @@ import { labPack } from '@/lib/moonchat/labPack';
 import { bigPack } from '@/lib/moonchat/stickers';
 import { parseOrder } from '@/lib/moonchat/timeline';
 import { parseSky, skyBackground } from '@/lib/moonchat/sky';
+import { parseRevealStyle, parseSpeed } from '@/lib/moonchat/revealStyle';
 
 /**
  * /lab/moon-chat: the Moon's expressive 1-1 chat as an OVERLAY on the plaza (dummy friends through lib/core/chat/chatMock; not wired to the core).
@@ -25,9 +26,11 @@ import { parseSky, skyBackground } from '@/lib/moonchat/sky';
  *   ?order=top  hidden experiment: newest at the top (default = an ordinary chat: oldest at the top, newest at the bottom, mine right / friend's left)
  *   ?feet=0.5,0.78  where the figure's feet stand (fractions of the stage; in the Moon: the projected feet of the 3D friend)
  *   ?voice=1|0  EXPERIMENTAL read the friend's lines aloud (speechSynthesis, on device; saved)    ?voicelab=1  the small 'こえの設定' tuning sheet
+ *   ?reveal=soft-fade|soft-wave|word-bloom|ink-wash|brush-sweep  how the text appears (default: the choice made at /lab/moon-chat-reveal, else soft-fade)   ?speed=0.7..2.5  reveal speed (default 1.6 = はやい)
  *   ?preview=1|0  じぶんの見え方: your figure plays the line you sent, as the friend sees it, then back (default on; own figure = e01 with the e01 pack)
  *   ?chrome=0 hide the lab buttons     ?light=1 light mode     ?sky=still|gradient (default still: the current plaza)
  */
+import { parseMicStyle } from '@/lib/moonchat/micMode';
 const MoonChatView = dynamic(() => import('@/components/moonchat/MoonChatView').then((m) => m.MoonChatView), { ssr: false });
 
 function Lab() {
@@ -53,6 +56,7 @@ function Lab() {
         composer={q.get('composer') === 'split' ? 'split' : 'arc'}
         keyboard={q.get('kb') === '1'}
         mic={q.get('mic') === 'fake' || q.get('mic') === 'denied' || q.get('mic') === 'unsupported' ? (q.get('mic') as 'fake' | 'denied' | 'unsupported') : undefined}
+        micStyle={q.get('micmode') ? parseMicStyle(q.get('micmode')) : undefined}
         micScript={q.get('mictext') ?? undefined}
         firstLine={two ? 'ありがとう。でも、驚いたよ。' : motion ? 'ほら、見て！' : q.get('say') ?? undefined}
         firstMeta={two ? { v: 1, mood: 'joy', slot: 'happy', marks: [{ at: 6, slot: 'surprised' }] } : motion ? { v: 1, mood: 'joy', slot: motion } : undefined}
@@ -60,6 +64,8 @@ function Lab() {
         unread={Number(q.get('unread') ?? 0) || 0}
         mouth={q.get('mouth') === 'vector'}
         effects={q.get('effects') === 'reduced' ? 'reduced' : q.get('effects') === 'normal' ? 'normal' : undefined}
+        revealStyle={parseRevealStyle(q.get('reveal')) ?? undefined}
+        revealSpeed={parseSpeed(q.get('speed')) ?? undefined}
         ownPreview={q.get('preview') === '1' ? true : q.get('preview') === '0' ? false : undefined}
         myFigureId="e01"
         voice={q.get('voice') === '1' ? true : q.get('voice') === '0' ? false : undefined}

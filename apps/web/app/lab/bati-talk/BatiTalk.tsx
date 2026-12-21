@@ -1,0 +1,454 @@
+'use client';
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { renderPlan } from '@/lib/moonchat/adapter';
+import { parseSky, skyBackground } from '@/lib/moonchat/sky';
+import { FONT, TYPE_CSS, TypeLine } from '@/components/moonchat/TypeLine';
+import { BluenaIcon } from '@/components/moonchat/BluenaButton';
+import { VoiceSheet } from '@/components/moonchat/VoiceSheet';
+import { BATI_VOICE_ID, browserVoiceQueue, cleanForSpeech, readTune, readVoiceOn, saveTune, saveVoiceOn, type VoiceOverrides, type VoiceQueue } from '@/lib/moonchat/voice';
+import { Composer } from '@/components/moonchat/Composer';
+import { parseMicStyle } from '@/lib/moonchat/micMode';
+import { parseBtn } from '@/components/moonchat/ButtonArt';
+import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailability, type RecognizerCtor } from '@/lib/moonchat/speech';
+import { BluenaSheet } from '@/components/moonchat/BluenaSheet';
+import { CardPreview, Round, WorkCardView, cardTitle, useCardPreview } from '@/components/moonchat/WorkCardView';
+import type { CardItem } from '@/lib/moonchat/workCard';
+import {
+  BATI_LOOK, CARD_REPLY, LAYOUTS, LAYOUT_JA, SCRIPT, TOP_H, blobPath, cannedReply, cloudPath, composerHeight, spokenText, figureHeight, keyboardReserve, parseLayout, tailPath, textBase,
+  type TalkLayout,
+} from '@/lib/bati/talkLab';
+
+const CREAM = '#fff6de';
+const NIGHT = '#1d1633';
+const UNDO_MS = 3000;
+const REVEAL_SCALE = 0.55;
+/** Bati starts answering this soon after your line (first words well under 1 s); 'なおす' still pulls the line AND her answer back */
+const REPLY_MS = 350;
+const BUBBLE = '#26306b';
+const CLOUD = '#2f3b86';
+
+type Item =
+  | { id: number; kind: 'bati'; text: string; instant?: boolean }
+  | { id: number; kind: 'me'; text: string; instant?: boolean; undo?: boolean; live?: boolean }
+  | { id: number; kind: 'price'; mana: number; what: string; state: 'ask' | 'pressed' | 'ok' | 'no'; instant?: boolean }
+  | { id: number; kind: 'result'; title: string; instant?: boolean }
+  | { id: number; kind: 'cards'; cards: CardItem[]; instant?: boolean };
+
+const SAMPLE_CARDS: CardItem[] = [
+  { id: 'a2', title: 'ゆめの海', kind: 'art', imageUrl: '/art/cover-ocean.jpg' },
+  { id: 's0', title: 'ひかりのうた', kind: 'song', imageUrl: '/planets/cast/bossg/jacket-2.webp' },
+  { id: 'a5', title: 'ひなた', kind: 'art', imageUrl: '/art/cover-dawn.jpg' },
+];
+const FINISHED: Item[] = [
+  { id: 1, kind: 'bati', text: 'やあ！ なにを つくろうか？', instant: true },
+  { id: 2, kind: 'me', text: 'ねこの えを つくって', instant: true },
+  { id: 3, kind: 'bati', text: 'いいね。つきあかりの ねこを かくよ。', instant: true },
+  { id: 4, kind: 'price', mana: 20, what: 'ねこの え', state: 'ok', instant: true },
+  { id: 5, kind: 'bati', text: 'つくるね。まってて。', instant: true },
+  { id: 6, kind: 'result', title: 'つきよのねこ', instant: true },
+];
+
+/** a flat painted thumbnail for the sample result (a moonlit cat): no picture file needed */
+function CatPic({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" style={{ borderRadius: '50%', border: `3px solid ${CREAM}`, boxShadow: `0 0 0 2px ${NIGHT}`, boxSizing: 'border-box', flex: 'none' }} data-result-pic>
+      <rect width="100" height="100" fill="#1f2a66" /><circle cx="68" cy="30" r="15" fill="#ffe9a8" /><circle cx="74" cy="26" r="13" fill="#1f2a66" />
+      <path d="M0 78c20-8 40-4 100-10V100H0Z" fill="#141b47" />
+      <path d="M28 80V58c0-8 5-13 12-13 3-6 3-10 2-14l6 6c4-1 8-1 12 0l6-6c-1 4-1 8 2 14 7 0 12 5 12 13v22Z" fill="#0d1030" transform="translate(-4 0) scale(.94 .94) translate(4 5)" />
+      <circle cx="42" cy="55" r="2.4" fill="#ffd67a" /><circle cx="58" cy="55" r="2.4" fill="#ffd67a" />
+    </svg>
+  );
+}
+
+function useBox<T extends HTMLElement>(): [React.RefObject<T | null>, { w: number; h: number }] {
+  const ref = useRef<T | null>(null);
+  const [s, setS] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setS({ w: el.offsetWidth, h: el.offsetHeight }));
+    ro.observe(el);
+    setS({ w: el.offsetWidth, h: el.offsetHeight });
+    return () => ro.disconnect();
+  }, []);
+  return [ref, s];
+}
+
+/** a hand-painted shape behind its children (a soft blob or a cloud), measured so the edge stays crisp */
+function Shape({ kind, fill, children, style, seed = 3, tail }: { kind: 'blob' | 'cloud'; fill: string; children: ReactNode; style?: CSSProperties; seed?: number; tail?: boolean }) {
+  const [ref, { w, h }] = useBox<HTMLDivElement>();
+  const d = w && h ? (kind === 'cloud' ? cloudPath(w, h, { bumps: Math.max(9, Math.round((w + h) / 42)), pad: 18 }) : blobPath(w, h, { seed, pad: 4 })) : '';
+  const d2 = w && h ? (kind === 'cloud' ? cloudPath(w, h, { bumps: Math.max(9, Math.round((w + h) / 42)), pad: 28 }) : blobPath(w, h, { seed: seed + 5, pad: 13, rough: 0.05 })) : '';
+  return (
+    <div ref={ref} data-shape={kind} data-tail={tail ? 1 : 0} style={{ position: 'relative', ...style }}>
+      <svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none', overflow: 'visible' }} aria-hidden>
+        <path d={d} fill={fill} stroke={CREAM} strokeWidth="4" strokeLinejoin="round" />
+        <path d={d2} fill="none" stroke={CREAM} strokeOpacity=".22" strokeWidth="2" strokeDasharray="46 12 9 20" strokeLinecap="round" />
+      </svg>
+      <div style={{ position: 'relative' }}>{children}</div>
+    </div>
+  );
+}
+
+function Line({ text, base, tone = 'them', instant, calm, dim }: { text: string; base: number; tone?: 'them' | 'me'; instant?: boolean; calm?: boolean; dim?: boolean }) {
+  // fast reveal (owner 12/21: crisp, no waiting): the voice pace is shortened to REVEAL_SCALE
+  const plan = useMemo(() => { const p = renderPlan({ text, speaker: { id: tone === 'me' ? 'me' : 'bati' } }); return { ...p, seconds: p.seconds * REVEAL_SCALE }; }, [text, tone]);
+  return <div style={{ opacity: dim ? 0.62 : 1 }}><TypeLine plan={plan} base={base} tone={tone} instant={instant} calm={calm || tone === 'me'} /></div>;
+}
+
+function PriceCard({ it, base, onDecide }: { it: Extract<Item, { kind: 'price' }>; base: number; onDecide: (id: number, ok: boolean) => void }) {
+  const b = Math.max(15, base * 0.56);
+  return (
+    <div data-price-card data-state={it.state} style={{ display: 'grid', gap: 10, justifyItems: 'start', fontFamily: FONT, color: CREAM }}>
+      <div style={{ fontSize: base * 0.95, WebkitTextStroke: `${base * 0.2}px ${NIGHT}`, paintOrder: 'stroke fill' }}>{it.mana}マナ いい？</div>
+      <div style={{ fontSize: b, WebkitTextStroke: `${Math.max(3, b * 0.14)}px ${NIGHT}`, paintOrder: 'stroke fill', }}>{it.what}</div>
+      {it.state === 'ask' || it.state === 'pressed' ? (
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button data-make onClick={() => onDecide(it.id, true)} style={{ minHeight: 52, minWidth: 116, borderRadius: 999, border: `2px solid ${NIGHT}`, background: it.state === 'pressed' ? '#ffd67a' : CREAM, color: NIGHT, fontFamily: FONT, fontSize: b + 2, cursor: 'pointer', transform: it.state === 'pressed' ? 'scale(.94)' : undefined, transition: 'transform 120ms' }}>さくせい</button>
+          <button data-no onClick={() => onDecide(it.id, false)} style={{ minHeight: 52, minWidth: 96, borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: b + 2, cursor: 'pointer' }}>やめる</button>
+        </div>
+      ) : <div style={{ fontSize: b, WebkitTextStroke: `${Math.max(3, b * 0.14)}px ${NIGHT}`, paintOrder: 'stroke fill', }}>{it.state === 'ok' ? 'さくせい する' : 'やめた'}</div>}
+    </div>
+  );
+}
+function ResultCard({ it, base, onOpen }: { it: Extract<Item, { kind: 'result' }>; base: number; onOpen: (c: CardItem) => void }) {
+  const s = Math.round(Math.max(72, base * 3.2));
+  return (
+    <button data-result-card onClick={() => onOpen({ id: 'r', title: it.title, kind: 'art' })} style={{ display: 'flex', alignItems: 'center', gap: 14, border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontFamily: FONT, color: CREAM, textAlign: 'left' }}>
+      <CatPic size={s} />
+      <span style={{ display: 'grid', gap: 2 }}><b style={{ fontSize: Math.max(18, base * 0.8), WebkitTextStroke: `${base * 0.16}px ${NIGHT}`, paintOrder: 'stroke fill' }}>できたよ！</b><span style={{ fontSize: Math.max(13, base * 0.55), WebkitTextStroke: `${Math.max(3, base * 0.14)}px ${NIGHT}`, paintOrder: 'stroke fill', }}>{it.title}</span></span>
+    </button>
+  );
+}
+
+/** compact one-line form of an item for the faded history above the bubble */
+function Undo({ onClick }: { onClick: () => void }) {
+  return <button data-undo onClick={onClick} style={{ flex: 'none', minHeight: 44, padding: '0 14px', borderRadius: 999, border: `2px solid ${CREAM}`, background: '#1d1633ee', color: CREAM, fontFamily: FONT, fontSize: 14, cursor: 'pointer' }}>なおす</button>;
+}
+
+function Mini({ it, base, preview, onRetract }: { it: Item; base: number; preview: (c: CardItem) => void; onRetract: (id: number) => void }) {
+  if (it.kind === 'me') return <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>{it.undo && <Undo onClick={() => onRetract(it.id)} />}{it.text ? <Line text={it.text} base={base} tone="me" instant /> : <span data-live style={{ fontSize: base, color: CREAM, fontFamily: FONT, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</span>}</div>;
+  if (it.kind === 'bati') return <Line text={it.text} base={base} instant dim />;
+  if (it.kind === 'price') return <div style={{ fontSize: base * 0.8, opacity: 0.8, color: CREAM, fontFamily: FONT, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>{it.mana}マナ・{it.state === 'ok' ? 'さくせい' : it.state === 'no' ? 'やめた' : 'いい？'}</div>;
+  if (it.kind === 'result') return <div style={{ display: 'flex', alignItems: 'center', gap: 8, opacity: 0.8, color: CREAM, fontFamily: FONT, fontSize: base * 0.8 }}><CatPic size={base * 1.6} />{it.title}</div>;
+  return <div style={{ textAlign: 'right', opacity: 0.9 }}><WorkCardView items={it.cards} side="me" base={base * 0.7} onOpen={preview} /></div>;
+}
+
+function History({ items, base, preview, onRetract, style }: { items: Item[]; base: number; preview: (c: CardItem) => void; onRetract: (id: number) => void; style?: CSSProperties }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { const el = ref.current; if (el) el.scrollTop = el.scrollHeight; }, [items.length]);
+  return (
+    <div ref={ref} data-history style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4, padding: '14px 18px 6px', maskImage: 'linear-gradient(transparent 0, #000 28px)', WebkitMaskImage: 'linear-gradient(transparent 0, #000 28px)', scrollbarWidth: 'none', overscrollBehavior: 'contain', ...style }}>
+      <div style={{ flex: 1 }} />
+      {items.map((it) => <div key={it.id} style={{ flex: 'none' }}><Mini it={it} base={base * (it.kind === 'me' ? 0.8 : 0.62)} preview={preview} onRetract={onRetract} /></div>)}
+    </div>
+  );
+}
+
+function Timeline({ items, base, onDecide, preview, onRetract, landscape, innerH }: { items: Item[]; base: number; onDecide: (id: number, ok: boolean) => void; preview: (c: CardItem) => void; onRetract: (id: number) => void; landscape: boolean; innerH: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { const el = ref.current; if (el) el.scrollTop = el.scrollHeight; }, [items.length, innerH]);
+  return (
+    <div ref={ref} data-timeline style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '16px 20px 10px', display: 'flex', flexDirection: 'column', gap: base * 0.55, maskImage: 'linear-gradient(transparent 0, #000 36px)', WebkitMaskImage: 'linear-gradient(transparent 0, #000 36px)', scrollbarWidth: 'none', overscrollBehavior: 'contain' }}>
+      <div style={{ flex: 1 }} />
+      {items.map((it) => {
+        const mine = it.kind === 'me' || it.kind === 'cards';
+        return (
+          <div key={it.id} data-row={it.kind} style={{ flex: 'none', alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: landscape ? '62%' : '88%' }}>
+            {it.kind === 'me' ? <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>{it.undo && <Undo onClick={() => onRetract(it.id)} />}{it.text ? <Line text={it.text} base={base * 0.88} tone="me" instant /> : <span data-live style={{ fontSize: base * 0.8, color: CREAM, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</span>}</div>
+              : it.kind === 'bati' ? <Line text={it.text} base={base} instant={it.instant} />
+              : it.kind === 'price' ? <PriceCard it={it} base={base} onDecide={onDecide} />
+              : it.kind === 'result' ? <ResultCard it={it} base={base} onOpen={preview} />
+              : <WorkCardView items={it.cards} side="me" base={base * 0.75} onOpen={preview} />}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export default function BatiTalk() {
+  const q = useSearchParams();
+  const layout = parseLayout(q.get('layout'));
+  const autoplay = q.get('play') !== '0';
+  const kbFake = Number(q.get('kb') ?? 0) || 0;
+  const show = q.get('show');
+  const chrome = q.get('chrome') !== '0';
+
+  // ---- the viewport (visualViewport: the on-screen keyboard)
+  const [vp, setVp] = useState({ w: 1180, h: 820, top: 0, ih: 820 });
+  const [focused, setFocused] = useState(false);
+  const [fakeKb, setFakeKb] = useState(kbFake);
+  useEffect(() => {
+    const on = () => {
+      const vv = window.visualViewport;
+      setVp({ w: Math.round(vv?.width ?? window.innerWidth), h: Math.round(vv?.height ?? window.innerHeight), top: Math.round(vv?.offsetTop ?? 0), ih: window.innerHeight });
+    };
+    on();
+    window.visualViewport?.addEventListener('resize', on);
+    window.visualViewport?.addEventListener('scroll', on);
+    window.addEventListener('resize', on);
+    return () => { window.visualViewport?.removeEventListener('resize', on); window.visualViewport?.removeEventListener('scroll', on); window.removeEventListener('resize', on); };
+  }, []);
+  const reserve = keyboardReserve({ innerH: vp.ih, vv: { height: vp.h, offsetTop: vp.top }, focused, fake: fakeKb });
+  const [typing, setTyping] = useState(kbFake > 0);
+  const kb = typing || reserve > 0 || focused;
+  const innerH = vp.h - reserve; // everything lives in this (the keyboard's part stays empty)
+  const W = vp.w;
+
+  // ---- Bati's voice: free on-device speech (lib/moonchat/voice.ts, the 'bati' preset: high and cute); ON by default with ?voice=1, else the toggle.
+  // Only her chat sentences are spoken (never your lines, price / result cards, numbers). The pitch effect can be weak on some iOS voices.
+  const vq = useRef<VoiceQueue | null>(null);
+  const [voiceOn, setVoiceOn] = useState(false);
+  const [voiceSheet, setVoiceSheet] = useState(false);
+  const [tune, setTune] = useState<VoiceOverrides>({});
+  useEffect(() => {
+    const queue = browserVoiceQueue({ enabled: false });
+    vq.current = queue;
+    const on = readVoiceOn(q.get('voice'));
+    const t = readTune();
+    setTune(t); queue?.setOverrides(t);
+    setVoiceOn(on); queue?.setEnabled(on);
+    return () => { queue?.cancel(); vq.current = null; };
+  }, [q]);
+  const toggleVoice = () => { const on = !voiceOn; setVoiceOn(on); saveVoiceOn(on); vq.current?.unlock(); vq.current?.setEnabled(on); };
+  const onTune = (t: VoiceOverrides) => { setTune(t); saveTune(t); vq.current?.setOverrides(t); };
+
+  // ---- the conversation
+  const [items, setItems] = useState<Item[]>(() => (autoplay ? [] : show === 'sent' ? [...FINISHED, { id: 7, kind: 'cards', cards: SAMPLE_CARDS, instant: true }, { id: 8, kind: 'bati', text: CARD_REPLY, instant: true }] : FINISHED));
+  const [speaking, setSpeaking] = useState(false);
+  const [run, setRun] = useState(0);
+  const nextId = useRef(100);
+  const timers = useRef<number[]>([]);
+  const scripted = useRef(false);
+  const replies = useRef(0);
+  const later = useCallback((f: () => void, ms: number) => { timers.current.push(window.setTimeout(f, ms)); }, []);
+  const speakFor = useCallback((text: string) => { setSpeaking(true); later(() => setSpeaking(false), Math.min(3200, 600 + text.length * 120)); }, [later]);
+  type NewItem = Item extends infer T ? (T extends { id: number } ? Omit<T, 'id'> : never) : never;
+  const add = useCallback((it: NewItem): number => { const id = nextId.current++; setItems((l) => [...l, { ...it, id } as Item]); if (it.kind === 'bati') { speakFor(it.text); const t = spokenText(it, cleanForSpeech); if (t) vq.current?.say(BATI_VOICE_ID, t); } return id; }, [speakFor]);
+  const decide = useCallback((id: number, ok: boolean, fromScript = false) => {
+    setItems((l) => l.map((x) => (x.id === id && x.kind === 'price' ? { ...x, state: ok ? 'ok' : 'no' } : x)));
+    if (fromScript) return;
+    if (ok) { later(() => add({ kind: 'bati', text: 'つくるね。まってて。' }), 300); later(() => add({ kind: 'result', title: 'つきよのねこ' }), 1700); }
+    else later(() => add({ kind: 'bati', text: 'わかった。またね。' }), 300);
+  }, [add, later]);
+
+  useEffect(() => {
+    timers.current.forEach((t) => clearTimeout(t));
+    timers.current = [];
+    vq.current?.cancel();
+    if (!autoplay) return;
+    setItems([]);
+    scripted.current = true;
+    let priceId = -1;
+    for (const s of SCRIPT) {
+      later(() => {
+        if (s.kind === 'bati') add({ kind: 'bati', text: s.text });
+        else if (s.kind === 'me') add({ kind: 'me', text: s.text, instant: true });
+        else if (s.kind === 'price') { priceId = add({ kind: 'price', mana: s.mana, what: s.what, state: 'ask' }); }
+        else if (s.kind === 'ok') { setItems((l) => l.map((x) => (x.id === priceId && x.kind === 'price' ? { ...x, state: 'pressed' } : x))); later(() => decide(priceId, true, true), 260); }
+        else add({ kind: 'result', title: s.title });
+      }, s.at * 1000);
+    }
+    later(() => { scripted.current = false; }, 8000);
+    return () => { timers.current.forEach((t) => clearTimeout(t)); timers.current = []; };
+  }, [autoplay, run, add, decide, later]);
+
+  const replyTimer = useRef<Map<number, number>>(new Map());
+  const replyOf = useRef<Map<number, number>>(new Map());
+  /** your line (typed or spoken); for 3 s it can be pulled back ('なおす'); Bati answers after that, as in the friend chat */
+  const sendMe = (text: string) => {
+    if (!text.trim()) return;
+    const id = nextId.current++;
+    setItems((l) => [...l, { id, kind: 'me', text, instant: true, undo: true }]);
+    later(() => setItems((l) => l.map((x) => (x.id === id && x.kind === 'me' ? { ...x, undo: false } : x))), UNDO_MS);
+    const rt = window.setTimeout(() => { replyTimer.current.delete(id); replyOf.current.set(id, add({ kind: 'bati', text: cannedReply(replies.current++) })); }, REPLY_MS);
+    replyTimer.current.set(id, rt);
+    timers.current.push(rt);
+  };
+  const retract = (id: number) => {
+    vq.current?.cancel();
+    const rt = replyTimer.current.get(id);
+    if (rt) { clearTimeout(rt); replyTimer.current.delete(id); }
+    setItems((l) => { const it = l.find((x) => x.id === id); if (it && it.kind === 'me') { setText(it.text); setTyping(true); } const ans = replyOf.current.get(id); replyOf.current.delete(id); return l.filter((x) => x.id !== id && x.id !== ans); });
+  };
+  const sendCards = (cards: CardItem[]) => {
+    add({ kind: 'cards', cards, instant: true });
+    setSheet(false);
+    later(() => add({ kind: 'bati', text: CARD_REPLY }), REPLY_MS);
+  };
+
+  // ---- the composer: the SAME component as the friend chat (mic first; hold to talk, slide up to cancel, keyboard button on the right,
+  // Bluena button left of the mic); no sticker arc here (plain mode)
+  const [text, setText] = useState('');
+  const [sheet, setSheet] = useState(show === 'sheet' || show === 'sel');
+  const [stub, setStub] = useState(false);
+  const [talking, setTalking] = useState(false);
+  const [liveText, setLiveText] = useState('');
+  const [hint, setHint] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const prev = useCardPreview();
+  const dict = useRef<Dictation | null>(null);
+  const [micCtor] = useState<RecognizerCtor | null>(() => (q.get('mic') === 'real' ? recognizerCtor() : fakeRecognizer(q.get('say') ?? 'ねこの えを つくって', { charMs: 110 })));
+  const micEnv = useMemo(() => currentMicEnv(), []);
+  const micBlocked = q.get('mic') === 'real' && !speechAvailability(micCtor, micEnv).ok;
+  const submit = () => { const t = text.trim(); if (!t) return; setText(''); sendMe(t); };
+  useEffect(() => { if (typing) { const t = window.setTimeout(() => inputRef.current?.focus(), 30); return () => clearTimeout(t); } }, [typing]);
+  useEffect(() => {
+    const on = () => setFocused(document.activeElement instanceof HTMLInputElement);
+    document.addEventListener('focusin', on); document.addEventListener('focusout', on);
+    return () => { document.removeEventListener('focusin', on); document.removeEventListener('focusout', on); };
+  }, []);
+  useEffect(() => () => { dict.current?.cancel(); }, []);
+  const onTalkStart = () => {
+    if (!micCtor) return;
+    setLiveText('');
+    const d = new Dictation(micCtor);
+    dict.current = d;
+    setTalking(true);
+    d.start({
+      onText: (t) => setLiveText(t),
+      onFault: () => { setTalking(false); setLiveText(''); },
+      onEnd: (t) => { setTalking(false); setLiveText(''); if (t) sendMe(t); },
+    });
+  };
+  const onTalkEnd = (cancel: boolean) => {
+    const d = dict.current;
+    if (!d?.running) { setTalking(false); return; }
+    if (cancel) { d.cancel(); setTalking(false); setLiveText(''); } else d.stop();
+  };
+  useEffect(() => { if (!autoplay) return; setHint(false); }, [autoplay]);
+
+  // ---- layout numbers
+  const base = textBase(W, kb);
+  const compH = composerHeight(kb);
+  const stageH = Math.max(120, innerH - TOP_H - compH);
+  const figH = figureHeight(layout, stageH, W, kb);
+  const figW = Math.round(figH * BATI_LOOK.ratio);
+  const landscape = W > innerH * 1.1 && W >= 700;
+  const portraitSky = innerH > W;
+  const sky = skyBackground(parseSky(q.get('sky')), portraitSky);
+
+  const shown: Item[] = talking ? [...items, { id: -1, kind: 'me', text: liveText, instant: true, live: true }] : items;
+  const lastBati = (() => { for (let i = items.length - 1; i >= 0; i--) { const k = items[i].kind; if (k === 'bati' || k === 'price' || k === 'result') return i; } return -1; })();
+  const hist = lastBati < 0 ? shown : shown.filter((_, i) => i !== lastBati);
+  const cur = lastBati >= 0 ? items[lastBati] : null;
+  const bw = Math.min(W - 28, landscape ? 760 : 640);
+  const content = (it: Item, b: number) => it.kind === 'price' ? <PriceCard it={it} base={b} onDecide={decide} /> : it.kind === 'result' ? <ResultCard it={it} base={b} onOpen={prev.open} /> : it.kind === 'bati' ? <Line key={it.id} text={it.text} base={b} instant={it.instant} /> : null;
+
+  const fig = (h: number, style?: CSSProperties) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img data-bati src={BATI_LOOK.src} alt="バティ" draggable={false} style={{ height: h, width: h * BATI_LOOK.ratio, display: 'block', transformOrigin: '50% 100%', animation: speaking ? 'bt-talk .42s ease-in-out infinite' : 'bt-idle 3.2s ease-in-out infinite', pointerEvents: 'none', ...style }} />
+  );
+  const tailFrom = Math.round(bw / 2);
+
+  let stage: ReactNode = null;
+  if (layout === 1) {
+    stage = (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <History items={hist} base={base} preview={prev.open} onRetract={retract} style={{ flex: 1, minHeight: 0 }} />
+        <div style={{ flex: 'none', position: 'relative', width: bw, alignSelf: 'center' }}>
+          <Shape kind="blob" fill={BUBBLE} seed={4} tail style={{ zIndex: 1, minHeight: kb ? 70 : 150, maxHeight: Math.max(120, stageH - figH - 90), overflow: 'visible' }}>
+            <div style={{ padding: `${base * 0.7}px ${base * 0.95}px`, maxHeight: Math.max(100, stageH - figH - 110), overflowY: 'auto' }}>{cur && content(cur, base)}</div>
+          </Shape>
+          <svg data-tail width={bw} height={figH + 40} viewBox={`0 0 ${bw} ${figH + 40}`} style={{ position: 'absolute', left: 0, top: '100%', marginTop: -6, zIndex: 0, overflow: 'visible', pointerEvents: 'none' }} aria-hidden>
+            <path d={tailPath({ x: tailFrom + figW * 0.1, y: 2 }, { x: tailFrom, y: 18 + figH * BATI_LOOK.mouth.y }, Math.min(70, bw * 0.12))} fill={BUBBLE} stroke={CREAM} strokeWidth="4" strokeLinejoin="round" />
+          </svg>
+        </div>
+        <div style={{ flex: 'none', height: figH + 18, display: 'grid', placeItems: 'end center', position: 'relative', zIndex: 2 }}>{fig(figH, { marginTop: 18 })}</div>
+      </div>
+    );
+  } else if (layout === 2) {
+    stage = (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <History items={hist} base={base} preview={prev.open} onRetract={retract} style={{ flex: 1, minHeight: 0 }} />
+        <div style={{ flex: 'none', height: figH, marginBottom: -figH * 0.2, position: 'relative', zIndex: 2, display: 'flex', justifyContent: landscape ? 'flex-start' : 'center', paddingLeft: landscape ? '18%' : 0 }}>{fig(figH, { alignSelf: 'flex-end', transform: 'rotate(-3deg)' })}</div>
+        <div style={{ flex: '0 1 auto', minHeight: 0, width: Math.min(W - 20, landscape ? 880 : 700), alignSelf: 'center', display: 'flex', paddingBottom: 6 }}>
+          <Shape kind="cloud" fill={BUBBLE} style={{ flex: 1, minHeight: Math.min(stageH * 0.34, 300), display: 'flex', flexDirection: 'column' }}>
+            <div style={{ padding: `${figH * 0.26 + 10}px ${base * 1.2}px ${base * 0.7}px`, overflowY: 'auto', maxHeight: stageH - figH * 0.8 }}>{cur && content(cur, base)}</div>
+          </Shape>
+        </div>
+      </div>
+    );
+  } else if (layout === 3) {
+    stage = (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <Timeline items={shown} base={base} onDecide={decide} preview={prev.open} onRetract={retract} landscape={landscape} innerH={innerH} />
+        <div style={{ flex: 'none', height: figH + 14, position: 'relative', display: 'grid', placeItems: 'end center' }}>
+          <div style={{ position: 'absolute', bottom: 4, width: figW * 1.15, height: 12, borderRadius: '50%', background: '#0b0a24', opacity: 0.55 }} />
+          {fig(figH, { marginBottom: 6 })}
+        </div>
+      </div>
+    );
+  } else {
+    const side = landscape;
+    const puffs = (
+      <svg width={64} height={70} viewBox="0 0 64 70" style={{ position: 'absolute', zIndex: 1, left: side ? figW * 0.62 : figW * 0.7, top: side ? -62 : -66, pointerEvents: 'none' }} aria-hidden>
+        <circle cx="12" cy="58" r="6" fill={CLOUD} stroke={CREAM} strokeWidth="3.5" /><circle cx="26" cy="38" r="9" fill={CLOUD} stroke={CREAM} strokeWidth="3.5" /><circle cx="46" cy="16" r="12" fill={CLOUD} stroke={CREAM} strokeWidth="3.5" />
+      </svg>
+    );
+    const cloud = (
+      <div style={{ flex: 1, minHeight: 0, minWidth: 0, display: 'flex', position: 'relative', padding: '8px 10px 14px' }}>
+        <Shape kind="cloud" fill={CLOUD} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <div style={{ padding: `${base * 0.9}px ${base * 1.3}px`, overflowY: 'auto', maxHeight: stageH - 60 }}>{cur && content(cur, base)}</div>
+        </Shape>
+        <button data-cloud-orb aria-label="ブルーナ" onClick={() => setStub(true)} style={{ position: 'absolute', right: 14, bottom: 2, width: 52, height: 52, borderRadius: '50%', border: 'none', background: 'none', padding: 0, cursor: 'pointer', zIndex: 3 }}><BluenaIcon size={52} /></button>
+      </div>
+    );
+    stage = side ? (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <History items={hist} base={base} preview={prev.open} onRetract={retract} style={{ flex: '0 1 auto', maxHeight: '22%' }} />
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'flex-end' }}>
+          <div style={{ flex: 'none', position: 'relative', width: figW + 70, paddingLeft: 30, paddingBottom: 6 }}>{puffs}{fig(figH)}</div>
+          {cloud}
+        </div>
+      </div>
+    ) : (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <History items={hist} base={base} preview={prev.open} onRetract={retract} style={{ flex: '0 1 auto', maxHeight: kb ? 50 : '17%' }} />
+        {cloud}
+        <div style={{ flex: 'none', position: 'relative', height: figH + 8, paddingLeft: 18 }}>{puffs}{fig(figH, { marginTop: 8 })}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div data-bati-talk data-layout={layout} data-kb={kb ? 1 : 0} data-reserve={reserve} style={{ position: 'fixed', left: 0, top: vp.top, width: '100%', height: vp.h, overflow: 'hidden', background: sky, backgroundSize: 'cover', backgroundPosition: 'center bottom', fontFamily: FONT, color: CREAM, touchAction: 'manipulation' }} onPointerDownCapture={() => vq.current?.unlock()}>
+      <style>{TYPE_CSS + `
+@keyframes bt-idle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
+@keyframes bt-talk{0%,100%{transform:scale(1,1) translateY(0)}35%{transform:scale(1.035,.965) translateY(0)}70%{transform:scale(.98,1.03) translateY(-3px)}}
+@keyframes bt-ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@media (prefers-reduced-motion: reduce){[data-bati]{animation:none!important}}`}</style>
+      {fakeKb > 0 && <div data-fake-kb style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: fakeKb, background: '#c9ccd4', display: 'grid', placeItems: 'center', color: '#555', fontSize: 14, zIndex: 40 }}>キーボード（しらべ）</div>}
+      <div data-inner style={{ position: 'absolute', left: 0, right: 0, top: 0, height: innerH, overflow: 'hidden' }}>
+        {/* top bar */}
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: TOP_H, display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px' }}>
+          <b style={{ fontSize: 18, flex: 'none', whiteSpace: 'nowrap', WebkitTextStroke: `4px ${NIGHT}`, paintOrder: 'stroke fill' }}>バティ</b>
+          {chrome && (
+            <div data-lab-chrome style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center', fontSize: 12, minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
+              {LAYOUTS.map((l) => <a key={l} href={`?layout=${l}${q.get('play') === '0' ? '&play=0' : ''}`} data-switch={l} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: l === layout ? CREAM : 'transparent', color: l === layout ? NIGHT : CREAM, textDecoration: 'none', whiteSpace: 'nowrap' }}>{W < 600 ? l : `${l} ${LAYOUT_JA[l]}`}</a>)}
+              <button data-voice-toggle={voiceOn ? 'on' : 'off'} onClick={toggleVoice} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: voiceOn ? CREAM : 'transparent', color: voiceOn ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>{voiceOn ? 'こえ：あり' : 'こえ：なし'}</button>
+              {q.get('voicelab') === '1' && <button data-voice-sheet-open onClick={() => setVoiceSheet((v) => !v)} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>こえの設定</button>}
+              <button onClick={() => setRun((n) => n + 1)} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: 'transparent', color: CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>もういちど</button>
+              <button data-kbsim onClick={() => { const on = !fakeKb; setFakeKb(on ? Math.round(vp.h * 0.42) : 0); setTyping(on); }} style={{ padding: '4px 9px', borderRadius: 999, border: `2px solid ${CREAM}`, background: fakeKb ? CREAM : 'transparent', color: fakeKb ? NIGHT : CREAM, fontFamily: FONT, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flex: 'none' }}>キーボード</button>
+            </div>
+          )}
+        </div>
+        {/* stage */}
+        <div data-stage style={{ position: 'absolute', left: 0, right: 0, top: TOP_H, height: stageH }}>{stage}</div>
+        <Composer layout="arc" w={W} h={innerH} pack={null} sel="neutral" setSel={() => {}} mode="plain" setMode={() => {}} kb={typing} setKb={(v) => { setTyping(v); if (!v) { setFocused(false); setFakeKb(0); } }} text={text} setText={setText} inputRef={inputRef} onSendText={submit} onStripPick={() => {}} strip={{ chosen: null, auto: null }} segments={[]} talking={talking} cancelling={false} onTalkStart={onTalkStart} onTalkEnd={onTalkEnd} micStyle={parseMicStyle(q.get('micmode') ?? (() => { try { return localStorage.getItem('obolo.moonchat.micmode'); } catch { return null; } })())} btn={parseBtn(q.get('btn'))} liveText={liveText} micBlocked={micBlocked} onBlocked={() => { setHint(true); later(() => setHint(false), 3500); }} hint={hint} calm={false} onPicToggle={() => {}} onBluena={() => setSheet(true)} hidePic />
+        {voiceSheet && <VoiceSheet ids={[BATI_VOICE_ID]} names={{ [BATI_VOICE_ID]: 'バティ' }} queue={vq.current} tune={tune} onTune={onTune} onClose={() => setVoiceSheet(false)} initial={BATI_VOICE_ID} />}
+        <BluenaSheet open={sheet} w={W} onSend={sendCards} onClose={() => setSheet(false)} initialSel={show === 'sel' ? ['a2', 's0', 'a5'] : undefined} />
+        {stub && (
+          <div data-bluena-stub onClick={() => setStub(false)} style={{ position: 'absolute', inset: 0, zIndex: 30, background: '#0b0a24e6', display: 'grid', placeItems: 'center', textAlign: 'center', padding: 24 }}>
+            <div style={{ display: 'grid', gap: 10, justifyItems: 'center' }}><BluenaIcon size={96} /><b style={{ fontSize: 22 }}>ブルーナ</b><span style={{ fontSize: 15, opacity: 0.85 }}>れきし と たな は、あとで ここに はいるよ。タップで もどる。</span></div>
+          </div>
+        )}
+        <CardPreview item={prev.it} onClose={prev.close} />
+      </div>
+    </div>
+  );
+
+}

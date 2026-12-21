@@ -3,6 +3,7 @@
 import { useMemo, type CSSProperties } from 'react';
 import { brushPhrases } from '@/lib/talk/brushType';
 import type { RenderPlan } from '@/lib/moonchat/adapter';
+import { DEFAULT_REVEAL, SPEED_DEFAULT, SWEEP_MASK, SWEEP_SIZE, revealTiming, type RevealStyle } from '@/lib/moonchat/revealStyle';
 
 /**
  * One line of typography (not a bubble): the manga runs (kanji big, kana small, ！？ big and tilted, moved words) laid out by phrase,
@@ -16,7 +17,12 @@ const EDGE = '#1d1633';
 
 export const TYPE_CSS = `
 @keyframes mc-in{0%{opacity:0;transform:translateY(.35em) scale(1.5)}60%{opacity:1;transform:translateY(-.05em) scale(.96)}100%{opacity:1;transform:none}}
-@keyframes mc-fade{0%{opacity:0;filter:blur(3px)}100%{opacity:1;filter:none}}
+@keyframes mc-fade{0%{opacity:0}100%{opacity:1}}
+@keyframes mc-soft{0%{opacity:0}100%{opacity:1}}
+@keyframes mc-sfade{0%{opacity:0;transform:translateY(3px) rotate(var(--t,0deg))}100%{opacity:1;transform:translateY(0) rotate(var(--t,0deg))}}
+@keyframes mc-swave{0%{opacity:0;transform:translateY(.42em) rotate(var(--t,0deg))}55%{opacity:1;transform:translateY(-.06em) rotate(var(--t,0deg))}100%{opacity:1;transform:translateY(0) rotate(var(--t,0deg))}}
+@keyframes mc-ink{0%{opacity:0;color:var(--c0);transform:scale(.92) rotate(var(--t,0deg))}100%{opacity:1;color:var(--c1);transform:scale(1) rotate(var(--t,0deg))}}
+@keyframes mc-sweep{0%{-webkit-mask-position:100% 0;mask-position:100% 0}100%{-webkit-mask-position:0% 0;mask-position:0% 0}}
 @keyframes mc-rune{0%{opacity:0;transform:rotate(-14deg) scale(.6)}100%{opacity:1;transform:none}}
 @keyframes mc-shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-.04em,.02em) rotate(-1.2deg)}75%{transform:translate(.04em,-.02em) rotate(1.2deg)}}
 @keyframes mc-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-.14em)}}
@@ -24,11 +30,11 @@ export const TYPE_CSS = `
 @keyframes mc-fall{0%{transform:translateY(-30px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(110px) rotate(300deg);opacity:0}}
 @keyframes mc-float{0%{transform:translateY(20px) scale(.5);opacity:0}20%{opacity:.95}100%{transform:translateY(-110px) scale(1);opacity:0}}
 @keyframes mc-dab{0%,100%{opacity:0;transform:scale(.4)}40%,60%{opacity:1;transform:scale(1)}}
-@media (prefers-reduced-motion: reduce){[data-mc-char]{animation:mc-fade .3s both!important}[data-mc-anim]{animation:none!important}}
+@media (prefers-reduced-motion: reduce){[data-mc-char]{animation:mc-soft .3s both!important}[data-mc-sweep]{animation:none!important;-webkit-mask-image:none!important;mask-image:none!important}[data-mc-anim]{animation:none!important}}
 `;
 
 type Cell = { ch: string; run: number };
-export function TypeLine({ plan, base, calm, tone = 'them', delay = 0, instant, atOnce }: { plan: RenderPlan; base: number; calm?: boolean; tone?: 'them' | 'me'; /** seconds before the first character (a later chunk of a long message) */ delay?: number; /** no reveal (history): every character shown at once */ instant?: boolean; /** reduced effects: the whole line fades in at once */ atOnce?: boolean }) {
+export function TypeLine({ plan, base, calm, tone = 'them', delay = 0, instant, atOnce, rv }: { plan: RenderPlan; /** how the characters appear (lib/moonchat/revealStyle): default soft-fade at the default speed */ rv?: { style: RevealStyle; speed: number }; base: number; calm?: boolean; tone?: 'them' | 'me'; /** seconds before the first character (a later chunk of a long message) */ delay?: number; /** no reveal (history): every character shown at once */ instant?: boolean; /** reduced effects: the whole line fades in at once */ atOnce?: boolean }) {
   const { cells, groups } = useMemo(() => {
     const cells: Cell[] = [];
     plan.runs.forEach((r, ri) => [...r.text].forEach((ch) => cells.push({ ch, run: ri })));
@@ -42,14 +48,18 @@ export function TypeLine({ plan, base, calm, tone = 'them', delay = 0, instant, 
     return { cells, groups };
   }, [plan]);
   const n = cells.length || 1;
-  const per = atOnce ? 0 : Math.min(0.14, plan.seconds / n);
-  const anim = calm ? 'mc-fade' : plan.textFx === 'fade' ? 'mc-fade' : plan.textFx === 'rune' ? 'mc-rune' : 'mc-in';
-  const dur = plan.textFx === 'fade' ? 520 : 300;
+  const style: RevealStyle = calm && !atOnce ? 'soft-fade' : rv?.style ?? DEFAULT_REVEAL;
+  const timing = useMemo(() => revealTiming(cells.length, style, rv?.speed ?? SPEED_DEFAULT, groups), [cells.length, style, rv?.speed, groups]);
+  const sweep = style === 'brush-sweep' && !atOnce && !instant && !calm;
+  // reduced effects: the whole line fades in at once (opacity only); otherwise the chosen style (never blur, never glow)
+  const anim = atOnce ? 'mc-soft' : calm ? 'mc-sfade' : style === 'soft-wave' ? 'mc-swave' : style === 'ink-wash' ? 'mc-ink' : style === 'soft-fade' || style === 'word-bloom' ? 'mc-sfade' : '';
+  const dur = atOnce ? 300 : Math.round(timing.dur * 1000);
+  const ease = style === 'soft-wave' ? 'cubic-bezier(.3,.7,.3,1)' : 'ease-out';
   const lineStyle: CSSProperties = { fontFamily: FONT, color: FILL[tone], lineHeight: 1.32, letterSpacing: plan.textFx === 'rune' ? '0.12em' : '0.02em', textAlign: tone === 'me' ? 'right' : 'left', wordBreak: 'keep-all', overflowWrap: 'anywhere' };
   const shake = plan.textFx === 'shake' && !calm;
   return (
     <div data-typeline data-mood={plan.mood} data-fx={plan.textFx ?? ''} style={{ position: 'relative', fontSize: base, ...lineStyle }}>
-      <div data-mc-anim style={shake ? { animation: `mc-shake .12s linear ${Math.min(2.5, plan.seconds)}s 1`, animationIterationCount: Math.round(Math.min(2.5, plan.seconds) / 0.12) } : undefined}>
+      <div data-mc-anim data-mc-sweep={sweep ? 1 : undefined} data-reveal={instant ? 'instant' : style} style={sweep ? { WebkitMaskImage: SWEEP_MASK, maskImage: SWEEP_MASK, WebkitMaskSize: SWEEP_SIZE, maskSize: SWEEP_SIZE, WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: '100% 0', maskPosition: '100% 0', animation: `mc-sweep ${timing.total.toFixed(3)}s cubic-bezier(.35,.1,.45,1) ${delay.toFixed(3)}s both` } : shake ? { animation: `mc-shake .12s linear ${Math.min(2.5, plan.seconds)}s 1`, animationIterationCount: Math.round(Math.min(2.5, plan.seconds) / 0.12) } : undefined}>
         {groups.map((g, gi) => (
           <span key={gi} style={{ whiteSpace: 'nowrap', display: 'inline-block' }}>
             {g.map((ci) => {
@@ -61,7 +71,8 @@ export function TypeLine({ plan, base, calm, tone = 'them', delay = 0, instant, 
                 fontSize: `${run.scale}em`,
                 fontWeight: run.weight,
                 transform: run.tilt ? `rotate(${run.tilt}deg)` : undefined,
-                animation: instant ? undefined : `${anim} ${dur}ms cubic-bezier(.2,1.2,.4,1) ${(delay + ci * per).toFixed(3)}s both`,
+                ['--t' as string]: run.tilt ? `${run.tilt}deg` : '0deg',
+                animation: instant || !anim || sweep ? undefined : `${anim} ${dur}ms ${ease} ${(delay + (atOnce ? 0 : timing.delays[ci] ?? 0)).toFixed(3)}s both`,
                 WebkitTextStroke: `0.28em ${EDGE}`,
                 paintOrder: 'stroke fill',
                 // a flat hard drop edge (no blur, no glow): keeps the letters readable on the bright floor as well as the dark sky
@@ -70,6 +81,7 @@ export function TypeLine({ plan, base, calm, tone = 'them', delay = 0, instant, 
                 textDecoration: word === 'glow' ? 'underline wavy #ffb4cc 0.09em' : undefined,
                 textUnderlineOffset: '0.18em',
               };
+              if (style === 'ink-wash' && !calm) { const v = st as Record<string, string | number | undefined>; v['--c1'] = st.color; v['--c0'] = word ? st.color : tone === 'me' ? '#8aa0b8' : '#a39a82'; }
               const inner = word && (word === 'shake' || word === 'bounce' || word === 'impact') ? (
                 <span data-mc-anim style={{ display: 'inline-block', transform: word === 'impact' ? 'scale(1.22)' : undefined, animation: word === 'shake' ? 'mc-jit .18s linear infinite' : word === 'bounce' ? 'mc-bounce .7s ease-in-out infinite' : undefined }}>{c.ch === ' ' ? '\u00a0' : c.ch}</span>
               ) : c.ch === ' ' ? '\u00a0' : c.ch;
