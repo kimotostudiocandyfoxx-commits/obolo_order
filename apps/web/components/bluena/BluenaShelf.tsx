@@ -1,13 +1,13 @@
 'use client';
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { mockCollection, collageOf, createFolder, renameFolder, deleteFolder, pushUndo, undoLeft, UNDO_MS, usageOf, planDeleteVersion, planKeepOnly, planDeleteBundle, GB, bottomUp, COLLECTED_ROW, type BrowseFolder, type BrowseItem, type CollectionSource, type Undo } from '@/lib/moon3d/collectionModel';
+import { mockCollection, collageOf, createFolder, renameFolder, deleteFolder, pushUndo, undoLeft, UNDO_MS, usageOf, planDeleteVersion, planKeepOnly, planDeleteBundle, GB, bottomUp, type BrowseFolder, type BrowseItem, type CollectionSource, type Undo } from '@/lib/moon3d/collectionModel';
 import type { CardItem } from '@/lib/moonchat/workCard';
 import {
   BADGE, MARKS, REF_R, LETTER_FONT, NOTE, VTAG, starPath, CLOUD_MARK, PEBBLE, TAG, tagOutline, smoothPath, SHELF_COLORS as C, SHELF_FONT, labelText, placeholderOf, planetBase, ringSeed, ringStrokes, sheetFraction, thumbSize, SHEET,
 } from '@/lib/bluena/shelfStyle';
 import {
-  planetChips, toggleChip, withChip, marksOf,
+  chipsFor, toggleChip, withChips, marksOf,
   countLabel, menuActions, sortBySize, confirmText, moveTargets, pruneSelection, reasonText, runEdit, selectedCards, shelfRows, tapAction, toggle, SHELF_MAX,
   type EditOp, type MenuAction, type Confirm, type ShelfMode, type ShelfOpen,
 } from '@/lib/bluena/shelfModel';
@@ -209,8 +209,9 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
   const [box, setBox] = useState({ w: 1180, h: 820 });
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const [chip, setChip] = useState<string | null>(null);
-  const baseRows = useMemo(() => withChip(shelfRows(lib, null), chip), [lib, chip]);
+  const [chips, setChips] = useState<Record<string, string | null>>({}); // per folder: the planet each folder is narrowed to
+  const allRows = useMemo(() => shelfRows(lib, null), [lib]);
+  const baseRows = useMemo(() => withChips(allRows, chips), [allRows, chips]);
   const rows = useMemo(() => (edit && bySize ? sortBySize(baseRows) : baseRows), [baseRows, edit, bySize]);
   // bottom-up (owner 2026-12-21): the data is stored bottom first, the sheet shows it reversed and starts scrolled to the BOTTOM (like a chat); a row change keeps the distance from the bottom
   const shown = useMemo(() => bottomUp(rows), [rows]);
@@ -350,14 +351,13 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
                     <PlanetDot planet={r.planet} size={24} /><span>{labelText(r.title)}</span>
                   </BrushPill>
                   {edit && r.kind === 'user' && !r.items.length && <button data-delete-folder onClick={() => doEdit0(() => deleteFolder(lib, r.id), lib, commitLib, setToast)} style={pill({ minHeight: 30, fontSize: 12, padding: '0 10px' })}>このフォルダをけす</button>}
+                  {(() => { const all = chipsFor(allRows.find((x) => x.id === r.id) ?? r); const cur = chips[r.id] ?? null; return all.length ? (
+                    <span data-planet-chips={r.id} role="group" aria-label="タップでしぼる" title="タップでしぼる" className="no-scrollbar" style={{ display: 'flex', alignItems: 'center', gap: 0, flex: '0 1 auto', minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
+                      {all.map((p) => <button key={p} data-chip={p} data-chip-row={r.id} aria-pressed={cur === p} aria-label={`${p}でしぼる`} onClick={() => setChips((m) => ({ ...m, [r.id]: toggleChip(m[r.id] ?? null, p) }))} style={{ flex: 'none', width: 44, height: 44, borderRadius: '50%', border: 'none', background: cur === p ? `${CREAM}38` : 'transparent', padding: 0, display: 'grid', placeItems: 'center', cursor: 'pointer', outline: cur === p ? `2px solid ${GOLD}` : 'none', outlineOffset: -5 }}><PlanetDot planet={p} size={24} /></button>)}
+                    </span>
+                  ) : null; })()}
                   <span data-count style={{ fontSize: 12, fontFamily: LETTER_FONT, opacity: 0.7, marginLeft: 'auto', padding: '1px 9px', borderRadius: 10, border: `1.5px dashed ${CREAM}66` }}>{r.items.length}</span>
                 </div>
-                {r.id === COLLECTED_ROW && (() => { const all = planetChips(baseRowsAll(lib)); return all.length > 1 ? (
-                  <div data-planet-chips style={{ display: 'flex', gap: 6, padding: '6px 16px 0', alignItems: 'center' }}>
-                    {all.map((p) => <button key={p} data-chip={p} aria-pressed={chip === p} aria-label={p} onClick={() => setChip((c) => toggleChip(c, p))} style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: chip === p ? `${CREAM}38` : 'transparent', padding: 0, display: 'grid', placeItems: 'center', cursor: 'pointer', outline: chip === p ? `2px solid ${GOLD}` : 'none' }}><PlanetDot planet={p} size={26} /></button>)}
-                    <span style={{ fontSize: 11, opacity: 0.6 }}>タップで しぼる</span>
-                  </div>
-                ) : null; })()}
                 <div data-shelf-strip style={{ display: 'flex', gap: SHEET.gap, overflowX: 'auto', padding: '8px 16px 6px', scrollbarWidth: 'none', overscrollBehaviorX: 'contain', touchAction: 'pan-x pan-y' }}>
                   {r.items.length === 0 && <span aria-hidden style={{ width: size, height: size, flex: 'none', borderRadius: '50%', border: `4px dashed ${C.emptyRing}`, boxSizing: 'border-box', display: 'grid', placeItems: 'center' }}><svg width="40%" height="40%" viewBox="0 0 20 20"><path d="M10 3V17M3 10H17" stroke={C.emptyRing} strokeWidth="3" strokeLinecap="round" /></svg></span>}
                   {r.items.map((b) => {
@@ -512,5 +512,3 @@ function doEdit0(f: () => { lib: CollectionSource; ok: boolean; reason?: string 
   const r = f(); if (r.ok) commit(r.lib, lib); else toast(reasonText(r.reason));
 }
 
-/** the planets of the fixed planet row before any chip filter (so the chips stay while one is on) */
-const baseRowsAll = (lib: CollectionSource) => shelfRows(lib, null).find((r) => r.id === COLLECTED_ROW) ?? { id: '', kind: 'smart' as const, title: '', planet: '', items: [] };

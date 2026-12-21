@@ -118,6 +118,10 @@ export { sizeOf };
 export const planetChips = (row: BrowseFolder): string[] => { const out: string[] = []; for (const i of row.items) if (i.kind !== 'bundle' && i.planet && !out.includes(i.planet)) out.push(i.planet); return out; };
 export const toggleChip = (cur: string | null, p: string): string | null => (cur === p ? null : p);
 /** show only one planet's works in the planet row (display only); a chip that is no longer in the row clears itself */
-export const withChip = (rows: readonly BrowseFolder[], chip: string | null): BrowseFolder[] => rows.map((r) => (r.id === COLLECTED_ROW && chip && planetChips(r).includes(chip) ? { ...r, items: r.items.filter((i) => i.planet === chip) } : r));
+export const withChip = (rows: readonly BrowseFolder[], chip: string | null): BrowseFolder[] => withChips(rows, chip ? { [COLLECTED_ROW]: chip } : {});
+/** per-folder narrowing (owner 2026-12-21: a chip beside EVERY folder name): `chips` maps a row id to its chosen planet; rows without an entry (or whose chosen planet is no longer in them) are untouched; bundles are hidden while a planet is chosen */
+export const withChips = (rows: readonly BrowseFolder[], chips: Readonly<Record<string, string | null | undefined>>): BrowseFolder[] => rows.map((r) => { const c = chips[r.id]; return c && planetChips(r).includes(c) ? { ...r, items: r.items.filter((i) => i.kind !== 'bundle' && i.planet === c) } : r; });
+/** the chips a row shows: only when it holds works of 2+ planets (one planet = nothing to narrow, so the chips are hidden) */
+export const chipsFor = (row: BrowseFolder): string[] => { const c = planetChips(row); return c.length > 1 ? c : []; };
 /** the tiny marks of an item: its planet (where it came from) and whether it is yours */
 export const marksOf = (b: BrowseItem): { planet?: string; mine: boolean } => (b.kind === 'bundle' ? { mine: false } : { planet: b.planet, mine: !!b.mine });

@@ -146,7 +146,7 @@ describe('version bundle menu and confirm text', () => {
 });
 
 import { bottomUp, MADE_ROW, COLLECTED_ROW, createFolder, removeFromFolder, placeEntry, entriesOf } from '@/lib/moon3d/collectionModel';
-import { marksOf, planetChips, toggleChip, withChip } from './shelfModel';
+import { chipsFor, marksOf, planetChips, toggleChip, withChip, withChips } from './shelfModel';
 describe('bottom-up layout and the two fixed rows', () => {
   const lib = mockCollection(5);
   it('stored bottom first: Bati row, planet row, then user rows; the sheet / dome show them reversed (the bottom row last)', () => {
@@ -176,6 +176,18 @@ describe('bottom-up layout and the two fixed rows', () => {
     expect(withChip(shelfRows(lib), 'venus').find((r) => r.id === COLLECTED_ROW)!.items.length).toBe(planet.items.length); // a chip that is not in the row does nothing
     const own = shelfRows(lib).find((r) => r.id === 'made')!.items.find((i) => i.mine && i.kind !== 'bundle')!; expect(marksOf(own)).toEqual({ planet: own.planet, mine: true });
     expect(marksOf(planet.items[0]).mine).toBe(false);
+  });
+  it('per-folder chips: every row narrows by its own chosen planet, chips are hidden when a row has one planet or none', () => {
+    const rows = shelfRows(lib);
+    const withMany = rows.filter((r) => chipsFor(r).length > 0);
+    expect(withMany.map((r) => r.id)).toContain(COLLECTED_ROW);
+    for (const r of rows) expect(chipsFor(r).length === 0 || chipsFor(r).length > 1).toBe(true);
+    const row = withMany[0], p = chipsFor(row)[0];
+    const out = withChips(rows, { [row.id]: p });
+    expect(out.find((r) => r.id === row.id)!.items.every((i) => i.planet === p)).toBe(true);
+    for (const r of rows.filter((x) => x.id !== row.id)) expect(out.find((o) => o.id === r.id)!.items).toEqual(r.items); // the other folders stay as they were
+    expect(withChips(rows, { [row.id]: 'venus' }).find((r) => r.id === row.id)!.items).toEqual(row.items);
+    expect(withChips(rows, {})).toEqual(rows);
   });
 });
 
