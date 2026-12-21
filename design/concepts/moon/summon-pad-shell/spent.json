@@ -1,0 +1,21 @@
+{
+ "yen": 38.08,
+ "costs": [
+  {
+   "pic": "s1_classic_scallop",
+   "yen": 9.51
+  },
+  {
+   "pic": "s2_conch_spiral",
+   "yen": 9.52
+  },
+  {
+   "pic": "s3_cloud_clam_pearl",
+   "yen": 9.52
+  },
+  {
+   "pic": "s4_quilted_lined",
+   "yen": 9.52
+  }
+ ]
+}
