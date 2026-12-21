@@ -6065,11 +6065,38 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "M02",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-06-here.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] A schoolgirl with a brown ponytail, navy blazer, red ribbon, sitting on a teal cafe sofa with her head bowed, hugging a closed beige notebook to her chest. Her hands are normal human hands. [Action] She keeps her eyes lowered; one slow breath, and her arms tighten very slightly around the notebook. Mouths stay closed. [Camera] One slow, steady push-in, ending about 10% closer. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M03",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-yui-resolve.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] A schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, sitting alone at a wooden cafe table with an open notebook, a pen in her right hand and a colourful drink beside it. Her hands are normal human hands; she wears no sunglasses. [Action] She lifts her head a little, a small quiet smile appears, and she smooths the open notebook flat with her left hand. Mouths stay closed. [Camera] One slow, steady push-in, ending about 10% closer. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "M01"
+  "M02",
+  "M03"
  ]
 }
