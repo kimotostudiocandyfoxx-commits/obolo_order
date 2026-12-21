@@ -13,6 +13,7 @@ import { CHAT, chatFigureId } from '@/lib/moon3d/chatFlow';
 import type { ChatWorld } from '@/lib/moonchat/world';
 import { measureArt } from '@/components/moonchat/opaque';
 import { labPack } from '@/lib/moonchat/labPack';
+import { parseRevealStyle, parseSpeed } from '@/lib/moonchat/revealStyle';
 import { CREAM, FONT, INK } from '@/components/moon/art';
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
 import { ANCHOR, markScale } from '@/components/moonmark/unreadMark';
@@ -369,7 +370,7 @@ export function Moon3DLab() {
           style={{ position: 'absolute', inset: 0, zIndex: 30, opacity: overlay.leaving ? 0 : 1, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease` }}
         >
           <Suspense fallback={null}>
-            <MoonChatLazy world={overlay.world} friendId={overlay.fig} name={overlay.name} phase={overlay.phase} align={overlay.align} onClose={leaveChat} onReady={startCut} chrome={false} myPack={MY_PACK} myFigureId="e01" />
+            <MoonChatLazy world={overlay.world} friendId={overlay.fig} name={overlay.name} phase={overlay.phase} align={overlay.align} onClose={leaveChat} onReady={startCut} chrome={false} myPack={MY_PACK} myFigureId="e01" revealStyle={parseRevealStyle(params.get('reveal')) ?? undefined} revealSpeed={parseSpeed(params.get('speed')) ?? undefined} />
           </Suspense>
         </div>
       )}

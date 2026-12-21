@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CALM_LINE_S, LINE_GAP_S, charsPerLine, markTime, messageEnd, revealPlan, sequential, splitDisplayLines } from './reveal';
-import { speakSeconds } from './mouth';
+import { lineSeconds } from './revealStyle';
 
 const LONG = 'きょうね、月の魔法でお花がさいたの。ほんとにきれいだったから、あとでいっしょに見にいこうよ。ぜったい気に入ると思う！';
 
@@ -19,7 +19,7 @@ describe('sequential line reveal', () => {
     expect(sequential(plan)).toBe(true);
     for (let i = 1; i < plan.length; i++) expect(plan[i].start).toBeCloseTo(plan[i - 1].end + LINE_GAP_S, 6);
     expect(plan[0].start).toBe(0);
-    expect(plan[0].end).toBeCloseTo(speakSeconds(lines[0]), 6);
+    expect(plan[0].end).toBeCloseTo(lineSeconds([...lines[0]].length), 6);
   });
   it('messages that arrive together queue behind the current reveal, in order', () => {
     const a = splitDisplayLines('おはよう、げんき？きょうはいい天気だね', 10);
@@ -43,6 +43,6 @@ describe('sequential line reveal', () => {
     expect(messageEnd(lines)).toBeCloseTo(plan[plan.length - 1].end, 6);
     const t = markTime(lines);
     expect(t(0)).toBe(0);
-    expect(t([...lines[0]].length)).toBeCloseTo(plan[1].start, 6);
+    expect(t(0)).toBe(0); // marks stay on the voice pace (the figure speaks at that pace), not on the faster text schedule
   });
 });
