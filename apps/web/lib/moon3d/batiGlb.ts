@@ -21,3 +21,12 @@ export function flapParams(move: number, calm: boolean): { amp: number; hz: numb
 export function flapAngle(phase: number, amp: number): number { return FLAP_REST + amp * Math.sin(phase * Math.PI * 2); }
 /** smoothed 0..1 "moving" from a ground speed (avatar heights per second) */
 export function moveAmount(speed: number): number { return Math.max(0, Math.min(1, speed / 1.2)); }
+
+/** Bati's size in the Moon plaza as a multiplier of the old size (owner 12/21: smaller, so the remaining model flaws do not matter). ?batisize=0.33 | 0.5 | 1 */
+export const BATI_SIZE_DEFAULT = 0.5;
+export function parseBatiSize(v: string | null | undefined): number {
+  const n = Number(v);
+  return v != null && v !== '' && Number.isFinite(n) ? Math.max(0.2, Math.min(1.5, n)) : BATI_SIZE_DEFAULT;
+}
+/** the follow offset (behind-right of the hero) shrinks less than the body: a tiny Bati still keeps a readable distance */
+export function batiOffsetScale(size: number): number { return 0.5 + 0.5 * size; }

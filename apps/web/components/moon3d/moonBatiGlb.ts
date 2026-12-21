@@ -5,7 +5,7 @@ import { BATI_GLB, flapAngle, flapParams, moveAmount } from '@/lib/moon3d/batiGl
 /**
  * The Moon Bati from the Tripo GLB (body + two wing nodes). Same surface as the old code-built one (lab/planetmini/moonBati.ts) where the plaza uses it:
  * root, tick(dt), state.presented, dispose. Wings: gentle flap about the hinge (z), calmer when idle, static in reduced motion; a soft squash like the planet Batis.
- * The carry code stays unused (the Bluena follows as its own cloud).
+ * Colours are unlit (MeshBasicMaterial). The carry code stays unused (the Bluena follows as its own cloud).
  */
 export type MoonBatiGlb = {
   root: THREE.Group;
@@ -30,8 +30,9 @@ export async function createMoonBatiGlb(url: string = BATI_GLB): Promise<MoonBat
     if (!m.isMesh) return;
     own.push(m.geometry);
     const old = m.material as THREE.MeshStandardMaterial;
-    // the painted texture as flat colour (no lighting variation, no gloss): the same look the other planet Batis have in the plaza
-    const mat = new THREE.MeshLambertMaterial({ map: old.map, side: THREE.DoubleSide });
+    // UNLIT painted colour, both faces: the pastel texture shows exactly as painted from any side (the shaded side is never darker than the lit side),
+    // and each wing has its own texture sampled from its front, so a wing looks the same from the front and from behind
+    const mat = new THREE.MeshBasicMaterial({ map: old.map, side: THREE.DoubleSide, toneMapped: false });
     if (mat.map) mat.map.colorSpace = THREE.SRGBColorSpace;
     m.material = mat; own.push(mat); if (old.map) own.push(old.map);
   });
