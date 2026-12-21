@@ -28,7 +28,7 @@ describe('summon pad: entries', () => {
   });
   it('flags', () => {
     expect(summonOn(null)).toBe(true); expect(summonOn('0')).toBe(false); expect(summonOn('1')).toBe(true);
-    expect(padVariantFrom(null)).toBe(1); expect(padVariantFrom('2')).toBe(2); expect(padVariantFrom('3')).toBe(3); expect(padVariantFrom('x')).toBe(1);
+    expect(padVariantFrom(null)).toBe(8); expect(padVariantFrom('2')).toBe(2); expect(padVariantFrom('3')).toBe(3); expect(padVariantFrom('x')).toBe(8); expect(padVariantFrom('1')).toBe(1);
     expect(pickerFrom(null)).toBe('holo'); expect(pickerFrom('faces')).toBe('faces');
   });
 });

@@ -32,7 +32,7 @@ export interface SummonSource {
 export const summonOn = (q: string | null) => q !== '0';
 export type PadVariant = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 /** the default pad: 1 = the stone dish with the rune ring and the concentric rings */
-export const PAD_DEFAULT: PadVariant = 1;
+export const PAD_DEFAULT: PadVariant = 8; // the cloud clam with the crescent pearl (owner picked concept s3); the Tripo GLB replaces it later
 export const padVariantFrom = (q: string | null): PadVariant => {
   if (q === '5a') return 5; if (q === '5b') return 7; if (q === '5c') return 8; // the shell family: 5 = 5a classic scallop, 7 = 5b conch, 8 = 5c cloud clam
   const n = Number(q);
