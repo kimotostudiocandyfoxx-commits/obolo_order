@@ -1,0 +1,21 @@
+{
+ "yen": 36.33,
+ "costs": [
+  {
+   "pic": "w1_small_butterfly",
+   "yen": 9.08
+  },
+  {
+   "pic": "w2_large_butterfly",
+   "yen": 9.08
+  },
+  {
+   "pic": "w3_round_fairy",
+   "yen": 9.08
+  },
+  {
+   "pic": "w4_swirl_motif",
+   "yen": 9.09
+  }
+ ]
+}
