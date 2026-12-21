@@ -1,9 +1,6 @@
 import * as THREE from 'three';
 import { DOME, DEG, type V3 } from '@/lib/moon3d/params';
 import { PAL, brushBandTex, dabTex } from './paint';
-import { createDomePlanetBg, createDomeTheme } from './domeTheme';
-import type { DomeStyleId } from '@/lib/bluena/domeThemes';
-import { createDomeBg, type DomeBg, type DomeBgVariant } from './domeBg';
 import { createSkyBg, type SkyBg } from './skyBg';
 
 /**
@@ -18,7 +15,7 @@ export type GlassDome = {
   load: (renderer?: THREE.WebGLRenderer) => Promise<void>;
   setProgress: (p: number) => void;
   tick: (t: number) => void;
-  /** the focused folder (how many works, its id): the constellation of ?domebg=3 */
+  /** the focused folder (how many works, its id; the sky ignores it) */
   setFolder: (n: number, seed: string) => void;
   setPlanet: (id: string) => void;
   setView: (w: number, h: number, pr?: number) => void;
@@ -30,52 +27,18 @@ export type GlassDome = {
 
 /** the angular size of one picture as seen from the lying eye (degrees): every picture the same, whatever the distance to the glass */
 const PIC_DEG = 11.5;
-/** the dome's inside tint: 'night' (default) = deep blue-lavender panes that let the projected works read; 'old' = the first pale-blue version (?tone=old, for comparison) */
-export type DomeTone = 'night' | 'old';
 /** what the seated view draws on the glass instead of the old arc of six pictures (components/moon3d/DomeBrowser.ts); null = the old arc (?browse=arc) */
 export type DomeContent = { group: THREE.Object3D; load: (renderer?: THREE.WebGLRenderer) => Promise<void>; setProgress: (p: number) => void; tick: (t: number) => void; dispose: () => void };
-/** ?domebg=old (default: the panes + frame lines) | glass (polished glass-pane frame on a smooth gradient) | 1 (gradient + rim) | 2 (+ drifting dry-brush clouds) | 3 (+ the folder's constellation) */
-export type DomeBgMode = 'old' | DomeBgVariant;
-export function createGlassDome(o: { /** the layered sky backdrop (a big 3D planet at the bottom) instead of the flat picture */ sky?: { onPick: (id: string) => void; onLocked: () => void; startId?: string } | null; bg?: DomeBgMode; /** ?domestyle=1..5: one of the five premium themes (overrides bg) */ style?: DomeStyleId | null; /** ?bg=2: the second portrait backdrop of each planet */ variant?: number; /** the seated planet strip is on: the per-planet backdrops (the Moon's epic image, the others painted) */ planets?: boolean; reduced?: boolean; tone?: DomeTone; browser?: DomeContent | null; /** the host's look on every material (the Jupiter globe bend) */ decorate?: <M extends THREE.Material>(m: M) => M; pics: string[]; eye: V3; /** unit gaze (45 deg up) */ gaze: V3; tableTop: THREE.Vector3; light: boolean }): GlassDome {
+export function createGlassDome(o: { /** the layered sky backdrop (a big 3D planet at the bottom) instead of the flat picture */ sky?: { onPick: (id: string) => void; onLocked: () => void; startId?: string } | null; reduced?: boolean; browser?: DomeContent | null; /** the host's look on every material (the Jupiter globe bend) */ decorate?: <M extends THREE.Material>(m: M) => M; pics: string[]; eye: V3; /** unit gaze (45 deg up) */ gaze: V3; tableTop: THREE.Vector3; light: boolean }): GlassDome {
   const R = DOME.r;
   const D = <M extends THREE.Material>(m: M): M => (o.decorate ? o.decorate(m) : m);
   const group = new THREE.Group();
   group.name = 'dome';
   const segU = o.light ? 10 : DOME.segU, segV = o.light ? 4 : DOME.segV;
-  // panes: a hemisphere, flat shaded per pane, two pale blues
-  const mode: DomeBgMode = o.bg ?? 'old';
-  const themed = o.style != null || !!o.planets;
-  const oldBg = !themed && mode === 'old';
-  const skyBg: SkyBg | null = o.planets && o.style == null && o.sky ? createSkyBg({ reduced: !!o.reduced, light: o.light, onPick: o.sky.onPick, onLocked: o.sky.onLocked, startId: o.sky.startId }) : null;
-  const bg: DomeBg | null = skyBg ?? (o.planets && o.style == null ? createDomePlanetBg({ decorate: o.decorate, eye: o.eye, gaze: o.gaze, light: o.light, reduced: !!o.reduced, variant: o.variant }) : themed ? createDomeTheme({ decorate: o.decorate, eye: o.eye, gaze: o.gaze, style: o.style!, light: o.light, reduced: !!o.reduced }) : oldBg ? null : createDomeBg({ decorate: o.decorate, eye: o.eye, gaze: o.gaze, variant: mode as DomeBgVariant, light: o.light, reduced: !!o.reduced }));
+  const skyBg: SkyBg | null = o.sky ? createSkyBg({ reduced: !!o.reduced, light: o.light, onPick: o.sky.onPick, onLocked: o.sky.onLocked, startId: o.sky.startId }) : null;
+  const bg: SkyBg | null = skyBg;
   if (bg) group.add(bg.group);
-  const sph = new THREE.SphereGeometry(R, segU, segV, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed();
-  const nTri = sph.attributes.position.count / 3;
-  const col = new Float32Array(nTri * 9);
-  const night = o.tone !== 'old';
-  // night: two deep blue-lavender panes and a few flat lighter panes as the only highlights (no glow); old: the pale blues
-  const c1 = new THREE.Color(night ? '#33377f' : '#d6f0ff'), c2 = new THREE.Color(night ? '#403f8f' : '#b9e2f7'), c3 = new THREE.Color('#6770c4');
-  for (let i = 0; i < nTri; i++) { const c = night && (i * 7 + (i >> 3)) % 19 === 0 ? c3 : ((i >> 1) + Math.floor(i / (segU * 2))) % 2 ? c1 : c2; for (let k = 0; k < 3; k++) { col[i * 9 + k * 3] = c.r; col[i * 9 + k * 3 + 1] = c.g; col[i * 9 + k * 3 + 2] = c.b; } }
-  sph.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const paneMat = D(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
-  const panes = new THREE.Mesh(sph, paneMat);
-  panes.renderOrder = 5;
-  if (oldBg) group.add(panes);
-  // frame lines: the meridians and rings of the panes
-  const lp: number[] = [];
-  const P = (th: number, el: number): [number, number, number] => [R * 1.002 * Math.sin(th) * Math.cos(el), R * 1.002 * Math.sin(el), R * 1.002 * Math.cos(th) * Math.cos(el)];
-  for (let j = 0; j < segU; j++) for (let k = 0; k < segV; k++) {
-    const th = (j / segU) * Math.PI * 2, el0 = (k / segV) * (Math.PI / 2), el1 = ((k + 1) / segV) * (Math.PI / 2);
-    lp.push(...P(th, el0), ...P(th, el1));
-    if (k > 0) lp.push(...P(th, el0), ...P(th + (Math.PI * 2) / segU, el0));
-  }
-  const lg = new THREE.BufferGeometry();
-  lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
-  const lineMat = D(new THREE.LineBasicMaterial({ color: PAL.white, transparent: true, opacity: 0, depthWrite: false }));
-  const paneA = night ? 0.46 : 0.3, lineA = night ? 0.5 : 0.9, bandK = night ? 0.45 : 1;
-  const lines = new THREE.LineSegments(lg, lineMat);
-  lines.renderOrder = 6;
-  if (oldBg) group.add(lines);
+  const bandK = 0.45; // the cone's bands over the night dome
 
   // framed pictures hung diagonally above, on the inside of the glass, facing the eye
   // slot = [azimuth offset, elevation] as seen from the lying viewer's eye (45 deg up is straight ahead); the picture hangs where that ray meets the glass
@@ -184,14 +147,12 @@ export function createGlassDome(o: { /** the layered sky backdrop (a big 3D plan
     group.visible = prog > 0.002;
     const e = prog * prog;
     group.scale.set(0.9 + 0.1 * prog, 0.04 + 0.96 * prog, 0.9 + 0.1 * prog);
-    paneMat.opacity = paneA * prog;
-    lineMat.opacity = lineA * prog;
     bg?.setProgress(prog);
     o.browser?.setProgress(prog);
     frameMat.opacity = 0.95 * e;
     picMats.forEach((m) => { m.opacity = 0.93 * e; });
     bandMats.forEach((m, i) => { m.opacity = (0.42 + i * 0.05) * e * bandK; });
-    dabMat.opacity = (!themed && (oldBg || mode === 'glass') ? 0.95 : 0) * e; // the new inside has no star-like dabs: it must not look like the outside sky
+    dabMat.opacity = 0; // the seated inside has no star-like dabs: it must not look like the outside sky
   };
   setProgress(0);
   const tick = (t: number) => {
@@ -211,12 +172,12 @@ export function createGlassDome(o: { /** the layered sky backdrop (a big 3D plan
     sgeo.attributes.position.needsUpdate = true;
   };
   const dispose = () => {
-    [sph, lg, fg, picGeo, bandGeo, sgeo].forEach((g) => g.dispose());
-    [paneMat, lineMat, frameMat, dabMat, ...picMats, ...bandMats].forEach((m) => m.dispose());
+    [fg, picGeo, bandGeo, sgeo].forEach((g) => g.dispose());
+    [frameMat, dabMat, ...picMats, ...bandMats].forEach((m) => m.dispose());
     [dab, ...bandTex, ...loaded].forEach((t) => t.dispose());
     o.browser?.dispose();
     bg?.dispose();
   };
-  const stats = { pictures: picMeshes.length, tris: (oldBg ? nTri : bg!.stats.tris) + picMeshes.length * 2 + bands.length * 28 + (o.browser ? 64 : 0) };
-  return { group, load, setProgress, tick, dispose, stats, setFolder: (n, seed) => bg?.setFolder(n, seed), setPlanet: (id) => bg?.setPlanet?.(id), setView: (w, h, pr) => (skyBg ? skyBg.setView(w, h, pr) : bg?.setView?.(w, h)), sky: skyBg };
+  const stats = { pictures: picMeshes.length, tris: (bg?.stats.tris ?? 0) + picMeshes.length * 2 + bands.length * 28 + (o.browser ? 64 : 0) };
+  return { group, load, setProgress, tick, dispose, stats, setFolder: (n, seed) => bg?.setFolder(n, seed), setPlanet: (id) => bg?.setPlanet?.(id), setView: (w, h, pr) => skyBg?.setView(w, h, pr), sky: skyBg };
 }

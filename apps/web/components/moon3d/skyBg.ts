@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import type { DomeBg } from './domeBg';
 import { PLANET_SLOTS } from '@/lib/bluena/planetView';
 import { SKY, skyDown, skyGo, skyInit, skyMove, skyStep, skyTapSide, skyUp, skyVisible, type SkyState } from '@/lib/bluena/skySlide';
 import type { Painter, SkyKind } from './skyTex';
@@ -13,7 +12,9 @@ import { SKY_DIST, SKY_FOV, skyEntrance, skyLayout, skyZoneHit } from '@/lib/blu
  * Owner exception: glow is allowed in this scene only (the atmosphere rim and the planet halo are soft and additive); everything else stays flat.
  * Cost: bg 1 draw (2 tris), stars 1 (Points, ~260), halo 1-2 (2 tris), sphere 1-2 (~3.7k tris each), cloud 1 (3.7k) => 6-9 draws, < 15k tris, 3 textures (1024 x 512, 1536 x 768 on tablets; the limit is 2K).
  */
-export type SkyBg = DomeBg & {
+export type SkyBg = {
+  group: THREE.Group; setProgress: (p: number) => void; tick: (t: number) => void; setFolder: (n: number, seed: string) => void; dispose: () => void; stats: { tris: number; draws: number };
+
   setPlanet: (id: string) => void; setView: (w: number, h: number, pr?: number) => void;
   /** canvas-local pointer; returns true when the sky area owns this press (so the thumbnail browser must not get it) */
   pointer: (type: 'down' | 'move' | 'up', x: number, y: number, t: number) => boolean;

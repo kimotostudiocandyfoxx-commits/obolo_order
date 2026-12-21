@@ -24,7 +24,6 @@ export const TYPES: Record<TypeDir, TypeSet> = {
   3: { id: 3, name: 'Atelier', title: "'Playfair Display SC','Playfair Display','Times New Roman',serif", body: "'Playfair Display','Times New Roman',serif", ja: "'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif", titleWeight: 400, jaWeight: 300, tracking: 0.3,
     href: 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Playfair+Display+SC:wght@400&family=Noto+Serif+JP:wght@300;400&display=swap' },
 };
-export const typeFrom = (q: string | null | undefined): TypeDir => (q === '2' ? 2 : q === '3' ? 3 : 1);
 
 /** the English names of the two fixed rows (tiny tracked caps) with their Japanese names under them; user rows show only their own title */
 export const ROW_NAMES: Record<string, { en: string; ja: string }> = { made: { en: 'MADE', ja: '作ったもの' }, collected: { en: 'COLLECTED', ja: 'あつめたもの' } };

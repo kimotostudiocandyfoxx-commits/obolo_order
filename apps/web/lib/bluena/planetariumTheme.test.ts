@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { PL, ROW_NAMES, TEXT_PAIRS, TYPES, contrast, rowName, typeFrom } from './planetariumTheme';
+import { PL, ROW_NAMES, TEXT_PAIRS, TYPES, contrast, rowName } from './planetariumTheme';
 
 describe('planetarium tokens', () => {
   it('every text colour reads at >= 4.5:1 on the backdrops it sits on', () => { for (const [fg, bg] of TEXT_PAIRS) expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5); });
   it('contrast maths: black on white is 21, the same colour is 1', () => { expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 0); expect(contrast('#336699', '#336699')).toBe(1); });
   it('three typographic directions, default 1; each has a serif title, a body, a Japanese mincho and a font link', () => {
-    expect([typeFrom('1'), typeFrom('2'), typeFrom('3'), typeFrom(null), typeFrom('x')]).toEqual([1, 2, 3, 1, 1]);
     for (const t of Object.values(TYPES)) { expect(t.href).toContain('fonts.googleapis.com'); expect(t.ja).toMatch(/Mincho|Serif/); expect(t.title).toMatch(/serif/); expect(t.tracking).toBeGreaterThan(0.25); }
     expect(TYPES[1].title).toContain('Cinzel'); expect(TYPES[2].body).toContain('Jost'); expect(TYPES[3].title).toContain('Playfair');
   });
