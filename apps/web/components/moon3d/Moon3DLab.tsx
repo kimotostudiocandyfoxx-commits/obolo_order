@@ -53,6 +53,9 @@ import { mergeEntries, mockSummonSource, padVariantFrom, pickerFrom, summonOn, F
 const loadChatMod = () => import('@/components/moonchat/MoonChatView');
 /** the lab's own-user stickers (the 3 default motion stickers + samples): the own-line preview plays them */
 const MY_PACK = labPack('e01');
+const loadBatiTalk = () => import('@/app/lab/bati-talk/BatiTalk');
+/** the Bati chat, layout 5 (owner 12/21): the same component as /lab/bati-talk, mounted over the 3D scene */
+const BatiTalkLazy = lazy(() => loadBatiTalk().then((m) => ({ default: m.default })));
 const MoonChatLazy = lazy(() => loadChatMod().then((m) => ({ default: m.MoonChatView })));
 let chatWorld: Promise<ChatWorld> | null = null;
 const preloadChat = (userId?: string) => {
@@ -89,6 +92,10 @@ export function Moon3DLab() {
   const [bubble, setBubble] = useState<string | null>(null);
   const [overlay, setOverlay] = useState<ChatOverlay | null>(null);
   const overlayRef = useRef<ChatOverlay | null>(null);
+  /** the Bati chat over the scene (the camera has come in close to Bati): where the 3D Bati is on screen, and whether it is leaving */
+  const [batiOv, setBatiOv] = useState<{ align: { cx: number; top: number; bottom: number }; leaving: boolean } | null>(null);
+  const batiOvRef = useRef<typeof batiOv>(null);
+  const newBatiChat = params.get('batichat') !== 'old';
   const timers = useRef<number[]>([]);
   const tapRef = useRef<TapState>(tapIdle);
   const phaseRef = useRef<Phase>('plaza');
@@ -157,6 +164,10 @@ export function Moon3DLab() {
         // a friend: the camera goes to the player's first-person view and the flat chat takes over (onPhase 'chat' mounts it); only from the plaza (the world refuses otherwise)
         void preloadChat(e.who.id);
         if (!w?.startChat(e.who.id)) { const s = closeChat(tapRef.current); tapRef.current = s; setTapState(s); }
+      } else if (newBatiChat) {
+        // Bati: the camera comes in close, like a friend (the 3D scene stays; the layout-5 chat takes over on arrival)
+        void loadBatiTalk();
+        if (!w?.startBatiChat()) { const s = closeChat(tapRef.current); tapRef.current = s; setTapState(s); }
       } else {
         w?.faceCamera(e.who);
         void api.openBati().then(setThread);
@@ -168,7 +179,7 @@ export function Moon3DLab() {
     else if (e.type === 'openPlanet') { w?.clearPreview(); setJumpId(e.id); }
     else if (e.type === 'sit') w?.sit(0);
     else if (e.type === 'stand') w?.stand();
-  }, [api, loadPad]);
+  }, [api, loadPad, newBatiChat]);
   /** the flat chat over the 3D scene: mounted when the friend has arrived in front of the camera, starting exactly on the 3D friend */
   const mountChat = useCallback(async () => {
     const w = wref.current, id = tapRef.current.chat?.kind === 'friend' ? tapRef.current.chat.id : null;
@@ -187,6 +198,17 @@ export function Moon3DLab() {
     cutDone.current = false;
     timers.current.push(window.setTimeout(() => startCut(), 1500));
   }, [light]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mountBatiChat = useCallback(async () => {
+    const w = wref.current;
+    if (!w || batiOvRef.current) return;
+    await loadBatiTalk();
+    if (phaseRef.current !== 'chat' || batiOvRef.current) return;
+    const r = w.chatRect();
+    // the flat Bati is drawn exactly over the 3D one (head top, boots, centre): a one-frame swap, then the 3D Bati is hidden
+    const ov = { align: { cx: r.cx, top: r.top, bottom: r.bottom }, leaving: false };
+    batiOvRef.current = ov; setBatiOv(ov);
+    timers.current.push(window.setTimeout(() => wref.current?.setChatFriendVisible(false), 120));
+  }, []);
   const cutDone = useRef(false);
   const startCut = useCallback(() => {
     if (cutDone.current || !overlayRef.current) return;
@@ -200,13 +222,16 @@ export function Moon3DLab() {
     if (!w || (phaseRef.current !== 'chat' && phaseRef.current !== 'approachingChat')) return;
     timers.current.forEach((t) => clearTimeout(t)); timers.current = [];
     w.leaveChat(); // shows the 3D friend again
+    const bo = batiOvRef.current;
+    if (bo) { batiOvRef.current = { ...bo, leaving: true }; setBatiOv(batiOvRef.current); timers.current.push(window.setTimeout(() => { batiOvRef.current = null; setBatiOv(null); }, light ? 120 : CHAT.fadeOutMs)); }
     const ov = overlayRef.current;
     if (ov) { overlayRef.current = { ...ov, leaving: true, phase: 'idle' }; setOverlay(overlayRef.current); timers.current.push(window.setTimeout(() => { overlayRef.current = null; setOverlay(null); }, light ? 120 : CHAT.fadeOutMs)); }
   }, [light]);
   const onPhaseRef = useRef<(p: Phase) => void>(() => {});
   onPhaseRef.current = (p) => {
-    if (p === 'chat') void mountChat();
-    if (p === 'plaza' && tapRef.current.chat?.kind === 'friend') {
+    if (p === 'chat') { if (tapRef.current.chat?.kind === 'bati' && newBatiChat) void mountBatiChat(); else void mountChat(); }
+    if (p === 'plaza' && (tapRef.current.chat?.kind === 'friend' || (tapRef.current.chat?.kind === 'bati' && newBatiChat))) {
+      batiOvRef.current = null; setBatiOv(null);
       timers.current.forEach((t) => clearTimeout(t)); timers.current = [];
       overlayRef.current = null; setOverlay(null);
       const s = closeChat(tapRef.current); tapRef.current = s; setTapState(s);
@@ -372,6 +397,11 @@ export function Moon3DLab() {
           <Suspense fallback={null}>
             <MoonChatLazy world={overlay.world} friendId={overlay.fig} name={overlay.name} phase={overlay.phase} align={overlay.align} onClose={leaveChat} onReady={startCut} chrome={false} myPack={MY_PACK} myFigureId="e01" revealStyle={parseRevealStyle(params.get('reveal')) ?? undefined} revealSpeed={parseSpeed(params.get('speed')) ?? undefined} />
           </Suspense>
+        </div>
+      )}
+      {batiOv && (
+        <div data-bati-chat-host data-leaving={batiOv.leaving ? '1' : '0'} style={{ position: 'absolute', inset: 0, zIndex: 30, opacity: batiOv.leaving ? 0 : 1, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease` }}>
+          <Suspense fallback={null}><BatiTalkLazy overlay={{ onBack: leaveChat, align: batiOv.align, leaving: batiOv.leaving }} /></Suspense>
         </div>
       )}
       <DomeBrowseOverlay ui={phase === 'seated' ? bui : null} api={wref.current?.browser ?? null} rename={renaming} onRenameDone={() => setRenaming(null)} opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />

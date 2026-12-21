@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAM_CLEAR, PATH_HIDE, circlesOfSolids, detourOffset, heroInFrame, hideSchedule, pathAt, pathDistance, pickChatCamera, type Circle, type Frame } from './chatCam';
+import { CAM_CLEAR, CHAT_SHARE, PATH_HIDE, chatDistFor, circlesOfSolids, detourOffset, heroInFrame, hideSchedule, pathAt, pathDistance, pickChatCamera, type Circle, type Frame } from './chatCam';
 
 const bound = { centre: { x: 0, z: 0 }, r: 14 };
 const sofa: Circle[] = [{ x: 0, z: 0, r: 3.2 }];
@@ -121,3 +121,30 @@ describe('hiding figures near the camera (owner 12/21: hero in front of the lens
   });
 });
 
+
+describe('the chat distance scales with the target (Bati, owner 12/21)', () => {
+  it('a small target gets a close camera, a friend about the old distance, never under the safe minimum', () => {
+    const friendH = 1.21, batiH = 0.32, fov = 46;
+    const df = chatDistFor(friendH, fov), db = chatDistFor(batiH, fov);
+    expect(df).toBeGreaterThan(2.7); expect(df).toBeLessThan(3.6); // the friend's 2.6 hero heights = 3.15
+    expect(db).toBeLessThan(df / 2.5); expect(db).toBeGreaterThanOrEqual(0.6);
+    expect(chatDistFor(0.05, fov)).toBe(0.6); // min safe
+    expect(chatDistFor(50, fov)).toBe(8); // max
+  });
+  it('on a tall phone a wide figure is limited by the width (it stays inside the picture), on a wide screen the height rule applies', () => {
+    const phone = chatDistFor(0.32, 46, { aspect: 390 / 844 }), ipad = chatDistFor(0.32, 46, { aspect: 1.44 });
+    expect(phone).toBeGreaterThan(ipad * 1.8);
+    const halfW = phone * Math.tan((23 * Math.PI) / 180) * (390 / 844); // half the picture width at the target, units
+    expect((0.32 * 1.3) / 2 / halfW).toBeLessThanOrEqual(0.62 + 1e-9);
+  });
+  it('the target fills the same share of the picture whatever its size (above the minimum)', () => {
+    for (const h of [0.5, 0.8, 1.2, 2]) { const d = chatDistFor(h, 46, { minSafe: 0.1 }); expect(h / (2 * d * Math.tan((23 * Math.PI) / 180))).toBeCloseTo(CHAT_SHARE, 6); }
+  });
+  it('a pick at that distance is clear and keeps the hero out of the picture or behind the target', () => {
+    const bati = { x: 8, z: 8 }, hero = { x: 9, z: 8.8 }, d = chatDistFor(0.32, 46);
+    const p = pickChatCamera({ friend: bati, hero, dist: d, circles: sofa, bound, heroR: 0.7, frame });
+    expect(p.clear).toBe(true); expect(p.dist).toBeLessThanOrEqual(d + 1e-9);
+    const hf = heroInFrame(p.cam, bati, hero, frame, 0.3);
+    expect(hf.inFrame && !hf.behind).toBe(false);
+  });
+});

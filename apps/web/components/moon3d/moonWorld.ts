@@ -10,7 +10,7 @@ import { appearScale } from '@/components/meadow/plazaFx';
 import { SOFA_YAW, type SofaVariant } from '@/lib/moon3d/sofaGlb';
 import { domeWanted, ease, initial, othersHidden, reduce, type MoonEvent, type MoonState, type Phase } from '@/lib/moon3d/stateMachine';
 import { CHAT, chatViewShift, stepProgress } from '@/lib/moon3d/chatFlow';
-import { HIDE_S, circlesOfSolids, detourOffset, hideSchedule, pickChatCamera, type HideFig } from '@/lib/moon3d/chatCam';
+import { HIDE_S, chatDistFor, circlesOfSolids, detourOffset, hideSchedule, pickChatCamera, type HideFig } from '@/lib/moon3d/chatCam';
 import type { Target } from '@/lib/moon3d/tapLogic';
 import { planPath, stepToward, type P2 } from '@/lib/moon3d/walk';
 import { DOME, WALK_R } from '@/lib/moon3d/params';
@@ -379,6 +379,29 @@ export function createMoonWorld(o: WorldOpts) {
     dispatch({ type: 'chatStart', id: userId });
     return true;
   }
+  /** Bati's own height now (avatar heights): its model height times its scale */
+  const batiHeight = () => BATI_H * batiInner.scale.y;
+  /**
+   * Tap on Bati (owner 12/21): the conversation starts like a friend's. The CAMERA goes in close to Bati (a distance proportional to its size, chatCam.ts chatDistFor), Bati and the hero are never
+   * moved (Bati only turns in place toward the camera and stops following), the open side is picked as for friends, the hero and anything near the camera's way scale away.
+   */
+  function startBatiChat(): boolean {
+    if (ms.phase !== 'plaza') return false;
+    st.dash = null; st.preview = null; st.vx = st.vz = 0; setInp(false); dn = null;
+    chatId = 'bati'; friendShown = true; B.face = true;
+    const bh = batiHeight(), by = bati.position.y - bendY(B.x, B.z);
+    chatTarget.x = B.x; chatTarget.z = B.z;
+    const others = [...fobjs.values()].filter((q) => !q.leaving && q.k > 0.1).map((q) => ({ x: q.dx, z: q.dz, r: 0.8 }));
+    const pk = pickChatCamera({ friend: { x: B.x, z: B.z }, hero: { x: P.x, z: P.z }, dist: chatDistFor(bh, CHAT.fov, { aspect: cam.aspect }), circles: [...chatCircles, ...others], heroR: 0.7, bound: { centre: { x: 0, z: 0 }, r: Math.max(WALK_R + 2, Math.hypot(B.x, B.z) + 0.6) }, friendYaw: B.yaw, frame: { fovV: CHAT.fov, aspect: cam.aspect } });
+    chatCamXZ.x = pk.cam.x; chatCamXZ.z = pk.cam.z; chatYaw = pk.yaw; chatEye = by + bh * 0.5;
+    const d0 = detourOffset({ x: cam.position.x, z: cam.position.z }, chatCamXZ, [...chatCircles, ...others, { x: P.x, z: P.z, r: 0.5 }]);
+    chatDetour.x = d0.x; chatDetour.z = d0.z;
+    const figs: HideFig[] = [{ id: 'hero', x: P.x, z: P.z, r: 0.45 }, ...[...fobjs.values()].filter((q) => !q.leaving && q.k > 0.05).map((q) => ({ id: 'f:' + q.userId, x: q.dx, z: q.dz, r: 0.5 }))];
+    hideAt.clear();
+    for (const [id, k] of Object.entries(hideSchedule({ from: { x: cam.position.x, z: cam.position.z }, to: chatCamXZ, detour: chatDetour, target: chatTarget, frame: { fovV: CHAT.fov, aspect: cam.aspect }, figs }))) hideAt.set(id, k);
+    dispatch({ type: 'chatStart', id: 'bati' });
+    return true;
+  }
   /** the flat chat is leaving: the 3D friend comes back, the camera goes back, the others rise */
   function leaveChat() {
     if (ms.phase !== 'chat' && ms.phase !== 'approachingChat') return;
@@ -702,7 +725,7 @@ export function createMoonWorld(o: WorldOpts) {
       const dirC = othersHidden(ms) ? 1 : ms.phase === 'leavingChat' ? -1 : 0;
       if (dirC) chatK = stepProgress(chatK, dirC, dt, moveMs());
       if (ms.phase === 'approachingChat' && chatK >= 1) dispatch({ type: 'chatArrived' });
-      else if (ms.phase === 'leavingChat' && chatK <= 0) { chatId = null; dispatch({ type: 'chatDone' }); if (pad?.phase() === 'chat') pad.leftChat(); }
+      else if (ms.phase === 'leavingChat' && chatK <= 0) { if (chatId === 'bati') B.face = false; chatId = null; dispatch({ type: 'chatDone' }); if (pad?.phase() === 'chat') pad.leftChat(); }
     }
     // lying amount
     const lieTarget = (ms.phase === 'seatedLoading' && sitStage === 'lie') || ms.phase === 'seated' ? 1 : 0;
@@ -768,7 +791,7 @@ export function createMoonWorld(o: WorldOpts) {
       // lying on the sofa: the Moon Bati flies to the front of the sofa and presents the Bluena (held up, bigger, at about the projector line)
       const tx = lying ? (batiPresent ? sofa.tableTop.x : 1.5) : P.x + (Math.cos(P.yaw) * 1.05 - Math.sin(P.yaw) * 1.0) * HK * BOFF;
       const tz = lying ? (batiPresent ? sofa.tableTop.z + 0.9 : 1.6) : P.z + (-Math.sin(P.yaw) * 1.05 - Math.cos(P.yaw) * 1.0) * HK * BOFF;
-      const k = 1 - Math.exp(-3.2 * dt);
+      const k = chatId === 'bati' ? 0 : 1 - Math.exp(-3.2 * dt); // Bati stays where it is while it is chatted with
       const px = B.x, pz = B.z;
       B.x += (tx - B.x) * k; B.z += (tz - B.z) * k;
       const mvx = B.x - px, mvz = B.z - pz;
@@ -786,7 +809,13 @@ export function createMoonWorld(o: WorldOpts) {
       batiTick(dt);
       const hb = smooth(0, 1, hideK.get('bati') ?? 0);
       bati.scale.setScalar(Math.max(0.001, 1 - hb)); bati.visible = hb < 0.999;
-      if (hb < 0.999) shadow(B.x, B.z, 0.55 * BATI_SIZE * (1 - hb));
+      if (chatId === 'bati') {
+        // the 3D Bati on screen (head top, boots, centre): the flat Bati starts exactly there
+        const bh = batiHeight(), by = bati.position.y - bendY(B.x, B.z), top = screenB(B.x, by + bh, B.z), foot = screenB(B.x, by, B.z);
+        chatRectV.cx = top.x; chatRectV.top = top.y; chatRectV.bottom = foot.y; chatRectV.vis = top.z < 1; chatEye = by + bh * 0.5;
+        if (!friendShown) bati.visible = false;
+      }
+      if (bati.visible) shadow(B.x, B.z, 0.55 * BATI_SIZE * (1 - hb));
       if (bluObj) {
         // the new Bluena follows Bati (behind / beside, smooth lag; her TRAVEL direction, not where she faces, so it does not swing round when she turns to the camera); while the hero lies on the sofa it hovers at the table, the projector's source
         if (mvx * mvx + mvz * mvz > 1e-6) travelYaw = Math.atan2(mvx, mvz);
@@ -912,7 +941,7 @@ export function createMoonWorld(o: WorldOpts) {
     debugCam: (pos: number[] | null, look?: number[]) => { dbg = pos ? { pos: new THREE.Vector3(...pos), look: new THREE.Vector3(...(look ?? [0, 1, 0])) } : null; },
     setFriends,
     sit, stand,
-    startChat, leaveChat,
+    startChat, startBatiChat, leaveChat,
     /** the 3D chat friend on screen: head top / boots y, centre x (px), and whether it is in front of the camera */
     chatRect: () => chatRectV,
     /** the flat chat has taken over (hide the 3D friend) or is leaving (show it again) */

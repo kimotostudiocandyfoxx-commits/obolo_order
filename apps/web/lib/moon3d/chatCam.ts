@@ -156,3 +156,19 @@ export function hideSchedule(o: { from: V2; to: V2; detour: V2; target: V2; fram
   }
   return out;
 }
+
+/**
+ * HOW CLOSE the chat camera comes to a target of height `h` (avatar heights): so the target fills `share` of the picture's height at the chat fov, like a friend does
+ * (a friend 1.21 tall at CHAT.dist 2.6 hero heights fills about 0.45). A tiny target (Bati at 0.33) therefore gets a much closer camera, never under `minSafe`
+ * (the camera must not touch the figure or its wings) and never farther than `maxDist`.
+ */
+export const CHAT_SHARE = 0.45;
+export function chatDistFor(h: number, fovDeg: number, o: { share?: number; minSafe?: number; maxDist?: number; /** the picture's width / height: on a tall phone a wide figure is limited by the width */ aspect?: number; /** the figure's width over its height (Bati with its wings: 1.3) */ widthPerH?: number; /** the widest share of the picture's width it may take */ widthShare?: number } = {}): number {
+  const share = o.share ?? CHAT_SHARE, minSafe = o.minSafe ?? 0.6, maxDist = o.maxDist ?? 8;
+  let d = h / (2 * share * Math.tan((fovDeg * DEG) / 2));
+  if (o.aspect) {
+    const tanH = Math.tan((fovDeg * DEG) / 2) * o.aspect; // half of the horizontal view
+    d = Math.max(d, (h * (o.widthPerH ?? 1.3)) / (2 * (o.widthShare ?? 0.62) * tanH));
+  }
+  return Math.min(maxDist, Math.max(minSafe, d));
+}

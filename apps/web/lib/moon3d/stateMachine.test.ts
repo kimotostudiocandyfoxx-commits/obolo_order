@@ -52,3 +52,15 @@ describe('plaza state machine', () => {
     expect(reduce(a, { type: 'chatDone' })).toBe(a);
   });
 });
+
+describe('chat with Bati (id "bati") runs through the same states as a friend chat', () => {
+  it('plaza -> approachingChat -> chat -> leavingChat -> plaza, only from the plaza', () => {
+    let s = initial();
+    s = reduce(s, { type: 'chatStart', id: 'bati' }); expect(s).toMatchObject({ phase: 'approachingChat', chat: 'bati' });
+    expect(reduce(s, { type: 'sit' })).toBe(s);
+    s = reduce(s, { type: 'chatArrived' }); expect(s.phase).toBe('chat');
+    s = reduce(s, { type: 'chatLeave' }); expect(s.phase).toBe('leavingChat');
+    s = reduce(s, { type: 'chatDone' }); expect(s).toMatchObject({ phase: 'plaza', chat: null });
+    expect(reduce({ ...initial(), phase: 'seated' }, { type: 'chatStart', id: 'bati' }).phase).toBe('seated');
+  });
+});
