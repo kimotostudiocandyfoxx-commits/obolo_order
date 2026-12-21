@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { mockCollection, collageOf, createFolder, renameFolder, deleteFolder, pushUndo, undoLeft, UNDO_MS, usageOf, planDeleteVersion, planKeepOnly, planDeleteBundle, GB, bottomUp, PLANET_ROW, type BrowseFolder, type BrowseItem, type CollectionSource, type Undo } from '@/lib/moon3d/collectionModel';
+import { mockCollection, collageOf, createFolder, renameFolder, deleteFolder, pushUndo, undoLeft, UNDO_MS, usageOf, planDeleteVersion, planKeepOnly, planDeleteBundle, GB, bottomUp, COLLECTED_ROW, type BrowseFolder, type BrowseItem, type CollectionSource, type Undo } from '@/lib/moon3d/collectionModel';
 import type { CardItem } from '@/lib/moonchat/workCard';
 import {
   BADGE, MARKS, REF_R, LETTER_FONT, NOTE, VTAG, starPath, CLOUD_MARK, PEBBLE, TAG, tagOutline, smoothPath, SHELF_COLORS as C, SHELF_FONT, labelText, placeholderOf, planetBase, ringSeed, ringStrokes, sheetFraction, thumbSize, SHEET,
@@ -37,6 +37,14 @@ function PlanetDot({ planet, size = 24 }: { planet: string; size?: number }) {
       <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden style={{ flex: 'none' }} data-kind-icon="bati">
         <path d={CLOUD_MARK.cloud} fill={CLOUD_MARK.cloudFill} stroke={CLOUD_MARK.ink} strokeWidth="2.4" strokeLinejoin="round" /><path d={CLOUD_MARK.swish} stroke={CLOUD_MARK.swishCol} strokeWidth="2" strokeLinecap="round" fill="none" />
         <circle cx={CLOUD_MARK.orb.cx} cy={CLOUD_MARK.orb.cy} r={CLOUD_MARK.orb.r} fill={CLOUD_MARK.orbFill} stroke={CLOUD_MARK.ink} strokeWidth="2.4" />
+      </svg>
+    );
+  }
+  if (planet === 'planets') {
+    // the 'collected' row: a small stack of round planet discs
+    return (
+      <svg width={size} height={size} viewBox="-12 -12 24 24" aria-hidden style={{ flex: 'none' }} data-kind-icon="planets">
+        {[[-4.5, 3.5, 6.2, 'mercury'], [4.6, 3, 5.6, 'mars'], [0, -3.2, 7.4, 'jupiter']].map(([x, y, rr, p], i) => <g key={i}><circle cx={x as number} cy={y as number} r={rr as number} fill={planetBase(p as string)} stroke={C.iconLine} strokeWidth="1.5" />{p === 'jupiter' && <path d={`M${(x as number) - 6} ${(y as number) - 1}H${(x as number) + 6}M${(x as number) - 5} ${(y as number) + 2.5}H${(x as number) + 5}`} stroke="rgba(176,112,72,.6)" strokeWidth="1.4" />}</g>)}
       </svg>
     );
   }
@@ -117,7 +125,6 @@ export const ShelfThumb = memo(function ShelfThumb({ item, size, selected, editi
           const mk = marksOf(item);
           return (<>
             {mk.planet && !selected && <g transform={`translate(${Math.cos(MARKS.planetAngle) * (REF_R + 1)} ${Math.sin(MARKS.planetAngle) * (REF_R + 1)})`} data-planet-mark={mk.planet}><circle r={MARKS.r} fill={planetBase(mk.planet)} stroke={TAG.outline} strokeWidth="2.2" /><path d={`M${-MARKS.r} 0Q0 ${MARKS.r * 0.5} ${MARKS.r} 0`} stroke="rgba(110,80,60,.35)" strokeWidth="2" fill="none" /></g>}
-            {mk.mine && <g transform={`translate(${Math.cos(MARKS.mineAngle) * (REF_R + 1)} ${Math.sin(MARKS.mineAngle) * (REF_R + 1)})`} data-mine-mark><circle r={MARKS.r} fill={C.cream} stroke={TAG.outline} strokeWidth="2.2" /><path d={starPath(MARKS.r * 1.05)} fill={MARKS.star} stroke={TAG.outline} strokeWidth="1.2" strokeLinejoin="round" /></g>}
           </>);
         })()}
         {item.vmark !== undefined && (
@@ -319,7 +326,7 @@ export function BluenaShelf({ mode, source, onSourceChange, onSend, onClose, ope
                   {edit && r.kind === 'user' && !r.items.length && !openB && <button data-delete-folder onClick={() => doEdit0(() => deleteFolder(lib, r.id), lib, commitLib, setToast)} style={pill({ minHeight: 30, fontSize: 12, padding: '0 10px' })}>このフォルダをけす</button>}
                   <span data-count style={{ fontSize: 12, fontFamily: LETTER_FONT, opacity: 0.7, marginLeft: 'auto', padding: '1px 9px', borderRadius: 10, border: `1.5px dashed ${CREAM}66` }}>{r.items.length}</span>
                 </div>
-                {r.id === PLANET_ROW && (() => { const all = planetChips(baseRowsAll(lib, openB)); return all.length > 1 ? (
+                {r.id === COLLECTED_ROW && (() => { const all = planetChips(baseRowsAll(lib, openB)); return all.length > 1 ? (
                   <div data-planet-chips style={{ display: 'flex', gap: 6, padding: '6px 16px 0', alignItems: 'center' }}>
                     {all.map((p) => <button key={p} data-chip={p} aria-pressed={chip === p} aria-label={p} onClick={() => setChip((c) => toggleChip(c, p))} style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: chip === p ? `${CREAM}38` : 'transparent', padding: 0, display: 'grid', placeItems: 'center', cursor: 'pointer', outline: chip === p ? `2px solid ${GOLD}` : 'none' }}><PlanetDot planet={p} size={26} /></button>)}
                     <span style={{ fontSize: 11, opacity: 0.6 }}>タップで しぼる</span>
@@ -468,4 +475,4 @@ function doEdit0(f: () => { lib: CollectionSource; ok: boolean; reason?: string 
 }
 
 /** the planets of the fixed planet row before any chip filter (so the chips stay while one is on) */
-const baseRowsAll = (lib: CollectionSource, open: ShelfOpen) => shelfRows(lib, open).find((r) => r.id === PLANET_ROW) ?? { id: '', kind: 'smart' as const, title: '', planet: '', items: [] };
+const baseRowsAll = (lib: CollectionSource, open: ShelfOpen) => shelfRows(lib, open).find((r) => r.id === COLLECTED_ROW) ?? { id: '', kind: 'smart' as const, title: '', planet: '', items: [] };

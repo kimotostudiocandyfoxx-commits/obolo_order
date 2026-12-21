@@ -255,11 +255,6 @@ export function createDomeBrowser(o: {
       // the tiny marks (shared with the compact sheet): where it came from (a planet disc on top) and whether it is yours (a gold star at the bottom)
       const mr = MARKS.r, off = r + 1;
       if (item.planet) { const px = cx + Math.cos(MARKS.planetAngle) * off, py = cy + Math.sin(MARKS.planetAngle) * off; A.save(); A.lineWidth = 2; planetIcon(A, item.planet, px, py, mr); A.restore(); }
-      if (item.mine) {
-        const px = cx + Math.cos(MARKS.mineAngle) * off, py = cy + Math.sin(MARKS.mineAngle) * off;
-        A.fillStyle = SHELF_COLORS.cream; A.strokeStyle = TAG.outline; A.lineWidth = 2.2; A.beginPath(); A.arc(px, py, mr, 0, TAU); A.fill(); A.stroke();
-        A.save(); A.translate(px, py); A.fillStyle = MARKS.star; A.strokeStyle = TAG.outline; A.lineWidth = 1.2; A.lineJoin = 'round'; const sp = new Path2D(starPath(mr * 1.05)); A.fill(sp); A.stroke(sp); A.restore();
-      }
     }
     if (item.id === freshId && performance.now() < freshUntil) {
       // a brush swirl round the new bundle
@@ -308,6 +303,11 @@ export function createDomeBrowser(o: {
       const cl = new Path2D(CLOUD_MARK.cloud); g.fillStyle = CLOUD_MARK.cloudFill; g.fill(cl); g.strokeStyle = CLOUD_MARK.ink; g.lineWidth = 2.4; g.stroke(cl);
       g.strokeStyle = CLOUD_MARK.swishCol; g.lineWidth = 2; g.stroke(new Path2D(CLOUD_MARK.swish));
       g.beginPath(); g.arc(CLOUD_MARK.orb.cx, CLOUD_MARK.orb.cy, CLOUD_MARK.orb.r, 0, TAU); g.fillStyle = CLOUD_MARK.orbFill; g.fill(); g.strokeStyle = CLOUD_MARK.ink; g.lineWidth = 2.4; g.stroke();
+      g.restore(); return;
+    }
+    if (planet === 'planets') {
+      const k = r / 12; g.save(); g.translate(x, y); g.scale(k, k);
+      for (const [dx, dy, rr, pl] of [[-4.5, 3.5, 6.2, 'mercury'], [4.6, 3, 5.6, 'mars'], [0, -3.2, 7.4, 'jupiter']] as const) { g.beginPath(); g.arc(dx, dy, rr, 0, TAU); g.fillStyle = PLANET_BASE[pl]; g.fill(); g.strokeStyle = '#7a5e44'; g.lineWidth = 1.6; g.stroke(); }
       g.restore(); return;
     }
     if (planet === 'folder') {
@@ -743,7 +743,7 @@ export function createDomeBrowser(o: {
   };
   layout();
   // the hand-lettered label face is a web font: paint the tags again once it is ready
-  if (typeof document !== 'undefined' && document.fonts?.load) void document.fonts.load(`700 40px ${LETTER_FONT}`, 'バティとつくった').then(() => { labSlotF.fill(-1); dirty = true; }).catch(() => undefined);
+  if (typeof document !== 'undefined' && document.fonts?.load) void document.fonts.load(`700 40px ${LETTER_FONT}`, 'つくったもの').then(() => { labSlotF.fill(-1); dirty = true; }).catch(() => undefined);
   return {
     group, load, setProgress, tick, dispose, setView, down, move, up, key, focused, setEdit,
     setOpen: (b) => { open = b; if (b) { drag = null; window.clearTimeout(lpTimer); } },

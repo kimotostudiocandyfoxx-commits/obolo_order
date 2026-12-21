@@ -94,7 +94,7 @@ export const CLOUD_MARK = {
 /** the painted pebble (viewBox -12 -12 24 24): the kind icon of a user row */
 export const PEBBLE = { d: 'M-9.5 1.5C-10.6 -5.6 -3.6 -9.6 3.6 -8.6C10 -7.6 12 -1.4 10 3.6C7.8 9.2 -2.4 10.6 -9.5 1.5Z', fill: '#cfc6f0', tab: 'M-5 -6.2C-3 -8.6 1 -9.2 3.4 -8.2C1 -6.4 -2.4 -5.4 -5 -6.2Z', ink: '#6a5aa8' } as const;
 /** what a label's kind icon is: 'bati' (the cloud mark), 'folder' (the pebble) or a planet name (a painted disc) */
-export const kindIconOf = (planet: string): 'bati' | 'folder' | 'planet' => (planet === 'bati' ? 'bati' : planet === 'folder' ? 'folder' : 'planet');
+export const kindIconOf = (planet: string): 'bati' | 'planets' | 'folder' | 'planet' => (planet === 'bati' ? 'bati' : planet === 'planets' ? 'planets' : planet === 'folder' ? 'folder' : 'planet');
 
 /**
  * The hand-cut outline of a label tag: a rounded rectangle (w x h, corner radius r) whose edge wobbles a little (amplitude `amp` px), sampled every `step` px.

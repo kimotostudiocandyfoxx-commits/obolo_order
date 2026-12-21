@@ -83,6 +83,6 @@ This is a demo artefact, not a design: **in production each user's 3D head, 2D c
 a head version change regenerates all three). Before the paid 300-user test this must be verified with the real pipeline (generate for real test users, compare 3D head vs chibi vs stickers per person).
 Still open: the legal check for minors' faces. The `KIT_CHIBI` table and the demo hash disappear once the pipeline exists.
 
-**Bluena layout (owner, 2026-12-21):** the shelf opens at the BOTTOM and lists upward (like a chat): bottom row 「バティと つくった もの」 (version bundles), then 「わくせいで あつめた もの」, then the user's own rows going up; same in the seated dome browser and in the compact sheet (plaza, chats). See COLLECT-FOLDERS.md section 0.
+**Bluena layout (owner, 2026-12-21, revised):** the shelf opens at the BOTTOM and lists upward (like a chat): bottom row 「つくった もの」 (everything I made, version bundles per creation thread), then 「あつめた もの」 (others' works collected from planets), then my own rows going up; same in the seated dome browser and in the compact sheet. See COLLECT-FOLDERS.md section 0.
 
 **Storage shown as a bag (owner, 2026-12-21):** the shelf header shows a fluffy bag that fills (`ふくろ 7わり`), no 'ストレージ' and no MB/GB in the main UI (only under `くわしく`); see COLLECT-FOLDERS.md section 0a.

@@ -13,16 +13,24 @@ Read with `CORE-DESIGN.md` (§1 `collects`, `folders`; §2 API; §7 delete user)
 
 - ソファーにすわると、ガラスのドームに「フォルダ」がたてにならび、よこにスライドすると、そのフォルダの中身が丸いサムネでずらっとならびます。
 - フォルダは2しゅるいです。
-  - **おまかせの2つの列**（いちばん下から「バティとつくったもの」「わくせいであつめたもの」。ブルーナはいちばん下から上にならぶ）。あつめたものから自動でできて、新しい順にならびます。けしたり、なまえをかえたりはできません。でも、中身を自分のフォルダにコピーできます。
+  - **おまかせの2つの列**（いちばん下から「つくったもの」「あつめたもの」。ブルーナはいちばん下から上にならぶ）。あつめたものから自動でできて、新しい順にならびます。けしたり、なまえをかえたりはできません。でも、中身を自分のフォルダにコピーできます。
   - **じぶんのフォルダ**。なまえも、ならびも、中に入れるものも、ぜんぶ自由です。絵でも曲でも、どの星であつめたものでも、自分の作品でも、どのフォルダにでも入れられます。ひとつの作品をいくつかのフォルダに入れてもOKです。
 - **まとめ（丸いフォルダアイコン）**: いくつか（さいだい24こ）をひとつの丸にまとめられます。丸の中は3〜4まいのコラージュで、すみに小さな「かさね」マークがつきます。タップすると中身が横にならび、もどるボタンで外に出ます。
 - フォルダから作品を「はずす」だけでは、作品はきえません。あつめたままです（「あつめたら、もどせない」はそのまま）。作品がほんとうに消えるのは、つくった人が作品をけしたときだけです（そのときは、みんなのフォルダからも自動でなくなります）。
 - へんしゅう: ながおしで、丸がゆらゆらします。たてにドラッグ = 別のフォルダへ（ふだんはコピー、「うつす」にするとひっこし）。丸を丸にのせる = まとめができる。まとめから外へ出す = はずれる。ラベルのながおし = なまえをかえる。下の「＋」= あたらしいフォルダ。からっぽのじぶんのフォルダだけ、けせます。まちがえたら「もどす」（5びょう）。
 - 2つのたんまつで同時にいじったときは、あとからの人に「さいしんにしてね」と出て、よみこみなおします（ぬけた作品はそのまま）。
 
-## 0. Layout (owner-approved 2026-12-21): two fixed rows + free user rows, bottom-up
+## 0. Layout (owner-approved 2026-12-21, revised: everything is made with Bati): two fixed rows + free user rows, bottom-up
 
-Bluena (the dome browser AND the compact sheet, in the plaza, in chats, seated) **starts at the BOTTOM and lists upward**, like a chat. From the bottom: (1) **「バティと つくった もの」** (fixed, automatic: the version bundles of Bati creation threads, newest first; see VERSION-BUNDLES.md), (2) **「わくせいで あつめた もの」** (fixed, automatic: everything from the planets, own or collected, newest first; a tiny planet mark and a tiny 'mine' star on each thumbnail, plus small planet chips above the row to filter: tap = filter, tap again = clear), (3...) the user's own rows going UP in the user's order; a new row lands right above the fixed rows. The two fixed rows replace the old smart rows (木星のえ / 水星のきょく / じぶんの作品): their rules are by ORIGIN (`rule.origin = 'bati'` = the work has a creation thread, `'planet'` = it has none). They cannot be renamed, deleted or reordered; their items can be copied into user rows and bundles (an item may live in several rows; removing a reference never deletes a work). Lab: `BATI_ROW` / `PLANET_ROW` in `collectionModel.ts`; stored bottom first (`folders[0]` = the bottom row), the sheet and the dome show `bottomUp(rows)`.
+Bluena (the dome browser AND the compact sheet, in the plaza, in chats, seated) **starts at the BOTTOM and lists upward**, like a chat. Every work in this software is made through Bati, so the fixed rows split by WHO MADE the work, not by how:
+
+| row (from the bottom) | name | rule | contents |
+|---|---|---|---|
+| 1 | 「つくった もの」 | `origin: 'made'` (the work is the user's own) | everything the user made, on any planet or the Moon; a creation thread with 2+ works is ONE versions bundle (V1, V2...), otherwise single items; newest first; a small planet disc on each item that came from a planet. Icon: the Bluena cloud mark |
+| 2 | 「あつめた もの」 | `origin: 'collected'` (works of OTHER people) | what the user collected from the planets, newest first; planet chips above the row (tap = filter, tap again = clear) and a small planet disc on each thumbnail. Icon: a small stack of planet discs |
+| 3... | the user's own names | `user` rows | free rows in the user's order going UP; a new row lands right above the fixed rows |
+
+The old rows (木星のえ / 水星のきょく / じぶんの作品, then バティとつくったもの / わくせいであつめたもの) are gone; the gold 'mine' star is gone too (row 1 already says it). Fixed rows cannot be renamed, deleted or reordered; their items can be copied into user rows and bundles (an item may live in several rows; removing a reference never deletes a work). Lab: `MADE_ROW` / `COLLECTED_ROW` in `collectionModel.ts`; stored bottom first (`folders[0]` = the bottom row), the sheet and the dome show `bottomUp(rows)`.
 
 ## 0a. Bag (ふくろ) metaphor (owner-approved 2026-12-21)
 
@@ -42,9 +50,9 @@ Three drawings are in the lab (`?bag=1|2|3`: 1 round cloud pouch with a knotted 
 
 | Term | Meaning |
 |---|---|
-| Collected work | a row in `collects` (the ONLY keep store; keeping is final). The unit the user owns. Includes the user's own works (`works.owner_id = user`), which appear in the smart folder じぶんの作品 whether or not they were "collected". |
+| Collected work | a row in `collects` (the ONLY keep store; keeping is final). The unit the user owns. Includes the user's own works (`works.owner_id = user`), which appear in the smart folder つくった もの whether or not they were "collected". |
 | Folder | a named, ordered list of REFERENCES to collected works and bundles. Two kinds: `smart` and `user`. |
-| Smart folder | derived, never stored as rows of items: a saved rule over the collected list, newest `collected_at` first. Cannot be deleted, renamed, or have items added; its items can be copied into user folders. Defaults: Jupiter art (`kind=art`), Mercury songs (`kind=song`), じぶんの作品 (own works). Rules are data (`rule` jsonb), so a later planet adds a default row without code (only Jupiter and Mercury are active until the pause ends, DECISIONS #4). |
+| Smart folder | derived, never stored as rows of items: a saved rule over the collected list, newest `collected_at` first. Cannot be deleted, renamed, or have items added; its items can be copied into user folders. Defaults: Jupiter art (`kind=art`), Mercury songs (`kind=song`), つくった もの (own works). Rules are data (`rule` jsonb), so a later planet adds a default row without code (only Jupiter and Mercury are active until the pause ends, DECISIONS #4). |
 | User folder | created, named (<= 12 characters), ordered and filled by the user. May hold ANY collected work or own work: no kind or planet check anywhere. |
 | Folder entry | `{work}` or `{bundle}` at a position. A work may be an entry of any number of folders (and of bundles); a folder holds a given work at most once at its top level. |
 | Bundle | ONE round item grouping 2..24 works (max `BUNDLE_MAX = 24`). Belongs to one user folder. Cover = automatic collage of the first four members' covers (computed on the client from member covers, cached in the atlas; nothing stored). A bundle with fewer than 2 members dissolves into its remaining item. Bundles do not nest. |
@@ -80,7 +88,7 @@ Two different things, two different limits:
 | `bundles` | `id` UUIDv7, `user_id`, `folder_id`, `title` null, `version`, `created_at` | belongs to one user folder; deleted with it. |
 | `bundle_items` | `bundle_id`, `position`, `work_id`, `added_at`, PK `(bundle_id, position)`, UNIQUE `(bundle_id, work_id)` | max 24 per bundle (CHECK by trigger or in the service, tested). |
 
-Per-user limits are enforced in the service (409 `FOLDER_LIMIT` at 888 user folders, `FOLDER_FULL` at 8888 entries, `SAVED_LIMIT` at 8888 saved works on collect, `BUNDLE_FULL` at 24). Own works: `work_id` of a work whose `owner_id` = the user is accepted without a `collects` row; the smart folder じぶんの作品 = `works where owner_id = me and deleted_at is null` newest first.
+Per-user limits are enforced in the service (409 `FOLDER_LIMIT` at 888 user folders, `FOLDER_FULL` at 8888 entries, `SAVED_LIMIT` at 8888 saved works on collect, `BUNDLE_FULL` at 24). Own works: `work_id` of a work whose `owner_id` = the user is accepted without a `collects` row; the smart folder つくった もの = `works where owner_id = me and deleted_at is null` newest first.
 
 Smart folder membership = `collects c join works w ... where rule matches`, ordered by `c.collected_at desc`, with the `kind -> planet` table from `packages/core-types`. Cursor pagination as the rest of the API (limit <= 88 per page; the browser asks for the window it shows plus a page ahead).
 
@@ -140,7 +148,7 @@ Undo: the client-side 5 s undo sends the inverse call(s) (a normal write). The s
 ## 8. Test list (contract + unit; the first group already exists in the lab)
 
 Lab (`lib/moon3d/collectionModel.test.ts`, `domeBrowse.test.ts`): the limits 888 / 8888 / 8888 (synthetic libraries); create / rename (12-char cap, empty refused) / reorder / delete-empty-only; smart folders refuse rename, delete, add; any content into any user folder; duplicate refused; copy default, move leaves a user source only; smart source only copies; bundle forms at B's place, joins, takes an item in, max 24, bundle-on-bundle refused; take out places after the bundle and dissolves below 2; dissolve returns members; bundle copy makes a new bundle; deleted work vanishes from folders and bundles; ops never mutate input; undo valid for 5 s; newest-first for smart folders; core adapter maps smart / user / bundles.
-Core (to write in M3): all of the above against Postgres; version conflicts (two clients, 409, refetch); idempotent retries; limits (`FOLDER_LIMIT` 888, `FOLDER_FULL` 8888, `SAVED_LIMIT` 8888, `BUNDLE_FULL` 24; the 889th folder / 8889th entry / 8889th saved work refused, removing frees a place); smart rule queries match `kind -> planet`; own works appear in じぶんの作品 and need no collect row; seller delete hides the work everywhere and the sweep removes orphans; delete-me removes folders; no endpoint reveals keepers or counts to creators; pagination stable under concurrent inserts.
+Core (to write in M3): all of the above against Postgres; version conflicts (two clients, 409, refetch); idempotent retries; limits (`FOLDER_LIMIT` 888, `FOLDER_FULL` 8888, `SAVED_LIMIT` 8888, `BUNDLE_FULL` 24; the 889th folder / 8889th entry / 8889th saved work refused, removing frees a place); smart rule queries match `kind -> planet`; own works appear in つくった もの and need no collect row; seller delete hides the work everywhere and the sweep removes orphans; delete-me removes folders; no endpoint reveals keepers or counts to creators; pagination stable under concurrent inserts.
 
 ## 9. What changes in CORE-DESIGN when M3 starts
 

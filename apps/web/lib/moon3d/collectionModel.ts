@@ -4,7 +4,7 @@
  * Rules (owner 2026-12-20): the system never restricts what goes into which folder. The user creates, names and orders folders and puts ANY content
  * (art, songs, own works, from any planet) into ANY of them; an item may live in several folders (a folder entry is only a REFERENCE: removing it from a
  * folder never deletes the work or un-collects it). Several contents can be bundled into ONE round item (a bundle, max 24).
- * Smart folders (Jupiter art, Mercury songs, じぶんの作品) are the automatic defaults: derived from the collected list by a rule, newest collected first,
+ * The two fixed rows (つくった もの, あつめた もの) are the automatic defaults: derived from the collected list by a rule, newest collected first,
  * cannot be deleted, renamed or edited, but their items can be copied into user folders. User folders keep the user's order (new entries go to the front).
  * The data here is the lab mock; the core tables for M3 are sketched in design/spec/moon-core/COLLECT-FOLDERS.md. Nothing calls the core.
  */
@@ -38,11 +38,11 @@ export type BundleRef = { t: 'bundle'; id: string; title?: string; items: ItemRe
 /** the id prefix of a versions bundle (derived from a creation thread) */
 export const VB = 'vb-';
 export type Entry = ItemRef | BundleRef;
-/** the automatic rows are chosen by ORIGIN: 'bati' = made in Bati creation chats (version bundles), 'planet' = everything from the planets (own or collected). `icon` = the label's kind icon. */
-export type SmartRule = { kind?: BrowseKind; planet?: string; origin?: 'bati' | 'planet'; icon?: string };
+/** the automatic rows are chosen by ORIGIN: 'made' = everything the user MADE (all of it is made through Bati; creation threads group into version bundles), 'collected' = works of OTHER people collected from the planets. `icon` = the label's kind icon. */
+export type SmartRule = { kind?: BrowseKind; planet?: string; origin?: 'made' | 'collected'; icon?: string };
 /** the two fixed rows (owner 2026-12-21): they sit at the BOTTOM (the list grows upward), cannot be renamed, deleted or reordered; everything else is user rows */
-export const BATI_ROW = 'bati-made', PLANET_ROW = 'planet-collected';
-export const BATI_ROW_TITLE = 'バティと つくった もの', PLANET_ROW_TITLE = 'わくせいで あつめた もの';
+export const MADE_ROW = 'made', COLLECTED_ROW = 'collected';
+export const MADE_ROW_TITLE = 'つくった もの', COLLECTED_ROW_TITLE = 'あつめた もの';
 /** the rows are stored bottom first (index 0 = the bottom-most row); both presentations start at the bottom and list upward. The dome lays them out top-down, so it takes them reversed. */
 export const bottomUp = <T,>(a: readonly T[]): T[] => a.slice().reverse();
 export type LibFolder = { id: string; title: string; kind: 'smart' | 'user'; rule?: SmartRule; /** smart folders ignore this (derived) */ items: Entry[] };
@@ -72,7 +72,7 @@ const workMap = (l: CollectionSource) => new Map(l.works.map((w) => [w.id, w]));
 export function entriesOf(l: CollectionSource, f: LibFolder): Entry[] {
   if (f.kind === 'user') return f.items;
   const wm = workMap(l), r = f.rule ?? {};
-  const hit = l.collected.filter((c) => { const w = wm.get(c.workId); return !!w && (!r.kind || w.kind === r.kind) && (!r.planet || w.planet === r.planet) && (!r.origin || (r.origin === 'bati') === !!w.threadId); });
+  const hit = l.collected.filter((c) => { const w = wm.get(c.workId); return !!w && (!r.kind || w.kind === r.kind) && (!r.planet || w.planet === r.planet) && (!r.origin || (r.origin === 'made') === !!w.mine); });
   // the works of one creation thread (2 or more) are ONE versions bundle at the place of their newest, members newest version first
   const by = new Map<string, ItemRef[]>();
   for (const c of hit) { const t = wm.get(c.workId)!.threadId; if (t) by.set(t, [...(by.get(t) ?? []), c]); }
@@ -366,7 +366,7 @@ export function fromCoreFolders(rows: CoreFolderLike[]): CollectionSource {
   return { works: [...works.values()], collected: [...collected.values()], folders, seq: 1000 };
 }
 
-// ---- mock library (lab): the two fixed rows (Bati-made: 3 version bundles; from the planets: Jupiter art 40, Mercury songs 25, Mars 16, your own 12) + user folders with mixed content and two bundles ----
+// ---- mock library (lab): the two fixed rows (made by you: 3 version bundles + your 12 own works; collected from others: Jupiter art 40, Mercury songs 25, Mars 16) + user folders with mixed content and two bundles ----
 const ART_PICS = ['cover-moon', 'cover-sakura', 'cover-ocean', 'cover-forest', 'cover-candy', 'cover-dawn', 'cover-space', 'cover-city', 'cover-fire', 'cover-rain'].map((n) => `/art/${n}.jpg`)
   .concat(['/art/mercury-island.jpg', '/art/mars-sky-canyon.jpg', '/art/mars-sky-city.jpg', '/art/mars-studio.jpg', '/art/mercury-sea.jpg', '/art/saturn-island.webp']);
 const CAST = ['bossg', 'brother', 'croco', 'ebi', 'freezy', 'gari', 'hatg', 'hipokin', 'ika', 'kaiser', 'kani', 'kimorin', 'longg', 'mikie', 'monban', 'onimonk', 'sapon', 'shari', 'sister', 'uni'];
@@ -415,8 +415,8 @@ export function mockCollection(nFolders = 5, now = 1_766_000_000_000, withVersio
     { id: 'u-5', title: 'ぜんぶ', kind: 'user', items: big.map((w, i) => ref(w.id, i)) },
   ] as LibFolder[]).filter((f) => f.id !== 'u-5' || big.length);
   const smart: LibFolder[] = [
-    { id: BATI_ROW, title: BATI_ROW_TITLE, kind: 'smart', rule: { origin: 'bati', icon: 'bati' }, items: [] },
-    { id: PLANET_ROW, title: PLANET_ROW_TITLE, kind: 'smart', rule: { origin: 'planet', icon: 'saturn' }, items: [] },
+    { id: MADE_ROW, title: MADE_ROW_TITLE, kind: 'smart', rule: { origin: 'made', icon: 'bati' }, items: [] },
+    { id: COLLECTED_ROW, title: COLLECTED_ROW_TITLE, kind: 'smart', rule: { origin: 'collected', icon: 'planets' }, items: [] },
   ];
   const n = Math.max(1, Math.min(8, Math.round(nFolders) || 5));
   return { works, collected, folders: [...smart, ...user].slice(0, n), seq: 100, ...(withVersions ? { threads } : {}) };

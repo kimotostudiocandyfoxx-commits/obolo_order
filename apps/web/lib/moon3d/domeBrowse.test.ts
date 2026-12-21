@@ -5,13 +5,13 @@ import {
 } from './domeBrowse';
 
 describe('mock collection', () => {
-  it('2 fixed rows (made with Bati: version bundles; from the planets: art 40 + songs 25 + own 12 + mars 16) then user folders with mixed content and bundles', () => {
+  it('2 fixed rows (made by you: version bundles + own works; collected from others: art 40 + songs 25 + mars 16) then user folders with mixed content and bundles', () => {
     const v = viewOf(mockCollection(5));
     expect(v.map((f) => f.kind)).toEqual(['smart', 'smart', 'user', 'user', 'user']);
-    expect(v.map((f) => f.id).slice(0, 2)).toEqual(['bati-made', 'planet-collected']);
-    expect(v[0].items.every((i) => i.bundleKind === 'versions')).toBe(true); expect(v[0].items.length).toBe(3);
-    expect(v[1].items.length).toBe(40 + 25 + 12 + 16);
-    expect(v[0].planet).toBe('bati'); expect(v[1].planet).toBe('saturn'); expect(v[2].planet).toBe('folder');
+    expect(v.map((f) => f.id).slice(0, 2)).toEqual(['made', 'collected']);
+    expect(v[0].items.filter((i) => i.bundleKind === 'versions').length).toBe(3); expect(v[0].items.length).toBe(15);
+    expect(v[1].items.length).toBe(40 + 25 + 16);
+    expect(v[0].planet).toBe('bati'); expect(v[1].planet).toBe('planets'); expect(v[2].planet).toBe('folder');
     expect(v[2].items.some((i) => i.kind === 'bundle')).toBe(true);
     expect(new Set(v[2].items.filter((i) => i.kind !== 'bundle').map((i) => i.kind))).toEqual(new Set(['art', 'song'])); // any content in any folder
     expect(mockCollection(9).folders.length).toBe(7); expect(mockCollection(0).folders.length).toBe(5);
@@ -19,7 +19,7 @@ describe('mock collection', () => {
   });
   it('rows are stored bottom first: the bottom-up view puts the Bati row last (the dome starts focused there)', () => {
     const v = viewOf(mockCollection(5)); const r = bottomUp(v);
-    expect(r[r.length - 1].id).toBe('bati-made'); expect(r[r.length - 2].id).toBe('planet-collected'); expect(r[0].id).toBe(v[v.length - 1].id);
+    expect(r[r.length - 1].id).toBe('made'); expect(r[r.length - 2].id).toBe('collected'); expect(r[0].id).toBe(v[v.length - 1].id);
     expect(newState(r.map((f) => f.items.length), r.length - 1).f).toBe(r.length - 1);
   });
   it('the fixed rows are newest-collected first', () => {
