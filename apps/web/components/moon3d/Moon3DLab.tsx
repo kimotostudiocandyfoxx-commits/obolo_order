@@ -330,6 +330,7 @@ export function Moon3DLab() {
       },
       dpr: Number(params.get('dpr')) || 1, // 1x (R-PERF-01); ?dpr= overrides
       onPhase: (p) => { phaseRef.current = p; setPhase(p); onPhaseRef.current(p); },
+      onChatCancel: () => { const s = closeChat(tapRef.current); tapRef.current = s; setTapState(s); },
       onTap: (t) => applyTapRef.current(t),
       jump: { on: params.get('jump') !== 'off', still: light || reduced },
       skyBlocked: () => jumpRef.current != null,
