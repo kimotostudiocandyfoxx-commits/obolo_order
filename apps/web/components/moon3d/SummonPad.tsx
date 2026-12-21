@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { bendY } from '@/components/meadow/look';
 import { ease } from '@/lib/moon3d/stateMachine';
 import {
-  PAD, aliveIndices, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
+  PAD, LID_IDLE, aliveIndices, isShell, lidAmount, carousel, centreOf, dragBy, dragStart, goBy, goTo, holoSlot, maxHolo, reduceSummon, release, stepCarousel, summonTimes, swipeable,
   type Carousel, type PadVariant, type PickerMode, type SummonEntry, type SummonEvent, type SummonPhase,
 } from '@/lib/moon3d/summon';
 import { canvasTex, rng, toonMat } from './paint';
 import { buildDesign } from './padDesigns';
+import { LID_OPEN } from './shellPad';
 
 /**
  * THE SUMMON PAD, the 3D part (the logic is lib/moon3d/summon.ts, the DOM names / unread crescents / よぶ button are SummonPicker.tsx).
@@ -47,7 +48,7 @@ function stoneTex(): THREE.CanvasTexture {
     const r = rng(41);
     for (let i = 0; i < 260; i++) {
       g.fillStyle = r() < 0.45 ? '#cfc8e0' : r() < 0.6 ? '#f7f3fb' : '#d9d3e8';
-      g.globalAlpha = 0.25 + r() * 0.35;
+      g.globalAlpha = 0.12 + r() * 0.22;
       g.beginPath(); g.ellipse(r() * w, r() * h, 4 + r() * 18, 2 + r() * 7, r() * 3, 0, 6.3); g.fill();
     }
     g.globalAlpha = 1;
@@ -60,7 +61,7 @@ const VIS_VERT = `
 attribute vec4 aP;
 attribute vec4 aQ;
 attribute vec4 aR;
-uniform float uTime, uOpen, uIdle, uSum;
+uniform float uTime, uOpen, uIdle, uSum, uSeam;
 varying vec2 vUv;
 varying float vA, vType, vSeed, vInner;
 void main() {
@@ -90,7 +91,8 @@ void main() {
     gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
   } else if (type < 2.5) {
     float sz = aQ.x, t, ang, rad;
-    if (g > 1.5) { t = clamp(uSum * 1.1 - aR.z * 0.2, 0.0, 1.0); ang = seed * 6.2832 + t * 1.4; rad = aQ.y * (0.3 + 0.9 * t); c += vec3(cos(ang) * rad, t * aR.y * 1.7, sin(ang) * rad); A = sin(3.14159 * t); }
+    if (g > 2.5) { t = fract(uTime * aR.y + seed); c.y += t * 0.28; A = uSeam * sin(3.14159 * t); sz *= 0.9; }
+    else if (g > 1.5) { t = clamp(uSum * 1.1 - aR.z * 0.2, 0.0, 1.0); ang = seed * 6.2832 + t * 1.4; rad = aQ.y * (0.3 + 0.9 * t); c += vec3(cos(ang) * rad, t * aR.y * 1.7, sin(ang) * rad); A = sin(3.14159 * t); }
     else { t = fract(uTime * aR.y + seed); ang = seed * 6.2832 + t * 1.4; rad = aQ.y * (0.5 + 0.5 * t); c += vec3(cos(ang) * rad, t * 0.9, sin(ang) * rad); A = sin(3.14159 * t) * uIdle * (1.0 - 0.8 * uOpen); }
     float rot = seed * 37.0 + uTime * 0.4, asp = 0.7 + 0.8 * fract(seed * 11.7);
     vec2 q = p * vec2(asp, 1.0) * sz; float cr = cos(rot), sr = sin(rot);
@@ -142,6 +144,9 @@ void main() {
     float ang = atan(q.y, q.x);
     float d = length(q * vec2(1.0, 1.25)) + (vn(ang * 3.0 + vSeed * 50.0 + 20.0) - 0.5) * 0.3;
     c = (1.0 - smoothstep(0.5, 0.86, d)) * mix(0.55, 1.0, smoothstep(0.2, 0.5, vn(vUv.x * 14.0 + vSeed * 33.0)));
+  } else if (vType > 4.5) {
+    c = 1.0 - smoothstep(0.55, 0.99, length(q));
+    ov = vec3(0.36, 0.3, 0.55);
   } else if (vType > 3.5) {
     float r = length(q), a2 = 0.785398 * vSeed;
     float z = sqrt(max(0.0, 1.0 - r * r));
@@ -224,15 +229,27 @@ export function createSummonPad(o: PadOpts) {
   group.name = 'summon-pad';
   const design = buildDesign(o.variant, R, o.light);
   const top = design.top;
-  const times = summonTimes(o.light, o.reduced);
+  const times = summonTimes(o.light, o.reduced, isShell(o.variant));
   // stone
   const stoneMap = stoneTex();
   const stoneMat = toonMat({ map: stoneMap, vertexColors: true, side: THREE.DoubleSide });
   const stoneGeo = design.geo;
+  // the shells: the lid's vertices (aLid) swing about the hinge in the vertex shader (no extra draw)
+  const shell = isShell(o.variant);
+  const lidU = { uLidA: { value: 0 }, uHinge: { value: new THREE.Vector2(design.lid?.hingeY ?? 0, design.lid?.hingeZ ?? 0) } };
+  if (design.lid) {
+    stoneMat.onBeforeCompile = (sh) => {
+      sh.uniforms.uLidA = lidU.uLidA; sh.uniforms.uHinge = lidU.uHinge;
+      sh.vertexShader = 'attribute float aLid;\nuniform float uLidA;\nuniform vec2 uHinge;\n' + sh.vertexShader
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nif (aLid > 0.5) { float lc = cos(uLidA), ls = sin(uLidA); objectNormal = vec3(objectNormal.x, objectNormal.y * lc - objectNormal.z * ls, objectNormal.y * ls + objectNormal.z * lc); }')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nif (aLid > 0.5) { float lc = cos(uLidA), ls = sin(uLidA); vec3 hp = transformed - vec3(0.0, uHinge.x, uHinge.y); transformed = vec3(hp.x, hp.y * lc - hp.z * ls, hp.y * ls + hp.z * lc) + vec3(0.0, uHinge.x, uHinge.y); }');
+    };
+  }
+  let lidCur = LID_IDLE;
   const stone = new THREE.Mesh(stoneGeo, stoneMat);
   group.add(stone);
   // vision
-  const uni = { uTime: { value: 1.3 }, uOpen: { value: 0 }, uIdle: { value: 1 }, uSum: { value: 0 }, uSel: { value: 0 } };
+  const uni = { uTime: { value: 1.3 }, uOpen: { value: 0 }, uIdle: { value: 1 }, uSum: { value: 0 }, uSel: { value: 0 }, uSeam: { value: 0 } };
   const inst: number[][] = design.inst.slice();
   const rr = rng(78 + o.variant);
   const add = (type: number, x: number, y: number, z: number, w: number, h: number, rot: number, g: number, seed: number, speed: number, p1: number, p2: number) => inst.push([x, y, z, type, w, h, rot, g, seed, speed, p1, p2]);
@@ -327,7 +344,7 @@ export function createSummonPad(o: PadOpts) {
   const ownsHolo = o.picker === 'holo';
   const labels: PadLabel[] = [];
   const emit = o.onEvent;
-  const dispatch = (e: SummonEvent) => { const n = reduceSummon(phase, e); if (n !== phase) { phase = n; phaseT = 0; return true; } return false; };
+  const dispatch = (e: SummonEvent) => { const n = reduceSummon(phase, e, shell); if (n !== phase) { phase = n; phaseT = 0; return true; } return false; };
   const cap = maxHolo(o.light);
   /** the arc is narrower on a portrait screen (a phone) so the side holograms stay on it */
   const spread = () => Math.min(1, Math.max(0.5, o.cam.aspect / 1.35));
@@ -432,7 +449,9 @@ export function createSummonPad(o: PadOpts) {
     HA[j * 4] = x; HA[j * 4 + 1] = z; HA[j * 4 + 2] = h; HA[j * 4 + 3] = a;
     HB[j * 4] = cell; HB[j * 4 + 1] = solid; HB[j * 4 + 2] = tilt; HB[j * 4 + 3] = seed;
   };
-  function tick(dt: number, t: number) {
+  let timeScale = 1, extraT = 0; // test hooks: freeze the pad's clock and step it by hand (the lab's frame-exact captures)
+  function tick(dt0: number, t: number) {
+    const dt = dt0 * timeScale + extraT; extraT = 0;
     clock = t;
     group.position.set(PAD.x, bendY(PAD.x, PAD.z), PAD.z);
     phaseT += dt;
@@ -446,11 +465,23 @@ export function createSummonPad(o: PadOpts) {
     uni.uOpen.value = ease(openK);
     // phases
     if (phase === 'solidify' && phaseT >= times.solidify) { dispatch({ type: 'solidified' }); if (confirmed) emit({ type: 'rise', entry: confirmed }); }
+    if (phase === 'closing' && phaseT >= times.closing) dispatch({ type: 'lidShut' });
+    if (phase === 'hold' && phaseT >= times.hold) { dispatch({ type: 'held' }); if (confirmed) emit({ type: 'rise', entry: confirmed }); }
     if (phase === 'rising' && phaseT >= times.rise) { dispatch({ type: 'risen' }); if (confirmed) emit({ type: 'arrived', entry: confirmed }); }
     if (phase === 'sinking' && phaseT >= times.sink) { dispatch({ type: 'sunk' }); confirmed = null; confirmedIdx = -1; emit({ type: 'closed' }); }
+    const closeP = phase === 'closing' ? (times.closing ? Math.min(1, phaseT / times.closing) : 1) : phase === 'hold' ? 1 : 0;
+    const holdP = phase === 'hold' ? (times.hold ? Math.min(1, phaseT / times.hold) : 1) : 0;
     const solidP = phase === 'solidify' ? (times.solidify ? Math.min(1, phaseT / times.solidify) : 1) : phase === 'open' || phase === 'closed' ? 0 : 1;
     const riseP = phase === 'solidify' ? 0 : phase === 'rising' ? (times.rise ? Math.min(1, phaseT / times.rise) : 1) : phase === 'chat' ? 1 : phase === 'sinking' ? 1 - (times.sink ? Math.min(1, phaseT / times.sink) : 1) : 0;
     sumK = phase === 'rising' || phase === 'sinking' || phase === 'chat' ? riseP : 0;
+    if (shell) {
+      // the lid: programmed through the sequence, eased everywhere else; the seam pulse of flat marks while it is shut
+      const prog = phase === 'closing' ? closeP : phase === 'hold' ? holdP : phase === 'rising' ? (times.rise ? Math.min(1, phaseT / times.rise) : 1) : phase === 'sinking' ? (times.sink ? Math.min(1, phaseT / times.sink) : 1) : 0;
+      const target = lidAmount(phase, prog, ease(openK));
+      lidCur = phase === 'closed' || phase === 'open' ? lidCur + (target - lidCur) * Math.min(1, dt * 5) : target;
+      lidU.uLidA.value = -LID_OPEN * (design.lid ? lidCur : 0);
+      uni.uSeam.value = phase === 'closing' ? closeP * 0.55 : phase === 'hold' ? 0.55 + 0.45 * Math.sin(Math.PI * holdP) : phase === 'rising' ? Math.max(0, 0.55 - riseP * 4) : 0;
+    }
     uni.uSum.value = sumK;
     // carousel
     car = stepCarousel(car, dt);
@@ -475,13 +506,18 @@ export function createSummonPad(o: PadOpts) {
         const isC = confirmed ? i === confirmedIdx : false;
         const sp = spread();
         let scale = s.scale, alpha = s.alpha * ok, solid = 0, x = s.x * sp * ok, z = s.z * ok, tilt = s.tilt;
-        if (phase === 'solidify' || phase === 'rising' || phase === 'chat' || phase === 'sinking') {
+        if (phase === 'closing' || phase === 'hold') {
+          // the shell shuts: the hologram sinks into the bowl, the others fold away
+          const f = phase === 'hold' ? 1 : ease(closeP);
+          alpha = ok * (1 - f) * (isC ? 1 : s.alpha); scale = s.scale * (1 - 0.55 * (isC ? f : 0)); if (!isC) { x *= 1 - f * 0.9; z *= 1 - f * 0.9; }
+        } else if (phase === 'solidify' || phase === 'rising' || phase === 'chat' || phase === 'sinking') {
           if (isC) {
             const g = ease(solidP);
             scale = s.scale + (1 - s.scale) * g; solid = g; x = s.x * sp * (1 - g); z = s.z * (1 - g); tilt = 0; alpha = ok;
             // once the real friend rises the card fades; Bati / groups stay as a solid figure until the chat is left
             if (e.kind === 'friend' && (phase === 'rising' || phase === 'chat' || phase === 'sinking')) alpha *= phase === 'rising' ? 1 - Math.min(1, riseP * 2.2) : 0;
             if (e.kind !== 'friend' && phase === 'sinking') alpha *= riseP;
+            if (e.kind !== 'friend' && shell && phase === 'rising') alpha *= riseP;
           } else {
             const f = phase === 'solidify' ? ease(solidP) : 1;
             alpha *= 1 - f; x *= 1 - f * 0.9; z *= 1 - f * 0.9; scale *= 1 - 0.4 * f;
@@ -512,7 +548,7 @@ export function createSummonPad(o: PadOpts) {
     /** the friend of a friend summon, for the world: its rise 0..1 (0 = under the pad .. 1 = standing) while the pad owns it */
     ride: (): { entry: SummonEntry; stage: 'solidify' | 'rising' | 'chat' | 'sinking'; k: number } | null => {
       if (!confirmed || confirmed.kind !== 'friend') return null;
-      if (phase === 'solidify' || phase === 'rising' || phase === 'chat' || phase === 'sinking') return { entry: confirmed, stage: phase, k: phase === 'solidify' ? 0 : phase === 'chat' ? 1 : phase === 'rising' ? (times.rise ? Math.min(1, phaseT / times.rise) : 1) : 1 - (times.sink ? Math.min(1, phaseT / times.sink) : 1) };
+      if (phase === 'solidify' || phase === 'closing' || phase === 'hold' || phase === 'rising' || phase === 'chat' || phase === 'sinking') return { entry: confirmed, stage: phase === 'closing' || phase === 'hold' ? 'solidify' : phase, k: phase === 'solidify' || phase === 'closing' || phase === 'hold' ? 0 : phase === 'chat' ? 1 : phase === 'rising' ? (times.rise ? Math.min(1, phaseT / times.rise) : 1) : 1 - (times.sink ? Math.min(1, phaseT / times.sink) : 1) };
       return null;
     },
     top, times,
@@ -520,7 +556,8 @@ export function createSummonPad(o: PadOpts) {
     draws: 3,
     state: () => ({ phase, pos: car.pos, centre: entries[centreOf(car)]?.id ?? null, n: car.n, openK, sumK, alive: lastAlive, cells: cells.size, painted: painted.size, instances: N }),
     /** test hooks */
-    debug: { setPos: (p: number) => { car = { ...car, pos: p, target: null }; }, setSum: (k: number) => { sumK = k; uni.uSum.value = k; }, setOpenK: (k: number) => { openK = k; } },
+    lid: () => lidCur,
+    debug: { freeze: (on: boolean) => { timeScale = on ? 0 : 1; }, step: (sec: number) => { extraT += sec; }, setPos: (p: number) => { car = { ...car, pos: p, target: null }; }, setSum: (k: number) => { sumK = k; uni.uSum.value = k; }, setOpenK: (k: number) => { openK = k; } },
     dispose() {
       window.removeEventListener('keydown', onKey);
       group.removeFromParent();

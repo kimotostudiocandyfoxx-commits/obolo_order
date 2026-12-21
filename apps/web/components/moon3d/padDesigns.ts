@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng } from './paint';
 import type { PadVariant } from '@/lib/moon3d/summon';
+import { buildShell } from './shellPad';
 
 /**
  * The summon pad's DESIGNS (?pad=1..6): each is ONE merged stone mesh (vertex colours + the shared painted stone texture, <= ~1.6k triangles) and a list of vision marks
@@ -23,6 +24,8 @@ export type Design = {
   reflect: boolean;
   /** has moon-phase discs (they read uSel) */
   dial: boolean;
+  /** a lid that swings about a hinge (the shells): the stone shader reads aLid / uLidA */
+  lid?: { hingeY: number; hingeZ: number; open: number };
 };
 
 export function paintVerts(g: THREE.BufferGeometry, c: THREE.Color | ((x: number, y: number, z: number) => THREE.Color), jitter = 0, seed = 1) {
@@ -59,6 +62,7 @@ const puff = (x: number, y: number, z: number, s: number, sy: number, col: THREE
 };
 
 export function buildDesign(v: PadVariant, R: number, light: boolean): Design {
+  if (v === 5 || v === 7 || v === 8) return buildShell(v, R, light);
   const parts: THREE.BufferGeometry[] = [];
   const inst: number[][] = [];
   const rr = rng(77 + v);
@@ -115,21 +119,6 @@ export function buildDesign(v: PadVariant, R: number, light: boolean): Design {
     top = 0.2; dial = true;
     for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2 - Math.PI / 2; add(4, Math.cos(a) * R * 0.8, 0.228, Math.sin(a) * R * 0.8, 0.2, 0, -a, 0, 0.1 + k * 0.01, 0, k, 1); }
     ring(R * 0.55, 0.3, 0.2, 0.86, 0.4); dabs(light ? 4 : 7, 0.25, 0.4); streaks(3, 0.3, 0.2, 0.55);
-  } else if (v === 5) {
-    // shell: a scalloped cream bowl, pink inside, a lid tilted open behind it
-    const bowl = lathe([[0, 0.06], [R * 0.5, 0.07], [R * 0.9, 0.14], [R * 1.06, 0.27], [R * 1.02, 0.32], [R * 0.92, 0.28], [R * 0.62, 0.15], [0, 0.12]], 32);
-    const scallop = (g: THREE.BufferGeometry, amp: number) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + amp * Math.sin(a * 11); p.setX(i, x * k); p.setZ(i, z * k); } };
-    scallop(bowl, 0.05);
-    parts.push(paintVerts(bowl, (x, y, z) => { const d = Math.hypot(x, z) / R; return y > 0.12 && d < 0.93 ? PINK : mix(CREAM, WHITE, 0.3); }, 0.06, 41));
-    const lidPts: [number, number][] = [[R * 1.03, 0], [R * 1.0, 0.14], [R * 0.78, 0.36], [R * 0.4, 0.5], [0, 0.54]];
-    const lid = lathe(lidPts, 32); scallop(lid, 0.06);
-    const lidIn = lathe(lidPts.map(([r, y]) => [r * 0.93, y - 0.03] as [number, number]), 32); scallop(lidIn, 0.06);
-    const hinge = (g: THREE.BufferGeometry) => { g.scale(0.9, 0.9, 0.78); g.translate(0, 0, R * 0.78); g.rotateX(-1.5); g.translate(0, 0.26, -R * 0.78); };
-    hinge(lid); hinge(lidIn);
-    parts.push(paintVerts(lid, (x, y, z) => mix(CREAM, WHITE, (y - 0.3) * 0.4), 0.07, 43), paintVerts(lidIn, PINK, 0.05, 44));
-    for (let i = 0; i < 3; i++) parts.push(puff(-0.28 + i * 0.28, 0.12, R * 0.62, 0.06, 0.9, WHITE, 50 + i));
-    top = 0.14;
-    ring(R * 0.7, 0.34, 0.2, 0.8, 0.4); streaks(light ? 4 : 7, 0.3, 0.5, 0.7); dabs(light ? 5 : 9, 0.3, 0.5);
   } else {
     // sky pond: a pebble ring round a painted sky disc (deep blue in the middle, lilac at the rim, a few star dabs and a pale moon)
     parts.push(paintVerts(lathe([[0, 0], [R * 1.22, 0], [R * 1.22, 0.04], [0, 0.04]], 24), C(0.93, 0.86, 0.8), 0.05, 61));
