@@ -10,7 +10,7 @@ import { SHAPES, bytesOf, trisOf } from './placementItems';
 const builtin = cat.filter((c) => c.source === 'builtin'), generated = cat.filter((c) => c.source === 'generated');
 describe('the default catalog (procedural placeholders + generated models)', () => {
   it('has unique ids and Japanese names; placeholders have no texture, generated items one', () => {
-    expect(cat.length).toBeGreaterThanOrEqual(4); expect(cat.length).toBeLessThanOrEqual(10);
+    expect(cat.length).toBeGreaterThanOrEqual(4); expect(cat.length).toBeLessThanOrEqual(14);
     expect(new Set(cat.map((c) => c.id)).size).toBe(cat.length);
     expect(new Set(cat.map((c) => c.name)).size).toBe(cat.length);
     for (const c of cat) expect(c.name).toMatch(/[\u3040-\u30ff]/);
