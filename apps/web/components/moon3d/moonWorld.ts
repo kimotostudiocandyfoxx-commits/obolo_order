@@ -609,10 +609,14 @@ export function createMoonWorld(o: WorldOpts) {
   if (o.canvas.parentElement) ro.observe(o.canvas.parentElement);
   resize();
   /** compile every shader once with the dome visible (never during a transition) */
+  // the first compile is synchronous (the first frame needs the programs); the later ones (as models arrive) use the parallel compile where the browser has it, so a link never blocks a frame
+  let firstCompile = true;
   function recompile() {
     const was = domeP;
     dome.setProgress(1);
-    renderer.compile(scene, cam);
+    if (!firstCompile && renderer.extensions.has('KHR_parallel_shader_compile')) void renderer.compileAsync(scene, cam).catch(() => undefined);
+    else renderer.compile(scene, cam);
+    firstCompile = false;
     dome.setProgress(was);
   }
   recompile();
