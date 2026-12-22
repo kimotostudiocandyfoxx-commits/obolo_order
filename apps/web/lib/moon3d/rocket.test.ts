@@ -57,13 +57,17 @@ describe('detourPath', () => {
   });
 });
 describe('rocket facing and idle', () => {
-  for (const [cls, p] of Object.entries(ROCKET_PLACES)) it(`${cls}: the back door faces the free gap between the spots s7 and s8, away from the sofa (at least 45 degrees off both spots)`, () => {
-    const d = doorDir(rocketDoorYaw(p)), len = Math.hypot(p.x, p.z);
-    expect(d.x * (p.x / len) + d.z * (p.z / len)).toBeGreaterThan(0.9); // outward, away from the sofa
-    const off = (s: { x: number; z: number }) => { const vx = s.x - p.x, vz = s.z - p.z; return (Math.acos((d.x * vx + d.z * vz) / Math.hypot(vx, vz)) * 180) / Math.PI; };
-    for (const id of ['s7', 's8']) { const s = SPOTS.find((q) => q.id === id)!; expect(off(s), `${cls} door vs ${id}`).toBeGreaterThan(45); }
-    // the hero's stand spot at the door is clear of every spot ring (0.55 + a 0.5 item)
-    const g = enterGeo(p, rocketDoorYaw(p), 0.31); for (const s of SPOTS) expect(Math.hypot(g.stand.x - s.x, g.stand.z - s.z)).toBeGreaterThan(1.3);
+  for (const [cls, p] of Object.entries(ROCKET_PLACES)) it(`${cls}: the porthole faces right-front (about 40 degrees right of straight to the camera), the back door left-back, and the hero's stand spot is at least 1.0 clear of every spot ring, the cloud ring and the pad`, () => {
+    const yaw = rocketDoorYaw(p), face = ((yaw + ROCKET.portholeRad) * 180) / Math.PI;
+    expect(face).toBeGreaterThan(35); expect(face).toBeLessThan(45);
+    const d = doorDir(yaw); expect(d.x).toBeLessThan(-0.4); expect(d.z).toBeLessThan(-0.5); // back-left, away from the camera
+    const g = enterGeo(p, yaw, 0.31);
+    for (const s of SPOTS) expect(Math.hypot(g.stand.x - s.x, g.stand.z - s.z) - s.r, `${cls} stand vs ${s.id}`).toBeGreaterThan(1.0);
+    expect(Math.hypot(g.stand.x, g.stand.z) - 2.3).toBeGreaterThan(1.0); expect(Math.hypot(g.stand.x - PAD.x, g.stand.z - PAD.z) - padColliderR(0.31)).toBeGreaterThan(1.0);
+    // and the hero can walk there from its start round the rocket, the pad, the sofa and an item (r 0.5 + the walker) on every spot, never into any of them
+    const walker = 0.31, circles = [{ x: 0, z: 0, r: 2.0 }, { x: PAD.x, z: PAD.z, r: padColliderR(walker) }, { x: p.x, z: p.z, r: rocketColliderR(p, walker) + 0.05 }, ...SPOTS.map((s) => ({ x: s.x, z: s.z, r: 0.5 + walker }))];
+    const start = { x: 0.5, z: 5.17 }, path = routeAround(start, g.stand, circles); let a = start;
+    for (const b of path) { for (let k = 0; k <= 40; k++) { const t = k / 40, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t; for (const c of circles) expect(Math.hypot(x - c.x, z - c.z), `${cls} route vs circle at ${c.x.toFixed(1)},${c.z.toFixed(1)}`).toBeGreaterThan(c.r * 0.8); } a = b; }
   });
   it('the rocket stands in the 308 degree gap round the sofa between the cloud ring and the spot ring (phone, tablet, wide)', () => {
     for (const p of Object.values(ROCKET_PLACES)) { const ang = (((Math.atan2(p.x, p.z) * 180) / Math.PI) + 360) % 360; expect(ang).toBeGreaterThan(300); expect(ang).toBeLessThan(322); expect(Math.hypot(p.x, p.z)).toBeGreaterThan(3.8); expect(Math.hypot(p.x, p.z)).toBeLessThan(4.6); }

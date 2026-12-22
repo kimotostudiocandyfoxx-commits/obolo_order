@@ -96,10 +96,13 @@ export function detourPath(from: { x: number; z: number }, path: { x: number; z:
 /** how far the leaf swings open (rad about its vertical hinge; negative = outward) */
 /** the door model is turned this far (rad, toward the hero side) so that its back door faces left-and-away from the sofa and the camera can swing round to it; the porthole stays in view, three-quarters on */
 export const DOOR_YAW = 0.85; // (no longer used by the model: see rocketDoorYaw)
-/** the middle of the free gap between the placement spots s7 and s8 on their ring (radius 6.1, at 285.5 and 330.5 degrees from +z): the point the back door looks at */
-export const DOOR_AIM = { x: 6.1 * Math.sin((308 * Math.PI) / 180), z: 6.1 * Math.cos((308 * Math.PI) / 180) };
-/** the rocket's turn about +y: its back door faces the free gap between the spots s7 and s8 (away from the sofa, not at either spot); its porthole looks back toward the sofa side */
-export const rocketDoorYaw = (p: { x: number; z: number }) => Math.atan2(-(DOOR_AIM.x - p.x), -(DOOR_AIM.z - p.z));
+/**
+ * Which way the rocket faces (owner 12/22): diagonally to the RIGHT-FRONT as the first-view camera sees it: its porthole points ROCKET_FACING_DEG degrees from +z (toward the camera) toward +x (the screen's right).
+ * The back door is then on the opposite, back-left side: it looks toward -x, -z, away from the sofa, the pad and the spots s1..s5; the nearest spot ring to the hero's stand spot there is s7 (more than 1.0 clear, tested).
+ */
+export const ROCKET_FACING_DEG = 40;
+/** the rocket's turn about +y: the porthole (which sits `portholeRad` off the model's +z axis) points ROCKET_FACING_DEG from +z toward +x */
+export const rocketDoorYaw = (_p?: { x: number; z: number }) => (ROCKET_FACING_DEG * Math.PI) / 180 - ROCKET.portholeRad;
 export const DOOR_OPEN_RAD = -100 * (Math.PI / 180);
 /** opening: an ease-out with a tiny overshoot (about 3 %), 0.75 s; closing: a plain ease in-out, 0.6 s */
 export const DOOR_OPEN_S = 0.75, DOOR_CLOSE_S = 0.6;
