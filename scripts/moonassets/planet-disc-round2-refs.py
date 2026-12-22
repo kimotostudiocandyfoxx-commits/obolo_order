@@ -35,3 +35,38 @@ ring=(u[...,3]>0.5)&(chroma<0.10)&(mn>0.6)
 pink=hexc('#F9CBDB');o=u[...,:3].copy();o[ring]=o[ring]*0.35+pink*0.65
 flat(np.dstack([o,u[...,3]]),f'{D}/refs/r2-uranus-pink.png')
 print('ok',int(ring.sum()))
+
+# ---- icon swap (owner 2026-12-22): Uranus gets a HEART instead of the cube, Pluto a BOOK instead of the heart. Painted over the references in the same pale soft-white style.
+from PIL import ImageFilter
+def medring(a,cx,cy,r):
+    H=a.shape[0];yy,xx=np.mgrid[0:H,0:H];d=np.hypot(xx-cx,yy-cy);m=(d>r)&(d<r*1.5)&(a[...,3]>0.9);return np.median(a[...,:3][m],0)
+def cover(a,cx,cy,r):
+    H=a.shape[0];yy,xx=np.mgrid[0:H,0:H];d=np.hypot(xx-cx,yy-cy);col=medring(a,cx,cy,r);w=np.clip((r-d)/(r*0.25),0,1)[...,None];a[...,:3]=a[...,:3]*(1-w)+col*w
+    return a
+def heart_mask(H,cx,cy,s):
+    yy,xx=np.mgrid[0:H,0:H];x=(xx-cx)/s;y=-(yy-cy)/s*1.0;return ((x**2+y**2-1)**3-x**2*y**3)<=0
+def book_mask(H,cx,cy,s):
+    im=Image.new('L',(H,H),0);d=ImageDraw.Draw(im)
+    d.polygon([(cx-s,cy-s*0.55),(cx-s*0.08,cy-s*0.42),(cx-s*0.08,cy+s*0.6),(cx-s,cy+s*0.48)],fill=255)
+    d.polygon([(cx+s,cy-s*0.55),(cx+s*0.08,cy-s*0.42),(cx+s*0.08,cy+s*0.6),(cx+s,cy+s*0.48)],fill=255)
+    return np.asarray(im.filter(ImageFilter.GaussianBlur(1.2)))/255>0.5
+def paint(a,mask,alpha=0.62):
+    soft=np.asarray(Image.fromarray((mask*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5))).astype(float)/255*alpha
+    edge=np.asarray(Image.fromarray((mask*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))).astype(float)/255
+    a[...,:3]=a[...,:3]*(1-soft[...,None])+np.array([1,1,1])*soft[...,None]
+    return a
+def find_icon(a,rmax):   # the paler soft blob of an icon on the body: strongest local light excess
+    H=a.shape[0];L=a[...,:3]@np.array([.3,.59,.11]);yy,xx=np.mgrid[0:H,0:H];ins=np.hypot(xx-H/2,yy-H/2)<rmax
+    g=lambda s:np.asarray(Image.fromarray((L*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s))).astype(float)/255
+    e=(g(7)-g(28))*ins;iy,ix=np.unravel_index(np.argmax(e),e.shape);return ix,iy
+for src,dst,kind in [('patterns/uranus-P1.png','refs/pat-uranus-P1-heart','heart'),('refs/r2-uranus-pink.png','refs/r2-uranus-pink-heart','heart'),('patterns/pluto-P3.png','refs/pat-pluto-P3-book','book')]:
+    import os
+    path=f'{D}/{src}'
+    if not os.path.exists(path): path=f'{D}/refs/r2-uranus-pink.png'
+    a=np.asarray(Image.open(path).convert('RGBA')).astype(float)/255;H=a.shape[0]
+    if kind=='heart' and 'uranus-P1' in src: ix,iy=int(H*0.425),int(H*0.49)
+    elif kind=='heart': ix,iy=int(H*0.425),int(H*0.49)
+    else: ix,iy=int(H*0.66),int(H*0.565)
+    a=cover(a,ix,iy,H*(0.095 if kind=='heart' else 0.15))
+    a=paint(a,heart_mask(H,ix,iy,H*0.055) if kind=='heart' else book_mask(H,ix,iy,H*0.085))
+    flat(a,f'{D}/{dst}.png');print(dst,ix,iy)
