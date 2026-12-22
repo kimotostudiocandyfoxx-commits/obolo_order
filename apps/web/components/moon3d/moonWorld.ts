@@ -44,10 +44,12 @@ import { createGround, type Ground } from './ground';
 import { createSummonPad, type PadEvent, type SummonPad } from './SummonPad';
 import type { ShellData } from './shellGlb';
 import { buildRocket, type RocketBuild, type RocketData } from './rocketModel';
+import { createRocketPlay } from './rocketPlay';
+import { createRocketFx, type RocketFx } from './rocketFx';
 import { createPlacementWorld, type PlaceWorld } from './placementWorld';
 import { spotById, type Catalog } from '@/lib/moon3d/itemPlacement';
 import type { PlacementController } from '@/lib/moon3d/placementController';
-import { avoidRocket, detourPath, enterBusy, enterCam, enterGeo, enterIdle, enterStep, enterTap, rocketColliderR, rocketPlaceFor, rocketSolid, screenClass, ROCKET, type EnterState, type RocketPlace, type RocketSize } from '@/lib/moon3d/rocket';
+import { avoidRocket, detourPath, rocketColliderR, rocketPlaceFor, rocketSolid, screenClass, ROCKET, type RocketPlace } from '@/lib/moon3d/rocket';
 import { PAD, PICK_CAM, padFocus, padCamOffset, padHeroSlot, padPickDist, RIM_DWELL, RIM_STOP_SPEED, nearPadRim, outsidePad, padColliderR, padExitSpot, padFriendSpot, padGap, dwellIdle, dwellStep, PORTRAIT_PAN, START_X, avoidPad, isPortraitView, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
 import { SKY_BOT } from '@/lib/bluena/skyLook';
 import { createBluenaFollower } from './bluenaModel';
@@ -110,7 +112,7 @@ export type WorldOpts = {
   onProject: (list: Proj[]) => void;
   /** the summon pad (lib/moon3d/summon.ts): null / omitted = no pad (?summon=0) */
   /** the decorative Moon rocket at the left of the sofa (?rocket=0 / a failed load = null): a solid, idles, not interactive */
-  rocket?: { data: RocketData; /** ?rocketat= override */ override: RocketPlace | null; size: RocketSize; reduced: boolean; /** ?rocketwindow=1 (door model): the porthole shows the seated hero (stencil portal) */ window?: { chibi: string } | null; /** ?rocketenter=1 (door model): a tap on the rocket walks the hero in through the back door; a second tap lets them out */ enter?: boolean } | null;
+  rocket?: { data: RocketData; /** ?rocketat= override */ override: RocketPlace | null; reduced: boolean; /** a tap on the rocket walks the hero in through the back door (?rocketenter=0 = off) */ enter: boolean; /** ?rocketlaunch=1: after the hero is in, the hull lifts off and flies toward a planet */ launch: boolean; /** the seam: called when the launch has faded the scene (planet id) */ onLaunchComplete?: (planetId: string) => void } | null;
   /** ?place=1: the placed decorative items (components/moon3d/placementWorld.ts); omitted / null = the plaza is exactly as before */
   place?: { controller: PlacementController; catalog: Catalog; reduced: boolean } | null;
   summon?: { variant: PadVariant; picker: PickerMode; reduced: boolean; onEvent: (e: PadEvent) => void; shell?: ShellData | null } | null;
@@ -119,7 +121,7 @@ export type WorldOpts = {
 export function createMoonWorld(o: WorldOpts) {
   const SC = scaleFor(o.fscale, o.friendSource === 'moonWalk' ? 'walk' : 'float');
   const camDist = o.camNear ? CAM_J.dist / SC.fs : CAM_J.dist;
-  const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: 'high-performance', stencil: !!o.rocket?.window });
+  const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(o.dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
@@ -202,11 +204,11 @@ export function createMoonWorld(o: WorldOpts) {
     onEvent: (e) => { if (e.type === 'confirm' && e.entry.kind === 'friend') ensureFriend(e.entry.id); o.summon?.onEvent(e); },
   }) : null;
 
-  // ---- the Moon rocket (components/moon3d/rocketModel.ts): 2 draws, a solid, a tiny idle; no tap handling ----
+  // ---- the Moon rocket (components/moon3d/rocketModel.ts): 5 draws, a solid, a tiny idle; its plays (the entrance, the launch) are components/moon3d/rocketPlay.ts ----
   // its place depends on the screen (a portrait phone sees only the near-left corner of the ring: lib/moon3d/rocket.ts); `rocketAt` is the current one and the solid below follows it
   const rocketClass = () => (typeof window !== 'undefined' ? screenClass(window.innerWidth, window.innerHeight) : 'wide');
-  const rocketAt: RocketPlace = o.rocket ? { ...rocketPlaceFor(rocketClass(), o.rocket.override, o.rocket.size) } : { x: 0, z: 0, h: 1 };
-  const rocket: RocketBuild | null = o.rocket ? buildRocket(o.rocket.data, rocketAt, (m, k) => bend(m, k), { reduced: o.rocket.reduced, window: o.rocket.window }) : null;
+  const rocketAt: RocketPlace = o.rocket ? { ...rocketPlaceFor(rocketClass(), o.rocket.override) } : { x: 0, z: 0, h: 1 };
+  const rocket: RocketBuild | null = o.rocket ? buildRocket(o.rocket.data, rocketAt, (m, k) => bend(m, k), { reduced: o.rocket.reduced }) : null;
   if (rocket) scene.add(rocket.group);
 
   // ---- dome ----
@@ -242,9 +244,8 @@ export function createMoonWorld(o: WorldOpts) {
   const rocketSol = o.rocket ? rocketSolid(rocketAt, SC.HERO_R * U) : null;
   if (rocketSol) solids.push(rocketSol);
   const placeW: PlaceWorld | null = o.place ? createPlacementWorld({ scene, renderer, decorate: (m, k) => bend(m, k), controller: o.place.controller, catalog: o.place.catalog, solids, hero: HERO_H, walkerR: SC.HERO_R * U, shadow, project: (x, y, z) => screenB(x, y, z), reduced: o.place.reduced }) : null;
-  // ---- the enter prototype (?rocketenter=1, door model only; lib/moon3d/rocket.ts enterStep): not part of the default behaviour
-  const enterOn = !!(o.rocket?.enter && rocket?.door);
-  let enter: EnterState = enterIdle(), entK = 0, entHide = 0;
+  let play: ReturnType<typeof createRocketPlay> | null = null; // created once the hero, the camera and the fx exist (below)
+  const rocketFx: RocketFx | null = o.rocket?.launch || o.rocket?.enter ? createRocketFx(scene, (m, k) => bend(m, k)) : null; // the launch's painted puffs and stars (components/moon3d/rocketFx.ts): 2 draws while any is alive
   if (o.summon) solids.push({ x: PAD.x * HERO_H, z: PAD.z * HERO_H, yaw: 0, half: 0, r: padColliderR(SC.HERO_R * U) * HERO_H });
   /** where the player starts: south of the centre, so the near friends are in the first view (Jupiter's start is south of My Tree too) */
   const START = { x: START_X / U, z: 15 }; // a little right of the centre line (lib/moon3d/summon.ts START_X): the summon pad stands diagonally right of the sofa
@@ -576,11 +577,7 @@ export function createMoonWorld(o: WorldOpts) {
       camPos.x += 4 * kc * (1 - kc) * chatDetour.x; camPos.z += 4 * kc * (1 - kc) * chatDetour.z;
       camLook.lerp(tmpV.set(chatTarget.x, chatEye + bendY(chatTarget.x, chatTarget.z), chatTarget.z), kc);
     }
-    if (enterOn && rocket && entK > 0.001) {
-      const ec = enterCam(rocketAt, enterGeo(rocketAt, rocket.group.rotation.y, SC.HERO_R * U)), e = ease(entK);
-      camPos.lerp(v3b.set(ec.pos.x, ec.pos.y + bendY(ec.pos.x, ec.pos.z), ec.pos.z), e);
-      camLook.lerp(tmpV.set(ec.look.x, ec.look.y + bendY(ec.look.x, ec.look.z), ec.look.z), e);
-    }
+    if (play) play.camera(camPos, camLook); // the rocket's entrance arc / launch follow (components/moon3d/rocketPlay.ts)
     cam.position.copy(camPos);
     const fov0 = aspectFov(cam.aspect);
     cam.fov = fov0 + (CAM.seatFov - fov0) * k + ((chatMode === 'two' ? SHOT.fovV : CHAT.fov) - fov0) * kc;
@@ -602,7 +599,7 @@ export function createMoonWorld(o: WorldOpts) {
     renderer.setSize(W, H, false);
     cam.aspect = W / H;
     cam.updateProjectionMatrix();
-    if (rocket && o.rocket) { const np = rocketPlaceFor(screenClass(W, H), o.rocket.override, o.rocket.size); if (np.x !== rocketAt.x || np.z !== rocketAt.z || np.h !== rocketAt.h) { Object.assign(rocketAt, np); rocket.place(rocketAt); Object.assign(rocketSol!, rocketSolid(rocketAt, SC.HERO_R * U)); } }
+    if (rocket && o.rocket) { const np = rocketPlaceFor(screenClass(W, H), o.rocket.override); if (np.x !== rocketAt.x || np.z !== rocketAt.z || np.h !== rocketAt.h) { Object.assign(rocketAt, np); rocket.place(rocketAt); Object.assign(rocketSol!, rocketSolid(rocketAt, SC.HERO_R * U)); } }
     browser?.setView(W, H); dome.setView(W, H, renderer.getPixelRatio());
   }
   const ro = new ResizeObserver(resize);
@@ -683,7 +680,7 @@ export function createMoonWorld(o: WorldOpts) {
     }
     return ms.phase === 'plaza' ? { kind: 'ground', x: 0, z: 0 } : { kind: 'none' };
   }
-  /** a press on the rocket (its screen disc: centre 0.45 h up, radius about 0.5 h), for the enter prototype only */
+  /** a press on the rocket (its screen disc: centre 0.45 h up, radius about 0.5 h) */
   const hitRocket = (clientX: number, clientY: number) => {
     const r = o.canvas.getBoundingClientRect(), sx = clientX - r.left, sy = clientY - r.top;
     const p = screenB(rocketAt.x, rocketAt.h * 0.45, rocketAt.z);
@@ -692,6 +689,18 @@ export function createMoonWorld(o: WorldOpts) {
   // ---- input: Jupiter's (MeadowLab.tsx L383-475): hold = move toward the finger (screen direction = world direction), a short tap picks ----
   const inp: MeadowInput = { hold: false, dx: 0, dz: 0, amt: 0 };
   const setInp = (hold: boolean, dx = 0, dz = 0, amt = 0) => { inp.hold = hold; inp.dx = dx; inp.dz = dz; inp.amt = amt; };
+  let lastFade = 0;
+  if (o.rocket && rocket && rocketSol) play = createRocketPlay({
+    rocket, at: rocketAt, solid: rocketSol, solids: () => solids, U, walkerR: SC.HERO_R * U, reduced: o.rocket.reduced, enterOn: o.rocket.enter, launchOn: o.rocket.launch,
+    hero: () => ({ x: P.x, z: P.z }), setHero: (x, z) => { st.x = x / U; st.z = z / U; st.vx = st.vz = 0; }, steer: (dx, dz) => setInp(true, dx, dz, 1), stop: () => setInp(false),
+    face: (x, z) => { st.face = Math.atan2(x - P.x, -(z - P.z)); }, bendY: (x, z) => bendY(x, z),
+    puff: (x, y, z, h, big) => { rocketFx?.burst(x, y, z, h * 0.55, big); },
+    trail: (x, y, z, size) => { rocketFx?.trail(x, y, z, size); },
+    planet: (id) => { const so = skyObjs.find((q) => q.p.id === id) ?? skyObjs[0]; if (!so) return null; const d = so.mesh.position.clone().sub(cam.position).normalize(); return { dir: { x: d.x, y: d.y, z: d.z } }; },
+    grow: (id, k) => { const so = skyObjs.find((q) => q.p.id === id) ?? skyObjs[0]; so?.mesh.scale.setScalar(k); },
+    fade: (k) => { if (Math.abs(k - lastFade) > 0.004 || k === 0 || k === 1) { lastFade = k; o.canvas.style.opacity = k <= 0 ? '' : String(1 - k); } },
+    onLaunchComplete: o.rocket.onLaunchComplete, plazaOk: () => ms.phase === 'plaza',
+  });
   type Down = { x: number; y: number; t: number; ts: number; id: number; steered: boolean; onSofa: boolean; onSky: boolean };
   let dn: Down | null = null;
   let skyPtr = -1; // the pointer that is swiping the sky planets (?sky=1)
@@ -724,7 +733,8 @@ export function createMoonWorld(o: WorldOpts) {
   /** let go of everything: the press, the stick, the keys (blur, visibilitychange, pagehide, contextmenu, an overlay, the watchdog) */
   const releaseSteer = (reason: string) => { feed({ t: 'reset', reason, now: performance.now() }); dn = null; setInp(false); steerL = 0; keys.clear(); };
   const onDown = (e: PointerEvent) => {
-    if (enterOn && enterBusy(enter)) return; // the entrance plays out on its own
+    if (play?.inside()) { play.tap(); return; } // inside the rocket: any press lets the hero out
+    if (play?.busy()) return; // the entrance / launch plays out on its own
     if (e.pointerType === 'mouse') mouseButtons = e.buttons;
     if (run.phase === 'running' && (pendingChat || !shot)) { cancelRunChat(); } // a new touch ends the auto-run at once (it can never latch)
     if (padPtr('down', e)) return;
@@ -764,13 +774,13 @@ export function createMoonWorld(o: WorldOpts) {
     if (e.timeStamp - d.ts < TAP.maxMs && Math.hypot(e.clientX - d.x, e.clientY - d.y) < TAP.maxPx) {
       if (placeW && ms.phase === 'plaza') { const rc = o.canvas.getBoundingClientRect(); if (placeW.tap(e.clientX - rc.left, e.clientY - rc.top)) return; } // ?place=1 edit mode: a tap on a spot / an item opens its sheet
       const t = pick(e.clientX, e.clientY);
-      if (enterOn && rocket && (t.kind === 'ground' || t.kind === 'none') && ms.phase === 'plaza' && !pad?.isOpen() && hitRocket(e.clientX, e.clientY)) { enter = enterTap(enter); return; }
+      if (play && o.rocket?.enter && (t.kind === 'ground' || t.kind === 'none') && ms.phase === 'plaza' && !pad?.isOpen() && hitRocket(e.clientX, e.clientY)) { play.tap(); return; }
       // the sofa sits only when the press began and ended on it (never the end of a steering hold)
       if (t.kind === 'sofa' && (!d.onSofa || d.steered)) return;
       o.onTap(t);
     }
   };
-  const hold = window.setInterval(() => { if (enterOn && enterBusy(enter)) return; const d = dn; if (d && performance.now() - d.t > TAP.holdMs && !inp.hold) steer(d.x, d.y); }, 60); // a hold without moving the finger still moves
+  const hold = window.setInterval(() => { if (play?.busy()) return; const d = dn; if (d && performance.now() - d.t > TAP.holdMs && !inp.hold) steer(d.x, d.y); }, 60); // a hold without moving the finger still moves
   o.canvas.addEventListener('pointerdown', onDown);
   o.canvas.addEventListener('pointermove', onMove);
   o.canvas.addEventListener('pointerup', onUp);
@@ -864,20 +874,8 @@ export function createMoonWorld(o: WorldOpts) {
       if (hold && !fo.frozen) { fo.w0 = f.w; f.ph = st.t * f.w + f.ph; f.w = 0; fo.frozen = true; }
       else if (!hold && fo.frozen) { f.w = fo.w0; f.ph = f.ph - st.t * f.w; fo.frozen = false; }
     }
-    if (enterOn && rocket && rocketSol) {
-      const g = enterGeo(rocketAt, rocket.group.rotation.y, SC.HERO_R * U);
-      const eo = enterStep(enter, dt, { x: P.x, z: P.z }, g, rocket.door!.openness());
-      enter = eo.s;
-      if (eo.door === 'open') rocket.door!.open(); else if (eo.door === 'close') rocket.door!.close();
-      rocketSol.r = eo.ghost ? 0 : rocketSolid(rocketAt, SC.HERO_R * U).r;
-      entK += Math.max(-dt / 1.3, Math.min(dt / 1.3, eo.cam - entK)); entHide = eo.hide;
-      if (enter.stage !== 'idle') {
-        if (eo.hold) { st.x = g.inside.x / U; st.z = g.inside.z / U; st.vx = st.vz = 0; setInp(false); }
-        else if (eo.steer) { const dx = eo.steer.x - P.x, dz = eo.steer.z - P.z, l = Math.hypot(dx, dz) || 1; setInp(true, dx / l, dz / l, 1); }
-        else setInp(false);
-        if (eo.face) st.face = Math.atan2(eo.face.x - P.x, -(eo.face.z - P.z));
-      }
-    }
+    if (play) play.frame(dt, cam.position);
+    rocketFx?.update(dt, cam);
     const dash0 = st.dash, px0 = st.x, pz0 = st.z;
     stepMeadow(st, inp, dt);
     // Jupiter's dash stops 1.6 units short of the friend (world.ts, a file this scene must not edit); the Moon figures are bigger, so the stop is re-done here with scale.ts DASH_STOP (same ease, same duration)
@@ -1039,7 +1037,7 @@ export function createMoonWorld(o: WorldOpts) {
       }
       if (chatId === null && chatK <= 0 && [...hideK.values()].every((v) => v <= 0)) { hideAt.clear(); hideK.clear(); }
     }
-    const hg = Math.max(entHide, chatMode === 'two' ? (heroShown ? 0 : 1) : smooth(0, 1, hideK.get('hero') ?? 0));
+    const hg = Math.max(play?.hide() ?? 0, chatMode === 'two' ? (heroShown ? 0 : 1) : smooth(0, 1, hideK.get('hero') ?? 0));
     player.scale.setScalar(Math.max(0.001, 1 - hg) * (heroKind === 'avatar' ? SC.HERO_H_U : 1)); player.visible = hg < 0.999;
     if (lieK > 0.001) {
       const k = ease(lieK);
@@ -1273,10 +1271,9 @@ export function createMoonWorld(o: WorldOpts) {
     steerInfo: () => ({ active: sm.active, reason: sm.reason, forced: sm.forced, hold: inp.hold, dn: !!dn }),
     releaseSteer,
     place: placeW ? { stats: placeW.stats, previews: placeW.previews, spotY: (id: string) => { const sp = spotById(id); return sp ? screenB(sp.x, 0, sp.z).y / H : null; }, /** a spot's centre in canvas pixels (tests / debugging) */ spotXY: (id: string) => { const sp = spotById(id); if (!sp) return null; const q = screenB(sp.x, 0.2, sp.z); return { x: q.x, y: q.y, front: q.z < 1 }; } } : null,
-    rocketDoor: rocket?.door ? { open: () => rocket.door!.open(), close: () => rocket.door!.close(), openness: () => rocket.door!.openness(), setOpen: (k: number) => rocket.door!.setOpen(k) } : null,
-    rocketEnter: { tap: () => { enter = enterTap(enter); return enter.stage; }, stage: () => enter.stage },
-    rocketAt: () => ({ ...rocketAt, yaw: rocket?.group.rotation.y ?? 0 }),
-    stats: () => ({ place: placeW?.stats() ?? null, windowCost: rocket?.windowCost ?? null, rocketTris: rocket?.tris ?? 0, draws: lastCalls, tris: lastTris, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, budget: BUDGET, dome: dome.stats }),
+    /** test / debug: the rocket (door, entrance, launch) */
+    rocket: rocket && play ? { launch: (planet = 'jupiter') => play!.launch(planet), tap: () => play!.tap(), cancel: () => play!.cancel(), stage: () => play!.stage(), busy: () => play!.busy(), door: { open: () => rocket.door.open(), close: () => rocket.door.close(), openness: () => rocket.door.openness(), setOpen: (k: number) => rocket.door.setOpen(k) }, at: () => ({ ...rocketAt, yaw: rocket.group.rotation.y }), camPos: () => cam.position.toArray(), colliders: () => solids.map((c) => ({ x: +(c.x * U).toFixed(3), z: +(c.z * U).toFixed(3), r: +(c.r * U).toFixed(3), half: c.half * U, yaw: c.yaw })) } : null,
+    stats: () => ({ place: placeW?.stats() ?? null, rocketTris: rocket?.tris ?? 0, draws: lastCalls, tris: lastTris, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, budget: BUDGET, dome: dome.stats }),
     seatApproach: () => seats[0].approach,
     /** the seated browser (null with ?browse=arc): the page tells it when a large view is open and reads the focus for the large view's neighbours */
     browser,
@@ -1297,7 +1294,7 @@ export function createMoonWorld(o: WorldOpts) {
       document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', onBlur); window.removeEventListener('pagehide', onPageHide); steerDbg?.remove();
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp); o.canvas.removeEventListener('pointercancel', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      pad?.dispose(); rocket?.dispose(); placeW?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
+      pad?.dispose(); play?.dispose(); rocketFx?.dispose(); rocket?.dispose(); placeW?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
       kitFriends.dispose();
       ground.dispose();
       [skyGeo, shGeo, fGeo, starGeo].forEach((g) => g.dispose());
