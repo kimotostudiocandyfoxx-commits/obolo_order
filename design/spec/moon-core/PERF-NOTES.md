@@ -126,8 +126,19 @@ Fast 4G: better by 0.4-0.8 s but inside the noise (a second batch of 4 gave 5.3 
 | 7 | shaders | `moonWorld.ts`: recompiles after the first one use `compileAsync` when `KHR_parallel_shader_compile` exists (the first stays synchronous: the first frame needs it). **Not done:** merging the `bend()` keys (53 programs): cannot be measured with software GL and a wrong merge changes a look | not measurable here |
 | 8 | texture recompress | `bati-moon.glb` body texture JPEG q78: 332 -> 279 KB, PSNR 42 dB, geometry untouched. `rocket.glb` / `rocket_door.glb` left alone (the rocket agent is replacing them) | -53 KB |
 | 9 | icon | `icon-192.png` 256-colour PNG: 79 -> 36 KB, PSNR 38 dB, side-by-side looks identical | -43 KB on every first visit |
-| 4 | build before the models | **not done yet**: see below | |
+| 4 | build before the models | **rocket done** (round 3 below); sofa / ring / shell are still waited for | |
 
 Item 4 needs a late-add for the rocket in `moonWorld.ts` (the rocket's solid, avoidance, detour, door, enter and stencil-window code are all built at world creation and the rocket agent is changing exactly those lines), and a late sofa is not possible without moving `sofa.obstacles`, `seats` and `tableTop` (read synchronously while the world is built). The rocket is the only decorative one (228 KB, ~1.1 s on slow 4G); it should be done after the rocket work is merged.
 
 Production-critical diffs of this round: `app/layout.tsx` (the font script, the five host imports), `next.config.ts` (one `headers()` entry), new `components/LazyHosts.tsx`, new `components/dachi/OboloCardHost.tsx` (+ the host removed from `OboloCardPanel.tsx`).
+
+## Round 3: the plaza no longer waits for the rocket (item 4)
+
+`moonWorld.ts`: `world.addRocket(data | null)` builds the rocket (door model, `rocketPlay` entrance and launch) when its file has loaded. `Moon3DLab` creates the world as soon as sofa, ring and shell are in, then loads the rocket and calls `addRocket`. From the first frame the rocket's **collider and the friends' avoidance already hold its place** (they only need its position), so nothing walks through the spot meanwhile; nothing is drawn and a tap on it does nothing (`play` does not exist yet). A failed load drops the collider (as before: no rocket, no collider). `?rocket=0` and `?rocketat=` work as before; the placement items and the pad / chat cameras read the same solids. `rocket_door.glb` moved from the HTML-head preloads that gate the first frame to the low-priority ones (`fetchPriority:low`, skipped with `?rocket=0`); the sofa, ring and shell preloads are unchanged. Checked in the production build: the enter flow runs the same stages as before (`walkTo > goIn > inside`), no console errors, `?rocket=0` has no rocket, `?rocketat=-6,10,2` puts it there.
+
+| 4x CPU, median of 3 (s) | first draw | hero | all | bytes |
+|---|---|---|---|---|
+| fast 4G before / after | 5.0 / 4.75 | 7.5 / 7.5 | 8.0 / 7.8 | 4.8 MB |
+| slow 4G before / after | 14.0 / 13.6 | 16.3 / 15.6 | 22.5 / 21.0 | 4.7 MB |
+
+Honest reading: 0.2-0.4 s on the first draw and 0.7-1.5 s on "all" on slow 4G, about what 228 KB costs at 0.2 MB/s once it is no longer first in line; on fast 4G it is inside the noise. The sofa, ring and shell cannot be late: `buildSofaGlb` returns the obstacles, seats and table top the world reads while it is built.
