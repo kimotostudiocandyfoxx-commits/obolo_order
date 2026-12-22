@@ -31,3 +31,4 @@
 - 2026-12-22T04:19 MOON_MB: ok ¥9.75 (cost field 0.062927) 1024x1024 alpha=true 624628 bytes (total ¥146.0)
 - 2026-12-22T04:19 PLUTO_P3: ok ¥9.77 (cost field 0.063047) 1024x1024 alpha=true 599364 bytes (total ¥155.8)
 - 2026-12-22T04:19 run done: ¥155.8
+- 2026-12-22 round 2 (owner picks, 10 pictures: Mercury now, Venus P2, Mars P1, Saturn now, Neptune P2, Uranus P1, Uranus P1+pink, Moon M-A, Moon M-B, Pluto P3): GH dry run estimated ¥86.4 for 9 (¥96 for 10 locally), cap ¥160 -> ¥170 for 10. A first real dispatch of the 9-image job file (cube on Uranus) was cancelled by me within about 30 s when the owner's icon change (Uranus heart, Pluto book) arrived; it logged no finished picture. If an image call was in flight at that moment it may have been billed without being recorded (unknown, at most about ¥10). Second real dispatch: 10 pictures, no retries, ¥97.41 actual (¥9.71-9.78 each). Total recorded ¥155.76.
