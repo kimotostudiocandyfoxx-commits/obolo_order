@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { Carousel } from './Carousel';
+import { Stage2D } from './Stage2D';
+import type { StageComponent, StageProps, StageStep } from '@/lib/profile/stage';
 import { ListsCtx, pickLists, useLists, type ListIds } from './lists';
 import { EarsIcon, GlassesIcon, MaskArt, type Acc } from './Glasses';
 import { MASKS, maskJa, type MaskId } from '@/lib/profile/masks';
-import type { EarId } from '@/lib/profile/ears';
+import { earArt, type EarId } from '@/lib/profile/ears';
 import { GLASSES, glassesJa, type GlassesId } from '@/lib/profile/glasses';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
 import { MEMBER_COLORS, MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
@@ -37,6 +39,8 @@ export type ProfileFlowProps = {
   showPhoto?: boolean;
   /** the menus to offer (ids; default = everything drawn); the screens render whatever is listed */
   lists?: ListIds;
+  /** the visual STAGE (top area); default = the 2D one. Swap in another with the same props (lib/profile/stage.ts) */
+  Stage?: StageComponent;
   /** show the small "test only" notes (lab) */
   labNotes?: boolean;
   onDone?: (p: Profile) => void;
@@ -60,6 +64,8 @@ const CSS = `
   .pf-title{font-size:34px!important}
 }
 @media (prefers-reduced-motion:no-preference){.pf-step{animation:pfin .22s ease-out}}
+@media (prefers-reduced-motion:reduce){[data-mirror-slot]{animation:none!important}}
+@keyframes pfbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes pfin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .pf-root input,.pf-root select{font-family:inherit}
 `;
@@ -83,7 +89,7 @@ const Title = ({ t, children, sub }: { t: Tokens; children: ReactNode; sub?: Rea
 );
 const Note = ({ t, children, color }: { t: Tokens; children: ReactNode; color?: string }) => <p style={{ margin: '10px 4px 0', fontFamily: FONT, fontWeight: 500, fontSize: 14, lineHeight: 1.5, color: color ?? t.sub }}>{children}</p>;
 
-export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, onDone }: ProfileFlowProps) {
+export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, Stage = Stage2D as StageComponent, onDone }: ProfileFlowProps) {
   const t = TOKENS[look];
   const [d, dispatch] = useReducer(reduce, undefined, () => ({ ...initialDraft(), ...initial }));
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -113,6 +119,13 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
   const steps = stepsFor(d, now);
   const stepIdx = Math.max(0, steps.indexOf(d.step));
   const wide = useWide();
+  const camRef = useRef<HTMLInputElement>(null);
+  const stageEl = (step: StageStep) => (
+    <Stage step={step} animal={d.ears} colour={d.colour} robe={d.robe} glasses={d.glasses} colours={MEMBER_COLOR_IDS}
+      photo={{ state: photoUrl ? 'captured' : 'idle', url: photoUrl }} onShutter={() => camRef.current?.click()}
+      onRotate={(delta) => dispatch({ t: 'colour', id: MEMBER_COLOR_IDS[((Math.max(0, MEMBER_COLOR_IDS.findIndex((c) => c === d.colour)) + delta) % MEMBER_COLOR_IDS.length + MEMBER_COLOR_IDS.length) % MEMBER_COLOR_IDS.length] })}
+      onRetry={() => undefined} {...({ wide } as object)} />
+  );
   const go = () => dispatch({ t: 'next', now });
   const back = () => dispatch({ t: 'back' });
 
@@ -147,12 +160,12 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
 
         <div className="pf-body" key={done ? 'done' : d.step}>
           <div className="pf-step" style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-            {done ? <Done t={t} p={done} /> : d.step === 'name' ? <NameStep t={t} d={d} dispatch={dispatch} /> : d.step === 'birth' ? <BirthStep t={t} d={d} dispatch={dispatch} now={now} />
-              : d.step === 'face' ? <FaceStep t={t} d={d} dispatch={dispatch} canPhoto={canPhoto} showPhoto={showPhoto} photoUrl={photoUrl} photoErr={photoErr} onFile={onFile} onDrop={dropPhoto} labNotes={labNotes} now={now} wide={wide} />
-              : d.step === 'ears' ? <EarsStep t={t} d={d} dispatch={dispatch} wide={wide} />
-              : d.step === 'colour' ? <ColourStep t={t} d={d} dispatch={dispatch} wide={wide} />
+            {done ? <Done t={t} p={done} stageEl={stageEl} /> : d.step === 'name' ? <NameStep t={t} d={d} dispatch={dispatch} /> : d.step === 'birth' ? <BirthStep t={t} d={d} dispatch={dispatch} now={now} />
+              : d.step === 'face' ? <FaceStep t={t} d={d} dispatch={dispatch} canPhoto={canPhoto} showPhoto={showPhoto} photoUrl={photoUrl} photoErr={photoErr} onFile={onFile} onDrop={dropPhoto} labNotes={labNotes} now={now} wide={wide} stageEl={stageEl} camRef={camRef} />
+              : d.step === 'ears' ? <EarsStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} />
+              : d.step === 'colour' ? <ColourStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} />
               : d.step === 'glasses' ? <GlassesStep t={t} d={d} dispatch={dispatch} now={now} wide={wide} />
-              : <ConfirmStep t={t} d={d} spec={spec} tier={tier} photoUrl={photoUrl} err={err} />}
+              : <ConfirmStep t={t} d={d} spec={spec} tier={tier} photoUrl={photoUrl} err={err} stageEl={stageEl} />}
           </div>
         </div>
 
@@ -258,12 +271,25 @@ function MaskPicker({ t, d, value, onPick, wide }: { t: Tokens; d: Draft; value:
 }
 
 const MODE_JA = { photo: 'しゃしん', animal: 'どうぶつ', mask: 'おめん' } as const;
-function FaceStep({ t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onFile, onDrop, labNotes, now, wide }: SP & { canPhoto: boolean; showPhoto: boolean; photoUrl: string | null; photoErr: string | null; onFile: (f: File | null | undefined) => void; onDrop: () => void; labNotes: boolean; now?: Date; wide: boolean }) {
+/** the controls under the mirror stage: a small shutter mark (the mirror itself is also tappable) + the hidden camera input */
+function ShutterControls({ t, camRef, onFile }: { t: Tokens; camRef: React.RefObject<HTMLInputElement | null>; onFile: (f: File | null | undefined) => void }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', padding: '4px 0 12px' }}>
+      <button type="button" onClick={() => camRef.current?.click()} aria-label="さつえい" data-camera style={{ width: 64, height: 64, borderRadius: '50%', border: `4px solid ${t.ink}`, background: 'none', padding: 6, cursor: 'pointer' }}>
+        <span style={{ display: 'block', width: '100%', height: '100%', borderRadius: '50%', background: t.ring, border: `3px solid ${t.plateLine}` }} />
+      </button>
+      <input ref={camRef} type="file" accept="image/*" capture="user" hidden data-input-camera onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
+    </div>
+  );
+}
+
+function FaceStep({ t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onFile, onDrop, labNotes, now, wide, stageEl, camRef }: SP & { stageEl: (s: StageStep) => React.ReactNode; camRef: React.RefObject<HTMLInputElement | null>; canPhoto: boolean; showPhoto: boolean; photoUrl: string | null; photoErr: string | null; onFile: (f: File | null | undefined) => void; onDrop: () => void; labNotes: boolean; now?: Date; wide: boolean }) {
   const kinds = avatarKinds(d, showPhoto, now);
   const mode = d.face && kinds.includes(d.face.kind) ? d.face.kind : kinds[0];
   const cam = useRef<HTMLInputElement>(null), lib = useRef<HTMLInputElement>(null);
   const f = d.face?.kind === 'photo' ? d.face : null;
   const box = showPhoto && tierNeedsGuardianBox(d, now);
+  const adult = tierOf(d, now) === 'adult';
   const pickA = useCallback((id: AnimalId) => dispatch({ t: 'animal', id }), [dispatch]);
   const pickM = useCallback((id: MaskId) => dispatch({ t: 'mask', id }), [dispatch]);
   const L = useLists();
@@ -272,7 +298,7 @@ function FaceStep({ t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onF
   const setMode = (m: 'photo' | 'animal' | 'mask') => { if (m === 'photo') { dispatch({ t: 'photoMode' }); dispatch({ t: 'photoTaken', taken: !!photoUrl }); } else if (m === 'animal') dispatch({ t: 'animal', id: L.animals[0].id }); else dispatch({ t: 'mask', id: L.masks[0].id }); };
   return (
     <>
-      <Title t={t}>{canPhoto ? 'かおを きめよう' : 'おめんを えらぼう'}</Title>
+      {!(adult && mode === 'photo') && <Title t={t}>{canPhoto ? 'かおを きめよう' : 'おめんを えらぼう'}</Title>}
       {box && (
         <label data-guardian style={{ display: 'flex', gap: 12, alignItems: 'center', minHeight: TAP + 4, cursor: 'pointer', fontFamily: FONT, fontWeight: 700, fontSize: 16, lineHeight: 1.4, color: t.ink, padding: '0 4px 12px' }}>
           <input type="checkbox" checked={d.guardian} onChange={(e) => dispatch({ t: 'guardian', v: e.target.checked })} style={{ width: 30, height: 30, flex: 'none', accentColor: '#ffb35c' }} />
@@ -290,7 +316,9 @@ function FaceStep({ t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onF
         </div>
       )}
 
-      {mode === 'mask' ? (
+      {adult && mode === 'photo' ? (
+        <>{stageEl('photo')}<ShutterControls t={t} camRef={camRef} onFile={onFile} /></>
+      ) : mode === 'mask' ? (
         <MaskPicker t={t} d={d} value={d.face?.kind === 'mask' ? d.face.id : null} onPick={pickM} wide={wide} />
       ) : mode === 'animal' ? (
         <AnimalPicker t={t} value={d.face?.kind === 'animal' ? d.face.id : null} onPick={pickA} wide={wide} />
@@ -333,43 +361,41 @@ function FaceStep({ t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onF
   );
 }
 
-/* ---------- 4. member colour + robe style, together, on the worn robe ---------- */
+/* ---------- 4. 結社の色: ONE figure big in front, the next colours' figures behind it; swipe = they rotate ("kuru"); the robe style is a small two-way switch ---------- */
 const ROBE_JA: Record<RobeStyle, string> = { whitish: 'しろっぽい', full: 'いろいっぱい' };
-function ColourStep({ t, d, dispatch, wide }: SP & { wide: boolean }) {
+const N_COL = MEMBER_COLOR_IDS.length;
+function ColourStep({ t, d, dispatch, wide, stageEl }: SP & { wide: boolean; stageEl: (s: StageStep) => React.ReactNode }) {
   const idx = Math.max(0, MEMBER_COLOR_IDS.findIndex((c) => c === d.colour));
-  const col = MEMBER_COLOR_IDS[idx];
   useEffect(() => { if (!d.colour) dispatch({ t: 'colour', id: MEMBER_COLOR_IDS[0] }); }, [d.colour, dispatch]);
-  const figH = wide ? 'min(42vh, 440px)' : 'min(38vh, calc((min(100vw, 560px) - 64px) / 2 * 1.5))';
   return (
     <>
-      <Title t={t}>メンバーカラー</Title>
-      <div data-robes role="radiogroup" aria-label="ローブ" style={{ display: 'flex', gap: 14, justifyContent: 'center', padding: '4px 4px 0' }}>
-        {ROBE_STYLES.map((s, i) => {
-          const on = d.robe === s;
-          return (
-            <div key={s} style={{ position: 'relative', flex: wide ? '0 1 300px' : 1, maxWidth: 300 }}>
-              {on && <span aria-hidden style={{ position: 'absolute', inset: -5, borderRadius: 30, border: `4px solid ${t.ring}`, outline: `2px solid ${t.ringLine}`, pointerEvents: 'none' }} />}
-              <BrushPlate as="button" seed={60 + i} fill={on ? 'rgba(255,246,222,.26)' : 'rgba(255,246,222,.12)'} line={on ? t.ink : t.sub} r={26} role="radio" aria-checked={on} aria-label={ROBE_JA[s]} data-robe={s} onClick={() => dispatch({ t: 'robe', v: s })}
-                style={{ width: '100%', background: 'none', border: 0, padding: '10px 4px 8px', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 16, color: t.ink }}>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-                  <Figure t={t} spec={d.colour ? { color: d.colour, style: s } : null} h={figH} acc={accOf(d)} />
-                </div>
-              </BrushPlate>
-            </div>
-          );
-        })}
+      <Title t={t}>結社の色</Title>
+      {stageEl('colour')}
+      <div style={{ display: 'flex', gap: 14, justifyContent: 'center', alignItems: 'center', padding: '8px 0 2px' }}>
+        <div data-robes role="radiogroup" aria-label="ローブ" style={{ display: 'flex', gap: 12 }}>
+          {ROBE_STYLES.map((s, i) => {
+            const on = d.robe === s;
+            return (
+              <div key={s} style={{ position: 'relative' }}>
+                {on && <span aria-hidden style={{ position: 'absolute', inset: -4, borderRadius: 20, border: `3px solid ${t.ring}`, outline: `2px solid ${t.ringLine}`, pointerEvents: 'none' }} />}
+                <BrushPlate as="button" seed={60 + i} fill="rgba(255,246,222,.16)" line={on ? t.ink : t.sub} r={16} role="radio" aria-checked={on} aria-label={ROBE_JA[s]} data-robe={s} onClick={() => dispatch({ t: 'robe', v: s })}
+                  style={{ width: 56, height: 72, background: 'none', border: 0, padding: 0, cursor: 'pointer', overflow: 'hidden', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+                  <Figure t={t} spec={d.colour ? { color: d.colour, style: s } : null} h={92} shadow={false} style={{ marginBottom: -20 }} />
+                </BrushPlate>
+              </div>
+            );
+          })}
+        </div>
       </div>
-      <Row>
-        <p data-colour-name style={{ margin: '0 0 0', textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 18, color: t.ink }}>{colourJa(col)}</p>
-        <Carousel label="メンバーカラー" ink={t.ink} count={MEMBER_COLOR_IDS.length} index={idx} onIndex={(i) => dispatch({ t: 'colour', id: MEMBER_COLOR_IDS[i] })} size={rowSize(wide)} gap={rowGap(wide)}
-          render={(i, a) => (
-            <div style={{ position: 'relative', width: '100%', height: '100%' }}><RingDot t={t} on={a} />
-              <BrushPlate seed={50 + i} fill="transparent" line={t.plateLine} r={999} style={{ width: '100%', height: '100%', borderRadius: '50%' }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={discUrl(MEMBER_COLOR_IDS[i])} alt="" draggable={false} data-colour={MEMBER_COLOR_IDS[i]} data-on={a ? '1' : '0'} style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
-              </BrushPlate></div>
-          )} />
-      </Row>
+      <div role="group" aria-label="いろ" style={{ display: 'flex', justifyContent: 'center', overflowX: 'auto' }}>
+        {MEMBER_COLOR_IDS.map((c, i) => (
+          <button key={c} type="button" aria-label={colourJa(c)} aria-pressed={i === idx} data-colour={c} onClick={() => dispatch({ t: 'colour', id: c })}
+            style={{ width: 44, height: 44, flex: 'none', border: 0, background: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={discUrl(c, 64)} alt="" draggable={false} style={{ width: i === idx ? 34 : 22, height: i === idx ? 34 : 22, objectFit: 'contain', transition: 'width .2s, height .2s', opacity: i === idx ? 1 : 0.75 }} />
+          </button>
+        ))}
+      </div>
     </>
   );
 }
@@ -407,29 +433,28 @@ function GlassesStep({ t, d, dispatch, now, wide }: SP & { now?: Date; wide: boo
 }
 
 /* ---------- 5b. animal ears ---------- */
-function EarsStep({ t, d, dispatch, wide }: SP & { wide: boolean }) {
+function EarsStep({ t, d, dispatch, wide, stageEl }: SP & { wide: boolean; stageEl: (s: StageStep) => React.ReactNode }) {
   const ANIMALS = useLists().ears;
   const idx = Math.max(0, ANIMALS.findIndex((a) => a.id === d.ears));
   useEffect(() => { if (!d.ears) dispatch({ t: 'ears', id: ANIMALS[0].id }); }, [d.ears, dispatch, ANIMALS]);
-  const lens = lensOf(d.colour);
   return (
     <>
-      <Title t={t}>どうぶつを えらぼう</Title>
-      <div className="pf-fig"><Figure t={t} spec={defaultSpec(d)} h={stageH(wide)} acc={{ glasses: d.glasses, mask: d.maskId, wear: d.glassesWear, ears: ANIMALS[idx].id, lens }} /></div>
-      <Row><Carousel label="みみ" ink={t.ink} count={ANIMALS.length} index={idx} onIndex={(i) => dispatch({ t: 'ears', id: ANIMALS[i].id })} size={rowSize(wide)} gap={rowGap(wide)}
-        render={(i, a) => <Chip t={t} seed={160 + i} on={a}>{isAnimalId(ANIMALS[i].id) ? (/* eslint-disable-next-line @next/next/no-img-element */ <img src={animalUrl(ANIMALS[i].id as AnimalId)} alt={ANIMALS[i].ja} draggable={false} style={{ width: '84%', height: '84%', objectFit: 'contain' }} />) : <EarsIcon id={ANIMALS[i].id} size={rowSize(wide) * 0.8} />}<span hidden data-ears-item={ANIMALS[i].id} /></Chip>} /></Row>
+      <Title t={t}>なりたい動物</Title>
+      {stageEl('animal')}
+      <Row><Carousel label="どうぶつ" ink={t.ink} count={ANIMALS.length} index={idx} onIndex={(i) => dispatch({ t: 'ears', id: ANIMALS[i].id })} size={rowSize(wide)} gap={rowGap(wide)}
+        render={(i, a) => <Chip t={t} seed={160 + i} on={a}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={earArt(ANIMALS[i].id)} alt={ANIMALS[i].ja} draggable={false} style={{ width: '84%', height: '84%', objectFit: 'contain' }} /><span hidden data-ears-item={ANIMALS[i].id} /></Chip>} /></Row>
     </>
   );
 }
 
 /* ---------- 6. confirm ---------- */
-function ConfirmStep({ t, d, spec, photoUrl, err }: { t: Tokens; d: Draft; spec: McSpec | null; tier: AgeTier | null; photoUrl: string | null; err: string | null }) {
+function ConfirmStep({ t, d, spec, photoUrl, err, stageEl }: { stageEl: (s: StageStep) => React.ReactNode; t: Tokens; d: Draft; spec: McSpec | null; tier: AgeTier | null; photoUrl: string | null; err: string | null }) {
   const face = d.face;
   return (
     <>
       <Title t={t}>これで いい？</Title>
       <div className="pf-split">
-        <div className="pf-fig"><Figure t={t} spec={spec} h="min(44vh, 400px)" acc={accOf(d)} /></div>
+        {stageEl('confirm')}
         <div className="pf-ctl" data-summary style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', paddingTop: 8 }}>
           <BrushPlate seed={70} fill={t.plate} line={t.plateLine} r={24} style={{ minHeight: 72 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 16px' }}>
@@ -456,13 +481,13 @@ function ConfirmStep({ t, d, spec, photoUrl, err }: { t: Tokens; d: Draft; spec:
 }
 
 /* ---------- done ---------- */
-function Done({ t, p }: { t: Tokens; p: Profile }) {
+function Done({ t, p, stageEl }: { t: Tokens; p: Profile; stageEl: (s: StageStep) => React.ReactNode }) {
   const gl = p.glassesId && (GLASSES as readonly { id: string }[]).some((x) => x.id === p.glassesId) ? (p.glassesId as GlassesId) : null;
   const acc: Acc | null = p.avatar?.kind === 'fullmask' ? { mask: p.avatar.id as MaskId } : p.avatar?.kind === 'face' ? { glasses: gl, mask: (p.maskId as MaskId | null) ?? null, wear: p.glassesWear ?? 'eyes', ears: (p.earsId as EarId | null) ?? null, lens: lensOf(p.memberColor) } : null;
   return (
     <div data-done style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
       <Title t={t}>{`ようこそ、${p.displayName}`}</Title>
-      <div className="pf-fig"><Figure t={t} spec={p.memberColor && p.robeStyle ? { color: p.memberColor, style: p.robeStyle } : null} h="min(48vh, 440px)" acc={acc} /></div>
+      {stageEl('done')}
     </div>
   );
 }

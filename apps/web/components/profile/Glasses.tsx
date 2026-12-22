@@ -84,8 +84,8 @@ function BigGlasses({ base, lens }: { base: string; lens: string }) {
 type Ear = { kind: 'pointed' | 'floppy' | 'long' | 'round' | 'tuft' | 'sheep'; fill: string; inner?: string; r?: number };
 const EARS: Record<EarId, Ear> = {
   dog: { kind: 'floppy', fill: '#a8662f' }, cat: { kind: 'pointed', fill: '#b5a089', inner: '#f3a9b4' }, bear: { kind: 'round', fill: '#8d5b30', inner: '#d9a877' },
-  rabbit: { kind: 'long', fill: '#efe1cf', inner: '#f4b0bb' }, squirrel: { kind: 'tuft', fill: '#b5662f' }, sheep: { kind: 'sheep', fill: '#f1e8d2', inner: '#e6a39c' },
-  wolf: { kind: 'pointed', fill: '#8b909c', inner: '#d8d4cc' }, fox: { kind: 'pointed', fill: '#ec7a2b', inner: '#fff0d6' },
+  rabbit: { kind: 'long', fill: '#efe1cf', inner: '#f4b0bb' }, panda: { kind: 'round', fill: '#f4ecda', inner: '#d9cfba' }, sheep: { kind: 'sheep', fill: '#f1e8d2', inner: '#e6a39c' },
+  wolf: { kind: 'pointed', fill: '#8b909c', inner: '#d8d4cc' }, tiger: { kind: 'round', fill: '#e8923a', inner: '#fff0d6', r: 22 },
 };
 function EarArt({ e }: { e: Ear }) {
   const st = { stroke: FRAME, strokeWidth: 4.5, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
@@ -100,7 +100,7 @@ function EarArt({ e }: { e: Ear }) {
   }
 }
 export function EarsShape({ id }: { id: EarId }) {
-  const e = EARS[id]; if (!e) return null;
+  const e = EARS[id as keyof typeof EARS]; if (!e) return null;
   return (
     <g>
       <g transform="translate(-70 -124) rotate(-16)"><EarArt e={e} /></g>

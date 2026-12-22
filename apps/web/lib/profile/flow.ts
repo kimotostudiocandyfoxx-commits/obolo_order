@@ -152,7 +152,7 @@ export function reduce(d: Draft, a: Action): Draft {
     }
     case 'animal': return tierOf(d) === 'junior_high' ? d : { ...d, face: { kind: 'animal', id: a.id }, glasses: null, maskId: null, ears: null, glassesWear: 'eyes' };
     case 'mask': return { ...d, face: { kind: 'mask', id: a.id }, glasses: null, maskId: null, ears: null, glassesWear: 'eyes' };
-    case 'photoMode': return photoAllowed(d) ? (d.face?.kind === 'photo' ? d : { ...d, face: { kind: 'photo', taken: false, consent: false }, glasses: d.glasses ?? DEFAULT_GLASSES }) : d;
+    case 'photoMode': return photoAllowed(d) ? (d.face?.kind === 'photo' ? d : { ...d, face: { kind: 'photo', taken: false, consent: tierOf(d) === 'adult' }, glasses: d.glasses ?? DEFAULT_GLASSES }) : d;
     case 'photoTaken': return d.face?.kind === 'photo' ? { ...d, face: { ...d.face, taken: a.taken } } : d;
     case 'photoConsent': return d.face?.kind === 'photo' ? { ...d, face: { ...d.face, consent: a.v } } : d;
     case 'colour': return { ...d, colour: a.id };

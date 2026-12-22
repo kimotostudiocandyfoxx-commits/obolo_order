@@ -5,7 +5,7 @@ import { avatarKinds, canAdvance, checkName, foreheadAllowed, initialDraft, isCo
 import { createMockAdapter, type KV } from './adapter';
 import { ANIMAL_IDS } from './animals';
 import { GLASSES_IDS } from './glasses';
-import { EAR_IDS } from './ears';
+import { EAR_IDS, isEarId } from './ears';
 import { MASK_IDS } from './masks';
 import { pickLists } from '../../components/profile/lists';
 
@@ -134,15 +134,19 @@ describe('guardian check mark and face gating', () => {
     const u = run(d, { t: 'guardian', v: false });
     expect(u.face).toBeNull(); expect(u.glasses).toBeNull(); expect(u.ears).toBeNull();
   });
-  it('adults need no check mark; a photo needs the picture and the consent tick', () => {
+  it('adults: no check mark and no consent tick (implied); a photo only needs the picture', () => {
     const d = filled(...ADULT);
     expect(photoAllowed(d, NOW)).toBe(true);
     const a = run(d, { t: 'photoMode' });
-    expect(canAdvance({ ...a, step: 'face' }, NOW)).toBe(false);
-    const b = run(a, { t: 'photoTaken', taken: true });
-    expect(canAdvance({ ...b, step: 'face' }, NOW)).toBe(false);
-    expect(canAdvance({ ...run(b, { t: 'photoConsent', v: true }), step: 'face' }, NOW)).toBe(true);
+    expect(a.face).toMatchObject({ kind: 'photo', consent: true });
+    expect(canAdvance({ ...a, step: 'face' }, NOW)).toBe(false); // no picture yet
+    expect(canAdvance({ ...run(a, { t: 'photoTaken', taken: true }), step: 'face' }, NOW)).toBe(true);
     expect(canAdvance({ ...run(photo(d), { t: 'photoTaken', taken: false }), step: 'face' }, NOW)).toBe(false);
+  });
+  it('under 18 the consent tick is still required', () => {
+    const d = run(filled(...HS), { t: 'guardian', v: true }, { t: 'photoMode' }, { t: 'photoTaken', taken: true });
+    expect(canAdvance({ ...d, step: 'face' }, NOW)).toBe(false);
+    expect(canAdvance({ ...run(d, { t: 'photoConsent', v: true }), step: 'face' }, NOW)).toBe(true);
   });
   it('changing the birth to a younger tier drops the face, the forehead wear, glasses and ears', () => {
     const d = run(photo(filled(...ADULT)), { t: 'glasses', v: 'round' }, { t: 'wear', v: 'forehead' }, { t: 'ears', id: 'cat' });
@@ -165,7 +169,7 @@ describe('結社のしるし (glasses) and ears: everyone with a face, forehead 
       expect(canAdvance({ ...d, step: 'glasses' }, NOW)).toBe(true);
       expect(canAdvance({ ...run(d, { t: 'glasses', v: 'star' }), step: 'glasses' }, NOW)).toBe(true);
       expect(canAdvance({ ...d, step: 'ears' }, NOW)).toBe(false);
-      expect(canAdvance({ ...run(d, { t: 'ears', id: 'fox' }), step: 'ears' }, NOW)).toBe(true);
+      expect(canAdvance({ ...run(d, { t: 'ears', id: 'tiger' }), step: 'ears' }, NOW)).toBe(true);
     }
   });
   it('under 18 the glasses stay on the eyes; adults may push them up', () => {
@@ -197,15 +201,15 @@ describe('結社のしるし: glasses OR a mask (exclusive), on the photo-derive
     expect(canAdvance(run(d, { t: 'glasses', v: 'xl-wrap' }), NOW)).toBe(true);
   });
   it('the body carries maskId XOR glassesId, avatar stays "face"', () => {
-    const base = (x: Draft) => run(x, { t: 'colour', id: 'sakura' }, { t: 'ears', id: 'fox' });
+    const base = (x: Draft) => run(x, { t: 'colour', id: 'sakura' }, { t: 'ears', id: 'tiger' });
     const m = toInput(base(run(adultFace(), { t: 'shirushiMask', id: 'oni' })), NOW)!;
-    expect(m).toMatchObject({ avatar: { kind: 'face' }, maskId: 'oni', glassesId: null, earsId: 'fox' });
+    expect(m).toMatchObject({ avatar: { kind: 'face' }, maskId: 'oni', glassesId: null, earsId: 'tiger' });
     const g = toInput(base(run(adultFace(), { t: 'glasses', v: 'xl-heart' })), NOW)!;
     expect(g).toMatchObject({ avatar: { kind: 'face' }, glassesId: 'xl-heart', maskId: null });
   });
   it('mock adapter: exactly one of glassesId / maskId; unknown mask refused', async () => {
     const mk = () => createMockAdapter({ storage: mem(), now: () => NOW, facePhoto: true });
-    const body = (o: Record<string, unknown>) => ({ displayName: 'ゆうき', birth: { year: 2000, month: 5 }, avatar: { kind: 'face' }, faceConsent: { version: '1', guardianPermissionChecked: false }, memberColor: 'mint', robeStyle: 'full', earsId: 'fox', glassesWear: 'eyes', ...o }) as ProfileInput;
+    const body = (o: Record<string, unknown>) => ({ displayName: 'ゆうき', birth: { year: 2000, month: 5 }, avatar: { kind: 'face' }, faceConsent: { version: '1', guardianPermissionChecked: false }, memberColor: 'mint', robeStyle: 'full', earsId: 'tiger', glassesWear: 'eyes', ...o }) as ProfileInput;
     const err = (r: unknown) => { const x = r as { ok: boolean; error?: unknown }; return x.ok ? null : x.error; };
     expect(err(await mk().put(body({ glassesId: 'round', maskId: 'oni' })))).toMatchObject({ field: 'maskId', reason: 'exclusive' });
     expect(err(await mk().put(body({})))).toMatchObject({ field: 'glassesId', reason: 'required' });
@@ -232,14 +236,14 @@ describe('toInput (= PUT /v1/me/profile body)', () => {
     expect(JSON.stringify(i)).not.toMatch(/blob:|data:image/);
   });
   it('adult face on the forehead, no guardian tick', () => {
-    const i = toInput(run(finish(photo(filled(...ADULT))), { t: 'glasses', v: 'round' }, { t: 'wear', v: 'forehead' }, { t: 'ears', id: 'fox' }), NOW)!;
-    expect(i).toMatchObject({ glassesWear: 'forehead', earsId: 'fox', faceConsent: { version: '1', guardianPermissionChecked: false } });
+    const i = toInput(run(finish(photo(filled(...ADULT))), { t: 'glasses', v: 'round' }, { t: 'wear', v: 'forehead' }, { t: 'ears', id: 'tiger' }), NOW)!;
+    expect(i).toMatchObject({ glassesWear: 'forehead', earsId: 'tiger', faceConsent: { version: '1', guardianPermissionChecked: false } });
   });
 });
 
 describe('mock adapter (same answers as the contract + the proposed fields)', () => {
   const input = (over: Record<string, unknown> = {}): ProfileInput => ({ displayName: 'ゆうき', birth: { year: 2000, month: 5 }, avatar: { kind: 'animal', id: 'fox' }, memberColor: 'mint', robeStyle: 'full', ...over } as ProfileInput);
-  const faceBody = (over: Record<string, unknown> = {}) => input({ avatar: { kind: 'face' }, faceConsent: { version: '1', guardianPermissionChecked: true }, glassesId: 'round', glassesWear: 'eyes', earsId: 'fox', ...over });
+  const faceBody = (over: Record<string, unknown> = {}) => input({ avatar: { kind: 'face' }, faceConsent: { version: '1', guardianPermissionChecked: true }, glassesId: 'round', glassesWear: 'eyes', earsId: 'tiger', ...over });
   const mk = (o: Parameters<typeof createMockAdapter>[0] = {}) => createMockAdapter({ storage: mem(), now: () => NOW, ...o });
   const err = (r: unknown) => { const x = r as { ok: boolean; error?: unknown }; return x.ok ? null : x.error; };
   it('before the first PUT: incomplete; after: complete, tier derived, birth never returned', async () => {
@@ -282,7 +286,7 @@ describe('mock adapter (same answers as the contract + the proposed fields)', ()
       expect(err(await f().put(faceBody({ ...b, faceConsent: { version: '1', guardianPermissionChecked: false } })))).toMatchObject({ code: 'AGE_RESTRICTED', field: 'faceConsent', reason: 'guardian_permission_required' });
       expect(err(await f().put(faceBody({ ...b, glassesWear: 'forehead' })))).toMatchObject({ field: 'glassesWear', reason: 'not_allowed' });
       const ok = await f().put(faceBody(b));
-      expect(ok.ok && ok.value).toMatchObject({ avatar: { kind: 'face', id: null }, glassesId: 'round', glassesWear: 'eyes', earsId: 'fox', guardianPermissionChecked: true, permissions: { facePhoto: true, faceNeedsGuardianPermission: true } });
+      expect(ok.ok && ok.value).toMatchObject({ avatar: { kind: 'face', id: null }, glassesId: 'round', glassesWear: 'eyes', earsId: 'tiger', guardianPermissionChecked: true, permissions: { facePhoto: true, faceNeedsGuardianPermission: true } });
     }
     expect(err(await f().put(faceBody({ glassesId: null })))).toMatchObject({ field: 'glassesId', reason: 'required' });
     expect(err(await f().put(faceBody({ glassesId: 'monocle' })))).toMatchObject({ field: 'glassesId', reason: 'invalid' });
@@ -304,7 +308,7 @@ describe('mock adapter (same answers as the contract + the proposed fields)', ()
 
 describe('animals and glasses menus', () => {
   it('8 ear animals, 12 avatar animals, 8 full-face masks, 8 glasses (contract ids), and the lists are data-driven', () => {
-    expect(EAR_IDS).toEqual(['dog', 'cat', 'bear', 'rabbit', 'squirrel', 'sheep', 'wolf', 'fox']); expect(ANIMAL_IDS).toHaveLength(12); expect(MASK_IDS).toHaveLength(10); expect(pickLists().masks).toHaveLength(8); expect(pickLists().shirushiMasks).toHaveLength(10); // 8 full-face + 2 half masks
+    expect(EAR_IDS).toEqual(['dog', 'cat', 'bear', 'rabbit', 'sheep', 'wolf', 'panda', 'tiger']); expect(isEarId('fox') && isEarId('squirrel') && !isEarId('owl')).toBe(true); // dropped from the menu, still valid expect(ANIMAL_IDS).toHaveLength(12); expect(MASK_IDS).toHaveLength(10); expect(pickLists().masks).toHaveLength(8); expect(pickLists().shirushiMasks).toHaveLength(10); // 8 full-face + 2 half masks
     expect(pickLists({ glasses: ['star', 'round', 'nope'] }).glasses.map((g) => g.id)).toEqual(['star', 'round']);
     expect(pickLists({ masks: ['zzz'] }).masks).toHaveLength(8); // nothing usable = the default
     expect([...GLASSES_IDS].slice(0, 8)).toEqual(['round', 'square', 'cat', 'hexagon', 'heart', 'star', 'oval', 'visor']); // the contract's 8, then the oversized ones
