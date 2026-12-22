@@ -64,9 +64,9 @@ describe('placing', () => {
     expect(results.some((r) => !r.ok && r.reason === 'budget')).toBe(true);
     expect(budgetOf(d.items, big).tris).toBeLessThanOrEqual(PLACE_BUDGET.tris);
   });
-  it('the six default items together are far inside the budget', () => {
+  it('all the default items together (placeholders + generated) are inside the budget', () => {
     const b = budgetOf(cat.map((c) => ({ item: c.id })), cat);
-    expect(b.ok).toBe(true); expect(b.draws).toBe(6); expect(b.textureBytes).toBe(0);
+    expect(b.ok).toBe(true); expect(b.draws).toBe(cat.length); expect(b.textureBytes).toBeCloseTo(cat.filter((c) => c.texture).length * ((512 * 512 * 4 * 4) / 3), 0);
   });
 });
 

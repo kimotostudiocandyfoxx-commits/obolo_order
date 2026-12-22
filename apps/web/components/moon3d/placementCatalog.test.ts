@@ -1,15 +1,34 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+// @ts-expect-error plain .mjs helper (the same validator the server will run)
+import { validateGlbBytes } from '../../../../scripts/moonassets/validate-item.mjs';
 import { ITEM_LIMITS, itemLimitsOk } from '@/lib/moon3d/itemPlacement';
 import { DEFAULT_CATALOG as cat } from '@/lib/moon3d/placementCatalog';
 import { SHAPES, bytesOf, trisOf } from './placementItems';
 
-describe('the default catalog (procedural placeholders)', () => {
-  it('has 4 to 6 items with unique ids and Japanese names, no texture', () => {
-    expect(cat.length).toBeGreaterThanOrEqual(4); expect(cat.length).toBeLessThanOrEqual(6);
+const builtin = cat.filter((c) => c.source === 'builtin'), generated = cat.filter((c) => c.source === 'generated');
+describe('the default catalog (procedural placeholders + generated models)', () => {
+  it('has unique ids and Japanese names; placeholders have no texture, generated items one', () => {
+    expect(cat.length).toBeGreaterThanOrEqual(4); expect(cat.length).toBeLessThanOrEqual(10);
     expect(new Set(cat.map((c) => c.id)).size).toBe(cat.length);
-    for (const c of cat) { expect(c.name).toMatch(/[\u3040-\u30ff]/); expect(c.texture).toBeNull(); expect(c.source).toBe('builtin'); }
+    expect(new Set(cat.map((c) => c.name)).size).toBe(cat.length);
+    for (const c of cat) expect(c.name).toMatch(/[\u3040-\u30ff]/);
+    for (const c of builtin) expect(c.texture).toBeNull();
+    for (const c of generated) expect(c.texture).not.toBeNull();
   });
-  for (const c of cat) {
+  for (const c of generated) {
+    it(`${c.id}: the metadata is the MEASURED GLB (validate-item.mjs passes; tris, bytes, height, texture)`, () => {
+      const buf = readFileSync(join(__dirname, '../../public', c.shape));
+      const r = validateGlbBytes(buf);
+      expect(r.errors).toEqual([]); expect(r.pass).toBe(true);
+      expect(r.report.tris).toBe(c.tris); expect(r.report.bytes).toBe(c.bytes); expect(r.report.textures).toEqual([`${c.texture!.size}x${c.texture!.size}`]);
+      expect(r.report.dims.height).toBeCloseTo(c.height, 2);
+      expect(r.report.dims.reach).toBeLessThanOrEqual(c.footprintR + 0.5);
+      expect(c.footprintR * c.scale).toBeLessThanOrEqual(0.55); expect(itemLimitsOk(c)).toBe(true);
+    });
+  }
+  for (const c of builtin) {
     it(`${c.id}: the metadata is the MEASURED geometry (tris, bytes, height, footprint) and inside every limit`, () => {
       const g = SHAPES[c.shape]();
       const b = g.boundingBox!;
@@ -27,5 +46,5 @@ describe('the default catalog (procedural placeholders)', () => {
       expect(pos.every(Number.isFinite)).toBe(true);
     });
   }
-  it('the whole catalog is a few thousand triangles', () => { expect(cat.reduce((s, c) => s + c.tris, 0)).toBeLessThan(5000); });
+  it('the placeholders together are a few thousand triangles', () => { expect(builtin.reduce((s, c) => s + c.tris, 0)).toBeLessThan(5000); });
 });
