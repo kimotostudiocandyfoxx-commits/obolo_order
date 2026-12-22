@@ -16,3 +16,5 @@
 - 2026-12-22T03:53 table: split: by content columns [0,521,1014,1536]
 - 2026-12-22T03:54 flower: sheet ok ¥3.04 (cost field 0.019588, quality medium); phase-2 ledger ¥154.45
 - 2026-12-22T03:54 flower: split: by content columns [0,543,988,1536]
+- 2026-12-22T03:55 mailbox: sheet ok ¥3.02 (cost field 0.019513, quality medium); phase-2 ledger ¥157.47
+- 2026-12-22T03:55 mailbox: split: by content columns [0,550,999,1536]
