@@ -41,6 +41,8 @@ export type ProfileFlowProps = {
   lists?: ListIds;
   /** the visual STAGE (top area); default = the 2D one. Swap in another with the same props (lib/profile/stage.ts) */
   Stage?: StageComponent;
+  /** the animal step's look (lab flag): big (default) | holo | mirrors */
+  animalStage?: 'big' | 'holo' | 'mirrors';
   /** show the small "test only" notes (lab) */
   labNotes?: boolean;
   onDone?: (p: Profile) => void;
@@ -89,7 +91,7 @@ const Title = ({ t, children, sub }: { t: Tokens; children: ReactNode; sub?: Rea
 );
 const Note = ({ t, children, color }: { t: Tokens; children: ReactNode; color?: string }) => <p style={{ margin: '10px 4px 0', fontFamily: FONT, fontWeight: 500, fontSize: 14, lineHeight: 1.5, color: color ?? t.sub }}>{children}</p>;
 
-export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, Stage = Stage2D as StageComponent, onDone }: ProfileFlowProps) {
+export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, Stage = Stage2D as StageComponent, animalStage = 'big', onDone }: ProfileFlowProps) {
   const t = TOKENS[look];
   const [d, dispatch] = useReducer(reduce, undefined, () => ({ ...initialDraft(), ...initial }));
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -124,7 +126,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
     <Stage step={step} animal={d.ears} colour={d.colour} robe={d.robe} glasses={d.glasses} colours={MEMBER_COLOR_IDS}
       photo={{ state: photoUrl ? 'captured' : 'idle', url: photoUrl }} onShutter={() => camRef.current?.click()}
       onRotate={(delta) => dispatch({ t: 'colour', id: MEMBER_COLOR_IDS[((Math.max(0, MEMBER_COLOR_IDS.findIndex((c) => c === d.colour)) + delta) % MEMBER_COLOR_IDS.length + MEMBER_COLOR_IDS.length) % MEMBER_COLOR_IDS.length] })}
-      onRetry={() => undefined} {...({ wide } as object)} />
+      onRetry={() => undefined} animalStage={animalStage} {...({ wide } as object)} />
   );
   const go = () => dispatch({ t: 'next', now });
   const back = () => dispatch({ t: 'back' });

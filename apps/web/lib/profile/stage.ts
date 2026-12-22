@@ -30,6 +30,8 @@ export type StageProps = {
   onShutter: () => void;
   /** the colour step was swiped: +1 = the next colour comes forward, -1 = the previous */
   onRotate: (delta: -1 | 1) => void;
+  /** the animal step's look: 'big' = the chosen animal drawn big (default); 'holo' = the cloud mirror stays, hologram ears change on it; 'mirrors' = a whole pre-made mirror per animal, swapped (lab flag ?animalstage=) */
+  animalStage?: 'big' | 'holo' | 'mirrors';
   /** generation failed and the member asked again */
   onRetry: () => void;
 };

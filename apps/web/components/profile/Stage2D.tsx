@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { earArt } from '@/lib/profile/ears';
 import type { StageProps } from '@/lib/profile/stage';
 import { Figure } from './ui';
+import { HoloMirror, MirrorsSwap } from './AnimalMirror';
 import { TOKENS, type Look } from './theme';
 
 /**
@@ -66,6 +67,14 @@ export function Stage2D(p: StageProps & { look?: Look; wide?: boolean }) {
   }
 
   // ---- animal: only the chosen animal, big (the figure does not exist yet)
+  if (p.step === 'animal' && (p.animalStage === 'holo' || p.animalStage === 'mirrors')) {
+    const S = wide ? 420 : 320;
+    return (
+      <div className="pf-fig" data-stage="animal" style={{ paddingTop: 36 }}>
+        {p.animalStage === 'holo' ? <HoloMirror animal={p.animal} photoUrl={p.photo.url} size={S} /> : <MirrorsSwap animal={p.animal} photoUrl={p.photo.url} size={S} />}
+      </div>
+    );
+  }
   if (p.step === 'animal') {
     return (
       <div className="pf-fig" data-stage="animal">
