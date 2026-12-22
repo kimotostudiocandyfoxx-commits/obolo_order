@@ -43,10 +43,11 @@ export function Moon3DPlaza() {
       {veil !== 'off' && <div data-moon3d-veil aria-hidden style={{ position: 'fixed', inset: 0, zIndex: 3, pointerEvents: 'none', opacity: veil === 'fading' ? 0 : 1, transition: 'opacity 600ms ease' }} className="moon3d-veil" />}
       <style>{`
         .moon3d-veil { background: radial-gradient(120% 70% at 50% 108%, #3a3f78 0%, rgba(58,63,120,0) 62%), radial-gradient(60% 40% at 30% 18%, rgba(120,130,200,.28) 0%, rgba(120,130,200,0) 70%), linear-gradient(#0d1334 0%, #1b2150 70%, #2b2f66 100%); overflow: hidden; }
-        .moon3d-veil::before, .moon3d-veil::after { content: ''; position: absolute; left: -20%; width: 140%; height: 22%; border-radius: 50%; filter: blur(14px); background: linear-gradient(90deg, rgba(168,176,230,0), rgba(168,176,230,.16), rgba(168,176,230,0)); animation: moon3dBrush 7s ease-in-out infinite alternate; }
-        .moon3d-veil::before { top: 30%; }
-        .moon3d-veil::after { top: 58%; animation-delay: -3.5s; opacity: .8; }
-        @keyframes moon3dBrush { from { transform: translateX(-8%) rotate(-3deg); } to { transform: translateX(8%) rotate(2deg); } }
+        /* two soft brush bands that breathe (opacity only: nothing is re-painted, so it costs the page's main thread and a slow CPU nothing) */
+        .moon3d-veil::before, .moon3d-veil::after { content: ''; position: absolute; left: -10%; width: 120%; height: 18%; border-radius: 50%; background: linear-gradient(90deg, rgba(168,176,230,0), rgba(168,176,230,.14), rgba(168,176,230,0)); animation: moon3dBrush 3.2s ease-in-out infinite alternate; }
+        .moon3d-veil::before { top: 32%; transform: rotate(-3deg); }
+        .moon3d-veil::after { top: 60%; transform: rotate(2deg); animation-delay: -1.6s; }
+        @keyframes moon3dBrush { from { opacity: .35; } to { opacity: 1; } }
         @media (prefers-reduced-motion: reduce) { .moon3d-veil::before, .moon3d-veil::after { animation: none; } }
       `}</style>
     </>
