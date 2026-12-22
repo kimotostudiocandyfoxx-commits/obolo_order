@@ -51,7 +51,7 @@ const flat = async (buf) => {
   return sharp({ create: { width: 1024, height: 1024, channels: 3, background: '#ffffff' } }).composite([{ input: fit, gravity: 'centre' }]).jpeg({ quality: 93 }).toBuffer();
 };
 
-const ANIMALS = { e01: 'orange tabby cat', e02: 'brown dog (floppy-eared puppy)', e03: 'brown bear', e04: 'white rabbit (long upright ears)', e05: 'red squirrel', e07: 'golden hamster', e09: 'grey wolf', e10: 'orange fox', e11: 'red squirrel', e12: 'golden hamster', d03: 'white cat', d05: 'black cat', e06: 'brown bear', e08: 'orange fox' };
+const ANIMALS = { e01: 'orange tabby cat', e02: 'brown dog (floppy-eared puppy)', e03: 'brown bear', e04: 'white rabbit (long upright ears)', e05: 'red squirrel', e07: 'white sheep (small curly ram horns beside the ears, plus sheep ears)', e09: 'grey wolf', e10: 'orange fox', e11: 'red squirrel', e12: 'cream sheep (small curly ram horns beside the ears, plus sheep ears)', d03: 'white cat', d05: 'black cat', e06: 'brown bear', e08: 'orange fox' };
 const MODE = process.env.MODE || 'B'; // B: one generation with glasses+ears; C: edit the finished chibi
 const CMODEL = process.env.CMODEL || 'google:nano-banana@2-lite';
 const TAG = process.env.TAG || MODE;
