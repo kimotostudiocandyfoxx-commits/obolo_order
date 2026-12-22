@@ -61,3 +61,5 @@
 - 2026-12-22T05:12 MOON_ME: ok ¥9.73 (cost field 0.062797) 1024x1024 alpha=true 567940 bytes (total ¥253.5)
 - 2026-12-22T05:13 MOON_MF: ok ¥9.73 (cost field 0.062802) 1024x1024 alpha=true 564262 bytes (total ¥263.2)
 - 2026-12-22T05:13 run done: ¥263.2
+- 2026-12-22 round 4: four more Moon patterns (M-C..M-F): GH dry run ¥38.4 expected (worst ¥40), cap max_yen 270 (round cap 45).
+- 2026-12-22 round 4 actual ¥38.95 (¥9.73-9.75 each), no retries. Ledger total ¥263.24. app/ holds the 9 chosen discs matted for the app (round margin 0.09, ring planets 0.04).
