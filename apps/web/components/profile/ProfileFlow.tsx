@@ -5,12 +5,13 @@ import { Carousel } from './Carousel';
 import { ListsCtx, pickLists, useLists, type ListIds } from './lists';
 import { EarsIcon, GlassesIcon, MaskArt, type Acc } from './Glasses';
 import { MASKS, maskJa, type MaskId } from '@/lib/profile/masks';
+import type { EarId } from '@/lib/profile/ears';
 import { GLASSES, glassesJa, type GlassesId } from '@/lib/profile/glasses';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
 import { MEMBER_COLORS, MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
 import { ROBE_STYLES, type RobeStyle } from '@/lib/memberColor/robeRecolour';
 import type { McSpec } from '@/lib/memberColor/previewFlag';
-import { ANIMALS, animalJa, animalUrl, type AnimalId } from '@/lib/profile/animals';
+import { ANIMALS, animalJa, animalUrl, isAnimalId, type AnimalId } from '@/lib/profile/animals';
 import { FACE_PHOTO_ENABLED } from '@/lib/profile/flags';
 import { stepsFor, canAdvance, checkName, avatarKinds, foreheadAllowed, graphemes, normalizeName, initialDraft, photoAllowed, reduce, tierNeedsGuardianBox, tierOf, toInput, NAME_MAX, type Draft } from '@/lib/profile/flow';
 import { birthYears, tierFromBirth, type AgeTier } from '@/lib/profile/tier';
@@ -72,7 +73,7 @@ const mixHex = (a: string, b: string, k: number) => { const p = (h: string) => [
 const lensOf = (c: MemberColorId | null) => (c ? mixHex('#2a2350', MEMBER_COLORS[c].hex, 0.22) : '#2a2350');
 
 /** what the figure wears for a draft (a mask covers the face; a face wears glasses + ears) */
-const accOf = (d: Draft): Acc | null => d.face?.kind === 'mask' ? { mask: d.face.id } : d.face?.kind === 'photo' ? { glasses: d.glasses, wear: d.glassesWear, ears: d.ears, lens: lensOf(d.colour) } : null;
+const accOf = (d: Draft): Acc | null => d.face?.kind === 'mask' ? { mask: d.face.id } : d.face?.kind === 'photo' ? { glasses: d.glasses, mask: d.maskId, wear: d.glassesWear, ears: d.ears, lens: lensOf(d.colour) } : null;
 
 const Title = ({ t, children, sub }: { t: Tokens; children: ReactNode; sub?: ReactNode }) => (
   <div style={{ textAlign: 'left', padding: '6px 4px 14px' }}>
@@ -373,19 +374,23 @@ function ColourStep({ t, d, dispatch, wide }: SP & { wide: boolean }) {
   );
 }
 
-/* ---------- 5. 結社のしるし (glasses): the figure large above, a dense swipe row of glasses below ---------- */
+/* ---------- 5. 結社のしるし: ONE face-covering item (glasses incl. oversized, or a mask / half mask) on the large figure, a dense swipe row below ---------- */
+type Shirushi = { kind: 'glasses'; id: GlassesId } | { kind: 'mask'; id: MaskId };
 function GlassesStep({ t, d, dispatch, now, wide }: SP & { now?: Date; wide: boolean }) {
   const forehead = foreheadAllowed(d, now);
   const L = useLists();
-  const items = useMemo<GlassesId[]>(() => L.glasses.map((g) => g.id), [L.glasses]);
-  const idx = Math.max(0, items.findIndex((g) => g === d.glasses));
-  useEffect(() => { if (!d.glasses) dispatch({ t: 'glasses', v: items[0] }); }, [d.glasses, items, dispatch]);
+  const items = useMemo<Shirushi[]>(() => [...L.glasses.map((g) => ({ kind: 'glasses' as const, id: g.id })), ...L.shirushiMasks.map((m) => ({ kind: 'mask' as const, id: m.id }))], [L.glasses, L.shirushiMasks]);
+  const cur: Shirushi | null = d.maskId ? { kind: 'mask', id: d.maskId } : d.glasses ? { kind: 'glasses', id: d.glasses } : null;
+  const idx = Math.max(0, items.findIndex((x) => cur && x.kind === cur.kind && x.id === cur.id));
+  const pick = useCallback((x: Shirushi) => dispatch(x.kind === 'glasses' ? { t: 'glasses', v: x.id } : { t: 'shirushiMask', id: x.id }), [dispatch]);
+  useEffect(() => { if (!cur) pick(items[0]); }, [cur, items, pick]);
   const lens = lensOf(d.colour);
+  const sel = items[idx];
   return (
     <>
       <Title t={t}>結社のしるし</Title>
-      <div className="pf-fig"><Figure t={t} spec={defaultSpec(d)} h={stageH(wide)} acc={{ glasses: items[idx], wear: d.glassesWear, ears: d.ears, lens }} /></div>
-      {forehead && (
+      <div className="pf-fig"><Figure t={t} spec={defaultSpec(d)} h={stageH(wide)} acc={{ glasses: sel.kind === 'glasses' ? sel.id : null, mask: sel.kind === 'mask' ? sel.id : null, wear: d.glassesWear, ears: d.ears, lens }} /></div>
+      {forehead && sel.kind === 'glasses' && (
         <div role="group" aria-label="かけかた" style={{ display: 'flex', gap: 10, margin: '4px 0 6px' }}>
           {(['eyes', 'forehead'] as const).map((w, i) => (
             <BrushPlate key={w} as="button" seed={140 + i} fill={d.glassesWear === w ? t.ring : t.plate} line={t.plateLine} r={22} aria-pressed={d.glassesWear === w} data-wear={w} onClick={() => dispatch({ t: 'wear', v: w })}
@@ -395,8 +400,8 @@ function GlassesStep({ t, d, dispatch, now, wide }: SP & { now?: Date; wide: boo
           ))}
         </div>
       )}
-      <Row><Carousel label="結社のしるし" ink={t.ink} count={items.length} index={idx} onIndex={(i) => dispatch({ t: 'glasses', v: items[i] })} size={rowSize(wide)} gap={rowGap(wide)}
-        render={(i, a) => <Chip t={t} seed={100 + i} on={a}><GlassesIcon id={items[i]} size={rowSize(wide) * 0.82} lens={lens} /><span hidden data-glasses-item={items[i]} data-on={a ? '1' : '0'} /></Chip>} /></Row>
+      <Row><Carousel label="結社のしるし" ink={t.ink} count={items.length} index={idx} onIndex={(i) => pick(items[i])} size={rowSize(wide)} gap={rowGap(wide)}
+        render={(i, a) => <Chip t={t} seed={100 + i} on={a}>{items[i].kind === 'glasses' ? <GlassesIcon id={items[i].id as GlassesId} size={rowSize(wide) * 0.82} lens={lens} /> : <MaskArt id={items[i].id as MaskId} size={rowSize(wide) * 0.9} />}<span hidden data-shirushi-item={`${items[i].kind}:${items[i].id}`} data-on={a ? '1' : '0'} /></Chip>} /></Row>
     </>
   );
 }
@@ -409,10 +414,10 @@ function EarsStep({ t, d, dispatch, wide }: SP & { wide: boolean }) {
   const lens = lensOf(d.colour);
   return (
     <>
-      <Title t={t}>みみを えらぼう</Title>
-      <div className="pf-fig"><Figure t={t} spec={defaultSpec(d)} h={stageH(wide)} acc={{ glasses: d.glasses, wear: d.glassesWear, ears: ANIMALS[idx].id, lens }} /></div>
+      <Title t={t}>どうぶつを えらぼう</Title>
+      <div className="pf-fig"><Figure t={t} spec={defaultSpec(d)} h={stageH(wide)} acc={{ glasses: d.glasses, mask: d.maskId, wear: d.glassesWear, ears: ANIMALS[idx].id, lens }} /></div>
       <Row><Carousel label="みみ" ink={t.ink} count={ANIMALS.length} index={idx} onIndex={(i) => dispatch({ t: 'ears', id: ANIMALS[i].id })} size={rowSize(wide)} gap={rowGap(wide)}
-        render={(i, a) => <Chip t={t} seed={160 + i} on={a}><EarsIcon id={ANIMALS[i].id} size={rowSize(wide) * 0.8} /><span hidden data-ears-item={ANIMALS[i].id} /></Chip>} /></Row>
+        render={(i, a) => <Chip t={t} seed={160 + i} on={a}>{isAnimalId(ANIMALS[i].id) ? (/* eslint-disable-next-line @next/next/no-img-element */ <img src={animalUrl(ANIMALS[i].id as AnimalId)} alt={ANIMALS[i].ja} draggable={false} style={{ width: '84%', height: '84%', objectFit: 'contain' }} />) : <EarsIcon id={ANIMALS[i].id} size={rowSize(wide) * 0.8} />}<span hidden data-ears-item={ANIMALS[i].id} /></Chip>} /></Row>
     </>
   );
 }
@@ -453,7 +458,7 @@ function ConfirmStep({ t, d, spec, photoUrl, err }: { t: Tokens; d: Draft; spec:
 /* ---------- done ---------- */
 function Done({ t, p }: { t: Tokens; p: Profile }) {
   const gl = p.glassesId && (GLASSES as readonly { id: string }[]).some((x) => x.id === p.glassesId) ? (p.glassesId as GlassesId) : null;
-  const acc: Acc | null = p.avatar?.kind === 'fullmask' ? { mask: p.avatar.id as MaskId } : p.avatar?.kind === 'face' ? { glasses: gl, wear: p.glassesWear ?? 'eyes', ears: (p.earsId as AnimalId | null) ?? null, lens: lensOf(p.memberColor) } : null;
+  const acc: Acc | null = p.avatar?.kind === 'fullmask' ? { mask: p.avatar.id as MaskId } : p.avatar?.kind === 'face' ? { glasses: gl, mask: (p.maskId as MaskId | null) ?? null, wear: p.glassesWear ?? 'eyes', ears: (p.earsId as EarId | null) ?? null, lens: lensOf(p.memberColor) } : null;
   return (
     <div data-done style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
       <Title t={t}>{`ようこそ、${p.displayName}`}</Title>

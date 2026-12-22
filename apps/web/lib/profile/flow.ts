@@ -1,6 +1,7 @@
 import { isMemberColorId, type MemberColorId } from '@/lib/planet/memberColor';
 import { DEFAULT_ROBE_STYLE, isRobeStyle, type RobeStyle } from '@/lib/memberColor/robeRecolour';
 import { isAnimalId, type AnimalId } from './animals';
+import { isEarId, type EarId } from './ears';
 import { isGlassesId, type GlassesId } from './glasses';
 import { isMaskId, type MaskId } from './masks';
 import { FACE_PHOTO_ENABLED } from './flags';
@@ -23,14 +24,16 @@ export type Draft = {
   face: FaceChoice | null;
   colour: MemberColorId | null;
   robe: RobeStyle;
-  /** 結社のしるし: everyone with a face wears one */
+  /** 結社のしるし: everyone with a face wears ONE face-covering item: a pair of glasses OR a mask (mutually exclusive) */
   glasses: GlassesId | null;
+  /** the mask worn as the しるし (a face-covering accessory on the photo-derived face; NOT the under-18 fullmask avatar) */
+  maskId: MaskId | null;
   /** 'forehead' (pushed up, the face shows) is for 18+ only; under 18 they are always on the eyes */
   glassesWear: 'eyes' | 'forehead';
   /** the animal whose ears are put on (required for every face) */
-  ears: AnimalId | null;
+  ears: EarId | null;
 };
-export const initialDraft = (): Draft => ({ step: 'name', name: '', birthYear: null, birthMonth: null, guardian: false, face: null, colour: null, robe: DEFAULT_ROBE_STYLE, glasses: null, glassesWear: 'eyes', ears: null });
+export const initialDraft = (): Draft => ({ step: 'name', name: '', birthYear: null, birthMonth: null, guardian: false, face: null, colour: null, robe: DEFAULT_ROBE_STYLE, glasses: null, maskId: null, glassesWear: 'eyes', ears: null });
 
 export type Action =
   | { t: 'name'; v: string }
@@ -44,8 +47,9 @@ export type Action =
   | { t: 'colour'; id: MemberColorId }
   | { t: 'robe'; v: RobeStyle }
   | { t: 'glasses'; v: GlassesId }
+  | { t: 'shirushiMask'; id: MaskId }
   | { t: 'wear'; v: 'eyes' | 'forehead' }
-  | { t: 'ears'; id: AnimalId }
+  | { t: 'ears'; id: EarId }
   | { t: 'next'; now?: Date }
   | { t: 'back' }
   | { t: 'reset' };
@@ -88,6 +92,7 @@ export const tierNeedsGuardianBox = (d: Pick<Draft, 'birthYear' | 'birthMonth'>,
 export function avatarKinds(d: Pick<Draft, 'birthYear' | 'birthMonth' | 'guardian'>, showPhoto: boolean, now?: Date): ('photo' | 'animal' | 'mask')[] {
   const t = tierOf(d, now); if (!t) return ['animal', 'mask'];
   const photo = showPhoto && photoAllowed(d, now) ? (['photo'] as const) : [];
+  if (t === 'adult' && photo.length) return ['photo']; // adults: the photo first, nothing to tempt them past it (the しるし step covers the face)
   if (t === 'junior_high') return [...photo, 'mask']; // junior high: never an animal; unchecked = full-face masks only
   return [...photo, 'animal', 'mask'];
 }
@@ -97,7 +102,9 @@ export const needsGlasses = (d: Draft): boolean => isFace(d);
 export const needsEars = needsGlasses;
 /** under 18 the glasses stay on the eyes (the face stays hidden); 18+ may push them up on the forehead */
 export const foreheadAllowed = (d: Pick<Draft, 'birthYear' | 'birthMonth'>, now?: Date): boolean => tierOf(d, now) === 'adult';
-export const stepsFor = (d: Draft, now?: Date): Step[] => ['name', 'birth', 'face', 'colour', ...(needsGlasses(d) ? (['glasses', 'ears'] as const) : []), 'confirm'];
+/** a face adds the animal (ears) step before the colour; the しるし (glasses / mask) step is HIDDEN: a standard round pair is the default (masks and other glasses become goods later), the step code stays for later */
+export const stepsFor = (d: Draft, now?: Date): Step[] => ['name', 'birth', 'face', ...(needsEars(d) ? (['ears'] as const) : []), 'colour', 'confirm'];
+export const DEFAULT_GLASSES: GlassesId = 'round';
 
 export function faceOk(d: Draft, now?: Date): boolean {
   const f = d.face;
@@ -107,8 +114,8 @@ export function faceOk(d: Draft, now?: Date): boolean {
   if (f.kind === 'animal') return isAnimalId(f.id) && t !== 'junior_high';
   return photoAllowed(d, now) && f.taken && f.consent;
 }
-export const glassesOk = (d: Draft): boolean => !needsGlasses(d) || isGlassesId(d.glasses);
-export const earsOk = (d: Draft): boolean => !needsEars(d) || isAnimalId(d.ears);
+export const glassesOk = (d: Draft): boolean => !needsGlasses(d) || (isGlassesId(d.glasses) !== isMaskId(d.maskId)); // exactly one of the two
+export const earsOk = (d: Draft): boolean => !needsEars(d) || isEarId(d.ears);
 export function canAdvance(d: Draft, now?: Date): boolean {
   switch (d.step) {
     case 'name': return checkName(d.name).ok;
@@ -134,23 +141,24 @@ export function reduce(d: Draft, a: Action): Draft {
       // an age that does not allow the chosen face drops it and everything hanging on it, so it can never be submitted
       if (n.face?.kind === 'photo' && !photoAllowed(n)) n.face = null;
       if (n.face && !faceOk({ ...n, face: n.face })) n.face = null;
-      if (!needsGlasses(n)) { n.glasses = null; n.ears = null; n.glassesWear = 'eyes'; }
+      if (!needsGlasses(n)) { n.glasses = null; n.maskId = null; n.ears = null; n.glassesWear = 'eyes'; }
       if (!foreheadAllowed(n)) n.glassesWear = 'eyes';
       return n;
     }
     case 'guardian': {
       const n = { ...d, guardian: a.v && tierNeedsGuardianBox(d) };
-      if (!n.guardian && n.face?.kind === 'photo') { n.face = null; n.glasses = null; n.ears = null; n.glassesWear = 'eyes'; }
+      if (!n.guardian && n.face?.kind === 'photo') { n.face = null; n.glasses = null; n.maskId = null; n.ears = null; n.glassesWear = 'eyes'; }
       return n;
     }
-    case 'animal': return tierOf(d) === 'junior_high' ? d : { ...d, face: { kind: 'animal', id: a.id }, glasses: null, ears: null, glassesWear: 'eyes' };
-    case 'mask': return { ...d, face: { kind: 'mask', id: a.id }, glasses: null, ears: null, glassesWear: 'eyes' };
-    case 'photoMode': return photoAllowed(d) ? { ...d, face: d.face?.kind === 'photo' ? d.face : { kind: 'photo', taken: false, consent: false } } : d;
+    case 'animal': return tierOf(d) === 'junior_high' ? d : { ...d, face: { kind: 'animal', id: a.id }, glasses: null, maskId: null, ears: null, glassesWear: 'eyes' };
+    case 'mask': return { ...d, face: { kind: 'mask', id: a.id }, glasses: null, maskId: null, ears: null, glassesWear: 'eyes' };
+    case 'photoMode': return photoAllowed(d) ? (d.face?.kind === 'photo' ? d : { ...d, face: { kind: 'photo', taken: false, consent: false }, glasses: d.glasses ?? DEFAULT_GLASSES }) : d;
     case 'photoTaken': return d.face?.kind === 'photo' ? { ...d, face: { ...d.face, taken: a.taken } } : d;
     case 'photoConsent': return d.face?.kind === 'photo' ? { ...d, face: { ...d.face, consent: a.v } } : d;
     case 'colour': return { ...d, colour: a.id };
     case 'robe': return { ...d, robe: a.v };
-    case 'glasses': return needsGlasses(d) ? { ...d, glasses: a.v } : d;
+    case 'glasses': return needsGlasses(d) ? { ...d, glasses: a.v, maskId: null } : d;
+    case 'shirushiMask': return needsGlasses(d) ? { ...d, maskId: a.id, glasses: null, glassesWear: 'eyes' } : d;
     case 'wear': return needsGlasses(d) && (a.v === 'eyes' || foreheadAllowed(d)) ? { ...d, glassesWear: a.v } : d;
     case 'ears': return needsEars(d) ? { ...d, ears: a.id } : d;
     case 'next': { const st = stepsFor(d, a.now); const i = st.indexOf(d.step); return canAdvance(d, a.now) && i >= 0 && i < st.length - 1 ? { ...d, step: st[i + 1] } : d; }
@@ -168,12 +176,14 @@ export type ProfileInput = {
   /** NEW kind 'fullmask' (junior high: the only choice) */
   avatar: { kind: 'animal'; id: AnimalId } | { kind: 'fullmask'; id: MaskId } | { kind: 'face' };
   faceConsent?: { version: string; guardianPermissionChecked: boolean };
-  /** the sunglasses (結社のしるし): required with a face */
+  /** 結社のしるし, exactly one of the two with a face: sunglasses ... */
   glassesId?: GlassesId | null;
+  /** ... or a mask worn over the photo-derived face (PROPOSED; mutually exclusive with glassesId) */
+  maskId?: MaskId | null;
   /** NEW: 'eyes' | 'forehead' (forehead = 18+ only) */
   glassesWear?: 'eyes' | 'forehead';
   /** NEW: the animal whose ears are worn (required with a face) */
-  earsId?: AnimalId | null;
+  earsId?: EarId | null;
 };
 export const FACE_CONSENT_VERSION = '1';
 export function toInput(d: Draft, now?: Date): ProfileInput | null {
@@ -184,5 +194,5 @@ export function toInput(d: Draft, now?: Date): ProfileInput | null {
   const base = { displayName: n.name, birth: { year: d.birthYear, month: d.birthMonth }, memberColor: d.colour, robeStyle: d.robe };
   if (d.face.kind === 'animal') return { ...base, avatar: { kind: 'animal', id: d.face.id } };
   if (d.face.kind === 'mask') return { ...base, avatar: { kind: 'fullmask', id: d.face.id } };
-  return { ...base, avatar: { kind: 'face' }, faceConsent: { version: FACE_CONSENT_VERSION, guardianPermissionChecked: tierNeedsGuardianBox(d, now) ? d.guardian : false }, glassesId: d.glasses, glassesWear: d.glassesWear, earsId: d.ears };
+  return { ...base, avatar: { kind: 'face' }, faceConsent: { version: FACE_CONSENT_VERSION, guardianPermissionChecked: tierNeedsGuardianBox(d, now) ? d.guardian : false }, glassesId: d.glasses, maskId: d.maskId, glassesWear: d.glasses ? d.glassesWear : 'eyes', earsId: d.ears };
 }

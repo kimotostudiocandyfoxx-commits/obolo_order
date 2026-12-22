@@ -5,6 +5,7 @@ import { avatarKinds, canAdvance, checkName, foreheadAllowed, initialDraft, isCo
 import { createMockAdapter, type KV } from './adapter';
 import { ANIMAL_IDS } from './animals';
 import { GLASSES_IDS } from './glasses';
+import { EAR_IDS } from './ears';
 import { MASK_IDS } from './masks';
 import { pickLists } from '../../components/profile/lists';
 
@@ -84,15 +85,16 @@ describe('flow: steps and gating', () => {
     expect(isComplete(d, NOW)).toBe(true);
     expect(reduce(d, { t: 'back' }).step).toBe('colour');
   });
-  it('a face adds 結社のしるし (glasses) and the ears after the colour; a mask does not', () => {
+  it('a face adds the animal (ears) step before the colour, with round glasses by default; a mask does not', () => {
     const d = photo(filled(...ADULT));
-    expect(stepsFor(d, NOW)).toEqual(['name', 'birth', 'face', 'colour', 'glasses', 'ears', 'confirm']);
+    expect(stepsFor(d, NOW)).toEqual(['name', 'birth', 'face', 'ears', 'colour', 'confirm']); // the しるし step is hidden
+    expect(d.glasses).toBe('round'); // a standard round pair by default
     expect(needsGlasses(d)).toBe(true);
     expect(stepsFor(run(filled(...JH), { t: 'mask', id: 'oni' }), NOW)).toEqual(['name', 'birth', 'face', 'colour', 'confirm']);
   });
   it('junior high with the check mark gets the same face steps as high school (no planet-mask step)', () => {
     const jh = photo(run(filled(...JH), { t: 'guardian', v: true }));
-    expect(stepsFor(jh, NOW)).toEqual(['name', 'birth', 'face', 'colour', 'glasses', 'ears', 'confirm']);
+    expect(stepsFor(jh, NOW)).toEqual(['name', 'birth', 'face', 'ears', 'colour', 'confirm']);
   });
 });
 
@@ -104,10 +106,10 @@ describe('which faces each age may choose', () => {
     expect(run(filled(...JH), { t: 'animal', id: 'cat' }).face).toBeNull(); // refused
     expect(canAdvance({ ...run(filled(...JH), { t: 'mask', id: 'cat' }), step: 'face' }, NOW)).toBe(true);
   });
-  it('high school: animal / mask, plus a face with the check mark; adults: face freely', () => {
+  it('high school: animal / mask, plus a face with the check mark; adults: the photo only', () => {
     expect(avatarKinds(filled(...HS), true, NOW)).toEqual(['animal', 'mask']);
     expect(avatarKinds(run(filled(...HS), { t: 'guardian', v: true }), true, NOW)).toEqual(['photo', 'animal', 'mask']);
-    expect(avatarKinds(filled(...ADULT), true, NOW)).toEqual(['photo', 'animal', 'mask']);
+    expect(avatarKinds(filled(...ADULT), true, NOW)).toEqual(['photo']); // adults: the photo only (no animal / mask to skip it)
     expect(avatarKinds(filled(...ADULT), false, NOW)).toEqual(['animal', 'mask']); // server says facePhoto false
   });
 });
@@ -127,8 +129,8 @@ describe('guardian check mark and face gating', () => {
     }
   });
   it('unchecking drops the face and everything hanging on it', () => {
-    const d = run(photo(run(filled(...JH), { t: 'guardian', v: true })), { t: 'glasses', v: 'heart' }, { t: 'ears', id: 'owl' });
-    expect(d.glasses).toBe('heart'); expect(d.ears).toBe('owl');
+    const d = run(photo(run(filled(...JH), { t: 'guardian', v: true })), { t: 'glasses', v: 'heart' }, { t: 'ears', id: 'sheep' });
+    expect(d.glasses).toBe('heart'); expect(d.ears).toBe('sheep');
     const u = run(d, { t: 'guardian', v: false });
     expect(u.face).toBeNull(); expect(u.glasses).toBeNull(); expect(u.ears).toBeNull();
   });
@@ -156,10 +158,11 @@ describe('guardian check mark and face gating', () => {
 
 describe('結社のしるし (glasses) and ears: everyone with a face, forehead for adults only', () => {
   const faceDraft = (b: [number, number]) => photo(run(filled(...b), { t: 'guardian', v: true }));
-  it('everyone must pick a pair (no "none"), and ears', () => {
+  it('a pair is on by default (round), there is no "none", and ears must be picked', () => {
     for (const b of [JH, HS, ADULT]) {
       const d = faceDraft(b);
-      expect(canAdvance({ ...d, step: 'glasses' }, NOW)).toBe(false);
+      expect(d.glasses).toBe('round');
+      expect(canAdvance({ ...d, step: 'glasses' }, NOW)).toBe(true);
       expect(canAdvance({ ...run(d, { t: 'glasses', v: 'star' }), step: 'glasses' }, NOW)).toBe(true);
       expect(canAdvance({ ...d, step: 'ears' }, NOW)).toBe(false);
       expect(canAdvance({ ...run(d, { t: 'ears', id: 'fox' }), step: 'ears' }, NOW)).toBe(true);
@@ -177,6 +180,41 @@ describe('結社のしるし (glasses) and ears: everyone with a face, forehead 
   });
 });
 
+describe('結社のしるし: glasses OR a mask (exclusive), on the photo-derived face', () => {
+  const adultFace = () => photo(filled(...ADULT));
+  it('picking a mask clears the glasses and the forehead wear; picking glasses clears the mask', () => {
+    let d = run(adultFace(), { t: 'glasses', v: 'xl-round' }, { t: 'wear', v: 'forehead' });
+    expect(d.glasses).toBe('xl-round'); expect(d.glassesWear).toBe('forehead');
+    d = run(d, { t: 'shirushiMask', id: 'domino' });
+    expect(d).toMatchObject({ maskId: 'domino', glasses: null, glassesWear: 'eyes' });
+    d = run(d, { t: 'glasses', v: 'round' });
+    expect(d).toMatchObject({ maskId: null, glasses: 'round' });
+  });
+  it('the step passes with exactly one of the two', () => {
+    const d = { ...adultFace(), step: 'glasses' as const };
+    expect(canAdvance(d, NOW)).toBe(true); // round by default
+    expect(canAdvance(run(d, { t: 'shirushiMask', id: 'veil' }), NOW)).toBe(true);
+    expect(canAdvance(run(d, { t: 'glasses', v: 'xl-wrap' }), NOW)).toBe(true);
+  });
+  it('the body carries maskId XOR glassesId, avatar stays "face"', () => {
+    const base = (x: Draft) => run(x, { t: 'colour', id: 'sakura' }, { t: 'ears', id: 'fox' });
+    const m = toInput(base(run(adultFace(), { t: 'shirushiMask', id: 'oni' })), NOW)!;
+    expect(m).toMatchObject({ avatar: { kind: 'face' }, maskId: 'oni', glassesId: null, earsId: 'fox' });
+    const g = toInput(base(run(adultFace(), { t: 'glasses', v: 'xl-heart' })), NOW)!;
+    expect(g).toMatchObject({ avatar: { kind: 'face' }, glassesId: 'xl-heart', maskId: null });
+  });
+  it('mock adapter: exactly one of glassesId / maskId; unknown mask refused', async () => {
+    const mk = () => createMockAdapter({ storage: mem(), now: () => NOW, facePhoto: true });
+    const body = (o: Record<string, unknown>) => ({ displayName: 'ゆうき', birth: { year: 2000, month: 5 }, avatar: { kind: 'face' }, faceConsent: { version: '1', guardianPermissionChecked: false }, memberColor: 'mint', robeStyle: 'full', earsId: 'fox', glassesWear: 'eyes', ...o }) as ProfileInput;
+    const err = (r: unknown) => { const x = r as { ok: boolean; error?: unknown }; return x.ok ? null : x.error; };
+    expect(err(await mk().put(body({ glassesId: 'round', maskId: 'oni' })))).toMatchObject({ field: 'maskId', reason: 'exclusive' });
+    expect(err(await mk().put(body({})))).toMatchObject({ field: 'glassesId', reason: 'required' });
+    expect(err(await mk().put(body({ maskId: 'nope' })))).toMatchObject({ field: 'maskId', reason: 'invalid' });
+    const ok = await mk().put(body({ maskId: 'domino' }));
+    expect(ok.ok && ok.value).toMatchObject({ avatar: { kind: 'face', id: null }, maskId: 'domino', glassesId: null });
+  });
+});
+
 describe('toInput (= PUT /v1/me/profile body)', () => {
   const finish = (d: Draft) => run(d, { t: 'colour', id: 'sakura' }, { t: 'robe', v: 'whitish' });
   it('is null until complete', () => { expect(toInput(photo(filled(...ADULT)), NOW)).toBeNull(); });
@@ -187,10 +225,10 @@ describe('toInput (= PUT /v1/me/profile body)', () => {
     expect(toInput(finish(run(filled(...JH), { t: 'mask', id: 'kitsune' })), NOW)?.avatar).toEqual({ kind: 'fullmask', id: 'kitsune' });
   });
   it('junior high face: consent with the check mark, glasses on the eyes, ears; never pixels', () => {
-    const i = toInput(run(finish(photo(run(filled(...JH), { t: 'guardian', v: true }))), { t: 'glasses', v: 'cat' }, { t: 'ears', id: 'owl' }), NOW)!;
+    const i = toInput(run(finish(photo(run(filled(...JH), { t: 'guardian', v: true }))), { t: 'glasses', v: 'cat' }, { t: 'ears', id: 'sheep' }), NOW)!;
     expect(i.avatar).toEqual({ kind: 'face' });
     expect(i.faceConsent).toEqual({ version: '1', guardianPermissionChecked: true });
-    expect(i).toMatchObject({ glassesId: 'cat', glassesWear: 'eyes', earsId: 'owl' });
+    expect(i).toMatchObject({ glassesId: 'cat', glassesWear: 'eyes', earsId: 'sheep' });
     expect(JSON.stringify(i)).not.toMatch(/blob:|data:image/);
   });
   it('adult face on the forehead, no guardian tick', () => {
@@ -265,10 +303,11 @@ describe('mock adapter (same answers as the contract + the proposed fields)', ()
 });
 
 describe('animals and glasses menus', () => {
-  it('12 animals, 8 full-face masks, 8 glasses (contract ids), and the lists are data-driven', () => {
-    expect(ANIMAL_IDS).toHaveLength(12); expect(MASK_IDS).toHaveLength(8);
+  it('8 ear animals, 12 avatar animals, 8 full-face masks, 8 glasses (contract ids), and the lists are data-driven', () => {
+    expect(EAR_IDS).toEqual(['dog', 'cat', 'bear', 'rabbit', 'squirrel', 'sheep', 'wolf', 'fox']); expect(ANIMAL_IDS).toHaveLength(12); expect(MASK_IDS).toHaveLength(10); expect(pickLists().masks).toHaveLength(8); expect(pickLists().shirushiMasks).toHaveLength(10); // 8 full-face + 2 half masks
     expect(pickLists({ glasses: ['star', 'round', 'nope'] }).glasses.map((g) => g.id)).toEqual(['star', 'round']);
-    expect(pickLists().masks).toHaveLength(8); expect(pickLists({ masks: ['zzz'] }).masks).toHaveLength(8); // nothing usable = the default
-    expect([...GLASSES_IDS]).toEqual(['round', 'square', 'cat', 'hexagon', 'heart', 'star', 'oval', 'visor']);
+    expect(pickLists({ masks: ['zzz'] }).masks).toHaveLength(8); // nothing usable = the default
+    expect([...GLASSES_IDS].slice(0, 8)).toEqual(['round', 'square', 'cat', 'hexagon', 'heart', 'star', 'oval', 'visor']); // the contract's 8, then the oversized ones
+    expect(GLASSES_IDS.filter((g) => g.startsWith('xl-'))).toHaveLength(8);
   });
 });

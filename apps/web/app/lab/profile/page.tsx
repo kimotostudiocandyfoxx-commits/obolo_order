@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { ProfileFlow } from '@/components/profile/ProfileFlow';
 import { createMockAdapter } from '@/lib/profile/adapter';
 import { isAnimalId } from '@/lib/profile/animals';
+import { isEarId } from '@/lib/profile/ears';
 import { type Draft, type Step } from '@/lib/profile/flow';
 import { isGlassesId } from '@/lib/profile/glasses';
 import { isMaskId } from '@/lib/profile/masks';
@@ -36,7 +37,7 @@ function Lab() {
     else if (q.get('photo') === '1') o.face = { kind: 'photo', taken: true, consent: true };
     if (q.get('guardian') === '1') o.guardian = true;
     const gl = q.get('glasses'); if (isGlassesId(gl)) o.glasses = gl;
-    const ea = q.get('ears'); if (isAnimalId(ea)) o.ears = ea;
+    const ea = q.get('ears'); if (isEarId(ea)) o.ears = ea;
     if (q.get('wear') === 'forehead') o.glassesWear = 'forehead';
     const mk = q.get('mask'); if (isMaskId(mk)) o.face = { kind: 'mask', id: mk };
     const mc = q.get('mc'); if (isMemberColorId(mc)) o.colour = mc;

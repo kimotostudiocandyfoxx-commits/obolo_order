@@ -34,3 +34,10 @@ Adult path first; under-18 code is kept but not shown until approved (high schoo
 * 結社のしるし / みみ / おめん / どうぶつ: the figure (transparent body, no circle, no crop) large on top, a dense snap row below (centre item bigger, ~6 items visible).
 * Art: masks restyled (ivory / indigo / gold / vermilion), glasses with gold rim line + glint, ears refined. SVG is the stand-in; a painted set needs the paid batch below (not approved, nothing spent).
 * Storyboard for the staged intro (round mirror > pasha > sucked into the summon shell > shell closes (working loop) > reopens, 2D hologram > pick colour / glasses / ears ON the hologram; failure = closed shell + one retry): `profile-flow/storyboard-intro-mirror-shell-hologram.jpg`. NOT built yet (waiting for approval); build plan: `?gen=fast|slow|fail`, reduced-motion = simple fade, photo object URL revoked when the mirror is absorbed.
+
+## Round 4 (adult flow, owner 2026-12-22): simplified
+Adult path: name > birth > face PHOTO (only; no animal / mask choice) > ANIMAL (ears) > member colour + two robe styles > confirm > welcome.
+* Ears: exactly 8: dog, cat, bear, rabbit, squirrel, sheep (with curly horns), wolf, fox (`earsId`, lib/profile/ears.ts). Row of 8; the chosen ears show live on the figure.
+* A standard ROUND sunglasses pair is the default for every face (`glassesId: 'round'`), drawn as an overlay for now (a stand-in for the pair that will be painted into the generated figure; pending the quality test).
+* The しるし step (glasses / oversized glasses / masks / half masks, exclusive `glassesId` XOR `maskId`) is HIDDEN, not deleted: `GlassesStep` + art + data model stay (masks and other glasses become goods later). Under-18 paths still need mask / animal avatars and will be built one by one.
+* Fields now sent for an adult face: `avatar:{kind:'face'}`, `faceConsent`, `glassesId:'round'`, `glassesWear:'eyes'`, `earsId`. Proposed extras kept in the model: `maskId` (exclusive with glassesId), `glassesWear`, glasses ids `xl-*`, avatar kind `fullmask`.

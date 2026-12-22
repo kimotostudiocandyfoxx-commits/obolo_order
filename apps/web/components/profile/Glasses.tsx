@@ -3,7 +3,7 @@
 import { FACE_BOXES, ART } from '@/lib/moonchat/faceBoxes';
 import { GLASSES_IDS, type GlassesId } from '@/lib/profile/glasses';
 import { STAND_IN_FIGURE } from './theme';
-import type { AnimalId } from '@/lib/profile/animals';
+import type { EarId } from '@/lib/profile/ears';
 import type { MaskId } from '@/lib/profile/masks';
 
 /**
@@ -26,6 +26,7 @@ const LENS: Partial<Record<GlassesId, { d: string; mirror?: boolean }>> = {
 };
 
 export function GlassesShape({ id, lens = '#262a5c' }: { id: GlassesId; lens?: string }) {
+  if (id.startsWith('xl-')) return <BigGlasses base={id.slice(3)} lens={lens} />;
   const common = { stroke: FRAME, strokeWidth: 5.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   const rim = { stroke: GOLD, strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, opacity: 0.9 };
   const glint = (x: number, y: number) => <path d={`M${x} ${y}l9 -9M${x + 8} ${y + 4}l6 -6`} fill="none" stroke="#fff6de" strokeOpacity={0.5} strokeWidth={3} strokeLinecap="round" />;
@@ -56,13 +57,35 @@ export function GlassesShape({ id, lens = '#262a5c' }: { id: GlassesId; lens?: s
   );
 }
 
+/** oversized / chunky frames: the same lens shapes scaled up (frame scales with them, so they read as thick), lenses nearly touching */
+function BigGlasses({ base, lens }: { base: string; lens: string }) {
+  const common = { stroke: FRAME, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  if (base === 'wrap') {
+    const d = 'M-70 -20H70Q84 -20 84 -4V6Q84 20 70 20H-70Q-84 20 -84 6V-4Q-84 -20 -70 -20Z';
+    return (
+      <g transform="scale(1.2 1.75) translate(0 -2)">
+        <path d="M-80 -4L-92 -2M80 -4L92 -2" fill="none" {...common} strokeWidth={4} />
+        <path d={d} fill={lens} {...common} strokeWidth={4.5} /><path d={d} fill="none" stroke={GOLD} strokeWidth={1.2} transform="scale(.96 .9)" />
+        <path d="M-60 6l9-9M-52 10l6-6M14 6l9-9" fill="none" stroke="#fff6de" strokeOpacity={0.5} strokeWidth={2.6} strokeLinecap="round" />
+      </g>
+    );
+  }
+  const l = LENS[base as GlassesId]!; const k = 1.75, off = 54;
+  const one = (sx: 1 | -1) => (
+    <g transform={`translate(${off * sx} 2) scale(${k})${l.mirror && sx === 1 ? ' scale(-1 1)' : ''}`}>
+      <path d={l.d} fill={lens} {...common} strokeWidth={5.2} /><path d={l.d} fill="none" stroke={GOLD} strokeWidth={1.3} transform="scale(.88)" />
+      <path d="M-16 4l9-9M-8 8l6-6" fill="none" stroke="#fff6de" strokeOpacity={0.5} strokeWidth={2.8} strokeLinecap="round" />
+    </g>
+  );
+  return <g><path d="M-96 0L-112 3M96 0L112 3" fill="none" {...common} strokeWidth={6} />{one(-1)}{one(1)}</g>;
+}
+
 /* ---- animal ears (left ear drawn, the right one is its mirror) ---- */
-type Ear = { kind: 'pointed' | 'floppy' | 'long' | 'round' | 'tuft'; fill: string; inner?: string; r?: number };
-const EARS: Record<AnimalId, Ear> = {
-  cat: { kind: 'pointed', fill: '#b5a089', inner: '#f3a9b4' }, dog: { kind: 'floppy', fill: '#a8662f' }, fox: { kind: 'pointed', fill: '#ec7a2b', inner: '#fff0d6' },
-  rabbit: { kind: 'long', fill: '#efe1cf', inner: '#f4b0bb' }, bear: { kind: 'round', fill: '#8d5b30', inner: '#d9a877' }, panda: { kind: 'round', fill: '#25222e', inner: '#25222e' },
-  penguin: { kind: 'round', fill: '#2b3150', r: 17 }, owl: { kind: 'tuft', fill: '#8a6a48' }, otter: { kind: 'round', fill: '#7a5435', inner: '#c9a57a', r: 18 },
-  koala: { kind: 'round', fill: '#a4a9b4', inner: '#f0e6e6', r: 33 }, 'red-panda': { kind: 'round', fill: '#b5522a', inner: '#fff0d6' }, hedgehog: { kind: 'round', fill: '#c9a46a', r: 19 },
+type Ear = { kind: 'pointed' | 'floppy' | 'long' | 'round' | 'tuft' | 'sheep'; fill: string; inner?: string; r?: number };
+const EARS: Record<EarId, Ear> = {
+  dog: { kind: 'floppy', fill: '#a8662f' }, cat: { kind: 'pointed', fill: '#b5a089', inner: '#f3a9b4' }, bear: { kind: 'round', fill: '#8d5b30', inner: '#d9a877' },
+  rabbit: { kind: 'long', fill: '#efe1cf', inner: '#f4b0bb' }, squirrel: { kind: 'tuft', fill: '#b5662f' }, sheep: { kind: 'sheep', fill: '#f1e8d2', inner: '#e6a39c' },
+  wolf: { kind: 'pointed', fill: '#8b909c', inner: '#d8d4cc' }, fox: { kind: 'pointed', fill: '#ec7a2b', inner: '#fff0d6' },
 };
 function EarArt({ e }: { e: Ear }) {
   const st = { stroke: FRAME, strokeWidth: 4.5, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
@@ -71,11 +94,12 @@ function EarArt({ e }: { e: Ear }) {
     case 'pointed': return <g><path d="M-22 24L-8 -42L26 14Z" fill={e.fill} {...st} />{e.inner && <path d="M-12 14L-6 -22L12 8Z" fill={e.inner} />}</g>;
     case 'floppy': return <g><path d="M-14 -8C-42 4-36 52-8 56C12 54 20 24 14 -10Z" fill={e.fill} {...st} /></g>;
     case 'long': return <g><path d="M-16 26C-30 -20-14 -68 2 -66C18 -64 20 -16 12 26Z" fill={e.fill} {...st} />{e.inner && <path d="M-8 18C-15 -14-6 -46 2 -46C10 -44 10 -12 5 18Z" fill={e.inner} />}</g>;
+    case 'sheep': return <g><path d="M-20 -14C-52 -30-58 12-34 18C-48 40-14 52-8 28" fill={e.fill} {...st} /><path d="M-12 4C-36 4-34 34-10 38C4 34 12 14 8 0Z" fill={e.fill} {...st} />{e.inner && <path d="M-6 12C-18 14-18 28-8 30C-2 26 0 18 -2 12Z" fill={e.inner} />}</g>;
     case 'tuft': return <g><path d="M-18 24L-16 -32L-2 -10L12 -36L20 24Z" fill={e.fill} {...st} /></g>;
     default: return <g><circle cx="0" cy={-8} r={r} fill={e.fill} {...st} />{e.inner && <circle cx="0" cy={-6} r={r * 0.55} fill={e.inner} />}</g>;
   }
 }
-export function EarsShape({ id }: { id: AnimalId }) {
+export function EarsShape({ id }: { id: EarId }) {
   const e = EARS[id]; if (!e) return null;
   return (
     <g>
@@ -155,6 +179,20 @@ export function MaskShape({ id }: { id: MaskId }) {
         <path d="M-6 52Q0 58 6 52" fill="#e6a39c" stroke={FRAME} strokeWidth={3.5} strokeLinecap="round" />
         <path d="M0 58L0 70" stroke={FRAME} strokeWidth={4} strokeLinecap="round" />
       </g>);
+    case 'domino': return (
+      <g>
+        <path fillRule="evenodd" d={'M-84 -6Q-62 -38 -18 -24Q0 -18 18 -24Q62 -38 84 -6Q76 30 40 24Q16 18 0 4Q-16 18 -40 24Q-76 30 -84 -6Z M-56 2Q-38 -14 -16 2Q-36 12 -56 2Z M56 2Q38 -14 16 2Q36 12 56 2Z'} fill={INDIGO} {...st} />
+        <path d="M-78 -8Q-60 -30 -20 -20M78 -8Q60 -30 20 -20" fill="none" stroke={GOLD} strokeWidth={2.4} strokeLinecap="round" />
+        <circle cx="0" cy="-8" r="4" fill={GOLD} />
+        <path d="M84 -6Q104 -30 96 -58Q84 -36 78 -20" fill={GOLD} stroke={FRAME} strokeWidth={3} strokeLinejoin="round" />
+      </g>);
+    case 'veil': return (
+      <g>
+        <path d="M-76 28Q0 44 76 28L70 84Q40 128 0 130Q-40 128 -70 84Z" fill={INDIGO} {...st} />
+        <path d="M-70 40Q0 56 70 40" fill="none" stroke={GOLD} strokeWidth={2.6} strokeLinecap="round" />
+        <path d="M0 78l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill={GOLD} />
+        <path d="M-76 30L-96 20M76 30L96 20" stroke={FRAME} strokeWidth={4} strokeLinecap="round" />
+      </g>);
     default: return (
       <g>
         <path d={EGG} fill={IVORY} {...st} />
@@ -171,26 +209,24 @@ export function MaskArt({ id, size }: { id: MaskId; size: number }) {
 
 /** the glasses alone (a row item) */
 export function GlassesIcon({ id, size, lens }: { id: GlassesId; size: number; lens?: string }) {
-  return <svg width={size} height={size * 0.5} viewBox="-108 -40 216 80" aria-hidden data-glasses-icon={id}><GlassesShape id={id} lens={lens} /></svg>;
+  const big = id.startsWith('xl-');
+  return <svg width={size} height={size * 0.5} viewBox={big ? '-124 -56 248 112' : '-108 -40 216 80'} aria-hidden data-glasses-icon={id}><GlassesShape id={id} lens={lens} /></svg>;
 }
 /** a pair of ears alone (a row item) */
-export function EarsIcon({ id, size }: { id: AnimalId; size: number }) {
+export function EarsIcon({ id, size }: { id: EarId; size: number }) {
   return <svg width={size} height={size * 0.62} viewBox="-120 -180 240 150" aria-hidden data-ears-icon={id}><g transform="translate(0 -4)"><EarsShape id={id} /></g></svg>;
 }
 
-export type Acc = { glasses?: GlassesId | null; wear?: 'eyes' | 'forehead'; ears?: AnimalId | null; mask?: MaskId | null; lens?: string };
+export type Acc = { glasses?: GlassesId | null; wear?: 'eyes' | 'forehead'; ears?: EarId | null; mask?: MaskId | null; lens?: string };
 /** everything worn on a figure, drawn in art px at the figure's eye line */
 export function Accessories({ acc, figure = STAND_IN_FIGURE, scale = 0.92 }: { acc: Acc; figure?: string; scale?: number }) {
   const fb = FACE_BOXES[figure] ?? FACE_BOXES[STAND_IN_FIGURE];
   const cx = (fb.eye[0] + fb.eye[2]) / 2, cy = (fb.eye[1] + fb.eye[3]) / 2, tilt = (Math.atan2(fb.eye[3] - fb.eye[1], fb.eye[2] - fb.eye[0]) * 180) / Math.PI;
   return (
     <g transform={`translate(${cx} ${cy}) rotate(${tilt.toFixed(2)}) scale(${scale})`}>
-      {acc.mask ? <MaskShape id={acc.mask} /> : (
-        <>
-          {acc.ears && <EarsShape id={acc.ears} />}
-          {acc.glasses && <g transform={acc.wear === 'forehead' ? 'translate(0 -84) rotate(-6)' : undefined} data-wear={acc.wear ?? 'eyes'}><GlassesShape id={acc.glasses} lens={acc.lens} /></g>}
-        </>
-      )}
+      {acc.ears && <EarsShape id={acc.ears} />}
+      {acc.mask && <MaskShape id={acc.mask} />}
+      {!acc.mask && acc.glasses && <g transform={acc.wear === 'forehead' ? 'translate(0 -84) rotate(-6)' : undefined} data-wear={acc.wear ?? 'eyes'}><GlassesShape id={acc.glasses} lens={acc.lens} /></g>}
     </g>
   );
 }
