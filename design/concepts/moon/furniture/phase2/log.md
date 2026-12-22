@@ -1,2 +1,4 @@
 - 2026-12-22T03:06 [DRY] cushion: DRY RUN: openai:gpt-image@2.5-sunburst quality medium, 1536x1024, 1 ref (true), per-run cap ¥15, phase-2 total cap ¥165, ledger so far ¥0, estimate ¥6 (measured ¥8.72 high, 1 ref; ¥10.65 high, 3 refs)
 - 2026-12-22T03:06 [DRY] cushion: plan: 1375 chars
+- 2026-12-22T03:08 cushion: sheet ok ¥2.92 (cost field 0.018807, quality medium); phase-2 ledger ¥2.92
+- 2026-12-22T03:08 cushion: split: by content columns [0,527,998,1536]
