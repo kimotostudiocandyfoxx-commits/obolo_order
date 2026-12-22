@@ -218,5 +218,90 @@ if (TASK === 'bati') {
   }
   if (items.length > 1) await sheet(items, 4, 360, `${OUT}/sheet-bati.webp`, '#ffffff');
 }
+
+// ---- animal mirrors: the approved cloud mirror (cloud1.webp) + that animal's ears, glass at ONE fixed circle for all ----
+const G = { cx: 512, cy: 620, r: 225 };      // output glass circle (px, 1024 canvas), identical for every animal
+const G0 = { cx: 513, cy: 502, r: 274 };     // glass circle measured in cloud1.webp
+const MIRRORS = {
+  dog: ['warm beige and peach', 'two big soft FLOPPY dog ears made of the same fluffy cloud puffs, hanging down at the upper left and upper right of the ring, one ear with a slightly darker caramel cloud patch'],
+  cat: ['soft lilac and cream', 'two small POINTED triangular cat ears made of fluffy cloud puffs at the top left and top right, with pale pink inner ears'],
+  bear: ['soft caramel brown and cream', 'two small ROUND bear ears made of fluffy cloud puffs at the top left and top right, with lighter inner circles'],
+  rabbit: ['soft pink', 'two LONG upright rabbit ears made of fluffy cloud puffs standing up from the top of the ring, slightly leaning outward, with pale pink inner ears'],
+  sheep: ['cream and white wool', 'the ring is extra woolly curly cream wool puffs, two small CURLY ram horns (soft pale tan, spiral) at the upper left and upper right, and two small floppy sheep ears under them'],
+  wolf: ['soft blue-grey', 'two tall POINTED wolf ears made of fluffy cloud puffs at the top left and top right, with pale grey inner ears and a few darker grey cloud tufts at the ring sides'],
+  panda: ['white and cream', 'two round panda ears made of white and cream fluffy cloud puffs at the top left and top right, each with a thin black rim line (no black fill), and nothing else black'],
+  tiger: ['soft orange and cream', 'two round tiger ears made of fluffy cloud puffs at the top left and top right with cream inner ears and a faint darker stripe, plus a few faint soft brown stripes on the cloud ring only'],
+};
+const mirrorRef = async () => { // cloud1 moved to the target layout, glass painted flat magenta
+  const k = G.r / G0.r, W = Math.round(1024 * k);
+  const small = await sharp('design/concepts/moon/profile-art/cloud1.webp').resize(W, W).toBuffer();
+  const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><circle cx="${G.cx}" cy="${G.cy}" r="${G.r}" fill="#ff00ff"/></svg>`);
+  return sharp({ create: { width: 1024, height: 1024, channels: 4, background: '#ffffff' } })
+    .composite([{ input: small, left: Math.round(G.cx - G0.cx * k), top: Math.round(G.cy - G0.cy * k) }, { input: svg }]).flatten({ background: '#fff' }).jpeg({ quality: 92 }).toBuffer();
+};
+const magentaCircle = async (buf) => { // fit the flat magenta glass in a generated picture
+  const { data, info } = await sharp(buf).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  let n = 0, sx = 0, sy = 0;
+  for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) { const i = (y * info.width + x) * 3; if (data[i] > 170 && data[i + 2] > 170 && data[i + 1] < 120) { n++; sx += x; sy += y; } }
+  return n < 20000 ? null : { cx: sx / n, cy: sy / n, r: Math.sqrt(n / Math.PI), n };
+};
+const placeMirror = async (rawBuf, cutBuf) => { // move+scale so the glass circle sits exactly at G, then paste cloud1's own glass disc (opaque, clean)
+  const c = await magentaCircle(rawBuf);
+  if (!c) return null;
+  const k = G.r / c.r, W = Math.round(1024 * k);
+  const big = await sharp(cutBuf).resize(W, W).png().toBuffer();
+  const OFF = 1200;
+  const canvas = await sharp({ create: { width: 1024 + 2 * OFF, height: 1024 + 2 * OFF, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: big, left: OFF + Math.round(G.cx - c.cx * k), top: OFF + Math.round(G.cy - c.cy * k) }]).png().toBuffer();
+  const base = await sharp(canvas).extract({ left: OFF, top: OFF, width: 1024, height: 1024 }).png().toBuffer();
+  const d = 2 * (G.r + 2);
+  const disc = await sharp('design/concepts/moon/profile-art/cloud1.webp').extract({ left: Math.round(G0.cx - G0.r - 2), top: Math.round(G0.cy - G0.r - 2), width: 2 * (G0.r + 2), height: 2 * (G0.r + 2) }).resize(d, d).composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${d}" height="${d}"><circle cx="${d / 2}" cy="${d / 2}" r="${d / 2 - 0.5}" fill="#fff"/></svg>`), blend: 'dest-in' }]).png().toBuffer();
+  const out = await sharp(base).composite([{ input: disc, left: G.cx - G.r - 2, top: G.cy - G.r - 2 }]).webp({ quality: 88, alphaQuality: 95 }).toBuffer();
+  return { out, fit: c };
+};
+const earsPrompt = (id) => {
+  const [tint, ears] = MIRRORS[id];
+  return `Draw EXACTLY the same round cloud-puff magic mirror as in the reference picture: the same ring of soft billowing fluffy cotton-cloud puffs, the same size, the same round shape and the same flat bright magenta (#FF00FF) circle in the middle at exactly the same position and size (keep the magenta circle perfectly flat, round and unchanged, nothing painted in it). Change only: the cloud puffs are tinted ${tint}, with soft shading and a faint pearly iridescent sheen, and it has ${ears}. The ears sit on the outside of the ring (above the ring), in the empty white space at the top, and are part of the mirror. Markings only on the clouds, nothing on the magenta circle. A few tiny flat white sparkle stars on the puffs. Plain flat pure white background, no shadow, no text, no face, no people, no hands, no stand. ${STYLE}${HARD}`;
+};
+
+if (TASK === 'ears-prev') { // cheap preview of the idea with the reference-capable klein model
+  const EST = 0.4, ref = await mirrorRef(), items = [{ file: 'design/concepts/moon/profile-art/cloud1.webp', label: 'cloud1-approved' }];
+  for (const id of ['cat', 'sheep', 'tiger']) {
+    if (spent + EST > CAP) { log(`${id}: cap would be exceeded, stopping`); break; }
+    if (DRY) { log(`${id}: DRY estimate ¥${EST}`); spent += EST; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'runware:400@4', positivePrompt: earsPrompt(id), width: 1024, height: 1024, numberResults: 1, inputs: { referenceImages: [`data:image/jpeg;base64,${ref.toString('base64')}`] } });
+      spent += g.yen;
+      writeFileSync(`${OUT}/earsprev-${id}.webp`, await sharp(g.buf).resize(1024, 1024).webp({ quality: 82 }).toBuffer());
+      items.push({ file: `${OUT}/earsprev-${id}.webp`, label: id });
+      log(`${id}: ok ¥${g.yen.toFixed(3)} (total ¥${spent.toFixed(2)})`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+  if (items.length > 1) await sheet(items, 4, 360, `${OUT}/sheet-earsprev.webp`, '#ffffff');
+}
+
+if (TASK === 'ears') { // final 8 (env ANIMALS=dog,cat,... to run a subset, e.g. a re-roll of failures)
+  let est = 9.6;
+  const ref = await mirrorRef(), ids = (process.env.ANIMALS || Object.keys(MIRRORS).join(',')).split(',');
+  if (DRY) { const t = await placeMirror(ref, await sharp('design/concepts/moon/profile-art/cloud1.webp').png().toBuffer()); if (t) writeFileSync(`${OUT}/place-selftest.webp`, t.out); log(`selftest glass fit ${JSON.stringify(t?.fit)}`); }
+  for (const id of ids) {
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: earsPrompt(id), width: 1024, height: 1024, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: [`data:image/jpeg;base64,${ref.toString('base64')}`] } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const jpg = await sharp(g.buf).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
+      const c = await run({ taskType: 'removeBackground', model: 'runware:109@1', inputImage: uri(jpg) }); spent += c.yen;
+      const placed = await placeMirror(g.buf, c.buf);
+      if (!placed) { log(`${id}: FAIL no magenta glass found (gen ¥${g.yen.toFixed(2)} cut ¥${c.yen.toFixed(2)})`); continue; }
+      writeFileSync(`${OUT}/mirror-ears-${id}.webp`, placed.out);
+      costs.push({ id, gen_yen: +g.yen.toFixed(3), cut_yen: +c.yen.toFixed(3), glass_fit: placed.fit, kb: Math.round(placed.out.length / 1024) });
+      log(`${id}: ok gen ¥${g.yen.toFixed(2)} cut ¥${c.yen.toFixed(2)} glass(raw) cx ${placed.fit.cx.toFixed(0)} cy ${placed.fit.cy.toFixed(0)} r ${placed.fit.r.toFixed(0)} (total ¥${spent.toFixed(1)}) ${Math.round(placed.out.length / 1024)} KB`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+  const { existsSync } = await import('node:fs');
+  const items = Object.keys(MIRRORS).filter((id) => existsSync(`${OUT}/mirror-ears-${id}.webp`)).map((id) => ({ file: `${OUT}/mirror-ears-${id}.webp`, label: id }));
+  if (items.length) await sheet(items, 4, 360, `${OUT}/sheet-mirror-ears.webp`, '#b9b2cf');
+}
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);

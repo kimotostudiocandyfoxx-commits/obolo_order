@@ -13,6 +13,10 @@ on:
         description: 'stop once this run would spend more than this many yen'
         required: true
         default: '60'
+      animals:
+        description: 'ears task only: comma list to run a subset (re-roll), empty = all 8'
+        required: false
+        default: ''
       dry:
         description: '1 = no API calls, estimates only'
         required: false
@@ -47,6 +51,7 @@ jobs:
           TASK: ${{ github.event.inputs.task }}
           MAXY: ${{ github.event.inputs.max_yen }}
           DRYIN: ${{ github.event.inputs.dry }}
+          ANIMALS: ${{ github.event.inputs.animals }}
           RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
         run: |
           if [ "$DRYIN" != 1 ] && [ -z "$RUNWARE_API_KEY" ]; then echo "RUNWARE_API_KEY secret is empty"; exit 1; fi
