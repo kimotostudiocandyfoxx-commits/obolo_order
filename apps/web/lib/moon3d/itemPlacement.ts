@@ -67,30 +67,32 @@ export type SpotDef = {
 const faceCam = (x: number, z: number) => Math.atan2(0.9 - x, 10.8 - z);
 const spot = (id: string, x: number, z: number): SpotDef => ({ id, x, z, r: 0.55, yaw: faceCam(x, z) });
 /**
- * The 8 fixed spots (avatar heights). The sofa's cloud ring is about 2.3 round the centre; the summon pad is at (2.1, 3.0), the rocket front-left; the hero starts at (0.5, 5.17) and walks north to the sofa
- * and the pad. Friends' anchors are 7.7+ from the centre (they fly, outside the spots). Cleared by tests (itemPlacement.test.ts) for every screen class and rocket size.
- * s1 s2: left / right of the ring, s3 s4: behind-left / behind-right of the ring (the cloud ring hides the middle back from the first view), s5 s6: the two corners in front (s6 is in the phone's first view,
- * right of the hero's start), s7: right of the pad, s8: far front-left.
+ * The 8 fixed spots (avatar heights), laid out EVENLY AROUND THE MOON SOFA (owner, 2026-12-22): equal 45 degree steps on a ring of radius SPOT_RING.r round the sofa's centre (0, 0), starting at SPOT_RING.phase
+ * (degrees, measured from +z, the way the sofa faces, toward +x). Ring radius and phase were searched (all 3 rocket places, the summon pad's collider, the hero's start and its two walking lanes, the sofa's cloud
+ * ring, the friends' band at 7.7): a perfectly even ring has NO collision-free solution closer than about 5.8 (the pad at 35 degrees, the rocket at -10..-52 degrees and the start crowd the front half out to
+ * 4.9..6.4); r = 6.1 with phase 15.5 clears everything by at least 0.35 (the closest is the hero's start -> pad lane at the front spot), and no spot needs a radial offset.
+ * s1 is the front-right spot (15.5 degrees, behind the hero's start), then clockwise seen from above (s2 right-front, s3 right-back ... s8 front-left). Friends' anchors start at 7.7 from the centre (they fly,
+ * outside the spots). Cleared by tests (itemPlacement.test.ts) for every screen class.
  */
-export const SPOTS: readonly SpotDef[] = [
-  spot('s1', -3.3, 0.1),
-  spot('s2', 3.2, 0.5),
-  spot('s3', -3.6, -1.9),
-  spot('s4', 3.8, -1.8),
-  spot('s5', -0.9, 6.1),
-  spot('s6', 1.8, 5.6),
-  spot('s7', 4.2, 3.6),
-  spot('s8', -3.2, 5.6),
-];
+/** the player turns an item in steps of 360 / ROT_STEPS = 45 degrees */
+export const ROT_STEPS = 8;
+export const SOFA_CENTER = { x: 0, z: 0 } as const;
+export const SPOT_RING = { r: 6.1, phase: 15.5, count: 8 } as const;
+export const spotAngleDeg = (k: number) => SPOT_RING.phase + (k * 360) / SPOT_RING.count;
+const ringSpot = (k: number): SpotDef => {
+  const a = (spotAngleDeg(k) * Math.PI) / 180, x = SOFA_CENTER.x + SPOT_RING.r * Math.sin(a), z = SOFA_CENTER.z + SPOT_RING.r * Math.cos(a);
+  return spot(`s${k + 1}`, +x.toFixed(3), +z.toFixed(3));
+};
+export const SPOTS: readonly SpotDef[] = Array.from({ length: SPOT_RING.count }, (_, k) => ringSpot(k));
 export const spotById = (id: string) => SPOTS.find((s) => s.id === id) ?? null;
 
 export type Catalog = readonly CatalogItem[];
 export const itemById = (cat: Catalog, id: string) => cat.find((c) => c.id === id) ?? null;
 
 /** one placed item. `owner` is the user it belongs to; a spot holds one item per owner */
-export type PlacedItem = { spot: string; item: string; owner: string; /** quarter turns about +y, 0..3 (added to the spot's yaw) */ rot: number; /** ms since the epoch */ at: number };
-export type PlacementDoc = { v: 1; owner: string; items: PlacedItem[] };
-export const emptyDoc = (owner: string): PlacementDoc => ({ v: 1, owner, items: [] });
+export type PlacedItem = { spot: string; item: string; owner: string; /** turns of 45 degrees about +y, 0..7 (added to the spot's yaw); stored docs of v1 had quarter turns 0..3 (migrated by x2) */ rot: number; /** ms since the epoch */ at: number };
+export type PlacementDoc = { v: 2; owner: string; items: PlacedItem[] };
+export const emptyDoc = (owner: string): PlacementDoc => ({ v: 2, owner, items: [] });
 
 export type Reason = 'no-spot' | 'no-item' | 'quota' | 'too-big' | 'budget' | 'bad-item';
 export type Check = { ok: true } | { ok: false; reason: Reason };
@@ -130,7 +132,7 @@ export function canPlace(doc: PlacementDoc, spotId: string, itemId: string, cat:
 export function placeItem(doc: PlacementDoc, spotId: string, itemId: string, cat: Catalog, rot = 0, at = Date.now()): { doc: PlacementDoc; check: Check } {
   const check = canPlace(doc, spotId, itemId, cat);
   if (!check.ok) return { doc, check };
-  const items = [...doc.items.filter((p) => p.spot !== spotId), { spot: spotId, item: itemId, owner: doc.owner, rot: ((Math.round(rot) % 4) + 4) % 4, at }].sort((a, b) => a.spot.localeCompare(b.spot));
+  const items = [...doc.items.filter((p) => p.spot !== spotId), { spot: spotId, item: itemId, owner: doc.owner, rot: ((Math.round(rot) % ROT_STEPS) + ROT_STEPS) % ROT_STEPS, at }].sort((a, b) => a.spot.localeCompare(b.spot));
   return { doc: { ...doc, items }, check };
 }
 export const removeItem = (doc: PlacementDoc, spotId: string): PlacementDoc => (doc.items.some((p) => p.spot === spotId) ? { ...doc, items: doc.items.filter((p) => p.spot !== spotId) } : doc);
@@ -160,21 +162,22 @@ export function parseDoc(raw: string | null | undefined, owner: string, cat: Cat
   let j: unknown;
   try { j = JSON.parse(raw); } catch { return empty; }
   const o = j as { v?: unknown; items?: unknown };
-  if (!o || typeof o !== 'object' || o.v !== 1 || !Array.isArray(o.items)) return empty;
+  if (!o || typeof o !== 'object' || (o.v !== 1 && o.v !== 2) || !Array.isArray(o.items)) return empty;
   let doc = empty;
   for (const r of o.items as Record<string, unknown>[]) {
     if (!r || typeof r.spot !== 'string' || typeof r.item !== 'string') continue;
-    const rot = typeof r.rot === 'number' && Number.isFinite(r.rot) ? r.rot : 0;
+    const r0 = typeof r.rot === 'number' && Number.isFinite(r.rot) ? r.rot : 0;
+    const rot = o.v === 1 ? r0 * 2 : r0; // v1 stored quarter turns: x2 keeps the old direction
     const at = typeof r.at === 'number' && Number.isFinite(r.at) ? r.at : 0;
     doc = placeItem(doc, r.spot, r.item, cat, rot, at).doc;
   }
   return doc;
 }
 
-/** where an item stands in the world: the spot's centre, its yaw (the spot's, plus quarter turns) and its scale */
+/** where an item stands in the world: the spot's centre, its yaw (the spot's, plus 45 degree turns) and its scale */
 export function itemPose(p: Pick<PlacedItem, 'spot' | 'rot'>, it: CatalogItem): { x: number; z: number; yaw: number; s: number } | null {
   const s = spotById(p.spot);
-  return s ? { x: s.x, z: s.z, yaw: s.yaw + (p.rot * Math.PI) / 2, s: it.scale } : null;
+  return s ? { x: s.x, z: s.z, yaw: s.yaw + (p.rot * 2 * Math.PI) / ROT_STEPS, s: it.scale } : null;
 }
 /** the walk collider (lib/meadow/world.ts Solid, Jupiter units) of an item, or null for a flat one; `walkerR` = the walker's radius in avatar heights, `hero` = HERO_H */
 export function itemSolid(p: Pick<PlacedItem, 'spot'>, it: CatalogItem, walkerR: number, hero: number): { x: number; z: number; yaw: number; half: number; r: number } | null {

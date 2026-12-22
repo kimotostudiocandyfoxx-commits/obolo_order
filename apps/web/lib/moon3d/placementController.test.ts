@@ -27,6 +27,12 @@ describe('placement controller', () => {
     expect(c.state().sheet).toBeNull();
     expect(c.state().mine.map((p) => [p.spot, p.item, p.rot])).toEqual([['s6', 'stitch-pouf', 2]]);
   });
+  it('the turn button cycles through 8 directions (45 degree steps) and wraps', async () => {
+    const c = mk(); await c.load(); c.setEdit(true); c.openSheet('s6'); c.choose('stitch-pouf');
+    const seen: number[] = [c.state().sheet!.rot];
+    for (let i = 0; i < 8; i++) { c.rotate(); seen.push(c.state().sheet!.rot); }
+    expect(seen).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 0]);
+  });
   it('persists through the store and loads again', async () => {
     const store = createMockServerStore(memKV(), cat);
     const a = mk(store); await a.load(); a.setEdit(true); a.openSheet('s2'); a.choose('moon-lantern'); await a.confirm();
