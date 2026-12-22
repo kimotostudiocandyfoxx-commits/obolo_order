@@ -1,0 +1,79 @@
+name: Moon furniture phase 2: 3-view sheet
+
+# DISPATCH ONLY. GPT Image 2.5 / Tripo via Runware; key only from the GitHub secret RUNWARE_API_KEY. Phase-2 total cap 165 yen is enforced by the script from design/concepts/moon/furniture/phase2/ledger.json.
+on:
+  workflow_dispatch:
+    inputs:
+      item:
+        description: 'cushion | star | lamp'
+        required: true
+      stage:
+        description: 'dry = free check; run = ONE paid call'
+        required: true
+        default: 'dry'
+      max_yen:
+        description: 'cap for this run (yen)'
+        required: true
+        default: '15'
+      quality:
+        description: 'image quality medium | high (turnaround only)'
+        required: false
+        default: 'medium'
+
+concurrency:
+  group: furniture-phase2-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/moonassets
+            design/concepts/moon/furniture/phase2
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+      - name: Run
+        env:
+          ITEM: ${{ github.event.inputs.item }}
+          STAGE: ${{ github.event.inputs.stage }}
+          MAX_YEN: ${{ github.event.inputs.max_yen }}
+          QUALITY: ${{ github.event.inputs.quality }}
+          RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
+        run: |
+          export M3D_TOOLS=$PWD/tools TOTAL_CAP=165
+          case "$ITEM" in cushion|star|lamp) ;; *) echo "bad item"; exit 1;; esac
+          if [ "$STAGE" = dry ]; then export DRY_RUN=1 DRY=1; else [ -n "$RUNWARE_API_KEY" ] || { echo "RUNWARE_API_KEY secret is empty"; exit 1; }; fi
+          node scripts/moonassets/furniture-turnaround.mjs design/concepts/moon/furniture/phase2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: furniture-turnaround-${{ github.event.inputs.item }}
+          path: design/concepts/moon/furniture/phase2/${{ github.event.inputs.item }}
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Save to the branch (pictures, GLB up to 8 MB, json, logs)
+        if: always()
+        run: |
+          git config user.name "furniture-phase2-lab"
+          git config user.email "furniture-phase2-lab@users.noreply.github.com"
+          cd design/concepts/moon/furniture/phase2
+          for f in log.md ledger.json ${{ github.event.inputs.item }}/*; do
+            [ -f "$f" ] || continue
+            case "$f" in *.glb) [ "$(stat -c %s "$f")" -le 8388608 ] || { echo "skip big $f"; continue; };; esac
+            git add -f "$f"
+          done
+          cd -
+          git diff --cached --quiet && exit 0
+          git commit -m "Moon furniture phase 2 (turnaround ${{ github.event.inputs.item }}, ${{ github.event.inputs.stage }}) [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
