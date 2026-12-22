@@ -100,3 +100,73 @@ export function detourPath(from: { x: number; z: number }, path: { x: number; z:
   }
   return out;
 }
+
+// ---- the door (?rocketdoor=1: rocket_door.glb has a 'door' node whose pivot is its hinge) -----------------------------------------------------------------------------------------------------------
+/** how far the leaf swings open (rad about its vertical hinge; negative = outward) */
+/** the door model is turned this far (rad, toward the hero side) so that its back door faces left-and-away from the sofa and the camera can swing round to it; the porthole stays in view, three-quarters on */
+export const DOOR_YAW = 0.85;
+export const DOOR_OPEN_RAD = -100 * (Math.PI / 180);
+/** opening: an ease-out with a tiny overshoot (about 3 %), 0.75 s; closing: a plain ease in-out, 0.6 s */
+export const DOOR_OPEN_S = 0.75, DOOR_CLOSE_S = 0.6;
+export const doorOpenCurve = (u: number) => { const x = Math.min(1, Math.max(0, u)), c1 = 1.1, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+export const doorCloseCurve = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+/** the door's tween: `to` 1 = open, 0 = shut; returns its openness (0..~1.03) at time `t` after the start from openness `from` */
+export type DoorTween = { from: number; to: 0 | 1; t: number };
+export const doorTweenValue = (d: DoorTween): number => {
+  const dur = d.to === 1 ? DOOR_OPEN_S : DOOR_CLOSE_S, u = Math.min(1, d.t / dur);
+  return d.to === 1 ? d.from + (1 - d.from) * doorOpenCurve(u) : d.from * (1 - doorCloseCurve(u));
+};
+export const doorTweenDone = (d: DoorTween) => d.t >= (d.to === 1 ? DOOR_OPEN_S : DOOR_CLOSE_S);
+
+// ---- the enter prototype (?rocketenter=1): walk round to the door at the back, it opens, walk in (hidden), it closes; a second tap reverses it ----------------------------------------------------------
+export type Enter2 = { x: number; z: number };
+export type EnterGeo = { door: Enter2; stand: Enter2; inside: Enter2; dir: Enter2; collider: { x: number; z: number; r: number } };
+export type EnterStage = 'idle' | 'walkTo' | 'opening' | 'goIn' | 'closing' | 'inside' | 'openingOut' | 'goOut' | 'closingOut';
+export type EnterState = { stage: EnterStage; t: number };
+export const enterIdle = (): EnterState => ({ stage: 'idle', t: 0 });
+/** which way the door faces in the plaza: the model's door is on its -z side, the group is yawed by `yaw` */
+export const doorDir = (yaw: number): Enter2 => ({ x: -Math.sin(yaw), z: -Math.cos(yaw) });
+export function enterGeo(p: RocketPlace, yaw: number, walkerR: number): EnterGeo {
+  const dir = doorDir(yaw), hull = 0.3 * p.h;
+  return {
+    dir, door: { x: p.x + dir.x * hull, z: p.z + dir.z * hull }, stand: { x: p.x + dir.x * (hull + 0.9), z: p.z + dir.z * (hull + 0.9) },
+    inside: { x: p.x + dir.x * 0.04 * p.h, z: p.z + dir.z * 0.04 * p.h }, collider: { x: p.x, z: p.z, r: rocketColliderR(p, walkerR) },
+  };
+}
+export const enterBusy = (s: EnterState) => s.stage !== 'idle' && s.stage !== 'inside';
+/** the camera of the entrance: behind the rocket, looking at the door (scene units) */
+export function enterCam(p: RocketPlace, g: EnterGeo): { pos: { x: number; y: number; z: number }; look: { x: number; y: number; z: number } } {
+  const d = 3.6 + 0.5 * p.h;
+  return { pos: { x: g.door.x + g.dir.x * d, y: 0.55 * p.h + 0.7, z: g.door.z + g.dir.z * d }, look: { x: g.door.x - g.dir.x * 0.2, y: 0.5 * p.h, z: g.door.z - g.dir.z * 0.2 } };
+}
+export type EnterOut = { s: EnterState; /** steer toward this point (scene units), null = stand */ steer: Enter2 | null; /** door command */ door: 'open' | 'close' | null; /** how hidden the hero is, 0..1 */ hide: number; /** the camera swing target 0..1 */ cam: number; /** the hero is held at `inside` */ hold: boolean; /** the rocket's collider is off */ ghost: boolean; face: Enter2 | null };
+const near = (a: Enter2, b: Enter2, r: number) => Math.hypot(a.x - b.x, a.z - b.z) < r;
+/** one step; `hero` in scene units, `doorK` the door's openness now. A tap starts it (stage idle -> walkTo, inside -> openingOut): see `enterTap`. */
+export function enterStep(s: EnterState, dt: number, hero: Enter2, g: EnterGeo, doorK: number): EnterOut {
+  const t = s.t + dt; const go = (stage: EnterStage): EnterState => ({ stage, t: 0 });
+  const o = (st: EnterState, p: Partial<EnterOut>): EnterOut => ({ s: st, steer: null, door: null, hide: 0, cam: 1, hold: false, ghost: false, face: null, ...p });
+  switch (s.stage) {
+    case 'idle': return o(s, { cam: 0 });
+    case 'walkTo': {
+      const via = detourPath(hero, [g.stand], { ...g.collider, r: g.collider.r + 0.05 });
+      if (near(hero, g.stand, 0.18)) return o(go('opening'), { door: 'open', face: g.door });
+      return o({ stage: 'walkTo', t }, { steer: via[0] });
+    }
+    case 'opening': return doorK > 0.95 && t > 0.5 ? o(go('goIn'), { ghost: true, face: g.door }) : o({ stage: 'opening', t }, { face: g.door, door: t < 0.05 ? 'open' : null });
+    case 'goIn': {
+      const d = Math.hypot(hero.x - g.inside.x, hero.z - g.inside.z);
+      if (d < 0.18) return o(go('closing'), { door: 'close', hide: 1, ghost: true, hold: true });
+      return o({ stage: 'goIn', t }, { steer: g.inside, ghost: true, hide: Math.max(0, Math.min(1, 1 - (d - 0.35) / 0.5)) });
+    }
+    case 'closing': return doorK < 0.02 && t > 0.4 ? o(go('inside'), { cam: 0, hide: 1, hold: true, ghost: true }) : o({ stage: 'closing', t }, { hide: 1, hold: true, ghost: true });
+    case 'inside': return o(s, { cam: 0, hide: 1, hold: true, ghost: true });
+    case 'openingOut': return doorK > 0.95 && t > 0.5 ? o(go('goOut'), { ghost: true, hide: 1 }) : o({ stage: 'openingOut', t }, { door: t < 0.05 ? 'open' : null, hide: 1, hold: true, ghost: true });
+    case 'goOut': {
+      const d = Math.hypot(hero.x - g.stand.x, hero.z - g.stand.z);
+      if (d < 0.2) return o(go('closingOut'), { door: 'close', ghost: true });
+      return o({ stage: 'goOut', t }, { steer: g.stand, ghost: true, hide: Math.max(0, Math.min(1, 1 - (Math.hypot(hero.x - g.inside.x, hero.z - g.inside.z) - 0.2) / 0.5)) });
+    }
+    case 'closingOut': return doorK < 0.02 && t > 0.4 ? o(go('idle'), { cam: 0 }) : o({ stage: 'closingOut', t }, { ghost: true });
+  }
+}
+export const enterTap = (s: EnterState): EnterState => (s.stage === 'idle' ? { stage: 'walkTo', t: 0 } : s.stage === 'inside' ? { stage: 'openingOut', t: 0 } : s);

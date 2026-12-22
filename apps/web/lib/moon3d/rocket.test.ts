@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HERO_H } from './feel';
 import { PAD, padColliderR } from './summon';
-import { DEFAULT_CAM_XZ, ROCKET, ROCKET_PORTRAIT, ROCKET_PORTRAIT_SIZES, ROCKET_TABLET_SIZES, ROCKET_WIDE, ROCKET_WIDE_SIZES, DEFAULT_SIZE, detourPath, rocketSizeFrom, screenClass, avoidRocket, rocketColliderR, rocketIdle, rocketOn, rocketOverrideFrom, rocketPlaceFor, rocketSolid, rocketYawToward } from './rocket';
+import { DEFAULT_CAM_XZ, ROCKET, ROCKET_PORTRAIT, ROCKET_PORTRAIT_SIZES, ROCKET_TABLET_SIZES, ROCKET_WIDE, ROCKET_WIDE_SIZES, DEFAULT_SIZE, detourPath, DOOR_CLOSE_S, DOOR_OPEN_S, DOOR_YAW, doorCloseCurve, doorDir, doorOpenCurve, doorTweenDone, doorTweenValue, enterBusy, enterGeo, enterIdle, enterStep, enterTap, rocketSizeFrom, screenClass, avoidRocket, rocketColliderR, rocketIdle, rocketOn, rocketOverrideFrom, rocketPlaceFor, rocketSolid, rocketYawToward } from './rocket';
 
 const SOFA_CAPSULE_R = 1.15 + 0.3; // sofa b: box half-depth 1.15 (+ walker margin); the long half-length is 1.55
 describe('rocket switch and place', () => {
@@ -64,5 +64,40 @@ describe('rocket facing and idle', () => {
   it('the idle is tiny, bounded and still under reduced motion', () => {
     for (let t = 0; t < 60; t += 0.37) { const i = rocketIdle(t); expect(Math.abs(i.rx)).toBeLessThan(0.012); expect(Math.abs(i.rz)).toBeLessThan(0.012); expect(i.dy).toBeGreaterThanOrEqual(0); expect(i.dy).toBeLessThan(0.004); }
     expect(rocketIdle(5, true)).toEqual({ rx: 0, rz: 0, dy: 0 });
+  });
+});
+
+describe('the door tween', () => {
+  it('opens with a tiny overshoot, closes smoothly, both end exactly', () => {
+    expect(doorOpenCurve(0)).toBe(0); expect(doorOpenCurve(1)).toBeCloseTo(1);
+    const peak = Math.max(...Array.from({ length: 101 }, (_, i) => doorOpenCurve(i / 100)));
+    expect(peak).toBeGreaterThan(1.01); expect(peak).toBeLessThan(1.06);
+    expect(doorCloseCurve(0)).toBe(0); expect(doorCloseCurve(1)).toBe(1);
+    expect(doorTweenValue({ from: 0, to: 1, t: DOOR_OPEN_S })).toBeCloseTo(1);
+    expect(doorTweenValue({ from: 1, to: 0, t: DOOR_CLOSE_S })).toBeCloseTo(0);
+    expect(doorTweenValue({ from: 0.4, to: 1, t: 0 })).toBeCloseTo(0.4);
+    expect(doorTweenDone({ from: 0, to: 1, t: DOOR_OPEN_S })).toBe(true); expect(doorTweenDone({ from: 0, to: 0, t: 0.1 })).toBe(false);
+  });
+});
+describe('the enter prototype', () => {
+  const p = { x: -0.4, z: 3.7, h: 2.16 }, yaw = rocketYawToward(p, DEFAULT_CAM_XZ.x, DEFAULT_CAM_XZ.z) + DOOR_YAW, g = enterGeo(p, yaw, 0.31);
+  it('the door faces left and away from the sofa with the door model turned', () => { const d = doorDir(yaw); expect(d.x).toBeLessThan(-0.5); expect(d.z).toBeLessThan(0); expect(Math.hypot(d.x, d.z)).toBeCloseTo(1); });
+  it('the stand spot is outside the collider, the inside point is inside the hull', () => {
+    expect(Math.hypot(g.stand.x - p.x, g.stand.z - p.z)).toBeGreaterThan(g.collider.r - 0.01);
+    expect(Math.hypot(g.inside.x - p.x, g.inside.z - p.z)).toBeLessThan(0.1 * p.h);
+  });
+  it('a tap starts it from idle, reverses from inside, and does nothing while busy', () => {
+    expect(enterTap(enterIdle()).stage).toBe('walkTo'); expect(enterTap({ stage: 'inside', t: 0 }).stage).toBe('openingOut'); expect(enterTap({ stage: 'goIn', t: 0 }).stage).toBe('goIn');
+    expect(enterBusy(enterIdle())).toBe(false); expect(enterBusy({ stage: 'inside', t: 0 })).toBe(false); expect(enterBusy({ stage: 'walkTo', t: 0 })).toBe(true);
+  });
+  it('plays through: walk -> open -> in (hidden) -> close -> inside', () => {
+    let s = enterTap(enterIdle()), hero = { x: 0.5, z: 5.17 }, door = 0; const seen: string[] = []; let hidden = 0;
+    for (let k = 0; k < 4000 && s.stage !== 'inside'; k++) {
+      const o = enterStep(s, 1 / 30, hero, g, door); s = o.s; if (!seen.includes(s.stage)) seen.push(s.stage);
+      if (o.door === 'open') door = Math.min(1, door + 0.05); else if (o.door === 'close') door = Math.max(0, door - 0.05); else if (s.stage === 'opening' || s.stage === 'goIn') door = Math.min(1, door + 0.05); else if (s.stage === 'closing') door = Math.max(0, door - 0.05);
+      if (o.steer) { const dx = o.steer.x - hero.x, dz = o.steer.z - hero.z, l = Math.hypot(dx, dz) || 1; hero = { x: hero.x + (dx / l) * 0.04, z: hero.z + (dz / l) * 0.04 }; }
+      if (o.hold) hero = { ...g.inside }; hidden = Math.max(hidden, o.hide);
+    }
+    expect(s.stage).toBe('inside'); expect(seen).toEqual(['walkTo', 'opening', 'goIn', 'closing', 'inside']); expect(hidden).toBe(1);
   });
 });

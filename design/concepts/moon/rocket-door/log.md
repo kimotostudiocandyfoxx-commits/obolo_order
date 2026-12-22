@@ -1,0 +1,1 @@
+- 2026-12-22 sheet ¥8.72 + Tripo ¥46.5 = ¥55.22 of the ¥80 cap; rocket_door.glb = base, rocket, glass, door (hinge pivot), interior; 4280 tris; flags ?rocketdoor=1 ?rocketenter=1 ?rocketwindow=1
