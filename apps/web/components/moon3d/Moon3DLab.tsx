@@ -35,6 +35,8 @@ import type { BrowseFolder, BrowseItem } from '@/lib/moon3d/domeBrowse';
 import { DomeBundleColumn } from './DomeBundleColumn';
 import { TYPES } from '@/lib/bluena/planetariumTheme';
 import { PlButton } from './PlButton';
+import { PlacementUI } from './PlacementUI';
+import { createPlacementSetup } from './placementSetup';
 import { SKY_BOT, skyIsWide } from '@/lib/bluena/skyLook';
 import { PlanetTitle } from './PlanetTitle';
 import { DomeBrowseOverlay, hintSeen, markHintSeen, type Opened } from './DomeBrowseOverlay';
@@ -83,6 +85,8 @@ export function Moon3DLab() {
   const light = useMemo(() => lightMode(), []);
   const params = useMemo(() => (typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search)), []);
   const data = params.get('data') ?? 'mock';
+  const placement = useMemo(() => createPlacementSetup(params), [params]); // ?place=1 (null when off)
+  useEffect(() => { void placement?.controller.load(); }, [placement]);
   const world = useMemo(() => buildMoonWorld(), []);
   const api = world.api;
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -381,6 +385,7 @@ export function Moon3DLab() {
       onTap: (t) => applyTapRef.current(t),
       jump: { on: params.get('jump') !== 'off', still: light || reduced },
       skyBlocked: () => jumpRef.current != null,
+      place: placement ? { controller: placement.controller, catalog: placement.catalog, reduced } : null,
       rocket: rocketData ? { data: rocketData, override: rocketOverrideFrom(params.get('rocketat')), size: rocketSizeFrom(params.get('rocketsize')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })() } : null,
       summon: summonOn(params.get('summon')) ? { variant: shellData ? 9 : 8, shell: shellData, picker: 'holo', reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,
       onPreview: (id) => { bubbleId.current = id; setBubble(id); },
@@ -394,7 +399,7 @@ export function Moon3DLab() {
       (window as unknown as { __moon3d: unknown }).__moon3d = { world: w, tap: (t: Target) => applyTapRef.current(t) };
     });
     return () => { gone = true; w?.dispose(); wref.current = null; };
-  }, [light, params, reduced]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [light, params, reduced, placement]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const closeThread = () => {
     setThread(null);
@@ -408,6 +413,7 @@ export function Moon3DLab() {
   const shown = new Set(picks.map((o) => o.userId));
   const compact = typeof window !== 'undefined' && window.innerWidth < 700;
   const showUi = phase === 'plaza' && !thread;
+  useEffect(() => { if (!showUi) placement?.controller.setEdit(false); }, [showUi, placement]); // the rings and the sheet never outlive the plaza view
   const chatting = inChat({ phase });
   void data;
 
@@ -438,6 +444,7 @@ export function Moon3DLab() {
       {(phase === 'seated' || phase === 'seatedLoading') && !thread && !opened && (
         <PlButton data-stand glyph="back" label="もどる" onClick={() => wref.current?.stand()} style={{ position: 'absolute', left: 12, top: 12, zIndex: 20 }} />
       )}
+      {placement && showUi && <PlacementUI controller={placement.controller} catalog={placement.catalog} compact={compact} previews={() => wref.current?.place?.previews() ?? Promise.resolve({})} spotY={(id) => wref.current?.place?.spotY(id) ?? null} />}
       {padOn && (
         <SummonPicker open={padOpen} alive={padAlive} centre={padCentre} compact={compact} apiRef={labelApi}
           onConfirm={() => wref.current?.summon?.confirm()} onClose={() => wref.current?.summon?.close()} />
