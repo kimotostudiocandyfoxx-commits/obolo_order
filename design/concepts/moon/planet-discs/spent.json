@@ -1,5 +1,5 @@
 {
- "yen": 38.82,
+ "yen": 58.35,
  "costs": [
   {
    "pic": "SATURN",
@@ -36,6 +36,24 @@
    "size": "1024x1024",
    "hasAlpha": true,
    "bytes": 642128
+  },
+  {
+   "pic": "JUPITER_J2",
+   "bg": "key:#FF00FF",
+   "yen": 9.76,
+   "usd": 0.062967,
+   "size": "1024x1024",
+   "hasAlpha": false,
+   "bytes": 850526
+  },
+  {
+   "pic": "JUPITER_J3",
+   "bg": "key:#FF00FF",
+   "yen": 9.77,
+   "usd": 0.063017,
+   "size": "1024x1024",
+   "hasAlpha": false,
+   "bytes": 867538
   }
  ]
 }

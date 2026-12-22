@@ -3,3 +3,6 @@
 - 2026-12-22T03:13 MERCURY: ok ¥9.70 (cost field 0.062592) 1024x1024 alpha=false 940804 bytes (total ¥29.1)
 - 2026-12-22T03:13 NEPTUNE: ok ¥9.70 (cost field 0.062557) 1024x1024 alpha=true 642128 bytes (total ¥38.8)
 - 2026-12-22T03:13 run done: ¥38.8
+- 2026-12-22T03:21 JUPITER_J2: ok ¥9.76 (cost field 0.062967) 1024x1024 alpha=false 850526 bytes (total ¥48.6)
+- 2026-12-22T03:21 JUPITER_J3: ok ¥9.77 (cost field 0.063017) 1024x1024 alpha=false 867538 bytes (total ¥58.3)
+- 2026-12-22T03:21 run done: ¥58.3
