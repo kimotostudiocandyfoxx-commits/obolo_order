@@ -33,6 +33,7 @@ A real Postgres (only if you want one): `DATABASE_URL=postgres://… CORE_ENV=te
 | `PROFILE_WRITE_ENABLED` | `PUT /v1/me/profile` writes (GET always works and reports `writable`) | false |
 | `FACE_PHOTO_ENABLED` | face avatar / photo step may exist | false |
 | `LEGAL_GATE_L1_L12_PASSED` | the lawyer list (SIGN-OFF.md) is cleared; the owner flips it, nobody else | false |
+| `FACE_FIGURE_ENABLED` | the photo -> figure generation job (stage 2B, `FACE-FIGURE.md`); needs the two face flags too. `FIGURE_GENERATOR` = `fake` (test environment only) or `runware` (needs `RUNWARE_API_KEY` + `FIGURE_ROBE_REF_PATH` + the `sharp` package). Limits: `FIGURE_DAILY_LIMIT` 3, `FIGURE_TOTAL_CAP_YEN` (default 0 = nothing runs), `FIGURE_USER_CAP_YEN` 12, `FIGURE_MAX_PHOTO_BYTES` 6 MB. `dev:local` switches the job ON with the fake generator (`FIGURE_FAKE_DELAY_MS` 4000, `FIGURE_FAKE_FAIL`), files served from memory at `/dev-media/` | false |
 | `AUTH_NATIVE_ENABLED` | core's own e-mail-code login (section 5); needs `AUTH_PEPPER` | false |
 | `AUTH_SIGNUP_ENABLED` | may a NEW account be created, **only with a valid single-use invite code** (off = existing accounts only) | false |
 | `MAIL_REAL_ENABLED` | send login mail through the real provider (needs `MAIL_API_KEY`, `MAIL_FROM`); off = console sender, test environment only | false |
@@ -113,3 +114,7 @@ Everything below is off by default and local: no deploy, no money, no real photo
 * **Friends' looks:** the ring (`GET /v1/me/moon/friends`) and chat members now carry `robeStyle`, `avatar`, `glassesId`, `glassesWear`, `earsId` (always present, nullable; backward compatible), so a friend is drawn without a second request. `dev:local` gives its seeded fictional friends a look.
 * **No drift between the two copies of the profile rules:** the web does not depend on `@obolo/core-types` (that would be a `package.json` + lockfile change, which is the owner's call). `apps/core/test/webProfile.contract.test.ts` runs the web adapter against the real server and pins colours, robe styles, glasses, ears, name rules and the birth / tier function against core-types. (It already found one drift: the web's `sheep` ears were missing from core's list; added.)
 * **Scope:** adult path only (owner 2026-12-22); the under-18 code is untouched and not tested further.
+
+## 7. Stage 2B: the figure job on one machine (fake generator, no money)
+
+`FACE_PHOTO_ENABLED=true LEGAL_GATE_L1_L12_PASSED=true pnpm --filter @obolo/core dev:local` now also runs the figure job with the FAKE generator (a fixed drawn chibi after 4 s; `FIGURE_FAKE_FAIL=true` makes it fail to try the failed state). Automatic check: `flock /tmp/claude-0/heavy.lock env M3D_TOOLS=<folder with node_modules/sharp> node scripts/e2e/stage2b-figure.mjs` (the stage 1 journey plus: photo sent when the animal is chosen, figure shown in the chat, robe recoloured from the figure's own pixels). The REAL generator is validated only by the dispatch-only lab run (`chibi2d-glasses-lab.yml`, mode F) on synthetic photos; see `FACE-FIGURE.md`.

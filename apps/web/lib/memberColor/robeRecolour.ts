@@ -136,6 +136,8 @@ export function recolourPixels(rgba: Uint8ClampedArray | Uint8Array, m: RobeMask
 }
 
 /** the cache key of one recoloured picture (art url + colour + style) */
+/** a member's GENERATED figure (stage 2B: `.../fig.webp`, 512 x 768 webp with alpha): it has no offline mask tile; its masks are computed from its pixels (robeMasks.ts) */
+export const isFigureUrl = (srcUrl: string): boolean => /\/fig\.webp(\?|#|$)/.test(srcUrl);
 export const recolourKey = (srcUrl: string, color: MemberColorId, style: RobeStyle) => `${srcUrl}|${color}|${style}`;
 
 /** which mask file belongs to an art url (null = no masks, the picture stays as it is) */

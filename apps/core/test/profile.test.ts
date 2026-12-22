@@ -31,6 +31,7 @@ describe('GET /v1/me/profile before any profile', () => {
       complete: false, writable: true, displayName: 'fresh', memberColor: null, robeStyle: null, avatar: null, birthSet: false, ageTier: null,
       guardianConsent: false, faceConsent: null, guardianPermissionChecked: false, planetAvatar: null, glassesId: null, glassesWear: null, earsId: null,
       permissions: { planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'blocked' },
+      figureUrl: null, figureThumbUrl: null, figureVersion: null, // stage 2B: nullable, backward compatible
     });
   });
   it('needs login', async () => {
@@ -356,7 +357,7 @@ describe('the profile write flag', () => {
   });
 });
 
-describe('the photo route is a refusing stub', () => {
+describe('the photo route stays closed unless every gate is open (the job itself: test/figure.test.ts)', () => {
   it.each([[{}], [{ FACE_PHOTO_ENABLED: 'true' }], [{ LEGAL_GATE_L1_L12_PASSED: 'true' }]] as [Record<string, string>][])('flags %j -> 403 FEATURE_DISABLED', async (f) => {
     const x = await makeWorld({ cfg: testConfig({ ...ON, ...f }) });
     const u = await x.user('photo-off');
@@ -365,11 +366,11 @@ describe('the photo route is a refusing stub', () => {
     expect(r.json().code).toBe('FEATURE_DISABLED');
     await x.close();
   });
-  it('both flags on -> 501 NOT_IMPLEMENTED (it never pretends to work); no login -> 401', async () => {
+  it('both face flags on but the figure job flag off -> still 403 FEATURE_DISABLED (it never pretends to work); no login -> 401', async () => {
     const u = await wFace.user('photo-on');
     const r = await wFace.send('POST', '/v1/me/profile/face-photo', u, {});
-    expect(r.statusCode).toBe(501);
-    expect(r.json().code).toBe('NOT_IMPLEMENTED');
+    expect(r.statusCode).toBe(403);
+    expect(r.json().code).toBe('FEATURE_DISABLED');
     expect((await wFace.app.inject({ method: 'POST', url: '/v1/me/profile/face-photo', payload: {} })).statusCode).toBe(401);
   });
   it('a raw image body is refused before any handler reads it', async () => {
@@ -388,7 +389,7 @@ describe('what others may see', () => {
     await put(w, owner, body({ birth: BORN.high_school, displayName: 'みお', memberColor: 'sakura', robeStyle: 'full', avatar: { kind: 'mask', id: 'oni' } }));
     const r = await w.get(`/v1/users/${owner}/profile`, friend);
     expect(r.statusCode).toBe(200);
-    expect(r.json()).toEqual({ id: owner, displayName: 'みお', memberColor: 'sakura', robeStyle: 'full', avatar: { kind: 'mask', id: 'oni' }, planetAvatar: { kind: 'mask', id: 'oni' }, glassesId: null, glassesWear: null, earsId: null });
+    expect(r.json()).toEqual({ id: owner, displayName: 'みお', memberColor: 'sakura', robeStyle: 'full', avatar: { kind: 'mask', id: 'oni' }, planetAvatar: { kind: 'mask', id: 'oni' }, glassesId: null, glassesWear: null, earsId: null, figureUrl: null, figureThumbUrl: null, figureVersion: null });
     expect(JSON.stringify(r.json())).not.toMatch(/birth|age|tier|consent|2009/i);
     expect((await w.get(`/v1/users/${owner}/profile`, owner)).statusCode).toBe(200);
   });

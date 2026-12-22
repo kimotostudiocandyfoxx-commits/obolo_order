@@ -153,6 +153,7 @@ export class RunwareFigureGenerator implements FigureGenerator {
     const robeJpg = await ops.flatSquare(this.o.robeRef);
     let fix = '';
     let last = 'no attempt';
+    let lastCode: 'upstream' | 'timeout' | 'quality' = 'quality';
     for (let tr = 1; tr <= this.o.tries; tr++) {
       if (acc.usd * this.o.yenPerUsd + 6 > this.o.userCapYen && tr > 1) throw new FigureError('budget', 'the per-person cap was reached', false);
       try {
@@ -160,6 +161,7 @@ export class RunwareFigureGenerator implements FigureGenerator {
         const g = await ops.alphaGate(png);
         if (!g.ok) {
           last = g.why;
+          lastCode = 'quality';
           fix = ` Fix from the last try: ${g.why}. One single standing figure, the whole body inside the picture.`;
           continue;
         }
@@ -168,6 +170,7 @@ export class RunwareFigureGenerator implements FigureGenerator {
           acc.usd += c.usd;
           if (!c.ok) {
             last = `critic: ${c.why}`;
+            lastCode = 'quality';
             fix = ` Fix from the last try: ${c.why}.`;
             continue;
           }
@@ -177,8 +180,10 @@ export class RunwareFigureGenerator implements FigureGenerator {
       } catch (e) {
         if (e instanceof FigureError && !e.retryable) throw e;
         last = e instanceof FigureError ? e.message : 'unexpected error';
+        lastCode = e instanceof FigureError && (e.code === 'upstream' || e.code === 'timeout') ? e.code : 'upstream';
       }
     }
-    throw new FigureError('quality', `no acceptable figure after ${this.o.tries} tries (${last})`, false);
+    // a provider / timeout failure keeps its own code (the service may retry it once); only a rejected picture is a quality failure
+    throw new FigureError(lastCode, `no acceptable figure after ${this.o.tries} tries (${last})`, lastCode !== 'quality');
   }
 }

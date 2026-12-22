@@ -34,9 +34,16 @@ describe.skipIf(!have)('core workflows', () => {
     expect(t).not.toMatch(/deploy-cloudrun|google-github-actions|secrets\.|id-token/);
   });
   it('no workflow other than the existing API ones names apps/core or the core service', () => {
-    for (const f of readdirSync(dir).filter((x) => x.endsWith('.yml') && !['core-ci.yml', 'deploy-core.yml'].includes(x))) {
+    for (const f of readdirSync(dir).filter((x) => x.endsWith('.yml') && !['core-ci.yml', 'deploy-core.yml', 'chibi2d-glasses-lab.yml'].includes(x))) {
       expect(read(f), f).not.toMatch(/apps\/core|obolo-core/);
     }
+  });
+  it('the chibi2d lab workflow (mode F, stage 2B) reads the face-figure adapter source only: dispatch-only, no deploy, no cloud service, never the core service', () => {
+    const t = read('chibi2d-glasses-lab.yml').replace(/^\s*#.*$/gm, '');
+    expect(onBlock(t)).toMatch(/workflow_dispatch/);
+    expect(onBlock(t)).not.toMatch(/push|pull_request|schedule/);
+    expect(t).not.toMatch(/deploy-cloudrun|obolo-core|SERVICE:|gcloud run/);
+    expect((t.match(/apps\/core[^\s]*/g) ?? []).every((m) => m === 'apps/core/src/figure')).toBe(true);
   });
   it('the old deploy-api.yml still deploys apps/api only (its push filter is the original one)', () => {
     const on = onBlock(read('deploy-api.yml'));

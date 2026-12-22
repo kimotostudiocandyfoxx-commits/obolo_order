@@ -39,6 +39,10 @@ export type Profile = {
   guardianConsent: boolean;
   faceConsent: { version: string; acceptedAt: string; guardianConsent: boolean; guardianPermissionChecked: boolean } | null;
   permissions: Permissions;
+  /** the member's finished face figure (stage 2B); absent / null until generated */
+  figureUrl?: string | null;
+  figureThumbUrl?: string | null;
+  figureVersion?: number | null;
 };
 export type ErrorCode = 'BAD_REQUEST' | 'AGE_RESTRICTED' | 'FEATURE_DISABLED' | 'STATE_CONFLICT' | 'NETWORK' | 'UNAUTHENTICATED' | 'RATE_LIMITED';
 /** field + stable reason, as `details` of the server's error (the screen words them itself) */

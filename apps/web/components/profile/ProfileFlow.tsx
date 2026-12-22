@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { Carousel } from './Carousel';
+import { photoStateOf, shrinkPhoto, newIdempotencyKey, type FigureApi, type FigureStatus } from '@/lib/profile/figureClient';
 import { Stage2D } from './Stage2D';
 import type { StageComponent, StageProps, StageStep } from '@/lib/profile/stage';
 import { ListsCtx, pickLists, useLists, type ListIds } from './lists';
@@ -18,7 +19,7 @@ import { FACE_PHOTO_ENABLED } from '@/lib/profile/flags';
 import { stepsFor, canAdvance, checkName, avatarKinds, foreheadAllowed, graphemes, normalizeName, initialDraft, photoAllowed, reduce, tierNeedsGuardianBox, tierOf, toInput, NAME_MAX, type Draft } from '@/lib/profile/flow';
 import { birthYears, tierFromBirth, type AgeTier } from '@/lib/profile/tier';
 import type { Profile, ProfileAdapter } from '@/lib/profile/adapter';
-import { Backdrop, Disc, Figure, MoonDots, PlateButton, TAP } from './ui';
+import { Backdrop, Disc, Figure, GeneratedFigureCtx, MoonDots, PlateButton, TAP } from './ui';
 import { FONT, PLANET_OF, TOKENS, colourJa, discUrl, type Look, type Tokens } from './theme';
 import { rulesOf } from '@/lib/profile/tier';
 
@@ -49,6 +50,8 @@ export type ProfileFlowProps = {
   onSaved?: (p: Profile) => void;
   /** the member pressed 「つきへ いく」 on the done screen */
   onDone?: (p: Profile) => void;
+  /** the figure generation job (stage 2B; the core's face-photo route). Absent = no generation (the mock): the stand-in chibi + overlay as before. */
+  figureApi?: FigureApi;
 };
 
 const CSS = `
@@ -95,7 +98,7 @@ const Title = ({ t, children, sub }: { t: Tokens; children: ReactNode; sub?: Rea
 );
 const Note = ({ t, children, color }: { t: Tokens; children: ReactNode; color?: string }) => <p style={{ margin: '10px 4px 0', fontFamily: FONT, fontWeight: 500, fontSize: 14, lineHeight: 1.5, color: color ?? t.sub }}>{children}</p>;
 
-export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, Stage = Stage2D as StageComponent, animalStage = 'mirrors', onSaved, onDone }: ProfileFlowProps) {
+export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, Stage = Stage2D as StageComponent, animalStage = 'mirrors', onSaved, onDone, figureApi }: ProfileFlowProps) {
   const t = TOKENS[look];
   const [d, dispatch] = useReducer(reduce, undefined, () => ({ ...initialDraft(), ...initial }));
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -113,11 +116,47 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
   // a photo choice that lost its right (younger birth) frees the picture too
   useEffect(() => { if (!canPhoto && photoUrl) setPhotoUrl((u) => { if (u) URL.revokeObjectURL(u); return null; }); }, [canPhoto, photoUrl]);
 
+  // --- figure generation (stage 2B): the photo stays in memory (fileRef), is sent once when the animal is chosen, and is dropped once the figure is ready or the flow ends ---
+  const fileRef = useRef<Blob | null>(null);
+  const startedRef = useRef(false);
+  const idemRef = useRef<string | null>(null);
+  const [job, setJob] = useState<FigureStatus | null>(null);
+  const aliveRef = useRef(true);
+  useEffect(() => () => { aliveRef.current = false; fileRef.current = null; }, []);
+  const poll = useCallback(async () => {
+    if (!figureApi) return;
+    for (let k = 0; k < 160 && aliveRef.current; k++) {
+      await new Promise((r) => setTimeout(r, 1500));
+      const r = await figureApi.status();
+      if (!aliveRef.current) return;
+      if (r.ok) { setJob(r.value); if (r.value.state !== 'generating') { if (r.value.state === 'ready') fileRef.current = null; return; } }
+    }
+    setJob((j) => (j ? { ...j, state: 'failed', errorCode: 'timeout' } : j));
+  }, [figureApi]);
+  const startFigure = useCallback(async (dd: Draft) => {
+    const blob = fileRef.current;
+    if (!figureApi || !blob) return;
+    startedRef.current = true;
+    setJob({ state: 'generating', jobId: null, figureUrl: null, figureThumbUrl: null, figureVersion: null, errorCode: null, remainingToday: 0 });
+    // the server reads the animal and the face consent from the SAVED profile: save it now (the colour is provisional until the colour step)
+    const input = toInput({ ...dd, colour: dd.colour ?? MEMBER_COLOR_IDS[0] }, now);
+    if (!input) { setJob((j) => (j ? { ...j, state: 'failed', errorCode: 'profile' } : j)); return; }
+    const saved = await adapter.put(input);
+    if (!saved.ok) { setJob((j) => (j ? { ...j, state: 'failed', errorCode: 'profile' } : j)); return; }
+    idemRef.current ??= newIdempotencyKey();
+    const r = await figureApi.start(await shrinkPhoto(blob), { idempotencyKey: idemRef.current });
+    if (!r.ok) { setJob((j) => (j ? { ...j, state: 'failed', errorCode: r.error.reason ?? r.error.code } : j)); if (r.error.reason !== 'daily_limit') idemRef.current = null; return; }
+    setJob(r.value);
+    if (r.value.state === 'generating') void poll(); else if (r.value.state === 'ready') fileRef.current = null;
+  }, [figureApi, adapter, now, poll]);
+
   const onFile = (f: File | undefined | null) => {
     if (!f) return;
+    fileRef.current = null;
     if (!/^image\//.test(f.type) || f.size > 20 * 1024 * 1024) { setPhotoErr('がぞうを えらんでね'); return; }
     setPhotoErr(null);
-    setPhotoUrl((u) => { if (u) URL.revokeObjectURL(u); return URL.createObjectURL(f); }); // memory only: no upload, no storage
+    if (figureApi) { fileRef.current = f; startedRef.current = false; idemRef.current = null; setJob(null); }
+    setPhotoUrl((u) => { if (u) URL.revokeObjectURL(u); return URL.createObjectURL(f); }); // memory only; with a figureApi it is sent once to the core's generation job, never stored
     dispatch({ t: 'photoTaken', taken: true });
   };
 
@@ -128,11 +167,12 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
   const camRef = useRef<HTMLInputElement>(null);
   const stageEl = (step: StageStep) => (
     <Stage step={step} animal={d.ears} colour={d.colour} robe={d.robe} glasses={d.glasses} colours={MEMBER_COLOR_IDS}
-      photo={{ state: photoUrl ? 'captured' : 'idle', url: photoUrl }} onShutter={() => camRef.current?.click()}
+      photo={{ state: figureApi ? photoStateOf(job, !!photoUrl) : photoUrl ? 'captured' : 'idle', url: photoUrl }} figureUrl={job?.state === 'ready' ? job.figureUrl : null} onShutter={() => camRef.current?.click()}
       onRotate={(delta) => dispatch({ t: 'colour', id: MEMBER_COLOR_IDS[((Math.max(0, MEMBER_COLOR_IDS.findIndex((c) => c === d.colour)) + delta) % MEMBER_COLOR_IDS.length + MEMBER_COLOR_IDS.length) % MEMBER_COLOR_IDS.length] })}
-      animals={L.ears.map((e) => e.id)} onPickAnimal={(id) => dispatch({ t: 'ears', id })} onRetry={() => undefined} animalStage={animalStage} {...({ wide } as object)} />
+      animals={L.ears.map((e) => e.id)} onPickAnimal={(id) => dispatch({ t: 'ears', id })} onRetry={() => { startedRef.current = false; void startFigure(d); }} animalStage={animalStage} {...({ wide } as object)} />
   );
-  const go = () => dispatch({ t: 'next', now });
+  // leaving the animal (ears) step with a photo in hand starts the generation (the ears are painted in, so the animal must be chosen first)
+  const go = () => { if (figureApi && d.step === 'ears' && fileRef.current && !startedRef.current) void startFigure(d); dispatch({ t: 'next', now }); };
   const back = () => dispatch({ t: 'back' });
 
   const submit = async () => {
@@ -150,6 +190,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
   const L = useMemo(() => pickLists(lists), [lists]);
   return (
     <ListsCtx.Provider value={L}>
+    <GeneratedFigureCtx.Provider value={job?.state === 'ready' ? job.figureUrl : null}>
     <div className="pf-root" data-profile-flow data-look={look} data-step={done ? 'done' : d.step} style={{ background: t.bg, color: t.ink, fontFamily: FONT }}>
       <style>{CSS}</style>
       <Backdrop t={t} />
@@ -186,6 +227,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
         </div>
       </div>
     </div>
+    </GeneratedFigureCtx.Provider>
     </ListsCtx.Provider>
   );
 }

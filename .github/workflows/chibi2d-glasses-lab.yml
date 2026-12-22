@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'B (one generation, glasses+ears painted in) or C (edit the finished chibi) or F (stage 2B: the REAL face-figure adapter of apps/core, photo + robe reference in ONE generation, synthetic photos only)'
+        description: 'B (one generation, glasses+ears painted in) or C (edit the finished chibi) or F (stage 2B: the REAL face-figure adapter in the core source, photo + robe reference in ONE generation, synthetic photos only)'
         required: true
         default: 'B'
       only:
