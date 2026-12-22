@@ -40,11 +40,11 @@ A spot's ring must hold the item: `footprintR x scale <= 0.55`.
 ### 1.2 Who sees what (visibility rules)
 
 1. The viewer's own items are always drawn (at most 8, one per spot).
-2. On spots where the viewer has nothing, friends' items may be drawn: at most the 3 nearest to the hero, one per spot (the newest wins a shared spot). A friend's item never hides the viewer's own item.
+2. (Off in the first release: `othersMax = 0`.) On spots where the viewer has nothing, friends' items may be drawn: at most the 3 nearest to the hero, one per spot (the newest wins a shared spot). A friend's item never hides the viewer's own item.
 3. Nothing is drawn further than 14 A from the hero; the total never exceeds 12 instances.
 4. The server (later) only sends items that passed review, from friends the viewer may see, minus blocked / hidden / reported ones.
 
-Owner decision D2 below: whether friends' items should appear at all in the first release (the mock server returns none unless `?placedemo=1`).
+Decided: the first release draws only the viewer's own items (decision 2 below).
 
 ### 1.3 Limits (hard, in code: `ITEM_LIMITS`, `PLACE_BUDGET`, `VISIBLE`)
 
@@ -234,11 +234,11 @@ Add the local cleanup (the existing process scripts: simplify to 3000, bake one 
 - Perf (390 x 844, steady state): flag off 21 draws / 33,457 tris / 53 programs; `?place=1` with 0 items the same (+1 program); 4 items 25 draws / 35,617 tris; 8 items 27 draws / 38,201 tris; edit mode +1 draw. The plaza's friends pop in and out, so single frames read up to 3 draws / ~10k tris higher in every row alike.
 - Flag off: `createMoonWorld` gets `place: null`, the pointer hook is skipped, no placement module code runs, the shadow batch stays 24, and the HUD numbers equal the run before this work (21 draws / 33,457 tris).
 
-## 11. Owner decisions
+## 11. Owner decisions (accepted 2026-12-22, recommendations followed)
 
-- **D1 UX**: A (edit mode + tap) built; B (long press) as a later shortcut. Recommended: keep A.
-- **D2 friends' items**: show others' items (nearest 3, on spots you left empty) or only your own in the first release? Recommended: own only for the first release (`othersMax = 0` in `VISIBLE`), turn friends on when the real API and the report flow exist.
-- **D3 spots on the phone's first view**: only s6 (and s5 partly) are in view; more would sit in the hero's start lane. Recommended: keep as is.
-- **D4 chat camera**: items are not in the duo-chat camera's obstacle circles. Recommended: accept (small items, spots away from the usual friend runs); revisit if a chat camera ever clips an item.
-- **D5 flag**: when to turn `?place=1` on by default.
-- **D6 generated catalog**: approve the first 8 (section 9.2) for generation, about 450 to 700 yen.
+1. **UX = A**: an edit-mode button, tap a floor ring or an item, a sheet. A long-press shortcut (B) may come later, not now.
+2. **First release shows ONLY the user's own items**: `VISIBLE.othersMax = 0` in code. Friends' items (nearest 3) come once the real API and the report flow exist; `?placedemo=1` plus the controller's `othersMax` option still exercise the rule in tests.
+3. **The phone's first view keeps the current spots** (only s6 in view).
+4. **The duo-chat camera ignores items**: accepted.
+5. **Default-on date for `?place=1`: NOT decided.** It stays off by default until after a real-device check.
+6. **Generating the first 8 catalog items (about 450 to 700 yen): NOT approved yet**; decided after the real-device check. Nothing is generated.

@@ -53,7 +53,8 @@ export const ITEM_LIMITS = {
 /** what the placement may add to the plaza's frame (the plaza itself is about 33.5k triangles / 21 draws of its 65k / 50 budget) */
 export const PLACE_BUDGET = { tris: 20000, draws: 10, textureBytes: 4 * 1024 * 1024 } as const;
 /** the draw caps: the user's own items are always drawn; other people's are the nearest few; and a hard total */
-export const VISIBLE = { othersMax: 3, totalMax: 12, /** an item further than this from the hero is not drawn (avatar heights) */ cullR: 14 } as const;
+/** owner decision 2026-12-22: the first release draws ONLY the viewer's own items (othersMax 0); friends' items (3) come with the real API and the report flow */
+export const VISIBLE = { othersMax: 0, totalMax: 12, /** an item further than this from the hero is not drawn (avatar heights) */ cullR: 14 } as const;
 
 export type SpotDef = {
   id: string;
