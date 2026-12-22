@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { EarsShape } from './Glasses';
+import { Carousel } from './Carousel';
 import type { EarId } from '@/lib/profile/ears';
 
 /**
@@ -14,7 +15,8 @@ import type { EarId } from '@/lib/profile/ears';
  */
 const CLOUD = '/lab/profile/mirror-cloud1.webp';
 export const GLASS_CLOUD = { cx: 0.4995, cy: 0.4897, d: 0.534 };
-export const GLASS_EARS = { cx: 0.499, cy: 0.605, d: 0.45 };
+/** the 8 ear mirrors (art agent: glass centre x=512, y=620, radius 225 of 1024) */
+export const GLASS_EARS = { cx: 512 / 1024, cy: 620 / 1024, d: 450 / 1024 };
 
 export const MIRROR_CSS = `
 @keyframes hin{0%{opacity:0;transform:translateY(7px) scale(.96)}30%{opacity:.9}42%{opacity:.35}60%{opacity:.88}100%{opacity:.82;transform:none}}
@@ -23,10 +25,13 @@ export const MIRROR_CSS = `
 @keyframes mirin{0%{opacity:0;transform:translateX(34px) scale(.86)}100%{opacity:1;transform:none}}
 @keyframes mirout{0%{opacity:1}100%{opacity:0;transform:translateX(-34px) scale(.9)}}
 @keyframes shimmer{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes cloudout{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
+@keyframes earin{0%{opacity:0;transform:scale(.94)}100%{opacity:1;transform:none}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}@keyframes fadeout{from{opacity:1}to{opacity:0}}
 .hin{animation:hin .34s steps(1,end) both;animation-timing-function:ease-out}.hout{animation:hout .3s ease-in both}
+.cloudout{animation:cloudout .42s ease-out both;pointer-events:none}.earin{animation:earin .42s ease-out both}
 .hspark{animation:hspark .34s ease-out both}.mirin{animation:mirin .34s cubic-bezier(.3,.9,.3,1) both}.mirout{animation:mirout .3s ease-in both}.shim{animation:shimmer .38s ease-out both}
-@media (prefers-reduced-motion:reduce){.hin,.mirin{animation:fadein .2s linear both}.hout,.mirout{animation:fadeout .2s linear both}.hspark,.shim{display:none}}
+@media (prefers-reduced-motion:reduce){.cloudout{animation:fadeout .2s linear both}.earin{animation:fadein .2s linear both}.hin,.mirin{animation:fadein .2s linear both}.hout,.mirout{animation:fadeout .2s linear both}.hspark,.shim{display:none}}
 `;
 
 function usePrev<T>(v: T, ms: number): { cur: T; prev: T | null; tick: number } {
@@ -103,6 +108,34 @@ export function MirrorsSwap({ animal, photoUrl, size }: { animal: EarId | null; 
       {layer(cur, tick ? 'mirin' : '', `i${tick}`)}
       <Glass glass={glass} photoUrl={photoUrl} />
       {tick > 0 && <span key={`sh${tick}`} className="shim" aria-hidden style={{ position: 'absolute', inset: '8% 8%', borderRadius: '50%', overflow: 'hidden', pointerEvents: 'none' }}><span style={{ position: 'absolute', top: 0, bottom: 0, width: '28%', left: '36%', background: 'linear-gradient(100deg, transparent, rgba(255,246,222,.5), transparent)' }} /></span>}
+    </div>
+  );
+}
+
+/**
+ * The DEFAULT animal step: a carousel of whole mirrors (one per animal); the mirrors themselves are the selector (swipe / drag, snap, momentum). The centre mirror is big,
+ * the neighbours peek from behind it, smaller. The photo stays in every glass. On arrival the cloud mirror of the photo step (same place, same size) dissolves into the
+ * first ear mirror, so the mirror reads as the same object.
+ */
+export function MirrorCarousel({ animals, value, onPick, photoUrl, size }: { animals: readonly EarId[]; value: EarId | null; onPick: (id: EarId) => void; photoUrl: string | null; size: number }) {
+  const idx = Math.max(0, animals.findIndex((a) => a === value));
+  const [bad, setBad] = useState<Record<string, true>>({});
+  useEffect(() => { if (!value && animals[0]) onPick(animals[0]); }, [value, animals, onPick]);
+  const overlap = size * 0.34; // the neighbours sit behind the centre mirror
+  return (
+    <div data-stage="animal-mirrors" style={{ position: 'relative', width: '100%' }}>
+      <style>{MIRROR_CSS}</style>
+      <Carousel big label="どうぶつ" count={animals.length} index={idx} onIndex={(i) => onPick(animals[i])} size={size} gap={-overlap}
+        render={(i, a) => (
+          <div data-mirror-item={animals[i]} data-on={a ? '1' : '0'} style={{ position: 'relative', width: '100%', height: '100%', animation: a ? 'pfbob 4.2s ease-in-out infinite' : undefined }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={bad[animals[i]] ? CLOUD : `/lab/profile/mirror-ears/${animals[i]}.webp`} alt="" draggable={false} className={i === 0 ? 'earin' : undefined} onError={() => setBad((b) => ({ ...b, [animals[i]]: true }))} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
+            <Glass glass={bad[animals[i]] ? GLASS_CLOUD : GLASS_EARS} photoUrl={photoUrl} />
+          </div>
+        )} />
+      {/* the photo step's cloud mirror dissolves into the first ear mirror (same size, same place) */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={CLOUD} alt="" draggable={false} className="cloudout" aria-hidden style={{ position: 'absolute', left: '50%', top: '50%', width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, zIndex: 30, objectFit: 'contain' }} />
     </div>
   );
 }

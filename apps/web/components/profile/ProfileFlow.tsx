@@ -42,7 +42,7 @@ export type ProfileFlowProps = {
   /** the visual STAGE (top area); default = the 2D one. Swap in another with the same props (lib/profile/stage.ts) */
   Stage?: StageComponent;
   /** the animal step's look (lab flag): big (default) | holo | mirrors */
-  animalStage?: 'big' | 'holo' | 'mirrors';
+  animalStage?: 'mirrors' | 'holo' | 'big';
   /** show the small "test only" notes (lab) */
   labNotes?: boolean;
   onDone?: (p: Profile) => void;
@@ -67,6 +67,7 @@ const CSS = `
 }
 @media (prefers-reduced-motion:no-preference){.pf-step{animation:pfin .22s ease-out}}
 @media (prefers-reduced-motion:reduce){[data-mirror-slot]{animation:none!important}}
+@media (prefers-reduced-motion:no-preference){.pf-step.pf-still{animation:none}}
 @keyframes pfbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes pfin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .pf-root input,.pf-root select{font-family:inherit}
@@ -91,7 +92,7 @@ const Title = ({ t, children, sub }: { t: Tokens; children: ReactNode; sub?: Rea
 );
 const Note = ({ t, children, color }: { t: Tokens; children: ReactNode; color?: string }) => <p style={{ margin: '10px 4px 0', fontFamily: FONT, fontWeight: 500, fontSize: 14, lineHeight: 1.5, color: color ?? t.sub }}>{children}</p>;
 
-export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, Stage = Stage2D as StageComponent, animalStage = 'big', onDone }: ProfileFlowProps) {
+export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, Stage = Stage2D as StageComponent, animalStage = 'mirrors', onDone }: ProfileFlowProps) {
   const t = TOKENS[look];
   const [d, dispatch] = useReducer(reduce, undefined, () => ({ ...initialDraft(), ...initial }));
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -126,7 +127,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
     <Stage step={step} animal={d.ears} colour={d.colour} robe={d.robe} glasses={d.glasses} colours={MEMBER_COLOR_IDS}
       photo={{ state: photoUrl ? 'captured' : 'idle', url: photoUrl }} onShutter={() => camRef.current?.click()}
       onRotate={(delta) => dispatch({ t: 'colour', id: MEMBER_COLOR_IDS[((Math.max(0, MEMBER_COLOR_IDS.findIndex((c) => c === d.colour)) + delta) % MEMBER_COLOR_IDS.length + MEMBER_COLOR_IDS.length) % MEMBER_COLOR_IDS.length] })}
-      onRetry={() => undefined} animalStage={animalStage} {...({ wide } as object)} />
+      animals={L.ears.map((e) => e.id)} onPickAnimal={(id) => dispatch({ t: 'ears', id })} onRetry={() => undefined} animalStage={animalStage} {...({ wide } as object)} />
   );
   const go = () => dispatch({ t: 'next', now });
   const back = () => dispatch({ t: 'back' });
@@ -161,10 +162,10 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
         </div>
 
         <div className="pf-body" key={done ? 'done' : d.step}>
-          <div className="pf-step" style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+          <div className={`pf-step${d.step === 'ears' || (d.step === 'face' && !done) ? ' pf-still' : ''}`} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
             {done ? <Done t={t} p={done} stageEl={stageEl} /> : d.step === 'name' ? <NameStep t={t} d={d} dispatch={dispatch} /> : d.step === 'birth' ? <BirthStep t={t} d={d} dispatch={dispatch} now={now} />
               : d.step === 'face' ? <FaceStep t={t} d={d} dispatch={dispatch} canPhoto={canPhoto} showPhoto={showPhoto} photoUrl={photoUrl} photoErr={photoErr} onFile={onFile} onDrop={dropPhoto} labNotes={labNotes} now={now} wide={wide} stageEl={stageEl} camRef={camRef} />
-              : d.step === 'ears' ? <EarsStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} />
+              : d.step === 'ears' ? <EarsStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} animalStage={animalStage} />
               : d.step === 'colour' ? <ColourStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} />
               : d.step === 'glasses' ? <GlassesStep t={t} d={d} dispatch={dispatch} now={now} wide={wide} />
               : <ConfirmStep t={t} d={d} spec={spec} tier={tier} photoUrl={photoUrl} err={err} stageEl={stageEl} />}
@@ -319,7 +320,7 @@ function FaceStep({ t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onF
       )}
 
       {adult && mode === 'photo' ? (
-        <>{stageEl('photo')}<ShutterControls t={t} camRef={camRef} onFile={onFile} /></>
+        <><div aria-hidden style={{ visibility: 'hidden' }}><Title t={t}>なりたい動物</Title></div>{stageEl('photo')}<ShutterControls t={t} camRef={camRef} onFile={onFile} /></>
       ) : mode === 'mask' ? (
         <MaskPicker t={t} d={d} value={d.face?.kind === 'mask' ? d.face.id : null} onPick={pickM} wide={wide} />
       ) : mode === 'animal' ? (
@@ -435,7 +436,7 @@ function GlassesStep({ t, d, dispatch, now, wide }: SP & { now?: Date; wide: boo
 }
 
 /* ---------- 5b. animal ears ---------- */
-function EarsStep({ t, d, dispatch, wide, stageEl }: SP & { wide: boolean; stageEl: (s: StageStep) => React.ReactNode }) {
+function EarsStep({ t, d, dispatch, wide, stageEl, animalStage }: SP & { wide: boolean; stageEl: (s: StageStep) => React.ReactNode; animalStage: string }) {
   const ANIMALS = useLists().ears;
   const idx = Math.max(0, ANIMALS.findIndex((a) => a.id === d.ears));
   useEffect(() => { if (!d.ears) dispatch({ t: 'ears', id: ANIMALS[0].id }); }, [d.ears, dispatch, ANIMALS]);
@@ -443,8 +444,8 @@ function EarsStep({ t, d, dispatch, wide, stageEl }: SP & { wide: boolean; stage
     <>
       <Title t={t}>なりたい動物</Title>
       {stageEl('animal')}
-      <Row><Carousel label="どうぶつ" ink={t.ink} count={ANIMALS.length} index={idx} onIndex={(i) => dispatch({ t: 'ears', id: ANIMALS[i].id })} size={rowSize(wide)} gap={rowGap(wide)}
-        render={(i, a) => <Chip t={t} seed={160 + i} on={a}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={earArt(ANIMALS[i].id)} alt={ANIMALS[i].ja} draggable={false} style={{ width: '84%', height: '84%', objectFit: 'contain' }} /><span hidden data-ears-item={ANIMALS[i].id} /></Chip>} /></Row>
+      {animalStage !== 'mirrors' ? <Row><Carousel label="どうぶつ" ink={t.ink} count={ANIMALS.length} index={idx} onIndex={(i) => dispatch({ t: 'ears', id: ANIMALS[i].id })} size={rowSize(wide)} gap={rowGap(wide)}
+        render={(i, a) => <Chip t={t} seed={160 + i} on={a}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={earArt(ANIMALS[i].id)} alt={ANIMALS[i].ja} draggable={false} style={{ width: '84%', height: '84%', objectFit: 'contain' }} /><span hidden data-ears-item={ANIMALS[i].id} /></Chip>} /></Row> : <div style={{ height: 80 }} aria-hidden />}
     </>
   );
 }

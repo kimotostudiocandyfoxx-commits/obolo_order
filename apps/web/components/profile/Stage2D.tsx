@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { earArt } from '@/lib/profile/ears';
 import type { StageProps } from '@/lib/profile/stage';
 import { Figure } from './ui';
-import { HoloMirror, MirrorsSwap } from './AnimalMirror';
+import { HoloMirror, MirrorCarousel } from './AnimalMirror';
 import { TOKENS, type Look } from './theme';
 
 /**
@@ -38,7 +38,7 @@ export function Stage2D(p: StageProps & { look?: Look; wide?: boolean }) {
   if (p.step === 'photo') {
     if (p.photo.state === 'generating') return <div className="pf-fig" data-stage="generating"><Shell open={false} pulse /></div>;
     if (p.photo.state === 'failed') return <button type="button" className="pf-fig" data-stage="failed" onClick={p.onRetry} aria-label="もういちど" style={{ border: 0, background: 'none', cursor: 'pointer' }}><Shell open={false} /></button>;
-    const S = wide ? 460 : 350;
+    const S = wide ? 440 : 330;
     return (
       <div className="pf-fig" data-stage="photo">
         <button type="button" onClick={p.onShutter} aria-label="かがみ" data-mirror-slot style={{ position: 'relative', width: S, height: S, padding: 0, border: 0, background: 'none', cursor: 'pointer', animation: 'pfbob 4.2s ease-in-out infinite' }}>
@@ -67,11 +67,18 @@ export function Stage2D(p: StageProps & { look?: Look; wide?: boolean }) {
   }
 
   // ---- animal: only the chosen animal, big (the figure does not exist yet)
-  if (p.step === 'animal' && (p.animalStage === 'holo' || p.animalStage === 'mirrors')) {
+  if (p.step === 'animal' && (p.animalStage ?? 'mirrors') === 'mirrors') {
+    return (
+      <div className="pf-fig" data-stage="animal" style={{ alignItems: 'center' }}>
+        <MirrorCarousel animals={p.animals ?? []} value={p.animal} onPick={(id) => p.onPickAnimal?.(id)} photoUrl={p.photo.url} size={wide ? 440 : 330} />
+      </div>
+    );
+  }
+  if (p.step === 'animal' && p.animalStage === 'holo') {
     const S = wide ? 420 : 320;
     return (
       <div className="pf-fig" data-stage="animal" style={{ paddingTop: 36 }}>
-        {p.animalStage === 'holo' ? <HoloMirror animal={p.animal} photoUrl={p.photo.url} size={S} /> : <MirrorsSwap animal={p.animal} photoUrl={p.photo.url} size={S} />}
+        <HoloMirror animal={p.animal} photoUrl={p.photo.url} size={S} />
       </div>
     );
   }

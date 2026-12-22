@@ -46,7 +46,7 @@ function Lab() {
   }, [q]);
   return (
     <>
-      <ProfileFlow key={run} adapter={adapter} look={look} now={now} initial={initial} labNotes={q.get('notes') !== '0'} showPhoto={q.get('photoui') !== '0'} animalStage={q.get('animalstage') === 'holo' ? 'holo' : q.get('animalstage') === 'mirrors' ? 'mirrors' : 'big'} />
+      <ProfileFlow key={run} adapter={adapter} look={look} now={now} initial={initial} labNotes={q.get('notes') !== '0'} showPhoto={q.get('photoui') !== '0'} animalStage={q.get('animalstage') === 'holo' ? 'holo' : q.get('animalstage') === 'big' ? 'big' : 'mirrors'} />
       {q.get('chrome') !== '0' && (
         <button type="button" onClick={() => { try { localStorage.removeItem('obolo.profile.mock.v4'); } catch { /* */ } setRun((n) => n + 1); }} style={{ position: 'fixed', right: 8, bottom: 8, zIndex: 9, minWidth: 44, minHeight: 44, fontSize: 11, opacity: 0.5, background: 'none', border: '1px solid #8883', color: 'inherit', borderRadius: 8 }}>lab: reset</button>
       )}

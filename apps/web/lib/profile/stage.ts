@@ -26,12 +26,16 @@ export type StageProps = {
   /** the colours in the order the colour step rotates through them */
   colours: readonly MemberColorId[];
   photo: { state: PhotoState; /** the picture, memory only (an object URL); null once absorbed / discarded */ url: string | null };
+  /** the animals the animal step offers (the ear mirrors), in order */
+  animals?: readonly EarId[];
+  /** the animal step: the member swiped to another mirror */
+  onPickAnimal?: (id: EarId) => void;
   /** the mirror (or the shutter mark) was tapped: take the photo */
   onShutter: () => void;
   /** the colour step was swiped: +1 = the next colour comes forward, -1 = the previous */
   onRotate: (delta: -1 | 1) => void;
-  /** the animal step's look: 'big' = the chosen animal drawn big (default); 'holo' = the cloud mirror stays, hologram ears change on it; 'mirrors' = a whole pre-made mirror per animal, swapped (lab flag ?animalstage=) */
-  animalStage?: 'big' | 'holo' | 'mirrors';
+  /** the animal step's look: 'mirrors' (DEFAULT, owner 2026-12-22) = a carousel of whole pre-made mirrors, one per animal, the mirrors themselves are the selector; 'holo' = the cloud mirror stays and hologram ears change on it; 'big' = the chosen animal drawn big (lab flags ?animalstage=) */
+  animalStage?: 'mirrors' | 'holo' | 'big';
   /** generation failed and the member asked again */
   onRetry: () => void;
 };

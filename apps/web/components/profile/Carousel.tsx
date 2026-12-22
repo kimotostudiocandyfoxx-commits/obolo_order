@@ -8,7 +8,7 @@ import { TAP } from './ui';
  * Arrows (44 px) for a mouse / switch users; tapping a neighbour centres it. The scale of each item follows its distance from the centre (written straight to the DOM in a
  * rAF, no React render per frame). `onIndex` fires once the scroll settles on a new item.
  */
-export function Carousel({ count, index, onIndex, size, gap = 14, render, label, ink = '#fff6de', style }: { count: number; index: number; onIndex: (i: number) => void; size: number; gap?: number; render: (i: number, active: boolean) => ReactNode; label: string; ink?: string; style?: CSSProperties }) {
+export function Carousel({ count, index, onIndex, size, gap = 14, render, label, ink = '#fff6de', style, big = false }: { /** big items (mirrors): a gentler pile, the neighbours peek from behind the centre (use a NEGATIVE gap) */ big?: boolean; count: number; index: number; onIndex: (i: number) => void; size: number; gap?: number; render: (i: number, active: boolean) => ReactNode; label: string; ink?: string; style?: CSSProperties }) {
   const ref = useRef<HTMLDivElement>(null);
   const item = size + gap;
   const settle = useRef<number | undefined>(undefined);
@@ -22,9 +22,10 @@ export function Carousel({ count, index, onIndex, size, gap = 14, render, label,
     for (let i = 0; i < el.children.length; i++) {
       // a dense strip: the centre item is the biggest, the neighbours step down gently (never below 0.8 so they stay tappable)
       const c = el.children[i] as HTMLElement, dist = Math.min(4, Math.abs(i - pos));
-      const sc = dist < 1 ? 1.28 - dist * 0.2 : Math.max(0.8, 1.08 - (dist - 1) * 0.1);
+      const sc = big ? Math.max(0.5, 1 - Math.min(dist, 1.6) * 0.36) : dist < 1 ? 1.28 - dist * 0.2 : Math.max(0.8, 1.08 - (dist - 1) * 0.1);
       c.style.transform = `scale(${sc.toFixed(3)})`;
-      c.style.opacity = String(Math.max(0.62, 1 - dist * 0.12).toFixed(2));
+      c.style.opacity = big ? String(Math.max(0.55, 1 - dist * 0.3).toFixed(2)) : String(Math.max(0.62, 1 - dist * 0.12).toFixed(2));
+      c.style.zIndex = String(10 - Math.round(dist * 3));
     }
   }, [item]);
 
@@ -62,10 +63,10 @@ export function Carousel({ count, index, onIndex, size, gap = 14, render, label,
   return (
     <div role="group" aria-roledescription="carousel" aria-label={label} style={{ position: 'relative', width: '100%', ...style }} data-carousel={label}>
       <div ref={ref} onScroll={onScroll} onTouchStart={() => { fromUser.current = true; }} onMouseDown={() => { fromUser.current = true; }} className="pf-car"
-        style={{ display: 'flex', gap, overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', padding: `${size * 0.34}px calc(50% - ${size / 2}px)`, boxSizing: 'border-box', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', overscrollBehaviorX: 'contain' }}>
+        style={{ display: 'flex', overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', padding: `${big ? size * 0.03 : size * 0.34}px calc(50% - ${size / 2}px)`, boxSizing: 'border-box', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', overscrollBehaviorX: 'contain' }}>
         {Array.from({ length: count }, (_, i) => (
           <div key={i} data-item={i} data-active={i === index ? '1' : '0'} aria-current={i === index} onClick={() => { if (i !== index) { fromUser.current = false; onIndex(i); to(i, true); } }}
-            style={{ flex: 'none', width: size, height: size, scrollSnapAlign: 'center', scrollSnapStop: 'always', willChange: 'transform', cursor: 'pointer', transformOrigin: '50% 50%' }}>
+            style={{ flex: 'none', width: size, height: size, marginRight: i === count - 1 ? 0 : gap, scrollSnapAlign: 'center', scrollSnapStop: 'always', willChange: 'transform', cursor: 'pointer', transformOrigin: '50% 50%' }}>
             {render(i, i === index)}
           </div>
         ))}
