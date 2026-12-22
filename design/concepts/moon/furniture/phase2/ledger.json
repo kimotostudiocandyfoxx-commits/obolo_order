@@ -1,5 +1,5 @@
 {
- "yen": 207.07,
+ "yen": 253.57,
  "entries": [
   {
    "item": "cushion",
@@ -70,6 +70,12 @@
   },
   {
    "item": "table",
+   "step": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "item": "flower",
    "step": "tripo",
    "yen": 46.5,
    "usd": 0.3
