@@ -30,7 +30,8 @@ def merge(name, newraw, box, feather=24, out=None):
     e, sq, off = detect(name)
     o = Image.open(A + 'raw/' + name + '.jpg').convert('RGB'); n = Image.open(newraw).convert('RGB')
     if n.size != o.size: n = n.resize(o.size, Image.LANCZOS)
-    m = Image.new('L', o.size, 0); x0, y0, x1, y1 = box; m.paste(255, (x0, y0, x1, y1)); m = m.filter(ImageFilter.GaussianBlur(feather))
+    m = Image.new('L', o.size, 0); boxes = box if isinstance(box[0], (tuple, list)) else [box]
+    for (x0, y0, x1, y1) in boxes: m.paste(255, (x0, y0, x1, y1)); m = m.filter(ImageFilter.GaussianBlur(feather))
     r = Image.composite(n, o, m)
     out = out or name + '-fx'
     r.save(A + 'raw/' + out + '.jpg', quality=95)
@@ -43,5 +44,5 @@ def merge(name, newraw, box, feather=24, out=None):
 if __name__ == '__main__':
     if sys.argv[1] == 'detect': print(detect(sys.argv[2]))
     elif sys.argv[1] == 'merge':
-        box = tuple(int(v) for v in sys.argv[4].split(','))
+        box = [tuple(int(v) for v in b.split(',')) for b in sys.argv[4].split(';')]
         print(merge(sys.argv[2], sys.argv[3], box, int(sys.argv[5]) if len(sys.argv) > 5 else 24))

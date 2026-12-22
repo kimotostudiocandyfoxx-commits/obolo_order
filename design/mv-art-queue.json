@@ -83786,11 +83786,73 @@
     "design/mv-art/out/mikiemv/ac/raw/c6-yui-alone2.jpg"
    ],
    "prompt": "Edit the reference image. ONLY change the schoolgirl's plaid skirt: make it knee-length so the hem falls to the knee and covers her knees completely while she sits; the same grey plaid pattern and colour, her navy knee socks and shoes stay as they are. The pose, face, upper body, table, drink and everything else stay unchanged. Keep EVERYTHING else exactly identical to the first reference image: same camera, framing, composition, every object, the background, the people, the colours, the lighting and the brushwork. Change nothing outside the one requested area. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-3girls-n",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/c6-3girls.jpg"
+   ],
+   "prompt": "Edit the reference image. ONLY change the plaid skirts of the three schoolgirls at the table (left girl, centre girl, right girl): for each, make it knee-length: the hem falls to the knee and covers the thighs down to the knees while seated, same plaid pattern and colour; socks and shoes stay as they are. Keep EVERYTHING else exactly identical to the reference image: same camera, framing, composition, every object, the background, the people's faces, poses and hair, the colours, the lighting and the brushwork. Change nothing outside the skirts. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-leave-g2-n",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/c6-leave-g2.jpg"
+   ],
+   "prompt": "Edit the reference image. ONLY change the plaid skirts of the three schoolgirls: the two girls walking away at the left and the girl seated at the table with her hand raised; for each, make it knee-length: the hem falls to the knee and covers the thighs down to the knees while seated, same plaid pattern and colour; socks and shoes stay as they are. Keep EVERYTHING else exactly identical to the reference image: same camera, framing, composition, every object, the background, the people's faces, poses and hair, the colours, the lighting and the brushwork. Change nothing outside the skirts. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-r03-mikie-profile-n",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/c6-r03-mikie-profile.jpg"
+   ],
+   "prompt": "Edit the reference image. ONLY change the grey plaid skirt of the seated schoolgirl at the left (not the other woman's floral skirt): make it knee-length: the hem falls to the knee and covers the thighs down to the knees while seated, same plaid pattern and colour; socks and shoes stay as they are. Keep EVERYTHING else exactly identical to the reference image: same camera, framing, composition, every object, the background, the people's faces, poses and hair, the colours, the lighting and the brushwork. Change nothing outside the skirts. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-yui-resolve-n",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/c6-yui-resolve.jpg"
+   ],
+   "prompt": "Edit the reference image. ONLY change the plaid skirt of the schoolgirl seated at the table: make it knee-length: the hem falls to the knee and covers the thighs down to the knees while seated, same plaid pattern and colour; socks and shoes stay as they are. Keep EVERYTHING else exactly identical to the reference image: same camera, framing, composition, every object, the background, the people's faces, poses and hair, the colours, the lighting and the brushwork. Change nothing outside the skirts. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/p1-06-envelope-n",
-  "mikiemv/ac/raw/c6-yui-alone2-n"
+  "mikiemv/ac/raw/c6-3girls-n",
+  "mikiemv/ac/raw/c6-leave-g2-n",
+  "mikiemv/ac/raw/c6-r03-mikie-profile-n",
+  "mikiemv/ac/raw/c6-yui-resolve-n"
  ]
 }
