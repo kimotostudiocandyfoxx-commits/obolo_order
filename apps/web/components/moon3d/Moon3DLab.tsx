@@ -396,7 +396,7 @@ export function Moon3DLab() {
         if (params.get('arrive') === '0') return false;
         const pl = planetById(planetId);
         if (!pl || !pl.released) return false;
-        try { if (!arrivalSet(window.sessionStorage, pl.id, palette.length >= 8 ? palette : DEFAULT_PALETTE)) return false; routerRef.current.push(pl.route); return true; } catch { return false; }
+        try { if (!arrivalSet(window.sessionStorage, pl.id, palette.length >= 5 ? palette : DEFAULT_PALETTE)) return false; routerRef.current.push(pl.route); return true; } catch { return false; }
       } } : null,
       summon: summonOn(params.get('summon')) ? { variant: shellData ? 9 : 8, shell: shellData, picker: 'holo', reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,
       onPreview: (id) => { bubbleId.current = id; setBubble(id); },

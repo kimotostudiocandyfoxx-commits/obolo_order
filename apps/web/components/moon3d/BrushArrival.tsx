@@ -21,7 +21,7 @@ export function BrushArrival({ planet }: { planet: string }) {
     let reduced = false; try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { /* no matchMedia */ }
     const b = getBrushCover({ reduced });
     if (!b) return;
-    b.setPalette(flag.palette.length >= 8 ? flag.palette : DEFAULT_PALETTE);
+    b.setPalette(flag.palette.length >= 5 ? flag.palette : DEFAULT_PALETTE);
     b.set(1); // fully painted before anything of this page can show
     let gone = false, t = 0;
     const t0 = performance.now();
