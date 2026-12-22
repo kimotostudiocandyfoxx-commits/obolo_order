@@ -42,7 +42,9 @@ import { PlanetTitle } from './PlanetTitle';
 import { DomeBrowseOverlay, hintSeen, markHintSeen, type Opened } from './DomeBrowseOverlay';
 import { SummonPicker, type LabelApi } from './SummonPicker';
 import { PlanetJump } from './PlanetJump';
-import { jumpModeFrom } from '@/lib/moon3d/planets';
+import { jumpModeFrom, planetById } from '@/lib/moon3d/planets';
+import { arrivalSet, DEFAULT_PALETTE } from '@/lib/moon3d/brushCover';
+import { useRouter } from 'next/navigation';
 import type { PadEvent } from './SummonPad';
 import { mergeEntries, mockSummonSource, summonOn, FIRST_PAGE, type SummonEntry, type SummonSource } from '@/lib/moon3d/summon';
 
@@ -147,6 +149,9 @@ export function Moon3DLab() {
   const [jumpId, setJumpId] = useState<string | null>(null);
   const jumpRef = useRef<string | null>(null);
   jumpRef.current = jumpId;
+  const router = useRouter();
+  const routerRef = useRef(router);
+  routerRef.current = router;
   useEffect(() => { if (phase !== 'plaza') setJumpId(null); }, [phase]);
   const bubbleId = useRef<string | null>(null);
   const debugEl = useRef<HTMLPreElement>(null);
@@ -385,7 +390,14 @@ export function Moon3DLab() {
       jump: { on: params.get('jump') !== 'off', still: light || reduced },
       skyBlocked: () => jumpRef.current != null,
       place: placement ? { controller: placement.controller, catalog: placement.catalog, reduced } : null,
-      rocket: rocketOn(params.get('rocket')) ? { override: rocketOverrideFrom(params.get('rocketat')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), enter: params.get('rocketenter') !== '0', launch: params.get('rocketlaunch') === '1', onLaunchComplete: (planetId) => { /* the seam to the planet-jump screen: nothing navigates yet (owner decides routing) */ void planetId; } } : null,
+      rocket: rocketOn(params.get('rocket')) ? { override: rocketOverrideFrom(params.get('rocketat')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), enter: params.get('rocketenter') !== '0', launch: params.get('rocketlaunch') === '1', onLaunchComplete: (planetId, palette) => {
+        // the seam to the planet's start (owner 12/22): hand over by client-side navigation (the brush cover stays up across it; the arrival page uncovers it). ?arrive=0 = stay (the plaza uncovers); a planet that is not released
+        // (locked) or missing stays on the plaza too. The route is the planet's own start page (lib/moon3d/planets.ts route: Jupiter = /jupiter).
+        if (params.get('arrive') === '0') return false;
+        const pl = planetById(planetId);
+        if (!pl || !pl.released) return false;
+        try { if (!arrivalSet(window.sessionStorage, pl.id, palette.length >= 8 ? palette : DEFAULT_PALETTE)) return false; routerRef.current.push(pl.route); return true; } catch { return false; }
+      } } : null,
       summon: summonOn(params.get('summon')) ? { variant: shellData ? 9 : 8, shell: shellData, picker: 'holo', reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,
       onPreview: (id) => { bubbleId.current = id; setBubble(id); },
       onProject: (l) => onProjectRef.current(l),

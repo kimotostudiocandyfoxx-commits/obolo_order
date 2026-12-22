@@ -46,7 +46,8 @@ import type { ShellData } from './shellGlb';
 import { buildRocket, type RocketBuild, type RocketData } from './rocketModel';
 import { createRocketPlay } from './rocketPlay';
 import { createRocketFx, type RocketFx } from './rocketFx';
-import { createNightFade, type NightFade } from './nightFade';
+import { getBrushCover, type BrushCover } from './brushCover';
+import { paletteFromPixels, DEFAULT_PALETTE } from '@/lib/moon3d/brushCover';
 import { createPlacementWorld, type PlaceWorld } from './placementWorld';
 import { spotById, type Catalog } from '@/lib/moon3d/itemPlacement';
 import type { PlacementController } from '@/lib/moon3d/placementController';
@@ -113,7 +114,7 @@ export type WorldOpts = {
   onProject: (list: Proj[]) => void;
   /** the summon pad (lib/moon3d/summon.ts): null / omitted = no pad (?summon=0) */
   /** the decorative Moon rocket at the left of the sofa (?rocket=0 / a failed load = null): a solid, idles, not interactive */
-  rocket?: { /** ?rocketat= override */ override: RocketPlace | null; reduced: boolean; /** a tap on the rocket walks the hero in through the back door (?rocketenter=0 = off) */ enter: boolean; /** ?rocketlaunch=1: after the hero is in, the hull lifts off and flies toward a planet */ launch: boolean; /** the seam: called when the launch has faded the scene (planet id) */ onLaunchComplete?: (planetId: string) => void } | null;
+  rocket?: { /** ?rocketat= override */ override: RocketPlace | null; reduced: boolean; /** a tap on the rocket walks the hero in through the back door (?rocketenter=0 = off) */ enter: boolean; /** ?rocketlaunch=1: after the hero is in, the hull lifts off and flies toward a planet */ launch: boolean; /** the seam: called when the launch has faded the scene (planet id) */ onLaunchComplete?: (planetId: string, palette: string[]) => boolean | void } | null;
   /** ?place=1: the placed decorative items (components/moon3d/placementWorld.ts); omitted / null = the plaza is exactly as before */
   place?: { controller: PlacementController; catalog: Catalog; reduced: boolean } | null;
   summon?: { variant: PadVariant; picker: PickerMode; reduced: boolean; onEvent: (e: PadEvent) => void; shell?: ShellData | null } | null;
@@ -247,7 +248,10 @@ export function createMoonWorld(o: WorldOpts) {
   if (rocketSol) solids.push(rocketSol);
   const placeW: PlaceWorld | null = o.place ? createPlacementWorld({ scene, renderer, decorate: (m, k) => bend(m, k), controller: o.place.controller, catalog: o.place.catalog, solids, hero: HERO_H, walkerR: SC.HERO_R * U, shadow, project: (x, y, z) => screenB(x, y, z), reduced: o.place.reduced }) : null;
   let play: ReturnType<typeof createRocketPlay> | null = null; // created once the hero, the camera and the fx exist (below)
-  const nightFade: NightFade | null = o.rocket ? createNightFade(scene) : null; // the launch ending's starry dissolve (components/moon3d/nightFade.ts)
+  // the launch's brush cover (components/moon3d/brushCover.ts): a full-screen canvas over the page, created when the first launch starts
+  let brush: BrushCover | null = null;
+  const brushCover = () => (brush ??= getBrushCover({ reduced: o.rocket?.reduced }));
+  const palettes = new Map<string, string[]>();
   const rocketFx: RocketFx | null = o.rocket?.launch || o.rocket?.enter ? createRocketFx(scene, (m, k) => bend(m, k)) : null; // the launch's painted puffs and stars (components/moon3d/rocketFx.ts): 2 draws while any is alive
   if (o.summon) solids.push({ x: PAD.x * HERO_H, z: PAD.z * HERO_H, yaw: 0, half: 0, r: padColliderR(SC.HERO_R * U) * HERO_H });
   /** where the player starts: south of the centre, so the near friends are in the first view (Jupiter's start is south of My Tree too) */
@@ -695,7 +699,6 @@ export function createMoonWorld(o: WorldOpts) {
   // ---- input: Jupiter's (MeadowLab.tsx L383-475): hold = move toward the finger (screen direction = world direction), a short tap picks ----
   const inp: MeadowInput = { hold: false, dx: 0, dz: 0, amt: 0 };
   const setInp = (hold: boolean, dx = 0, dz = 0, amt = 0) => { inp.hold = hold; inp.dx = dx; inp.dz = dz; inp.amt = amt; };
-  let lastFade = 0;
   const heroClip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e6), heroClipArr = [heroClip], heroClipN = new THREE.Vector3();
   let clipTick = 0;
   const addRocket = (data: RocketData | null) => {
@@ -711,9 +714,19 @@ export function createMoonWorld(o: WorldOpts) {
     face: (x, z) => { st.face = Math.atan2(x - P.x, -(z - P.z)); }, bendY: (x, z) => bendY(x, z),
     puff: (x, y, z, h, big) => { rocketFx?.burst(x, y, z, h * 0.55, big); },
     trail: (x, y, z, size) => { rocketFx?.trail(x, y, z, size); },
-    planet: (id) => { const so = skyObjs.find((q) => q.p.id === id) ?? skyObjs[0]; if (!so) return null; const d = so.mesh.position.clone().sub(cam.position).normalize(); return { dir: { x: d.x, y: d.y, z: d.z } }; },
+    planet: (id) => {
+      const so = skyObjs.find((q) => q.p.id === id) ?? skyObjs[0]; if (!so) return null;
+      const d = so.mesh.position.clone().sub(cam.position).normalize();
+      let pl = palettes.get(so.p.id);
+      if (!pl) { // the colours of the disc's own picture (once): the cover paints with them, the arrival page gets the same eight
+        pl = DEFAULT_PALETTE;
+        try { const im = so.mat.map?.image as CanvasImageSource & { width?: number; height?: number } | undefined; if (im && (im.width ?? 0) > 8) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; g.drawImage(im, 0, 0, 64, 64); pl = paletteFromPixels(g.getImageData(0, 0, 64, 64).data, 64, 64); } } catch { /* tainted or not ready: the default */ }
+        palettes.set(so.p.id, pl); brushCover()?.setPalette(pl); brushCover()?.warm();
+      }
+      return { dir: { x: d.x, y: d.y, z: d.z }, palette: pl };
+    },
     grow: (id, k) => { const so = skyObjs.find((q) => q.p.id === id) ?? skyObjs[0]; so?.mesh.scale.setScalar(k); },
-    fade: (k) => { lastFade = k; nightFade?.set(k, worldT); },
+    cover: (k) => { const b = k > 0 || brush ? brushCover() : null; b?.set(k); },
     onLaunchComplete: ro.onLaunchComplete, plazaOk: () => ms.phase === 'plaza',
     });
   };
@@ -894,7 +907,6 @@ export function createMoonWorld(o: WorldOpts) {
     }
     if (play) play.frame(dt, cam.position);
     rocketFx?.update(dt, cam);
-    if (nightFade && lastFade > 0) { nightFade.place(cam); nightFade.set(lastFade, worldT); }
     if (play) {
       const c = play.clip();
       if (c) heroClip.set(heroClipN.set(c.nx, 0, c.nz), c.c); else heroClip.set(heroClipN.set(0, 1, 0), 1e6);
@@ -1323,7 +1335,7 @@ export function createMoonWorld(o: WorldOpts) {
       document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', onBlur); window.removeEventListener('pagehide', onPageHide); steerDbg?.remove();
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp); o.canvas.removeEventListener('pointercancel', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      pad?.dispose(); play?.dispose(); rocketFx?.dispose(); nightFade?.dispose(); rocket?.dispose(); placeW?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
+      pad?.dispose(); play?.dispose(); rocketFx?.dispose(); rocket?.dispose(); placeW?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
       kitFriends.dispose();
       ground.dispose();
       [skyGeo, shGeo, fGeo, starGeo].forEach((g) => g.dispose());

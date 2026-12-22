@@ -1,52 +1,56 @@
 import type { V3 } from './rocket';
+import { COVER_S, UNCOVER_S, coverProgress } from './brushCover';
 
 /**
- * THE LAUNCH (prototype, ?rocketlaunch=1 / world.rocket.launch(planetId)): the rocket body (not the pad and its cloud puffs) lifts off the Moon and flies toward a planet's disc in the sky, the camera follows
- * it a little and then pulls back so it becomes a small shape heading for the disc, then the scene fades (the seam: onLaunchComplete(planetId)). Pure timeline + trajectory here (tested); the look is
- * components/moon3d/rocketModel.ts (flame, squash), moonWorld.ts (camera, puffs, fade).
+ * THE LAUNCH (prototype, ?rocketlaunch=1 / world.rocket.launch(planetId)): the rocket body (not the pad and its cloud puffs) lifts off the Moon and flies toward a planet's disc in the sky, the camera follows it a
+ * little and then pulls back. While it is still flying toward the planet (it never reaches it: the part where it passed the disc and tumbled away was cut, owner 12/22) the BRUSH COVER begins (lib/moon3d/brushCover.ts):
+ * strokes of slightly different colours paint over the screen until it is completely covered, and then onLaunchComplete(planetId) is called (the seam: it navigates to the planet's start, which uncovers with the same
+ * brush effect, or returns false and the plaza uncovers the same way and the rocket is back on its pad). Pure timeline + trajectory here (tested); the look is components/moon3d/rocketModel.ts, rocketFx.ts, brushCover.ts.
  *
- *   0 .. ANTI    anticipation: a little squash, a soft wobble, cloud puffs from the base (PUFFS gives their times)
- *   ANTI .. +FLY liftoff: no countdown; the position follows a quadratic path (straight up first, then bending toward the planet) with an accelerating ease; the nose follows the path
- *   FLY .. +FADE the scene fades to the night colour; then onLaunchComplete; then a short hold and the rocket is back on its pad (RETURN) with a puff burst
+ *   0 .. ANTI              anticipation: a little squash, a soft wobble, cloud puffs from the base (PUFFS gives their times)
+ *   ANTI .. +COVER_AT      liftoff: the position follows a quadratic path (straight up first, then bending toward the planet) with an accelerating ease; the nose follows the path; the flame burns
+ *   .. +COVER_S            the brush cover paints the screen while the rocket keeps flying
  */
-export const ANTI = 1.6, FLY = 9.5, FADE = 1.3, HOLD = 1.2, RETURN_IN = 1.0;
-/** the climb itself takes PATH seconds; the rest of FLY the speck hangs near the planet while the camera settles and the disc grows */
-export const PATH = 7.2;
-export const LAUNCH_TOTAL = ANTI + FLY + FADE;
+export const ANTI = 1.6, COVER_AT = 3.6, HOLD = 0.4;
+/** the climb takes PATH seconds in all; the cover is complete long before the rocket would reach the disc (at that moment u is about 0.5) */
+export const PATH = 9.6;
+export const LAUNCH_TOTAL = ANTI + COVER_AT + COVER_S;
+/** kept for the callers that read the old names */
+export const FLY = COVER_AT + COVER_S;
 /** the times (s) the base puffs a cloud (anticipation, then at ignition, then as it leaves) */
 export const PUFFS = [0.25, 0.75, 1.25, ANTI, ANTI + 0.35, ANTI + 0.8];
 export type LaunchSample = {
-  phase: 'anti' | 'fly' | 'fade' | 'gone';
+  phase: 'anti' | 'fly' | 'cover' | 'gone';
   /** the squash (-1..1: + = squashed flat, - = stretched tall), the wobble tilt (rad), the flame's strength 0..1 */
   squash: number; wobble: number; flame: number;
-  /** progress along the path 0..1 (accelerating) */
+  /** progress along the path 0..1 (accelerating; stays below about 0.55) */
   u: number;
   /** camera: how far it has turned up to follow (0..1), the pull-back (0..1), the final settle toward the planet (0..1) */
   follow: number; pull: number; settle: number;
   /** the planet disc grows by this factor (1 = normal) */
   grow: number;
-  /** the scene fade 0..1 (1 = faded out) */
-  fade: number;
-  /** the rocket's own size 1..0: it dwindles as it arrives at the planet (it stays a small rocket for a while first) */
+  /** the brush cover's progress 0..1 (1 = the screen is completely painted); with reduced motion it is the cross-fade's progress */
+  cover: number;
+  /** the rocket's own size 1..0 (1 for the whole launch now: it keeps flying until it is painted over) */
   shrink: number;
 };
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export function launchSample(t: number, reduced = false): LaunchSample {
-  if (reduced) { const f = sm(0, 0.7, t); return { phase: t < 0.7 ? 'fade' : 'gone', squash: 0, wobble: 0, flame: 0, u: 0, follow: 0, pull: 0, settle: 0, grow: 1, fade: f, shrink: 1 }; }
+  if (reduced) { const c = sm(0, 0.7, t); return { phase: t < 0.7 ? 'cover' : 'gone', squash: 0, wobble: 0, flame: 0, u: 0, follow: 0, pull: 0, settle: 0, grow: 1, cover: c, shrink: 1 }; }
   if (t < ANTI) {
     const a = t / ANTI;
-    return { phase: 'anti', squash: Math.sin(Math.min(1, a * 1.15) * Math.PI) * 0.6 * (a < 0.85 ? 1 : (1 - a) / 0.15 * 0.4 + 0.6), wobble: 0.03 * Math.sin(t * 17) * a, flame: sm(0.55, 1, a) * 0.5, u: 0, follow: 0, pull: 0, settle: 0, grow: 1, fade: 0, shrink: 1 };
+    return { phase: 'anti', squash: Math.sin(Math.min(1, a * 1.15) * Math.PI) * 0.6 * (a < 0.85 ? 1 : (1 - a) / 0.15 * 0.4 + 0.6), wobble: 0.03 * Math.sin(t * 17) * a, flame: sm(0.55, 1, a) * 0.5, u: 0, follow: 0, pull: 0, settle: 0, grow: 1, cover: 0, shrink: 1 };
   }
   const tau = t - ANTI;
   const u = Math.pow(Math.min(1, tau / PATH), 1.8);
-  const fadeK = sm(ANTI + FLY, LAUNCH_TOTAL, t);
+  const ck = Math.min(1, Math.max(0, (tau - COVER_AT) / COVER_S));
   return {
-    phase: t < ANTI + FLY ? 'fly' : t < LAUNCH_TOTAL ? 'fade' : 'gone',
+    phase: t < ANTI + COVER_AT ? 'fly' : t < LAUNCH_TOTAL ? 'cover' : 'gone',
     squash: tau < 0.35 ? -0.7 * Math.sin((tau / 0.35) * Math.PI * 0.5) : -0.7 * Math.max(0, 1 - (tau - 0.35) / 0.6), // a quick stretch as it leaves
     wobble: 0.02 * Math.sin(t * 9) * Math.max(0, 1 - tau / 2),
-    flame: tau < PATH * 0.8 ? 1 : 1 - sm(PATH * 0.8, PATH, tau),
-    u, follow: sm(0.4, 3.4, tau), pull: sm(2, 6, tau), settle: sm(4.2, PATH + 0.6, tau),
-    grow: 1 + 0.9 * sm(4, FLY + 1, tau), fade: fadeK, shrink: 1 - sm(PATH + 0.2, FLY - 0.4, tau),
+    flame: 1,
+    u, follow: sm(0.4, 3.4, tau), pull: sm(2, 6, tau), settle: 0.5 * sm(3, COVER_AT + COVER_S, tau),
+    grow: 1 + 0.35 * sm(2, COVER_AT + COVER_S, tau), cover: coverProgress(ck * COVER_S), shrink: 1,
   };
 }
 /** the flight path: a quadratic from `s` (the pad) through a point straight above it to `e` (toward the planet, far away); returns the point and the unit direction of travel at u */
@@ -58,8 +62,9 @@ export function launchPath(s: V3, e: V3, rise: number, u: number): { p: V3; d: V
   const l = Math.hypot(d.x, d.y, d.z) || 1; d = { x: d.x / l, y: d.y / l, z: d.z / l };
   return { p, d };
 }
-/** after the fade: the timeline of the return (a hold in the dark, then the scene fades back in with the rocket on its pad) */
-export function returnSample(t: number): { back: boolean; fade: number } {
-  return { back: t >= HOLD, fade: t < HOLD ? 1 : 1 - sm(HOLD, HOLD + RETURN_IN, t) };
+/** when the launch does not hand over to a planet (?arrive=0, a locked planet): a short hold under the full cover, then the SAME brush strokes sweep away over the plaza (the rocket is back on its pad by then) */
+export function returnSample(t: number): { back: boolean; cover: number } {
+  const u = Math.min(1, Math.max(0, (t - HOLD) / UNCOVER_S));
+  return { back: t >= HOLD, cover: t < HOLD ? 1 : 1 - coverProgress(u * UNCOVER_S, UNCOVER_S) };
 }
-export const RETURN_TOTAL = HOLD + RETURN_IN;
+export const RETURN_TOTAL = HOLD + UNCOVER_S;
