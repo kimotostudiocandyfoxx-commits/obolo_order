@@ -84,7 +84,7 @@ export type AvatarDto = z.infer<typeof AvatarDto>;
 // --- age tier ------------------------------------------------------------------------------------------------------------------
 export const AGE_TIERS = ['elementary', 'junior_high', 'high_school', 'adult'] as const;
 export type AgeTier = (typeof AGE_TIERS)[number];
-export const MIN_AGE = 6;
+export const MIN_AGE = 8;
 export const MAX_AGE = 110;
 
 /**
@@ -123,16 +123,20 @@ export type PurchaseRule = 'blocked' | 'needs_guardian_consent' | 'allowed';
 export interface TierRule {
   /** may leave the Moon for the planets (elementary = Moon only) */
   planets: boolean;
-  /** which avatar kinds the tier may pick (face is further limited by the server flags) */
+  /** which avatar kinds the tier may pick IN PRINCIPLE (face is further limited by the server flags and, under 18, by the guardian-permission check mark) */
   avatarKinds: readonly AvatarKind[];
+  /** a face needs the guardian-permission check mark (self-declared, legal item L4) */
+  faceNeedsGuardianPermission: boolean;
+  /** a face shows on the Moon only; on the planets the member wears the mask / animal chosen as `planetAvatar` */
+  faceMoonOnly: boolean;
   /** buying and selling: under 18 only with a recorded guardian consent, 18+ on their own */
   purchases: 'needs_guardian_consent' | 'allowed';
 }
 export const TIER_RULES: Record<AgeTier, TierRule> = {
-  elementary: { planets: false, avatarKinds: ['mask', 'animal'], purchases: 'needs_guardian_consent' },
-  junior_high: { planets: true, avatarKinds: ['mask', 'animal'], purchases: 'needs_guardian_consent' },
-  high_school: { planets: true, avatarKinds: ['face', 'mask', 'animal'], purchases: 'needs_guardian_consent' },
-  adult: { planets: true, avatarKinds: ['face', 'mask', 'animal'], purchases: 'allowed' },
+  elementary: { planets: false, avatarKinds: ['mask', 'animal'], faceNeedsGuardianPermission: false, faceMoonOnly: false, purchases: 'needs_guardian_consent' },
+  junior_high: { planets: true, avatarKinds: ['face', 'mask', 'animal'], faceNeedsGuardianPermission: true, faceMoonOnly: true, purchases: 'needs_guardian_consent' },
+  high_school: { planets: true, avatarKinds: ['face', 'mask', 'animal'], faceNeedsGuardianPermission: true, faceMoonOnly: false, purchases: 'needs_guardian_consent' },
+  adult: { planets: true, avatarKinds: ['face', 'mask', 'animal'], faceNeedsGuardianPermission: false, faceMoonOnly: false, purchases: 'allowed' },
 };
 
 export interface ProfileFlags {
@@ -141,21 +145,33 @@ export interface ProfileFlags {
 }
 export const PermissionsDto = z.object({
   planets: z.boolean(),
+  /** what the PUT accepts NOW: `face` only when tier, server flags and (under 18) the recorded check mark all allow it */
   avatarKinds: z.array(z.enum(AVATAR_KINDS)),
+  /** the face path exists for this member (tier + server flags); under 18 it still needs `faceNeedsGuardianPermission` satisfied */
   facePhoto: z.boolean(),
+  /** show the guardian-permission check mark before the face choice (under 18) */
+  faceNeedsGuardianPermission: z.boolean(),
+  /** a face is shown on the Moon only; the planets show `planetAvatar` (junior high) */
+  faceMoonOnly: z.boolean(),
   purchases: z.enum(['blocked', 'needs_guardian_consent', 'allowed']),
 });
 export type PermissionsDto = z.infer<typeof PermissionsDto>;
 
-/** what the member may do now. tier null (no birth known) = the strictest answer. `guardianConsent` is the recorded flag (server-set only). */
-export function permissionsOf(tier: AgeTier | null, flags: ProfileFlags, guardianConsent: boolean): PermissionsDto {
-  if (!tier) return { planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, purchases: 'blocked' };
+/**
+ * what the member may do now. tier null (no birth known) = the strictest answer. `guardianConsent` is the recorded flag (server-set only,
+ * for purchases); `guardianPermissionChecked` is the self-declared check mark that opens a face under 18.
+ */
+export function permissionsOf(tier: AgeTier | null, flags: ProfileFlags, guardianConsent: boolean, guardianPermissionChecked = false): PermissionsDto {
+  if (!tier) return { planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, purchases: 'blocked' };
   const r = TIER_RULES[tier];
-  const faceOk = flags.facePhoto && r.avatarKinds.includes('face');
+  const facePath = flags.facePhoto && r.avatarKinds.includes('face');
+  const faceNow = facePath && (!r.faceNeedsGuardianPermission || guardianPermissionChecked);
   return {
     planets: r.planets,
-    avatarKinds: r.avatarKinds.filter((k) => k !== 'face' || faceOk),
-    facePhoto: faceOk,
+    avatarKinds: r.avatarKinds.filter((k) => k !== 'face' || faceNow),
+    facePhoto: facePath,
+    faceNeedsGuardianPermission: r.faceNeedsGuardianPermission,
+    faceMoonOnly: r.faceMoonOnly,
     purchases: r.purchases === 'allowed' ? 'allowed' : guardianConsent ? 'allowed' : 'needs_guardian_consent',
   };
 }
@@ -169,13 +185,18 @@ export const ProfilePutBody = z
     memberColor: MemberColorId,
     robeStyle: RobeStyle,
     avatar: AvatarInput,
-    /** only with avatar.kind 'face': the consent text version the member accepted (no photo is sent here) */
-    faceConsent: z.object({ version: z.string().min(1).max(32) }).strict().optional(),
+    /**
+     * only with avatar.kind 'face': the consent text version the member accepted (no photo is sent here). Under 18 the check mark
+     * `guardianPermissionChecked: true` ("a parent / guardian allows my face") is REQUIRED; it is self-declared (legal item L4).
+     */
+    faceConsent: z.object({ version: z.string().min(1).max(32), guardianPermissionChecked: z.boolean().optional() }).strict().optional(),
+    /** junior high with a face: the mask / animal worn on the planets (the face shows on the Moon only). Not allowed in any other case. */
+    planetAvatar: z.discriminatedUnion('kind', [z.object({ kind: z.literal('mask'), id: z.enum(MASK_IDS) }).strict(), z.object({ kind: z.literal('animal'), id: z.enum(ANIMAL_IDS) }).strict()]).optional(),
   })
   .strict();
 export type ProfilePutBody = z.infer<typeof ProfilePutBody>;
 
-export const FaceConsentDto = z.object({ version: z.string(), acceptedAt: z.string(), guardianConsent: z.boolean() });
+export const FaceConsentDto = z.object({ version: z.string(), acceptedAt: z.string(), guardianConsent: z.boolean(), guardianPermissionChecked: z.boolean() });
 export type FaceConsentDto = z.infer<typeof FaceConsentDto>;
 
 /** GET /v1/me/profile and the PUT answer. Birth year / month are NEVER returned, not even to the owner. */
@@ -188,12 +209,16 @@ export const ProfileDto = z.object({
   memberColor: MemberColorId.nullable(),
   robeStyle: RobeStyle.nullable(),
   avatar: AvatarDto.nullable(),
+  /** what is worn on the planets: the chosen mask / animal for a junior-high face, else the same as `avatar` */
+  planetAvatar: AvatarDto.nullable(),
   /** true when a birth year AND month are stored (the PUT may then leave `birth` out) */
   birthSet: z.boolean(),
   ageTier: z.enum(AGE_TIERS).nullable(),
   /** the recorded guardian consent (set by the server later through the guardian flow, never by this PUT) */
   guardianConsent: z.boolean(),
   faceConsent: FaceConsentDto.nullable(),
+  /** the latest recorded guardian-permission check mark (self-declared). Render the check box from this + `permissions.faceNeedsGuardianPermission`. */
+  guardianPermissionChecked: z.boolean(),
   permissions: PermissionsDto,
 });
 export type ProfileDto = z.infer<typeof ProfileDto>;
@@ -205,6 +230,8 @@ export const PublicProfileDto = z.object({
   memberColor: MemberColorId.nullable(),
   robeStyle: RobeStyle.nullable(),
   avatar: AvatarDto.nullable(),
+  /** what the member wears on the planets (differs from `avatar` only for a junior-high face) */
+  planetAvatar: AvatarDto.nullable(),
 });
 export type PublicProfileDto = z.infer<typeof PublicProfileDto>;
 
@@ -214,7 +241,7 @@ export const ProfileOptionsDto = z.object({
   robeStyles: z.array(RobeStyle),
   displayName: z.object({ min: z.number(), max: z.number() }),
   avatarCatalog: z.object({ mask: z.array(z.string()), animal: z.array(z.string()) }),
-  ageTiers: z.array(z.object({ tier: z.enum(AGE_TIERS), minAge: z.number(), maxAge: z.number().nullable(), planets: z.boolean(), avatarKinds: z.array(z.enum(AVATAR_KINDS)), purchases: z.enum(['needs_guardian_consent', 'allowed']) })),
+  ageTiers: z.array(z.object({ tier: z.enum(AGE_TIERS), minAge: z.number(), maxAge: z.number().nullable(), planets: z.boolean(), avatarKinds: z.array(z.enum(AVATAR_KINDS)), faceNeedsGuardianPermission: z.boolean(), faceMoonOnly: z.boolean(), purchases: z.enum(['needs_guardian_consent', 'allowed']) })),
   birth: z.object({ minAge: z.number(), maxAge: z.number() }),
   facePhoto: z.boolean(),
 });

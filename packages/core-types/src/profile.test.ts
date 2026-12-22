@@ -22,7 +22,9 @@ describe('age tier (born on the last day of the month = the safe side)', () => {
   });
   it('birthProblem', () => {
     expect(birthProblem({ year: 2027, month: 1 }, NOW)).toBe('birth_future');
-    expect(birthProblem({ year: 2021, month: 1 }, NOW)).toBe('birth_too_young');
+    expect(birthProblem({ year: 2019, month: 1 }, NOW)).toBe('birth_too_young'); // 7
+    expect(birthProblem({ year: 2018, month: 11 }, NOW)).toBeNull(); // 8
+    expect(birthProblem({ year: 2018, month: 12 }, NOW)).toBe('birth_too_young'); // safe side: still 7
     expect(birthProblem({ year: 1900, month: 1 }, NOW)).toBe('birth_too_old');
     expect(birthProblem({ year: 2012, month: 6 }, NOW)).toBeNull();
   });
@@ -52,24 +54,28 @@ describe('display name', () => {
 
 describe('permissions', () => {
   const off = { facePhoto: false }, on = { facePhoto: true };
-  it('elementary: Moon only, no face', () => {
-    expect(permissionsOf('elementary', on, false)).toEqual({ planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, purchases: 'needs_guardian_consent' });
+  it('elementary: Moon only, never a face, check mark or not', () => {
+    expect(permissionsOf('elementary', on, false, true)).toEqual({ planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, purchases: 'needs_guardian_consent' });
   });
-  it('junior high: planets, no face even with flags on', () => {
-    expect(permissionsOf('junior_high', on, false).avatarKinds).toEqual(['mask', 'animal']);
-    expect(permissionsOf('junior_high', on, false).planets).toBe(true);
+  it('junior high: face only with flags AND the check mark, and only on the Moon', () => {
+    expect(permissionsOf('junior_high', on, false, false).avatarKinds).toEqual(['mask', 'animal']);
+    expect(permissionsOf('junior_high', on, false, true)).toMatchObject({ avatarKinds: ['face', 'mask', 'animal'], planets: true, faceMoonOnly: true, faceNeedsGuardianPermission: true });
+    expect(permissionsOf('junior_high', off, false, true).avatarKinds).toEqual(['mask', 'animal']);
   });
-  it('high school: face only with the flags; purchases need the guardian under 18', () => {
-    expect(permissionsOf('high_school', off, false).avatarKinds).toEqual(['mask', 'animal']);
-    expect(permissionsOf('high_school', on, false).avatarKinds).toEqual(['face', 'mask', 'animal']);
-    expect(permissionsOf('high_school', on, false).purchases).toBe('needs_guardian_consent');
-    expect(permissionsOf('high_school', on, true).purchases).toBe('allowed');
+  it('high school: same check mark, face on planets too; purchases need the server-set guardian consent under 18', () => {
+    expect(permissionsOf('high_school', on, false, false).avatarKinds).toEqual(['mask', 'animal']);
+    expect(permissionsOf('high_school', on, false, true)).toMatchObject({ avatarKinds: ['face', 'mask', 'animal'], faceMoonOnly: false, purchases: 'needs_guardian_consent' });
+    expect(permissionsOf('high_school', on, true, false).purchases).toBe('allowed'); // consent opens purchases, not the face
+    expect(permissionsOf('high_school', on, true, false).avatarKinds).toEqual(['mask', 'animal']);
   });
-  it('adult own purchases; unknown tier strictest', () => {
+  it('adult: own purchases, face needs only the flags; unknown tier strictest', () => {
     expect(permissionsOf('adult', off, false).purchases).toBe('allowed');
-    expect(permissionsOf(null, on, true)).toEqual({ planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, purchases: 'blocked' });
+    expect(permissionsOf('adult', off, false).avatarKinds).toEqual(['mask', 'animal']);
+    expect(permissionsOf('adult', on, false).avatarKinds).toEqual(['face', 'mask', 'animal']);
+    expect(permissionsOf(null, on, true, true)).toMatchObject({ planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, purchases: 'blocked' });
   });
   it('options carry the table', () => {
     expect(profileOptions(off).ageTiers.map((x) => x.tier)).toEqual(['elementary', 'junior_high', 'high_school', 'adult']);
+    expect(profileOptions(off).birth.minAge).toBe(8);
   });
 });

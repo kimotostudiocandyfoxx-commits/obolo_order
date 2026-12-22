@@ -30,6 +30,10 @@ export const profileFlags = (cfg: ProfileDeps['cfg']): ProfileFlags => ({ facePh
 
 export const tierOfUser = (u: Pick<UserRow, 'birthYear' | 'birthMonth'>, now: Date): AgeTier | null => ageTierOf(u.birthYear, u.birthMonth, now);
 
+function planetAvatarOf(u: UserRow): AvatarDto | null {
+  if ((u.planetAvatarKind === 'mask' || u.planetAvatarKind === 'animal') && u.planetAvatarId) return { kind: u.planetAvatarKind, id: u.planetAvatarId };
+  return avatarOf(u);
+}
 function avatarOf(u: UserRow): AvatarDto | null {
   if (u.avatarKind === 'face') return { kind: 'face', id: null };
   if ((u.avatarKind === 'mask' || u.avatarKind === 'animal') && u.avatarId) return { kind: u.avatarKind, id: u.avatarId };
@@ -48,11 +52,13 @@ export async function profileDto(d: ProfileDeps, u: UserRow): Promise<ProfileDto
     memberColor: (u.memberColor as ProfileDto['memberColor']) ?? null,
     robeStyle: (u.robeStyle as ProfileDto['robeStyle']) ?? null,
     avatar: avatarOf(u),
+    planetAvatar: planetAvatarOf(u),
     birthSet: u.birthYear != null && u.birthMonth != null,
     ageTier: tier,
     guardianConsent: guardian,
-    faceConsent: c ? { version: c.consentVersion, acceptedAt: c.acceptedAt.toISOString(), guardianConsent: c.guardianConsent } : null,
-    permissions: permissionsOf(tier, profileFlags(d.cfg), guardian),
+    faceConsent: c ? { version: c.consentVersion, acceptedAt: c.acceptedAt.toISOString(), guardianConsent: c.guardianConsent, guardianPermissionChecked: c.guardianPermission } : null,
+    guardianPermissionChecked: c?.guardianPermission ?? false,
+    permissions: permissionsOf(tier, profileFlags(d.cfg), guardian, c?.guardianPermission ?? false),
   };
 }
 
@@ -63,6 +69,7 @@ export const publicProfileOf = (u: UserRow): PublicProfileDto => ({
   memberColor: (u.memberColor as PublicProfileDto['memberColor']) ?? null,
   robeStyle: (u.robeStyle as PublicProfileDto['robeStyle']) ?? null,
   avatar: avatarOf(u),
+  planetAvatar: planetAvatarOf(u),
 });
 
 const bad = (field: string, reason: string) => new CoreError('BAD_REQUEST', `Invalid ${field}`, undefined, { field, reason });
@@ -111,12 +118,21 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
 
     // avatar and consent
     const a = body.avatar;
+    const rule = TIER_RULES[tier];
+    let planet: { kind: 'mask' | 'animal'; id: string } | null = null;
     if (a.kind === 'face') {
-      if (!TIER_RULES[tier].avatarKinds.includes('face')) throw new CoreError('AGE_RESTRICTED', 'This age group chooses a mask or an animal', undefined, { field: 'avatar', reason: 'tier_not_allowed' });
+      if (!rule.avatarKinds.includes('face')) throw new CoreError('AGE_RESTRICTED', 'This age group chooses a mask or an animal', undefined, { field: 'avatar', reason: 'tier_not_allowed' });
       if (!flags.facePhoto) throw new CoreError('FEATURE_DISABLED', 'Face avatars are not open yet', undefined, { field: 'avatar', reason: 'face_disabled' });
       if (!body.faceConsent) throw bad('faceConsent', 'consent_required');
-    } else if (body.faceConsent) {
-      throw bad('faceConsent', 'consent_not_allowed');
+      if (rule.faceNeedsGuardianPermission && body.faceConsent.guardianPermissionChecked !== true)
+        throw new CoreError('AGE_RESTRICTED', 'A guardian must allow the face', undefined, { field: 'faceConsent', reason: 'guardian_permission_required' });
+      if (rule.faceMoonOnly) {
+        if (!body.planetAvatar) throw bad('planetAvatar', 'required');
+        planet = body.planetAvatar;
+      } else if (body.planetAvatar) throw bad('planetAvatar', 'not_allowed');
+    } else {
+      if (body.faceConsent) throw bad('faceConsent', 'consent_not_allowed');
+      if (body.planetAvatar) throw bad('planetAvatar', 'not_allowed');
     }
 
     const next = {
@@ -127,6 +143,8 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
       robeStyle: body.robeStyle,
       avatarKind: a.kind,
       avatarId: a.kind === 'face' ? null : a.id,
+      planetAvatarKind: planet?.kind ?? null,
+      planetAvatarId: planet?.id ?? null,
     };
     const unchanged = (Object.keys(next) as (keyof typeof next)[]).every((k) => cur[k] === next[k]) && cur.profileCompletedAt != null;
     let out = cur;
@@ -136,8 +154,9 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
     if (a.kind === 'face' && body.faceConsent) {
       const [last] = await tx.select().from(faceConsents).where(eq(faceConsents.userId, viewerId)).orderBy(desc(faceConsents.acceptedAt)).limit(1);
       const guardian = cur.guardianConsentAt != null;
-      if (!last || last.consentVersion !== body.faceConsent.version || last.guardianConsent !== guardian) {
-        await tx.insert(faceConsents).values({ id: randomUUID(), userId: viewerId, consentVersion: body.faceConsent.version, acceptedAt: now, guardianConsent: guardian, test: cur.test });
+      const perm = body.faceConsent.guardianPermissionChecked === true;
+      if (!last || last.consentVersion !== body.faceConsent.version || last.guardianConsent !== guardian || last.guardianPermission !== perm) {
+        await tx.insert(faceConsents).values({ id: randomUUID(), userId: viewerId, consentVersion: body.faceConsent.version, acceptedAt: now, guardianConsent: guardian, guardianPermission: perm, test: cur.test });
       }
     }
     return out;

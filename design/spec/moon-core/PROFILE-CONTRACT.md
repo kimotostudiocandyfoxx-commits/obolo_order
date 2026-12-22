@@ -32,22 +32,27 @@ All routes need login (same bearer token as every core route). Errors are `{ cod
   "memberColor": null,
   "robeStyle": null,
   "avatar": null,
+  "planetAvatar": null,
   "birthSet": false,
   "ageTier": null,
   "guardianConsent": false,
   "faceConsent": null,
-  "permissions": { "planets": false, "avatarKinds": ["mask", "animal"], "facePhoto": false, "purchases": "blocked" }
+  "guardianPermissionChecked": false,
+  "permissions": { "planets": false, "avatarKinds": ["mask", "animal"], "facePhoto": false, "faceNeedsGuardianPermission": false, "faceMoonOnly": false, "purchases": "blocked" }
 }
 ```
 
 * `complete` false until the first successful PUT: show the profile step. `writable` false = the server's `PROFILE_WRITE_ENABLED` is off, PUT answers `FEATURE_DISABLED` (show nothing or a "not open yet" state).
 * `birthSet`: a birth year AND month are stored. **Birth year / month are never returned**, not even to the owner (so the screen cannot prefill them; after the first PUT it simply leaves `birth` out).
-* `faceConsent`: `{ "version": "1", "acceptedAt": "2026-12-22T09:00:00.000Z", "guardianConsent": false } | null`.
-* `guardianConsent`: true only after a guardian flow records it (not built; this PUT can never set it).
+* `faceConsent`: `{ "version": "1", "acceptedAt": "2026-12-22T09:00:00.000Z", "guardianConsent": false, "guardianPermissionChecked": true } | null` (the latest consent record; every acceptance is kept as history).
+* `guardianPermissionChecked` (added): the latest recorded **guardian-permission check mark** ("a parent / guardian allows my face"). It is **self-declared** (a check box, nobody verifies it): **legal item L4 for the lawyer**. Render the check box when `permissions.faceNeedsGuardianPermission` is true.
+* `guardianConsent`: true only after a guardian flow records it (not built; this PUT can never set it). It is what opens **purchases** under 18. The check mark never does.
+* `planetAvatar` (added): what the member wears on the planets. Same as `avatar`, except a junior-high member with a face wears the mask / animal they chose for the planets.
 * `permissions` (the screen uses these, it does not re-derive them):
   * `planets`: false for `elementary` (Moon only) and while the birth is unknown.
-  * `avatarKinds`: the kinds the PUT will accept now. `face` appears only when the tier allows it AND the server flags allow it (today never).
-  * `facePhoto`: may the photo step be shown (same condition as `face`).
+  * `avatarKinds`: the kinds the PUT will accept now. `face` appears only when the tier allows it AND the server flags allow it (today never) AND, under 18, the check mark is recorded.
+  * `facePhoto`: the face path exists for this member (tier + server flags). Under 18 the face still needs the check mark: show the check box when `faceNeedsGuardianPermission` and add `face` once it is checked in the same PUT.
+  * `faceNeedsGuardianPermission` (added): junior high and high school: true. `faceMoonOnly` (added): junior high: true (face on the Moon only, a mask / animal on the planets).
   * `purchases`: `blocked` (no birth yet) | `needs_guardian_consent` (under 18, no recorded consent) | `allowed` (18+, or consent recorded).
 
 ## PUT /v1/me/profile
@@ -65,8 +70,14 @@ Request (strict: unknown keys are refused). Send the whole profile every time:
 ```
 
 * `birth` is **required until `birthSet` is true**, afterwards it may be left out; if sent it must equal the stored value (else `STATE_CONFLICT` / `birth_locked`). Birth cannot be edited by the member (it decides the tier); a correction is a support action later.
-* `faceConsent: { "version": "1" }` is only for `avatar.kind = "face"` (required then).
+* `faceConsent: { "version": "1", "guardianPermissionChecked": true }` is only for `avatar.kind = "face"` (required then). Under 18 `guardianPermissionChecked` must be `true`, otherwise the face is refused (mask / animal always work). The time and the consent version are recorded server side.
+* `planetAvatar: { "kind": "mask", "id": "oni" }` (added): **required** for a junior-high face (the mask / animal worn on the planets), **refused** (`not_allowed`) in every other case.
 * The `Idempotency-Key` header is accepted and not needed: PUT is naturally idempotent (the same body twice = same state, no second consent record).
+
+Face example (high school; junior high adds `planetAvatar`):
+```json
+{ "displayName": "みお", "memberColor": "sakura", "robeStyle": "full", "avatar": { "kind": "face" }, "faceConsent": { "version": "1", "guardianPermissionChecked": true } }
+```
 
 Response `200`: the same shape as `GET /v1/me/profile` with `complete: true`.
 
@@ -78,21 +89,23 @@ Normalised first (Unicode NFKC, control / invisible characters removed, whitespa
 
 The day is unknown, so the person counts as born on the **last day** of the month (the safe side: never treated as older). Age is derived at read time, so a member moves up a tier by itself.
 
-| Tier | Age | planets | avatar kinds | purchases |
-|---|---|---|---|---|
-| `elementary` | 6-12 | **no (Moon only)** | mask, animal | needs guardian consent |
-| `junior_high` | 13-15 | yes | mask, animal | needs guardian consent |
-| `high_school` | 16-17 | yes | face, mask, animal | needs guardian consent |
-| `adult` | 18+ | yes | face, mask, animal | allowed (own) |
+| Tier | Age | planets | avatar kinds | face needs | purchases |
+|---|---|---|---|---|---|
+| `elementary` | **8**-12 | **no (Moon only)** | mask, animal | (no face) | needs guardian consent |
+| `junior_high` | 13-15 | yes | mask, animal; face **on the Moon only** (mask / animal on the planets) | guardian-permission check mark | needs guardian consent |
+| `high_school` | 16-17 | yes | face, mask, animal | guardian-permission check mark | needs guardian consent |
+| `adult` | 18+ | yes | face, mask, animal | nothing | allowed (own) |
 
-`face` is further limited by server flags (`FACE_PHOTO_ENABLED` AND `LEGAL_GATE_L1_L12_PASSED`, both false today), so the tier table says what is allowed in principle and `permissions.avatarKinds` says what works now. Birth reasons (`details.field = "birth"`): `birth_future`, `birth_too_young` (under 6), `birth_too_old` (over 110).
+`face` is further limited by the check mark (under 18) and by server flags (`FACE_PHOTO_ENABLED` AND `LEGAL_GATE_L1_L12_PASSED`, both false today), so the tier table says what is allowed in principle and `permissions.avatarKinds` says what works now. Birth reasons (`details.field = "birth"`): `birth_future`, `birth_too_young` (under 8), `birth_too_old` (over 110).
 
 ### Errors of PUT
 
 | Status / code | details | When |
 |---|---|---|
 | 400 `BAD_REQUEST` | `{field, reason}` | `displayName` reasons above; `birth_required`; `birth_*`; `memberColor` / `robeStyle` / `avatar` with reason `invalid` (not in the list); `faceConsent` reason `consent_required` or `consent_not_allowed`; unknown keys reason `unknown_field` |
-| 403 `AGE_RESTRICTED` | `{field:'avatar', reason:'tier_not_allowed'}` | face avatar for a tier that may not (elementary, junior_high) |
+| 403 `AGE_RESTRICTED` | `{field:'avatar', reason:'tier_not_allowed'}` | face avatar for elementary |
+| 403 `AGE_RESTRICTED` | `{field:'faceConsent', reason:'guardian_permission_required'}` | face under 18 without `guardianPermissionChecked: true` |
+| 400 `BAD_REQUEST` | `{field:'planetAvatar', reason:'required' \| 'not_allowed'}` | junior-high face without a planet mask; or `planetAvatar` anywhere else |
 | 403 `FEATURE_DISABLED` | `{field:'avatar', reason:'face_disabled'}` or none | `PROFILE_WRITE_ENABLED` off; or face avatar while the face flags are off |
 | 409 `STATE_CONFLICT` | `{field:'birth', reason:'birth_locked'}` | `birth` differs from the stored one |
 | 401 | | no / bad token (as everywhere) |
@@ -105,8 +118,8 @@ The day is unknown, so the person counts as born on the **last day** of the mont
   "robeStyles": ["whitish","full"],
   "displayName": { "min": 1, "max": 12 },
   "avatarCatalog": { "mask": ["fasnacht","greek","..."], "animal": ["cat","dog","..."] },
-  "ageTiers": [ { "tier": "elementary", "minAge": 6, "maxAge": 12, "planets": false, "avatarKinds": ["mask","animal"], "purchases": "needs_guardian_consent" } ],
-  "birth": { "minAge": 6, "maxAge": 110 },
+  "ageTiers": [ { "tier": "elementary", "minAge": 8, "maxAge": 12, "planets": false, "avatarKinds": ["mask","animal"], "faceNeedsGuardianPermission": false, "faceMoonOnly": false, "purchases": "needs_guardian_consent" } ],
+  "birth": { "minAge": 8, "maxAge": 110 },
   "facePhoto": false
 }
 ```
@@ -114,7 +127,7 @@ The day is unknown, so the person counts as born on the **last day** of the mont
 ## GET /v1/users/:id/profile  ->  200 (what a friend sees)
 
 ```json
-{ "id": "…", "displayName": "たろう", "memberColor": "mint", "robeStyle": "whitish", "avatar": { "kind": "animal", "id": "fox" } }
+{ "id": "…", "displayName": "たろう", "memberColor": "mint", "robeStyle": "whitish", "avatar": { "kind": "animal", "id": "fox" }, "planetAvatar": { "kind": "animal", "id": "fox" } }
 ```
 
 Nothing else is ever returned about another person here: no birth, no tier, no consent, no guardian flag. Self and mutual friends always see it; a stranger only while the owner's (effective) ダチのみ is off, else `403 FRIENDS_ONLY`; a blocked pair, a missing or deleted user is `404`.

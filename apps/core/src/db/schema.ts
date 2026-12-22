@@ -29,6 +29,9 @@ export const users = pgTable('users', {
   robeStyle: text('robe_style'),
   avatarKind: text('avatar_kind'),
   avatarId: text('avatar_id'),
+  /** junior-high face: the mask / animal worn on the planets (migration 0005) */
+  planetAvatarKind: text('planet_avatar_kind'),
+  planetAvatarId: text('planet_avatar_id'),
   /** set only by a future guardian flow, never by the member's own PUT */
   guardianConsentAt: ts('guardian_consent_at'),
   profileCompletedAt: ts('profile_completed_at'),
@@ -178,6 +181,8 @@ export const faceConsents = pgTable(
     consentVersion: text('consent_version').notNull(),
     acceptedAt: ts('accepted_at').notNull(),
     guardianConsent: boolean('guardian_consent').notNull().default(false),
+    /** the self-declared guardian-permission check mark (legal L4); NOT the server-set guardian consent above */
+    guardianPermission: boolean('guardian_permission').notNull().default(false),
     test: boolean('test').notNull(),
     createdAt: ts('created_at').notNull().defaultNow(),
   },
