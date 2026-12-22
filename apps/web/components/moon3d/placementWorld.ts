@@ -32,7 +32,7 @@ export type PlaceWorld = {
   group: THREE.Group;
   frame: (t: number, dt: number, hero: { x: number; z: number }) => void;
   tap: (sx: number, sy: number) => boolean;
-  stats: () => { drawn: number; kinds: number; tris: number; solids: number; ringsOn: boolean };
+  stats: () => { drawn: number; kinds: number; tris: number; solids: number; ringsOn: boolean; /** the walk colliders in avatar heights (tests) */ colliders: { x: number; z: number; r: number }[] };
   /** small transparent PNG data URLs of every catalog item (rendered once through the world's renderer, cached) */
   previews: () => Promise<Record<string, string>>;
   dispose: () => void;
@@ -228,7 +228,7 @@ export function createPlacementWorld(o: PlaceWorldOpts): PlaceWorld {
 
   return {
     group, frame, tap, previews,
-    stats: () => ({ drawn: slots.length, kinds: [...kinds.values()].filter((k) => k.mesh.count > 0).length, tris: slots.reduce((s, sl) => s + sl.k.tris, 0), solids: mySolids.size, ringsOn }),
+    stats: () => ({ drawn: slots.length, kinds: [...kinds.values()].filter((k) => k.mesh.count > 0).length, tris: slots.reduce((s, sl) => s + sl.k.tris, 0), solids: mySolids.size, ringsOn, colliders: [...mySolids.values()].map((c) => ({ x: c.x / o.hero, z: c.z / o.hero, r: c.r / o.hero })) }),
     dispose() {
       unsub();
       for (const c of mySolids.values()) { const i = o.solids.indexOf(c); if (i >= 0) o.solids.splice(i, 1); }

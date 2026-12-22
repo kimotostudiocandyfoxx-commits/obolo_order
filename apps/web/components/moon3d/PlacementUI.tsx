@@ -60,7 +60,7 @@ export function PlacementUI({ controller, catalog, previews, spotY, compact }: {
                 <button key={c.id} data-place-card={c.id} aria-pressed={on} onClick={() => controller.choose(c.id)}
                   style={{ flex: 'none', width: compact ? 84 : 94, scrollSnapAlign: 'center', padding: '4px 2px 5px', border: `2.5px solid ${on ? '#e0798f' : `${INK}33`}`, background: on ? '#fff0f3' : '#fffaf0', borderRadius: '16px 14px 17px 15px / 15px 17px 14px 16px', color: INK, fontFamily: FONT, cursor: 'pointer', display: 'grid', justifyItems: 'center', gap: 1, transform: on ? 'translateY(-2px)' : 'none', transition: 'transform 120ms ease', touchAction: 'manipulation' }}>
                   <span style={{ width: compact ? 62 : 74, height: compact ? 62 : 74, display: 'block' }}>{pics[c.id] ? <img src={pics[c.id]} alt="" width={compact ? 62 : 74} height={compact ? 62 : 74} draggable={false} style={{ display: 'block' }} /> : null}</span>
-                  <span style={{ fontSize: compact ? 10 : 11, lineHeight: 1.25, fontWeight: 700, letterSpacing: 0, textWrap: 'balance' as CSSProperties['textWrap'], wordBreak: 'keep-all' }}>{c.name}</span>
+                  <span style={{ fontSize: compact ? 10 : 11, lineHeight: 1.25, fontWeight: 700, letterSpacing: 0, textWrap: 'balance' as CSSProperties['textWrap'], overflowWrap: 'anywhere' }}>{c.name}</span>
                 </button>
               );
             })}
