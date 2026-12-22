@@ -73,3 +73,22 @@ export function seatZoneAt(p: P2, seats: SeatPose[]): SeatPose | null {
   }
   return best;
 }
+
+/**
+ * THE SIT APPROACH'S SPEED (owner 12/22: the hero was dragged to the sofa with its legs still): the same gait speeds as steering and the friend run (steer.ts walkSpeedJ / runSpeedJ, so the
+ * feet do not slip: the step cadence is derived from the ground speed), a far seat is RUN to and a near one walked to, the speed ramps up and down (acceleration `up`, and no faster than
+ * `slowK` x the remaining distance on the last stretch so it arrives at a walk and stops on the spot). Avatar heights per second.
+ */
+export const SIT_RUN_FAR = 5;
+export function sitSpeed(cur: number, o: { dt: number; remaining: number; last: boolean; walk: number; run: number; up?: number; down?: number; slowK?: number }): number {
+  let target = o.remaining > SIT_RUN_FAR ? o.run : o.walk;
+  if (o.last) target = Math.min(target, Math.max(0.3 * o.walk, o.remaining * (o.slowK ?? 3)));
+  const up = (o.up ?? 8) * o.dt, down = (o.down ?? 14) * o.dt;
+  return cur + Math.max(-down, Math.min(up, target - cur));
+}
+/** the length of the way left: from `pos` along the waypoints */
+export function pathLeft(pos: P2, wp: P2[]): number {
+  let l = 0, a = pos;
+  for (const b of wp) { l += Math.hypot(b.x - a.x, b.z - a.z); a = b; }
+  return l;
+}

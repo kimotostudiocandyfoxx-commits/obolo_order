@@ -50,3 +50,29 @@ describe('walking', () => {
     for (const s of seatPoses()) { const d = Math.hypot(s.approach.x - CENTRE.x, s.approach.z - CENTRE.z); expect(d).toBeGreaterThan(TABLE.r + 0.3); expect(d).toBeLessThan(SOFA.rIn); }
   });
 });
+
+import { SIT_RUN_FAR, pathLeft, sitSpeed } from './walk';
+describe('the sit approach drives the walk gait (no dragging)', () => {
+  const walk = 1.5, run = 3.2;
+  const sim = (remaining0: number) => {
+    let v = 0, left = remaining0, t = 0; const vs: number[] = [];
+    while (left > 1e-3 && t < 30) { v = sitSpeed(v, { dt: 1 / 60, remaining: left, last: true, walk, run }); left -= Math.max(v, 0.05) / 60; t += 1 / 60; vs.push(v); }
+    return { vs, t, left };
+  };
+  it('a near seat is walked to, a far one is run to', () => {
+    expect(Math.max(...sim(3).vs)).toBeLessThanOrEqual(walk + 1e-9);
+    expect(Math.max(...sim(SIT_RUN_FAR + 6).vs)).toBeGreaterThan(walk * 1.5);
+    expect(Math.max(...sim(SIT_RUN_FAR + 6).vs)).toBeLessThanOrEqual(run + 1e-9);
+  });
+  it('ramps up from a standstill (not an instant jump) and arrives slowly on the spot', () => {
+    const { vs, left } = sim(8);
+    expect(vs[0]).toBeLessThan(walk * 0.5);
+    expect(left).toBeLessThanOrEqual(1e-3);
+    expect(vs[vs.length - 1]).toBeLessThan(walk * 0.6);
+    for (let i = 1; i < vs.length; i++) expect(vs[i - 1] - vs[i]).toBeLessThan(14 / 60 + 1e-9);
+  });
+  it('keeps the speed it had when the hero was already running', () => {
+    expect(sitSpeed(run, { dt: 1 / 60, remaining: 9, last: false, walk, run })).toBeCloseTo(run, 6);
+  });
+  it('pathLeft sums the legs', () => { expect(pathLeft({ x: 0, z: 0 }, [{ x: 3, z: 0 }, { x: 3, z: 4 }])).toBeCloseTo(7, 9); });
+});

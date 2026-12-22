@@ -21,6 +21,7 @@ export async function matte(input, o = {}) {
   const mode = o.mode && o.mode !== 'auto' ? o.mode : transparentFrac > 0.05 ? 'alpha' : 'key';
   const report = { in: IN, width: W, height: H, mode, inputTransparentFrac: +transparentFrac.toFixed(3) };
   const A = new Float32Array(N), F = new Float32Array(N * 3);
+  let despill = null;
   if (mode === 'key') {
     // key colour: given, or the median of the border pixels
     let K;
@@ -30,6 +31,7 @@ export async function matte(input, o = {}) {
     const hi = [0, 1, 2].filter((c) => K[c] > 0.5), lo = [0, 1, 2].filter((c) => K[c] <= 0.5);
     const den = Math.min(...hi.map((c) => K[c])) - (lo.length ? Math.max(...lo.map((c) => K[c])) : 0);
     // colour-difference key: s = how much the pixel is "key coloured" (the key's high channels over its low channels), 1 = pure key
+    despill = (B, i) => { if (!lo.length) return; const sp = Math.max(0, Math.min(...hi.map((c) => B[i * 3 + c])) - Math.max(...lo.map((c) => B[i * 3 + c]))); if (sp > 0) for (const c of hi) B[i * 3 + c] -= sp; };
     const LO = 0.04, HI = 0.80;
     for (let i = 0; i < N; i++) {
       const r = [px[i * 4], px[i * 4 + 1], px[i * 4 + 2]];
@@ -38,8 +40,8 @@ export async function matte(input, o = {}) {
       const a = 1 - m;
       A[i] = a;
       for (let c = 0; c < 3; c++) F[i * 3 + c] = a > 0.004 ? Math.min(1, Math.max(0, (r[c] - m * K[c]) / a)) : r[c];
-      // residual spill on fully covered pixels: the key's high channels may not exceed the planet's other channels by more than the neighbours allow
-      if (a > 0.98 && lo.length) { const cap = Math.max(...lo.map((c) => F[i * 3 + c])); for (const c of hi) if (hi.length === 1) F[i * 3 + c] = Math.min(F[i * 3 + c], Math.max(cap, F[i * 3 + c] * 0)+ (Math.max(...[0,1,2].filter((q)=>q!==c).map((q)=>F[i*3+q])))); }
+      // despill: whatever the key's high channels have over its low channels is key contamination (green key: g over max(r,b); magenta: min(r,b) over g), take it out of the high channels
+      if (lo.length && a > 0.004) { const sp = Math.max(0, Math.min(...hi.map((c) => F[i * 3 + c])) - Math.max(...lo.map((c) => F[i * 3 + c]))); if (sp > 0) for (const c of hi) F[i * 3 + c] -= sp; }
     }
   } else {
     for (let i = 0; i < N; i++) { A[i] = px[i * 4 + 3]; for (let c = 0; c < 3; c++) F[i * 3 + c] = px[i * 4 + c]; }
@@ -65,14 +67,15 @@ export async function matte(input, o = {}) {
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
     const p = y * W + x; if (A[p] >= 0.97 || A[p] <= 0.003) continue;
     let sr = 0, sg = 0, sb = 0, sw = 0;
-    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const yy = y + dy, xx = x + dx; if (yy < 0 || xx < 0 || yy >= H || xx >= W) continue; const q = yy * W + xx; if (A[q] >= 0.97) { const w = 1 / (1 + dx * dx + dy * dy); sr += F[q * 3] * w; sg += F[q * 3 + 1] * w; sb += F[q * 3 + 2] * w; sw += w; } }
-    if (sw > 0) { const t = mode === 'alpha' ? 0.85 : 0.35; FIX[p * 3] = F[p * 3] * (1 - t) + sr / sw * t; FIX[p * 3 + 1] = F[p * 3 + 1] * (1 - t) + sg / sw * t; FIX[p * 3 + 2] = F[p * 3 + 2] * (1 - t) + sb / sw * t; }
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const yy = y + dy, xx = x + dx; if (yy < 0 || xx < 0 || yy >= H || xx >= W) continue; const q = yy * W + xx; if (A[q] >= 0.9) { const w = 1 / (1 + dx * dx + dy * dy); sr += F[q * 3] * w; sg += F[q * 3 + 1] * w; sb += F[q * 3 + 2] * w; sw += w; } }
+    if (sw > 0) { const t = 0.85; FIX[p * 3] = F[p * 3] * (1 - t) + sr / sw * t; FIX[p * 3 + 1] = F[p * 3 + 1] * (1 - t) + sg / sw * t; FIX[p * 3 + 2] = F[p * 3 + 2] * (1 - t) + sb / sw * t; }
   }
+  if (despill) for (let i = 0; i < N; i++) if (A[i] > 0.004) despill(FIX, i);   // second pass: the neighbour average can re-introduce a little spill
   // soft edge: a 0.6 px gaussian on alpha only, so no staircase (applied to the edge band)
   const A2 = new Float32Array(A), k = [0.25, 0.5, 0.25];
   const tmp = new Float32Array(N);
   for (let y = 0; y < H; y++) for (let x = 1; x < W - 1; x++) { const p = y * W + x; tmp[p] = A[p - 1] * k[0] + A[p] * k[1] + A[p + 1] * k[2]; }
-  for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++) { const p = y * W + x; const v = tmp[p - W] * k[0] + tmp[p] * k[1] + tmp[p + W] * k[2]; A2[p] = A[p] > 0.995 && v > 0.95 ? A[p] : (A[p] < 0.003 && v < 0.02 ? 0 : Math.min(1, Math.max(0, A[p] * 0.4 + v * 0.6))); }
+  for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++) { const p = y * W + x; const v = tmp[p - W] * k[0] + tmp[p] * k[1] + tmp[p + W] * k[2]; A2[p] = A[p] > 0.995 && v > 0.95 ? A[p] : (A[p] < 0.003 ? 0 : Math.min(1, Math.max(0, A[p] * 0.4 + v * 0.6))); }
   // bbox, clipping report
   let x0 = W, y0 = H, x1 = -1, y1 = -1; const edge = { left: 0, right: 0, top: 0, bottom: 0 };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = A2[y * W + x]; if (a > 0.04) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (a > 0.5) { if (x === 0) edge.left++; if (x === W - 1) edge.right++; if (y === 0) edge.top++; if (y === H - 1) edge.bottom++; } }
