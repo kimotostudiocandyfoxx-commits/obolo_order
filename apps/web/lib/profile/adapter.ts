@@ -1,0 +1,102 @@
+import type { MemberColorId } from '@/lib/planet/memberColor';
+import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
+import { isMemberColorId } from '@/lib/planet/memberColor';
+import { isRobeStyle } from '@/lib/memberColor/robeRecolour';
+import { checkName, type NameProblem, type ProfileInput } from './flow';
+import { ANIMAL_IDS } from './animals';
+import { rulesOf, tierFromBirth, type AgeTier } from './tier';
+
+/**
+ * The profile adapter: the ONE file the screens talk to. It speaks the shapes of design/spec/moon-core/PROFILE-CONTRACT.md
+ * (GET /v1/me/profile -> ProfileDto, PUT /v1/me/profile with ProfileInput), backed today by a localStorage MOCK that applies the contract's rules
+ * (same name / birth / tier tables as packages/core-types, mirrored in tier.ts and flow.ts). Swapping to the core = a new adapter with the same two calls.
+ * Like the server, it never returns the birth year / month, and "face" is refused (FEATURE_DISABLED) unless the mock is told the face flags are on.
+ */
+export type Avatar = { kind: 'mask' | 'animal'; id: string } | { kind: 'face'; id: null };
+export type Permissions = { planets: boolean; avatarKinds: ('face' | 'mask' | 'animal')[]; facePhoto: boolean; purchases: 'blocked' | 'needs_guardian_consent' | 'allowed' };
+export type Profile = {
+  complete: boolean;
+  writable: boolean;
+  displayName: string;
+  memberColor: MemberColorId | null;
+  robeStyle: RobeStyle | null;
+  avatar: Avatar | null;
+  birthSet: boolean;
+  ageTier: AgeTier | null;
+  guardianConsent: boolean;
+  faceConsent: { version: string; acceptedAt: string; guardianConsent: boolean } | null;
+  permissions: Permissions;
+};
+export type ErrorCode = 'BAD_REQUEST' | 'AGE_RESTRICTED' | 'FEATURE_DISABLED' | 'STATE_CONFLICT' | 'NETWORK';
+/** field + stable reason, as `details` of the server's error (the screen words them itself) */
+export type ProfileError = { code: ErrorCode; field?: string; reason?: string };
+export type Res<T> = { ok: true; value: T } | { ok: false; error: ProfileError };
+
+export interface ProfileAdapter {
+  /** GET /v1/me/profile */
+  get(): Promise<Res<Profile>>;
+  /** PUT /v1/me/profile (idempotent: send the whole profile) */
+  put(body: ProfileInput): Promise<Res<Profile>>;
+}
+
+export type KV = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+const KEY = 'obolo.profile.mock.v2';
+type Stored = { displayName: string; birth: { year: number; month: number }; memberColor: MemberColorId; robeStyle: RobeStyle; avatar: Avatar; faceConsent: Profile['faceConsent'] };
+
+export function createMockAdapter(opts: { storage?: KV | null; now?: () => Date; delayMs?: number; failNext?: () => boolean; facePhoto?: boolean; writable?: boolean } = {}): ProfileAdapter {
+  const mem = new Map<string, string>();
+  const fallback: KV = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v), removeItem: (k) => void mem.delete(k) };
+  const store = (): KV => { if (opts.storage) return opts.storage; try { if (typeof localStorage !== 'undefined') return localStorage; } catch { /* private mode */ } return fallback; };
+  const now = () => (opts.now ?? (() => new Date()))();
+  const wait = () => (opts.delayMs ? new Promise<void>((r) => setTimeout(r, opts.delayMs)) : Promise.resolve());
+  const read = (): Stored | null => { try { const s = store().getItem(KEY); return s ? (JSON.parse(s) as Stored) : null; } catch { return null; } };
+  const write = (p: Stored) => { try { store().setItem(KEY, JSON.stringify(p)); } catch { /* full */ } };
+  const writable = opts.writable !== false;
+  const face = !!opts.facePhoto;
+
+  const view = (s: Stored | null): Profile => {
+    const tier = s ? tierOf(s.birth, now()) : null;
+    const r = tier ? rulesOf(tier) : null;
+    const faceOk = !!r && r.facePhoto && face;
+    return {
+      complete: !!s, writable, displayName: s?.displayName ?? '', memberColor: s?.memberColor ?? null, robeStyle: s?.robeStyle ?? null, avatar: s?.avatar ?? null,
+      birthSet: !!s, ageTier: tier, guardianConsent: false, faceConsent: s?.faceConsent ?? null,
+      permissions: !r ? { planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, purchases: 'blocked' }
+        : { planets: r.planets, avatarKinds: faceOk ? ['face', 'mask', 'animal'] : ['mask', 'animal'], facePhoto: faceOk, purchases: r.purchaseNeedsGuardian ? 'needs_guardian_consent' : 'allowed' },
+    };
+  };
+  const tierOf = (b: { year: number; month: number }, n: Date): AgeTier | null => { const c = tierFromBirth(b.year, b.month, n); return c.ok ? c.tier : null; };
+  const bad = (field: string, reason: string): Res<Profile> => ({ ok: false, error: { code: 'BAD_REQUEST', field, reason } });
+
+  return {
+    async get() { await wait(); if (opts.failNext?.()) return { ok: false, error: { code: 'NETWORK' } }; return { ok: true, value: view(read()) }; },
+    async put(i) {
+      await wait();
+      if (opts.failNext?.()) return { ok: false, error: { code: 'NETWORK' } };
+      if (!writable) return { ok: false, error: { code: 'FEATURE_DISABLED' } };
+      const n = checkName(i.displayName); if (!n.ok) return bad('displayName', n.reason satisfies NameProblem);
+      const old = read();
+      const bc = tierFromBirth(i.birth?.year, i.birth?.month, now());
+      if (!bc.ok) return bad('birth', bc.reason === 'missing' ? 'birth_required' : bc.reason === 'month' ? 'invalid' : bc.reason);
+      if (old && (old.birth.year !== i.birth.year || old.birth.month !== i.birth.month)) return { ok: false, error: { code: 'STATE_CONFLICT', field: 'birth', reason: 'birth_locked' } };
+      if (!isMemberColorId(i.memberColor)) return bad('memberColor', 'invalid');
+      if (!isRobeStyle(i.robeStyle)) return bad('robeStyle', 'invalid');
+      let avatar: Avatar; let consent: Profile['faceConsent'] = null;
+      if (i.avatar.kind === 'animal') { if (!(ANIMAL_IDS as readonly string[]).includes(i.avatar.id)) return bad('avatar', 'invalid'); avatar = { kind: 'animal', id: i.avatar.id }; if (i.faceConsent) return bad('faceConsent', 'consent_not_allowed'); }
+      else if (i.avatar.kind === 'face') {
+        if (!rulesOf(bc.tier).facePhoto) return { ok: false, error: { code: 'AGE_RESTRICTED', field: 'avatar', reason: 'tier_not_allowed' } };
+        if (!face) return { ok: false, error: { code: 'FEATURE_DISABLED', field: 'avatar', reason: 'face_disabled' } };
+        if (!i.faceConsent) return bad('faceConsent', 'consent_required');
+        avatar = { kind: 'face', id: null }; consent = { version: i.faceConsent.version, acceptedAt: now().toISOString(), guardianConsent: false };
+      } else return bad('avatar', 'invalid'); // masks arrive with the final menu
+      write({ displayName: n.name, birth: { year: i.birth.year, month: i.birth.month }, memberColor: i.memberColor, robeStyle: i.robeStyle, avatar, faceConsent: consent });
+      return { ok: true, value: view(read()) };
+    },
+  };
+}
+export const clearMockProfile = (storage?: KV) => { try { (storage ?? localStorage).removeItem(KEY); } catch { /* */ } };
+
+let current: ProfileAdapter | null = null;
+/** the adapter the app uses; swap this one line for the core-backed adapter later */
+export const profileAdapter = (): ProfileAdapter => (current ??= createMockAdapter());
+export const setProfileAdapter = (a: ProfileAdapter | null) => { current = a; };
