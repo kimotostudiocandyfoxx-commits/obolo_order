@@ -15,8 +15,29 @@ export const rocketOn = (q: string | null) => q !== '0';
  * of the ring, so its right half shows at the screen's left edge, below the sofa's bed (the sofa itself stays clear), a little smaller (1.6).
  */
 export type RocketPlace = { x: number; z: number; h: number };
-export const ROCKET_WIDE: RocketPlace = { x: -3.3, z: 2.3, h: 1.9 };
-export const ROCKET_PORTRAIT: RocketPlace = { x: -0.45, z: 3.1, h: 1.6 };
+/** the three size variants (owner 12/22: bigger and further left; ?rocketsize=1|2|3, default DEFAULT_SIZE until the owner picks): 1 = 1.35x the first version, 2 = 1.9x, 3 = 2.6x (towering, cropped at the phone's edge) */
+export type RocketSize = 1 | 2 | 3;
+export const DEFAULT_SIZE: RocketSize = 1;
+export const rocketSizeFrom = (q: string | null): RocketSize => (q === '1' ? 1 : q === '3' ? 3 : q === '2' ? 2 : DEFAULT_SIZE);
+export const ROCKET_PORTRAIT_SIZES: Record<RocketSize, RocketPlace> = {
+  1: { x: -0.4, z: 3.7, h: 2.16 },
+  2: { x: -0.7, z: 4.0, h: 3.04 },
+  3: { x: -1.4, z: 3.6, h: 4.16 },
+};
+/** a tablet held upright (aspect 0.62 to 0.8) sees more of the left than a phone but less than a landscape screen */
+export const ROCKET_TABLET_SIZES: Record<RocketSize, RocketPlace> = {
+  1: { x: -1.1, z: 3.3, h: 2.2 },
+  2: { x: -1.4, z: 3.6, h: 2.7 },
+  3: { x: -1.7, z: 3.6, h: 3.3 },
+};
+export const ROCKET_WIDE_SIZES: Record<RocketSize, RocketPlace> = {
+  1: { x: -3.7, z: 2.6, h: 2.4 },
+  2: { x: -3.9, z: 3.0, h: 2.9 },
+  3: { x: -4.0, z: 3.2, h: 3.5 },
+};
+export type ScreenClass = 'phone' | 'tablet' | 'wide';
+export const screenClass = (w: number, h: number): ScreenClass => (w < h * 0.62 ? 'phone' : w < h * 0.8 ? 'tablet' : 'wide');
+export const ROCKET_WIDE = ROCKET_WIDE_SIZES[DEFAULT_SIZE], ROCKET_PORTRAIT = ROCKET_PORTRAIT_SIZES[DEFAULT_SIZE];
 export const ROCKET = {
   /** the pad + clouds footprint radius, in model units (the model is 1.0 tall) */
   footR: 0.44,
@@ -31,7 +52,7 @@ export function rocketOverrideFrom(q: string | null): RocketPlace | null {
   if (n.length >= 2 && n.slice(0, 2).every(Number.isFinite)) return { x: n[0], z: n[1], h: Number.isFinite(n[2]) && n[2] > 0 ? n[2] : ROCKET_WIDE.h };
   return null;
 }
-export const rocketPlaceFor = (portrait: boolean, override: RocketPlace | null = null): RocketPlace => override ?? (portrait ? ROCKET_PORTRAIT : ROCKET_WIDE);
+export const rocketPlaceFor = (cls: ScreenClass | boolean, override: RocketPlace | null = null, size: RocketSize = DEFAULT_SIZE): RocketPlace => override ?? ({ phone: ROCKET_PORTRAIT_SIZES, tablet: ROCKET_TABLET_SIZES, wide: ROCKET_WIDE_SIZES }[cls === true ? 'phone' : cls === false ? 'wide' : cls])[size];
 /** the walk collider radius round the rocket's centre (avatar heights): the pad's footprint plus the walker's own radius */
 export const rocketColliderR = (p: RocketPlace, walkerR: number) => p.h * ROCKET.footR * 0.92 + walkerR;
 /** the collider in Jupiter units, the shape walk.ts / the chat camera read (lib/meadow/world.ts Solid) */
@@ -55,4 +76,27 @@ export function avoidRocket(ax: number, az: number, rad: number, hero: number, p
 export function rocketIdle(t: number, reduced = false): { rx: number; rz: number; dy: number } {
   if (reduced) return { rx: 0, rz: 0, dy: 0 };
   return { rx: 0.009 * Math.sin(t * 0.9), rz: 0.011 * Math.sin(t * 0.63 + 1.3), dy: 0.0015 * (1 + Math.sin(t * 1.1 + 0.4)) };
+}
+
+/**
+ * A walking path (the sit walk, which ignores the solids) bent round the rocket's collider: any leg that passes within `c.r` of the centre gets a waypoint on the circle's side the leg grazes.
+ * Pure, tested. `from` is where the walk starts.
+ */
+export function detourPath(from: { x: number; z: number }, path: { x: number; z: number }[], c: { x: number; z: number; r: number }): { x: number; z: number }[] {
+  const out: { x: number; z: number }[] = [];
+  let a = from;
+  for (const b of path) {
+    for (let guard = 0; guard < 3; guard++) {
+      const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz;
+      const t = L2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.z - a.z) * dz) / L2));
+      const qx = a.x + dx * t, qz = a.z + dz * t, d = Math.hypot(qx - c.x, qz - c.z);
+      if (d >= c.r * 0.999) break;
+      let nx = qx - c.x, nz = qz - c.z; const nl = Math.hypot(nx, nz);
+      if (nl < 1e-6) { nx = -dz; nz = dx; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; } else { nx /= nl; nz /= nl; }
+      const w = { x: c.x + nx * (c.r * 1.12 + 0.1), z: c.z + nz * (c.r * 1.12 + 0.1) };
+      out.push(w); a = w;
+    }
+    out.push(b); a = b;
+  }
+  return out;
 }

@@ -44,7 +44,7 @@ import { createGround, type Ground } from './ground';
 import { createSummonPad, type PadEvent, type SummonPad } from './SummonPad';
 import type { ShellData } from './shellGlb';
 import { buildRocket, type RocketBuild, type RocketData } from './rocketModel';
-import { avoidRocket, rocketPlaceFor, rocketSolid, ROCKET, type RocketPlace } from '@/lib/moon3d/rocket';
+import { avoidRocket, detourPath, rocketColliderR, rocketPlaceFor, rocketSolid, screenClass, ROCKET, type RocketPlace, type RocketSize } from '@/lib/moon3d/rocket';
 import { PAD, PICK_CAM, padFocus, padCamOffset, padHeroSlot, padPickDist, RIM_DWELL, RIM_STOP_SPEED, nearPadRim, outsidePad, padColliderR, padExitSpot, padFriendSpot, padGap, dwellIdle, dwellStep, PORTRAIT_PAN, START_X, avoidPad, isPortraitView, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
 import { SKY_BOT } from '@/lib/bluena/skyLook';
 import { createBluenaFollower } from './bluenaModel';
@@ -107,7 +107,7 @@ export type WorldOpts = {
   onProject: (list: Proj[]) => void;
   /** the summon pad (lib/moon3d/summon.ts): null / omitted = no pad (?summon=0) */
   /** the decorative Moon rocket at the left of the sofa (?rocket=0 / a failed load = null): a solid, idles, not interactive */
-  rocket?: { data: RocketData; /** ?rocketat= override */ override: RocketPlace | null; reduced: boolean } | null;
+  rocket?: { data: RocketData; /** ?rocketat= override */ override: RocketPlace | null; size: RocketSize; reduced: boolean } | null;
   summon?: { variant: PadVariant; picker: PickerMode; reduced: boolean; onEvent: (e: PadEvent) => void; shell?: ShellData | null } | null;
 };
 
@@ -199,8 +199,8 @@ export function createMoonWorld(o: WorldOpts) {
 
   // ---- the Moon rocket (components/moon3d/rocketModel.ts): 2 draws, a solid, a tiny idle; no tap handling ----
   // its place depends on the screen (a portrait phone sees only the near-left corner of the ring: lib/moon3d/rocket.ts); `rocketAt` is the current one and the solid below follows it
-  const rocketPortrait = () => typeof window !== 'undefined' && isPortraitView(window.innerWidth, window.innerHeight);
-  const rocketAt: RocketPlace = o.rocket ? { ...rocketPlaceFor(rocketPortrait(), o.rocket.override) } : { x: 0, z: 0, h: 1 };
+  const rocketClass = () => (typeof window !== 'undefined' ? screenClass(window.innerWidth, window.innerHeight) : 'wide');
+  const rocketAt: RocketPlace = o.rocket ? { ...rocketPlaceFor(rocketClass(), o.rocket.override, o.rocket.size) } : { x: 0, z: 0, h: 1 };
   const rocket: RocketBuild | null = o.rocket ? buildRocket(o.rocket.data, rocketAt, (m, k) => bend(m, k), o.rocket.reduced) : null;
   if (rocket) scene.add(rocket.group);
 
@@ -521,6 +521,7 @@ export function createMoonWorld(o: WorldOpts) {
     st.dash = null; st.preview = null; st.vx = st.vz = 0;
     dispatch({ type: 'sit', slot: s.slot });
     path = planPath({ x: P.x, z: P.z }, s.approach);
+    if (rocket) path = detourPath({ x: P.x, z: P.z }, path, { x: rocketAt.x, z: rocketAt.z, r: rocketColliderR(rocketAt, SC.HERO_R * U) + 0.05 });
     sitStage = 'walk';
     picsOk = false;
     void loadPics().then(() => { picsOk = true; });
@@ -587,7 +588,7 @@ export function createMoonWorld(o: WorldOpts) {
     renderer.setSize(W, H, false);
     cam.aspect = W / H;
     cam.updateProjectionMatrix();
-    if (rocket && o.rocket) { const np = rocketPlaceFor(isPortraitView(W, H), o.rocket.override); if (np.x !== rocketAt.x || np.z !== rocketAt.z || np.h !== rocketAt.h) { Object.assign(rocketAt, np); rocket.place(rocketAt); Object.assign(rocketSol!, rocketSolid(rocketAt, SC.HERO_R * U)); } }
+    if (rocket && o.rocket) { const np = rocketPlaceFor(screenClass(W, H), o.rocket.override, o.rocket.size); if (np.x !== rocketAt.x || np.z !== rocketAt.z || np.h !== rocketAt.h) { Object.assign(rocketAt, np); rocket.place(rocketAt); Object.assign(rocketSol!, rocketSolid(rocketAt, SC.HERO_R * U)); } }
     browser?.setView(W, H); dome.setView(W, H, renderer.getPixelRatio());
   }
   const ro = new ResizeObserver(resize);
