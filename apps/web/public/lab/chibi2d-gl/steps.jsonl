@@ -16,3 +16,7 @@
 {"at":"2026-12-22T12:26:40.580Z","id":"e03","step":"gl-Cnb","model":"google:nano-banana@2-lite","ok":true,"usd":0.0346,"genUsd":0.034,"genS":6,"totalS":15.7,"why":"gate ok"}
 {"at":"2026-12-22T12:26:56.088Z","id":"e05","step":"gl-Cnb","model":"google:nano-banana@2-lite","ok":true,"usd":0.0346,"genUsd":0.034,"genS":5.9,"totalS":15.3,"why":"gate ok"}
 {"at":"2026-12-22T12:27:05.863Z","id":"e10","step":"gl-Cnb","model":"google:nano-banana@2-lite","ok":true,"usd":0.0346,"genUsd":0.034,"genS":5.9,"totalS":9.5,"why":"gate ok"}
+{"at":"2026-12-22T12:28:33.585Z","id":"e01","step":"gl-Csd","model":"bytedance:seedream@5.0-flash","ok":true,"usd":0.0199,"genUsd":0.0193,"genS":15.7,"totalS":24.5,"why":"gate ok"}
+{"at":"2026-12-22T12:29:18.706Z","id":"e03","step":"gl-Csd","model":"bytedance:seedream@5.0-flash","ok":true,"usd":0.0199,"genUsd":0.0193,"genS":35.2,"totalS":44.7,"why":"gate ok"}
+{"at":"2026-12-22T12:29:40.123Z","id":"e05","step":"gl-Csd","model":"bytedance:seedream@5.0-flash","ok":true,"usd":0.0199,"genUsd":0.0193,"genS":12,"totalS":21,"why":"gate ok"}
+{"at":"2026-12-22T12:30:07.646Z","id":"e10","step":"gl-Csd","model":"bytedance:seedream@5.0-flash","ok":true,"usd":0.0199,"genUsd":0.0193,"genS":17.4,"totalS":27.2,"why":"gate ok"}
