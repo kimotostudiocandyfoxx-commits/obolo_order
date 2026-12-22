@@ -11,7 +11,7 @@ import { denyAlt, micAdvice, type MicFault } from '@/lib/mic/core';
 import { ME, NAMES, OPENING, buildChatWorld, replyTo, type ChatWorld } from '@/lib/moonchat/world';
 import { DEFAULT_REVEAL, SPEED_DEFAULT, lineSeconds, type RevealStyle } from '@/lib/moonchat/revealStyle';
 import { needsFlip } from '@/lib/moonchat/facing';
-import { LONG_PRESS, canRetract, isLongPressMove, lastLiveText, restoreEntry, retractEntries, retractMessage, withoutMessage } from '@/lib/moonchat/retract';
+import { LONG_PRESS, RETRACT_COLLAPSE_MS, canRetract, nextNoteChange, notePhase, isLongPressMove, lastLiveText, restoreEntry, retractEntries, retractMessage, withoutMessage } from '@/lib/moonchat/retract';
 import { HIST, closedHist, dragScrollTop, inertiaStep, onHistDrag, onHistScroll, onHistWheel, type HistState } from '@/lib/moonchat/history';
 import { DUO_PAD, draftTail, pagePlan, pageWindow, plateSlices } from '@/lib/moonchat/pages';
 import { CALM_LINE_S, LINE_GAP_S, MESSAGE_GAP_S, charsPerLine, messageEnd, retimeToReveal, splitDisplayLines } from '@/lib/moonchat/reveal';
@@ -133,7 +133,7 @@ export type MoonChatViewProps = {
 
 type Chunk = { key: string; plan: RenderPlan; instant?: boolean };
 /** one message in the timeline: the friend's text comes as chunks at the voice pace; a picture has none */
-type Entry = { /** duo: ALL the lines of the message (the bubble is sized from them before the reveal) */ full?: Chunk[]; key: string; side: 'them' | 'me'; kind: 'text' | 'image' | 'cards'; cards?: CardItem[]; chunks: Chunk[]; src?: string; instant?: boolean; status?: 'sending' | 'sent' | 'failed'; text?: string; slot?: string; marks?: Mark[]; msgId?: string; undo?: boolean; /** unsent: only a place-holder remains (lib/moonchat/retract.ts) */ retracted?: boolean };
+type Entry = { /** duo: ALL the lines of the message (the bubble is sized from them before the reveal) */ full?: Chunk[]; key: string; side: 'them' | 'me'; kind: 'text' | 'image' | 'cards'; cards?: CardItem[]; chunks: Chunk[]; src?: string; instant?: boolean; status?: 'sending' | 'sent' | 'failed'; text?: string; slot?: string; marks?: Mark[]; msgId?: string; undo?: boolean; /** unsent: only a place-holder remains (lib/moonchat/retract.ts) */ retracted?: boolean; retractedAt?: number };
 type Notice = { text: string; alt?: string; keys: boolean; /** a fresh single attempt can be made from the note */ retry?: boolean };
 const LS = (k: string, v?: string): string | null => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
 export const DRAFT_MS = 2600;
@@ -868,6 +868,37 @@ export function MoonChatView(p: MoonChatViewProps) {
     contentH.current = h;
     if (!first && d > 2 && !calm && !prefersReduced()) c.animate([{ transform: `translateY(${d}px)` }, { transform: 'translateY(0)' }], { duration: 400, easing: 'cubic-bezier(.4,0,.2,1)' });
   }, [duo, nPlates, calm]);
+  // the note 「送信を取り消しました」 shows for 5 s, collapses for 0.3 s, then is gone (judged by timestamps; lib/moonchat/retract.ts); the plates around it slide together, nothing under the finger shifts
+  const [nowTs, setNowTs] = useState(() => Date.now());
+  useEffect(() => {
+    const at = nextNoteChange(entries, Date.now());
+    if (at == null) return;
+    const t = window.setTimeout(() => setNowTs(Date.now()), Math.max(0, at - Date.now()) + 5);
+    return () => clearTimeout(t);
+  }, [entries, nowTs]);
+  const fingerDown = useRef(false);
+  const collapsingN = entries.reduce((n, e) => n + (notePhase(e, nowTs) === 'collapsing' ? 1 : 0), 0);
+  const goneN = entries.reduce((n, e) => n + (notePhase(e, nowTs) === 'gone' ? 1 : 0), 0);
+  // keep what is on screen where it is while a note collapses / leaves (Safari has no scroll anchoring; the finger's own scrolling is never fought)
+  useLayoutEffect(() => {
+    const list = listEl.current;
+    if (!list || collapsingN === 0 || prefersReduced()) return;
+    const lr0 = list.getBoundingClientRect();
+    const anchor = [...list.querySelectorAll('[data-plate]:not([data-retracted])')].find((el) => el.getBoundingClientRect().bottom > lr0.top + 2) as HTMLElement | undefined;
+    if (!anchor) return;
+    const off = anchor.getBoundingClientRect().top - lr0.top;
+    const end = performance.now() + RETRACT_COLLAPSE_MS + 60;
+    let raf = 0;
+    const step = () => {
+      const lr = list.getBoundingClientRect();
+      const d = anchor.getBoundingClientRect().top - lr.top - off;
+      if (!fingerDown.current && Math.abs(d) > 0.5 && !pinnedRef.current) list.scrollTop += d;
+      if (performance.now() < end) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [collapsingN]);
+  useLayoutEffect(() => { const el = listEl.current; if (el && goneN > 0 && pinnedRef.current) el.scrollTop = newestScrollTop(el, order); }, [goneN]);
   // ---- UNSEND: long-press one of my own plates (or my newest bubble) -> a small menu -> a second tap confirms; the plate becomes a quiet place-holder (lib/moonchat/retract.ts)
   const [menu, setMenu] = useState<{ key: string; l: number; t: number; w: number; h: number; confirm: boolean } | null>(null);
   const [pressKey, setPressKey] = useState<string | null>(null);
@@ -978,7 +1009,7 @@ export function MoonChatView(p: MoonChatViewProps) {
 
       {/* the big bubble sits BEHIND the figure (so its tail seems to come from the head) */}
       {micDebug && <div data-micdebug style={{ position: 'absolute', left: 6, top: 6, zIndex: 40, fontSize: 10, fontFamily: 'ui-monospace, monospace', background: '#000a', color: '#9f9', padding: '2px 6px', borderRadius: 6 }}>mic: {p.mic ?? 'real'}{micBlocked ? ' (blocked)' : ''} · {talking ? 'listening' : 'idle'} · err: {micErr} · starts {speechStats.starts} takes {speechStats.takes} restarts {speechStats.restarts}</div>}
-      <style>{`[data-body] [data-typeline]{font-family:'M PLUS Rounded 1c','Zen Maru Gothic',system-ui,sans-serif!important;line-height:1.35!important;letter-spacing:.03em!important}[data-body][data-tight] [data-typeline]{line-height:1.25!important}[data-body] [data-mc-char]{font-weight:700!important;-webkit-text-stroke:.1em #1d1633!important}[data-ghost],[data-ghost] *{animation:none!important}@keyframes mc-plate-in{0%{opacity:0}100%{opacity:1}}@keyframes mc-bubble-in{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:none}}@keyframes mc-slideup{0%{opacity:0;transform:translateY(26px)}100%{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){[data-body]{animation:none!important}}`}</style>
+      <style>{`[data-body] [data-typeline]{font-family:'M PLUS Rounded 1c','Zen Maru Gothic',system-ui,sans-serif!important;line-height:1.35!important;letter-spacing:.03em!important}[data-body][data-tight] [data-typeline]{line-height:1.25!important}[data-body] [data-mc-char]{font-weight:700!important;-webkit-text-stroke:.1em #1d1633!important}[data-ghost],[data-ghost] *{animation:none!important}@keyframes mc-note-collapse{0%{opacity:1;max-height:64px}50%{opacity:0;max-height:64px}100%{opacity:0;max-height:0}}@keyframes mc-note-fade{0%{opacity:1}100%{opacity:0}}@keyframes mc-plate-in{0%{opacity:0}100%{opacity:1}}@keyframes mc-bubble-in{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:none}}@keyframes mc-slideup{0%{opacity:0;transform:translateY(26px)}100%{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){[data-body]{animation:none!important}}`}</style>
       {lastThem >= 0 && (() => {
         const e = shown[lastThem];
         const kk = pp ? pp.k : 1; // the plan's font (a constant of the screen size): it never changes while a line appears
@@ -1075,7 +1106,7 @@ export function MoonChatView(p: MoonChatViewProps) {
       {duo && <div aria-hidden data-hist-backdrop style={{ position: 'absolute', left: 0, top: 0, width: size.w, height: histH + 10, background: 'linear-gradient(rgba(7,9,28,.82), rgba(7,9,28,.7) 80%, rgba(7,9,28,0))', opacity: hist.open ? 1 : 0, transition: calm ? 'none' : 'opacity .24s ease', pointerEvents: 'none', zIndex: 2 }} />}
       {duo && !hist.open && <div data-history-zone onPointerDown={(e) => { zoneDown(e); bubbleLp?.onPointerDown(e); }} onPointerMove={(e) => { zoneMove(e); bubbleLp?.onPointerMove(e); }} onPointerUp={(e) => { zoneUp(e); bubbleLp?.onPointerUp(); }} onPointerCancel={() => { zoneDrag.current = null; bubbleLp?.onPointerCancel(); }} onContextMenu={bubbleLp?.onContextMenu} onWheel={zoneWheel} style={{ position: 'absolute', left: 0, top: 0, width: size.w, height: histH, zIndex: 2, touchAction: 'none' }} />}
       {/* ONE vertical chronological timeline in the upper part of the screen (the dark sky): oldest at the top, newest at the bottom (auto-scrolls; scroll up for the past); your lines right, the friend's left; no bubbles; the top edge fades */}
-      <div data-timeline data-history={duo ? (hist.open ? 'open' : 'closed') : undefined} data-order={order} ref={listEl} {...(duo && !hist.open ? { onPointerDown: zoneDown, onPointerMove: zoneMove, onPointerUp: zoneUp, onWheel: zoneWheel } : null)} onScroll={onList} onClick={() => { if (Date.now() - lpFired.current < 600) return; if (movedRef.current) { movedRef.current = false; return; } skipReveal(); }} style={{ position: 'absolute', left: duo ? 12 : T.left, top: duo ? dz.listTop : T.top, width: duo ? size.w - 24 : T.width, height: duo ? (hist.open ? histH : dz.listH) : Math.max(bubbleH ? 84 : 0, T.height - (bubbleH ? bubbleH + 8 : 0)), overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : `${edgeH}px 4px 6px`, display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: hidden || cut ? 0 : 1, transition: duo && hist.open ? 'height .24s cubic-bezier(.2,.9,.25,1), opacity 300ms' : 'opacity 300ms', zIndex: duo && hist.open ? 4 : 3, overscrollBehavior: 'contain', touchAction: duo && !hist.open ? 'none' : 'pan-y', WebkitOverflowScrolling: 'touch', userSelect: duo ? 'none' : undefined, WebkitUserSelect: duo ? 'none' : undefined }}>
+      <div data-timeline onPointerDownCapture={() => { fingerDown.current = true; }} onPointerUpCapture={() => { fingerDown.current = false; }} onPointerCancelCapture={() => { fingerDown.current = false; }} data-history={duo ? (hist.open ? 'open' : 'closed') : undefined} data-order={order} ref={listEl} {...(duo && !hist.open ? { onPointerDown: zoneDown, onPointerMove: zoneMove, onPointerUp: zoneUp, onWheel: zoneWheel } : null)} onScroll={onList} onClick={() => { if (Date.now() - lpFired.current < 600) return; if (movedRef.current) { movedRef.current = false; return; } skipReveal(); }} style={{ position: 'absolute', left: duo ? 12 : T.left, top: duo ? dz.listTop : T.top, width: duo ? size.w - 24 : T.width, height: duo ? (hist.open ? histH : dz.listH) : Math.max(bubbleH ? 84 : 0, T.height - (bubbleH ? bubbleH + 8 : 0)), overflowY: 'auto', overflowX: 'hidden', padding: order === 'top' ? '2px 4px 56px' : `${edgeH}px 4px 6px`, display: 'flex', flexDirection: 'column', maskImage: edge, WebkitMaskImage: edge, opacity: hidden || cut ? 0 : 1, transition: duo && hist.open ? 'height .24s cubic-bezier(.2,.9,.25,1), opacity 300ms' : 'opacity 300ms', zIndex: duo && hist.open ? 4 : 3, overscrollBehavior: 'contain', touchAction: duo && !hist.open ? 'none' : 'pan-y', WebkitOverflowScrolling: 'touch', userSelect: duo ? 'none' : undefined, WebkitUserSelect: duo ? 'none' : undefined }}>
         <div ref={contentEl} data-timeline-content style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, minHeight: '100%', justifyContent: order === 'bottom' ? 'flex-end' : 'flex-start' }}>
         {order === 'top' && !duo && talking && liveText && <TimelineRow live side="me" compact={compact} base={myBase}><TypeLine plan={renderPlan({ text: liveText, speaker: { id: ME } })} base={myBase} calm instant tone="me" /></TimelineRow>}
         {order === 'top' && !duo && talking && !liveText && <div data-live style={{ fontSize: 18, padding: '6px 0', textAlign: 'right', WebkitTextStroke: `0.3em ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</div>}
@@ -1084,8 +1115,10 @@ export function MoonChatView(p: MoonChatViewProps) {
           if (ix === lastThem && !duo) return []; // shown in the big bubble below
           // duo: every bubble that has left the screen is a plate of its own (a long message = one plate per bubble); the newest message gives only its earlier bubbles
           if (e.retracted) {
+            const ph = notePhase(e, nowTs);
+            if (ph === 'gone' || ph == null) return []; // gone from the list (the entry stays in the model)
             return [(
-              <div key={e.key} data-plate={e.key} data-retracted="">
+              <div key={e.key} data-plate={e.key} data-retracted={ph} style={ph === 'collapsing' ? { overflow: 'hidden', animation: `${prefersReduced() ? 'mc-note-fade' : 'mc-note-collapse'} ${prefersReduced() ? 160 : RETRACT_COLLAPSE_MS}ms ease both` } : undefined}>
                 <TimelineRow side={e.side} compact={compact} base={oldBase} dataKey={e.key}>
                   <BrushPlate seed={shelfHash(e.key)} fill="rgba(24,19,56,.4)" line="#8a8fbd88" style={{ minWidth: 0, padding: compact ? '4px 12px' : '6px 16px', boxSizing: 'border-box' }}>
                     <span style={{ fontSize: Math.round(oldBase * 0.82), opacity: 0.72, fontWeight: 700 }}>送信を取り消しました</span>
