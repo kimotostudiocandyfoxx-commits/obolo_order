@@ -316,8 +316,13 @@ export function createSummonPad(o: PadOpts) {
   group.add(vis);
   // holograms
   const atlasCv = document.createElement('canvas');
-  atlasCv.width = CELL_W * ACOLS; atlasCv.height = CELL_H * ROWS;
-  const ag = atlasCv.getContext('2d')!;
+  // the 2048 x 1536 atlas (12 MB of canvas memory) is only sized when the first picture is painted into it (the picker's first use); until then it is 1 x 1 (perf audit 2026-12-22)
+  atlasCv.width = atlasCv.height = 1;
+  let agc: CanvasRenderingContext2D | null = null;
+  const ag = () => {
+    if (!agc) { atlasCv.width = CELL_W * ACOLS; atlasCv.height = CELL_H * ROWS; agc = atlasCv.getContext('2d')!; atlas.dispose(); atlas.needsUpdate = true; }
+    return agc;
+  };
   const atlas = new THREE.CanvasTexture(atlasCv);
   atlas.colorSpace = THREE.SRGBColorSpace; atlas.generateMipmaps = false; atlas.minFilter = THREE.LinearFilter;
   const cells = new Map<string, number>();
@@ -332,7 +337,7 @@ export function createSummonPad(o: PadOpts) {
     const cc = c;
     const x0 = (cc % COLS) * CELL_W, y0 = Math.floor(cc / COLS) * CELL_H;
     void (async () => {
-      ag.clearRect(x0, y0, CELL_W, CELL_H); ag.clearRect(x0 + CELL_W * COLS, y0, CELL_W, CELL_H);
+      const g0 = ag(); g0.clearRect(x0, y0, CELL_W, CELL_H); g0.clearRect(x0 + CELL_W * COLS, y0, CELL_W, CELL_H);
       const fig = document.createElement('canvas'); fig.width = CELL_W; fig.height = CELL_H;
       const fg = fig.getContext('2d')!;
       // the figure inside the card's box (a margin for the sticker border, a strip under the feet for the ground mark)
@@ -346,7 +351,7 @@ export function createSummonPad(o: PadOpts) {
         const im = await loadImg(CHIBI(e.fig));
         if (im) draw(im, 0, 0, CELL_W, CELL_H);
       }
-      ag.drawImage(fig, x0, y0);
+      ag().drawImage(fig, x0, y0);
       painted.add(cc); atlas.needsUpdate = true;
     })();
     return -1;
