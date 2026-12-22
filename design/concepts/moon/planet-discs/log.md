@@ -49,3 +49,4 @@
 - 2026-12-22T04:34 URANUS_UB: ok ¥9.80 (cost field 0.063217) 1024x1024 alpha=true 451062 bytes (total ¥214.5)
 - 2026-12-22T04:35 URANUS_UC: ok ¥9.81 (cost field 0.063282) 1024x1024 alpha=true 492924 bytes (total ¥224.3)
 - 2026-12-22T04:35 run done: ¥224.3
+- 2026-12-22 round 3: 7 pictures (Pluto lilac book A-D, Uranus U-A/U-B/U-C with heart), GH dry run estimate ¥67.2 (worst ¥70), max_yen 236; actual ¥68.53 (¥9.77-9.81 each), no retries. Ledger total ¥224.29. Cancelled round-2 run (id 50969466205): node step ran 04:09:52-04:10:06 UTC (14 s), killed as orphan; no result logged; a request may have been in flight (unverifiable from logs).
