@@ -586,8 +586,19 @@ export function createMoonWorld(o: WorldOpts) {
     dome.setProgress(was);
   }
   recompile();
-  // the dome's pictures are fetched and uploaded to the GPU at start; light mode (slow device / data saver) waits for the first sit instead
-  if (!o.light || o.forceDome) void loadPics();
+  // the dome's pictures are fetched and uploaded to the GPU once the plaza is up (the hero is in) and the browser is idle, so that they do not take the line and the main thread from the hero,
+  // Bati and the friends in the first seconds (perf audit 2026-12-22); sit() asks for them itself if the first sit comes earlier. Light mode (slow device / data saver) waits for the first sit.
+  if (o.forceDome) void loadPics();
+  else if (!o.light) {
+    const t0 = performance.now();
+    const poll = window.setInterval(() => {
+      if (!o.canvas.isConnected) { window.clearInterval(poll); return; }
+      if (!avatarReady && performance.now() - t0 < 12000) return;
+      window.clearInterval(poll);
+      const go = () => { if (o.canvas.isConnected) void loadPics(); };
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(go, { timeout: 4000 }); else window.setTimeout(go, 1200);
+    }, 250);
+  }
 
   // ---- picking: Jupiter's rules (MeadowCanvas.tsx pick): the nearest friend within 46 px of its projected centre; furniture only where it is really hit and nearer than the friend ----
   const ray = new THREE.Raycaster();
