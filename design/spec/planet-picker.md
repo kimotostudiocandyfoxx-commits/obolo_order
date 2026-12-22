@@ -126,3 +126,6 @@ e2e の「はじく」は時間に左右されるので、距離で決まるド�
 5. 行く理由：各惑星の「友だちの数」「新しい作品の数」を出す API（いまはラボの見本の数字）
 6. ショーや旅がひらいている時、タップできない時は空の星も止める。はじめてのホーム案内（ツアー）と順番をそろえる
 7. 画面写真の正解を作り直す（空の星の輪が入るため）
+
+## 2026-12-22 note
+The painted globes in `public/planet-picker/<id>.webp` are unchanged by the clean disc redraw (design/spec/planet-discs.md): none of them shows a cube icon, and Pluto's globe is the snowy castle hill (no heart). The small watercolour discs the sky token and the planet jump use (`public/ui/planets/wc`) are the new ones.
