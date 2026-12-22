@@ -21,6 +21,7 @@ import { OWN_MAX, atNewest, displayOrder, newestScrollTop, type Order } from '@/
 import { parseMicStyle, MIC_STYLES, MIC_STYLE_JA, type MicStyle } from '@/lib/moonchat/micMode';
 import { Composer, composerMetrics, type Layout } from './Composer';
 import { FlatFigure } from './FlatFigure';
+import { previewForFriend, previewForMe } from '@/lib/memberColor/previewFlag';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
 import { VoiceSheet } from './VoiceSheet';
 import { BabbleDebug } from '@/components/moonchat/BabbleDebug';
@@ -1083,13 +1084,13 @@ export function MoonChatView(p: MoonChatViewProps) {
             <div data-duo-figure="friend" onClick={() => { if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ ...box('friend'), opacity: hidden ? 0 : 1, cursor: 'pointer', pointerEvents: 'auto' }}>
               {shadow}
               <div data-flip={needsFlip(friendId, 'left') ? 1 : 0} style={{ width: '100%', height: '100%', transform: (settled || seam) && needsFlip(friendId, 'left') ? 'scaleX(-1)' : 'none', transition: calm || seam ? 'none' : 'transform 280ms ease' }}>
-              <FlatFigure id={friendId} h={dz.figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} />
+              <FlatFigure id={friendId} h={dz.figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} mc={previewForFriend(friendId)} />
               </div>
             </div>
             <div data-duo-figure="me" style={{ ...box('me'), opacity: settled || seam ? 1 : 0, ...(settled || seam ? null : { transform: `${tr('me')} translateX(40px)` }), transition: calm || seam ? 'none' : `transform ${FOCUS.moveMs}ms cubic-bezier(.2,.9,.25,1), filter ${FOCUS.moveMs}ms ease, opacity 300ms ease` }}>
               {shadow}
               <div data-flip={needsFlip(p.myFigureId ?? 'e01', 'right') ? 1 : 0} style={{ width: '100%', height: '100%', transform: needsFlip(p.myFigureId ?? 'e01', 'right') ? 'scaleX(-1)' : 'none' }}>
-              <FlatFigure id={p.myFigureId ?? 'e01'} h={dz.figH} plan={duoMe?.rp ?? null} lineKey={duoMe?.key ?? 'none'} mouth={false} calm={calm} stickers={p.myPack ?? null} />
+              <FlatFigure id={p.myFigureId ?? 'e01'} h={dz.figH} plan={duoMe?.rp ?? null} lineKey={duoMe?.key ?? 'none'} mouth={false} calm={calm} stickers={p.myPack ?? null} mc={previewForMe()} />
               </div>
             </div>
           </div>
@@ -1098,7 +1099,7 @@ export function MoonChatView(p: MoonChatViewProps) {
       {!duo && (
       <div data-tap-figure data-floor={Math.round(floorY)} onClick={() => { if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ position: 'absolute', left: figLeft, top: figTop, width: figW, height: figH, transition: `transform ${cut ? CUTOVER_MS : 650}ms cubic-bezier(.2,.9,.25,1)${pv ? '' : `, opacity ${cut ? CUTOVER_MS : 300}ms ease`}`, transformOrigin: '50% 100%', cursor: 'pointer', ...figStyle, opacity: figStyle.opacity }}>
         <div aria-hidden data-ground-shadow style={{ position: 'absolute', left: '14%', right: '14%', bottom: (1 - feetFrac) * figH - figH * 0.03, height: figH * 0.06, borderRadius: '50%', background: '#0b0820', opacity: 0.42 }} />
-        <FlatFigure id={friendId} h={figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} />
+        <FlatFigure id={friendId} h={figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} mc={previewForFriend(friendId)} />
         {cut && !calm && <CutDabs />}
       </div>
       )}

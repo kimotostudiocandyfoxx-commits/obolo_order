@@ -8,6 +8,8 @@ import { packUrls, resolveSticker, usablePack, type StickerPack } from '@/lib/mo
 import { lineTrack, mouthAtTime, CLOSED } from '@/lib/moonchat/mouth';
 import { flapAt, flapSchedule, FLAP_DWELL_MS, type FlapEvent, type FlapMode } from '@/lib/moonchat/flap';
 import { loadSheet, motionClock, shouldPlayMotion } from '@/lib/moonchat/motionPlayer';
+import type { McSpec } from '@/lib/memberColor/previewFlag';
+import { tintedSheet, useRecoloured } from '@/lib/memberColor/useRecoloured';
 import { addPose, camTarget, idleAt, popAt, motionAt, talkAt } from '@/lib/moonchat/motion';
 
 /**
@@ -40,6 +42,8 @@ export type FlatFigureProps = {
   onMotion?: (playing: boolean) => void;
   /** reduced motion / light mode: breathing only, no camera, no overlay motion beyond the face */
   calm?: boolean;
+  /** PREVIEW ONLY (?mc=<id>&robe=whitish|full, lib/memberColor/previewFlag.ts): the robe recoloured in the member colour; null / absent = the original art, nothing loaded */
+  mc?: McSpec | null;
 };
 
 const INK = '#3a2418';
@@ -52,8 +56,11 @@ const mix = (hex: string, to: string, k: number) => {
 };
 const seedOf = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 5);
 
-export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, stickers: given = null, flap = 'none', flapMs = FLAP_DWELL_MS, skipMotion = 0, onMotion }: FlatFigureProps) {
+export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, stickers: given = null, flap = 'none', flapMs = FLAP_DWELL_MS, skipMotion = 0, onMotion, mc = null }: FlatFigureProps) {
   const stickers = usablePack(given) ? given : null;
+  const mcRef = useRef(mc);
+  mcRef.current = mc;
+  const tint = useRecoloured(mc ? (stickers ? packUrls(stickers, flap !== 'none') : [`/lab/chibi2d/${id}.webp`]) : [], mc);
   const fb = FACE_BOXES[id] ?? FACE_BOXES.e01;
   const uid = useId().replace(/:/g, '');
   const w = (h * ART.w) / ART.h;
@@ -132,7 +139,7 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
         if (slot?.kind === 'motion' && slot.motion && speaking) {
           if (st.motionId !== slot.id) {
             st.motionId = slot.id; st.motionT0 = now; st.motionSkip = skipRef.current;
-            if (st.sheetUrl !== slot.motion.url) { st.sheetUrl = slot.motion.url; st.sheet = null; if (!calm) void loadSheet(slot.motion.url).then((im) => { if (st.sheetUrl === slot.motion?.url) st.sheet = im; }); }
+            if (st.sheetUrl !== slot.motion.url) { st.sheetUrl = slot.motion.url; st.sheet = null; if (!calm) { const su = slot.motion.url, spec = mcRef.current; void (spec ? tintedSheet(su, spec).then((cv) => cv ?? loadSheet(su)) : loadSheet(su)).then((im) => { if (st.sheetUrl === slot.motion?.url) st.sheet = im as HTMLImageElement | null; }); } }
           }
           if (skipRef.current !== st.motionSkip) st.motionSkip = -1;
           const clk = motionClock({ ...slot.motion, loop: true }, (now - st.motionT0) * 1000);
@@ -192,11 +199,11 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
           {stickers ? (
             packUrls(stickers, flap !== 'none').map((u) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={u} ref={r(`st:${u}`) as never} data-sticker src={u} alt="" draggable={false} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: u === resolveSticker(stickers, 'neutral')?.still.url ? 'block' : 'none' }} />
+              <img key={u} ref={r(`st:${u}`) as never} data-sticker src={tint[u] ?? u} alt="" draggable={false} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: u === resolveSticker(stickers, 'neutral')?.still.url ? 'block' : 'none' }} />
             ))
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/lab/chibi2d/${id}.webp`} alt="" draggable={false} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
+            <img src={tint[`/lab/chibi2d/${id}.webp`] ?? `/lab/chibi2d/${id}.webp`} alt="" draggable={false} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
           )}
           {stickers && <canvas ref={r('mcanvas') as never} data-motion-canvas style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'none' }} />}
           <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width={w} height={h} style={{ position: 'absolute', inset: 0, overflow: 'visible', display: stickers ? 'none' : undefined }} aria-hidden>
