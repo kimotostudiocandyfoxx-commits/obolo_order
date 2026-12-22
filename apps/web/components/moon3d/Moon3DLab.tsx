@@ -335,9 +335,8 @@ export function Moon3DLab() {
     const sofaV = sofaVariantFrom(params.get('sofa'));
     // the modelled shell pad (?pad=9, the default) is fetched with the sofa: if it does not load, the procedural clam (pad 8) is used
     const shellP = summonOn(params.get('summon')) ? loadShellGlb() : Promise.resolve(null);
-    // the decorative rocket (?rocket=0 turns it off; a failed load just leaves it out)
-    const rocketP = rocketOn(params.get('rocket')) ? loadRocketGlb() : Promise.resolve(null);
-    void Promise.all([params.get('sofa') === 'placeholder' ? Promise.resolve(null) : preloadSofaAssets(sofaV), shellP, rocketP]).then(([, shellData, rocketData]) => {
+    // the decorative rocket (?rocket=0 turns it off; a failed load just leaves it out). Its model is NOT waited for: the world is built without it and takes it when it has loaded (world.addRocket)
+    void Promise.all([params.get('sofa') === 'placeholder' ? Promise.resolve(null) : preloadSofaAssets(sofaV), shellP]).then(([, shellData]) => {
       if (gone) return;
       w = createMoonWorld({
       canvas, light,
@@ -386,12 +385,14 @@ export function Moon3DLab() {
       jump: { on: params.get('jump') !== 'off', still: light || reduced },
       skyBlocked: () => jumpRef.current != null,
       place: placement ? { controller: placement.controller, catalog: placement.catalog, reduced } : null,
-      rocket: rocketData ? { data: rocketData, override: rocketOverrideFrom(params.get('rocketat')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), enter: params.get('rocketenter') !== '0', launch: params.get('rocketlaunch') === '1', onLaunchComplete: (planetId) => { /* the seam to the planet-jump screen: nothing navigates yet (owner decides routing) */ void planetId; } } : null,
+      rocket: rocketOn(params.get('rocket')) ? { override: rocketOverrideFrom(params.get('rocketat')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), enter: params.get('rocketenter') !== '0', launch: params.get('rocketlaunch') === '1', onLaunchComplete: (planetId) => { /* the seam to the planet-jump screen: nothing navigates yet (owner decides routing) */ void planetId; } } : null,
       summon: summonOn(params.get('summon')) ? { variant: shellData ? 9 : 8, shell: shellData, picker: 'holo', reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,
       onPreview: (id) => { bubbleId.current = id; setBubble(id); },
       onProject: (l) => onProjectRef.current(l),
     });
       wref.current = w;
+      // the rocket is added when its model is in (the plaza no longer waits for it); a failed load leaves it out
+      void (rocketOn(params.get('rocket')) ? loadRocketGlb() : Promise.resolve(null)).then((d) => { if (!gone && rocketOn(params.get('rocket'))) w?.addRocket(d); });
       if (lastDomePlanet !== 'moon') w.setDomePlanet(lastDomePlanet);
       if (w.phase() !== 'plaza') { phaseRef.current = w.phase(); setPhase(w.phase()); } // ?dome=1 starts seated: no transition event comes
       setLoaded(true);

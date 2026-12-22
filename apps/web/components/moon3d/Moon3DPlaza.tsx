@@ -4,8 +4,6 @@ import { useEffect, useState } from 'react';
 import { Moon3DLab } from './Moon3DLab';
 import { preloadSofaAssets } from './SofaModel';
 import { loadShellGlb } from './shellGlb';
-import { loadRocketGlb } from './rocketModel';
-import { rocketOn } from '@/lib/moon3d/rocket';
 import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
 import { summonOn } from '@/lib/moon3d/summon';
 
@@ -13,7 +11,7 @@ import { summonOn } from '@/lib/moon3d/summon';
  * The plaza's entry (perf audit 2026-12-22, design/spec/moon-core/PERF-NOTES.md).
  *  - The plaza's code is imported STATICALLY here (it used to be next/dynamic with ssr:false, which only asked for the chunk after the page had hydrated:
  *    on a slow phone the chunk's download began ~2.5 s late). The route's HTML now lists it with the other scripts, so it downloads in parallel.
- *  - The sofa / ring / shell / rocket models the plaza waits for before it is built start downloading as soon as this module runs, not when the plaza mounts.
+ *  - The sofa / ring / shell models the plaza waits for before it is built start downloading as soon as this module runs, not when the plaza mounts.
  *  - Until the plaza has drawn its first frames a calm night-sky wash (no text) shows, so the screen is never an empty page.
  * The plaza itself still mounts on the client only (it reads window, the canvas and the query).
  */
@@ -21,7 +19,6 @@ if (typeof window !== 'undefined') {
   const q = new URLSearchParams(window.location.search);
   if (q.get('sofa') !== 'placeholder') void preloadSofaAssets(sofaVariantFrom(q.get('sofa')));
   if (summonOn(q.get('summon'))) void loadShellGlb();
-  if (rocketOn(q.get('rocket'))) void loadRocketGlb(); // the plaza is built only when the rocket's model is in as well (Moon3DLab), so it goes with the others
 }
 
 type Booted = { __moon3d?: unknown };
