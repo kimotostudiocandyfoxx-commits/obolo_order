@@ -83755,10 +83755,42 @@
     "design/mv-art/out/mikiemv/ac/raw/p1-03-my-bust6.jpg"
    ],
    "prompt": "Edit the first reference image (a woman seated across a cafe table, facing us, with the large gatling arm and the chrome J-hook resting on the table beside a colourful iced drink). The original frame cuts her off at the neck. Re-frame the same scene slightly wider so her WHOLE HEAD is inside the frame with space above it. Her face and hair match the woman in the second reference: wavy dark shoulder-length hair, round black sunglasses worn on her face, calm closed-mouth expression, pearl necklace, navy blazer, pink blouse. Keep everything else the same: the table, the tall iced drink, the gatling arm on the left and the hook on the right, cafe window and warm light. Hand-painted oil/gouache painterly rendering with visible brush strokes, not photographic. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text."
+  },
+  {
+   "id": "mikiemv/ac/raw/p1-06-envelope-n",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/p1-06-envelope.jpg",
+    "design/mv-art/out/mikiemv/ac/raw/c6-yui-alone2.jpg"
+   ],
+   "prompt": "Edit the first reference image. ONLY change the glass at the right edge of the table (the glass of brown iced tea on a dark coaster): replace it with the tall clear glass of the colourful layered pink-and-blue iced drink with a straw, exactly like the drink on the table in the second reference image. Same position, same size, same coaster and same light on it. Keep EVERYTHING else exactly identical to the first reference image: same camera, framing, composition, every object, the background, the people, the colours, the lighting and the brushwork. Change nothing outside the one requested area. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-yui-alone2-n",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/c6-yui-alone2.jpg"
+   ],
+   "prompt": "Edit the reference image. ONLY change the schoolgirl's plaid skirt: make it knee-length so the hem falls to the knee and covers her knees completely while she sits; the same grey plaid pattern and colour, her navy knee socks and shoes stay as they are. The pose, face, upper body, table, drink and everything else stay unchanged. Keep EVERYTHING else exactly identical to the first reference image: same camera, framing, composition, every object, the background, the people, the colours, the lighting and the brushwork. Change nothing outside the one requested area. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/s7-24-mikiefront3"
+  "mikiemv/ac/raw/p1-06-envelope-n",
+  "mikiemv/ac/raw/c6-yui-alone2-n"
  ]
 }
