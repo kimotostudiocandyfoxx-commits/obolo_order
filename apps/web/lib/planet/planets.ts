@@ -162,7 +162,7 @@ const CAPS = { display: 88, oshi: 8, perOshi: 88, freshHours: 88 } as const;
 const SKY_DISC = { u: 0.7, v: 0.16, size: 0.17 } as const;
 const borrowed = (ground: string, disc: string): WorldLook => ({ groundTexDir: JUPITER_TEX, groundTint: ground, discTint: disc, galleryBg: JUPITER_GALLERY, placeholder: true, skyDisc: { planet: 'jupiter', ...SKY_DISC } });
 /** Jupiter's painted bands (components/meadow/look.ts paintJupiter draws the same) */
-const JUPITER_BANDS = ['#f6e6d2', '#efcfae', '#f7e8d6', '#e9c09e', '#f4e1ca', '#e2b494', '#f3e2cd', '#ecc7a6', '#f7eadb'];
+const JUPITER_BANDS = ['#dcad72', '#bece84', '#d9a96e', '#c9d791', '#faeabc', '#ecdba3', '#d4a86c', '#b7c378', '#c79f62'];
 
 export const PLANETS: Record<PlanetId, PlanetConfig> = {
   jupiter: {
@@ -172,7 +172,7 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
     // the meadow's trees and their ink cost more than the reef: the friends' draw radius a little shorter (the plaza under 65k)
     friendRadius: 14,
     world: { groundTexDir: JUPITER_TEX, groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, skyDisc: { planet: 'jupiter', ...SKY_DISC } }, caps: CAPS, growth: GROWTH,
-    available: true, paint: { bands: JUPITER_BANDS, spot: '#d58b6a', wipe: ['#e9b98a', '#fff1d0', '#d58b6a', '#c98a4e', '#f2d89a', '#c9b8e8'] },
+    available: true, paint: { bands: JUPITER_BANDS, spot: '#d58b6a', wipe: ['#bacc80', '#fdefc7', '#c88d55', '#cdaf6e', '#d4de9d', '#afc073'] },
   },
   saturn: {
     id: 'saturn', planetColor: 'tamago', nameJa: '土星', nameEn: 'Saturn', kind: 'voice', consumedAt: 'tap', kindJa: '声', magic: 'ボイス魔法',
@@ -186,7 +186,7 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
     // rooms / Showtime still borrow Jupiter's for now; the plaza is the whole world (no explore gate yet)
     world: { groundTexDir: '/lab/planet/saturn/tex/', groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, style: 'dunes', explore: false,
       skyDisc: { planet: 'jupiter', ...SKY_DISC } }, caps: CAPS, growth: GROWTH,
-    available: false, paint: { bands: ['#f6e7c4', '#ead39c', '#f3dfb3', '#e2c587', '#f5e6c2', '#dcbd80'], ring: '#d9c08e', wipe: ['#ead39c', '#fff4dc', '#d8b26e', '#c99a58', '#f6e3b0'] },
+    available: false, paint: { bands: ['#fde283', '#fddf7f', '#fce082', '#fbdd79', '#f3d893', '#fbde8b'], ring: '#d9c08e', wipe: ['#fcdf7b', '#fbefc7', '#ecbe62', '#fbd361', '#fce99c', '#fbd363'] },
   },
   mercury: {
     id: 'mercury', planetColor: 'mint', nameJa: '水星', nameEn: 'Mercury', kind: 'song', consumedAt: 'later', kindJa: '曲', magic: 'ソング魔法',
@@ -201,7 +201,7 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
       skyDisc: { planet: 'jupiter', u: 0.2, v: 0.2, size: 0.15 } }, caps: CAPS, growth: GROWTH,
     // Showtime: the blurred sea and reef behind the posts, a shell sofa / shell seats (components/showtime/shellSeat.ts)
     showtime: { background: 'reef', seat: 'shell' },
-    available: true, paint: { bands: ['#e8f6ff', '#c9e9f7', '#f6e3ef', '#bfe3f0', '#e9f4fb', '#cfe0f6', '#f3e6f3'], spot: '#f2b6c8', wipe: ['#9fdcd6', '#fff6ee', '#f6c1d4', '#7ec9d8', '#cfe9f7', '#f2d9a6'] },
+    available: true, paint: { bands: ['#6fd1cc', '#6ed0cb', '#57c7c4', '#68cec9', '#8bd7cd', '#f0e2bd', '#f8deaf'], spot: '#f2b6c8', wipe: ['#92dbd2', '#f8eac6', '#3db7b7', '#58c8c5', '#f6dfb3', '#50c3c1'] },
   },
   venus: {
     id: 'venus', planetColor: 'coral', nameJa: '金星', nameEn: 'Venus', kind: 'radio', consumedAt: 'later', kindJa: 'ラジオ', magic: 'ラジオ魔法',
@@ -213,7 +213,7 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
     // Exploration stays off (spec §6: later), Showtime / rooms are not built in this slice.
     world: { groundTexDir: '/lab/planet/venus/tex/', groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, style: 'dome', wake: 'cloud', explore: false,
       skyDisc: { planet: 'jupiter', u: 0.2, v: 0.2, size: 0.15 } }, caps: CAPS, growth: GROWTH,
-    available: false, paint: { bands: ['#fde6cf', '#f7d2b0', '#fbe0c4', '#f2c59f', '#fae0c6'], wipe: ['#f7d2b0', '#fff2e4', '#eab48a', '#f3c9a4', '#fbe3c8'] },
+    available: false, paint: { bands: ['#fbdc99', '#f9cc84', '#fad28b', '#fbd896', '#facf88'], wipe: ['#fbd48d', '#fbf5d9', '#faae65', '#fac379', '#fbeccb', '#fabc73'] },
   },
   pluto: {
     id: 'pluto', planetColor: 'fuji', nameJa: '冥王星', nameEn: 'Pluto', kind: 'book', consumedAt: 'later', kindJa: '本', magic: 'ブック魔法',
@@ -224,25 +224,25 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
       skyDisc: { planet: 'jupiter', ...SKY_DISC } }, caps: CAPS, growth: GROWTH,
     // Showtime for Pluto is a later slice (snow background + book-stack seat): it keeps the template backdrop until then
     showtime: { background: 'library' },
-    available: false, paint: { bands: ['#ece5f5', '#d9cfee', '#e7dff4', '#cbbfe6', '#eee8f7'], spot: '#f4eadf', wipe: ['#d9cfee', '#f8f3ff', '#b9a6e0', '#cbbfe6', '#efe6fb'] },
+    available: false, paint: { bands: ['#e1cdf8', '#dac0fa', '#dbc1fa', '#d4b9f8', '#caacf4'], spot: '#f4eadf', wipe: ['#d8bef9', '#f5ebfb', '#c3a3f0', '#ceb2f6', '#eadbf9', '#cbadf4'] },
   },
   mars: {
     id: 'mars', planetColor: 'sakura', nameJa: '火星', nameEn: 'Mars', kind: 'video', consumedAt: 'later', kindJa: '映像', magic: 'ムービー魔法',
     home: { name: 'マイシアター', oshiName: '推しシアター' }, theme: 'mars', ui: 'mars', rider: { form: 'mars', friendKit: 'winged' },
-    world: borrowed('#f0c2a2', '#ffb89a'), caps: CAPS, growth: GROWTH,
-    available: false, paint: { bands: ['#f8c9a8', '#eea883', '#f6bd98', '#e69a76', '#f4c3a2'], spot: '#c97a5a', wipe: ['#eea883', '#fff0e2', '#d98462', '#f4bf9c', '#f9dcc4'] },
+    world: borrowed('#f2c0cc', '#ffb3c6'), caps: CAPS, growth: GROWTH,
+    available: false, paint: { bands: ['#faaab8', '#f999ab', '#f791a5', '#f4899f', '#f48da2'], spot: '#c97a5a', wipe: ['#f894a8', '#fbd6da', '#ee7690', '#f4869c', '#fab4be', '#f38199'] },
   },
   uranus: {
     id: 'uranus', planetColor: 'sky', nameJa: '天王星', nameEn: 'Uranus', kind: 'model3d', consumedAt: 'later', kindJa: '3Dデータ', magic: 'クラフト魔法',
     home: { name: 'マイアトリエ', oshiName: '推しアトリエ' }, theme: 'uranus', ui: 'uranus', rider: { form: 'uranus', friendKit: 'winged' },
-    world: borrowed('#bfeadf', '#b9f0ec'), caps: CAPS, growth: GROWTH,
-    available: false, paint: { bands: ['#d6f4ee', '#bfeae2', '#d0f2ec', '#b2e2da', '#dcf6f1'], wipe: ['#bfeae2', '#f2fffb', '#93d6cb', '#c8efe8', '#e2f8f3'] },
+    world: borrowed('#c8e6f5', '#bfe3f8'), caps: CAPS, growth: GROWTH,
+    available: false, paint: { bands: ['#dfe6f4', '#bee6fb', '#deeaf0', '#e6eaef', '#c3e2f8'], wipe: ['#cce7f9', '#faf8f1', '#addcf7', '#b6e5fb', '#f0ecea', '#b4e4fb'] },
   },
   neptune: {
     id: 'neptune', planetColor: 'ruri', nameJa: '海王星', nameEn: 'Neptune', kind: 'game', consumedAt: 'later', kindJa: 'ゲーム', magic: 'ゲーム魔法',
     home: { name: 'マイシェル', oshiName: '推しシェル' }, theme: 'neptune', ui: 'neptune', rider: { form: 'neptune', friendKit: 'winged' },
-    world: borrowed('#b8cdf0', '#a9c4ff'), caps: CAPS, growth: GROWTH,
-    available: false, paint: { bands: ['#cfdcf6', '#b3c7f0', '#c6d6f5', '#a4bbea', '#d3e0f8'], spot: '#8fa6dc', wipe: ['#b3c7f0', '#f1f5ff', '#8fa6dc', '#c6d6f5', '#dfe8fb'] },
+    world: borrowed('#aebff0', '#9db8ff'), caps: CAPS, growth: GROWTH,
+    available: false, paint: { bands: ['#99b9f9', '#7ba4f8', '#86acf9', '#83a8f7', '#6892f0'], spot: '#8fa6dc', wipe: ['#7ea6f7', '#f2f7fc', '#436edd', '#5f8cf0', '#c5d7fa', '#5683eb'] },
   },
 };
 
