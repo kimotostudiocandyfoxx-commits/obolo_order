@@ -5,7 +5,9 @@ import { useSearchParams } from 'next/navigation';
 import { ProfileFlow } from '@/components/profile/ProfileFlow';
 import { createMockAdapter } from '@/lib/profile/adapter';
 import { isAnimalId } from '@/lib/profile/animals';
-import { STEPS, type Draft, type Step } from '@/lib/profile/flow';
+import { type Draft, type Step } from '@/lib/profile/flow';
+import { isGlassesId } from '@/lib/profile/glasses';
+import { isMaskId } from '@/lib/profile/masks';
 import { isMemberColorId } from '@/lib/planet/memberColor';
 import { isRobeStyle } from '@/lib/memberColor/robeRecolour';
 
@@ -25,13 +27,18 @@ function Lab() {
   const initial = useMemo<Partial<Draft>>(() => {
     const s = q.get('step') as Step | null;
     const o: Partial<Draft> = {};
-    if (s && (STEPS as readonly string[]).includes(s)) o.step = s;
+    if (s && ['name', 'birth', 'face', 'colour', 'glasses', 'ears', 'confirm'].includes(s)) o.step = s;
     if (q.get('name')) o.name = q.get('name') as string;
     const b = (q.get('birth') ?? '').match(/^(\d{4})-(\d{1,2})$/);
     if (b) { o.birthYear = Number(b[1]); o.birthMonth = Number(b[2]); }
     const a = q.get('animal');
     if (isAnimalId(a)) o.face = { kind: 'animal', id: a };
-    else if (q.get('photo') === '1') o.face = { kind: 'photo', taken: false, consent: false };
+    else if (q.get('photo') === '1') o.face = { kind: 'photo', taken: true, consent: true };
+    if (q.get('guardian') === '1') o.guardian = true;
+    const gl = q.get('glasses'); if (isGlassesId(gl)) o.glasses = gl;
+    const ea = q.get('ears'); if (isAnimalId(ea)) o.ears = ea;
+    if (q.get('wear') === 'forehead') o.glassesWear = 'forehead';
+    const mk = q.get('mask'); if (isMaskId(mk)) o.face = { kind: 'mask', id: mk };
     const mc = q.get('mc'); if (isMemberColorId(mc)) o.colour = mc;
     const r = q.get('robe'); if (isRobeStyle(r)) o.robe = r;
     return o;
@@ -40,7 +47,7 @@ function Lab() {
     <>
       <ProfileFlow key={run} adapter={adapter} look={look} now={now} initial={initial} labNotes={q.get('notes') !== '0'} showPhoto={q.get('photoui') !== '0'} />
       {q.get('chrome') !== '0' && (
-        <button type="button" onClick={() => { try { localStorage.removeItem('obolo.profile.mock.v2'); } catch { /* */ } setRun((n) => n + 1); }} style={{ position: 'fixed', right: 8, bottom: 8, zIndex: 9, minWidth: 44, minHeight: 44, fontSize: 11, opacity: 0.5, background: 'none', border: '1px solid #8883', color: 'inherit', borderRadius: 8 }}>lab: reset</button>
+        <button type="button" onClick={() => { try { localStorage.removeItem('obolo.profile.mock.v4'); } catch { /* */ } setRun((n) => n + 1); }} style={{ position: 'fixed', right: 8, bottom: 8, zIndex: 9, minWidth: 44, minHeight: 44, fontSize: 11, opacity: 0.5, background: 'none', border: '1px solid #8883', color: 'inherit', borderRadius: 8 }}>lab: reset</button>
       )}
     </>
   );

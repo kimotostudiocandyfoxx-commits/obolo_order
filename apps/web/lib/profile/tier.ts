@@ -2,20 +2,23 @@
  * Age tiers, mirrored from packages/core-types/src/profile.ts (the server's own copy; the web app does not depend on that package, so the pure rules are copied
  * here and the test below pins the borders; keep them equal). Contract: design/spec/moon-core/PROFILE-CONTRACT.md.
  * Input is birth YEAR + MONTH only; the person counts as born on the LAST day of the month (the safe side: never older than they may be).
- *   elementary 6-12  Moon only, mask / animal      junior_high 13-15  planets, mask / animal
- *   high_school 16-17  face allowed (flags permitting), purchases need a guardian      adult 18+  all
+ *   elementary 8-12  Moon only, mask / animal      junior_high 13-15  planets, mask / animal
+ *   high_school 16-17  face with the guardian-permission check mark (junior high 13-15 too)      adult 18+  all
+ * (owner 2026-12-22, latest decisions): minimum age 8; elementary: never a face (animal or full-face mask); junior high AND high school: a face only with the self-declared guardian check mark (junior high without it: full-face masks only); adults: face freely.
+ * `faceMoonOnly` stays in the type (the contract has it) but is false for every tier now.
  */
 export type AgeTier = 'elementary' | 'junior_high' | 'high_school' | 'adult';
 export const AGE_TIERS: readonly AgeTier[] = ['elementary', 'junior_high', 'high_school', 'adult'];
-export const MIN_AGE = 6;
+export const MIN_AGE = 8;
 export const MAX_AGE = 110;
 
-export type TierRules = { planets: boolean; facePhoto: boolean; purchaseNeedsGuardian: boolean };
+/** facePhoto = the tier may use a face at all; faceNeedsGuardianPermission = under 18: only with the (self-declared) check mark; faceMoonOnly = junior high: a mask / animal is worn on the planets */
+export type TierRules = { planets: boolean; facePhoto: boolean; faceNeedsGuardianPermission: boolean; faceMoonOnly: boolean; purchaseNeedsGuardian: boolean };
 export const TIER_RULES: Record<AgeTier, TierRules> = {
-  elementary: { planets: false, facePhoto: false, purchaseNeedsGuardian: true },
-  junior_high: { planets: true, facePhoto: false, purchaseNeedsGuardian: true },
-  high_school: { planets: true, facePhoto: true, purchaseNeedsGuardian: true },
-  adult: { planets: true, facePhoto: true, purchaseNeedsGuardian: false },
+  elementary: { planets: false, facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, purchaseNeedsGuardian: true },
+  junior_high: { planets: true, facePhoto: true, faceNeedsGuardianPermission: true, faceMoonOnly: false, purchaseNeedsGuardian: true },
+  high_school: { planets: true, facePhoto: true, faceNeedsGuardianPermission: true, faceMoonOnly: false, purchaseNeedsGuardian: true },
+  adult: { planets: true, facePhoto: true, faceNeedsGuardianPermission: false, faceMoonOnly: false, purchaseNeedsGuardian: false },
 };
 export const rulesOf = (t: AgeTier): TierRules => TIER_RULES[t];
 
@@ -36,7 +39,7 @@ export function tierFromBirth(year: number | null | undefined, month: number | n
   return { ok: true, tier: ageTierOf(age), age };
 }
 
-/** the years the picker offers, newest first (6 years old .. 40) */
+/** the years the picker offers, newest first (8 years old .. 40) */
 export function birthYears(now: Date = new Date()): number[] {
   const ny = now.getUTCFullYear(), out: number[] = [];
   for (let y = ny - MIN_AGE; y >= ny - 40; y--) out.push(y);

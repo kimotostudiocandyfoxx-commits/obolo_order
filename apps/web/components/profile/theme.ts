@@ -4,7 +4,7 @@ import { MEMBER_COLORS, type MemberColorId } from '@/lib/planet/memberColor';
 export type Look = 'night' | 'paper';
 export type Tokens = { bg: string; ink: string; sub: string; plate: string; plateLine: string; plateInk: string; ring: string; ringLine: string; dotOn: string; dotOff: string; ground: string; deco: 'moon' | 'paper' };
 export const TOKENS: Record<Look, Tokens> = {
-  night: { bg: 'linear-gradient(180deg,#14102b 0%,#1f1d4a 55%,#2c2a63 100%)', ink: '#fff6de', sub: '#cdc6ee', plate: '#fff6de', plateLine: '#1d1633', plateInk: '#1d1633', ring: '#ffd67a', ringLine: '#1d1633', dotOn: '#fff6de', dotOff: '#8b86b8', ground: 'rgba(8,6,24,.45)', deco: 'moon' },
+  night: { bg: 'linear-gradient(180deg,#0b0a24 0%,#14123a 60%,#1c1b4a 100%)', ink: '#fff6de', sub: '#cdc6ee', plate: '#fff6de', plateLine: '#1d1633', plateInk: '#1d1633', ring: '#ffd67a', ringLine: '#1d1633', dotOn: '#fff6de', dotOff: '#8b86b8', ground: 'rgba(8,6,24,.45)', deco: 'moon' },
   paper: { bg: 'linear-gradient(180deg,#f8edd2 0%,#f3e3bd 100%)', ink: '#1d1633', sub: '#6a6190', plate: '#fffaf0', plateLine: '#1d1633', plateInk: '#1d1633', ring: '#ffb35c', ringLine: '#1d1633', dotOn: '#1d1633', dotOff: '#b9ad8c', ground: 'rgba(60,40,10,.18)', deco: 'paper' },
 };
 export const FONT = "'Zen Maru Gothic','M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif";
@@ -17,4 +17,4 @@ export const PLANET_OF: Record<MemberColorId, { id: string; ja: string }> = {
 export const discUrl = (c: MemberColorId, px: 64 | 128 | 256 = 128) => `/ui/planets/wc/${PLANET_OF[c].id}-${px}.webp`;
 export const colourJa = (c: MemberColorId) => MEMBER_COLORS[c].nameJa;
 /** the stand-in body of the preview until the member's own figure exists (a fictional chibi; the robe is the same on all of them) */
-export const STAND_IN_FIGURE = 'e01';
+export const STAND_IN_FIGURE = 'e05';

@@ -1,37 +1,51 @@
 import { isMemberColorId, type MemberColorId } from '@/lib/planet/memberColor';
 import { DEFAULT_ROBE_STYLE, isRobeStyle, type RobeStyle } from '@/lib/memberColor/robeRecolour';
 import { isAnimalId, type AnimalId } from './animals';
+import { isGlassesId, type GlassesId } from './glasses';
+import { isMaskId, type MaskId } from './masks';
 import { FACE_PHOTO_ENABLED } from './flags';
 import { rulesOf, tierFromBirth, type AgeTier } from './tier';
 
 /**
- * The profile creation flow as a pure state machine (no DOM, no storage): name -> birth -> face -> colour -> robe -> confirm.
+ * The profile creation flow as a pure state machine (no DOM, no storage): name > birth > face > [planet mask, junior-high faces] > colour + robe (one screen) > [glasses, faces only] > confirm.
  * The picture of a face photo is NEVER in this state (the screen holds it in memory); the draft only knows `taken`.
  */
-export const STEPS = ['name', 'birth', 'face', 'colour', 'robe', 'confirm'] as const;
-export type Step = (typeof STEPS)[number];
+export type Step = 'name' | 'birth' | 'face' | 'colour' | 'glasses' | 'ears' | 'confirm';
 
-export type FaceChoice = { kind: 'animal'; id: AnimalId } | { kind: 'photo'; taken: boolean; consent: boolean };
+export type FaceChoice = { kind: 'animal'; id: AnimalId } | { kind: 'mask'; id: MaskId } | { kind: 'photo'; taken: boolean; consent: boolean };
 export type Draft = {
   step: Step;
   name: string;
   birthYear: number | null;
   birthMonth: number | null;
+  /** "おうちの人に ゆるしを もらっています" (self-declared; under 18 it opens the face) */
+  guardian: boolean;
   face: FaceChoice | null;
   colour: MemberColorId | null;
   robe: RobeStyle;
+  /** 結社のしるし: everyone with a face wears one */
+  glasses: GlassesId | null;
+  /** 'forehead' (pushed up, the face shows) is for 18+ only; under 18 they are always on the eyes */
+  glassesWear: 'eyes' | 'forehead';
+  /** the animal whose ears are put on (required for every face) */
+  ears: AnimalId | null;
 };
-export const initialDraft = (): Draft => ({ step: 'name', name: '', birthYear: null, birthMonth: null, face: null, colour: null, robe: DEFAULT_ROBE_STYLE });
+export const initialDraft = (): Draft => ({ step: 'name', name: '', birthYear: null, birthMonth: null, guardian: false, face: null, colour: null, robe: DEFAULT_ROBE_STYLE, glasses: null, glassesWear: 'eyes', ears: null });
 
 export type Action =
   | { t: 'name'; v: string }
   | { t: 'birth'; year: number | null; month: number | null }
+  | { t: 'guardian'; v: boolean }
   | { t: 'animal'; id: AnimalId }
+  | { t: 'mask'; id: MaskId }
   | { t: 'photoMode' }
   | { t: 'photoTaken'; taken: boolean }
   | { t: 'photoConsent'; v: boolean }
   | { t: 'colour'; id: MemberColorId }
   | { t: 'robe'; v: RobeStyle }
+  | { t: 'glasses'; v: GlassesId }
+  | { t: 'wear'; v: 'eyes' | 'forehead' }
+  | { t: 'ears'; id: AnimalId }
   | { t: 'next'; now?: Date }
   | { t: 'back' }
   | { t: 'reset' };
@@ -63,70 +77,112 @@ export const tierOf = (d: Pick<Draft, 'birthYear' | 'birthMonth'>, now?: Date): 
   const c = tierFromBirth(d.birthYear, d.birthMonth, now);
   return c.ok ? c.tier : null;
 };
-/** may this draft use a face photo? (needs a tier that allows it; unknown birth = no) */
-export const photoAllowed = (d: Pick<Draft, 'birthYear' | 'birthMonth'>, now?: Date): boolean => { const t = tierOf(d, now); return !!t && rulesOf(t).facePhoto; };
+/** may this draft use a face photo? adults yes; high school only with the guardian check mark; junior high / elementary / unknown birth no */
+export const photoAllowed = (d: Pick<Draft, 'birthYear' | 'birthMonth' | 'guardian'>, now?: Date): boolean => {
+  const t = tierOf(d, now); if (!t) return false;
+  const r = rulesOf(t);
+  return r.facePhoto && (!r.faceNeedsGuardianPermission || d.guardian);
+};
+export const tierNeedsGuardianBox = (d: Pick<Draft, 'birthYear' | 'birthMonth'>, now?: Date): boolean => { const t = tierOf(d, now); return !!t && rulesOf(t).faceNeedsGuardianPermission; };
+/** which kinds of avatar this age may choose from, in the order the screen offers them */
+export function avatarKinds(d: Pick<Draft, 'birthYear' | 'birthMonth' | 'guardian'>, showPhoto: boolean, now?: Date): ('photo' | 'animal' | 'mask')[] {
+  const t = tierOf(d, now); if (!t) return ['animal', 'mask'];
+  const photo = showPhoto && photoAllowed(d, now) ? (['photo'] as const) : [];
+  if (t === 'junior_high') return [...photo, 'mask']; // junior high: never an animal; unchecked = full-face masks only
+  return [...photo, 'animal', 'mask'];
+}
+const isFace = (d: Draft) => d.face?.kind === 'photo';
+/** glasses + ears apply to a member who has a face (mask / animal characters skip) */
+export const needsGlasses = (d: Draft): boolean => isFace(d);
+export const needsEars = needsGlasses;
+/** under 18 the glasses stay on the eyes (the face stays hidden); 18+ may push them up on the forehead */
+export const foreheadAllowed = (d: Pick<Draft, 'birthYear' | 'birthMonth'>, now?: Date): boolean => tierOf(d, now) === 'adult';
+export const stepsFor = (d: Draft, now?: Date): Step[] => ['name', 'birth', 'face', 'colour', ...(needsGlasses(d) ? (['glasses', 'ears'] as const) : []), 'confirm'];
 
 export function faceOk(d: Draft, now?: Date): boolean {
   const f = d.face;
   if (!f) return false;
-  if (f.kind === 'animal') return isAnimalId(f.id);
+  const t = tierOf(d, now);
+  if (f.kind === 'mask') return isMaskId(f.id);
+  if (f.kind === 'animal') return isAnimalId(f.id) && t !== 'junior_high';
   return photoAllowed(d, now) && f.taken && f.consent;
 }
-
+export const glassesOk = (d: Draft): boolean => !needsGlasses(d) || isGlassesId(d.glasses);
+export const earsOk = (d: Draft): boolean => !needsEars(d) || isAnimalId(d.ears);
 export function canAdvance(d: Draft, now?: Date): boolean {
   switch (d.step) {
     case 'name': return checkName(d.name).ok;
     case 'birth': return tierFromBirth(d.birthYear, d.birthMonth, now).ok;
     case 'face': return faceOk(d, now);
-    case 'colour': return isMemberColorId(d.colour);
-    case 'robe': return isRobeStyle(d.robe);
+    case 'colour': return isMemberColorId(d.colour) && isRobeStyle(d.robe);
+    case 'glasses': return glassesOk(d) && (d.glassesWear === 'eyes' || foreheadAllowed(d, now));
+    case 'ears': return earsOk(d);
     case 'confirm': return isComplete(d, now);
   }
 }
 export function isComplete(d: Draft, now?: Date): boolean {
-  return checkName(d.name).ok && tierFromBirth(d.birthYear, d.birthMonth, now).ok && faceOk(d, now) && isMemberColorId(d.colour) && isRobeStyle(d.robe);
+  return checkName(d.name).ok && tierFromBirth(d.birthYear, d.birthMonth, now).ok && faceOk(d, now) && isMemberColorId(d.colour) && isRobeStyle(d.robe)
+    && glassesOk(d) && earsOk(d) && (d.glassesWear === 'eyes' || foreheadAllowed(d, now));
 }
-
-const idx = (s: Step) => STEPS.indexOf(s);
 
 export function reduce(d: Draft, a: Action): Draft {
   switch (a.t) {
     case 'name': return { ...d, name: Array.from(a.v).slice(0, NAME_MAX + 6).join('') };
     case 'birth': {
       const n = { ...d, birthYear: a.year, birthMonth: a.month };
-      // an age that does not allow a photo drops a photo choice (and its consent) so it can never be submitted
+      if (!tierNeedsGuardianBox(n)) n.guardian = false;
+      // an age that does not allow the chosen face drops it and everything hanging on it, so it can never be submitted
       if (n.face?.kind === 'photo' && !photoAllowed(n)) n.face = null;
+      if (n.face && !faceOk({ ...n, face: n.face })) n.face = null;
+      if (!needsGlasses(n)) { n.glasses = null; n.ears = null; n.glassesWear = 'eyes'; }
+      if (!foreheadAllowed(n)) n.glassesWear = 'eyes';
       return n;
     }
-    case 'animal': return { ...d, face: { kind: 'animal', id: a.id } };
+    case 'guardian': {
+      const n = { ...d, guardian: a.v && tierNeedsGuardianBox(d) };
+      if (!n.guardian && n.face?.kind === 'photo') { n.face = null; n.glasses = null; n.ears = null; n.glassesWear = 'eyes'; }
+      return n;
+    }
+    case 'animal': return tierOf(d) === 'junior_high' ? d : { ...d, face: { kind: 'animal', id: a.id }, glasses: null, ears: null, glassesWear: 'eyes' };
+    case 'mask': return { ...d, face: { kind: 'mask', id: a.id }, glasses: null, ears: null, glassesWear: 'eyes' };
     case 'photoMode': return photoAllowed(d) ? { ...d, face: d.face?.kind === 'photo' ? d.face : { kind: 'photo', taken: false, consent: false } } : d;
     case 'photoTaken': return d.face?.kind === 'photo' ? { ...d, face: { ...d.face, taken: a.taken } } : d;
     case 'photoConsent': return d.face?.kind === 'photo' ? { ...d, face: { ...d.face, consent: a.v } } : d;
     case 'colour': return { ...d, colour: a.id };
     case 'robe': return { ...d, robe: a.v };
-    case 'next': return canAdvance(d, a.now) && idx(d.step) < STEPS.length - 1 ? { ...d, step: STEPS[idx(d.step) + 1] } : d;
-    case 'back': return idx(d.step) > 0 ? { ...d, step: STEPS[idx(d.step) - 1] } : d;
+    case 'glasses': return needsGlasses(d) ? { ...d, glasses: a.v } : d;
+    case 'wear': return needsGlasses(d) && (a.v === 'eyes' || foreheadAllowed(d)) ? { ...d, glassesWear: a.v } : d;
+    case 'ears': return needsEars(d) ? { ...d, ears: a.id } : d;
+    case 'next': { const st = stepsFor(d, a.now); const i = st.indexOf(d.step); return canAdvance(d, a.now) && i >= 0 && i < st.length - 1 ? { ...d, step: st[i + 1] } : d; }
+    case 'back': { const st = stepsFor(d); const i = st.indexOf(d.step); return i > 0 ? { ...d, step: st[i - 1] } : d; }
     case 'reset': return initialDraft();
   }
 }
 
-/** what goes to the adapter = the body of PUT /v1/me/profile (PROFILE-CONTRACT.md). No picture, no day of birth. */
+/** what goes to the adapter = the body of PUT /v1/me/profile (PROFILE-CONTRACT.md + the proposed fields marked NEW). No picture, no day of birth. */
 export type ProfileInput = {
   displayName: string;
   birth: { year: number; month: number };
   memberColor: MemberColorId;
   robeStyle: RobeStyle;
-  avatar: { kind: 'animal'; id: AnimalId } | { kind: 'mask'; id: string } | { kind: 'face' };
-  /** only with avatar.kind 'face': the version of the consent copy that was ticked */
-  faceConsent?: { version: string };
+  /** NEW kind 'fullmask' (junior high: the only choice) */
+  avatar: { kind: 'animal'; id: AnimalId } | { kind: 'fullmask'; id: MaskId } | { kind: 'face' };
+  faceConsent?: { version: string; guardianPermissionChecked: boolean };
+  /** the sunglasses (結社のしるし): required with a face */
+  glassesId?: GlassesId | null;
+  /** NEW: 'eyes' | 'forehead' (forehead = 18+ only) */
+  glassesWear?: 'eyes' | 'forehead';
+  /** NEW: the animal whose ears are worn (required with a face) */
+  earsId?: AnimalId | null;
 };
 export const FACE_CONSENT_VERSION = '1';
 export function toInput(d: Draft, now?: Date): ProfileInput | null {
   if (!isComplete(d, now)) return null;
   const n = checkName(d.name);
   if (!n.ok || d.birthYear == null || d.birthMonth == null || !d.face || !d.colour) return null;
-  // the photo bytes are never part of the body (the contract's face-photo route is a stub that refuses); "face" only records the choice + the consent version
-  void FACE_PHOTO_ENABLED;
+  void FACE_PHOTO_ENABLED; // the photo bytes are never part of the body (the contract's face-photo route is a stub that refuses)
   const base = { displayName: n.name, birth: { year: d.birthYear, month: d.birthMonth }, memberColor: d.colour, robeStyle: d.robe };
-  return d.face.kind === 'animal' ? { ...base, avatar: { kind: 'animal', id: d.face.id } } : { ...base, avatar: { kind: 'face' }, faceConsent: { version: FACE_CONSENT_VERSION } };
+  if (d.face.kind === 'animal') return { ...base, avatar: { kind: 'animal', id: d.face.id } };
+  if (d.face.kind === 'mask') return { ...base, avatar: { kind: 'fullmask', id: d.face.id } };
+  return { ...base, avatar: { kind: 'face' }, faceConsent: { version: FACE_CONSENT_VERSION, guardianPermissionChecked: tierNeedsGuardianBox(d, now) ? d.guardian : false }, glassesId: d.glasses, glassesWear: d.glassesWear, earsId: d.ears };
 }

@@ -5,6 +5,8 @@ import { BrushPlate } from '@/components/moonchat/BrushPlate';
 import { useRecoloured } from '@/lib/memberColor/useRecoloured';
 import type { McSpec } from '@/lib/memberColor/previewFlag';
 import { FONT, STAND_IN_FIGURE, type Tokens } from './theme';
+import { ART } from '@/lib/moonchat/faceBoxes';
+import { Accessories, type Acc } from './Glasses';
 
 export const TAP = 44;
 
@@ -52,7 +54,7 @@ export function MoonDots({ t, step, total }: { t: Tokens; step: number; total: n
 }
 
 /** the chibi (a stand-in body until the member's own figure exists), robe recoloured live; `spec` null = the original robe */
-export function Figure({ t, spec, h, id = STAND_IN_FIGURE, shadow = true, style }: { t: Tokens; spec: McSpec | null; h: number | string; id?: string; shadow?: boolean; style?: CSSProperties }) {
+export function Figure({ t, spec, h, id = STAND_IN_FIGURE, shadow = true, style, acc = null }: { t: Tokens; spec: McSpec | null; h: number | string; id?: string; shadow?: boolean; style?: CSSProperties; acc?: Acc | null }) {
   const url = `/lab/chibi2d/${id}.webp`;
   const map = useRecoloured(spec ? [url] : [], spec);
   const src = spec ? map[url] : url;
@@ -61,6 +63,9 @@ export function Figure({ t, spec, h, id = STAND_IN_FIGURE, shadow = true, style 
       {shadow && <span aria-hidden style={{ position: 'absolute', left: '14%', right: '14%', bottom: '1%', height: '5%', borderRadius: '50%', background: t.ground }} />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src ?? undefined} alt="" draggable={false} data-figure={spec ? `${spec.color}-${spec.style}` : 'plain'} data-ready={src ? '1' : '0'} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', opacity: src ? 1 : 0, transition: 'opacity .18s' }} />
+      {acc && (acc.glasses || acc.ears || acc.mask) && (
+        <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width="100%" height="100%" style={{ position: 'absolute', inset: 0 }} aria-hidden data-figure-acc={`${acc.mask ?? ''}${acc.glasses ?? ''}${acc.ears ?? ''}`}><Accessories acc={acc} figure={id} /></svg>
+      )}
     </div>
   );
 }
@@ -68,13 +73,14 @@ export function Figure({ t, spec, h, id = STAND_IN_FIGURE, shadow = true, style 
 /** a tiny crescent + stars on the night page; nothing on paper */
 export function Backdrop({ t }: { t: Tokens }) {
   if (t.deco === 'paper') return <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', backgroundImage: 'radial-gradient(rgba(120,90,30,.08) 1px, transparent 1.4px)', backgroundSize: '14px 14px' }} />;
-  const stars: [number, number, number][] = [[12, 18, 2], [78, 9, 1.6], [90, 34, 2.2], [30, 46, 1.4], [60, 62, 1.8], [8, 74, 1.5], [88, 84, 2], [44, 92, 1.4]];
+  const stars: [number, number, number][] = [[12, 10, 2], [78, 6, 1.6], [90, 22, 2.2], [30, 30, 1.4], [60, 40, 1.8], [8, 52, 1.5], [88, 60, 2], [44, 20, 1.4], [70, 74, 1.4], [20, 70, 1.6], [52, 8, 1.2], [96, 44, 1.4]];
   return (
     <>
-      <svg aria-hidden width="52" height="52" viewBox="0 0 52 52" style={{ position: 'absolute', right: 22, top: 76, pointerEvents: 'none' }}><path d="M26 2a24 24 0 1 0 22 33A19 19 0 0 1 26 2z" fill="#fff6de" opacity={0.92} /></svg>
-    <svg aria-hidden width="100%" height="100%" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-      {stars.map(([x, y, r], i) => <circle key={i} cx={`${x}%`} cy={`${y}%`} r={r} fill="#fff6de" opacity={0.55} />)}
-    </svg>
+      {/* outer space, and the Moon's own quilted floor (a strip of the plaza still: public/lab/moonchat/sky) under it */}
+      <svg aria-hidden width="100%" height="100%" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+        {stars.map(([x, y, r], i) => <circle key={i} cx={`${x}%`} cy={`${y}%`} r={r} fill="#fff6de" opacity={0.6} />)}
+      </svg>
+      <div aria-hidden data-floor style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 'min(14vh, 124px)', backgroundImage: 'url(/lab/profile/moon-floor.webp)', backgroundSize: 'cover', backgroundPosition: 'center top', pointerEvents: 'none', WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, #000 22%)', maskImage: 'linear-gradient(to bottom, transparent 0, #000 22%)' }} />
     </>
   );
 }

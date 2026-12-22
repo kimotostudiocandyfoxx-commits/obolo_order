@@ -1,12 +1,29 @@
 # Profile creation screen (lab `/lab/profile`)
 
-Built 2026-12-22 against `PROFILE-CONTRACT.md`. Lab only (not in the app nav). Mock adapter, no network, no photo upload.
+Built 2026-12-22 against `PROFILE-CONTRACT.md` plus the owner's later decisions (below). Lab only (not in the app nav). Mock adapter, no network, no photo upload.
 
-Flow (one decision per screen, moon-phase dots as progress): name (1-12) > birth year + month > face > member colour (8 planet discs, planet name = second cue) > robe style (two thumbnails: whitish R3 / full F2, live on the chibi via `useRecoloured`) > confirm > welcome.
+## Flow (one decision per screen, swipe carousels, moon-phase dots)
+name > birth year+month > face > member colour + robe style (one screen) > [結社のしるし (glasses) > ears, faces only] > confirm > welcome.
+* Every choice is ONE big round item in the centre of a snap carousel (neighbours smaller, arrows 44 px): animals, full-face masks, planet-disc colours, glasses, ears. Menus are data-driven (`components/profile/lists.ts`, `pickLists`): the UI renders whatever the list holds.
+* Colour step: the chibi in the robe, both styles (whitish R3, full F2) visible side by side, tap to pick style, swipe the planet discs to change colour; both recolour live (`useRecoloured`).
+* Background: outer space + a strip of the Moon plaza's own quilted floor (`public/lab/profile/moon-floor.webp`, cropped from `public/lab/moonchat/sky/moon-chat-ipad.webp`).
+* Names: step title 「結社のしるし」, copy 「みんなが つける けっしゃの しるし」 (adults: 「…おでこに あげても いいよ」); ears 「みみを えらぼう / どうぶつの みみを つけるよ」; guardian box 「おうちの人に ゆるしを もらっています」.
 
-Face: elementary and junior high = mask/animal only (12 animals; masks later); 16+ = photo or animal. Photo step = take / choose / retake / consent placeholder; the image lives only as an object URL in memory, dropped on retake, tier change and save. The PUT body carries `avatar:{kind:'face'}` + `faceConsent`, never pixels. `showPhoto` (= server `permissions.facePhoto`) is false by default; the lab turns it on.
+## Age rules (owner, latest)
+| tier | face choices | glasses | ears |
+|---|---|---|---|
+| elementary 8-12 | animal or full-face mask, never a face | - | - |
+| junior high 13-15 | full-face masks only; WITH the guardian box: face or mask | on the eyes only | required (face) |
+| high school 16-17 | animal / mask; WITH the guardian box: face too | on the eyes only | required (face) |
+| adult 18+ | face / animal / mask | everyone must pick a pair; eyes or forehead | required (face) |
+Purchases under 18 need guardian consent (note on confirm). Photo: memory only (object URL), never uploaded; the PUT body carries `avatar:{kind:'face'}` + `faceConsent`.
 
-Files: `lib/profile/{tier,flow,animals,flags,adapter}.ts` (+ `profile.test.ts`, 22 tests), `components/profile/*`, `app/lab/profile/page.tsx`, animals `public/lab/profile/animals/*.webp` (cut from `bati2-bases`).
-Rules mirrored from `packages/core-types/src/profile.ts` (the web app does not depend on it; tests pin the borders). Swap to the core = write one adapter with `get()` / `put()`.
-Lab params: `?look=night|paper &step= &name= &birth=2008-05 &animal= &mc= &robe= &now=2026-12-22 &photoui=0 &chrome=0`.
-Stills: `profile-flow/*.jpg`.
+## Fields used (contract + PROPOSED, to reconcile with core)
+Contract: `avatar`, `faceConsent{version,guardianPermissionChecked}`, `glassesId` (8 ids), `guardianPermissionChecked`, tiers, min age 8.
+Proposed: `glassesWear 'eyes'|'forehead'` (forehead 18+), `earsId` (an animal id, required with a face), avatar kind `fullmask` (+ ids: kitsune oni smile cat moon star rabbit plain). Junior-high face is NOT moon-only (planetAvatar not used).
+
+## Files
+`lib/profile/{tier,flow,animals,masks,glasses,flags,adapter}.ts` (+ `profile.test.ts`), `components/profile/*` (ProfileFlow, Carousel, Glasses (glasses / ears / masks as inline SVG), lists, ui, theme), `app/lab/profile/page.tsx`, assets `public/lab/profile/`.
+Rules mirrored from `packages/core-types/src/profile.ts` (the web app does not depend on it; tests pin the borders). Swap to the core = one adapter with `get()` / `put()`.
+Login hook (not built): after `POST /v1/auth/code/verify` answers `isNewAccount: true`, mount `<ProfileFlow adapter={coreAdapter} onDone={...} showPhoto={profile.permissions.facePhoto} />`.
+Lab params: `?look=night|paper &step=name|birth|face|colour|glasses|ears|confirm &name= &birth=2008-05 &animal= &mask= &photo=1 &guardian=1 &mc= &robe= &glasses= &wear=forehead &ears= &now= &photoui=0 &chrome=0`.
