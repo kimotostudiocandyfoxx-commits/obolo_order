@@ -43,3 +43,4 @@
 - 2026-12-22T04:42 telescope: sheet ok ¥3.20 (cost field 0.020625, quality medium); phase-2 ledger ¥455.37
 - 2026-12-22T04:42 telescope: split: by content columns [0,437,1001,1536]
 - 2026-12-22T04:42 telescope: object union 525x664px, canvas 1107px (fill 0.6), margin top 222px
+- 2026-12-22T04:43 swing: sheet error Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_4daa54a5b45943609008e1d3e4405b36.","responseContent":"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai. (no retry: paid)
