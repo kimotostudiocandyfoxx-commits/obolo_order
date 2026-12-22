@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { OBOLO_CARD_EVENT, oboloCardUnlocked, type OboloCardIntro } from '@/lib/oboloCard/unlock';
+import { oboloCardUnlocked, type OboloCardIntro } from '@/lib/oboloCard/unlock';
 import { cardPng, OboloCardFace } from './OboloCardFace';
 import { OboloScan } from './OboloScan';
 
