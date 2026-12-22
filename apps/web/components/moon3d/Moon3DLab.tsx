@@ -24,7 +24,7 @@ import { BluenaButton } from '@/components/moon/Bluena';
 import { ChatThread as ChatView } from '@/components/moon/ChatThread';
 import { preloadSofaAssets } from './SofaModel';
 import { loadShellGlb } from './shellGlb';
-import { loadRocketGlb } from './rocketModel';
+import { loadRocketGlb, ROCKET_DOOR_URL, ROCKET_URL } from './rocketModel';
 import { rocketOn, rocketOverrideFrom, rocketSizeFrom } from '@/lib/moon3d/rocket';
 import { craterFrom, floorFrom } from '@/lib/moon3d/groundOpts';
 import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
@@ -332,7 +332,8 @@ export function Moon3DLab() {
     // the modelled shell pad (?pad=9, the default) is fetched with the sofa: if it does not load, the procedural clam (pad 8) is used
     const shellP = summonOn(params.get('summon')) ? loadShellGlb() : Promise.resolve(null);
     // the decorative rocket (?rocket=0 turns it off; a failed load just leaves it out)
-    const rocketP = rocketOn(params.get('rocket')) ? loadRocketGlb() : Promise.resolve(null);
+    const rocketDoorOn = params.get('rocketdoor') === '1';
+    const rocketP = rocketOn(params.get('rocket')) ? loadRocketGlb(rocketDoorOn ? ROCKET_DOOR_URL : ROCKET_URL).then((d) => d ?? (rocketDoorOn ? loadRocketGlb(ROCKET_URL) : null)) : Promise.resolve(null);
     void Promise.all([params.get('sofa') === 'placeholder' ? Promise.resolve(null) : preloadSofaAssets(sofaV), shellP, rocketP]).then(([, shellData, rocketData]) => {
       if (gone) return;
       w = createMoonWorld({
@@ -381,7 +382,7 @@ export function Moon3DLab() {
       onTap: (t) => applyTapRef.current(t),
       jump: { on: params.get('jump') !== 'off', still: light || reduced },
       skyBlocked: () => jumpRef.current != null,
-      rocket: rocketData ? { data: rocketData, override: rocketOverrideFrom(params.get('rocketat')), size: rocketSizeFrom(params.get('rocketsize')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })() } : null,
+      rocket: rocketData ? { data: rocketData, override: rocketOverrideFrom(params.get('rocketat')), size: rocketSizeFrom(params.get('rocketsize')), window: rocketDoorOn && params.get('rocketwindow') === '1' ? { chibi: '/lab/chibi2d/d03-t.webp' } : null, enter: rocketDoorOn && params.get('rocketenter') === '1', reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })() } : null,
       summon: summonOn(params.get('summon')) ? { variant: shellData ? 9 : 8, shell: shellData, picker: 'holo', reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,
       onPreview: (id) => { bubbleId.current = id; setBubble(id); },
       onProject: (l) => onProjectRef.current(l),
