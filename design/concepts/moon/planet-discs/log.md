@@ -50,3 +50,9 @@
 - 2026-12-22T04:35 URANUS_UC: ok ¥9.81 (cost field 0.063282) 1024x1024 alpha=true 492924 bytes (total ¥224.3)
 - 2026-12-22T04:35 run done: ¥224.3
 - 2026-12-22 round 3: 7 pictures (Pluto lilac book A-D, Uranus U-A/U-B/U-C with heart), GH dry run estimate ¥67.2 (worst ¥70), max_yen 236; actual ¥68.53 (¥9.77-9.81 each), no retries. Ledger total ¥224.29. Cancelled round-2 run (id 50969466205): node step ran 04:09:52-04:10:06 UTC (14 s), killed as orphan; no result logged; a request may have been in flight (unverifiable from logs).
+- 2026-12-22T05:10 DRY RUN: model openai:gpt-image@2.5-sunburst quality high, size 1024x1024, cap ¥270, already spent ¥224.29
+- 2026-12-22T05:10 ESTIMATE: repo records ¥9.6 per 1024x1024 high picture with a reference (epic-planet-rich: 9.59, 9.60); docs list about $0.054-0.062 => ¥8.4-9.6. 4 pictures to make => about ¥38.4 expected, worst-case planning figure ¥10/pic => ¥40; total with earlier spend ¥264.3 vs cap ¥270; fits=true
+- 2026-12-22T05:10 plan MOON_MC: bg=transparent, prompt 1610 chars, ref design/concepts/moon/planet-discs/refs/r4-moon-base.webp exists=true, already made=false
+- 2026-12-22T05:10 plan MOON_MD: bg=transparent, prompt 1675 chars, ref design/concepts/moon/planet-discs/refs/r4-moon-base.webp exists=true, already made=false
+- 2026-12-22T05:10 plan MOON_ME: bg=transparent, prompt 1602 chars, ref design/concepts/moon/planet-discs/refs/r4-moon-base.webp exists=true, already made=false
+- 2026-12-22T05:10 plan MOON_MF: bg=transparent, prompt 1605 chars, ref design/concepts/moon/planet-discs/refs/r4-moon-base.webp exists=true, already made=false
