@@ -72,25 +72,7 @@ try {
   writeFileSync(ledgerF, JSON.stringify(ledger, null, 1));
   log(`sheet ok ¥${yen.toFixed(2)} (cost field ${d.cost}, quality ${QUALITY}); phase-2 ledger ¥${ledger.yen}`);
 } catch (e) { log(`sheet error ${String(e).split(KEY).join('***').slice(0, 500)} (no retry: paid)`); process.exit(0); }
-// split into front / side / back (content columns, else thirds), each a 1024 square on white
-const meta = await sharp(`${OUT}/${ITEM}/sheet.png`).metadata();
-const W = meta.width, H = meta.height;
-const { data, info } = await sharp(`${OUT}/${ITEM}/sheet.png`).flatten({ background: '#fff' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-const col = new Array(W).fill(0);
-for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * info.channels; if (data[i] < 235 || data[i + 1] < 235 || data[i + 2] < 235) col[x]++; }
-const runs = []; let st = -1, gap = 0;
-for (let x = 0; x < W; x++) { if (col[x] > 3) { if (st < 0) st = x; gap = 0; } else if (st >= 0 && ++gap > 24) { runs.push([st, x - gap]); st = -1; gap = 0; } }
-if (st >= 0) runs.push([st, W - 1]);
-const cuts = runs.length === 3 ? [0, Math.round((runs[0][1] + runs[1][0]) / 2), Math.round((runs[1][1] + runs[2][0]) / 2), W] : [0, Math.round(W / 3), Math.round(2 * W / 3), W];
-log(`split: ${runs.length === 3 ? 'by content columns' : `fallback thirds (found ${runs.length} runs)`} ${JSON.stringify(cuts)}`);
-const names = ['front', 'side', 'back'];
-// one common scale for all three views so the object keeps its size: square side = the widest piece / tallest content
-for (let i = 0; i < 3; i++) {
-  const w = cuts[i + 1] - cuts[i];
-  const piece = await sharp(`${OUT}/${ITEM}/sheet.png`).flatten({ background: '#fff' }).extract({ left: cuts[i], top: 0, width: w, height: H }).png().toBuffer();
-  const S = Math.max(w, H), l = Math.floor((S - w) / 2), t2 = Math.floor((S - H) / 2);
-  const sq = await sharp(piece).extend({ left: l, right: S - w - l, top: t2, bottom: S - H - t2, background: '#ffffff' }).resize(1024, 1024).png().toBuffer();
-  writeFileSync(`${OUT}/${ITEM}/${names[i]}.png`, sq);
-  writeFileSync(`${OUT}/${ITEM}/${names[i]}.webp`, await sharp(sq).webp({ quality: 88 }).toBuffer());
-}
+// split into front / side / back with a clear margin on every side (furniture-split.mjs)
+const { splitSheet } = await import('./furniture-split.mjs');
+await splitSheet(sharp, `${OUT}/${ITEM}/sheet.png`, `${OUT}/${ITEM}`, Number(process.env.FILL || 0.6), log);
 await sharp(`${OUT}/${ITEM}/sheet.png`).webp({ quality: 85 }).toFile(`${OUT}/${ITEM}/sheet.webp`);
