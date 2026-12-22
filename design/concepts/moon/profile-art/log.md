@@ -53,3 +53,6 @@
 - 2026-12-22T13:48 panda: ok gen ¥9.71 cut ¥0.09 glass(raw) cx 508 cy 611 r 195 (total ¥68.6) 104 KB
 - 2026-12-22T13:49 tiger: ok gen ¥9.71 cut ¥0.09 glass(raw) cx 512 cy 619 r 225 (total ¥78.4) 101 KB
 - 2026-12-22T13:49 run done (ears): ¥78.41
+- 2026-12-22T13:52 wolf: ok gen ¥9.73 cut ¥0.09 glass(raw) cx 511 cy 620 r 225 (total ¥9.8) 99 KB
+- 2026-12-22T13:53 panda: ok gen ¥9.76 cut ¥0.09 glass(raw) cx 512 cy 586 r 232 (total ¥19.7) 80 KB
+- 2026-12-22T13:53 run done (ears): ¥19.67
