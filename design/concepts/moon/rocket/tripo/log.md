@@ -1,2 +1,3 @@
 - 2026-12-22T00:16 [DRY] dry run: built the multiview request (3 images): {"pbr":false,"textureAlignment":"original_image","faceLimit":5000}
 - 2026-12-22T00:16 [DRY] dry run: wrote rocket-dry.glb through the save path, no call made
+- 2026-12-22T00:19 rocket: ok 803024 bytes, cost $0.3 = ¥46.5 pics=front+side+back taskUUID=8e8c20b0-358a-465f-89eb-2c2e02f3dfee
