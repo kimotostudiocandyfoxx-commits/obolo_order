@@ -1,0 +1,22 @@
+"""round 2 jobs (owner picks): Mercury now, Venus P2, Mars P1, Saturn now, Neptune P2, Uranus P1, Uranus P1+pink, Moon M-A, Moon M-B.  usage: python3 planet-disc-jobs-round2.py <planet-discs dir>"""
+import sys,json
+D=sys.argv[1];base=json.load(open(f'{D}/jobs-patterns.json'));byid={j['id']:j for j in base}
+COMMON=byid['MERCURY_P1']['prompt'].split('SUBJECT:')[0];TAIL=byid['MERCURY_P1']['prompt'].split('BACKGROUND:')[1];TAIL='BACKGROUND:'+TAIL
+def job(id,ref,subject,colours):return {"id":id,"ref":f"{D}/refs/{ref}","bg":"transparent","prompt":COMMON+f"SUBJECT: {subject} COLOURS: {colours} "+TAIL}
+HEART=' ICON: a small, pale, soft-white painted HEART icon on the body, in the same style as the icons of the other discs (small, pale, painted, slightly embossed); there is NO cube anywhere.'
+BOOK=' ICON: a small, pale, soft-white painted OPEN BOOK icon (two pages) on the body, in the same style as the icons of the other discs (small, pale, painted, slightly embossed). The surface must have NO heart shape at all (no heart-shaped region): only soft cream-tan mottling and, at most, a subtle irregular pale patch that does not read as a heart.'
+def fix(j,ref,kind):
+    j=dict(j);j['ref']=f"{D}/refs/{ref}"
+    if kind=='heart': j['prompt']=j['prompt'].replace('the pale cube icon','the pale heart icon').replace('SUBJECT:','SUBJECT:'+HEART)
+    return j
+jobs=[
+ job('MERCURY_NOW','r2-mercury-now.webp','a round planet with a soft cream-sand swirl across the lower part like a shoreline and a lighter glow at the top left; the pale music-note icon.','sea-teal body (the strongest it may get: #58BDB5, lighter and softer in the paler areas), cream-sand swirl #F0DDB8. Keep the same teal-and-sand look as the reference.'),
+ {**byid['VENUS_P2'],'id':'VENUS_P2'},{**byid['MARS_P1'],'id':'MARS_P1'},
+ job('SATURN_NOW','r2-saturn-now.webp','a round planet with soft horizontal bands and its big tilted ring (cream and tan ring bands) fully visible from tip to tip; the pale microphone icon.','butter yellow body (#F8E28E at the most), slightly deeper golden bands #EBC862 at the most, cream #FFF3C4 light bands; ring cream and soft tan. Keep the same look as the reference.'),
+ {**byid['NEPTUNE_P2'],'id':'NEPTUNE_P2'},fix({**byid['URANUS_P1'],'id':'URANUS_P1'},'pat-uranus-P1-heart.webp','heart'),
+ job('URANUS_PINK','r2-uranus-pink-heart.webp','a round planet with faint soft bands and its thin tilted ring fully visible tip to tip; the inside of the ring (between ring and planet) is plain see-through background, never white paper; the pale heart icon (and NO cube). Add a CUTE, LIGHT, SOFT PINK touch: the ring is a pale sakura pink, and a very faint pink blush glow on the lower part of the body; the body itself stays pale ice blue.','body pale ice blue (darkest #9FD3F0, main #B0DDF5, lightest #E4F5FD); ring pale sakura pink #F9CBDB (the strongest it may get); faint blush pink #F8D3E0 on the body.'),
+ job('MOON_MA','r2-moon-MA.webp','a round pale moon in very pale blue-grey with soft cream highlands; very subtly, three or four of its craters are soft rounded-square quilted cells in cream, each with a few small dashed lavender stitch marks around it, like the stitched quilt floor of a cosy plaza; everything else stays a simple soft watercolour moon. No icon.','body very pale blue-grey #DDE3EC (the strongest it may get), cream cells #F6EBD4, lavender stitch marks #B7A0D6. It must read as a pale grey moon, clearly not lilac or purple.'),
+ job('MOON_MB','r2-moon-MB.webp','a round pale moon whose whole surface is covered by gentle quilted cells: soft cream rounded-square cells outlined by dashed lavender stitches, seen on a sphere (cells smaller and curved toward the edge), on a pale blue-grey ground, like a stitched quilt; cute and soft, still clearly a pale moon. No icon.','ground pale blue-grey #DDE3EC, cream cells #F6EBD4 (the strongest it may get), lavender dashed stitches #B7A0D6. It must read as a pale grey-cream moon, clearly not lilac or purple.'),
+]
+pj=dict(byid['PLUTO_P3']);pj['ref']=f'{D}/refs/pat-pluto-P3-book.webp';pj['prompt']=(pj['prompt'].replace('a round planet with a soft paler heart-shaped region and gentle mottling; the pale heart icon.','a round planet with gentle cream-tan mottling and reddish-brown soft shadows.'+BOOK)).replace('and a pale heart, lilac','lilac');jobs.append(pj)
+json.dump(jobs,open(f'{D}/jobs-round2.json','w'),indent=1,ensure_ascii=False);print(len(jobs))

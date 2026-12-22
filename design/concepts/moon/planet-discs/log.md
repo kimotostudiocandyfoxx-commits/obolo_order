@@ -9,3 +9,14 @@
 - 2026-12-22 (dry runs, no spend; their own log lines were not saved by the first workflow version) planet-disc-trial dry run, jobs-trial.json: 4 pictures, expected about ¥38.4 (repo records ¥9.6 each, docs $0.054-0.062), worst-case planning ¥40, cap ¥65 for the whole job. jobs-jupiter.json: 2 pictures, expected ¥19.2, total ¥58.8 vs cap ¥65.
 - 2026-12-22 note: SATURN was requested with settings.background=transparent (works: real alpha returned); NEPTUNE was asked for a green key but came back with alpha as well (the matte handles both); URANUS, MERCURY, JUPITER_J2/J3 came back as flat key colour (#05F802 green / #F804F9 magenta, not exactly pure) and were keyed. No retries. Total spend ¥58.35 of the ¥65 cap (¥40 original + ¥25 Jupiter extension).
 - 2026-12-22 stage 1 (free): pattern mock-ups, cleaned mattes without orbit lines / tiny moons, sheets. stage 2 prepared (jobs-patterns.json, 24 jobs, refs/pat-*.webp), NOT dispatched, no spend. Spend still ¥58.35.
+- 2026-12-22T04:08 DRY RUN: model openai:gpt-image@2.5-sunburst quality high, size 1024x1024, cap ¥160, already spent ¥58.35
+- 2026-12-22T04:08 ESTIMATE: repo records ¥9.6 per 1024x1024 high picture with a reference (epic-planet-rich: 9.59, 9.60); docs list about $0.054-0.062 => ¥8.4-9.6. 9 pictures to make => about ¥86.4 expected, worst-case planning figure ¥10/pic => ¥90; total with earlier spend ¥148.3 vs cap ¥160; fits=true
+- 2026-12-22T04:08 plan MERCURY_NOW: bg=transparent, prompt 1561 chars, ref design/concepts/moon/planet-discs/refs/r2-mercury-now.webp exists=true, already made=false
+- 2026-12-22T04:08 plan VENUS_P2: bg=transparent, prompt 1484 chars, ref design/concepts/moon/planet-discs/refs/pat-venus-P2.webp exists=true, already made=false
+- 2026-12-22T04:08 plan MARS_P1: bg=transparent, prompt 1476 chars, ref design/concepts/moon/planet-discs/refs/pat-mars-P1.webp exists=true, already made=false
+- 2026-12-22T04:08 plan SATURN_NOW: bg=transparent, prompt 1580 chars, ref design/concepts/moon/planet-discs/refs/r2-saturn-now.webp exists=true, already made=false
+- 2026-12-22T04:08 plan NEPTUNE_P2: bg=transparent, prompt 1457 chars, ref design/concepts/moon/planet-discs/refs/pat-neptune-P2.webp exists=true, already made=false
+- 2026-12-22T04:08 plan URANUS_P1: bg=transparent, prompt 1570 chars, ref design/concepts/moon/planet-discs/refs/pat-uranus-P1.webp exists=true, already made=false
+- 2026-12-22T04:08 plan URANUS_PINK: bg=transparent, prompt 1793 chars, ref design/concepts/moon/planet-discs/refs/r2-uranus-pink.webp exists=true, already made=false
+- 2026-12-22T04:08 plan MOON_MA: bg=transparent, prompt 1755 chars, ref design/concepts/moon/planet-discs/refs/r2-moon-MA.webp exists=true, already made=false
+- 2026-12-22T04:08 plan MOON_MB: bg=transparent, prompt 1738 chars, ref design/concepts/moon/planet-discs/refs/r2-moon-MB.webp exists=true, already made=false
