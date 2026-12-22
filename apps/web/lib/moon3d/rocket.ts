@@ -109,17 +109,35 @@ export const doorTweenDone = (d: DoorTween) => d.t >= (d.to === 1 ? DOOR_OPEN_S 
 // ---- the enter prototype (?rocketenter=1): walk round to the door at the back, it opens, walk in (hidden), it closes; a second tap reverses it ----------------------------------------------------------
 export type Enter2 = { x: number; z: number };
 export type Circle = { x: number; z: number; r: number };
-export type EnterGeo = { door: Enter2; stand: Enter2; inside: Enter2; dir: Enter2; collider: Circle; /** every other collider the hero's walk must go round (scene units, already padded) */ others: Circle[] };
+/** the door plane (a point on it, its outward normal), for clipping the hero: what is behind it is inside the rocket */
+export type EnterGeo = { doorR: number; plane: { nx: number; nz: number; c: number }; door: Enter2; stand: Enter2; inside: Enter2; dir: Enter2; collider: Circle; /** every other collider the hero's walk must go round (scene units, already padded) */ others: Circle[] };
 export type EnterStage = 'idle' | 'walkTo' | 'opening' | 'goIn' | 'closing' | 'inside' | 'openingOut' | 'goOut' | 'closingOut';
 export type EnterState = { stage: EnterStage; t: number };
 export const enterIdle = (): EnterState => ({ stage: 'idle', t: 0 });
 /** which way the door faces in the plaza: the model's door is on its -z side, the group is yawed by `yaw` */
 export const doorDir = (yaw: number): Enter2 => ({ x: -Math.sin(yaw), z: -Math.cos(yaw) });
+/**
+ * The door's place in the model (measured on rocket_door.glb along the door's axis, model units, the model being 1.0 tall): the door plane is DOOR_R from the centre, the doorway's back wall BACK_R (the hero is clipped there:
+ * it walks into the recess, visible, and goes through the back wall into the dark), the hero's resting place inside INSIDE_R (behind the wall).
+ * The ground under the door is not flat: the pad's edge (0.36), the pad top (about 0.09), the lavender step (0.34 up, from 0.25 in) and the doorway floor (0.355): DOOR_PROFILE is the walking surface's height along the axis.
+ */
+export const DOOR_R = 0.235, BACK_R = 0.032, INSIDE_R = -0.08;
+export const DOOR_PROFILE: [number, number][] = [[0.4, 0], [0.37, 0.02], [0.345, 0.078], [0.3, 0.092], [0.27, 0.095], [0.245, 0.3], [0.23, 0.345], [0.1, 0.355], [0, 0.355]];
+/** the height (model units) of the surface the hero stands on at distance r (model units) from the rocket's middle along the door's axis (piecewise linear, flat outside the pad) */
+export function doorLift(r: number): number {
+  const P = DOOR_PROFILE;
+  if (r >= P[0][0]) return 0;
+  for (let i = 1; i < P.length; i++) if (r >= P[i][0]) { const [r0, y0] = P[i - 1], [r1, y1] = P[i], t = (r0 - r) / (r0 - r1); return y0 + (y1 - y0) * t * t * (3 - 2 * t); }
+  return P[P.length - 1][1];
+}
+/** the hero shrinks a little as it goes into the doorway (1 outside, about 0.9 at the back) */
+export const doorHeroScale = (rWorld: number, h: number) => 1 - 0.1 * Math.min(1, Math.max(0, (0.34 * h - rWorld) / (0.2 * h)));
 export function enterGeo(p: RocketPlace, yaw: number, walkerR: number, others: Circle[] = []): EnterGeo {
-  const dir = doorDir(yaw), hull = 0.3 * p.h;
+  const dir = doorDir(yaw), dr = DOOR_R * p.h, sr = dr + 1.0, ir = INSIDE_R * p.h;
+  const door = { x: p.x + dir.x * dr, z: p.z + dir.z * dr }, back = { x: p.x + dir.x * BACK_R * p.h, z: p.z + dir.z * BACK_R * p.h };
   return {
-    dir, door: { x: p.x + dir.x * hull, z: p.z + dir.z * hull }, stand: { x: p.x + dir.x * (hull + 0.9), z: p.z + dir.z * (hull + 0.9) },
-    inside: { x: p.x + dir.x * 0.04 * p.h, z: p.z + dir.z * 0.04 * p.h }, collider: { x: p.x, z: p.z, r: rocketColliderR(p, walkerR) }, others,
+    doorR: dr, dir, door, stand: { x: p.x + dir.x * sr, z: p.z + dir.z * sr }, inside: { x: p.x + dir.x * ir, z: p.z + dir.z * ir },
+    plane: { nx: dir.x, nz: dir.z, c: -(dir.x * back.x + dir.z * back.z) }, collider: { x: p.x, z: p.z, r: rocketColliderR(p, walkerR) }, others,
   };
 }
 export const enterBusy = (s: EnterState) => s.stage !== 'idle' && s.stage !== 'inside';
@@ -145,7 +163,9 @@ export function enterStep(s: EnterState, dt: number, hero: Enter2, g: EnterGeo, 
     case 'goIn': {
       const d = Math.hypot(hero.x - g.inside.x, hero.z - g.inside.z);
       if (d < 0.18) return o(go('closing'), { door: 'close', hide: 1, ghost: true, hold: true });
-      return o({ stage: 'goIn', t }, { steer: g.inside, ghost: true, hide: Math.max(0, Math.min(1, 1 - (d - 0.35) / 0.5)) });
+      const along = (hero.x - g.collider.x) * g.dir.x + (hero.z - g.collider.z) * g.dir.z; // how far out along the door's axis the hero is (0 = the rocket's middle)
+      // the door starts to shut as soon as the hero is through it (it is hidden by the doorway's back wall plane, not by shrinking into the ground)
+      return o({ stage: 'goIn', t }, { steer: g.inside, ghost: true, door: along < g.doorR - 0.25 ? 'close' : null });
     }
     case 'closing': return doorK < 0.02 && t > 0.4 ? o(go('inside'), { cam: 0, hide: 1, hold: true, ghost: true }) : o({ stage: 'closing', t }, { hide: 1, hold: true, ghost: true });
     case 'inside': return o(s, { cam: 0, hide: 1, hold: true, ghost: true });
@@ -153,7 +173,7 @@ export function enterStep(s: EnterState, dt: number, hero: Enter2, g: EnterGeo, 
     case 'goOut': {
       const d = Math.hypot(hero.x - g.stand.x, hero.z - g.stand.z);
       if (d < 0.2) return o(go('closingOut'), { door: 'close', ghost: true });
-      return o({ stage: 'goOut', t }, { steer: g.stand, ghost: true, hide: Math.max(0, Math.min(1, 1 - (Math.hypot(hero.x - g.inside.x, hero.z - g.inside.z) - 0.2) / 0.5)) });
+      return o({ stage: 'goOut', t }, { steer: g.stand, ghost: true });
     }
     case 'closingOut': return doorK < 0.02 && t > 0.4 ? o(go('idle'), { cam: 0 }) : o({ stage: 'closingOut', t }, { ghost: true });
   }
