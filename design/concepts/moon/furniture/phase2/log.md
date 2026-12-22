@@ -6,3 +6,4 @@
 - 2026-12-22T03:10 star: split: by content columns [0,616,911,1536]
 - 2026-12-22T03:11 lamp: sheet ok ¥3.00 (cost field 0.019344, quality medium); phase-2 ledger ¥8.99
 - 2026-12-22T03:11 lamp: split: by content columns [0,587,947,1536]
+- 2026-12-22T03:13 [DRY] cushion: dry run: built the multiview request (3 images) {"pbr":false,"textureAlignment":"original_image","faceLimit":6000}; ledger ¥8.99; one call is about ¥46.5

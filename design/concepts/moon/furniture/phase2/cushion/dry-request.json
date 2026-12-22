@@ -1,0 +1,16 @@
+[
+ {
+  "taskType": "3dInference",
+  "model": "tripo:v3.1@0",
+  "images": [
+   101647,
+   99315,
+   103271
+  ],
+  "settings": {
+   "pbr": false,
+   "textureAlignment": "original_image",
+   "faceLimit": 6000
+  }
+ }
+]
