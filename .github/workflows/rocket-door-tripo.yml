@@ -1,0 +1,75 @@
+name: Moon rocket with a door (Tripo multiview, one call)
+
+# DISPATCH ONLY. stage=dry is a free dry run of the save path; stage=tripo is exactly ONE Tripo call (about 46.5 yen, cap max_yen); refuses to call again when a result exists.
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'dry = free save-path check; tripo = ONE paid call'
+        required: true
+        default: 'dry'
+      max_yen:
+        description: 'hard cap in yen'
+        required: true
+        default: '55'
+
+concurrency:
+  group: rocket-door-tripo-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/moonassets
+            design/concepts/moon/rocket-door/turnaround
+            design/concepts/moon/rocket-door/tripo
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+      - name: Run
+        env:
+          STAGE: ${{ github.event.inputs.stage }}
+          MAXY: ${{ github.event.inputs.max_yen }}
+          FACE_LIMIT: '7000'
+          RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
+        run: |
+          export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
+          mkdir -p design/concepts/moon/rocket-door/tripo
+          if [ "$STAGE" = dry ]; then DRY=1 node scripts/moonassets/rocket-door-tripo.mjs design/concepts/moon/rocket-door/turnaround design/concepts/moon/rocket-door/tripo
+          elif [ "$STAGE" = tripo ]; then
+            [ -n "$RUNWARE_API_KEY" ] || { echo "RUNWARE_API_KEY secret is empty"; exit 1; }
+            node scripts/moonassets/rocket-door-tripo.mjs design/concepts/moon/rocket-door/turnaround design/concepts/moon/rocket-door/tripo
+          else echo "unknown stage"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rocket-door-tripo-raw
+          path: |
+            design/concepts/moon/rocket-door/tripo/*.glb
+            design/concepts/moon/rocket-door/tripo/*.json
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Save to the branch (GLB up to 8 MB, json, log)
+        if: always()
+        run: |
+          git config user.name "rocket-door-tripo"
+          git config user.email "rocket-door-tripo@users.noreply.github.com"
+          for f in design/concepts/moon/rocket-door/tripo/*; do
+            [ -f "$f" ] || continue
+            case "$f" in *.glb) [ "$(stat -c %s "$f")" -le 8388608 ] || { echo "skip big $f"; continue; };; esac
+            git add -f "$f"
+          done
+          git diff --cached --quiet && exit 0
+          git commit -m "Moon rocket door Tripo: ${{ github.event.inputs.stage }} results [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
