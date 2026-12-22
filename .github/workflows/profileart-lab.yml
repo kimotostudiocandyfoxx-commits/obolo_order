@@ -1,0 +1,65 @@
+name: Profile art lab (mirror + animal direction)
+
+# Profile screen concept art. DISPATCH ONLY (a push can never start a paid run).
+# Runware only (GPT image + RemBG for the mirror, FLUX.2 klein for the animal style direction); key only from the GitHub secret RUNWARE_API_KEY. Hard cap max_yen.
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'mirror = 5 round mirrors, dir = 3 style directions x 3 animals'
+        required: true
+        default: 'mirror'
+      max_yen:
+        description: 'stop once this run would spend more than this many yen'
+        required: true
+        default: '60'
+      dry:
+        description: '1 = no API calls, estimates only'
+        required: false
+        default: '0'
+
+concurrency:
+  group: profileart-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/profileart
+            design/concepts/moon/profile-art
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+      - name: Run
+        env:
+          TASK: ${{ github.event.inputs.task }}
+          MAXY: ${{ github.event.inputs.max_yen }}
+          DRYIN: ${{ github.event.inputs.dry }}
+          RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
+        run: |
+          if [ "$DRYIN" != 1 ] && [ -z "$RUNWARE_API_KEY" ]; then echo "RUNWARE_API_KEY secret is empty"; exit 1; fi
+          export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY" DRY="$DRYIN"
+          OUTD=design/concepts/moon/profile-art; [ "$DRYIN" = 1 ] && OUTD=/tmp/profileart-dry
+          echo "OUTD=$OUTD" >> "$GITHUB_ENV"
+          node scripts/profileart/make.mjs "$OUTD"
+      - name: Save to the branch (webp + logs only)
+        if: always()
+        run: |
+          [ "$DRYIN" = 1 ] && exit 0
+          git config user.name "profileart-lab"
+          git config user.email "profileart-lab@users.noreply.github.com"
+          git add -f design/concepts/moon/profile-art/*.webp design/concepts/moon/profile-art/log.md design/concepts/moon/profile-art/spent-*.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Profile art lab: pictures and logs [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
