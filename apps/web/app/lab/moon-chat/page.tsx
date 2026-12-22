@@ -68,6 +68,7 @@ function Lab() {
         micStyle={q.get('micmode') ? parseMicStyle(q.get('micmode')) : undefined}
         micScript={q.get('mictext') ?? undefined}
         mockRecv={q.get('mockrecv') === '1'}
+        mockRecvUnsend={q.get('mockrecvunsend') === '1'}
         attachFail={q.get('attachfail') === '1'}
         bagFull={q.get('bagfull') === '1'}
         firstLine={two ? 'ありがとう。でも、驚いたよ。' : motion ? 'ほら、見て！' : q.get('say') ?? undefined}

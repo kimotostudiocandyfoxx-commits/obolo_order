@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REPORTED_JA, SAVED_JA, ZOOM, canReport, canRetryDelivery, clampPan, clampZoom, deliveryNote, emptyLib, frameFor, gridFor, isSaved, nextDelivery, reportEntry, saveReceived, shortName, shouldDismiss, type Reportable } from './attachMsg';
+import { receiverSideUnsent, removeSavedCopy, REPORTED_JA, SAVED_JA, ZOOM, canReport, canRetryDelivery, clampPan, clampZoom, deliveryNote, emptyLib, frameFor, gridFor, isSaved, nextDelivery, reportEntry, saveReceived, shortName, shouldDismiss, type Reportable } from './attachMsg';
 import { canRetract, lastLiveText, retractEntries, type RetractEntry } from './retract';
 import { plateSlices } from './pages';
 import type { CardItem } from './workCard';
@@ -93,5 +93,25 @@ describe('viewer limits', () => {
     expect(clampZoom(0.3)).toBe(ZOOM.min); expect(clampZoom(9)).toBe(ZOOM.max); expect(clampZoom(2)).toBe(2);
     expect(clampPan(500, 1, 400)).toBe(0); expect(clampPan(500, 2, 400)).toBe(200); expect(clampPan(-500, 3, 400)).toBe(-400);
     expect(shouldDismiss(120, 1)).toBe(true); expect(shouldDismiss(120, 2)).toBe(false); expect(shouldDismiss(40, 1)).toBe(false);
+  });
+});
+
+describe('policy A: the sender unsends, the receiver\'s saved copy goes too', () => {
+  it('removing a saved copy takes the work and its reference, nothing else, and is idempotent', () => {
+    const other: CardItem = { ...CARD, id: 'w2', title: 'ほかの え' };
+    let lib = saveReceived(emptyLib(), CARD, FR, USE, 1).lib;
+    lib = saveReceived(lib, other, FR, USE, 2).lib;
+    const a = removeSavedCopy(lib, CARD);
+    expect(isSaved(a, CARD)).toBe(false); expect(isSaved(a, other)).toBe(true); expect(a.works).toHaveLength(1); expect(a.collected).toHaveLength(1);
+    expect(removeSavedCopy(a, CARD)).toBe(a); // already gone: nothing changes
+    expect(removeSavedCopy(emptyLib(), CARD).collected).toHaveLength(0);
+  });
+  it('a friend unsending an item I saved: the entry becomes a placeholder AND my copy is deleted', () => {
+    const lib = saveReceived(emptyLib(), CARD, FR, USE, 1).lib;
+    const entries = [{ key: 'f1', side: 'them' as const, kind: 'cards', cards: [CARD], chunks: [] as unknown[] }, { key: 'm1', side: 'me' as const, kind: 'cards', cards: [CARD], chunks: [] as unknown[] }];
+    const r = receiverSideUnsent(entries, lib, 'f1');
+    expect(r.lib.collected).toHaveLength(0); expect(r.entries[0]).toMatchObject({ retracted: true }); expect(r.entries[0].cards).toBeUndefined();
+    expect(r.entries[1].cards).toBeDefined(); // my own entry is not touched
+    expect(receiverSideUnsent(entries, lib, 'm1').lib).toBe(lib); // only a friend's item can be unsent from this side
   });
 });

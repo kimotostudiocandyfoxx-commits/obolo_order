@@ -35,9 +35,9 @@ import { PreviewMachine, bubbleGeom, planPreview, type PreviewPlan } from '@/lib
 import { useKeyboardInset } from '@/lib/moonchat/keyboard';
 import { readWorkCard, workCardMeta, type CardItem } from '@/lib/moonchat/workCard';
 import { BluenaSheet } from './BluenaSheet';
-import { AttachBubble } from './AttachBubble';
+import { AttachBubble, ATTACH_BTN_CSS } from './AttachBubble';
 import { MediaViewer } from './MediaViewer';
-import { DELIVERY_MS, canReport, emptyLib, isSaved, reportEntry, saveReceived } from '@/lib/moonchat/attachMsg';
+import { DELIVERY_MS, canReport, emptyLib, isSaved, receiverSideUnsent, reportEntry, saveReceived } from '@/lib/moonchat/attachMsg';
 import type { CollectionSource } from '@/lib/moon3d/collectionModel';
 import { useAttach } from './AttachTray';
 import { revokeItem } from '@/lib/moonchat/attachBrowser';
@@ -95,6 +95,8 @@ export type MoonChatViewProps = {
   micScript?: string;
   /** lab: the friend sends you a picture and a work card a few seconds after the chat opens (to see the received-item actions) */
   mockRecv?: boolean;
+  /** lab: 20 s after, the friend unsends the received picture (policy A: my saved copy goes too) */
+  mockRecvUnsend?: boolean;
   /** lab: the first send of an attachment fails (then the retry works) */
   attachFail?: boolean;
   /** lab: the Bluena bag is full (saving a received item shows the over-quota line) */
@@ -593,6 +595,8 @@ export function MoonChatView(p: MoonChatViewProps) {
   // received items: open (the viewer), put away in Bluena (a mock library; idempotent; the bag's rules), report (a quiet entry)
   const [lib, setLib] = useState<CollectionSource>(emptyLib);
   const [viewer, setViewer] = useState<CardItem | null>(null);
+  const libRef = useRef(lib); libRef.current = lib;
+  const entriesRef = useRef(entries); entriesRef.current = entries;
   const openItem = (ek: string, it: CardItem) => { setViewer(it); setEntries((c) => c.map((l) => (l.key === ek && l.side === 'them' ? { ...l, opened: true } : l))); };
   const saveItem = (ek: string) => {
     const l = entries.find((x) => x.key === ek);
@@ -603,6 +607,12 @@ export function MoonChatView(p: MoonChatViewProps) {
     if (r.lib !== lib) setLib(r.lib);
     if (r.state === 'full') { setEntries((c) => c.map((x) => (x.key === ek ? { ...x, saveNote: r.note } : x))); later(() => setEntries((c) => c.map((x) => (x.key === ek ? { ...x, saveNote: null } : x))), 4500); }
   };
+  useEffect(() => {
+    if (!p.mockRecv || !p.mockRecvUnsend) return;
+    const t = window.setTimeout(() => { const l = entriesRef.current.find((x) => x.side === 'them' && x.kind === 'cards' && !x.retracted); if (!l) return; const r = receiverSideUnsent(entriesRef.current, libRef.current, l.key); setEntries(r.entries); setLib(r.lib); }, 11000);
+    return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.mockRecv, p.mockRecvUnsend]);
   const reportItem = (ek: string) => setEntries((c) => reportEntry(c, ek));
   // lab: the friend sends you a picture and then a work card (synthetic pictures drawn here, never real photos)
   useEffect(() => {
@@ -1132,11 +1142,12 @@ export function MoonChatView(p: MoonChatViewProps) {
         const btn: React.CSSProperties = { flex: 'none', width: 46, height: 46, border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, display: 'grid', placeItems: 'center' };
         return (
           <div data-attach-draft-wrap style={{ position: 'absolute', left: 12, width: size.w - 24, bottom: bottomUi + 10, zIndex: 8 }}>
+            <style>{ATTACH_BTN_CSS}</style>
             {note && <div data-attach-note style={{ textAlign: 'center', fontSize: 13, fontFamily: FONT, color: CREAM, marginBottom: 6 }}><span style={{ background: '#1d1633ee', border: `2px solid ${CREAM}66`, borderRadius: 999, padding: '3px 12px' }}>{note}</span></div>}
             <BrushPlate dashed="15 8 9 7 21 9 7 8 13 10 6 9" seed={shelfHash('attach-draft')} fill="rgba(24,28,74,.95)" line="#f3e4c2" r={26} data-attach-draft="" style={{ height: 64, boxSizing: 'border-box', animation: calm ? undefined : 'mc-plate-in .2s ease-out both' }}>
               <div style={{ display: 'flex', alignItems: 'center', height: 59 }}>
                 <button data-attach-cancel aria-label="とりけし" onClick={() => attach.clear()} style={btn}><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4.5 4.5 C8 8.2 11.8 11.8 15.5 15.5 M15.5 4.5 C11.8 8.2 8 11.8 4.5 15.5" fill="none" stroke={CREAM} strokeWidth="2.6" strokeLinecap="round" /></svg></button>
-                <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, overflow: 'hidden' }}>
+                <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, overflow: 'visible' }}>
                   {items.map((it) => (
                     <span key={it.id} data-attach-item={it.kind} style={{ position: 'relative', width: 44, height: 44, flex: 'none' }}>
                       <span style={{ position: 'absolute', inset: 0, borderRadius: 11, overflow: 'hidden', border: `3px solid ${CREAM}`, boxSizing: 'border-box', background: '#4a78c8' }}>
@@ -1144,7 +1155,7 @@ export function MoonChatView(p: MoonChatViewProps) {
                         {it.thumb && <img src={it.thumb} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
                       </span>
                       {it.kind === 'video' && <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" style={{ position: 'absolute', left: 13, top: 13 }}><circle cx="12" cy="12" r="10.5" fill={NIGHT} stroke={CREAM} strokeWidth="2" /><path d="M9.6 7.6 L16.4 12 L9.6 16.4 Z" fill={CREAM} /></svg>}
-                      <button data-attach-remove aria-label="はずす" onClick={() => attach.remove(it.id)} style={{ position: 'absolute', right: -12, top: -12, width: 30, height: 30, border: 'none', background: 'transparent', padding: 0, cursor: 'pointer' }}><svg width="16" height="16" viewBox="0 0 22 22" aria-hidden><circle cx="11" cy="11" r="10" fill={CREAM} stroke={NIGHT} strokeWidth="2" /><path d="M7 7.3 C9.2 9.5 12.6 12.8 15 15 M15 7 C12.8 9.4 9.4 12.6 7 15" stroke={NIGHT} strokeWidth="2.2" strokeLinecap="round" fill="none" /></svg></button>
+                      <button data-attach-remove aria-label="はずす" onClick={() => attach.remove(it.id)} style={{ position: 'absolute', right: -20, top: -20, width: 44, height: 44, border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', display: 'grid', placeItems: 'center' }}><svg width="20" height="20" viewBox="-1 -1 24 24" style={{ overflow: 'visible' }} aria-hidden><circle cx="11" cy="11" r="10" fill={CREAM} stroke={NIGHT} strokeWidth="2" /><path d="M7 7.3 C9.2 9.5 12.6 12.8 15 15 M15 7 C12.8 9.4 9.4 12.6 7 15" stroke={NIGHT} strokeWidth="2.2" strokeLinecap="round" fill="none" /></svg></button>
                     </span>
                   ))}
                   {Array.from({ length: attach.busy }, (_, i) => <span key={`b${i}`} data-attach-busy style={{ width: 44, height: 44, borderRadius: 11, border: `3px dashed ${CREAM}88`, boxSizing: 'border-box', flex: 'none', opacity: 0.8, animation: calm ? undefined : 'mc-plate-in .6s ease-in-out infinite alternate' }} />)}

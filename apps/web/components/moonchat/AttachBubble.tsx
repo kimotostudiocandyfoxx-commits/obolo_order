@@ -17,6 +17,8 @@ import { FONT } from './TypeLine';
 const CREAM = '#fff6de';
 const NIGHT = '#1d1633';
 const PAINT = '#e8573d';
+/** every button of an attachment: no tap-highlight box, no square outline remnant, no native button paint behind the brush shape */
+export const ATTACH_BTN_CSS = `[data-attach-bubble] button,[data-attach-draft-wrap] button,[data-media-viewer] button,[data-unsend-menu] button{-webkit-tap-highlight-color:transparent;outline:none;-webkit-appearance:none;appearance:none;background-color:transparent;border-radius:0}[data-attach-bubble] button:focus-visible,[data-attach-draft-wrap] button:focus-visible{outline:2px solid #fff6de;outline-offset:2px;border-radius:14px}`;
 export const ATTACH_CSS = `@keyframes mc-sweep{0%{transform:translateX(-120%)}100%{transform:translateX(220%)}}@keyframes mc-check{0%{stroke-dashoffset:30}100%{stroke-dashoffset:0}}@keyframes mc-nudge{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1.06)}}`;
 
 export function KindMark({ item, size = 18, color = NIGHT }: { item: CardItem; size?: number; color?: string }) {
@@ -91,7 +93,7 @@ export function AttachBubble(p: AttachBubbleProps) {
   const recv = side === 'them';
   return (
     <div data-bigbubble="card" data-attach-bubble={n} data-delivery={delivery ?? 'sent'} data-side={side} style={{ position: 'relative', display: 'inline-block', maxWidth: '100%', ...p.style }}>
-      <style>{ATTACH_CSS}</style>
+      <style>{ATTACH_CSS + ATTACH_BTN_CSS}</style>
       <BrushPlate seed={shelfHash(seed + 'b')} fill={CREAM} line={NIGHT} r={20} style={{ padding: '10px 9px 10px', transform: side === 'me' ? 'rotate(.6deg)' : 'rotate(-.6deg)' }}>
         <span style={{ display: 'grid', gridTemplateColumns: `repeat(${g.cols}, auto)`, gap: 8, justifyContent: 'center' }}>
           {items.slice(0, n).map((it, i) => <Tile key={it.id} item={it} w={one ? one.w + 10 : (cell as number)} h={one ? one.h + 10 : (cell as number)} seed={`${seed}b${i}`} delivery={delivery} onOpen={p.onOpen} />)}

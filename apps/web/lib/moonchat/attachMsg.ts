@@ -55,6 +55,26 @@ export function saveReceived(lib: CollectionSource, item: CardItem, from: { id: 
   return { lib: { ...lib, works: [...lib.works, work], collected: [...lib.collected, { t: 'item', workId: id, addedAt: now }], seq: lib.seq + 1 }, state: 'saved', note: null };
 }
 
+/**
+ * POLICY A (owner decision 12/22): when the SENDER unsends, the receiver's SAVED COPY goes too. The message is deleted for all participants and so is everything derived from it:
+ * the work and its collected reference leave the receiver's library (idempotent; other items untouched). The server does the same for every copy it knows (`copies of this message`).
+ */
+export function removeSavedCopy(lib: CollectionSource, item: Pick<CardItem, 'id'>): CollectionSource {
+  const id = savedIdOf(item);
+  if (!lib.collected.some((c) => c.workId === id) && !lib.works.some((w) => w.id === id)) return lib;
+  return { ...lib, works: lib.works.filter((w) => w.id !== id), collected: lib.collected.filter((c) => c.workId !== id), folders: lib.folders.map((f) => ({ ...f, items: f.items.filter((e) => (e.t === 'item' ? e.workId !== id : true)) })) };
+}
+/** a friend unsent a message I received: the entry becomes the placeholder (its content dropped) and every saved copy of its items is removed */
+export function receiverSideUnsent<E extends { key: string; side: 'me' | 'them'; kind: string; cards?: CardItem[] }>(entries: readonly E[], lib: CollectionSource, key: string): { entries: E[]; lib: CollectionSource } {
+  let l = lib;
+  const out = entries.map((e) => {
+    if (e.key !== key || e.side !== 'them' || e.kind !== 'cards') return e;
+    for (const it of e.cards ?? []) l = removeSavedCopy(l, it);
+    return { ...e, retracted: true, retractedAt: Date.now(), cards: undefined, chunks: [] } as E;
+  });
+  return { entries: out, lib: l };
+}
+
 /** a received item that was reported: its content is dropped from the displayed state (the item shows 'ひょうじしません') */
 export type Reportable = { key: string; side: 'me' | 'them'; kind: 'text' | 'image' | 'cards'; cards?: unknown; chunks: unknown[]; reported?: boolean };
 export const canReport = (e: Reportable): boolean => e.side === 'them' && e.kind === 'cards' && !e.reported;

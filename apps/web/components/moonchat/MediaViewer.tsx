@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { clampPan, clampZoom, shouldDismiss } from '@/lib/moonchat/attachMsg';
 import type { CardItem } from '@/lib/moonchat/workCard';
 import { BtnArt, crossGlyph } from './ButtonArt';
+import { ATTACH_BTN_CSS } from './AttachBubble';
 import { FONT } from './TypeLine';
 
 /**
@@ -47,6 +48,7 @@ export function MediaViewer({ item, onClose }: { item: CardItem | null; onClose:
   const video = !!item.videoUrl;
   return (
     <div ref={box} data-media-viewer onPointerDown={video ? undefined : down} onPointerMove={video ? undefined : move} onPointerUp={video ? undefined : up} onPointerCancel={video ? undefined : up} style={{ position: 'absolute', inset: 0, zIndex: 40, background: '#0b0a24f2', display: 'grid', placeItems: 'center', touchAction: 'none', fontFamily: FONT, color: CREAM, opacity: 1 - Math.min(0.5, dy / 400), userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}>
+      <style>{ATTACH_BTN_CSS}</style>
       <button data-viewer-close aria-label="もどる" onPointerDown={(e) => e.stopPropagation()} onClick={onClose} style={{ position: 'absolute', left: 12, top: 12, width: 48, height: 48, border: 'none', background: 'transparent', padding: 0, cursor: 'pointer', zIndex: 2 }}><BtnArt kind="cancel" size={48} glyph={crossGlyph} /></button>
       {video ? (
         <video data-viewer-video src={item.videoUrl} controls playsInline autoPlay muted poster={item.imageUrl} style={{ maxWidth: '94%', maxHeight: '78%', borderRadius: 16, border: `4px solid ${CREAM}`, background: '#000' }} />
