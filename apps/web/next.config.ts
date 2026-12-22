@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/onboarding/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
+      // the Moon plaza's models and pictures (perf audit 2026-12-22: they were max-age=0, so every return visit asked again for ~50 files). They are replaced under the same
+      // names (a rocket is redrawn), so no immutable: an hour fresh, then shown at once while a new copy is fetched in the background
+      ...['/lab/moon/:path*', '/lab/moonchat/:path*', '/lab/planet-mini/heads/:path*', '/lab/chibi2d/:path*', '/planets/cast/:path*', '/art/:path*'].map((source) => ({ source, headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=604800' }] })),
       { source: '/story/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
       // the lists (the voices' manifest, the story parts) are asked again every time, so a new voice is heard at once,
       // and a voice redone under its own name comes within the hour (QA 13 R46); later rules win
