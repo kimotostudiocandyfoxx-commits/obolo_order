@@ -1,0 +1,2 @@
+- 2026-12-22T01:16 [DRY] dry run: built the multiview request (3 images): {"pbr":false,"textureAlignment":"original_image","faceLimit":7000}
+- 2026-12-22T01:16 [DRY] dry run: wrote rocket-dry.glb through the save path, no call made
