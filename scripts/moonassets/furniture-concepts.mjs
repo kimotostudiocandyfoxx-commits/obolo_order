@@ -75,14 +75,4 @@ for (const s of todo) {
 writeFileSync(`${OUT}/spent.json`, JSON.stringify({ yen: +spent.toFixed(2), costs, cap: CAP }, null, 1));
 log(`run done: ¥${spent.toFixed(1)}`);
 
-// labelled contact sheets (numbers + English ids only: runner fonts may lack Japanese)
-const NAMES = { sheetA: ['1 cloud-cushion', '2 plush-star', '3 round-table', '4 crescent-bookshelf', '5 crescent-swing'], sheetB: ['6 moon-lamp', '7 telescope', '8 moon-flower-pot', '9 mailbox', '10 mini-planet'] };
-const POS = [[1 / 6, 0.02], [3 / 6, 0.02], [5 / 6, 0.02], [1 / 3, 0.52], [2 / 3, 0.52]];
-for (const s of SHEETS) {
-  if (!existsSync(`${OUT}/${s.id}.png`)) continue;
-  const W = 1536, H = 1024;
-  const tags = NAMES[s.id].map((n, i) => { const x = Math.round(POS[i][0] * W), y = Math.round(POS[i][1] * H) + 14; return `<g><rect x="${x - 120}" y="${y}" width="240" height="40" rx="20" fill="#fff" fill-opacity=".9" stroke="#5a4a7a" stroke-width="2"/><text x="${x}" y="${y + 27}" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#33295a" text-anchor="middle">${n}</text></g>`; }).join('');
-  const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${tags}</svg>`);
-  await sharp(`${OUT}/${s.id}.png`).composite([{ input: svg }]).png().toFile(`${OUT}/contact-${s.id}.png`);
-  log(`contact-${s.id}.png written`);
-}
+// contact sheets (labelled): node scripts/moonassets/furniture-contact.mjs <out dir>  (free, no API)
