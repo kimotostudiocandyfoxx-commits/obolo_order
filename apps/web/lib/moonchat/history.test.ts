@@ -12,7 +12,7 @@ describe('history scroll state', () => {
     s = onHistScroll(s, M(698)); expect(s.open).toBe(false); // 2 px short of the newest line: closed
   });
   it('closes within closePx of the newest line and clears the marker', () => {
-    let s = onHistNewLine({ open: true, unseen: 0 }, 3);
+    let s = onHistNewLine({ open: true, unseen: 0, away: true }, 3);
     expect(s.unseen).toBe(3);
     s = onHistScroll(s, M(700 - HIST.closePx)); expect(s).toEqual(closedHist());
   });
@@ -25,9 +25,9 @@ describe('history scroll state', () => {
   });
   it('new lines never move the scroll while it is open, and only count when it is open', () => {
     expect(mayFollowNewest(closedHist())).toBe(true);
-    expect(mayFollowNewest({ open: true, unseen: 0 })).toBe(false);
+    expect(mayFollowNewest({ open: true, unseen: 0, away: true })).toBe(false);
     expect(onHistNewLine(closedHist())).toEqual(closedHist());
-    expect(onHistNewLine({ open: true, unseen: 1 })).toEqual({ open: true, unseen: 2 });
+    expect(onHistNewLine({ open: true, unseen: 1, away: true })).toEqual({ open: true, unseen: 2, away: true });
     expect(backToLatest()).toEqual(closedHist());
   });
   it('leave versus scroll: a drag in the history area or while it is open scrolls and never leaves; from the scene it still leaves', () => {
@@ -49,5 +49,18 @@ describe('history scroll state', () => {
     expect(v).toBe(0); expect(steps).toBeLessThan(2000); expect(total).toBeGreaterThan(100);
     expect(inertiaStep(-1, 16).dy).toBeLessThan(0);
     expect(inertiaStep(0, 16)).toEqual({ dy: 0, v: 0 });
+  });
+  it('REGRESSION (real iPad touch): opening by a drag starts at the newest line; the scroll to the bottom that follows must not close it again', () => {
+    let s = onHistDrag(closedHist(), 30); expect(s.open).toBe(true); expect(s.away).toBe(false);
+    s = onHistScroll(s, M(700)); expect(s.open).toBe(true); // the programmatic scroll to the bottom: still open
+    s = onHistScroll(s, M(700)); expect(s.open).toBe(true);
+    s = onHistScroll(s, M(550)); expect(s).toMatchObject({ open: true, away: true }); // the finger took it back in time
+    s = onHistScroll(s, M(699)); expect(s.open).toBe(false); // and back at the newest line it closes
+  });
+  it('REGRESSION: every older plate is reachable: scrolling back in steps goes all the way to the oldest (distance grows monotonically, never closes on the way)', () => {
+    let s = onHistDrag(closedHist(), 30);
+    const total = 2400, ch = 392;
+    for (let top = total - ch; top >= 0; top -= 120) { s = onHistScroll(s, { scrollTop: top, scrollHeight: total, clientHeight: ch }); expect(s.open).toBe(true); }
+    expect(distFromNewest({ scrollTop: 0, scrollHeight: total, clientHeight: ch })).toBe(total - ch);
   });
 });

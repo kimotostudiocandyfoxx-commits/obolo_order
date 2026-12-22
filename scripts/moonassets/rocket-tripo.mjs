@@ -21,7 +21,7 @@ const SAFE = (e) => (KEY ? String(e).split(KEY).join('***') : String(e)).slice(0
 const jpg = async (f) => `data:image/jpeg;base64,${(await sharp(`${PIC}/${f}.webp`).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer()).toString('base64')}`;
 if (DRY) {
   const dimgs = [await jpg('front'), await jpg('side'), await jpg('back')];
-  const req = [{ taskType: '3dInference', taskUUID: '<uuid>', model: 'tripo:v3.1@0', inputs: { images: dimgs.map((x) => `<data-uri jpeg ${x.length} chars>`) }, settings: { pbr: false, textureAlignment: 'original_image', faceLimit: 5000 }, outputType: 'URL', outputFormat: 'GLB', deliveryMethod: 'async', includeCost: true }];
+  const req = [{ taskType: '3dInference', taskUUID: '<uuid>', model: 'tripo:v3.1@0', inputs: { images: dimgs.map((x) => `<data-uri jpeg ${x.length} chars>`) }, settings: { pbr: false, textureAlignment: 'original_image', faceLimit: Number(process.env.FACE_LIMIT || 5000) }, outputType: 'URL', outputFormat: 'GLB', deliveryMethod: 'async', includeCost: true }];
   writeFileSync(`${OUT}/rocket-dry-request.json`, JSON.stringify(req, null, 1));
   log(`dry run: built the multiview request (${dimgs.length} images): ${JSON.stringify(req[0].settings)}`);
   writeFileSync(`${OUT}/rocket-dry.glb`, Buffer.from('dry-run dummy, not a real glb'));
@@ -40,7 +40,7 @@ const api = async (body, ms = 240_000) => {
 };
 const images = [await jpg('front'), await jpg('side'), await jpg('back')];
 const taskUUID = randomUUID();
-const settings = { pbr: false, textureAlignment: 'original_image', faceLimit: 5000 };
+const settings = { pbr: false, textureAlignment: 'original_image', faceLimit: Number(process.env.FACE_LIMIT || 5000) };
 try {
   // same request shape as the sofab call that worked; no retry on purpose (a second call would cost again)
   const first = await api([{ taskType: '3dInference', taskUUID, model: 'tripo:v3.1@0', inputs: { images }, settings, outputType: 'URL', outputFormat: 'GLB', deliveryMethod: 'async', includeCost: true }], 120_000);
