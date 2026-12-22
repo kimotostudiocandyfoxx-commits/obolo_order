@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { toonMat } from './paint';
-import { ROCKET, DOOR_OPEN_RAD, DOOR_YAW, doorTweenDone, doorTweenValue, rocketIdle, rocketYawToward, DEFAULT_CAM_XZ, type DoorTween, type RocketPlace, type V3 } from '@/lib/moon3d/rocket';
+import { ROCKET, DOOR_OPEN_RAD, rocketDoorYaw, doorTweenDone, doorTweenValue, rocketIdle, type DoorTween, type RocketPlace, type V3 } from '@/lib/moon3d/rocket';
 
 /**
  * The Moon rocket (public/lab/moon/rocket_door.glb: Tripo multiview of the owner's concept 1 with a back door, cut up by scripts/moonassets/rocket-door-process.mjs): ~4.3k triangles, ONE baked texture (no emissive,
@@ -62,7 +62,6 @@ export function buildRocket(data: RocketData, place: RocketPlace, decorate: <M e
     const nm = decorate(toonMat(interior ? { color: new THREE.Color(1, 1, 1), vertexColors: true, side: THREE.DoubleSide } : { map: old.map ?? null, color: glass ? new THREE.Color(0.9, 0.95, 1.12) : new THREE.Color(1, 1, 1), side: THREE.FrontSide }), 'rocket' + mats.length);
     if (nm.map) nm.map.colorSpace = THREE.SRGBColorSpace;
     m.material = nm; mats.push(nm);
-    m.frustumCulled = false; // the far ground bend moves the hull on the GPU, so the CPU's box test (at its unbent place) would wrongly cull it while it flies
   });
   const rocket = src.getObjectByName('rocket') as THREE.Mesh;
   // the hull rocks about a pivot on the pad's top: the hull and what is fixed to it (glass, door, doorway) sit in a pivot group, the meshes moved back down
@@ -73,7 +72,7 @@ export function buildRocket(data: RocketData, place: RocketPlace, decorate: <M e
   const group = new THREE.Group();
   group.name = 'moon-rocket';
   group.add(src);
-  const put = (p: RocketPlace) => { group.scale.setScalar(p.h); group.position.set(p.x, 0, p.z); group.rotation.y = rocketYawToward(p, DEFAULT_CAM_XZ.x, DEFAULT_CAM_XZ.z) + DOOR_YAW; };
+  const put = (p: RocketPlace) => { group.scale.setScalar(p.h); group.position.set(p.x, 0, p.z); group.rotation.y = rocketDoorYaw(p); };
   put(place);
   // ---- the door
   const doorNode = src.getObjectByName('door') as THREE.Mesh;
@@ -100,10 +99,13 @@ export function buildRocket(data: RocketData, place: RocketPlace, decorate: <M e
   // the hull's open underside (seen from below once it flies): a lilac cap under the collar
   const cap = new THREE.Mesh(new THREE.CircleGeometry(0.1, 20), scorchMat); cap.rotation.x = Math.PI / 2; cap.position.set(0, -0.052, 0); cap.visible = false; pivot.add(cap);
   let flying = false;
+  // the far ground bend moves the hull on the GPU, so the CPU's box test (at its unbent place) would wrongly cull it while it flies: culling is off only then (off screen it costs no draws at rest)
+  const cull = (on: boolean) => src.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.frustumCulled = on; });
   const flight: RocketBuild['flight'] = {
     active: () => flying,
-    reset: () => { flying = false; flame.visible = false; scorch.visible = false; cap.visible = false; pivot.quaternion.identity(); pivot.scale.set(1, 1, 1); pivot.position.set(0, ROCKET.padTopY, 0); },
+    reset: () => { cull(true); flying = false; flame.visible = false; scorch.visible = false; cap.visible = false; pivot.quaternion.identity(); pivot.scale.set(1, 1, 1); pivot.position.set(0, ROCKET.padTopY, 0); },
     set: (p) => {
+      if (!flying) cull(false);
       flying = true; scorch.visible = cap.visible = p.offset.y > 0.02 || p.offset.x !== 0 || p.offset.z !== 0;
       const yaw = group.rotation.y, cy = Math.cos(-yaw), sy = Math.sin(-yaw), h = group.scale.x; // world -> the group's local frame
       const loc = (v: V3) => ({ x: (v.x * cy + v.z * sy) / h, y: v.y / h, z: (-v.x * sy + v.z * cy) / h });
