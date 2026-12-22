@@ -1,5 +1,5 @@
 {
- "yen": 155.76,
+ "yen": 224.29,
  "costs": [
   {
    "pic": "SATURN",
@@ -144,6 +144,69 @@
    "size": "1024x1024",
    "hasAlpha": true,
    "bytes": 599364
+  },
+  {
+   "pic": "PLUTO_BOOK_A",
+   "bg": "transparent",
+   "yen": 9.78,
+   "usd": 0.063087,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 596684
+  },
+  {
+   "pic": "PLUTO_BOOK_B",
+   "bg": "transparent",
+   "yen": 9.78,
+   "usd": 0.063072,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 570100
+  },
+  {
+   "pic": "PLUTO_BOOK_C",
+   "bg": "transparent",
+   "yen": 9.77,
+   "usd": 0.063062,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 608122
+  },
+  {
+   "pic": "PLUTO_BOOK_D",
+   "bg": "transparent",
+   "yen": 9.78,
+   "usd": 0.063117,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 579624
+  },
+  {
+   "pic": "URANUS_UA",
+   "bg": "transparent",
+   "yen": 9.81,
+   "usd": 0.063287,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 502834
+  },
+  {
+   "pic": "URANUS_UB",
+   "bg": "transparent",
+   "yen": 9.8,
+   "usd": 0.063217,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 451062
+  },
+  {
+   "pic": "URANUS_UC",
+   "bg": "transparent",
+   "yen": 9.81,
+   "usd": 0.063282,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 492924
   }
  ]
 }
