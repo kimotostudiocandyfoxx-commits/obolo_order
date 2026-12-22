@@ -390,15 +390,17 @@ function ColourStep({ t, d, dispatch, wide, stageEl }: SP & { wide: boolean; sta
           })}
         </div>
       </div>
-      <div role="group" aria-label="いろ" style={{ display: 'flex', justifyContent: 'center', overflowX: 'auto' }}>
-        {MEMBER_COLOR_IDS.map((c, i) => (
-          <button key={c} type="button" aria-label={colourJa(c)} aria-pressed={i === idx} data-colour={c} onClick={() => dispatch({ t: 'colour', id: c })}
-            style={{ width: 44, height: 44, flex: 'none', border: 0, background: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={discUrl(c, 64)} alt="" draggable={false} style={{ width: i === idx ? 34 : 22, height: i === idx ? 34 : 22, objectFit: 'contain', transition: 'width .2s, height .2s', opacity: i === idx ? 1 : 0.75 }} />
-          </button>
-        ))}
-      </div>
+      {/* the planet discs: the centre one big, neighbours smaller on both sides, snap swipe; kept in sync with the rotating figures (swipe either one) */}
+      <Row>
+        <Carousel big label="結社の色" ink={t.ink} count={MEMBER_COLOR_IDS.length} index={idx} onIndex={(i) => dispatch({ t: 'colour', id: MEMBER_COLOR_IDS[i] })} size={wide ? 124 : 92} gap={wide ? -30 : -22}
+          render={(i, a) => (
+            <div data-colour-item={MEMBER_COLOR_IDS[i]} data-on={a ? '1' : '0'} style={{ position: 'relative', width: '100%', height: '100%' }}><RingDot t={t} on={a} />
+              <BrushPlate seed={50 + i} fill="transparent" line={t.plateLine} r={999} style={{ width: '100%', height: '100%', borderRadius: '50%' }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={discUrl(MEMBER_COLOR_IDS[i], 128)} alt={colourJa(MEMBER_COLOR_IDS[i])} draggable={false} data-colour={MEMBER_COLOR_IDS[i]} style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+              </BrushPlate></div>
+          )} />
+      </Row>
     </>
   );
 }
