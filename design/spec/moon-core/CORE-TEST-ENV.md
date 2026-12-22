@@ -34,7 +34,7 @@ A real Postgres (only if you want one): `DATABASE_URL=postgres://… CORE_ENV=te
 | `FACE_PHOTO_ENABLED` | face avatar / photo step may exist | false |
 | `LEGAL_GATE_L1_L12_PASSED` | the lawyer list (SIGN-OFF.md) is cleared; the owner flips it, nobody else | false |
 | `AUTH_NATIVE_ENABLED` | core's own e-mail-code login (section 5); needs `AUTH_PEPPER` | false |
-| `AUTH_SIGNUP_ENABLED` | may a NEW address create an account (off = existing accounts only) | false |
+| `AUTH_SIGNUP_ENABLED` | may a NEW account be created, **only with a valid single-use invite code** (off = existing accounts only) | false |
 | `MAIL_REAL_ENABLED` | send login mail through the real provider (needs `MAIL_API_KEY`, `MAIL_FROM`); off = console sender, test environment only | false |
 
 Face features need BOTH `FACE_PHOTO_ENABLED` and `LEGAL_GATE_L1_L12_PASSED`. A flag value other than `true` / `false` stops the process at start.
@@ -60,7 +60,7 @@ Off by default (`AUTH_NATIVE_ENABLED`). With it on, the core logs people in itse
 
 | Route | Request | Answer |
 |---|---|---|
-| `POST /v1/auth/code/request` | `{ "email": "a@b.jp" }` | `200 { "ok": true, "resendAfterSeconds": 60 }`. **The same answer for a known address, an unknown one and (signup off) one that may not sign up.** Malformed address `400 BAD_REQUEST {email, invalid}`. Limits `429 RATE_LIMITED` with `details.reason` `resend_too_soon` (60 s between codes), `too_many_codes` (5 per address per hour), `too_many_requests` (20 per client address per hour). |
+| `POST /v1/auth/code/request` | `{ "email": "a@b.jp", "inviteCode": "ABCDE-FGHJK" }` (`inviteCode` optional; only needed for a NEW account) | `200 { "ok": true, "resendAfterSeconds": 60 }`. **The same answer for a known address, an unknown one and (signup off) one that may not sign up.** Malformed address `400 BAD_REQUEST {email, invalid}`. Limits `429 RATE_LIMITED` with `details.reason` `resend_too_soon` (60 s between codes), `too_many_codes` (5 per address per hour), `too_many_requests` (20 per client address per hour). |
 | `POST /v1/auth/code/verify` | `{ "email": "a@b.jp", "code": "123456" }` | `200 { "token", "expiresAt", "userId", "isNewAccount" }`. EVERY failure (wrong, expired, used, unknown address, signup closed, locked) is the same `401 UNAUTHENTICATED {code, invalid_code}`. |
 | `POST /v1/auth/logout` | bearer | `200 { "ok": true }`, the session is revoked |
 
@@ -85,3 +85,18 @@ Off by default (`AUTH_NATIVE_ENABLED`). With it on, the core logs people in itse
 | Own SMTP (e.g. a Workspace relay) | depends on the plan | daily caps | needs an SMTP client dependency; not recommended for login mail |
 
 At the 300-person test, a few thousand mails a month is the upper bound, inside the free tier of the first row.
+
+### Invite-only sign-up (owner decision)
+
+* With `AUTH_SIGNUP_ENABLED=true`, a **new** account is created at `verify` only if the code row remembers an invite that is still open (unused, unexpired); the invite is then claimed in the same transaction (single use; two people racing for one invite: exactly one account). An existing account logs in without an invite, and a presented invite is not used up by it.
+* The invite is only REMEMBERED (as an HMAC) at `request`, never judged there: the answer is identical for an invited, an uninvited and a malformed-invite address (tested). Mail goes only to existing accounts and to addresses presenting an open invite, so someone without one just never receives a mail, and cannot learn anything from the answer; at `verify` every failure is the same 401. An invite is not tied to an address (it is a bearer code, 10 characters = 50 bits, shown `XXXXX-XXXXX`, case / hyphen / space insensitive); give each to one person over a channel you trust.
+* **Minting is admin only; there is no endpoint** (`/v1/auth/invites` is a 404, tested): `pnpm --filter @obolo/core mint-invites -- --count 10 --days 30 --note "first 300"` run with the server's environment (`DATABASE_URL`, `CORE_ENV`, `AUTH_PEPPER`). It prints the codes once; only their HMAC is stored (table `invites`: note, expiry, used_at, used_by). A lost code cannot be shown again: mint another. `dev:local` mints 3 and prints them at start.
+* Not built: revoking an unused invite (delete the row by hand for now), listing invites, an admin screen.
+
+## 6. Catalogues (masks, full masks, animals / ears, glasses shapes)
+
+All menus live in ONE place, `packages/core-types/src/profile.ts` (`MASK_IDS`, `FULLMASK_IDS`, `ANIMAL_IDS` (also the ears), `GLASSES_IDS`, `GLASSES_WEARS`). **To add a choice: add its id to that list** (lower-case letters, digits, hyphens, 2-24 characters), add the art; the options endpoint, the PUT validation and the screens pick it up, and the database needs no change (the glasses list check was dropped in migration 0010). Never remove or rename an id members may have chosen. The owner wants MANY hide-the-face choices, so expect these lists to grow often. A new kind of thing (accessories) needs a new list and new profile fields.
+
+## 7. Future face-photo route: requirements (not built)
+
+The original photo must be discarded right after the stylised result is made; no external service may retain or train on it; nothing runs before both face flags are on. Derived face data (stylised result, 3D head) may count as personal information: **legal item for the lawyer**, as is the self-declared guardian check mark for minors (L4). Details in `PROFILE-CONTRACT.md` ("Face photo: requirements").

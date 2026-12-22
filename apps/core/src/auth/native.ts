@@ -1,9 +1,10 @@
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
-import { and, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lt, or, sql } from 'drizzle-orm';
 import type { CoreConfig } from '../config';
 import type { Db } from '../db/db';
-import { authIdentities, loginCodes, sessions, users } from '../db/schema';
+import { authIdentities, invites, loginCodes, sessions, users } from '../db/schema';
 import { CoreError } from '../errors';
+import { inviteHash, inviteIsOpen, normalizeInvite } from './invites';
 import { loginMail, type MailSender } from './mail';
 
 export interface NativeAuthDeps {
@@ -30,6 +31,7 @@ export const sessionHash = (token: string): string => createHash('sha256').updat
 const sameHex = (a: string, b: string): boolean => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 const HOUR = 3600_000;
+class NoInvite extends Error {}
 const invalid = () => new CoreError('UNAUTHENTICATED', 'Invalid or expired code', undefined, { field: 'code', reason: 'invalid_code' });
 const lock = (tx: Db, key: string) => tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`);
 const isTest = (d: NativeAuthDeps) => d.cfg.CORE_ENV === 'test';
@@ -39,12 +41,15 @@ const isTest = (d: NativeAuthDeps) => d.cfg.CORE_ENV === 'test';
  * up: no account enumeration. Limits are per address and per client and are counted the same for every address. The mail is sent in the
  * background so the answer's timing does not tell either.
  */
-export async function requestCode(d: NativeAuthDeps, input: { email: string; ip: string | null }): Promise<{ ok: true; resendAfterSeconds: number }> {
+export async function requestCode(d: NativeAuthDeps, input: { email: string; ip: string | null; inviteCode?: string | null }): Promise<{ ok: true; resendAfterSeconds: number }> {
   const email = normalizeEmail(input.email);
   if (!email) throw new CoreError('BAD_REQUEST', 'Invalid e-mail address', undefined, { field: 'email', reason: 'invalid' });
   const now = d.clock();
   const eh = hmac(d, 'email', email);
   const ih = input.ip ? hmac(d, 'ip', input.ip) : null;
+  // the invite is only REMEMBERED here (as an HMAC), never judged: the answer is the same for every address and every invite
+  const invCode = input.inviteCode ? normalizeInvite(input.inviteCode) : null;
+  const ivh = invCode ? inviteHash(d.cfg.AUTH_PEPPER ?? '', invCode) : null;
   const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
 
   const send = await d.db.transaction(async (tx) => {
@@ -63,11 +68,12 @@ export async function requestCode(d: NativeAuthDeps, input: { email: string; ip:
     // a new code replaces the old ones (only the newest works)
     await tx.update(loginCodes).set({ consumedAt: now }).where(and(eq(loginCodes.emailHash, eh), isNull(loginCodes.consumedAt)));
     await tx.insert(loginCodes).values({
-      id: randomUUID(), emailHash: eh, codeHash: hmac(d, 'code', `${eh}:${code}`), ipHash: ih, createdAt: now,
+      id: randomUUID(), emailHash: eh, codeHash: hmac(d, 'code', `${eh}:${code}`), ipHash: ih, inviteHash: ivh, createdAt: now,
       expiresAt: new Date(now.getTime() + d.cfg.AUTH_CODE_TTL_SECONDS * 1000), test: isTest(d),
     });
     await tx.delete(loginCodes).where(lt(loginCodes.createdAt, new Date(now.getTime() - 24 * HOUR)));
-    return !!known || d.cfg.AUTH_SIGNUP_ENABLED;
+    // mail goes to people who may use it: an existing account, or (sign-up open) an address presenting an open invite
+    return !!known || (d.cfg.AUTH_SIGNUP_ENABLED && !!ivh && (await inviteIsOpen(tx as unknown as Db, ivh, now)));
   });
   if (send) void d.mail.send(loginMail(email, code, Math.round(d.cfg.AUTH_CODE_TTL_SECONDS / 60))).catch((e) => d.onMailError?.(e));
   return { ok: true, resendAfterSeconds: d.cfg.AUTH_RESEND_SECONDS };
@@ -101,10 +107,13 @@ export async function verifyCode(d: NativeAuthDeps, input: { email: string; code
     let userId = ident?.userId;
     let isNew = false;
     if (!ident) {
-      if (!d.cfg.AUTH_SIGNUP_ENABLED) return null;
+      if (!d.cfg.AUTH_SIGNUP_ENABLED || !c.inviteHash) return null;
       userId = randomUUID();
       const kind = isTest(d) ? 'test' : 'member'; // the real environment never holds a test-kind user
       await tx.insert(users).values({ id: userId, displayName: 'メンバー', kind, test: isTest(d), createdAt: now, updatedAt: now });
+      // claim the invite (single use). Two requests racing for one invite: the second finds it used and the whole account creation rolls back.
+      const claimed = await tx.update(invites).set({ usedAt: now, usedBy: userId }).where(and(eq(invites.codeHash, c.inviteHash), isNull(invites.usedAt), or(isNull(invites.expiresAt), gt(invites.expiresAt, now)))).returning({ id: invites.id });
+      if (claimed.length === 0) throw new NoInvite();
       [ident] = await tx.insert(authIdentities).values({ id: randomUUID(), userId, kind: 'email', identifierHash: eh, test: isTest(d), createdAt: now }).returning();
       isNew = true;
     } else {
@@ -116,6 +125,9 @@ export async function verifyCode(d: NativeAuthDeps, input: { email: string; code
     const expiresAt = new Date(now.getTime() + d.cfg.AUTH_SESSION_DAYS * 24 * HOUR);
     await tx.insert(sessions).values({ tokenHash: sessionHash(token), userId: userId!, method: 'email_code', createdAt: now, expiresAt, test: isTest(d) });
     return { token, expiresAt: expiresAt.toISOString(), userId: userId!, isNewAccount: isNew };
+  }).catch((e) => {
+    if (e instanceof NoInvite) return null; // lost the race for the invite: nothing was created
+    throw e;
   });
   if (!r) throw invalid();
   return r;

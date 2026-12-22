@@ -10,6 +10,7 @@
     "db:migrate": "node dist/db/migrate-cli.js",
     "seed": "tsx scripts/seed-test.ts",
     "dev:local": "tsx scripts/dev-local.ts",
+    "mint-invites": "tsx scripts/mint-invites.ts",
     "link-old-user": "tsx scripts/link-old-user.ts",
     "test": "vitest run --passWithNoTests"
   },

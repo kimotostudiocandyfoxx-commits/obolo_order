@@ -15,7 +15,11 @@ afterAll(async () => void (await Promise.all([w.close(), wFace.close()])));
 
 // December 2026: born 2018-05 = 8 (elementary), 2012-05 = 14 (junior high), 2009-05 = 17 (high school), 2000-05 = 26 (adult)
 const BORN = { elementary: { year: 2018, month: 5 }, junior_high: { year: 2012, month: 5 }, high_school: { year: 2009, month: 5 }, adult: { year: 2000, month: 5 } } as const;
-const body = (o: Record<string, unknown> = {}) => ({ displayName: 'たろう', birth: BORN.adult, memberColor: 'mint', robeStyle: 'whitish', avatar: { kind: 'animal', id: 'fox' }, ...o });
+// the default avatar fits the tier of the birth: junior high may only pick a FULL mask
+const body = (o: Record<string, unknown> = {}) => ({
+  displayName: 'たろう', birth: BORN.adult, memberColor: 'mint', robeStyle: 'whitish',
+  avatar: (o.birth as { year: number } | undefined)?.year === BORN.junior_high.year ? { kind: 'fullmask', id: 'oni' } : { kind: 'animal', id: 'fox' }, ...o,
+});
 const put = (x: World, as: string, b: unknown) => x.send('PUT', '/v1/me/profile', as, b);
 
 describe('GET /v1/me/profile before any profile', () => {
@@ -25,8 +29,8 @@ describe('GET /v1/me/profile before any profile', () => {
     expect(r.statusCode).toBe(200);
     expect(r.json()).toEqual({
       complete: false, writable: true, displayName: 'fresh', memberColor: null, robeStyle: null, avatar: null, birthSet: false, ageTier: null,
-      guardianConsent: false, faceConsent: null, guardianPermissionChecked: false, planetAvatar: null, glassesId: null,
-      permissions: { planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, purchases: 'blocked' },
+      guardianConsent: false, faceConsent: null, guardianPermissionChecked: false, planetAvatar: null, glassesId: null, glassesWear: null, earsId: null,
+      permissions: { planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'blocked' },
     });
   });
   it('needs login', async () => {
@@ -42,7 +46,7 @@ describe('PUT /v1/me/profile: happy path, idempotency, no birth leak', () => {
     expect(r1.statusCode).toBe(200);
     const j = r1.json();
     expect(j).toMatchObject({ complete: true, displayName: 'たろう', memberColor: 'mint', robeStyle: 'whitish', avatar: { kind: 'animal', id: 'fox' }, birthSet: true, ageTier: 'adult' });
-    expect(j.permissions).toEqual({ planets: true, avatarKinds: ['mask', 'animal'], facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, purchases: 'allowed' });
+    expect(j.permissions).toEqual({ planets: true, avatarKinds: ['mask', 'animal', 'fullmask'], facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: true, purchases: 'allowed' });
     expect(j.planetAvatar).toEqual({ kind: 'animal', id: 'fox' });
     expect(JSON.stringify(j)).not.toMatch(/2000|birthYear|birthMonth|"year"|"month"/);
     const [a] = await w.db.select().from(users).where(eq(users.id, u));
@@ -120,7 +124,7 @@ describe('age tiers', () => {
     expect(j.ageTier).toBe(t);
     expect(j.permissions.planets).toBe(t !== 'elementary');
     expect(j.permissions.purchases).toBe(t === 'adult' ? 'allowed' : 'needs_guardian_consent');
-    expect(j.permissions.avatarKinds).toEqual(['mask', 'animal']); // face flags are off
+    expect(j.permissions.avatarKinds).toEqual({ elementary: ['animal', 'fullmask'], junior_high: ['fullmask'], high_school: ['mask', 'animal', 'fullmask'], adult: ['mask', 'animal', 'fullmask'] }[t]); // face flags are off
   });
   it('a guardian consent recorded by the server (never by the PUT) opens purchases for a minor', async () => {
     const u = await w.user('tier-guardian');
@@ -169,18 +173,51 @@ describe('birth is locked once set', () => {
   });
 });
 
-describe('face avatar and consent: tier x flags', () => {
-  const face = (o: Record<string, unknown> = {}) => body({ avatar: { kind: 'face' }, faceConsent: { version: '1', guardianPermissionChecked: true }, glassesId: 'round', ...o });
-  const faceJh = (o: Record<string, unknown> = {}) => face({ birth: BORN.junior_high, planetAvatar: { kind: 'mask', id: 'oni' }, ...o });
-  it('flags off: a face avatar is FEATURE_DISABLED for high school and junior high, AGE_RESTRICTED for elementary', async () => {
+describe('avatar kinds per tier', () => {
+  const t = async (name: string, birth: unknown, avatar: unknown) => {
+    const u = await w.user(name);
+    return put(w, u, body({ birth, avatar }));
+  };
+  it('junior high: FULL masks only (no animal, no half mask, no face); elementary: animals and full masks; high school and adult: everything but a face (flag off)', async () => {
+    const jh = BORN.junior_high;
+    expect((await t('k-jh1', jh, { kind: 'fullmask', id: 'greek' })).json().avatar).toEqual({ kind: 'fullmask', id: 'greek' });
+    for (const [i, av] of [{ kind: 'animal', id: 'fox' }, { kind: 'mask', id: 'oni' }].entries()) {
+      const r = await t(`k-jh2${i}`, jh, av);
+      expect(r.statusCode).toBe(403);
+      expect(r.json()).toMatchObject({ code: 'AGE_RESTRICTED', details: { field: 'avatar', reason: 'tier_not_allowed' } });
+    }
+    expect((await t('k-el1', BORN.elementary, { kind: 'fullmask', id: 'oni' })).statusCode).toBe(200);
+    expect((await t('k-el2', BORN.elementary, { kind: 'animal', id: 'cat' })).statusCode).toBe(200);
+    expect((await t('k-el3', BORN.elementary, { kind: 'mask', id: 'opera' })).json().code).toBe('AGE_RESTRICTED');
+    for (const [i, av] of [{ kind: 'mask', id: 'opera' }, { kind: 'fullmask', id: 'topeng' }, { kind: 'animal', id: 'owl' }].entries()) {
+      expect((await t(`k-hs${i}`, BORN.high_school, av)).statusCode).toBe(200);
+      expect((await t(`k-ad${i}`, BORN.adult, av)).statusCode).toBe(200);
+    }
+  });
+  it('a fullmask id must be in the full-mask list', async () => {
+    const r = await t('k-bad', BORN.junior_high, { kind: 'fullmask', id: 'opera' });
+    expect(r.statusCode).toBe(400);
+    expect(r.json().details).toEqual({ field: 'avatar', reason: 'invalid' });
+  });
+  it('planetAvatar is superseded: always refused; the planet avatar read back equals the avatar', async () => {
+    const u = await w.user('k-planet');
+    const r = await put(w, u, body({ planetAvatar: { kind: 'mask', id: 'oni' } }));
+    expect(r.json()).toMatchObject({ code: 'BAD_REQUEST', details: { field: 'planetAvatar', reason: 'not_allowed' } });
+    expect((await put(w, u, body())).json().planetAvatar).toEqual({ kind: 'animal', id: 'fox' });
+  });
+});
+
+describe('face avatar: tier x flags x check mark x glasses x ears', () => {
+  const ears = 'fox', glasses = 'round';
+  const face = (o: Record<string, unknown> = {}) => body({ avatar: { kind: 'face' }, faceConsent: { version: '1', guardianPermissionChecked: true }, glassesId: glasses, glassesWear: 'eyes', earsId: ears, ...o });
+  it('flags off: a face is FEATURE_DISABLED for junior high, high school and adults, AGE_RESTRICTED for elementary', async () => {
     const hs = await w.user('face-off-hs');
     const r = await put(w, hs, face({ birth: BORN.high_school }));
     expect(r.statusCode).toBe(403);
     expect(r.json()).toMatchObject({ code: 'FEATURE_DISABLED', details: { field: 'avatar', reason: 'face_disabled' } });
-    const jh = await w.user('face-off-jh');
-    expect((await put(w, jh, faceJh())).json().code).toBe('FEATURE_DISABLED');
-    const el = await w.user('face-off-el');
-    expect((await put(w, el, face({ birth: BORN.elementary }))).json().code).toBe('AGE_RESTRICTED');
+    expect((await put(w, await w.user('face-off-ad'), face())).json().code).toBe('FEATURE_DISABLED');
+    expect((await put(w, await w.user('face-off-jh'), face({ birth: BORN.junior_high }))).json().code).toBe('FEATURE_DISABLED');
+    expect((await put(w, await w.user('face-off-el'), face({ birth: BORN.elementary }))).json().code).toBe('AGE_RESTRICTED');
   });
   it('only ONE of the two flags on is still closed', async () => {
     for (const f of [{ FACE_PHOTO_ENABLED: 'true' }, { LEGAL_GATE_L1_L12_PASSED: 'true' }] as Record<string, string>[]) {
@@ -191,115 +228,111 @@ describe('face avatar and consent: tier x flags', () => {
       await x.close();
     }
   });
-  it('both flags on: elementary never; consent required; under 18 needs the check mark; junior high needs a planet mask', async () => {
-    const e = await wFace.user('f-el');
-    const r0 = await put(wFace, e, face({ birth: BORN.elementary }));
-    expect(r0.statusCode).toBe(403);
-    expect(r0.json().code).toBe('AGE_RESTRICTED'); // even with the check mark
-
+  it('elementary never gets a face, check mark or not', async () => {
+    const r = await put(wFace, await wFace.user('f-el'), face({ birth: BORN.elementary }));
+    expect(r.statusCode).toBe(403);
+    expect(r.json()).toMatchObject({ code: 'AGE_RESTRICTED', details: { field: 'avatar', reason: 'tier_not_allowed' } });
+  });
+  it('junior high: unchecked = full masks only; checked = a face like high school (glasses on the eyes, ears), NOT Moon-only, no planet mask', async () => {
+    const jh = await wFace.user('f-jh');
+    const un = await put(wFace, jh, body({ birth: BORN.junior_high }));
+    expect(un.json().permissions).toMatchObject({ avatarKinds: ['fullmask'], facePhoto: true, faceNeedsGuardianPermission: true, faceMoonOnly: false, planets: true });
+    for (const fc of [{ version: '1' }, { version: '1', guardianPermissionChecked: false }]) {
+      const r = await put(wFace, jh, face({ birth: BORN.junior_high, faceConsent: fc }));
+      expect(r.statusCode).toBe(403);
+      expect(r.json().details).toEqual({ field: 'faceConsent', reason: 'guardian_permission_required' });
+    }
+    expect((await put(wFace, jh, face({ birth: BORN.junior_high, glassesWear: 'forehead' }))).json().details).toEqual({ field: 'glassesWear', reason: 'eyes_required' });
+    expect((await put(wFace, jh, face({ birth: BORN.junior_high, earsId: undefined }))).json().details).toEqual({ field: 'earsId', reason: 'required' });
+    expect((await put(wFace, jh, face({ birth: BORN.junior_high, glassesId: undefined }))).json().details).toEqual({ field: 'glassesId', reason: 'required' });
+    const ok = await put(wFace, jh, face({ birth: BORN.junior_high }));
+    expect(ok.statusCode).toBe(200);
+    expect(ok.json()).toMatchObject({ avatar: { kind: 'face', id: null }, planetAvatar: { kind: 'face', id: null }, glassesWear: 'eyes', guardianPermissionChecked: true, permissions: { avatarKinds: ['face', 'fullmask'], planets: true, faceMoonOnly: false } });
+    expect((await put(wFace, jh, face({ birth: BORN.junior_high, planetAvatar: { kind: 'mask', id: 'oni' } }))).json().details).toEqual({ field: 'planetAvatar', reason: 'not_allowed' });
+    expect((await put(wFace, jh, face({ birth: BORN.junior_high }))).json()).toEqual(ok.json());
+    expect((await put(wFace, jh, body({ birth: BORN.junior_high, avatar: { kind: 'animal', id: 'fox' } }))).json().code).toBe('AGE_RESTRICTED');
+  });
+  it('high school: consent + check mark + glasses on the eyes + ears; recorded with time and version; same PUT again adds no row', async () => {
     const hs = await wFace.user('f-hs');
-    const noConsent = await put(wFace, hs, body({ birth: BORN.high_school, avatar: { kind: 'face' } }));
-    expect(noConsent.json()).toMatchObject({ code: 'BAD_REQUEST', details: { field: 'faceConsent', reason: 'consent_required' } });
+    expect((await put(wFace, hs, body({ birth: BORN.high_school, avatar: { kind: 'face' }, glassesId: glasses, glassesWear: 'eyes', earsId: ears }))).json().details).toEqual({ field: 'faceConsent', reason: 'consent_required' });
     for (const fc of [{ version: '1' }, { version: '1', guardianPermissionChecked: false }]) {
       const r = await put(wFace, hs, face({ birth: BORN.high_school, faceConsent: fc }));
       expect(r.statusCode).toBe(403);
       expect(r.json()).toMatchObject({ code: 'AGE_RESTRICTED', details: { field: 'faceConsent', reason: 'guardian_permission_required' } });
     }
-    expect((await wFace.get('/v1/me/profile', hs)).json().avatar).toBeNull(); // nothing written
+    expect((await wFace.get('/v1/me/profile', hs)).json().avatar).toBeNull();
     const ok = await put(wFace, hs, face({ birth: BORN.high_school }));
     expect(ok.statusCode).toBe(200);
-    expect(ok.json()).toMatchObject({ avatar: { kind: 'face', id: null }, planetAvatar: { kind: 'face', id: null }, guardianPermissionChecked: true, permissions: { avatarKinds: ['face', 'mask', 'animal'], facePhoto: true, faceMoonOnly: false, faceNeedsGuardianPermission: true, purchases: 'needs_guardian_consent' } });
-    expect(ok.json().faceConsent).toMatchObject({ version: '1', guardianConsent: false, guardianPermissionChecked: true });
-    expect(ok.json().faceConsent.acceptedAt).toBe(wFace.clock().toISOString()); // timestamp recorded
-    expect((await put(wFace, hs, face({ birth: BORN.high_school, planetAvatar: { kind: 'mask', id: 'oni' } }))).json().details).toEqual({ field: 'planetAvatar', reason: 'not_allowed' });
-    await put(wFace, hs, face({ birth: BORN.high_school })); // same again
+    expect(ok.json()).toMatchObject({
+      avatar: { kind: 'face', id: null }, glassesId: 'round', glassesWear: 'eyes', earsId: 'fox', guardianPermissionChecked: true,
+      permissions: { avatarKinds: ['face', 'mask', 'animal', 'fullmask'], facePhoto: true, faceNeedsGuardianPermission: true, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' },
+    });
+    expect(ok.json().faceConsent).toMatchObject({ version: '1', guardianConsent: false, guardianPermissionChecked: true, acceptedAt: wFace.clock().toISOString() });
+    expect((await put(wFace, hs, face({ birth: BORN.high_school }))).json()).toEqual(ok.json());
     expect(await wFace.db.select().from(faceConsents).where(eq(faceConsents.userId, hs))).toHaveLength(1);
     wFace.advance(1000);
-    await put(wFace, hs, face({ birth: BORN.high_school, faceConsent: { version: '2', guardianPermissionChecked: true } })); // new text version = new row
+    await put(wFace, hs, face({ birth: BORN.high_school, faceConsent: { version: '2', guardianPermissionChecked: true } }));
     expect(await wFace.db.select().from(faceConsents).where(eq(faceConsents.userId, hs))).toHaveLength(2);
-    const back = await put(wFace, hs, body({ birth: BORN.high_school, avatar: { kind: 'animal', id: 'cat' } }));
-    expect(back.json().avatar).toEqual({ kind: 'animal', id: 'cat' });
-    expect(back.json().faceConsent.version).toBe('2');
-    // without the check mark mask / animal always work
     const hs2 = await wFace.user('f-hs2');
-    const p = await put(wFace, hs2, body({ birth: BORN.high_school }));
-    expect(p.json().permissions).toMatchObject({ avatarKinds: ['mask', 'animal'], facePhoto: true, faceNeedsGuardianPermission: true });
+    expect((await put(wFace, hs2, body({ birth: BORN.high_school }))).json().permissions).toMatchObject({ avatarKinds: ['mask', 'animal', 'fullmask'], facePhoto: true, faceNeedsGuardianPermission: true });
   });
-  it('junior high: face on the Moon only, a mask / animal for the planets is required; without the check mark mask / animal only', async () => {
-    const j = await wFace.user('f-jh');
-    expect((await put(wFace, j, faceJh({ faceConsent: { version: '1' } }))).json().details.reason).toBe('guardian_permission_required');
-    const noPlanet = await put(wFace, j, face({ birth: BORN.junior_high }));
-    expect(noPlanet.json()).toMatchObject({ code: 'BAD_REQUEST', details: { field: 'planetAvatar', reason: 'required' } });
-    expect((await put(wFace, j, faceJh({ planetAvatar: { kind: 'face' } }))).statusCode).toBe(400);
-    const ok = await put(wFace, j, faceJh());
+  it('every face needs glasses, how they are worn, and ears (adults too, no null)', async () => {
+    for (const birth of [BORN.high_school, BORN.adult]) {
+      for (const [field, o] of [['glassesId', { glassesId: undefined }], ['glassesId', { glassesId: null }], ['glassesWear', { glassesWear: undefined }], ['glassesWear', { glassesWear: null }], ['earsId', { earsId: undefined }], ['earsId', { earsId: null }]] as const) {
+        const r = await put(wFace, await wFace.user(`g-${birth.year}-${field}-${String(Object.values(o)[0])}`), face({ birth, ...o }));
+        expect(r.statusCode, `${birth.year} ${field}`).toBe(400);
+        expect(r.json().details).toEqual({ field, reason: 'required' });
+      }
+    }
+  });
+  it('under 18 the glasses stay on the eyes; an adult may push them up on the forehead', async () => {
+    const hs = await wFace.user('g-hs-fore');
+    const r = await put(wFace, hs, face({ birth: BORN.high_school, glassesWear: 'forehead' }));
+    expect(r.statusCode).toBe(403);
+    expect(r.json()).toMatchObject({ code: 'AGE_RESTRICTED', details: { field: 'glassesWear', reason: 'eyes_required' } });
+    const ad = await wFace.user('g-ad-fore');
+    const ok = await put(wFace, ad, face({ glassesWear: 'forehead', glassesId: 'visor', earsId: 'owl', faceConsent: { version: '1' } }));
     expect(ok.statusCode).toBe(200);
-    expect(ok.json()).toMatchObject({ avatar: { kind: 'face', id: null }, planetAvatar: { kind: 'mask', id: 'oni' }, permissions: { planets: true, faceMoonOnly: true, avatarKinds: ['face', 'mask', 'animal'] } });
-    expect((await put(wFace, j, faceJh())).json()).toEqual(ok.json()); // idempotent
-    // a friend sees both, and no consent data
-    const f = await wFace.user('f-jh-friend');
-    await wFace.friends(j, f);
-    const pub = (await wFace.get(`/v1/users/${j}/profile`, f)).json();
-    expect(pub).toMatchObject({ avatar: { kind: 'face', id: null }, planetAvatar: { kind: 'mask', id: 'oni' }, glassesId: 'round' });
-    expect(JSON.stringify(pub)).not.toMatch(/consent|guardian|permission/i);
-    // switching to a mask clears the planet mask
-    const m = await put(wFace, j, body({ birth: BORN.junior_high, avatar: { kind: 'mask', id: 'kitsune' } }));
-    expect(m.json()).toMatchObject({ avatar: { kind: 'mask', id: 'kitsune' }, planetAvatar: { kind: 'mask', id: 'kitsune' } });
-    expect((await put(wFace, j, body({ birth: BORN.junior_high, planetAvatar: { kind: 'mask', id: 'oni' } }))).json().details.reason).toBe('not_allowed');
+    expect(ok.json()).toMatchObject({ glassesWear: 'forehead', glassesId: 'visor', earsId: 'owl', guardianPermissionChecked: false, permissions: { faceNeedsGuardianPermission: false, foreheadGlassesAllowed: true } });
   });
-  it('adult: a face needs only the flags and the consent version; the check mark is not asked', async () => {
-    const adult = await wFace.user('f-ad');
-    const r = await put(wFace, adult, face({ faceConsent: { version: '1' } }));
-    expect(r.statusCode).toBe(200);
-    expect(r.json()).toMatchObject({ guardianPermissionChecked: false, permissions: { faceNeedsGuardianPermission: false } });
+  it('unknown glasses / wear / ears are invalid; ears take the animal ids only', async () => {
+    const ad = await wFace.user('g-bad');
+    for (const [field, o] of [['glassesId', { glassesId: 'monocle' }], ['glassesWear', { glassesWear: 'nose' }], ['earsId', { earsId: 'oni' }]] as const) {
+      expect((await put(wFace, ad, face(o))).json().details).toEqual({ field, reason: 'invalid' });
+    }
+  });
+  it('non-face avatars take no glasses, wear, ears or consent (null is fine)', async () => {
+    const ad = await wFace.user('g-none');
+    for (const [field, o] of [['glassesId', { glassesId: 'round' }], ['glassesWear', { glassesWear: 'eyes' }], ['earsId', { earsId: 'fox' }]] as const) {
+      expect((await put(wFace, ad, body({ ...o }))).json().details).toEqual({ field, reason: 'not_allowed' });
+    }
+    expect((await put(wFace, ad, body({ glassesId: null, glassesWear: null, earsId: null }))).statusCode).toBe(200);
+  });
+  it('friends see the glasses and ears, never the consent; switching away from the face clears them', async () => {
+    const hs = await wFace.user('g-pub');
+    const friend = await wFace.user('g-pub-friend');
+    await wFace.friends(hs, friend);
+    await put(wFace, hs, face({ birth: BORN.high_school, glassesId: 'heart', earsId: 'cat' }));
+    const pub = (await wFace.get(`/v1/users/${hs}/profile`, friend)).json();
+    expect(pub).toMatchObject({ avatar: { kind: 'face', id: null }, glassesId: 'heart', glassesWear: 'eyes', earsId: 'cat' });
+    expect(JSON.stringify(pub)).not.toMatch(/consent|guardian|permission|birth|tier/i);
+    const back = await put(wFace, hs, body({ birth: BORN.high_school, avatar: { kind: 'fullmask', id: 'kente' } }));
+    expect(back.json()).toMatchObject({ glassesId: null, glassesWear: null, earsId: null, faceConsent: { version: '1' } });
+    expect((await wFace.get(`/v1/users/${hs}/profile`, friend)).json()).toMatchObject({ glassesId: null, glassesWear: null, earsId: null });
   });
   it('the guardian check mark does not open purchases (that stays server-set)', async () => {
-    const hs = await wFace.user('f-hs-buy');
-    const j = (await put(wFace, hs, face({ birth: BORN.high_school }))).json();
+    const j = (await put(wFace, await wFace.user('f-hs-buy'), face({ birth: BORN.high_school }))).json();
     expect(j.permissions.purchases).toBe('needs_guardian_consent');
     expect(j.guardianConsent).toBe(false);
   });
 });
 
-describe('glasses', () => {
-  const face = (o: Record<string, unknown> = {}) => body({ avatar: { kind: 'face' }, faceConsent: { version: '1', guardianPermissionChecked: true }, glassesId: 'heart', ...o });
-  it('the 8 ids are served by options; a profile without a face has none', async () => {
-    const u = await w.user('gl-opts');
-    expect((await w.get('/v1/profile/options', u)).json().glasses).toEqual(['round', 'square', 'cat', 'hexagon', 'heart', 'star', 'oval', 'visor']);
-    expect((await w.get('/v1/me/profile', u)).json().glassesId).toBeNull();
-    expect((await put(w, u, body())).json().glassesId).toBeNull();
-  });
-  it('mask / animal avatars take none; unknown ids are refused', async () => {
-    const u = await w.user('gl-mask');
-    for (const birth of [BORN.elementary, BORN.junior_high, BORN.high_school, BORN.adult]) {
-      const r = await put(w, u, body({ birth, glassesId: 'star' }));
-      expect(r.statusCode).toBe(400);
-      expect(r.json().details).toEqual({ field: 'glassesId', reason: 'not_allowed' });
-    }
-    expect((await put(w, u, body({ glassesId: 'monocle' }))).json().details).toEqual({ field: 'glassesId', reason: 'invalid' });
-    expect((await put(w, u, body({ glassesId: null }))).statusCode).toBe(200); // null = none, fine
-  });
-  it('under 18 with a face: required; adult: optional; stored, returned, shown to friends, cleared by a mask', async () => {
-    const hs = await wFace.user('gl-hs');
-    const miss = await put(wFace, hs, face({ birth: BORN.high_school, glassesId: undefined }));
-    expect(miss.statusCode).toBe(400);
-    expect(miss.json().details).toEqual({ field: 'glassesId', reason: 'required' });
-    expect((await put(wFace, hs, face({ birth: BORN.high_school, glassesId: null }))).json().details.reason).toBe('required');
-    const ok = await put(wFace, hs, face({ birth: BORN.high_school }));
-    expect(ok.json().glassesId).toBe('heart');
-    expect((await put(wFace, hs, face({ birth: BORN.high_school }))).json()).toEqual(ok.json()); // idempotent
-    const friend = await wFace.user('gl-friend');
-    await wFace.friends(hs, friend);
-    expect((await wFace.get(`/v1/users/${hs}/profile`, friend)).json().glassesId).toBe('heart');
-    const jh = await wFace.user('gl-jh');
-    const jhMiss = await put(wFace, jh, face({ birth: BORN.junior_high, planetAvatar: { kind: 'mask', id: 'oni' }, glassesId: undefined }));
-    expect(jhMiss.json().details).toEqual({ field: 'glassesId', reason: 'required' });
-    expect((await put(wFace, jh, face({ birth: BORN.junior_high, planetAvatar: { kind: 'mask', id: 'oni' }, glassesId: 'visor' }))).json().glassesId).toBe('visor');
-    const ad = await wFace.user('gl-ad');
-    expect((await put(wFace, ad, face({ glassesId: undefined }))).json().glassesId).toBeNull();
-    expect((await put(wFace, ad, face({ glassesId: 'cat' }))).json().glassesId).toBe('cat');
-    const back = await put(wFace, hs, body({ birth: BORN.high_school, avatar: { kind: 'animal', id: 'cat' } }));
-    expect(back.json().glassesId).toBeNull();
-    expect((await wFace.get(`/v1/users/${hs}/profile`, friend)).json().glassesId).toBeNull();
+describe('catalogues are open-ended', () => {
+  it('the database accepts a new glasses slug (no hard-coded list), but not rubbish', async () => {
+    const u = await w.user('cat-open');
+    await put(w, u, body());
+    await w.sql.query(`UPDATE users SET avatar_kind='face', avatar_id=NULL, glasses_id='new-shape-9' WHERE id=$1`, [u]);
+    await expect(w.sql.query(`UPDATE users SET glasses_id='Bad Value' WHERE id=$1`, [u])).rejects.toThrow();
   });
 });
 
@@ -355,7 +388,7 @@ describe('what others may see', () => {
     await put(w, owner, body({ birth: BORN.high_school, displayName: 'みお', memberColor: 'sakura', robeStyle: 'full', avatar: { kind: 'mask', id: 'oni' } }));
     const r = await w.get(`/v1/users/${owner}/profile`, friend);
     expect(r.statusCode).toBe(200);
-    expect(r.json()).toEqual({ id: owner, displayName: 'みお', memberColor: 'sakura', robeStyle: 'full', avatar: { kind: 'mask', id: 'oni' }, planetAvatar: { kind: 'mask', id: 'oni' }, glassesId: null });
+    expect(r.json()).toEqual({ id: owner, displayName: 'みお', memberColor: 'sakura', robeStyle: 'full', avatar: { kind: 'mask', id: 'oni' }, planetAvatar: { kind: 'mask', id: 'oni' }, glassesId: null, glassesWear: null, earsId: null });
     expect(JSON.stringify(r.json())).not.toMatch(/birth|age|tier|consent|2009/i);
     expect((await w.get(`/v1/users/${owner}/profile`, owner)).statusCode).toBe(200);
   });
@@ -384,8 +417,11 @@ describe('GET /v1/profile/options', () => {
     const j = (await w.get('/v1/profile/options', u)).json();
     expect(j.memberColors).toEqual(['sakura', 'coral', 'tamago', 'wakaba', 'mint', 'sky', 'fuji', 'ruri']);
     expect(j.robeStyles).toEqual(['whitish', 'full']);
-    expect(j.ageTiers.find((t: { tier: string }) => t.tier === 'elementary')).toMatchObject({ planets: false, avatarKinds: ['mask', 'animal'], minAge: 8, maxAge: 12 });
+    expect(j.ageTiers.find((t: { tier: string }) => t.tier === 'elementary')).toMatchObject({ planets: false, avatarKinds: ['animal', 'fullmask'], minAge: 8, maxAge: 12 });
     expect(j.avatarCatalog.mask).toContain('kitsune');
+    expect(j.avatarCatalog.fullmask).toContain('oni');
+    expect(j.glassesWear).toEqual(['eyes', 'forehead']);
+    expect(j.ears).toEqual(j.avatarCatalog.animal);
     expect(j.facePhoto).toBe(false);
     expect((await w.get('/v1/profile/options')).statusCode).toBe(401);
   });

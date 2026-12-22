@@ -32,6 +32,9 @@ export const users = pgTable('users', {
   /** junior-high face: the mask / animal worn on the planets (migration 0005) */
   /** glasses of a face avatar (migration 0007) */
   glassesId: text('glasses_id'),
+  /** 'eyes' | 'forehead' and the ear animal of a face avatar (migration 0008) */
+  glassesWear: text('glasses_wear'),
+  earsId: text('ears_id'),
   planetAvatarKind: text('planet_avatar_kind'),
   planetAvatarId: text('planet_avatar_id'),
   /** set only by a future guardian flow, never by the member's own PUT */
@@ -211,6 +214,8 @@ export const loginCodes = pgTable(
     emailHash: text('email_hash').notNull(),
     codeHash: text('code_hash').notNull(),
     ipHash: text('ip_hash'),
+    /** HMAC of the invite code typed with the request (migration 0009), or null */
+    inviteHash: text('invite_hash'),
     attempts: integer('attempts').notNull().default(0),
     createdAt: ts('created_at').notNull(),
     expiresAt: ts('expires_at').notNull(),
@@ -219,6 +224,17 @@ export const loginCodes = pgTable(
   },
   (t) => [index('login_codes_email_idx').on(t.emailHash, t.createdAt)],
 );
+/** invite-only sign-up (migration 0009): single-use codes minted by an admin script, stored as HMAC */
+export const invites = pgTable('invites', {
+  id: uuid('id').primaryKey(),
+  codeHash: text('code_hash').notNull().unique(),
+  note: text('note'),
+  createdAt: ts('created_at').notNull(),
+  expiresAt: ts('expires_at'),
+  usedAt: ts('used_at'),
+  usedBy: uuid('used_by').references(() => users.id),
+  test: boolean('test').notNull(),
+});
 export const sessions = pgTable(
   'sessions',
   {
@@ -234,4 +250,4 @@ export const sessions = pgTable(
   (t) => [index('sessions_user_idx').on(t.userId)],
 );
 
-export const allTables = { coreMeta, users, faceConsents, authIdentities, loginCodes, sessions, friendships, blocks, media, works, workVersions, plazas, headAssets, events };
+export const allTables = { coreMeta, users, faceConsents, authIdentities, loginCodes, invites, sessions, friendships, blocks, media, works, workVersions, plazas, headAssets, events };

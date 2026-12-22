@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { CoreError } from '../errors';
 import { requestCode, revokeSession, verifyCode, type NativeAuthDeps } from './native';
 
-const RequestBody = z.object({ email: z.string().max(320) }).strict();
+const RequestBody = z.object({ email: z.string().max(320), inviteCode: z.string().max(40).nullable().optional() }).strict();
 const VerifyBody = z.object({ email: z.string().max(320), code: z.string().max(12) }).strict();
 
 /** core-native login routes. All answer FEATURE_DISABLED while AUTH_NATIVE_ENABLED is off. */
@@ -16,7 +16,7 @@ export function registerAuthRoutes(app: FastifyInstance, d: NativeAuthDeps & { a
     on();
     const b = RequestBody.safeParse(req.body);
     if (!b.success) throw new CoreError('BAD_REQUEST', 'Invalid e-mail address', undefined, { field: 'email', reason: 'invalid' });
-    return requestCode(d, { email: b.data.email, ip: req.ip || null });
+    return requestCode(d, { email: b.data.email, ip: req.ip || null, inviteCode: b.data.inviteCode });
   });
   app.post('/v1/auth/code/verify', async (req) => {
     on();
