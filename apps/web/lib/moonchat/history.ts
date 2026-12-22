@@ -4,17 +4,19 @@
  * never moves the scroll position (a small marker counts what is new). A vertical drag that starts in the history area, or while it is open, scrolls it and never leaves the chat;
  * leaving by vertical swipe works from the figures / scene as before.
  */
-export const HIST = { openPx: 24, closePx: 6, dragSlop: 8, friction: 0.0028, minV: 0.03, maxV: 4 } as const;
-export type HistState = { open: boolean; unseen: number };
-export const closedHist = (): HistState => ({ open: false, unseen: 0 });
+export const HIST = { openPx: 24, awayPx: 80, closePx: 40, dragSlop: 8, friction: 0.0028, minV: 0.03, maxV: 4 } as const;
+/** `away`: the view has been scrolled back at least openPx since it opened (more than awayPx back; only then may getting within closePx of the newest line close it: opening by a drag starts AT the newest line, and the scroll to the bottom that comes with it must not close it again) */
+export type HistState = { open: boolean; unseen: number; away: boolean };
+export const closedHist = (): HistState => ({ open: false, unseen: 0, away: false });
 export type ScrollMetrics = { scrollTop: number; scrollHeight: number; clientHeight: number };
 /** how far the view is from the newest line (the bottom of the list), px */
 export const distFromNewest = (m: ScrollMetrics): number => Math.max(0, m.scrollHeight - m.clientHeight - m.scrollTop);
 /** a scroll event: scrolled back past openPx opens the history; back at the newest line closes it (and clears the marker) */
 export function onHistScroll(s: HistState, m: ScrollMetrics): HistState {
   const d = distFromNewest(m);
-  if (!s.open) return d > HIST.openPx ? { ...s, open: true } : s;
-  return d <= HIST.closePx ? closedHist() : s;
+  if (!s.open) return d > HIST.openPx ? { ...s, open: true, away: d > HIST.awayPx } : s;
+  if (d > HIST.awayPx) return s.away ? s : { ...s, away: true };
+  return d <= HIST.closePx && s.away ? closedHist() : s;
 }
 /** a drag in the history zone: the finger moving DOWN (dy > 0) goes back in time and opens it; moving up with it closed does nothing */
 export const onHistDrag = (s: HistState, dy: number): HistState => (!s.open && dy > HIST.dragSlop ? { ...s, open: true } : s);
