@@ -4,7 +4,7 @@ import {
   arcCamera, arcPlan, clearOfCircles, doorHeroScale, doorLift, enterBusy, enterCam, enterGeo, enterIdle, enterStep, enterTap, rocketSolid, solidCircles, ROCKET,
   type Circle, type EnterState, type RocketPlace, type V3,
 } from '@/lib/moon3d/rocket';
-import { ANTI, FLY, LAUNCH_TOTAL, PUFFS, RETURN_TOTAL, launchPath, launchSample, returnSample } from '@/lib/moon3d/rocketLaunch';
+import { ANTI, LAUNCH_TOTAL, PUFFS, RETURN_TOTAL, launchPath, launchSample, returnSample } from '@/lib/moon3d/rocketLaunch';
 
 /**
  * The rocket's two plays, glued to the plaza (everything the plaza owns comes in through `ctx`):
@@ -12,7 +12,8 @@ import { ANTI, FLY, LAUNCH_TOTAL, PUFFS, RETURN_TOTAL, launchPath, launchSample,
  *    The camera swings round to the door on an ARC (lib/moon3d/rocket.ts arcCamera: eased, every sample kept outside every collider, the sofa ring and the pad). Input is locked while it plays; it can be
  *    cancelled (cancel(): the door shuts, the hero stands at the door) and it cancels itself after 40 s, when the plaza leaves the plaza phase and on dispose. A resize only changes the rocket's place, the geometry is rebuilt every frame.
  *  - LAUNCH (?rocketlaunch=1, or world.rocket.launch(planetId)): see lib/moon3d/rocketLaunch.ts. After the hero is inside, the hull (not the pad) lifts off with a painted flame and trail, flies toward the planet's disc, the
- *    camera follows and pulls back, the scene fades, onLaunchComplete(planetId) is called, then the rocket is back on its pad with a puff burst. Reduced motion: a short fade only.
+ *    camera follows and pulls back, the BRUSH COVER paints the screen over while it is still flying toward the planet (lib/moon3d/brushCover.ts), then onLaunchComplete(planetId, palette) is called: true = the page hands
+ *    over (it navigates to the planet; the cover stays until the arrival uncovers it); anything else = the plaza uncovers with the same strokes and the rocket is back on its pad with a puff burst. Reduced motion: a short cross-fade only.
  */
 export type RocketPlayCtx = {
   rocket: RocketBuild; at: RocketPlace; solid: { x: number; z: number; yaw: number; half: number; r: number }; solids: () => { x: number; z: number; yaw: number; half: number; r: number }[];
@@ -22,15 +23,16 @@ export type RocketPlayCtx = {
   /** puffs (Jupiter-style brush fx): a burst at a scene point, and the trail point for this frame (set each frame, null = none) */
   puff: (x: number, y: number, z: number, h: number, big: boolean) => void; trail: (x: number, y: number, z: number, size: number) => void;
   /** the planet's disc: the unit direction from the camera, and a way to make it grow (1 = normal) */
-  planet: (id: string) => { dir: V3 } | null; grow: (id: string, k: number) => void;
-  fade: (k: number) => void; onLaunchComplete?: (planetId: string) => void;
+  planet: (id: string) => { dir: V3; palette: string[] } | null; grow: (id: string, k: number) => void;
+  /** the brush cover's progress 0..1 over the whole screen (0 = none) */
+  cover: (k: number) => void; onLaunchComplete?: (planetId: string, palette: string[]) => boolean | void;
   plazaOk: () => boolean;
 };
 const ease = (k: number) => k * k * (3 - 2 * k);
 const ENTER_TIMEOUT = 40;
 export function createRocketPlay(ctx: RocketPlayCtx) {
   let enter: EnterState = enterIdle(), entK = 0, hide = 0, busyT = 0, arcDir: 1 | -1 | null = null, ghost = false, liftS = 0, heroScale = 1;
-  type Launch = { t: number; planet: string; phase: 'run' | 'dark'; ret: number; sent: boolean; puffs: number; reduced: boolean; hold: number };
+  type Launch = { t: number; planet: string; phase: 'run' | 'dark' | 'away'; ret: number; sent: boolean; puffs: number; reduced: boolean; hold: number };
   let launch: Launch | null = null, launchWait = 0, trailT = 0;
   const v = new THREE.Vector3();
   const others = (): Circle[] => solidCircles(ctx.solids().filter((s) => s !== ctx.solid), ctx.U);
@@ -69,7 +71,7 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
       if (!L.ret) { ghost = true; hide = 1; ctx.solid.r = 0; const g = geo(); ctx.setHero(g.inside.x, g.inside.z); ctx.stop(); } else ctx.solid.r = rocketSolid(ctx.at, ctx.walkerR).r;
       if (L.phase === 'run') {
         const sm = launchSample(L.t, L.reduced);
-        ctx.fade(sm.fade);
+        ctx.cover(sm.cover);
         if (!L.reduced) {
           while (L.puffs < PUFFS.length && L.t >= PUFFS[L.puffs]) { const s = pad(); ctx.puff(s.x, s.y, s.z, 1.1 * ctx.at.h, L.puffs >= 3); L.puffs++; }
           const cam = camPos, tr = flightAt(sm.u, cam), s = pad();
@@ -78,16 +80,17 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
           if (sm.u > 0 && sm.u < 0.3) { const ex = { x: tr.p.x - tr.d.x * 0.45 * ctx.at.h, y: tr.p.y - tr.d.y * 0.45 * ctx.at.h, z: tr.p.z - tr.d.z * 0.45 * ctx.at.h }; trailT += dt; if (trailT > 0.085) { trailT = 0; ctx.trail(ex.x, Math.max(0.3, ex.y), ex.z, ctx.at.h * (0.075 + 0.05 * (1 - sm.u))); } }
           ctx.grow(L.planet, sm.grow);
         }
-        if (L.t >= (L.reduced ? 0.7 : LAUNCH_TOTAL)) { L.phase = 'dark'; L.hold = 0; if (!L.sent) { L.sent = true; ctx.onLaunchComplete?.(L.planet); } }
+        if (L.t >= (L.reduced ? 0.7 : LAUNCH_TOTAL)) { L.phase = 'dark'; L.hold = 0; if (!L.sent) { L.sent = true; const handed = ctx.onLaunchComplete?.(L.planet, sky()?.palette ?? []) === true; if (handed) { L.phase = 'away'; ctx.cover(1); } } }
+      } else if (L.phase === 'away') { ctx.cover(1); // handed over: the page is going to the planet, the cover stays full until the arrival uncovers it
       } else {
         L.hold += dt; const r = returnSample(L.hold);
-        ctx.fade(r.fade);
+        ctx.cover(r.cover);
         if (r.back && L.ret === 0) {
           L.ret = 1; ctx.rocket.flight.reset(); ctx.grow(L.planet, 1);
           const s = pad(); ctx.puff(s.x, s.y, s.z, 1.3 * ctx.at.h, true);
           const g2 = geo(); ctx.setHero(g2.stand.x, g2.stand.z); hide = 0; ghost = false; reset(); entK = 0;
         }
-        if (L.hold >= RETURN_TOTAL) { ctx.fade(0); launch = null; }
+        if (L.hold >= RETURN_TOTAL) { ctx.cover(0); launch = null; }
       }
       return;
     }
@@ -118,7 +121,7 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
       const dir = pl?.dir ?? { x: -0.3, y: 0.3, z: -0.9 };
       const rk = new THREE.Vector3(tr.p.x, Math.max(0.6, tr.p.y), tr.p.z);
       pos.add(v.copy(pos).sub(look).multiplyScalar(0.55 * sm.pull));
-      look.add(rk.sub(look).multiplyScalar(0.55 * sm.follow));
+      look.add(rk.sub(look).multiplyScalar(0.8 * sm.follow));
       look.lerp(new THREE.Vector3(pos.x + dir.x * 60, pos.y + dir.y * 60, pos.z + dir.z * 60), sm.settle * 0.85);
       return;
     }
@@ -141,6 +144,6 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
     /** the walking surface under the hero while it goes in / out (scene units up), its scale, and the door plane that hides what is inside (null = no clipping) */
     lift: () => liftS, heroScale: () => heroScale,
     clip: () => (enter.stage === 'idle' || launch ? null : geo().plane),
-    dispose: () => { ctx.fade(0); ctx.grow('jupiter', 1); launch = null; },
+    dispose: () => { if (launch?.phase !== 'away') ctx.cover(0); ctx.grow('jupiter', 1); launch = null; },
   };
 }
