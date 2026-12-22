@@ -1,0 +1,36 @@
+{
+ "yen": 42.611,
+ "dry": false,
+ "costs": [
+  {
+   "id": "mirror1",
+   "gen_yen": 8.434,
+   "cut_yen": 0.093,
+   "kb": 69
+  },
+  {
+   "id": "mirror2",
+   "gen_yen": 8.427,
+   "cut_yen": 0.093,
+   "kb": 102
+  },
+  {
+   "id": "mirror3",
+   "gen_yen": 8.42,
+   "cut_yen": 0.093,
+   "kb": 96
+  },
+  {
+   "id": "mirror4",
+   "gen_yen": 8.432,
+   "cut_yen": 0.093,
+   "kb": 98
+  },
+  {
+   "id": "mirror5",
+   "gen_yen": 8.434,
+   "cut_yen": 0.093,
+   "kb": 95
+  }
+ ]
+}
