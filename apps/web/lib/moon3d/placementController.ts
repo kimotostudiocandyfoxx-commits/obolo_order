@@ -9,7 +9,7 @@ export type Sheet = { spot: string; /** the item being tried (null = an empty sp
 export type PlaceState = { loaded: boolean; edit: boolean; mine: PlacedItem[]; others: PlacedItem[]; sheet: Sheet | null; error: Reason | 'store' | null };
 export type PlacementController = ReturnType<typeof createPlacementController>;
 
-export function createPlacementController(o: { store: PlacementStore; catalog: Catalog; owner: string }) {
+export function createPlacementController(o: { store: PlacementStore; catalog: Catalog; owner: string; /** override VISIBLE.othersMax (tests, the demo) */ othersMax?: number }) {
   let s: PlaceState = { loaded: false, edit: false, mine: [], others: [], sheet: null, error: null };
   const subs = new Set<() => void>();
   const set = (p: Partial<PlaceState>) => { s = { ...s, ...p }; subs.forEach((f) => f()); };
@@ -33,7 +33,7 @@ export function createPlacementController(o: { store: PlacementStore; catalog: C
       let mine = s.mine;
       const sh = s.sheet; // the item being tried on the open sheet shows on its spot (the saved one hides under it)
       if (sh) { mine = mine.filter((p) => p.spot !== sh.spot); if (sh.item) mine = [...mine, { spot: sh.spot, item: sh.item, owner: o.owner, rot: sh.rot, at: 0 }]; }
-      return visibleItems([...mine, ...s.others], o.owner, from);
+      return visibleItems([...mine, ...s.others], o.owner, from, { othersMax: o.othersMax });
     },
     /** a tap on a spot (or on its item) in edit mode: open its sheet (the same spot again keeps what is being tried) */
     openSheet(spot: string) { if (!s.edit || !SPOTS.some((p) => p.id === spot)) return; set({ sheet: s.sheet?.spot === spot ? s.sheet : sheetFor(spot), error: null }); },

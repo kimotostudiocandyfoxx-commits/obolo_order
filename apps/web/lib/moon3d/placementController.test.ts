@@ -4,7 +4,7 @@ import { createPlacementController } from './placementController';
 import { createMockServerStore, type KV, type PlacementStore } from './placementStore';
 
 const memKV = (): KV => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); } }; };
-const mk = (store?: PlacementStore, demo = false) => createPlacementController({ store: store ?? createMockServerStore(memKV(), cat, { demo }), catalog: cat, owner: 'me' });
+const mk = (store?: PlacementStore, demo = false) => createPlacementController({ store: store ?? createMockServerStore(memKV(), cat, { demo }), catalog: cat, owner: 'me', othersMax: demo ? 3 : undefined });
 const here = { x: 0, z: 5 };
 
 describe('placement controller', () => {
@@ -60,6 +60,10 @@ describe('placement controller', () => {
     c.openSheet(spot); expect(c.state().sheet!.friends).toBe(true);
     c.choose('cloud-puff'); expect(c.drawn(here).find((p) => p.spot === spot)!.owner).toBe('me');
     await c.confirm(); expect(c.drawn(here).find((p) => p.spot === spot)!.owner).toBe('me');
+  });
+  it('first release: friends\' items are not drawn by default', async () => {
+    const c = createPlacementController({ store: createMockServerStore(memKV(), cat, { demo: true }), catalog: cat, owner: 'me' }); await c.load();
+    expect(c.drawn(here)).toEqual([]);
   });
   it('notifies subscribers and stops after unsubscribe', async () => {
     const c = mk(); let n = 0; const off = c.subscribe(() => n++);

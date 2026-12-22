@@ -71,6 +71,7 @@ describe('placing', () => {
 });
 
 describe('what is drawn', () => {
+  it('by default only the own items (first release)', () => { expect(VISIBLE.othersMax).toBe(0); expect(visibleItems([pi('s1', 'stitch-pouf', 'a')], 'me', { x: 0, z: 5 })).toEqual([]); });
   const here = { x: 0, z: 5 };
   it('always the own items, one per spot, nearest first', () => {
     const v = visibleItems([pi('s1', 'cloud-puff'), pi('s6', 'plush-star')], 'me', here);
@@ -78,10 +79,10 @@ describe('what is drawn', () => {
   });
   it('limits other people\'s items to the nearest three, never over an own item, one per spot', () => {
     const all = [pi('s1', 'cloud-puff'), pi('s1', 'stitch-pouf', 'a', 9), pi('s2', 'stitch-pouf', 'a'), pi('s3', 'stitch-pouf', 'b'), pi('s4', 'stitch-pouf', 'c'), pi('s5', 'stitch-pouf', 'd'), pi('s6', 'stitch-pouf', 'e'), pi('s6', 'plush-star', 'f', 99)];
-    const v = visibleItems(all, 'me', here);
+    const v = visibleItems(all, 'me', here, { othersMax: 3 });
     expect(v.filter((p) => p.owner === 'me').length).toBe(1);
     const others = v.filter((p) => p.owner !== 'me');
-    expect(others.length).toBe(VISIBLE.othersMax);
+    expect(others.length).toBe(3);
     expect(others.map((p) => p.spot)).toEqual(['s5', 's6', 's2']); // the three nearest to (0,5)
     expect(new Set(v.map((p) => p.spot)).size).toBe(v.length);
     expect(v.find((p) => p.spot === 's6')!.owner).toBe('f'); // the newest friend's item wins a shared spot
