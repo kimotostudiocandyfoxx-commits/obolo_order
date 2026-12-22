@@ -4,6 +4,7 @@ import { SPOTS, VISIBLE, itemById, itemPose, itemSolid, type Catalog, type Catal
 import type { PlacementController } from '@/lib/moon3d/placementController';
 import { toonMat, canvasTex, rng } from './paint';
 import { SHAPES } from './placementItems';
+import { loadItemGlb, loadedItem } from './placementGlb';
 
 /**
  * The placed items in the Moon plaza (design/spec/moon-core/PLACEMENT.md), behind ?place=1:
@@ -72,21 +73,37 @@ export function createPlacementWorld(o: PlaceWorldOpts): PlaceWorld {
   o.scene.add(group);
   const { controller: ctl, catalog } = o;
   const mat = o.decorate(toonMat({ vertexColors: true }), 'place');
-  type Kind = { item: CatalogItem; mesh: THREE.InstancedMesh; tris: number };
+  type Kind = { item: CatalogItem; mesh: THREE.InstancedMesh; tris: number; mat: THREE.Material };
   const kinds = new Map<string, Kind>();
+  const texMats: THREE.Material[] = [];
+  const asked = new Set<string>();
+  /** generated items: start the GLB load once (all of them at creation); the world redraws when one arrives */
+  const ask = (it: CatalogItem) => {
+    if (SHAPES[it.shape] || it.source === 'builtin' || asked.has(it.id)) return;
+    asked.add(it.id);
+    loadItemGlb(it.shape).then(() => { dirty = true; }, () => { /* not drawn */ });
+  };
   const kindOf = (it: CatalogItem): Kind | null => {
     let k = kinds.get(it.id);
     if (k) return k;
+    let geo: THREE.BufferGeometry, kmat: THREE.Material = mat;
     const make = SHAPES[it.shape];
-    if (!make) return null; // a generated item whose model is not loaded: not drawn (the loader seam: PLACEMENT.md, "models")
-    const geo = make();
-    const mesh = new THREE.InstancedMesh(geo, mat, VISIBLE.totalMax);
+    if (make) geo = make();
+    else {
+      const li = it.source === 'generated' ? loadedItem(it.shape) : null;
+      if (!li) { ask(it); return null; } // a generated item whose model is not loaded yet: not drawn (it is drawn as soon as the GLB arrives)
+      geo = li.geo;
+      kmat = o.decorate(toonMat({ map: li.map }), 'placetex');
+      texMats.push(kmat);
+    }
+    const mesh = new THREE.InstancedMesh(geo, kmat, VISIBLE.totalMax);
     mesh.frustumCulled = false; mesh.count = 0; mesh.name = `place-${it.id}`;
     group.add(mesh);
-    k = { item: it, mesh, tris: geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3 };
+    k = { item: it, mesh, tris: geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3, mat: kmat };
     kinds.set(it.id, k);
     return k;
   };
+  for (const it of catalog) ask(it);
 
   // ---- the spot rings (edit mode only) ----
   const ringTex = ringTexture();
@@ -206,8 +223,13 @@ export function createPlacementWorld(o: PlaceWorldOpts): PlaceWorld {
       o.renderer.setClearColor(0xffffff, 0);
       for (const it of catalog) {
         const make = SHAPES[it.shape];
-        if (!make) continue;
-        const geo = make(), mesh = new THREE.Mesh(geo, pm);
+        let geo: THREE.BufferGeometry, pmat: THREE.Material = pm;
+        if (make) geo = make();
+        else {
+          if (it.source !== 'generated') continue;
+          try { const li = await loadItemGlb(it.shape); geo = li.geo; pmat = toonMat({ map: li.map }); } catch { continue; }
+        }
+        const mesh = new THREE.Mesh(geo, pmat);
         sc.add(mesh);
         const bb = geo.boundingBox!, h = bb.max.y, w = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z), R = Math.max(h, w) * 0.62 + 0.05;
         cam.position.set(R * 1.7, h * 0.5 + R * 0.75, R * 2.6).multiplyScalar(1.05); cam.lookAt(0, h * 0.48, 0);
@@ -217,7 +239,7 @@ export function createPlacementWorld(o: PlaceWorldOpts): PlaceWorld {
         for (let y = 0; y < N; y++) img.data.set(buf.subarray((N - 1 - y) * N * 4, (N - y) * N * 4), y * N * 4);
         g.putImageData(img, 0, 0);
         out[it.id] = cv.toDataURL('image/png');
-        sc.remove(mesh); geo.dispose();
+        sc.remove(mesh); if (make) geo.dispose(); if (pmat !== pm) pmat.dispose();
       }
       o.renderer.setRenderTarget(prevRT); o.renderer.setClearColor(prevClear, prevAlpha);
       rt.dispose(); pm.dispose();
@@ -233,7 +255,8 @@ export function createPlacementWorld(o: PlaceWorldOpts): PlaceWorld {
       unsub();
       for (const c of mySolids.values()) { const i = o.solids.indexOf(c); if (i >= 0) o.solids.splice(i, 1); }
       mySolids.clear();
-      for (const k of kinds.values()) { k.mesh.geometry.dispose(); k.mesh.dispose(); }
+      for (const k of kinds.values()) { if (SHAPES[k.item.shape]) k.mesh.geometry.dispose(); k.mesh.dispose(); }
+      for (const m of texMats) m.dispose();
       ringGeo.dispose(); ringMat.dispose(); ringTex.dispose(); rings.dispose(); mat.dispose();
       o.scene.remove(group);
     },
