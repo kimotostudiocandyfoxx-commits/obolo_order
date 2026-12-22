@@ -9,6 +9,7 @@ import { ConsoleMailSender } from '../src/auth/mail';
 import { mintInvites } from '../src/auth/invites';
 import { seedTest, seedId } from '../src/seed/seed';
 import { seedChatTest } from '../src/seed/seedChat';
+import { eq } from 'drizzle-orm';
 
 /**
  * pnpm --filter @obolo/core dev:local
@@ -44,6 +45,15 @@ async function main() {
   const db = drizzle(pg, { schema }) as unknown as Db;
   const r = await seedTest(db, { publicDir: null });
   await seedChatTest(db);
+  // the fictional friends get a look (adult face + round sunglasses + animal ears) so the Moon chat can show friends' profiles; the viewer stays without a profile
+  const EARS = ['dog', 'cat', 'bear', 'rabbit', 'sheep', 'wolf', 'panda', 'tiger'];
+  const seeded = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.test, true));
+  let n = 0;
+  for (const u of seeded.sort((a, b) => a.id.localeCompare(b.id))) {
+    if (u.id === seedId('user:viewer')) continue;
+    await db.update(schema.users).set({ robeStyle: n % 2 ? 'full' : 'whitish', avatarKind: 'face', avatarId: null, glassesId: 'round', glassesWear: 'eyes', earsId: EARS[n % EARS.length], profileCompletedAt: new Date() }).where(eq(schema.users.id, u.id));
+    n++;
+  }
   const invs = await mintInvites(db, { pepper: cfg.AUTH_PEPPER!, count: 3, now: new Date(), note: 'dev:local', test: true });
   const app = buildApp({ cfg, db, ping: async () => void (await pg.query('SELECT 1')), bridge: null, mailSender: new ConsoleMailSender() });
   await app.listen({ port: cfg.PORT, host: cfg.HOST });

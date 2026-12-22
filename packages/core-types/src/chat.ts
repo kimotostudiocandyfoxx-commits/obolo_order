@@ -1,5 +1,15 @@
 import { z } from 'zod';
 import { MemberColorId } from './user';
+import { AvatarDto, EarsId, GlassesId, GlassesWear, RobeStyle } from './profile';
+
+/** what a friend looks like (added after the profile build; all nullable, always present): the same fields as GET /v1/users/:id/profile, so the Moon draws a friend without a second request */
+export const LookFields = {
+  robeStyle: RobeStyle.nullable(),
+  avatar: AvatarDto.nullable(),
+  glassesId: GlassesId.nullable(),
+  glassesWear: GlassesWear.nullable(),
+  earsId: EarsId.nullable(),
+};
 
 /**
  * Chat (milestone MC). Numbers and shapes of the chat API in one place so the server, the tests and the web adapter agree.
@@ -105,6 +115,7 @@ export const ChatMember = z.object({
   /** null = a person who left OBOLO (shown as 「いなくなったダチ」) */
   displayName: z.string().nullable(),
   memberColor: MemberColorId.nullable(),
+  ...LookFields,
   headVersion: z.number().int().nullable(),
   gone: z.boolean(),
   role: z.enum(['member', 'admin']),
@@ -182,6 +193,7 @@ export const RingFriendDto = z.object({
   userId: z.guid(),
   displayName: z.string(),
   memberColor: MemberColorId.nullable(),
+  ...LookFields,
   headVersion: z.number().int().nullable(),
   lastChatAt: z.string().nullable(),
   band: z.enum(RING_BANDS),

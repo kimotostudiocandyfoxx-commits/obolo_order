@@ -5,7 +5,15 @@
  */
 export type ChatThreadType = 'dm' | 'group' | 'bati';
 export type ChatBand = 'near' | 'mid' | 'far';
-export type ChatMember = {
+/** how a friend looks (core: LookFields in chat.ts); optional so older cores and the mock still fit */
+export type CoreLook = {
+  robeStyle?: 'whitish' | 'full' | null;
+  avatar?: { kind: 'face'; id: null } | { kind: 'mask' | 'animal' | 'fullmask'; id: string } | null;
+  glassesId?: string | null;
+  glassesWear?: 'eyes' | 'forehead' | null;
+  earsId?: string | null;
+};
+export type ChatMember = CoreLook & {
   userId: string;
   /** null = a person who left OBOLO (show 「いなくなったダチ」) */
   displayName: string | null;
@@ -46,7 +54,7 @@ export type ChatThread = ChatThreadSummary & { lastReadSeq: string | null; lastR
 export type ChatThreadList = { items: ChatThreadSummary[]; nextCursor: string | null; unreadTotal: number; rev: string };
 export type ChatChanges = { rev: string; items: ChatThreadSummary[]; removedIds: string[]; unreadTotal: number };
 export type ChatPage = { items: ChatMessage[]; nextBefore: string | null; nextAfter: string | null; hasMore: boolean };
-export type ChatRingFriend = {
+export type ChatRingFriend = CoreLook & {
   userId: string;
   displayName: string;
   memberColor: string | null;
