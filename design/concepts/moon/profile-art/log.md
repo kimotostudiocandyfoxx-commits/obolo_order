@@ -44,3 +44,12 @@
 - 2026-12-22T13:43 sheep: ok ¥0.325 (total ¥0.65)
 - 2026-12-22T13:43 tiger: ok ¥0.325 (total ¥0.98)
 - 2026-12-22T13:43 run done (ears-prev): ¥0.98
+- 2026-12-22T13:45 dog: ok gen ¥9.71 cut ¥0.09 glass(raw) cx 511 cy 619 r 225 (total ¥9.8) 104 KB
+- 2026-12-22T13:45 cat: ok gen ¥9.70 cut ¥0.09 glass(raw) cx 511 cy 620 r 225 (total ¥19.6) 81 KB
+- 2026-12-22T13:46 bear: ok gen ¥9.70 cut ¥0.09 glass(raw) cx 511 cy 595 r 225 (total ¥29.4) 89 KB
+- 2026-12-22T13:47 rabbit: ok gen ¥9.70 cut ¥0.09 glass(raw) cx 511 cy 620 r 226 (total ¥39.2) 91 KB
+- 2026-12-22T13:47 sheep: ok gen ¥9.71 cut ¥0.09 glass(raw) cx 511 cy 607 r 226 (total ¥49.0) 89 KB
+- 2026-12-22T13:48 wolf: ok gen ¥9.71 cut ¥0.09 glass(raw) cx 509 cy 615 r 211 (total ¥58.8) 121 KB
+- 2026-12-22T13:48 panda: ok gen ¥9.71 cut ¥0.09 glass(raw) cx 508 cy 611 r 195 (total ¥68.6) 104 KB
+- 2026-12-22T13:49 tiger: ok gen ¥9.71 cut ¥0.09 glass(raw) cx 512 cy 619 r 225 (total ¥78.4) 101 KB
+- 2026-12-22T13:49 run done (ears): ¥78.41
