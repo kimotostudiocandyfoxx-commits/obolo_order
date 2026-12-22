@@ -13,9 +13,9 @@ import { lookOfRow } from './look';
 export async function friendRing(ctx: ChatCtx, viewerId: string, o: { offset?: number; limit?: number } = {}): Promise<RingDto> {
   const now = ctx.clock();
   const limit = Math.min(Math.max(o.limit ?? RING_PAGE_DEFAULT, 1), CHAT_LIMITS.threadsPageMax);
-  const rs = await rows<{ id: string; display_name: string; member_color: string | null; robe_style: string | null; avatar_kind: string | null; avatar_id: string | null; glasses_id: string | null; glasses_wear: string | null; ears_id: string | null; head: number | null; since: string | Date; thread_id: string | null; last_chat: string | Date | null; unread: number | null }>(
+  const rs = await rows<{ id: string; display_name: string; member_color: string | null; robe_style: string | null; avatar_kind: string | null; avatar_id: string | null; glasses_id: string | null; glasses_wear: string | null; ears_id: string | null; figure_version: number | null; figure_key: string | null; figure_thumb_key: string | null; head: number | null; since: string | Date; thread_id: string | null; last_chat: string | Date | null; unread: number | null }>(
     ctx.db,
-    sql`SELECT u.id, u.display_name, u.member_color, u.robe_style, u.avatar_kind, u.avatar_id, u.glasses_id, u.glasses_wear, u.ears_id, u.current_head_version AS head, f.created_at AS since, d.thread_id, d.last_chat, d.unread
+    sql`SELECT u.id, u.display_name, u.member_color, u.robe_style, u.avatar_kind, u.avatar_id, u.glasses_id, u.glasses_wear, u.ears_id, u.figure_version, u.figure_key, u.figure_thumb_key, u.current_head_version AS head, f.created_at AS since, d.thread_id, d.last_chat, d.unread
         FROM friendships f
         JOIN users u ON u.id = f.friend_id AND u.status = 'active'
         LEFT JOIN LATERAL (
@@ -36,7 +36,7 @@ export async function friendRing(ctx: ChatCtx, viewerId: string, o: { offset?: n
         userId: r.id,
         displayName: r.display_name,
         memberColor: r.member_color as RingDto['items'][number]['memberColor'],
-        ...lookOfRow({ robeStyle: r.robe_style, avatarKind: r.avatar_kind, avatarId: r.avatar_id, glassesId: r.glasses_id, glassesWear: r.glasses_wear, earsId: r.ears_id }),
+        ...lookOfRow({ robeStyle: r.robe_style, avatarKind: r.avatar_kind, avatarId: r.avatar_id, glassesId: r.glasses_id, glassesWear: r.glasses_wear, earsId: r.ears_id, figureVersion: r.figure_version, figureKey: r.figure_key, figureThumbKey: r.figure_thumb_key }, ctx.mediaBase),
         headVersion: r.head,
         lastChatAt: isoOrNull(last),
         band: ringBandOf(last, now),

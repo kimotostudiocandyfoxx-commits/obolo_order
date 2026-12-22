@@ -9,6 +9,10 @@ export const LookFields = {
   glassesId: GlassesId.nullable(),
   glassesWear: GlassesWear.nullable(),
   earsId: EarsId.nullable(),
+  /** the finished face figure (512x768 webp with alpha) and its 256x384 thumb; null until one was generated (stage 2B, backward compatible) */
+  figureUrl: z.string().nullable().optional(),
+  figureThumbUrl: z.string().nullable().optional(),
+  figureVersion: z.number().int().nullable().optional(),
 };
 
 /**

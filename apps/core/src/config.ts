@@ -36,6 +36,23 @@ const Env = z.object({
   FACE_PHOTO_ENABLED: boolFlag,
   LEGAL_GATE_L1_L12_PASSED: boolFlag,
   /**
+   * Face figure generation (stage 2B), OFF by default. The photo route works only with FACE_PHOTO_ENABLED AND LEGAL_GATE_L1_L12_PASSED AND
+   * FACE_FIGURE_ENABLED. FIGURE_GENERATOR: 'fake' (tests / dev:local, test environment only) or 'runware' (needs RUNWARE_API_KEY, which is
+   * a secret: set it only on the deployed service, never in a file). FIGURE_TOTAL_CAP_YEN stops all generation once the figure jobs have
+   * cost that much in total (0 = never allowed); FIGURE_DAILY_LIMIT is per member over a rolling 24 hours.
+   */
+  FACE_FIGURE_ENABLED: boolFlag,
+  FIGURE_GENERATOR: z.enum(['fake', 'runware']).default('fake'),
+  RUNWARE_API_KEY: z.string().min(8).optional(),
+  FIGURE_ROBE_REF_PATH: z.string().optional(),
+  FIGURE_DAILY_LIMIT: z.coerce.number().int().min(1).max(20).default(3),
+  FIGURE_TOTAL_CAP_YEN: z.coerce.number().min(0).max(1_000_000).default(0),
+  FIGURE_USER_CAP_YEN: z.coerce.number().min(1).max(100).default(12),
+  FIGURE_MAX_PHOTO_BYTES: z.coerce.number().int().min(10_000).max(12_000_000).default(6_000_000),
+  FIGURE_TIMEOUT_SECONDS: z.coerce.number().int().min(10).max(900).default(180),
+  FIGURE_FAKE_DELAY_MS: z.coerce.number().int().min(0).max(120_000).default(0),
+  FIGURE_FAKE_FAIL: boolFlag,
+  /**
    * Core-native login (e-mail one-time code), OFF by default. With it on, AUTH_PEPPER (>= 32 characters, a secret) is required.
    * AUTH_SIGNUP_ENABLED: may a new address create an account? (off = only existing accounts can log in; unknown addresses get the same
    * answer and no mail). MAIL_REAL_ENABLED: send through the real mail provider (needs MAIL_API_KEY and MAIL_FROM); off = the console
@@ -67,6 +84,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): CoreConfig {
   const c = parsed.data;
   if (c.CORE_DEV_AUTH === 'on' && c.CORE_ENV !== 'test') throw new Error('CORE_DEV_AUTH=on is only allowed when CORE_ENV=test');
   if (c.CORE_ENV === 'real' && !c.OLD_API_URL && !c.AUTH_NATIVE_ENABLED) throw new Error('OLD_API_URL is required when CORE_ENV=real (or switch AUTH_NATIVE_ENABLED on)');
+  if (c.FACE_FIGURE_ENABLED && c.FIGURE_GENERATOR === 'fake' && c.CORE_ENV !== 'test') throw new Error('FIGURE_GENERATOR=fake is only allowed when CORE_ENV=test');
+  if (c.FACE_FIGURE_ENABLED && c.FIGURE_GENERATOR === 'runware' && (!c.RUNWARE_API_KEY || !c.FIGURE_ROBE_REF_PATH)) throw new Error('RUNWARE_API_KEY and FIGURE_ROBE_REF_PATH are required when FIGURE_GENERATOR=runware');
   if (c.AUTH_NATIVE_ENABLED && !c.AUTH_PEPPER) throw new Error('AUTH_PEPPER (at least 32 characters) is required when AUTH_NATIVE_ENABLED=true');
   if (c.MAIL_REAL_ENABLED && (!c.MAIL_API_KEY || !c.MAIL_FROM)) throw new Error('MAIL_API_KEY and MAIL_FROM are required when MAIL_REAL_ENABLED=true');
   if (c.AUTH_NATIVE_ENABLED && c.CORE_ENV === 'real' && !c.MAIL_REAL_ENABLED) throw new Error('The real environment cannot use the console mail sender: set MAIL_REAL_ENABLED=true');

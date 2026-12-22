@@ -33,6 +33,8 @@ export interface MediaBackend {
   presignPut(key: string, mime: string, bytes: number): Promise<string>;
   /** reads the stored object and reports what it is; null when nothing was uploaded under the key. Never converts. */
   probe(key: string, kind: string): Promise<ProbeResult | null>;
+  /** the SERVER writes a finished file itself (a generated figure); the file is public-readable under `key` like every media object */
+  putObject(key: string, bytes: Buffer, mime: string): Promise<void>;
   /** best-effort removal of a rejected upload */
   remove(key: string): Promise<void>;
 }
@@ -45,6 +47,9 @@ export class UnconfiguredBackend implements MediaBackend {
   async probe(): Promise<ProbeResult | null> {
     throw new CoreError('UPSTREAM_UNAVAILABLE', 'Media storage is not configured');
   }
+  async putObject(): Promise<void> {
+    throw new CoreError('UPSTREAM_UNAVAILABLE', 'Media storage is not configured');
+  }
   async remove(): Promise<void> {}
 }
 
@@ -52,6 +57,12 @@ export class UnconfiguredBackend implements MediaBackend {
 export class FakeMediaBackend implements MediaBackend {
   readonly objects = new Map<string, ProbeResult>();
   readonly removed: string[] = [];
+  /** the bytes the server itself wrote (generated figures), for tests and the local lab */
+  readonly written = new Map<string, { bytes: Buffer; mime: string }>();
+  async putObject(key: string, bytes: Buffer, mime: string): Promise<void> {
+    this.written.set(key, { bytes, mime });
+    this.objects.set(key, { bytes: bytes.length, meta: { mime } });
+  }
   put(key: string, r: ProbeResult): void {
     this.objects.set(key, r);
   }

@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { HeadDto } from '@obolo/core-types';
 import type { Db } from '../db/db';
 import { headAssets, media } from '../db/schema';
@@ -11,7 +11,7 @@ export async function headOf(db: Db, userId: string, version: number | null, med
     .select({ tier: headAssets.tier, status: headAssets.status, fit: headAssets.fit, key: media.storageKey, state: media.state })
     .from(headAssets)
     .leftJoin(media, eq(media.id, headAssets.mediaId))
-    .where(and(eq(headAssets.userId, userId), eq(headAssets.version, version)));
+    .where(and(eq(headAssets.userId, userId), eq(headAssets.version, version), inArray(headAssets.tier, ['R', 'M', 'S', 'card'])));
   if (!rows.length) return { userId, version, status: 'none', tiers: {} };
   const tiers: HeadDto['tiers'] = {};
   for (const r of rows) {

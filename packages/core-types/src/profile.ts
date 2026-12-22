@@ -258,6 +258,10 @@ export const ProfileDto = z.object({
   /** the latest recorded guardian-permission check mark (self-declared). Render the check box from this + `permissions.faceNeedsGuardianPermission`. */
   guardianPermissionChecked: z.boolean(),
   permissions: PermissionsDto,
+  /** the member's finished face figure (stage 2B); null / absent until generated */
+  figureUrl: z.string().nullable().optional(),
+  figureThumbUrl: z.string().nullable().optional(),
+  figureVersion: z.number().int().nullable().optional(),
 });
 export type ProfileDto = z.infer<typeof ProfileDto>;
 
@@ -273,6 +277,9 @@ export const PublicProfileDto = z.object({
   glassesId: GlassesId.nullable(),
   glassesWear: GlassesWear.nullable(),
   earsId: EarsId.nullable(),
+  figureUrl: z.string().nullable().optional(),
+  figureThumbUrl: z.string().nullable().optional(),
+  figureVersion: z.number().int().nullable().optional(),
 });
 export type PublicProfileDto = z.infer<typeof PublicProfileDto>;
 

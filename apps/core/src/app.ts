@@ -13,6 +13,9 @@ import { loggerOptions, REQUEST_ID_RE, userPrefix } from './obs/log';
 import { assertMayEnter, assertReleased, buildPlaza, listPlazas, loadOwner, parseIfMatch, patchOwnPlaza, setFriendsOnly } from './plazas/service';
 import { registerChatRoutes } from './chat/routes';
 import { registerProfileRoutes } from './profile/routes';
+import { registerFigureRoutes } from './figure/routes';
+import { FakeFigureGenerator } from './figure/fake';
+import type { FigureGenerator } from './figure/types';
 import { registerAuthRoutes } from './auth/routes';
 import { ConsoleMailSender, ResendMailSender, type MailSender } from './auth/mail';
 import { assertPlanetsAllowed } from './profile/service';
@@ -36,6 +39,8 @@ export interface AppDeps {
   mediaBackend?: MediaBackend;
   /** where login mails go; tests pass a MemoryMailSender. Default: the real sender when MAIL_REAL_ENABLED, else the console (test env only). */
   mailSender?: MailSender;
+  /** the figure generator (stage 2B). Default: the fake one in a test environment with FIGURE_GENERATOR=fake; the real one is built by main.ts and passed in. */
+  figureGenerator?: FigureGenerator | null;
 }
 
 const Id = z.guid();
@@ -228,6 +233,11 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   // --- profile: name, birth year-month, colour, robe style, avatar choice (src/profile; flag-guarded, contract in PROFILE-CONTRACT.md) -----
   registerProfileRoutes(app, { db, cfg, clock, authed });
+
+  // --- face figure: photo -> generation job -> finished figure files (src/figure; flag-guarded, off by default) --------------------------
+  const figureGenerator: FigureGenerator | null =
+    deps.figureGenerator !== undefined ? deps.figureGenerator : cfg.FACE_FIGURE_ENABLED && cfg.FIGURE_GENERATOR === 'fake' && cfg.CORE_ENV === 'test' ? new FakeFigureGenerator({ delayMs: cfg.FIGURE_FAKE_DELAY_MS, fail: cfg.FIGURE_FAKE_FAIL }) : null;
+  registerFigureRoutes(app, { db, cfg, clock, backend: deps.mediaBackend ?? new UnconfiguredBackend(), generator: figureGenerator, log: (l) => app.log.info(l), authed });
 
   // --- core-native login: e-mail one-time code (src/auth/native.ts; AUTH_NATIVE_ENABLED, off by default) ---------------------------------
   const mail: MailSender =

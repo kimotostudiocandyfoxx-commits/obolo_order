@@ -18,10 +18,11 @@ import type { CoreConfig } from '../config';
 import type { Db } from '../db/db';
 import { faceConsents, users } from '../db/schema';
 import { CoreError } from '../errors';
+import { figureOfRow } from '../figure/service';
 
 export interface ProfileDeps {
   db: Db;
-  cfg: Pick<CoreConfig, 'PROFILE_WRITE_ENABLED' | 'FACE_PHOTO_ENABLED' | 'LEGAL_GATE_L1_L12_PASSED' | 'CORE_ENV'>;
+  cfg: Pick<CoreConfig, 'PROFILE_WRITE_ENABLED' | 'FACE_PHOTO_ENABLED' | 'LEGAL_GATE_L1_L12_PASSED' | 'CORE_ENV' | 'MEDIA_PUBLIC_BASE'>;
   clock: () => Date;
 }
 
@@ -60,11 +61,12 @@ export async function profileDto(d: ProfileDeps, u: UserRow): Promise<ProfileDto
     faceConsent: c ? { version: c.consentVersion, acceptedAt: c.acceptedAt.toISOString(), guardianConsent: c.guardianConsent, guardianPermissionChecked: c.guardianPermission } : null,
     guardianPermissionChecked: c?.guardianPermission ?? false,
     permissions: permissionsOf(tier, profileFlags(d.cfg), guardian, c?.guardianPermission ?? false),
+    ...figureOfRow(u, d.cfg.MEDIA_PUBLIC_BASE),
   };
 }
 
 /** what a friend may see: name, colour, robe style, avatar. Nothing else, ever. */
-export const publicProfileOf = (u: UserRow): PublicProfileDto => ({
+export const publicProfileOf = (u: UserRow, mediaBase = ''): PublicProfileDto => ({
   id: u.id,
   displayName: u.displayName,
   memberColor: (u.memberColor as PublicProfileDto['memberColor']) ?? null,
@@ -74,6 +76,7 @@ export const publicProfileOf = (u: UserRow): PublicProfileDto => ({
   glassesId: (u.glassesId as PublicProfileDto['glassesId']) ?? null,
   glassesWear: (u.glassesWear as PublicProfileDto['glassesWear']) ?? null,
   earsId: (u.earsId as PublicProfileDto['earsId']) ?? null,
+  ...figureOfRow(u, mediaBase),
 });
 
 const bad = (field: string, reason: string) => new CoreError('BAD_REQUEST', `Invalid ${field}`, undefined, { field, reason });
