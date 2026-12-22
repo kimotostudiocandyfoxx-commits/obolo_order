@@ -1,0 +1,145 @@
+{
+ "jupiter": {
+  "bands": [
+   "#dcad72",
+   "#bece84",
+   "#d9a96e",
+   "#c9d791",
+   "#faeabc",
+   "#ecdba3",
+   "#d4a86c",
+   "#b7c378",
+   "#c79f62"
+  ],
+  "wipe": [
+   "#bacc80",
+   "#fdefc7",
+   "#c88d55",
+   "#cdaf6e",
+   "#d4de9d",
+   "#afc073"
+  ]
+ },
+ "saturn": {
+  "bands": [
+   "#fde283",
+   "#fddf7f",
+   "#fce082",
+   "#fbdd79",
+   "#f3d893",
+   "#fbde8b"
+  ],
+  "wipe": [
+   "#fcdf7b",
+   "#fbefc7",
+   "#ecbe62",
+   "#fbd361",
+   "#fce99c",
+   "#fbd363"
+  ]
+ },
+ "mercury": {
+  "bands": [
+   "#6fd1cc",
+   "#6ed0cb",
+   "#57c7c4",
+   "#68cec9",
+   "#8bd7cd",
+   "#f0e2bd",
+   "#f8deaf"
+  ],
+  "wipe": [
+   "#92dbd2",
+   "#f8eac6",
+   "#3db7b7",
+   "#58c8c5",
+   "#f6dfb3",
+   "#50c3c1"
+  ]
+ },
+ "venus": {
+  "bands": [
+   "#fbdc99",
+   "#f9cc84",
+   "#fad28b",
+   "#fbd896",
+   "#facf88"
+  ],
+  "wipe": [
+   "#fbd48d",
+   "#fbf5d9",
+   "#faae65",
+   "#fac379",
+   "#fbeccb",
+   "#fabc73"
+  ]
+ },
+ "pluto": {
+  "bands": [
+   "#e1cdf8",
+   "#dac0fa",
+   "#dbc1fa",
+   "#d4b9f8",
+   "#caacf4"
+  ],
+  "wipe": [
+   "#d8bef9",
+   "#f5ebfb",
+   "#c3a3f0",
+   "#ceb2f6",
+   "#eadbf9",
+   "#cbadf4"
+  ]
+ },
+ "mars": {
+  "bands": [
+   "#faaab8",
+   "#f999ab",
+   "#f791a5",
+   "#f4899f",
+   "#f48da2"
+  ],
+  "wipe": [
+   "#f894a8",
+   "#fbd6da",
+   "#ee7690",
+   "#f4869c",
+   "#fab4be",
+   "#f38199"
+  ]
+ },
+ "uranus": {
+  "bands": [
+   "#dfe6f4",
+   "#bee6fb",
+   "#deeaf0",
+   "#e6eaef",
+   "#c3e2f8"
+  ],
+  "wipe": [
+   "#cce7f9",
+   "#faf8f1",
+   "#addcf7",
+   "#b6e5fb",
+   "#f0ecea",
+   "#b4e4fb"
+  ]
+ },
+ "neptune": {
+  "bands": [
+   "#99b9f9",
+   "#7ba4f8",
+   "#86acf9",
+   "#83a8f7",
+   "#6892f0"
+  ],
+  "wipe": [
+   "#7ea6f7",
+   "#f2f7fc",
+   "#436edd",
+   "#5f8cf0",
+   "#c5d7fa",
+   "#5683eb"
+  ]
+ }
+}
