@@ -1,0 +1,12 @@
+{
+ "taskUUID": "ef93c491-70fc-4a25-91ee-5a7ad22da95f",
+ "cost": 0.3,
+ "outputs": {
+  "files": [
+   {
+    "uuid": "e9a5a696-3673-42a9-81ba-2e1580864b34",
+    "url": "https://im.runware.ai/image/os/a10dlim3/ws/3/ii/e9a5a696-3673-42a9-81ba-2e1580864b34.glb"
+   }
+  ]
+ }
+}
