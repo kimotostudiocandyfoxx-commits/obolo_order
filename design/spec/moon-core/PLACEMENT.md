@@ -249,3 +249,4 @@ Add the local cleanup (the existing process scripts: simplify to 3000, bake one 
 2. Texture budget raised to 8 MB (`PLACE_BUDGET.textureBytes`). Simple items may use a 256 texture (power of two, <= 512 is the rule).
 3. The moon lamp does not spin; it has the same very slow, small whole-item sway as the other swaying items (about 2-3 degrees, period 7-9 s).
 4. The default placed scale of every catalog item is about 1.3 (the model is authored at its own size, the catalog `scale` enlarges it); `footprintR x scale <= 0.55` is still tested, the collider is `footprintR x scale`.
+5. Round 3: all 10 generated models (batch 1-3) are in the catalog; three sizes of texture (five 512, five 256) so that any 8 kinds fit the 8 MB budget. Cut tops came from Tripo clipping objects that fill the picture; the 3-view pictures are now padded to 60 % of the canvas (`scripts/moonassets/furniture-split.mjs`). Report: design/concepts/moon/furniture/phase2/ROUND3.md.

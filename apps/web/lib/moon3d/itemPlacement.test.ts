@@ -64,11 +64,14 @@ describe('placing', () => {
     expect(results.some((r) => !r.ok && r.reason === 'budget')).toBe(true);
     expect(budgetOf(d.items, big).tris).toBeLessThanOrEqual(PLACE_BUDGET.tris);
   });
-  it('the worst realistic set (all 7 generated items + a placeholder on the 8 spots) is inside the budget', () => {
-    const set = [...cat.filter((c) => c.source === 'generated'), cat.find((c) => c.source === 'builtin')!];
+  it('the worst realistic set (the 8 heaviest generated items on the 8 spots; all 10 kinds fit in any 8) is inside the budget', () => {
+    const set = cat.filter((c) => c.source === 'generated').sort((a, b) => (b.texture?.size ?? 0) - (a.texture?.size ?? 0) || b.tris - a.tris).slice(0, 8);
     expect(set.length).toBe(8);
     const b = budgetOf(set.map((c) => ({ item: c.id })), cat);
     expect(b.ok).toBe(true); expect(b.draws).toBe(8); expect(b.tris).toBeLessThanOrEqual(PLACE_BUDGET.tris);
+    // any 8 of the generated kinds fit the texture and triangle budgets (each <= 2,500 triangles)
+    const gen = cat.filter((c) => c.source === 'generated'); expect(gen.length).toBe(10);
+    for (let k = 0; k < gen.length; k++) { const eight = gen.filter((_, i) => i !== k && i !== (k + 3) % gen.length); expect(budgetOf(eight.map((c) => ({ item: c.id })), cat).ok).toBe(true); }
     expect(b.textureBytes).toBeCloseTo(set.filter((c) => c.texture).reduce((s, c) => s + (c.texture!.size * c.texture!.size * 4 * 4) / 3, 0), 0);
     expect(b.textureBytes).toBeLessThan(PLACE_BUDGET.textureBytes);
   });
