@@ -1,0 +1,7 @@
+- 2026-12-22T15:02 DRY estimate: 6 people x 5.5 yen = ¥33.0 (worst case with one re-roll each ¥66.0); run cap ¥60
+- 2026-12-22T15:02 e02: photo 119984 B -> prepared 173166 B jpeg; local gate on method B: ok
+- 2026-12-22T15:02 e03: photo 88148 B -> prepared 139892 B jpeg; local gate on method B: ok
+- 2026-12-22T15:02 e04: photo 111780 B -> prepared 167484 B jpeg; local gate on method B: ok
+- 2026-12-22T15:02 e05: photo 104278 B -> prepared 158279 B jpeg; local gate on method B: ok
+- 2026-12-22T15:02 e07: photo 131990 B -> prepared 201007 B jpeg; local gate on method B: ok
+- 2026-12-22T15:02 e10: photo 79156 B -> prepared 131170 B jpeg; local gate on method B: ok
