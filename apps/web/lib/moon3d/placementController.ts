@@ -1,4 +1,4 @@
-import { SPOTS, itemById, visibleItems, type Catalog, type PlacedItem, type PlacementDoc, type Reason } from './itemPlacement';
+import { ROT_STEPS, SPOTS, itemById, visibleItems, type Catalog, type PlacedItem, type PlacementDoc, type Reason } from './itemPlacement';
 import type { PlacementStore } from './placementStore';
 
 /**
@@ -17,7 +17,7 @@ export function createPlacementController(o: { store: PlacementStore; catalog: C
     const saved = s.mine.find((p) => p.spot === spot) ?? null;
     return { spot, item: saved?.item ?? null, rot: saved?.rot ?? 0, saved, friends: !saved && s.others.some((p) => p.spot === spot) };
   };
-  const docOf = (items: PlacedItem[]): PlacementDoc => ({ v: 1, owner: o.owner, items });
+  const docOf = (items: PlacedItem[]): PlacementDoc => ({ v: 2, owner: o.owner, items });
   const api = {
     state: () => s,
     subscribe: (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; },
@@ -40,7 +40,7 @@ export function createPlacementController(o: { store: PlacementStore; catalog: C
     closeSheet() { if (s.sheet) set({ sheet: null }); },
     /** try an item on the open spot: the plaza shows it at once, nothing is saved yet; null = take the saved one off the spot (preview of "removed") */
     choose(item: string | null) { if (s.sheet) set({ sheet: { ...s.sheet, item }, error: null }); },
-    rotate() { if (s.sheet) set({ sheet: { ...s.sheet, rot: (s.sheet.rot + 1) % 4 } }); },
+    rotate() { if (s.sheet) set({ sheet: { ...s.sheet, rot: (s.sheet.rot + 1) % ROT_STEPS } }); },
     async confirm() {
       const sh = s.sheet;
       if (!sh) return;

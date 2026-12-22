@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { SPOTS } from './itemPlacement';
 import { HERO_H } from './feel';
 import { PAD, padColliderR } from './summon';
-import { DEFAULT_CAM_XZ, ROCKET, ROCKET_PLACES, detourPath, DOOR_CLOSE_S, DOOR_R, BACK_R, doorLift, doorHeroScale, DOOR_OPEN_S, DOOR_YAW, arcCamera, arcPlan, clearOfCircles, enterCam, routeAround, solidCircles, doorCloseCurve, doorDir, doorOpenCurve, doorTweenDone, doorTweenValue, enterBusy, enterGeo, enterIdle, enterStep, enterTap, avoidRocket, rocketColliderR, rocketIdle, rocketOn, rocketOverrideFrom, rocketPlaceFor, rocketSolid, rocketYawToward, screenClass } from './rocket';
+import { DEFAULT_CAM_XZ, ROCKET, ROCKET_PLACES, detourPath, DOOR_CLOSE_S, DOOR_R, BACK_R, doorLift, doorHeroScale, DOOR_OPEN_S, DOOR_YAW, rocketDoorYaw, arcCamera, arcPlan, clearOfCircles, enterCam, routeAround, solidCircles, doorCloseCurve, doorDir, doorOpenCurve, doorTweenDone, doorTweenValue, enterBusy, enterGeo, enterIdle, enterStep, enterTap, avoidRocket, rocketColliderR, rocketIdle, rocketOn, rocketOverrideFrom, rocketPlaceFor, rocketSolid, rocketYawToward, screenClass } from './rocket';
 
 const SOFA_CAPSULE_R = 1.15 + 0.3; // sofa b: box half-depth 1.15 (+ walker margin); the long half-length is 1.55
 describe('rocket switch and place', () => {
@@ -56,10 +57,16 @@ describe('detourPath', () => {
   });
 });
 describe('rocket facing and idle', () => {
-  it('the porthole faces the default camera', () => {
-    const p = ROCKET_PLACES.wide, yaw = rocketYawToward(p, DEFAULT_CAM_XZ.x, DEFAULT_CAM_XZ.z);
-    const faceAngle = yaw + ROCKET.portholeRad; // where the porthole points (angle from +z toward +x)
-    expect(faceAngle).toBeCloseTo(Math.atan2(DEFAULT_CAM_XZ.x - p.x, DEFAULT_CAM_XZ.z - p.z));
+  for (const [cls, p] of Object.entries(ROCKET_PLACES)) it(`${cls}: the back door faces the free gap between the spots s7 and s8, away from the sofa (at least 45 degrees off both spots)`, () => {
+    const d = doorDir(rocketDoorYaw(p)), len = Math.hypot(p.x, p.z);
+    expect(d.x * (p.x / len) + d.z * (p.z / len)).toBeGreaterThan(0.9); // outward, away from the sofa
+    const off = (s: { x: number; z: number }) => { const vx = s.x - p.x, vz = s.z - p.z; return (Math.acos((d.x * vx + d.z * vz) / Math.hypot(vx, vz)) * 180) / Math.PI; };
+    for (const id of ['s7', 's8']) { const s = SPOTS.find((q) => q.id === id)!; expect(off(s), `${cls} door vs ${id}`).toBeGreaterThan(45); }
+    // the hero's stand spot at the door is clear of every spot ring (0.55 + a 0.5 item)
+    const g = enterGeo(p, rocketDoorYaw(p), 0.31); for (const s of SPOTS) expect(Math.hypot(g.stand.x - s.x, g.stand.z - s.z)).toBeGreaterThan(1.3);
+  });
+  it('the rocket stands in the 308 degree gap round the sofa between the cloud ring and the spot ring (phone, tablet, wide)', () => {
+    for (const p of Object.values(ROCKET_PLACES)) { const ang = (((Math.atan2(p.x, p.z) * 180) / Math.PI) + 360) % 360; expect(ang).toBeGreaterThan(300); expect(ang).toBeLessThan(322); expect(Math.hypot(p.x, p.z)).toBeGreaterThan(3.8); expect(Math.hypot(p.x, p.z)).toBeLessThan(4.6); }
   });
   it('the idle is tiny, bounded and still under reduced motion', () => {
     for (let t = 0; t < 60; t += 0.37) { const i = rocketIdle(t); expect(Math.abs(i.rx)).toBeLessThan(0.012); expect(Math.abs(i.rz)).toBeLessThan(0.012); expect(i.dy).toBeGreaterThanOrEqual(0); expect(i.dy).toBeLessThan(0.004); }
@@ -80,8 +87,8 @@ describe('the door tween', () => {
   });
 });
 describe('the enter prototype', () => {
-  const p = { x: -0.4, z: 3.7, h: 2.16 }, yaw = rocketYawToward(p, DEFAULT_CAM_XZ.x, DEFAULT_CAM_XZ.z) + DOOR_YAW, g = enterGeo(p, yaw, 0.31);
-  it('the door faces left and away from the sofa with the door model turned', () => { const d = doorDir(yaw); expect(d.x).toBeLessThan(-0.5); expect(d.z).toBeLessThan(0); expect(Math.hypot(d.x, d.z)).toBeCloseTo(1); });
+  const p = { x: -0.4, z: 3.7, h: 2.16 }, yaw = rocketDoorYaw(p), g = enterGeo(p, yaw, 0.31);
+  it('the door direction is a unit vector', () => { const d = doorDir(yaw); expect(Math.hypot(d.x, d.z)).toBeCloseTo(1); });
   it('the stand spot is outside the collider, the inside point is inside the hull', () => {
     expect(Math.hypot(g.stand.x - p.x, g.stand.z - p.z)).toBeGreaterThan(g.collider.r - 0.01);
     expect(Math.hypot(g.inside.x - p.x, g.inside.z - p.z)).toBeLessThan(0.1 * p.h);
@@ -120,7 +127,7 @@ describe('routes and the entrance camera', () => {
     expect(clearOfCircles({ x: 9, z: 9 }, circles, 0.5)).toEqual({ x: 9, z: 9 });
   });
   for (const cls of ['phone', 'tablet', 'wide'] as const) it(`${cls}: the entrance camera arc stays out of every collider, moves smoothly, and ends at the door camera`, () => {
-    const p = ROCKET_PLACES[cls], yaw = rocketYawToward(p, DEFAULT_CAM_XZ.x, DEFAULT_CAM_XZ.z) + DOOR_YAW, g = enterGeo(p, yaw, 0.31), ec = enterCam(p, g);
+    const p = ROCKET_PLACES[cls], yaw = rocketDoorYaw(p), g = enterGeo(p, yaw, 0.31), ec = enterCam(p, g);
     const cs = [{ x: 0, z: 0, r: 2.4 }, { x: PAD.x, z: PAD.z, r: padColliderR(0.31) }, { x: p.x, z: p.z, r: rocketColliderR(p, 0.31) }];
     const start = { x: 0.9, y: 6.0, z: 10.8 }, dir = arcPlan(start, ec.pos, { x: p.x, z: p.z }, cs, 0.9);
     let prev = start;
@@ -140,7 +147,7 @@ describe('walking into the doorway (the hero climbs the step and walks in uprigh
     expect(doorLift(0.5)).toBe(0); expect(doorLift(0.2)).toBeCloseTo(0.35, 1); expect(doorLift(-0.05)).toBeCloseTo(0.355, 2);
   });
   it('the hero shrinks only a little (to about 0.9) and only near the doorway', () => { expect(doorHeroScale(3, 3)).toBe(1); expect(doorHeroScale(0.1, 3)).toBeCloseTo(0.9); expect(doorHeroScale(0.6, 3)).toBeGreaterThan(0.9); });
-  const p = ROCKET_PLACES.phone, g = enterGeo(p, rocketYawToward(p, DEFAULT_CAM_XZ.x, DEFAULT_CAM_XZ.z) + DOOR_YAW, 0.31);
+  const p = ROCKET_PLACES.phone, g = enterGeo(p, rocketDoorYaw(p), 0.31);
   const side = (q: { x: number; z: number }) => g.plane.nx * q.x + g.plane.nz * q.z + g.plane.c; // >= 0: in front of the clip plane (visible)
   it('the clip plane is the doorway\'s back wall: the stand spot and the door sill are in front of it, the hero\'s resting place behind it', () => {
     expect(side(g.stand)).toBeGreaterThan(0.5); expect(side(g.door)).toBeGreaterThan(0.3); expect(side(g.inside)).toBeLessThan(-0.2);

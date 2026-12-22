@@ -39,7 +39,7 @@ export function createLocalStore(kv: KV | null, cat: Catalog): PlacementStore {
 /** friends who "placed" things in the mock server when ?placedemo=1: ids match lib/moon3d/demoFriends.ts */
 export const DEMO_OTHERS: PlacedItem[] = [
   { spot: 's2', item: 'plush-star', owner: 'demo-friend-1', rot: 0, at: 3 },
-  { spot: 's4', item: 'moon-flowers', owner: 'demo-friend-2', rot: 1, at: 2 },
+  { spot: 's4', item: 'moon-flowers', owner: 'demo-friend-2', rot: 2, at: 2 },
   { spot: 's6', item: 'stitch-pouf', owner: 'demo-friend-3', rot: 0, at: 1 },
   { spot: 's7', item: 'moon-lantern', owner: 'demo-friend-1', rot: 0, at: 4 },
 ];

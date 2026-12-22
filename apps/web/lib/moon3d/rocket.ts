@@ -16,13 +16,16 @@ export const rocketOn = (q: string | null) => q !== '0';
  */
 export type RocketPlace = { x: number; z: number; h: number };
 /**
- * The places (owner 12/22: size 2 = 1.9x the first version): one per screen class. A phone (~2 heights across, panned right for the summon pad) shows only the rocket's right part at the left edge;
+ * The places (owner 12/22: size 2 = 1.9x the first version; owner on a phone, later 12/22: it stood too far in FRONT of the sofa, so it now stands at angle about 308 degrees round the sofa, in the
+ * gap between the placement spots s7 (285.5 deg) and s8 (330.5 deg) on their ring of radius 6.1, between the sofa's cloud ring (2.3) and that ring): one per screen class, each the point of the free
+ * region (gap >= 0.43 to the cloud ring, the pad, the hero's start and lanes and both spots) that is farthest to the right = nearest to the first view. A phone shows only about 2 heights across the
+ * middle, so the rocket is off screen in the first view (its right edge is at about x = -2.2) and comes into view when the hero walks left or the camera follows. 
  * a tablet held upright sees more; a landscape screen shows it whole, clearly left of the sofa. All are outside the sofa ring, the summon pad's collider and the hero's start (tested).
  */
 export const ROCKET_PLACES: Record<ScreenClass, RocketPlace> = {
-  phone: { x: -0.7, z: 4.0, h: 3.04 },
-  tablet: { x: -1.4, z: 3.6, h: 2.7 },
-  wide: { x: -3.9, z: 3.0, h: 2.9 },
+  phone: { x: -3.25, z: 2.8, h: 3.04 },
+  tablet: { x: -2.95, z: 2.9, h: 2.7 },
+  wide: { x: -3.1, z: 2.85, h: 2.9 },
 };
 export type ScreenClass = 'phone' | 'tablet' | 'wide';
 export const screenClass = (w: number, h: number): ScreenClass => (w < h * 0.62 ? 'phone' : w < h * 0.8 ? 'tablet' : 'wide');
@@ -92,7 +95,11 @@ export function detourPath(from: { x: number; z: number }, path: { x: number; z:
 // ---- the door (?rocketdoor=1: rocket_door.glb has a 'door' node whose pivot is its hinge) -----------------------------------------------------------------------------------------------------------
 /** how far the leaf swings open (rad about its vertical hinge; negative = outward) */
 /** the door model is turned this far (rad, toward the hero side) so that its back door faces left-and-away from the sofa and the camera can swing round to it; the porthole stays in view, three-quarters on */
-export const DOOR_YAW = 0.85;
+export const DOOR_YAW = 0.85; // (no longer used by the model: see rocketDoorYaw)
+/** the middle of the free gap between the placement spots s7 and s8 on their ring (radius 6.1, at 285.5 and 330.5 degrees from +z): the point the back door looks at */
+export const DOOR_AIM = { x: 6.1 * Math.sin((308 * Math.PI) / 180), z: 6.1 * Math.cos((308 * Math.PI) / 180) };
+/** the rocket's turn about +y: its back door faces the free gap between the spots s7 and s8 (away from the sofa, not at either spot); its porthole looks back toward the sofa side */
+export const rocketDoorYaw = (p: { x: number; z: number }) => Math.atan2(-(DOOR_AIM.x - p.x), -(DOOR_AIM.z - p.z));
 export const DOOR_OPEN_RAD = -100 * (Math.PI / 180);
 /** opening: an ease-out with a tiny overshoot (about 3 %), 0.75 s; closing: a plain ease in-out, 0.6 s */
 export const DOOR_OPEN_S = 0.75, DOOR_CLOSE_S = 0.6;

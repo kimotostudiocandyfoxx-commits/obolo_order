@@ -12,22 +12,26 @@ Three nouns.
 
 - **Spot**: one of 8 fixed places on the plaza floor (a painted ring, radius 0.55). A spot holds at most one item per owner. Spots never move; this is what keeps every placement valid against the sofa, the pad, the rocket and the walking lanes without checking free-form positions.
 - **Catalog item**: what can be placed (id, Japanese name, measured size, footprint, height, scale, idle animation, source). Operators' items now, user items later.
-- **Placed item**: `{ spot, item, owner, rot, at }`. `rot` = quarter turns (0..3) added to the spot's own yaw (the spot faces the first-view camera). One doc per user: `{ v: 1, owner, items[] }`.
+- **Placed item**: `{ spot, item, owner, rot, at }`. `rot` = turns of 45 degrees (0..7, 8 directions, the 「まわす」 button cycles through them) added to the spot's own yaw (the spot faces the first-view camera); saved docs of schema v1 stored quarter turns 0..3 and are migrated on read by x2. One doc per user: `{ v: 1, owner, items[] }`.
 
 ### 1.1 The spots (coordinates, tested)
 
-| id | x | z | where | on the phone's first view |
-|---|---|---|---|---|
-| s1 | -3.3 | 0.1 | left of the sofa's cloud ring | wide / tablet only |
-| s2 | 3.2 | 0.5 | right of the ring | wide / tablet only |
-| s3 | -3.6 | -1.9 | behind-left of the ring | wide / tablet only |
-| s4 | 3.8 | -1.8 | behind-right of the ring | wide / tablet only |
-| s5 | -0.9 | 6.1 | front, left of the hero's start | no (just below the bottom edge) |
-| s6 | 1.8 | 5.6 | front, right of the hero's start | yes (bottom right) |
-| s7 | 4.2 | 3.6 | right of the summon pad | wide / tablet only |
-| s8 | -3.2 | 5.6 | front-left, beyond the rocket | wide / tablet only |
+**Owner decision 2026-12-22: 8 spots EVENLY AROUND THE MOON SOFA** (replaces the earlier hand-placed 8). They sit on one ring of radius **R = 6.1** A round the sofa's centre (0, 0), at equal 45 degree steps, phase 15.5 degrees (angle measured from +z, the way the sofa faces, toward +x; x = R sin a, z = R cos a). `SPOT_RING` / `spotAngleDeg` / `SPOTS` in `lib/moon3d/itemPlacement.ts`. No spot has a radial offset.
 
-The two back spots are placed at the sides because the sofa's cloud ring and bed hide the middle back from the default camera. A phone sees about 2.4 A across at the hero's depth, so only s6 shows on the very first view (measured on 390 x 844, 360 x 640 and 430 x 932); the rest come into view as the hero walks (the hero walks and the camera follows) and always on tablets and wide screens. This is inherent to the phone's close first view, not a bug in the spot choice. If the owner wants more spots in the phone's first view the only free floor there is the hero's own start lane, which is why it is kept free.
+| spot | angle (deg) | x | z | worst clearance (A) of the spot ring + item (r 0.55) to the sofa ring / pad / rocket / lanes |
+|---|---|---|---|---|
+| s1 | 15.5 | 1.630 | 5.878 | 0.34 (start-pad, phone) |
+| s2 | 60.5 | 5.309 | 3.004 | 1.39 (pad, phone) |
+| s3 | 105.5 | 5.878 | -1.630 | 3.25 (sofa, phone) |
+| s4 | 150.5 | 3.004 | -5.309 | 3.25 (sofa, phone) |
+| s5 | 195.5 | -1.630 | -5.878 | 3.25 (sofa, phone) |
+| s6 | 240.5 | -5.309 | -3.004 | 3.25 (sofa, phone) |
+| s7 | 285.5 | -5.878 | 1.630 | 0.43 (rocket, wide) |
+| s8 | 330.5 | -3.004 | 5.309 | 0.45 (rocket, tablet) |
+
+How R and the phase were chosen (a search over R 3.0 to 6.6 and the phase 0 to 45 degrees; all 3 rocket places, the pad collider (1.27), the rocket colliders (1.42 to 1.48), the hero's start (0.5, 5.17) and its two lanes (half width 0.4), the cloud ring (2.3), the friends' band (anchors start at 7.7)): the front half of the sofa is crowded (the pad at 35 degrees, the rocket at -10 to -52 degrees, the start at 5 degrees, all 3.7 to 4.9 from the centre), so a perfectly even ring has no collision-free solution closer than about R = 5.8; R = 6.1 with phase 15.5 clears every landmark by at least 0.34 (the closest is the start -> pad lane at s1), the back spots are 3.8 A outside the cloud ring. Alternative if the owner wants the items closer to the sofa: R = 4.6 with phase 12 and a radial offset of +1.45 / +1.35 on s1 and s8 (and +0.15 on s2); not built.
+s1 (15.5 degrees) is the front-right spot behind the hero's start and the only one in a phone's first view (its ring is at the bottom right); s8 (330.5) is front-left beyond the rocket; s3 to s6 are behind and to the sides of the sofa. Number order: clockwise seen from above (front-right, right, back-right, back, back-left, left, left-front, front-left).
+Plan view: `design/concepts/moon/furniture/phase2/renders/spots-plan.png`.
 
 Keep-clear rules (all checked by `itemPlacement.test.ts` for the 3 screen classes x the 3 rocket sizes):
 - the sofa's cloud ring (radius 2.3 round the centre);
@@ -153,7 +157,7 @@ Content review and safety (the app has children as users):
 
 Stored doc (per owner), also the server's row shape:
 ```json
-{ "v": 1, "owner": "u_123", "items": [ { "spot": "s6", "item": "cloud-puff", "owner": "u_123", "rot": 1, "at": 1766400000000 } ] }
+{ "v": 2, "owner": "u_123", "items": [ { "spot": "s1", "item": "cloud-puff", "owner": "u_123", "rot": 2, "at": 1766400000000 } ] }
 ```
 Server tables (sketch): `moon_catalog_items(id, name, category, tris, bytes, tex_size, footprint_r, height, scale, anim, tags, source, shape_url, status)`, `moon_placements(owner, spot, item, rot, at)` with primary key (owner, spot), `moon_uploads(id, owner, glb_url, report_json, status, reviewer, reviewed_at)`, `moon_reports(item, reporter, reason, at)`.
 
@@ -239,7 +243,7 @@ Add the local cleanup (the existing process scripts: simplify to 3000, bake one 
 
 1. **UX = A**: an edit-mode button, tap a floor ring or an item, a sheet. A long-press shortcut (B) may come later, not now.
 2. **First release shows ONLY the user's own items**: `VISIBLE.othersMax = 0` in code. Friends' items (nearest 3) come once the real API and the report flow exist; `?placedemo=1` plus the controller's `othersMax` option still exercise the rule in tests.
-3. **The phone's first view keeps the current spots** (only s6 in view).
+3. **The phone's first view** shows only s1 (the bottom-right ring); the others come into view as the hero walks.
 4. **The duo-chat camera ignores items**: accepted.
 5. **Default-on date for `?place=1`: NOT decided.** It stays off by default until after a real-device check.
 6. **Generating the first 8 catalog items (about 450 to 700 yen): NOT approved yet**; decided after the real-device check. Nothing is generated.
@@ -250,3 +254,4 @@ Add the local cleanup (the existing process scripts: simplify to 3000, bake one 
 3. The moon lamp does not spin; it has the same very slow, small whole-item sway as the other swaying items (about 2-3 degrees, period 7-9 s).
 4. The default placed scale of every catalog item is about 1.3 (the model is authored at its own size, the catalog `scale` enlarges it); `footprintR x scale <= 0.55` is still tested, the collider is `footprintR x scale`.
 5. Round 3: all 10 generated models (batch 1-3) are in the catalog; three sizes of texture (five 512, five 256) so that any 8 kinds fit the 8 MB budget. Cut tops came from Tripo clipping objects that fill the picture; the 3-view pictures are now padded to 60 % of the canvas (`scripts/moonassets/furniture-split.mjs`). Report: design/concepts/moon/furniture/phase2/ROUND3.md.
+6. Layout and rotation (owner, after seeing the placement): the 8 spots are an even ring of 45 degree steps round the sofa (section 1.1); rotation is selectable in 45 degree steps (8 directions): `rot` is an integer 0..7, `PlacementDoc.v` is now 2 and `parseDoc` migrates v1 docs (rot 0..3) by x2 so old placements keep their direction. Free placement is not wanted for now.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_ROCKETS, ITEM_LIMITS, PLACE_BUDGET, SPOTS, SPOT_MAX_RADIUS, VISIBLE, budgetOf, canPlace, emptyDoc, itemPose, itemSolid, parseDoc, placeItem, removeItem, serialize, spotClearance, visibleItems, itemLimitsOk, spotById, placeOn, type CatalogItem, type PlacedItem } from './itemPlacement';
+import { ALL_ROCKETS, ITEM_LIMITS, ROT_STEPS, SOFA_CENTER, SOFA_RING_R, SPOT_RING, spotAngleDeg, PLACE_BUDGET, SPOTS, SPOT_MAX_RADIUS, VISIBLE, budgetOf, canPlace, emptyDoc, itemPose, itemSolid, parseDoc, placeItem, removeItem, serialize, spotClearance, visibleItems, itemLimitsOk, spotById, placeOn, type CatalogItem, type PlacedItem } from './itemPlacement';
 import { DEFAULT_CATALOG } from './placementCatalog';
 
 const cat = DEFAULT_CATALOG;
@@ -21,7 +21,26 @@ describe('the spots', () => {
   it('are kept apart from each other', () => {
     for (const a of SPOTS) for (const b of SPOTS) if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(a.r + b.r + 0.3);
   });
-  it('face the first-view camera by default', () => { expect(spotById('s6')!.yaw).toBeCloseTo(Math.atan2(0.9 - 1.8, 10.8 - 5.6), 5); });
+  it('face the first-view camera by default', () => { for (const s of SPOTS) expect(s.yaw).toBeCloseTo(Math.atan2(0.9 - s.x, 10.8 - s.z), 5); });
+  it('are 8, EVENLY spaced (45 degrees) on one ring round the sofa centre, outside the cloud ring, with no radial offset', () => {
+    expect(SPOTS.length).toBe(8);
+    const ang = SPOTS.map((s) => (Math.atan2(s.x - SOFA_CENTER.x, s.z - SOFA_CENTER.z) * 180) / Math.PI);
+    for (let k = 0; k < 8; k++) {
+      const s = SPOTS[k];
+      expect(Math.hypot(s.x - SOFA_CENTER.x, s.z - SOFA_CENTER.z)).toBeCloseTo(SPOT_RING.r, 2); // the same radius for every spot
+      const d = (((ang[k] - spotAngleDeg(k)) % 360) + 540) % 360 - 180; expect(Math.abs(d)).toBeLessThan(0.05);
+      const next = SPOTS[(k + 1) % 8], step = (((Math.atan2(next.x, next.z) - Math.atan2(s.x, s.z)) * 180) / Math.PI + 720) % 360;
+      expect(Math.abs(step - 45)).toBeLessThan(0.1);
+      expect(Math.hypot(s.x, s.z) - SOFA_RING_R - s.r).toBeGreaterThan(0.5); // clear of the cloud ring with the whole ring
+    }
+  });
+  it('clear the sofa ring, the pad, the rocket (3 screen classes), both hero lanes and the friends band by a real margin', () => {
+    for (const { cls, p } of ALL_ROCKETS) for (const s of SPOTS) {
+      const c = spotClearance(s, p, s.r);
+      expect(c.gap, `${s.id} vs ${c.by} (${cls})`).toBeGreaterThanOrEqual(0.3);
+    }
+    for (const s of SPOTS) expect(Math.hypot(s.x, s.z) + s.r).toBeLessThan(7.7); // friends' anchors start at 7.7
+  });
   it('?place=1 is the only way on', () => { expect(placeOn(null)).toBe(false); expect(placeOn('0')).toBe(false); expect(placeOn('1')).toBe(true); });
 });
 
@@ -40,7 +59,7 @@ describe('placing', () => {
     expect(canPlace(me, 's1', 'nope', cat)).toEqual({ ok: false, reason: 'no-item' });
     expect(placeItem(me, 's1', 'nope', cat).doc).toBe(me);
   });
-  it('wraps the turn to 0..3', () => { expect(placeItem(me, 's1', 'stitch-pouf', [{ ...cat[3], id: 'stitch-pouf' }], -1).doc.items[0].rot).toBe(3); });
+  it('wraps the turn to 0..7 (45 degree steps)', () => { expect(ROT_STEPS).toBe(8); const c3 = [{ ...cat[3], id: 'stitch-pouf' }]; expect(placeItem(me, 's1', 'stitch-pouf', c3, -1).doc.items[0].rot).toBe(7); expect(placeItem(me, 's1', 'stitch-pouf', c3, 8).doc.items[0].rot).toBe(0); expect(placeItem(me, 's1', 'stitch-pouf', c3, 5).doc.items[0].rot).toBe(5); });
   it('stops at the per-user quota but still lets a spot be changed', () => {
     let d = me;
     for (const s of SPOTS) d = placeItem(d, s.id, 'cloud-puff', cat).doc;
@@ -82,7 +101,8 @@ describe('what is drawn', () => {
   const here = { x: 0, z: 5 };
   it('always the own items, one per spot, nearest first', () => {
     const v = visibleItems([pi('s1', 'cloud-puff'), pi('s6', 'plush-star')], 'me', here);
-    expect(v.map((p) => p.spot)).toEqual(['s6', 's1']);
+    const dist = (id: string) => Math.hypot(spotById(id)!.x - here.x, spotById(id)!.z - here.z);
+    expect(v.map((p) => p.spot)).toEqual(['s1', 's6'].sort((a, b) => dist(a) - dist(b)));
   });
   it('limits other people\'s items to the nearest three, never over an own item, one per spot', () => {
     const all = [pi('s1', 'cloud-puff'), pi('s1', 'stitch-pouf', 'a', 9), pi('s2', 'stitch-pouf', 'a'), pi('s3', 'stitch-pouf', 'b'), pi('s4', 'stitch-pouf', 'c'), pi('s5', 'stitch-pouf', 'd'), pi('s6', 'stitch-pouf', 'e'), pi('s6', 'plush-star', 'f', 99)];
@@ -90,7 +110,8 @@ describe('what is drawn', () => {
     expect(v.filter((p) => p.owner === 'me').length).toBe(1);
     const others = v.filter((p) => p.owner !== 'me');
     expect(others.length).toBe(3);
-    expect(others.map((p) => p.spot)).toEqual(['s5', 's6', 's2']); // the three nearest to (0,5)
+    const dist = (id: string) => Math.hypot(spotById(id)!.x - here.x, spotById(id)!.z - here.z);
+    expect(others.map((p) => p.spot)).toEqual(['s2', 's3', 's4', 's5', 's6'].sort((a, b) => dist(a) - dist(b)).slice(0, 3)); // the three nearest to (0,5)
     expect(new Set(v.map((p) => p.spot)).size).toBe(v.length);
     expect(v.find((p) => p.spot === 's6')!.owner).toBe('f'); // the newest friend's item wins a shared spot
   });
@@ -109,11 +130,20 @@ describe('persistence', () => {
     expect(parseDoc(serialize(d), 'me', cat)).toEqual(d);
   });
   it('survives garbage, wrong versions, unknown items, duplicate spots and hostile numbers', () => {
-    for (const raw of [null, '', 'nope', '{}', '[]', '{"v":2,"items":[]}', '{"v":1}', '{"v":1,"items":5}', 'null']) expect(parseDoc(raw, 'me', cat).items).toEqual([]);
+    for (const raw of [null, '', 'nope', '{}', '[]', '{"v":3,"items":[]}', '{"v":1}', '{"v":1,"items":5}', 'null']) expect(parseDoc(raw, 'me', cat).items).toEqual([]);
     const j = JSON.stringify({ v: 1, items: [{ spot: 's1', item: 'stitch-pouf', rot: 99, at: 'x' }, { spot: 's1', item: 'cloud-puff', rot: 1, at: 1 }, { spot: 'x', item: 'stitch-pouf' }, { spot: 's2', item: 'ghost' }, null, 7, { spot: 's3', item: 'plush-star', rot: NaN }] });
     const d = parseDoc(j, 'me', cat);
     expect(d.items.map((p) => [p.spot, p.item])).toEqual([['s1', 'cloud-puff'], ['s3', 'plush-star']]);
-    expect(d.items.every((p) => p.rot >= 0 && p.rot <= 3 && p.owner === 'me')).toBe(true);
+    expect(d.items.every((p) => p.rot >= 0 && p.rot <= 7 && p.owner === 'me')).toBe(true);
+  });
+  it('migrates saved v1 placements (quarter turns 0..3) to v2 (45 degree steps) by x2, and keeps v2 as is', () => {
+    const v1 = parseDoc(JSON.stringify({ v: 1, items: [{ spot: 's1', item: 'cloud-cushion', rot: 1 }, { spot: 's2', item: 'cloud-cushion', rot: 3 }, { spot: 's3', item: 'cloud-cushion', rot: 0 }] }), 'me', cat);
+    expect(v1.v).toBe(2); expect(v1.items.map((p) => [p.spot, p.rot])).toEqual([['s1', 2], ['s2', 6], ['s3', 0]]);
+    const v2 = parseDoc(JSON.stringify({ v: 2, items: [{ spot: 's1', item: 'cloud-cushion', rot: 5 }] }), 'me', cat);
+    expect(v2.items[0].rot).toBe(5); expect(JSON.parse(serialize(v2)).v).toBe(2);
+    // the migrated direction is the old direction: quarter turn k = pose yaw + k * 90 degrees = 2k steps of 45
+    const it = cat.find((c) => c.id === 'cloud-cushion')!;
+    expect(itemPose({ spot: 's1', rot: v1.items[0].rot }, it)!.yaw - itemPose({ spot: 's1', rot: 0 }, it)!.yaw).toBeCloseTo(Math.PI / 2, 6);
   });
   it('never trusts the owner stored in the data', () => {
     const d = parseDoc(JSON.stringify({ v: 1, items: [{ spot: 's1', item: 'stitch-pouf', owner: 'someone-else' }] }), 'me', cat);
@@ -123,14 +153,15 @@ describe('persistence', () => {
 
 describe('poses and colliders', () => {
   const it0 = cat.find((c) => c.id === 'moon-lantern')!;
-  it('stands on the spot, turned by quarter turns', () => {
+  it('stands on the spot, turned in 45 degree steps', () => {
     const a = itemPose({ spot: 's1', rot: 0 }, it0)!, b = itemPose({ spot: 's1', rot: 1 }, it0)!;
-    expect(a.x).toBe(-3.3); expect(a.z).toBe(0.1); expect(b.yaw - a.yaw).toBeCloseTo(Math.PI / 2, 6); expect(a.s).toBe(it0.scale);
+    expect(a.x).toBe(spotById('s1')!.x); expect(a.z).toBe(spotById('s1')!.z); expect(b.yaw - a.yaw).toBeCloseTo(Math.PI / 4, 6);
+    expect(itemPose({ spot: 's1', rot: 8 - 1 }, it0)!.yaw - a.yaw).toBeCloseTo((7 * Math.PI) / 4, 6); expect(a.s).toBe(it0.scale);
     expect(itemPose({ spot: 'nope', rot: 0 }, it0)).toBeNull();
   });
   it('gives a round collider in Jupiter units (footprint + walker), none for a flat item', () => {
     const c = itemSolid({ spot: 's1' }, it0, 0.25, 2.9)!;
-    expect(c.x).toBeCloseTo(-3.3 * 2.9, 6); expect(c.half).toBe(0); expect(c.r).toBeCloseTo((it0.footprintR * it0.scale + 0.25) * 2.9, 6);
+    expect(c.x).toBeCloseTo(spotById('s1')!.x * 2.9, 6); expect(c.half).toBe(0); expect(c.r).toBeCloseTo((it0.footprintR * it0.scale + 0.25) * 2.9, 6);
     expect(itemSolid({ spot: 's1' }, { ...it0, footprintR: 0 }, 0.25, 2.9)).toBeNull();
     expect(itemSolid({ spot: 'nope' }, it0, 0.25, 2.9)).toBeNull();
   });
