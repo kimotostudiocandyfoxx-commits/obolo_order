@@ -1,0 +1,44 @@
+{
+ "J1": {
+  "label": "sage green, warm caramel bands",
+  "bands": [
+   "#C99A72",
+   "#9CCB82",
+   "#E6F0C8"
+  ],
+  "dominant": "#CFD49B"
+ },
+ "J2": {
+  "label": "mostly sage, cocoa stripes, cream band",
+  "bands": [
+   "#B98B69",
+   "#A3CC88",
+   "#F6E8CC"
+  ],
+  "dominant": "#CAD6A1"
+ },
+ "J3": {
+  "label": "brown dominant, one green accent band",
+  "bands": [
+   "#BE936E",
+   "#DDBB93",
+   "#F5E6CD",
+   "#A9D18E"
+  ],
+  "dominant": "#DFD4A7"
+ },
+ "J4": {
+  "label": "golden-ochre brown, mint highlights",
+  "bands": [
+   "#CE9B4F",
+   "#E3BC7C",
+   "#CDEBD8"
+  ],
+  "dominant": "#D7CC9A"
+ },
+ "current": {
+  "label": "current green",
+  "bands": [],
+  "dominant": "#BBD498"
+ }
+}

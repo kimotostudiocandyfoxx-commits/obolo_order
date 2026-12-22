@@ -1,5 +1,5 @@
 {
- "yen": 2.92,
+ "yen": 148.49,
  "entries": [
   {
    "item": "cushion",
@@ -7,6 +7,38 @@
    "quality": "medium",
    "yen": 2.92,
    "usd": 0.018807
+  },
+  {
+   "item": "star",
+   "step": "sheet",
+   "quality": "medium",
+   "yen": 3.07,
+   "usd": 0.019796
+  },
+  {
+   "item": "lamp",
+   "step": "sheet",
+   "quality": "medium",
+   "yen": 3,
+   "usd": 0.019344
+  },
+  {
+   "item": "cushion",
+   "step": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "item": "star",
+   "step": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "item": "lamp",
+   "step": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
   }
  ]
 }

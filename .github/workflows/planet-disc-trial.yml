@@ -56,7 +56,7 @@ jobs:
         run: |
           git config user.name "planet-disc-lab"
           git config user.email "planet-disc-lab@users.noreply.github.com"
-          git add -f design/concepts/moon/planet-discs/raw/*.webp design/concepts/moon/planet-discs/log.md design/concepts/moon/planet-discs/spent.json 2>/dev/null || true
+          for f in design/concepts/moon/planet-discs/raw/*.webp design/concepts/moon/planet-discs/log.md design/concepts/moon/planet-discs/spent.json; do [ -e "$f" ] && git add -f "$f"; done; true
           git diff --cached --quiet && exit 0
           git commit -m "Planet disc trial: raw pictures and logs [skip ci]"
           for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
