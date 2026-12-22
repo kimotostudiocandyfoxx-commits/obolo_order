@@ -1,0 +1,133 @@
+'use client';
+
+import { Suspense, useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { ProfileFlow } from '@/components/profile/ProfileFlow';
+import { PlateButton, Backdrop, TAP } from '@/components/profile/ui';
+import { FONT, TOKENS, type Tokens } from '@/components/profile/theme';
+import { BrushPlate } from '@/components/moonchat/BrushPlate';
+import { CODE_LENGTH, cleanCode, cleanInvite, isEmailLike, loginReason, logout, requestCode, verifyCode, type LoginReason } from '@/lib/core/authClient';
+import { CORE_URL, setCoreFlag } from '@/lib/core/flag';
+import { coreSession } from '@/lib/core/session';
+import { coreFacePhotoOpen, createCoreAdapter } from '@/lib/profile/coreAdapter';
+import type { Profile } from '@/lib/profile/adapter';
+
+/**
+ * /lab/login: core-native sign-in (e-mail + 6-digit code, sign-up only with an invite code), then the profile flow for a new account, then the Moon chat.
+ * Lab only (not in the app nav). Needs NEXT_PUBLIC_CORE_URL (the core is not there otherwise). The one-time code is NOT shown here: the local core prints it in its own terminal.
+ *   ?look=night|paper   ?next=/lab/moon-chat   where 「つきへ」 goes (a path on this site)
+ * Token storage: lib/core/session.ts (localStorage, own key; choice documented there).
+ */
+type Phase = 'boot' | 'email' | 'code' | 'profile' | 'ready' | 'nocore';
+const WORDS: Record<LoginReason, string> = {
+  email: 'メールを たしかめてね',
+  code: 'コードが ちがうよ',
+  wait: 'すこし まってね',
+  network: 'つながらないよ',
+  other: 'うまく いかなかったよ',
+};
+
+const field = (t: Tokens, seed: number, children: ReactNode) => (
+  <BrushPlate seed={seed} fill={t.plate} line={t.plateLine} r={24} style={{ height: 66 }}>{children}</BrushPlate>
+);
+const inputStyle = (t: Tokens, extra: CSSProperties = {}): CSSProperties => ({ width: '100%', height: 66, boxSizing: 'border-box', padding: '0 22px', border: 0, background: 'none', outline: 'none', fontSize: 22, fontWeight: 700, color: t.plateInk, fontFamily: FONT, ...extra });
+
+function Login() {
+  const look = (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('look') === 'paper') ? 'paper' : 'night';
+  const t = TOKENS[look];
+  const [phase, setPhase] = useState<Phase>('boot');
+  const [email, setEmail] = useState('');
+  const [invite, setInvite] = useState('');
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<LoginReason | null>(null);
+  const [showPhoto, setShowPhoto] = useState(false);
+  const adapter = useMemo(() => createCoreAdapter(), []);
+  const next = useCallback(() => {
+    const n = new URLSearchParams(window.location.search).get('next');
+    return n && /^\/[A-Za-z0-9/_-]*$/.test(n) ? n : '/lab/moon-chat';
+  }, []);
+
+  // where a returning visitor lands: a saved session with a complete profile skips the profile flow
+  const route = useCallback(async () => {
+    const r = await adapter.get();
+    if (!r.ok) { if (r.error.code === 'UNAUTHENTICATED') setPhase('email'); else { setErr('network'); setPhase('email'); } return; }
+    setShowPhoto(await coreFacePhotoOpen());
+    setPhase(r.value.complete ? 'ready' : 'profile'); // a new account (isNewAccount) is always incomplete, so it lands in the profile flow
+  }, [adapter]);
+  useEffect(() => {
+    if (!CORE_URL) { setPhase('nocore'); return; }
+    setCoreFlag(true);
+    if (coreSession.get()) void route(); else setPhase('email');
+  }, [route]);
+
+  const send = async () => {
+    if (busy || !isEmailLike(email)) { if (!isEmailLike(email)) setErr('email'); return; }
+    setBusy(true); setErr(null);
+    const r = await requestCode(email, invite);
+    setBusy(false);
+    if (!r.ok) { setErr(loginReason(r.error)); return; }
+    setCode(''); setPhase('code');
+  };
+  const verify = async () => {
+    if (busy || cleanCode(code).length !== CODE_LENGTH) return;
+    setBusy(true); setErr(null);
+    const r = await verifyCode(email, code);
+    if (!r.ok) { setBusy(false); setErr(loginReason(r.error)); return; }
+    await route();
+    setBusy(false);
+  };
+  const out = async () => { setBusy(true); await logout(); setBusy(false); setEmail(''); setCode(''); setInvite(''); setErr(null); setPhase('email'); };
+
+  const col = (children: ReactNode) => (
+    <div data-login data-phase={phase} style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column', background: t.bg, color: t.ink, fontFamily: FONT, overflow: 'hidden' }}>
+      <Backdrop t={t} />
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, width: '100%', maxWidth: 520, margin: '0 auto', padding: 'max(18px,env(safe-area-inset-top)) 22px max(18px,env(safe-area-inset-bottom))' }}>{children}</div>
+    </div>
+  );
+  const title = (s: string) => <h1 style={{ margin: 0, fontWeight: 900, fontSize: 30, lineHeight: 1.25, letterSpacing: '.02em', padding: '10px 4px 18px' }}>{s}</h1>;
+  const note = <p role="alert" data-error={err ?? ''} style={{ margin: '12px 4px 0', minHeight: 22, fontWeight: 700, fontSize: 15, color: t.ink }}>{err ? WORDS[err] : '\u00a0'}</p>;
+
+  if (phase === 'boot') return col(null);
+  if (phase === 'nocore') return col(<>{title('コアが ないよ')}</>);
+  if (phase === 'profile') {
+    return (
+      <ProfileFlow adapter={adapter} look={look} showPhoto={showPhoto} labNotes={false} onSaved={() => undefined} onDone={() => { window.location.assign(next()); }} />
+    );
+  }
+  if (phase === 'ready') {
+    return col(<>
+      {title('おかえり')}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 'auto' }}>
+        <PlateButton t={t} seed={11} onClick={() => window.location.assign(next())} data-cta="moon">つきへ</PlateButton>
+        <PlateButton t={t} seed={12} primary={false} onClick={out} disabled={busy} data-cta="logout">ログアウト</PlateButton>
+      </div>
+    </>);
+  }
+  if (phase === 'code') {
+    return col(<>
+      {title('コードを いれてね')}
+      {field(t, 21, <input data-code aria-label="コード" value={code} onChange={(e) => setCode(cleanCode(e.target.value))} inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={CODE_LENGTH} placeholder="000000"
+        onKeyDown={(e) => { if (e.key === 'Enter') void verify(); }} style={inputStyle(t, { fontSize: 32, letterSpacing: '.3em', textAlign: 'center' })} />)}
+      {note}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 'auto' }}>
+        <PlateButton t={t} seed={22} disabled={busy || cleanCode(code).length !== CODE_LENGTH} onClick={verify} data-cta="verify">はいる</PlateButton>
+        <PlateButton t={t} seed={23} primary={false} onClick={() => { setErr(null); setPhase('email'); }} data-cta="back">もどる</PlateButton>
+      </div>
+    </>);
+  }
+  return col(<>
+    {title('はいる')}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {field(t, 31, <input data-email aria-label="メール" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="メール" autoComplete="email" inputMode="email" autoCapitalize="off" autoCorrect="off" spellCheck={false}
+        onKeyDown={(e) => { if (e.key === 'Enter') void send(); }} style={inputStyle(t)} />)}
+      {field(t, 32, <input data-invite aria-label="しょうたいコード" value={invite} onChange={(e) => setInvite(cleanInvite(e.target.value))} placeholder="しょうたいコード" autoCapitalize="characters" autoCorrect="off" spellCheck={false}
+        onKeyDown={(e) => { if (e.key === 'Enter') void send(); }} style={inputStyle(t, { fontSize: 20, letterSpacing: '.08em' })} />)}
+    </div>
+    {note}
+    <div style={{ marginTop: 'auto', minHeight: TAP }}>
+      <PlateButton t={t} seed={33} disabled={busy} onClick={send} data-cta="send">コードを おくる</PlateButton>
+    </div>
+  </>);
+}
+
+export default function Page() { return <Suspense fallback={null}><Login /></Suspense>; }

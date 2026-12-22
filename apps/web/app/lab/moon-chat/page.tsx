@@ -13,6 +13,7 @@ import { parseRevealStyle, parseSpeed } from '@/lib/moonchat/revealStyle';
  * /lab/moon-chat: the Moon's expressive 1-1 chat as an OVERLAY on the plaza (dummy friends through lib/core/chat/chatMock; not wired to the core).
  * The view is transparent: here a still of the CURRENT Moon plaza (lib/moonchat/sky.ts; a screenshot of /lab/moon3d at the chat framing, no figures) stands in for the live 3D canvas behind it.
  * Spec: design/spec/moon-core/MOONCHAT-STAGE1.md, STICKERS-DESIGN.md.
+ *   ?core=1 (+ NEXT_PUBLIC_CORE_URL, a core login or ?coreUser=)  your saved profile + ?cf=<n> the n-th core friend's look on the stand-in chibi
  *   ?friend=e01..d05      the speaker (12 fictional test friends; e01, e03, e07 have real stickers, the others the flat chibi)
  *   ?stickers=off         use the flat chibi even where stickers exist       ?mouth=vector  vector mouth on the flat chibi (fallback only)
  *   ?say=<text>           the friend's first line ('' = none: the empty state)    ?img=1  the friend's first message is a picture
@@ -31,12 +32,17 @@ import { parseRevealStyle, parseSpeed } from '@/lib/moonchat/revealStyle';
  *   ?chrome=0 hide the lab buttons     ?light=1 light mode     ?sky=still|gradient (default still: the current plaza)
  */
 import { parseMicStyle } from '@/lib/moonchat/micMode';
+import { useCoreLooks } from '@/lib/core/useCoreLooks';
 const MoonChatView = dynamic(() => import('@/components/moonchat/MoonChatView').then((m) => m.MoonChatView), { ssr: false });
 
 function Lab() {
   const q = useSearchParams();
   const enter = q.get('enter') === '1';
-  const friend = q.get('friend') ?? 'e01';
+  // core on (NEXT_PUBLIC_CORE_URL + ?core=1) and signed in: YOUR saved profile dresses your figure, and ?cf=<n> picks the n-th friend of the core's ring, drawn from the ring's own look fields (the chat lines stay the lab's dummy ones)
+  const cl = useCoreLooks();
+  const cf = cl.state === 'ready' ? cl.friends[Math.max(0, Number(q.get('cf') ?? 0) || 0)] ?? null : null;
+  const looks = useMemo(() => (cl.state === 'ready' ? { me: cl.me, friend: cf?.look ?? null } : undefined), [cl.state, cl.me, cf]);
+  const friend = cf?.figureId ?? q.get('friend') ?? 'e01';
   const stickers = useMemo(() => (q.get('stickers') === 'off' ? null : labPack(friend)), [q, friend]);
   const myPack = useMemo(() => { const pk = q.get('stickers') === 'off' ? null : labPack('e01'); if (!pk) return null; const n = Number(q.get('pack') ?? 0); return n > 8 ? bigPack(pk, n) : pk; }, [q]);
   const motion = q.get('motion');
@@ -58,8 +64,11 @@ function Lab() {
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden' }}>
       <div ref={bdEl} data-backdrop style={{ position: 'absolute', inset: 0, background: sky }} />
       <MoonChatView
+        key={`${cl.state}:${friend}`}
         onBackdrop={onBackdrop}
         friendId={friend}
+        name={cf?.name}
+        looks={looks}
         stickers={stickers}
         myPack={myPack}
         composer={q.get('composer') === 'split' ? 'split' : 'arc'}

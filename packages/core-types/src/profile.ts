@@ -69,7 +69,7 @@ export const MASK_IDS = ['fasnacht', 'greek', 'hahoe', 'kente', 'kitsune', 'luch
 export const ANIMAL_IDS = [
   'cat', 'dog', 'rabbit', 'fox', 'wolf', 'panda', 'red-panda', 'bear', 'polar-bear', 'penguin', 'owl', 'hamster', 'otter', 'dolphin', 'shark', 'whale',
   'octopus', 'axolotl', 'dragon', 'unicorn', 'phoenix', 'lion', 'tiger', 'capybara', 'hedgehog', 'koala', 'squirrel', 'frog', 'turtle', 'snake',
-  'elephant', 'gorilla', 'beetle',
+  'elephant', 'gorilla', 'beetle', 'sheep',
 ] as const;
 /** glasses the member picks for a face avatar (the "secret society" look); ids are fixed, the art comes later */
 export const FULLMASK_IDS = ['fasnacht', 'greek', 'hahoe', 'kente', 'kitsune', 'lucha', 'oni', 'topeng'] as const;

@@ -10,6 +10,7 @@ import { flapAt, flapSchedule, FLAP_DWELL_MS, type FlapEvent, type FlapMode } fr
 import { loadSheet, motionClock, shouldPlayMotion } from '@/lib/moonchat/motionPlayer';
 import type { McSpec } from '@/lib/memberColor/previewFlag';
 import { tintedSheet, useRecoloured } from '@/lib/memberColor/useRecoloured';
+import { Accessories, type Acc } from '@/components/profile/Glasses';
 import { addPose, camTarget, idleAt, popAt, motionAt, talkAt } from '@/lib/moonchat/motion';
 
 /**
@@ -44,6 +45,8 @@ export type FlatFigureProps = {
   calm?: boolean;
   /** PREVIEW ONLY (?mc=<id>&robe=whitish|full, lib/memberColor/previewFlag.ts): the robe recoloured in the member colour; null / absent = the original art, nothing loaded */
   mc?: McSpec | null;
+  /** what the saved profile puts on the stand-in head (animal ears + round sunglasses, lib/profile/look.ts); drawn as an SVG overlay at the eye line, null = nothing */
+  acc?: Acc | null;
 };
 
 const INK = '#3a2418';
@@ -56,7 +59,7 @@ const mix = (hex: string, to: string, k: number) => {
 };
 const seedOf = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 5);
 
-export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, stickers: given = null, flap = 'none', flapMs = FLAP_DWELL_MS, skipMotion = 0, onMotion, mc = null }: FlatFigureProps) {
+export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, stickers: given = null, flap = 'none', flapMs = FLAP_DWELL_MS, skipMotion = 0, onMotion, mc = null, acc = null }: FlatFigureProps) {
   const stickers = usablePack(given) ? given : null;
   const mcRef = useRef(mc);
   mcRef.current = mc;
@@ -206,6 +209,9 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
             <img src={tint[`/lab/chibi2d/${id}.webp`] ?? `/lab/chibi2d/${id}.webp`} alt="" draggable={false} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
           )}
           {stickers && <canvas ref={r('mcanvas') as never} data-motion-canvas style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'none' }} />}
+          {acc && (acc.glasses || acc.ears) && (
+            <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width={w} height={h} style={{ position: 'absolute', inset: 0 }} aria-hidden data-figure-acc={`${acc.glasses ?? ''}/${acc.ears ?? ''}`}><Accessories acc={acc} figure={id} /></svg>
+          )}
           <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width={w} height={h} style={{ position: 'absolute', inset: 0, overflow: 'visible', display: stickers ? 'none' : undefined }} aria-hidden>
             <defs>
               <radialGradient id={skinGrad}>

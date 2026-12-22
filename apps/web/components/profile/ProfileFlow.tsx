@@ -45,6 +45,9 @@ export type ProfileFlowProps = {
   animalStage?: 'mirrors' | 'holo' | 'big';
   /** show the small "test only" notes (lab) */
   labNotes?: boolean;
+  /** the profile was saved (the done screen is showing) */
+  onSaved?: (p: Profile) => void;
+  /** the member pressed 「つきへ いく」 on the done screen */
   onDone?: (p: Profile) => void;
 };
 
@@ -92,7 +95,7 @@ const Title = ({ t, children, sub }: { t: Tokens; children: ReactNode; sub?: Rea
 );
 const Note = ({ t, children, color }: { t: Tokens; children: ReactNode; color?: string }) => <p style={{ margin: '10px 4px 0', fontFamily: FONT, fontWeight: 500, fontSize: 14, lineHeight: 1.5, color: color ?? t.sub }}>{children}</p>;
 
-export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, Stage = Stage2D as StageComponent, animalStage = 'mirrors', onDone }: ProfileFlowProps) {
+export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, Stage = Stage2D as StageComponent, animalStage = 'mirrors', onSaved, onDone }: ProfileFlowProps) {
   const t = TOKENS[look];
   const [d, dispatch] = useReducer(reduce, undefined, () => ({ ...initialDraft(), ...initial }));
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -138,10 +141,10 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
     setSaving(true); setErr(null);
     const r = await adapter.put(input);
     setSaving(false);
-    if (!r.ok) { setErr(r.error.code === 'NETWORK' ? 'うまく とどかなかったよ。もういちど おしてね' : r.error.code === 'FEATURE_DISABLED' ? 'まだ つくれないよ。もうすこし まってね' : r.error.field === 'displayName' ? 'この なまえは つかえないよ。かえてみてね' : 'うまく できなかったよ。まえに もどって みてね'); return; }
+    if (!r.ok) { setErr(r.error.code === 'NETWORK' ? 'うまく とどかなかったよ。もういちど おしてね' : r.error.code === 'FEATURE_DISABLED' ? 'まだ つくれないよ。もうすこし まってね' : r.error.code === 'UNAUTHENTICATED' ? 'ログインが きれたよ。もういちど はいってね' : r.error.reason === 'birth_locked' ? 'うまれた ひは かえられないよ' : r.error.field === 'displayName' ? 'この なまえは つかえないよ。かえてみてね' : 'うまく できなかったよ。まえに もどって みてね'); return; }
     if (urlRef.current) { URL.revokeObjectURL(urlRef.current); setPhotoUrl(null); } // the picture is dropped now
     setDone(r.value);
-    onDone?.(r.value);
+    onSaved?.(r.value);
   };
 
   const L = useMemo(() => pickLists(lists), [lists]);

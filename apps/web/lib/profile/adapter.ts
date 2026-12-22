@@ -2,6 +2,7 @@ import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
 import { isMemberColorId } from '@/lib/planet/memberColor';
 import { isRobeStyle } from '@/lib/memberColor/robeRecolour';
+import { coreActive } from '@/lib/core/flag';
 import { checkName, type NameProblem, type ProfileInput } from './flow';
 import { ANIMAL_IDS } from './animals';
 import { isGlassesId } from './glasses';
@@ -39,7 +40,7 @@ export type Profile = {
   faceConsent: { version: string; acceptedAt: string; guardianConsent: boolean; guardianPermissionChecked: boolean } | null;
   permissions: Permissions;
 };
-export type ErrorCode = 'BAD_REQUEST' | 'AGE_RESTRICTED' | 'FEATURE_DISABLED' | 'STATE_CONFLICT' | 'NETWORK';
+export type ErrorCode = 'BAD_REQUEST' | 'AGE_RESTRICTED' | 'FEATURE_DISABLED' | 'STATE_CONFLICT' | 'NETWORK' | 'UNAUTHENTICATED' | 'RATE_LIMITED';
 /** field + stable reason, as `details` of the server's error (the screen words them itself) */
 export type ProfileError = { code: ErrorCode; field?: string; reason?: string };
 export type Res<T> = { ok: true; value: T } | { ok: false; error: ProfileError };
@@ -134,6 +135,20 @@ export function createMockAdapter(opts: { storage?: KV | null; now?: () => Date;
 export const clearMockProfile = (storage?: KV) => { try { (storage ?? localStorage).removeItem(KEY); } catch { /* */ } };
 
 let current: ProfileAdapter | null = null;
-/** the adapter the app uses; swap this one line for the core-backed adapter later */
-export const profileAdapter = (): ProfileAdapter => (current ??= createMockAdapter());
+let coreOne: ProfileAdapter | null = null;
+/**
+ * the adapter the app uses: the localStorage MOCK by default; the core-backed one only when the core flag is on (NEXT_PUBLIC_CORE_URL + ?core=1, lib/core/flag.ts), like every other core adapter.
+ * `setProfileAdapter` (tests, the lab) wins over both. The core adapter is loaded lazily, so a flag-off page never downloads it.
+ */
+export const profileAdapter = (): ProfileAdapter => {
+  if (current) return current;
+  if (coreActive()) return (coreOne ??= lazyCore());
+  return (mock ??= createMockAdapter());
+};
+let mock: ProfileAdapter | null = null;
+const lazyCore = (): ProfileAdapter => {
+  let a: Promise<ProfileAdapter> | null = null;
+  const load = () => (a ??= import('./coreAdapter').then((m) => m.createCoreAdapter()));
+  return { get: async () => (await load()).get(), put: async (b) => (await load()).put(b) };
+};
 export const setProfileAdapter = (a: ProfileAdapter | null) => { current = a; };

@@ -51,3 +51,9 @@ export function coreDevUser(o: { search?: string; store?: Store | null } = {}): 
   const s = store ? safe(() => store.getItem(USER_KEY), null) : null;
   return s ?? (CORE_DEV_USER_ENV || null);
 }
+
+/** turns the core on for this browser session (the login page does this, so the chat pages that follow need no `?core=1`); does nothing when the build has no core URL */
+export function setCoreFlag(on: boolean, store: Store | null = browserStore()): void {
+  if (!CORE_URL || !store) return;
+  safe(() => store.setItem(FLAG_KEY, on ? '1' : '0'), undefined);
+}

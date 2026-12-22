@@ -6,6 +6,8 @@ import type { StickerPack } from '@/lib/moonchat/stickers';
 import { resolveSticker } from '@/lib/moonchat/stickers';
 import { bubblePath, type BubbleGeo, type PreviewMachine, type PreviewPlan } from '@/lib/moonchat/preview';
 import { FlatFigure } from './FlatFigure';
+import type { McSpec } from '@/lib/memberColor/previewFlag';
+import type { Acc } from '@/components/profile/Glasses';
 import { TypeLine } from './TypeLine';
 import { useFeetFrac } from './opaque';
 
@@ -29,6 +31,8 @@ export type OwnPreviewProps = {
   /** kept for the host's own use (the old layer wrote CSS variables on it); the bubble does not touch the friend any more */
   host?: HTMLElement | null;
   figId: string;
+  /** the saved profile's look on this figure (recoloured robe + ears + sunglasses); absent = the plain chibi */
+  look?: { mc: McSpec | null; acc: Acc | null } | null;
   pack: StickerPack | null;
   name: string;
   calm: boolean;
@@ -38,7 +42,7 @@ export type OwnPreviewProps = {
   onDone: () => void;
 };
 
-export function OwnPreview({ machine, plan, rp, lineKey, figId, pack, name, calm, geo, base, onDone }: OwnPreviewProps) {
+export function OwnPreview({ machine, plan, rp, lineKey, figId, look, pack, name, calm, geo, base, onDone }: OwnPreviewProps) {
   const layer = useRef<HTMLDivElement>(null);
   const feetFrac = useFeetFrac(resolveSticker(pack, 'neutral')?.still.url ?? `/lab/chibi2d/${figId}.webp`);
   const done = useRef(onDone);
@@ -84,7 +88,7 @@ export function OwnPreview({ machine, plan, rp, lineKey, figId, pack, name, calm
       <div style={{ position: 'absolute', left: fig.left, top: fig.top, width: fig.width, height: fig.height, overflow: 'hidden' }}>
         <div style={{ position: 'absolute', left: (fig.width - figW) / 2, top: figTop - fig.top, width: figW, height: figH, transformOrigin: '50% 100%' }}>
           <div aria-hidden data-ground-shadow style={{ position: 'absolute', left: '14%', right: '14%', bottom: (1 - feetFrac) * figH - figH * 0.03, height: figH * 0.06, borderRadius: '50%', background: '#0b0820', opacity: 0.5 }} />
-          <FlatFigure id={figId} h={figH} plan={plan.sticker || plan.kind === 'echo' ? rp : null} lineKey={lineKey} calm={calm} stickers={pack} />
+          <FlatFigure id={figId} h={figH} plan={plan.sticker || plan.kind === 'echo' ? rp : null} lineKey={lineKey} calm={calm} stickers={pack} mc={look?.mc ?? null} acc={look?.acc ?? null} />
         </div>
       </div>
       <b style={{ position: 'absolute', left: fig.left + 6, top: fig.top + 2, fontSize: 14, color: CREAM, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>{name}</b>
