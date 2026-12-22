@@ -87,7 +87,7 @@ export function createPlacementWorld(o: PlaceWorldOpts): PlaceWorld {
     let k = kinds.get(it.id);
     if (k) return k;
     let geo: THREE.BufferGeometry, kmat: THREE.Material = mat;
-    const make = SHAPES[it.shape];
+    const make = SHAPES[it.shape] as (() => THREE.BufferGeometry) | undefined;
     if (make) geo = make();
     else {
       const li = it.source === 'generated' ? loadedItem(it.shape) : null;
@@ -222,7 +222,7 @@ export function createPlacementWorld(o: PlaceWorldOpts): PlaceWorld {
       o.renderer.getClearColor(prevClear);
       o.renderer.setClearColor(0xffffff, 0);
       for (const it of catalog) {
-        const make = SHAPES[it.shape];
+        const make = SHAPES[it.shape] as (() => THREE.BufferGeometry) | undefined;
         let geo: THREE.BufferGeometry, pmat: THREE.Material = pm;
         if (make) geo = make();
         else {

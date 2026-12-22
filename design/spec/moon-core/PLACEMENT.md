@@ -110,6 +110,7 @@ The edit tap is checked first only while edit mode is on and the plaza view is s
 ## 4. Models: where they come from
 
 - Now: six procedural placeholders built from merged vertex-coloured parts (no texture, one shared toon material, no emissive, no bloom): `cloud-puff` (840 tris), `plush-star` (280), `moon-lantern` (404), `stitch-pouf` (580), `mini-planet` (468), `moon-flowers` (940). Total 3,512 tris for all six, 0 KB of textures. They are placeholders in the pastel storybook style to prove the system.
+- Batch 1 (2026-12-22): three generated models sit BESIDE the placeholders (くものクッション / ほしのぬいぐるみ / つきのランプ, `source: 'generated'`, GLBs in `apps/web/public/lab/moon/items/`, loader `placementGlb.ts`, one textured toon material per generated kind, one instanced draw each); the placeholders are marked （かり） until the owner approves replacing them. Report: design/concepts/moon/furniture/phase2/BATCH1.md.
 - Next: generated models (Tripo) replace them by id. Loader seam: `kindOf()` in `placementWorld.ts` builds from `SHAPES[item.shape]`; for generated items it becomes `loadGlb(item.shape)` once per kind (preloaded when the sheet opens or when the item is first drawn), then the same instanced path. GLBs are validated with `validate-item.mjs` before they enter the catalog.
 - Later: user uploads, same loader, same validator, plus review (section 5).
 
