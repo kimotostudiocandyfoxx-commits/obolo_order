@@ -12,6 +12,7 @@ import type { MaskId } from '@/lib/profile/masks';
  * No glow, no gradients.
  */
 const FRAME = '#1d1633';
+const GOLD = '#d9b45a', IVORY = '#f1e8d2', INDIGO = '#2b2f6b', VERM = '#c4473a';
 const star = (() => { const p: string[] = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 14 : 33, a = -Math.PI / 2 + (i * Math.PI) / 5; p.push(`${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r + 2).toFixed(1)}`); } return `M${p.join('L')}Z`; })();
 const hex = 'M-30 0L-15 -26L15 -26L30 0L15 26L-15 26Z';
 const LENS: Partial<Record<GlassesId, { d: string; mirror?: boolean }>> = {
@@ -24,28 +25,32 @@ const LENS: Partial<Record<GlassesId, { d: string; mirror?: boolean }>> = {
   oval: { d: 'M-23 0a23 15 0 1 0 46 0a23 15 0 1 0 -46 0Z' },
 };
 
-export function GlassesShape({ id, lens = '#2a2350' }: { id: GlassesId; lens?: string }) {
-  const common = { stroke: FRAME, strokeWidth: 6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+export function GlassesShape({ id, lens = '#262a5c' }: { id: GlassesId; lens?: string }) {
+  const common = { stroke: FRAME, strokeWidth: 5.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  const rim = { stroke: GOLD, strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, opacity: 0.9 };
+  const glint = (x: number, y: number) => <path d={`M${x} ${y}l9 -9M${x + 8} ${y + 4}l6 -6`} fill="none" stroke="#fff6de" strokeOpacity={0.5} strokeWidth={3} strokeLinecap="round" />;
   if (id === 'visor') {
+    const d = 'M-70 -20H70Q84 -20 84 -4V6Q84 20 70 20H-70Q-84 20 -84 6V-4Q-84 -20 -70 -20Z';
     return (
       <g>
-        <path d="M-80 -4L-97 -2M80 -4L97 -2" fill="none" {...common} strokeWidth={5} />
-        <path d="M-70 -20H70Q84 -20 84 -4V6Q84 20 70 20H-70Q-84 20 -84 6V-4Q-84 -20 -70 -20Z" fill={lens} {...common} />
-        <path d="M-60 -11H-26" fill="none" stroke="#fff6de" strokeOpacity={0.55} strokeWidth={3.5} strokeLinecap="round" />
+        <path d="M-80 -4L-97 -2M80 -4L97 -2" fill="none" {...common} strokeWidth={4.5} />
+        <path d={d} fill={lens} {...common} /><path d={d} {...rim} transform="scale(.96 .9)" />
+        {glint(-60, 6)}{glint(14, 6)}
       </g>
     );
   }
   const l = LENS[id]!;
   const lensAt = (sx: 1 | -1) => (
     <g transform={`translate(${41 * sx} 0)${l.mirror && sx === 1 ? ' scale(-1 1)' : ''}`}>
-      <path d={l.d} fill={lens} {...common} />
-      <path d="M-15 -9Q-11 -14 -3 -14" fill="none" stroke="#fff6de" strokeOpacity={0.55} strokeWidth={3.5} strokeLinecap="round" transform={l.mirror ? '' : ''} />
+      <path d={l.d} fill={lens} {...common} /><path d={l.d} {...rim} transform="scale(.88)" />
+      {glint(-16, 4)}
     </g>
   );
   return (
     <g>
-      <path d="M-70 -3L-97 -1M70 -3L97 -1" fill="none" {...common} strokeWidth={5} />
-      <path d="M-13 -5Q0 -12 13 -5" fill="none" {...common} strokeWidth={5} />
+      <path d="M-70 -3L-97 -1M70 -3L97 -1" fill="none" {...common} strokeWidth={4.5} />
+      <path d="M-13 -5Q0 -12 13 -5" fill="none" {...common} strokeWidth={4.5} />
+      <path d="M-13 -5Q0 -12 13 -5" fill="none" stroke={GOLD} strokeWidth={1.4} />
       {lensAt(-1)}{lensAt(1)}
     </g>
   );
@@ -60,7 +65,7 @@ const EARS: Record<AnimalId, Ear> = {
   koala: { kind: 'round', fill: '#a4a9b4', inner: '#f0e6e6', r: 33 }, 'red-panda': { kind: 'round', fill: '#b5522a', inner: '#fff0d6' }, hedgehog: { kind: 'round', fill: '#c9a46a', r: 19 },
 };
 function EarArt({ e }: { e: Ear }) {
-  const st = { stroke: FRAME, strokeWidth: 5, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+  const st = { stroke: FRAME, strokeWidth: 4.5, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
   const r = e.r ?? 26;
   switch (e.kind) {
     case 'pointed': return <g><path d="M-22 24L-8 -42L26 14Z" fill={e.fill} {...st} />{e.inner && <path d="M-12 14L-6 -22L12 8Z" fill={e.inner} />}</g>;
@@ -74,88 +79,103 @@ export function EarsShape({ id }: { id: AnimalId }) {
   const e = EARS[id]; if (!e) return null;
   return (
     <g>
-      <g transform="translate(-68 -112) rotate(-16)"><EarArt e={e} /></g>
-      <g transform="translate(68 -112) scale(-1 1) rotate(-16)"><EarArt e={e} /></g>
+      <g transform="translate(-70 -124) rotate(-16)"><EarArt e={e} /></g>
+      <g transform="translate(70 -124) scale(-1 1) rotate(-16)"><EarArt e={e} /></g>
     </g>
   );
 }
 
-/* ---- full-face masks (local coords, origin = the eye midpoint; the face is about 170 wide and spans y -78 .. 126) ---- */
-const EGG = 'M0 -78C50 -78 84 -42 84 10C84 70 46 126 0 126C-46 126 -84 70 -84 10C-84 -42 -50 -78 0 -78Z';
+/* ---- full-face masks (local coords, origin = the eye midpoint; the face is about 150 wide and spans y -80 .. 126). Palette: ivory, indigo, gold, vermilion, ink: calm, a little formal (noh / kabuki / festival), not cute ---- */
+const EGG = 'M0 -80C44 -80 74 -44 74 6C74 66 42 124 0 126C-42 124 -74 66 -74 6C-74 -44 -44 -80 0 -80Z';
 export function MaskShape({ id }: { id: MaskId }) {
-  const st = { stroke: FRAME, strokeWidth: 6, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
-  const eyes = (d: string, fill = FRAME) => <><path d={d} fill={fill} /><path d={d} fill={fill} transform="scale(-1 1)" /></>;
-  const slit = 'M-62 -2Q-42 -16 -20 4Q-42 8 -62 -2Z';
+  const st = { stroke: FRAME, strokeWidth: 4.5, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+  const pair = (d: string, fill = FRAME, extra?: { stroke?: string; sw?: number }) => <>
+    <path d={d} fill={fill} stroke={extra?.stroke} strokeWidth={extra?.sw} strokeLinejoin="round" /><path d={d} fill={fill} stroke={extra?.stroke} strokeWidth={extra?.sw} strokeLinejoin="round" transform="scale(-1 1)" />
+  </>;
+  const almond = 'M-56 4Q-38 -14 -16 4Q-36 14 -56 4Z';
+  const brush = (d: string, c: string, w = 5) => <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" />;
   switch (id) {
     case 'kitsune': return (
       <g>
-        <path d="M-74 -46L-64 -118L-20 -72Z" fill="#fff6de" {...st} /><path d="M74 -46L64 -118L20 -72Z" fill="#fff6de" {...st} />
-        <path d="M-62 -92L-58 -70L-44 -78Z" fill="#e0553a" /><path d="M62 -92L58 -70L44 -78Z" fill="#e0553a" />
-        <path d={EGG} fill="#fff6de" {...st} />
-        <path d="M-70 40L-34 48M-72 58L-36 62M72 40L36 48M74 58L38 62" stroke="#e0553a" strokeWidth={6} strokeLinecap="round" fill="none" />
-        <path d="M0 -62L8 -36L0 -22L-8 -36Z" fill="#e0553a" />
-        {eyes(slit)}<circle cx="0" cy="56" r="8" fill="#e0553a" /><path d="M-18 92Q0 104 18 92" stroke={FRAME} strokeWidth={5} fill="none" strokeLinecap="round" />
+        <path d="M-68 -40L-62 -112L-16 -74Z" fill={IVORY} {...st} /><path d="M68 -40L62 -112L16 -74Z" fill={IVORY} {...st} />
+        <path d="M-58 -92L-55 -72L-42 -80Z" fill={VERM} /><path d="M58 -92L55 -72L42 -80Z" fill={VERM} />
+        <path d={EGG} fill={IVORY} {...st} />
+        <path d="M0 -66L7 -44L0 -26L-7 -44Z" fill={VERM} />
+        {pair(almond, FRAME)}{pair('M-60 0Q-38 -20 -12 2', 'none', { stroke: VERM, sw: 3.5 })}
+        {pair('M-66 40Q-48 38 -30 46M-68 56Q-50 54 -32 60', 'none', { stroke: VERM, sw: 5 })}
+        <path d="M-6 56Q0 60 6 56" fill="none" stroke={FRAME} strokeWidth={4} strokeLinecap="round" /><circle cx="0" cy="50" r="5" fill={FRAME} />
       </g>);
     case 'oni': return (
       <g>
-        <path d="M-52 -66L-42 -122L-14 -76Z" fill="#fff6de" {...st} /><path d="M52 -66L42 -122L14 -76Z" fill="#fff6de" {...st} />
-        <path d={EGG} fill="#d8503a" {...st} />
-        <path d="M-70 -22L-16 -6M70 -22L16 -6" stroke={FRAME} strokeWidth={11} strokeLinecap="round" />
-        {eyes('M-58 6a17 12 0 1 0 34 0a17 12 0 1 0 -34 0Z', '#ffe08a')}<circle cx="-41" cy="6" r="5" fill={FRAME} /><circle cx="41" cy="6" r="5" fill={FRAME} />
-        <path d="M-46 84Q0 112 46 84" fill="#2a1020" {...st} /><path d="M-30 90L-24 108L-16 94Z M30 90L24 108L16 94Z" fill="#fff6de" />
-        <circle cx="-9" cy="52" r="4" fill={FRAME} /><circle cx="9" cy="52" r="4" fill={FRAME} />
+        <path d="M-46 -66L-38 -124L-12 -76Z" fill={GOLD} {...st} /><path d="M46 -66L38 -124L12 -76Z" fill={GOLD} {...st} />
+        <path d={EGG} fill={VERM} {...st} />
+        {brush('M-62 -18L-14 -6M62 -18L14 -6', FRAME, 9)}
+        {pair('M-52 6Q-36 -8 -18 6Q-36 16 -52 6Z', GOLD)}<circle cx="-35" cy="5" r="4.5" fill={FRAME} /><circle cx="35" cy="5" r="4.5" fill={FRAME} />
+        <path d="M-34 84Q0 98 34 84" fill="none" {...st} /><path d="M-24 88L-19 102L-12 90Z M24 88L19 102L12 90Z" fill={IVORY} stroke={FRAME} strokeWidth={2.5} strokeLinejoin="round" />
+        <circle cx="0" cy="-52" r="4" fill={GOLD} /><circle cx="-14" cy="-44" r="3" fill={GOLD} /><circle cx="14" cy="-44" r="3" fill={GOLD} />
       </g>);
     case 'smile': return (
       <g>
-        <path d={EGG} fill="#fff6de" {...st} />
-        <path d="M-62 8Q-42 -18 -20 8M20 8Q42 -18 62 8" fill="none" {...st} />
-        <circle cx="-52" cy="42" r="15" fill="#f4a0a8" /><circle cx="52" cy="42" r="15" fill="#f4a0a8" />
-        <path d="M-40 62Q0 118 40 62Z" fill="#7a2a3a" {...st} />
+        <path d={EGG} fill={IVORY} {...st} />
+        <path d="M-70 -20Q-40 -76 0 -70Q40 -76 70 -20Q40 -50 0 -46Q-40 -50 -70 -20Z" fill={INDIGO} stroke={FRAME} strokeWidth={4} strokeLinejoin="round" />
+        {pair('M-56 6Q-38 -10 -18 6', 'none', { stroke: FRAME, sw: 4.5 })}
+        <path d="M-18 66Q0 78 18 66" fill="none" stroke={VERM} strokeWidth={5} strokeLinecap="round" />
+        <circle cx="0" cy="-30" r="4" fill={GOLD} />
       </g>);
     case 'cat': return (
       <g>
-        <path d="M-78 -30L-66 -112L-18 -70Z" fill="#f2dcb8" {...st} /><path d="M78 -30L66 -112L18 -70Z" fill="#f2dcb8" {...st} />
-        <path d="M-64 -88L-60 -68L-46 -76Z" fill="#f3a9b4" /><path d="M64 -88L60 -68L46 -76Z" fill="#f3a9b4" />
-        <path d={EGG} fill="#f2dcb8" {...st} />
-        {eyes('M-58 4a17 14 0 1 0 34 0a17 14 0 1 0 -34 0Z')}
-        <path d="M-9 50L9 50L0 62Z" fill="#f08aa0" {...st} strokeWidth={4} />
-        <path d="M-74 66L-34 70M-74 84L-34 78M74 66L34 70M74 84L34 78" stroke={FRAME} strokeWidth={4} strokeLinecap="round" />
-        <path d="M-14 74Q0 86 14 74" fill="none" stroke={FRAME} strokeWidth={5} strokeLinecap="round" />
+        <path d="M-70 -30L-60 -112L-14 -72Z" fill={INDIGO} {...st} /><path d="M70 -30L60 -112L14 -72Z" fill={INDIGO} {...st} />
+        <path d="M-58 -92L-54 -74L-40 -80Z" fill={GOLD} /><path d="M58 -92L54 -74L40 -80Z" fill={GOLD} />
+        <path d={EGG} fill={INDIGO} {...st} />
+        {pair('M-56 4Q-38 -14 -16 4Q-36 14 -56 4Z', GOLD)}{pair('M-36 -8Q-34 4 -36 14', 'none', { stroke: FRAME, sw: 4.5 })}
+        <path d="M-7 48L7 48L0 58Z" fill={GOLD} />
+        {pair('M-68 66L-30 64M-66 82L-30 74', 'none', { stroke: GOLD, sw: 3 })}
       </g>);
     case 'moon': return (
       <g>
-        <path d={EGG} fill="#2c3170" {...st} />
-        <path d="M6 -62a22 22 0 1 0 14 38a17 17 0 0 1 -14 -38z" fill="#fff6de" />
-        {eyes('M-58 4a17 12 0 1 0 34 0a17 12 0 1 0 -34 0Z', '#fff6de')}<circle cx="-41" cy="4" r="5" fill={FRAME} /><circle cx="41" cy="4" r="5" fill={FRAME} />
-        <circle cx="-52" cy="56" r="3.5" fill="#fff6de" /><circle cx="46" cy="70" r="3" fill="#fff6de" /><circle cx="14" cy="96" r="3.5" fill="#fff6de" /><circle cx="-20" cy="84" r="2.5" fill="#fff6de" />
+        <path d={EGG} fill={INDIGO} {...st} />
+        <path d="M8 -66a24 24 0 1 0 14 40a19 19 0 0 1 -14 -40z" fill={GOLD} stroke={FRAME} strokeWidth={3} />
+        {pair(almond, IVORY)}<circle cx="-35" cy="4" r="4.5" fill={FRAME} /><circle cx="35" cy="4" r="4.5" fill={FRAME} />
+        <circle cx="-48" cy="52" r="3" fill={GOLD} /><circle cx="42" cy="66" r="3.5" fill={GOLD} /><circle cx="12" cy="98" r="3" fill={GOLD} /><circle cx="-22" cy="84" r="2.4" fill={GOLD} />
       </g>);
     case 'star': return (
       <g>
-        <path d={EGG} fill="#ffd67a" {...st} />
-        <path d="M0 -70L9 -48L32 -46L14 -31L20 -9L0 -22L-20 -9L-14 -31L-32 -46L-9 -48Z" fill="#e0553a" {...st} strokeWidth={4} />
-        {eyes('M-58 6a15 15 0 1 0 30 0a15 15 0 1 0 -30 0Z')}
-        <circle cx="-52" cy="50" r="10" fill="#f08a6a" /><circle cx="52" cy="50" r="10" fill="#f08a6a" />
-        <path d="M-18 78Q0 96 18 78" fill="none" stroke={FRAME} strokeWidth={5} strokeLinecap="round" />
+        <path d={EGG} fill={GOLD} {...st} />
+        <path d="M0 -70Q4 -44 22 -40Q4 -36 0 -10Q-4 -36 -22 -40Q-4 -44 0 -70Z" fill={INDIGO} stroke={FRAME} strokeWidth={3} strokeLinejoin="round" />
+        {pair(almond, FRAME)}
+        {pair('M-62 48Q-44 56 -28 50', 'none', { stroke: INDIGO, sw: 4.5 })}
+        <path d="M-14 82Q0 90 14 82" fill="none" stroke={FRAME} strokeWidth={4.5} strokeLinecap="round" />
       </g>);
     case 'rabbit': return (
       <g>
-        <path d="M-58 -62C-84 -130-56 -196-38 -176C-20 -152-26 -98-30 -66Z" fill="#fff6de" {...st} /><path d="M58 -62C84 -130 56 -196 38 -176C20 -152 26 -98 30 -66Z" fill="#fff6de" {...st} />
-        <path d="M-52 -90C-62 -128-52 -160-44 -156C-36 -142-38 -108-40 -88Z" fill="#f4b0bb" /><path d="M52 -90C62 -128 52 -160 44 -156C36 -142 38 -108 40 -88Z" fill="#f4b0bb" />
-        <path d={EGG} fill="#fff6de" {...st} />
-        {eyes('M-56 6a13 15 0 1 0 26 0a13 15 0 1 0 -26 0Z')}<circle cx="0" cy="54" r="8" fill="#f08aa0" />
-        <path d="M0 62L0 74M-14 80Q0 90 14 80" fill="none" stroke={FRAME} strokeWidth={5} strokeLinecap="round" />
+        <path d="M-52 -64C-76 -130-50 -194-34 -174C-20 -150-24 -100-26 -68Z" fill={IVORY} {...st} /><path d="M52 -64C76 -130 50 -194 34 -174C20 -150 24 -100 26 -68Z" fill={IVORY} {...st} />
+        <path d="M-46 -92C-54 -130-46 -160-38 -156C-32 -142-34 -110-36 -90Z" fill="#e6a39c" /><path d="M46 -92C54 -130 46 -160 38 -156C32 -142 34 -110 36 -90Z" fill="#e6a39c" />
+        <path d={EGG} fill={IVORY} {...st} />
+        {pair(almond, FRAME)}{pair('M-60 0Q-38 -20 -12 2', 'none', { stroke: VERM, sw: 3 })}
+        <path d="M-6 52Q0 58 6 52" fill="#e6a39c" stroke={FRAME} strokeWidth={3.5} strokeLinecap="round" />
+        <path d="M0 58L0 70" stroke={FRAME} strokeWidth={4} strokeLinecap="round" />
       </g>);
     default: return (
       <g>
-        <path d={EGG} fill="#fff6de" {...st} />
-        {eyes('M-58 0Q-42 -12 -24 0Q-42 6 -58 0Z')}
-        <circle cx="-50" cy="40" r="11" fill="#f4c0b0" /><circle cx="50" cy="40" r="11" fill="#f4c0b0" />
+        <path d={EGG} fill={IVORY} {...st} />
+        {pair(almond, FRAME)}
+        <path d="M0 -76L0 -28" stroke={VERM} strokeWidth={7} strokeLinecap="round" />
+        <circle cx="0" cy="44" r="4" fill={GOLD} />
       </g>);
   }
 }
 /** a mask drawn alone (the carousel item) */
 export function MaskArt({ id, size }: { id: MaskId; size: number }) {
   return <svg width={size} height={size} viewBox="-112 -196 224 340" data-mask={id} aria-hidden><MaskShape id={id} /></svg>;
+}
+
+/** the glasses alone (a row item) */
+export function GlassesIcon({ id, size, lens }: { id: GlassesId; size: number; lens?: string }) {
+  return <svg width={size} height={size * 0.5} viewBox="-108 -40 216 80" aria-hidden data-glasses-icon={id}><GlassesShape id={id} lens={lens} /></svg>;
+}
+/** a pair of ears alone (a row item) */
+export function EarsIcon({ id, size }: { id: AnimalId; size: number }) {
+  return <svg width={size} height={size * 0.62} viewBox="-120 -180 240 150" aria-hidden data-ears-icon={id}><g transform="translate(0 -4)"><EarsShape id={id} /></g></svg>;
 }
 
 export type Acc = { glasses?: GlassesId | null; wear?: 'eyes' | 'forehead'; ears?: AnimalId | null; mask?: MaskId | null; lens?: string };

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { Carousel } from './Carousel';
 import { ListsCtx, pickLists, useLists, type ListIds } from './lists';
-import { FaceCrop, MaskArt, type Acc } from './Glasses';
+import { EarsIcon, GlassesIcon, MaskArt, type Acc } from './Glasses';
 import { MASKS, maskJa, type MaskId } from '@/lib/profile/masks';
 import { GLASSES, glassesJa, type GlassesId } from '@/lib/profile/glasses';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
@@ -175,21 +175,19 @@ type SP = { t: Tokens; d: Draft; dispatch: (a: Parameters<typeof reduce>[1]) => 
 /* ---------- 1. name ---------- */
 function NameStep({ t, d, dispatch }: SP) {
   const c = checkName(d.name);
-  const len = graphemes(normalizeName(d.name));
   return (
     <>
-      <Title t={t} sub="みんなに みえる なまえだよ">なまえを おしえてね</Title>
+      <Title t={t}>なまえを おしえてね</Title>
       <BrushPlate seed={3} fill={t.plate} line={t.plateLine} r={24} style={{ height: 66 }}>
         <input data-name aria-label="なまえ" value={d.name} onChange={(e) => dispatch({ t: 'name', v: e.target.value })} placeholder="なまえ" maxLength={NAME_MAX + 4} autoComplete="nickname" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="next"
           style={{ width: '100%', height: 66, boxSizing: 'border-box', padding: '0 22px', border: 0, background: 'none', outline: 'none', fontSize: 24, fontWeight: 700, color: t.plateInk, textAlign: 'left' }} />
       </BrushPlate>
-      <Note t={t} color={!c.ok && c.reason !== 'name_empty' ? t.ink : undefined}>{!c.ok && c.reason === 'name_too_long' ? `${NAME_MAX}もじまでだよ` : !c.ok && c.reason === 'name_reserved' ? 'この なまえは つかえないよ' : !c.ok && c.reason !== 'name_empty' ? 'つかえない もじが あるよ' : `${Math.min(len, 99)} / ${NAME_MAX}`}</Note>
+      <Note t={t} color={!c.ok && c.reason !== 'name_empty' ? t.ink : undefined}>{!c.ok && c.reason === 'name_too_long' ? `${NAME_MAX}もじまで` : !c.ok && c.reason !== 'name_empty' ? 'この なまえは つかえないよ' : '\u00a0'}</Note>
     </>
   );
 }
 
 /* ---------- 2. birth year + month ---------- */
-const TIER_LINE: Record<AgeTier, string> = { elementary: 'いまは つきで あそぼう', junior_high: 'つきと わくせいに いけるよ', high_school: 'ぜんぶの ばしょに いけるよ', adult: 'ぜんぶの ばしょに いけるよ' };
 function BirthStep({ t, d, dispatch, now }: SP & { now?: Date }) {
   const years = useMemo(() => birthYears(now), [now]);
   const chk = tierFromBirth(d.birthYear, d.birthMonth, now);
@@ -206,73 +204,74 @@ function BirthStep({ t, d, dispatch, now }: SP & { now?: Date }) {
   const why = !chk.ok && d.birthYear != null && d.birthMonth != null ? (chk.reason === 'birth_future' ? 'まだ こない ひづけだよ' : chk.reason === 'birth_too_young' ? 'もうすこし おおきくなったら またね' : 'もういちど みてみてね') : null;
   return (
     <>
-      <Title t={t} sub="としに あわせて あそべる ばしょが きまるよ">うまれた とし と つき</Title>
+      <Title t={t}>うまれた とし と つき</Title>
       <div style={{ display: 'flex', gap: 12 }}>
         {sel(5, d.birthYear, (n) => dispatch({ t: 'birth', year: n, month: d.birthMonth }), years, 'ねん', 'とし', '58%')}
         {sel(6, d.birthMonth, (n) => dispatch({ t: 'birth', year: d.birthYear, month: n }), Array.from({ length: 12 }, (_, i) => i + 1), 'がつ', 'つき', '42%')}
       </div>
-      {chk.ok && <Note t={t} color={t.ink}><span data-tier={chk.tier}>{TIER_LINE[chk.tier]}</span></Note>}
       {why && <Note t={t} color={t.ink}>{why}</Note>}
-      <Note t={t}>ひづけは きかないよ。としと つきだけ。</Note>
     </>
   );
 }
 
 /* ---------- 3. face ---------- */
-const AnimalSlide = ({ t, id, active }: { t: Tokens; id: AnimalId; active: boolean }) => (
-  <BrushPlate seed={30 + ANIMALS.findIndex((a) => a.id === id)} fill={t.plate} line={t.plateLine} r={999} style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%' }}>
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={animalUrl(id)} alt={animalJa(id)} draggable={false} data-animal={id} data-on={active ? '1' : '0'} style={{ width: '86%', height: '86%', objectFit: 'contain' }} />
-  </BrushPlate>
+const RingDot = ({ t, on }: { t: Tokens; on: boolean }) => on ? <span aria-hidden style={{ position: 'absolute', inset: -4, borderRadius: '50%', border: `3px solid ${t.ring}`, outline: `2px solid ${t.ringLine}`, pointerEvents: 'none' }} /> : null;
+/** a small round plate for a row item (the centre one is scaled up by the carousel) */
+const Chip = ({ t, seed, on, children }: { t: Tokens; seed: number; on: boolean; children: ReactNode }) => (
+  <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+    <RingDot t={t} on={on} />
+    <BrushPlate seed={seed} fill={t.plate} line={t.plateLine} r={999} style={{ width: '100%', height: '100%', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{children}</BrushPlate>
+  </div>
 );
-/** the animal carousel (face step and planet-mask step) */
-function AnimalCarousel({ t, value, onPick, wide, label }: { t: Tokens; value: AnimalId | null; onPick: (id: AnimalId) => void; wide: boolean; label: string }) {
+const ROW = 50; // item size of a dense row (the centre grows to ~1.3x)
+const rowGap = (wide: boolean) => (wide ? 14 : 7);
+const rowSize = (wide: boolean) => (wide ? 84 : ROW);
+const stageH = (wide: boolean) => (wide ? 'min(46vh, 480px)' : 'min(43vh, 380px)');
+/** a row under a stage: the figure / art above, a dense swipe row below */
+const Row = ({ children }: { children: ReactNode }) => <div style={{ marginTop: 'auto', paddingTop: 6, width: '100%' }}>{children}</div>;
+const defaultSpec = (d: Draft): McSpec => ({ color: d.colour ?? 'mint', style: d.robe });
+
+function AnimalPicker({ t, value, onPick, wide }: { t: Tokens; value: AnimalId | null; onPick: (id: AnimalId) => void; wide: boolean }) {
   const L = useLists(); const ANIMALS = L.animals;
   const idx = Math.max(0, ANIMALS.findIndex((a) => a.id === value));
-  useEffect(() => { if (!value) onPick(ANIMALS[0].id); }, [value, onPick]);
-  const size = wide ? 300 : 232;
+  useEffect(() => { if (!value) onPick(ANIMALS[0].id); }, [value, onPick, ANIMALS]);
   return (
-    <div style={{ margin: 'auto 0' }}>
-      <Carousel label={label} ink={t.ink} count={ANIMALS.length} index={idx} onIndex={(i) => onPick(ANIMALS[i].id)} size={size} gap={wide ? 22 : 14} render={(i, a) => <AnimalSlide t={t} id={ANIMALS[i].id} active={a} />} />
-      <p data-picked style={{ margin: '2px 0 0', textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 22, color: t.ink }}>{animalJa(ANIMALS[idx].id)}</p>
-    </div>
+    <>
+      <div className="pf-fig">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={animalUrl(ANIMALS[idx].id)} alt={animalJa(ANIMALS[idx].id)} draggable={false} data-animal-big={ANIMALS[idx].id} style={{ height: stageH(wide), maxWidth: '88%', objectFit: 'contain' }} /></div>
+      <Row><Carousel label="どうぶつ" ink={t.ink} count={ANIMALS.length} index={idx} onIndex={(i) => onPick(ANIMALS[i].id)} size={rowSize(wide)} gap={rowGap(wide)}
+        render={(i, a) => <Chip t={t} seed={30 + i} on={a}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={animalUrl(ANIMALS[i].id)} alt={ANIMALS[i].ja} draggable={false} data-animal={ANIMALS[i].id} style={{ width: '84%', height: '84%', objectFit: 'contain' }} /></Chip>} /></Row>
+    </>
   );
 }
-
-function MaskCarousel({ t, value, onPick, wide }: { t: Tokens; value: MaskId | null; onPick: (id: MaskId) => void; wide: boolean }) {
+function MaskPicker({ t, d, value, onPick, wide }: { t: Tokens; d: Draft; value: MaskId | null; onPick: (id: MaskId) => void; wide: boolean }) {
   const L = useLists(); const MASKS = L.masks;
   const idx = Math.max(0, MASKS.findIndex((m) => m.id === value));
-  useEffect(() => { if (!value) onPick(MASKS[0].id); }, [value, onPick]);
-  const size = wide ? 300 : 232;
+  useEffect(() => { if (!value) onPick(MASKS[0].id); }, [value, onPick, MASKS]);
   return (
-    <div style={{ margin: 'auto 0', width: '100%' }}>
-      <Carousel label="おめん" ink={t.ink} count={MASKS.length} index={idx} onIndex={(i) => onPick(MASKS[i].id)} size={size} gap={wide ? 22 : 14}
-        render={(i) => (
-          <BrushPlate seed={120 + i} fill={t.plate} line={t.plateLine} r={999} style={{ width: '100%', height: '100%', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <MaskArt id={MASKS[i].id} size={size * 0.9} />
-          </BrushPlate>
-        )} />
-      <p data-picked style={{ margin: '2px 0 0', textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 22, color: t.ink }}>{maskJa(MASKS[idx].id)}</p>
-    </div>
+    <>
+      <div className="pf-fig"><Figure t={t} spec={defaultSpec(d)} h={stageH(wide)} acc={{ mask: MASKS[idx].id }} /></div>
+      <Row><Carousel label="おめん" ink={t.ink} count={MASKS.length} index={idx} onIndex={(i) => onPick(MASKS[i].id)} size={rowSize(wide)} gap={rowGap(wide)}
+        render={(i, a) => <Chip t={t} seed={120 + i} on={a}><MaskArt id={MASKS[i].id} size={rowSize(wide) * 0.9} /></Chip>} /></Row>
+    </>
   );
 }
 
 const MODE_JA = { photo: 'しゃしん', animal: 'どうぶつ', mask: 'おめん' } as const;
 function FaceStep({ t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onFile, onDrop, labNotes, now, wide }: SP & { canPhoto: boolean; showPhoto: boolean; photoUrl: string | null; photoErr: string | null; onFile: (f: File | null | undefined) => void; onDrop: () => void; labNotes: boolean; now?: Date; wide: boolean }) {
-  const L = useLists(); const ANIMALS = L.animals; const MASKS = L.masks;
   const kinds = avatarKinds(d, showPhoto, now);
   const mode = d.face && kinds.includes(d.face.kind) ? d.face.kind : kinds[0];
   const cam = useRef<HTMLInputElement>(null), lib = useRef<HTMLInputElement>(null);
   const f = d.face?.kind === 'photo' ? d.face : null;
   const box = showPhoto && tierNeedsGuardianBox(d, now);
-  const tier = tierOf(d, now);
   const pickA = useCallback((id: AnimalId) => dispatch({ t: 'animal', id }), [dispatch]);
   const pickM = useCallback((id: MaskId) => dispatch({ t: 'mask', id }), [dispatch]);
-  const sub = canPhoto ? undefined : box ? 'チェックを いれると しゃしんも つかえるよ' : 'おおきくなったら しゃしんも つかえるよ';
-  const setMode = (m: 'photo' | 'animal' | 'mask') => { if (m === 'photo') { dispatch({ t: 'photoMode' }); dispatch({ t: 'photoTaken', taken: !!photoUrl }); } else if (m === 'animal') dispatch({ t: 'animal', id: ANIMALS[0].id }); else dispatch({ t: 'mask', id: MASKS[0].id }); };
+  const L = useLists();
+  // the screen opens on the photo choice when it is offered: make the draft say so (otherwise a picture taken now would be ignored)
+  useEffect(() => { if (mode === 'photo' && d.face?.kind !== 'photo') { dispatch({ t: 'photoMode' }); dispatch({ t: 'photoTaken', taken: !!photoUrl }); } }, [mode, d.face?.kind, dispatch, photoUrl]);
+  const setMode = (m: 'photo' | 'animal' | 'mask') => { if (m === 'photo') { dispatch({ t: 'photoMode' }); dispatch({ t: 'photoTaken', taken: !!photoUrl }); } else if (m === 'animal') dispatch({ t: 'animal', id: L.animals[0].id }); else dispatch({ t: 'mask', id: L.masks[0].id }); };
   return (
     <>
-      <Title t={t} sub={sub}>{canPhoto ? 'かおを きめよう' : 'おめんを えらぼう'}</Title>
+      <Title t={t}>{canPhoto ? 'かおを きめよう' : 'おめんを えらぼう'}</Title>
       {box && (
         <label data-guardian style={{ display: 'flex', gap: 12, alignItems: 'center', minHeight: TAP + 4, cursor: 'pointer', fontFamily: FONT, fontWeight: 700, fontSize: 16, lineHeight: 1.4, color: t.ink, padding: '0 4px 12px' }}>
           <input type="checkbox" checked={d.guardian} onChange={(e) => dispatch({ t: 'guardian', v: e.target.checked })} style={{ width: 30, height: 30, flex: 'none', accentColor: '#ffb35c' }} />
@@ -280,30 +279,30 @@ function FaceStep({ t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onF
         </label>
       )}
       {kinds.length > 1 && (
-        <div role="group" aria-label="かおの つくりかた" style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
+        <div role="group" aria-label="かお" style={{ display: 'flex', gap: 10, marginBottom: 8 }}>
           {kinds.map((m, i) => (
-            <BrushPlate key={m} as="button" seed={20 + i} fill={mode === m ? t.ring : t.plate} line={t.plateLine} r={24} aria-pressed={mode === m} data-mode={m} onClick={() => setMode(m)}
-              style={{ flex: 1, minHeight: 52, background: 'none', border: 0, fontFamily: FONT, fontWeight: 900, fontSize: 17, color: t.plateInk, cursor: 'pointer' }}>
-              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52 }}>{MODE_JA[m]}</span>
+            <BrushPlate key={m} as="button" seed={20 + i} fill={mode === m ? t.ring : t.plate} line={t.plateLine} r={22} aria-pressed={mode === m} data-mode={m} onClick={() => setMode(m)}
+              style={{ flex: 1, minHeight: 48, background: 'none', border: 0, fontFamily: FONT, fontWeight: 900, fontSize: 16, color: t.plateInk, cursor: 'pointer' }}>
+              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 48 }}>{MODE_JA[m]}</span>
             </BrushPlate>
           ))}
         </div>
       )}
 
       {mode === 'mask' ? (
-        <MaskCarousel t={t} value={d.face?.kind === 'mask' ? d.face.id : null} onPick={pickM} wide={wide} />
+        <MaskPicker t={t} d={d} value={d.face?.kind === 'mask' ? d.face.id : null} onPick={pickM} wide={wide} />
       ) : mode === 'animal' ? (
-        <AnimalCarousel t={t} value={d.face?.kind === 'animal' ? d.face.id : null} onPick={pickA} wide={wide} label="どうぶつ" />
+        <AnimalPicker t={t} value={d.face?.kind === 'animal' ? d.face.id : null} onPick={pickA} wide={wide} />
       ) : (
-        <div data-photo-panel style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-          <div style={{ position: 'relative', width: 176, height: 176, flex: 'none' }}>
-            <BrushPlate seed={41} fill={photoUrl ? t.plate : 'rgba(255,246,222,.12)'} line={t.ink} dashed={photoUrl ? undefined : '10 9'} r={88} style={{ width: 176, height: 176, overflow: 'hidden' }}>
+        <div data-photo-panel style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, flex: 1, justifyContent: 'center' }}>
+          <div style={{ position: 'relative', width: 190, height: 190, flex: 'none' }}>
+            <BrushPlate seed={41} fill={photoUrl ? t.plate : 'rgba(255,246,222,.12)'} line={t.ink} dashed={photoUrl ? undefined : '10 9'} r={95} style={{ width: 190, height: 190, overflow: 'hidden' }}>
               {photoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={photoUrl} alt="えらんだ しゃしん" data-photo-preview draggable={false} style={{ width: 176, height: 176, objectFit: 'cover', borderRadius: '50%', display: 'block' }} />
+                <img src={photoUrl} alt="しゃしん" data-photo-preview draggable={false} style={{ width: 190, height: 190, objectFit: 'cover', borderRadius: '50%', display: 'block' }} />
               ) : (
-                <div style={{ width: 176, height: 176, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <svg width="60" height="60" viewBox="0 0 64 64" aria-hidden><circle cx="32" cy="24" r="11" fill="none" stroke={t.ink} strokeWidth="3.4" /><path d="M10 56c2-12 11-18 22-18s20 6 22 18" fill="none" stroke={t.ink} strokeWidth="3.4" strokeLinecap="round" /></svg>
+                <div style={{ width: 190, height: 190, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="62" height="62" viewBox="0 0 64 64" aria-hidden><circle cx="32" cy="24" r="11" fill="none" stroke={t.ink} strokeWidth="3.4" /><path d="M10 56c2-12 11-18 22-18s20 6 22 18" fill="none" stroke={t.ink} strokeWidth="3.4" strokeLinecap="round" /></svg>
                 </div>
               )}
             </BrushPlate>
@@ -324,7 +323,7 @@ function FaceStep({ t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onF
           {/* the consent copy is a PLACEHOLDER until the legal text exists (SIGN-OFF L1-L12) */}
           <label data-consent style={{ display: 'flex', gap: 12, alignItems: 'flex-start', width: '100%', minHeight: TAP, cursor: 'pointer', fontFamily: FONT, fontSize: 14, lineHeight: 1.55, color: t.sub }}>
             <input type="checkbox" checked={!!f?.consent} onChange={(e) => dispatch({ t: 'photoConsent', v: e.target.checked })} style={{ width: 28, height: 28, marginTop: 1, accentColor: '#ffb35c', flex: 'none' }} />
-            <span>【ひながた】しゃしんの あつかいについての せつめいが ここに はいります。よんだら チェックしてね。</span>
+            <span>【ひながた】しゃしんの あつかいについての せつめいが ここに はいります。</span>
           </label>
           {labNotes && !FACE_PHOTO_ENABLED && <p data-lab-note style={{ margin: 0, fontSize: 12, color: t.sub, alignSelf: 'flex-start' }}>[テスト] しゃしんは まだ おくらないし ほぞんも しません</p>}
         </div>
@@ -339,12 +338,11 @@ function ColourStep({ t, d, dispatch, wide }: SP & { wide: boolean }) {
   const idx = Math.max(0, MEMBER_COLOR_IDS.findIndex((c) => c === d.colour));
   const col = MEMBER_COLOR_IDS[idx];
   useEffect(() => { if (!d.colour) dispatch({ t: 'colour', id: MEMBER_COLOR_IDS[0] }); }, [d.colour, dispatch]);
-  const figH = wide ? 'min(38vh, 400px)' : 'min(34vh, calc((min(100vw, 560px) - 64px) / 2 * 1.5))';
-  const size = wide ? 124 : 88;
+  const figH = wide ? 'min(42vh, 440px)' : 'min(38vh, calc((min(100vw, 560px) - 64px) / 2 * 1.5))';
   return (
     <>
-      <Title t={t} sub="いろと ローブを いっしょに えらぼう">メンバーカラー</Title>
-      <div data-robes role="radiogroup" aria-label="ローブの すがた" style={{ display: 'flex', gap: 14, justifyContent: 'center', padding: '4px 4px 0' }}>
+      <Title t={t}>メンバーカラー</Title>
+      <div data-robes role="radiogroup" aria-label="ローブ" style={{ display: 'flex', gap: 14, justifyContent: 'center', padding: '4px 4px 0' }}>
         {ROBE_STYLES.map((s, i) => {
           const on = d.robe === s;
           return (
@@ -352,61 +350,53 @@ function ColourStep({ t, d, dispatch, wide }: SP & { wide: boolean }) {
               {on && <span aria-hidden style={{ position: 'absolute', inset: -5, borderRadius: 30, border: `4px solid ${t.ring}`, outline: `2px solid ${t.ringLine}`, pointerEvents: 'none' }} />}
               <BrushPlate as="button" seed={60 + i} fill={on ? 'rgba(255,246,222,.26)' : 'rgba(255,246,222,.12)'} line={on ? t.ink : t.sub} r={26} role="radio" aria-checked={on} aria-label={ROBE_JA[s]} data-robe={s} onClick={() => dispatch({ t: 'robe', v: s })}
                 style={{ width: '100%', background: 'none', border: 0, padding: '10px 4px 8px', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 16, color: t.ink }}>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, width: '100%' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
                   <Figure t={t} spec={d.colour ? { color: d.colour, style: s } : null} h={figH} acc={accOf(d)} />
-                  <span>{ROBE_JA[s]}</span>
                 </div>
               </BrushPlate>
             </div>
           );
         })}
       </div>
-      <div style={{ marginTop: 'auto', paddingTop: 10 }}>
-        <p data-colour-name style={{ margin: '0 0 0', textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 20, color: t.ink }}>{colourJa(col)} <span style={{ fontWeight: 500, fontSize: 13, color: t.sub }}>({PLANET_OF[col].ja})</span></p>
-        <Carousel label="メンバーカラー" ink={t.ink} count={MEMBER_COLOR_IDS.length} index={idx} onIndex={(i) => dispatch({ t: 'colour', id: MEMBER_COLOR_IDS[i] })} size={size} gap={wide ? 20 : 12} 
+      <Row>
+        <p data-colour-name style={{ margin: '0 0 0', textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 18, color: t.ink }}>{colourJa(col)}</p>
+        <Carousel label="メンバーカラー" ink={t.ink} count={MEMBER_COLOR_IDS.length} index={idx} onIndex={(i) => dispatch({ t: 'colour', id: MEMBER_COLOR_IDS[i] })} size={rowSize(wide)} gap={rowGap(wide)}
           render={(i, a) => (
-            <BrushPlate seed={50 + i} fill="transparent" line={t.plateLine} r={999} style={{ width: '100%', height: '100%', borderRadius: '50%' }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={discUrl(MEMBER_COLOR_IDS[i])} alt="" draggable={false} data-colour={MEMBER_COLOR_IDS[i]} data-on={a ? '1' : '0'} style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
-            </BrushPlate>
+            <div style={{ position: 'relative', width: '100%', height: '100%' }}><RingDot t={t} on={a} />
+              <BrushPlate seed={50 + i} fill="transparent" line={t.plateLine} r={999} style={{ width: '100%', height: '100%', borderRadius: '50%' }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={discUrl(MEMBER_COLOR_IDS[i])} alt="" draggable={false} data-colour={MEMBER_COLOR_IDS[i]} data-on={a ? '1' : '0'} style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+              </BrushPlate></div>
           )} />
-      </div>
+      </Row>
     </>
   );
 }
 
-/* ---------- 5. 結社のしるし (glasses) ---------- */
+/* ---------- 5. 結社のしるし (glasses): the figure large above, a dense swipe row of glasses below ---------- */
 function GlassesStep({ t, d, dispatch, now, wide }: SP & { now?: Date; wide: boolean }) {
   const forehead = foreheadAllowed(d, now);
   const L = useLists();
   const items = useMemo<GlassesId[]>(() => L.glasses.map((g) => g.id), [L.glasses]);
   const idx = Math.max(0, items.findIndex((g) => g === d.glasses));
   useEffect(() => { if (!d.glasses) dispatch({ t: 'glasses', v: items[0] }); }, [d.glasses, items, dispatch]);
-  const size = wide ? 300 : 232;
   const lens = lensOf(d.colour);
   return (
     <>
-      <Title t={t} sub={forehead ? 'みんなが つける しるし。おでこに あげても いいよ' : 'みんなが つける けっしゃの しるし'}>結社のしるし</Title>
-      <div style={{ margin: 'auto 0' }}>
-      <Carousel label="結社のしるし" ink={t.ink} count={items.length} index={idx} onIndex={(i) => dispatch({ t: 'glasses', v: items[i] })} size={size} gap={wide ? 22 : 14}
-        render={(i, a) => (
-          <BrushPlate seed={100 + i} fill={t.plate} line={t.plateLine} r={999} style={{ width: '100%', height: '100%', borderRadius: '50%' }}>
-            <FaceCrop size={size} acc={{ glasses: items[i], wear: d.glassesWear, lens }} style={{ background: 'none' }} />
-            <span hidden data-glasses-item={items[i]} data-on={a ? '1' : '0'} />
-          </BrushPlate>
-        )} />
-      <p data-picked style={{ margin: '2px 0 0', textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 22, color: t.ink }}>{glassesJa(items[idx])}</p>
+      <Title t={t}>結社のしるし</Title>
+      <div className="pf-fig"><Figure t={t} spec={defaultSpec(d)} h={stageH(wide)} acc={{ glasses: items[idx], wear: d.glassesWear, ears: d.ears, lens }} /></div>
       {forehead && (
-        <div role="group" aria-label="かけかた" style={{ display: 'flex', gap: 12, marginTop: 12 }}>
+        <div role="group" aria-label="かけかた" style={{ display: 'flex', gap: 10, margin: '4px 0 6px' }}>
           {(['eyes', 'forehead'] as const).map((w, i) => (
-            <BrushPlate key={w} as="button" seed={140 + i} fill={d.glassesWear === w ? t.ring : t.plate} line={t.plateLine} r={24} aria-pressed={d.glassesWear === w} data-wear={w} onClick={() => dispatch({ t: 'wear', v: w })}
-              style={{ flex: 1, minHeight: 52, background: 'none', border: 0, fontFamily: FONT, fontWeight: 900, fontSize: 17, color: t.plateInk, cursor: 'pointer' }}>
-              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52 }}>{w === 'eyes' ? 'めに かける' : 'おでこに あげる'}</span>
+            <BrushPlate key={w} as="button" seed={140 + i} fill={d.glassesWear === w ? t.ring : t.plate} line={t.plateLine} r={22} aria-pressed={d.glassesWear === w} data-wear={w} onClick={() => dispatch({ t: 'wear', v: w })}
+              style={{ flex: 1, minHeight: 48, background: 'none', border: 0, fontFamily: FONT, fontWeight: 900, fontSize: 16, color: t.plateInk, cursor: 'pointer' }}>
+              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 48 }}>{w === 'eyes' ? 'め' : 'おでこ'}</span>
             </BrushPlate>
           ))}
         </div>
       )}
-      </div>
+      <Row><Carousel label="結社のしるし" ink={t.ink} count={items.length} index={idx} onIndex={(i) => dispatch({ t: 'glasses', v: items[i] })} size={rowSize(wide)} gap={rowGap(wide)}
+        render={(i, a) => <Chip t={t} seed={100 + i} on={a}><GlassesIcon id={items[i]} size={rowSize(wide) * 0.82} lens={lens} /><span hidden data-glasses-item={items[i]} data-on={a ? '1' : '0'} /></Chip>} /></Row>
     </>
   );
 }
@@ -415,41 +405,32 @@ function GlassesStep({ t, d, dispatch, now, wide }: SP & { now?: Date; wide: boo
 function EarsStep({ t, d, dispatch, wide }: SP & { wide: boolean }) {
   const ANIMALS = useLists().ears;
   const idx = Math.max(0, ANIMALS.findIndex((a) => a.id === d.ears));
-  useEffect(() => { if (!d.ears) dispatch({ t: 'ears', id: ANIMALS[0].id }); }, [d.ears, dispatch]);
-  const size = wide ? 300 : 232;
+  useEffect(() => { if (!d.ears) dispatch({ t: 'ears', id: ANIMALS[0].id }); }, [d.ears, dispatch, ANIMALS]);
   const lens = lensOf(d.colour);
   return (
     <>
-      <Title t={t} sub="どうぶつの みみを つけるよ">みみを えらぼう</Title>
-      <div style={{ margin: 'auto 0' }}>
-      <Carousel label="みみ" ink={t.ink} count={ANIMALS.length} index={idx} onIndex={(i) => dispatch({ t: 'ears', id: ANIMALS[i].id })} size={size} gap={wide ? 22 : 14}
-        render={(i) => (
-          <BrushPlate seed={160 + i} fill={t.plate} line={t.plateLine} r={999} style={{ width: '100%', height: '100%', borderRadius: '50%' }}>
-            <FaceCrop size={size} tall acc={{ glasses: d.glasses, wear: d.glassesWear, ears: ANIMALS[i].id, lens }} style={{ background: 'none' }} />
-            <span hidden data-ears-item={ANIMALS[i].id} />
-          </BrushPlate>
-        )} />
-      <p data-picked style={{ margin: '2px 0 0', textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 22, color: t.ink }}>{animalJa(ANIMALS[idx].id)}</p>
-      </div>
+      <Title t={t}>みみを えらぼう</Title>
+      <div className="pf-fig"><Figure t={t} spec={defaultSpec(d)} h={stageH(wide)} acc={{ glasses: d.glasses, wear: d.glassesWear, ears: ANIMALS[idx].id, lens }} /></div>
+      <Row><Carousel label="みみ" ink={t.ink} count={ANIMALS.length} index={idx} onIndex={(i) => dispatch({ t: 'ears', id: ANIMALS[i].id })} size={rowSize(wide)} gap={rowGap(wide)}
+        render={(i, a) => <Chip t={t} seed={160 + i} on={a}><EarsIcon id={ANIMALS[i].id} size={rowSize(wide) * 0.8} /><span hidden data-ears-item={ANIMALS[i].id} /></Chip>} /></Row>
     </>
   );
 }
 
 /* ---------- 6. confirm ---------- */
-function ConfirmStep({ t, d, spec, tier, photoUrl, err }: { t: Tokens; d: Draft; spec: McSpec | null; tier: AgeTier | null; photoUrl: string | null; err: string | null }) {
+function ConfirmStep({ t, d, spec, photoUrl, err }: { t: Tokens; d: Draft; spec: McSpec | null; tier: AgeTier | null; photoUrl: string | null; err: string | null }) {
   const face = d.face;
-  const r = tier ? rulesOf(tier) : null;
-    return (
+  return (
     <>
       <Title t={t}>これで いい？</Title>
       <div className="pf-split">
-        <div className="pf-fig"><Figure t={t} spec={spec} h="min(30vh, 290px)" acc={accOf(d)} /></div>
-        <div className="pf-ctl" data-summary style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', paddingTop: 12 }}>
-          <BrushPlate seed={70} fill={t.plate} line={t.plateLine} r={24} style={{ minHeight: 76 }}>
+        <div className="pf-fig"><Figure t={t} spec={spec} h="min(44vh, 400px)" acc={accOf(d)} /></div>
+        <div className="pf-ctl" data-summary style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', paddingTop: 8 }}>
+          <BrushPlate seed={70} fill={t.plate} line={t.plateLine} r={24} style={{ minHeight: 72 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 16px' }}>
-              <div style={{ width: 52, height: 52, borderRadius: '50%', overflow: 'hidden', flex: 'none', background: '#f3e4c2', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 48, height: 48, borderRadius: '50%', overflow: 'hidden', flex: 'none', background: '#f3e4c2', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {face?.kind === 'mask' ? (
-                  <MaskArt id={face.id} size={50} />
+                  <MaskArt id={face.id} size={46} />
                 ) : face?.kind === 'animal' ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={animalUrl(face.id)} alt={animalJa(face.id)} style={{ width: '92%', height: '92%', objectFit: 'contain' }} />
@@ -459,16 +440,9 @@ function ConfirmStep({ t, d, spec, tier, photoUrl, err }: { t: Tokens; d: Draft;
                 ) : null}
               </div>
               <span data-summary-name style={{ fontFamily: FONT, fontWeight: 900, fontSize: 22, color: t.plateInk, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{checkName(d.name).ok ? (checkName(d.name) as { name: string }).name : ''}</span>
-              {d.colour && (/* eslint-disable-next-line @next/next/no-img-element */ <img src={discUrl(d.colour, 64)} alt={colourJa(d.colour)} width={40} height={40} style={{ flex: 'none' }} />)}
+              {d.colour && (/* eslint-disable-next-line @next/next/no-img-element */ <img src={discUrl(d.colour, 64)} alt={colourJa(d.colour)} width={38} height={38} style={{ flex: 'none' }} />)}
             </div>
           </BrushPlate>
-          {r && (
-            <p data-tier-note style={{ margin: '2px 4px 0', fontFamily: FONT, fontWeight: 500, fontSize: 14, lineHeight: 1.6, color: t.sub }}>
-              {!r.planets ? 'いまは つきで あそべるよ。' : ''}
-              {r.purchaseNeedsGuardian ? 'かったり うったり するときは おうちの ひとの OKが いるよ。' : ''}
-            </p>
-          )}
-          {face?.kind === 'photo' && <p style={{ margin: '0 4px', fontFamily: FONT, fontSize: 14, color: t.sub }}>しゃしんの かおは あとで つくるよ。それまでは おめんで すごそう。</p>}
           {err && <p role="alert" data-error style={{ margin: '0 4px', fontFamily: FONT, fontWeight: 700, fontSize: 15, color: t.ink }}>{err}</p>}
         </div>
       </div>
@@ -483,8 +457,7 @@ function Done({ t, p }: { t: Tokens; p: Profile }) {
   return (
     <div data-done style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
       <Title t={t}>{`ようこそ、${p.displayName}`}</Title>
-      <div className="pf-fig"><Figure t={t} spec={p.memberColor && p.robeStyle ? { color: p.memberColor, style: p.robeStyle } : null} h="min(44vh, 400px)" acc={acc} /></div>
-      <div style={{ paddingBottom: 28 }}><Note t={t}>{p.permissions.planets ? 'まずは つきから はじめよう' : 'まずは つきで あそぼう'}</Note></div>
+      <div className="pf-fig"><Figure t={t} spec={p.memberColor && p.robeStyle ? { color: p.memberColor, style: p.robeStyle } : null} h="min(48vh, 440px)" acc={acc} /></div>
     </div>
   );
 }

@@ -20,10 +20,11 @@ export function Carousel({ count, index, onIndex, size, gap = 14, render, label,
     const el = ref.current; if (!el) return;
     const pos = el.scrollLeft / item;
     for (let i = 0; i < el.children.length; i++) {
-      const c = el.children[i] as HTMLElement, dist = Math.min(2, Math.abs(i - pos));
-      const sc = 1 - dist * 0.3 + (dist > 1 ? (dist - 1) * 0.12 : 0);
-      c.style.transform = `scale(${Math.max(0.5, sc).toFixed(3)})`;
-      c.style.opacity = String(Math.max(0.35, 1 - dist * 0.42).toFixed(2));
+      // a dense strip: the centre item is the biggest, the neighbours step down gently (never below 0.8 so they stay tappable)
+      const c = el.children[i] as HTMLElement, dist = Math.min(4, Math.abs(i - pos));
+      const sc = dist < 1 ? 1.28 - dist * 0.2 : Math.max(0.8, 1.08 - (dist - 1) * 0.1);
+      c.style.transform = `scale(${sc.toFixed(3)})`;
+      c.style.opacity = String(Math.max(0.62, 1 - dist * 0.12).toFixed(2));
     }
   }, [item]);
 
@@ -61,7 +62,7 @@ export function Carousel({ count, index, onIndex, size, gap = 14, render, label,
   return (
     <div role="group" aria-roledescription="carousel" aria-label={label} style={{ position: 'relative', width: '100%', ...style }} data-carousel={label}>
       <div ref={ref} onScroll={onScroll} onTouchStart={() => { fromUser.current = true; }} onMouseDown={() => { fromUser.current = true; }} className="pf-car"
-        style={{ display: 'flex', gap, overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', padding: `${size * 0.12}px calc(50% - ${size / 2}px)`, boxSizing: 'border-box', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', overscrollBehaviorX: 'contain' }}>
+        style={{ display: 'flex', gap, overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', padding: `${size * 0.34}px calc(50% - ${size / 2}px)`, boxSizing: 'border-box', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', overscrollBehaviorX: 'contain' }}>
         {Array.from({ length: count }, (_, i) => (
           <div key={i} data-item={i} data-active={i === index ? '1' : '0'} aria-current={i === index} onClick={() => { if (i !== index) { fromUser.current = false; onIndex(i); to(i, true); } }}
             style={{ flex: 'none', width: size, height: size, scrollSnapAlign: 'center', scrollSnapStop: 'always', willChange: 'transform', cursor: 'pointer', transformOrigin: '50% 50%' }}>

@@ -27,3 +27,10 @@ Proposed: `glassesWear 'eyes'|'forehead'` (forehead 18+), `earsId` (an animal id
 Rules mirrored from `packages/core-types/src/profile.ts` (the web app does not depend on it; tests pin the borders). Swap to the core = one adapter with `get()` / `put()`.
 Login hook (not built): after `POST /v1/auth/code/verify` answers `isNewAccount: true`, mount `<ProfileFlow adapter={coreAdapter} onDone={...} showPhoto={profile.permissions.facePhoto} />`.
 Lab params: `?look=night|paper &step=name|birth|face|colour|glasses|ears|confirm &name= &birth=2008-05 &animal= &mask= &photo=1 &guardian=1 &mc= &robe= &glasses= &wear=forehead &ears= &now= &photoui=0 &chrome=0`.
+
+## Round 3 (adult flow only, owner 2026-12-22)
+Adult path first; under-18 code is kept but not shown until approved (high school, then junior high, then elementary).
+* Text cut to titles, buttons, the name label, the consent line (and the guardian box for under 18).
+* 結社のしるし / みみ / おめん / どうぶつ: the figure (transparent body, no circle, no crop) large on top, a dense snap row below (centre item bigger, ~6 items visible).
+* Art: masks restyled (ivory / indigo / gold / vermilion), glasses with gold rim line + glint, ears refined. SVG is the stand-in; a painted set needs the paid batch below (not approved, nothing spent).
+* Storyboard for the staged intro (round mirror > pasha > sucked into the summon shell > shell closes (working loop) > reopens, 2D hologram > pick colour / glasses / ears ON the hologram; failure = closed shell + one retry): `profile-flow/storyboard-intro-mirror-shell-hologram.jpg`. NOT built yet (waiting for approval); build plan: `?gen=fast|slow|fail`, reduced-motion = simple fade, photo object URL revoked when the mirror is absorbed.
