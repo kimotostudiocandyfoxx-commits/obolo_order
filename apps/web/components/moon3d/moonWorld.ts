@@ -46,6 +46,7 @@ import type { ShellData } from './shellGlb';
 import { buildRocket, type RocketBuild, type RocketData } from './rocketModel';
 import { createRocketPlay } from './rocketPlay';
 import { createRocketFx, type RocketFx } from './rocketFx';
+import { POOF, poofSpots } from '@/lib/moon3d/poof';
 import { getBrushCover, type BrushCover } from './brushCover';
 import { DEFAULT_PALETTE } from '@/lib/moon3d/brushCover';
 import { PLANETS } from '@/lib/planet/planets';
@@ -104,7 +105,7 @@ export type WorldOpts = {
   /** the hero's run to a chat friend ended without a chat (a press / the 6 s limit): the page forgets the chat it had started */
   onChatCancel?: () => void;
   /** the friend chat is the duo two-shot (default): the hero runs up BESIDE the friend and the camera comes to the duo chat's composition (lib/moon3d/twoShot.ts); false = the old first-person chat. `artOf` = the friend's flat figure's painted rows (head / boots), as the chat measures them */
-  twoShot?: { on: boolean; artOf: (userId: string) => Art };
+  twoShot?: { on: boolean; artOf: (userId: string) => Art; /** the hero's own flat figure's rows: the rig sizes the pair on the mean of the two (both flat figures stand on the same slots) */ heroArt?: () => Art };
   onTap: (t: Target) => void;
   /** the planet-jump sky planets (lib/moon3d/planets.ts): on (default) / off (?jump=off), and still (no drift) */
   jump?: { on: boolean; still?: boolean };
@@ -253,6 +254,8 @@ export function createMoonWorld(o: WorldOpts) {
   let brush: BrushCover | null = null;
   const brushCover = () => (brush ??= getBrushCover({ reduced: o.rocket?.reduced }));
   const palettes = new Map<string, string[]>();
+  // the hand-over poof's puffs (lib/moon3d/poof.ts): their own instanced draw, only while any is alive
+  const poofFx: RocketFx | null = o.twoShot?.on ? createRocketFx(scene, (m, k) => bend(m, k)) : null;
   const rocketFx: RocketFx | null = o.rocket?.launch || o.rocket?.enter ? createRocketFx(scene, (m, k) => bend(m, k)) : null; // the launch's painted puffs and stars (components/moon3d/rocketFx.ts): 2 draws while any is alive
   if (o.summon) solids.push({ x: PAD.x * HERO_H, z: PAD.z * HERO_H, yaw: 0, half: 0, r: padColliderR(SC.HERO_R * U) * HERO_H });
   /** where the player starts: south of the centre, so the near friends are in the first view (Jupiter's start is south of My Tree too) */
@@ -339,6 +342,7 @@ export function createMoonWorld(o: WorldOpts) {
   let wantSet = new Set<string>();
   let padLastX = 0, padLastZ = 0;
   let padDwellS = dwellIdle(); // the rim-dwell trigger: disarmed while the picker is up / after it, re-armed once the hero has left the zone (summon.ts dwellStep)
+  let glideAt = 0; // when the chat glide began (ms): the hand-over never waits for the hero longer than 12 s
   let padClosedAt = -1e9; // when the picker last closed (ms): neither the dwell nor a tap may open it again straight away
   const PAD_COOL_MS = 1500, PAD_TAP_COOL_MS = 450;
   let padExit: { x: number; z: number } | null = null;
@@ -406,7 +410,8 @@ export function createMoonWorld(o: WorldOpts) {
   let chatYaw = 0, chatEye = 0.9; // chatEye: the friend's own eye height, the camera comes to it (face to face, level)
   /** figure id ('hero' | 'bati' | 'f:<userId>') -> the eased chat progress at which it scales away (chatCam.ts hideSchedule); hideK: how far it is scaled away now, 0..1 */
   const hideAt = new Map<string, number | null>(), hideK = new Map<string, number>();
-  const chatCircles = [...circlesOfSolids(solids, U), { x: 0, z: 0, r: DOME.r + 0.1 }];
+  /** the obstacles of the chat's runs / cameras, read fresh each time (the rocket's collider is added and moved after the world is built) */
+  const chatCirclesNow = () => [...circlesOfSolids(solids, U), { x: 0, z: 0, r: DOME.r + 0.1 }];
   const moveMs = () => (o.light ? CHAT.moveMsLight : CHAT.moveMs);
   /** tap on a friend a second time: start the chat with it (false = not now: only from the plaza, and the friend must be risen) */
   /**
@@ -421,16 +426,18 @@ export function createMoonWorld(o: WorldOpts) {
   function planShot(fo0: { userId: string; dx: number; dz: number; dy: number; ds: number }, heroRef: { x: number; z: number }) {
     // a summoned friend steps off the pad to its spot in front of it: the pair is planned there
     const fo = shotFriend ? { ...fo0, dx: shotFriend.x, dz: shotFriend.z } : fo0;
-    const geo = stageGeo(W, H), art = o.twoShot!.artOf(fo.userId);
+    const geo = stageGeo(W, H), fa = o.twoShot!.artOf(fo.userId), ha = o.twoShot!.heroArt?.() ?? fa;
+    const art = { top: (fa.top + ha.top) / 2, feet: (fa.feet + ha.feet) / 2 };
     const bodyH = (SC.headTop - SC.feetOff) * SC.S_U, eyeH = (SC.eyeFig - SC.feetOff) * SC.S_U;
     const rig = twoShotRig({ geo, art, bodyH, eyeH });
     const otherFriends = [...fobjs.values()].filter((q) => q.userId !== fo.userId && !q.leaving && q.k > 0.1).map((q) => ({ x: q.dx, z: q.dz, r: 0.8 }));
     const bound = { centre: { x: 0, z: 0 }, r: Math.max(WALK_R + 2, Math.hypot(fo.dx, fo.dz) + 0.6) };
-    const pk = pickTwoShot({ friend: { x: fo.dx, z: fo.dz }, hero: heroRef, sep: rig.sep, D: rig.D, circles: [...chatCircles, ...otherFriends], solids: chatCircles, bound, camBound: { centre: { x: 0, z: 0 }, r: bound.r + 8 } });
+    const pk = pickTwoShot({ friend: { x: fo.dx, z: fo.dz }, hero: heroRef, sep: rig.sep, D: rig.D, circles: [...chatCirclesNow(), ...otherFriends], solids: chatCirclesNow(), bound, camBound: { centre: { x: 0, z: 0 }, r: bound.r + 8 } });
     shot = { ...pk, rig };
     stopSpot.x = pk.hero.x; stopSpot.z = pk.hero.z;
     chatCamXZ.x = pk.cam.x; chatCamXZ.z = pk.cam.z; chatTarget.x = pk.mid.x; chatTarget.z = pk.mid.z;
-    chatYaw = pk.yawFriend; chatEye = fo0.dy + SC.feetOff * fo0.ds + rig.camY;
+    chatYaw = pk.yawFriend; // the camera's height is measured from the GROUND the pair stands on, at the friend's full size: a summoned friend is planned while it still stands on the shell and is still rising (its dy / ds are the shell's height and a part of its size)
+    chatEye = (walkFriends ? SC.groundY(1) * U : fo0.dy - (shotFriend && pad ? pad.top : 0)) + SC.feetOff * SC.S_U + rig.camY;
     shotLens.x = rig.shiftX; shotLens.y = rig.shiftY;
     return { otherFriends, pk };
   }
@@ -453,13 +460,13 @@ export function createMoonWorld(o: WorldOpts) {
       far = Math.hypot(P.x - stopP.x, P.z - stopP.z) > RUN.arriveR + 0.05;
     } else {
       chatMode = 'first'; shot = null;
-      const stop = stopPointFor({ friend: { x: fo.dx, z: fo.dz }, hero: { x: P.x, z: P.z }, dist: RUN.heights * SC.HERO_H_U, circles: [...chatCircles, ...otherFriends], bound });
+      const stop = stopPointFor({ friend: { x: fo.dx, z: fo.dz }, hero: { x: P.x, z: P.z }, dist: RUN.heights * SC.HERO_H_U, circles: [...chatCirclesNow(), ...otherFriends], bound });
       stopSpot.x = stop.p.x; stopSpot.z = stop.p.z; stopP = stop.p;
       far = Math.hypot(P.x - stopP.x, P.z - stopP.z) > RUN.skipR;
     }
     if (far) {
       // the hero runs to the stop point first (phase stays 'plaza': the camera follows as usual, the other friends stay up); the glide starts when it is close
-      run = startRun({ x: P.x, z: P.z }, stopP, shot ? [...chatCircles, ...otherFriends, selfC] : [...chatCircles, ...otherFriends]);
+      run = startRun({ x: P.x, z: P.z }, stopP, shot ? [...chatCirclesNow(), ...otherFriends, selfC] : [...chatCirclesNow(), ...otherFriends]);
       pendingChat = userId;
       return true;
     }
@@ -480,11 +487,12 @@ export function createMoonWorld(o: WorldOpts) {
       planShot(fo, { x: shot.hero.x, z: shot.hero.z });
       const sh = shot!;
       // the camera's way keeps clear of the pair itself too (it must never sweep through the friend or the hero's spot)
-      const d0 = detourOffset({ x: cam.position.x, z: cam.position.z }, chatCamXZ, [...chatCircles, ...otherFriends, { x: shotFriend?.x ?? fo.dx, z: shotFriend?.z ?? fo.dz, r: 1.0 }, { x: sh.hero.x, z: sh.hero.z, r: 1.0 }]);
+      const d0 = detourOffset({ x: cam.position.x, z: cam.position.z }, chatCamXZ, [...chatCirclesNow(), ...otherFriends, { x: shotFriend?.x ?? fo.dx, z: shotFriend?.z ?? fo.dz, r: 1.0 }, { x: sh.hero.x, z: sh.hero.z, r: 1.0 }]);
       chatDetour.x = d0.x; chatDetour.z = d0.z;
       for (const [id, k] of Object.entries(twoShotHide({ from: { x: cam.position.x, z: cam.position.z }, to: chatCamXZ, detour: chatDetour, mid: sh.mid, fwd: sh.fwd, D: sh.rig.D, frame: { fovV: SHOT.fovV, aspect: cam.aspect }, figs }))) hideAt.set(id, k);
       // Bati follows the hero: it would end up standing between the pair in the picture, so it always scales away early in the glide
       hideAt.set('bati', Math.min(hideAt.get('bati') ?? 1, 0.25));
+      glideAt = performance.now();
       dispatch({ type: 'chatStart', id: userId });
       return;
     }
@@ -494,11 +502,12 @@ export function createMoonWorld(o: WorldOpts) {
     chatCamXZ.x = hereX; chatCamXZ.z = hereZ;
     chatYaw = Math.atan2(hereX - fo.dx, hereZ - fo.dz); // the friend turns to the hero
     chatEye = fo.dy + SC.eyeFig * fo.ds;
-    const d0 = detourOffset({ x: cam.position.x, z: cam.position.z }, chatCamXZ, [...chatCircles, ...otherFriends]);
+    const d0 = detourOffset({ x: cam.position.x, z: cam.position.z }, chatCamXZ, [...chatCirclesNow(), ...otherFriends]);
     chatDetour.x = d0.x; chatDetour.z = d0.z;
     // who must go while the camera glides in: the hero (the camera sits at its eye), Bati and the other friends that stand in the chat picture or within PATH_HIDE of the camera's way
     for (const [id, k] of Object.entries(hideSchedule({ from: { x: cam.position.x, z: cam.position.z }, to: chatCamXZ, detour: chatDetour, target: chatTarget, frame: { fovV: CHAT.fov, aspect: cam.aspect }, figs }))) hideAt.set(id, k);
     hideAt.set('hero', 0.45);
+    glideAt = performance.now();
     dispatch({ type: 'chatStart', id: userId });
   }
   /** the run is over without a chat (a press, the 6 s limit, leaving): everything is released */
@@ -519,9 +528,9 @@ export function createMoonWorld(o: WorldOpts) {
     const bh = batiHeight(), by = bati.position.y - bendY(B.x, B.z);
     chatTarget.x = B.x; chatTarget.z = B.z;
     const others = [...fobjs.values()].filter((q) => !q.leaving && q.k > 0.1).map((q) => ({ x: q.dx, z: q.dz, r: 0.8 }));
-    const pk = pickChatCamera({ friend: { x: B.x, z: B.z }, hero: { x: P.x, z: P.z }, dist: chatDistFor(bh, CHAT.fov, { aspect: cam.aspect }), circles: [...chatCircles, ...others], heroR: 0.7, bound: { centre: { x: 0, z: 0 }, r: Math.max(WALK_R + 2, Math.hypot(B.x, B.z) + 0.6) }, friendYaw: B.yaw, frame: { fovV: CHAT.fov, aspect: cam.aspect } });
+    const pk = pickChatCamera({ friend: { x: B.x, z: B.z }, hero: { x: P.x, z: P.z }, dist: chatDistFor(bh, CHAT.fov, { aspect: cam.aspect }), circles: [...chatCirclesNow(), ...others], heroR: 0.7, bound: { centre: { x: 0, z: 0 }, r: Math.max(WALK_R + 2, Math.hypot(B.x, B.z) + 0.6) }, friendYaw: B.yaw, frame: { fovV: CHAT.fov, aspect: cam.aspect } });
     chatCamXZ.x = pk.cam.x; chatCamXZ.z = pk.cam.z; chatYaw = pk.yaw; chatEye = by + bh * 0.5;
-    const d0 = detourOffset({ x: cam.position.x, z: cam.position.z }, chatCamXZ, [...chatCircles, ...others, { x: P.x, z: P.z, r: 0.5 }]);
+    const d0 = detourOffset({ x: cam.position.x, z: cam.position.z }, chatCamXZ, [...chatCirclesNow(), ...others, { x: P.x, z: P.z, r: 0.5 }]);
     chatDetour.x = d0.x; chatDetour.z = d0.z;
     const figs: HideFig[] = [{ id: 'hero', x: P.x, z: P.z, r: 0.45 }, ...[...fobjs.values()].filter((q) => !q.leaving && q.k > 0.05).map((q) => ({ id: 'f:' + q.userId, x: q.dx, z: q.dz, r: 0.5 }))];
     hideAt.clear();
@@ -907,6 +916,7 @@ export function createMoonWorld(o: WorldOpts) {
     }
     if (play) play.frame(dt, cam.position);
     rocketFx?.update(dt, cam);
+    poofFx?.update(dt, cam);
     if (play) {
       const c = play.clip();
       if (c) heroClip.set(heroClipN.set(c.nx, 0, c.nz), c.c); else heroClip.set(heroClipN.set(0, 1, 0), 1e6);
@@ -963,7 +973,7 @@ export function createMoonWorld(o: WorldOpts) {
       const pickerOn = pad.isOpen() && ms.phase === 'plaza';
       if (pickerOn && !padWasOpen) {
         st.dash = null; st.preview = null; setInp(false); dn = null; run = idleRun();
-        const circ = [...chatCircles, ...[...fobjs.values()].filter((q) => !q.leaving && q.k > 0.1).map((q) => ({ x: q.dx, z: q.dz, r: 0.8 }))];
+        const circ = [...chatCirclesNow(), ...[...fobjs.values()].filter((q) => !q.leaving && q.k > 0.1).map((q) => ({ x: q.dx, z: q.dz, r: 0.8 }))];
         padWalk = { wp: planRun({ x: P.x, z: P.z }, padHeroSlot(), circ), i: 0 };
       }
       // the picker just closed (back / swipe away / confirmed): the hero steps back out of the trigger zone
@@ -1038,7 +1048,9 @@ export function createMoonWorld(o: WorldOpts) {
     {
       const dirC = othersHidden(ms) ? 1 : ms.phase === 'leavingChat' ? -1 : 0;
       if (dirC) chatK = stepProgress(chatK, dirC, dt, moveMs());
-      if (ms.phase === 'approachingChat' && chatK >= 1) dispatch({ type: 'chatArrived' });
+      // the two-shot only hands over to the flat chat once the hero stands on its spot (it may still be running round an obstacle when the camera has arrived)
+      const shotSettled = !shot || (run.phase !== 'running' && Math.hypot(shot.hero.x - P.x, shot.hero.z - P.z) < 0.03) || (performance.now() - glideAt > 12000);
+      if (ms.phase === 'approachingChat' && chatK >= 1 && shotSettled) dispatch({ type: 'chatArrived' });
       else if (ms.phase === 'leavingChat' && chatK <= 0) { if (chatId === 'bati') B.face = false; chatId = null; shot = null; shotFriend = null; chatMode = 'first'; dispatch({ type: 'chatDone' }); if (pad?.phase() === 'chat') pad.leftChat(); }
     }
     // lying amount
@@ -1274,6 +1286,22 @@ export function createMoonWorld(o: WorldOpts) {
     startChat, startBatiChat, leaveChat,
     /** the 3D chat friend on screen: head top / boots y, centre x (px), and whether it is in front of the camera */
     chatRect: () => chatRectV,
+    /** the hand-over poof: puffs round the friend and the hero (two-shot only); false = not available (the old cross-fade is used) */
+    poof: (): boolean => {
+      if (!poofFx || !shot || !chatId) return false;
+      const fo = fobjs.get(chatId); if (!fo) return false;
+      const h = (SC.headTop - SC.feetOff) * SC.S_U, camXZ = { x: cam.position.x, z: cam.position.z };
+      let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+      const ground = (walkFriends ? SC.groundY(1) * U : fo.dy - (shotFriend && pad ? pad.top : 0)) + SC.feetOff * SC.S_U;
+      for (const feet of [{ x: shotFriend?.x ?? fo.dx, z: shotFriend?.z ?? fo.dz }, { x: shot.hero.x, z: shot.hero.z }]) {
+        poofFx.spawn(poofSpots(feet, h, camXZ, POOF.perFigure, rnd).map((q) => ({ ...q, y: q.y + ground })));
+      }
+      return true;
+    },
+    /** the live puffs on screen (canvas px): centre, diameter, rotation; for the 2D layer that continues them */
+    poofRects: () => (poofFx ? poofFx.snapshot().map((p) => { const sc = screenB(p.x, p.y, p.z); return { x: sc.x, y: sc.y, d: p.size * pxPerUnit(cam.position.distanceTo(v3a.set(p.x, p.y + bendY(p.x, p.z), p.z))), rot: p.rot, vis: sc.z < 1 }; }) : []),
+    poofClear: () => { poofFx?.clear(); },
+    poofLive: () => poofFx?.live() ?? 0,
     /** the flat chat has taken over (hide the 3D friend) or is leaving (show it again) */
     setChatFriendVisible: (v: boolean) => { friendShown = v; if (shot) heroShown = v; },
     chatK: () => chatK,
@@ -1335,7 +1363,7 @@ export function createMoonWorld(o: WorldOpts) {
       document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', onBlur); window.removeEventListener('pagehide', onPageHide); steerDbg?.remove();
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp); o.canvas.removeEventListener('pointercancel', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      pad?.dispose(); play?.dispose(); rocketFx?.dispose(); rocket?.dispose(); placeW?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
+      pad?.dispose(); play?.dispose(); rocketFx?.dispose(); poofFx?.dispose(); rocket?.dispose(); placeW?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
       kitFriends.dispose();
       ground.dispose();
       [skyGeo, shGeo, fGeo, starGeo].forEach((g) => g.dispose());

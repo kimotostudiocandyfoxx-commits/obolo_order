@@ -19,6 +19,8 @@ export const SHOT = {
   turnDeg: 34,
   /** the least hero-friend separation (avatar heights): the bodies keep this much between their centres (scale.ts KEEP_OFF is about 0.57) */
   minSep: 0.62,
+  /** the pair stands this much wider than the slot gap says: both bodies are turned toward each other, which pulls their painted masses inward (measured: 3D centres 2-4 % inside the flat ones) */
+  sepK: 1.03,
   /** clearance kept from obstacles for the hero's stop / the camera */
   heroClear: 0.4,
   camClear: 0.45,
@@ -65,7 +67,7 @@ export function twoShotRig(o: { geo: DuoGeo; art: Art; bodyH: number; eyeH: numb
   const f = g.h / 2 / Math.tan((fov * DEG) / 2);
   const D = (f * o.bodyH) / P;
   const gap = g.slot.me - g.slot.friend;
-  const sep = Math.max(o.minSep ?? SHOT.minSep, (gap * o.bodyH) / P);
+  const sep = Math.max(o.minSep ?? SHOT.minSep, (gap * o.bodyH * SHOT.sepK) / P);
   const feet0 = g.h / 2 + (f * o.eyeH) / D;
   const midX = (g.slot.friend + g.slot.me) / 2;
   return { P, f, D, sep, camY: o.eyeH, shiftX: midX - g.w / 2, shiftY: g.floorY - feet0 };
