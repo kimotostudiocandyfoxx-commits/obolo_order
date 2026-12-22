@@ -17,7 +17,8 @@ export async function upsertFromOld(db: Db, w: WhoAmI, now: Date): Promise<UserR
   const [cur] = await db.select().from(users).where(eq(users.id, w.id)).limit(1);
   if (cur) {
     const patch: Partial<typeof users.$inferInsert> = {};
-    if (cur.displayName !== w.displayName) patch.displayName = w.displayName;
+    // once the member has made their profile in the core, the core owns the name (the old login must not overwrite it)
+    if (cur.displayName !== w.displayName && cur.profileCompletedAt == null) patch.displayName = w.displayName;
     if (cur.birthYear == null && w.birthYear != null && w.birthYear >= 1900 && w.birthYear <= 2100) patch.birthYear = w.birthYear;
     if (Object.keys(patch).length === 0) return cur;
     const [u] = await db.update(users).set({ ...patch, updatedAt: now }).where(eq(users.id, w.id)).returning();

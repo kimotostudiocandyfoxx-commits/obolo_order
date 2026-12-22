@@ -44,7 +44,7 @@ export const SEED_USERS: SeedUser[] = [
     jupiter: o([['anime', 'まんが'], ['illust', 'ちびキャラ'], ['cat', 'ねこ'], ['game', 'RPG'], ['cooking', 'スイーツ'], ['music', 'ボカロ'], ['photo', 'お花'], ['ramen', 'つけ麺']]),
     mercury: o([['anime', 'アニソン'], ['music', 'ボカロ'], ['illust', '歌い手'], ['game', 'ゲーム曲'], ['cat', '童謡'], ['cooking', 'ジャズ'], ['photo', 'クラシック'], ['ramen', '演歌']]) } },
   // a "young" ダチのみ plaza (data only: the under-15 rule is stored, there is no age UI in M1); Jupiter only
-  { key: 'yuki', name: 'ユキ', color: 'mint', birthYear: 2016, friendsOnly: true, oshi: {
+  { key: 'yuki', name: 'ユキ', color: 'mint', birthYear: 2012, friendsOnly: true, oshi: {
     jupiter: o([['cat', 'ねこ'], ['game', 'パズル'], ['anime', '魔法少女'], ['illust', 'らくがき'], ['sports', 'バスケ'], ['music', 'ピアノ'], ['cooking', 'おにぎり'], ['travel', '雪']]) } },
   { key: 'riku', name: 'リク', color: 'coral', birthYear: 1999, friendsOnly: false, oshi: {
     jupiter: o([['sports', 'スケボー'], ['photo', '夕やけ'], ['game', 'レトロ'], ['music', 'ロック'], ['ramen', '豚骨'], ['travel', '山'], ['anime', 'メカ'], ['illust', 'ペン画']]) } },

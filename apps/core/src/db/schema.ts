@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 /**
  * M1 tables (CORE-DESIGN §1). The SQL is in migrations/0000_init.sql (written by hand: CHECKs, partial indexes); schema.test.ts
@@ -24,6 +24,14 @@ export const users = pgTable('users', {
   birthYear: integer('birth_year'),
   friendsOnly: boolean('friends_only').notNull().default(false),
   memberColor: text('member_color'),
+  /** profile (0004): birth is year + month only, never returned to a client */
+  birthMonth: smallint('birth_month'),
+  robeStyle: text('robe_style'),
+  avatarKind: text('avatar_kind'),
+  avatarId: text('avatar_id'),
+  /** set only by a future guardian flow, never by the member's own PUT */
+  guardianConsentAt: ts('guardian_consent_at'),
+  profileCompletedAt: ts('profile_completed_at'),
   kind: text('kind').notNull().default('member'),
   status: text('status').notNull().default('active'),
   currentHeadVersion: integer('current_head_version'),
@@ -161,4 +169,19 @@ export const events = pgTable(
   (t) => [index('events_type_at_idx').on(t.type, t.at)],
 );
 
-export const allTables = { coreMeta, users, friendships, blocks, media, works, workVersions, plazas, headAssets, events };
+/** append-only record of the face-photo consent a member accepted (migration 0004); holds no photo and no face data */
+export const faceConsents = pgTable(
+  'face_consents',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    consentVersion: text('consent_version').notNull(),
+    acceptedAt: ts('accepted_at').notNull(),
+    guardianConsent: boolean('guardian_consent').notNull().default(false),
+    test: boolean('test').notNull(),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('face_consents_user_idx').on(t.userId, t.acceptedAt)],
+);
+
+export const allTables = { coreMeta, users, faceConsents, friendships, blocks, media, works, workVersions, plazas, headAssets, events };

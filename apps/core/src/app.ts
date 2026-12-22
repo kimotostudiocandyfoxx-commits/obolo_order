@@ -12,6 +12,8 @@ import { headOf } from './heads/service';
 import { loggerOptions, REQUEST_ID_RE, userPrefix } from './obs/log';
 import { assertMayEnter, assertReleased, buildPlaza, listPlazas, loadOwner, parseIfMatch, patchOwnPlaza, setFriendsOnly } from './plazas/service';
 import { registerChatRoutes } from './chat/routes';
+import { registerProfileRoutes } from './profile/routes';
+import { assertPlanetsAllowed } from './profile/service';
 import { getPlazaRow, getWorkRow, listFlying, listInside, toDtos, type WorksDeps } from './works/service';
 import { planetOfKind, isReleasedPlanet, type WorkKind } from '@obolo/core-types';
 import { UnconfiguredBackend, type MediaBackend } from './media/backend';
@@ -87,7 +89,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   });
 
   app.setErrorHandler((err, req, reply) => {
-    if (err instanceof CoreError) return reply.status(err.status).send({ code: err.code, message: err.message });
+    if (err instanceof CoreError) return reply.status(err.status).send({ code: err.code, message: err.message, ...(err.details ? { details: err.details } : {}) });
     if (err instanceof ZodError) return reply.status(400).send({ code: 'BAD_REQUEST', message: err.issues[0]?.message ?? 'Bad request' });
     const e = err as { statusCode?: number; code?: string };
     if (typeof e.statusCode === 'number' && e.statusCode >= 400 && e.statusCode < 500) return reply.status(e.statusCode).send({ code: 'BAD_REQUEST', message: 'Bad request' });
@@ -131,14 +133,17 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     return meDto(await setFriendsOnly({ ...wd, db }, me, friendsOnly));
   });
 
+  // elementary-school members are Moon only: the planet (plaza) routes answer AGE_RESTRICTED for them (rule table: core-types TIER_RULES)
+  const planetsGate = async (req: import('fastify').FastifyRequest) => assertPlanetsAllowed(requireViewer(req).row, clock());
+
   // --- plazas -----------------------------------------------------------------------------------------------------------------
   const PlazaParams = z.object({ userId: Id, planet: z.string() });
-  app.get('/v1/plazas', { preHandler: authed }, async (req) => {
+  app.get('/v1/plazas', { preHandler: [authed, planetsGate] }, async (req) => {
     const q = z.object({ planet: z.string(), near: z.literal('me').optional(), limit: Limit.optional() }).parse(req.query);
     assertReleased(q.planet);
     return { planet: q.planet, items: await listPlazas({ ...wd, db }, requireViewer(req).id, q.planet, q.limit ?? 50) };
   });
-  app.get('/v1/plazas/:userId/:planet', { preHandler: authed }, async (req, reply) => {
+  app.get('/v1/plazas/:userId/:planet', { preHandler: [authed, planetsGate] }, async (req, reply) => {
     const p = PlazaParams.parse(req.params);
     assertReleased(p.planet);
     const v = requireViewer(req);
@@ -148,7 +153,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     reply.header('etag', `"${dto.version}"`);
     return dto;
   });
-  app.get('/v1/plazas/:userId/:planet/works', { preHandler: authed }, async (req) => {
+  app.get('/v1/plazas/:userId/:planet/works', { preHandler: [authed, planetsGate] }, async (req) => {
     const p = PlazaParams.parse(req.params);
     assertReleased(p.planet);
     const q = z.object({ ring: z.string().max(64).optional(), cursor: Cursor.optional(), limit: Limit.optional() }).parse(req.query);
@@ -164,7 +169,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     }
     return listInside(wd, { ownerId: owner.id, planet: p.planet, self: relation === 'self', ringWorkIds, cursor: Number(q.cursor ?? 0), limit: q.limit ?? 24 });
   });
-  app.get('/v1/plazas/:userId/:planet/flying', { preHandler: authed }, async (req) => {
+  app.get('/v1/plazas/:userId/:planet/flying', { preHandler: [authed, planetsGate] }, async (req) => {
     const p = PlazaParams.parse(req.params);
     assertReleased(p.planet);
     const v = requireViewer(req);
@@ -172,7 +177,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     assertMayEnter({ ...wd, db }, owner, relation);
     return { items: await listFlying(wd, { ownerId: owner.id, planet: p.planet, self: relation === 'self' }) };
   });
-  app.patch('/v1/plazas/me/:planet', { preHandler: authed }, async (req, reply) => {
+  app.patch('/v1/plazas/me/:planet', { preHandler: [authed, planetsGate] }, async (req, reply) => {
     const planet = z.object({ planet: PlanetIdSchema }).parse(req.params).planet;
     assertReleased(planet);
     const ifMatch = parseIfMatch(req.headers['if-match']);
@@ -216,6 +221,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   // --- chat (MC): threads, messages, read state, the Moon's friend ring, reports and blocks (src/chat) ------------------------------
   registerChatRoutes(app, { db, clock, mediaBase: cfg.MEDIA_PUBLIC_BASE, authed });
+
+  // --- profile: name, birth year-month, colour, robe style, avatar choice (src/profile; flag-guarded, contract in PROFILE-CONTRACT.md) -----
+  registerProfileRoutes(app, { db, cfg, clock, authed });
 
   return app;
 }

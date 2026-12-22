@@ -1,0 +1,152 @@
+import { randomUUID } from 'node:crypto';
+import { desc, eq } from 'drizzle-orm';
+import {
+  ProfilePutBody,
+  TIER_RULES,
+  ageTierOf,
+  birthProblem,
+  checkDisplayName,
+  permissionsOf,
+  type AgeTier,
+  type AvatarDto,
+  type ProfileDto,
+  type ProfileFlags,
+  type PublicProfileDto,
+} from '@obolo/core-types';
+import type { UserRow } from '../auth/users';
+import type { CoreConfig } from '../config';
+import type { Db } from '../db/db';
+import { faceConsents, users } from '../db/schema';
+import { CoreError } from '../errors';
+
+export interface ProfileDeps {
+  db: Db;
+  cfg: Pick<CoreConfig, 'PROFILE_WRITE_ENABLED' | 'FACE_PHOTO_ENABLED' | 'LEGAL_GATE_L1_L12_PASSED' | 'CORE_ENV'>;
+  clock: () => Date;
+}
+
+/** face features need BOTH the feature flag and the legal gate (lawyer list L1-L12); either one false = nothing face works */
+export const profileFlags = (cfg: ProfileDeps['cfg']): ProfileFlags => ({ facePhoto: cfg.FACE_PHOTO_ENABLED && cfg.LEGAL_GATE_L1_L12_PASSED });
+
+export const tierOfUser = (u: Pick<UserRow, 'birthYear' | 'birthMonth'>, now: Date): AgeTier | null => ageTierOf(u.birthYear, u.birthMonth, now);
+
+function avatarOf(u: UserRow): AvatarDto | null {
+  if (u.avatarKind === 'face') return { kind: 'face', id: null };
+  if ((u.avatarKind === 'mask' || u.avatarKind === 'animal') && u.avatarId) return { kind: u.avatarKind, id: u.avatarId };
+  return null;
+}
+
+export async function profileDto(d: ProfileDeps, u: UserRow): Promise<ProfileDto> {
+  const now = d.clock();
+  const [c] = await d.db.select().from(faceConsents).where(eq(faceConsents.userId, u.id)).orderBy(desc(faceConsents.acceptedAt)).limit(1);
+  const tier = tierOfUser(u, now);
+  const guardian = u.guardianConsentAt != null;
+  return {
+    complete: u.profileCompletedAt != null,
+    writable: d.cfg.PROFILE_WRITE_ENABLED,
+    displayName: u.displayName,
+    memberColor: (u.memberColor as ProfileDto['memberColor']) ?? null,
+    robeStyle: (u.robeStyle as ProfileDto['robeStyle']) ?? null,
+    avatar: avatarOf(u),
+    birthSet: u.birthYear != null && u.birthMonth != null,
+    ageTier: tier,
+    guardianConsent: guardian,
+    faceConsent: c ? { version: c.consentVersion, acceptedAt: c.acceptedAt.toISOString(), guardianConsent: c.guardianConsent } : null,
+    permissions: permissionsOf(tier, profileFlags(d.cfg), guardian),
+  };
+}
+
+/** what a friend may see: name, colour, robe style, avatar. Nothing else, ever. */
+export const publicProfileOf = (u: UserRow): PublicProfileDto => ({
+  id: u.id,
+  displayName: u.displayName,
+  memberColor: (u.memberColor as PublicProfileDto['memberColor']) ?? null,
+  robeStyle: (u.robeStyle as PublicProfileDto['robeStyle']) ?? null,
+  avatar: avatarOf(u),
+});
+
+const bad = (field: string, reason: string) => new CoreError('BAD_REQUEST', `Invalid ${field}`, undefined, { field, reason });
+
+function parseBody(raw: unknown) {
+  const r = ProfilePutBody.safeParse(raw);
+  if (r.success) return r.data;
+  const i = r.error.issues[0];
+  const field = String(i?.path[0] ?? 'body');
+  throw bad(field, i?.code === 'unrecognized_keys' ? 'unknown_field' : 'invalid');
+}
+
+/**
+ * Creates or changes the caller's profile. Idempotent: the same body twice gives the same state (no second consent row, no second write).
+ * The row is locked for the whole decision, so two parallel requests cannot both pass the birth lock.
+ */
+export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown): Promise<ProfileDto> {
+  if (!d.cfg.PROFILE_WRITE_ENABLED) throw new CoreError('FEATURE_DISABLED', 'Profile editing is not open yet');
+  const body = parseBody(raw);
+  const nm = checkDisplayName(body.displayName);
+  if (!nm.ok) throw bad('displayName', nm.problem);
+  const now = d.clock();
+  const flags = profileFlags(d.cfg);
+
+  const row = await d.db.transaction(async (tx) => {
+    const [cur] = await tx.select().from(users).where(eq(users.id, viewerId)).for('update').limit(1);
+    if (!cur) throw new CoreError('UNAUTHENTICATED', 'Login required');
+
+    // birth: set once, then locked (it decides the tier, so the member cannot edit it)
+    let year = cur.birthYear;
+    let month = cur.birthMonth;
+    if (body.birth) {
+      const sameYear = cur.birthYear != null && cur.birthYear === body.birth.year;
+      if (cur.birthMonth != null) {
+        if (!(sameYear && cur.birthMonth === body.birth.month)) throw new CoreError('STATE_CONFLICT', 'Birth cannot be changed', undefined, { field: 'birth', reason: 'birth_locked' });
+      } else {
+        if (cur.birthYear != null && !sameYear) throw new CoreError('STATE_CONFLICT', 'Birth cannot be changed', undefined, { field: 'birth', reason: 'birth_locked' });
+        const p = birthProblem(body.birth, now);
+        if (p) throw bad('birth', p);
+        year = body.birth.year;
+        month = body.birth.month;
+      }
+    }
+    if (year == null || month == null) throw bad('birth', 'birth_required');
+    const tier = ageTierOf(year, month, now)!;
+
+    // avatar and consent
+    const a = body.avatar;
+    if (a.kind === 'face') {
+      if (!TIER_RULES[tier].avatarKinds.includes('face')) throw new CoreError('AGE_RESTRICTED', 'This age group chooses a mask or an animal', undefined, { field: 'avatar', reason: 'tier_not_allowed' });
+      if (!flags.facePhoto) throw new CoreError('FEATURE_DISABLED', 'Face avatars are not open yet', undefined, { field: 'avatar', reason: 'face_disabled' });
+      if (!body.faceConsent) throw bad('faceConsent', 'consent_required');
+    } else if (body.faceConsent) {
+      throw bad('faceConsent', 'consent_not_allowed');
+    }
+
+    const next = {
+      displayName: nm.name,
+      birthYear: year,
+      birthMonth: month,
+      memberColor: body.memberColor,
+      robeStyle: body.robeStyle,
+      avatarKind: a.kind,
+      avatarId: a.kind === 'face' ? null : a.id,
+    };
+    const unchanged = (Object.keys(next) as (keyof typeof next)[]).every((k) => cur[k] === next[k]) && cur.profileCompletedAt != null;
+    let out = cur;
+    if (!unchanged) {
+      [out] = await tx.update(users).set({ ...next, profileCompletedAt: cur.profileCompletedAt ?? now, updatedAt: now }).where(eq(users.id, viewerId)).returning();
+    }
+    if (a.kind === 'face' && body.faceConsent) {
+      const [last] = await tx.select().from(faceConsents).where(eq(faceConsents.userId, viewerId)).orderBy(desc(faceConsents.acceptedAt)).limit(1);
+      const guardian = cur.guardianConsentAt != null;
+      if (!last || last.consentVersion !== body.faceConsent.version || last.guardianConsent !== guardian) {
+        await tx.insert(faceConsents).values({ id: randomUUID(), userId: viewerId, consentVersion: body.faceConsent.version, acceptedAt: now, guardianConsent: guardian, test: cur.test });
+      }
+    }
+    return out;
+  });
+  return profileDto(d, row);
+}
+
+/** the Moon-only rule: an elementary-school member (by the stored birth year-month) may not use the planets; no birth known = not restricted here */
+export function assertPlanetsAllowed(u: Pick<UserRow, 'birthYear' | 'birthMonth'>, now: Date): void {
+  const t = tierOfUser(u, now);
+  if (t && !TIER_RULES[t].planets) throw new CoreError('AGE_RESTRICTED', 'The planets open from junior high school age');
+}

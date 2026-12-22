@@ -7,6 +7,7 @@ import { MoneyEnv } from './money/env';
  *  - 'real' = the real environment (no test rows, no dev auth, no seed)
  * Nothing here ever defaults to 'real': a missing CORE_ENV is an error, so a test process cannot be mistaken for a real one.
  */
+const boolFlag = z.enum(['true', 'false']).default('false').transform((v) => v === 'true');
 const Env = z.object({
   ...MoneyEnv.shape, // mana, making cost, storage fee (M2)
   CORE_ENV: z.enum(['test', 'real']),
@@ -26,6 +27,14 @@ const Env = z.object({
   CORS_ORIGINS: z.string().default(''),
   /** a request slower than this (ms) is logged at warn with `slow: true` (the slow-request alert reads it) */
   SLOW_REQUEST_MS: z.coerce.number().int().min(50).max(60_000).default(1500),
+  /**
+   * Profile flags, all OFF by default and strings so a typo is an error. PROFILE_WRITE_ENABLED lets PUT /v1/me/profile write.
+   * FACE_PHOTO_ENABLED and LEGAL_GATE_L1_L12_PASSED (the lawyer list L1-L12, SIGN-OFF.md) must BOTH be true before any face feature
+   * (avatar kind 'face', the photo route) can work; the owner flips the legal one only after the review.
+   */
+  PROFILE_WRITE_ENABLED: boolFlag,
+  FACE_PHOTO_ENABLED: boolFlag,
+  LEGAL_GATE_L1_L12_PASSED: boolFlag,
   GIT_SHA: z.string().default('dev'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });

@@ -129,3 +129,10 @@ Nothing else is ever returned about another person here: no birth, no tier, no c
 ## Migration note for the screen
 
 Existing members have a name (copied from the old login) and no profile: `complete:false`, `birthSet` true only if a birth month is stored (never, today), colour / robe / avatar `null`. The profile step must run for them too; the member colour stays unset (untinted) until they choose. Once `complete` is true the old login's name no longer overwrites the core name.
+
+## Other server effects (added with the build; not part of the screen's request shapes)
+
+* Elementary-school members (by the stored birth year-month) are Moon only: `GET /v1/plazas`, `GET /v1/plazas/:userId/:planet[/works|/flying]` and `PATCH /v1/plazas/me/:planet` answer `403 AGE_RESTRICTED` for them. A member with no birth stored is not restricted by this check (but `permissions.planets` is false until the profile is complete).
+* The existing under-15 rule stays: under 15 is friends-only whatever the switch says (`effectiveFriendsOnly`), so strangers get `403 FRIENDS_ONLY` on `GET /v1/users/:id/profile` too.
+* New error codes: `FEATURE_DISABLED` (403), `NOT_IMPLEMENTED` (501); error bodies may carry `details`.
+* Not yet in the friend ring / chat member DTOs: `robeStyle` and `avatar` (they carry `memberColor` today). Until they are added there, fetch `GET /v1/users/:id/profile`.
