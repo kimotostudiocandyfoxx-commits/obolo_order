@@ -1,10 +1,12 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { earArt } from '@/lib/profile/ears';
 import type { StageProps } from '@/lib/profile/stage';
 import { Figure } from './ui';
-import { HoloMirror, MirrorCarousel } from './AnimalMirror';
+import { Glass, HoloMirror, MirrorCarousel } from './AnimalMirror';
+import { ShellStage } from './ShellStage';
+import { useCamera } from './useCamera';
 import { TOKENS, type Look } from './theme';
 
 /**
@@ -16,16 +18,61 @@ export const MIRROR_ART: string | null = '/lab/profile/mirror-cloud1.webp';
 /** where the glass is inside the art (fractions of the 1024 px image, measured): centre and diameter */
 const GLASS = { cx: 0.4995, cy: 0.4897, d: 0.534 };
 
-const Shell = ({ open, pulse }: { open: boolean; pulse?: boolean }) => (
-  <svg width="220" height="150" viewBox="-110 -70 220 150" aria-hidden data-shell={open ? 'open' : 'closed'}>
-    {open ? (
-      <g><path d="M-90 10C-90 -50 90 -50 90 10C90 50 40 62 0 62C-40 62 -90 50 -90 10Z" fill="#f4b6c0" stroke="#1d1633" strokeWidth="5" strokeLinejoin="round" /><path d="M-88 14C-80 60 -30 78 0 78C30 78 80 60 88 14C70 34 -70 34 -88 14Z" fill="#f7d9c4" stroke="#1d1633" strokeWidth="5" strokeLinejoin="round" /></g>
-    ) : (
-      <g><path d="M-92 20C-92 -60 92 -60 92 20C92 62 40 78 0 78C-40 78 -92 62 -92 20Z" fill="#f7d9c4" stroke="#1d1633" strokeWidth="5" strokeLinejoin="round" /><path d="M-70 20L-52 -34M-40 22L-28 -46M0 22L0 -50M40 22L28 -46M70 20L52 -34" stroke="#1d1633" strokeOpacity=".35" strokeWidth="3.5" strokeLinecap="round" /><path d="M-88 22Q0 38 88 22" fill="none" stroke="#1d1633" strokeWidth="4" /></g>
-    )}
-    {pulse && <g fill="none" stroke="#fff6de" strokeLinecap="round" strokeWidth="3" strokeDasharray="8 10"><path d="M-100 20A110 80 0 0 1 100 20" strokeOpacity=".5"><animate attributeName="stroke-opacity" values=".15;.6;.15" dur="2.4s" repeatCount="indefinite" /></path></g>}
-  </svg>
-);
+/** the photo step's mirror: the LIVE front camera shows in the glass (mirrored) until the shutter; a tap shoots (pasha: one white frame + a squash), a denied / missing camera falls back to the file input */
+const PHOTO_CSS = `
+@keyframes pfflash{0%{opacity:0}18%{opacity:.92}100%{opacity:0}}
+@keyframes pfsquash{0%{transform:scale(1,1)}25%{transform:scale(1.09,.88)}60%{transform:scale(.96,1.05)}100%{transform:scale(1,1)}}
+@keyframes pfpicin{from{opacity:0}to{opacity:1}}
+.pf-flash{position:fixed;inset:0;z-index:60;background:#fffdf5;pointer-events:none;opacity:0;animation:pfflash .3s ease-out both}
+.pf-squash{animation:pfsquash .5s ease-out both!important}
+.pf-picin{animation:pfpicin .5s ease-out both}
+@media (prefers-reduced-motion:reduce){.pf-flash{display:none}.pf-squash{animation:none!important}}
+`;
+function PhotoMirror({ p, S }: { p: StageProps; S: number }) {
+  const url = p.photo.url;
+  const cam = useCamera(!url && !!p.onCapture);
+  const [pasha, setPasha] = useState(0);
+  const prevUrl = useRef(url);
+  useEffect(() => { if (!prevUrl.current && url) { setPasha((n) => n + 1); const h = window.setTimeout(() => setPasha(0), 700); prevUrl.current = url; return () => window.clearTimeout(h); } prevUrl.current = url; }, [url]);
+  const busy = useRef(false);
+  const tap = async () => {
+    if (url) { (p.onRetake ?? p.onShutter)(); return; }
+    if (cam.status === 'live' && p.onCapture) {
+      if (busy.current) return; busy.current = true;
+      try { const f = await cam.shoot(); if (f) { cam.stop(); p.onCapture(f); } else p.onShutter(); } finally { busy.current = false; }
+      return;
+    }
+    p.onShutter();
+  };
+  const tapRef = useRef(tap); tapRef.current = tap;
+  const tick = useRef(p.shutterTick ?? 0);
+  useEffect(() => { if ((p.shutterTick ?? 0) !== tick.current) { tick.current = p.shutterTick ?? 0; void tapRef.current(); } }, [p.shutterTick]);
+  return (
+    <div className="pf-fig" data-stage="photo" data-cam={cam.status} data-pasha={pasha ? '1' : '0'}>
+      <style>{PHOTO_CSS}</style>
+      {pasha > 0 && <div key={pasha} className="pf-flash" aria-hidden data-flash />}
+      <button type="button" onClick={() => void tap()} aria-label="かがみ" data-mirror-slot style={{ position: 'relative', width: S, height: S, padding: 0, border: 0, background: 'none', cursor: 'pointer', animation: 'pfbob 4.2s ease-in-out infinite' }}>
+        <span key={pasha} className={pasha ? 'pf-squash' : undefined} style={{ position: 'absolute', inset: 0, display: 'block' }}>
+          {MIRROR_ART ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={MIRROR_ART} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
+          ) : (
+            <svg width={S} height={S} viewBox="0 0 100 100" aria-hidden style={{ position: 'absolute', inset: 0 }}>
+              <circle cx="50" cy="50" r="46" fill="#d9b45a" stroke="#1d1633" strokeWidth="2.6" />
+              <circle cx="50" cy="50" r="38" fill="#c9d6ee" stroke="#1d1633" strokeWidth="2" />
+            </svg>
+          )}
+          <Glass glass={GLASS} photoUrl={url}>
+            {!url && cam.status !== 'off' && (
+              // eslint-disable-next-line jsx-a11y/media-has-caption
+              <video ref={cam.attach} playsInline muted autoPlay data-cam-video style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)', opacity: cam.status === 'live' ? 1 : 0, transition: 'opacity .3s' }} />
+            )}
+          </Glass>
+        </span>
+      </button>
+    </div>
+  );
+}
 
 export function Stage2D(p: StageProps & { look?: Look; wide?: boolean }) {
   const t = TOKENS[p.look ?? 'night'];
@@ -34,37 +81,8 @@ export function Stage2D(p: StageProps & { look?: Look; wide?: boolean }) {
   const spec = p.colour ? { color: p.colour, style: p.robe } : null;
   const acc = { glasses: p.glasses, ears: p.animal, lens: '#262a5c' } as const;
 
-  // ---- photo: the mirror slot (tap = shutter) / the shell while generating / the retry
-  if (p.step === 'photo') {
-    if (p.photo.state === 'generating') return <div className="pf-fig" data-stage="generating"><Shell open={false} pulse /></div>;
-    if (p.photo.state === 'failed') return <button type="button" className="pf-fig" data-stage="failed" onClick={p.onRetry} aria-label="もういちど" style={{ border: 0, background: 'none', cursor: 'pointer' }}><Shell open={false} /></button>;
-    const S = wide ? 440 : 330;
-    return (
-      <div className="pf-fig" data-stage="photo">
-        <button type="button" onClick={p.onShutter} aria-label="かがみ" data-mirror-slot style={{ position: 'relative', width: S, height: S, padding: 0, border: 0, background: 'none', cursor: 'pointer', animation: 'pfbob 4.2s ease-in-out infinite' }}>
-          {MIRROR_ART ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={MIRROR_ART} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
-          ) : (
-            <svg width={S} height={S} viewBox="0 0 100 100" aria-hidden style={{ position: 'absolute', inset: 0 }}>
-              <circle cx="50" cy="50" r="46" fill="#d9b45a" stroke="#1d1633" strokeWidth="2.6" />
-              <circle cx="50" cy="50" r="38" fill="#c9d6ee" stroke="#1d1633" strokeWidth="2" />
-              <path d="M18 30Q26 14 44 10" fill="none" stroke="#fff6de" strokeWidth="2.4" strokeLinecap="round" opacity=".7" />
-            </svg>
-          )}
-          <span data-glass style={{ position: 'absolute', left: `${(GLASS.cx - GLASS.d / 2) * 100}%`, top: `${(GLASS.cy - GLASS.d / 2) * 100}%`, width: `${GLASS.d * 100}%`, height: `${GLASS.d * 100}%`, borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            WebkitMaskImage: 'radial-gradient(circle, #000 80%, transparent 100%)', maskImage: 'radial-gradient(circle, #000 80%, transparent 100%)' }}>
-            {p.photo.url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.photo.url} alt="" data-photo-preview draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }} />
-            ) : (
-              <svg width="42%" viewBox="0 0 64 64" aria-hidden><circle cx="32" cy="24" r="11" fill="none" stroke="#8c84b4" strokeWidth="3.4" /><path d="M10 56c2-12 11-18 22-18s20 6 22 18" fill="none" stroke="#8c84b4" strokeWidth="3.4" strokeLinecap="round" /></svg>
-            )}
-          </span>
-        </button>
-      </div>
-    );
-  }
+  // ---- photo: the mirror slot (live camera / tap = shutter)
+  if (p.step === 'photo') return <PhotoMirror p={p} S={wide ? 440 : 330} />;
 
   // ---- animal: only the chosen animal, big (the figure does not exist yet)
   if (p.step === 'animal' && (p.animalStage ?? 'mirrors') === 'mirrors') {
@@ -94,9 +112,16 @@ export function Stage2D(p: StageProps & { look?: Look; wide?: boolean }) {
   }
 
   // ---- colour: one figure big in front, the others behind; swipe = they rotate
-  if (p.step === 'colour') return <ColourDepth p={p} figH={figH} wide={wide} acc={acc} t={t} />;
+  const waiting = p.photo.state === 'generating' || p.photo.state === 'failed' || p.photo.state === 'ready';
+  const shelled = (inner: ReactNode) => (
+    <div className="pf-fig" data-stage={p.step} data-photo-state={p.photo.state} style={{ position: 'relative' }}>
+      <ShellStage state={p.photo.state as 'generating' | 'ready' | 'failed'} startedAt={p.photo.startedAt} ears={p.animal} photoUrl={p.photo.url} colour={p.colour} wide={wide} onRetry={p.onRetry}>{inner}</ShellStage>
+    </div>
+  );
+  if (p.step === 'colour') return waiting ? shelled(<ColourDepth p={p} figH={figH} wide={wide} acc={acc} t={t} />) : <ColourDepth p={p} figH={figH} wide={wide} acc={acc} t={t} />;
 
-  // ---- confirm / done: the finished figure
+  // ---- confirm / done: the finished figure (confirm waits for the generation: shell / retry first)
+  if (p.step === 'confirm' && waiting) return shelled(<div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: '3%' }}><Figure t={t} spec={spec} h={figH} acc={acc} shadow={false} /></div>);
   return <div className="pf-fig" data-stage={p.step}><Figure t={t} spec={spec} h={p.step === 'done' ? (wide ? 'min(48vh, 480px)' : 'min(48vh, 440px)') : 'min(44vh, 400px)'} acc={acc} /></div>;
 }
 

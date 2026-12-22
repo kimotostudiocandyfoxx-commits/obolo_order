@@ -4,6 +4,7 @@ import { Suspense, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ProfileFlow } from '@/components/profile/ProfileFlow';
 import { createMockAdapter } from '@/lib/profile/adapter';
+import { genModeOf, mockGenerator } from '@/lib/profile/gen';
 import { isAnimalId } from '@/lib/profile/animals';
 import { isEarId } from '@/lib/profile/ears';
 import { type Draft, type Step } from '@/lib/profile/flow';
@@ -16,6 +17,7 @@ import { isRobeStyle } from '@/lib/memberColor/robeRecolour';
  * /lab/profile: the profile creation flow (name, birth, face, member colour, robe style) on the mock adapter (localStorage), NOT linked from the app.
  *   ?look=night|paper   visual direction (default night)
  *   ?step=name|birth|face|colour|robe|confirm   start at a step with a prepared draft (the lab stills): ?name=  ?birth=2008-05  ?animal=fox  ?photo=1  ?mc=<colour>  ?robe=whitish|full
+ *   ?gen=fast|slow|fail   the MOCK generation wait (fast ~3 s, slow ~45 s, fail = the first try fails, the retry works)
  *   ?now=2026-12-22     fix the clock     ?notes=1  show the lab-only notes
  * A face photo is kept in memory only; nothing is uploaded or stored (lib/profile/flags.ts FACE_PHOTO_ENABLED = false).
  */
@@ -25,6 +27,8 @@ function Lab() {
   const now = useMemo(() => { const n = q.get('now'); const d = n ? new Date(`${n}T12:00:00+09:00`) : new Date(); return Number.isNaN(d.getTime()) ? new Date() : d; }, [q]);
   const adapter = useMemo(() => createMockAdapter({ now: () => now, delayMs: 250, facePhoto: true }), [now]);
   const [run, setRun] = useState(0);
+  const gm = q.get('gen');
+  const generator = useMemo(() => mockGenerator(genModeOf(gm)), [gm, run]);
   const initial = useMemo<Partial<Draft>>(() => {
     const s = q.get('step') as Step | null;
     const o: Partial<Draft> = {};
@@ -46,7 +50,7 @@ function Lab() {
   }, [q]);
   return (
     <>
-      <ProfileFlow key={run} adapter={adapter} look={look} now={now} initial={initial} labNotes={q.get('notes') !== '0'} showPhoto={q.get('photoui') !== '0'} animalStage={q.get('animalstage') === 'holo' ? 'holo' : q.get('animalstage') === 'big' ? 'big' : 'mirrors'} />
+      <ProfileFlow key={run} generator={generator} adapter={adapter} look={look} now={now} initial={initial} labNotes={q.get('notes') !== '0'} showPhoto={q.get('photoui') !== '0'} animalStage={q.get('animalstage') === 'holo' ? 'holo' : q.get('animalstage') === 'big' ? 'big' : 'mirrors'} />
       {q.get('chrome') !== '0' && (
         <button type="button" onClick={() => { try { localStorage.removeItem('obolo.profile.mock.v4'); } catch { /* */ } setRun((n) => n + 1); }} style={{ position: 'fixed', right: 8, bottom: 8, zIndex: 9, minWidth: 44, minHeight: 44, fontSize: 11, opacity: 0.5, background: 'none', border: '1px solid #8883', color: 'inherit', borderRadius: 8 }}>lab: reset</button>
       )}
