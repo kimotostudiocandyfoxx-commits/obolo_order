@@ -1,0 +1,188 @@
+{
+ "moon": {
+  "src": "clean/moon.png",
+  "ours": "#DDE3EC",
+  "real": "grey, darker maria, cream highlands",
+  "P1": {
+   "jp": "うちの色が主役: 青みの淡いグレーに、ごくうすいクリームの高地",
+   "dark": "#C3CBD8",
+   "mid": "#DDE3EC",
+   "light": "#F4F6FA"
+  },
+  "P2": {
+   "jp": "半々: やわらかい灰色の海(マリア)と、クリームの高地を帯に",
+   "dark": "#AEB3BE",
+   "mid": "#D5D6DC",
+   "light": "#F1EBDC"
+  },
+  "P3": {
+   "jp": "本物寄り: 灰色の海をはっきり、高地はクリーム。やさしさは残す",
+   "dark": "#9A9AA2",
+   "mid": "#C4C2C0",
+   "light": "#EDE5D2"
+  }
+ },
+ "mercury": {
+  "src": "clean/MERCURY.png",
+  "ours": "#58BDB5",
+  "real": "grey-brown, cratered, warm tan",
+  "P1": {
+   "jp": "うちの色が主役: 深いティールの海に、タンの砂浜を差し色",
+   "dark": "#52B4AC",
+   "mid": "#7ACDC4",
+   "light": "#F0DDB8"
+  },
+  "P2": {
+   "jp": "半々: 灰茶の陸とティールの海を帯で交互に",
+   "dark": "#A39A8C",
+   "mid": "#6DBFB8",
+   "light": "#EBDDBE"
+  },
+  "P3": {
+   "jp": "本物寄り: 灰茶とタン主体、ティールは小さな差し色だけ",
+   "dark": "#A8998A",
+   "mid": "#C9B7A0",
+   "light": "#EEE2CC",
+   "accent": "#7ACDC4",
+   "ay": 0.74
+  }
+ },
+ "venus": {
+  "src": "clean/venus.png",
+  "ours": "#F2A468",
+  "real": "pale yellow-cream clouds, orange swirls",
+  "P1": {
+   "jp": "うちの色が主役: あんずオレンジに、クリームの雲のうねり",
+   "dark": "#F2A468",
+   "mid": "#F7BE8C",
+   "light": "#FFE6C8"
+  },
+  "P2": {
+   "jp": "半々: オレンジの渦と、黄みのクリームの雲を帯で",
+   "dark": "#EDA05E",
+   "mid": "#F6D08A",
+   "light": "#FFF1D2"
+  },
+  "P3": {
+   "jp": "本物寄り: 淡いレモンクリームの雲が主役、オレンジは渦の影に",
+   "dark": "#E8B678",
+   "mid": "#F4DDA8",
+   "light": "#FFF4DC"
+  }
+ },
+ "mars": {
+  "src": "clean/mars.png",
+  "ours": "#EE95A8",
+  "real": "rust red-orange, darker maria, pale polar caps",
+  "P1": {
+   "jp": "うちの色が主役: さくらピンクに、ほんのり赤茶の海",
+   "dark": "#E8849A",
+   "mid": "#EE95A8",
+   "light": "#F9C8D0"
+  },
+  "P2": {
+   "jp": "半々: ローズ寄りの赤茶と、うすい極冠のクリーム",
+   "dark": "#D77B6B",
+   "mid": "#E58F8A",
+   "light": "#F6CFC6"
+  },
+  "P3": {
+   "jp": "本物寄り: さびた赤橙が主役、極冠は白っぽく",
+   "dark": "#C86A52",
+   "mid": "#E0896A",
+   "light": "#F4C9B0"
+  }
+ },
+ "saturn": {
+  "src": "clean/SATURN.png",
+  "ours": "#F8E28E",
+  "real": "butter-gold, cream bands, ring tan/cream",
+  "P1": {
+   "jp": "うちの色が主役: レモン寄りのバターイエロー(木星G-J2から離す)",
+   "dark": "#F2CC4A",
+   "mid": "#F8DE6E",
+   "light": "#FFF0A8"
+  },
+  "P2": {
+   "jp": "半々: バターと金色の帯、リングはタン",
+   "dark": "#EBBF45",
+   "mid": "#F5D468",
+   "light": "#FBEBB5"
+  },
+  "P3": {
+   "jp": "本物寄り: 金茶のゴールドが主役、淡いクリーム帯",
+   "dark": "#D9B05A",
+   "mid": "#EBCB84",
+   "light": "#F6E6BE"
+  }
+ },
+ "uranus": {
+  "src": "clean/URANUS.png",
+  "ours": "#B0DDF5",
+  "real": "pale cyan-aqua ice, faint bands",
+  "P1": {
+   "jp": "うちの色が主役: アイスブルーのまま、帯だけほのかに",
+   "dark": "#9FD3F0",
+   "mid": "#B0DDF5",
+   "light": "#E4F5FD"
+  },
+  "P2": {
+   "jp": "半々: 青みのアクアに寄せたアイスブルー",
+   "dark": "#98DCE8",
+   "mid": "#B4E6EE",
+   "light": "#E6F8FA"
+  },
+  "P3": {
+   "jp": "本物寄り: 淡いシアン〜アクアミントの氷",
+   "dark": "#8FD9DC",
+   "mid": "#B8EDEA",
+   "light": "#E9FAF6"
+  }
+ },
+ "neptune": {
+  "src": "clean/NEPTUNE.png",
+  "ours": "#6F7CCE",
+  "real": "deep azure-cobalt, white cloud streaks, dark spot",
+  "P1": {
+   "jp": "うちの色が主役: やさしいインディゴ(今回の試作より淡く)",
+   "dark": "#6A78CC",
+   "mid": "#8793DB",
+   "light": "#C6CCF0"
+  },
+  "P2": {
+   "jp": "半々: インディゴとアジュールを帯で、白い雲の筋",
+   "dark": "#5C82D6",
+   "mid": "#7F9EE3",
+   "light": "#D4E0F8"
+  },
+  "P3": {
+   "jp": "本物寄り: コバルト〜アジュール、雲は白く",
+   "dark": "#4F86DC",
+   "mid": "#77A6EA",
+   "light": "#E0ECFB"
+  }
+ },
+ "pluto": {
+  "src": "clean/pluto.png",
+  "ours": "#CDB1EA",
+  "real": "cream-tan, pale heart region, brown-red patches",
+  "P1": {
+   "jp": "うちの色が主役: ライラックのまま、ハート部分だけクリーム",
+   "dark": "#C2A4E4",
+   "mid": "#CDB1EA",
+   "light": "#EBDFF7"
+  },
+  "P2": {
+   "jp": "半々: ライラックとモーヴ茶、クリームのハート",
+   "dark": "#C9A9C4",
+   "mid": "#DCC6D8",
+   "light": "#F6EADF"
+  },
+  "P3": {
+   "jp": "本物寄り: クリームタンが主役、赤茶の影、ライラックは縁に",
+   "dark": "#C99F86",
+   "mid": "#E4CDB4",
+   "light": "#F7EDE0"
+  }
+ }
+}

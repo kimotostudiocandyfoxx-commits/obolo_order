@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: 'jobs file in the repo (jobs-trial.json or jobs-jupiter.json under design/concepts/moon/planet-discs)'
+        description: 'jobs file in the repo (jobs-trial.json, jobs-jupiter.json or jobs-patterns.json under design/concepts/moon/planet-discs)'
         required: true
         default: 'jobs-trial.json'
       max_yen:
@@ -47,7 +47,7 @@ jobs:
           JOBS: ${{ github.event.inputs.jobs }}
           RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
         run: |
-          case "$JOBS" in jobs-trial.json|jobs-jupiter.json) ;; *) echo "bad jobs file"; exit 1;; esac
+          case "$JOBS" in jobs-trial.json|jobs-jupiter.json|jobs-patterns.json) ;; *) echo "bad jobs file"; exit 1;; esac
           export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
           if [ "$DRY" = "true" ]; then export DRY_RUN=1; else [ -n "$RUNWARE_API_KEY" ] || { echo "RUNWARE_API_KEY secret is empty"; exit 1; }; fi
           node scripts/moonassets/planet-disc-gen.mjs "design/concepts/moon/planet-discs/$JOBS" design/concepts/moon/planet-discs

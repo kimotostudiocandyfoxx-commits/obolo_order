@@ -8,6 +8,7 @@ const sharp = createRequire(`${process.env.M3D_TOOLS || process.cwd() + '/tools'
 const args = process.argv.slice(2), pos = args.filter((a) => !a.startsWith('--'));
 const opt = (k, d) => (args.find((a) => a.startsWith(`--${k}=`)) || '').split('=')[1] ?? d;
 const [IN, OUT] = pos;
+const STRIP = opt('strip', 'none');
 const MODE = opt('mode', 'auto'), MARGIN = Number(opt('margin', 0.08)), MINBLOB = Number(opt('min-blob', 6)), SIZE = Number(opt('size', 1024));
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -45,6 +46,15 @@ export async function matte(input, o = {}) {
     }
   } else {
     for (let i = 0; i < N; i++) { A[i] = px[i * 4 + 3]; for (let c = 0; c < 3; c++) F[i * 3 + c] = px[i * 4 + c]; }
+  }
+  // --strip=round: the planet is one round body; drop everything outside its circle (orbit dashes, tiny moon). The circle is fitted on the body core
+  // (a square erosion removes thin dashes and a dot-sized moon even where they touch the outline), so the body outline stays whole.
+  if (o.strip === 'round') {
+    const r = o.stripR ?? Math.round(W * 0.045), I = new Int32Array((W + 1) * (H + 1));
+    for (let y = 0; y < H; y++) { let row = 0; for (let x = 0; x < W; x++) { row += A[y * W + x] > 0.5 ? 1 : 0; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + row; } }
+    let mnx = W, mxx = -1, mny = H, mxy = -1, cnt = 0, sx = 0, sy = 0;
+    for (let y = r; y < H - r; y++) for (let x = r; x < W - r; x++) { const n = I[(y + r + 1) * (W + 1) + x + r + 1] - I[(y - r) * (W + 1) + x + r + 1] - I[(y + r + 1) * (W + 1) + x - r] + I[(y - r) * (W + 1) + x - r]; if (n === (2 * r + 1) * (2 * r + 1)) { if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y < mny) mny = y; if (y > mxy) mxy = y; cnt++; sx += x; sy += y; } }
+    if (cnt) { const cx = (mnx + mxx) / 2, cy = (mny + mxy) / 2, R = ((mxx - mnx) + (mxy - mny)) / 4 + r + 2; report.stripCircle = { cx: Math.round(cx), cy: Math.round(cy), R: Math.round(R) }; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if ((x - cx) ** 2 + (y - cy) ** 2 > R * R) A[y * W + x] = 0; }
   }
   // remove specks: keep connected blobs (alpha > .5) of at least MINBLOB pixels
   const lab = new Int32Array(N), stack = []; let nb = 0; const sizes = [0];
@@ -93,7 +103,7 @@ export async function matte(input, o = {}) {
   return { sq, report };
 }
 if (IN && OUT) {
-  const { sq, report } = await matte(IN, { mode: MODE, key: opt('key', 'auto') });
+  const { sq, report } = await matte(IN, { mode: MODE, key: opt('key', 'auto'), strip: STRIP });
   const png = await sharp(sq).resize(SIZE, SIZE, { kernel: 'lanczos3' }).png({ compressionLevel: 9 }).toBuffer();
   writeFileSync(`${OUT}.png`, png);
   for (const s of [512, 256]) writeFileSync(`${OUT}-${s}.webp`, await sharp(sq).resize(s, s, { kernel: 'lanczos3' }).webp({ quality: 92, alphaQuality: 100, effort: 5 }).toBuffer());

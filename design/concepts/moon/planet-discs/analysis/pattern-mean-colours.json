@@ -1,0 +1,57 @@
+{
+ "moon": {
+  "now": "#DFE2E6",
+  "P1": "#E4EAF2",
+  "P2": "#DADADC",
+  "P3": "#CBC9C5"
+ },
+ "jupiter": {
+  "now": "#B8CF96",
+  "J2": "#D3C688",
+  "P1": "#D3C688",
+  "P2": "#D3C688",
+  "P3": "#D3C688"
+ },
+ "mercury": {
+  "now": "#9AD0C0",
+  "P1": "#91CFC1",
+  "P2": "#A2C1B3",
+  "P3": "#C4C0AE"
+ },
+ "venus": {
+  "now": "#F9BEA6",
+  "P1": "#FCCC9D",
+  "P2": "#FCD79E",
+  "P3": "#FAE2B4"
+ },
+ "mars": {
+  "now": "#EE9A99",
+  "P1": "#F5A4B4",
+  "P2": "#EDA198",
+  "P3": "#E6987C"
+ },
+ "saturn": {
+  "now": "#F0CF7E",
+  "P1": "#F6DE75",
+  "P2": "#F4D575",
+  "P3": "#EACB88"
+ },
+ "uranus": {
+  "now": "#AAD5EF",
+  "P1": "#B7E0F3",
+  "P2": "#B8E7EF",
+  "P3": "#B8EAEA"
+ },
+ "neptune": {
+  "now": "#667ADD",
+  "P1": "#8898E2",
+  "P2": "#86A2E8",
+  "P3": "#85A9EB"
+ },
+ "pluto": {
+  "now": "#D9C1EE",
+  "P1": "#DBC4F4",
+  "P2": "#E7D3DE",
+  "P3": "#ECD6C1"
+ }
+}
