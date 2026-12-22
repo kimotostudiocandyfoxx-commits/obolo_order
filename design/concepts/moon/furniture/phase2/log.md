@@ -4,3 +4,5 @@
 - 2026-12-22T03:08 cushion: split: by content columns [0,527,998,1536]
 - 2026-12-22T03:10 star: sheet ok ¥3.07 (cost field 0.019796, quality medium); phase-2 ledger ¥5.99
 - 2026-12-22T03:10 star: split: by content columns [0,616,911,1536]
+- 2026-12-22T03:11 lamp: sheet ok ¥3.00 (cost field 0.019344, quality medium); phase-2 ledger ¥8.99
+- 2026-12-22T03:11 lamp: split: by content columns [0,587,947,1536]
