@@ -21,7 +21,7 @@ if (typeof window !== 'undefined') {
   const q = new URLSearchParams(window.location.search);
   if (q.get('sofa') !== 'placeholder') void preloadSofaAssets(sofaVariantFrom(q.get('sofa')));
   if (summonOn(q.get('summon'))) void loadShellGlb();
-  if (rocketOn(q.get('rocket'))) void loadRocketGlb(); // the plaza is built only when the rocket's model is in as well (Moon3DLab), so it goes with the others
+  if (rocketOn(q.get('rocket')) && q.get('rocketdoor') !== '1') void loadRocketGlb(); // the plaza is built only when the rocket's model is in as well (Moon3DLab), so it goes with the others
 }
 
 type Booted = { __moon3d?: unknown };

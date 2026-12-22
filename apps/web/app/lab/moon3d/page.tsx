@@ -15,7 +15,7 @@ export default async function Moon3DPage({ searchParams }: { searchParams: Promi
   const q = await searchParams;
   // only for the default look: ?sofa=a / ?sofa=placeholder / ?hero=... / ?member=... ask for other files
   if (!q.sofa && !q.hero && !q.member && !q.summon) {
-    for (const href of FIRST) if (href !== '/lab/moon/rocket.glb' || q.rocket !== '0') preload(href, { as: 'fetch', crossOrigin: 'anonymous' });
+    for (const href of FIRST) if (href !== '/lab/moon/rocket.glb' || (q.rocket !== '0' && q.rocketdoor !== '1')) preload(href, { as: 'fetch', crossOrigin: 'anonymous' });
     for (const href of THEN) preload(href, { as: 'fetch', crossOrigin: 'anonymous', fetchPriority: 'low' });
   }
   return <Moon3DPlaza />;
