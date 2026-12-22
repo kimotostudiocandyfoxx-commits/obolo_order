@@ -42,7 +42,7 @@ function flameTexture(): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export type FlightPose = { offset: V3; dir: V3 | null; squash: number; wobble: number; flame: number; t: number };
+export type FlightPose = { offset: V3; dir: V3 | null; squash: number; wobble: number; flame: number; t: number; /** 1 = full size, toward 0 as it arrives at the planet */ size?: number };
 export type RocketBuild = {
   group: THREE.Group; tris: number; update: (t: number) => void; place: (p: RocketPlace) => void; dispose: () => void;
   door: { open: () => void; close: () => void; openness: () => number; setOpen: (k: number) => void };
@@ -62,6 +62,7 @@ export function buildRocket(data: RocketData, place: RocketPlace, decorate: <M e
     const nm = decorate(toonMat(interior ? { color: new THREE.Color(1, 1, 1), vertexColors: true, side: THREE.DoubleSide } : { map: old.map ?? null, color: glass ? new THREE.Color(0.9, 0.95, 1.12) : new THREE.Color(1, 1, 1), side: THREE.FrontSide }), 'rocket' + mats.length);
     if (nm.map) nm.map.colorSpace = THREE.SRGBColorSpace;
     m.material = nm; mats.push(nm);
+    m.frustumCulled = false; // the far ground bend moves the hull on the GPU, so the CPU's box test (at its unbent place) would wrongly cull it while it flies
   });
   const rocket = src.getObjectByName('rocket') as THREE.Mesh;
   // the hull rocks about a pivot on the pad's top: the hull and what is fixed to it (glass, door, doorway) sit in a pivot group, the meshes moved back down
@@ -112,7 +113,8 @@ export function buildRocket(data: RocketData, place: RocketPlace, decorate: <M e
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dl.x, dl.y, dl.z).normalize());
       q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(p.wobble, 0, p.wobble * 0.7)));
       pivot.quaternion.copy(q);
-      pivot.scale.set(1 + 0.05 * p.squash, 1 - 0.09 * p.squash, 1 + 0.05 * p.squash);
+      const sz = Math.max(0.001, p.size ?? 1);
+      pivot.scale.set((1 + 0.05 * p.squash) * sz, (1 - 0.09 * p.squash) * sz, (1 + 0.05 * p.squash) * sz);
       flame.visible = p.flame > 0.02;
       const fl = p.flame * (0.88 + 0.16 * Math.sin(p.t * 41) + 0.07 * Math.sin(p.t * 23));
       flame.scale.set(0.8 + 0.5 * p.flame, Math.max(0.01, fl * 1.15), 0.8 + 0.5 * p.flame); flame.rotation.y = p.t * 3;

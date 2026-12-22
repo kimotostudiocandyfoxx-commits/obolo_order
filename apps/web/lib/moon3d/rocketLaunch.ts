@@ -27,13 +27,15 @@ export type LaunchSample = {
   grow: number;
   /** the scene fade 0..1 (1 = faded out) */
   fade: number;
+  /** the rocket's own size 1..0: it dwindles as it arrives at the planet (it stays a small rocket for a while first) */
+  shrink: number;
 };
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export function launchSample(t: number, reduced = false): LaunchSample {
-  if (reduced) { const f = sm(0, 0.7, t); return { phase: t < 0.7 ? 'fade' : 'gone', squash: 0, wobble: 0, flame: 0, u: 0, follow: 0, pull: 0, settle: 0, grow: 1, fade: f }; }
+  if (reduced) { const f = sm(0, 0.7, t); return { phase: t < 0.7 ? 'fade' : 'gone', squash: 0, wobble: 0, flame: 0, u: 0, follow: 0, pull: 0, settle: 0, grow: 1, fade: f, shrink: 1 }; }
   if (t < ANTI) {
     const a = t / ANTI;
-    return { phase: 'anti', squash: Math.sin(Math.min(1, a * 1.15) * Math.PI) * 0.6 * (a < 0.85 ? 1 : (1 - a) / 0.15 * 0.4 + 0.6), wobble: 0.03 * Math.sin(t * 17) * a, flame: sm(0.55, 1, a) * 0.5, u: 0, follow: 0, pull: 0, settle: 0, grow: 1, fade: 0 };
+    return { phase: 'anti', squash: Math.sin(Math.min(1, a * 1.15) * Math.PI) * 0.6 * (a < 0.85 ? 1 : (1 - a) / 0.15 * 0.4 + 0.6), wobble: 0.03 * Math.sin(t * 17) * a, flame: sm(0.55, 1, a) * 0.5, u: 0, follow: 0, pull: 0, settle: 0, grow: 1, fade: 0, shrink: 1 };
   }
   const tau = t - ANTI;
   const u = Math.pow(Math.min(1, tau / PATH), 1.8);
@@ -44,7 +46,7 @@ export function launchSample(t: number, reduced = false): LaunchSample {
     wobble: 0.02 * Math.sin(t * 9) * Math.max(0, 1 - tau / 2),
     flame: tau < PATH * 0.8 ? 1 : 1 - sm(PATH * 0.8, PATH, tau),
     u, follow: sm(0.4, 3.4, tau), pull: sm(2, 6, tau), settle: sm(4.2, PATH + 0.6, tau),
-    grow: 1 + 0.9 * sm(4, FLY + 1, tau), fade: fadeK,
+    grow: 1 + 0.9 * sm(4, FLY + 1, tau), fade: fadeK, shrink: 1 - sm(PATH + 0.2, FLY - 0.4, tau),
   };
 }
 /** the flight path: a quadratic from `s` (the pad) through a point straight above it to `e` (toward the planet, far away); returns the point and the unit direction of travel at u */

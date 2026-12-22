@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HERO_H } from './feel';
 import { PAD, padColliderR } from './summon';
-import { DEFAULT_CAM_XZ, ROCKET, ROCKET_PLACES, detourPath, DOOR_CLOSE_S, DOOR_OPEN_S, DOOR_YAW, arcCamera, arcPlan, clearOfCircles, enterCam, routeAround, solidCircles, doorCloseCurve, doorDir, doorOpenCurve, doorTweenDone, doorTweenValue, enterBusy, enterGeo, enterIdle, enterStep, enterTap, avoidRocket, rocketColliderR, rocketIdle, rocketOn, rocketOverrideFrom, rocketPlaceFor, rocketSolid, rocketYawToward, screenClass } from './rocket';
+import { DEFAULT_CAM_XZ, ROCKET, ROCKET_PLACES, detourPath, DOOR_CLOSE_S, DOOR_R, BACK_R, doorLift, doorHeroScale, DOOR_OPEN_S, DOOR_YAW, arcCamera, arcPlan, clearOfCircles, enterCam, routeAround, solidCircles, doorCloseCurve, doorDir, doorOpenCurve, doorTweenDone, doorTweenValue, enterBusy, enterGeo, enterIdle, enterStep, enterTap, avoidRocket, rocketColliderR, rocketIdle, rocketOn, rocketOverrideFrom, rocketPlaceFor, rocketSolid, rocketYawToward, screenClass } from './rocket';
 
 const SOFA_CAPSULE_R = 1.15 + 0.3; // sofa b: box half-depth 1.15 (+ walker margin); the long half-length is 1.55
 describe('rocket switch and place', () => {
@@ -131,5 +131,27 @@ describe('routes and the entrance camera', () => {
     }
     const last = arcCamera(start, ec.pos, { x: p.x, z: p.z }, cs, 1, dir, 0.9);
     expect(Math.hypot(last.x - ec.pos.x, last.z - ec.pos.z)).toBeLessThan(1.0);
+  });
+});
+
+describe('walking into the doorway (the hero climbs the step and walks in upright, it does not sink)', () => {
+  it('the walking surface only goes up toward the door: the ground, the pad, the step, the doorway floor', () => {
+    let prev = 0; for (let r = 0.5; r >= -0.1; r -= 0.005) { const y = doorLift(r); expect(y).toBeGreaterThanOrEqual(prev - 1e-9); prev = y; }
+    expect(doorLift(0.5)).toBe(0); expect(doorLift(0.2)).toBeCloseTo(0.35, 1); expect(doorLift(-0.05)).toBeCloseTo(0.355, 2);
+  });
+  it('the hero shrinks only a little (to about 0.9) and only near the doorway', () => { expect(doorHeroScale(3, 3)).toBe(1); expect(doorHeroScale(0.1, 3)).toBeCloseTo(0.9); expect(doorHeroScale(0.6, 3)).toBeGreaterThan(0.9); });
+  const p = ROCKET_PLACES.phone, g = enterGeo(p, rocketYawToward(p, DEFAULT_CAM_XZ.x, DEFAULT_CAM_XZ.z) + DOOR_YAW, 0.31);
+  const side = (q: { x: number; z: number }) => g.plane.nx * q.x + g.plane.nz * q.z + g.plane.c; // >= 0: in front of the clip plane (visible)
+  it('the clip plane is the doorway\'s back wall: the stand spot and the door sill are in front of it, the hero\'s resting place behind it', () => {
+    expect(side(g.stand)).toBeGreaterThan(0.5); expect(side(g.door)).toBeGreaterThan(0.3); expect(side(g.inside)).toBeLessThan(-0.2);
+    expect(g.doorR).toBeCloseTo(DOOR_R * p.h); expect(Math.abs(side({ x: p.x + g.dir.x * BACK_R * p.h, z: p.z + g.dir.z * BACK_R * p.h }))).toBeLessThan(1e-9);
+  });
+  it('the door starts to shut once the hero is through it, never before', () => {
+    const at = (r: number) => ({ x: p.x + g.dir.x * r, z: p.z + g.dir.z * r });
+    expect(enterStep({ stage: 'goIn', t: 1 }, 0.03, at(0.9 * p.h), g, 1).door).toBe(null);
+    expect(enterStep({ stage: 'goIn', t: 1 }, 0.03, at(0.0), g, 1).door).toBe('close');
+  });
+  it('nobody is hidden by shrinking: the hero stays unhidden while it walks in and out, hidden only while it rests inside', () => {
+    expect(enterStep({ stage: 'goIn', t: 1 }, 0.03, g.stand, g, 1).hide).toBe(0); expect(enterStep({ stage: 'goOut', t: 1 }, 0.03, g.inside, g, 1).hide).toBe(0); expect(enterStep({ stage: 'closing', t: 1 }, 0.03, g.inside, g, 0.5).hide).toBe(1);
   });
 });

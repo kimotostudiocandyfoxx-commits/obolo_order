@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { RocketBuild } from './rocketModel';
 import {
-  arcCamera, arcPlan, clearOfCircles, enterBusy, enterCam, enterGeo, enterIdle, enterStep, enterTap, rocketSolid, solidCircles, ROCKET,
+  arcCamera, arcPlan, clearOfCircles, doorHeroScale, doorLift, enterBusy, enterCam, enterGeo, enterIdle, enterStep, enterTap, rocketSolid, solidCircles, ROCKET,
   type Circle, type EnterState, type RocketPlace, type V3,
 } from '@/lib/moon3d/rocket';
 import { ANTI, FLY, LAUNCH_TOTAL, PUFFS, RETURN_TOTAL, launchPath, launchSample, returnSample } from '@/lib/moon3d/rocketLaunch';
@@ -29,7 +29,7 @@ export type RocketPlayCtx = {
 const ease = (k: number) => k * k * (3 - 2 * k);
 const ENTER_TIMEOUT = 40;
 export function createRocketPlay(ctx: RocketPlayCtx) {
-  let enter: EnterState = enterIdle(), entK = 0, hide = 0, busyT = 0, arcDir: 1 | -1 | null = null, ghost = false;
+  let enter: EnterState = enterIdle(), entK = 0, hide = 0, busyT = 0, arcDir: 1 | -1 | null = null, ghost = false, liftS = 0, heroScale = 1;
   type Launch = { t: number; planet: string; phase: 'run' | 'dark'; ret: number; sent: boolean; puffs: number; reduced: boolean; hold: number };
   let launch: Launch | null = null, launchWait = 0, trailT = 0;
   const v = new THREE.Vector3();
@@ -57,7 +57,7 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
   /** the hull's world position along the flight (scene units) and its direction; the bend of the far ground is cancelled so it stays where the path says */
   const flightAt = (u: number, camPos: V3) => {
     const s = pad(), pl = sky(), dir = pl?.dir ?? { x: -0.3, y: 0.3, z: -0.9 };
-    const far = 130, e = { x: camPos.x + dir.x * far, y: camPos.y + dir.y * far, z: camPos.z + dir.z * far };
+    const far = 70, e = { x: camPos.x + dir.x * far, y: camPos.y + dir.y * far, z: camPos.z + dir.z * far };
     return launchPath(s, e, 5 * ctx.at.h + 6, u);
   };
   function frame(dt: number, camPos: V3) {
@@ -65,6 +65,7 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
     // ---- the launch
     if (launch) {
       const L = launch; L.t += dt;
+      liftS = 0; heroScale = 1;
       if (!L.ret) { ghost = true; hide = 1; ctx.solid.r = 0; const g = geo(); ctx.setHero(g.inside.x, g.inside.z); ctx.stop(); } else ctx.solid.r = rocketSolid(ctx.at, ctx.walkerR).r;
       if (L.phase === 'run') {
         const sm = launchSample(L.t, L.reduced);
@@ -73,8 +74,8 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
           while (L.puffs < PUFFS.length && L.t >= PUFFS[L.puffs]) { const s = pad(); ctx.puff(s.x, s.y, s.z, 1.1 * ctx.at.h, L.puffs >= 3); L.puffs++; }
           const cam = camPos, tr = flightAt(sm.u, cam), s = pad();
           const dy = (tr.p.y - s.y) - (ctx.bendY(tr.p.x, tr.p.z) - ctx.bendY(s.x, s.z));
-          ctx.rocket.flight.set({ offset: { x: tr.p.x - s.x, y: sm.u > 0 ? dy : 0, z: tr.p.z - s.z }, dir: sm.u > 0 ? tr.d : null, squash: sm.squash, wobble: sm.wobble, flame: sm.flame, t: L.t });
-          if (sm.u > 0 && sm.u < 0.35) { const ex = { x: tr.p.x - tr.d.x * 0.45 * ctx.at.h, y: tr.p.y - tr.d.y * 0.45 * ctx.at.h, z: tr.p.z - tr.d.z * 0.45 * ctx.at.h }; trailT += dt; if (trailT > 0.07) { trailT = 0; ctx.trail(ex.x, Math.max(0.3, ex.y), ex.z, ctx.at.h * (0.16 + 0.12 * (1 - sm.u))); } }
+          ctx.rocket.flight.set({ offset: { x: tr.p.x - s.x, y: sm.u > 0 ? dy : 0, z: tr.p.z - s.z }, dir: sm.u > 0 ? tr.d : null, squash: sm.squash, wobble: sm.wobble, flame: sm.flame, t: L.t, size: sm.shrink });
+          if (sm.u > 0 && sm.u < 0.3) { const ex = { x: tr.p.x - tr.d.x * 0.45 * ctx.at.h, y: tr.p.y - tr.d.y * 0.45 * ctx.at.h, z: tr.p.z - tr.d.z * 0.45 * ctx.at.h }; trailT += dt; if (trailT > 0.085) { trailT = 0; ctx.trail(ex.x, Math.max(0.3, ex.y), ex.z, ctx.at.h * (0.075 + 0.05 * (1 - sm.u))); } }
           ctx.grow(L.planet, sm.grow);
         }
         if (L.t >= (L.reduced ? 0.7 : LAUNCH_TOTAL)) { L.phase = 'dark'; L.hold = 0; if (!L.sent) { L.sent = true; ctx.onLaunchComplete?.(L.planet); } }
@@ -94,6 +95,7 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
     const g = geo();
     ctx.solid.r = ghost ? 0 : rocketSolid(ctx.at, ctx.walkerR).r; // (Jupiter units, as the world's solids)
     const me = ctx.hero();
+    { const d = Math.hypot(me.x - ctx.at.x, me.z - ctx.at.z), k = enter.stage === 'idle' ? 0 : 1; liftS += (k * doorLift(d / ctx.at.h) * ctx.at.h - liftS) * Math.min(1, dt * 16); heroScale = k ? doorHeroScale(d, ctx.at.h) : 1; }
     if (enter.stage === 'idle') { entK += Math.max(-dt / 1.5, Math.min(dt / 1.5, 0 - entK)); hide += Math.max(-dt * 3, Math.min(dt * 3, 0 - hide)); ghost = false; return; }
     if (enterBusy(enter)) { busyT += dt; if (busyT > ENTER_TIMEOUT) { cancel(); return; } }
     const eo = enterStep(enter, dt, me, g, ctx.rocket.door.openness());
@@ -136,6 +138,9 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
     busy: () => !!launch || enterBusy(enter), inside: () => enter.stage === 'inside' && !launch,
     stage: () => (launch ? `launch:${launch.phase}:${launch.t.toFixed(1)}` : enter.stage),
     hide: () => hide, launching: () => !!launch, entK: () => entK,
+    /** the walking surface under the hero while it goes in / out (scene units up), its scale, and the door plane that hides what is inside (null = no clipping) */
+    lift: () => liftS, heroScale: () => heroScale,
+    clip: () => (enter.stage === 'idle' || launch ? null : geo().plane),
     dispose: () => { ctx.fade(0); ctx.grow('jupiter', 1); launch = null; },
   };
 }

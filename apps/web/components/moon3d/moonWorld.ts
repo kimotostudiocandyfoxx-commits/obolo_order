@@ -46,6 +46,7 @@ import type { ShellData } from './shellGlb';
 import { buildRocket, type RocketBuild, type RocketData } from './rocketModel';
 import { createRocketPlay } from './rocketPlay';
 import { createRocketFx, type RocketFx } from './rocketFx';
+import { createNightFade, type NightFade } from './nightFade';
 import { createPlacementWorld, type PlaceWorld } from './placementWorld';
 import { spotById, type Catalog } from '@/lib/moon3d/itemPlacement';
 import type { PlacementController } from '@/lib/moon3d/placementController';
@@ -124,6 +125,7 @@ export function createMoonWorld(o: WorldOpts) {
   const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(o.dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.localClippingEnabled = true; // the rocket's doorway clips the hero walking in (one plane on its materials, far away unless the entrance plays)
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(38, 1.44, 0.1, 900);
   scene.add(new THREE.AmbientLight('#ffffff', 1.7));
@@ -245,6 +247,7 @@ export function createMoonWorld(o: WorldOpts) {
   if (rocketSol) solids.push(rocketSol);
   const placeW: PlaceWorld | null = o.place ? createPlacementWorld({ scene, renderer, decorate: (m, k) => bend(m, k), controller: o.place.controller, catalog: o.place.catalog, solids, hero: HERO_H, walkerR: SC.HERO_R * U, shadow, project: (x, y, z) => screenB(x, y, z), reduced: o.place.reduced }) : null;
   let play: ReturnType<typeof createRocketPlay> | null = null; // created once the hero, the camera and the fx exist (below)
+  const nightFade: NightFade | null = o.rocket ? createNightFade(scene) : null; // the launch ending's starry dissolve (components/moon3d/nightFade.ts)
   const rocketFx: RocketFx | null = o.rocket?.launch || o.rocket?.enter ? createRocketFx(scene, (m, k) => bend(m, k)) : null; // the launch's painted puffs and stars (components/moon3d/rocketFx.ts): 2 draws while any is alive
   if (o.summon) solids.push({ x: PAD.x * HERO_H, z: PAD.z * HERO_H, yaw: 0, half: 0, r: padColliderR(SC.HERO_R * U) * HERO_H });
   /** where the player starts: south of the centre, so the near friends are in the first view (Jupiter's start is south of My Tree too) */
@@ -690,6 +693,8 @@ export function createMoonWorld(o: WorldOpts) {
   const inp: MeadowInput = { hold: false, dx: 0, dz: 0, amt: 0 };
   const setInp = (hold: boolean, dx = 0, dz = 0, amt = 0) => { inp.hold = hold; inp.dx = dx; inp.dz = dz; inp.amt = amt; };
   let lastFade = 0;
+  const heroClip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e6), heroClipArr = [heroClip], heroClipN = new THREE.Vector3();
+  let clipTick = 0;
   const addRocket = (data: RocketData | null) => {
     const ro = o.rocket;
     if (!ro || rocket || !rocketSol) return;
@@ -705,7 +710,7 @@ export function createMoonWorld(o: WorldOpts) {
     trail: (x, y, z, size) => { rocketFx?.trail(x, y, z, size); },
     planet: (id) => { const so = skyObjs.find((q) => q.p.id === id) ?? skyObjs[0]; if (!so) return null; const d = so.mesh.position.clone().sub(cam.position).normalize(); return { dir: { x: d.x, y: d.y, z: d.z } }; },
     grow: (id, k) => { const so = skyObjs.find((q) => q.p.id === id) ?? skyObjs[0]; so?.mesh.scale.setScalar(k); },
-    fade: (k) => { if (Math.abs(k - lastFade) > 0.004 || k === 0 || k === 1) { lastFade = k; o.canvas.style.opacity = k <= 0 ? '' : String(1 - k); } },
+    fade: (k) => { lastFade = k; nightFade?.set(k, worldT); },
     onLaunchComplete: ro.onLaunchComplete, plazaOk: () => ms.phase === 'plaza',
     });
   };
@@ -885,6 +890,12 @@ export function createMoonWorld(o: WorldOpts) {
     }
     if (play) play.frame(dt, cam.position);
     rocketFx?.update(dt, cam);
+    if (nightFade && lastFade > 0) { nightFade.place(cam); nightFade.set(lastFade, worldT); }
+    if (play) {
+      const c = play.clip();
+      if (c) heroClip.set(heroClipN.set(c.nx, 0, c.nz), c.c); else heroClip.set(heroClipN.set(0, 1, 0), 1e6);
+      if (c || ++clipTick % 30 === 1) player.traverse((ob) => { const m = ob as THREE.Mesh; const mt = m.material as THREE.Material | THREE.Material[] | undefined; if (!m.isMesh || !mt) return; for (const x of Array.isArray(mt) ? mt : [mt]) if (x.clippingPlanes !== heroClipArr) { x.clippingPlanes = heroClipArr; x.needsUpdate = true; } });
+    }
     const dash0 = st.dash, px0 = st.x, pz0 = st.z;
     stepMeadow(st, inp, dt);
     // Jupiter's dash stops 1.6 units short of the friend (world.ts, a file this scene must not edit); the Moon figures are bigger, so the stop is re-done here with scale.ts DASH_STOP (same ease, same duration)
@@ -1034,7 +1045,7 @@ export function createMoonWorld(o: WorldOpts) {
     const gy = moveMode === 'float' && avatarReady ? (heroKind === 'moon' ? SC.HERO_FLOAT_J + Math.sin(st.t * 2.2) * SC.HERO_BOB_J : (HOVER_Y + Math.sin(st.t * 2.2) * 0.12) * SC.fs) * U : 0;
     P.lean += ((moveMode === 'float' ? Math.min(1, P.speed / (SPEED * U * st.speedMul)) * (heroKind === 'moon' ? HERO_LEAN : 0.24) : heroKind === 'moonBody' ? 0 : runLean(P.speed / U, SC.HERO_H_J)) - P.lean) * (1 - Math.exp(-6 * dt));
     const gyB = gy + bendY(P.x, P.z);
-    player.position.set(P.x, gyB, P.z);
+    player.position.set(P.x, gyB + (play?.lift() ?? 0), P.z);
     player.rotation.set(P.lean, P.yaw, 0, 'YXZ');
     // the hero is never moved; while the chat camera swings round it scales away when it would stand in the picture or in the camera's way (0.25 s), and comes back on leaving
     {
@@ -1047,7 +1058,7 @@ export function createMoonWorld(o: WorldOpts) {
       if (chatId === null && chatK <= 0 && [...hideK.values()].every((v) => v <= 0)) { hideAt.clear(); hideK.clear(); }
     }
     const hg = Math.max(play?.hide() ?? 0, chatMode === 'two' ? (heroShown ? 0 : 1) : smooth(0, 1, hideK.get('hero') ?? 0));
-    player.scale.setScalar(Math.max(0.001, 1 - hg) * (heroKind === 'avatar' ? SC.HERO_H_U : 1)); player.visible = hg < 0.999;
+    player.scale.setScalar(Math.max(0.001, 1 - hg) * (play?.heroScale() ?? 1) * (heroKind === 'avatar' ? SC.HERO_H_U : 1)); player.visible = hg < 0.999;
     if (lieK > 0.001) {
       const k = ease(lieK);
       const x = tmpV.set(s.up.x, s.up.y, s.up.z).cross(v3b.set(s.front.x, s.front.y, s.front.z)).normalize();
@@ -1305,7 +1316,7 @@ export function createMoonWorld(o: WorldOpts) {
       document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', onBlur); window.removeEventListener('pagehide', onPageHide); steerDbg?.remove();
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp); o.canvas.removeEventListener('pointercancel', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      pad?.dispose(); play?.dispose(); rocketFx?.dispose(); rocket?.dispose(); placeW?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
+      pad?.dispose(); play?.dispose(); rocketFx?.dispose(); nightFade?.dispose(); rocket?.dispose(); placeW?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
       kitFriends.dispose();
       ground.dispose();
       [skyGeo, shGeo, fGeo, starGeo].forEach((g) => g.dispose());

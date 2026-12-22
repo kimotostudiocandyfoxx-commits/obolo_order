@@ -16,6 +16,9 @@ describe('the launch timeline', () => {
   it('the puffs are all inside the anticipation and the first moments of the climb, in order', () => {
     for (let i = 1; i < PUFFS.length; i++) expect(PUFFS[i]).toBeGreaterThan(PUFFS[i - 1]); expect(PUFFS[PUFFS.length - 1]).toBeLessThan(ANTI + 1.5);
   });
+  it('the rocket stays a small rocket near the planet for a while, then dwindles before the fade', () => {
+    expect(launchSample(ANTI + PATH).shrink).toBeGreaterThan(0.9); expect(launchSample(ANTI + FLY - 0.3).shrink).toBeLessThan(0.1); expect(launchSample(ANTI + 1).shrink).toBe(1);
+  });
   it('reduced motion is a short fade only', () => {
     const s0 = launchSample(0, true), s1 = launchSample(0.8, true); expect(s0.u).toBe(0); expect(s0.flame).toBe(0); expect(s1.fade).toBe(1); expect(s1.phase).toBe('gone');
   });
