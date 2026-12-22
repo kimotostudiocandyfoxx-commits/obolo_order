@@ -1,4 +1,4 @@
-name: Moon furniture phase 2: Tripo multiview
+name: "Moon furniture phase 2: Tripo multiview"
 
 # DISPATCH ONLY. GPT Image 2.5 / Tripo via Runware; key only from the GitHub secret RUNWARE_API_KEY. Phase-2 total cap 165 yen is enforced by the script from design/concepts/moon/furniture/phase2/ledger.json.
 on:
