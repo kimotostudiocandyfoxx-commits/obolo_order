@@ -1,0 +1,19 @@
+{
+ "yen": 5.99,
+ "entries": [
+  {
+   "item": "cushion",
+   "step": "sheet",
+   "quality": "medium",
+   "yen": 2.92,
+   "usd": 0.018807
+  },
+  {
+   "item": "star",
+   "step": "sheet",
+   "quality": "medium",
+   "yen": 3.07,
+   "usd": 0.019796
+  }
+ ]
+}

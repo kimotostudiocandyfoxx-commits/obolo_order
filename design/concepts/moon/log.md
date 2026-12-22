@@ -5,3 +5,4 @@
 - 2026-12-20T07:17 c1: ok ¥6.04 (total ¥30.2)
 - 2026-12-20T07:18 c2: ok ¥6.04 (total ¥36.3)
 - 2026-12-20T07:18 run done: ¥36.3
+- 2026-12-22 furniture concepts (10 items, 2 sheets of 5, 1536x1024): ¥10.65 + ¥10.66 = ¥21.31 of the ¥30 cap, no retries; see furniture/log.md, furniture/ITEMS.md, furniture/PHASE2.md

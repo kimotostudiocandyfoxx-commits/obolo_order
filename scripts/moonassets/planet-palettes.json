@@ -1,0 +1,42 @@
+{
+ "current": {
+  "jupiter": "#A9D18E",
+  "saturn": "#F2CF7A",
+  "mercury": "#8FD3C0",
+  "venus": "#F2A58E",
+  "mars": "#E58A97",
+  "uranus": "#8FB8E8",
+  "neptune": "#7A8BD4",
+  "pluto": "#B7A0E0"
+ },
+ "A": {
+  "jupiter": "#9BCB7E",
+  "saturn": "#F3D26B",
+  "mercury": "#5CC6C0",
+  "venus": "#F8BC8A",
+  "mars": "#E9899A",
+  "uranus": "#A8D4F6",
+  "neptune": "#7A83D6",
+  "pluto": "#D58FD8"
+ },
+ "B": {
+  "jupiter": "#94C779",
+  "saturn": "#F8E28E",
+  "mercury": "#58BDB5",
+  "venus": "#F2A468",
+  "mars": "#EE95A8",
+  "uranus": "#B0DDF5",
+  "neptune": "#6F7CCE",
+  "pluto": "#CDB1EA"
+ },
+ "C": {
+  "jupiter": "#9BCB7E",
+  "saturn": "#F3D77E",
+  "mercury": "#C0A084",
+  "venus": "#F8BC8A",
+  "mars": "#E78C93",
+  "uranus": "#8FD6E4",
+  "neptune": "#7C8CD8",
+  "pluto": "#C8A6E8"
+ }
+}

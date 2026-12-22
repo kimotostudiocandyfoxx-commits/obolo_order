@@ -1,0 +1,62 @@
+name: Planet disc trial (clean discs, GPT Image 2.5 Sunburst)
+
+# DISPATCH ONLY. Key only from the GitHub secret RUNWARE_API_KEY. Hard cap max_yen counts everything already in design/concepts/moon/planet-discs/spent.json. dry_run=true makes no API call.
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: 'jobs file in the repo (jobs-trial.json or jobs-jupiter.json under design/concepts/moon/planet-discs)'
+        required: true
+        default: 'jobs-trial.json'
+      max_yen:
+        description: 'total cap in yen (incl. earlier spend)'
+        required: true
+        default: '65'
+      dry_run:
+        description: 'true = plan only, no paid call'
+        required: true
+        default: 'true'
+
+concurrency:
+  group: planet-disc-trial-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/moonassets
+            design/concepts/moon/planet-discs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+      - name: Run
+        env:
+          MAXY: ${{ github.event.inputs.max_yen }}
+          DRY: ${{ github.event.inputs.dry_run }}
+          JOBS: ${{ github.event.inputs.jobs }}
+          RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
+        run: |
+          case "$JOBS" in jobs-trial.json|jobs-jupiter.json) ;; *) echo "bad jobs file"; exit 1;; esac
+          export M3D_TOOLS=$PWD/tools MAX_YEN="$MAXY"
+          if [ "$DRY" = "true" ]; then export DRY_RUN=1; else [ -n "$RUNWARE_API_KEY" ] || { echo "RUNWARE_API_KEY secret is empty"; exit 1; }; fi
+          node scripts/moonassets/planet-disc-gen.mjs "design/concepts/moon/planet-discs/$JOBS" design/concepts/moon/planet-discs
+      - name: Save to the branch (raw pictures + logs only)
+        if: always()
+        run: |
+          git config user.name "planet-disc-lab"
+          git config user.email "planet-disc-lab@users.noreply.github.com"
+          git add -f design/concepts/moon/planet-discs/raw/*.webp design/concepts/moon/planet-discs/log.md design/concepts/moon/planet-discs/spent.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Planet disc trial: raw pictures and logs [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done

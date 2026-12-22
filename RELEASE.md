@@ -144,3 +144,4 @@
 - R140 2026-12-21T08:37Z e26eed968 — Moon: friend appear and run effects back to the Jupiter-style look, summon pad fixes and chat auto-start, planet-selector seated view (lab), root layout guard test; core server stays off
 - R141 2026-12-21T13:44Z b2b93a554 — Moon: duo friend chat (hybrid camera, drafts, split bubbles), babble chat voice, seated space with bottom planet and house lights, Bati opening line; core server stays off
 - R142 2026-12-21T15:49Z 79205cef9 — Moon: friend and summon-pad approach into the duo two-shot, chat voice unlock fix, keyboard-mode controls, history scroll, per-folder planet narrowing; core server stays off
+- R143 2026-12-22T03:04Z cf186cef5 — Moon: door rocket and enter/launch, history scroll and unsend, keyboard composer, wide-screen duo, faster plaza load, cleanup; core server stays off

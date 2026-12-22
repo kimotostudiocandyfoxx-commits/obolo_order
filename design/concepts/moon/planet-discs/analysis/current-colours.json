@@ -1,0 +1,180 @@
+{
+ "jupiter": {
+  "median": "#C3D99D",
+  "dominant": "#C2D89C",
+  "clusters": [
+   [
+    "#C2D89C",
+    0.45
+   ],
+   [
+    "#9FBF81",
+    0.27
+   ],
+   [
+    "#DCEBBA",
+    0.27
+   ]
+  ],
+  "bandMean": "#F0D6BC",
+  "token": "#A9D18E"
+ },
+ "saturn": {
+  "median": "#F9DB93",
+  "dominant": "#F6D78E",
+  "clusters": [
+   [
+    "#F6D78E",
+    0.49
+   ],
+   [
+    "#FDE3A0",
+    0.42
+   ],
+   [
+    "#E8C47C",
+    0.09
+   ]
+  ],
+  "bandMean": "#ECD6A5",
+  "token": "#F2CF7A"
+ },
+ "mercury": {
+  "median": "#BFE5CD",
+  "dominant": "#C0E7D2",
+  "clusters": [
+   [
+    "#C0E7D2",
+    0.4
+   ],
+   [
+    "#A1D8C1",
+    0.3
+   ],
+   [
+    "#E9E2C0",
+    0.3
+   ]
+  ],
+  "bandMean": "#DEE9F6",
+  "token": "#8FD3C0"
+ },
+ "venus": {
+  "median": "#FAC0A6",
+  "dominant": "#FBBFA6",
+  "clusters": [
+   [
+    "#FBBFA6",
+    0.49
+   ],
+   [
+    "#FDD7C1",
+    0.26
+   ],
+   [
+    "#F3A68D",
+    0.25
+   ]
+  ],
+  "bandMean": "#F9D9BB",
+  "token": "#F2A58E"
+ },
+ "mars": {
+  "median": "#F49D9C",
+  "dominant": "#F39C9B",
+  "clusters": [
+   [
+    "#F39C9B",
+    0.45
+   ],
+   [
+    "#FBB3AF",
+    0.29
+   ],
+   [
+    "#E28586",
+    0.26
+   ]
+  ],
+  "bandMean": "#F1B592",
+  "token": "#E58A97"
+ },
+ "uranus": {
+  "median": "#AFD4F5",
+  "dominant": "#C6E1F8",
+  "clusters": [
+   [
+    "#C6E1F8",
+    0.5
+   ],
+   [
+    "#9AC6EF",
+    0.47
+   ],
+   [
+    "#777E86",
+    0.03
+   ]
+  ],
+  "bandMean": "#CAEEE8",
+  "token": "#8FB8E8"
+ },
+ "neptune": {
+  "median": "#9DB0EA",
+  "dominant": "#A2B3EB",
+  "clusters": [
+   [
+    "#A2B3EB",
+    0.41
+   ],
+   [
+    "#859BE0",
+    0.36
+   ],
+   [
+    "#BECCF6",
+    0.23
+   ]
+  ],
+  "bandMean": "#C0D1F3",
+  "token": "#7A8BD4"
+ },
+ "pluto": {
+  "median": "#DBC3F2",
+  "dominant": "#DBC3F1",
+  "clusters": [
+   [
+    "#DBC3F1",
+    0.42
+   ],
+   [
+    "#E6D2F4",
+    0.3
+   ],
+   [
+    "#CFB5EA",
+    0.28
+   ]
+  ],
+  "bandMean": "#E1D8F1",
+  "token": "#B7A0E0"
+ },
+ "moon": {
+  "median": "#E0E4E7",
+  "dominant": "#DEE2E6",
+  "clusters": [
+   [
+    "#DEE2E6",
+    0.42
+   ],
+   [
+    "#E9EBED",
+    0.38
+   ],
+   [
+    "#D0D5DC",
+    0.21
+   ]
+  ]
+ }
+}
