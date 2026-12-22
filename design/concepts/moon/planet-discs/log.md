@@ -32,3 +32,12 @@
 - 2026-12-22T04:19 PLUTO_P3: ok ¥9.77 (cost field 0.063047) 1024x1024 alpha=true 599364 bytes (total ¥155.8)
 - 2026-12-22T04:19 run done: ¥155.8
 - 2026-12-22 round 2 (owner picks, 10 pictures: Mercury now, Venus P2, Mars P1, Saturn now, Neptune P2, Uranus P1, Uranus P1+pink, Moon M-A, Moon M-B, Pluto P3): GH dry run estimated ¥86.4 for 9 (¥96 for 10 locally), cap ¥160 -> ¥170 for 10. A first real dispatch of the 9-image job file (cube on Uranus) was cancelled by me within about 30 s when the owner's icon change (Uranus heart, Pluto book) arrived; it logged no finished picture. If an image call was in flight at that moment it may have been billed without being recorded (unknown, at most about ¥10). Second real dispatch: 10 pictures, no retries, ¥97.41 actual (¥9.71-9.78 each). Total recorded ¥155.76.
+- 2026-12-22T04:31 DRY RUN: model openai:gpt-image@2.5-sunburst quality high, size 1024x1024, cap ¥236, already spent ¥155.76
+- 2026-12-22T04:31 ESTIMATE: repo records ¥9.6 per 1024x1024 high picture with a reference (epic-planet-rich: 9.59, 9.60); docs list about $0.054-0.062 => ¥8.4-9.6. 7 pictures to make => about ¥67.2 expected, worst-case planning figure ¥10/pic => ¥70; total with earlier spend ¥225.8 vs cap ¥236; fits=true
+- 2026-12-22T04:31 plan PLUTO_BOOK_A: bg=transparent, prompt 1831 chars, ref design/concepts/moon/planet-discs/refs/r3-pluto-A.webp exists=true, already made=false
+- 2026-12-22T04:31 plan PLUTO_BOOK_B: bg=transparent, prompt 1825 chars, ref design/concepts/moon/planet-discs/refs/r3-pluto-B.webp exists=true, already made=false
+- 2026-12-22T04:31 plan PLUTO_BOOK_C: bg=transparent, prompt 1817 chars, ref design/concepts/moon/planet-discs/refs/r3-pluto-C.webp exists=true, already made=false
+- 2026-12-22T04:31 plan PLUTO_BOOK_D: bg=transparent, prompt 1872 chars, ref design/concepts/moon/planet-discs/refs/r3-pluto-D.webp exists=true, already made=false
+- 2026-12-22T04:31 plan URANUS_UA: bg=transparent, prompt 1956 chars, ref design/concepts/moon/planet-discs/refs/r2-uranus-pink-heart.webp exists=true, already made=false
+- 2026-12-22T04:31 plan URANUS_UB: bg=transparent, prompt 1911 chars, ref design/concepts/moon/planet-discs/refs/pat-uranus-P1-heart.webp exists=true, already made=false
+- 2026-12-22T04:31 plan URANUS_UC: bg=transparent, prompt 1941 chars, ref design/concepts/moon/planet-discs/refs/r2-uranus-pink-heart.webp exists=true, already made=false
