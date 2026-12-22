@@ -6,3 +6,5 @@
 - 2026-12-22T03:21 JUPITER_J2: ok ¥9.76 (cost field 0.062967) 1024x1024 alpha=false 850526 bytes (total ¥48.6)
 - 2026-12-22T03:21 JUPITER_J3: ok ¥9.77 (cost field 0.063017) 1024x1024 alpha=false 867538 bytes (total ¥58.3)
 - 2026-12-22T03:21 run done: ¥58.3
+- 2026-12-22 (dry runs, no spend; their own log lines were not saved by the first workflow version) planet-disc-trial dry run, jobs-trial.json: 4 pictures, expected about ¥38.4 (repo records ¥9.6 each, docs $0.054-0.062), worst-case planning ¥40, cap ¥65 for the whole job. jobs-jupiter.json: 2 pictures, expected ¥19.2, total ¥58.8 vs cap ¥65.
+- 2026-12-22 note: SATURN was requested with settings.background=transparent (works: real alpha returned); NEPTUNE was asked for a green key but came back with alpha as well (the matte handles both); URANUS, MERCURY, JUPITER_J2/J3 came back as flat key colour (#05F802 green / #F804F9 magenta, not exactly pure) and were keyed. No retries. Total spend ¥58.35 of the ¥65 cap (¥40 original + ¥25 Jupiter extension).

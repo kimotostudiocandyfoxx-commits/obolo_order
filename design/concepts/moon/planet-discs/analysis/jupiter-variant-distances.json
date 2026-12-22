@@ -1,207 +1,289 @@
 {
  "current": {
-  "mean": "#B8CF96",
-  "dist": {
-   "current": {
-    "saturn": 17.4,
-    "mercury": 15.4,
-    "venus": 34.7,
-    "mars": 45.1,
-    "uranus": 39.5,
-    "neptune": 47.1,
-    "pluto": 49.7
-   },
-   "B": {
-    "saturn": 15.0,
-    "mercury": 21.9,
-    "venus": 30.3,
-    "mars": 45.4,
-    "uranus": 30.9,
-    "neptune": 50.1,
-    "pluto": 47.8
-   },
-   "protan_vsB": {
-    "saturn": 8.2,
-    "mercury": 18.7,
-    "venus": 8.8,
-    "mars": 22.4,
-    "uranus": 31.0,
-    "neptune": 47.8,
-    "pluto": 37.6
-   },
-   "deutan_vsB": {
-    "saturn": 10.3,
-    "mercury": 25.5,
-    "venus": 8.2,
-    "mars": 10.8,
-    "uranus": 31.5,
-    "neptune": 47.8,
-    "pluto": 34.5
-   }
-  }
+  "mean": "#B9D197",
+  "bands": [
+   [
+    "#C2D99F",
+    0.37
+   ],
+   [
+    "#A8C386",
+    0.27
+   ],
+   [
+    "#DBEBBB",
+    0.21
+   ],
+   [
+    "#93AE72",
+    0.14
+   ]
+  ],
+  "vsPaletteB": {
+   "saturn": 14.9,
+   "mercury": 22.0,
+   "venus": 30.7,
+   "mars": 45.9,
+   "uranus": 31.1,
+   "neptune": 50.4,
+   "pluto": 48.1
+  },
+  "vsCurrentDiscs": {
+   "saturn": 16.3,
+   "mars": 41.3,
+   "venus": 29.7,
+   "mercury": 12.0
+  },
+  "mainBandsVsSaturnB": [
+   14.0,
+   17.1,
+   13.1
+  ]
  },
  "J1": {
-  "mean": "#CFCD9C",
-  "dist": {
-   "current": {
-    "saturn": 11.5,
-    "mercury": 19.3,
-    "venus": 26.9,
-    "mars": 37.6,
-    "uranus": 39.0,
-    "neptune": 47.1,
-    "pluto": 44.4
-   },
-   "B": {
-    "saturn": 10.2,
-    "mercury": 25.2,
-    "venus": 22.7,
-    "mars": 37.9,
-    "uranus": 30.1,
-    "neptune": 51.0,
-    "pluto": 42.4
-   },
-   "protan_vsB": {
-    "saturn": 8.9,
-    "mercury": 17.8,
-    "venus": 9.7,
-    "mars": 21.6,
-    "uranus": 29.8,
-    "neptune": 46.7,
-    "pluto": 36.4
-   },
-   "deutan_vsB": {
-    "saturn": 9.6,
-    "mercury": 25.8,
-    "venus": 8.8,
-    "mars": 11.3,
-    "uranus": 31.3,
-    "neptune": 48.2,
-    "pluto": 34.5
-   }
-  }
+  "mean": "#D1CF9F",
+  "bands": [
+   [
+    "#C0A272",
+    0.26
+   ],
+   [
+    "#D0E2AE",
+    0.25
+   ],
+   [
+    "#EEF8D1",
+    0.24
+   ],
+   [
+    "#C5C58D",
+    0.24
+   ]
+  ],
+  "vsPaletteB": {
+   "saturn": 10.1,
+   "mercury": 25.2,
+   "venus": 22.7,
+   "mars": 37.8,
+   "uranus": 29.8,
+   "neptune": 50.9,
+   "pluto": 42.1
+  },
+  "vsCurrentDiscs": {
+   "saturn": 10.1,
+   "mars": 33.0,
+   "venus": 22.0,
+   "mercury": 14.6
+  },
+  "mainBandsVsSaturnB": [
+   17.4,
+   13.1,
+   13.8
+  ]
  },
  "J2": {
-  "mean": "#CDCC9F",
-  "dist": {
-   "current": {
-    "saturn": 12.3,
-    "mercury": 18.5,
-    "venus": 26.7,
-    "mars": 37.0,
-    "uranus": 37.7,
-    "neptune": 46.1,
-    "pluto": 43.4
-   },
-   "B": {
-    "saturn": 11.1,
-    "mercury": 24.4,
-    "venus": 22.8,
-    "mars": 37.3,
-    "uranus": 29.1,
-    "neptune": 49.9,
-    "pluto": 41.4
-   },
-   "protan_vsB": {
-    "saturn": 9.9,
-    "mercury": 16.9,
-    "venus": 10.1,
-    "mars": 20.7,
-    "uranus": 28.9,
-    "neptune": 45.7,
-    "pluto": 35.4
-   },
-   "deutan_vsB": {
-    "saturn": 10.5,
-    "mercury": 24.8,
-    "venus": 9.6,
-    "mars": 10.3,
-    "uranus": 30.3,
-    "neptune": 47.1,
-    "pluto": 33.5
-   }
-  }
+  "mean": "#CFCEA2",
+  "bands": [
+   [
+    "#F5EFCF",
+    0.34
+   ],
+   [
+    "#CBD8A5",
+    0.27
+   ],
+   [
+    "#B49B6F",
+    0.2
+   ],
+   [
+    "#B0BD83",
+    0.19
+   ]
+  ],
+  "vsPaletteB": {
+   "saturn": 11.1,
+   "mercury": 24.4,
+   "venus": 22.8,
+   "mars": 37.1,
+   "uranus": 28.8,
+   "neptune": 49.8,
+   "pluto": 41.1
+  },
+  "vsCurrentDiscs": {
+   "saturn": 10.9,
+   "mars": 32.5,
+   "venus": 22.1,
+   "mercury": 14.0
+  },
+  "mainBandsVsSaturnB": [
+   12.1,
+   12.5,
+   19.5
+  ]
  },
  "J3": {
-  "mean": "#DACBA5",
-  "dist": {
-   "current": {
-    "saturn": 10.5,
-    "mercury": 22.3,
-    "venus": 20.9,
-    "mars": 31.4,
-    "uranus": 36.3,
-    "neptune": 42.7,
-    "pluto": 39.0
-   },
-   "B": {
-    "saturn": 10.8,
-    "mercury": 27.2,
-    "venus": 17.8,
-    "mars": 31.6,
-    "uranus": 28.4,
-    "neptune": 46.4,
-    "pluto": 36.8
-   },
-   "protan_vsB": {
-    "saturn": 10.9,
-    "mercury": 15.8,
-    "venus": 11.3,
-    "mars": 19.7,
-    "uranus": 27.5,
-    "neptune": 44.4,
-    "pluto": 34.0
-   },
-   "deutan_vsB": {
-    "saturn": 10.6,
-    "mercury": 24.6,
-    "venus": 10.4,
-    "mars": 10.3,
-    "uranus": 29.7,
-    "neptune": 46.9,
-    "pluto": 33.0
-   }
-  }
+  "mean": "#DCCEA7",
+  "bands": [
+   [
+    "#F7EACE",
+    0.37
+   ],
+   [
+    "#DFC7A3",
+    0.25
+   ],
+   [
+    "#BFA277",
+    0.23
+   ],
+   [
+    "#BCDA9A",
+    0.14
+   ]
+  ],
+  "vsPaletteB": {
+   "saturn": 10.3,
+   "mercury": 27.2,
+   "venus": 18.4,
+   "mars": 32.3,
+   "uranus": 28.5,
+   "neptune": 47.1,
+   "pluto": 37.4
+  },
+  "vsCurrentDiscs": {
+   "saturn": 8.6,
+   "mars": 27.5,
+   "venus": 16.7,
+   "mercury": 17.6
+  },
+  "mainBandsVsSaturnB": [
+   12.6,
+   12.0,
+   17.9
+  ]
  },
  "J4": {
-  "mean": "#D7C898",
-  "dist": {
-   "current": {
-    "saturn": 8.7,
-    "mercury": 22.7,
-    "venus": 22.4,
-    "mars": 33.8,
-    "uranus": 39.1,
-    "neptune": 45.3,
-    "pluto": 42.1
-   },
-   "B": {
-    "saturn": 9.2,
-    "mercury": 27.8,
-    "venus": 18.1,
-    "mars": 34.2,
-    "uranus": 30.9,
-    "neptune": 49.0,
-    "pluto": 40.0
-   },
-   "protan_vsB": {
-    "saturn": 9.2,
-    "mercury": 17.7,
-    "venus": 8.9,
-    "mars": 21.4,
-    "uranus": 30.1,
-    "neptune": 46.6,
-    "pluto": 36.6
-   },
-   "deutan_vsB": {
-    "saturn": 9.2,
-    "mercury": 26.4,
-    "venus": 8.0,
-    "mars": 11.8,
-    "uranus": 32.1,
-    "neptune": 48.8,
-    "pluto": 35.3
-   }
-  }
+  "mean": "#D8CB9B",
+  "bands": [
+   [
+    "#DAF0DA",
+    0.32
+   ],
+   [
+    "#DAD3A8",
+    0.25
+   ],
+   [
+    "#DDB570",
+    0.24
+   ],
+   [
+    "#C89C51",
+    0.19
+   ]
+  ],
+  "vsPaletteB": {
+   "saturn": 8.9,
+   "mercury": 27.5,
+   "venus": 18.9,
+   "mars": 34.9,
+   "uranus": 30.6,
+   "neptune": 49.5,
+   "pluto": 40.4
+  },
+  "vsCurrentDiscs": {
+   "saturn": 7.7,
+   "mars": 29.7,
+   "venus": 18.3,
+   "mercury": 17.9
+  },
+  "mainBandsVsSaturnB": [
+   19.4,
+   9.7,
+   11.9
+  ]
+ },
+ "G-J2": {
+  "mean": "#D1C486",
+  "bands": [
+   [
+    "#CE9A60",
+    0.28
+   ],
+   [
+    "#B7C378",
+    0.26
+   ],
+   [
+    "#CBD691",
+    0.26
+   ],
+   [
+    "#F8EABD",
+    0.2
+   ]
+  ],
+  "vsPaletteB": {
+   "saturn": 8.5,
+   "mercury": 28.4,
+   "venus": 19.5,
+   "mars": 37.9,
+   "uranus": 33.8,
+   "neptune": 52.2,
+   "pluto": 44.0
+  },
+  "vsCurrentDiscs": {
+   "saturn": 8.0,
+   "mars": 32.2,
+   "venus": 20.3,
+   "mercury": 19.4
+  },
+  "mainBandsVsSaturnB": [
+   20.3,
+   13.1,
+   10.4
+  ]
+ },
+ "G-J3": {
+  "mean": "#E3C592",
+  "bands": [
+   [
+    "#F9E4BD",
+    0.32
+   ],
+   [
+    "#EAC28E",
+    0.31
+   ],
+   [
+    "#D09A64",
+    0.23
+   ],
+   [
+    "#C0CA84",
+    0.14
+   ]
+  ],
+  "vsPaletteB": {
+   "saturn": 9.7,
+   "mercury": 31.5,
+   "venus": 13.6,
+   "mars": 31.6,
+   "uranus": 32.7,
+   "neptune": 48.4,
+   "pluto": 38.9
+  },
+  "vsCurrentDiscs": {
+   "saturn": 6.7,
+   "mars": 25.7,
+   "venus": 13.6,
+   "mercury": 23.0
+  },
+  "mainBandsVsSaturnB": [
+   9.6,
+   11.5,
+   20.9
+  ]
  }
 }
