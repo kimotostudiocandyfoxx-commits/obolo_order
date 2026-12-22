@@ -24,3 +24,4 @@
 - 2026-12-22T04:01 flower: tripo ok 725860 bytes, cost $0.3 = ¥46.5 taskUUID=4c38a4fe-ec58-40f8-894b-b0c57628c86f; phase-2 ledger ¥253.57
 - 2026-12-22T04:03 mailbox: tripo ok 759244 bytes, cost $0.3 = ¥46.5 taskUUID=169c8a8b-5ea3-41f0-937d-6b394e953ba9; phase-2 ledger ¥300.07
 - 2026-12-22T04:05 telescope: tripo ok 810072 bytes, cost $0.3 = ¥46.5 taskUUID=191ac34c-7349-4113-b536-38d070749909; phase-2 ledger ¥346.57
+- 2026-12-22T04:30 [DRY] flower: dry run: built the multiview request (3 images) {"pbr":false,"textureAlignment":"original_image","faceLimit":6000}; ledger ¥346.57; one call is about ¥46.5
