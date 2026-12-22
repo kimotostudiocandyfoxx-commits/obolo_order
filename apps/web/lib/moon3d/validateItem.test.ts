@@ -133,7 +133,7 @@ describe('validate-item: the rules', () => {
 });
 
 describe('validate-item: the default catalog\'s own shapes pass as GLBs (--builtin)', () => {
-  for (const c of DEFAULT_CATALOG) {
+  for (const c of DEFAULT_CATALOG.filter((x) => x.source === 'builtin')) {
     it(c.id, () => {
       const g = SHAPES[c.shape](), pos = g.attributes.position.array as Float32Array;
       const r = run(glb(new Float32Array(pos)), { builtin: true });
