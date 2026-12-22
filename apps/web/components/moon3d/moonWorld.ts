@@ -47,7 +47,8 @@ import { buildRocket, type RocketBuild, type RocketData } from './rocketModel';
 import { createRocketPlay } from './rocketPlay';
 import { createRocketFx, type RocketFx } from './rocketFx';
 import { getBrushCover, type BrushCover } from './brushCover';
-import { paletteFromPixels, DEFAULT_PALETTE } from '@/lib/moon3d/brushCover';
+import { DEFAULT_PALETTE } from '@/lib/moon3d/brushCover';
+import { PLANETS } from '@/lib/planet/planets';
 import { createPlacementWorld, type PlaceWorld } from './placementWorld';
 import { spotById, type Catalog } from '@/lib/moon3d/itemPlacement';
 import type { PlacementController } from '@/lib/moon3d/placementController';
@@ -718,9 +719,8 @@ export function createMoonWorld(o: WorldOpts) {
       const so = skyObjs.find((q) => q.p.id === id) ?? skyObjs[0]; if (!so) return null;
       const d = so.mesh.position.clone().sub(cam.position).normalize();
       let pl = palettes.get(so.p.id);
-      if (!pl) { // the colours of the disc's own picture (once): the cover paints with them, the arrival page gets the same eight
-        pl = DEFAULT_PALETTE;
-        try { const im = so.mat.map?.image as CanvasImageSource & { width?: number; height?: number } | undefined; if (im && (im.width ?? 0) > 8) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; g.drawImage(im, 0, 0, 64, 64); pl = paletteFromPixels(g.getImageData(0, 0, 64, 64).data, 64, 64); } } catch { /* tainted or not ready: the default */ }
+      if (!pl) { // the destination's own paint tokens (lib/planet/planets.ts paint.wipe, the colours the planet-warp wipe already uses)
+        pl = [...((PLANETS as Record<string, { paint: { wipe: readonly string[] } }>)[so.p.id]?.paint.wipe ?? DEFAULT_PALETTE)];
         palettes.set(so.p.id, pl); brushCover()?.setPalette(pl); brushCover()?.warm();
       }
       return { dir: { x: d.x, y: d.y, z: d.z }, palette: pl };
