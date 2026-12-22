@@ -242,7 +242,7 @@ const mirrorRef = async () => { // cloud1 moved to the target layout, glass pain
 const magentaCircle = async (buf) => { // fit the flat magenta glass in a generated picture
   const { data, info } = await sharp(buf).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   let n = 0, sx = 0, sy = 0;
-  for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) { const i = (y * info.width + x) * 3; if (data[i] > 170 && data[i + 2] > 170 && data[i + 1] < 120) { n++; sx += x; sy += y; } }
+  for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) { const i = (y * info.width + x) * 3; if (data[i] > 150 && data[i + 2] > 130 && data[i + 1] < Math.min(data[i], data[i + 2]) - 50) { n++; sx += x; sy += y; } }
   return n < 20000 ? null : { cx: sx / n, cy: sy / n, r: Math.sqrt(n / Math.PI), n };
 };
 const placeMirror = async (rawBuf, cutBuf) => { // move+scale so the glass circle sits exactly at G, then paste cloud1's own glass disc (opaque, clean)
@@ -261,7 +261,7 @@ const placeMirror = async (rawBuf, cutBuf) => { // move+scale so the glass circl
 };
 const earsPrompt = (id) => {
   const [tint, ears] = MIRRORS[id];
-  return `Draw EXACTLY the same round cloud-puff magic mirror as in the reference picture: the same ring of soft billowing fluffy cotton-cloud puffs, the same size, the same round shape and the same flat bright magenta (#FF00FF) circle in the middle at exactly the same position and size (keep the magenta circle perfectly flat, round and unchanged, nothing painted in it). Change only: the cloud puffs are tinted ${tint}, with soft shading and a faint pearly iridescent sheen, and it has ${ears}. The ears sit on the outside of the ring (above the ring), in the empty white space at the top, and are part of the mirror. Markings only on the clouds, nothing on the magenta circle. A few tiny flat white sparkle stars on the puffs. Plain flat pure white background, no shadow, no text, no face, no people, no hands, no stand. ${STYLE}${HARD}`;
+  return `Draw EXACTLY the same round cloud-puff magic mirror as in the reference picture: the same ring of soft billowing fluffy cotton-cloud puffs, the same size, the same round shape and the same flat bright magenta (#FF00FF) circle in the middle at exactly the same position and size (keep the magenta circle perfectly flat, round and unchanged, nothing painted in it). Change only: the cloud puffs are tinted ${tint}, with soft shading and a faint pearly iridescent sheen, and it has ${ears}. The ears sit on the outside of the ring (above the ring), in the empty white space at the top, and are part of the mirror. Only the EARS (and horns for the sheep) are added: do NOT draw any animal face, head, eyes or body. Markings only on the clouds, nothing on the magenta circle. A few tiny flat white sparkle stars on the puffs. Plain flat pure white background, no shadow, no text, no face, no people, no hands, no stand. ${STYLE}${HARD}`;
 };
 
 if (TASK === 'ears-prev') { // cheap preview of the idea with the reference-capable klein model
