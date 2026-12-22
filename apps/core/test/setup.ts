@@ -2,6 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
 import { buildApp } from '../src/app';
 import type { OldApiBridge } from '../src/auth/bridge';
+import type { MailSender } from '../src/auth/mail';
 import { loadConfig, type CoreConfig } from '../src/config';
 import { migrate } from '../src/db/migrate';
 import type { Db } from '../src/db/db';
@@ -28,11 +29,11 @@ export const idOf = (name: string): string => uuidv5(name, NS);
 export type World = Awaited<ReturnType<typeof makeWorld>>;
 
 /** a server on a fresh database with a movable clock and small builders for users, friendships and works */
-export async function makeWorld(o: { bridge?: OldApiBridge | null; cfg?: CoreConfig; start?: string } = {}) {
+export async function makeWorld(o: { bridge?: OldApiBridge | null; cfg?: CoreConfig; start?: string; mail?: MailSender } = {}) {
   const h = await makeDb();
   let now = new Date(o.start ?? '2026-12-20T12:00:00Z');
   const clock = () => now;
-  const app = buildApp({ cfg: o.cfg ?? testConfig(), db: h.db, ping: async () => void (await h.pg.query('SELECT 1')), bridge: o.bridge ?? null, clock });
+  const app = buildApp({ cfg: o.cfg ?? testConfig(), db: h.db, ping: async () => void (await h.pg.query('SELECT 1')), bridge: o.bridge ?? null, clock, ...(o.mail ? { mailSender: o.mail } : {}) });
   await app.ready();
   const w = {
     ...h,

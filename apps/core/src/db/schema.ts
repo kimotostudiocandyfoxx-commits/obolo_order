@@ -189,4 +189,47 @@ export const faceConsents = pgTable(
   (t) => [index('face_consents_user_idx').on(t.userId, t.acceptedAt)],
 );
 
-export const allTables = { coreMeta, users, faceConsents, friendships, blocks, media, works, workVersions, plazas, headAssets, events };
+/** core-native login (migration 0006): no e-mail address, no code and no token is stored in the clear (hashes only) */
+export const authIdentities = pgTable(
+  'auth_identities',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    kind: text('kind').notNull(),
+    identifierHash: text('identifier_hash').notNull(),
+    test: boolean('test').notNull(),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('auth_identities_user_idx').on(t.userId)],
+);
+export const loginCodes = pgTable(
+  'login_codes',
+  {
+    id: uuid('id').primaryKey(),
+    emailHash: text('email_hash').notNull(),
+    codeHash: text('code_hash').notNull(),
+    ipHash: text('ip_hash'),
+    attempts: integer('attempts').notNull().default(0),
+    createdAt: ts('created_at').notNull(),
+    expiresAt: ts('expires_at').notNull(),
+    consumedAt: ts('consumed_at'),
+    test: boolean('test').notNull(),
+  },
+  (t) => [index('login_codes_email_idx').on(t.emailHash, t.createdAt)],
+);
+export const sessions = pgTable(
+  'sessions',
+  {
+    tokenHash: text('token_hash').primaryKey(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    method: text('method').notNull(),
+    createdAt: ts('created_at').notNull(),
+    expiresAt: ts('expires_at').notNull(),
+    lastUsedAt: ts('last_used_at'),
+    revokedAt: ts('revoked_at'),
+    test: boolean('test').notNull(),
+  },
+  (t) => [index('sessions_user_idx').on(t.userId)],
+);
+
+export const allTables = { coreMeta, users, faceConsents, authIdentities, loginCodes, sessions, friendships, blocks, media, works, workVersions, plazas, headAssets, events };

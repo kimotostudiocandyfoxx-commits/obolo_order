@@ -5,6 +5,7 @@ import { loadConfig } from '../src/config';
 import { migrate } from '../src/db/migrate';
 import type { Db } from '../src/db/db';
 import * as schema from '../src/db/schema';
+import { ConsoleMailSender } from '../src/auth/mail';
 import { seedTest, seedId } from '../src/seed/seed';
 import { seedChatTest } from '../src/seed/seedChat';
 
@@ -25,6 +26,11 @@ async function main() {
     PROFILE_WRITE_ENABLED: process.env.PROFILE_WRITE_ENABLED ?? 'true',
     FACE_PHOTO_ENABLED: process.env.FACE_PHOTO_ENABLED ?? 'false',
     LEGAL_GATE_L1_L12_PASSED: process.env.LEGAL_GATE_L1_L12_PASSED ?? 'false',
+    // e-mail login for the lab: the code is PRINTED in this terminal (console mail sender); never a real mail
+    AUTH_NATIVE_ENABLED: process.env.AUTH_NATIVE_ENABLED ?? 'true',
+    AUTH_SIGNUP_ENABLED: process.env.AUTH_SIGNUP_ENABLED ?? 'true',
+    AUTH_PEPPER: process.env.AUTH_PEPPER ?? 'dev-local-pepper-not-a-secret-0123456789',
+    AUTH_RESEND_SECONDS: process.env.AUTH_RESEND_SECONDS ?? '10',
     LOG_LEVEL: process.env.LOG_LEVEL ?? 'info',
     CORS_ORIGINS: process.env.CORS_ORIGINS ?? '',
   });
@@ -37,9 +43,9 @@ async function main() {
   const db = drizzle(pg, { schema }) as unknown as Db;
   const r = await seedTest(db, { publicDir: null });
   await seedChatTest(db);
-  const app = buildApp({ cfg, db, ping: async () => void (await pg.query('SELECT 1')), bridge: null });
+  const app = buildApp({ cfg, db, ping: async () => void (await pg.query('SELECT 1')), bridge: null, mailSender: new ConsoleMailSender() });
   await app.listen({ port: cfg.PORT, host: cfg.HOST });
-  console.log(JSON.stringify({ msg: 'core dev:local ready', url: `http://127.0.0.1:${cfg.PORT}`, seededUsers: r.users, viewerId: seedId('user:viewer'), hint: 'send header x-dev-user: <viewerId>' }));
+  console.log(JSON.stringify({ msg: 'core dev:local ready', url: `http://127.0.0.1:${cfg.PORT}`, seededUsers: r.users, viewerId: seedId('user:viewer'), hint: 'send header x-dev-user: <viewerId>, or log in with POST /v1/auth/code/request + /verify (the code is printed here)' }));
   const stop = async () => { await app.close(); await pg.close(); process.exit(0); };
   process.once('SIGTERM', stop);
   process.once('SIGINT', stop);

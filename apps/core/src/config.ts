@@ -35,6 +35,24 @@ const Env = z.object({
   PROFILE_WRITE_ENABLED: boolFlag,
   FACE_PHOTO_ENABLED: boolFlag,
   LEGAL_GATE_L1_L12_PASSED: boolFlag,
+  /**
+   * Core-native login (e-mail one-time code), OFF by default. With it on, AUTH_PEPPER (>= 32 characters, a secret) is required.
+   * AUTH_SIGNUP_ENABLED: may a new address create an account? (off = only existing accounts can log in; unknown addresses get the same
+   * answer and no mail). MAIL_REAL_ENABLED: send through the real mail provider (needs MAIL_API_KEY and MAIL_FROM); off = the console
+   * sender, which prints the code and is allowed only with CORE_ENV=test.
+   */
+  AUTH_NATIVE_ENABLED: boolFlag,
+  AUTH_SIGNUP_ENABLED: boolFlag,
+  MAIL_REAL_ENABLED: boolFlag,
+  AUTH_PEPPER: z.string().min(32).optional(),
+  MAIL_API_KEY: z.string().min(1).optional(),
+  MAIL_FROM: z.string().min(3).optional(),
+  AUTH_CODE_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(600),
+  AUTH_RESEND_SECONDS: z.coerce.number().int().min(10).max(600).default(60),
+  AUTH_MAX_CODES_PER_HOUR: z.coerce.number().int().min(1).max(30).default(5),
+  AUTH_MAX_IP_CODES_PER_HOUR: z.coerce.number().int().min(1).max(500).default(20),
+  AUTH_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(5),
+  AUTH_SESSION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   GIT_SHA: z.string().default('dev'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
@@ -48,6 +66,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): CoreConfig {
   }
   const c = parsed.data;
   if (c.CORE_DEV_AUTH === 'on' && c.CORE_ENV !== 'test') throw new Error('CORE_DEV_AUTH=on is only allowed when CORE_ENV=test');
-  if (c.CORE_ENV === 'real' && !c.OLD_API_URL) throw new Error('OLD_API_URL is required when CORE_ENV=real');
+  if (c.CORE_ENV === 'real' && !c.OLD_API_URL && !c.AUTH_NATIVE_ENABLED) throw new Error('OLD_API_URL is required when CORE_ENV=real (or switch AUTH_NATIVE_ENABLED on)');
+  if (c.AUTH_NATIVE_ENABLED && !c.AUTH_PEPPER) throw new Error('AUTH_PEPPER (at least 32 characters) is required when AUTH_NATIVE_ENABLED=true');
+  if (c.MAIL_REAL_ENABLED && (!c.MAIL_API_KEY || !c.MAIL_FROM)) throw new Error('MAIL_API_KEY and MAIL_FROM are required when MAIL_REAL_ENABLED=true');
+  if (c.AUTH_NATIVE_ENABLED && c.CORE_ENV === 'real' && !c.MAIL_REAL_ENABLED) throw new Error('The real environment cannot use the console mail sender: set MAIL_REAL_ENABLED=true');
   return { ...c, devAuth: c.CORE_ENV === 'test' && c.CORE_DEV_AUTH === 'on' };
 }

@@ -5,6 +5,7 @@ import type { Db } from '../db/db';
 import { users } from '../db/schema';
 import { CoreError } from '../errors';
 import type { OldApiBridge } from './bridge';
+import { sessionUser } from './native';
 import { touchSeen, upsertFromOld, type UserRow } from './users';
 
 export interface Viewer {
@@ -21,7 +22,7 @@ const TOKEN_RE = /^[A-Za-z0-9_-]{32,128}$/; // the same shape the old AuthGuard 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface AuthDeps {
-  cfg: Pick<CoreConfig, 'devAuth' | 'CORE_ENV'>;
+  cfg: Pick<CoreConfig, 'devAuth' | 'CORE_ENV' | 'AUTH_NATIVE_ENABLED'>;
   db: Db;
   bridge: OldApiBridge | null;
   clock: () => Date;
@@ -40,9 +41,17 @@ export async function authenticate(req: FastifyRequest, d: AuthDeps): Promise<Vi
     const header = req.headers.authorization ?? '';
     const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
     if (!TOKEN_RE.test(token)) throw new CoreError('UNAUTHENTICATED', 'Login required');
-    if (!d.bridge) throw new CoreError('UPSTREAM_UNAVAILABLE', 'Login service is not configured');
-    const who = await d.bridge.whoAmI(token, req.id);
-    row = await upsertFromOld(d.db, who, now);
+    // core's own session first; a token it does not know falls through to the old login bridge (when one is configured)
+    const own = d.cfg.AUTH_NATIVE_ENABLED ? await sessionUser(d, token) : null;
+    if (own) row = own;
+    else {
+      if (!d.bridge) {
+        if (d.cfg.AUTH_NATIVE_ENABLED) throw new CoreError('UNAUTHENTICATED', 'Login required');
+        throw new CoreError('UPSTREAM_UNAVAILABLE', 'Login service is not configured');
+      }
+      const who = await d.bridge.whoAmI(token, req.id);
+      row = await upsertFromOld(d.db, who, now);
+    }
   }
   if (row.status !== 'active') throw new CoreError('ACCOUNT_DELETED', 'This account was deleted');
   await touchSeen(d.db, row.id, now);

@@ -13,6 +13,8 @@ import { loggerOptions, REQUEST_ID_RE, userPrefix } from './obs/log';
 import { assertMayEnter, assertReleased, buildPlaza, listPlazas, loadOwner, parseIfMatch, patchOwnPlaza, setFriendsOnly } from './plazas/service';
 import { registerChatRoutes } from './chat/routes';
 import { registerProfileRoutes } from './profile/routes';
+import { registerAuthRoutes } from './auth/routes';
+import { ConsoleMailSender, ResendMailSender, type MailSender } from './auth/mail';
 import { assertPlanetsAllowed } from './profile/service';
 import { getPlazaRow, getWorkRow, listFlying, listInside, toDtos, type WorksDeps } from './works/service';
 import { planetOfKind, isReleasedPlanet, type WorkKind } from '@obolo/core-types';
@@ -32,6 +34,8 @@ export interface AppDeps {
   logStream?: NodeJS.WritableStream;
   /** the object store (presigned PUT + probe); the fake in tests, R2 later. Without one, uploads answer 503 (M2). */
   mediaBackend?: MediaBackend;
+  /** where login mails go; tests pass a MemoryMailSender. Default: the real sender when MAIL_REAL_ENABLED, else the console (test env only). */
+  mailSender?: MailSender;
 }
 
 const Id = z.guid();
@@ -224,6 +228,14 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   // --- profile: name, birth year-month, colour, robe style, avatar choice (src/profile; flag-guarded, contract in PROFILE-CONTRACT.md) -----
   registerProfileRoutes(app, { db, cfg, clock, authed });
+
+  // --- core-native login: e-mail one-time code (src/auth/native.ts; AUTH_NATIVE_ENABLED, off by default) ---------------------------------
+  const mail: MailSender =
+    deps.mailSender ??
+    (cfg.MAIL_REAL_ENABLED && cfg.MAIL_API_KEY && cfg.MAIL_FROM
+      ? new ResendMailSender({ apiKey: cfg.MAIL_API_KEY, from: cfg.MAIL_FROM })
+      : new ConsoleMailSender((l) => app.log.info({ mail: 'console' }, l)));
+  registerAuthRoutes(app, { cfg, db, clock, mail, onMailError: (e) => app.log.error({ err: (e as Error).message }, 'login mail failed'), authed });
 
   return app;
 }

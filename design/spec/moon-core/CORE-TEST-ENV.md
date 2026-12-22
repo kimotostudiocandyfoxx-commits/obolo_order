@@ -33,8 +33,11 @@ A real Postgres (only if you want one): `DATABASE_URL=postgres://… CORE_ENV=te
 | `PROFILE_WRITE_ENABLED` | `PUT /v1/me/profile` writes (GET always works and reports `writable`) | false |
 | `FACE_PHOTO_ENABLED` | face avatar / photo step may exist | false |
 | `LEGAL_GATE_L1_L12_PASSED` | the lawyer list (SIGN-OFF.md) is cleared; the owner flips it, nobody else | false |
+| `AUTH_NATIVE_ENABLED` | core's own e-mail-code login (section 5); needs `AUTH_PEPPER` | false |
+| `AUTH_SIGNUP_ENABLED` | may a NEW address create an account (off = existing accounts only) | false |
+| `MAIL_REAL_ENABLED` | send login mail through the real provider (needs `MAIL_API_KEY`, `MAIL_FROM`); off = console sender, test environment only | false |
 
-Face features need BOTH of the last two. A flag value other than `true` / `false` stops the process at start.
+Face features need BOTH `FACE_PHOTO_ENABLED` and `LEGAL_GATE_L1_L12_PASSED`. A flag value other than `true` / `false` stops the process at start.
 
 ## 4. Deployed staging (a plan only; nothing deployed, no money spent)
 
@@ -47,4 +50,38 @@ The core is separate from the old API and from production (own service, own data
 | C. Cloud Run + a free serverless Postgres (e.g. Neon / Supabase free tier) | no GCP database | 0 yen while within the free tier | Another vendor and another place for data to leak from; fine for fictional test data only; sleeps when idle (first request slow). |
 | D. Skip deployed staging; use `dev:local` | iPad on the same Wi-Fi reaches the Mac/PC running it | 0 | Fine for UI work; no one else can try it; not close to production (no Cloud Run limits). |
 
-Recommendation: A, when the owner is ready; until then D for UI work. **Question for the owner: A, B, C or D?** Staging must keep `CORE_ENV=test`, `CORE_DEV_AUTH=off` (login through the token bridge or a seeded test account) once real people try it, and the face flags false.
+**Decision (owner): keep `dev:local` for now; option A is the plan; nothing is deployed.** Staging must keep `CORE_ENV=test`, `CORE_DEV_AUTH=off` (login through the token bridge or a seeded test account) once real people try it, and the face flags false.
+
+## 5. Core-native login (no old API): e-mail one-time code
+
+Off by default (`AUTH_NATIVE_ENABLED`). With it on, the core logs people in itself; a token the core does not know still falls through to the old-login bridge only if `OLD_API_URL` is set (the real environment no longer needs it once native login is on). `x-dev-user` stays a test-environment-only shortcut.
+
+### Routes (errors: `{code, message, details:{field, reason}}`)
+
+| Route | Request | Answer |
+|---|---|---|
+| `POST /v1/auth/code/request` | `{ "email": "a@b.jp" }` | `200 { "ok": true, "resendAfterSeconds": 60 }`. **The same answer for a known address, an unknown one and (signup off) one that may not sign up.** Malformed address `400 BAD_REQUEST {email, invalid}`. Limits `429 RATE_LIMITED` with `details.reason` `resend_too_soon` (60 s between codes), `too_many_codes` (5 per address per hour), `too_many_requests` (20 per client address per hour). |
+| `POST /v1/auth/code/verify` | `{ "email": "a@b.jp", "code": "123456" }` | `200 { "token", "expiresAt", "userId", "isNewAccount" }`. EVERY failure (wrong, expired, used, unknown address, signup closed, locked) is the same `401 UNAUTHENTICATED {code, invalid_code}`. |
+| `POST /v1/auth/logout` | bearer | `200 { "ok": true }`, the session is revoked |
+
+* The token goes in `Authorization: Bearer <token>` on every core route (43 characters, 30-day session; the same shape the existing guard accepts). New account: `isNewAccount: true`, the display name is a placeholder, `GET /v1/me/profile` says `complete:false`, so the client shows the profile step next.
+* Code: 6 digits, valid 10 minutes, one use, a newer code replaces older ones, 5 wrong tries kill the code. Sign-up and login are the same two calls.
+* Storage: the address itself is NOT stored: only HMAC-SHA256(pepper, address) for lookup; codes are stored as HMAC, session tokens as SHA-256. A test environment makes `kind:'test'` users, the real one never holds test rows.
+* Mail is sent in the background, so a slow or failing provider changes neither the answer nor its timing. Failed sends are logged without the address or code.
+* Limits are counted for every address alike (also for unknown ones, where no mail is sent). There is no per-client limit on `verify` itself; the 5-try code lock plus the hourly code limits bound guessing to 25 guesses per address per hour (1 in 40,000). Set Fastify `trustProxy` when deployed behind Cloud Run so the client address is the real one (not built; today `req.ip` is the direct peer).
+* **Passkey later:** `auth_identities(kind, identifier_hash)` already allows `kind='passkey'`, and `sessions.method` allows `'passkey'`; a passkey adds its two routes (register / assert) and rows, nothing else changes. Not built. Step-up for money (DECISIONS #9) is not built either.
+* Open (owner / legal): invite-only vs open sign-up (`AUTH_SIGNUP_ENABLED`); account recovery when the e-mail is lost (none yet); the guardian-permission check mark is self-declared (**legal L4**).
+
+### Mail sender and provider options (nothing signed up, nothing paid, nothing sent)
+
+`MailSender` is one small interface (`src/auth/mail.ts`). Today: `ConsoleMailSender` (prints the mail, test environment only; the config refuses it with `CORE_ENV=real`), `MemoryMailSender` (tests), and `ResendMailSender` (plain `fetch` to Resend's HTTP API, built only with `MAIL_REAL_ENABLED=true`). **The Resend sender is tested against a fake only; it has never talked to the live service**: send one test mail before relying on it. Any provider needs a sending domain with SPF / DKIM DNS records (a domain cost, about 1,500-3,000 yen a year, is separate). Rough prices from memory, check before choosing:
+
+| Provider | Free / entry | Beyond | Notes |
+|---|---|---|---|
+| Resend | about 3,000 mails a month free (100 a day cap) | about 20 USD a month for 50,000 | simplest API; what the adapter targets |
+| Amazon SES | none to speak of | about 0.10 USD per 1,000 mails | cheapest at volume; AWS account, production-access request, a different API (needs its own adapter class) |
+| Postmark | small trial | from about 15 USD a month (10,000 mails) | good delivery reputation; own adapter |
+| SendGrid / Mailgun | trials, free plans change often | paid tiers | own adapter |
+| Own SMTP (e.g. a Workspace relay) | depends on the plan | daily caps | needs an SMTP client dependency; not recommended for login mail |
+
+At the 300-person test, a few thousand mails a month is the upper bound, inside the free tier of the first row.
