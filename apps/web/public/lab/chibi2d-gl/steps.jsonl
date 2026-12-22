@@ -24,3 +24,6 @@
 {"at":"2026-12-22T13:02:19.928Z","id":"e05","step":"gl-PA","model":"openai:gpt-image@2.5-sunburst","ok":true,"usd":0.0319,"genUsd":0.0313,"genS":18.3,"totalS":27.5,"why":"gate ok"}
 {"at":"2026-12-22T13:02:43.935Z","id":"e10","step":"gl-PA","model":"openai:gpt-image@2.5-sunburst","ok":true,"usd":0.0319,"genUsd":0.0313,"genS":15,"totalS":23.7,"why":"gate ok"}
 {"at":"2026-12-22T13:03:09.984Z","id":"d05","step":"gl-PA","model":"openai:gpt-image@2.5-sunburst","ok":true,"usd":0.0319,"genUsd":0.0313,"genS":16.5,"totalS":25.8,"why":"gate ok"}
+{"at":"2026-12-22T13:05:19.049Z","id":"e05","step":"gl-PW","model":"openai:gpt-image@2.5-sunburst","ok":true,"usd":0.0319,"genUsd":0.0313,"genS":80.4,"totalS":91,"why":"gate ok"}
+{"at":"2026-12-22T13:05:47.364Z","id":"e10","step":"gl-PW","model":"openai:gpt-image@2.5-sunburst","ok":true,"usd":0.0319,"genUsd":0.0313,"genS":16.7,"totalS":28,"why":"gate ok"}
+{"at":"2026-12-22T13:06:14.250Z","id":"d05","step":"gl-PW","model":"openai:gpt-image@2.5-sunburst","ok":true,"usd":0.0319,"genUsd":0.0313,"genS":16.2,"totalS":26.6,"why":"gate ok"}
