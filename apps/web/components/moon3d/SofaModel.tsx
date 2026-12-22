@@ -64,6 +64,7 @@ export function buildSofa(p: SofaParams = SOFA): SofaBuild {
 // the real Tripo models (owner-approved): sofa A /lab/moon/sofa.glb (3.0 long on x, 1.69 deep) or sofa B /lab/moon/sofa_b.glb (2.21 deep), and
 // /lab/moon/cloudring.glb (4.4 wide, 1.0 tall). Preloaded before the plaza shows (preloadSofaAssets); buildSofaGlb() then builds synchronously from the cache.
 // ---------------------------------------------------------------------------------------------------------------------------------
+import { tintMember } from './memberTint';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLB_RING, GLB_SOFAS, RING_FLOOR, RING_SCALE_Y, RING_TINT, SOFA_LIFT, SOFA_TINT, SOFA_YAW, glbSeats, type SofaVariant } from '@/lib/moon3d/sofaGlb';
@@ -109,7 +110,9 @@ export function buildSofaGlb(v: SofaVariant = 'a', decorate: <M extends THREE.Ma
   const sofa = cache.sofa.clone(true);
   sofa.rotation.y = SOFA_YAW;
   sofa.position.y = SOFA_LIFT;
-  const mats = [...toToon(ring, RING_TINT), ...toToon(sofa, SOFA_TINT)].map((m, i) => decorate(m, 'sofa' + i));
+  const sofaMats = toToon(sofa, SOFA_TINT);
+  const mats = [...toToon(ring, RING_TINT), ...sofaMats].map((m, i) => decorate(m, 'sofa' + i));
+  sofaMats.forEach((m) => tintMember(m as THREE.MeshToonMaterial, v === 'a' ? 'sofa' : 'sofa_b')); // member colour (?mc=, off by default)
   group.add(ring, sofa);
   const wood = decorate(toonMat({ color: PAL.wood }), 'wood');
   const T = S.table;

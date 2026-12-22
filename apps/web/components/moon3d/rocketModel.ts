@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { toonMat } from './paint';
+import { tintMember } from './memberTint';
 import { ROCKET, DOOR_OPEN_RAD, rocketDoorYaw, doorTweenDone, doorTweenValue, rocketIdle, type DoorTween, type RocketPlace, type V3 } from '@/lib/moon3d/rocket';
 
 /**
@@ -61,6 +62,7 @@ export function buildRocket(data: RocketData, place: RocketPlace, decorate: <M e
     // the glass keeps its baked texture but is its own node with its own material, a little cooler (a tint) so it reads as glass against the cream hull
     const nm = decorate(toonMat(interior ? { color: new THREE.Color(1, 1, 1), vertexColors: true, side: THREE.DoubleSide } : { map: old.map ?? null, color: glass ? new THREE.Color(0.9, 0.95, 1.12) : new THREE.Color(1, 1, 1), side: THREE.FrontSide }), 'rocket' + mats.length);
     if (nm.map) nm.map.colorSpace = THREE.SRGBColorSpace;
+    if (!interior && !glass) tintMember(nm as THREE.MeshToonMaterial, 'rocket_door'); // member colour (?mc=, off by default)
     m.material = nm; mats.push(nm);
   });
   const rocket = src.getObjectByName('rocket') as THREE.Mesh;
