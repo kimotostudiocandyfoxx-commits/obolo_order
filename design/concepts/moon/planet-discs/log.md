@@ -56,3 +56,8 @@
 - 2026-12-22T05:10 plan MOON_MD: bg=transparent, prompt 1675 chars, ref design/concepts/moon/planet-discs/refs/r4-moon-base.webp exists=true, already made=false
 - 2026-12-22T05:10 plan MOON_ME: bg=transparent, prompt 1602 chars, ref design/concepts/moon/planet-discs/refs/r4-moon-base.webp exists=true, already made=false
 - 2026-12-22T05:10 plan MOON_MF: bg=transparent, prompt 1605 chars, ref design/concepts/moon/planet-discs/refs/r4-moon-base.webp exists=true, already made=false
+- 2026-12-22T05:11 MOON_MC: ok ¥9.74 (cost field 0.062807) 1024x1024 alpha=true 521748 bytes (total ¥234.0)
+- 2026-12-22T05:12 MOON_MD: ok ¥9.75 (cost field 0.062882) 1024x1024 alpha=true 584512 bytes (total ¥243.8)
+- 2026-12-22T05:12 MOON_ME: ok ¥9.73 (cost field 0.062797) 1024x1024 alpha=true 567940 bytes (total ¥253.5)
+- 2026-12-22T05:13 MOON_MF: ok ¥9.73 (cost field 0.062802) 1024x1024 alpha=true 564262 bytes (total ¥263.2)
+- 2026-12-22T05:13 run done: ¥263.2

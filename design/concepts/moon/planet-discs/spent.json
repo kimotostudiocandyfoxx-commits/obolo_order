@@ -1,5 +1,5 @@
 {
- "yen": 224.29,
+ "yen": 263.24,
  "costs": [
   {
    "pic": "SATURN",
@@ -207,6 +207,42 @@
    "size": "1024x1024",
    "hasAlpha": true,
    "bytes": 492924
+  },
+  {
+   "pic": "MOON_MC",
+   "bg": "transparent",
+   "yen": 9.74,
+   "usd": 0.062807,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 521748
+  },
+  {
+   "pic": "MOON_MD",
+   "bg": "transparent",
+   "yen": 9.75,
+   "usd": 0.062882,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 584512
+  },
+  {
+   "pic": "MOON_ME",
+   "bg": "transparent",
+   "yen": 9.73,
+   "usd": 0.062797,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 567940
+  },
+  {
+   "pic": "MOON_MF",
+   "bg": "transparent",
+   "yen": 9.73,
+   "usd": 0.062802,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 564262
   }
  ]
 }
