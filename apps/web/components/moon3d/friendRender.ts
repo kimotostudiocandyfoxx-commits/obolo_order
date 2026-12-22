@@ -7,6 +7,11 @@ import { KIT_MEMBERS, whoOf } from '@/lib/moon3d/friendSource';
 import { toonRamp } from './paint';
 import { FULL_HEADS, FULL_HEADS_MOON } from '@/lib/moon3d/feel';
 
+/** perf switch (design/spec/moon-core/PERF-NOTES.md): friends start on the light heads and fetch a full head when it is first needed; false restores the old all-full-first loading */
+export const LAZY_FULL_HEADS = true;
+const fullUrl = (id: string) => `/lab/planet-mini/heads/${id}.glb`;
+const lodUrl = (id: string) => `/lab/moon/heads_lod/${id}.glb`;
+
 /**
  * The Jupiter simplified friend model for the Moon plaza (friendKits.ts, the same module the Jupiter plaza uses): per kit instanced bodies (1 body draw
  * + 1 wing draw), the member's real head on the nearest friend and a baked head card (2 triangles, 1 draw) on the rest. Built exactly like the Jupiter plaza:
@@ -41,7 +46,10 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16,
     headScale: 0.5, headMode: 'full' as const, fullHeads: source === 'jupiterKit' ? FULL_HEADS : FULL_HEADS_MOON, form: 'winged' as const, // fullIn / fullOut: the kit's defaults (8 / 9.5 units), as on Jupiter
   };
   // the Moon friend (lib/trip3d/moonFriendKits.ts) takes Jupiter's options and head code as they are; 'standin' = its coded body (what draws before the modelled one has loaded)
-  const kits = source === 'jupiterKit' ? createFriendKits(o) : source === 'moonWalk' ? createMoonWalkKits({ ...o, body: 'glb', heads: headOpts?.heads, realHeads: headOpts?.realHeads, headLodUrls: KIT_MEMBERS.map((id) => `/lab/moon/heads_lod/${id}.glb`) }) : createMoonFriendKits({ ...o, body: source === 'standin' ? 'coded' : 'glb', bodyUrl });
+  // perf (audit 2026-12-22): the friends start on the light heads (1200 tris, ~45 KB each) and a member's full head (4000 tris, ~100 KB) is fetched the first time a friend of theirs is near enough to wear it.
+  // false = all 7 full heads are fetched before any head shows (the old way)
+  const lazyHeads = LAZY_FULL_HEADS && source === 'moonWalk' && (headOpts?.heads ?? 'lod') === 'lod';
+  const kits = source === 'jupiterKit' ? createFriendKits(o) : source === 'moonWalk' ? createMoonWalkKits({ ...o, body: 'glb', heads: headOpts?.heads, realHeads: headOpts?.realHeads, ...(lazyHeads ? { lazyFull: (i: number) => loadHead(fullUrl(KIT_MEMBERS[i % KIT_MEMBERS.length]), -90) } : { headLodUrls: KIT_MEMBERS.map((id) => lodUrl(id)) }) }) : createMoonFriendKits({ ...o, body: source === 'standin' ? 'coded' : 'glb', bodyUrl });
   const walkKit = source === 'moonWalk' ? (kits as ReturnType<typeof createMoonWalkKits>) : null;
   const bakeScene = new THREE.Scene();
   bakeScene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#bfe0a0'), 1.55));
@@ -73,7 +81,7 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16,
     bakeScene.remove(obj);
   };
   const ready = (async () => {
-    const parts = await Promise.all(KIT_MEMBERS.map((id) => loadHead(`/lab/planet-mini/heads/${id}.glb`, -90)));
+    const parts = await Promise.all(KIT_MEMBERS.map(async (id) => (lazyHeads ? (await loadHead(lodUrl(id), -90)) ?? loadHead(fullUrl(id), -90) : loadHead(fullUrl(id), -90))));
     if (gone) return;
     for (const p of parts) if (p) keep(p.geo);
     kits.setHeads(parts);

@@ -154,10 +154,10 @@ export const REAL_HEADS = 3;
 /** a head is real inside HEAD_IN (the plaza passes Jupiter units as the distance) and goes back to the LOD past HEAD_OUT; both only while it is among the nearest `realHeads` */
 export const HEAD_IN = 16, HEAD_OUT = 18;
 export type HeadMode = 'lod' | 'bake' | '3d';
-export type MoonWalkOptions = MoonKitOptions & { heads?: HeadMode; realHeads?: number; /** the LOD head GLB per member (same order as setHeads) */ headLodUrls?: string[] };
+export type MoonWalkOptions = MoonKitOptions & { heads?: HeadMode; realHeads?: number; /** the LOD head GLB per member (same order as setHeads) */ headLodUrls?: string[]; /** perf: when set, setHeads gets the LOD heads and a member's full head (4000 tris) is fetched here the first time one of its friends is drawn as a real head */ lazyFull?: (member: number) => Promise<HeadPart | null> };
 
 export function createMoonWalkKits(o: MoonWalkOptions) {
-  const { body: _b, bodyUrl, heads: headsOpt = 'lod', realHeads = REAL_HEADS, headLodUrls, ...ko } = o;
+  const { body: _b, bodyUrl, heads: headsOpt = 'lod', realHeads = REAL_HEADS, headLodUrls, lazyFull, ...ko } = o;
   const ownHeads = headsOpt !== 'bake';
   const realN = headsOpt === '3d' ? 9999 : realHeads;
   const inner = createFriendKits({ ...ko, form: 'winged', ...(ownHeads ? { fullHeads: 0 } : {}) });
@@ -228,7 +228,7 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
   const chins: number[] = [];
   let nHeads = 0;
   // our own head layer: per member a full and a LOD instanced mesh, one material (the head texture, toon ramp, the host's bend)
-  type HeadSet = { full: THREE.InstancedMesh; lod: THREE.InstancedMesh; nFull: number; nLod: number };
+  type HeadSet = { full: THREE.InstancedMesh; lod: THREE.InstancedMesh; nFull: number; nLod: number; fullMat: THREE.MeshToonMaterial | null; asked: boolean };
   const headSets: HeadSet[] = [];
   const realNow = new Set<number>();
   const HEAD_H = 0.62 * (o.headScale ?? 0.5);
@@ -236,8 +236,10 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
     list.forEach((hp, i) => {
       if (!hp) return;
       const mat = keep(o.decorate(new THREE.MeshToonMaterial({ gradientMap: o.gradientMap, map: hp.map ?? undefined, color: 0xffffff }), 'kmoonhead'));
-      const mk = (geo: THREE.BufferGeometry) => { const m = new THREE.InstancedMesh(geo, mat, max); m.frustumCulled = false; m.count = 0; group.add(m); return m; };
-      const set: HeadSet = { full: mk(hp.geo), lod: mk(hp.geo), nFull: 0, nLod: 0 };
+      // lazy full heads: the 'full' mesh has its own material (the full head's texture is swapped in when it arrives); same shader, so no extra program
+      const fullMat = lazyFull ? keep(o.decorate(new THREE.MeshToonMaterial({ gradientMap: o.gradientMap, map: hp.map ?? undefined, color: 0xffffff }), 'kmoonhead')) : null;
+      const mk = (geo: THREE.BufferGeometry, m0: THREE.Material = mat) => { const m = new THREE.InstancedMesh(geo, m0, max); m.frustumCulled = false; m.count = 0; group.add(m); return m; };
+      const set: HeadSet = { full: mk(hp.geo, fullMat ?? mat), lod: mk(hp.geo), nFull: 0, nLod: 0, fullMat, asked: false };
       headSets[i] = set;
       // the decimated head replaces the full geometry in the LOD mesh once it has loaded (until then, or if it fails, the LOD mesh shows the full head)
       const url = headLodUrls?.[i];
@@ -325,6 +327,10 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
             const rank = n, dd = f.d ?? 0, id = f.id ?? n;
             const was = realNow.has(id), real = rank < realN && (headsOpt === '3d' || (was ? dd < HEAD_OUT : dd < HEAD_IN));
             if (real !== was) (real ? realNow.add(id) : realNow.delete(id));
+            if (real && lazyFull && !set.asked) {
+              set.asked = true;
+              void lazyFull((nHeads ? f.who % nHeads : 0)).then((fp) => { if (fp && set.fullMat) { keep(fp.geo); set.full.geometry = fp.geo; set.fullMat.map = fp.map ?? null; set.fullMat.needsUpdate = true; } }).catch(() => undefined);
+            }
             const pose = walkPose(s.amp, s.run, s.phase, idleT);
             qh.setFromAxisAngle(YUP, yaw + ns.yaw);
             qx.setFromAxisAngle(XAXIS, pose.lean);
