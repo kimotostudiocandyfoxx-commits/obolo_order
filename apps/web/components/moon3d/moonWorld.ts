@@ -12,7 +12,7 @@ import { domeWanted, ease, initial, othersHidden, reduce, type MoonEvent, type M
 import { CHAT, batiShadowK, chatViewShift, stepProgress } from '@/lib/moon3d/chatFlow';
 import { HIDE_S, chatDistFor, circlesOfSolids, detourOffset, hideSchedule, pickChatCamera, type HideFig } from '@/lib/moon3d/chatCam';
 import type { Target } from '@/lib/moon3d/tapLogic';
-import { planPath, stepToward, type P2 } from '@/lib/moon3d/walk';
+import { pathLeft, planPath, sitSpeed, stepToward, type P2 } from '@/lib/moon3d/walk';
 import { DOME, WALK_R } from '@/lib/moon3d/params';
 import { BATI_H, batiFormFromQuery, batiSizeFromQuery, createBati, createPlayerAvatar, type Avatar } from './avatar';
 import { createMoonBodyHero, createMoonHero, type MoonBodyHero } from './heroRender';
@@ -331,6 +331,8 @@ export function createMoonWorld(o: WorldOpts) {
   let wantSet = new Set<string>();
   let padLastX = 0, padLastZ = 0;
   let padDwellS = dwellIdle(); // the rim-dwell trigger: disarmed while the picker is up / after it, re-armed once the hero has left the zone (summon.ts dwellStep)
+  let padClosedAt = -1e9; // when the picker last closed (ms): neither the dwell nor a tap may open it again straight away
+  const PAD_COOL_MS = 1500, PAD_TAP_COOL_MS = 450;
   let padExit: { x: number; z: number } | null = null;
   let padBurst = 0; // 0 = none yet, 1 = the opening burst played, 2 = the calm one played
   /** a summoned friend is made if it is not in the plaza's pick (it stands on the pad; it sinks away afterwards unless the ring wants it) */
@@ -372,6 +374,7 @@ export function createMoonWorld(o: WorldOpts) {
   let lightsK = 0, lastScrim = -1;
   let path: P2[] = [];
   let sitStage: 'walk' | 'lie' | 'idle' = 'idle';
+  let sitV = 0; // the sit approach's ground speed (avatar heights / s)
   let picsOk = false;
   const dispatch = (e: MoonEvent) => { const n = reduce(ms, e); if (n !== ms) { ms = n; phaseT = 0; o.onPhase(ms.phase); } };
 
@@ -532,7 +535,7 @@ export function createMoonWorld(o: WorldOpts) {
     dispatch({ type: 'sit', slot: s.slot });
     path = planPath({ x: P.x, z: P.z }, s.approach);
     if (rocket) path = detourPath({ x: P.x, z: P.z }, path, { x: rocketAt.x, z: rocketAt.z, r: rocketColliderR(rocketAt, SC.HERO_R * U) + 0.05 });
-    sitStage = 'walk';
+    sitStage = 'walk'; sitV = P.speed;
     picsOk = false;
     void loadPics().then(() => { picsOk = true; });
   }
@@ -786,6 +789,7 @@ export function createMoonWorld(o: WorldOpts) {
       if (play && o.rocket?.enter && (t.kind === 'ground' || t.kind === 'none') && ms.phase === 'plaza' && !pad?.isOpen() && hitRocket(e.clientX, e.clientY)) { play.tap(); return; }
       // the sofa sits only when the press began and ended on it (never the end of a steering hold)
       if (t.kind === 'sofa' && (!d.onSofa || d.steered)) return;
+      if (t.kind === 'pad' && performance.now() - padClosedAt < PAD_TAP_COOL_MS) return; // the tap that closed it must not open it again
       o.onTap(t);
     }
   };
@@ -931,7 +935,7 @@ export function createMoonWorld(o: WorldOpts) {
       padLastX = st.x; padLastZ = st.z;
       const dw = dwellStep(padDwellS, { dt, gap: padGap(st.x * U, st.z * U, SC.HERO_R * U), stopped: moved < RIM_STOP_SPEED, plaza: ms.phase === 'plaza' && run.phase !== 'running', open: pad.isOpen() });
       padDwellS = dw.s;
-      if (dw.fire) pad.open();
+      if (dw.fire && performance.now() - padClosedAt >= PAD_COOL_MS) pad.open(); // never within PAD_COOL_MS of a close, whatever the trigger state says
       // the picker is up (tap or dwell): the hero WALKS round to the front of the shell (summon.ts padHeroSlot) on a path clear of the sofa / dome / pad / friends, and faces the shell
       const pickerOn = pad.isOpen() && ms.phase === 'plaza';
       if (pickerOn && !padWasOpen) {
@@ -940,6 +944,7 @@ export function createMoonWorld(o: WorldOpts) {
         padWalk = { wp: planRun({ x: P.x, z: P.z }, padHeroSlot(), circ), i: 0 };
       }
       // the picker just closed (back / swipe away / confirmed): the hero steps back out of the trigger zone
+      if (!pickerOn && padWasOpen) padClosedAt = performance.now();
       if (!pickerOn && padWasOpen && ms.phase === 'plaza' && pad.phase() === 'closed') padExit = padExitSpot(padColliderR(SC.HERO_R * U));
       padWasOpen = pickerOn;
       if (!pickerOn) padWalk = null;
@@ -981,13 +986,15 @@ export function createMoonWorld(o: WorldOpts) {
     if (ms.phase === 'seatedLoading' && sitStage === 'walk') {
       const tgt = path[0];
       if (tgt) {
-        const r = stepToward({ x: P.x, z: P.z }, tgt, dt, SPEED * U);
+        // the same gait speeds as steering (a far seat is run to, a near one walked to) with a ramp; the ground speed goes to st.vx so the legs follow it (no dragging)
+        sitV = sitSpeed(sitV, { dt, remaining: pathLeft({ x: P.x, z: P.z }, path), last: path.length === 1, walk: walkSpeedJ(SC.HERO_H_J) * U, run: runSpeedJ(SC.HERO_H_J) * U });
+        const r = stepToward({ x: P.x, z: P.z }, tgt, dt, Math.max(sitV, 0.05));
         const dx = r.pos.x - P.x, dz = r.pos.z - P.z;
-        if (dx * dx + dz * dz > 1e-8) { P.yaw = lerpAngle(P.yaw, Math.atan2(dx, dz), 1 - Math.exp(-14 * dt)); moving = true; }
+        if (dx * dx + dz * dz > 1e-8) { P.yaw = lerpAngle(P.yaw, Math.atan2(dx, dz), 1 - Math.exp(-14 * dt)); st.face = Math.PI - P.yaw; st.vx = dx / U / Math.max(dt, 1e-3); st.vz = dz / U / Math.max(dt, 1e-3); moving = true; }
         st.x = r.pos.x / U; st.z = r.pos.z / U;
         if (r.arrived) path.shift();
       }
-      if (!path.length) sitStage = 'lie';
+      if (!path.length) { sitStage = 'lie'; sitV = 0; st.vx = st.vz = 0; }
     }
     P.x = st.x * U; P.z = st.z * U;
     focusStep(dt);
