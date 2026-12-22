@@ -1,0 +1,51 @@
+{
+ "yen": 1.535,
+ "dry": false,
+ "costs": [
+  {
+   "id": "morph-cat",
+   "yen": 0.171,
+   "kb": 23
+  },
+  {
+   "id": "morph-sheep",
+   "yen": 0.171,
+   "kb": 27
+  },
+  {
+   "id": "morph-tiger",
+   "yen": 0.171,
+   "kb": 27
+  },
+  {
+   "id": "fur-cat",
+   "yen": 0.171,
+   "kb": 26
+  },
+  {
+   "id": "fur-sheep",
+   "yen": 0.171,
+   "kb": 29
+  },
+  {
+   "id": "fur-tiger",
+   "yen": 0.171,
+   "kb": 35
+  },
+  {
+   "id": "hood-cat",
+   "yen": 0.171,
+   "kb": 31
+  },
+  {
+   "id": "hood-sheep",
+   "yen": 0.171,
+   "kb": 28
+  },
+  {
+   "id": "hood-tiger",
+   "yen": 0.171,
+   "kb": 26
+  }
+ ]
+}

@@ -30,3 +30,13 @@
 - 2026-12-22T13:31 cloud4: ok gen ¥8.46 cut ¥0.09 (total ¥34.2) 106 KB
 - 2026-12-22T13:32 cloud5: ok gen ¥8.46 cut ¥0.09 (total ¥42.8) 101 KB
 - 2026-12-22T13:32 run done (mirror2): ¥42.76
+- 2026-12-22T13:33 morph-cat: ok ¥0.171 (total ¥0.17)
+- 2026-12-22T13:33 morph-sheep: ok ¥0.171 (total ¥0.34)
+- 2026-12-22T13:33 morph-tiger: ok ¥0.171 (total ¥0.51)
+- 2026-12-22T13:33 fur-cat: ok ¥0.171 (total ¥0.68)
+- 2026-12-22T13:33 fur-sheep: ok ¥0.171 (total ¥0.85)
+- 2026-12-22T13:33 fur-tiger: ok ¥0.171 (total ¥1.02)
+- 2026-12-22T13:33 hood-cat: ok ¥0.171 (total ¥1.19)
+- 2026-12-22T13:33 hood-sheep: ok ¥0.171 (total ¥1.36)
+- 2026-12-22T13:34 hood-tiger: ok ¥0.171 (total ¥1.53)
+- 2026-12-22T13:34 run done (bati): ¥1.53
