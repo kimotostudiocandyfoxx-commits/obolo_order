@@ -14,8 +14,10 @@ export async function splitSheet(sharp, sheetPng, outDir, fill = 0.6, log = cons
   const runs = []; let st = -1, gap = 0;
   for (let x = 0; x < W; x++) { if (col[x] > 3) { if (st < 0) st = x; gap = 0; } else if (st >= 0 && ++gap > 24) { runs.push([st, x - gap]); st = -1; gap = 0; } }
   if (st >= 0) runs.push([st, W - 1]);
-  const cuts = runs.length === 3 ? [0, Math.round((runs[0][1] + runs[1][0]) / 2), Math.round((runs[1][1] + runs[2][0]) / 2), W] : [0, Math.round(W / 3), Math.round(2 * W / 3), W];
-  log(`split: ${runs.length === 3 ? 'by content columns' : `fallback thirds (found ${runs.length} runs)`} ${JSON.stringify(cuts)}`);
+  // when the views touch (found != 3 runs) cut each boundary at the emptiest column within 90 px of the thirds, never through the middle of an object
+  const quietNear = (c) => { let best = c, bv = 1e9; for (let x = Math.max(1, c - 90); x < Math.min(W - 1, c + 90); x++) { const v = col[x] * 1000 + Math.abs(x - c); if (v < bv) { bv = v; best = x; } } return best; };
+  const cuts = runs.length === 3 ? [0, Math.round((runs[0][1] + runs[1][0]) / 2), Math.round((runs[1][1] + runs[2][0]) / 2), W] : [0, quietNear(Math.round(W / 3)), quietNear(Math.round(2 * W / 3)), W];
+  log(`split: ${runs.length === 3 ? 'by content columns' : `fallback: emptiest columns near the thirds (found ${runs.length} runs)`} ${JSON.stringify(cuts)}`);
   // each view's own content box inside its slab
   const boxes = [];
   for (let i = 0; i < 3; i++) {
