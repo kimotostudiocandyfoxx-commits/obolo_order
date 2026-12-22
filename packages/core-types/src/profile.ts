@@ -55,6 +55,12 @@ export type RobeStyle = z.infer<typeof RobeStyle>;
 export const AVATAR_KINDS = ['face', 'mask', 'animal', 'fullmask'] as const;
 export type AvatarKind = (typeof AVATAR_KINDS)[number];
 
+/*
+ * HOW TO ADD A CHOICE (mask, full mask, animal / ears, glasses shape): add its id to the list below, nothing else. The options endpoint
+ * (`GET /v1/profile/options`) serves these lists, the screens render whatever it returns, the PUT validates against the same lists, and the
+ * database stores free text (no migration). Ids: lower-case letters, digits and hyphens, 2-24 characters. NEVER remove or rename an id that
+ * members may already have chosen (add the new one, keep the old). A new KIND of thing (an accessory) is a new list + new fields: ask first.
+ */
 /**
  * The ready-made no-face menu. CANDIDATE lists (owner fixes the final menu): masks = the member-43 mask layers, animals = the Bati2 species
  * bases. An id outside the list is refused. Adding an id is a one-line change here (backward compatible); removing one is not.
@@ -151,7 +157,7 @@ export interface TierRule {
 }
 export const TIER_RULES: Record<AgeTier, TierRule> = {
   elementary: { planets: false, avatarKinds: ['animal', 'fullmask'], faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' },
-  junior_high: { planets: true, avatarKinds: ['fullmask'], faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' },
+  junior_high: { planets: true, avatarKinds: ['face', 'fullmask'], faceNeedsGuardianPermission: true, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' },
   high_school: { planets: true, avatarKinds: ['face', 'mask', 'animal', 'fullmask'], faceNeedsGuardianPermission: true, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' },
   adult: { planets: true, avatarKinds: ['face', 'mask', 'animal', 'fullmask'], faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: true, purchases: 'allowed' },
 };

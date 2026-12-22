@@ -97,7 +97,7 @@ The day is unknown, so the person counts as born on the **last day** of the mont
 | Tier | Age | planets | avatar kinds | face needs | glasses | purchases |
 |---|---|---|---|---|---|---|
 | `elementary` | 8-12 | **no (Moon only)** | `animal`, `fullmask` | (no face) | - | needs guardian consent |
-| `junior_high` | 13-15 | yes | **`fullmask` only** (full-face masks; no animal, no half mask, **no face**) | (no face) | - | needs guardian consent |
+| `junior_high` | 13-15 | yes | `face` (only with the check mark, see below), else **`fullmask` only** (no animal, no half mask) | guardian-permission check mark | on the eyes only | needs guardian consent |
 | `high_school` | 16-17 | yes | `face`, `mask`, `animal`, `fullmask` | guardian-permission check mark | on the eyes only | needs guardian consent |
 | `adult` | 18+ | yes | `face`, `mask`, `animal`, `fullmask` | nothing | eyes or forehead | allowed (own) |
 
@@ -168,3 +168,17 @@ Existing members have a name (copied from the old login) and no profile: `comple
   A non-face avatar takes none of the three (`not_allowed`; `null` is fine). Unknown values are `invalid`. Switching away from a face clears them.
 * **Read fields (profile and friends' view):** `glassesId`, `glassesWear`, `earsId` (each nullable); the friend view still shows nothing about birth, tier or consent.
 * **Sign-up is invite-only** (section "Login" in `CORE-TEST-ENV.md`): `POST /v1/auth/code/request` takes an optional `inviteCode` string; the answer never tells whether it was valid.
+
+
+## Update 2 (owner, later the same day; supersedes the junior-high lines above)
+
+* **Junior high (13-15) is back to the high-school rule for a face:** check mark recorded (`faceConsent.guardianPermissionChecked: true`) -> `face` is allowed, with `glassesId` + `glassesWear: 'eyes'` (forehead refused, `eyes_required`) + `earsId` required. **Unchecked -> `fullmask` only** (no animal, no half mask). A junior-high face is **not** Moon-only and has **no** planet mask: `planetAvatar` in the request stays refused and in responses equals `avatar`; `permissions.faceMoonOnly` stays and is always false. `permissions.avatarKinds` for a junior-high member is `['fullmask']` until the mark is recorded, then `['face','fullmask']` (flags permitting); `faceNeedsGuardianPermission` is true for junior high and high school.
+* **Elementary (8-12):** never a face; `animal` or `fullmask`.
+* **The menus grow.** The UI must render whatever `GET /v1/profile/options` returns (`avatarCatalog.mask|animal|fullmask`, `glasses`, `glassesWear`, `ears`, `memberColors`, `robeStyles`) and never hard-code a list. To add an item: add its id to the list in `packages/core-types/src/profile.ts` (one place; ids are lower-case letters, digits, hyphens, 2-24 characters), add its art, ship. No migration, no screen change. Never remove or rename an id members may have chosen. A new kind of thing (e.g. accessories) is a new list plus new fields: ask first.
+
+### Face photo: requirements for the FUTURE photo route (nothing is built; flags stay off)
+
+1. The original photo is **discarded right after the stylised (cartoon, with glasses) result is made**; only the stylised result is kept. No original is stored, logged or sent to anyone who keeps it.
+2. Any external processing service must be configured **not to retain the image and not to train on it** (contract term, checked before use).
+3. The photo never reaches a server before `FACE_PHOTO_ENABLED=true` AND `LEGAL_GATE_L1_L12_PASSED=true`.
+4. **Legal item for the lawyer (L-list):** the stylised result and anything derived from the face (e.g. a 3D head) may still count as personal information; minors (13-17) with only a self-declared guardian check mark (L4); consent text version and retention.

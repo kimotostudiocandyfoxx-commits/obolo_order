@@ -57,8 +57,10 @@ describe('permissions', () => {
   it('elementary: Moon only, full masks and animals, never a face', () => {
     expect(permissionsOf('elementary', on, false, true)).toEqual({ planets: false, avatarKinds: ['animal', 'fullmask'], facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' });
   });
-  it('junior high: planets, FULL masks only, no face even with flags and check mark', () => {
-    for (const f of [on, off]) expect(permissionsOf('junior_high', f, false, true)).toMatchObject({ avatarKinds: ['fullmask'], facePhoto: false, planets: true, faceMoonOnly: false });
+  it('junior high: a face only with flags AND the check mark (on the eyes only, not Moon-only); otherwise FULL masks only', () => {
+    expect(permissionsOf('junior_high', on, false, false)).toMatchObject({ avatarKinds: ['fullmask'], facePhoto: true, faceNeedsGuardianPermission: true });
+    expect(permissionsOf('junior_high', on, false, true)).toMatchObject({ avatarKinds: ['face', 'fullmask'], planets: true, faceMoonOnly: false, foreheadGlassesAllowed: false });
+    expect(permissionsOf('junior_high', off, false, true).avatarKinds).toEqual(['fullmask']);
   });
   it('high school: face only with flags AND the check mark; glasses always on the eyes; purchases need the server-set consent', () => {
     expect(permissionsOf('high_school', on, false, false).avatarKinds).toEqual(['mask', 'animal', 'fullmask']);
