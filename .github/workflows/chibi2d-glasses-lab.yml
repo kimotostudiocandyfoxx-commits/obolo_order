@@ -80,7 +80,7 @@ jobs:
         with:
           node-version: 22
       - name: Tools
-        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp tsx@4.19.2 2>&1 | tail -1
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp tsx@4.23.15 2>&1 | tail -1
       - name: Run
         env:
           ONLY_IDS: ${{ github.event.inputs.only }}

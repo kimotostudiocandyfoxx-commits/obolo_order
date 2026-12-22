@@ -6,10 +6,12 @@
 //        DRY=1 (no paid call: prints the estimate and runs the free local checks on the earlier method-B pictures)
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { RunwareFigureGenerator } from '../../apps/core/src/figure/runware';
-import { sharpImageOps } from '../../apps/core/src/figure/imageOps';
-import { earsWords, CRITIC_WITH_PHOTO } from '../../apps/core/src/figure/prompt';
-import { FigureError } from '../../apps/core/src/figure/types';
+// the adapter files are CommonJS-flavoured TypeScript (apps/core has no "type": "module"): import them with the default/named interop below
+const interop = <T,>(m: any): T => (m && m.default && !('__esModule' in m && Object.keys(m).length > 2) && typeof m.default === 'object' ? { ...m.default, ...m } : m) as T;
+const { RunwareFigureGenerator } = interop<typeof import('../../apps/core/src/figure/runware')>(await import('../../apps/core/src/figure/runware'));
+const { sharpImageOps } = interop<typeof import('../../apps/core/src/figure/imageOps')>(await import('../../apps/core/src/figure/imageOps'));
+const { earsWords, CRITIC_WITH_PHOTO } = interop<typeof import('../../apps/core/src/figure/prompt')>(await import('../../apps/core/src/figure/prompt'));
+const { FigureError } = interop<typeof import('../../apps/core/src/figure/types')>(await import('../../apps/core/src/figure/types'));
 
 const DRY = process.env.DRY === '1';
 const KEY = process.env.RUNWARE_API_KEY ?? '';
