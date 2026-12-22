@@ -23,7 +23,14 @@ function starTex(): THREE.CanvasTexture {
   g.closePath(); g.fillStyle = '#fff3b8'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#f1b6c9'; g.stroke();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+/** the puff's picture as a data URL (the DOM layer of the hand-over poof draws the very same picture) */
+let cloudUrl: string | null = null;
+export const cloudDataUrl = (): string => { if (!cloudUrl) { const t = cloudTex(); cloudUrl = (t.image as HTMLCanvasElement).toDataURL('image/png'); t.dispose(); } return cloudUrl; };
 export type RocketFx = {
+  /** the hand-over poof: puffs born at the given spots (lib/moon3d/poof.ts poofSpots), they grow to s1 and are kept until cleared */
+  spawn: (spots: { x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; s0: number; s1: number }[]) => void;
+  /** every live puff: its world place and its drawn size now (world units), for the 2D layer */
+  snapshot: () => { x: number; y: number; z: number; size: number; rot: number }[];
   /** a burst of cloud puffs (and a few stars) round (x, y, z), `radius` wide, `big` = more and larger */
   burst: (x: number, y: number, z: number, radius: number, big: boolean) => void;
   /** one drifting cloud puff of the exhaust trail */
@@ -58,6 +65,8 @@ export function createRocketFx(scene: THREE.Scene, decorate: <M extends THREE.Ma
       for (let i = 0; i < n; i++) { const a = (i / n) * 6.28 + rnd() * 0.6, d = radius * (0.35 + rnd() * 0.65); add(cp, CLOUDS, mk(x + Math.cos(a) * d * 0.5, y + 0.05 + rnd() * 0.1, z + Math.sin(a) * d * 0.5, Math.cos(a) * d * 0.9, 0.25 + rnd() * 0.4, Math.sin(a) * d * 0.9, 1.7 + rnd() * 0.8, radius * 0.18, radius * (big ? 0.55 : 0.42))); }
       for (let i = 0; i < (big ? 6 : 3); i++) { const a = rnd() * 6.28; add(sp, STARS, mk(x, y + 0.2, z, Math.cos(a) * radius * 0.8, 0.8 + rnd() * 1.2, Math.sin(a) * radius * 0.8, 1.3 + rnd() * 0.7, radius * 0.07, radius * 0.11)); }
     },
+    spawn: (spots) => { for (const q of spots) add(cp, CLOUDS, mk(q.x, q.y, q.z, q.vx, q.vy, q.vz, q.life, q.s0, q.s1)); },
+    snapshot: () => cp.map((p) => { const u = p.age / p.life, grow = p.s0 + (p.s1 - p.s0) * (1 - Math.pow(1 - Math.min(1, u * 1.6), 2)), shrink = u < 0.65 ? 1 : 1 - (u - 0.65) / 0.35; return { x: p.x, y: p.y, z: p.z, size: Math.max(0.001, grow * shrink), rot: p.rot + p.spin * p.age }; }),
     trail: (x, y, z, size) => { add(cp, CLOUDS, mk(x + (rnd() - 0.5) * size * 0.3, y, z + (rnd() - 0.5) * size * 0.3, (rnd() - 0.5) * 0.5, 0.1, (rnd() - 0.5) * 0.5, 2.2, size * 0.4, size * 1.1)); if (rnd() < 0.3) add(sp, STARS, mk(x, y, z, (rnd() - 0.5), 0.2, (rnd() - 0.5), 1.4, size * 0.2, size * 0.3)); },
     update: (dt, cam) => { step(cp, dt); step(sp, dt); fill(clouds, cp, cam); fill(stars, sp, cam); },
     live: () => cp.length + sp.length, clear: () => { cp.length = sp.length = 0; clouds.count = stars.count = 0; clouds.visible = stars.visible = false; },

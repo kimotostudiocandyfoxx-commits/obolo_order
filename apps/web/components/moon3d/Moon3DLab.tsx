@@ -15,6 +15,8 @@ import { CHAT, chatFigureId } from '@/lib/moon3d/chatFlow';
 import type { ChatWorld } from '@/lib/moonchat/world';
 import { ART_DEFAULT, cachedArt, measureArt } from '@/components/moonchat/opaque';
 import { parseChatLayout } from '@/lib/moonchat/duo';
+import { POOF, fadeStyle } from '@/lib/moon3d/poof';
+import { cloudDataUrl } from './rocketFx';
 import { labPack } from '@/lib/moonchat/labPack';
 import { parseRevealStyle, parseSpeed } from '@/lib/moonchat/revealStyle';
 import { CREAM, FONT, INK } from '@/components/moon/art';
@@ -76,10 +78,11 @@ let chatWorld: Promise<ChatWorld> | null = null;
 const preloadChat = (userId?: string) => {
   void loadChatMod();
   chatWorld ??= import('@/lib/moonchat/world').then((m) => m.buildChatWorld());
+  if (typeof Image !== 'undefined') void measureArt('/lab/chibi2d/e01.webp'); // the hero's flat figure rows too: the two-shot sizes the pair on both before the cut-over
   if (userId && typeof Image !== 'undefined') { void measureArt(`/lab/chibi2d/${chatFigureId(userId)}.webp`); }
   return chatWorld;
 };
-type ChatOverlay = { id: string; fig: string; name?: string; align: { cx: number; top: number; bottom: number }; phase: 'cutover' | 'idle'; leaving: boolean; world: ChatWorld };
+type ChatOverlay = { hold?: boolean; id: string; fig: string; name?: string; align: { cx: number; top: number; bottom: number }; phase: 'cutover' | 'idle'; leaving: boolean; world: ChatWorld };
 
 /** the seated dome's planet view chosen last (kept for the session) */
 let lastDomePlanet = 'moon';
@@ -235,7 +238,7 @@ export function Moon3DLab() {
     if (phaseRef.current !== 'chat' || overlayRef.current) return;
     // the flat figure is drawn exactly over the 3D friend (head top, boots, centre: lib/moonchat/layout.ts alignedFigure); no slide-in
     const r = w.chatRect();
-    const ov: ChatOverlay = { id, fig: chatFigureId(id), name: friendsRef.current.find((f) => f.userId === id)?.displayName, align: { cx: r.cx, top: r.top, bottom: r.bottom }, phase: light ? 'idle' : 'cutover', leaving: false, world: cw };
+    const ov: ChatOverlay = { id, fig: chatFigureId(id), name: friendsRef.current.find((f) => f.userId === id)?.displayName, align: { cx: r.cx, top: r.top, bottom: r.bottom }, phase: light ? 'idle' : 'cutover', leaving: false, world: cw, hold: poofOn };
     overlayRef.current = ov; setOverlay(ov);
     // the 3D friend is hidden the moment the flat figure is up (it is opaque and on the very same spot: a one-frame swap), the flat chat's own cut-over then finishes (the lines appear)
     // ... but only once the flat chat says its pictures are loaded (onReady), or after 1.5 s at the latest: the 3D friend is never hidden before the flat one can show
@@ -254,12 +257,32 @@ export function Moon3DLab() {
     timers.current.push(window.setTimeout(() => wref.current?.setChatFriendVisible(false), 120));
   }, []);
   const cutDone = useRef(false);
+  /** the hand-over poof's 2D puffs: the 3D puffs' picture, places and sizes at the swap, shrinking away over the flat chat (lib/moon3d/poof.ts) */
+  const [puffs, setPuffs] = useState<{ x: number; y: number; d: number; rot: number }[] | null>(null);
+  const [puffGo, setPuffGo] = useState(false);
+  const poofOn = useMemo(() => !light && !reduced && params.get('poof') !== '0' && parseChatLayout(params.get('chatlayout')) === 'duo', [light, reduced, params]);
   const startCut = useCallback(() => {
     if (cutDone.current || !overlayRef.current) return;
     cutDone.current = true;
+    const w = wref.current;
+    const finish = () => { if (overlayRef.current) { overlayRef.current = { ...overlayRef.current, phase: 'idle' }; setOverlay(overlayRef.current); } };
+    if (poofOn && w?.poof?.()) {
+      // the poof: the puffs grow round the two figures; at the peak the 3D figures give way to the flat ones on the same spots and the very same puffs go on as a 2D layer that dissipates
+      timers.current.push(window.setTimeout(() => {
+        const rects = w.poofRects().filter((r) => r.vis);
+        w.setChatFriendVisible(false); w.poofClear();
+        if (overlayRef.current) { overlayRef.current = { ...overlayRef.current, hold: false }; setOverlay(overlayRef.current); }
+        setPuffs(rects); setPuffGo(false);
+        timers.current.push(window.setTimeout(() => setPuffGo(true), 40));
+        timers.current.push(window.setTimeout(() => { setPuffs(null); setPuffGo(false); }, POOF.fadeMs + 120));
+        timers.current.push(window.setTimeout(finish, CHAT.cutoverMs));
+      }, POOF.peakMs));
+      return;
+    }
+    if (overlayRef.current?.hold) { overlayRef.current = { ...overlayRef.current, hold: false }; setOverlay(overlayRef.current); }
     timers.current.push(window.setTimeout(() => wref.current?.setChatFriendVisible(false), CHAT.hideFriendMs));
-    if (!light) timers.current.push(window.setTimeout(() => { if (overlayRef.current) { overlayRef.current = { ...overlayRef.current, phase: 'idle' }; setOverlay(overlayRef.current); } }, CHAT.cutoverMs));
-  }, [light]);
+    if (!light) timers.current.push(window.setTimeout(finish, CHAT.cutoverMs));
+  }, [light, poofOn]);
   /** back button / Escape only (no swipe): the flat chat zooms back into the 3D friend and fades, the camera goes back to Jupiter's view, the friends rise */
   const leaveChat = useCallback(() => {
     const w = wref.current;
@@ -291,7 +314,7 @@ export function Moon3DLab() {
     const w = wref.current;
     if (e.type === 'labels') labelApi.current?.apply(e.list);
     else if (e.type === 'alive') setPadAlive(e.entries);
-    else if (e.type === 'centre') setPadCentre(e.entry);
+    else if (e.type === 'centre') { setPadCentre(e.entry); if (e.entry?.kind === 'friend' && typeof Image !== 'undefined') void measureArt(`/lab/chibi2d/${chatFigureId(e.entry.id)}.webp`); } // the centred friend's art rows are measured while the picker is up
     else if (e.type === 'open') { setPadOpen(true); void loadPad(false); }
     else if (e.type === 'closed') { setPadOpen(false); setPadAlive([]); }
     else if (e.type === 'more') void loadPad(true);
@@ -384,7 +407,7 @@ export function Moon3DLab() {
       },
       dpr: Number(params.get('dpr')) || 1, // 1x (R-PERF-01); ?dpr= overrides
       onPhase: (p) => { phaseRef.current = p; setPhase(p); onPhaseRef.current(p); },
-      twoShot: { on: parseChatLayout(params.get('chatlayout')) === 'duo', artOf: (id) => cachedArt(`/lab/chibi2d/${chatFigureId(id)}.webp`) ?? ART_DEFAULT },
+      twoShot: { on: parseChatLayout(params.get('chatlayout')) === 'duo', artOf: (id) => cachedArt(`/lab/chibi2d/${chatFigureId(id)}.webp`) ?? ART_DEFAULT, heroArt: () => cachedArt('/lab/chibi2d/e01.webp') ?? ART_DEFAULT },
       onChatCancel: () => { const s = closeChat(tapRef.current); tapRef.current = s; setTapState(s); },
       onTap: (t) => applyTapRef.current(t),
       jump: { on: params.get('jump') !== 'off', still: light || reduced },
@@ -465,10 +488,17 @@ export function Moon3DLab() {
       {jumpId && phase === 'plaza' && !thread && <PlanetJump id={jumpId} mode={jumpModeFrom(params.get('jump'))} compact={compact} onClose={() => setJumpId(null)} />}
       {params.get('debug') === '1' && <pre ref={debugEl} style={{ position: 'absolute', right: 8, top: 8, margin: 0, padding: '4px 8px', background: '#000a', color: '#fff', fontSize: 11, zIndex: 40, pointerEvents: 'none' }} />}
       {thread && <ChatView key={thread.id} api={api} friendApi={world.friendApi} thread={thread} bati={thread.type === 'bati'} planetId={params.get('batilook') ?? 'moon'} compact={compact} onBack={closeThread} onChanged={() => setRev((r) => r + 1)} bluenaPick={bluenaPick} />}
+      {puffs && (
+        <div aria-hidden data-poof style={{ position: 'absolute', inset: 0, zIndex: 31, pointerEvents: 'none', overflow: 'hidden' }}>
+          {puffs.map((q, i) => { const e = fadeStyle(puffGo ? 1 : 0); return (
+            <img key={i} alt="" src={cloudDataUrl()} draggable={false} style={{ position: 'absolute', left: q.x - q.d / 2, top: q.y - q.d / 2, width: q.d, height: q.d, transform: `translateY(${(e.rise * q.d).toFixed(1)}px) scale(${e.scale}) rotate(${(-q.rot).toFixed(3)}rad)`, opacity: e.opacity, transition: puffGo ? `transform ${POOF.fadeMs}ms cubic-bezier(.3,.6,.4,1), opacity ${Math.round(POOF.fadeMs * 0.55)}ms ease ${Math.round(POOF.fadeMs * 0.45)}ms` : 'none' }} />
+          ); })}
+        </div>
+      )}
       {overlay && (
         <div
           data-moonchat-host data-leaving={overlay.leaving ? '1' : '0'}
-          style={{ position: 'absolute', inset: 0, zIndex: 30, opacity: overlay.leaving ? 0 : 1, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease` }}
+          style={{ position: 'absolute', inset: 0, zIndex: 30, visibility: overlay.hold ? 'hidden' : 'visible', opacity: overlay.leaving ? 0 : 1, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease` }}
         >
           <Suspense fallback={null}>
             <MoonChatLazy onBackdrop={onBackdrop} world={overlay.world} friendId={overlay.fig} name={overlay.name} phase={overlay.phase} align={overlay.align} heroBeside={parseChatLayout(params.get('chatlayout')) === 'duo'} onClose={leaveChat} onReady={startCut} chrome={false} myPack={MY_PACK} myFigureId="e01" revealStyle={parseRevealStyle(params.get('reveal')) ?? undefined} revealSpeed={parseSpeed(params.get('speed')) ?? undefined} />
