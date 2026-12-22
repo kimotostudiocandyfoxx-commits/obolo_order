@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       item:
-        description: 'cushion | star | lamp | table | flower | mailbox | telescope'
+        description: 'cushion | star | lamp | table | flower | mailbox | telescope | shelf | planet | swing'
         required: true
       total_cap:
         description: 'phase-2 total cap in yen, counted in ledger.json (batch 1 spent 148.49)'
@@ -56,7 +56,7 @@ jobs:
           RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
         run: |
           export M3D_TOOLS=$PWD/tools TOTAL_CAP=${{ github.event.inputs.total_cap }}
-          case "$ITEM" in cushion|star|lamp|table|flower|mailbox|telescope) ;; *) echo "bad item"; exit 1;; esac
+          case "$ITEM" in cushion|star|lamp|table|flower|mailbox|telescope|shelf|planet|swing) ;; *) echo "bad item"; exit 1;; esac
           if [ "$STAGE" = dry ]; then export DRY_RUN=1 DRY=1; else [ -n "$RUNWARE_API_KEY" ] || { echo "RUNWARE_API_KEY secret is empty"; exit 1; }; fi
           node scripts/moonassets/furniture-tripo.mjs design/concepts/moon/furniture/phase2
       - uses: actions/upload-artifact@v4
