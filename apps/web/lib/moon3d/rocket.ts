@@ -2,8 +2,8 @@ import { HERO_H } from './feel';
 
 /**
  * THE MOON ROCKET (owner's concept 1, the chubby pastel rocket on its quilted launch pad with three cloud puffs): a decoration in the plaza at the LEFT of the sofa as the default first-view camera
- * sees it (the summon pad is diagonally right). Non-interactive for now: it is a solid (the hero walks round it), it idles with a tiny wobble, nothing else. ?rocket=0 turns it off.
- * The model (public/lab/moon/rocket.glb, scripts/moonassets/rocket-process.mjs) is 1.0 tall with its origin at the centre of the pad's bottom; the plaza scales it by `h`.
+ * sees it (the summon pad is diagonally right). A solid (the hero walks round it), it idles with a tiny wobble; a tap on it walks the hero in through the back door (?rocketenter=0 turns that off, ?rocketlaunch=1 adds the lift-off prototype). ?rocket=0 turns it off.
+ * The model (public/lab/moon/rocket_door.glb, scripts/moonassets/rocket-door-process.mjs) is 1.0 tall with its origin at the centre of the pad's bottom; the plaza scales it by `h`.
  * Pure helpers here (tested); the look and the loading are components/moon3d/rocketModel.ts.
  */
 /** ?rocket=0 = off; default on */
@@ -15,29 +15,17 @@ export const rocketOn = (q: string | null) => q !== '0';
  * of the ring, so its right half shows at the screen's left edge, below the sofa's bed (the sofa itself stays clear), a little smaller (1.6).
  */
 export type RocketPlace = { x: number; z: number; h: number };
-/** the three size variants (owner 12/22: bigger and further left; ?rocketsize=1|2|3, default DEFAULT_SIZE until the owner picks): 1 = 1.35x the first version, 2 = 1.9x, 3 = 2.6x (towering, cropped at the phone's edge) */
-export type RocketSize = 1 | 2 | 3;
-export const DEFAULT_SIZE: RocketSize = 1;
-export const rocketSizeFrom = (q: string | null): RocketSize => (q === '1' ? 1 : q === '3' ? 3 : q === '2' ? 2 : DEFAULT_SIZE);
-export const ROCKET_PORTRAIT_SIZES: Record<RocketSize, RocketPlace> = {
-  1: { x: -0.4, z: 3.7, h: 2.16 },
-  2: { x: -0.7, z: 4.0, h: 3.04 },
-  3: { x: -1.4, z: 3.6, h: 4.16 },
-};
-/** a tablet held upright (aspect 0.62 to 0.8) sees more of the left than a phone but less than a landscape screen */
-export const ROCKET_TABLET_SIZES: Record<RocketSize, RocketPlace> = {
-  1: { x: -1.1, z: 3.3, h: 2.2 },
-  2: { x: -1.4, z: 3.6, h: 2.7 },
-  3: { x: -1.7, z: 3.6, h: 3.3 },
-};
-export const ROCKET_WIDE_SIZES: Record<RocketSize, RocketPlace> = {
-  1: { x: -3.7, z: 2.6, h: 2.4 },
-  2: { x: -3.9, z: 3.0, h: 2.9 },
-  3: { x: -4.0, z: 3.2, h: 3.5 },
+/**
+ * The places (owner 12/22: size 2 = 1.9x the first version): one per screen class. A phone (~2 heights across, panned right for the summon pad) shows only the rocket's right part at the left edge;
+ * a tablet held upright sees more; a landscape screen shows it whole, clearly left of the sofa. All are outside the sofa ring, the summon pad's collider and the hero's start (tested).
+ */
+export const ROCKET_PLACES: Record<ScreenClass, RocketPlace> = {
+  phone: { x: -0.7, z: 4.0, h: 3.04 },
+  tablet: { x: -1.4, z: 3.6, h: 2.7 },
+  wide: { x: -3.9, z: 3.0, h: 2.9 },
 };
 export type ScreenClass = 'phone' | 'tablet' | 'wide';
 export const screenClass = (w: number, h: number): ScreenClass => (w < h * 0.62 ? 'phone' : w < h * 0.8 ? 'tablet' : 'wide');
-export const ROCKET_WIDE = ROCKET_WIDE_SIZES[DEFAULT_SIZE], ROCKET_PORTRAIT = ROCKET_PORTRAIT_SIZES[DEFAULT_SIZE];
 export const ROCKET = {
   /** the pad + clouds footprint radius, in model units (the model is 1.0 tall) */
   footR: 0.44,
@@ -49,10 +37,10 @@ export const ROCKET = {
 /** ?rocketat=x,z[,h] overrides the place for every screen (a test / tuning hook); null = the screen's own */
 export function rocketOverrideFrom(q: string | null): RocketPlace | null {
   const n = (q ?? '').split(',').map(Number);
-  if (n.length >= 2 && n.slice(0, 2).every(Number.isFinite)) return { x: n[0], z: n[1], h: Number.isFinite(n[2]) && n[2] > 0 ? n[2] : ROCKET_WIDE.h };
+  if (n.length >= 2 && n.slice(0, 2).every(Number.isFinite)) return { x: n[0], z: n[1], h: Number.isFinite(n[2]) && n[2] > 0 ? n[2] : ROCKET_PLACES.wide.h };
   return null;
 }
-export const rocketPlaceFor = (cls: ScreenClass | boolean, override: RocketPlace | null = null, size: RocketSize = DEFAULT_SIZE): RocketPlace => override ?? ({ phone: ROCKET_PORTRAIT_SIZES, tablet: ROCKET_TABLET_SIZES, wide: ROCKET_WIDE_SIZES }[cls === true ? 'phone' : cls === false ? 'wide' : cls])[size];
+export const rocketPlaceFor = (cls: ScreenClass, override: RocketPlace | null = null): RocketPlace => override ?? ROCKET_PLACES[cls];
 /** the walk collider radius round the rocket's centre (avatar heights): the pad's footprint plus the walker's own radius */
 export const rocketColliderR = (p: RocketPlace, walkerR: number) => p.h * ROCKET.footR * 0.92 + walkerR;
 /** the collider in Jupiter units, the shape walk.ts / the chat camera read (lib/meadow/world.ts Solid) */
@@ -120,17 +108,18 @@ export const doorTweenDone = (d: DoorTween) => d.t >= (d.to === 1 ? DOOR_OPEN_S 
 
 // ---- the enter prototype (?rocketenter=1): walk round to the door at the back, it opens, walk in (hidden), it closes; a second tap reverses it ----------------------------------------------------------
 export type Enter2 = { x: number; z: number };
-export type EnterGeo = { door: Enter2; stand: Enter2; inside: Enter2; dir: Enter2; collider: { x: number; z: number; r: number } };
+export type Circle = { x: number; z: number; r: number };
+export type EnterGeo = { door: Enter2; stand: Enter2; inside: Enter2; dir: Enter2; collider: Circle; /** every other collider the hero's walk must go round (scene units, already padded) */ others: Circle[] };
 export type EnterStage = 'idle' | 'walkTo' | 'opening' | 'goIn' | 'closing' | 'inside' | 'openingOut' | 'goOut' | 'closingOut';
 export type EnterState = { stage: EnterStage; t: number };
 export const enterIdle = (): EnterState => ({ stage: 'idle', t: 0 });
 /** which way the door faces in the plaza: the model's door is on its -z side, the group is yawed by `yaw` */
 export const doorDir = (yaw: number): Enter2 => ({ x: -Math.sin(yaw), z: -Math.cos(yaw) });
-export function enterGeo(p: RocketPlace, yaw: number, walkerR: number): EnterGeo {
+export function enterGeo(p: RocketPlace, yaw: number, walkerR: number, others: Circle[] = []): EnterGeo {
   const dir = doorDir(yaw), hull = 0.3 * p.h;
   return {
     dir, door: { x: p.x + dir.x * hull, z: p.z + dir.z * hull }, stand: { x: p.x + dir.x * (hull + 0.9), z: p.z + dir.z * (hull + 0.9) },
-    inside: { x: p.x + dir.x * 0.04 * p.h, z: p.z + dir.z * 0.04 * p.h }, collider: { x: p.x, z: p.z, r: rocketColliderR(p, walkerR) },
+    inside: { x: p.x + dir.x * 0.04 * p.h, z: p.z + dir.z * 0.04 * p.h }, collider: { x: p.x, z: p.z, r: rocketColliderR(p, walkerR) }, others,
   };
 }
 export const enterBusy = (s: EnterState) => s.stage !== 'idle' && s.stage !== 'inside';
@@ -148,7 +137,7 @@ export function enterStep(s: EnterState, dt: number, hero: Enter2, g: EnterGeo, 
   switch (s.stage) {
     case 'idle': return o(s, { cam: 0 });
     case 'walkTo': {
-      const via = detourPath(hero, [g.stand], { ...g.collider, r: g.collider.r + 0.05 });
+      const via = routeAround(hero, g.stand, [{ ...g.collider, r: g.collider.r + 0.05 }, ...g.others]);
       if (near(hero, g.stand, 0.18)) return o(go('opening'), { door: 'open', face: g.door });
       return o({ stage: 'walkTo', t }, { steer: via[0] });
     }
@@ -170,3 +159,56 @@ export function enterStep(s: EnterState, dt: number, hero: Enter2, g: EnterGeo, 
   }
 }
 export const enterTap = (s: EnterState): EnterState => (s.stage === 'idle' ? { stage: 'walkTo', t: 0 } : s.stage === 'inside' ? { stage: 'openingOut', t: 0 } : s);
+
+// ---- routes and the entrance camera --------------------------------------------------------------------------------------------------------------------------------------------------------------
+/** the walk-blocking solids (lib/meadow/world.ts Solid, Jupiter units) as circles in scene units: a capsule (half > 0) becomes a row of circles along its axis */
+export function solidCircles(solids: { x: number; z: number; yaw: number; half: number; r: number }[], U: number): Circle[] {
+  const out: Circle[] = [];
+  for (const c of solids) {
+    if (c.half <= 0.01) { out.push({ x: c.x * U, z: c.z * U, r: c.r * U }); continue; }
+    const n = Math.max(2, Math.ceil((c.half * 2) / Math.max(0.2, c.r)) + 1), ax = Math.cos(c.yaw), az = -Math.sin(c.yaw);
+    for (let i = 0; i < n; i++) { const t = (i / (n - 1) - 0.5) * 2 * c.half; out.push({ x: (c.x + ax * t) * U, z: (c.z + az * t) * U, r: c.r * U }); }
+  }
+  return out;
+}
+/** the waypoints from `from` to `to` that go round every circle (a few passes of detourPath; the first leg is what a walker steers at) */
+export function routeAround(from: Enter2, to: Enter2, circles: Circle[]): Enter2[] {
+  let path: Enter2[] = [to];
+  for (let pass = 0; pass < 4; pass++) {
+    let changed = false;
+    for (const c of circles) { const next = detourPath(from, path, c); if (next.length !== path.length) { path = next; changed = true; } }
+    if (!changed) break;
+  }
+  return path;
+}
+/** push a point out of every circle (radius + margin), a few passes */
+export function clearOfCircles(p: { x: number; z: number }, circles: Circle[], margin: number): { x: number; z: number } {
+  let x = p.x, z = p.z;
+  for (let pass = 0; pass < 4; pass++) {
+    let moved = false;
+    for (const c of circles) { const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), need = c.r + margin; if (d < need) { const l = d < 1e-6 ? 1 : d; x = c.x + (d < 1e-6 ? need : (dx / l) * need); z = c.z + (d < 1e-6 ? 0 : (dz / l) * need); moved = true; } }
+    if (!moved) break;
+  }
+  return { x, z };
+}
+export type V3 = { x: number; y: number; z: number };
+/**
+ * The entrance camera's way: from the plaza camera `start` to `end` along an ARC round the rocket's middle `centre` (the shorter way, or the other one when that clips), the radius and the height eased, and every
+ * sample pushed out of `circles` (+ margin) so the camera never enters a collider. `dir` = +1 / -1 is the arc's direction; `arcPlan` picks it by the least pushing.
+ */
+export function arcCamera(start: V3, end: V3, centre: Enter2, circles: Circle[], k: number, dir: 1 | -1, margin = 0.7): V3 {
+  const a0 = Math.atan2(start.x - centre.x, start.z - centre.z), a1 = Math.atan2(end.x - centre.x, end.z - centre.z);
+  let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+  if (dir > 0 && da < 0) da += 2 * Math.PI; else if (dir < 0 && da > 0) da -= 2 * Math.PI;
+  const r0 = Math.hypot(start.x - centre.x, start.z - centre.z), r1 = Math.hypot(end.x - centre.x, end.z - centre.z);
+  const e = k * k * (3 - 2 * k), a = a0 + da * e, r = r0 + (r1 - r0) * e;
+  const q = clearOfCircles({ x: centre.x + Math.sin(a) * r, z: centre.z + Math.cos(a) * r }, circles, margin);
+  return { x: q.x, y: start.y + (end.y - start.y) * e, z: q.z };
+}
+export function arcPlan(start: V3, end: V3, centre: Enter2, circles: Circle[], margin = 0.7): 1 | -1 {
+  const cost = (dir: 1 | -1) => { let c = 0; for (let i = 0; i <= 40; i++) { const k = i / 40, raw = arcCamera(start, end, centre, [], k, dir), safe = arcCamera(start, end, centre, circles, k, dir, margin); c += Math.hypot(raw.x - safe.x, raw.z - safe.z); } return c; };
+  const cp = cost(1), cn = cost(-1);
+  if (Math.abs(cp - cn) > 1e-6) return cp < cn ? 1 : -1;
+  const a0 = Math.atan2(start.x - centre.x, start.z - centre.z), a1 = Math.atan2(end.x - centre.x, end.z - centre.z); let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+  return da >= 0 ? 1 : -1; // equal cost: the shorter way
+}

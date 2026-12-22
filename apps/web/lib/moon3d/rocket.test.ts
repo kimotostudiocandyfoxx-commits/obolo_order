@@ -1,32 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import { HERO_H } from './feel';
 import { PAD, padColliderR } from './summon';
-import { DEFAULT_CAM_XZ, ROCKET, ROCKET_PORTRAIT, ROCKET_PORTRAIT_SIZES, ROCKET_TABLET_SIZES, ROCKET_WIDE, ROCKET_WIDE_SIZES, DEFAULT_SIZE, detourPath, DOOR_CLOSE_S, DOOR_OPEN_S, DOOR_YAW, doorCloseCurve, doorDir, doorOpenCurve, doorTweenDone, doorTweenValue, enterBusy, enterGeo, enterIdle, enterStep, enterTap, rocketSizeFrom, screenClass, avoidRocket, rocketColliderR, rocketIdle, rocketOn, rocketOverrideFrom, rocketPlaceFor, rocketSolid, rocketYawToward } from './rocket';
+import { DEFAULT_CAM_XZ, ROCKET, ROCKET_PLACES, detourPath, DOOR_CLOSE_S, DOOR_OPEN_S, DOOR_YAW, arcCamera, arcPlan, clearOfCircles, enterCam, routeAround, solidCircles, doorCloseCurve, doorDir, doorOpenCurve, doorTweenDone, doorTweenValue, enterBusy, enterGeo, enterIdle, enterStep, enterTap, avoidRocket, rocketColliderR, rocketIdle, rocketOn, rocketOverrideFrom, rocketPlaceFor, rocketSolid, rocketYawToward, screenClass } from './rocket';
 
 const SOFA_CAPSULE_R = 1.15 + 0.3; // sofa b: box half-depth 1.15 (+ walker margin); the long half-length is 1.55
 describe('rocket switch and place', () => {
+  const WIDE = ROCKET_PLACES.wide, PHONE = ROCKET_PLACES.phone;
   it('?rocket=0 turns it off, anything else leaves it on', () => {
     expect(rocketOn('0')).toBe(false); expect(rocketOn(null)).toBe(true); expect(rocketOn('1')).toBe(true);
   });
   it('?rocketat overrides the place; junk is ignored', () => {
-    expect(rocketOverrideFrom('-2,3')).toEqual({ x: -2, z: 3, h: ROCKET_WIDE.h });
+    expect(rocketOverrideFrom('-2,3')).toEqual({ x: -2, z: 3, h: WIDE.h });
     expect(rocketOverrideFrom('-2,3,1.2')).toEqual({ x: -2, z: 3, h: 1.2 });
     expect(rocketOverrideFrom('a,b')).toBeNull(); expect(rocketOverrideFrom(null)).toBeNull();
-    expect(rocketPlaceFor(true, { x: 1, z: 1, h: 1 })).toEqual({ x: 1, z: 1, h: 1 });
+    expect(rocketPlaceFor('phone', { x: 1, z: 1, h: 1 })).toEqual({ x: 1, z: 1, h: 1 });
   });
-  it('is at the LEFT of the sofa (screen left = -x) on both screen classes, in front of the sofa line or beside it', () => {
-    for (const p of [ROCKET_WIDE, ROCKET_PORTRAIT]) { expect(p.x).toBeLessThan(0); expect(p.z).toBeGreaterThan(0); }
-    expect(rocketPlaceFor(true)).toBe(ROCKET_PORTRAIT); expect(rocketPlaceFor(false)).toBe(ROCKET_WIDE);
+  it('is at the LEFT of the sofa (screen left = -x) on every screen class, in front of the sofa line', () => {
+    for (const p of Object.values(ROCKET_PLACES)) { expect(p.x).toBeLessThan(0); expect(p.z).toBeGreaterThan(0); }
+    expect(rocketPlaceFor('phone')).toBe(PHONE); expect(rocketPlaceFor('wide')).toBe(WIDE);
   });
-  it('sizes 1 / 2 / 3 grow, on every screen class', () => { for (const T of [ROCKET_PORTRAIT_SIZES, ROCKET_TABLET_SIZES, ROCKET_WIDE_SIZES]) { expect(T[1].h).toBeLessThan(T[2].h); expect(T[2].h).toBeLessThan(T[3].h); } });
-  it('?rocketsize picks a size, junk falls back to the default', () => { expect(rocketSizeFrom('1')).toBe(1); expect(rocketSizeFrom('3')).toBe(3); expect(rocketSizeFrom('x')).toBe(DEFAULT_SIZE); expect(rocketSizeFrom(null)).toBe(DEFAULT_SIZE); });
+  it('is size 2 (the owner\'s pick): about 1.9x the first version, 2.7 to 3.1 heights', () => { for (const p of Object.values(ROCKET_PLACES)) { expect(p.h).toBeGreaterThan(2.6); expect(p.h).toBeLessThan(3.2); } });
   it('screen classes', () => { expect(screenClass(390, 844)).toBe('phone'); expect(screenClass(768, 1024)).toBe('tablet'); expect(screenClass(1180, 820)).toBe('wide'); });
 });
 describe('rocket collider and clearances', () => {
   const walkerR = 0.31, HERO_START = { x: 0.5, z: 5.17 };
-  for (const [cls, T] of [['phone', ROCKET_PORTRAIT_SIZES], ['tablet', ROCKET_TABLET_SIZES], ['wide', ROCKET_WIDE_SIZES]] as const) for (const size of [1, 2, 3] as const) {
-    it(`${cls} size ${size}: clear of the sofa, the summon pad, the table and the hero's start`, () => {
-      const p = T[size], r = rocketColliderR(p, walkerR);
+  for (const [cls, p] of Object.entries(ROCKET_PLACES)) {
+    it(`${cls}: clear of the sofa, the summon pad, the table and the hero's start`, () => {
+      const r = rocketColliderR(p, walkerR);
       const cx = Math.max(-0.4, Math.min(0.4, p.x)), dSofa = Math.hypot(p.x - cx, p.z - 0);
       expect(dSofa).toBeGreaterThan(r + SOFA_CAPSULE_R);
       expect(Math.hypot(p.x - PAD.x, p.z - PAD.z)).toBeGreaterThan(r + padColliderR(walkerR) - (cls === 'wide' ? 0 : 0.01));
@@ -35,12 +35,12 @@ describe('rocket collider and clearances', () => {
     });
   }
   it('the Jupiter-unit solid matches the avatar-height collider', () => {
-    const s = rocketSolid(ROCKET_PORTRAIT, 0.3);
-    expect(s.x).toBeCloseTo(ROCKET_PORTRAIT.x * HERO_H); expect(s.z).toBeCloseTo(ROCKET_PORTRAIT.z * HERO_H);
-    expect(s.r).toBeCloseTo(rocketColliderR(ROCKET_PORTRAIT, 0.3) * HERO_H); expect(s.half).toBe(0);
+    const P = ROCKET_PLACES.phone, s = rocketSolid(P, 0.3);
+    expect(s.x).toBeCloseTo(P.x * HERO_H); expect(s.z).toBeCloseTo(P.z * HERO_H);
+    expect(s.r).toBeCloseTo(rocketColliderR(P, 0.3) * HERO_H); expect(s.half).toBe(0);
   });
   it('a friend anchor inside the footprint is pushed out, one far away stays', () => {
-    const p = ROCKET_WIDE, cx = p.x * HERO_H, cz = p.z * HERO_H;
+    const p = ROCKET_PLACES.wide, cx = p.x * HERO_H, cz = p.z * HERO_H;
     const a = avoidRocket(cx + 0.2, cz, 0.5, HERO_H, p);
     expect(Math.hypot(a.ax - cx, a.az - cz)).toBeGreaterThanOrEqual(p.h * ROCKET.footR * HERO_H + 0.5);
     expect(avoidRocket(cx + 30, cz, 0.5, HERO_H, p)).toEqual({ ax: cx + 30, az: cz });
@@ -57,7 +57,7 @@ describe('detourPath', () => {
 });
 describe('rocket facing and idle', () => {
   it('the porthole faces the default camera', () => {
-    const p = ROCKET_WIDE, yaw = rocketYawToward(p, DEFAULT_CAM_XZ.x, DEFAULT_CAM_XZ.z);
+    const p = ROCKET_PLACES.wide, yaw = rocketYawToward(p, DEFAULT_CAM_XZ.x, DEFAULT_CAM_XZ.z);
     const faceAngle = yaw + ROCKET.portholeRad; // where the porthole points (angle from +z toward +x)
     expect(faceAngle).toBeCloseTo(Math.atan2(DEFAULT_CAM_XZ.x - p.x, DEFAULT_CAM_XZ.z - p.z));
   });
@@ -99,5 +99,37 @@ describe('the enter prototype', () => {
       if (o.hold) hero = { ...g.inside }; hidden = Math.max(hidden, o.hide);
     }
     expect(s.stage).toBe('inside'); expect(seen).toEqual(['walkTo', 'opening', 'goIn', 'closing', 'inside']); expect(hidden).toBe(1);
+  });
+});
+
+describe('routes and the entrance camera', () => {
+  const circles = [{ x: 0, z: 0, r: 2.4 }, { x: 2.1, z: 3.0, r: 1.33 }, { x: -0.7, z: 4.0, r: 1.54 }];
+  it('solidCircles: a round solid is one circle, a capsule a row of them, in scene units', () => {
+    const U = 1 / 2.9, c = solidCircles([{ x: 2.9, z: 5.8, yaw: 0, half: 0, r: 2.9 }, { x: 0, z: 0, yaw: 0, half: 1.16, r: 4.2 }], U);
+    expect(c[0]).toEqual({ x: 1, z: 2, r: 1 }); expect(c.length).toBeGreaterThanOrEqual(3);
+    expect(Math.min(...c.slice(1).map((q) => q.x))).toBeLessThan(-0.3); expect(Math.max(...c.slice(1).map((q) => q.x))).toBeGreaterThan(0.3);
+  });
+  it('routeAround: no leg of the route enters a circle', () => {
+    const from = { x: 0.5, z: 5.17 }, to = { x: -1.8, z: 1.4 };
+    const path = routeAround(from, to, circles); let a = from;
+    for (const b of path) { for (let k = 0; k <= 30; k++) { const t = k / 30, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t; for (const c of circles) expect(Math.hypot(x - c.x, z - c.z)).toBeGreaterThan(c.r * 0.8); } a = b; }
+    expect(path[path.length - 1]).toEqual(to);
+  });
+  it('clearOfCircles pushes a point out and leaves a free one', () => {
+    const q = clearOfCircles({ x: 0.2, z: 0.1 }, circles, 0.5); expect(Math.hypot(q.x, q.z)).toBeGreaterThanOrEqual(2.9 - 1e-6);
+    expect(clearOfCircles({ x: 9, z: 9 }, circles, 0.5)).toEqual({ x: 9, z: 9 });
+  });
+  for (const cls of ['phone', 'tablet', 'wide'] as const) it(`${cls}: the entrance camera arc stays out of every collider, moves smoothly, and ends at the door camera`, () => {
+    const p = ROCKET_PLACES[cls], yaw = rocketYawToward(p, DEFAULT_CAM_XZ.x, DEFAULT_CAM_XZ.z) + DOOR_YAW, g = enterGeo(p, yaw, 0.31), ec = enterCam(p, g);
+    const cs = [{ x: 0, z: 0, r: 2.4 }, { x: PAD.x, z: PAD.z, r: padColliderR(0.31) }, { x: p.x, z: p.z, r: rocketColliderR(p, 0.31) }];
+    const start = { x: 0.9, y: 6.0, z: 10.8 }, dir = arcPlan(start, ec.pos, { x: p.x, z: p.z }, cs, 0.9);
+    let prev = start;
+    for (let i = 0; i <= 60; i++) {
+      const q = arcCamera(start, ec.pos, { x: p.x, z: p.z }, cs, i / 60, dir, 0.9);
+      for (const c of cs) expect(Math.hypot(q.x - c.x, q.z - c.z)).toBeGreaterThan(c.r + 0.9 - 1e-6 - (c === cs[2] && i === 60 ? 0.9 : 0));
+      expect(Math.hypot(q.x - prev.x, q.z - prev.z)).toBeLessThan(1.6); prev = q;
+    }
+    const last = arcCamera(start, ec.pos, { x: p.x, z: p.z }, cs, 1, dir, 0.9);
+    expect(Math.hypot(last.x - ec.pos.x, last.z - ec.pos.z)).toBeLessThan(1.0);
   });
 });

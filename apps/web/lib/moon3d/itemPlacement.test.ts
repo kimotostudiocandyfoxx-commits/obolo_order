@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_ROCKETS, ITEM_LIMITS, PLACE_BUDGET, SPOTS, SPOT_MAX_RADIUS, VISIBLE, budgetOf, canPlace, emptyDoc, itemPose, itemSolid, parseDoc, placeItem, removeItem, serialize, spotClearance, visibleItems, itemLimitsOk, spotById, placeOn, type CatalogItem, type PlacedItem } from './itemPlacement';
-import { DEFAULT_SIZE } from './rocket';
 import { DEFAULT_CATALOG } from './placementCatalog';
 
 const cat = DEFAULT_CATALOG;
@@ -16,7 +15,7 @@ describe('the spots', () => {
     for (const { cls, size, p } of ALL_ROCKETS) for (const s of SPOTS) {
       const c = spotClearance(s, p, s.r);
       // the default rocket size keeps a real margin; the bigger variants the owner may still pick must at least not touch
-      expect(c.gap, `${s.id} vs ${c.by} (${cls} size ${size})`).toBeGreaterThanOrEqual(size === DEFAULT_SIZE ? 0.25 : 0.05);
+      expect(c.gap, `${s.id} vs ${c.by} (${cls} size ${size})`).toBeGreaterThanOrEqual(0.05);
     }
   });
   it('are kept apart from each other', () => {

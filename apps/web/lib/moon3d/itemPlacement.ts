@@ -1,5 +1,5 @@
 import { PAD, padColliderR } from './summon';
-import { ROCKET, ROCKET_PORTRAIT_SIZES, ROCKET_TABLET_SIZES, ROCKET_WIDE_SIZES, rocketColliderR, type RocketPlace, type RocketSize, type ScreenClass } from './rocket';
+import { ROCKET, ROCKET_PLACES, rocketColliderR, type RocketPlace, type ScreenClass } from './rocket';
 
 /**
  * PLACING decorative 3D items in the Moon plaza (design/spec/moon-core/PLACEMENT.md). Pure model, no three.js: the fixed placement SPOTS, the catalog item metadata, the placed items,
@@ -215,9 +215,8 @@ export function spotClearance(s: SpotDef, rocket: RocketPlace, footprint = s.r, 
   for (const l of lm.lanes) { const g = segDist(s.x, s.z, l) - l.w - footprint; if (g < gap) { gap = g; by = l.id; } }
   return { gap, by };
 }
-/** every rocket place the plaza can show (3 screen classes x 3 sizes), for the clearance tests */
-export const ALL_ROCKETS: { cls: ScreenClass; size: RocketSize; p: RocketPlace }[] = (['phone', 'tablet', 'wide'] as const).flatMap((cls) =>
-  ([1, 2, 3] as const).map((size) => ({ cls, size, p: ({ phone: ROCKET_PORTRAIT_SIZES, tablet: ROCKET_TABLET_SIZES, wide: ROCKET_WIDE_SIZES } as const)[cls][size] })));
+/** every rocket place the plaza can show (3 screen classes; the size is fixed at 2 since 12/22), for the clearance tests */
+export const ALL_ROCKETS: { cls: ScreenClass; size: number; p: RocketPlace }[] = (['phone', 'tablet', 'wide'] as const).map((cls) => ({ cls, size: 2, p: ROCKET_PLACES[cls] }));
 export const ROCKET_FOOT = ROCKET.footR;
 /** the friends' anchors start 7.7 from the centre (22.3 Jupiter units / 2.9); the spots stay inside */
 export const SPOT_MAX_RADIUS = 6.6;
