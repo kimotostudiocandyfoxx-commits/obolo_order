@@ -64,6 +64,10 @@ export const ANIMAL_IDS = [
   'octopus', 'axolotl', 'dragon', 'unicorn', 'phoenix', 'lion', 'tiger', 'capybara', 'hedgehog', 'koala', 'squirrel', 'frog', 'turtle', 'snake',
   'elephant', 'gorilla', 'beetle',
 ] as const;
+/** glasses the member picks for a face avatar (the "secret society" look); ids are fixed, the art comes later */
+export const GLASSES_IDS = ['round', 'square', 'cat', 'hexagon', 'heart', 'star', 'oval', 'visor'] as const;
+export const GlassesId = z.enum(GLASSES_IDS);
+export type GlassesId = z.infer<typeof GlassesId>;
 export const AVATAR_CATALOG = { mask: MASK_IDS, animal: ANIMAL_IDS } as const;
 
 /** what the screen sends */
@@ -191,6 +195,11 @@ export const ProfilePutBody = z
      */
     faceConsent: z.object({ version: z.string().min(1).max(32), guardianPermissionChecked: z.boolean().optional() }).strict().optional(),
     /** junior high with a face: the mask / animal worn on the planets (the face shows on the Moon only). Not allowed in any other case. */
+    /**
+     * one of GLASSES_IDS. REQUIRED when the avatar is a face and the member is under 18; optional (may be null / left out) for an adult face;
+     * not allowed with a mask / animal avatar (they have none).
+     */
+    glassesId: GlassesId.nullable().optional(),
     planetAvatar: z.discriminatedUnion('kind', [z.object({ kind: z.literal('mask'), id: z.enum(MASK_IDS) }).strict(), z.object({ kind: z.literal('animal'), id: z.enum(ANIMAL_IDS) }).strict()]).optional(),
   })
   .strict();
@@ -211,6 +220,8 @@ export const ProfileDto = z.object({
   avatar: AvatarDto.nullable(),
   /** what is worn on the planets: the chosen mask / animal for a junior-high face, else the same as `avatar` */
   planetAvatar: AvatarDto.nullable(),
+  /** the chosen glasses (face avatars only), else null */
+  glassesId: GlassesId.nullable(),
   /** true when a birth year AND month are stored (the PUT may then leave `birth` out) */
   birthSet: z.boolean(),
   ageTier: z.enum(AGE_TIERS).nullable(),
@@ -232,6 +243,7 @@ export const PublicProfileDto = z.object({
   avatar: AvatarDto.nullable(),
   /** what the member wears on the planets (differs from `avatar` only for a junior-high face) */
   planetAvatar: AvatarDto.nullable(),
+  glassesId: GlassesId.nullable(),
 });
 export type PublicProfileDto = z.infer<typeof PublicProfileDto>;
 
@@ -241,6 +253,7 @@ export const ProfileOptionsDto = z.object({
   robeStyles: z.array(RobeStyle),
   displayName: z.object({ min: z.number(), max: z.number() }),
   avatarCatalog: z.object({ mask: z.array(z.string()), animal: z.array(z.string()) }),
+  glasses: z.array(GlassesId),
   ageTiers: z.array(z.object({ tier: z.enum(AGE_TIERS), minAge: z.number(), maxAge: z.number().nullable(), planets: z.boolean(), avatarKinds: z.array(z.enum(AVATAR_KINDS)), faceNeedsGuardianPermission: z.boolean(), faceMoonOnly: z.boolean(), purchases: z.enum(['needs_guardian_consent', 'allowed']) })),
   birth: z.object({ minAge: z.number(), maxAge: z.number() }),
   facePhoto: z.boolean(),
@@ -254,6 +267,7 @@ export function profileOptions(flags: ProfileFlags): ProfileOptionsDto {
     robeStyles: [...ROBE_STYLES],
     displayName: { min: DISPLAY_NAME_MIN, max: DISPLAY_NAME_MAX },
     avatarCatalog: { mask: [...MASK_IDS], animal: [...ANIMAL_IDS] },
+    glasses: [...GLASSES_IDS],
     ageTiers: AGE_TIERS.map((tier) => ({ tier, minAge: TIER_AGE_RANGES[tier][0], maxAge: TIER_AGE_RANGES[tier][1], ...TIER_RULES[tier], avatarKinds: [...TIER_RULES[tier].avatarKinds] })),
     birth: { minAge: MIN_AGE, maxAge: MAX_AGE },
     facePhoto: flags.facePhoto,

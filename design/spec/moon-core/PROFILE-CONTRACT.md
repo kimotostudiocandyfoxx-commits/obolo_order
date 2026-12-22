@@ -33,6 +33,7 @@ All routes need login (same bearer token as every core route). Errors are `{ cod
   "robeStyle": null,
   "avatar": null,
   "planetAvatar": null,
+  "glassesId": null,
   "birthSet": false,
   "ageTier": null,
   "guardianConsent": false,
@@ -47,6 +48,7 @@ All routes need login (same bearer token as every core route). Errors are `{ cod
 * `faceConsent`: `{ "version": "1", "acceptedAt": "2026-12-22T09:00:00.000Z", "guardianConsent": false, "guardianPermissionChecked": true } | null` (the latest consent record; every acceptance is kept as history).
 * `guardianPermissionChecked` (added): the latest recorded **guardian-permission check mark** ("a parent / guardian allows my face"). It is **self-declared** (a check box, nobody verifies it): **legal item L4 for the lawyer**. Render the check box when `permissions.faceNeedsGuardianPermission` is true.
 * `guardianConsent`: true only after a guardian flow records it (not built; this PUT can never set it). It is what opens **purchases** under 18. The check mark never does.
+* `glassesId` (added, nullable): one of `round | square | cat | hexagon | heart | star | oval | visor` (also `glasses` in `GET /v1/profile/options`). Only a **face** avatar has glasses.
 * `planetAvatar` (added): what the member wears on the planets. Same as `avatar`, except a junior-high member with a face wears the mask / animal they chose for the planets.
 * `permissions` (the screen uses these, it does not re-derive them):
   * `planets`: false for `elementary` (Moon only) and while the birth is unknown.
@@ -71,6 +73,7 @@ Request (strict: unknown keys are refused). Send the whole profile every time:
 
 * `birth` is **required until `birthSet` is true**, afterwards it may be left out; if sent it must equal the stored value (else `STATE_CONFLICT` / `birth_locked`). Birth cannot be edited by the member (it decides the tier); a correction is a support action later.
 * `faceConsent: { "version": "1", "guardianPermissionChecked": true }` is only for `avatar.kind = "face"` (required then). Under 18 `guardianPermissionChecked` must be `true`, otherwise the face is refused (mask / animal always work). The time and the consent version are recorded server side.
+* `glassesId` (added, optional, nullable): **required under 18 when `avatar.kind` is `face`** (400 `{field:'glassesId', reason:'required'}`); optional for an adult face; **refused** with a mask / animal avatar (`not_allowed`); an unknown id is `invalid`. Not asking for it keeps older clients working for every case except an under-18 face (which is flag-off today).
 * `planetAvatar: { "kind": "mask", "id": "oni" }` (added): **required** for a junior-high face (the mask / animal worn on the planets), **refused** (`not_allowed`) in every other case.
 * The `Idempotency-Key` header is accepted and not needed: PUT is naturally idempotent (the same body twice = same state, no second consent record).
 
@@ -117,6 +120,7 @@ The day is unknown, so the person counts as born on the **last day** of the mont
   "memberColors": ["sakura","coral","tamago","wakaba","mint","sky","fuji","ruri"],
   "robeStyles": ["whitish","full"],
   "displayName": { "min": 1, "max": 12 },
+  "glasses": ["round","square","cat","hexagon","heart","star","oval","visor"],
   "avatarCatalog": { "mask": ["fasnacht","greek","..."], "animal": ["cat","dog","..."] },
   "ageTiers": [ { "tier": "elementary", "minAge": 8, "maxAge": 12, "planets": false, "avatarKinds": ["mask","animal"], "faceNeedsGuardianPermission": false, "faceMoonOnly": false, "purchases": "needs_guardian_consent" } ],
   "birth": { "minAge": 8, "maxAge": 110 },
@@ -127,7 +131,7 @@ The day is unknown, so the person counts as born on the **last day** of the mont
 ## GET /v1/users/:id/profile  ->  200 (what a friend sees)
 
 ```json
-{ "id": "…", "displayName": "たろう", "memberColor": "mint", "robeStyle": "whitish", "avatar": { "kind": "animal", "id": "fox" }, "planetAvatar": { "kind": "animal", "id": "fox" } }
+{ "id": "…", "displayName": "たろう", "memberColor": "mint", "robeStyle": "whitish", "avatar": { "kind": "animal", "id": "fox" }, "planetAvatar": { "kind": "animal", "id": "fox" }, "glassesId": null }
 ```
 
 Nothing else is ever returned about another person here: no birth, no tier, no consent, no guardian flag. Self and mutual friends always see it; a stranger only while the owner's (effective) ダチのみ is off, else `403 FRIENDS_ONLY`; a blocked pair, a missing or deleted user is `404`.

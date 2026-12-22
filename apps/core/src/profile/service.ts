@@ -53,6 +53,7 @@ export async function profileDto(d: ProfileDeps, u: UserRow): Promise<ProfileDto
     robeStyle: (u.robeStyle as ProfileDto['robeStyle']) ?? null,
     avatar: avatarOf(u),
     planetAvatar: planetAvatarOf(u),
+    glassesId: (u.glassesId as ProfileDto['glassesId']) ?? null,
     birthSet: u.birthYear != null && u.birthMonth != null,
     ageTier: tier,
     guardianConsent: guardian,
@@ -70,6 +71,7 @@ export const publicProfileOf = (u: UserRow): PublicProfileDto => ({
   robeStyle: (u.robeStyle as PublicProfileDto['robeStyle']) ?? null,
   avatar: avatarOf(u),
   planetAvatar: planetAvatarOf(u),
+  glassesId: (u.glassesId as PublicProfileDto['glassesId']) ?? null,
 });
 
 const bad = (field: string, reason: string) => new CoreError('BAD_REQUEST', `Invalid ${field}`, undefined, { field, reason });
@@ -130,7 +132,10 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
         if (!body.planetAvatar) throw bad('planetAvatar', 'required');
         planet = body.planetAvatar;
       } else if (body.planetAvatar) throw bad('planetAvatar', 'not_allowed');
+      // under 18 a face always wears glasses; an adult may
+      if (tier !== 'adult' && !body.glassesId) throw bad('glassesId', 'required');
     } else {
+      if (body.glassesId) throw bad('glassesId', 'not_allowed');
       if (body.faceConsent) throw bad('faceConsent', 'consent_not_allowed');
       if (body.planetAvatar) throw bad('planetAvatar', 'not_allowed');
     }
@@ -143,6 +148,7 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
       robeStyle: body.robeStyle,
       avatarKind: a.kind,
       avatarId: a.kind === 'face' ? null : a.id,
+      glassesId: a.kind === 'face' ? body.glassesId ?? null : null,
       planetAvatarKind: planet?.kind ?? null,
       planetAvatarId: planet?.id ?? null,
     };

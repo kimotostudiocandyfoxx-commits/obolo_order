@@ -30,6 +30,8 @@ export const users = pgTable('users', {
   avatarKind: text('avatar_kind'),
   avatarId: text('avatar_id'),
   /** junior-high face: the mask / animal worn on the planets (migration 0005) */
+  /** glasses of a face avatar (migration 0007) */
+  glassesId: text('glasses_id'),
   planetAvatarKind: text('planet_avatar_kind'),
   planetAvatarId: text('planet_avatar_id'),
   /** set only by a future guardian flow, never by the member's own PUT */
