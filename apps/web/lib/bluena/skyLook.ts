@@ -1,18 +1,18 @@
 /**
  * The sky planets' LOOK as pure data and maths (?sky=1), separate from three.js so it is testable:
- *  - SKY_PAL: the colours of each sky planet, taken from the app's own 惑星ジャンプ art (the painted globes public/planet-picker/<id>.webp, the watercolour discs public/ui/planets/wc and
+ *  - SKY_PAL: the colours of each sky planet, taken from the app's own 惑星ジャンプ art (the watercolour discs public/ui/planets/wc, owner picks 2026-12-22, the painted globes public/planet-picker/<id>.webp and
  *    lib/planet/planets.ts `paint`), so the big sky planet and the small planet icon read as the same planet. See design/spec/moon-core/SKY-PLANET-LOOK.md.
  *  - skyEntrance: how a planet appears (fade + a gentle rise + a slow 0.92 -> 1 grow). ONE uniform scale, never per axis: the squash the owner saw came from the dome group's non-uniform
  *    entrance scale leaking into the sky meshes through modelMatrix (skyBg now ignores every parent transform).
  *  - skyLayout: where the planet sits (radius and centre, in sky units) for a screen size.
  */
 export const SKY_PAL = {
-  /** the watercolour discs (public/ui/planets/wc, owner 2026-12-21 reference): Moon pale blue-grey / white with lighter soft craters */
-  moon: { white: '#eff0ef', pale: '#e7eaec', grey: '#cbd0d7', blue: '#b9c5d8', shade: '#a9b4c8', crater: '#f6f8f9' },
-  /** Jupiter: fresh green (#9ab87a .. #e2efc2) with lighter horizontal bands */
-  jupiter: { light: '#e2efc2', pale: '#d1e4ae', mid: '#a8c98a', deep: '#8fb070', dark: '#789c5e' },
-  /** Mercury: teal / mint on top (#a4dcc7 #b4e4cf), cream and sand swirls below (#e0dcb8 #e4e5c7) */
-  mercury: { mint: '#b4e4cf', teal: '#8fd3c0', deep: '#5fb5a3', cream: '#f0ecd0', sand: '#e0dcb8', sandDeep: '#cfc596' },
+  /** the watercolour discs (public/ui/planets/wc, owner picks 2026-12-22): Moon pale blue-grey with soft lighter cream cells (M-A, placeholder until the owner picks the Moon) */
+  moon: { white: '#f1f2f3', pale: '#e8eaed', grey: '#d3d7de', blue: '#c4cdde', shade: '#b4bdcf', crater: '#f3e9d6' },
+  /** Jupiter G-J2: sage green stripes (#b7c378 .. #cdd896), cocoa stripes (#c88d55) and one wide cream band (#fdefc7) */
+  jupiter: { light: '#fdefc7', pale: '#d4de9d', mid: '#bacc80', deep: '#afc073', dark: '#c88d55', cocoa: '#c88d55', cream: '#fdefc7' },
+  /** Mercury (now): sea teal (#92dbd2 #5fcfca #3db7b7) on top, cream and sand swirls below (#f8eac6 #f6dfb3 #ecc98f) */
+  mercury: { mint: '#92dbd2', teal: '#5fcfca', deep: '#3db7b7', cream: '#f8eac6', sand: '#f6dfb3', sandDeep: '#ecc98f' },
 } as const;
 export const hexRgb = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
