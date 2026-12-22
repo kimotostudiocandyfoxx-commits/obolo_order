@@ -9,15 +9,11 @@ import { NoManaNotice } from '@/components/NoManaNotice';
 import { OrderSoonNotice } from '@/components/OrderSoonNotice';
 import { ConsentGate } from '@/components/ConsentGate';
 import { JobToasts } from '@/components/JobToasts';
-import { TesterBar } from '@/components/TesterBar';
 import { AudioUnlock } from '@/components/AudioUnlock';
 import { MicCheck } from '@/components/mic/MicCheck';
-import { InAppGuide } from '@/components/InAppGuide';
-import { OboloCardHost } from '@/components/dachi/OboloCardPanel';
+import { OboloCardHost } from '@/components/dachi/OboloCardHost';
+import { FpsMeter, HalfClock, InAppGuide, NewPlanetClock, TesterBar } from '@/components/LazyHosts';
 import { SessionLostHost } from '@/components/SessionLostHost';
-import { NewPlanetClock } from '@/components/onboarding/NewPlanetClock';
-import { HalfClock } from '@/components/half/HalfClock';
-import { FpsMeter } from '@/components/player/stage/FpsMeter';
 
 export const metadata: Metadata = {
   title: 'Obolo Order',
