@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { writeFileSync, existsSync } from 'node:fs';
 const sharp = createRequire(`${process.env.M3D_TOOLS || process.cwd() + '/tools'}/`)('sharp');
 const SRC = 'design/concepts/moon/planet-discs/app', WC = 'apps/web/public/ui/planets/wc', ICON = 'apps/web/public/planets';
-const MOON_CHOICE = 'M-A'; // informational: app/moon.png was made from raw/MOON_MA.webp
+const MOON_CHOICE = 'M-F'; // informational: app/moon.png was made from raw/MOON_MF.webp (owner pick 2026-12-22)
 const IDS = ['moon', 'jupiter', 'mercury', 'venus', 'mars', 'saturn', 'uranus', 'neptune', 'pluto'];
 const PAPER = [0.92, 0.89, 0.86], K = 0.49;
 const dim = async (buf) => { const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });

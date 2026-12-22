@@ -7,8 +7,8 @@
  *  - skyLayout: where the planet sits (radius and centre, in sky units) for a screen size.
  */
 export const SKY_PAL = {
-  /** the watercolour discs (public/ui/planets/wc, owner picks 2026-12-22): Moon pale blue-grey with soft lighter cream cells (M-A, placeholder until the owner picks the Moon) */
-  moon: { white: '#f1f2f3', pale: '#e8eaed', grey: '#d3d7de', blue: '#c4cdde', shade: '#b4bdcf', crater: '#f3e9d6' },
+  /** the watercolour discs (public/ui/planets/wc, owner picks 2026-12-22): Moon M-F (owner pick 2026-12-22): pale blue-grey with a few cream patches and tiny lavender stitch crosses */
+  moon: { white: '#eef1f5', pale: '#e5e9ef', grey: '#d3dae5', blue: '#c3cfe2', shade: '#b4bfd3', crater: '#f4eadb' },
   /** Jupiter G-J2: sage green stripes (#b7c378 .. #cdd896), cocoa stripes (#c88d55) and one wide cream band (#fdefc7) */
   jupiter: { light: '#fdefc7', pale: '#d4de9d', mid: '#bacc80', deep: '#afc073', dark: '#c88d55', cocoa: '#c88d55', cream: '#fdefc7' },
   /** Mercury (now): sea teal (#92dbd2 #5fcfca #3db7b7) on top, cream and sand swirls below (#f8eac6 #f6dfb3 #ecc98f) */

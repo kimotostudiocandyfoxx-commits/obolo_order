@@ -9,7 +9,7 @@ import { MEMBER_COLORS } from '@/lib/planet/memberColor';
  * feature of each planet; a soft brown ink outline like the UI; no glow, no text (R-LOOK-01/02/03).
  *   Jupiter わかば: sage + cocoa stripes + a cream band (G-J2) · Saturn たまご: ring · Mercury ミント: sea teal with a sand swirl · Venus コーラル: apricot cloudy swirls
  *   Mars さくら: pink · Uranus そら: ice-blue pastel bands, heart icon, cream ring · Neptune るり: azure-indigo swirls · Pluto ふじ: lilac, open-book icon
- *   the Moon: pale blue-grey with soft cream quilt-cell craters (M-A, placeholder).
+ *   the Moon: pale blue-grey with a few cream patches and tiny stitch crosses (M-F, owner pick 2026-12-22).
  * The painted sprites (public/ui/planets/wc) are the clean redraws of 2026-12-22 (design/spec/planet-discs.md): no orbit line, no tiny moon; the procedural painter below is only the ?planeticon=proc fallback.
  * The colour is the planet's `planetColor` (lib/planet/planets.ts, a member colour id; るり = the soft indigo that replaced すな). Drawn once per (planet, size, dim) into a small canvas / data URL (a few KB each, nine of them).
  * Dimmed (not open yet): the same disc washed into the paper colour, a quiet silhouette.
