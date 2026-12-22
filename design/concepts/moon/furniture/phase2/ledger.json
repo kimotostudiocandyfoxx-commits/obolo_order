@@ -1,5 +1,5 @@
 {
- "yen": 442.67,
+ "yen": 445.8,
  "entries": [
   {
    "item": "cushion",
@@ -110,6 +110,13 @@
    "quality": "medium",
    "yen": 3.1,
    "usd": 0.019984
+  },
+  {
+   "item": "telescope",
+   "step": "sheet",
+   "quality": "medium",
+   "yen": 3.13,
+   "usd": 0.020195
   }
  ]
 }

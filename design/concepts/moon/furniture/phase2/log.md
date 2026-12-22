@@ -30,3 +30,6 @@
 - 2026-12-22T04:36 lamp: sheet ok ¥3.10 (cost field 0.019984, quality medium); phase-2 ledger ¥442.67
 - 2026-12-22T04:36 lamp: split: fallback thirds (found 1 runs) [0,512,1024,1536]
 - 2026-12-22T04:36 lamp: object union 512x766px, canvas 1277px (fill 0.6), margin top 256px
+- 2026-12-22T04:37 telescope: sheet ok ¥3.13 (cost field 0.020195, quality medium); phase-2 ledger ¥445.8
+- 2026-12-22T04:37 telescope: split: by content columns [0,526,1038,1536]
+- 2026-12-22T04:37 telescope: object union 491x642px, canvas 1070px (fill 0.6), margin top 214px
