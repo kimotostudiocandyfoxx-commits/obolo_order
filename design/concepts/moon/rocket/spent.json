@@ -22,5 +22,11 @@
    "size": "1024x1024",
    "bytes": 106126
   }
- ]
+ ],
+ "rocket3d": {
+  "turnaround_sheet_yen": 8.04,
+  "tripo_multiview_yen": 46.5,
+  "total_yen": 54.54,
+  "note": "one 1536x1024 3-view sheet (1 image, no retry), one Tripo multiview call"
+ }
 }

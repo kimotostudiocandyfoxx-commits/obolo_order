@@ -43,6 +43,8 @@ import { BEND, bend, bendY } from '@/components/meadow/look';
 import { createGround, type Ground } from './ground';
 import { createSummonPad, type PadEvent, type SummonPad } from './SummonPad';
 import type { ShellData } from './shellGlb';
+import { buildRocket, type RocketBuild, type RocketData } from './rocketModel';
+import { avoidRocket, rocketPlaceFor, rocketSolid, ROCKET, type RocketPlace } from '@/lib/moon3d/rocket';
 import { PAD, PICK_CAM, padFocus, padCamOffset, padHeroSlot, padPickDist, RIM_DWELL, RIM_STOP_SPEED, nearPadRim, outsidePad, padColliderR, padExitSpot, padFriendSpot, padGap, dwellIdle, dwellStep, PORTRAIT_PAN, START_X, avoidPad, isPortraitView, onPad, type PadVariant, type PickerMode } from '@/lib/moon3d/summon';
 import { SKY_BOT } from '@/lib/bluena/skyLook';
 import { createBluenaFollower } from './bluenaModel';
@@ -104,6 +106,8 @@ export type WorldOpts = {
   onPreview: (userId: string | null) => void;
   onProject: (list: Proj[]) => void;
   /** the summon pad (lib/moon3d/summon.ts): null / omitted = no pad (?summon=0) */
+  /** the decorative Moon rocket at the left of the sofa (?rocket=0 / a failed load = null): a solid, idles, not interactive */
+  rocket?: { data: RocketData; /** ?rocketat= override */ override: RocketPlace | null; reduced: boolean } | null;
   summon?: { variant: PadVariant; picker: PickerMode; reduced: boolean; onEvent: (e: PadEvent) => void; shell?: ShellData | null } | null;
 };
 
@@ -193,6 +197,13 @@ export function createMoonWorld(o: WorldOpts) {
     onEvent: (e) => { if (e.type === 'confirm' && e.entry.kind === 'friend') ensureFriend(e.entry.id); o.summon?.onEvent(e); },
   }) : null;
 
+  // ---- the Moon rocket (components/moon3d/rocketModel.ts): 2 draws, a solid, a tiny idle; no tap handling ----
+  // its place depends on the screen (a portrait phone sees only the near-left corner of the ring: lib/moon3d/rocket.ts); `rocketAt` is the current one and the solid below follows it
+  const rocketPortrait = () => typeof window !== 'undefined' && isPortraitView(window.innerWidth, window.innerHeight);
+  const rocketAt: RocketPlace = o.rocket ? { ...rocketPlaceFor(rocketPortrait(), o.rocket.override) } : { x: 0, z: 0, h: 1 };
+  const rocket: RocketBuild | null = o.rocket ? buildRocket(o.rocket.data, rocketAt, (m, k) => bend(m, k), o.rocket.reduced) : null;
+  if (rocket) scene.add(rocket.group);
+
   // ---- dome ----
   const seats: SeatPose[] = sofa.seats;
   let domeRef: GlassDome | null = null;
@@ -223,6 +234,8 @@ export function createMoonWorld(o: WorldOpts) {
     solids.push({ x: t.x * HERO_H, z: t.z * HERO_H, yaw: 0, half: 0, r: (t.r + 0.3) * HERO_H });
   } else solids.push({ x: 0, z: -1.0 * HERO_H, yaw: 0, half: 0.9 * HERO_H, r: 1.0 * HERO_H });
   // the summon pad is a SOLID round obstacle too: the hero slides round the shell's rim and can never stand inside it (stepMeadow's push-out runs every frame, so teleports and the start are resolved too; the chat's run / camera detours read the same list)
+  const rocketSol = o.rocket ? rocketSolid(rocketAt, SC.HERO_R * U) : null;
+  if (rocketSol) solids.push(rocketSol);
   if (o.summon) solids.push({ x: PAD.x * HERO_H, z: PAD.z * HERO_H, yaw: 0, half: 0, r: padColliderR(SC.HERO_R * U) * HERO_H });
   /** where the player starts: south of the centre, so the near friends are in the first view (Jupiter's start is south of My Tree too) */
   const START = { x: START_X / U, z: 15 }; // a little right of the centre line (lib/moon3d/summon.ts START_X): the summon pad stands diagonally right of the sofa
@@ -317,6 +330,7 @@ export function createMoonWorld(o: WorldOpts) {
     if (ex) { ex.leaving = false; return; }
     const fr = placeFriend(idSeq++, userId, 'far', st.friends, DOME_J, SC);
     const av = avoidPad(fr.ax, fr.az, fr.rad, HERO_H); fr.ax = fr.x = av.ax; fr.az = fr.z = av.az;
+    if (o.rocket) { const ar = avoidRocket(fr.ax, fr.az, fr.rad, HERO_H, rocketAt); fr.ax = fr.x = ar.ax; fr.az = fr.z = ar.az; }
     st.friends.push(fr);
     const wr = rng(fr.id * 977 + 3);
     const ob: FObj = { wd: o.friendSource === 'moonWalk' ? newWander(wr, fr.ph, fr.w < 0 ? -1 : 1) : null, wr, liftK: 0, userId, f: fr, band: 'far', colour: friendColour({ userId, memberColor: null }), k: 0, yaw: 0, leaving: false, noticed: false, frozen: false, w0: fr.w, dx: 0, dy: 0, dz: 0, ds: SC.S_U, dcy: 0, dr: 0 };
@@ -330,7 +344,7 @@ export function createMoonWorld(o: WorldOpts) {
       const ex = fobjs.get(pk.userId);
       if (ex) { ex.leaving = false; continue; }
       const fr = placeFriend(idSeq++, pk.userId, pk.band, st.friends, DOME_J, SC);
-      { const av = avoidPad(fr.ax, fr.az, fr.rad, HERO_H); fr.ax = fr.x = av.ax; fr.az = fr.z = av.az; } // never on the summon pad
+      { const av = avoidPad(fr.ax, fr.az, fr.rad, HERO_H); fr.ax = fr.x = av.ax; fr.az = fr.z = av.az; if (o.rocket) { const ar = avoidRocket(fr.ax, fr.az, fr.rad, HERO_H, rocketAt); fr.ax = fr.x = ar.ax; fr.az = fr.z = ar.az; } } // never on the summon pad / the rocket
       st.friends.push(fr);
       const colour = friendColour({ userId: pk.userId, memberColor: info.find((i) => i.id === pk.userId)?.colour ?? null });
       const wr = rng(fr.id * 977 + 3);
@@ -573,6 +587,7 @@ export function createMoonWorld(o: WorldOpts) {
     renderer.setSize(W, H, false);
     cam.aspect = W / H;
     cam.updateProjectionMatrix();
+    if (rocket && o.rocket) { const np = rocketPlaceFor(isPortraitView(W, H), o.rocket.override); if (np.x !== rocketAt.x || np.z !== rocketAt.z || np.h !== rocketAt.h) { Object.assign(rocketAt, np); rocket.place(rocketAt); Object.assign(rocketSol!, rocketSolid(rocketAt, SC.HERO_R * U)); } }
     browser?.setView(W, H); dome.setView(W, H, renderer.getPixelRatio());
   }
   const ro = new ResizeObserver(resize);
@@ -1049,6 +1064,7 @@ export function createMoonWorld(o: WorldOpts) {
       }
     }
     shadow(0, -1.5, 3.7, 3.1);
+    if (rocket) { rocket.update(worldT); shadow(rocketAt.x, rocketAt.z, rocketAt.h * ROCKET.footR * 2.3, rocketAt.h * ROCKET.footR * 2.0); }
 
     // friends: MeadowCanvas.tsx L1484-1531. Inside FR_IN a friend rises in (1 / 2.2 s, appearScale), past FR_OUT it sinks away; it turns to the player inside NOTICE.
     // The Moon figure is taller (lib/moon3d/scale.ts): the rise starts under the ground from MOON_SINK_J, the drawn y puts the figure's middle where Jupiter's friend was.
@@ -1202,7 +1218,7 @@ export function createMoonWorld(o: WorldOpts) {
     runInfo: () => ({ phase: run.phase, pending: pendingChat, chatId, stop: { ...stopSpot }, shot: shot ? { hero: shot.hero, cam: shot.cam, mid: shot.mid, sep: shot.rig.sep, D: shot.rig.D, ok: shot.ok, lens: { ...shotLens }, friend: chatId ? { x: fobjs.get(chatId)?.dx, z: fobjs.get(chatId)?.dz } : null } : null }),
     steerInfo: () => ({ active: sm.active, reason: sm.reason, forced: sm.forced, hold: inp.hold, dn: !!dn }),
     releaseSteer,
-    stats: () => ({ draws: lastCalls, tris: lastTris, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, budget: BUDGET, dome: dome.stats }),
+    stats: () => ({ rocketTris: rocket?.tris ?? 0, draws: lastCalls, tris: lastTris, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, budget: BUDGET, dome: dome.stats }),
     seatApproach: () => seats[0].approach,
     /** the seated browser (null with ?browse=arc): the page tells it when a large view is open and reads the focus for the large view's neighbours */
     browser,
@@ -1223,7 +1239,7 @@ export function createMoonWorld(o: WorldOpts) {
       document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', onBlur); window.removeEventListener('pagehide', onPageHide); steerDbg?.remove();
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp); o.canvas.removeEventListener('pointercancel', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      pad?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
+      pad?.dispose(); rocket?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
       kitFriends.dispose();
       ground.dispose();
       [skyGeo, shGeo, fGeo, starGeo].forEach((g) => g.dispose());

@@ -3,3 +3,4 @@
 - 2026-12-21T17:23 3_shell_pearl: ok ¥11.93 (cost field 0.076985) 1024x1024 106126 bytes (total ¥35.8)
 - 2026-12-21T17:23 4_plush_patchwork: skipped, cap ¥40 would be exceeded (spent ¥35.8)
 - 2026-12-21T17:23 run done: ¥35.8
+- 2026-12-22 3-view turnaround sheet ¥8.04 (1 image, no retry) + Tripo multiview ¥46.5 (1 call) = ¥54.54 of the ¥100 cap; GLB cleaned by scripts/moonassets/rocket-process.mjs -> apps/web/public/lab/moon/rocket.glb (3200 tris, 2 nodes base+rocket, 1024 texture)
