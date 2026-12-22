@@ -67,6 +67,9 @@ function Lab() {
         mic={q.get('mic') === 'fake' || q.get('mic') === 'denied' || q.get('mic') === 'unsupported' ? (q.get('mic') as 'fake' | 'denied' | 'unsupported') : undefined}
         micStyle={q.get('micmode') ? parseMicStyle(q.get('micmode')) : undefined}
         micScript={q.get('mictext') ?? undefined}
+        mockRecv={q.get('mockrecv') === '1'}
+        attachFail={q.get('attachfail') === '1'}
+        bagFull={q.get('bagfull') === '1'}
         firstLine={two ? 'ありがとう。でも、驚いたよ。' : motion ? 'ほら、見て！' : q.get('say') ?? undefined}
         firstMeta={two ? { v: 1, mood: 'joy', slot: 'happy', marks: [{ at: 6, slot: 'surprised' }] } : motion ? { v: 1, mood: 'joy', slot: motion } : undefined}
         firstImage={q.get('img') === '1' ? '/art/cover-moon.jpg' : undefined}

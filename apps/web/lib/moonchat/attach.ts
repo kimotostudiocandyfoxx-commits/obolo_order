@@ -5,9 +5,12 @@ import type { CardItem } from './workCard';
  * Pure rules here (tested); the browser work (decode, downscale + strip EXIF by re-encoding, video metadata) is in attachBrowser.ts.
  * Limits: up to 4 items; images <= 10 MB (re-encoded to <= 2048 px on the long edge); videos <= 50 MB and <= 60 s.
  */
-/** LEGAL GATE: a picture from the phone as an input to Bati may contain a real person's face (a generation input). Closed until the legal item is cleared.
- *  One constant; documented in design/spec/moon-core/BATI-TALK-MAKE.md. When false: the Bati chat shows the tray but 'おくる' is disabled. */
-export const ALLOW_PHOTO_INPUT_TO_BATI = false;
+/** LOCAL ACCEPTANCE of phone pictures / videos in the Bati chat (owner 12/22: both chats must be able to send them). ON in the lab / mock: the item appears as a sent bubble and in Bati's history and Bati's mock reply
+ *  acknowledges it; NOTHING LEAVES THE DEVICE (see ATTACH_NETWORK_UPLOAD). When false: the Bati chat shows the tray but 'おくる' is disabled (BATI_GATED_JA). */
+export const ALLOW_PHOTO_INPUT_TO_BATI = true;
+/** LEGAL GATE for the real thing: sending a real photo (it may show a real person's face: a generation input) to a server or an LLM is not built and needs the legal checks L1 to L12
+ *  (design/spec: the real-face pipeline). No network upload exists in this build; this stays false until a reviewed upload path exists. Documented in BATI-TALK-MAKE.md and ATTACHMENTS.md. */
+export const ATTACH_NETWORK_UPLOAD = false;
 
 export const ATTACH_MAX = 4;
 export const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
@@ -16,7 +19,7 @@ export const VIDEO_MAX_S = 60;
 export const IMAGE_LONG_EDGE = 2048;
 
 export type AttachKind = 'image' | 'video';
-export type AttachItem = { id: string; kind: AttachKind; name: string; size: number; durationS?: number; /** the picture to show (the re-encoded image / a video frame) */ thumb: string; /** the playable / full local URL */ url: string };
+export type AttachItem = { id: string; kind: AttachKind; name: string; size: number; durationS?: number; /** the picture's / video's size in px (for a frame that keeps its shape) */ w?: number; h?: number; /** the picture to show (the re-encoded image / a video frame) */ thumb: string; /** the playable / full local URL */ url: string };
 export type Reject = 'type' | 'size' | 'long' | 'full';
 export const REJECT_JA: Record<Reject, string> = { type: 'この ファイルは おくれないよ', size: 'おおきすぎる よ', long: 'ながすぎる よ', full: `いちどに ${ATTACH_MAX}こまでだよ` };
 export const BATI_GATED_JA = 'いまは バティには おくれません';
@@ -63,4 +66,4 @@ export function sendState(t: Tray, toBati: boolean, allowBati: boolean = ALLOW_P
 export const fmtDuration = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** the chat message: a work-card-like media card (thumbnail + a small kind mark), local only */
-export const toCards = (items: readonly AttachItem[]): CardItem[] => items.slice(0, ATTACH_MAX).map((i) => ({ id: i.id, title: i.kind === 'video' ? `ビデオ ${fmtDuration(i.durationS ?? 0)}` : 'しゃしん', kind: 'art' as const, imageUrl: i.thumb, media: i.kind, ...(i.durationS ? { durationS: i.durationS } : {}), ...(i.kind === 'video' ? { videoUrl: i.url } : {}) }));
+export const toCards = (items: readonly AttachItem[]): CardItem[] => items.slice(0, ATTACH_MAX).map((i) => ({ id: i.id, title: i.kind === 'video' ? `ビデオ ${fmtDuration(i.durationS ?? 0)}` : 'しゃしん', kind: 'art' as const, imageUrl: i.thumb, media: i.kind, ...(i.w && i.h ? { aspect: i.w / i.h } : {}), ...(i.size ? { bytes: i.size } : {}), ...(i.durationS ? { durationS: i.durationS } : {}), ...(i.kind === 'video' ? { videoUrl: i.url } : {}) }));

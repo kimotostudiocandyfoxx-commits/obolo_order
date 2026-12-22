@@ -34,13 +34,17 @@ import { PreviewMachine, bubbleGeom, planPreview, type PreviewPlan } from '@/lib
 import { useKeyboardInset } from '@/lib/moonchat/keyboard';
 import { readWorkCard, workCardMeta, type CardItem } from '@/lib/moonchat/workCard';
 import { BluenaSheet } from './BluenaSheet';
+import { AttachBubble } from './AttachBubble';
+import { MediaViewer } from './MediaViewer';
+import { DELIVERY_MS, canReport, emptyLib, isSaved, reportEntry, saveReceived } from '@/lib/moonchat/attachMsg';
+import type { CollectionSource } from '@/lib/moon3d/collectionModel';
 import { useAttach } from './AttachTray';
 import { revokeItem } from '@/lib/moonchat/attachBrowser';
-import { toCards, type AttachItem } from '@/lib/moonchat/attach';
+import { REJECT_JA, toCards, type AttachItem } from '@/lib/moonchat/attach';
 import { BigBubble } from './BigBubble';
 import { backdropCss, FOCUS, DOLLY, IDLE, camCss, duoPoses, overlapFor, poseCss, bubbleBottomY, parseChatLayout, bubbleCx, duoLayout, focusStart, handoverTransform, holdMs, poseTransform, type FocusState } from '@/lib/moonchat/duo';
 import { BrushPlate } from './BrushPlate';
-import { BtnArt } from './ButtonArt';
+import { BtnArt, planeGlyph } from './ButtonArt';
 import { shelfHash } from '@/lib/bluena/shelfStyle';
 import { HUG_P, textMaxWidth } from '@/lib/moonchat/bubble';
 import { CardPreview, WorkCardView, useCardPreview } from './WorkCardView';
@@ -88,6 +92,12 @@ export type MoonChatViewProps = {
   /** extra round buttons left of the mic */
   leftTools?: React.ReactNode;
   micScript?: string;
+  /** lab: the friend sends you a picture and a work card a few seconds after the chat opens (to see the received-item actions) */
+  mockRecv?: boolean;
+  /** lab: the first send of an attachment fails (then the retry works) */
+  attachFail?: boolean;
+  /** lab: the Bluena bag is full (saving a received item shows the over-quota line) */
+  bagFull?: boolean;
   /** the friend's first line carries this meta (marks etc.) */
   firstMeta?: Record<string, unknown>;
   effects?: 'normal' | 'reduced';
@@ -133,7 +143,7 @@ export type MoonChatViewProps = {
 
 type Chunk = { key: string; plan: RenderPlan; instant?: boolean };
 /** one message in the timeline: the friend's text comes as chunks at the voice pace; a picture has none */
-type Entry = { /** duo: ALL the lines of the message (the bubble is sized from them before the reveal) */ full?: Chunk[]; key: string; side: 'them' | 'me'; kind: 'text' | 'image' | 'cards'; cards?: CardItem[]; chunks: Chunk[]; src?: string; instant?: boolean; status?: 'sending' | 'sent' | 'failed'; text?: string; slot?: string; marks?: Mark[]; msgId?: string; undo?: boolean; /** unsent: only a place-holder remains (lib/moonchat/retract.ts) */ retracted?: boolean; retractedAt?: number };
+type Entry = { /** duo: ALL the lines of the message (the bubble is sized from them before the reveal) */ full?: Chunk[]; key: string; side: 'them' | 'me'; kind: 'text' | 'image' | 'cards'; cards?: CardItem[]; chunks: Chunk[]; src?: string; instant?: boolean; status?: 'sending' | 'sent' | 'failed'; text?: string; slot?: string; marks?: Mark[]; msgId?: string; undo?: boolean; /** unsent: only a place-holder remains (lib/moonchat/retract.ts) */ retracted?: boolean; retractedAt?: number; /** a received attachment: opened once / reported / the quiet note of a refused save */ opened?: boolean; reported?: boolean; saveNote?: string | null };
 type Notice = { text: string; alt?: string; keys: boolean; /** a fresh single attempt can be made from the note */ retry?: boolean };
 const LS = (k: string, v?: string): string | null => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
 export const DRAFT_MS = 2600;
@@ -554,20 +564,55 @@ export function MoonChatView(p: MoonChatViewProps) {
   // pictures / videos from the phone (MOCK: local object URLs, shown as a media card; revoked when the chat closes)
   const sentMedia = useRef<AttachItem[]>([]);
   useEffect(() => () => { sentMedia.current.forEach(revokeItem); }, []);
-  const attach = useAttach(false, (items) => {
-    sentMedia.current.push(...items);
-    setEntries((c) => [...c, { key: `media${Date.now()}`, side: 'me' as const, kind: 'cards' as const, cards: toCards(items), chunks: [], status: 'sent' as const, instant: true }]);
-  });
-  const sendCards = async (items: CardItem[]) => {
-    setSheet(false);
+  // ---- attachments (a picture / video from the phone, or Bluena items) are MESSAGES: a draft (phone) or the picker's own おくる (Bluena) -> sending -> sent / failed (retry). Mock only: nothing leaves the device.
+  const attachFailOnce = useRef(!!p.attachFail);
+  const attach = useAttach(false, (items) => { sentMedia.current.push(...items); void deliverCards(toCards(items)); });
+  const deliverCards = async (items: CardItem[], retryKey?: string) => {
+    if (!threadId) return;
     const wc = workCardMeta(items);
-    if (!wc || !threadId) return;
-    const key = `${Date.now()}.card`;
-    setEntries((c) => [...c, { key, side: 'me' as const, kind: 'cards' as const, cards: items, chunks: [], status: 'sent' as const, instant: true }]);
-    try { const r = await api.send(threadId, { kind: 'work', workId: wc.workId, meta: wc.meta }); seen.current.add(r.message.id); lastSeq.current = r.message.seq; setMsgs((c) => (c.some((m) => m.id === r.message.id) ? c : [...c, r.message])); } catch { /* shown here anyway; the lab mock may not take work messages */ }
-    const rt = window.setTimeout(() => { void world.friendApi(friendId).send(threadId, { kind: 'text', text: 'わあ、すてき！', meta: metaOf(renderPlan({ text: 'わあ、すてき！', speaker: { id: friendId } })) }); }, 1000);
-    timers.current.push(rt);
+    if (!wc) return;
+    const key = retryKey ?? `${Date.now()}.card`;
+    setEntries((c) => (retryKey ? c.map((l) => (l.key === key ? { ...l, status: 'sending' as const } : l)) : [...c, { key, side: 'me' as const, kind: 'cards' as const, cards: items, chunks: [], status: 'sending' as const, instant: true }]));
+    await new Promise<void>((ok) => { const t = window.setTimeout(ok, DELIVERY_MS); timers.current.push(t); });
+    try {
+      if (p.sim?.offline || netDown || (typeof navigator !== 'undefined' && navigator.onLine === false)) throw new Error('offline');
+      if (attachFailOnce.current) { attachFailOnce.current = false; throw new Error('send failed'); }
+      const r = await api.send(threadId, { kind: 'work', workId: wc.workId, meta: wc.meta });
+      seen.current.add(r.message.id); lastSeq.current = r.message.seq; setMsgs((c) => (c.some((m) => m.id === r.message.id) ? c : [...c, r.message]));
+      setEntries((c) => c.map((l) => (l.key === key ? { ...l, status: 'sent' as const, msgId: r.message.id } : l)));
+      const answer = items.some((i) => i.media) ? 'わあ、いいね！ ありがとう' : 'わあ、すてき！';
+      const rt = window.setTimeout(() => { replyTimers.current.delete(key); void world.friendApi(friendId).send(threadId, { kind: 'text', text: answer, meta: metaOf(renderPlan({ text: answer, speaker: { id: friendId } })) }); }, 3000);
+      replyTimers.current.set(key, rt); timers.current.push(rt);
+    } catch {
+      setEntries((c) => c.map((l) => (l.key === key ? { ...l, status: 'failed' as const } : l)));
+    }
   };
+  const retryCards = (key: string) => { const l = entries.find((x) => x.key === key); if (l?.cards) void deliverCards(l.cards, key); };
+  const sendCards = async (items: CardItem[]) => { setSheet(false); void deliverCards(items); };
+  // received items: open (the viewer), put away in Bluena (a mock library; idempotent; the bag's rules), report (a quiet entry)
+  const [lib, setLib] = useState<CollectionSource>(emptyLib);
+  const [viewer, setViewer] = useState<CardItem | null>(null);
+  const openItem = (ek: string, it: CardItem) => { setViewer(it); setEntries((c) => c.map((l) => (l.key === ek && l.side === 'them' ? { ...l, opened: true } : l))); };
+  const saveItem = (ek: string) => {
+    const l = entries.find((x) => x.key === ek);
+    const it = l?.cards?.[0];
+    if (!l || !it || l.side !== 'them') return;
+    const bag = p.bagFull ? { usedBytes: 6_000_000_000, paidBytes: 5_000_000_000, over: true, overBytes: 1_000_000_000 } : { usedBytes: 120_000_000, paidBytes: 5_000_000_000, over: false, overBytes: 0 };
+    const r = saveReceived(lib, it, { id: friendId, name: NAMES[friendId] ?? '' }, bag, Date.now());
+    if (r.lib !== lib) setLib(r.lib);
+    if (r.state === 'full') { setEntries((c) => c.map((x) => (x.key === ek ? { ...x, saveNote: r.note } : x))); later(() => setEntries((c) => c.map((x) => (x.key === ek ? { ...x, saveNote: null } : x))), 4500); }
+  };
+  const reportItem = (ek: string) => setEntries((c) => reportEntry(c, ek));
+  // lab: the friend sends you a picture and then a work card (synthetic pictures drawn here, never real photos)
+  useEffect(() => {
+    if (!p.mockRecv || !threadId) return;
+    const mk = (id: string, title: string, a: string, b: string, kind: 'art' | 'song', media?: 'image') => ({ id, title, kind, media, planet: 'jupiter', bytes: 180000, aspect: media ? 1.33 : 1, imageUrl: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'><rect width='400' height='300' fill='${a}'/><circle cx='120' cy='110' r='54' fill='${b}'/><path d='M0 230 C90 180 190 270 400 200 L400 300 L0 300 Z' fill='${b}' opacity='.7'/></svg>`)}` });
+    const t1 = window.setTimeout(() => { const it = mk('recv-pic-1', 'おはなの しゃしん', '#a9c8f0', '#fff0b8', 'art', 'image'); void world.friendApi(friendId).send(threadId, { kind: 'work', workId: it.id, meta: { wc: { v: 1, items: [it] } } }); }, 3500);
+    const t2 = window.setTimeout(() => { const it = mk('recv-work-1', 'ほしぞらの え', '#2c3478', '#ffd67a', 'art'); void world.friendApi(friendId).send(threadId, { kind: 'work', workId: it.id, meta: { wc: { v: 1, items: [it] } } }); }, 14000);
+    timers.current.push(t1, t2);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.mockRecv, threadId]);
   /** pull a just-sent line back: the message is deleted, the words return to the keyboard to edit */
   const retract = async (l: Entry) => {
     if (!threadId || !l.msgId || !l.text) return;
@@ -750,7 +795,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const shown = displayOrder(entries, order);
   const bubbleOn = order === 'bottom';
   // solo: the newest FRIEND line is in the bubble; duo: the newest line of either side (the bubble leans toward who speaks)
-  const lastThem = bubbleOn ? lastLiveText(shown, (e) => duo || e.side === 'them') : -1; // a retracted line is skipped: the bubble shows the one before it
+  const lastThem = bubbleOn ? lastLiveText(shown, (e) => duo || (e.side === 'them' && e.kind === 'text')) : -1; // a retracted line is skipped: the bubble shows the one before it
   const lastBKey = lastThem >= 0 ? shown[lastThem].key : '';
   const lastSide = lastThem >= 0 ? shown[lastThem].side : 'them';
   // the bubble on screen is ONE page (bubble) of the newest message; a long message turns into separate bubbles one after another
@@ -900,7 +945,8 @@ export function MoonChatView(p: MoonChatViewProps) {
   }, [collapsingN]);
   useLayoutEffect(() => { const el = listEl.current; if (el && goneN > 0 && pinnedRef.current) el.scrollTop = newestScrollTop(el, order); }, [goneN]);
   // ---- UNSEND: long-press one of my own plates (or my newest bubble) -> a small menu -> a second tap confirms; the plate becomes a quiet place-holder (lib/moonchat/retract.ts)
-  const [menu, setMenu] = useState<{ key: string; l: number; t: number; w: number; h: number; confirm: boolean } | null>(null);
+  const [menu, setMenu] = useState<{ key: string; kind: 'mine' | 'friend'; l: number; t: number; w: number; h: number; confirm: string | null } | null>(null);
+  const menuKindOf = (ent: Entry): 'mine' | 'friend' | null => (canRetract(ent) ? 'mine' : ent.side === 'them' && ent.kind === 'cards' && !ent.retracted && !ent.reported && !!ent.cards?.length ? 'friend' : null);
   const [pressKey, setPressKey] = useState<string | null>(null);
   const lpRef = useRef<{ id: number; x: number; y: number; t1: number; t2: number; fired: boolean } | null>(null);
   const lpFired = useRef(0);
@@ -910,14 +956,15 @@ export function MoonChatView(p: MoonChatViewProps) {
   const openMenu = (key: string, el: HTMLElement) => {
     const ent = entries.find((x) => x.key === entryKeyOf(key));
     const b0 = box.current?.getBoundingClientRect();
-    if (!ent || !canRetract(ent) || !b0) return;
+    const mk = ent ? menuKindOf(ent) : null;
+    if (!ent || !mk || !b0) return;
     const r = el.getBoundingClientRect();
-    setMenu({ key: ent.key, l: r.left - b0.left, t: r.top - b0.top, w: r.width, h: r.height, confirm: false });
+    setMenu({ key: ent.key, kind: mk, l: r.left - b0.left, t: r.top - b0.top, w: r.width, h: r.height, confirm: null });
   };
   const lpProps = (key: string, hit?: (e: { clientX: number; clientY: number }) => HTMLElement | null) => ({
     onPointerDown: (e: React.PointerEvent) => {
       const ent = entries.find((x) => x.key === entryKeyOf(key));
-      if (!ent || !canRetract(ent) || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (!ent || !menuKindOf(ent) || (e.pointerType === 'mouse' && e.button !== 0)) return;
       lpClear();
       const el = hit ? hit(e) : (e.currentTarget as HTMLElement);
       if (!el) return;
@@ -946,11 +993,12 @@ export function MoonChatView(p: MoonChatViewProps) {
     if (r.ok) setMsgs((c) => withoutMessage(c, ent.msgId as string));
     else { if (backup) setEntries((c) => restoreEntry(c, backup)); setNotice({ text: 'とりけせなかったよ。もういちど ためしてね', keys: false }); }
   };
-  const menuTap = () => {
+  const menuTap = (id: 'unsend' | 'save' | 'report') => {
     if (!menu) return;
-    if (!menu.confirm) { setMenu({ ...menu, confirm: true }); clearTimeout(confirmTimer.current); confirmTimer.current = window.setTimeout(() => setMenu((m) => (m ? { ...m, confirm: false } : m)), LONG_PRESS.confirmMs); return; }
+    if (id === 'save') { saveItem(menu.key); setMenu(null); return; } // idempotent and harmless: no confirm
+    if (menu.confirm !== id) { setMenu({ ...menu, confirm: id }); clearTimeout(confirmTimer.current); confirmTimer.current = window.setTimeout(() => setMenu((m) => (m ? { ...m, confirm: null } : m)), LONG_PRESS.confirmMs); return; }
     clearTimeout(confirmTimer.current);
-    void doRetract(menu.key);
+    if (id === 'unsend') void doRetract(menu.key); else { reportItem(menu.key); setMenu(null); }
   };
   // ---- the history zone: the area above the figures. A vertical drag / wheel there goes back through the talk (it never leaves the chat); momentum after the finger lifts
   const histH = Math.max(120, Math.round(dz.bubbleBottom - dz.listTop + 4));
@@ -1020,8 +1068,13 @@ export function MoonChatView(p: MoonChatViewProps) {
         const pageLines = pp ? fullAll.slice(win.start, win.end) : fullAll;
         const bFocus = lastSide === 'me' ? 'me' : 'friend'; // the bubble's side follows who it belongs to, not the camera: it stays put for the whole line
         return (
-          <div ref={bubbleHost} data-bubble-host data-duo={duo ? dFocus.focus : undefined} data-bubble-key={bubbleKey} onClick={duo ? () => skipReveal() : undefined} style={duo ? { position: 'absolute', left: Math.round(Math.min(size.w - bubbleMaxW - 8, Math.max(8, bubbleCx(dz, bFocus) - bubbleMaxW / 2))), bottom: size.h - bubbleBottomY(dz, bFocus), width: bubbleMaxW, height: Math.max(80, bubbleBottomY(dz, bFocus) - (dz.listTop + dz.listH + 4)), maxHeight: dz.bubbleMaxH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', transition: 'opacity .2s ease', opacity: hist.open ? 0 : 1, pointerEvents: hist.open ? 'none' : 'auto', boxSizing: 'border-box', cursor: 'pointer' } : { position: 'absolute', left: Math.round((size.w - bubbleMaxW) / 2), top: Math.max(T.top + 64 + 8, T.top + T.height - bubbleH), width: bubbleMaxW, height: bubbleH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 26, boxSizing: 'border-box' }}>
+          <div ref={bubbleHost} data-bubble-host data-duo={duo ? dFocus.focus : undefined} data-bubble-key={bubbleKey} onClick={duo ? () => skipReveal() : undefined} style={{ ...(duo ? { position: 'absolute', left: Math.round(Math.min(size.w - bubbleMaxW - 8, Math.max(8, bubbleCx(dz, bFocus) - bubbleMaxW / 2))), bottom: size.h - bubbleBottomY(dz, bFocus), width: bubbleMaxW, height: Math.max(80, bubbleBottomY(dz, bFocus) - (dz.listTop + dz.listH + 4)), maxHeight: dz.bubbleMaxH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', transition: 'opacity .2s ease', opacity: hist.open ? 0 : 1, pointerEvents: hist.open ? 'none' : 'auto', boxSizing: 'border-box', cursor: 'pointer' } : { position: 'absolute', left: Math.round((size.w - bubbleMaxW) / 2), top: Math.max(T.top + 64 + 8, T.top + T.height - bubbleH), width: bubbleMaxW, height: bubbleH, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 26, boxSizing: 'border-box' }), ...(e.kind === 'cards' ? { zIndex: 3, pointerEvents: 'none' as const } : null) }}>
             {/* no tail (owner 12/21): a soft hand-painted shape near the head; sized from the measured text, clear padding all round, grows upward from its base */}
+            {e.kind === 'cards' ? (
+              <div {...(duo ? lpProps(e.key) : null)} style={{ pointerEvents: 'auto', WebkitTouchCallout: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
+                <AttachBubble key={bubbleKey} items={e.cards ?? []} variant="bubble" side={e.side} seed={e.key} maxW={Math.min(bubbleMaxW, 262)} delivery={e.side === 'me' ? e.status : undefined} online={!(netDown || p.sim?.offline)} reported={e.reported} opened={e.opened} saved={!!e.cards?.[0] && isSaved(lib, e.cards[0])} saveNote={e.saveNote} onOpen={(it) => openItem(e.key, it)} onSave={() => saveItem(e.key)} onRetry={() => retryCards(e.key)} style={duo && !calm ? { animation: 'mc-bubble-in .26s cubic-bezier(.2,.9,.25,1) .08s both', transformOrigin: '50% 100%' } : undefined} />
+              </div>
+            ) : (
             <BigBubble key={bubbleKey} kind="blob" fill="#26306b" seed={9} innerStyle={undefined} hug={{ p: pp?.p, pad: pp ? pp.pad : bubblePad, maxW: bubbleMaxW, maxH: duo ? dz.bubbleMaxH : Math.max(120, T.top + T.height - 40), minW: 140, minH: 84 }} style={{ flex: 'none', ...(duo && !calm ? { animation: 'mc-bubble-in .26s cubic-bezier(.2,.9,.25,1) .08s both', transformOrigin: '50% 100%' } : null) }}>
               {pageLines.map((c, k) => {
                 const real = e.chunks[win.start + k];
@@ -1029,6 +1082,7 @@ export function MoonChatView(p: MoonChatViewProps) {
                 return real ? line(real, false) : line(c, true); // a line that has not appeared yet already holds its place (hidden)
               })}
             </BigBubble>
+            )}
           </div>
         );
       })()}
@@ -1057,15 +1111,50 @@ export function MoonChatView(p: MoonChatViewProps) {
         );
       })()}
       {menu && (() => {
-        const W = 214, x = Math.max(8, Math.min(size.w - W - 8, menu.l + menu.w - W)), below = menu.t + menu.h + 60 < size.h - 12, y = below ? menu.t + menu.h + 6 : Math.max(8, menu.t - 58);
+        const items: { id: 'unsend' | 'save' | 'report'; label: string; sure: string; quiet?: boolean }[] = menu.kind === 'mine'
+          ? [{ id: 'unsend', label: '送信を取り消す', sure: 'ほんとうに 取り消す' }]
+          : [{ id: 'save', label: 'ブルーナにしまう', sure: '' }, { id: 'report', label: '通報', sure: 'ほんとうに 通報する', quiet: true }];
+        const W = 214, H = items.length * 48 + 8, x = Math.max(8, Math.min(size.w - W - 8, menu.l + menu.w - W)), below = menu.t + menu.h + H + 12 < size.h - 12, y = below ? menu.t + menu.h + 6 : Math.max(8, menu.t - H - 6);
         return (
           <div data-unsend-layer onPointerDown={() => setMenu(null)} onContextMenu={(e) => e.preventDefault()} style={{ position: 'absolute', inset: 0, zIndex: 12, touchAction: 'none' }}>
-            <BrushPlate seed={shelfHash('unsend-menu')} fill="#fff6de" line={NIGHT} r={20} data-unsend-menu="" style={{ position: 'absolute', left: x, top: y, width: W, animation: calm ? undefined : 'mc-bubble-in .16s ease-out both', transformOrigin: below ? '50% 0' : '50% 100%' }}>
-              <button data-unsend-btn data-confirm={menu.confirm ? 1 : 0} onPointerDown={(e) => e.stopPropagation()} onClick={menuTap} style={{ display: 'block', width: '100%', minHeight: 48, padding: '0 14px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: FONT, fontWeight: 700, fontSize: 16, color: menu.confirm ? '#b3341f' : NIGHT }}>{menu.confirm ? 'ほんとうに 取り消す' : '送信を取り消す'}</button>
+            <BrushPlate seed={shelfHash('unsend-menu')} fill="#fff6de" line={NIGHT} r={20} data-unsend-menu="" data-menu-kind={menu.kind} style={{ position: 'absolute', left: x, top: y, width: W, animation: calm ? undefined : 'mc-bubble-in .16s ease-out both', transformOrigin: below ? '50% 0' : '50% 100%' }}>
+              {items.map((it) => (
+                <button key={it.id} data-unsend-btn={it.id} data-confirm={menu.confirm === it.id ? 1 : 0} onPointerDown={(e) => e.stopPropagation()} onClick={() => menuTap(it.id)} style={{ display: 'block', width: '100%', minHeight: 48, padding: '0 14px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: FONT, fontWeight: 700, fontSize: it.quiet ? 14 : 16, opacity: it.quiet && menu.confirm !== it.id ? 0.7 : 1, color: menu.confirm === it.id ? '#b3341f' : NIGHT }}>{menu.confirm === it.id ? it.sure : it.label}</button>
+              ))}
             </BrushPlate>
           </div>
         );
       })()}
+      {duo && !kb && !talking && !draft && (attach.tray.items.length > 0 || attach.busy > 0 || attach.tray.note) && (() => {
+        // the phone items are a DRAFT too (dashed brush outline, small thumbnails): the x throws them away, the brush-ring send button sends (no auto-send: a picture is not sent by surprise)
+        const items = attach.tray.items, note = attach.tray.note ? REJECT_JA[attach.tray.note] : attach.state.note;
+        const btn: React.CSSProperties = { flex: 'none', width: 46, height: 46, border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, display: 'grid', placeItems: 'center' };
+        return (
+          <div data-attach-draft-wrap style={{ position: 'absolute', left: 12, width: size.w - 24, bottom: bottomUi + 10, zIndex: 8 }}>
+            {note && <div data-attach-note style={{ textAlign: 'center', fontSize: 13, fontFamily: FONT, color: CREAM, marginBottom: 6 }}><span style={{ background: '#1d1633ee', border: `2px solid ${CREAM}66`, borderRadius: 999, padding: '3px 12px' }}>{note}</span></div>}
+            <BrushPlate dashed="15 8 9 7 21 9 7 8 13 10 6 9" seed={shelfHash('attach-draft')} fill="rgba(24,28,74,.95)" line="#f3e4c2" r={26} data-attach-draft="" style={{ height: 64, boxSizing: 'border-box', animation: calm ? undefined : 'mc-plate-in .2s ease-out both' }}>
+              <div style={{ display: 'flex', alignItems: 'center', height: 59 }}>
+                <button data-attach-cancel aria-label="とりけし" onClick={() => attach.clear()} style={btn}><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4.5 4.5 C8 8.2 11.8 11.8 15.5 15.5 M15.5 4.5 C11.8 8.2 8 11.8 4.5 15.5" fill="none" stroke={CREAM} strokeWidth="2.6" strokeLinecap="round" /></svg></button>
+                <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, overflow: 'hidden' }}>
+                  {items.map((it) => (
+                    <span key={it.id} data-attach-item={it.kind} style={{ position: 'relative', width: 44, height: 44, flex: 'none' }}>
+                      <span style={{ position: 'absolute', inset: 0, borderRadius: 11, overflow: 'hidden', border: `3px solid ${CREAM}`, boxSizing: 'border-box', background: '#4a78c8' }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {it.thumb && <img src={it.thumb} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
+                      </span>
+                      {it.kind === 'video' && <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" style={{ position: 'absolute', left: 13, top: 13 }}><circle cx="12" cy="12" r="10.5" fill={NIGHT} stroke={CREAM} strokeWidth="2" /><path d="M9.6 7.6 L16.4 12 L9.6 16.4 Z" fill={CREAM} /></svg>}
+                      <button data-attach-remove aria-label="はずす" onClick={() => attach.remove(it.id)} style={{ position: 'absolute', right: -12, top: -12, width: 30, height: 30, border: 'none', background: 'transparent', padding: 0, cursor: 'pointer' }}><svg width="16" height="16" viewBox="0 0 22 22" aria-hidden><circle cx="11" cy="11" r="10" fill={CREAM} stroke={NIGHT} strokeWidth="2" /><path d="M7 7.3 C9.2 9.5 12.6 12.8 15 15 M15 7 C12.8 9.4 9.4 12.6 7 15" stroke={NIGHT} strokeWidth="2.2" strokeLinecap="round" fill="none" /></svg></button>
+                    </span>
+                  ))}
+                  {Array.from({ length: attach.busy }, (_, i) => <span key={`b${i}`} data-attach-busy style={{ width: 44, height: 44, borderRadius: 11, border: `3px dashed ${CREAM}88`, boxSizing: 'border-box', flex: 'none', opacity: 0.8, animation: calm ? undefined : 'mc-plate-in .6s ease-in-out infinite alternate' }} />)}
+                </div>
+                <button data-attach-send aria-label="おくる" disabled={!attach.state.ok} onClick={attach.send} style={{ ...btn, cursor: attach.state.ok ? 'pointer' : 'default' }}><BtnArt kind="send" size={46} glyph={planeGlyph} state={attach.state.ok ? 'idle' : 'disabled'} calm={calm} /></button>
+              </div>
+            </BrushPlate>
+          </div>
+        );
+      })()}
+      <MediaViewer item={viewer} onClose={() => setViewer(null)} />
       {ghost && <BubbleGhost key={ghost.id} g={ghost} reduced={prefersReduced()} onDone={() => setGhost(null)} />}
       {/* the speaker STANDS on the floor line: the picture's bottom is the feet, a flat soft shadow under them */}
       {duo && (() => {
@@ -1123,6 +1212,17 @@ export function MoonChatView(p: MoonChatViewProps) {
                   <BrushPlate seed={shelfHash(e.key)} fill="rgba(24,19,56,.4)" line="#8a8fbd88" style={{ minWidth: 0, padding: compact ? '4px 12px' : '6px 16px', boxSizing: 'border-box' }}>
                     <span style={{ fontSize: Math.round(oldBase * 0.82), opacity: 0.72, fontWeight: 700 }}>送信を取り消しました</span>
                   </BrushPlate>
+                </TimelineRow>
+              </div>
+            )];
+          }
+          if (duo && e.kind === 'cards') {
+            if (ix === lastThem && !hist.open) return []; // it is the bubble on screen
+            const pk0 = `${e.key}#0`;
+            return [(
+              <div key={pk0} data-plate={pk0} {...lpProps(pk0)} style={{ WebkitTouchCallout: 'none', userSelect: 'none', WebkitUserSelect: 'none', transition: 'transform .14s ease', transform: pressKey === pk0 ? 'scale(.96)' : undefined, animation: calm ? undefined : 'mc-plate-in .36s ease-out both' }}>
+                <TimelineRow side={e.side} compact={compact} base={oldBase} dataKey={e.key}>
+                  <AttachBubble items={e.cards ?? []} variant="plate" side={e.side} seed={e.key} reported={e.reported} saved={!!e.cards?.[0] && isSaved(lib, e.cards[0])} onOpen={(it) => openItem(e.key, it)} />
                 </TimelineRow>
               </div>
             )];
@@ -1205,6 +1305,7 @@ export function MoonChatView(p: MoonChatViewProps) {
         calm={calm}
         onBluena={() => setSheet(true)}
         attach={attach}
+        hideAttachTray={duo}
       >
         {[...text].length > MAX_TEXT * 0.9 && <span data-count style={{ position: 'absolute', right: 80, bottom: bottomUi + 4, fontSize: 11, opacity: 0.8 }}>{MAX_TEXT - [...text].length}</span>}
       </Composer>

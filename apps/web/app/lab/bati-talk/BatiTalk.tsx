@@ -28,6 +28,7 @@ import { parseMicStyle } from '@/lib/moonchat/micMode';
 import { NOTE_UNAVAILABLE, micGate, noteForFault, pickMic, takeOutcome } from '@/lib/bati/micSel';
 import { Dictation, MAX_RESTARTS_IOS, speechStats, currentMicEnv, fakeRecognizer, recognizerCtor, type RecognizerCtor } from '@/lib/moonchat/speech';
 import { BluenaSheet } from '@/components/moonchat/BluenaSheet';
+import { AttachBubble } from '@/components/moonchat/AttachBubble';
 import { CardPreview, Round, WorkCardView, cardTitle, useCardPreview } from '@/components/moonchat/WorkCardView';
 import type { CardItem } from '@/lib/moonchat/workCard';
 import {
@@ -139,7 +140,7 @@ function Mini({ it, base, preview, onRetract }: { it: Item; base: number; previe
   if (it.kind === 'bati') return <Line text={it.text} base={base} instant dim />;
   if (it.kind === 'price') return <div style={{ fontSize: base * 0.8, opacity: 0.8, color: CREAM, fontFamily: FONT, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>{it.mana}マナ・{it.state === 'ok' ? 'さくせい' : it.state === 'no' ? 'やめた' : 'いい？'}</div>;
   if (it.kind === 'result') return <div style={{ display: 'flex', alignItems: 'center', gap: 8, opacity: 0.8, color: CREAM, fontFamily: FONT, fontSize: base * 0.8 }}><CatPic size={base * 1.6} />{it.title}</div>;
-  return <div style={{ textAlign: 'right', opacity: 0.9 }}><WorkCardView items={it.cards} side="me" base={base * 0.7} onOpen={preview} /></div>;
+  return <div style={{ textAlign: 'right' }}><AttachBubble items={it.cards} variant="bubble" side="me" seed={`b${it.id}`} maxW={210} delivery="sent" onOpen={preview} /></div>;
 }
 
 /** layout 5: the messages INSIDE the one big bubble, each in a small hand-painted bubble (Bati's left, yours right); the newest stays in view */
@@ -159,7 +160,7 @@ function Inside({ items, base, onDecide, preview, onRetract, wipe }: { items: It
                 : it.kind === 'bati' ? <Line text={it.text} base={base} instant={it.instant} />
                 : it.kind === 'price' ? <PriceCard it={it} base={base} onDecide={onDecide} />
                 : it.kind === 'result' ? <ResultCard it={it} base={base} onOpen={preview} />
-                : <WorkCardView items={it.cards} side="me" base={base * 0.75} onOpen={preview} />}
+                : <AttachBubble items={it.cards} variant="bubble" side="me" seed={`b${it.id}`} maxW={210} delivery="sent" onOpen={preview} />}
             </BrushPlate>
           );
         })}

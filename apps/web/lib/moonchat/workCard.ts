@@ -11,7 +11,7 @@
  *  - Up to 4 items per send; a bundle counts as one.
  */
 export const WORKCARD_MAX = 4;
-export type CardItem = { id: string; title: string; kind: 'art' | 'song' | 'bundle'; imageUrl?: string; /** a picture / video from the phone (local mock) */ media?: 'image' | 'video'; durationS?: number; videoUrl?: string; /** bundle: the collage (up to 4 pictures) */ collage?: string[]; count?: number };
+export type CardItem = { id: string; title: string; kind: 'art' | 'song' | 'bundle'; imageUrl?: string; /** a picture / video from the phone (local mock) */ media?: 'image' | 'video'; durationS?: number; videoUrl?: string; /** width / height of the picture (a bounded frame that keeps its shape) */ aspect?: number; /** size in bytes (the saved copy's share of the bag) */ bytes?: number; /** the sender's planet (where a saved copy goes) */ planet?: string; /** bundle: the collage (up to 4 pictures) */ collage?: string[]; count?: number };
 export type WorkCardMeta = { v: 1; items: CardItem[] };
 
 export const toggleSelect = (sel: readonly string[], id: string, max = WORKCARD_MAX): string[] =>

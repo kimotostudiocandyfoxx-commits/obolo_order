@@ -168,6 +168,8 @@ export type ComposerProps = {
   liveText?: string;
   /** extra round buttons left of the mic (the Bluena button, the device-files button) */
   leftTools?: React.ReactNode;
+  /** the duo chat shows the phone items as its own draft (above the stickers); the old tray is hidden */
+  hideAttachTray?: boolean;
   /** the mic cannot be used here (no support / refused): the button stays, a press shows why via onBlocked */
   micBlocked: boolean;
   onBlocked: () => void;
@@ -537,7 +539,7 @@ export function Composer(p: ComposerProps) {
         )}
       </div>
             {p.attach && <input ref={fileIn} data-phone-input type="file" accept="image/*,video/*" multiple hidden onChange={(e) => { void p.attach?.files(e.target.files); e.target.value = ''; }} />}
-      {p.attach && !p.talking && <AttachTrayView a={p.attach} bottom={p.kb ? m.bottom + 6 : m.bottom + 8} />}
+      {p.attach && !p.talking && !p.hideAttachTray && <AttachTrayView a={p.attach} bottom={p.kb ? m.bottom + 6 : m.bottom + 8} />}
       {p.children}
     </div>
   );

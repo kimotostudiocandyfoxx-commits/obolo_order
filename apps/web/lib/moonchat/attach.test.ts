@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALLOW_PHOTO_INPUT_TO_BATI, ATTACH_MAX, BATI_GATED_JA, IMAGE_MAX_BYTES, VIDEO_MAX_BYTES, addItem, checkDuration, checkFile, classify, downscale, emptyTray, fmtDuration, rejectNote, removeItem, sendState, toCards, type AttachItem } from './attach';
+import { ALLOW_PHOTO_INPUT_TO_BATI, ATTACH_NETWORK_UPLOAD, ATTACH_MAX, BATI_GATED_JA, IMAGE_MAX_BYTES, VIDEO_MAX_BYTES, addItem, checkDuration, checkFile, classify, downscale, emptyTray, fmtDuration, rejectNote, removeItem, sendState, toCards, type AttachItem } from './attach';
 
 const it1 = (n: number, kind: 'image' | 'video' = 'image'): AttachItem => ({ id: `a${n}`, kind, name: `f${n}`, size: 1, thumb: `t${n}`, url: `u${n}`, ...(kind === 'video' ? { durationS: 75 - 20 } : {}) });
 
@@ -32,11 +32,13 @@ describe('attach tray', () => {
     expect(downscale(3000, 6000)).toEqual({ w: 1024, h: 2048 });
     expect(downscale(800, 600)).toEqual({ w: 800, h: 600 });
   });
-  it('the Bati chat is gated by the flag (closed by default); the friend chat is not', () => {
-    expect(ALLOW_PHOTO_INPUT_TO_BATI).toBe(false);
+  it('the Bati chat accepts attachments locally (mock) while the real upload stays gated by the legal checks', () => {
+    expect(ALLOW_PHOTO_INPUT_TO_BATI).toBe(true);
+    expect(ATTACH_NETWORK_UPLOAD).toBe(false); // nothing leaves the device in this build
     const t = addItem(emptyTray(), it1(1));
     expect(sendState(t, false)).toEqual({ ok: true, note: null });
-    expect(sendState(t, true)).toEqual({ ok: false, note: BATI_GATED_JA });
+    expect(sendState(t, true)).toEqual({ ok: true, note: null });
+    expect(sendState(t, true, false)).toEqual({ ok: false, note: BATI_GATED_JA }); // the gate still closes it when the flag is turned off
     expect(sendState(t, true, true).ok).toBe(true);
     expect(sendState(emptyTray(), false).ok).toBe(false);
   });

@@ -13,6 +13,8 @@ export type RetractEntry = {
   status?: 'sending' | 'sent' | 'failed';
   msgId?: string;
   retracted?: boolean;
+  /** a received item the user reported: its content is gone from the displayed state */
+  reported?: boolean;
   /** when it was retracted (ms): the place-holder note shows for RETRACT_NOTE_MS from then, judged by timestamps (not by component timers) */
   retractedAt?: number;
   text?: string;
@@ -45,10 +47,10 @@ export function restoreEntry<E extends RetractEntry>(list: readonly E[], backup:
   out[i] = backup;
   return out;
 }
-/** the index of the newest text entry that still says something (a retracted one is skipped: the bubble shows the one before it) */
+/** the index of the newest bubble entry (a text line or an attachment card) that still says something (a retracted or reported one is skipped: the bubble shows the one before it) */
 export function lastLiveText<E extends RetractEntry>(list: readonly E[], accept: (e: E) => boolean = () => true): number {
   let at = -1;
-  list.forEach((e, i) => { if (e.kind === 'text' && !e.retracted && accept(e)) at = i; });
+  list.forEach((e, i) => { if ((e.kind === 'text' || e.kind === 'cards') && !e.retracted && !e.reported && accept(e)) at = i; });
   return at;
 }
 /** a list of raw messages without the retracted one (history rebuilt from it never shows the text again) */

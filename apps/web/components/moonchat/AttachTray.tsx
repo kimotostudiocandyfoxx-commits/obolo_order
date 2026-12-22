@@ -11,13 +11,16 @@ const NIGHT = '#1d1633';
 /** the tray state of the phone picker: files in, items out (what is sent moves to the chat, which owns its URLs from then on) */
 export function useAttach(toBati: boolean, onSend: (items: AttachItem[]) => void) {
   const [tray, setTray] = useState<Tray>(emptyTray());
+  const [busy, setBusy] = useState(0); // files being read (a quiet placeholder tile)
   const ref = useRef(tray);
   ref.current = tray;
   const files = useCallback(async (list: FileList | File[] | null) => {
     if (!list) return;
     for (const f of Array.from(list)) {
       if (ref.current.items.length >= ATTACH_MAX) { setTray((t) => rejectNote(t, 'full')); break; }
-      const r = await prepareFile(f);
+      setBusy((b) => b + 1);
+      let r: Awaited<ReturnType<typeof prepareFile>>;
+      try { r = await prepareFile(f); } catch { r = { reject: 'type' }; } finally { setBusy((b) => Math.max(0, b - 1)); }
       if ('reject' in r) { setTray((t) => rejectNote(t, r.reject)); continue; }
       if (ref.current.items.length >= ATTACH_MAX) { revokeItem(r); setTray((t) => rejectNote(t, 'full')); break; }
       setTray((t) => { const n = addItem(t, r); ref.current = n; return n; });
@@ -34,7 +37,7 @@ export function useAttach(toBati: boolean, onSend: (items: AttachItem[]) => void
   const clear = () => setTray((t) => { t.items.forEach(revokeItem); return emptyTray(); });
   useEffect(() => () => { ref.current.items.forEach(revokeItem); }, []);
   useEffect(() => { if (!tray.note) return; const t = window.setTimeout(() => setTray((x) => ({ ...x, note: null })), 4500); return () => clearTimeout(t); }, [tray.note]);
-  return { tray, files, remove, send, clear, state: sendState(tray, toBati) };
+  return { tray, files, remove, send, clear, busy, state: sendState(tray, toBati) };
 }
 export type AttachApi = ReturnType<typeof useAttach>;
 

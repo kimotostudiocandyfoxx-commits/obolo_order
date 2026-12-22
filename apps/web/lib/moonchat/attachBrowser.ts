@@ -23,7 +23,7 @@ async function prepImage(f: File): Promise<AttachItem | { reject: Reject }> {
     const blob = await toBlob(cv, 0.88);
     if (!blob) return { reject: 'type' };
     const url = URL.createObjectURL(blob);
-    return { id: nid(), kind: 'image', name: f.name, size: blob.size, thumb: url, url };
+    return { id: nid(), kind: 'image', name: f.name, size: blob.size, w: d.w, h: d.h, thumb: url, url };
   } catch { return { reject: 'type' }; } finally { URL.revokeObjectURL(src); }
 }
 
@@ -47,7 +47,7 @@ function prepVideo(f: File): Promise<AttachItem | { reject: Reject }> {
           const k = Math.min(1, 480 / Math.max(v.videoWidth || 480, v.videoHeight || 480));
           const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round((v.videoWidth || 480) * k)); cv.height = Math.max(1, Math.round((v.videoHeight || 480) * k));
           cv.getContext('2d')?.drawImage(v, 0, 0, cv.width, cv.height);
-          cv.toBlob((b) => { thumb = b ? URL.createObjectURL(b) : ''; fin({ id: nid(), kind: 'video', name: f.name, size: f.size, durationS, thumb, url }); }, 'image/jpeg', 0.8);
+          cv.toBlob((b) => { thumb = b ? URL.createObjectURL(b) : ''; fin({ id: nid(), kind: 'video', name: f.name, size: f.size, durationS, w: v.videoWidth || undefined, h: v.videoHeight || undefined, thumb, url }); }, 'image/jpeg', 0.8);
         } catch { fin({ id: nid(), kind: 'video', name: f.name, size: f.size, durationS, thumb, url }); }
       };
       v.onseeked = frame;
