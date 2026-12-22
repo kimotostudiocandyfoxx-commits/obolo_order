@@ -184,5 +184,39 @@ if (TASK === 'dir2') {
   }
   if (items.length) await sheet(items, 3, 400, `${OUT}/sheet-directions2.webp`, '#f1e8d6');
 }
+
+if (TASK === 'bati') {
+  const EST = 0.6; // klein 4B with one reference image, a bit above plain
+  const { readFileSync } = await import('node:fs');
+  const refBuf = await sharp(process.env.BATI_REF || 'apps/web/public/lab/moon/bati-original.webp').flatten({ background: '#ffffff' }).resize(768, 768, { fit: 'inside', background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
+  const ANIMALS = [
+    ['cat', 'a CAT: pointed triangular cat ears, a small cat nose and a little cat "w" muzzle, short whiskers; its colours (variant-specific)'],
+    ['sheep', 'a SHEEP: two curly ram horns, floppy sheep ears, a tuft of curly cream wool on top of the head, a small sheep muzzle'],
+    ['tiger', 'a TIGER: small round tiger ears, bold dark stripes on the forehead and cheeks, a cream tiger muzzle with a small nose'],
+  ];
+  const COLORS = { cat: 'cream and orange cat patches', sheep: 'soft cream wool', tiger: 'orange fur with dark brown stripes' };
+  const DIRS = [
+    ['morph', 'Draw the character from the reference picture (a plump round pink fluffy blob creature with big dark shiny eyes, rosy cheeks and a tiny mouth) changing its look into the animal: it KEEPS its own pink fluffy body, pink fluffy fur and pink cheeks and its big dark eyes, but its face and mouth become animal-like and it gets the animal\'s ears and markings, tinted pink. Only the face and head area changes. '],
+    ['fur', 'Draw the character from the reference picture (a plump round fluffy blob creature with big dark shiny eyes and rosy cheeks) with the SAME fluffy round shape and the same eyes and cheeks, but its fur is now coloured in the strong natural colours and markings of the animal instead of pink, with the animal\'s ears and muzzle. '],
+    ['hood', 'Draw the character from the reference picture (a plump round pink fluffy blob creature with big dark shiny eyes, rosy cheeks and a tiny mouth) with its own pink face fully visible, wearing a soft animal-costume hood (kigurumi style) on its head: a fluffy hood in the animal\'s colours with the animal\'s ears and small markings. '],
+  ];
+  const BASE = 'Cute, deformed, 2D illustration, thick soft outline, soft shading, same painted look as the reference, head and upper body only, front-facing, centred, plain flat pure white background, no text, no floor, no shadow. ';
+  const items = [{ file: process.env.BATI_REF || 'apps/web/public/lab/moon/bati-original.webp', label: 'reference-bati' }];
+  for (const [d, dtxt] of DIRS) for (const [a, atxt] of ANIMALS) {
+    const id = `${d}-${a}`;
+    if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}), stopping`); continue; }
+    if (DRY) { log(`${id}: DRY estimate ¥${EST}`); spent += EST; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'runware:400@4', positivePrompt: `${dtxt}The animal is ${atxt.replace('(variant-specific)', COLORS[a])}. ${BASE}`, width: 768, height: 768, numberResults: 1, inputs: { referenceImages: [uri(refBuf)] } });
+      spent += g.yen;
+      const out = await sharp(g.buf).resize(768, 768, { fit: 'inside' }).webp({ quality: 82 }).toBuffer();
+      writeFileSync(`${OUT}/bati-${id}.webp`, out);
+      items.push({ file: `${OUT}/bati-${id}.webp`, label: id });
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`${id}: ok ¥${g.yen.toFixed(3)} (total ¥${spent.toFixed(2)})`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+  if (items.length > 1) await sheet(items, 4, 360, `${OUT}/sheet-bati.webp`, '#ffffff');
+}
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);

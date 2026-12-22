@@ -35,6 +35,7 @@ jobs:
           sparse-checkout: |
             scripts/profileart
             design/concepts/moon/profile-art
+            apps/web/public/lab/moon/bati-original.webp
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
