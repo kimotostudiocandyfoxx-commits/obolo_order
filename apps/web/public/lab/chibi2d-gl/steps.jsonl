@@ -10,3 +10,5 @@
 {"at":"2026-12-22T12:22:16.245Z","id":"e12","step":"gl-B","model":"openai:gpt-image@2.5-sunburst","ok":true,"usd":0.0319,"genUsd":0.0313,"genS":16.6,"totalS":20.9,"why":"gate ok"}
 {"at":"2026-12-22T12:22:45.041Z","id":"d03","step":"gl-B","model":"openai:gpt-image@2.5-sunburst","ok":true,"usd":0.0319,"genUsd":0.0313,"genS":18,"totalS":28.5,"why":"gate ok"}
 {"at":"2026-12-22T12:23:10.600Z","id":"d05","step":"gl-B","model":"openai:gpt-image@2.5-sunburst","ok":true,"usd":0.0319,"genUsd":0.0313,"genS":16.1,"totalS":25.3,"why":"gate ok"}
+{"at":"2026-12-22T12:24:51.159Z","id":"e07","step":"gl-B2","model":"openai:gpt-image@2.5-sunburst","ok":true,"usd":0.0319,"genUsd":0.0313,"genS":15.7,"totalS":24.6,"why":"gate ok"}
+{"at":"2026-12-22T12:25:16.586Z","id":"e12","step":"gl-B2","model":"openai:gpt-image@2.5-sunburst","ok":true,"usd":0.0319,"genUsd":0.0313,"genS":16.1,"totalS":25,"why":"gate ok"}
