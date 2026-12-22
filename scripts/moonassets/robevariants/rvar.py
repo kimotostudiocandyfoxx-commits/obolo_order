@@ -55,6 +55,25 @@ def apply(a,m,cid,var):
         trim(mixl(P['strong'],WHITE,0.15)+np.array([0.04,0,0]),P['deep'],0.2)
         jewel(P['strong'],gemw)
         pale=mixl(np.array([0.93,0.04,0.09]),P['soft'],0.25); jewel(pale,tasw,0.7); jewel(np.array([0.90,0.05,0.10]),cordw,0.3)
+    elif var in ('F1','F2','F3'):
+        Lm,Cm,hm=hex2lch(HEX[cid]); lift=0.08 if yg(hm) else 0.0
+        Lt=min(0.86,max(0.70,Lm)); Ct=min(0.095,max(0.05,Cm*0.8))*1.1
+        Cn=Ct*np.clip(C/0.125,0.35,1.25); Ln=L+(Lt-0.50)*0.55+lift+0.05
+        ht=np.radians(hm); tgt=np.stack([Ln,Cn*np.cos(ht),Cn*np.sin(ht)],-1)
+        hoodw=1-ss(m['ytop']+8,m['ytop']+42,np.arange(h)[:,None]*np.ones((1,w)))
+        lin=(ss(0.46,0.30,L)*hoodw)                      # the dark hood lining / collar
+        k=0.8; blend(tgt,coatw*k)
+        if var!='F1':
+            up=0.15 if var=='F2' else 0.26
+            lt=np.stack([out[...,0]+up*lin*0+0,out[...,1],out[...,2]],-1); lt[...,0]=np.clip(L+(Lt-0.5)*0.55+lift+0.05+up+0.10,0,0.97)
+            blend(lt,np.clip(coatw*lin,0,1)*k)
+        if var=='F1': trim(mixl(CREAM,P['soft'],0.06),mixl(WHITE,P['deep'],0.9),0.15)
+        elif var=='F2': trim(mixl(WHITE,P['soft'],0.10),mixl(WHITE,P['strong'],0.45),0.15)
+        else: trim(mixl(WHITE,P['soft'],0.03),mixl(WHITE,P['strong'],0.80)*np.array([1,1,1]),0.1)
+        gdeep=P['strong']*np.array([1,1.25,1.25])-np.array([0.12+(0.0 if not yg(hm) else -0.0),0,0]); gdeep[0]=max(gdeep[0],0.45 if not yg(hm) else 0.62)
+        jewel(gdeep,gemw,0.9)
+        jewel(mixl(WHITE,P['strong'],0.45),tasw,0.8)
+        jewel(mixl(WHITE,P['strong'],0.3),cordw,0.3)
     elif var=='R5':
         sk=box(m['skin'],18)>0.02
         hood=1-ss(m['ytop']+0.1*h*0.35,m['ytop']+0.1*h*0.9,np.arange(h)[:,None]*np.ones((1,w)))

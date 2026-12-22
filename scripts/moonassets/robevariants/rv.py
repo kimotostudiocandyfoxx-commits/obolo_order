@@ -72,7 +72,7 @@ def masks(a):
             pale=ss(0.50,0.65,L)*(1-ss(0.05,0.075,C))
             cord=(1-ss(5,8,dist))*pale*al*(1-np.maximum(gem,tas))*(1-red)
             trim=trim*(1-cord)
-    ink=ss(0.52,0.40,L)*ss(0.045,0.065,C)*(1-ss(25,50,np.abs(((H-30+180)%360)-180)))*(box(bm,45)>0.002)*ycut*al*(1-np.maximum(gem,tas))
+    ink=ss(0.52,0.40,L)*ss(0.045,0.065,C)*(1-ss(25,50,np.abs(((H-30+180)%360)-180)))*(box(bm,45)>0.002)*ss(ytop-27,ytop-21,np.arange(h))[:,None]*al*(1-np.maximum(gem,tas))
     coat=np.clip(np.maximum(coat,ink*(1-zone)),0,1); trim=np.clip(np.maximum(trim,ink*zone),0,1)
     skin=ss(0.45,0.55,L)*(1-ss(18,35,np.abs(((H-55+180)%360)-180)))*ss(0.04,0.06,C)*al*(np.arange(h)[:,None]>ytop)
     return dict(skin=skin,ytop=ytop,coat=coat,trim=np.clip(trim,0,1),gem=gem,tas=tas,cord=cord)
