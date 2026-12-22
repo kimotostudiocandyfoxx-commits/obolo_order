@@ -1,10 +1,10 @@
 // Cut a 3-view sheet (front | side | back in one row) into front/side/back squares for Tripo multiview, with a CLEAR MARGIN on every side.
-//   node scripts/moonassets/furniture-split.mjs <item dir> [fill 0.6]    env: M3D_TOOLS
+//   node scripts/moonassets/furniture-split.mjs <item dir> [fill 0.6] [order 0,1,2: which drawn view becomes front,side,back]    env: M3D_TOOLS
 // Why: Tripo's reconstruction volume clips an object that fills its picture (the batch-1/2 lamp, flower and mailbox came back with FLAT-CUT tops). Here every view is placed on a square white canvas so that the
 // object's UNION bounding box (all three views, one common scale, so the views stay consistent) fills only `fill` of the canvas height, centred, with white all round.
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
-export async function splitSheet(sharp, sheetPng, outDir, fill = 0.6, log = console.log) {
+export async function splitSheet(sharp, sheetPng, outDir, fill = 0.6, log = console.log, order = [0, 1, 2]) {
   const meta = await sharp(sheetPng).metadata();
   const W = meta.width, H = meta.height;
   const { data, info } = await sharp(sheetPng).flatten({ background: '#fff' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -31,7 +31,7 @@ export async function splitSheet(sharp, sheetPng, outDir, fill = 0.6, log = cons
   log(`object union ${objW}x${objH}px, canvas ${S}px (fill ${fill}), margin top ${Math.round((S - objH) / 2)}px`);
   const names = ['front', 'side', 'back'], out = {};
   for (let i = 0; i < 3; i++) {
-    const b = boxes[i];
+    const b = boxes[order[i]];
     const w = b.x1 - b.x0 + 1;
     const piece = await sharp(sheetPng).flatten({ background: '#fff' }).extract({ left: b.x0, top: Y0, width: w, height: objH }).png().toBuffer();
     const l = Math.floor((S - w) / 2), t = Math.floor((S - objH) / 2);
@@ -46,5 +46,5 @@ export async function splitSheet(sharp, sheetPng, outDir, fill = 0.6, log = cons
 if (process.argv[1] && process.argv[1].endsWith('furniture-split.mjs') && process.argv[2]) {
   const sharp = createRequire(`${process.env.M3D_TOOLS || process.cwd() + '/tools'}/`)('sharp');
   const dir = process.argv[2];
-  await splitSheet(sharp, `${dir}/sheet.png`, dir, Number(process.argv[3] ?? 0.6));
+  await splitSheet(sharp, `${dir}/sheet.png`, dir, Number(process.argv[3] ?? 0.6), console.log, (process.argv[4] ?? '0,1,2').split(',').map(Number));
 }
