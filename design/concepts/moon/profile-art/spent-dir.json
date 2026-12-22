@@ -1,0 +1,51 @@
+{
+ "yen": 1.535,
+ "dry": false,
+ "costs": [
+  {
+   "id": "plush-cat",
+   "yen": 0.171,
+   "kb": 38
+  },
+  {
+   "id": "plush-sheep",
+   "yen": 0.171,
+   "kb": 56
+  },
+  {
+   "id": "plush-tiger",
+   "yen": 0.171,
+   "kb": 74
+  },
+  {
+   "id": "felt-cat",
+   "yen": 0.171,
+   "kb": 50
+  },
+  {
+   "id": "felt-sheep",
+   "yen": 0.171,
+   "kb": 44
+  },
+  {
+   "id": "felt-tiger",
+   "yen": 0.171,
+   "kb": 58
+  },
+  {
+   "id": "storybook-cat",
+   "yen": 0.171,
+   "kb": 29
+  },
+  {
+   "id": "storybook-sheep",
+   "yen": 0.171,
+   "kb": 38
+  },
+  {
+   "id": "storybook-tiger",
+   "yen": 0.171,
+   "kb": 40
+  }
+ ]
+}

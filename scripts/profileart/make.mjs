@@ -1,0 +1,126 @@
+// Profile screen art concepts (fictional, concept only). Runware only; key from env RUNWARE_API_KEY (GitHub secret), never printed.
+//   node scripts/profileart/make.mjs <out dir>   env: TASK=mirror|dir, MAX_YEN (hard cap), DRY=1 (no API calls, estimates only), M3D_TOOLS (sharp)
+//   mirror: 5 round-mirror designs, openai:gpt-image@2.5-sunburst (high, 1024) + RemBG cut (runware:109@1)
+//   dir:    3 style directions x 3 animals (cat, sheep, tiger), FLUX.2 klein 4B (runware:400@4)
+import { mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { randomUUID } from 'node:crypto';
+
+const DRY = process.env.DRY === '1';
+const KEY = process.env.RUNWARE_API_KEY;
+if (!KEY && !DRY) throw new Error('RUNWARE_API_KEY is not set');
+const sharp = createRequire(`${process.env.M3D_TOOLS || process.cwd() + '/tools'}/`)('sharp');
+const OUT = process.argv[2];
+const TASK = process.env.TASK || 'mirror';
+mkdirSync(OUT, { recursive: true });
+const CAP = Number(process.env.MAX_YEN || 40);
+const YEN = 155;
+let spent = 0;
+const costs = [];
+const log = (s) => { appendFileSync(`${OUT}/log.md`, `- ${new Date().toISOString().slice(0, 16)} ${s}\n`); console.log(s); };
+
+const STYLE = 'Painted in the OBOLO storybook look: soft watercolour and gouache, flat colour shapes with dry-brush edges, thin warm brown ink outlines, gentle paper grain, soft cream and indigo palette, calm and gentle but not childish. ';
+const HARD = 'NO glow, NO bloom, NO lens flare, NO blur, NO neon, no text, no letters, no people, no faces, no emoji, no watermark. ';
+
+const api = async (body, ms = 240_000) => {
+  const res = await fetch('https://api.runware.ai/v1', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
+  const j = await res.json().catch(() => ({}));
+  if (j.errors?.length && !(j.data ?? []).some((d) => d.imageURL)) throw new Error(`${res.status} ${JSON.stringify(j.errors).slice(0, 400)}`);
+  return j;
+};
+const waitFor = async (taskUUID) => {
+  for (let k = 0; k < 60; k++) {
+    await new Promise((r) => setTimeout(r, 4000));
+    const j = await api([{ taskType: 'getResponse', taskUUID }], 60_000);
+    const d = (j.data ?? []).find((r) => r.taskUUID === taskUUID);
+    if (d?.status === 'error') throw new Error(JSON.stringify(d).slice(0, 300));
+    if (d?.imageURL) return d;
+  }
+  throw new Error('timeout');
+};
+const run = async (task) => {
+  const taskUUID = randomUUID();
+  const j = await api([{ ...task, taskUUID, outputType: 'URL', outputFormat: 'PNG', includeCost: true }]);
+  let d = (j.data ?? []).find((r) => r.taskUUID === taskUUID && r.imageURL);
+  if (!d) d = await waitFor(taskUUID);
+  const yen = (d.cost ?? 0) * YEN;
+  return { d, yen, buf: Buffer.from(await (await fetch(d.imageURL, { signal: AbortSignal.timeout(120_000) })).arrayBuffer()) };
+};
+const uri = (b) => `data:image/jpeg;base64,${b.toString('base64')}`;
+
+// contact sheet: items [{file, label}], cols; labels are plain ASCII drawn with SVG
+const sheet = async (items, cols, T, outFile, bg) => {
+  const rows = Math.ceil(items.length / cols), LH = 28;
+  const comps = [];
+  for (const [i, it] of items.entries()) {
+    const x = (i % cols) * T, y = Math.floor(i / cols) * (T + LH);
+    comps.push({ input: await sharp(it.file).resize(T, T, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer(), left: x, top: y });
+    comps.push({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${T}" height="${LH}"><text x="8" y="19" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#3b2f2a">${it.label}</text></svg>`), left: x, top: y + T });
+  }
+  await sharp({ create: { width: T * cols, height: (T + LH) * rows, channels: 3, background: bg } }).composite(comps).webp({ quality: 85 }).toFile(outFile);
+};
+
+if (TASK === 'mirror') {
+  const EST = 8.6; // yen per mirror: GPT image high 1024 about 8.3 + RemBG cut about 0.1-0.3 (earlier runs)
+  const BASE = 'A single cute floating ROUND MAGIC MIRROR drawn as a flat game-asset illustration, front view, facing the viewer, centred, with a small margin. The glass area is a large clean round EMPTY flat surface in uniform pale pearl-lilac (one flat colour, with only one small diagonal white highlight stroke), clearly empty, it shows NO reflection, NO face, NO scene, NO pattern, because a live camera picture will be placed there later. The glass takes about 70 percent of the diameter. The rim has a faint holographic edge made of thin flat pastel iridescent bands (pale pink, pale blue, pale mint, lilac) and ONE tiny four-point flat white sparkle star near the rim. No stand, no base, no table, no hands, nothing it rests on: it floats. Secret-society storybook feel, cosy and gentle, like a cute item from a space-themed life sim, not childish. Isolated on a plain flat pure white background with no shadow. ';
+  const SHOTS = [
+    ['mirror1', 'Design 1, a hand-mirror: a round frame in cream and pale gold with a gently scalloped petal edge and a short slim curved handle at the bottom, a small crescent-moon charm at the top of the frame. '],
+    ['mirror2', 'Design 2, a free-floating magic mirror: a thick soft pale-lavender ring frame with a small crescent moon ornament at the top and tiny star studs around the ring, no handle. '],
+    ['mirror3', 'Design 3, a cloud mirror: the frame is made of small puffy cream cloud shapes with indigo shading, circling the glass, no handle. '],
+    ['mirror4', 'Design 4, a shell mirror: a round cream-gold frame with a small scallop shell ornament at the top (a secret-society summoning-pad motif), small indigo gem beads on the frame, no handle. '],
+    ['mirror5', 'Design 5, a slim ring mirror: a thin elegant warm-gold ring with tiny moon-phase beads (new moon to full moon) placed around it, an extra thin holographic outer ring floating slightly apart from the frame, no handle. '],
+  ];
+  const tries = [];
+  for (const [id, scene] of SHOTS) {
+    if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${EST}), stopping`); break; }
+    if (DRY) { log(`${id}: DRY estimate ¥${EST}`); spent += EST; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: STYLE + BASE + scene + HARD, width: 1024, height: 1024, numberResults: 1, settings: { quality: 'high' } });
+      spent += g.yen;
+      const jpg = await sharp(g.buf).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
+      let c;
+      try { c = await run({ taskType: 'removeBackground', model: 'runware:109@1', inputImage: uri(jpg) }); spent += c.yen; }
+      catch (e) { log(`${id}: cut error ${String(e).replace(KEY, '***').slice(0, 300)}`); c = null; }
+      const final = c ? c.buf : g.buf;
+      const out = await sharp(final).resize(1024, 1024, { fit: 'inside' }).webp({ quality: 88, alphaQuality: 95 }).toBuffer();
+      writeFileSync(`${OUT}/${id}.webp`, out);
+      tries.push({ file: `${OUT}/${id}.webp`, label: id });
+      costs.push({ id, gen_yen: +g.yen.toFixed(3), cut_yen: +(c?.yen ?? 0).toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`${id}: ok gen ¥${g.yen.toFixed(2)} cut ¥${(c?.yen ?? 0).toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 400)}`); }
+  }
+  if (tries.length) await sheet(tries, 3, 400, `${OUT}/sheet-mirror.webp`, '#b9b2cf');
+}
+
+if (TASK === 'dir') {
+  const EST = 0.4; // yen per image (FLUX.2 klein 4B, earlier lab runs 0.2-0.4)
+  const ANIMALS = [
+    ['cat', 'a cat with pointed triangular ears and small whiskers, soft cream and grey fur with gentle stripes'],
+    ['sheep', 'a sheep with a fluffy curly cream wool body and two big curly horns curling around its ears, a small dark-brown face'],
+    ['tiger', 'a tiger with orange fur, dark brown stripes, small round ears with cream inner ears and a cream muzzle'],
+  ];
+  const DIRS = [
+    ['plush', 'A stuffed plush toy: soft velvety fabric with visible gentle seams and stitching, slightly squashed puffy shape, tiny embroidered black bead eyes and a small embroidered nose, a toy sitting on a shelf. '],
+    ['felt', 'A soft felt craft figure: needle-felted wool, matte fuzzy felt texture with stitched details, simple rounded shapes, flat embroidered eyes, handmade and cosy. '],
+    ['storybook', 'A painted storybook mascot: a round, simple, soft-shaded character illustration with big clear shapes, a gentle small smile, thin warm brown ink outline, gouache look, like a character from a picture book for grown-ups. '],
+  ];
+  const BASE = 'Front-facing bust portrait (head and shoulders) of the animal, centred, symmetrical, big readable animal ears, cute but not childish, soft cream and indigo palette, plain flat pale cream background, no text, no frame, no people. ';
+  const items = [];
+  for (const [d, dtxt] of DIRS) for (const [a, atxt] of ANIMALS) {
+    const id = `${d}-${a}`;
+    if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}), stopping`); continue; }
+    if (DRY) { log(`${id}: DRY estimate ¥${EST}`); spent += EST; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'runware:400@4', positivePrompt: `${dtxt}${BASE}The animal is ${atxt}. ${STYLE}`, width: 768, height: 768, numberResults: 1 });
+      spent += g.yen;
+      const out = await sharp(g.buf).resize(768, 768, { fit: 'inside' }).webp({ quality: 82 }).toBuffer();
+      writeFileSync(`${OUT}/dir-${id}.webp`, out);
+      items.push({ file: `${OUT}/dir-${id}.webp`, label: id });
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`${id}: ok ¥${g.yen.toFixed(3)} (total ¥${spent.toFixed(2)})`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 400)}`); }
+  }
+  if (items.length) await sheet(items, 3, 400, `${OUT}/sheet-directions.webp`, '#f1e8d6');
+}
+writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
+log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);

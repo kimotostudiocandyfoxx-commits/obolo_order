@@ -1,0 +1,16 @@
+- 2026-12-22T13:15 plush-cat: ok ¥0.171 (total ¥0.17)
+- 2026-12-22T13:15 plush-sheep: ok ¥0.171 (total ¥0.34)
+- 2026-12-22T13:15 plush-tiger: ok ¥0.171 (total ¥0.51)
+- 2026-12-22T13:15 felt-cat: ok ¥0.171 (total ¥0.68)
+- 2026-12-22T13:15 felt-sheep: ok ¥0.171 (total ¥0.85)
+- 2026-12-22T13:15 felt-tiger: ok ¥0.171 (total ¥1.02)
+- 2026-12-22T13:15 storybook-cat: ok ¥0.171 (total ¥1.19)
+- 2026-12-22T13:15 storybook-sheep: ok ¥0.171 (total ¥1.36)
+- 2026-12-22T13:15 storybook-tiger: ok ¥0.171 (total ¥1.53)
+- 2026-12-22T13:15 run done (dir): ¥1.53
+- 2026-12-22T13:17 mirror1: ok gen ¥8.43 cut ¥0.09 (total ¥8.5) 69 KB
+- 2026-12-22T13:18 mirror2: ok gen ¥8.43 cut ¥0.09 (total ¥17.0) 102 KB
+- 2026-12-22T13:18 mirror3: ok gen ¥8.42 cut ¥0.09 (total ¥25.6) 96 KB
+- 2026-12-22T13:19 mirror4: ok gen ¥8.43 cut ¥0.09 (total ¥34.1) 98 KB
+- 2026-12-22T13:20 mirror5: ok gen ¥8.43 cut ¥0.09 (total ¥42.6) 95 KB
+- 2026-12-22T13:20 run done (mirror): ¥42.61

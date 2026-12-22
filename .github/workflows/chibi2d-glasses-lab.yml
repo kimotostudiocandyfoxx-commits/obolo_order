@@ -17,6 +17,10 @@ on:
         description: 'mode C: Runware edit model AIR'
         required: true
         default: 'google:nano-banana@2-lite'
+      animals:
+        description: 'optional JSON {id: animal phrase} overriding the ear animals'
+        required: false
+        default: ''
       tag:
         description: 'output tag (file suffix)'
         required: true
@@ -69,6 +73,7 @@ jobs:
           MAXY: ${{ github.event.inputs.max_yen }}
           IN_MODE: ${{ github.event.inputs.mode }}
           IN_CMODEL: ${{ github.event.inputs.cmodel }}
+          IN_ANIMALS: ${{ github.event.inputs.animals }}
           IN_TAG: ${{ github.event.inputs.tag }}
           GH_RUNWARE_KEY: ${{ secrets.RUNWARE_API_KEY }}
         run: |
@@ -79,7 +84,7 @@ jobs:
             export RUNWARE_API_KEY="$K"; echo "Runware key source: gcloud obolo-seedream-api-key"
           fi
           unset GH_RUNWARE_KEY
-          export M3D_TOOLS=$PWD/tools ONLY="$ONLY_IDS" MAX_YEN="$MAXY" MODE="$IN_MODE" CMODEL="$IN_CMODEL" TAG="$IN_TAG"
+          export M3D_TOOLS=$PWD/tools ONLY="$ONLY_IDS" MAX_YEN="$MAXY" MODE="$IN_MODE" CMODEL="$IN_CMODEL" TAG="$IN_TAG" ANIMALS_JSON="$IN_ANIMALS"
           node scripts/chibi2d/make-glasses.mjs design/style-ac/planetmini/e2e apps/web/public/lab/chibi2d-gl
       - name: Save to the branch (webp + logs only)
         if: always()
