@@ -51,7 +51,8 @@ export const ROBE_STYLES = ['whitish', 'full'] as const;
 export const RobeStyle = z.enum(ROBE_STYLES);
 export type RobeStyle = z.infer<typeof RobeStyle>;
 
-export const AVATAR_KINDS = ['face', 'mask', 'animal'] as const;
+/** `fullmask` (added) = a mask that hides the whole face; the only kind a junior-high member may pick (candidate list, art decides the final menu) */
+export const AVATAR_KINDS = ['face', 'mask', 'animal', 'fullmask'] as const;
 export type AvatarKind = (typeof AVATAR_KINDS)[number];
 
 /**
@@ -65,15 +66,24 @@ export const ANIMAL_IDS = [
   'elephant', 'gorilla', 'beetle',
 ] as const;
 /** glasses the member picks for a face avatar (the "secret society" look); ids are fixed, the art comes later */
+export const FULLMASK_IDS = ['fasnacht', 'greek', 'hahoe', 'kente', 'kitsune', 'lucha', 'oni', 'topeng'] as const;
 export const GLASSES_IDS = ['round', 'square', 'cat', 'hexagon', 'heart', 'star', 'oval', 'visor'] as const;
 export const GlassesId = z.enum(GLASSES_IDS);
 export type GlassesId = z.infer<typeof GlassesId>;
-export const AVATAR_CATALOG = { mask: MASK_IDS, animal: ANIMAL_IDS } as const;
+/** how the glasses are worn: on the eyes (face hidden) or pushed up on the forehead (18+ only) */
+export const GLASSES_WEARS = ['eyes', 'forehead'] as const;
+export const GlassesWear = z.enum(GLASSES_WEARS);
+export type GlassesWear = z.infer<typeof GlassesWear>;
+/** the animal whose ears a face avatar wears: the same ids as the animal avatars */
+export const EarsId = z.enum(ANIMAL_IDS);
+export type EarsId = z.infer<typeof EarsId>;
+export const AVATAR_CATALOG = { mask: MASK_IDS, animal: ANIMAL_IDS, fullmask: FULLMASK_IDS } as const;
 
 /** what the screen sends */
 export const AvatarInput = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('mask'), id: z.enum(MASK_IDS) }).strict(),
   z.object({ kind: z.literal('animal'), id: z.enum(ANIMAL_IDS) }).strict(),
+  z.object({ kind: z.literal('fullmask'), id: z.enum(FULLMASK_IDS) }).strict(),
   z.object({ kind: z.literal('face') }).strict(),
 ]);
 export type AvatarInput = z.infer<typeof AvatarInput>;
@@ -81,6 +91,7 @@ export type AvatarInput = z.infer<typeof AvatarInput>;
 export const AvatarDto = z.union([
   z.object({ kind: z.literal('mask'), id: z.string() }),
   z.object({ kind: z.literal('animal'), id: z.string() }),
+  z.object({ kind: z.literal('fullmask'), id: z.string() }),
   z.object({ kind: z.literal('face'), id: z.null() }),
 ]);
 export type AvatarDto = z.infer<typeof AvatarDto>;
@@ -99,7 +110,7 @@ export function ageFromYearMonth(year: number, month: number | null, now: Date):
   const m = month ?? 12;
   return now.getUTCFullYear() - year - (now.getUTCMonth() + 1 <= m ? 1 : 0);
 }
-/** elementary 6-12, junior_high 13-15, high_school 16-17, adult 18+ (ages on the safe side, see ageFromYearMonth) */
+/** elementary 8-12, junior_high 13-15, high_school 16-17, adult 18+ (ages on the safe side, see ageFromYearMonth) */
 export function ageTierOf(year: number | null | undefined, month: number | null | undefined, now: Date): AgeTier | null {
   if (year == null) return null;
   const age = ageFromYearMonth(year, month ?? null, now);
@@ -131,16 +142,18 @@ export interface TierRule {
   avatarKinds: readonly AvatarKind[];
   /** a face needs the guardian-permission check mark (self-declared, legal item L4) */
   faceNeedsGuardianPermission: boolean;
-  /** a face shows on the Moon only; on the planets the member wears the mask / animal chosen as `planetAvatar` */
+  /** SUPERSEDED (junior high no longer has a face): always false, kept so older clients still parse the field */
   faceMoonOnly: boolean;
+  /** glasses may be worn on the forehead (face visible); under 18 they are always on the eyes */
+  foreheadGlassesAllowed: boolean;
   /** buying and selling: under 18 only with a recorded guardian consent, 18+ on their own */
   purchases: 'needs_guardian_consent' | 'allowed';
 }
 export const TIER_RULES: Record<AgeTier, TierRule> = {
-  elementary: { planets: false, avatarKinds: ['mask', 'animal'], faceNeedsGuardianPermission: false, faceMoonOnly: false, purchases: 'needs_guardian_consent' },
-  junior_high: { planets: true, avatarKinds: ['face', 'mask', 'animal'], faceNeedsGuardianPermission: true, faceMoonOnly: true, purchases: 'needs_guardian_consent' },
-  high_school: { planets: true, avatarKinds: ['face', 'mask', 'animal'], faceNeedsGuardianPermission: true, faceMoonOnly: false, purchases: 'needs_guardian_consent' },
-  adult: { planets: true, avatarKinds: ['face', 'mask', 'animal'], faceNeedsGuardianPermission: false, faceMoonOnly: false, purchases: 'allowed' },
+  elementary: { planets: false, avatarKinds: ['animal', 'fullmask'], faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' },
+  junior_high: { planets: true, avatarKinds: ['fullmask'], faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' },
+  high_school: { planets: true, avatarKinds: ['face', 'mask', 'animal', 'fullmask'], faceNeedsGuardianPermission: true, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' },
+  adult: { planets: true, avatarKinds: ['face', 'mask', 'animal', 'fullmask'], faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: true, purchases: 'allowed' },
 };
 
 export interface ProfileFlags {
@@ -155,8 +168,10 @@ export const PermissionsDto = z.object({
   facePhoto: z.boolean(),
   /** show the guardian-permission check mark before the face choice (under 18) */
   faceNeedsGuardianPermission: z.boolean(),
-  /** a face is shown on the Moon only; the planets show `planetAvatar` (junior high) */
+  /** SUPERSEDED, always false */
   faceMoonOnly: z.boolean(),
+  /** glasses on the forehead allowed (18+) */
+  foreheadGlassesAllowed: z.boolean(),
   purchases: z.enum(['blocked', 'needs_guardian_consent', 'allowed']),
 });
 export type PermissionsDto = z.infer<typeof PermissionsDto>;
@@ -166,7 +181,7 @@ export type PermissionsDto = z.infer<typeof PermissionsDto>;
  * for purchases); `guardianPermissionChecked` is the self-declared check mark that opens a face under 18.
  */
 export function permissionsOf(tier: AgeTier | null, flags: ProfileFlags, guardianConsent: boolean, guardianPermissionChecked = false): PermissionsDto {
-  if (!tier) return { planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, purchases: 'blocked' };
+  if (!tier) return { planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'blocked' };
   const r = TIER_RULES[tier];
   const facePath = flags.facePhoto && r.avatarKinds.includes('face');
   const faceNow = facePath && (!r.faceNeedsGuardianPermission || guardianPermissionChecked);
@@ -175,7 +190,8 @@ export function permissionsOf(tier: AgeTier | null, flags: ProfileFlags, guardia
     avatarKinds: r.avatarKinds.filter((k) => k !== 'face' || faceNow),
     facePhoto: facePath,
     faceNeedsGuardianPermission: r.faceNeedsGuardianPermission,
-    faceMoonOnly: r.faceMoonOnly,
+    faceMoonOnly: false,
+    foreheadGlassesAllowed: r.foreheadGlassesAllowed,
     purchases: r.purchases === 'allowed' ? 'allowed' : guardianConsent ? 'allowed' : 'needs_guardian_consent',
   };
 }
@@ -194,12 +210,15 @@ export const ProfilePutBody = z
      * `guardianPermissionChecked: true` ("a parent / guardian allows my face") is REQUIRED; it is self-declared (legal item L4).
      */
     faceConsent: z.object({ version: z.string().min(1).max(32), guardianPermissionChecked: z.boolean().optional() }).strict().optional(),
-    /** junior high with a face: the mask / animal worn on the planets (the face shows on the Moon only). Not allowed in any other case. */
+    /** SUPERSEDED (junior high has no face any more): always refused with `not_allowed`; kept only so the field name stays reserved. */
     /**
-     * one of GLASSES_IDS. REQUIRED when the avatar is a face and the member is under 18; optional (may be null / left out) for an adult face;
-     * not allowed with a mask / animal avatar (they have none).
+     * one of GLASSES_IDS. REQUIRED for EVERY face avatar (adults too); not allowed with any other avatar kind (they have none).
      */
     glassesId: GlassesId.nullable().optional(),
+    /** with a face: REQUIRED, 'eyes' | 'forehead'; 'forehead' only for 18+. Not allowed without a face. */
+    glassesWear: GlassesWear.nullable().optional(),
+    /** with a face: REQUIRED, the animal whose ears are worn (same ids as the animal avatars). Not allowed without a face. */
+    earsId: EarsId.nullable().optional(),
     planetAvatar: z.discriminatedUnion('kind', [z.object({ kind: z.literal('mask'), id: z.enum(MASK_IDS) }).strict(), z.object({ kind: z.literal('animal'), id: z.enum(ANIMAL_IDS) }).strict()]).optional(),
   })
   .strict();
@@ -222,6 +241,8 @@ export const ProfileDto = z.object({
   planetAvatar: AvatarDto.nullable(),
   /** the chosen glasses (face avatars only), else null */
   glassesId: GlassesId.nullable(),
+  glassesWear: GlassesWear.nullable(),
+  earsId: EarsId.nullable(),
   /** true when a birth year AND month are stored (the PUT may then leave `birth` out) */
   birthSet: z.boolean(),
   ageTier: z.enum(AGE_TIERS).nullable(),
@@ -244,6 +265,8 @@ export const PublicProfileDto = z.object({
   /** what the member wears on the planets (differs from `avatar` only for a junior-high face) */
   planetAvatar: AvatarDto.nullable(),
   glassesId: GlassesId.nullable(),
+  glassesWear: GlassesWear.nullable(),
+  earsId: EarsId.nullable(),
 });
 export type PublicProfileDto = z.infer<typeof PublicProfileDto>;
 
@@ -252,9 +275,11 @@ export const ProfileOptionsDto = z.object({
   memberColors: z.array(MemberColorId),
   robeStyles: z.array(RobeStyle),
   displayName: z.object({ min: z.number(), max: z.number() }),
-  avatarCatalog: z.object({ mask: z.array(z.string()), animal: z.array(z.string()) }),
+  avatarCatalog: z.object({ mask: z.array(z.string()), animal: z.array(z.string()), fullmask: z.array(z.string()) }),
   glasses: z.array(GlassesId),
-  ageTiers: z.array(z.object({ tier: z.enum(AGE_TIERS), minAge: z.number(), maxAge: z.number().nullable(), planets: z.boolean(), avatarKinds: z.array(z.enum(AVATAR_KINDS)), faceNeedsGuardianPermission: z.boolean(), faceMoonOnly: z.boolean(), purchases: z.enum(['needs_guardian_consent', 'allowed']) })),
+  glassesWear: z.array(GlassesWear),
+  ears: z.array(EarsId),
+  ageTiers: z.array(z.object({ tier: z.enum(AGE_TIERS), minAge: z.number(), maxAge: z.number().nullable(), planets: z.boolean(), avatarKinds: z.array(z.enum(AVATAR_KINDS)), faceNeedsGuardianPermission: z.boolean(), faceMoonOnly: z.boolean(), foreheadGlassesAllowed: z.boolean(), purchases: z.enum(['needs_guardian_consent', 'allowed']) })),
   birth: z.object({ minAge: z.number(), maxAge: z.number() }),
   facePhoto: z.boolean(),
 });
@@ -266,8 +291,10 @@ export function profileOptions(flags: ProfileFlags): ProfileOptionsDto {
     memberColors: [...MEMBER_COLOR_IDS],
     robeStyles: [...ROBE_STYLES],
     displayName: { min: DISPLAY_NAME_MIN, max: DISPLAY_NAME_MAX },
-    avatarCatalog: { mask: [...MASK_IDS], animal: [...ANIMAL_IDS] },
+    avatarCatalog: { mask: [...MASK_IDS], animal: [...ANIMAL_IDS], fullmask: [...FULLMASK_IDS] },
     glasses: [...GLASSES_IDS],
+    glassesWear: [...GLASSES_WEARS],
+    ears: [...ANIMAL_IDS],
     ageTiers: AGE_TIERS.map((tier) => ({ tier, minAge: TIER_AGE_RANGES[tier][0], maxAge: TIER_AGE_RANGES[tier][1], ...TIER_RULES[tier], avatarKinds: [...TIER_RULES[tier].avatarKinds] })),
     birth: { minAge: MIN_AGE, maxAge: MAX_AGE },
     facePhoto: flags.facePhoto,

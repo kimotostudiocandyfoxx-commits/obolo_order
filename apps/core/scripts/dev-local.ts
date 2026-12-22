@@ -6,6 +6,7 @@ import { migrate } from '../src/db/migrate';
 import type { Db } from '../src/db/db';
 import * as schema from '../src/db/schema';
 import { ConsoleMailSender } from '../src/auth/mail';
+import { mintInvites } from '../src/auth/invites';
 import { seedTest, seedId } from '../src/seed/seed';
 import { seedChatTest } from '../src/seed/seedChat';
 
@@ -43,9 +44,10 @@ async function main() {
   const db = drizzle(pg, { schema }) as unknown as Db;
   const r = await seedTest(db, { publicDir: null });
   await seedChatTest(db);
+  const invs = await mintInvites(db, { pepper: cfg.AUTH_PEPPER!, count: 3, now: new Date(), note: 'dev:local', test: true });
   const app = buildApp({ cfg, db, ping: async () => void (await pg.query('SELECT 1')), bridge: null, mailSender: new ConsoleMailSender() });
   await app.listen({ port: cfg.PORT, host: cfg.HOST });
-  console.log(JSON.stringify({ msg: 'core dev:local ready', url: `http://127.0.0.1:${cfg.PORT}`, seededUsers: r.users, viewerId: seedId('user:viewer'), hint: 'send header x-dev-user: <viewerId>, or log in with POST /v1/auth/code/request + /verify (the code is printed here)' }));
+  console.log(JSON.stringify({ msg: 'core dev:local ready', url: `http://127.0.0.1:${cfg.PORT}`, seededUsers: r.users, viewerId: seedId('user:viewer'), inviteCodes: invs, hint: 'send header x-dev-user: <viewerId>, or log in with POST /v1/auth/code/request + /verify (the code is printed here)' }));
   const stop = async () => { await app.close(); await pg.close(); process.exit(0); };
   process.once('SIGTERM', stop);
   process.once('SIGINT', stop);

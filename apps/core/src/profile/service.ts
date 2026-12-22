@@ -30,13 +30,11 @@ export const profileFlags = (cfg: ProfileDeps['cfg']): ProfileFlags => ({ facePh
 
 export const tierOfUser = (u: Pick<UserRow, 'birthYear' | 'birthMonth'>, now: Date): AgeTier | null => ageTierOf(u.birthYear, u.birthMonth, now);
 
-function planetAvatarOf(u: UserRow): AvatarDto | null {
-  if ((u.planetAvatarKind === 'mask' || u.planetAvatarKind === 'animal') && u.planetAvatarId) return { kind: u.planetAvatarKind, id: u.planetAvatarId };
-  return avatarOf(u);
-}
+/** SUPERSEDED: junior high has no face any more, so what is worn on the planets is simply the avatar (the field stays for older clients) */
+const planetAvatarOf = (u: UserRow): AvatarDto | null => avatarOf(u);
 function avatarOf(u: UserRow): AvatarDto | null {
   if (u.avatarKind === 'face') return { kind: 'face', id: null };
-  if ((u.avatarKind === 'mask' || u.avatarKind === 'animal') && u.avatarId) return { kind: u.avatarKind, id: u.avatarId };
+  if ((u.avatarKind === 'mask' || u.avatarKind === 'animal' || u.avatarKind === 'fullmask') && u.avatarId) return { kind: u.avatarKind, id: u.avatarId };
   return null;
 }
 
@@ -54,6 +52,8 @@ export async function profileDto(d: ProfileDeps, u: UserRow): Promise<ProfileDto
     avatar: avatarOf(u),
     planetAvatar: planetAvatarOf(u),
     glassesId: (u.glassesId as ProfileDto['glassesId']) ?? null,
+    glassesWear: (u.glassesWear as ProfileDto['glassesWear']) ?? null,
+    earsId: (u.earsId as ProfileDto['earsId']) ?? null,
     birthSet: u.birthYear != null && u.birthMonth != null,
     ageTier: tier,
     guardianConsent: guardian,
@@ -72,6 +72,8 @@ export const publicProfileOf = (u: UserRow): PublicProfileDto => ({
   avatar: avatarOf(u),
   planetAvatar: planetAvatarOf(u),
   glassesId: (u.glassesId as PublicProfileDto['glassesId']) ?? null,
+  glassesWear: (u.glassesWear as PublicProfileDto['glassesWear']) ?? null,
+  earsId: (u.earsId as PublicProfileDto['earsId']) ?? null,
 });
 
 const bad = (field: string, reason: string) => new CoreError('BAD_REQUEST', `Invalid ${field}`, undefined, { field, reason });
@@ -121,23 +123,26 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
     // avatar and consent
     const a = body.avatar;
     const rule = TIER_RULES[tier];
-    let planet: { kind: 'mask' | 'animal'; id: string } | null = null;
+    // the kind must be one this tier may pick (face is checked in detail below)
+    if (a.kind !== 'face' && !rule.avatarKinds.includes(a.kind)) throw new CoreError('AGE_RESTRICTED', 'This age group chooses from other avatars', undefined, { field: 'avatar', reason: 'tier_not_allowed' });
+    // SUPERSEDED: junior high has no face any more, so a planet avatar never exists
+    if (body.planetAvatar) throw bad('planetAvatar', 'not_allowed');
     if (a.kind === 'face') {
       if (!rule.avatarKinds.includes('face')) throw new CoreError('AGE_RESTRICTED', 'This age group chooses a mask or an animal', undefined, { field: 'avatar', reason: 'tier_not_allowed' });
       if (!flags.facePhoto) throw new CoreError('FEATURE_DISABLED', 'Face avatars are not open yet', undefined, { field: 'avatar', reason: 'face_disabled' });
       if (!body.faceConsent) throw bad('faceConsent', 'consent_required');
       if (rule.faceNeedsGuardianPermission && body.faceConsent.guardianPermissionChecked !== true)
         throw new CoreError('AGE_RESTRICTED', 'A guardian must allow the face', undefined, { field: 'faceConsent', reason: 'guardian_permission_required' });
-      if (rule.faceMoonOnly) {
-        if (!body.planetAvatar) throw bad('planetAvatar', 'required');
-        planet = body.planetAvatar;
-      } else if (body.planetAvatar) throw bad('planetAvatar', 'not_allowed');
-      // under 18 a face always wears glasses; an adult may
-      if (tier !== 'adult' && !body.glassesId) throw bad('glassesId', 'required');
+      // every face wears glasses and animal ears; under 18 the glasses stay on the eyes (the face is hidden)
+      if (!body.glassesId) throw bad('glassesId', 'required');
+      if (!body.glassesWear) throw bad('glassesWear', 'required');
+      if (body.glassesWear === 'forehead' && !rule.foreheadGlassesAllowed) throw new CoreError('AGE_RESTRICTED', 'Under 18 the glasses stay on the eyes', undefined, { field: 'glassesWear', reason: 'eyes_required' });
+      if (!body.earsId) throw bad('earsId', 'required');
     } else {
-      if (body.glassesId) throw bad('glassesId', 'not_allowed');
       if (body.faceConsent) throw bad('faceConsent', 'consent_not_allowed');
-      if (body.planetAvatar) throw bad('planetAvatar', 'not_allowed');
+      if (body.glassesId) throw bad('glassesId', 'not_allowed');
+      if (body.glassesWear) throw bad('glassesWear', 'not_allowed');
+      if (body.earsId) throw bad('earsId', 'not_allowed');
     }
 
     const next = {
@@ -149,8 +154,8 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
       avatarKind: a.kind,
       avatarId: a.kind === 'face' ? null : a.id,
       glassesId: a.kind === 'face' ? body.glassesId ?? null : null,
-      planetAvatarKind: planet?.kind ?? null,
-      planetAvatarId: planet?.id ?? null,
+      glassesWear: a.kind === 'face' ? body.glassesWear ?? null : null,
+      earsId: a.kind === 'face' ? body.earsId ?? null : null,
     };
     const unchanged = (Object.keys(next) as (keyof typeof next)[]).every((k) => cur[k] === next[k]) && cur.profileCompletedAt != null;
     let out = cur;

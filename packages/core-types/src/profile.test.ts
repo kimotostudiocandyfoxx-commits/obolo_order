@@ -54,28 +54,29 @@ describe('display name', () => {
 
 describe('permissions', () => {
   const off = { facePhoto: false }, on = { facePhoto: true };
-  it('elementary: Moon only, never a face, check mark or not', () => {
-    expect(permissionsOf('elementary', on, false, true)).toEqual({ planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, purchases: 'needs_guardian_consent' });
+  it('elementary: Moon only, full masks and animals, never a face', () => {
+    expect(permissionsOf('elementary', on, false, true)).toEqual({ planets: false, avatarKinds: ['animal', 'fullmask'], facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' });
   });
-  it('junior high: face only with flags AND the check mark, and only on the Moon', () => {
-    expect(permissionsOf('junior_high', on, false, false).avatarKinds).toEqual(['mask', 'animal']);
-    expect(permissionsOf('junior_high', on, false, true)).toMatchObject({ avatarKinds: ['face', 'mask', 'animal'], planets: true, faceMoonOnly: true, faceNeedsGuardianPermission: true });
-    expect(permissionsOf('junior_high', off, false, true).avatarKinds).toEqual(['mask', 'animal']);
+  it('junior high: planets, FULL masks only, no face even with flags and check mark', () => {
+    for (const f of [on, off]) expect(permissionsOf('junior_high', f, false, true)).toMatchObject({ avatarKinds: ['fullmask'], facePhoto: false, planets: true, faceMoonOnly: false });
   });
-  it('high school: same check mark, face on planets too; purchases need the server-set guardian consent under 18', () => {
-    expect(permissionsOf('high_school', on, false, false).avatarKinds).toEqual(['mask', 'animal']);
-    expect(permissionsOf('high_school', on, false, true)).toMatchObject({ avatarKinds: ['face', 'mask', 'animal'], faceMoonOnly: false, purchases: 'needs_guardian_consent' });
-    expect(permissionsOf('high_school', on, true, false).purchases).toBe('allowed'); // consent opens purchases, not the face
-    expect(permissionsOf('high_school', on, true, false).avatarKinds).toEqual(['mask', 'animal']);
+  it('high school: face only with flags AND the check mark; glasses always on the eyes; purchases need the server-set consent', () => {
+    expect(permissionsOf('high_school', on, false, false).avatarKinds).toEqual(['mask', 'animal', 'fullmask']);
+    expect(permissionsOf('high_school', on, false, true)).toMatchObject({ avatarKinds: ['face', 'mask', 'animal', 'fullmask'], foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' });
+    expect(permissionsOf('high_school', on, true, false).purchases).toBe('allowed');
+    expect(permissionsOf('high_school', on, true, false).avatarKinds).toEqual(['mask', 'animal', 'fullmask']);
   });
-  it('adult: own purchases, face needs only the flags; unknown tier strictest', () => {
-    expect(permissionsOf('adult', off, false).purchases).toBe('allowed');
-    expect(permissionsOf('adult', off, false).avatarKinds).toEqual(['mask', 'animal']);
-    expect(permissionsOf('adult', on, false).avatarKinds).toEqual(['face', 'mask', 'animal']);
+  it('adult: forehead glasses allowed, face needs only the flags; unknown tier strictest', () => {
+    expect(permissionsOf('adult', off, false)).toMatchObject({ purchases: 'allowed', avatarKinds: ['mask', 'animal', 'fullmask'], foreheadGlassesAllowed: true });
+    expect(permissionsOf('adult', on, false).avatarKinds).toEqual(['face', 'mask', 'animal', 'fullmask']);
     expect(permissionsOf(null, on, true, true)).toMatchObject({ planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, purchases: 'blocked' });
   });
-  it('options carry the table', () => {
-    expect(profileOptions(off).ageTiers.map((x) => x.tier)).toEqual(['elementary', 'junior_high', 'high_school', 'adult']);
-    expect(profileOptions(off).birth.minAge).toBe(8);
+  it('options carry the table and the menus', () => {
+    const o = profileOptions(off);
+    expect(o.ageTiers.map((x) => x.tier)).toEqual(['elementary', 'junior_high', 'high_school', 'adult']);
+    expect(o.birth.minAge).toBe(8);
+    expect(o.glassesWear).toEqual(['eyes', 'forehead']);
+    expect(o.ears).toEqual(o.avatarCatalog.animal);
+    expect(o.avatarCatalog.fullmask.length).toBeGreaterThan(0);
   });
 });

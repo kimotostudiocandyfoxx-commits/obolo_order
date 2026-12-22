@@ -5,23 +5,35 @@ import { OldApiBridge } from '../src/auth/bridge';
 import { MemoryMailSender, ResendMailSender, type MailSender } from '../src/auth/mail';
 import { authIdentities, loginCodes, sessions, users } from '../src/db/schema';
 import { loadConfig } from '../src/config';
+import { mintInvites } from '../src/auth/invites';
+import { invites } from '../src/db/schema';
 import { makeWorld, testConfig } from './setup';
 
 const PEPPER = 'p'.repeat(40);
 const ON = { AUTH_NATIVE_ENABLED: 'true', AUTH_SIGNUP_ENABLED: 'true', AUTH_PEPPER: PEPPER, PROFILE_WRITE_ENABLED: 'true', CORE_DEV_AUTH: 'off' };
 const EMAIL = 'taro@example.com';
+// (hmac is declared below; the helpers only call it later)
 const world = async (o: Record<string, string> = {}, extra: { mail?: MailSender; bridge?: OldApiBridge } = {}) => {
   const mail = (extra.mail as MemoryMailSender) ?? new MemoryMailSender();
   const w = await makeWorld({ cfg: testConfig({ ...ON, ...o }), mail, bridge: extra.bridge, start: '2026-12-22T09:00:00Z' });
   const post = (url: string, payload: unknown, headers: Record<string, string> = {}) => w.app.inject({ method: 'POST', url, payload: payload as object, headers });
-  const ask = (email = EMAIL) => post('/v1/auth/code/request', { email });
+  const mint = async (o: { expiresInDays?: number; count?: number } = {}) => mintInvites(w.db, { pepper: PEPPER, count: o.count ?? 1, now: w.clock(), expiresInDays: o.expiresInDays, test: true });
+  // invite undefined = mint a fresh one (sign-up needs it); null = none
+  const ask = async (email = EMAIL, invite?: string | null) => {
+    const inv = invite === undefined ? (await mint())[0] : invite;
+    return post('/v1/auth/code/request', { email, ...(inv ? { inviteCode: inv } : {}) });
+  };
+  const forceCode = (email: string, code: string) => {
+    const eh = hmac('email', email);
+    return w.db.update(loginCodes).set({ codeHash: hmac('code', `${eh}:${code}`) }).where(eq(loginCodes.emailHash, eh));
+  };
   const login = async (email = EMAIL) => {
     await ask(email);
     const r = await post('/v1/auth/code/verify', { email, code: (mail as MemoryMailSender).lastCode(email.trim().toLowerCase()) });
     return r;
   };
   const bearer = (t: string) => ({ authorization: `Bearer ${t}` });
-  return { w, mail: mail as MemoryMailSender, post, ask, login, bearer };
+  return { w, mail: mail as MemoryMailSender, post, ask, login, bearer, mint, forceCode };
 };
 const hmac = (scope: string, v: string) => createHmac('sha256', PEPPER).update(`${scope}:${v}`).digest('hex');
 
@@ -131,6 +143,108 @@ describe('native login: no account enumeration', () => {
     await t.ask('nobody@example.com');
     const again = await t.ask('nobody@example.com');
     expect(again.statusCode).toBe(429); // same as for a real account
+    await t.w.close();
+  });
+});
+
+describe('invite-only sign-up', () => {
+  it('no invite: same answer, no mail, and even a correct code creates nothing', async () => {
+    const t = await world();
+    const a = await t.ask('new@example.com', null);
+    expect(a.json()).toEqual({ ok: true, resendAfterSeconds: 60 });
+    expect(t.mail.outbox).toHaveLength(0);
+    await t.forceCode('new@example.com', '123456');
+    const v = await t.post('/v1/auth/code/verify', { email: 'new@example.com', code: '123456' });
+    expect(v.statusCode).toBe(401);
+    expect(v.json().details.reason).toBe('invalid_code');
+    expect(await t.w.db.select().from(authIdentities)).toHaveLength(0);
+    await t.w.close();
+  });
+  it('a wrong / malformed invite behaves like none', async () => {
+    const t = await world();
+    for (const bad of ['ZZZZZ-ZZZZZ', 'nonsense', '12345']) {
+      const e = `bad${bad.length}${bad[0]}@example.com`.toLowerCase();
+      expect((await t.ask(e, bad)).json()).toEqual({ ok: true, resendAfterSeconds: 60 });
+      await t.forceCode(e, '123456');
+      expect((await t.post('/v1/auth/code/verify', { email: e, code: '123456' })).statusCode).toBe(401);
+    }
+    expect(t.mail.outbox).toHaveLength(0);
+    await t.w.close();
+  });
+  it('the request answer is identical for an invited and an uninvited address', async () => {
+    const t = await world();
+    const [good] = await t.mint();
+    const a = await t.ask('a@example.com', good);
+    const b = await t.ask('b@example.com', null);
+    const c = await t.ask('c@example.com', 'garbage');
+    expect([a.statusCode, a.json()]).toEqual([b.statusCode, b.json()]);
+    expect([a.statusCode, a.json()]).toEqual([c.statusCode, c.json()]);
+    await t.w.close();
+  });
+  it('a valid invite creates the account once; the code is stored as a hash, used_by points at the user', async () => {
+    const t = await world();
+    const [inv] = await t.mint();
+    await t.ask(EMAIL, inv!.toLowerCase().replace('-', ' ')); // spelling does not matter
+    expect(t.mail.outbox).toHaveLength(1);
+    const v = await t.post('/v1/auth/code/verify', { email: EMAIL, code: t.mail.lastCode(EMAIL) });
+    expect(v.statusCode).toBe(200);
+    expect(v.json().isNewAccount).toBe(true);
+    const [row] = await t.w.db.select().from(invites);
+    expect(row.usedBy).toBe(v.json().userId);
+    expect(row.usedAt).toEqual(t.w.clock());
+    expect(JSON.stringify(row)).not.toContain(inv!.replace('-', ''));
+    // the same invite for a second address: no mail, nothing created
+    await t.ask('second@example.com', inv);
+    expect(t.mail.outbox).toHaveLength(1);
+    await t.forceCode('second@example.com', '123456');
+    expect((await t.post('/v1/auth/code/verify', { email: 'second@example.com', code: '123456' })).statusCode).toBe(401);
+    expect(await t.w.db.select().from(authIdentities)).toHaveLength(1);
+    await t.w.close();
+  });
+  it('an expired invite is dead', async () => {
+    const t = await world();
+    const [inv] = await t.mint({ expiresInDays: 30 });
+    t.w.advance(31 * 24 * 3600_000);
+    await t.ask('late@example.com', inv);
+    expect(t.mail.outbox).toHaveLength(0);
+    await t.forceCode('late@example.com', '123456');
+    expect((await t.post('/v1/auth/code/verify', { email: 'late@example.com', code: '123456' })).statusCode).toBe(401);
+    await t.w.close();
+  });
+  it('an existing account logs in without an invite, and a presented invite is not used up', async () => {
+    const t = await world();
+    await t.login();
+    t.w.advance(61_000);
+    const [inv] = await t.mint();
+    await t.ask(EMAIL, null);
+    expect((await t.post('/v1/auth/code/verify', { email: EMAIL, code: t.mail.lastCode(EMAIL) })).json().isNewAccount).toBe(false);
+    t.w.advance(61_000);
+    await t.ask(EMAIL, inv);
+    expect((await t.post('/v1/auth/code/verify', { email: EMAIL, code: t.mail.lastCode(EMAIL) })).statusCode).toBe(200);
+    const open = (await t.w.db.select().from(invites)).filter((r) => r.usedAt == null);
+    expect(open.length).toBeGreaterThanOrEqual(1);
+    await t.w.close();
+  });
+  it('two people racing for one invite: exactly one account', async () => {
+    const t = await world();
+    const [inv] = await t.mint();
+    await t.ask('r1@example.com', inv);
+    await t.ask('r2@example.com', inv);
+    const [a, b] = await Promise.all([
+      t.post('/v1/auth/code/verify', { email: 'r1@example.com', code: t.mail.lastCode('r1@example.com') }),
+      t.post('/v1/auth/code/verify', { email: 'r2@example.com', code: t.mail.lastCode('r2@example.com') }),
+    ]);
+    expect([a.statusCode, b.statusCode].sort()).toEqual([200, 401]);
+    expect(await t.w.db.select().from(authIdentities)).toHaveLength(1);
+    await t.w.close();
+  });
+  it('there is no public way to mint: no route, and minting is bounded', async () => {
+    const t = await world();
+    for (const [m, u] of [['POST', '/v1/auth/invites'], ['POST', '/v1/invites'], ['GET', '/v1/auth/invites']] as const) expect((await t.w.app.inject({ method: m, url: u, payload: {} })).statusCode).toBe(404);
+    await expect(mintInvites(t.w.db, { pepper: PEPPER, count: 501, now: new Date(), test: true })).rejects.toThrow(/count/);
+    const codes = await t.mint({ count: 20 });
+    expect(new Set(codes).size).toBe(20);
+    expect(codes[0]).toMatch(/^[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$/);
     await t.w.close();
   });
 });

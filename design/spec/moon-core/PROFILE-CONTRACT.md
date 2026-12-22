@@ -34,12 +34,14 @@ All routes need login (same bearer token as every core route). Errors are `{ cod
   "avatar": null,
   "planetAvatar": null,
   "glassesId": null,
+  "glassesWear": null,
+  "earsId": null,
   "birthSet": false,
   "ageTier": null,
   "guardianConsent": false,
   "faceConsent": null,
   "guardianPermissionChecked": false,
-  "permissions": { "planets": false, "avatarKinds": ["mask", "animal"], "facePhoto": false, "faceNeedsGuardianPermission": false, "faceMoonOnly": false, "purchases": "blocked" }
+  "permissions": { "planets": false, "avatarKinds": ["mask", "animal"], "facePhoto": false, "faceNeedsGuardianPermission": false, "faceMoonOnly": false, "foreheadGlassesAllowed": false, "purchases": "blocked" }
 }
 ```
 
@@ -92,12 +94,12 @@ Normalised first (Unicode NFKC, control / invisible characters removed, whitespa
 
 The day is unknown, so the person counts as born on the **last day** of the month (the safe side: never treated as older). Age is derived at read time, so a member moves up a tier by itself.
 
-| Tier | Age | planets | avatar kinds | face needs | purchases |
-|---|---|---|---|---|---|
-| `elementary` | **8**-12 | **no (Moon only)** | mask, animal | (no face) | needs guardian consent |
-| `junior_high` | 13-15 | yes | mask, animal; face **on the Moon only** (mask / animal on the planets) | guardian-permission check mark | needs guardian consent |
-| `high_school` | 16-17 | yes | face, mask, animal | guardian-permission check mark | needs guardian consent |
-| `adult` | 18+ | yes | face, mask, animal | nothing | allowed (own) |
+| Tier | Age | planets | avatar kinds | face needs | glasses | purchases |
+|---|---|---|---|---|---|---|
+| `elementary` | 8-12 | **no (Moon only)** | `animal`, `fullmask` | (no face) | - | needs guardian consent |
+| `junior_high` | 13-15 | yes | **`fullmask` only** (full-face masks; no animal, no half mask, **no face**) | (no face) | - | needs guardian consent |
+| `high_school` | 16-17 | yes | `face`, `mask`, `animal`, `fullmask` | guardian-permission check mark | on the eyes only | needs guardian consent |
+| `adult` | 18+ | yes | `face`, `mask`, `animal`, `fullmask` | nothing | eyes or forehead | allowed (own) |
 
 `face` is further limited by the check mark (under 18) and by server flags (`FACE_PHOTO_ENABLED` AND `LEGAL_GATE_L1_L12_PASSED`, both false today), so the tier table says what is allowed in principle and `permissions.avatarKinds` says what works now. Birth reasons (`details.field = "birth"`): `birth_future`, `birth_too_young` (under 8), `birth_too_old` (over 110).
 
@@ -153,3 +155,16 @@ Existing members have a name (copied from the old login) and no profile: `comple
 * The existing under-15 rule stays: under 15 is friends-only whatever the switch says (`effectiveFriendsOnly`), so strangers get `403 FRIENDS_ONLY` on `GET /v1/users/:id/profile` too.
 * New error codes: `FEATURE_DISABLED` (403), `NOT_IMPLEMENTED` (501); error bodies may carry `details`.
 * Not yet in the friend ring / chat member DTOs: `robeStyle` and `avatar` (they carry `memberColor` today). Until they are added there, fetch `GET /v1/users/:id/profile`.
+
+
+## Update: owner decisions of 2026-12-22 (supersede anything above that disagrees)
+
+* **New avatar kind `fullmask`** (`{ "kind": "fullmask", "id": "oni" }`, id from `avatarCatalog.fullmask` in `GET /v1/profile/options`; candidate list, art decides). Junior high may pick ONLY this. Elementary: `animal` or `fullmask`. A kind the tier may not pick is `403 AGE_RESTRICTED {field:'avatar', reason:'tier_not_allowed'}` (this also applies to `mask` / `animal` for junior high, which used to be allowed). The plain `mask` kind (half masks) stays for high school and adults.
+* **Junior high has no face at all**, so `planetAvatar` in the request is **superseded**: always refused (`400 {planetAvatar, not_allowed}`); in responses `planetAvatar` stays and always equals `avatar`; `permissions.faceMoonOnly` stays and is always `false`.
+* **Every face avatar** (high school and adults, no null) must send three more fields; missing / null is `400 {field, reason:'required'}`:
+  * `glassesId`: `round | square | cat | hexagon | heart | star | oval | visor` (`glasses` in options)
+  * `glassesWear`: `eyes | forehead` (`glassesWear` in options). `forehead` only for 18+; under 18 it is `403 AGE_RESTRICTED {glassesWear, eyes_required}`. Use `permissions.foreheadGlassesAllowed` to show the choice.
+  * `earsId`: an animal id (same list as the animal avatars, `ears` in options)
+  A non-face avatar takes none of the three (`not_allowed`; `null` is fine). Unknown values are `invalid`. Switching away from a face clears them.
+* **Read fields (profile and friends' view):** `glassesId`, `glassesWear`, `earsId` (each nullable); the friend view still shows nothing about birth, tier or consent.
+* **Sign-up is invite-only** (section "Login" in `CORE-TEST-ENV.md`): `POST /v1/auth/code/request` takes an optional `inviteCode` string; the answer never tells whether it was valid.
