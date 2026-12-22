@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'B (one generation, glasses+ears painted in) or C (edit the finished chibi)'
+        description: 'B (one generation, glasses+ears painted in) or C (edit the finished chibi) or F (stage 2B: the REAL face-figure adapter of apps/core, photo + robe reference in ONE generation, synthetic photos only)'
         required: true
         default: 'B'
       only:
@@ -18,7 +18,7 @@ on:
         required: true
         default: 'google:nano-banana@2-lite'
       animals:
-        description: 'optional JSON {id: animal phrase} overriding the ear animals'
+        description: 'optional JSON {id: animal phrase} overriding the ear animals (mode F: {id: animal id})'
         required: false
         default: ''
       tag:
@@ -29,6 +29,18 @@ on:
         description: 'stop once this run has spent this many yen'
         required: true
         default: '80'
+      dry:
+        description: 'mode F: 1 = print the estimate and run the free local checks only (no paid call)'
+        required: false
+        default: '1'
+      critic:
+        description: 'mode F: the adapter photo-less critic (1/0)'
+        required: false
+        default: '1'
+      likeness:
+        description: 'mode F: lab-only likeness critic that sees the photo (1/0)'
+        required: false
+        default: '1'
 
 concurrency:
   group: chibi2d-gl-lab-${{ github.ref }}
@@ -55,6 +67,8 @@ jobs:
             design/style-ac/planetmini/d2/out/i2-uranus-gpt.webp
             apps/web/public/lab/chibi2d
             apps/web/public/lab/chibi2d-gl
+            apps/web/public/lab/face-figure
+            apps/core/src/figure
             scripts/chibi2d
           sparse-checkout-cone-mode: false
       - uses: google-github-actions/auth@v2
@@ -66,7 +80,7 @@ jobs:
         with:
           node-version: 22
       - name: Tools
-        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp tsx@4.19.2 2>&1 | tail -1
       - name: Run
         env:
           ONLY_IDS: ${{ github.event.inputs.only }}
@@ -75,6 +89,9 @@ jobs:
           IN_CMODEL: ${{ github.event.inputs.cmodel }}
           IN_ANIMALS: ${{ github.event.inputs.animals }}
           IN_TAG: ${{ github.event.inputs.tag }}
+          IN_DRY: ${{ github.event.inputs.dry }}
+          IN_CRITIC: ${{ github.event.inputs.critic }}
+          IN_LIKE: ${{ github.event.inputs.likeness }}
           GH_RUNWARE_KEY: ${{ secrets.RUNWARE_API_KEY }}
         run: |
           if [ -n "$GH_RUNWARE_KEY" ]; then
@@ -85,13 +102,19 @@ jobs:
           fi
           unset GH_RUNWARE_KEY
           export M3D_TOOLS=$PWD/tools ONLY="$ONLY_IDS" MAX_YEN="$MAXY" MODE="$IN_MODE" CMODEL="$IN_CMODEL" TAG="$IN_TAG" ANIMALS_JSON="$IN_ANIMALS"
-          node scripts/chibi2d/make-glasses.mjs design/style-ac/planetmini/e2e apps/web/public/lab/chibi2d-gl
+          if [ "$IN_MODE" = "F" ]; then
+            # stage 2B: the real adapter on synthetic photos (scripts/chibi2d/face-figure-lab.mts); EARS_JSON = the animals input
+            export EARS_JSON="$IN_ANIMALS" ANIMALS_JSON= DRY="${IN_DRY:-1}" CRITIC="${IN_CRITIC:-1}" LIKENESS="${IN_LIKE:-1}"
+            tools/node_modules/.bin/tsx scripts/chibi2d/face-figure-lab.mts design/style-ac/planetmini/e2e apps/web/public/lab/face-figure
+          else
+            node scripts/chibi2d/make-glasses.mjs design/style-ac/planetmini/e2e apps/web/public/lab/chibi2d-gl
+          fi
       - name: Save to the branch (webp + logs only)
         if: always()
         run: |
           git config user.name "chibi2d-lab"
           git config user.email "chibi2d-lab@users.noreply.github.com"
-          git add -f apps/web/public/lab/chibi2d-gl 2>/dev/null || true
+          git add -f apps/web/public/lab/chibi2d-gl apps/web/public/lab/face-figure 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "Chibi 2D glasses lab: pictures and logs [skip ci]"
           for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
