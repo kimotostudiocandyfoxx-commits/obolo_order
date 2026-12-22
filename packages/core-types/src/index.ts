@@ -9,3 +9,4 @@ export * from './work';
 export * from './head';
 export * from './money';
 export * from './chat';
+export * from './profile';

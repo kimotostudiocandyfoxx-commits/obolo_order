@@ -1,0 +1,234 @@
+import { z } from 'zod';
+import { MEMBER_COLOR_IDS, MemberColorId } from './user';
+
+/**
+ * Profile (name, birth year-month, member colour, robe style, avatar) and the age-tier rules.
+ * Contract text: design/spec/moon-core/PROFILE-CONTRACT.md. These are plain functions and zod schemas, so the server and the profile screen
+ * (mock adapter) run the SAME validation and the SAME tier table.
+ */
+
+// --- display name --------------------------------------------------------------------------------------------------------------
+export const DISPLAY_NAME_MIN = 1;
+export const DISPLAY_NAME_MAX = 12; // counted in visible characters (graphemes), not bytes
+
+/** the reason codes of a refused name (they are the `details.reason` of the BAD_REQUEST answer; the screen maps them to its own words) */
+export type NameProblem = 'name_empty' | 'name_too_long' | 'name_bad_chars' | 'name_reserved' | 'name_looks_like_contact';
+
+const RESERVED_NAMES = new Set(
+  ['obolo', 'オボロ', 'bati', 'バティ', 'bluena', 'ブルーナ', 'admin', 'administrator', 'moderator', 'support', 'system', 'staff', 'official', 'moon', '運営', '公式', '管理者', '事務局', 'サポート'].map((s) => foldName(s)),
+);
+
+/** NFKC, no control / invisible / private-use characters, whitespace runs collapsed to one space, trimmed */
+export function normalizeDisplayName(raw: string): string {
+  return raw
+    .normalize('NFKC')
+    .replace(/[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}\p{Zl}\p{Zp}]/gu, (c) => (/\s/.test(c) ? ' ' : ''))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function foldName(s: string): string {
+  return s.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+}
+export function graphemeCount(s: string): number {
+  const Seg = (Intl as unknown as { Segmenter?: new (l: string, o: { granularity: 'grapheme' }) => { segment(x: string): Iterable<unknown> } }).Segmenter;
+  if (Seg) return Array.from(new Seg('ja', { granularity: 'grapheme' }).segment(s)).length;
+  return Array.from(s).length;
+}
+
+/** `ok:true` carries the normalized name that is stored; names are NOT unique (recommendation in the contract doc) */
+export function checkDisplayName(raw: string): { ok: true; name: string } | { ok: false; problem: NameProblem } {
+  const name = normalizeDisplayName(raw);
+  if (name.length === 0) return { ok: false, problem: 'name_empty' };
+  if (/[<>"\\]/.test(name)) return { ok: false, problem: 'name_bad_chars' };
+  if (/@|:\/\/|https?:|www\./i.test(name) || /\d{3}[- ]?\d{3,4}[- ]?\d{3,4}/.test(name)) return { ok: false, problem: 'name_looks_like_contact' };
+  if (graphemeCount(name) > DISPLAY_NAME_MAX) return { ok: false, problem: 'name_too_long' };
+  if (RESERVED_NAMES.has(foldName(name))) return { ok: false, problem: 'name_reserved' };
+  return { ok: true, name };
+}
+
+// --- member colour, robe style, avatar ------------------------------------------------------------------------------------------
+export const ROBE_STYLES = ['whitish', 'full'] as const;
+export const RobeStyle = z.enum(ROBE_STYLES);
+export type RobeStyle = z.infer<typeof RobeStyle>;
+
+export const AVATAR_KINDS = ['face', 'mask', 'animal'] as const;
+export type AvatarKind = (typeof AVATAR_KINDS)[number];
+
+/**
+ * The ready-made no-face menu. CANDIDATE lists (owner fixes the final menu): masks = the member-43 mask layers, animals = the Bati2 species
+ * bases. An id outside the list is refused. Adding an id is a one-line change here (backward compatible); removing one is not.
+ */
+export const MASK_IDS = ['fasnacht', 'greek', 'hahoe', 'kente', 'kitsune', 'lucha', 'oni', 'opera', 'topeng', 'venice', 'visor'] as const;
+export const ANIMAL_IDS = [
+  'cat', 'dog', 'rabbit', 'fox', 'wolf', 'panda', 'red-panda', 'bear', 'polar-bear', 'penguin', 'owl', 'hamster', 'otter', 'dolphin', 'shark', 'whale',
+  'octopus', 'axolotl', 'dragon', 'unicorn', 'phoenix', 'lion', 'tiger', 'capybara', 'hedgehog', 'koala', 'squirrel', 'frog', 'turtle', 'snake',
+  'elephant', 'gorilla', 'beetle',
+] as const;
+export const AVATAR_CATALOG = { mask: MASK_IDS, animal: ANIMAL_IDS } as const;
+
+/** what the screen sends */
+export const AvatarInput = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('mask'), id: z.enum(MASK_IDS) }).strict(),
+  z.object({ kind: z.literal('animal'), id: z.enum(ANIMAL_IDS) }).strict(),
+  z.object({ kind: z.literal('face') }).strict(),
+]);
+export type AvatarInput = z.infer<typeof AvatarInput>;
+/** what the server returns (face has `id: null`) */
+export const AvatarDto = z.union([
+  z.object({ kind: z.literal('mask'), id: z.string() }),
+  z.object({ kind: z.literal('animal'), id: z.string() }),
+  z.object({ kind: z.literal('face'), id: z.null() }),
+]);
+export type AvatarDto = z.infer<typeof AvatarDto>;
+
+// --- age tier ------------------------------------------------------------------------------------------------------------------
+export const AGE_TIERS = ['elementary', 'junior_high', 'high_school', 'adult'] as const;
+export type AgeTier = (typeof AGE_TIERS)[number];
+export const MIN_AGE = 6;
+export const MAX_AGE = 110;
+
+/**
+ * Age in whole years from a birth YEAR-MONTH, on the SAFE side: the day is unknown, so the person is assumed to be born on the LAST day of
+ * that month (never older than they may be). month = null (legacy rows with a year only) counts as December.
+ */
+export function ageFromYearMonth(year: number, month: number | null, now: Date): number {
+  const m = month ?? 12;
+  return now.getUTCFullYear() - year - (now.getUTCMonth() + 1 <= m ? 1 : 0);
+}
+/** elementary 6-12, junior_high 13-15, high_school 16-17, adult 18+ (ages on the safe side, see ageFromYearMonth) */
+export function ageTierOf(year: number | null | undefined, month: number | null | undefined, now: Date): AgeTier | null {
+  if (year == null) return null;
+  const age = ageFromYearMonth(year, month ?? null, now);
+  if (age < 13) return 'elementary';
+  if (age < 16) return 'junior_high';
+  if (age < 18) return 'high_school';
+  return 'adult';
+}
+
+export const BirthInput = z
+  .object({ year: z.number().int().min(1900).max(2100), month: z.number().int().min(1).max(12) })
+  .strict();
+export type BirthInput = z.infer<typeof BirthInput>;
+/** null = fine; else the reason code */
+export function birthProblem(b: BirthInput, now: Date): 'birth_future' | 'birth_too_young' | 'birth_too_old' | null {
+  const nowYm = now.getUTCFullYear() * 12 + now.getUTCMonth();
+  if (b.year * 12 + (b.month - 1) > nowYm) return 'birth_future';
+  const age = ageFromYearMonth(b.year, b.month, now);
+  if (age < MIN_AGE) return 'birth_too_young';
+  if (age > MAX_AGE) return 'birth_too_old';
+  return null;
+}
+
+export type PurchaseRule = 'blocked' | 'needs_guardian_consent' | 'allowed';
+export interface TierRule {
+  /** may leave the Moon for the planets (elementary = Moon only) */
+  planets: boolean;
+  /** which avatar kinds the tier may pick (face is further limited by the server flags) */
+  avatarKinds: readonly AvatarKind[];
+  /** buying and selling: under 18 only with a recorded guardian consent, 18+ on their own */
+  purchases: 'needs_guardian_consent' | 'allowed';
+}
+export const TIER_RULES: Record<AgeTier, TierRule> = {
+  elementary: { planets: false, avatarKinds: ['mask', 'animal'], purchases: 'needs_guardian_consent' },
+  junior_high: { planets: true, avatarKinds: ['mask', 'animal'], purchases: 'needs_guardian_consent' },
+  high_school: { planets: true, avatarKinds: ['face', 'mask', 'animal'], purchases: 'needs_guardian_consent' },
+  adult: { planets: true, avatarKinds: ['face', 'mask', 'animal'], purchases: 'allowed' },
+};
+
+export interface ProfileFlags {
+  /** FACE_PHOTO_ENABLED and LEGAL_GATE_L1_L12_PASSED must BOTH be true for any face feature */
+  facePhoto: boolean;
+}
+export const PermissionsDto = z.object({
+  planets: z.boolean(),
+  avatarKinds: z.array(z.enum(AVATAR_KINDS)),
+  facePhoto: z.boolean(),
+  purchases: z.enum(['blocked', 'needs_guardian_consent', 'allowed']),
+});
+export type PermissionsDto = z.infer<typeof PermissionsDto>;
+
+/** what the member may do now. tier null (no birth known) = the strictest answer. `guardianConsent` is the recorded flag (server-set only). */
+export function permissionsOf(tier: AgeTier | null, flags: ProfileFlags, guardianConsent: boolean): PermissionsDto {
+  if (!tier) return { planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, purchases: 'blocked' };
+  const r = TIER_RULES[tier];
+  const faceOk = flags.facePhoto && r.avatarKinds.includes('face');
+  return {
+    planets: r.planets,
+    avatarKinds: r.avatarKinds.filter((k) => k !== 'face' || faceOk),
+    facePhoto: faceOk,
+    purchases: r.purchases === 'allowed' ? 'allowed' : guardianConsent ? 'allowed' : 'needs_guardian_consent',
+  };
+}
+
+// --- DTOs ------------------------------------------------------------------------------------------------------------------------
+/** PUT /v1/me/profile. `birth` is required until the server holds one, afterwards it may be left out (if sent it must equal the stored one). */
+export const ProfilePutBody = z
+  .object({
+    displayName: z.string(),
+    birth: BirthInput.optional(),
+    memberColor: MemberColorId,
+    robeStyle: RobeStyle,
+    avatar: AvatarInput,
+    /** only with avatar.kind 'face': the consent text version the member accepted (no photo is sent here) */
+    faceConsent: z.object({ version: z.string().min(1).max(32) }).strict().optional(),
+  })
+  .strict();
+export type ProfilePutBody = z.infer<typeof ProfilePutBody>;
+
+export const FaceConsentDto = z.object({ version: z.string(), acceptedAt: z.string(), guardianConsent: z.boolean() });
+export type FaceConsentDto = z.infer<typeof FaceConsentDto>;
+
+/** GET /v1/me/profile and the PUT answer. Birth year / month are NEVER returned, not even to the owner. */
+export const ProfileDto = z.object({
+  /** false until the first successful PUT: the screen shows the profile step */
+  complete: z.boolean(),
+  /** false while PROFILE_WRITE_ENABLED is off on the server (PUT answers FEATURE_DISABLED) */
+  writable: z.boolean(),
+  displayName: z.string(),
+  memberColor: MemberColorId.nullable(),
+  robeStyle: RobeStyle.nullable(),
+  avatar: AvatarDto.nullable(),
+  /** true when a birth year AND month are stored (the PUT may then leave `birth` out) */
+  birthSet: z.boolean(),
+  ageTier: z.enum(AGE_TIERS).nullable(),
+  /** the recorded guardian consent (set by the server later through the guardian flow, never by this PUT) */
+  guardianConsent: z.boolean(),
+  faceConsent: FaceConsentDto.nullable(),
+  permissions: PermissionsDto,
+});
+export type ProfileDto = z.infer<typeof ProfileDto>;
+
+/** GET /v1/users/:id/profile: what a friend (or a visitor the owner's ダチのみ lets in) may see. Nothing else is ever added without a doc change. */
+export const PublicProfileDto = z.object({
+  id: z.guid(),
+  displayName: z.string(),
+  memberColor: MemberColorId.nullable(),
+  robeStyle: RobeStyle.nullable(),
+  avatar: AvatarDto.nullable(),
+});
+export type PublicProfileDto = z.infer<typeof PublicProfileDto>;
+
+/** GET /v1/profile/options: static menus + rules so the screen needs no hard-coded lists */
+export const ProfileOptionsDto = z.object({
+  memberColors: z.array(MemberColorId),
+  robeStyles: z.array(RobeStyle),
+  displayName: z.object({ min: z.number(), max: z.number() }),
+  avatarCatalog: z.object({ mask: z.array(z.string()), animal: z.array(z.string()) }),
+  ageTiers: z.array(z.object({ tier: z.enum(AGE_TIERS), minAge: z.number(), maxAge: z.number().nullable(), planets: z.boolean(), avatarKinds: z.array(z.enum(AVATAR_KINDS)), purchases: z.enum(['needs_guardian_consent', 'allowed']) })),
+  birth: z.object({ minAge: z.number(), maxAge: z.number() }),
+  facePhoto: z.boolean(),
+});
+export type ProfileOptionsDto = z.infer<typeof ProfileOptionsDto>;
+
+export const TIER_AGE_RANGES: Record<AgeTier, [number, number | null]> = { elementary: [MIN_AGE, 12], junior_high: [13, 15], high_school: [16, 17], adult: [18, null] };
+export function profileOptions(flags: ProfileFlags): ProfileOptionsDto {
+  return {
+    memberColors: [...MEMBER_COLOR_IDS],
+    robeStyles: [...ROBE_STYLES],
+    displayName: { min: DISPLAY_NAME_MIN, max: DISPLAY_NAME_MAX },
+    avatarCatalog: { mask: [...MASK_IDS], animal: [...ANIMAL_IDS] },
+    ageTiers: AGE_TIERS.map((tier) => ({ tier, minAge: TIER_AGE_RANGES[tier][0], maxAge: TIER_AGE_RANGES[tier][1], ...TIER_RULES[tier], avatarKinds: [...TIER_RULES[tier].avatarKinds] })),
+    birth: { minAge: MIN_AGE, maxAge: MAX_AGE },
+    facePhoto: flags.facePhoto,
+  };
+}

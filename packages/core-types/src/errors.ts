@@ -33,10 +33,14 @@ export const ERROR_CODES = [
   'RATE_LIMITED',
   'IDEMPOTENCY_CONFLICT',
   'FORBIDDEN',
+  // profile
+  'FEATURE_DISABLED',
+  'NOT_IMPLEMENTED',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
-export const ApiErrorBody = z.object({ code: z.enum(ERROR_CODES), message: z.string() });
+/** `details` (optional, added with the profile): which field and why, as a stable reason code (e.g. field 'displayName', reason 'name_too_long') */
+export const ApiErrorBody = z.object({ code: z.enum(ERROR_CODES), message: z.string(), details: z.object({ field: z.string(), reason: z.string() }).optional() });
 export type ApiErrorBody = z.infer<typeof ApiErrorBody>;
 
 /** HTTP status of each code the M1 API can return */
@@ -65,4 +69,6 @@ export const ERROR_STATUS: Partial<Record<ErrorCode, number>> = {
   RATE_LIMITED: 429,
   IDEMPOTENCY_CONFLICT: 409,
   FORBIDDEN: 403,
+  FEATURE_DISABLED: 403,
+  NOT_IMPLEMENTED: 501,
 };
