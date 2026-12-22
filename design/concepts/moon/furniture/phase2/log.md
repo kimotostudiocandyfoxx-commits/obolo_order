@@ -39,3 +39,4 @@
 - 2026-12-22T04:38 planet: sheet ok ¥3.17 (cost field 0.020427, quality medium); phase-2 ledger ¥452.17
 - 2026-12-22T04:38 planet: split: fallback thirds (found 1 runs) [0,512,1024,1536]
 - 2026-12-22T04:38 planet: object union 512x696px, canvas 1160px (fill 0.6), margin top 232px
+- 2026-12-22T04:39 swing: sheet error Error: 400 [{"code":"providerBadRequest","message":"Bad request returned by OpenAI. Additional information: Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_022824a927704c17847fcf467ec5b100.","responseContent":"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai. (no retry: paid)
