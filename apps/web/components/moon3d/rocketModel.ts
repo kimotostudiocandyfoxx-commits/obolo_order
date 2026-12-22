@@ -62,7 +62,7 @@ export function buildRocket(data: RocketData, place: RocketPlace, decorate: <M e
     // the glass keeps its baked texture but is its own node with its own material, a little cooler (a tint) so it reads as glass against the cream hull
     const nm = decorate(toonMat(interior ? { color: new THREE.Color(1, 1, 1), vertexColors: true, side: THREE.DoubleSide } : { map: old.map ?? null, color: glass ? new THREE.Color(0.9, 0.95, 1.12) : new THREE.Color(1, 1, 1), side: THREE.FrontSide }), 'rocket' + mats.length);
     if (nm.map) nm.map.colorSpace = THREE.SRGBColorSpace;
-    if (!interior && !glass) tintMember(nm as THREE.MeshToonMaterial, 'rocket_door'); // member colour (?mc=, off by default)
+    if (!interior && !glass && m.name !== 'base') tintMember(nm as THREE.MeshToonMaterial, 'rocket_door'); // member colour (?mc=, off by default); the pad ('base') stays untinted (owner decision 12/22)
     m.material = nm; mats.push(nm);
   });
   const rocket = src.getObjectByName('rocket') as THREE.Mesh;

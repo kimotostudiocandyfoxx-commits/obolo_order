@@ -96,12 +96,31 @@ CIEDE2000 between the 8 **applied** colours (pastel-clamped; applied hexes: saku
 * Migration: existing users get `memberColorOf(userId)` (deterministic hash, already in memberColor.ts) written once, so no one's colour changes between sessions; or leave them untinted until they pick (owner decision, §9). Never re-roll.
 * A failed mask load = the object simply stays lavender (the mask reads 0).
 
-## 9. Open decisions for the owner
+## 9. Decisions (owner, 2026-12-22: all 7 recommendations accepted)
 
-1. Rocket and sofa strength (soft 0.5 vs stronger 0.85): see the contact sheets; my pick is soft (rocket 0.45, sofa 0.5).
-2. Does the rocket pad (same atlas) take the colour, or only the hull? (Pad tinted today; a separate mask is easy.)
-3. Existing users: auto-assign by hash, or untinted until they choose?
-4. Robe: accept the 2D runtime segmentation for now, or regenerate the chibi/3D robe with a flat tint-friendly base and a mask layer (cleaner, costs generation)?
-5. The selected-sticker ring: keep coral (global UI), or use member colour?
-6. Fuji = default look is acceptable?
-7. A second cue for Venus/Saturn/Jupiter-green confusion for colour-blind users (name tag / planet icon next to the avatar)?
+1. **Strengths**: sofa soft goods **0.5**, rocket **0.45** (code: `ASSET_SCALE` in components/moon3d/memberTint.ts; base strength soft = 0.5, rocket x0.9). Robe strength: **pending the robe pattern choice** (§10).
+2. **The rocket pad is NOT tinted.** Only the rocket body (hull node: lavender fins, nose, door patch) takes the colour; the cream hull stays. Implemented by not applying the hook to the `base` node (pad) in rocketModel.ts (the nodes have their own meshes, so no extra mask is needed).
+3. **Existing users: untinted until they choose.** No hash assignment (the `memberColorOf` hash stays only as a lab helper).
+4. **Robe: runtime segmentation from the current art**, no art regeneration for now; a mask layer later if the segmentation proves fragile.
+5. **The selected-sticker ring stays coral** (global UI, not member colour).
+6. **"Unset" looks the same as fuji / the native lavender**: unset = untinted.
+7. **Second cue for colour-blind users: a small planet icon next to the name tag.** REQUIREMENT for the profile screen and the friend list (and the name tags over avatars): not built now.
+
+Lightness lift rule (decided with the above): member colours whose hue is 70..170 deg (tamago, wakaba) get **+0.12 OKLab lightness, target chroma x1.35 and strength x1.4 (capped at 1)** on the tinted regions (`YELLOW_GREEN_LIFT`, `YELLOW_GREEN_CHROMA`, `YELLOW_GREEN_STRENGTH`): lightness alone (+0.09) was not enough, a 50% mix of yellow into the dark mauve blanket stays taupe; with all three the soft tamago is a warm yellow and wakaba a sage green. Re-rendered and confirmed (member-color/plaza-lift-check.png, before / lift only / final).
+
+## 10. Robe patterns (2D chibi), owner direction 2026-12-22
+
+Owner: a one-colour coat is weak. Direction: the WHOLE COAT gentle and whitish with only a hint of the member colour; the woven TRIM somewhat deeper member colour mixed with white; the PENDANT gem and the CORDS/TASSELS the stronger member colour.
+
+Masks (scripts/moonassets/robevariants/rv.py; check sheet `robe-variants/masks-all-12.png`, checked on all 12 chibi figures): coat (red-brown cloth), trim (cream border bands + the red-and-cream lattice between them: cuffs, hem, front opening, hood edge), gem (blue), tassels (blue), cords (the pale beads between gem and tassels), plus a dark-outline class that follows the region it borders. Segmentation = OKLCH hue/chroma/lightness + connectedness to the coat body + "below the chin" geometry; blue gem vs blue eyes is separated by the coat-top cut, gem vs tassels by connected component and height. Skin, hair, boots, trousers, shirt, eyes untouched on all 12 figures (hijab, turban, red hair, blonde, dark skin checked).
+
+Recipes (OKLab; all keep the cloth's shading; yellow/green lifted):
+* **R1 soft accent**: coat = cream mixed 22% toward the member light colour; trim = 45% member + white (light) with deeper 80% lines; gem and tassels = strong member colour.
+* **R2 gradient hem**: coat tint 12% at the shoulders to 38% at the hem; trim lines deep member (85%), outer stripes near white; gem and tassels strong.
+* **R3 almost white**: coat 10%; trim white with thin deep member lines; gem and tassels a darker strong member shade.
+* **R4 strong trim**: coat 20%; trim strong member colour (light-lifted); gem in the member colour, tassels pale cream-gold with a 25% member tint.
+* **R5 two-tone (my pick)**: body 13%, hood and cuffs 35%; trim a soft 35% member and a 75% strong line; gem strong, tassels deeper, cords mid.
+
+Sheets (design/spec/moon-core/member-color/robe-variants/): `a-sakura-original-vs-R1-R5.png` (3 characters), `b-R1..R5-8colours.png` (8 colours x 2 characters, on cream and on navy), `c-friends-1..3.png` (3 differently coloured friends together for R1, R2, R4).
+
+Recommendation: **R5** as the default (the most refined: the colour sits where the eye goes, hood, cuffs, trim and the jewel, while the body stays the gentle whitish "Moon robe"), with **R1** as the safer fallback; R4 for a bolder look; R2 reads best at distance. Recommended strengths: coat 0.1-0.2 (hood/cuffs 0.35), trim 0.75, gem/tassels 1.0 (at the pastel-clamped strong colour). Colour-vision: with the strong jewel colours the closest pairs are tamago/wakaba (dE00 16 normal, 7-8 under protan/deutan), sky/fuji (5.7 deutan), coral/wakaba (8.1) and sakura/coral (7.4 tritan): better than the pastel pairs (min 3.9), but the planet-icon cue (decision 7) is still needed. Needs art/engineering: a robe mask layer per figure (the dark hood lining near the neck stays red on some figures), and a lightness-safe palette for yellow on cream (tamago on the cream sofa area has the least contrast; the jewel carries it).

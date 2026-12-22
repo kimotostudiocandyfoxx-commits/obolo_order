@@ -15,6 +15,15 @@ export const MC_STRENGTH = { soft: 0.5, strong: 0.85 } as const;
 const REF = { L: 0.76, C: 0.075 };
 // the pastel band: chroma and lightness of the target are clamped here, whatever the member colour's own values are
 export const BAND = { cMin: 0.05, cMax: 0.095, lMin: 0.7, lMax: 0.86 };
+/** DECIDED (owner 2026-12-22): per-asset default strength, as a factor of the base strength (soft = 0.5): sofa soft goods 0.5, rocket 0.45 */
+export const ASSET_SCALE: Record<string, number> = { sofa: 1, sofa_b: 1, rocket_door: 0.9 };
+/** yellow / green member colours (hue 70..170) turn muddy grey-olive on the dark mauve blanket: their lightness is lifted by this much (OKLab L) */
+export const YELLOW_GREEN_LIFT = 0.12;
+/** and their target chroma is raised a little (a half-mix with a dark mauve otherwise goes grey) */
+export const YELLOW_GREEN_CHROMA = 1.35;
+/** and their strength is raised (x1.4, capped at 1): at 0.5 the dark blanket stays taupe whatever the lightness */
+export const YELLOW_GREEN_STRENGTH = 1.4;
+export const needsLift = (hueDeg: number) => hueDeg >= 70 && hueDeg <= 170;
 
 // ---- sRGB hex -> OKLCH (JS side, only for the 8 member colours) ----
 const s2l = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -45,9 +54,9 @@ export function setMemberColor(id: MemberColorId | null, strength?: number) {
   if (!id) { U.uMcK.value = 0; return; }
   const t = tintTarget(id);
   U.uMcDir.value.set(Math.cos((t.hue * Math.PI) / 180), Math.sin((t.hue * Math.PI) / 180));
-  U.uMcC.value = t.C;
-  U.uMcL.value = (t.L - REF.L) * 0.6;
-  if (strength != null) U.uMcK.value = strength;
+  U.uMcC.value = needsLift(t.hue) ? Math.min(0.125, t.C * YELLOW_GREEN_CHROMA) : t.C;
+  U.uMcL.value = (t.L - REF.L) * 0.6 + (needsLift(t.hue) ? YELLOW_GREEN_LIFT : 0);
+  if (strength != null) U.uMcK.value = Math.min(1, strength * (needsLift(t.hue) ? YELLOW_GREEN_STRENGTH : 1));
 }
 export const memberColorNow = () => current;
 
@@ -82,7 +91,7 @@ function maskTex(asset: string): THREE.Texture {
 }
 
 const GLSL_HEAD = `
-uniform sampler2D uMcMask; uniform vec2 uMcDir; uniform float uMcC; uniform float uMcL; uniform float uMcK;
+uniform sampler2D uMcMask; uniform vec2 uMcDir; uniform float uMcC; uniform float uMcL; uniform float uMcK; uniform float uMcA;
 vec3 mcToOk(vec3 c){ float l=pow(max(0.4122214708*c.r+0.5363325363*c.g+0.0514459929*c.b,0.),1./3.); float m=pow(max(0.2119034982*c.r+0.6806995451*c.g+0.1073969566*c.b,0.),1./3.); float s=pow(max(0.0883024619*c.r+0.2817188376*c.g+0.6299787005*c.b,0.),1./3.);
   return vec3(0.2104542553*l+0.793617785*m-0.0040720468*s, 1.9779984951*l-2.428592205*m+0.4505937099*s, 0.0259040371*l+0.7827717662*m-0.808675766*s); }
 vec3 mcFromOk(vec3 c){ float l=c.x+0.3963377774*c.y+0.2158037573*c.z; float m=c.x-0.1055613458*c.y-0.0638541728*c.z; float s=c.x-0.0894841775*c.y-1.291485548*c.z; l=l*l*l; m=m*m*m; s=s*s*s;
@@ -90,7 +99,7 @@ vec3 mcFromOk(vec3 c){ float l=c.x+0.3963377774*c.y+0.2158037573*c.z; float m=c.
 `;
 const GLSL_BODY = `
 {
-  float mcM = texture2D(uMcMask, vMapUv).r * uMcK;
+  float mcM = texture2D(uMcMask, vMapUv).r * uMcK * uMcA;
   if (mcM > 0.003) {
     vec3 lab = mcToOk(diffuseColor.rgb);
     float C = length(lab.yz);
@@ -112,7 +121,7 @@ export function tintMember<M extends THREE.MeshToonMaterial>(m: M, asset: string
   m.onBeforeCompile = (sh, r) => {
     prev?.call(m, sh, r);
     sh.uniforms.uMcMask = { value: mask };
-    sh.uniforms.uMcDir = U.uMcDir; sh.uniforms.uMcC = U.uMcC; sh.uniforms.uMcL = U.uMcL; sh.uniforms.uMcK = U.uMcK;
+    sh.uniforms.uMcDir = U.uMcDir; sh.uniforms.uMcC = U.uMcC; sh.uniforms.uMcL = U.uMcL; sh.uniforms.uMcK = U.uMcK; sh.uniforms.uMcA = { value: ASSET_SCALE[asset] ?? 1 };
     sh.fragmentShader = GLSL_HEAD + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + GLSL_BODY);
   };
   m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|mc';

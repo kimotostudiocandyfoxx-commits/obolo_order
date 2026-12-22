@@ -1,8 +1,10 @@
-import sys; sys.path.insert(0,'.')
+import os
+import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from ok import *
 from PIL import Image, ImageDraw
-from seg import ss
+def ss(a,b,x):
+    t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 HEX={'sakura':'#F5889E','coral':'#F5AC6A','tamago':'#FBD76A','wakaba':'#BBCD82','mint':'#5CC9C6','sky':'#A9D9F2','fuji':'#D1B5F7','ruri':'#6591F2'}
 def hex2lch(h):
     c=np.array([[[int(h[i:i+2],16) for i in (1,3,5)]]],dtype=float); L,C,H=lch(c); return float(L[0,0]),float(C[0,0]),float(H[0,0])
@@ -33,13 +35,13 @@ if __name__=='__main__':
     cw,ch=192,288; cols=['orig']+list(HEX); rows=[]
     sheet=Image.new('RGB',(cw*9,ch*len(figs)*2),BG); dr=ImageDraw.Draw(sheet)
     for fi,f in enumerate(figs):
-        im=Image.open(f'apps/web/public/lab/chibi2d/{f}.webp').convert('RGBA'); a=np.array(im).astype(float)
+        im=Image.open(f'{f}.webp').convert('RGBA'); a=np.array(im).astype(float)
         m=robe_mask(a)
-        if fi==0: Image.fromarray((m*255).astype(np.uint8)).save('./robemask.png')
+        if fi==0: Image.fromarray((m*255).astype(np.uint8)).save('robemask.png')
         for ri,(k,name) in enumerate([(0.5,'soft'),(0.85,'strong')]):
             for ci,c in enumerate(cols):
                 o=a if c=='orig' else tint(a,m,c,k)
                 t=Image.fromarray(np.clip(o,0,255).astype(np.uint8),'RGBA').resize((cw,ch),Image.LANCZOS)
                 sheet.paste(t,(ci*cw,(fi*2+ri)*ch),t)
             dr.text((4,(fi*2+ri)*ch+4),f'{f} {name}',fill=(60,40,60))
-    sheet.save('./robe_sheet.png'); print('ok')
+    sheet.save('robe_sheet.png'); print('ok')
