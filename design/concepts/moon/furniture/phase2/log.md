@@ -20,3 +20,4 @@
 - 2026-12-22T03:55 mailbox: split: by content columns [0,550,999,1536]
 - 2026-12-22T03:56 telescope: sheet ok ¥3.10 (cost field 0.020025, quality medium); phase-2 ledger ¥160.57
 - 2026-12-22T03:56 telescope: split: by content columns [0,525,1009,1536]
+- 2026-12-22T03:58 table: tripo ok 649884 bytes, cost $0.3 = ¥46.5 taskUUID=58e547a9-feb4-4088-b6e3-b5791afa3ef2; phase-2 ledger ¥207.07
