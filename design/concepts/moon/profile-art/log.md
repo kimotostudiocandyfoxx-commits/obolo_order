@@ -14,3 +14,13 @@
 - 2026-12-22T13:19 mirror4: ok gen ¥8.43 cut ¥0.09 (total ¥34.1) 98 KB
 - 2026-12-22T13:20 mirror5: ok gen ¥8.43 cut ¥0.09 (total ¥42.6) 95 KB
 - 2026-12-22T13:20 run done (mirror): ¥42.61
+- 2026-12-22T13:26 superdeform-cat: ok ¥0.171 (total ¥0.17)
+- 2026-12-22T13:26 superdeform-sheep: ok ¥0.171 (total ¥0.34)
+- 2026-12-22T13:26 superdeform-tiger: ok ¥0.171 (total ¥0.51)
+- 2026-12-22T13:26 sticker-cat: ok ¥0.171 (total ¥0.68)
+- 2026-12-22T13:26 sticker-sheep: ok ¥0.171 (total ¥0.85)
+- 2026-12-22T13:26 sticker-tiger: ok ¥0.171 (total ¥1.02)
+- 2026-12-22T13:26 pastelbaby-cat: ok ¥0.171 (total ¥1.19)
+- 2026-12-22T13:27 pastelbaby-sheep: ok ¥0.171 (total ¥1.36)
+- 2026-12-22T13:27 pastelbaby-tiger: ok ¥0.171 (total ¥1.53)
+- 2026-12-22T13:27 run done (dir2): ¥1.53

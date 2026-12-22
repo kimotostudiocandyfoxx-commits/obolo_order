@@ -1,0 +1,51 @@
+{
+ "yen": 1.535,
+ "dry": false,
+ "costs": [
+  {
+   "id": "superdeform-cat",
+   "yen": 0.171,
+   "kb": 22
+  },
+  {
+   "id": "superdeform-sheep",
+   "yen": 0.171,
+   "kb": 21
+  },
+  {
+   "id": "superdeform-tiger",
+   "yen": 0.171,
+   "kb": 22
+  },
+  {
+   "id": "sticker-cat",
+   "yen": 0.171,
+   "kb": 18
+  },
+  {
+   "id": "sticker-sheep",
+   "yen": 0.171,
+   "kb": 20
+  },
+  {
+   "id": "sticker-tiger",
+   "yen": 0.171,
+   "kb": 19
+  },
+  {
+   "id": "pastelbaby-cat",
+   "yen": 0.171,
+   "kb": 24
+  },
+  {
+   "id": "pastelbaby-sheep",
+   "yen": 0.171,
+   "kb": 22
+  },
+  {
+   "id": "pastelbaby-tiger",
+   "yen": 0.171,
+   "kb": 24
+  }
+ ]
+}
