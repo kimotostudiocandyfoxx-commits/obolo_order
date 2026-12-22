@@ -64,9 +64,13 @@ describe('placing', () => {
     expect(results.some((r) => !r.ok && r.reason === 'budget')).toBe(true);
     expect(budgetOf(d.items, big).tris).toBeLessThanOrEqual(PLACE_BUDGET.tris);
   });
-  it('all the default items together (placeholders + generated) are inside the budget', () => {
-    const b = budgetOf(cat.map((c) => ({ item: c.id })), cat);
-    expect(b.ok).toBe(true); expect(b.draws).toBe(cat.length); expect(b.textureBytes).toBeCloseTo(cat.filter((c) => c.texture).length * ((512 * 512 * 4 * 4) / 3), 0);
+  it('the worst realistic set (all 7 generated items + a placeholder on the 8 spots) is inside the budget', () => {
+    const set = [...cat.filter((c) => c.source === 'generated'), cat.find((c) => c.source === 'builtin')!];
+    expect(set.length).toBe(8);
+    const b = budgetOf(set.map((c) => ({ item: c.id })), cat);
+    expect(b.ok).toBe(true); expect(b.draws).toBe(8); expect(b.tris).toBeLessThanOrEqual(PLACE_BUDGET.tris);
+    expect(b.textureBytes).toBeCloseTo(set.filter((c) => c.texture).reduce((s, c) => s + (c.texture!.size * c.texture!.size * 4 * 4) / 3, 0), 0);
+    expect(b.textureBytes).toBeLessThan(PLACE_BUDGET.textureBytes);
   });
 });
 

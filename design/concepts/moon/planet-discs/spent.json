@@ -1,5 +1,5 @@
 {
- "yen": 58.35,
+ "yen": 155.76,
  "costs": [
   {
    "pic": "SATURN",
@@ -54,6 +54,96 @@
    "size": "1024x1024",
    "hasAlpha": false,
    "bytes": 867538
+  },
+  {
+   "pic": "MERCURY_NOW",
+   "bg": "transparent",
+   "yen": 9.73,
+   "usd": 0.062742,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 822356
+  },
+  {
+   "pic": "VENUS_P2",
+   "bg": "transparent",
+   "yen": 9.71,
+   "usd": 0.062662,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 688016
+  },
+  {
+   "pic": "MARS_P1",
+   "bg": "transparent",
+   "yen": 9.71,
+   "usd": 0.062672,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 711064
+  },
+  {
+   "pic": "SATURN_NOW",
+   "bg": "transparent",
+   "yen": 9.72,
+   "usd": 0.062732,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 433454
+  },
+  {
+   "pic": "NEPTUNE_P2",
+   "bg": "transparent",
+   "yen": 9.71,
+   "usd": 0.062652,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 746710
+  },
+  {
+   "pic": "URANUS_P1",
+   "bg": "transparent",
+   "yen": 9.76,
+   "usd": 0.062972,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 493230
+  },
+  {
+   "pic": "URANUS_PINK",
+   "bg": "transparent",
+   "yen": 9.78,
+   "usd": 0.063112,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 497172
+  },
+  {
+   "pic": "MOON_MA",
+   "bg": "transparent",
+   "yen": 9.76,
+   "usd": 0.062952,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 612182
+  },
+  {
+   "pic": "MOON_MB",
+   "bg": "transparent",
+   "yen": 9.75,
+   "usd": 0.062927,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 624628
+  },
+  {
+   "pic": "PLUTO_P3",
+   "bg": "transparent",
+   "yen": 9.77,
+   "usd": 0.063047,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 599364
   }
  ]
 }

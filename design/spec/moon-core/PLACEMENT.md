@@ -58,7 +58,7 @@ Decided: the first release draws only the viewer's own items (decision 2 below).
 | footprint radius | at most 0.5 A (ring 0.55) |
 | triangles added to the frame | 20,000 (the plaza is about 33,500 of an internal 65,000) |
 | draw calls added | 10 (the plaza is 21 of 50) |
-| texture memory added | 4 MB |
+| texture memory added | 8 MB (raised from 4 MB on 2026-12-22: one 512 texture counts 1.33 MB, one 256 texture 0.33 MB; five 512 kinds + two 256 kinds fit) |
 | drawn at once | own (<= 8) + friends' (<= 3) = 12 instances |
 
 ## 2. Item metadata
@@ -142,7 +142,7 @@ Content review and safety (the app has children as users):
 
 - **Instancing**: one `InstancedMesh` per item kind (capacity 12), so N copies of a kind = one draw. All kinds share ONE toon material; textures (later, one per item at most) are 512 max.
 - **Draw calls**: one per kind in use (at most the catalog size, budget 10), plus one for the rings in edit mode.
-- **Hard caps**: 12 instances drawn (own first, then the 3 nearest friends'), nothing beyond 14 A from the hero, 20,000 triangles, 4 MB of textures added. `canPlace` refuses an item that would break the triangle / draw / texture budget (`reason: 'budget'`).
+- **Hard caps**: 12 instances drawn (own first, then the 3 nearest friends'), nothing beyond 14 A from the hero, 20,000 triangles, 8 MB of textures added. `canPlace` refuses an item that would break the triangle / draw / texture budget (`reason: 'budget'`).
 - **Culling**: by distance (above) and by the world's normal frustum culling is switched off for these meshes (their bounds are the whole plaza); the instance count is what is limited.
 - **Shadows**: reuse the world's shared blob shadow batch (one draw already paid); its capacity grows from 24 to 40 only when the flag is on.
 - **Colliders**: a round `solids` entry (footprint x scale + the walker's radius) per drawn item with a footprint; they follow the drawn set, so they appear and vanish with the items. The chat camera's obstacle circles are computed once at the start and do not include items (items are small and out of the duo chat's usual line; decision D4).
@@ -243,3 +243,9 @@ Add the local cleanup (the existing process scripts: simplify to 3000, bake one 
 4. **The duo-chat camera ignores items**: accepted.
 5. **Default-on date for `?place=1`: NOT decided.** It stays off by default until after a real-device check.
 6. **Generating the first 8 catalog items (about 450 to 700 yen): NOT approved yet**; decided after the real-device check. Nothing is generated.
+
+## 10. Decisions of 2026-12-22 (owner: all as recommended)
+1. One mesh / one material per item stays: idle motion is a whole-item sway, bob or spin. Heavy items target about 2,500 triangles (the 20,000 added-triangle budget stays: eight 2,500-triangle items fill it exactly).
+2. Texture budget raised to 8 MB (`PLACE_BUDGET.textureBytes`). Simple items may use a 256 texture (power of two, <= 512 is the rule).
+3. The moon lamp does not spin; it has the same very slow, small whole-item sway as the other swaying items (about 2-3 degrees, period 7-9 s).
+4. The default placed scale of every catalog item is about 1.3 (the model is authored at its own size, the catalog `scale` enlarges it); `footprintR x scale <= 0.55` is still tested, the collider is `footprintR x scale`.
