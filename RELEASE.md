@@ -146,3 +146,4 @@
 - R142 2026-12-21T15:49Z 79205cef9 — Moon: friend and summon-pad approach into the duo two-shot, chat voice unlock fix, keyboard-mode controls, history scroll, per-folder planet narrowing; core server stays off
 - R143 2026-12-22T03:04Z cf186cef5 — Moon: door rocket and enter/launch, history scroll and unsend, keyboard composer, wide-screen duo, faster plaza load, cleanup; core server stays off
 - R144 2026-12-22T05:58Z b1a5d1ec2 — Moon: new planet discs and colours, furniture placement system (off by default), door rocket polish, sofa walk, faster load; core server stays off
+- R145 2026-12-22T07:18Z 2fdea7b6f — Moon: placement spots evenly around the sofa with 45-degree turns, rocket moved and turned, member colour groundwork (off by default); core server stays off
