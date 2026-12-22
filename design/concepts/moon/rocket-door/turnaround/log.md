@@ -1,0 +1,3 @@
+- 2026-12-22T01:15 sheet: ok ¥8.72 (total ¥8.7)
+- 2026-12-22T01:15 split: fallback thirds (found 1 runs) [0,512,1024,1536]
+- 2026-12-22T01:15 run done: ¥8.7

@@ -1,0 +1,11 @@
+{
+ "turnaround_sheet_yen": 8.72,
+ "tripo_multiview_yen": 46.5,
+ "total_yen": 55.22,
+ "caps": {
+  "image": 25,
+  "tripo": 55,
+  "total": 80
+ },
+ "note": "1 sheet image (no retry) + 1 Tripo multiview (faceLimit 7000); door cut out by scripts/moonassets/rocket-door-process.mjs"
+}
