@@ -14,3 +14,5 @@
 - 2026-12-22T03:52 [DRY] table: plan: 1620 chars
 - 2026-12-22T03:53 table: sheet ok ¥2.92 (cost field 0.018811, quality medium); phase-2 ledger ¥151.41
 - 2026-12-22T03:53 table: split: by content columns [0,521,1014,1536]
+- 2026-12-22T03:54 flower: sheet ok ¥3.04 (cost field 0.019588, quality medium); phase-2 ledger ¥154.45
+- 2026-12-22T03:54 flower: split: by content columns [0,543,988,1536]
