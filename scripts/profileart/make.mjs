@@ -122,5 +122,67 @@ if (TASK === 'dir') {
   }
   if (items.length) await sheet(items, 3, 400, `${OUT}/sheet-directions.webp`, '#f1e8d6');
 }
+
+if (TASK === 'mirror2') {
+  const EST = 8.6;
+  const BASE = 'A single cute floating ROUND MAGIC MIRROR drawn as a flat game-asset illustration, front view, centred, with a small margin. The frame is a thick ring made of many soft, billowing, puffy cotton-cloud shapes (fluffy cumulus puffs of different sizes, overlapping, like whipped cream or cotton wool), very fluffy and fuzzy-soft, bubbly outer silhouette but the overall shape stays a neat ROUND circle. The clouds are tinted in a gentle pastel colour with soft shading in a slightly deeper shade of the same tint and a faint iridescent pearly sheen (pale pink, blue, mint highlights) on the puffs. The glass area is a large clean round EMPTY flat surface in one uniform pale pearl colour (a very light tint of the same hue) with only one small diagonal white highlight stroke: it shows NO reflection, NO face, NO scene, because a live camera picture will be placed there later. The glass takes about 60 percent of the diameter. One tiny four-point flat white sparkle star near the rim. No stand, no handle, no hands, nothing it rests on: it floats. Cosy gentle storybook feel like a cute item from a space-themed life sim, not childish. Isolated on a plain flat pure white background with no shadow. ';
+  const SHOTS = [
+    ['cloud1', 'Tint: soft lavender clouds, big puffs of two sizes, a few tiny stars between the puffs. '],
+    ['cloud2', 'Tint: baby blue clouds, a smooth wavy cumulus rim with many medium puffs and tiny white star dots. '],
+    ['cloud3', 'Tint: pale pink clouds, very big round fat puffs, only about ten puffs around the ring. '],
+    ['cloud4', 'Tint: soft mint green clouds, small and many dense puffs like popcorn or cotton balls, a tiny crescent moon charm tucked in the top puffs. '],
+    ['cloud5', 'Tint: warm pale peach clouds, mixed puffs with two small cloud wisps swirling at the sides, tiny gold star dots. '],
+  ];
+  const tries = [];
+  for (const [id, scene] of SHOTS) {
+    if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${EST}), stopping`); break; }
+    if (DRY) { log(`${id}: DRY estimate ¥${EST}`); spent += EST; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: STYLE + BASE + scene + HARD, width: 1024, height: 1024, numberResults: 1, settings: { quality: 'high' } });
+      spent += g.yen;
+      const jpg = await sharp(g.buf).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
+      let c;
+      try { c = await run({ taskType: 'removeBackground', model: 'runware:109@1', inputImage: uri(jpg) }); spent += c.yen; }
+      catch (e) { log(`${id}: cut error ${String(e).replace(KEY, '***').slice(0, 300)}`); c = null; }
+      const out = await sharp(c ? c.buf : g.buf).resize(1024, 1024, { fit: 'inside' }).webp({ quality: 88, alphaQuality: 95 }).toBuffer();
+      writeFileSync(`${OUT}/${id}.webp`, out);
+      tries.push({ file: `${OUT}/${id}.webp`, label: id });
+      costs.push({ id, gen_yen: +g.yen.toFixed(3), cut_yen: +(c?.yen ?? 0).toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`${id}: ok gen ¥${g.yen.toFixed(2)} cut ¥${(c?.yen ?? 0).toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 400)}`); }
+  }
+  if (tries.length) await sheet(tries, 3, 400, `${OUT}/sheet-mirror2.webp`, '#b9b2cf');
+}
+
+if (TASK === 'dir2') {
+  const EST = 0.4;
+  const ANIMALS = [
+    ['cat', 'a cat with a big round head, two pointed triangular ears with pink inside, tiny whiskers, soft grey tabby stripes on a cream face'],
+    ['sheep', 'a sheep with a big round fluffy cream wool head, two big curly horns, a small round dark-brown face and floppy ears'],
+    ['tiger', 'a tiger with a big round orange head, bold dark-brown stripes, small round ears with cream inside, a cream muzzle'],
+  ];
+  const DIRS = [
+    ['superdeform', 'Super-deformed chibi mascot illustration: a huge round head bust (head about three times wider than the tiny body, or just the head with tiny paws), very simple shapes, BIG round shiny glossy eyes with white highlights, a tiny nose and tiny smile, THICK soft warm-brown outline, flat colour with soft cel shading, cute and clean, like a polished game mascot icon. Not a toy, not a photo, a 2D illustration. '],
+    ['sticker', 'Cute flat sticker illustration: a simple round chibi animal head bust with big glossy eyes, thick smooth outline, flat colours with minimal shading, and a thick white sticker border outline around the whole figure with a faint drop shadow, die-cut sticker look, like a messenger-app sticker. Not a toy, not a photo, a 2D illustration. '],
+    ['pastelbaby', 'Soft pastel illustrated storybook baby look: a very round, very deformed baby-proportion animal bust, big round head, tiny shiny dot eyes set low with rosy blushing cheeks, soft pastel colours, gentle airbrushed shading, thin soft brown line, dreamy gentle watercolour illustration, 2D, not a toy, not a photo. '],
+  ];
+  const BASE = 'Front-facing, centred, symmetrical, big readable animal ears, plain flat pale cream background, no text, no frame, no floor, no shelf, no people. ';
+  const items = [];
+  for (const [d, dtxt] of DIRS) for (const [a, atxt] of ANIMALS) {
+    const id = `${d}-${a}`;
+    if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}), stopping`); continue; }
+    if (DRY) { log(`${id}: DRY estimate ¥${EST}`); spent += EST; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'runware:400@4', positivePrompt: `${dtxt}${BASE}The animal is ${atxt}. Soft cream, indigo and warm pastel palette.`, width: 768, height: 768, numberResults: 1 });
+      spent += g.yen;
+      const out = await sharp(g.buf).resize(768, 768, { fit: 'inside' }).webp({ quality: 82 }).toBuffer();
+      writeFileSync(`${OUT}/dir2-${id}.webp`, out);
+      items.push({ file: `${OUT}/dir2-${id}.webp`, label: id });
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`${id}: ok ¥${g.yen.toFixed(3)} (total ¥${spent.toFixed(2)})`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 400)}`); }
+  }
+  if (items.length) await sheet(items, 3, 400, `${OUT}/sheet-directions2.webp`, '#f1e8d6');
+}
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
