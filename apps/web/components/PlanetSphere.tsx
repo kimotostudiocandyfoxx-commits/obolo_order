@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 
 /**
  * Pluto has no registry entry (`PlanetId`), so its sphere's colours live here: the lavender of its icon in the new
- * home and planet switcher (`/planets/icon-pluto.webp`), with that icon's pale heart (`.planet-pluto` in globals.css).
+ * home and planet switcher (`/planets/icon-pluto.webp`), with that icon's pale open book (`.planet-pluto` in globals.css; owner 2026-12-22: a book, no longer a heart).
  */
 const PLUTO_COLORS: [string, string] = ['#e2d9ff', '#6e5bc8'];
 

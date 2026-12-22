@@ -7,16 +7,16 @@
 export const MEMBER_COLOR_IDS = ['sakura', 'coral', 'tamago', 'wakaba', 'mint', 'sky', 'fuji', 'ruri'] as const;
 export type MemberColorId = (typeof MEMBER_COLOR_IDS)[number];
 export type MemberColor = { id: MemberColorId; nameJa: string; hex: string };
-/** the palette (soft, gentle: さくら is a pinkish red, never a strong red; るり replaced すな, owner 12/19) */
+/** the palette: each colour is the representative body colour of that planet's clean redrawn disc (public/ui/planets/wc, owner picks 2026-12-22; design/spec/planet-discs.md). Soft, gentle: さくら is a pink, never a strong red; るり replaced すな (owner 12/19). Venus's こーらる is a light apricot orange and わかば is Jupiter's olive-sage stripe: the names are kept (saved member colours use the ids); the Moon is not colour-coded */
 export const MEMBER_COLORS: Record<MemberColorId, MemberColor> = {
-  sakura: { id: 'sakura', nameJa: 'さくら', hex: '#E58A97' },
-  coral: { id: 'coral', nameJa: 'コーラル', hex: '#F2A58E' },
-  tamago: { id: 'tamago', nameJa: 'たまご', hex: '#F2CF7A' },
-  wakaba: { id: 'wakaba', nameJa: 'わかば', hex: '#A9D18E' },
-  mint: { id: 'mint', nameJa: 'ミント', hex: '#8FD3C0' },
-  sky: { id: 'sky', nameJa: 'そら', hex: '#8FB8E8' },
-  fuji: { id: 'fuji', nameJa: 'ふじ', hex: '#B7A0E0' },
-  ruri: { id: 'ruri', nameJa: 'るり', hex: '#7A8BD4' },
+  sakura: { id: 'sakura', nameJa: 'さくら', hex: '#F5889E' },
+  coral: { id: 'coral', nameJa: 'コーラル', hex: '#F5AC6A' },
+  tamago: { id: 'tamago', nameJa: 'たまご', hex: '#FBD76A' },
+  wakaba: { id: 'wakaba', nameJa: 'わかば', hex: '#BBCD82' },
+  mint: { id: 'mint', nameJa: 'ミント', hex: '#5CC9C6' },
+  sky: { id: 'sky', nameJa: 'そら', hex: '#A9D9F2' },
+  fuji: { id: 'fuji', nameJa: 'ふじ', hex: '#D1B5F7' },
+  ruri: { id: 'ruri', nameJa: 'るり', hex: '#6591F2' },
 };
 export const isMemberColorId = (s: unknown): s is MemberColorId => typeof s === 'string' && (MEMBER_COLOR_IDS as readonly string[]).includes(s);
 const hash = (str: string) => {

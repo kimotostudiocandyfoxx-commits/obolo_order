@@ -7,9 +7,10 @@ import { MEMBER_COLORS } from '@/lib/planet/memberColor';
  * The planet icons (owner 2026-12-19: each planet in its member colour, 8 colours = 8 planets): the warp carousel, the HUD planet token
  * and the planet painted in the sky all use this one painter. Stylised, soft, painterly, a little deformed and cute; the recognisable
  * feature of each planet; a soft brown ink outline like the UI; no glow, no text (R-LOOK-01/02/03).
- *   Jupiter わかば: bands + spot · Saturn たまご: ring · Mercury ミント: small cratered ball, sea tint · Venus コーラル: cloudy swirls
- *   Mars さくら: rose with a polar cap · Uranus そら: pale, tilted ring · Neptune るり: swirls + storm spot · Pluto ふじ: heart patch
- *   the Moon: silver with craters.
+ *   Jupiter わかば: sage + cocoa stripes + a cream band (G-J2) · Saturn たまご: ring · Mercury ミント: sea teal with a sand swirl · Venus コーラル: apricot cloudy swirls
+ *   Mars さくら: pink · Uranus そら: ice-blue pastel bands, heart icon, cream ring · Neptune るり: azure-indigo swirls · Pluto ふじ: lilac, open-book icon
+ *   the Moon: pale blue-grey with soft cream quilt-cell craters (M-A, placeholder).
+ * The painted sprites (public/ui/planets/wc) are the clean redraws of 2026-12-22 (design/spec/planet-discs.md): no orbit line, no tiny moon; the procedural painter below is only the ?planeticon=proc fallback.
  * The colour is the planet's `planetColor` (lib/planet/planets.ts, a member colour id; るり = the soft indigo that replaced すな). Drawn once per (planet, size, dim) into a small canvas / data URL (a few KB each, nine of them).
  * Dimmed (not open yet): the same disc washed into the paper colour, a quiet silhouette.
  */
@@ -456,7 +457,7 @@ function paintMercury(g: CanvasRenderingContext2D, cx: number, cy: number, R: nu
  * planet at a glance. Simple silhouettes readable at 56-64 px, painted flat in a lighter / darker tone of the planet's own colour, slightly
  * foreshortened on the sphere (an imprint, not a sticker); no outline, no glow, no text, no emoji glyphs. `?planetmotif=on|off` (default on).
  *   Jupiter 絵 = a painter's palette · Saturn 声 = a small microphone · Mercury 曲 = a music note · Venus ラジオ = an antenna with waves
- *   Pluto 本 = an open book · Mars 映像 = a play triangle · Uranus 3D = a cube · Neptune ゲーム = a game controller · the Moon = a crescent
+ *   Pluto 本 = an open book · Mars 映像 = a play triangle · Uranus = a heart (owner 2026-12-22: decoration for now; the 3D data meaning stays in planets.ts) · Neptune ゲーム = a game controller · the Moon = a crescent
  */
 export const motifOn = (): boolean => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('planetmotif') !== 'off';
 function paintMotif(g: CanvasRenderingContext2D, id: WarpDest, c: string, cx: number, cy: number, R: number) {
@@ -507,11 +508,9 @@ function paintMotif(g: CanvasRenderingContext2D, id: WarpDest, c: string, cx: nu
     case 'mars': // a soft play triangle
       fill(hi, () => { g.moveTo(-20, -30); g.quadraticCurveTo(-26, -36, -20, -36); g.lineTo(30, -4); g.quadraticCurveTo(36, 0, 30, 4); g.lineTo(-20, 36); g.quadraticCurveTo(-26, 36, -26, 30); g.lineTo(-26, -30); g.closePath(); });
       break;
-    case 'uranus': { // a small cube, three faces in three tones
-      const s0 = 30;
-      fill(tone(c, 0.55), () => { g.moveTo(0, -s0); g.lineTo(s0, -s0 / 2); g.lineTo(0, 0); g.lineTo(-s0, -s0 / 2); g.closePath(); });
-      fill(tone(c, -0.12), () => { g.moveTo(-s0, -s0 / 2); g.lineTo(0, 0); g.lineTo(0, s0); g.lineTo(-s0, s0 / 2); g.closePath(); });
-      fill(tone(c, -0.3), () => { g.moveTo(s0, -s0 / 2); g.lineTo(0, 0); g.lineTo(0, s0); g.lineTo(s0, s0 / 2); g.closePath(); });
+    case 'uranus': { // a small heart (owner 2026-12-22, was a cube): two round lobes and a point
+      const h0 = 26;
+      fill(tone(c, 0.55), () => { g.moveTo(0, h0 * 0.95); g.bezierCurveTo(-h0 * 1.55, -h0 * 0.1, -h0 * 0.75, -h0 * 1.25, 0, -h0 * 0.45); g.bezierCurveTo(h0 * 0.75, -h0 * 1.25, h0 * 1.55, -h0 * 0.1, 0, h0 * 0.95); g.closePath(); });
       break;
     }
     case 'neptune': // a game controller: rounded body with grips, a cross pad and two buttons

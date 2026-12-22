@@ -55,7 +55,7 @@ export const newPainter = (kind: SkyKind, w: number, h: number): Painter => ({ k
 
 const P = SKY_PAL, rgb = (h: string): C3 => hexRgb(h);
 const C = { mWhite: rgb(P.moon.white), mPale: rgb(P.moon.pale), mGrey: rgb(P.moon.grey), mBlue: rgb(P.moon.blue), mShade: rgb(P.moon.shade), mCrater: rgb(P.moon.crater),
-  jLight: rgb(P.jupiter.light), jPale: rgb(P.jupiter.pale), jMid: rgb(P.jupiter.mid), jDeep: rgb(P.jupiter.deep), jDark: rgb(P.jupiter.dark),
+  jLight: rgb(P.jupiter.light), jPale: rgb(P.jupiter.pale), jMid: rgb(P.jupiter.mid), jDeep: rgb(P.jupiter.deep), jDark: rgb(P.jupiter.dark), jCocoa: rgb(P.jupiter.cocoa), jCream: rgb(P.jupiter.cream),
   sMint: rgb(P.mercury.mint), sTeal: rgb(P.mercury.teal), sDeep: rgb(P.mercury.deep), sCream: rgb(P.mercury.cream), sSand: rgb(P.mercury.sand), sSandD: rgb(P.mercury.sandDeep) };
 
 function pixel(kind: SkyKind, lon: number, lat: number): [number, number, number, number] {
@@ -73,11 +73,13 @@ function pixel(kind: SkyKind, lon: number, lat: number): [number, number, number
     // the watercolour Jupiter disc: fresh green with lighter horizontal bands (soft wobble), a few thin darker lines
     const n = fbm(px * 2.3, py * 8, pz * 2.3, 5), n2 = fbm(px * 5 + 9, py * 20, pz * 5, 3), wob = (n - 0.5) * 2.4;
     const band = Math.sin(py * 9 + wob) * 0.5 + 0.5, fine = Math.sin(py * 23 + wob * 2.2 + (n2 - 0.5) * 2) * 0.5 + 0.5;
+    // G-J2 (owner pick 2026-12-22): sage green stripes, evenly spaced cocoa stripes and one wide cream band across the middle
     let c = mc(C.jMid, C.jPale, sstep(0.25, 0.8, band));
-    c = mc(c, C.jLight, sstep(0.7, 1.0, band) * 0.8);
-    c = mc(c, C.jDeep, sstep(0.82, 1.0, fine) * 0.35 * (1 - band * 0.6));
-    c = mc(c, C.jDark, sstep(0.9, 1.0, fine) * sstep(0.6, 0.9, n2) * 0.25);
-    c = mc(c, C.jLight, sstep(0.72, 0.95, n2) * 0.22);
+    c = mc(c, C.jDeep, sstep(0.82, 1.0, fine) * 0.3 * (1 - band * 0.6));
+    const stripe = Math.sin(py * 7.4 + wob * 0.9 + 0.8) * 0.5 + 0.5;
+    c = mc(c, C.jCocoa, sstep(0.66, 0.92, stripe) * (0.55 + 0.35 * sstep(0.3, 0.8, n2)));
+    c = mc(c, C.jCream, Math.exp(-Math.pow((py + (n - 0.5) * 0.12) / 0.2, 2)) * 0.9);
+    c = mc(c, C.jLight, sstep(0.72, 0.95, n2) * 0.12);
     return [c[0], c[1], c[2], 0];
   }
   // mercury: the watercolour disc: teal / mint on top, cream and sand swirls below
