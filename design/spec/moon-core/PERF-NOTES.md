@@ -57,8 +57,8 @@ GLB models (triangles from the files; every texture is one 512-1024 px image):
 | bati-moon | 332 | 1450 | 3 textures: jpeg 130 KB + 2 png 62 KB |
 | bluena | 91 | 1500 | |
 | friend_body_stand (hero + friends) | 98 | 1150 | |
-| heads (full) x7 | 33-157 each, 0.76 MB | 1200-1700 | meshopt + webp, all 7 fetched at start |
-| heads_lod x6 | 30-64 each, 0.26 MB | 1200 | fetched at ~2.7 s (fast) |
+| heads (full) x7 | 97-157 each, 0.76 MB | 4000 | meshopt + webp, all 7 were fetched at start |
+| heads_lod x7 | 29-64 each, 0.29 MB | 1200-1700 | were fetched at ~2.7 s (fast); now they come first (see round 2) |
 
 Scene at rest: 23 draws, 43.8k triangles (rocket 3.2k), 33 geometries, 30 GPU textures, **53 shader programs** (35 compiled before the first frame, the rest as models arrive). Texture memory (sum of dimensions x 4 B x 1.33 mip) ~115 MB, of which ~43 MB are **three canvases that are only used seated / at the pad** (2048x1536 summon pad, 1536x2688 and 1920x1536 dome browser) and ~43 MB are eight 1024x1024 head textures.
 
@@ -100,3 +100,34 @@ Not touched: `app/layout.tsx`, `next.config.ts`, `package.json`, the lockfile, `
 
 - `tsc --noEmit` (apps/web): clean on the final branch.
 - `vitest run` for `lib/moon3d lib/moonchat components/moon3d lib/moon`: 62 files, 598 tests pass. The full web suite in my sparse checkout: 397 of 428 files pass; the 31 failing files fail because the sparse checkout lacks `public/` pictures, `app/` pages and some `scripts/` (onboarding, race scenery, rig, cast ...): none touches the plaza, nothing I changed.
+
+---
+
+# Round 2 (2026-12-22, after the owner approved the 9 recommendations)
+
+Same method (production build, 4x CPU, fast / slow 4G, cold cache, median of 3; noise about +-1 s on this shared machine). Before = origin at `939100a7f`, after = the branch with the commits below.
+
+| (seconds) | first draw | hero ready | all ready | bytes / requests |
+|---|---|---|---|---|
+| fast 4G, before | 5.8 | 8.3 | 9.2 | 4.9 MB / 86 |
+| fast 4G, after | 5.4 | 7.9 | 8.4 | 4.6 MB / 89 |
+| slow 4G, before | 16.7 | 18.8 | 26.8 | 4.9 MB / 86 |
+| slow 4G, after | **13.7** | **16.1** | **21.9** | 4.6 MB / 86 |
+
+Fast 4G: better by 0.4-0.8 s but inside the noise (a second batch of 4 gave 5.3 -> 5.1 first draw, 8.1 -> 7.9 hero, 9.1 -> 8.4 all). Slow 4G: -3 s first draw, -2.7 s hero, -4.9 s all: that one is well outside the noise (all 3 runs of each).
+
+| # | item | what changed | effect / evidence |
+|---|---|---|---|
+| 1 | Google Fonts CSS | `layout.tsx`: the injected link is added at `load` (or at once if the page is already loaded), `fetchPriority='low'`, `display=swap` kept | removes 0.68 MB from the first-frame line: ~-2.7 s slow 4G (the experiment of round 1, now shipped). Text on every page shows in the fallback face until the stylesheet is in, as before, but a little longer on a slow line. Not checked on `/`, `/onboarding` (not in my sparse checkout): please look for a font swap that is visibly later |
+| 2 | layout hosts | `TesterBar`, `NewPlanetClock`, `HalfClock`, `FpsMeter`, `InAppGuide` are `next/dynamic` (ssr:false) behind `components/LazyHosts.tsx`, mounted after `load` + idle (4 s later on `/lab/*`); `OboloCardHost` moved to its own tiny file that keeps the event listener mounted from the first paint and loads `OboloCardPanel` (card art, QR scan) on first use. Kept static on purpose: `ConsentGate`, notices, `SessionLostHost`, `JobToasts` (they answer events or poll), `MicCheck` (11 KB over light libs, event listener) | the layout's first-load JS is smaller (the clocks pull onboarding / planet-template modules); on the plaza the saving shows up as the slow-4G numbers above together with item 1. The total bytes are the same: the chunks are fetched later, not never |
+| 3 | cache headers | `next.config.ts`: `/lab/moon`, `/lab/moonchat`, `/lab/planet-mini/heads`, `/lab/chibi2d`, `/planets/cast`, `/art` get `public, max-age=3600, stale-while-revalidate=604800` | return visits within an hour ask for nothing; later they are shown at once and refreshed in the background. No `immutable`: `asset-versions.mjs` only versions `public/onboarding`, the other assets are replaced under the same names |
+| 5 | lazy full heads | `friendRender.ts` + `moonWalk.ts`: the 7 light heads (1200 tris) load first; a member's full head (4000 tris) is fetched when a friend of theirs is first drawn as a real head. Switch: `LAZY_FULL_HEADS` in `friendRender.ts` | saves up to 4 x ~100 KB and 4 x 1024^2 textures; heads show earlier (they used to wait for all 7 full ones). Stills at 390x844 (idle and near a friend) are identical once the upgrade is in (`headStats` real 2 = same as before). **Not checked:** the first second on a slow line shows a light head on a near friend until its full head arrives (a pop). If you see it, set the constant to `false` |
+| 6 | big canvases | `SummonPad.tsx`: the 2048x1536 hologram atlas is 1x1 until the first picture is painted (-12 MB canvas memory). **Not done:** the dome browser's 1536x2688 and 1920x1536 canvases (~31 MB): their 2D contexts are used at ~20 places that set transforms at creation; changing that safely needs the seated view re-tested, and it is next to the placement work | |
+| 7 | shaders | `moonWorld.ts`: recompiles after the first one use `compileAsync` when `KHR_parallel_shader_compile` exists (the first stays synchronous: the first frame needs it). **Not done:** merging the `bend()` keys (53 programs): cannot be measured with software GL and a wrong merge changes a look | not measurable here |
+| 8 | texture recompress | `bati-moon.glb` body texture JPEG q78: 332 -> 279 KB, PSNR 42 dB, geometry untouched. `rocket.glb` / `rocket_door.glb` left alone (the rocket agent is replacing them) | -53 KB |
+| 9 | icon | `icon-192.png` 256-colour PNG: 79 -> 36 KB, PSNR 38 dB, side-by-side looks identical | -43 KB on every first visit |
+| 4 | build before the models | **not done yet**: see below | |
+
+Item 4 needs a late-add for the rocket in `moonWorld.ts` (the rocket's solid, avoidance, detour, door, enter and stencil-window code are all built at world creation and the rocket agent is changing exactly those lines), and a late sofa is not possible without moving `sofa.obstacles`, `seats` and `tableTop` (read synchronously while the world is built). The rocket is the only decorative one (228 KB, ~1.1 s on slow 4G); it should be done after the rocket work is merged.
+
+Production-critical diffs of this round: `app/layout.tsx` (the font script, the five host imports), `next.config.ts` (one `headers()` entry), new `components/LazyHosts.tsx`, new `components/dachi/OboloCardHost.tsx` (+ the host removed from `OboloCardPanel.tsx`).
