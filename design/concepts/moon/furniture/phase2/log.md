@@ -7,3 +7,5 @@
 - 2026-12-22T03:11 lamp: sheet ok ¥3.00 (cost field 0.019344, quality medium); phase-2 ledger ¥8.99
 - 2026-12-22T03:11 lamp: split: by content columns [0,587,947,1536]
 - 2026-12-22T03:13 [DRY] cushion: dry run: built the multiview request (3 images) {"pbr":false,"textureAlignment":"original_image","faceLimit":6000}; ledger ¥8.99; one call is about ¥46.5
+- 2026-12-22T03:15 cushion: tripo ok 611120 bytes, cost $0.3 = ¥46.5 taskUUID=6656068f-b7a9-491c-b055-55470a4bb666; phase-2 ledger ¥55.49
+- 2026-12-22T03:17 star: tripo ok 639316 bytes, cost $0.3 = ¥46.5 taskUUID=4d744117-a0eb-4449-a36f-77251b00cc9e; phase-2 ledger ¥101.99
