@@ -10,3 +10,5 @@
 - 2026-12-22T03:15 cushion: tripo ok 611120 bytes, cost $0.3 = ¥46.5 taskUUID=6656068f-b7a9-491c-b055-55470a4bb666; phase-2 ledger ¥55.49
 - 2026-12-22T03:17 star: tripo ok 639316 bytes, cost $0.3 = ¥46.5 taskUUID=4d744117-a0eb-4449-a36f-77251b00cc9e; phase-2 ledger ¥101.99
 - 2026-12-22T03:19 lamp: tripo ok 659956 bytes, cost $0.3 = ¥46.5 taskUUID=f95627b5-2bc7-4c06-9469-1bb19bab2477; phase-2 ledger ¥148.49
+- 2026-12-22T03:52 [DRY] table: DRY RUN: openai:gpt-image@2.5-sunburst quality medium, 1536x1024, 1 ref (true), per-run cap ¥15, phase-2 total cap ¥398, ledger so far ¥148.49, estimate ¥6 (measured ¥8.72 high, 1 ref; ¥10.65 high, 3 refs)
+- 2026-12-22T03:52 [DRY] table: plan: 1620 chars
