@@ -10,7 +10,10 @@ import { TOKENS, type Look } from './theme';
  * The default 2D STAGE (lib/profile/stage.ts): plain props in, a picture out. Mirror slot (photo), the big animal (animal), figures that rotate with depth (colour),
  * the finished figure (confirm / done). Shell / generating / failed are drawn as simple 2D placeholders (storyboard frames 4 and 7).
  */
-export const MIRROR_ART: string | null = null; // the painted floating-mirror PNG (transparent) goes here when it arrives
+/** the painted floating mirror (owner pick: design/concepts/moon/profile-art/cloud1.webp, a lavender cloud-puff, transparent 1024 px). The glass is an opaque pale fill: the live picture is laid over a round, soft-edged mask the size of the glass. */
+export const MIRROR_ART: string | null = '/lab/profile/mirror-cloud1.webp';
+/** where the glass is inside the art (fractions of the 1024 px image, measured): centre and diameter */
+const GLASS = { cx: 0.4995, cy: 0.4897, d: 0.534 };
 
 const Shell = ({ open, pulse }: { open: boolean; pulse?: boolean }) => (
   <svg width="220" height="150" viewBox="-110 -70 220 150" aria-hidden data-shell={open ? 'open' : 'closed'}>
@@ -34,7 +37,7 @@ export function Stage2D(p: StageProps & { look?: Look; wide?: boolean }) {
   if (p.step === 'photo') {
     if (p.photo.state === 'generating') return <div className="pf-fig" data-stage="generating"><Shell open={false} pulse /></div>;
     if (p.photo.state === 'failed') return <button type="button" className="pf-fig" data-stage="failed" onClick={p.onRetry} aria-label="もういちど" style={{ border: 0, background: 'none', cursor: 'pointer' }}><Shell open={false} /></button>;
-    const S = wide ? 360 : 290;
+    const S = wide ? 460 : 350;
     return (
       <div className="pf-fig" data-stage="photo">
         <button type="button" onClick={p.onShutter} aria-label="かがみ" data-mirror-slot style={{ position: 'relative', width: S, height: S, padding: 0, border: 0, background: 'none', cursor: 'pointer', animation: 'pfbob 4.2s ease-in-out infinite' }}>
@@ -48,12 +51,13 @@ export function Stage2D(p: StageProps & { look?: Look; wide?: boolean }) {
               <path d="M18 30Q26 14 44 10" fill="none" stroke="#fff6de" strokeWidth="2.4" strokeLinecap="round" opacity=".7" />
             </svg>
           )}
-          <span style={{ position: 'absolute', left: '12%', top: '12%', width: '76%', height: '76%', borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span data-glass style={{ position: 'absolute', left: `${(GLASS.cx - GLASS.d / 2) * 100}%`, top: `${(GLASS.cy - GLASS.d / 2) * 100}%`, width: `${GLASS.d * 100}%`, height: `${GLASS.d * 100}%`, borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            WebkitMaskImage: 'radial-gradient(circle, #000 80%, transparent 100%)', maskImage: 'radial-gradient(circle, #000 80%, transparent 100%)' }}>
             {p.photo.url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.photo.url} alt="" data-photo-preview draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <img src={p.photo.url} alt="" data-photo-preview draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }} />
             ) : (
-              <svg width="40%" viewBox="0 0 64 64" aria-hidden><circle cx="32" cy="24" r="11" fill="none" stroke="#fff6de" strokeWidth="3.4" opacity=".85" /><path d="M10 56c2-12 11-18 22-18s20 6 22 18" fill="none" stroke="#fff6de" strokeWidth="3.4" strokeLinecap="round" opacity=".85" /></svg>
+              <svg width="42%" viewBox="0 0 64 64" aria-hidden><circle cx="32" cy="24" r="11" fill="none" stroke="#8c84b4" strokeWidth="3.4" /><path d="M10 56c2-12 11-18 22-18s20 6 22 18" fill="none" stroke="#8c84b4" strokeWidth="3.4" strokeLinecap="round" /></svg>
             )}
           </span>
         </button>
