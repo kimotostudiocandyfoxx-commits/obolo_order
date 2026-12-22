@@ -1,0 +1,41 @@
+{
+ "yen": 38.82,
+ "costs": [
+  {
+   "pic": "SATURN",
+   "bg": "transparent",
+   "yen": 9.69,
+   "usd": 0.062532,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 463106
+  },
+  {
+   "pic": "URANUS",
+   "bg": "key:#00FF00",
+   "yen": 9.73,
+   "usd": 0.062777,
+   "size": "1024x1024",
+   "hasAlpha": false,
+   "bytes": 778786
+  },
+  {
+   "pic": "MERCURY",
+   "bg": "key:#FF00FF",
+   "yen": 9.7,
+   "usd": 0.062592,
+   "size": "1024x1024",
+   "hasAlpha": false,
+   "bytes": 940804
+  },
+  {
+   "pic": "NEPTUNE",
+   "bg": "key:#00FF00",
+   "yen": 9.7,
+   "usd": 0.062557,
+   "size": "1024x1024",
+   "hasAlpha": true,
+   "bytes": 642128
+  }
+ ]
+}
