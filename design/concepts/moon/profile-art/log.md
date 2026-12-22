@@ -24,3 +24,9 @@
 - 2026-12-22T13:27 pastelbaby-sheep: ok ¥0.171 (total ¥1.36)
 - 2026-12-22T13:27 pastelbaby-tiger: ok ¥0.171 (total ¥1.53)
 - 2026-12-22T13:27 run done (dir2): ¥1.53
+- 2026-12-22T13:28 cloud1: ok gen ¥8.46 cut ¥0.09 (total ¥8.5) 108 KB
+- 2026-12-22T13:29 cloud2: ok gen ¥8.46 cut ¥0.09 (total ¥17.1) 101 KB
+- 2026-12-22T13:30 cloud3: ok gen ¥8.46 cut ¥0.09 (total ¥25.6) 101 KB
+- 2026-12-22T13:31 cloud4: ok gen ¥8.46 cut ¥0.09 (total ¥34.2) 106 KB
+- 2026-12-22T13:32 cloud5: ok gen ¥8.46 cut ¥0.09 (total ¥42.8) 101 KB
+- 2026-12-22T13:32 run done (mirror2): ¥42.76

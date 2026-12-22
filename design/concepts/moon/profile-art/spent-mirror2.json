@@ -1,0 +1,36 @@
+{
+ "yen": 42.758,
+ "dry": false,
+ "costs": [
+  {
+   "id": "cloud1",
+   "gen_yen": 8.456,
+   "cut_yen": 0.093,
+   "kb": 108
+  },
+  {
+   "id": "cloud2",
+   "gen_yen": 8.458,
+   "cut_yen": 0.093,
+   "kb": 101
+  },
+  {
+   "id": "cloud3",
+   "gen_yen": 8.456,
+   "cut_yen": 0.093,
+   "kb": 101
+  },
+  {
+   "id": "cloud4",
+   "gen_yen": 8.464,
+   "cut_yen": 0.093,
+   "kb": 106
+  },
+  {
+   "id": "cloud5",
+   "gen_yen": 8.459,
+   "cut_yen": 0.093,
+   "kb": 101
+  }
+ ]
+}
