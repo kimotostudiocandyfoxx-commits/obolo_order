@@ -26,7 +26,8 @@ describe('the camera rig lands two figures on the duo slots (every aspect)', () 
     const headL = projectLevel(rig, geo, -rig.sep / 2, BODY);
     // boots on the floor line, centres on the slots, painted height = the flat art's
     expect(left.y).toBeCloseTo(geo.floorY, 4); expect(right.y).toBeCloseTo(geo.floorY, 4);
-    if (rig.sep > SHOT.minSep + 1e-9) { expect(left.x).toBeCloseTo(geo.slot.friend, 3); expect(right.x).toBeCloseTo(geo.slot.me, 3); }
+    // the pair stands (sepK - 1) / 2 of the slot gap outside the slots each (the bodies' turn pulls the painted masses inward)
+    if (rig.sep > SHOT.minSep + 1e-9) { const dx = ((SHOT.sepK - 1) / 2) * (geo.slot.me - geo.slot.friend); expect(left.x).toBeCloseTo(geo.slot.friend - dx, 3); expect(right.x).toBeCloseTo(geo.slot.me + dx, 3); expect(dx).toBeLessThan(6); }
     expect(left.y - headL.y).toBeCloseTo(geo.figH * (ART.feet - ART.top), 3);
     expect(rig.sep).toBeGreaterThanOrEqual(SHOT.minSep);
     expect(rig.D).toBeGreaterThan(1);

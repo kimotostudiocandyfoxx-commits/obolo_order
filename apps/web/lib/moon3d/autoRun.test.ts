@@ -83,3 +83,16 @@ describe('stepRun options for the two-shot (a larger glide radius, an early hand
     expect(stepRun(s0, { dt: 0.016, pos: { x: 9.2, z: 0 }, arriveR: 1 }).s.phase).toBe('arrived');
   });
 });
+
+import { pathLeftFrom } from './autoRun';
+describe('the glide / hand-over waits for the way round, not the straight line', () => {
+  it('pathLeftFrom sums the legs from the next waypoint', () => {
+    expect(pathLeftFrom({ x: 0, z: 0 }, [{ x: 0, z: 3 }, { x: 4, z: 3 }], 0)).toBeCloseTo(7, 9);
+    expect(pathLeftFrom({ x: 0, z: 3 }, [{ x: 0, z: 3 }, { x: 4, z: 3 }], 1)).toBeCloseTo(4, 9);
+  });
+  it('a hero 2 from the goal in a straight line but with a detour of 7 does not start the glide', () => {
+    const s = startRun({ x: 0, z: 0 }, { x: 2, z: 0 }, [{ x: 1, z: 0, r: 0.6 }]);
+    expect(s.wp.length).toBeGreaterThan(1);
+    expect(stepRun(s, { dt: 0.016, pos: { x: 0, z: 0 }, glideR: 2.05 }).glide).toBe(false);
+  });
+});

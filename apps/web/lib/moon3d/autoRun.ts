@@ -75,6 +75,12 @@ export function planRun(a: V2, b: V2, circles: Circle[], margin = RUN.margin, de
   return [...planRun(a, via, circles.filter((q) => q !== c), margin, depth - 1).slice(0, -1), via, ...planRun(via, b, circles.filter((q) => q !== c), margin, depth - 1)];
 }
 
+/** the way left from `pos` through waypoint i to the goal (a way round an obstacle is longer than the straight line: the camera must not glide in while the hero still has far to go) */
+export function pathLeftFrom(pos: V2, wp: V2[], i: number): number {
+  let l = 0, a = pos;
+  for (let k = i; k < wp.length; k++) { l += d2(a, wp[k]); a = wp[k]; }
+  return l;
+}
 export type RunPhase = 'idle' | 'running' | 'arrived' | 'timeout' | 'aborted';
 export type RunState = { phase: RunPhase; wp: V2[]; i: number; t: number };
 export const idleRun = (): RunState => ({ phase: 'idle', wp: [], i: 0, t: 0 });
@@ -92,5 +98,5 @@ export function stepRun(s: RunState, o: { dt: number; pos: V2; pointer?: boolean
   let i = s.i;
   while (i < s.wp.length - 1 && d2(o.pos, s.wp[i]) < 0.35) i++;
   const w = s.wp[i], l = d2(o.pos, w) || 1;
-  return { s: { ...s, t, i }, dir: { x: (w.x - o.pos.x) / l, z: (w.z - o.pos.z) / l }, glide: toGoal <= (o.glideR ?? RUN.glideR) };
+  return { s: { ...s, t, i }, dir: { x: (w.x - o.pos.x) / l, z: (w.z - o.pos.z) / l }, glide: pathLeftFrom(o.pos, s.wp, i) <= (o.glideR ?? RUN.glideR) };
 }
