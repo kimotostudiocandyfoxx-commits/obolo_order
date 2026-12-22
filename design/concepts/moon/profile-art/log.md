@@ -40,3 +40,7 @@
 - 2026-12-22T13:33 hood-sheep: ok ¥0.171 (total ¥1.36)
 - 2026-12-22T13:34 hood-tiger: ok ¥0.171 (total ¥1.53)
 - 2026-12-22T13:34 run done (bati): ¥1.53
+- 2026-12-22T13:42 cat: ok ¥0.325 (total ¥0.33)
+- 2026-12-22T13:43 sheep: ok ¥0.325 (total ¥0.65)
+- 2026-12-22T13:43 tiger: ok ¥0.325 (total ¥0.98)
+- 2026-12-22T13:43 run done (ears-prev): ¥0.98
