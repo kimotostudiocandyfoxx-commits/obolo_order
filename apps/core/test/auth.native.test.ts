@@ -374,3 +374,40 @@ describe('mail adapters and config', () => {
     expect(() => loadConfig({ ...base, CORE_ENV: 'real' })).toThrow(/OLD_API_URL/);
   });
 });
+
+describe('behind Cloud Run: the client address', () => {
+  it('TRUST_PROXY_HOPS=1 counts the limit per real client (the address Google appended), and a spoofed left part changes nothing', async () => {
+    const t = await world({ AUTH_MAX_IP_CODES_PER_HOUR: '2', TRUST_PROXY_HOPS: '1' });
+    const from = async (xff: string, email: string) => t.post('/v1/auth/code/request', { email }, { 'x-forwarded-for': xff });
+    expect((await from('203.0.113.7', 'a1@example.com')).statusCode).toBe(200);
+    expect((await from('1.1.1.1, 203.0.113.7', 'a2@example.com')).statusCode).toBe(200);
+    expect((await from('2.2.2.2, 203.0.113.7', 'a3@example.com')).json().details.reason).toBe('too_many_requests'); // same real client
+    expect((await from('198.51.100.9', 'a4@example.com')).statusCode).toBe(200); // another client is not blocked by the first
+    await t.w.close();
+  });
+  it('without it (default) the forwarded header is ignored: everyone is the direct peer', async () => {
+    const t = await world({ AUTH_MAX_IP_CODES_PER_HOUR: '2' });
+    const from = (xff: string, email: string) => t.post('/v1/auth/code/request', { email }, { 'x-forwarded-for': xff });
+    await from('1.1.1.1', 'b1@example.com');
+    await from('2.2.2.2', 'b2@example.com');
+    expect((await from('3.3.3.3', 'b3@example.com')).json().details.reason).toBe('too_many_requests');
+    await t.w.close();
+  });
+});
+
+describe('invite minting CLI', () => {
+  it('parses and bounds its arguments', async () => {
+    const { parseMintArgs } = await import('../src/auth/mintCli');
+    expect(parseMintArgs([])).toEqual({ count: 1 });
+    expect(parseMintArgs(['--count', '5', '--days', '30', '--note', 'first'])).toEqual({ count: 5, days: 30, note: 'first' });
+    for (const bad of [['--count', '0'], ['--count', '501'], ['--count', 'x'], ['--days', '0'], ['--days', '400'], ['--note', 'n'.repeat(201)]]) expect(() => parseMintArgs(bad)).toThrow();
+  });
+  it('mints codes that an invite-only sign-up accepts once', async () => {
+    const { runMint } = await import('../src/auth/mintCli');
+    const t = await world();
+    const [code] = await runMint(t.w.db, { pepper: PEPPER, test: true, now: t.w.clock() }, { count: 1, days: 30, note: 'first' });
+    expect((await t.ask('cli@example.com', code)).statusCode).toBe(200);
+    expect((t.mail as MemoryMailSender).lastCode('cli@example.com')).toMatch(/^\d{6}$/);
+    await t.w.close();
+  });
+});

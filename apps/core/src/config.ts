@@ -16,6 +16,8 @@ const Env = z.object({
   PORT: z.coerce.number().int().min(0).max(65535).default(8080),
   HOST: z.string().default('0.0.0.0'),
   DATABASE_URL: z.string().min(1),
+  /** connections one instance may hold. A small shared Cloud SQL instance allows only a few dozen in total (all services together): keep instances x this small */
+  DB_POOL_MAX: z.coerce.number().int().min(1).max(20).default(10),
   /** the old API (apps/api): the token bridge asks it who the bearer token belongs to (GET /me). Read-only use. */
   OLD_API_URL: z.string().url().optional(),
   OLD_API_TIMEOUT_MS: z.coerce.number().int().min(100).max(30_000).default(3000),
@@ -23,6 +25,18 @@ const Env = z.object({
   AUTH_CACHE_SECONDS: z.coerce.number().int().min(0).max(300).default(60),
   /** public base of the media bucket: url = base + storage_key (R2 public base; empty = keys are returned as relative paths) */
   MEDIA_PUBLIC_BASE: z.string().default(''),
+  /**
+   * The core's OWN media bucket on Cloudflare R2 (S3 API). All four R2_* must be set together (a partial set is an error); none = no storage
+   * (uploads and generated figures answer 503 / fail). The two keys are secrets: only on the deployed service (Secret Manager), never in a file.
+   * R2_ENDPOINT overrides https://<account>.r2.cloudflarestorage.com (tests, a local S3). Public reads go through MEDIA_PUBLIC_BASE (required with R2).
+   */
+  R2_ACCOUNT_ID: z.string().min(1).optional(),
+  R2_BUCKET: z.string().min(3).optional(),
+  R2_ACCESS_KEY_ID: z.string().min(1).optional(),
+  R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+  R2_ENDPOINT: z.string().url().optional(),
+  /** how many reverse proxies stand in front of the core: Cloud Run = 1 (then req.ip is the real client address, which the per-address login limit needs); 0 = none */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   /** extra browser origins allowed to call the core (comma list; exact origins or https://*.example.com); the built-in list is in cors.ts */
   CORS_ORIGINS: z.string().default(''),
   /** a request slower than this (ms) is logged at warn with `slow: true` (the slow-request alert reads it) */
@@ -92,5 +106,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): CoreConfig {
   if (c.AUTH_NATIVE_ENABLED && !c.AUTH_PEPPER) throw new Error('AUTH_PEPPER (at least 32 characters) is required when AUTH_NATIVE_ENABLED=true');
   if (c.MAIL_REAL_ENABLED && (!c.MAIL_API_KEY || !c.MAIL_FROM)) throw new Error('MAIL_API_KEY and MAIL_FROM are required when MAIL_REAL_ENABLED=true');
   if (c.AUTH_NATIVE_ENABLED && c.CORE_ENV === 'real' && !c.MAIL_REAL_ENABLED) throw new Error('The real environment cannot use the console mail sender: set MAIL_REAL_ENABLED=true');
+  const r2 = [c.R2_ACCOUNT_ID, c.R2_BUCKET, c.R2_ACCESS_KEY_ID, c.R2_SECRET_ACCESS_KEY].filter(Boolean).length;
+  if (r2 !== 0 && r2 !== 4) throw new Error('R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY must all be set, or none');
+  if (r2 === 4 && !c.MEDIA_PUBLIC_BASE) throw new Error('MEDIA_PUBLIC_BASE (the bucket\'s public address) is required when R2 is configured');
+  if (c.FACE_FIGURE_ENABLED && c.FIGURE_GENERATOR === 'runware' && r2 !== 4) throw new Error('FIGURE_GENERATOR=runware needs the R2_* storage settings (generated figures are stored there)');
   return { ...c, devAuth: c.CORE_ENV === 'test' && c.CORE_DEV_AUTH === 'on' };
 }

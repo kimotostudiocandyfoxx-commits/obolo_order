@@ -50,3 +50,83 @@ describe.skipIf(!have)('core workflows', () => {
     expect(on).toContain(`paths: ['apps/api/**', 'packages/**', 'pnpm-lock.yaml', 'RELEASE.md']`);
   });
 });
+
+/** the staging settings in deploy-core.yml are real: they load as a core configuration, and the app then behaves as the workflow's Check step expects */
+describe.skipIf(!have)('deploy-core.yml: the staging service', () => {
+  const t = have ? read('deploy-core.yml') : '';
+  const block = (name: string): string[] => {
+    const out: string[] = [];
+    for (const raw of (t.split(new RegExp(`^\\s+${name}: \\|\\s*$`, 'm'))[1] ?? '').split('\n')) {
+      const l = raw.trim();
+      if (!l) {
+        if (out.length) break; // a block scalar ends at the first blank line in this file
+        continue;
+      }
+      if (/^[A-Z0-9_]+=/.test(l)) out.push(l);
+    }
+    return out;
+  };
+  const VARS: Record<string, string> = { CORE_MAIL_FROM: 'OBOLO ORDER <login@mail.example.com>', CORE_R2_ACCOUNT_ID: 'acct123', CORE_TEST_R2_BUCKET: 'obolo-core-test-media', CORE_TEST_MEDIA_PUBLIC_BASE: 'https://media-test.example.com', CORE_CORS_ORIGINS: '' };
+  const envOf = (): Record<string, string> => {
+    const env: Record<string, string> = {};
+    for (const l of block('env_vars')) {
+      const [k, ...rest] = l.split('=');
+      env[k] = rest.join('=').replace(/\$\{\{\s*github\.sha\s*\}\}/g, 'abc123').replace(/\$\{\{\s*vars\.(\w+)\s*\}\}/g, (_m, n: string) => VARS[n] ?? '');
+    }
+    return env;
+  };
+  const secretNames = () => block('secrets').map((l) => l.split('=')[0]);
+
+  it('keeps the safe switches: dev login off, invite-only sign-up, real mail, every face flag false, no old API', () => {
+    const e = envOf();
+    expect(e).toMatchObject({ CORE_ENV: 'test', CORE_DEV_AUTH: 'off', AUTH_NATIVE_ENABLED: 'true', AUTH_SIGNUP_ENABLED: 'true', MAIL_REAL_ENABLED: 'true', FACE_PHOTO_ENABLED: 'false', LEGAL_GATE_L1_L12_PASSED: 'false', FACE_FIGURE_ENABLED: 'false', TRUST_PROXY_HOPS: '1' });
+    expect(e.OLD_API_URL).toBeUndefined();
+    expect(t.replace(/^\s*#.*$/gm, '')).not.toMatch(/OLD_API_URL|CORE_OLD_API_URL/);
+  });
+  it('the figure job can run: CPU always allocated and at least 120 s per request', () => {
+    expect(t).toMatch(/--no-cpu-throttling/);
+    const secs = Number(t.match(/--timeout=(\d+)/)?.[1]);
+    expect(secs).toBeGreaterThanOrEqual(120);
+  });
+  it('keeps secrets out of the file: every key is read from Secret Manager, nothing from ${{ secrets.* }}', () => {
+    expect(t.replace(/^\s*#.*$/gm, '')).not.toMatch(/secrets\.[A-Z]/);
+    expect(secretNames().sort()).toEqual(['AUTH_PEPPER', 'DATABASE_URL', 'MAIL_API_KEY', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY']);
+    for (const l of block('secrets')) expect(l).toMatch(/=obolo-core-test-[a-z0-9-]+:latest$/);
+  });
+  it('the settings plus the secrets load as a valid core configuration (a typo here would crash-loop the revision)', async () => {
+    const { loadConfig } = await import('../src/config');
+    const secrets = { DATABASE_URL: 'postgres://u:p@/db?host=/cloudsql/x', AUTH_PEPPER: 'p'.repeat(40), MAIL_API_KEY: 're_xxxxxxxx', R2_ACCESS_KEY_ID: 'id', R2_SECRET_ACCESS_KEY: 'sec' };
+    const cfg = loadConfig({ ...envOf(), ...secrets });
+    expect(cfg.devAuth).toBe(false);
+    expect(cfg.R2_BUCKET).toBe('obolo-core-test-media');
+    expect(cfg.DB_POOL_MAX).toBeLessThanOrEqual(5); // the Cloud SQL instance is shared with the old API
+  });
+  it('the runtime answers what the Check step demands: db ok, no dev login, CORS + Vary for the web, none for a stranger', async () => {
+    const { makeWorld } = await import('./setup');
+    const { loadConfig } = await import('../src/config');
+    const cfg = loadConfig({ ...envOf(), DATABASE_URL: 'unused', LOG_LEVEL: 'silent', AUTH_PEPPER: 'p'.repeat(40), MAIL_API_KEY: 're_xxxxxxxx', R2_ACCESS_KEY_ID: 'id', R2_SECRET_ACCESS_KEY: 'sec' });
+    const w = await makeWorld({ cfg });
+    const h = (await w.app.inject({ method: 'GET', url: '/healthz' })).body;
+    expect(h).toContain('"db":"ok"');
+    expect(h).toContain('"env":"test"');
+    expect(h).toContain('"devAuth":false');
+    expect(h).toContain('"sha":"abc123"');
+    expect((await w.app.inject({ method: 'GET', url: '/v1/me/profile', headers: { 'x-dev-user': '00000000-0000-4000-8000-000000000000' } })).statusCode).toBe(401);
+    const ok = await w.app.inject({ method: 'OPTIONS', url: '/v1/me/profile', headers: { origin: 'https://obolo.life', 'access-control-request-method': 'PUT' } });
+    expect(ok.headers['access-control-allow-origin']).toBe('https://obolo.life');
+    expect(String(ok.headers.vary)).toMatch(/Origin/i);
+    const no = await w.app.inject({ method: 'OPTIONS', url: '/v1/me/profile', headers: { origin: 'https://evil.example', 'access-control-request-method': 'PUT' } });
+    expect(no.headers['access-control-allow-origin']).toBeUndefined();
+    await w.app.close();
+  });
+  it('runs migrations as a step before the deploy, and the Dockerfile carries the robe reference and sharp', () => {
+    expect(t.indexOf('Migrate the database')).toBeGreaterThan(0);
+    expect(t.indexOf('Migrate the database')).toBeLessThan(t.indexOf('deploy-cloudrun'));
+    expect(t).toContain('dist/db/migrate-cli.js');
+    const docker = readFileSync(resolve(__dirname, '../Dockerfile'), 'utf8');
+    expect(docker).toContain('i2-uranus-gpt.webp');
+    expect(docker).toContain('FIGURE_ROBE_REF_PATH=');
+    expect(existsSync(resolve(__dirname, '../../../design/style-ac/planetmini/d2/out/i2-uranus-gpt.webp')) || !existsSync(resolve(__dirname, '../../../design'))).toBe(true);
+    expect(JSON.parse(readFileSync(resolve(__dirname, '../package.json'), 'utf8')).dependencies.sharp).toBeTruthy();
+  });
+});
