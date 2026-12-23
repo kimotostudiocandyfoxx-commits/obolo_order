@@ -176,6 +176,11 @@ export class GltfTransformDeriver implements Head3dDeriver {
         uvs.push(i / nLon, 1 - j / nLat);
       }
     }
+    // the wrap misses thin long hair (braids, ponytails): a zero-area triangle at the raw box corners keeps the S tier's bounding box = the master's, so the web's
+    // unit-height normalisation (and with it the member's fit) is the same for R, M and S (stage 3B round 4: S of long-hair heads was +7.5 % too big)
+    const nv = pos.length / 3;
+    pos.push(mn[0], mn[1], mn[2], mx[0], mx[1], mx[2]); uvs.push(0, 0, 0, 0);
+    idx.push(nv, nv + 1, nv + 1);
     for (let j = 0; j < nLat; j++)
       for (let i = 0; i < nLon; i++) {
         const a = j * (nLon + 1) + i, b = a + 1, c = a + nLon + 1, d = c + 1;

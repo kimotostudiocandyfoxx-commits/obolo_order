@@ -370,7 +370,7 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
         const sk = nHeads ? skins[f.who % nHeads] : null;
         const skc = sk ?? c.set(SKIN_DEFAULT);
         aSkin.setXYZ(n, skc.r, skc.g, skc.b);
-        const mc = P.maskUrl ? o.robeMc?.(f.who) ?? null : null;
+        const mc = P.maskUrl ? f.mc ?? o.robeMc?.(f.who) ?? null : null;
         const rv = mc ? robeVecCached(mc.color, mc.style) : null;
         aR.forEach((a, k) => { const v4 = rv ? rv['ABCD'[k] as 'A'] : [0, 0, 0, 0]; a.setXYZW(n, v4[0], v4[1], v4[2], v4[3]); });
         // the head: the body's neck (leaning, bobbing, twisting) plus the chin fit, delegated to Jupiter's head code ('sit' neck 0.325)

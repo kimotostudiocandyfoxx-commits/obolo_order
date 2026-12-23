@@ -30,7 +30,7 @@ import { loadRocketGlb } from './rocketModel';
 import { rocketOn, rocketOverrideFrom } from '@/lib/moon3d/rocket';
 import { craterFrom, floorFrom } from '@/lib/moon3d/groundOpts';
 import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
-import { loadCoreHeads } from '@/lib/core/coreHeads';
+import { loadCoreHeads, useFigBody } from '@/lib/core/coreHeads';
 import { mcOf } from '@/lib/user/head3d';
 import { registerHeadFit } from '@/lib/user/head3dFit';
 import { FIG_BODY } from '@/lib/trip3d/moonWalk';
@@ -403,7 +403,7 @@ export function Moon3DLab() {
       member: params.get('member') ?? 'p2',
       heroHead: heads.me?.m ?? labHead(params),
       heroRobe: heads.me?.mc ?? mcFromQuery(params),
-      ...(params.get('body') === 'fig' ? { bodyProfile: FIG_BODY } : {}),
+      ...(useFigBody(params.get('body'), heads) ? { bodyProfile: FIG_BODY, friendRobes: heads.robes } : {}),
       friendHeads: heads.friends,
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),
       browse: {

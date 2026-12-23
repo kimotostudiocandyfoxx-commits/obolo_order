@@ -1,3 +1,5 @@
+import type { MemberColorId } from '@/lib/planet/memberColor';
+import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
 import * as THREE from 'three';
 import { createFriendKits, loadHead, type KitDraw } from '@/lib/trip3d/friendKits';
 import { createMoonFriendKits } from '@/lib/trip3d/moonFriendKits';
@@ -35,7 +37,7 @@ export type KitFriends = {
   dispose: () => void;
 };
 
-export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16, decorate: <M extends THREE.Material>(m: M, key: string) => M = (m) => m, source: FriendSource = 'jupiterKit', bodyUrl?: string, headOpts?: { heads?: HeadMode; realHeads?: number; /** stage 3B: the body to draw (FIG_BODY = modelled from the 2D figure body); absent = the Moon body */ profile?: BodyProfile; /** stage 3B: friends' own generated heads from the core (userId -> asset, fit registered); a friend without one keeps the stand-in head of whoOf */ coreHeads?: Record<string, HeadAsset> }): KitFriends {
+export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16, decorate: <M extends THREE.Material>(m: M, key: string) => M = (m) => m, source: FriendSource = 'jupiterKit', bodyUrl?: string, headOpts?: { heads?: HeadMode; realHeads?: number; /** stage 3B: the body to draw (FIG_BODY = modelled from the 2D figure body); absent = the Moon body */ profile?: BodyProfile; /** stage 3B: friends' own generated heads from the core (userId -> asset, fit registered); a friend without one keeps the stand-in head of whoOf */ coreHeads?: Record<string, HeadAsset>; /** stage 3B: every friend's member colour + robe style by user id (also friends without a generated head), figure body only */ friendRobes?: Record<string, { color: MemberColorId; style: RobeStyle }> }): KitFriends {
   const disposables: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T) => { disposables.push(x); return x; };
   const CELL = 256, ROWS = 4;
@@ -50,6 +52,7 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16,
   // perf (audit 2026-12-22): the friends start on the light heads (1200 tris, ~45 KB each) and a member's full head (4000 tris, ~100 KB) is fetched the first time a friend of theirs is near enough to wear it.
   // false = all 7 full heads are fetched before any head shows (the old way)
   // stage 3B: every friend with an own head gets a slot after the stand-in heads (who = KIT_MEMBERS.length + k); the walking kit indexes heads by who % heads.length
+  const friendRobes = headOpts?.friendRobes;
   const extra = Object.entries(headOpts?.coreHeads ?? {}).map(([userId, a]) => ({ userId, a }));
   const slotOf = new Map(extra.map((e, k) => [e.userId, KIT_MEMBERS.length + k]));
   const memberUrl = (i: number, full: boolean) => (i < KIT_MEMBERS.length ? (full ? fullUrl : lodUrl)(KIT_MEMBERS[i]) : full ? extra[i - KIT_MEMBERS.length].a.m : extra[i - KIT_MEMBERS.length].a.s ?? extra[i - KIT_MEMBERS.length].a.m);
@@ -102,7 +105,7 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16,
     ready,
     update(list, t, cam) {
       draws.length = 0;
-      list.forEach((f, i) => draws.push({ x: f.x, y: f.y, z: f.z, face: f.face, s: f.s, who: slotOf.get(f.userId) ?? whoOf(f.userId), kit: 'sit', accent: f.accent, flap: f.flap, ph: f.ph, head: i < FH ? 'full' : 'card', id: f.id, d: f.d }));
+      list.forEach((f, i) => draws.push({ x: f.x, y: f.y, z: f.z, face: f.face, s: f.s, who: slotOf.get(f.userId) ?? whoOf(f.userId), kit: 'sit', accent: f.accent, flap: f.flap, ph: f.ph, head: i < FH ? 'full' : 'card', id: f.id, d: f.d, ...(friendRobes?.[f.userId] ? { mc: friendRobes[f.userId] } : {}) }));
       kits.update(draws, t, cam);
     },
     tris: () => kits.tris(),

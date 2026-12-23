@@ -87,6 +87,9 @@ for (let o = 0; o < N; o++) { trim[o] = Math.max(Math.max(cream[o], red[o]) * zo
   for (let o = 0; o < N; o++) if (al[o] && !(trim[o] > 0.1) && coat[o] < 0.9 && dense[o] > 0.35 && angDist(Hh[o], 28) < 32 && C[o] > 0.04 && L[o] < 0.62 && !(Math.abs(X[o]) < 0.05 && Y[o] < 0.3)) coat[o] = Math.max(coat[o], ss(0.04, 0.07, C[o])); }
 // the hem band is trim all round: light / salmon texels in the lowest robe band that no rule caught (peach and salmon patches in the hem corners) join the trim
 for (let o = 0; o < N; o++) if (al[o] && Z[o] > 0 && Y[o] > 0.085 && Y[o] < 0.2 && Math.abs(X[o]) > 0.05 && L[o] > 0.45 && !(red0[o] > 0.5 && L[o] < 0.55) && trim[o] < 0.5 && C[o] > 0.03) { trim[o] = 1; coat[o] = 0; }
+// holes: single specks (a few texels) that no rule caught inside coat or trim take the mask of their surroundings (stage 3B round 4: red dots in the white robe)
+{ const rr = Math.max(2, Math.round(3 * SC)), cb = box(coat, rr), tb2 = box(trim, rr);
+  for (let o = 0; o < N; o++) { if (!al[o] || coat[o] + trim[o] > 0.5) continue; if (Math.abs(X[o]) < 0.05 && Y[o] < 0.3) continue; if (Z[o] < 0 && false) continue; const m = cb[o] + tb2[o]; if (m > 0.8) { if (cb[o] >= tb2[o]) coat[o] = 1; else trim[o] = 1; } } }
 // blue: gem (the component at the clasp height) and tassels (the others), by 3D height
 const blue = new Uint8Array(N), blueloose = new Float32Array(N);
 for (let o = 0; o < N; o++) { const db = angDist(Hh[o], 258); // the atlas' navy is duller than the 2D picture's blue (chroma 0.03-0.06 at L 0.3-0.4): the chroma gate is lower, the hue window the same family

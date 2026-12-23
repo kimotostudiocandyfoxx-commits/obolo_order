@@ -13,7 +13,7 @@ const srv = http.createServer((req, res) => {
   if (p === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end('<!doctype html><meta charset=utf-8><style>html,body{margin:0}</style><script type=module src=/bundle.js></script>'); }
   const hm = p.match(/^\/lab\/planet-mini\/heads\/ft\/(.+)\.glb$/);
   const wt = join(ROOT, 'apps/web/public', p); // this checkout's own public files first (new bodies / heads), then the read-only full tree
-  const f = p === '/bundle.js' ? BUNDLE : hm ? map[hm[1]] : existsSync(wt) ? wt : join(PUB, p);
+  const f = p === '/bundle.js' ? BUNDLE : hm ? map[hm[1].replace(/\/s$/, '')] : existsSync(wt) ? wt : join(PUB, p);
   if (!f || !existsSync(f)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f));
 }).listen(0); await new Promise((r) => srv.on('listening', r));
@@ -24,7 +24,7 @@ const VARS = (process.env.VARIANTS || '').split(',').filter(Boolean).map((x) => 
 for (const id of Object.keys(map)) for (const [vmc, vrobe] of VARS) {
   const page = await b.newPage({ viewport: { width: 512, height: 768 } });
   page.on('pageerror', (e) => console.log('pageerror', e.message)); page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('console', m.text().slice(0, 600)); });
-  await page.goto(`http://localhost:${srv.address().port}/?m=${encodeURIComponent('ft/' + id)}&h=768${process.env.BODY ? '&body=' + process.env.BODY : ''}${process.env.DBG ? '&dbg=' + process.env.DBG : ''}${vmc ? '&mc=' + vmc + '&robe=' + vrobe : ''}${process.env.MODE ? '&mode=' + process.env.MODE + '&steps=' + (process.env.STEPS || 10) : ''}${fitOf[id] ? '&s=' + fitOf[id].s + '&dy=' + fitOf[id].dy + '&dx=' + (fitOf[id].dx ?? 0) + '&yaw=' + (fitOf[id].yaw ?? 0) + '&roll=' + (fitOf[id].roll ?? 0) + (fitOf[id].chin != null ? '&chin=' + fitOf[id].chin : '') : ''}`);
+  await page.goto(`http://localhost:${srv.address().port}/?m=${encodeURIComponent('ft/' + id + (process.env.TIER === 's' ? '/s' : ''))}&h=768${process.env.BODY ? '&body=' + process.env.BODY : ''}${process.env.DBG ? '&dbg=' + process.env.DBG : ''}${vmc ? '&mc=' + vmc + '&robe=' + vrobe : ''}${process.env.VIEW ? '&view=' + process.env.VIEW : ''}${process.env.MODE ? '&mode=' + process.env.MODE + '&steps=' + (process.env.STEPS || 10) : ''}${fitOf[id] ? '&s=' + fitOf[id].s + '&dy=' + fitOf[id].dy + '&dx=' + (fitOf[id].dx ?? 0) + '&yaw=' + (fitOf[id].yaw ?? 0) + '&roll=' + (fitOf[id].roll ?? 0) + (fitOf[id].chin != null ? '&chin=' + fitOf[id].chin : '') : ''}`);
   await page.waitForFunction('window.ready', null, { timeout: 90000 }); console.log(id, 'ready', JSON.stringify(await page.evaluate('window.ready.then(v=>[v,window.box])')));
   writeFileSync(`${outDir}/${id}${process.env.DBG ? '.dbg' + process.env.DBG : ''}${VARS.length > 1 || vmc ? '.' + (vmc || 'red') + '.' + vrobe : ''}.png`, Buffer.from((await page.evaluate('window.shot()')).split(',')[1], 'base64')); await page.close();
 }

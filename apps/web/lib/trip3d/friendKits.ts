@@ -1,3 +1,5 @@
+import type { MemberColorId } from '@/lib/planet/memberColor';
+import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -79,6 +81,10 @@ export function addNeckStub(g: THREE.BufferGeometry, s: number, dx: number, chin
   g.userData.chinOverride = chin; // the stub hangs below the chin: the kit must seat the face's chin, not the stub's bottom
 }
 
+/** the S tier is a 720-triangle shrink-wrap: its lens spacing renders about 6 % narrower than M / R (measured on e07, e10 long-hair and e04, stage 3B round 4), so its fit scale is raised by this factor */
+export const S_TIER_SCALE = 1.06;
+export const isSTier = (url: string): boolean => /(^|\/)s\.glb(\?|#|$)/.test(url);
+
 export type HeadPart = { geo: THREE.BufferGeometry; map: THREE.Texture | null };
 /** a member's head GLB: first mesh, plain floats, front to +z (yaw), unit height, neck at y 0 */
 export function loadHead(url: string, yawDeg: number): Promise<HeadPart | null> {
@@ -110,7 +116,7 @@ export function loadHead(url: string, yawDeg: number): Promise<HeadPart | null> 
         const h = b.max.y - b.min.y;
         g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
         g.scale(1 / h, 1 / h, 1 / h);
-        const fit = headFitFor(url); // stage 3B: the member's own head size on the canonical body (lib/user/head3dFit.ts); none = unchanged
+        const fit0 = headFitFor(url), fit = fit0 && isSTier(url) ? { ...fit0, s: fit0.s * S_TIER_SCALE } : fit0; // stage 3B: the member's own head size on the canonical body (lib/user/head3dFit.ts); none = unchanged
         if (fit) {
           g.rotateY(fit.yaw); g.scale(fit.s, fit.s, fit.s);
           if (fit.chin != null) g.userData.chinOverride = fit.chin * fit.s; // long braids hang in front of the chin: the face's chin, scaled with the head
@@ -817,6 +823,8 @@ export type KitDraw = {
   /** stable id (the head swap fades per friend) and the distance to the player */
   id?: number;
   d?: number;
+  /** stage 3B: this friend's own robe colour (a friend without a generated head still wears their member colour); absent = the kit's robeMc(who) */
+  mc?: { color: MemberColorId; style: RobeStyle } | null;
 };
 /** the members' heads pre-rendered at YAW_STEPS yaws (k * 360/YAW_STEPS deg, turned left), for far head cards that keep the friend's
  *  real facing instead of staring at the camera; cell(who, k) indexes a cols x rows atlas (row 0 at the texture's bottom) */
