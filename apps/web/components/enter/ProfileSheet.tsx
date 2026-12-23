@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { PlateButton, Figure, Backdrop, GeneratedFigureCtx } from '@/components/profile/ui';
 import { FONT, TOKENS } from '@/components/profile/theme';
+import { ManaChip } from '@/components/profile/ManaChip';
 import { createCoreAdapter } from '@/lib/profile/coreAdapter';
 import type { Profile } from '@/lib/profile/adapter';
 import { lookOf } from '@/lib/profile/look';
@@ -32,6 +33,7 @@ export function ProfileSheet({ onClose, onLogout, busy }: { onClose: () => void;
             </GeneratedFigureCtx.Provider>
             <b data-profile-name style={{ fontSize: 28 }}>{p.displayName}</b>
             {p.memberColor && <span data-profile-colour={p.memberColor} style={{ fontSize: 16, opacity: 0.85 }}>{colourJa(p.memberColor)}</span>}
+            <ManaChip t={T} />
           </div>
         )}
         <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}>

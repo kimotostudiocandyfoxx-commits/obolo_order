@@ -28,3 +28,21 @@ export function historyLine(h: ManaHistoryItem): string {
   if (h.reason === 'gem_purchase') return `マナジェム ${n}`;
   return `マナ ${n}`;
 }
+
+/**
+ * The avatar's settle lines for the balance chip's detail (stage 6A): what was really charged for the figure / the 3D head and what went back to the balance (the maximum that was held minus the charge).
+ * A hold is never shown; only a finished settle is. `maxOf` gives each part's held maximum (the price DTO's figure / head numbers); unknown = no "back" figure.
+ */
+export type SettleLine = { key: string; label: string; chargedTenths: number; backTenths: number | null; balanceAfterTenths: number };
+export function settleLines(history: ManaHistoryItem[], maxOf: { figure: number; head: number }): SettleLine[] {
+  return history
+    .filter((h) => h.reason === 'settle' && h.deltaTenths < 0)
+    .map((h) => {
+      const part = h.purpose === 'avatar_head' ? 'head' : h.purpose === 'avatar_figure' ? 'figure' : null;
+      const max = part ? maxOf[part] : 0;
+      const charged = -h.deltaTenths;
+      return { key: `${h.at}:${h.purpose ?? ''}`, label: part === 'head' ? 'アバター（3D）' : part === 'figure' ? 'アバター（絵）' : 'つかった', chargedTenths: charged, backTenths: part && max >= charged ? max - charged : null, balanceAfterTenths: h.balanceAfterTenths };
+    });
+}
+/** the balance screens say "short" when the maximum is not covered (the price card's own `enough`) */
+export const isShort = (p: Pick<AvatarPrice, 'open' | 'enough'> | null | undefined): boolean => !!p && p.open && !p.enough;

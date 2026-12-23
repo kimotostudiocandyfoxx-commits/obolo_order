@@ -66,7 +66,7 @@ async function make({ key, email, name, invite, photo, animalMode, item, colour,
 const A = await make({ key: 'A', email: 'look.a@example.test', name: 'アキ', invite: invites[0], photo: await photoOf('a.jpg', '#f5d3b5', '#472d1f', '#c5dded'), item: 5, colour: 'sky', robe: 'whitish' });
 const pa = await until(async () => { const p = await get('/v1/me/profile/head3d', A.token); return p.state === 'ready' || p.state === 'failed' ? p : null; }, 60000, 'A head job settled');
 check('A: 3D head ready', pa.state === 'ready', pa.state);
-await fetch(CORE + '/dev-ctl/head-fail?n=1', { method: 'POST' }); // the next 3D-head job (C's) fails: figure only
+await fetch(CORE + '/dev-ctl/fail-head?n=2', { method: 'POST' }); // the next 3D-head job (C's) fails: figure only
 const C = await make({ key: 'C', email: 'look.c@example.test', name: 'ミオ', invite: invites[1], photo: await photoOf('c.jpg', '#c68a62', '#1c1410', '#e6d9c8'), item: 2, colour: 'fuji', robe: 'whitish' });
 const B = await make({ key: 'B', email: 'look.b@example.test', name: 'ビー', invite: invites[2], animalMode: true, year: '2009', item: 3, colour: 'sakura', robe: 'full' });
 const pc = await until(async () => { const p = await get('/v1/me/profile/head3d', C.token); return p.state === 'ready' || p.state === 'failed' ? p : null; }, 60000, 'C head job settled');
