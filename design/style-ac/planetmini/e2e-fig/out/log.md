@@ -7,3 +7,7 @@
 - 2026-12-23T05:12 core-lab 1 people, dry=false, estimate ¥62, cap ¥130; derive libs ok
 - 2026-12-23T05:15 core-lab e10: ok ¥60.5, model 165 s, derive 14 s, tris {"r":13998,"m":3480,"s":720}, fit null
 - 2026-12-23T05:15 core-lab total ¥60.5
+- 2026-12-23T05:21 core-lab 2 people, dry=false, estimate ¥124, cap ¥130; derive libs ok
+- 2026-12-23T05:24 core-lab e03: ok ¥60.4, model 159 s, derive 12 s, tris {"r":14000,"m":3500,"s":720}, fit {"s":1.205,"dy":-0.0682,"dx":-0.0118,"yaw":-0.0714}
+- 2026-12-23T05:27 core-lab e07: ok ¥60.4, model 153 s, derive 13 s, tris {"r":14000,"m":3498,"s":720}, fit {"s":1.1405,"dy":0.0028,"dx":-0.0202,"yaw":-0.0603}
+- 2026-12-23T05:27 core-lab total ¥120.8
