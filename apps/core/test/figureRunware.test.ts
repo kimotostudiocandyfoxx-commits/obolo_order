@@ -26,7 +26,7 @@ function provider(o: { critic?: object | null; inferenceError?: boolean; costs?:
     const body = init.body ? JSON.parse(String(init.body)) : undefined;
     calls.push({ url, body, headers: (init.headers ?? {}) as Record<string, string> });
     if (url.startsWith('https://img.test/')) return new Response(url.includes('cut') ? png : Buffer.from('raw-picture'));
-    if (url.endsWith('/chat/completions')) return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(o.critic ?? { oneFigure: true, glassesOnEyes: true, ears: true, robe: true, extras: false, photoreal: false, why: 'fine' }) } }], usage: { cost: 0.0003 } }));
+    if (url.endsWith('/chat/completions')) return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(o.critic ?? { oneFigure: true, glassesOnEyes: true, ears: true, earCount: 2, robe: true, extras: false, photoreal: false, why: 'fine' }) } }], usage: { cost: 0.0003 } }));
     const t = body[0];
     if (t.taskType === 'imageInference') {
       if (o.inferenceError) return new Response(JSON.stringify({ errors: [{ code: 'serverBusy', message: 'echo of the prompt ' + t.positivePrompt.slice(0, 40) }] }), { status: 503 });
@@ -79,6 +79,22 @@ describe('RunwareFigureGenerator (mock provider)', () => {
     const r = await make(f).generate({ photo: PHOTO, earsId: 'cat', glassesId: 'round' });
     expect(r.attempts).toBe(2);
     expect(calls.filter((c) => c.body?.[0]?.taskType === 'imageInference')[1].body[0].positivePrompt).toContain('glasses are not on the eyes');
+  });
+  it('a third ear (earCount 3) fails the critic like a missing one: one re-roll, and the second prompt says exactly two ears', async () => {
+    let n = 0;
+    const base = provider();
+    const f = (async (u: string, i?: RequestInit) => {
+      if (String(u).endsWith('/chat/completions') && n++ === 0) return new Response(JSON.stringify({ choices: [{ message: { content: '{"oneFigure":true,"glassesOnEyes":true,"ears":true,"earCount":3,"robe":true,"extras":false,"photoreal":false,"why":"fine"}' } }], usage: { cost: 0.0003 } }));
+      return base(u, i);
+    }) as unknown as typeof fetch;
+    const r = await make(f).generate({ photo: PHOTO, earsId: 'dog', glassesId: 'round' });
+    expect(r.attempts).toBe(2);
+    expect(calls.filter((c) => c.body?.[0]?.taskType === 'imageInference')[1].body[0].positivePrompt).toContain('exactly TWO animal ears');
+  });
+  it('the prompt asks for exactly two ears, one each side, nothing in the middle, and no longer says "standing on top of the head"', () => {
+    const p = directPrompt('dog');
+    expect(p).toContain('EXACTLY TWO ears'); expect(p).toContain('NOTHING stands in the middle of the top of the head'); expect(p).not.toContain('standing on top of the head');
+    expect(p).toContain('floppy'); // the per-animal words stay
   });
   it('a provider error is an upstream failure with the code only: no prompt echo, no key, no photo in the message', async () => {
     const g = make(provider({ inferenceError: true }), [], { tries: 1 });
