@@ -1,0 +1,19 @@
+{
+ "yen": 60.52,
+ "attempts": 4,
+ "modelSeconds": 165.1,
+ "deriveSeconds": 14.4,
+ "chin": 0.11321121454238892,
+ "tris": {
+  "r": 13998,
+  "m": 3480,
+  "s": 720
+ },
+ "bytes": {
+  "r": 383384,
+  "m": 137356,
+  "s": 13404
+ },
+ "fit": null,
+ "colours": null
+}

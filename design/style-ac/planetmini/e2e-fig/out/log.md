@@ -4,3 +4,6 @@
 - 2026-12-23T04:34 e05: done, steps ¥60.7
 - 2026-12-23T04:34 run total: $1.1746 (about ¥182.1)
 - 2026-12-23T05:10 core-lab 1 people, dry=true, estimate ¥62, cap ¥130; derive libs ok
+- 2026-12-23T05:12 core-lab 1 people, dry=false, estimate ¥62, cap ¥130; derive libs ok
+- 2026-12-23T05:15 core-lab e10: ok ¥60.5, model 165 s, derive 14 s, tris {"r":13998,"m":3480,"s":720}, fit null
+- 2026-12-23T05:15 core-lab total ¥60.5
