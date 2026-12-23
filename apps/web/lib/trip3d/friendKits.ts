@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { FriendKitId } from '@/lib/planet/planets';
+import { HEAD_H_NOMINAL, headFitFor } from '@/lib/user/head3dFit';
 
 /**
  * FRIEND KITS (client 2026-12-18, R114 feedback): light "simplified friend" bodies that carry a member's own head, shared by every planet
@@ -68,6 +69,8 @@ export function loadHead(url: string, yawDeg: number): Promise<HeadPart | null> 
         const h = b.max.y - b.min.y;
         g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
         g.scale(1 / h, 1 / h, 1 / h);
+        const fit = headFitFor(url); // stage 3B: the member's own head size on the canonical body (lib/user/head3dFit.ts); none = unchanged
+        if (fit) { g.scale(fit.s, fit.s, fit.s); g.userData.headDy = fit.dy / HEAD_H_NOMINAL; }
         if (!g.attributes.normal) g.computeVertexNormals();
         const map = (m0.material as THREE.MeshStandardMaterial).map ?? null;
         if (map) map.colorSpace = THREE.SRGBColorSpace;
