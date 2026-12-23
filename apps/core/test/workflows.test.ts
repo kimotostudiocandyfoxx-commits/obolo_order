@@ -81,7 +81,7 @@ describe.skipIf(!have)('deploy-core.yml: the real service', () => {
     const env: Record<string, string> = {};
     for (const l of block('env_vars')) {
       const [k, ...rest] = l.split('=');
-      env[k] = rest.join('=').replace(/\$\{\{\s*github\.sha\s*\}\}/g, 'abc123').replace(/\$\{\{\s*vars\.CORE_FIGURE_ENABLED == 'true' && '(\w+)' \|\| '(\w+)'\s*\}\}/g, (_m, a: string, b: string) => (VARS.CORE_FIGURE_ENABLED === 'true' ? a : b)).replace(/\$\{\{\s*vars\.(\w+)(?:\s*\|\|\s*'([^']*)')?\s*\}\}/g, (_m, n: string, d?: string) => VARS[n] || d || '');
+      env[k] = rest.join('=').replace(/\$\{\{\s*github\.sha\s*\}\}/g, 'abc123').replace(/\$\{\{\s*vars\.CORE_FIGURE_ENABLED == 'true' && vars\.CORE_HEAD3D_ENABLED == 'true' && '(\w+)' \|\| '(\w+)'\s*\}\}/g, (_m, a: string, b: string) => (VARS.CORE_FIGURE_ENABLED === 'true' && VARS.CORE_HEAD3D_ENABLED === 'true' ? a : b)).replace(/\$\{\{\s*vars\.CORE_FIGURE_ENABLED == 'true' && '(\w+)' \|\| '(\w+)'\s*\}\}/g, (_m, a: string, b: string) => (VARS.CORE_FIGURE_ENABLED === 'true' ? a : b)).replace(/\$\{\{\s*vars\.(\w+)(?:\s*\|\|\s*'([^']*)')?\s*\}\}/g, (_m, n: string, d?: string) => VARS[n] || d || '');
     }
     return env;
   };
@@ -108,6 +108,32 @@ describe.skipIf(!have)('deploy-core.yml: the real service', () => {
     expect(c).toContain("vars.CORE_FIGURE_TOTAL_CAP_YEN || '0'");
     // the variable is optional: the preflight does not demand it
     expect(c.slice(c.indexOf('Preflight'), c.indexOf('google-github-actions/auth'))).not.toContain('CORE_FIGURE');
+  });
+  const head3dOn = (fig: boolean, head: boolean, extra: Record<string, string> = {}) => { const keep = { ...VARS }; VARS.CORE_FIGURE_ENABLED = fig ? 'true' : ''; VARS.CORE_HEAD3D_ENABLED = head ? 'true' : ''; Object.assign(VARS, extra); const e = envOf(); for (const k of Object.keys(VARS)) delete VARS[k]; Object.assign(VARS, keep); return e; };
+  it('the 3D head is OFF unless BOTH CORE_FIGURE_ENABLED and CORE_HEAD3D_ENABLED are true; cap 0 = closed; one head at a time; the avatar cap is shared (default 74 yen)', () => {
+    for (const [fig, head] of [[false, false], [true, false], [false, true]] as const) expect(head3dOn(fig, head)).toMatchObject({ HEAD3D_ENABLED: 'false', HEAD3D_GENERATOR: 'fake', HEAD3D_TOTAL_CAP_YEN: '0' });
+    const on = head3dOn(true, true);
+    expect(on).toMatchObject({ HEAD3D_ENABLED: 'true', HEAD3D_GENERATOR: 'runware', HEAD3D_TOTAL_CAP_YEN: '0', HEAD3D_MAX_CONCURRENT: '1', AVATAR_USER_CAP_YEN: '74', HEAD3D_USER_CAP_YEN: '74', HEAD3D_TIMEOUT_SECONDS: '420', CORE_ENV: 'real', CORE_DEV_AUTH: 'off' });
+    expect(head3dOn(true, true, { CORE_HEAD3D_TOTAL_CAP_YEN: '6100', CORE_AVATAR_USER_CAP_YEN: '80', CORE_HEAD3D_MAX_CONCURRENT: '2' })).toMatchObject({ HEAD3D_TOTAL_CAP_YEN: '6100', AVATAR_USER_CAP_YEN: '80', HEAD3D_USER_CAP_YEN: '80', HEAD3D_MAX_CONCURRENT: '2' });
+    // no new secret: the head goes through the SAME Runware key (Tripo is a Runware model), and no literal key is in the file
+    const c = t.replace(/^\s*#.*$/gm, '');
+    expect(c.match(/RUNWARE_API_KEY=/g)).toHaveLength(1);
+    expect(secretNames()).not.toContain('RUNWARE_API_KEY');
+    expect(c).not.toMatch(/TRIPO/i);
+  });
+  it('the in-process head job has the memory it needs: at least 2 GiB, CPU always allocated, a request time that covers a head', () => {
+    const gi = Number(t.match(/--memory=(\d+)Gi/)?.[1]);
+    expect(gi).toBeGreaterThanOrEqual(2);
+    expect(t).toMatch(/--no-cpu-throttling/);
+    expect(Number(t.match(/--timeout=(\d+)/)?.[1])).toBeGreaterThanOrEqual(300);
+  });
+  it('both head-related settings load as a valid core configuration when everything is on (a typo would crash-loop the revision)', async () => {
+    const { loadConfig } = await import('../src/config');
+    const secrets = { DATABASE_URL: 'postgres://u:p@/db?host=/cloudsql/x', AUTH_PEPPER: 'p'.repeat(40), MAIL_API_KEY: 're_xxxxxxxx', R2_ACCESS_KEY_ID: 'id', R2_SECRET_ACCESS_KEY: 'sec', RUNWARE_API_KEY: 'rw_xxxxxxxx', FIGURE_ROBE_REF_PATH: '/app/assets/figure/robe-ref.webp' /* the Dockerfile sets it */ };
+    const cfg = loadConfig({ ...head3dOn(true, true, { CORE_HEAD3D_TOTAL_CAP_YEN: '6100' }), ...secrets });
+    expect(cfg.HEAD3D_ENABLED).toBe(true); expect(cfg.AVATAR_USER_CAP_YEN).toBe(74); expect(cfg.HEAD3D_TOTAL_CAP_YEN).toBe(6100);
+    const off = loadConfig({ ...head3dOn(false, false), ...secrets, RUNWARE_API_KEY: undefined as never });
+    expect(off.HEAD3D_ENABLED).toBe(false);
   });
   it('is the REAL service: obolo-core, own jobs, own instance and database defaults, no min-instances=1, no test names left', () => {
     const c = t.replace(/^\s*#.*$/gm, '');

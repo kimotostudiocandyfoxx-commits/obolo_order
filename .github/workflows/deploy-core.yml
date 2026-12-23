@@ -108,7 +108,7 @@ jobs:
             --allow-unauthenticated
             --service-account=${{ env.RUNTIME_SA }}
             --add-cloudsql-instances=${{ env.CLOUDSQL_INSTANCE }}
-            --cpu=1 --memory=1Gi --concurrency=40 --min-instances=0 --max-instances=2
+            --cpu=1 --memory=2Gi --concurrency=40 --min-instances=0 --max-instances=2
             --no-cpu-throttling
             --timeout=300
           env_vars: |
@@ -128,6 +128,13 @@ jobs:
             FACE_FIGURE_ENABLED=${{ vars.CORE_FIGURE_ENABLED == 'true' && 'true' || 'false' }}
             FIGURE_GENERATOR=${{ vars.CORE_FIGURE_ENABLED == 'true' && 'runware' || 'fake' }}
             FIGURE_TOTAL_CAP_YEN=${{ vars.CORE_FIGURE_TOTAL_CAP_YEN || '0' }}
+            AVATAR_USER_CAP_YEN=${{ vars.CORE_AVATAR_USER_CAP_YEN || '74' }}
+            HEAD3D_ENABLED=${{ vars.CORE_FIGURE_ENABLED == 'true' && vars.CORE_HEAD3D_ENABLED == 'true' && 'true' || 'false' }}
+            HEAD3D_GENERATOR=${{ vars.CORE_FIGURE_ENABLED == 'true' && vars.CORE_HEAD3D_ENABLED == 'true' && 'runware' || 'fake' }}
+            HEAD3D_TOTAL_CAP_YEN=${{ vars.CORE_HEAD3D_TOTAL_CAP_YEN || '0' }}
+            HEAD3D_USER_CAP_YEN=${{ vars.CORE_AVATAR_USER_CAP_YEN || '74' }}
+            HEAD3D_MAX_CONCURRENT=${{ vars.CORE_HEAD3D_MAX_CONCURRENT || '1' }}
+            HEAD3D_TIMEOUT_SECONDS=420
             R2_ACCOUNT_ID=${{ vars.CORE_R2_ACCOUNT_ID }}
             R2_BUCKET=${{ vars.CORE_R2_BUCKET || 'obolo-core-media' }}
             MEDIA_PUBLIC_BASE=${{ vars.CORE_MEDIA_PUBLIC_BASE }}
@@ -178,6 +185,11 @@ jobs:
 #   CORE_FIGURE_ENABLED=true    optional, DEFAULT OFF: opens the face photo -> figure generation (sets the three face flags true, FIGURE_GENERATOR=runware and mounts the secret
 #                               obolo-core-runware-api-key as RUNWARE_API_KEY); unset = everything stays off exactly as before. Owner steps: CORE-SETUP-JA.md
 #   CORE_FIGURE_TOTAL_CAP_YEN   optional, default 0 = no generation runs even when enabled; the total yen the figure jobs may cost (suggestion in CORE-SETUP-JA.md)
+#   CORE_HEAD3D_ENABLED=true    optional, DEFAULT OFF, only with CORE_FIGURE_ENABLED=true: the member's 3D head (made from the finished figure after it is ready; Tripo is called through the SAME Runware key,
+#                               so no other key exists). Sets HEAD3D_ENABLED=true and HEAD3D_GENERATOR=runware. Needs the 2 GiB memory below (gltf-transform + meshoptimizer run in the process).
+#   CORE_HEAD3D_TOTAL_CAP_YEN   optional, default 0 = no head is made even when enabled; the total yen all head jobs may cost (one head is about 61 yen)
+#   CORE_AVATAR_USER_CAP_YEN    optional, default 74: the most ONE member's avatar (figure + 3D head + robe repaint, failures and re-rolls included) may cost; x 1.08 = the avatar's maximum charge
+#   CORE_HEAD3D_MAX_CONCURRENT  optional, default 1: heads made at the same time per instance (measured: deriving the three sizes + finding the glasses peaks at about 0.36 GiB of process memory for a 14k-triangle head (a 20k master about 0.45 GiB); with the server and the pictures about 0.7 GiB, so 1 GiB was too tight and the service has 2 GiB)
 #   CORE_WITH_FFPROBE=true      optional: put ffprobe in the image (audio / video uploads); default false
 #   CORE_CLOUDSQL_INSTANCE      default PROJECT:asia-northeast1:obolo-core-pg2
 #   CORE_RUNTIME_SA, GCP_DEPLOY_SA, GCP_WIF_PROVIDER (optional overrides)

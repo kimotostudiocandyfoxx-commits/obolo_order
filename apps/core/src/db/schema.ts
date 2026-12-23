@@ -51,7 +51,7 @@ export const users = pgTable('users', {
   /** stage 3B round 4: the robe-repainted variants of the figure ({v: figure version, done: {'sky.full': key}, yen: spent}); reset when the figure is made again */
   robeFigure: jsonb('robe_figure').$type<{ v: number; done: Record<string, string>; yen: number } | null>(),
   head3dVersion: integer('head3d_version'),
-  head3d: jsonb('head3d').$type<{ keys: { r?: string; m?: string; s?: string; card?: string }; fit: { s: number; dy: number; dx?: number; yaw?: number; roll?: number; chin?: number } | null; colours: { skin: string; hair: string } | null } | null>(),
+  head3d: jsonb('head3d').$type<{ keys: { r?: string; m?: string; s?: string; card?: string }; fit: { s: number; dy: number; dx?: number; yaw?: number; roll?: number; chin?: number; glasses?: import('../head3d/glasses').CleanGlasses } | null; colours: { skin: string; hair: string } | null } | null>(),
   lastSeenAt: ts('last_seen_at'),
   test: boolean('test').notNull().default(false),
   createdAt: ts('created_at').notNull().defaultNow(),

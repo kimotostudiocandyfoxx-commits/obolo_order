@@ -85,9 +85,13 @@ const Env = z.object({
    * (0 = never allowed); HEAD3D_DAILY_LIMIT is per member over a rolling 24 hours; HEAD3D_USER_CAP_YEN is the most one member's job may spend.
    */
   HEAD3D_ENABLED: boolFlag,
+  /** stage 3B round 4: find the baked sunglasses in each new head and send their place with the fit, so the plaza draws a clean round pair over them (off by default) */
+  HEAD3D_CLEAN_GLASSES: boolFlag,
   HEAD3D_GENERATOR: z.enum(['fake', 'runware']).default('fake'),
   HEAD3D_DAILY_LIMIT: z.coerce.number().int().min(1).max(20).default(3),
   HEAD3D_TOTAL_CAP_YEN: z.coerce.number().min(0).max(1_000_000).default(0),
+  /** the most ONE member's avatar may cost in total (figure + 3D head + robe repaint, failures and re-rolls included), in yen: the avatar's maximum charge is this x 1.08 (about 80 mana). Both jobs check it. */
+  AVATAR_USER_CAP_YEN: z.coerce.number().min(10).max(1000).default(74),
   HEAD3D_USER_CAP_YEN: z.coerce.number().min(1).max(300).default(120),
   HEAD3D_TIMEOUT_SECONDS: z.coerce.number().int().min(30).max(1800).default(420),
   HEAD3D_MAX_CONCURRENT: z.coerce.number().int().min(1).max(20).default(2),
