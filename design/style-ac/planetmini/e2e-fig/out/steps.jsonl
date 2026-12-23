@@ -33,3 +33,5 @@
 {"at":"2026-12-23T06:58:18.005Z","body":"b2","stage":"views","step":"left","usd":0.03112}
 {"at":"2026-12-23T06:58:18.443Z","body":"b2","stage":"views","step":"back","usd":0.03106}
 {"at":"2026-12-23T07:02:01.230Z","body":"b2","stage":"tripo","step":"tripo","usd":0.3,"s":85}
+{"at":"2026-12-23T08:00:32.643Z","body":"d1","stage":"front","step":"front","v":"A","usd":0.02308,"s":22}
+{"at":"2026-12-23T08:00:57.114Z","body":"d1","stage":"front","step":"front","v":"B","usd":0.02301,"s":24}
