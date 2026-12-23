@@ -256,7 +256,7 @@ export async function removeFigure(d: Pick<FigureDeps, 'db' | 'backend' | 'clock
   const keys = [u?.figureKey, u?.figureThumbKey, ...Object.values(u?.robeFigure?.done ?? {})].filter((k): k is string => !!k); // + the robe-repainted variants
   if (!keys.length) return;
   await d.db.transaction(async (tx) => {
-    await tx.update(users).set({ figureVersion: null, figureKey: null, figureThumbKey: null, robeFigure: null, updatedAt: d.clock() }).where(eq(users.id, userId));
+    await tx.update(users).set({ figureVersion: null, figureKey: null, figureThumbKey: null, robeFigure: u?.robeFigure ? { v: 0, done: {}, yen: u.robeFigure.yen ?? 0 } : null, updatedAt: d.clock() }).where(eq(users.id, userId)); // the variants go, the money spent stays counted (cap + settlement)
     await tx.update(media).set({ state: 'deleted' }).where(and(eq(media.ownerId, userId), inArray(media.storageKey, keys)));
   });
   for (const k of keys) await d.backend.remove(k).catch(() => undefined);
