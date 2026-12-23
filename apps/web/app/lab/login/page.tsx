@@ -10,6 +10,7 @@ import { CORE_URL, setCoreFlag } from '@/lib/core/flag';
 import { coreSession } from '@/lib/core/session';
 import { corePhotoPathOpen, createCoreAdapter } from '@/lib/profile/coreAdapter';
 import { createCoreFigureApi } from '@/lib/profile/figureClient';
+import { resumeDraftOf, shouldResume, type ResumeInfo } from '@/lib/profile/figureFlow';
 import type { Profile } from '@/lib/profile/adapter';
 
 /**
@@ -45,6 +46,7 @@ function Login() {
   useEffect(() => { if (wait <= 0) return; const id = window.setTimeout(() => setWait((n) => n - 1), 1000); return () => window.clearTimeout(id); }, [wait]);
   const [err, setErr] = useState<LoginReason | null>(null);
   const [showPhoto, setShowPhoto] = useState(false);
+  const [resume, setResume] = useState<(ResumeInfo & { birthStored?: boolean }) | null>(null);
   const adapter = useMemo(() => createCoreAdapter(), []);
   const figureApi = useMemo(() => createCoreFigureApi(), []);
   const next = useCallback(() => {
@@ -56,9 +58,16 @@ function Login() {
   const route = useCallback(async () => {
     const r = await adapter.get();
     if (!r.ok) { if (r.error.code === 'UNAUTHENTICATED') setPhase('choose'); else { setErr('network'); setPhase('choose'); } return; }
-    setShowPhoto(await corePhotoPathOpen()); // photo path only when the core's face photo AND figure job are open: otherwise animal / mask, no figure wait
+    const photoOpen = await corePhotoPathOpen();
+    setShowPhoto(photoOpen); // photo path only when the core's face photo AND figure job are open: otherwise animal / mask, no figure wait
+    // a reload while the figure is made: the profile was saved early, so the core says "complete", but the job is the truth: resume the waiting (or failure) screen instead of "おかえり"
+    setResume(null);
+    if (photoOpen && r.value.avatar?.kind === 'face') {
+      const job = await figureApi.status();
+      if (job.ok && shouldResume(r.value, job.value)) { setResume({ job: job.value, draft: resumeDraftOf(r.value, null), birthStored: true }); setPhase('profile'); return; }
+    }
     setPhase(r.value.complete ? 'ready' : 'profile'); // a new account (isNewAccount) is always incomplete, so it lands in the profile flow
-  }, [adapter]);
+  }, [adapter, figureApi]);
   useEffect(() => {
     if (!CORE_URL) { setPhase('nocore'); return; }
     setCoreFlag(true);
@@ -100,7 +109,7 @@ function Login() {
   if (phase === 'nocore') return col(<>{title('コアが ないよ')}</>);
   if (phase === 'profile') {
     return (
-      <ProfileFlow adapter={adapter} figureApi={showPhoto ? figureApi : undefined} look={look} showPhoto={showPhoto} labNotes={false} onSaved={() => undefined} onDone={() => { window.location.assign(next()); }} />
+      <ProfileFlow adapter={adapter} figureApi={showPhoto ? figureApi : undefined} resume={resume ?? undefined} look={look} showPhoto={showPhoto} labNotes={false} onSaved={() => undefined} onDone={() => { window.location.assign(next()); }} />
     );
   }
   if (phase === 'ready') {

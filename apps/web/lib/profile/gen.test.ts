@@ -46,7 +46,7 @@ describe('generation wait state machine', () => {
     const fl = mockGenerator('fail');
     const p1 = fl({ photoUrl: 'x', ears: null }, new AbortController().signal);
     await vi.advanceTimersByTimeAsync(4000);
-    expect(await p1).toEqual({ ok: false });
+    expect(await p1).toEqual({ ok: false, code: 'upstream' });
     const p2 = fl({ photoUrl: 'x', ears: null }, new AbortController().signal);
     await vi.advanceTimersByTimeAsync(3000);
     expect(await p2).toEqual({ ok: true });

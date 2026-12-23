@@ -38,7 +38,9 @@ export type StageProps = {
   onRotate: (delta: -1 | 1) => void;
   /** the animal step's look: 'mirrors' (DEFAULT, owner 2026-12-22) = a carousel of whole pre-made mirrors, one per animal, the mirrors themselves are the selector; 'holo' = the cloud mirror stays and hologram ears change on it; 'big' = the chosen animal drawn big (lab flags ?animalstage=) */
   animalStage?: 'mirrors' | 'holo' | 'big';
-  /** generation failed and the member asked again */
+  /** why the generation failed, in two groups: 'photo' = the picture was unusable, 'other' = anything else (the failed screen words it; default 'other') */
+  failKind?: 'photo' | 'other';
+  /** generation failed and the member asked again (the failed screen's ONE button) */
   onRetry: () => void;
   /** (Stage 2C, optional, backward compatible) the stage shows the LIVE front camera in the mirror and hands the shot over as a file (memory only, never stored / uploaded); without it, or when the camera is denied, a tap calls onShutter (file input) */
   onCapture?: (file: File) => void;

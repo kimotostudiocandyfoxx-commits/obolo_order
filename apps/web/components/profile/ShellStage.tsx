@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ABSORB_MS, waitPhase } from '@/lib/profile/gen';
+import { FAIL_TEXT, RETRY_TEXT } from '@/lib/profile/figureFlow';
 import type { EarId } from '@/lib/profile/ears';
 import { MEMBER_COLORS, type MemberColorId } from '@/lib/planet/memberColor';
 import { GLASS_EARS, GLASS_CLOUD, Glass } from './AnimalMirror';
@@ -34,7 +35,9 @@ const CSS = `
 .sh-mirror{position:absolute;left:50%;top:46%;width:var(--ms,330px);height:var(--ms,330px);margin:0;transform:translate(-50%,-50%);z-index:3;pointer-events:none;animation:shabsorb 1.35s cubic-bezier(.55,0,.85,.45) both}
 .sh-fail .sh-svg{animation:shshake .55s ease-in-out 3 both}
 .sh-marks{position:absolute;inset:0;pointer-events:none;opacity:0}.sh-fail .sh-marks{opacity:1;transition:opacity .5s ease .1s}
-.sh-retry{position:absolute;left:50%;bottom:46%;transform:translateX(-50%);z-index:5;min-width:44px;min-height:44px;padding:0 20px;border-radius:999px;border:3px solid #1d1633;background:#fff6de;color:#1d1633;font:900 16px/1 inherit;font-family:inherit;cursor:pointer}
+.sh-failbox{position:absolute;left:50%;bottom:47%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:14px;width:min(92%,420px)}
+.sh-failtext{margin:0;text-align:center;font:900 18px/1.45 inherit;font-family:inherit;color:#fff6de;text-shadow:0 1px 0 rgba(29,22,51,.9),0 0 3px rgba(29,22,51,.9)}
+.sh-retry{position:static;z-index:5;min-width:44px;min-height:48px;padding:0 28px;border-radius:999px;border:3px solid #1d1633;background:#fff6de;color:#1d1633;font:900 16px/1 inherit;font-family:inherit;cursor:pointer}
 .sh-holo{position:absolute;inset:0 0 6% 0;z-index:2;display:flex;flex-direction:column}
 .sh-holo.rise{animation:shrise 1.15s cubic-bezier(.2,.8,.2,1) both}
 .sh-holo.rise.lines{-webkit-mask-image:repeating-linear-gradient(to bottom,#000 0 2px,rgba(0,0,0,.35) 2px 4px);mask-image:repeating-linear-gradient(to bottom,#000 0 2px,rgba(0,0,0,.35) 2px 4px)}
@@ -111,12 +114,14 @@ export type ShellStageProps = {
   photoUrl: string | null;
   colour: MemberColorId | null;
   wide?: boolean;
+  /** the failed screen's sentence: 'photo' (the picture could not be read) or 'other' */
+  failKind?: 'photo' | 'other';
   onRetry: () => void;
   /** the hologram (rises above the open shell once `ready`) */
   children?: ReactNode;
 };
 
-export function ShellStage({ state, startedAt, ears, photoUrl, colour, wide, onRetry, children }: ShellStageProps) {
+export function ShellStage({ state, startedAt, ears, photoUrl, colour, wide, failKind = 'other', onRetry, children }: ShellStageProps) {
   const mountAt = useRef(Date.now());
   const from = startedAt ?? mountAt.current;
   const [now, setNow] = useState(() => Date.now());
@@ -168,7 +173,12 @@ export function ShellStage({ state, startedAt, ears, photoUrl, colour, wide, onR
       )}
       {state === 'ready' && <div className="sh-ell" aria-hidden />}
       {state === 'ready' && <div className={`sh-holo hov${rise ? ' rise' : ''}${lines ? ' lines' : ''}`} data-hologram={rise ? 'rising' : 'settled'}>{children}</div>}
-      {state === 'failed' && <button type="button" className="sh-retry" onClick={onRetry} aria-label="もういちど" data-retry>もういちど</button>}
+      {state === 'failed' && (
+        <div className="sh-failbox" role="alert" data-fail-box>
+          <p className="sh-failtext" data-fail-text={failKind}>{FAIL_TEXT[failKind]}</p>
+          <button type="button" className="sh-retry" onClick={onRetry} aria-label={RETRY_TEXT} data-retry>{RETRY_TEXT}</button>
+        </div>
+      )}
     </div>
   );
 }

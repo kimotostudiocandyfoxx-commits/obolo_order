@@ -115,7 +115,7 @@ export function Stage2D(p: StageProps & { look?: Look; wide?: boolean }) {
   const waiting = p.photo.state === 'generating' || p.photo.state === 'failed' || p.photo.state === 'ready';
   const shelled = (inner: ReactNode) => (
     <div className="pf-fig" data-stage={p.step} data-photo-state={p.photo.state} style={{ position: 'relative' }}>
-      <ShellStage state={p.photo.state as 'generating' | 'ready' | 'failed'} startedAt={p.photo.startedAt} ears={p.animal} photoUrl={p.photo.url} colour={p.colour} wide={wide} onRetry={p.onRetry}>{inner}</ShellStage>
+      <ShellStage state={p.photo.state as 'generating' | 'ready' | 'failed'} startedAt={p.photo.startedAt} ears={p.animal} photoUrl={p.photo.url} colour={p.colour} wide={wide} failKind={p.failKind} onRetry={p.onRetry}>{inner}</ShellStage>
     </div>
   );
   if (p.step === 'colour') return waiting ? shelled(<ColourDepth p={p} figH={figH} wide={wide} acc={acc} t={t} />) : <ColourDepth p={p} figH={figH} wide={wide} acc={acc} t={t} />;

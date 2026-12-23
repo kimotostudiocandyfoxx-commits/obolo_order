@@ -50,7 +50,8 @@ export type Action =
   | { t: 'shirushiMask'; id: MaskId }
   | { t: 'wear'; v: 'eyes' | 'forehead' }
   | { t: 'ears'; id: EarId }
-  | { t: 'next'; now?: Date }
+  | { t: 'next'; now?: Date; /** false = a figure is needed and is not ready (pending / failed / not started): the colour step cannot be left. Default true (no figure involved). */ figureOk?: boolean }
+  | { t: 'toFace' } /* the failure screen's retry when the picture is gone: start again at the photo (the only way back once a generation has started) */
   | { t: 'back'; /** the figure generation has started: the photo and the animal are baked into it, so the member cannot go back to them (colour and robe stay free) */ locked?: boolean }
   | { t: 'reset' };
 
@@ -168,8 +169,9 @@ export function reduce(d: Draft, a: Action): Draft {
     case 'shirushiMask': return needsGlasses(d) ? { ...d, maskId: a.id, glasses: null, glassesWear: 'eyes' } : d;
     case 'wear': return needsGlasses(d) && (a.v === 'eyes' || foreheadAllowed(d)) ? { ...d, glassesWear: a.v } : d;
     case 'ears': return needsEars(d) ? { ...d, ears: a.id } : d;
-    case 'next': { const st = stepsFor(d, a.now); const i = st.indexOf(d.step); return canAdvance(d, a.now) && i >= 0 && i < st.length - 1 ? { ...d, step: st[i + 1] } : d; }
+    case 'next': { const st = stepsFor(d, a.now); const i = st.indexOf(d.step); if (a.figureOk === false && (d.step === 'colour' || d.step === 'confirm')) return d; return canAdvance(d, a.now) && i >= 0 && i < st.length - 1 ? { ...d, step: st[i + 1] } : d; }
     case 'back': { const st = stepsFor(d); const i = st.indexOf(d.step); return canGoBack(d, !!a.locked) ? { ...d, step: st[i - 1] } : d; }
+    case 'toFace': return d.face?.kind === 'photo' ? { ...d, step: 'face', face: { ...d.face, taken: false } } : d;
     case 'reset': return initialDraft();
   }
 }

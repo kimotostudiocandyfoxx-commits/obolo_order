@@ -1,10 +1,12 @@
 'use client';
 
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ProfileFlow } from '@/components/profile/ProfileFlow';
 import { createMockAdapter } from '@/lib/profile/adapter';
 import { genModeOf, mockGenerator } from '@/lib/profile/gen';
+import { createMockFigureApi, clearMockFigure } from '@/lib/profile/mockFigureApi';
+import { resumeDraftOf, shouldResume, type ResumeInfo } from '@/lib/profile/figureFlow';
 import { isAnimalId } from '@/lib/profile/animals';
 import { isEarId } from '@/lib/profile/ears';
 import { type Draft, type Step } from '@/lib/profile/flow';
@@ -18,6 +20,7 @@ import { isRobeStyle } from '@/lib/memberColor/robeRecolour';
  *   ?look=night|paper   visual direction (default night)
  *   ?step=name|birth|face|colour|robe|confirm   start at a step with a prepared draft (the lab stills): ?name=  ?birth=2008-05  ?animal=fox  ?photo=1  ?mc=<colour>  ?robe=whitish|full
  *   ?gen=fast|slow|fail   the MOCK generation wait (fast ~3 s, slow ~45 s, fail = the first try fails, the retry works)
+ *   ?figureapi=1        use the core-style figure job (lib/profile/mockFigureApi.ts: same shapes and rules as POST / GET face-photo, job kept in sessionStorage so a reload resumes it); ?gen= also picks its mode (+ failphoto, failever), ?genms=8000 sets the duration
  *   ?now=2026-12-22     fix the clock     ?notes=1  show the lab-only notes
  * A face photo is kept in memory only; nothing is uploaded or stored (lib/profile/flags.ts FACE_PHOTO_ENABLED = false).
  */
@@ -29,6 +32,19 @@ function Lab() {
   const [run, setRun] = useState(0);
   const gm = q.get('gen');
   const generator = useMemo(() => mockGenerator(genModeOf(gm)), [gm, run]);
+  const figureApi = useMemo(() => (q.get('figureapi') === '1' ? createMockFigureApi({ mode: genModeOf(gm), ms: Number(q.get('genms')) || undefined }) : undefined), [q, gm, run]);
+  // a reload while the (mock) job runs: the same resume the real login page does
+  const [resume, setResume] = useState<(ResumeInfo & { birthStored?: boolean }) | null | undefined>(undefined);
+  useEffect(() => {
+    if (!figureApi) { setResume(null); return; }
+    void (async () => {
+      const job = await figureApi.status(); const prof = await adapter.get();
+      if (job.ok && prof.ok && prof.value.avatar?.kind === 'face' && shouldResume(prof.value, job.value)) {
+        const b = (q.get('birth') ?? '').match(/^(\d{4})-(\d{1,2})$/);
+        setResume({ job: job.value, draft: resumeDraftOf(prof.value, b ? { year: Number(b[1]), month: Number(b[2]) } : null), birthStored: !b });
+      } else setResume(null);
+    })();
+  }, [figureApi, adapter, q]);
   const initial = useMemo<Partial<Draft>>(() => {
     const s = q.get('step') as Step | null;
     const o: Partial<Draft> = {};
@@ -50,9 +66,9 @@ function Lab() {
   }, [q]);
   return (
     <>
-      <ProfileFlow key={run} generator={generator} adapter={adapter} look={look} now={now} initial={initial} labNotes={q.get('notes') !== '0'} showPhoto={q.get('photoui') !== '0'} animalStage={q.get('animalstage') === 'holo' ? 'holo' : q.get('animalstage') === 'big' ? 'big' : 'mirrors'} />
+      {resume !== undefined && <ProfileFlow key={run} generator={generator} figureApi={figureApi} resume={resume ?? undefined} adapter={adapter} look={look} now={now} initial={initial} labNotes={q.get('notes') !== '0'} showPhoto={q.get('photoui') !== '0'} animalStage={q.get('animalstage') === 'holo' ? 'holo' : q.get('animalstage') === 'big' ? 'big' : 'mirrors'} />}
       {q.get('chrome') !== '0' && (
-        <button type="button" onClick={() => { try { localStorage.removeItem('obolo.profile.mock.v4'); } catch { /* */ } setRun((n) => n + 1); }} style={{ position: 'fixed', right: 8, bottom: 8, zIndex: 9, minWidth: 44, minHeight: 44, fontSize: 11, opacity: 0.5, background: 'none', border: '1px solid #8883', color: 'inherit', borderRadius: 8 }}>lab: reset</button>
+        <button type="button" onClick={() => { try { localStorage.removeItem('obolo.profile.mock.v4'); } catch { /* */ } clearMockFigure(); setRun((n) => n + 1); }} style={{ position: 'fixed', right: 8, bottom: 8, zIndex: 9, minWidth: 44, minHeight: 44, fontSize: 11, opacity: 0.5, background: 'none', border: '1px solid #8883', color: 'inherit', borderRadius: 8 }}>lab: reset</button>
       )}
     </>
   );
