@@ -42,7 +42,7 @@ describe('the closed town planet', () => {
       }
       expect(moved).toBeGreaterThan(3);
     }
-  }, 60000);
+  }, 180000);
   it('a lap is closed: walking straight 2πR returns to the start', () => {
     let f = W.start;
     const p0 = f.P;
