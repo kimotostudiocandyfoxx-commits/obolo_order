@@ -40,3 +40,6 @@
 - 2026-12-23T06:56 body-lab views/b2 dry: stage views, estimate ¥10
 - 2026-12-23T06:58 body-lab views/b2 views: ¥9.64
 - 2026-12-23T06:58 body-lab views/b2 total ¥9.64
+- 2026-12-23T06:59 body-lab tripo/b2 dry: stage tripo, estimate ¥46.5
+- 2026-12-23T07:02 body-lab tripo/b2 tripo: ¥46.50
+- 2026-12-23T07:02 body-lab tripo/b2 total ¥46.50
