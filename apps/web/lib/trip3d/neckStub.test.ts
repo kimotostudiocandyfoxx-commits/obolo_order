@@ -17,3 +17,12 @@ describe('addNeckStub', () => {
     expect(g.attributes.uv.count).toBe(pos.count);
   });
 });
+
+import { isSTier, S_TIER_SCALE } from './friendKits';
+describe('S tier', () => {
+  it('is recognised by its file name and scaled up a little (its lenses render narrower)', () => {
+    expect(isSTier('https://x/h3/ab/u/3/s.glb')).toBe(true); expect(isSTier('/lab/planet-mini/heads/ft/e10/s.glb?v=2')).toBe(true);
+    expect(isSTier('https://x/h3/ab/u/3/m.glb')).toBe(false); expect(isSTier('/a/ms.glb')).toBe(false);
+    expect(S_TIER_SCALE).toBeGreaterThan(1);
+  });
+});

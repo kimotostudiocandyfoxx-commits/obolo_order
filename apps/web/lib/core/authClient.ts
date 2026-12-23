@@ -7,13 +7,29 @@ import { coreSession, type CoreSession } from './session';
 export const CODE_LENGTH = 6;
 export const cleanCode = (s: string): string => s.replace(/\D/g, '').slice(0, CODE_LENGTH);
 export const isEmailLike = (s: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
-/** invite codes look like ABCDE-FGHJK: letters/digits and hyphens; the core does the real check, this only trims what was typed */
-export const cleanInvite = (s: string): string => s.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
+/**
+ * Invite codes: the SAME normalisation as the core (apps/core/src/auth/invites.ts normalizeInvite): upper case, no spaces or hyphens, O -> 0, I / L -> 1;
+ * 10 characters of the Crockford alphabet (0-9 A-Z without I L O U). The server never says whether a code is valid, so the screen checks the shape itself.
+ */
+export const INVITE_LENGTH = 10;
+export const inviteChars = (s: string): string => s.normalize('NFKC').toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-HJKMNP-TV-Z]/g, '').slice(0, INVITE_LENGTH);
+/** what is shown in the field while typing / after a paste: XXXXX-XXXXX */
+export const formatInvite = (s: string): string => { const c = inviteChars(s); return c.length > 5 ? `${c.slice(0, 5)}-${c.slice(5)}` : c; };
+/** a complete code shape (10 valid characters); the core does the real check */
+export const inviteShapeOk = (s: string): boolean => inviteChars(s).length === INVITE_LENGTH;
+export const cleanInvite = formatInvite;
+
+export type LoginMode = 'new' | 'back';
+/** the send button: a first-timer needs a valid-looking e-mail AND a complete invite code; a returning member needs only the e-mail */
+export const canSend = (mode: LoginMode, email: string, invite: string): boolean => isEmailLike(email) && (mode === 'back' || inviteShapeOk(invite));
+const MODE_KEY = 'obolo.core.loginMode';
+export const rememberedMode = (store: Pick<Storage, 'getItem'> | null = (() => { try { return localStorage; } catch { return null; } })()): LoginMode | null => { try { const v = store?.getItem(MODE_KEY); return v === 'new' || v === 'back' ? v : null; } catch { return null; } };
+export const rememberMode = (m: LoginMode, store: Pick<Storage, 'setItem'> | null = (() => { try { return localStorage; } catch { return null; } })()): void => { try { store?.setItem(MODE_KEY, m); } catch { /* private mode */ } };
 
 export type VerifyOut = { session: CoreSession; isNewAccount: boolean };
 
 export async function requestCode(email: string, inviteCode?: string, net: Net = {}): Promise<CoreRes<{ ok: true; resendAfterSeconds: number }>> {
-  const invite = inviteCode ? cleanInvite(inviteCode) : '';
+  const invite = inviteCode && inviteShapeOk(inviteCode) ? formatInvite(inviteCode) : '';
   return coreRequest('POST', '/v1/auth/code/request', { email: email.trim(), ...(invite ? { inviteCode: invite } : {}) }, { ...net, token: () => null });
 }
 

@@ -54,3 +54,15 @@
 - 2026-12-23T07:26 core-lab 1 people, dry=false, estimate ¥62, cap ¥80; derive libs ok
 - 2026-12-23T07:29 core-lab e04: ok ¥60.5, model 153 s, derive 12 s, tris {"r":14000,"m":3500,"s":720}, fit {"s":1.6898,"dy":-0.0363,"dx":0.0012,"yaw":-0.0071,"roll":-0.0021,"chin":0.3634}
 - 2026-12-23T07:29 core-lab total ¥60.5
+- 2026-12-23T07:57 recolour-lab c1 sky:whitish: ¥3.44, 17 s
+- 2026-12-23T07:57 recolour-lab c1 sky:full: ¥3.44, 16 s
+- 2026-12-23T07:58 recolour-lab c1 sakura:whitish: ¥3.44, 16 s
+- 2026-12-23T07:58 recolour-lab c1 sakura:full: ¥3.44, 17 s
+- 2026-12-23T07:58 recolour-lab c1 total ¥13.76
+- 2026-12-23T08:00 body-lab front/d1 front A: ¥3.58
+- 2026-12-23T08:00 body-lab front/d1 front B: ¥3.57
+- 2026-12-23T08:00 body-lab front/d1 total ¥7.14
+- 2026-12-23T08:02 body-lab views/d1 views: ¥9.64
+- 2026-12-23T08:02 body-lab views/d1 total ¥9.64
+- 2026-12-23T08:05 body-lab tripo/d1 tripo: ¥46.50
+- 2026-12-23T08:05 body-lab tripo/d1 total ¥46.50

@@ -5,7 +5,7 @@ import { ProfileFlow } from '@/components/profile/ProfileFlow';
 import { PlateButton, Backdrop, TAP } from '@/components/profile/ui';
 import { FONT, TOKENS, type Tokens } from '@/components/profile/theme';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
-import { CODE_LENGTH, cleanCode, cleanInvite, isEmailLike, loginReason, logout, requestCode, verifyCode, type LoginReason } from '@/lib/core/authClient';
+import { CODE_LENGTH, canSend, cleanCode, formatInvite, rememberMode, rememberedMode, type LoginMode, loginReason, logout, requestCode, verifyCode, type LoginReason } from '@/lib/core/authClient';
 import { CORE_URL, setCoreFlag } from '@/lib/core/flag';
 import { coreSession } from '@/lib/core/session';
 import { coreFacePhotoOpen, createCoreAdapter } from '@/lib/profile/coreAdapter';
@@ -18,7 +18,7 @@ import type { Profile } from '@/lib/profile/adapter';
  *   ?look=night|paper   ?next=/lab/moon-chat   where 「つきへ」 goes (a path on this site)
  * Token storage: lib/core/session.ts (localStorage, own key; choice documented there).
  */
-type Phase = 'boot' | 'email' | 'code' | 'profile' | 'ready' | 'nocore';
+type Phase = 'boot' | 'choose' | 'email' | 'code' | 'profile' | 'ready' | 'nocore';
 const WORDS: Record<LoginReason, string> = {
   email: 'メールを たしかめてね',
   code: 'コードが ちがうよ',
@@ -40,6 +40,9 @@ function Login() {
   const [invite, setInvite] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<LoginMode>('back');
+  const [wait, setWait] = useState(0); // seconds until the next code may be asked for
+  useEffect(() => { if (wait <= 0) return; const id = window.setTimeout(() => setWait((n) => n - 1), 1000); return () => window.clearTimeout(id); }, [wait]);
   const [err, setErr] = useState<LoginReason | null>(null);
   const [showPhoto, setShowPhoto] = useState(false);
   const adapter = useMemo(() => createCoreAdapter(), []);
@@ -52,22 +55,26 @@ function Login() {
   // where a returning visitor lands: a saved session with a complete profile skips the profile flow
   const route = useCallback(async () => {
     const r = await adapter.get();
-    if (!r.ok) { if (r.error.code === 'UNAUTHENTICATED') setPhase('email'); else { setErr('network'); setPhase('email'); } return; }
+    if (!r.ok) { if (r.error.code === 'UNAUTHENTICATED') setPhase('choose'); else { setErr('network'); setPhase('choose'); } return; }
     setShowPhoto(await coreFacePhotoOpen());
     setPhase(r.value.complete ? 'ready' : 'profile'); // a new account (isNewAccount) is always incomplete, so it lands in the profile flow
   }, [adapter]);
   useEffect(() => {
     if (!CORE_URL) { setPhase('nocore'); return; }
     setCoreFlag(true);
-    if (coreSession.get()) void route(); else setPhase('email');
+    if (coreSession.get()) { void route(); return; }
+    const m = rememberedMode();
+    if (m) { setMode(m); setPhase('email'); } else setPhase('choose');
   }, [route]);
 
   const send = async () => {
-    if (busy || !isEmailLike(email)) { if (!isEmailLike(email)) setErr('email'); return; }
+    if (busy || wait > 0 || !canSend(mode, email, invite)) return;
     setBusy(true); setErr(null);
-    const r = await requestCode(email, invite);
+    const r = await requestCode(email, mode === 'new' ? invite : undefined);
     setBusy(false);
-    if (!r.ok) { setErr(loginReason(r.error)); return; }
+    if (!r.ok) { setErr(loginReason(r.error)); if (r.error.status === 429) setWait(r.error.retryAfter ?? 60); return; }
+    rememberMode(mode);
+    setWait(r.value.resendAfterSeconds || 60);
     setCode(''); setPhase('code');
   };
   const verify = async () => {
@@ -78,7 +85,7 @@ function Login() {
     await route();
     setBusy(false);
   };
-  const out = async () => { setBusy(true); await logout(); setBusy(false); setEmail(''); setCode(''); setInvite(''); setErr(null); setPhase('email'); };
+  const out = async () => { setBusy(true); await logout(); setBusy(false); setEmail(''); setCode(''); setInvite(''); setErr(null); setPhase('choose'); };
 
   const col = (children: ReactNode) => (
     <div data-login data-phase={phase} style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column', background: t.bg, color: t.ink, fontFamily: FONT, overflow: 'hidden' }}>
@@ -111,23 +118,35 @@ function Login() {
       {field(t, 21, <input data-code aria-label="コード" value={code} onChange={(e) => setCode(cleanCode(e.target.value))} inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={CODE_LENGTH} placeholder="000000"
         onKeyDown={(e) => { if (e.key === 'Enter') void verify(); }} style={inputStyle(t, { fontSize: 32, letterSpacing: '.3em', textAlign: 'center' })} />)}
       {note}
+      {mode === 'new' && <p data-hint="invite" style={{ margin: '4px 4px 0', fontWeight: 500, fontSize: 14, lineHeight: 1.5, color: t.sub }}>メールが こないときは、しょうたいコードを たしかめてね</p>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 'auto' }}>
         <PlateButton t={t} seed={22} disabled={busy || cleanCode(code).length !== CODE_LENGTH} onClick={verify} data-cta="verify">はいる</PlateButton>
+        <PlateButton t={t} seed={24} primary={false} disabled={busy || wait > 0} onClick={send} data-cta="resend" data-wait={wait}>{wait > 0 ? `もういちど おくる (${wait})` : 'もういちど おくる'}</PlateButton>
         <PlateButton t={t} seed={23} primary={false} onClick={() => { setErr(null); setPhase('email'); }} data-cta="back">もどる</PlateButton>
       </div>
     </>);
   }
+  if (phase === 'choose') {
+    return col(<>
+      {title('はいる')}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18, marginTop: 'auto', marginBottom: 'auto' }}>
+        <PlateButton t={t} seed={41} onClick={() => { setMode('new'); setErr(null); setPhase('email'); }} data-cta="mode-new" style={{ minHeight: 88, fontSize: 24 }}>はじめて</PlateButton>
+        <PlateButton t={t} seed={42} primary={false} onClick={() => { setMode('back'); setErr(null); setPhase('email'); }} data-cta="mode-back" style={{ minHeight: 88, fontSize: 24 }}>おかえり</PlateButton>
+      </div>
+    </>);
+  }
   return col(<>
-    {title('はいる')}
+    {title(mode === 'new' ? 'はじめて' : 'おかえり')}
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {field(t, 31, <input data-email aria-label="メール" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="メール" autoComplete="email" inputMode="email" autoCapitalize="off" autoCorrect="off" spellCheck={false}
         onKeyDown={(e) => { if (e.key === 'Enter') void send(); }} style={inputStyle(t)} />)}
-      {field(t, 32, <input data-invite aria-label="しょうたいコード" value={invite} onChange={(e) => setInvite(cleanInvite(e.target.value))} placeholder="しょうたいコード" autoCapitalize="characters" autoCorrect="off" spellCheck={false}
-        onKeyDown={(e) => { if (e.key === 'Enter') void send(); }} style={inputStyle(t, { fontSize: 20, letterSpacing: '.08em' })} />)}
+      {mode === 'new' && field(t, 32, <input data-invite aria-label="しょうたいコード" value={invite} onChange={(e) => setInvite(formatInvite(e.target.value))} onPaste={(e) => { e.preventDefault(); setInvite(formatInvite(e.clipboardData.getData('text'))); }} placeholder="しょうたいコード" autoCapitalize="characters" autoCorrect="off" spellCheck={false}
+        onKeyDown={(e) => { if (e.key === 'Enter') void send(); }} style={inputStyle(t, { fontSize: 22, letterSpacing: '.12em' })} />)}
     </div>
     {note}
-    <div style={{ marginTop: 'auto', minHeight: TAP }}>
-      <PlateButton t={t} seed={33} disabled={busy} onClick={send} data-cta="send">コードを おくる</PlateButton>
+    <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <PlateButton t={t} seed={33} disabled={busy || wait > 0 || !canSend(mode, email, invite)} onClick={send} data-cta="send">コードを おくる</PlateButton>
+      <PlateButton t={t} seed={34} primary={false} onClick={() => { setErr(null); setPhase('choose'); }} data-cta="mode-change">もどる</PlateButton>
     </div>
   </>);
 }

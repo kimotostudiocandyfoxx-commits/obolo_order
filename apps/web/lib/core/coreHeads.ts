@@ -1,12 +1,17 @@
 import { coreActive, coreDevUser } from './flag';
 import { coreRequest } from './request';
 import { coreSession } from './session';
-import { headAssetOf, registerHeadAsset, type Head3dInput, type HeadAsset } from '@/lib/user/head3d';
+import { headAssetOf, mcOf, registerHeadAsset, type Head3dInput, type HeadAsset } from '@/lib/user/head3d';
+import type { MemberColorId } from '@/lib/planet/memberColor';
+import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
 
 /** at most this many friends' own heads are asked for at once (the ring order = nearest first): each is one small file (S tier ~13 KB) before the friends' heads show */
 export const MAX_FRIEND_HEADS = 12;
-export type CoreHeads = { me: HeadAsset | null; friends: Record<string, HeadAsset> };
-const NONE: CoreHeads = { me: null, friends: {} };
+export type CoreHeads = { me: HeadAsset | null; friends: Record<string, HeadAsset>; /** every friend's robe colour + style by user id (friends without a head too) */ robes: Record<string, { color: MemberColorId; style: RobeStyle }> };
+const NONE: CoreHeads = { me: null, friends: {}, robes: {} };
+
+/** the figure body is the default for core-driven plazas (a core head exists); ?body=fig forces it, ?body=moon keeps the Moon body; without core nothing changes */
+export const useFigBody = (param: string | null, heads: Pick<CoreHeads, 'me' | 'friends'>): boolean => param === 'fig' || (param !== 'moon' && (heads.me != null || Object.keys(heads.friends).length > 0));
 
 /**
  * The 3D heads of the signed-in member and of their Moon friends from the core (own profile + the friend ring, no request per friend), for the plaza.
@@ -22,8 +27,8 @@ export async function loadCoreHeads(timeoutMs = 1500): Promise<CoreHeads> {
     coreRequest<{ head3d?: Head3dInput | null; memberColor?: string | null; robeStyle?: string | null }>('GET', '/v1/me/profile', undefined, opt),
     coreRequest<{ items: Array<{ userId: string; head3d?: Head3dInput | null; memberColor?: string | null; robeStyle?: string | null }> }>('GET', '/v1/me/moon/friends?limit=30', undefined, opt),
   ]).then(([p, r]): CoreHeads => {
-    const out: CoreHeads = { me: p.ok ? headAssetOf(p.value.head3d, p.value.memberColor, p.value.robeStyle) : null, friends: {} };
-    if (r.ok) for (const f of r.value.items) { if (Object.keys(out.friends).length >= MAX_FRIEND_HEADS) break; const a = headAssetOf(f.head3d, f.memberColor, f.robeStyle); if (a) out.friends[f.userId] = a; }
+    const out: CoreHeads = { me: p.ok ? headAssetOf(p.value.head3d, p.value.memberColor, p.value.robeStyle) : null, friends: {}, robes: {} };
+    if (r.ok) for (const f of r.value.items) { const rb = mcOf(f.memberColor, f.robeStyle); if (rb) out.robes[f.userId] = rb; if (Object.keys(out.friends).length >= MAX_FRIEND_HEADS) break; const a = headAssetOf(f.head3d, f.memberColor, f.robeStyle); if (a) out.friends[f.userId] = a; }
     if (out.me) registerHeadAsset(out.me);
     for (const a of Object.values(out.friends)) registerHeadAsset(a);
     return out;
