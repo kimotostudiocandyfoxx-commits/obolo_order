@@ -23,7 +23,7 @@ export const accessoryWords = (earsId: string): string =>
  */
 export function directPrompt(earsId: string, fix = ''): string {
   return (
-    'Draw ONE cute full-body chibi character, standing, facing the viewer with a slight three-quarter turn, on a plain white background. ' +
+    'Draw ONE cute full-body chibi character, standing perfectly UPRIGHT and STRICTLY FRONTAL: facing the camera head-on, the head, shoulders, hips and feet all square to the viewer (NO three-quarter turn, NO head tilt, NO lean, NO contrapposto), left and right sides symmetrical, on a plain white background. ' +
     'The FIRST reference picture is a photo of the person this character must be. Redraw that person\'s HEAD as a cute chibi head (round soft head, big friendly eyes, small simple nose, ' +
     'ONE fixed gentle expression: a small closed smile) painted in the same soft storybook style, keeping them clearly recognisable: the same face shape, age, skin tone ' +
     '(deep and dark skin stays exactly as deep and dark, fair skin stays fair), eyebrows, freckles, beard or moustache, and EXACTLY the same hair style, hair length, parting and hair colour; ' +

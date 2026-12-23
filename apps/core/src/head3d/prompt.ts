@@ -7,16 +7,18 @@ const EARS: Record<string, string> = {
 export const earsOf = (id: string): string => EARS[id] ?? `${id.replace(/-/g, ' ')} ears`;
 const acc = (earsId: string) => `the SAME round dark sunglasses with a thin gold rim, lenses covering both eyes (the thin gold arms run back along the temples), and the SAME ${earsOf(earsId)} standing on the head in the same place, size and colour`;
 
+/** long hair, braids and ponytails keep their FULL length (the old "picture ends at the neck" wording cut them at the chin, stage 3B round 3) */
 export const ORTHO =
-  'Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. ' +
-  'The picture ends at the bottom of the short neck: NO robe, NO hood, NO collar, NO shoulders, NO clothing of any kind below the neck (a hijab or turban is not clothing and stays).';
+  'Orthographic turnaround reference for a 3D modeller: exactly one head with its hair, centred with a margin, camera level at the middle of the head, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. ' +
+  'Below the head there is only the short bare neck and the HAIR: long hair, braids or ponytails keep their FULL length exactly as in the reference and hang down in front of and behind the shoulders to the chest or waist; the picture is tall enough for the lowest hair. ' +
+  'NO robe, NO hood, NO collar, NO shoulders, NO body and NO clothing of any kind (a hijab or turban is not clothing and stays).';
 
 const fixed = (fix: string) => (fix ? ' IMPORTANT, fix this from the last try: ' + fix : '');
 
 /** the head-only FRONT view from the figure's head crop (the figure is already a stylised chibi: no photo is involved here) */
 export const frontPrompt = (earsId: string, fix = ''): string =>
   `The reference picture is the upper part of a finished chibi character (a person in a red hooded robe). Draw ONLY this character's HEAD as a clean FRONT view for a 3D modeller: exactly the same face, skin tone (deep and dark skin stays as deep and dark), hair style, hair length, parting and hair colour, and any turban or hijab exactly as it is, with ${acc(earsId)}, and the same gentle small closed smile. ` +
-  'NO hood, NO robe, NO collar, NO shoulders, NO body: only the head with its hair and a short bare neck. Long hair, braids or ponytails simply hang down below the chin with NOTHING behind them: no top, no shirt, no dark fabric. ' +
+  'NO hood, NO robe, NO collar, NO shoulders, NO body: only the head with its hair and a short bare neck. Long hair, braids or ponytails keep their FULL length and hang down with NOTHING behind them: no top, no shirt, no dark fabric. ' +
   `Keep the soft hand-painted storybook gouache style of the reference (visible brush strokes, matte colours, clean brown outlines), NOT a 3D render. Seen exactly from the FRONT. ${ORTHO}${fixed(fix)}`;
 
 export const sidePrompt = (earsId: string, side: 'left' | 'back', fix = ''): string =>

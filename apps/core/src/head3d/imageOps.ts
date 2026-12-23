@@ -2,6 +2,8 @@ import type { Head3dImageOps, RgbaImage } from './types';
 
 /** the sharp calls the head job needs (typed loosely: sharp is a core dependency, but its types are not imported here so tests can fake it) */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/** share of the figure height kept for the head reference: 0.68 so long hair and braids are inside it (0.42 cut them) */
+const HEAD_CROP_H = 0.68;
 export type SharpLike = (input?: any, opts?: any) => any;
 
 /** image operations of the REAL modeller (everything is local and free) */
@@ -37,7 +39,7 @@ export function sharpOps(sharp: SharpLike): ModelOps {
     },
     async headCrop(figure) {
       const m = await sharp(figure).ensureAlpha().trim({ threshold: 10 }).toBuffer({ resolveWithObject: true });
-      const top = await sharp(m.data).extract({ left: 0, top: 0, width: m.info.width, height: Math.round(m.info.height * 0.42) }).toBuffer();
+      const top = await sharp(m.data).extract({ left: 0, top: 0, width: m.info.width, height: Math.round(m.info.height * HEAD_CROP_H) }).toBuffer();
       return flat(top);
     },
     flatSquare: (b) => flat(b),
