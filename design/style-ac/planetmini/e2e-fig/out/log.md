@@ -18,3 +18,9 @@
 - 2026-12-23T05:47 body-lab views/b1 total ¥9.64
 - 2026-12-23T05:49 body-lab tripo/b1 tripo: ¥46.50
 - 2026-12-23T05:49 body-lab tripo/b1 total ¥46.50
+- 2026-12-23T06:34 frontal-lab frontal e02: ¥5.06, 26 s
+- 2026-12-23T06:35 frontal-lab frontal e05: ¥5.06, 27 s
+- 2026-12-23T06:35 frontal-lab frontal e10: ¥5.06, 22 s
+- 2026-12-23T06:36 frontal-lab frontal e03: ¥5.06, 25 s
+- 2026-12-23T06:36 frontal-lab frontal e07: ¥5.07, 28 s
+- 2026-12-23T06:36 frontal-lab frontal total ¥25.32
