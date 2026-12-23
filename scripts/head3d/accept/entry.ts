@@ -28,7 +28,15 @@ scene.add(hero.root);
   const frame = 0.7867 / 0.95, aspect = W / H;
   cam.left = cx - (frame * aspect) / 2; cam.right = cx + (frame * aspect) / 2; cam.bottom = bb.min.y - frame * 0.025; cam.top = cam.bottom + frame;
   cam.updateProjectionMatrix(); cam.position.set(cx, 0, 10); cam.lookAt(cx, 0, 0);
+  // ?view=plaza: the plaza's third-person camera (perspective 38 deg, a little above, 3/4 turn 25 deg); ?view=lie: the sofa pose (the plaza rotates the whole player group so the face looks up: lying on the back) seen from the seated camera (above the face, tilted from the feet side)
+  const view = q.get('view');
+  if (view === 'plaza' || view === 'lie') {
+    const pc = new THREE.PerspectiveCamera(view === 'lie' ? 42 : 38, W / H, 0.05, 50);
+    if (view === 'lie') { hero.root.rotation.x = -Math.PI / 2; hero.root.position.y = 0; scene.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(hero.root), c2 = b2.getCenter(new THREE.Vector3()); pc.position.set(c2.x, c2.y + 1.15, c2.z + 0.32); pc.lookAt(c2.x, c2.y, c2.z + 0.04); }
+    else { hero.root.rotation.y = 0.44; scene.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(hero.root), c2 = b2.getCenter(new THREE.Vector3()); pc.position.set(c2.x, c2.y + 0.42, c2.z + 1.55); pc.lookAt(c2.x, c2.y + 0.05, c2.z); }
+    pc.updateProjectionMatrix(); (window as any).pcam = pc;
+  }
   (window as any).box = { hgt, bb: [bb.min.toArray(), bb.max.toArray()], ok };
   return ok;
 });
-(window as any).shot = () => { r.render(scene, cam); return c.toDataURL('image/png'); };
+(window as any).shot = () => { r.render(scene, (window as any).pcam ?? cam); return c.toDataURL('image/png'); };

@@ -53,7 +53,6 @@ export function computeHeadFit(i: FitInputs): HeadFit | null {
   const h = i.head, f = i.figure;
   const est = chinFromFace(h);
   const chin = est != null && Math.abs(est - i.chin) > 0.08 ? est : i.chin; // long hair in front of the chin: trust the face, not the mesh
-  const chinOver = chin !== i.chin;
   if (h.lensDistFrac == null || h.glassesYUp == null || f.lensDistFrac == null || f.glassesYUp == null) return null;
   const s = ((f.lensDistFrac * FIGURE_H) / (h.lensDistFrac * HEAD_H * CAL_S)) * (1 + HAIR_K * Math.max(0, LONG_REF - h.lensDistFrac));
   const target = f.glassesYUp * FIGURE_H;
@@ -71,7 +70,7 @@ export function computeHeadFit(i: FitInputs): HeadFit | null {
   // the 2D face is turned a little when its glasses sit off the middle of its own head: turn the 3D head the same way (small, clamped)
   const off = i.headCentreX == null ? 0 : (f.glassesXFromCentre ?? 0) - i.headCentreX;
   const yaw = i.noPose ? 0 : clamp(YAW_SIGN * off * 2, -FIT_YAW_MAX, FIT_YAW_MAX);
-  return { s: +sc.toFixed(4), dy: +clamp(target - predicted + DY_BIAS, -FIT_DY_MAX, FIT_DY_MAX).toFixed(4), dx: +dx.toFixed(4), yaw: +yaw.toFixed(4), roll: +roll.toFixed(4), ...(chinOver ? { chin: +chin.toFixed(4) } : {}) };
+  return { s: +sc.toFixed(4), dy: +clamp(target - predicted + DY_BIAS, -FIT_DY_MAX, FIT_DY_MAX).toFixed(4), dx: +dx.toFixed(4), yaw: +yaw.toFixed(4), roll: +roll.toFixed(4), ...(chin !== i.chin ? { chin: +chin.toFixed(4) } : {}) };
 }
 
 const hex = (r: number, g: number, b: number) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');

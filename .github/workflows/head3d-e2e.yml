@@ -120,6 +120,7 @@ jobs:
           export M3D_TOOLS=$PWD/tools ONLY="$ONLY_IDS" STAGES="$STAGES_IN" MAX_YEN="$MAXY" PAR="$PAR_IN"
           if [ "$SCRIPT_IN" = "frontal" ]; then VARIANT="${VARIANT_IN:-frontal}" ONLY="$ONLY_IDS" DRY="${DRY_IN:-1}" node scripts/head3d/frontal-lab.mjs "$DIR"
           elif [ "$SCRIPT_IN" = "body" ]; then STAGE="${STAGE_IN:-front}" SRC="${SRC_IN}" TAG="${TAG_IN:-b1}" DRY="${DRY_IN:-1}" node scripts/head3d/body-lab.mjs "$DIR"
+          elif [ "$SCRIPT_IN" = "recolour" ]; then SRC="${SRC_IN}" TAG="${TAG_IN:-c1}" COLOURS="${VARIANT_IN}" DRY="${DRY_IN:-1}" node scripts/head3d/recolour-lab.mjs "$DIR"
           elif [ "$SCRIPT_IN" = "core" ]; then DRY="${DRY_IN:-1}" HEAD3D_LIBS_DIR=$PWD/tools tools/node_modules/.bin/tsx scripts/head3d/core-lab.mts "$DIR"
           elif [ "$SCRIPT_IN" = "figure" ]; then DRY="${DRY_IN:-1}" LONG="$([ "$VARIANT_IN" = long ] && echo 1 || echo 0)" node scripts/head3d/figure-lab.mjs "$DIR"; else node scripts/head3d/e2e.mjs "$DIR"; fi
       - name: Raw models of earlier runs (artifacts)
@@ -162,7 +163,7 @@ jobs:
           git config user.name "head3d-e2e"
           git config user.email "head3d-e2e@users.noreply.github.com"
           git add -f "$DIR/out/log.md" "$DIR/out/steps.jsonl" 2>/dev/null || true
-          for p in "$DIR"/out/*/*.webp "$DIR"/out/*/core "$DIR"/out/body "$DIR"/out/frontal "$DIR"/out/*/views "$DIR"/out/*/tripo.done "$DIR"/out/*/tiers; do
+          for p in "$DIR"/out/*/*.webp "$DIR"/out/*/core "$DIR"/out/body "$DIR"/out/frontal "$DIR"/out/recolour "$DIR"/out/*/views "$DIR"/out/*/tripo.done "$DIR"/out/*/tiers; do
             [ -e "$p" ] && git add -f "$p"
           done
           git diff --cached --quiet && exit 0

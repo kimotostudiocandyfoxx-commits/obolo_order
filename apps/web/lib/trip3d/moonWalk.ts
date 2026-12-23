@@ -64,7 +64,7 @@ export const FIG_BODY_URL = '/lab/head3d/body/body-fig.glb';
 export const FIG_BODY: BodyProfile = {
   url: FIG_BODY_URL, neck: 0.47, hipY: 0.19, hipX: 0.04, shoulderY: 0.4, shoulderX: 0.09, elbowY: 0.33, elbowX: 0.12, armDown: 0,
   walkHz: 1.6, runHz: 2.0, stride: strideFig(1, 0), strideRun: strideFig(1, 1), neckPatch: false, maskUrl: '/lab/head3d/body/body-fig.mask.png',
-  skinGate: (x, y) => (Math.abs(x) > 0.12 && y > 0.2 && y < 0.29) || (y > 0.45 && Math.abs(x) < 0.07),
+  skinGate: (x, y) => (Math.abs(x) > 0.125 && y > 0.2 && y < 0.24) || (y > 0.45 && Math.abs(x) < 0.07),
   rig(geo) {
     const P = geo.attributes.position as THREE.BufferAttribute;
     const out = new Float32Array(P.count * 4);
@@ -370,7 +370,7 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
         const sk = nHeads ? skins[f.who % nHeads] : null;
         const skc = sk ?? c.set(SKIN_DEFAULT);
         aSkin.setXYZ(n, skc.r, skc.g, skc.b);
-        const mc = P.maskUrl ? o.robeMc?.(f.who) ?? null : null;
+        const mc = P.maskUrl ? f.mc ?? o.robeMc?.(f.who) ?? null : null;
         const rv = mc ? robeVecCached(mc.color, mc.style) : null;
         aR.forEach((a, k) => { const v4 = rv ? rv['ABCD'[k] as 'A'] : [0, 0, 0, 0]; a.setXYZW(n, v4[0], v4[1], v4[2], v4[3]); });
         // the head: the body's neck (leaning, bobbing, twisting) plus the chin fit, delegated to Jupiter's head code ('sit' neck 0.325)

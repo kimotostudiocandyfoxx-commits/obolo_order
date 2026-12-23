@@ -108,6 +108,8 @@ export type WorldOpts = {
   /** stage 3B: ?body=fig draws the body modelled from the 2D figure body for the hero and the friends (the Moon body stays the default until it is accepted) */
   bodyProfile?: BodyProfile;
   friendHeads?: Record<string, HeadAsset>;
+  /** stage 3B: every friend's member colour + robe style by user id (friends without a generated head too) */
+  friendRobes?: Record<string, { color: MemberColorId; style: RobeStyle }>;
   pics: string[];
   /** the seated view: folders of round thumbnails ('folders', default) or the old arc of pictures ('arc'); null source = the arc */
   browse?: { /** the layered sky backdrop (the big 3D planet at the bottom); onPick = a swipe chose a planet, onLocked = it wanted a locked one */ sky?: { onPick: (id: string) => void; onLocked: () => void; startId?: string } | null; source: CollectionSource | null;  /** the planetarium type direction (seated planet space) */ pl?: TypeSet | null; reduced: boolean; onEvent: (e: BrowseEvent) => void };
@@ -325,7 +327,7 @@ export function createMoonWorld(o: WorldOpts) {
   // ---- friends: the Jupiter simplified kit, Jupiter's placement / rise / facing rules ----
   const source = effectiveSource(o.friendSource);
   const moonKit = source !== 'jupiterKit';
-  const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16, (m, key) => bend(m, key), source, o.bodyUrl, { heads: o.heads, realHeads: o.realHeads ?? (o.light ? 2 : undefined), ...(o.friendHeads ? { coreHeads: o.friendHeads } : {}), ...(o.bodyProfile ? { profile: o.bodyProfile } : {}) });
+  const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16, (m, key) => bend(m, key), source, o.bodyUrl, { heads: o.heads, realHeads: o.realHeads ?? (o.light ? 2 : undefined), ...(o.friendHeads ? { coreHeads: o.friendHeads } : {}), ...(o.friendRobes ? { friendRobes: o.friendRobes } : {}), ...(o.bodyProfile ? { profile: o.bodyProfile } : {}) });
   scene.add(kitFriends.group);
   // owner 12/21: the Moon's own brush dust / rise-in looked meh: the default is now JUPITER's brush effects (jupFx.ts); ?lift=old / ?lift=always keep the Moon's own for comparison
   const mfx = createMoonFx({ scene, cam, light: o.light });

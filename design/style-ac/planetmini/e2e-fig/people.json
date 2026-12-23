@@ -9,6 +9,6 @@
   { "id": "e10", "ears": "fox", "figure": "apps/web/public/lab/face-figure/e10.D.webp", "hair": "platinum ponytail, pale skin" },
   { "id": "e03", "ears": "bear", "cover": "turban", "figure": "apps/web/public/lab/face-figure/e03.D.webp", "hair": "navy turban, full beard" },
   { "id": "e07", "ears": "sheep", "figure": "apps/web/public/lab/face-figure/e07.D.webp", "hair": "long box braids, dark skin" },
-  { "id": "e04", "ears": "rabbit", "cover": "hijab", "figure": "design/style-ac/planetmini/e2e-fig/out/frontal/frontal/e04.webp", "hair": "sage-green hijab, light brown skin" }
+  { "id": "e04", "ears": "cat", "cover": "hijab", "figure": "design/style-ac/planetmini/e2e-fig/out/frontal/frontal/e04.webp", "hair": "sage-green hijab, light brown skin" }
  ]
 }
