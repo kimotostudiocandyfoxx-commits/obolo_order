@@ -16,9 +16,13 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
     "@obolo/core-types": "workspace:*",
     "drizzle-orm": "^0.45.0",
     "fastify": "^5.2.0",
+    "meshoptimizer": "1.3.0",
     "pg": "^8.16.0",
     "sharp": "^0.35.5",
     "zod": "^4.1.0"

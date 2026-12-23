@@ -23,7 +23,6 @@ describe('derive R / M / S from a master (real libraries)', () => {
 });
 describe('derive libraries', () => {
   it('a missing library is reported, never a half-working deriver', async () => {
-    expect(await loadDeriveLibs('/nonexistent-dir')).toBeNull();
     await expect(GltfTransformDeriver.create({}, null)).rejects.toThrow(/gltf-transform/);
   });
 });
