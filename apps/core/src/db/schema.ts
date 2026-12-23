@@ -268,6 +268,14 @@ export const invites = pgTable('invites', {
   expiresAt: ts('expires_at'),
   usedAt: ts('used_at'),
   usedBy: uuid('used_by').references(() => users.id),
+  /** mana the invite carries (tenths), credited to the new member's gift bucket when the invite is claimed; funding says who paid for it (migration 0018) */
+  manaTenths: integer('mana_tenths').notNull().default(0),
+  funding: text('funding').notNull().default('none'),
+  /** null = a purchased invite whose payment has not arrived yet: it cannot be used */
+  fundedAt: ts('funded_at'),
+  orderId: uuid('order_id'),
+  inviterId: uuid('inviter_id').references(() => users.id),
+  mintedBy: text('minted_by'),
   test: boolean('test').notNull(),
 });
 export const sessions = pgTable(

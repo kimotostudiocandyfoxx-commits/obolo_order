@@ -35,24 +35,24 @@ describe('buckets and spend order', () => {
     expect([a.fromMonthly, a.fromGem]).toEqual([300, 0]);
     const b = await spend(u, 700, 'order-2'); // 580 monthly left, then 120 from gem
     expect([b.fromMonthly, b.fromGem]).toEqual([580, 120]);
-    expect(await balancesOf(w.db, u)).toEqual({ monthly: 0, gem: 380 });
+    expect(await balancesOf(w.db, u)).toMatchObject({ monthly: 0, gem: 380 });
     await ok();
   });
   it('a spend that cannot be covered writes nothing and leaves the balances alone (MANA_SHORT)', async () => {
     const u = await w.user('l-short');
     await grant(u, 'monthly', 50, 'g-short');
     await expectCode(spend(u, 51, 'short-1'), 'MANA_SHORT');
-    expect(await balancesOf(w.db, u)).toEqual({ monthly: 50, gem: 0 });
+    expect(await balancesOf(w.db, u)).toMatchObject({ monthly: 50, gem: 0 });
     // the same key may be tried again after top-up: the failed try left no record
     await grant(u, 'gem', 1, 'g-short2');
     expect((await spend(u, 51, 'short-1')).fromGem).toBe(1);
     await ok();
   });
   it('MONTHLY_MANA_BUYS_WORKS=off: a work purchase can only use gem mana', () => {
-    expect(splitSpend({ monthly: 500, gem: 80 }, 80, 'work_purchase', false)).toEqual({ monthly: 0, gem: 80, short: 0 });
-    expect(splitSpend({ monthly: 500, gem: 30 }, 80, 'work_purchase', false)).toEqual({ monthly: 0, gem: 30, short: 50 });
-    expect(splitSpend({ monthly: 500, gem: 80 }, 80, 'work_purchase', true)).toEqual({ monthly: 80, gem: 0, short: 0 });
-    expect(splitSpend({ monthly: 500, gem: 80 }, 80, 'making', false)).toEqual({ monthly: 80, gem: 0, short: 0 }); // the switch is for buying works only
+    expect(splitSpend({ monthly: 500, gem: 80 }, 80, 'work_purchase', false)).toMatchObject({ monthly: 0, gem: 80, short: 0 });
+    expect(splitSpend({ monthly: 500, gem: 30 }, 80, 'work_purchase', false)).toMatchObject({ monthly: 0, gem: 30, short: 50 });
+    expect(splitSpend({ monthly: 500, gem: 80 }, 80, 'work_purchase', true)).toMatchObject({ monthly: 80, gem: 0, short: 0 });
+    expect(splitSpend({ monthly: 500, gem: 80 }, 80, 'making', false)).toMatchObject({ monthly: 80, gem: 0, short: 0 }); // the switch is for buying works only
   });
   it('amounts must be positive whole tenths', async () => {
     const u = await w.user('l-amt');
@@ -68,7 +68,7 @@ describe('buckets and spend order', () => {
     expect(await expireMonthly(w.db, w.ctx(), { userId: u, key: 'e-x1' })).toBe(400);
     expect(await expireMonthly(w.db, w.ctx(), { userId: u, key: 'e-x1' })).toBe(400); // replay answers the same
     expect(await expireMonthly(w.db, w.ctx(), { userId: u, key: 'e-x2' })).toBe(0); // nothing left
-    expect(await balancesOf(w.db, u)).toEqual({ monthly: 0, gem: 100 });
+    expect(await balancesOf(w.db, u)).toMatchObject({ monthly: 0, gem: 100 });
     await ok();
   });
 });
@@ -104,7 +104,7 @@ describe('idempotency', () => {
     const r2 = await refundSpend(w.db, w.ctx(), { userId: u, fromMonthly: 30, fromGem: 50, reason: 'making_refund', key: 'ir-r' });
     expect(r2.replayed).toBe(true);
     expect(r2.txId).toBe(r1.txId);
-    expect(await balancesOf(w.db, u)).toEqual({ monthly: 30, gem: 100 });
+    expect(await balancesOf(w.db, u)).toMatchObject({ monthly: 30, gem: 100 });
     await ok();
   });
 });
@@ -117,7 +117,7 @@ describe('double spend (concurrency)', () => {
     expect(rs.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     const rej = rs.find((r) => r.status === 'rejected') as PromiseRejectedResult;
     expect((rej.reason as CoreError).code).toBe('MANA_SHORT');
-    expect(await balancesOf(w.db, u)).toEqual({ monthly: 0, gem: 0 });
+    expect(await balancesOf(w.db, u)).toMatchObject({ monthly: 0, gem: 0 });
     await ok();
   });
   it('twenty parallel spends of 1 mana against 7: exactly seven succeed', async () => {
@@ -142,8 +142,8 @@ describe('double spend (concurrency)', () => {
     await grant(a, 'gem', 100, 'cu-ga');
     await grant(b, 'gem', 100, 'cu-gb');
     await Promise.all([spend(a, 100, 'cu-a'), spend(b, 40, 'cu-b')]);
-    expect(await balancesOf(w.db, a)).toEqual({ monthly: 0, gem: 0 });
-    expect(await balancesOf(w.db, b)).toEqual({ monthly: 0, gem: 60 });
+    expect(await balancesOf(w.db, a)).toMatchObject({ monthly: 0, gem: 0 });
+    expect(await balancesOf(w.db, b)).toMatchObject({ monthly: 0, gem: 60 });
     await ok();
   });
 });
@@ -268,10 +268,10 @@ describe('earnings: sale, seller leaves', () => {
     const s = await postSale(w.db, w.ctx(), { buyerId: buyer, sellerId: seller, workId: '00000000-0000-4000-8000-000000000004', priceYen: 8, key: 'l-sale' });
     const feeBefore = await balanceOfAccount(w.db, platformAcct('platform_yen_fee'));
     const after = await balancesOf(w.db, buyer);
-    expect(after).toEqual({ monthly: 0, gem: 40 });
+    expect(after).toMatchObject({ monthly: 0, gem: 40 });
     const r = await postSellerLeavesRefund(w.db, w.ctx(), { purchaseId: '00000000-0000-4000-8000-0000000000a4', buyerId: buyer, sellerId: seller, fromMonthly: s.fromMonthly, fromGem: s.fromGem, priceYen: 8 });
     expect(r.replayed).toBe(false);
-    expect(await balancesOf(w.db, buyer)).toEqual({ monthly: 20, gem: 100 });
+    expect(await balancesOf(w.db, buyer)).toMatchObject({ monthly: 20, gem: 100 });
     expect(await balanceOfAccount(w.db, userAcct(seller, 'earnings'))).toBe(0);
     expect(await balanceOfAccount(w.db, platformAcct('platform_yen_fee'))).toBe(feeBefore - 64);
     await ok();

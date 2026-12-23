@@ -43,7 +43,7 @@ export async function startMaking(q: Q, m: MoneyConfig, o: { userId: string; mod
       .insert(makingJobs)
       .values({
         id, userId: o.userId, idempotencyKey: o.key, model: o.model, units: o.units, costMicroYen: quote.costMicroYen, priceTenths: quote.priceTenths,
-        spentMonthlyTenths: spent.fromMonthly, spentGemTenths: spent.fromGem, externalRef: o.externalRef ?? null, test: m.test, createdAt: o.now,
+        spentMonthlyTenths: spent.fromMonthly, spentGemTenths: spent.fromGem, spentGiftTenths: spent.fromGift, spentOperatorTenths: spent.fromOperator, externalRef: o.externalRef ?? null, test: m.test, createdAt: o.now,
       })
       .onConflictDoNothing()
       .returning();
@@ -80,7 +80,7 @@ export async function failMaking(q: Q, m: MoneyConfig, o: { jobId: string; now: 
     const j = await lockedJob(tx, o.jobId);
     if (j.state === 'refunded') return j;
     if (j.state === 'done') throw new CoreError('STATE_CONFLICT', 'This making already finished');
-    await refundSpend(tx, moneyCtx(m, o.now), { userId: j.userId, fromMonthly: j.spentMonthlyTenths, fromGem: j.spentGemTenths, reason: 'making_refund', key: `making-refund:${j.id}`, refType: 'making_job', refId: j.id });
+    await refundSpend(tx, moneyCtx(m, o.now), { userId: j.userId, fromMonthly: j.spentMonthlyTenths, fromGem: j.spentGemTenths, fromGift: j.spentGiftTenths, fromOperator: j.spentOperatorTenths, reason: 'making_refund', key: `making-refund:${j.id}`, refType: 'making_job', refId: j.id });
     const [r] = await tx.update(makingJobs).set({ state: 'refunded', finishedAt: o.now }).where(eq(makingJobs.id, j.id)).returning();
     return r;
   });

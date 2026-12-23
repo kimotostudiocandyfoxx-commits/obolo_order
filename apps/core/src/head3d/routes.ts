@@ -46,10 +46,13 @@ export function registerHead3dRoutes(app: FastifyInstance, d: Head3dDeps & { aut
   return {
     /** called by the figure job when a figure is ready: errors (closed gate, daily limit, cap, a job already running) are swallowed and logged: the figure stays */
     startAfterFigure: (userId, figure) => {
-      if (!head3dOpen(d.cfg, !!d.modeller && !!d.deriver)) return;
+      if (!head3dOpen(d.cfg, !!d.modeller && !!d.deriver)) { void d.billing?.finishHead(userId, { delivered: false, costYen: 0 }); return; }
       void startHead3dJob(d, userId, { figure: Buffer.from(figure) })
         .then((r) => track(r.done))
-        .catch((e) => d.log?.({ msg: 'head3d not started', code: (e as CoreError).code ?? 'error' }));
+        .catch(async (e) => {
+          d.log?.({ msg: 'head3d not started', code: (e as CoreError).code ?? 'error' });
+          await d.billing?.finishHead(userId, { delivered: false, costYen: 0 }); // the head never started: its held maximum goes back in full
+        });
     },
   };
 }

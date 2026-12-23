@@ -63,7 +63,7 @@ describe('renewal: storage fee first, reset, grant', () => {
     for (let d = '2026-10-20'; d < '2026-11-19'; d = addDays(d, 1)) await snapshotStorageDay(w.db, w.money, d);
     const r = await renew(u, '2026-11-19T00:00:00Z');
     expect(r).toMatchObject({ storageFeeTenths: 25, storagePaidTenths: 25, storageDebtTenths: 0, expiredTenths: 855, grantedTenths: 880, replayed: false });
-    expect(await mana(u)).toEqual({ monthly: 880, gem: 0 });
+    expect(await mana(u)).toMatchObject({ monthly: 880, gem: 0 });
     // the order inside the ledger: the storage spend, then the reset, then the grant
     const rows = await w.db
       .select({ reason: ledgerTxs.reason, delta: ledgerEntries.delta, at: ledgerEntries.createdAt })
@@ -85,7 +85,7 @@ describe('renewal: storage fee first, reset, grant', () => {
     // 40 GB -> 1000 tenths: 880 from monthly, 120 from gems; then monthly 880 is granted again
     const r = await renew(u, '2026-11-19T00:00:00Z');
     expect(r).toMatchObject({ storageFeeTenths: 1000, storagePaidTenths: 1000, storageDebtTenths: 0, expiredTenths: 0 });
-    expect(await mana(u)).toEqual({ monthly: 880, gem: 500 - 120 });
+    expect(await mana(u)).toMatchObject({ monthly: 880, gem: 500 - 120 });
   });
   it('no carry-over: what is left of the monthly mana is gone at the renewal', async () => {
     const u = await w.user('r-reset');
@@ -136,7 +136,7 @@ describe('a fee that cannot be paid: debt, 30-day grace, nothing is deleted', ()
     // 100 GB for 30 days = 2500 tenths; 880 (old monthly) + 880 (new grant) paid, 740 left
     const r = await renew(u, '2026-11-19T00:00:00Z');
     expect(r).toMatchObject({ storageFeeTenths: 2500, storageDebtTenths: 740, grantedTenths: 880 });
-    expect(await mana(u)).toEqual({ monthly: 0, gem: 0 });
+    expect(await mana(u)).toMatchObject({ monthly: 0, gem: 0 });
     const bill = (await w.db.select().from(storageBills).where(eq(storageBills.userId, u)))[0];
     expect(bill.graceStartedAt).toEqual(new Date('2026-11-19T00:00:00Z'));
     expect(bill.paidTenths).toBe(1760);
@@ -156,7 +156,7 @@ describe('a fee that cannot be paid: debt, 30-day grace, nothing is deleted', ()
 
     // topping up pays the debt at once and opens the door again
     await w.req('POST', '/v1/test/mana', u, { bucket: 'gem', tenths: 1000 });
-    expect(await mana(u)).toEqual({ monthly: 0, gem: 260 });
+    expect(await mana(u)).toMatchObject({ monthly: 0, gem: 260 });
     expect((await storageStanding(w.db, w.money, u, w.clock())).state).toBe('ok');
     expect((await w.req('POST', '/v1/making', u, { model: 'image.fast', units: 1 }, { 'idempotency-key': 'd-making-002' })).statusCode).toBe(201);
     expect((await verifyLedger(w.db, true)).problems).toEqual([]);

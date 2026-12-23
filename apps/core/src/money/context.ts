@@ -7,6 +7,10 @@ import { loadModelCosts, type ModelCost } from './modelCosts';
 export interface MoneyConfig {
   test: boolean;
   rule: PriceRule;
+  /** the rule jobs are SETTLED with (actual cost x (1 + margin); fee share 0 unless SETTLE_FEE_BPS) */
+  settleRule: PriceRule;
+  avatar: { enabled: boolean; maxTenths: number; figureMaxTenths: number; headMaxTenths: number; holdMaxMinutes: number; fxYenPerUsd: number };
+  inviteGiftTenths: number;
   storage: StorageRule;
   models: Readonly<Record<string, ModelCost>>;
   monthlyBuysWorks: boolean;
@@ -21,6 +25,9 @@ export function moneyConfigOf(cfg: CoreConfig): MoneyConfig {
   return {
     test: cfg.CORE_ENV === 'test',
     rule,
+    settleRule: { feeBps: cfg.SETTLE_FEE_BPS, marginBps: cfg.MANA_MARGIN_BPS },
+    avatar: { enabled: cfg.AVATAR_BILLING_ENABLED, maxTenths: Math.round(cfg.AVATAR_MAX_MANA * 10), figureMaxTenths: Math.round(cfg.AVATAR_FIGURE_MAX_MANA * 10), headMaxTenths: Math.max(0, Math.round(cfg.AVATAR_MAX_MANA * 10) - Math.round(cfg.AVATAR_FIGURE_MAX_MANA * 10)), holdMaxMinutes: cfg.HOLD_MAX_MINUTES, fxYenPerUsd: cfg.FX_YEN_PER_USD },
+    inviteGiftTenths: Math.round(cfg.INVITE_GIFT_MANA * 10),
     storage: { manaPerGbTenths: cfg.STORAGE_MANA_PER_GB_TENTHS, minFeeTenths: cfg.MIN_STORAGE_FEE_TENTHS, gbBytes: cfg.STORAGE_GB_BYTES },
     models: loadModelCosts(cfg.MODEL_COSTS_JSON),
     monthlyBuysWorks: cfg.MONTHLY_MANA_BUYS_WORKS === 'on',

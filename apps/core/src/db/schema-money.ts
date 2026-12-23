@@ -1,4 +1,4 @@
-import { bigint, boolean, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { bigint, boolean, date, index, integer, jsonb, numeric, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { users } from './schema';
 
 /**
@@ -70,6 +70,8 @@ export const makingJobs = pgTable('making_jobs', {
   priceTenths: integer('price_tenths').notNull(),
   spentMonthlyTenths: integer('spent_monthly_tenths').notNull(),
   spentGemTenths: integer('spent_gem_tenths').notNull(),
+  spentGiftTenths: integer('spent_gift_tenths').notNull().default(0),
+  spentOperatorTenths: integer('spent_operator_tenths').notNull().default(0),
   state: text('state').notNull().default('charged'),
   externalRef: text('external_ref'),
   test: boolean('test').notNull(),
@@ -132,7 +134,90 @@ export const renewals = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.periodStart] })],
 );
 
+/** mana reserved for a job whose real cost is known at the end (migration 0018); `taken` = what each bucket gave, so the rest goes back to the same buckets */
+export const manaHolds = pgTable(
+  'mana_holds',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    purpose: text('purpose').notNull(),
+    holdKey: text('hold_key').notNull(),
+    refType: text('ref_type'),
+    refId: text('ref_id'),
+    maxTenths: integer('max_tenths').notNull(),
+    taken: jsonb('taken').$type<Record<string, number>>().notNull(),
+    state: text('state').notNull().default('held'),
+    chargedTenths: integer('charged_tenths'),
+    costMicroYen: bigint('cost_micro_yen', { mode: 'number' }),
+    createdAt: ts('created_at').notNull().defaultNow(),
+    finishedAt: ts('finished_at'),
+    test: boolean('test').notNull(),
+  },
+  (t) => [index('mana_holds_open_idx').on(t.userId)],
+);
+
+export const manaCharges = pgTable('mana_charges', {
+  id: uuid('id').primaryKey(),
+  userId: uuid('user_id').notNull().references(() => users.id),
+  holdId: uuid('hold_id').notNull().unique().references(() => manaHolds.id),
+  purpose: text('purpose').notNull(),
+  provider: text('provider'),
+  usdMicro: bigint('usd_micro', { mode: 'number' }),
+  fxYenPerUsd: numeric('fx_yen_per_usd', { precision: 10, scale: 4 }),
+  costMicroYen: bigint('cost_micro_yen', { mode: 'number' }).notNull(),
+  feeBps: integer('fee_bps').notNull(),
+  marginBps: integer('margin_bps').notNull(),
+  uncappedTenths: integer('uncapped_tenths').notNull(),
+  chargedTenths: integer('charged_tenths').notNull(),
+  capped: boolean('capped').notNull(),
+  absorbedMicroYen: bigint('absorbed_micro_yen', { mode: 'number' }).notNull().default(0),
+  detail: jsonb('detail').$type<Record<string, unknown>>().notNull().default({}),
+  test: boolean('test').notNull(),
+  createdAt: ts('created_at').notNull().defaultNow(),
+});
+
+export const orders = pgTable(
+  'orders',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    provider: text('provider').notNull(),
+    providerSessionId: text('provider_session_id'),
+    providerPaymentId: text('provider_payment_id'),
+    kind: text('kind').notNull(),
+    amountYen: integer('amount_yen').notNull(),
+    manaTenths: integer('mana_tenths').notNull(),
+    taxRateBps: integer('tax_rate_bps').notNull(),
+    taxYen: integer('tax_yen').notNull(),
+    status: text('status').notNull().default('created'),
+    idempotencyKey: text('idempotency_key').notNull(),
+    checkoutUrl: text('checkout_url'),
+    livemode: boolean('livemode').notNull(),
+    inviteId: uuid('invite_id'),
+    receiptNo: text('receipt_no').unique(),
+    failureCode: text('failure_code'),
+    paidAt: ts('paid_at'),
+    refundedAt: ts('refunded_at'),
+    refundedYen: integer('refunded_yen').notNull().default(0),
+    test: boolean('test').notNull(),
+    createdAt: ts('created_at').notNull().defaultNow(),
+    updatedAt: ts('updated_at').notNull().defaultNow(),
+  },
+  (t) => [index('orders_user_idx').on(t.userId, t.createdAt)],
+);
+
+export const paymentEvents = pgTable('payment_events', {
+  id: uuid('id').primaryKey(),
+  provider: text('provider').notNull(),
+  eventId: text('event_id').notNull(),
+  type: text('type').notNull(),
+  orderId: uuid('order_id').references(() => orders.id),
+  outcome: text('outcome').notNull(),
+  test: boolean('test').notNull(),
+  receivedAt: ts('received_at').notNull().defaultNow(),
+});
+
 /** the tables of 0003 (schema.test.ts compares each with the migrated database); works.create_key is added to schema.ts */
-export const moneyTables = { accounts, ledgerTxs, ledgerEntries, makingJobs, costEvents, storageDays, storageBills, renewals };
+export const moneyTables = { accounts, ledgerTxs, ledgerEntries, makingJobs, costEvents, storageDays, storageBills, renewals, manaHolds, manaCharges, orders, paymentEvents };
 /** tables that must hold no test row in the real environment (migrate.ts assertNoTestRows) */
-export const MONEY_TEST_TABLES = ['accounts', 'ledger_txs', 'ledger_entries', 'making_jobs', 'cost_events', 'storage_days', 'storage_bills', 'renewals'] as const;
+export const MONEY_TEST_TABLES = ['accounts', 'ledger_txs', 'ledger_entries', 'making_jobs', 'cost_events', 'storage_days', 'storage_bills', 'renewals', 'mana_holds', 'mana_charges', 'orders', 'payment_events'] as const;

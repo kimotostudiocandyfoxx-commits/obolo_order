@@ -1,4 +1,6 @@
 import { loadConfig } from './config';
+import { moneyConfigOf } from './money/context';
+import { effectiveJobCaps } from './money/avatar';
 import { buildApp } from './app';
 import { connect, guardEnvironment, migrate } from './db/db';
 import { R2MediaBackend } from './media/r2';
@@ -31,13 +33,13 @@ async function main() {
   let figureGenerator: FigureGenerator | undefined;
   if (cfg.FACE_FIGURE_ENABLED && cfg.FIGURE_GENERATOR === 'runware') {
     const sharp = await loadSharp();
-    figureGenerator = new RunwareFigureGenerator({ apiKey: cfg.RUNWARE_API_KEY!, ops: sharpImageOps(sharp as Parameters<typeof sharpImageOps>[0]), robeRef: readFileSync(cfg.FIGURE_ROBE_REF_PATH!), yenPerUsd: 160, userCapYen: cfg.FIGURE_USER_CAP_YEN });
+    figureGenerator = new RunwareFigureGenerator({ apiKey: cfg.RUNWARE_API_KEY!, ops: sharpImageOps(sharp as Parameters<typeof sharpImageOps>[0]), robeRef: readFileSync(cfg.FIGURE_ROBE_REF_PATH!), yenPerUsd: 160, userCapYen: effectiveJobCaps(cfg, moneyConfigOf(cfg)).figure });
   }
   // the real 3D-head adapters exist only when asked for (HEAD3D_ENABLED + HEAD3D_GENERATOR=runware); a missing derive library stops the start (never a half-working job)
   let head3dModeller: Head3dModeller | undefined, head3dDeriver: Head3dDeriver | undefined, head3dOps: Head3dImageOps | undefined;
   if (cfg.HEAD3D_ENABLED && cfg.HEAD3D_GENERATOR === 'runware') {
     const ops = sharpOps((await loadSharp()) as never);
-    head3dModeller = new RunwareHead3dModeller({ apiKey: cfg.RUNWARE_API_KEY!, ops, yenPerUsd: 160, userCapYen: cfg.HEAD3D_USER_CAP_YEN });
+    head3dModeller = new RunwareHead3dModeller({ apiKey: cfg.RUNWARE_API_KEY!, ops, yenPerUsd: 160, userCapYen: effectiveJobCaps(cfg, moneyConfigOf(cfg)).head });
     head3dDeriver = await GltfTransformDeriver.create();
     head3dOps = ops;
   }

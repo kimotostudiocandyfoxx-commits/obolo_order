@@ -32,6 +32,11 @@ import { planetOfKind, isReleasedPlanet, type WorkKind } from '@obolo/core-types
 import { UnconfiguredBackend, type MediaBackend } from './media/backend';
 import { moneyConfigOf } from './money/context';
 import { registerMoneyRoutes } from './routes';
+import { effectiveJobCaps, makeAvatarBilling } from './money/avatar';
+import { registerPayRoutes } from './pay/routes';
+import { KomojuProvider } from './pay/komoju';
+import type { PayProvider } from './pay/types';
+import { head3dOpen } from './head3d/service';
 
 export interface AppDeps {
   cfg: CoreConfig;
@@ -53,6 +58,8 @@ export interface AppDeps {
   head3dModeller?: Head3dModeller | null;
   head3dDeriver?: Head3dDeriver | null;
   head3dOps?: Head3dImageOps | null;
+  /** the payment provider (stage 6A). Default: KOMOJU built from the configuration; tests pass the fake. */
+  payProvider?: PayProvider | null;
   /** the robe repaint adapters (stage 3B round 4; ROBE_REPAINT_ENABLED, off by default); main.ts builds the real ones, tests pass fakes */
   robeRepainter?: RobeRepainter | null;
   robeOps?: RobeOps | null;
@@ -249,7 +256,13 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   });
 
   // --- M2: mana, making, media upload, work create/post (src/routes) ---------------------------------------------------------------
-  registerMoneyRoutes({ app, cfg, db, clock, wd, money: moneyConfigOf(cfg), backend: deps.mediaBackend ?? new UnconfiguredBackend(), authed });
+  const money = moneyConfigOf(cfg);
+  // stage 6A: capped actual-cost billing of the avatar (AVATAR_BILLING_ENABLED, off by default); the price card and the balance routes use the same object
+  const billing = money.avatar.enabled ? makeAvatarBilling({ db, money, clock, log: (l) => app.log.info(l) }) : null;
+  const caps = effectiveJobCaps(cfg, money);
+  const headWired = !!(deps.head3dModeller !== undefined ? deps.head3dModeller : cfg.HEAD3D_ENABLED && cfg.HEAD3D_GENERATOR === 'fake' && cfg.CORE_ENV === 'test') && !!(deps.head3dDeriver !== undefined ? deps.head3dDeriver : cfg.HEAD3D_ENABLED && cfg.HEAD3D_GENERATOR === 'fake' && cfg.CORE_ENV === 'test');
+  const headWillRun = () => head3dOpen(cfg, headWired);
+  registerMoneyRoutes({ app, cfg, db, clock, wd, money, backend: deps.mediaBackend ?? new UnconfiguredBackend(), authed, billing, headWillRun });
 
   // --- chat (MC): threads, messages, read state, the Moon's friend ring, reports and blocks (src/chat) ------------------------------
   registerChatRoutes(app, { db, clock, mediaBase: cfg.MEDIA_PUBLIC_BASE, authed });
@@ -273,12 +286,12 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   const fakeHeads = cfg.HEAD3D_ENABLED && cfg.HEAD3D_GENERATOR === 'fake' && cfg.CORE_ENV === 'test';
   const backend = deps.mediaBackend ?? new UnconfiguredBackend();
   const head3d = registerHead3dRoutes(app, {
-    db, cfg, clock, backend, log: (l) => app.log.info(l), authed,
+    db, cfg: billing ? { ...cfg, HEAD3D_USER_CAP_YEN: caps.head } : cfg, clock, backend, log: (l) => app.log.info(l), authed, billing,
     modeller: deps.head3dModeller !== undefined ? deps.head3dModeller : fakeHeads ? new FakeHead3dModeller({ delayMs: cfg.HEAD3D_FAKE_DELAY_MS, fail: cfg.HEAD3D_FAKE_FAIL }) : null,
     deriver: deps.head3dDeriver !== undefined ? deps.head3dDeriver : fakeHeads ? new FakeHead3dDeriver() : null,
     ops: deps.head3dOps ?? null,
   });
-  registerFigureRoutes(app, { db, cfg, clock, backend, generator: figureGenerator, log: (l) => app.log.info(l), authed, onFigureReady: head3d.startAfterFigure });
+  registerFigureRoutes(app, { db, cfg: billing ? { ...cfg, FIGURE_USER_CAP_YEN: caps.figure } : cfg, clock, backend, generator: figureGenerator, billing, headWillRun, log: (l) => app.log.info(l), authed, onFigureReady: head3d.startAfterFigure });
   registerRobeRoutes(app, { db, cfg, clock, backend, log: (l) => app.log.info(l), authed, repainter: deps.robeRepainter ?? null, ops: deps.robeOps ?? null });
 
   // --- core-native login: e-mail one-time code (src/auth/native.ts; AUTH_NATIVE_ENABLED, off by default) ---------------------------------
@@ -288,6 +301,13 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       ? new ResendMailSender({ apiKey: cfg.MAIL_API_KEY, from: cfg.MAIL_FROM })
       : new ConsoleMailSender((l) => app.log.info({ mail: 'console' }, l)));
   registerAuthRoutes(app, { cfg, db, clock, mail, onMailError: (e) => app.log.error({ err: (e as Error).message }, 'login mail failed'), authed });
+
+  // --- payments: the ¥88 mana gem (src/pay; PAY_ENABLED, off by default) ------------------------------------------------------------------------
+  if (cfg.PAY_ENABLED) {
+    const provider = deps.payProvider ?? (cfg.PAY_PROVIDER === 'komoju' ? new KomojuProvider({ secretKey: cfg.KOMOJU_SECRET_KEY!, webhookSecret: cfg.KOMOJU_WEBHOOK_SECRET!, apiBase: cfg.KOMOJU_API_BASE }) : null);
+    if (!provider) throw new Error('PAY_ENABLED needs a payment provider');
+    registerPayRoutes(app, { db, cfg, clock, provider, log: (l) => app.log.info(l), authed });
+  }
 
   return app;
 }

@@ -44,7 +44,11 @@ export function registerFigureRoutes(app: FastifyInstance, d: FigureDeps & { aut
 
   // the consent is checked BEFORE the body is read: without the current consent nothing is received
   const consentGate = async (req: FastifyRequest) => assertPhotoConsent(d, requireViewer(req).id);
-  app.post('/v1/me/profile/face-photo', { onRequest: [gate, consentGate], bodyLimit: d.cfg.FIGURE_MAX_PHOTO_BYTES + 4096 }, async (req: FastifyRequest, reply: FastifyReply) => {
+  // stage 6A: the maximum price must be covered BEFORE a photo is received (402 MANA_SHORT; no body is read, nothing is held)
+  const manaGate = async (req: FastifyRequest) => {
+    if (d.billing?.enabled) await d.billing.assertAffordable(requireViewer(req).id, !!d.headWillRun?.());
+  };
+  app.post('/v1/me/profile/face-photo', { onRequest: [gate, consentGate, manaGate], bodyLimit: d.cfg.FIGURE_MAX_PHOTO_BYTES + 4096 }, async (req: FastifyRequest, reply: FastifyReply) => {
     const v = requireViewer(req);
     const raw = req.body;
     if (!Buffer.isBuffer(raw)) throw new CoreError('BAD_REQUEST', 'Invalid photo', undefined, { field: 'photo', reason: 'bad_type' });

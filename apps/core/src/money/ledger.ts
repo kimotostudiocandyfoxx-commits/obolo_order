@@ -9,15 +9,19 @@ import { uuidv7 } from '../ids';
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 export type Q = Db | Tx;
 
-export type AccountType = 'mana_monthly' | 'mana_gem' | 'earnings' | 'platform_mana_issuer' | 'platform_mana_sink' | 'platform_yen_clearing' | 'platform_yen_fee';
+export type AccountType = 'mana_monthly' | 'mana_gem' | 'mana_gift' | 'mana_operator' | 'earnings' | 'platform_mana_issuer' | 'platform_mana_sink' | 'platform_mana_hold' | 'platform_yen_clearing' | 'platform_yen_fee';
 export type Unit = 'mana_tenths' | 'yen_hundredths';
 export type Reason =
   | 'monthly_grant' | 'gem_purchase' | 'test_grant' | 'making' | 'making_refund' | 'storage' | 'expiry_reset'
-  | 'work_purchase' | 'work_sale' | 'work_fee' | 'refund' | 'seller_leaves' | 'payout';
+  | 'work_purchase' | 'work_sale' | 'work_fee' | 'refund' | 'seller_leaves' | 'payout'
+  | 'invite_gift' | 'operator_grant' | 'hold' | 'hold_release' | 'settle' | 'order_refund';
 
 export const UNIT_OF: Readonly<Record<AccountType, Unit>> = {
   mana_monthly: 'mana_tenths',
   mana_gem: 'mana_tenths',
+  mana_gift: 'mana_tenths',
+  mana_operator: 'mana_tenths',
+  platform_mana_hold: 'mana_tenths',
   earnings: 'yen_hundredths',
   platform_mana_issuer: 'mana_tenths',
   platform_mana_sink: 'mana_tenths',
@@ -36,7 +40,7 @@ export interface AccountRef {
   userId: string | null;
   type: AccountType;
 }
-export const userAcct = (userId: string, type: 'mana_monthly' | 'mana_gem' | 'earnings'): AccountRef => ({ userId, type });
+export const userAcct = (userId: string, type: 'mana_monthly' | 'mana_gem' | 'mana_gift' | 'mana_operator' | 'earnings'): AccountRef => ({ userId, type });
 export const platformAcct = (type: Extract<AccountType, `platform_${string}`>): AccountRef => ({ userId: null, type });
 const refKey = (r: AccountRef) => `${r.userId ?? '-'}:${r.type}`;
 
@@ -187,6 +191,8 @@ export async function balanceOfAccount(q: Q, ref: AccountRef): Promise<number> {
 export async function lockUserMoney(q: Q, userId: string, test: boolean, now: Date): Promise<void> {
   await ensureAccount(q, userAcct(userId, 'mana_monthly'), test, now);
   await ensureAccount(q, userAcct(userId, 'mana_gem'), test, now);
+  await ensureAccount(q, userAcct(userId, 'mana_gift'), test, now);
+  await ensureAccount(q, userAcct(userId, 'mana_operator'), test, now);
   const [row] = await q.select({ id: accounts.id }).from(accounts).where(and(eq(accounts.userId, userId), eq(accounts.type, 'mana_monthly'))).limit(1);
   if (row) await q.select().from(accounts).where(eq(accounts.id, row.id)).for('update');
 }
