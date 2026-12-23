@@ -13,3 +13,5 @@
 {"at":"2026-12-23T04:34:15.549Z","id":"e02","step":"tripo","try":1,"ok":true,"usd":0.3,"s":89}
 {"at":"2026-12-23T04:34:21.263Z","id":"e10","step":"tripo","try":1,"ok":true,"usd":0.3,"s":96}
 {"at":"2026-12-23T04:34:21.626Z","id":"e05","step":"tripo","try":1,"ok":true,"usd":0.3,"s":93}
+{"at":"2026-12-23T05:45:20.197Z","body":"b1","stage":"front","step":"front","v":"A","usd":0.02308,"s":26}
+{"at":"2026-12-23T05:45:43.807Z","body":"b1","stage":"front","step":"front","v":"B","usd":0.02301,"s":24}

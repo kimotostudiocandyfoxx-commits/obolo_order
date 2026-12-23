@@ -11,3 +11,6 @@
 - 2026-12-23T05:24 core-lab e03: ok ¥60.4, model 159 s, derive 12 s, tris {"r":14000,"m":3500,"s":720}, fit {"s":1.205,"dy":-0.0682,"dx":-0.0118,"yaw":-0.0714}
 - 2026-12-23T05:27 core-lab e07: ok ¥60.4, model 153 s, derive 13 s, tris {"r":14000,"m":3498,"s":720}, fit {"s":1.1405,"dy":0.0028,"dx":-0.0202,"yaw":-0.0603}
 - 2026-12-23T05:27 core-lab total ¥120.8
+- 2026-12-23T05:45 body-lab front/b1 front A: ¥3.58
+- 2026-12-23T05:45 body-lab front/b1 front B: ¥3.57
+- 2026-12-23T05:45 body-lab front/b1 total ¥7.14
