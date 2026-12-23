@@ -212,7 +212,7 @@ export function permissionsOf(tier: AgeTier | null, flags: ProfileFlags, guardia
  * The photo consent text (owner-supplied after the legal check, 2026-12): the version string is recorded with the two ticked boxes. Change the TEXT = change this
  * string: every member is asked again (the photo route refuses an older version).
  */
-export const FACE_PHOTO_CONSENT_VERSION = 'face-2026-12-v1';
+export const FACE_PHOTO_CONSENT_VERSION = 'face-2026-12-v2';
 export const PhotoConsentInput = z.object({ version: z.string().min(1).max(40), adultConfirmed: z.boolean(), ownFaceConfirmed: z.boolean() }).strict();
 export type PhotoConsentInput = z.infer<typeof PhotoConsentInput>;
 

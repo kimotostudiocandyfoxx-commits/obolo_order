@@ -8,8 +8,8 @@ import { PHOTO_CONSENT_VERSION, initialDraft, toInput, reduce, type Draft } from
 // the owner's text, character for character (do not "fix" it here: a change of the text is a new version string)
 const OWNER = [
   '【カメラ撮影・アバター作成について】',
-  '今から撮影する顔写真は、今回の2D・3Dアバター作成（1回限り）にだけ使い、作成が終わった瞬間に完全に削除されます。',
-  '（写真データが保存されたり、AIの学習に使われたりすることはありません）',
+  '今から撮影する顔写真は、今回の2D・3Dアバター作成（1回限り）にだけ使い、作成が終わった瞬間に本アプリから完全に削除されます。',
+  '（写真データがAIの学習に使われたりすることはありません）',
   '私は18歳以上であり、今回のアバター作成のために自分の顔を一時的に処理すること（作成後すぐに消去されること）に同意します。',
   '撮影するのは私自身の顔であり、他人の顔ではありません。',
 ];
