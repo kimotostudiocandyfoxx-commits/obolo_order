@@ -2,6 +2,7 @@
 // ?m=<member path under /lab/planet-mini/heads/ without .glb>&h=<px height>; window.shot() -> png data URL, window.info() -> sizes.
 import * as THREE from 'three';
 import { createMoonBodyHero } from '../../../apps/web/components/moon3d/heroRender';
+import { FIG_BODY } from '../../../apps/web/lib/trip3d/moonWalk';
 import { registerHeadFit } from '../../../apps/web/lib/user/head3dFit';
 const q = new URLSearchParams(location.search);
 if (q.get('s')) registerHeadFit(`/lab/planet-mini/heads/${q.get('m')}.glb`, { s: Number(q.get('s')), dy: Number(q.get('dy') || 0), dx: Number(q.get('dx') || 0), yaw: Number(q.get('yaw') || 0) });
@@ -13,7 +14,7 @@ const scene = new THREE.Scene();
 scene.add(new THREE.HemisphereLight(0xffffff, 0xeeeeee, 2.6));
 const sun = new THREE.DirectionalLight(0xffffff, 1.0); sun.position.set(-0.3, 0.8, 1); scene.add(sun);
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 50);
-const hero = createMoonBodyHero(q.get('m') || 'p2', cam, 1);
+const hero = createMoonBodyHero(q.get('m') || 'p2', cam, 1, undefined, undefined, q.get('body') === 'fig' ? FIG_BODY : undefined, q.get('robe'));
 scene.add(hero.root);
 (window as any).ready = hero.ready.then(async (ok) => {
   const mode = (q.get('mode') as 'idle' | 'walk' | 'run') || 'idle';

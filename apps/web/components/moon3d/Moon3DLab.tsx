@@ -31,7 +31,9 @@ import { rocketOn, rocketOverrideFrom } from '@/lib/moon3d/rocket';
 import { craterFrom, floorFrom } from '@/lib/moon3d/groundOpts';
 import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
 import { loadCoreHeads } from '@/lib/core/coreHeads';
+import { robeHexOf } from '@/lib/user/head3d';
 import { registerHeadFit } from '@/lib/user/head3dFit';
+import { FIG_BODY } from '@/lib/trip3d/moonWalk';
 import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
 import { mockCollection } from '@/lib/moon3d/domeBrowse';
 import type { BrowseUi } from './DomeBrowser';
@@ -397,6 +399,8 @@ export function Moon3DLab() {
       friendSource: friendSourceFrom(params.get('friends')),
       member: params.get('member') ?? 'p2',
       heroHead: heads.me?.m ?? labHead(params),
+      heroRobe: heads.me?.robe ?? robeHexOf(params.get('mc')),
+      ...(params.get('body') === 'fig' ? { bodyProfile: FIG_BODY } : {}),
       friendHeads: heads.friends,
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),
       browse: {

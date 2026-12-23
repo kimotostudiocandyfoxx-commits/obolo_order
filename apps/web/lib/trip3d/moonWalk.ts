@@ -48,6 +48,36 @@ export const WALK = {
   /** rest pose of the arms (owner 12/23, stage 3B): hang DOWN like the member's 2D figure. Radians the sleeves are rotated in about each shoulder (the modelled body holds them out); 0 = the old pose */
   armDown: 0.7,
 } as const;
+/** the pivots and anchors a body needs: the Moon body (WALK) or the body modelled from the shared 2D figure body (FIG_BODY, stage 3B) */
+export type BodyProfile = { url: string; neck: number; hipY: number; hipX: number; shoulderY: number; shoulderX: number; elbowY: number; elbowX: number; armDown: number; walkHz: number; runHz: number; stride: number; strideRun: number; neckPatch: boolean; /** optional: where the colour-rule skin mask may apply (hands, neck stump): the colour rule alone also catches worn patches of the robe trim */ skinGate?: (x: number, y: number) => boolean; /** the soft region weights (left leg, right leg, left arm, right arm) per vertex */ rig: (geo: THREE.BufferGeometry) => Float32Array };
+/**
+ * THE FIGURE BODY (stage 3B, owner 12/23: "build the 3D body from the 2D body the generator makes for everyone, no pose change"): public/lab/head3d/body/body-fig.glb, made by
+ * scripts/head3d/body-lab.mjs (head-less turnaround of the figure body -> Tripo) and scripts/head3d/body-derive.mjs (front +z, feet at 0, the clasp at 0.4026 = the 2D figure's clasp
+ * height, 4000 triangles, 1024 webp). Arms already hang down (no armDown), the neck is the model's own skin-coloured stump (no neck patch). `neck` = where the head's chin seat is measured from.
+ */
+export const FIG_BODY_URL = '/lab/head3d/body/body-fig.glb';
+export const FIG_BODY: BodyProfile = {
+  url: FIG_BODY_URL, neck: 0.47, hipY: 0.19, hipX: 0.04, shoulderY: 0.4, shoulderX: 0.09, elbowY: 0.33, elbowX: 0.12, armDown: 0,
+  walkHz: 1.6, runHz: 2.0, stride: strideFig(1, 0), strideRun: strideFig(1, 1), neckPatch: false,
+  skinGate: (x, y) => (Math.abs(x) > 0.12 && y > 0.2 && y < 0.29) || (y > 0.45 && Math.abs(x) < 0.07),
+  rig(geo) {
+    const P = geo.attributes.position as THREE.BufferAttribute;
+    const out = new Float32Array(P.count * 4);
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), y = P.getY(i);
+      // legs: boots and trousers, fading out through the robe hem (the hem rides along a little); the side from x
+      const leg = ss(0.2, 0.12, y);
+      const left = ss(-0.01, 0.015, x);
+      out[i * 4] = leg * left; out[i * 4 + 1] = leg * (1 - left);
+      // arms: sleeves, cuffs and hands, out beside the torso (|x| > 0.1) between the shoulder and the lower hem
+      const arm = ss(0.1, 0.125, Math.abs(x)) * ss(0.25, 0.29, y) * ss(0.47, 0.42, y);
+      out[i * 4 + 2] = arm * left; out[i * 4 + 3] = arm * (1 - left);
+    }
+    return out;
+  },
+};
+/** the Moon body as a profile (what every friend wore before stage 3B) */
+export const MOON_BODY: BodyProfile = { url: WALK.url, neck: WALK.neck, hipY: WALK.hipY, hipX: WALK.hipX, shoulderY: WALK.shoulderY, shoulderX: WALK.shoulderX, elbowY: WALK.elbowY, elbowX: WALK.elbowX, armDown: WALK.armDown, walkHz: WALK.walkHz, runHz: WALK.runHz, stride: WALK.stride, strideRun: WALK.strideRun, neckPatch: true, rig: (g) => walkRigOf(g) };
 /** the whole standing friend (feet to top of head) against a Jupiter friend (0.635) */
 export const WALK_HEIGHT_UNITS = WALK.height / (JUPITER_NECK + MOON_FRIEND.headH);
 
@@ -68,16 +98,16 @@ export function walkPose(amp: number, run: number, ph: number, idleT: number) {
   };
 }
 /** where the neck goes (figure units, relative to standing still) and how far the torso yaws: the same maths as the vertex shader */
-export function walkNeckShift(amp: number, run: number, ph: number, idleT: number) {
+export function walkNeckShift(amp: number, run: number, ph: number, idleT: number, B: Pick<BodyProfile, 'hipY' | 'neck'> = WALK) {
   const p = walkPose(amp, run, ph, idleT);
-  const piv = WALK.hipY;
+  const piv = B.hipY;
   // the neck is far above the hips (weight 1): lean about the hip pivot, then twist about the vertical axis, then bob / sway
-  const y = WALK.neck - piv, c = Math.cos(p.lean), s = Math.sin(p.lean);
+  const y = B.neck - piv, c = Math.cos(p.lean), s = Math.sin(p.lean);
   let ny = piv + y * c, nz = y * s, nx = 0;
   const ct = Math.cos(p.twist), st = Math.sin(p.twist);
   const tx = nx * ct + nz * st, tz = -nx * st + nz * ct;
   nx = tx + p.sway; nz = tz; ny += p.bob;
-  return { dx: nx, dy: ny - WALK.neck, dz: nz, yaw: p.twist };
+  return { dx: nx, dy: ny - B.neck, dz: nz, yaw: p.twist };
 }
 
 /** the soft region weights per vertex: (left leg, right leg, left arm, right arm), from the vertex positions (+x = the figure's left in the shader) */
@@ -99,7 +129,7 @@ export function walkRigOf(geo: THREE.BufferGeometry): Float32Array {
   return out;
 }
 
-const GLSL_POSE = `
+const glslPose = (WALK: Pick<BodyProfile, 'hipY' | 'hipX' | 'shoulderY' | 'shoulderX' | 'elbowY' | 'elbowX' | 'armDown'>) => `
 vec3 rotZ(vec3 p, vec3 piv, float a) { vec3 d = p - piv; float c = cos(a), s = sin(a); return piv + vec3(d.x * c - d.y * s, d.x * s + d.y * c, d.z); }
 vec3 rotX(vec3 p, vec3 piv, float a) { vec3 d = p - piv; float c = cos(a), s = sin(a); return piv + vec3(d.x, d.y * c - d.z * s, d.y * s + d.z * c); }
 float ssm(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
@@ -148,6 +178,8 @@ vec3 walkPose(vec3 p0, vec4 rig, vec4 mv) {
 }
 `;
 
+const GLSL_POSE = glslPose(WALK);
+
 /**
  * FAR HEADS (owner 12/20: a far friend drawn as a flat head card looked unnatural: the baked card is unlit, shows one yaw per 45 deg, billboards without the body's lean / twist, and
  * its neck sat differently). The walking kit now draws EVERY head itself as a real 3D head, with the same material, neck anchor, chin fit and body lean / twist as the near ones:
@@ -160,10 +192,12 @@ export const REAL_HEADS = 3;
 /** a head is real inside HEAD_IN (the plaza passes Jupiter units as the distance) and goes back to the LOD past HEAD_OUT; both only while it is among the nearest `realHeads` */
 export const HEAD_IN = 16, HEAD_OUT = 18;
 export type HeadMode = 'lod' | 'bake' | '3d';
-export type MoonWalkOptions = MoonKitOptions & { heads?: HeadMode; realHeads?: number; /** the LOD head GLB per member (same order as setHeads) */ headLodUrls?: string[]; /** perf: when set, setHeads gets the LOD heads and a member's full head (4000 tris) is fetched here the first time one of its friends is drawn as a real head */ lazyFull?: (member: number) => Promise<HeadPart | null> };
+export type MoonWalkOptions = MoonKitOptions & { /** stage 3B: the body to draw (default MOON_BODY); FIG_BODY = the body modelled from the 2D figure body */ profile?: BodyProfile; heads?: HeadMode; realHeads?: number; /** the LOD head GLB per member (same order as setHeads) */ headLodUrls?: string[]; /** perf: when set, setHeads gets the LOD heads and a member's full head (4000 tris) is fetched here the first time one of its friends is drawn as a real head */ lazyFull?: (member: number) => Promise<HeadPart | null> };
 
 export function createMoonWalkKits(o: MoonWalkOptions) {
-  const { body: _b, bodyUrl, heads: headsOpt = 'lod', realHeads = REAL_HEADS, headLodUrls, lazyFull, ...ko } = o;
+  const { body: _b, bodyUrl, profile, heads: headsOpt = 'lod', realHeads = REAL_HEADS, headLodUrls, lazyFull, ...ko } = o;
+  const P: BodyProfile = profile ?? MOON_BODY;
+  const GL = P === MOON_BODY ? GLSL_POSE : glslPose(P);
   const ownHeads = headsOpt !== 'bake';
   const realN = headsOpt === '3d' ? 9999 : realHeads;
   const inner = createFriendKits({ ...ko, form: 'winged', ...(ownHeads ? { fullHeads: 0 } : {}) });
@@ -175,17 +209,21 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
 
   const aMove = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
   const aSkin = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
+  // stage 3B: the member's robe colour (rgb + on) from `robeOf`; the red robe of the texture is turned to it in the fragment shader (no new draw, no new texture)
+  const aRobe = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
+  const robeC = new THREE.Color();
   let walk: THREE.InstancedMesh | null = null;
   let failed = false;
   if (typeof window !== 'undefined') {
-    new GLTFLoader().loadAsync(bodyUrl ?? WALK.url).then((gl) => {
+    new GLTFLoader().loadAsync(bodyUrl ?? P.url).then((gl) => {
       const b = bodyFromGltf(gl.scene);
       if (!b || !b.map) { failed = true; return; }
       b.map.colorSpace = THREE.SRGBColorSpace;
       keep(b.map);
       const geo0 = b.geo;
       const mask0 = skinMaskOf(geo0, b.map);
-      const rig0 = walkRigOf(geo0);
+      if (P.skinGate) { const pp = geo0.attributes.position as THREE.BufferAttribute; for (let i = 0; i < mask0.length; i++) if (!P.skinGate(pp.getX(i), pp.getY(i))) mask0[i] = 0; }
+      const rig0 = P.rig(geo0);
       // the skin-coloured neck inside the collar (as the floating body has it), shifted down to the standing neck height
       const nv = geo0.attributes.position.count;
       let hu = 0.5, hv = 0.5;
@@ -195,33 +233,35 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
       neck.translate(0, WALK.neck, NECK_PATCH.z);
       const nuv = neck.attributes.uv as THREE.BufferAttribute;
       for (let i = 0; i < nuv.count; i++) nuv.setXY(i, hu, hv);
-      const geo = mergeGeometries([geo0, neck], false);
+      const geo = P.neckPatch ? mergeGeometries([geo0, neck], false) : geo0;
       if (!geo) { failed = true; return; }
       keep(geo);
       const n = geo.attributes.position.count;
-      const mask = new Float32Array(n); mask.set(mask0); mask.fill(1, nv);
+      const mask = new Float32Array(n); mask.set(mask0); if (P.neckPatch) mask.fill(1, nv);
       const rig = new Float32Array(n * 4); rig.set(rig0); // the neck patch rides the torso only
       geo.setAttribute('aSkinM', new THREE.BufferAttribute(mask, 1));
       geo.setAttribute('aRig', new THREE.BufferAttribute(rig, 4));
       geo.setAttribute('aSkin', aSkin);
+      geo.setAttribute('aRobe', aRobe);
       geo.setAttribute('aMove', aMove);
       const mat = keep(o.decorate(new THREE.MeshToonMaterial({ gradientMap: o.gradientMap, map: b.map, color: 0xffffff }), 'kmoonwalk'));
       const prev = mat.onBeforeCompile;
       mat.onBeforeCompile = (sh, r) => {
         prev?.call(mat, sh, r);
         sh.vertexShader =
-          'attribute float aSkinM;\nattribute vec3 aSkin;\nattribute vec4 aRig;\nattribute vec4 aMove;\nvarying float vSkinM;\nvarying vec3 vSkinC;\n' + GLSL_POSE +
-          sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkinM = aSkinM; vSkinC = aSkin;\ntransformed = walkPose(transformed, aRig, aMove);');
+          'attribute float aSkinM;\nattribute vec3 aSkin;\nattribute vec4 aRobe;\nattribute vec4 aRig;\nattribute vec4 aMove;\nvarying float vSkinM;\nvarying vec3 vSkinC;\nvarying vec4 vRobe;\n' + GL +
+          sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkinM = aSkinM; vSkinC = aSkin; vRobe = aRobe;\ntransformed = walkPose(transformed, aRig, aMove);');
         sh.fragmentShader =
-          'varying float vSkinM;\nvarying vec3 vSkinC;\n' +
+          'varying float vSkinM;\nvarying vec3 vSkinC;\nvarying vec4 vRobe;\n' +
           sh.fragmentShader.replace(
             '#include <color_fragment>',
             `#include <color_fragment>
-  { float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vSkinC * clamp(lum / 0.42, 0.5, 1.25), smoothstep(0.3, 0.7, vSkinM)); }`,
+  { float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vSkinC * clamp(lum / 0.42, 0.5, 1.25), smoothstep(0.3, 0.7, vSkinM)); }
+  { float red = smoothstep(0.1, 0.26, diffuseColor.r - max(diffuseColor.g, diffuseColor.b)) * vRobe.a * (1.0 - smoothstep(0.3, 0.7, vSkinM)); float lum2 = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vRobe.rgb * clamp(lum2 / 0.16, 0.35, 1.4), red); }`,
           );
       };
       const k0 = mat.customProgramCacheKey.bind(mat);
-      mat.customProgramCacheKey = () => k0() + 'moonwalk';
+      mat.customProgramCacheKey = () => k0() + 'moonwalk' + (P === MOON_BODY ? '' : 'fig');
       const im = new THREE.InstancedMesh(geo, mat, max);
       im.frustumCulled = false;
       im.count = 0;
@@ -299,7 +339,7 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
         const runT = s.runT ?? (s.mode === 'run' ? 1 : 0);
         // the gait from the ground speed (figure units / s): the pose amplitude it asks for, and the cadence that keeps the planted boot still (lib/trip3d/gait.ts)
         const sf = s.speed != null && moving ? s.speed / f.s : null;
-        const want = sf != null ? gaitFor(sf, s.run) : { hz: s.mode === 'run' ? WALK.runHz : WALK.walkHz, amp: 1 };
+        const want = sf != null ? gaitFor(sf, s.run) : { hz: s.mode === 'run' ? P.runHz : P.walkHz, amp: 1 };
         if (!s.seen) { s.seen = true; s.phase = f.ph + t * want.hz * Math.PI * 2; s.amp = moving ? want.amp : 0; s.run = runT; }
         const k = 1 - Math.exp(-dt * 8);
         s.amp += ((moving ? want.amp : 0) - s.amp) * k;
@@ -321,11 +361,12 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
         const sk = nHeads ? skins[f.who % nHeads] : null;
         const skc = sk ?? c.set(SKIN_DEFAULT);
         aSkin.setXYZ(n, skc.r, skc.g, skc.b);
+        if (o.robeOf && rob.base !== ROBE_RED.base) { robeC.set(rob.base); aRobe.setXYZW(n, robeC.r, robeC.g, robeC.b, 1); } else aRobe.setXYZW(n, 0, 0, 0, 0);
         // the head: the body's neck (leaning, bobbing, twisting) plus the chin fit, delegated to Jupiter's head code ('sit' neck 0.325)
-        const ns = walkNeckShift(s.amp, s.run, s.phase, idleT);
+        const ns = walkNeckShift(s.amp, s.run, s.phase, idleT, P);
         const chin = nHeads ? chins[f.who % nHeads] ?? MOON_CHIN : MOON_CHIN;
         tmp.set(ns.dx, 0, ns.dz).applyQuaternion(q);
-        const up = WALK.neck - JUPITER_NECK + ns.dy + (MOON_CHIN - chin) * MOON_FRIEND.headH;
+        const up = P.neck - JUPITER_NECK + ns.dy + (MOON_CHIN - chin) * MOON_FRIEND.headH;
         if (ownHeads) {
           // OUR head: the neck anchor (leaning, bobbing, twisting with the body: the same walkNeckShift) plus the chin fit; the head turns with the torso (yaw + twist) and tips with its lean
           const set = headSets[nHeads ? f.who % nHeads : 0];
@@ -342,7 +383,7 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
             qx.setFromAxisAngle(XAXIS, pose.lean);
             qh.multiply(qx);
             const mesh = real ? set.full : set.lod, k = real ? set.nFull++ : set.nLod++;
-            m4.compose(p.set(f.x + tmp.x * f.s, f.y + (WALK.neck + ns.dy + (MOON_CHIN - chin) * MOON_FRIEND.headH) * f.s, f.z + tmp.z * f.s), qh, sc.set(HEAD_H * f.s, HEAD_H * f.s, HEAD_H * f.s));
+            m4.compose(p.set(f.x + tmp.x * f.s, f.y + (P.neck + ns.dy + (MOON_CHIN - chin) * MOON_FRIEND.headH) * f.s, f.z + tmp.z * f.s), qh, sc.set(HEAD_H * f.s, HEAD_H * f.s, HEAD_H * f.s));
             mesh.setMatrixAt(k, m4);
           }
         } else heads.push({ ...f, kit: 'sit', face: yaw + ns.yaw, x: f.x + tmp.x * f.s, y: f.y + up * f.s, z: f.z + tmp.z * f.s });
@@ -354,7 +395,7 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
         walk.count = n;
         walk.instanceMatrix.needsUpdate = true;
       }
-      aMove.needsUpdate = aSkin.needsUpdate = true;
+      aMove.needsUpdate = aSkin.needsUpdate = aRobe.needsUpdate = true;
     },
     chins: () => chins.slice(),
     /** how many heads are drawn real / LOD this frame (debug) */

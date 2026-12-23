@@ -93,12 +93,19 @@ export function measureFigure(img: Rgba): FigureMetrics | null {
   };
 }
 
-/** silhouette IoU of two same-size alpha images after aligning the feet (box bottom), the horizontal box centre and scaling `b` to `a`'s box height */
+/** the horizontal centre of the feet: the mean x of the opaque pixels in the bottom 12 % of the box (hair, ears and a leaning pose do not move it) */
+export function feetCentreX(img: Rgba, box: Box): number {
+  let sx = 0, n = 0;
+  for (let y = box.y1 - Math.round((box.y1 - box.y0) * 0.12); y <= box.y1; y++) for (let x = box.x0; x <= box.x1; x++) if (img.data[(y * img.width + x) * 4 + 3] > 128) { sx += x; n++; }
+  return n ? sx / n : (box.x0 + box.x1) / 2;
+}
+
+/** silhouette IoU of two same-size alpha images after aligning the feet (box bottom and feet centre) and scaling `b` to `a`'s box height */
 export function silhouetteIoU(a: Rgba, b: Rgba): number {
   const ba = alphaBox(a), bb = alphaBox(b);
   if (!ba || !bb) return 0;
   const k = (ba.y1 - ba.y0 + 1) / (bb.y1 - bb.y0 + 1);
-  const cxa = (ba.x0 + ba.x1) / 2, cxb = (bb.x0 + bb.x1) / 2;
+  const cxa = feetCentreX(a, ba), cxb = feetCentreX(b, bb);
   let inter = 0, uni = 0;
   for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) {
     const A = a.data[(y * a.width + x) * 4 + 3] > 128;

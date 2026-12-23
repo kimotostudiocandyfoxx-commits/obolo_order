@@ -12,7 +12,8 @@ const srv = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x'); const p = decodeURIComponent(u.pathname);
   if (p === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end('<!doctype html><meta charset=utf-8><style>html,body{margin:0}</style><script type=module src=/bundle.js></script>'); }
   const hm = p.match(/^\/lab\/planet-mini\/heads\/ft\/(.+)\.glb$/);
-  const f = p === '/bundle.js' ? BUNDLE : hm ? map[hm[1]] : join(PUB, p);
+  const wt = join(ROOT, 'apps/web/public', p); // this checkout's own public files first (new bodies / heads), then the read-only full tree
+  const f = p === '/bundle.js' ? BUNDLE : hm ? map[hm[1]] : existsSync(wt) ? wt : join(PUB, p);
   if (!f || !existsSync(f)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f));
 }).listen(0); await new Promise((r) => srv.on('listening', r));
@@ -22,7 +23,7 @@ const fitOf = JSON.parse(process.env.FITS || '{}');
 for (const id of Object.keys(map)) {
   const page = await b.newPage({ viewport: { width: 512, height: 768 } });
   page.on('pageerror', (e) => console.log('pageerror', e.message));
-  await page.goto(`http://localhost:${srv.address().port}/?m=${encodeURIComponent('ft/' + id)}&h=768${process.env.MODE ? '&mode=' + process.env.MODE + '&steps=' + (process.env.STEPS || 10) : ''}${fitOf[id] ? '&s=' + fitOf[id].s + '&dy=' + fitOf[id].dy + '&dx=' + (fitOf[id].dx ?? 0) + '&yaw=' + (fitOf[id].yaw ?? 0) : ''}`);
+  await page.goto(`http://localhost:${srv.address().port}/?m=${encodeURIComponent('ft/' + id)}&h=768${process.env.BODY ? '&body=' + process.env.BODY : ''}${process.env.ROBE ? '&robe=' + encodeURIComponent(process.env.ROBE) : ''}${process.env.MODE ? '&mode=' + process.env.MODE + '&steps=' + (process.env.STEPS || 10) : ''}${fitOf[id] ? '&s=' + fitOf[id].s + '&dy=' + fitOf[id].dy + '&dx=' + (fitOf[id].dx ?? 0) + '&yaw=' + (fitOf[id].yaw ?? 0) : ''}`);
   await page.waitForFunction('window.ready', null, { timeout: 90000 }); console.log(id, 'ready', JSON.stringify(await page.evaluate('window.ready.then(v=>[v,window.box])')));
   writeFileSync(`${outDir}/${id}.png`, Buffer.from((await page.evaluate('window.shot()')).split(',')[1], 'base64')); await page.close();
 }
