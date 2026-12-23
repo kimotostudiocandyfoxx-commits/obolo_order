@@ -28,3 +28,5 @@
 {"at":"2026-12-23T06:41:01.793Z","id":"e10","step":"critic-views","try":1,"ok":true,"usd":0.00303,"s":7,"gate":{"leftOk":true,"backOk":true,"sameHair":true,"ears":true,"glasses":true,"clothes":false,"why":"All views align consistently in style, features, and perspective without visible clothing."}}
 {"at":"2026-12-23T06:42:20.814Z","id":"e10","step":"tripo","try":1,"ok":true,"usd":0.3,"s":77}
 {"at":"2026-12-23T06:42:25.979Z","id":"e07","step":"tripo","try":1,"ok":true,"usd":0.3,"s":82}
+{"at":"2026-12-23T06:44:18.002Z","body":"b2","stage":"front","step":"front","v":"A","usd":0.02308,"s":25}
+{"at":"2026-12-23T06:44:37.787Z","body":"b2","stage":"front","step":"front","v":"B","usd":0.02301,"s":20}
