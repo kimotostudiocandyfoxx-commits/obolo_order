@@ -56,7 +56,7 @@ if (process.env.ANIMALS_JSON) Object.assign(ANIMALS, JSON.parse(process.env.ANIM
 const MODE = process.env.MODE || 'B'; // B: one generation with glasses+ears; C: edit the finished chibi
 const CMODEL = process.env.CMODEL || 'google:nano-banana@2-lite';
 const TAG = process.env.TAG || MODE;
-const GL = (id) => `round dark sunglasses with a thin gold rim (a secret-society emblem) worn on the eyes: the lenses must fully cover both eyes, and the ears of a ${ANIMALS[id]} (animal ears only, no animal nose or whiskers) standing on top of the head`;
+const GL = (id) => `round dark sunglasses with a thin gold rim (a secret-society emblem) worn on the eyes: the lenses must fully cover both eyes, and the ears of a ${ANIMALS[id]} (EXACTLY TWO ears, one on the LEFT and one on the RIGHT side of the head, the same size, symmetrical, each where that animal\'s ear really grows (floppy ears hang beside the head, upright ears stand at the top corners, never in the middle); NOTHING in the middle of the top of the head, the forehead or the hairline: no third ear, no tuft, no extra ear shape; animal ears only, no animal nose or whiskers)`;
 const PROMPT = (fix = '', id = 'e01') =>
   'Draw ONE cute full-body chibi character, standing, facing the viewer with a slight three-quarter turn, on a plain white background. ' +
   'The HEAD and FACE must be EXACTLY the chibi head in the FIRST reference picture (same face shape, skin tone, eyebrows, hair style, hair length, ' +

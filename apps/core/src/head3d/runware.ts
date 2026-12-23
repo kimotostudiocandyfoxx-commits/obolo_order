@@ -131,7 +131,7 @@ export class RunwareHead3dModeller implements Head3dModeller {
       if (q?.oneHead === false) fails.push('draw exactly one head');
       if (q?.clothes === true) fails.push('no robe, no hood, no collar, no shoulders, no body (long hair, braids and a hijab keep their full length)');
       if (q?.glasses === false) fails.push('round dark sunglasses fully covering both eyes');
-      if (q?.ears === false) fails.push(`the ${earsOf(req.earsId)} must stand on the head`);
+      if (q?.ears === false || (typeof q?.earCount === 'number' && q.earCount !== 2)) fails.push(`exactly TWO ${earsOf(req.earsId)}, one each side of the head, nothing in the middle`);
       if (q?.same === false) fails.push('the same character as the reference');
       if (!fails.length) front = png;
       else fix = fails.join('; ');

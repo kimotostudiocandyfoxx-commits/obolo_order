@@ -129,8 +129,9 @@ export class RunwareFigureGenerator implements FigureGenerator {
     if (!m) return { ok: true, why: 'critic: no answer', usd };
     try {
       const a = JSON.parse(m[0]) as Record<string, unknown>;
-      const ok = a.oneFigure === true && a.glassesOnEyes === true && a.ears === true && a.robe === true && a.extras !== true && a.photoreal !== true;
-      return { ok, why: String(a.why ?? '').slice(0, 160), usd };
+      const ok = a.oneFigure === true && a.glassesOnEyes === true && a.ears === true && a.earCount === 2 && a.robe === true && a.extras !== true && a.photoreal !== true;
+      const why = a.earCount !== 2 && a.earCount !== undefined ? `the head must have exactly TWO animal ears, one on each side, nothing in the middle of the head (counted ${String(a.earCount).slice(0, 3)})` : String(a.why ?? '').slice(0, 160);
+      return { ok, why, usd };
     } catch {
       return { ok: true, why: 'critic: unreadable', usd };
     }
