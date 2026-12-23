@@ -79,3 +79,10 @@
 - 2026-12-23T08:16 frontal-lab frontal d04: ¥5.06, 28 s
 - 2026-12-23T08:16 frontal-lab frontal d05: ¥5.07, 24 s
 - 2026-12-23T08:16 frontal-lab frontal total ¥60.74
+- 2026-12-23T09:41 frontal-lab ears e02: ¥5.12, 31 s
+- 2026-12-23T09:42 frontal-lab ears d01: ¥5.12, 32 s
+- 2026-12-23T09:42 frontal-lab ears e01: ¥5.12, 28 s
+- 2026-12-23T09:43 frontal-lab ears d02: ¥5.12, 27 s
+- 2026-12-23T09:43 frontal-lab ears e13: ¥5.12, 26 s
+- 2026-12-23T09:44 frontal-lab ears e04: ¥5.12, 32 s
+- 2026-12-23T09:44 frontal-lab ears total ¥30.74
