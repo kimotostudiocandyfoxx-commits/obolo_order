@@ -11,6 +11,7 @@ import type { MediaBackend } from '../media/backend';
 import { mediaUrl } from '../works/mapping';
 import { figureOpen } from '../figure/service';
 import { analyseHead } from './fit';
+import { qaHead, type HeadQa } from './qa';
 import { Head3dError, type Head3dDeriver, type Head3dImageOps, type Head3dModeller, type HeadColours, type HeadFit } from './types';
 
 export type Head3dCfg = Pick<
@@ -169,40 +170,54 @@ async function runJob(d: Head3dDeps, userId: string, jobId: string, earsId: stri
       timer = setTimeout(() => ac.abort(), d.cfg.HEAD3D_TIMEOUT_SECONDS * 1000);
       const figure = handed ?? (await d.backend.getObject?.(figureKey).catch(() => null)) ?? null;
       if (!figure) return void (await fail('bad_figure'));
-      let res: Awaited<ReturnType<Head3dModeller['model']>> | null = null, lastCode = 'upstream';
-      for (let tr = 1; tr <= 2 && !res; tr++) {
-        attempts = tr;
-        try {
-          res = await d.modeller!.model({ figure, earsId }, { signal: ac.signal });
-          paid += res.yen;
-        } catch (e) {
-          const he = e instanceof Head3dError ? e : new Head3dError('upstream', 'unexpected error');
-          paid += he.spentYen;
-          lastCode = he.code;
-          // ONE retry, only for a provider failure / timeout, never past the per-person cap, never after the overall deadline
-          if (!((he.code === 'upstream' || he.code === 'timeout') && he.retryable && !ac.signal.aborted && paid + 60 <= d.cfg.HEAD3D_USER_CAP_YEN)) break;
+      // THE LADDER (stage 3B round 4): build -> quality check (qa.ts) -> if the fit is off, recompute it other ways (face chin, no pose) -> if still bad, ONE re-roll of the whole head
+      // (within the per-person cap and the deadline) -> else the job fails with `qa` and the member keeps their 2D figure / stand-in head, flagged for review. A visibly broken head is never stored.
+      let res: Awaited<ReturnType<Head3dModeller['model']>> | null = null, tiers: Awaited<ReturnType<Head3dDeriver['derive']>> | null = null, lastCode = 'upstream';
+      let fit: HeadFit | null = null, colours: HeadColours | null = null, card: Buffer | null = null, qa: HeadQa | null = null;
+      for (let round = 1; round <= 2 && !qa; round++) {
+        res = null;
+        for (let tr = 1; tr <= 2 && !res; tr++) {
+          attempts++;
+          try {
+            res = await d.modeller!.model({ figure, earsId }, { signal: ac.signal });
+            paid += res.yen;
+          } catch (e) {
+            const he = e instanceof Head3dError ? e : new Head3dError('upstream', 'unexpected error');
+            paid += he.spentYen;
+            lastCode = he.code;
+            // ONE retry, only for a provider failure / timeout, never past the per-person cap, never after the overall deadline
+            if (!((he.code === 'upstream' || he.code === 'timeout') && he.retryable && !ac.signal.aborted && paid + 60 <= d.cfg.HEAD3D_USER_CAP_YEN)) break;
+          }
         }
-      }
-      if (!res) return void (await fail(lastCode));
-      let tiers;
-      try {
-        tiers = await d.deriver!.derive(res.rawGlb);
-      } catch (e) {
-        return void (await fail(e instanceof Head3dError ? e.code : 'internal'));
-      }
-      let fit: HeadFit | null = res.fit ?? null, colours: HeadColours | null = res.colours ?? null;
-      let card: Buffer | null = null;
-      if (d.ops) {
+        if (!res) return void (await fail(lastCode));
+        try {
+          tiers = await d.deriver!.derive(res.rawGlb);
+        } catch (e) {
+          return void (await fail(e instanceof Head3dError ? e.code : 'internal'));
+        }
+        fit = res.fit ?? null; colours = res.colours ?? null; card = null;
+        if (res.fit) { qa = { level: 'ok', flags: [], resid: { dy: 0, dx: 0, size: 0, roll: 0 } }; break; } // an adapter that hands over its own fit (the fake) is its own authority
+        if (!d.ops) { qa = { level: 'ok', flags: ['unchecked'], resid: { dy: 0, dx: 0, size: 0, roll: 0 } }; break; }
         try {
           const [front, fig] = [await d.ops.rgba(res.frontView, 1024), await d.ops.rgba(figure, 1024)];
-          const a = analyseHead(front, fig, tiers.chin);
-          fit = fit ?? a.fit;
-          colours = colours ?? a.colours;
-          card = await d.ops.card(res.frontView);
+          let a = analyseHead(front, fig, tiers.chin), q = qaHead(a.fit, a.raw);
+          if (q.level !== 'ok') for (const o of [{ faceChin: true }, { faceChin: true, noPose: true }, { noPose: true }]) { // auto-refine: the fit recomputed other ways, the best one stays
+            const a2 = analyseHead(front, fig, tiers.chin, o), q2 = qaHead(a2.fit, a2.raw);
+            const rank = (x: HeadQa) => (x.level === 'ok' ? 0 : x.level === 'refine' ? 1 : 2) * 100 + x.resid.dy + x.resid.dx + x.resid.size;
+            if (a2.fit && rank(q2) < rank(q)) { a = a2; q = q2; if (q.level === 'ok') break; }
+          }
+          fit = a.fit; colours = a.colours; qa = q;
+          card = await d.ops.card(res.frontView).catch(() => null);
+          log({ msg: 'head3d qa', jobId, round, level: q.level, flags: q.flags.join(','), resid: q.resid });
+          if (q.level === 'bad') {
+            qa = null; // re-roll once, only inside the cap and the deadline
+            if (round >= 2 || ac.signal.aborted || paid + 62 > d.cfg.HEAD3D_USER_CAP_YEN) return void (await fail('qa'));
+          }
         } catch {
-          /* the head still works with the default fit and no card */
+          qa = { level: 'ok', flags: ['qa_error'], resid: { dy: 0, dx: 0, size: 0, roll: 0 } }; // the head still works with the default fit and no card
         }
       }
+      if (!qa || !tiers || !res) return void (await fail('qa'));
       const version = await store(d, userId, tiers, card, fit, colours);
       await d.db.update(head3dJobs).set({ state: 'ready', attempts, costCents: Math.round(paid * 100), route: res.route, seconds: (Date.now() - t0) / 1000, version, finishedAt: d.clock() }).where(eq(head3dJobs.id, jobId));
       log({ msg: 'head3d job ready', jobId, version, attempts, route: res.route });

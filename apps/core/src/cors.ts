@@ -33,7 +33,7 @@ export function corsPolicy(cfg: Pick<CoreConfig, 'CORE_ENV' | 'CORS_ORIGINS' | '
       if (exact.has(origin) || PREVIEW_RE.test(origin) || patterns.some((r) => r.test(origin))) return true;
       return cfg.CORE_ENV === 'test' && LOCAL_RE.test(origin);
     },
-    methods: 'GET, PUT, PATCH, OPTIONS',
-    headers: ['authorization', 'content-type', 'if-match', 'idempotency-key', 'x-request-id', ...(cfg.devAuth ? ['x-dev-user'] : [])].join(', '),
+    methods: 'GET, POST, PUT, PATCH, DELETE, OPTIONS', // DELETE: unsend, remove a friend, unblock, leave; found missing in stage 4A (a browser preflight refused them)
+    headers: ['authorization', 'content-type', 'if-match', 'if-none-match', 'idempotency-key', 'x-request-id', ...(cfg.devAuth ? ['x-dev-user'] : [])].join(', '),
   };
 }

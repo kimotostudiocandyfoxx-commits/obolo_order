@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ChatApi, ChatMessage } from '@/lib/core/chat/types';
+import { pollDelayMs, sendKeyOf } from '@/lib/core/chat/poll';
+import { chatImageOpen, prepareJpeg, uploadChatImage, uploadNoteJa } from '@/lib/core/chat/upload';
 import { lightMode } from '@/lib/perf/lightMode';
 import { metaOf, renderPlan, type Mark, type RenderPlan } from '@/lib/moonchat/adapter';
 import { FRIEND_IDS } from '@/lib/moonchat/faceBoxes';
@@ -11,7 +13,7 @@ import { denyAlt, micAdvice, type MicFault } from '@/lib/mic/core';
 import { ME, NAMES, OPENING, buildChatWorld, replyTo, type ChatWorld } from '@/lib/moonchat/world';
 import { DEFAULT_REVEAL, SPEED_DEFAULT, lineSeconds, type RevealStyle } from '@/lib/moonchat/revealStyle';
 import { needsFlip } from '@/lib/moonchat/facing';
-import { LONG_PRESS, RETRACT_COLLAPSE_MS, canRetract, nextNoteChange, notePhase, isLongPressMove, lastLiveText, restoreEntry, retractEntries, retractMessage, withoutMessage } from '@/lib/moonchat/retract';
+import { LONG_PRESS, RETRACT_COLLAPSE_MS, canRetract, nextNoteChange, notePhase, isLongPressMove, lastLiveText, placeholderOf, restoreEntry, retractEntries, retractMessage, withoutMessage } from '@/lib/moonchat/retract';
 import { HIST, closedHist, dragScrollTop, inertiaStep, onHistDrag, onHistScroll, onHistWheel, type HistState } from '@/lib/moonchat/history';
 import { DUO_PAD, draftTail, pagePlan, pageWindow, plateSlices } from '@/lib/moonchat/pages';
 import { CALM_LINE_S, LINE_GAP_S, MESSAGE_GAP_S, charsPerLine, messageEnd, retimeToReveal, splitDisplayLines } from '@/lib/moonchat/reveal';
@@ -74,6 +76,8 @@ const MAX_TEXT = 2000;
 export type MoonChatViewProps = {
   world?: ChatWorld;
   friendId: string;
+  /** the friend's real core user id (a core world only): the chat opens with THIS person while `friendId` stays the picture that draws them */
+  peerId?: string;
   /** the label above the figure (the plaza passes the friend's own display name; omit = the lab name of the chibi) */
   name?: string;
   /** the friend's stickers (the speaker's look); null = the flat chibi */
@@ -159,6 +163,9 @@ const imgOf = (m: ChatMessage): string | null => (m.media?.url ?? (typeof m.meta
 
 export function MoonChatView(p: MoonChatViewProps) {
   const world = useMemo(() => p.world ?? buildChatWorld(), [p.world]);
+  // a CORE world (?core=1, real people): my own id, no dummy friend that answers, stable idempotency keys, polling with backoff, real uploads. Absent = the lab's dummy world exactly as before.
+  const real = world.real ?? null;
+  const meId = real?.meId ?? ME;
   const [friendId, setFriendId] = useState(p.friendId);
   const [effects, setEffects] = useState<'normal' | 'reduced'>(() => { try { return p.effects ?? (localStorage.getItem('obolo.moonchat.effects') === 'reduced' ? 'reduced' : 'normal'); } catch { return p.effects ?? 'normal'; } });
   const setFx = (v: 'normal' | 'reduced') => { setEffects(v); try { localStorage.setItem('obolo.moonchat.effects', v); } catch { /* not saved */ } };
@@ -435,13 +442,13 @@ export function MoonChatView(p: MoonChatViewProps) {
     setEntries([]); setCur(null); setMsgs([]); setLoaded(false); setUnseen(0);
     void (async () => {
       try {
-        const th = await api.openDm(friendId);
+        const th = await api.openDm(p.peerId ?? friendId);
         if (!live) return;
         setThreadId(th.id);
         const them = world.friendApi(friendId);
-        for (let i = 0; i < (p.unread ?? 0); i++) await them.send(th.id, { kind: 'text', text: ['ねえねえ！', 'きいてる？', 'あとでおしえてね！'][i % 3] });
-        if (p.firstImage) await them.send(th.id, { kind: 'image', mediaId: 'local', meta: { img: p.firstImage }, text: '' }).catch(() => null);
-        const first = p.firstLine ?? (p.unread || p.firstImage ? '' : OPENING);
+        for (let i = 0; !real && i < (p.unread ?? 0); i++) await them.send(th.id, { kind: 'text', text: ['ねえねえ！', 'きいてる？', 'あとでおしえてね！'][i % 3] });
+        if (!real && p.firstImage) await them.send(th.id, { kind: 'image', mediaId: 'local', meta: { img: p.firstImage }, text: '' }).catch(() => null);
+        const first = real ? '' : p.firstLine ?? (p.unread || p.firstImage ? '' : OPENING);
         if (first) later(() => { void them.send(th.id, { kind: 'text', text: first, meta: p.firstMeta && first === p.firstLine ? p.firstMeta : metaOf(renderPlan({ text: first, speaker: { id: friendId } })) }, `open.${friendId}`).catch(() => null); }, p.autoCutover ? p.autoCutover + 900 : 500);
         const page = await api.messages(th.id, { limit: 60 });
         if (!live) return;
@@ -451,19 +458,20 @@ export function MoonChatView(p: MoonChatViewProps) {
         const readUpTo = t2.lastReadSeq;
         const hist: Entry[] = [];
         page.items.forEach((m) => {
-          if (m.senderId === ME || (readUpTo != null && Number(m.seq) <= Number(readUpTo)) || !t2.unread) {
+          if (m.senderId === meId || (readUpTo != null && Number(m.seq) <= Number(readUpTo)) || !t2.unread) {
             seen.current.add(m.id);
             // what was said before you opened the chat is already on the timeline (no reveal)
             const src = imgOf(m);
             if (m.deleted) return;
             const wch = m.kind === 'work' ? readWorkCard(m.meta) : null;
-            if (wch) hist.push({ key: `${m.id}.h`, side: m.senderId === ME ? 'me' : 'them', kind: 'cards', cards: wch.items, chunks: [], instant: true });
-            else if (m.kind === 'image' && src) hist.push({ key: `${m.id}.h`, side: m.senderId === ME ? 'me' : 'them', kind: 'image', chunks: [], src, instant: true });
-            else if (m.text) hist.push({ key: `${m.id}.h`, side: m.senderId === ME ? 'me' : 'them', kind: 'text', chunks: [{ key: `${m.id}.h0`, plan: renderPlan({ text: m.text, speaker: { id: m.senderId ?? '' }, meta: m.meta }) }], instant: true });
+            if (wch) hist.push({ key: `${m.id}.h`, side: m.senderId === meId ? 'me' : 'them', kind: 'cards', cards: wch.items, chunks: [], instant: true });
+            else if (m.kind === 'image' && src) hist.push({ key: `${m.id}.h`, side: m.senderId === meId ? 'me' : 'them', kind: 'image', chunks: [], src, instant: true });
+            else if (m.text) hist.push({ key: `${m.id}.h`, side: m.senderId === meId ? 'me' : 'them', kind: 'text', chunks: [{ key: `${m.id}.h0`, plan: renderPlan({ text: m.text, speaker: { id: m.senderId ?? '' }, meta: m.meta }) }], instant: true });
           } else { seen.current.add(m.id); inbox.current.push(m); }
         });
         if (hist.length) setEntries((c) => [...hist, ...c]);
         lastSeq.current = page.items[page.items.length - 1]?.seq;
+        olderBefore.current = real ? page.nextBefore : null;
         setUnread(inbox.current.length);
         setLoaded(true);
         readyRef.current = true;
@@ -479,7 +487,7 @@ export function MoonChatView(p: MoonChatViewProps) {
 
   // polling (the real core polls with If-None-Match); two failures in a row = the offline bar
   useEffect(() => {
-    if (!threadId) return;
+    if (!threadId || real) return;
     const iv = setInterval(async () => {
       try {
         if (p.sim?.offline) throw new Error('offline');
@@ -495,7 +503,7 @@ export function MoonChatView(p: MoonChatViewProps) {
         for (const m of items) {
           if (seen.current.has(m.id)) continue;
           seen.current.add(m.id);
-          if (m.senderId === ME) continue;
+          if (m.senderId === meId) continue;
           inbox.current.push(m);
           setUnread(inbox.current.length);
         }
@@ -507,6 +515,89 @@ export function MoonChatView(p: MoonChatViewProps) {
     }, 400);
     return () => clearInterval(iv);
   }, [api, threadId, pump, p.sim?.offline]);
+
+  // CORE polling (Cloud Run scales to zero and answers within 300 s, so no long-lived stream): ask for the newest window with If-None-Match (a 304 costs one small query), every 1.5 s while the chat is open and
+  // looked at, slowing to 12 s when nothing changed for a while, 30 s when the tab is hidden, backing off 2 s -> 30 s on errors (the offline bar shows after two failures in a row). The same window also carries
+  // the sender's unsends (a deleted message keeps its place as a tombstone), so no second request exists.
+  useEffect(() => {
+    if (!threadId || !real) return;
+    let live = true;
+    let timer: number | undefined;
+    let idle = 0;
+    const tick = async () => {
+      let next = 1500;
+      try {
+        if (p.sim?.offline) throw new Error('offline');
+        if (readyRef.current) {
+          const r = await api.pollMessages(threadId, { limit: 40, etag: etag.current });
+          if (!live) return;
+          failed.current = 0;
+          setNetDown(false);
+          etag.current = r.etag;
+          let items = r.page?.items ?? [];
+          if (items.length && r.page?.nextBefore && lastSeq.current != null && Number(items[0].seq) > Number(lastSeq.current)) items = (await api.messages(threadId, { after: lastSeq.current, limit: 88 })).items; // more than a window arrived: read from where we were
+          const fresh = items.filter((m) => !seen.current.has(m.id) && !m.deleted && Number(m.seq) > Number(lastSeq.current ?? -1));
+          const gone = items.filter((m) => m.deleted && seen.current.has(m.id) && !goneSeen.current.has(m.id));
+          if (gone.length) {
+            gone.forEach((m) => goneSeen.current.add(m.id));
+            const ids = new Set(gone.map((m) => m.id));
+            setMsgs((c) => c.filter((m) => !ids.has(m.id)));
+            setEntries((c) => c.map((e) => (e.msgId && ids.has(e.msgId)) || [...ids].some((id) => e.key.startsWith(`${id}.`)) ? placeholderOf(e) : e));
+          }
+          if (fresh.length) {
+            lastSeq.current = fresh[fresh.length - 1].seq;
+            setMsgs((c) => { const have = new Set(c.map((m) => m.id)); return [...c, ...fresh.filter((m) => !have.has(m.id))]; });
+            for (const m of fresh) {
+              seen.current.add(m.id);
+              if (m.senderId === meId) continue;
+              inbox.current.push(m);
+              setUnread(inbox.current.length);
+            }
+            pump();
+            void api.markRead(threadId);
+          }
+          idle = fresh.length || gone.length ? 0 : idle + 1;
+          next = pollDelayMs({ idleTicks: idle, failures: 0, hidden: typeof document !== 'undefined' && document.hidden });
+        }
+      } catch {
+        failed.current += 1;
+        if (failed.current >= 2) setNetDown(true);
+        next = pollDelayMs({ idleTicks: idle, failures: failed.current, hidden: typeof document !== 'undefined' && document.hidden });
+      }
+      if (live) timer = window.setTimeout(() => void tick(), next);
+    };
+    timer = window.setTimeout(() => void tick(), 600);
+    const wake = () => { if (document.visibilityState === 'visible') { idle = 0; if (timer) clearTimeout(timer); timer = window.setTimeout(() => void tick(), 50); } };
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('online', wake);
+    return () => { live = false; if (timer) clearTimeout(timer); document.removeEventListener('visibilitychange', wake); window.removeEventListener('online', wake); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [api, threadId, pump, p.sim?.offline, real, meId]);
+
+  // older history (core): pages of 40 before the oldest one shown, when the list is scrolled to its top; they go in front as instant entries
+  const olderBefore = useRef<string | null>(null);
+  const loadingOlder = useRef(false);
+  const goneSeen = useRef(new Set<string>());
+  const loadOlder = useCallback(async () => {
+    if (!real || !threadId || !olderBefore.current || loadingOlder.current) return;
+    loadingOlder.current = true;
+    try {
+      const pg = await api.messages(threadId, { before: olderBefore.current, limit: 40 });
+      olderBefore.current = pg.nextBefore;
+      const hist: Entry[] = [];
+      pg.items.forEach((m) => {
+        if (m.deleted || seen.current.has(m.id)) return;
+        seen.current.add(m.id);
+        const side = m.senderId === meId ? 'me' as const : 'them' as const;
+        const src = imgOf(m);
+        const wch = m.kind === 'work' ? readWorkCard(m.meta) : null;
+        if (wch) hist.push({ key: `${m.id}.h`, side, kind: 'cards', cards: wch.items, chunks: [], instant: true });
+        else if (m.kind === 'image' && src) hist.push({ key: `${m.id}.h`, side, kind: 'image', chunks: [], src, instant: true, msgId: m.id, status: 'sent' });
+        else if (m.text) hist.push({ key: `${m.id}.h`, side, kind: 'text', chunks: [{ key: `${m.id}.h0`, plan: renderPlan({ text: m.text, speaker: { id: m.senderId ?? '' }, meta: m.meta }) }], instant: true });
+      });
+      if (hist.length) setEntries((c) => [...hist, ...c]);
+    } catch { /* the next scroll tries again */ } finally { loadingOlder.current = false; }
+  }, [api, real, threadId, meId]);
 
   // ---- sending. The sticker for a message is the SENDER's: picked by hand (default: what is selected, with the slides during speech as marks),
   // or chosen by the mood rules (自動), or neutral (ふつうだけ). It travels in meta.slot / meta.marks.
@@ -547,13 +638,14 @@ export function MoonChatView(p: MoonChatViewProps) {
     try {
       if (p.sim?.offline || netDown || (typeof navigator !== 'undefined' && navigator.onLine === false)) throw new Error('offline');
       if (failFirst.current) { failFirst.current = false; throw new Error('send failed'); }
-      const r = isImg ? await api.send(threadId, { kind: 'image', mediaId: 'local', meta: meta as Record<string, unknown>, text: '' }) : await api.send(threadId, { kind: 'text', text: (o as { text: string }).text, meta: meta as Record<string, unknown> });
+      const r = isImg ? await api.send(threadId, { kind: 'image', mediaId: 'local', meta: meta as Record<string, unknown>, text: '' }) : await api.send(threadId, { kind: 'text', text: (o as { text: string }).text, meta: meta as Record<string, unknown> }, real ? sendKeyOf(key) : undefined);
       seen.current.add(r.message.id);
       lastSeq.current = r.message.seq;
       setMsgs((c) => (c.some((m) => m.id === r.message.id) ? c : [...c, r.message]));
       // the undo window: for about 3 seconds the sent line can be pulled back and edited
       setEntries((c) => c.map((l) => (l.key === key ? { ...l, status: 'sent' as const, msgId: r.message.id, undo: !isImg } : l)));
       if (!isImg) later(() => setEntries((c) => c.map((l) => (l.key === key ? { ...l, undo: false } : l))), UNDO_MS);
+      if (real) return;
       const answer = isImg ? 'わあ、いい絵だね！' : replyTo((o as { text: string }).text);
       // lab: a friend with that motion sticker answers with it (so the receiving side can be seen)
       const echo = !isImg && p.stickers?.slots.find((sl) => sl.id === (o as { slot: string }).slot && sl.kind === 'motion') ? (o as { slot: string }).slot : undefined;
@@ -573,7 +665,41 @@ export function MoonChatView(p: MoonChatViewProps) {
   useEffect(() => () => { sentMedia.current.forEach(revokeItem); }, []);
   // ---- attachments (a picture / video from the phone, or Bluena items) are MESSAGES: a draft (phone) or the picker's own おくる (Bluena) -> sending -> sent / failed (retry). Mock only: nothing leaves the device.
   const attachFailOnce = useRef(!!p.attachFail);
-  const attach = useAttach(false, (items) => { sentMedia.current.push(...items); void deliverCards(toCards(items)); });
+  // core on: pictures go to the core (register -> store -> complete -> an image message), only when the core says uploads are open; videos are not part of this stage. Off: the mock cards, as before.
+  const [imgOpen, setImgOpen] = useState(false);
+  useEffect(() => { if (!real) return; let live = true; void chatImageOpen().then((o) => { if (live) setImgOpen(o); }); return () => { live = false; }; }, [real]);
+  const [quiet, setQuiet] = useState<string | null>(null);
+  const say = (t: string) => { setQuiet(t); later(() => setQuiet((c) => (c === t ? null : c)), 4200); };
+  const photoItems = useRef(new Map<string, AttachItem>());
+  const photoMedia = useRef(new Map<string, string>());
+  const attach = useAttach(false, (items) => {
+    sentMedia.current.push(...items);
+    if (!real) { void deliverCards(toCards(items)); return; }
+    const pics = items.filter((i) => i.kind === 'image');
+    if (pics.length < items.length) say('ビデオは まだ おくれないよ');
+    pics.forEach((i) => void deliverPhoto(i));
+  });
+  const deliverPhoto = async (it: AttachItem, retryKey?: string) => {
+    if (!threadId) return;
+    const key = retryKey ?? `${Date.now()}.ph${it.id.slice(-4)}`;
+    photoItems.current.set(key, it);
+    setEntries((c) => (retryKey ? c.map((l) => (l.key === key ? { ...l, status: 'sending' as const } : l)) : [...c, { key, side: 'me' as const, kind: 'image' as const, chunks: [], src: it.thumb, status: 'sending' as const, instant: true }].slice(-80)));
+    try {
+      if (p.sim?.offline || (typeof navigator !== 'undefined' && navigator.onLine === false)) throw new Error('offline');
+      let mediaId = photoMedia.current.get(key);
+      if (!mediaId) {
+        const up = await uploadChatImage(await prepareJpeg(await (await fetch(it.url)).blob()));
+        if (!up.ok) { say(uploadNoteJa(up)); throw new Error(up.code); }
+        mediaId = up.mediaId;
+        photoMedia.current.set(key, mediaId);
+      }
+      const r = await api.send(threadId, { kind: 'image', mediaId, meta: { v: 1, mood: 'calm' } }, sendKeyOf(key));
+      seen.current.add(r.message.id); lastSeq.current = r.message.seq; setMsgs((c) => (c.some((m) => m.id === r.message.id) ? c : [...c, r.message]));
+      setEntries((c) => c.map((l) => (l.key === key ? { ...l, status: 'sent' as const, msgId: r.message.id } : l)));
+    } catch {
+      setEntries((c) => c.map((l) => (l.key === key ? { ...l, status: 'failed' as const } : l)));
+    }
+  };
   const deliverCards = async (items: CardItem[], retryKey?: string) => {
     if (!threadId) return;
     const wc = workCardMeta(items);
@@ -584,9 +710,10 @@ export function MoonChatView(p: MoonChatViewProps) {
     try {
       if (p.sim?.offline || netDown || (typeof navigator !== 'undefined' && navigator.onLine === false)) throw new Error('offline');
       if (attachFailOnce.current) { attachFailOnce.current = false; throw new Error('send failed'); }
-      const r = await api.send(threadId, { kind: 'work', workId: wc.workId, meta: wc.meta });
+      const r = await api.send(threadId, { kind: 'work', workId: wc.workId, meta: wc.meta }, real ? sendKeyOf(key) : undefined);
       seen.current.add(r.message.id); lastSeq.current = r.message.seq; setMsgs((c) => (c.some((m) => m.id === r.message.id) ? c : [...c, r.message]));
       setEntries((c) => c.map((l) => (l.key === key ? { ...l, status: 'sent' as const, msgId: r.message.id } : l)));
+      if (real) return;
       const answer = items.some((i) => i.media) ? 'わあ、いいね！ ありがとう' : 'わあ、すてき！';
       const rt = window.setTimeout(() => { replyTimers.current.delete(key); void world.friendApi(friendId).send(threadId, { kind: 'text', text: answer, meta: metaOf(renderPlan({ text: answer, speaker: { id: friendId } })) }); }, 3000);
       replyTimers.current.set(key, rt); timers.current.push(rt);
@@ -631,7 +758,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const reportItem = (ek: string) => setEntries((c) => reportEntry(c, ek));
   // lab: the friend sends you a picture and then a work card (synthetic pictures drawn here, never real photos)
   useEffect(() => {
-    if (!p.mockRecv || !threadId) return;
+    if (!p.mockRecv || !threadId || real) return;
     const mk = (id: string, title: string, a: string, b: string, kind: 'art' | 'song', media?: 'image') => ({ id, title, kind, media, planet: 'jupiter', bytes: 180000, aspect: media ? 1.33 : 1, imageUrl: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'><rect width='400' height='300' fill='${a}'/><circle cx='120' cy='110' r='54' fill='${b}'/><path d='M0 230 C90 180 190 270 400 200 L400 300 L0 300 Z' fill='${b}' opacity='.7'/></svg>`)}` });
     const t1 = window.setTimeout(() => { const it = mk('recv-pic-1', 'おはなの しゃしん', '#a9c8f0', '#fff0b8', 'art', 'image'); void world.friendApi(friendId).send(threadId, { kind: 'work', workId: it.id, meta: { wc: { v: 1, items: [it] } } }); }, 3500);
     const t2 = window.setTimeout(() => { const it = mk('recv-work-1', 'ほしぞらの え', '#2c3478', '#ffd67a', 'art'); void world.friendApi(friendId).send(threadId, { kind: 'work', workId: it.id, meta: { wc: { v: 1, items: [it] } } }); }, 14000);
@@ -651,7 +778,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     setKb(true);
     requestAnimationFrame(() => inputRef.current?.focus());
   };
-  const retry = (l: Entry) => { if (l.kind === 'text' && l.text) void deliver({ text: l.text, slot: l.slot ?? 'neutral', marks: l.marks }, l.key); else if (l.src) void deliver({ img: l.src }, l.key); };
+  const retry = (l: Entry) => { const ph = photoItems.current.get(l.key); if (ph) void deliverPhoto(ph, l.key); else if (l.kind === 'text' && l.text) void deliver({ text: l.text, slot: l.slot ?? 'neutral', marks: l.marks }, l.key); else if (l.src) void deliver({ img: l.src }, l.key); };
 
   /** what a finished message carries: the sticker you chose (the one on the arc when you started, plus the slides while talking as marks) */
   const stickerFor = (t: string, base: string, marks: Mark[]): { slot: string; marks: Mark[] } => {
@@ -861,6 +988,7 @@ export function MoonChatView(p: MoonChatViewProps) {
     pinnedRef.current = at;
     setPinned(at);
     if (at) setUnseen(0);
+    if (real && el.scrollTop < 40 && el.scrollHeight > el.clientHeight) void loadOlder();
     if (duo) {
       const nx = onHistScroll(histRef.current, { scrollTop: el.scrollTop, scrollHeight: el.scrollHeight, clientHeight: el.clientHeight });
       if (nx !== histRef.current) { histRef.current = nx; setHist(nx); if (!nx.open) setUnseen(0); }
@@ -1079,6 +1207,11 @@ export function MoonChatView(p: MoonChatViewProps) {
       <div aria-hidden data-tint style={{ position: 'absolute', inset: 0, background: cur?.plan.colour ?? 'transparent', opacity: cur && cur.plan.mood !== 'calm' && !calm ? 0.07 : 0, transition: 'opacity 900ms ease, background 900ms ease' }} />
       {p.onClose && <button aria-label="もどる" onClick={p.onClose} style={{ position: 'absolute', left: 12, top: 12, width: 44, height: 44, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', zIndex: 5 }}><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
 
+      {quiet && <div data-quiet role="status" style={{ position: 'absolute', top: netDown ? 46 : 10, left: '50%', transform: 'translateX(-50%)', background: '#1d1633ee', border: `2px solid ${CREAM}66`, borderRadius: 999, padding: '4px 14px', fontSize: 13, zIndex: 8, maxWidth: '86%', textAlign: 'center' }}>{quiet}</div>}
+      {entries.some((e) => e.status === 'failed') && (
+        // the two-shot hides the history rows where a failed line shows its own retry: one quiet chip says it and retries every failed line, oldest first (same keys: nothing is sent twice)
+        <button data-retry-chip onClick={() => entries.filter((e) => e.status === 'failed').forEach((e) => (e.kind === 'cards' && e.cards ? void deliverCards(e.cards, e.key) : retry(e)))} style={{ position: 'absolute', top: (netDown ? 46 : 10) + (quiet ? 36 : 0), left: '50%', transform: 'translateX(-50%)', minHeight: 44, padding: '0 16px', background: CREAM, color: INK, border: `2px solid ${NIGHT}`, borderRadius: 999, fontFamily: FONT, fontSize: 14, fontWeight: 700, zIndex: 8, cursor: 'pointer' }}>おくれなかったよ。もういちど</button>
+      )}
       {netDown && <div data-offline role="status" style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', background: '#1d1633ee', border: `2px solid ${CREAM}66`, borderRadius: 999, padding: '4px 14px', fontSize: 13, zIndex: 8 }}>つながっていません</div>}
 
       {/* the big bubble sits BEHIND the figure (so its tail seems to come from the head) */}
@@ -1330,8 +1463,8 @@ export function MoonChatView(p: MoonChatViewProps) {
         onBlocked={() => { if (micBlocked) showNotice('unsupported'); else { setHint(true); later(() => setHint(false), 3500); } }}
         hint={hint}
         calm={calm}
-        onBluena={() => setSheet(true)}
-        attach={attach}
+        onBluena={real && !bluenaIsCore() ? undefined : () => setSheet(true)}
+        attach={real && !imgOpen ? undefined : attach}
         hideAttachTray={duo}
       >
         {[...text].length > MAX_TEXT * 0.9 && <span data-count style={{ position: 'absolute', right: 80, bottom: bottomUi + 4, fontSize: 11, opacity: 0.8 }}>{MAX_TEXT - [...text].length}</span>}
