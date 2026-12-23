@@ -1,5 +1,7 @@
 import type { AvatarPriceDto } from '@obolo/core-types';
+import { eq } from 'drizzle-orm';
 import type { Db } from '../db/db';
+import { users } from '../db/schema';
 import { CoreError } from '../errors';
 import { moneyCtx, type MoneyConfig } from './context';
 import type { PriceRule } from './formulas';
@@ -68,6 +70,8 @@ export function makeAvatarBilling(d: { db: Db; money: MoneyConfig; clock: () => 
     },
     async assertAffordable(userId, head3dOpen) {
       await this.sweep(userId);
+      const [u] = await db.select({ figureVersion: users.figureVersion }).from(users).where(eq(users.id, userId)).limit(1);
+      if (u?.figureVersion != null) throw new CoreError('STATE_CONFLICT', 'The avatar is already made', undefined, { field: 'avatar', reason: 'avatar_already_made' });
       const mx = avatarMax(m, head3dOpen);
       if (totalOf(await balancesOf(db, userId)) < mx.total) throw new CoreError('MANA_SHORT', 'Not enough mana for the avatar', undefined, { field: 'mana', reason: 'avatar_max_not_covered' });
     },
