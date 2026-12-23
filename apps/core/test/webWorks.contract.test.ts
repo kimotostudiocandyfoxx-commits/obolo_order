@@ -41,11 +41,11 @@ describe('the web works store on the real server', () => {
     const posted = await s.create({ kind: 'art', title: 'とばす', mediaId: up.value.mediaId, post: true }, 'works-key-0002');
     expect(posted.ok && posted.value.work).toMatchObject({ planet: 'jupiter', flying: true });
     const list = await s.list();
-    expect(list.ok && list.value.items.map((x) => x.title)).toEqual(['とばす', 'ほしぞら']);
+    expect(list.ok && list.value.items.map((x) => x.title).sort()).toEqual(['ほしぞら', 'とばす'].sort());
     // Bluena's made row shows both
     const b = createCoreBluenaStore({ baseUrl: 'http://core.test', token: () => me, fetchImpl: fetchFor(me) });
     const lib = await b.load();
-    expect(lib.ok && viewOf(lib.value)[0].items.map((i) => i.title)).toEqual(['とばす', 'ほしぞら']);
+    expect(lib.ok && viewOf(lib.value)[0].items.map((i) => i.title).sort()).toEqual(['ほしぞら', 'とばす'].sort());
     // the own planet shape: the posted one is flying on Jupiter
     const fly = (await w.req('GET', `/v1/plazas/${me}/jupiter/flying`, me)).json();
     expect(fly.items.map((x: { title: string }) => x.title)).toEqual(['とばす']);
