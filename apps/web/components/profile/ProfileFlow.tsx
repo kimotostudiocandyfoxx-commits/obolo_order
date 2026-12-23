@@ -7,6 +7,7 @@ import { Stage2D } from './Stage2D';
 import type { PhotoState, StageComponent, StageProps, StageStep } from '@/lib/profile/stage';
 import { GEN_IDLE, genKey, genReduce, mockGenerator, type PhotoGenerator } from '@/lib/profile/gen';
 import { PhotoConsentCard, type PhotoConsentState } from './PhotoConsent';
+import { AvatarPriceCard } from './AvatarPriceCard';
 import { ListsCtx, pickLists, useLists, type ListIds } from './lists';
 import { EarsIcon, GlassesIcon, MaskArt, type Acc } from './Glasses';
 import { MASKS, maskJa, type MaskId } from '@/lib/profile/masks';
@@ -405,7 +406,7 @@ function FaceStep({ onShoot, consent, setConsent, consentOk, setConsentOk, t, d,
       )}
 
       {adult && mode === 'photo' && !consentOk ? (
-        <PhotoConsentCard t={t} value={consent} onChange={setConsent} onConfirm={() => setConsentOk(true)} />
+        <><AvatarPriceCard t={t} /><PhotoConsentCard t={t} value={consent} onChange={setConsent} onConfirm={() => setConsentOk(true)} /></>
       ) : adult && mode === 'photo' ? (
         <><div aria-hidden style={{ visibility: 'hidden' }}><Title t={t}>なりたい動物</Title></div>{stageEl('photo')}<ShutterControls t={t} camRef={camRef} onFile={onFile} onShoot={onShoot} /></>
       ) : mode === 'mask' ? (
