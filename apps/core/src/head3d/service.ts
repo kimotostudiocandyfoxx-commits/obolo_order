@@ -137,7 +137,8 @@ export async function startHead3dJob(d: Head3dDeps, userId: string, o: { figure?
     if (!u) throw new CoreError('UNAUTHENTICATED', 'Login required');
     if (o.idemKey) {
       const [same] = await tx.select().from(head3dJobs).where(and(eq(head3dJobs.userId, userId), eq(head3dJobs.idemKey, o.idemKey))).limit(1);
-      if (same) return { existing: true as const };
+      if (same && same.state !== 'failed') return { existing: true as const }; // a failed job never blocks a retry with the same key
+      if (same) await tx.update(head3dJobs).set({ idemKey: null }).where(eq(head3dJobs.id, same.id)); // the key (unique per member) moves to the new attempt
     }
     const tier = ageTierOf(u.birthYear, u.birthMonth, now);
     if (u.avatarKind !== 'face' || !u.earsId) throw new CoreError('STATE_CONFLICT', 'Save the face profile first', undefined, { field: 'profile', reason: 'face_profile_required' });
