@@ -357,3 +357,56 @@ describe('who may start one, and the limits', () => {
     expect(gen.calls).toBe(1);
   });
 });
+
+/** a generator that reads the photo only AFTER a delay, like the real one (sharp decodes later): it records the photo's head then */
+class LateReader implements FigureGenerator {
+  readonly name = 'late';
+  seen: string[] = [];
+  fail = 0;
+  async generate(req: FigureRequest): Promise<FigureResult> {
+    await new Promise((r) => setTimeout(r, 20));
+    this.seen.push(req.photo.subarray(0, 3).toString('hex'));
+    if (this.fail > 0) { this.fail--; throw new FigureError('bad_photo', 'x', false); }
+    const fake = await new FakeFigureGenerator().generate(req);
+    return fake;
+  }
+}
+
+describe('the photo buffer stays intact until the background job has read it (production bug: zeroed 17 ms after the 202)', () => {
+  it('raw image/jpeg body', async () => {
+    const gen = new LateReader();
+    const { w, user, post } = await setup({ generator: gen });
+    const me = await user('late-raw');
+    const b = jpeg();
+    const r = await post(me, b);
+    expect(r.statusCode).toBe(202);
+    await w.app.figureIdle();
+    expect(gen.seen).toEqual(['ffd8ff']);
+    expect((await w.db.select().from(figureJobs))[0]?.state).toBe('ready');
+  });
+  it('multipart/form-data body', async () => {
+    const gen = new LateReader();
+    const { w, user } = await setup({ generator: gen });
+    const me = await user('late-mp');
+    const body = Buffer.concat([Buffer.from('--BND\r\nContent-Disposition: form-data; name="photo"; filename="a.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'), jpeg(), Buffer.from('\r\n--BND--\r\n')]);
+    const r = await w.app.inject({ method: 'POST', url: '/v1/me/profile/face-photo', payload: body, headers: { 'x-dev-user': me, 'content-type': 'multipart/form-data; boundary=BND' } });
+    expect(r.statusCode).toBe(202);
+    await w.app.figureIdle();
+    expect(gen.seen).toEqual(['ffd8ff']);
+    expect((await w.db.select().from(figureJobs))[0]?.state).toBe('ready');
+  });
+  it('a retry with the SAME Idempotency-Key after a failed job starts a new job (a failed job never answers as "the same")', async () => {
+    const gen = new LateReader();
+    gen.fail = 1;
+    const { w, user, post } = await setup({ generator: gen });
+    const me = await user('retry-failed');
+    expect((await post(me, jpeg(), { 'idempotency-key': 'key-retry-0001' })).statusCode).toBe(202);
+    await w.app.figureIdle();
+    expect((await w.db.select().from(figureJobs))[0]?.state).toBe('failed');
+    const again = await post(me, jpeg(), { 'idempotency-key': 'key-retry-0001' });
+    expect(again.statusCode).toBe(202);
+    await w.app.figureIdle();
+    expect(await w.db.select().from(figureJobs)).toHaveLength(2);
+    expect(gen.seen).toEqual(['ffd8ff', 'ffd8ff']);
+  });
+});

@@ -140,7 +140,9 @@ export async function startFigureJob(d: FigureDeps, userId: string, photo: Buffe
       if (!u) throw new CoreError('UNAUTHENTICATED', 'Login required');
       if (o.idemKey) {
         const [same] = await tx.select().from(figureJobs).where(and(eq(figureJobs.userId, userId), eq(figureJobs.idemKey, o.idemKey))).limit(1);
-        if (same) return { existing: true as const };
+        // a failed job never blocks a retry: only a job that is still running or delivered answers as "the same"
+        if (same && same.state !== 'failed') return { existing: true as const };
+        if (same) await tx.update(figureJobs).set({ idemKey: null }).where(eq(figureJobs.id, same.id)); // the key (unique per member) moves to the new attempt
       }
       // the profile decides who may do this: an adult face profile with ears, saved before the photo is sent (adult path only)
       const tier = ageTierOf(u.birthYear, u.birthMonth, now);

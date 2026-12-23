@@ -53,15 +53,19 @@ export function registerFigureRoutes(app: FastifyInstance, d: FigureDeps & { aut
     const raw = req.body;
     if (!Buffer.isBuffer(raw)) throw new CoreError('BAD_REQUEST', 'Invalid photo', undefined, { field: 'photo', reason: 'bad_type' });
     const ct = String(req.headers['content-type'] ?? '');
-    const bytes = ct.startsWith('multipart/') ? parseMultipartPhoto(raw, ct) : raw;
-    if (!bytes) {
-      raw.fill(0);
-      throw new CoreError('BAD_REQUEST', 'Invalid photo', undefined, { field: 'photo', reason: 'empty' });
+    let r: Awaited<ReturnType<typeof startFigureJob>>;
+    try {
+      // `bytes` is the same memory as `raw` (raw bytes) or a view into it (multipart): raw must stay intact until the background job is done with it
+      const bytes = ct.startsWith('multipart/') ? parseMultipartPhoto(raw, ct) : raw;
+      if (!bytes) throw new CoreError('BAD_REQUEST', 'Invalid photo', undefined, { field: 'photo', reason: 'empty' });
+      const idem = z.string().min(8).max(100).regex(/^[A-Za-z0-9_.:-]+$/).safeParse(req.headers['idempotency-key']);
+      r = await startFigureJob(d, v.id, bytes, { idemKey: idem.success ? idem.data : null });
+    } catch (e) {
+      raw.fill(0); // refused before any job existed: the whole request buffer (multipart headers included) is gone now
+      throw e;
     }
-    const idem = z.string().min(8).max(100).regex(/^[A-Za-z0-9_.:-]+$/).safeParse(req.headers['idempotency-key']);
-    const r = await startFigureJob(d, v.id, bytes, { idemKey: idem.success ? idem.data : null });
-    raw.fill(0); // the request's own buffer too (it is the same memory when the body was raw bytes)
-    const p = r.done.finally(() => void inflight.delete(p));
+    // a job was started: runJob zero-fills its own photo (a view of raw) in `finally`; the rest of raw (multipart framing) goes right after, never before
+    const p = r.done.finally(() => { raw.fill(0); inflight.delete(p); });
     inflight.add(p);
     return reply.status(r.started ? 202 : 200).send(r.status);
   });
