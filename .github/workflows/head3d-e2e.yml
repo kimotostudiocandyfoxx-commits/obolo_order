@@ -29,6 +29,14 @@ on:
         description: 'earlier run ids whose raw models (artifact) are derived too (comma separated)'
         required: false
         default: ''
+      script:
+        description: 'e2e = the old chain (photo to Tripo); figure = stage 3B: finished figure (glasses + ears) to head views to Tripo (scripts/head3d/figure-lab.mjs, dir needs people.json with figure paths)'
+        required: false
+        default: 'e2e'
+      dry:
+        description: 'figure: 1 = estimate + free local checks only (no paid call)'
+        required: false
+        default: '1'
 
 concurrency:
   group: head3d-e2e-${{ github.ref }}
@@ -52,6 +60,7 @@ jobs:
           sparse-checkout: |
             design/style-ac/planetmini/e2e
             design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp
+            apps/web/public/lab/face-figure
             scripts/head3d
             scripts/planet-mini/qa_head.mjs
           sparse-checkout-cone-mode: false
@@ -73,6 +82,8 @@ jobs:
           STAGES_IN: ${{ github.event.inputs.stages }}
           MAXY: ${{ github.event.inputs.max_yen }}
           PAR_IN: ${{ github.event.inputs.par }}
+          SCRIPT_IN: ${{ github.event.inputs.script }}
+          DRY_IN: ${{ github.event.inputs.dry }}
           GH_RUNWARE_KEY: ${{ secrets.RUNWARE_API_KEY }}
         run: |
           if [ -n "$GH_RUNWARE_KEY" ]; then
@@ -83,7 +94,7 @@ jobs:
           fi
           unset GH_RUNWARE_KEY
           export M3D_TOOLS=$PWD/tools ONLY="$ONLY_IDS" STAGES="$STAGES_IN" MAX_YEN="$MAXY" PAR="$PAR_IN"
-          node scripts/head3d/e2e.mjs "$DIR"
+          if [ "$SCRIPT_IN" = "figure" ]; then DRY="${DRY_IN:-1}" node scripts/head3d/figure-lab.mjs "$DIR"; else node scripts/head3d/e2e.mjs "$DIR"; fi
       - name: Raw models of earlier runs (artifacts)
         if: always() && github.event.inputs.prev_runs != ''
         env:
