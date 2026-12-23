@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { desc, eq } from 'drizzle-orm';
 import {
+  FACE_PHOTO_CONSENT_VERSION,
   ProfilePutBody,
   TIER_RULES,
   ageTierOf,
@@ -41,7 +42,7 @@ function avatarOf(u: UserRow): AvatarDto | null {
 
 export async function profileDto(d: ProfileDeps, u: UserRow): Promise<ProfileDto> {
   const now = d.clock();
-  const [c] = await d.db.select().from(faceConsents).where(eq(faceConsents.userId, u.id)).orderBy(desc(faceConsents.acceptedAt)).limit(1);
+  const [c] = await d.db.select().from(faceConsents).where(eq(faceConsents.userId, u.id)).orderBy(desc(faceConsents.acceptedAt), desc(faceConsents.createdAt)).limit(1);
   const tier = tierOfUser(u, now);
   const guardian = u.guardianConsentAt != null;
   return {
@@ -58,7 +59,7 @@ export async function profileDto(d: ProfileDeps, u: UserRow): Promise<ProfileDto
     birthSet: u.birthYear != null && u.birthMonth != null,
     ageTier: tier,
     guardianConsent: guardian,
-    faceConsent: c ? { version: c.consentVersion, acceptedAt: c.acceptedAt.toISOString(), guardianConsent: c.guardianConsent, guardianPermissionChecked: c.guardianPermission } : null,
+    faceConsent: c ? { version: c.consentVersion, acceptedAt: c.acceptedAt.toISOString(), guardianConsent: c.guardianConsent, guardianPermissionChecked: c.guardianPermission, photoConsent: { version: c.photoConsentVersion, adultConfirmed: c.adultConfirmed, ownFaceConfirmed: c.ownFaceConfirmed, current: c.photoConsentVersion === FACE_PHOTO_CONSENT_VERSION && c.adultConfirmed && c.ownFaceConfirmed } } : null,
     guardianPermissionChecked: c?.guardianPermission ?? false,
     permissions: permissionsOf(tier, profileFlags(d.cfg), guardian, c?.guardianPermission ?? false),
     ...figureOfRow(u, d.cfg.MEDIA_PUBLIC_BASE),
@@ -137,6 +138,13 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
       if (rule.faceNeedsGuardianPermission && body.faceConsent.guardianPermissionChecked !== true)
         throw new CoreError('AGE_RESTRICTED', 'A guardian must allow the face', undefined, { field: 'faceConsent', reason: 'guardian_permission_required' });
       // every face wears glasses and animal ears; under 18 the glasses stay on the eyes (the face is hidden)
+      // the photo consent card (both boxes, the current text): optional here (the photo route is what requires it), but if sent it must be complete and current
+      const pc = body.faceConsent.photoConsent;
+      if (pc) {
+        if (pc.version !== FACE_PHOTO_CONSENT_VERSION) throw bad('faceConsent', 'consent_version_unknown');
+        if (!pc.adultConfirmed || !pc.ownFaceConfirmed) throw bad('faceConsent', 'consent_incomplete');
+        if (tier !== 'adult') throw new CoreError('AGE_RESTRICTED', 'Not open for this age group yet', undefined, { field: 'faceConsent', reason: 'adult_only' });
+      }
       if (!body.glassesId) throw bad('glassesId', 'required');
       if (!body.glassesWear) throw bad('glassesWear', 'required');
       if (body.glassesWear === 'forehead' && !rule.foreheadGlassesAllowed) throw new CoreError('AGE_RESTRICTED', 'Under 18 the glasses stay on the eyes', undefined, { field: 'glassesWear', reason: 'eyes_required' });
@@ -166,11 +174,16 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
       [out] = await tx.update(users).set({ ...next, profileCompletedAt: cur.profileCompletedAt ?? now, updatedAt: now }).where(eq(users.id, viewerId)).returning();
     }
     if (a.kind === 'face' && body.faceConsent) {
-      const [last] = await tx.select().from(faceConsents).where(eq(faceConsents.userId, viewerId)).orderBy(desc(faceConsents.acceptedAt)).limit(1);
+      const [last] = await tx.select().from(faceConsents).where(eq(faceConsents.userId, viewerId)).orderBy(desc(faceConsents.acceptedAt), desc(faceConsents.createdAt)).limit(1);
       const guardian = cur.guardianConsentAt != null;
       const perm = body.faceConsent.guardianPermissionChecked === true;
-      if (!last || last.consentVersion !== body.faceConsent.version || last.guardianConsent !== guardian || last.guardianPermission !== perm) {
-        await tx.insert(faceConsents).values({ id: randomUUID(), userId: viewerId, consentVersion: body.faceConsent.version, acceptedAt: now, guardianConsent: guardian, guardianPermission: perm, test: cur.test });
+      const pc = body.faceConsent.photoConsent;
+      // an omitted photoConsent keeps what the last record says (a later PUT never withdraws or invents a photo consent)
+      const pv = pc ? pc.version : last?.photoConsentVersion ?? null;
+      const pa = pc ? pc.adultConfirmed : last?.adultConfirmed ?? false;
+      const po = pc ? pc.ownFaceConfirmed : last?.ownFaceConfirmed ?? false;
+      if (!last || last.consentVersion !== body.faceConsent.version || last.guardianConsent !== guardian || last.guardianPermission !== perm || last.photoConsentVersion !== pv || last.adultConfirmed !== pa || last.ownFaceConfirmed !== po) {
+        await tx.insert(faceConsents).values({ id: randomUUID(), userId: viewerId, consentVersion: body.faceConsent.version, acceptedAt: now, guardianConsent: guardian, guardianPermission: perm, photoConsentVersion: pv, adultConfirmed: pa, ownFaceConfirmed: po, test: cur.test });
       }
     }
     return out;

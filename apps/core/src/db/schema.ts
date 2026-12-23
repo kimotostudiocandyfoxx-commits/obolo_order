@@ -214,6 +214,10 @@ export const faceConsents = pgTable(
     guardianConsent: boolean('guardian_consent').notNull().default(false),
     /** the self-declared guardian-permission check mark (legal L4); NOT the server-set guardian consent above */
     guardianPermission: boolean('guardian_permission').notNull().default(false),
+    /** the photo consent text version shown (migration 0014) and the two boxes ticked before the camera opened */
+    photoConsentVersion: text('photo_consent_version'),
+    adultConfirmed: boolean('adult_confirmed').notNull().default(false),
+    ownFaceConfirmed: boolean('own_face_confirmed').notNull().default(false),
     test: boolean('test').notNull(),
     createdAt: ts('created_at').notNull().defaultNow(),
   },

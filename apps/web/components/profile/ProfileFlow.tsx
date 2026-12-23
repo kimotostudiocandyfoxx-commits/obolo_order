@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Rea
 import { Carousel } from './Carousel';
 import { photoStateOf, shrinkPhoto, newIdempotencyKey, type FigureApi, type FigureStatus } from '@/lib/profile/figureClient';
 import { Stage2D } from './Stage2D';
+import { PhotoConsentCard, type PhotoConsentState } from './PhotoConsent';
 import type { StageComponent, StageProps, StageStep } from '@/lib/profile/stage';
 import { ListsCtx, pickLists, useLists, type ListIds } from './lists';
 import { EarsIcon, GlassesIcon, MaskArt, type Acc } from './Glasses';
@@ -117,6 +118,13 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
   useEffect(() => { if (!canPhoto && photoUrl) setPhotoUrl((u) => { if (u) URL.revokeObjectURL(u); return null; }); }, [canPhoto, photoUrl]);
 
   // --- figure generation (stage 2B): the photo stays in memory (fileRef), is sent once when the animal is chosen, and is dropped once the figure is ready or the flow ends ---
+  // the photo consent card (owner-supplied, before the camera): both boxes + the button open the mirror; going back before the face step asks again
+  const [consent, setConsent] = useState<PhotoConsentState>({ adult: false, own: false });
+  const [consentOk, setConsentOk] = useState(false);
+  const consentRef = useRef(false);
+  consentRef.current = consentOk;
+  useEffect(() => { if (d.step === 'name' || d.step === 'birth') { setConsent({ adult: false, own: false }); setConsentOk(false); } }, [d.step]);
+  useEffect(() => { if (!(consent.adult && consent.own)) setConsentOk(false); }, [consent]);
   const fileRef = useRef<Blob | null>(null);
   const startedRef = useRef(false);
   const idemRef = useRef<string | null>(null);
@@ -139,7 +147,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
     startedRef.current = true;
     setJob({ state: 'generating', jobId: null, figureUrl: null, figureThumbUrl: null, figureVersion: null, errorCode: null, remainingToday: 0 });
     // the server reads the animal and the face consent from the SAVED profile: save it now (the colour is provisional until the colour step)
-    const input = toInput({ ...dd, colour: dd.colour ?? MEMBER_COLOR_IDS[0] }, now);
+    const input = toInput({ ...dd, colour: dd.colour ?? MEMBER_COLOR_IDS[0] }, now, consentRef.current);
     if (!input) { setJob((j) => (j ? { ...j, state: 'failed', errorCode: 'profile' } : j)); return; }
     const saved = await adapter.put(input);
     if (!saved.ok) { setJob((j) => (j ? { ...j, state: 'failed', errorCode: 'profile' } : j)); return; }
@@ -176,7 +184,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
   const back = () => dispatch({ t: 'back' });
 
   const submit = async () => {
-    const input = toInput(d, now);
+    const input = toInput(d, now, consentRef.current);
     if (!input || saving) return;
     setSaving(true); setErr(null);
     const r = await adapter.put(input);
@@ -208,7 +216,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
         <div className="pf-body" key={done ? 'done' : d.step}>
           <div className={`pf-step${d.step === 'ears' || (d.step === 'face' && !done) ? ' pf-still' : ''}`} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
             {done ? <Done t={t} p={done} stageEl={stageEl} /> : d.step === 'name' ? <NameStep t={t} d={d} dispatch={dispatch} /> : d.step === 'birth' ? <BirthStep t={t} d={d} dispatch={dispatch} now={now} />
-              : d.step === 'face' ? <FaceStep t={t} d={d} dispatch={dispatch} canPhoto={canPhoto} showPhoto={showPhoto} photoUrl={photoUrl} photoErr={photoErr} onFile={onFile} onDrop={dropPhoto} labNotes={labNotes} now={now} wide={wide} stageEl={stageEl} camRef={camRef} />
+              : d.step === 'face' ? <FaceStep consent={consent} setConsent={setConsent} consentOk={consentOk} setConsentOk={setConsentOk} t={t} d={d} dispatch={dispatch} canPhoto={canPhoto} showPhoto={showPhoto} photoUrl={photoUrl} photoErr={photoErr} onFile={onFile} onDrop={dropPhoto} labNotes={labNotes} now={now} wide={wide} stageEl={stageEl} camRef={camRef} />
               : d.step === 'ears' ? <EarsStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} animalStage={animalStage} />
               : d.step === 'colour' ? <ColourStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} />
               : d.step === 'glasses' ? <GlassesStep t={t} d={d} dispatch={dispatch} now={now} wide={wide} />
@@ -331,7 +339,7 @@ function ShutterControls({ t, camRef, onFile }: { t: Tokens; camRef: React.RefOb
   );
 }
 
-function FaceStep({ t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onFile, onDrop, labNotes, now, wide, stageEl, camRef }: SP & { stageEl: (s: StageStep) => React.ReactNode; camRef: React.RefObject<HTMLInputElement | null>; canPhoto: boolean; showPhoto: boolean; photoUrl: string | null; photoErr: string | null; onFile: (f: File | null | undefined) => void; onDrop: () => void; labNotes: boolean; now?: Date; wide: boolean }) {
+function FaceStep({ consent, setConsent, consentOk, setConsentOk, t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onFile, onDrop, labNotes, now, wide, stageEl, camRef }: SP & { consent: PhotoConsentState; setConsent: (v: PhotoConsentState) => void; consentOk: boolean; setConsentOk: (v: boolean) => void; stageEl: (s: StageStep) => React.ReactNode; camRef: React.RefObject<HTMLInputElement | null>; canPhoto: boolean; showPhoto: boolean; photoUrl: string | null; photoErr: string | null; onFile: (f: File | null | undefined) => void; onDrop: () => void; labNotes: boolean; now?: Date; wide: boolean }) {
   const kinds = avatarKinds(d, showPhoto, now);
   const mode = d.face && kinds.includes(d.face.kind) ? d.face.kind : kinds[0];
   const cam = useRef<HTMLInputElement>(null), lib = useRef<HTMLInputElement>(null);
@@ -364,7 +372,9 @@ function FaceStep({ t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onF
         </div>
       )}
 
-      {adult && mode === 'photo' ? (
+      {adult && mode === 'photo' && !consentOk ? (
+        <PhotoConsentCard t={t} value={consent} onChange={setConsent} onConfirm={() => setConsentOk(true)} />
+      ) : adult && mode === 'photo' ? (
         <><div aria-hidden style={{ visibility: 'hidden' }}><Title t={t}>なりたい動物</Title></div>{stageEl('photo')}<ShutterControls t={t} camRef={camRef} onFile={onFile} /></>
       ) : mode === 'mask' ? (
         <MaskPicker t={t} d={d} value={d.face?.kind === 'mask' ? d.face.id : null} onPick={pickM} wide={wide} />

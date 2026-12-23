@@ -71,10 +71,11 @@ describe.skipIf(!have)('deploy-core.yml: the real service', () => {
     const env: Record<string, string> = {};
     for (const l of block('env_vars')) {
       const [k, ...rest] = l.split('=');
-      env[k] = rest.join('=').replace(/\$\{\{\s*github\.sha\s*\}\}/g, 'abc123').replace(/\$\{\{\s*vars\.(\w+)(?:\s*\|\|\s*'([^']*)')?\s*\}\}/g, (_m, n: string, d?: string) => VARS[n] || d || '');
+      env[k] = rest.join('=').replace(/\$\{\{\s*github\.sha\s*\}\}/g, 'abc123').replace(/\$\{\{\s*vars\.CORE_FIGURE_ENABLED == 'true' && '(\w+)' \|\| '(\w+)'\s*\}\}/g, (_m, a: string, b: string) => (VARS.CORE_FIGURE_ENABLED === 'true' ? a : b)).replace(/\$\{\{\s*vars\.(\w+)(?:\s*\|\|\s*'([^']*)')?\s*\}\}/g, (_m, n: string, d?: string) => VARS[n] || d || '');
     }
     return env;
   };
+  const figureOn = (on: boolean, cap?: string) => { const keep = { ...VARS }; VARS.CORE_FIGURE_ENABLED = on ? 'true' : ''; if (cap) VARS.CORE_FIGURE_TOTAL_CAP_YEN = cap; const e = envOf(); for (const k of Object.keys(VARS)) delete VARS[k]; Object.assign(VARS, keep); return e; };
   const secretNames = () => block('secrets').map((l) => l.split('=')[0]);
 
   it('keeps the safe switches: dev login off, invite-only sign-up, real mail, every face flag false, no old API', () => {
@@ -82,6 +83,21 @@ describe.skipIf(!have)('deploy-core.yml: the real service', () => {
     expect(e).toMatchObject({ CORE_ENV: 'real', CORE_DEV_AUTH: 'off', AUTH_NATIVE_ENABLED: 'true', AUTH_SIGNUP_ENABLED: 'true', MAIL_REAL_ENABLED: 'true', FACE_PHOTO_ENABLED: 'false', LEGAL_GATE_L1_L12_PASSED: 'false', FACE_FIGURE_ENABLED: 'false', TRUST_PROXY_HOPS: '1' });
     expect(e.OLD_API_URL).toBeUndefined();
     expect(t.replace(/^\s*#.*$/gm, '')).not.toMatch(/OLD_API_URL|CORE_OLD_API_URL/);
+  });
+  it('face generation is OFF unless the repository variable CORE_FIGURE_ENABLED=true; then the three face flags, the real generator, the cap and the Runware secret come with it', () => {
+    // unset: exactly the old settings (all face flags false, nothing runs: cap 0, no Runware key mounted)
+    const off = figureOn(false);
+    expect(off).toMatchObject({ FACE_PHOTO_ENABLED: 'false', LEGAL_GATE_L1_L12_PASSED: 'false', FACE_FIGURE_ENABLED: 'false', FIGURE_GENERATOR: 'fake', FIGURE_TOTAL_CAP_YEN: '0' });
+    const c = t.replace(/^\s*#.*$/gm, '');
+    expect(c).toContain("${{ vars.CORE_FIGURE_ENABLED == 'true' && 'RUNWARE_API_KEY=obolo-core-runware-api-key:latest' || '' }}"); // the key is mounted only when enabled
+    expect(secretNames()).not.toContain('RUNWARE_API_KEY');
+    expect(c.match(/RUNWARE_API_KEY=/g)).toHaveLength(1); // only the secret mount; never a literal key
+    // enabled: still the real environment, default cap 0 (nothing runs until the owner sets a cap)
+    expect(figureOn(true)).toMatchObject({ FACE_PHOTO_ENABLED: 'true', LEGAL_GATE_L1_L12_PASSED: 'true', FACE_FIGURE_ENABLED: 'true', FIGURE_GENERATOR: 'runware', FIGURE_TOTAL_CAP_YEN: '0', CORE_ENV: 'real', CORE_DEV_AUTH: 'off' });
+    expect(figureOn(true, '3000').FIGURE_TOTAL_CAP_YEN).toBe('3000');
+    expect(c).toContain("vars.CORE_FIGURE_TOTAL_CAP_YEN || '0'");
+    // the variable is optional: the preflight does not demand it
+    expect(c.slice(c.indexOf('Preflight'), c.indexOf('google-github-actions/auth'))).not.toContain('CORE_FIGURE');
   });
   it('is the REAL service: obolo-core, own jobs, own instance and database defaults, no min-instances=1, no test names left', () => {
     const c = t.replace(/^\s*#.*$/gm, '');

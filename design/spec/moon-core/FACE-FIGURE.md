@@ -65,14 +65,41 @@ Only one existing workflow file was edited, **`.github/workflows/chibi2d-glasses
 * `apps/core/test/workflows.test.ts` now allows exactly this workflow to name the adapter folder (and asserts: dispatch-only, no deploy, never the core service).
 A separate new workflow file could not be dispatched (GitHub only registers dispatchable workflows that exist on the default branch), which is why the existing one was extended.
 
-## 5. Legal items (for the lawyer list)
+## 5. Legal items (status: the owner reports the legal check finished, 2026-12)
 
-1. **External processing terms:** the photo goes to Runware, which calls OpenAI's GPT image model (and Gemini for the critic, picture only). Before real use confirm in writing: no retention of inputs and outputs beyond the request, no training, where processing happens (cross-border transfer from Japan, APPI), and sub-processors. Not verified; nothing real was sent.
-2. **Photo consent text:** the adult flow has no consent line (owner round 5: implied for 18+). The photo is sent to third parties, so the lawyer must decide whether an explicit notice / consent version is needed before `LEGAL_GATE_L1_L12_PASSED` is flipped.
-3. The stylised figure is derived from a face: personal information (already L-list item); retention = kept until replaced or deleted (deletion flow not wired).
-4. Provider moderation can refuse a photo: the job fails with a stable code, nothing else happens; wording for the member is a UI decision.
-5. Memory-only handling: no photo on disk or in logs by design; crash dumps / debuggers on the deployed service are an ops matter.
-6. Under 18 (L4, guardian check mark) is out of scope here and refused by the route.
+The owner reports that the legal check is finished and supplied the consent copy (below). This file does not judge the law; it records what the code now enforces and what must match the copy in practice.
+
+**Consent card (adult flow, before the camera; code: `components/profile/PhotoConsent.tsx`, text version `face-2026-12-v1`).** Exactly the owner's wording: title 【カメラ撮影・アバター作成について】, "今から撮影する顔写真は、今回の2D・3Dアバター作成（1回限り）にだけ使い、作成が終わった瞬間に完全に削除されます。", "（写真データが保存されたり、AIの学習に使われたりすることはありません）", and two real checkboxes (18+ and agrees to the one-time processing and erasure; the face is my own). The button 「すすむ」 enables only with both ticked; no camera, no preview, no file input before that. Nothing else is written on the card.
+**Server rule (core):** the consent is recorded with the profile PUT (`faceConsent.photoConsent = {version, adultConfirmed, ownFaceConfirmed}`; migration 0014 adds `photo_consent_version`, `adult_confirmed`, `own_face_confirmed` to `face_consents`; append-only, no photo data). `POST /v1/me/profile/face-photo` answers `403 FORBIDDEN` with `details {faceConsent, photo_consent_required}` (no record, a box missing, or an old card) or `photo_consent_outdated` (older text version) BEFORE the body is read. A saved profile with an incomplete card is refused (400 `consent_incomplete`), an unknown version too (`consent_version_unknown`), and under 18 cannot record it (403 `adult_only`). Changing the text = change `FACE_PHOTO_CONSENT_VERSION` (core-types) and the web constant: everybody is asked again.
+
+**What the copy promises, and therefore what must be true:** (a) the photo is erased the moment the figure is made (code: yes, zero-filled in memory, never stored or logged); (b) the photo data is never stored by anyone (provider side: must be configured / confirmed); (c) never used for AI training (provider side: must be configured / confirmed). The copy uses the word AI; the owner explicitly approved it.
+
+Remaining notes: the figure is derived from a face (personal information; kept until replaced or deleted, deletion flow not wired: `removeFigure()` exists); provider moderation can refuse a photo (the job fails with a stable code); crash dumps / debuggers on the deployed service are an ops matter; under 18 is out of scope and refused.
+
+### オーナー用チェックリスト：各サービスの設定・確認（同意文の約束「保存されない・AIの学習に使われない」と一致させるため）
+写真が実際に送られるのは **Runware だけ**（Runware 経由で OpenAI の画像モデル）です。Gemini（仕上がりチェック）には **写真は送りません**（完成した絵だけ）。本物の顔写真で使う前に、次を確認してください。確認した日と相手の回答（メール・規約のURL）を控えておくこと。
+
+**Runware（https://runware.ai）**
+1. 送った入力画像と作った画像を、処理が終わったあとに保存し続けないか（保存期間・自動削除・「保存しない」設定があるか）。
+2. 入力画像・出力画像を **AIの学習に使わない** と、規約またはサポートの回答で書面になっているか。
+3. 画像のURL（imageURL）が公開のまま残る期間と、消す方法。写真そのものはURLでは送らず、リクエストの本文に入れて送っています。
+4. 処理する国・地域と再委託先（日本の個人情報保護法の「外国への提供」の説明に必要）。
+5. データ処理契約（DPA）があるか、法務がそれで足りると判断しているか。
+6. 管理画面で、リクエストの保存・ログ・「データを共有して改善に使う」系の項目が **オフ** になっているか。
+
+**OpenAI（Runware 経由で使う GPT 画像モデル）**
+1. API に送ったデータは学習に使われない、という公式の記載（API data usage policies）を確認。
+2. 不正利用の監視のために一定期間（通常は約30日）保存される場合がある点。同意文は「完全に削除」と言っているので、**ゼロデータ保持（ZDR）の対象か**、対象でないなら同意文との差を法務がどう扱うか。
+3. Runware が OpenAI にどの設定（ZDR・学習オプトアウト）で送っているかを Runware に確認。
+
+**Google（Gemini：仕上がりチェックのみ）**
+1. 送るのは完成した絵だけで、写真ではありません。それでも Runware 経由で Gemini が入力を保存・学習に使わないか、確認。
+2. 不要なら、チェックを止める設定（アダプターの `critic: false`）も選べます。
+
+**自分たちのサービス（コア）**
+1. Cloud Run のログに、リクエストの本文が出ていないこと（いまのコードは本文を一切出しません）。
+2. 写真は一時的にメモリ内だけ。作成が終わると 0 で上書きして捨てます。
+3. 同意の記録（いつ・どの文面のバージョン・2つのチェック）はデータベースに残ります。写真や顔のデータは入っていません。
 
 ## 6. Decisions needed from the owner
 

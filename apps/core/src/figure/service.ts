@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import { and, desc, eq, gte, inArray, sql } from 'drizzle-orm';
-import { ageTierOf } from '@obolo/core-types';
+import { FACE_PHOTO_CONSENT_VERSION, ageTierOf } from '@obolo/core-types';
 import type { UserRow } from '../auth/users';
 import type { CoreConfig } from '../config';
 import type { Db } from '../db/db';
-import { figureJobs, headAssets, media, users } from '../db/schema';
+import { faceConsents, figureJobs, headAssets, media, users } from '../db/schema';
 import { CoreError } from '../errors';
 import { uuidv7 } from '../ids';
 import type { MediaBackend } from '../media/backend';
@@ -30,6 +30,17 @@ export interface FigureDeps {
 /** all three gates: no photo reaches the server (the route's `onRequest` answers before the body is read) unless every one is true */
 export const figureOpen = (cfg: Pick<CoreConfig, 'FACE_PHOTO_ENABLED' | 'LEGAL_GATE_L1_L12_PASSED' | 'FACE_FIGURE_ENABLED'>, hasGenerator: boolean): boolean =>
   cfg.FACE_PHOTO_ENABLED && cfg.LEGAL_GATE_L1_L12_PASSED && cfg.FACE_FIGURE_ENABLED && hasGenerator;
+
+/**
+ * The photo is accepted only after the member's LATEST recorded consent is the CURRENT text version with both boxes ticked (adult + own face).
+ * No record, an older version, or a missing box = 403 FORBIDDEN with a stable reason (the screen shows the consent card again). Called before the body is read.
+ */
+export async function assertPhotoConsent(d: Pick<FigureDeps, 'db'>, userId: string): Promise<void> {
+  const [c] = await d.db.select().from(faceConsents).where(eq(faceConsents.userId, userId)).orderBy(desc(faceConsents.acceptedAt), desc(faceConsents.createdAt)).limit(1);
+  const refuse = (reason: string): never => { throw new CoreError('FORBIDDEN', 'Consent is needed before a photo can be sent', undefined, { field: 'faceConsent', reason }); };
+  if (!c || !c.photoConsentVersion || !c.adultConfirmed || !c.ownFaceConfirmed) return refuse('photo_consent_required');
+  if (c.photoConsentVersion !== FACE_PHOTO_CONSENT_VERSION) return refuse('photo_consent_outdated');
+}
 
 export type FigureState = 'idle' | 'generating' | 'ready' | 'failed';
 export interface FigureStatusDto {

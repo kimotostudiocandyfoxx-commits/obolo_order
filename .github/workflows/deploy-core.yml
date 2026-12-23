@@ -96,7 +96,7 @@ jobs:
       #   obolo-core-resend-api-key the mail provider key (Resend), sending access only
       #   obolo-core-r2-access-key-id / obolo-core-r2-secret-access-key   keys of the core's OWN R2 bucket only
       # Safe settings: CORE_DEV_AUTH=off; sign-up is invite-only (an account needs a minted single-use code, none exists until the owner mints some);
-      # no face feature (photo, legal gate and figure job all false); no old-API bridge (OLD_API_URL is not set). CPU stays allocated between
+      # no face feature unless the repository variable CORE_FIGURE_ENABLED=true (photo, legal gate and figure job all false by default); no old-API bridge (OLD_API_URL is not set). CPU stays allocated between
       # requests (2 instances x 4 database connections: the Cloud SQL instance is shared with the old API, which already holds many) and a request may take 300 s because the figure job and the login mail run in the process after the answer is sent.
       - id: deploy
         uses: google-github-actions/deploy-cloudrun@v2
@@ -123,9 +123,11 @@ jobs:
             MAIL_REAL_ENABLED=true
             MAIL_FROM=${{ vars.CORE_MAIL_FROM }}
             PROFILE_WRITE_ENABLED=true
-            FACE_PHOTO_ENABLED=false
-            LEGAL_GATE_L1_L12_PASSED=false
-            FACE_FIGURE_ENABLED=false
+            FACE_PHOTO_ENABLED=${{ vars.CORE_FIGURE_ENABLED == 'true' && 'true' || 'false' }}
+            LEGAL_GATE_L1_L12_PASSED=${{ vars.CORE_FIGURE_ENABLED == 'true' && 'true' || 'false' }}
+            FACE_FIGURE_ENABLED=${{ vars.CORE_FIGURE_ENABLED == 'true' && 'true' || 'false' }}
+            FIGURE_GENERATOR=${{ vars.CORE_FIGURE_ENABLED == 'true' && 'runware' || 'fake' }}
+            FIGURE_TOTAL_CAP_YEN=${{ vars.CORE_FIGURE_TOTAL_CAP_YEN || '0' }}
             R2_ACCOUNT_ID=${{ vars.CORE_R2_ACCOUNT_ID }}
             R2_BUCKET=${{ vars.CORE_R2_BUCKET || 'obolo-core-media' }}
             MEDIA_PUBLIC_BASE=${{ vars.CORE_MEDIA_PUBLIC_BASE }}
@@ -136,6 +138,7 @@ jobs:
             MAIL_API_KEY=obolo-core-resend-api-key:latest
             R2_ACCESS_KEY_ID=obolo-core-r2-access-key-id:latest
             R2_SECRET_ACCESS_KEY=obolo-core-r2-secret-access-key:latest
+            ${{ vars.CORE_FIGURE_ENABLED == 'true' && 'RUNWARE_API_KEY=obolo-core-runware-api-key:latest' || '' }}
 
       # NOTE: the path is /health, never /healthz (Cloud Run's front end reserves /healthz and answers 404 itself).
       # Health and safety checks against the new revision (no mail is sent and nothing is created by them).
@@ -172,6 +175,9 @@ jobs:
 #   CORE_R2_BUCKET              optional, default obolo-core-media (the core's own bucket, NOT the old API's)
 #   CORE_MEDIA_PUBLIC_BASE      public base of that bucket (https://...; no trailing slash needed)
 #   CORE_CORS_ORIGINS           optional extra web origins (comma list); obolo.life, www.obolo.life and the web's Vercel previews are built in
+#   CORE_FIGURE_ENABLED=true    optional, DEFAULT OFF: opens the face photo -> figure generation (sets the three face flags true, FIGURE_GENERATOR=runware and mounts the secret
+#                               obolo-core-runware-api-key as RUNWARE_API_KEY); unset = everything stays off exactly as before. Owner steps: CORE-SETUP-JA.md
+#   CORE_FIGURE_TOTAL_CAP_YEN   optional, default 0 = no generation runs even when enabled; the total yen the figure jobs may cost (suggestion in CORE-SETUP-JA.md)
 #   CORE_WITH_FFPROBE=true      optional: put ffprobe in the image (audio / video uploads); default false
 #   CORE_CLOUDSQL_INSTANCE      default PROJECT:asia-northeast1:obolo-core-pg2
 #   CORE_RUNTIME_SA, GCP_DEPLOY_SA, GCP_WIF_PROVIDER (optional overrides)

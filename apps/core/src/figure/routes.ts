@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requireViewer } from '../auth/guard';
 import { CoreError } from '../errors';
 import { parseMultipartPhoto } from './multipart';
-import { figureOpen, figureStatus, startFigureJob, type FigureDeps } from './service';
+import { assertPhotoConsent, figureOpen, figureStatus, startFigureJob, type FigureDeps } from './service';
 import { eq } from 'drizzle-orm';
 import { users } from '../db/schema';
 
@@ -42,7 +42,9 @@ export function registerFigureRoutes(app: FastifyInstance, d: FigureDeps & { aut
     return figureStatus(d, u);
   });
 
-  app.post('/v1/me/profile/face-photo', { onRequest: gate, bodyLimit: d.cfg.FIGURE_MAX_PHOTO_BYTES + 4096 }, async (req: FastifyRequest, reply: FastifyReply) => {
+  // the consent is checked BEFORE the body is read: without the current consent nothing is received
+  const consentGate = async (req: FastifyRequest) => assertPhotoConsent(d, requireViewer(req).id);
+  app.post('/v1/me/profile/face-photo', { onRequest: [gate, consentGate], bodyLimit: d.cfg.FIGURE_MAX_PHOTO_BYTES + 4096 }, async (req: FastifyRequest, reply: FastifyReply) => {
     const v = requireViewer(req);
     const raw = req.body;
     if (!Buffer.isBuffer(raw)) throw new CoreError('BAD_REQUEST', 'Invalid photo', undefined, { field: 'photo', reason: 'bad_type' });

@@ -1,4 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { FACE_PHOTO_CONSENT_VERSION } from '@obolo/core-types';
+import { faceConsents } from '../src/db/schema';
 import { eq } from 'drizzle-orm';
 import { FakeMediaBackend } from '../src/media/backend';
 import { FakeFigureGenerator } from '../src/figure/fake';
@@ -16,7 +18,7 @@ afterAll(async () => void (await Promise.all(worlds.map((x) => x.close()))));
 
 const FACE = (o: Record<string, unknown> = {}) => ({
   displayName: 'みお', birth: { year: 2000, month: 5 }, memberColor: 'mint', robeStyle: 'whitish', avatar: { kind: 'face' },
-  faceConsent: { version: '1', guardianPermissionChecked: false }, glassesId: 'round', glassesWear: 'eyes', earsId: 'dog', ...o,
+  faceConsent: { version: '1', guardianPermissionChecked: false, photoConsent: { version: FACE_PHOTO_CONSENT_VERSION, adultConfirmed: true, ownFaceConfirmed: true } }, glassesId: 'round', glassesWear: 'eyes', earsId: 'dog', ...o,
 });
 
 async function setup(o: { cfg?: Record<string, string>; generator?: FigureGenerator | null; backend?: FakeMediaBackend } = {}) {
@@ -64,6 +66,74 @@ describe('gates: nothing runs unless every flag is on and a generator is wired',
     expect(() => loadConfig(real)).toThrow(/R2_/); // generated figures are stored in the core's bucket: no storage settings, no real generator
     expect(loadConfig({ ...real, R2_ACCOUNT_ID: 'a', R2_BUCKET: 'obolo-core-test-media', R2_ACCESS_KEY_ID: 'i', R2_SECRET_ACCESS_KEY: 's', MEDIA_PUBLIC_BASE: 'https://media.example' }).FIGURE_GENERATOR).toBe('runware');
     expect(loadConfig({ CORE_ENV: 'test', DATABASE_URL: 'x' }).FACE_FIGURE_ENABLED).toBe(false); // off by default
+  });
+});
+
+describe('photo consent (owner-supplied card, both boxes, current text version)', () => {
+  const consent = (o: Record<string, unknown> = {}) => ({ version: FACE_PHOTO_CONSENT_VERSION, adultConfirmed: true, ownFaceConfirmed: true, ...o });
+  const withConsent = (pc: unknown) => FACE({ faceConsent: { version: '1', guardianPermissionChecked: false, ...(pc ? { photoConsent: pc } : {}) } });
+
+  it('no consent record at all -> 403 FORBIDDEN photo_consent_required, before anything is received; no job, no generator call', async () => {
+    const gen = new FakeFigureGenerator();
+    const { w, user, post } = await setup({ generator: gen });
+    const me = await user('noconsent', withConsent(null)); // a face profile saved the old way (no photo consent)
+    const r = await post(me);
+    expect(r.statusCode).toBe(403);
+    expect(r.json()).toMatchObject({ code: 'FORBIDDEN', details: { field: 'faceConsent', reason: 'photo_consent_required' } });
+    expect(gen.calls).toBe(0);
+    expect(await w.db.select().from(figureJobs)).toHaveLength(0);
+  });
+  it('both boxes are required: one box missing is refused when the profile is saved (400), nothing is recorded', async () => {
+    const { w, user } = await setup();
+    const me = await user('onebox', null);
+    for (const pc of [consent({ adultConfirmed: false }), consent({ ownFaceConfirmed: false })]) {
+      const r = await w.send('PUT', '/v1/me/profile', me, withConsent(pc));
+      expect(r.statusCode).toBe(400);
+      expect(r.json().details).toEqual({ field: 'faceConsent', reason: 'consent_incomplete' });
+    }
+    expect(await w.db.select().from(faceConsents)).toHaveLength(0);
+  });
+  it('an unknown text version is refused when saved; an old recorded version is refused by the photo route and asked again', async () => {
+    const { w, user, post } = await setup();
+    const me = await user('oldver', null);
+    expect((await w.send('PUT', '/v1/me/profile', me, withConsent(consent({ version: 'face-2020-01-v0' })))).json().details).toEqual({ field: 'faceConsent', reason: 'consent_version_unknown' });
+    // a record of an earlier text (as if the text was changed later): the route refuses, the profile DTO says "not current"
+    expect((await w.send('PUT', '/v1/me/profile', me, withConsent(consent()))).statusCode).toBe(200);
+    await w.db.update(faceConsents).set({ photoConsentVersion: 'face-2026-11-v0' });
+    const r = await post(me);
+    expect(r.statusCode).toBe(403);
+    expect(r.json().details).toEqual({ field: 'faceConsent', reason: 'photo_consent_outdated' });
+    expect((await w.get('/v1/me/profile', me)).json().faceConsent.photoConsent).toMatchObject({ version: 'face-2026-11-v0', current: false });
+    // accepting the current text again opens it
+    expect((await w.send('PUT', '/v1/me/profile', me, withConsent(consent()))).json().faceConsent.photoConsent).toMatchObject({ version: FACE_PHOTO_CONSENT_VERSION, adultConfirmed: true, ownFaceConfirmed: true, current: true });
+    expect((await post(me)).statusCode).toBe(202);
+    await w.app.figureIdle();
+  });
+  it('the record is append-only, holds the version + both boxes + time and NO photo data; a later PUT without the card keeps the consent', async () => {
+    const { w, user, post } = await setup();
+    const me = await user('record', null);
+    await w.send('PUT', '/v1/me/profile', me, withConsent(consent()));
+    await w.send('PUT', '/v1/me/profile', me, withConsent(null)); // the final PUT of the screen may omit it
+    const rows = await w.db.select().from(faceConsents);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ photoConsentVersion: FACE_PHOTO_CONSENT_VERSION, adultConfirmed: true, ownFaceConfirmed: true });
+    expect(Object.keys(rows[0]).sort()).toEqual(['acceptedAt', 'adultConfirmed', 'consentVersion', 'createdAt', 'guardianConsent', 'guardianPermission', 'id', 'ownFaceConfirmed', 'photoConsentVersion', 'test', 'userId']);
+    expect((await post(me)).statusCode).toBe(202);
+    await w.app.figureIdle();
+    expect(JSON.stringify(await w.db.select().from(faceConsents))).not.toContain(MARK);
+  });
+  it('adult only: under 18 cannot record the card (403) and so can never send a photo', async () => {
+    const { w, user } = await setup();
+    const teen = await user('teen2', null);
+    const r = await w.send('PUT', '/v1/me/profile', teen, FACE({ birth: { year: 2009, month: 5 }, faceConsent: { version: '1', guardianPermissionChecked: true, photoConsent: consent() } }));
+    expect(r.statusCode).toBe(403);
+    expect(r.json().details).toEqual({ field: 'faceConsent', reason: 'adult_only' });
+  });
+  it('the photo route is closed to a request whose consent is missing even when the flags are open: the body is never read (a huge body is not received)', async () => {
+    const { user, post } = await setup({ cfg: { FIGURE_MAX_PHOTO_BYTES: '20000' } });
+    const me = await user('nobody', withConsent(null));
+    const r = await post(me, jpeg(5_000_000));
+    expect(r.statusCode).toBe(403); // not 413: the refusal comes before the body limit
   });
 });
 
@@ -185,18 +255,19 @@ describe('failures: one retry for a provider failure, the photo is dropped eithe
 });
 
 describe('who may start one, and the limits', () => {
-  it('needs a saved adult face profile with ears; under 18 is refused (out of scope)', async () => {
+  it('needs consent first, then a saved adult face profile with ears; under 18 is refused (out of scope)', async () => {
     const { w, user, post } = await setup();
     const none = await user('no-profile', null);
-    const r1 = await post(none);
+    expect((await post(none)).json().details).toEqual({ field: 'faceConsent', reason: 'photo_consent_required' });
+    // consent recorded, then the member switched to an animal avatar: no face profile any more
+    const animal = await user('animal-avatar');
+    expect((await w.send('PUT', '/v1/me/profile', animal, { displayName: 'a', memberColor: 'mint', robeStyle: 'whitish', avatar: { kind: 'animal', id: 'fox' } })).statusCode).toBe(200);
+    const r1 = await post(animal);
     expect(r1.statusCode).toBe(409);
     expect(r1.json().details).toEqual({ field: 'profile', reason: 'face_profile_required' });
-    const animal = await user('animal-avatar', FACE({ avatar: { kind: 'animal', id: 'fox' }, faceConsent: undefined, glassesId: undefined, glassesWear: undefined, earsId: undefined }));
-    expect((await post(animal)).statusCode).toBe(409);
+    // under 18 can never record the card (the PUT refuses it), so the photo route refuses them at the consent gate
     const teen = await user('teen', FACE({ birth: { year: 2009, month: 5 }, faceConsent: { version: '1', guardianPermissionChecked: true } }));
-    const r3 = await post(teen);
-    expect(r3.statusCode).toBe(403);
-    expect(r3.json().code).toBe('AGE_RESTRICTED');
+    expect((await post(teen)).statusCode).toBe(403);
     expect(await w.db.select().from(figureJobs)).toHaveLength(0);
   });
   it('size and type: empty, not an image, too large -> 400 with a reason; bytes are judged by their first bytes, not the header', async () => {

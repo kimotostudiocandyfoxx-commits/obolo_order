@@ -89,6 +89,21 @@ try {
   await page.click('[data-cta=next]'); await page.waitForTimeout(500);
   await page.selectOption('select[data-birth=とし]', '1995'); await page.selectOption('select[data-birth=つき]', '5'); await shot('04-birth');
   await page.click('[data-cta=next]'); await page.waitForTimeout(900);
+  // ---- the photo consent card comes first: no camera input, nothing opens until both boxes are ticked and the button is pressed
+  await page.waitForSelector('[data-photo-consent-card]'); await page.waitForTimeout(600); await shot('05a-consent-empty');
+  check('consent card is shown before the camera (no camera input yet)', (await page.locator('[data-input-camera]').count()) === 0);
+  check('button is disabled with nothing ticked', await page.locator('[data-photo-consent-ok]').isDisabled());
+  await page.check('[data-photo-consent=adult]');
+  check('one box is not enough', await page.locator('[data-photo-consent-ok]').isDisabled());
+  await page.check('[data-photo-consent=own]'); await page.waitForTimeout(300);
+  check('both boxes enable the button', !(await page.locator('[data-photo-consent-ok]').isDisabled()));
+  await shot('05b-consent-both');
+  for (const [w, h, n] of [[360, 740, '360'], [430, 932, '430'], [820, 1180, 'ipad']]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(500); await shot(`05c-consent-${n}`); }
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400);
+  await page.uncheck('[data-photo-consent=own]'); await page.waitForTimeout(200);
+  check('unchecking closes the button again', await page.locator('[data-photo-consent-ok]').isDisabled());
+  await page.check('[data-photo-consent=own]'); await page.click('[data-photo-consent-ok]'); await page.waitForTimeout(900);
+  check('after the button the camera step opens', (await page.locator('[data-input-camera]').count()) > 0 && (await page.locator('[data-photo-consent-card]').count()) === 0);
   await shot('05-photo-empty');
   await page.setInputFiles('[data-input-camera]', photo); await page.waitForTimeout(700); await shot('06-photo');
   check('photo step is open on this core (face flags on)', await page.locator('[data-input-camera]').count() > 0);
@@ -108,6 +123,8 @@ try {
   // ---- the Moon chat shows it
   for (let k = 0; k < 20; k++) { const st = await page.evaluate(async ({ core, t }) => (await (await fetch(`${core}/v1/me/profile/face-photo`, { headers: { authorization: `Bearer ${t}` } })).json()), { core: CORE, t: tok.token }); if (k === 0 || st.state !== 'generating') { console.log('job status', JSON.stringify({ state: st.state, err: st.errorCode, left: st.remainingToday })); } if (st.state !== 'generating') break; await page.waitForTimeout(1000); }
   const saved2 = await page.evaluate(async ({ core, t }) => (await (await fetch(`${core}/v1/me/profile`, { headers: { authorization: `Bearer ${t}` } })).json()), { core: CORE, t: tok.token });
+  const fc = await page.evaluate(async ({ core, t }) => (await (await fetch(`${core}/v1/me/profile`, { headers: { authorization: `Bearer ${t}` } })).json()).faceConsent, { core: CORE, t: tok.token });
+  check('core recorded the photo consent (current version, both boxes) before the photo', fc?.photoConsent?.current === true && fc.photoConsent.adultConfirmed && fc.photoConsent.ownFaceConfirmed, JSON.stringify(fc?.photoConsent));
   check('core: the figure exists after the flow (job ran, photo sent once)', saved2.figureVersion === 1 && /\/fig\.webp$/.test(saved2.figureUrl ?? ''), JSON.stringify({ v: saved2.figureVersion }));
   await page.click('[data-cta=start]');
   await page.waitForURL('**/lab/moon-chat**'); await hideDev();
