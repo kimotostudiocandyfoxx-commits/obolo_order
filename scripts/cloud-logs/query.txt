@@ -1,3 +1,5 @@
 # one Cloud Logging filter per line (comment lines start with #); freshness in FRESHNESS below
-FRESHNESS=2h
-resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-core" AND timestamp>="2026-12-23T11:53:00Z" AND NOT httpRequest.requestMethod:"OPTIONS" AND (jsonPayload:* OR textPayload:*)
+FRESHNESS=1d
+resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND severity>=WARNING
+resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-api" AND httpRequest.status>=500
+resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-core" AND (severity>=WARNING OR httpRequest.status>=500 OR jsonPayload.msg:"job failed")
