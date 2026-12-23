@@ -111,6 +111,11 @@ const Env = z.object({
   AUTH_MAX_IP_CODES_PER_HOUR: z.coerce.number().int().min(1).max(500).default(20),
   AUTH_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(5),
   AUTH_SESSION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+  /**
+   * Admin API (stage 5C, /v1/admin/*). A long random secret (>= 32 characters) from Secret Manager (obolo-core-admin-token); when it is absent
+   * the admin routes do not exist (404). It is the ONLY credential of the admin surface: keep it off every device but a password manager.
+   */
+  ADMIN_TOKEN: z.string().min(32).max(200).optional(),
   GIT_SHA: z.string().default('dev'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });

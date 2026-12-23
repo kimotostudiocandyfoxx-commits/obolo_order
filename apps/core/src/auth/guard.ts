@@ -53,6 +53,7 @@ export async function authenticate(req: FastifyRequest, d: AuthDeps): Promise<Vi
       row = await upsertFromOld(d.db, who, now);
     }
   }
+  if (row.status === 'suspended') throw new CoreError('ACCOUNT_SUSPENDED', 'This account is suspended');
   if (row.status !== 'active') throw new CoreError('ACCOUNT_DELETED', 'This account was deleted');
   await touchSeen(d.db, row.id, now);
   return { id: row.id, row };
