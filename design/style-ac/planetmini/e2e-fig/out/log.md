@@ -48,3 +48,6 @@
 - 2026-12-23T07:16 core-lab 1 people, dry=false, estimate ¥62, cap ¥80; derive libs ok
 - 2026-12-23T07:17 core-lab e04: FAILED quality no acceptable head front view (spent ¥7.9)
 - 2026-12-23T07:17 core-lab total ¥7.9
+- 2026-12-23T07:18 core-lab 1 people, dry=false, estimate ¥62, cap ¥80; derive libs ok
+- 2026-12-23T07:20 core-lab e04: FAILED quality no acceptable head front view (the long upright white rabbit ears must stand on the head) (spent ¥7.9)
+- 2026-12-23T07:20 core-lab total ¥7.9
