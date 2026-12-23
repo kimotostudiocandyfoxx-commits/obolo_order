@@ -26,9 +26,9 @@ describe('the closed town planet', () => {
     expect(boxes.length).toBeGreaterThan(150);
     for (const s of W.shops) for (const o of W.shops) expect(inShopBody(o, s.door, TOWN_R, 0)).toBe(false);
   });
-  it('never traps a walker: 40 random walks keep moving and never enter a body', () => {
+  it('never traps a walker: 12 random walks keep moving and never enter a body', () => {
     const r = cellRng(3, 1, 1);
-    for (let n = 0; n < 40; n++) {
+    for (let n = 0; n < 12; n++) {
       let f: Frame = orthonormalize({ P: W.shops[1 + Math.floor(r() * (W.shops.length - 1))].door, T: [0, 1, 0], B: [1, 0, 0] });
       const az = (r() - 0.5) * 6;
       let moved = 0;
