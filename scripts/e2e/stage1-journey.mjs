@@ -52,14 +52,17 @@ await until(async () => { try { return (await fetch(`${WEB}/lab/login`)).ok; } c
 console.log('web ready', WEB, 'pid', web.p.pid);
 
 // ---- 3. a synthetic cartoon (never a real person)
-const photo = { name: 'synthetic-test-photo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect width="600" height="800" fill="#c5dded"/><ellipse cx="300" cy="300" rx="170" ry="200" fill="#f5d3b5" stroke="#5a3a24" stroke-width="5"/><path d="M130 220a170 150 0 0 1 340 0z" fill="#472d1f"/><circle cx="240" cy="310" r="26" fill="#fff" stroke="#2a1e1c" stroke-width="5"/><circle cx="360" cy="310" r="26" fill="#fff" stroke="#2a1e1c" stroke-width="5"/><path d="M250 400q50 40 100 0" fill="none" stroke="#a23c3c" stroke-width="9" stroke-linecap="round"/><rect x="200" y="500" width="200" height="300" fill="#7897c9"/><text x="14" y="26" font-size="16" font-family="sans-serif">SYNTHETIC TEST IMAGE</text></svg>`) };
+const photo0 = { buffer: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect width="600" height="800" fill="#c5dded"/><ellipse cx="300" cy="300" rx="170" ry="200" fill="#f5d3b5" stroke="#5a3a24" stroke-width="5"/><path d="M130 220a170 150 0 0 1 340 0z" fill="#472d1f"/><circle cx="240" cy="310" r="26" fill="#fff" stroke="#2a1e1c" stroke-width="5"/><circle cx="360" cy="310" r="26" fill="#fff" stroke="#2a1e1c" stroke-width="5"/><path d="M250 400q50 40 100 0" fill="none" stroke="#a23c3c" stroke-width="9" stroke-linecap="round"/><rect x="200" y="500" width="200" height="300" fill="#7897c9"/><text x="14" y="26" font-size="16" font-family="sans-serif">SYNTHETIC TEST IMAGE</text></svg>`) };
 
+const sharp = createRequire(`${process.env.M3D_TOOLS ?? '/tmp/claude-0/m3d-tools'}/`)('sharp');
+const photo = { name: 'synthetic-test-photo.png', mimeType: 'image/png', buffer: await sharp(photo0.buffer).png().toBuffer() }; // the core accepts jpeg / png / webp only
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROME ?? '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--no-sandbox'] });
 const results = [];
 const check = (name, ok, extra = '') => { results.push({ name, ok }); console.log(ok ? 'PASS' : 'FAIL', name, extra); };
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, recordVideo: { dir: OUT + '/video/raw', size: { width: 390, height: 844 } } });
 const page = await ctx.newPage();
 page.on('pageerror', (e) => console.log('pageerror', e.message));
+page.on('response', async (r) => { if (/face-photo/.test(r.url())) console.log('net', r.request().method(), r.url().replace(/^.*\/v1/, '/v1'), r.status(), (await r.text().catch(() => '')).slice(0, 160)); });
 const shot = (n) => page.screenshot({ path: `${OUT}/${n}.png` });
 const hideDev = () => page.addStyleTag({ content: 'nextjs-portal{display:none!important}' }).catch(() => {});
 const EMAIL = 'tester.stage1@example.test';
@@ -67,10 +70,18 @@ let ok = false;
 try {
   // ---- login (new account, invite code)
   await page.goto(`${WEB}/lab/login`, { waitUntil: 'networkidle', timeout: 180000 }); await hideDev();
-  await page.waitForSelector('[data-email]'); await page.waitForTimeout(600);
-  await page.fill('[data-email]', EMAIL); await page.fill('[data-invite]', invite); await shot('01-login-email');
+  await page.waitForSelector('[data-cta=mode-new]'); await page.waitForTimeout(600); await shot('00-login-choose');
+  await page.click('[data-cta=mode-new]'); await page.waitForSelector('[data-email]');
+  await page.fill('[data-email]', EMAIL); await page.waitForTimeout(200); await shot('01a-new-email-only-disabled');
+  check('first-timer: send is disabled without an invite code', await page.locator('[data-cta=send]').isDisabled());
+  await page.fill('[data-invite]', invite.toLowerCase().replace('-', ' ').slice(0, 7)); await page.waitForTimeout(200);
+  check('first-timer: send stays disabled with a partial invite code', await page.locator('[data-cta=send]').isDisabled());
+  await page.fill('[data-invite]', invite.toLowerCase().replace('-', '')); await page.waitForTimeout(300); await shot('01-login-email');
+  check('invite is auto-formatted XXXXX-XXXXX', (await page.inputValue('[data-invite]')) === invite);
+  check('first-timer: send enabled with e-mail + complete invite', await page.locator('[data-cta=send]').isEnabled());
   await page.click('[data-cta=send]');
   await page.waitForSelector('[data-code]');
+  check('first-timer code screen shows the quiet hint and a resend button waiting 60 s', (await page.locator('[data-hint=invite]').count()) === 1 && (await page.locator('[data-cta=resend]').isDisabled())); await shot('01b-code-hint-resend');
   const code = await nextCode(EMAIL, null); // the code the core PRINTED in its own terminal (dev only)
   await page.fill('[data-code]', code); await shot('02-login-code');
   await page.click('[data-cta=verify]');
@@ -84,6 +95,8 @@ try {
   await page.click('[data-cta=next]'); await page.waitForTimeout(500);
   await page.selectOption('select[data-birth=とし]', '1995'); await page.selectOption('select[data-birth=つき]', '5'); await shot('04-birth');
   await page.click('[data-cta=next]'); await page.waitForTimeout(900);
+  await shot('05a-photo-consent');
+  await page.check('[data-photo-consent=adult]'); await page.check('[data-photo-consent=own]'); await page.click('[data-photo-consent-ok]'); await page.waitForTimeout(900);
   await shot('05-photo-empty');
   await page.setInputFiles('[data-input-camera]', photo); await page.waitForTimeout(700); await shot('06-photo');
   check('photo step is open on this core (face flags on)', await page.locator('[data-input-camera]').count() > 0);
@@ -103,28 +116,35 @@ try {
   // ---- the Moon chat shows it
   await page.click('[data-cta=start]');
   await page.waitForURL('**/lab/moon-chat**'); await hideDev();
-  const accSel = '[data-figure-acc="round/wolf"]';
-  await page.waitForSelector(accSel, { timeout: 30000 }); await page.waitForTimeout(2500); await shot('11-chat-saved-profile');
+  // since stage 2B the member's OWN figure is the generated one (the local core uses its FAKE generator): ears + sunglasses are painted in, no overlay. A member without one still gets the overlay (friends below).
+  const figUrl = (await page.evaluate(async ({ core, t }) => (await (await fetch(`${core}/v1/me/profile`, { headers: { authorization: `Bearer ${t}` } })).json()).figureUrl ?? null, { core: CORE, t: tok.token }));
+  const mine = async () => { await page.waitForSelector('[data-figure] img', { timeout: 30000 }); await page.waitForTimeout(3500); };
+  await mine(); await shot('11-chat-saved-profile');
   const tinted = await page.evaluate(() => [...document.querySelectorAll('[data-figure] img')].some((i) => !i.getAttribute('src')?.startsWith('/lab/') && i.getAttribute('src')));
-  check('chat figure: ears + round sunglasses from the saved profile', true);
+  check('chat figure: ears + round sunglasses from the saved profile (generated figure, or the overlay when there is none)', !!figUrl || (await page.locator('[data-figure-acc="round/wolf"]').count()) > 0, String(figUrl));
   check('chat figure: robe recoloured (sky / full) from the saved profile', tinted);
   await page.reload({ waitUntil: 'networkidle' }); await hideDev();
-  await page.waitForSelector(accSel, { timeout: 30000 }); await page.waitForTimeout(2000); await shot('12-chat-after-reload');
+  await mine(); await shot('12-chat-after-reload');
   check('after a reload the saved profile is still shown', true);
 
   // ---- logout, then log in again: an existing complete account skips the profile flow
   await page.goto(`${WEB}/lab/login`, { waitUntil: 'networkidle' }); await hideDev();
   await page.waitForSelector('[data-cta=logout]'); await shot('13-ready');
-  await page.click('[data-cta=logout]'); await page.waitForSelector('[data-email]');
+  await page.click('[data-cta=logout]'); await page.waitForSelector('[data-cta=mode-back]'); await shot('13b-choose-after-logout');
   check('logout clears the stored session', (await page.evaluate(() => localStorage.getItem('obolo.core.session'))) === null);
   await page.waitForTimeout(11000); // the local core's resend gap is 10 s
   const before = lastCode(EMAIL);
-  await page.fill('[data-email]', EMAIL); await page.click('[data-cta=send]'); await page.waitForSelector('[data-code]');
+  await page.click('[data-cta=mode-back]'); await page.waitForSelector('[data-email]');
+  check('returning member: no invite field', (await page.locator('[data-invite]').count()) === 0);
+  await page.fill('[data-email]', EMAIL); await page.waitForTimeout(200); await shot('13c-back-email-only');
+  check('returning member: send enabled with e-mail only', await page.locator('[data-cta=send]').isEnabled());
+  await page.click('[data-cta=send]'); await page.waitForSelector('[data-code]');
+  check('returning member: no invite hint', (await page.locator('[data-hint=invite]').count()) === 0);
   await page.fill('[data-code]', await nextCode(EMAIL, before)); await page.click('[data-cta=verify]');
   await page.waitForSelector('[data-cta=moon]', { timeout: 20000 }); await shot('14-login-again-skips-profile');
   check('existing account with a complete profile skips the profile flow', (await page.locator('[data-profile-flow]').count()) === 0);
   ok = true;
-} catch (e) { console.log('ERROR', e.message); await shot('zz-error').catch(() => {}); }
+} catch (e) { console.log('ERROR', e.message.split('\n')[0]); console.log('--- core output (tail) ---\n' + core.out().slice(-2500)); await shot('zz-error').catch(() => {}); }
 
 // ---- friends' looks from the core's ring (dev viewer; the seeded fictional friends have a look)
 try {

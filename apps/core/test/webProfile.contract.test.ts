@@ -9,6 +9,8 @@ import { ROBE_STYLES as WEB_ROBES } from '../../web/lib/memberColor/robeRecolour
 import { tierFromBirth } from '../../web/lib/profile/tier';
 import { lookOf } from '../../web/lib/profile/look';
 import { pickLists } from '../../web/components/profile/lists';
+import { normalizeInvite } from '../src/auth/invites';
+import { inviteChars, inviteShapeOk } from '../../web/lib/core/authClient';
 import { makeWorld, testConfig, type World } from './setup';
 
 /**
@@ -105,6 +107,13 @@ describe('the two copies of the profile rules cannot drift (web mirror vs @obolo
       const a = tierFromBirth(y, m, NOW), p = birthProblem({ year: y, month: m }, NOW);
       expect(a.ok, `${y}-${m}`).toBe(!p);
       if (a.ok) expect(a.tier).toBe(ageTierOf(y, m, NOW));
+    }
+  });
+  // (the web field caps at 10 characters while typing, the core refuses a longer value: that case is not comparable)
+  it('invite code shape: the web check agrees with the core normaliser', () => {
+    for (const c of ['F5MNA-4WB24', 'f5mna4wb24', ' f5mna 4wb24 ', 'OIL0000000', 'oil-0000-000', 'ABCDE-FGHJ', 'UUUUUUUUUU', 'ＡＢＣＤＥＦＧＨＪＫ', '', 'F5MNA-4WB2!']) {
+      expect(inviteShapeOk(c), c).toBe(normalizeInvite(c) !== null);
+      if (normalizeInvite(c)) expect(inviteChars(c), c).toBe(normalizeInvite(c));
     }
   });
 });

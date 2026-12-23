@@ -150,7 +150,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
   const [jobAt, setJobAt] = useState<number | null>(null); // when the current wait began (the waiting picture's clock)
   const figureReady = figureApi ? (!photoUrl || job?.state === 'ready') : (!needGen || gen.state === 'ready');
   const aliveRef = useRef(true);
-  useEffect(() => () => { aliveRef.current = false; fileRef.current = null; }, []);
+  useEffect(() => { aliveRef.current = true; return () => { aliveRef.current = false; fileRef.current = null; }; }, []); // (set true again on mount: React StrictMode runs mount > cleanup > mount in dev and the poll loop would see `false` forever)
   const poll = useCallback(async () => {
     if (!figureApi) return;
     for (let k = 0; k < 160 && aliveRef.current; k++) {
