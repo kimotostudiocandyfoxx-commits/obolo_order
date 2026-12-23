@@ -134,7 +134,7 @@ export const renewals = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.periodStart] })],
 );
 
-/** mana reserved for a job whose real cost is known at the end (migration 0018); `taken` = what each bucket gave, so the rest goes back to the same buckets */
+/** mana reserved for a job whose real cost is known at the end (migration 0019); `taken` = what each bucket gave, so the rest goes back to the same buckets */
 export const manaHolds = pgTable(
   'mana_holds',
   {
