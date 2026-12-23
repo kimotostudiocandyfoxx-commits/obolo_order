@@ -149,3 +149,4 @@
 - R145 2026-12-22T07:18Z 2fdea7b6f — Moon: placement spots evenly around the sofa with 45-degree turns, rocket moved and turned, member colour groundwork (off by default); core server stays off
 - R146 2026-12-22T08:43Z cab618e0d — Moon: launch brush wipe arrival (off by default), member-colour robe recolour (preview only), docs; core server stays off
 - R147 2026-12-22T09:27Z 6dba4b603 — attachments in friend chat and Bati chat, 3D to 2D hand-over alignment and cloud poof, button fixes
+- - R148 2026-12-23T06:40Z 066aa1789 — Core test and lab pages (login, profile, works, Bluena, placement, 3D heads) behind ?core=1 with NEXT_PUBLIC_CORE_URL set in Production, consent card before photo and face-photo consent gate, shell waiting animation with no-redo flow, head3d job and generation switch prepared but OFF, Moon body arms-down pose; old API image rebuilt with no code change
