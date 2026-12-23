@@ -129,14 +129,14 @@ export class RunwareHead3dModeller implements Head3dModeller {
       const fails: string[] = [];
       if (!g.ok) fails.push(g.why);
       if (q?.oneHead === false) fails.push('draw exactly one head');
-      if (q?.clothes === true) fails.push('no robe, no hood, no collar, no shoulders: the picture ends at the short neck');
+      if (q?.clothes === true) fails.push('no robe, no hood, no collar, no shoulders, no body (long hair, braids and a hijab keep their full length)');
       if (q?.glasses === false) fails.push('round dark sunglasses fully covering both eyes');
       if (q?.ears === false) fails.push(`the ${earsOf(req.earsId)} must stand on the head`);
       if (q?.same === false) fails.push('the same character as the reference');
       if (!fails.length) front = png;
       else fix = fails.join('; ');
     }
-    if (!front) throw new Head3dError('quality', 'no acceptable head front view', false);
+    if (!front) throw new Head3dError('quality', `no acceptable head front view (${fix.slice(0, 160)})`, false);
     const frontWebp = await ops.webp(front);
     // 2. left + back in parallel (gate, one re-roll each), one views critic, a failing view re-rolled once more
     const side = async (name: 'left' | 'back', extra = ''): Promise<Buffer> => {
