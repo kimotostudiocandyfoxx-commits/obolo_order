@@ -1,4 +1,4 @@
-import { CORE_URL } from './flag';
+import { CORE_URL, coreDevUser } from './flag';
 import { coreSession } from './session';
 
 /** a core answer that was not 2xx, or no answer at all (status 0). `field` / `reason` come from the core's `details`; `message` is never shown. */
@@ -15,7 +15,8 @@ export async function coreRequest<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 
   const headers: Record<string, string> = { accept: 'application/json' };
   const token = (o.token ?? (() => coreSession.token()))();
   if (token) headers.authorization = `Bearer ${token}`;
-  const dev = o.devUser?.();
+  // the test viewer's dev login (?coreUser=, honoured only by a CORE_ENV=test core with dev auth on) when the caller names no other
+  const dev = (o.devUser ?? (() => coreDevUser()))();
   if (dev) headers['x-dev-user'] = dev;
   if (o.headers) Object.assign(headers, o.headers);
   if (body !== undefined) headers['content-type'] = 'application/json';

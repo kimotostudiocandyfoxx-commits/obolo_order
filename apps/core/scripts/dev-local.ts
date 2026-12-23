@@ -30,6 +30,9 @@ async function main() {
     PORT: process.env.PORT ?? '8081',
     HOST: '127.0.0.1',
     PROFILE_WRITE_ENABLED: process.env.PROFILE_WRITE_ENABLED ?? 'true',
+    // stage 3A: Bluena collect + folders and placed items are ON here (the local lab and its e2e need them); both stay OFF by default everywhere else
+    COLLECT_CORE_ENABLED: process.env.COLLECT_CORE_ENABLED ?? 'true',
+    PLACE_CORE_ENABLED: process.env.PLACE_CORE_ENABLED ?? 'true',
     FACE_PHOTO_ENABLED: process.env.FACE_PHOTO_ENABLED ?? 'false',
     LEGAL_GATE_L1_L12_PASSED: process.env.LEGAL_GATE_L1_L12_PASSED ?? 'false',
     // e-mail login for the lab: the code is PRINTED in this terminal (console mail sender); never a real mail
@@ -66,11 +69,26 @@ async function main() {
     n++;
   }
   const invs = await mintInvites(db, { pepper: cfg.AUTH_PEPPER!, count: 3, now: new Date(), note: 'dev:local', test: true });
-  const backend = new FakeMediaBackend();
+  // uploads in the local lab: the presigned URL points at this process (PUT /dev-upload/<key>), the object is kept in memory and served from /dev-media/ (no R2, no network)
+  class DevBackend extends FakeMediaBackend {
+    async presignPut(key: string): Promise<string> { return `http://127.0.0.1:${cfg.PORT}/dev-upload/${key}`; }
+  }
+  const backend = new DevBackend();
   // the fixed synthetic figure the fake generator "makes": one of the lab's drawn chibis (fictional)
   const figDir = resolve(__dirname, '../../web/public/lab/chibi2d');
   const figure = existsSync(`${figDir}/e01.webp`) && existsSync(`${figDir}/e01-t.webp`) ? { full: readFileSync(`${figDir}/e01.webp`), thumb: readFileSync(`${figDir}/e01-t.webp`) } : undefined;
   const app = buildApp({ cfg, db, ping: async () => void (await pg.query('SELECT 1')), bridge: null, mailSender: new ConsoleMailSender(), mediaBackend: backend, figureGenerator: new FakeFigureGenerator({ delayMs: cfg.FIGURE_FAKE_DELAY_MS, fail: cfg.FIGURE_FAKE_FAIL, figure }) });
+  // a synthetic picture / song put by the lab or its e2e: the probe result is what a real store would report for the app's export preset (512x512 webp, 20 s audio)
+  app.addContentTypeParser(['image/webp', 'image/jpeg', 'audio/mp4'], { parseAs: 'buffer', bodyLimit: 4_000_000 }, (_req, body, done) => done(null, body));
+  app.put('/dev-upload/*', async (req, reply) => {
+    const key = (req.params as { '*': string })['*'];
+    const mime = String(req.headers['content-type'] ?? '').split(';')[0];
+    const bytes = req.body as Buffer;
+    if (!Buffer.isBuffer(bytes)) return reply.status(400).send({ code: 'BAD_REQUEST', message: 'A file body is needed' });
+    backend.put(key, { bytes: bytes.length, meta: mime.startsWith('audio/') ? { mime, seconds: 20, audioBitrate: 96_000 } : { mime, width: 512, height: 512, hasExif: false } });
+    backend.written.set(key, { bytes, mime });
+    return reply.status(200).send({ ok: true });
+  });
   app.get('/dev-media/*', async (req, reply) => {
     const o = backend.written.get((req.params as { '*': string })['*']);
     if (!o) return reply.status(404).send({ code: 'NOT_FOUND', message: 'Not found' });
