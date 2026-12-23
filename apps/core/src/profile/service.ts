@@ -24,12 +24,12 @@ import { head3dOfRow } from '../head3d/service';
 
 export interface ProfileDeps {
   db: Db;
-  cfg: Pick<CoreConfig, 'PROFILE_WRITE_ENABLED' | 'FACE_PHOTO_ENABLED' | 'LEGAL_GATE_L1_L12_PASSED' | 'CORE_ENV' | 'MEDIA_PUBLIC_BASE'>;
+  cfg: Pick<CoreConfig, 'PROFILE_WRITE_ENABLED' | 'FACE_PHOTO_ENABLED' | 'LEGAL_GATE_L1_L12_PASSED' | 'CORE_ENV' | 'MEDIA_PUBLIC_BASE'> & Partial<Pick<CoreConfig, 'FACE_FIGURE_ENABLED'>>;
   clock: () => Date;
 }
 
 /** face features need BOTH the feature flag and the legal gate (lawyer list L1-L12); either one false = nothing face works */
-export const profileFlags = (cfg: ProfileDeps['cfg']): ProfileFlags => ({ facePhoto: cfg.FACE_PHOTO_ENABLED && cfg.LEGAL_GATE_L1_L12_PASSED });
+export const profileFlags = (cfg: ProfileDeps['cfg']): ProfileFlags => ({ facePhoto: cfg.FACE_PHOTO_ENABLED && cfg.LEGAL_GATE_L1_L12_PASSED, faceFigure: cfg.FACE_FIGURE_ENABLED === true });
 
 export const tierOfUser = (u: Pick<UserRow, 'birthYear' | 'birthMonth'>, now: Date): AgeTier | null => ageTierOf(u.birthYear, u.birthMonth, now);
 

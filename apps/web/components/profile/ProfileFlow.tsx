@@ -21,6 +21,7 @@ import { FACE_PHOTO_ENABLED } from '@/lib/profile/flags';
 import { stepsFor, canGoBack, canAdvance, checkName, avatarKinds, foreheadAllowed, graphemes, normalizeName, initialDraft, photoAllowed, reduce, tierNeedsGuardianBox, tierOf, toInput, NAME_MAX, type Draft } from '@/lib/profile/flow';
 import { birthYears, tierFromBirth, type AgeTier } from '@/lib/profile/tier';
 import type { Profile, ProfileAdapter } from '@/lib/profile/adapter';
+import { figureReadyOf } from '@/lib/profile/gate';
 import { Backdrop, Disc, Figure, GeneratedFigureCtx, MoonDots, PlateButton, TAP } from './ui';
 import { FONT, PLANET_OF, TOKENS, colourJa, discUrl, type Look, type Tokens } from './theme';
 import { rulesOf } from '@/lib/profile/tier';
@@ -148,7 +149,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
   const idemRef = useRef<string | null>(null);
   const [job, setJob] = useState<FigureStatus | null>(null);
   const [jobAt, setJobAt] = useState<number | null>(null); // when the current wait began (the waiting picture's clock)
-  const figureReady = figureApi ? (!photoUrl || job?.state === 'ready') : (!needGen || gen.state === 'ready');
+  const figureReady = figureReadyOf({ hasFigureApi: !!figureApi, photoTaken: !!photoUrl, jobState: job?.state ?? null, genState: gen.state });
   const aliveRef = useRef(true);
   useEffect(() => { aliveRef.current = true; return () => { aliveRef.current = false; fileRef.current = null; }; }, []); // (set true again on mount: React StrictMode runs mount > cleanup > mount in dev and the poll loop would see `false` forever)
   const poll = useCallback(async () => {

@@ -1,11 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { FACE_PHOTO_CONSENT_VERSION, ANIMAL_IDS, GLASSES_IDS, MEMBER_COLOR_IDS, ROBE_STYLES, ageTierOf, birthProblem, checkDisplayName, profileOptions, ProfileDto, PublicProfileDto } from '@obolo/core-types';
+import { FULLMASK_IDS, FACE_PHOTO_CONSENT_VERSION, ANIMAL_IDS, GLASSES_IDS, MEMBER_COLOR_IDS, ROBE_STYLES, ageTierOf, birthProblem, checkDisplayName, profileOptions, ProfileDto, PublicProfileDto } from '@obolo/core-types';
 import { coreFacePhotoOpen, createCoreAdapter } from '../../web/lib/profile/coreAdapter';
 import { initialDraft, reduce, toInput, checkName, PHOTO_CONSENT_VERSION as WEB_PHOTO_CONSENT_VERSION, type Draft } from '../../web/lib/profile/flow';
 import { EAR_IDS, LEGACY_EAR_IDS } from '../../web/lib/profile/ears';
 import { GLASSES_IDS as WEB_GLASSES } from '../../web/lib/profile/glasses';
 import { MEMBER_COLOR_IDS as WEB_COLORS } from '../../web/lib/planet/memberColor';
 import { ROBE_STYLES as WEB_ROBES } from '../../web/lib/memberColor/robeRecolour';
+import { FULL_MASKS } from '../../web/lib/profile/masks';
+import { ANIMALS } from '../../web/lib/profile/animals';
 import { tierFromBirth } from '../../web/lib/profile/tier';
 import { lookOf } from '../../web/lib/profile/look';
 import { pickLists } from '../../web/components/profile/lists';
@@ -93,6 +95,10 @@ describe('the two copies of the profile rules cannot drift (web mirror vs @obolo
     for (const id of [...EAR_IDS, ...LEGACY_EAR_IDS]) expect(ANIMAL_IDS as readonly string[]).toContain(id);
     expect(profileOptions({ facePhoto: true }).memberColors).toEqual([...MEMBER_COLOR_IDS]);
     expect(pickLists().ears.map((e) => e.id)).toEqual([...EAR_IDS]);
+  });
+  it('avatar menus: every animal and every full-face mask the web offers is accepted by the core (a mismatch made the save fail on the confirm screen)', () => {
+    for (const a of ANIMALS) expect(ANIMAL_IDS as readonly string[], a.id).toContain(a.id);
+    for (const m of FULL_MASKS) expect(FULLMASK_IDS as readonly string[], m.id).toContain(m.id);
   });
   it('name rules agree on a set of samples', () => {
     for (const s of ['ゆうき', '  ゆうき  ', 'ＡＢＣ', '', '   ', 'あ'.repeat(12), 'あ'.repeat(13), 'a<b', 'obolo', 'Bati', '運営', 'me@x.jp', 'http://x', '090-1234-5678', '😀😀😀']) {

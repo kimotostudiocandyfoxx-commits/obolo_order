@@ -66,3 +66,16 @@
 - 2026-12-23T08:02 body-lab views/d1 total ¥9.64
 - 2026-12-23T08:05 body-lab tripo/d1 tripo: ¥46.50
 - 2026-12-23T08:05 body-lab tripo/d1 total ¥46.50
+- 2026-12-23T08:11 frontal-lab frontal e01: ¥5.06, 29 s
+- 2026-12-23T08:12 frontal-lab frontal e06: ¥5.06, 23 s
+- 2026-12-23T08:12 frontal-lab frontal e08: ¥5.06, 30 s
+- 2026-12-23T08:13 frontal-lab frontal e09: ¥5.06, 28 s
+- 2026-12-23T08:13 frontal-lab frontal e11: ¥5.06, 24 s
+- 2026-12-23T08:14 frontal-lab frontal e12: ¥5.06, 30 s
+- 2026-12-23T08:14 frontal-lab frontal e13: ¥5.06, 28 s
+- 2026-12-23T08:15 frontal-lab frontal d01: ¥5.06, 34 s
+- 2026-12-23T08:15 frontal-lab frontal d02: ¥5.06, 28 s
+- 2026-12-23T08:16 frontal-lab frontal d03: ¥5.06, 27 s
+- 2026-12-23T08:16 frontal-lab frontal d04: ¥5.06, 28 s
+- 2026-12-23T08:16 frontal-lab frontal d05: ¥5.07, 24 s
+- 2026-12-23T08:16 frontal-lab frontal total ¥60.74
