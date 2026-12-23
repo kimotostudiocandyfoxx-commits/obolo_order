@@ -19,7 +19,8 @@ export const STORAGE_GRACE_DAYS = 30;
 /** the hidden technical per-file safety cap (DECISIONS #6): never shown as a quota */
 export const HIDDEN_MAX_FILE_BYTES = 200 * 1024 * 1024;
 
-export const BUCKETS = ['monthly', 'gem'] as const;
+/** monthly = the old monthly grant; gem = mana the member bought for themselves; gift = mana that came with an invite; operator = free mana the operator issued */
+export const BUCKETS = ['monthly', 'gem', 'gift', 'operator'] as const;
 export type Bucket = (typeof BUCKETS)[number];
 
 export const ManaHistoryItem = z.object({
@@ -28,10 +29,20 @@ export const ManaHistoryItem = z.object({
   bucket: z.enum(BUCKETS),
   deltaTenths: z.number().int(),
   balanceAfterTenths: z.number().int(),
+  /** what the entry was for ('avatar', ...) when it came from a hold/settle; absent otherwise */
+  purpose: z.string().optional(),
+  /** a settled job: what the member was charged was capped at the maximum shown before it started */
+  capped: z.boolean().optional(),
 });
 export const ManaDto = z.object({
   monthlyTenths: z.number().int().nonnegative(),
   gemTenths: z.number().int().nonnegative(),
+  /** mana that came with an invite, and free mana from the operator (both default 0 for older servers) */
+  giftTenths: z.number().int().nonnegative().default(0),
+  operatorTenths: z.number().int().nonnegative().default(0),
+  /** reserved by jobs that are running now (not spendable; settled or given back when they end) */
+  heldTenths: z.number().int().nonnegative().default(0),
+  /** everything that can be spent right now (all four buckets, without what is held) */
   totalTenths: z.number().int().nonnegative(),
   nextRenewalAt: z.number().nullable(),
   /** unpaid storage fee (tenths); while above 0 new works and uploads are refused, posted works stay */
@@ -39,6 +50,19 @@ export const ManaDto = z.object({
   history: z.array(ManaHistoryItem),
 });
 export type ManaDto = z.infer<typeof ManaDto>;
+
+/** GET /v1/me/avatar/price: the maximum the avatar can cost (shown before the consent card / photo), the member's balance and whether it is enough */
+export const AvatarPriceDto = z.object({
+  open: z.boolean(),
+  maxTenths: z.number().int().nonnegative(),
+  figureMaxTenths: z.number().int().nonnegative(),
+  head3dMaxTenths: z.number().int().nonnegative(),
+  /** the member is charged the real cost x (1 + marginBps/10000), never more than maxTenths */
+  marginBps: z.number().int(),
+  balanceTenths: z.number().int().nonnegative(),
+  enough: z.boolean(),
+});
+export type AvatarPriceDto = z.infer<typeof AvatarPriceDto>;
 
 export const StorageDto = z.object({
   usedBytes: z.number().int().nonnegative(),

@@ -1,6 +1,6 @@
 import { asc, eq, sql } from 'drizzle-orm';
 import { events } from '../db/schema';
-import { accounts, ledgerEntries, ledgerTxs, makingJobs, storageBills } from '../db/schema-money';
+import { accounts, ledgerEntries, ledgerTxs, makingJobs, manaHolds, storageBills } from '../db/schema-money';
 import { uuidv7 } from '../ids';
 import { entryHash, GENESIS, type Q } from './ledger';
 
@@ -20,7 +20,9 @@ export type Problem =
   | { kind: 'unit_not_zero'; unit: string; sum: number }
   | { kind: 'test_flag'; where: string }
   | { kind: 'bill_mismatch'; bill: string; paid: number; ledger: number }
-  | { kind: 'making_mismatch'; job: string; expected: number; ledger: number };
+  | { kind: 'making_mismatch'; job: string; expected: number; ledger: number }
+  | { kind: 'hold_mismatch'; hold: string; expected: number; ledger: number }
+  | { kind: 'hold_account_mismatch'; held: number; ledger: number };
 
 export interface LedgerReport {
   ok: boolean;
@@ -109,7 +111,7 @@ export async function verifyLedger(q: Q, expectTest: boolean): Promise<LedgerRep
     .from(ledgerEntries)
     .innerJoin(ledgerTxs, eq(ledgerTxs.id, ledgerEntries.txId))
     .innerJoin(accounts, eq(accounts.id, ledgerEntries.accountId))
-    .where(sql`${accounts.type} = 'platform_mana_sink' and ${ledgerTxs.refType} in ('storage_bill', 'making_job')`);
+    .where(sql`${accounts.type} = 'platform_mana_sink' and ${ledgerTxs.refType} in ('storage_bill', 'making_job', 'mana_hold')`);
   const into = new Map<string, number>();
   for (const r of sinkRows) into.set(`${r.refType}:${r.refId}`, (into.get(`${r.refType}:${r.refId}`) ?? 0) + r.delta);
   for (const b of await q.select().from(storageBills)) {
@@ -121,6 +123,16 @@ export async function verifyLedger(q: Q, expectTest: boolean): Promise<LedgerRep
     const ledger = into.get(`making_job:${j.id}`) ?? 0;
     if (ledger !== expected) problems.push({ kind: 'making_mismatch', job: j.id, expected, ledger });
   }
+  // holds: a settled hold put exactly its charge into the sink; what the open holds reserve is exactly what the platform hold account holds
+  const holds = await q.select().from(manaHolds);
+  for (const h of holds) {
+    const expected = h.state === 'settled' ? (h.chargedTenths ?? 0) : 0;
+    const ledger = into.get(`mana_hold:${h.id}`) ?? 0;
+    if (ledger !== expected) problems.push({ kind: 'hold_mismatch', hold: h.id, expected, ledger });
+  }
+  const open = holds.filter((h) => h.state === 'held').reduce((a, h) => a + h.maxTenths, 0);
+  const holdAcct = accts.find((a) => a.type === 'platform_mana_hold');
+  if ((holdAcct?.balance ?? 0) !== open) problems.push({ kind: 'hold_account_mismatch', held: open, ledger: holdAcct?.balance ?? 0 });
   return { ok: problems.length === 0, problems, accounts: accts.length, entries: entries.length, txs: txs.length };
 }
 

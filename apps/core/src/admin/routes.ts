@@ -7,6 +7,7 @@ import { authIdentities, users } from '../db/schema';
 import { CoreError, notFound } from '../errors';
 import type { MediaBackend } from '../media/backend';
 import { adminGate, audit, type AdminDeps } from './guard';
+import { grantMana } from '../money/mana';
 import { decideRecovery, listRecoveries } from './recovery';
 import { createInvites, holdWork, hideMessage, listInvites, listReports, recentAudit, revokeInvite, setReportState, setSuspended, stats, type InviteStatus } from './service';
 
@@ -36,9 +37,10 @@ export function registerAdminRoutes(app: FastifyInstance, d: AdminDeps & { backe
   app.post('/v1/admin/invites', async (req, reply) => {
     const { ipHash } = await gate(req);
     if (!d.cfg.AUTH_PEPPER) throw new CoreError('FEATURE_DISABLED', 'Invites need the login secret');
-    const b = z.object({ count: z.number().int().min(1).max(100), days: z.number().int().min(1).max(365).optional(), note: z.string().trim().max(200).optional() }).strict().parse(req.body);
-    const codes = await createInvites(d.db, { pepper: d.cfg.AUTH_PEPPER, count: b.count, days: b.days, note: b.note, now: d.clock(), test });
-    await audit(d, ipHash, 'invites.mint', undefined, { count: b.count, days: b.days ?? null });
+    const b = z.object({ count: z.number().int().min(1).max(100), days: z.number().int().min(1).max(365).optional(), note: z.string().trim().max(200).optional(), /** whole mana (steps of 0.1) each invite carries; default INVITE_GIFT_MANA (88); 0 = a plain invite */ mana: z.number().min(0).max(10_000).multipleOf(0.1).optional() }).strict().parse(req.body);
+    const manaTenths = Math.round((b.mana ?? d.cfg.INVITE_GIFT_MANA) * 10);
+    const codes = await createInvites(d.db, { pepper: d.cfg.AUTH_PEPPER, count: b.count, days: b.days, note: b.note, now: d.clock(), test, manaTenths });
+    await audit(d, ipHash, 'invites.mint', undefined, { count: b.count, days: b.days ?? null, manaTenths });
     return reply.status(201).send({ codes });
   });
   app.get('/v1/admin/invites', async (req) => {
@@ -52,6 +54,19 @@ export function registerAdminRoutes(app: FastifyInstance, d: AdminDeps & { backe
     await revokeInvite(d.db, id, d.clock());
     await audit(d, ipHash, 'invites.revoke', { type: 'invite', id });
     return { ok: true };
+  });
+
+  // free mana from the operator (compensation, a thank-you): the `operator` bucket, one grant per Idempotency-Key (stage 6A)
+  app.post('/v1/admin/mana/grant', async (req, reply) => {
+    const { ipHash } = await gate(req);
+    const key = z.string().min(8).max(100).regex(/^[A-Za-z0-9:_.-]+$/).parse(req.headers['idempotency-key']);
+    const b = z.object({ userId: Id, mana: z.number().min(0.1).max(1000).multipleOf(0.1), note: z.string().trim().max(200).optional() }).strict().parse(req.body);
+    const [u] = await d.db.select({ id: users.id }).from(users).where(eq(users.id, b.userId)).limit(1);
+    if (!u) throw notFound('Member not found');
+    const tenths = Math.round(b.mana * 10);
+    await grantMana(d.db, { test, now: d.clock(), monthlyBuysWorks: true }, { userId: b.userId, bucket: 'operator', tenths, reason: 'operator_grant', key: `admin-grant:${key}`, refType: 'admin', refId: key, meta: { note: b.note ?? null } });
+    await audit(d, ipHash, 'mana.grant', { type: 'user', id: b.userId }, { tenths });
+    return reply.status(201).send({ ok: true, tenths });
   });
 
   // reports

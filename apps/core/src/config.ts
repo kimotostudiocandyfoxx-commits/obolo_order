@@ -138,6 +138,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): CoreConfig {
   if (c.FACE_FIGURE_ENABLED && c.FIGURE_GENERATOR === 'runware' && (!c.RUNWARE_API_KEY || !c.FIGURE_ROBE_REF_PATH)) throw new Error('RUNWARE_API_KEY and FIGURE_ROBE_REF_PATH are required when FIGURE_GENERATOR=runware');
   if (c.HEAD3D_ENABLED && c.HEAD3D_GENERATOR === 'fake' && c.CORE_ENV !== 'test') throw new Error('HEAD3D_GENERATOR=fake is only allowed when CORE_ENV=test');
   if (c.HEAD3D_ENABLED && c.HEAD3D_GENERATOR === 'runware' && !c.RUNWARE_API_KEY) throw new Error('RUNWARE_API_KEY is required when HEAD3D_GENERATOR=runware');
+  if (c.AVATAR_FIGURE_MAX_MANA >= c.AVATAR_MAX_MANA) throw new Error('AVATAR_FIGURE_MAX_MANA must be below AVATAR_MAX_MANA (the 3D head gets the rest)');
+  if (c.AVATAR_BILLING_ENABLED && c.AVATAR_MAX_MANA > c.INVITE_GIFT_MANA) throw new Error('AVATAR_MAX_MANA must not exceed INVITE_GIFT_MANA: a new member must always be able to afford the avatar');
+  if (c.PAY_ENABLED && c.PAY_PROVIDER === 'komoju' && (!c.KOMOJU_SECRET_KEY || !c.KOMOJU_WEBHOOK_SECRET)) throw new Error('KOMOJU_SECRET_KEY and KOMOJU_WEBHOOK_SECRET are required when PAY_ENABLED=true');
+  if (c.PAY_ENABLED && c.PAY_PROVIDER === 'fake' && c.CORE_ENV !== 'test') throw new Error('PAY_PROVIDER=fake is only allowed when CORE_ENV=test');
+  if (c.PAY_ENABLED && !c.AUTH_PEPPER) throw new Error('AUTH_PEPPER is required when PAY_ENABLED=true (gem invite codes are derived from it)');
   if (c.AUTH_NATIVE_ENABLED && !c.AUTH_PEPPER) throw new Error('AUTH_PEPPER (at least 32 characters) is required when AUTH_NATIVE_ENABLED=true');
   if (c.MAIL_REAL_ENABLED && (!c.MAIL_API_KEY || !c.MAIL_FROM)) throw new Error('MAIL_API_KEY and MAIL_FROM are required when MAIL_REAL_ENABLED=true');
   if (c.AUTH_NATIVE_ENABLED && c.CORE_ENV === 'real' && !c.MAIL_REAL_ENABLED) throw new Error('The real environment cannot use the console mail sender: set MAIL_REAL_ENABLED=true');

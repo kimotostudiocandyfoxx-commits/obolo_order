@@ -11,6 +11,7 @@ import type { MediaBackend } from '../media/backend';
 import { mediaUrl } from '../works/mapping';
 import { FigureError, type FigureGenerator } from './types';
 import { robeFigureUrlOf } from './robeService';
+import type { AvatarBilling } from '../money/avatar';
 import { avatarRoomYen } from '../avatar/cost';
 
 export type FigureCfg = Pick<
@@ -29,6 +30,10 @@ export interface FigureDeps {
   log?: (line: Record<string, unknown>) => void;
   /** stage 3B: told when a figure is ready (the finished 512x768 picture, never the photo) so the background 3D head can start; failures there never touch the figure */
   onFigureReady?: (userId: string, figure: Buffer) => void;
+  /** stage 6A: capped actual-cost billing of the avatar (off / absent = the job is free as before) */
+  billing?: AvatarBilling | null;
+  /** will the 3D head start after the figure? (decides whether its maximum is held together with the figure's) */
+  headWillRun?: () => boolean;
 }
 
 /** all three gates: no photo reaches the server (the route's `onRequest` answers before the body is read) unless every one is true */
@@ -150,6 +155,11 @@ export async function startFigureJob(d: FigureDeps, userId: string, photo: Buffe
       const [live] = await tx.select({ n: sql<number>`count(*)::int` }).from(figureJobs).where(eq(figureJobs.state, 'generating'));
       if ((spent?.c ?? 0) / 100 + (live?.n ?? 0) * d.cfg.FIGURE_USER_CAP_YEN + d.cfg.FIGURE_USER_CAP_YEN > d.cfg.FIGURE_TOTAL_CAP_YEN) throw new CoreError('RATE_LIMITED', 'Generation budget used up', undefined, { field: 'job', reason: 'budget_exhausted' });
       const id = uuidv7(now.getTime());
+      if (d.billing?.enabled) {
+        // no remake: a member who already has a delivered figure cannot pay for another; the maximum is held in the SAME transaction as the job row (MANA_SHORT rolls both back)
+        if (u.figureVersion != null) throw new CoreError('STATE_CONFLICT', 'The avatar is already made', undefined, { field: 'avatar', reason: 'avatar_already_made' });
+        await d.billing.holdForFigure(tx as unknown as Db, userId, id, !!d.headWillRun?.());
+      }
       await tx.insert(figureJobs).values({ id, userId, state: 'generating', earsId: u.earsId, idemKey: o.idemKey ?? null, test: u.test, createdAt: now });
       return { existing: false as const, id, earsId: u.earsId, glassesId: u.glassesId };
     });
@@ -198,15 +208,18 @@ async function runJob(d: FigureDeps, userId: string, jobId: string, photo: Buffe
     if (!result) {
       await d.db.update(figureJobs).set({ state: 'failed', errorCode: lastCode, attempts, costCents: Math.round(paidYen * 100), seconds: (Date.now() - t0) / 1000, finishedAt: d.clock() }).where(eq(figureJobs.id, jobId));
       log({ msg: 'figure job failed', jobId, code: lastCode, attempts });
+      await d.billing?.finishFigure(userId, jobId, { delivered: false, costYen: paidYen });
       return;
     }
     const version = await store(d, userId, result.full, result.thumb);
     await d.db.update(figureJobs).set({ state: 'ready', attempts, costCents: Math.round(paidYen * 100), route: result.route, seconds: result.seconds, version, finishedAt: d.clock() }).where(eq(figureJobs.id, jobId));
     log({ msg: 'figure job ready', jobId, version, attempts, route: result.route, yen: +paidYen.toFixed(2) });
+    await d.billing?.finishFigure(userId, jobId, { delivered: true, costYen: paidYen });
     try { d.onFigureReady?.(userId, result.full); } catch { /* the figure is done whatever the head does */ }
   } catch (e) {
     log({ msg: 'figure job error', jobId, name: (e as Error).name });
     await d.db.update(figureJobs).set({ state: 'failed', errorCode: 'internal', attempts, costCents: Math.round(paidYen * 100), finishedAt: d.clock() }).where(eq(figureJobs.id, jobId)).catch(() => undefined);
+    await d.billing?.finishFigure(userId, jobId, { delivered: false, costYen: paidYen });
   } finally {
     clearTimeout(timer);
     photo.fill(0); // the original photo is discarded right after the attempt (success or failure)

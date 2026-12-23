@@ -12,6 +12,7 @@ import { mediaUrl } from '../works/mapping';
 import { figureOpen } from '../figure/service';
 import { analyseHead } from './fit';
 import { qaHead, type HeadQa } from './qa';
+import type { AvatarBilling } from '../money/avatar';
 import { avatarRoomYen } from '../avatar/cost';
 import { Head3dError, type Head3dDeriver, type Head3dImageOps, type Head3dModeller, type HeadColours, type HeadFit } from './types';
 
@@ -33,6 +34,8 @@ export interface Head3dDeps {
   /** decodes the front view and the figure for the fit; cards. Null only when no real image library exists (the adapter's own fit is then used) */
   ops: Head3dImageOps | null;
   log?: (line: Record<string, unknown>) => void;
+  /** stage 6A: capped actual-cost billing of the avatar (off / absent = free as before) */
+  billing?: AvatarBilling | null;
 }
 
 /**
@@ -140,6 +143,7 @@ export async function startHead3dJob(d: Head3dDeps, userId: string, o: { figure?
     if (u.avatarKind !== 'face' || !u.earsId) throw new CoreError('STATE_CONFLICT', 'Save the face profile first', undefined, { field: 'profile', reason: 'face_profile_required' });
     if (tier !== 'adult') throw new CoreError('AGE_RESTRICTED', 'Not open for this age group yet', undefined, { field: 'avatar', reason: 'tier_not_allowed' });
     if (u.figureVersion == null || !u.figureKey) throw new CoreError('STATE_CONFLICT', 'Make the figure first', undefined, { field: 'figure', reason: 'figure_required' });
+    if (d.billing?.enabled && u.head3dVersion != null) throw new CoreError('STATE_CONFLICT', 'The avatar is already made', undefined, { field: 'avatar', reason: 'avatar_already_made' }); // no remake
     const [live] = await tx.select({ id: head3dJobs.id }).from(head3dJobs).where(and(eq(head3dJobs.userId, userId), inArray(head3dJobs.state, ['queued', 'running']))).limit(1);
     if (live) throw new CoreError('STATE_CONFLICT', 'A head is already being made', undefined, { field: 'job', reason: 'job_running' });
     if ((await avatarRoomYen(tx as unknown as Db, d.cfg.AVATAR_USER_CAP_YEN, userId)) < HEAD_EST_YEN) throw new CoreError('RATE_LIMITED', 'Avatar budget used up', undefined, { field: 'job', reason: 'avatar_cap' });
@@ -149,6 +153,7 @@ export async function startHead3dJob(d: Head3dDeps, userId: string, o: { figure?
     // every job that is queued / running now may still cost up to the per-person cap
     if ((spent?.c ?? 0) / 100 + (liveN?.n ?? 0) * Math.min(d.cfg.HEAD3D_USER_CAP_YEN, d.cfg.AVATAR_USER_CAP_YEN) + Math.min(d.cfg.HEAD3D_USER_CAP_YEN, d.cfg.AVATAR_USER_CAP_YEN) > d.cfg.HEAD3D_TOTAL_CAP_YEN) throw new CoreError('RATE_LIMITED', 'Generation budget used up', undefined, { field: 'job', reason: 'budget_exhausted' });
     const id = uuidv7(now.getTime());
+    if (d.billing?.enabled) await d.billing.holdForHead(tx as unknown as Db, userId);
     await tx.insert(head3dJobs).values({ id, userId, state: 'queued', earsId: u.earsId, figureVersion: u.figureVersion, idemKey: o.idemKey ?? null, test: u.test, createdAt: now });
     return { existing: false as const, id, earsId: u.earsId, figureKey: u.figureKey };
   });
@@ -162,7 +167,10 @@ async function runJob(d: Head3dDeps, userId: string, jobId: string, earsId: stri
   const log = d.log ?? (() => undefined);
   const t0 = Date.now();
   let paid = 0, attempts = 0;
-  const fail = (code: string) => d.db.update(head3dJobs).set({ state: 'failed', errorCode: code, attempts, costCents: Math.round(paid * 100), seconds: (Date.now() - t0) / 1000, finishedAt: d.clock() }).where(eq(head3dJobs.id, jobId)).catch(() => undefined);
+  const fail = async (code: string) => {
+    await d.db.update(head3dJobs).set({ state: 'failed', errorCode: code, attempts, costCents: Math.round(paid * 100), seconds: (Date.now() - t0) / 1000, finishedAt: d.clock() }).where(eq(head3dJobs.id, jobId)).catch(() => undefined);
+    await d.billing?.finishHead(userId, { delivered: false, costYen: paid });
+  };
   const ac = new AbortController();
   let timer: NodeJS.Timeout | undefined;
   try {
@@ -228,6 +236,7 @@ async function runJob(d: Head3dDeps, userId: string, jobId: string, earsId: stri
       const version = await store(d, userId, tiers, card, fit, colours);
       await d.db.update(head3dJobs).set({ state: 'ready', attempts, costCents: Math.round(paid * 100), route: res.route, seconds: (Date.now() - t0) / 1000, version, finishedAt: d.clock() }).where(eq(head3dJobs.id, jobId));
       log({ msg: 'head3d job ready', jobId, version, attempts, route: res.route, yen: +paid.toFixed(2), qa: qa.level, flags: qa.flags.join(',') }); // cost per avatar in the logs (the settlement reads avatarCost())
+      await d.billing?.finishHead(userId, { delivered: true, costYen: paid });
     });
   } catch (e) {
     log({ msg: 'head3d job error', jobId, name: (e as Error).name });

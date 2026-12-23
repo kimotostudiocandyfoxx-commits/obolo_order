@@ -1,8 +1,9 @@
-import type { ManaDto, StorageDto } from '@obolo/core-types';
+import type { AvatarPriceDto, ManaDto, StorageDto } from '@obolo/core-types';
 import { z } from 'zod';
 import { moneyCtx } from '../money/context';
 import { jstDay, storageUnitTenthsPerGb, addDays } from '../money/formulas';
-import { balancesOf, grantMana, manaHistory } from '../money/mana';
+import { balancesOf, grantMana, manaHistory, totalOf } from '../money/mana';
+import { heldTotal } from '../money/wallet';
 import { latestRenewal, renewSubscription } from '../money/renewal';
 import { billableBytes, estimateMonthTenths, settleStorageDebt, storageStanding } from '../money/storage';
 import { requireViewer } from '../auth/guard';
@@ -25,15 +26,34 @@ export function registerManaRoutes(c: RouteCtx): void {
   app.get('/v1/me/mana', { preHandler: c.authed }, async (req): Promise<ManaDto> => {
     const me = requireViewer(req);
     const now = clock();
-    const [bal, hist, renewal, standing] = await Promise.all([balancesOf(db, me.id), manaHistory(db, me.id, 50), latestRenewal(db, me.id), storageStanding(db, money, me.id, now)]);
+    await c.billing?.sweep(me.id);
+    const [bal, held, hist, renewal, standing] = await Promise.all([balancesOf(db, me.id), heldTotal(db, me.id), manaHistory(db, me.id, 50), latestRenewal(db, me.id), storageStanding(db, money, me.id, now)]);
     return {
       monthlyTenths: bal.monthly,
       gemTenths: bal.gem,
-      totalTenths: bal.monthly + bal.gem,
+      giftTenths: bal.gift,
+      operatorTenths: bal.operator,
+      heldTenths: held,
+      totalTenths: totalOf(bal),
       nextRenewalAt: renewal ? renewal.periodEnd.getTime() : null,
       storageDebtTenths: standing.debtTenths,
-      history: hist.map((h) => ({ at: h.at.getTime(), reason: h.reason, bucket: h.bucket, deltaTenths: h.delta, balanceAfterTenths: h.balanceAfter })),
+      history: hist.map((h) => ({ at: h.at.getTime(), reason: h.reason, bucket: h.bucket, deltaTenths: h.delta, balanceAfterTenths: h.balanceAfter, ...(h.purpose ? { purpose: h.purpose } : {}), ...(h.capped ? { capped: true } : {}) })),
     };
+  });
+
+  /** the member's history, newest first, up to 200 rows (the same rows as in /v1/me/mana) */
+  app.get('/v1/me/mana/history', { preHandler: c.authed }, async (req) => {
+    const me = requireViewer(req);
+    const limit = z.coerce.number().int().min(1).max(200).default(50).parse((req.query as { limit?: string }).limit);
+    const hist = await manaHistory(db, me.id, limit);
+    return { items: hist.map((h) => ({ at: h.at.getTime(), reason: h.reason, bucket: h.bucket, deltaTenths: h.delta, balanceAfterTenths: h.balanceAfter, ...(h.purpose ? { purpose: h.purpose } : {}), ...(h.capped ? { capped: true } : {}) })) };
+  });
+
+  /** the price card shown BEFORE the consent card / photo: the maximum the avatar can cost, the balance and whether it is enough. `open: false` = no billing yet (the avatar is free) */
+  app.get('/v1/me/avatar/price', { preHandler: c.authed }, async (req): Promise<AvatarPriceDto> => {
+    const me = requireViewer(req);
+    if (!c.billing) return { open: false, maxTenths: 0, figureMaxTenths: 0, head3dMaxTenths: 0, marginBps: money.settleRule.marginBps, balanceTenths: totalOf(await balancesOf(db, me.id)), enough: true };
+    return c.billing.priceCard(me.id, c.headWillRun());
   });
 
   app.get('/v1/me/storage', { preHandler: c.authed }, async (req): Promise<StorageDto> => {

@@ -10,7 +10,7 @@ import { deleteCopiesOfMessage } from '../bluena/service';
 import { CoreError, notFound } from '../errors';
 import { messages } from '../db/schema-chat';
 import { revokeAllSessions } from '../account/sessions';
-import { inviteHash, newInviteCode, normalizeInvite } from '../auth/invites';
+import { mintInvites } from '../auth/invites';
 
 const JST_MS = 9 * 3_600_000;
 /** the start (UTC instant) of "today" in Japan, the owner's day */
@@ -45,19 +45,14 @@ export const inviteStatus = (i: { usedAt: Date | null; revokedAt: Date | null; e
 export async function listInvites(db: Db, now: Date, o: { state?: InviteStatus; limit: number }) {
   const rs = await db.select().from(invites).orderBy(desc(invites.createdAt)).limit(1000);
   return rs
-    .map((i) => ({ id: i.id, status: inviteStatus(i, now), note: i.note, createdAt: i.createdAt.toISOString(), expiresAt: i.expiresAt?.toISOString() ?? null, usedAt: i.usedAt?.toISOString() ?? null }))
+    .map((i) => ({ id: i.id, status: inviteStatus(i, now), note: i.note, manaTenths: i.manaTenths, funding: i.funding, createdAt: i.createdAt.toISOString(), expiresAt: i.expiresAt?.toISOString() ?? null, usedAt: i.usedAt?.toISOString() ?? null }))
     .filter((i) => !o.state || i.status === o.state)
     .slice(0, o.limit);
 }
 
-export async function createInvites(db: Db, o: { pepper: string; count: number; days?: number; note?: string; now: Date; test: boolean }): Promise<string[]> {
-  const codes: string[] = [];
-  for (let i = 0; i < o.count; i++) {
-    const code = newInviteCode();
-    await db.insert(invites).values({ id: randomUUID(), codeHash: inviteHash(o.pepper, normalizeInvite(code)!), note: o.note ?? null, createdAt: o.now, expiresAt: o.days ? new Date(o.now.getTime() + o.days * 86_400_000) : null, test: o.test });
-    codes.push(code);
-  }
-  return codes;
+/** operator-issued FUNDED invites (stage 6A): each carries `manaTenths` into the new member's gift bucket when claimed (0 = a plain invite). Codes are returned once. */
+export async function createInvites(db: Db, o: { pepper: string; count: number; days?: number; note?: string; now: Date; test: boolean; manaTenths?: number; mintedBy?: string }): Promise<string[]> {
+  return mintInvites(db, { pepper: o.pepper, count: o.count, now: o.now, expiresInDays: o.days, note: o.note, test: o.test, manaTenths: o.manaTenths ?? 0, funding: 'operator', mintedBy: o.mintedBy ?? 'admin-api' });
 }
 
 export async function revokeInvite(db: Db, id: string, now: Date): Promise<void> {

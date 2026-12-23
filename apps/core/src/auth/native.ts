@@ -1,10 +1,11 @@
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
-import { and, desc, eq, gt, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 import type { CoreConfig } from '../config';
 import type { Db } from '../db/db';
 import { authIdentities, invites, loginCodes, sessions, users } from '../db/schema';
 import { CoreError } from '../errors';
 import { inviteHash, inviteIsOpen, normalizeInvite } from './invites';
+import { grantMana } from '../money/mana';
 import { emailHint } from '../account/emailHint';
 import { loginMail, type MailSender } from './mail';
 
@@ -113,8 +114,13 @@ export async function verifyCode(d: NativeAuthDeps, input: { email: string; code
       const kind = isTest(d) ? 'test' : 'member'; // the real environment never holds a test-kind user
       await tx.insert(users).values({ id: userId, displayName: 'メンバー', kind, test: isTest(d), createdAt: now, updatedAt: now });
       // claim the invite (single use). Two requests racing for one invite: the second finds it used and the whole account creation rolls back.
-      const claimed = await tx.update(invites).set({ usedAt: now, usedBy: userId }).where(and(eq(invites.codeHash, c.inviteHash), isNull(invites.usedAt), or(isNull(invites.expiresAt), gt(invites.expiresAt, now)))).returning({ id: invites.id });
+      const claimed = await tx.update(invites).set({ usedAt: now, usedBy: userId }).where(and(eq(invites.codeHash, c.inviteHash), isNull(invites.usedAt), isNotNull(invites.fundedAt), or(isNull(invites.expiresAt), gt(invites.expiresAt, now)))).returning({ id: invites.id, manaTenths: invites.manaTenths, funding: invites.funding, inviterId: invites.inviterId });
       if (claimed.length === 0) throw new NoInvite();
+      // the gift: credited in the SAME transaction that claims the invite (a failure here rolls the whole sign-up back; the key makes a replay a no-op)
+      const gift = claimed[0];
+      if (gift.manaTenths > 0) {
+        await grantMana(tx as unknown as Db, { test: isTest(d), now, monthlyBuysWorks: true }, { userId, bucket: 'gift', tenths: gift.manaTenths, reason: 'invite_gift', key: `invite-gift:${gift.id}`, refType: 'invite', refId: gift.id, meta: { funding: gift.funding, ...(gift.inviterId ? { inviter: gift.inviterId } : {}) } });
+      }
       [ident] = await tx.insert(authIdentities).values({ id: randomUUID(), userId, kind: 'email', identifierHash: eh, emailHint: emailHint(email), test: isTest(d), createdAt: now }).returning();
       isNew = true;
     } else {

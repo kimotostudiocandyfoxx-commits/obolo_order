@@ -5,6 +5,7 @@ import { z } from 'zod';
  * before real money (apps/core: design/spec/moon-core/M2-NOTES.md lists them). No value here is a secret.
  */
 const onOff = z.enum(['on', 'off']);
+const flag = z.enum(['true', 'false']).default('false').transform((v) => v === 'true');
 export const MoneyEnv = z.object({
   /** DECISIONS #14: monthly mana may buy works in the test; `off` restricts purchases to gem mana (legal review) */
   MONTHLY_MANA_BUYS_WORKS: onOff.default('on'),
@@ -28,6 +29,41 @@ export const MoneyEnv = z.object({
   STORAGE_GRACE_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   /** model cost table override: JSON {"image.fast":{"unit":"image","costMicroYen":250000}, ...}; default table is in money/modelCosts.ts (placeholders) */
   MODEL_COSTS_JSON: z.string().optional(),
+  /**
+   * STAGE 6A. Avatar billing (OFF by default): the 2D figure and the 3D head are charged at ACTUAL provider cost x (1 + MANA_MARGIN_BPS), never more than a maximum that the member sees
+   * BEFORE the consent card / photo. The maximum is held when the job starts, settled when each part is delivered, and given back for a part that fails.
+   * AVATAR_MAX_MANA is the maximum for everything (figure + 3D head); it must stay under INVITE_GIFT_MANA so a new member can always afford it. AVATAR_FIGURE_MAX_MANA is the
+   * figure's part of it (the head gets the rest). With billing on, the per-job yen caps are lowered to part / (1 + margin), so a job stops spending when the cost reaches the cap.
+   */
+  AVATAR_BILLING_ENABLED: flag,
+  AVATAR_MAX_MANA: z.coerce.number().min(1).max(88).default(80),
+  AVATAR_FIGURE_MAX_MANA: z.coerce.number().min(0.5).max(88).default(12),
+  /** payment-fee share added before the margin when a job is settled: the owner's rule is "actual cost x 1.08", so 0; 360 would be the old rule (cost / (1 - 3.6%) x 1.08) */
+  SETTLE_FEE_BPS: z.coerce.number().int().min(0).max(5000).default(0),
+  /** yen per USD used to turn a provider's USD cost into yen where the adapter reports USD (recorded with every charge; revisit monthly) */
+  FX_YEN_PER_USD: z.coerce.number().min(50).max(500).default(155),
+  /** a hold nobody finished (a restarted worker) is given back in full after this many minutes */
+  HOLD_MAX_MINUTES: z.coerce.number().int().min(5).max(1440).default(45),
+  /** mana a funded invite carries by default (the gem the inviter buys for 88 yen) */
+  INVITE_GIFT_MANA: z.coerce.number().min(1).max(10_000).default(88),
+  /**
+   * PAYMENTS (stage 6A, OFF by default). PAY_ENABLED opens the gem checkout and the webhook. PAY_PROVIDER 'komoju' needs KOMOJU_SECRET_KEY and KOMOJU_WEBHOOK_SECRET (secrets, only in
+   * Secret Manager); a `sk_test_` key makes sandbox orders, a `sk_live_` key real ones, and every order records which. 'fake' exists for tests only (refused when CORE_ENV=real).
+   * PAY_GEM_YEN is the price of the gem (tax included) and PAY_GEM_MANA what it carries (1 mana = 1 yen of face value). PAY_RETURN_BASE is the web address the provider sends the buyer back to.
+   */
+  PAY_ENABLED: flag,
+  PAY_PROVIDER: z.enum(['komoju', 'fake']).default('komoju'),
+  KOMOJU_SECRET_KEY: z.string().min(8).optional(),
+  KOMOJU_WEBHOOK_SECRET: z.string().min(8).optional(),
+  KOMOJU_API_BASE: z.string().url().default('https://komoju.com/api/v1'),
+  PAY_RETURN_BASE: z.string().url().default('https://www.obolo.life'),
+  PAY_GEM_YEN: z.coerce.number().int().min(1).max(100_000).default(88),
+  PAY_GEM_MANA: z.coerce.number().min(0.1).max(100_000).default(88),
+  /** consumption tax rate in basis points (1000 = 10%); the price is tax-inclusive */
+  TAX_RATE_BPS: z.coerce.number().int().min(0).max(3000).default(1000),
+  /** the qualified-invoice registration number (T + 13 digits) and the seller name printed on receipts; without the number a receipt is NOT a qualified invoice */
+  INVOICE_REGISTRATION_NO: z.string().regex(/^T\d{13}$/).optional(),
+  INVOICE_SELLER_NAME: z.string().max(100).default('OBOLO'),
   /** shared secret of the internal making endpoints (complete / fail) called by the generator side; unset = those routes answer 404 */
   CORE_SERVICE_TOKEN: z.string().min(16).max(256).optional(),
 });
