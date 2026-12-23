@@ -30,6 +30,8 @@ import { loadRocketGlb } from './rocketModel';
 import { rocketOn, rocketOverrideFrom } from '@/lib/moon3d/rocket';
 import { craterFrom, floorFrom } from '@/lib/moon3d/groundOpts';
 import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
+import { loadCoreHeads } from '@/lib/core/coreHeads';
+import { registerHeadFit } from '@/lib/user/head3dFit';
 import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
 import { mockCollection } from '@/lib/moon3d/domeBrowse';
 import type { BrowseUi } from './DomeBrowser';
@@ -86,6 +88,15 @@ type ChatOverlay = { hold?: boolean; id: string; fig: string; name?: string; ali
 
 /** the seated dome's planet view chosen last (kept for the session) */
 let lastDomePlanet = 'moon';
+/** lab hook (no core needed): ?head3d=<url of a head GLB>&fit=s,dy,dx,yaw wears that head on the hero with that fit (the stills of the stage-3B heads); absent = nothing changes */
+function labHead(q: URLSearchParams): string | null {
+  const url = q.get('head3d');
+  if (!url || !/^(\/|https:\/\/)/.test(url)) return null;
+  const [s, dy, dx, yaw] = (q.get('fit') ?? '').split(',').map(Number);
+  registerHeadFit(url, Number.isFinite(s) ? { s, dy: dy || 0, dx: dx || 0, yaw: yaw || 0 } : null);
+  return url;
+}
+
 export function Moon3DLab() {
   const light = useMemo(() => lightMode(), []);
   const params = useMemo(() => (typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search)), []);
@@ -364,7 +375,8 @@ export function Moon3DLab() {
     // the modelled shell pad (?pad=9, the default) is fetched with the sofa: if it does not load, the procedural clam (pad 8) is used
     const shellP = summonOn(params.get('summon')) ? loadShellGlb() : Promise.resolve(null);
     // the decorative rocket (?rocket=0 turns it off; a failed load just leaves it out). Its model is NOT waited for: the world is built without it and takes it when it has loaded (world.addRocket)
-    void Promise.all([params.get('sofa') === 'placeholder' ? Promise.resolve(null) : preloadSofaAssets(sofaV), shellP]).then(([, shellData]) => {
+    // stage 3B: with ?core=1 the member's own head and their friends' heads come from the core (nothing is requested otherwise; a slow answer is dropped after 1.5 s)
+    void Promise.all([params.get('sofa') === 'placeholder' ? Promise.resolve(null) : preloadSofaAssets(sofaV), shellP, loadCoreHeads()]).then(([, shellData, heads]) => {
       if (gone) return;
       w = createMoonWorld({
       canvas, light,
@@ -384,6 +396,8 @@ export function Moon3DLab() {
       crater: craterFrom(params.get('crater')),
       friendSource: friendSourceFrom(params.get('friends')),
       member: params.get('member') ?? 'p2',
+      heroHead: heads.me?.m ?? labHead(params),
+      friendHeads: heads.friends,
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),
       browse: {
         sky: { onPick: (id) => pickRef.current(id), onLocked: () => setLockedNote((n) => n + 1), startId: lastDomePlanet },

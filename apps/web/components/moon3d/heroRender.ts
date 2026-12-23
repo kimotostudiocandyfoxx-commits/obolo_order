@@ -63,7 +63,7 @@ export const HERO_GLIDE_J = HERO_FLOAT_J;
  * group (steering, the lying pose on the sofa); this only sets the gait (idle / walk / run) and the ground speed that sets the step cadence.
  */
 export type MoonBodyHero = Avatar & { ready: Promise<boolean>; tris: () => number; drive: (mode: MoonGait, speedU: number, run?: number) => void };
-export function createMoonBodyHero(member: string, cam: THREE.Camera, sU: number, bodyUrl?: string): MoonBodyHero {
+export function createMoonBodyHero(member: string, cam: THREE.Camera, sU: number, bodyUrl?: string, headUrl?: string): MoonBodyHero {
   const root = new THREE.Group();
   const disposables: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T) => { disposables.push(x); return x; };
@@ -74,7 +74,7 @@ export function createMoonBodyHero(member: string, cam: THREE.Camera, sU: number
   const draw = kit.drive(0, 0, 0, 0, 'idle', 0, sU, 0);
   let t = 0, ok = false, gone = false, mode: MoonGait = 'idle', speed = 0, runK: number | undefined;
   const step = (dt: number) => { t += dt; kit.setMotion(0, { mode, speed, heading: 0, run: runK }); kit.update([draw], t, cam); };
-  const ready = loadHead(`/lab/planet-mini/heads/${member}.glb`, -90).then(async (hp) => {
+  const ready = loadHead(headUrl ?? `/lab/planet-mini/heads/${member}.glb`, -90).then(async (hp) => {
     if (gone || !hp) return false;
     keep(hp.geo);
     kit.setHeads([hp]);

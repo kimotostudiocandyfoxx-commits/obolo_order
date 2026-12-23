@@ -4,6 +4,7 @@ import { createMoonFriendKits } from '@/lib/trip3d/moonFriendKits';
 import { createMoonWalkKits, type HeadMode, type MoonMotion } from '@/lib/trip3d/moonWalk';
 import type { FriendSource } from '@/lib/moon3d/friendSource';
 import { KIT_MEMBERS, whoOf } from '@/lib/moon3d/friendSource';
+import type { HeadAsset } from '@/lib/user/head3d';
 import { toonRamp } from './paint';
 import { FULL_HEADS, FULL_HEADS_MOON } from '@/lib/moon3d/feel';
 
@@ -34,7 +35,7 @@ export type KitFriends = {
   dispose: () => void;
 };
 
-export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16, decorate: <M extends THREE.Material>(m: M, key: string) => M = (m) => m, source: FriendSource = 'jupiterKit', bodyUrl?: string, headOpts?: { heads?: HeadMode; realHeads?: number }): KitFriends {
+export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16, decorate: <M extends THREE.Material>(m: M, key: string) => M = (m) => m, source: FriendSource = 'jupiterKit', bodyUrl?: string, headOpts?: { heads?: HeadMode; realHeads?: number; /** stage 3B: friends' own generated heads from the core (userId -> asset, fit registered); a friend without one keeps the stand-in head of whoOf */ coreHeads?: Record<string, HeadAsset> }): KitFriends {
   const disposables: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T) => { disposables.push(x); return x; };
   const CELL = 256, ROWS = 4;
@@ -48,8 +49,12 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16,
   // the Moon friend (lib/trip3d/moonFriendKits.ts) takes Jupiter's options and head code as they are; 'standin' = its coded body (what draws before the modelled one has loaded)
   // perf (audit 2026-12-22): the friends start on the light heads (1200 tris, ~45 KB each) and a member's full head (4000 tris, ~100 KB) is fetched the first time a friend of theirs is near enough to wear it.
   // false = all 7 full heads are fetched before any head shows (the old way)
+  // stage 3B: every friend with an own head gets a slot after the stand-in heads (who = KIT_MEMBERS.length + k); the walking kit indexes heads by who % heads.length
+  const extra = Object.entries(headOpts?.coreHeads ?? {}).map(([userId, a]) => ({ userId, a }));
+  const slotOf = new Map(extra.map((e, k) => [e.userId, KIT_MEMBERS.length + k]));
+  const memberUrl = (i: number, full: boolean) => (i < KIT_MEMBERS.length ? (full ? fullUrl : lodUrl)(KIT_MEMBERS[i]) : full ? extra[i - KIT_MEMBERS.length].a.m : extra[i - KIT_MEMBERS.length].a.s ?? extra[i - KIT_MEMBERS.length].a.m);
   const lazyHeads = LAZY_FULL_HEADS && source === 'moonWalk' && (headOpts?.heads ?? 'lod') === 'lod';
-  const kits = source === 'jupiterKit' ? createFriendKits(o) : source === 'moonWalk' ? createMoonWalkKits({ ...o, body: 'glb', heads: headOpts?.heads, realHeads: headOpts?.realHeads, ...(lazyHeads ? { lazyFull: (i: number) => loadHead(fullUrl(KIT_MEMBERS[i % KIT_MEMBERS.length]), -90) } : { headLodUrls: KIT_MEMBERS.map((id) => lodUrl(id)) }) }) : createMoonFriendKits({ ...o, body: source === 'standin' ? 'coded' : 'glb', bodyUrl });
+  const kits = source === 'jupiterKit' ? createFriendKits(o) : source === 'moonWalk' ? createMoonWalkKits({ ...o, body: 'glb', heads: headOpts?.heads, realHeads: headOpts?.realHeads, ...(lazyHeads ? { lazyFull: (i: number) => loadHead(memberUrl(i % (KIT_MEMBERS.length + extra.length), true), -90) } : { headLodUrls: [...KIT_MEMBERS.map((id) => lodUrl(id)), ...extra.map((_, k) => memberUrl(KIT_MEMBERS.length + k, false))] }) }) : createMoonFriendKits({ ...o, body: source === 'standin' ? 'coded' : 'glb', bodyUrl });
   const walkKit = source === 'moonWalk' ? (kits as ReturnType<typeof createMoonWalkKits>) : null;
   const bakeScene = new THREE.Scene();
   bakeScene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#bfe0a0'), 1.55));
@@ -81,7 +86,7 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16,
     bakeScene.remove(obj);
   };
   const ready = (async () => {
-    const parts = await Promise.all(KIT_MEMBERS.map(async (id) => (lazyHeads ? (await loadHead(lodUrl(id), -90)) ?? loadHead(fullUrl(id), -90) : loadHead(fullUrl(id), -90))));
+    const parts = await Promise.all([...KIT_MEMBERS.map((id) => id as string), ...extra.map((e) => e.userId)].map(async (id, i) => (lazyHeads ? (await loadHead(memberUrl(i, false), -90)) ?? loadHead(memberUrl(i, true), -90) : loadHead(memberUrl(i, true), -90))));
     if (gone) return;
     for (const p of parts) if (p) keep(p.geo);
     kits.setHeads(parts);
@@ -97,7 +102,7 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16,
     ready,
     update(list, t, cam) {
       draws.length = 0;
-      list.forEach((f, i) => draws.push({ x: f.x, y: f.y, z: f.z, face: f.face, s: f.s, who: whoOf(f.userId), kit: 'sit', accent: f.accent, flap: f.flap, ph: f.ph, head: i < FH ? 'full' : 'card', id: f.id, d: f.d }));
+      list.forEach((f, i) => draws.push({ x: f.x, y: f.y, z: f.z, face: f.face, s: f.s, who: slotOf.get(f.userId) ?? whoOf(f.userId), kit: 'sit', accent: f.accent, flap: f.flap, ph: f.ph, head: i < FH ? 'full' : 'card', id: f.id, d: f.d }));
       kits.update(draws, t, cam);
     },
     tris: () => kits.tris(),

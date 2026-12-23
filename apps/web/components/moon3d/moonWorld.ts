@@ -21,6 +21,7 @@ import { MOON_FLOAT as MF } from '@/lib/trip3d/moonFriendKits';
 import type { HeroSource } from '@/lib/moon3d/friendSource';
 import { effectiveSource, type FriendSource } from '@/lib/moon3d/friendSource';
 import { createJupiterKitFriends, type KitFriends } from './friendRender';
+import type { HeadAsset } from '@/lib/user/head3d';
 import { createGlassDome, type GlassDome } from './glassDome';
 import { DOME_THEMES } from '@/lib/bluena/domeThemes';
 import type { TypeSet } from '@/lib/bluena/planetariumTheme';
@@ -97,6 +98,9 @@ export type WorldOpts = {
   /** the house lights' scrim (0..1 opacity; the host paints it: a dark layer over the plaza while the hero sits and the dome rises, and the reverse on leaving). Called only when it changes. */
   onLights?: (alpha: number) => void;
   member: string;
+  /** stage 3B (?core=1 only): the member's own generated head (core DTO, fit registered) for the hero, and the friends' by user id; absent = today's stand-in heads */
+  heroHead?: string | null;
+  friendHeads?: Record<string, HeadAsset>;
   pics: string[];
   /** the seated view: folders of round thumbnails ('folders', default) or the old arc of pictures ('arc'); null source = the arc */
   browse?: { /** the layered sky backdrop (the big 3D planet at the bottom); onPick = a swipe chose a planet, onLocked = it wanted a locked one */ sky?: { onPick: (id: string) => void; onLocked: () => void; startId?: string } | null; source: CollectionSource | null;  /** the planetarium type direction (seated planet space) */ pl?: TypeSet | null; reduced: boolean; onEvent: (e: BrowseEvent) => void };
@@ -284,7 +288,8 @@ export function createMoonWorld(o: WorldOpts) {
       heroKind = 'avatar'; moveMode = o.move; st.speedMul = 1; batiInner.scale.setScalar(HK * BK);
     }
     if (heroKind === 'moonBody') {
-      const h = createMoonBodyHero(o.member, cam, SC.S_U);
+      let h = createMoonBodyHero(o.member, cam, SC.S_U, undefined, o.heroHead ?? undefined);
+      if (o.heroHead && !(await h.ready)) { console.warn('moon3d: the member\'s own head did not load: using the stand-in head'); h.dispose(); h = createMoonBodyHero(o.member, cam, SC.S_U); }
       if (await h.ready) { bodyHero = h; avatar = h; player.add(h.root); avatarReady = true; recompile(); return; }
       console.warn('moon3d: the standing Moon body could not be built: using the walking avatar');
       h.dispose();
@@ -313,7 +318,7 @@ export function createMoonWorld(o: WorldOpts) {
   // ---- friends: the Jupiter simplified kit, Jupiter's placement / rise / facing rules ----
   const source = effectiveSource(o.friendSource);
   const moonKit = source !== 'jupiterKit';
-  const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16, (m, key) => bend(m, key), source, o.bodyUrl, { heads: o.heads, realHeads: o.realHeads ?? (o.light ? 2 : undefined) });
+  const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16, (m, key) => bend(m, key), source, o.bodyUrl, { heads: o.heads, realHeads: o.realHeads ?? (o.light ? 2 : undefined), ...(o.friendHeads ? { coreHeads: o.friendHeads } : {}) });
   scene.add(kitFriends.group);
   // owner 12/21: the Moon's own brush dust / rise-in looked meh: the default is now JUPITER's brush effects (jupFx.ts); ?lift=old / ?lift=always keep the Moon's own for comparison
   const mfx = createMoonFx({ scene, cam, light: o.light });
