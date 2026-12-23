@@ -21,12 +21,12 @@ const FACE = (o: Record<string, unknown> = {}) => ({
   faceConsent: { version: '1', guardianPermissionChecked: false, photoConsent: { version: FACE_PHOTO_CONSENT_VERSION, adultConfirmed: true, ownFaceConfirmed: true } }, glassesId: 'round', glassesWear: 'eyes', earsId: 'dog', ...o,
 });
 
-async function setup(o: { cfg?: Record<string, string>; modeller?: FakeHead3dModeller | null; deriver?: FakeHead3dDeriver | null; backend?: FakeMediaBackend } = {}) {
+async function setup(o: { cfg?: Record<string, string>; modeller?: FakeHead3dModeller | null; deriver?: FakeHead3dDeriver | null; backend?: FakeMediaBackend; ops?: unknown } = {}) {
   const backend = o.backend ?? new FakeMediaBackend();
   const modeller = o.modeller === undefined ? new FakeHead3dModeller() : o.modeller;
   const deriver = o.deriver === undefined ? new FakeHead3dDeriver() : o.deriver;
   const cfg = testConfig({ ...ALL_ON, ...(o.cfg ?? {}) });
-  const w = await makeWorld({ cfg, backend, generator: new FakeFigureGenerator(), head3d: { head3dModeller: modeller, head3dDeriver: deriver }, start: '2026-12-22T12:00:00Z' });
+  const w = await makeWorld({ cfg, backend, generator: new FakeFigureGenerator(), head3d: { head3dModeller: modeller, head3dDeriver: deriver, ...(o.ops ? { head3dOps: o.ops as never } : {}) }, start: '2026-12-22T12:00:00Z' });
   worlds.push(w);
   const user = async (name: string, profile: Record<string, unknown> | null = FACE()) => {
     const id = await w.user(name);
@@ -306,5 +306,33 @@ describe('the real adapters are not wired by accident', () => {
     const e = new Head3dError('upstream', 'provider error 500');
     expect(e.code).toBe('upstream');
     expect(e.spentYen).toBe(0);
+  });
+});
+
+describe('runtime quality check and the fallback ladder (stage 3B round 4)', () => {
+  const BLANK = { data: new Uint8Array(16), width: 2, height: 2 };
+  const ops = { rgba: async () => BLANK, card: async () => Buffer.from('card'), headCrop: async (b: Buffer) => b, alphaGate: async () => ({ ok: true, why: '' }), cleanViews: async () => ({}), webp: async (b: Buffer) => b };
+  it('a head whose sunglasses cannot be found in the pictures is never stored: one re-roll (within the cap), then failed(qa), the member keeps the 2D figure', async () => {
+    const modeller = new FakeHead3dModeller({ fit: null, yen: 20 });
+    const { w, user, make, head } = await setup({ modeller, ops });
+    const u = await user('qa1');
+    await make(u);
+    const j = (await w.db.select().from(head3dJobs))[0];
+    expect(j).toMatchObject({ state: 'failed', errorCode: 'qa', attempts: 2 });
+    expect(modeller.calls).toBe(2);
+    expect((await head(u)).json()).toMatchObject({ state: 'failed', errorCode: 'qa' });
+    expect((await w.db.select().from(headAssets)).filter((a) => ['r', 'm', 's'].includes(String(a.tier)))).toHaveLength(0);
+  });
+  it('the re-roll stops at the per-person cap: one paid try only', async () => {
+    const modeller = new FakeHead3dModeller({ fit: null, yen: 100 });
+    const { w, user, make } = await setup({ modeller, ops, cfg: { HEAD3D_USER_CAP_YEN: '120' } });
+    await make(await user('qa2'));
+    expect((await w.db.select().from(head3dJobs))[0]).toMatchObject({ state: 'failed', errorCode: 'qa' });
+    expect(modeller.calls).toBe(1);
+  });
+  it('a head that hands over its own fit (the fake) is not second-guessed', async () => {
+    const { w, user, make } = await setup({ ops });
+    await make(await user('qa3'));
+    expect((await w.db.select().from(head3dJobs))[0]).toMatchObject({ state: 'ready' });
   });
 });
