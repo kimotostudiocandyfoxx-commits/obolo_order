@@ -18,6 +18,8 @@ import { registerPlacementRoutes } from './placement/routes';
 import { registerProfileRoutes } from './profile/routes';
 import { registerFigureRoutes } from './figure/routes';
 import { registerHead3dRoutes } from './head3d/routes';
+import { registerRobeRoutes } from './figure/robeRoutes';
+import type { RobeOps, RobeRepainter } from './figure/robeService';
 import { FakeHead3dDeriver, FakeHead3dModeller } from './head3d/fake';
 import type { Head3dDeriver, Head3dImageOps, Head3dModeller } from './head3d/types';
 import { FakeFigureGenerator } from './figure/fake';
@@ -51,6 +53,9 @@ export interface AppDeps {
   head3dModeller?: Head3dModeller | null;
   head3dDeriver?: Head3dDeriver | null;
   head3dOps?: Head3dImageOps | null;
+  /** the robe repaint adapters (stage 3B round 4; ROBE_REPAINT_ENABLED, off by default); main.ts builds the real ones, tests pass fakes */
+  robeRepainter?: RobeRepainter | null;
+  robeOps?: RobeOps | null;
 }
 
 const Id = z.guid();
@@ -274,6 +279,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     ops: deps.head3dOps ?? null,
   });
   registerFigureRoutes(app, { db, cfg, clock, backend, generator: figureGenerator, log: (l) => app.log.info(l), authed, onFigureReady: head3d.startAfterFigure });
+  registerRobeRoutes(app, { db, cfg, clock, backend, log: (l) => app.log.info(l), authed, repainter: deps.robeRepainter ?? null, ops: deps.robeOps ?? null });
 
   // --- core-native login: e-mail one-time code (src/auth/native.ts; AUTH_NATIVE_ENABLED, off by default) ---------------------------------
   const mail: MailSender =

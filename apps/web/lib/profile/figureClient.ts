@@ -77,3 +77,12 @@ export async function shrinkPhoto(file: Blob, maxSide = 1280): Promise<Blob> {
     return file;
   }
 }
+
+/**
+ * After the profile is confirmed: asks the core for the ONE-TIME repaint of the figure's robe in the confirmed colour + style (flag-off in the core = 403, ignored). Fire and forget: nothing
+ * waits for it (about 20-30 s in the background); the plaza uses the repainted picture once `robeFigureUrl` is on the profile, until then the code recolour shows.
+ */
+export async function requestRobeFigure(color: string, style: string, o: Opts = {}): Promise<void> {
+  if (!CORE_URL && !o.baseUrl) return;
+  try { await coreRequest('POST', '/v1/me/profile/robe-figure', { color, style }, { ...(o.baseUrl ? { baseUrl: o.baseUrl } : {}), ...(o.fetchImpl ? { fetchImpl: o.fetchImpl } : {}), ...(o.token ? { token: o.token } : {}) }); } catch { /* the code recolour stays */ }
+}

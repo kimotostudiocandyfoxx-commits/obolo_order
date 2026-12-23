@@ -276,6 +276,8 @@ export const ProfileDto = z.object({
   figureUrl: z.string().nullable().optional(),
   figureThumbUrl: z.string().nullable().optional(),
   figureVersion: z.number().int().nullable().optional(),
+  /** the figure with the robe repainted in the member's colour + style (stage 3B round 4); absent until made */
+  robeFigureUrl: z.string().optional(),
   /** the member's 3D head (stage 3B); null / absent until one exists */
   head3d: Head3dDto.nullable().optional(),
 });
@@ -296,6 +298,7 @@ export const PublicProfileDto = z.object({
   figureUrl: z.string().nullable().optional(),
   figureThumbUrl: z.string().nullable().optional(),
   figureVersion: z.number().int().nullable().optional(),
+  robeFigureUrl: z.string().optional(),
   head3d: Head3dDto.nullable().optional(),
 });
 export type PublicProfileDto = z.infer<typeof PublicProfileDto>;

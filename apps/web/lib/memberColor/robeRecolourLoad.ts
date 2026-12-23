@@ -1,6 +1,7 @@
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import { coatTopRow, isFigureUrl, maskUrlFor, recolourKey, recolourPixels, type RobeMasks, type RobeStyle } from './robeRecolour';
 import { robeMasksFromPixels } from './robeMasks';
+import { robeVariantFor } from './robeVariants';
 
 /**
  * DOM side of the robe recolour (imported LAZILY, only when the preview flag is on): loads an art picture and its mask tile, recolours once on a canvas (on idle) and caches
@@ -29,6 +30,8 @@ function readCell(mimg: HTMLImageElement, lx: number, rx: number, ly: number, sw
 
 /** a generated figure: masks from its own pixels (no tile), recoloured once on a canvas and cached like the others */
 async function buildFigure(srcUrl: string, color: MemberColorId, style: RobeStyle): Promise<HTMLCanvasElement | null> {
+  const variant = robeVariantFor(srcUrl, color, style); // the core's repainted copy (robe only, over the original): used as it is, no code recolour
+  if (variant) { const v = await loadImg(variant); if (v) { const { c, g } = ctxOf(512, 768); g.drawImage(v, 0, 0, 512, 768); return c; } }
   const art = await loadImg(srcUrl); if (!art) return null;
   await idle();
   const { c, g } = ctxOf(512, 768); g.drawImage(art, 0, 0, 512, 768);

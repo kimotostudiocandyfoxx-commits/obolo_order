@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { Carousel } from './Carousel';
-import { photoStateOf, shrinkPhoto, newIdempotencyKey, type FigureApi, type FigureStatus } from '@/lib/profile/figureClient';
+import { photoStateOf, requestRobeFigure, shrinkPhoto, newIdempotencyKey, type FigureApi, type FigureStatus } from '@/lib/profile/figureClient';
 import { Stage2D } from './Stage2D';
 import type { PhotoState, StageComponent, StageProps, StageStep } from '@/lib/profile/stage';
 import { GEN_IDLE, genKey, genReduce, mockGenerator, type PhotoGenerator } from '@/lib/profile/gen';
@@ -222,6 +222,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
     setSaving(false);
     if (!r.ok) { setErr(r.error.code === 'NETWORK' ? 'うまく とどかなかったよ。もういちど おしてね' : r.error.code === 'FEATURE_DISABLED' ? 'まだ つくれないよ。もうすこし まってね' : r.error.code === 'UNAUTHENTICATED' ? 'ログインが きれたよ。もういちど はいってね' : r.error.reason === 'birth_locked' ? 'うまれた ひは かえられないよ' : r.error.field === 'displayName' ? 'この なまえは つかえないよ。かえてみてね' : 'うまく できなかったよ。まえに もどって みてね'); return; }
     if (urlRef.current) { URL.revokeObjectURL(urlRef.current); setPhotoUrl(null); } // the picture is dropped now
+    if (figureApi && input.memberColor && input.robeStyle) void requestRobeFigure(input.memberColor, input.robeStyle); // the one-time robe repaint, in the background: nothing waits for it
     setDone(r.value);
     onSaved?.(r.value);
   };

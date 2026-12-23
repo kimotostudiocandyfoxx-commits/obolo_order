@@ -10,6 +10,7 @@ import { uuidv7 } from '../ids';
 import type { MediaBackend } from '../media/backend';
 import { mediaUrl } from '../works/mapping';
 import { FigureError, type FigureGenerator } from './types';
+import { robeFigureUrlOf } from './robeService';
 
 export type FigureCfg = Pick<
   CoreConfig,
@@ -61,9 +62,10 @@ export interface FigureStatusDto {
 const DAY_MS = 24 * 3600 * 1000;
 
 /** what the DTOs carry about the figure (own profile, public profile, ring, chat members): nullable, backward compatible */
-export function figureOfRow(r: { figureVersion?: number | null; figureKey?: string | null; figureThumbKey?: string | null }, mediaBase: string): { figureUrl: string | null; figureThumbUrl: string | null; figureVersion: number | null } {
+export function figureOfRow(r: { figureVersion?: number | null; figureKey?: string | null; figureThumbKey?: string | null; robeFigure?: { v: number; done: Record<string, string> } | null; memberColor?: string | null; robeStyle?: string | null }, mediaBase: string): { figureUrl: string | null; figureThumbUrl: string | null; figureVersion: number | null; /** the figure with its robe repainted in the member's colour + style (stage 3B round 4); absent until made */ robeFigureUrl?: string } {
   if (r.figureVersion == null || !r.figureKey) return { figureUrl: null, figureThumbUrl: null, figureVersion: null };
-  return { figureUrl: mediaUrl(mediaBase, r.figureKey), figureThumbUrl: r.figureThumbKey ? mediaUrl(mediaBase, r.figureThumbKey) : null, figureVersion: r.figureVersion };
+  const robe = robeFigureUrlOf(r, mediaBase);
+  return { figureUrl: mediaUrl(mediaBase, r.figureKey), figureThumbUrl: r.figureThumbKey ? mediaUrl(mediaBase, r.figureThumbKey) : null, figureVersion: r.figureVersion, ...(robe ? { robeFigureUrl: robe } : {}) };
 }
 
 export async function usedToday(d: Pick<FigureDeps, 'db' | 'clock'>, userId: string): Promise<number> {
@@ -218,14 +220,14 @@ async function store(d: FigureDeps, userId: string, full: Buffer, thumb: Buffer)
   const keyOf = (tier: 'fig' | 'figt') => `h/${shard}/${userId}/${version}/${tier}.webp`;
   await d.backend.putObject(keyOf('fig'), full, 'image/webp');
   await d.backend.putObject(keyOf('figt'), thumb, 'image/webp');
-  const old = u?.figureKey ? [u.figureKey, u.figureThumbKey].filter((k): k is string => !!k) : [];
+  const old = u?.figureKey ? [u.figureKey, u.figureThumbKey, ...Object.values(u.robeFigure?.done ?? {})].filter((k): k is string => !!k) : []; // the repainted variants belong to the old figure
   await d.db.transaction(async (tx) => {
     for (const [tier, buf, w, h] of [['fig', full, 512, 768], ['figt', thumb, 256, 384]] as const) {
       const id = uuidv7(now.getTime());
       await tx.insert(media).values({ id, ownerId: userId, kind: 'image', mime: 'image/webp', bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), storageKey: keyOf(tier), state: 'ready', meta: { mime: 'image/webp', width: w, height: h, figure: true }, test: u?.test ?? false, createdAt: now });
       await tx.insert(headAssets).values({ userId, version, tier, mediaId: id, fit: null, status: 'ready', test: u?.test ?? false });
     }
-    await tx.update(users).set({ figureVersion: version, figureKey: keyOf('fig'), figureThumbKey: keyOf('figt'), updatedAt: now }).where(eq(users.id, userId));
+    await tx.update(users).set({ figureVersion: version, figureKey: keyOf('fig'), figureThumbKey: keyOf('figt'), robeFigure: null, updatedAt: now }).where(eq(users.id, userId));
     if (old.length) await tx.update(media).set({ state: 'deleted' }).where(and(eq(media.ownerId, userId), inArray(media.storageKey, old)));
   });
   for (const k of old) await d.backend.remove(k).catch(() => undefined);

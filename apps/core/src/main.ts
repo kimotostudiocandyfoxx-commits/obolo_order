@@ -5,6 +5,8 @@ import { R2MediaBackend } from './media/r2';
 import { readFileSync } from 'node:fs';
 import { RunwareFigureGenerator } from './figure/runware';
 import { sharpImageOps } from './figure/imageOps';
+import { RunwareRobeRepainter, sharpRobeOps } from './figure/robeRunware';
+import type { RobeOps } from './figure/robeService';
 import type { FigureGenerator } from './figure/types';
 import { RunwareHead3dModeller } from './head3d/runware';
 import { GltfTransformDeriver } from './head3d/derive';
@@ -39,7 +41,14 @@ async function main() {
     head3dDeriver = await GltfTransformDeriver.create();
     head3dOps = ops;
   }
-  const app = buildApp({ cfg, db: h.db, ping: h.ping, ...(mediaBackend ? { mediaBackend } : {}), ...(figureGenerator ? { figureGenerator } : {}), ...(head3dModeller ? { head3dModeller, head3dDeriver, head3dOps } : {}) });
+  // the robe repaint (ROBE_REPAINT_ENABLED): the same model + key as the figure, the compositing is local
+  let robeRepainter: RunwareRobeRepainter | undefined, robeOps: RobeOps | undefined;
+  if (cfg.ROBE_REPAINT_ENABLED && cfg.FIGURE_GENERATOR === 'runware') {
+    const sharp = await loadSharp();
+    robeRepainter = new RunwareRobeRepainter({ apiKey: cfg.RUNWARE_API_KEY!, ops: sharpImageOps(sharp as Parameters<typeof sharpImageOps>[0]), yenPerUsd: 160 });
+    robeOps = sharpRobeOps(sharp as never);
+  }
+  const app = buildApp({ cfg, db: h.db, ping: h.ping, ...(mediaBackend ? { mediaBackend } : {}), ...(figureGenerator ? { figureGenerator } : {}), ...(head3dModeller ? { head3dModeller, head3dDeriver, head3dOps } : {}), ...(robeRepainter ? { robeRepainter, robeOps } : {}) });
   const stop = async () => {
     await app.close();
     await h.close();

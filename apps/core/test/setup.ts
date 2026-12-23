@@ -29,7 +29,7 @@ export const idOf = (name: string): string => uuidv5(name, NS);
 export type World = Awaited<ReturnType<typeof makeWorld>>;
 
 /** a server on a fresh database with a movable clock and small builders for users, friendships and works */
-export async function makeWorld(o: { bridge?: OldApiBridge | null; cfg?: CoreConfig; start?: string; mail?: MailSender; backend?: import('../src/media/backend').MediaBackend; generator?: import('../src/figure/types').FigureGenerator | null; head3d?: Pick<import('../src/app').AppDeps, 'head3dModeller' | 'head3dDeriver' | 'head3dOps'> } = {}) {
+export async function makeWorld(o: { bridge?: OldApiBridge | null; cfg?: CoreConfig; start?: string; mail?: MailSender; backend?: import('../src/media/backend').MediaBackend; generator?: import('../src/figure/types').FigureGenerator | null; head3d?: Pick<import('../src/app').AppDeps, 'head3dModeller' | 'head3dDeriver' | 'head3dOps' | 'robeRepainter' | 'robeOps'> } = {}) {
   const h = await makeDb();
   let now = new Date(o.start ?? '2026-12-20T12:00:00Z');
   const clock = () => now;

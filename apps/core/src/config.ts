@@ -65,6 +65,15 @@ const Env = z.object({
   FIGURE_DAILY_LIMIT: z.coerce.number().int().min(1).max(20).default(3),
   FIGURE_TOTAL_CAP_YEN: z.coerce.number().min(0).max(1_000_000).default(0),
   FIGURE_USER_CAP_YEN: z.coerce.number().min(1).max(100).default(12),
+  /**
+   * ROBE REPAINT (stage 3B round 4): after the member confirms colour + style the image model repaints the finished figure's robe once (about 3.5 yen) and only the robe is
+   * composited over the original figure. OFF by default; needs the figure flags too (same kill switch). Per member: at most ROBE_REPAINT_MAX_PER_FIGURE variants per figure and
+   * ROBE_REPAINT_USER_CAP_YEN in total; ROBE_REPAINT_TOTAL_CAP_YEN stops all repaints (0 = never allowed).
+   */
+  ROBE_REPAINT_ENABLED: boolFlag,
+  ROBE_REPAINT_MAX_PER_FIGURE: z.coerce.number().int().min(1).max(16).default(3),
+  ROBE_REPAINT_USER_CAP_YEN: z.coerce.number().min(1).max(100).default(12),
+  ROBE_REPAINT_TOTAL_CAP_YEN: z.coerce.number().min(0).max(1_000_000).default(0),
   FIGURE_MAX_PHOTO_BYTES: z.coerce.number().int().min(10_000).max(12_000_000).default(6_000_000),
   FIGURE_TIMEOUT_SECONDS: z.coerce.number().int().min(10).max(900).default(180),
   FIGURE_FAKE_DELAY_MS: z.coerce.number().int().min(0).max(120_000).default(0),
