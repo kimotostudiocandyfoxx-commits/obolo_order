@@ -2,6 +2,8 @@
  * The REAL core on this machine for the profile e2e (test environment only, fake figure generator, console mail, PGlite). Like apps/core/scripts/dev-local.ts, plus a tiny control surface
  * on the same port (never exists outside this script):  POST /dev-ctl/fail?n=K  (the next K generator CALLS fail; the core retries a provider failure once, so n=2 = one whole failed job with `upstream`)  GET /dev-ctl/photos  (what each job's generator received:
  * length, first bytes, all-zero?  never the bytes themselves)  GET /dev-ctl/jobs.
+ * BILLING=1 turns the stage-6A avatar billing on (AVATAR_BILLING_ENABLED + the fake 3D head): the invites carry mana (INVITE_MANA, default 880 tenths = 88), the fake figure costs FIGURE_FAKE_YEN (5.2) and the fake head HEAD_FAKE_YEN (60.4) yen.
+ *   More controls then:  POST /dev-ctl/invite?mana=TENTHS&n=K (mint K invites; mana=0 = a plain one)  POST /dev-ctl/fail-head?n=K  GET /dev-ctl/holds (open holds)
  * Run from apps/core:  pnpm exec tsx ../../scripts/e2e/real-core.ts      Env: PORT (8091), FIGURE_FAKE_DELAY_MS (3000)
  */
 import { createRequire } from 'node:module';
@@ -17,6 +19,9 @@ import { seedTest, seedId } from '../../apps/core/src/seed/seed';
 import { seedChatTest } from '../../apps/core/src/seed/seedChat';
 import { FakeMediaBackend } from '../../apps/core/src/media/backend';
 import { FakeFigureGenerator } from '../../apps/core/src/figure/fake';
+import { FakeHead3dDeriver, FakeHead3dModeller } from '../../apps/core/src/head3d/fake';
+import { Head3dError } from '../../apps/core/src/head3d/types';
+import { manaHolds } from '../../apps/core/src/db/schema-money';
 import { FigureError, type FigureGenerator, type FigureRequest, type FigureResult } from '../../apps/core/src/figure/types';
 
 const req = createRequire(resolve(__dirname, '../../apps/core/package.json'));
@@ -38,6 +43,18 @@ class CtlGenerator implements FigureGenerator {
   }
 }
 
+const BILLING = process.env.BILLING === '1';
+const INVITE_MANA = Number(process.env.INVITE_MANA ?? '880');
+
+class CtlHeadModeller extends FakeHead3dModeller {
+  failNext = 0;
+  constructor(private readonly inner: FakeHead3dModeller) { super(); }
+  override async model(r: Parameters<FakeHead3dModeller['model']>[0], o?: Parameters<FakeHead3dModeller['model']>[1]) {
+    if (this.failNext > 0) { this.failNext--; throw new Head3dError('upstream', 'fake head failure (e2e)'); }
+    return this.inner.model(r, o);
+  }
+}
+
 async function main() {
   const { PGlite } = await import(req.resolve('@electric-sql/pglite'));
   const { drizzle } = await import(req.resolve('drizzle-orm/pglite'));
@@ -49,6 +66,7 @@ async function main() {
     FACE_PHOTO_ENABLED: 'true', LEGAL_GATE_L1_L12_PASSED: 'true', FACE_FIGURE_ENABLED: 'true', FIGURE_GENERATOR: 'fake', FIGURE_TOTAL_CAP_YEN: '1000',
     FIGURE_FAKE_DELAY_MS: String(delay), FIGURE_FAKE_FAIL: 'false', FIGURE_DAILY_LIMIT: '20',
     AUTH_NATIVE_ENABLED: 'true', AUTH_SIGNUP_ENABLED: 'true', AUTH_PEPPER: 'dev-local-pepper-not-a-secret-0123456789', AUTH_RESEND_SECONDS: '10',
+    ...(BILLING ? { ADMIN_TOKEN: 'e2e-local-admin-token-0123456789abcdef', AVATAR_BILLING_ENABLED: 'true', HEAD3D_ENABLED: 'true', HEAD3D_GENERATOR: 'fake', HEAD3D_TOTAL_CAP_YEN: '2000', HEAD3D_DAILY_LIMIT: '9', FIGURE_DAILY_LIMIT: '20' } : {}),
     LOG_LEVEL: 'warn', CORS_ORIGINS: '', MEDIA_PUBLIC_BASE: `http://127.0.0.1:${PORT}/dev-media`,
   } as Record<string, string>);
   const pg = new PGlite();
@@ -57,19 +75,27 @@ async function main() {
   const db = drizzle(pg, { schema: await import('../../apps/core/src/db/schema') }) as unknown as Db;
   const r = await seedTest(db, { publicDir: null });
   await seedChatTest(db);
-  const invs = await mintInvites(db, { pepper: cfg.AUTH_PEPPER!, count: 12, now: new Date(), note: 'e2e', test: true });
+  const invs = await mintInvites(db, { pepper: cfg.AUTH_PEPPER!, count: 12, now: new Date(), note: 'e2e', test: true, ...(BILLING ? { manaTenths: INVITE_MANA } : {}) });
   class DevBackend extends FakeMediaBackend { async presignPut(key: string): Promise<string> { return `http://127.0.0.1:${cfg.PORT}/dev-upload/${key}`; } }
   const backend = new DevBackend();
   const figDir = resolve(ROOT, 'apps/web/public/lab/chibi2d');
   const figure = existsSync(`${figDir}/e01.webp`) && existsSync(`${figDir}/e01-t.webp`) ? { full: readFileSync(`${figDir}/e01.webp`), thumb: readFileSync(`${figDir}/e01-t.webp`) } : undefined;
-  const gen = new CtlGenerator(new FakeFigureGenerator({ delayMs: delay, figure }), delay);
-  const app = buildApp({ cfg, db, ping: async () => void (await pg.query('SELECT 1')), bridge: null, mailSender: new ConsoleMailSender(), mediaBackend: backend, figureGenerator: gen });
+  const gen = new CtlGenerator(new FakeFigureGenerator({ delayMs: delay, figure, yen: BILLING ? Number(process.env.FIGURE_FAKE_YEN ?? '5.2') : 0 }), delay);
+  const headMod = new CtlHeadModeller(new FakeHead3dModeller({ delayMs: Math.min(delay, 2000), yen: Number(process.env.HEAD_FAKE_YEN ?? '60.4') }));
+  const app = buildApp({ cfg, db, ping: async () => void (await pg.query('SELECT 1')), bridge: null, mailSender: new ConsoleMailSender(), mediaBackend: backend, figureGenerator: gen, ...(BILLING ? { head3dModeller: headMod, head3dDeriver: new FakeHead3dDeriver() } : {}) });
   app.get('/dev-media/*', async (rq, reply) => {
     const o = backend.written.get((rq.params as { '*': string })['*']);
     if (!o) return reply.status(404).send({ code: 'NOT_FOUND', message: 'Not found' });
     return reply.header('content-type', o.mime).header('cache-control', 'no-store').header('vary', 'Origin').send(o.bytes);
   });
   app.post('/dev-ctl/fail', async (rq) => { gen.failNext = Number((rq.query as { n?: string }).n ?? '1'); return { failNext: gen.failNext }; });
+  app.post('/dev-ctl/fail-head', async (rq) => { headMod.failNext = Number((rq.query as { n?: string }).n ?? '1'); return { failNext: headMod.failNext }; });
+  app.post('/dev-ctl/invite', async (rq) => {
+    const q = rq.query as { mana?: string; n?: string };
+    const mana = Number(q.mana ?? '0');
+    return { codes: await mintInvites(db, { pepper: cfg.AUTH_PEPPER!, count: Number(q.n ?? '1'), now: new Date(), note: 'e2e-ctl', test: true, ...(mana > 0 ? { manaTenths: mana } : {}) }) };
+  });
+  app.get('/dev-ctl/holds', async () => ({ open: (await db.select().from(manaHolds)).filter((h) => h.state === 'held').length }));
   app.get('/dev-ctl/photos', async () => ({ seen: gen.seen }));
   await app.listen({ port: cfg.PORT, host: cfg.HOST });
   console.log(JSON.stringify({ msg: 'core dev:local ready', url: `http://127.0.0.1:${cfg.PORT}`, seededUsers: r.users, viewerId: seedId('user:viewer'), inviteCodes: invs }));

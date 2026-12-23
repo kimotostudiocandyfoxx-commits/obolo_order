@@ -32,10 +32,14 @@ export const figureFreezesNav = (p: FigurePhase): boolean => p === 'pending' || 
 export const showsFailure = (p: FigurePhase, step: string): boolean => (step === 'colour' || step === 'confirm') && (p === 'failed' || p === 'idle');
 
 /** error codes meaning "the picture itself is the problem" (server: bad_photo; the photo route: empty / bad_type / too_large). Everything else is a plain "could not make it". */
-export type FailKind = 'photo' | 'other';
+export type FailKind = 'photo' | 'other' | 'short';
 const PHOTO_CODES = new Set(['bad_photo', 'photo', 'empty', 'bad_type', 'too_large']);
-export const failKindOf = (code: string | null | undefined): FailKind => (code && PHOTO_CODES.has(code) ? 'photo' : 'other');
-export const FAIL_TEXT: Record<FailKind, string> = { photo: 'しゃしんが うまく よめなかったよ', other: 'うまく つくれなかったよ' };
+/** stage 6A: the core answered the photo route with 402 MANA_SHORT (reason avatar_max_not_covered): not enough mana for the avatar's maximum. It has its own screen (ManaShort), not the failure screen. */
+const SHORT_CODES = new Set(['MANA_SHORT', 'avatar_max_not_covered']);
+export const failKindOf = (code: string | null | undefined): FailKind => (code && SHORT_CODES.has(code) ? 'short' : code && PHOTO_CODES.has(code) ? 'photo' : 'other');
+/** stage 6A: 409 STATE_CONFLICT with this reason = the member already has an avatar (billing on: no remake) */
+export const ALREADY_MADE = 'avatar_already_made';
+export const FAIL_TEXT: Record<FailKind, string> = { photo: 'しゃしんが うまく よめなかったよ', other: 'うまく つくれなかったよ', short: 'マナが たりないよ' };
 export const WAIT_TEXT = 'つくっているよ';
 export const RETRY_TEXT = 'もういちど';
 

@@ -7,7 +7,8 @@ import { Stage2D } from './Stage2D';
 import type { PhotoState, StageComponent, StageProps, StageStep } from '@/lib/profile/stage';
 import { GEN_IDLE, genKey, genReduce, mockGenerator, type PhotoGenerator } from '@/lib/profile/gen';
 import { PhotoConsentCard, type PhotoConsentState } from './PhotoConsent';
-import { AvatarPriceCard } from './AvatarPriceCard';
+import { AvatarPriceCard, ManaShort, useAvatarPrice } from './AvatarPriceCard';
+import { isShort, type AvatarPrice } from '@/lib/core/mana';
 import { ListsCtx, pickLists, useLists, type ListIds } from './lists';
 import { EarsIcon, GlassesIcon, MaskArt, type Acc } from './Glasses';
 import { MASKS, maskJa, type MaskId } from '@/lib/profile/masks';
@@ -22,7 +23,7 @@ import { FACE_PHOTO_ENABLED } from '@/lib/profile/flags';
 import { stepsFor, canGoBack, canAdvance, checkName, avatarKinds, foreheadAllowed, graphemes, normalizeName, initialDraft, photoAllowed, reduce, tierNeedsGuardianBox, tierOf, toInput, NAME_MAX, type Draft } from '@/lib/profile/flow';
 import { birthYears, tierFromBirth, type AgeTier } from '@/lib/profile/tier';
 import type { Profile, ProfileAdapter } from '@/lib/profile/adapter';
-import { POLL_MS, WAIT_TEXT, decidePoll, failKindOf, figureAllowsConfirm, figurePhaseOf, keyForAttempt, showsFailure, usesFigure, type ResumeInfo } from '@/lib/profile/figureFlow';
+import { ALREADY_MADE, POLL_MS, WAIT_TEXT, decidePoll, failKindOf, figureAllowsConfirm, figurePhaseOf, keyForAttempt, showsFailure, usesFigure, type ResumeInfo } from '@/lib/profile/figureFlow';
 import { Backdrop, Disc, Figure, GeneratedFigureCtx, MoonDots, PlateButton, TAP } from './ui';
 import { FONT, PLANET_OF, TOKENS, colourJa, discUrl, type Look, type Tokens } from './theme';
 import { rulesOf } from '@/lib/profile/tier';
@@ -128,6 +129,7 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
   useEffect(() => () => { if (urlRef.current) URL.revokeObjectURL(urlRef.current); }, []);
 
   const tier = tierOf(d, now);
+  const price = useAvatarPrice(d.step); // stage 6A: the avatar's maximum + the balance (null = billing closed / core off)
   const canPhoto = showPhoto && photoAllowed(d, now);
   const dropPhoto = useCallback(() => { setPhotoUrl((u) => { if (u) URL.revokeObjectURL(u); return null; }); dispatch({ t: 'photoTaken', taken: false }); }, []);
   // a photo choice that lost its right (younger birth) frees the picture too
@@ -154,6 +156,7 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
   const [consentOk, setConsentOk] = useState(false);
   const consentRef = useRef(false);
   consentRef.current = consentOk;
+  const shortAtFace = d.step === 'face' && !consentOk && tier === 'adult' && canPhoto && isShort(price); // not enough mana for the maximum: the short screen replaces the consent card and the footer button
   useEffect(() => { if (d.step === 'name' || d.step === 'birth') { setConsent({ adult: false, own: false }); setConsentOk(false); } }, [d.step]);
   useEffect(() => { if (!(consent.adult && consent.own)) setConsentOk(false); }, [consent]);
   const fileRef = useRef<Blob | null>(null);
@@ -163,6 +166,7 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
   const startingRef = useRef(false);
   const pollTok = useRef(0);
   const [job, setJob] = useState<FigureStatus | null>(resume?.job ?? null);
+  const [madeNote, setMadeNote] = useState(false); // stage 6A: 409 avatar_already_made: the avatar the member already has is used
   const [jobAt, setJobAt] = useState<number | null>(() => (resume ? Date.now() : null)); // when the current wait began (the waiting picture's clock)
   // the one place that says whether the figure is in the way: no photo avatar = never; otherwise only a READY job lets the colour step be left / the confirm button work
   const usesFig = figureApi ? usesFigure(d) : usesFigure(d) && !!photoUrl;
@@ -210,6 +214,15 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
       answeredRef.current = r.ok || r.error.status !== 0;
       if (!r.ok) {
         if (r.error.reason === 'job_running') { void poll(from); return; } // the core is still making the earlier one: wait for it instead of failing
+        if (failKindOf(r.error.reason ?? r.error.code) === 'short') { // 402: the core checks the balance before it looks at the key, so a repeated start of a job that is already running (and holds the mana) is answered 402 too: ask the job first
+          const st = await figureApi.status();
+          if (st.ok && st.value.state === 'generating') { setJob(st.value); void poll(from); return; }
+          if (st.ok && st.value.state === 'ready') { fileRef.current = null; setJob(st.value); return; }
+        }
+        if (r.error.reason === ALREADY_MADE) { // stage 6A: the member already has an avatar (no remake): take the one that exists and go on
+          const st = await figureApi.status();
+          if (st.ok && st.value.state === 'ready') { fileRef.current = null; setJob(st.value); setMadeNote(true); return; }
+        }
         setJob((j) => (j ? { ...j, state: 'failed', errorCode: r.error.reason ?? r.error.code } : j));
         return;
       }
@@ -235,7 +248,7 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
   const camRef = useRef<HTMLInputElement>(null);
   const stageEl = (step: StageStep) => (
     <Stage step={step} animal={d.ears} colour={d.colour} robe={d.robe} glasses={d.glasses} colours={MEMBER_COLOR_IDS}
-      photo={{ state: (failing && (step === 'colour' || step === 'confirm') ? 'failed' : figureApi ? photoStateOf(job, !!photoUrl) : (step === 'colour' || step === 'confirm') ? gen.state : photoUrl ? 'captured' : 'idle') as PhotoState, url: photoUrl, startedAt: figureApi ? jobAt : gen.startedAt }} failKind={failKindOf(failCode)} figureUrl={job?.state === 'ready' ? job.figureUrl : null} onShutter={() => camRef.current?.click()} onCapture={onFile} onRetake={dropPhoto} shutterTick={shutterTick}
+      photo={{ state: (failing && (step === 'colour' || step === 'confirm') ? 'failed' : figureApi ? photoStateOf(job, !!photoUrl) : (step === 'colour' || step === 'confirm') ? gen.state : photoUrl ? 'captured' : 'idle') as PhotoState, url: photoUrl, startedAt: figureApi ? jobAt : gen.startedAt }} failKind={failKindOf(failCode) === 'photo' ? 'photo' : 'other'} figureUrl={job?.state === 'ready' ? job.figureUrl : null} onShutter={() => camRef.current?.click()} onCapture={onFile} onRetake={dropPhoto} shutterTick={shutterTick}
       onRotate={(delta) => dispatch({ t: 'colour', id: MEMBER_COLOR_IDS[((Math.max(0, MEMBER_COLOR_IDS.findIndex((c) => c === d.colour)) + delta) % MEMBER_COLOR_IDS.length + MEMBER_COLOR_IDS.length) % MEMBER_COLOR_IDS.length] })}
       animals={L.ears.map((e) => e.id)} onPickAnimal={(id) => dispatch({ t: 'ears', id })} onRetry={retry} animalStage={animalStage} {...({ wide } as object)} />
   );
@@ -244,6 +257,12 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
     if (!figureApi) { genDispatch({ t: 'retry', now: Date.now() }); return; }
     if (fileRef.current) { void startFigure(d); return; }
     pollTok.current++; startedRef.current = false; idemRef.current = null; answeredRef.current = true;
+    setJob(null); setJobAt(null); dropPhoto(); setConsent({ adult: false, own: false }); setConsentOk(false);
+    dispatch({ t: 'toFace' });
+  };
+  // stage 6A: not enough mana (402 on the photo route): nothing was made or charged; back to the photo step (the picture is dropped, the consent is asked again)
+  const leaveShort = () => {
+    fileRef.current = null; pollTok.current++; startedRef.current = false; idemRef.current = null; answeredRef.current = true;
     setJob(null); setJobAt(null); dropPhoto(); setConsent({ adult: false, own: false }); setConsentOk(false);
     dispatch({ t: 'toFace' });
   };
@@ -292,9 +311,10 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
         </div>
 
         <div className="pf-body" key={done ? 'done' : d.step}>
+          {madeNote && d.step === 'colour' && !failing && <p data-avatar-made style={{ margin: '0 4px 8px', fontFamily: FONT, fontWeight: 700, fontSize: 15, color: t.sub }}>アバターは もう できているよ。つぎへ すすもう</p>}
           <div className={`pf-step${d.step === 'ears' || (d.step === 'face' && !done) ? ' pf-still' : ''}`} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-            {done ? <Done t={t} p={done} stageEl={stageEl} /> : failing ? <div data-fail data-fail-kind={failKindOf(failCode)} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>{stageEl('colour')}</div> : d.step === 'name' ? <NameStep t={t} d={d} dispatch={dispatch} /> : d.step === 'birth' ? <BirthStep t={t} d={d} dispatch={dispatch} now={now} />
-              : d.step === 'face' ? <FaceStep consent={consent} setConsent={setConsent} consentOk={consentOk} setConsentOk={setConsentOk} t={t} d={d} dispatch={dispatch} canPhoto={canPhoto} showPhoto={showPhoto} photoUrl={photoUrl} photoErr={photoErr} onFile={onFile} onDrop={dropPhoto} labNotes={labNotes} now={now} wide={wide} stageEl={stageEl} camRef={camRef} onShoot={() => setShutterTick((n) => n + 1)} />
+            {done ? <Done t={t} p={done} stageEl={stageEl} /> : failing && failKindOf(failCode) === 'short' ? <ShortNow t={t} onBack={leaveShort} /> : failing ? <div data-fail data-fail-kind={failKindOf(failCode)} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>{stageEl('colour')}</div> : d.step === 'name' ? <NameStep t={t} d={d} dispatch={dispatch} /> : d.step === 'birth' ? <BirthStep t={t} d={d} dispatch={dispatch} now={now} />
+              : d.step === 'face' ? <FaceStep price={price} consent={consent} setConsent={setConsent} consentOk={consentOk} setConsentOk={setConsentOk} t={t} d={d} dispatch={dispatch} canPhoto={canPhoto} showPhoto={showPhoto} photoUrl={photoUrl} photoErr={photoErr} onFile={onFile} onDrop={dropPhoto} labNotes={labNotes} now={now} wide={wide} stageEl={stageEl} camRef={camRef} onShoot={() => setShutterTick((n) => n + 1)} />
               : d.step === 'ears' ? <EarsStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} animalStage={animalStage} />
               : d.step === 'colour' ? <ColourStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} />
               : d.step === 'glasses' ? <GlassesStep t={t} d={d} dispatch={dispatch} now={now} wide={wide} />
@@ -305,7 +325,7 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
         <div className="pf-foot">
           {done ? (
             <PlateButton t={t} seed={91} onClick={() => onDone?.(done)} data-cta="start">つきへ いく</PlateButton>
-          ) : failing ? null : d.step === 'confirm' ? (
+          ) : failing || shortAtFace ? null : d.step === 'confirm' ? (
             <PlateButton t={t} seed={90} disabled={saving || !canAdvance(d, now) || !figureAllowsConfirm(phase)} onClick={submit} data-cta="create">{saving ? 'ちょっと まってね' : 'これで はじめる'}</PlateButton>
           ) : d.step === 'colour' && !figureAllowsConfirm(phase) ? (
             <PlateButton t={t} seed={80 + stepIdx} disabled data-cta="wait" aria-live="polite">{WAIT_TEXT}</PlateButton>
@@ -419,7 +439,7 @@ function ShutterControls({ t, camRef, onFile, onShoot }: { onShoot?: () => void;
   );
 }
 
-function FaceStep({ onShoot, consent, setConsent, consentOk, setConsentOk, t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onFile, onDrop, labNotes, now, wide, stageEl, camRef }: SP & { onShoot: () => void; consent: PhotoConsentState; setConsent: (v: PhotoConsentState) => void; consentOk: boolean; setConsentOk: (v: boolean) => void; stageEl: (s: StageStep) => React.ReactNode; camRef: React.RefObject<HTMLInputElement | null>; canPhoto: boolean; showPhoto: boolean; photoUrl: string | null; photoErr: string | null; onFile: (f: File | null | undefined) => void; onDrop: () => void; labNotes: boolean; now?: Date; wide: boolean }) {
+function FaceStep({ price, onShoot, consent, setConsent, consentOk, setConsentOk, t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onFile, onDrop, labNotes, now, wide, stageEl, camRef }: SP & { price: AvatarPrice | null; onShoot: () => void; consent: PhotoConsentState; setConsent: (v: PhotoConsentState) => void; consentOk: boolean; setConsentOk: (v: boolean) => void; stageEl: (s: StageStep) => React.ReactNode; camRef: React.RefObject<HTMLInputElement | null>; canPhoto: boolean; showPhoto: boolean; photoUrl: string | null; photoErr: string | null; onFile: (f: File | null | undefined) => void; onDrop: () => void; labNotes: boolean; now?: Date; wide: boolean }) {
   const kinds = avatarKinds(d, showPhoto, now);
   const mode = d.face && kinds.includes(d.face.kind) ? d.face.kind : kinds[0];
   const cam = useRef<HTMLInputElement>(null), lib = useRef<HTMLInputElement>(null);
@@ -452,8 +472,10 @@ function FaceStep({ onShoot, consent, setConsent, consentOk, setConsentOk, t, d,
         </div>
       )}
 
-      {adult && mode === 'photo' && !consentOk ? (
-        <><AvatarPriceCard t={t} /><PhotoConsentCard t={t} value={consent} onChange={setConsent} onConfirm={() => setConsentOk(true)} /></>
+      {adult && mode === 'photo' && !consentOk && isShort(price) ? (
+        <ManaShort t={t} price={price} onBack={() => dispatch({ t: 'back', locked: false })} />
+      ) : adult && mode === 'photo' && !consentOk ? (
+        <><AvatarPriceCard t={t} price={price} /><PhotoConsentCard t={t} value={consent} onChange={setConsent} onConfirm={() => setConsentOk(true)} /></>
       ) : adult && mode === 'photo' ? (
         <><div aria-hidden style={{ visibility: 'hidden' }}><Title t={t}>なりたい動物</Title></div>{stageEl('photo')}<ShutterControls t={t} camRef={camRef} onFile={onFile} onShoot={onShoot} /></>
       ) : mode === 'mask' ? (
@@ -630,4 +652,10 @@ function Done({ t, p, stageEl }: { t: Tokens; p: Profile; stageEl: (s: StageStep
       {stageEl('done')}
     </div>
   );
+}
+
+/** the 402 answer after the photo step: the price card was not seen as short (a race, or it could not load): ask the core again for the numbers and show the short screen */
+function ShortNow({ t, onBack }: { t: Tokens; onBack: () => void }) {
+  const price = useAvatarPrice();
+  return <ManaShort t={t} price={price} onBack={onBack} />;
 }

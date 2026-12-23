@@ -167,3 +167,16 @@ describe('reload resume', () => {
     expect(resumeDraftOf(prof, null).birthYear).toBeUndefined();
   });
 });
+
+// ---- stage 6A: mana answers of the photo route ----
+describe('mana answers (stage 6A)', () => {
+  it('402 MANA_SHORT (code or reason) is its own kind, not the plain failure', async () => {
+    const { failKindOf, FAIL_TEXT, ALREADY_MADE } = await import('./figureFlow');
+    expect(failKindOf('MANA_SHORT')).toBe('short');
+    expect(failKindOf('avatar_max_not_covered')).toBe('short');
+    expect(FAIL_TEXT.short).toBe('マナが たりないよ');
+    expect(failKindOf('upstream')).toBe('other');
+    expect(failKindOf('bad_photo')).toBe('photo');
+    expect(ALREADY_MADE).toBe('avatar_already_made');
+  });
+});
