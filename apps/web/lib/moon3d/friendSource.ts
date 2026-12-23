@@ -36,6 +36,22 @@ export function whoOf(userId: string): number {
   return h % KIT_MEMBERS.length;
 }
 
+/**
+ * Stage 5D (real members, ?core=1): a member with no generated head is drawn with ONE stand-in identity everywhere: the 3D plaza friend wears kit head `standInKitOf(id)` and the flat chat shows
+ * the chibi that goes with it (KIT_CHIBI), so tapping a friend never changes who they are. The pool is only the kit heads whose chibi is a good / rough partner (lib/moon3d/demoFriends.ts
+ * IDENTITY_GRADE: s03p, s06, s13, hijab; p1 and p7 are 'bad' pairs and p7's partner e05 is the player's own stand-in). null = the demo (whoOf), exactly as before. Set by the core plaza while it runs.
+ */
+const REAL_POOL = [2, 3, 4, 5] as const;
+let standInPool: readonly number[] | null = null;
+export const setStandInPool = (on: boolean): void => { standInPool = on ? REAL_POOL : null; };
+/** the kit head index of a plaza friend: whoOf in the demo, the paired pool for real members */
+export const standInKitOf = (userId: string): number => (standInPool ? standInPool[whoOf(userId) % standInPool.length] : whoOf(userId));
+/** the flat chat's stand-in chibi of that same friend (the demo's KIT_CHIBI[whoOf] unless the real-member pool is on) */
+export const standInChibiOf = (userId: string): string => KIT_CHIBI[KIT_MEMBERS[standInKitOf(userId)]];
+/** a REAL member's stand-in (always the paired pool, whether or not the plaza is up): the kit head the plaza draws and the chibi the flat chat / lists draw are the same person */
+export const realStandInKit = (userId: string): number => REAL_POOL[whoOf(userId) % REAL_POOL.length];
+export const realStandInChibi = (userId: string): string => KIT_CHIBI[KIT_MEMBERS[realStandInKit(userId)]];
+
 /** ?hero=avatar (default, walking) | moon (the floating Moon body) | moonBody (later) */
 export type HeroSource = 'avatar' | 'moon' | 'moonBody';
 /** 'moonBody' (default): the standing walk / run Moon body, the same as the friends, with the player's head; 'avatar' = the old walking Planet-mini avatar; 'moon' = the floating body */

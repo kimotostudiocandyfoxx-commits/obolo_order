@@ -32,9 +32,14 @@ import { craterFrom, floorFrom } from '@/lib/moon3d/groundOpts';
 import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
 import { loadCoreHeads, useFigBody } from '@/lib/core/coreHeads';
 import { buildCoreMoonWorld, coreSignedIn, coreMeId } from '@/lib/core/chat/coreMoonWorld';
-import { loadMyRobe } from '@/lib/core/coreRobes';
+import { memberLookOf, pendingLook } from '@/lib/core/memberLook';
+import { warmLookArt } from '@/lib/core/warmLook';
+import { setStandInPool } from '@/lib/moon3d/friendSource';
+import { STAND_IN_FIGURE } from '@/components/profile/theme';
+import { DEFAULT_ROBE_STYLE } from '@/lib/memberColor/robeRecolour';
+import { memberColorOf } from '@/lib/planet/memberColor';
 import { useCoreLooks } from '@/lib/core/useCoreLooks';
-import { lookOf, standInFor, type Look } from '@/lib/profile/look';
+import { standInFor, type Look } from '@/lib/profile/look';
 import { PlazaNotes, type RingState } from '@/components/enter/PlazaNotes';
 import { mcOf } from '@/lib/user/head3d';
 import { registerHeadFit } from '@/lib/user/head3dFit';
@@ -79,6 +84,10 @@ import { mergeEntries, mockSummonSource, summonOn, FIRST_PAGE, type SummonEntry,
 const loadChatMod = () => import('@/components/moonchat/MoonChatView');
 /** the lab's own-user stickers (the 3 default motion stickers + samples): the own-line preview plays them */
 const MY_PACK = labPack('e01');
+/** stage 5D: with the core on, my flat figure is the stand-in my profile shows and the 3D hero wears (STAND_IN_FIGURE), not the lab's e01 */
+const MY_PACK_CORE = labPack(STAND_IN_FIGURE);
+/** how long the real plaza waits for my profile + the ring before it draws (a slow core is waited for; it never draws a default colour meanwhile) */
+const CORE_LOOK_WAIT_MS = 8000;
 const loadBatiTalk = () => import('@/app/lab/bati-talk/BatiTalk');
 /** the Bati chat, layout 5 (owner 12/21): the same component as /lab/bati-talk, mounted over the 3D scene */
 const BatiTalkLazy = lazy(() => loadBatiTalk().then((m) => ({ default: m.default })));
@@ -89,7 +98,7 @@ let coreChat: ChatWorld | null = null;
 const preloadChat = (userId?: string) => {
   void loadChatMod();
   if (coreChat) { const cw = coreChat; chatWorld = Promise.resolve(cw); } else chatWorld ??= import('@/lib/moonchat/world').then((m) => m.buildChatWorld());
-  if (typeof Image !== 'undefined') void measureArt('/lab/chibi2d/e01.webp'); // the hero's flat figure rows too: the two-shot sizes the pair on both before the cut-over
+  if (typeof Image !== 'undefined') void measureArt(`/lab/chibi2d/${coreChat ? STAND_IN_FIGURE : 'e01'}.webp`); // the hero's flat figure rows too: the two-shot sizes the pair on both before the cut-over
   if (userId && typeof Image !== 'undefined') { void measureArt(`/lab/chibi2d/${chatFigureId(userId)}.webp`); }
   return chatWorld;
 };
@@ -129,20 +138,32 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
   const coreOn = useMemo(() => coreSignedIn(), []);
   const meId = useMemo(() => (coreOn ? coreMeId() : null), [coreOn]);
   const cl = useCoreLooks(); // off (no request) unless the core flag is on: my saved look for the flat chat's own figure
+  // my look for the flat chat: the saved profile; while it is still loading = pending (the figure is held hidden, never the art's red); if the core cannot say = the deterministic colour of my id
+  // stage 5D: the looks the plaza draws, printed so the chat's can be compared (data-look-me, data-look-friend-<id>: lib/core/memberLook.ts keys); the hero's is set when the world is built
+  const [heroKey, setHeroKey] = useState<string | null>(null);
+  const [friendsLookKey, setFriendsLookKey] = useState<Record<string, string>>({});
+  const lookAttrs = useMemo(() => {
+    if (!coreOn) return {};
+    const a: Record<string, string> = {};
+    if (heroKey) a['data-look-me'] = heroKey;
+    for (const [id, k] of Object.entries(friendsLookKey)) a[`data-look-friend-${id}`] = k;
+    return a;
+  }, [coreOn, heroKey, friendsLookKey]);
+  const myLook = useMemo(() => (cl.state === 'ready' && cl.me ? cl.me : cl.state === 'loading' || cl.state === 'off' ? pendingLook(meId ?? 'me', true) : memberLookOf(meId ?? 'me', {}, true)), [cl.state, cl.me, meId]);
   const data = params.get('data') ?? 'mock';
   const placement = useMemo(() => createPlacementSetup(params, meId ?? 'me'), [params, meId]); // ?place=1 (null when off)
   useEffect(() => { void placement?.controller.load(); }, [placement]);
   const world = useMemo(() => {
     if (!coreOn || !meId) return buildMoonWorld();
     const w = buildCoreMoonWorld(meId);
-    coreChat = w.chat; chatWorld = null; setChatFigureResolver((id) => standInFor(id)); // set before anything asks for a figure
+    coreChat = w.chat; chatWorld = null; setChatFigureResolver((id) => standInFor(id)); setStandInPool(true); // set before anything asks for a figure (the 3D kit head and the flat chibi of a friend are the same person: lib/moon3d/friendSource.ts)
     return w;
   }, [coreOn, meId]);
   // (set again inside the effect: React's dev double-mount runs the cleanup once before the real mount, and the useMemo above does not run twice)
   useEffect(() => {
     if (!coreOn || !meId) return;
-    coreChat = (world as ReturnType<typeof buildCoreMoonWorld>).chat; setChatFigureResolver((id) => standInFor(id));
-    return () => { coreChat = null; chatWorld = null; setChatFigureResolver(null); };
+    coreChat = (world as ReturnType<typeof buildCoreMoonWorld>).chat; setChatFigureResolver((id) => standInFor(id)); setStandInPool(true);
+    return () => { coreChat = null; chatWorld = null; setChatFigureResolver(null); setStandInPool(false); };
   }, [coreOn, meId, world]);
   const api = world.api;
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -273,6 +294,10 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
   // more friends stream in slowly while the plaza is idle
   useEffect(() => { const iv = setInterval(() => { if (!tapRef.current.chat && phaseRef.current === 'plaza') setStream((s) => s + 1); }, 22000); return () => clearInterval(iv); }, []);
 
+  // the flat pictures of me and of the first few friends are recoloured while the plaza is idle, so a chat opens on figures that are ready
+  useEffect(() => { if (coreOn && cl.state === 'ready' && cl.me) warmLookArt(STAND_IN_FIGURE, cl.me, MY_PACK_CORE); }, [coreOn, cl.state, cl.me]);
+  useEffect(() => { if (coreOn) for (const f of friends.slice(0, 6)) warmLookArt(standInFor(f.userId), memberLookOf(f.userId, f), labPack(standInFor(f.userId))); }, [coreOn, friends]);
+  useEffect(() => { if (coreOn) setFriendsLookKey(Object.fromEntries(friends.map((f) => [f.userId, memberLookOf(f.userId, f).key]))); }, [coreOn, friends]);
   const picks = useMemo(() => pickFriends(friends, stream), [friends, stream]);
   useEffect(() => { wref.current?.setFriends(picks, friends.map((f) => ({ id: f.userId, colour: f.memberColor }))); }, [picks, friends, loaded]);
 
@@ -315,7 +340,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
     // the flat figure is drawn exactly over the 3D friend (head top, boots, centre: lib/moonchat/layout.ts alignedFigure); no slide-in
     const r = w.chatRect();
     const rf = friendsRef.current.find((f) => f.userId === id);
-    const ov: ChatOverlay = { id, fig: chatFigureId(id), name: rf?.displayName, look: coreOnRef.current && rf ? lookOf(rf) : null, align: { cx: r.cx, top: r.top, bottom: r.bottom }, phase: light ? 'idle' : 'cutover', leaving: false, world: cw, hold: poofOn };
+    const ov: ChatOverlay = { id, fig: chatFigureId(id), name: rf?.displayName, look: coreOnRef.current ? memberLookOf(id, rf ?? {}) : null, align: { cx: r.cx, top: r.top, bottom: r.bottom }, phase: light ? 'idle' : 'cutover', leaving: false, world: cw, hold: poofOn };
     overlayRef.current = ov; setOverlay(ov);
     // the 3D friend is hidden the moment the flat figure is up (it is opaque and on the very same spot: a one-frame swap), the flat chat's own cut-over then finishes (the lines appear)
     // ... but only once the flat chat says its pictures are loaded (onReady), or after 1.5 s at the latest: the 3D friend is never hidden before the flat one can show
@@ -444,11 +469,14 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
     const shellP = summonOn(params.get('summon')) ? loadShellGlb() : Promise.resolve(null);
     // the decorative rocket (?rocket=0 turns it off; a failed load just leaves it out). Its model is NOT waited for: the world is built without it and takes it when it has loaded (world.addRocket)
     // stage 3B: with ?core=1 the member's own head and their friends' heads come from the core (nothing is requested otherwise; a slow answer is dropped after 1.5 s)
-    void Promise.all([params.get('sofa') === 'placeholder' ? Promise.resolve(null) : preloadSofaAssets(sofaV), shellP, loadCoreHeads(), coreOn ? loadMyRobe() : Promise.resolve(null)]).then(([, shellData, heads, myRobe]) => {
+    void Promise.all([params.get('sofa') === 'placeholder' ? Promise.resolve(null) : preloadSofaAssets(sofaV), shellP, loadCoreHeads(coreOn ? CORE_LOOK_WAIT_MS : undefined)]).then(([, shellData, heads]) => {
       if (gone) return;
       // stage 5A: the real plaza dresses every figure in its member colour even before any generated head exists (the figure body takes the robe colour); ?body=moon keeps the Moon body
       const figBody = useFigBody(params.get('body'), heads) || (coreOn && params.get('body') !== 'moon');
       const robes = { ...heads.robes };
+      // friends the ring knows but the profile load did not reach (slow answer, more than 30): their colour comes from the same resolver, so none is drawn in the art's own red
+      if (coreOn) setHeroKey((heads.meLook ?? memberLookOf(meId ?? 'me', {}, true)).key);
+      if (coreOn) for (const f of friendsRef.current) if (!robes[f.userId]) { const m = memberLookOf(f.userId, f).mc; if (m) robes[f.userId] = m; }
       if (figBody && coreOn) robesRef.current = robes;
       w = createMoonWorld({
       canvas, light,
@@ -469,7 +497,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
       friendSource: friendSourceFrom(params.get('friends')),
       member: params.get('member') ?? 'p2',
       heroHead: heads.me?.m ?? labHead(params),
-      heroRobe: heads.me?.mc ?? myRobe ?? mcFromQuery(params),
+      heroRobe: heads.me?.mc ?? heads.meLook?.mc ?? (coreOn ? { color: memberColorOf(meId ?? 'me'), style: DEFAULT_ROBE_STYLE } : mcFromQuery(params)),
       ...(figBody ? { bodyProfile: FIG_BODY, friendRobes: robes } : {}),
       friendHeads: heads.friends,
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),
@@ -495,7 +523,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
       },
       dpr: Number(params.get('dpr')) || 1, // 1x (R-PERF-01); ?dpr= overrides
       onPhase: (p) => { phaseRef.current = p; setPhase(p); onPhaseRef.current(p); onPhaseChangeRef.current?.(p); },
-      twoShot: { on: parseChatLayout(params.get('chatlayout')) === 'duo', artOf: (id) => cachedArt(`/lab/chibi2d/${chatFigureId(id)}.webp`) ?? ART_DEFAULT, heroArt: () => cachedArt('/lab/chibi2d/e01.webp') ?? ART_DEFAULT },
+      twoShot: { on: parseChatLayout(params.get('chatlayout')) === 'duo', artOf: (id) => cachedArt(`/lab/chibi2d/${chatFigureId(id)}.webp`) ?? ART_DEFAULT, heroArt: () => cachedArt(`/lab/chibi2d/${coreOn ? STAND_IN_FIGURE : 'e01'}.webp`) ?? ART_DEFAULT },
       onChatCancel: () => { const s = closeChat(tapRef.current); tapRef.current = s; setTapState(s); },
       onTap: (t) => applyTapRef.current(t),
       jump: { on: params.get('jump') !== 'off', still: light || reduced },
@@ -542,7 +570,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
   void data;
 
   return (
-    <div data-moon3d data-phase={phase} data-core={coreOn ? '1' : '0'} data-friends={friends.length} data-ring={ringState} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#0d1334', fontFamily: FONT, color: INK, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
+    <div data-moon3d data-phase={phase} data-core={coreOn ? '1' : '0'} data-friends={friends.length} data-ring={ringState} {...lookAttrs} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#0d1334', fontFamily: FONT, color: INK, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
       <BabbleDebug />
       <div ref={backdropEl} data-backdrop style={{ position: 'absolute', inset: 0 }}>
         <canvas ref={canvasRef} data-moon3d-canvas style={{ width: '100%', height: '100%', display: 'block' }} />
@@ -590,7 +618,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
           style={{ position: 'absolute', inset: 0, zIndex: 30, visibility: overlay.hold ? 'hidden' : 'visible', opacity: overlay.leaving ? 0 : 1, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease` }}
         >
           <Suspense fallback={null}>
-            <MoonChatLazy onBackdrop={onBackdrop} world={overlay.world} friendId={overlay.fig} {...(coreOn ? { peerId: overlay.id, looks: { me: cl.state === 'ready' ? cl.me : null, friend: overlay.look ?? null }, stickers: labPack(overlay.fig) } : {})} name={overlay.name} phase={overlay.phase} align={overlay.align} heroBeside={parseChatLayout(params.get('chatlayout')) === 'duo'} onClose={leaveChat} onReady={startCut} chrome={false} myPack={MY_PACK} myFigureId="e01" revealStyle={parseRevealStyle(params.get('reveal')) ?? undefined} revealSpeed={parseSpeed(params.get('speed')) ?? undefined} />
+            <MoonChatLazy onBackdrop={onBackdrop} world={overlay.world} friendId={overlay.fig} {...(coreOn ? { peerId: overlay.id, looks: { me: myLook, friend: overlay.look ?? null }, stickers: labPack(overlay.fig) } : {})} name={overlay.name} phase={overlay.phase} align={overlay.align} heroBeside={parseChatLayout(params.get('chatlayout')) === 'duo'} onClose={leaveChat} onReady={startCut} chrome={false} myPack={coreOn ? MY_PACK_CORE : MY_PACK} myFigureId={coreOn ? STAND_IN_FIGURE : 'e01'} revealStyle={parseRevealStyle(params.get('reveal')) ?? undefined} revealSpeed={parseSpeed(params.get('speed')) ?? undefined} />
           </Suspense>
         </div>
       )}

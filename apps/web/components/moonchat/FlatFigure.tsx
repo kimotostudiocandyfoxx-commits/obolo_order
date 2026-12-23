@@ -9,7 +9,7 @@ import { lineTrack, mouthAtTime, CLOSED } from '@/lib/moonchat/mouth';
 import { flapAt, flapSchedule, FLAP_DWELL_MS, type FlapEvent, type FlapMode } from '@/lib/moonchat/flap';
 import { loadSheet, motionClock, shouldPlayMotion } from '@/lib/moonchat/motionPlayer';
 import type { McSpec } from '@/lib/memberColor/previewFlag';
-import { tintedSheet, useRecoloured } from '@/lib/memberColor/useRecoloured';
+import { tintedSheet, useRecolouredState } from '@/lib/memberColor/useRecoloured';
 import { Accessories, type Acc } from '@/components/profile/Glasses';
 import { addPose, camTarget, idleAt, popAt, motionAt, talkAt } from '@/lib/moonchat/motion';
 
@@ -49,6 +49,8 @@ export type FlatFigureProps = {
   acc?: Acc | null;
   /** the member's own generated figure (512x768, stage 2B): drawn instead of the stand-in picture; the stand-in's mouth / blink overlays and motion stickers do not apply to it (null = the stand-in as before) */
   figureUrl?: string | null;
+  /** stage 5D: the member's look is not known yet (the profile / ring has not answered): draw nothing, never the art's own red robe; it fades in when `pending` turns false */
+  pending?: boolean;
 };
 
 const INK = '#3a2418';
@@ -61,11 +63,15 @@ const mix = (hex: string, to: string, k: number) => {
 };
 const seedOf = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 5);
 
-export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, stickers: given = null, flap = 'none', flapMs = FLAP_DWELL_MS, skipMotion = 0, onMotion, mc = null, acc = null, figureUrl = null }: FlatFigureProps) {
+export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, stickers: given = null, flap = 'none', flapMs = FLAP_DWELL_MS, skipMotion = 0, onMotion, mc = null, acc = null, figureUrl = null, pending = false }: FlatFigureProps) {
   const stickers = !figureUrl && usablePack(given) ? given : null;
   const mcRef = useRef(mc);
   mcRef.current = mc;
-  const tint = useRecoloured(mc ? (stickers ? packUrls(stickers, flap !== 'none') : [figureUrl ?? `/lab/chibi2d/${id}.webp`]) : [], mc);
+  // the picture shown at rest comes first, so the figure can appear as soon as THAT one is recoloured (never the art's own red for a frame: the figure is held hidden until then, then fades in)
+  const restUrl = stickers ? resolveSticker(stickers, 'neutral')?.still.url ?? null : null;
+  const urlList = mc ? (stickers ? [...(restUrl ? [restUrl] : []), ...packUrls(stickers, flap !== 'none').filter((u) => u !== restUrl)] : [figureUrl ?? `/lab/chibi2d/${id}.webp`]) : [];
+  const { map: tint, settled } = useRecolouredState(urlList, mc);
+  const shown = !pending && settled;
   const fb = FACE_BOXES[id] ?? FACE_BOXES.e01;
   const uid = useId().replace(/:/g, '');
   const w = (h * ART.w) / ART.h;
@@ -197,7 +203,7 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
   const has = (kk: MarkKind) => marks.includes(kk);
   const skinGrad = `sk${uid}`;
   return (
-    <div data-figure={id} style={{ position: 'relative', width: w, height: h, pointerEvents: 'none' }}>
+    <div data-figure={id} data-shown={shown ? '1' : '0'} style={{ position: 'relative', width: w, height: h, pointerEvents: 'none', opacity: shown ? 1 : 0, transition: 'opacity .22s ease-out' }}>
       <div ref={r('cam') as never} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 98%', willChange: 'transform' }}>
         <div ref={r('body') as never} style={{ position: 'absolute', inset: 0, transformOrigin: '50% 98%', willChange: 'transform' }}>
           {marks.includes('lines') && <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width={w} height={h} style={{ position: 'absolute', inset: 0, overflow: 'visible' }} aria-hidden><Burst cx={(lx + rx) / 2} ey={eyeY} /></svg>}

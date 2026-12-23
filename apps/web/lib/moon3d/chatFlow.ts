@@ -1,4 +1,4 @@
-import { KIT_CHIBI, KIT_MEMBERS, whoOf } from './friendSource';
+import { standInChibiOf } from './friendSource';
 import { HERO_FLOAT_J, HERO_H_U, EYE_FIG, S_U, type FScale } from './scale';
 import { U } from './feel';
 
@@ -28,7 +28,7 @@ export const CHAT = {
 } as const;
 
 /** the flat chat's picture of a plaza friend: the chibi that goes with the friend's 3D kit head (friendSource.ts KIT_CHIBI), so the 3D friend and the flat chat are the same person */
-export const chatFigureId = (userId: string): string => figureResolver?.(userId) ?? KIT_CHIBI[KIT_MEMBERS[whoOf(userId)]];
+export const chatFigureId = (userId: string): string => figureResolver?.(userId) ?? standInChibiOf(userId);
 /**
  * Stage 5A (?core=1, real friends): a real friend's flat picture is the SAME stand-in the Dachi list and the Moon chat page draw (lib/profile/look.ts standInFor), not the demo kit's partner chibi.
  * The plaza sets this resolver while it shows the core's ring and clears it when it goes; absent = exactly what it was.

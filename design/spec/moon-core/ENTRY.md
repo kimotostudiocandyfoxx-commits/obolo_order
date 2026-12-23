@@ -28,6 +28,8 @@ Status: built and checked locally (dev:local core, iPhone portrait 390x844 @3x).
 - No profile editing after sign-up. No `?with=<id>` deep link into the plaza yet (the Dachi list opens the flat chat page, which returns to the Dachi list).
 - Group chats on the pad are not wired.
 
+**Update (stage 5D):** the hero, the friends, the chat and the lists now draw one look per member through one resolver (no flip, no red); see LOOK-LINK.md. The two lines above about the stand-in chibi are superseded by it.
+
 ## Production entry and THE switch (owner instruction: testers use the real released state)
 Member-facing addresses (no "lab"): **`/enter`** (the plaza = front door), **`/friends`** (ダチ: friend codes, list), **`/chat`** (the real duo chat page; the plaza opens the same chat in place), **`/me`** (my profile + ログアウト), **`/login`** (はじめて / おかえり, then the profile flow for a new account, then back to `/enter`). They are thin pages over the same components as the `/lab/*` ones (which stay as dev tools). Constants: `lib/core/newWorld.ts` `ROUTES`.
 

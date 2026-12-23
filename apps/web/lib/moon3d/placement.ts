@@ -1,6 +1,6 @@
 import type { ChatBand } from '@/lib/core/chat/types';
 import { HOVER_Y, rng, type Friend } from '@/lib/meadow/world';
-import { whoOf } from './friendSource';
+import { standInKitOf } from './friendSource';
 import { DOME_CLEAR_MOON, anchorGap, type FScale } from './scale';
 
 /**
@@ -37,5 +37,5 @@ export function placeFriend(id: number, userId: string, band: ChatBand, taken: {
     if (clear > best) { best = clear; ax = cx; az = cz; }
     if (clear >= 0) break;
   }
-  return { id, who: whoOf(userId), ax, az, rad, ph: r() * 6.28, w: (0.25 + r() * 0.25) * (r() < 0.5 ? -1 : 1), host: 0, taken: false, x: ax, z: az, y: HOVER_Y + 0.6 + r() * 0.5, pop: 0 };
+  return { id, who: standInKitOf(userId), ax, az, rad, ph: r() * 6.28, w: (0.25 + r() * 0.25) * (r() < 0.5 ? -1 : 1), host: 0, taken: false, x: ax, z: az, y: HOVER_Y + 0.6 + r() * 0.5, pop: 0 };
 }

@@ -24,7 +24,7 @@ import { parseMicStyle, MIC_STYLES, MIC_STYLE_JA, type MicStyle } from '@/lib/mo
 import { Composer, composerMetrics, type Layout } from './Composer';
 import { FlatFigure } from './FlatFigure';
 import { previewForFriend, previewForMe } from '@/lib/memberColor/previewFlag';
-import type { Look } from '@/lib/profile/look';
+import { lookKeyOf, lookPending, type Look } from '@/lib/profile/look';
 import { FONT, TYPE_CSS, TypeLine } from './TypeLine';
 import { VoiceSheet } from './VoiceSheet';
 import { BabbleDebug } from '@/components/moonchat/BabbleDebug';
@@ -119,6 +119,7 @@ export type MoonChatViewProps = {
   /** which chibi is YOU in the preview (the lab: the one whose pack is myPack) */
   myFigureId?: string;
   /** how the SAVED profiles look (lib/profile/look.ts): yours and the friend's (recoloured robe + ears + sunglasses on the stand-in chibi). Absent = the `?mc=` preview flag only, as before */
+  /** stage 5D: the saved looks of both figures. A slot that is `undefined` is simply not used (the demo); a slot given as a look with `known === false` means the look is still loading: the figure is held hidden (never the art's own red robe) and fades in */
   looks?: { me?: Look | null; friend?: Look | null };
   /** EXPERIMENTAL: read the friend's lines aloud (browser speechSynthesis, on device). undefined = the saved setting (default off) */
   voice?: boolean;
@@ -1202,7 +1203,7 @@ export function MoonChatView(p: MoonChatViewProps) {
   const edge = order === 'top' ? `linear-gradient(#000 calc(100% - ${edgeH}px), transparent)` : `linear-gradient(transparent, #000 ${edgeH}px)`;
 
   return (
-    <div ref={box} onPointerDownCapture={(e) => { downPt.current = { x: e.clientX, y: e.clientY }; }} onPointerUpCapture={(e) => { const d = downPt.current; downPt.current = null; movedRef.current = !!d && isScrollMove(d, { x: e.clientX, y: e.clientY }); if (motionOn && !movedRef.current) setSkipN((n) => n + 1); if (!movedRef.current) pvM.current?.skip(); }} data-moonchat data-motion={motionOn ? 1 : 0} data-phase={phase} data-friend={friendId} data-mood={cur?.plan.mood ?? 'none'} data-net={netDown ? 'down' : 'up'} style={{ position: 'absolute', inset: 0, top: kbInset.top, bottom: kbInset.bottom, overflow: 'hidden', fontFamily: FONT, color: CREAM, background: 'transparent' }}>
+    <div ref={box} onPointerDownCapture={(e) => { downPt.current = { x: e.clientX, y: e.clientY }; }} onPointerUpCapture={(e) => { const d = downPt.current; downPt.current = null; movedRef.current = !!d && isScrollMove(d, { x: e.clientX, y: e.clientY }); if (motionOn && !movedRef.current) setSkipN((n) => n + 1); if (!movedRef.current) pvM.current?.skip(); }} data-moonchat data-look-me={p.looks?.me ? lookKeyOf(p.looks.me) : undefined} data-look-friend={p.looks?.friend ? lookKeyOf(p.looks.friend) : undefined} data-motion={motionOn ? 1 : 0} data-phase={phase} data-friend={friendId} data-mood={cur?.plan.mood ?? 'none'} data-net={netDown ? 'down' : 'up'} style={{ position: 'absolute', inset: 0, top: kbInset.top, bottom: kbInset.bottom, overflow: 'hidden', fontFamily: FONT, color: CREAM, background: 'transparent' }}>
       <style>{TYPE_CSS}</style>
       <div aria-hidden data-tint style={{ position: 'absolute', inset: 0, background: cur?.plan.colour ?? 'transparent', opacity: cur && cur.plan.mood !== 'calm' && !calm ? 0.07 : 0, transition: 'opacity 900ms ease, background 900ms ease' }} />
       {p.onClose && <button aria-label="もどる" onClick={p.onClose} style={{ position: 'absolute', left: 12, top: 12, width: 44, height: 44, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', zIndex: 5 }}><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
@@ -1332,13 +1333,13 @@ export function MoonChatView(p: MoonChatViewProps) {
             <div data-duo-figure="friend" onClick={() => { if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ ...box('friend'), opacity: hidden ? 0 : 1, cursor: 'pointer', pointerEvents: 'auto' }}>
               {shadow}
               <div data-flip={needsFlip(friendId, 'left') ? 1 : 0} style={{ width: '100%', height: '100%', transform: (settled || seam) && needsFlip(friendId, 'left') ? 'scaleX(-1)' : 'none', transition: calm || seam ? 'none' : 'transform 280ms ease' }}>
-              <FlatFigure id={friendId} h={dz.figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} mc={p.looks?.friend?.mc ?? previewForFriend(friendId)} acc={p.looks?.friend?.acc ?? null} figureUrl={p.looks?.friend?.figureUrl ?? null} />
+              <FlatFigure id={friendId} h={dz.figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} mc={p.looks?.friend?.mc ?? previewForFriend(friendId)} acc={p.looks?.friend?.acc ?? null} figureUrl={p.looks?.friend?.figureUrl ?? null} pending={lookPending(p.looks, 'friend')} />
               </div>
             </div>
             <div data-duo-figure="me" style={{ ...box('me'), opacity: settled || seam ? 1 : 0, ...(settled || seam ? null : { transform: `${tr('me')} translateX(40px)` }), transition: calm || seam ? 'none' : `transform ${FOCUS.moveMs}ms cubic-bezier(.2,.9,.25,1), filter ${FOCUS.moveMs}ms ease, opacity 300ms ease` }}>
               {shadow}
               <div data-flip={needsFlip(p.myFigureId ?? 'e01', 'right') ? 1 : 0} style={{ width: '100%', height: '100%', transform: needsFlip(p.myFigureId ?? 'e01', 'right') ? 'scaleX(-1)' : 'none' }}>
-              <FlatFigure id={p.myFigureId ?? 'e01'} h={dz.figH} plan={duoMe?.rp ?? null} lineKey={duoMe?.key ?? 'none'} mouth={false} calm={calm} stickers={p.myPack ?? null} mc={p.looks?.me?.mc ?? previewForMe()} acc={p.looks?.me?.acc ?? null} figureUrl={p.looks?.me?.figureUrl ?? null} />
+              <FlatFigure id={p.myFigureId ?? 'e01'} h={dz.figH} plan={duoMe?.rp ?? null} lineKey={duoMe?.key ?? 'none'} mouth={false} calm={calm} stickers={p.myPack ?? null} mc={p.looks?.me?.mc ?? previewForMe()} acc={p.looks?.me?.acc ?? null} figureUrl={p.looks?.me?.figureUrl ?? null} pending={lookPending(p.looks, 'me')} />
               </div>
             </div>
           </div>
@@ -1347,7 +1348,7 @@ export function MoonChatView(p: MoonChatViewProps) {
       {!duo && (
       <div data-tap-figure data-floor={Math.round(floorY)} onClick={() => { if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ position: 'absolute', left: figLeft, top: figTop, width: figW, height: figH, transition: `transform ${cut ? CUTOVER_MS : 650}ms cubic-bezier(.2,.9,.25,1)${pv ? '' : `, opacity ${cut ? CUTOVER_MS : 300}ms ease`}`, transformOrigin: '50% 100%', cursor: 'pointer', ...figStyle, opacity: figStyle.opacity }}>
         <div aria-hidden data-ground-shadow style={{ position: 'absolute', left: '14%', right: '14%', bottom: (1 - feetFrac) * figH - figH * 0.03, height: figH * 0.06, borderRadius: '50%', background: '#0b0820', opacity: 0.42 }} />
-        <FlatFigure id={friendId} h={figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} mc={p.looks?.friend?.mc ?? previewForFriend(friendId)} acc={p.looks?.friend?.acc ?? null} figureUrl={p.looks?.friend?.figureUrl ?? null} />
+        <FlatFigure id={friendId} h={figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} mc={p.looks?.friend?.mc ?? previewForFriend(friendId)} acc={p.looks?.friend?.acc ?? null} figureUrl={p.looks?.friend?.figureUrl ?? null} pending={lookPending(p.looks, 'friend')} />
         {cut && !calm && <CutDabs />}
       </div>
       )}

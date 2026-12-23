@@ -5,7 +5,7 @@ import type { Acc } from '@/components/profile/Glasses';
 import { isEarId } from './ears';
 import { isGlassesId } from './glasses';
 import { STAND_IN_FIGURE } from '@/components/profile/theme';
-import { FRIEND_IDS } from '@/lib/moonchat/faceBoxes';
+import { realStandInChibi } from '@/lib/moon3d/friendSource';
 
 /**
  * How a saved profile is DRAWN on the stand-in chibi (until each member's own generated figure exists, stage 2): the robe recoloured in the member colour + robe style
@@ -23,7 +23,17 @@ export type LookInput = {
   figureUrl?: string | null;
 };
 export type LookAcc = Acc;
-export type Look = { mc: McSpec | null; acc: LookAcc | null; /** the generated figure's url, or null (draw the stand-in + `acc`) */ figureUrl?: string | null };
+export type Look = {
+  mc: McSpec | null; acc: LookAcc | null; /** the generated figure's url, or null (draw the stand-in + `acc`) */ figureUrl?: string | null;
+  /** stage 5D (lib/core/memberLook.ts): false = the look is not known yet, draw nothing; absent = known (every older caller) */
+  known?: boolean;
+  /** stage 5D: the stable signature of what is drawn (printed as data-look-* by the plaza and the chat) */
+  key?: string;
+};
+/** the signature of a look for the data-look-* attributes (a Look from lookOf() has none of its own: derived from what it draws) */
+export const lookKeyOf = (l: Look): string => l.key ?? [l.mc?.color ?? '', l.mc?.style ?? '', l.acc?.ears ?? '', l.acc?.glasses ?? '', l.figureUrl ? 'fig' : ''].join('|');
+/** a slot of a chat's `looks` that exists but is still loading */
+export const lookPending = (looks: { me?: Look | null; friend?: Look | null } | undefined, slot: 'me' | 'friend'): boolean => looks?.[slot]?.known === false;
 
 const mixHex = (a: string, b: string, k: number) => { const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
 /** the lens tint of the sunglasses: the member colour a little in the dark blue (shared with the profile flow) */
@@ -41,11 +51,10 @@ export function lookOf(p: LookInput | null | undefined): Look {
   return figureUrl ? { mc, acc: null, figureUrl } : { mc, acc };
 }
 
-/** a stable stand-in chibi (one of the fictional sheets) for a core user id, so a friend always gets the same body */
+/**
+ * The stand-in chibi of a core user id (stage 5D): the member's own = STAND_IN_FIGURE (the one the profile flow shows and the plaza hero wears); a friend's = the chibi that goes with the 3D
+ * kit head the plaza draws for them (lib/moon3d/friendSource.ts realStandInChibi), so the same person is drawn in the plaza, the chat and the lists. Stable per id.
+ */
 export function standInFor(userId: string, mine = false): string {
-  if (mine) return STAND_IN_FIGURE;
-  let h = 2166136261;
-  for (let i = 0; i < userId.length; i++) h = Math.imul(h ^ userId.charCodeAt(i), 16777619);
-  const pool = FRIEND_IDS.filter((x) => x !== STAND_IN_FIGURE);
-  return pool[(h >>> 0) % pool.length];
+  return mine ? STAND_IN_FIGURE : realStandInChibi(userId);
 }

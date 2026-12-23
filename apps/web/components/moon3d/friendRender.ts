@@ -5,7 +5,7 @@ import { createFriendKits, loadHead, type KitDraw } from '@/lib/trip3d/friendKit
 import { createMoonFriendKits } from '@/lib/trip3d/moonFriendKits';
 import { createMoonWalkKits, type BodyProfile, type HeadMode, type MoonMotion } from '@/lib/trip3d/moonWalk';
 import type { FriendSource } from '@/lib/moon3d/friendSource';
-import { KIT_MEMBERS, whoOf } from '@/lib/moon3d/friendSource';
+import { KIT_MEMBERS, standInKitOf } from '@/lib/moon3d/friendSource';
 import type { HeadAsset } from '@/lib/user/head3d';
 import { toonRamp } from './paint';
 import { FULL_HEADS, FULL_HEADS_MOON } from '@/lib/moon3d/feel';
@@ -105,7 +105,7 @@ export function createJupiterKitFriends(renderer: THREE.WebGLRenderer, max = 16,
     ready,
     update(list, t, cam) {
       draws.length = 0;
-      list.forEach((f, i) => draws.push({ x: f.x, y: f.y, z: f.z, face: f.face, s: f.s, who: slotOf.get(f.userId) ?? whoOf(f.userId), kit: 'sit', accent: f.accent, flap: f.flap, ph: f.ph, head: i < FH ? 'full' : 'card', id: f.id, d: f.d, ...(friendRobes?.[f.userId] ? { mc: friendRobes[f.userId] } : {}) }));
+      list.forEach((f, i) => draws.push({ x: f.x, y: f.y, z: f.z, face: f.face, s: f.s, who: slotOf.get(f.userId) ?? standInKitOf(f.userId), kit: 'sit', accent: f.accent, flap: f.flap, ph: f.ph, head: i < FH ? 'full' : 'card', id: f.id, d: f.d, ...(friendRobes?.[f.userId] ? { mc: friendRobes[f.userId] } : {}) }));
       kits.update(draws, t, cam);
     },
     tris: () => kits.tris(),
