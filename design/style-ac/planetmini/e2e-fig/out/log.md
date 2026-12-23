@@ -45,3 +45,6 @@
 - 2026-12-23T07:02 body-lab tripo/b2 total ¥46.50
 - 2026-12-23T07:15 frontal-lab frontal e04: ¥5.06, 29 s
 - 2026-12-23T07:15 frontal-lab frontal total ¥5.06
+- 2026-12-23T07:16 core-lab 1 people, dry=false, estimate ¥62, cap ¥80; derive libs ok
+- 2026-12-23T07:17 core-lab e04: FAILED quality no acceptable head front view (spent ¥7.9)
+- 2026-12-23T07:17 core-lab total ¥7.9
