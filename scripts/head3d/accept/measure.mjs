@@ -14,6 +14,7 @@ for (const id of ids) {
   // absolute pixels (both pictures are drawn at the same scale: 2D figure height ~ 730 px = canonical 3D height); errors in % of the 2D figure height
   const dy = ((mb.glassesYUp * mb.h - ma.glassesYUp * ma.h) / ma.h) * 100, dx = (((mb.glassesXFromGem ?? mb.glassesXFromCentre) * mb.h - (ma.glassesXFromGem ?? ma.glassesXFromCentre) * ma.h) / ma.h) * 100; // sideways = glasses minus the clasp gem (the body's centre line), 3D vs 2D
   const size = (mb.glasses.dist / ma.glasses.dist - 1) * 100;
-  rows.push({ id, iou: +iou.toFixed(3), glassesY2D: +ma.glassesYUp.toFixed(3), glassesY3D: +mb.glassesYUp.toFixed(3), dyPct: +dy.toFixed(2), dxPct: +dx.toFixed(2), lens2D: +ma.lensDistFrac.toFixed(3), lens3D: +mb.lensDistFrac.toFixed(3), headSizeErrPct: +size.toFixed(1), h2D: ma.h, h3D: mb.h });
+  const ang = (m) => (Math.atan2(m.glasses.right.cy - m.glasses.left.cy, m.glasses.right.cx - m.glasses.left.cx) * 180) / Math.PI;
+  rows.push({ id, rollErrDeg: +(ang(mb) - ang(ma)).toFixed(1), iou: +iou.toFixed(3), glassesY2D: +ma.glassesYUp.toFixed(3), glassesY3D: +mb.glassesYUp.toFixed(3), dyPct: +dy.toFixed(2), dxPct: +dx.toFixed(2), lens2D: +ma.lensDistFrac.toFixed(3), lens3D: +mb.lensDistFrac.toFixed(3), headSizeErrPct: +size.toFixed(1), h2D: ma.h, h3D: mb.h });
 }
 console.table(rows); console.log(JSON.stringify(rows));

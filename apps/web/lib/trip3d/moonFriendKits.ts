@@ -282,6 +282,7 @@ export function skinOf(hp: HeadPart): THREE.Color | null {
  * by its own difference to MOON_CHIN so every chin sits the same depth inside the collar.
  */
 export function chinOf(geo: THREE.BufferGeometry): number {
+  if (typeof geo.userData.chinOverride === 'number') return geo.userData.chinOverride - ((geo.userData.headDy as number | undefined) ?? 0); // stage 3B: the chin from the face (head fit), not the lowest front-centre vertex (braids)
   const P = geo.attributes.position as THREE.BufferAttribute;
   let zMax = -1e9;
   for (let i = 0; i < P.count; i++) zMax = Math.max(zMax, P.getZ(i));

@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { FriendKitId } from '@/lib/planet/planets';
-import { HEAD_H_NOMINAL, headFitFor } from '@/lib/user/head3dFit';
+import { HEAD_H_NOMINAL, chinOfGeo, headFitFor } from '@/lib/user/head3dFit';
 
 /**
  * FRIEND KITS (client 2026-12-18, R114 feedback): light "simplified friend" bodies that carry a member's own head, shared by every planet
@@ -70,7 +70,12 @@ export function loadHead(url: string, yawDeg: number): Promise<HeadPart | null> 
         g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
         g.scale(1 / h, 1 / h, 1 / h);
         const fit = headFitFor(url); // stage 3B: the member's own head size on the canonical body (lib/user/head3dFit.ts); none = unchanged
-        if (fit) { g.rotateY(fit.yaw); g.scale(fit.s, fit.s, fit.s); g.translate(fit.dx / HEAD_H_NOMINAL, 0, 0); g.userData.headDy = fit.dy / HEAD_H_NOMINAL; } // turn about the neck axis, size about the neck, then sideways (head units; the kit scales by HEAD_H_NOMINAL)
+        if (fit) {
+          g.rotateY(fit.yaw); g.scale(fit.s, fit.s, fit.s);
+          if (fit.chin != null) g.userData.chinOverride = fit.chin * fit.s; // long braids hang in front of the chin: the face's chin, scaled with the head
+          if (fit.roll) { const ch = (g.userData.chinOverride as number | undefined) ?? chinOfGeo(g.attributes.position as THREE.BufferAttribute); g.translate(0, -ch, 0); g.rotateZ(fit.roll); g.translate(0, ch, 0); } // the tilt of the 2D head: about the chin, which the kit seats
+          g.translate(fit.dx / HEAD_H_NOMINAL, 0, 0); g.userData.headDy = fit.dy / HEAD_H_NOMINAL;
+        } // turn about the neck axis, size about the neck, then sideways (head units; the kit scales by HEAD_H_NOMINAL)
         if (!g.attributes.normal) g.computeVertexNormals();
         const map = (m0.material as THREE.MeshStandardMaterial).map ?? null;
         if (map) map.colorSpace = THREE.SRGBColorSpace;

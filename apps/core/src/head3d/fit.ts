@@ -20,10 +20,11 @@ export const CAL_S = 0.975;
 export const DY_BIAS = 0;
 export const YAW_SIGN = 1;
 export const FIT_S_MIN = 0.85;
-export const FIT_S_MAX = 1.3;
+export const FIT_S_MAX = 1.4;
 export const FIT_DY_MAX = 0.08;
 export const FIT_DX_MAX = 0.04;
 export const FIT_YAW_MAX = 0.08;
+export const FIT_ROLL_MAX = 0.25;
 
 export interface FitInputs {
   /** the head-only front view the 3D head was made from */
@@ -34,26 +35,37 @@ export interface FitInputs {
   chin: number;
   /** where the 2D figure's head (its upper 40 %) is centred sideways, as a fraction of the figure height from the figure's box centre; used for the small turn */
   headCentreX?: number | null;
+  /** comparison runs only: ignore the 2D head's tilt (and yaw) */
+  noPose?: boolean;
 }
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /** null when either picture has no findable sunglasses (the head is then shown with the default fit: no scale, no offset) */
+/** the chin from the face (chibi proportions: about 0.75 lens distances below the lens line): used when the mesh's lowest front-centre point is hair (braids) rather than chin */
+export const chinFromFace = (h: FigureMetrics): number | null => (h.glassesYUp == null || h.lensDistFrac == null ? null : h.glassesYUp - 0.75 * h.lensDistFrac);
 export function computeHeadFit(i: FitInputs): HeadFit | null {
   const h = i.head, f = i.figure;
+  const est = chinFromFace(h);
+  const chin = est != null && Math.abs(est - i.chin) > 0.08 ? est : i.chin; // long hair in front of the chin: trust the face, not the mesh
+  const chinOver = chin !== i.chin;
   if (h.lensDistFrac == null || h.glassesYUp == null || f.lensDistFrac == null || f.glassesYUp == null) return null;
   const s = (f.lensDistFrac * FIGURE_H) / (h.lensDistFrac * HEAD_H * CAL_S);
   const target = f.glassesYUp * FIGURE_H;
   const sc = clamp(s, FIT_S_MIN, FIT_S_MAX);
-  const predicted = SEAT_Y + (h.glassesYUp - i.chin) * HEAD_H * sc;
-  // sideways: the 2D glasses sit at gx (fraction of figure height from the box centre); the 3D head's own glasses are at its front view's offset
-  // the body's centre line is the clasp gem (x = 0 on the 3D body): the head goes where the 2D head is relative to the 2D clasp, so a figure drawn leaning or turned keeps its own offset
+  // head tilt: the 2D figure's lens line is tilted (up to ~8 degrees), the head's own front view is level. The image y axis points down, so a positive 2D angle is clockwise = a negative roll
+  const ang = (m: FigureMetrics) => (m.glasses ? Math.atan2(m.glasses.right.cy - m.glasses.left.cy, m.glasses.right.cx - m.glasses.left.cx) : 0);
+  const roll = i.noPose ? 0 : clamp(-(ang(f) - ang(h)), -FIT_ROLL_MAX, FIT_ROLL_MAX);
+  // the head turns about its chin (the kit seats the chin): the glasses relative to the chin rotate with it
+  const gx0 = (h.glassesXFromCentre ?? 0) * HEAD_H * sc * CAL_S, gy0 = (h.glassesYUp - chin) * HEAD_H * sc;
+  const gxr = gx0 * Math.cos(roll) - gy0 * Math.sin(roll), gyr = gx0 * Math.sin(roll) + gy0 * Math.cos(roll);
+  const predicted = SEAT_Y + gyr;
+  // sideways: the body's centre line is the clasp gem (x = 0 on the 3D body): the head goes where the 2D head is relative to the 2D clasp, so a figure drawn leaning or turned keeps its own offset
   const gx = (f.glassesXFromGem ?? f.glassesXFromCentre ?? 0) * FIGURE_H;
-  const own = (h.glassesXFromCentre ?? 0) * HEAD_H * sc * CAL_S;
-  const dx = clamp(gx - own, -FIT_DX_MAX, FIT_DX_MAX);
+  const dx = clamp(gx - gxr, -FIT_DX_MAX, FIT_DX_MAX);
   // the 2D face is turned a little when its glasses sit off the middle of its own head: turn the 3D head the same way (small, clamped)
   const off = i.headCentreX == null ? 0 : (f.glassesXFromCentre ?? 0) - i.headCentreX;
-  const yaw = clamp(YAW_SIGN * off * 2, -FIT_YAW_MAX, FIT_YAW_MAX);
-  return { s: +sc.toFixed(4), dy: +clamp(target - predicted + DY_BIAS, -FIT_DY_MAX, FIT_DY_MAX).toFixed(4), dx: +dx.toFixed(4), yaw: +yaw.toFixed(4) };
+  const yaw = i.noPose ? 0 : clamp(YAW_SIGN * off * 2, -FIT_YAW_MAX, FIT_YAW_MAX);
+  return { s: +sc.toFixed(4), dy: +clamp(target - predicted + DY_BIAS, -FIT_DY_MAX, FIT_DY_MAX).toFixed(4), dx: +dx.toFixed(4), yaw: +yaw.toFixed(4), roll: +roll.toFixed(4), ...(chinOver ? { chin: +chin.toFixed(4) } : {}) };
 }
 
 const hex = (r: number, g: number, b: number) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
@@ -81,10 +93,10 @@ export function sampleColours(img: Rgba, m: FigureMetrics): HeadColours | null {
 }
 
 /** the whole analysis of one finished head: fit and colours (null parts when the sunglasses cannot be found) */
-export function analyseHead(front: Rgba, figure: Rgba, chin: number): { fit: HeadFit | null; colours: HeadColours | null } {
+export function analyseHead(front: Rgba, figure: Rgba, chin: number, o: { noPose?: boolean } = {}): { fit: HeadFit | null; colours: HeadColours | null } {
   const head = measureFigure(front), fig = measureFigure(figure);
   if (!head || !fig) return { fit: null, colours: null };
-  return { fit: computeHeadFit({ head, figure: fig, chin, headCentreX: fig ? headCentreX(figure, fig) : null }), colours: sampleColours(front, head) };
+  return { fit: computeHeadFit({ head, figure: fig, chin, headCentreX: fig ? headCentreX(figure, fig) : null, ...(o.noPose ? { noPose: true } : {}) }), colours: sampleColours(front, head) };
 }
 
 /** the centre of the figure's upper 40 % (head, hair, ears) relative to the whole figure's box centre, as a fraction of the figure height */

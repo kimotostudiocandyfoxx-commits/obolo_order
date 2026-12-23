@@ -16,7 +16,16 @@ export interface Box {
   x1: number;
   y1: number;
 }
+/** one lens: centre and size in pixels */
+export interface Lens {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+}
 export interface GlassesMetrics {
+  left: Lens;
+  right: Lens;
   /** centre between the two lenses, pixels */
   cx: number;
   cy: number;
@@ -83,7 +92,7 @@ export function findGlasses(img: Rgba, box: Box): GlassesMetrics | null {
       const sim = Math.min(a.n, b.n) / Math.max(a.n, b.n), dy = Math.abs(a.cy - b.cy) / a.bw, gap = (b.cx - a.cx) / a.bw;
       if (sim > 0.6 && dy < 0.35 && gap > 1.0 && gap < 2.2 && (!best || sim - dy > best.sc)) best = { a, b, sc: sim - dy };
     }
-    if (best) return { cx: (best.a.cx + best.b.cx) / 2, cy: (best.a.cy + best.b.cy) / 2, dist: best.b.cx - best.a.cx, lensW: (best.a.bw + best.b.bw) / 2 };
+    if (best) return { left: { cx: best.a.cx, cy: best.a.cy, w: best.a.bw, h: best.a.bh }, right: { cx: best.b.cx, cy: best.b.cy, w: best.b.bw, h: best.b.bh }, cx: (best.a.cx + best.b.cx) / 2, cy: (best.a.cy + best.b.cy) / 2, dist: best.b.cx - best.a.cx, lensW: (best.a.bw + best.b.bw) / 2 };
   }
   return null;
 }

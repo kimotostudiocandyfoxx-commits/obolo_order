@@ -63,6 +63,10 @@ export interface HeadFit {
   /** sideways offset (figure units, + = to the figure's right) and a small turn about the vertical axis (radians): the 2D figure is drawn slightly three-quarter turned */
   dx: number;
   yaw: number;
+  /** head tilt in the picture plane (radians, + = counter-clockwise seen from the front): the 2D figure's head is drawn tilted by up to about 8 degrees */
+  roll: number;
+  /** the chin height in head units when the mesh's own measure is unreliable (long hair / braids hang in front of the chin): the kit seats this chin instead */
+  chin?: number;
 }
 export interface HeadColours {
   skin: string;

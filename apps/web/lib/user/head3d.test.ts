@@ -6,11 +6,11 @@ afterEach(() => clearHeadFits());
 
 describe('head fit registry', () => {
   it('keeps a sane fit and fills dx / yaw with 0 for an older DTO', () => {
-    expect(cleanFit({ s: 1.1, dy: -0.03 })).toEqual({ s: 1.1, dy: -0.03, dx: 0, yaw: 0 });
-    expect(cleanFit({ s: 1.1, dy: -0.03, dx: 0.02, yaw: 0.05 })).toEqual({ s: 1.1, dy: -0.03, dx: 0.02, yaw: 0.05 });
+    expect(cleanFit({ s: 1.1, dy: -0.03 })).toEqual({ s: 1.1, dy: -0.03, dx: 0, yaw: 0, roll: 0 });
+    expect(cleanFit({ s: 1.1, dy: -0.03, dx: 0.02, yaw: 0.05, roll: 0 })).toEqual({ s: 1.1, dy: -0.03, dx: 0.02, yaw: 0.05, roll: 0 });
   });
   it('clamps wild values and refuses garbage (a bad measurement never blows a head up)', () => {
-    expect(cleanFit({ s: 9, dy: 5, dx: -5, yaw: 3 })).toEqual({ s: HEAD_FIT_MAX, dy: 0.08, dx: -0.04, yaw: 0.08 });
+    expect(cleanFit({ s: 9, dy: 5, dx: -5, yaw: 3 })).toEqual({ s: HEAD_FIT_MAX, dy: 0.08, dx: -0.04, yaw: 0.08, roll: 0 });
     expect(cleanFit({ s: 0.01, dy: 0 })!.s).toBe(HEAD_FIT_MIN);
     for (const bad of [null, undefined, {}, { s: 'x' }, { s: NaN }, { s: 1, dy: Infinity }, { s: 1, yaw: 'a' }]) expect(cleanFit(bad)).toBeNull();
   });
