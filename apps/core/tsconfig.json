@@ -3,5 +3,5 @@
   "compilerOptions": { "outDir": "dist", "rootDir": ".", "declaration": false, "noEmit": true },
   "include": ["src", "scripts", "test", "vitest.config.ts"],
   // glue that loads the web app's files (their own tsc covers them); vitest runs it
-  "exclude": ["test/webAdapter.contract.test.ts", "test/webChat.contract.test.ts", "test/webChat.mock.contract.test.ts", "test/webProfile.contract.test.ts", "test/webPlacement.contract.test.ts", "test/webBluena.contract.test.ts", "test/webWorks.contract.test.ts"]
+  "exclude": ["test/webAdapter.contract.test.ts", "test/webChat.contract.test.ts", "test/webChat.mock.contract.test.ts", "test/webProfile.contract.test.ts", "test/webPlacement.contract.test.ts", "test/webBluena.contract.test.ts", "test/webWorks.contract.test.ts", "test/webFriends.contract.test.ts"]
 }

@@ -24,7 +24,7 @@ import { head3dOfRow } from '../head3d/service';
 
 export interface ProfileDeps {
   db: Db;
-  cfg: Pick<CoreConfig, 'PROFILE_WRITE_ENABLED' | 'FACE_PHOTO_ENABLED' | 'LEGAL_GATE_L1_L12_PASSED' | 'CORE_ENV' | 'MEDIA_PUBLIC_BASE'>;
+  cfg: Pick<CoreConfig, 'PROFILE_WRITE_ENABLED' | 'FACE_PHOTO_ENABLED' | 'LEGAL_GATE_L1_L12_PASSED' | 'CORE_ENV' | 'MEDIA_PUBLIC_BASE'> & Partial<Pick<CoreConfig, 'FACE_FIGURE_ENABLED'>>;
   clock: () => Date;
 }
 
