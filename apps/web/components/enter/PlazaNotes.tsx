@@ -1,5 +1,6 @@
 'use client';
 
+import { ROUTES } from '@/lib/core/newWorld';
 import { CREAM, FONT, INK } from '@/components/moon/art';
 
 /**
@@ -28,7 +29,7 @@ export function PlazaNotes({ ring, friends, onRetry }: { ring: RingState; friend
           <>
             <b style={{ fontSize: 18 }}>まだ ダチが いないよ</b>
             <span style={{ fontSize: 14, lineHeight: 1.5, opacity: 0.85 }}>コードを だして、ともだちに いれてもらおう</span>
-            <a data-cta="to-dachi" href="/lab/dachi" style={button}>ダチを ふやす</a>
+            <a data-cta="to-dachi" href={ROUTES.friends} style={button}>ダチを ふやす</a>
           </>
         ) : (
           <>

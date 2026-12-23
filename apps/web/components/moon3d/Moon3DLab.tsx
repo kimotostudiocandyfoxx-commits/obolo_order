@@ -138,7 +138,12 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
     coreChat = w.chat; chatWorld = null; setChatFigureResolver((id) => standInFor(id)); // set before anything asks for a figure
     return w;
   }, [coreOn, meId]);
-  useEffect(() => () => { if (coreOn) { coreChat = null; chatWorld = null; setChatFigureResolver(null); } }, [coreOn]);
+  // (set again inside the effect: React's dev double-mount runs the cleanup once before the real mount, and the useMemo above does not run twice)
+  useEffect(() => {
+    if (!coreOn || !meId) return;
+    coreChat = (world as ReturnType<typeof buildCoreMoonWorld>).chat; setChatFigureResolver((id) => standInFor(id));
+    return () => { coreChat = null; chatWorld = null; setChatFigureResolver(null); };
+  }, [coreOn, meId, world]);
   const api = world.api;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const backdropEl = useRef<HTMLDivElement>(null);

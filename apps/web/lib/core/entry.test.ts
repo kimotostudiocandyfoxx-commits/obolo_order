@@ -23,7 +23,7 @@ describe('front door routing', () => {
     expect(entryRoute({ active: true, signedIn: true, profile: { ok: false, code: 'INTERNAL' } })).toBe('offline');
   });
   it('the login page comes back to this page with a path the login page accepts', () => {
-    expect(loginUrl()).toBe('/lab/login?next=/lab/enter');
+    expect(loginUrl()).toBe('/login?next=/enter');
     expect(ENTER_PATH).toMatch(/^\/[A-Za-z0-9/_-]*$/); // the same check the login page makes on ?next=
   });
   it('the navigation has the five places, each with a Japanese label', () => {

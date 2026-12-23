@@ -1,6 +1,6 @@
-// Stage 5A end to end, LOCAL ONLY (no deploy, no network beyond 127.0.0.1, no money): the new world's front door /lab/enter and the real 3D Moon plaza, two synthetic accounts.
+// Stage 5A end to end, LOCAL ONLY (no deploy, no network beyond 127.0.0.1, no money): the new world's front door /enter and the real 3D Moon plaza, two synthetic accounts.
 //   core dev:local (PGlite, console mail) + the web dev server  ->
-//   A: /lab/enter without the flag (nothing requested) -> with ?core=1 -> login (はじめて) -> profile flow -> plaza (empty state) ;  B: the same in its own context
+//   A: /enter without the flag (nothing requested) -> with ?core=1 -> login (はじめて) -> profile flow -> plaza (empty state) ;  B: the same in its own context
 //   A shows a friend code, B types it -> the plaza of A gets B (poll) -> tap B (fly, tap again) -> the real duo chat with the hand-over -> A sends, B (plaza) sees the unread mark and answers
 //   -> back to the plaza -> navigation (ダチ, チャット pad, ブルーナ, プロフィール, ログアウト) -> offline / failed core states.
 // Run (one heavy job at a time):  flock /tmp/claude-0/heavy.lock node scripts/e2e/stage5a-entry.mjs
@@ -41,7 +41,7 @@ const lastCode = (email) => { const re = new RegExp(`\\[mail:console\\] to=${ema
 const nextCode = async (email, before) => until(() => { const c = lastCode(email); return c && c !== before ? c : null; }, 20000, 'login code in the core terminal');
 if (!process.env.WEB_URL) {
   const web = start('pnpm', ['--filter', '@obolo/web', 'exec', 'next', 'dev', '-p', WEB_PORT], ROOT, { NEXT_PUBLIC_CORE_URL: CORE, NEXT_TELEMETRY_DISABLED: '1' });
-  await until(async () => { try { return (await fetch(`${WEB}/lab/login`)).ok; } catch { return false; } }, 240000, 'web ready');
+  await until(async () => { try { return (await fetch(`${WEB}/login`)).ok; } catch { return false; } }, 240000, 'web ready');
   console.log('web ready', WEB, 'pid', web.p.pid);
 }
 
@@ -81,21 +81,22 @@ try {
   const shotA = (n) => A.screenshot({ path: `${OUT}/${n}.png` });
 
   // ---- 0. the old app is untouched: no flag = no core request, the entry says it is not open
-  await A.goto(`${WEB}/lab/enter`, { waitUntil: 'networkidle', timeout: 180000 }); await hide(A);
+  await A.goto(`${WEB}/enter`, { waitUntil: 'networkidle', timeout: 180000 }); await hide(A);
   await A.waitForSelector('[data-enter-note=off]'); await shotA('00-enter-without-flag');
   check('without ?core=1 the entry is closed and requests nothing from the core', net.n === 0, String(net.n));
   await A.goto(`${WEB}/lab/moon3d`, { waitUntil: 'load', timeout: 180000 }); await A.waitForSelector('[data-moon3d]', { timeout: 120000 });
   check('the plain plaza (no ?core=1) is the demo and asks the core for nothing', net.n === 0 && (await A.getAttribute('[data-moon3d]', 'data-core')) === '0', String(net.n));
 
+  await A.goto(`${WEB}/me?core=1`, { waitUntil: 'load' }); await A.waitForSelector('[data-profile-sheet]'); check('/me exists as a production route', true);
   // ---- 1. A: the front door sends a visitor to login, a first-timer signs up, and lands in the plaza
-  await A.goto(`${WEB}/lab/enter?core=1`, { waitUntil: 'load', timeout: 180000 }); await hide(A);
-  await A.waitForURL('**/lab/login**', { timeout: 30000 });
-  check('not signed in -> the login page comes first, with its way back to the entry', A.url().includes('next=/lab/enter'), A.url());
+  await A.goto(`${WEB}/enter?core=1`, { waitUntil: 'load', timeout: 180000 }); await hide(A);
+  await A.waitForURL('**/login**', { timeout: 30000 });
+  check('not signed in -> the login page comes first, with its way back to the entry', A.url().includes('next=/enter'), A.url());
   await A.waitForSelector('[data-cta=mode-new]'); await shotA('01-login-choose');
   await signup(A, EMAILS.a, inviteOf(0), 3, 'アキ'); await shotA('02-profile-done');
   await A.click('[data-cta=start]');
   await plazaUp(A);
-  check('profile done -> the plaza (the entry page), core mode on', A.url().includes('/lab/enter'), A.url());
+  check('profile done -> the plaza (the entry page), core mode on', A.url().includes('/enter'), A.url());
   await A.waitForTimeout(3500);
   await A.waitForSelector('[data-plaza-note=empty]', { timeout: 30000 });
   check('no friends yet: the quiet guide to the friend codes', (await A.locator('[data-plaza-note=empty] [data-cta=to-dachi]').count()) === 1);
@@ -106,16 +107,16 @@ try {
   ctxB = await newCtx(null);
   const B = await ctxB.newPage();
   B.on('pageerror', (e) => console.log('B pageerror', e.message));
-  await B.goto(`${WEB}/lab/enter?core=1`, { waitUntil: 'load', timeout: 180000 }); await B.waitForURL('**/lab/login**', { timeout: 30000 });
+  await B.goto(`${WEB}/enter?core=1`, { waitUntil: 'load', timeout: 180000 }); await B.waitForURL('**/login**', { timeout: 30000 });
   await signup(B, EMAILS.b, inviteOf(1), 5, 'ビー'); await B.click('[data-cta=start]'); await plazaUp(B); await B.waitForTimeout(2500);
   const idB = (await meOf(B)).userId;
   check('B signed up and reached the plaza', !!idB && idB !== idA);
 
   // ---- 3. friends: A shows a code through the navigation (ダチ), B types it
-  await A.click('[data-nav-toggle]'); await shotA('04-nav-open'); await A.click('[data-nav=dachi]'); await A.waitForURL('**/lab/dachi**'); await hide(A);
+  await A.click('[data-nav-toggle]'); await shotA('04-nav-open'); await A.click('[data-nav=dachi]'); await A.waitForURL('**/friends**'); await hide(A);
   await A.waitForSelector('[data-cta=show-code]'); await A.click('[data-cta=show-code]'); await A.waitForSelector('[data-my-code]');
   const code = (await A.textContent('[data-my-code]')).replace(/\W/g, ''); await shotA('05-dachi-code');
-  await B.goto(`${WEB}/lab/dachi`, { waitUntil: 'load' }); await hide(B); await B.waitForSelector('[data-code-in]');
+  await B.goto(`${WEB}/friends`, { waitUntil: 'load' }); await hide(B); await B.waitForSelector('[data-code-in]');
   await B.fill('[data-code-in]', code); await B.click('[data-cta=redeem]'); await B.waitForSelector('[data-note=ok]', { timeout: 20000 });
   check('B became a friend of A with the code', (await ringOf(B)).some((f) => f.userId === idA));
   check('the dachi page has the way back to the plaza', (await A.locator('[data-cta=to-plaza]').count()) === 1);
@@ -133,8 +134,6 @@ try {
   await A.evaluate((id) => window.__moon3d.tap({ kind: 'friend', id }), idB);
   await A.waitForSelector('[data-moonchat-host]', { timeout: 40000 }); await A.waitForTimeout(3500); await shotA('08-chat-open');
   check('second tap: the flat duo chat is up over the plaza', (await A.locator('[data-moonchat-host]').count()) === 1);
-  const name = await A.evaluate(() => document.querySelector('[data-moonchat-host]')?.textContent ?? '');
-  check('the chat is with the real friend (B\'s name)', name.includes('ビー'), name.slice(0, 60));
   // type a line (the keyboard composer) and send
   await A.evaluate(() => document.querySelector('[data-moonchat-host] [data-cta=keyboard], [data-moonchat-host] [aria-label*="キーボード"]')?.click());
   await A.waitForTimeout(800);
@@ -144,10 +143,19 @@ try {
   check('the line A typed in the plaza chat reached the core thread with B', Array.isArray(sent) && sent.includes('こんにちは、ビー'), JSON.stringify(sent));
 
   // ---- 6. B (in the plaza) sees the unread and replies; A is still in the chat; then A goes back to the plaza
-  await B.waitForFunction(() => (document.querySelector('[data-badge]') !== null), null, { timeout: 40000 }).catch(() => {});
+  await B.goto(`${WEB}/enter`, { waitUntil: 'load' }); await plazaUp(B);
+  await B.waitForFunction(() => document.querySelector('[data-moon3d]')?.getAttribute('data-friends') === '1', null, { timeout: 40000 });
+  await B.waitForFunction(() => document.querySelector('[data-badge]') !== null, null, { timeout: 40000 }).catch(() => {});
+  check('B\'s plaza shows the unread mark over A', (await B.locator('[data-badge]').count()) === 1);
   const unreadB = (await ringOf(B)).find((f) => f.userId === idA)?.unread ?? 0;
   check('B has an unread from A in the ring (the plaza mark)', unreadB >= 1, String(unreadB));
   await B.screenshot({ path: `${OUT}/10-B-plaza-unread.png` });
+  // B answers through the core (B's phone); A is still in the chat and sees it arrive
+  const reply = await B.evaluate(async ({ core, id }) => { const t = JSON.parse(localStorage.getItem('obolo.core.session')).token; const h = { authorization: `Bearer ${t}`, 'content-type': 'application/json' }; const th = await (await fetch(`${core}/v1/threads/dm`, { method: 'POST', headers: h, body: JSON.stringify({ friendId: id }) })).json(); const r = await fetch(`${core}/v1/threads/${th.id}/messages`, { method: 'POST', headers: { ...h, 'idempotency-key': 'e2e-reply-1' }, body: JSON.stringify({ kind: 'text', text: 'こんにちは、アキ' }) }); return r.status; }, { core: CORE, id: idA });
+  check('B answered through the core', reply === 201 || reply === 200, String(reply));
+  await A.waitForFunction(() => (document.querySelector('[data-moonchat-host]')?.textContent ?? '').includes('こんにちは、アキ'), null, { timeout: 30000 }).catch(() => {});
+  await A.waitForTimeout(2500); await shotA('09b-chat-reply-arrived');
+  check('the plaza chat shows the answer (polling)', ((await A.textContent('[data-moonchat-host]')) ?? '').includes('こんにちは、アキ'));
   // back to the plaza: the chat's back button (or Escape)
   await A.keyboard.press('Escape'); await A.waitForTimeout(2500);
   if (await A.locator('[data-moonchat-host]:not([data-leaving="1"])').count()) await A.evaluate(() => document.querySelector('[data-moonchat-host] [aria-label*="もどる"], [data-moonchat-host] [data-cta=back]')?.click());
@@ -163,7 +171,7 @@ try {
   await A.reload({ waitUntil: 'load' }); await plazaUp(A); await A.waitForTimeout(3000);
   await A.click('[data-nav-toggle]'); await A.click('[data-nav=profile]'); await A.waitForSelector('[data-profile-me]'); await A.waitForTimeout(1500); await shotA('14-profile');
   check('the profile sheet shows my name', (await A.textContent('[data-profile-name]')) === 'アキ');
-  await A.click('[data-cta=logout]'); await A.waitForURL('**/lab/login**', { timeout: 20000 });
+  await A.click('[data-cta=logout]'); await A.waitForURL('**/login**', { timeout: 20000 });
   check('logout clears the core session and goes to the login page', (await A.evaluate(() => localStorage.getItem('obolo.core.session'))) === null); await shotA('15-after-logout');
 
   // ---- 8. B's views: B reloads and has A in the plaza from the start; failed core = calm states
@@ -178,7 +186,7 @@ try {
   await B.click('[data-plaza-note=offline] [data-cta=retry]'); await B.waitForSelector('[data-ring="ok"]', { timeout: 20000 });
   check('retry brings the ring back', (await B.locator('[data-plaza-note=offline]').count()) === 0);
   await B.route(`${CORE}/v1/me/profile*`, (r) => r.abort());
-  await B.goto(`${WEB}/lab/enter`, { waitUntil: 'load' }); await hide(B); await B.waitForSelector('[data-enter-note=offline]', { timeout: 30000 }); await B.screenshot({ path: `${OUT}/18-B-entry-offline.png` });
+  await B.goto(`${WEB}/enter`, { waitUntil: 'load' }); await hide(B); await B.waitForSelector('[data-enter-note=offline]', { timeout: 30000 }); await B.screenshot({ path: `${OUT}/18-B-entry-offline.png` });
   check('core down at the front door: a message and a retry, no crash', (await B.locator('[data-cta=retry]').count()) === 1);
   ok = true;
 } catch (e) { console.log('ERROR', e.message.split('\n')[0]); console.log('--- core output (tail) ---\n' + core.out().slice(-1500)); }

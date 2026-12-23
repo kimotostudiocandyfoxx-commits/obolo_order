@@ -3,11 +3,11 @@
 Status: built and checked locally (dev:local core, iPhone portrait 390x844 @3x). Nothing here changes what visitors of www.obolo.life see: the old app stays the default; the owner decides the cutover.
 
 ## What was added
-- **`/lab/enter?core=1`** (page `apps/web/app/lab/enter/page.tsx`, logic `components/enter/EnterApp.tsx`, routing rules `lib/core/entry.ts`, tested). The core flag (`?core=1`, or the one a login stored for the browser session) is required; without it the page only says 「まだ ひらいてないよ」 and requests nothing.
+- **`/enter`** (production address; `/lab/enter` is the same page, kept as a dev address) (page `apps/web/app/lab/enter/page.tsx`, logic `components/enter/EnterApp.tsx`, routing rules `lib/core/entry.ts`, tested). The core flag (`?core=1`, or the one a login stored for the browser session) is required; without it the page only says 「まだ ひらいてないよ」 and requests nothing.
   | state | what happens |
   |---|---|
   | core flag off | quiet note + 「ホームへ」, no request to the core |
-  | not signed in | goes to `/lab/login?next=/lab/enter` (はじめて / おかえり), which returns here |
+  | not signed in | goes to `/login?next=/enter` (はじめて / おかえり), which returns here |
   | signed in, profile incomplete | goes to the same login page, which runs the profile flow for a signed-in incomplete account and returns here (the profile components are composed, not edited) |
   | signed in, profile complete | the Moon plaza (3D) with the real ring |
   | core does not answer | 「つながらないよ」 + 「もういちど」 (never a dummy world, never a crash); a dead session (401) goes back to login |
@@ -27,3 +27,15 @@ Status: built and checked locally (dev:local core, iPhone portrait 390x844 @3x).
 - A friend who becomes ダチ while the plaza is open appears (stand-in or colour) at the next poll; their generated 3D head, if any, shows after the next entry (the heads are loaded once when the world is built).
 - No profile editing after sign-up. No `?with=<id>` deep link into the plaza yet (the Dachi list opens the flat chat page, which returns to the Dachi list).
 - Group chats on the pad are not wired.
+
+## Production entry and THE switch (owner instruction: testers use the real released state)
+Member-facing addresses (no "lab"): **`/enter`** (the plaza = front door), **`/friends`** (ダチ: friend codes, list), **`/chat`** (the real duo chat page; the plaza opens the same chat in place), **`/me`** (my profile + ログアウト), **`/login`** (はじめて / おかえり, then the profile flow for a new account, then back to `/enter`). They are thin pages over the same components as the `/lab/*` ones (which stay as dev tools). Constants: `lib/core/newWorld.ts` `ROUTES`.
+
+**The switch: `NEXT_PUBLIC_NEW_WORLD=1`** (a build-time env var of the web project, read only in `lib/core/newWorld.ts`; default unset = OFF).
+| | OFF (today) | ON |
+|---|---|---|
+| core flag | only with `?core=1` (or the flag a login stored) | on for everyone (still needs `NEXT_PUBLIC_CORE_URL`); `?core=0` turns it off for that browser session |
+| `/` and `/moon` | the old home / old Moon, unchanged | replaced by a client redirect to `/enter` |
+| `/enter /friends /chat /me /login` | work with `?core=1` | work for everyone |
+| old routes (/jupiter, /settings ...) | unchanged | unchanged (not front doors; only `/` and `/moon` redirect). Redirecting more is one line per page |
+**Cutover:** in the web's Vercel project set `NEXT_PUBLIC_CORE_URL=<core url>` and `NEXT_PUBLIC_NEW_WORLD=1` (Production), redeploy the web. **Rollback:** delete `NEXT_PUBLIC_NEW_WORLD` (or set it to 0) and redeploy; `/` and `/moon` serve the old app again at once; members' core accounts and data are untouched. (Build-time env: a redeploy is needed for either direction; there is no runtime toggle.)
