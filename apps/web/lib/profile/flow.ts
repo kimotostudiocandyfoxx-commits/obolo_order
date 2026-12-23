@@ -194,7 +194,7 @@ export type ProfileInput = {
 };
 export const FACE_CONSENT_VERSION = '1';
 /** the photo consent text version (components/profile/PhotoConsent.tsx PHOTO_CONSENT_TEXT; core-types FACE_PHOTO_CONSENT_VERSION) */
-export const PHOTO_CONSENT_VERSION = 'face-2026-12-v1';
+export const PHOTO_CONSENT_VERSION = 'face-2026-12-v2';
 /** `photoConsent`: true only after BOTH boxes of the consent card were ticked and confirmed; it is then sent with the face consent (the core records it before any photo is accepted) */
 export function toInput(d: Draft, now?: Date, photoConsent = false): ProfileInput | null {
   if (!isComplete(d, now)) return null;

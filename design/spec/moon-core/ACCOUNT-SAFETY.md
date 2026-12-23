@@ -1,6 +1,6 @@
 # Stage 5C: account lifecycle, safety and admin (core)
 
-Code: `apps/core/src/account/*`, `apps/core/src/admin/*`, migration `0018_account_safety.sql`. Web: `/me` (member), `/core-admin` (owner), `/terms-core`, `/privacy-core`, `/notice-core` (paths in `apps/web/lib/core/paths.ts`, one place to move them at the front-door cutover). Tests: `apps/core/test/account.test.ts`, `admin.test.ts`; web `lib/legal/render.test.ts`, `lib/core/account.test.ts`.
+Code: `apps/core/src/account/*`, `apps/core/src/admin/*`, migration `0018_account_safety.sql`. Web: `/account` (member; `/me` is the front door agent's profile sheet), `/core-admin` (owner), `/terms-core`, `/privacy-core`, `/notice-core` (paths in `apps/web/lib/core/paths.ts`, one place to move them at the front-door cutover). Tests: `apps/core/test/account.test.ts`, `admin.test.ts`; web `lib/legal/render.test.ts`, `lib/core/account.test.ts`.
 
 ## Member routes (login required)
 | Route | What |

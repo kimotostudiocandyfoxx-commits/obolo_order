@@ -32,6 +32,7 @@ import { parseRevealStyle, parseSpeed } from '@/lib/moonchat/revealStyle';
  *   ?chrome=0 hide the lab buttons     ?light=1 light mode     ?sky=still|gradient (default still: the current plaza)
  */
 import { parseMicStyle } from '@/lib/moonchat/micMode';
+import { ROUTES } from '@/lib/core/newWorld';
 import { useCoreLooks } from '@/lib/core/useCoreLooks';
 import { buildCoreWorld, coreMeId } from '@/lib/core/chat/coreWorld';
 const MoonChatView = dynamic(() => import('@/components/moonchat/MoonChatView').then((m) => m.MoonChatView), { ssr: false });
@@ -74,7 +75,7 @@ function Lab() {
       <div data-nofriends style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: sky, display: 'grid', placeItems: 'center', color: '#fff6de', fontFamily: "'Zen Maru Gothic','M PLUS Rounded 1c',sans-serif" }}>
         <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 18, alignItems: 'center' }}>
           <b style={{ fontSize: 24 }}>{q.get('with') ? 'このダチは いないよ' : 'まだ ダチが いないよ'}</b>
-          <a data-cta="to-dachi" href="/lab/dachi" style={{ minHeight: 56, minWidth: 220, display: 'grid', placeItems: 'center', borderRadius: 28, border: '3px solid #1d1633', background: '#ffd67a', color: '#1d1633', fontWeight: 900, fontSize: 20, textDecoration: 'none' }}>ダチを ふやす</a>
+          <a data-cta="to-dachi" href={ROUTES.friends} style={{ minHeight: 56, minWidth: 220, display: 'grid', placeItems: 'center', borderRadius: 28, border: '3px solid #1d1633', background: '#ffd67a', color: '#1d1633', fontWeight: 900, fontSize: 20, textDecoration: 'none' }}>ダチを ふやす</a>
         </div>
       </div>
     );
@@ -84,7 +85,7 @@ function Lab() {
       <div ref={bdEl} data-backdrop style={{ position: 'absolute', inset: 0, background: sky }} />
       <MoonChatView
         key={`${cl.state}:${friend}:${peer?.userId ?? ''}`}
-        {...(real ? { world: realWorld ?? undefined, peerId: peer.userId, onClose: () => window.location.assign('/lab/dachi') } : {})}
+        {...(real ? { world: realWorld ?? undefined, peerId: peer.userId, onClose: () => window.location.assign(ROUTES.friends) } : {})}
         onBackdrop={onBackdrop}
         friendId={friend}
         name={real ? peer?.name : cf?.name}
