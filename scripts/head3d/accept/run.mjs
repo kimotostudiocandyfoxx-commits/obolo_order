@@ -22,7 +22,7 @@ const fitOf = JSON.parse(process.env.FITS || '{}');
 for (const id of Object.keys(map)) {
   const page = await b.newPage({ viewport: { width: 512, height: 768 } });
   page.on('pageerror', (e) => console.log('pageerror', e.message));
-  await page.goto(`http://localhost:${srv.address().port}/?m=${encodeURIComponent('ft/' + id)}&h=768${fitOf[id] ? '&s=' + fitOf[id].s + '&dy=' + fitOf[id].dy + '&dx=' + (fitOf[id].dx ?? 0) + '&yaw=' + (fitOf[id].yaw ?? 0) : ''}`);
+  await page.goto(`http://localhost:${srv.address().port}/?m=${encodeURIComponent('ft/' + id)}&h=768${process.env.MODE ? '&mode=' + process.env.MODE + '&steps=' + (process.env.STEPS || 10) : ''}${fitOf[id] ? '&s=' + fitOf[id].s + '&dy=' + fitOf[id].dy + '&dx=' + (fitOf[id].dx ?? 0) + '&yaw=' + (fitOf[id].yaw ?? 0) : ''}`);
   await page.waitForFunction('window.ready', null, { timeout: 90000 }); console.log(id, 'ready', JSON.stringify(await page.evaluate('window.ready.then(v=>[v,window.box])')));
   writeFileSync(`${outDir}/${id}.png`, Buffer.from((await page.evaluate('window.shot()')).split(',')[1], 'base64')); await page.close();
 }

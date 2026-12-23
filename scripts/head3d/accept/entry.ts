@@ -16,7 +16,9 @@ const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 50);
 const hero = createMoonBodyHero(q.get('m') || 'p2', cam, 1);
 scene.add(hero.root);
 (window as any).ready = hero.ready.then(async (ok) => {
-  for (let i = 0; i < 10; i++) hero.tick(0.05);
+  const mode = (q.get('mode') as 'idle' | 'walk' | 'run') || 'idle';
+  if (mode !== 'idle') hero.drive(mode, 0.6);
+  for (let i = 0; i < Number(q.get('steps') || 10); i++) hero.tick(0.05);
   scene.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(hero.root);
   const hgt = bb.max.y - bb.min.y, cx = (bb.min.x + bb.max.x) / 2;

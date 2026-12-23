@@ -45,6 +45,8 @@ export const WALK = {
   hitCy: 0.39,
   hitR: 0.4,
   height: 0.47 + 0.31,
+  /** rest pose of the arms (owner 12/23, stage 3B): hang DOWN like the member's 2D figure. Radians the sleeves are rotated in about each shoulder (the modelled body holds them out); 0 = the old pose */
+  armDown: 0.7,
 } as const;
 /** the whole standing friend (feet to top of head) against a Jupiter friend (0.635) */
 export const WALK_HEIGHT_UNITS = WALK.height / (JUPITER_NECK + MOON_FRIEND.headH);
@@ -98,6 +100,7 @@ export function walkRigOf(geo: THREE.BufferGeometry): Float32Array {
 }
 
 const GLSL_POSE = `
+vec3 rotZ(vec3 p, vec3 piv, float a) { vec3 d = p - piv; float c = cos(a), s = sin(a); return piv + vec3(d.x * c - d.y * s, d.x * s + d.y * c, d.z); }
 vec3 rotX(vec3 p, vec3 piv, float a) { vec3 d = p - piv; float c = cos(a), s = sin(a); return piv + vec3(d.x, d.y * c - d.z * s, d.y * s + d.z * c); }
 float ssm(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 vec3 walkPose(vec3 p0, vec4 rig, vec4 mv) {
@@ -116,6 +119,9 @@ vec3 walkPose(vec3 p0, vec4 rig, vec4 mv) {
   p = rotX(p, vec3(-${WALK.hipX}, ${WALK.hipY}, 0.0),  th * rig.y);
   p.y -= ${WALK.hipY} * (1.0 - cos(th)) * (rig.x + rig.y);
   p.y += lift * (max(0.0, cos(ph)) * rig.x + max(0.0, -cos(ph)) * rig.y) * ssm(0.2, 0.05, p0.y);
+  // arms hang down (the rest pose of the 2D figure): in about the shoulders, weighted like the swing, so the swing below turns the lowered arm
+  p = rotZ(p, vec3( ${WALK.shoulderX}, ${WALK.shoulderY}, 0.0), -${WALK.armDown.toFixed(3)} * rig.z);
+  p = rotZ(p, vec3(-${WALK.shoulderX}, ${WALK.shoulderY}, 0.0),  ${WALK.armDown.toFixed(3)} * rig.w);
   // arms about the shoulders against the legs, the forearm bends forward in a run
   float fa = ssm(0.17, 0.27, abs(p0.x)); // a wider ramp: the forearm bends in with the sleeve, no tear at the elbow
   p = rotX(p, vec3( ${WALK.shoulderX}, ${WALK.shoulderY}, 0.0),  armAmp * sw * rig.z);
