@@ -1,0 +1,29 @@
+// node scripts/head3d/accept/run.mjs <outDir> <id=path-to-head.glb> ...   -> <outDir>/<id>.png (front render of the Moon body with that head)
+// env: TOOLS=/tmp/claude-0/h3-tools (three, esbuild, playwright-core), PUBLIC=<apps/web/public of a checkout, read only>
+import http from 'node:http'; import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'; import { extname, join, resolve } from 'node:path'; import { createRequire } from 'node:module'; import { execFileSync } from 'node:child_process';
+const ROOT = resolve(new URL('../../..', import.meta.url).pathname);
+const TOOLS = process.env.TOOLS || '/tmp/claude-0/h3-tools'; const PUB = process.env.PUBLIC || '/home/user/obolo_order/apps/web/public';
+const [outDir, ...heads] = process.argv.slice(2); mkdirSync(outDir, { recursive: true });
+const BUNDLE = `${outDir}/bundle.js`;
+execFileSync(`${TOOLS}/node_modules/.bin/esbuild`, [join(ROOT, 'scripts/head3d/accept/entry.ts'), '--bundle', '--format=esm', `--outfile=${BUNDLE}`, '--log-level=warning', '--target=es2022', `--alias:@=${join(ROOT, 'apps/web')}`], { stdio: 'inherit', env: { ...process.env, NODE_PATH: `${TOOLS}/node_modules` } });
+const map = Object.fromEntries(heads.map((h) => h.split('=')));
+const MIME = { '.js': 'text/javascript', '.glb': 'model/gltf-binary', '.png': 'image/png', '.webp': 'image/webp' };
+const srv = http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://x'); const p = decodeURIComponent(u.pathname);
+  if (p === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end('<!doctype html><meta charset=utf-8><style>html,body{margin:0}</style><script type=module src=/bundle.js></script>'); }
+  const hm = p.match(/^\/lab\/planet-mini\/heads\/ft\/(.+)\.glb$/);
+  const f = p === '/bundle.js' ? BUNDLE : hm ? map[hm[1]] : join(PUB, p);
+  if (!f || !existsSync(f)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f));
+}).listen(0); await new Promise((r) => srv.on('listening', r));
+const { chromium } = createRequire(`${TOOLS}/x.js`)('playwright-core');
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
+const fitOf = JSON.parse(process.env.FITS || '{}');
+for (const id of Object.keys(map)) {
+  const page = await b.newPage({ viewport: { width: 512, height: 768 } });
+  page.on('pageerror', (e) => console.log('pageerror', e.message));
+  await page.goto(`http://localhost:${srv.address().port}/?m=${encodeURIComponent('ft/' + id)}&h=768${fitOf[id] ? '&s=' + fitOf[id].s + '&dy=' + fitOf[id].dy + '&dx=' + (fitOf[id].dx ?? 0) + '&yaw=' + (fitOf[id].yaw ?? 0) : ''}`);
+  await page.waitForFunction('window.ready', null, { timeout: 90000 }); console.log(id, 'ready', JSON.stringify(await page.evaluate('window.ready.then(v=>[v,window.box])')));
+  writeFileSync(`${outDir}/${id}.png`, Buffer.from((await page.evaluate('window.shot()')).split(',')[1], 'base64')); await page.close();
+}
+await b.close(); srv.close();

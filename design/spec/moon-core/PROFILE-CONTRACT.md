@@ -138,12 +138,17 @@ The day is unknown, so the person counts as born on the **last day** of the mont
 
 Nothing else is ever returned about another person here: no birth, no tier, no consent, no guardian flag. Self and mutual friends always see it; a stranger only while the owner's (effective) ダチのみ is off, else `403 FRIENDS_ONLY`; a blocked pair, a missing or deleted user is `404`.
 
-## POST /v1/me/profile/face-photo  (STUB: refuses; no photo is ever stored or processed)
+## POST /v1/me/profile/face-photo and GET (the figure job, stage 2B; built, flags OFF by default)
 
-* `FACE_PHOTO_ENABLED=false` -> `403 FEATURE_DISABLED`.
-* enabled but `LEGAL_GATE_L1_L12_PASSED=false` -> `403 FEATURE_DISABLED` (same answer, no hint which flag).
-* both true -> `501 NOT_IMPLEMENTED` (the pipeline does not exist yet).
-* The screen must not show the photo step while `permissions.facePhoto` is false.
+Details, measurements and legal items: `FACE-FIGURE.md`. Summary of the contract:
+
+* **Gate** (answered BEFORE the body is read, one answer whichever flag is closed): `FACE_PHOTO_ENABLED` AND `LEGAL_GATE_L1_L12_PASSED` AND `FACE_FIGURE_ENABLED` AND a generator is wired, else `403 FEATURE_DISABLED` (also on GET). No login = 401.
+* **Consent first (owner card, text version `face-2026-12-v1`)**: before the camera the screen shows the consent card (two checkboxes). The profile PUT then carries `faceConsent.photoConsent = { version: 'face-2026-12-v1', adultConfirmed: true, ownFaceConfirmed: true }` (both must be true and the version current, else `400 {faceConsent, consent_incomplete | consent_version_unknown}`; under 18 `403 {faceConsent, adult_only}`); it is recorded append-only in `face_consents` (no photo data). `GET /v1/me/profile` shows `faceConsent.photoConsent {version, adultConfirmed, ownFaceConfirmed, current}`. The photo route answers `403 FORBIDDEN {faceConsent, photo_consent_required | photo_consent_outdated}` BEFORE reading the body when the latest record is not the current version with both boxes; a changed text version asks everybody again.
+* **Who**: the member must already have a SAVED **adult** face profile (`avatar.kind = face`, `glassesId`, `earsId`; the ears in the saved profile are what gets painted). No such profile: `409 STATE_CONFLICT {profile, face_profile_required}`. Under 18: `403 AGE_RESTRICTED` (out of scope for now). So the screen saves the profile first (a provisional colour is fine, the final PUT overwrites it) and then sends the photo.
+* **POST** body = the photo as raw bytes (`image/jpeg | image/png | image/webp`; the type header is not trusted, the first bytes decide) or `multipart/form-data` with a `photo` part. Limit `FIGURE_MAX_PHOTO_BYTES` (6 MB; the screen shrinks to <= 1280 px JPEG first, which also drops EXIF). Optional `Idempotency-Key` header: the same key never starts or pays for a second generation. Answer `202` (`200` for a repeated key) with the status below. Errors: `400 {photo, empty|bad_type|too_large}`, `409 {job, job_running}` (one at a time), `429 RATE_LIMITED {job, daily_limit}` (3 per member per rolling 24 h, failed ones count) or `{job, budget_exhausted}` (total cost cap).
+* **GET** (poll every 1-2 s while `generating`; typical 30-40 s): `{ state: idle|generating|ready|failed, jobId, figureUrl, figureThumbUrl, figureVersion, errorCode, remainingToday }`. `errorCode` (when failed): `upstream | quality | timeout | budget | internal`. The screen maps `state` to `StageProps.photo.state`.
+* **The photo is never stored, logged or sent anywhere else.** It lives in server memory during one generation attempt (a Buffer that is overwritten with zeros in `finally`, success or failure) and goes only to the generator. Only the two finished files are stored (webp with alpha, 512x768 and 256x384) as media rows + `head_assets` tiers `fig` / `figt` (own quota-free pattern), previous figure removed. State, cost and counters live in `figure_jobs`.
+* **New fields** (all nullable, also absent for older cores, backward compatible): `figureUrl`, `figureThumbUrl`, `figureVersion` in `GET /v1/me/profile`, `GET /v1/users/:id/profile`, the friend ring items and chat members. A client that sees `figureUrl` draws it instead of the stand-in chibi and does not draw the ears / glasses overlay (they are painted in); the member colour is applied with the runtime recolour (`apps/web/lib/memberColor/robeMasks.ts`).
 
 ## Migration note for the screen
 

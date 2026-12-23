@@ -34,6 +34,6 @@ export function corsPolicy(cfg: Pick<CoreConfig, 'CORE_ENV' | 'CORS_ORIGINS' | '
       return cfg.CORE_ENV === 'test' && LOCAL_RE.test(origin);
     },
     methods: 'GET, PUT, PATCH, OPTIONS',
-    headers: ['authorization', 'content-type', 'if-match', 'x-request-id', ...(cfg.devAuth ? ['x-dev-user'] : [])].join(', '),
+    headers: ['authorization', 'content-type', 'if-match', 'idempotency-key', 'x-request-id', ...(cfg.devAuth ? ['x-dev-user'] : [])].join(', '),
   };
 }

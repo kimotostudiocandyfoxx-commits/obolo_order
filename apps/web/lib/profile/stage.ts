@@ -26,6 +26,8 @@ export type StageProps = {
   /** the colours in the order the colour step rotates through them */
   colours: readonly MemberColorId[];
   photo: { state: PhotoState; /** the picture, memory only (an object URL); null once absorbed / discarded */ url: string | null; /** ms epoch the current `generating` wait began (the waiting picture's elapsed clock; the stage falls back to its own clock when absent) */ startedAt?: number | null };
+  /** the member's own GENERATED figure (stage 2B; the finished 512x768 webp), present once `photo.state` is 'ready'. Optional and additive: a stage that ignores it keeps working (ProfileFlow also provides it through `GeneratedFigureCtx`, which the shared `Figure` component reads) */
+  figureUrl?: string | null;
   /** the animals the animal step offers (the ear mirrors), in order */
   animals?: readonly EarId[];
   /** the animal step: the member swiped to another mirror */

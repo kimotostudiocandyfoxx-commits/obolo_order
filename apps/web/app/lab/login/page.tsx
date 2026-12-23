@@ -9,6 +9,7 @@ import { CODE_LENGTH, cleanCode, cleanInvite, isEmailLike, loginReason, logout, 
 import { CORE_URL, setCoreFlag } from '@/lib/core/flag';
 import { coreSession } from '@/lib/core/session';
 import { coreFacePhotoOpen, createCoreAdapter } from '@/lib/profile/coreAdapter';
+import { createCoreFigureApi } from '@/lib/profile/figureClient';
 import type { Profile } from '@/lib/profile/adapter';
 
 /**
@@ -42,6 +43,7 @@ function Login() {
   const [err, setErr] = useState<LoginReason | null>(null);
   const [showPhoto, setShowPhoto] = useState(false);
   const adapter = useMemo(() => createCoreAdapter(), []);
+  const figureApi = useMemo(() => createCoreFigureApi(), []);
   const next = useCallback(() => {
     const n = new URLSearchParams(window.location.search).get('next');
     return n && /^\/[A-Za-z0-9/_-]*$/.test(n) ? n : '/lab/moon-chat';
@@ -91,7 +93,7 @@ function Login() {
   if (phase === 'nocore') return col(<>{title('コアが ないよ')}</>);
   if (phase === 'profile') {
     return (
-      <ProfileFlow adapter={adapter} look={look} showPhoto={showPhoto} labNotes={false} onSaved={() => undefined} onDone={() => { window.location.assign(next()); }} />
+      <ProfileFlow adapter={adapter} figureApi={showPhoto ? figureApi : undefined} look={look} showPhoto={showPhoto} labNotes={false} onSaved={() => undefined} onDone={() => { window.location.assign(next()); }} />
     );
   }
   if (phase === 'ready') {

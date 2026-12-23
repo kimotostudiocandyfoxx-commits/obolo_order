@@ -175,7 +175,7 @@ export type ProfileInput = {
   robeStyle: RobeStyle;
   /** NEW kind 'fullmask' (junior high: the only choice) */
   avatar: { kind: 'animal'; id: AnimalId } | { kind: 'fullmask'; id: MaskId } | { kind: 'face' };
-  faceConsent?: { version: string; guardianPermissionChecked: boolean };
+  faceConsent?: { version: string; guardianPermissionChecked: boolean; /** the photo consent card (both boxes ticked; core: FACE_PHOTO_CONSENT_VERSION) */ photoConsent?: { version: string; adultConfirmed: boolean; ownFaceConfirmed: boolean } };
   /** 結社のしるし, exactly one of the two with a face: sunglasses ... */
   glassesId?: GlassesId | null;
   /** ... or a mask worn over the photo-derived face (PROPOSED; mutually exclusive with glassesId) */
@@ -186,7 +186,10 @@ export type ProfileInput = {
   earsId?: EarId | null;
 };
 export const FACE_CONSENT_VERSION = '1';
-export function toInput(d: Draft, now?: Date): ProfileInput | null {
+/** the photo consent text version (components/profile/PhotoConsent.tsx PHOTO_CONSENT_TEXT; core-types FACE_PHOTO_CONSENT_VERSION) */
+export const PHOTO_CONSENT_VERSION = 'face-2026-12-v1';
+/** `photoConsent`: true only after BOTH boxes of the consent card were ticked and confirmed; it is then sent with the face consent (the core records it before any photo is accepted) */
+export function toInput(d: Draft, now?: Date, photoConsent = false): ProfileInput | null {
   if (!isComplete(d, now)) return null;
   const n = checkName(d.name);
   if (!n.ok || d.birthYear == null || d.birthMonth == null || !d.face || !d.colour) return null;
@@ -194,5 +197,5 @@ export function toInput(d: Draft, now?: Date): ProfileInput | null {
   const base = { displayName: n.name, birth: { year: d.birthYear, month: d.birthMonth }, memberColor: d.colour, robeStyle: d.robe };
   if (d.face.kind === 'animal') return { ...base, avatar: { kind: 'animal', id: d.face.id } };
   if (d.face.kind === 'mask') return { ...base, avatar: { kind: 'fullmask', id: d.face.id } };
-  return { ...base, avatar: { kind: 'face' }, faceConsent: { version: FACE_CONSENT_VERSION, guardianPermissionChecked: tierNeedsGuardianBox(d, now) ? d.guardian : false }, glassesId: d.glasses, maskId: d.maskId, glassesWear: d.glasses ? d.glassesWear : 'eyes', earsId: d.ears };
+  return { ...base, avatar: { kind: 'face' }, faceConsent: { version: FACE_CONSENT_VERSION, guardianPermissionChecked: tierNeedsGuardianBox(d, now) ? d.guardian : false, ...(photoConsent ? { photoConsent: { version: PHOTO_CONSENT_VERSION, adultConfirmed: true, ownFaceConfirmed: true } } : {}) }, glassesId: d.glasses, maskId: d.maskId, glassesWear: d.glasses ? d.glassesWear : 'eyes', earsId: d.ears };
 }

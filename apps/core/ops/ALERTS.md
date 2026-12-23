@@ -16,4 +16,4 @@ one user action across the web, core and the old API: search the `requestId` (th
 ## When core-test exists (owner / ops, once)
 1. Create two log-based counter metrics from the filters above: `core_5xx`, `core_slow` (Logging > Log-based metrics > Create metric > Counter).
 2. Create two alert policies (Monitoring > Alerting): `core_5xx` above 3 in 5 minutes, `core_slow` above 20 in 10 minutes; notify the owner's e-mail.
-3. `/healthz` is the uptime check target: expects 200 and `"db":"ok"` (it returns 503 and `"db":"down"` when the database does not answer). It also shows `env` (`test` or `real`), `test` (true in the test environment), `devAuth` and `sha`.
+3. `/health` is the uptime check target (on Cloud Run use `/health`: the front end reserves `/healthz`; the core answers both elsewhere): expects 200 and `"db":"ok"` (it returns 503 and `"db":"down"` when the database does not answer). It also shows `env` (`test` or `real`), `test` (true in the test environment), `devAuth` and `sha`.

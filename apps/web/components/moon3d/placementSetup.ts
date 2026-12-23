@@ -1,6 +1,8 @@
 import { DEFAULT_CATALOG } from '@/lib/moon3d/placementCatalog';
 import { placeDemoOn, placeOn, type Catalog } from '@/lib/moon3d/itemPlacement';
 import { createPlacementController, type PlacementController } from '@/lib/moon3d/placementController';
+import { createCorePlacementStore } from '@/lib/moon3d/placementCoreStore';
+import { coreActive } from '@/lib/core/flag';
 import { browserKV, createLocalStore, createMockServerStore } from '@/lib/moon3d/placementStore';
 
 /**
@@ -12,6 +14,7 @@ export function createPlacementSetup(params: URLSearchParams, owner = 'me'): Pla
   if (!placeOn(params.get('place'))) return null;
   const catalog = DEFAULT_CATALOG;
   const kv = browserKV();
-  const store = params.get('placestore') === 'local' ? createLocalStore(kv, catalog) : createMockServerStore(kv, catalog, { latencyMs: 40, demo: placeDemoOn(params.get('placedemo')) });
+  // core on (?core=1): the member's placed items are saved by the core (PLACE_CORE), not in localStorage; ?placestore=local still wins (a debugging aid)
+  const store = params.get('placestore') === 'local' ? createLocalStore(kv, catalog) : coreActive() ? createCorePlacementStore() : createMockServerStore(kv, catalog, { latencyMs: 40, demo: placeDemoOn(params.get('placedemo')) });
   return { controller: createPlacementController({ store, catalog, owner }), catalog };
 }

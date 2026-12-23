@@ -1,5 +1,6 @@
 import type { MemberColorId } from '@/lib/planet/memberColor';
-import { coatTopRow, maskUrlFor, recolourKey, recolourPixels, type RobeMasks, type RobeStyle } from './robeRecolour';
+import { coatTopRow, isFigureUrl, maskUrlFor, recolourKey, recolourPixels, type RobeMasks, type RobeStyle } from './robeRecolour';
+import { robeMasksFromPixels } from './robeMasks';
 
 /**
  * DOM side of the robe recolour (imported LAZILY, only when the preview flag is on): loads an art picture and its mask tile, recolours once on a canvas (on idle) and caches
@@ -11,7 +12,8 @@ const canvases = new Map<string, Promise<HTMLCanvasElement | null>>();
 const urls = new Map<string, Promise<string | null>>();
 const touch = <T,>(m: Map<string, T>, k: string) => { const v = m.get(k); if (v !== undefined) { m.delete(k); m.set(k, v); } return v; };
 const trim = <T,>(m: Map<string, T>) => { while (m.size > CAP) { const k = m.keys().next().value as string; m.delete(k); } };
-const loadImg = (url: string) => new Promise<HTMLImageElement | null>((res) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
+/** a figure on the media host (http/https) is loaded with CORS so its pixels can be read: that host must send access-control-allow-origin */
+const loadImg = (url: string) => new Promise<HTMLImageElement | null>((res) => { const im = new Image(); im.decoding = 'async'; if (/^https?:/i.test(url)) im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
 const idle = () => new Promise<void>((res) => { const w = window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }; if (w.requestIdleCallback) w.requestIdleCallback(() => res(), { timeout: 400 }); else setTimeout(res, 30); });
 const ctxOf = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return { c, g: c.getContext('2d', { willReadFrequently: true })! }; };
 
@@ -25,7 +27,19 @@ function readCell(mimg: HTMLImageElement, lx: number, rx: number, ly: number, sw
   return { w, h, coat, trim: trimM, gem, tas };
 }
 
+/** a generated figure: masks from its own pixels (no tile), recoloured once on a canvas and cached like the others */
+async function buildFigure(srcUrl: string, color: MemberColorId, style: RobeStyle): Promise<HTMLCanvasElement | null> {
+  const art = await loadImg(srcUrl); if (!art) return null;
+  await idle();
+  const { c, g } = ctxOf(512, 768); g.drawImage(art, 0, 0, 512, 768);
+  const px = g.getImageData(0, 0, 512, 768);
+  const m = robeMasksFromPixels(px.data, 512, 768); if (!m) return c; // no robe found: the picture stays as it is
+  recolourPixels(px.data, m, color, style, 1, coatTopRow(m)); g.putImageData(px, 0, 0);
+  return c;
+}
+
 async function build(srcUrl: string, color: MemberColorId, style: RobeStyle): Promise<HTMLCanvasElement | null> {
+  if (isFigureUrl(srcUrl)) return buildFigure(srcUrl, color, style);
   const mk = maskUrlFor(srcUrl); if (!mk) return null;
   const [art, mimg] = await Promise.all([loadImg(srcUrl), loadImg(mk.url)]);
   if (!art || !mimg) return null;

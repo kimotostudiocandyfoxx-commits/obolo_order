@@ -12,7 +12,15 @@ import { headOf } from './heads/service';
 import { loggerOptions, REQUEST_ID_RE, userPrefix } from './obs/log';
 import { assertMayEnter, assertReleased, buildPlaza, listPlazas, loadOwner, parseIfMatch, patchOwnPlaza, setFriendsOnly } from './plazas/service';
 import { registerChatRoutes } from './chat/routes';
+import { registerBluenaRoutes } from './bluena/routes';
+import { registerPlacementRoutes } from './placement/routes';
 import { registerProfileRoutes } from './profile/routes';
+import { registerFigureRoutes } from './figure/routes';
+import { registerHead3dRoutes } from './head3d/routes';
+import { FakeHead3dDeriver, FakeHead3dModeller } from './head3d/fake';
+import type { Head3dDeriver, Head3dImageOps, Head3dModeller } from './head3d/types';
+import { FakeFigureGenerator } from './figure/fake';
+import type { FigureGenerator } from './figure/types';
 import { registerAuthRoutes } from './auth/routes';
 import { ConsoleMailSender, ResendMailSender, type MailSender } from './auth/mail';
 import { assertPlanetsAllowed } from './profile/service';
@@ -36,6 +44,12 @@ export interface AppDeps {
   mediaBackend?: MediaBackend;
   /** where login mails go; tests pass a MemoryMailSender. Default: the real sender when MAIL_REAL_ENABLED, else the console (test env only). */
   mailSender?: MailSender;
+  /** the figure generator (stage 2B). Default: the fake one in a test environment with FIGURE_GENERATOR=fake; the real one is built by main.ts and passed in. */
+  figureGenerator?: FigureGenerator | null;
+  /** the 3D-head adapters (stage 3B). Default: the fakes in a test environment with HEAD3D_GENERATOR=fake; the real ones are built by main.ts and passed in. */
+  head3dModeller?: Head3dModeller | null;
+  head3dDeriver?: Head3dDeriver | null;
+  head3dOps?: Head3dImageOps | null;
 }
 
 const Id = z.guid();
@@ -50,6 +64,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     : (deps.bridge ?? null);
   const wd: WorksDeps = { db, mediaBase: cfg.MEDIA_PUBLIC_BASE, clock };
 
+  // n hops = trust the n addresses nearest the server (the socket peer is hop 0); the first address beyond them is the client
+  const trustHops = cfg.TRUST_PROXY_HOPS > 0 ? (_addr: string, hop: number) => hop < cfg.TRUST_PROXY_HOPS : false;
   const app = Fastify({
     logger: { ...loggerOptions(cfg), ...(deps.logStream ? { stream: deps.logStream } : {}) },
     logController: new LogController({ disableRequestLogging: true }),
@@ -59,6 +75,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       return typeof h === 'string' && REQUEST_ID_RE.test(h) ? h : randomUUID();
     },
     bodyLimit: 64 * 1024,
+    // behind Cloud Run the direct peer is Google's front end: trust exactly that many hops so req.ip is the real client (per-address login limit)
+    trustProxy: trustHops,
   });
 
   const cors = corsPolicy(cfg);
@@ -107,7 +125,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   };
 
   // --- ops (no login) ---------------------------------------------------------------------------------------------------------
-  app.get('/healthz', async (req, reply) => {
+  // /health is the path to use on Cloud Run: Google's front end reserves /healthz on *.run.app and answers 404 itself, so a request to it never
+  // reaches the container. /healthz stays for local runs and other hosts. Same answer on both.
+  const health = async (req: import('fastify').FastifyRequest, reply: import('fastify').FastifyReply) => {
     const base = { env: cfg.CORE_ENV, test: cfg.CORE_ENV === 'test', devAuth: cfg.devAuth, sha: cfg.GIT_SHA };
     try {
       await deps.ping();
@@ -116,7 +136,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       return reply.status(503).send({ ok: false, db: 'down', ...base });
     }
     return { ok: true, db: 'ok', ...base };
-  });
+  };
+  app.get('/health', health);
+  app.get('/healthz', health);
   app.get('/readyz', async () => ({ ok: true }));
 
   // --- me ---------------------------------------------------------------------------------------------------------------------
@@ -226,8 +248,28 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   // --- chat (MC): threads, messages, read state, the Moon's friend ring, reports and blocks (src/chat) ------------------------------
   registerChatRoutes(app, { db, clock, mediaBase: cfg.MEDIA_PUBLIC_BASE, authed });
 
+  // --- Bluena in the core: collect + folders (src/bluena; COLLECT_CORE_ENABLED, off by default; stage 3A) ------------------------------------------
+  registerBluenaRoutes(app, { db, cfg, clock, mediaBase: cfg.MEDIA_PUBLIC_BASE, graceDays: moneyConfigOf(cfg).graceDays, authed });
+
+  // --- placed 3D items on the member's own planet (src/placement; PLACE_CORE_ENABLED, off by default; stage 3A) --------------------------------
+  registerPlacementRoutes(app, { db, cfg, clock, authed });
+
   // --- profile: name, birth year-month, colour, robe style, avatar choice (src/profile; flag-guarded, contract in PROFILE-CONTRACT.md) -----
   registerProfileRoutes(app, { db, cfg, clock, authed });
+
+  // --- face figure: photo -> generation job -> finished figure files (src/figure; flag-guarded, off by default) --------------------------
+  const figureGenerator: FigureGenerator | null =
+    deps.figureGenerator !== undefined ? deps.figureGenerator : cfg.FACE_FIGURE_ENABLED && cfg.FIGURE_GENERATOR === 'fake' && cfg.CORE_ENV === 'test' ? new FakeFigureGenerator({ delayMs: cfg.FIGURE_FAKE_DELAY_MS, fail: cfg.FIGURE_FAKE_FAIL }) : null;
+  // --- the member's own 3D head: made in the background from the finished figure (src/head3d; needs the figure flags + HEAD3D_ENABLED, off by default) ---
+  const fakeHeads = cfg.HEAD3D_ENABLED && cfg.HEAD3D_GENERATOR === 'fake' && cfg.CORE_ENV === 'test';
+  const backend = deps.mediaBackend ?? new UnconfiguredBackend();
+  const head3d = registerHead3dRoutes(app, {
+    db, cfg, clock, backend, log: (l) => app.log.info(l), authed,
+    modeller: deps.head3dModeller !== undefined ? deps.head3dModeller : fakeHeads ? new FakeHead3dModeller({ delayMs: cfg.HEAD3D_FAKE_DELAY_MS, fail: cfg.HEAD3D_FAKE_FAIL }) : null,
+    deriver: deps.head3dDeriver !== undefined ? deps.head3dDeriver : fakeHeads ? new FakeHead3dDeriver() : null,
+    ops: deps.head3dOps ?? null,
+  });
+  registerFigureRoutes(app, { db, cfg, clock, backend, generator: figureGenerator, log: (l) => app.log.info(l), authed, onFigureReady: head3d.startAfterFigure });
 
   // --- core-native login: e-mail one-time code (src/auth/native.ts; AUTH_NATIVE_ENABLED, off by default) ---------------------------------
   const mail: MailSender =

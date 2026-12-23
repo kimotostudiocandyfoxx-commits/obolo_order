@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useId, type CSSProperties, type ReactNode } from 'react';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
 import { useRecoloured } from '@/lib/memberColor/useRecoloured';
 import type { McSpec } from '@/lib/memberColor/previewFlag';
@@ -53,17 +53,21 @@ export function MoonDots({ t, step, total }: { t: Tokens; step: number; total: n
   );
 }
 
+/** the member's own generated figure (stage 2B), when it exists: ProfileFlow provides it, `Figure` below draws it instead of the stand-in (and without the SVG overlay: the glasses and ears are painted in) */
+export const GeneratedFigureCtx = createContext<string | null>(null);
+
 /** the chibi (a stand-in body until the member's own figure exists), robe recoloured live; `spec` null = the original robe */
 export function Figure({ t, spec, h, id = STAND_IN_FIGURE, shadow = true, style, acc = null }: { t: Tokens; spec: McSpec | null; h: number | string; id?: string; shadow?: boolean; style?: CSSProperties; acc?: Acc | null }) {
-  const url = `/lab/chibi2d/${id}.webp`;
+  const generated = useContext(GeneratedFigureCtx);
+  const url = generated ?? `/lab/chibi2d/${id}.webp`;
   const map = useRecoloured(spec ? [url] : [], spec);
   const src = spec ? map[url] : url;
   return (
     <div style={{ position: 'relative', height: h, aspectRatio: '2 / 3', flex: 'none', ...style }}>
       {shadow && <span aria-hidden style={{ position: 'absolute', left: '14%', right: '14%', bottom: '1%', height: '5%', borderRadius: '50%', background: t.ground }} />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src ?? undefined} alt="" draggable={false} data-figure={spec ? `${spec.color}-${spec.style}` : 'plain'} data-ready={src ? '1' : '0'} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', opacity: src ? 1 : 0, transition: 'opacity .18s' }} />
-      {acc && (acc.glasses || acc.ears || acc.mask) && (
+      <img src={src ?? undefined} crossOrigin={generated && /^https?:/i.test(generated) ? 'anonymous' : undefined} alt="" draggable={false} data-figure={spec ? `${spec.color}-${spec.style}` : 'plain'} data-ready={src ? '1' : '0'} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', opacity: src ? 1 : 0, transition: 'opacity .18s' }} />
+      {!generated && acc && (acc.glasses || acc.ears || acc.mask) && (
         <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width="100%" height="100%" style={{ position: 'absolute', inset: 0 }} aria-hidden data-figure-acc={`${acc.mask ?? ''}${acc.glasses ?? ''}${acc.ears ?? ''}`}><Accessories acc={acc} figure={id} /></svg>
       )}
     </div>

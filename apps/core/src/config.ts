@@ -16,6 +16,8 @@ const Env = z.object({
   PORT: z.coerce.number().int().min(0).max(65535).default(8080),
   HOST: z.string().default('0.0.0.0'),
   DATABASE_URL: z.string().min(1),
+  /** connections one instance may hold. A small shared Cloud SQL instance allows only a few dozen in total (all services together): keep instances x this small */
+  DB_POOL_MAX: z.coerce.number().int().min(1).max(20).default(10),
   /** the old API (apps/api): the token bridge asks it who the bearer token belongs to (GET /me). Read-only use. */
   OLD_API_URL: z.string().url().optional(),
   OLD_API_TIMEOUT_MS: z.coerce.number().int().min(100).max(30_000).default(3000),
@@ -23,6 +25,18 @@ const Env = z.object({
   AUTH_CACHE_SECONDS: z.coerce.number().int().min(0).max(300).default(60),
   /** public base of the media bucket: url = base + storage_key (R2 public base; empty = keys are returned as relative paths) */
   MEDIA_PUBLIC_BASE: z.string().default(''),
+  /**
+   * The core's OWN media bucket on Cloudflare R2 (S3 API). All four R2_* must be set together (a partial set is an error); none = no storage
+   * (uploads and generated figures answer 503 / fail). The two keys are secrets: only on the deployed service (Secret Manager), never in a file.
+   * R2_ENDPOINT overrides https://<account>.r2.cloudflarestorage.com (tests, a local S3). Public reads go through MEDIA_PUBLIC_BASE (required with R2).
+   */
+  R2_ACCOUNT_ID: z.string().min(1).optional(),
+  R2_BUCKET: z.string().min(3).optional(),
+  R2_ACCESS_KEY_ID: z.string().min(1).optional(),
+  R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+  R2_ENDPOINT: z.string().url().optional(),
+  /** how many reverse proxies stand in front of the core: Cloud Run = 1 (then req.ip is the real client address, which the per-address login limit needs); 0 = none */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   /** extra browser origins allowed to call the core (comma list; exact origins or https://*.example.com); the built-in list is in cors.ts */
   CORS_ORIGINS: z.string().default(''),
   /** a request slower than this (ms) is logged at warn with `slow: true` (the slow-request alert reads it) */
@@ -33,8 +47,43 @@ const Env = z.object({
    * (avatar kind 'face', the photo route) can work; the owner flips the legal one only after the review.
    */
   PROFILE_WRITE_ENABLED: boolFlag,
+  /** Stage 3A, both OFF by default (the routes answer FEATURE_DISABLED): COLLECT_CORE_ENABLED = Bluena collect + folders (/v1/me/bluena, /v1/me/collects, /v1/me/collect-folders); PLACE_CORE_ENABLED = placed items (/v1/me/placements) */
+  COLLECT_CORE_ENABLED: boolFlag,
+  PLACE_CORE_ENABLED: boolFlag,
   FACE_PHOTO_ENABLED: boolFlag,
   LEGAL_GATE_L1_L12_PASSED: boolFlag,
+  /**
+   * Face figure generation (stage 2B), OFF by default. The photo route works only with FACE_PHOTO_ENABLED AND LEGAL_GATE_L1_L12_PASSED AND
+   * FACE_FIGURE_ENABLED. FIGURE_GENERATOR: 'fake' (tests / dev:local, test environment only) or 'runware' (needs RUNWARE_API_KEY, which is
+   * a secret: set it only on the deployed service, never in a file). FIGURE_TOTAL_CAP_YEN stops all generation once the figure jobs have
+   * cost that much in total (0 = never allowed); FIGURE_DAILY_LIMIT is per member over a rolling 24 hours.
+   */
+  FACE_FIGURE_ENABLED: boolFlag,
+  FIGURE_GENERATOR: z.enum(['fake', 'runware']).default('fake'),
+  RUNWARE_API_KEY: z.string().min(8).optional(),
+  FIGURE_ROBE_REF_PATH: z.string().optional(),
+  FIGURE_DAILY_LIMIT: z.coerce.number().int().min(1).max(20).default(3),
+  FIGURE_TOTAL_CAP_YEN: z.coerce.number().min(0).max(1_000_000).default(0),
+  FIGURE_USER_CAP_YEN: z.coerce.number().min(1).max(100).default(12),
+  FIGURE_MAX_PHOTO_BYTES: z.coerce.number().int().min(10_000).max(12_000_000).default(6_000_000),
+  FIGURE_TIMEOUT_SECONDS: z.coerce.number().int().min(10).max(900).default(180),
+  FIGURE_FAKE_DELAY_MS: z.coerce.number().int().min(0).max(120_000).default(0),
+  FIGURE_FAKE_FAIL: boolFlag,
+  /**
+   * The member's own 3D head (stage 3B), made in the background from the FINISHED figure (never the photo). OFF by default; it also needs the three
+   * face flags above (a closed figure gate closes this too: the FIGURE flags are its kill switch). HEAD3D_GENERATOR: 'fake' (test environment only) or
+   * 'runware' (the same RUNWARE_API_KEY, R2 storage and the derive libraries). HEAD3D_TOTAL_CAP_YEN stops all head jobs once they have cost that much
+   * (0 = never allowed); HEAD3D_DAILY_LIMIT is per member over a rolling 24 hours; HEAD3D_USER_CAP_YEN is the most one member's job may spend.
+   */
+  HEAD3D_ENABLED: boolFlag,
+  HEAD3D_GENERATOR: z.enum(['fake', 'runware']).default('fake'),
+  HEAD3D_DAILY_LIMIT: z.coerce.number().int().min(1).max(20).default(3),
+  HEAD3D_TOTAL_CAP_YEN: z.coerce.number().min(0).max(1_000_000).default(0),
+  HEAD3D_USER_CAP_YEN: z.coerce.number().min(1).max(300).default(120),
+  HEAD3D_TIMEOUT_SECONDS: z.coerce.number().int().min(30).max(1800).default(420),
+  HEAD3D_MAX_CONCURRENT: z.coerce.number().int().min(1).max(20).default(2),
+  HEAD3D_FAKE_DELAY_MS: z.coerce.number().int().min(0).max(120_000).default(0),
+  HEAD3D_FAKE_FAIL: boolFlag,
   /**
    * Core-native login (e-mail one-time code), OFF by default. With it on, AUTH_PEPPER (>= 32 characters, a secret) is required.
    * AUTH_SIGNUP_ENABLED: may a new address create an account? (off = only existing accounts can log in; unknown addresses get the same
@@ -67,8 +116,32 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): CoreConfig {
   const c = parsed.data;
   if (c.CORE_DEV_AUTH === 'on' && c.CORE_ENV !== 'test') throw new Error('CORE_DEV_AUTH=on is only allowed when CORE_ENV=test');
   if (c.CORE_ENV === 'real' && !c.OLD_API_URL && !c.AUTH_NATIVE_ENABLED) throw new Error('OLD_API_URL is required when CORE_ENV=real (or switch AUTH_NATIVE_ENABLED on)');
+  if (c.FACE_FIGURE_ENABLED && c.FIGURE_GENERATOR === 'fake' && c.CORE_ENV !== 'test') throw new Error('FIGURE_GENERATOR=fake is only allowed when CORE_ENV=test');
+  if (c.FACE_FIGURE_ENABLED && c.FIGURE_GENERATOR === 'runware' && (!c.RUNWARE_API_KEY || !c.FIGURE_ROBE_REF_PATH)) throw new Error('RUNWARE_API_KEY and FIGURE_ROBE_REF_PATH are required when FIGURE_GENERATOR=runware');
+  if (c.HEAD3D_ENABLED && c.HEAD3D_GENERATOR === 'fake' && c.CORE_ENV !== 'test') throw new Error('HEAD3D_GENERATOR=fake is only allowed when CORE_ENV=test');
+  if (c.HEAD3D_ENABLED && c.HEAD3D_GENERATOR === 'runware' && !c.RUNWARE_API_KEY) throw new Error('RUNWARE_API_KEY is required when HEAD3D_GENERATOR=runware');
   if (c.AUTH_NATIVE_ENABLED && !c.AUTH_PEPPER) throw new Error('AUTH_PEPPER (at least 32 characters) is required when AUTH_NATIVE_ENABLED=true');
   if (c.MAIL_REAL_ENABLED && (!c.MAIL_API_KEY || !c.MAIL_FROM)) throw new Error('MAIL_API_KEY and MAIL_FROM are required when MAIL_REAL_ENABLED=true');
   if (c.AUTH_NATIVE_ENABLED && c.CORE_ENV === 'real' && !c.MAIL_REAL_ENABLED) throw new Error('The real environment cannot use the console mail sender: set MAIL_REAL_ENABLED=true');
+  const r2 = [c.R2_ACCOUNT_ID, c.R2_BUCKET, c.R2_ACCESS_KEY_ID, c.R2_SECRET_ACCESS_KEY].filter(Boolean).length;
+  if (r2 !== 0 && r2 !== 4) throw new Error('R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY must all be set, or none');
+  if (r2 === 4 && !c.MEDIA_PUBLIC_BASE) throw new Error('MEDIA_PUBLIC_BASE (the bucket\'s public address) is required when R2 is configured');
+  if (c.HEAD3D_ENABLED && c.HEAD3D_GENERATOR === 'runware' && r2 !== 4) throw new Error('HEAD3D_GENERATOR=runware needs the R2_* storage settings (head files are stored there)');
+  if (c.FACE_FIGURE_ENABLED && c.FIGURE_GENERATOR === 'runware' && r2 !== 4) throw new Error('FIGURE_GENERATOR=runware needs the R2_* storage settings (generated figures are stored there)');
+  if (c.CORE_ENV === 'real') {
+    if (c.FIGURE_FAKE_FAIL || c.FIGURE_FAKE_DELAY_MS > 0) throw new Error('The fake-figure switches are only allowed when CORE_ENV=test');
+    if (c.HEAD3D_FAKE_FAIL || c.HEAD3D_FAKE_DELAY_MS > 0) throw new Error('The fake-head switches are only allowed when CORE_ENV=test');
+  }
   return { ...c, devAuth: c.CORE_ENV === 'test' && c.CORE_DEV_AUTH === 'on' };
+}
+
+/**
+ * The small configuration of the admin jobs (migrate, mint invites): only the environment name, the database and (to mint) the pepper.
+ * They must not need the service's mail / storage / login settings, and must never run with a half-valid service configuration.
+ */
+const AdminEnv = z.object({ CORE_ENV: z.enum(['test', 'real']), DATABASE_URL: z.string().min(1), AUTH_PEPPER: z.string().min(32).optional() });
+export function loadAdminConfig(env: NodeJS.ProcessEnv = process.env) {
+  const parsed = AdminEnv.safeParse(env);
+  if (!parsed.success) throw new Error(`Bad admin configuration: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
+  return parsed.data;
 }

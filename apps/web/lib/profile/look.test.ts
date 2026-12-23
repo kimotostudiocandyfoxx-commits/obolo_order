@@ -11,6 +11,13 @@ describe('a saved profile -> how the stand-in figure is drawn', () => {
     expect(l.acc).toMatchObject({ glasses: 'round', ears: 'wolf', wear: 'eyes' });
     expect(l.acc?.lens).toBe(lensOf('sky'));
   });
+  it('a generated figure replaces the stand-in overlay: its url travels, the ears and glasses are not drawn again (they are painted in), the recolour stays', () => {
+    const l = lookOf({ memberColor: 'ruri', robeStyle: 'whitish', avatar: { kind: 'face', id: null }, glassesId: 'round', glassesWear: 'eyes', earsId: 'dog', figureUrl: 'https://m.test/h/ab/u/1/fig.webp' });
+    expect(l).toEqual({ mc: { color: 'ruri', style: 'whitish' }, acc: null, figureUrl: 'https://m.test/h/ab/u/1/fig.webp' });
+    // no figure (null / absent / not a face avatar) = the stand-in as before
+    expect(lookOf({ memberColor: 'ruri', avatar: { kind: 'face', id: null }, earsId: 'dog', figureUrl: null }).figureUrl).toBeUndefined();
+    expect(lookOf({ memberColor: 'ruri', avatar: { kind: 'animal', id: 'fox' }, figureUrl: 'https://m.test/x/fig.webp' }).figureUrl).toBeUndefined();
+  });
   it('nothing saved = nothing drawn; a missing robe style falls back to the default; no ears / glasses for a non-face avatar', () => {
     expect(lookOf(null)).toEqual({ mc: null, acc: null });
     expect(lookOf({ memberColor: null })).toEqual({ mc: null, acc: null });

@@ -1,22 +1,24 @@
-import { CORE_URL } from './flag';
+import { CORE_URL, coreDevUser } from './flag';
 import { coreSession } from './session';
 
 /** a core answer that was not 2xx, or no answer at all (status 0). `field` / `reason` come from the core's `details`; `message` is never shown. */
 export type CoreFail = { status: number; code: string; field?: string; reason?: string; retryAfter?: number };
-export type CoreRes<T> = { ok: true; value: T } | { ok: false; error: CoreFail };
+export type CoreRes<T> = { ok: true; value: T; /** the HTTP status (200 / 201 / 204) */ status?: number } | { ok: false; error: CoreFail };
 
-type Opts = { baseUrl?: string; fetchImpl?: typeof fetch; token?: () => string | null; timeoutMs?: number; devUser?: () => string | null };
+type Opts = { baseUrl?: string; fetchImpl?: typeof fetch; token?: () => string | null; timeoutMs?: number; devUser?: () => string | null; /** extra request headers (Idempotency-Key, If-Match) */ headers?: Record<string, string> };
 
 /** one JSON request to the core with the member's bearer token. A 401 on a request that carried a token drops the stored session (it is gone or expired). Never logs the token or the body. */
-export async function coreRequest<T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown, o: Opts = {}): Promise<CoreRes<T>> {
+export async function coreRequest<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown, o: Opts = {}): Promise<CoreRes<T>> {
   const base = (o.baseUrl ?? CORE_URL).replace(/\/+$/, '');
   if (!base) return { ok: false, error: { status: 0, code: 'UPSTREAM_UNAVAILABLE' } };
   const doFetch = o.fetchImpl ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
   const headers: Record<string, string> = { accept: 'application/json' };
   const token = (o.token ?? (() => coreSession.token()))();
   if (token) headers.authorization = `Bearer ${token}`;
-  const dev = o.devUser?.();
+  // the test viewer's dev login (?coreUser=, honoured only by a CORE_ENV=test core with dev auth on) when the caller names no other
+  const dev = (o.devUser ?? (() => coreDevUser()))();
   if (dev) headers['x-dev-user'] = dev;
+  if (o.headers) Object.assign(headers, o.headers);
   if (body !== undefined) headers['content-type'] = 'application/json';
   let res: Response;
   try {
@@ -25,7 +27,8 @@ export async function coreRequest<T>(method: 'GET' | 'POST' | 'PUT', path: strin
     return { ok: false, error: { status: 0, code: 'UPSTREAM_UNAVAILABLE' } };
   }
   if (res.ok) {
-    try { return { ok: true, value: (await res.json()) as T }; } catch { return { ok: false, error: { status: res.status, code: 'INTERNAL' } }; }
+    if (res.status === 204) return { ok: true, value: undefined as T, status: 204 }; // DELETE: no body
+    try { return { ok: true, value: (await res.json()) as T, status: res.status }; } catch { return { ok: false, error: { status: res.status, code: 'INTERNAL' } }; }
   }
   let b: { code?: unknown; details?: { field?: unknown; reason?: unknown } } = {};
   try { b = (await res.json()) as typeof b; } catch { /* a proxy page */ }

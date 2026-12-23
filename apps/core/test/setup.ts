@@ -29,11 +29,11 @@ export const idOf = (name: string): string => uuidv5(name, NS);
 export type World = Awaited<ReturnType<typeof makeWorld>>;
 
 /** a server on a fresh database with a movable clock and small builders for users, friendships and works */
-export async function makeWorld(o: { bridge?: OldApiBridge | null; cfg?: CoreConfig; start?: string; mail?: MailSender } = {}) {
+export async function makeWorld(o: { bridge?: OldApiBridge | null; cfg?: CoreConfig; start?: string; mail?: MailSender; backend?: import('../src/media/backend').MediaBackend; generator?: import('../src/figure/types').FigureGenerator | null; head3d?: Pick<import('../src/app').AppDeps, 'head3dModeller' | 'head3dDeriver' | 'head3dOps'> } = {}) {
   const h = await makeDb();
   let now = new Date(o.start ?? '2026-12-20T12:00:00Z');
   const clock = () => now;
-  const app = buildApp({ cfg: o.cfg ?? testConfig(), db: h.db, ping: async () => void (await h.pg.query('SELECT 1')), bridge: o.bridge ?? null, clock, ...(o.mail ? { mailSender: o.mail } : {}) });
+  const app = buildApp({ cfg: o.cfg ?? testConfig(), db: h.db, ping: async () => void (await h.pg.query('SELECT 1')), bridge: o.bridge ?? null, clock, ...(o.mail ? { mailSender: o.mail } : {}), ...(o.backend ? { mediaBackend: o.backend } : {}), ...(o.generator !== undefined ? { figureGenerator: o.generator } : {}), ...(o.head3d ?? {}) });
   await app.ready();
   const w = {
     ...h,

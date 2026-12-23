@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { Carousel } from './Carousel';
+import { photoStateOf, shrinkPhoto, newIdempotencyKey, type FigureApi, type FigureStatus } from '@/lib/profile/figureClient';
 import { Stage2D } from './Stage2D';
 import type { PhotoState, StageComponent, StageProps, StageStep } from '@/lib/profile/stage';
 import { GEN_IDLE, genKey, genReduce, mockGenerator, type PhotoGenerator } from '@/lib/profile/gen';
+import { PhotoConsentCard, type PhotoConsentState } from './PhotoConsent';
 import { ListsCtx, pickLists, useLists, type ListIds } from './lists';
 import { EarsIcon, GlassesIcon, MaskArt, type Acc } from './Glasses';
 import { MASKS, maskJa, type MaskId } from '@/lib/profile/masks';
@@ -19,7 +21,7 @@ import { FACE_PHOTO_ENABLED } from '@/lib/profile/flags';
 import { stepsFor, canAdvance, checkName, avatarKinds, foreheadAllowed, graphemes, normalizeName, initialDraft, photoAllowed, reduce, tierNeedsGuardianBox, tierOf, toInput, NAME_MAX, type Draft } from '@/lib/profile/flow';
 import { birthYears, tierFromBirth, type AgeTier } from '@/lib/profile/tier';
 import type { Profile, ProfileAdapter } from '@/lib/profile/adapter';
-import { Backdrop, Disc, Figure, MoonDots, PlateButton, TAP } from './ui';
+import { Backdrop, Disc, Figure, GeneratedFigureCtx, MoonDots, PlateButton, TAP } from './ui';
 import { FONT, PLANET_OF, TOKENS, colourJa, discUrl, type Look, type Tokens } from './theme';
 import { rulesOf } from '@/lib/profile/tier';
 
@@ -52,6 +54,8 @@ export type ProfileFlowProps = {
   onSaved?: (p: Profile) => void;
   /** the member pressed 「つきへ いく」 on the done screen */
   onDone?: (p: Profile) => void;
+  /** the figure generation job (stage 2B; the core's face-photo route). Absent = no generation (the mock): the stand-in chibi + overlay as before. */
+  figureApi?: FigureApi;
 };
 
 const CSS = `
@@ -98,7 +102,7 @@ const Title = ({ t, children, sub }: { t: Tokens; children: ReactNode; sub?: Rea
 );
 const Note = ({ t, children, color }: { t: Tokens; children: ReactNode; color?: string }) => <p style={{ margin: '10px 4px 0', fontFamily: FONT, fontWeight: 500, fontSize: 14, lineHeight: 1.5, color: color ?? t.sub }}>{children}</p>;
 
-export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, Stage = Stage2D as StageComponent, animalStage = 'mirrors', generator, onSaved, onDone }: ProfileFlowProps) {
+export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, Stage = Stage2D as StageComponent, animalStage = 'mirrors', generator, onSaved, onDone, figureApi }: ProfileFlowProps) {
   const t = TOKENS[look];
   const [d, dispatch] = useReducer(reduce, undefined, () => ({ ...initialDraft(), ...initial }));
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -130,14 +134,58 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
     return () => ac.abort();
   }, [gen.state, gen.attempt, genFn]);
   const needGen = !!photoUrl;
-  const figureReady = !needGen || gen.state === 'ready';
   const [shutterTick, setShutterTick] = useState(0);
+  // --- figure generation (stage 2B): the photo stays in memory (fileRef), is sent once when the animal is chosen, and is dropped once the figure is ready or the flow ends ---
+  // the photo consent card (owner-supplied, before the camera): both boxes + the button open the mirror; going back before the face step asks again
+  const [consent, setConsent] = useState<PhotoConsentState>({ adult: false, own: false });
+  const [consentOk, setConsentOk] = useState(false);
+  const consentRef = useRef(false);
+  consentRef.current = consentOk;
+  useEffect(() => { if (d.step === 'name' || d.step === 'birth') { setConsent({ adult: false, own: false }); setConsentOk(false); } }, [d.step]);
+  useEffect(() => { if (!(consent.adult && consent.own)) setConsentOk(false); }, [consent]);
+  const fileRef = useRef<Blob | null>(null);
+  const startedRef = useRef(false);
+  const idemRef = useRef<string | null>(null);
+  const [job, setJob] = useState<FigureStatus | null>(null);
+  const [jobAt, setJobAt] = useState<number | null>(null); // when the current wait began (the waiting picture's clock)
+  const figureReady = figureApi ? (!photoUrl || job?.state === 'ready') : (!needGen || gen.state === 'ready');
+  const aliveRef = useRef(true);
+  useEffect(() => () => { aliveRef.current = false; fileRef.current = null; }, []);
+  const poll = useCallback(async () => {
+    if (!figureApi) return;
+    for (let k = 0; k < 160 && aliveRef.current; k++) {
+      await new Promise((r) => setTimeout(r, 1500));
+      const r = await figureApi.status();
+      if (!aliveRef.current) return;
+      if (r.ok) { setJob(r.value); if (r.value.state !== 'generating') { if (r.value.state === 'ready') fileRef.current = null; return; } }
+    }
+    setJob((j) => (j ? { ...j, state: 'failed', errorCode: 'timeout' } : j));
+  }, [figureApi]);
+  const startFigure = useCallback(async (dd: Draft) => {
+    const blob = fileRef.current;
+    if (!figureApi || !blob) return;
+    startedRef.current = true;
+    setJobAt(Date.now());
+    setJob({ state: 'generating', jobId: null, figureUrl: null, figureThumbUrl: null, figureVersion: null, errorCode: null, remainingToday: 0 });
+    // the server reads the animal and the face consent from the SAVED profile: save it now (the colour is provisional until the colour step)
+    const input = toInput({ ...dd, colour: dd.colour ?? MEMBER_COLOR_IDS[0] }, now, consentRef.current);
+    if (!input) { setJob((j) => (j ? { ...j, state: 'failed', errorCode: 'profile' } : j)); return; }
+    const saved = await adapter.put(input);
+    if (!saved.ok) { setJob((j) => (j ? { ...j, state: 'failed', errorCode: 'profile' } : j)); return; }
+    idemRef.current ??= newIdempotencyKey();
+    const r = await figureApi.start(await shrinkPhoto(blob), { idempotencyKey: idemRef.current });
+    if (!r.ok) { setJob((j) => (j ? { ...j, state: 'failed', errorCode: r.error.reason ?? r.error.code } : j)); if (r.error.reason !== 'daily_limit') idemRef.current = null; return; }
+    setJob(r.value);
+    if (r.value.state === 'generating') void poll(); else if (r.value.state === 'ready') fileRef.current = null;
+  }, [figureApi, adapter, now, poll]);
 
   const onFile = (f: File | undefined | null) => {
     if (!f) return;
+    fileRef.current = null;
     if (!/^image\//.test(f.type) || f.size > 20 * 1024 * 1024) { setPhotoErr('がぞうを えらんでね'); return; }
     setPhotoErr(null);
-    setPhotoUrl((u) => { if (u) URL.revokeObjectURL(u); return URL.createObjectURL(f); }); // memory only: no upload, no storage
+    if (figureApi) { fileRef.current = f; startedRef.current = false; idemRef.current = null; setJob(null); }
+    setPhotoUrl((u) => { if (u) URL.revokeObjectURL(u); return URL.createObjectURL(f); }); // memory only; with a figureApi it is sent once to the core's generation job, never stored
     dispatch({ t: 'photoTaken', taken: true });
   };
 
@@ -148,15 +196,22 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
   const camRef = useRef<HTMLInputElement>(null);
   const stageEl = (step: StageStep) => (
     <Stage step={step} animal={d.ears} colour={d.colour} robe={d.robe} glasses={d.glasses} colours={MEMBER_COLOR_IDS}
-      photo={{ state: ((step === 'colour' || step === 'confirm') ? gen.state : photoUrl ? 'captured' : 'idle') as PhotoState, url: photoUrl, startedAt: gen.startedAt }} onShutter={() => camRef.current?.click()} onCapture={onFile} onRetake={dropPhoto} shutterTick={shutterTick}
+      photo={{ state: (figureApi ? photoStateOf(job, !!photoUrl) : (step === 'colour' || step === 'confirm') ? gen.state : photoUrl ? 'captured' : 'idle') as PhotoState, url: photoUrl, startedAt: figureApi ? jobAt : gen.startedAt }} figureUrl={job?.state === 'ready' ? job.figureUrl : null} onShutter={() => camRef.current?.click()} onCapture={onFile} onRetake={dropPhoto} shutterTick={shutterTick}
       onRotate={(delta) => dispatch({ t: 'colour', id: MEMBER_COLOR_IDS[((Math.max(0, MEMBER_COLOR_IDS.findIndex((c) => c === d.colour)) + delta) % MEMBER_COLOR_IDS.length + MEMBER_COLOR_IDS.length) % MEMBER_COLOR_IDS.length] })}
-      animals={L.ears.map((e) => e.id)} onPickAnimal={(id) => dispatch({ t: 'ears', id })} onRetry={() => genDispatch({ t: 'retry', now: Date.now() })} animalStage={animalStage} {...({ wide } as object)} />
+      animals={L.ears.map((e) => e.id)} onPickAnimal={(id) => dispatch({ t: 'ears', id })} onRetry={() => { if (figureApi) { startedRef.current = false; void startFigure(d); } else genDispatch({ t: 'retry', now: Date.now() }); }} animalStage={animalStage} {...({ wide } as object)} />
   );
-  const go = () => { if (d.step === 'ears' && photoUrl && canAdvance(d, now)) genDispatch({ t: 'start', now: Date.now(), key: genKey(photoUrl, d.ears) as string }); dispatch({ t: 'next', now }); };
+  // leaving the animal (ears) step with a photo in hand starts the generation (the ears are painted in, so the animal must be chosen first)
+  const go = () => {
+    if (d.step === 'ears' && canAdvance(d, now)) {
+      if (figureApi) { if (fileRef.current && !startedRef.current) void startFigure(d); }
+      else if (photoUrl) genDispatch({ t: 'start', now: Date.now(), key: genKey(photoUrl, d.ears) as string });
+    }
+    dispatch({ t: 'next', now });
+  };
   const back = () => dispatch({ t: 'back' });
 
   const submit = async () => {
-    const input = toInput(d, now);
+    const input = toInput(d, now, consentRef.current);
     if (!input || saving) return;
     setSaving(true); setErr(null);
     const r = await adapter.put(input);
@@ -170,6 +225,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
   const L = useMemo(() => pickLists(lists), [lists]);
   return (
     <ListsCtx.Provider value={L}>
+    <GeneratedFigureCtx.Provider value={job?.state === 'ready' ? job.figureUrl : null}>
     <div className="pf-root" data-profile-flow data-look={look} data-step={done ? 'done' : d.step} style={{ background: t.bg, color: t.ink, fontFamily: FONT }}>
       <style>{CSS}</style>
       <Backdrop t={t} />
@@ -187,7 +243,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
         <div className="pf-body" key={done ? 'done' : d.step}>
           <div className={`pf-step${d.step === 'ears' || (d.step === 'face' && !done) ? ' pf-still' : ''}`} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
             {done ? <Done t={t} p={done} stageEl={stageEl} /> : d.step === 'name' ? <NameStep t={t} d={d} dispatch={dispatch} /> : d.step === 'birth' ? <BirthStep t={t} d={d} dispatch={dispatch} now={now} />
-              : d.step === 'face' ? <FaceStep t={t} d={d} dispatch={dispatch} canPhoto={canPhoto} showPhoto={showPhoto} photoUrl={photoUrl} photoErr={photoErr} onFile={onFile} onDrop={dropPhoto} labNotes={labNotes} now={now} wide={wide} stageEl={stageEl} camRef={camRef} onShoot={() => setShutterTick((n) => n + 1)} />
+              : d.step === 'face' ? <FaceStep consent={consent} setConsent={setConsent} consentOk={consentOk} setConsentOk={setConsentOk} t={t} d={d} dispatch={dispatch} canPhoto={canPhoto} showPhoto={showPhoto} photoUrl={photoUrl} photoErr={photoErr} onFile={onFile} onDrop={dropPhoto} labNotes={labNotes} now={now} wide={wide} stageEl={stageEl} camRef={camRef} onShoot={() => setShutterTick((n) => n + 1)} />
               : d.step === 'ears' ? <EarsStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} animalStage={animalStage} />
               : d.step === 'colour' ? <ColourStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} />
               : d.step === 'glasses' ? <GlassesStep t={t} d={d} dispatch={dispatch} now={now} wide={wide} />
@@ -206,6 +262,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
         </div>
       </div>
     </div>
+    </GeneratedFigureCtx.Provider>
     </ListsCtx.Provider>
   );
 }
@@ -309,7 +366,7 @@ function ShutterControls({ t, camRef, onFile, onShoot }: { onShoot?: () => void;
   );
 }
 
-function FaceStep({ onShoot, t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onFile, onDrop, labNotes, now, wide, stageEl, camRef }: SP & { onShoot: () => void; stageEl: (s: StageStep) => React.ReactNode; camRef: React.RefObject<HTMLInputElement | null>; canPhoto: boolean; showPhoto: boolean; photoUrl: string | null; photoErr: string | null; onFile: (f: File | null | undefined) => void; onDrop: () => void; labNotes: boolean; now?: Date; wide: boolean }) {
+function FaceStep({ onShoot, consent, setConsent, consentOk, setConsentOk, t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onFile, onDrop, labNotes, now, wide, stageEl, camRef }: SP & { onShoot: () => void; consent: PhotoConsentState; setConsent: (v: PhotoConsentState) => void; consentOk: boolean; setConsentOk: (v: boolean) => void; stageEl: (s: StageStep) => React.ReactNode; camRef: React.RefObject<HTMLInputElement | null>; canPhoto: boolean; showPhoto: boolean; photoUrl: string | null; photoErr: string | null; onFile: (f: File | null | undefined) => void; onDrop: () => void; labNotes: boolean; now?: Date; wide: boolean }) {
   const kinds = avatarKinds(d, showPhoto, now);
   const mode = d.face && kinds.includes(d.face.kind) ? d.face.kind : kinds[0];
   const cam = useRef<HTMLInputElement>(null), lib = useRef<HTMLInputElement>(null);
@@ -342,7 +399,9 @@ function FaceStep({ onShoot, t, d, dispatch, canPhoto, showPhoto, photoUrl, phot
         </div>
       )}
 
-      {adult && mode === 'photo' ? (
+      {adult && mode === 'photo' && !consentOk ? (
+        <PhotoConsentCard t={t} value={consent} onChange={setConsent} onConfirm={() => setConsentOk(true)} />
+      ) : adult && mode === 'photo' ? (
         <><div aria-hidden style={{ visibility: 'hidden' }}><Title t={t}>なりたい動物</Title></div>{stageEl('photo')}<ShutterControls t={t} camRef={camRef} onFile={onFile} onShoot={onShoot} /></>
       ) : mode === 'mask' ? (
         <MaskPicker t={t} d={d} value={d.face?.kind === 'mask' ? d.face.id : null} onPick={pickM} wide={wide} />

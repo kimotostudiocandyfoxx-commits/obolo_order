@@ -32,7 +32,7 @@ export type OwnPreviewProps = {
   host?: HTMLElement | null;
   figId: string;
   /** the saved profile's look on this figure (recoloured robe + ears + sunglasses); absent = the plain chibi */
-  look?: { mc: McSpec | null; acc: Acc | null } | null;
+  look?: { mc: McSpec | null; acc: Acc | null; figureUrl?: string | null } | null;
   pack: StickerPack | null;
   name: string;
   calm: boolean;
@@ -88,7 +88,7 @@ export function OwnPreview({ machine, plan, rp, lineKey, figId, look, pack, name
       <div style={{ position: 'absolute', left: fig.left, top: fig.top, width: fig.width, height: fig.height, overflow: 'hidden' }}>
         <div style={{ position: 'absolute', left: (fig.width - figW) / 2, top: figTop - fig.top, width: figW, height: figH, transformOrigin: '50% 100%' }}>
           <div aria-hidden data-ground-shadow style={{ position: 'absolute', left: '14%', right: '14%', bottom: (1 - feetFrac) * figH - figH * 0.03, height: figH * 0.06, borderRadius: '50%', background: '#0b0820', opacity: 0.5 }} />
-          <FlatFigure id={figId} h={figH} plan={plan.sticker || plan.kind === 'echo' ? rp : null} lineKey={lineKey} calm={calm} stickers={pack} mc={look?.mc ?? null} acc={look?.acc ?? null} />
+          <FlatFigure id={figId} h={figH} plan={plan.sticker || plan.kind === 'echo' ? rp : null} lineKey={lineKey} calm={calm} stickers={pack} mc={look?.mc ?? null} acc={look?.acc ?? null} figureUrl={look?.figureUrl ?? null} />
         </div>
       </div>
       <b style={{ position: 'absolute', left: fig.left + 6, top: fig.top + 2, fontSize: 14, color: CREAM, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>{name}</b>

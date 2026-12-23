@@ -1,38 +1,58 @@
-# Deploys apps/core to Cloud Run (Tokyo) as the TEST service only: manual run, or a pushed tag named core-test-v*.
+# Deploys apps/core to Cloud Run (Tokyo) as the REAL core service `obolo-core` (CORE_ENV=real): manual run, or a pushed tag named core-v*.
 # It NEVER runs from a push to a branch (no `branches:` and no `paths:` under push, on purpose): the working branch auto-deploys the OLD api,
 # and the core must not follow it. A test (apps/core/test/workflows.test.ts) fails if that ever changes.
-# Nothing here touches the old API's service, database, secrets or workflows. The real (non-test) core is not provisioned yet:
-# there is no 'real' choice. Needs the repository variables listed at the bottom; without CORE_DEPLOY_ENABLED=true the job is skipped.
-name: Deploy core (test)
+# Nothing here touches the old API's service, database, secrets or workflows, and the core never calls the old API (no OLD_API_URL).
+# The old API keeps serving www.obolo.life until the owner switches the web (NEXT_PUBLIC_CORE_URL); until then nobody real uses the core.
+# Needs the repository variables listed at the bottom; without CORE_DEPLOY_ENABLED=true the job is skipped. Owner steps: design/spec/moon-core/CORE-SETUP-JA.md
+# What it sets: own database/bucket/secrets, e-mail login by one-time code, INVITE-ONLY sign-up, real mail, dev login OFF, face features OFF,
+# CPU always on + 300 s request time (the figure job runs in the process after the answer), never min-instances=1.
+name: Deploy core (real)
 
 on:
   workflow_dispatch:
   push:
-    tags: ['core-test-v*']
+    tags: ['core-v*']
 
 concurrency:
-  group: deploy-core-test
+  group: deploy-core
   cancel-in-progress: false
 
 env:
   REGION: asia-northeast1
   REPO: obolo
-  SERVICE: obolo-core-test
+  SERVICE: obolo-core
   WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
   DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
   RUNTIME_SA: ${{ vars.CORE_RUNTIME_SA || format('obolo-core-runtime@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
-  CLOUDSQL_INSTANCE: ${{ vars.CORE_TEST_CLOUDSQL_INSTANCE || format('{0}:asia-northeast1:obolo-pg', vars.GCP_PROJECT_ID) }}
+  CLOUDSQL_INSTANCE: ${{ vars.CORE_CLOUDSQL_INSTANCE || format('{0}:asia-northeast1:obolo-core-pg2', vars.GCP_PROJECT_ID) }}
+  MIGRATE_JOB: obolo-core-migrate
+  ADMIN_JOB: obolo-core-admin
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    if: ${{ vars.GCP_PROJECT_ID != '' && vars.CORE_DEPLOY_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/core-test-v')) }}
+    if: ${{ vars.GCP_PROJECT_ID != '' && vars.CORE_DEPLOY_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/core-v')) }}
     permissions:
       contents: read
       id-token: write
     steps:
       - uses: actions/checkout@v4
+
+      # Fail early and clearly (instead of a revision that crash-loops on a bad configuration) when a repository variable is missing.
+      # Only NAMES are printed. The secrets (database URL, login pepper, mail key, R2 keys) live in Secret Manager, not in GitHub.
+      - name: Preflight (repository variables)
+        run: |
+          missing=""
+          for v in CORE_MAIL_FROM CORE_R2_ACCOUNT_ID CORE_MEDIA_PUBLIC_BASE; do
+            eval "val=\${$v}"
+            [ -n "$val" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then echo "::error::Missing repository variables:$missing (see design/spec/moon-core/CORE-SETUP-JA.md)"; exit 1; fi
+        env:
+          CORE_MAIL_FROM: ${{ vars.CORE_MAIL_FROM }}
+          CORE_R2_ACCOUNT_ID: ${{ vars.CORE_R2_ACCOUNT_ID }}
+          CORE_MEDIA_PUBLIC_BASE: ${{ vars.CORE_MEDIA_PUBLIC_BASE }}
 
       - uses: google-github-actions/auth@v2
         with:
@@ -45,12 +65,39 @@ jobs:
         run: |
           IMAGE="${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${REPO}/${SERVICE}:${GITHUB_SHA}"
           gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
-          docker build -f apps/core/Dockerfile -t "$IMAGE" .
+          docker build -f apps/core/Dockerfile --build-arg WITH_FFPROBE="${{ vars.CORE_WITH_FFPROBE || 'false' }}" -t "$IMAGE" .
           docker push "$IMAGE"
           echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
 
-      # DATABASE_URL comes from Secret Manager (secret obolo-core-test-database-url, a postgres:// URL with the Cloud SQL socket,
-      # database obolo_core_test). The service migrates its own (test) database on start; the old API's database is never touched.
+      # Migrations run as a Cloud Run JOB from the same image BEFORE the new revision gets traffic, and the step fails the run if they fail.
+      # The job gets only CORE_ENV and the database URL; it can reach only the core's own database. The real service does NOT migrate on start,
+      # so this step is the only place the schema changes.
+      - name: Migrate the database
+        run: |
+          gcloud run jobs deploy "$MIGRATE_JOB" --region "$REGION" --image "$IMAGE" \
+            --service-account "$RUNTIME_SA" --set-cloudsql-instances "$CLOUDSQL_INSTANCE" \
+            --set-env-vars "NODE_ENV=production,CORE_ENV=real" --set-secrets "DATABASE_URL=obolo-core-database-url:latest" \
+            --command node --args dist/db/migrate-cli.js --max-retries 0 --task-timeout 300s
+          gcloud run jobs execute "$MIGRATE_JOB" --region "$REGION" --wait
+
+      # The admin job: invite minting WITHOUT any secret on a laptop. Only created here (never executed by this workflow); the owner runs it with
+      # `gcloud run jobs execute obolo-core-admin --args=dist/auth/mintCli.js,--count,5,--days,30 --wait` (CORE-SETUP-JA.md) and reads the codes in its log.
+      - name: Admin job (creates it only)
+        run: |
+          gcloud run jobs deploy "$ADMIN_JOB" --region "$REGION" --image "$IMAGE" \
+            --service-account "$RUNTIME_SA" --set-cloudsql-instances "$CLOUDSQL_INSTANCE" \
+            --set-env-vars "NODE_ENV=production,CORE_ENV=real" \
+            --set-secrets "DATABASE_URL=obolo-core-database-url:latest,AUTH_PEPPER=obolo-core-auth-pepper:latest" \
+            --command node --args dist/auth/mintCli.js,--count,1,--days,7 --max-retries 0 --task-timeout 120s
+
+      # Secrets come from Secret Manager (the runtime service account may read exactly these):
+      #   obolo-core-database-url   postgres:// URL with the Cloud SQL socket, database obolo_core (the core's own database)
+      #   obolo-core-auth-pepper    32+ random characters: the login lookups and codes are keyed with it
+      #   obolo-core-resend-api-key the mail provider key (Resend), sending access only
+      #   obolo-core-r2-access-key-id / obolo-core-r2-secret-access-key   keys of the core's OWN R2 bucket only
+      # Safe settings: CORE_DEV_AUTH=off; sign-up is invite-only (an account needs a minted single-use code, none exists until the owner mints some);
+      # no face feature unless the repository variable CORE_FIGURE_ENABLED=true (photo, legal gate and figure job all false by default); no old-API bridge (OLD_API_URL is not set). CPU stays allocated between
+      # requests (2 instances x 4 database connections: the Cloud SQL instance is shared with the old API, which already holds many) and a request may take 300 s because the figure job and the login mail run in the process after the answer is sent.
       - id: deploy
         uses: google-github-actions/deploy-cloudrun@v2
         with:
@@ -61,32 +108,76 @@ jobs:
             --allow-unauthenticated
             --service-account=${{ env.RUNTIME_SA }}
             --add-cloudsql-instances=${{ env.CLOUDSQL_INSTANCE }}
-            --cpu=1 --memory=512Mi --concurrency=80 --min-instances=0 --max-instances=3
-            --timeout=60
+            --cpu=1 --memory=1Gi --concurrency=40 --min-instances=0 --max-instances=2
+            --no-cpu-throttling
+            --timeout=300
           env_vars: |
             NODE_ENV=production
-            CORE_ENV=test
+            CORE_ENV=real
             CORE_DEV_AUTH=off
             GIT_SHA=${{ github.sha }}
-            OLD_API_URL=${{ vars.CORE_OLD_API_URL }}
-            MEDIA_PUBLIC_BASE=${{ vars.CORE_TEST_MEDIA_PUBLIC_BASE }}
+            TRUST_PROXY_HOPS=1
+            DB_POOL_MAX=4
+            AUTH_NATIVE_ENABLED=true
+            AUTH_SIGNUP_ENABLED=true
+            MAIL_REAL_ENABLED=true
+            MAIL_FROM=${{ vars.CORE_MAIL_FROM }}
+            PROFILE_WRITE_ENABLED=true
+            FACE_PHOTO_ENABLED=${{ vars.CORE_FIGURE_ENABLED == 'true' && 'true' || 'false' }}
+            LEGAL_GATE_L1_L12_PASSED=${{ vars.CORE_FIGURE_ENABLED == 'true' && 'true' || 'false' }}
+            FACE_FIGURE_ENABLED=${{ vars.CORE_FIGURE_ENABLED == 'true' && 'true' || 'false' }}
+            FIGURE_GENERATOR=${{ vars.CORE_FIGURE_ENABLED == 'true' && 'runware' || 'fake' }}
+            FIGURE_TOTAL_CAP_YEN=${{ vars.CORE_FIGURE_TOTAL_CAP_YEN || '0' }}
+            R2_ACCOUNT_ID=${{ vars.CORE_R2_ACCOUNT_ID }}
+            R2_BUCKET=${{ vars.CORE_R2_BUCKET || 'obolo-core-media' }}
+            MEDIA_PUBLIC_BASE=${{ vars.CORE_MEDIA_PUBLIC_BASE }}
             CORS_ORIGINS=${{ vars.CORE_CORS_ORIGINS }}
           secrets: |
-            DATABASE_URL=obolo-core-test-database-url:latest
+            DATABASE_URL=obolo-core-database-url:latest
+            AUTH_PEPPER=obolo-core-auth-pepper:latest
+            MAIL_API_KEY=obolo-core-resend-api-key:latest
+            R2_ACCESS_KEY_ID=obolo-core-r2-access-key-id:latest
+            R2_SECRET_ACCESS_KEY=obolo-core-r2-secret-access-key:latest
+            ${{ vars.CORE_FIGURE_ENABLED == 'true' && 'RUNWARE_API_KEY=obolo-core-runware-api-key:latest' || '' }}
 
+      # NOTE: the path is /health, never /healthz (Cloud Run's front end reserves /healthz and answers 404 itself).
+      # Health and safety checks against the new revision (no mail is sent and nothing is created by them).
       - name: Check
         run: |
           URL="${{ steps.deploy.outputs.url }}"
-          for i in 1 2 3 4 5; do
-            if curl -fsS "$URL/healthz"; then echo; exit 0; fi
+          ok=""
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "$URL/health" > /tmp/health.json; then ok=1; break; fi
             sleep 5
           done
-          echo "::error::/healthz did not answer"; exit 1
+          [ -n "$ok" ] || { echo "::error::/health did not answer"; exit 1; }
+          cat /tmp/health.json; echo
+          grep -q '"db":"ok"' /tmp/health.json || { echo "::error::database not reachable"; exit 1; }
+          grep -q '"env":"real"' /tmp/health.json || { echo "::error::unexpected environment"; exit 1; }
+          grep -q '"test":false' /tmp/health.json || { echo "::error::the service says it is a test environment"; exit 1; }
+          grep -q '"devAuth":false' /tmp/health.json || { echo "::error::dev login is ON"; exit 1; }
+          grep -q "\"sha\":\"${GITHUB_SHA}\"" /tmp/health.json || { echo "::error::the running revision is not this commit"; exit 1; }
+          # the dev header must not log anybody in
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H 'x-dev-user: 00000000-0000-4000-8000-000000000000' "$URL/v1/me/profile")
+          [ "$code" = 401 ] || { echo "::error::a request without a token answered $code (expected 401)"; exit 1; }
+          # the web origin gets CORS headers and Vary: Origin; a foreign origin gets none
+          curl -si -X OPTIONS -H 'Origin: https://obolo.life' -H 'Access-Control-Request-Method: PUT' "$URL/v1/me/profile" > /tmp/cors.txt
+          grep -qi '^access-control-allow-origin: https://obolo.life' /tmp/cors.txt || { echo "::error::no CORS header for https://obolo.life"; exit 1; }
+          grep -qi '^vary: .*origin' /tmp/cors.txt || { echo "::error::no Vary: Origin"; exit 1; }
+          curl -si -X OPTIONS -H 'Origin: https://evil.example' -H 'Access-Control-Request-Method: PUT' "$URL/v1/me/profile" | grep -qi '^access-control-allow-origin' && { echo "::error::a foreign origin got a CORS header"; exit 1; }
+          echo "checks passed"
 
-# Repository variables used (no secrets live in GitHub for the core; the database URL is in Secret Manager):
-#   CORE_DEPLOY_ENABLED=true   switch (absent = this workflow does nothing)
+# Repository variables used (no secrets live in GitHub for the core; the keys are in Secret Manager):
+#   CORE_DEPLOY_ENABLED=true     switch (absent = this workflow does nothing)
 #   GCP_PROJECT_ID, GCP_PROJECT_NUMBER (existing)
-#   CORE_OLD_API_URL           the old API's address (the token bridge asks it GET /me)
-#   CORE_TEST_MEDIA_PUBLIC_BASE  public base of the core-test media bucket
-#   CORE_CORS_ORIGINS          optional extra web origins (comma list); obolo.life, www.obolo.life and the web's Vercel previews are built in
-#   CORE_TEST_CLOUDSQL_INSTANCE, CORE_RUNTIME_SA (optional overrides)
+#   CORE_MAIL_FROM              the NEW sender, e.g. "OBOLO ORDER <login@your-verified-domain>" (a domain verified at Resend)
+#   CORE_R2_ACCOUNT_ID          the Cloudflare account id (same account as the old bucket; not a secret)
+#   CORE_R2_BUCKET              optional, default obolo-core-media (the core's own bucket, NOT the old API's)
+#   CORE_MEDIA_PUBLIC_BASE      public base of that bucket (https://...; no trailing slash needed)
+#   CORE_CORS_ORIGINS           optional extra web origins (comma list); obolo.life, www.obolo.life and the web's Vercel previews are built in
+#   CORE_FIGURE_ENABLED=true    optional, DEFAULT OFF: opens the face photo -> figure generation (sets the three face flags true, FIGURE_GENERATOR=runware and mounts the secret
+#                               obolo-core-runware-api-key as RUNWARE_API_KEY); unset = everything stays off exactly as before. Owner steps: CORE-SETUP-JA.md
+#   CORE_FIGURE_TOTAL_CAP_YEN   optional, default 0 = no generation runs even when enabled; the total yen the figure jobs may cost (suggestion in CORE-SETUP-JA.md)
+#   CORE_WITH_FFPROBE=true      optional: put ffprobe in the image (audio / video uploads); default false
+#   CORE_CLOUDSQL_INSTANCE      default PROJECT:asia-northeast1:obolo-core-pg2
+#   CORE_RUNTIME_SA, GCP_DEPLOY_SA, GCP_WIF_PROVIDER (optional overrides)

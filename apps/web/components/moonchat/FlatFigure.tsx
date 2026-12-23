@@ -47,6 +47,8 @@ export type FlatFigureProps = {
   mc?: McSpec | null;
   /** what the saved profile puts on the stand-in head (animal ears + round sunglasses, lib/profile/look.ts); drawn as an SVG overlay at the eye line, null = nothing */
   acc?: Acc | null;
+  /** the member's own generated figure (512x768, stage 2B): drawn instead of the stand-in picture; the stand-in's mouth / blink overlays and motion stickers do not apply to it (null = the stand-in as before) */
+  figureUrl?: string | null;
 };
 
 const INK = '#3a2418';
@@ -59,11 +61,11 @@ const mix = (hex: string, to: string, k: number) => {
 };
 const seedOf = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 5);
 
-export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, stickers: given = null, flap = 'none', flapMs = FLAP_DWELL_MS, skipMotion = 0, onMotion, mc = null, acc = null }: FlatFigureProps) {
-  const stickers = usablePack(given) ? given : null;
+export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, stickers: given = null, flap = 'none', flapMs = FLAP_DWELL_MS, skipMotion = 0, onMotion, mc = null, acc = null, figureUrl = null }: FlatFigureProps) {
+  const stickers = !figureUrl && usablePack(given) ? given : null;
   const mcRef = useRef(mc);
   mcRef.current = mc;
-  const tint = useRecoloured(mc ? (stickers ? packUrls(stickers, flap !== 'none') : [`/lab/chibi2d/${id}.webp`]) : [], mc);
+  const tint = useRecoloured(mc ? (stickers ? packUrls(stickers, flap !== 'none') : [figureUrl ?? `/lab/chibi2d/${id}.webp`]) : [], mc);
   const fb = FACE_BOXES[id] ?? FACE_BOXES.e01;
   const uid = useId().replace(/:/g, '');
   const w = (h * ART.w) / ART.h;
@@ -206,13 +208,13 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
             ))
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={tint[`/lab/chibi2d/${id}.webp`] ?? `/lab/chibi2d/${id}.webp`} alt="" draggable={false} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
+            <img src={tint[figureUrl ?? `/lab/chibi2d/${id}.webp`] ?? figureUrl ?? `/lab/chibi2d/${id}.webp`} data-generated-figure={figureUrl ? '1' : undefined} crossOrigin={figureUrl && /^https?:/i.test(figureUrl) ? 'anonymous' : undefined} alt="" draggable={false} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
           )}
           {stickers && <canvas ref={r('mcanvas') as never} data-motion-canvas style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'none' }} />}
-          {acc && (acc.glasses || acc.ears) && (
+          {!figureUrl && acc && (acc.glasses || acc.ears) && (
             <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width={w} height={h} style={{ position: 'absolute', inset: 0 }} aria-hidden data-figure-acc={`${acc.glasses ?? ''}/${acc.ears ?? ''}`}><Accessories acc={acc} figure={id} /></svg>
           )}
-          <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width={w} height={h} style={{ position: 'absolute', inset: 0, overflow: 'visible', display: stickers ? 'none' : undefined }} aria-hidden>
+          <svg viewBox={`0 0 ${ART.w} ${ART.h}`} width={w} height={h} style={{ position: 'absolute', inset: 0, overflow: 'visible', display: stickers || figureUrl ? 'none' : undefined }} aria-hidden>
             <defs>
               <radialGradient id={skinGrad}>
                 <stop offset="0" stopColor={fb.skin} stopOpacity="1" />

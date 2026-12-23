@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MEMBER_COLOR_IDS, MemberColorId } from './user';
+import { Head3dDto } from './head';
 
 /**
  * Profile (name, birth year-month, member colour, robe style, avatar) and the age-tier rules.
@@ -204,6 +205,14 @@ export function permissionsOf(tier: AgeTier | null, flags: ProfileFlags, guardia
 
 // --- DTOs ------------------------------------------------------------------------------------------------------------------------
 /** PUT /v1/me/profile. `birth` is required until the server holds one, afterwards it may be left out (if sent it must equal the stored one). */
+/**
+ * The photo consent text (owner-supplied after the legal check, 2026-12): the version string is recorded with the two ticked boxes. Change the TEXT = change this
+ * string: every member is asked again (the photo route refuses an older version).
+ */
+export const FACE_PHOTO_CONSENT_VERSION = 'face-2026-12-v1';
+export const PhotoConsentInput = z.object({ version: z.string().min(1).max(40), adultConfirmed: z.boolean(), ownFaceConfirmed: z.boolean() }).strict();
+export type PhotoConsentInput = z.infer<typeof PhotoConsentInput>;
+
 export const ProfilePutBody = z
   .object({
     displayName: z.string(),
@@ -215,7 +224,7 @@ export const ProfilePutBody = z
      * only with avatar.kind 'face': the consent text version the member accepted (no photo is sent here). Under 18 the check mark
      * `guardianPermissionChecked: true` ("a parent / guardian allows my face") is REQUIRED; it is self-declared (legal item L4).
      */
-    faceConsent: z.object({ version: z.string().min(1).max(32), guardianPermissionChecked: z.boolean().optional() }).strict().optional(),
+    faceConsent: z.object({ version: z.string().min(1).max(32), guardianPermissionChecked: z.boolean().optional(), /** the photo consent card (both boxes); needed before POST /v1/me/profile/face-photo */ photoConsent: PhotoConsentInput.optional() }).strict().optional(),
     /** SUPERSEDED (junior high has no face any more): always refused with `not_allowed`; kept only so the field name stays reserved. */
     /**
      * one of GLASSES_IDS. REQUIRED for EVERY face avatar (adults too); not allowed with any other avatar kind (they have none).
@@ -230,7 +239,9 @@ export const ProfilePutBody = z
   .strict();
 export type ProfilePutBody = z.infer<typeof ProfilePutBody>;
 
-export const FaceConsentDto = z.object({ version: z.string(), acceptedAt: z.string(), guardianConsent: z.boolean(), guardianPermissionChecked: z.boolean() });
+export const FaceConsentDto = z.object({ version: z.string(), acceptedAt: z.string(), guardianConsent: z.boolean(), guardianPermissionChecked: z.boolean(),
+  /** the photo consent of the latest record: which text version, both boxes, and whether it is the CURRENT version (else the card is shown again); absent for older cores */
+  photoConsent: z.object({ version: z.string().nullable(), adultConfirmed: z.boolean(), ownFaceConfirmed: z.boolean(), current: z.boolean() }).optional() });
 export type FaceConsentDto = z.infer<typeof FaceConsentDto>;
 
 /** GET /v1/me/profile and the PUT answer. Birth year / month are NEVER returned, not even to the owner. */
@@ -258,6 +269,12 @@ export const ProfileDto = z.object({
   /** the latest recorded guardian-permission check mark (self-declared). Render the check box from this + `permissions.faceNeedsGuardianPermission`. */
   guardianPermissionChecked: z.boolean(),
   permissions: PermissionsDto,
+  /** the member's finished face figure (stage 2B); null / absent until generated */
+  figureUrl: z.string().nullable().optional(),
+  figureThumbUrl: z.string().nullable().optional(),
+  figureVersion: z.number().int().nullable().optional(),
+  /** the member's 3D head (stage 3B); null / absent until one exists */
+  head3d: Head3dDto.nullable().optional(),
 });
 export type ProfileDto = z.infer<typeof ProfileDto>;
 
@@ -273,6 +290,10 @@ export const PublicProfileDto = z.object({
   glassesId: GlassesId.nullable(),
   glassesWear: GlassesWear.nullable(),
   earsId: EarsId.nullable(),
+  figureUrl: z.string().nullable().optional(),
+  figureThumbUrl: z.string().nullable().optional(),
+  figureVersion: z.number().int().nullable().optional(),
+  head3d: Head3dDto.nullable().optional(),
 });
 export type PublicProfileDto = z.infer<typeof PublicProfileDto>;
 

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ANIMAL_IDS, GLASSES_IDS, MEMBER_COLOR_IDS, ROBE_STYLES, ageTierOf, birthProblem, checkDisplayName, profileOptions, ProfileDto, PublicProfileDto } from '@obolo/core-types';
+import { FACE_PHOTO_CONSENT_VERSION, ANIMAL_IDS, GLASSES_IDS, MEMBER_COLOR_IDS, ROBE_STYLES, ageTierOf, birthProblem, checkDisplayName, profileOptions, ProfileDto, PublicProfileDto } from '@obolo/core-types';
 import { coreFacePhotoOpen, createCoreAdapter } from '../../web/lib/profile/coreAdapter';
-import { initialDraft, reduce, toInput, checkName, type Draft } from '../../web/lib/profile/flow';
+import { initialDraft, reduce, toInput, checkName, PHOTO_CONSENT_VERSION as WEB_PHOTO_CONSENT_VERSION, type Draft } from '../../web/lib/profile/flow';
 import { EAR_IDS, LEGACY_EAR_IDS } from '../../web/lib/profile/ears';
 import { GLASSES_IDS as WEB_GLASSES } from '../../web/lib/profile/glasses';
 import { MEMBER_COLOR_IDS as WEB_COLORS } from '../../web/lib/planet/memberColor';
@@ -34,6 +34,10 @@ const adultDraft = (): Draft => {
   a({ t: 'ears', id: 'wolf' }); a({ t: 'colour', id: 'sky' }); a({ t: 'robe', v: 'full' });
   return d;
 };
+
+describe('the photo consent text version is the same string on both sides', () => {
+  it('web == core-types', () => expect(WEB_PHOTO_CONSENT_VERSION).toBe(FACE_PHOTO_CONSENT_VERSION));
+});
 
 describe('the web core adapter on the real server (adult)', () => {
   it('GET before a profile: incomplete, writable, face possible; PUT the flow\'s own body -> complete; GET again returns it; friends see the look', async () => {

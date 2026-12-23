@@ -25,16 +25,8 @@ export function registerProfileRoutes(app: FastifyInstance, d: ProfileDeps & { a
     const rel = await viewerRelation(db, v.id, id);
     if (rel === 'blocked') throw notFound('Not found');
     if (!mayEnter(rel, effectiveFriendsOnly(owner, d.clock()))) throw new CoreError('FRIENDS_ONLY', 'This member is for friends only');
-    return publicProfileOf(owner);
+    return publicProfileOf(owner, d.cfg.MEDIA_PUBLIC_BASE);
   });
 
-  /**
-   * STUB, on purpose: no photo is accepted, stored or processed. Face features stay closed until FACE_PHOTO_ENABLED=true AND the legal gate
-   * LEGAL_GATE_L1_L12_PASSED=true; even then there is no pipeline yet, so it answers 501 (it never pretends to work). Both flags false, or only
-   * one of them true, give the same 403 so the answer does not tell which gate is closed.
-   */
-  app.post('/v1/me/profile/face-photo', { preHandler: authed }, async () => {
-    if (!profileFlags(d.cfg).facePhoto) throw new CoreError('FEATURE_DISABLED', 'Face photos are not open yet');
-    throw new CoreError('NOT_IMPLEMENTED', 'Face photo processing does not exist yet');
-  });
+  // POST / GET /v1/me/profile/face-photo: the figure generation job (src/figure/routes.ts, registered from app.ts)
 }

@@ -19,9 +19,11 @@ export type LookInput = {
   glassesId?: string | null;
   glassesWear?: string | null;
   earsId?: string | null;
+  /** the member's own generated figure (stage 2B); absent / null = the stand-in chibi + overlay */
+  figureUrl?: string | null;
 };
 export type LookAcc = Acc;
-export type Look = { mc: McSpec | null; acc: LookAcc | null };
+export type Look = { mc: McSpec | null; acc: LookAcc | null; /** the generated figure's url, or null (draw the stand-in + `acc`) */ figureUrl?: string | null };
 
 const mixHex = (a: string, b: string, k: number) => { const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
 /** the lens tint of the sunglasses: the member colour a little in the dark blue (shared with the profile flow) */
@@ -34,7 +36,9 @@ export function lookOf(p: LookInput | null | undefined): Look {
   const ears = face && isEarId(p.earsId) ? p.earsId : null;
   const glasses = face && isGlassesId(p.glassesId) ? p.glassesId : null;
   const acc: LookAcc | null = ears || glasses ? { glasses, wear: p.glassesWear === 'forehead' ? 'forehead' : 'eyes', ears, lens: lensOf(p.memberColor) } : null;
-  return { mc, acc };
+  const figureUrl = face && typeof p.figureUrl === 'string' && p.figureUrl ? p.figureUrl : null;
+  // with a generated figure the glasses and ears are painted into it: no overlay
+  return figureUrl ? { mc, acc: null, figureUrl } : { mc, acc };
 }
 
 /** a stable stand-in chibi (one of the fictional sheets) for a core user id, so a friend always gets the same body */

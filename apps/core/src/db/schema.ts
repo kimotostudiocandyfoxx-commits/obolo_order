@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { bigint, boolean, index, integer, jsonb, pgTable, primaryKey, real, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 /**
  * M1 tables (CORE-DESIGN §1). The SQL is in migrations/0000_init.sql (written by hand: CHECKs, partial indexes); schema.test.ts
@@ -43,6 +43,13 @@ export const users = pgTable('users', {
   kind: text('kind').notNull().default('member'),
   status: text('status').notNull().default('active'),
   currentHeadVersion: integer('current_head_version'),
+  /** the finished face figure (migration 0011): version + storage keys of the 512x768 and 256x384 webp; null until one was generated */
+  figureVersion: integer('figure_version'),
+  figureKey: text('figure_key'),
+  figureThumbKey: text('figure_thumb_key'),
+  /** the member's own 3D head (migration 0015): current version and {keys, fit, colours}; null until one exists */
+  head3dVersion: integer('head3d_version'),
+  head3d: jsonb('head3d').$type<{ keys: { r?: string; m?: string; s?: string; card?: string }; fit: { s: number; dy: number; dx?: number; yaw?: number } | null; colours: { skin: string; hair: string } | null } | null>(),
   lastSeenAt: ts('last_seen_at'),
   test: boolean('test').notNull().default(false),
   createdAt: ts('created_at').notNull().defaultNow(),
@@ -163,6 +170,28 @@ export const headAssets = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.version, t.tier] })],
 );
 
+/** one face-figure generation (migration 0011): state, cost, counters. Never the photo. */
+export const figureJobs = pgTable(
+  'figure_jobs',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    state: text('state').notNull().default('generating'),
+    errorCode: text('error_code'),
+    attempts: smallint('attempts').notNull().default(0),
+    costCents: integer('cost_cents').notNull().default(0),
+    earsId: text('ears_id').notNull(),
+    route: text('route'),
+    seconds: real('seconds'),
+    version: integer('version'),
+    idemKey: text('idem_key'),
+    test: boolean('test').notNull().default(false),
+    createdAt: ts('created_at').notNull().defaultNow(),
+    finishedAt: ts('finished_at'),
+  },
+  (t) => [index('figure_jobs_user_idx').on(t.userId, t.createdAt)],
+);
+
 export const events = pgTable(
   'events',
   {
@@ -188,6 +217,10 @@ export const faceConsents = pgTable(
     guardianConsent: boolean('guardian_consent').notNull().default(false),
     /** the self-declared guardian-permission check mark (legal L4); NOT the server-set guardian consent above */
     guardianPermission: boolean('guardian_permission').notNull().default(false),
+    /** the photo consent text version shown (migration 0014) and the two boxes ticked before the camera opened */
+    photoConsentVersion: text('photo_consent_version'),
+    adultConfirmed: boolean('adult_confirmed').notNull().default(false),
+    ownFaceConfirmed: boolean('own_face_confirmed').notNull().default(false),
     test: boolean('test').notNull(),
     createdAt: ts('created_at').notNull().defaultNow(),
   },
@@ -250,4 +283,28 @@ export const sessions = pgTable(
   (t) => [index('sessions_user_idx').on(t.userId)],
 );
 
-export const allTables = { coreMeta, users, faceConsents, authIdentities, loginCodes, invites, sessions, friendships, blocks, media, works, workVersions, plazas, headAssets, events };
+/** one background 3D-head job (migration 0015): state, cost, counters. Never a photo. */
+export const head3dJobs = pgTable(
+  'head3d_jobs',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    state: text('state').notNull().default('queued'),
+    errorCode: text('error_code'),
+    attempts: smallint('attempts').notNull().default(0),
+    costCents: integer('cost_cents').notNull().default(0),
+    earsId: text('ears_id').notNull(),
+    figureVersion: integer('figure_version'),
+    route: text('route'),
+    seconds: real('seconds'),
+    version: integer('version'),
+    idemKey: text('idem_key'),
+    test: boolean('test').notNull().default(false),
+    createdAt: ts('created_at').notNull().defaultNow(),
+    startedAt: ts('started_at'),
+    finishedAt: ts('finished_at'),
+  },
+  (t) => [index('head3d_jobs_user_idx').on(t.userId, t.createdAt)],
+);
+
+export const allTables = { coreMeta, users, faceConsents, authIdentities, loginCodes, invites, sessions, friendships, blocks, media, works, workVersions, plazas, headAssets, figureJobs, head3dJobs, events };

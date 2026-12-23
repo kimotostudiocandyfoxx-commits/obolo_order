@@ -38,6 +38,7 @@ import { readWorkCard, workCardMeta, type CardItem } from '@/lib/moonchat/workCa
 import { BluenaSheet } from './BluenaSheet';
 import { AttachBubble, ATTACH_BTN_CSS } from './AttachBubble';
 import { MediaViewer } from './MediaViewer';
+import { bluenaIsCore, bluenaStore } from '@/lib/bluena/store';
 import { DELIVERY_MS, canReport, emptyLib, isSaved, receiverSideUnsent, reportEntry, saveReceived } from '@/lib/moonchat/attachMsg';
 import type { CollectionSource } from '@/lib/moon3d/collectionModel';
 import { useAttach } from './AttachTray';
@@ -605,10 +606,21 @@ export function MoonChatView(p: MoonChatViewProps) {
     const l = entries.find((x) => x.key === ek);
     const it = l?.cards?.[0];
     if (!l || !it || l.side !== 'them') return;
-    const bag = p.bagFull ? { usedBytes: 6_000_000_000, paidBytes: 5_000_000_000, over: true, overBytes: 1_000_000_000 } : { usedBytes: 120_000_000, paidBytes: 5_000_000_000, over: false, overBytes: 0 };
-    const r = saveReceived(lib, it, { id: friendId, name: NAMES[friendId] ?? '' }, bag, Date.now());
-    if (r.lib !== lib) setLib(r.lib);
-    if (r.state === 'full') { setEntries((c) => c.map((x) => (x.key === ek ? { ...x, saveNote: r.note } : x))); later(() => setEntries((c) => c.map((x) => (x.key === ek ? { ...x, saveNote: null } : x))), 4500); }
+    const apply = (over: boolean) => {
+      const bag = over ? { usedBytes: 6_000_000_000, paidBytes: 5_000_000_000, over: true, overBytes: 1_000_000_000 } : { usedBytes: 120_000_000, paidBytes: 5_000_000_000, over: false, overBytes: 0 };
+      const r = saveReceived(libRef.current, it, { id: friendId, name: NAMES[friendId] ?? '' }, bag, Date.now());
+      if (r.lib !== libRef.current) setLib(r.lib);
+      if (r.state === 'full') { setEntries((c) => c.map((x) => (x.key === ek ? { ...x, saveNote: r.note } : x))); later(() => setEntries((c) => c.map((x) => (x.key === ek ? { ...x, saveNote: null } : x))), 4500); }
+    };
+    // core on (?core=1): the core keeps the copy (idempotent, bag + 8888 rules, removed again when the sender unsends); this view only shows the quiet 'saved' state. Off: the mock library, as before.
+    if (bluenaIsCore()) {
+      void bluenaStore().collectMessage(ek.replace(/\.[a-z]$/, '')).then((res) => {
+        if (res.ok) apply(false);
+        else if (res.error.code === 'BAG_FULL' || res.error.code === 'SAVED_LIMIT') apply(true);
+      });
+      return;
+    }
+    apply(!!p.bagFull);
   };
   useEffect(() => {
     if (!p.mockRecv || !p.mockRecvUnsend) return;
@@ -1187,13 +1199,13 @@ export function MoonChatView(p: MoonChatViewProps) {
             <div data-duo-figure="friend" onClick={() => { if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ ...box('friend'), opacity: hidden ? 0 : 1, cursor: 'pointer', pointerEvents: 'auto' }}>
               {shadow}
               <div data-flip={needsFlip(friendId, 'left') ? 1 : 0} style={{ width: '100%', height: '100%', transform: (settled || seam) && needsFlip(friendId, 'left') ? 'scaleX(-1)' : 'none', transition: calm || seam ? 'none' : 'transform 280ms ease' }}>
-              <FlatFigure id={friendId} h={dz.figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} mc={p.looks?.friend?.mc ?? previewForFriend(friendId)} acc={p.looks?.friend?.acc ?? null} />
+              <FlatFigure id={friendId} h={dz.figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} mc={p.looks?.friend?.mc ?? previewForFriend(friendId)} acc={p.looks?.friend?.acc ?? null} figureUrl={p.looks?.friend?.figureUrl ?? null} />
               </div>
             </div>
             <div data-duo-figure="me" style={{ ...box('me'), opacity: settled || seam ? 1 : 0, ...(settled || seam ? null : { transform: `${tr('me')} translateX(40px)` }), transition: calm || seam ? 'none' : `transform ${FOCUS.moveMs}ms cubic-bezier(.2,.9,.25,1), filter ${FOCUS.moveMs}ms ease, opacity 300ms ease` }}>
               {shadow}
               <div data-flip={needsFlip(p.myFigureId ?? 'e01', 'right') ? 1 : 0} style={{ width: '100%', height: '100%', transform: needsFlip(p.myFigureId ?? 'e01', 'right') ? 'scaleX(-1)' : 'none' }}>
-              <FlatFigure id={p.myFigureId ?? 'e01'} h={dz.figH} plan={duoMe?.rp ?? null} lineKey={duoMe?.key ?? 'none'} mouth={false} calm={calm} stickers={p.myPack ?? null} mc={p.looks?.me?.mc ?? previewForMe()} acc={p.looks?.me?.acc ?? null} />
+              <FlatFigure id={p.myFigureId ?? 'e01'} h={dz.figH} plan={duoMe?.rp ?? null} lineKey={duoMe?.key ?? 'none'} mouth={false} calm={calm} stickers={p.myPack ?? null} mc={p.looks?.me?.mc ?? previewForMe()} acc={p.looks?.me?.acc ?? null} figureUrl={p.looks?.me?.figureUrl ?? null} />
               </div>
             </div>
           </div>
@@ -1202,7 +1214,7 @@ export function MoonChatView(p: MoonChatViewProps) {
       {!duo && (
       <div data-tap-figure data-floor={Math.round(floorY)} onClick={() => { if (cur) setCur({ ...cur, key: `${cur.key.split('.')[0]}.${Date.now()}` }); }} style={{ position: 'absolute', left: figLeft, top: figTop, width: figW, height: figH, transition: `transform ${cut ? CUTOVER_MS : 650}ms cubic-bezier(.2,.9,.25,1)${pv ? '' : `, opacity ${cut ? CUTOVER_MS : 300}ms ease`}`, transformOrigin: '50% 100%', cursor: 'pointer', ...figStyle, opacity: figStyle.opacity }}>
         <div aria-hidden data-ground-shadow style={{ position: 'absolute', left: '14%', right: '14%', bottom: (1 - feetFrac) * figH - figH * 0.03, height: figH * 0.06, borderRadius: '50%', background: '#0b0820', opacity: 0.42 }} />
-        <FlatFigure id={friendId} h={figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} mc={p.looks?.friend?.mc ?? previewForFriend(friendId)} acc={p.looks?.friend?.acc ?? null} />
+        <FlatFigure id={friendId} h={figH} plan={cur?.plan ?? null} lineKey={cur?.key ?? 'none'} mouth={p.mouth ?? false} calm={calm} stickers={p.stickers ?? null} skipMotion={skipN} onMotion={setMotionOn} mc={p.looks?.friend?.mc ?? previewForFriend(friendId)} acc={p.looks?.friend?.acc ?? null} figureUrl={p.looks?.friend?.figureUrl ?? null} />
         {cut && !calm && <CutDabs />}
       </div>
       )}

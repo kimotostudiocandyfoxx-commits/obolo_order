@@ -23,6 +23,7 @@ import { viewerRelation } from '../relation';
 import { blockedBetween, cutoffSql, iso, otherOfPair, pairKeyOf, rows, stableJson, str, uid, visibleSql, type ChatCtx } from './sql';
 import { lookOfRow } from './look';
 import { mediaUrl } from '../works/mapping';
+import { deleteCopiesOfMessage } from '../bluena/service';
 
 export type UserRow = typeof users.$inferSelect;
 type ThreadRow = typeof threads.$inferSelect;
@@ -143,29 +144,34 @@ interface MemberRowRaw {
   glasses_id: string | null;
   glasses_wear: string | null;
   ears_id: string | null;
+  figure_version: number | null;
+  figure_key: string | null;
+  figure_thumb_key: string | null;
+  head3d_version: number | null;
+  head3d: Parameters<typeof lookOfRow>[0]['head3d'];
   head: number | null;
   status: string;
 }
-const toMember = (r: MemberRowRaw): ChatMember => {
+const toMember = (r: MemberRowRaw, mediaBase: string): ChatMember => {
   const gone = r.status !== 'active';
-  return { userId: r.user_id, displayName: gone ? null : r.display_name, memberColor: gone ? null : (r.member_color as ChatMember['memberColor']), ...(gone ? lookOfRow({}) : lookOfRow({ robeStyle: r.robe_style, avatarKind: r.avatar_kind, avatarId: r.avatar_id, glassesId: r.glasses_id, glassesWear: r.glasses_wear, earsId: r.ears_id })), headVersion: gone ? null : r.head, gone, role: r.role };
+  return { userId: r.user_id, displayName: gone ? null : r.display_name, memberColor: gone ? null : (r.member_color as ChatMember['memberColor']), ...(gone ? lookOfRow({}) : lookOfRow({ robeStyle: r.robe_style, avatarKind: r.avatar_kind, avatarId: r.avatar_id, glassesId: r.glasses_id, glassesWear: r.glasses_wear, earsId: r.ears_id, figureVersion: r.figure_version, figureKey: r.figure_key, figureThumbKey: r.figure_thumb_key, head3dVersion: r.head3d_version, head3d: r.head3d }, mediaBase)), headVersion: gone ? null : r.head, gone, role: r.role };
 };
 
 /** the other active members of the given threads, oldest member first (a list shows up to 5 heads; the thread shows all) */
-async function membersOf(db: Db, viewerId: string, threadIds: string[], all: boolean): Promise<Map<string, ChatMember[]>> {
+async function membersOf(db: Db, mediaBase: string, viewerId: string, threadIds: string[], all: boolean): Promise<Map<string, ChatMember[]>> {
   const out = new Map<string, ChatMember[]>();
   if (!threadIds.length) return out;
   const ids = sql.join(threadIds.map((id) => sql`${id}::uuid`), sql`, `);
   const rs = await rows<MemberRowRaw>(
     db,
-    sql`SELECT tm.thread_id, tm.user_id, tm.role, u.display_name, u.member_color, u.robe_style, u.avatar_kind, u.avatar_id, u.glasses_id, u.glasses_wear, u.ears_id, u.current_head_version AS head, u.status
+    sql`SELECT tm.thread_id, tm.user_id, tm.role, u.display_name, u.member_color, u.robe_style, u.avatar_kind, u.avatar_id, u.glasses_id, u.glasses_wear, u.ears_id, u.figure_version, u.figure_key, u.figure_thumb_key, u.head3d_version, u.head3d, u.current_head_version AS head, u.status
         FROM thread_members tm JOIN users u ON u.id = tm.user_id
         WHERE tm.thread_id IN (${ids}) AND tm.left_at IS NULL ${all ? sql`` : sql`AND tm.user_id <> ${viewerId}::uuid`}
         ORDER BY tm.joined_at, tm.user_id`,
   );
   for (const r of rs) {
     const list = out.get(r.thread_id) ?? [];
-    if (all || list.length < 5) list.push(toMember(r));
+    if (all || list.length < 5) list.push(toMember(r, mediaBase));
     out.set(r.thread_id, list);
   }
   return out;
@@ -253,7 +259,7 @@ async function queryThreads(ctx: ChatCtx, viewerId: string, o: ListOpts): Promis
 }
 
 async function toSummaries(ctx: ChatCtx, viewerId: string, list: ThreadListRow[], allMembers = false): Promise<(ThreadSummaryDto & { _members: ChatMember[] })[]> {
-  const mem = await membersOf(ctx.db, viewerId, list.map((r) => r.id), allMembers);
+  const mem = await membersOf(ctx.db, ctx.mediaBase, viewerId, list.map((r) => r.id), allMembers);
   return list.map((r) => {
     const others = mem.get(r.id) ?? [];
     const dmOther = r.type === 'dm' ? others.find((m) => m.userId !== viewerId) : undefined;
@@ -489,6 +495,8 @@ export async function deleteMessage(ctx: ChatCtx, viewerId: string, threadId: st
     const [m] = await x.select().from(messages).where(and(eq(messages.id, messageId), eq(messages.threadId, threadId), eq(messages.senderId, viewerId), isNull(messages.deletedAt))).limit(1);
     if (!m) throw notFound('Message not found');
     await x.update(messages).set({ deletedAt: now, text: null, mediaId: null, workId: null, seconds: null, meta: {} }).where(eq(messages.id, messageId));
+    // policy A (UNSEND.md / ATTACHMENTS.md): every copy a receiver kept from this message goes too
+    await deleteCopiesOfMessage(x, messageId);
     await x.execute(sql`UPDATE thread_members SET rev = ${REV}, unread_count = CASE WHEN user_id <> ${viewerId}::uuid AND last_read_seq < ${m.seq} AND unread_count > 0 THEN unread_count - 1 ELSE unread_count END
       WHERE thread_id = ${threadId}::uuid AND left_at IS NULL`);
   });

@@ -287,7 +287,8 @@ export function chinOf(geo: THREE.BufferGeometry): number {
   for (let i = 0; i < P.count; i++) zMax = Math.max(zMax, P.getZ(i));
   let m = 1e9;
   for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i)) < 0.1 && P.getZ(i) > zMax - 0.15) m = Math.min(m, P.getY(i));
-  return m > 1e8 ? MOON_CHIN : m;
+  // stage 3B: a head fit's vertical offset (head units, + = up) is carried as a chin shift: the kit then seats the head that much higher / lower
+  return m > 1e8 ? MOON_CHIN : m - ((geo.userData.headDy as number | undefined) ?? 0);
 }
 /** the chin height (head units) the body's collar was fitted to */
 export const MOON_CHIN = 0.12;

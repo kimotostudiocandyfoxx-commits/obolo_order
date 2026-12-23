@@ -36,6 +36,14 @@ export const ERROR_CODES = [
   // profile
   'FEATURE_DISABLED',
   'NOT_IMPLEMENTED',
+  // Bluena collect (stage 3A): the numbers are the owner's (888 folders, 8888 saved works, 8888 per folder); BAG_FULL = the member's bag is over what they pay for
+  'FOLDER_LIMIT',
+  'FOLDER_FULL',
+  'SAVED_LIMIT',
+  'BAG_FULL',
+  'NOT_EMPTY',
+  'SMART_FOLDER',
+  'DUP_IN_FOLDER',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -71,4 +79,11 @@ export const ERROR_STATUS: Partial<Record<ErrorCode, number>> = {
   FORBIDDEN: 403,
   FEATURE_DISABLED: 403,
   NOT_IMPLEMENTED: 501,
+  FOLDER_LIMIT: 409,
+  FOLDER_FULL: 409,
+  SAVED_LIMIT: 409,
+  BAG_FULL: 409,
+  NOT_EMPTY: 409,
+  SMART_FOLDER: 403,
+  DUP_IN_FOLDER: 409,
 };
