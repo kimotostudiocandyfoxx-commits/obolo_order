@@ -64,7 +64,7 @@ export const FIG_BODY_URL = '/lab/head3d/body/body-fig.glb';
 export const FIG_BODY: BodyProfile = {
   url: FIG_BODY_URL, neck: 0.47, hipY: 0.19, hipX: 0.04, shoulderY: 0.4, shoulderX: 0.09, elbowY: 0.33, elbowX: 0.12, armDown: 0,
   walkHz: 1.6, runHz: 2.0, stride: strideFig(1, 0), strideRun: strideFig(1, 1), neckPatch: false, maskUrl: '/lab/head3d/body/body-fig.mask.png',
-  skinGate: (x, y) => (Math.abs(x) > 0.12 && y > 0.2 && y < 0.29) || (y > 0.45 && Math.abs(x) < 0.07),
+  skinGate: (x, y) => (Math.abs(x) > 0.125 && y > 0.2 && y < 0.24) || (y > 0.45 && Math.abs(x) < 0.07),
   rig(geo) {
     const P = geo.attributes.position as THREE.BufferAttribute;
     const out = new Float32Array(P.count * 4);

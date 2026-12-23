@@ -38,8 +38,10 @@ const LIN = new Float64Array(256); for (let i = 0; i < 256; i++) { const c = i /
 const L = new Float32Array(N), C = new Float32Array(N), Hh = new Float32Array(N);
 const lab = (px) => { for (let i = 0; i < N; i++) { const R = LIN[px[i * 4]], G = LIN[px[i * 4 + 1]], B = LIN[px[i * 4 + 2]]; const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B), m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B), s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B); const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, b = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s; L[i] = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s; C[i] = Math.hypot(a, b); Hh[i] = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360; } };
 // geometry regions (figure units): skin = hands (outside the torso, below the cuffs) and the neck stump; sleeve = the sleeves; hood = the hood's inside
+const handGeo = (o) => !Number.isNaN(Y[o]) && Math.abs(X[o]) > 0.115 && Y[o] > 0.2 && Y[o] < 0.262; // the fists (strong coat red above 0.232 is the robe's flank, see skinGeo); a lower flank panel of the robe is above / beside this box
+const handIsland = { };
 const redCoat = (o) => C[o] > 0.12 && angDist(Hh[o], 29) < 8 && L[o] < 0.55 && L[o] > 0.3; // strong coat red is never skin, whatever the geometry says (sleeve undersides, collar)
-const skinGeo = (o) => !Number.isNaN(Y[o]) && ((Math.abs(X[o]) > 0.115 && Y[o] > 0.2 && Y[o] < 0.285 && !(L[o] > 0.66 && C[o] < 0.13)) || (Y[o] > 0.452 && Math.abs(X[o]) < 0.035 && !redCoat(o)));
+const skinGeo = (o) => !Number.isNaN(Y[o]) && ((handGeo(o) && !(L[o] > 0.66 && C[o] < 0.13) && !(Y[o] > 0.232 && redCoat(o))) || (Y[o] > 0.452 && Math.abs(X[o]) < 0.035 && !redCoat(o)));
 const sleeveGeo = (o) => !Number.isNaN(Y[o]) && Math.abs(X[o]) > 0.1 && Y[o] > 0.285 && Y[o] < 0.45;
 const hemGeo = (o) => !Number.isNaN(Y[o]) && Y[o] > 0.125 && Y[o] < 0.2 && Math.abs(X[o]) > 0.05; // the robe hem (peach smudges sit in its corners)
 const px = Buffer.from(px0);
@@ -56,7 +58,7 @@ let fixed = 0;
   for (let it = 0; it < 40; it++) { let left = 0; const snap = Buffer.from(px); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = y * W + x; if (!todo[o]) continue; let r = 0, gg = 0, b = 0, k = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const q = yy * W + xx; if (todo[q] || !cov[q]) continue; r += snap[q * 4]; gg += snap[q * 4 + 1]; b += snap[q * 4 + 2]; k++; } if (k) { px[o * 4] = r / k; px[o * 4 + 1] = gg / k; px[o * 4 + 2] = b / k; todo[o] = 0; fixed++; } else left++; } if (!left) break; }
 }
 // ---- 0b. the hands: Tripo's texture carries brown glyph-like smudges; the hands keep their own skin colour but lose the blotches (heavy blur of the skin pixels mixed in, shading kept at 30 %)
-{ const hand = new Uint8Array(N); for (let o = 0; o < N; o++) hand[o] = cov[o] && !Number.isNaN(Y[o]) && Math.abs(X[o]) > 0.115 && Y[o] > 0.2 && Y[o] < 0.285 && L[o] < 0.66 && L[o] > 0.2 && C[o] > 0.045 && C[o] < 0.25 && angDist(Hh[o], 45) < 30 ? 1 : 0;
+{ const hand = new Uint8Array(N); for (let o = 0; o < N; o++) hand[o] = cov[o] && handGeo(o) && L[o] < 0.66 && L[o] > 0.2 && C[o] > 0.045 && C[o] < 0.25 && angDist(Hh[o], 45) < 30 ? 1 : 0;
   // the glyph-like blotches are redder and stronger than the skin (C > 0.13 or hue < 36): they take the hand's own clean skin colour
   const blot = new Uint8Array(N), acc = [[0, 0, 0, 0], [0, 0, 0, 0]];
   for (let o = 0; o < N; o++) if (hand[o]) { if (C[o] > 0.13 || Hh[o] < 36) blot[o] = 1; else { const a = acc[X[o] > 0 ? 1 : 0]; a[0] += px[o * 4]; a[1] += px[o * 4 + 1]; a[2] += px[o * 4 + 2]; a[3]++; } }
@@ -90,6 +92,8 @@ for (let o = 0; o < N; o++) if (al[o] && Z[o] > 0 && Y[o] > 0.085 && Y[o] < 0.2 
 // holes: single specks (a few texels) that no rule caught inside coat or trim take the mask of their surroundings (stage 3B round 4: red dots in the white robe)
 { const rr = Math.max(2, Math.round(3 * SC)), cb = box(coat, rr), tb2 = box(trim, rr);
   for (let o = 0; o < N; o++) { if (!al[o] || coat[o] + trim[o] > 0.5) continue; if (Math.abs(X[o]) < 0.05 && Y[o] < 0.3) continue; if (Z[o] < 0 && false) continue; const m = cb[o] + tb2[o]; if (m > 0.8) { if (cb[o] >= tb2[o]) coat[o] = 1; else trim[o] = 1; } } }
+// colour-range fallback (bake-off B): any reddish texel outside skin (hands, neck) and the trousers that no mask rule claimed is coat: halos, specks and dark red edges follow the robe colour
+for (let o = 0; o < N; o++) { if (!cov[o] || skinGeo(o) || Number.isNaN(Y[o])) continue; if (Math.abs(X[o]) < 0.038 && Y[o] < 0.3) continue; const red = (1 - ss(10, 22, angDist(Hh[o], 29))) * ss(0.05, 0.085, C[o]) * (L[o] < 0.8 ? 1 : 0); if (red > coat[o]) coat[o] = red * (1 - Math.min(1, trim[o])); }
 // blue: gem (the component at the clasp height) and tassels (the others), by 3D height
 const blue = new Uint8Array(N), blueloose = new Float32Array(N);
 for (let o = 0; o < N; o++) { const db = angDist(Hh[o], 258); // the atlas' navy is duller than the 2D picture's blue (chroma 0.03-0.06 at L 0.3-0.4): the chroma gate is lower, the hue window the same family
@@ -125,6 +129,7 @@ for (let o = 0; o < N; o++) {
 }
 // gutters: the masks (and the colours) are padded into the texels no triangle covers, so a bilinear read at an island border never mixes in an empty mask texel
 for (let it = 0; it < 8; it++) { const snap = Buffer.from(out), done = new Uint8Array(N); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = y * W + x; if (cov[o]) continue; let r = 0, g = 0, b = 0, a = 0, k = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const q = yy * W + xx; if (!cov[q] && !pad[q]) continue; r += snap[q * 4]; g += snap[q * 4 + 1]; b += snap[q * 4 + 2]; a += snap[q * 4 + 3]; k++; } if (k) { out[o * 4] = r / k; out[o * 4 + 1] = g / k; out[o * 4 + 2] = b / k; out[o * 4 + 3] = a / k; done[o] = 1; } } for (let o = 0; o < N; o++) if (done[o]) pad[o] = 1; }
+{ const prot = Buffer.alloc(N); for (let o = 0; o < N; o++) prot[o] = cov[o] && skinGeo(o) ? 255 : 0; await sharp(prot, { raw: { width: W, height: H, channels: 1 } }).png().toFile(`${pre}.protect.png`); } // skin (hands, neck stump): never recoloured, by the bake
 await sharp(out, { raw: { width: W, height: H, channels: 4 } }).png().toFile(`${pre}.mask.png`);
 await sharp(dbg, { raw: { width: W, height: H, channels: 4 } }).resize(512, 512).png().toFile(`${pre}.debug.png`);
 await sharp(px, { raw: { width: W, height: H, channels: 4 } }).removeAlpha().webp({ quality: 88 }).toFile(`${pre}.clean.webp`);
