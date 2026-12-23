@@ -1,0 +1,13 @@
+{
+ "note": "Stage 3B feasibility (design/spec/moon-core/HEAD3D-3B.md): SYNTHETIC fictional people only. figure = the stage-2B generated figure (round sunglasses + animal ears painted in) of the fixture photo in ../e2e/out/<id>/photo.webp",
+ "criticModel": "google:gemini@3.8-flash",
+ "chibiModel": "openai:gpt-image@2.5-sunburst",
+ "tripoModel": "tripo:v3.1@0",
+ "people": [
+  { "id": "e02", "ears": "dog", "figure": "apps/web/public/lab/face-figure/e02.D.webp", "hair": "black high-top fade, dark skin" },
+  { "id": "e05", "ears": "squirrel", "figure": "apps/web/public/lab/face-figure/e05.D.webp", "hair": "ginger curls, freckles" },
+  { "id": "e10", "ears": "fox", "figure": "apps/web/public/lab/face-figure/e10.D.webp", "hair": "platinum ponytail, pale skin" },
+  { "id": "e03", "ears": "bear", "cover": "turban", "figure": "apps/web/public/lab/face-figure/e03.D.webp", "hair": "navy turban, full beard" },
+  { "id": "e07", "ears": "sheep", "figure": "apps/web/public/lab/face-figure/e07.D.webp", "hair": "long box braids, dark skin" }
+ ]
+}
