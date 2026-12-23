@@ -61,6 +61,7 @@ jobs:
             design/style-ac/planetmini/e2e
             design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp
             apps/web/public/lab/face-figure
+            design/style-ac/planetmini/e2e-fig
             scripts/head3d
             scripts/planet-mini/qa_head.mjs
           sparse-checkout-cone-mode: false
