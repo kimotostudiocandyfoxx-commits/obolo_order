@@ -30,7 +30,7 @@ on:
         required: false
         default: ''
       script:
-        description: 'e2e = the old chain (photo to Tripo); figure = stage 3B: finished figure (glasses + ears) to head views to Tripo (scripts/head3d/figure-lab.mjs, dir needs people.json with figure paths)'
+        description: 'e2e = the old chain (photo to Tripo); core = stage 3B: the REAL core adapters (apps/core/src/head3d + scripts/head3d/core-lab.mts); figure = stage 3B: finished figure (glasses + ears) to head views to Tripo (scripts/head3d/figure-lab.mjs, dir needs people.json with figure paths)'
         required: false
         default: 'e2e'
       dry:
@@ -61,6 +61,7 @@ jobs:
             design/style-ac/planetmini/e2e
             design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp
             apps/web/public/lab/face-figure
+            apps/core/src/head3d
             design/style-ac/planetmini/e2e-fig
             scripts/head3d
             scripts/planet-mini/qa_head.mjs
@@ -75,7 +76,7 @@ jobs:
           node-version: 22
       - name: Tools
         run: |
-          mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 @gltf-transform/functions@4.5.1 meshoptimizer@1.3.0 2>&1 | tail -1
+          mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp tsx@4.23.15 @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 @gltf-transform/functions@4.5.1 meshoptimizer@1.3.0 2>&1 | tail -1
       - name: Run
         env:
           DIR: ${{ github.event.inputs.dir }}
@@ -95,7 +96,8 @@ jobs:
           fi
           unset GH_RUNWARE_KEY
           export M3D_TOOLS=$PWD/tools ONLY="$ONLY_IDS" STAGES="$STAGES_IN" MAX_YEN="$MAXY" PAR="$PAR_IN"
-          if [ "$SCRIPT_IN" = "figure" ]; then DRY="${DRY_IN:-1}" node scripts/head3d/figure-lab.mjs "$DIR"; else node scripts/head3d/e2e.mjs "$DIR"; fi
+          if [ "$SCRIPT_IN" = "core" ]; then DRY="${DRY_IN:-1}" HEAD3D_LIBS_DIR=$PWD/tools tools/node_modules/.bin/tsx scripts/head3d/core-lab.mts "$DIR"
+          elif [ "$SCRIPT_IN" = "figure" ]; then DRY="${DRY_IN:-1}" node scripts/head3d/figure-lab.mjs "$DIR"; else node scripts/head3d/e2e.mjs "$DIR"; fi
       - name: Raw models of earlier runs (artifacts)
         if: always() && github.event.inputs.prev_runs != ''
         env:
@@ -136,7 +138,7 @@ jobs:
           git config user.name "head3d-e2e"
           git config user.email "head3d-e2e@users.noreply.github.com"
           git add -f "$DIR/out/log.md" "$DIR/out/steps.jsonl" 2>/dev/null || true
-          for p in "$DIR"/out/*/*.webp "$DIR"/out/*/views "$DIR"/out/*/tripo.done "$DIR"/out/*/tiers; do
+          for p in "$DIR"/out/*/*.webp "$DIR"/out/*/core "$DIR"/out/*/views "$DIR"/out/*/tripo.done "$DIR"/out/*/tiers; do
             [ -e "$p" ] && git add -f "$p"
           done
           git diff --cached --quiet && exit 0
