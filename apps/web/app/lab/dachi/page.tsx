@@ -175,7 +175,8 @@ function Dachi() {
       ))}
     </>}
 
-    <div style={{ marginTop: 'auto', paddingTop: 12 }}>
+    <div style={{ marginTop: 'auto', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <PlateButton t={T} seed={98} onClick={() => window.location.assign('/lab/enter')} data-cta="to-plaza">ひろばへ</PlateButton>
       <PlateButton t={T} seed={99} primary={false} onClick={() => window.location.assign('/lab/moon-chat')} data-cta="to-chat">チャットへ</PlateButton>
     </div>
   </>);

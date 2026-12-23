@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Moon3DLab } from './Moon3DLab';
+import { Moon3DLab, type Moon3DLabProps } from './Moon3DLab';
 import { preloadSofaAssets } from './SofaModel';
 import { loadShellGlb } from './shellGlb';
 import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
@@ -23,7 +23,7 @@ if (typeof window !== 'undefined') {
 
 type Booted = { __moon3d?: unknown };
 
-export function Moon3DPlaza() {
+export function Moon3DPlaza(props: Moon3DLabProps = {}) {
   const [mounted, setMounted] = useState(false);
   const [veil, setVeil] = useState<'on' | 'fading' | 'off'>('on');
   useEffect(() => { setMounted(true); }, []);
@@ -39,7 +39,7 @@ export function Moon3DPlaza() {
   }, []);
   return (
     <>
-      {mounted && <Moon3DLab />}
+      {mounted && <Moon3DLab {...props} />}
       {veil !== 'off' && <div data-moon3d-veil aria-hidden style={{ position: 'fixed', inset: 0, zIndex: 3, pointerEvents: 'none', opacity: veil === 'fading' ? 0 : 1, transition: 'opacity 600ms ease' }} className="moon3d-veil" />}
       <style>{`
         .moon3d-veil { background: radial-gradient(120% 70% at 50% 108%, #3a3f78 0%, rgba(58,63,120,0) 62%), radial-gradient(60% 40% at 30% 18%, rgba(120,130,200,.28) 0%, rgba(120,130,200,0) 70%), linear-gradient(#0d1334 0%, #1b2150 70%, #2b2f66 100%); overflow: hidden; }
