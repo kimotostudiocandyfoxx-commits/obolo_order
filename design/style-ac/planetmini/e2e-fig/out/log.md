@@ -1,0 +1,5 @@
+- 2026-12-23T04:31 run: 3 people, dry=false, stages all, cap ¥200, estimate ¥188 (¥62.6 each)
+- 2026-12-23T04:34 e02: done, steps ¥60.7
+- 2026-12-23T04:34 e10: done, steps ¥60.6
+- 2026-12-23T04:34 e05: done, steps ¥60.7
+- 2026-12-23T04:34 run total: $1.1746 (about ¥182.1)
