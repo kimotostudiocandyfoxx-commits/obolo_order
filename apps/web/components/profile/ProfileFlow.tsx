@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Rea
 import { Carousel } from './Carousel';
 import { photoStateOf, shrinkPhoto, newIdempotencyKey, type FigureApi, type FigureStatus } from '@/lib/profile/figureClient';
 import { Stage2D } from './Stage2D';
+import type { PhotoState, StageComponent, StageProps, StageStep } from '@/lib/profile/stage';
+import { GEN_IDLE, genKey, genReduce, mockGenerator, type PhotoGenerator } from '@/lib/profile/gen';
 import { PhotoConsentCard, type PhotoConsentState } from './PhotoConsent';
-import type { StageComponent, StageProps, StageStep } from '@/lib/profile/stage';
 import { ListsCtx, pickLists, useLists, type ListIds } from './lists';
 import { EarsIcon, GlassesIcon, MaskArt, type Acc } from './Glasses';
 import { MASKS, maskJa, type MaskId } from '@/lib/profile/masks';
@@ -43,6 +44,8 @@ export type ProfileFlowProps = {
   lists?: ListIds;
   /** the visual STAGE (top area); default = the 2D one. Swap in another with the same props (lib/profile/stage.ts) */
   Stage?: StageComponent;
+  /** the photo -> figure generation (Stage 2C wait). Default: the MOCK (3 s, nothing leaves the page); core's real generator is passed here */
+  generator?: PhotoGenerator;
   /** the animal step's look (lab flag): big (default) | holo | mirrors */
   animalStage?: 'mirrors' | 'holo' | 'big';
   /** show the small "test only" notes (lab) */
@@ -99,7 +102,7 @@ const Title = ({ t, children, sub }: { t: Tokens; children: ReactNode; sub?: Rea
 );
 const Note = ({ t, children, color }: { t: Tokens; children: ReactNode; color?: string }) => <p style={{ margin: '10px 4px 0', fontFamily: FONT, fontWeight: 500, fontSize: 14, lineHeight: 1.5, color: color ?? t.sub }}>{children}</p>;
 
-export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, Stage = Stage2D as StageComponent, animalStage = 'mirrors', onSaved, onDone, figureApi }: ProfileFlowProps) {
+export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, Stage = Stage2D as StageComponent, animalStage = 'mirrors', generator, onSaved, onDone, figureApi }: ProfileFlowProps) {
   const t = TOKENS[look];
   const [d, dispatch] = useReducer(reduce, undefined, () => ({ ...initialDraft(), ...initial }));
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -117,6 +120,21 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
   // a photo choice that lost its right (younger birth) frees the picture too
   useEffect(() => { if (!canPhoto && photoUrl) setPhotoUrl((u) => { if (u) URL.revokeObjectURL(u); return null; }); }, [canPhoto, photoUrl]);
 
+  // ---- the generation wait: starts when the animal is confirmed (the ears are baked into the picture), runs while colour is picked, drives photo.state for the stage
+  const [gen, genDispatch] = useReducer(genReduce, GEN_IDLE);
+  const fallbackGen = useMemo(() => mockGenerator('fast'), []);
+  const genFn = generator ?? fallbackGen;
+  const genIn = useRef({ photoUrl, ears: d.ears });
+  genIn.current = { photoUrl, ears: d.ears };
+  useEffect(() => { genDispatch({ t: 'reset' }); }, [photoUrl]); // a new / dropped picture: the old wait is void
+  useEffect(() => {
+    if (gen.state !== 'generating' || !genIn.current.photoUrl) return;
+    const ac = new AbortController();
+    genFn({ photoUrl: genIn.current.photoUrl, ears: genIn.current.ears }, ac.signal).then((r) => { if (!ac.signal.aborted) genDispatch(r.ok ? { t: 'ok', figureUrl: r.figureUrl } : { t: 'fail' }); }, () => { if (!ac.signal.aborted) genDispatch({ t: 'fail' }); });
+    return () => ac.abort();
+  }, [gen.state, gen.attempt, genFn]);
+  const needGen = !!photoUrl;
+  const [shutterTick, setShutterTick] = useState(0);
   // --- figure generation (stage 2B): the photo stays in memory (fileRef), is sent once when the animal is chosen, and is dropped once the figure is ready or the flow ends ---
   // the photo consent card (owner-supplied, before the camera): both boxes + the button open the mirror; going back before the face step asks again
   const [consent, setConsent] = useState<PhotoConsentState>({ adult: false, own: false });
@@ -129,6 +147,8 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
   const startedRef = useRef(false);
   const idemRef = useRef<string | null>(null);
   const [job, setJob] = useState<FigureStatus | null>(null);
+  const [jobAt, setJobAt] = useState<number | null>(null); // when the current wait began (the waiting picture's clock)
+  const figureReady = figureApi ? (!photoUrl || job?.state === 'ready') : (!needGen || gen.state === 'ready');
   const aliveRef = useRef(true);
   useEffect(() => () => { aliveRef.current = false; fileRef.current = null; }, []);
   const poll = useCallback(async () => {
@@ -145,6 +165,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
     const blob = fileRef.current;
     if (!figureApi || !blob) return;
     startedRef.current = true;
+    setJobAt(Date.now());
     setJob({ state: 'generating', jobId: null, figureUrl: null, figureThumbUrl: null, figureVersion: null, errorCode: null, remainingToday: 0 });
     // the server reads the animal and the face consent from the SAVED profile: save it now (the colour is provisional until the colour step)
     const input = toInput({ ...dd, colour: dd.colour ?? MEMBER_COLOR_IDS[0] }, now, consentRef.current);
@@ -175,12 +196,18 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
   const camRef = useRef<HTMLInputElement>(null);
   const stageEl = (step: StageStep) => (
     <Stage step={step} animal={d.ears} colour={d.colour} robe={d.robe} glasses={d.glasses} colours={MEMBER_COLOR_IDS}
-      photo={{ state: figureApi ? photoStateOf(job, !!photoUrl) : photoUrl ? 'captured' : 'idle', url: photoUrl }} figureUrl={job?.state === 'ready' ? job.figureUrl : null} onShutter={() => camRef.current?.click()}
+      photo={{ state: (figureApi ? photoStateOf(job, !!photoUrl) : (step === 'colour' || step === 'confirm') ? gen.state : photoUrl ? 'captured' : 'idle') as PhotoState, url: photoUrl, startedAt: figureApi ? jobAt : gen.startedAt }} figureUrl={job?.state === 'ready' ? job.figureUrl : null} onShutter={() => camRef.current?.click()} onCapture={onFile} onRetake={dropPhoto} shutterTick={shutterTick}
       onRotate={(delta) => dispatch({ t: 'colour', id: MEMBER_COLOR_IDS[((Math.max(0, MEMBER_COLOR_IDS.findIndex((c) => c === d.colour)) + delta) % MEMBER_COLOR_IDS.length + MEMBER_COLOR_IDS.length) % MEMBER_COLOR_IDS.length] })}
-      animals={L.ears.map((e) => e.id)} onPickAnimal={(id) => dispatch({ t: 'ears', id })} onRetry={() => { startedRef.current = false; void startFigure(d); }} animalStage={animalStage} {...({ wide } as object)} />
+      animals={L.ears.map((e) => e.id)} onPickAnimal={(id) => dispatch({ t: 'ears', id })} onRetry={() => { if (figureApi) { startedRef.current = false; void startFigure(d); } else genDispatch({ t: 'retry', now: Date.now() }); }} animalStage={animalStage} {...({ wide } as object)} />
   );
   // leaving the animal (ears) step with a photo in hand starts the generation (the ears are painted in, so the animal must be chosen first)
-  const go = () => { if (figureApi && d.step === 'ears' && fileRef.current && !startedRef.current) void startFigure(d); dispatch({ t: 'next', now }); };
+  const go = () => {
+    if (d.step === 'ears' && canAdvance(d, now)) {
+      if (figureApi) { if (fileRef.current && !startedRef.current) void startFigure(d); }
+      else if (photoUrl) genDispatch({ t: 'start', now: Date.now(), key: genKey(photoUrl, d.ears) as string });
+    }
+    dispatch({ t: 'next', now });
+  };
   const back = () => dispatch({ t: 'back' });
 
   const submit = async () => {
@@ -216,7 +243,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
         <div className="pf-body" key={done ? 'done' : d.step}>
           <div className={`pf-step${d.step === 'ears' || (d.step === 'face' && !done) ? ' pf-still' : ''}`} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
             {done ? <Done t={t} p={done} stageEl={stageEl} /> : d.step === 'name' ? <NameStep t={t} d={d} dispatch={dispatch} /> : d.step === 'birth' ? <BirthStep t={t} d={d} dispatch={dispatch} now={now} />
-              : d.step === 'face' ? <FaceStep consent={consent} setConsent={setConsent} consentOk={consentOk} setConsentOk={setConsentOk} t={t} d={d} dispatch={dispatch} canPhoto={canPhoto} showPhoto={showPhoto} photoUrl={photoUrl} photoErr={photoErr} onFile={onFile} onDrop={dropPhoto} labNotes={labNotes} now={now} wide={wide} stageEl={stageEl} camRef={camRef} />
+              : d.step === 'face' ? <FaceStep consent={consent} setConsent={setConsent} consentOk={consentOk} setConsentOk={setConsentOk} t={t} d={d} dispatch={dispatch} canPhoto={canPhoto} showPhoto={showPhoto} photoUrl={photoUrl} photoErr={photoErr} onFile={onFile} onDrop={dropPhoto} labNotes={labNotes} now={now} wide={wide} stageEl={stageEl} camRef={camRef} onShoot={() => setShutterTick((n) => n + 1)} />
               : d.step === 'ears' ? <EarsStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} animalStage={animalStage} />
               : d.step === 'colour' ? <ColourStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} />
               : d.step === 'glasses' ? <GlassesStep t={t} d={d} dispatch={dispatch} now={now} wide={wide} />
@@ -228,7 +255,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
           {done ? (
             <PlateButton t={t} seed={91} onClick={() => onDone?.(done)} data-cta="start">つきへ いく</PlateButton>
           ) : d.step === 'confirm' ? (
-            <PlateButton t={t} seed={90} disabled={saving || !canAdvance(d, now)} onClick={submit} data-cta="create">{saving ? 'ちょっと まってね' : 'これで はじめる'}</PlateButton>
+            <PlateButton t={t} seed={90} disabled={saving || !canAdvance(d, now) || !figureReady} onClick={submit} data-cta="create">{saving ? 'ちょっと まってね' : 'これで はじめる'}</PlateButton>
           ) : (
             <PlateButton t={t} seed={80 + stepIdx} disabled={!canAdvance(d, now)} onClick={go} data-cta="next">つぎへ</PlateButton>
           )}
@@ -328,10 +355,10 @@ function MaskPicker({ t, d, value, onPick, wide }: { t: Tokens; d: Draft; value:
 
 const MODE_JA = { photo: 'しゃしん', animal: 'どうぶつ', mask: 'おめん' } as const;
 /** the controls under the mirror stage: a small shutter mark (the mirror itself is also tappable) + the hidden camera input */
-function ShutterControls({ t, camRef, onFile }: { t: Tokens; camRef: React.RefObject<HTMLInputElement | null>; onFile: (f: File | null | undefined) => void }) {
+function ShutterControls({ t, camRef, onFile, onShoot }: { onShoot?: () => void; t: Tokens; camRef: React.RefObject<HTMLInputElement | null>; onFile: (f: File | null | undefined) => void }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'center', padding: '4px 0 12px' }}>
-      <button type="button" onClick={() => camRef.current?.click()} aria-label="さつえい" data-camera style={{ width: 64, height: 64, borderRadius: '50%', border: `4px solid ${t.ink}`, background: 'none', padding: 6, cursor: 'pointer' }}>
+      <button type="button" onClick={() => (onShoot ? onShoot() : camRef.current?.click())} aria-label="さつえい" data-camera style={{ width: 64, height: 64, borderRadius: '50%', border: `4px solid ${t.ink}`, background: 'none', padding: 6, cursor: 'pointer' }}>
         <span style={{ display: 'block', width: '100%', height: '100%', borderRadius: '50%', background: t.ring, border: `3px solid ${t.plateLine}` }} />
       </button>
       <input ref={camRef} type="file" accept="image/*" capture="user" hidden data-input-camera onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
@@ -339,7 +366,7 @@ function ShutterControls({ t, camRef, onFile }: { t: Tokens; camRef: React.RefOb
   );
 }
 
-function FaceStep({ consent, setConsent, consentOk, setConsentOk, t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onFile, onDrop, labNotes, now, wide, stageEl, camRef }: SP & { consent: PhotoConsentState; setConsent: (v: PhotoConsentState) => void; consentOk: boolean; setConsentOk: (v: boolean) => void; stageEl: (s: StageStep) => React.ReactNode; camRef: React.RefObject<HTMLInputElement | null>; canPhoto: boolean; showPhoto: boolean; photoUrl: string | null; photoErr: string | null; onFile: (f: File | null | undefined) => void; onDrop: () => void; labNotes: boolean; now?: Date; wide: boolean }) {
+function FaceStep({ onShoot, consent, setConsent, consentOk, setConsentOk, t, d, dispatch, canPhoto, showPhoto, photoUrl, photoErr, onFile, onDrop, labNotes, now, wide, stageEl, camRef }: SP & { onShoot: () => void; consent: PhotoConsentState; setConsent: (v: PhotoConsentState) => void; consentOk: boolean; setConsentOk: (v: boolean) => void; stageEl: (s: StageStep) => React.ReactNode; camRef: React.RefObject<HTMLInputElement | null>; canPhoto: boolean; showPhoto: boolean; photoUrl: string | null; photoErr: string | null; onFile: (f: File | null | undefined) => void; onDrop: () => void; labNotes: boolean; now?: Date; wide: boolean }) {
   const kinds = avatarKinds(d, showPhoto, now);
   const mode = d.face && kinds.includes(d.face.kind) ? d.face.kind : kinds[0];
   const cam = useRef<HTMLInputElement>(null), lib = useRef<HTMLInputElement>(null);
@@ -375,7 +402,7 @@ function FaceStep({ consent, setConsent, consentOk, setConsentOk, t, d, dispatch
       {adult && mode === 'photo' && !consentOk ? (
         <PhotoConsentCard t={t} value={consent} onChange={setConsent} onConfirm={() => setConsentOk(true)} />
       ) : adult && mode === 'photo' ? (
-        <><div aria-hidden style={{ visibility: 'hidden' }}><Title t={t}>なりたい動物</Title></div>{stageEl('photo')}<ShutterControls t={t} camRef={camRef} onFile={onFile} /></>
+        <><div aria-hidden style={{ visibility: 'hidden' }}><Title t={t}>なりたい動物</Title></div>{stageEl('photo')}<ShutterControls t={t} camRef={camRef} onFile={onFile} onShoot={onShoot} /></>
       ) : mode === 'mask' ? (
         <MaskPicker t={t} d={d} value={d.face?.kind === 'mask' ? d.face.id : null} onPick={pickM} wide={wide} />
       ) : mode === 'animal' ? (

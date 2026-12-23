@@ -47,7 +47,7 @@ function usePrev<T>(v: T, ms: number): { cur: T; prev: T | null; tick: number } 
   return st;
 }
 
-function Glass({ glass, photoUrl, children }: { glass: { cx: number; cy: number; d: number }; photoUrl: string | null; children?: React.ReactNode }) {
+export function Glass({ glass, photoUrl, children }: { glass: { cx: number; cy: number; d: number }; photoUrl: string | null; children?: React.ReactNode }) {
   return (
     <span data-glass style={{ position: 'absolute', left: `${(glass.cx - glass.d / 2) * 100}%`, top: `${(glass.cy - glass.d / 2) * 100}%`, width: `${glass.d * 100}%`, height: `${glass.d * 100}%`, borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center',
       WebkitMaskImage: 'radial-gradient(circle, #000 80%, transparent 100%)', maskImage: 'radial-gradient(circle, #000 80%, transparent 100%)' }}>

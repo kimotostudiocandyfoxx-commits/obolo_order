@@ -25,7 +25,7 @@ export type StageProps = {
   glasses: GlassesId | null;
   /** the colours in the order the colour step rotates through them */
   colours: readonly MemberColorId[];
-  photo: { state: PhotoState; /** the picture, memory only (an object URL); null once absorbed / discarded */ url: string | null };
+  photo: { state: PhotoState; /** the picture, memory only (an object URL); null once absorbed / discarded */ url: string | null; /** ms epoch the current `generating` wait began (the waiting picture's elapsed clock; the stage falls back to its own clock when absent) */ startedAt?: number | null };
   /** the member's own GENERATED figure (stage 2B; the finished 512x768 webp), present once `photo.state` is 'ready'. Optional and additive: a stage that ignores it keeps working (ProfileFlow also provides it through `GeneratedFigureCtx`, which the shared `Figure` component reads) */
   figureUrl?: string | null;
   /** the animals the animal step offers (the ear mirrors), in order */
@@ -40,5 +40,11 @@ export type StageProps = {
   animalStage?: 'mirrors' | 'holo' | 'big';
   /** generation failed and the member asked again */
   onRetry: () => void;
+  /** (Stage 2C, optional, backward compatible) the stage shows the LIVE front camera in the mirror and hands the shot over as a file (memory only, never stored / uploaded); without it, or when the camera is denied, a tap calls onShutter (file input) */
+  onCapture?: (file: File) => void;
+  /** (optional) the photo step with a picture: a tap on the mirror asks to take it again (frees the picture); without it a tap calls onShutter */
+  onRetake?: () => void;
+  /** (optional) the small shutter mark under the mirror was tapped: the number goes up by one each time (the stage takes the shot) */
+  shutterTick?: number;
 };
 export type StageComponent = (props: StageProps) => ReactNode;
