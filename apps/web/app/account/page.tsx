@@ -14,7 +14,7 @@ import { CORE_PATHS } from '@/lib/core/paths';
 import { coreSession } from '@/lib/core/session';
 
 /**
-  * /me: my account (stage 5C), a production page. Needs the core (NEXT_PUBLIC_CORE_URL). Shows the masked address, my devices, logout / logout everywhere,
+/** /account: my account (stage 5C), a production page. Needs the core (NEXT_PUBLIC_CORE_URL). Shows the masked address, my devices, logout / logout everywhere,
  * change address, delete my face figure and 3D head, delete my account (two steps + a code to my own address). Words are kept short and plain.
  */
 type View = 'boot' | 'nocore' | 'login' | 'main' | 'email' | 'figure' | 'del1' | 'del2' | 'bye';
