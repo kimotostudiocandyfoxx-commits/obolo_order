@@ -24,3 +24,9 @@
 - 2026-12-23T06:36 frontal-lab frontal e03: ¥5.06, 25 s
 - 2026-12-23T06:36 frontal-lab frontal e07: ¥5.07, 28 s
 - 2026-12-23T06:36 frontal-lab frontal total ¥25.32
+- 2026-12-23T06:37 frontal-lab strict e02: ¥5.07, 25 s
+- 2026-12-23T06:37 frontal-lab strict e05: ¥5.07, 26 s
+- 2026-12-23T06:38 frontal-lab strict e10: ¥5.06, 27 s
+- 2026-12-23T06:38 frontal-lab strict e03: ¥5.06, 25 s
+- 2026-12-23T06:39 frontal-lab strict e07: ¥5.07, 26 s
+- 2026-12-23T06:39 frontal-lab strict total ¥25.33
