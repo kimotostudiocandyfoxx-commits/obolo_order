@@ -12,6 +12,7 @@
     "dev:local": "tsx scripts/dev-local.ts",
     "mint-invites": "tsx scripts/mint-invites.ts",
     "link-old-user": "tsx scripts/link-old-user.ts",
+    "r2-cors": "tsx scripts/r2-cors.ts",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
@@ -19,6 +20,7 @@
     "drizzle-orm": "^0.45.0",
     "fastify": "^5.2.0",
     "pg": "^8.16.0",
+    "sharp": "^0.35.5",
     "zod": "^4.1.0"
   },
   "devDependencies": {

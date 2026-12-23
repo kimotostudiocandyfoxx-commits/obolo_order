@@ -60,7 +60,9 @@ describe('gates: nothing runs unless every flag is on and a generator is wired',
     const { loadConfig } = await import('../src/config');
     expect(() => loadConfig({ ...base, FIGURE_GENERATOR: 'fake' })).toThrow(/only allowed when CORE_ENV=test/);
     expect(() => loadConfig({ ...base, FIGURE_GENERATOR: 'runware' })).toThrow(/RUNWARE_API_KEY/);
-    expect(loadConfig({ ...base, FIGURE_GENERATOR: 'runware', RUNWARE_API_KEY: 'k'.repeat(12), FIGURE_ROBE_REF_PATH: '/x.webp' }).FIGURE_GENERATOR).toBe('runware');
+    const real = { ...base, FIGURE_GENERATOR: 'runware', RUNWARE_API_KEY: 'k'.repeat(12), FIGURE_ROBE_REF_PATH: '/x.webp' };
+    expect(() => loadConfig(real)).toThrow(/R2_/); // generated figures are stored in the core's bucket: no storage settings, no real generator
+    expect(loadConfig({ ...real, R2_ACCOUNT_ID: 'a', R2_BUCKET: 'obolo-core-test-media', R2_ACCESS_KEY_ID: 'i', R2_SECRET_ACCESS_KEY: 's', MEDIA_PUBLIC_BASE: 'https://media.example' }).FIGURE_GENERATOR).toBe('runware');
     expect(loadConfig({ CORE_ENV: 'test', DATABASE_URL: 'x' }).FACE_FIGURE_ENABLED).toBe(false); // off by default
   });
 });

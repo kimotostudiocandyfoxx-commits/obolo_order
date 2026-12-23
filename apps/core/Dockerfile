@@ -14,7 +14,14 @@ RUN pnpm install --frozen-lockfile --filter @obolo/core... --config.dedupe-peer-
 FROM node:22-slim
 ENV NODE_ENV=production
 WORKDIR /app
+# optional: ffprobe, needed only to accept audio / video uploads (images, models and the figure job do not use it). Off by default
+# (adds about 150 MB); the deploy workflow turns it on with the repository variable CORE_WITH_FFPROBE=true.
+ARG WITH_FFPROBE=false
+RUN if [ "$WITH_FFPROBE" = "true" ]; then apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*; fi
 COPY --from=build /out ./
+# the approved robe reference picture of the face-figure job (FACE-FIGURE.md); the path is not a secret, the file is a design asset
+COPY design/style-ac/planetmini/d2/out/i2-uranus-gpt.webp /app/assets/figure/robe-ref.webp
+ENV FIGURE_ROBE_REF_PATH=/app/assets/figure/robe-ref.webp
 USER node
 EXPOSE 8080
 CMD ["node", "dist/main.js"]

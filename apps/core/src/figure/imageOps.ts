@@ -1,12 +1,12 @@
 import { FigureError, type FigureFiles, type ImageOps } from './types';
 
-/** the subset of `sharp` used here (the module is loaded by the caller, so core itself does not import it) */
+/** the subset of `sharp` used here (the caller loads the module, so tests can run without the native binary) */
 type Sharp = (input?: Buffer | { create: { width: number; height: number; channels: 3 | 4; background: unknown } }) => any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const WHITE = '#ffffff';
 const CLEAR = { r: 0, g: 0, b: 0, alpha: 0 };
 
-/** ImageOps on top of `sharp`. `sharp` is NOT a dependency of core yet (owner decision); the caller passes the loaded module. */
+/** ImageOps on top of `sharp` (a dependency of core since stage 2A); the caller passes the loaded module. */
 export function sharpImageOps(sharp: Sharp): ImageOps {
   const square = async (img: Buffer, inner: number): Promise<Buffer> => {
     const fit = await sharp(img).rotate().flatten({ background: WHITE }).resize(inner, inner, { fit: 'inside' }).png().toBuffer();

@@ -16,8 +16,8 @@ export interface DbHandle {
 }
 
 /** node-postgres pool as a DbHandle. Cloud SQL over the unix socket works through DATABASE_URL (?host=/cloudsql/...). */
-export function connect(databaseUrl: string): DbHandle {
-  const pool = new Pool({ connectionString: databaseUrl, max: 10, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 5000 });
+export function connect(databaseUrl: string, poolMax = 10): DbHandle {
+  const pool = new Pool({ connectionString: databaseUrl, max: poolMax, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 5000 });
   const sql: SqlRunner = {
     exec: (text) => pool.query(text),
     query: async (text, params) => ({ rows: (await pool.query(text, params as unknown[])).rows }),

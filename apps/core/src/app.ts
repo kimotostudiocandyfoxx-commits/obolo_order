@@ -55,6 +55,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     : (deps.bridge ?? null);
   const wd: WorksDeps = { db, mediaBase: cfg.MEDIA_PUBLIC_BASE, clock };
 
+  // n hops = trust the n addresses nearest the server (the socket peer is hop 0); the first address beyond them is the client
+  const trustHops = cfg.TRUST_PROXY_HOPS > 0 ? (_addr: string, hop: number) => hop < cfg.TRUST_PROXY_HOPS : false;
   const app = Fastify({
     logger: { ...loggerOptions(cfg), ...(deps.logStream ? { stream: deps.logStream } : {}) },
     logController: new LogController({ disableRequestLogging: true }),
@@ -64,6 +66,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       return typeof h === 'string' && REQUEST_ID_RE.test(h) ? h : randomUUID();
     },
     bodyLimit: 64 * 1024,
+    // behind Cloud Run the direct peer is Google's front end: trust exactly that many hops so req.ip is the real client (per-address login limit)
+    trustProxy: trustHops,
   });
 
   const cors = corsPolicy(cfg);
