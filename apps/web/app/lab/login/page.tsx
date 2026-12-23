@@ -8,7 +8,7 @@ import { BrushPlate } from '@/components/moonchat/BrushPlate';
 import { CODE_LENGTH, canSend, cleanCode, formatInvite, rememberMode, rememberedMode, type LoginMode, loginReason, logout, requestCode, verifyCode, type LoginReason } from '@/lib/core/authClient';
 import { CORE_URL, setCoreFlag } from '@/lib/core/flag';
 import { coreSession } from '@/lib/core/session';
-import { coreFacePhotoOpen, createCoreAdapter } from '@/lib/profile/coreAdapter';
+import { corePhotoPathOpen, createCoreAdapter } from '@/lib/profile/coreAdapter';
 import { createCoreFigureApi } from '@/lib/profile/figureClient';
 import type { Profile } from '@/lib/profile/adapter';
 
@@ -56,7 +56,7 @@ function Login() {
   const route = useCallback(async () => {
     const r = await adapter.get();
     if (!r.ok) { if (r.error.code === 'UNAUTHENTICATED') setPhase('choose'); else { setErr('network'); setPhase('choose'); } return; }
-    setShowPhoto(await coreFacePhotoOpen());
+    setShowPhoto(await corePhotoPathOpen()); // photo path only when the core's face photo AND figure job are open: otherwise animal / mask, no figure wait
     setPhase(r.value.complete ? 'ready' : 'profile'); // a new account (isNewAccount) is always incomplete, so it lands in the profile flow
   }, [adapter]);
   useEffect(() => {

@@ -29,7 +29,7 @@ export interface ProfileDeps {
 }
 
 /** face features need BOTH the feature flag and the legal gate (lawyer list L1-L12); either one false = nothing face works */
-export const profileFlags = (cfg: ProfileDeps['cfg']): ProfileFlags => ({ facePhoto: cfg.FACE_PHOTO_ENABLED && cfg.LEGAL_GATE_L1_L12_PASSED });
+export const profileFlags = (cfg: ProfileDeps['cfg']): ProfileFlags => ({ facePhoto: cfg.FACE_PHOTO_ENABLED && cfg.LEGAL_GATE_L1_L12_PASSED, faceFigure: cfg.FACE_FIGURE_ENABLED === true });
 
 export const tierOfUser = (u: Pick<UserRow, 'birthYear' | 'birthMonth'>, now: Date): AgeTier | null => ageTierOf(u.birthYear, u.birthMonth, now);
 

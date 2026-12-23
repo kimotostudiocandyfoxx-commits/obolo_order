@@ -46,3 +46,12 @@ export async function coreFacePhotoOpen(o: Fetcher = {}): Promise<boolean> {
   const r = await coreRequest<{ facePhoto?: boolean }>('GET', '/v1/profile/options', undefined, o);
   return r.ok && r.value.facePhoto === true;
 }
+
+/**
+ * Should the profile flow offer the PHOTO path at all? Only when the core can use the photo: face photo open AND the figure generation job open (options.faceFigure; an older core
+ * that does not say is treated as closed). Otherwise the member picks an animal or a mask and nothing waits for a figure job, so no screen can dead-end.
+ */
+export async function corePhotoPathOpen(o: Fetcher = {}): Promise<boolean> {
+  const r = await coreRequest<{ facePhoto?: boolean; faceFigure?: boolean }>('GET', '/v1/profile/options', undefined, o);
+  return r.ok && r.value.facePhoto === true && r.value.faceFigure === true;
+}

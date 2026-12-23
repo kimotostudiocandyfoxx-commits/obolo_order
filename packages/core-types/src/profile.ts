@@ -73,7 +73,8 @@ export const ANIMAL_IDS = [
   'elephant', 'gorilla', 'beetle', 'sheep',
 ] as const;
 /** glasses the member picks for a face avatar (the "secret society" look); ids are fixed, the art comes later */
-export const FULLMASK_IDS = ['fasnacht', 'greek', 'hahoe', 'kente', 'kitsune', 'lucha', 'oni', 'topeng'] as const;
+// the last six are the web's drawn full-face masks (apps/web/lib/profile/masks.ts FULL_MASKS); a pin test in apps/core/test/webProfile.contract.test.ts keeps every web id in this list
+export const FULLMASK_IDS = ['fasnacht', 'greek', 'hahoe', 'kente', 'kitsune', 'lucha', 'oni', 'topeng', 'smile', 'cat', 'moon', 'star', 'rabbit', 'plain'] as const;
 export const GLASSES_IDS = ['round', 'square', 'cat', 'hexagon', 'heart', 'star', 'oval', 'visor'] as const;
 export const GlassesId = z.enum(GLASSES_IDS);
 export type GlassesId = z.infer<typeof GlassesId>;
@@ -166,6 +167,8 @@ export const TIER_RULES: Record<AgeTier, TierRule> = {
 export interface ProfileFlags {
   /** FACE_PHOTO_ENABLED and LEGAL_GATE_L1_L12_PASSED must BOTH be true for any face feature */
   facePhoto: boolean;
+  /** FACE_FIGURE_ENABLED: the figure generation job runs (a photo is only useful when this is true too); absent = false */
+  faceFigure?: boolean;
 }
 export const PermissionsDto = z.object({
   planets: z.boolean(),
@@ -309,6 +312,8 @@ export const ProfileOptionsDto = z.object({
   ageTiers: z.array(z.object({ tier: z.enum(AGE_TIERS), minAge: z.number(), maxAge: z.number().nullable(), planets: z.boolean(), avatarKinds: z.array(z.enum(AVATAR_KINDS)), faceNeedsGuardianPermission: z.boolean(), faceMoonOnly: z.boolean(), foreheadGlassesAllowed: z.boolean(), purchases: z.enum(['needs_guardian_consent', 'allowed']) })),
   birth: z.object({ minAge: z.number(), maxAge: z.number() }),
   facePhoto: z.boolean(),
+  /** added: the figure generation job is open too (facePhoto AND FACE_FIGURE_ENABLED). The screen offers the photo path only when this is true. */
+  faceFigure: z.boolean().optional(),
 });
 export type ProfileOptionsDto = z.infer<typeof ProfileOptionsDto>;
 
@@ -325,5 +330,6 @@ export function profileOptions(flags: ProfileFlags): ProfileOptionsDto {
     ageTiers: AGE_TIERS.map((tier) => ({ tier, minAge: TIER_AGE_RANGES[tier][0], maxAge: TIER_AGE_RANGES[tier][1], ...TIER_RULES[tier], avatarKinds: [...TIER_RULES[tier].avatarKinds] })),
     birth: { minAge: MIN_AGE, maxAge: MAX_AGE },
     facePhoto: flags.facePhoto,
+    faceFigure: flags.facePhoto && flags.faceFigure === true,
   };
 }
