@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { loadHead, ROBE_RED, type KitDraw } from '@/lib/trip3d/friendKits';
+import type { MemberColorId } from '@/lib/planet/memberColor';
+import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
+import { loadHead, type KitDraw } from '@/lib/trip3d/friendKits';
 import { createMoonFriendKits } from '@/lib/trip3d/moonFriendKits';
 import { createMoonHeroKit, type BodyProfile, type MoonGait } from '@/lib/trip3d/moonWalk';
 import { HERO_K, HERO_FLOAT_J, S_U } from '@/lib/moon3d/scale';
@@ -63,13 +65,13 @@ export const HERO_GLIDE_J = HERO_FLOAT_J;
  * group (steering, the lying pose on the sofa); this only sets the gait (idle / walk / run) and the ground speed that sets the step cadence.
  */
 export type MoonBodyHero = Avatar & { ready: Promise<boolean>; tris: () => number; drive: (mode: MoonGait, speedU: number, run?: number) => void };
-export function createMoonBodyHero(member: string, cam: THREE.Camera, sU: number, bodyUrl?: string, headUrl?: string, profile?: BodyProfile, robeHex?: string | null): MoonBodyHero {
+export function createMoonBodyHero(member: string, cam: THREE.Camera, sU: number, bodyUrl?: string, headUrl?: string, profile?: BodyProfile, robeMc?: { color: MemberColorId; style: RobeStyle } | null): MoonBodyHero {
   const root = new THREE.Group();
   const disposables: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T) => { disposables.push(x); return x; };
   const blank = keep(new THREE.DataTexture(new Uint8Array([255, 255, 255, 0]), 1, 1, THREE.RGBAFormat));
   blank.needsUpdate = true;
-  const kit = createMoonHeroKit({ keep, cardTex: blank, headCell: () => 0, gradientMap: toonRamp(), decorate: (m) => m, headScale: 0.5, headMode: 'full', fullHeads: 1, fullIn: 1e4, fullOut: 1e4 + 1, form: 'winged', bodyUrl, ...(profile ? { profile } : {}), ...(robeHex ? { robeOf: () => ({ ...ROBE_RED, base: robeHex }) } : {}) });
+  const kit = createMoonHeroKit({ keep, cardTex: blank, headCell: () => 0, gradientMap: toonRamp(), decorate: (m) => m, headScale: 0.5, headMode: 'full', fullHeads: 1, fullIn: 1e4, fullOut: 1e4 + 1, form: 'winged', bodyUrl, ...(profile ? { profile } : {}), ...(robeMc ? { robeMc: () => robeMc } : {}) });
   root.add(kit.group);
   const draw = kit.drive(0, 0, 0, 0, 'idle', 0, sU, 0);
   let t = 0, ok = false, gone = false, mode: MoonGait = 'idle', speed = 0, runK: number | undefined;

@@ -25,7 +25,16 @@ export interface GlassesMetrics {
   /** lens width, pixels */
   lensW: number;
 }
+/** the blue gem of the robe clasp: the centre of the top-most cluster of blue pixels below the face (the body's centre line on the chest) */
+export interface Gem {
+  cx: number;
+  cy: number;
+}
 export interface FigureMetrics {
+  /** the clasp gem, or null (a head-only picture has none) */
+  gem: Gem | null;
+  /** glasses centre minus gem centre, as a fraction of the figure height: where the head sits sideways relative to the body's own centre line */
+  glassesXFromGem: number | null;
   box: Box;
   /** figure height (box), pixels */
   h: number;
@@ -79,13 +88,25 @@ export function findGlasses(img: Rgba, box: Box): GlassesMetrics | null {
   return null;
 }
 
+/** the clasp gem: blue pixels (b > r + 50, b > g + 20) below the glasses; the top-most cluster (within 6 % of the figure height of the highest blue row) */
+export function findGem(img: Rgba, box: Box, minY: number): Gem | null {
+  const { data, width: W } = img;
+  const pts: Array<[number, number]> = [];
+  for (let y = Math.max(box.y0, Math.round(minY)); y <= box.y1; y++) for (let x = box.x0; x <= box.x1; x++) { const i = (y * W + x) * 4; if (data[i + 3] > 200 && data[i + 2] > data[i] + 50 && data[i + 2] > data[i + 1] + 20) pts.push([x, y]); }
+  if (pts.length < 20) return null;
+  const top = Math.min(...pts.map((p) => p[1])), g = pts.filter((p) => p[1] < top + (box.y1 - box.y0) * 0.06);
+  return { cx: g.reduce((s, p) => s + p[0], 0) / g.length, cy: g.reduce((s, p) => s + p[1], 0) / g.length };
+}
+
 export function measureFigure(img: Rgba): FigureMetrics | null {
   const box = alphaBox(img);
   if (!box) return null;
   const h = box.y1 - box.y0 + 1;
   const g = findGlasses(img, box);
+  const gem = g ? findGem(img, box, g.cy + g.dist * 0.5) : null;
   return {
-    box, h, glasses: g,
+    box, h, glasses: g, gem,
+    glassesXFromGem: g && gem ? (g.cx - gem.cx) / h : null,
     glassesYUp: g ? (box.y1 - g.cy) / h : null,
     glassesXFromCentre: g ? (g.cx - (box.x0 + box.x1) / 2) / h : null,
     lensDistFrac: g ? g.dist / h : null,

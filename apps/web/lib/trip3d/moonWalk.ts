@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { HIP_Y, LEG_A0, LEG_A1, LEG_TRI, cadenceFor, gaitFor, strideFig } from '@/lib/trip3d/gait';
+import { ROBE_GLSL_DECL, ROBE_GLSL_FRAG, robeVec, type RobeVec } from '@/lib/memberColor/robe3d';
+import type { MemberColorId } from '@/lib/planet/memberColor';
+import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
 import { createFriendKits, loadHead, ROBE_RED, type HeadPart, type KitDraw } from '@/lib/trip3d/friendKits';
 import {
   JUPITER_NECK, MOON_CHIN, MOON_FRIEND, NECK_PATCH, SKIN_DEFAULT, bodyFromGltf, chinOf, skinMaskOf, skinOf, type MoonKitOptions,
@@ -48,8 +51,10 @@ export const WALK = {
   /** rest pose of the arms (owner 12/23, stage 3B): hang DOWN like the member's 2D figure. Radians the sleeves are rotated in about each shoulder (the modelled body holds them out); 0 = the old pose */
   armDown: 0.7,
 } as const;
+const robeVecs = new Map<string, RobeVec>();
+const robeVecCached = (c: MemberColorId, st: RobeStyle): RobeVec => { const k = c + '|' + st; let v = robeVecs.get(k); if (!v) robeVecs.set(k, (v = robeVec(c, st))); return v; };
 /** the pivots and anchors a body needs: the Moon body (WALK) or the body modelled from the shared 2D figure body (FIG_BODY, stage 3B) */
-export type BodyProfile = { url: string; neck: number; hipY: number; hipX: number; shoulderY: number; shoulderX: number; elbowY: number; elbowX: number; armDown: number; walkHz: number; runHz: number; stride: number; strideRun: number; neckPatch: boolean; /** optional: where the colour-rule skin mask may apply (hands, neck stump): the colour rule alone also catches worn patches of the robe trim */ skinGate?: (x: number, y: number) => boolean; /** the soft region weights (left leg, right leg, left arm, right arm) per vertex */ rig: (geo: THREE.BufferGeometry) => Float32Array };
+export type BodyProfile = { url: string; neck: number; hipY: number; hipX: number; shoulderY: number; shoulderX: number; elbowY: number; elbowX: number; armDown: number; walkHz: number; runHz: number; stride: number; strideRun: number; neckPatch: boolean; /** the robe mask atlas of this body (R coat, G trim, B gem, A tassels + cords): the member colour is evaluated against it in the fragment shader (lib/memberColor/robe3d.ts); absent = no robe recolour */ maskUrl?: string; /** optional: where the colour-rule skin mask may apply (hands, neck stump): the colour rule alone also catches worn patches of the robe trim */ skinGate?: (x: number, y: number) => boolean; /** the soft region weights (left leg, right leg, left arm, right arm) per vertex */ rig: (geo: THREE.BufferGeometry) => Float32Array };
 /**
  * THE FIGURE BODY (stage 3B, owner 12/23: "build the 3D body from the 2D body the generator makes for everyone, no pose change"): public/lab/head3d/body/body-fig.glb, made by
  * scripts/head3d/body-lab.mjs (head-less turnaround of the figure body -> Tripo) and scripts/head3d/body-derive.mjs (front +z, feet at 0, the clasp at 0.4026 = the 2D figure's clasp
@@ -58,7 +63,7 @@ export type BodyProfile = { url: string; neck: number; hipY: number; hipX: numbe
 export const FIG_BODY_URL = '/lab/head3d/body/body-fig.glb';
 export const FIG_BODY: BodyProfile = {
   url: FIG_BODY_URL, neck: 0.47, hipY: 0.19, hipX: 0.04, shoulderY: 0.4, shoulderX: 0.09, elbowY: 0.33, elbowX: 0.12, armDown: 0,
-  walkHz: 1.6, runHz: 2.0, stride: strideFig(1, 0), strideRun: strideFig(1, 1), neckPatch: false,
+  walkHz: 1.6, runHz: 2.0, stride: strideFig(1, 0), strideRun: strideFig(1, 1), neckPatch: false, maskUrl: '/lab/head3d/body/body-fig.mask.png',
   skinGate: (x, y) => (Math.abs(x) > 0.12 && y > 0.2 && y < 0.29) || (y > 0.45 && Math.abs(x) < 0.07),
   rig(geo) {
     const P = geo.attributes.position as THREE.BufferAttribute;
@@ -192,7 +197,7 @@ export const REAL_HEADS = 3;
 /** a head is real inside HEAD_IN (the plaza passes Jupiter units as the distance) and goes back to the LOD past HEAD_OUT; both only while it is among the nearest `realHeads` */
 export const HEAD_IN = 16, HEAD_OUT = 18;
 export type HeadMode = 'lod' | 'bake' | '3d';
-export type MoonWalkOptions = MoonKitOptions & { /** stage 3B: the body to draw (default MOON_BODY); FIG_BODY = the body modelled from the 2D figure body */ profile?: BodyProfile; heads?: HeadMode; realHeads?: number; /** the LOD head GLB per member (same order as setHeads) */ headLodUrls?: string[]; /** perf: when set, setHeads gets the LOD heads and a member's full head (4000 tris) is fetched here the first time one of its friends is drawn as a real head */ lazyFull?: (member: number) => Promise<HeadPart | null> };
+export type MoonWalkOptions = MoonKitOptions & { /** stage 3B: the member's robe colour and style per `who` (figure body only); null = the texture's own red */ robeMc?: (who: number) => { color: MemberColorId; style: RobeStyle } | null; /** stage 3B: the body to draw (default MOON_BODY); FIG_BODY = the body modelled from the 2D figure body */ profile?: BodyProfile; heads?: HeadMode; realHeads?: number; /** the LOD head GLB per member (same order as setHeads) */ headLodUrls?: string[]; /** perf: when set, setHeads gets the LOD heads and a member's full head (4000 tris) is fetched here the first time one of its friends is drawn as a real head */ lazyFull?: (member: number) => Promise<HeadPart | null> };
 
 export function createMoonWalkKits(o: MoonWalkOptions) {
   const { body: _b, bodyUrl, profile, heads: headsOpt = 'lod', realHeads = REAL_HEADS, headLodUrls, lazyFull, ...ko } = o;
@@ -209,9 +214,8 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
 
   const aMove = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
   const aSkin = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
-  // stage 3B: the member's robe colour (rgb + on) from `robeOf`; the red robe of the texture is turned to it in the fragment shader (no new draw, no new texture)
-  const aRobe = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
-  const robeC = new THREE.Color();
+  // stage 3B: the member's robe colour + style as 5 per-instance vec4 (lib/memberColor/robe3d.ts), evaluated against the mask atlas in the fragment shader (figure body only)
+  const aR = [0, 1, 2, 3].map(() => new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4));
   let walk: THREE.InstancedMesh | null = null;
   let failed = false;
   if (typeof window !== 'undefined') {
@@ -239,25 +243,30 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
       const n = geo.attributes.position.count;
       const mask = new Float32Array(n); mask.set(mask0); if (P.neckPatch) mask.fill(1, nv);
       const rig = new Float32Array(n * 4); rig.set(rig0); // the neck patch rides the torso only
-      geo.setAttribute('aSkinM', new THREE.BufferAttribute(mask, 1));
+      const vm = new Float32Array(n * 2); { const pp = geo.attributes.position as THREE.BufferAttribute; for (let i = 0; i < n; i++) { vm[i * 2] = mask[i]; if (P.maskUrl) { const t = Math.min(1, Math.max(0, (pp.getY(i) - 0.401) / 0.037)); vm[i * 2 + 1] = t * t * (3 - 2 * t); } } } // x = the skin mask (colour rule), y = the hood weight (the lining of the hood is lighter in the full style)
+      geo.setAttribute('aVM', new THREE.BufferAttribute(vm, 2));
       geo.setAttribute('aRig', new THREE.BufferAttribute(rig, 4));
       geo.setAttribute('aSkin', aSkin);
-      geo.setAttribute('aRobe', aRobe);
+      aR.forEach((a, k) => geo.setAttribute('aR' + 'ABCD'[k], a));
       geo.setAttribute('aMove', aMove);
+      let maskTex: THREE.Texture | null = null;
+      if (P.maskUrl) { maskTex = keep(new THREE.TextureLoader().load(P.maskUrl)); maskTex.flipY = false; maskTex.generateMipmaps = false; maskTex.minFilter = THREE.LinearFilter; }
       const mat = keep(o.decorate(new THREE.MeshToonMaterial({ gradientMap: o.gradientMap, map: b.map, color: 0xffffff }), 'kmoonwalk'));
       const prev = mat.onBeforeCompile;
       mat.onBeforeCompile = (sh, r) => {
         prev?.call(mat, sh, r);
+        if (maskTex) { sh.uniforms.uRobeMask = { value: maskTex }; sh.uniforms.uRobeDbg = { value: (globalThis as { __robeDbg?: number }).__robeDbg ?? 0 }; }
         sh.vertexShader =
-          'attribute float aSkinM;\nattribute vec3 aSkin;\nattribute vec4 aRobe;\nattribute vec4 aRig;\nattribute vec4 aMove;\nvarying float vSkinM;\nvarying vec3 vSkinC;\nvarying vec4 vRobe;\n' + GL +
-          sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkinM = aSkinM; vSkinC = aSkin; vRobe = aRobe;\ntransformed = walkPose(transformed, aRig, aMove);');
+          'attribute vec3 aSkin;\nattribute vec4 aRA; attribute vec4 aRB; attribute vec4 aRC; attribute vec4 aRD; attribute vec2 aVM;\nattribute vec4 aRig;\nattribute vec4 aMove;\nvarying float vSkinM;\nvarying vec3 vSkinC;\nvarying vec4 vRA; varying vec4 vRB; varying vec4 vRC; varying vec4 vRD; varying float vHood;\n' + GL +
+          sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkinM = aVM.x; vSkinC = aSkin; vRA = aRA; vRB = aRB; vRC = aRC; vRD = aRD; vHood = aVM.y;\ntransformed = walkPose(transformed, aRig, aMove);');
         sh.fragmentShader =
-          'varying float vSkinM;\nvarying vec3 vSkinC;\nvarying vec4 vRobe;\n' +
-          sh.fragmentShader.replace(
+          'varying float vSkinM;\nvarying vec3 vSkinC;\n' + (P.maskUrl ? ROBE_GLSL_DECL : '') +
+          sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + (P.maskUrl ? '  if (uRobeDbg > 0.5) { vec4 mk = texture2D(uRobeMask, vMapUv); gl_FragColor = vec4(uRobeDbg < 1.5 ? mk.rgb : vec3(mk.a), 1.0); }' : '')).replace(
             '#include <color_fragment>',
             `#include <color_fragment>
   { float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vSkinC * clamp(lum / 0.42, 0.5, 1.25), smoothstep(0.3, 0.7, vSkinM)); }
-  { float red = smoothstep(0.1, 0.26, diffuseColor.r - max(diffuseColor.g, diffuseColor.b)) * vRobe.a * (1.0 - smoothstep(0.3, 0.7, vSkinM)); float lum2 = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vRobe.rgb * clamp(lum2 / 0.16, 0.35, 1.4), red); }`,
+  ${P.maskUrl ? ROBE_GLSL_FRAG : ''}
+`,
           );
       };
       const k0 = mat.customProgramCacheKey.bind(mat);
@@ -361,7 +370,9 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
         const sk = nHeads ? skins[f.who % nHeads] : null;
         const skc = sk ?? c.set(SKIN_DEFAULT);
         aSkin.setXYZ(n, skc.r, skc.g, skc.b);
-        if (o.robeOf && rob.base !== ROBE_RED.base) { robeC.set(rob.base); aRobe.setXYZW(n, robeC.r, robeC.g, robeC.b, 1); } else aRobe.setXYZW(n, 0, 0, 0, 0);
+        const mc = P.maskUrl ? o.robeMc?.(f.who) ?? null : null;
+        const rv = mc ? robeVecCached(mc.color, mc.style) : null;
+        aR.forEach((a, k) => { const v4 = rv ? rv['ABCD'[k] as 'A'] : [0, 0, 0, 0]; a.setXYZW(n, v4[0], v4[1], v4[2], v4[3]); });
         // the head: the body's neck (leaning, bobbing, twisting) plus the chin fit, delegated to Jupiter's head code ('sit' neck 0.325)
         const ns = walkNeckShift(s.amp, s.run, s.phase, idleT, P);
         const chin = nHeads ? chins[f.who % nHeads] ?? MOON_CHIN : MOON_CHIN;
@@ -395,7 +406,8 @@ export function createMoonWalkKits(o: MoonWalkOptions) {
         walk.count = n;
         walk.instanceMatrix.needsUpdate = true;
       }
-      aMove.needsUpdate = aSkin.needsUpdate = aRobe.needsUpdate = true;
+      aMove.needsUpdate = aSkin.needsUpdate = true;
+      for (const a of aR) a.needsUpdate = true;
     },
     chins: () => chins.slice(),
     /** how many heads are drawn real / LOD this frame (debug) */

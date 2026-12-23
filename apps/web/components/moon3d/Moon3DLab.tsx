@@ -31,7 +31,7 @@ import { rocketOn, rocketOverrideFrom } from '@/lib/moon3d/rocket';
 import { craterFrom, floorFrom } from '@/lib/moon3d/groundOpts';
 import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
 import { loadCoreHeads } from '@/lib/core/coreHeads';
-import { robeHexOf } from '@/lib/user/head3d';
+import { mcOf } from '@/lib/user/head3d';
 import { registerHeadFit } from '@/lib/user/head3dFit';
 import { FIG_BODY } from '@/lib/trip3d/moonWalk';
 import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
@@ -98,6 +98,9 @@ function labHead(q: URLSearchParams): string | null {
   registerHeadFit(url, Number.isFinite(s) ? { s, dy: dy || 0, dx: dx || 0, yaw: yaw || 0 } : null);
   return url;
 }
+
+/** lab hook: ?mc=<member colour>&robe=whitish|full wears that robe colour (figure body only) */
+function mcFromQuery(q: URLSearchParams) { return mcOf(q.get('mc'), q.get('robe')); }
 
 export function Moon3DLab() {
   const light = useMemo(() => lightMode(), []);
@@ -399,7 +402,7 @@ export function Moon3DLab() {
       friendSource: friendSourceFrom(params.get('friends')),
       member: params.get('member') ?? 'p2',
       heroHead: heads.me?.m ?? labHead(params),
-      heroRobe: heads.me?.robe ?? robeHexOf(params.get('mc')),
+      heroRobe: heads.me?.mc ?? mcFromQuery(params),
       ...(params.get('body') === 'fig' ? { bodyProfile: FIG_BODY } : {}),
       friendHeads: heads.friends,
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),

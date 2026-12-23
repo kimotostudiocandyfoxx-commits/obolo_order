@@ -60,8 +60,8 @@ export function robePalette(id: MemberColorId): RobePalette {
   return p;
 }
 
-const WHITE: V3 = [0.975, 0, 0.01];
-const CREAM: V3 = [0.95, 0.004, 0.02];
+export const WHITE: V3 = [0.975, 0, 0.01];
+export const CREAM: V3 = [0.95, 0.004, 0.02];
 
 /** the recipe constants (exported for the tests and for tuning) */
 export const RECIPE = {

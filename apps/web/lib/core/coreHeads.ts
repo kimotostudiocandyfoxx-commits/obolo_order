@@ -19,11 +19,11 @@ export async function loadCoreHeads(timeoutMs = 1500): Promise<CoreHeads> {
   if (!coreSession.token() && !dev) return NONE;
   const opt = dev ? { devUser: () => dev } : {};
   const work = Promise.all([
-    coreRequest<{ head3d?: Head3dInput | null; memberColor?: string | null }>('GET', '/v1/me/profile', undefined, opt),
-    coreRequest<{ items: Array<{ userId: string; head3d?: Head3dInput | null; memberColor?: string | null }> }>('GET', '/v1/me/moon/friends?limit=30', undefined, opt),
+    coreRequest<{ head3d?: Head3dInput | null; memberColor?: string | null; robeStyle?: string | null }>('GET', '/v1/me/profile', undefined, opt),
+    coreRequest<{ items: Array<{ userId: string; head3d?: Head3dInput | null; memberColor?: string | null; robeStyle?: string | null }> }>('GET', '/v1/me/moon/friends?limit=30', undefined, opt),
   ]).then(([p, r]): CoreHeads => {
-    const out: CoreHeads = { me: p.ok ? headAssetOf(p.value.head3d, p.value.memberColor) : null, friends: {} };
-    if (r.ok) for (const f of r.value.items) { if (Object.keys(out.friends).length >= MAX_FRIEND_HEADS) break; const a = headAssetOf(f.head3d, f.memberColor); if (a) out.friends[f.userId] = a; }
+    const out: CoreHeads = { me: p.ok ? headAssetOf(p.value.head3d, p.value.memberColor, p.value.robeStyle) : null, friends: {} };
+    if (r.ok) for (const f of r.value.items) { if (Object.keys(out.friends).length >= MAX_FRIEND_HEADS) break; const a = headAssetOf(f.head3d, f.memberColor, f.robeStyle); if (a) out.friends[f.userId] = a; }
     if (out.me) registerHeadAsset(out.me);
     for (const a of Object.values(out.friends)) registerHeadAsset(a);
     return out;

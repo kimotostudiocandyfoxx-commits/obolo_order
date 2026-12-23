@@ -12,7 +12,7 @@ for (const id of ids) {
   const iou = silhouetteIoU(a, b);
   // head centre error: both pictures aligned at the feet and at the figure height; error in % of figure height
   // absolute pixels (both pictures are drawn at the same scale: 2D figure height ~ 730 px = canonical 3D height); errors in % of the 2D figure height
-  const dy = ((mb.glassesYUp * mb.h - ma.glassesYUp * ma.h) / ma.h) * 100, dx = ((mb.glassesXFromCentre * mb.h - ma.glassesXFromCentre * ma.h) / ma.h) * 100;
+  const dy = ((mb.glassesYUp * mb.h - ma.glassesYUp * ma.h) / ma.h) * 100, dx = (((mb.glassesXFromGem ?? mb.glassesXFromCentre) * mb.h - (ma.glassesXFromGem ?? ma.glassesXFromCentre) * ma.h) / ma.h) * 100; // sideways = glasses minus the clasp gem (the body's centre line), 3D vs 2D
   const size = (mb.glasses.dist / ma.glasses.dist - 1) * 100;
   rows.push({ id, iou: +iou.toFixed(3), glassesY2D: +ma.glassesYUp.toFixed(3), glassesY3D: +mb.glassesYUp.toFixed(3), dyPct: +dy.toFixed(2), dxPct: +dx.toFixed(2), lens2D: +ma.lensDistFrac.toFixed(3), lens3D: +mb.lensDistFrac.toFixed(3), headSizeErrPct: +size.toFixed(1), h2D: ma.h, h3D: mb.h });
 }

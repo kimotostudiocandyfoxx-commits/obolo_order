@@ -46,7 +46,8 @@ export function computeHeadFit(i: FitInputs): HeadFit | null {
   const sc = clamp(s, FIT_S_MIN, FIT_S_MAX);
   const predicted = SEAT_Y + (h.glassesYUp - i.chin) * HEAD_H * sc;
   // sideways: the 2D glasses sit at gx (fraction of figure height from the box centre); the 3D head's own glasses are at its front view's offset
-  const gx = (f.glassesXFromCentre ?? 0) * FIGURE_H;
+  // the body's centre line is the clasp gem (x = 0 on the 3D body): the head goes where the 2D head is relative to the 2D clasp, so a figure drawn leaning or turned keeps its own offset
+  const gx = (f.glassesXFromGem ?? f.glassesXFromCentre ?? 0) * FIGURE_H;
   const own = (h.glassesXFromCentre ?? 0) * HEAD_H * sc * CAL_S;
   const dx = clamp(gx - own, -FIT_DX_MAX, FIT_DX_MAX);
   // the 2D face is turned a little when its glasses sit off the middle of its own head: turn the 3D head the same way (small, clamped)

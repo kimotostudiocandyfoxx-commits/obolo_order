@@ -20,11 +20,12 @@ const srv = http.createServer((req, res) => {
 const { chromium } = createRequire(`${TOOLS}/x.js`)('playwright-core');
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
 const fitOf = JSON.parse(process.env.FITS || '{}');
-for (const id of Object.keys(map)) {
+const VARS = (process.env.VARIANTS || '').split(',').filter(Boolean).map((x) => x.split(':')); if (!VARS.length) VARS.push([process.env.MC || '', process.env.ROBE || 'whitish']);
+for (const id of Object.keys(map)) for (const [vmc, vrobe] of VARS) {
   const page = await b.newPage({ viewport: { width: 512, height: 768 } });
-  page.on('pageerror', (e) => console.log('pageerror', e.message));
-  await page.goto(`http://localhost:${srv.address().port}/?m=${encodeURIComponent('ft/' + id)}&h=768${process.env.BODY ? '&body=' + process.env.BODY : ''}${process.env.ROBE ? '&robe=' + encodeURIComponent(process.env.ROBE) : ''}${process.env.MODE ? '&mode=' + process.env.MODE + '&steps=' + (process.env.STEPS || 10) : ''}${fitOf[id] ? '&s=' + fitOf[id].s + '&dy=' + fitOf[id].dy + '&dx=' + (fitOf[id].dx ?? 0) + '&yaw=' + (fitOf[id].yaw ?? 0) : ''}`);
+  page.on('pageerror', (e) => console.log('pageerror', e.message)); page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('console', m.text().slice(0, 600)); });
+  await page.goto(`http://localhost:${srv.address().port}/?m=${encodeURIComponent('ft/' + id)}&h=768${process.env.BODY ? '&body=' + process.env.BODY : ''}${process.env.DBG ? '&dbg=' + process.env.DBG : ''}${vmc ? '&mc=' + vmc + '&robe=' + vrobe : ''}${process.env.MODE ? '&mode=' + process.env.MODE + '&steps=' + (process.env.STEPS || 10) : ''}${fitOf[id] ? '&s=' + fitOf[id].s + '&dy=' + fitOf[id].dy + '&dx=' + (fitOf[id].dx ?? 0) + '&yaw=' + (fitOf[id].yaw ?? 0) : ''}`);
   await page.waitForFunction('window.ready', null, { timeout: 90000 }); console.log(id, 'ready', JSON.stringify(await page.evaluate('window.ready.then(v=>[v,window.box])')));
-  writeFileSync(`${outDir}/${id}.png`, Buffer.from((await page.evaluate('window.shot()')).split(',')[1], 'base64')); await page.close();
+  writeFileSync(`${outDir}/${id}${process.env.DBG ? '.dbg' + process.env.DBG : ''}${VARS.length > 1 || vmc ? '.' + (vmc || 'red') + '.' + vrobe : ''}.png`, Buffer.from((await page.evaluate('window.shot()')).split(',')[1], 'base64')); await page.close();
 }
 await b.close(); srv.close();
