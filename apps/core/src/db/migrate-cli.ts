@@ -1,9 +1,9 @@
-import { loadConfig } from '../config';
+import { loadAdminConfig } from '../config';
 import { connect, guardEnvironment, migrate } from './db';
 
 /** `pnpm --filter @obolo/core db:migrate`: applies the migrations to DATABASE_URL (never anything else) */
 async function main() {
-  const cfg = loadConfig();
+  const cfg = loadAdminConfig();
   const h = connect(cfg.DATABASE_URL);
   try {
     const r = await migrate(h.sql);

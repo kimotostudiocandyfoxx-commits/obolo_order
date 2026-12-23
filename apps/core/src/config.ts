@@ -110,5 +110,19 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): CoreConfig {
   if (r2 !== 0 && r2 !== 4) throw new Error('R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY must all be set, or none');
   if (r2 === 4 && !c.MEDIA_PUBLIC_BASE) throw new Error('MEDIA_PUBLIC_BASE (the bucket\'s public address) is required when R2 is configured');
   if (c.FACE_FIGURE_ENABLED && c.FIGURE_GENERATOR === 'runware' && r2 !== 4) throw new Error('FIGURE_GENERATOR=runware needs the R2_* storage settings (generated figures are stored there)');
+  if (c.CORE_ENV === 'real') {
+    if (c.FIGURE_FAKE_FAIL || c.FIGURE_FAKE_DELAY_MS > 0) throw new Error('The fake-figure switches are only allowed when CORE_ENV=test');
+  }
   return { ...c, devAuth: c.CORE_ENV === 'test' && c.CORE_DEV_AUTH === 'on' };
+}
+
+/**
+ * The small configuration of the admin jobs (migrate, mint invites): only the environment name, the database and (to mint) the pepper.
+ * They must not need the service's mail / storage / login settings, and must never run with a half-valid service configuration.
+ */
+const AdminEnv = z.object({ CORE_ENV: z.enum(['test', 'real']), DATABASE_URL: z.string().min(1), AUTH_PEPPER: z.string().min(32).optional() });
+export function loadAdminConfig(env: NodeJS.ProcessEnv = process.env) {
+  const parsed = AdminEnv.safeParse(env);
+  if (!parsed.success) throw new Error(`Bad admin configuration: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
+  return parsed.data;
 }

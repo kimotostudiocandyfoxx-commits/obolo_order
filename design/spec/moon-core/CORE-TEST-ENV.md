@@ -51,7 +51,7 @@ The core is separate from the old API and from production (own service, own data
 | C. Cloud Run + a free serverless Postgres (e.g. Neon / Supabase free tier) | no GCP database | 0 yen while within the free tier | Another vendor and another place for data to leak from; fine for fictional test data only; sleeps when idle (first request slow). |
 | D. Skip deployed staging; use `dev:local` | iPad on the same Wi-Fi reaches the Mac/PC running it | 0 | Fine for UI work; no one else can try it; not close to production (no Cloud Run limits). |
 
-**Update 2026-12-23 (stage 2A): the code and `deploy-core.yml` are ready for option A (own R2 bucket, e-mail-code login, invite-only sign-up, real mail, CPU always on). The owner-only steps, costs and the cutover proposal are in `STAGING-RUNBOOK.md`; nothing is deployed yet.** **Decision (owner): keep `dev:local` for now; option A is the plan; nothing is deployed.** Staging must keep `CORE_ENV=test`, `CORE_DEV_AUTH=off` (login through the token bridge or a seeded test account) once real people try it, and the face flags false.
+**Update 2026-12-23 (stage 2A): the code and `deploy-core.yml` are ready for option A (own R2 bucket, e-mail-code login, invite-only sign-up, real mail, CPU always on). The owner-only steps, costs and the cutover proposal are in `CORE-SETUP-JA.md`; nothing is deployed yet.** **Decision (owner): keep `dev:local` for now; option A is the plan; nothing is deployed.** Staging must keep `CORE_ENV=test`, `CORE_DEV_AUTH=off` (login through the token bridge or a seeded test account) once real people try it, and the face flags false.
 
 ## 5. Core-native login (no old API): e-mail one-time code
 

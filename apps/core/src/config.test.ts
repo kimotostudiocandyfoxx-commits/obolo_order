@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from './config';
+import { loadAdminConfig, loadConfig } from './config';
 
 const base = { DATABASE_URL: 'postgres://x' };
 describe('config', () => {
@@ -39,5 +39,22 @@ describe('config', () => {
     expect(c.devAuth).toBe(false);
     expect(c.FACE_PHOTO_ENABLED || c.FACE_FIGURE_ENABLED || c.LEGAL_GATE_L1_L12_PASSED).toBe(false);
     expect(c.TRUST_PROXY_HOPS).toBe(1);
+  });
+  it('the real environment refuses unsafe combinations', () => {
+    const real = { ...base, CORE_ENV: 'real', AUTH_NATIVE_ENABLED: 'true', AUTH_PEPPER: 'p'.repeat(40), MAIL_REAL_ENABLED: 'true', MAIL_API_KEY: 're_key_123', MAIL_FROM: 'a <b@c.example>' };
+    expect(loadConfig(real).devAuth).toBe(false);
+    expect(() => loadConfig({ ...real, CORE_DEV_AUTH: 'on' })).toThrow(/CORE_DEV_AUTH/);
+    expect(() => loadConfig({ ...real, MAIL_REAL_ENABLED: 'false' })).toThrow(/console mail/);
+    expect(() => loadConfig({ ...real, FACE_FIGURE_ENABLED: 'true', FIGURE_GENERATOR: 'fake' })).toThrow(/fake/);
+    expect(() => loadConfig({ ...real, FIGURE_FAKE_FAIL: 'true' })).toThrow(/CORE_ENV=test/);
+    expect(() => loadConfig({ ...real, FIGURE_FAKE_DELAY_MS: '100' })).toThrow(/CORE_ENV=test/);
+    expect(() => loadConfig({ ...real, AUTH_PEPPER: undefined })).toThrow(/AUTH_PEPPER/);
+    expect(() => loadConfig({ ...base, CORE_ENV: 'real' })).toThrow(/OLD_API_URL/);
+  });
+  it('the admin jobs (migrate, mint) load with only the environment, the database and the pepper', () => {
+    expect(loadAdminConfig({ CORE_ENV: 'real', DATABASE_URL: 'postgres://x' }).CORE_ENV).toBe('real');
+    expect(loadAdminConfig({ CORE_ENV: 'real', DATABASE_URL: 'postgres://x', AUTH_PEPPER: 'p'.repeat(40) }).AUTH_PEPPER).toHaveLength(40);
+    expect(() => loadAdminConfig({ CORE_ENV: 'real' })).toThrow(/DATABASE_URL/);
+    expect(() => loadAdminConfig({ DATABASE_URL: 'x' })).toThrow(/CORE_ENV/);
   });
 });

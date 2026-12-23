@@ -79,7 +79,7 @@ A separate new workflow file could not be dispatched (GitHub only registers disp
 1. **`sharp` as a dependency of `apps/core`**: DONE in stage 2A (owner approved; `package.json` + 3 lockfile lines). The Docker image gets it through `pnpm deploy --prod`.
 2. **Order of the screens:** Direct paints the ears in, so the animal must be chosen BEFORE the photo is sent; the screen starts the job when the member leaves the ears step (profile saved early with a provisional colour). Changing the animal afterwards means another generation (counts toward the 3 a day) or showing the old figure. OK?
 3. **Critic on or off** (+6 s and ¥0.5 vs a safety net; the free gate always runs). Default ON in the adapter.
-4. Where the job runs in production: stage 2A deploys it in-process on Cloud Run with CPU always allocated and a 300 s request time (`deploy-core.yml`); a queue (Cloud Tasks) is still the better design before real volume. The real R2 `putObject` exists; the bucket CORS is set by `pnpm --filter @obolo/core r2-cors` (STAGING-RUNBOOK.md).
+4. Where the job runs in production: stage 2A deploys it in-process on Cloud Run with CPU always allocated and a 300 s request time (`deploy-core.yml`); a queue (Cloud Tasks) is still the better design before real volume. The real R2 `putObject` exists; the bucket CORS is set by `pnpm --filter @obolo/core r2-cors` (CORE-SETUP-JA.md).
 5. Daily limit 3, total cap, per-person cap ¥12: confirm the numbers.
 6. Robe reference file in the core image: DONE in stage 2A (`apps/core/Dockerfile` copies the approved `i2-uranus-gpt.webp` and sets `FIGURE_ROBE_REF_PATH`).
 

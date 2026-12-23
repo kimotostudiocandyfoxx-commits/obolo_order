@@ -1,11 +1,11 @@
-import { loadConfig } from '../config';
+import { loadAdminConfig } from '../config';
 import { connect, type Db } from '../db/db';
 import { mintInvites } from './invites';
 
 /**
  * ADMIN ONLY (no public endpoint exists). The same command runs three ways:
  *   locally:        pnpm --filter @obolo/core mint-invites -- --count 10 [--days 30] [--note "first 300"]   (needs DATABASE_URL, CORE_ENV, AUTH_PEPPER)
- *   as a Cloud Run job (no secret on any laptop): node dist/auth/mintCli.js --count 10 --days 30 --note "first"   (STAGING-RUNBOOK.md step 12)
+ *   as a Cloud Run job (obolo-core-admin, no secret on any device)
  * It prints the codes ONCE, one per line; only their HMAC is stored, so a lost code cannot be shown again (mint another). Hand each code to ONE
  * person over a channel you trust. Codes in the job's log are single-use and expire (use --days).
  */
@@ -31,7 +31,7 @@ export async function runMint(db: Db, o: { pepper: string; test: boolean; now: D
 }
 
 export async function mintMain(argv: string[] = process.argv.slice(2), env: NodeJS.ProcessEnv = process.env): Promise<void> {
-  const cfg = loadConfig(env);
+  const cfg = loadAdminConfig(env);
   if (!cfg.AUTH_PEPPER) throw new Error('AUTH_PEPPER is required (the invites are stored as HMAC with it)');
   const args = parseMintArgs(argv);
   const h = connect(cfg.DATABASE_URL, 1);
