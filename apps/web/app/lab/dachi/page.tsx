@@ -26,7 +26,8 @@ const saveMine = (m: Mine | null) => { try { if (m) sessionStorage.setItem(CODE_
 function Row({ f, seed, open, onOpen, onChat, children }: { f: ChatRingFriend; seed: number; open: boolean; onOpen: () => void; onChat: () => void; children: ReactNode }) {
   return (
     <div data-friend={f.userId} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <BrushPlate seed={seed} fill={T.plate} line={T.plateLine} r={24} style={{ minHeight: 68, display: 'flex', alignItems: 'center', gap: 12, padding: '6px 8px 6px 12px', color: T.plateInk }}>
+      <BrushPlate seed={seed} fill={T.plate} line={T.plateLine} r={24} style={{ minHeight: 68, padding: '6px 8px 6px 12px', color: T.plateInk }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <button data-open-chat aria-label={`${f.displayName}と はなす`} onClick={onChat} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12, background: 'none', border: 0, padding: 0, minHeight: TAP, cursor: 'pointer', textAlign: 'left', fontFamily: FONT, color: T.plateInk }}>
           <span aria-hidden style={{ width: 48, height: 48, borderRadius: '50%', flex: 'none', background: `#f3e4c2 url(/lab/chibi2d/${standInFor(f.userId)}-t.webp) 50% 3%/210% auto no-repeat`, border: `2px solid ${T.plateLine}` }} />
           <span style={{ fontWeight: 900, fontSize: 20, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.displayName}</span>
@@ -35,6 +36,7 @@ function Row({ f, seed, open, onOpen, onChat, children }: { f: ChatRingFriend; s
         <button data-more aria-label="そのほか" aria-expanded={open} onClick={onOpen} style={{ flex: 'none', width: TAP + 4, height: TAP + 4, background: 'none', border: 0, cursor: 'pointer', display: 'grid', placeItems: 'center' }}>
           <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden><circle cx="5" cy="13" r="2.4" fill={T.plateInk} /><circle cx="13" cy="13" r="2.4" fill={T.plateInk} /><circle cx="21" cy="13" r="2.4" fill={T.plateInk} /></svg>
         </button>
+        </div>
       </BrushPlate>
       {open && <div style={{ display: 'flex', gap: 10 }}>{children}</div>}
     </div>
@@ -166,9 +168,9 @@ function Dachi() {
     {blocks.length > 0 && <>
       {h('ブロックしてる')}
       {blocks.map((b, i) => (
-        <BrushPlate key={b.userId} seed={90 + i} fill={T.plate} line={T.plateLine} r={22} style={{ minHeight: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 8px 4px 18px', color: T.plateInk }} data-blocked={b.userId}>
-          <span style={{ fontWeight: 900, fontSize: 18 }}>{b.displayName ?? 'いなくなった ダチ'}</span>
-          <button data-cta="unblock" onClick={() => void doUnblock(b.userId)} style={{ minHeight: TAP, padding: '0 14px', background: 'none', border: 0, fontFamily: FONT, fontWeight: 900, fontSize: 16, color: T.plateInk, cursor: 'pointer' }}>ゆるす</button>
+        <BrushPlate key={b.userId} seed={90 + i} fill={T.plate} line={T.plateLine} r={22} style={{ minHeight: 56, padding: '4px 8px 4px 18px', color: T.plateInk }} data-blocked={b.userId}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><span style={{ fontWeight: 900, fontSize: 18 }}>{b.displayName ?? 'いなくなった ダチ'}</span>
+          <button data-cta="unblock" onClick={() => void doUnblock(b.userId)} style={{ minHeight: TAP, padding: '0 14px', background: 'none', border: 0, fontFamily: FONT, fontWeight: 900, fontSize: 16, color: T.plateInk, cursor: 'pointer' }}>ゆるす</button></div>
         </BrushPlate>
       ))}
     </>}

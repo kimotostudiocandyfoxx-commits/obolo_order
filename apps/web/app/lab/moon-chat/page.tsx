@@ -67,6 +67,7 @@ function Lab() {
     el.style.transformOrigin = b ? b.origin : '50% 50%';
     el.style.transform = b ? b.transform : 'none';
   }, []);
+  if (cl.state === 'loading') return <div data-loading style={{ position: 'fixed', inset: 0, background: sky }} />; // the core is answering: no dummy chat flashes first
   if (wantReal && !peer) {
     // real mode with nobody to talk to yet: one quiet door to the ダチ screen
     return (

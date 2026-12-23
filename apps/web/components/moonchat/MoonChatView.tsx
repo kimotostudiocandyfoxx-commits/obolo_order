@@ -1208,6 +1208,10 @@ export function MoonChatView(p: MoonChatViewProps) {
       {p.onClose && <button aria-label="もどる" onClick={p.onClose} style={{ position: 'absolute', left: 12, top: 12, width: 44, height: 44, borderRadius: '50%', border: 'none', background: CREAM, cursor: 'pointer', zIndex: 5 }}><svg width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 L5 9 L11 15" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
 
       {quiet && <div data-quiet role="status" style={{ position: 'absolute', top: netDown ? 46 : 10, left: '50%', transform: 'translateX(-50%)', background: '#1d1633ee', border: `2px solid ${CREAM}66`, borderRadius: 999, padding: '4px 14px', fontSize: 13, zIndex: 8, maxWidth: '86%', textAlign: 'center' }}>{quiet}</div>}
+      {entries.some((e) => e.status === 'failed') && (
+        // the two-shot hides the history rows where a failed line shows its own retry: one quiet chip says it and retries every failed line, oldest first (same keys: nothing is sent twice)
+        <button data-retry-chip onClick={() => entries.filter((e) => e.status === 'failed').forEach((e) => (e.kind === 'cards' && e.cards ? void deliverCards(e.cards, e.key) : retry(e)))} style={{ position: 'absolute', top: (netDown ? 46 : 10) + (quiet ? 36 : 0), left: '50%', transform: 'translateX(-50%)', minHeight: 44, padding: '0 16px', background: CREAM, color: INK, border: `2px solid ${NIGHT}`, borderRadius: 999, fontFamily: FONT, fontSize: 14, fontWeight: 700, zIndex: 8, cursor: 'pointer' }}>おくれなかったよ。もういちど</button>
+      )}
       {netDown && <div data-offline role="status" style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', background: '#1d1633ee', border: `2px solid ${CREAM}66`, borderRadius: 999, padding: '4px 14px', fontSize: 13, zIndex: 8 }}>つながっていません</div>}
 
       {/* the big bubble sits BEHIND the figure (so its tail seems to come from the head) */}

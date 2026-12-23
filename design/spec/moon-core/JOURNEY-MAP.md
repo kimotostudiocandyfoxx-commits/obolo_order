@@ -185,6 +185,7 @@ Rules for every step: behind its own flag (default off), mock path unchanged whe
 | 13 | **Real-face path for photo users in core** (3D head job for real members, `HEAD3D` beyond testers) | `HEAD3D=testers` -> on | 3-5 d wiring + legal wait | **Only after L1-L12** (esp. L1, L4, L7); caps per user ¥120 | flag off |
 | 14 | **Attachments upload** (`ATTACH_NETWORK_UPLOAD`, media classifier, report record, moderation) | `ATTACH_UPLOAD` | 5-8 d | **Only after the legal gate**; mock already done | flag off (button stays disabled) |
 | 15 | Friends chat in real use (push for unread, retention job, moderation list) | existing core flag | 3-5 d | Chat can be turned on earlier in the test environment (parallel to 3-7) | flag off |
+| 15a | **Done 12/23 (stage 4A)**: becoming ダチ by a one-time code, the ダチ screen, real flat chat with polling, pictures through R2, unsend, retry (FRIENDS.md). Left of 15: push for unread, retention job, moderation list, 3D ring on the core | `?core=1` | - | - | web behind `?core=1` |
 
 Sensible parallel tracks: chat (15) can run alongside 2-7; art for step 5 can be made while 2-4 are built.
 Cost to the owner for steps 1-7: engineering time plus ≈ ¥1,000-2,000 of image generation (only if they approve the animal set). Steps 11-12 add per-use API cost (LLM + images + songs); step 13 adds ¥60-120 per real user.
