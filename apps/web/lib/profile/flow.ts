@@ -51,7 +51,7 @@ export type Action =
   | { t: 'wear'; v: 'eyes' | 'forehead' }
   | { t: 'ears'; id: EarId }
   | { t: 'next'; now?: Date }
-  | { t: 'back' }
+  | { t: 'back'; /** the figure generation has started: the photo and the animal are baked into it, so the member cannot go back to them (colour and robe stay free) */ locked?: boolean }
   | { t: 'reset' };
 
 export const NAME_MAX = 12;
@@ -104,6 +104,13 @@ export const needsEars = needsGlasses;
 export const foreheadAllowed = (d: Pick<Draft, 'birthYear' | 'birthMonth'>, now?: Date): boolean => tierOf(d, now) === 'adult';
 /** a face adds the animal (ears) step before the colour; the しるし (glasses / mask) step is HIDDEN: a standard round pair is the default (masks and other glasses become goods later), the step code stays for later */
 export const stepsFor = (d: Draft, now?: Date): Step[] => ['name', 'birth', 'face', ...(needsEars(d) ? (['ears'] as const) : []), 'colour', 'confirm'];
+/** steps whose choice is baked into the generated picture: after the generation starts they cannot be revisited (no redo design; the only retry is the failure retry) */
+export const FROZEN_AFTER_GENERATION: readonly Step[] = ['name', 'birth', 'face', 'ears'];
+export function canGoBack(d: Draft, generationStarted: boolean, now?: Date): boolean {
+  const st = stepsFor(d, now); const i = st.indexOf(d.step);
+  if (i <= 0) return false;
+  return !(generationStarted && FROZEN_AFTER_GENERATION.includes(st[i - 1]));
+}
 export const DEFAULT_GLASSES: GlassesId = 'round';
 
 export function faceOk(d: Draft, now?: Date): boolean {
@@ -162,7 +169,7 @@ export function reduce(d: Draft, a: Action): Draft {
     case 'wear': return needsGlasses(d) && (a.v === 'eyes' || foreheadAllowed(d)) ? { ...d, glassesWear: a.v } : d;
     case 'ears': return needsEars(d) ? { ...d, ears: a.id } : d;
     case 'next': { const st = stepsFor(d, a.now); const i = st.indexOf(d.step); return canAdvance(d, a.now) && i >= 0 && i < st.length - 1 ? { ...d, step: st[i + 1] } : d; }
-    case 'back': { const st = stepsFor(d); const i = st.indexOf(d.step); return i > 0 ? { ...d, step: st[i - 1] } : d; }
+    case 'back': { const st = stepsFor(d); const i = st.indexOf(d.step); return canGoBack(d, !!a.locked) ? { ...d, step: st[i - 1] } : d; }
     case 'reset': return initialDraft();
   }
 }

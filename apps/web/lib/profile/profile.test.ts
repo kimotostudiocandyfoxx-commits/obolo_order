@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { tierFromBirth, rulesOf, ageFromYearMonth, birthYears } from './tier';
 import type { ProfileInput } from './flow';
-import { avatarKinds, canAdvance, checkName, foreheadAllowed, initialDraft, isComplete, needsGlasses, photoAllowed, reduce, stepsFor, toInput, NAME_MAX, type Action, type Draft } from './flow';
+import { avatarKinds, canGoBack, canAdvance, checkName, foreheadAllowed, initialDraft, isComplete, needsGlasses, photoAllowed, reduce, stepsFor, toInput, NAME_MAX, type Action, type Draft } from './flow';
 import { createMockAdapter, type KV } from './adapter';
 import { ANIMAL_IDS } from './animals';
 import { GLASSES_IDS } from './glasses';
@@ -314,4 +314,20 @@ describe('animals and glasses menus', () => {
     expect([...GLASSES_IDS].slice(0, 8)).toEqual(['round', 'square', 'cat', 'hexagon', 'heart', 'star', 'oval', 'visor']); // the contract's 8, then the oversized ones
     expect(GLASSES_IDS.filter((g) => g.startsWith('xl-'))).toHaveLength(8);
   });
+});
+
+describe('no redo after the generation starts', () => {
+  const at = (step: Draft['step']): Draft => ({ ...initialDraft(), step, face: { kind: 'photo', taken: true, consent: true }, ears: 'cat', birthYear: 1995, birthMonth: 5, name: 'a' });
+  it('before the start the member can walk back through photo and animal', () => {
+    expect(canGoBack(at('colour'), false)).toBe(true);
+    expect(canGoBack(at('ears'), false)).toBe(true);
+    expect(reduce(at('colour'), { t: 'back' }).step).toBe('ears');
+  });
+  it('after the start colour cannot go back to the animal; confirm can go back to colour', () => {
+    expect(canGoBack(at('colour'), true)).toBe(false);
+    expect(reduce(at('colour'), { t: 'back', locked: true }).step).toBe('colour');
+    expect(canGoBack(at('confirm'), true)).toBe(true);
+    expect(reduce(at('confirm'), { t: 'back', locked: true }).step).toBe('colour');
+  });
+  it('the first step never goes back', () => { expect(canGoBack(at('name'), false)).toBe(false); });
 });
