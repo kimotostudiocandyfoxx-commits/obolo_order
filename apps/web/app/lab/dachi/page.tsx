@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type React
 import { PlateButton, Backdrop, TAP } from '@/components/profile/ui';
 import { FONT, TOKENS } from '@/components/profile/theme';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
+import { ROUTES } from '@/lib/core/newWorld';
 import { coreActive, coreDevUser, CORE_URL } from '@/lib/core/flag';
 import { coreSession } from '@/lib/core/session';
 import { coreChatApi } from '@/lib/core/chat/coreWorld';
@@ -107,7 +108,7 @@ function Dachi() {
     setTyped(''); setOkName(r.value.friend.displayName);
     void refresh();
   };
-  const chat = (id: string) => window.location.assign(`/lab/moon-chat?with=${id}`);
+  const chat = (id: string) => window.location.assign(`${ROUTES.chat}?with=${id}`);
   const doRemove = async (id: string) => {
     if (confirm !== `rm:${id}`) { setConfirm(`rm:${id}`); return; }
     setConfirm(null); setMenu(null);
@@ -132,7 +133,7 @@ function Dachi() {
   const h = (s: string) => <h2 style={{ margin: '8px 4px 0', fontWeight: 900, fontSize: 22 }}>{s}</h2>;
   if (on === null) return page(null);
   if (!CORE_URL || !on) return page(<h1 style={{ margin: 0, fontSize: 30 }}>コアが ないよ</h1>);
-  if (!signedIn) return page(<><h1 style={{ margin: 0, fontSize: 30 }}>ログインしてね</h1><PlateButton t={T} seed={5} onClick={() => window.location.assign('/lab/login')} data-cta="login">ログイン</PlateButton></>);
+  if (!signedIn) return page(<><h1 style={{ margin: 0, fontSize: 30 }}>ログインしてね</h1><PlateButton t={T} seed={5} onClick={() => window.location.assign(`${ROUTES.login}?next=${ROUTES.enter}`)} data-cta="login">ログイン</PlateButton></>);
 
   return page(<>
     <h1 style={{ margin: '4px 4px 0', fontWeight: 900, fontSize: 30 }}>ダチ</h1>
@@ -175,8 +176,9 @@ function Dachi() {
       ))}
     </>}
 
-    <div style={{ marginTop: 'auto', paddingTop: 12 }}>
-      <PlateButton t={T} seed={99} primary={false} onClick={() => window.location.assign('/lab/moon-chat')} data-cta="to-chat">チャットへ</PlateButton>
+    <div style={{ marginTop: 'auto', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <PlateButton t={T} seed={98} onClick={() => window.location.assign(ROUTES.enter)} data-cta="to-plaza">ひろばへ</PlateButton>
+      <PlateButton t={T} seed={99} primary={false} onClick={() => window.location.assign(ROUTES.chat)} data-cta="to-chat">チャットへ</PlateButton>
     </div>
   </>);
 }

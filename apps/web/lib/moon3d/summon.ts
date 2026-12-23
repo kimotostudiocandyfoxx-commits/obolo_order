@@ -122,7 +122,7 @@ export const STREAM_AHEAD = 4;
 export const needMore = (centre: number, loaded: number, hasNext: boolean) => hasNext && centre >= loaded - 1 - STREAM_AHEAD;
 
 /** the mock source over the chat API (ring + threads): ?data=mock. The real list plugs in by implementing SummonSource on the core's chat API (the same two calls). */
-export function mockSummonSource(api: Pick<ChatApi, 'ring' | 'threads'>, nameOf: (id: string) => string, now = () => Date.now()): SummonSource {
+export function mockSummonSource(api: Pick<ChatApi, 'ring' | 'threads'>, nameOf: (id: string) => string, now = () => Date.now(), o: EntryOpts = {}): SummonSource {
   void now;
   return {
     async list({ cursor, limit }) {
@@ -130,7 +130,7 @@ export function mockSummonSource(api: Pick<ChatApi, 'ring' | 'threads'>, nameOf:
       if (!cursor) {
         const t = await api.threads({ limit: 50 });
         for (const th of t.items) {
-          const e = entryOfThread(th, nameOf);
+          const e = entryOfThread(th, nameOf, o);
           if (e) items.push(e);
         }
         // friends without a thread (never chatted) come after, from the ring
@@ -146,10 +146,13 @@ export function mockSummonSource(api: Pick<ChatApi, 'ring' | 'threads'>, nameOf:
     },
   };
 }
-function entryOfThread(th: ChatThreadSummary, nameOf: (id: string) => string): SummonEntry | null {
+/** stage 5A (real core): `me` is the signed-in member's id (the mock's is 'me'); `dmOnly` leaves group threads out (the real group chat is not wired to the pad yet) */
+export type EntryOpts = { me?: string; dmOnly?: boolean };
+export function entryOfThread(th: ChatThreadSummary, nameOf: (id: string) => string, o: EntryOpts = {}): SummonEntry | null {
   const lastAt = th.lastMessage ? Date.parse(th.lastMessage.createdAt) : Date.parse(th.sortAt) || null;
   if (th.type === 'bati') return null; // the Bati chat is reached by tapping Bati, not from the pad
-  const others = th.members.filter((m) => m.userId !== 'me');
+  const others = th.members.filter((m) => m.userId !== (o.me ?? 'me'));
+  if (o.dmOnly && th.type !== 'dm') return null;
   if (th.type === 'dm') {
     const o = others[0];
     if (!o) return null;

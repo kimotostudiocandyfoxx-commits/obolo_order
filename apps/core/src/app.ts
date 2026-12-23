@@ -25,6 +25,9 @@ import type { Head3dDeriver, Head3dImageOps, Head3dModeller } from './head3d/typ
 import { FakeFigureGenerator } from './figure/fake';
 import type { FigureGenerator } from './figure/types';
 import { registerAuthRoutes } from './auth/routes';
+import { registerAccountRoutes } from './account/routes';
+import { registerRecoveryRoutes } from './admin/recovery';
+import { registerAdminRoutes } from './admin/routes';
 import { ConsoleMailSender, ResendMailSender, type MailSender } from './auth/mail';
 import { assertPlanetsAllowed } from './profile/service';
 import { getPlazaRow, getWorkRow, listFlying, listInside, toDtos, type WorksDeps } from './works/service';
@@ -286,12 +289,12 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   const fakeHeads = cfg.HEAD3D_ENABLED && cfg.HEAD3D_GENERATOR === 'fake' && cfg.CORE_ENV === 'test';
   const backend = deps.mediaBackend ?? new UnconfiguredBackend();
   const head3d = registerHead3dRoutes(app, {
-    db, cfg: billing ? { ...cfg, HEAD3D_USER_CAP_YEN: caps.head } : cfg, clock, backend, log: (l) => app.log.info(l), authed, billing,
+    db, cfg: billing ? { ...cfg, HEAD3D_USER_CAP_YEN: caps.head, AVATAR_USER_CAP_YEN: caps.avatar } : cfg, clock, backend, log: (l) => app.log.info(l), authed, billing,
     modeller: deps.head3dModeller !== undefined ? deps.head3dModeller : fakeHeads ? new FakeHead3dModeller({ delayMs: cfg.HEAD3D_FAKE_DELAY_MS, fail: cfg.HEAD3D_FAKE_FAIL }) : null,
     deriver: deps.head3dDeriver !== undefined ? deps.head3dDeriver : fakeHeads ? new FakeHead3dDeriver() : null,
     ops: deps.head3dOps ?? null,
   });
-  registerFigureRoutes(app, { db, cfg: billing ? { ...cfg, FIGURE_USER_CAP_YEN: caps.figure } : cfg, clock, backend, generator: figureGenerator, billing, headWillRun, log: (l) => app.log.info(l), authed, onFigureReady: head3d.startAfterFigure });
+  registerFigureRoutes(app, { db, cfg: billing ? { ...cfg, FIGURE_USER_CAP_YEN: caps.figure, AVATAR_USER_CAP_YEN: caps.avatar } : cfg, clock, backend, generator: figureGenerator, billing, headWillRun, log: (l) => app.log.info(l), authed, onFigureReady: head3d.startAfterFigure });
   registerRobeRoutes(app, { db, cfg, clock, backend, log: (l) => app.log.info(l), authed, repainter: deps.robeRepainter ?? null, ops: deps.robeOps ?? null });
 
   // --- core-native login: e-mail one-time code (src/auth/native.ts; AUTH_NATIVE_ENABLED, off by default) ---------------------------------
@@ -308,6 +311,12 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     if (!provider) throw new Error('PAY_ENABLED needs a payment provider');
     registerPayRoutes(app, { db, cfg, clock, provider, log: (l) => app.log.info(l), authed });
   }
+
+  // --- stage 5C: account lifecycle (sessions, re-confirm, change address, delete figure / account, report a work), lost-address recovery, admin API (src/account, src/admin) ---
+  const onMailError = (e: unknown) => app.log.error({ err: (e as Error).message }, 'account mail failed');
+  registerAccountRoutes(app, { cfg, db, clock, mail, backend, onMailError, authed });
+  registerRecoveryRoutes(app, { cfg, db, clock, mail, onMailError });
+  registerAdminRoutes(app, { cfg, db, clock, backend });
 
   return app;
 }

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { analyseHead } from '../../../apps/core/src/head3d/fit.ts';
+import { GltfTransformDeriver, loadDeriveLibs } from '../../../apps/core/src/head3d/derive.ts';
 const sharp = createRequire('/tmp/claude-0/m3d-tools/x.js')('sharp');
 const [dir, mode] = process.argv.slice(2);
 const O = 'design/style-ac/planetmini/e2e-fig/out';
@@ -11,10 +12,13 @@ const rgba = async (f: string, max = 1024) => { const { data, info } = await sha
 for (const [k, v] of Object.entries(JSON.parse(process.env.FRONTS || '{}'))) fronts[k] = v as string;
 for (const [k, v] of Object.entries(JSON.parse(process.env.CHINS || '{}'))) chin[k] = v as number;
 const ids = (process.env.IDS || Object.keys(fronts).join(',')).split(',');
-const out: Record<string, unknown> = {};
+const out: Record<string, any> = {};
+const RAW: Record<string, string> = { e02: 'e02/tiers/r.glb', e05: 'e05/tiers/r.glb', e10: 'e10/core/r.glb', e03: 'e03/core/r.glb', e07: 'e07/core/r.glb', e07L: 'e07-long/tiers/r.glb', e10L: 'e10-long/tiers/r.glb', e04: 'e04/core/r.glb' };
+const deriver = process.env.GLASSES === '1' ? await GltfTransformDeriver.create({}, await loadDeriveLibs('/tmp/claude-0/m3d-tools')) : null;
 for (const id of ids) {
   const fig = dir === 'old' ? `apps/web/public/lab/face-figure/${id}.D.webp` : `${dir}/${id.replace(/L$/, "")}.webp`;
   const a = analyseHead(await rgba(fronts[id]), await rgba(fig), chin[id], { noPose: mode === 'noroll' });
   out[id] = a.fit;
+  if (deriver && a.fit && a.hint) { const g = await deriver.findGlasses(readFileSync(`${O}/${RAW[id]}`), a.hint); if (g) out[id].glasses = g; }
 }
 console.log(JSON.stringify(out));

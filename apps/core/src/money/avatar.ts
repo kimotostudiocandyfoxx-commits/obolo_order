@@ -115,9 +115,10 @@ export { heldTotal };
  * maximum / (1 + margin) (figure: 12 mana -> 11.11 yen; head: 68 mana -> 62.96 yen), so a job stops spending when the member's maximum is reached and the
  * operator's absorbed cost stays small. main.ts hands the same numbers to the real adapters.
  */
-export function effectiveJobCaps(cfg: { FIGURE_USER_CAP_YEN: number; HEAD3D_USER_CAP_YEN: number }, m: MoneyConfig): { figure: number; head: number } {
-  if (!m.avatar.enabled) return { figure: cfg.FIGURE_USER_CAP_YEN, head: cfg.HEAD3D_USER_CAP_YEN };
+export function effectiveJobCaps(cfg: { FIGURE_USER_CAP_YEN: number; HEAD3D_USER_CAP_YEN: number; AVATAR_USER_CAP_YEN: number }, m: MoneyConfig): { figure: number; head: number; avatar: number } {
+  if (!m.avatar.enabled) return { figure: cfg.FIGURE_USER_CAP_YEN, head: cfg.HEAD3D_USER_CAP_YEN, avatar: cfg.AVATAR_USER_CAP_YEN };
   return {
+    avatar: Math.min(cfg.AVATAR_USER_CAP_YEN, Math.max(1, capYenOf(m.avatar.maxTenths, m.settleRule))),
     figure: Math.min(cfg.FIGURE_USER_CAP_YEN, Math.max(1, capYenOf(m.avatar.figureMaxTenths, m.settleRule))),
     head: Math.min(cfg.HEAD3D_USER_CAP_YEN, Math.max(1, capYenOf(m.avatar.headMaxTenths, m.settleRule))),
   };

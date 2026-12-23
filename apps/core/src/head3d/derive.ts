@@ -1,3 +1,4 @@
+import { findGlasses, type CleanGlasses, type GlassesHint } from './glasses';
 import { Head3dError, type DerivedTiers, type Head3dDeriver } from './types';
 
 /**
@@ -211,6 +212,27 @@ export class GltfTransformDeriver implements Head3dDeriver {
     d2.createScene().addChild(d2.createNode('head').setMesh(d2.createMesh('head').addPrimitive(pr)));
     await d2.transform(fn.quantize({ quantizePosition: 14, quantizeTexcoord: 12 }), fn.meshopt({ encoder: mo.MeshoptEncoder, level: 'high' }));
     return { glb: Buffer.from(await io.writeBinary(d2)), tris: idx.length / 3 };
+  }
+
+  /** the baked sunglasses found in the master mesh (glasses.ts): null when they cannot be found (the baked ones then stay) */
+  async findGlasses(rawGlb: Buffer, hint?: GlassesHint | null): Promise<CleanGlasses | null> {
+    const io = this.io();
+    try {
+      const doc = await this.fresh(rawGlb, io);
+      const prim = doc.getRoot().listMeshes()[0].listPrimitives()[0];
+      const P = prim.getAttribute('POSITION'), UV = prim.getAttribute('TEXCOORD_0'), I = prim.getIndices(), n = P.getCount(), v = [0, 0, 0];
+      const xs = new Float32Array(n), ys = new Float32Array(n), zs = new Float32Array(n), uv = new Float32Array(n * 2);
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+      const raw: number[] = [];
+      for (let i = 0; i < n; i++) { P.getElement(i, v); raw.push(v[0], v[1], v[2]); x0 = Math.min(x0, v[0]); x1 = Math.max(x1, v[0]); y0 = Math.min(y0, v[1]); y1 = Math.max(y1, v[1]); z0 = Math.min(z0, v[2]); z1 = Math.max(z1, v[2]); UV.getElement(i, v); uv[i * 2] = v[0]; uv[i * 2 + 1] = v[1]; }
+      const h = y1 - y0 || 1, xc = (x0 + x1) / 2, zc = (z0 + z1) / 2;
+      for (let i = 0; i < n; i++) { zs[i] = (raw[i * 3] - xc) / h; xs[i] = -(raw[i * 3 + 2] - zc) / h; ys[i] = (raw[i * 3 + 1] - y0) / h; } // the same frame as chinOf: the raw front is +x, the web turns it to +z
+      const img = prim.getMaterial().getBaseColorTexture().getImage();
+      const { data, info } = await this.L.sharp(Buffer.from(img)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      return findGlasses({ xs, ys, zs, uv, index: I.getArray(), tex: { data, width: info.width, height: info.height } }, hint);
+    } catch {
+      return null;
+    }
   }
 
   async derive(rawGlb: Buffer): Promise<DerivedTiers> {

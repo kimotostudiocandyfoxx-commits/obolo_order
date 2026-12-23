@@ -13,11 +13,14 @@ import { figureOpen } from '../figure/service';
 import { analyseHead } from './fit';
 import { qaHead, type HeadQa } from './qa';
 import type { AvatarBilling } from '../money/avatar';
+import { avatarRoomYen } from '../avatar/cost';
 import { Head3dError, type Head3dDeriver, type Head3dImageOps, type Head3dModeller, type HeadColours, type HeadFit } from './types';
 
+/** what one head costs (Tripo 46.5 + views): the room a member's avatar budget must still have to START one */
+export const HEAD_EST_YEN = 61;
 export type Head3dCfg = Pick<
   CoreConfig,
-  'CORE_ENV' | 'FACE_PHOTO_ENABLED' | 'LEGAL_GATE_L1_L12_PASSED' | 'FACE_FIGURE_ENABLED' | 'HEAD3D_ENABLED' | 'HEAD3D_DAILY_LIMIT' | 'HEAD3D_TOTAL_CAP_YEN' | 'HEAD3D_USER_CAP_YEN' | 'HEAD3D_TIMEOUT_SECONDS' | 'HEAD3D_MAX_CONCURRENT' | 'MEDIA_PUBLIC_BASE'
+  'CORE_ENV' | 'FACE_PHOTO_ENABLED' | 'LEGAL_GATE_L1_L12_PASSED' | 'FACE_FIGURE_ENABLED' | 'HEAD3D_ENABLED' | 'HEAD3D_CLEAN_GLASSES' | 'AVATAR_USER_CAP_YEN' | 'HEAD3D_DAILY_LIMIT' | 'HEAD3D_TOTAL_CAP_YEN' | 'HEAD3D_USER_CAP_YEN' | 'HEAD3D_TIMEOUT_SECONDS' | 'HEAD3D_MAX_CONCURRENT' | 'MEDIA_PUBLIC_BASE'
 >;
 
 export interface Head3dDeps {
@@ -140,18 +143,17 @@ export async function startHead3dJob(d: Head3dDeps, userId: string, o: { figure?
     if (u.avatarKind !== 'face' || !u.earsId) throw new CoreError('STATE_CONFLICT', 'Save the face profile first', undefined, { field: 'profile', reason: 'face_profile_required' });
     if (tier !== 'adult') throw new CoreError('AGE_RESTRICTED', 'Not open for this age group yet', undefined, { field: 'avatar', reason: 'tier_not_allowed' });
     if (u.figureVersion == null || !u.figureKey) throw new CoreError('STATE_CONFLICT', 'Make the figure first', undefined, { field: 'figure', reason: 'figure_required' });
+    if (d.billing?.enabled && u.head3dVersion != null) throw new CoreError('STATE_CONFLICT', 'The avatar is already made', undefined, { field: 'avatar', reason: 'avatar_already_made' }); // no remake
     const [live] = await tx.select({ id: head3dJobs.id }).from(head3dJobs).where(and(eq(head3dJobs.userId, userId), inArray(head3dJobs.state, ['queued', 'running']))).limit(1);
     if (live) throw new CoreError('STATE_CONFLICT', 'A head is already being made', undefined, { field: 'job', reason: 'job_running' });
+    if ((await avatarRoomYen(tx as unknown as Db, d.cfg.AVATAR_USER_CAP_YEN, userId)) < HEAD_EST_YEN) throw new CoreError('RATE_LIMITED', 'Avatar budget used up', undefined, { field: 'job', reason: 'avatar_cap' });
     if ((await usedToday({ db: tx as unknown as Db, clock: d.clock }, userId)) >= d.cfg.HEAD3D_DAILY_LIMIT) throw new CoreError('RATE_LIMITED', 'Daily limit reached', undefined, { field: 'job', reason: 'daily_limit' });
     const [spent] = await tx.select({ c: sql<number>`coalesce(sum(${head3dJobs.costCents}), 0)::int` }).from(head3dJobs);
     const [liveN] = await tx.select({ n: sql<number>`count(*)::int` }).from(head3dJobs).where(inArray(head3dJobs.state, ['queued', 'running']));
     // every job that is queued / running now may still cost up to the per-person cap
-    if ((spent?.c ?? 0) / 100 + (liveN?.n ?? 0) * d.cfg.HEAD3D_USER_CAP_YEN + d.cfg.HEAD3D_USER_CAP_YEN > d.cfg.HEAD3D_TOTAL_CAP_YEN) throw new CoreError('RATE_LIMITED', 'Generation budget used up', undefined, { field: 'job', reason: 'budget_exhausted' });
+    if ((spent?.c ?? 0) / 100 + (liveN?.n ?? 0) * Math.min(d.cfg.HEAD3D_USER_CAP_YEN, d.cfg.AVATAR_USER_CAP_YEN) + Math.min(d.cfg.HEAD3D_USER_CAP_YEN, d.cfg.AVATAR_USER_CAP_YEN) > d.cfg.HEAD3D_TOTAL_CAP_YEN) throw new CoreError('RATE_LIMITED', 'Generation budget used up', undefined, { field: 'job', reason: 'budget_exhausted' });
     const id = uuidv7(now.getTime());
-    if (d.billing?.enabled) {
-      if (u.head3dVersion != null) throw new CoreError('STATE_CONFLICT', 'The avatar is already made', undefined, { field: 'avatar', reason: 'avatar_already_made' });
-      await d.billing.holdForHead(tx as unknown as Db, userId);
-    }
+    if (d.billing?.enabled) await d.billing.holdForHead(tx as unknown as Db, userId);
     await tx.insert(head3dJobs).values({ id, userId, state: 'queued', earsId: u.earsId, figureVersion: u.figureVersion, idemKey: o.idemKey ?? null, test: u.test, createdAt: now });
     return { existing: false as const, id, earsId: u.earsId, figureKey: u.figureKey };
   });
@@ -182,6 +184,8 @@ async function runJob(d: Head3dDeps, userId: string, jobId: string, earsId: stri
       if (!figure) return void (await fail('bad_figure'));
       // THE LADDER (stage 3B round 4): build -> quality check (qa.ts) -> if the fit is off, recompute it other ways (face chin, no pose) -> if still bad, ONE re-roll of the whole head
       // (within the per-person cap and the deadline) -> else the job fails with `qa` and the member keeps their 2D figure / stand-in head, flagged for review. A visibly broken head is never stored.
+      // the most THIS job may spend: the per-job cap and what is left of the member's shared avatar budget (figure + head + robe), whichever is less
+      const perPerson = Math.min(d.cfg.HEAD3D_USER_CAP_YEN, await avatarRoomYen(d.db, d.cfg.AVATAR_USER_CAP_YEN, userId));
       let res: Awaited<ReturnType<Head3dModeller['model']>> | null = null, tiers: Awaited<ReturnType<Head3dDeriver['derive']>> | null = null, lastCode = 'upstream';
       let fit: HeadFit | null = null, colours: HeadColours | null = null, card: Buffer | null = null, qa: HeadQa | null = null;
       for (let round = 1; round <= 2 && !qa; round++) {
@@ -196,7 +200,7 @@ async function runJob(d: Head3dDeps, userId: string, jobId: string, earsId: stri
             paid += he.spentYen;
             lastCode = he.code;
             // ONE retry, only for a provider failure / timeout, never past the per-person cap, never after the overall deadline
-            if (!((he.code === 'upstream' || he.code === 'timeout') && he.retryable && !ac.signal.aborted && paid + 60 <= d.cfg.HEAD3D_USER_CAP_YEN)) break;
+            if (!((he.code === 'upstream' || he.code === 'timeout') && he.retryable && !ac.signal.aborted && paid + 60 <= perPerson)) break;
           }
         }
         if (!res) return void (await fail(lastCode));
@@ -217,11 +221,12 @@ async function runJob(d: Head3dDeps, userId: string, jobId: string, earsId: stri
             if (a2.fit && rank(q2) < rank(q)) { a = a2; q = q2; if (q.level === 'ok') break; }
           }
           fit = a.fit; colours = a.colours; qa = q;
+          if (d.cfg.HEAD3D_CLEAN_GLASSES && fit && a.hint && d.deriver!.findGlasses) { const g = await d.deriver!.findGlasses(res.rawGlb, a.hint).catch(() => null); if (g) fit = { ...fit, glasses: g }; } // not found = the baked glasses stay
           card = await d.ops.card(res.frontView).catch(() => null);
           log({ msg: 'head3d qa', jobId, round, level: q.level, flags: q.flags.join(','), resid: q.resid });
           if (q.level === 'bad') {
             qa = null; // re-roll once, only inside the cap and the deadline
-            if (round >= 2 || ac.signal.aborted || paid + 62 > d.cfg.HEAD3D_USER_CAP_YEN) return void (await fail('qa'));
+            if (round >= 2 || ac.signal.aborted || paid + 62 > perPerson) return void (await fail('qa'));
           }
         } catch {
           qa = { level: 'ok', flags: ['qa_error'], resid: { dy: 0, dx: 0, size: 0, roll: 0 } }; // the head still works with the default fit and no card
@@ -230,7 +235,7 @@ async function runJob(d: Head3dDeps, userId: string, jobId: string, earsId: stri
       if (!qa || !tiers || !res) return void (await fail('qa'));
       const version = await store(d, userId, tiers, card, fit, colours);
       await d.db.update(head3dJobs).set({ state: 'ready', attempts, costCents: Math.round(paid * 100), route: res.route, seconds: (Date.now() - t0) / 1000, version, finishedAt: d.clock() }).where(eq(head3dJobs.id, jobId));
-      log({ msg: 'head3d job ready', jobId, version, attempts, route: res.route });
+      log({ msg: 'head3d job ready', jobId, version, attempts, route: res.route, yen: +paid.toFixed(2), qa: qa.level, flags: qa.flags.join(',') }); // cost per avatar in the logs (the settlement reads avatarCost())
       await d.billing?.finishHead(userId, { delivered: true, costYen: paid });
     });
   } catch (e) {
@@ -245,6 +250,7 @@ async function runJob(d: Head3dDeps, userId: string, jobId: string, earsId: stri
 async function store(d: Head3dDeps, userId: string, t: { r: Buffer; m: Buffer; s: Buffer }, card: Buffer | null, fit: HeadFit | null, colours: HeadColours | null): Promise<number> {
   const now = d.clock();
   const [u] = await d.db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!u || u.status !== 'active') throw new Error('account closed'); // stage 5C: a deleted or suspended member gets no new files (the job fails)
   const version = (u?.head3dVersion ?? 0) + 1;
   const shard = userId.slice(0, 2);
   const keyOf = (name: string) => `h3/${shard}/${userId}/${version}/${name}`;

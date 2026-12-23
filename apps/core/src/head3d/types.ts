@@ -54,6 +54,8 @@ export interface DerivedTiers {
 export interface Head3dDeriver {
   readonly name: string;
   derive(rawGlb: Buffer): Promise<DerivedTiers>;
+  /** the baked sunglasses found in the master mesh (glasses.ts), for the clean glasses the web draws over them; null = not found (the baked ones stay). Optional: the fake has none. */
+  findGlasses?(rawGlb: Buffer, hint?: { l: [number, number]; r: [number, number]; rad: number } | null): Promise<import('./glasses').CleanGlasses | null>;
 }
 
 /** how the web seats the head on the canonical body (apps/web/lib/user/head3dFit.ts): scale and vertical offset (figure units, + up) */
@@ -67,6 +69,8 @@ export interface HeadFit {
   roll: number;
   /** the chin height in head units when the mesh's own measure is unreliable (long hair / braids hang in front of the chin): the kit seats this chin instead */
   chin?: number;
+  /** stage 3B round 4 (HEAD3D_CLEAN_GLASSES): where the baked glasses are in the unit head frame, so the plaza can draw a clean pair over them */
+  glasses?: import('./glasses').CleanGlasses;
 }
 export interface HeadColours {
   skin: string;

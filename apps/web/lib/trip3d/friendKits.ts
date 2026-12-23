@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { FriendKitId } from '@/lib/planet/planets';
-import { HEAD_H_NOMINAL, chinOfGeo, headFitFor } from '@/lib/user/head3dFit';
+import { HEAD_H_NOMINAL, chinOfGeo, headFitFor, type CleanGlassesFit } from '@/lib/user/head3dFit';
 
 /**
  * FRIEND KITS (client 2026-12-18, R114 feedback): light "simplified friend" bodies that carry a member's own head, shared by every planet
@@ -85,6 +85,51 @@ export function addNeckStub(g: THREE.BufferGeometry, s: number, dx: number, chin
 export const S_TIER_SCALE = 1.06;
 export const isSTier = (url: string): boolean => /(^|\/)s\.glb(\?|#|$)/.test(url);
 
+/**
+ * A CLEAN pair of round sunglasses merged into the head in its UNIT frame (before the fit turns / scales the head), placed on the baked glasses that the core found in the mesh: a flat lens
+ * disc (the head texture's own dark lens texel), a gold rim (torus), a bridge and two short arms (the gold rim texel). The baked glasses, sometimes crooked, stay underneath, hidden by
+ * the slightly larger lenses and the rim in front. Same material as the head, so the lighting and the tone match.
+ */
+export function addCleanGlasses(g: THREE.BufferGeometry, gl: CleanGlassesFit): void {
+  const P: number[] = [], N: number[] = [], U: number[] = [], I: number[] = [];
+  const base = (g.attributes.position as THREE.BufferAttribute).count;
+  const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, uv: [number, number]) => { P.push(x, y, z); N.push(nx, ny, nz); U.push(uv[0], uv[1]); return base + P.length / 3 - 1; };
+  const front = gl.z + 0.004, R = gl.rad, tube = Math.max(0.006, R * 0.1);
+  const cs = [gl.l, gl.r];
+  for (const c of cs) {
+    // lens: a disc, a little domed
+    const k0 = vert(c[0], c[1], front + R * 0.05, 0, 0, 1, gl.uvDark);
+    const M = 28;
+    for (let k = 0; k <= M; k++) { const a = (k / M) * Math.PI * 2; vert(c[0] + Math.cos(a) * R * 0.97, c[1] + Math.sin(a) * R * 0.97, front, Math.cos(a) * 0.3, Math.sin(a) * 0.3, 1, gl.uvDark); }
+    for (let k = 1; k <= M; k++) I.push(k0, k0 + k, k0 + k + 1);
+    // rim: a torus around the lens, tube cross-section 8 sided
+    const T = 8, rows: number[][] = [];
+    for (let k = 0; k < M; k++) {
+      const a = (k / M) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), row: number[] = [];
+      for (let t = 0; t < T; t++) { const b = (t / T) * Math.PI * 2, cb = Math.cos(b), sb = Math.sin(b); row.push(vert(c[0] + ca * (R + tube * cb), c[1] + sa * (R + tube * cb), front + tube * sb * 0.9 + tube * 0.4, ca * cb, sa * cb, sb, gl.uvGold)); }
+      rows.push(row);
+    }
+    for (let k = 0; k < M; k++) for (let t = 0; t < T; t++) { const a = rows[k][t], b = rows[k][(t + 1) % T], d = rows[(k + 1) % M][t], e = rows[(k + 1) % M][(t + 1) % T]; I.push(a, d, b, b, d, e); }
+  }
+  // bridge and arms: thin gold boxes (4 triangles each side is plenty at this size)
+  const bar = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => {
+    const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, len = Math.hypot(dx, dy, dz) || 1, ux = dx / len, uy = dy / len, uz = dz / len;
+    let px = -uy, py = ux, pz = 0; const pl = Math.hypot(px, py, pz) || 1; px /= pl; py /= pl;
+    const qx = uy * pz - uz * py, qy = uz * px - ux * pz, qz = ux * py - uy * px, h = tube * 0.9;
+    const ring = (x: number, y: number, z: number) => [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => vert(x + (px * a + qx * b) * h, y + (py * a + qy * b) * h, z + (pz * a + qz * b) * h, px * a + qx * b, py * a + qy * b, pz * a + qz * b, gl.uvGold));
+    const A = ring(x0, y0, z0), B = ring(x1, y1, z1);
+    for (let k = 0; k < 4; k++) { const k1 = (k + 1) % 4; I.push(A[k], B[k], A[k1], A[k1], B[k], B[k1]); }
+  };
+  bar(gl.l[0] + R + tube, gl.l[1] + 0.01 * R, front + tube * 0.5, gl.r[0] - R - tube, gl.r[1] + 0.01 * R, front + tube * 0.5);
+  bar(gl.l[0] - R - tube, gl.l[1], front, gl.l[0] - R - tube * 1.4, gl.l[1], front - 0.26);
+  bar(gl.r[0] + R + tube, gl.r[1], front, gl.r[0] + R + tube * 1.4, gl.r[1], front - 0.26);
+  const cat = (at: THREE.BufferAttribute, extra: number[]) => { const f = new Float32Array(at.count * at.itemSize + extra.length); for (let i = 0; i < at.count; i++) for (let c = 0; c < at.itemSize; c++) f[i * at.itemSize + c] = at.getComponent(i, c); f.set(extra, at.count * at.itemSize); return new THREE.BufferAttribute(f, at.itemSize); };
+  const idx = g.index ? Array.from(g.index.array as ArrayLike<number>) : Array.from({ length: base }, (_, i) => i);
+  g.setAttribute('position', cat(g.attributes.position as THREE.BufferAttribute, P)); g.setAttribute('normal', cat(g.attributes.normal as THREE.BufferAttribute, N)); g.setAttribute('uv', cat(g.attributes.uv as THREE.BufferAttribute, U));
+  g.setIndex(idx.concat(I));
+  g.userData.cleanGlasses = true;
+}
+
 export type HeadPart = { geo: THREE.BufferGeometry; map: THREE.Texture | null };
 /** a member's head GLB: first mesh, plain floats, front to +z (yaw), unit height, neck at y 0 */
 export function loadHead(url: string, yawDeg: number): Promise<HeadPart | null> {
@@ -116,7 +161,8 @@ export function loadHead(url: string, yawDeg: number): Promise<HeadPart | null> 
         const h = b.max.y - b.min.y;
         g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
         g.scale(1 / h, 1 / h, 1 / h);
-        const fit0 = headFitFor(url), fit = fit0 && isSTier(url) ? { ...fit0, s: fit0.s * S_TIER_SCALE } : fit0; // stage 3B: the member's own head size on the canonical body (lib/user/head3dFit.ts); none = unchanged
+        const fit0 = headFitFor(url), fit = fit0 && isSTier(url) ? { ...fit0, s: fit0.s * S_TIER_SCALE } : fit0; // stage 3B
+        if (fit?.glasses && g.attributes.uv && !isSTier(url)) addCleanGlasses(g, fit.glasses); // the clean pair, in the unit frame, before the fit turns the head: the member's own head size on the canonical body (lib/user/head3dFit.ts); none = unchanged
         if (fit) {
           g.rotateY(fit.yaw); g.scale(fit.s, fit.s, fit.s);
           if (fit.chin != null) g.userData.chinOverride = fit.chin * fit.s; // long braids hang in front of the chin: the face's chin, scaled with the head

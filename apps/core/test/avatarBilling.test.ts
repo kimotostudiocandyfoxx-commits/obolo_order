@@ -96,13 +96,13 @@ describe('charge: hold the maximum, settle each part at actual cost x 1.08', () 
     void cfg;
   });
   it('a cost above the cap is charged at the cap only (the operator absorbs the rest, recorded)', async () => {
-    const { w, user, photo, idle, bal } = await setup({ figure: new FakeFigureGenerator({ yen: 30 }) });
+    const { w, user, photo, idle, bal } = await setup({ figure: new FakeFigureGenerator({ yen: 12.5 }) });
     const u = await user('capped');
     await photo(u);
     await idle();
     const [f] = await w.db.select().from(manaCharges).where(eq(manaCharges.purpose, 'avatar_figure'));
     expect(f).toMatchObject({ chargedTenths: 120, capped: true });
-    expect(f.absorbedMicroYen).toBeGreaterThan(18_000_000);
+    expect(f.absorbedMicroYen).toBeGreaterThan(1_000_000);
     expect((await bal(u)).gift).toBe(880 - 120 - 653);
   });
   it('the figure fails: everything is given back (figure AND head holds), no charge, no head job', async () => {
@@ -182,8 +182,9 @@ describe('caps are consistent with the maximum', () => {
     expect(caps.figure).toBeCloseTo(11.11, 2);
     expect(caps.head).toBeCloseTo(62.96, 2);
     expect(caps.figure + caps.head).toBeLessThanOrEqual(80 / 1.08);
+    expect(caps.avatar).toBe(74);
     const off = loadConfig({ CORE_ENV: 'test', DATABASE_URL: 'x' });
-    expect(effectiveJobCaps(off, moneyConfigOf(off))).toEqual({ figure: 12, head: 120 });
+    expect(effectiveJobCaps(off, moneyConfigOf(off))).toEqual({ figure: 12, head: 120, avatar: 74 });
   });
   it('config: the maximum must fit under the 88-mana gift; the figure part must be below it', () => {
     const base = { CORE_ENV: 'test', DATABASE_URL: 'x', AVATAR_BILLING_ENABLED: 'true' };

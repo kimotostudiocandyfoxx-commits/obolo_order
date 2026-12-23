@@ -39,7 +39,7 @@ async function main() {
   let head3dModeller: Head3dModeller | undefined, head3dDeriver: Head3dDeriver | undefined, head3dOps: Head3dImageOps | undefined;
   if (cfg.HEAD3D_ENABLED && cfg.HEAD3D_GENERATOR === 'runware') {
     const ops = sharpOps((await loadSharp()) as never);
-    head3dModeller = new RunwareHead3dModeller({ apiKey: cfg.RUNWARE_API_KEY!, ops, yenPerUsd: 160, userCapYen: effectiveJobCaps(cfg, moneyConfigOf(cfg)).head });
+    head3dModeller = new RunwareHead3dModeller({ apiKey: cfg.RUNWARE_API_KEY!, ops, yenPerUsd: 160, userCapYen: Math.min(effectiveJobCaps(cfg, moneyConfigOf(cfg)).head, cfg.AVATAR_USER_CAP_YEN) });
     head3dDeriver = await GltfTransformDeriver.create();
     head3dOps = ops;
   }

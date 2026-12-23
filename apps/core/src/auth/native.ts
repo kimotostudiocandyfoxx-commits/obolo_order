@@ -6,6 +6,7 @@ import { authIdentities, invites, loginCodes, sessions, users } from '../db/sche
 import { CoreError } from '../errors';
 import { inviteHash, inviteIsOpen, normalizeInvite } from './invites';
 import { grantMana } from '../money/mana';
+import { emailHint } from '../account/emailHint';
 import { loginMail, type MailSender } from './mail';
 
 export interface NativeAuthDeps {
@@ -27,7 +28,7 @@ export function normalizeEmail(raw: string): string | null {
   return e.length <= 254 && EMAIL_RE.test(e) ? e : null;
 }
 
-const hmac = (d: NativeAuthDeps, scope: string, v: string): string => createHmac('sha256', d.cfg.AUTH_PEPPER ?? '').update(`${scope}:${v}`).digest('hex');
+export const hmac = (d: Pick<NativeAuthDeps, 'cfg'>, scope: string, v: string): string => createHmac('sha256', d.cfg.AUTH_PEPPER ?? '').update(`${scope}:${v}`).digest('hex');
 export const sessionHash = (token: string): string => createHash('sha256').update(token).digest('hex');
 const sameHex = (a: string, b: string): boolean => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -89,7 +90,7 @@ export interface LoginResult {
 }
 
 /** Step 2. Every failure (wrong, expired, used, unknown address, signup closed) is the same 401 invalid_code. */
-export async function verifyCode(d: NativeAuthDeps, input: { email: string; code: string }): Promise<LoginResult> {
+export async function verifyCode(d: NativeAuthDeps, input: { email: string; code: string; /** a coarse label of the device, for the member's session list (stage 5C) */ device?: string | null }): Promise<LoginResult> {
   const email = normalizeEmail(input.email);
   if (!email || !/^\d{6}$/.test(input.code)) throw invalid();
   const now = d.clock();
@@ -120,16 +121,17 @@ export async function verifyCode(d: NativeAuthDeps, input: { email: string; code
       if (gift.manaTenths > 0) {
         await grantMana(tx as unknown as Db, { test: isTest(d), now, monthlyBuysWorks: true }, { userId, bucket: 'gift', tenths: gift.manaTenths, reason: 'invite_gift', key: `invite-gift:${gift.id}`, refType: 'invite', refId: gift.id, meta: { funding: gift.funding, ...(gift.inviterId ? { inviter: gift.inviterId } : {}) } });
       }
-      [ident] = await tx.insert(authIdentities).values({ id: randomUUID(), userId, kind: 'email', identifierHash: eh, test: isTest(d), createdAt: now }).returning();
+      [ident] = await tx.insert(authIdentities).values({ id: randomUUID(), userId, kind: 'email', identifierHash: eh, emailHint: emailHint(email), test: isTest(d), createdAt: now }).returning();
       isNew = true;
     } else {
       const [u] = await tx.select({ status: users.status }).from(users).where(eq(users.id, ident.userId)).limit(1);
       if (!u || u.status !== 'active') return null;
+      if (!ident.emailHint) await tx.update(authIdentities).set({ emailHint: emailHint(email) }).where(eq(authIdentities.id, ident.id)); // accounts made before stage 5C get their masked hint at the next login
     }
     await tx.update(loginCodes).set({ consumedAt: now }).where(eq(loginCodes.id, c.id));
     const token = randomBytes(32).toString('base64url');
     const expiresAt = new Date(now.getTime() + d.cfg.AUTH_SESSION_DAYS * 24 * HOUR);
-    await tx.insert(sessions).values({ tokenHash: sessionHash(token), userId: userId!, method: 'email_code', createdAt: now, expiresAt, test: isTest(d) });
+    await tx.insert(sessions).values({ tokenHash: sessionHash(token), userId: userId!, method: 'email_code', createdAt: now, expiresAt, device: input.device ?? null, test: isTest(d) });
     return { token, expiresAt: expiresAt.toISOString(), userId: userId!, isNewAccount: isNew };
   }).catch((e) => {
     if (e instanceof NoInvite) return null; // lost the race for the invite: nothing was created

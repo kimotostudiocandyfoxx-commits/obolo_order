@@ -313,7 +313,7 @@ describe('runtime quality check and the fallback ladder (stage 3B round 4)', () 
   const BLANK = { data: new Uint8Array(16), width: 2, height: 2 };
   const ops = { rgba: async () => BLANK, card: async () => Buffer.from('card'), headCrop: async (b: Buffer) => b, alphaGate: async () => ({ ok: true, why: '' }), cleanViews: async () => ({}), webp: async (b: Buffer) => b };
   it('a head whose sunglasses cannot be found in the pictures is never stored: one re-roll (within the cap), then failed(qa), the member keeps the 2D figure', async () => {
-    const modeller = new FakeHead3dModeller({ fit: null, yen: 20 });
+    const modeller = new FakeHead3dModeller({ fit: null, yen: 5 });
     const { w, user, make, head } = await setup({ modeller, ops });
     const u = await user('qa1');
     await make(u);
@@ -324,8 +324,8 @@ describe('runtime quality check and the fallback ladder (stage 3B round 4)', () 
     expect((await w.db.select().from(headAssets)).filter((a) => ['r', 'm', 's'].includes(String(a.tier)))).toHaveLength(0);
   });
   it('the re-roll stops at the per-person cap: one paid try only', async () => {
-    const modeller = new FakeHead3dModeller({ fit: null, yen: 100 });
-    const { w, user, make } = await setup({ modeller, ops, cfg: { HEAD3D_USER_CAP_YEN: '120' } });
+    const modeller = new FakeHead3dModeller({ fit: null, yen: 20 });
+    const { w, user, make } = await setup({ modeller, ops }); // 20 spent + 62 for a re-roll is over the shared 74 yen avatar cap
     await make(await user('qa2'));
     expect((await w.db.select().from(head3dJobs))[0]).toMatchObject({ state: 'failed', errorCode: 'qa' });
     expect(modeller.calls).toBe(1);
@@ -334,5 +334,50 @@ describe('runtime quality check and the fallback ladder (stage 3B round 4)', () 
     const { w, user, make } = await setup({ ops });
     await make(await user('qa3'));
     expect((await w.db.select().from(head3dJobs))[0]).toMatchObject({ state: 'ready' });
+  });
+});
+
+describe('avatar cost and the shared per-person cap (production wiring)', () => {
+  it('avatarCost sums figure + head + robe jobs, failures and re-rolls included; chargeable = what successful jobs cost', async () => {
+    const { avatarCost } = await import('../src/avatar/cost');
+    const { figureJobs } = await import('../src/db/schema');
+    const { w, user, make } = await setup({ modeller: new FakeHead3dModeller({ yen: 7 }) });
+    const u = await user('cost1');
+    await make(u);
+    const c0 = await avatarCost(w.db, u);
+    expect(c0.head3dYen).toBe(7); expect(c0.jobs.map((j) => j.kind).sort()).toEqual(['figure', 'head3d']);
+    expect(c0.totalYen).toBe(+(c0.figureYen + c0.head3dYen + c0.robeYen).toFixed(2));
+    expect(c0.chargeableYen).toBe(c0.totalYen); // both jobs ended ready
+    await w.db.insert(figureJobs).values({ id: '00000000-0000-7000-8000-000000000001', userId: u, state: 'failed', earsId: 'dog', costCents: 500, attempts: 1, test: false, createdAt: new Date('2026-12-22T11:00:00Z') } as never);
+    const c1 = await avatarCost(w.db, u);
+    expect(c1.totalYen).toBe(+(c0.totalYen + 5).toFixed(2)); expect(c1.chargeableYen).toBe(c0.chargeableYen); // a failed job's money is spent but not chargeable
+  });
+  it('a member whose avatar budget is used up gets the figure but no head: no model call, no job', async () => {
+    const { figureJobs } = await import('../src/db/schema');
+    const modeller = new FakeHead3dModeller();
+    const { w, user, make } = await setup({ modeller, cfg: { AVATAR_USER_CAP_YEN: '65' } });
+    const u = await user('cap1');
+    await w.db.insert(figureJobs).values({ id: '00000000-0000-7000-8000-000000000002', userId: u, state: 'ready', earsId: 'dog', costCents: 1000, attempts: 1, test: false, createdAt: new Date('2026-12-22T11:00:00Z') } as never);
+    await make(u); // 65 - 10 = 55 < 61: the figure (about 0 here) is made, the head is refused
+    expect(modeller.calls).toBe(0);
+    expect(await w.db.select().from(head3dJobs)).toHaveLength(0);
+    expect((await w.get('/v1/me/profile', u)).json().figureUrl).toContain('/fig.webp');
+  });
+});
+
+describe('deleting the whole avatar (the account / photo deletion hook)', () => {
+  it('removeAvatar removes the figure, the 3D head and their files; calling it twice is harmless; the cost history stays', async () => {
+    const { removeAvatar } = await import('../src/avatar/remove');
+    const { avatarCost } = await import('../src/avatar/cost');
+    const { w, user, make, backend } = await setup({ modeller: new FakeHead3dModeller({ yen: 7 }) });
+    const u = await user('del1');
+    await make(u);
+    expect((await w.get('/v1/me/profile', u)).json().figureUrl).toContain('/fig.webp');
+    const before = await avatarCost(w.db, u);
+    const deps = { db: w.db, backend, clock: () => new Date('2026-12-22T13:00:00Z') };
+    await removeAvatar(deps, u); await removeAvatar(deps, u);
+    const p = (await w.get('/v1/me/profile', u)).json();
+    expect(p.figureUrl ?? null).toBeNull(); expect(p.head3d ?? null).toBeNull();
+    expect((await avatarCost(w.db, u)).totalYen).toBe(before.totalYen);
   });
 });

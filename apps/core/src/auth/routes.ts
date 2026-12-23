@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { CoreError } from '../errors';
+import { deviceLabel } from '../account/device';
 import { requestCode, revokeSession, verifyCode, type NativeAuthDeps } from './native';
 
 const RequestBody = z.object({ email: z.string().max(320), inviteCode: z.string().max(40).nullable().optional() }).strict();
@@ -22,7 +23,7 @@ export function registerAuthRoutes(app: FastifyInstance, d: NativeAuthDeps & { a
     on();
     const b = VerifyBody.safeParse(req.body);
     if (!b.success) throw new CoreError('UNAUTHENTICATED', 'Invalid or expired code', undefined, { field: 'code', reason: 'invalid_code' });
-    return verifyCode(d, b.data);
+    return verifyCode(d, { ...b.data, device: deviceLabel(req.headers['user-agent']) });
   });
   app.post('/v1/auth/logout', { preHandler: d.authed }, async (req) => {
     const h = req.headers.authorization ?? '';

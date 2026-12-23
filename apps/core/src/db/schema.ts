@@ -51,8 +51,12 @@ export const users = pgTable('users', {
   /** stage 3B round 4: the robe-repainted variants of the figure ({v: figure version, done: {'sky.full': key}, yen: spent}); reset when the figure is made again */
   robeFigure: jsonb('robe_figure').$type<{ v: number; done: Record<string, string>; yen: number } | null>(),
   head3dVersion: integer('head3d_version'),
-  head3d: jsonb('head3d').$type<{ keys: { r?: string; m?: string; s?: string; card?: string }; fit: { s: number; dy: number; dx?: number; yaw?: number; roll?: number; chin?: number } | null; colours: { skin: string; hair: string } | null } | null>(),
+  head3d: jsonb('head3d').$type<{ keys: { r?: string; m?: string; s?: string; card?: string }; fit: { s: number; dy: number; dx?: number; yaw?: number; roll?: number; chin?: number; glasses?: import('../head3d/glasses').CleanGlasses } | null; colours: { skin: string; hair: string } | null } | null>(),
   lastSeenAt: ts('last_seen_at'),
+  /** account lifecycle (migration 0018): suspended by an admin / soft-deleted by the member / personal data purged */
+  suspendedAt: ts('suspended_at'),
+  deletedAt: ts('deleted_at'),
+  purgedAt: ts('purged_at'),
   test: boolean('test').notNull().default(false),
   createdAt: ts('created_at').notNull().defaultNow(),
   updatedAt: ts('updated_at').notNull().defaultNow(),
@@ -237,6 +241,8 @@ export const authIdentities = pgTable(
     userId: uuid('user_id').notNull().references(() => users.id),
     kind: text('kind').notNull(),
     identifierHash: text('identifier_hash').notNull(),
+    /** a masked form of the address ("t***@e***.com", migration 0018), never the address */
+    emailHint: text('email_hint'),
     test: boolean('test').notNull(),
     createdAt: ts('created_at').notNull().defaultNow(),
   },
@@ -276,6 +282,8 @@ export const invites = pgTable('invites', {
   orderId: uuid('order_id'),
   inviterId: uuid('inviter_id').references(() => users.id),
   mintedBy: text('minted_by'),
+  /** an admin took the code back (migration 0018) */
+  revokedAt: ts('revoked_at'),
   test: boolean('test').notNull(),
 });
 export const sessions = pgTable(
@@ -288,6 +296,9 @@ export const sessions = pgTable(
     expiresAt: ts('expires_at').notNull(),
     lastUsedAt: ts('last_used_at'),
     revokedAt: ts('revoked_at'),
+    /** a coarse device label and the last time the member proved the address again (migration 0018) */
+    device: text('device'),
+    reauthAt: ts('reauth_at'),
     test: boolean('test').notNull(),
   },
   (t) => [index('sessions_user_idx').on(t.userId)],

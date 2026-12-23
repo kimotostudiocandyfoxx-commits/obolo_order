@@ -4,6 +4,8 @@ import { Suspense } from 'react';
 import { MoonHome } from '@/components/atelier/MoonHome';
 import { HalfBirthStory } from '@/components/half/HalfBirthStory';
 import { RequireAuth } from '@/components/RequireAuth';
+import { NEW_WORLD, ROUTES } from '@/lib/core/newWorld';
+import { useEffect } from 'react';
 
 /**
  * The Moon (client 2026-12-08): ダチ and {bati} — you talk with your dachi and groups, talk to {bati}, and make things
@@ -11,6 +13,9 @@ import { RequireAuth } from '@/components/RequireAuth';
  * is the separate "月の工房" (its old address /moon/atelier sends here). ?kind=song|video|art|… asks {bati} for that kind.
  */
 export default function MoonPage() {
+  // the cutover switch (lib/core/newWorld.ts): on = the Moon is the new plaza at /enter
+  useEffect(() => { if (NEW_WORLD) window.location.replace(ROUTES.enter); }, []);
+  if (NEW_WORLD) return null;
   return (
     <RequireAuth>
       <Suspense>

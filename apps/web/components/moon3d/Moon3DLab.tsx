@@ -11,7 +11,7 @@ import { pickFriends } from '@/lib/moon3d/orbits';
 import { idle as tapIdle, tap, closeChat, type Target, type TapState, type Who } from '@/lib/moon3d/tapLogic';
 import { inChat, type Phase } from '@/lib/moon3d/stateMachine';
 import { fscaleFrom } from '@/lib/moon3d/scale';
-import { CHAT, chatFigureId } from '@/lib/moon3d/chatFlow';
+import { CHAT, chatFigureId, setChatFigureResolver } from '@/lib/moon3d/chatFlow';
 import type { ChatWorld } from '@/lib/moonchat/world';
 import { ART_DEFAULT, cachedArt, measureArt } from '@/components/moonchat/opaque';
 import { parseChatLayout } from '@/lib/moonchat/duo';
@@ -31,6 +31,11 @@ import { rocketOn, rocketOverrideFrom } from '@/lib/moon3d/rocket';
 import { craterFrom, floorFrom } from '@/lib/moon3d/groundOpts';
 import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
 import { loadCoreHeads, useFigBody } from '@/lib/core/coreHeads';
+import { buildCoreMoonWorld, coreSignedIn, coreMeId } from '@/lib/core/chat/coreMoonWorld';
+import { loadMyRobe } from '@/lib/core/coreRobes';
+import { useCoreLooks } from '@/lib/core/useCoreLooks';
+import { lookOf, standInFor, type Look } from '@/lib/profile/look';
+import { PlazaNotes, type RingState } from '@/components/enter/PlazaNotes';
 import { mcOf } from '@/lib/user/head3d';
 import { registerHeadFit } from '@/lib/user/head3dFit';
 import { FIG_BODY } from '@/lib/trip3d/moonWalk';
@@ -79,14 +84,20 @@ const loadBatiTalk = () => import('@/app/lab/bati-talk/BatiTalk');
 const BatiTalkLazy = lazy(() => loadBatiTalk().then((m) => ({ default: m.default })));
 const MoonChatLazy = lazy(() => loadChatMod().then((m) => ({ default: m.MoonChatView })));
 let chatWorld: Promise<ChatWorld> | null = null;
+/** stage 5A (?core=1, signed in): the flat chat that opens from the plaza is the real one (the core's chat world); null = the demo world */
+let coreChat: ChatWorld | null = null;
 const preloadChat = (userId?: string) => {
   void loadChatMod();
-  chatWorld ??= import('@/lib/moonchat/world').then((m) => m.buildChatWorld());
+  if (coreChat) { const cw = coreChat; chatWorld = Promise.resolve(cw); } else chatWorld ??= import('@/lib/moonchat/world').then((m) => m.buildChatWorld());
   if (typeof Image !== 'undefined') void measureArt('/lab/chibi2d/e01.webp'); // the hero's flat figure rows too: the two-shot sizes the pair on both before the cut-over
   if (userId && typeof Image !== 'undefined') { void measureArt(`/lab/chibi2d/${chatFigureId(userId)}.webp`); }
   return chatWorld;
 };
-type ChatOverlay = { hold?: boolean; id: string; fig: string; name?: string; align: { cx: number; top: number; bottom: number }; phase: 'cutover' | 'idle'; leaving: boolean; world: ChatWorld };
+type ChatOverlay = { hold?: boolean; id: string; fig: string; name?: string; /** stage 5A: the real friend's saved look (member colour, robe, ears, glasses) for the flat figure; null in the demo */ look?: Look | null; align: { cx: number; top: number; bottom: number }; phase: 'cutover' | 'idle'; leaving: boolean; world: ChatWorld };
+
+/** the parts of the ring the plaza draws: a poll that brings no change must not rebuild the friends */
+const ringKey = (f: ChatRingFriend) => [f.userId, f.unread, f.band, f.memberColor, f.robeStyle, f.earsId, f.glassesId, f.headVersion, f.lastChatAt].join('|');
+const sameRing = (a: ChatRingFriend[], b: ChatRingFriend[]) => a.length === b.length && a.every((f, i) => ringKey(f) === ringKey(b[i]));
 
 /** the seated dome's planet view chosen last (kept for the session) */
 let lastDomePlanet = 'moon';
@@ -102,13 +113,37 @@ function labHead(q: URLSearchParams): string | null {
 /** lab hook: ?mc=<member colour>&robe=whitish|full wears that robe colour (figure body only) */
 function mcFromQuery(q: URLSearchParams) { return mcOf(q.get('mc'), q.get('robe')); }
 
-export function Moon3DLab() {
+/**
+ * `defaults` (stage 5A, the front door /lab/enter): query values used when the address does not name them (e.g. place=1); the address always wins.
+ * `onPhaseChange`: the host's navigation hides itself while the plaza is not the plain view (chat, seated, summon pad).
+ */
+export type Moon3DLabProps = { defaults?: Record<string, string>; onPhaseChange?: (p: Phase) => void };
+export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
   const light = useMemo(() => lightMode(), []);
-  const params = useMemo(() => (typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search)), []);
+  const params = useMemo(() => {
+    const q = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
+    if (defaults) for (const [k, v] of Object.entries(defaults)) if (!q.has(k)) q.set(k, v);
+    return q;
+  }, [defaults]);
+  // stage 5A: ?core=1 + a signed-in member = the REAL plaza (the core's friend ring, the real duo chat); anything else is the demo plaza exactly as before
+  const coreOn = useMemo(() => coreSignedIn(), []);
+  const meId = useMemo(() => (coreOn ? coreMeId() : null), [coreOn]);
+  const cl = useCoreLooks(); // off (no request) unless the core flag is on: my saved look for the flat chat's own figure
   const data = params.get('data') ?? 'mock';
-  const placement = useMemo(() => createPlacementSetup(params), [params]); // ?place=1 (null when off)
+  const placement = useMemo(() => createPlacementSetup(params, meId ?? 'me'), [params, meId]); // ?place=1 (null when off)
   useEffect(() => { void placement?.controller.load(); }, [placement]);
-  const world = useMemo(() => buildMoonWorld(), []);
+  const world = useMemo(() => {
+    if (!coreOn || !meId) return buildMoonWorld();
+    const w = buildCoreMoonWorld(meId);
+    coreChat = w.chat; chatWorld = null; setChatFigureResolver((id) => standInFor(id)); // set before anything asks for a figure
+    return w;
+  }, [coreOn, meId]);
+  // (set again inside the effect: React's dev double-mount runs the cleanup once before the real mount, and the useMemo above does not run twice)
+  useEffect(() => {
+    if (!coreOn || !meId) return;
+    coreChat = (world as ReturnType<typeof buildCoreMoonWorld>).chat; setChatFigureResolver((id) => standInFor(id));
+    return () => { coreChat = null; chatWorld = null; setChatFigureResolver(null); };
+  }, [coreOn, meId, world]);
   const api = world.api;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const backdropEl = useRef<HTMLDivElement>(null);
@@ -123,6 +158,10 @@ export function Moon3DLab() {
   const [friends, setFriends] = useState<ChatRingFriend[]>([]);
   const friendsRef = useRef<ChatRingFriend[]>([]);
   friendsRef.current = friends;
+  /** stage 5A: did the ring come (the empty / offline notes depend on it); the demo ring is always 'ok' */
+  const [ringState, setRingState] = useState<RingState>(coreOn ? 'loading' : 'ok');
+  const ringFails = useRef(0);
+  const robesRef = useRef<Record<string, { color: import('@/lib/planet/memberColor').MemberColorId; style: import('@/lib/memberColor/robeRecolour').RobeStyle }> | null>(null);
   const [lines, setLines] = useState<Record<string, string>>({});
   const [loaded, setLoaded] = useState(false);
   const [phase, setPhase] = useState<Phase>('plaza');
@@ -182,7 +221,7 @@ export function Moon3DLab() {
   const [padEntries, setPadEntries] = useState<SummonEntry[]>([]);
   const [padOpen, setPadOpen] = useState(false);
   const labelApi = useRef<LabelApi | null>(null);
-  const summonSrc = useMemo<SummonSource>(() => mockSummonSource(api, world.nameOf), [api, world]);
+  const summonSrc = useMemo<SummonSource>(() => mockSummonSource(api, world.nameOf, undefined, coreOn && meId ? { me: meId, dmOnly: true } : {}), [api, world, coreOn, meId]);
   const padList = useRef<{ items: SummonEntry[]; next: string | null; busy: boolean }>({ items: [], next: null, busy: false });
   const loadPad = useCallback(async (more: boolean) => {
     const pl = padList.current;
@@ -199,17 +238,38 @@ export function Moon3DLab() {
   const padEvRef = useRef<(e: PadEvent) => void>(() => {});
 
   const loadRing = useCallback(async () => {
-    const all: ChatRingFriend[] = [];
-    let cursor: string | undefined;
-    do { const r = await api.ring({ cursor, limit: 12 }); all.push(...r.items); cursor = r.nextCursor ?? undefined; } while (cursor);
-    setFriends(all);
-    const t = await api.threads({ type: 'dm', limit: 50 });
-    const m: Record<string, string> = {};
-    for (const th of t.items) { const o = th.members.find((x) => x.userId !== 'me'); if (o && th.lastMessage?.preview) m[o.userId] = th.lastMessage.preview; }
-    setLines(m);
-  }, [api]);
+    try {
+      const all: ChatRingFriend[] = [];
+      let cursor: string | undefined;
+      do { const r = await api.ring({ cursor, limit: 12 }); all.push(...r.items); cursor = r.nextCursor ?? undefined; } while (cursor && all.length < 60);
+      // a friend who joined while the plaza is open is dressed in their member colour / robe at once (the record is read by the friends' drawing every frame)
+      if (robesRef.current) for (const f of all) { const rb = mcOf(f.memberColor, f.robeStyle ?? null); if (rb) robesRef.current[f.userId] = rb; }
+      ringFails.current = 0; setRingState('ok');
+      setFriends((old) => (sameRing(old, all) ? old : all));
+      const t = await api.threads({ type: 'dm', limit: 50 });
+      const m: Record<string, string> = {};
+      for (const th of t.items) { const o = th.members.find((x) => x.userId !== (meId ?? 'me')); if (o && th.lastMessage?.preview) m[o.userId] = th.lastMessage.preview; }
+      setLines(m);
+    } catch {
+      // the core did not answer (core mode only; the demo never fails): keep what is on screen, say it quietly, try again later
+      ringFails.current += 1;
+      setRingState((st) => (st === 'ok' && ringFails.current < 2 ? st : 'error'));
+    }
+  }, [api, meId]);
   useEffect(() => { void loadRing(); }, [loadRing]);
-  useEffect(() => { const iv = setInterval(() => { if (!tapRef.current.chat) void loadRing(); }, 3000); return () => clearInterval(iv); }, [loadRing]);
+  // the demo ring ticks every 3 s; the real one every 10 s (every 40 s after repeated failures), and not while the page is hidden or a chat is open
+  const skip = useRef(0);
+  useEffect(() => {
+    const iv = setInterval(() => {
+      if (tapRef.current.chat) return;
+      if (coreOn) {
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+        if (ringFails.current >= 3 && ++skip.current % 4 !== 0) return; // after repeated failures: every 4th tick (40 s)
+      }
+      void loadRing();
+    }, coreOn ? 10_000 : 3000);
+    return () => clearInterval(iv);
+  }, [loadRing, coreOn]);
   // more friends stream in slowly while the plaza is idle
   useEffect(() => { const iv = setInterval(() => { if (!tapRef.current.chat && phaseRef.current === 'plaza') setStream((s) => s + 1); }, 22000); return () => clearInterval(iv); }, []);
 
@@ -254,7 +314,8 @@ export function Moon3DLab() {
     if (phaseRef.current !== 'chat' || overlayRef.current) return;
     // the flat figure is drawn exactly over the 3D friend (head top, boots, centre: lib/moonchat/layout.ts alignedFigure); no slide-in
     const r = w.chatRect();
-    const ov: ChatOverlay = { id, fig: chatFigureId(id), name: friendsRef.current.find((f) => f.userId === id)?.displayName, align: { cx: r.cx, top: r.top, bottom: r.bottom }, phase: light ? 'idle' : 'cutover', leaving: false, world: cw, hold: poofOn };
+    const rf = friendsRef.current.find((f) => f.userId === id);
+    const ov: ChatOverlay = { id, fig: chatFigureId(id), name: rf?.displayName, look: coreOnRef.current && rf ? lookOf(rf) : null, align: { cx: r.cx, top: r.top, bottom: r.bottom }, phase: light ? 'idle' : 'cutover', leaving: false, world: cw, hold: poofOn };
     overlayRef.current = ov; setOverlay(ov);
     // the 3D friend is hidden the moment the flat figure is up (it is opaque and on the very same spot: a one-frame swap), the flat chat's own cut-over then finishes (the lines appear)
     // ... but only once the flat chat says its pictures are loaded (onReady), or after 1.5 s at the latest: the 3D friend is never hidden before the flat one can show
@@ -273,6 +334,7 @@ export function Moon3DLab() {
     timers.current.push(window.setTimeout(() => wref.current?.setChatFriendVisible(false), 120));
   }, []);
   const cutDone = useRef(false);
+  const coreOnRef = useRef(coreOn); coreOnRef.current = coreOn;
   /** the hand-over poof's 2D puffs: the 3D puffs' picture, places and sizes at the swap, shrinking away over the flat chat (lib/moon3d/poof.ts) */
   const [puffs, setPuffs] = useState<{ x: number; y: number; d: number; rot: number }[] | null>(null);
   const [puffGo, setPuffGo] = useState(false);
@@ -310,6 +372,7 @@ export function Moon3DLab() {
     const ov = overlayRef.current;
     if (ov) { overlayRef.current = { ...ov, leaving: true, phase: 'idle' }; setOverlay(overlayRef.current); timers.current.push(window.setTimeout(() => { overlayRef.current = null; setOverlay(null); }, light ? 120 : CHAT.fadeOutMs)); }
   }, [light]);
+  const onPhaseChangeRef = useRef(onPhaseChange); onPhaseChangeRef.current = onPhaseChange;
   const onPhaseRef = useRef<(p: Phase) => void>(() => {});
   onPhaseRef.current = (p) => {
     if (p === 'chat') { if (tapRef.current.chat?.kind === 'bati' && newBatiChat) void mountBatiChat(); else void mountChat(); }
@@ -381,8 +444,12 @@ export function Moon3DLab() {
     const shellP = summonOn(params.get('summon')) ? loadShellGlb() : Promise.resolve(null);
     // the decorative rocket (?rocket=0 turns it off; a failed load just leaves it out). Its model is NOT waited for: the world is built without it and takes it when it has loaded (world.addRocket)
     // stage 3B: with ?core=1 the member's own head and their friends' heads come from the core (nothing is requested otherwise; a slow answer is dropped after 1.5 s)
-    void Promise.all([params.get('sofa') === 'placeholder' ? Promise.resolve(null) : preloadSofaAssets(sofaV), shellP, loadCoreHeads()]).then(([, shellData, heads]) => {
+    void Promise.all([params.get('sofa') === 'placeholder' ? Promise.resolve(null) : preloadSofaAssets(sofaV), shellP, loadCoreHeads(), coreOn ? loadMyRobe() : Promise.resolve(null)]).then(([, shellData, heads, myRobe]) => {
       if (gone) return;
+      // stage 5A: the real plaza dresses every figure in its member colour even before any generated head exists (the figure body takes the robe colour); ?body=moon keeps the Moon body
+      const figBody = useFigBody(params.get('body'), heads) || (coreOn && params.get('body') !== 'moon');
+      const robes = { ...heads.robes };
+      if (figBody && coreOn) robesRef.current = robes;
       w = createMoonWorld({
       canvas, light,
       move: params.get('move') === 'float' ? 'float' : 'walk',
@@ -402,8 +469,8 @@ export function Moon3DLab() {
       friendSource: friendSourceFrom(params.get('friends')),
       member: params.get('member') ?? 'p2',
       heroHead: heads.me?.m ?? labHead(params),
-      heroRobe: heads.me?.mc ?? mcFromQuery(params),
-      ...(useFigBody(params.get('body'), heads) ? { bodyProfile: FIG_BODY, friendRobes: heads.robes } : {}),
+      heroRobe: heads.me?.mc ?? myRobe ?? mcFromQuery(params),
+      ...(figBody ? { bodyProfile: FIG_BODY, friendRobes: robes } : {}),
       friendHeads: heads.friends,
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),
       browse: {
@@ -427,7 +494,7 @@ export function Moon3DLab() {
         },
       },
       dpr: Number(params.get('dpr')) || 1, // 1x (R-PERF-01); ?dpr= overrides
-      onPhase: (p) => { phaseRef.current = p; setPhase(p); onPhaseRef.current(p); },
+      onPhase: (p) => { phaseRef.current = p; setPhase(p); onPhaseRef.current(p); onPhaseChangeRef.current?.(p); },
       twoShot: { on: parseChatLayout(params.get('chatlayout')) === 'duo', artOf: (id) => cachedArt(`/lab/chibi2d/${chatFigureId(id)}.webp`) ?? ART_DEFAULT, heroArt: () => cachedArt('/lab/chibi2d/e01.webp') ?? ART_DEFAULT },
       onChatCancel: () => { const s = closeChat(tapRef.current); tapRef.current = s; setTapState(s); },
       onTap: (t) => applyTapRef.current(t),
@@ -450,13 +517,13 @@ export function Moon3DLab() {
       // the rocket is added when its model is in (the plaza no longer waits for it); a failed load leaves it out
       void (rocketOn(params.get('rocket')) ? loadRocketGlb() : Promise.resolve(null)).then((d) => { if (!gone && rocketOn(params.get('rocket'))) w?.addRocket(d); });
       if (lastDomePlanet !== 'moon') w.setDomePlanet(lastDomePlanet);
-      if (w.phase() !== 'plaza') { phaseRef.current = w.phase(); setPhase(w.phase()); } // ?dome=1 starts seated: no transition event comes
+      if (w.phase() !== 'plaza') { phaseRef.current = w.phase(); setPhase(w.phase()); onPhaseChangeRef.current?.(w.phase()); } // ?dome=1 starts seated: no transition event comes
       setLoaded(true);
       void loadPad(false);
       (window as unknown as { __moon3d: unknown }).__moon3d = { world: w, tap: (t: Target) => applyTapRef.current(t) };
     });
     return () => { gone = true; w?.dispose(); wref.current = null; };
-  }, [light, params, reduced, placement]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [light, params, reduced, placement, coreOn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const closeThread = () => {
     setThread(null);
@@ -475,7 +542,7 @@ export function Moon3DLab() {
   void data;
 
   return (
-    <div data-moon3d data-phase={phase} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#0d1334', fontFamily: FONT, color: INK, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
+    <div data-moon3d data-phase={phase} data-core={coreOn ? '1' : '0'} data-friends={friends.length} data-ring={ringState} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#0d1334', fontFamily: FONT, color: INK, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
       <BabbleDebug />
       <div ref={backdropEl} data-backdrop style={{ position: 'absolute', inset: 0 }}>
         <canvas ref={canvasRef} data-moon3d-canvas style={{ width: '100%', height: '100%', display: 'block' }} />
@@ -501,6 +568,7 @@ export function Moon3DLab() {
       {(phase === 'seated' || phase === 'seatedLoading') && !thread && !opened && (
         <PlButton data-stand glyph="back" label="もどる" onClick={() => wref.current?.stand()} style={{ position: 'absolute', left: 12, top: 12, zIndex: 20 }} />
       )}
+      {coreOn && showUi && <PlazaNotes ring={ringState} friends={friends.length} onRetry={() => void loadRing()} />}
       {placement && showUi && <PlacementUI controller={placement.controller} catalog={placement.catalog} compact={compact} previews={() => wref.current?.place?.previews() ?? Promise.resolve({})} spotY={(id) => wref.current?.place?.spotY(id) ?? null} />}
       {padOn && (
         <SummonPicker open={padOpen} alive={padAlive} centre={padCentre} compact={compact} apiRef={labelApi}
@@ -522,7 +590,7 @@ export function Moon3DLab() {
           style={{ position: 'absolute', inset: 0, zIndex: 30, visibility: overlay.hold ? 'hidden' : 'visible', opacity: overlay.leaving ? 0 : 1, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease` }}
         >
           <Suspense fallback={null}>
-            <MoonChatLazy onBackdrop={onBackdrop} world={overlay.world} friendId={overlay.fig} name={overlay.name} phase={overlay.phase} align={overlay.align} heroBeside={parseChatLayout(params.get('chatlayout')) === 'duo'} onClose={leaveChat} onReady={startCut} chrome={false} myPack={MY_PACK} myFigureId="e01" revealStyle={parseRevealStyle(params.get('reveal')) ?? undefined} revealSpeed={parseSpeed(params.get('speed')) ?? undefined} />
+            <MoonChatLazy onBackdrop={onBackdrop} world={overlay.world} friendId={overlay.fig} {...(coreOn ? { peerId: overlay.id, looks: { me: cl.state === 'ready' ? cl.me : null, friend: overlay.look ?? null }, stickers: labPack(overlay.fig) } : {})} name={overlay.name} phase={overlay.phase} align={overlay.align} heroBeside={parseChatLayout(params.get('chatlayout')) === 'duo'} onClose={leaveChat} onReady={startCut} chrome={false} myPack={MY_PACK} myFigureId="e01" revealStyle={parseRevealStyle(params.get('reveal')) ?? undefined} revealSpeed={parseSpeed(params.get('speed')) ?? undefined} />
           </Suspense>
         </div>
       )}

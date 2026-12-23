@@ -107,12 +107,18 @@ export function sampleColours(img: Rgba, m: FigureMetrics): HeadColours | null {
 }
 
 /** the whole analysis of one finished head: fit and colours (null parts when the sunglasses cannot be found) */
-export function analyseHead(front: Rgba, figure: Rgba, chin: number, o: { noPose?: boolean; faceChin?: boolean } = {}): { fit: HeadFit | null; colours: HeadColours | null; raw: FitRaw | null } {
+/** the lens positions of the head-only front picture in the unit frame (the picture's box = the unit box: x from the box centre, y up from the box bottom, both over the box height) */
+export function glassesHintOf(head: FigureMetrics): { l: [number, number]; r: [number, number]; rad: number } | null {
+  const g = head.glasses; if (!g) return null;
+  const b = head.box, h = head.h, cx = (b.x0 + b.x1) / 2;
+  return { l: [(g.left.cx - cx) / h, (b.y1 - g.left.cy) / h], r: [(g.right.cx - cx) / h, (b.y1 - g.right.cy) / h], rad: g.lensW / 2 / h };
+}
+export function analyseHead(front: Rgba, figure: Rgba, chin: number, o: { noPose?: boolean; faceChin?: boolean } = {}): { fit: HeadFit | null; colours: HeadColours | null; raw: FitRaw | null; hint?: { l: [number, number]; r: [number, number]; rad: number } | null } {
   const head = measureFigure(front), fig = measureFigure(figure);
   if (!head || !fig) return { fit: null, colours: null, raw: null };
   const est = o.faceChin ? chinFromFace(head) : null;
   const r = solveHeadFit({ head, figure: fig, chin: est ?? chin, headCentreX: fig ? headCentreX(figure, fig) : null, ...(o.noPose ? { noPose: true } : {}) });
-  return { fit: r?.fit ?? null, raw: r?.raw ?? null, colours: sampleColours(front, head) };
+  return { fit: r?.fit ?? null, raw: r?.raw ?? null, colours: sampleColours(front, head), hint: glassesHintOf(head) };
 }
 
 /** the centre of the figure's upper 40 % (head, hair, ears) relative to the whole figure's box centre, as a fraction of the figure height */

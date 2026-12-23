@@ -85,9 +85,13 @@ const Env = z.object({
    * (0 = never allowed); HEAD3D_DAILY_LIMIT is per member over a rolling 24 hours; HEAD3D_USER_CAP_YEN is the most one member's job may spend.
    */
   HEAD3D_ENABLED: boolFlag,
+  /** stage 3B round 4: find the baked sunglasses in each new head and send their place with the fit, so the plaza draws a clean round pair over them (off by default) */
+  HEAD3D_CLEAN_GLASSES: boolFlag,
   HEAD3D_GENERATOR: z.enum(['fake', 'runware']).default('fake'),
   HEAD3D_DAILY_LIMIT: z.coerce.number().int().min(1).max(20).default(3),
   HEAD3D_TOTAL_CAP_YEN: z.coerce.number().min(0).max(1_000_000).default(0),
+  /** the most ONE member's avatar may cost in total (figure + 3D head + robe repaint, failures and re-rolls included), in yen: the avatar's maximum charge is this x 1.08 (about 80 mana). Both jobs check it. */
+  AVATAR_USER_CAP_YEN: z.coerce.number().min(10).max(1000).default(74),
   HEAD3D_USER_CAP_YEN: z.coerce.number().min(1).max(300).default(120),
   HEAD3D_TIMEOUT_SECONDS: z.coerce.number().int().min(30).max(1800).default(420),
   HEAD3D_MAX_CONCURRENT: z.coerce.number().int().min(1).max(20).default(2),
@@ -111,6 +115,11 @@ const Env = z.object({
   AUTH_MAX_IP_CODES_PER_HOUR: z.coerce.number().int().min(1).max(500).default(20),
   AUTH_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(5),
   AUTH_SESSION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+  /**
+   * Admin API (stage 5C, /v1/admin/*). A long random secret (>= 32 characters) from Secret Manager (obolo-core-admin-token); when it is absent
+   * the admin routes do not exist (404). It is the ONLY credential of the admin surface: keep it off every device but a password manager.
+   */
+  ADMIN_TOKEN: z.string().min(32).max(200).optional(),
   GIT_SHA: z.string().default('dev'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });

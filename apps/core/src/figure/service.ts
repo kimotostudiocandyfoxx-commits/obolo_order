@@ -12,10 +12,11 @@ import { mediaUrl } from '../works/mapping';
 import { FigureError, type FigureGenerator } from './types';
 import { robeFigureUrlOf } from './robeService';
 import type { AvatarBilling } from '../money/avatar';
+import { avatarRoomYen } from '../avatar/cost';
 
 export type FigureCfg = Pick<
   CoreConfig,
-  'CORE_ENV' | 'FACE_PHOTO_ENABLED' | 'LEGAL_GATE_L1_L12_PASSED' | 'FACE_FIGURE_ENABLED' | 'FIGURE_DAILY_LIMIT' | 'FIGURE_TOTAL_CAP_YEN' | 'FIGURE_USER_CAP_YEN' | 'FIGURE_MAX_PHOTO_BYTES' | 'FIGURE_TIMEOUT_SECONDS' | 'MEDIA_PUBLIC_BASE'
+  'CORE_ENV' | 'FACE_PHOTO_ENABLED' | 'LEGAL_GATE_L1_L12_PASSED' | 'FACE_FIGURE_ENABLED' | 'FIGURE_DAILY_LIMIT' | 'FIGURE_TOTAL_CAP_YEN' | 'FIGURE_USER_CAP_YEN' | 'AVATAR_USER_CAP_YEN' | 'FIGURE_MAX_PHOTO_BYTES' | 'FIGURE_TIMEOUT_SECONDS' | 'MEDIA_PUBLIC_BASE'
 >;
 
 export interface FigureDeps {
@@ -147,6 +148,7 @@ export async function startFigureJob(d: FigureDeps, userId: string, photo: Buffe
       if (tier !== 'adult') throw new CoreError('AGE_RESTRICTED', 'Not open for this age group yet', undefined, { field: 'avatar', reason: 'tier_not_allowed' });
       const [running] = await tx.select({ id: figureJobs.id }).from(figureJobs).where(and(eq(figureJobs.userId, userId), eq(figureJobs.state, 'generating'))).limit(1);
       if (running) throw new CoreError('STATE_CONFLICT', 'A figure is already being made', undefined, { field: 'job', reason: 'job_running' });
+      if ((await avatarRoomYen(tx as unknown as Db, d.cfg.AVATAR_USER_CAP_YEN, userId)) < 5) throw new CoreError('RATE_LIMITED', 'Avatar budget used up', undefined, { field: 'job', reason: 'avatar_cap' });
       if ((await usedToday({ db: tx as unknown as Db, clock: d.clock }, userId)) >= d.cfg.FIGURE_DAILY_LIMIT) throw new CoreError('RATE_LIMITED', 'Daily limit reached', undefined, { field: 'job', reason: 'daily_limit' });
       const [spent] = await tx.select({ c: sql<number>`coalesce(sum(${figureJobs.costCents}), 0)::int` }).from(figureJobs);
       // every job that is running now may still cost up to the per-person cap
@@ -211,7 +213,7 @@ async function runJob(d: FigureDeps, userId: string, jobId: string, photo: Buffe
     }
     const version = await store(d, userId, result.full, result.thumb);
     await d.db.update(figureJobs).set({ state: 'ready', attempts, costCents: Math.round(paidYen * 100), route: result.route, seconds: result.seconds, version, finishedAt: d.clock() }).where(eq(figureJobs.id, jobId));
-    log({ msg: 'figure job ready', jobId, version, attempts, route: result.route });
+    log({ msg: 'figure job ready', jobId, version, attempts, route: result.route, yen: +paidYen.toFixed(2) });
     await d.billing?.finishFigure(userId, jobId, { delivered: true, costYen: paidYen });
     try { d.onFigureReady?.(userId, result.full); } catch { /* the figure is done whatever the head does */ }
   } catch (e) {
@@ -228,6 +230,7 @@ async function runJob(d: FigureDeps, userId: string, jobId: string, photo: Buffe
 async function store(d: FigureDeps, userId: string, full: Buffer, thumb: Buffer): Promise<number> {
   const now = d.clock();
   const [u] = await d.db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!u || u.status !== 'active') throw new Error('account closed'); // stage 5C: a deleted or suspended member gets no new files (the job fails)
   const version = (u?.figureVersion ?? 0) + 1;
   const shard = userId.slice(0, 2);
   const keyOf = (tier: 'fig' | 'figt') => `h/${shard}/${userId}/${version}/${tier}.webp`;
@@ -250,10 +253,10 @@ async function store(d: FigureDeps, userId: string, full: Buffer, thumb: Buffer)
 /** removes the member's figure (photo deletion / account deletion flows call this) */
 export async function removeFigure(d: Pick<FigureDeps, 'db' | 'backend' | 'clock'>, userId: string): Promise<void> {
   const [u] = await d.db.select().from(users).where(eq(users.id, userId)).limit(1);
-  const keys = [u?.figureKey, u?.figureThumbKey].filter((k): k is string => !!k);
+  const keys = [u?.figureKey, u?.figureThumbKey, ...Object.values(u?.robeFigure?.done ?? {})].filter((k): k is string => !!k); // + the robe-repainted variants
   if (!keys.length) return;
   await d.db.transaction(async (tx) => {
-    await tx.update(users).set({ figureVersion: null, figureKey: null, figureThumbKey: null, updatedAt: d.clock() }).where(eq(users.id, userId));
+    await tx.update(users).set({ figureVersion: null, figureKey: null, figureThumbKey: null, robeFigure: null, updatedAt: d.clock() }).where(eq(users.id, userId));
     await tx.update(media).set({ state: 'deleted' }).where(and(eq(media.ownerId, userId), inArray(media.storageKey, keys)));
   });
   for (const k of keys) await d.backend.remove(k).catch(() => undefined);
