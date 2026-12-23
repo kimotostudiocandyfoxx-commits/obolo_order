@@ -145,3 +145,13 @@ describe('capabilities', () => {
     await w2.close();
   });
 });
+
+describe('CORS preflight of the chat calls (a browser refuses DELETE and If-None-Match unless they are listed)', () => {
+  it('allows DELETE and If-None-Match from the production web origin', async () => {
+    const pre = await w.app.inject({ method: 'OPTIONS', url: '/v1/friends/x', headers: { origin: 'https://www.obolo.life', 'access-control-request-method': 'DELETE', 'access-control-request-headers': 'authorization, if-none-match, idempotency-key' } });
+    expect(pre.statusCode).toBe(204);
+    expect(pre.headers['access-control-allow-methods']).toContain('DELETE');
+    expect(pre.headers['access-control-allow-methods']).toContain('POST');
+    expect(pre.headers['access-control-allow-headers']).toContain('if-none-match');
+  });
+});

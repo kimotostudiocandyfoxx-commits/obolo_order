@@ -8,7 +8,7 @@ import { metaOf, renderPlan } from './adapter';
 export const ME = 'me';
 export const NAMES: Record<string, string> = { e01: 'ミオ', e02: 'カイ', e03: 'シン', e04: 'ナジ', e05: 'ハル', e07: 'ユラ', e09: 'ソラ', e10: 'リン', e11: 'モモ', e12: 'レン', d03: 'アヤ', d05: 'ココ' };
 
-export type ChatWorld = { api: ChatApi; friendApi: (id: string) => ChatApi; nameOf: (id: string) => string; ids: string[] };
+export type ChatWorld = { api: ChatApi; friendApi: (id: string) => ChatApi; nameOf: (id: string) => string; ids: string[]; /** a CORE world (real people, ?core=1): my own id; absent = the lab's dummy world */ real?: { meId: string } };
 
 export function buildChatWorld(): ChatWorld {
   const world = createMockChatWorld();
