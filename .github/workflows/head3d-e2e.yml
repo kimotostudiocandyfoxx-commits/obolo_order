@@ -33,6 +33,10 @@ on:
         description: 'e2e = the old chain (photo to Tripo); core = stage 3B: the REAL core adapters (apps/core/src/head3d + scripts/head3d/core-lab.mts); figure = stage 3B: finished figure (glasses + ears) to head views to Tripo (scripts/head3d/figure-lab.mjs, dir needs people.json with figure paths)'
         required: false
         default: 'e2e'
+      stage:
+        description: 'script=body: front | views | tripo (scripts/head3d/body-lab.mjs; env SRC, TAG, VARIANTS in the dispatch are fixed by the workflow: e02 figure, tag b1)'
+        required: false
+        default: 'front'
       dry:
         description: 'figure: 1 = estimate + free local checks only (no paid call)'
         required: false
@@ -86,6 +90,7 @@ jobs:
           PAR_IN: ${{ github.event.inputs.par }}
           SCRIPT_IN: ${{ github.event.inputs.script }}
           DRY_IN: ${{ github.event.inputs.dry }}
+          STAGE_IN: ${{ github.event.inputs.stage }}
           GH_RUNWARE_KEY: ${{ secrets.RUNWARE_API_KEY }}
         run: |
           if [ -n "$GH_RUNWARE_KEY" ]; then
@@ -96,7 +101,8 @@ jobs:
           fi
           unset GH_RUNWARE_KEY
           export M3D_TOOLS=$PWD/tools ONLY="$ONLY_IDS" STAGES="$STAGES_IN" MAX_YEN="$MAXY" PAR="$PAR_IN"
-          if [ "$SCRIPT_IN" = "core" ]; then DRY="${DRY_IN:-1}" HEAD3D_LIBS_DIR=$PWD/tools tools/node_modules/.bin/tsx scripts/head3d/core-lab.mts "$DIR"
+          if [ "$SCRIPT_IN" = "body" ]; then STAGE="${STAGE_IN:-front}" DRY="${DRY_IN:-1}" node scripts/head3d/body-lab.mjs "$DIR"
+          elif [ "$SCRIPT_IN" = "core" ]; then DRY="${DRY_IN:-1}" HEAD3D_LIBS_DIR=$PWD/tools tools/node_modules/.bin/tsx scripts/head3d/core-lab.mts "$DIR"
           elif [ "$SCRIPT_IN" = "figure" ]; then DRY="${DRY_IN:-1}" node scripts/head3d/figure-lab.mjs "$DIR"; else node scripts/head3d/e2e.mjs "$DIR"; fi
       - name: Raw models of earlier runs (artifacts)
         if: always() && github.event.inputs.prev_runs != ''
@@ -138,7 +144,7 @@ jobs:
           git config user.name "head3d-e2e"
           git config user.email "head3d-e2e@users.noreply.github.com"
           git add -f "$DIR/out/log.md" "$DIR/out/steps.jsonl" 2>/dev/null || true
-          for p in "$DIR"/out/*/*.webp "$DIR"/out/*/core "$DIR"/out/*/views "$DIR"/out/*/tripo.done "$DIR"/out/*/tiers; do
+          for p in "$DIR"/out/*/*.webp "$DIR"/out/*/core "$DIR"/out/body "$DIR"/out/*/views "$DIR"/out/*/tripo.done "$DIR"/out/*/tiers; do
             [ -e "$p" ] && git add -f "$p"
           done
           git diff --cached --quiet && exit 0
