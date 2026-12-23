@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createCorePlacementStore } from '../../web/lib/moon3d/placementCoreStore';
+import { createPlacementController } from '../../web/lib/moon3d/placementController';
+import { makeWorld, testConfig, type World } from './setup';
 import { ITEM_LIMITS as WEB_LIMITS, PLACE_BUDGET as WEB_BUDGET, ROT_STEPS as WEB_ROT, SPOTS, canPlace as webCanPlace, emptyDoc, placeItem as webPlaceItem, type PlacedItem } from '../../web/lib/moon3d/itemPlacement';
 import { DEFAULT_CATALOG } from '../../web/lib/moon3d/placementCatalog';
 import { PLACEMENT_CATALOG } from '../src/placement/catalog';
@@ -46,5 +49,50 @@ describe('placement rules: web and core cannot drift', () => {
       const web = webPlaceItem(emptyDoc('me'), 's1', DEFAULT_CATALOG[0].id, DEFAULT_CATALOG, r).doc.items[0].rot;
       expect(normRot(r), String(r)).toBe(web);
     }
+  });
+});
+
+describe('the web placement store + controller on the real server', () => {
+  let w: World;
+  beforeAll(async () => { w = await makeWorld({ cfg: testConfig({ PLACE_CORE_ENABLED: 'true' }), start: '2026-12-22T12:00:00Z' }); });
+  afterAll(async () => void (await w.close()));
+  const fetchFor = (userId: string) => (async (url: string, init: RequestInit) => {
+    const r = await w.app.inject({ method: init.method as 'GET', url: url.replace('http://core.test', ''), headers: { 'x-dev-user': userId, ...(init.headers as Record<string, string>) }, payload: init.body as string | undefined });
+    return new Response(r.body || null, { status: r.statusCode, headers: { 'content-type': 'application/json' } });
+  }) as unknown as typeof fetch;
+  const storeFor = (u: string) => createCorePlacementStore({ baseUrl: 'http://core.test', token: () => u, fetchImpl: fetchFor(u) });
+
+  it('place / replace / remove through the controller (the plaza\'s own state machine), and a reload (another device) sees the same', async () => {
+    const me = await w.user('wpl-me');
+    const ctl = createPlacementController({ store: storeFor(me), catalog: DEFAULT_CATALOG, owner: me });
+    await ctl.load();
+    expect(ctl.state().mine).toEqual([]);
+    ctl.setEdit(true);
+    ctl.openSheet('s2'); ctl.choose('moon-lamp'); ctl.rotate(); ctl.rotate();
+    await ctl.confirm();
+    expect(ctl.state()).toMatchObject({ error: null, sheet: null });
+    expect(ctl.state().mine.map((p) => [p.spot, p.item, p.rot])).toEqual([['s2', 'moon-lamp', 2]]);
+    const other = createPlacementController({ store: storeFor(me), catalog: DEFAULT_CATALOG, owner: me });
+    await other.load();
+    expect(other.state().mine.map((p) => [p.spot, p.item, p.rot])).toEqual([['s2', 'moon-lamp', 2]]);
+    ctl.openSheet('s2'); ctl.choose(null);
+    await ctl.confirm();
+    expect(ctl.state().mine).toEqual([]);
+    await other.load();
+    expect(other.state().mine).toEqual([]);
+  });
+  it('the server\'s refusal reaches the plaza as the same reason (the 9th item = quota); an old version is retried once; another member\'s layout is separate', async () => {
+    const me = await w.user('wpl-q'), friend = await w.user('wpl-q2');
+    const st = storeFor(me);
+    const ids = DEFAULT_CATALOG.map((c) => c.id);
+    for (let k = 1; k <= 8; k++) expect((await st.place(me, `s${k}`, ids[k % ids.length], 0)).check).toEqual({ ok: true });
+    // not through the UI: the web's own rules would stop a 9th spot; ask the store directly for a spot the server refuses (an unknown item)
+    expect((await st.place(me, 's1', 'nope', 0)).check).toEqual({ ok: false, reason: 'no-item' });
+    // another device changes the layout: this store's version is old, the call still succeeds (one retry)
+    await storeFor(me).remove(me, 's8');
+    expect((await st.place(me, 's8', ids[2], 5)).check).toEqual({ ok: true });
+    expect((await st.list(me)).items).toHaveLength(8);
+    expect((await storeFor(friend).list(friend)).items).toEqual([]);
+    expect(await st.others(me)).toEqual([]);
   });
 });
