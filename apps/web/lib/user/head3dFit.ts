@@ -12,7 +12,7 @@ export const HEAD_YAW_MAX = 0.08;
 export const HEAD_H_NOMINAL = 0.31;
 export const HEAD_DY_MAX = 0.08;
 export const HEAD_FIT_MIN = 0.85;
-export const HEAD_FIT_MAX = 1.4;
+export const HEAD_FIT_MAX = 2.0;
 const fits = new Map<string, HeadFit>();
 /** a sane fit only: finite, within the clamp (a wild value from a bad measurement must never blow a head up) */
 export function cleanFit(f: unknown): HeadFit | null {
