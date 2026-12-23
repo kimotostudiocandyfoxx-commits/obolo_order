@@ -79,7 +79,8 @@ async function main() {
   const figure = existsSync(`${figDir}/e01.webp`) && existsSync(`${figDir}/e01-t.webp`) ? { full: readFileSync(`${figDir}/e01.webp`), thumb: readFileSync(`${figDir}/e01-t.webp`) } : undefined;
   const app = buildApp({ cfg, db, ping: async () => void (await pg.query('SELECT 1')), bridge: null, mailSender: new ConsoleMailSender(), mediaBackend: backend, figureGenerator: new FakeFigureGenerator({ delayMs: cfg.FIGURE_FAKE_DELAY_MS, fail: cfg.FIGURE_FAKE_FAIL, figure }) });
   // a synthetic picture / song put by the lab or its e2e: the probe result is what a real store would report for the app's export preset (512x512 webp, 20 s audio)
-  app.addContentTypeParser(['image/webp', 'image/jpeg', 'audio/mp4'], { parseAs: 'buffer', bodyLimit: 4_000_000 }, (_req, body, done) => done(null, body));
+  // (image/webp and image/jpeg are already Buffer parsers of the figure routes; the app's body limit is 64 KB, enough for the lab's small synthetic pictures; songs need their own parser)
+  app.addContentTypeParser(['audio/mp4'], { parseAs: 'buffer', bodyLimit: 4_000_000 }, (_req, body, done) => done(null, body));
   app.put('/dev-upload/*', async (req, reply) => {
     const key = (req.params as { '*': string })['*'];
     const mime = String(req.headers['content-type'] ?? '').split(';')[0];

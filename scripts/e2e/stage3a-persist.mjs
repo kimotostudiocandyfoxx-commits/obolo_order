@@ -140,7 +140,7 @@ try {
     check('unsend (policy A): the friend unsends, the member\'s saved copy and its folder entry are gone', del.status === 204 && !shelf.json.collected.some((x) => x.fromMessage === sent.json.id) && shelf.json.folders[0].items.length === 1);
     await openShelf(MOON); await shot('03-after-friend-unsent');
     const n3 = await shelfImgs();
-    check('unsend: the shelf shows one thumbnail fewer after a reload', n3 < n1 + 1 && n3 >= 1, `before=${n1} after=${n3}`);
+    check('unsend: after a reload the shelf has the one collected thumbnail left (made 2 + collected 1 + folder 1)', n3 === 4, `before=${n1} after=${n3}`);
 
     // delete a work: gone from the shelf and the planet
     const dw = await api(me, 'DELETE', `/v1/works/${w1.json.id}`);
@@ -157,6 +157,19 @@ try {
     check('placement (?core=1&place=1): the plaza asked the core for the layout', seen.some((s) => s.startsWith('GET /v1/me/placements 200')), seen.join(' | '));
     check('placement: nothing is kept in localStorage (the layout is the server\'s)', ls.length === 0, ls.join(','));
     await page.click('[data-place-toggle]').catch(() => {}); await page.waitForTimeout(1500); await shot('05-plaza-edit-mode');
+    // the same plaza for a member with NOTHING placed (the friend): the right-hand floor is empty, so the picture differs where the member's cushion stands
+    const plaza = async (user, name) => {
+      await page.goto(`${WEB}/lab/moon3d?core=1&coreUser=${user}&place=1&debug=0`, { waitUntil: 'domcontentloaded', timeout: 180000 }); await hideDev();
+      await page.waitForSelector('canvas', { timeout: 90000 }).catch(() => {});
+      await page.waitForTimeout(11000); await shot(name);
+    };
+    await plaza(friend, '06-plaza-friend-nothing-placed');
+    await plaza(me, '07-plaza-member-again');
+    const region = async (n) => sharp(`${OUT}/${n}.png`).extract({ left: 700, top: 2100, width: 470, height: 430 }).raw().toBuffer();
+    const meanDiff = async (a, b) => { const [x, y] = [await region(a), await region(b)]; let t = 0; for (let i = 0; i < x.length; i++) t += Math.abs(x[i] - y[i]); return t / x.length; };
+    const same = await meanDiff('04-plaza-placed-items', '07-plaza-member-again');
+    const other = await meanDiff('04-plaza-placed-items', '06-plaza-friend-nothing-placed');
+    check('placement: the member\'s plaza differs from an empty one where the placed items stand, and matches itself after a reload', other > same * 2 && other > 3, `same-member diff=${same.toFixed(2)} other-member diff=${other.toFixed(2)}`);
   } catch (e) { console.log('ERROR browser', e.message); results.push({ name: 'browser part', ok: false }); await shot('zz-error').catch(() => {}); }
   const v = page.video();
   await ctx.close();
