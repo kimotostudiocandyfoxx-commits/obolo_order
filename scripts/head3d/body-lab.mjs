@@ -73,12 +73,13 @@ if (STAGE === 'front') {
     log(`front ${v}: ¥${(r.usd * YEN).toFixed(2)}`);
   }
 } else if (STAGE === 'views') {
-  const front = readFileSync(`${OUT}/front.webp`);
+  const fp = existsSync(`${OUT}/front.webp`) ? `${OUT}/front.webp` : `${OUT}/front.A.webp`; // the chosen front (variant A: head-less, neck stump)
+  const front = readFileSync(fp);
   const got = await Promise.all(['left', 'back'].map(async (s) => { const r = await picture(side(s), [await flat(front), await flat(fig)]); spend(r.usd); writeFileSync(`${OUT}/${s}.webp`, await sharp(r.buf).webp({ quality: 90, alphaQuality: 95 }).toBuffer()); rec({ step: s, usd: +r.usd.toFixed(5) }); return r; }));
   const vd = `${OUT}/views`; mkdirSync(vd, { recursive: true });
   const size = 1024, base = Math.round(size * 0.95);
   let shrink = 1;
-  const srcs = { front: `${OUT}/front.webp`, left: `${OUT}/left.webp`, back: `${OUT}/back.webp` };
+  const srcs = { front: fp, left: `${OUT}/left.webp`, back: `${OUT}/back.webp` };
   for (const s of Object.values(srcs)) { const m = await sharp(readFileSync(s)).ensureAlpha().trim({ threshold: 10 }).toBuffer({ resolveWithObject: true }); shrink = Math.min(shrink, (size * 0.94) / ((m.info.width * size * 0.9) / m.info.height)); }
   const one = async (s, flop) => {
     let img = sharp(readFileSync(s)).ensureAlpha(); if (flop) img = img.flop();
