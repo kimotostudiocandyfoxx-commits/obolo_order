@@ -33,6 +33,9 @@ const Env = z.object({
    * (avatar kind 'face', the photo route) can work; the owner flips the legal one only after the review.
    */
   PROFILE_WRITE_ENABLED: boolFlag,
+  /** Stage 3A, both OFF by default (the routes answer FEATURE_DISABLED): COLLECT_CORE_ENABLED = Bluena collect + folders (/v1/me/bluena, /v1/me/collects, /v1/me/collect-folders); PLACE_CORE_ENABLED = placed items (/v1/me/placements) */
+  COLLECT_CORE_ENABLED: boolFlag,
+  PLACE_CORE_ENABLED: boolFlag,
   FACE_PHOTO_ENABLED: boolFlag,
   LEGAL_GATE_L1_L12_PASSED: boolFlag,
   /**

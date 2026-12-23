@@ -26,12 +26,13 @@ describe('migrations', () => {
       expect(r.rows.map((x) => x.column_name).sort(), name).toEqual(cols);
     }
   });
-  it('the M1 tables exist, M2 (0003) adds the money tables, and nothing from collect or buying exists yet (chat tables: chat.schema.test.ts)', async () => {
+  it('the M1 tables exist, M2 (0003) adds the money tables, and 0012 adds Bluena, and nothing from buying exists yet (chat tables: chat.schema.test.ts)', async () => {
     const r = await h.sql.query<{ table_name: string }>(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1`);
     const have = r.rows.map((x) => x.table_name);
     for (const t of ['_migrations', 'blocks', 'core_meta', 'events', 'friendships', 'head_assets', 'media', 'plazas', 'users', 'work_versions', 'works']) expect(have, t).toContain(t);
     for (const t of ['accounts', 'cost_events', 'ledger_entries', 'ledger_txs', 'making_jobs', 'renewals', 'storage_bills', 'storage_days']) expect(have, t).toContain(t);
-    expect(have.filter((t) => /collect|folder/.test(t))).toEqual([]);
+    // stage 3A (migration 0012) adds Bluena's own tables; nothing else with those words may appear
+    expect(have.filter((t) => /collect|folder/.test(t)).sort()).toEqual(['collect_folder_items', 'collect_folders', 'collect_lists', 'collects']);
     for (const gone of ['purchases', 'payouts', 'charges', 'subscriptions']) expect(have, gone).not.toContain(gone);
   });
   it('a work has no planet column (derived from kind) and a posted_at', async () => {
