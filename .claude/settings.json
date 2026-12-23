@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flock /tmp/claude-0/obolo-release.lock scripts/release.sh:*)",
+      "Bash(git push origin HEAD:claude/solar-system-home-planets-ew766y)"
+    ]
+  }
+}
