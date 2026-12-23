@@ -76,3 +76,4 @@ export const placementState = pgTable('placement_state', {
 });
 
 export const collectTables = { collects, collectFolders, collectLists, collectFolderItems };
+export const placementTables = { placements, placementState };

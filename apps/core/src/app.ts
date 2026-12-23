@@ -13,6 +13,7 @@ import { loggerOptions, REQUEST_ID_RE, userPrefix } from './obs/log';
 import { assertMayEnter, assertReleased, buildPlaza, listPlazas, loadOwner, parseIfMatch, patchOwnPlaza, setFriendsOnly } from './plazas/service';
 import { registerChatRoutes } from './chat/routes';
 import { registerBluenaRoutes } from './bluena/routes';
+import { registerPlacementRoutes } from './placement/routes';
 import { registerProfileRoutes } from './profile/routes';
 import { registerFigureRoutes } from './figure/routes';
 import { FakeFigureGenerator } from './figure/fake';
@@ -234,6 +235,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   // --- Bluena in the core: collect + folders (src/bluena; COLLECT_CORE_ENABLED, off by default; stage 3A) ------------------------------------------
   registerBluenaRoutes(app, { db, cfg, clock, mediaBase: cfg.MEDIA_PUBLIC_BASE, graceDays: moneyConfigOf(cfg).graceDays, authed });
+
+  // --- placed 3D items on the member's own planet (src/placement; PLACE_CORE_ENABLED, off by default; stage 3A) --------------------------------
+  registerPlacementRoutes(app, { db, cfg, clock, authed });
 
   // --- profile: name, birth year-month, colour, robe style, avatar choice (src/profile; flag-guarded, contract in PROFILE-CONTRACT.md) -----
   registerProfileRoutes(app, { db, cfg, clock, authed });
