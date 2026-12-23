@@ -24,3 +24,13 @@
 - 2026-12-23T06:36 frontal-lab frontal e03: ¥5.06, 25 s
 - 2026-12-23T06:36 frontal-lab frontal e07: ¥5.07, 28 s
 - 2026-12-23T06:36 frontal-lab frontal total ¥25.32
+- 2026-12-23T06:37 frontal-lab strict e02: ¥5.07, 25 s
+- 2026-12-23T06:37 frontal-lab strict e05: ¥5.07, 26 s
+- 2026-12-23T06:38 frontal-lab strict e10: ¥5.06, 27 s
+- 2026-12-23T06:38 frontal-lab strict e03: ¥5.06, 25 s
+- 2026-12-23T06:39 frontal-lab strict e07: ¥5.07, 26 s
+- 2026-12-23T06:39 frontal-lab strict total ¥25.33
+- 2026-12-23T06:39 run: 2 people, dry=false, stages all, cap ¥150, estimate ¥125 (¥62.6 each)
+- 2026-12-23T06:42 e10: done, steps ¥121.4
+- 2026-12-23T06:42 e07: done, steps ¥60.9
+- 2026-12-23T06:42 run total: $0.7852 (about ¥121.7)
