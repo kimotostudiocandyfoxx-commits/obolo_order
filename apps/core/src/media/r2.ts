@@ -73,6 +73,12 @@ export class R2MediaBackend implements MediaBackend {
     if (!res.ok) throw new Error(`R2 put failed: ${res.status}`); // never the body (it may echo a key or a request id only, but keep logs minimal)
   }
 
+  async getObject(key: string): Promise<Buffer | null> {
+    const res = await this.request('GET', key, {});
+    if (res.status === 404) return null;
+    if (!res.ok) throw new CoreError('UPSTREAM_UNAVAILABLE', 'Media storage did not answer');
+    return Buffer.from(await res.arrayBuffer());
+  }
   async remove(key: string): Promise<void> {
     const res = await this.request('DELETE', key).catch(() => null);
     if (res && !res.ok && res.status !== 404) throw new Error(`R2 delete failed: ${res.status}`);

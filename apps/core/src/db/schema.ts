@@ -47,6 +47,9 @@ export const users = pgTable('users', {
   figureVersion: integer('figure_version'),
   figureKey: text('figure_key'),
   figureThumbKey: text('figure_thumb_key'),
+  /** the member's own 3D head (migration 0015): current version and {keys, fit, colours}; null until one exists */
+  head3dVersion: integer('head3d_version'),
+  head3d: jsonb('head3d').$type<{ keys: { r?: string; m?: string; s?: string; card?: string }; fit: { s: number; dy: number } | null; colours: { skin: string; hair: string } | null } | null>(),
   lastSeenAt: ts('last_seen_at'),
   test: boolean('test').notNull().default(false),
   createdAt: ts('created_at').notNull().defaultNow(),
@@ -280,4 +283,28 @@ export const sessions = pgTable(
   (t) => [index('sessions_user_idx').on(t.userId)],
 );
 
-export const allTables = { coreMeta, users, faceConsents, authIdentities, loginCodes, invites, sessions, friendships, blocks, media, works, workVersions, plazas, headAssets, figureJobs, events };
+/** one background 3D-head job (migration 0015): state, cost, counters. Never a photo. */
+export const head3dJobs = pgTable(
+  'head3d_jobs',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    state: text('state').notNull().default('queued'),
+    errorCode: text('error_code'),
+    attempts: smallint('attempts').notNull().default(0),
+    costCents: integer('cost_cents').notNull().default(0),
+    earsId: text('ears_id').notNull(),
+    figureVersion: integer('figure_version'),
+    route: text('route'),
+    seconds: real('seconds'),
+    version: integer('version'),
+    idemKey: text('idem_key'),
+    test: boolean('test').notNull().default(false),
+    createdAt: ts('created_at').notNull().defaultNow(),
+    startedAt: ts('started_at'),
+    finishedAt: ts('finished_at'),
+  },
+  (t) => [index('head3d_jobs_user_idx').on(t.userId, t.createdAt)],
+);
+
+export const allTables = { coreMeta, users, faceConsents, authIdentities, loginCodes, invites, sessions, friendships, blocks, media, works, workVersions, plazas, headAssets, figureJobs, head3dJobs, events };

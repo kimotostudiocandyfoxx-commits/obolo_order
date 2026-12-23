@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MEMBER_COLOR_IDS, MemberColorId } from './user';
+import { Head3dDto } from './head';
 
 /**
  * Profile (name, birth year-month, member colour, robe style, avatar) and the age-tier rules.
@@ -272,6 +273,8 @@ export const ProfileDto = z.object({
   figureUrl: z.string().nullable().optional(),
   figureThumbUrl: z.string().nullable().optional(),
   figureVersion: z.number().int().nullable().optional(),
+  /** the member's 3D head (stage 3B); null / absent until one exists */
+  head3d: Head3dDto.nullable().optional(),
 });
 export type ProfileDto = z.infer<typeof ProfileDto>;
 
@@ -290,6 +293,7 @@ export const PublicProfileDto = z.object({
   figureUrl: z.string().nullable().optional(),
   figureThumbUrl: z.string().nullable().optional(),
   figureVersion: z.number().int().nullable().optional(),
+  head3d: Head3dDto.nullable().optional(),
 });
 export type PublicProfileDto = z.infer<typeof PublicProfileDto>;
 

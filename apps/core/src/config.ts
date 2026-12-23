@@ -70,6 +70,21 @@ const Env = z.object({
   FIGURE_FAKE_DELAY_MS: z.coerce.number().int().min(0).max(120_000).default(0),
   FIGURE_FAKE_FAIL: boolFlag,
   /**
+   * The member's own 3D head (stage 3B), made in the background from the FINISHED figure (never the photo). OFF by default; it also needs the three
+   * face flags above (a closed figure gate closes this too: the FIGURE flags are its kill switch). HEAD3D_GENERATOR: 'fake' (test environment only) or
+   * 'runware' (the same RUNWARE_API_KEY, R2 storage and the derive libraries). HEAD3D_TOTAL_CAP_YEN stops all head jobs once they have cost that much
+   * (0 = never allowed); HEAD3D_DAILY_LIMIT is per member over a rolling 24 hours; HEAD3D_USER_CAP_YEN is the most one member's job may spend.
+   */
+  HEAD3D_ENABLED: boolFlag,
+  HEAD3D_GENERATOR: z.enum(['fake', 'runware']).default('fake'),
+  HEAD3D_DAILY_LIMIT: z.coerce.number().int().min(1).max(20).default(3),
+  HEAD3D_TOTAL_CAP_YEN: z.coerce.number().min(0).max(1_000_000).default(0),
+  HEAD3D_USER_CAP_YEN: z.coerce.number().min(1).max(300).default(120),
+  HEAD3D_TIMEOUT_SECONDS: z.coerce.number().int().min(30).max(1800).default(420),
+  HEAD3D_MAX_CONCURRENT: z.coerce.number().int().min(1).max(20).default(2),
+  HEAD3D_FAKE_DELAY_MS: z.coerce.number().int().min(0).max(120_000).default(0),
+  HEAD3D_FAKE_FAIL: boolFlag,
+  /**
    * Core-native login (e-mail one-time code), OFF by default. With it on, AUTH_PEPPER (>= 32 characters, a secret) is required.
    * AUTH_SIGNUP_ENABLED: may a new address create an account? (off = only existing accounts can log in; unknown addresses get the same
    * answer and no mail). MAIL_REAL_ENABLED: send through the real mail provider (needs MAIL_API_KEY and MAIL_FROM); off = the console
@@ -103,15 +118,19 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): CoreConfig {
   if (c.CORE_ENV === 'real' && !c.OLD_API_URL && !c.AUTH_NATIVE_ENABLED) throw new Error('OLD_API_URL is required when CORE_ENV=real (or switch AUTH_NATIVE_ENABLED on)');
   if (c.FACE_FIGURE_ENABLED && c.FIGURE_GENERATOR === 'fake' && c.CORE_ENV !== 'test') throw new Error('FIGURE_GENERATOR=fake is only allowed when CORE_ENV=test');
   if (c.FACE_FIGURE_ENABLED && c.FIGURE_GENERATOR === 'runware' && (!c.RUNWARE_API_KEY || !c.FIGURE_ROBE_REF_PATH)) throw new Error('RUNWARE_API_KEY and FIGURE_ROBE_REF_PATH are required when FIGURE_GENERATOR=runware');
+  if (c.HEAD3D_ENABLED && c.HEAD3D_GENERATOR === 'fake' && c.CORE_ENV !== 'test') throw new Error('HEAD3D_GENERATOR=fake is only allowed when CORE_ENV=test');
+  if (c.HEAD3D_ENABLED && c.HEAD3D_GENERATOR === 'runware' && !c.RUNWARE_API_KEY) throw new Error('RUNWARE_API_KEY is required when HEAD3D_GENERATOR=runware');
   if (c.AUTH_NATIVE_ENABLED && !c.AUTH_PEPPER) throw new Error('AUTH_PEPPER (at least 32 characters) is required when AUTH_NATIVE_ENABLED=true');
   if (c.MAIL_REAL_ENABLED && (!c.MAIL_API_KEY || !c.MAIL_FROM)) throw new Error('MAIL_API_KEY and MAIL_FROM are required when MAIL_REAL_ENABLED=true');
   if (c.AUTH_NATIVE_ENABLED && c.CORE_ENV === 'real' && !c.MAIL_REAL_ENABLED) throw new Error('The real environment cannot use the console mail sender: set MAIL_REAL_ENABLED=true');
   const r2 = [c.R2_ACCOUNT_ID, c.R2_BUCKET, c.R2_ACCESS_KEY_ID, c.R2_SECRET_ACCESS_KEY].filter(Boolean).length;
   if (r2 !== 0 && r2 !== 4) throw new Error('R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY must all be set, or none');
   if (r2 === 4 && !c.MEDIA_PUBLIC_BASE) throw new Error('MEDIA_PUBLIC_BASE (the bucket\'s public address) is required when R2 is configured');
+  if (c.HEAD3D_ENABLED && c.HEAD3D_GENERATOR === 'runware' && r2 !== 4) throw new Error('HEAD3D_GENERATOR=runware needs the R2_* storage settings (head files are stored there)');
   if (c.FACE_FIGURE_ENABLED && c.FIGURE_GENERATOR === 'runware' && r2 !== 4) throw new Error('FIGURE_GENERATOR=runware needs the R2_* storage settings (generated figures are stored there)');
   if (c.CORE_ENV === 'real') {
     if (c.FIGURE_FAKE_FAIL || c.FIGURE_FAKE_DELAY_MS > 0) throw new Error('The fake-figure switches are only allowed when CORE_ENV=test');
+    if (c.HEAD3D_FAKE_FAIL || c.HEAD3D_FAKE_DELAY_MS > 0) throw new Error('The fake-head switches are only allowed when CORE_ENV=test');
   }
   return { ...c, devAuth: c.CORE_ENV === 'test' && c.CORE_DEV_AUTH === 'on' };
 }

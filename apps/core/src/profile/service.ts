@@ -20,6 +20,7 @@ import type { Db } from '../db/db';
 import { faceConsents, users } from '../db/schema';
 import { CoreError } from '../errors';
 import { figureOfRow } from '../figure/service';
+import { head3dOfRow } from '../head3d/service';
 
 export interface ProfileDeps {
   db: Db;
@@ -63,6 +64,7 @@ export async function profileDto(d: ProfileDeps, u: UserRow): Promise<ProfileDto
     guardianPermissionChecked: c?.guardianPermission ?? false,
     permissions: permissionsOf(tier, profileFlags(d.cfg), guardian, c?.guardianPermission ?? false),
     ...figureOfRow(u, d.cfg.MEDIA_PUBLIC_BASE),
+    head3d: head3dOfRow(u, d.cfg.MEDIA_PUBLIC_BASE),
   };
 }
 
@@ -78,6 +80,7 @@ export const publicProfileOf = (u: UserRow, mediaBase = ''): PublicProfileDto =>
   glassesWear: (u.glassesWear as PublicProfileDto['glassesWear']) ?? null,
   earsId: (u.earsId as PublicProfileDto['earsId']) ?? null,
   ...figureOfRow(u, mediaBase),
+  head3d: head3dOfRow(u, mediaBase),
 });
 
 const bad = (field: string, reason: string) => new CoreError('BAD_REQUEST', `Invalid ${field}`, undefined, { field, reason });

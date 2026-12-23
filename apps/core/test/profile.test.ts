@@ -32,6 +32,7 @@ describe('GET /v1/me/profile before any profile', () => {
       guardianConsent: false, faceConsent: null, guardianPermissionChecked: false, planetAvatar: null, glassesId: null, glassesWear: null, earsId: null,
       permissions: { planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'blocked' },
       figureUrl: null, figureThumbUrl: null, figureVersion: null, // stage 2B: nullable, backward compatible
+      head3d: null, // stage 3B: nullable, backward compatible
     });
   });
   it('needs login', async () => {
@@ -389,7 +390,7 @@ describe('what others may see', () => {
     await put(w, owner, body({ birth: BORN.high_school, displayName: 'みお', memberColor: 'sakura', robeStyle: 'full', avatar: { kind: 'mask', id: 'oni' } }));
     const r = await w.get(`/v1/users/${owner}/profile`, friend);
     expect(r.statusCode).toBe(200);
-    expect(r.json()).toEqual({ id: owner, displayName: 'みお', memberColor: 'sakura', robeStyle: 'full', avatar: { kind: 'mask', id: 'oni' }, planetAvatar: { kind: 'mask', id: 'oni' }, glassesId: null, glassesWear: null, earsId: null, figureUrl: null, figureThumbUrl: null, figureVersion: null });
+    expect(r.json()).toEqual({ id: owner, displayName: 'みお', memberColor: 'sakura', robeStyle: 'full', avatar: { kind: 'mask', id: 'oni' }, planetAvatar: { kind: 'mask', id: 'oni' }, glassesId: null, glassesWear: null, earsId: null, figureUrl: null, figureThumbUrl: null, figureVersion: null, head3d: null });
     expect(JSON.stringify(r.json())).not.toMatch(/birth|age|tier|consent|2009/i);
     expect((await w.get(`/v1/users/${owner}/profile`, owner)).statusCode).toBe(200);
   });

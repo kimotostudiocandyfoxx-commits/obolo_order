@@ -25,6 +25,8 @@ export interface FigureDeps {
   generator: FigureGenerator | null;
   /** a log line sink that is given codes and counts only, never a photo, a key or a URL */
   log?: (line: Record<string, unknown>) => void;
+  /** stage 3B: told when a figure is ready (the finished 512x768 picture, never the photo) so the background 3D head can start; failures there never touch the figure */
+  onFigureReady?: (userId: string, figure: Buffer) => void;
 }
 
 /** all three gates: no photo reaches the server (the route's `onRequest` answers before the body is read) unless every one is true */
@@ -197,6 +199,7 @@ async function runJob(d: FigureDeps, userId: string, jobId: string, photo: Buffe
     const version = await store(d, userId, result.full, result.thumb);
     await d.db.update(figureJobs).set({ state: 'ready', attempts, costCents: Math.round(paidYen * 100), route: result.route, seconds: result.seconds, version, finishedAt: d.clock() }).where(eq(figureJobs.id, jobId));
     log({ msg: 'figure job ready', jobId, version, attempts, route: result.route });
+    try { d.onFigureReady?.(userId, result.full); } catch { /* the figure is done whatever the head does */ }
   } catch (e) {
     log({ msg: 'figure job error', jobId, name: (e as Error).name });
     await d.db.update(figureJobs).set({ state: 'failed', errorCode: 'internal', attempts, costCents: Math.round(paidYen * 100), finishedAt: d.clock() }).where(eq(figureJobs.id, jobId)).catch(() => undefined);

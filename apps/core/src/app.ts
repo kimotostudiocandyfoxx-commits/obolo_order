@@ -16,6 +16,9 @@ import { registerBluenaRoutes } from './bluena/routes';
 import { registerPlacementRoutes } from './placement/routes';
 import { registerProfileRoutes } from './profile/routes';
 import { registerFigureRoutes } from './figure/routes';
+import { registerHead3dRoutes } from './head3d/routes';
+import { FakeHead3dDeriver, FakeHead3dModeller } from './head3d/fake';
+import type { Head3dDeriver, Head3dImageOps, Head3dModeller } from './head3d/types';
 import { FakeFigureGenerator } from './figure/fake';
 import type { FigureGenerator } from './figure/types';
 import { registerAuthRoutes } from './auth/routes';
@@ -43,6 +46,10 @@ export interface AppDeps {
   mailSender?: MailSender;
   /** the figure generator (stage 2B). Default: the fake one in a test environment with FIGURE_GENERATOR=fake; the real one is built by main.ts and passed in. */
   figureGenerator?: FigureGenerator | null;
+  /** the 3D-head adapters (stage 3B). Default: the fakes in a test environment with HEAD3D_GENERATOR=fake; the real ones are built by main.ts and passed in. */
+  head3dModeller?: Head3dModeller | null;
+  head3dDeriver?: Head3dDeriver | null;
+  head3dOps?: Head3dImageOps | null;
 }
 
 const Id = z.guid();
@@ -253,7 +260,16 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   // --- face figure: photo -> generation job -> finished figure files (src/figure; flag-guarded, off by default) --------------------------
   const figureGenerator: FigureGenerator | null =
     deps.figureGenerator !== undefined ? deps.figureGenerator : cfg.FACE_FIGURE_ENABLED && cfg.FIGURE_GENERATOR === 'fake' && cfg.CORE_ENV === 'test' ? new FakeFigureGenerator({ delayMs: cfg.FIGURE_FAKE_DELAY_MS, fail: cfg.FIGURE_FAKE_FAIL }) : null;
-  registerFigureRoutes(app, { db, cfg, clock, backend: deps.mediaBackend ?? new UnconfiguredBackend(), generator: figureGenerator, log: (l) => app.log.info(l), authed });
+  // --- the member's own 3D head: made in the background from the finished figure (src/head3d; needs the figure flags + HEAD3D_ENABLED, off by default) ---
+  const fakeHeads = cfg.HEAD3D_ENABLED && cfg.HEAD3D_GENERATOR === 'fake' && cfg.CORE_ENV === 'test';
+  const backend = deps.mediaBackend ?? new UnconfiguredBackend();
+  const head3d = registerHead3dRoutes(app, {
+    db, cfg, clock, backend, log: (l) => app.log.info(l), authed,
+    modeller: deps.head3dModeller !== undefined ? deps.head3dModeller : fakeHeads ? new FakeHead3dModeller({ delayMs: cfg.HEAD3D_FAKE_DELAY_MS, fail: cfg.HEAD3D_FAKE_FAIL }) : null,
+    deriver: deps.head3dDeriver !== undefined ? deps.head3dDeriver : fakeHeads ? new FakeHead3dDeriver() : null,
+    ops: deps.head3dOps ?? null,
+  });
+  registerFigureRoutes(app, { db, cfg, clock, backend, generator: figureGenerator, log: (l) => app.log.info(l), authed, onFigureReady: head3d.startAfterFigure });
 
   // --- core-native login: e-mail one-time code (src/auth/native.ts; AUTH_NATIVE_ENABLED, off by default) ---------------------------------
   const mail: MailSender =

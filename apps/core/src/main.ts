@@ -6,6 +6,10 @@ import { readFileSync } from 'node:fs';
 import { RunwareFigureGenerator } from './figure/runware';
 import { sharpImageOps } from './figure/imageOps';
 import type { FigureGenerator } from './figure/types';
+import { RunwareHead3dModeller } from './head3d/runware';
+import { GltfTransformDeriver } from './head3d/derive';
+import { sharpOps } from './head3d/imageOps';
+import type { Head3dDeriver, Head3dImageOps, Head3dModeller } from './head3d/types';
 
 async function main() {
   const cfg = loadConfig();
@@ -27,7 +31,15 @@ async function main() {
     const sharp = await loadSharp();
     figureGenerator = new RunwareFigureGenerator({ apiKey: cfg.RUNWARE_API_KEY!, ops: sharpImageOps(sharp as Parameters<typeof sharpImageOps>[0]), robeRef: readFileSync(cfg.FIGURE_ROBE_REF_PATH!), yenPerUsd: 160, userCapYen: cfg.FIGURE_USER_CAP_YEN });
   }
-  const app = buildApp({ cfg, db: h.db, ping: h.ping, ...(mediaBackend ? { mediaBackend } : {}), ...(figureGenerator ? { figureGenerator } : {}) });
+  // the real 3D-head adapters exist only when asked for (HEAD3D_ENABLED + HEAD3D_GENERATOR=runware); a missing derive library stops the start (never a half-working job)
+  let head3dModeller: Head3dModeller | undefined, head3dDeriver: Head3dDeriver | undefined, head3dOps: Head3dImageOps | undefined;
+  if (cfg.HEAD3D_ENABLED && cfg.HEAD3D_GENERATOR === 'runware') {
+    const ops = sharpOps((await loadSharp()) as never);
+    head3dModeller = new RunwareHead3dModeller({ apiKey: cfg.RUNWARE_API_KEY!, ops, yenPerUsd: 160, userCapYen: cfg.HEAD3D_USER_CAP_YEN });
+    head3dDeriver = await GltfTransformDeriver.create();
+    head3dOps = ops;
+  }
+  const app = buildApp({ cfg, db: h.db, ping: h.ping, ...(mediaBackend ? { mediaBackend } : {}), ...(figureGenerator ? { figureGenerator } : {}), ...(head3dModeller ? { head3dModeller, head3dDeriver, head3dOps } : {}) });
   const stop = async () => {
     await app.close();
     await h.close();

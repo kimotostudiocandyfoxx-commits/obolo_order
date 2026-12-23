@@ -35,6 +35,8 @@ export interface MediaBackend {
   probe(key: string, kind: string): Promise<ProbeResult | null>;
   /** the SERVER writes a finished file itself (a generated figure); the file is public-readable under `key` like every media object */
   putObject(key: string, bytes: Buffer, mime: string): Promise<void>;
+  /** reads back a file the server itself wrote (the finished figure, for a 3D-head retry); null when it is not there. Optional: a backend without it makes a retry start from a fresh figure instead. */
+  getObject?(key: string): Promise<Buffer | null>;
   /** best-effort removal of a rejected upload */
   remove(key: string): Promise<void>;
 }
@@ -62,6 +64,9 @@ export class FakeMediaBackend implements MediaBackend {
   async putObject(key: string, bytes: Buffer, mime: string): Promise<void> {
     this.written.set(key, { bytes, mime });
     this.objects.set(key, { bytes: bytes.length, meta: { mime } });
+  }
+  async getObject(key: string): Promise<Buffer | null> {
+    return this.written.get(key)?.bytes ?? null;
   }
   put(key: string, r: ProbeResult): void {
     this.objects.set(key, r);

@@ -1,5 +1,7 @@
 import type { ChatMember } from '@obolo/core-types';
 import { figureOfRow } from '../figure/service';
+import { head3dOfRow } from '../head3d/service';
+import type { users } from '../db/schema';
 
 /** the columns of `users` that say how a member looks (the same ones GET /v1/users/:id/profile returns) */
 export interface LookRow {
@@ -12,8 +14,10 @@ export interface LookRow {
   figureVersion?: number | null;
   figureKey?: string | null;
   figureThumbKey?: string | null;
+  head3dVersion?: number | null;
+  head3d?: typeof users.$inferSelect['head3d'];
 }
-export type Look = Pick<ChatMember, 'robeStyle' | 'avatar' | 'glassesId' | 'glassesWear' | 'earsId' | 'figureUrl' | 'figureThumbUrl' | 'figureVersion'>;
+export type Look = Pick<ChatMember, 'robeStyle' | 'avatar' | 'glassesId' | 'glassesWear' | 'earsId' | 'figureUrl' | 'figureThumbUrl' | 'figureVersion' | 'head3d'>;
 
 /** DB columns -> the look fields of the ring / chat member DTOs (same mapping as the profile service's avatarOf) */
 export function lookOfRow(r: LookRow, mediaBase = ''): Look {
@@ -26,5 +30,6 @@ export function lookOfRow(r: LookRow, mediaBase = ''): Look {
     glassesWear: (r.glassesWear as Look['glassesWear']) ?? null,
     earsId: (r.earsId as Look['earsId']) ?? null,
     ...figureOfRow(r, mediaBase),
+    head3d: head3dOfRow(r, mediaBase),
   };
 }
