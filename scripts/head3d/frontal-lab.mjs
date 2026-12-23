@@ -10,8 +10,8 @@ const sharp = createRequire(`${process.env.M3D_TOOLS || process.cwd() + '/tools'
 const DIR = process.argv[2], VARIANT = process.env.VARIANT || 'frontal', OUT = `${DIR}/out/frontal/${VARIANT}`;
 mkdirSync(OUT, { recursive: true });
 const ONLY = (process.env.ONLY || 'e02,e05,e10,e03,e07').split(','), MAX = Number(process.env.MAX_YEN || 45), YEN = 155;
-const EARS = { e02: 'dog', e05: 'squirrel', e10: 'fox', e03: 'bear', e07: 'sheep', e04: 'rabbit' };
-const EARW = { dog: 'a brown dog (floppy puppy ears)', bear: 'a brown bear (small round ears)', sheep: 'a white sheep (small curly ram horns beside the ears, plus sheep ears)', fox: 'an orange fox (pointed ears)', squirrel: 'a red squirrel (small ears with tufts)' };
+const EARS = { e02: 'dog', e05: 'squirrel', e10: 'fox', e03: 'bear', e07: 'sheep', e04: 'rabbit', e01: 'cat', e06: 'bear', e08: 'wolf', e09: 'panda', e11: 'tiger', e12: 'fox', e13: 'rabbit', d01: 'dog', d02: 'cat', d03: 'squirrel', d04: 'bear', d05: 'sheep', d06: 'wolf' };
+const EARW = { dog: 'a brown dog (floppy puppy ears)', bear: 'a brown bear (small round ears)', sheep: 'a white sheep (small curly ram horns beside the ears, plus sheep ears)', fox: 'an orange fox (pointed ears)', squirrel: 'a red squirrel (small ears with tufts)', cat: 'a cat (pointed upright ears)', rabbit: 'a white rabbit (long upright ears)', wolf: 'a grey wolf (pointed ears)', panda: 'a panda (round cream ears)', tiger: 'an orange tiger (small round ears)' };
 const log = (s) => { appendFileSync(`${DIR}/out/log.md`, `- ${new Date().toISOString().slice(0, 16)} frontal-lab ${VARIANT} ${s}\n`); console.log(s); };
 const accessory = (e) => `round dark sunglasses with a thin gold rim (a secret-society emblem) worn on the eyes: the lenses must fully cover both eyes, and the ears of ${EARW[e]} (animal ears only, no animal nose or whiskers) standing on top of the head`;
 const POSE = {

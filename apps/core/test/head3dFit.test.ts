@@ -61,7 +61,7 @@ describe('head fit: the 3D head is sized and seated so its sunglasses land where
     expect(f?.s ?? 0.85).toBeGreaterThanOrEqual(0.85);
     const none = { ...head, glasses: null, lensDistFrac: null, glassesYUp: null };
     expect(computeHeadFit({ head: none, figure: tiny, chin: 0.1 })).toBeNull();
-    expect(analyseHead({ data: new Uint8Array(16), width: 2, height: 2 }, { data: new Uint8Array(16), width: 2, height: 2 }, 0.1)).toEqual({ fit: null, colours: null });
+    expect(analyseHead({ data: new Uint8Array(16), width: 2, height: 2 }, { data: new Uint8Array(16), width: 2, height: 2 }, 0.1)).toEqual({ fit: null, colours: null, raw: null });
   });
 });
 
