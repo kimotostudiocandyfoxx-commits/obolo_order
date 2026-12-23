@@ -4,7 +4,6 @@ import type { McSpec } from '@/lib/memberColor/previewFlag';
 import type { Acc } from '@/components/profile/Glasses';
 import { isEarId } from './ears';
 import { isGlassesId } from './glasses';
-import { STAND_IN_FIGURE } from '@/components/profile/theme';
 import { realStandInChibi } from '@/lib/moon3d/friendSource';
 
 /**
@@ -52,9 +51,10 @@ export function lookOf(p: LookInput | null | undefined): Look {
 }
 
 /**
- * The stand-in chibi of a core user id (stage 5D): the member's own = STAND_IN_FIGURE (the one the profile flow shows and the plaza hero wears); a friend's = the chibi that goes with the 3D
- * kit head the plaza draws for them (lib/moon3d/friendSource.ts realStandInChibi), so the same person is drawn in the plaza, the chat and the lists. Stable per id.
+ * The stand-in chibi of a core user id: the chibi that goes with the 3D kit head the plaza draws for them (lib/moon3d/friendSource.ts realStandInChibi), so the same person is drawn in the plaza, the chat, the lists
+ * and the profile flow, for the member themselves AND for friends (one rule: no ready 3D head = the paired stand-in everywhere). Stable per id. `mine` is kept for callers; it no longer changes the answer.
  */
 export function standInFor(userId: string, mine = false): string {
-  return mine ? STAND_IN_FIGURE : realStandInChibi(userId);
+  void mine;
+  return realStandInChibi(userId);
 }

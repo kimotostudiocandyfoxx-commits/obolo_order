@@ -4,7 +4,8 @@ import { createContext, useContext, useId, type CSSProperties, type ReactNode } 
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
 import { useRecoloured } from '@/lib/memberColor/useRecoloured';
 import type { McSpec } from '@/lib/memberColor/previewFlag';
-import { FONT, STAND_IN_FIGURE, type Tokens } from './theme';
+import { FONT, StandInCtx, type Tokens } from './theme';
+export { StandInCtx };
 import { ART } from '@/lib/moonchat/faceBoxes';
 import { Accessories, type Acc } from './Glasses';
 
@@ -57,8 +58,10 @@ export function MoonDots({ t, step, total }: { t: Tokens; step: number; total: n
 export const GeneratedFigureCtx = createContext<string | null>(null);
 
 /** the chibi (a stand-in body until the member's own figure exists), robe recoloured live; `spec` null = the original robe */
-export function Figure({ t, spec, h, id = STAND_IN_FIGURE, shadow = true, style, acc = null }: { t: Tokens; spec: McSpec | null; h: number | string; id?: string; shadow?: boolean; style?: CSSProperties; acc?: Acc | null }) {
+export function Figure({ t, spec, h, id: idProp, shadow = true, style, acc = null }: { t: Tokens; spec: McSpec | null; h: number | string; id?: string; shadow?: boolean; style?: CSSProperties; acc?: Acc | null }) {
   const generated = useContext(GeneratedFigureCtx);
+  const ctxId = useContext(StandInCtx);
+  const id = idProp ?? ctxId;
   const url = generated ?? `/lab/chibi2d/${id}.webp`;
   const map = useRecoloured(spec ? [url] : [], spec);
   const src = spec ? map[url] : url;

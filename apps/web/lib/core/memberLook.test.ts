@@ -44,9 +44,12 @@ describe('memberLookOf: one look for a member on every screen', () => {
     expect(myLookOf('me', face).key).toBe(memberLookOf('me', face, true).key);
     expect(memberLookOf('f1', face).key.startsWith('sky|full|wolf|round|standin')).toBe(true);
   });
-  it('my own stand-in is the one the profile flow shows; a friend\'s is never mine', () => {
-    expect(myLookOf('me', { memberColor: 'coral' }).chibi).toBe(STAND_IN_FIGURE);
-    for (const id of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) expect(memberLookOf(id, { memberColor: 'coral' }).chibi).not.toBe(STAND_IN_FIGURE);
+  it('one rule: a member\'s stand-in is the same chibi for themselves and for a friend (the paired pool one), never the lab e05', () => {
+    for (const id of ['me', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) {
+      expect(myLookOf(id, { memberColor: 'coral' }).chibi).toBe(memberLookOf(id, { memberColor: 'coral' }).chibi);
+      expect(myLookOf(id, { memberColor: 'coral' }).key).toBe(memberLookOf(id, { memberColor: 'coral' }).key);
+      expect(memberLookOf(id, { memberColor: 'coral' }).chibi).not.toBe(STAND_IN_FIGURE);
+    }
   });
 });
 

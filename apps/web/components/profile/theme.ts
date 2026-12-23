@@ -1,3 +1,4 @@
+import { createContext } from 'react';
 import { MEMBER_COLORS, type MemberColorId } from '@/lib/planet/memberColor';
 
 /** the two visual directions compared for the owner (2026-12-22): night = the Moon's own sky (recommended), paper = a daytime scrapbook page */
@@ -18,3 +19,5 @@ export const discUrl = (c: MemberColorId, px: 64 | 128 | 256 = 128) => `/ui/plan
 export const colourJa = (c: MemberColorId) => MEMBER_COLORS[c].nameJa;
 /** the stand-in body of the preview until the member's own figure exists (a fictional chibi; the robe is the same on all of them) */
 export const STAND_IN_FIGURE = 'e05';
+/** the stand-in chibi of THIS member (lib/profile/look.ts standInFor: the paired pool chibi the plaza, the chat and the lists draw); the lab / demo default is STAND_IN_FIGURE */
+export const StandInCtx = createContext<string>(STAND_IN_FIGURE);

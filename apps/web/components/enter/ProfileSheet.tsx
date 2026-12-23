@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { PlateButton, Figure, Backdrop, GeneratedFigureCtx } from '@/components/profile/ui';
+import { PlateButton, Figure, Backdrop, GeneratedFigureCtx, StandInCtx } from '@/components/profile/ui';
 import { FONT, TOKENS } from '@/components/profile/theme';
 import { ManaChip } from '@/components/profile/ManaChip';
 import { createCoreAdapter } from '@/lib/profile/coreAdapter';
 import type { Profile } from '@/lib/profile/adapter';
-import { lookOf } from '@/lib/profile/look';
+import { lookOf, standInFor } from '@/lib/profile/look';
+import { coreSession } from '@/lib/core/session';
 import { colourJa } from '@/components/profile/theme';
 
 /**
@@ -28,9 +29,11 @@ export function ProfileSheet({ onClose, onLogout, busy }: { onClose: () => void;
         {p === 'error' && <p data-profile-error style={{ margin: '0 4px', fontWeight: 700 }}>つながらないよ</p>}
         {p && p !== 'error' && (
           <div data-profile-me style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, flex: 1, minHeight: 0, justifyContent: 'center' }}>
-            <GeneratedFigureCtx.Provider value={look?.figureUrl ?? null}>
-              <Figure t={T} spec={look?.mc ?? null} acc={look?.acc ?? null} h="min(44vh, 360px)" />
-            </GeneratedFigureCtx.Provider>
+            <StandInCtx.Provider value={coreSession.get()?.userId ? standInFor(coreSession.get()!.userId) : 'e05'}>
+              <GeneratedFigureCtx.Provider value={look?.figureUrl ?? null}>
+                <Figure t={T} spec={look?.mc ?? null} acc={look?.acc ?? null} h="min(44vh, 360px)" />
+              </GeneratedFigureCtx.Provider>
+            </StandInCtx.Provider>
             <b data-profile-name style={{ fontSize: 28 }}>{p.displayName}</b>
             {p.memberColor && <span data-profile-colour={p.memberColor} style={{ fontSize: 16, opacity: 0.85 }}>{colourJa(p.memberColor)}</span>}
             <ManaChip t={T} />

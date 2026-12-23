@@ -2,7 +2,8 @@
 
 import { FACE_BOXES, ART } from '@/lib/moonchat/faceBoxes';
 import { GLASSES_IDS, type GlassesId } from '@/lib/profile/glasses';
-import { STAND_IN_FIGURE } from './theme';
+import { useContext } from 'react';
+import { STAND_IN_FIGURE, StandInCtx } from './theme';
 import type { EarId } from '@/lib/profile/ears';
 import type { MaskId } from '@/lib/profile/masks';
 
@@ -232,7 +233,8 @@ export function Accessories({ acc, figure = STAND_IN_FIGURE, scale = 0.92 }: { a
 }
 
 /** the head of a figure, cropped round, with what is worn on it (`tall` = a taller window that includes the top of the head, for the ears) */
-export function FaceCrop({ size, acc, figure = STAND_IN_FIGURE, tall = false, style }: { size: number; acc?: Acc; figure?: string; tall?: boolean; style?: React.CSSProperties }) {
+export function FaceCrop({ size, acc, figure: figureProp, tall = false, style }: { size: number; acc?: Acc; figure?: string; tall?: boolean; style?: React.CSSProperties }) {
+  const figure = figureProp ?? useContext(StandInCtx);
   const fb = FACE_BOXES[figure] ?? FACE_BOXES[STAND_IN_FIGURE];
   const cx = (fb.eye[0] + fb.eye[2]) / 2, cy = (fb.eye[1] + fb.eye[3]) / 2;
   const win = tall ? 330 : 250, k = size / win, wcx = cx, wcy = tall ? cy - 30 : cy - 6;

@@ -34,7 +34,6 @@ import { parseRevealStyle, parseSpeed } from '@/lib/moonchat/revealStyle';
 import { parseMicStyle } from '@/lib/moonchat/micMode';
 import { ROUTES } from '@/lib/core/newWorld';
 import { useCoreLooks } from '@/lib/core/useCoreLooks';
-import { STAND_IN_FIGURE } from '@/components/profile/theme';
 import { buildCoreWorld, coreMeId } from '@/lib/core/chat/coreWorld';
 const MoonChatView = dynamic(() => import('@/components/moonchat/MoonChatView').then((m) => m.MoonChatView), { ssr: false });
 
@@ -54,8 +53,8 @@ function Lab() {
   const friend = real ? peer.figureId : cf?.figureId ?? q.get('friend') ?? 'e01';
   const stickers = useMemo(() => (q.get('stickers') === 'off' ? null : cl.state === 'ready' ? lookPack(friend) : labPack(friend)), [q, friend, cl.state]);
   // core on + signed in: my flat figure is the stand-in my profile shows and the plaza hero wears (STAND_IN_FIGURE), in my saved colour; the demo keeps its own e01
-  const myFig = cl.state === 'ready' ? STAND_IN_FIGURE : 'e01';
-  const myPack = useMemo(() => { const pk = q.get('stickers') === 'off' ? null : labPack(myFig); if (!pk) return null; const n = Number(q.get('pack') ?? 0); return n > 8 ? bigPack(pk, n) : pk; }, [q, myFig]);
+  const myFig = cl.state === 'ready' ? (cl.me?.chibi ?? 'e01') : 'e01';
+  const myPack = useMemo(() => { const pk = q.get('stickers') === 'off' ? null : cl.state === 'ready' ? lookPack(myFig) : labPack(myFig); if (!pk) return null; const n = Number(q.get('pack') ?? 0); return n > 8 ? bigPack(pk, n) : pk; }, [q, myFig]);
   const motion = q.get('motion');
   const f = (q.get('feet') ?? '').split(',').map(Number);
   const feet = f.length === 2 && f.every((n) => Number.isFinite(n) && n > 0 && n < 1) ? { x: f[0], y: f[1] } : null;

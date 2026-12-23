@@ -241,7 +241,7 @@ export function createMoonWorld(o: WorldOpts) {
 
 
   // ---- player, Bati ----
-  const player = new THREE.Group();
+  const player = new THREE.Group(); player.name = 'moon-hero'; // named so a still can put a debug camera in front of the hero (look tour)
   scene.add(player);
   let avatar: Avatar | null = null;
   const bati = new THREE.Group();

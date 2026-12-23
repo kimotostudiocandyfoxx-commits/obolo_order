@@ -2,7 +2,6 @@ import { lookOf, standInFor, type Look, type LookInput } from '@/lib/profile/loo
 import { headAssetOf, type Head3dInput, type HeadAsset } from '@/lib/user/head3d';
 import { isMemberColorId, memberColorOf, type MemberColorId } from '@/lib/planet/memberColor';
 import { isRobeStyle, DEFAULT_ROBE_STYLE, type RobeStyle } from '@/lib/memberColor/robeRecolour';
-import { STAND_IN_FIGURE } from '@/components/profile/theme';
 
 /**
  * THE ONE LOOK OF A MEMBER (stage 5D). The plaza's hero and friends, the flat chat's two figures, the hand-over between them, /friends, /me and /chat all ask this one function, so a member is the
@@ -53,7 +52,7 @@ export function memberLookOf(userId: string, p: MemberLookInput | null | undefin
   const face = p.avatar?.kind === 'face';
   // with a scene figure the ears / glasses are in the picture; without one the stand-in wears them as an overlay (what the profile flow's preview draws)
   const acc = sceneFigure ? null : lookOf({ ...p, memberColor: color, robeStyle: style, figureUrl: null }).acc;
-  const chibi = mine ? STAND_IN_FIGURE : standInFor(userId);
+  const chibi = standInFor(userId, mine);
   const key = [color, style, face ? p.earsId ?? '' : '', face ? p.glassesId ?? '' : '', head ? 'head3d' : 'standin', sceneFigure ? 'fig' : chibi].join('|');
   return { known: true, userId, mc: { color, style }, acc, figureUrl: sceneFigure, color, style, tier: head ? 'head3d' : 'standin', head, profileFigureUrl, chibi, key };
 }

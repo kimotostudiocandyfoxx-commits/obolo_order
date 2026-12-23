@@ -2,8 +2,8 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { ProfileFlow } from '@/components/profile/ProfileFlow';
-import { PlateButton, Backdrop, TAP, Figure, GeneratedFigureCtx } from '@/components/profile/ui';
-import { lookOf } from '@/lib/profile/look';
+import { PlateButton, Backdrop, TAP, Figure, GeneratedFigureCtx, StandInCtx } from '@/components/profile/ui';
+import { lookOf, standInFor } from '@/lib/profile/look';
 import { FONT, TOKENS, type Tokens } from '@/components/profile/theme';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
 import { CODE_LENGTH, canSend, cleanCode, formatInvite, rememberMode, rememberedMode, type LoginMode, loginReason, logout, requestCode, verifyCode, type LoginReason } from '@/lib/core/authClient';
@@ -112,7 +112,9 @@ function Login() {
   if (phase === 'nocore') return col(<>{title('コアが ないよ')}</>);
   if (phase === 'profile') {
     return (
+      <StandInCtx.Provider value={coreSession.get()?.userId ? standInFor(coreSession.get()!.userId) : 'e05'}>
       <ProfileFlow adapter={adapter} figureApi={showPhoto ? figureApi : undefined} resume={resume ?? undefined} look={look} showPhoto={showPhoto} labNotes={false} onSaved={() => undefined} onDone={() => { window.location.assign(next()); }} />
+      </StandInCtx.Provider>
     );
   }
   if (phase === 'ready') {
@@ -120,9 +122,11 @@ function Login() {
       {title('おかえり')}
       {mine && (() => { const lk = lookOf(mine); return (
         <div data-welcome-me style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, flex: 1, minHeight: 0, justifyContent: 'center' }}>
-          <GeneratedFigureCtx.Provider value={lk.figureUrl ?? null}>
-            <Figure t={t} spec={lk.mc ?? null} acc={lk.acc ?? null} h="min(44vh, 360px)" />
-          </GeneratedFigureCtx.Provider>
+          <StandInCtx.Provider value={coreSession.get()?.userId ? standInFor(coreSession.get()!.userId) : 'e05'}>
+            <GeneratedFigureCtx.Provider value={lk.figureUrl ?? null}>
+              <Figure t={t} spec={lk.mc ?? null} acc={lk.acc ?? null} h="min(44vh, 360px)" />
+            </GeneratedFigureCtx.Provider>
+          </StandInCtx.Provider>
           <b data-welcome-name style={{ fontSize: 28 }}>{mine.displayName}</b>
         </div>
       ); })()}
