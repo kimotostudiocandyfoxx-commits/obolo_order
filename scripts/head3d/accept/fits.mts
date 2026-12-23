@@ -13,7 +13,7 @@ for (const [k, v] of Object.entries(JSON.parse(process.env.CHINS || '{}'))) chin
 const ids = (process.env.IDS || Object.keys(fronts).join(',')).split(',');
 const out: Record<string, unknown> = {};
 for (const id of ids) {
-  const fig = dir === 'old' ? `apps/web/public/lab/face-figure/${id}.D.webp` : `${dir}/${id}.webp`;
+  const fig = dir === 'old' ? `apps/web/public/lab/face-figure/${id}.D.webp` : `${dir}/${id.replace(/L$/, "")}.webp`;
   const a = analyseHead(await rgba(fronts[id]), await rgba(fig), chin[id], { noPose: mode === 'noroll' });
   out[id] = a.fit;
 }
