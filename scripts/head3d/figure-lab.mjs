@@ -128,17 +128,21 @@ async function alphaGate(buf, cover) {
 /** the head and upper shoulders of the figure, enlarged: the detail reference for the head-only pictures (free, local) */
 async function headCrop(figBuf) {
   const m = await sharp(figBuf).ensureAlpha().trim({ threshold: 10 }).toBuffer({ resolveWithObject: true });
-  const top = await sharp(m.data).extract({ left: 0, top: 0, width: m.info.width, height: Math.round(m.info.height * 0.42) }).toBuffer();
+  const top = await sharp(m.data).extract({ left: 0, top: 0, width: m.info.width, height: Math.round(m.info.height * (LONG ? 0.68 : 0.42)) }).toBuffer();
   return flat(top);
 }
 
 // ---------- prompts ----------
-const ORTHO = 'Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO robe, NO hood, NO collar, NO shoulders, NO clothing of any kind below the neck (a hijab or turban is not clothing and stays).';
+const LONG = process.env.LONG === '1'; // stage 3B: long hair keeps its FULL length (the old wording cut the hair at the neck line)
+const ORTHO_SHORT = 'Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO robe, NO hood, NO collar, NO shoulders, NO clothing of any kind below the neck (a hijab or turban is not clothing and stays).';
+const ORTHO = LONG
+  ? 'Orthographic turnaround reference for a 3D modeller: exactly one head with its hair, centred with a margin, camera level at the middle of the head, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. Below the head there is only the short bare neck and the HAIR: long hair, braids or ponytails keep their FULL length exactly as in the reference and hang down in front of and behind the shoulders to the chest or waist; the picture is tall enough for the lowest hair. NO robe, NO hood, NO collar, NO shoulders, NO body and NO clothing of any kind (a hijab or turban is not clothing and stays).'
+  : ORTHO_SHORT;
 const EARS = { dog: 'brown floppy dog ears', cat: 'pointed upright cat ears', bear: 'small round brown bear ears', rabbit: 'long upright white rabbit ears', sheep: 'small curly ram horns beside white sheep ears', wolf: 'pointed grey wolf ears', panda: 'round cream panda ears', tiger: 'small round orange tiger ears', fox: 'pointed orange fox ears', squirrel: 'small red squirrel ears with tufts' };
 const earsOf = (p) => EARS[p.ears] ?? `${p.ears} ears`;
 const acc = (p) => `the SAME round dark sunglasses with a thin gold rim, lenses covering both eyes (the thin gold arms run back along the temples), and the SAME ${earsOf(p)} standing on the head in the same place, size and colour`;
 const frontPrompt = (p, extra = '') =>
-  `The reference picture is the upper part of a finished chibi character (a person in a red hooded robe). Draw ONLY this character's HEAD as a clean FRONT view for a 3D modeller: exactly the same face, skin tone (deep and dark skin stays as deep and dark), hair style, hair length, parting and hair colour${p.cover ? `, and the ${p.cover} exactly as it is` : ''}, with ${acc(p)}, and the same gentle small closed smile. NO hood, NO robe, NO collar, NO shoulders, NO body: only the head with its hair and a short bare neck. Long hair, braids or ponytails simply hang down below the chin with NOTHING behind them: no top, no shirt, no dark fabric. Keep the soft hand-painted storybook gouache style of the reference (visible brush strokes, matte colours, clean brown outlines), NOT a 3D render. Seen exactly from the FRONT. ${ORTHO}${extra ? ' IMPORTANT, fix this from the last try: ' + extra : ''}`;
+  `The reference picture is the upper part of a finished chibi character (a person in a red hooded robe). Draw ONLY this character's HEAD as a clean FRONT view for a 3D modeller: exactly the same face, skin tone (deep and dark skin stays as deep and dark), hair style, hair length, parting and hair colour${p.cover ? `, and the ${p.cover} exactly as it is` : ''}, with ${acc(p)}, and the same gentle small closed smile. NO hood, NO robe, NO collar, NO shoulders, NO body: only the head with its hair and a short bare neck. Long hair, braids or ponytails keep their FULL length and hang down with NOTHING behind them: no top, no shirt, no dark fabric. Keep the soft hand-painted storybook gouache style of the reference (visible brush strokes, matte colours, clean brown outlines), NOT a 3D render. Seen exactly from the FRONT. ${ORTHO}${extra ? ' IMPORTANT, fix this from the last try: ' + extra : ''}`;
 const sidePrompt = (p, side, extra = '') =>
   `The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND is the upper part of the same character (use it for the hair at the side and back). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style) with ${acc(p)}, ${
     side === 'left' ? 'rotated exactly 90 degrees: the LEFT side in full SIDE PROFILE, the nose pointing to the LEFT edge of the picture' : 'seen exactly from directly BEHIND (the back of the head, the hair, the ears from behind, the back of the short neck; NO face visible)'
@@ -151,7 +155,7 @@ const readSteps = () => (existsSync(`${OUT}/steps.jsonl`) ? readFileSync(`${OUT}
 const EST = { front: 5.4, sides: 9.7, critics: 1.0, tripo: 46.5 };
 
 async function person(p) {
-  const dir = `${OUT}/${p.id}`;
+  const dir = `${OUT}/${p.id}${LONG ? '-long' : ''}`;
   mkdirSync(dir, { recursive: true });
   const f = (n) => `${dir}/${n}`;
   const fig = readFileSync(p.figure);
