@@ -17,6 +17,8 @@ import { seedTest, seedId } from '../../apps/core/src/seed/seed';
 import { seedChatTest } from '../../apps/core/src/seed/seedChat';
 import { FakeMediaBackend } from '../../apps/core/src/media/backend';
 import { FakeFigureGenerator } from '../../apps/core/src/figure/fake';
+import { Head3dError } from '../../apps/core/src/head3d/types';
+import { FakeHead3dModeller, FakeHead3dDeriver } from '../../apps/core/src/head3d/fake';
 import { FigureError, type FigureGenerator, type FigureRequest, type FigureResult } from '../../apps/core/src/figure/types';
 
 const req = createRequire(resolve(__dirname, '../../apps/core/package.json'));
@@ -49,6 +51,7 @@ async function main() {
     FACE_PHOTO_ENABLED: 'true', LEGAL_GATE_L1_L12_PASSED: 'true', FACE_FIGURE_ENABLED: 'true', FIGURE_GENERATOR: 'fake', FIGURE_TOTAL_CAP_YEN: '1000',
     FIGURE_FAKE_DELAY_MS: String(delay), FIGURE_FAKE_FAIL: 'false', FIGURE_DAILY_LIMIT: '20',
     AUTH_NATIVE_ENABLED: 'true', AUTH_SIGNUP_ENABLED: 'true', AUTH_PEPPER: 'dev-local-pepper-not-a-secret-0123456789', AUTH_RESEND_SECONDS: '10',
+    HEAD3D_ENABLED: process.env.HEAD3D === '1' ? 'true' : 'false', HEAD3D_GENERATOR: 'fake', HEAD3D_TOTAL_CAP_YEN: '1000', HEAD3D_FAKE_DELAY_MS: process.env.HEAD3D_MS ?? '2000',
     LOG_LEVEL: 'warn', CORS_ORIGINS: '', MEDIA_PUBLIC_BASE: `http://127.0.0.1:${PORT}/dev-media`,
   } as Record<string, string>);
   const pg = new PGlite();
@@ -63,13 +66,24 @@ async function main() {
   const figDir = resolve(ROOT, 'apps/web/public/lab/chibi2d');
   const figure = existsSync(`${figDir}/e01.webp`) && existsSync(`${figDir}/e01-t.webp`) ? { full: readFileSync(`${figDir}/e01.webp`), thumb: readFileSync(`${figDir}/e01-t.webp`) } : undefined;
   const gen = new CtlGenerator(new FakeFigureGenerator({ delayMs: delay, figure }), delay);
-  const app = buildApp({ cfg, db, ping: async () => void (await pg.query('SELECT 1')), bridge: null, mailSender: new ConsoleMailSender(), mediaBackend: backend, figureGenerator: gen });
+  // HEAD3D=1: the fake 3D head job, but with REAL head files (the e10 test head: r / m / s tiers) so the web can load and draw a head. Test environment only.
+  const headModeller = new FakeHead3dModeller({ delayMs: Number(process.env.HEAD3D_MS ?? '2000'), fit: { s: 1, dy: 0, dx: 0, yaw: 0, roll: 0 } });
+  let headFailNext = 0;
+  const realModel = headModeller.model.bind(headModeller);
+  headModeller.model = async (rq, o) => { if (headFailNext > 0) { headFailNext--; throw new Head3dError('quality', 'fake head failure (e2e)', false); } return realModel(rq, o); };
+  const headDir = resolve(ROOT, 'apps/web/public/lab/head3d/e10');
+  const head3dDeps = process.env.HEAD3D === '1' && existsSync(`${headDir}/r.glb`)
+    ? { head3dModeller: headModeller,
+        head3dDeriver: new FakeHead3dDeriver({ tiers: { r: readFileSync(`${headDir}/r.glb`), m: readFileSync(`${headDir}/m.glb`), s: readFileSync(`${headDir}/s.glb`) } }) }
+    : {};
+  const app = buildApp({ cfg, db, ping: async () => void (await pg.query('SELECT 1')), bridge: null, mailSender: new ConsoleMailSender(), mediaBackend: backend, figureGenerator: gen, ...head3dDeps });
   app.get('/dev-media/*', async (rq, reply) => {
     const o = backend.written.get((rq.params as { '*': string })['*']);
     if (!o) return reply.status(404).send({ code: 'NOT_FOUND', message: 'Not found' });
     return reply.header('content-type', o.mime).header('cache-control', 'no-store').header('vary', 'Origin').send(o.bytes);
   });
   app.post('/dev-ctl/fail', async (rq) => { gen.failNext = Number((rq.query as { n?: string }).n ?? '1'); return { failNext: gen.failNext }; });
+  app.post('/dev-ctl/head-fail', async (rq) => { headFailNext = Number((rq.query as { n?: string }).n ?? '1'); return { headFailNext }; });
   app.get('/dev-ctl/photos', async () => ({ seen: gen.seen }));
   await app.listen({ port: cfg.PORT, host: cfg.HOST });
   console.log(JSON.stringify({ msg: 'core dev:local ready', url: `http://127.0.0.1:${cfg.PORT}`, seededUsers: r.users, viewerId: seedId('user:viewer'), inviteCodes: invs }));

@@ -10,7 +10,7 @@ import { coreSession } from '@/lib/core/session';
 import { coreChatApi } from '@/lib/core/chat/coreWorld';
 import type { ChatRingFriend } from '@/lib/core/chat/types';
 import { FRIEND_WORDS, cleanFriendCode, friendCodeComplete, friendReason, leftJa, makeFriendCode, redeemFriendCode, removeFriend, showFriendCode, type FriendReason } from '@/lib/core/friends';
-import { standInFor } from '@/lib/profile/look';
+import { memberLookOf } from '@/lib/core/memberLook';
 
 /**
  * /lab/dachi (stage 4A): become ダチ and see them. Core only (NEXT_PUBLIC_CORE_URL + ?core=1 or a core login). Design: design/spec/moon-core/FRIENDS.md.
@@ -25,12 +25,15 @@ const loadMine = (): Mine | null => { try { const v = JSON.parse(sessionStorage.
 const saveMine = (m: Mine | null) => { try { if (m) sessionStorage.setItem(CODE_KEY, JSON.stringify(m)); else sessionStorage.removeItem(CODE_KEY); } catch { /* private mode: it lasts until reload */ } };
 
 function Row({ f, seed, open, onOpen, onChat, children }: { f: ChatRingFriend; seed: number; open: boolean; onOpen: () => void; onChat: () => void; children: ReactNode }) {
+  // the same person as the plaza and the chat (lib/core/memberLook.ts): the scene figure when the member has one, else the paired stand-in chibi
+  const look = memberLookOf(f.userId, f);
+  const face = look.figureUrl ?? `/lab/chibi2d/${look.chibi}-t.webp`;
   return (
     <div data-friend={f.userId} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <BrushPlate seed={seed} fill={T.plate} line={T.plateLine} r={24} style={{ minHeight: 68, padding: '6px 8px 6px 12px', color: T.plateInk }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <button data-open-chat aria-label={`${f.displayName}と はなす`} onClick={onChat} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12, background: 'none', border: 0, padding: 0, minHeight: TAP, cursor: 'pointer', textAlign: 'left', fontFamily: FONT, color: T.plateInk }}>
-          <span aria-hidden style={{ width: 48, height: 48, borderRadius: '50%', flex: 'none', background: `#f3e4c2 url(/lab/chibi2d/${standInFor(f.userId)}-t.webp) 50% 3%/210% auto no-repeat`, border: `2px solid ${T.plateLine}` }} />
+          <span aria-hidden style={{ width: 48, height: 48, borderRadius: '50%', flex: 'none', background: `#f3e4c2 url(${face}) 50% 3%/210% auto no-repeat`, border: `2px solid ${T.plateLine}` }} />
           <span style={{ fontWeight: 900, fontSize: 20, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.displayName}</span>
           {f.unread > 0 && <span data-unread={f.unread} style={{ flex: 'none', minWidth: 24, height: 24, borderRadius: 12, background: T.ringLine, color: T.ink, fontSize: 14, fontWeight: 900, display: 'grid', placeItems: 'center', padding: '0 6px' }}>{f.unread}</span>}
         </button>

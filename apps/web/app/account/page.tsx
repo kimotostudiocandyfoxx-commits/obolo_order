@@ -101,7 +101,7 @@ function Me() {
   const note = <p role="alert" data-error={err ?? ''} style={{ margin: '10px 4px 0', minHeight: 22, fontWeight: 700, fontSize: 15, color: t.ink }}>{err ? ACCOUNT_WORDS[err] : msg ?? '\u00a0'}</p>;
   const shell = (children: ReactNode) => (
     <div data-me data-view={view} style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column', background: t.bg, color: t.ink, fontFamily: FONT, overflow: 'hidden' }}>
-      <Backdrop t={t} />
+      <Backdrop t={t} floor={false} />
       <div style={{ position: 'relative', zIndex: 1, flex: 1, minHeight: 0, overflowY: 'auto', width: '100%', maxWidth: 520, margin: '0 auto', padding: 'max(18px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom))' }}>{children}</div>
     </div>
   );

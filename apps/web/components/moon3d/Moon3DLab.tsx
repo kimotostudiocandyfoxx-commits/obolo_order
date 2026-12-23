@@ -17,7 +17,7 @@ import { ART_DEFAULT, cachedArt, measureArt } from '@/components/moonchat/opaque
 import { parseChatLayout } from '@/lib/moonchat/duo';
 import { POOF, fadeStyle } from '@/lib/moon3d/poof';
 import { cloudDataUrl } from './rocketFx';
-import { labPack } from '@/lib/moonchat/labPack';
+import { labPack, lookPack } from '@/lib/moonchat/labPack';
 import { parseRevealStyle, parseSpeed } from '@/lib/moonchat/revealStyle';
 import { CREAM, FONT, INK } from '@/components/moon/art';
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
@@ -296,7 +296,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
 
   // the flat pictures of me and of the first few friends are recoloured while the plaza is idle, so a chat opens on figures that are ready
   useEffect(() => { if (coreOn && cl.state === 'ready' && cl.me) warmLookArt(STAND_IN_FIGURE, cl.me, MY_PACK_CORE); }, [coreOn, cl.state, cl.me]);
-  useEffect(() => { if (coreOn) for (const f of friends.slice(0, 6)) warmLookArt(standInFor(f.userId), memberLookOf(f.userId, f), labPack(standInFor(f.userId))); }, [coreOn, friends]);
+  useEffect(() => { if (coreOn) for (const f of friends.slice(0, 6)) warmLookArt(standInFor(f.userId), memberLookOf(f.userId, f), lookPack(standInFor(f.userId))); }, [coreOn, friends]);
   useEffect(() => { if (coreOn) setFriendsLookKey(Object.fromEntries(friends.map((f) => [f.userId, memberLookOf(f.userId, f).key]))); }, [coreOn, friends]);
   const picks = useMemo(() => pickFriends(friends, stream), [friends, stream]);
   useEffect(() => { wref.current?.setFriends(picks, friends.map((f) => ({ id: f.userId, colour: f.memberColor }))); }, [picks, friends, loaded]);
@@ -618,7 +618,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
           style={{ position: 'absolute', inset: 0, zIndex: 30, visibility: overlay.hold ? 'hidden' : 'visible', opacity: overlay.leaving ? 0 : 1, transition: `opacity ${light ? 100 : CHAT.fadeOutMs}ms ease` }}
         >
           <Suspense fallback={null}>
-            <MoonChatLazy onBackdrop={onBackdrop} world={overlay.world} friendId={overlay.fig} {...(coreOn ? { peerId: overlay.id, looks: { me: myLook, friend: overlay.look ?? null }, stickers: labPack(overlay.fig) } : {})} name={overlay.name} phase={overlay.phase} align={overlay.align} heroBeside={parseChatLayout(params.get('chatlayout')) === 'duo'} onClose={leaveChat} onReady={startCut} chrome={false} myPack={coreOn ? MY_PACK_CORE : MY_PACK} myFigureId={coreOn ? STAND_IN_FIGURE : 'e01'} revealStyle={parseRevealStyle(params.get('reveal')) ?? undefined} revealSpeed={parseSpeed(params.get('speed')) ?? undefined} />
+            <MoonChatLazy onBackdrop={onBackdrop} world={overlay.world} friendId={overlay.fig} {...(coreOn ? { peerId: overlay.id, looks: { me: myLook, friend: overlay.look ?? null }, stickers: lookPack(overlay.fig) } : {})} name={overlay.name} phase={overlay.phase} align={overlay.align} heroBeside={parseChatLayout(params.get('chatlayout')) === 'duo'} onClose={leaveChat} onReady={startCut} chrome={false} myPack={coreOn ? MY_PACK_CORE : MY_PACK} myFigureId={coreOn ? STAND_IN_FIGURE : 'e01'} revealStyle={parseRevealStyle(params.get('reveal')) ?? undefined} revealSpeed={parseSpeed(params.get('speed')) ?? undefined} />
           </Suspense>
         </div>
       )}

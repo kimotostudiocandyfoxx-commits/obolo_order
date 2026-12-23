@@ -2,7 +2,8 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { ProfileFlow } from '@/components/profile/ProfileFlow';
-import { PlateButton, Backdrop, TAP } from '@/components/profile/ui';
+import { PlateButton, Backdrop, TAP, Figure, GeneratedFigureCtx } from '@/components/profile/ui';
+import { lookOf } from '@/lib/profile/look';
 import { FONT, TOKENS, type Tokens } from '@/components/profile/theme';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
 import { CODE_LENGTH, canSend, cleanCode, formatInvite, rememberMode, rememberedMode, type LoginMode, loginReason, logout, requestCode, verifyCode, type LoginReason } from '@/lib/core/authClient';
@@ -46,6 +47,7 @@ function Login() {
   useEffect(() => { if (wait <= 0) return; const id = window.setTimeout(() => setWait((n) => n - 1), 1000); return () => window.clearTimeout(id); }, [wait]);
   const [err, setErr] = useState<LoginReason | null>(null);
   const [showPhoto, setShowPhoto] = useState(false);
+  const [mine, setMine] = useState<Profile | null>(null); // the saved profile of a returning member (the おかえり screen shows who they are)
   const [resume, setResume] = useState<(ResumeInfo & { birthStored?: boolean }) | null>(null);
   const adapter = useMemo(() => createCoreAdapter(), []);
   const figureApi = useMemo(() => createCoreFigureApi(), []);
@@ -66,6 +68,7 @@ function Login() {
       const job = await figureApi.status();
       if (job.ok && shouldResume(r.value, job.value)) { setResume({ job: job.value, draft: resumeDraftOf(r.value, null), birthStored: true }); setPhase('profile'); return; }
     }
+    setMine(r.value);
     setPhase(r.value.complete ? 'ready' : 'profile'); // a new account (isNewAccount) is always incomplete, so it lands in the profile flow
   }, [adapter, figureApi]);
   useEffect(() => {
@@ -115,6 +118,14 @@ function Login() {
   if (phase === 'ready') {
     return col(<>
       {title('おかえり')}
+      {mine && (() => { const lk = lookOf(mine); return (
+        <div data-welcome-me style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, flex: 1, minHeight: 0, justifyContent: 'center' }}>
+          <GeneratedFigureCtx.Provider value={lk.figureUrl ?? null}>
+            <Figure t={t} spec={lk.mc ?? null} acc={lk.acc ?? null} h="min(44vh, 360px)" />
+          </GeneratedFigureCtx.Provider>
+          <b data-welcome-name style={{ fontSize: 28 }}>{mine.displayName}</b>
+        </div>
+      ); })()}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 'auto' }}>
         <PlateButton t={t} seed={11} onClick={() => window.location.assign(next())} data-cta="moon">つきへ</PlateButton>
         <PlateButton t={t} seed={12} primary={false} onClick={out} disabled={busy} data-cta="logout">ログアウト</PlateButton>

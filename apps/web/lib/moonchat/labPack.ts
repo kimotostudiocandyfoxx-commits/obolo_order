@@ -1,6 +1,7 @@
 import type { MotionStickerSlot } from '@/lib/motionsticker/spec';
 import { posterFrame } from '@/lib/motionsticker/spec';
 import type { Expr } from './adapter';
+import { maskUrlFor } from '@/lib/memberColor/robeRecolour';
 import type { StickerPack, StickerSlot } from './stickers';
 import e01Talk from '../../public/lab/motion-stickers/defaults/e01-talk.json';
 import e01Happy from '../../public/lab/motion-stickers/defaults/e01-happy-talk.json';
@@ -61,3 +62,16 @@ export function labPack(id: string): StickerPack | null {
   }
   return null;
 }
+
+/**
+ * The pack for a member whose SAVED look dresses the figure (core mode): only the stickers whose pictures have robe masks (maskUrlFor: today e01's three), so the robe can be recoloured in the member colour.
+ * A sticker without masks would draw the art's own RED robe (e03 / e07 stand-ins: found by the look tour); with no maskable sticker left the flat chibi (always recoloured) is used instead.
+ */
+export function maskedPackOnly(pack: StickerPack | null): StickerPack | null {
+  if (!pack) return null;
+  const slots = pack.slots.filter((sl) => !!maskUrlFor(sl.still.url) && (sl.kind !== 'motion' || !!maskUrlFor((sl as { motion?: { url: string } }).motion?.url ?? '')));
+  return slots.length ? { ...pack, id: `${pack.id}-masked`, slots } : null;
+}
+/** labPack for the core: a figure the member colour can paint (see maskedPackOnly) */
+const LOOK_PACKS = new Map<string, StickerPack | null>();
+export const lookPack = (id: string): StickerPack | null => { if (!LOOK_PACKS.has(id)) LOOK_PACKS.set(id, maskedPackOnly(labPack(id))); return LOOK_PACKS.get(id) ?? null; };

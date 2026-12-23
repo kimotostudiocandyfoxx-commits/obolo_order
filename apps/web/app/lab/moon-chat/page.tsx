@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { labPack } from '@/lib/moonchat/labPack';
+import { labPack, lookPack } from '@/lib/moonchat/labPack';
 import { bigPack } from '@/lib/moonchat/stickers';
 import { parseOrder } from '@/lib/moonchat/timeline';
 import { parseSky, skyBackground } from '@/lib/moonchat/sky';
@@ -52,7 +52,7 @@ function Lab() {
   const real = !!(realWorld && peer);
   const looks = useMemo(() => (cl.state === 'ready' ? { me: cl.me, friend: (real ? peer?.look : cf?.look) ?? null } : undefined), [cl.state, cl.me, cf, real, peer]);
   const friend = real ? peer.figureId : cf?.figureId ?? q.get('friend') ?? 'e01';
-  const stickers = useMemo(() => (q.get('stickers') === 'off' ? null : labPack(friend)), [q, friend]);
+  const stickers = useMemo(() => (q.get('stickers') === 'off' ? null : cl.state === 'ready' ? lookPack(friend) : labPack(friend)), [q, friend, cl.state]);
   // core on + signed in: my flat figure is the stand-in my profile shows and the plaza hero wears (STAND_IN_FIGURE), in my saved colour; the demo keeps its own e01
   const myFig = cl.state === 'ready' ? STAND_IN_FIGURE : 'e01';
   const myPack = useMemo(() => { const pk = q.get('stickers') === 'off' ? null : labPack(myFig); if (!pk) return null; const n = Number(q.get('pack') ?? 0); return n > 8 ? bigPack(pk, n) : pk; }, [q, myFig]);

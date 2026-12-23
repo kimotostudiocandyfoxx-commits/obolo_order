@@ -75,7 +75,7 @@ export function Figure({ t, spec, h, id = STAND_IN_FIGURE, shadow = true, style,
 }
 
 /** a tiny crescent + stars on the night page; nothing on paper */
-export function Backdrop({ t }: { t: Tokens }) {
+export function Backdrop({ t, floor = true }: { t: Tokens; floor?: boolean }) {
   if (t.deco === 'paper') return <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', backgroundImage: 'radial-gradient(rgba(120,90,30,.08) 1px, transparent 1.4px)', backgroundSize: '14px 14px' }} />;
   const stars: [number, number, number][] = [[12, 10, 2], [78, 6, 1.6], [90, 22, 2.2], [30, 30, 1.4], [60, 40, 1.8], [8, 52, 1.5], [88, 60, 2], [44, 20, 1.4], [70, 74, 1.4], [20, 70, 1.6], [52, 8, 1.2], [96, 44, 1.4]];
   return (
@@ -84,7 +84,7 @@ export function Backdrop({ t }: { t: Tokens }) {
       <svg aria-hidden width="100%" height="100%" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
         {stars.map(([x, y, r], i) => <circle key={i} cx={`${x}%`} cy={`${y}%`} r={r} fill="#fff6de" opacity={0.6} />)}
       </svg>
-      <div aria-hidden data-floor style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 'min(14vh, 124px)', backgroundImage: 'url(/lab/profile/moon-floor.webp)', backgroundSize: 'cover', backgroundPosition: 'center top', pointerEvents: 'none', WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, #000 22%)', maskImage: 'linear-gradient(to bottom, transparent 0, #000 22%)' }} />
+      {floor && <div aria-hidden data-floor style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 'min(14vh, 124px)', backgroundImage: 'url(/lab/profile/moon-floor.webp)', backgroundSize: 'cover', backgroundPosition: 'center top', pointerEvents: 'none', WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, #000 22%)', maskImage: 'linear-gradient(to bottom, transparent 0, #000 22%)' }} />}
     </>
   );
 }

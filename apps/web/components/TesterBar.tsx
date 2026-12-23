@@ -3,6 +3,8 @@
 import { isMarsFilm, setMarsFilm } from '@/lib/player/marsFilm';
 import { brushChatOn, setBrushChat } from '@/lib/talk/chatStyle';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ROUTES } from '@/lib/core/newWorld';
 import { ARC_JA, CHAPTERS, chapter as chapterAt, chapterOf, opensBefore, type DachiThreadView, type Me } from '@obolo/shared';
 import { useEffect, useState } from 'react';
 import { getApi } from '@/lib/api';
@@ -18,6 +20,12 @@ import { setAcSample, useAcSample } from '@/lib/acHome/sample';
  * talk's keyboard is up (<html data-typing>), so it never sits over the input. Everything goes through the real API
  * (POST /me/tester/*): the daily caps stay on.
  */
+
+/**
+ * The member-facing screens of the new world (login / profile flow, plaza, friends, chat, profile sheet, account) never carry the tester pill: it drives the OLD journey
+ * (chapters, mana top-up, look-again) and showed up as a black 「テスト」 tab at the right edge of the production profile screen for an account on the old allowlist.
+ */
+export const testerBarHiddenOn = (path: string | null): boolean => !!path && [ROUTES.login, ROUTES.enter, ROUTES.friends, ROUTES.chat, ROUTES.me, '/account', '/recover-core', '/reset'].some((r) => path === r || path.startsWith(`${r}/`));
 
 /** this device's story progress (the scene inside a day): a jumped-to day starts from its beginning */
 const STORY_KEYS = [/^obolo\.story\.day/, /^obolo\.after\./, /^obolo\.lap2\./, /^obolo\.kororinArrived$/, /^obolo\.demo\.eggReady/];
@@ -53,6 +61,7 @@ export function TesterBar() {
   const acSample = useAcSample();
   const { half } = useHalf();
 
+  const path = usePathname();
   const tester = !!me?.tester;
   const batiAc = me?.story?.['sys.batiAc'] === '1';
   const acPersona = me?.story?.['sys.acPersona'] === '1';
@@ -78,7 +87,7 @@ export function TesterBar() {
     };
   }, [open, tester, me?.journeyDay]);
 
-  if (!me || !tester) return null;
+  if (!me || !tester || testerBarHiddenOn(path)) return null;
   const now = chapterOf({ journeyDay: me.journeyDay, orderedAt: me.orderedAt, halfStep: half?.step ?? 0 });
 
   /** one action: the server first, then this device's story progress, then the top (the day starts from there) */
