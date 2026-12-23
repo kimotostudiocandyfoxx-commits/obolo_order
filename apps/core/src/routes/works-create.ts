@@ -2,7 +2,7 @@ import { PostBody, WorkCreateBody } from '@obolo/core-types';
 import { z } from 'zod';
 import { requireViewer } from '../auth/guard';
 import { CoreError } from '../errors';
-import { createWork, listOwnWorks, postWork, unpostWork } from '../works/create';
+import { createWork, deleteOwnWork, listOwnWorks, postWork, unpostWork } from '../works/create';
 import { toDtos } from '../works/service';
 import { idemKey, type RouteCtx } from './context';
 
@@ -29,6 +29,11 @@ export function registerWorksCreateRoutes(c: RouteCtx): void {
   app.post('/v1/works/:id/unpost', { preHandler: c.authed }, async (req) => {
     const { id } = Id.parse(req.params);
     return one(await unpostWork(db, { ownerId: requireViewer(req).id, workId: id, now: clock() }));
+  });
+  app.delete('/v1/works/:id', { preHandler: c.authed }, async (req, reply) => {
+    const { id } = Id.parse(req.params);
+    await deleteOwnWork(db, { ownerId: requireViewer(req).id, workId: id, now: clock() });
+    return reply.status(204).send();
   });
   app.get('/v1/me/works', { preHandler: c.authed }, async (req) => {
     const q = z.object({ state: z.enum(['private', 'posted', 'back', 'all']).default('all'), cursor: z.string().regex(/^\d{1,5}$/).optional(), limit: z.coerce.number().int().min(1).max(88).default(50) }).parse(req.query);

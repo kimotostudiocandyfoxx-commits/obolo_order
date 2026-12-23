@@ -125,3 +125,29 @@ export async function listOwnWorks(q: Q, o: { ownerId: string; state: MyWorksSta
   const f = o.state === 'private' ? [isNull(works.postedAt)] : o.state === 'posted' ? [isNotNull(works.postedAt), isNull(works.takenBackAt)] : o.state === 'back' ? [isNotNull(works.takenBackAt)] : [];
   return q.select().from(works).where(and(...base, ...f)).orderBy(desc(works.createdAt), desc(works.id)).limit(o.limit).offset(o.offset);
 }
+
+/**
+ * DELETE /v1/works/:id (the author deletes one of their works): the row is soft-deleted (`deleted_at`), so it leaves the planet, the My-○○ rings, the Bluena
+ * 'made' row and every collector's folders at read time (COLLECT-FOLDERS §4). The files of the work stop counting as stored bytes (media state `deleted`) unless
+ * another live work or a chat message still points at them. Doing it twice is fine (`deleted: false` the second time). Someone else's work is a plain 404.
+ */
+export async function deleteOwnWork(q: Q, o: { ownerId: string; workId: string; now: Date }): Promise<{ deleted: boolean }> {
+  return q.transaction(async (tx) => {
+    const [w] = await tx.select().from(works).where(and(eq(works.id, o.workId), eq(works.ownerId, o.ownerId))).for('update').limit(1);
+    if (!w) throw new CoreError('NOT_FOUND', 'Work not found');
+    if (w.deletedAt) return { deleted: false };
+    await tx.update(works).set({ deletedAt: o.now, pinned: false }).where(eq(works.id, w.id));
+    const vs = await tx.select().from(workVersions).where(eq(workVersions.workId, w.id));
+    const ids = new Set<string>();
+    for (const v of vs) for (const r of v.mediaRefs) ids.add(r.mediaId);
+    if (w.coverMediaId) ids.add(w.coverMediaId);
+    for (const id of ids) {
+      const used = await tx.execute(sql`
+        SELECT 1 FROM work_versions v JOIN works x ON x.id = v.work_id
+         WHERE x.deleted_at IS NULL AND x.id <> ${w.id}::uuid AND (x.cover_media_id = ${id}::uuid OR v.media_refs @> ${JSON.stringify([{ mediaId: id }])}::jsonb)
+        UNION ALL SELECT 1 FROM messages WHERE media_id = ${id}::uuid AND deleted_at IS NULL LIMIT 1`);
+      if ((used as unknown as { rows: unknown[] }).rows.length === 0) await tx.update(media).set({ state: 'deleted' }).where(and(eq(media.id, id), eq(media.ownerId, o.ownerId)));
+    }
+    return { deleted: true };
+  });
+}

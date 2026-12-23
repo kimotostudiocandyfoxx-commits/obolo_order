@@ -23,6 +23,7 @@ import { viewerRelation } from '../relation';
 import { blockedBetween, cutoffSql, iso, otherOfPair, pairKeyOf, rows, stableJson, str, uid, visibleSql, type ChatCtx } from './sql';
 import { lookOfRow } from './look';
 import { mediaUrl } from '../works/mapping';
+import { deleteCopiesOfMessage } from '../bluena/service';
 
 export type UserRow = typeof users.$inferSelect;
 type ThreadRow = typeof threads.$inferSelect;
@@ -492,6 +493,8 @@ export async function deleteMessage(ctx: ChatCtx, viewerId: string, threadId: st
     const [m] = await x.select().from(messages).where(and(eq(messages.id, messageId), eq(messages.threadId, threadId), eq(messages.senderId, viewerId), isNull(messages.deletedAt))).limit(1);
     if (!m) throw notFound('Message not found');
     await x.update(messages).set({ deletedAt: now, text: null, mediaId: null, workId: null, seconds: null, meta: {} }).where(eq(messages.id, messageId));
+    // policy A (UNSEND.md / ATTACHMENTS.md): every copy a receiver kept from this message goes too
+    await deleteCopiesOfMessage(x, messageId);
     await x.execute(sql`UPDATE thread_members SET rev = ${REV}, unread_count = CASE WHEN user_id <> ${viewerId}::uuid AND last_read_seq < ${m.seq} AND unread_count > 0 THEN unread_count - 1 ELSE unread_count END
       WHERE thread_id = ${threadId}::uuid AND left_at IS NULL`);
   });

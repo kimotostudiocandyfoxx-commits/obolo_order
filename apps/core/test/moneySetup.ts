@@ -29,7 +29,7 @@ export async function makeMoneyWorld(o: { env?: Record<string, string>; start?: 
       await h.db.insert(users).values({ id, displayName: name, kind: 'test', test: true }).onConflictDoNothing();
       return id;
     },
-    req: (method: 'GET' | 'POST' | 'PUT' | 'PATCH', url: string, as?: string, payload?: unknown, headers: Record<string, string> = {}) =>
+    req: (method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, as?: string, payload?: unknown, headers: Record<string, string> = {}) =>
       app.inject({ method, url, ...(payload !== undefined ? { payload: payload as object } : {}), headers: { ...(as ? { 'x-dev-user': as } : {}), ...headers } }),
     async close() {
       await app.close();
