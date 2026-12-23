@@ -51,6 +51,13 @@ describe('observability', () => {
     expect(l).toMatchObject({ status: 503, severity: 'ERROR' });
     await t.close();
   });
+  it('/health answers like /healthz (the path Cloud Run lets through)', async () => {
+    const t = await loggedApp({ GIT_SHA: 'x1' });
+    const a = await t.app.inject({ method: 'GET', url: '/health' });
+    expect(a.statusCode).toBe(200);
+    expect(a.json()).toEqual((await t.app.inject({ method: 'GET', url: '/healthz' })).json());
+    await t.close();
+  });
   it('/healthz details: db ok, env name, test flag, dev auth flag, sha', async () => {
     const t = await loggedApp({ GIT_SHA: 'deadbee' });
     expect((await t.app.inject({ method: 'GET', url: '/healthz' })).json()).toEqual({ ok: true, db: 'ok', env: 'test', test: true, devAuth: true, sha: 'deadbee' });

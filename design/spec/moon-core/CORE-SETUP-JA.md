@@ -93,7 +93,7 @@ iPad のブラウザだけでできるように書きました。**パスワー�
   - 「Secret … not found」→ 手順2。
 
 ### 8. 動いているか見る
-- https://console.cloud.google.com/run →「obolo-core」→ 上のURLをタップ。そのURLの後ろに `/healthz` を付けて開く。
+- https://console.cloud.google.com/run →「obolo-core」→ 上のURLをタップ。そのURLの後ろに `/health` を付けて開く（`/healthz` は Google が使うので、Cloud Run では 404 になります）。
 - `"db":"ok"` と `"env":"real"` が出ればOK。
 
 ### 9. 最初の招待コード

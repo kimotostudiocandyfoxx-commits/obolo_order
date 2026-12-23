@@ -118,7 +118,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   };
 
   // --- ops (no login) ---------------------------------------------------------------------------------------------------------
-  app.get('/healthz', async (req, reply) => {
+  // /health is the path to use on Cloud Run: Google's front end reserves /healthz on *.run.app and answers 404 itself, so a request to it never
+  // reaches the container. /healthz stays for local runs and other hosts. Same answer on both.
+  const health = async (req: import('fastify').FastifyRequest, reply: import('fastify').FastifyReply) => {
     const base = { env: cfg.CORE_ENV, test: cfg.CORE_ENV === 'test', devAuth: cfg.devAuth, sha: cfg.GIT_SHA };
     try {
       await deps.ping();
@@ -127,7 +129,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       return reply.status(503).send({ ok: false, db: 'down', ...base });
     }
     return { ok: true, db: 'ok', ...base };
-  });
+  };
+  app.get('/health', health);
+  app.get('/healthz', health);
   app.get('/readyz', async () => ({ ok: true }));
 
   // --- me ---------------------------------------------------------------------------------------------------------------------

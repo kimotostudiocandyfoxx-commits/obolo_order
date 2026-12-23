@@ -137,22 +137,23 @@ jobs:
             R2_ACCESS_KEY_ID=obolo-core-r2-access-key-id:latest
             R2_SECRET_ACCESS_KEY=obolo-core-r2-secret-access-key:latest
 
+      # NOTE: the path is /health, never /healthz (Cloud Run's front end reserves /healthz and answers 404 itself).
       # Health and safety checks against the new revision (no mail is sent and nothing is created by them).
       - name: Check
         run: |
           URL="${{ steps.deploy.outputs.url }}"
           ok=""
           for i in 1 2 3 4 5 6; do
-            if curl -fsS "$URL/healthz" > /tmp/healthz.json; then ok=1; break; fi
+            if curl -fsS "$URL/health" > /tmp/health.json; then ok=1; break; fi
             sleep 5
           done
-          [ -n "$ok" ] || { echo "::error::/healthz did not answer"; exit 1; }
-          cat /tmp/healthz.json; echo
-          grep -q '"db":"ok"' /tmp/healthz.json || { echo "::error::database not reachable"; exit 1; }
-          grep -q '"env":"real"' /tmp/healthz.json || { echo "::error::unexpected environment"; exit 1; }
-          grep -q '"test":false' /tmp/healthz.json || { echo "::error::the service says it is a test environment"; exit 1; }
-          grep -q '"devAuth":false' /tmp/healthz.json || { echo "::error::dev login is ON"; exit 1; }
-          grep -q "\"sha\":\"${GITHUB_SHA}\"" /tmp/healthz.json || { echo "::error::the running revision is not this commit"; exit 1; }
+          [ -n "$ok" ] || { echo "::error::/health did not answer"; exit 1; }
+          cat /tmp/health.json; echo
+          grep -q '"db":"ok"' /tmp/health.json || { echo "::error::database not reachable"; exit 1; }
+          grep -q '"env":"real"' /tmp/health.json || { echo "::error::unexpected environment"; exit 1; }
+          grep -q '"test":false' /tmp/health.json || { echo "::error::the service says it is a test environment"; exit 1; }
+          grep -q '"devAuth":false' /tmp/health.json || { echo "::error::dev login is ON"; exit 1; }
+          grep -q "\"sha\":\"${GITHUB_SHA}\"" /tmp/health.json || { echo "::error::the running revision is not this commit"; exit 1; }
           # the dev header must not log anybody in
           code=$(curl -s -o /dev/null -w '%{http_code}' -H 'x-dev-user: 00000000-0000-4000-8000-000000000000' "$URL/v1/me/profile")
           [ "$code" = 401 ] || { echo "::error::a request without a token answered $code (expected 401)"; exit 1; }

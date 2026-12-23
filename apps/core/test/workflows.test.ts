@@ -120,7 +120,8 @@ describe.skipIf(!have)('deploy-core.yml: the real service', () => {
     const { loadConfig } = await import('../src/config');
     const cfg = loadConfig({ ...envOf(), DATABASE_URL: 'unused', LOG_LEVEL: 'silent', AUTH_PEPPER: 'p'.repeat(40), MAIL_API_KEY: 're_xxxxxxxx', R2_ACCESS_KEY_ID: 'id', R2_SECRET_ACCESS_KEY: 'sec' });
     const w = await makeWorld({ cfg });
-    const h = (await w.app.inject({ method: 'GET', url: '/healthz' })).body;
+    const h = (await w.app.inject({ method: 'GET', url: '/health' })).body;
+    expect((await w.app.inject({ method: 'GET', url: '/healthz' })).body).toBe(h); // same answer on the old path (local runs)
     expect(h).toContain('"db":"ok"');
     expect(h).toContain('"env":"real"');
     expect(h).toContain('"test":false');
@@ -143,5 +144,11 @@ describe.skipIf(!have)('deploy-core.yml: the real service', () => {
     expect(docker).toContain('FIGURE_ROBE_REF_PATH=');
     expect(existsSync(resolve(__dirname, '../../../design/style-ac/planetmini/d2/out/i2-uranus-gpt.webp')) || !existsSync(resolve(__dirname, '../../../design'))).toBe(true);
     expect(JSON.parse(readFileSync(resolve(__dirname, '../package.json'), 'utf8')).dependencies.sharp).toBeTruthy();
+  });
+  it("the deploy Check uses /health, never /healthz (Cloud Run's front end reserves /healthz and answers 404 before the container)", () => {
+    const check = t.slice(t.indexOf('- name: Check')).replace(/^\s*#.*$/gm, '');
+    expect(check).toMatch(/\$URL\/health"/);
+    expect(check).not.toMatch(/healthz/);
+    for (const k of ['"db":"ok"', '"env":"real"', '"test":false', '"devAuth":false']) expect(check).toContain(k);
   });
 });
