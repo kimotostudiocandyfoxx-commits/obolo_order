@@ -18,7 +18,7 @@ import { ROBE_STYLES, type RobeStyle } from '@/lib/memberColor/robeRecolour';
 import type { McSpec } from '@/lib/memberColor/previewFlag';
 import { ANIMALS, animalJa, animalUrl, isAnimalId, type AnimalId } from '@/lib/profile/animals';
 import { FACE_PHOTO_ENABLED } from '@/lib/profile/flags';
-import { stepsFor, canAdvance, checkName, avatarKinds, foreheadAllowed, graphemes, normalizeName, initialDraft, photoAllowed, reduce, tierNeedsGuardianBox, tierOf, toInput, NAME_MAX, type Draft } from '@/lib/profile/flow';
+import { stepsFor, canGoBack, canAdvance, checkName, avatarKinds, foreheadAllowed, graphemes, normalizeName, initialDraft, photoAllowed, reduce, tierNeedsGuardianBox, tierOf, toInput, NAME_MAX, type Draft } from '@/lib/profile/flow';
 import { birthYears, tierFromBirth, type AgeTier } from '@/lib/profile/tier';
 import type { Profile, ProfileAdapter } from '@/lib/profile/adapter';
 import { Backdrop, Disc, Figure, GeneratedFigureCtx, MoonDots, PlateButton, TAP } from './ui';
@@ -208,7 +208,10 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
     }
     dispatch({ t: 'next', now });
   };
-  const back = () => dispatch({ t: 'back' });
+  // after the generation starts the photo and the animal are baked in: no way back to them (colour / robe stay free; the only redo is the failure retry)
+  const started = figureApi ? job !== null : gen.state !== 'idle';
+  const back = () => dispatch({ t: 'back', locked: started });
+  const backOk = canGoBack(d, started, now);
 
   const submit = async () => {
     const input = toInput(d, now, consentRef.current);
@@ -231,7 +234,7 @@ export function ProfileFlow({ adapter, look = 'night', now, initial, labNotes = 
       <Backdrop t={t} />
       <div className="pf-col">
         <div className="pf-head">
-          {!done && stepIdx > 0 ? (
+          {!done && stepIdx > 0 && backOk ? (
             <button type="button" onClick={back} aria-label="もどる" data-back style={{ width: TAP, height: TAP, border: 0, background: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden><path d="M16 4 7 13l9 9" fill="none" stroke={t.ink} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
