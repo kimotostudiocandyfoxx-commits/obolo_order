@@ -43,3 +43,5 @@
 - 2026-12-23T06:59 body-lab tripo/b2 dry: stage tripo, estimate ¥46.5
 - 2026-12-23T07:02 body-lab tripo/b2 tripo: ¥46.50
 - 2026-12-23T07:02 body-lab tripo/b2 total ¥46.50
+- 2026-12-23T07:15 frontal-lab frontal e04: ¥5.06, 29 s
+- 2026-12-23T07:15 frontal-lab frontal total ¥5.06
