@@ -38,6 +38,47 @@ export function kitOf(mode: KitMode, id: number): KitId {
   return MIX[(h >>> 7) % 3];
 }
 
+
+/**
+ * A skin-coloured neck under the chin, merged into the head so that a head seated a little high, or hair hanging in front of the chin, never shows a gap
+ * between chin and collar (stage 3B round 3). The stub's uv points at a chin texel of the head's own texture (its skin colour); it ends inside the robe collar.
+ * Head units (unit height, neck at y 0), after the fit has been applied; the radius and length scale with the fit's size.
+ */
+export function addNeckStub(g: THREE.BufferGeometry, s: number, dx: number, chinOver: number | null): void {
+  const pos = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute | undefined;
+  if (!uv) return;
+  const chin = chinOver ?? chinOfGeo(pos);
+  let zMax = -1e9;
+  for (let i = 0; i < pos.count; i++) zMax = Math.max(zMax, pos.getZ(i));
+  let best = -1, bd = 1e9;
+  const ty = chin + 0.06 * s;
+  for (let i = 0; i < pos.count; i++) {
+    if (pos.getZ(i) < zMax - 0.25 * s) continue;
+    const d = Math.abs(pos.getY(i) - ty) + Math.abs(Math.abs(pos.getX(i) - dx) - 0.09 * s) * 0.5;
+    if (d < bd) { bd = d; best = i; }
+  }
+  if (best < 0) return;
+  const u = uv.getX(best), v = uv.getY(best);
+  const N = 12, r = 0.085 * s, y0 = chin - 0.55 * s, y1 = chin + 0.03 * s, z0 = -0.015 * s;
+  const P: number[] = [], Nn: number[] = [], U: number[] = [], I: number[] = [];
+  const base = pos.count;
+  for (let k = 0; k < N; k++) {
+    const a = (k / N) * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a);
+    for (const y of [y0, y1]) { P.push(dx + r * c, y, z0 + r * sn); Nn.push(c, 0, sn); U.push(u, v); }
+  }
+  for (let k = 0; k < N; k++) {
+    const a = base + 2 * k, b = base + 2 * ((k + 1) % N);
+    I.push(a, b, a + 1, a + 1, b, b + 1);
+  }
+  const cat = (at: THREE.BufferAttribute, extra: number[]) => { const f = new Float32Array(at.count * at.itemSize + extra.length); for (let i = 0; i < at.count; i++) for (let c = 0; c < at.itemSize; c++) f[i * at.itemSize + c] = at.getComponent(i, c); f.set(extra, at.count * at.itemSize); return new THREE.BufferAttribute(f, at.itemSize); };
+  const nrm = g.attributes.normal as THREE.BufferAttribute;
+  const idx = g.index ? Array.from(g.index.array as ArrayLike<number>) : Array.from({ length: pos.count }, (_, i) => i);
+  g.setAttribute('position', cat(pos, P)); g.setAttribute('normal', cat(nrm, Nn)); g.setAttribute('uv', cat(uv, U));
+  g.setIndex(idx.concat(I));
+  g.userData.neckStub = true;
+  g.userData.chinOverride = chin; // the stub hangs below the chin: the kit must seat the face's chin, not the stub's bottom
+}
+
 export type HeadPart = { geo: THREE.BufferGeometry; map: THREE.Texture | null };
 /** a member's head GLB: first mesh, plain floats, front to +z (yaw), unit height, neck at y 0 */
 export function loadHead(url: string, yawDeg: number): Promise<HeadPart | null> {
@@ -77,6 +118,7 @@ export function loadHead(url: string, yawDeg: number): Promise<HeadPart | null> 
           g.translate(fit.dx / HEAD_H_NOMINAL, 0, 0); g.userData.headDy = fit.dy / HEAD_H_NOMINAL;
         } // turn about the neck axis, size about the neck, then sideways (head units; the kit scales by HEAD_H_NOMINAL)
         if (!g.attributes.normal) g.computeVertexNormals();
+        if (fit) addNeckStub(g, fit.s, fit.dx / HEAD_H_NOMINAL, (g.userData.chinOverride as number | undefined) ?? null);
         const map = (m0.material as THREE.MeshStandardMaterial).map ?? null;
         if (map) map.colorSpace = THREE.SRGBColorSpace;
         ok({ geo: g, map });

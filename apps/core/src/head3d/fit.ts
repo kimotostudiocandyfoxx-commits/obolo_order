@@ -19,6 +19,12 @@ export const SEAT_Y = 0.47 + 0.12 * HEAD_H;
 export const CAL_S = 0.975;
 export const DY_BIAS = 0;
 export const YAW_SIGN = 1;
+/**
+ * Long hair (braids, ponytails) makes the head picture tall, so the lenses are a smaller share of it (lensDistFrac below LONG_REF); the Tripo mesh of such a head
+ * renders its lenses about 8 % closer than the picture predicts (measured on e07 / e10 long, run 51267977579): the scale is raised by HAIR_K per unit below LONG_REF.
+ */
+export const LONG_REF = 0.28;
+export const HAIR_K = 1.2;
 export const FIT_S_MIN = 0.85;
 export const FIT_S_MAX = 2.0;
 export const FIT_DY_MAX = 0.08;
@@ -49,7 +55,7 @@ export function computeHeadFit(i: FitInputs): HeadFit | null {
   const chin = est != null && Math.abs(est - i.chin) > 0.08 ? est : i.chin; // long hair in front of the chin: trust the face, not the mesh
   const chinOver = chin !== i.chin;
   if (h.lensDistFrac == null || h.glassesYUp == null || f.lensDistFrac == null || f.glassesYUp == null) return null;
-  const s = (f.lensDistFrac * FIGURE_H) / (h.lensDistFrac * HEAD_H * CAL_S);
+  const s = ((f.lensDistFrac * FIGURE_H) / (h.lensDistFrac * HEAD_H * CAL_S)) * (1 + HAIR_K * Math.max(0, LONG_REF - h.lensDistFrac));
   const target = f.glassesYUp * FIGURE_H;
   const sc = clamp(s, FIT_S_MIN, FIT_S_MAX);
   // head tilt: the 2D figure's lens line is tilted (up to ~8 degrees), the head's own front view is level. The image y axis points down, so a positive 2D angle is clockwise = a negative roll
