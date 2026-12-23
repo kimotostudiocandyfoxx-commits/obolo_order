@@ -77,6 +77,8 @@ export const reports = pgTable(
     targetUserId: uuid('target_user_id').references(() => users.id),
     threadId: uuid('thread_id').references(() => threads.id, { onDelete: 'set null' }),
     messageId: uuid('message_id').references(() => messages.id, { onDelete: 'set null' }),
+    /** a reported work (migration 0018) */
+    workId: uuid('work_id').references(() => works.id, { onDelete: 'set null' }),
     reason: text('reason').notNull(),
     detail: text('detail'),
     state: text('state').notNull().default('open'),

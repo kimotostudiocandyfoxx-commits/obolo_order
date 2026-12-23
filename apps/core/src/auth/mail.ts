@@ -53,3 +53,16 @@ export const loginMail = (to: string, code: string, minutes: number): Mail => ({
   subject: 'Obolo Order 確認コード',
   text: `Obolo Order の確認コードは ${code} です。\n${minutes}分のあいだ有効です。心当たりがない場合は、このメールを無視してください。\n`,
 });
+
+/** stage 5C: the member proves the address again before a dangerous step (delete the account, change the address) */
+export const reauthMail = (to: string, code: string, minutes: number): Mail => ({
+  to,
+  subject: 'Obolo Order 本人確認コード',
+  text: `Obolo Order の本人確認コードは ${code} です。\n${minutes}分のあいだ有効です。心当たりがない場合は、このメールを無視してください。\n`,
+});
+/** sent to the NEW address when a member (or the recovery path) changes the login address */
+export const emailChangeMail = (to: string, code: string, minutes: number): Mail => ({
+  to,
+  subject: 'Obolo Order メールアドレス変更の確認コード',
+  text: `Obolo Order のメールアドレス変更の確認コードは ${code} です。\n${minutes}分のあいだ有効です。心当たりがない場合は、このメールを無視してください。\n`,
+});

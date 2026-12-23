@@ -241,6 +241,7 @@ async function runJob(d: Head3dDeps, userId: string, jobId: string, earsId: stri
 async function store(d: Head3dDeps, userId: string, t: { r: Buffer; m: Buffer; s: Buffer }, card: Buffer | null, fit: HeadFit | null, colours: HeadColours | null): Promise<number> {
   const now = d.clock();
   const [u] = await d.db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!u || u.status !== 'active') throw new Error('account closed'); // stage 5C: a deleted or suspended member gets no new files (the job fails)
   const version = (u?.head3dVersion ?? 0) + 1;
   const shard = userId.slice(0, 2);
   const keyOf = (name: string) => `h3/${shard}/${userId}/${version}/${name}`;

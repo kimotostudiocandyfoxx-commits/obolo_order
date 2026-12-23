@@ -45,7 +45,7 @@ export async function ensureEnv(db: SqlRunner, env: 'test' | 'real'): Promise<vo
 
 /** the real environment must never hold test rows (checked at startup) */
 export async function assertNoTestRows(db: SqlRunner): Promise<void> {
-  for (const t of ['users', 'works', 'collects', 'collect_folders', 'placements', 'media', 'plazas', 'friendships', 'threads', 'thread_members', 'messages', 'reports', 'face_consents', 'figure_jobs', 'head3d_jobs', 'auth_identities', 'login_codes', 'invites', 'friend_codes', 'sessions', ...MONEY_TEST_TABLES]) {
+  for (const t of ['users', 'works', 'collects', 'collect_folders', 'placements', 'media', 'plazas', 'friendships', 'threads', 'thread_members', 'messages', 'reports', 'face_consents', 'figure_jobs', 'head3d_jobs', 'auth_identities', 'login_codes', 'invites', 'friend_codes', 'sessions', 'account_codes', 'email_recoveries', 'admin_audit', ...MONEY_TEST_TABLES]) {
     const r = await db.query<{ n: string }>(`SELECT count(*)::text AS n FROM ${t} WHERE test`);
     if (Number(r.rows[0].n) > 0) throw new Error(`The real environment holds test rows in ${t}`);
   }

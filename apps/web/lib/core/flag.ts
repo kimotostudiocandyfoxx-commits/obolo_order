@@ -4,6 +4,7 @@
  *  - ?core=1 turns it on for this browser session (sessionStorage keeps it across the lab's own navigations); ?core=0 turns it off and wins.
  *  - ?coreUser=<uuid> (test environment only; the core ignores it anywhere else) names the seeded test viewer for the dev login.
  */
+import { NEW_WORLD } from './newWorld';
 export const CORE_URL: string = (process.env.NEXT_PUBLIC_CORE_URL ?? '').replace(/\/+$/, '');
 export const CORE_DEV_USER_ENV: string = process.env.NEXT_PUBLIC_CORE_DEV_USER ?? '';
 const FLAG_KEY = 'obolo.core';
@@ -20,11 +21,13 @@ const safe = <T>(f: () => T, d: T): T => {
 const browserStore = (): Store | null => safe(() => (typeof sessionStorage === 'undefined' ? null : sessionStorage), null);
 
 /** pure: is the core on for this URL query, build URL and stored choice? (also returns what to store) */
-export function resolveFlag(o: { url: string; search: string; stored: string | null }): { on: boolean; store: '1' | '0' | null } {
+export function resolveFlag(o: { url: string; search: string; stored: string | null; newWorld?: boolean }): { on: boolean; store: '1' | '0' | null } {
   if (!o.url) return { on: false, store: null };
   const v = new URLSearchParams(o.search).get('core');
   if (v === '0') return { on: false, store: '0' };
   if (v === '1') return { on: true, store: '1' };
+  // the cutover switch (lib/core/newWorld.ts): the new world is the default for everyone; only an explicit ?core=0 (above) or a stored '0' turns it off
+  if (o.newWorld ?? NEW_WORLD) return { on: o.stored !== '0', store: null };
   return { on: o.stored === '1', store: null };
 }
 

@@ -69,14 +69,14 @@ A separate new workflow file could not be dispatched (GitHub only registers disp
 
 The owner reports that the legal check is finished and supplied the consent copy (below). This file does not judge the law; it records what the code now enforces and what must match the copy in practice.
 
-**Consent card (adult flow, before the camera; code: `components/profile/PhotoConsent.tsx`, text version `face-2026-12-v1`).** Exactly the owner's wording: title 【カメラ撮影・アバター作成について】, "今から撮影する顔写真は、今回の2D・3Dアバター作成（1回限り）にだけ使い、作成が終わった瞬間に完全に削除されます。", "（写真データが保存されたり、AIの学習に使われたりすることはありません）", and two real checkboxes (18+ and agrees to the one-time processing and erasure; the face is my own). The button 「すすむ」 enables only with both ticked; no camera, no preview, no file input before that. Nothing else is written on the card.
+**Consent card (adult flow, before the camera; code: `components/profile/PhotoConsent.tsx`, text version `face-2026-12-v2`).** Exactly the owner's wording: title 【カメラ撮影・アバター作成について】, "今から撮影する顔写真は、今回の2D・3Dアバター作成（1回限り）にだけ使い、作成が終わった瞬間に本アプリから完全に削除されます。", "（写真データがAIの学習に使われたりすることはありません）", and two real checkboxes (18+ and agrees to the one-time processing and erasure; the face is my own). The button 「すすむ」 enables only with both ticked; no camera, no preview, no file input before that. Nothing else is written on the card.
 **Server rule (core):** the consent is recorded with the profile PUT (`faceConsent.photoConsent = {version, adultConfirmed, ownFaceConfirmed}`; migration 0014 adds `photo_consent_version`, `adult_confirmed`, `own_face_confirmed` to `face_consents`; append-only, no photo data). `POST /v1/me/profile/face-photo` answers `403 FORBIDDEN` with `details {faceConsent, photo_consent_required}` (no record, a box missing, or an old card) or `photo_consent_outdated` (older text version) BEFORE the body is read. A saved profile with an incomplete card is refused (400 `consent_incomplete`), an unknown version too (`consent_version_unknown`), and under 18 cannot record it (403 `adult_only`). Changing the text = change `FACE_PHOTO_CONSENT_VERSION` (core-types) and the web constant: everybody is asked again.
 
-**What the copy promises, and therefore what must be true:** (a) the photo is erased the moment the figure is made (code: yes, zero-filled in memory, never stored or logged); (b) the photo data is never stored by anyone (provider side: must be configured / confirmed); (c) never used for AI training (provider side: must be configured / confirmed). The copy uses the word AI; the owner explicitly approved it.
+**What the copy promises, and therefore what must be true:** (a) the photo is erased from THIS APP the moment the figure is made (code: yes, zero-filled in memory, never stored or logged); (b) the photo data is not used for AI training (provider side: must be confirmed). Since text version v2 the copy no longer promises that nobody else stores it: provider retention (e.g. abuse monitoring) is not promised against; whether that wording is enough is the owner's / lawyer's decision. v1 ("完全に削除… 保存されたり…ない") was replaced by v2 on the owner's decision; everybody who accepted v1 is asked again (`photo_consent_outdated`). The copy uses the word AI; the owner explicitly approved it.
 
 Remaining notes: the figure is derived from a face (personal information; kept until replaced or deleted, deletion flow not wired: `removeFigure()` exists); provider moderation can refuse a photo (the job fails with a stable code); crash dumps / debuggers on the deployed service are an ops matter; under 18 is out of scope and refused.
 
-### オーナー用チェックリスト：各サービスの設定・確認（同意文の約束「保存されない・AIの学習に使われない」と一致させるため）
+### オーナー用チェックリスト：各サービスの設定・確認（同意文（v2）の約束「本アプリから削除される・AIの学習に使われない」と一致させるため）
 写真が実際に送られるのは **Runware だけ**（Runware 経由で OpenAI の画像モデル）です。Gemini（仕上がりチェック）には **写真は送りません**（完成した絵だけ）。本物の顔写真で使う前に、次を確認してください。確認した日と相手の回答（メール・規約のURL）を控えておくこと。
 
 **Runware（https://runware.ai）**
@@ -89,8 +89,8 @@ Remaining notes: the figure is derived from a face (personal information; kept u
 
 **OpenAI（Runware 経由で使う GPT 画像モデル）**
 1. API に送ったデータは学習に使われない、という公式の記載（API data usage policies）を確認。
-2. 不正利用の監視のために一定期間（通常は約30日）保存される場合がある点。同意文は「完全に削除」と言っているので、**ゼロデータ保持（ZDR）の対象か**、対象でないなら同意文との差を法務がどう扱うか。
-3. Runware が OpenAI にどの設定（ZDR・学習オプトアウト）で送っているかを Runware に確認。
+2. 不正利用の監視のために一定期間（通常は約30日）提供元に残る場合がある点。v2 の文面は「本アプリから」削除と言っているので、**ゼロデータ保持は必須ではなくなりました**。この文面で足りるかは、オーナー／弁護士の判断です。
+3. Runware が OpenAI にどの設定（学習に使わない設定）で送っているかを Runware に確認。
 
 **Google（Gemini：仕上がりチェックのみ）**
 1. 送るのは完成した絵だけで、写真ではありません。それでも Runware 経由で Gemini が入力を保存・学習に使わないか、確認。

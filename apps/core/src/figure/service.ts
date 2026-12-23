@@ -217,6 +217,7 @@ async function runJob(d: FigureDeps, userId: string, jobId: string, photo: Buffe
 async function store(d: FigureDeps, userId: string, full: Buffer, thumb: Buffer): Promise<number> {
   const now = d.clock();
   const [u] = await d.db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!u || u.status !== 'active') throw new Error('account closed'); // stage 5C: a deleted or suspended member gets no new files (the job fails)
   const version = (u?.figureVersion ?? 0) + 1;
   const shard = userId.slice(0, 2);
   const keyOf = (tier: 'fig' | 'figt') => `h/${shard}/${userId}/${version}/${tier}.webp`;

@@ -25,6 +25,9 @@ import type { Head3dDeriver, Head3dImageOps, Head3dModeller } from './head3d/typ
 import { FakeFigureGenerator } from './figure/fake';
 import type { FigureGenerator } from './figure/types';
 import { registerAuthRoutes } from './auth/routes';
+import { registerAccountRoutes } from './account/routes';
+import { registerRecoveryRoutes } from './admin/recovery';
+import { registerAdminRoutes } from './admin/routes';
 import { ConsoleMailSender, ResendMailSender, type MailSender } from './auth/mail';
 import { assertPlanetsAllowed } from './profile/service';
 import { getPlazaRow, getWorkRow, listFlying, listInside, toDtos, type WorksDeps } from './works/service';
@@ -288,6 +291,12 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       ? new ResendMailSender({ apiKey: cfg.MAIL_API_KEY, from: cfg.MAIL_FROM })
       : new ConsoleMailSender((l) => app.log.info({ mail: 'console' }, l)));
   registerAuthRoutes(app, { cfg, db, clock, mail, onMailError: (e) => app.log.error({ err: (e as Error).message }, 'login mail failed'), authed });
+
+  // --- stage 5C: account lifecycle (sessions, re-confirm, change address, delete figure / account, report a work), lost-address recovery, admin API (src/account, src/admin) ---
+  const onMailError = (e: unknown) => app.log.error({ err: (e as Error).message }, 'account mail failed');
+  registerAccountRoutes(app, { cfg, db, clock, mail, backend, onMailError, authed });
+  registerRecoveryRoutes(app, { cfg, db, clock, mail, onMailError });
+  registerAdminRoutes(app, { cfg, db, clock, backend });
 
   return app;
 }

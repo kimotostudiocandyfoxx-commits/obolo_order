@@ -38,3 +38,15 @@ describe('core flag', () => {
     expect(coreDevUser({ search: '?coreUser=not-a-uuid', store: s2 })).toBeNull();
   });
 });
+
+describe('the cutover switch (NEXT_PUBLIC_NEW_WORLD)', () => {
+  it('off (default): nothing changes', () => {
+    expect(resolveFlag({ url: URL, search: '', stored: null, newWorld: false }).on).toBe(false);
+  });
+  it('on: the core is on for everyone, with no ?core=1; ?core=0 or a stored 0 still turns it off; without a core URL it can never be on', () => {
+    expect(resolveFlag({ url: URL, search: '', stored: null, newWorld: true }).on).toBe(true);
+    expect(resolveFlag({ url: URL, search: '?core=0', stored: null, newWorld: true })).toEqual({ on: false, store: '0' });
+    expect(resolveFlag({ url: URL, search: '', stored: '0', newWorld: true }).on).toBe(false);
+    expect(resolveFlag({ url: '', search: '', stored: null, newWorld: true }).on).toBe(false);
+  });
+});

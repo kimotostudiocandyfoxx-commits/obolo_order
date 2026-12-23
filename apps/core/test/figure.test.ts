@@ -104,6 +104,9 @@ describe('photo consent (owner-supplied card, both boxes, current text version)'
     expect(r.statusCode).toBe(403);
     expect(r.json().details).toEqual({ field: 'faceConsent', reason: 'photo_consent_outdated' });
     expect((await w.get('/v1/me/profile', me)).json().faceConsent.photoConsent).toMatchObject({ version: 'face-2026-11-v0', current: false });
+    // v1 (the earlier wording) is outdated as well
+    await w.db.update(faceConsents).set({ photoConsentVersion: 'face-2026-12-v1' });
+    expect((await post(me)).json().details).toEqual({ field: 'faceConsent', reason: 'photo_consent_outdated' });
     // accepting the current text again opens it
     expect((await w.send('PUT', '/v1/me/profile', me, withConsent(consent()))).json().faceConsent.photoConsent).toMatchObject({ version: FACE_PHOTO_CONSENT_VERSION, adultConfirmed: true, ownFaceConfirmed: true, current: true });
     expect((await post(me)).statusCode).toBe(202);
