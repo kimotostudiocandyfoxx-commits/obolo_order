@@ -80,7 +80,9 @@ describe.skipIf(!have)('head fit on the three synthetic test people (real pictur
     const a = analyseHead(await rgba(FRONT(id)), await rgba(FIG(id)), CHIN[id as keyof typeof CHIN]);
     expect(a.fit).not.toBeNull();
     expect(a.fit!.s).toBeCloseTo(EXPECT[id as keyof typeof EXPECT].s, 1);
-    expect(a.fit!.dy).toBeCloseTo(EXPECT[id as keyof typeof EXPECT].dy + DY_BIAS, 1);
+    expect(a.fit!.dy).toBeCloseTo(EXPECT[id as keyof typeof EXPECT].dy, 1);
+    expect(Math.abs(a.fit!.dx)).toBeLessThanOrEqual(0.04);
+    expect(Math.abs(a.fit!.yaw)).toBeLessThanOrEqual(0.08);
     expect(a.colours!.skin).toMatch(/^#[0-9a-f]{6}$/);
     expect(a.colours!.hair).toMatch(/^#[0-9a-f]{6}$/);
   });

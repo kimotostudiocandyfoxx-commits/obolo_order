@@ -60,6 +60,9 @@ export interface Head3dDeriver {
 export interface HeadFit {
   s: number;
   dy: number;
+  /** sideways offset (figure units, + = to the figure's right) and a small turn about the vertical axis (radians): the 2D figure is drawn slightly three-quarter turned */
+  dx: number;
+  yaw: number;
 }
 export interface HeadColours {
   skin: string;

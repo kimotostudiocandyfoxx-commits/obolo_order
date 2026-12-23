@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createMoonBodyHero } from '../../../apps/web/components/moon3d/heroRender';
 import { registerHeadFit } from '../../../apps/web/lib/user/head3dFit';
 const q = new URLSearchParams(location.search);
-if (q.get('s')) registerHeadFit(`/lab/planet-mini/heads/${q.get('m')}.glb`, { s: Number(q.get('s')), dy: Number(q.get('dy') || 0) });
+if (q.get('s')) registerHeadFit(`/lab/planet-mini/heads/${q.get('m')}.glb`, { s: Number(q.get('s')), dy: Number(q.get('dy') || 0), dx: Number(q.get('dx') || 0), yaw: Number(q.get('yaw') || 0) });
 const H = Number(q.get('h') || 768), W = Math.round(H * 0.667);
 const c = document.createElement('canvas'); c.width = W; c.height = H; document.body.appendChild(c);
 const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true });

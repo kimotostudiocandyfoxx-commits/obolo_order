@@ -70,7 +70,7 @@ export function loadHead(url: string, yawDeg: number): Promise<HeadPart | null> 
         g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
         g.scale(1 / h, 1 / h, 1 / h);
         const fit = headFitFor(url); // stage 3B: the member's own head size on the canonical body (lib/user/head3dFit.ts); none = unchanged
-        if (fit) { g.scale(fit.s, fit.s, fit.s); g.userData.headDy = fit.dy / HEAD_H_NOMINAL; }
+        if (fit) { g.rotateY(fit.yaw); g.scale(fit.s, fit.s, fit.s); g.translate(fit.dx / HEAD_H_NOMINAL, 0, 0); g.userData.headDy = fit.dy / HEAD_H_NOMINAL; } // turn about the neck axis, size about the neck, then sideways (head units; the kit scales by HEAD_H_NOMINAL)
         if (!g.attributes.normal) g.computeVertexNormals();
         const map = (m0.material as THREE.MeshStandardMaterial).map ?? null;
         if (map) map.colorSpace = THREE.SRGBColorSpace;

@@ -12,7 +12,7 @@ export class FakeHead3dModeller implements Head3dModeller {
   readonly name = 'fake';
   calls = 0;
   readonly figureSizes: number[] = [];
-  constructor(private readonly o: { delayMs?: number; fail?: boolean | number; failCode?: 'upstream' | 'quality' | 'timeout'; yen?: number; fit?: { s: number; dy: number } | null } = {}) {}
+  constructor(private readonly o: { delayMs?: number; fail?: boolean | number; failCode?: 'upstream' | 'quality' | 'timeout'; yen?: number; fit?: { s: number; dy: number; dx: number; yaw: number } | null } = {}) {}
   async model(req: Head3dModelRequest, opts: { signal?: AbortSignal } = {}): Promise<Head3dModelResult> {
     this.calls++;
     this.figureSizes.push(req.figure.length);
@@ -32,7 +32,7 @@ export class FakeHead3dModeller implements Head3dModeller {
     return {
       rawGlb: glb('raw'),
       frontView: TINY_WEBP,
-      fit: this.o.fit === undefined ? { s: 1.1, dy: -0.03 } : this.o.fit ?? undefined,
+      fit: this.o.fit === undefined ? { s: 1.1, dy: -0.03, dx: 0, yaw: 0 } : this.o.fit ?? undefined,
       colours: { skin: '#c68a62', hair: '#2a1d16' },
       yen: this.o.yen ?? 0,
       seconds: (Date.now() - t0) / 1000,

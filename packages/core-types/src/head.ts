@@ -22,7 +22,7 @@ export const Head3dDto = z.object({
   version: z.number().int().nullable(),
   /** tier files (finished, immutable per version); only the tiers that exist. r = rich, m = medium (plaza hero, near friends), s = small (far friends), card = 256 px front portrait */
   urls: z.object({ r: z.string().optional(), m: z.string().optional(), s: z.string().optional(), card: z.string().optional() }),
-  fit: z.object({ s: z.number(), dy: z.number() }).nullable(),
+  fit: z.object({ s: z.number(), dy: z.number(), dx: z.number().optional(), yaw: z.number().optional() }).nullable(),
   colours: z.object({ skin: z.string(), hair: z.string() }).nullable(),
 });
 export type Head3dDto = z.infer<typeof Head3dDto>;

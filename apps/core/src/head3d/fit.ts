@@ -17,10 +17,13 @@ export const FIGURE_H = 0.7867;
 export const HEAD_H = 0.31;
 export const SEAT_Y = 0.47 + 0.12 * HEAD_H;
 export const CAL_S = 0.975;
-export const DY_BIAS = -0.012;
+export const DY_BIAS = 0;
+export const YAW_SIGN = 1;
 export const FIT_S_MIN = 0.85;
 export const FIT_S_MAX = 1.3;
 export const FIT_DY_MAX = 0.08;
+export const FIT_DX_MAX = 0.04;
+export const FIT_YAW_MAX = 0.08;
 
 export interface FitInputs {
   /** the head-only front view the 3D head was made from */
@@ -29,6 +32,8 @@ export interface FitInputs {
   figure: FigureMetrics;
   /** chin height in head units (DerivedTiers.chin) */
   chin: number;
+  /** where the 2D figure's head (its upper 40 %) is centred sideways, as a fraction of the figure height from the figure's box centre; used for the small turn */
+  headCentreX?: number | null;
 }
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -40,7 +45,14 @@ export function computeHeadFit(i: FitInputs): HeadFit | null {
   const target = f.glassesYUp * FIGURE_H;
   const sc = clamp(s, FIT_S_MIN, FIT_S_MAX);
   const predicted = SEAT_Y + (h.glassesYUp - i.chin) * HEAD_H * sc;
-  return { s: +sc.toFixed(4), dy: +clamp(target - predicted + DY_BIAS, -FIT_DY_MAX, FIT_DY_MAX).toFixed(4) };
+  // sideways: the 2D glasses sit at gx (fraction of figure height from the box centre); the 3D head's own glasses are at its front view's offset
+  const gx = (f.glassesXFromCentre ?? 0) * FIGURE_H;
+  const own = (h.glassesXFromCentre ?? 0) * HEAD_H * sc * CAL_S;
+  const dx = clamp(gx - own, -FIT_DX_MAX, FIT_DX_MAX);
+  // the 2D face is turned a little when its glasses sit off the middle of its own head: turn the 3D head the same way (small, clamped)
+  const off = i.headCentreX == null ? 0 : (f.glassesXFromCentre ?? 0) - i.headCentreX;
+  const yaw = clamp(YAW_SIGN * off * 2, -FIT_YAW_MAX, FIT_YAW_MAX);
+  return { s: +sc.toFixed(4), dy: +clamp(target - predicted + DY_BIAS, -FIT_DY_MAX, FIT_DY_MAX).toFixed(4), dx: +dx.toFixed(4), yaw: +yaw.toFixed(4) };
 }
 
 const hex = (r: number, g: number, b: number) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
@@ -71,5 +83,13 @@ export function sampleColours(img: Rgba, m: FigureMetrics): HeadColours | null {
 export function analyseHead(front: Rgba, figure: Rgba, chin: number): { fit: HeadFit | null; colours: HeadColours | null } {
   const head = measureFigure(front), fig = measureFigure(figure);
   if (!head || !fig) return { fit: null, colours: null };
-  return { fit: computeHeadFit({ head, figure: fig, chin }), colours: sampleColours(front, head) };
+  return { fit: computeHeadFit({ head, figure: fig, chin, headCentreX: fig ? headCentreX(figure, fig) : null }), colours: sampleColours(front, head) };
+}
+
+/** the centre of the figure's upper 40 % (head, hair, ears) relative to the whole figure's box centre, as a fraction of the figure height */
+export function headCentreX(img: Rgba, m: FigureMetrics): number | null {
+  const { data, width: W } = img, b = m.box, y1 = b.y0 + Math.round(m.h * 0.4);
+  let x0 = W, x1 = -1;
+  for (let y = b.y0; y < y1; y++) for (let x = b.x0; x <= b.x1; x++) if (data[(y * W + x) * 4 + 3] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+  return x1 < 0 ? null : ((x0 + x1) / 2 - (b.x0 + b.x1) / 2) / m.h;
 }

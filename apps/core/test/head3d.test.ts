@@ -90,7 +90,7 @@ describe('the whole path: photo -> figure -> head, finished files only', () => {
     await make(u);
     const st = (await head(u)).json();
     expect(st).toMatchObject({ state: 'ready', errorCode: null });
-    expect(st.head3d).toMatchObject({ state: 'ready', version: 1, fit: { s: 1.1, dy: -0.03 }, colours: { skin: '#c68a62', hair: '#2a1d16' } });
+    expect(st.head3d).toMatchObject({ state: 'ready', version: 1, fit: { s: 1.1, dy: -0.03, dx: 0, yaw: 0 }, colours: { skin: '#c68a62', hair: '#2a1d16' } });
     expect(Object.keys(st.head3d.urls).sort()).toEqual(['m', 'r', 's']); // no image library in this world: no card
     expect(st.head3d.urls.m).toBe(`https://media.test/h3/${u.slice(0, 2)}/${u}/1/m.glb`);
     expect(modeller!.calls).toBe(1);
@@ -100,7 +100,7 @@ describe('the whole path: photo -> figure -> head, finished files only', () => {
     expect(backend.written.get(keys[0])!.mime).toBe('model/gltf-binary');
     const ha = await w.db.select().from(headAssets).where(eq(headAssets.userId, u));
     expect(ha.filter((r) => ['R', 'M', 'S'].includes(r.tier)).map((r) => r.tier).sort()).toEqual(['M', 'R', 'S']);
-    expect(ha.find((r) => r.tier === 'M')!.fit).toMatchObject({ s: 1.1, dy: -0.03 });
+    expect(ha.find((r) => r.tier === 'M')!.fit).toMatchObject({ s: 1.1, dy: -0.03, dx: 0, yaw: 0 });
     const [row] = await w.db.select().from(users).where(eq(users.id, u));
     expect(row).toMatchObject({ head3dVersion: 1, currentHeadVersion: 1 });
     const [job] = await w.db.select().from(head3dJobs);
@@ -122,7 +122,7 @@ describe('the whole path: photo -> figure -> head, finished files only', () => {
     // ben has no head: the field is null, never missing in a way that breaks a client
     expect((await w.get('/v1/me/profile', b)).json().head3d ?? null).toBeNull();
     const ring = RingDto.parse((await w.get('/v1/me/moon/friends', b)).json());
-    expect(ring.items.find((x) => x.userId === a)!.head3d).toMatchObject({ state: 'ready', version: 1, fit: { s: 1.1, dy: -0.03 } });
+    expect(ring.items.find((x) => x.userId === a)!.head3d).toMatchObject({ state: 'ready', version: 1, fit: { s: 1.1, dy: -0.03, dx: 0, yaw: 0 } });
     const t = await chatKit(w).dm(b, a);
     const th = (await w.get(`/v1/threads/${t}`, b)).json();
     expect(ChatMember.parse(th.members.find((x: { userId: string }) => x.userId === a)).head3d).toMatchObject({ state: 'ready', version: 1 });

@@ -49,7 +49,7 @@ export const users = pgTable('users', {
   figureThumbKey: text('figure_thumb_key'),
   /** the member's own 3D head (migration 0015): current version and {keys, fit, colours}; null until one exists */
   head3dVersion: integer('head3d_version'),
-  head3d: jsonb('head3d').$type<{ keys: { r?: string; m?: string; s?: string; card?: string }; fit: { s: number; dy: number } | null; colours: { skin: string; hair: string } | null } | null>(),
+  head3d: jsonb('head3d').$type<{ keys: { r?: string; m?: string; s?: string; card?: string }; fit: { s: number; dy: number; dx?: number; yaw?: number } | null; colours: { skin: string; hair: string } | null } | null>(),
   lastSeenAt: ts('last_seen_at'),
   test: boolean('test').notNull().default(false),
   createdAt: ts('created_at').notNull().defaultNow(),
