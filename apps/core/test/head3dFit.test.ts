@@ -87,3 +87,15 @@ describe.skipIf(!have)('head fit on the three synthetic test people (real pictur
     expect(a.colours!.hair).toMatch(/^#[0-9a-f]{6}$/);
   });
 });
+
+// regression: the first run of the REAL adapter (core-lab, e10) gave a front view whose big lenses were clipped by an earlier search window (fit null)
+const CORE_FRONT = resolve(ROOT, 'design/style-ac/planetmini/e2e-fig/out/e10/core/front.webp');
+describe.skipIf(!existsSync(CORE_FRONT) || !existsSync(FIG('e10')))('fit from the real adapter\'s own front view', () => {
+  it('e10: the sunglasses are found and the fit is sane', async () => {
+    const { default: sharp } = await import('sharp');
+    const rgba = async (f: string): Promise<Rgba> => { const { data, info } = await sharp(readFileSync(f)).ensureAlpha().resize({ width: 1024, height: 1024, fit: 'inside', withoutEnlargement: true }).raw().toBuffer({ resolveWithObject: true }); return { data, width: info.width, height: info.height }; };
+    const a = analyseHead(await rgba(CORE_FRONT), await rgba(FIG('e10')), 0.1132);
+    expect(a.fit).toMatchObject({ s: expect.closeTo(1.09, 1), dy: expect.closeTo(-0.034, 1) });
+    expect(a.colours).not.toBeNull();
+  });
+});

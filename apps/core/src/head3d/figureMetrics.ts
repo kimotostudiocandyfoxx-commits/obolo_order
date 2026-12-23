@@ -47,7 +47,7 @@ export function alphaBox(img: Rgba, thr = 128): Box | null {
 /** the two round dark lenses: dark (max channel < th) round blobs in the upper half, the best similar pair side by side */
 export function findGlasses(img: Rgba, box: Box): GlassesMetrics | null {
   const { data, width: W, height: H } = img;
-  const lim = Math.round(box.y0 + (box.y1 - box.y0) * 0.75);
+  const lim = Math.round(box.y0 + (box.y1 - box.y0) * 0.88);
   for (const th of [80, 110, 130]) {
     const dark = new Uint8Array(W * H);
     for (let y = box.y0; y < lim; y++) for (let x = box.x0; x <= box.x1; x++) { const i = (y * W + x) * 4; if (data[i + 3] > 200 && Math.max(data[i], data[i + 1], data[i + 2]) < th) dark[y * W + x] = 1; }
@@ -66,7 +66,7 @@ export function findGlasses(img: Rgba, box: Box): GlassesMetrics | null {
       const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
       // lens-sized, round, mostly filled (hair is big and ragged)
       const fh = box.y1 - box.y0 + 1;
-      if (bw / fh > 0.045 && bw / fh < 0.4 && n > 0.0008 * fh * fh && bw / bh > 0.8 && bw / bh < 1.25 && n / (bw * bh) > 0.6 && n / (bw * bh) < 0.9) comps.push({ n, bw, bh, cx: sx / n, cy: sy / n });
+      if (bw / fh > 0.045 && bw / fh < 0.4 && n > 0.0008 * fh * fh && bw / bh > 0.75 && bw / bh < 1.35 && n / (bw * bh) > 0.6 && n / (bw * bh) < 0.9) comps.push({ n, bw, bh, cx: sx / n, cy: sy / n });
     }
     let best: { a: (typeof comps)[number]; b: (typeof comps)[number]; sc: number } | null = null;
     for (const a of comps) for (const b of comps) {

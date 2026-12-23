@@ -3,6 +3,8 @@ import { coreRequest } from './request';
 import { coreSession } from './session';
 import { headAssetOf, registerHeadAsset, type Head3dInput, type HeadAsset } from '@/lib/user/head3d';
 
+/** at most this many friends' own heads are asked for at once (the ring order = nearest first): each is one small file (S tier ~13 KB) before the friends' heads show */
+export const MAX_FRIEND_HEADS = 12;
 export type CoreHeads = { me: HeadAsset | null; friends: Record<string, HeadAsset> };
 const NONE: CoreHeads = { me: null, friends: {} };
 
@@ -21,7 +23,7 @@ export async function loadCoreHeads(timeoutMs = 1500): Promise<CoreHeads> {
     coreRequest<{ items: Array<{ userId: string; head3d?: Head3dInput | null }> }>('GET', '/v1/me/moon/friends?limit=30', undefined, opt),
   ]).then(([p, r]): CoreHeads => {
     const out: CoreHeads = { me: p.ok ? headAssetOf(p.value.head3d) : null, friends: {} };
-    if (r.ok) for (const f of r.value.items) { const a = headAssetOf(f.head3d); if (a) out.friends[f.userId] = a; }
+    if (r.ok) for (const f of r.value.items) { if (Object.keys(out.friends).length >= MAX_FRIEND_HEADS) break; const a = headAssetOf(f.head3d); if (a) out.friends[f.userId] = a; }
     if (out.me) registerHeadAsset(out.me);
     for (const a of Object.values(out.friends)) registerHeadAsset(a);
     return out;
