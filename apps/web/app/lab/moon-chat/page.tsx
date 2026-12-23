@@ -33,6 +33,7 @@ import { parseRevealStyle, parseSpeed } from '@/lib/moonchat/revealStyle';
  */
 import { parseMicStyle } from '@/lib/moonchat/micMode';
 import { useCoreLooks } from '@/lib/core/useCoreLooks';
+import { buildCoreWorld, coreMeId } from '@/lib/core/chat/coreWorld';
 const MoonChatView = dynamic(() => import('@/components/moonchat/MoonChatView').then((m) => m.MoonChatView), { ssr: false });
 
 function Lab() {
@@ -41,8 +42,14 @@ function Lab() {
   // core on (NEXT_PUBLIC_CORE_URL + ?core=1) and signed in: YOUR saved profile dresses your figure, and ?cf=<n> picks the n-th friend of the core's ring, drawn from the ring's own look fields (the chat lines stay the lab's dummy ones)
   const cl = useCoreLooks();
   const cf = cl.state === 'ready' ? cl.friends[Math.max(0, Number(q.get('cf') ?? 0) || 0)] ?? null : null;
-  const looks = useMemo(() => (cl.state === 'ready' ? { me: cl.me, friend: cf?.look ?? null } : undefined), [cl.state, cl.me, cf]);
-  const friend = cf?.figureId ?? q.get('friend') ?? 'e01';
+  // REAL chat (stage 4A): core on + signed in and none of the lab's dummy picks (?cf= / ?friend= / ?dummy=1): the chat is with a real friend of the ring through the core (?with=<user id>, else the first friend)
+  const wantReal = cl.state === 'ready' && !q.get('cf') && !q.get('friend') && q.get('dummy') !== '1';
+  const meId = wantReal ? coreMeId() : null;
+  const peer = wantReal ? cl.friends.find((f) => f.userId === q.get('with')) ?? (q.get('with') ? null : cl.friends[0] ?? null) : null;
+  const realWorld = useMemo(() => (meId ? buildCoreWorld(meId) : null), [meId]);
+  const real = !!(realWorld && peer);
+  const looks = useMemo(() => (cl.state === 'ready' ? { me: cl.me, friend: (real ? peer?.look : cf?.look) ?? null } : undefined), [cl.state, cl.me, cf, real, peer]);
+  const friend = real ? peer.figureId : cf?.figureId ?? q.get('friend') ?? 'e01';
   const stickers = useMemo(() => (q.get('stickers') === 'off' ? null : labPack(friend)), [q, friend]);
   const myPack = useMemo(() => { const pk = q.get('stickers') === 'off' ? null : labPack('e01'); if (!pk) return null; const n = Number(q.get('pack') ?? 0); return n > 8 ? bigPack(pk, n) : pk; }, [q]);
   const motion = q.get('motion');
@@ -60,14 +67,27 @@ function Lab() {
     el.style.transformOrigin = b ? b.origin : '50% 50%';
     el.style.transform = b ? b.transform : 'none';
   }, []);
+  if (cl.state === 'loading') return <div data-loading style={{ position: 'fixed', inset: 0, background: sky }} />; // the core is answering: no dummy chat flashes first
+  if (wantReal && !peer) {
+    // real mode with nobody to talk to yet: one quiet door to the ダチ screen
+    return (
+      <div data-nofriends style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: sky, display: 'grid', placeItems: 'center', color: '#fff6de', fontFamily: "'Zen Maru Gothic','M PLUS Rounded 1c',sans-serif" }}>
+        <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 18, alignItems: 'center' }}>
+          <b style={{ fontSize: 24 }}>{q.get('with') ? 'このダチは いないよ' : 'まだ ダチが いないよ'}</b>
+          <a data-cta="to-dachi" href="/lab/dachi" style={{ minHeight: 56, minWidth: 220, display: 'grid', placeItems: 'center', borderRadius: 28, border: '3px solid #1d1633', background: '#ffd67a', color: '#1d1633', fontWeight: 900, fontSize: 20, textDecoration: 'none' }}>ダチを ふやす</a>
+        </div>
+      </div>
+    );
+  }
   return (
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden' }}>
       <div ref={bdEl} data-backdrop style={{ position: 'absolute', inset: 0, background: sky }} />
       <MoonChatView
-        key={`${cl.state}:${friend}`}
+        key={`${cl.state}:${friend}:${peer?.userId ?? ''}`}
+        {...(real ? { world: realWorld ?? undefined, peerId: peer.userId, onClose: () => window.location.assign('/lab/dachi') } : {})}
         onBackdrop={onBackdrop}
         friendId={friend}
-        name={cf?.name}
+        name={real ? peer?.name : cf?.name}
         looks={looks}
         stickers={stickers}
         myPack={myPack}
@@ -92,7 +112,7 @@ function Lab() {
         myFigureId="e01"
         voice={q.get('voice') === '1' ? true : q.get('voice') === '0' ? false : undefined}
         voiceLab={q.get('voicelab') === '1'}
-        chrome={q.get('chrome') == null ? undefined : q.get('chrome') !== '0'}
+        chrome={real ? false : q.get('chrome') == null ? undefined : q.get('chrome') !== '0'}
         autoCutover={enter ? 1200 : 0}
         enterFrom={null}
         order={parseOrder(q.get('order'))}
