@@ -117,3 +117,14 @@
 - 2026-12-24T05:27 family-cat1: ok ¥12.51 (total ¥35.5) 211 KB
 - 2026-12-24T05:27 rabbit1: cap ¥45 would be exceeded (spent ¥35.5, est ¥12.7), stopping
 - 2026-12-24T05:27 run done (family): ¥35.54
+- 2026-12-24T05:30 family-rabbit1: ok ¥12.50 (total ¥12.5) 180 KB
+- 2026-12-24T05:31 family-tiger: ok ¥10.55 (total ¥23.0) 218 KB
+- 2026-12-24T05:31 family-panda: ok ¥10.55 (total ¥33.6) 203 KB
+- 2026-12-24T05:32 family-fox: ok ¥12.49 (total ¥46.1) 219 KB
+- 2026-12-24T05:32 family-cat2: ok ¥12.51 (total ¥58.6) 196 KB
+- 2026-12-24T05:33 family-rabbit2: ok ¥12.51 (total ¥71.1) 163 KB
+- 2026-12-24T05:33 run done (family): ¥71.11
+- 2026-12-24T05:33 P2-side-thick1: ok ¥10.70 (total ¥10.7) 112 KB
+- 2026-12-24T05:33 run done (monban-thick): ¥10.70
+- 2026-12-24T05:35 P2-side-thick2: ok ¥10.76 (total ¥10.8) 105 KB
+- 2026-12-24T05:35 run done (monban-thick): ¥10.76

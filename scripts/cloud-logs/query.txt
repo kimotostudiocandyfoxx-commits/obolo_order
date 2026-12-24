@@ -1,3 +1,3 @@
 # one Cloud Logging filter per line (comment lines start with #); freshness in FRESHNESS below
 FRESHNESS=2h
-resource.labels.job_name="obolo-core-cast" AND timestamp>="2026-12-24T05:00:00Z" AND (jsonPayload.msg:"head3d" OR jsonPayload.msg:"figure job" OR jsonPayload.msg:"cast member" OR jsonPayload.msg:"fail" OR severity>=WARNING OR textPayload:"exit")
+resource.labels.job_name="obolo-core-cast" AND timestamp>="2026-12-24T05:20:00Z" AND (jsonPayload.msg:"head3d" OR jsonPayload.msg:"figure job" OR jsonPayload.msg:"cast member" OR jsonPayload.msg:"fail" OR severity>=WARNING OR textPayload:"exit")
