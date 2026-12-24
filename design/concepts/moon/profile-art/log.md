@@ -357,3 +357,12 @@
 - 2026-12-24T12:16 gate: a3tripo: tripo ok 1171716 bytes, cost $0.3 = ¥46.5 (ledger ¥211.9)
 - 2026-12-24T12:17 gate: a4tripo: tripo ok 975532 bytes, cost $0.3 = ¥46.5 (ledger ¥258.4)
 - 2026-12-24T12:17 gate: run done: ¥93.0; ledger ¥258.4 of ¥1320
+- 2026-12-24T12:20 gate: 7 job(s) to make: cypresssrc, treesrc, urnsrc, housesrc, vinesrc, doorsrc, pathsrc; estimate ¥66.5; run cap ¥80; ledger ¥258.4; total cap ¥1320
+- 2026-12-24T12:20 gate: cypresssrc: image ok ¥10.14 (cost field 0.065419) 1024x1024, 72818 bytes (ledger ¥268.54)
+- 2026-12-24T12:21 gate: treesrc: image ok ¥10.14 (cost field 0.065419) 1024x1024, 182420 bytes (ledger ¥278.68)
+- 2026-12-24T12:21 gate: urnsrc: image ok ¥10.15 (cost field 0.065454) 1024x1024, 124904 bytes (ledger ¥288.83)
+- 2026-12-24T12:22 gate: housesrc: image ok ¥10.15 (cost field 0.065489) 1024x1024, 168526 bytes (ledger ¥298.98)
+- 2026-12-24T12:22 gate: vinesrc: image ok ¥9.34 (cost field 0.06029) 1024x1536, 157734 bytes (ledger ¥308.41)
+- 2026-12-24T12:23 gate: doorsrc: image ok ¥9.35 (cost field 0.0603) 1024x1536, 468178 bytes (ledger ¥317.85)
+- 2026-12-24T12:24 gate: pathsrc: image ok ¥10.09 (cost field 0.065104) 1024x1024, 369610 bytes (ledger ¥327.94)
+- 2026-12-24T12:24 gate: run done: ¥69.5; ledger ¥327.94 of ¥1320
