@@ -1,0 +1,46 @@
+{
+ "animal": "rabbit",
+ "projection": "lenses",
+ "lensesModel": [
+  [
+   -0.05396683331228037,
+   0.7207581391153128
+  ],
+  [
+   0.06576397954201212,
+   0.7232051606829537
+  ]
+ ],
+ "scale": 1403.1475774281191,
+ "looks": {
+  "soft": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 3474,
+   "texelsB": 0,
+   "fixes": {
+    "lashOff": true
+   }
+  },
+  "normal": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 3374,
+   "texelsB": 0,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  },
+  "bold": {
+   "projection": "lenses",
+   "tint": "swirl",
+   "texelsA": 3780,
+   "texelsB": 1134,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  }
+ }
+}

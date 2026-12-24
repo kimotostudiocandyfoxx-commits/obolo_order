@@ -1,0 +1,46 @@
+{
+ "animal": "deer",
+ "projection": "lenses",
+ "lensesModel": [
+  [
+   -0.03974233967336741,
+   0.7655260465361855
+  ],
+  [
+   0.10613304789045028,
+   0.7704541821564946
+  ]
+ ],
+ "scale": 1343.6125399444356,
+ "looks": {
+  "soft": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 4283,
+   "texelsB": 0,
+   "fixes": {
+    "lashOff": true
+   }
+  },
+  "normal": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 4273,
+   "texelsB": 0,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  },
+  "bold": {
+   "projection": "lenses",
+   "tint": "swirl",
+   "texelsA": 4774,
+   "texelsB": 2021,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  }
+ }
+}

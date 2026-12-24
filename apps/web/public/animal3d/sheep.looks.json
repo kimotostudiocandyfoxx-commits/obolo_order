@@ -1,0 +1,46 @@
+{
+ "animal": "sheep",
+ "projection": "lenses",
+ "lensesModel": [
+  [
+   -0.053382435711682774,
+   0.8098147901706397
+  ],
+  [
+   0.07362308279077363,
+   0.8109808633240257
+  ]
+ ],
+ "scale": 1334.5876777529295,
+ "looks": {
+  "soft": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 4552,
+   "texelsB": 0,
+   "fixes": {
+    "lashOff": true
+   }
+  },
+  "normal": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 3760,
+   "texelsB": 0,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  },
+  "bold": {
+   "projection": "lenses",
+   "tint": "swirl",
+   "texelsA": 4224,
+   "texelsB": 1671,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  }
+ }
+}

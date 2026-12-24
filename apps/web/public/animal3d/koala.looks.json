@@ -1,0 +1,46 @@
+{
+ "animal": "koala",
+ "projection": "lenses",
+ "lensesModel": [
+  [
+   -0.0570506957305241,
+   0.755759422949703
+  ],
+  [
+   0.07475842750038826,
+   0.7531560564430027
+  ]
+ ],
+ "scale": 1468.0319181018544,
+ "looks": {
+  "soft": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 2666,
+   "texelsB": 0,
+   "fixes": {
+    "lashOff": true
+   }
+  },
+  "normal": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 2272,
+   "texelsB": 0,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  },
+  "bold": {
+   "projection": "lenses",
+   "tint": "swirl",
+   "texelsA": 2521,
+   "texelsB": 977,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  }
+ }
+}

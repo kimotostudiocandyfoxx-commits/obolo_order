@@ -1,0 +1,46 @@
+{
+ "animal": "wolf",
+ "projection": "lenses",
+ "lensesModel": [
+  [
+   -0.050856733910347285,
+   0.7611307492381648
+  ],
+  [
+   0.06871555800784526,
+   0.757149525022461
+  ]
+ ],
+ "scale": 1438.4603426158026,
+ "looks": {
+  "soft": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 4923,
+   "texelsB": 0,
+   "fixes": {
+    "lashOff": true
+   }
+  },
+  "normal": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 4441,
+   "texelsB": 0,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  },
+  "bold": {
+   "projection": "lenses",
+   "tint": "swirl",
+   "texelsA": 4928,
+   "texelsB": 1465,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  }
+ }
+}
