@@ -85,3 +85,13 @@
 - 2026-12-24T05:02 foxvar-C: ok ¥9.62 (total ¥28.8) 207 KB
 - 2026-12-24T05:02 foxvar-D: ok ¥9.61 (total ¥38.4) 245 KB
 - 2026-12-24T05:02 run done (foxvar): ¥38.44
+- 2026-12-24T05:07 final-dog: ok ¥8.94 (total ¥8.9) 203 KB
+- 2026-12-24T05:08 final-cat: ok ¥10.88 (total ¥19.8) 218 KB
+- 2026-12-24T05:08 final-bear: ok ¥10.86 (total ¥30.7) 230 KB
+- 2026-12-24T05:09 final-rabbit: ok ¥10.88 (total ¥41.6) 166 KB
+- 2026-12-24T05:09 final-sheep: ok ¥10.87 (total ¥52.4) 206 KB
+- 2026-12-24T05:10 final-wolf: ok ¥10.87 (total ¥63.3) 230 KB
+- 2026-12-24T05:10 final-panda: ok ¥8.94 (total ¥72.2) 197 KB
+- 2026-12-24T05:11 final-tiger: ok ¥8.94 (total ¥81.2) 225 KB
+- 2026-12-24T05:11 final-fox: ok ¥10.89 (total ¥92.1) 174 KB
+- 2026-12-24T05:11 run done (final): ¥92.06
