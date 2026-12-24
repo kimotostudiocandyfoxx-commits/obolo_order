@@ -1,12 +1,14 @@
 import { CAST, ESTIMATE_PER_MEMBER, PILOT, profileBodyOf, rosterProblems, type CastMember } from './roster';
-import { castStatus, findHero, handleOldAccounts, resetCast, seedCast, type CastDeps, type MemberReport, type OldAccountInfo } from './seed';
+import { castStatus, findHero, findHeroByPrefix, handleOldAccounts, resetCast, seedCast, type CastDeps, type MemberReport, type OldAccountInfo } from './seed';
 import { ProfilePutBody, checkDisplayName } from '@obolo/core-types';
 
 export interface RunOpts {
   stage: 'dry' | 'pilot' | 'all';
   /** the owner's address: only ever handed to findHero (a hash lookup); never logged or returned */
-  ownerEmail: string;
-  pepper: string;
+  ownerEmail?: string;
+  /** alternative to the address: the first 8 hex characters of the hero's user id (exactly one of the two) */
+  heroPrefix?: string;
+  pepper?: string;
   maxYen: number;
   only: string[];
   reset: boolean;
@@ -48,8 +50,9 @@ export async function runCast(d: CastDeps, o: RunOpts): Promise<RunResult> {
   const res: RunResult = { ok: false, problems, hero8: null, estimateYen: +(chosen.length * ESTIMATE_PER_MEMBER).toFixed(2), planned: chosen.map((m) => `${m.slug}:${m.name}:${m.country}:${m.earsId}:${m.memberColor}:${m.robeStyle}`), old: [], members: [], status: [] };
   if (o.only.some((s) => !CAST.some((m) => m.slug === s))) problems.push('unknown slug in only');
   if (problems.length) return res;
-  const hero = await findHero(d.db, o.pepper, o.ownerEmail);
-  if (!hero) { problems.push('no active account found for the owner e-mail (log in once on the real site first)'); res.status = await castStatus(d, null); return res; }
+  if (!!o.ownerEmail === !!o.heroPrefix) { problems.push('give exactly one of owner e-mail / hero user prefix'); return res; }
+  const hero = o.heroPrefix ? await findHeroByPrefix(d.db, o.heroPrefix) : await findHero(d.db, o.pepper ?? '', o.ownerEmail!);
+  if (!hero) { problems.push(o.heroPrefix ? 'the hero prefix must match exactly one active member (not a cast member)' : 'no active account found for the owner e-mail (log in once on the real site first)'); res.status = await castStatus(d, null); return res; }
   res.hero8 = hero.id.slice(0, 8);
   if (o.deleteOld.length) res.old = await handleOldAccounts(d, hero, o.deleteOld, o.stage !== 'dry');
   if (o.stage === 'dry') {

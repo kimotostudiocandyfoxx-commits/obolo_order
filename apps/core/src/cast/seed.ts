@@ -68,6 +68,16 @@ export async function findHero(db: Db, pepper: string, email: string): Promise<U
   return u && u.status === 'active' ? u : null;
 }
 
+/** the hero by the first 8 hex characters of the user id: must match exactly ONE active, non-cast member (otherwise null) */
+export async function findHeroByPrefix(db: Db, prefix: string): Promise<UserRow | null> {
+  const p = prefix.trim().toLowerCase();
+  if (!/^[0-9a-f]{8}$/.test(p)) return null;
+  const hits = await rows<{ id: string }>(db, sql`SELECT id FROM users WHERE id::text LIKE ${p + '%'} AND status = 'active' AND kind = 'member'`);
+  const cast = new Set(allCastIds());
+  const ok = hits.filter((h) => !cast.has(h.id));
+  return hits.length === 1 && ok.length === 1 ? userOf(db, ok[0].id) : null;
+}
+
 /** every id any generation of the cast may have: the reset and the "is this a cast member" guards use it */
 export const allCastIds = (): string[] => CAST.flatMap((m) => Array.from({ length: MAX_GEN }, (_, g) => castIdOf(m.slug, g)));
 

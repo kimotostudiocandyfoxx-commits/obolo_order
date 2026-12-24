@@ -74,6 +74,8 @@ describe.skipIf(!have)('core workflows', () => {
     expect(t).toContain('FACE_FIGURE_ENABLED=${F}');
     expect(t).toContain('CORE_ENV=real');
     expect(t).toContain('dist/cast/castCli.js');
+    expect(t).toContain('CAST_HERO_PREFIX=${IN_HERO}'); // the hero can be given by user-id prefix instead of the address
+    expect(t).toMatch(/give owner_email OR hero_user_prefix/);
   });
   it('the old deploy-api.yml still deploys apps/api only (its push filter is the original one)', () => {
     const on = onBlock(read('deploy-api.yml'));

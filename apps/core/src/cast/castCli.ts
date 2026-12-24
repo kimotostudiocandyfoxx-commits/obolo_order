@@ -24,10 +24,11 @@ async function main() {
   if (!['dry', 'pilot', 'all'].includes(stage)) throw new Error('CAST_STAGE must be dry, pilot or all');
   if (env.CORE_ENV !== 'real') throw new Error('the cast job runs against the real environment only (CORE_ENV=real)');
   const email = env.CAST_OWNER_EMAIL ?? '';
-  if (!email) throw new Error('CAST_OWNER_EMAIL is required');
+  const prefix = env.CAST_HERO_PREFIX ?? '';
+  if (!email === !prefix) throw new Error('exactly one of CAST_OWNER_EMAIL / CAST_HERO_PREFIX is required');
   // the service configuration, validated the same way (the job never calls the old API: the value only satisfies the check)
   const cfg = loadConfig({ ...env, OLD_API_URL: env.OLD_API_URL ?? 'https://not-used.invalid' });
-  if (!cfg.AUTH_PEPPER) throw new Error('AUTH_PEPPER is required (the owner account is found by its login hash)');
+  if (email && !cfg.AUTH_PEPPER) throw new Error('AUTH_PEPPER is required (the owner account is found by its login hash)');
   const h = connect(cfg.DATABASE_URL, cfg.DB_POOL_MAX);
   try {
     await guardEnvironment(h, 'real');
@@ -56,7 +57,7 @@ async function main() {
     const result = await runCast(
       { db: h.db, clock, cfg, backend: store, portrait: paid ? new RunwarePortraitMaker({ apiKey: cfg.RUNWARE_API_KEY! }) : null, figure, head, sharp: sharp as never, log, waitLiveMs: 10 * 60_000 },
       {
-        stage, ownerEmail: email, pepper: cfg.AUTH_PEPPER, maxYen: Number(env.CAST_MAX_YEN ?? '900'), par: Math.max(1, Math.min(2, Number(env.CAST_PAR ?? '2'))),
+        stage, ...(email ? { ownerEmail: email } : { heroPrefix: prefix }), ...(cfg.AUTH_PEPPER ? { pepper: cfg.AUTH_PEPPER } : {}), maxYen: Number(env.CAST_MAX_YEN ?? '900'), par: Math.max(1, Math.min(2, Number(env.CAST_PAR ?? '2'))),
         only: (env.CAST_ONLY ?? '').split(',').map((s) => s.trim()).filter(Boolean), reset: env.CAST_RESET === 'true', deleteOld: (env.CAST_DELETE_OLD ?? '').split(',').map((s) => s.trim()).filter(Boolean),
       },
     );

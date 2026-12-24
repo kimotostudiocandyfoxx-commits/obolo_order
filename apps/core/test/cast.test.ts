@@ -11,7 +11,7 @@ import { FakeHead3dDeriver, FakeHead3dModeller } from '../src/head3d/fake';
 import { CAST, EST, castIdOf, portraitPrompt, profileBodyOf, rosterProblems } from '../src/cast/roster';
 import { FakePortraitMaker, PortraitError, RunwarePortraitMaker, type PortraitMaker } from '../src/cast/portrait';
 import { runCast, freeChecks, type RunOpts } from '../src/cast/run';
-import { allCastIds, castStatus, currentGen, findHero, handleOldAccounts, type CastDeps } from '../src/cast/seed';
+import { allCastIds, castStatus, currentGen, findHero, findHeroByPrefix, handleOldAccounts, type CastDeps } from '../src/cast/seed';
 import { makeWorld, testConfig, type World } from './setup';
 
 const PEPPER = 'c'.repeat(40);
@@ -74,6 +74,23 @@ describe('cast roster (free checks)', () => {
   });
   it('every profile body passes the real profile schema and rules (adult, face, round sunglasses on the eyes, ears)', () => {
     for (const m of CAST) expect(profileBodyOf(m)).toMatchObject({ avatar: { kind: 'face' }, glassesId: 'round', glassesWear: 'eyes', earsId: m.earsId, memberColor: m.memberColor, robeStyle: m.robeStyle });
+  });
+});
+
+describe('hero by user-id prefix', () => {
+  it('exactly one of e-mail / prefix; the prefix must match ONE active non-cast member', async () => {
+    const t = await setup();
+    const ok = await runCast(t.d, t.opts({ stage: 'dry', ownerEmail: undefined, heroPrefix: t.hero.slice(0, 8) }));
+    expect(ok.ok).toBe(true);
+    expect(ok.hero8).toBe(t.hero.slice(0, 8));
+    const both = await runCast(t.d, t.opts({ stage: 'dry', heroPrefix: t.hero.slice(0, 8) }));
+    expect(both.ok).toBe(false);
+    expect(both.problems.join(' ')).toMatch(/exactly one/);
+    expect((await runCast(t.d, t.opts({ stage: 'dry', ownerEmail: undefined }))).problems.join(' ')).toMatch(/exactly one/);
+    expect(await findHeroByPrefix(t.w.db, 'zzzzzzzz')).toBeNull();
+    expect(await findHeroByPrefix(t.w.db, '12345678')).toBeNull();
+    await runCast(t.d, t.opts({ only: ['hina'] }));
+    expect(await findHeroByPrefix(t.w.db, castIdOf('hina', 0).slice(0, 8))).toBeNull(); // a cast member is never the hero
   });
 });
 

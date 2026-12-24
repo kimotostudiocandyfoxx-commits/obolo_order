@@ -13,8 +13,13 @@ on:
   workflow_dispatch:
     inputs:
       owner_email:
-        description: 'the e-mail address you log in to OBOLO with (never stored in the repository; masked in the log)'
-        required: true
+        description: 'the e-mail address you log in to OBOLO with (never stored in the repository; masked in the log). Give this OR hero_user_prefix'
+        required: false
+        default: ''
+      hero_user_prefix:
+        description: 'OR the first 8 characters of your user id (must match exactly one active member)'
+        required: false
+        default: ''
       stage:
         description: 'dry = free check and estimate only | pilot = first 2 members | all = all 8'
         required: true
@@ -76,6 +81,7 @@ jobs:
       - name: Check the inputs
         env:
           IN_EMAIL: ${{ inputs.owner_email }}
+          IN_HERO: ${{ inputs.hero_user_prefix }}
           IN_STAGE: ${{ inputs.stage }}
           IN_MAX: ${{ inputs.max_yen }}
           IN_ONLY: ${{ inputs.only }}
@@ -87,7 +93,10 @@ jobs:
           MEDIA_BASE: ${{ vars.CORE_MEDIA_PUBLIC_BASE }}
         run: |
           echo "::add-mask::$IN_EMAIL"
-          printf '%s' "$IN_EMAIL" | grep -Eq "^[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$" || { echo "::error::owner_email does not look like an e-mail address"; exit 1; }
+          if [ -n "$IN_EMAIL" ] && [ -n "$IN_HERO" ]; then echo "::error::give owner_email OR hero_user_prefix, not both"; exit 1; fi
+          if [ -z "$IN_EMAIL" ] && [ -z "$IN_HERO" ]; then echo "::error::give owner_email or hero_user_prefix"; exit 1; fi
+          [ -z "$IN_EMAIL" ] || printf '%s' "$IN_EMAIL" | grep -Eq "^[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$" || { echo "::error::owner_email does not look like an e-mail address"; exit 1; }
+          [ -z "$IN_HERO" ] || printf '%s' "$IN_HERO" | grep -Eq '^[0-9a-fA-F]{8}$' || { echo "::error::hero_user_prefix must be 8 hex characters"; exit 1; }
           case "$IN_STAGE" in dry|pilot|all) ;; *) echo "::error::stage must be dry, pilot or all"; exit 1;; esac
           printf '%s' "$IN_MAX" | grep -Eq '^[0-9]{1,5}$' || { echo "::error::max_yen must be a whole number"; exit 1; }
           printf '%s' "$IN_ONLY" | grep -Eq '^[a-z,]*$' || { echo "::error::only: letters and commas only"; exit 1; }
@@ -122,6 +131,7 @@ jobs:
       - name: Create / update the job
         env:
           IN_EMAIL: ${{ inputs.owner_email }}
+          IN_HERO: ${{ inputs.hero_user_prefix }}
           IN_STAGE: ${{ inputs.stage }}
           IN_MAX: ${{ inputs.max_yen }}
           IN_ONLY: ${{ inputs.only }}
@@ -142,7 +152,7 @@ jobs:
           [ "$FIGURE_ON" = true ] && F=true
           [ "$FIGURE_ON" = true ] && [ "$HEAD_ON" = true ] && H=true
           # "^#^" = the list separator of --set-env-vars is "#" (the values contain commas)
-          ENVS="^#^NODE_ENV=production#CORE_ENV=real#DB_POOL_MAX=4#PROFILE_WRITE_ENABLED=true#FACE_PHOTO_ENABLED=${F}#LEGAL_GATE_L1_L12_PASSED=${F}#FACE_FIGURE_ENABLED=${F}#FIGURE_GENERATOR=runware#FIGURE_TOTAL_CAP_YEN=100000#AVATAR_USER_CAP_YEN=${USER_CAP}#HEAD3D_ENABLED=${H}#HEAD3D_GENERATOR=runware#HEAD3D_TOTAL_CAP_YEN=100000#HEAD3D_USER_CAP_YEN=${USER_CAP}#HEAD3D_MAX_CONCURRENT=2#HEAD3D_TIMEOUT_SECONDS=420#R2_ACCOUNT_ID=${R2_ACC}#R2_BUCKET=${R2_BUCKET}#MEDIA_PUBLIC_BASE=${MEDIA_BASE}#CAST_STAGE=${IN_STAGE}#CAST_MAX_YEN=${IN_MAX}#CAST_ONLY=${IN_ONLY}#CAST_RESET=${IN_RESET:-false}#CAST_DELETE_OLD=${IN_OLD}#CAST_PAR=2#CAST_OWNER_EMAIL=${IN_EMAIL}"
+          ENVS="^#^NODE_ENV=production#CORE_ENV=real#DB_POOL_MAX=4#PROFILE_WRITE_ENABLED=true#FACE_PHOTO_ENABLED=${F}#LEGAL_GATE_L1_L12_PASSED=${F}#FACE_FIGURE_ENABLED=${F}#FIGURE_GENERATOR=runware#FIGURE_TOTAL_CAP_YEN=100000#AVATAR_USER_CAP_YEN=${USER_CAP}#HEAD3D_ENABLED=${H}#HEAD3D_GENERATOR=runware#HEAD3D_TOTAL_CAP_YEN=100000#HEAD3D_USER_CAP_YEN=${USER_CAP}#HEAD3D_MAX_CONCURRENT=2#HEAD3D_TIMEOUT_SECONDS=420#R2_ACCOUNT_ID=${R2_ACC}#R2_BUCKET=${R2_BUCKET}#MEDIA_PUBLIC_BASE=${MEDIA_BASE}#CAST_STAGE=${IN_STAGE}#CAST_MAX_YEN=${IN_MAX}#CAST_ONLY=${IN_ONLY}#CAST_RESET=${IN_RESET:-false}#CAST_DELETE_OLD=${IN_OLD}#CAST_PAR=2#CAST_OWNER_EMAIL=${IN_EMAIL}#CAST_HERO_PREFIX=${IN_HERO}"
           gcloud run jobs deploy "$JOB" --region "$REGION" --image "$IMAGE" \
             --service-account "$RUNTIME_SA" --set-cloudsql-instances "$CLOUDSQL_INSTANCE" \
             --set-env-vars "$ENVS" --set-secrets "$SECRETS" \
