@@ -213,3 +213,8 @@
 - 2026-12-24T07:57 run done (monban-float): ¥37.19
 - 2026-12-24T08:00 deer: ok gen ¥9.79 cut ¥0.09 glass(raw) cx 511 cy 619 r 225 (total ¥9.9) 107 KB
 - 2026-12-24T08:00 run done (ears): ¥9.88
+- 2026-12-24T08:03 robe-dog: ok ¥8.44 (total ¥8.4) 160 KB
+- 2026-12-24T08:03 robe-sheep: ok ¥8.44 (total ¥16.9) 146 KB
+- 2026-12-24T08:04 robe-deer: ok ¥8.44 (total ¥25.3) 182 KB
+- 2026-12-24T08:04 robe-tiger: ok ¥8.44 (total ¥33.8) 203 KB
+- 2026-12-24T08:04 run done (robe): ¥33.76
