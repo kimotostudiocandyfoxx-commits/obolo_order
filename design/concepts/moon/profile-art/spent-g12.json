@@ -1,5 +1,11 @@
 {
- "yen": 0,
+ "yen": 8.465,
  "dry": false,
- "costs": []
+ "costs": [
+  {
+   "id": "mouse2",
+   "yen": 8.465,
+   "kb": 183
+  }
+ ]
 }
