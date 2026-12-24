@@ -15,9 +15,12 @@ import { T, TR, merge, paint, makeOutlineMat, type Decorate, type Part } from '.
  * brown inverted-hull outline = 2 draws), the breath/bob/turn keep driving the same root node. If it never arrives (offline, decode error) the primitive stays. `?monban=prim` forces the primitive, `?monban=p2old|v25` pick the earlier P2-thick-side models (derive-monban.mjs BACK_C=0 / 0.25).
  */
 export const MONBAN_GLB = '/temple/monban.glb';
-/** ?monban=p2old (the first Tripo model built from the thick P2 side) and ?monban=v25 (that model with the back depth compressed 25%) stay reachable */
-export const monbanUrl = (variant?: string) => (variant && /^(p2old|v25)$/.test(variant) ? `/temple/monban-${variant}.glb` : MONBAN_GLB);
+/** ?monban=s3 (the standing S3 model), ?monban=p2old (the first Tripo model built from the thick P2 side) and ?monban=v25 (that model with the back depth compressed 25%) stay reachable; the default is the FL1 floating model */
+export const monbanUrl = (variant?: string) => (variant && /^(s3|p2old|v25)$/.test(variant) ? `/temple/monban-${variant}.glb` : MONBAN_GLB);
 export const MONBAN_H = 1.3;
+/** the default (floating FL1) model: 1.1 units of body, hovering HOVER_GAP above the floor (about 0.44 body widths), bobbing ~±2.7% of its height at 0.4 Hz */
+const FLOAT_H = 1.1, HOVER_GAP = 0.32, BOB_AMP = 0.03, BOB_HZ = 0.4;
+const isFloat = (variant?: string) => !(variant && /^(s3|p2old|v25)$/.test(variant));
 const FALLBACK_S = 9;
 /** the glb bytes, fetched ONCE and as early as possible (this module is evaluated with the temple chunk, long before the world is built); each world parses its own copy */
 const bytes = new Map<string, Promise<ArrayBuffer>>();
@@ -28,7 +31,7 @@ export function preloadMonban(variant?: string): Promise<ArrayBuffer> {
   return p;
 }
 if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('monban') !== 'prim') void preloadMonban(new URLSearchParams(window.location.search).get('monban') ?? undefined).catch(() => undefined);
-export type Monban = { group: THREE.Group; update: (t: number, hero: { x: number; z: number }, dt: number) => void; headTopY: number; dispose: () => void };
+export type Monban = { group: THREE.Group; /** true when MONBAN draws his own floor shadow (the hall's shared blob is skipped) */ ownShadow: boolean; /** screen-pick centre height */ pickY: number; update: (t: number, hero: { x: number; z: number }, dt: number) => void; headTopY: number; dispose: () => void };
 
 export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; at: { x: number; z: number }; outlineMat?: THREE.Material | null; /** false = keep the primitive (no glb request) */ model?: boolean; /** glb variant: p2old | v25 (default: the S3 model) */ variant?: string; /** model height in world units (default MONBAN_H; ?monbanh= for look-development) */ height?: number; /** called after the glb replaced the primitive (the world recompiles its programs) */ onModel?: () => void }): Monban {
   const disposables: { dispose(): void }[] = [];
@@ -75,8 +78,23 @@ export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; a
   let fade = 1; // 0..1 fade-in of the model
   const fadeMats: THREE.Material[] = [];
   let fallbackT: ReturnType<typeof setTimeout> | null = null;
-  const swapped = new THREE.Group(); swapped.name = 'monban-model'; swapped.visible = false;
   const modelOwn: { dispose(): void }[] = [];
+  const hover = o.model !== false && isFloat(o.variant);
+  const native = hover ? FLOAT_H : MONBAN_H;
+  let lift = 0; // current rise of the body above the floor (0 for the primitive and the standing models)
+  // the floor shadow of the hovering model: ONE flat radial-gradient disc (no shadow map), smaller and lighter as he rises
+  let shadow: THREE.Mesh | null = null;
+  if (hover) {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g2 = c.getContext('2d')!; const gr = g2.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(106,90,130,0.62)'); gr.addColorStop(0.55, 'rgba(106,90,130,0.3)'); gr.addColorStop(1, 'rgba(106,90,130,0)');
+    g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const sm = o.decorate(new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }), 'mshadow');
+    shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sm); shadow.position.y = 0.035; shadow.renderOrder = 1; shadow.visible = false; shadow.frustumCulled = false;
+    modelOwn.push(tex, sm, shadow.geometry);
+    group.add(shadow);
+  }
+  const swapped = new THREE.Group(); swapped.name = 'monban-model'; swapped.visible = false;
   if (o.model !== false) {
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
@@ -111,13 +129,14 @@ export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; a
       swapped.add(g.scene);
       inner.remove(bodyMesh, face, eye, tab); if (inner.children.includes(omPrim!)) inner.remove(omPrim!);
       for (const d of disposables.splice(0)) d.dispose();
-      inner.scale.setScalar(o.height ? o.height / MONBAN_H : 1);
+      inner.scale.setScalar(1);
+      swapped.scale.setScalar(o.height ? o.height / native : 1);
       swapped.visible = true; inner.add(swapped);
-      modelH = o.height ?? MONBAN_H; baseScale = modelH / MONBAN_H; fade = 0; inner.visible = true;
+      modelH = o.height ?? native; baseScale = 1; swapScale = modelH / native; if (hover) { lift = HOVER_GAP * swapScale; if (shadow) shadow.visible = true; } fade = 0; inner.visible = true;
       o.onModel?.();
     }).catch((e) => { console.warn('temple: monban.glb failed, keeping the primitive', e); if (!gone) inner.visible = true; });
   }
-  let yaw = 0;
+  let yaw = 0, swapScale = 1;
   const update = (t: number, hero: { x: number; z: number }, dt: number) => {
     // he looks at the hero while the hero is on his entrance side and close; otherwise he looks out toward the entrance (the camera): never his back to the player
     const near = hero.z > o.at.z - 0.4 && Math.hypot(hero.x - o.at.x, hero.z - o.at.z) < 4.5;
@@ -130,8 +149,16 @@ export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; a
       for (const m of fadeMats) { (m as THREE.MeshBasicMaterial).opacity = fade; if (fade >= 1) { m.transparent = false; } }
     }
     const b = Math.sin(t * 1.9);
+    if (hover && swapped.visible) { // hovering: a slow bob, a faint sway and roll, the floor shadow follows (no squash)
+      const bob = Math.sin(t * Math.PI * 2 * BOB_HZ), up = lift + bob * BOB_AMP * modelH;
+      inner.position.y = 0; inner.scale.setScalar(1);
+      swapped.position.y = up; swapped.rotation.z = Math.sin(t * 0.9) * 0.018; swapped.rotation.x = Math.sin(t * 0.7 + 1) * 0.012;
+      group.rotation.y = yaw + Math.sin(t * 0.55) * 0.045;
+      if (shadow) { const k = 1 - 0.1 * (bob * 0.5 + 0.5); shadow.scale.set(0.95 * k * swapScale, 1, 0.8 * k * swapScale); (shadow.material as THREE.MeshBasicMaterial).opacity = 0.9 - 0.25 * (bob * 0.5 + 0.5); }
+      return;
+    }
     inner.position.y = 0.02 + Math.max(0, b) * 0.025;
     inner.scale.set(baseScale * (1 + b * 0.012), baseScale * (1 - b * 0.02), baseScale * (1 + b * 0.012));
   };
-  return { group, update, get headTopY() { return modelH; }, dispose: () => { gone = true; if (fallbackT) clearTimeout(fallbackT); group.removeFromParent(); for (const d of disposables) d.dispose(); for (const d of modelOwn) d.dispose(); } };
+  return { group, update, get ownShadow() { return hover && swapped.visible; }, get pickY() { return hover && swapped.visible ? lift + modelH * 0.5 : 0.55; }, get headTopY() { return modelH + lift; }, dispose: () => { gone = true; if (fallbackT) clearTimeout(fallbackT); group.removeFromParent(); for (const d of disposables) d.dispose(); for (const d of modelOwn) d.dispose(); } };
 }

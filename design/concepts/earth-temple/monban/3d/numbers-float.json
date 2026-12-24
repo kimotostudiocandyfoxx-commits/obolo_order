@@ -1,0 +1,18 @@
+{
+ "model": {
+  "draws": 34,
+  "tris": 67410,
+  "geometries": 29,
+  "textures": 14,
+  "fpsSoftwareGL": 17.1,
+  "cpuMs": 1.37
+ },
+ "primitive": {
+  "draws": 36,
+  "tris": 57886,
+  "geometries": 30,
+  "textures": 14,
+  "fpsSoftwareGL": 18.2,
+  "cpuMs": 1.34
+ }
+}

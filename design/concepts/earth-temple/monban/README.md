@@ -56,3 +56,10 @@ Fixed (free, local):
 3. The faint dark line under the eye was the outline hull poking through the concave hood opening: hull triangles inside the opening are dropped (`HULL_CLIP`). Outline thickness 0.012 -> 0.009.
 4. Hero scale: with the real Moon-body hero 1.3 reads natural (`3d/hero-scale-1.3-vs-1.5.webp`; 1.5 looks bulky). `?monbanh=` sets the height for look-development.
 Not done: separate tassel/paw meshes and a pendant sway (needs a re-modelled part split, not a cheap patch); a faint pale-green seam fringe on the far side at the hem remains. Evidence: `3d/sheet-old3d-vs-new3d-final.webp`, `3d/hall-walkthrough-final-390x844.webm`, `3d/numbers-final.json` (32 draws / 74.3k tris with the real hero vs primitive 35 / 64.7k).
+
+### Round 4: FL1 floating MONBAN (owner chose FL1: shorter bell hem, no feet, hovering)
+- Three views: profileart task `monban-fl3` = ONE turnaround sheet (front, side, back; refs FL1 front + FL1 side + P2 back; no shadow/floor asked for), 2 attempts ¥9.46 + ¥9.49 (A2 with stricter "same height" wording kept: `float/monban-float-FL1-sheet.webp`). Cut out, flood-filled to white, one common scale, tops aligned (job `monban3`).
+- Tripo: one call ¥46.5 (`tripo-mv/monban3-mv-raw.glb`, 9.6k tris). Tier: `derive-monban.mjs` with `H=1.1` (TEXFIX + HULL_CLIP scaled to H) -> `apps/web/public/temple/monban.glb` (257 KB). Step total ¥65.45.
+- Hover (monban.ts): the model origin stays on the floor; the root is lifted 0.32 (about 0.44 body widths), bobs +-2.7% of its height at 0.4 Hz, faint sway/roll, still turns to the hero; own flat radial-gradient floor disc (1 extra draw) that shrinks/fades a little as he rises (the hall's shared blob is skipped for him); the tap circle follows the lifted body (`pickY`). Hem flutter via shader not done.
+- `?monban=s3` = the standing S3 model (also `p2old`, `v25`); default = floating FL1.
+- Evidence: `3d/sheet-s3-vs-float-fl1.webp` (concept FL1 / S3 3D / FL1 3D; front, side (mirrored), back, 3/4), `3d/hall-hero-float.webp`, `3d/hall-walkthrough-float-390x844.webm`, `3d/numbers-float.json`, `3d/raw-tripo-fl1-4views.webp`.

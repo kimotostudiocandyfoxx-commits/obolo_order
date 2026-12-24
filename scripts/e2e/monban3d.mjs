@@ -53,8 +53,8 @@ if (!process.env.VIDEO_ONLY) {
   const YAW = 0.25; // his default facing while nobody is near (monban.ts)
   const views = { front: 0, side: -90, back: 180, q34: 40, q34r: -40 }; // side: seen from MONBAN's left (his face points to the right of the picture; the sheet mirrors it to match the concept)
   for (const [name, deg] of Object.entries(views)) {
-    const a = YAW + (deg * Math.PI) / 180, d = 4.3;
-    await page.evaluate(([cx, cy, cz, lx, ly, lz]) => { const w = window.__temple.world; w.cam.fov = 24; w.cam.updateProjectionMatrix(); w.debugCam([cx, cy, cz], [lx, ly, lz]); }, [MX + Math.sin(a) * d, 0.78, MZ + Math.cos(a) * d, MX, 0.66, MZ]);
+    const a = YAW + (deg * Math.PI) / 180, d = 4.8;
+    await page.evaluate(([cx, cy, cz, lx, ly, lz]) => { const w = window.__temple.world; w.cam.fov = 24; w.cam.updateProjectionMatrix(); w.debugCam([cx, cy, cz], [lx, ly, lz]); }, [MX + Math.sin(a) * d, 0.95, MZ + Math.cos(a) * d, MX, 0.82, MZ]);
     await sleep(900);
     await page.screenshot({ path: `${OUT}/shots/${TAG}-${name}.png` });
   }
@@ -91,8 +91,8 @@ if (process.env.VARIANTS && !process.env.VIDEO_ONLY) {
     await sleep(6500); await hideUi(page);
     tiles[v] = [];
     for (const [name, deg] of Object.entries(ANG)) {
-      const a = YAW + (deg * Math.PI) / 180, d = 4.3;
-      await page.evaluate(([cx, cy, cz, lx, ly, lz]) => { const w = window.__temple.world; w.cam.fov = 24; w.cam.updateProjectionMatrix(); w.debugCam([cx, cy, cz], [lx, ly, lz]); }, [MX + Math.sin(a) * d, 0.78, MZ + Math.cos(a) * d, MX, 0.66, MZ]);
+      const a = YAW + (deg * Math.PI) / 180, d = 4.8;
+      await page.evaluate(([cx, cy, cz, lx, ly, lz]) => { const w = window.__temple.world; w.cam.fov = 24; w.cam.updateProjectionMatrix(); w.debugCam([cx, cy, cz], [lx, ly, lz]); }, [MX + Math.sin(a) * d, 0.95, MZ + Math.cos(a) * d, MX, 0.82, MZ]);
       await sleep(900);
       const f = `${OUT}/shots/${TAG}-var-${v}-${name}.png`; await page.screenshot({ path: f });
       let x = sharp(f).extract({ left: 0, top: Math.round(1688 * 0.07), width: 780, height: Math.round(1688 * 0.86) }).resize(W, H, { fit: 'contain', background: '#efe9f5' }); if (name === 'side') x = x.flop();

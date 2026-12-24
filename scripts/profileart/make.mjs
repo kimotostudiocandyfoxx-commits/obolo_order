@@ -873,6 +873,31 @@ if (TASK === 'monban-float') { // MONBAN FLOATING: shorter hem, hovering. FL1 = 
 }
 
 
+if (TASK === 'monban-fl3') { // FL1 floating MONBAN: ONE 3-view turnaround sheet (front, side, back), no shadow, for the 3D build. env ANIMALS = attempt tags 'A1,A2' (A2 = stricter wording); refs: FL1 front + FL1 side + P2 back
+  let est = 10.8;
+  const PR = 'design/concepts/moon/profile-art';
+  const rd = async (f) => sharp(f).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
+  const refs = [await rd(DRY ? 'scripts/profileart/monban-ref.webp' : `${PR}/monban-float-FL1-front.webp`), await rd(DRY ? 'scripts/profileart/monban-ref.webp' : `${PR}/monban-float-FL1-side.webp`), await rd(DRY ? 'scripts/profileart/monban-ref.webp' : `${PR}/monban-P2-back.webp`)];
+  const SAMEFL = 'The FIRST reference picture is the approved FRONT view of this FLOATING character, the SECOND is its approved SIDE view, the THIRD is the BACK view of the older standing version (use the third only for how the back looks: closed hood with trim, plain lavender panel with gold stars down the centre back, wide sleeves; but draw it with the SHORT floating hem of the first two). Keep EXACTLY the same character, colours, trim, line weight and gouache style, the same short softly flared bell hem, the same hood, eye emblem, sleeves with paws, banner, pendant, tassels. ';
+  const SHEET = 'A character TURNAROUND SHEET in ONE landscape image: three full-body views of the same floating figure side by side, all EXACTLY the same height and the same scale, at the same height above the ground, evenly spaced, on a plain flat warm cream background (#f3ead8): LEFT = the front view (as in the first reference), CENTRE = an exact orthographic SIDE PROFILE facing LEFT (as in the second reference, depth about 66 percent of the front width, hood a deep cowl in profile, one sleeve with a paw, a thin edge-on front banner strip, pendant at the chest edge), RIGHT = the BACK view (closed hood, back of the robe with the lavender star panel, no eye). ';
+  const FLOAT = 'The figure hovers, it has NO LEGS and NO FEET and nothing at all below the hem. IMPORTANT for 3D modelling: draw NO ground shadow, NO floor line, NO contact shadow, NO ground at all, only the plain cream background under the hovering figure. All gold tassels hang from the hem or sleeves and END at or above the lower hem edge line: none hangs below the hem, none is detached. The hem is a clean closed bell with an even edge. ';
+  const STRICT = 'Make the three views as identical in height as possible (the hood tops on one line and the hem edges on one line), flat orthographic, no perspective, no three-quarter turns. ';
+  const T = { A1: `${SAMEFL}${SHEET}${FLOAT}${MB_ID}${MB_STYLE}`, A2: `${SAMEFL}${SHEET}${FLOAT}${STRICT}${MB_ID}${MB_STYLE}`, A3: `${SAMEFL}${SHEET}${FLOAT}${STRICT}No text, no labels, no guide lines. ${MB_ID}${MB_STYLE}` };
+  for (const id of (process.env.ANIMALS || 'A1').split(',').map((x) => x.trim())) {
+    if (!T[id]) { log(`unknown ${id}`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    if (DRY) { log(`${id}: DRY estimate ¥${est} (3 refs, 1536x1024, prompt ${T[id].length} chars)`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: T[id], width: 1536, height: 1024, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs.map(uri) } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1536, 1024, { fit: 'inside' }).webp({ quality: 88 }).toBuffer();
+      writeFileSync(`${OUT}/monban-float-FL1-sheet-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`float-FL1-sheet-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 // ---- SWIRL: TEST, every animal gets the fox's blue cheek spirals. ref 1 = the animal itself (edit target), ref 2 = fox face crop (swirl style only). env ANIMALS = subset e.g. wolf,cat,tiger ; ids wolf,sheep,dog,bear,cat,rabbit,panda,tiger ----
 if (TASK === 'swirl') {
   const { readFileSync } = await import('node:fs');
@@ -1042,6 +1067,298 @@ if (TASK === 'clasp') {
       costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
       log(`clasp-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
     } catch (e) { log(`clasp-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
+// ---- ROBE: recolour the robe body to the member colour assigned to the animal (edit on the latest clasp picture). env ANIMALS = subset ----
+if (TASK === 'robe') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.0;
+  const R = 'scripts/profileart/refs/';
+  const C = {
+    dog: ['WAKABA (a soft olive-sage yellow-green)', '#BCCC8B'],
+    sheep: ['CORAL (a soft light apricot orange)', '#EFAF76'],
+    deer: ['MINT (a soft fresh turquoise-mint)', '#6BC7C4'],
+    tiger: ['SORA (a soft pale sky blue)', '#ADD8EF'],
+  };
+  const FOX = {
+    'fox-a': 'a ROUNDER, puffier face: wider fuller cheeks with fluffy cheek fur, a SHORTER muzzle, a rounder forehead and a rounder soft head outline (like a plump round cat or rabbit face)',
+    'fox-b': 'a clearly MUCH ROUNDER, chubby, plush face: very full wide round cheeks with fluffy cheek ruff, a very short small muzzle, a round dome forehead and a nearly circular head outline (the roundest, cutest version)',
+  };
+  const foxPrompt = (id) => `EDIT the reference picture (the white nine-tail fox): keep EVERYTHING else exactly the same (same character, the two blue spiral swirls on the cheeks, the blue three-leaf mark on the forehead, the blue ear insides, the tall pointed ears exactly as they are, the fan of fluffy white tails with pale orange tips exactly as they are, sunglasses, proportions, pose, trousers, boots, drawing touch, cream background, position and size, the cream diamond-lattice trim, the pale pink-pearl clasp gem in pale gold with cream and pale-gold cords and tassels). Two changes only: (1) the FACE becomes ${FOX[id]}; the swirls and the leaf mark move with the face and stay the same size, ears and tails do not change. (2) The robe body colour (coat fabric, sleeves, hood lining) becomes a clearly RED-leaning soft vermilion red (about #E0604F, warm and gentle, a pastel storybook red, definitely not coral-rose or salmon pink), keeping the felt-like texture and shading; the trim stays cream. Do NOT change anything else. NO glow, NO blur, no text, no watermark. `;
+  const prompt = (id) => `EDIT the reference picture: keep EVERYTHING exactly the same (same character, identity, face and markings, proportions, pose, sunglasses, trousers, boots, tail, drawing touch, cream background, position and size in the picture, the cream diamond-lattice trim, the pale pink-pearl clasp gem with its pale-gold setting, the cream and pale-gold cords and tassels). The ONLY change: the main BODY COLOUR of the hooded robe (the coat fabric, the sleeves and the hood lining) becomes ${C[id][0]}, about ${C[id][1]} at mid-tone, soft and gentle (keep the felt-like texture and the shading of the fabric, only the hue changes). The cream trim must stay cream (with a very faint tint of the new colour at most). Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const ids = (process.env.ANIMALS || 'dog,sheep,deer,tiger').split(',');
+  for (const id of ids) {
+    if (!C[id] && !FOX[id]) { log(`robe-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    const refs = [uri(readFileSync(`${R}robe-${id.replace(/-[ab]$/, '')}.jpg`))];
+    const PR = FOX[id] ? foxPrompt(id) : prompt(id); writeFileSync(`${OUT}/prompt-robe-${id}.txt`, PR);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: PR, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/robe-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`robe-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`robe-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
+// ---- NN: fox without forehead mark; rabbit and bear without nose + rounder mochi-like face outline. env ANIMALS = subset (fox,rabbit,bear) ----
+if (TASK === 'nn') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.0;
+  const R = 'scripts/profileart/refs/';
+  const KEEP = 'keep EVERYTHING else exactly the same (same character, identity, proportions, pose, arms, robe colour and trim, clasp gem, cords and tassels, trousers, boots, tail, ears, sunglasses and lashes if any, drawing touch, cream background, position and size in the picture). ';
+  const P = {
+    fox: `EDIT the reference picture: ${KEEP}The ONLY change: remove the small blue three-leaf mark on the forehead completely (clean white fur there). Keep the blue cheek swirls, the blue ear insides, the nose and the round face exactly as they are. `,
+    rabbit: `EDIT the reference picture: ${KEEP}Changes only on the FACE: remove the nose and its muzzle details ENTIRELY (no nose dot, no philtrum line, no muzzle shape; only the sunglasses, the rosy cheek blushes and the small curved smile remain), and make the face outline a smooth ROUND, mochi-like head and cheek contour (slightly wider, fuller cheeks, no pointed muzzle outline). The ears stay exactly as they are. `,
+    bear: `EDIT the reference picture: ${KEEP}Changes only on the FACE: remove the nose and the cream muzzle patch ENTIRELY (no nose dot, no philtrum line, no muzzle shape; only the sunglasses, the cheek colour and the small curved smile remain, on plain fur), and make the face outline a smooth ROUND, mochi-like head and cheek contour (slightly wider, fuller cheeks, no muzzle bulge). The round ears stay exactly as they are, and the cheek swirls stay. `,
+  };
+  const ids = (process.env.ANIMALS || 'fox,rabbit,bear').split(',');
+  for (const id of ids) {
+    if (!P[id]) { log(`nn-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded, stopping`); continue; }
+    const pr = P[id] + 'Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. ';
+    const refs = [uri(readFileSync(`${R}nn-${id}.jpg`))];
+    writeFileSync(`${OUT}/prompt-nn-${id}.txt`, pr);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: pr, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/nn-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`nn-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`nn-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
+// ---- ROUND: even rounder heads for the no-nose rabbit and the fox (2 variants each). env ANIMALS = subset (rabbit-a,rabbit-b,fox-a,fox-b) ----
+if (TASK === 'round') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.0;
+  const R = 'scripts/profileart/refs/';
+  const KEEP = 'keep EVERYTHING else exactly the same (same character, identity, ears exactly as they are, sunglasses and lashes, blush, smile, markings, proportions of the body, pose, arms, robe colour and trim, clasp, cords, tassels, trousers, boots, tail or tails exactly as they are and not wider, drawing touch, cream background, position and size). ';
+  const LV = { a: 'a clearly ROUNDER head: a smooth, round, mochi-like head and cheek contour with fuller wider cheeks', b: 'a NEARLY CIRCULAR head, like a soft round mochi rice cake or a plush ball: a very smooth round contour, very full wide cheeks that bulge softly, a round dome forehead, the head a little wider than now (but still clearly a head on a normal neck-less small body, natural and cute, not a perfect ball)' };
+  const P = {
+    rabbit: (k) => `EDIT the reference picture: ${KEEP}The ONLY change is the shape of the face and head outline: ${LV[k]}; no nose and no muzzle protrusion (keep it noseless: only sunglasses, lashes, blush and small smile on plain white fur); the ears keep their size and are set on the rounder skull. `,
+    fox: (k) => `EDIT the reference picture: ${KEEP}The ONLY change is the shape of the face and head outline: ${LV[k]}; the muzzle even shorter and smaller with the same small black nose; the two blue cheek swirls stay at the same size on the fuller cheeks, the blue ear insides stay, there is NO forehead mark. `,
+  };
+  const ids = (process.env.ANIMALS || 'rabbit-a,rabbit-b,fox-a,fox-b').split(',');
+  for (const id of ids) {
+    const [an, k] = id.split('-');
+    if (!P[an] || !LV[k]) { log(`round-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded, stopping`); continue; }
+    const pr = P[an](k) + 'Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. ';
+    const refs = [uri(readFileSync(`${R}round-${an}.jpg`))];
+    writeFileSync(`${OUT}/prompt-round-${id}.txt`, pr);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: pr, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/round-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`round-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`round-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
+// ---- BROW: bear (original face) without eyebrow marks. env VAR_SUFFIX for a 2nd try ----
+if (TASK === 'brow') {
+  const { readFileSync } = await import('node:fs');
+  const pr = 'EDIT the reference picture: keep EVERYTHING exactly the same (same bear, same nose and cream muzzle, same cheek swirls, same face and head outline, ears, sunglasses, smile, proportions, pose, robe, clasp, cords, tassels, trousers, boots, tail, drawing touch, cream background, position and size). The ONLY change: remove the eyebrows completely, that is the small darker fur marks, dashes or brow lines on the fur above the sunglasses lenses, so the brown fur above the sunglasses is a clean, even fur texture with no brow marks. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. ';
+  const est = 9.0;
+  if (spent + est > CAP) log(`cap would be exceeded`);
+  else {
+    writeFileSync(`${OUT}/prompt-brow-bear.txt`, pr);
+    if (DRY) { log(`bear: DRY estimate ¥${est}`); spent += est; }
+    else try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: pr, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: [uri(readFileSync('scripts/profileart/refs/brow-bear.jpg'))] } });
+      spent += g.yen;
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/brow-bear${process.env.VAR_SUFFIX || ''}.webp`, out);
+      costs.push({ id: 'bear', yen: +g.yen.toFixed(3) });
+      log(`brow-bear: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`brow-bear: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
+// ---- R4: fox smaller perfectly round head + forehead mark (X1, X2); deer/cat/sheep with the noseless rabbit-style round face. env ANIMALS = subset (fox-1,fox-2,deer,cat,sheep) ----
+if (TASK === 'r4') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.0;
+  const R = 'scripts/profileart/refs/';
+  const KEEP = 'keep EVERYTHING else exactly the same (same character, identity, ears exactly as they are, sunglasses, markings, body, pose, arms, robe colour and trim, clasp, cords, tassels, trousers, boots, tails or tail exactly as they are and no wider, drawing touch, cream background, position and size). ';
+  const NN = (extra) => `EDIT the reference picture: ${KEEP}The ONLY change is the face: remove the nose and ALL muzzle details completely (no nose dot, no philtrum line, no muzzle shape or muzzle patch, no whisker dots), so the face is only the sunglasses, the blush and the small curved smile on plain fur, and make the head and cheek outline a smooth ROUND, mochi-like contour with slightly fuller cheeks (no muzzle protrusion), like a soft plush rabbit face. ${extra}`;
+  const FOXB = 'the two blue cheek swirls (same size, on the fuller cheeks), the blue three-leaf mark on the forehead (same blue, small, centred between the ears, it must be clearly visible), the blue ear insides, the small black nose and tiny smile';
+  const P = {
+    'fox-1': `EDIT the reference picture (the white fox): keep EVERYTHING else exactly the same (ears exactly as they are, sunglasses, body, pose, arms, red robe, pearl clasp, cords and tassels, trousers, boots, the fan of white tails exactly as they are and no wider than the body with the robe, drawing touch, cream background). The ONLY change is the HEAD: make it SMALLER, about 85 percent of its current size (the head width roughly the same as the body-with-robe shoulder width, a little less), with a PERFECT CIRCLE outline: a round, near-circular head like a ball of white fluff, very full round cheeks, a tiny short muzzle, the ears set on top of the circle at the same size as now. Keep ${FOXB}. `,
+    'fox-2': `EDIT the reference picture (the white fox): keep EVERYTHING else exactly the same (ears exactly as they are, sunglasses, body, pose, arms, red robe, pearl clasp, cords and tassels, trousers, boots, the fan of white tails exactly as they are and no wider than the body with the robe, drawing touch, cream background). The ONLY change is the HEAD: make it clearly SMALLER, about 75 percent of its current size (the head width clearly narrower than the shoulder width of the body with the robe), with a PERFECT CIRCLE outline like a ball of white fluff, extremely full round cheeks, a tiny short muzzle, the sunglasses scaled with the head, the ears set on the circle at their current size (so they look big and tall relative to the small round head). Keep ${FOXB}. `,
+    deer: NN('The large leaf-shaped ears, the tiny antler nubs and the cream spots on forehead and cheeks stay exactly as they are; the blush stays. '),
+    cat: NN('The pointed ears, the lashes at the sunglasses corners, the rosy cheeks, the tabby stripes and the tiny flower at the clasp stay; no brow marks, no forehead marks; remove the whiskers drawn at the muzzle only if they come from the muzzle (keep long fine whiskers at the cheeks). '),
+    sheep: NN('The curly cloud wool, the two golden horns, the drooping ears, the rose forehead curl and the rosy cheek blushes stay; no spots on the cheeks. '),
+  };
+  const ids = (process.env.ANIMALS || 'fox-1,fox-2,deer,cat,sheep').split(',');
+  for (const id of ids) {
+    if (!P[id]) { log(`r4-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded, stopping`); continue; }
+    const pr = P[id] + 'Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. ';
+    const refs = [uri(readFileSync(`${R}r4-${id.replace(/-\d$/, '')}.jpg`))];
+    writeFileSync(`${OUT}/prompt-r4-${id}.txt`, pr);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: pr, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/r4-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`r4-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`r4-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
+// ---- NN5: wolf, fox (X1), tiger, dog with the noseless round rabbit-style face. env ANIMALS = subset ----
+if (TASK === 'nn5') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.0;
+  const R = 'scripts/profileart/refs/';
+  const KEEP = 'keep EVERYTHING else exactly the same (same character, identity, ears exactly as they are, sunglasses, all markings, body, pose, arms, robe colour and trim, clasp, cords, tassels, trousers, boots, tail or tails exactly as they are, drawing touch, cream background, position and size). ';
+  const NN = (extra) => `EDIT the reference picture: ${KEEP}The ONLY change is the face: remove the nose and ALL muzzle details completely (no nose, no philtrum line, no muzzle shape or muzzle patch, no whisker dots, no tongue), so the face is only the sunglasses, the blush or cheek markings and a small curved smile on plain fur, and make the head and cheek outline a smooth ROUND, mochi-like contour with slightly fuller cheeks and NO muzzle protrusion (the snout is flattened away into the round face), like a soft plush rabbit face. The animal must still read through its ears, fur colour and markings. ${extra}`;
+  const P = {
+    wolf: NN('The silver cheek swirls and the white crescent moon on the forehead stay exactly. '),
+    fox: NN('The blue cheek swirls, the blue three-leaf mark on the forehead and the blue ear insides stay exactly; the head keeps its current smaller round size. '),
+    tiger: NN('The bold stripes on the forehead and cheeks and the round ears stay exactly. '),
+    dog: NN('The cream-caramel cheek swirls, the floppy ears and the cream blaze on the forehead stay exactly. '),
+  };
+  const ids = (process.env.ANIMALS || 'wolf,fox,tiger,dog').split(',');
+  for (const id of ids) {
+    if (!P[id]) { log(`nn5-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded, stopping`); continue; }
+    const pr = P[id] + 'Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. ';
+    const refs = [uri(readFileSync(`${R}nn5-${id}.jpg`))];
+    writeFileSync(`${OUT}/prompt-nn5-${id}.txt`, pr);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: pr, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/nn5-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`nn5-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`nn5-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
+// ---- W: rabbit and cat with the omega-shaped mouth (owner reference crop = 2nd picture). env ANIMALS = subset ----
+if (TASK === 'w') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.0;
+  const R = 'scripts/profileart/refs/';
+  const pr = 'EDIT the FIRST reference picture: keep EVERYTHING exactly the same (same character, identity, face outline, ears, sunglasses, lashes, blush, markings, body, pose, robe, clasp and flower if any, cords, tassels, trousers, boots, tail, drawing touch, cream background, position and size) and keep it noseless. The ONLY change: replace the small curved smile by a small omega-shaped "ω" mouth like the one in the SECOND reference picture: two soft round bumps meeting at a small central point, drawn with a single thin line in dark warm brown, with the two outer ends turning up very slightly, the same small size as the current smile (at most 20 percent wider), centred under the sunglasses. Copy ONLY the mouth shape from the second picture (nothing else of it: not its pink colour, eyes or face). No nose above the mouth. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. ';
+  const ids = (process.env.ANIMALS || 'rabbit,cat').split(',');
+  for (const id of ids) {
+    if (!['rabbit', 'cat'].includes(id)) { log(`w-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
+    const refs = [`w-${id}.jpg`, 'w-mouth.jpg'].map((x) => uri(readFileSync(R + x)));
+    writeFileSync(`${OUT}/prompt-w-${id}.txt`, pr);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: pr, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/w-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`w-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`w-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
+// ---- U7: unify the family: every animal gets the rabbit's round mochi face outline and the omega mouth (no nose). refs: [own image, rabbit w-rabbit]. env ANIMALS = subset ----
+if (TASK === 'u7') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.2;
+  const R = 'scripts/profileart/refs/';
+  const X = {
+    cat: 'The cat keeps its pointed ears, tabby stripes, lashes, rosy cheeks, tiny clasp flower and its whiskers if they fit; only the head and cheek OUTLINE changes to match the rabbit exactly in shape (the cat head is slightly different from the rabbit now: make the head contour, cheek width and chin line the same as the rabbit).',
+    dog: 'The dog keeps its floppy ears, brown and cream coat, cream blaze and the cream-caramel cheek swirls, and its curled tail; remove any snout, nose, tongue and muzzle shape.',
+    bear: 'The bear keeps its round ears, brown fur and the honey cheek swirls; REMOVE the nose and the cream muzzle patch completely, the lower face is plain brown fur like the rabbit has plain white fur.',
+    sheep: 'The sheep keeps its curly cloud-wool hood, golden curly horns, drooping ears, rose forehead curl and rosy cheek blush (no spots); the dark face gets the rabbit-like round contour inside the wool.',
+    wolf: 'The wolf keeps its tall pointed ears, blue-grey fur, cream cheeks, the silver cheek swirls, the white crescent moon on the forehead and its bushy tail; remove the snout completely so the face is round like the rabbit.',
+    tiger: 'The tiger keeps its orange fur, the bold stripes on forehead and cheeks, the round ears with cream insides and its striped tail; remove the snout and the pale muzzle shape so the face is round like the rabbit.',
+    deer: 'The fawn keeps its large leaf-shaped ears, the tiny antler nubs, the cream spots on forehead and cheeks, the blush and the lashes; remove the snout so the face is round like the rabbit.',
+    fox: 'The fox keeps its tall pointed ears with blue insides, the two blue cheek swirls, the blue three-leaf mark on the forehead, its small round head size and the fan of white tails (no wider than the body with the robe); remove the snout completely.',
+  };
+  const pr = (id) => `EDIT the FIRST reference picture (the character to edit): keep EVERYTHING exactly the same (identity, ears, sunglasses, markings, fur colours, body, pose, robe colour and trim, pale pearl clasp, cords, tassels, trousers, boots, tail, drawing touch, cream background, position and size). The ONLY changes are on the FACE, copied from the SECOND reference picture (a white rabbit): (1) the head and face OUTLINE becomes the same smooth, round, fluffy, mochi-like contour as the rabbit's, with full round cheeks and NO muzzle protrusion; (2) the mouth becomes the same small omega-shaped "ω" mouth as the rabbit's, same size, thin line in warm dark brown, centred under the sunglasses; (3) NO nose, no philtrum line, no muzzle shape, no whisker dots. Copy ONLY that face outline and mouth from the rabbit, never its colours, ears, body or costume. ${X[id]} Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const ids = (process.env.ANIMALS || 'cat,wolf,dog,bear,sheep,tiger,deer,fox').split(',');
+  for (const id of ids) {
+    if (!X[id]) { log(`u7-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
+    const p = pr(id);
+    const refs = [`u7-${id}.jpg`, 'u7-rabbit.jpg'].map((x) => uri(readFileSync(R + x)));
+    writeFileSync(`${OUT}/prompt-u7-${id}.txt`, p);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/u7-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`u7-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`u7-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
+// ---- WSIZE: rabbit omega mouth in 3 sizes (M1 1.4x, M2 1.8x, M3 2.3x). refs: [w-rabbit, mouth crop]. env ANIMALS = subset (M1,M2,M3) ----
+if (TASK === 'wsize') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.2;
+  const R = 'scripts/profileart/refs/';
+  const Z = { M1: ['about 1.4 times wider than the current mouth', 'keep the same shape'], M2: ['about 1.8 times wider than the current mouth (clearly larger)', 'add very small upturned end flicks at both outer ends like in the second reference'], M3: ['about 2.3 times wider than the current mouth (large, about one third of the face width)', 'add small upturned end flicks at both outer ends like in the second reference'] };
+  const pr = (k) => `EDIT the FIRST reference picture: keep EVERYTHING exactly the same (same rabbit, face outline, ears, sunglasses, lashes, blush, body, robe, clasp, cords, tassels, trousers, boots, tail, drawing touch, cream background, position and size) and keep it noseless. The ONLY change: make the small omega-shaped "ω" mouth BIGGER, ${Z[k][0]}, still centred under the sunglasses (it may sit slightly lower between the cheeks), keeping the same thin warm dark brown line, the two soft round bumps and the small central point; ${Z[k][1]}. The second reference picture only shows the mouth shape style (copy only the mouth shape, nothing else of it). No nose. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const ids = (process.env.ANIMALS || 'M1,M2,M3').split(',');
+  for (const id of ids) {
+    if (!Z[id]) { log(`wsize-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
+    const p = pr(id);
+    const refs = ['w-rabbit.jpg', 'w-mouth.jpg'].map((x) => uri(readFileSync(R + x)));
+    writeFileSync(`${OUT}/prompt-wsize-${id}.txt`, p);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/wsize-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`wsize-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`wsize-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
+// ---- WS: rabbit omega mouth slightly larger (S11 = 1.1x, S12 = 1.2x). refs: [w-rabbit]. env ANIMALS = subset ----
+if (TASK === 'ws') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.2;
+  const Z = { S11: 'about 1.1 times the current width (10 percent wider)', S12: 'about 1.2 times the current width (20 percent wider)' };
+  const pr = (k) => `EDIT the reference picture: keep EVERYTHING exactly the same (same rabbit, face outline, ears, sunglasses, lashes, blush, body, robe, clasp, cords, tassels, trousers, boots, tail, drawing touch, cream background, position and size) and keep it noseless. The ONLY change: make the small omega-shaped "ω" mouth slightly BIGGER, ${Z[k]}, with exactly the same shape (two soft round bumps meeting at a small central point), the same thin warm dark brown line weight, the same position centred under the sunglasses, and no extra end flicks beyond what it has now. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const ids = (process.env.ANIMALS || 'S11,S12').split(',');
+  for (const id of ids) {
+    if (!Z[id]) { log(`ws-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
+    const p = pr(id);
+    const refs = [uri(readFileSync('scripts/profileart/refs/w-rabbit.jpg'))];
+    writeFileSync(`${OUT}/prompt-ws-${id}.txt`, p);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/ws-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`ws-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`ws-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
   }
 }
 

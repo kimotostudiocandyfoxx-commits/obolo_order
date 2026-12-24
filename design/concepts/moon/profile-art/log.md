@@ -213,3 +213,52 @@
 - 2026-12-24T07:57 run done (monban-float): ¥37.19
 - 2026-12-24T08:00 deer: ok gen ¥9.79 cut ¥0.09 glass(raw) cx 511 cy 619 r 225 (total ¥9.9) 107 KB
 - 2026-12-24T08:00 run done (ears): ¥9.88
+- 2026-12-24T08:03 robe-dog: ok ¥8.44 (total ¥8.4) 160 KB
+- 2026-12-24T08:03 robe-sheep: ok ¥8.44 (total ¥16.9) 146 KB
+- 2026-12-24T08:04 robe-deer: ok ¥8.44 (total ¥25.3) 182 KB
+- 2026-12-24T08:04 robe-tiger: ok ¥8.44 (total ¥33.8) 203 KB
+- 2026-12-24T08:04 run done (robe): ¥33.76
+- 2026-12-24T08:06 float-FL1-sheet-A1: ok ¥9.46 (total ¥9.5) 122 KB
+- 2026-12-24T08:06 run done (monban-fl3): ¥9.46
+- 2026-12-24T08:07 robe-fox-a: ok ¥8.52 (total ¥8.5) 198 KB
+- 2026-12-24T08:07 robe-fox-b: ok ¥8.52 (total ¥17.0) 189 KB
+- 2026-12-24T08:07 run done (robe): ¥17.04
+- 2026-12-24T08:08 float-FL1-sheet-A2: ok ¥9.49 (total ¥9.5) 118 KB
+- 2026-12-24T08:08 run done (monban-fl3): ¥9.49
+- 2026-12-24T08:09 nn-fox: ok ¥8.40 (total ¥8.4) 182 KB
+- 2026-12-24T08:10 nn-rabbit: ok ¥8.43 (total ¥16.8) 158 KB
+- 2026-12-24T08:10 nn-bear: ok ¥8.44 (total ¥25.3) 180 KB
+- 2026-12-24T08:10 run done (nn): ¥25.26
+- 2026-12-24T08:15 round-rabbit-a: ok ¥8.43 (total ¥8.4) 159 KB
+- 2026-12-24T08:16 round-rabbit-b: ok ¥8.47 (total ¥16.9) 159 KB
+- 2026-12-24T08:16 round-fox-a: ok ¥8.44 (total ¥25.3) 179 KB
+- 2026-12-24T08:16 round-fox-b: ok ¥8.47 (total ¥33.8) 187 KB
+- 2026-12-24T08:16 run done (round): ¥33.82
+- 2026-12-24T08:18 brow-bear: ok ¥8.40 (total ¥8.4) 182 KB
+- 2026-12-24T08:18 run done (brow): ¥8.40
+- 2026-12-24T08:23 r4-fox-1: ok ¥8.48 (total ¥8.5) 173 KB
+- 2026-12-24T08:23 r4-fox-2: ok ¥8.48 (total ¥17.0) 172 KB
+- 2026-12-24T08:24 r4-deer: ok ¥8.46 (total ¥25.4) 179 KB
+- 2026-12-24T08:24 r4-cat: ok ¥8.48 (total ¥33.9) 198 KB
+- 2026-12-24T08:25 r4-sheep: ok ¥8.46 (total ¥42.4) 141 KB
+- 2026-12-24T08:25 run done (r4): ¥42.36
+- 2026-12-24T08:27 nn5-wolf: ok ¥8.47 (total ¥8.5) 186 KB
+- 2026-12-24T08:28 nn5-fox: ok ¥8.48 (total ¥17.0) 176 KB
+- 2026-12-24T08:28 nn5-tiger: ok ¥8.47 (total ¥25.4) 206 KB
+- 2026-12-24T08:29 nn5-dog: ok ¥8.48 (total ¥33.9) 157 KB
+- 2026-12-24T08:29 run done (nn5): ¥33.90
+- 2026-12-24T08:31 w-rabbit: ok ¥9.02 (total ¥9.0) 152 KB
+- 2026-12-24T08:32 w-cat: ok ¥9.02 (total ¥18.0) 192 KB
+- 2026-12-24T08:32 run done (w): ¥18.03
+- 2026-12-24T08:36 u7-cat: ok ¥10.43 (total ¥10.4) 184 KB
+- 2026-12-24T08:36 u7-wolf: ok ¥10.41 (total ¥20.8) 180 KB
+- 2026-12-24T08:37 u7-dog: ok ¥10.41 (total ¥31.3) 164 KB
+- 2026-12-24T08:37 bear: cap would be exceeded
+- 2026-12-24T08:37 run done (u7): ¥31.25
+- 2026-12-24T08:38 wsize-M1: ok ¥8.99 (total ¥9.0) 158 KB
+- 2026-12-24T08:38 wsize-M2: ok ¥9.01 (total ¥18.0) 147 KB
+- 2026-12-24T08:39 wsize-M3: ok ¥9.01 (total ¥27.0) 158 KB
+- 2026-12-24T08:39 run done (wsize): ¥27.01
+- 2026-12-24T08:48 ws-S11: ok ¥8.42 (total ¥8.4) 153 KB
+- 2026-12-24T08:49 ws-S12: ok ¥8.42 (total ¥16.8) 151 KB
+- 2026-12-24T08:49 run done (ws): ¥16.84

@@ -157,7 +157,7 @@ export function createTempleWorld(o: TempleOpts) {
   type Pickable = { t: TempleTarget; x: number; y: number; z: number; r: number };
   const pickables: Pickable[] = [
     ...A.stations.map((s) => ({ t: { kind: 'station', id: s.id } as TempleTarget, x: s.x, y: 0.95, z: s.z, r: 0.95 })),
-    { t: { kind: 'monban' }, x: A.monban.x, y: 0.55, z: A.monban.z, r: 0.75 },
+    { t: { kind: 'monban' }, x: A.monban.x, get y() { return monban.pickY; }, z: A.monban.z, r: 0.85 },
     { t: { kind: 'rocket' }, x: A.rocket.x, y: 2.6, z: A.rocket.z, r: 1.9 },
   ];
   function pick(cx: number, cy: number): TempleTarget {
@@ -314,7 +314,7 @@ export function createTempleWorld(o: TempleOpts) {
       bodyHero.tick(dt * (P.speed / U > 0.3 ? cycleRate(P.speed / U, SC.HERO_H_J) : 1));
     }
     shadow(P.x, P.z, SC.HERO_H_U * 0.34);
-    shadow(A.monban.x, A.monban.z, 0.62);
+    if (!monban.ownShadow) shadow(A.monban.x, A.monban.z, 0.62);
     for (const s of A.stations) shadow(s.x, s.z, 1.5);
     shadow(A.rocket.x, A.rocket.z, 3.0);
     for (const c of HALL_COLUMNS) shadow(c.x, c.z, 1.9); // contact shadows at the column feet
