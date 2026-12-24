@@ -99,7 +99,7 @@ try {
   // ---- (3) the walk-through on iPhone portrait 390x844 (video)
   const A = await newCtx('iphone', [390, 844], true, session);
   const { page } = A;
-  await page.goto(`${WEB}/temple?core=1`, { waitUntil: 'load', timeout: 240000 }); await templeUp(A);
+  await page.goto(`${WEB}/temple?core=1&area=hall`, { waitUntil: 'load', timeout: 240000 }); await templeUp(A);
   check('(3) the hall is up: canvas, the exit plate, three station labels', (await page.locator('[data-temple-canvas]').count()) === 1 && (await page.locator('[data-temple-exit]').count()) === 1 && (await page.locator('[data-temple-label]').count()) === 3);
   await page.waitForSelector('[data-temple-bubble]', { timeout: 15000 }); await sleep(900);
   check('(3) MONBAN greets by himself once (first line)', /ようこそ/.test(await page.locator('[data-temple-bubble]').innerText()));
@@ -171,14 +171,14 @@ try {
   check('(3) the plaza menu has the 「ほんぶへ」 entry', /ほんぶへ/.test(await page.locator('[data-nav=temple]').innerText()));
   await shot(A, '09-plaza-menu');
   await page.click('[data-nav=temple]'); await page.waitForURL('**/temple**', { timeout: 30000 }); await templeUp(A);
-  check('(3) the entry leads back into the hall', page.url().includes('/temple'));
+  check('(3) the plaza entry 「ほんぶへ」 arrives at the gate front (the default area)', page.url().includes('/temple') && (await page.getAttribute('[data-temple]', 'data-temple-area')) === 'gate');
   await closeCtx(A);
 
   // ---- (4) the other screen sizes
   for (const [w, h] of SIZES) {
     if (w === 390) continue;
     const S = await newCtx(`s${w}x${h}`, [w, h], false, session);
-    await S.page.goto(`${WEB}/temple?core=1&greet=0`, { waitUntil: 'load', timeout: 240000 }); await templeUp(S);
+    await S.page.goto(`${WEB}/temple?core=1&area=hall&greet=0`, { waitUntil: 'load', timeout: 240000 }); await templeUp(S);
     await S.page.evaluate(() => window.__temple.world.setIntro(0.35)); await sleep(700); await shot(S, '00-swoop');
     await S.page.evaluate(() => window.__temple.world.skipIntro()); await sleep(1500);
     await shot(S, '01-arrival');
@@ -188,10 +188,63 @@ try {
     await closeCtx(S);
   }
 
+  // ---- (4a) the gate front: arrival, the straight path, the door -> the hall, the hall entrance -> back to the gate (video: plaza -> gate -> path -> door -> hall -> back out)
+  {
+    const G = await newCtx('tour', [390, 844], true, session);
+    const gp = G.page;
+    await gp.goto(`${WEB}/enter?core=1`, { waitUntil: 'load', timeout: 240000 });
+    await gp.waitForSelector('[data-moon3d][data-core="1"]', { timeout: 180000 }); await gp.waitForFunction(() => !!window.__moon3d, null, { timeout: 180000 }); await hide(gp); await sleep(2500);
+    await gp.click('[data-nav-toggle]'); await sleep(400); await gp.click('[data-nav=temple]');
+    await gp.waitForURL('**/temple**', { timeout: 30000 }); await templeUp(G);
+    const areaOf = () => gp.getAttribute('[data-temple]', 'data-temple-area');
+    check('(4a) the plaza entry arrives at the gate front', (await areaOf()) === 'gate');
+    await gp.evaluate(() => window.__temple.world.setIntro(0.2)); await sleep(1500); await shot(G, '10-gate-swoop');
+    await gp.evaluate(() => window.__temple.world.skipIntro()); await sleep(1800); await shot(G, '11-gate-arrival');
+    const gs = await stats(gp); console.log('NUMBERS gate', JSON.stringify(gs)); writeFileSync(`${OUT}/numbers-gate.json`, JSON.stringify(gs, null, 1));
+    check('(4a) gate budgets: <= 45 draw calls, <= 80k triangles', gs.draws <= 45 && gs.tris <= 80000, `draws ${gs.draws} tris ${gs.tris}`);
+    const g0 = await hero(gp);
+    const hp2 = await gp.evaluate(() => { const c = document.querySelector('[data-temple-canvas]').getBoundingClientRect(); return { x: c.width / 2, y: c.height * 0.5 }; });
+    await gp.mouse.move(hp2.x, hp2.y + 200); await gp.mouse.down(); await gp.mouse.move(hp2.x, hp2.y + 40, { steps: 6 });
+    await sleep(6000); await shot(G, '12-path-walk');
+    const g1 = await hero(gp);
+    check('(4a) holding walks the hero up the path toward the gate', g1.z < g0.z - 3, `${g0.z.toFixed(1)} -> ${g1.z.toFixed(1)}`);
+    // through the gate and on to the door: keep holding until the hall is up (the door is the exit)
+    let seenThroughGate = false;
+    for (let i = 0; i < 120 && (await areaOf()) === 'gate'; i++) { await sleep(500); const h = await hero(gp); if (h.z < -2.5 && !seenThroughGate) { seenThroughGate = true; await shot(G, '13-through-gate'); } if (h.z < -20 && i % 4 === 0) await shot(G, '14-near-door'); }
+    await gp.mouse.up();
+    check('(4a) the hero passes through the gate along the straight path', seenThroughGate);
+    await gp.waitForFunction(() => document.querySelector('[data-temple]')?.getAttribute('data-temple-area') === 'hall' && document.querySelector('[data-temple]')?.getAttribute('data-temple-ready') === '1', null, { timeout: 60000 });
+    await gp.waitForFunction(() => !!window.__temple?.world.stats().heroReady, null, { timeout: 60000 }); await sleep(1800); await shot(G, '15-hall-after-door');
+    check('(4a) reaching the door fades into the hall (area hall, hero near the entrance)', (await areaOf()) === 'hall' && (await hero(gp)).z > 7);
+    // back out: walk south through the hall entrance
+    await gp.mouse.move(hp2.x, hp2.y - 60); await gp.mouse.down(); await gp.mouse.move(hp2.x, hp2.y + 220, { steps: 6 });
+    for (let i = 0; i < 60 && (await areaOf()) === 'hall'; i++) await sleep(400);
+    await gp.mouse.up();
+    await gp.waitForFunction(() => document.querySelector('[data-temple]')?.getAttribute('data-temple-area') === 'gate' && document.querySelector('[data-temple]')?.getAttribute('data-temple-ready') === '1', null, { timeout: 60000 });
+    await gp.waitForFunction(() => !!window.__temple?.world.stats().heroReady, null, { timeout: 60000 }); await sleep(1800); await shot(G, '16-back-at-the-door');
+    check('(4a) walking out of the hall entrance arrives at the gate front, at the door', (await areaOf()) === 'gate' && (await hero(gp)).z < -24);
+    check('(4a) no horizontal overflow at the gate', !(await hScroll(gp)));
+    await closeCtx(G);
+    for (const [w, h] of SIZES) {
+      if (w === 390) continue;
+      const S = await newCtx(`g${w}x${h}`, [w, h], false, session);
+      await S.page.goto(`${WEB}/temple?core=1&area=gate`, { waitUntil: 'load', timeout: 240000 }); await templeUp(S); await S.page.evaluate(() => window.__temple.world.skipIntro()); await sleep(1500);
+      await shot(S, '01-gate'); check(`(4a) ${w}x${h}: gate front, no overflow`, !(await hScroll(S.page))); await closeCtx(S);
+    }
+    // the concept next to the 3D gate view
+    const V2 = await newCtx('gview', [390, 844], false, session);
+    await V2.page.goto(`${WEB}/temple?core=1&area=gate`, { waitUntil: 'load', timeout: 240000 }); await templeUp(V2);
+    await V2.page.evaluate(() => { const w = window.__temple.world; w.skipIntro(); w.cam.fov = 62; w.cam.updateProjectionMatrix(); w.debugCam([0, 3.4, 19], [0, 6.0, -10]); }); await sleep(1800);
+    await V2.page.addStyleTag({ content: '[data-temple-exit]{display:none!important}' }); await shot(V2, 'gate-view'); await closeCtx(V2);
+    const ROOT2 = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+    execFileSync('python3', ['-c', `from PIL import Image\nc=Image.open('/root/.claude/uploads/794a7819-a302-59ed-8e14-86bdf35a73e4/b896a259-image.webp').convert('RGB');s=Image.open('${OUT}/shots/gview-gate-view.png').convert('RGB')\nH=1100\nc=c.resize((int(c.width*H/c.height),H));s=s.resize((int(s.width*H/s.height),H))\nout=Image.new('RGB',(c.width+s.width+30,H),(255,255,255));out.paste(c,(0,0));out.paste(s,(c.width+30,0));out.save('${OUT}/shots/compare-gate.png')`]);
+    void ROOT2;
+  }
+
   // ---- (4b) the concept side by side: the same hall seen from the entrance at eye height (a still-only camera, not a gameplay view), next to design/concepts/earth-temple/hq/hall.webp
   {
     const V = await newCtx('view', [390, 844], false, session);
-    await V.page.goto(`${WEB}/temple?core=1&greet=0`, { waitUntil: 'load', timeout: 240000 }); await templeUp(V);
+    await V.page.goto(`${WEB}/temple?core=1&area=hall&greet=0`, { waitUntil: 'load', timeout: 240000 }); await templeUp(V);
     await V.page.evaluate(() => { const w = window.__temple.world; w.skipIntro(); w.cam.fov = 64; w.cam.updateProjectionMatrix(); w.debugCam([0, 2.3, 13.4], [0, 4.4, -12]); }); await sleep(1800);
     await V.page.addStyleTag({ content: '[data-temple-exit],[data-temple-label],[data-temple-bubble-wrap]{display:none!important}' });
     await shot(V, 'hall-view');
@@ -203,7 +256,7 @@ try {
 
   // ---- (5) no WebGL: the calm still with the same three buttons
   const F = await newCtx('fallback', [390, 844], false, session);
-  await F.page.goto(`${WEB}/temple?core=1&nowebgl=1`, { waitUntil: 'load', timeout: 240000 }); await F.page.waitForSelector('[data-temple-fallback]', { timeout: 60000 }); await hide(F.page); await sleep(800); await shot(F, '01-fallback');
+  await F.page.goto(`${WEB}/temple?core=1&area=hall&nowebgl=1`, { waitUntil: 'load', timeout: 240000 }); await F.page.waitForSelector('[data-temple-fallback]', { timeout: 60000 }); await hide(F.page); await sleep(800); await shot(F, '01-fallback');
   check('(5) no WebGL: the still of the hall with the same three buttons and the exit', (await F.page.locator('[data-temple-station]').count()) === 3 && (await F.page.locator('[data-temple-exit]').count()) === 1);
   await F.page.click('[data-temple-station=rules]'); await F.page.waitForSelector('[data-temple-sheet=rules]'); await shot(F, '02-fallback-rules');
   check('(5) a button in the still opens the same sheet', true);

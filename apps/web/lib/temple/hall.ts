@@ -11,8 +11,13 @@ export type Solid = { x: number; z: number; r: number };
 export type StationId = 'invite' | 'mana' | 'rules';
 export type Spot = { x: number; z: number };
 export type Station = Spot & { id: StationId; /** the walking-up spot in front of it (where the hero stops) */ stand: Spot; label: string };
+export type AreaExit = { x0: number; x1: number; z0: number; z1: number; /** the area id the walker goes to when it stands inside this rectangle */ to: string };
 export type Area = {
   id: string;
+  /** doors to other areas (the host fades to the next scene) */
+  exits?: AreaExit[];
+  /** where the walker appears when it comes from another area: by the area id it came from (default: `start`) */
+  arrive?: Record<string, Spot & { face?: number }>;
   /** the walkable rectangle (before the walker's own radius): inside the walls, short of the entrance so the follow camera never has the room's edge in view */
   bounds: { x0: number; x1: number; z0: number; z1: number };
   /** the room's walls (the visual shell); the follow camera stands up to ~6.4 behind the walker, so the shell reaches well past the walkable south edge */
@@ -22,8 +27,8 @@ export type Area = {
   /** round obstacles (columns, the dais, the desks); the walker's radius is added by `stepWalk` */
   solids: Solid[];
   stations: Station[];
-  monban: Spot & { r: number };
-  rocket: Spot & { r: number };
+  monban?: Spot & { r: number };
+  rocket?: Spot & { r: number };
 };
 
 /** the walker's own radius (avatar heights): the standing Moon body is ~0.31 wide at the default scale */
@@ -53,6 +58,8 @@ export const HALL: Area = {
   stations,
   monban,
   rocket: { x: DAIS.x, z: DAIS.z, r: 1.3 },
+  exits: [{ x0: -1.8, x1: 1.8, z0: 9.9, z1: 14, to: 'gate' }],
+  arrive: { gate: { x: 0, z: 8.9, face: Math.PI } },
 };
 export const HALL_DAIS = DAIS;
 export const HALL_COLUMNS = columns;
@@ -121,7 +128,9 @@ export function stationNear(a: Area, x: number, z: number, near = STATION_NEAR):
 }
 /** the hero's stopping spot for a station: its authored stand spot moved to the nearest walkable point */
 export const standSpot = (a: Area, s: Station): Spot => settle(a, s.stand.x, s.stand.z);
-export const monbanNear = (a: Area, x: number, z: number, near = MONBAN_NEAR): boolean => Math.hypot(a.monban.x - x, a.monban.z - z) <= near;
+export const monbanNear = (a: Area, x: number, z: number, near = MONBAN_NEAR): boolean => !!a.monban && Math.hypot(a.monban.x - x, a.monban.z - z) <= near;
+/** the exit the point stands in, or null */
+export const exitAt = (a: Area, x: number, z: number): AreaExit | null => a.exits?.find((e) => x >= e.x0 && x <= e.x1 && z >= e.z0 && z <= e.z1) ?? null;
 
 /** a tap on a thing: the walk-up plan. 'open' = the hero is already there; otherwise the spot to walk to, then open on arrival */
 export type TapPlan = { type: 'open' } | { type: 'walk'; to: Spot };

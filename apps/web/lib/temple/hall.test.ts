@@ -10,12 +10,13 @@ describe('the hall layout', () => {
       expect(isWalkable(HALL, p.x, p.z), s.id).toBe(true);
       expect(Math.hypot(p.x - s.x, p.z - s.z), s.id).toBeLessThanOrEqual(STATION_NEAR);
     }
-    expect(Math.hypot(HALL.start.x - HALL.monban.x, HALL.start.z - HALL.monban.z)).toBeGreaterThan(1.5);
+    expect(Math.hypot(HALL.start.x - HALL.monban!.x, HALL.start.z - HALL.monban!.z)).toBeGreaterThan(1.5);
   });
-  it('the three stations are the three the owner asked for, and the area registry falls back to the hall', () => {
+  it('the three stations are the three the owner asked for, and the area registry falls back to the gate front', () => {
     expect(HALL.stations.map((s) => s.id)).toEqual(['invite', 'mana', 'rules']);
-    expect(areaOf('nope').id).toBe('hall');
-    expect(areaOf(null).id).toBe('hall');
+    expect(areaOf('nope').id).toBe('gate');
+    expect(areaOf(null).id).toBe('gate');
+    expect(areaOf('hall').id).toBe('hall');
   });
 });
 
@@ -81,5 +82,30 @@ describe('station triggers', () => {
       }
       expect(arrived, s.id).toBe(true);
     }
+  });
+});
+
+import { GATE } from './gate';
+import { exitAt } from './hall';
+describe('the gate front', () => {
+  it('starts walkable, the gate opening and the path to the door are clear, the door is an exit to the hall and the hall entrance an exit back', () => {
+    expect(isWalkable(GATE, GATE.start.x, GATE.start.z)).toBe(true);
+    for (let z = GATE.start.z; z > GATE.bounds.z0 + 0.5; z -= 0.5) expect(isWalkable(GATE, 0, z), `z=${z}`).toBe(true);
+    expect(exitAt(GATE, 0, -27)?.to).toBe('hall');
+    expect(exitAt(GATE, 0, 5)).toBeNull();
+    expect(exitAt(HALL, 0, 10.05)?.to).toBe('gate');
+    expect(exitAt(HALL, 0, 7)).toBeNull();
+    expect(isWalkable(HALL, HALL.arrive!.gate.x, HALL.arrive!.gate.z)).toBe(true);
+    expect(isWalkable(GATE, GATE.arrive!.hall.x, GATE.arrive!.hall.z)).toBe(true);
+    expect(exitAt(HALL, HALL.arrive!.gate.x, HALL.arrive!.gate.z)).toBeNull();
+    expect(exitAt(GATE, GATE.arrive!.hall.x, GATE.arrive!.hall.z)).toBeNull();
+  });
+  it('the walls beside the gate stop the walker; walking straight from the start reaches the door exit', () => {
+    const st = newWalk(GATE);
+    for (let i = 0; i < 60 * 30; i++) stepWalk(GATE, st, { hold: true, dx: 0, dz: -1, amt: 1 }, 1 / 60, 2.5);
+    expect(exitAt(GATE, st.x, st.z)?.to).toBe('hall');
+    const w2 = { ...newWalk(GATE), x: 7, z: 3 };
+    for (let i = 0; i < 60 * 8; i++) stepWalk(GATE, w2, { hold: true, dx: 0, dz: -1, amt: 1 }, 1 / 60, 2.5);
+    expect(w2.z).toBeGreaterThan(-1.5); // held back by the wall line (z = -2)
   });
 });

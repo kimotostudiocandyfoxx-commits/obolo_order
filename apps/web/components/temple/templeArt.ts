@@ -361,3 +361,106 @@ export function lanternTex(): THREE.CanvasTexture {
 export const FLOOR_WASH: Partial<Record<FloorId, [string, string]>> = { f: ['#f3dfe8', '#e6def5'], g: ['#e2f1e8', '#e1edf7'], h: ['#f7dde0', '#f6e6d4'], i: ['#ebe5f4', '#e4e6f3'], i0: ['#ebe5f4', '#f6f1e2'], j: ['#fbefc6', '#f8d9c8'], k: ['#d7ddf2', '#e6dff4'] };
 export const washAt = (x: number, z: number) => 0.5 + 0.5 * (Math.sin(x * 0.55 + 1.3) * Math.sin(z * 0.23 + 0.7) * 0.7 + Math.sin(x * 0.21 - z * 0.37 + 2.1) * 0.5 + Math.sin(z * 0.61 + x * 0.17) * 0.2);
 
+
+// ---------------------------------------------------------------- the gate front (meadow) textures
+/** the meadow: soft pastel green with long painted brush strokes (light and deep), tiny white / pink / lavender / yellow flower dabs; one seamless 512 px tile (repeated every 12 units) */
+export function meadowTex(): THREE.CanvasTexture {
+  const S = 512;
+  const t = canvasTex(S, S, (g) => {
+    const r = rng(61);
+    g.fillStyle = '#c3e3a6'; g.fillRect(0, 0, S, S);
+    mottle(g, r, S, ['#d4ecb4', '#b4d996', '#e2f0bf', '#a9d29a'], 40, 0.2);
+    for (let i = 0; i < 260; i++) { const x = r() * S, y = r() * S, len = 14 + r() * 34; g.save(); g.translate(x, y); g.rotate(-1.3 + (r() - 0.5) * 0.7); g.strokeStyle = r() < 0.5 ? '#9fcd86' : '#dcefb8'; g.globalAlpha = 0.25 + r() * 0.3; g.lineWidth = 1.4 + r() * 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.lineTo(len * 0.3, -len); g.stroke(); g.restore(); }
+    g.globalAlpha = 1;
+    const cols = ['#ffffff', '#fbd9e3', '#d9cdf0', '#fff0a8', '#ffffff'];
+    for (let i = 0; i < 90; i++) { g.fillStyle = cols[i % cols.length]; g.globalAlpha = 0.85; const x = r() * S, y = r() * S; g.beginPath(); g.arc(x, y, 1.6 + r() * 2, 0, 6.3); g.fill(); }
+    g.globalAlpha = 1;
+    grain(g, r, S, 2500);
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  return t;
+}
+/** the pale stone path: irregular cream slabs with a soft brown brush edge, tinted pink/lavender here and there, grass tufts between (one tile = 3 x 3 units) */
+export function pathTex(): THREE.CanvasTexture {
+  const W = 256, H = 256;
+  const t = canvasTex(W, H, (g) => {
+    const r = rng(67);
+    g.fillStyle = '#e9dcc4'; g.fillRect(0, 0, W, H);
+    const slabs = [[0, 0, 130, 90], [130, 0, 126, 100], [0, 90, 96, 80], [96, 100, 160, 70], [0, 170, 150, 86], [150, 170, 106, 86]];
+    const tones = ['#f8f1e2', '#f5ead9', '#f8ede8', '#f3ecf1', '#f8f1e2', '#f4eadb'];
+    slabs.forEach(([x, y, w, h], i) => { g.fillStyle = tones[i]; g.beginPath(); g.roundRect(x + 4, y + 4, w - 8, h - 8, 14); g.fill(); g.strokeStyle = '#8a5f3c'; g.globalAlpha = 0.4; g.lineWidth = 2.4; g.stroke(); g.globalAlpha = 1; });
+    mottle(g, r, W, ['#f6dde0', '#e4daf0', '#fffaf0'], 14, 0.2);
+    grain(g, r, W, 1200);
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  return t;
+}
+/** a painted daytime sky for the meadow: blue to pale gradient, soft clouds, layered lavender-blue mountains at the horizon (equirect; the horizon is the middle row) */
+export function meadowSkyTex(): THREE.CanvasTexture {
+  const W = 1024, H = 512;
+  return canvasTex(W, H, (g) => {
+    const r = rng(71);
+    const gr = g.createLinearGradient(0, 0, 0, H / 2);
+    gr.addColorStop(0, '#86bbea'); gr.addColorStop(0.55, '#b7d8f3'); gr.addColorStop(1, '#eaf2f8');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H / 2);
+    g.fillStyle = '#e4efe0'; g.fillRect(0, H / 2, W, H / 2);
+    for (let n = 0; n < 26; n++) { const x = r() * W, y = 40 + r() * 150, s = 0.7 + r() * 1.3; g.fillStyle = 'rgba(255,255,255,0.82)'; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(x + k * 26 * s, y + (k % 2) * 8, 34 * s, 16 * s, 0, 0, 6.3); g.fill(); } g.fillStyle = 'rgba(206,215,240,0.45)'; g.beginPath(); g.ellipse(x + 60 * s, y + 14 * s, 90 * s, 8 * s, 0, 0, 6.3); g.fill(); }
+    for (const [col, amp, base, seed] of [['#c9cfe8', 46, 0.5, 3], ['#b9bfe0', 34, 0.505, 8], ['#cfc4e6', 22, 0.512, 5]] as const) {
+      g.fillStyle = col; g.beginPath(); g.moveTo(0, H / 2 + 6);
+      for (let x = 0; x <= W; x += 8) g.lineTo(x, H * base - amp * (0.5 + 0.5 * Math.sin(x * 0.011 + seed) * Math.sin(x * 0.0043 + seed * 2)) - amp * 0.3 * Math.sin(x * 0.03 + seed));
+      g.lineTo(W, H / 2 + 6); g.closePath(); g.fill();
+    }
+    g.fillStyle = 'rgba(240,232,247,0.6)'; g.fillRect(0, H / 2 - 18, W, 26);
+  });
+}
+/** a tuft of grass blades (transparent around it), for the instanced grass cards */
+export function grassTex(): THREE.CanvasTexture {
+  const S = 128;
+  return canvasTex(S, S, (g) => {
+    const r = rng(73); g.clearRect(0, 0, S, S);
+    for (let i = 0; i < 16; i++) { const x = 24 + r() * 80, h = 40 + r() * 70, lean = (r() - 0.5) * 36; g.fillStyle = ['#9fcd86', '#b8dc98', '#86bd79', '#cfe8a8'][i % 4]; g.beginPath(); g.moveTo(x - 4, S); g.quadraticCurveTo(x + lean * 0.3, S - h * 0.6, x + lean, S - h); g.quadraticCurveTo(x + lean * 0.4 + 2, S - h * 0.5, x + 4, S); g.closePath(); g.fill(); }
+  });
+}
+/** a flower on a stem: grey-white petals and a yellow heart (tinted pink / white / lavender per instance), a light green stem */
+export function flowerTex(): THREE.CanvasTexture {
+  const S = 128;
+  return canvasTex(S, S, (g) => {
+    g.clearRect(0, 0, S, S);
+    g.strokeStyle = '#d6ecc4'; g.lineWidth = 3; g.beginPath(); g.moveTo(S / 2, S); g.quadraticCurveTo(S / 2 + 6, S * 0.6, S / 2, S * 0.38); g.stroke();
+    g.fillStyle = '#d9f0c6'; g.beginPath(); g.ellipse(S / 2 + 12, S * 0.72, 12, 5, -0.5, 0, 6.3); g.fill();
+    g.fillStyle = '#ffffff';
+    for (let k = 0; k < 6; k++) { const a = (k / 6) * 6.283; g.beginPath(); g.ellipse(S / 2 + Math.cos(a) * 15, S * 0.32 + Math.sin(a) * 15, 11, 7, a, 0, 6.3); g.fill(); }
+    g.fillStyle = '#ffe9a0'; g.beginPath(); g.arc(S / 2, S * 0.32, 8, 0, 6.3); g.fill();
+  });
+}
+/** a flowering tree: brown trunk, a cloud crown of pink and white blossom lumps with a soft brown brush edge (transparent around it) */
+export function treeTex(): THREE.CanvasTexture {
+  const W = 256, H = 320;
+  return canvasTex(W, H, (g) => {
+    const r = rng(79); g.clearRect(0, 0, W, H);
+    g.fillStyle = '#b08a68'; g.beginPath(); g.moveTo(W / 2 - 14, H); g.lineTo(W / 2 - 8, H * 0.55); g.lineTo(W / 2 + 8, H * 0.55); g.lineTo(W / 2 + 14, H); g.closePath(); g.fill();
+    g.strokeStyle = '#8a5f3c'; g.globalAlpha = 0.5; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1;
+    for (let i = 0; i < 38; i++) {
+      const a = r() * 6.283, rr = r() * 80, x = W / 2 + Math.cos(a) * rr * 1.15, y = H * 0.36 + Math.sin(a) * rr * 0.85, s = 24 + r() * 22;
+      g.fillStyle = ['#f9d4e0', '#fff5f8', '#f4bfd1', '#ffffff', '#fbe3ea', '#ead9f2'][i % 6];
+      g.beginPath(); g.arc(x, y, s, 0, 6.3); g.fill(); g.strokeStyle = '#8a5f3c'; g.globalAlpha = 0.18; g.lineWidth = 1.5; g.stroke(); g.globalAlpha = 1;
+    }
+  });
+}
+/** the temple's main door: a lavender double door under a round arch (transparent corners), gold star, handles, a soft brown brush edge */
+export function doorTex(): THREE.CanvasTexture {
+  const W = 256, H = 384;
+  return canvasTex(W, H, (g) => {
+    g.clearRect(0, 0, W, H);
+    const rad = W / 2 - 6;
+    const path = () => { g.beginPath(); g.moveTo(6, H); g.lineTo(6, 6 + rad); g.arc(W / 2, 6 + rad, rad, Math.PI, 0); g.lineTo(W - 6, H); g.closePath(); };
+    path(); g.fillStyle = '#c6b8e6'; g.fill();
+    g.save(); path(); g.clip();
+    g.fillStyle = '#d7cbee'; g.fillRect(W / 2 + 3, 0, W, H); g.fillStyle = 'rgba(255,255,255,0.2)'; g.fillRect(14, 0, 20, H);
+    g.restore();
+    g.strokeStyle = PAL.gold; g.lineWidth = 6; path(); g.stroke(); g.lineWidth = 4; g.beginPath(); g.moveTo(W / 2, 6); g.lineTo(W / 2, H); g.stroke();
+    g.fillStyle = PAL.gold; g.beginPath(); for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 4, rr = k % 2 ? 9 : 28; g.lineTo(W / 2 + Math.cos(a) * rr, 120 + Math.sin(a) * rr); } g.closePath(); g.fill();
+    g.beginPath(); g.arc(W / 2 - 16, H * 0.62, 6, 0, 6.3); g.arc(W / 2 + 16, H * 0.62, 6, 0, 6.3); g.fill();
+    g.strokeStyle = BROWN; g.globalAlpha = 0.5; g.lineWidth = 3; g.stroke(); g.globalAlpha = 1;
+  });
+}
