@@ -224,6 +224,15 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
       });
       for (const ob of standIn) ob.visible = false;
     }).catch(() => undefined);
+    // ---- the painted main door (A9: the generated door picture with its stone frame and ivy, 683x1024, alpha cut) stands in front of the temple model's own (blurry, 1024 px for the whole building) door ----
+    new THREE.TextureLoader().load('/temple/gate/door.webp', (t) => {
+      if (gone) { t.dispose(); return; }
+      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      const D = { y: 1.0, h: 5.4, z: DOOR_Z + 0.12, x: 0 }, w = D.h * (683 / 1024);
+      const g = new THREE.PlaneGeometry(w, D.h); g.translate(D.x, D.y + D.h / 2, D.z);
+      const dm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(t), transparent: true, alphaTest: 0.35 }), 'gdoorpaint'));
+      const mesh = Object.assign(new THREE.Mesh(keep(g), dm), { frustumCulled: false, name: 'doorpaint' }); group.add(mesh);
+    });
     // ---- vines (A8: a painted alpha strip, two on each pillar, hung on the arch's front face) ----
     new THREE.TextureLoader().load('/temple/gate/vine.webp', (t) => {
       if (gone) { t.dispose(); return; }

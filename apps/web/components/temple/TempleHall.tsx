@@ -105,7 +105,7 @@ export function TempleHall() {
     let gone = false;
     let w: TempleWorld | null = null;
     if (coreOn) setStandInPool(true);
-    const gateGen = params.get('gate') === 'gen';
+    const gateGen = params.get('gate') !== 'proc'; // generated gate is the default; ?gate=proc keeps the procedural one
     const area = areaFor(areaId, gateGen);
     const arrive = cameFrom.current ? area.arrive?.[cameFrom.current] : undefined;
     void (headsRef.current ??= loadCoreHeads(coreOn ? CORE_LOOK_WAIT_MS : undefined)).then((heads) => {
