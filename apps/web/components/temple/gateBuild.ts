@@ -146,7 +146,7 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
   // ---- the meadow ground (one bent mesh, painted tile + a soft haze toward the far edge) and the path ----
   {
     const X = 130, Z = 150, cz = -30;
-    const g = new THREE.PlaneGeometry(X, Z, o.gen ? 46 : o.light ? 52 : 72, o.gen ? 50 : o.light ? 56 : 78); /* gen: the triangle budget goes to the models */ g.rotateX(-Math.PI / 2); g.translate(0, 0, cz);
+    const g = new THREE.PlaneGeometry(X, Z, o.gen ? 32 : o.light ? 52 : 72, o.gen ? 36 : o.light ? 56 : 78); /* gen: the triangle budget goes to the models */ g.rotateX(-Math.PI / 2); g.translate(0, 0, cz);
     const pos = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute, cols = new Float32Array(pos.count * 3);
     const haze = new THREE.Color('#e6eddc');
     for (let i = 0; i < pos.count; i++) {
@@ -238,14 +238,22 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
       if (gone) { t.dispose(); return; }
       t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
       const H = 6.6, Wd = H * (137 / 1024), vs: Part[] = [];
-      for (const [x, y0, h] of [[-4.85, 0.9, 6.6], [-3.75, 1.6, 5.4], [3.75, 1.6, 5.4], [4.85, 0.9, 6.6]] as const) { const q = new THREE.PlaneGeometry(Wd * (h / H), h); q.translate(x, y0 + h / 2, GATE_Z + 1.06); vs.push(q); }
+      for (const [x, y0, h] of [[-5.05, 0.9, 6.6], [-3.55, 1.6, 5.4], [3.55, 1.6, 5.4], [5.05, 0.9, 6.6]] as const) { const q = new THREE.PlaneGeometry(Wd * (h / H), h); q.translate(x, y0 + h / 2, GATE_Z + 1.06); vs.push(q); }
       const vm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(t), transparent: true, alphaTest: 0.5 }), 'gvine'));
       group.add(Object.assign(new THREE.Mesh(keep(merge(vs)), vm), { frustumCulled: false }));
     });
+    // ---- the two lavender banners (the painted procedural banner texture) hang on the arch pillars' front faces, between the vines (the concept has them there) ----
+    {
+      const bs: Part[] = [];
+      for (const sx of [-1, 1]) { const b = new THREE.PlaneGeometry(1.15, 4.1); b.translate(sx * 4.3, 4.9, GATE_Z + 1.12); bs.push(b); }
+      const bm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(bannerTex()), transparent: true, alphaTest: 0.4 }), 'gbanner2'));
+      group.add(Object.assign(new THREE.Mesh(keep(merge(bs)), bm), { frustumCulled: false, name: 'banners' }));
+    }
     // ---- the rest of the kit (optional models: A5 cypress, A6 flowering tree, A7 urn, A3b low house), each one InstancedMesh (one draw) ----
     const kit: Record<string, { x: number; z: number; s: number; ry?: number }[]> = {
-      cypress: [[6.4, 8.5], [8.6, -9], [5.9, -24.5]].flatMap(([x, z], i) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 0.85 + ((i * 3 + (sx > 0 ? 1 : 0)) % 4) * 0.1, ry: i * 1.9 + sx }))),
-      tree: [[9.8, 9], [12.5, 2.5], [10.2, -16]].flatMap(([x, z], i) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 0.9 + ((i + (sx > 0 ? 1 : 0)) % 3) * 0.12, ry: i * 2.3 + sx }))),
+      // the cypress rows (concept: tall dark columns all along the path and behind the walls); x is the right-hand side, mirrored to the left with a different size
+      cypress: ([[6.4, 8.5], [8.6, -9], [5.9, -24.5], [10.8, -6.5], [15.5, -9], [12.5, -14.5], [8.4, -19.5], [14.5, -22], [10.4, -26]] as [number, number][]).flatMap(([x, z], i) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 0.8 + ((i * 3 + (sx > 0 ? 1 : 0)) % 5) * 0.09, ry: Math.sin(i * 1.9 + sx) * 0.3 }))), // the painted cypress is projected from the front (the camera never turns), so it is only turned a little
+      tree: [[9.8, 9], [12.5, 2.5], [10.2, -16], [13.5, -11], [7.6, -13]].flatMap(([x, z], i) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 0.9 + ((i + (sx > 0 ? 1 : 0)) % 3) * 0.12, ry: i * 2.3 + sx }))),
       urn: [[6.9, GATE_Z + 1.4], [2.7, -18]].flatMap(([x, z]) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 1 }))),
       house: [[-17.5, GATE_Z - 2.5, 0.35], [17.5, GATE_Z - 1.5, -0.3]].map(([x, z, ry]) => ({ x, z, s: 1, ry })),
     };

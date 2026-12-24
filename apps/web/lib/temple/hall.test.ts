@@ -86,6 +86,7 @@ describe('station triggers', () => {
 });
 
 import { GATE, GATE_GEN, GATE_Z } from './gate';
+import { gateIsGen } from './areas';
 import { exitAt } from './hall';
 describe('the gate front', () => {
   it('starts walkable, the gate opening and the path to the door are clear, the door is an exit to the hall and the hall entrance an exit back', () => {
@@ -125,5 +126,11 @@ describe('temple walking speed = the Moon plaza on screen', () => {
     const { screenSpeedK, TEMPLE_SPEED_K, HALL_CAM, GATE_CAM } = await import('./hall');
     expect(Math.abs(screenSpeedK(HALL_CAM.fov, HALL_CAM.dist) - TEMPLE_SPEED_K)).toBeLessThan(0.02);
     expect(Math.abs(screenSpeedK(GATE_CAM.fov, GATE_CAM.dist) / TEMPLE_SPEED_K - 1)).toBeLessThan(0.05);
+  });
+  it('the generated gate is the default; ?gate=proc keeps the procedural one', () => {
+    expect(gateIsGen('')).toBe(true);
+    expect(gateIsGen('?core=1&area=gate')).toBe(true);
+    expect(gateIsGen('?gate=gen')).toBe(true);
+    expect(gateIsGen('?gate=proc')).toBe(false);
   });
 });

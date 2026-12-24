@@ -8,7 +8,7 @@ import { KIT_MEMBERS, realStandInKit, setStandInPool } from '@/lib/moon3d/friend
 import { DEFAULT_ROBE_STYLE } from '@/lib/memberColor/robeRecolour';
 import { memberColorOf } from '@/lib/planet/memberColor';
 import { FIG_BODY } from '@/lib/trip3d/moonWalk';
-import { areaFor, areaOf } from '@/lib/temple/areas';
+import { areaFor, areaOf, gateIsGen } from '@/lib/temple/areas';
 import { memberInvites, featureOff } from '@/lib/core/invites';
 import { InviteSheet } from '@/components/enter/InviteSheet';
 import { ROUTES } from '@/lib/core/newWorld';
@@ -105,7 +105,7 @@ export function TempleHall() {
     let gone = false;
     let w: TempleWorld | null = null;
     if (coreOn) setStandInPool(true);
-    const gateGen = params.get('gate') !== 'proc'; // generated gate is the default; ?gate=proc keeps the procedural one
+    const gateGen = gateIsGen(window.location.search); // generated gate is the default; ?gate=proc keeps the procedural one
     const area = areaFor(areaId, gateGen);
     const arrive = cameFrom.current ? area.arrive?.[cameFrom.current] : undefined;
     void (headsRef.current ??= loadCoreHeads(coreOn ? CORE_LOOK_WAIT_MS : undefined)).then((heads) => {
