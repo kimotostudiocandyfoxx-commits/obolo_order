@@ -104,3 +104,8 @@
 - 2026-12-24T05:17 finalac-panda: ok ¥7.78 (total ¥15.6) 111 KB
 - 2026-12-24T05:17 finalac-tiger: ok ¥7.77 (total ¥23.3) 144 KB
 - 2026-12-24T05:17 run done (finalac): ¥23.32
+- 2026-12-24T05:19 P1: ok ¥7.51 (total ¥7.5) 183 KB
+- 2026-12-24T05:19 P2: ok ¥7.52 (total ¥15.0) 138 KB
+- 2026-12-24T05:19 P3: ok ¥7.52 (total ¥22.6) 120 KB
+- 2026-12-24T05:20 P4: ok ¥7.57 (total ¥30.1) 159 KB
+- 2026-12-24T05:20 run done (monban): ¥30.12
