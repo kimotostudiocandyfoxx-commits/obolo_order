@@ -1,0 +1,38 @@
+# MONBAN: proportion proposals + turnaround (concept, for 3D modelling)
+
+Source: `reference-current.webp` (crop of `../hq/monban.webp`). Generated with the dispatch-only lab workflow `profileart-lab.yml`, tasks `monban` and `monban-turn` (`scripts/profileart/make.mjs`), model `openai:gpt-image@2.5-sunburst` (high, 1024x1536) with the reference image. Raw outputs also live in `design/concepts/moon/profile-art/monban-*.webp`.
+
+Overview: `sheet-monban.webp`
+
+| file | what | cost |
+|---|---|---|
+| monban-P1.webp | P1 current proportion, ~2 heads, cocoon-like | ¥7.51 |
+| monban-P2.webp | P2 ~2.6 heads: a little neck/shoulder, longer sleeves, flared longer skirt, smaller hood | ¥7.52 |
+| monban-P3.webp | P3 ~3.2 heads: graceful, small plum boots under the hem | ¥7.52 |
+| monban-P4.webp | P4 = P2 + lantern in one hand + short cape with round gold clasp (asymmetric accessories) | ¥7.57 |
+| monban-P2-side.webp | turnaround: side view of P2 | ¥8.65 |
+| monban-P2-back.webp | turnaround: back view of P2 | ¥8.65 |
+
+Total spent: **¥47.4** (cap ¥75; dry-run estimate was ¥57.6; no re-roll needed). Real per-image cost was ¥7.5 (front) / ¥8.65 (turn), lower than the ¥9.6 estimate. Workflow runs: dry 51516151982, front 51516502477, turn 51516860701.
+
+## Shared prompt (identity block, all views)
+"A cute gentle hooded gatekeeper character in a soft lavender and cream robe, designed as a concept sheet for later 3D modelling. IDENTITY (keep exactly as in the reference): deep hood with dark plum interior showing NO face, only ONE friendly golden eye emblem with a tiny pearl pupil; cream hood border with thin gold leaf trim; small dark plum paws peeking out of wide bell sleeves with cream cuffs and gold laurel trim; small ringed-planet pendant at the chest hanging from two tiny gold knobs at the collar; vertical lavender banner panel with small gold stars down the front of the cream robe; small gold tassels at the hem." + proportion text + "FULL BODY, centred, perfectly symmetrical straight-on orthographic-style view ... plain flat warm cream background, no floor, no cast shadow, NO glow, no text." + "Soft storybook gouache and watercolour look, thin warm brown outlines, pastel, matte, gentle paper grain."
+Per-variant proportion/accessory text and the side/back view text are in `scripts/profileart/make.mjs` (`MB_P`, `VIEWS`). Turnaround prompts add "SAME character as the reference (the P2 front), EXACTLY the same scale, height, proportions, pose, colours and trim".
+
+## Recommendation: P2 (~2.6 heads)
+- Keeps the charm and the "friendly gatekeeper" read of P1, but the extra neck/shoulder line, longer sleeves and flared skirt give a clear **hood / shoulders / sleeves / skirt** silhouette. That is easier to rig and skin than the cocoon P1, where hood, shoulders and sleeves merge into one lump.
+- The smaller hood reads as a separate shape that can overhang the shoulders without clipping through them.
+- P3 is the most elegant but drifts from the original cute character, and its thin torso/boots add rigging cost with little gain for a gatekeeper that mostly stands still. P4 is P2 plus props; the lantern and cape are better as optional swap-in accessories (separate meshes) than baked into the base model.
+- P2 side/back turnarounds are consistent in height and scale and read well: the hood is a deep cowl in profile, the back has a closed hood and a star panel down the centre back.
+
+## What a Tripo / Blender-style modelling needs (separate parts)
+1. **Hood**: open cowl shell with thickness; dark plum inner surface as a separate material; cream border trim as its own strip; the golden eye emblem is a flat decal/small gold mesh floating a hair in front of the dark interior (no face geometry). Back of the hood is closed.
+2. **Head volume** inside the hood: just a dark plum blob so the interior is never empty from side angles.
+3. **Robe body**: cream front with lavender side skirt panels; flared skirt with a few fold loops (low-poly, keep the hem a simple ring) and a hem trim band.
+4. **Sleeves**: wide bell sleeves as separate tubes, cream cuff + gold laurel trim (texture, not geometry); the dark plum paws are separate small meshes in the sleeve openings. Needs shoulder + elbow bend for light idle animation.
+5. **Front banner panel**: thin vertical lavender strip with gold stars (texture) from collar to hem, matching strip on the back.
+6. **Pendant**: planet sphere + ring + two gold collar knobs, separate rigid meshes (can swing slightly).
+7. **Tassels**: 2 gold bead-and-diamond tassels at the hem/sleeve fronts, separate, optional physics.
+8. **Textures**: soft gouache look as painted base colour with a thin brown outline (inverted-hull outline or toon shader); no glow.
+
+Practical workflow: model part by part (Blender, or Tripo per part / Tripo for the base body then manual clean-up), using `monban-P2.webp`, `-side` and `-back` as the three reference planes at the same scale. Caveat: these are AI-generated; the side view has slightly less sleeve volume than a physical model would, so treat the front as the source of truth for widths and the side for depth.
