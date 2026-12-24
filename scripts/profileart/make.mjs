@@ -1675,5 +1675,25 @@ if (TASK === 'g13') {
   }
 }
 
+// ---- G14: fox tail tips in the periwinkle of the ear insides. ref g14-fox.jpg ----
+if (TASK === 'g14') {
+  const { readFileSync } = await import('node:fs');
+  const p = 'EDIT the reference picture (the white fox): the ONLY change is the colour of the TAIL TIPS: the peach / orange tinted tips of ALL the white tails become soft PERIWINKLE BLUE, the same tone as the periwinkle blue inside the ears and the blue markings (the tint fades softly from the white fur into the periwinkle at the tips, the same soft gradient shape as the peach tips had; no orange or peach left on any tail). Keep EVERYTHING else exactly the same: the white fur, head size and shape, the periwinkle swirls and forehead leaf, the tall ears with periwinkle insides, the omega mouth (no nose, no brows), sunglasses, periwinkle robe and trim, pale pearl clasp, cords, tassels, trousers, the large white boots with periwinkle accents, the fan of tails (same shape and width), pose, drawing touch, cream background, position and size. NO glow, NO blur, no text, no watermark. ';
+  const est = 11.0;
+  if (spent + est > CAP) log('cap would be exceeded');
+  else {
+    writeFileSync(`${OUT}/prompt-g14-fox.txt`, p);
+    if (DRY) { log(`fox: DRY estimate ¥${est}`); spent += est; }
+    else try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: [uri(readFileSync('scripts/profileart/refs/g14-fox.jpg'))] } });
+      spent += g.yen;
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/g14-fox.webp`, out);
+      costs.push({ id: 'fox', yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`g14-fox: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`g14-fox: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
