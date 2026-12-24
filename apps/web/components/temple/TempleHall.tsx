@@ -9,6 +9,7 @@ import { DEFAULT_ROBE_STYLE } from '@/lib/memberColor/robeRecolour';
 import { memberColorOf } from '@/lib/planet/memberColor';
 import { FIG_BODY } from '@/lib/trip3d/moonWalk';
 import { areaFor, areaOf, gateIsGen } from '@/lib/temple/areas';
+import { meadowFrom } from '@/lib/temple/gate';
 import { memberInvites, featureOff } from '@/lib/core/invites';
 import { InviteSheet } from '@/components/enter/InviteSheet';
 import { ROUTES } from '@/lib/core/newWorld';
@@ -112,7 +113,7 @@ export function TempleHall() {
       if (gone) return;
       try {
         w = createTempleWorld({
-          canvas, area, light, gateGen, ...(arrive ? { start: arrive } : {}), intro: !cameFrom.current, onExit: (to) => goToRef.current(to, area.id), dpr: Number(params.get('dpr')) || 1,
+          canvas, area, light, gateGen, meadow: meadowFrom(window.location.search), ...(arrive ? { start: arrive } : {}), intro: !cameFrom.current, onExit: (to) => goToRef.current(to, area.id), dpr: Number(params.get('dpr')) || 1,
           member: params.get('member') ?? (coreOn && meId ? KIT_MEMBERS[realStandInKit(meId)] : 'p2'),
           heroHead: heads.me?.m ?? null,
           heroRobe: heads.me?.mc ?? heads.meLook?.mc ?? (coreOn ? { color: memberColorOf(meId ?? 'me'), style: DEFAULT_ROBE_STYLE } : null),

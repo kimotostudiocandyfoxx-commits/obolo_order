@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { canvasTex, rng } from '@/components/moon3d/paint';
+import type { MeadowId } from '@/lib/temple/gate';
 
 /**
  * The hall's painted textures: small canvases made ONCE at load (no per-frame cost), colours sampled from the concept art (design/concepts/earth-temple/hq/hall.webp): cream marble,
@@ -363,35 +364,111 @@ export const washAt = (x: number, z: number) => 0.5 + 0.5 * (Math.sin(x * 0.55 +
 
 
 // ---------------------------------------------------------------- the gate front (meadow) textures
-/** the meadow: soft pastel green with long painted brush strokes (light and deep), tiny white / pink / lavender / yellow flower dabs; one seamless 512 px tile (repeated every 12 units) */
-export function meadowTex(): THREE.CanvasTexture {
-  // v2 (owner: closer to the concept's yellow-green painted meadow with flowers): a 1024 seamless tile, yellow-green washes, short dry-brush blades in four greens, dense tiny five-petal flowers
-  // (white, pink, lavender, butter), lavender lupine spikes. Everything is drawn through wrap() so the tile repeats without a seam.
+/** one loaded-brush stroke: a ribbon of bristle lines along a gentle bow, tapering at both ends, every bristle with its own tone and weight (dry at the ends), so it reads as a brush dragged over paper; seamless (drawn again wrapped) */
+function brushStroke(g: CanvasRenderingContext2D, r: () => number, S: number, x: number, y: number, ang: number, len: number, w: number, cols: readonly string[], alpha: number, bow = 0) {
+  const nb = Math.max(2, Math.round(w / 2.4)), dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx, steps = Math.max(3, Math.round(len / 14));
+  const lines: { pts: [number, number][]; col: string; a: number; lw: number }[] = [];
+  for (let b = 0; b < nb; b++) {
+    const u = nb === 1 ? 0 : (b / (nb - 1)) * 2 - 1, edge = Math.sqrt(Math.max(0.02, 1 - u * u * 0.9)), t0 = r() * 0.1 + (1 - edge) * 0.25, t1 = 1 - r() * 0.16 - (1 - edge) * 0.25, pts: [number, number][] = [];
+    for (let i = 0; i <= steps; i++) { const t = t0 + (t1 - t0) * (i / steps), side = u * (w / 2) * Math.min(1, 0.55 + Math.sin(Math.PI * t) * 0.6) + (r() - 0.5) * 0.7, bw = bow * len * 4 * t * (1 - t) * 0.25; pts.push([x + dx * len * t + nx * (side + bw), y + dy * len * t + ny * (side + bw)]); }
+    lines.push({ pts, col: cols[Math.floor(r() * cols.length)], a: alpha * (0.55 + r() * 0.45), lw: Math.max(1.4, (w / nb) * (1.5 + r() * 0.8)) });
+  }
+  const ext = len + w;
+  for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
+    if (x + ox < -ext || x + ox > S + ext || y + oy < -ext || y + oy > S + ext) continue;
+    for (const l of lines) { g.strokeStyle = l.col; g.globalAlpha = l.a; g.lineWidth = l.lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); l.pts.forEach(([px, py], i) => (i ? g.lineTo(px + ox, py + oy) : g.moveTo(px + ox, py + oy))); g.stroke(); }
+  }
+  g.globalAlpha = 1;
+}
+/** a soft watercolour bloom: a pale pool with a slightly darker, broken rim where the pigment gathered */
+function wcBloom(g: CanvasRenderingContext2D, r: () => number, S: number, x: number, y: number, rad: number, col: string, a: number, rim: string) {
+  const sx = 0.6 + r() * 0.9, rot = r() * 3;
+  for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
+    if (x + ox < -rad * 2 || x + ox > S + rad * 2 || y + oy < -rad * 2 || y + oy > S + rad * 2) continue;
+    g.save(); g.translate(x + ox, y + oy); g.rotate(rot); g.scale(sx, 1);
+    const gr = g.createRadialGradient(0, 0, rad * 0.1, 0, 0, rad); gr.addColorStop(0, col); gr.addColorStop(0.8, col); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.globalAlpha = a; g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rad, 0, 6.3); g.fill();
+    g.globalAlpha = a * 0.55; g.strokeStyle = rim; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, rad * 0.86, r() * 3, r() * 3 + 3.4); g.stroke();
+    g.restore();
+  }
+  g.globalAlpha = 1;
+}
+/** painted flower dabs: a few touches of pigment (never neat circles) with a butter dot; white / pink / lavender / butter */
+function flowerDabs(g: CanvasRenderingContext2D, r: () => number, S: number, n: number, sz: number, cluster = 0) {
+  const petal = ['#ffffff', '#ffffff', '#fffaf2', '#fbd0de', '#f6bfd2', '#e2d6f6', '#cdbff0', '#fff0a8', '#ffe27d'];
+  let cx = r() * S, cy = r() * S;
+  for (let i = 0; i < n; i++) {
+    if (!cluster || i % cluster === 0) { cx = r() * S; cy = r() * S; }
+    const x = cluster ? cx + (r() - 0.5) * 70 : r() * S, y = cluster ? cy + (r() - 0.5) * 46 : r() * S, rad = sz * (0.7 + r() * 0.8), col = petal[Math.floor(r() * petal.length)], k = 3 + Math.floor(r() * 3), a0 = r() * 6.3;
+    for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
+      if (x + ox < -12 || x + ox > S + 12 || y + oy < -12 || y + oy > S + 12) continue;
+      g.fillStyle = col;
+      for (let j = 0; j < k; j++) { const a = a0 + (j / k) * 6.283; g.globalAlpha = 0.78 + (j % 2) * 0.18; g.beginPath(); g.ellipse(x + ox + Math.cos(a) * rad * 0.8, y + oy + Math.sin(a) * rad * 0.8, rad * 0.78, rad * 0.5, a, 0, 6.3); g.fill(); }
+      g.globalAlpha = 0.95; g.fillStyle = r() < 0.6 ? '#f1c85e' : '#e9a14f'; g.beginPath(); g.arc(x + ox, y + oy, rad * 0.32, 0, 6.3); g.fill();
+    }
+  }
+  g.globalAlpha = 1;
+}
+/** a few lupine spikes (lavender touches up a short stem) */
+function lupines(g: CanvasRenderingContext2D, r: () => number, S: number, n: number) {
+  for (let i = 0; i < n; i++) {
+    const x = r() * S, y = r() * S, h = 22 + r() * 24, col = ['#a99bd6', '#b9a8e0', '#9a8ccb'][i % 3];
+    for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
+      if (x + ox < -20 || x + ox > S + 20 || y + oy < -50 || y + oy > S + 20) continue;
+      g.strokeStyle = '#7fb263'; g.globalAlpha = 0.8; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x + ox, y + oy + 6); g.lineTo(x + ox, y + oy - h * 0.4); g.stroke();
+      g.fillStyle = col; for (let k = 0; k < 6; k++) { g.globalAlpha = 0.9; g.beginPath(); g.ellipse(x + ox + (k % 2 ? 1.8 : -1.8), y + oy - h * 0.3 - k * (h * 0.12), 3.2 - k * 0.25, 2.3, 0, 0, 6.3); g.fill(); }
+    }
+  }
+  g.globalAlpha = 1;
+}
+const YG = ['#e2f0a0', '#d2e888', '#eef5b4', '#c3e07a', '#dbec92'] as const; // yellow-greens, the lit grass
+const MG = ['#9ccb6a', '#86bb62', '#a8d278', '#7cb25c'] as const; // mid greens
+const DG = ['#5f9a52', '#6aa75a', '#548f4d'] as const; // the deep greens, kept few
+const WY = ['#eef0a8', '#f2eeb4', '#e8ea9c'] as const; // warm butter highlights
+/** the ground painting variants (?meadow=a..e); tile = how many world units one 1024 px tile covers */
+export const MEADOW_TILE: Record<MeadowId, number> = { a: 12, b: 10, c: 14, d: 12, e: 9 };
+export const MEADOW_NAMES: Record<MeadowId, string> = { a: 'broad flat strokes', b: 'short dabs', c: 'long sweeping strokes', d: 'mottled wash with dabs', e: 'upward grass flicks' };
+/**
+ * The meadow, painted as if with a brush (owner: "like painted with a brush, so it feels like a meadow"). Five variants, each a seamless 1024 px tile of layered yellow-green gouache strokes with the flowers dabbed on;
+ * every stroke is a bundle of bristle lines (see brushStroke), so ends are dry and the paper shows. Procedural canvas, drawn once.
+ *  a  broad flat strokes   - wide flat brush, mostly across the view, in three layers (pale wash, mid, deep touches)
+ *  b  short dabs           - stubby pounced dabs in layered greens, flowers in drifts
+ *  c  long sweeping        - long bowed diagonal sweeps, like wind over the field
+ *  d  mottled wash         - wet-in-wet pools with gathered rims, then small dabs on top
+ *  e  upward flicks        - short upward blade flicks in rows over a broad wash (the most "grass")
+ */
+export function meadowTex(id: MeadowId = 'a'): THREE.CanvasTexture {
   const S = 1024;
   const t = canvasTex(S, S, (g) => {
-    const r = rng(61);
-    g.fillStyle = '#bcd884'; g.fillRect(0, 0, S, S);
-    mottle(g, r, S, ['#cfe496', '#a8cc77', '#dcebA4', '#9bc571', '#c5dc88', '#b4d27c'], 90, 0.22);
-    const blades = ['#92c06c', '#a4cc78', '#d9eb9f', '#7fb263', '#e6f1b4'];
-    for (let i = 0; i < 2600; i++) {
-      const x = r() * S, y = r() * S, len = 9 + r() * 24, a = -Math.PI / 2 + (r() - 0.5) * 0.9, c = blades[i % blades.length];
-      g.strokeStyle = c; g.globalAlpha = 0.3 + r() * 0.45; g.lineWidth = 1.2 + r() * 1.8; g.lineCap = 'round';
-      wrap(g, S, S, () => { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * len * 0.5 + (r() - 0.5) * 6, y + Math.sin(a) * len * 0.5, x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke(); });
+    const r = rng(61 + id.charCodeAt(0));
+    const pick = <T2,>(a: readonly T2[]) => a[Math.floor(r() * a.length)];
+    g.fillStyle = '#c3db86'; g.fillRect(0, 0, S, S);
+    if (id === 'a') {
+      for (let i = 0; i < 70; i++) brushStroke(g, r, S, r() * S, r() * S, (r() - 0.5) * 0.3, 260 + r() * 260, 54 + r() * 40, YG, 0.62, (r() - 0.5) * 0.2);
+      for (let i = 0; i < 120; i++) brushStroke(g, r, S, r() * S, r() * S, (r() - 0.5) * 0.45, 130 + r() * 170, 24 + r() * 22, MG, 0.5 + r() * 0.2, (r() - 0.5) * 0.3);
+      for (let i = 0; i < 150; i++) brushStroke(g, r, S, r() * S, r() * S, (r() - 0.5) * 0.6, 70 + r() * 110, 12 + r() * 12, r() < 0.5 ? YG : WY, 0.55, (r() - 0.5) * 0.3);
+      for (let i = 0; i < 110; i++) brushStroke(g, r, S, r() * S, r() * S, (r() - 0.5) * 0.7, 40 + r() * 70, 7 + r() * 8, DG, 0.7);
+      flowerDabs(g, r, S, 330, 4.6, 5); lupines(g, r, S, 26);
+    } else if (id === 'b') {
+      for (let i = 0; i < 60; i++) wcBloom(g, r, S, r() * S, r() * S, 70 + r() * 80, pick(YG), 0.35, '#b7d37a');
+      for (const [cols, n, a] of [[DG, 520, 0.7], [MG, 900, 0.7], [YG, 1100, 0.62], [WY, 520, 0.7]] as const) for (let i = 0; i < n; i++) brushStroke(g, r, S, r() * S, r() * S, -Math.PI / 2 + (r() - 0.5) * 2.2, 12 + r() * 26, 9 + r() * 12, cols, a);
+      flowerDabs(g, r, S, 420, 4.2, 7);
+    } else if (id === 'c') {
+      for (let i = 0; i < 80; i++) brushStroke(g, r, S, r() * S, r() * S, -0.42 + (r() - 0.5) * 0.3, 420 + r() * 320, 20 + r() * 34, YG, 0.55, 0.18 * (r() - 0.3));
+      for (let i = 0; i < 130; i++) brushStroke(g, r, S, r() * S, r() * S, -0.42 + (r() - 0.5) * 0.35, 300 + r() * 300, 9 + r() * 16, MG, 0.55, 0.2 * (r() - 0.3));
+      for (let i = 0; i < 110; i++) brushStroke(g, r, S, r() * S, r() * S, -0.42 + (r() - 0.5) * 0.4, 200 + r() * 260, 5 + r() * 9, r() < 0.5 ? WY : DG, 0.65, 0.22 * (r() - 0.3));
+      flowerDabs(g, r, S, 300, 4.4, 4); lupines(g, r, S, 18);
+    } else if (id === 'd') {
+      for (let i = 0; i < 90; i++) wcBloom(g, r, S, r() * S, r() * S, 60 + r() * 110, pick(['#d5e78d', '#a8d17b', '#e5efa6', '#98c870', '#dfe9a0'] as const), 0.55, '#7fb35e');
+      for (let i = 0; i < 40; i++) wcBloom(g, r, S, r() * S, r() * S, 26 + r() * 40, pick(['#f3d9e4', '#e3dcf3'] as const), 0.28, '#d8c8e6'); // a little pink / lavender wash gathered in the pools
+      for (const [cols, n] of [[MG, 520], [DG, 380], [YG, 640]] as const) for (let i = 0; i < n; i++) brushStroke(g, r, S, r() * S, r() * S, -Math.PI / 2 + (r() - 0.5) * 1.5, 14 + r() * 30, 6 + r() * 9, cols, 0.7);
+      flowerDabs(g, r, S, 360, 4.4, 6); lupines(g, r, S, 22);
+    } else {
+      for (let i = 0; i < 50; i++) brushStroke(g, r, S, r() * S, r() * S, (r() - 0.5) * 0.3, 220 + r() * 200, 40 + r() * 40, YG, 0.42);
+      for (const [cols, n, a] of [[DG, 800, 0.7], [MG, 1400, 0.7], [YG, 1500, 0.7], [WY, 700, 0.8]] as const) for (let i = 0; i < n; i++) brushStroke(g, r, S, r() * S, r() * S, -Math.PI / 2 + (r() - 0.5) * 0.8, 20 + r() * 34, 3 + r() * 4.5, cols, a, (r() - 0.5) * 0.5);
+      flowerDabs(g, r, S, 300, 3.8, 3); lupines(g, r, S, 24);
     }
-    g.globalAlpha = 1;
-    // lupine spikes (lavender dots stacked up a short stem)
-    for (let i = 0; i < 46; i++) {
-      const x = r() * S, y = r() * S, h = 16 + r() * 18, col = ['#a99bd6', '#b9a8e0', '#9a8ccb'][i % 3];
-      wrap(g, S, S, () => { g.strokeStyle = '#7fb263'; g.globalAlpha = 0.8; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x, y - h * 0.4); g.stroke(); g.fillStyle = col; for (let k = 0; k < 6; k++) { g.globalAlpha = 0.9; g.beginPath(); g.ellipse(x + (k % 2 ? 1.6 : -1.6), y - h * 0.3 - k * (h * 0.12), 2.6 - k * 0.2, 2, 0, 0, 6.3); g.fill(); } });
-    }
-    // tiny daisies / blossoms: five dots round a heart
-    const petal = ['#ffffff', '#ffffff', '#ffffff', '#fbd5e1', '#e4d9f6', '#fff0a8', '#f7c4d4'];
-    for (let i = 0; i < 640; i++) {
-      const x = r() * S, y = r() * S, rad = 1.6 + r() * 2.6, col = petal[i % petal.length];
-      wrap(g, S, S, () => { g.globalAlpha = 0.92; g.fillStyle = col; for (let k = 0; k < 5; k++) { const a = (k / 5) * 6.283 + i; g.beginPath(); g.arc(x + Math.cos(a) * rad * 0.85, y + Math.sin(a) * rad * 0.85, rad * 0.62, 0, 6.3); g.fill(); } g.fillStyle = '#f3cf6b'; g.beginPath(); g.arc(x, y, rad * 0.4, 0, 6.3); g.fill(); });
-    }
-    g.globalAlpha = 1;
-    grain(g, r, S, 6000);
+    grain(g, r, S, 7000);
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   return t;

@@ -397,6 +397,80 @@
    "faceLimit": 3000,
    "estYen": 46.5,
    "prompt": ""
+  },
+  {
+   "id": "hfloor",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 9.5,
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream marble, pale lavender marble, pale gold trim, blush pink, pale sky blue. SEAMLESS TEXTURE TILE, top-down view straight from above, of the polished pale marble hall floor of reference 1 (the floor at the bottom of the picture): large SQUARE tiles, alternating very pale cream-white and very pale lavender marble tiles in a soft checker, thin soft pale-gold-grey joints, very soft cloudy marble veining (NO dark cracks, NO strong lines, no high contrast), gentle watercolour wash and paper grain, the pattern fills the WHOLE picture edge to edge (about 2 by 2 tiles), no border, no frame, no vignette, no reflection, even lighting, continues seamlessly across all four edges so it can repeat. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark, NO plants, NO flowers, NO leaves, NO ivy. "
+  },
+  {
+   "id": "hdaissheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10,
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream marble, pale lavender marble, pale gold trim, blush pink, pale sky blue. TURNAROUND SHEET of ONE single interior hall piece for 3D modelling. Reference 1 is the style board of the gate (painting style only, ignore its pieces); reference 2 is the hall concept for the architecture and colours. ONE image with THREE views of the SAME object standing side by side in one row, evenly spaced: LEFT third = FRONT view, MIDDLE third = LEFT SIDE view (rotated 90 degrees), RIGHT third = BACK view (rotated 180 degrees); each view centred in its own third with clear empty white margins between the views; identical scale and identical ground line for all three; flat orthographic elevation look (no perspective, camera at the level of the object's middle, no looking down), plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor, NO sky, no labels, no arrows. All forms are solid, thick and simple. THE PIECE: the ROCKET DAIS: a wide round three-tier cream marble platform with a broad flight of shallow steps on the FRONT (the front is the side facing the viewer) with pale lavender marble step faces and thin gold step edges, a gold ring inlay on the top tier, a flat empty top (NO rocket on it), low curved cream balustrade blocks at both sides of the stairs. Solid thick simple forms, about 2.4 times wider than tall. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark, NO plants, NO flowers, NO leaves, NO ivy. "
+  },
+  {
+   "id": "hpedsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10,
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream marble, pale lavender marble, pale gold trim, blush pink, pale sky blue. TURNAROUND SHEET of ONE single interior hall piece for 3D modelling. Reference 1 is the style board of the gate (painting style only, ignore its pieces); reference 2 is the hall concept for the architecture and colours. ONE image with THREE views of the SAME object standing side by side in one row, evenly spaced: LEFT third = FRONT view, MIDDLE third = LEFT SIDE view (rotated 90 degrees), RIGHT third = BACK view (rotated 180 degrees); each view centred in its own third with clear empty white margins between the views; identical scale and identical ground line for all three; flat orthographic elevation look (no perspective, camera at the level of the object's middle, no looking down), plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor, NO sky, no labels, no arrows. All forms are solid, thick and simple. THE PIECE: a STATION PEDESTAL: a round lavender-and-cream marble pedestal like a short fluted column on a round stepped base, a wide cream round top plate with a thin gold rim and a small gold band at the waist, flat empty top (NOTHING on it), about 1.2 times taller than wide. Solid and chunky. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark, NO plants, NO flowers, NO leaves, NO ivy. "
+  },
+  {
+   "id": "hlampsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10,
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream marble, pale lavender marble, pale gold trim, blush pink, pale sky blue. TURNAROUND SHEET of ONE single interior hall piece for 3D modelling. Reference 1 is the style board of the gate (painting style only, ignore its pieces); reference 2 is the hall concept for the architecture and colours. ONE image with THREE views of the SAME object standing side by side in one row, evenly spaced: LEFT third = FRONT view, MIDDLE third = LEFT SIDE view (rotated 90 degrees), RIGHT third = BACK view (rotated 180 degrees); each view centred in its own third with clear empty white margins between the views; identical scale and identical ground line for all three; flat orthographic elevation look (no perspective, camera at the level of the object's middle, no looking down), plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor, NO sky, no labels, no arrows. All forms are solid, thick and simple. THE PIECE: a WALL LAMP in the shape of a small RINGED PLANET: a pale frosted-glass sphere in the middle, a thin gold ring around it tilted about 25 degrees, held by a short slim lavender-gold bracket arm and a small cream wall plate at the back; culture-neutral, NO lantern, NO paper, NO tassel, NO tail. Chunky and solid (ring thick enough to model), about 1.3 times taller than wide. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark, NO plants, NO flowers, NO leaves, NO ivy. "
+  },
+  {
+   "id": "hcolsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10,
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream marble, pale lavender marble, pale gold trim, blush pink, pale sky blue. TURNAROUND SHEET of ONE single interior hall piece for 3D modelling. Reference 1 is the style board of the gate (painting style only, ignore its pieces); reference 2 is the hall concept for the architecture and colours. ONE image with THREE views of the SAME object standing side by side in one row, evenly spaced: LEFT third = FRONT view, MIDDLE third = LEFT SIDE view (rotated 90 degrees), RIGHT third = BACK view (rotated 180 degrees); each view centred in its own third with clear empty white margins between the views; identical scale and identical ground line for all three; flat orthographic elevation look (no perspective, camera at the level of the object's middle, no looking down), plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor, NO sky, no labels, no arrows. All forms are solid, thick and simple. THE PIECE: a HALL COLUMN: a tall slender round column, about 8 times taller than wide, pale lavender marble shaft with soft marble veining and two thin gold bands, cream square-ish plinth base with a round torus, a cream capital that flares out gently under a thin cream abacus slab with a gold line. Solid, no ivy, no plants, no banner, no lamp attached. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark, NO plants, NO flowers, NO leaves, NO ivy. "
   }
  ]
 }
