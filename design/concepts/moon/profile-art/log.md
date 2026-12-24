@@ -66,3 +66,10 @@
 - 2026-12-24T02:19 hq-hall: ok ¥7.62 (total ¥22.7) 209 KB
 - 2026-12-24T02:19 hq-monban: ok ¥7.65 (total ¥30.3) 187 KB
 - 2026-12-24T02:19 run done (hq): ¥30.35
+- 2026-12-24T04:23 fox: ok ¥8.89 (total ¥8.9) 245 KB
+- 2026-12-24T04:23 cat: ok ¥8.86 (total ¥17.7) 185 KB
+- 2026-12-24T04:24 rabbit: ok ¥8.86 (total ¥26.6) 165 KB
+- 2026-12-24T04:24 bear: ok ¥8.86 (total ¥35.5) 203 KB
+- 2026-12-24T04:25 wolf: ok ¥8.86 (total ¥44.3) 207 KB
+- 2026-12-24T04:25 sheep: ok ¥8.87 (total ¥53.2) 186 KB
+- 2026-12-24T04:25 run done (animal): ¥53.20
