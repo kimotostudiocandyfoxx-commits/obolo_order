@@ -1,0 +1,6 @@
+# Final set 10
+
+Generated (task `f10` in scripts/profileart/make.mjs, gpt-image@2.5-sunburst high 1024x1536, edit-style prompts): cat C1-C4 (outline variants of f9-cat), bear muzzle restore (BM), fox B1/B2 (blue robe + blue boot accents), dog D1-D3 (lower, rabbit-like head from f9-dog + f9-dog-R), tiger T1/T2 (cheek whisker stripes -> swirls, eyebrow marks removed; first pass without brow removal kept as *-v1-withbrows).
+Deterministic (free): ω mouth scaled about its centre after erasing the old mouth with surrounding fur colour: tiger/dog 1.2x, fox B1/B2 1.2x, tiger T1/T2 1.2x, dog D2m (1.2x on D2), bear 1.3x on the muzzle-restored image. Raw (unscaled) versions are kept as *-rawmouth. Old earlier working versions: f10-bear-old (1.2x on f9-bear-R), f10-tiger-old (1.2x on f9-tiger-R), f10-dog-old (1.2x on f9-dog).
+Sheets: sheet-cat.webp, sheet-cat-heads.webp, sheet-bear-tiger-dog.webp, sheet-face-closeups.webp, sheet-fox.webp, lineup-adopted.webp (wolf f9, dog f9+1.2x, cat f9, bear f10, tiger T1, rabbit f9, sheep f9, deer f9, fox f9 red).
+Cost: cat C1-C4 ¥33.68; bear BM ¥10.37; fox B1/B2 ¥16.95; dog D1-D3 ¥31.12; tiger T1/T2 first pass ¥16.91 (without brow removal) + second pass ¥16.97. Total ¥126.00.
