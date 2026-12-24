@@ -22,7 +22,7 @@ const linRgb = (L, a, b) => {
 };
 const inGamut = (v) => v[0] >= -0.0005 && v[0] <= 1.0005 && v[1] >= -0.0005 && v[1] <= 1.0005 && v[2] >= -0.0005 && v[2] <= 1.0005;
 /** OKLCH -> [a,b] with chroma reduced (L and hue fixed) until the colour fits sRGB */
-function gamutAB(L, C, hDeg) {
+export function gamutAB(L, C, hDeg) {
   const cs = Math.cos((hDeg * Math.PI) / 180), sn = Math.sin((hDeg * Math.PI) / 180);
   if (inGamut(linRgb(L, C * cs, C * sn))) return [C * cs, C * sn];
   let lo = 0, hi = C;
