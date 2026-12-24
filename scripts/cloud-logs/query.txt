@@ -1,3 +1,5 @@
 # one Cloud Logging filter per line (comment lines start with #); freshness in FRESHNESS below
-FRESHNESS=1h
-resource.type="cloud_run_job" AND resource.labels.job_name="obolo-core-cast"
+FRESHNESS=3h
+resource.labels.job_name="obolo-core-cast"
+labels."run.googleapis.com/execution_name":"obolo-core-cast"
+severity>=ERROR AND timestamp>="2026-12-24T03:00:00Z" AND NOT resource.labels.service_name="obolo-api"
