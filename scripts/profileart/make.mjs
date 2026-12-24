@@ -831,5 +831,75 @@ if (TASK === 'monban-side2') { // TRUE orthographic side view of P2, 4 strategie
   }
 }
 
+
+// ---- SWIRL: TEST, every animal gets the fox's blue cheek spirals. ref 1 = the animal itself (edit target), ref 2 = fox face crop (swirl style only). env ANIMALS = subset e.g. wolf,cat,tiger ; ids wolf,sheep,dog,bear,cat,rabbit,panda,tiger ----
+if (TASK === 'swirl') {
+  const { readFileSync } = await import('node:fs');
+  let est = 14.3;
+  const R = 'scripts/profileart/refs/';
+  const N = {
+    wolf: 'On the wolf the swirls sit on the cream cheek fur.',
+    sheep: 'On the sheep the swirls sit on the rosy brown cheeks; make them a LITTLE lighter-edged blue so they stay visible on the dark brown face.',
+    dog: 'On the dog the swirls sit on the cheeks.',
+    bear: 'On the bear the swirls sit on the cheeks; if the fur there is dark, paint them in the same blue with a thin light cream outline so they stay clearly visible.',
+    cat: 'On the cat the swirls sit on the fluffy cream cheeks, between the tabby stripes and the whiskers.',
+    rabbit: 'On the rabbit the swirls sit on the cheeks, on or right beside the pink blush marks.',
+    panda: 'On the panda the swirls sit on the WHITE cheek fur below the black eye patches, outside the muzzle, never on the black patches.',
+    tiger: 'On the tiger the swirls sit on the pale cream cheek patch below the sunglasses (not on the orange stripes); add a thin light cream outline to each swirl so it stays clearly visible next to the dark stripes.',
+  };
+  const prompt = (id) => `EDIT the FIRST reference picture: keep EVERYTHING exactly the same (same character, same identity, same face, same markings and stripes, same proportions, same pose, same robe, same colours, same boots, same tail, same drawing touch, same cream background, same position and size in the picture, same sunglasses). The ONLY change: add ONE small BLUE SPIRAL SWIRL painted on EACH cheek, a mirror pair, exactly like the two cheek swirls of the fox in the SECOND reference picture (copy only the style of those swirls: a simple round spiral of about two turns, drawn with a soft slightly hand-painted brush stroke, the same cobalt blue as the round blue gem clasp of the robe, small, about as wide as one third of a sunglasses lens). Place each swirl on the cheek below and slightly outside the sunglasses, beside the muzzle, symmetrical left and right. ${N[id]} Do NOT add a mark on the forehead, do NOT paint anything else, do NOT change or redraw anything else; the second picture is a fox and only its swirl style is to be copied, nothing of its body, colours or costume. No glow, no blur, no text. `;
+  const ids = (process.env.ANIMALS || 'wolf,cat,tiger,sheep,dog,bear,rabbit,panda').split(',');
+  for (const id of ids) {
+    if (!N[id]) { log(`swirl-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    const refs = [`swirl-${id}.jpg`, 'swirl-foxface.jpg'].map((f) => uri(readFileSync(R + f)));
+    writeFileSync(`${OUT}/prompt-swirl-${id}.txt`, prompt(id));
+    if (DRY) { log(`${id}: DRY estimate ¥${est} (${refs.length} refs)`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: prompt(id), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/swirl-${id}${process.env.VAR_SUFFIX || ''}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`swirl-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`swirl-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
+// ---- MF: subtle male-ish (M) / female-ish (F) variants of an approved animal. ref = the approved neutral base image (only reference). env ANIMALS = subset e.g. cat-M,cat-F ----
+if (TASK === 'mf') {
+  const { readFileSync } = await import('node:fs');
+  let est = 14.2;
+  const R = 'scripts/profileart/refs/';
+  const A = { cat: 'the lavender-robed tabby CAT', wolf: 'the blue-grey WOLF pup with its crescent moon mark', bear: 'the BEAR' };
+  const ANIMAL_CUE = {
+    cat: { M: 'the tabby stripes and the forehead mark a little bolder and darker, the two pointed ears a little larger', F: 'the tabby stripes a little softer and lighter, the cheek fur a touch longer and fluffier' },
+    wolf: { M: 'the moon mark and the grey fur shading a little bolder, the two pointed ears a little larger, a slightly fuller cheek-fur ruff', F: 'the fur a touch longer and fluffier, the cream cheek fur softer and fuller' },
+    bear: { M: 'the two round ears a little larger and the brow and muzzle shading a touch bolder', F: 'the two round ears a little smaller and rounder, the fur a touch fluffier' },
+  };
+  const CUE = {
+    M: (a) => `MALE-ISH, but only VERY SLIGHTLY (about 10 percent, nobody should call it a "boy version" at first glance): the shoulders and chest a LITTLE broader and the neck a little sturdier; a slightly squarer, sturdier jaw and a slightly fuller cheek-fur ruff; ${ANIMAL_CUE[a].M}; the robe hem a little SHORTER and straighter (hanging straight down, no flare) with a plainer, slightly narrower lattice trim; no accessory, no charm.`,
+    F: (a) => `FEMALE-ISH, but only VERY SLIGHTLY (about 10 percent, nobody should call it a "girl version" at first glance, not a princess, no heavy make-up, no bow on the head): slightly softer, rounder, fuller cheeks and a slightly smaller, shorter muzzle; ${ANIMAL_CUE[a].F}; short soft little eyelash-like curved marks at the outer corners beside the sunglasses (small, fine, delicate, only 2 or 3 short strokes per side); a hint more pink blush on the cheeks; the robe hem a little LONGER and slightly more FLARED, a gentle A-line; and ONE tiny charm only: a small cream-and-pink flower (or tiny ribbon) tucked beside the blue gem clasp at the collar.`,
+  };
+  const prompt = (a, s) => `EDIT the reference picture: it shows ${A[a]} in a hooded robe with sunglasses. Keep EVERYTHING exactly the same: the same character and identity, the same face and markings, the same colours, the same proportion (about 3.8 heads tall), the same standing pose, the same arm position, the same round gold-rimmed black sunglasses, the same robe colour, the same cream diamond-lattice trim, the same blue gem clasp and two blue tassels, the same dark trousers, the same brown boots, the same tail, the same hood-down construction, the same drawing touch (soft felt-like fur with fine hand-drawn pencil and gouache strokes, delicate brown pencil outline, old storybook look, paper grain), the same plain cream background and the same position and size in the picture. CHANGE ONLY these SUBTLE cues: ${CUE[s](a)} The difference to the reference must be SMALL and gentle: put it side by side and it is clearly the same character, only a slightly ${s === 'M' ? 'sturdier, more mature' : 'softer, more delicate'} version. Do not change anything else. Whole figure inside the picture with the same margin. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. `;
+  const ids = (process.env.ANIMALS || 'cat-M,cat-F,wolf-M,wolf-F,bear-M,bear-F').split(',');
+  for (const id of ids) {
+    const [a, s] = id.split('-');
+    if (!A[a] || !CUE[s]) { log(`mf-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    const refs = [uri(readFileSync(R + `mf-base-${a}.jpg`))];
+    writeFileSync(`${OUT}/prompt-mf-${id}.txt`, prompt(a, s));
+    if (DRY) { log(`${id}: DRY estimate ¥${est} (${refs.length} refs)`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: prompt(a, s), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/mf-${id}${process.env.VAR_SUFFIX || ''}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`mf-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`mf-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
