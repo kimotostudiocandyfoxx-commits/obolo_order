@@ -832,6 +832,46 @@ if (TASK === 'monban-side2') { // TRUE orthographic side view of P2, 4 strategie
 }
 
 
+if (TASK === 'monban-float') { // MONBAN FLOATING: shorter hem, hovering. FL1 = no feet, FL2 = boots only. For each id: FRONT (refs P2 front + S3 side) then SIDE (refs new front + S3 side). env ANIMALS = 'FL1,FL2' (subset to re-roll)
+  let est = 10.8;
+  const PR = 'design/concepts/moon/profile-art';
+  const rd = async (f) => sharp(f).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
+  const front0 = await rd(DRY ? 'scripts/profileart/monban-ref.webp' : `${PR}/monban-P2.webp`);
+  const side0 = await rd('scripts/profileart/refs/monban-S3-side.webp');
+  const SAMEF = 'The FIRST reference picture is the approved FRONT view of this character (identity, colours, trim, style, proportion) and the SECOND reference is its approved true SIDE view (silhouette, depth); keep the SAME character, the SAME 2.6-head proportion, the SAME hood, face-emblem, sleeves, pendant, banner, tassels, colours, line weight and gouache style, and the same overall figure height. ';
+  const HEM = 'CHANGE: the long skirt-like robe hem is now MUCH SHORTER, ending about at knee height of the former robe (the figure loses roughly the lower 22 percent of its robe length), as a soft, gently flared BELL hem with its cream border band, a few small gold tassels at the hem, the hem fluttering very slightly as if lifted by a faint breeze. The whole figure FLOATS in the air: it hovers above the ground by about half of its body width, as a gentle floating spirit. Because the figure is lifted, the total height from the top of the hood to the ground stays about the same as before (hem gap included). ';
+  const SHADOW = 'On the ground below the figure there is ONE soft flat pale grey-lavender elliptical contact shadow (watercolour wash, no glow) that shows the figure hovers; the ground is otherwise just the plain cream background with no floor line. ';
+  const FEET = {
+    FL1: 'NO LEGS and NO FEET AT ALL: nothing is visible below the hem, only empty air between the hem and the shadow; a floating spirit that has no lower body. ',
+    FL2: 'BOOTS ONLY: exactly two small brown leather boots (round toe, slightly chunky, simple straps or plain, a warm brown with a thin darker outline, the same kind of boots a cute animal character wears) float just BELOW the hem, side by side, with NO LEGS, NO ankles and NO socks visible: there is empty air between the hem and the boots and the boots seem to hover by themselves under the robe. Under the boots there is the soft contact shadow on the ground. '
+  };
+  const VIEWF = 'FULL BODY, centred, straight-on FRONT view, perfectly symmetrical, arms relaxed, whole figure fully visible from the hood top to the shadow with a margin, plain flat warm cream background (#f3ead8), no scenery, NO glow, NO bloom, no text, no letters. ';
+  const VIEWS = 'an exact orthographic SIDE PROFILE of the same floating figure facing LEFT, the same view, scale, depth (about 66 percent of the front width), hood-as-deep-cowl, single sleeve with paw, thin edge-on front banner strip with tassel, as in the SECOND reference; true flat orthographic projection, no three-quarter turn; FULL BODY with the same height, same scale and the same hover gap as the front view, plain flat warm cream background (#f3ead8), the contact shadow is a flat ellipse seen from the side as a thin low oval, no scenery, NO glow, no text. ';
+  const ids = (process.env.ANIMALS || 'FL1,FL2').split(',').map((x) => x.trim());
+  for (const id of ids) {
+    if (!FEET[id]) { log(`unknown ${id}`); continue; }
+    let front = null;
+    for (const view of ['front', 'side']) {
+      if (spent + est > CAP) { log(`${id}-${view}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); break; }
+      const refs = view === 'front' ? [front0, side0] : [front || front0, side0];
+      const text = view === 'front'
+        ? `${MB_ID}${MB_P.P2[1]}${SAMEF}${HEM}${FEET[id]}${SHADOW}${VIEWF}${MB_STYLE}`
+        : `${MB_ID}${MB_P.P2[1]}The FIRST reference picture is the NEW floating FRONT view of this character (shortened hem, hovering); the SECOND reference is the OLD standing side profile (use only its side silhouette style, depth and hood shape, NOT its long hem and NOT its ground contact). Draw ${VIEWS}${HEM}${FEET[id]}${SHADOW}${MB_STYLE}`;
+      if (DRY) { log(`${id}-${view}: DRY estimate ¥${est} (${refs.length} refs, 1024x1536, prompt ${text.length} chars)`); spent += est; continue; }
+      try {
+        const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: text, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs.map(uri) } });
+        spent += g.yen; est = Math.max(est, g.yen + 0.2);
+        const out = await sharp(g.buf).resize(1024, 1536, { fit: 'inside' }).webp({ quality: 88 }).toBuffer();
+        writeFileSync(`${OUT}/monban-float-${id}-${view}.webp`, out);
+        if (view === 'front') front = await rd(out);
+        costs.push({ id: `${id}-${view}`, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+        log(`float-${id}-${view}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+      } catch (e) { log(`${id}-${view}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+    }
+  }
+}
+
+
 // ---- SWIRL: TEST, every animal gets the fox's blue cheek spirals. ref 1 = the animal itself (edit target), ref 2 = fox face crop (swirl style only). env ANIMALS = subset e.g. wolf,cat,tiger ; ids wolf,sheep,dog,bear,cat,rabbit,panda,tiger ----
 if (TASK === 'swirl') {
   const { readFileSync } = await import('node:fs');
