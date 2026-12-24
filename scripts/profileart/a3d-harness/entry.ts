@@ -31,7 +31,8 @@ const applyColourLook = (colour: string, look: string | null) => {
 };
 const plain = new THREE.MeshBasicMaterial({ map: orig.map! }); orig.map!.colorSpace = THREE.NoColorSpace;
 (mesh as unknown as THREE.Mesh).material = mat; scene.add(gltf.scene);
-const centre = new THREE.Vector3(0, 0.5, 0);
+const bb = new THREE.Box3().setFromObject(gltf.scene); const bbW = bb.max.x - bb.min.x, bbCx = (bb.max.x + bb.min.x) / 2;
+const fitDist = (fov: number, aspect: number) => { const t = Math.tan((fov * Math.PI) / 360); return Math.max(0.5 * 1.1 / t, (bbW / 2) * 1.12 / (t * aspect)); };
 // UV-space dump: the same material on a full-screen quad whose uv = the pixel (1024x1024 canvas, orthographic): the output is the recoloured albedo atlas texel by texel
 const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); const ocam = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0, 2); ocam.position.z = 1;
 (window as any).__a3d = {
@@ -42,7 +43,7 @@ const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); const ocam = ne
     if (colour === 'src') (mesh as unknown as THREE.Mesh).material = plain; else { (mesh as unknown as THREE.Mesh).material = mat; applyColourLook(colour, opts.look ?? null); }
     gltf.scene.rotation.y = (yawDeg * Math.PI) / 180;
     cam.fov = opts.fov ?? +(q.get('fov') ?? 22); cam.aspect = W / H; cam.updateProjectionMatrix();
-    const d = opts.dist ?? +(q.get('dist') ?? 4.6); cam.position.set(opts.x ?? 0, opts.y ?? 0.52, d); cam.lookAt(opts.x ?? 0, opts.y ?? 0.52, 0);
+    const d = opts.dist ?? fitDist(cam.fov, W / H); cam.position.set(opts.x ?? 0, opts.y ?? 0.52, d); cam.lookAt(opts.x ?? 0, opts.y ?? 0.52, 0);
     renderer.render(scene, cam);
     return renderer.info.render;
   },

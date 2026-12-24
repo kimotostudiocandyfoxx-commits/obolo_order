@@ -60,11 +60,17 @@ for (const j of todo) {
   try {
     if (j.kind === 'tripo') {
       const images = []; for (const p of j.images) images.push(await jpegOf(p));
-      const taskUUID = randomUUID();
       const settings = { pbr: false, textureAlignment: 'original_image', faceLimit: j.faceLimit ?? 12000, ...(j.settings ?? {}) };
-      let first; for (let att = 0; att < 12; att++) { try { first = await api([{ taskType: '3dInference', taskUUID, model: j.model ?? 'tripo:v3.1@0', inputs: { images }, settings, outputType: 'URL', outputFormat: 'GLB', deliveryMethod: 'async', includeCost: true }], 120_000); break; } catch (e) { if (!/429/.test(String(e)) || att === 11) throw e; log(`${j.id}: tripo 429 (account busy, nothing charged), waiting 45 s (${att + 1}/12)`); await new Promise((r) => setTimeout(r, 45_000)); } }
-      let d = (first.data ?? []).find((x) => x.taskUUID === taskUUID && x.outputs?.files?.length);
-      if (!d) d = await waitFor(taskUUID, (r) => r?.outputs?.files?.length, 160, 5000);
+      let d, taskUUID; // a busy Tripo account answers HTTP 429 (at submit or as the task result, nothing charged): wait and submit again, up to 10 times
+      for (let att = 0; att < 10; att++) {
+        taskUUID = randomUUID();
+        try {
+          const first = await api([{ taskType: '3dInference', taskUUID, model: j.model ?? 'tripo:v3.1@0', inputs: { images }, settings, outputType: 'URL', outputFormat: 'GLB', deliveryMethod: 'async', includeCost: true }], 120_000);
+          d = (first.data ?? []).find((x) => x.taskUUID === taskUUID && x.outputs?.files?.length);
+          if (!d) d = await waitFor(taskUUID, (r) => r?.outputs?.files?.length, 160, 5000);
+          break;
+        } catch (e) { if (!/429/.test(String(e)) || att === 9) throw e; log(`${j.id}: tripo 429 (account busy, nothing charged), waiting 60 s (${att + 1}/10)`); await new Promise((r) => setTimeout(r, 60_000)); }
+      }
       const usd = d.cost ?? 0, yen = usd * YEN;
       spent += yen; ledger.yen = +(ledger.yen + yen).toFixed(2); ledger.entries.push({ id: j.id, kind: 'tripo', yen: +yen.toFixed(2), usd }); save();
       const file = d.outputs.files.find((f) => !f.role) ?? d.outputs.files[0];

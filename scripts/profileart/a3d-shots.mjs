@@ -19,7 +19,7 @@ const shot = async (animal, w, h, dsf, jobs) => { // jobs: [{colour, yaw, dist, 
   await page.goto(`http://localhost:${PORT}/page.html?base=data&animal=${animal}&w=${w}&h=${h}&dsf=${dsf}`);
   await page.waitForFunction(() => window.__a3d?.ready, null, { timeout: 120000 });
   const bufs = [];
-  for (const j of jobs) { await page.evaluate((j) => window.__a3d.show(j.colour ?? 'src', j.yaw ?? 0, { dist: j.dist ?? 3.6, y: j.y ?? 0.52, fov: j.fov ?? 22, look: j.look ?? null, x: j.x ?? 0 }), j); bufs.push(await page.screenshot()); }
+  for (const j of jobs) { await page.evaluate((j) => window.__a3d.show(j.colour ?? 'src', j.yaw ?? 0, { dist: j.dist, y: j.y ?? 0.52, fov: j.fov ?? 22, look: j.look ?? null, x: j.x ?? 0 }), j); bufs.push(await page.screenshot()); }
   const info = await page.evaluate(() => window.__a3d.info()); await page.context().close(); return { bufs, info };
 };
 const grid = async (tiles, cols, tw, th, file, bg = '#e8e0c8') => { const rows = Math.ceil(tiles.length / cols); const comps = []; for (const [i, t] of tiles.entries()) comps.push({ input: await sharp(t).resize(tw, th, { fit: 'cover' }).png().toBuffer(), left: (i % cols) * tw, top: Math.floor(i / cols) * th }); await sharp({ create: { width: cols * tw, height: rows * th, channels: 3, background: bg } }).composite(comps).jpeg({ quality: 84 }).toFile(file); };
