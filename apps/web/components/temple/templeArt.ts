@@ -114,6 +114,13 @@ const MARBLES: Record<string, Marble> = {
  *  d warm wood planks with brush grain   e pale lavender marble with painted veins and thin gold inlay lines
  */
 /** the generated hall's floor: the painted soft cream / lavender marble tile (scripts/profileart job `hfloor`), a seamless 2x2-tile picture */
+/** a painted picture from public/temple/hall as a texture (sRGB, mipmapped) */
+export function paintedTex(url: string, wrap = false): THREE.Texture {
+  const t = new THREE.TextureLoader().load(url);
+  if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
 export function paintedFloorTex(): THREE.Texture {
   const t = new THREE.TextureLoader().load('/temple/hall/floor.webp');
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;

@@ -12,7 +12,7 @@ export const areaFor = (id: string, gen: boolean): Area => (id === 'gate' && gen
 export const areaOf = (id: string | null | undefined): Area => (id && AREAS[id]) || AREAS[DEFAULT_AREA];
 
 /** the generated hall (painted floor, lathed painted columns, generated dais / pedestals / lamps; design/spec/moon-core/HALL-ASSETS-PLAN.md): `?hall=gen` / `?hall=proc` force it, otherwise HALL_GEN_DEFAULT */
-export const HALL_GEN_DEFAULT = false;
+export const HALL_GEN_DEFAULT = true;
 export const hallIsGen = (search: string): boolean => { const v = new URLSearchParams(search).get('hall'); return v === 'gen' ? true : v === 'proc' ? false : HALL_GEN_DEFAULT; };
 
 /** the generated gate is the default; `?gate=proc` keeps the procedural one */
