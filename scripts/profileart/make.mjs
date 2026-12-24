@@ -1276,5 +1276,40 @@ if (TASK === 'w') {
   }
 }
 
+// ---- U7: unify the family: every animal gets the rabbit's round mochi face outline and the omega mouth (no nose). refs: [own image, rabbit w-rabbit]. env ANIMALS = subset ----
+if (TASK === 'u7') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.2;
+  const R = 'scripts/profileart/refs/';
+  const X = {
+    cat: 'The cat keeps its pointed ears, tabby stripes, lashes, rosy cheeks, tiny clasp flower and its whiskers if they fit; only the head and cheek OUTLINE changes to match the rabbit exactly in shape (the cat head is slightly different from the rabbit now: make the head contour, cheek width and chin line the same as the rabbit).',
+    dog: 'The dog keeps its floppy ears, brown and cream coat, cream blaze and the cream-caramel cheek swirls, and its curled tail; remove any snout, nose, tongue and muzzle shape.',
+    bear: 'The bear keeps its round ears, brown fur and the honey cheek swirls; REMOVE the nose and the cream muzzle patch completely, the lower face is plain brown fur like the rabbit has plain white fur.',
+    sheep: 'The sheep keeps its curly cloud-wool hood, golden curly horns, drooping ears, rose forehead curl and rosy cheek blush (no spots); the dark face gets the rabbit-like round contour inside the wool.',
+    wolf: 'The wolf keeps its tall pointed ears, blue-grey fur, cream cheeks, the silver cheek swirls, the white crescent moon on the forehead and its bushy tail; remove the snout completely so the face is round like the rabbit.',
+    tiger: 'The tiger keeps its orange fur, the bold stripes on forehead and cheeks, the round ears with cream insides and its striped tail; remove the snout and the pale muzzle shape so the face is round like the rabbit.',
+    deer: 'The fawn keeps its large leaf-shaped ears, the tiny antler nubs, the cream spots on forehead and cheeks, the blush and the lashes; remove the snout so the face is round like the rabbit.',
+    fox: 'The fox keeps its tall pointed ears with blue insides, the two blue cheek swirls, the blue three-leaf mark on the forehead, its small round head size and the fan of white tails (no wider than the body with the robe); remove the snout completely.',
+  };
+  const pr = (id) => `EDIT the FIRST reference picture (the character to edit): keep EVERYTHING exactly the same (identity, ears, sunglasses, markings, fur colours, body, pose, robe colour and trim, pale pearl clasp, cords, tassels, trousers, boots, tail, drawing touch, cream background, position and size). The ONLY changes are on the FACE, copied from the SECOND reference picture (a white rabbit): (1) the head and face OUTLINE becomes the same smooth, round, fluffy, mochi-like contour as the rabbit's, with full round cheeks and NO muzzle protrusion; (2) the mouth becomes the same small omega-shaped "ω" mouth as the rabbit's, same size, thin line in warm dark brown, centred under the sunglasses; (3) NO nose, no philtrum line, no muzzle shape, no whisker dots. Copy ONLY that face outline and mouth from the rabbit, never its colours, ears, body or costume. ${X[id]} Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const ids = (process.env.ANIMALS || 'cat,wolf,dog,bear,sheep,tiger,deer,fox').split(',');
+  for (const id of ids) {
+    if (!X[id]) { log(`u7-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
+    const p = pr(id);
+    const refs = [`u7-${id}.jpg`, 'u7-rabbit.jpg'].map((x) => uri(readFileSync(R + x)));
+    writeFileSync(`${OUT}/prompt-u7-${id}.txt`, p);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/u7-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`u7-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`u7-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
