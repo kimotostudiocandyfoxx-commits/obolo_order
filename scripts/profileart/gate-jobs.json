@@ -507,6 +507,79 @@
    ],
    "faceLimit": 2500,
    "estYen": 46.5
+  },
+  {
+   "id": "hmedal",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 9.5,
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream marble, pale lavender marble, pale gold trim, blush pink, pale sky blue. TOP-DOWN view straight from above of a round FLOOR INLAY MEDALLION of the polished marble hall floor, centred, filling about 90 percent of the picture, on a plain pale cream marble background: inspired by the pale medallion in reference 1 (the ring in the floor before the steps): concentric thin rings in soft lavender and cream marble with thin pale-gold lines, a soft eight-point COMPASS STAR in pale gold and lavender in the centre, a few tiny star dots on the outer ring. Flat, matte, soft, low contrast, perfectly circular and symmetric, no perspective, no shadow, no reflection. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark, NO plants, NO flowers, NO leaves, NO ivy. "
+  },
+  {
+   "id": "hbanner",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 10,
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream marble, pale lavender marble, pale gold trim, blush pink, pale sky blue. ONE single hanging cloth BANNER seen straight from the front, flat, centred on a plain flat pure white background with wide white margins: like the lavender banners hanging on the columns in reference 1: a tall narrow lavender cloth with a thin pale-gold trim border, a small gold bar at the top with two tiny gold rings, a SWALLOWTAIL (V-cut) bottom edge with a small gold tassel, and a painted pale-gold CRESCENT MOON above an eight-point STAR in the middle. Slightly soft painted fabric folds. Fills about 85 percent of the picture height. NO shadow, NO wall, NO column. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark, NO plants, NO flowers, NO leaves, NO ivy. "
+  },
+  {
+   "id": "hheartsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10,
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream marble, pale lavender marble, pale gold trim, blush pink, pale sky blue. TURNAROUND SHEET of ONE single interior hall piece for 3D modelling. Reference 1 is the style board of the gate (painting style only, ignore its pieces); reference 2 is the hall concept for the architecture and colours. ONE image with THREE views of the SAME object standing side by side in one row, evenly spaced: LEFT third = FRONT view, MIDDLE third = LEFT SIDE view (rotated 90 degrees), RIGHT third = BACK view (rotated 180 degrees); each view centred in its own third with clear empty white margins between the views; identical scale and identical ground line for all three; flat orthographic elevation look (no perspective, camera at the level of the object's middle, no looking down), plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor, NO sky, no labels, no arrows. All forms are solid, thick and simple. THE PIECE: a small floating ICON: a plump puffy glossy-matte pastel PINK HEART gem, thick and rounded like a cushion, with a thin pale-gold rim line round its middle and one tiny highlight; about as thick as it is wide at the middle; nothing else, no base. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark, NO plants, NO flowers, NO leaves, NO ivy. "
+  },
+  {
+   "id": "hcrystalsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10,
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream marble, pale lavender marble, pale gold trim, blush pink, pale sky blue. TURNAROUND SHEET of ONE single interior hall piece for 3D modelling. Reference 1 is the style board of the gate (painting style only, ignore its pieces); reference 2 is the hall concept for the architecture and colours. ONE image with THREE views of the SAME object standing side by side in one row, evenly spaced: LEFT third = FRONT view, MIDDLE third = LEFT SIDE view (rotated 90 degrees), RIGHT third = BACK view (rotated 180 degrees); each view centred in its own third with clear empty white margins between the views; identical scale and identical ground line for all three; flat orthographic elevation look (no perspective, camera at the level of the object's middle, no looking down), plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor, NO sky, no labels, no arrows. All forms are solid, thick and simple. THE PIECE: a small floating ICON: a tall faceted MANA CRYSTAL like an elongated double-pointed gem (an octahedron stretched upward, about 1.5 times taller than wide), clearly faceted with flat facets in pastel sky blue, lavender, pink and mint tints, thin pale-gold edge lines; nothing else, no base. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark, NO plants, NO flowers, NO leaves, NO ivy. "
+  },
+  {
+   "id": "hbooksheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10,
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream marble, pale lavender marble, pale gold trim, blush pink, pale sky blue. TURNAROUND SHEET of ONE single interior hall piece for 3D modelling. Reference 1 is the style board of the gate (painting style only, ignore its pieces); reference 2 is the hall concept for the architecture and colours. ONE image with THREE views of the SAME object standing side by side in one row, evenly spaced: LEFT third = FRONT view, MIDDLE third = LEFT SIDE view (rotated 90 degrees), RIGHT third = BACK view (rotated 180 degrees); each view centred in its own third with clear empty white margins between the views; identical scale and identical ground line for all three; flat orthographic elevation look (no perspective, camera at the level of the object's middle, no looking down), plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor, NO sky, no labels, no arrows. All forms are solid, thick and simple. THE PIECE: a small floating ICON: an OPEN BOOK of the rules, thick and chunky, two cream pages with soft painted lines of squiggles (NOT readable text, no letters) resting in a lavender cover with gold corner caps and a gold star on the cover edge, the open book seen so that its front, side and back all differ but are solid; nothing else, no base. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark, NO plants, NO flowers, NO leaves, NO ivy. "
   }
  ]
 }
