@@ -229,3 +229,8 @@
 - 2026-12-24T08:10 nn-rabbit: ok ¥8.43 (total ¥16.8) 158 KB
 - 2026-12-24T08:10 nn-bear: ok ¥8.44 (total ¥25.3) 180 KB
 - 2026-12-24T08:10 run done (nn): ¥25.26
+- 2026-12-24T08:15 round-rabbit-a: ok ¥8.43 (total ¥8.4) 159 KB
+- 2026-12-24T08:16 round-rabbit-b: ok ¥8.47 (total ¥16.9) 159 KB
+- 2026-12-24T08:16 round-fox-a: ok ¥8.44 (total ¥25.3) 179 KB
+- 2026-12-24T08:16 round-fox-b: ok ¥8.47 (total ¥33.8) 187 KB
+- 2026-12-24T08:16 run done (round): ¥33.82
