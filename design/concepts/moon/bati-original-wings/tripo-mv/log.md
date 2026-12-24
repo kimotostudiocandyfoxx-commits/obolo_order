@@ -1,2 +1,3 @@
 - 2026-12-21T02:49 [DRY] dry run: built the multiview request (3 images, no call made): {"pbr":false,"textureAlignment":"original_image","faceLimit":6000}
 - 2026-12-21T02:51 bati: ok 840964 bytes, cost $0.3 = ¥46.5 pics=front+side+back taskUUID=a71d0c94-49e2-49b4-beae-acb8f9b292cf
+- 2026-12-24T05:40 [DRY] dry run: built the multiview request (3 images, no call made): {"pbr":false,"textureAlignment":"original_image","faceLimit":10000}
