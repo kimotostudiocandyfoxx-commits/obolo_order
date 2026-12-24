@@ -50,6 +50,8 @@ export type TempleOpts = {
   floor?: FloorId;
   lamp?: LampId;
   outline?: boolean;
+  /** ?gate=gen: the generated arch and temple building (gateBuild.ts) */
+  gateGen?: boolean;
   /** ?monban=prim keeps the primitive MONBAN (no glb request) */
   monbanModel?: boolean;
   /** ?monban=p2old|v25 */
@@ -91,7 +93,7 @@ export function createTempleWorld(o: TempleOpts) {
   BEND.uBend.value = JUP_BEND * HERO_H * (o.bendK ?? (isGate ? GATE_BEND_K : HALL_BEND_K));
 
   const hall: HallBuild | null = isGate ? null : buildHall({ area: A, light: o.light, decorate: (m, k) => bend(m, k), floor: o.floor, lamp: o.lamp, outline: o.outline, reduced: o.reduced });
-  const gateB: GateBuild | null = isGate ? buildGate({ area: A, light: o.light, decorate: (m, k) => bend(m, k), outline: o.outline }) : null;
+  const gateB: GateBuild | null = isGate ? buildGate({ area: A, light: o.light, decorate: (m, k) => bend(m, k), outline: o.outline, gen: o.gateGen }) : null;
   const env = (hall ?? gateB)!;
   // the Moon's rocket model (same loader/cache as the plaza); the procedural one stands in until it arrives (or if it never does). The gate front preloads it for the hall behind the door.
   void loadRocketGlb().then((d) => { if (!gone && d && hall) { hall.setRocket(d); recompile(); } });

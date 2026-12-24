@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HALL, WALKER_R, STATION_NEAR, isWalkable, newWalk, planStationTap, settle, standSpot, stationNear, stepWalk, steerTo } from './hall';
-import { areaOf } from './areas';
+import { areaFor, areaOf } from './areas';
 
 describe('the hall layout', () => {
   it('the start, every station stand spot and the monban are walkable / apart', () => {
@@ -85,7 +85,7 @@ describe('station triggers', () => {
   });
 });
 
-import { GATE } from './gate';
+import { GATE, GATE_GEN, GATE_Z } from './gate';
 import { exitAt } from './hall';
 describe('the gate front', () => {
   it('starts walkable, the gate opening and the path to the door are clear, the door is an exit to the hall and the hall entrance an exit back', () => {
@@ -107,6 +107,16 @@ describe('the gate front', () => {
     const w2 = { ...newWalk(GATE), x: 7, z: 3 };
     for (let i = 0; i < 60 * 8; i++) stepWalk(GATE, w2, { hold: true, dx: 0, dz: -1, amt: 1 }, 1 / 60, 2.5);
     expect(w2.z).toBeGreaterThan(-1.5); // held back by the wall line (z = -2)
+  });
+  it('?gate=gen (generated arch): the same door exit, the wider pillars and the walls still stop the walker, the opening is clear', () => {
+    expect(areaFor('gate', true)).toBe(GATE_GEN);
+    expect(areaFor('gate', false)).toBe(GATE);
+    expect(areaFor('hall', true).id).toBe('hall');
+    const st = newWalk(GATE_GEN);
+    for (let i = 0; i < 60 * 30; i++) stepWalk(GATE_GEN, st, { hold: true, dx: 0, dz: -1, amt: 1 }, 1 / 60, 2.5);
+    expect(exitAt(GATE_GEN, st.x, st.z)?.to).toBe('hall');
+    for (const x of [-2.2, 0, 2.2]) expect(isWalkable(GATE_GEN, x, GATE_Z), `opening x ${x}`).toBe(true);
+    for (const x of [-4.3, 4.3, -8, 8]) expect(isWalkable(GATE_GEN, x, GATE_Z), `solid x ${x}`).toBe(false);
   });
 });
 

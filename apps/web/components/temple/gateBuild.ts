@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { makeOutlineMat, merge, paint, R, T, TR, type Decorate, type Part } from './hallBuild';
 import { PAL, bannerTex, doorTex, flowerTex, grassTex, meadowSkyTex, meadowTex, pathTex, treeTex } from './templeArt';
 import { BUILD_Z, DOOR_Z, GATE_Z } from '@/lib/temple/gate';
+import { loadGateGlb } from './gateAssets';
 import type { Area } from '@/lib/temple/hall';
 
 /**
@@ -16,81 +17,90 @@ export type GateBuild = { group: THREE.Group; sky: THREE.Object3D; update: (t: n
 const CREAM = '#f6eedf', CREAMD = '#ebdfca', LAV = '#c9bbe6', LAVD = '#b3a2d6', ROOF = '#bfaee3';
 const rngOf = (seed: number) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 
-export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; outline?: boolean }): GateBuild {
+export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; outline?: boolean; /** ?gate=gen: the arch and the temple building are the generated models (procedural ones stand in until they arrive, or if they fail) */ gen?: boolean }): GateBuild {
   const disposables: { dispose(): void }[] = [];
   const keep = <T2 extends { dispose(): void }>(x: T2) => (disposables.push(x), x);
   const group = new THREE.Group(); group.name = 'gate';
   const seg = o.light ? 0.7 : 1;
   const radial = (n: number) => Math.max(8, Math.round(n * seg));
   const stone: Part[] = [], hulls: Part[] = [];
+  // ?gate=gen: the arch and the temple building are collected apart so they can be swapped for the generated models
+  const archP: Part[] = [], archH: Part[] = [], templeP: Part[] = [], templeH: Part[] = [];
+  let cur = stone, curH = hulls;
   const wantOutline = o.outline !== false;
-  const hull = (g: Part, m?: THREE.Matrix4) => { if (!wantOutline) return; const c = g.index ? g.toNonIndexed() : g.clone(); c.deleteAttribute('uv'); for (const k of Object.keys(c.attributes)) if (k !== 'position' && k !== 'normal') c.deleteAttribute(k); if (m) c.applyMatrix4(m); hulls.push(c); };
-  const add = (g: Part, c: THREE.ColorRepresentation | ((p: THREE.Vector3) => THREE.ColorRepresentation), m: THREE.Matrix4, outlined = true) => { stone.push(paint(g, c, m)); if (outlined) hull(g, m); };
+  const hull = (g: Part, m?: THREE.Matrix4) => { if (!wantOutline) return; const c = g.index ? g.toNonIndexed() : g.clone(); c.deleteAttribute('uv'); for (const k of Object.keys(c.attributes)) if (k !== 'position' && k !== 'normal') c.deleteAttribute(k); if (m) c.applyMatrix4(m); curH.push(c); };
+  const add = (g: Part, c: THREE.ColorRepresentation | ((p: THREE.Vector3) => THREE.ColorRepresentation), m: THREE.Matrix4, outlined = true) => { cur.push(paint(g, c, m)); if (outlined) hull(g, m); };
+  const into = (k: 'base' | 'arch' | 'temple') => { if (!o.gen) { cur = stone; curH = hulls; return; } cur = k === 'arch' ? archP : k === 'temple' ? templeP : stone; curH = k === 'arch' ? archH : k === 'temple' ? templeH : hulls; };
 
   // ---- the gate: two pillars with capitals, the round arch, the ringed-planet emblem and the star above it ----
   const GX = 3.5;
+  into('arch');
   for (const sx of [-1, 1]) {
     add(new THREE.BoxGeometry(1.5, 6.6, 1.5), CREAM, T(sx * GX, 3.3, GATE_Z));
     add(new THREE.BoxGeometry(1.9, 0.5, 1.9), CREAMD, T(sx * GX, 6.85, GATE_Z));
     add(new THREE.BoxGeometry(1.9, 0.7, 1.9), CREAMD, T(sx * GX, 0.35, GATE_Z));
     add(new THREE.CylinderGeometry(0.55, 0.62, 1.2, radial(14)), CREAM, T(sx * (GX + 2.0), 0.6, GATE_Z + 0.4)); // a little plinth with a lavender cap
-    stone.push(paint(new THREE.CylinderGeometry(0.62, 0.62, 0.14, radial(14)), LAV, T(sx * (GX + 2.0), 1.27, GATE_Z + 0.4)));
+    cur.push(paint(new THREE.CylinderGeometry(0.62, 0.62, 0.14, radial(14)), LAV, T(sx * (GX + 2.0), 1.27, GATE_Z + 0.4)));
   }
   add(new THREE.TorusGeometry(GX, 0.62, 8, radial(32), Math.PI), CREAM, T(0, 6.6, GATE_Z));
-  stone.push(paint(new THREE.TorusGeometry(GX, 0.1, 5, radial(32), Math.PI), PAL.gold, T(0, 6.6, GATE_Z + 0.5)));
+  cur.push(paint(new THREE.TorusGeometry(GX, 0.1, 5, radial(32), Math.PI), PAL.gold, T(0, 6.6, GATE_Z + 0.5)));
   add(new THREE.BoxGeometry(2 * GX + 1.5, 0.5, 1.4), CREAMD, T(0, 10.1, GATE_Z), false); // lintel under the emblem
   // the emblem: a pale blue-lavender planet with a tilted gold-lavender ring, a star on top
   add(new THREE.SphereGeometry(1.15, radial(20), 12), (p) => (p.y > 0 ? '#c9d9f2' : '#b4c3e6'), T(0, 11.5, GATE_Z + 0.1));
-  stone.push(paint(new THREE.TorusGeometry(2.0, 0.08, 6, radial(40)), '#d9c68f', T(0, 11.5, GATE_Z + 0.1).multiply(R(1.25, 0, 0.35))));
-  stone.push(paint(new THREE.TorusGeometry(2.7, 0.16, 6, radial(36), Math.PI * 1.15), CREAM, T(0, 11.5, GATE_Z).multiply(R(0, 0, -Math.PI * 0.075))));
+  cur.push(paint(new THREE.TorusGeometry(2.0, 0.08, 6, radial(40)), '#d9c68f', T(0, 11.5, GATE_Z + 0.1).multiply(R(1.25, 0, 0.35))));
+  cur.push(paint(new THREE.TorusGeometry(2.7, 0.16, 6, radial(36), Math.PI * 1.15), CREAM, T(0, 11.5, GATE_Z).multiply(R(0, 0, -Math.PI * 0.075))));
   const star = new THREE.Shape(); for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 4, rr = k % 2 ? 0.28 : 1.0; if (k === 0) star.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else star.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } star.closePath();
-  stone.push(paint(new THREE.ExtrudeGeometry(star, { depth: 0.12, bevelEnabled: false }), PAL.gold, T(0, 13.6, GATE_Z - 0.05)));
+  cur.push(paint(new THREE.ExtrudeGeometry(star, { depth: 0.12, bevelEnabled: false }), PAL.gold, T(0, 13.6, GATE_Z - 0.05)));
   // low walls beside the gate, with a cream cap and a lavender coping
+  into('base');
   for (const sx of [-1, 1]) {
     add(new THREE.BoxGeometry(8.6, 2.2, 0.9), CREAM, T(sx * (GX + 0.8 + 4.5), 1.1, GATE_Z), true);
-    stone.push(paint(new THREE.BoxGeometry(8.8, 0.18, 1.1), LAV, T(sx * (GX + 0.8 + 4.5), 2.3, GATE_Z)));
+    cur.push(paint(new THREE.BoxGeometry(8.8, 0.18, 1.1), LAV, T(sx * (GX + 0.8 + 4.5), 2.3, GATE_Z)));
   }
   // spires with lavender cone roofs, and domed side towers
   const spire = (x: number, h: number, r: number, z = GATE_Z) => {
     add(new THREE.CylinderGeometry(r, r * 1.1, h, radial(16)), CREAM, T(x, h / 2, z));
-    stone.push(paint(new THREE.TorusGeometry(r * 1.02, 0.07, 5, radial(16)), PAL.gold, TR(x, h * 0.72, z, Math.PI / 2)));
+    cur.push(paint(new THREE.TorusGeometry(r * 1.02, 0.07, 5, radial(16)), PAL.gold, TR(x, h * 0.72, z, Math.PI / 2)));
     add(new THREE.CylinderGeometry(r * 1.3, r * 1.3, 0.25, radial(16)), CREAMD, T(x, h + 0.12, z), false);
     add(new THREE.ConeGeometry(r * 1.35, r * 3.4, radial(16)), ROOF, T(x, h + 0.25 + r * 1.7, z), true);
-    stone.push(paint(new THREE.SphereGeometry(0.14, 6, 5), PAL.gold, T(x, h + 0.25 + r * 3.4 + 0.1, z)));
+    cur.push(paint(new THREE.SphereGeometry(0.14, 6, 5), PAL.gold, T(x, h + 0.25 + r * 3.4 + 0.1, z)));
   };
-  for (const sx of [-1, 1]) { add(new THREE.ConeGeometry(0.95, 3.4, radial(14)), ROOF, T(sx * GX, 7.1 + 1.7, GATE_Z)); stone.push(paint(new THREE.SphereGeometry(0.14, 6, 5), PAL.gold, T(sx * GX, 10.6, GATE_Z))); }
-  for (const sx of [-1, 1]) { spire(sx * 7.8, 10.5, 1.05); spire(sx * 5.6, 8.0, 0.55); }
+  into('arch');
+  for (const sx of [-1, 1]) { add(new THREE.ConeGeometry(0.95, 3.4, radial(14)), ROOF, T(sx * GX, 7.1 + 1.7, GATE_Z)); cur.push(paint(new THREE.SphereGeometry(0.14, 6, 5), PAL.gold, T(sx * GX, 10.6, GATE_Z))); }
+  into('base');
+  for (const sx of [-1, 1]) { spire(sx * 7.8, 10.5, 1.05); into('arch'); spire(sx * 5.6, 8.0, 0.55); into('base'); }
   const tower = (x: number, z: number) => {
     add(new THREE.CylinderGeometry(1.7, 1.8, 3.6, radial(20)), CREAM, T(x, 1.8, z));
     add(new THREE.SphereGeometry(1.85, radial(20), 10, 0, Math.PI * 2, 0, Math.PI / 2), '#cbbfe8', T(x, 3.6, z));
-    stone.push(paint(new THREE.TorusGeometry(1.8, 0.08, 5, radial(20)), PAL.gold, TR(x, 3.62, z, Math.PI / 2)));
+    cur.push(paint(new THREE.TorusGeometry(1.8, 0.08, 5, radial(20)), PAL.gold, TR(x, 3.62, z, Math.PI / 2)));
   };
   for (const sx of [-1, 1]) tower(sx * 11.8, GATE_Z - 0.5);
 
   // ---- the temple building at the end of the path: cream base, the glass dome on a drum, flanking spires, steps, the arched main door ----
+  into('temple');
   const BZ = BUILD_Z, FRONT = DOOR_Z;
   add(new THREE.BoxGeometry(19, 4.6, 8), CREAM, T(0, 2.3, BZ));
-  stone.push(paint(new THREE.BoxGeometry(19.4, 0.3, 8.4), LAV, T(0, 4.7, BZ)));
+  cur.push(paint(new THREE.BoxGeometry(19.4, 0.3, 8.4), LAV, T(0, 4.7, BZ)));
   for (const k of [-1, 0, 1]) add(new THREE.BoxGeometry(5 - Math.abs(k) * 1.2, 0.25, 1.3 - Math.abs(k) * 0.3), CREAMD, T(0, 0.12 + (k === 0 ? 0.0 : 0), FRONT + 0.9 + (k === 0 ? 0.3 : 0)), false);
   add(new THREE.CylinderGeometry(5.8, 6.0, 1.5, radial(32)), CREAM, T(0, 5.65, BZ));
-  stone.push(paint(new THREE.TorusGeometry(5.85, 0.14, 6, radial(32)), PAL.gold, TR(0, 6.42, BZ, Math.PI / 2)));
+  cur.push(paint(new THREE.TorusGeometry(5.85, 0.14, 6, radial(32)), PAL.gold, TR(0, 6.42, BZ, Math.PI / 2)));
   const DR = 5.7, DY = 6.4;
   // dome ribs
   const meridians = o.light ? 8 : 12;
   for (let m = 0; m < meridians; m++) {
     const a = (m / meridians) * Math.PI * 2;
     const pts = Array.from({ length: 6 }, (_, i) => { const e = (i / 5) * (Math.PI / 2); return new THREE.Vector3(Math.cos(a) * Math.cos(e) * DR, Math.sin(e) * DR, Math.sin(a) * Math.cos(e) * DR); });
-    stone.push(paint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.07, 4, false), PAL.gold, T(0, DY, BZ)));
+    cur.push(paint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.07, 4, false), PAL.gold, T(0, DY, BZ)));
   }
-  stone.push(paint(new THREE.TorusGeometry(DR * 0.55, 0.06, 5, radial(28)), PAL.gold, TR(0, DY + Math.sin(0.99) * DR, BZ, Math.PI / 2).multiply(new THREE.Matrix4().makeScale(1, 1, 1))));
+  cur.push(paint(new THREE.TorusGeometry(DR * 0.55, 0.06, 5, radial(28)), PAL.gold, TR(0, DY + Math.sin(0.99) * DR, BZ, Math.PI / 2).multiply(new THREE.Matrix4().makeScale(1, 1, 1))));
   add(new THREE.CylinderGeometry(0.5, 0.7, 1.2, 10), CREAM, T(0, DY + DR + 0.2, BZ), false);
   add(new THREE.ConeGeometry(0.55, 2.2, 10), ROOF, T(0, DY + DR + 1.9, BZ), false);
-  stone.push(paint(new THREE.SphereGeometry(0.16, 6, 5), PAL.gold, T(0, DY + DR + 3.1, BZ)));
+  cur.push(paint(new THREE.SphereGeometry(0.16, 6, 5), PAL.gold, T(0, DY + DR + 3.1, BZ)));
   for (const sx of [-1, 1]) {
     const x = sx * 7.8, z = FRONT - 0.5;
     add(new THREE.CylinderGeometry(1.15, 1.25, 8.4, radial(16)), CREAM, T(x, 4.2, z));
     add(new THREE.ConeGeometry(1.55, 4.0, radial(16)), ROOF, T(x, 8.4 + 2.0, z));
-    stone.push(paint(new THREE.SphereGeometry(0.16, 6, 5), PAL.gold, T(x, 12.5, z)));
+    cur.push(paint(new THREE.SphereGeometry(0.16, 6, 5), PAL.gold, T(x, 12.5, z)));
     add(new THREE.CylinderGeometry(1.6, 1.7, 3.2, radial(18)), CREAM, T(sx * 4.4, 1.6 + 4.6, BZ + 1.2), false);
     add(new THREE.SphereGeometry(1.7, radial(18), 8, 0, Math.PI * 2, 0, Math.PI / 2), '#cbbfe8', T(sx * 4.4, 8.2, BZ + 1.2), false);
   }
@@ -100,7 +110,14 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
   const stoneGeo = keep(merge(stone));
   const stoneMat = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true }), 'gstone'));
   const stoneMesh = new THREE.Mesh(stoneGeo, stoneMat); stoneMesh.frustumCulled = false; group.add(stoneMesh);
-  if (wantOutline && hulls.length) { const om = makeOutlineMat(o.decorate, 0.035); group.add(Object.assign(new THREE.Mesh(keep(merge(hulls)), om), { frustumCulled: false })); disposables.push(om); }
+  const om = wantOutline ? keep(makeOutlineMat(o.decorate, 0.035)) : null;
+  if (om && hulls.length) group.add(Object.assign(new THREE.Mesh(keep(merge(hulls)), om), { frustumCulled: false }));
+  /** the procedural arch / temple stand-ins (only with ?gate=gen): visible until the generated model is in */
+  const standIn: THREE.Object3D[] = [];
+  if (o.gen) for (const [ps, hs] of [[archP, archH], [templeP, templeH]] as const) {
+    const m = new THREE.Mesh(keep(merge(ps)), stoneMat); m.frustumCulled = false; group.add(m); standIn.push(m);
+    if (om && hs.length) { const h = new THREE.Mesh(keep(merge(hs)), om); h.frustumCulled = false; group.add(h); standIn.push(h); }
+  }
 
   // ---- glass dome (translucent pastel facets) ----
   {
@@ -109,18 +126,18 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
     for (let t = 0; t < pos.count; t += 3) { const c = new THREE.Color(cs[((t / 3) * 7 + Math.floor(t / 48)) % cs.length]); for (let k = 0; k < 3; k++) { cols[(t + k) * 4] = c.r; cols[(t + k) * 4 + 1] = c.g; cols[(t + k) * 4 + 2] = c.b; cols[(t + k) * 4 + 3] = 0.55; } }
     sg.setAttribute('color', new THREE.BufferAttribute(cols, 4)); sg.translate(0, DY, BZ);
     const gm = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }), 'gglass'));
-    const glass = new THREE.Mesh(keep(sg), gm); glass.renderOrder = 3; glass.frustumCulled = false; group.add(glass);
+    const glass = new THREE.Mesh(keep(sg), gm); glass.renderOrder = 3; glass.frustumCulled = false; group.add(glass); if (o.gen) standIn.push(glass);
   }
   // ---- the main door (painted, transparent corners) and the two banners on the gate ----
   {
     const dg = new THREE.PlaneGeometry(3.2, 4.8); dg.translate(0, 2.4, FRONT + 0.05);
     const dm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(doorTex()), transparent: true, alphaTest: 0.4 }), 'gdoor'));
-    group.add(Object.assign(new THREE.Mesh(keep(dg), dm), { frustumCulled: false }));
+    const doorMesh = Object.assign(new THREE.Mesh(keep(dg), dm), { frustumCulled: false }); group.add(doorMesh); if (o.gen) standIn.push(doorMesh);
     const bs: Part[] = [];
     for (const sx of [-1, 1]) { const b = new THREE.PlaneGeometry(1.3, 4.6); b.translate(sx * GX, 4.5, GATE_Z + 0.82); bs.push(b); }
     // banners hang on the inner faces of the pillars, facing the path
     const bm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(bannerTex()), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }), 'gbanner'));
-    group.add(Object.assign(new THREE.Mesh(keep(merge(bs)), bm), { frustumCulled: false }));
+    const bannerMesh = Object.assign(new THREE.Mesh(keep(merge(bs)), bm), { frustumCulled: false }); group.add(bannerMesh); if (o.gen) standIn.push(bannerMesh);
   }
 
   // ---- the meadow ground (one bent mesh, painted tile + a soft haze toward the far edge) and the path ----
@@ -170,6 +187,23 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
   layer(flowerTex(), nFlower, 0.6, 0.8, true, 0.09, 'gflower', (i, r) => { const x = (r() - 0.5) * 28, z = 13 - r() * 42; return clearOfPath(x, z) ? { x, z, s: 1.0 + r() * 1.1, tint: ft[i % ft.length] } : null; }, 9);
   layer(treeTex(), o.light ? 14 : 24, 4.4, 5.5, false, 0.015, 'gtree', (i, r) => { const side = i % 2 ? 1 : -1, x = side * (6 + r() * (i > 12 ? 16 : 5)), z = 10 - r() * 38; return (Math.abs(z - GATE_Z) < 3.2 && Math.abs(x) < 14) || (z < -24 && Math.abs(x) < 11) ? null : { x, z, s: 0.8 + r() * 0.6, tint: ['#ffffff', '#fff3f6', '#fdebf2'][i % 3] }; }, 13);
 
+  // ---- ?gate=gen: the generated arch and temple building (GATE-ASSETS-PLAN A1, A2); the procedural stand-ins are hidden once BOTH are in (one swap, never a half-and-half gate) ----
+  let gone = false;
+  if (o.gen) {
+    // placement: the model's bounding box is centred in x; arch: z centre 0.17 behind its front face; temple: the door wall is at z +4.7 inside the model, so it lands on DOOR_Z (the exit rectangle)
+    const place: Record<string, THREE.Vector3> = { arch: new THREE.Vector3(0, 0, GATE_Z - 0.17), temple: new THREE.Vector3(0, 0, DOOR_Z - 4.7) };
+    void Promise.all((['arch', 'temple'] as const).map((n) => loadGateGlb(n))).then((gl) => {
+      if (gone) return;
+      gl.forEach((g, i) => {
+        const n = i === 0 ? 'arch' : 'temple';
+        const mat = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(g.map) }), 'ggen'));
+        const mesh = new THREE.Mesh(keep(g.geo), mat); mesh.position.copy(place[n]); mesh.frustumCulled = false; group.add(mesh);
+        // no inverted-hull outline on the generated models: their painted textures already carry the thin brown ink line, and a low-poly hull leaks out at the spires (tried: brown wedges)
+      });
+      for (const ob of standIn) ob.visible = false;
+    }).catch(() => undefined);
+  }
+
   // ---- the sky (follows the camera) ----
   const sky = new THREE.Mesh(new THREE.SphereGeometry(320, 24, 12), keep(new THREE.MeshBasicMaterial({ map: keep(meadowSkyTex()), side: THREE.BackSide, fog: false, depthWrite: false })));
   sky.renderOrder = -10; sky.frustumCulled = false; sky.rotation.x = -0.22; disposables.push(sky.geometry);
@@ -186,7 +220,7 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
     for (let i = 0; i < MOTES; i++) { motePos[i * 3 + 1] -= 0.0045 + (i % 5) * 0.0007; if (motePos[i * 3 + 1] < 0.2) motePos[i * 3 + 1] = 7; motePos[i * 3] += Math.sin(t * 0.6 + seeds[i]) * 0.004 + 0.0015; }
     mg.attributes.position.needsUpdate = true;
   };
-  const tris = () => { let n = 0; group.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh) { const g = m.geometry; n += (g.index ? g.index.count / 3 : g.attributes.position.count / 3) * ((m as unknown as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1); } }); return Math.round(n); };
+  const tris = () => { let n = 0; group.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && m.visible) { const g = m.geometry; n += (g.index ? g.index.count / 3 : g.attributes.position.count / 3) * ((m as unknown as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1); } }); return Math.round(n); };
   void o.area;
-  return { group, sky, update, tris, dispose: () => { group.removeFromParent(); for (const d of disposables) d.dispose(); } };
+  return { group, sky, update, tris, dispose: () => { gone = true; group.removeFromParent(); for (const d of disposables) d.dispose(); } };
 }

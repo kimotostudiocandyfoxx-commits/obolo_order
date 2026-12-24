@@ -8,7 +8,7 @@ import { KIT_MEMBERS, realStandInKit, setStandInPool } from '@/lib/moon3d/friend
 import { DEFAULT_ROBE_STYLE } from '@/lib/memberColor/robeRecolour';
 import { memberColorOf } from '@/lib/planet/memberColor';
 import { FIG_BODY } from '@/lib/trip3d/moonWalk';
-import { AREAS, areaOf } from '@/lib/temple/areas';
+import { areaFor, areaOf } from '@/lib/temple/areas';
 import { memberInvites, featureOff } from '@/lib/core/invites';
 import { InviteSheet } from '@/components/enter/InviteSheet';
 import { ROUTES } from '@/lib/core/newWorld';
@@ -105,13 +105,14 @@ export function TempleHall() {
     let gone = false;
     let w: TempleWorld | null = null;
     if (coreOn) setStandInPool(true);
-    const area = AREAS[areaId] ?? areaOf(null);
+    const gateGen = params.get('gate') === 'gen';
+    const area = areaFor(areaId, gateGen);
     const arrive = cameFrom.current ? area.arrive?.[cameFrom.current] : undefined;
     void (headsRef.current ??= loadCoreHeads(coreOn ? CORE_LOOK_WAIT_MS : undefined)).then((heads) => {
       if (gone) return;
       try {
         w = createTempleWorld({
-          canvas, area, light, ...(arrive ? { start: arrive } : {}), intro: !cameFrom.current, onExit: (to) => goToRef.current(to, area.id), dpr: Number(params.get('dpr')) || 1,
+          canvas, area, light, gateGen, ...(arrive ? { start: arrive } : {}), intro: !cameFrom.current, onExit: (to) => goToRef.current(to, area.id), dpr: Number(params.get('dpr')) || 1,
           member: params.get('member') ?? (coreOn && meId ? KIT_MEMBERS[realStandInKit(meId)] : 'p2'),
           heroHead: heads.me?.m ?? null,
           heroRobe: heads.me?.mc ?? heads.meLook?.mc ?? (coreOn ? { color: memberColorOf(meId ?? 'me'), style: DEFAULT_ROBE_STYLE } : null),
