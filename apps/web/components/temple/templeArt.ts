@@ -12,11 +12,11 @@ export const PAL = {
 
 const wrap = <T,>(g: CanvasRenderingContext2D, W: number, H: number, f: () => T) => { for (const ox of [-W, 0, W]) for (const oy of [-H, 0, H]) { g.save(); g.translate(ox, oy); f(); g.restore(); } };
 
-export type FloorId = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k';
-export const FLOOR_IDS: FloorId[] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k'];
+export type FloorId = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k' | 'i0';
+export const FLOOR_IDS: FloorId[] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'i0'];
 export const floorFrom = (q: string | null | undefined): FloorId => (q && (FLOOR_IDS as string[]).includes(q) ? (q as FloorId) : DEFAULT_FLOOR);
 /** the default until the owner chooses (recommendation: A, cream slabs with brown brush joints: it keeps the hall pale and calm, carries the "brown brush edge" of the other shapes onto the floor, and the medallion/stations read on it) */
-export const DEFAULT_FLOOR: FloorId = 'a';
+export const DEFAULT_FLOOR: FloorId = 'i';
 const BROWN = '#8a5f3c';
 
 /** a wobbly hand-drawn brush line from (x0,y0) to (x1,y1): several thin bristle passes, slightly shifted, broken ends */
@@ -97,8 +97,10 @@ const MARBLES: Record<string, Marble> = {
   g: { base: '#f6efdf', clouds: [['#cfe9dc', 0.2], ['#cfe4f3', 0.22], ['#fff8e6', 0.3]], cloudN: 18, dir: 0.1, streaks: [['#d4eadf', 0.3], ['#d3e5f4', 0.3], ['#fffaf0', 0.45]], swirls: [['#b9dfd0', 0.34], ['#bdd8ee', 0.34], ['#f6efdf', 0.5], ['#e9f4e4', 0.3]], veins: [{ col: '#8fb8b0', w: 2, a: 0.35, n: 3, len: 12 }] },
   // H pink-beige, sakura colour bleeding, brown brush veins
   h: { base: '#f4e6dc', clouds: [['#f2bfcb', 0.3], ['#f9d9cf', 0.3], ['#e9cdbd', 0.22], ['#fff4ea', 0.3]], cloudN: 30, dir: -0.3, streaks: [['#efc9c8', 0.3], ['#fbefe6', 0.45], ['#dcb9a6', 0.25]], veins: [{ col: '#8a5f3c', w: 3, a: 0.55, n: 4, len: 13 }, { col: '#b98466', w: 2, a: 0.35, n: 3, len: 11 }] },
-  // I pale lavender-grey, big sweeping white and gold veins
-  i: { base: '#e6e1ee', clouds: [['#d1c8e2', 0.3], ['#f2eef8', 0.35], ['#cfd4e6', 0.22]], cloudN: 24, dir: -0.75, streaks: [['#f7f4fb', 0.5], ['#cbc1df', 0.35]], veins: [{ col: '#fbf8ff', w: 7, a: 0.7, n: 3, len: 12 }, { col: '#d9b86a', w: 3, a: 0.75, n: 3, len: 14 }, { col: '#a99cc9', w: 2, a: 0.3, n: 3, len: 12 }] },
+  // I (chosen by the owner) pale lavender-grey marble: soft white and deeper lavender / grey-violet sweeping brush veins, cloudy washes, dry-brush streaks. NO yellow or gold anywhere
+  i: { base: '#e6e1ee', clouds: [['#d1c8e2', 0.3], ['#f2eef8', 0.35], ['#cfd4e6', 0.24], ['#dccfe6', 0.2]], cloudN: 26, dir: -0.75, streaks: [['#f7f4fb', 0.5], ['#cbc1df', 0.35], ['#b9b0d2', 0.2]], veins: [{ col: '#fbf8ff', w: 7, a: 0.7, n: 3, len: 12 }, { col: '#a99cc9', w: 3.2, a: 0.42, n: 4, len: 14 }, { col: '#8f84b4', w: 2, a: 0.28, n: 3, len: 12 }] },
+  // i0 the previous I (with pale-gold veins), kept for comparison
+  i0: { base: '#e6e1ee', clouds: [['#d1c8e2', 0.3], ['#f2eef8', 0.35], ['#cfd4e6', 0.22]], cloudN: 24, dir: -0.75, streaks: [['#f7f4fb', 0.5], ['#cbc1df', 0.35]], veins: [{ col: '#fbf8ff', w: 7, a: 0.7, n: 3, len: 12 }, { col: '#d9b86a', w: 3, a: 0.75, n: 3, len: 14 }, { col: '#a99cc9', w: 2, a: 0.3, n: 3, len: 12 }] },
   // J warm ivory, tamago yellow and coral clouds, sparse brown veins
   j: { base: '#f8f0dc', clouds: [['#f8dc8c', 0.28], ['#f4b9a0', 0.24], ['#fff6e0', 0.35]], cloudN: 26, dir: 0.35, streaks: [['#f5e0a8', 0.35], ['#f7c8b0', 0.28], ['#fffaf0', 0.45]], veins: [{ col: '#8a5f3c', w: 2.4, a: 0.5, n: 3, len: 12 }] },
   // K night garden: pale blue-lavender, deeper indigo veins, gold star dust
@@ -195,11 +197,12 @@ export function medallionTex(v: FloorId = DEFAULT_FLOOR): THREE.CanvasTexture {
       void r;
       return;
     }
+    const lav = v === 'i', G1 = lav ? '#fbf8ff' : PAL.gold, G2 = lav ? '#b3a6d2' : PAL.goldD;
     disc(c - 4, '#f6eee1'); disc(c - 26, '#e3d9f0'); disc(c - 90, '#f3ebf8'); disc(c - 150, '#d9cdea');
-    for (const [R, w, col] of [[c - 8, 5, PAL.gold], [c - 30, 3, PAL.goldD], [c - 94, 3, PAL.gold], [c - 154, 4, PAL.gold]] as const) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(c, c, R, 0, 6.3); g.stroke(); }
-    g.strokeStyle = PAL.goldD; g.lineWidth = 2;
+    for (const [R, w, col] of [[c - 8, 5, G1], [c - 30, 3, G2], [c - 94, 3, G1], [c - 154, 4, G1]] as const) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(c, c, R, 0, 6.3); g.stroke(); }
+    g.strokeStyle = G2; g.lineWidth = 2;
     for (let k = 0; k < 48; k++) { const a = (k / 48) * 6.283; g.beginPath(); g.moveTo(c + Math.cos(a) * (c - 60), c + Math.sin(a) * (c - 60)); g.lineTo(c + Math.cos(a) * (c - 84), c + Math.sin(a) * (c - 84)); g.stroke(); }
-    g.fillStyle = PAL.gold; g.beginPath();
+    g.fillStyle = lav ? '#cfc3e6' : G1; g.beginPath();
     for (let k = 0; k < 16; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 8, rr = k % 2 ? 34 : (k % 4 === 0 ? 142 : 96); g.lineTo(c + Math.cos(a) * rr, c + Math.sin(a) * rr); }
     g.closePath(); g.fill();
     g.fillStyle = '#fff6df'; g.beginPath(); g.arc(c, c, 16, 0, 6.3); g.fill();
@@ -370,5 +373,5 @@ export function lanternTex(): THREE.CanvasTexture {
 }
 
 /** the large-scale colour wash of the marble floors, baked into the floor's VERTEX colours (no texture, no draw): two soft tints that drift across the hall so the tile's repetition is not read; (x, z) in world units -> 0..1 mix */
-export const FLOOR_WASH: Partial<Record<FloorId, [string, string]>> = { f: ['#f3dfe8', '#e6def5'], g: ['#e2f1e8', '#e1edf7'], h: ['#f7dde0', '#f6e6d4'], i: ['#ebe5f4', '#f6f1e2'], j: ['#fbefc6', '#f8d9c8'], k: ['#d7ddf2', '#e6dff4'] };
+export const FLOOR_WASH: Partial<Record<FloorId, [string, string]>> = { f: ['#f3dfe8', '#e6def5'], g: ['#e2f1e8', '#e1edf7'], h: ['#f7dde0', '#f6e6d4'], i: ['#ebe5f4', '#e4e6f3'], i0: ['#ebe5f4', '#f6f1e2'], j: ['#fbefc6', '#f8d9c8'], k: ['#d7ddf2', '#e6dff4'] };
 export const washAt = (x: number, z: number) => 0.5 + 0.5 * (Math.sin(x * 0.55 + 1.3) * Math.sin(z * 0.23 + 0.7) * 0.7 + Math.sin(x * 0.21 - z * 0.37 + 2.1) * 0.5 + Math.sin(z * 0.61 + x * 0.17) * 0.2);
