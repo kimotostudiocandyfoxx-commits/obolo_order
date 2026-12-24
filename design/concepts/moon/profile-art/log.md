@@ -457,3 +457,13 @@
 - 2026-12-24T16:41 gate: 1 job(s) to make: hbooktripo; estimate ¥46.5; run cap ¥60; ledger ¥1007.67; total cap ¥1320
 - 2026-12-24T16:43 gate: hbooktripo: tripo ok 925944 bytes, cost $0.3 = ¥46.5 (ledger ¥1054.17)
 - 2026-12-24T16:43 gate: run done: ¥46.5; ledger ¥1054.17 of ¥1320
+- 2026-12-24T16:44 a3d: 2 job(s) to make: wolftripo2, deertripo2; estimate ¥94.0; run cap ¥100; ledger ¥595.75; total cap ¥800
+- 2026-12-24T16:44 a3d: wolftripo2: tripo 429 (account busy, nothing charged), waiting 60 s (1/10)
+- 2026-12-24T16:45 a3d: wolftripo2: tripo 429 (account busy, nothing charged), waiting 60 s (2/10)
+- 2026-12-24T16:46 a3d: wolftripo2: tripo 429 (account busy, nothing charged), waiting 60 s (3/10)
+- 2026-12-24T16:49 a3d: wolftripo2: tripo ok 1535000 bytes, cost $0.3 = ¥46.5 (ledger ¥642.25)
+- 2026-12-24T16:49 a3d: deertripo2: tripo 429 (account busy, nothing charged), waiting 60 s (1/10)
+- 2026-12-24T16:50 a3d: deertripo2: tripo 429 (account busy, nothing charged), waiting 60 s (2/10)
+- 2026-12-24T16:51 a3d: deertripo2: tripo 429 (account busy, nothing charged), waiting 60 s (3/10)
+- 2026-12-24T16:54 a3d: deertripo2: tripo ok 1532952 bytes, cost $0.3 = ¥46.5 (ledger ¥688.75)
+- 2026-12-24T16:54 a3d: run done: ¥93.0; ledger ¥688.75 of ¥800
