@@ -1337,5 +1337,30 @@ if (TASK === 'wsize') {
   }
 }
 
+// ---- WS: rabbit omega mouth slightly larger (S11 = 1.1x, S12 = 1.2x). refs: [w-rabbit]. env ANIMALS = subset ----
+if (TASK === 'ws') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.2;
+  const Z = { S11: 'about 1.1 times the current width (10 percent wider)', S12: 'about 1.2 times the current width (20 percent wider)' };
+  const pr = (k) => `EDIT the reference picture: keep EVERYTHING exactly the same (same rabbit, face outline, ears, sunglasses, lashes, blush, body, robe, clasp, cords, tassels, trousers, boots, tail, drawing touch, cream background, position and size) and keep it noseless. The ONLY change: make the small omega-shaped "ω" mouth slightly BIGGER, ${Z[k]}, with exactly the same shape (two soft round bumps meeting at a small central point), the same thin warm dark brown line weight, the same position centred under the sunglasses, and no extra end flicks beyond what it has now. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const ids = (process.env.ANIMALS || 'S11,S12').split(',');
+  for (const id of ids) {
+    if (!Z[id]) { log(`ws-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
+    const p = pr(id);
+    const refs = [uri(readFileSync('scripts/profileart/refs/w-rabbit.jpg'))];
+    writeFileSync(`${OUT}/prompt-ws-${id}.txt`, p);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/ws-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`ws-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`ws-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
