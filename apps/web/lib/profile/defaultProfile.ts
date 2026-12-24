@@ -2,7 +2,7 @@
  * Default profile (design/spec/moon-core/PROFILE-DEFAULT.md): the 8 choosable animals (the older 12-face list in animals.ts is the photo-less placeholder set). Fox is the story's special character and is NOT one of them.
  * Each animal = one base image (robe in its own source colour) + one region map (same size, one id per pixel, see REGION_IDS) recoloured by palette.
  */
-export const PROFILE_ANIMAL_IDS = ['dog', 'cat', 'rabbit', 'sheep', 'wolf', 'deer', 'mouse', 'koala'] as const;
+export const PROFILE_ANIMAL_IDS = ['dog', 'cat', 'rabbit', 'sheep', 'wolf', 'deer', 'hamster', 'koala'] as const;
 export type ProfileAnimalId = (typeof PROFILE_ANIMAL_IDS)[number];
 export const isProfileAnimalId = (s: unknown): s is ProfileAnimalId => typeof s === 'string' && (PROFILE_ANIMAL_IDS as readonly string[]).includes(s);
 
@@ -21,6 +21,6 @@ export const PROFILE_ANIMAL_SOURCES: Record<ProfileAnimalId, { image: string; so
   sheep: { image: 'design/concepts/animal-robe/final-set12/g12-sheep.webp', sourceColour: 'coral', note: '' },
   wolf: { image: 'design/concepts/animal-robe/final-set9/f9-wolf-R.webp', sourceColour: 'ruri', note: '' },
   deer: { image: 'design/concepts/animal-robe/final-set12/g12-deer.webp', sourceColour: 'mint', note: '' },
-  mouse: { image: 'design/concepts/animal-robe/final-set12/g12-mouse2.webp', sourceColour: 'tamago', note: '' },
+  hamster: { image: 'design/concepts/animal-robe/final-set12/g15-hamster-H1.webp', sourceColour: 'tamago', note: 'H1 golden hamster (replaced the mouse, owner decision)' },
   koala: { image: 'design/concepts/animal-robe/final-set12/g12-koala.webp', sourceColour: 'sky', note: '' },
 };

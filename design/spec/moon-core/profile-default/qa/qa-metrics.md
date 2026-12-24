@@ -48,14 +48,14 @@
 | deer-sky | 0.857 / 0.068 / 231 | 0.152 | - |
 | deer-fuji | 0.818 / 0.092 / 304 | 0.201 | - |
 | deer-ruri | 0.672 / 0.15 / 264 | 0.357 | - |
-| mouse-sakura | 0.752 / 0.133 / 8 | 0.275 | - |
-| mouse-coral | 0.82 / 0.11 / 55 | 0.199 | robe merges with the fur (hue 55 vs 53, dL 0.12) |
-| mouse-tamago | 0.887 / 0.13 / 91 | 0.156 | - |
-| mouse-wakaba | 0.817 / 0.1 / 119 | 0.193 | - |
-| mouse-mint | 0.773 / 0.099 / 192 | 0.237 | - |
-| mouse-sky | 0.86 / 0.068 / 231 | 0.15 | - |
-| mouse-fuji | 0.82 / 0.093 / 304 | 0.2 | - |
-| mouse-ruri | 0.672 / 0.15 / 264 | 0.356 | - |
+| hamster-sakura | 0.752 / 0.133 / 8 | 0.274 | - |
+| hamster-coral | 0.801 / 0.113 / 40 | 0.219 | robe merges with the fur (hue 40 vs 67, dL 0.00) |
+| hamster-tamago | 0.888 / 0.131 / 91 | 0.157 | robe merges with the fur (hue 91 vs 67, dL 0.09) |
+| hamster-wakaba | 0.818 / 0.1 / 119 | 0.193 | - |
+| hamster-mint | 0.773 / 0.099 / 192 | 0.237 | - |
+| hamster-sky | 0.86 / 0.068 / 231 | 0.15 | - |
+| hamster-fuji | 0.82 / 0.094 / 304 | 0.201 | - |
+| hamster-ruri | 0.672 / 0.15 / 264 | 0.356 | - |
 | koala-sakura | 0.752 / 0.133 / 8 | 0.275 | - |
 | koala-coral | 0.801 / 0.118 / 62 | 0.219 | - |
 | koala-tamago | 0.888 / 0.13 / 91 | 0.156 | - |

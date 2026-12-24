@@ -52,15 +52,25 @@ def deer():
         lab[keep_big(mint(bx,0.8,1),15)&(lab==0)]=CHEEK
     return rgb,lab
 BUILD['deer']=deer
-def mouse():
-    rgb=load('mouse'); L0,C0,h0,Y0,X0=base_masks(rgb); sh=L0.shape
+def hamster():
+    rgb=load('hamster'); L0,C0,h0,Y0,X0=base_masks(rgb); sh=L0.shape
     r=robe_trim_boot(rgb,(82,112),0.07,1260,(540,1250,150,830),(660,800,400,600),k=17,tl=(70,120),excl=[(668,505,36,36)],thick=9,lmin=0.5,loose_c=0.04,boot_hr=(75,112),boot_c=0.06,rg=((78,118),0.05,8))
     lab=np.zeros(sh,np.uint8); paint(r,lab)
-    for c in [(266,278,118,80),(262,744,116,80)]:
-        lab[ell(sh,*c)&(L0>0.6)&(h0>15)&(h0<125)&(C0>0.012)]=EAR
-    lab[ell_tint(rgb,(80,115),0.04,(75,118),0.025,[(497,362),(492,640)],42,48,Lmin=0.7,n=3,minpx=200)]=BLUSH
+    # paws: a few robe-yellow specks on the fur (tiny) are not robe
+    for c in [(940,262,70,60),(945,728,70,60)]:
+        lab[ell(sh,*c)&(lab==1)]=0
+    # ear insides: pale pink / pale yellow oval, brighter and less saturated than the golden fur rim
+    for c in [(268,272,112,80),(262,748,112,82)]:
+        z=ell(sh,*c)&(L0>0.87)&(L0<0.975)&(C0>0.03)
+        z=keep_big(closing(opening(z,2),5),1500)
+        lab[fill_small_holes(z,800)]=EAR
+    # blush: soft golden discs on the cream muzzle (darker / more saturated than the cream)
+    for c in [(497,363,36,40),(497,641,36,40)]:
+        z=ell(sh,*c)&(L0>0.8)&(C0>0.045)&(h0>55)&(h0<95)
+        z=keep_big(closing(opening(z,1),3),300)
+        lab[fill_small_holes(z,300)]=BLUSH
     return rgb,lab
-BUILD['mouse']=mouse
+BUILD['hamster']=hamster
 def koala():
     rgb=load('koala'); L0,C0,h0,Y0,X0=base_masks(rgb); sh=L0.shape
     r=robe_trim_boot(rgb,(228,262),0.04,1265,(588,1250,150,830),(700,800,420,590),k=17,tl=(215,275),excl=[(688,505,36,36)],excl_trim=[(965,262,60,48),(965,752,60,48),(595,505,58,72),(810,505,30,36)],thick=9,lmin=0.5,loose_c=0.025,boot_hr=(225,265),boot_c=0.035,rg=((215,275),0.02,8),cand_all=True,cand_not=lambda h,C,L: hwin(h,20,90)&(C>0.05))
@@ -85,4 +95,4 @@ def cat():
     lab[keep_big(tl_,60)&(lab==0)]=TAIL
     return rgb,lab
 BUILD['cat']=cat
-BUILD_ORDER=['dog','cat','rabbit','sheep','wolf','deer','mouse','koala']
+BUILD_ORDER=['dog','cat','rabbit','sheep','wolf','deer','hamster','koala']

@@ -536,45 +536,47 @@
   "flags": []
  },
  {
-  "animal": "mouse",
+  "animal": "hamster",
   "colour": "sakura",
   "robe": {
    "L": 0.752,
    "C": 0.133,
    "h": 8
   },
-  "dBg": 0.275,
+  "dBg": 0.274,
   "flags": []
  },
  {
-  "animal": "mouse",
+  "animal": "hamster",
   "colour": "coral",
   "robe": {
-   "L": 0.82,
-   "C": 0.11,
-   "h": 55
+   "L": 0.801,
+   "C": 0.113,
+   "h": 40
   },
-  "dBg": 0.199,
+  "dBg": 0.219,
   "flags": [
-   "robe merges with the fur (hue 55 vs 53, dL 0.12)"
+   "robe merges with the fur (hue 40 vs 67, dL 0.00)"
   ]
  },
  {
-  "animal": "mouse",
+  "animal": "hamster",
   "colour": "tamago",
   "robe": {
-   "L": 0.887,
-   "C": 0.13,
+   "L": 0.888,
+   "C": 0.131,
    "h": 91
   },
-  "dBg": 0.156,
-  "flags": []
+  "dBg": 0.157,
+  "flags": [
+   "robe merges with the fur (hue 91 vs 67, dL 0.09)"
+  ]
  },
  {
-  "animal": "mouse",
+  "animal": "hamster",
   "colour": "wakaba",
   "robe": {
-   "L": 0.817,
+   "L": 0.818,
    "C": 0.1,
    "h": 119
   },
@@ -582,7 +584,7 @@
   "flags": []
  },
  {
-  "animal": "mouse",
+  "animal": "hamster",
   "colour": "mint",
   "robe": {
    "L": 0.773,
@@ -593,7 +595,7 @@
   "flags": []
  },
  {
-  "animal": "mouse",
+  "animal": "hamster",
   "colour": "sky",
   "robe": {
    "L": 0.86,
@@ -604,18 +606,18 @@
   "flags": []
  },
  {
-  "animal": "mouse",
+  "animal": "hamster",
   "colour": "fuji",
   "robe": {
    "L": 0.82,
-   "C": 0.093,
+   "C": 0.094,
    "h": 304
   },
-  "dBg": 0.2,
+  "dBg": 0.201,
   "flags": []
  },
  {
-  "animal": "mouse",
+  "animal": "hamster",
   "colour": "ruri",
   "robe": {
    "L": 0.672,
