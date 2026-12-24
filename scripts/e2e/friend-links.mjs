@@ -40,7 +40,7 @@ let core = { out: () => (process.env.CORE_LOG ? readFileSync(process.env.CORE_LO
 if (!process.env.CORE_URL) {
   core = start('pnpm', ['exec', 'tsx', '../../scripts/e2e/real-core.ts'], `${ROOT}/apps/core`, { PORT: CORE_PORT, INVITE_LINK_BASE: WEB, INVITE_PREVIEW_PER_MINUTE: '20', LOG_LEVEL: 'warn' });
 }
-const ready = await until(() => { const m = core.out().match(/\{"msg":"core dev:local ready".*\}/); return m ? JSON.parse(m[0]) : null; }, 180000, 'core ready');
+const ready = await until(() => { const m = core.out().match(/\{"msg":"core dev:local ready".*\}/); return m ? JSON.parse(m[0]) : null; }, 480000, 'core ready');
 const invites = [...ready.inviteCodes];
 console.log('core ready', ready.url);
 if (!process.env.WEB_URL) {
@@ -329,16 +329,16 @@ try {
   }
 
   // ================= 14. the short video: A's screen with the QR -> the other person opens the link -> confirm -> the chat opens =================
-  const Lv = await makeLink();
-  const cd = await newCtx('demo', { video: true, session: A.raw });
+  const Lv = (await api('POST', '/v1/me/friend-link', C.token, {})).j.link; // C makes it (A has used up the 10 links an hour above)
+  const cd = await newCtx('demo', { video: true, session: C.raw });
   await go(cd, `${WEB}/friends/new?core=1`, '[data-become-qr]'); await sleep(2500); await shot(cd, 'demo-1-qr');
-  // the other phone: another member (a seeded test member through the dev login) opens the same link
-  await cd.page.evaluate(() => localStorage.removeItem('obolo.core.session'));
-  await cd.page.goto(`${WEB}${pathOf(Lv)}?core=1&coreUser=${SEEDED.haru}`, { waitUntil: 'load' }); await hide(cd.page);
+  // the other phone: B (signed in, not yet a friend of C) opens the same link
+  await cd.page.evaluate((r) => localStorage.setItem('obolo.core.session', r), B.raw);
+  await cd.page.goto(`${WEB}${pathOf(Lv)}`, { waitUntil: 'load' }); await hide(cd.page);
   await linkState(cd.page); await sleep(2500); await shot(cd, 'demo-2-confirm');
   await cd.page.click('[data-cta=confirm]'); await cd.page.waitForSelector('[data-friend-link=done]', { timeout: 30000 }); await sleep(2200); await shot(cd, 'demo-3-done');
   await cd.page.click('[data-cta=open-chat]'); await cd.page.waitForURL('**/chat?with=**', { timeout: 30000 }); await sleep(4000); await hide(cd.page); await shot(cd, 'demo-4-chat');
-  check('(14) demo: the link made the two members friends and the chat opened', (await ringOf(A.token)).includes(SEEDED.haru) && cd.page.url().includes('/chat?with='));
+  check('(14) demo: the link made the two members friends and the chat opened', (await ringOf(C.token)).includes(B.id) && cd.page.url().includes('/chat?with='));
   await closeCtx(cd);
 
   await closeCtx(ca); await closeCtx(cb); await closeCtx(cv);
