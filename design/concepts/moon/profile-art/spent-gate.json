@@ -1,5 +1,5 @@
 {
- "yen": 1054.17,
+ "yen": 1063.66,
  "entries": [
   {
    "id": "s0a",
@@ -280,6 +280,12 @@
    "kind": "tripo",
    "yen": 46.5,
    "usd": 0.3
+  },
+  {
+   "id": "harchsheet",
+   "kind": "image",
+   "yen": 9.49,
+   "usd": 0.061235
   }
  ]
 }

@@ -467,3 +467,6 @@
 - 2026-12-24T16:51 a3d: deertripo2: tripo 429 (account busy, nothing charged), waiting 60 s (3/10)
 - 2026-12-24T16:54 a3d: deertripo2: tripo ok 1532952 bytes, cost $0.3 = ¥46.5 (ledger ¥688.75)
 - 2026-12-24T16:54 a3d: run done: ¥93.0; ledger ¥688.75 of ¥800
+- 2026-12-24T17:09 gate: 1 job(s) to make: harchsheet; estimate ¥10.0; run cap ¥20; ledger ¥1054.17; total cap ¥1320
+- 2026-12-24T17:09 gate: harchsheet: image ok ¥9.49 (cost field 0.061235) 1536x1024, 98684 bytes (ledger ¥1063.66)
+- 2026-12-24T17:09 gate: run done: ¥9.5; ledger ¥1063.66 of ¥1320
