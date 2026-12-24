@@ -1488,6 +1488,26 @@ if (TASK === 'f10') {
   const fpr = (k) => `EDIT the reference picture (the white fox): keep EVERYTHING else exactly the same (the white fur, tall pointed ears with blue insides, the two blue cheek swirls, the blue three-leaf mark on the forehead, face outline, omega mouth, sunglasses, fan of white tails, pose, trousers, cream trim, drawing touch, cream background, position and size, and the pale pink-pearl clasp gem in pale gold with cream and pale-gold cords and tassels; the pearl must stay clearly visible on the blue robe). Changes: (1) the ROBE body colour (coat fabric, sleeves, hood lining) becomes ${FB[k][0]}, keeping the felt texture and shading, the trim stays cream; (2) the white boots keep their shape and size and stay white, but their accents (cuff band at the top, laces or buckle, thin sole line) become the same ${FB[k][1]} blue instead of red. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
   const ids = (process.env.ANIMALS || 'C1,C2,C3,C4').split(',');
   for (const id of ids) {
+    if (['D1', 'D2', 'D3'].includes(id)) {
+      if (spent + 10.6 > CAP) { log(`${id}: cap would be exceeded`); continue; }
+      const DV = {
+        D1: 'make the HEAD about 12 percent LOWER (reduce the height of the skull: the top of the head becomes a low, soft, rounded curve, not a peaked dome or pointed forehead) with a rabbit-like soft wide outline (full low cheeks, rounded chin)',
+        D2: 'make the HEAD about 20 percent LOWER (the top of the head a low, soft, rounded curve, no peak) and WIDER at the cheeks: a squircle outline like the rabbit head, full low cheeks, rounded chin',
+        D3: 'make the HEAD about 20 percent LOWER with wider cheeks as a squircle outline like the rabbit head (low soft rounded top, full low cheeks, rounded chin) AND make the floppy ears slightly SMALLER (about 15 percent smaller) so that the head outline is clearly round, not triangular',
+      };
+      const p = `EDIT the FIRST reference picture (a dog): keep EVERYTHING else exactly the same (identity, brown and cream fur, the cream blaze, the cream-caramel cheek swirls, the omega mouth, no nose, no eyebrows, sunglasses scaled with the head, the curled tail, body, pose, robe colour and trim, clasp, cords, tassels, trousers, the large white boots with green accents, drawing touch, cream background, position and size). The ONLY change: ${DV[id]}; the floppy ears hang from the sides of this lower head. The SECOND reference picture is the same dog with a rounder-cheeked outline: use it only as an outline hint. The body does not change. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+      writeFileSync(`${OUT}/prompt-f10-dog-${id}.txt`, p);
+      if (DRY) { log(`dog-${id}: DRY estimate ¥10.6`); spent += 10.6; continue; }
+      try {
+        const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: ['f10-dog.jpg', 'f10-dog-R.jpg'].map((x) => uri(readFileSync(R + x))) } });
+        spent += g.yen;
+        const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+        writeFileSync(`${OUT}/f10-dog-${id}.webp`, out);
+        costs.push({ id: 'dog-' + id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+        log(`f10-dog-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+      } catch (e) { log(`f10-dog-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+      continue;
+    }
     if (id === 'BM') {
       if (spent + 10.6 > CAP) { log(`BM: cap would be exceeded`); continue; }
       const p = 'EDIT the FIRST reference picture (the bear): keep EVERYTHING exactly the same (identity, round ears, brown fur, honey cheek swirls, the omega mouth with its shape, the face outline, sunglasses, no brows, body, pose, robe colour and trim, pale pearl clasp, cords, tassels, trousers, white boots with yellow accents, tail, drawing touch, cream background, position and size). The ONLY change: restore the soft whitish / cream MUZZLE AREA around the mouth, like the cream muzzle patch of the SECOND reference picture (copy only that cream muzzle patch: a soft, rounded cream-white area on the lower face around and under the omega mouth, fading softly into the brown fur), while there is still NO nose and no nose-shaped spot: the area above the mouth stays plain brown fur and the omega mouth sits in the cream area. The head outline stays the same round shape. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. ';
