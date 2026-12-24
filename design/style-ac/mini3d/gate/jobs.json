@@ -1,0 +1,103 @@
+{
+ "capYen": 60,
+ "totalCapYen": 1320,
+ "dry": true,
+ "jobs": [
+  {
+   "id": "s0a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the reference pictures: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain, calm and gentle. Palette: warm cream stone, soft lavender roofs and banners, pale gold trim, pale sky blue glass, mint and olive greens, blush pink blossoms. ASSET KIT BOARD for a 3D game scene, one picture of NINE separate isolated pieces on a plain flat white background, arranged in a 3 by 3 grid with wide empty white gaps between them, every piece drawn ONCE, complete, fully inside its cell, at a consistent scale feel, seen from a 3/4 front view slightly from above, flat even soft light (no cast shadow, no ground, no sky, no scenery). Use the reference pictures for the painting style, colours and architecture design of this one world (the arch gate with the ringed-planet emblem, the glass dome temple, the pale spires): the pieces are the SAME design as in the references, only isolated on white. THE NINE PIECES: (1) the cream stone GATE ARCH: two thick pillars with capitals, a round arch between them, a ringed-planet emblem with a small gold star above, a lavender banner on each pillar; (2) the glass-dome TEMPLE BUILDING: a cream building with a big pale-blue and lavender glass dome with gold ribs, two flanking spires and a few steps and an arched door; (3) a DOMED SIDE TOWER: a round cream tower with a lavender dome and a gold ring; (4) a tall slim cream SPIRE with a lavender cone roof, gold finial and a lavender swallowtail banner with a star hanging on it; (5) a tall dark-green CYPRESS tree; (6) a round FLOWERING TREE full of pink and white blossoms with a brown trunk; (7) a cream stone URN on a plinth holding white and pink flowers; (8) a low cream COTTAGE with a lavender roof and a small arched window; (9) a cream stone PATH SLAB piece with a few grass tufts and a trailing climbing vine with pink flowers. Rendering: delicate watercolour washes, very thin warm brown ink outlines, soft translucent colour. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO numbers, NO people, NO faces, NO watermark, NO shadows on the ground. ",
+   "refs": [
+    "design/style-ac/mini3d/gate/refs/concept-gate.webp",
+    "design/style-ac/mini3d/gate/refs/concept-hall.webp"
+   ],
+   "rawRefs": true,
+   "inputsRefs": true,
+   "cut": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "q": 90,
+   "estYen": 11,
+   "extra": {
+    "settings": {
+     "quality": "high"
+    }
+   }
+  },
+  {
+   "id": "s0b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the reference pictures: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain, calm and gentle. Palette: warm cream stone, soft lavender roofs and banners, pale gold trim, pale sky blue glass, mint and olive greens, blush pink blossoms. ASSET KIT BOARD for a 3D game scene, one picture of NINE separate isolated pieces on a plain flat white background, arranged in a 3 by 3 grid with wide empty white gaps between them, every piece drawn ONCE, complete, fully inside its cell, at a consistent scale feel, seen from a 3/4 front view slightly from above, flat even soft light (no cast shadow, no ground, no sky, no scenery). Use the reference pictures for the painting style, colours and architecture design of this one world (the arch gate with the ringed-planet emblem, the glass dome temple, the pale spires): the pieces are the SAME design as in the references, only isolated on white. THE NINE PIECES: (1) the cream stone GATE ARCH: two thick pillars with capitals, a round arch between them, a ringed-planet emblem with a small gold star above, a lavender banner on each pillar; (2) the glass-dome TEMPLE BUILDING: a cream building with a big pale-blue and lavender glass dome with gold ribs, two flanking spires and a few steps and an arched door; (3) a DOMED SIDE TOWER: a round cream tower with a lavender dome and a gold ring; (4) a tall slim cream SPIRE with a lavender cone roof, gold finial and a lavender swallowtail banner with a star hanging on it; (5) a tall dark-green CYPRESS tree; (6) a round FLOWERING TREE full of pink and white blossoms with a brown trunk; (7) a cream stone URN on a plinth holding white and pink flowers; (8) a low cream COTTAGE with a lavender roof and a small arched window; (9) a cream stone PATH SLAB piece with a few grass tufts and a trailing climbing vine with pink flowers. Rendering: opaque gouache flat colour shapes, slightly firmer warm brown outlines, dry-brush edges, strong paper grain. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO numbers, NO people, NO faces, NO watermark, NO shadows on the ground. ",
+   "refs": [
+    "design/style-ac/mini3d/gate/refs/concept-gate.webp",
+    "design/style-ac/mini3d/gate/refs/concept-hall.webp"
+   ],
+   "rawRefs": true,
+   "inputsRefs": true,
+   "cut": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "q": 90,
+   "estYen": 11,
+   "extra": {
+    "settings": {
+     "quality": "high"
+    }
+   }
+  },
+  {
+   "id": "s0c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the reference pictures: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain, calm and gentle. Palette: warm cream stone, soft lavender roofs and banners, pale gold trim, pale sky blue glass, mint and olive greens, blush pink blossoms. ASSET KIT BOARD for a 3D game scene, one picture of NINE separate isolated pieces on a plain flat white background, arranged in a 3 by 3 grid with wide empty white gaps between them, every piece drawn ONCE, complete, fully inside its cell, at a consistent scale feel, seen from a 3/4 front view slightly from above, flat even soft light (no cast shadow, no ground, no sky, no scenery). Use the reference pictures for the painting style, colours and architecture design of this one world (the arch gate with the ringed-planet emblem, the glass dome temple, the pale spires): the pieces are the SAME design as in the references, only isolated on white. THE NINE PIECES: (1) the cream stone GATE ARCH: two thick pillars with capitals, a round arch between them, a ringed-planet emblem with a small gold star above, a lavender banner on each pillar; (2) the glass-dome TEMPLE BUILDING: a cream building with a big pale-blue and lavender glass dome with gold ribs, two flanking spires and a few steps and an arched door; (3) a DOMED SIDE TOWER: a round cream tower with a lavender dome and a gold ring; (4) a tall slim cream SPIRE with a lavender cone roof, gold finial and a lavender swallowtail banner with a star hanging on it; (5) a tall dark-green CYPRESS tree; (6) a round FLOWERING TREE full of pink and white blossoms with a brown trunk; (7) a cream stone URN on a plinth holding white and pink flowers; (8) a low cream COTTAGE with a lavender roof and a small arched window; (9) a cream stone PATH SLAB piece with a few grass tufts and a trailing climbing vine with pink flowers. Rendering: Studio-Ghibli-like painted background style, soft shading inside each shape in three gentle tones, thin light outlines. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO numbers, NO people, NO faces, NO watermark, NO shadows on the ground. ",
+   "refs": [
+    "design/style-ac/mini3d/gate/refs/concept-gate.webp",
+    "design/style-ac/mini3d/gate/refs/concept-hall.webp"
+   ],
+   "rawRefs": true,
+   "inputsRefs": true,
+   "cut": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "q": 90,
+   "estYen": 11,
+   "extra": {
+    "settings": {
+     "quality": "high"
+    }
+   }
+  },
+  {
+   "id": "s0d",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the reference pictures: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain, calm and gentle. Palette: warm cream stone, soft lavender roofs and banners, pale gold trim, pale sky blue glass, mint and olive greens, blush pink blossoms. ASSET KIT BOARD for a 3D game scene, one picture of NINE separate isolated pieces on a plain flat white background, arranged in a 3 by 3 grid with wide empty white gaps between them, every piece drawn ONCE, complete, fully inside its cell, at a consistent scale feel, seen from a 3/4 front view slightly from above, flat even soft light (no cast shadow, no ground, no sky, no scenery). Use the reference pictures for the painting style, colours and architecture design of this one world (the arch gate with the ringed-planet emblem, the glass dome temple, the pale spires): the pieces are the SAME design as in the references, only isolated on white. THE NINE PIECES: (1) the cream stone GATE ARCH: two thick pillars with capitals, a round arch between them, a ringed-planet emblem with a small gold star above, a lavender banner on each pillar; (2) the glass-dome TEMPLE BUILDING: a cream building with a big pale-blue and lavender glass dome with gold ribs, two flanking spires and a few steps and an arched door; (3) a DOMED SIDE TOWER: a round cream tower with a lavender dome and a gold ring; (4) a tall slim cream SPIRE with a lavender cone roof, gold finial and a lavender swallowtail banner with a star hanging on it; (5) a tall dark-green CYPRESS tree; (6) a round FLOWERING TREE full of pink and white blossoms with a brown trunk; (7) a cream stone URN on a plinth holding white and pink flowers; (8) a low cream COTTAGE with a lavender roof and a small arched window; (9) a cream stone PATH SLAB piece with a few grass tufts and a trailing climbing vine with pink flowers. Rendering: matte pastel gouache, clean simple chunky shapes that read clearly when small on a phone, medium warm brown outline, soft three-step shading. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO numbers, NO people, NO faces, NO watermark, NO shadows on the ground. ",
+   "refs": [
+    "design/style-ac/mini3d/gate/refs/concept-gate.webp",
+    "design/style-ac/mini3d/gate/refs/concept-hall.webp"
+   ],
+   "rawRefs": true,
+   "inputsRefs": true,
+   "cut": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "q": 90,
+   "estYen": 11,
+   "extra": {
+    "settings": {
+     "quality": "high"
+    }
+   }
+  }
+ ]
+}
