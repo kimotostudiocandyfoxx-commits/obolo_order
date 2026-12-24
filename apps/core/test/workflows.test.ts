@@ -34,7 +34,7 @@ describe.skipIf(!have)('core workflows', () => {
     expect(t).not.toMatch(/deploy-cloudrun|google-github-actions|secrets\.|id-token/);
   });
   it('no workflow other than the existing API ones names apps/core or the core service', () => {
-    for (const f of readdirSync(dir).filter((x) => x.endsWith('.yml') && !['core-ci.yml', 'deploy-core.yml', 'chibi2d-glasses-lab.yml', 'head3d-e2e.yml'].includes(x))) {
+    for (const f of readdirSync(dir).filter((x) => x.endsWith('.yml') && !['core-ci.yml', 'deploy-core.yml', 'chibi2d-glasses-lab.yml', 'head3d-e2e.yml', 'seed-demo-cast.yml'].includes(x))) {
       expect(read(f), f).not.toMatch(/apps\/core|obolo-core/);
     }
   });
@@ -54,6 +54,26 @@ describe.skipIf(!have)('core workflows', () => {
     // the key is exported to the step's environment and never echoed (the only echo names the SOURCE of the key, not the value)
     expect(t.replace(/^.*::add-mask::.*$/gm, '')).not.toMatch(/echo[^\n]*\$\{?(K|GH_RUNWARE_KEY|RUNWARE_API_KEY)\b/); // `echo ::add-mask::$K` hides the value from the log
     expect(t).not.toMatch(/set -x|--verbose|printenv|\benv\s*\|/);
+  });
+  it('seed-demo-cast.yml (the operator-only demo cast) is dispatch-only, never deploys the service, masks the address, takes inputs only through env, keeps every key in Secret Manager', () => {
+    const raw = read('seed-demo-cast.yml');
+    const t = raw.replace(/^\s*#.*$/gm, '');
+    expect(onBlock(t)).toMatch(/workflow_dispatch/);
+    expect(onBlock(t)).not.toMatch(/push|pull_request|schedule|workflow_run|workflow_call|tags/);
+    expect(t).not.toMatch(/deploy-cloudrun|gcloud run deploy|--allow-unauthenticated|SERVICE:/); // the job is deployed with `gcloud run jobs deploy`; the service never
+    expect(t).toMatch(/gcloud run jobs deploy "\$JOB"/);
+    expect(t).toMatch(/add-mask::\$IN_EMAIL/);
+    // no ${{ inputs.* }} inside a run: script (injection): they appear only on `env:` lines
+    for (const line of t.split('\n').filter((l) => /\$\{\{\s*inputs\./.test(l))) expect(line.trim()).toMatch(/^[A-Z_]+: \$\{\{ inputs\.[a-z_]+ \}\}$/);
+    expect(t).not.toMatch(/set -x|--verbose|printenv|\benv\s*\|/);
+    expect(t.replace(/^.*::add-mask::.*$/gm, '')).not.toMatch(/echo[^\n]*\$\{?IN_EMAIL/); // only the masking line may name it
+    // every credential is a Secret Manager reference; none is a literal or a GitHub secret
+    expect(t).not.toMatch(/secrets\./);
+    for (const s of ['obolo-core-database-url', 'obolo-core-auth-pepper', 'obolo-core-r2-access-key-id', 'obolo-core-r2-secret-access-key', 'obolo-core-runware-api-key']) expect(t).toContain(`${s}:latest`);
+    // the cast uses the member gates: never switched on by this file, only mirrored from the service's own repository variables
+    expect(t).toContain('FACE_FIGURE_ENABLED=${F}');
+    expect(t).toContain('CORE_ENV=real');
+    expect(t).toContain('dist/cast/castCli.js');
   });
   it('the old deploy-api.yml still deploys apps/api only (its push filter is the original one)', () => {
     const on = onBlock(read('deploy-api.yml'));
