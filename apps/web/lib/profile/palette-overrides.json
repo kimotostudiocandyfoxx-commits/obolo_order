@@ -1,10 +1,20 @@
 {
  "note": "per animal:colour tint overrides from the 64-combo QA (design/spec/moon-core/profile-default/qa, PROFILE-DEFAULT.md section QA). Keys 'animal:colour' -> region -> partial {L,C,h}. Read by palettes.ts and scripts/profile/palette-data.mjs.",
  "overrides": {
-  "wolf:ruri": { "robe": { "L": 0.73, "C": 0.15, "h": 268 }, "trim": { "L": 0.9 } },
-  "sheep:coral": { "robe": { "L": 0.77, "C": 0.125, "h": 52 }, "boot": { "L": 0.74, "h": 52 } },
-  "deer:coral": { "robe": { "L": 0.84, "C": 0.1, "h": 68 } },
-  "hamster:coral": { "robe": { "L": 0.8, "C": 0.125, "h": 40 }, "boot": { "h": 40 } },
-  "rabbit:coral": { "robe": { "L": 0.79, "C": 0.125, "h": 56 } }
+  "wolf:ruri": {"robe": {"L": 0.73, "C": 0.15, "h": 268}, "trim": {"L": 0.9}},
+  "sheep:coral": {"robe": {"L": 0.77, "C": 0.125, "h": 52}, "boot": {"L": 0.74, "h": 52}},
+  "deer:coral": {"robe": {"L": 0.84, "C": 0.1, "h": 68}},
+  "hamster:coral": {"robe": {"L": 0.8, "C": 0.125, "h": 40}, "boot": {"h": 40}},
+  "rabbit:coral": {"robe": {"L": 0.79, "C": 0.125, "h": 56}},
+  "cat:wakaba": {"forehead": {"C": 0.045, "h": 338}, "cheek": {"C": 0.045, "h": 338}, "tail": {"C": 0.045, "h": 338}},
+  "deer:wakaba": {"cheek": {"C": 0.05, "h": 38}},
+  "cat:mint": {"forehead": {"C": 0.045, "h": 338}, "cheek": {"C": 0.045, "h": 338}, "tail": {"C": 0.045, "h": 338}},
+  "deer:mint": {"cheek": {"C": 0.05, "h": 38}},
+  "cat:sky": {"forehead": {"C": 0.045, "h": 338}, "cheek": {"C": 0.045, "h": 338}, "tail": {"C": 0.045, "h": 338}},
+  "deer:sky": {"cheek": {"C": 0.05, "h": 12}},
+  "cat:fuji": {"forehead": {"C": 0.045, "h": 338}, "cheek": {"C": 0.045, "h": 338}, "tail": {"C": 0.045, "h": 338}},
+  "deer:fuji": {"cheek": {"C": 0.05, "h": 12}},
+  "cat:ruri": {"forehead": {"C": 0.045, "h": 338}, "cheek": {"C": 0.045, "h": 338}, "tail": {"C": 0.045, "h": 338}},
+  "deer:ruri": {"cheek": {"C": 0.05, "h": 12}}
  }
 }
