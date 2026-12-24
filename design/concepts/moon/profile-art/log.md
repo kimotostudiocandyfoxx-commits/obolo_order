@@ -172,3 +172,26 @@
 - 2026-12-24T07:07 mf-bear-M: ok ¥8.59 (total ¥43.0) 218 KB
 - 2026-12-24T07:08 mf-bear-F: ok ¥8.62 (total ¥51.7) 210 KB
 - 2026-12-24T07:08 run done (mf): ¥51.67
+- 2026-12-24T07:18 marks-wolf: ok ¥9.36 (total ¥9.4) 192 KB
+- 2026-12-24T07:18 marks-cat: ok ¥8.45 (total ¥17.8) 200 KB
+- 2026-12-24T07:19 marks-tiger: ok ¥8.44 (total ¥26.2) 215 KB
+- 2026-12-24T07:19 marks-bear: ok ¥9.34 (total ¥35.6) 209 KB
+- 2026-12-24T07:20 marks-dog: ok ¥9.35 (total ¥44.9) 191 KB
+- 2026-12-24T07:20 marks-rabbit: ok ¥8.43 (total ¥53.4) 161 KB
+- 2026-12-24T07:21 marks-panda: ok ¥8.43 (total ¥61.8) 178 KB
+- 2026-12-24T07:21 marks-sheep: ok ¥8.44 (total ¥70.2) 169 KB
+- 2026-12-24T07:21 run done (marks): ¥70.24
+- 2026-12-24T07:23 marks-tiger2: ok ¥8.44 (total ¥8.4) 213 KB
+- 2026-12-24T07:23 marks-sheep2: ok ¥8.43 (total ¥16.9) 176 KB
+- 2026-12-24T07:23 run done (marks): ¥16.87
+- 2026-12-24T07:34 girls-cat: ok ¥8.46 (total ¥8.5) 200 KB
+- 2026-12-24T07:34 girls-rabbit: ok ¥8.46 (total ¥16.9) 170 KB
+- 2026-12-24T07:35 girls-sheep: ok ¥8.42 (total ¥25.3) 161 KB
+- 2026-12-24T07:35 girls-panda-a: ok ¥8.51 (total ¥33.9) 182 KB
+- 2026-12-24T07:35 run done (girls): ¥33.85
+- 2026-12-24T07:36 girls-panda-b: ok ¥8.51 (total ¥8.5) 175 KB
+- 2026-12-24T07:36 girls-panda-c: ok ¥8.51 (total ¥17.0) 182 KB
+- 2026-12-24T07:37 girls-squirrel: ok ¥12.48 (total ¥29.5) 250 KB
+- 2026-12-24T07:37 girls-deer: ok ¥12.49 (total ¥42.0) 202 KB
+- 2026-12-24T07:38 girls-koala: ok ¥12.47 (total ¥54.4) 225 KB
+- 2026-12-24T07:38 run done (girls): ¥54.45

@@ -901,5 +901,85 @@ if (TASK === 'mf') {
   }
 }
 
+// ---- MARKS: per-animal signature marks in colours that suit the animal (owner: blue swirl unnatural). refs: original approved image (+ fox face crop for the swirl style on wolf/bear/dog). env ANIMALS = subset, ids wolf,bear,dog,cat,rabbit,panda,tiger,sheep,sheep2,tiger2 ----
+if (TASK === 'marks') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.6;
+  const R = 'scripts/profileart/refs/';
+  const SW = 'a small simple spiral of about two turns, drawn with a soft slightly hand-painted brush stroke, small (about one third of a sunglasses lens wide), NOT saturated, blending into the fur like gouache, ';
+  const M = {
+    wolf: [`Add ONE small SPIRAL SWIRL on EACH cheek (a mirror pair), in a soft PALE SILVER-WHITE with a hint of moon blue-grey (slightly lighter than the surrounding fur so it shows on the cream cheeks, with a faint thin slate-grey edge), ${SW}placed on the cheek below and slightly outside the sunglasses. The swirl style is like the cheek swirls of the fox in the SECOND reference picture, but NOT blue and NOT saturated. No other new mark. `, true],
+    bear: [`Add ONE small SPIRAL SWIRL on EACH cheek (a mirror pair), in a warm GOLDEN-TAN / honey cream (lighter than the brown fur, with a faint thin darker chestnut edge), ${SW}placed on the cheek below and slightly outside the sunglasses. The swirl style is like the cheek swirls of the fox in the SECOND reference picture, but NOT blue and NOT saturated. No other new mark. `, true],
+    dog: [`Add ONE small SPIRAL SWIRL on EACH cheek (a mirror pair), in a soft CREAM-CARAMEL colour (a warm light caramel that shows against the fur, with a faint thin darker brown edge), ${SW}placed on the cheek below and slightly outside the sunglasses. The swirl style is like the cheek swirls of the fox in the SECOND reference picture, but NOT blue and NOT saturated. No other new mark. `, true],
+    cat: ['Add a few small SOFT GREY-LAVENDER tabby marks on the forehead arranged as a small tabby "M" cluster with a TINY CRESCENT MOON in the middle (the same grey-lavender as its stripes, a little deeper), and 3 tiny whisker-dot freckles on each cheek in dark grey-brown beside the muzzle. NO swirls, nothing blue. '],
+    rabbit: ['Add a small soft PINK four-petal CLOVER (or heart-shaped petal) mark on the forehead in a gentle sakura pink, and a few TINY pink dots (2 or 3) on each cheek next to its existing pink blush marks. NO swirls, nothing blue. '],
+    panda: ['Add a small pair of dark GREEN BAMBOO LEAVES (two slim leaves forming a small V) on the white forehead in a muted deep bamboo green, and 2 or 3 tiny soft grey dots on each white cheek below the black eye patches. NO swirls, nothing blue. '],
+    tiger: ['Add a small crown-like cluster of 3 short bold-soft DARK BROWN stripe marks on the forehead (a little neater than the existing forehead stripes, like a small crown), and 2 short soft dark brown stripe marks on each cheek in the same brown as its stripes. NO swirls, nothing blue, no letters or kanji. '],
+    sheep: ['Add a tiny curled-wool SPIRAL in warm ROSE (soft dusty rose pink, small, hand-painted) on the forehead on the cream wool just above the sunglasses, and two or three tiny rosy-pink dots on each cheek (on the dark brown face, soft rose colour so they show). NO blue. '],
+    sheep2: ['Add a small soft CLOUD-shaped mark (a tiny puffy cloud of three bumps) in warm ROSE-PINK on the forehead on the cream wool just above the sunglasses, and a soft rosy blush patch on each cheek (a lighter rose pink that shows against the dark brown face). NO blue. '],
+    tiger2: ['Add on each cheek a small soft cream-white whisker-spot cluster edged with a thin dark brown line (three tiny dots) and a single small dark brown FLAME-like stripe mark in the centre of the forehead, in the same brown as its stripes. NO swirls, nothing blue, no letters or kanji. '],
+  };
+  const base = (id) => id.replace(/2$/, '');
+  const prompt = (id) => `EDIT the FIRST reference picture: keep EVERYTHING exactly the same (same character, identity, face, existing markings and stripes, proportions, pose, robe, colours, blue clasp and tassels, boots, tail, drawing touch, cream background, position and size in the picture, same sunglasses). The ONLY change is a small new face mark, hand-painted in the same soft storybook gouache touch, small, tasteful, in colours that belong to this animal, never overlapping the sunglasses: ${M[id][0]}Do NOT change or redraw anything else. ${M[id][1] ? 'The second picture is a fox: copy ONLY the swirl shape and painted style from its cheeks, never its colours, body or costume. ' : ''}No glow, no blur, no text. `;
+  const ids = (process.env.ANIMALS || 'wolf,cat,tiger,bear,dog,rabbit,panda,sheep').split(',');
+  for (const id of ids) {
+    if (!M[id]) { log(`marks-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    const refs = [`swirl-${base(id)}.jpg`, ...(M[id][1] ? ['swirl-foxface.jpg'] : [])].map((f) => uri(readFileSync(R + f)));
+    writeFileSync(`${OUT}/prompt-marks-${id}.txt`, prompt(id));
+    if (DRY) { log(`${id}: DRY estimate ¥${est} (${refs.length} refs)`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: prompt(id), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/marks-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`marks-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`marks-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
+// ---- GIRLS: cute-for-girls edits (cat, rabbit, sheep, panda a/b/c) + 3 new girl-friendly animals (squirrel, deer, koala). env ANIMALS = subset ----
+if (TASK === 'girls') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.6;
+  const R = 'scripts/profileart/refs/';
+  const KEEP = 'keep EVERYTHING else exactly the same (same character, identity, proportions, pose, arms, robe colour and trim, blue gem clasp and tassels, trousers, boots, tail, sunglasses, drawing touch, cream background, position and size in the picture). ';
+  const EDIT = (what) => `EDIT the FIRST reference picture: ${KEEP}Make only these changes, soft, hand-painted in the same storybook gouache touch, cute and tasteful, never overlapping or changing the sunglasses: ${what} Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const LASH = 'a few (2 or 3) short, fine, gently curved eyelash strokes at the OUTER top corner of each sunglasses lens on both sides, in dark brown, delicate';
+  const E = {
+    cat: [['girls-cat.jpg'], EDIT(`this cat already has gentle lashes, a faint blush and a tiny flower at the clasp: keep those. Remove the three tiny whisker-dot freckles on each cheek beside the muzzle (the whiskers themselves stay). Do not add any forehead mark. Make the cheek blush a LITTLE warmer, a soft rosy-red glow on each cheek, slightly stronger than now but still gentle. Optionally, ONLY if it looks cute, a tiny soft grey-lavender crescent moon on the forehead; otherwise nothing there.`)],
+    rabbit: [['girls-rabbit.jpg'], EDIT(`remove the two small brown eyebrow dashes above the sunglasses completely (clean fur there, no eyebrows, no marks on the forehead). Keep the two soft round pink cheek blushes but make them a little warmer, a soft rosy-red, with NOTHING around them (no dots, no spots). Add ${LASH}. No forehead mark of any kind.`)],
+    sheep: [['girls-sheep.jpg'], EDIT(`keep the tiny rose wool curl on the forehead exactly. Remove ALL the small dots / spots on the cheeks. Keep or add only one soft round, smooth rose blush on each dark cheek, as a soft blended patch with NO spots or dots inside or around it. Nothing else changes.`)],
+    'panda-a': [['girls-panda.jpg'], EDIT(`REDESIGN the panda face to look much cuter to girls, keeping the same family construction: a rounder, softer, fluffier head with fuller round cheeks and a fluffy cheek ruff; SMALLER, softer black eye patches that wrap gently around the sunglasses (rounded, slightly tilted, with soft fuzzy edges, much less black than now); the inside of both round ears soft PINK (with the black ear outer); a soft pink blush on each white cheek; a small, shorter muzzle with a tiny black nose; ${LASH}; remove the green bamboo leaves on the forehead and the grey cheek dots, nothing on the forehead. The body, robe, hands and boots stay.`)],
+    'panda-b': [['girls-panda.jpg'], EDIT(`REDESIGN the panda face to look much cuter to girls: a very round, plush, chubby face, big full rounded cheeks, a tiny short muzzle; the black eye patches become small, soft, round dark-grey smudges that sit only around the sunglasses like soft rings (light, fuzzy), the ears round with soft pink insides; a gentle rosy blush on both cheeks; ${LASH}; and ONE tiny charm: a small green BAMBOO-LEAF pair tucked beside the blue gem clasp at the collar (small, delicate). No marks on the forehead, no cheek dots. Body, robe, hands, boots stay.`)],
+    'panda-c': [['girls-panda.jpg'], EDIT(`REDESIGN the panda face to look much cuter to girls: a fluffy, cloud-like, extra-soft head with a big fluffy cheek ruff on both sides, round soft cheeks; the eye patches become soft warm dark-brown-grey patches (not harsh black) shaped like gentle teardrops around the sunglasses, fading softly at the edges; a heart-shaped tiny pink-black nose; pink inner ears; a faint pink blush; ${LASH}; plus a tiny green bamboo leaf pair tucked behind one ear at the side of the head like a hair accessory (small). Nothing on the forehead. Body, robe, hands, boots stay.`)],
+  };
+  const NEWA = {
+    squirrel: 'a SQUIRREL (a real animal with a full furry squirrel face, a small pink nose, soft rounded cheeks) in warm RED-BROWN fur with a cream muzzle, chest and belly, TWO pointed upright ears each topped with a tuft of long dark brown fur (classic squirrel ear tufts) with soft pink insides, and a BIG fluffy curled bushy tail, as tall as the body, curling up behind the robe and clearly visible beside it. Robe colour: soft BUTTER-CREAM yellow-gold (a warm pale yellow, clearly different from the references). ',
+    deer: 'a FAWN (a baby deer, a real animal with a full furry deer face, a small dark nose, soft rounded cheeks) in warm CARAMEL-TAWNY fur with a cream muzzle and chest, a few soft CREAM-WHITE SPOTS on the forehead and cheeks, two LARGE leaf-shaped ears pointing out to the sides, with soft pink insides and a cream rim, two tiny antler NUBS between the ears (very small, soft), and a short small cream-white tail tip visible behind the robe. Robe colour: soft SAGE-MINT green with a hint of blue (distinct from the references). ',
+    koala: 'a KOALA (a real animal with a full furry koala face, a big rounded dark-grey nose, soft round cheeks) in soft SILVER-GREY fur with a cream belly, and two HUGE ROUND very FLUFFY ears set high on the sides of the head, covered with long cream-white tufted fur (white fur fringe on the rim, soft grey-pink insides), no visible tail. Robe colour: soft PEACH-APRICOT (distinct from the references). ',
+  };
+  const newPrompt = (id) => `Draw ONE full-body FINAL character illustration, front-facing, hood down: ${NEWA[id]}CUTE-FOR-GIRLS CUES: a soft rosy blush on both cheeks, a gentle round friendly look, and a few (2 or 3) short fine curved eyelash strokes at the outer top corner of each sunglasses lens. REFERENCES: the pictures are the approved members of the same family (the WOLF, the SHEEP, the CAT with gentle lashes). Copy their drawing touch EXACTLY as if drawn by the same hand on the same day: soft felt-like fur with many fine hand-drawn pencil and gouache fur strokes, delicate fine brown pencil outline, old-storybook look, paper grain, soft warm lighting, the same cream background. The same proportion as them: about 3.8 heads tall, standing straight, small friendly closed smile, arms hanging relaxed at the sides. The same costume construction: round gold-rimmed black sunglasses (same size and style), an open hooded robe in ONE soft colour with the hood DOWN behind the neck and a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a round blue gem clasp at the collar with two blue tassels hanging down the chest, dark charcoal-grey felt trousers, brown leather boots of the same shape. Do NOT copy the other animals' own features, colours, ears or tails. Whole figure from ear tips to boots and the whole tail inside the picture with a comfortable margin. Plain flat soft cream background, no ground, no shadow, no props, NO glow, NO bloom, NO blur, no text, no watermark, never a photograph, never a 3D render, not flat vector art. `;
+  const ids = (process.env.ANIMALS || 'cat,rabbit,sheep,panda-a,panda-b,panda-c,squirrel,deer,koala').split(',');
+  for (const id of ids) {
+    if (!E[id] && !NEWA[id]) { log(`girls-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    const files = E[id] ? E[id][0] : ['family2-wolf-T1.jpg', 'family2-sheep-T1.jpg', 'girls-cat.jpg'];
+    const pr = E[id] ? E[id][1] : newPrompt(id);
+    const refs = files.map((f) => uri(readFileSync(R + f)));
+    writeFileSync(`${OUT}/prompt-girls-${id}.txt`, pr);
+    if (DRY) { log(`${id}: DRY estimate ¥${est} (${refs.length} refs)`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: pr, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/girls-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`girls-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`girls-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);

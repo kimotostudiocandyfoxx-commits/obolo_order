@@ -2,17 +2,16 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { PlateButton, Backdrop } from '@/components/profile/ui';
-import { FONT, TOKENS } from '@/components/profile/theme';
+import { FONT, TOKENS, type Tokens } from '@/components/profile/theme';
 import { makeWords, memberInvites, type MemberInvites } from '@/lib/core/invites';
 
 /**
  * 「ともだちを よぶ」: ONE invite link at a time (copy / share / QR drawn here, no outside service), its state, and 「とりけす」 for an unused one.
  * Opened from the profile sheet only when the core has the feature on (INVITE_MEMBER_ENABLED). The link is shown while it is open; it is never stored on this device.
  */
-const T = TOKENS.night;
 const STATE_JA = { open: 'まだ', used: 'つかった', expired: 'きれた', revoked: 'とりけした' } as const;
 
-export function InviteSheet({ onClose }: { onClose: () => void }) {
+export function InviteSheet({ onClose, t: T = TOKENS.night }: { onClose: () => void; /** a light skin for the Temple (components/temple/templeTheme.ts); the plaza's night theme by default */ t?: Tokens }) {
   const [data, setData] = useState<MemberInvites | null>(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);

@@ -20,6 +20,7 @@ import { NoteSheet, RulesSheet } from './TempleSheets';
 import { ExitButton, STATION_LABEL, TempleFallback, plate } from './TempleUi';
 import { MONBAN_LINES, greetedOnce } from '@/lib/temple/monban';
 import { floorFrom } from './templeArt';
+import { TEMPLE_TOKENS } from './templeTheme';
 import { lampFrom } from './hallBuild';
 
 /**
@@ -159,10 +160,10 @@ export function TempleHall() {
 
   const sheets = (
     <>
-      {sheet === 'invite' && <InviteSheet onClose={close} />}
+      {sheet === 'invite' && <InviteSheet onClose={close} t={TEMPLE_TOKENS} />}
       {sheet === 'invite-off' && <NoteSheet title="ともだちを よぶ" text="もうすこし まっててね。じゅんびが できたら ここで よべるよ。" onClose={close} />}
       {sheet === 'invite-net' && <NoteSheet title="ともだちを よぶ" text="つながらないよ。すこし まってから もういちど ためしてね。" onClose={close} />}
-      {sheet === 'mana' && <ManaHistory onClose={close} />}
+      {sheet === 'mana' && <ManaHistory onClose={close} t={TEMPLE_TOKENS} />}
       {sheet === 'rules' && <RulesSheet onClose={close} />}
     </>
   );
