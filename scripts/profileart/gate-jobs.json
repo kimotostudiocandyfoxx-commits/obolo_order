@@ -114,6 +114,36 @@
    ],
    "faceLimit": 24000,
    "estYen": 46.5
+  },
+  {
+   "id": "a3sheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream stone, soft lavender roofs, pale gold trim, pale sky blue glass. TURNAROUND SHEET of ONE single building piece for 3D modelling. Reference 1 is the style board: use ONLY the piece named below from it (same design, same colours, same painting style) and ignore the other pieces on the board; reference 2 is the scene concept for the architecture. ONE image with THREE views of the SAME object standing side by side in one row, evenly spaced: LEFT third = FRONT view, MIDDLE third = LEFT SIDE view (the object rotated 90 degrees), RIGHT third = BACK view (rotated 180 degrees); each view centred in its own third with clear empty white margins between the views; identical scale and identical ground line for all three; flat orthographic elevation look (no perspective, camera at the level of the object's middle, no looking down), plain flat white background, flat even soft light, NO cast shadow, NO ground, NO grass, NO sky, no labels, no text, no arrows, no glow, no bloom, no people. All forms are solid, thick and simple (no hollow thin lattices, no loose hanging things), so the side view shows the real depth of the object. THE PIECE: the DOMED SIDE TOWER (piece 3 on the board): a round cream stone tower with a moulded base and a ring of tall arched blue windows around it, a wide cornice, a lavender faceted dome with thin gold ribs, a gold ring band at the foot of the dome and a gold finial on top. It is a solid round tower seen all around: the front view shows three windows, the side view shows the round profile, the back view a plain wall with a few windows. NO vines, NO flowers, NO trees, NO bushes, NO ground.",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-gate.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10
+  },
+  {
+   "id": "a4sheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream stone, soft lavender roofs, pale gold trim, pale sky blue glass. TURNAROUND SHEET of ONE single building piece for 3D modelling. Reference 1 is the style board: use ONLY the piece named below from it (same design, same colours, same painting style) and ignore the other pieces on the board; reference 2 is the scene concept for the architecture. ONE image with THREE views of the SAME object standing side by side in one row, evenly spaced: LEFT third = FRONT view, MIDDLE third = LEFT SIDE view (the object rotated 90 degrees), RIGHT third = BACK view (rotated 180 degrees); each view centred in its own third with clear empty white margins between the views; identical scale and identical ground line for all three; flat orthographic elevation look (no perspective, camera at the level of the object's middle, no looking down), plain flat white background, flat even soft light, NO cast shadow, NO ground, NO grass, NO sky, no labels, no text, no arrows, no glow, no bloom, no people. All forms are solid, thick and simple (no hollow thin lattices, no loose hanging things), so the side view shows the real depth of the object. THE PIECE: the SPIRE WITH BANNER (piece 4 on the board): a slim round cream tower (a thin stone shaft with a moulded base, a small arched blue window and a gold ring band) topped by a tall lavender cone roof with a gold finial, and ONE lavender swallowtail banner with a small gold star and a gold tassel hanging from a short gold pole that sticks out from the shaft towards the RIGHT of the picture in the front view. Make the banner a THICK solid cloth slab with a clear thickness, not paper-thin. Side view: the shaft and the pole pointing at the viewer with the banner seen edge-on as a thick slab. Back view: the mirror: the pole and banner point to the LEFT. NO vines, NO flowers, NO trees, NO ground.",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-gate.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10
   }
  ]
 }
