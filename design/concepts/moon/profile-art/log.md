@@ -61,3 +61,8 @@
 - 2026-12-24T02:08 temple3: ok ¥6.61 (total ¥19.8) 308 KB
 - 2026-12-24T02:09 temple4: ok ¥6.60 (total ¥26.4) 335 KB
 - 2026-12-24T02:09 run done (temple): ¥26.43
+- 2026-12-24T02:18 hq-exterior: ok ¥7.66 (total ¥7.7) 422 KB
+- 2026-12-24T02:18 hq-gate: ok ¥7.43 (total ¥15.1) 403 KB
+- 2026-12-24T02:19 hq-hall: ok ¥7.62 (total ¥22.7) 209 KB
+- 2026-12-24T02:19 hq-monban: ok ¥7.65 (total ¥30.3) 187 KB
+- 2026-12-24T02:19 run done (hq): ¥30.35
