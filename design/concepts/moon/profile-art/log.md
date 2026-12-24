@@ -255,3 +255,7 @@
 - 2026-12-24T08:37 u7-dog: ok ¥10.41 (total ¥31.3) 164 KB
 - 2026-12-24T08:37 bear: cap would be exceeded
 - 2026-12-24T08:37 run done (u7): ¥31.25
+- 2026-12-24T08:38 wsize-M1: ok ¥8.99 (total ¥9.0) 158 KB
+- 2026-12-24T08:38 wsize-M2: ok ¥9.01 (total ¥18.0) 147 KB
+- 2026-12-24T08:39 wsize-M3: ok ¥9.01 (total ¥27.0) 158 KB
+- 2026-12-24T08:39 run done (wsize): ¥27.01
