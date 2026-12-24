@@ -54,29 +54,38 @@ for (const m of doc.getRoot().listMaterials()) { m.setMetallicFactor(0).setRough
   for (let i = 0; i < pa.getCount(); i++) { pa.getElement(i, v); const k = v.map((x) => Math.round(x * 1e5)).join(','); let j = key.get(k); if (j === undefined) { j = pos.length / 3; key.set(k, j); pos.push(...v); } remap[i] = j; }
   const idx = Uint32Array.from(ia, (i) => remap[i]);
   const [simp, err] = mo.MeshoptSimplifier.simplify(idx, new Float32Array(pos), 3, OT * 3, 0.004, ['ErrorAbsolute']);
-  const used = new Map(), np = []; const ni = Uint32Array.from(simp, (i) => { let j = used.get(i); if (j === undefined) { j = np.length / 3; used.set(i, j); np.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); } return j; });
+  // HULL_CLIP (default on): drop hull triangles inside the hood opening (front of the head, y 0.9-1.22, |x| < 0.15): there the inflated hull lies in front of the concave dark interior and drew a brown line under the eye
+  const keepTri = (a, b, c) => { if (process.env.HULL_CLIP === '0') return true; const cx = (pos[a * 3] + pos[b * 3] + pos[c * 3]) / 3, cy = (pos[a * 3 + 1] + pos[b * 3 + 1] + pos[c * 3 + 1]) / 3, cz = (pos[a * 3 + 2] + pos[b * 3 + 2] + pos[c * 3 + 2]) / 3; return !(cy > 0.9 && cy < 1.22 && Math.abs(cx) < 0.15 && cz > 0.06); };
+  const simp2 = []; for (let i = 0; i < simp.length; i += 3) if (keepTri(simp[i], simp[i + 1], simp[i + 2])) simp2.push(simp[i], simp[i + 1], simp[i + 2]);
+  const used = new Map(), np = []; const ni = Uint32Array.from(simp2, (i) => { let j = used.get(i); if (j === undefined) { j = np.length / 3; used.set(i, j); np.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); } return j; });
   const buf = doc.getRoot().listBuffers()[0];
   const op = doc.createPrimitive().setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(new Float32Array(np)).setBuffer(buf)).setIndices(doc.createAccessor().setType('SCALAR').setArray(ni).setBuffer(buf)).setMaterial(prim.getMaterial());
   const om = doc.createMesh('outline').addPrimitive(op);
   doc.getRoot().getDefaultScene().addChild(doc.createNode('outline').setMesh(om));
   console.log('outline hull', ni.length / 3, 'tris, error', err.toFixed(5));
 }
-// TEXFIX (default on): the Tripo texture of the S3 build has dusty-rose smears (stretched outline strokes on the side seams that no input view saw straight on). Pixels in the rose hue band (315-360 deg,
-// saturation > 0.15, not dark) are pulled to the lavender hue so they read as soft shading instead of pink streaks; gold/cream/plum/brown are outside that band and are untouched.
+// TEXFIX (default on): harmonise the Tripo texture to the concept palette. Everything in the purple/pink/blue band (hue 235-360 deg, value > 0.5, so the dark plum hood interior and the blue planet are
+// outside) is pulled to the concept lavender hue (268 deg, keeping a little of its own variation), its saturation is clamped to a pastel range and lighter-than-lavender mid values are lifted a little: this
+// removes the dusty-rose smears (stretched outline strokes on seams no input view saw straight on), the blue stripes and the pink blotches on the hood side. Gold, cream, brown, plum stay untouched.
 if (process.env.TEXFIX !== '0') {
   for (const t of doc.getRoot().listTextures()) {
     const { data, info } = await sharp(Buffer.from(t.getImage())).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     let n = 0;
     for (let i = 0; i < data.length; i += 3) {
       const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
-      if (d < 0.001 || mx < 0.45) continue;
-      const sat = d / mx; let h;
+      if (d < 0.001 || mx < 0.5) continue; // (value below 0.5 = plum interior, brown outlines: untouched)
+      let sat = d / mx; let h;
       if (mx === r) h = ((g - b) / d + 6) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60;
-      if (h >= 315 && h < 360 && sat > 0.15) {
-        const th = 268, hh = th / 60, c = mx * sat * 0.85, x = c * (1 - Math.abs((hh % 2) - 1)), m = mx - c; // hue th (4..5 sextant), same value, a little less saturated
-        const [rr, gg, bb] = hh < 5 ? [x, 0, c] : [c, 0, x];
-        data[i] = Math.round((rr + m) * 255); data[i + 1] = Math.round((gg + m) * 255); data[i + 2] = Math.round((bb + m) * 255); n++;
+      if ((h >= 60 && h < 160 && sat > 0.06) || (h < 26 && sat > 0.16 && sat < 0.45 && mx > 0.62)) { // peach / tan fill patches and pale green fringes (areas no input view saw straight on): cream, like the trim around them
+        const cr = 0.96, cg = 0.91, cb = 0.8; data[i] = Math.round((cr + (mx - 0.9) * 0.3) * 255); data[i + 1] = Math.round(cg * 255); data[i + 2] = Math.round(cb * 255); n++; continue;
       }
+      if (h < 235 || h > 360 || sat < 0.06) continue;
+      const hn = 268 + Math.max(-40, Math.min(60, h - 268)) * 0.12;
+      sat = Math.min(0.32, Math.max(0.12, sat * 0.9));
+      let v = mx; if (v > 0.65 && v < 0.88) v += (0.88 - v) * 0.45;
+      const hh = hn / 60, c = v * sat, x = c * (1 - Math.abs((hh % 2) - 1)), m = v - c; // sextant 4..5 (hue 240-360)
+      const [rr, gg, bb] = hh < 5 ? [x, 0, c] : [c, 0, x];
+      data[i] = Math.round((rr + m) * 255); data[i + 1] = Math.round((gg + m) * 255); data[i + 2] = Math.round((bb + m) * 255); n++;
     }
     t.setImage(await sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } }).jpeg({ quality: 95 }).toBuffer()).setMimeType('image/jpeg');
     console.log('texfix recoloured', n, 'of', info.width * info.height, 'pixels');

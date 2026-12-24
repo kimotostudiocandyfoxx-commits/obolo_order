@@ -18,9 +18,19 @@ export const MONBAN_GLB = '/temple/monban.glb';
 /** ?monban=p2old (the first Tripo model built from the thick P2 side) and ?monban=v25 (that model with the back depth compressed 25%) stay reachable */
 export const monbanUrl = (variant?: string) => (variant && /^(p2old|v25)$/.test(variant) ? `/temple/monban-${variant}.glb` : MONBAN_GLB);
 export const MONBAN_H = 1.3;
+const FALLBACK_S = 9;
+/** the glb bytes, fetched ONCE and as early as possible (this module is evaluated with the temple chunk, long before the world is built); each world parses its own copy */
+const bytes = new Map<string, Promise<ArrayBuffer>>();
+export function preloadMonban(variant?: string): Promise<ArrayBuffer> {
+  const url = monbanUrl(variant);
+  let p = bytes.get(url);
+  if (!p) { p = fetch(url).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.arrayBuffer(); }); p.catch(() => bytes.delete(url)); bytes.set(url, p); }
+  return p;
+}
+if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('monban') !== 'prim') void preloadMonban(new URLSearchParams(window.location.search).get('monban') ?? undefined).catch(() => undefined);
 export type Monban = { group: THREE.Group; update: (t: number, hero: { x: number; z: number }, dt: number) => void; headTopY: number; dispose: () => void };
 
-export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; at: { x: number; z: number }; outlineMat?: THREE.Material | null; /** false = keep the primitive (no glb request) */ model?: boolean; /** glb variant: p2old | v25 (default: the S3 model) */ variant?: string; /** called after the glb replaced the primitive (the world recompiles its programs) */ onModel?: () => void }): Monban {
+export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; at: { x: number; z: number }; outlineMat?: THREE.Material | null; /** false = keep the primitive (no glb request) */ model?: boolean; /** glb variant: p2old | v25 (default: the S3 model) */ variant?: string; /** model height in world units (default MONBAN_H; ?monbanh= for look-development) */ height?: number; /** called after the glb replaced the primitive (the world recompiles its programs) */ onModel?: () => void }): Monban {
   const disposables: { dispose(): void }[] = [];
   const keep = <T2 extends { dispose(): void }>(x: T2) => (disposables.push(x), x);
   const parts: Part[] = [];
@@ -60,12 +70,18 @@ export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; a
   // ---- the painted model: swapped in when it has loaded; the primitive meshes are removed and freed
   let modelH = 1.35 * 0.8; // headTopY of the primitive until the model is in
   let gone = false;
+  // the primitive is the FAILURE fallback only: hidden while the glb loads (nothing is shown, then a short fade-in), shown if the glb fails or has not arrived after FALLBACK_S
+  if (o.model !== false) inner.visible = false;
+  let fade = 1; // 0..1 fade-in of the model
+  const fadeMats: THREE.Material[] = [];
+  let fallbackT: ReturnType<typeof setTimeout> | null = null;
   const swapped = new THREE.Group(); swapped.name = 'monban-model'; swapped.visible = false;
   const modelOwn: { dispose(): void }[] = [];
   if (o.model !== false) {
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
-    loader.loadAsync(monbanUrl(o.variant)).then((g) => {
+    fallbackT = setTimeout(() => { if (!swapped.visible) inner.visible = true; }, FALLBACK_S * 1000);
+    preloadMonban(o.variant).then((buf) => loader.parseAsync(buf.slice(0), '')).then((g) => {
       if (gone) return;
       const meshes: THREE.Mesh[] = [];
       let hull: THREE.Mesh | null = null; // "outline": a welded, simplified position-only copy made by derive-monban.mjs
@@ -78,7 +94,7 @@ export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; a
         if (!old.map) throw new Error('no texture');
         old.map.colorSpace = THREE.SRGBColorSpace;
         // unlit: the painted texture already carries its soft shading (like the hall); bent with the world like everything else
-        const mat = o.decorate(new THREE.MeshBasicMaterial({ map: old.map }), 'mmodel');
+        const mat = o.decorate(new THREE.MeshBasicMaterial({ map: old.map, transparent: true, opacity: 0 }), 'mmodel'); fadeMats.push(mat);
         modelOwn.push(mat, old.map, m.geometry);
         m.material = mat; m.frustumCulled = false;
       }
@@ -89,17 +105,17 @@ export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; a
         for (let i = 0; i < pos.count; i++) { v3.fromBufferAttribute(pos, i).applyMatrix4(hm.matrixWorld); arr.set([v3.x, v3.y, v3.z], i * 3); }
         const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(arr, 3)); if (hm.geometry.index) hg.setIndex(hm.geometry.index.clone());
         const mg = mergeVertices(hg, 1e-4); mg.computeVertexNormals();
-        const om = new THREE.Mesh(mg, makeOutlineMat(o.decorate, 0.012)); om.frustumCulled = false;
-        modelOwn.push(hg, mg, om.material as THREE.Material); swapped.add(om);
+        const om = new THREE.Mesh(mg, makeOutlineMat(o.decorate, 0.009)); om.frustumCulled = false;
+        modelOwn.push(hg, mg, om.material as THREE.Material); swapped.add(om); (om.material as THREE.Material).transparent = true; (om.material as THREE.Material).opacity = 0; fadeMats.push(om.material as THREE.Material);
       }
       swapped.add(g.scene);
       inner.remove(bodyMesh, face, eye, tab); if (inner.children.includes(omPrim!)) inner.remove(omPrim!);
       for (const d of disposables.splice(0)) d.dispose();
-      inner.scale.setScalar(1);
+      inner.scale.setScalar(o.height ? o.height / MONBAN_H : 1);
       swapped.visible = true; inner.add(swapped);
-      baseScale = 1; modelH = MONBAN_H;
+      modelH = o.height ?? MONBAN_H; baseScale = modelH / MONBAN_H; fade = 0; inner.visible = true;
       o.onModel?.();
-    }).catch((e) => console.warn('temple: monban.glb failed, keeping the primitive', e));
+    }).catch((e) => { console.warn('temple: monban.glb failed, keeping the primitive', e); if (!gone) inner.visible = true; });
   }
   let yaw = 0;
   const update = (t: number, hero: { x: number; z: number }, dt: number) => {
@@ -109,9 +125,13 @@ export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; a
     let d = want - yaw; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
     yaw += d * Math.min(1, dt * 3);
     group.rotation.y = yaw;
+    if (fade < 1) { // short fade-in once the model is in; opaque again (no sorting cost) when done
+      fade = Math.min(1, fade + dt / 0.5);
+      for (const m of fadeMats) { (m as THREE.MeshBasicMaterial).opacity = fade; if (fade >= 1) { m.transparent = false; } }
+    }
     const b = Math.sin(t * 1.9);
     inner.position.y = 0.02 + Math.max(0, b) * 0.025;
     inner.scale.set(baseScale * (1 + b * 0.012), baseScale * (1 - b * 0.02), baseScale * (1 + b * 0.012));
   };
-  return { group, update, get headTopY() { return modelH; }, dispose: () => { gone = true; group.removeFromParent(); for (const d of disposables) d.dispose(); for (const d of modelOwn) d.dispose(); } };
+  return { group, update, get headTopY() { return modelH; }, dispose: () => { gone = true; if (fallbackT) clearTimeout(fallbackT); group.removeFromParent(); for (const d of disposables) d.dispose(); for (const d of modelOwn) d.dispose(); } };
 }

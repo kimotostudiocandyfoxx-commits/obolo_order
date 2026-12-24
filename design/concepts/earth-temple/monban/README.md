@@ -48,3 +48,11 @@ Practical workflow: model part by part (Blender, or Tripo per part / Tripo for t
 - Tier: same derive script (BACK_C=0, outline hull 4k tris, 1024 webp) plus a TEXFIX step: the Tripo texture had dusty-rose smears on one side (stretched outline strokes), the rose hue band is pulled to lavender (slight bluish patches remain on the hood side; `TEXFIX=0` turns it off). `apps/web/public/temple/monban.glb` is now this model (236 KB, 1.3 tall, 0.77 wide x 0.52 deep).
 - Earlier models stay reachable: `?monban=p2old` (thick-side build) and `?monban=v25` (that model with the back depth compressed 25% by `BACK_C=0.25`, a free mesh deform kept as a fallback; v15/v35 were compared and dropped).
 - Evidence: `3d/sheet-old3d-vs-new3d-s3.webp` (rows: concept S3, old 3D, new 3D; cols front, side (mirrored), back, 3/4 from the other side; the 4th concept tile is the front again), `3d/hall-walkthrough-s3-390x844.webm`, `3d/numbers-s3.json` (32 draws / 67.3k tris vs primitive 35 / 57.2k), `3d/raw-tripo-s3-4views.webp`.
+
+### Round 3: polish (owner: "finish it to a good level")
+Fixed (free, local):
+1. Swap flash: the glb bytes are fetched at module evaluation (`preloadMonban`, long before the world exists, cached per URL); the primitive is hidden while loading, the model fades in over 0.5 s; the primitive shows only if the glb fails or has not arrived after 9 s.
+2. Texture (`derive-monban.mjs` TEXFIX): purple/pink/blue band pulled to the concept lavender (hue 268, pastel saturation), dusty-rose smears, blue stripes and pink blotches gone; peach/tan fill patches and pale-green fringes turned cream.
+3. The faint dark line under the eye was the outline hull poking through the concave hood opening: hull triangles inside the opening are dropped (`HULL_CLIP`). Outline thickness 0.012 -> 0.009.
+4. Hero scale: with the real Moon-body hero 1.3 reads natural (`3d/hero-scale-1.3-vs-1.5.webp`; 1.5 looks bulky). `?monbanh=` sets the height for look-development.
+Not done: separate tassel/paw meshes and a pendant sway (needs a re-modelled part split, not a cheap patch); a faint pale-green seam fringe on the far side at the hem remains. Evidence: `3d/sheet-old3d-vs-new3d-final.webp`, `3d/hall-walkthrough-final-390x844.webm`, `3d/numbers-final.json` (32 draws / 74.3k tris with the real hero vs primitive 35 / 64.7k).

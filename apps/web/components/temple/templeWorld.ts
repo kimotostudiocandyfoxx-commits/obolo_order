@@ -53,6 +53,8 @@ export type TempleOpts = {
   monbanModel?: boolean;
   /** ?monban=p2old|v25 */
   monbanVariant?: string;
+  /** ?monbanh=1.4 (look-development) */
+  monbanH?: number;
   /** reduced motion: no arrival swoop (the camera starts at its walking view) */
   reduced?: boolean;
 };
@@ -82,7 +84,7 @@ export function createTempleWorld(o: TempleOpts) {
   // the Moon's rocket model (same loader/cache as the plaza); the procedural one stands in until it arrives (or if it never does)
   void loadRocketGlb().then((d) => { if (!gone && d) { hall.setRocket(d); recompile(); } });
   scene.add(hall.sky, hall.group);
-  const monban: Monban = buildMonban({ decorate: (m, k) => bend(m, k), stoneMat: hall.stoneMat, at: A.monban, outlineMat: hall.outlineMat, model: o.monbanModel !== false, variant: o.monbanVariant, onModel: () => { if (!gone) recompile(); } });
+  const monban: Monban = buildMonban({ decorate: (m, k) => bend(m, k), stoneMat: hall.stoneMat, at: A.monban, outlineMat: hall.outlineMat, model: o.monbanModel !== false, variant: o.monbanVariant, height: o.monbanH, onModel: () => { if (!gone) recompile(); } });
   scene.add(monban.group);
 
   // ---- blob shadows (one instanced draw) ----

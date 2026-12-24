@@ -32,7 +32,7 @@ const MX = 1.55, MZ = 4.9;
 
 // ---- (1) numbers: the model vs the primitive (same view: the hall at the end of the swoop, hero beside MONBAN)
 const numbers = {};
-for (const [name, q] of process.env.VIDEO_ONLY ? [] : [['model', 'greet=0'], ['primitive', 'greet=0&monban=prim']]) {
+for (const [name, q] of process.env.VIDEO_ONLY || process.env.HEROH_ONLY ? [] : [['model', 'greet=0'], ['primitive', 'greet=0&monban=prim']]) {
   const { ctx, page } = await open(q);
   await page.evaluate(() => { const w = window.__temple.world; w.skipIntro(); w.teleport(-0.6, 8.2); });
   await sleep(name === 'model' ? 6000 : 3000); // the glb arrives (lazy) a moment after the hall
@@ -74,7 +74,6 @@ if (!process.env.VIDEO_ONLY) {
   const v = page.video(); await ctx.close();
   try { renameSync(await v.path(), `${OUT}/video/${TAG}.webm`); } catch { /* */ }
 }
-await browser.close();
 
 // ---- (3b) VARIANTS=orig,v15,v25,v35: back-depth comparison close-ups (front, side, 3/4 back, back) per variant + a sheet with the concept side/back on top
 if (process.env.VARIANTS && !process.env.VIDEO_ONLY) {
@@ -108,6 +107,19 @@ if (process.env.VARIANTS && !process.env.VIDEO_ONLY) {
   await sharp({ create: { width: W * 4, height: H * rows.length, channels: 3, background: '#ffffff' } }).composite(rows.flatMap((r, y) => r.map((input, i) => ({ input, left: i * W, top: y * H })))).png().toFile(`${OUT}/monban-variants-${TAG}.png`);
   console.log('variants sheet written (rows: concept, ' + Object.keys(tiles).join(', ') + '; cols: front, side (mirrored), back, 3/4)');
 }
+
+// ---- (3c) HEROH=1.3,1.45,1.6: MONBAN next to the real hero (gameplay camera), one still per height
+if (process.env.HEROH && !process.env.VIDEO_ONLY) {
+  for (const hh of process.env.HEROH.split(',')) {
+    const { ctx, page } = await open(`greet=0&monbanh=${hh}`);
+    await page.evaluate(() => { const w = window.__temple.world; w.skipIntro(); w.teleport(0.3, 6.6); });
+    await sleep(6500); await hideUi(page);
+    await page.screenshot({ path: `${OUT}/shots/${TAG}-hero-h${hh}.png` });
+    await ctx.close();
+  }
+}
+
+await browser.close();
 
 // ---- (4) the sheet: concept (front/side/back) above, the 3D close-ups below
 if (!process.env.VIDEO_ONLY) try {

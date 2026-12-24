@@ -113,6 +113,7 @@ export function TempleHall() {
           outline: params.get('outline') !== '0',
           monbanModel: params.get('monban') !== 'prim',
           monbanVariant: params.get('monban') ?? undefined,
+          ...(params.get('monbanh') ? { monbanH: Number(params.get('monbanh')) } : {}),
           blocked: () => sheetRef.current !== null,
           onTap: (t) => onTapRef.current(t),
           onArrive: (id) => { void openRef.current(id); },
