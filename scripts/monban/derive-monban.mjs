@@ -19,6 +19,21 @@ const prims = doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives());
 let minY = Infinity, maxY = -Infinity;
 for (const p of prims) { const a = p.getAttribute('POSITION'); const v = [0, 0, 0]; for (let i = 0; i < a.getCount(); i++) { a.getElement(i, v); minY = Math.min(minY, v[1]); maxY = Math.max(maxY, v[1]); } }
 const S = H / (maxY - minY);
+// BACK_C (0..0.5, default 0): compress the depth BEHIND the body axis (raw x < 0, the raw model faces +x) by up to BACK_C, weighted by height: none at the hem (keeps the bell),
+// full over the skirt/torso where the back bulges, easing off over the hood so its back stays round, none at the hood tip. The front (x >= 0) is untouched; x' = x * (1 - BACK_C * w(h)) is
+// continuous at x = 0, so nothing tears and the UVs only stretch by the same factor. Done on the raw vertices BEFORE the hull is built, so the outline hull follows.
+const BACK_C = Number(process.env.BACK_C ?? 0); // 0 = as modelled; 0.25 = the v25 fallback (back depth compressed)
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const wBack = (h) => sm(0.06, 0.3, h) * (1 - 0.55 * sm(0.62, 0.8, h)) * (1 - sm(0.8, 0.98, h)) ;
+if (BACK_C > 0) for (const p of prims) {
+  const a = p.getAttribute('POSITION'), n = p.getAttribute('NORMAL'), v = [0, 0, 0];
+  for (let i = 0; i < a.getCount(); i++) {
+    a.getElement(i, v); if (v[0] >= 0) continue;
+    const k = 1 - BACK_C * wBack((v[1] - minY) / (maxY - minY));
+    a.setElement(i, [v[0] * k, v[1], v[2]]);
+    if (n) { const m = [0, 0, 0]; n.getElement(i, m); const l = Math.hypot(m[0] / k, m[1], m[2]) || 1; n.setElement(i, [m[0] / k / l, m[1] / l, m[2] / l]); }
+  }
+}
 const th = -Math.PI / 2, c = Math.cos(th), s = Math.sin(th); // +x (Tripo's front) -> +z
 for (const p of prims) {
   const a = p.getAttribute('POSITION'), n = p.getAttribute('NORMAL'), v = [0, 0, 0];

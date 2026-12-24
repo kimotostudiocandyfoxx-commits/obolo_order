@@ -76,6 +76,39 @@ if (!process.env.VIDEO_ONLY) {
 }
 await browser.close();
 
+// ---- (3b) VARIANTS=orig,v15,v25,v35: back-depth comparison close-ups (front, side, 3/4 back, back) per variant + a sheet with the concept side/back on top
+if (process.env.VARIANTS && !process.env.VIDEO_ONLY) {
+  const vb = await chromium.launch({ executablePath: process.env.PW_CHROME ?? '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const W = 390, H = 560, YAW = 0.25, ANG = { front: 0, side: -90, q34back: 140, back: 180 };
+  const tiles = {};
+  for (const v of process.env.VARIANTS.split(',')) {
+    const ctx = await vb.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await ctx.addInitScript((s) => { try { localStorage.setItem('obolo.core.session', s); sessionStorage.setItem('obolo.core', '1'); } catch { /* */ } }, session);
+    const page = await ctx.newPage();
+    await page.goto(`${WEB}/temple?core=1&greet=0&monban=${v}`, { waitUntil: 'load', timeout: 240000 });
+    await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' }).catch(() => {});
+    await page.waitForSelector('[data-temple][data-temple-ready="1"]', { timeout: 240000 });
+    await page.evaluate(() => { const w = window.__temple.world; w.skipIntro(); w.teleport(-4, 9.5); });
+    await sleep(6500); await hideUi(page);
+    tiles[v] = [];
+    for (const [name, deg] of Object.entries(ANG)) {
+      const a = YAW + (deg * Math.PI) / 180, d = 4.3;
+      await page.evaluate(([cx, cy, cz, lx, ly, lz]) => { const w = window.__temple.world; w.cam.fov = 24; w.cam.updateProjectionMatrix(); w.debugCam([cx, cy, cz], [lx, ly, lz]); }, [MX + Math.sin(a) * d, 0.78, MZ + Math.cos(a) * d, MX, 0.66, MZ]);
+      await sleep(900);
+      const f = `${OUT}/shots/${TAG}-var-${v}-${name}.png`; await page.screenshot({ path: f });
+      let x = sharp(f).extract({ left: 0, top: Math.round(1688 * 0.07), width: 780, height: Math.round(1688 * 0.86) }).resize(W, H, { fit: 'contain', background: '#efe9f5' }); if (name === 'side') x = x.flop();
+      tiles[v].push(await x.png().toBuffer());
+    }
+    await ctx.close();
+  }
+  await vb.close();
+  const CON = process.env.CONCEPT ?? '/tmp/claude-0/wt-m3d/design/concepts/moon/bati-original-wings/job';
+  const cons = await Promise.all(['front', 'side', 'side', 'back'].map((n) => sharp(`${CON}/${n}.webp`).resize(W, H, { fit: 'contain', background: '#ffffff' }).png().toBuffer()));
+  const rows = [cons, ...Object.values(tiles)];
+  await sharp({ create: { width: W * 4, height: H * rows.length, channels: 3, background: '#ffffff' } }).composite(rows.flatMap((r, y) => r.map((input, i) => ({ input, left: i * W, top: y * H })))).png().toFile(`${OUT}/monban-variants-${TAG}.png`);
+  console.log('variants sheet written (rows: concept, ' + Object.keys(tiles).join(', ') + '; cols: front, side (mirrored), 3/4 back, back)');
+}
+
 // ---- (4) the sheet: concept (front/side/back) above, the 3D close-ups below
 if (!process.env.VIDEO_ONLY) try {
   const CON = process.env.CONCEPT ?? '/tmp/claude-0/wt-m3d/design/concepts/moon/bati-original-wings/job';

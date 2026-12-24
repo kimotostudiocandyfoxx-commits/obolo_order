@@ -12,13 +12,15 @@ import { T, TR, merge, paint, makeOutlineMat, type Decorate, type Part } from '.
  *
  * MODEL: the primitive build above is the placeholder / fallback. `public/temple/monban.glb` (Tripo multiview of the owner's P2 concept, front + thicker side + back; scripts/monban/derive-monban.mjs:
  * ~9.8k triangles, ONE 1024 webp painted texture, meshopt, feet on y=0, facing +z, 1.3 units tall) is loaded lazily; when it arrives the primitive meshes are swapped for it (unlit painted texture + the same
- * brown inverted-hull outline = 2 draws), the breath/bob/turn keep driving the same root node. If it never arrives (offline, decode error) the primitive stays. `?monban=prim` forces the primitive.
+ * brown inverted-hull outline = 2 draws), the breath/bob/turn keep driving the same root node. If it never arrives (offline, decode error) the primitive stays. `?monban=prim` forces the primitive, `?monban=p2old|v25` pick the earlier P2-thick-side models (derive-monban.mjs BACK_C=0 / 0.25).
  */
 export const MONBAN_GLB = '/temple/monban.glb';
+/** ?monban=p2old (the first Tripo model built from the thick P2 side) and ?monban=v25 (that model with the back depth compressed 25%) stay reachable */
+export const monbanUrl = (variant?: string) => (variant && /^(p2old|v25)$/.test(variant) ? `/temple/monban-${variant}.glb` : MONBAN_GLB);
 export const MONBAN_H = 1.3;
 export type Monban = { group: THREE.Group; update: (t: number, hero: { x: number; z: number }, dt: number) => void; headTopY: number; dispose: () => void };
 
-export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; at: { x: number; z: number }; outlineMat?: THREE.Material | null; /** false = keep the primitive (no glb request) */ model?: boolean; /** called after the glb replaced the primitive (the world recompiles its programs) */ onModel?: () => void }): Monban {
+export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; at: { x: number; z: number }; outlineMat?: THREE.Material | null; /** false = keep the primitive (no glb request) */ model?: boolean; /** glb variant: p2old | v25 (default: the S3 model) */ variant?: string; /** called after the glb replaced the primitive (the world recompiles its programs) */ onModel?: () => void }): Monban {
   const disposables: { dispose(): void }[] = [];
   const keep = <T2 extends { dispose(): void }>(x: T2) => (disposables.push(x), x);
   const parts: Part[] = [];
@@ -63,7 +65,7 @@ export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; a
   if (o.model !== false) {
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
-    loader.loadAsync(MONBAN_GLB).then((g) => {
+    loader.loadAsync(monbanUrl(o.variant)).then((g) => {
       if (gone) return;
       const meshes: THREE.Mesh[] = [];
       let hull: THREE.Mesh | null = null; // "outline": a welded, simplified position-only copy made by derive-monban.mjs
