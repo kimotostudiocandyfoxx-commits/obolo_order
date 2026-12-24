@@ -1,5 +1,5 @@
 import { CAST, ESTIMATE_PER_MEMBER, PILOT, profileBodyOf, rosterProblems, type CastMember } from './roster';
-import { castStatus, findHero, findHeroByPrefix, handleOldAccounts, resetCast, seedCast, type CastDeps, type MemberReport, type OldAccountInfo } from './seed';
+import { castStatus, findHero, findHeroByPrefix, accountFacts, type AccountFacts, handleOldAccounts, resetCast, seedCast, type CastDeps, type MemberReport, type OldAccountInfo } from './seed';
 import { ProfilePutBody, checkDisplayName } from '@obolo/core-types';
 
 export interface RunOpts {
@@ -19,6 +19,9 @@ export interface RunResult {
   ok: boolean;
   problems: string[];
   hero8: string | null;
+  /** how the prefix matched and safe facts to confirm the account (no e-mail, no full id) */
+  heroVia?: string;
+  heroFacts?: AccountFacts;
   estimateYen: number;
   planned: string[];
   old: OldAccountInfo[];
@@ -52,8 +55,10 @@ export async function runCast(d: CastDeps, o: RunOpts): Promise<RunResult> {
   if (problems.length) return res;
   if (!!o.ownerEmail === !!o.heroPrefix) { problems.push('give exactly one of owner e-mail / hero user prefix'); return res; }
   const hero = o.heroPrefix ? await findHeroByPrefix(d.db, o.heroPrefix) : await findHero(d.db, o.pepper ?? '', o.ownerEmail!);
-  if (!hero) { problems.push(o.heroPrefix ? 'the hero prefix must match exactly one active member (not a cast member)' : 'no active account found for the owner e-mail (log in once on the real site first)'); res.status = await castStatus(d, null); return res; }
+  if (!hero) { problems.push(o.heroPrefix ? 'the hero prefix must match exactly one active member (id start or log hash) (not a cast member)' : 'no active account found for the owner e-mail (log in once on the real site first)'); res.status = await castStatus(d, null); return res; }
   res.hero8 = hero.id.slice(0, 8);
+  res.heroVia = o.heroPrefix ? (hero as { via?: string }).via : 'e-mail';
+  res.heroFacts = await accountFacts(d.db, hero);
   if (o.deleteOld.length) res.old = await handleOldAccounts(d, hero, o.deleteOld, o.stage !== 'dry');
   if (o.stage === 'dry') {
     res.status = await castStatus(d, hero);

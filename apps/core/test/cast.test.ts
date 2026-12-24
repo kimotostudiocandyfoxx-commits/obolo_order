@@ -11,6 +11,7 @@ import { FakeHead3dDeriver, FakeHead3dModeller } from '../src/head3d/fake';
 import { CAST, EST, castIdOf, portraitPrompt, profileBodyOf, rosterProblems } from '../src/cast/roster';
 import { FakePortraitMaker, PortraitError, RunwarePortraitMaker, type PortraitMaker } from '../src/cast/portrait';
 import { runCast, freeChecks, type RunOpts } from '../src/cast/run';
+import { userPrefix } from '../src/obs/log';
 import { allCastIds, castStatus, currentGen, findHero, findHeroByPrefix, handleOldAccounts, type CastDeps } from '../src/cast/seed';
 import { makeWorld, testConfig, type World } from './setup';
 
@@ -91,6 +92,30 @@ describe('hero by user-id prefix', () => {
     expect(await findHeroByPrefix(t.w.db, '12345678')).toBeNull();
     await runCast(t.d, t.opts({ only: ['hina'] }));
     expect(await findHeroByPrefix(t.w.db, castIdOf('hina', 0).slice(0, 8))).toBeNull(); // a cast member is never the hero
+  });
+});
+
+describe('prefix = the `user=` value of the logs (sha256 of the id)', () => {
+  it('hero and delete_old candidates match by log hash; facts are shown; ambiguity and the hero refuse', async () => {
+    const t = await setup();
+    const half = await t.w.user('half', { kind: 'member', test: false });
+    const hashHero = userPrefix(t.hero), hashHalf = userPrefix(half);
+    const r = await runCast(t.d, t.opts({ stage: 'dry', ownerEmail: undefined, heroPrefix: hashHero, deleteOld: [hashHalf, hashHero] }));
+    expect(r.ok).toBe(true);
+    expect(r.hero8).toBe(t.hero.slice(0, 8));
+    expect(r.heroVia).toBe('log hash');
+    expect(r.heroFacts).toMatchObject({ figure: 'none', friends: 0, head3d: false });
+    expect(r.old[0]).toMatchObject({ action: 'listed', via: 'log hash', facts: { id8: half.slice(0, 8), figure: 'none' } });
+    expect(r.old[1]).toMatchObject({ action: 'refused' }); // the hero itself
+    expect(JSON.stringify(r)).not.toContain(t.hero); // never a full id
+    const real = await runCast(t.d, t.opts({ stage: 'pilot', only: ['hina'], ownerEmail: undefined, heroPrefix: hashHero, deleteOld: [hashHalf] }));
+    expect(real.old[0].action).toBe('deleted');
+    expect((await t.w.db.select().from(users).where(eq(users.id, half)))[0].status).toBe('deleted');
+    expect(await t.count('friendships', `user_id = '${t.hero}'`)).toBe(1);
+    // an id-start match and a log-hash match of two DIFFERENT accounts = ambiguous = refused
+    const other = await t.w.user('other', { kind: 'member', test: false });
+    expect((await findHeroByPrefix(t.w.db, userPrefix(other)))?.id).toBe(other);
+    expect(await findHeroByPrefix(t.w.db, 'zzzzzzzz')).toBeNull();
   });
 });
 
