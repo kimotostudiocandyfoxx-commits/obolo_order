@@ -414,3 +414,6 @@
 - 2026-12-24T16:08 a3d: hamstersheet: image ok ¥7.64 (cost field 0.049262) 1536x1024, 205212 bytes (ledger ¥146.49)
 - 2026-12-24T16:09 a3d: koalasheet: image ok ¥7.63 (cost field 0.049207) 1536x1024, 214910 bytes (ledger ¥154.12)
 - 2026-12-24T16:09 a3d: run done: ¥45.8; ledger ¥154.12 of ¥800
+- 2026-12-24T16:12 a3d: 7 job(s) to make: rabbittripo, sheeptripo, wolftripo, deertripo, hamstertripo, koalatripo, cattripo2; estimate ¥329.0; run cap ¥340; ledger ¥154.12; total cap ¥800
+- 2026-12-24T16:12 a3d: rabbittripo: error Error: 400 [{"code":"providerError","message":"tripo responded with HTTP 429. Additional information: You have exceeded the limit of generation","responseStatusCode":429,"responseContent":"You have exceeded the limit of generation","documentation":"https://runware.ai/docs/providers/introduction","taskUUID":"901f3399-b773-4ce6-a50c-7c0de86badce","taskType":"3dInference","status":"error"}] (no retry: it may have been paid; check the ledger)
+- 2026-12-24T16:12 a3d: run done: ¥0.0; ledger ¥154.12 of ¥800
