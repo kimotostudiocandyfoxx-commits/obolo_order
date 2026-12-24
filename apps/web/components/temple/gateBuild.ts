@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeOutlineMat, merge, paint, R, T, TR, type Decorate, type Part } from './hallBuild';
-import { PAL, backdropTex, bannerTex, doorTex, flowerTex, grassTex, meadowSkyTex, meadowTex, pathTex, treeTex, wallDetailTex } from './templeArt';
-import { BUILD_Z, DOOR_Z, GATE_Z } from '@/lib/temple/gate';
+import { MEADOW_TILE, PAL, backdropTex, bannerTex, doorTex, flowerTex, grassTex, meadowSkyTex, meadowTex, pathTex, treeTex, wallDetailTex } from './templeArt';
+import { BUILD_Z, DEFAULT_MEADOW, DOOR_Z, GATE_Z, PATH_L, PATH_Z0, PATH_ROCKS, pathEdge, type MeadowId } from '@/lib/temple/gate';
 import { loadGateGlb } from './gateAssets';
 import type { Area } from '@/lib/temple/hall';
 
@@ -18,7 +18,7 @@ const BACK_Z = -96, BACK_Y = -7.8, BACK_H = 36; // the backdrop card (unbent, li
 const CREAM = '#f6eedf', CREAMD = '#ebdfca', LAV = '#c9bbe6', LAVD = '#b3a2d6', ROOF = '#bfaee3';
 const rngOf = (seed: number) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 
-export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; outline?: boolean; /** ?gate=gen: the arch and the temple building are the generated models (procedural ones stand in until they arrive, or if they fail) */ gen?: boolean }): GateBuild {
+export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; outline?: boolean; /** ?gate=gen: the arch and the temple building are the generated models (procedural ones stand in until they arrive, or if they fail) */ gen?: boolean; /** ?meadow=a..e: which painting the ground gets */ meadow?: MeadowId }): GateBuild {
   let gone = false;
   const disposables: { dispose(): void }[] = [];
   const keep = <T2 extends { dispose(): void }>(x: T2) => (disposables.push(x), x);
@@ -146,22 +146,37 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
 
   // ---- the meadow ground (one bent mesh, painted tile + a soft haze toward the far edge) and the path ----
   {
-    const X = 130, Z = 150, cz = -30;
-    const g = new THREE.PlaneGeometry(X, Z, o.gen ? 32 : o.light ? 52 : 72, o.gen ? 36 : o.light ? 56 : 78); /* gen: the triangle budget goes to the models */ g.rotateX(-Math.PI / 2); g.translate(0, 0, cz);
+    const X = 130, Z = 150, cz = -30, meadow = o.meadow ?? DEFAULT_MEADOW, tile = MEADOW_TILE[meadow];
+    const g = new THREE.PlaneGeometry(X, Z, o.gen ? 28 : o.light ? 52 : 72, o.gen ? 30 : o.light ? 56 : 78); /* gen: the triangle budget goes to the models and the path's stones */ g.rotateX(-Math.PI / 2); g.translate(0, 0, cz);
     const pos = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute, cols = new Float32Array(pos.count * 3);
     const haze = new THREE.Color('#e6eddc');
     for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), z = pos.getZ(i); uv.setXY(i, x / 14, z / 14);
+      const x = pos.getX(i), z = pos.getZ(i); uv.setXY(i, x / tile, z / tile);
       const d = Math.hypot(x * 0.8, z + 12), k = THREE.MathUtils.smoothstep(d, 34, 62);
       const w = 0.5 + 0.5 * Math.sin(x * 0.17 + 1.1) * Math.sin(z * 0.11 + 0.4);
       const c = new THREE.Color(1, 1, 1).lerp(new THREE.Color('#f3f8e6'), w * 0.5).lerp(haze, k * 0.85);
       cols.set([c.r, c.g, c.b], i * 3);
     }
     g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    const gm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(meadowTex()), vertexColors: true }), 'gground'));
+    const gm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(meadowTex(meadow)), vertexColors: true }), 'gground'));
     group.add(Object.assign(new THREE.Mesh(keep(g), gm), { frustumCulled: false }));
-    const L = 46, pg = new THREE.PlaneGeometry(3.2, L, 2, 34); pg.rotateX(-Math.PI / 2); pg.translate(0, 0.03, 15 - L / 2);
-    const puv = pg.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < puv.count; i++) puv.setXY(i, puv.getX(i) * 2, puv.getY(i) * (L / 3.2) * 1.5);
+    // the path: a ribbon whose two edges wander (pathEdge: drifting width, swells, scalloped bites), 3 columns across, a row every ~0.3; UVs as the old straight plane had them (2 tiles across 3.2, 1.5 per 3.2 along)
+    const L = PATH_L, rows = 110;
+    const ribbon = (grow: (z: number, side: -1 | 1) => number, y: number, withUv: boolean) => {
+      const P = new Float32Array((rows + 1) * 9), U = new Float32Array((rows + 1) * 6), C = new Float32Array((rows + 1) * 9), idx: number[] = [], col = new THREE.Color();
+      for (let i = 0; i <= rows; i++) {
+        const z = PATH_Z0 - (L * i) / rows, xl = grow(z, -1), xr = grow(z, 1);
+        [xl, (xl + xr) / 2, xr].forEach((x, k) => { const n = i * 3 + k; P.set([x, y, z], n * 3); U.set([(x + 1.6) * (2 / 3.2), (PATH_Z0 - z) * (1.5 / 3.2)], n * 2); col.set('#e7dabd').lerp(new THREE.Color('#f1e5d2'), 0.5 + 0.5 * Math.sin(z * 2.1 + k)); C.set([col.r, col.g, col.b], n * 3); });
+        if (i < rows) for (let k = 0; k < 2; k++) { const a0 = i * 3 + k, b0 = a0 + 1, a1 = a0 + 3, b1 = a1 + 1; idx.push(a0, b0, a1, b0, b1, a1); }
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+      if (withUv) g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); else g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+      g.setIndex(idx); return g;
+    };
+    const pg = ribbon(pathEdge, 0.03, true);
+    // a soft rim under the path (0.14 wider all along the edge, earthy cream): the "worn edge" where the stones meet the turf
+    const rim = ribbon((z, side) => pathEdge(z, side) + side * 0.14, 0.02, false);
+    group.add(Object.assign(new THREE.Mesh(keep(rim), keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'gpathrim'))), { frustumCulled: false, renderOrder: 0 }));
     const pm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(pathTex()), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'gpath'));
     pm.map!.repeat.set(1, 1);
     group.add(Object.assign(new THREE.Mesh(keep(pg), pm), { frustumCulled: false, renderOrder: 1 }));
@@ -226,12 +241,41 @@ vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;
     group.add(im); disposables.push(im);
     return c;
   };
-  const clearOfPath = (x: number, z: number) => Math.abs(x) > 1.9 && !(Math.abs(z - GATE_Z) < 1.3 && Math.abs(x) > 2.4 && Math.abs(x) < 13) && !(z < DOOR_Z + 1.5);
+  const clearOfPath = (x: number, z: number) => Math.abs(x) > Math.abs(pathEdge(z, x < 0 ? -1 : 1)) + 0.12 && !(Math.abs(z - GATE_Z) < 1.3 && Math.abs(x) > 2.4 && Math.abs(x) < 13) && !(z < DOOR_Z + 1.5);
+  /** a spot on the path's edge (grass tufts break it: a little over the edge on the stones, mostly just outside) / a spot a little outside it (flower clumps) */
+  const atEdge = (r: () => number, from: number, to: number) => { const side = r() < 0.5 ? -1 : 1, z = 13.5 - r() * 42, x = pathEdge(z, side) + side * (from + r() * (to - from)); return { x, z }; };
   // the cards face +z and the camera never turns, so a single quad (2 triangles) does the work of the old crossed pair: twice the density for the same triangles (owner: meadow flower density)
-  const nGrass = o.light ? 520 : 1000, nFlower = o.light ? 760 : 1500;
-  layer(grassTex(), nGrass, 1.1, 0.9, false, 0.06, 'ggrass', (_, r) => { const x = (r() - 0.5) * 30, z = 14 - r() * 44; return clearOfPath(x, z) ? { x, z, s: 0.8 + r() * 0.8, tint: new THREE.Color().setHSL(0.2 + r() * 0.07, 0.5, 0.8 + r() * 0.15) } : null; }, 5);
+  const nGrass = o.light ? 520 : 900, nFlower = o.light ? 760 : 1400;
+  layer(grassTex(), nGrass, 1.1, 0.9, false, 0.06, 'ggrass', (i, r) => {
+    if (i % 9 === 0) { const p = atEdge(r, -0.15, 0.3); return p.z < DOOR_Z + 2 || Math.abs(p.z - GATE_Z) < 1.2 ? null : { ...p, s: 0.4 + r() * 0.4, tint: new THREE.Color().setHSL(0.2 + r() * 0.07, 0.5, 0.78 + r() * 0.15) }; } // tufts breaking the edge
+    const x = (r() - 0.5) * 30, z = 14 - r() * 44; return clearOfPath(x, z) ? { x, z, s: 0.8 + r() * 0.8, tint: new THREE.Color().setHSL(0.2 + r() * 0.07, 0.5, 0.8 + r() * 0.15) } : null;
+  }, 5);
   const ft = ['#ffffff', '#fbd0de', '#e0d2f5', '#ffffff', '#fff0b8', '#f9c9d6'];
-  layer(flowerTex(), nFlower, 0.6, 0.8, false, 0.09, 'gflower', (i, r) => { const x = (r() - 0.5) * 28, z = 13 - r() * 42; return clearOfPath(x, z) ? { x, z, s: 1.0 + r() * 1.1, tint: ft[i % ft.length] } : null; }, 9);
+  layer(flowerTex(), nFlower, 0.6, 0.8, false, 0.09, 'gflower', (i, r) => {
+    if (i % 8 === 0) { const p = atEdge(r, 0.9, 2.2); return clearOfPath(p.x, p.z) ? { ...p, s: 0.8 + r() * 0.9, tint: ft[i % ft.length] } : null; } // flower clumps along both sides
+    const x = (r() - 0.5) * 28, z = 13 - r() * 42; return clearOfPath(x, z) ? { x, z, s: 1.0 + r() * 1.1, tint: ft[i % ft.length] } : null;
+  }, 9);
+  // ---- stones along both sides of the path (lib/temple/gate.ts PATH_ROCKS): ONE instanced low-poly lump (80 triangles, flat-shaded vertex colours: cool lit tops, lavender-grey flanks, tinted per stone), and a brown
+  // brush-outline hull for the bigger ones only (the hall's rule: big shapes only) ----
+  {
+    const hash = (x: number, y: number, z: number) => { const v = Math.sin(Math.round(x * 500) * 12.9898 + Math.round(y * 500) * 78.233 + Math.round(z * 500) * 37.719) * 43758.5453; return v - Math.floor(v); };
+    const lump = new THREE.IcosahedronGeometry(1, 1), pa = lump.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), k = 0.8 + 0.4 * hash(x, y, z); pa.setXYZ(i, x * k, Math.max(y * 0.66 * k, -0.1), z * k * 0.92); }
+    const hullG = mergeVertices((() => { const h = lump.clone(); h.deleteAttribute('normal'); h.deleteAttribute('uv'); return h; })()); hullG.computeVertexNormals();
+    const rockG = lump.clone(); rockG.computeVertexNormals(); rockG.deleteAttribute('uv');
+    const rn = rockG.attributes.normal as THREE.BufferAttribute, rp = rockG.attributes.position as THREE.BufferAttribute, rc = new Float32Array(rp.count * 3), lo = new THREE.Color('#c0b7c8'), hi = new THREE.Color('#ece3d3'), cc = new THREE.Color();
+    for (let i = 0; i < rp.count; i++) { const f = THREE.MathUtils.clamp(rn.getY(i) * 0.55 + 0.4 + (hash(rn.getX(i), rn.getY(i), rn.getZ(i)) - 0.5) * 0.14 + (rp.getY(i) < 0 ? -0.2 : 0), 0, 1); cc.copy(lo).lerp(hi, f); rc.set([cc.r, cc.g, cc.b], i * 3); }
+    rockG.setAttribute('color', new THREE.BufferAttribute(rc, 3));
+    const rocks = o.light ? PATH_ROCKS.filter((_, i) => i % 3 !== 2) : PATH_ROCKS, big = rocks.filter((k) => k.r >= 0.3);
+    const tones = ['#ffffff', '#fbe0e4', '#e6e0f6', '#e4eedb'], m4 = new THREE.Matrix4(), qn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+    const mk = (geo: THREE.BufferGeometry, mat: THREE.Material, list: typeof rocks, tint: boolean) => {
+      const im = new THREE.InstancedMesh(keep(geo), mat, list.length);
+      list.forEach((k, i) => { im.setMatrixAt(i, m4.compose(new THREE.Vector3(k.x, 0, k.z), qn.setFromAxisAngle(up, k.ry), new THREE.Vector3(k.r * 1.2, k.r * (1.3 + k.h * 0.9), k.r * 1.2))); if (tint) im.setColorAt(i, new THREE.Color(tones[k.tone])); });
+      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; group.add(im); disposables.push(im); return im;
+    };
+    mk(rockG, keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true }), 'grock')), rocks, true);
+    if (wantOutline) mk(hullG, keep(makeOutlineMat(o.decorate, 0.05)), big, false);
+  }
   const nBefore = group.children.length;
   layer(treeTex(), o.light ? 14 : 24, 4.4, 5.5, false, 0.015, 'gtree', (i, r) => { const side = i % 2 ? 1 : -1, x = side * (6 + r() * (i > 12 ? 16 : 5)), z = 10 - r() * 38; return (Math.abs(z - GATE_Z) < 3.2 && Math.abs(x) < 14) || (z < -24 && Math.abs(x) < 11) ? null : { x, z, s: 0.8 + r() * 0.6, tint: ['#ffffff', '#fff3f6', '#fdebf2'][i % 3] }; }, 13);
   const treeCards = group.children.slice(nBefore);
@@ -291,7 +335,7 @@ vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;
     const faceCam = (x: number) => Math.atan2(-x, 16); // the walking camera is ~10 behind the hero and centred on the path: its direction seen from a thing at x
     const kit: Record<string, { x: number; z: number; s: number; ry?: number }[]> = {
       // the cypress rows (concept: tall dark columns all along the path and behind the walls); x is the right-hand side, mirrored to the left with a different size
-      cypress: ([[6.4, 8.5], [8.6, -9], [5.9, -24.5], [10.8, -6.5], [15.5, -9], [12.5, -14.5], [8.4, -19.5], [14.5, -22], [10.4, -26]] as [number, number][]).flatMap(([x, z], i) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 0.8 + ((i * 3 + (sx > 0 ? 1 : 0)) % 5) * 0.09, ry: faceCam(sx * x) + Math.sin(i * 1.9 + sx) * 0.1 }))), // the cypress's texture is stretched on its two sides (azimuth +-60..120 deg: 0.011 texel/area against 0.019): each one is turned to FACE the walking camera, so only the thin limb shows the sides
+      cypress: ([[6.4, 8.5], [8.6, -9], [5.9, -24.5], [10.8, -6.5], [12.5, -14.5], [8.4, -19.5], [10.4, -26]] as [number, number][]).flatMap(([x, z], i) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 0.8 + ((i * 3 + (sx > 0 ? 1 : 0)) % 5) * 0.09, ry: faceCam(sx * x) + Math.sin(i * 1.9 + sx) * 0.1 }))), // the cypress's texture is stretched on its two sides (azimuth +-60..120 deg: 0.011 texel/area against 0.019): each one is turned to FACE the walking camera, so only the thin limb shows the sides
       tree: [[9.8, 9], [12.5, 2.5], [10.2, -16], [13.5, -11], [7.6, -13]].flatMap(([x, z], i) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 0.9 + ((i + (sx > 0 ? 1 : 0)) % 3) * 0.12, ry: faceCam(sx * x) + Math.sin(i * 2.3 + sx) * 0.25 }))),
       urn: [[6.9, GATE_Z + 1.4], [2.7, -18]].flatMap(([x, z]) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 1 }))),
       house: [[-17.5, GATE_Z - 2.5, 0.35], [17.5, GATE_Z - 1.5, -0.3]].map(([x, z, ry]) => ({ x, z, s: 1, ry })),
