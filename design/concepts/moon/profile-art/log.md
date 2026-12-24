@@ -443,3 +443,8 @@
 - 2026-12-24T16:29 a3d: run done: ¥23.1; ledger ¥456.25 of ¥800
 - 2026-12-24T16:31 gate: 0 job(s) to make: -; estimate ¥0.0; run cap ¥145; ledger ¥914.67; total cap ¥1320
 - 2026-12-24T16:31 gate: run done: ¥0.0; ledger ¥914.67 of ¥1320
+- 2026-12-24T16:32 gate: 3 job(s) to make: hhearttripo, hcrystaltripo, hbooktripo; estimate ¥139.5; run cap ¥145; ledger ¥914.67; total cap ¥1320
+- 2026-12-24T16:34 gate: hhearttripo: tripo ok 452248 bytes, cost $0.3 = ¥46.5 (ledger ¥961.17)
+- 2026-12-24T16:36 gate: hcrystaltripo: tripo ok 743600 bytes, cost $0.3 = ¥46.5 (ledger ¥1007.67)
+- 2026-12-24T16:36 gate: hbooktripo: error Error: 400 [{"code":"providerError","message":"tripo responded with HTTP 429. Additional information: You have exceeded the limit of generation","responseStatusCode":429,"responseContent":"You have exceeded the limit of generation","documentation":"https://runware.ai/docs/providers/introduction","taskUUID":"7d0af14f-fde8-4e0f-8c45-7e38f3dd31fb","taskType":"3dInference","status":"error"}] (no retry: it may have been paid; check the ledger)
+- 2026-12-24T16:36 gate: run done: ¥93.0; ledger ¥1007.67 of ¥1320
