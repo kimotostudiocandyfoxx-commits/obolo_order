@@ -228,12 +228,12 @@ try {
     for (const [w, h] of SIZES) {
       if (w === 390) continue;
       const S = await newCtx(`g${w}x${h}`, [w, h], false, session);
-      await S.page.goto(`${WEB}/temple?core=1&area=gate`, { waitUntil: 'load', timeout: 240000 }); await templeUp(S); await S.page.evaluate(() => window.__temple.world.skipIntro()); await sleep(1500);
+      await S.page.goto(`${WEB}/temple?core=1&area=gate${process.env.GATE_QS ?? ""}`, { waitUntil: 'load', timeout: 240000 }); await templeUp(S); await S.page.evaluate(() => window.__temple.world.skipIntro()); await sleep(1500);
       await shot(S, '01-gate'); check(`(4a) ${w}x${h}: gate front, no overflow`, !(await hScroll(S.page))); await closeCtx(S);
     }
     // the concept next to the 3D gate view
     const V2 = await newCtx('gview', [390, 844], false, session);
-    await V2.page.goto(`${WEB}/temple?core=1&area=gate`, { waitUntil: 'load', timeout: 240000 }); await templeUp(V2);
+    await V2.page.goto(`${WEB}/temple?core=1&area=gate${process.env.GATE_QS ?? ""}`, { waitUntil: 'load', timeout: 240000 }); await templeUp(V2);
     await V2.page.evaluate(() => { const w = window.__temple.world; w.skipIntro(); w.cam.fov = 62; w.cam.updateProjectionMatrix(); w.debugCam([0, 3.4, 19], [0, 6.0, -10]); }); await sleep(1800);
     await V2.page.addStyleTag({ content: '[data-temple-exit]{display:none!important}' }); await shot(V2, 'gate-view'); await closeCtx(V2);
     const ROOT2 = resolve(dirname(fileURLToPath(import.meta.url)), '../..');

@@ -95,7 +95,7 @@ try {
     await S.page.addStyleTag({ content: '[data-temple-exit]{display:none!important}' });
     await shot(S, '1-arrival');
     const st = await stats(S.page); numbers[`${w}x${h}`] = st; console.log('NUMBERS', w, h, JSON.stringify(st));
-    for (const [name, pos, look, fov] of [['2-concept', [0, 3.4, 19], [0, 6.0, -10], 62], ['3-mid', [0, 3.0, 1.5], [0, 5.5, -30], 62], ['4-door', [0, 2.6, -14], [0, 5, -34], 60]]) {
+    for (const [name, pos, look, fov] of [['2-concept', [0, 3.4, 19], [0, 6.0, -10], 62], ['3-mid', [0, 3.0, 1.5], [0, 5.5, -30], 62], ['4-door', [0, 2.6, -14], [0, 5, -34], 60], ['5-wide', [0, 6, 30], [0, 6.5, -12], 72], ['6-side-corner', [-9, 2.2, 6], [-2, 5, -10], 62]]) {
       await S.page.evaluate(([p, l, f]) => { const wd = window.__temple.world; wd.cam.fov = f; wd.cam.updateProjectionMatrix(); wd.debugCam(p, l); }, [pos, look, fov]); await sleep(1500); await shot(S, name);
     }
     check(`${w}x${h}: no horizontal overflow`, !(await hScroll(S.page)));
