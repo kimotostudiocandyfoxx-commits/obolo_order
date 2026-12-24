@@ -1484,8 +1484,24 @@ if (TASK === 'f10') {
     C4: 'change the head OUTLINE to a gentle heart-leaning shape: the cheeks are fullest slightly below the eyes, the chin is small and softly tapered, the top of the head is round; same ears (same size and position on the head), same size head, same face features',
   };
   const pr = (k) => `EDIT the reference picture (a cat): keep EVERYTHING else exactly the same (identity, the pointed ears, tabby stripes, lashes, rosy cheeks, the omega mouth, no nose, no brows, sunglasses, whiskers, tail, robe colour and trim, clasp and the tiny flower, cords, tassels, trousers, the white boots with lavender accents, drawing touch, cream background). The ONLY change: ${V[k]}. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const FB = { B1: ['soft cornflower / periwinkle blue (a pastel blue-violet blue, about #8FA6E8)', 'periwinkle'], B2: ['a clearer mid sky-blue / azure (about #5FA8E8, still soft and pastel storybook)', 'azure'] };
+  const fpr = (k) => `EDIT the reference picture (the white fox): keep EVERYTHING else exactly the same (the white fur, tall pointed ears with blue insides, the two blue cheek swirls, the blue three-leaf mark on the forehead, face outline, omega mouth, sunglasses, fan of white tails, pose, trousers, cream trim, drawing touch, cream background, position and size, and the pale pink-pearl clasp gem in pale gold with cream and pale-gold cords and tassels; the pearl must stay clearly visible on the blue robe). Changes: (1) the ROBE body colour (coat fabric, sleeves, hood lining) becomes ${FB[k][0]}, keeping the felt texture and shading, the trim stays cream; (2) the white boots keep their shape and size and stay white, but their accents (cuff band at the top, laces or buckle, thin sole line) become the same ${FB[k][1]} blue instead of red. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
   const ids = (process.env.ANIMALS || 'C1,C2,C3,C4').split(',');
   for (const id of ids) {
+    if (FB[id]) {
+      if (spent + 10.6 > CAP) { log(`${id}: cap would be exceeded`); continue; }
+      const p = fpr(id); writeFileSync(`${OUT}/prompt-f10-fox-${id}.txt`, p);
+      if (DRY) { log(`fox-${id}: DRY estimate ¥10.6`); spent += 10.6; continue; }
+      try {
+        const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: [uri(readFileSync(`${R}f10-fox.jpg`))] } });
+        spent += g.yen;
+        const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+        writeFileSync(`${OUT}/f10-fox-${id}.webp`, out);
+        costs.push({ id: 'fox-' + id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+        log(`f10-fox-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+      } catch (e) { log(`f10-fox-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+      continue;
+    }
     if (!V[id]) { log(`f10-${id}: unknown id`); continue; }
     if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
     const p = pr(id);
