@@ -1648,5 +1648,32 @@ if (TASK === 'g12') {
   }
 }
 
+// ---- G13: fox head back to the family head-to-body ratio (a) / slightly larger (b). refs: g13-fox (edit), g13-rabbit (size/outline reference). env ANIMALS = subset (a,b) ----
+if (TASK === 'g13') {
+  const { readFileSync } = await import('node:fs');
+  let est = 11.0;
+  const R = 'scripts/profileart/refs/';
+  const V = {
+    a: 'ENLARGE the fox HEAD so that its head-to-body ratio is the same as the rabbit in the SECOND reference picture: the head width is about equal to the shoulder width of the body with the robe (the head is wide, low and plush like the rabbit\'s, about 1.15 times wider than tall), the sunglasses scaled up with the head',
+    b: 'ENLARGE the fox HEAD to be slightly LARGER than the rabbit\'s head-to-body ratio in the SECOND reference picture (about 6 percent more): the head width a little wider than the shoulder width of the body with the robe, wide, low and plush like the rabbit\'s, the sunglasses scaled up with the head',
+  };
+  const ids = (process.env.ANIMALS || 'a,b').split(',');
+  for (const id of ids) {
+    if (!V[id]) { log(`g13-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
+    const p = `EDIT the FIRST reference picture (the white fox): ${V[id]}, with the rabbit-like wide round soft outline (full low cheeks, no muzzle protrusion). Keep EVERYTHING else exactly the same: the tall pointed ears with periwinkle blue insides at their current size and the position at the top corners of the head, the periwinkle swirls on the cheeks and the periwinkle forehead leaf mark (scaled with the head), the omega mouth (no nose, no brows), the white fur, the periwinkle robe and trim, the pale pearl clasp, cords and tassels, the fan of white tails (no wider than the body with the robe), trousers, the large white boots with periwinkle accents, the body size, pose, drawing touch, cream background, and the whole figure inside the picture with the same margin. The SECOND picture (the rabbit) is only a size reference for the head; copy nothing else of it. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+    writeFileSync(`${OUT}/prompt-g13-${id}.txt`, p);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: ['g13-fox.jpg', 'g13-rabbit.jpg'].map((x) => uri(readFileSync(R + x))) } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/g13-fox-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`g13-fox-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`g13-fox-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
