@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Area, StationId } from '@/lib/temple/hall';
 import { HALL_COLUMNS, HALL_DAIS } from '@/lib/temple/hall';
 import { loadGateGlb } from './gateAssets';
-import { FLOOR_WASH, washAt, PAL, backWallTex, bannerTex, columnTex, daySkyTex, floorTex, medallionTex, wallTex, type FloorId } from './templeArt';
+import { paintedTex, FLOOR_WASH, washAt, PAL, backWallTex, bannerTex, columnTex, daySkyTex, floorTex, medallionTex, wallTex, type FloorId } from './templeArt';
 import { buildRocket, type RocketBuild, type RocketData } from '@/components/moon3d/rocketModel';
 import { ROCKET } from '@/lib/moon3d/rocket';
 
@@ -298,7 +298,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     const ring = new THREE.RingGeometry(0.001, floorId === 'b' ? 3.5 : 3.1, radial(48), 8);
     ring.rotateX(-Math.PI / 2); ring.translate(0, 0.012, cc.z + 0.3);
     mg.dispose();
-    const mmat = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(medallionTex(floorId === 'p' ? 'i' : floorId)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'tmed'));
+    const mmat = keep(o.decorate(new THREE.MeshBasicMaterial({ map: GEN ? keep(paintedTex('/temple/hall/medallion.webp')) : keep(medallionTex(floorId === 'p' ? 'i' : floorId)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'tmed'));
     const med = new THREE.Mesh(keep(ring), mmat);
     med.renderOrder = 1; med.frustumCulled = false;
     group.add(med);
@@ -374,7 +374,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     const sway: number[] = [];
     HALL_COLUMNS.forEach((c, i) => {
       const dir = c.x < 0 ? 1 : -1;
-      const g = new THREE.PlaneGeometry(0.95, 3.0, 1, 8);
+      const g = GEN ? new THREE.PlaneGeometry(0.88, 2.75, 1, 8) : new THREE.PlaneGeometry(0.95, 3.0, 1, 8);
       g.rotateY(dir > 0 ? Math.PI / 2 : -Math.PI / 2);
       g.translate(c.x + dir * 0.6, 6.1, c.z);
       const pos = g.attributes.position as THREE.BufferAttribute;
@@ -383,7 +383,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     });
     const bg = merge(parts);
     bg.setAttribute('aSw', new THREE.BufferAttribute(new Float32Array(sway), 2));
-    const bm = keep(new THREE.MeshBasicMaterial({ map: keep(bannerTex()), side: THREE.DoubleSide, transparent: true, alphaTest: 0.4 }));
+    const bm = keep(new THREE.MeshBasicMaterial({ map: GEN ? keep(paintedTex('/temple/hall/banner.webp')) : keep(bannerTex()), side: THREE.DoubleSide, transparent: true, alphaTest: 0.4 }));
     bm.onBeforeCompile = (sh) => {
       sh.uniforms.uBt = bannerT;
       sh.vertexShader = 'attribute vec2 aSw;\nuniform float uBt;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat sw = aSw.x * aSw.x;\ntransformed.x += sin(uBt * 1.3 + aSw.y + position.y * 1.1) * 0.05 * sw;\ntransformed.z += sin(uBt * 1.1 + aSw.y * 1.3 + position.y * 0.8) * 0.07 * sw;');
@@ -479,7 +479,21 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
       });
       lm.instanceMatrix.needsUpdate = true; lm.frustumCulled = false; group.add(lm);
       for (const m of [fbMesh, fbHullMesh]) if (m) m.visible = false;
-      genLoaded = true; return true;
+      genLoaded = true;
+      // the station icons (a painted heart, a mana crystal, the rules book): each swaps in when ready, the procedural one stays until then (and for ever if a file is missing)
+      for (const [id, name, k] of [['invite', 'heart', 1.5], ['mana', 'crystal', 1.7]] as const) {
+        void loadGateGlb(name, 'hall').then((g) => {
+          g.geo.computeBoundingBox(); const bb = g.geo.boundingBox!; g.geo.translate(0, -(bb.min.y + bb.max.y) / 2, 0);
+          const im = icons[id as StationId] as THREE.Mesh; im.geometry = keep(g.geo); im.material = mat(g, 'hicon' + name); im.scale.setScalar(k);
+        }).catch(() => undefined);
+      }
+      // the rules book: a thick closed book, the painted cover (hbook sheet) on top and bottom, cream lined pages on the sides (one texture, uv by face)
+      {
+        const bg = new THREE.BoxGeometry(0.62, 0.16, 0.8), uv = bg.attributes.uv as THREE.BufferAttribute;
+        for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) { const i = f * 4 + v, u = uv.getX(i); uv.setX(i, f === 2 || f === 3 ? u * 0.5 : 0.5 + u * 0.5); }
+        const im = icons.rules as THREE.Mesh; im.geometry = keep(bg); im.material = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(paintedTex('/temple/hall/book.webp')) }), 'hbook')); im.scale.setScalar(1.15); im.rotation.x = 0.55;
+      }
+      return true;
     } catch { return false; }
   };
 

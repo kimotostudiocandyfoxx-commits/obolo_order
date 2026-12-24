@@ -79,7 +79,7 @@ const HALLQ = process.env.HALLQ ?? ''; // e.g. '&hall=proc'
 const q = (extra = '') => `${WEB}/temple?core=1&area=hall${HALLQ}${extra}`;
 let session = process.env.REUSE === '1' ? (() => { try { return readFileSync(`${OUT}/session.txt`, 'utf8'); } catch { return null; } })() : null;
 const numbers = {};
-const CAMS = [['2-concept', [0, 3.6, 12.5], [0, 5.2, -10], 62], ['3-mid', [0, 3.0, 2.5], [0, 5.5, -12], 62], ['4-dais', [0, 3.2, -2], [0, 4.2, -12], 60], ['5-wide', [0, 6, 13.9], [0, 6, -8], 72], ['6-side', [-4.6, 2.4, 6], [1, 4.5, -10], 62], ['7-up', [0, 1.8, 6], [0, 9, -6], 62], ['8-station', [-1.2, 2.2, 4.5], [-1.9, 1.5, 0.8], 55]];
+const CAMS = process.env.CAMS_JSON ? JSON.parse(process.env.CAMS_JSON) : [['2-concept', [0, 3.6, 12.5], [0, 5.2, -10], 62], ['3-mid', [0, 3.0, 2.5], [0, 5.5, -12], 62], ['4-dais', [0, 3.2, -2], [0, 4.2, -12], 60], ['5-wide', [0, 6, 13.9], [0, 6, -8], 72], ['6-side', [-4.6, 2.4, 6], [1, 4.5, -10], 62], ['7-up', [0, 1.8, 6], [0, 9, -6], 62], ['8-station', [-1.2, 2.2, 4.5], [-1.9, 1.5, 0.8], 55]];
 try {
   if (!session) {
     const Z = await newCtx('z0', [390, 844], false, null, false);
@@ -118,11 +118,11 @@ try {
     for (let i = 0; i < 70; i++) {
       await sleep(500); const hh = await hero(gp);
       if (hh.z < 3 && k === 0) { k = 1; await shot(G, 'w1-stations'); }
-      if (hh.z < -2 && k === 1) { k = 2; await shot(G, 'w2-past'); }
-      if (hh.z < -6 && k === 2) { k = 3; await shot(G, 'w3-dais'); break; }
+      if (hh.z < 0.5 && k === 1) { k = 2; await shot(G, 'w2-past'); }
+      if (hh.z < -1 && k === 2) { k = 3; await shot(G, 'w3-dais'); break; }
     }
     await gp.mouse.up(); await sleep(800);
-    check('the walk reaches the dais', k === 3);
+    check('the walk reaches the rules desk', k === 3);
     await closeCtx(G);
   }
   for (const e of errors) console.log('ERR', e);
