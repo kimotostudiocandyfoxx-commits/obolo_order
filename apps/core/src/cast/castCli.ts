@@ -61,7 +61,7 @@ async function main() {
         only: (env.CAST_ONLY ?? '').split(',').map((s) => s.trim()).filter(Boolean), reset: env.CAST_RESET === 'true', deleteOld: (env.CAST_DELETE_OLD ?? '').split(',').map((s) => s.trim()).filter(Boolean),
       },
     );
-    log({ msg: 'cast summary', stage, ok: result.ok, problems: result.problems, hero: result.hero8, estimateYen: result.estimateYen, planned: result.planned, old: result.old, reset: result.reset, members: result.members, status: result.status });
+    log({ msg: 'cast summary', stage, ok: result.ok, problems: result.problems, hero: result.hero8, heroVia: result.heroVia, heroFacts: result.heroFacts, estimateYen: result.estimateYen, planned: result.planned, old: result.old, reset: result.reset, members: result.members, status: result.status });
     process.exitCode = result.ok ? 0 : 1;
   } finally {
     await h.close();

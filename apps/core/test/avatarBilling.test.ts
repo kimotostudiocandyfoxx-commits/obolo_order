@@ -51,7 +51,8 @@ describe('the price card (before the consent card / photo)', () => {
     const { w, user } = await setup();
     const u = await user('card');
     const r = await w.get('/v1/me/avatar/price', u);
-    expect(r.json()).toEqual({ open: true, maxTenths: 800, figureMaxTenths: 120, head3dMaxTenths: 680, marginBps: 800, balanceTenths: 880, enough: true });
+    expect(r.json()).toMatchObject({ open: true, maxTenths: 800, figureMaxTenths: 120, head3dMaxTenths: 680, marginBps: 800, balanceTenths: 880, enough: true, note: 'じっぴに もとづくよ' });
+    expect(r.json().expiry).toMatchObject({ months: 6, warnDays: [14, 7, 3, 1] });
     const poor = await user('poor', 700);
     expect((await w.get('/v1/me/avatar/price', poor)).json()).toMatchObject({ enough: false, balanceTenths: 700 });
   });
@@ -179,10 +180,12 @@ describe('caps are consistent with the maximum', () => {
   it('with billing on the per-job yen caps shrink to maximum / 1.08; off they stay as configured', () => {
     const on = loadConfig({ CORE_ENV: 'test', DATABASE_URL: 'x', AVATAR_BILLING_ENABLED: 'true' });
     const caps = effectiveJobCaps(on, moneyConfigOf(on));
-    expect(caps.figure).toBeCloseTo(11.11, 2);
-    expect(caps.head).toBeCloseTo(62.96, 2);
-    expect(caps.figure + caps.head).toBeLessThanOrEqual(80 / 1.08);
-    expect(caps.avatar).toBe(74);
+    // owner decision 2026-12-24 (option A): settle at cost / (1 - 12.69%) x 1.08 = cost x 1.237; max 86 = figure 10 + head 76
+    expect(on.SETTLE_FEE_BPS).toBe(1269);
+    expect(caps.figure).toBeCloseTo(8.08, 2);
+    expect(caps.head).toBeCloseTo(61.44, 2);
+    expect(caps.figure + caps.head).toBeLessThanOrEqual(86 / 1.2369);
+    expect(caps.avatar).toBeCloseTo(69.52, 1);
     const off = loadConfig({ CORE_ENV: 'test', DATABASE_URL: 'x' });
     expect(effectiveJobCaps(off, moneyConfigOf(off))).toEqual({ figure: 12, head: 120, avatar: 74 });
   });
@@ -190,6 +193,6 @@ describe('caps are consistent with the maximum', () => {
     const base = { CORE_ENV: 'test', DATABASE_URL: 'x', AVATAR_BILLING_ENABLED: 'true' };
     expect(() => loadConfig({ ...base, AVATAR_MAX_MANA: '88', INVITE_GIFT_MANA: '60' })).toThrow(/INVITE_GIFT_MANA/);
     expect(() => loadConfig({ ...base, AVATAR_MAX_MANA: '89' })).toThrow();
-    expect(() => loadConfig({ ...base, AVATAR_FIGURE_MAX_MANA: '80' })).toThrow(/AVATAR_FIGURE_MAX_MANA/);
+    expect(() => loadConfig({ ...base, AVATAR_FIGURE_MAX_MANA: '86' })).toThrow(/AVATAR_FIGURE_MAX_MANA/);
   });
 });

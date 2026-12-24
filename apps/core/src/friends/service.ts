@@ -6,18 +6,27 @@ import { friendCodes } from '../db/schema-friends';
 import { CoreError, notFound } from '../errors';
 import { recordEvent } from '../obs/events';
 import { rows, uid } from '../chat/sql';
+import { lookOfRow, type Look } from '../chat/look';
 
 /** the friend-code rules (FRIENDS.md). Numbers are constants, the server enforces every one. */
-export const FRIEND_CODE = { ttlHours: 24, makePerHour: 10, wrongPerHour: 10, length: 8 } as const;
+export const FRIEND_CODE = { ttlHours: 24, makePerHour: 10, wrongPerHour: 10, length: 8, linkLength: 12 } as const;
 /** Crockford base32 without I L O U (the same alphabet as invites): easy to read aloud and type */
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const HOUR = 3_600_000;
 
-/** upper case, no spaces or hyphens; null when it cannot be a code */
+/** upper case, no spaces or hyphens; null when it cannot be a code (8 characters = the typed code, 12 = the code inside a friend LINK) */
 export function normalizeFriendCode(raw: string): string | null {
   const c = raw.normalize('NFKC').toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
-  return /^[0-9A-HJKMNP-TV-Z]{8}$/.test(c) ? c : null;
+  return /^[0-9A-HJKMNP-TV-Z]{8}$|^[0-9A-HJKMNP-TV-Z]{12}$/.test(c) ? c : null;
 }
+/** the 12-character token of a friend LINK: derived from the row id and the pepper, so the owner can see the link again after a reload while only its HMAC is stored */
+export function deriveFriendLinkCode(pepper: string, id: string): string {
+  const b = createHmac('sha256', pepper).update(`friend-link:${id}`).digest();
+  let s = '';
+  for (let i = 0; i < FRIEND_CODE.linkLength; i++) s += ALPHABET[b[i] & 31];
+  return s;
+}
+export const friendLinkOf = (base: string, token: string): string => `${base.replace(/\/+$/, '')}/f/${token}`;
 export const friendCodeHash = (pepper: string, code: string): string => createHmac('sha256', pepper).update(`friend:${code}`).digest('hex');
 export function newFriendCode(): string {
   const b = randomBytes(FRIEND_CODE.length);
@@ -33,19 +42,67 @@ export interface FriendCtx {
 }
 type Viewer = { id: string; test: boolean };
 
-/** POST /v1/me/friend-code: a fresh code for me; my earlier unused codes stop working. At most 10 per hour. */
-export async function makeFriendCode(ctx: FriendCtx, me: Viewer): Promise<{ code: string; expiresAt: string }> {
+/** at most 10 codes / links per hour (both kinds count); an unused one of mine stops working when a new one is made */
+async function issue(ctx: FriendCtx, me: Viewer, make: (id: string) => string): Promise<{ code: string; expiresAt: Date }> {
   const now = ctx.clock();
   const [recent] = await rows<{ n: string }>(ctx.db, sql`SELECT count(*)::text AS n FROM friend_codes WHERE owner_id = ${uid(me.id)} AND created_at > ${new Date(now.getTime() - HOUR).toISOString()}::timestamptz`);
   if (Number(recent?.n ?? 0) >= FRIEND_CODE.makePerHour) throw new CoreError('RATE_LIMITED', `At most ${FRIEND_CODE.makePerHour} codes per hour`, undefined, { field: 'code', reason: 'too_many_codes' });
   const expiresAt = new Date(now.getTime() + FRIEND_CODE.ttlHours * HOUR);
-  const code = newFriendCode();
+  const id = randomUUID();
+  const code = make(id);
   await ctx.db.transaction(async (tx) => {
     const t = tx as unknown as Db;
     await t.update(friendCodes).set({ expiresAt: now }).where(and(eq(friendCodes.ownerId, me.id), isNull(friendCodes.usedAt), gt(friendCodes.expiresAt, now)));
-    await t.insert(friendCodes).values({ id: randomUUID(), ownerId: me.id, codeHash: friendCodeHash(ctx.pepper, normalizeFriendCode(code)!), createdAt: now, expiresAt, test: me.test });
+    await t.insert(friendCodes).values({ id, ownerId: me.id, codeHash: friendCodeHash(ctx.pepper, normalizeFriendCode(code)!), createdAt: now, expiresAt, test: me.test });
   });
-  return { code, expiresAt: expiresAt.toISOString() };
+  return { code, expiresAt };
+}
+
+/** POST /v1/me/friend-code: a fresh typed code for me (the quiet fallback); my earlier unused codes stop working. At most 10 per hour. */
+export async function makeFriendCode(ctx: FriendCtx, me: Viewer): Promise<{ code: string; expiresAt: string }> {
+  const r = await issue(ctx, me, () => newFriendCode());
+  return { code: r.code, expiresAt: r.expiresAt.toISOString() };
+}
+
+/** POST /v1/me/friend-link: a fresh friend LINK for me (the default way); the older unused code / link stops working. Same 10 per hour. */
+export async function makeFriendLink(ctx: FriendCtx, me: Viewer, base: string): Promise<{ link: string; expiresAt: string }> {
+  const r = await issue(ctx, me, (id) => deriveFriendLinkCode(ctx.pepper, id));
+  return { link: friendLinkOf(base, r.code), expiresAt: r.expiresAt.toISOString() };
+}
+
+/** GET /v1/me/friend-link: my open link again (after a reload), or null. Only rows made as links can be shown (their token is the derived one); a typed code never comes back. */
+export async function liveFriendLink(ctx: FriendCtx, me: Viewer, base: string): Promise<{ link: string; expiresAt: string } | null> {
+  const now = ctx.clock();
+  const [r] = await ctx.db.select({ id: friendCodes.id, h: friendCodes.codeHash, e: friendCodes.expiresAt }).from(friendCodes).where(and(eq(friendCodes.ownerId, me.id), isNull(friendCodes.usedAt), gt(friendCodes.expiresAt, now))).orderBy(desc(friendCodes.createdAt)).limit(1);
+  if (!r) return null;
+  const code = deriveFriendLinkCode(ctx.pepper, r.id);
+  if (friendCodeHash(ctx.pepper, code) !== r.h) return null;
+  return { link: friendLinkOf(base, code), expiresAt: r.e.toISOString() };
+}
+
+export type LinkOwner = { userId: string; displayName: string; memberColor: string | null } & Look;
+export type LinkPreview = { valid: boolean; self: boolean; alreadyFriends: boolean; owner: LinkOwner | null };
+const NO_PREVIEW: LinkPreview = { valid: false, self: false, alreadyFriends: false, owner: null };
+
+/**
+ * POST /v1/friends/preview { code }: a READ ONLY look at a friend link for a signed-in member (never spends it, never records who looked, writes nothing).
+ * Unknown / malformed / expired / spent by somebody else / owner gone / blocked either way all answer the same `valid:false`. Your own link = `self:true` (nothing about the owner).
+ * A valid link of somebody you are already friends with = `alreadyFriends:true` (with the owner, so the screen can say who).
+ */
+export async function previewFriendLink(ctx: FriendCtx, me: Viewer, rawCode: string, mediaBase = ''): Promise<LinkPreview> {
+  const code = normalizeFriendCode(rawCode);
+  if (!code) return { ...NO_PREVIEW };
+  const now = ctx.clock();
+  const [c] = await ctx.db.select().from(friendCodes).where(eq(friendCodes.codeHash, friendCodeHash(ctx.pepper, code))).limit(1);
+  if (!c) return { ...NO_PREVIEW };
+  if (c.ownerId === me.id) return c.usedAt || c.expiresAt <= now ? { ...NO_PREVIEW } : { ...NO_PREVIEW, self: true };
+  const [o] = await ctx.db.select().from(users).where(and(eq(users.id, c.ownerId), eq(users.status, 'active'))).limit(1);
+  if (!o) return { ...NO_PREVIEW };
+  const [b] = await ctx.db.select({ x: blocks.blockerId }).from(blocks).where(sql`(${blocks.blockerId} = ${uid(me.id)} AND ${blocks.blockedId} = ${uid(o.id)}) OR (${blocks.blockerId} = ${uid(o.id)} AND ${blocks.blockedId} = ${uid(me.id)})`).limit(1);
+  if (b) return { ...NO_PREVIEW };
+  const [have] = await ctx.db.select({ x: friendships.userId }).from(friendships).where(and(eq(friendships.userId, me.id), eq(friendships.friendId, o.id), eq(friendships.status, 'mutual'))).limit(1);
+  if (c.usedAt ? !(c.usedBy === me.id && have) : c.expiresAt <= now) return { ...NO_PREVIEW };
+  return { valid: true, self: false, alreadyFriends: !!have, owner: { userId: o.id, displayName: o.displayName, memberColor: o.memberColor ?? null, ...lookOfRow(o, mediaBase) } };
 }
 
 export type RedeemOut = { friend: { userId: string; displayName: string }; already: boolean };

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { coreActive } from '@/lib/core/flag';
-import { getAvatarPrice, isShort, manaText, type AvatarPrice } from '@/lib/core/mana';
+import { expiryLine, expiryNote, getAvatarPrice, isShort, manaText, type AvatarPrice } from '@/lib/core/mana';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
 import { PlateButton } from './ui';
 import { FONT, type Tokens } from './theme';
@@ -31,11 +31,14 @@ export function AvatarPriceCard({ t, price }: { t: Tokens; price?: AvatarPrice |
   return (
     <BrushPlate seed={63} fill={t.plate} line={t.plateLine} r={20} data-avatar-price style={{ padding: '12px 16px', marginBottom: 10 }}>
       <p style={{ margin: 0, fontFamily: FONT, fontWeight: 900, fontSize: 15, lineHeight: 1.5, color: t.plateInk }}>
-        アバターづくり　さいだい {manaText(p.maxTenths)} マナ<span style={{ whiteSpace: 'nowrap' }}>（じっぴ＋{Math.round(p.marginBps / 100)}%）</span>
+        アバターづくり　さいだい {manaText(p.maxTenths)} マナ
       </p>
+      {p.note && <p style={{ margin: '2px 0 0', fontFamily: FONT, fontWeight: 500, fontSize: 14, lineHeight: 1.5, color: t.plateInk }} data-price-note>{p.note}</p>}
       <p style={{ margin: '4px 0 0', fontFamily: FONT, fontWeight: 500, fontSize: 14, lineHeight: 1.5, color: t.plateInk }} data-mana-balance>
         いまの マナ　{manaText(p.balanceTenths)}
       </p>
+      {p.expiry && p.expiry.warn !== null && p.expiry.soon[0] && <p data-price-expiry style={{ margin: '4px 0 0', fontFamily: FONT, fontWeight: 500, fontSize: 13, lineHeight: 1.5, color: t.plateInk }}>{expiryLine(p.expiry.soon[0])}</p>}
+      {p.expiry && <p data-price-expiry-note style={{ margin: '4px 0 0', fontFamily: FONT, fontWeight: 500, fontSize: 12, lineHeight: 1.5, color: t.plateInk }}>{expiryNote(p.expiry.months)}</p>}
     </BrushPlate>
   );
 }

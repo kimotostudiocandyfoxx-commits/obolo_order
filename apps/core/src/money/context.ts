@@ -15,6 +15,7 @@ export interface MoneyConfig {
   models: Readonly<Record<string, ModelCost>>;
   monthlyBuysWorks: boolean;
   monthlyGrantTenths: number;
+  expiryMonths: number;
   graceDays: number;
   maxFileBytes: number;
   totalQuotaBytes: number;
@@ -32,10 +33,11 @@ export function moneyConfigOf(cfg: CoreConfig): MoneyConfig {
     models: loadModelCosts(cfg.MODEL_COSTS_JSON),
     monthlyBuysWorks: cfg.MONTHLY_MANA_BUYS_WORKS === 'on',
     monthlyGrantTenths: cfg.MONTHLY_MANA_TENTHS,
+    expiryMonths: cfg.EXPIRY_MONTHS,
     graceDays: cfg.STORAGE_GRACE_DAYS,
     maxFileBytes: cfg.MEDIA_MAX_FILE_BYTES,
     totalQuotaBytes: cfg.USER_TOTAL_QUOTA_BYTES,
   };
 }
 
-export const moneyCtx = (m: MoneyConfig, now: Date): MoneyCtx => ({ test: m.test, now, monthlyBuysWorks: m.monthlyBuysWorks });
+export const moneyCtx = (m: MoneyConfig, now: Date): MoneyCtx => ({ test: m.test, now, monthlyBuysWorks: m.monthlyBuysWorks, expiryMonths: m.expiryMonths });

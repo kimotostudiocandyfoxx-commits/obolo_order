@@ -80,7 +80,7 @@ export async function failMaking(q: Q, m: MoneyConfig, o: { jobId: string; now: 
     const j = await lockedJob(tx, o.jobId);
     if (j.state === 'refunded') return j;
     if (j.state === 'done') throw new CoreError('STATE_CONFLICT', 'This making already finished');
-    await refundSpend(tx, moneyCtx(m, o.now), { userId: j.userId, fromMonthly: j.spentMonthlyTenths, fromGem: j.spentGemTenths, fromGift: j.spentGiftTenths, fromOperator: j.spentOperatorTenths, reason: 'making_refund', key: `making-refund:${j.id}`, refType: 'making_job', refId: j.id });
+    await refundSpend(tx, moneyCtx(m, o.now), { userId: j.userId, fromMonthly: j.spentMonthlyTenths, fromGem: j.spentGemTenths, fromGift: j.spentGiftTenths, fromOperator: j.spentOperatorTenths, reason: 'making_refund', key: `making-refund:${j.id}`, spendKey: `making:${j.userId}:${j.idempotencyKey}`, refType: 'making_job', refId: j.id });
     const [r] = await tx.update(makingJobs).set({ state: 'refunded', finishedAt: o.now }).where(eq(makingJobs.id, j.id)).returning();
     return r;
   });

@@ -9,21 +9,18 @@ import { coreActive, coreDevUser, CORE_URL } from '@/lib/core/flag';
 import { coreSession } from '@/lib/core/session';
 import { coreChatApi } from '@/lib/core/chat/coreWorld';
 import type { ChatRingFriend } from '@/lib/core/chat/types';
-import { FRIEND_WORDS, cleanFriendCode, friendCodeComplete, friendReason, leftJa, makeFriendCode, redeemFriendCode, removeFriend, showFriendCode, type FriendReason } from '@/lib/core/friends';
+import { FRIEND_WORDS, friendReason, removeFriend, type FriendReason } from '@/lib/core/friends';
+import { FRIEND_NEW_PATH } from '@/lib/core/friendLink';
 import { memberLookOf } from '@/lib/core/memberLook';
 
 /**
  * /lab/dachi (stage 4A): become ダチ and see them. Core only (NEXT_PUBLIC_CORE_URL + ?core=1 or a core login). Design: design/spec/moon-core/FRIENDS.md.
- *   1. 「コードを だす」 shows a one-time code (24 h, one use); the friend types it in 「コードを いれる」; both are ダチ at once (no second "accept": the code IS the agreement of the person who shows it).
+ *   1. 「ともだちに なる」 (/friends/new) shows my friend LINK as a QR + 「リンクを おくる」; whoever opens it taps once and both are ダチ at once (no second "accept": sending the link IS the agreement of the person who shows it).
+ *      The typed code is the quiet 「コードを いれる」 on that screen (a pasted link or an old XXXX-XXXX code goes to the same confirm page); codes issued before keep working.
  *   2. the list is the Moon's ring (most recent chat first); a tap opens the chat; the small mark opens 「はずす」 / 「ブロック」 (a second tap confirms).
  * Words are few, brush plates, no emoji. The list refreshes every 8 s (a new friend appears for the person who showed the code).
  */
 const T = TOKENS.night;
-const CODE_KEY = 'obolo.dachi.code';
-type Mine = { code: string; expiresAt: string };
-const loadMine = (): Mine | null => { try { const v = JSON.parse(sessionStorage.getItem(CODE_KEY) ?? 'null') as Mine | null; return v && Date.parse(v.expiresAt) > Date.now() ? v : null; } catch { return null; } };
-const saveMine = (m: Mine | null) => { try { if (m) sessionStorage.setItem(CODE_KEY, JSON.stringify(m)); else sessionStorage.removeItem(CODE_KEY); } catch { /* private mode: it lasts until reload */ } };
-
 function Row({ f, seed, open, onOpen, onChat, children }: { f: ChatRingFriend; seed: number; open: boolean; onOpen: () => void; onChat: () => void; children: ReactNode }) {
   // the same person as the plaza and the chat (lib/core/memberLook.ts): the scene figure when the member has one, else the paired stand-in chibi
   const look = memberLookOf(f.userId, f);
@@ -53,11 +50,7 @@ function Dachi() {
   const [signedIn, setSignedIn] = useState(false);
   const [ring, setRing] = useState<ChatRingFriend[] | null>(null);
   const [blocks, setBlocks] = useState<{ userId: string; displayName: string | null }[]>([]);
-  const [mine, setMine] = useState<Mine | null>(null);
-  const [typed, setTyped] = useState('');
-  const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<FriendReason | null>(null);
-  const [okName, setOkName] = useState<string | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
   const failures = useRef(0);
@@ -66,7 +59,6 @@ function Dachi() {
     const active = coreActive();
     setOn(active);
     setSignedIn(!!coreSession.get() || !!coreDevUser());
-    setMine(loadMine());
   }, []);
 
   const refresh = useCallback(async () => {
@@ -94,23 +86,6 @@ function Dachi() {
     return () => { live = false; if (t) clearTimeout(t); document.removeEventListener('visibilitychange', wake); };
   }, [on, signedIn, refresh]);
 
-  const show = async () => {
-    if (busy) return;
-    setBusy(true); setErr(null);
-    const r = await makeFriendCode();
-    setBusy(false);
-    if (!r.ok) { setErr(friendReason(r.error)); return; }
-    setMine(r.value); saveMine(r.value);
-  };
-  const enter = async () => {
-    if (busy || !friendCodeComplete(typed)) return;
-    setBusy(true); setErr(null); setOkName(null);
-    const r = await redeemFriendCode(typed);
-    setBusy(false);
-    if (!r.ok) { setErr(friendReason(r.error)); return; }
-    setTyped(''); setOkName(r.value.friend.displayName);
-    void refresh();
-  };
   const chat = (id: string) => window.location.assign(`${ROUTES.chat}?with=${id}`);
   const doRemove = async (id: string) => {
     if (confirm !== `rm:${id}`) { setConfirm(`rm:${id}`); return; }
@@ -141,23 +116,8 @@ function Dachi() {
   return page(<>
     <h1 style={{ margin: '4px 4px 0', fontWeight: 900, fontSize: 30 }}>ダチ</h1>
 
-    {h('コードを だす')}
-    {mine ? (
-      <BrushPlate seed={11} fill={T.plate} line={T.plateLine} r={26} style={{ padding: '16px 18px', textAlign: 'center', color: T.plateInk }}>
-        <div data-my-code aria-label="わたしの コード" style={{ fontWeight: 900, fontSize: 38, letterSpacing: '.14em' }}>{showFriendCode(mine.code)}</div>
-        <div style={{ fontSize: 15, marginTop: 4, opacity: 0.8 }}>{leftJa(mine.expiresAt)} ・ ひとり いちど</div>
-      </BrushPlate>
-    ) : null}
-    <PlateButton t={T} seed={12} primary={!mine} disabled={busy} onClick={show} data-cta="show-code">{mine ? 'あたらしい コード' : 'コードを だす'}</PlateButton>
-
-    {h('コードを いれる')}
-    <BrushPlate seed={13} fill={T.plate} line={T.plateLine} r={24} style={{ height: 66 }}>
-      <input data-code-in aria-label="ともだちの コード" value={showFriendCode(typed)} onChange={(e) => setTyped(cleanFriendCode(e.target.value))} placeholder="XXXX-XXXX" autoCapitalize="characters" autoCorrect="off" spellCheck={false} autoComplete="off"
-        onKeyDown={(e) => { if (e.key === 'Enter') void enter(); }}
-        style={{ width: '100%', height: 66, boxSizing: 'border-box', padding: '0 22px', border: 0, background: 'none', outline: 'none', fontSize: 28, fontWeight: 900, letterSpacing: '.14em', textAlign: 'center', color: T.plateInk, fontFamily: FONT }} />
-    </BrushPlate>
-    <PlateButton t={T} seed={14} disabled={busy || !friendCodeComplete(typed)} onClick={enter} data-cta="redeem">ダチに なる</PlateButton>
-    <p role="status" data-note={err ?? (okName ? 'ok' : '')} style={{ margin: '0 4px', minHeight: 24, fontWeight: 700, fontSize: 16 }}>{err ? FRIEND_WORDS[err] : okName ? `${okName}と ダチに なったよ` : '\u00a0'}</p>
+    <PlateButton t={T} seed={12} onClick={() => window.location.assign(FRIEND_NEW_PATH)} data-cta="become-friends">ともだちに なる</PlateButton>
+    <p role="status" data-note={err ?? ''} style={{ margin: '0 4px', minHeight: 24, fontWeight: 700, fontSize: 16 }}>{err ? FRIEND_WORDS[err] : '\u00a0'}</p>
 
     {h('みんな')}
     {ring === null && <p style={{ margin: '0 4px', opacity: 0.8 }}>…</p>}

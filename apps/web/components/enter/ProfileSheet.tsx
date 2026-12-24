@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { PlateButton, Figure, Backdrop, GeneratedFigureCtx, StandInCtx } from '@/components/profile/ui';
 import { FONT, TOKENS } from '@/components/profile/theme';
 import { ManaChip } from '@/components/profile/ManaChip';
+import { ManaExpiryBanner } from '@/components/profile/ManaExpiryBanner';
 import { createCoreAdapter } from '@/lib/profile/coreAdapter';
 import type { Profile } from '@/lib/profile/adapter';
 import { lookOf, standInFor } from '@/lib/profile/look';
@@ -31,6 +32,7 @@ export function ProfileSheet({ onClose, onLogout, busy }: { onClose: () => void;
       <Backdrop t={T} />
       <div style={{ position: 'relative', zIndex: 1, flex: 1, minHeight: 0, width: '100%', maxWidth: 520, margin: '0 auto', padding: 'max(18px,env(safe-area-inset-top)) 22px max(18px,env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 14 }}>
         <h1 style={{ margin: '8px 4px 0', fontWeight: 900, fontSize: 30 }}>プロフィール</h1>
+        <ManaExpiryBanner t={T} />
         {p === null && <p style={{ margin: '0 4px', opacity: 0.8 }}>…</p>}
         {p === 'error' && <p data-profile-error style={{ margin: '0 4px', fontWeight: 700 }}>つながらないよ</p>}
         {p && p !== 'error' && (

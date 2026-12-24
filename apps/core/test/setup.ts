@@ -21,7 +21,7 @@ export async function makeDb() {
 }
 
 export const testConfig = (o: Record<string, string> = {}): CoreConfig =>
-  loadConfig({ CORE_ENV: 'test', CORE_DEV_AUTH: 'on', DATABASE_URL: 'unused', LOG_LEVEL: 'silent', MEDIA_PUBLIC_BASE: 'https://media.test', ...o });
+  loadConfig({ CORE_ENV: 'test', CORE_DEV_AUTH: 'on', DATABASE_URL: 'unused', LOG_LEVEL: 'silent', MEDIA_PUBLIC_BASE: 'https://media.test', MONTHLY_MANA_TENTHS: '880', SETTLE_FEE_BPS: '0', AVATAR_MAX_MANA: '80', AVATAR_FIGURE_MAX_MANA: '12', ...o });
 
 const NS = '6f1c6a52-0b0e-4b64-9a53-3a5a6a1d0c01';
 export const idOf = (name: string): string => uuidv5(name, NS);

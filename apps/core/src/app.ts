@@ -272,7 +272,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   registerChatRoutes(app, { db, clock, mediaBase: cfg.MEDIA_PUBLIC_BASE, authed });
 
   // --- becoming ダチ: one-time friend code, redeem, remove; what the chat may offer (src/friends; stage 4A) ---------------------------------------
-  registerFriendRoutes(app, { db, clock, pepper: cfg.AUTH_PEPPER ?? 'friend-code-dev-pepper', mediaUpload: !!deps.mediaBackend && !(deps.mediaBackend instanceof UnconfiguredBackend), authed });
+  registerFriendRoutes(app, { db, clock, pepper: cfg.AUTH_PEPPER ?? 'friend-code-dev-pepper', linkBase: cfg.INVITE_LINK_BASE, mediaBase: cfg.MEDIA_PUBLIC_BASE, previewPerMinute: cfg.INVITE_PREVIEW_PER_MINUTE, mediaUpload: !!deps.mediaBackend && !(deps.mediaBackend instanceof UnconfiguredBackend), authed });
 
   // --- Bluena in the core: collect + folders (src/bluena; COLLECT_CORE_ENABLED, off by default; stage 3A) ------------------------------------------
   registerBluenaRoutes(app, { db, cfg, clock, mediaBase: cfg.MEDIA_PUBLIC_BASE, graceDays: moneyConfigOf(cfg).graceDays, authed });

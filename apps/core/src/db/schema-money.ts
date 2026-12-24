@@ -38,6 +38,8 @@ export const ledgerTxs = pgTable(
     meta: jsonb('meta').$type<Record<string, unknown>>().notNull().default({}),
     test: boolean('test').notNull(),
     createdAt: ts('created_at').notNull().defaultNow(),
+    /** global order of transactions (migration 0020) */
+    ord: bigint('ord', { mode: 'number' }).generatedByDefaultAsIdentity(),
   },
   (t) => [index('ledger_txs_user_idx').on(t.userId, t.createdAt)],
 );
@@ -146,6 +148,8 @@ export const manaHolds = pgTable(
     refId: text('ref_id'),
     maxTenths: integer('max_tenths').notNull(),
     taken: jsonb('taken').$type<Record<string, number>>().notNull(),
+    /** which lots the hold took from, in spend order: [{ id, bucket, t }] (migration 0020) */
+    takenLots: jsonb('taken_lots').$type<{ id: string; bucket: string; t: number }[]>().notNull().default([]),
     state: text('state').notNull().default('held'),
     chargedTenths: integer('charged_tenths'),
     costMicroYen: bigint('cost_micro_yen', { mode: 'number' }),
@@ -154,6 +158,30 @@ export const manaHolds = pgTable(
     test: boolean('test').notNull(),
   },
   (t) => [index('mana_holds_open_idx').on(t.userId)],
+);
+
+/** a credit of mana that expires (migration 0020): see money/lots.ts */
+export const manaLots = pgTable(
+  'mana_lots',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    bucket: text('bucket').notNull(),
+    kind: text('kind').notNull(),
+    source: text('source').notNull(),
+    issuedAt: ts('issued_at').notNull(),
+    expiresAt: ts('expires_at').notNull(),
+    amountTenths: integer('amount_tenths').notNull(),
+    remainingTenths: integer('remaining_tenths').notNull(),
+    expiredTenths: integer('expired_tenths').notNull().default(0),
+    txId: uuid('tx_id').references(() => ledgerTxs.id),
+    refType: text('ref_type'),
+    refId: text('ref_id'),
+    note: text('note'),
+    test: boolean('test').notNull(),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('mana_lots_user_idx').on(t.userId, t.expiresAt)],
 );
 
 export const manaCharges = pgTable('mana_charges', {

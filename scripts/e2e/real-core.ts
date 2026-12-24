@@ -4,12 +4,13 @@
  * length, first bytes, all-zero?  never the bytes themselves)  GET /dev-ctl/jobs.
  * HEAD3D=1 (no billing) turns the fake 3D head job on with real head files (look tour: scripts/e2e/look-tour-setup.mjs); HEAD3D_MS = its delay.
  * BILLING=1 turns the stage-6A avatar billing on (AVATAR_BILLING_ENABLED + the fake 3D head): the invites carry mana (INVITE_MANA, default 880 tenths = 88), the fake figure costs FIGURE_FAKE_YEN (5.2) and the fake head HEAD_FAKE_YEN (60.4) yen.
- *   More controls then:  POST /dev-ctl/invite?mana=TENTHS&n=K (mint K invites; mana=0 = a plain one)  POST /dev-ctl/fail-head?n=K  GET /dev-ctl/holds (open holds)
+ *   More controls then:  POST /dev-ctl/invite?mana=TENTHS&n=K (mint K invites; mana=0 = a plain one)  POST /dev-ctl/fail-head?n=K  GET /dev-ctl/holds (open holds)  POST /dev-ctl/age-lots?days=N (the expiry clock: every lot's dates move N days earlier)
  * CAST=1 (stage "demo cast", LOCAL ONLY): no seeded test people; one real-like hero account (a login identity for CAST_EMAIL, default hero@local.test, plus a session token written to CAST_OUT)
  *   and the REAL cast job (apps/core/src/cast/run.ts, stage all) runs in-process against this database with fake generators: the 8 cast members get their 2D figure (stand-in pictures from the lab fixtures: layout check only)
  *   and the e10 test 3D head, become friends of the hero, chat lines, works, placements. CAST_STAGE=dry|pilot|all (default all), CAST_RESET=1 first deletes the cast.
  * INVITE_MEMBER=1 turns on member-issued invite links (INVITE_MEMBER_ENABLED, cap INVITE_MEMBER_MAX=3) and ADMIN=1 the admin API (token e2e-local-admin-token-0123456789abcdef);
  * INVITE_LINK_BASE (default http://localhost:3880) is the web address the printed links use.
+ * NOFACE=1 switches the face photo + figure flags off (the profile flow then offers the animal / mask path only: accounts for tests that are not about the face).
  * Run from apps/core:  pnpm exec tsx ../../scripts/e2e/real-core.ts      Env: PORT (8091), FIGURE_FAKE_DELAY_MS (3000)
  */
 import { createRequire } from 'node:module';
@@ -76,7 +77,7 @@ async function main() {
   const cfg = loadConfig({
     CORE_ENV: 'test', CORE_DEV_AUTH: 'on', DATABASE_URL: 'pglite://local', PORT, HOST: '127.0.0.1',
     PROFILE_WRITE_ENABLED: 'true', COLLECT_CORE_ENABLED: 'true', PLACE_CORE_ENABLED: 'true',
-    FACE_PHOTO_ENABLED: 'true', LEGAL_GATE_L1_L12_PASSED: 'true', FACE_FIGURE_ENABLED: 'true', FIGURE_GENERATOR: 'fake', FIGURE_TOTAL_CAP_YEN: '1000',
+    FACE_PHOTO_ENABLED: process.env.NOFACE === '1' ? 'false' : 'true', LEGAL_GATE_L1_L12_PASSED: 'true', FACE_FIGURE_ENABLED: process.env.NOFACE === '1' ? 'false' : 'true', FIGURE_GENERATOR: 'fake', FIGURE_TOTAL_CAP_YEN: '1000',
     FIGURE_FAKE_DELAY_MS: String(delay), FIGURE_FAKE_FAIL: 'false', FIGURE_DAILY_LIMIT: '20',
     AUTH_NATIVE_ENABLED: 'true', AUTH_SIGNUP_ENABLED: 'true', AUTH_PEPPER: 'dev-local-pepper-not-a-secret-0123456789', AUTH_RESEND_SECONDS: '10',
     ...(BILLING ? { ADMIN_TOKEN: 'e2e-local-admin-token-0123456789abcdef', AVATAR_BILLING_ENABLED: 'true', HEAD3D_ENABLED: 'true', HEAD3D_GENERATOR: 'fake', HEAD3D_TOTAL_CAP_YEN: '2000', HEAD3D_DAILY_LIMIT: '9', FIGURE_DAILY_LIMIT: '20' } : {}),
@@ -150,6 +151,15 @@ async function main() {
     const q = rq.query as { mana?: string; n?: string };
     const mana = Number(q.mana ?? '0');
     return { codes: await mintInvites(db, { pepper: cfg.AUTH_PEPPER!, count: Number(q.n ?? '1'), now: new Date(), note: 'e2e-ctl', test: true, ...(mana > 0 ? { manaTenths: mana } : {}) }) };
+  });
+  // friend links (stage 5E e2e): end every open friend link / code NOW (stands in for 24 hours passing; test environment only)
+  app.post('/dev-ctl/expire-friend-links', async () => { const r = await pg.query(`UPDATE friend_codes SET expires_at = now() - interval '1 hour' WHERE used_at IS NULL AND expires_at > now() RETURNING id`); return { expired: r.rows.length }; });
+  // a controllable clock for the six-month expiry: moves every lot's dates `days` earlier (as if that much time had passed since it was issued). Test environment only (this script never exists elsewhere).
+  app.post('/dev-ctl/age-lots', async (rq) => {
+    const days = Number((rq.query as { days?: string }).days ?? '0');
+    if (!Number.isFinite(days) || days < 0 || days > 400) return { error: 'days' };
+    await pg.exec(`UPDATE mana_lots SET issued_at = issued_at - interval '${Math.round(days)} days', expires_at = expires_at - interval '${Math.round(days)} days'`);
+    return { aged: days };
   });
   app.get('/dev-ctl/holds', async () => ({ open: (await db.select().from(manaHolds)).filter((h) => h.state === 'held').length }));
   app.get('/dev-ctl/photos', async () => ({ seen: gen.seen }));

@@ -114,11 +114,14 @@ try {
 
   // ---- 3. friends: A shows a code through the navigation (ダチ), B types it
   await A.click('[data-nav-toggle]'); await shotA('04-nav-open'); await A.click('[data-nav=dachi]'); await A.waitForURL('**/friends**'); await hide(A);
-  await A.waitForSelector('[data-cta=show-code]'); await A.click('[data-cta=show-code]'); await A.waitForSelector('[data-my-code]');
-  const code = (await A.textContent('[data-my-code]')).replace(/\W/g, ''); await shotA('05-dachi-code');
-  await B.goto(`${WEB}/friends`, { waitUntil: 'load' }); await hide(B); await B.waitForSelector('[data-code-in]');
-  await B.fill('[data-code-in]', code); await B.click('[data-cta=redeem]'); await B.waitForSelector('[data-note=ok]', { timeout: 20000 });
-  check('B became a friend of A with the code', (await ringOf(B)).some((f) => f.userId === idA));
+  // stage 5E: the default way is the friend LINK (QR + one button); B opens the link and taps once
+  await A.waitForSelector('[data-cta=become-friends]'); await A.click('[data-cta=become-friends]'); await A.waitForURL('**/friends/new**'); await hide(A);
+  await A.waitForSelector('[data-become-qr]', { timeout: 30000 });
+  const linkA = (await A.textContent('[data-friend-link]')).trim(); await shotA('05-dachi-link');
+  await B.goto(`${WEB}${new URL(linkA).pathname}`, { waitUntil: 'load' }); await hide(B); await B.waitForSelector('[data-cta=confirm]', { timeout: 30000 });
+  await B.click('[data-cta=confirm]'); await B.waitForSelector('[data-friend-link=done]', { timeout: 20000 });
+  check('B became a friend of A with the link', (await ringOf(B)).some((f) => f.userId === idA));
+  await A.goto(`${WEB}/friends`, { waitUntil: 'load' }); await hide(A); await A.waitForSelector('[data-cta=to-plaza]');
   check('the dachi page has the way back to the plaza', (await A.locator('[data-cta=to-plaza]').count()) === 1);
   await A.click('[data-cta=to-plaza]'); await plazaUp(A);
 

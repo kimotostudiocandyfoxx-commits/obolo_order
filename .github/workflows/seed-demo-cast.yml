@@ -99,8 +99,8 @@ jobs:
           [ -z "$IN_HERO" ] || printf '%s' "$IN_HERO" | grep -Eq '^[0-9a-fA-F]{8}$' || { echo "::error::hero_user_prefix must be 8 hex characters"; exit 1; }
           case "$IN_STAGE" in dry|pilot|all) ;; *) echo "::error::stage must be dry, pilot or all"; exit 1;; esac
           printf '%s' "$IN_MAX" | grep -Eq '^[0-9]{1,5}$' || { echo "::error::max_yen must be a whole number"; exit 1; }
-          printf '%s' "$IN_ONLY" | grep -Eq '^[a-z,]*$' || { echo "::error::only: letters and commas only"; exit 1; }
-          printf '%s' "$IN_OLD" | grep -Eq '^[0-9a-fA-F,]*$' || { echo "::error::delete_old: hex characters and commas only"; exit 1; }
+          [ -z "$IN_ONLY" ] || printf '%s' "$IN_ONLY" | grep -Eq '^[a-z,]*$' || { echo "::error::only: letters and commas only"; exit 1; }
+          [ -z "$IN_OLD" ] || printf '%s' "$IN_OLD" | grep -Eq '^[0-9a-fA-F,]*$' || { echo "::error::delete_old: hex characters and commas only"; exit 1; }
           case "$IN_RESET" in true|false|'') ;; *) echo "::error::reset must be true or false"; exit 1;; esac
           missing=""
           for v in R2_ACC MEDIA_BASE; do eval "val=\${$v}"; [ -n "$val" ] || missing="$missing $v"; done

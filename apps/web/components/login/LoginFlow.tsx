@@ -8,6 +8,7 @@ import { FONT, TOKENS, type Tokens } from '@/components/profile/theme';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
 import { CODE_LENGTH, cleanCode, inviteFromPaste, isEmailLike, loginReason, logout, pendingInvite, previewInvite, requestCode, verifyCode, type InvitePreview, type LoginReason } from '@/lib/core/authClient';
 import { CORE_URL, setCoreFlag } from '@/lib/core/flag';
+import { friendPagePath, isFriendPath, pendingFriend } from '@/lib/core/friendLink';
 import { coreSession } from '@/lib/core/session';
 import { corePhotoPathOpen, createCoreAdapter } from '@/lib/profile/coreAdapter';
 import { createCoreFigureApi } from '@/lib/profile/figureClient';
@@ -56,7 +57,11 @@ export function LoginFlow({ joinCode }: { joinCode?: string }) {
   const figureApi = useMemo(() => createCoreFigureApi(), []);
   const next = useCallback(() => {
     const n = new URLSearchParams(window.location.search).get('next');
-    return n && /^\/[A-Za-z0-9/_-]*$/.test(n) ? n : joinCode ? '/enter' : '/lab/moon-chat';
+    if (n && /^\/[A-Za-z0-9/_-]*$/.test(n)) return n;
+    // a friend link opened before signing in: this tab remembers it (30 minutes), so a reload of the sign-in still comes back to it
+    const held = pendingFriend.get();
+    if (held) return friendPagePath(held);
+    return joinCode ? '/enter' : '/lab/moon-chat';
   }, [joinCode]);
 
   // where a returning visitor lands: a saved session with a complete profile skips the profile flow
@@ -71,9 +76,11 @@ export function LoginFlow({ joinCode }: { joinCode?: string }) {
       const job = await figureApi.status();
       if (job.ok && shouldResume(r.value, job.value)) { setResume({ job: job.value, draft: resumeDraftOf(r.value, null), birthStored: true }); setPhase('profile'); return; }
     }
+    // a member who came for a friend link goes straight back to it (no 「おかえり」 stop): the link page is what they want
+    if (r.value.complete && isFriendPath(next())) { window.location.replace(next()); return; }
     setMine(r.value);
     setPhase(r.value.complete ? 'ready' : 'profile'); // a new account (isNewAccount) is always incomplete, so it lands in the profile flow
-  }, [adapter, figureApi]);
+  }, [adapter, figureApi, next]);
   const look3 = useCallback(async () => {
     if (!joinCode) return;
     setPhase('boot');

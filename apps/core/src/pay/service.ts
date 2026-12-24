@@ -7,7 +7,8 @@ import { orders, paymentEvents } from '../db/schema-money';
 import { CoreError } from '../errors';
 import { uuidv7 } from '../ids';
 import { createPurchasedInvite, deriveInviteCode, fundInvite, voidInvite } from '../auth/invites';
-import { platformAcct, postTx, userAcct } from '../money/ledger';
+import { lockUserMoney, platformAcct, postTx, userAcct } from '../money/ledger';
+import { clawBackLots } from '../money/lots';
 import { grantMana } from '../money/mana';
 import { PayError, type PayEvent, type PayProvider } from './types';
 
@@ -17,7 +18,7 @@ import { PayError, type PayEvent, type PayProvider } from './types';
  * the buyer's own bucket. Every webhook delivery is recorded by the provider's event id and processed once. The amount, currency and live/sandbox mode are checked before
  * anything is credited. Refunds go through the provider first, then the ledger (the gift is clawed back as far as it is still there). No card data ever touches the core.
  */
-export type PayCfg = Pick<CoreConfig, 'CORE_ENV' | 'PAY_ENABLED' | 'PAY_GEM_YEN' | 'PAY_GEM_MANA' | 'TAX_RATE_BPS' | 'PAY_RETURN_BASE' | 'AUTH_PEPPER' | 'INVOICE_REGISTRATION_NO' | 'INVOICE_SELLER_NAME'>;
+export type PayCfg = Pick<CoreConfig, 'CORE_ENV' | 'PAY_ENABLED' | 'PAY_GEM_YEN' | 'PAY_GEM_MANA' | 'TAX_RATE_BPS' | 'PAY_RETURN_BASE' | 'AUTH_PEPPER' | 'INVOICE_REGISTRATION_NO' | 'INVOICE_SELLER_NAME'> & Partial<Pick<CoreConfig, 'EXPIRY_MONTHS'>>;
 export interface PayDeps { db: Db; cfg: PayCfg; clock: () => Date; provider: PayProvider; log?: (l: Record<string, unknown>) => void }
 export type OrderRow = typeof orders.$inferSelect;
 export type OrderKind = 'invite_gem' | 'topup_gem';
@@ -28,7 +29,7 @@ export const taxOf = (amountYen: number, rateBps: number): { net: number; tax: n
   return { net, tax: amountYen - net };
 };
 
-const ctxOf = (d: PayDeps, now: Date) => ({ test: d.cfg.CORE_ENV === 'test', now, monthlyBuysWorks: true });
+const ctxOf = (d: PayDeps, now: Date) => ({ test: d.cfg.CORE_ENV === 'test', now, monthlyBuysWorks: true, expiryMonths: d.cfg.EXPIRY_MONTHS ?? 6 });
 const pepper = (d: PayDeps): string => {
   if (!d.cfg.AUTH_PEPPER) throw new CoreError('FEATURE_DISABLED', 'Payments are not open yet');
   return d.cfg.AUTH_PEPPER;
@@ -131,14 +132,20 @@ async function applyRefund(d: PayDeps, q: Db, o: OrderRow, amountYen: number, no
   if (target) {
     const acct = userAcct(target.userId, target.bucket === 'gift' ? 'mana_gift' : 'mana_gem');
     const issuer = platformAcct('platform_mana_issuer');
-    await postTx(q, {
-      key: `order-refund:${o.id}`, fingerprint: `order-refund:${o.id}:${amountYen}`, reason: 'order_refund', userId: target.userId, refType: 'order', refId: o.id, test: d.cfg.CORE_ENV === 'test', now, accounts: [acct, issuer],
-      plan: (bal) => {
-        clawed = Math.min(bal(acct), o.manaTenths);
-        return clawed > 0 ? [{ account: acct, delta: -clawed }, { account: issuer, delta: clawed }] : [];
-      },
-    }).catch((e: unknown) => {
-      if (!(e instanceof Error && e.message === 'ledger: nothing to post')) throw e;
+    await q.transaction(async (tx) => {
+      await lockUserMoney(tx, target!.userId, d.cfg.CORE_ENV === 'test', now);
+      const r = await postTx(tx, {
+        key: `order-refund:${o.id}`, fingerprint: `order-refund:${o.id}:${amountYen}`, reason: 'order_refund', userId: target!.userId, refType: 'order', refId: o.id, test: d.cfg.CORE_ENV === 'test', now, accounts: [acct, issuer],
+        plan: (bal) => {
+          clawed = Math.min(bal(acct), o.manaTenths);
+          return clawed > 0 ? [{ account: acct, delta: -clawed }, { account: issuer, delta: clawed }] : [];
+        },
+      }).catch((e: unknown) => {
+        if (!(e instanceof Error && e.message === 'ledger: nothing to post')) throw e;
+        return null;
+      });
+      // the lots follow the ledger: the order's own lot first, then the bucket's other lots, the latest expiry first (the mana that would have lasted longest)
+      if (r && !r.replayed && clawed > 0) await clawBackLots(tx, target!.userId, target!.bucket, clawed, o.id);
     });
   }
   return { clawedBackTenths: clawed, inviteVoided };

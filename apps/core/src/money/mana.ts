@@ -1,8 +1,9 @@
-import { and, desc, eq, inArray, notInArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { Bucket } from '@obolo/core-types';
-import { accounts, ledgerEntries, ledgerTxs } from '../db/schema-money';
+import { accounts, ledgerEntries, ledgerTxs, manaLots } from '../db/schema-money';
 import { CoreError } from '../errors';
-import { platformAcct, postTx, userAcct, type AccountRef, type PostResult, type Q, type Reason } from './ledger';
+import { createLot, returnToLots, spendableLots, splitFromLots, takeFromLots, type LotTake } from './lots';
+import { lockUserMoney, platformAcct, postTx, userAcct, type AccountRef, type PostResult, type Q, type Reason } from './ledger';
 
 /**
  * Mana operations on the ledger (DECISIONS #7, #14, stage 6A). Four buckets: `monthly` (resets at a renewal, no carry-over), `gem` (bought for
@@ -15,7 +16,10 @@ export interface MoneyCtx {
   now: Date;
   /** config switch MONTHLY_MANA_BUYS_WORKS */
   monthlyBuysWorks: boolean;
+  /** EXPIRY_MONTHS (1..6); default 6 */
+  expiryMonths?: number;
 }
+export const monthsOf = (c: MoneyCtx): number => c.expiryMonths ?? 6;
 export type SpendPurpose = 'making' | 'storage' | 'work_purchase';
 
 const MONTHLY = (u: string) => userAcct(u, 'mana_monthly');
@@ -86,10 +90,13 @@ export function assertAmount(tenths: number): void {
 }
 
 const userBuckets = (u: string): AccountRef[] => SPEND_ORDER.map((b) => bucketAcct(u, b));
+export const txKnown = async (q: Q, key: string): Promise<{ meta: Record<string, unknown> } | undefined> => (await q.select({ meta: ledgerTxs.meta }).from(ledgerTxs).where(eq(ledgerTxs.idempotencyKey, key)).limit(1))[0];
+export const takesOf = (meta: Record<string, unknown> | undefined): LotTake[] => ((meta?.lots as LotTake[] | undefined) ?? []).filter((x) => x && typeof x.id === 'string');
 
 /**
- * Spends `tenths` from the user (SPEND_ORDER) into the platform's sink. All or nothing: `MANA_SHORT` and nothing is written when
- * the buckets cannot cover it. `upTo` takes what is there instead (the storage fee: the shortfall becomes a recorded debt). Idempotent on `key`.
+ * Spends `tenths` from the user's LOTS, earliest expiry first (expired lots are ignored even before the sweep ran), into the platform's sink. All or nothing: `MANA_SHORT` and nothing is written
+ * when the unexpired lots cannot cover it. `upTo` takes what is there instead (the storage fee: the shortfall becomes a recorded debt). Idempotent on `key`.
+ * The lots used are written into the transaction's meta (`lots`), so a refund can put the mana back into the same lots.
  */
 export async function spendMana(
   q: Q,
@@ -97,54 +104,76 @@ export async function spendMana(
   o: { userId: string; tenths: number; purpose: SpendPurpose; reason: Reason; key: string; refType?: string; refId?: string; upTo?: boolean },
 ): Promise<SpendResult & { paid: number; short: number }> {
   assertAmount(o.tenths);
-  let paid = o.tenths;
-  const r = await postTx(q, {
-    key: o.key,
-    fingerprint: `spend:${o.userId}:${o.tenths}:${o.purpose}:${o.upTo ? 'upto' : 'all'}`,
-    reason: o.reason,
-    userId: o.userId,
-    refType: o.refType,
-    refId: o.refId,
-    test: c.test,
-    now: c.now,
-    accounts: [...userBuckets(o.userId), SINK],
-    plan: (bal) => {
-      const s = splitSpend(Object.fromEntries(SPEND_ORDER.map((b) => [b, bal(bucketAcct(o.userId, b))])), o.tenths, o.purpose, c.monthlyBuysWorks);
-      if (s.short > 0 && !o.upTo) throw new CoreError('MANA_SHORT', 'Not enough mana');
-      paid = o.tenths - s.short;
-      return paid === 0 ? [] : [...SPEND_ORDER.map((b) => ({ account: bucketAcct(o.userId, b), delta: -s[b] })), { account: SINK, delta: paid }];
-    },
-  }).catch((e: unknown) => {
-    // an up-to spend with nothing available posts nothing (postTx refuses an empty transaction): that is a valid "paid 0"
-    if (o.upTo && e instanceof Error && e.message === 'ledger: nothing to post') return null;
-    throw e;
+  return q.transaction(async (tx) => {
+    await lockUserMoney(tx, o.userId, c.test, c.now);
+    const known = await txKnown(tx, o.key);
+    const lots = known ? [] : await spendableLots(tx, o.userId, c.now, { excludeBuckets: o.purpose === 'work_purchase' && !c.monthlyBuysWorks ? ['monthly'] : [] });
+    const s = splitFromLots(lots, o.tenths);
+    if (!known && s.short > 0 && !o.upTo) throw new CoreError('MANA_SHORT', 'Not enough mana');
+    const paid = o.tenths - s.short;
+    if (!known && paid === 0) return { txId: '', replayed: false, fromMonthly: 0, fromGem: 0, fromGift: 0, fromOperator: 0, paid: 0, short: o.tenths }; // an up-to spend with nothing available posts nothing
+    const r = await postTx(tx, {
+      key: o.key,
+      fingerprint: `spend:${o.userId}:${o.tenths}:${o.purpose}:${o.upTo ? 'upto' : 'all'}`,
+      reason: o.reason,
+      userId: o.userId,
+      refType: o.refType,
+      refId: o.refId,
+      meta: { lots: s.perLot },
+      test: c.test,
+      now: c.now,
+      accounts: [...userBuckets(o.userId), SINK],
+      plan: () => [...SPEND_ORDER.map((b) => ({ account: bucketAcct(o.userId, b), delta: -s.perBucket[b] })), { account: SINK, delta: paid }],
+    });
+    if (!r.replayed) await takeFromLots(tx, s.perLot);
+    const x = fromEntries(r);
+    const total = x.fromMonthly + x.fromGem + x.fromGift + x.fromOperator;
+    return { ...x, paid: r.replayed ? total : paid, short: o.tenths - (r.replayed ? total : paid) };
   });
-  if (!r) return { txId: '', replayed: false, fromMonthly: 0, fromGem: 0, fromGift: 0, fromOperator: 0, paid: 0, short: o.tenths };
-  const s = fromEntries(r);
-  const total = s.fromMonthly + s.fromGem + s.fromGift + s.fromOperator;
-  return { ...s, paid: r.replayed ? total : paid, short: o.tenths - (r.replayed ? total : paid) };
 }
 
-/** gives the amounts of a spend back to the buckets they came from (a failed making). One refund per key. */
-export async function refundSpend(q: Q, c: MoneyCtx, o: { userId: string; fromMonthly: number; fromGem: number; fromGift?: number; fromOperator?: number; reason: Reason; key: string; refType?: string; refId?: string }): Promise<PostResult> {
+/**
+ * gives the amounts of a spend back (a failed making). One refund per key. With `spendKey` the mana goes back into the SAME lots the spend took it from (original expiry);
+ * without it (older spends have no lot record) it goes into a new lot of that bucket issued now.
+ */
+export async function refundSpend(q: Q, c: MoneyCtx, o: { userId: string; fromMonthly: number; fromGem: number; fromGift?: number; fromOperator?: number; reason: Reason; key: string; refType?: string; refId?: string; spendKey?: string }): Promise<PostResult> {
   const back: Taken = { monthly: o.fromMonthly, gem: o.fromGem, gift: o.fromGift ?? 0, operator: o.fromOperator ?? 0 };
   const total = back.monthly + back.gem + back.gift + back.operator;
   assertAmount(total);
-  return postTx(q, {
-    key: o.key,
-    fingerprint: `refund:${o.userId}:${back.monthly}:${back.gem}:${back.gift}:${back.operator}`,
-    reason: o.reason,
-    userId: o.userId,
-    refType: o.refType,
-    refId: o.refId,
-    test: c.test,
-    now: c.now,
-    accounts: [...userBuckets(o.userId), SINK],
-    plan: () => [{ account: SINK, delta: -total }, ...SPEND_ORDER.filter((b) => back[b] > 0).map((b) => ({ account: bucketAcct(o.userId, b), delta: back[b] }))],
+  return q.transaction(async (tx) => {
+    await lockUserMoney(tx, o.userId, c.test, c.now);
+    const original = o.spendKey ? takesOf((await txKnown(tx, o.spendKey))?.meta) : [];
+    const r = await postTx(tx, {
+      key: o.key,
+      fingerprint: `refund:${o.userId}:${back.monthly}:${back.gem}:${back.gift}:${back.operator}`,
+      reason: o.reason,
+      userId: o.userId,
+      refType: o.refType,
+      refId: o.refId,
+      meta: { lots: original },
+      test: c.test,
+      now: c.now,
+      accounts: [...userBuckets(o.userId), SINK],
+      plan: () => [{ account: SINK, delta: -total }, ...SPEND_ORDER.filter((b) => back[b] > 0).map((b) => ({ account: bucketAcct(o.userId, b), delta: back[b] }))],
+    });
+    if (!r.replayed) await putBack(tx, c, o.userId, back, original, o.reason, r.txId);
+    return r;
   });
 }
 
-/** mana in from the issuer: the monthly grant, a gem purchase, an invite gift, an operator grant. The issuer is the platform's side of mana that did not exist before. */
+/** returns `back` (per bucket) to the lots in `original` (same lots, same expiry); whatever has no lot to go to becomes a new lot of its bucket */
+export async function putBack(q: Q, c: MoneyCtx, userId: string, back: Taken, original: readonly LotTake[], source: string, txId: string): Promise<void> {
+  const left: Taken = { ...back };
+  const give: { id: string; t: number }[] = [];
+  for (const x of original) {
+    const t = Math.min(left[x.bucket], x.t);
+    if (t > 0) { give.push({ id: x.id, t }); left[x.bucket] -= t; }
+  }
+  await returnToLots(q, give);
+  for (const b of SPEND_ORDER) if (left[b] > 0) await createLot(q, { userId, bucket: b, source, tenths: left[b], issuedAt: c.now, months: monthsOf(c), test: c.test, txId: undefined, refType: 'refund_tx', refId: txId });
+}
+
+/** mana in from the issuer: an invite gift, a gem purchase, an operator grant (and the dormant monthly grant). Every credit becomes a LOT that expires (see lots.ts). */
 export async function grantMana(
   q: Q,
   c: MoneyCtx,
@@ -152,81 +181,123 @@ export async function grantMana(
 ): Promise<PostResult> {
   assertAmount(o.tenths);
   const target = bucketAcct(o.userId, o.bucket);
-  return postTx(q, {
-    key: o.key,
-    fingerprint: `grant:${o.userId}:${o.bucket}:${o.tenths}`,
-    reason: o.reason,
-    userId: o.userId,
-    refType: o.refType,
-    refId: o.refId,
-    ...(o.meta ? { meta: o.meta } : {}),
-    test: c.test,
-    now: c.now,
-    accounts: [target, ISSUER],
-    plan: () => [{ account: ISSUER, delta: -o.tenths }, { account: target, delta: o.tenths }],
+  return q.transaction(async (tx) => {
+    await lockUserMoney(tx, o.userId, c.test, c.now);
+    const r = await postTx(tx, {
+      key: o.key,
+      fingerprint: `grant:${o.userId}:${o.bucket}:${o.tenths}`,
+      reason: o.reason,
+      userId: o.userId,
+      refType: o.refType,
+      refId: o.refId,
+      ...(o.meta ? { meta: o.meta } : {}),
+      test: c.test,
+      now: c.now,
+      accounts: [target, ISSUER],
+      plan: () => [{ account: ISSUER, delta: -o.tenths }, { account: target, delta: o.tenths }],
+    });
+    if (!r.replayed) {
+      const note = typeof o.meta?.note === 'string' ? o.meta.note : undefined;
+      await createLot(tx, { userId: o.userId, bucket: o.bucket, source: o.reason, tenths: o.tenths, issuedAt: c.now, months: monthsOf(c), test: c.test, txId: r.txId, refType: o.refType, refId: o.refId, note });
+    }
+    return r;
   });
 }
 
-/** the monthly bucket goes to zero at the renewal (no carry-over): the remainder moves to the sink as `expiry_reset`. Returns the tenths that expired. */
+/** the (dormant) monthly bucket goes to zero: the remainder moves to the sink as `expiry_reset`, and its lots are closed. Returns the tenths that expired. */
 export async function expireMonthly(q: Q, c: MoneyCtx, o: { userId: string; key: string }): Promise<number> {
-  let expired = 0;
-  const accountsOf: AccountRef[] = [MONTHLY(o.userId), SINK];
-  const r = await postTx(q, {
-    key: o.key,
-    fingerprint: `expire:${o.userId}`,
-    reason: 'expiry_reset',
-    userId: o.userId,
-    test: c.test,
-    now: c.now,
-    accounts: accountsOf,
-    plan: (bal) => {
-      expired = bal(MONTHLY(o.userId));
-      return expired > 0 ? [{ account: MONTHLY(o.userId), delta: -expired }, { account: SINK, delta: expired }] : [];
-    },
-  }).catch((e: unknown) => {
-    if (e instanceof Error && e.message === 'ledger: nothing to post') return null;
-    throw e;
+  return q.transaction(async (tx) => {
+    await lockUserMoney(tx, o.userId, c.test, c.now);
+    let expired = 0;
+    const r = await postTx(tx, {
+      key: o.key,
+      fingerprint: `expire:${o.userId}`,
+      reason: 'expiry_reset',
+      userId: o.userId,
+      test: c.test,
+      now: c.now,
+      accounts: [MONTHLY(o.userId), SINK],
+      plan: (bal) => {
+        expired = bal(MONTHLY(o.userId));
+        return expired > 0 ? [{ account: MONTHLY(o.userId), delta: -expired }, { account: SINK, delta: expired }] : [];
+      },
+    }).catch((e: unknown) => {
+      if (e instanceof Error && e.message === 'ledger: nothing to post') return null;
+      throw e;
+    });
+    if (!r) return 0;
+    if (!r.replayed) await tx.update(manaLots).set({ expiredTenths: sql`${manaLots.expiredTenths} + ${manaLots.remainingTenths}`, remainingTenths: 0 }).where(and(eq(manaLots.userId, o.userId), eq(manaLots.bucket, 'monthly')));
+    return r.replayed ? 0 - (r.entries.find((e) => e.type === 'mana_monthly')?.delta ?? 0) : expired;
   });
-  if (!r) return 0;
-  return r.replayed ? 0 - (r.entries.find((e) => e.type === 'mana_monthly')?.delta ?? 0) : expired;
 }
 
 export interface HistoryRow {
   at: Date;
   reason: string;
+  /** the bucket the row touched most (only meaningful to the operator) */
   bucket: Bucket;
+  /** + comes in, - goes out; a hold is never a row and a settle is what was CHARGED */
   delta: number;
+  /** TOTAL after this event: spendable mana + mana set aside by running jobs (never the sum of touched buckets) */
   balanceAfter: number;
   purpose?: string;
   capped?: boolean;
+  /** a settle / a failed job: mana that went back to the balance */
+  returned?: number;
+  /** operator view only */
+  txId?: string;
+  note?: string;
+  buckets?: Partial<Record<Bucket, number>>;
 }
+export interface HistoryPage { items: HistoryRow[]; total: number; hasMore: boolean }
+
 /**
- * The member's mana history, newest first, one row per business event: a hold is not shown (the balance already excludes held mana); a settle
- * is shown as what was CHARGED (negative), whatever was given back; everything else is the entry itself.
+ * The member's mana history, newest first, ONE row per business event. A hold is not a row (the balance already excludes held mana, and the screen shows it on its own line);
+ * a settle is what was CHARGED (negative) with what went back in `returned`; a job that delivered nothing is a row with 0 and `returned`; an expiry is a negative row.
+ * `balanceAfter` is the TOTAL the member had after the event (spendable + still held), computed from the whole ledger in true order (`ledger_txs.ord`).
  */
-export async function manaHistory(q: Q, userId: string, limit = 50): Promise<HistoryRow[]> {
+export async function manaHistory(q: Q, userId: string, limit = 50, o: { offset?: number; operator?: boolean } = {}): Promise<HistoryRow[]> {
+  return (await manaHistoryPage(q, userId, { limit, offset: o.offset ?? 0, operator: o.operator })).items;
+}
+export async function manaHistoryPage(q: Q, userId: string, o: { limit: number; offset?: number; operator?: boolean }): Promise<HistoryPage> {
   const rows = await q
-    .select({ at: ledgerEntries.createdAt, reason: ledgerTxs.reason, type: accounts.type, delta: ledgerEntries.delta, balanceAfter: ledgerEntries.balanceAfter, id: ledgerEntries.id, txId: ledgerEntries.txId, meta: ledgerTxs.meta })
+    .select({
+      txId: ledgerTxs.id, at: ledgerTxs.createdAt, reason: ledgerTxs.reason, meta: ledgerTxs.meta, type: accounts.type, delta: ledgerEntries.delta,
+    })
     .from(ledgerEntries)
     .innerJoin(accounts, eq(accounts.id, ledgerEntries.accountId))
     .innerJoin(ledgerTxs, eq(ledgerTxs.id, ledgerEntries.txId))
-    .where(and(eq(accounts.userId, userId), inArray(accounts.type, [...ALL_BUCKET_TYPES]), notInArray(ledgerTxs.reason, ['hold', 'hold_release'])))
-    .orderBy(desc(ledgerEntries.createdAt), desc(ledgerEntries.id))
-    .limit(limit * 4);
-  // a settle touches several buckets: fold them into one row
-  const out: HistoryRow[] = [];
-  const seen = new Map<string, HistoryRow>();
+    .where(and(eq(accounts.userId, userId), inArray(accounts.type, [...ALL_BUCKET_TYPES])))
+    .orderBy(asc(ledgerTxs.ord), asc(ledgerEntries.id));
+  const byTx = new Map<string, { at: Date; reason: string; meta: Record<string, unknown>; sum: number; per: Partial<Record<Bucket, number>> }>();
   for (const r of rows) {
-    if (r.reason === 'settle') {
-      const meta = r.meta as { purpose?: string; charged?: number; capped?: boolean };
-      const prev = seen.get(r.txId);
-      if (prev) { prev.balanceAfter += r.balanceAfter; continue; } // the balances of the buckets this settle touched, added
-      const row: HistoryRow = { at: r.at, reason: r.reason, bucket: bucketOfType(r.type), delta: -(meta.charged ?? 0), balanceAfter: r.balanceAfter, ...(meta.purpose ? { purpose: meta.purpose } : {}), ...(meta.capped ? { capped: true } : {}) };
-      seen.set(r.txId, row);
-      out.push(row);
+    const t = byTx.get(r.txId) ?? { at: r.at, reason: r.reason, meta: r.meta as Record<string, unknown>, sum: 0, per: {} };
+    const b = bucketOfType(r.type);
+    t.sum += r.delta;
+    t.per[b] = (t.per[b] ?? 0) + r.delta;
+    byTx.set(r.txId, t);
+  }
+  let owned = 0;
+  const out: HistoryRow[] = [];
+  for (const [txId, t] of byTx) {
+    const meta = t.meta as { purpose?: string; charged?: number; capped?: boolean; note?: unknown };
+    const main = (Object.entries(t.per).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0]?.[0] ?? 'gift') as Bucket;
+    const extra = o.operator ? { txId, buckets: t.per, ...(typeof meta.note === 'string' && meta.note ? { note: meta.note } : {}) } : {};
+    if (t.reason === 'hold') continue; // owned mana does not change when it is only set aside
+    if (t.reason === 'settle') {
+      const charged = meta.charged ?? 0;
+      owned -= charged;
+      out.push({ at: t.at, reason: 'settle', bucket: main, delta: -charged, balanceAfter: owned, ...(meta.purpose ? { purpose: meta.purpose } : {}), ...(meta.capped ? { capped: true } : {}), returned: t.sum, ...extra });
       continue;
     }
-    out.push({ at: r.at, reason: r.reason, bucket: bucketOfType(r.type), delta: r.delta, balanceAfter: r.balanceAfter });
+    if (t.reason === 'hold_release') {
+      out.push({ at: t.at, reason: 'hold_release', bucket: main, delta: 0, balanceAfter: owned, ...(meta.purpose ? { purpose: meta.purpose } : {}), returned: t.sum, ...extra });
+      continue;
+    }
+    owned += t.sum;
+    out.push({ at: t.at, reason: t.reason, bucket: main, delta: t.sum, balanceAfter: owned, ...extra });
   }
-  return out.slice(0, limit);
+  out.reverse();
+  const off = o.offset ?? 0;
+  return { items: out.slice(off, off + o.limit), total: out.length, hasMore: off + o.limit < out.length };
 }
