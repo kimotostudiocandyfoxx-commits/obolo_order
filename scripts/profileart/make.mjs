@@ -648,5 +648,38 @@ if (TASK === 'monban-turn') { // side + back view of the chosen proportion (env 
   }
 }
 
+if (TASK === 'monban-thick') { // P2 side (and optionally back) re-made with a THICKER body; env ANIMALS = 'side' | 'back' | 'side,back'. refs: P2 front (identity) + old side (pose) [+ new side for back]
+  const TAG = 'thick1';
+  let est = 10;
+  const PR = 'design/concepts/moon/profile-art';
+  const rd = async (f) => sharp(f).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
+  const front = await rd(DRY ? 'scripts/profileart/monban-ref.webp' : `${PR}/monban-P2.webp`);
+  const oldSide = await rd(DRY ? 'scripts/profileart/monban-ref.webp' : `${PR}/monban-P2-side.webp`);
+  const THICK = 'BODY VOLUME (IMPORTANT, this is the whole point of this picture): the body is much THICKER from front to back than in the old side picture. The front-to-back depth of the robe is about 75 to 85 percent of the front view width: a soft, rounded, plump cocoon-like robe volume, like a rounded egg or a bell, NOT a slim flat cut-out. The hood is a little deeper front to back, the shoulders and chest are rounded and full, the sleeves are full and puffy, and the skirt is fuller and bulges gently at the front and the back before flaring at the hem. The silhouette from the side is a big soft rounded shape. ';
+  const SAME = 'This is the SAME character as in the first reference picture (the front view): EXACTLY the same height, same scale, same colours, same trim and same pose. The second reference picture is the OLD side view, use it only for the pose, the camera angle and the facing direction (character facing to the picture\'s left), but draw the body much THICKER as described. ';
+  const VIEWS = {
+    side: ['side', 'VIEW: a pure SIDE view (profile, character facing to the picture\'s left), a turnaround reference. The hood is a deep rounded cowl with the dark plum opening and the golden eye emblem just visible at the opening edge; sleeves hang at the side, full and puffy; the planet pendant is visible at the chest, the banner panel runs down the front, the robe hem flares. '],
+    back: ['back', 'VIEW: a pure BACK view (seen from behind, turnaround reference): the closed back of the hood (cream border with gold trim, NO opening seen, no eye), the back of the lavender robe with a plain vertical lavender panel with a few small gold stars down the centre back, wide full sleeves hanging at the sides, tassels at the hem. Same width and height as the front view. '],
+  };
+  const ids = (process.env.ANIMALS || 'side').split(',').map((x) => x.trim());
+  let newSide = null;
+  for (const id of ids) {
+    const [, vtxt] = VIEWS[id] || [];
+    if (!vtxt) { log(`unknown view ${id}`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const refs = [uri(front), uri(oldSide)];
+      if (id === 'back') { try { refs[1] = uri(await rd(`${PR}/monban-P2-side-${TAG}.webp`)); } catch { /* no new side yet */ } }
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: `${SAME}${MB_ID}${MB_P.P2[1]}${THICK}${vtxt}${MB_BASE}${MB_STYLE}`, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'inside' }).webp({ quality: 88 }).toBuffer();
+      writeFileSync(`${OUT}/monban-P2-${id}-${TAG}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`P2-${id}-${TAG}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
