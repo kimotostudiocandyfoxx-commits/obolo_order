@@ -356,5 +356,45 @@ if (TASK === 'hq') { // Temple on Earth HQ: 4 portrait paintings re-made from th
   }
 }
 
+
+// ---- animal-robe: 6 animal characters in the hooded society robe, full body 1024x1536 (env ANIMALS=fox,cat,.. for a re-roll subset) ----
+if (TASK === 'animal') {
+  const { readFileSync } = await import('node:fs');
+  let est = 7.7;
+  const R = 'scripts/profileart/refs/';
+  const refIdea = readFileSync(R + 'ref-moon-fox.jpg'), refStyle = readFileSync(R + 'ref-member-chibi.jpg');
+  const ROBE = 'The hooded robe is cut exactly like the one in the SECOND picture: a soft knee-length hooded robe open at the front with the hood resting down behind the head, wide short sleeves, a band of cream lattice-patterned trim along the hood edge, the front opening, the cuffs and the hem, a small round BLUE gem clasp at the collar with TWO short blue tassels hanging from it, and under it dark soft trousers and small brown boots (the boots fit the animal feet). ';
+  const ANIMALS = {
+    fox: ['a small WHITE FOX (a real animal, with a full white furry fox face, a pointed muzzle, a small black nose, tall pointed ears with sky-blue insides) with a big FLUFFY TAIL made of several fluffy white tails fanning out behind it (a nine-tail look) with soft orange-tipped ends, two small blue swirl markings on its cheeks and a small three-leaf blue mark on its forehead; this is the wise guide and keeper of the society', 'soft CORAL (warm salmon-red) with cream trim', 'It stands calmly and kindly, a small relaxed paw raised a little in greeting.'],
+    cat: ['a CAT (a real animal with a full furry cat face, small pink nose, a little w-shaped muzzle, short whiskers, pointed triangular ears) with soft cream fur and grey-lavender tabby stripes on the head, and a long slim striped tail curling up behind it; a small round tabby mark on its forehead', 'soft LAVENDER (pale purple) with cream trim', 'It stands neatly with its paws together in front.'],
+    rabbit: ['a WHITE RABBIT (a real animal with a full furry rabbit face, a tiny pink nose, a split upper lip, two very long upright ears with soft pink insides, one ear gently bent at the tip) with a small round fluffy cotton-ball tail peeking out behind; two small pink blush markings on its cheeks', 'soft SAKURA PINK with cream trim', 'It stands shyly with both paws held near its chest.'],
+    bear: ['a BEAR CUB (a real animal with a full furry round bear face, a short rounded muzzle, a big dark nose, small round ears) with soft warm honey-brown fur and a cream muzzle patch, a tiny round tail; a small cream patch mark on its chest peeking from the robe', 'soft TAMAGO YELLOW (warm egg-yolk pastel yellow) with cream trim', 'It stands sturdily and cheerfully with a small paw waving.'],
+    wolf: ['a WOLF PUP (a real animal with a full furry wolf face, a pointed grey muzzle, a black nose, tall pointed ears with pale insides, a fluffy white chest ruff) with soft blue-grey fur and pale cream face markings, and a fluffy bushy grey tail with a pale tip hanging behind; a small pale crescent mark on its forehead', 'soft SKY BLUE with cream trim', 'It stands bravely with its chest out and its paws at its sides.'],
+    sheep: ['a SHEEP (a real animal with a soft cream-white woolly body, a small dark-brown-grey sheep face with a gentle muzzle, floppy sheep ears, and soft curly wool tufts on its head and cheeks and around the cuffs and hem peeking out) with two small curly pale-tan horns, and a small woolly tail; two soft pink blush spots on its cheeks', 'soft MINT GREEN with cream trim', 'It stands gently with its small hooves/paws together.'],
+  };
+  const prompt = (id) => {
+    const [body, robe, pose] = ANIMALS[id];
+    return `Draw ONE full-body character: ${body}. It is a real animal being standing upright on two legs, chibi proportions (about 3.5 heads tall: a big round head, a small body, short legs), with small hands/paws; it is NOT a human and NOT a person in a costume with animal ears, the whole head and body are the animal. ` +
+      `The FIRST reference picture gives only the IDEA: a small standing white fox-like animal in a hooded robe with a blue gem clasp with tassels, round black sunglasses and blue swirl face markings: keep those ideas, but do NOT copy its dark black-ink manga look, its pose or the dark Moon background. ` +
+      `The SECOND reference picture gives the PAINTING TOUCH and the robe cut: soft storybook gouache with flat colour shapes, dry-brush edges, gentle paper grain, a thin warm brown ink outline, a gentle pastel-and-cream palette, cute, kind and calm. ` +
+      `It wears round dark sunglasses with a thin gold rim fully covering both eyes (the animal's own ears, muzzle and face markings stay visible around them). ` +
+      `${ROBE}The robe colour is ${robe}. ${pose} Strictly front-facing, standing upright, the whole figure from the ears to the boots and the tail fits inside the picture with a small margin. ` +
+      `Plain flat soft cream background (one flat warm cream colour, easy to cut out), no ground, no shadow, no props. NO glow, NO bloom, NO lens flare, NO blur, NO neon, no text, no letters, no emoji, no watermark, no humans, never a photograph or a 3D render. `;
+  };
+  const ids = (process.env.ANIMALS || Object.keys(ANIMALS).join(',')).split(',');
+  for (const id of ids) {
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: prompt(id), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: [uri(refIdea), uri(refStyle)] } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/animal-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+  if (DRY) writeFileSync(`${OUT}/prompt-fox.txt`, prompt('fox'));
+}
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
