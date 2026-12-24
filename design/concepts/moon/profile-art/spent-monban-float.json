@@ -1,0 +1,26 @@
+{
+ "yen": 37.186,
+ "dry": false,
+ "costs": [
+  {
+   "id": "FL1-front",
+   "yen": 9.258,
+   "kb": 106
+  },
+  {
+   "id": "FL1-side",
+   "yen": 9.286,
+   "kb": 61
+  },
+  {
+   "id": "FL2-front",
+   "yen": 9.307,
+   "kb": 111
+  },
+  {
+   "id": "FL2-side",
+   "yen": 9.335,
+   "kb": 77
+  }
+ ]
+}

@@ -174,7 +174,7 @@ export function floorTex(v: FloorId = DEFAULT_FLOOR): THREE.CanvasTexture {
   return t;
 }
 
-/** the round inlay in front of the dais (transparent outside the disc). b = the big painted rug: lavender and pale gold with clover leaves; the others share the gold-ring compass */
+/** the round inlay in front of the dais (transparent outside the disc). b = the big painted rug: lavender and pale gold with petal marks; the others share the gold-ring compass */
 export function medallionTex(v: FloorId = DEFAULT_FLOOR): THREE.CanvasTexture {
   const S = 512, c = S / 2;
   return canvasTex(S, S, (g) => {
@@ -184,10 +184,10 @@ export function medallionTex(v: FloorId = DEFAULT_FLOOR): THREE.CanvasTexture {
     if (v === 'b') {
       disc(c - 4, '#f7efe0'); disc(c - 20, '#d9cdee'); disc(c - 70, '#efe7f8'); disc(c - 120, '#cdbfe3'); disc(c - 175, '#f3ebf8');
       for (const [R, w, col] of [[c - 10, 5, PAL.gold], [c - 72, 3, PAL.goldD], [c - 122, 3, PAL.gold], [c - 176, 4, PAL.gold]] as const) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(c, c, R, 0, 6.3); g.stroke(); }
-      // clover leaves between the two outer rings (three round leaves on a short stem)
+      // petal marks between the two outer rings (three round leaves on a short stem)
       for (let k = 0; k < 12; k++) {
         const a = (k / 12) * 6.283, R = c - 46, x = c + Math.cos(a) * R, y = c + Math.sin(a) * R;
-        g.fillStyle = k % 2 ? '#86bd8f' : '#a3d1a8';
+        g.fillStyle = k % 2 ? '#cdbfe3' : '#e3d9f0';
         for (let l = 0; l < 3; l++) { const b = a + (l - 1) * 0.9; g.beginPath(); g.arc(x + Math.cos(b) * 9, y + Math.sin(b) * 9, 9, 0, 6.3); g.fill(); }
         g.strokeStyle = BROWN; g.globalAlpha = 0.5; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 14, a - 1.5, a + 1.5); g.stroke(); g.globalAlpha = 1;
       }
@@ -228,21 +228,6 @@ export function columnTex(): THREE.CanvasTexture {
     g.globalAlpha = 1;
     // a lighter lit side and a softer shaded side (the sun is up-left): one soft band
     const lg = g.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, 'rgba(255,255,255,0.16)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(120,100,150,0.12)'); g.fillStyle = lg; g.fillRect(0, 0, W, H);
-    // ivy: 3 vines climbing, leaves as small painted ovals, a few blossoms
-    for (let vn = 0; vn < 3; vn++) {
-      let x = (vn * W) / 3 + r() * 40, y = H - 20;
-      const top = H * (0.55 + r() * 0.2);
-      g.strokeStyle = '#6f9a6e'; g.lineWidth = 2.5;
-      const pts: [number, number][] = [];
-      while (y > top) { pts.push([x, y]); x += Math.sin(y * 0.03 + vn) * 8 + (r() - 0.5) * 6; y -= 12 + r() * 6; }
-      g.beginPath(); pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py))); g.stroke();
-      pts.forEach(([px, py], i) => {
-        const side = i % 2 ? 1 : -1;
-        g.fillStyle = i % 3 ? '#86bd8f' : '#a3d1a8';
-        g.save(); g.translate(px, py); g.rotate(side * 0.9 + (r() - 0.5) * 0.5); g.beginPath(); g.ellipse(side * 11, 0, 13, 6, 0, 0, 6.3); g.fill(); g.strokeStyle = BROWN; g.globalAlpha = 0.4; g.lineWidth = 1; g.stroke(); g.globalAlpha = 1; g.restore();
-        if (i % 5 === 2) { g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(px + side * 8, py - 6, 5, 0, 6.3); g.fill(); g.fillStyle = PAL.pink; g.beginPath(); g.arc(px + side * 8, py - 6, 2, 0, 6.3); g.fill(); }
-      });
-    }
     // worn gold bands (shaft v: y 0.9 and 7.0 of a 0.63..8.13 shaft)
     for (const f of [0.036, 0.85]) {
       const y = H * (1 - f) - 14;
@@ -276,7 +261,7 @@ export function wallTex(): THREE.CanvasTexture {
     g.fillStyle = sg; g.fillRect(x0, y0, x1 - x0, y1 - y0);
     for (let n = 0; n < 5; n++) { g.fillStyle = 'rgba(255,255,255,0.8)'; const cx2 = x0 + r() * (x1 - x0), cy2 = y0 + 40 + r() * 280; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(cx2 + k * 16 - 24, cy2 + (k % 2) * 6, 22 + r() * 10, 0, 6.3); g.fill(); } }
     // distant treetops + towers
-    for (let n = 0; n < 7; n++) { g.fillStyle = n % 2 ? '#9fcfa6' : '#b4dcb4'; g.beginPath(); g.arc(x0 + n * 34 + r() * 10, y1 - 10, 38 + r() * 24, 0, 6.3); g.fill(); }
+    for (let n = 0; n < 7; n++) { g.fillStyle = n % 2 ? '#e1d9f0' : '#ece6f6'; g.beginPath(); g.arc(x0 + n * 34 + r() * 10, y1 - 10, 38 + r() * 24, 0, 6.3); g.fill(); }
     g.restore();
     // glazing bars + trim
     g.strokeStyle = PAL.gold; g.lineWidth = 6; path(); g.stroke();
@@ -300,8 +285,8 @@ export function backWallTex(): THREE.CanvasTexture {
     const sg = g.createLinearGradient(0, y0, 0, y1); sg.addColorStop(0, '#a6cdee'); sg.addColorStop(0.5, '#d4e8f7'); sg.addColorStop(1, '#f8efe2');
     g.fillStyle = sg; g.fillRect(0, 0, W, H);
     for (let n = 0; n < 9; n++) { g.fillStyle = 'rgba(255,255,255,0.78)'; const px = cx - rad + r() * rad * 2, py = y0 + 60 + r() * 520; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(px + k * 22 - 44, py + (k % 2) * 8, 26 + r() * 14, 0, 6.3); g.fill(); } }
-    for (let n = 0; n < 24; n++) { g.fillStyle = n % 3 ? '#9fcfa6' : n % 2 ? '#b9deb8' : '#c4e4c0'; g.beginPath(); g.arc(cx - rad + n * 34 + r() * 14, y1 - 190 + r() * 60 - (n % 4) * 16, 48 + r() * 36, 0, 6.3); g.fill(); }
-    g.fillStyle = '#c9e3c3'; g.fillRect(0, y1 - 120, W, 140);
+    for (let n = 0; n < 24; n++) { g.fillStyle = n % 3 ? '#e1d9f0' : n % 2 ? '#ece6f6' : '#f3e4ea'; g.beginPath(); g.arc(cx - rad + n * 34 + r() * 14, y1 - 190 + r() * 60 - (n % 4) * 16, 48 + r() * 36, 0, 6.3); g.fill(); }
+    g.fillStyle = '#efe7f4'; g.fillRect(0, y1 - 120, W, 140);
     g.restore();
     g.strokeStyle = PAL.gold; g.lineWidth = 9; path(); g.stroke();
     g.lineWidth = 4; for (const k of [-0.5, 0, 0.5]) { g.beginPath(); g.moveTo(cx + rad * k, y0 + rad - Math.sqrt(Math.max(0, rad * rad - (rad * k) ** 2))); g.lineTo(cx + rad * k, y1); g.stroke(); }
@@ -376,36 +361,3 @@ export function lanternTex(): THREE.CanvasTexture {
 export const FLOOR_WASH: Partial<Record<FloorId, [string, string]>> = { f: ['#f3dfe8', '#e6def5'], g: ['#e2f1e8', '#e1edf7'], h: ['#f7dde0', '#f6e6d4'], i: ['#ebe5f4', '#e4e6f3'], i0: ['#ebe5f4', '#f6f1e2'], j: ['#fbefc6', '#f8d9c8'], k: ['#d7ddf2', '#e6dff4'] };
 export const washAt = (x: number, z: number) => 0.5 + 0.5 * (Math.sin(x * 0.55 + 1.3) * Math.sin(z * 0.23 + 0.7) * 0.7 + Math.sin(x * 0.21 - z * 0.37 + 2.1) * 0.5 + Math.sin(z * 0.61 + x * 0.17) * 0.2);
 
-/** a small painted bush with white and pink blossoms (transparent around it), used on crossed cards at the column feet and on the dais rim */
-export function bushTex(): THREE.CanvasTexture {
-  const S = 256;
-  return canvasTex(S, S, (g) => {
-    const r = rng(23);
-    g.clearRect(0, 0, S, S);
-    for (let i = 0; i < 46; i++) {
-      const a = r() * Math.PI, rr = 30 + r() * 80, x = S / 2 + Math.cos(a) * rr * 1.1, y = S - 30 - Math.sin(a) * rr * 0.95;
-      g.fillStyle = ['#86bd8f', '#a3d1a8', '#74ad82', '#b6dcb4'][i % 4]; g.beginPath(); g.ellipse(x, y, 20 + r() * 12, 12 + r() * 7, a * 2 + r(), 0, 6.3); g.fill();
-      g.strokeStyle = BROWN; g.globalAlpha = 0.28; g.lineWidth = 1.2; g.stroke(); g.globalAlpha = 1;
-    }
-    for (let i = 0; i < 16; i++) {
-      const a = r() * Math.PI, rr = 25 + r() * 85, x = S / 2 + Math.cos(a) * rr * 1.1, y = S - 36 - Math.sin(a) * rr * 0.9;
-      g.fillStyle = i % 3 ? '#fffaf0' : PAL.pink; for (let k = 0; k < 5; k++) { const b = (k / 5) * 6.283; g.beginPath(); g.arc(x + Math.cos(b) * 6, y + Math.sin(b) * 6, 4.5, 0, 6.3); g.fill(); }
-      g.fillStyle = '#f3d98a'; g.beginPath(); g.arc(x, y, 3, 0, 6.3); g.fill();
-    }
-  });
-}
-/** a hanging ivy strip with a few blossoms (transparent), for the architrave */
-export function vineTex(): THREE.CanvasTexture {
-  const W = 128, H = 384;
-  return canvasTex(W, H, (g) => {
-    const r = rng(29);
-    g.clearRect(0, 0, W, H);
-    for (let v = 0; v < 3; v++) {
-      let x = 30 + v * 34 + r() * 10; g.strokeStyle = '#6f9a6e'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, 0);
-      const pts: [number, number][] = []; const len = 150 + r() * 200;
-      for (let y = 0; y < len; y += 14) { x += Math.sin(y * 0.05 + v) * 5; pts.push([x, y]); g.lineTo(x, y); }
-      g.stroke();
-      pts.forEach(([px, py], i) => { const side = i % 2 ? 1 : -1; g.fillStyle = i % 3 ? '#86bd8f' : '#a3d1a8'; g.beginPath(); g.ellipse(px + side * 9, py, 11, 6, side * 0.7, 0, 6.3); g.fill(); if (i % 5 === 3) { g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(px + side * 12, py + 5, 4.5, 0, 6.3); g.fill(); } });
-    }
-  });
-}

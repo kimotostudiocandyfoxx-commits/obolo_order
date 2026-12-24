@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Area, StationId } from '@/lib/temple/hall';
 import { HALL_COLUMNS, HALL_DAIS } from '@/lib/temple/hall';
-import { FLOOR_WASH, washAt, PAL, backWallTex, bannerTex, bushTex, vineTex, columnTex, daySkyTex, floorTex, medallionTex, wallTex, type FloorId } from './templeArt';
+import { FLOOR_WASH, washAt, PAL, backWallTex, bannerTex, columnTex, daySkyTex, floorTex, medallionTex, wallTex, type FloorId } from './templeArt';
 import { buildRocket, type RocketBuild, type RocketData } from '@/components/moon3d/rocketModel';
 import { ROCKET } from '@/lib/moon3d/rocket';
 
@@ -189,15 +189,11 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     o.decorate(fm, 'tfloat'); fm.customProgramCacheKey = () => 'tfloatbend';
     const fmesh = new THREE.Mesh(keep(fg), fm); fmesh.frustumCulled = false; group.add(fmesh);
   }
-  // ---- planters with white and pink flowers between the columns and the walls ----
-  const fl = new THREE.SphereGeometry(0.1, 6, 5);
-  const bush = new THREE.SphereGeometry(0.34, 8, 6);
+  // ---- plain cream stone plinths between the columns and the walls (no plants) ----
   for (const sx of [-1, 1]) for (const z of [11.0, 7.2, 3.4, -0.4, -3.8, -7.4]) {
     const x = sx * (B.x1 - 0.85);
     stone.push(paint(new THREE.BoxGeometry(1.0, 0.62, 1.4), PAL.cream, T(x, 0.31, z)));
     stone.push(paint(new THREE.BoxGeometry(1.06, 0.08, 1.46), PAL.gold, T(x, 0.64, z)));
-    for (let k = 0; k < 3; k++) stone.push(paint(bush, k % 2 ? PAL.leaf : PAL.mint, T(x + (k - 1) * 0.1, 0.95, z + (k - 1) * 0.42).multiply(new THREE.Matrix4().makeScale(1, 0.8, 1))));
-    for (let k = 0; k < 7; k++) { const a = k * 2.4; stone.push(paint(fl, k % 3 === 0 ? PAL.pink : '#fffaf0', T(x + Math.cos(a) * 0.3, 1.08 + (k % 3) * 0.08, z + Math.sin(a) * 0.52))); }
   }
   // ---- the halo ring on the far wall: an outer ring, an inner ring, an eight-point star, eight spokes (pale gold, matte) ----
   {
@@ -344,19 +340,6 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     const glass = new THREE.Mesh(keep(flatAll), gm); glass.renderOrder = 3; glass.frustumCulled = false; group.add(glass);
     const hm = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 'tshaft'));
     const rays = new THREE.Mesh(keep(merge(shafts)), hm); rays.renderOrder = 2; rays.frustumCulled = false; group.add(rays);
-  }
-
-  // ---- painted foliage cards (one draw, alpha-tested): a small flowering bush at the foot of every column and on the dais rim (crossed quads), hanging ivy strips from the architraves ----
-  {
-    const bush: Part[] = [], vine: Part[] = [];
-    const cross = (x: number, z: number, w: number, h: number, yaw: number) => { for (const k of [0, Math.PI / 2]) { const g = new THREE.PlaneGeometry(w, h, 1, 1); g.translate(0, h / 2, 0); g.applyMatrix4(TR(x, 0, z, 0, yaw + k, 0)); bush.push(g); } };
-    HALL_COLUMNS.forEach((c, i) => { const dir = c.x < 0 ? 1 : -1; cross(c.x + dir * 0.85, c.z + (i % 2 ? 0.5 : -0.5), 1.25, 1.05, i * 0.7); });
-    for (const a of [-0.75, -0.4, 0.4, 0.75]) cross(D.x + Math.sin(a) * (D.r - 0.75), D.z + Math.cos(a) * (D.r - 0.75), 1.2, 0.95, a);
-    for (const sx of [-1, 1]) for (const z of [9, 3.5, -1, -5.5]) { const g = new THREE.PlaneGeometry(1.1, 2.7, 1, 1); g.translate(0, -1.35, 0); g.applyMatrix4(TR(sx * (colX - 0.5), 8.8, z, 0, sx > 0 ? -Math.PI / 2 : Math.PI / 2, 0)); vine.push(g); }
-    const fm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(bushTex()), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide }), 'tbush'));
-    const fb = new THREE.Mesh(keep(merge(bush)), fm); fb.frustumCulled = false; group.add(fb);
-    const vm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(vineTex()), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide }), 'tvine'));
-    const fv = new THREE.Mesh(keep(merge(vine)), vm); fv.frustumCulled = false; group.add(fv);
   }
 
   // ---- banners: a lavender cloth per column, one draw, swaying in the vertex shader (cheap: a sine on x by height, per-banner phase) ----

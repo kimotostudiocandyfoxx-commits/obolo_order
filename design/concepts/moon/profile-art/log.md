@@ -195,3 +195,19 @@
 - 2026-12-24T07:37 girls-deer: ok ¥12.49 (total ¥42.0) 202 KB
 - 2026-12-24T07:38 girls-koala: ok ¥12.47 (total ¥54.4) 225 KB
 - 2026-12-24T07:38 run done (girls): ¥54.45
+- 2026-12-24T07:50 clasp-wolf: ok ¥8.45 (total ¥8.4) 181 KB
+- 2026-12-24T07:50 clasp-rabbit: ok ¥8.45 (total ¥16.9) 158 KB
+- 2026-12-24T07:50 run done (clasp): ¥16.90
+- 2026-12-24T07:51 clasp-bear: ok ¥8.45 (total ¥8.4) 192 KB
+- 2026-12-24T07:52 clasp-dog: ok ¥8.45 (total ¥16.9) 176 KB
+- 2026-12-24T07:52 clasp-cat: ok ¥8.51 (total ¥25.4) 199 KB
+- 2026-12-24T07:53 clasp-sheep: ok ¥8.45 (total ¥33.8) 145 KB
+- 2026-12-24T07:53 clasp-tiger: ok ¥8.45 (total ¥42.3) 204 KB
+- 2026-12-24T07:54 clasp-deer: ok ¥8.45 (total ¥50.7) 192 KB
+- 2026-12-24T07:54 clasp-fox: ok ¥8.46 (total ¥59.2) 197 KB
+- 2026-12-24T07:54 run done (clasp): ¥59.21
+- 2026-12-24T07:56 float-FL1-front: ok ¥9.26 (total ¥9.3) 106 KB
+- 2026-12-24T07:56 float-FL1-side: ok ¥9.29 (total ¥18.5) 61 KB
+- 2026-12-24T07:57 float-FL2-front: ok ¥9.31 (total ¥27.9) 111 KB
+- 2026-12-24T07:57 float-FL2-side: ok ¥9.33 (total ¥37.2) 77 KB
+- 2026-12-24T07:57 run done (monban-float): ¥37.19
