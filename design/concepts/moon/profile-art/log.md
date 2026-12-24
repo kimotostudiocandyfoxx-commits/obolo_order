@@ -372,3 +372,7 @@
 - 2026-12-24T12:31 gate: urntripo: tripo ok 1052104 bytes, cost $0.3 = ¥46.5 (ledger ¥467.44)
 - 2026-12-24T12:33 gate: housetripo: tripo ok 937652 bytes, cost $0.3 = ¥46.5 (ledger ¥513.94)
 - 2026-12-24T12:33 gate: run done: ¥186.0; ledger ¥513.94 of ¥1320
+- 2026-12-24T12:35 gate: 2 job(s) to make: treesheet, urnsheet; estimate ¥20.0; run cap ¥25; ledger ¥513.94; total cap ¥1320
+- 2026-12-24T12:36 gate: treesheet: image ok ¥9.48 (cost field 0.06116) 1536x1024, 248222 bytes (ledger ¥523.42)
+- 2026-12-24T12:36 gate: urnsheet: image ok ¥9.46 (cost field 0.06106) 1536x1024, 183074 bytes (ledger ¥532.88)
+- 2026-12-24T12:36 gate: run done: ¥18.9; ledger ¥532.88 of ¥1320
