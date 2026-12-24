@@ -118,11 +118,11 @@ try {
     for (let i = 0; i < 70; i++) {
       await sleep(500); const hh = await hero(gp);
       if (hh.z < 3 && k === 0) { k = 1; await shot(G, 'w1-stations'); }
-      if (hh.z < -2 && k === 1) { k = 2; await shot(G, 'w2-past'); }
-      if (hh.z < -4 && k === 2) { k = 3; await shot(G, 'w3-dais'); break; }
+      if (hh.z < 0.5 && k === 1) { k = 2; await shot(G, 'w2-past'); }
+      if (hh.z < -1 && k === 2) { k = 3; await shot(G, 'w3-dais'); break; }
     }
     await gp.mouse.up(); await sleep(800);
-    check('the walk reaches the dais', k === 3);
+    check('the walk reaches the rules desk', k === 3);
     await closeCtx(G);
   }
   for (const e of errors) console.log('ERR', e);
