@@ -9,7 +9,7 @@ import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
 import { createMoonBodyHero, type MoonBodyHero } from '@/components/moon3d/heroRender';
 import { toonRamp } from '@/components/moon3d/paint';
-import { HALL_COLUMNS, exitAt, newWalk, planStationTap, settle, steerTo, TEMPLE_SPEED_K, HALL_CAM, GATE_CAM, stepWalk, type Area, type StationId, type WalkInput } from '@/lib/temple/hall';
+import { HALL_COLUMNS, exitAt, newWalk, planStationTap, settle, steerTo, speedKOf, HALL_CAM, GATE_CAM, stepWalk, type Area, type StationId, type WalkInput } from '@/lib/temple/hall';
 import { buildHall, type HallBuild, type LampId } from './hallBuild';
 import { buildGate, type GateBuild } from './gateBuild';
 import type { FloorId } from './templeArt';
@@ -81,6 +81,7 @@ export function createTempleWorld(o: TempleOpts) {
   const SC = scaleFor(FSCALE_DEFAULT, 'walk');
   const isGate = A.id === 'gate';
   const camCfg = o.cam ?? (isGate ? GATE_CAM : HALL_CAM);
+  const SPEED_K = speedKOf(isGate ? 'gate' : 'hall');
   const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(o.dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -315,8 +316,8 @@ export function createTempleWorld(o: TempleOpts) {
     const want = running || (keys.has('shift') && inp.hold) ? 1 : dn && inp.hold ? runTarget(steerL) : 0;
     runBlend = stepBlend(runBlend, want, dt * (inp.hold ? 1 : 0.6));
     const speedJ = running ? walkSpeedJ(SC.HERO_H_J) + (runSpeedJ(SC.HERO_H_J) - walkSpeedJ(SC.HERO_H_J)) * 0.65 : speedAt(runBlend, SC.HERO_H_J);
-    const speedU = speedJ * U * TEMPLE_SPEED_K; // x1.5: the same on-screen speed as the Moon plaza (hall.ts TEMPLE_SPEED_K)
-    if (!tele) stepWalk(A, st, inp, dt, speedU);
+    const speedU = speedJ * U * SPEED_K; // the same on-screen ground speed as the Moon plaza (hall.ts speedKOf, measured by scripts/e2e/speed-compare.mjs)
+    if (!tele) stepWalk(A, st, inp, dt, speedU, speedJ * U); // the ease-in uses the Moon's own rates
     P.x = st.x; P.z = st.z; P.yaw = Math.PI - st.face;
     P.speed = Math.hypot(st.vx, st.vz);
     updateCamera(dt);
@@ -325,9 +326,9 @@ export function createTempleWorld(o: TempleOpts) {
     player.position.set(P.x, bendY(P.x, P.z), P.z);
     player.rotation.set(runLean(P.speed / U, SC.HERO_H_J) * 0.0, P.yaw, 0, 'YXZ');
     if (bodyHero) {
-      const sj = P.speed / U / TEMPLE_SPEED_K, rk = smooth(walkSpeedJ(SC.HERO_H_J), runSpeedJ(SC.HERO_H_J), sj);
+      const sj = P.speed / U / SPEED_K, rk = smooth(walkSpeedJ(SC.HERO_H_J), runSpeedJ(SC.HERO_H_J), sj);
       bodyHero.drive(sj < 0.3 ? 'idle' : rk > 0.5 ? 'run' : 'walk', P.speed, rk);
-      bodyHero.tick(dt * (sj > 0.3 ? cycleRate(sj, SC.HERO_H_J) * Math.sqrt(TEMPLE_SPEED_K) : 1));
+      bodyHero.tick(dt * (sj > 0.3 ? cycleRate(sj, SC.HERO_H_J) : 1));
     }
     shadow(P.x, P.z, SC.HERO_H_U * 0.34);
     if (monban && A.monban && !monban.ownShadow) shadow(A.monban.x, A.monban.z, 0.62);
@@ -369,6 +370,8 @@ export function createTempleWorld(o: TempleOpts) {
     cancelGoal: () => { goal = null; setInp(false); },
     /** the hero's tap circle: where a tap on the hero would land (kept for tests) */
     hero: () => ({ x: st.x, z: st.z, speed: P.speed, face: st.face }),
+    /** e2e: the canvas pixel of a world point (no globe bend), the same maths as the Moon plaza's screenOf (the speed comparison reads both) */
+    screenOf: (x: number, y: number, z: number) => screen(x, y, z),
     /** look-development / e2e: put the hero somewhere (settled against the bounds); a pose and a still, never used by the page */
     skipIntro: () => { introT = INTRO.seconds; introHold = false; },
     /** a still of the swoop at k (0 = the first frame .. 1 = the walking view); holds there */

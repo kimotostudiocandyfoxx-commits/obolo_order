@@ -1,0 +1,542 @@
+{
+ "moon": {
+  "walk": {
+   "label": "keys: full walk",
+   "series": [
+    [
+     0.25,
+     1.07,
+     65
+    ],
+    [
+     0.5,
+     1.58,
+     136
+    ],
+    [
+     0.75,
+     1.7,
+     168
+    ],
+    [
+     1,
+     1.73,
+     180
+    ],
+    [
+     1.25,
+     1.74,
+     184
+    ],
+    [
+     1.5,
+     1.74,
+     186
+    ],
+    [
+     1.75,
+     1.74,
+     185
+    ],
+    [
+     2,
+     1.74,
+     186
+    ],
+    [
+     2.25,
+     1.74,
+     184
+    ],
+    [
+     2.5,
+     0.16,
+     94
+    ]
+   ],
+   "frames": 67,
+   "fps": 24.4,
+   "heroPx": 156,
+   "heroPxFrac": 0.185,
+   "worldSpeedHeightsPerSec": 1.737,
+   "heroLengthsPerSec": 1.382,
+   "groundPxPerSec_atFeet_0p8to1p5s": 183.5,
+   "groundVpPerSec": 0.217,
+   "heroScreenPxPerSec": 1.4,
+   "earlyWorldHeroPerSec_0to0p8s": 1.468,
+   "tTo90pct": 0.36,
+   "travelHeroes_2s": 3.29
+  },
+  "run": {
+   "label": "keys + Shift: run",
+   "series": [
+    [
+     0.25,
+     1.47,
+     80
+    ],
+    [
+     0.5,
+     2.39,
+     202
+    ],
+    [
+     0.75,
+     2.62,
+     256
+    ],
+    [
+     1,
+     2.66,
+     275
+    ],
+    [
+     1.25,
+     2.67,
+     276
+    ],
+    [
+     1.5,
+     2.67,
+     279
+    ],
+    [
+     1.75,
+     0.27,
+     163
+    ],
+    [
+     2,
+     0.37,
+     59
+    ],
+    [
+     2.25,
+     0.32,
+     63
+    ],
+    [
+     2.5,
+     0,
+     22
+    ]
+   ],
+   "frames": 69,
+   "fps": 26.1,
+   "heroPx": 156,
+   "heroPxFrac": 0.185,
+   "worldSpeedHeightsPerSec": 2.671,
+   "heroLengthsPerSec": 2.125,
+   "groundPxPerSec_atFeet_0p8to1p5s": 276.6,
+   "groundVpPerSec": 0.328,
+   "heroScreenPxPerSec": 2.3,
+   "earlyWorldHeroPerSec_0to0p8s": 2.203,
+   "tTo90pct": 0.38,
+   "travelHeroes_2s": 3.73
+  },
+  "f70": {
+   "label": "finger 70 px from the hero (walk disc)",
+   "series": [
+    [
+     0.25,
+     0.34,
+     13
+    ],
+    [
+     0.5,
+     1.69,
+     111
+    ],
+    [
+     0.75,
+     2.05,
+     186
+    ],
+    [
+     1,
+     2.08,
+     215
+    ],
+    [
+     1.25,
+     2.06,
+     214
+    ],
+    [
+     1.5,
+     2.05,
+     217
+    ],
+    [
+     1.75,
+     2.05,
+     220
+    ],
+    [
+     2,
+     2.05,
+     217
+    ],
+    [
+     2.25,
+     0.55,
+     147
+    ],
+    [
+     2.5,
+     0.11,
+     40
+    ]
+   ],
+   "frames": 66,
+   "fps": 24.5,
+   "heroPx": 156.1,
+   "heroPxFrac": 0.185,
+   "worldSpeedHeightsPerSec": 2.064,
+   "heroLengthsPerSec": 1.642,
+   "groundPxPerSec_atFeet_0p8to1p5s": 215.4,
+   "groundVpPerSec": 0.255,
+   "heroScreenPxPerSec": 2.6,
+   "earlyWorldHeroPerSec_0to0p8s": 1.398,
+   "tTo90pct": 0.48,
+   "travelHeroes_2s": 3.59
+  },
+  "f150": {
+   "label": "finger 150 px (run)",
+   "series": [
+    [
+     0.25,
+     0.37,
+     14
+    ],
+    [
+     0.5,
+     1.96,
+     133
+    ],
+    [
+     0.75,
+     2.53,
+     226
+    ],
+    [
+     1,
+     2.65,
+     265
+    ],
+    [
+     1.25,
+     2.67,
+     275
+    ],
+    [
+     1.5,
+     2.67,
+     276
+    ],
+    [
+     1.75,
+     1.82,
+     267
+    ],
+    [
+     2,
+     0.2,
+     104
+    ],
+    [
+     2.25,
+     0.31,
+     45
+    ],
+    [
+     2.5,
+     0.45,
+     58
+    ]
+   ],
+   "frames": 67,
+   "fps": 25.4,
+   "heroPx": 156.1,
+   "heroPxFrac": 0.185,
+   "worldSpeedHeightsPerSec": 2.666,
+   "heroLengthsPerSec": 2.121,
+   "groundPxPerSec_atFeet_0p8to1p5s": 272.6,
+   "groundVpPerSec": 0.323,
+   "heroScreenPxPerSec": 4.9,
+   "earlyWorldHeroPerSec_0to0p8s": 1.719,
+   "tTo90pct": 0.57,
+   "travelHeroes_2s": 3.73
+  }
+ },
+ "temple": {
+  "walk": {
+   "label": "keys: full walk",
+   "series": [
+    [
+     0.25,
+     1.89,
+     59
+    ],
+    [
+     0.5,
+     2.49,
+     105
+    ],
+    [
+     0.75,
+     2.59,
+     119
+    ],
+    [
+     1,
+     2.61,
+     123
+    ],
+    [
+     1.25,
+     2.61,
+     124
+    ],
+    [
+     1.5,
+     2.61,
+     124
+    ],
+    [
+     1.75,
+     2.61,
+     124
+    ],
+    [
+     2,
+     2.61,
+     124
+    ],
+    [
+     2.25,
+     2.61,
+     124
+    ],
+    [
+     2.5,
+     2.61,
+     124
+    ]
+   ],
+   "frames": 54,
+   "fps": 13.1,
+   "heroPx": 121.1,
+   "heroPxFrac": 0.144,
+   "worldSpeedHeightsPerSec": 2.61,
+   "heroLengthsPerSec": 2.076,
+   "groundPxPerSec_atFeet_0p8to1p5s": 123.6,
+   "groundVpPerSec": 0.146,
+   "heroScreenPxPerSec": 0.3,
+   "earlyWorldHeroPerSec_0to0p8s": 2.339,
+   "tTo90pct": 0.29,
+   "travelHeroes_2s": 5
+  },
+  "run": {
+   "label": "keys + Shift: run",
+   "series": [
+    [
+     0.25,
+     2.72,
+     82
+    ],
+    [
+     0.5,
+     3.79,
+     155
+    ],
+    [
+     0.75,
+     3.98,
+     178
+    ],
+    [
+     1,
+     4.01,
+     183
+    ],
+    [
+     1.25,
+     4.01,
+     185
+    ],
+    [
+     1.5,
+     4.01,
+     185
+    ],
+    [
+     1.75,
+     4.01,
+     185
+    ],
+    [
+     2,
+     4.01,
+     185
+    ],
+    [
+     2.25,
+     4.01,
+     185
+    ],
+    [
+     2.5,
+     4.01,
+     185
+    ]
+   ],
+   "frames": 54,
+   "fps": 13.1,
+   "heroPx": 121,
+   "heroPxFrac": 0.143,
+   "worldSpeedHeightsPerSec": 4.01,
+   "heroLengthsPerSec": 3.19,
+   "groundPxPerSec_atFeet_0p8to1p5s": 184.3,
+   "groundVpPerSec": 0.218,
+   "heroScreenPxPerSec": 0.5,
+   "earlyWorldHeroPerSec_0to0p8s": 3.527,
+   "tTo90pct": 0.35,
+   "travelHeroes_2s": 7.63
+  },
+  "f70": {
+   "label": "finger 70 px from the hero (walk disc)",
+   "series": [
+    [
+     0.25,
+     1.07,
+     29
+    ],
+    [
+     0.5,
+     2.18,
+     86
+    ],
+    [
+     0.75,
+     2.37,
+     108
+    ],
+    [
+     1,
+     2.41,
+     113
+    ],
+    [
+     1.25,
+     2.41,
+     115
+    ],
+    [
+     1.5,
+     2.41,
+     115
+    ],
+    [
+     1.75,
+     2.41,
+     115
+    ],
+    [
+     2,
+     2.41,
+     115
+    ],
+    [
+     2.25,
+     2.41,
+     115
+    ],
+    [
+     2.5,
+     2.41,
+     115
+    ]
+   ],
+   "frames": 54,
+   "fps": 12.4,
+   "heroPx": 121.9,
+   "heroPxFrac": 0.144,
+   "worldSpeedHeightsPerSec": 2.41,
+   "heroLengthsPerSec": 1.917,
+   "groundPxPerSec_atFeet_0p8to1p5s": 114.4,
+   "groundVpPerSec": 0.136,
+   "heroScreenPxPerSec": 0.5,
+   "earlyWorldHeroPerSec_0to0p8s": 1.908,
+   "tTo90pct": 0.39,
+   "travelHeroes_2s": 4.42
+  },
+  "f150": {
+   "label": "finger 150 px (run)",
+   "series": [
+    [
+     0.25,
+     1.59,
+     45
+    ],
+    [
+     0.5,
+     3.55,
+     134
+    ],
+    [
+     0.75,
+     3.94,
+     172
+    ],
+    [
+     1,
+     4,
+     182
+    ],
+    [
+     1.25,
+     4.01,
+     184
+    ],
+    [
+     1.5,
+     4.01,
+     185
+    ],
+    [
+     1.75,
+     4.01,
+     185
+    ],
+    [
+     2,
+     4.01,
+     185
+    ],
+    [
+     2.25,
+     4.01,
+     185
+    ],
+    [
+     2.5,
+     4.01,
+     185
+    ]
+   ],
+   "frames": 54,
+   "fps": 13.7,
+   "heroPx": 121,
+   "heroPxFrac": 0.143,
+   "worldSpeedHeightsPerSec": 4.008,
+   "heroLengthsPerSec": 3.189,
+   "groundPxPerSec_atFeet_0p8to1p5s": 183.9,
+   "groundVpPerSec": 0.218,
+   "heroScreenPxPerSec": 0.9,
+   "earlyWorldHeroPerSec_0to0p8s": 3.088,
+   "tTo90pct": 0.44,
+   "travelHeroes_2s": 7.28
+  }
+ }
+}

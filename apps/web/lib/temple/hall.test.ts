@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { U } from '@/lib/moon3d/feel';
 import { HALL, WALKER_R, STATION_NEAR, isWalkable, newWalk, planStationTap, settle, standSpot, stationNear, stepWalk, steerTo } from './hall';
 import { areaFor, areaOf } from './areas';
 
@@ -122,10 +123,22 @@ describe('the gate front', () => {
 });
 
 describe('temple walking speed = the Moon plaza on screen', () => {
-  it('the shared factor matches the hall camera exactly and the gate camera within 5 %', async () => {
-    const { screenSpeedK, TEMPLE_SPEED_K, HALL_CAM, GATE_CAM } = await import('./hall');
-    expect(Math.abs(screenSpeedK(HALL_CAM.fov, HALL_CAM.dist) - TEMPLE_SPEED_K)).toBeLessThan(0.02);
-    expect(Math.abs(screenSpeedK(GATE_CAM.fov, GATE_CAM.dist) / TEMPLE_SPEED_K - 1)).toBeLessThan(0.05);
+  it('the per-camera factors follow the ground-flow maths (analytic within 8 %: the hero is not exactly on the optical axis) and are >= the Moon', async () => {
+    const { analyticSpeedK, GATE_SPEED_K, HALL_SPEED_K, HALL_CAM, GATE_CAM, speedKOf } = await import('./hall');
+    expect(Math.abs(GATE_SPEED_K / analyticSpeedK(GATE_CAM) - 1)).toBeLessThan(0.08);
+    expect(Math.abs(HALL_SPEED_K / analyticSpeedK(HALL_CAM) - 1)).toBeLessThan(0.08);
+    expect(speedKOf('gate')).toBe(GATE_SPEED_K);
+    expect(speedKOf('hall')).toBe(HALL_SPEED_K);
+    expect(GATE_SPEED_K).toBeGreaterThan(HALL_SPEED_K); // the gate camera is lower and wider
+  });
+  it('the ease-in uses the Moon rates whatever the screen factor (same time to reach 90 % of the speed)', () => {
+    const run = (k: number) => {
+      const st = newWalk(HALL); st.z = 0; st.x = 0; let t = 0;
+      const sp = 1.7 * U * k; // Moon walk-ish speed x k
+      for (; t < 3; t += 1 / 60) { stepWalk(HALL, st, { hold: true, dx: 0, dz: -1, amt: 1 }, 1 / 60, sp, sp / k); if (Math.abs(st.vz) >= 0.9 * sp) break; }
+      return t;
+    };
+    expect(Math.abs(run(2.3) - run(1))).toBeLessThan(0.05);
   });
   it('the generated gate is the default; ?gate=proc keeps the procedural one', () => {
     expect(gateIsGen('')).toBe(true);
