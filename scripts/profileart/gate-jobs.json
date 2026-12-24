@@ -60,6 +60,36 @@
     1024
    ],
    "estYen": 11
+  },
+  {
+   "id": "a1sheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream stone, soft lavender roofs, pale gold trim, pale sky blue glass. TURNAROUND SHEET of ONE single building piece for 3D modelling. Reference 1 is the style board: use ONLY the piece named below from it (same design, same colours, same painting style) and ignore the other pieces on the board; reference 2 is the scene concept for the architecture. ONE image with THREE views of the SAME object standing side by side in one row, evenly spaced: LEFT third = FRONT view, MIDDLE third = LEFT SIDE view (the object rotated 90 degrees), RIGHT third = BACK view (rotated 180 degrees); each view centred in its own third with clear empty white margins between the views; identical scale and identical ground line for all three; flat orthographic elevation look (no perspective, camera at the level of the object's middle, no looking down), plain flat white background, flat even soft light, NO cast shadow, NO ground, NO grass, NO sky, no labels, no text, no arrows, no glow, no bloom, no people. All forms are solid, thick and simple (no hollow thin lattices, no loose hanging things), so the side view shows the real depth of the object. THE PIECE: the cream stone GATE ARCH (piece 1 on the board): two thick square pillars with moulded capitals and bases, joined by a wide round arch (the opening is about 40 percent of the total width, round at the top), above the arch a round-ring crest holding a pale blue ringed planet (a ball with a thin gold ring tilted around it) with a small gold star on top, and a slim cream tower with a lavender cone roof and a gold finial rising from the top of each pillar. It is a thick solid stone gateway about as deep as one pillar is wide. NO vines, NO flowers, NO banners, NO urns, NO walls, NO bushes, NO trees. Side view: the pillar and tower profile, the ring crest and planet seen edge-on, the arch as a solid slab. Back view: the same as the front (the crest and planet are on both sides).",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-gate.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10
+  },
+  {
+   "id": "a2sheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream stone, soft lavender roofs, pale gold trim, pale sky blue glass. TURNAROUND SHEET of ONE single building piece for 3D modelling. Reference 1 is the style board: use ONLY the piece named below from it (same design, same colours, same painting style) and ignore the other pieces on the board; reference 2 is the scene concept for the architecture. ONE image with THREE views of the SAME object standing side by side in one row, evenly spaced: LEFT third = FRONT view, MIDDLE third = LEFT SIDE view (the object rotated 90 degrees), RIGHT third = BACK view (rotated 180 degrees); each view centred in its own third with clear empty white margins between the views; identical scale and identical ground line for all three; flat orthographic elevation look (no perspective, camera at the level of the object's middle, no looking down), plain flat white background, flat even soft light, NO cast shadow, NO ground, NO grass, NO sky, no labels, no text, no arrows, no glow, no bloom, no people. All forms are solid, thick and simple (no hollow thin lattices, no loose hanging things), so the side view shows the real depth of the object. THE PIECE: the glass-dome TEMPLE BUILDING (piece 2 on the board): a wide cream stone hall with one big round faceted DOME of pale sky-blue and lavender glass panes with thin gold ribs (draw the dome as an OPAQUE painted shell, not see-through), a small lantern with a lavender cone spire on top of the dome, two tall slim cream flanking towers with lavender cone roofs and gold finials, two small lavender-domed bays at the front corners, a short wide flight of steps up to a tall arched blue-lavender door in the middle of the front with a round window above it. NO trees, NO cypress, NO flowers, NO bushes, NO ground. Side view: the building seen from its side, the dome, a tower and a bay in profile, a few arched windows. Back view: a plain cream back wall with a few arched windows, the same dome and towers.",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-gate.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10
   }
  ]
 }
