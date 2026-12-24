@@ -402,3 +402,7 @@
 - 2026-12-24T15:55 a3d: dogsheet: image ok ¥7.64 (cost field 0.049267) 1536x1024, 227868 bytes (ledger ¥7.64)
 - 2026-12-24T15:55 a3d: catsheet: image ok ¥7.65 (cost field 0.049337) 1536x1024, 217794 bytes (ledger ¥15.29)
 - 2026-12-24T15:55 a3d: run done: ¥15.3; ledger ¥15.29 of ¥800
+- 2026-12-24T15:58 a3d: 2 job(s) to make: dogtripo, cattripo; estimate ¥94.0; run cap ¥100; ledger ¥15.29; total cap ¥800
+- 2026-12-24T15:59 a3d: dogtripo: tripo ok 1467460 bytes, cost $0.3 = ¥46.5 (ledger ¥61.79)
+- 2026-12-24T16:01 a3d: cattripo: tripo ok 1529012 bytes, cost $0.3 = ¥46.5 (ledger ¥108.29)
+- 2026-12-24T16:01 a3d: run done: ¥93.0; ledger ¥108.29 of ¥800
