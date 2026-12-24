@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Area, StationId } from '@/lib/temple/hall';
 import { HALL_COLUMNS, HALL_DAIS } from '@/lib/temple/hall';
-import { PAL, backWallTex, bannerTex, columnTex, daySkyTex, floorTex, medallionTex, wallTex, type FloorId } from './templeArt';
+import { FLOOR_WASH, washAt, PAL, backWallTex, bannerTex, columnTex, daySkyTex, floorTex, medallionTex, wallTex, type FloorId } from './templeArt';
 import { buildRocket, type RocketBuild, type RocketData } from '@/components/moon3d/rocketModel';
 import { ROCKET } from '@/lib/moon3d/rocket';
 
@@ -212,6 +212,8 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; f
       const k = Math.min(1, Math.abs(x - CX) / (W / 2)) ** 1.6;
       const c = c0.clone().lerp(c1, k * 0.7);
       const zf = THREE.MathUtils.smoothstep(z, B.z0, B.z0 + 3); // the far end (the dais side) is a touch lighter
+      const wash = o.floor ? FLOOR_WASH[o.floor] : undefined;
+      if (wash) { const w = washAt(x, z), t0 = col(wash[0]).lerp(col(wash[1]), w); c.lerp(t0, 0.32); c.multiplyScalar(1.06); }
       cols[i * 3] = c.r * (0.98 + 0.02 * zf); cols[i * 3 + 1] = c.g * (0.98 + 0.02 * zf); cols[i * 3 + 2] = c.b;
     }
     fg.setAttribute('color', new THREE.BufferAttribute(cols, 3));

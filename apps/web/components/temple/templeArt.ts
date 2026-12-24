@@ -12,8 +12,8 @@ export const PAL = {
 
 const wrap = <T,>(g: CanvasRenderingContext2D, W: number, H: number, f: () => T) => { for (const ox of [-W, 0, W]) for (const oy of [-H, 0, H]) { g.save(); g.translate(ox, oy); f(); g.restore(); } };
 
-export type FloorId = 'a' | 'b' | 'c' | 'd' | 'e';
-export const FLOOR_IDS: FloorId[] = ['a', 'b', 'c', 'd', 'e'];
+export type FloorId = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k';
+export const FLOOR_IDS: FloorId[] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k'];
 export const floorFrom = (q: string | null | undefined): FloorId => (q && (FLOOR_IDS as string[]).includes(q) ? (q as FloorId) : DEFAULT_FLOOR);
 /** the default until the owner chooses (recommendation: A, cream slabs with brown brush joints: it keeps the hall pale and calm, carries the "brown brush edge" of the other shapes onto the floor, and the medallion/stations read on it) */
 export const DEFAULT_FLOOR: FloorId = 'a';
@@ -38,6 +38,73 @@ const mottle = (g: CanvasRenderingContext2D, r: () => number, S: number, cols: s
 };
 const grain = (g: CanvasRenderingContext2D, r: () => number, S: number, n: number) => { for (let i = 0; i < n; i++) { g.fillStyle = r() < 0.5 ? 'rgba(150,130,160,0.06)' : 'rgba(255,255,255,0.14)'; g.fillRect(r() * S, r() * S, 1.5, 1.5); } };
 
+type Marble = {
+  base: string; /** soft cloud washes (colour, alpha) */ clouds: [string, number][]; cloudN: number;
+  /** dominant brush direction (rad) for the dry-brush streaks */ dir: number; streaks: [string, number][];
+  veins: { col: string; w: number; a: number; n: number; len: number }[];
+  /** marbled-paper swirls: flowing wavy bands */ swirls?: [string, number][]; speckle?: [string, number];
+};
+/** hand-painted marble on a seamless 512 px tile: soft cloud washes, long dry-brush streaks along `dir` (visible stroke direction), wandering veins painted with the bristle brush, optional marbled-paper swirls and star dust */
+function paintMarble(g: CanvasRenderingContext2D, S: number, seed: number, mb: Marble) {
+  const r = rng(seed);
+  g.fillStyle = mb.base; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < mb.cloudN; i++) {
+    const [col, a] = mb.clouds[i % mb.clouds.length], x = r() * S, y = r() * S, rad = 60 + r() * 130;
+    g.globalAlpha = a * (0.5 + r() * 0.7); g.fillStyle = col;
+    wrap(g, S, S, () => { g.beginPath(); g.ellipse(x, y, rad, rad * (0.35 + r() * 0.5), mb.dir + (r() - 0.5) * 0.8, 0, 6.3); g.fill(); });
+  }
+  g.globalAlpha = 1;
+  if (mb.swirls) {
+    for (let k = 0; k < 14; k++) {
+      const [col, a] = mb.swirls[k % mb.swirls.length], y0 = (k / 14) * S + r() * 20, amp = 14 + r() * 26, ph = r() * 6.3, fr = 1 + Math.floor(r() * 2);
+      g.strokeStyle = col; g.globalAlpha = a * (0.6 + r() * 0.6); g.lineWidth = 8 + r() * 22; g.lineCap = 'round';
+      wrap(g, S, S, () => { g.beginPath(); for (let x = -8; x <= S + 8; x += 8) { const yy = y0 + Math.sin((x / S) * 6.283 * fr + ph) * amp + Math.sin((x / S) * 6.283 * (fr + 2) + ph * 2) * amp * 0.35; if (x === -8) g.moveTo(x, yy); else g.lineTo(x, yy); } g.stroke(); });
+    }
+    g.globalAlpha = 1;
+  }
+  // dry-brush streaks: many thin bristle lines along the direction, ragged ends
+  for (let i = 0; i < 70; i++) {
+    const [col, a] = mb.streaks[i % mb.streaks.length], x = r() * S, y = r() * S, len = 90 + r() * 230;
+    g.save(); g.translate(x, y); g.rotate(mb.dir + (r() - 0.5) * 0.35);
+    for (let b = 0; b < 7; b++) { g.strokeStyle = col; g.globalAlpha = a * (0.3 + r() * 0.7); g.lineWidth = 1 + r() * 2.5; const yy = (b - 3) * 4 + (r() - 0.5) * 2, l2 = len * (0.55 + r() * 0.45); g.beginPath(); g.moveTo(-l2 / 2, yy); g.lineTo(l2 / 2, yy + (r() - 0.5) * 6); g.stroke(); }
+    g.restore();
+  }
+  g.globalAlpha = 1;
+  // veins: wandering polylines, each drawn as a brush line per segment, sometimes forking
+  for (const v of mb.veins) {
+    for (let n = 0; n < v.n; n++) {
+      let x = r() * S, y = r() * S, a = mb.dir + (r() - 0.5) * 1.1;
+      const fork: [number, number, number][] = [];
+      for (let k = 0; k < v.len; k++) {
+        const nx = x + Math.cos(a) * (22 + r() * 22), ny = y + Math.sin(a) * (22 + r() * 22);
+        const segs: [number, number, number, number][] = [[x, y, nx, ny]];
+        for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { g.save(); g.translate(ox, oy); brushLine(g, r, x, y, nx, ny, v.w * (1 - k / (v.len * 1.4)), v.col, v.a); g.restore(); }
+        void segs;
+        if (r() < 0.14) fork.push([nx, ny, a + (r() < 0.5 ? 1 : -1) * (0.5 + r() * 0.6)]);
+        x = nx; y = ny; a += (r() - 0.5) * 0.7;
+      }
+      for (const [fx, fy, fa] of fork) { let px = fx, py = fy, pa = fa; for (let k = 0; k < Math.floor(v.len / 2); k++) { const nx = px + Math.cos(pa) * 20, ny = py + Math.sin(pa) * 20; for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { g.save(); g.translate(ox, oy); brushLine(g, r, px, py, nx, ny, v.w * 0.5, v.col, v.a * 0.8); g.restore(); } px = nx; py = ny; pa += (r() - 0.5) * 0.8; } }
+    }
+  }
+  g.globalAlpha = 1;
+  if (mb.speckle) { const [col, n] = mb.speckle; for (let i = 0; i < n; i++) { g.fillStyle = col; g.globalAlpha = 0.4 + r() * 0.5; const x = r() * S, y = r() * S, sz = 0.8 + r() * 1.8; g.fillRect(x, y, sz, sz); if (r() < 0.06) { g.fillRect(x - 2.5, y + 0.3, 6, 1); g.fillRect(x + 0.3, y - 2.5, 1, 6); } } g.globalAlpha = 1; }
+  grain(g, r, S, 3500);
+}
+const MARBLES: Record<string, Marble> = {
+  // F pearl white, lavender and pink clouds, thin pale-gold veins
+  f: { base: '#f8f3ee', clouds: [['#d9cdee', 0.26], ['#f3cdd8', 0.24], ['#fffaf2', 0.3]], cloudN: 26, dir: -0.5, streaks: [['#e7dcf3', 0.35], ['#fbdde4', 0.3], ['#ffffff', 0.5]], veins: [{ col: '#d2ae62', w: 2.4, a: 0.75, n: 4, len: 14 }, { col: '#c9b6e2', w: 3, a: 0.4, n: 3, len: 12 }] },
+  // G cream, mint and sky-blue marbling swirls (marbled paper)
+  g: { base: '#f6efdf', clouds: [['#cfe9dc', 0.2], ['#cfe4f3', 0.22], ['#fff8e6', 0.3]], cloudN: 18, dir: 0.1, streaks: [['#d4eadf', 0.3], ['#d3e5f4', 0.3], ['#fffaf0', 0.45]], swirls: [['#b9dfd0', 0.34], ['#bdd8ee', 0.34], ['#f6efdf', 0.5], ['#e9f4e4', 0.3]], veins: [{ col: '#8fb8b0', w: 2, a: 0.35, n: 3, len: 12 }] },
+  // H pink-beige, sakura colour bleeding, brown brush veins
+  h: { base: '#f4e6dc', clouds: [['#f2bfcb', 0.3], ['#f9d9cf', 0.3], ['#e9cdbd', 0.22], ['#fff4ea', 0.3]], cloudN: 30, dir: -0.3, streaks: [['#efc9c8', 0.3], ['#fbefe6', 0.45], ['#dcb9a6', 0.25]], veins: [{ col: '#8a5f3c', w: 3, a: 0.55, n: 4, len: 13 }, { col: '#b98466', w: 2, a: 0.35, n: 3, len: 11 }] },
+  // I pale lavender-grey, big sweeping white and gold veins
+  i: { base: '#e6e1ee', clouds: [['#d1c8e2', 0.3], ['#f2eef8', 0.35], ['#cfd4e6', 0.22]], cloudN: 24, dir: -0.75, streaks: [['#f7f4fb', 0.5], ['#cbc1df', 0.35]], veins: [{ col: '#fbf8ff', w: 7, a: 0.7, n: 3, len: 12 }, { col: '#d9b86a', w: 3, a: 0.75, n: 3, len: 14 }, { col: '#a99cc9', w: 2, a: 0.3, n: 3, len: 12 }] },
+  // J warm ivory, tamago yellow and coral clouds, sparse brown veins
+  j: { base: '#f8f0dc', clouds: [['#f8dc8c', 0.28], ['#f4b9a0', 0.24], ['#fff6e0', 0.35]], cloudN: 26, dir: 0.35, streaks: [['#f5e0a8', 0.35], ['#f7c8b0', 0.28], ['#fffaf0', 0.45]], veins: [{ col: '#8a5f3c', w: 2.4, a: 0.5, n: 3, len: 12 }] },
+  // K night garden: pale blue-lavender, deeper indigo veins, gold star dust
+  k: { base: '#dfe3f3', clouds: [['#c3c9e8', 0.3], ['#e9e3f6', 0.3], ['#b9c6e6', 0.22], ['#f3f0fb', 0.3]], cloudN: 28, dir: -0.55, streaks: [['#f0f2fb', 0.4], ['#b4bce0', 0.3]], veins: [{ col: '#6e76b8', w: 3.4, a: 0.5, n: 4, len: 14 }, { col: '#9da6d6', w: 2, a: 0.4, n: 3, len: 12 }], speckle: ['#e6c872', 130] },
+};
+
 /**
  * The floor, five painted treatments (one 512 px tile each, repeated every 6.4 units; ?floor=a..e). All matte storybook gouache, no mirror, no glow; one draw whichever is chosen.
  *  a cream stone slabs with irregular hand-painted joints in soft brown brush   b cream with brush strokes (the big rug is the medallion)   c two close creams in a soft diamond check with watercolour mottling
@@ -47,6 +114,7 @@ export function floorTex(v: FloorId = DEFAULT_FLOOR): THREE.CanvasTexture {
   const S = 512;
   const t = canvasTex(S, S, (g) => {
     const r = rng(11 + v.charCodeAt(0));
+    if (MARBLES[v]) { paintMarble(g, S, 31 + v.charCodeAt(0), MARBLES[v]); return; }
     if (v === 'a') {
       g.fillStyle = '#f3e9d8'; g.fillRect(0, 0, S, S);
       const slabs = [[0, 0, 190, 150], [190, 0, 322, 150], [0, 150, 250, 190], [250, 150, 262, 190], [0, 340, 150, 172], [150, 340, 250, 172], [400, 340, 112, 172]];
@@ -300,3 +368,7 @@ export function lanternTex(): THREE.CanvasTexture {
     g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(0, 18, 64, 10);
   });
 }
+
+/** the large-scale colour wash of the marble floors, baked into the floor's VERTEX colours (no texture, no draw): two soft tints that drift across the hall so the tile's repetition is not read; (x, z) in world units -> 0..1 mix */
+export const FLOOR_WASH: Partial<Record<FloorId, [string, string]>> = { f: ['#f3dfe8', '#e6def5'], g: ['#e2f1e8', '#e1edf7'], h: ['#f7dde0', '#f6e6d4'], i: ['#ebe5f4', '#f6f1e2'], j: ['#fbefc6', '#f8d9c8'], k: ['#d7ddf2', '#e6dff4'] };
+export const washAt = (x: number, z: number) => 0.5 + 0.5 * (Math.sin(x * 0.55 + 1.3) * Math.sin(z * 0.23 + 0.7) * 0.7 + Math.sin(x * 0.21 - z * 0.37 + 2.1) * 0.5 + Math.sin(z * 0.61 + x * 0.17) * 0.2);
