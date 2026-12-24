@@ -1,13 +1,12 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { PlateButton, Backdrop } from '@/components/profile/ui';
 import { FONT, TOKENS } from '@/components/profile/theme';
-import { getMana, historyLine, manaText, type ManaInfo } from '@/lib/core/mana';
 
 /**
  * The Temple's 2D sheets (over the 3D hall, same look as the front door's sheets: components/enter/InviteSheet.tsx). The invite sheet itself is the existing one (components/enter/InviteSheet).
- *   ManaSheet: the balance and the latest history lines (lib/core/mana.ts). PLACEHOLDER until the mana history screen (another stage) lands: swap the body, keep the frame and `data-temple-sheet`.
+ *   (マナ opens the stage 6A-2 screen components/profile/ManaHistory.tsx as it is: balance, history, the dates mana ends on.)
  *   RulesSheet: plain links to the pages that exist (terms, privacy, notice, account).
  *   NoteSheet: one calm line (feature off / core not answering).
  */
@@ -30,31 +29,6 @@ export function SheetFrame({ id, title, onClose, children, closeLabel = 'もど�
 
 export function NoteSheet({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
   return <SheetFrame id="note" title={title} onClose={onClose}><p data-temple-note style={{ margin: '0 4px', fontWeight: 700, fontSize: 18, lineHeight: 1.7 }}>{text}</p></SheetFrame>;
-}
-
-export function ManaSheet({ onClose }: { onClose: () => void }) {
-  const [m, setM] = useState<ManaInfo | null>(null);
-  const [err, setErr] = useState(false);
-  useEffect(() => { let live = true; void getMana().then((r) => { if (!live) return; if (r.ok) setM(r.value); else setErr(true); }); return () => { live = false; }; }, []);
-  const rows = m ? [...m.history].sort((a, b) => b.at - a.at).slice(0, 8) : [];
-  return (
-    <SheetFrame id="mana" title="マナ" onClose={onClose}>
-      {!m && !err && <p style={{ margin: '0 4px', opacity: 0.8 }}>…</p>}
-      {err && <p data-temple-note style={{ margin: '0 4px', fontWeight: 700 }}>つながらないよ</p>}
-      {m && (
-        <>
-          <p data-mana-balance style={{ margin: '4px 4px 0', fontWeight: 900, fontSize: 44 }}>{manaText(m.totalTenths)}</p>
-          {m.heldTenths > 0 && <p data-mana-held style={{ margin: '0 4px', fontSize: 15, opacity: 0.85 }}>つくっている あいだ {manaText(m.heldTenths)} とっておくよ</p>}
-          {rows.length === 0 && <p style={{ margin: '4px 4px 0', fontSize: 16, opacity: 0.85 }}>まだ つかっていないよ</p>}
-          {rows.length > 0 && (
-            <ul data-mana-history style={{ listStyle: 'none', margin: '6px 4px 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 16 }}>
-              {rows.map((h) => <li key={`${h.at}:${h.reason}:${h.deltaTenths}`}><span style={{ opacity: 0.7, fontSize: 13 }}>{new Date(h.at).toLocaleDateString('ja-JP')}　</span>{historyLine(h)}</li>)}
-            </ul>
-          )}
-        </>
-      )}
-    </SheetFrame>
-  );
 }
 
 /** the pages that exist today (stage 5C legal pages and the account page); each is a plain page with its own way back */

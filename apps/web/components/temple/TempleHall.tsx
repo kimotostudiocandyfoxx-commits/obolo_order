@@ -15,13 +15,14 @@ import { ROUTES } from '@/lib/core/newWorld';
 import { CREAM, FONT, INK } from '@/components/moon/art';
 import type { StationId } from '@/lib/temple/hall';
 import { createTempleWorld, type TempleProj, type TempleTarget, type TempleWorld } from './templeWorld';
-import { ManaSheet, NoteSheet, RulesSheet } from './TempleSheets';
+import { ManaHistory } from '@/components/profile/ManaHistory';
+import { NoteSheet, RulesSheet } from './TempleSheets';
 import { ExitButton, STATION_LABEL, TempleFallback, plate } from './TempleUi';
 import { MONBAN_LINES, greetedOnce } from '@/lib/temple/monban';
 
 /**
  * /temple: the hall of the Temple on Earth as a 3D place (stage T1). The member walks like on the Moon plaza (hold to steer, tap a thing); the three stations open the 2D sheets:
- *   ともだちを よぶ -> the invite sheet (components/enter/InviteSheet.tsx, only when the core has member links on), マナ -> the balance sheet, しつもん・きまり -> the rules links.
+ *   ともだちを よぶ -> the invite sheet (components/enter/InviteSheet.tsx, only when the core has member links on), マナ -> the mana history screen (components/profile/ManaHistory.tsx, stage 6A-2), しつもん・きまり -> the rules links.
  * MONBAN greets and explains in 3 soft lines (tap him). 「つきへ もどる」 returns to /enter. No WebGL = the calm still with the same buttons.
  * Rocket hook: a tap on the rocket calls `window.__templeRocketHook?.()` and says one soft line; the launch wiring (components/moon3d/rocketPlay.ts) plugs in there later.
  */
@@ -153,7 +154,7 @@ export function TempleHall() {
       {sheet === 'invite' && <InviteSheet onClose={close} />}
       {sheet === 'invite-off' && <NoteSheet title="ともだちを よぶ" text="もうすこし まっててね。じゅんびが できたら ここで よべるよ。" onClose={close} />}
       {sheet === 'invite-net' && <NoteSheet title="ともだちを よぶ" text="つながらないよ。すこし まってから もういちど ためしてね。" onClose={close} />}
-      {sheet === 'mana' && <ManaSheet onClose={close} />}
+      {sheet === 'mana' && <ManaHistory onClose={close} />}
       {sheet === 'rules' && <RulesSheet onClose={close} />}
     </>
   );

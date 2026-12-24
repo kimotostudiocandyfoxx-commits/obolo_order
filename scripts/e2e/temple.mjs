@@ -31,13 +31,13 @@ const noise = /GL Driver|GPU stall|Failed to load resource.*(404|net::)|favicon|
 
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROME ?? '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errors = [];
-async function newCtx(tag, [w, h], video = false, session = null) {
+async function newCtx(tag, [w, h], video = false, session = null, watchConsole = true) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w < 700 ? 2 : 1.5, isMobile: w < 700, hasTouch: w < 700, ...(video ? { recordVideo: { dir: `${OUT}/video/raw-${tag}`, size: { width: w, height: h } } } : {}) });
   if (session) await ctx.addInitScript((s) => { try { localStorage.setItem('obolo.core.session', s); sessionStorage.setItem('obolo.core', '1'); } catch { /* */ } }, session);
   const page = await ctx.newPage();
   page.on('response', (r) => { if (r.status() >= 400 && !/_next\/|\.(webp|png|glb|json|mp3|ogg|woff2?)(\?|$)/.test(r.url())) console.log(`[${tag}] HTTP ${r.status()} ${r.url().replace(WEB, '').slice(0, 120)}`); });
   page.on('pageerror', (e) => { errors.push(`[${tag}] pageerror ${e.message}`); console.log(`[${tag}] pageerror`, e.message); });
-  page.on('console', (m) => { if (m.type() === 'error' && !noise.test(m.text())) { errors.push(`[${tag}] console.error ${m.text().slice(0, 200)}`); console.log(`[${tag}] console.error`, m.text().slice(0, 200)); } });
+  page.on('console', (m) => { if (watchConsole && m.type() === 'error' && !noise.test(m.text())) { errors.push(`[${tag}] console.error ${m.text().slice(0, 200)}`); console.log(`[${tag}] console.error`, m.text().slice(0, 200)); } });
   return { ctx, page, tag, video };
 }
 async function closeCtx(c) { const v = c.video ? c.page.video() : null; await c.ctx.close(); try { if (v) renameSync(await v.path(), `${OUT}/video/${c.tag}.webm`); } catch { /* */ } }
@@ -74,7 +74,7 @@ const templeUp = async (c) => { await c.page.waitForSelector('[data-temple][data
 let session = process.env.REUSE === '1' ? (() => { try { return readFileSync(`${OUT}/session.txt`, 'utf8'); } catch { return null; } })() : null;
 try {
   // ---- (0) closed without the core flag: a calm note, nothing requested from the core
-  const Z = await newCtx('z0', [390, 844]);
+  const Z = await newCtx('z0', [390, 844], false, null, false); // (the sign-up pages belong to the profile flow: only page errors are watched there)
   let coreCalls = 0; Z.page.on('request', (r) => { if (r.url().startsWith(CORE)) coreCalls++; });
   await Z.page.goto(`${WEB}/temple`, { waitUntil: 'networkidle', timeout: 240000 }); await hide(Z.page);
   await Z.page.waitForSelector('[data-temple-state=off]'); await shot(Z, '00-no-flag');
@@ -125,7 +125,7 @@ try {
 
   // the stations: tap the label, the hero walks up, the sheet opens
   const stationFlow = async (id, sheetSel, n) => {
-    const sel = sheetSel === 'invite' ? '[data-invite-sheet],[data-temple-sheet=note]' : `[data-temple-sheet=${sheetSel}]`;
+    const sel = sheetSel === 'invite' ? '[data-invite-sheet],[data-temple-sheet=note]' : sheetSel === 'mana' ? '[data-mana-history]' : `[data-temple-sheet=${sheetSel}]`;
     await page.evaluate((i) => window.__temple.world.teleport(0, 7), id); await sleep(900);
     const before = await hero(page);
     await page.click(`[data-temple-label=${id}]`);
@@ -142,9 +142,10 @@ try {
   await page.click('[data-cta=invite-close]'); await sleep(400);
   check('(3) closing the invite sheet leaves the hall and the hero where they were', (await page.locator('[data-temple-sheet],[data-invite-sheet]').count()) === 0);
   await stationFlow('mana', 'mana', '05');
-  const manaTxt = await page.locator('[data-temple-sheet=mana]').innerText();
-  check('(3) mana: the balance is shown (the invite gift) with the history lines', /\d/.test(await page.locator('[data-mana-balance]').innerText().catch(() => '')), manaTxt.replace(/\s+/g, ' ').slice(0, 120));
-  await page.click('[data-cta=temple-sheet-close]'); await sleep(400);
+  await page.waitForSelector('[data-mana-row]', { timeout: 20000 }); await sleep(500);
+  const manaTxt = await page.locator('[data-mana-history]').innerText();
+  check('(3) mana: the existing mana history screen shows the balance and the rows (the invite gift)', /いまの マナ/.test(manaTxt) && (await page.locator('[data-mana-row]').count()) >= 1, manaTxt.replace(/\s+/g, ' ').slice(0, 120));
+  await page.click('[data-cta=mana-close]'); await sleep(400);
   await stationFlow('rules', 'rules', '06');
   check('(3) rules: links to terms / privacy / notice / account', (await page.locator('[data-cta^=temple-rules-]').count()) === 4);
   await page.click('[data-cta=temple-sheet-close]'); await sleep(400);

@@ -62,3 +62,6 @@ Member-facing addresses (no "lab"): **`/enter`** (the plaza = front door), **`/f
 - **No in-app camera scanner** (not trivially reliable on every phone): the phone's own camera app reads the QR and opens the link in the browser.
 - **No friend cap exists** in FRIENDS.md or the core, so there is no "limit reached" screen.
 - Tests: `apps/core/test/friendLinks.test.ts` (14), `apps/web/lib/core/friendLink.test.ts` (11); e2e `scripts/e2e/friend-links.mjs` (real core + real web; QR decoded with `jsqr` and compared with the link).
+
+## The Temple on Earth (stage T1)
+`/temple` (production address) is the hall of the Temple, a 3D place reached from the plaza menu entry 「ほんぶへ」 and left with 「つきへ もどる」 (to `/enter`). Same front-door rules as `/enter`, same controls as the plaza. Invite friends / mana / rules are three stations there. Details, budgets and how to add the exterior: `TEMPLE.md`.
