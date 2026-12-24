@@ -1,7 +1,7 @@
 {
  "capYen": 60,
  "totalCapYen": 1320,
- "dry": true,
+ "dry": false,
  "jobs": [
   {
    "id": "s0a",
