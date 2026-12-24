@@ -55,11 +55,11 @@ describe('looks overlay', () => {
   });
   it('cheeks per look: soft = pink blush, normal = round swirl and bold = wolf-style swirl for the swirl animals (none for the rest); painted lashes are removed in every look', () => {
     expect(fixesOf('soft')).toEqual({ lashOff: true }); expect(fixesOf('normal')).toEqual({ blushOff: true, lashOff: true }); expect(fixesOf('bold')).toEqual({ blushOff: true, lashOff: true });
-    const swirled = PROFILE_ANIMAL_IDS.filter((a) => anchorOf(a).swirl); expect(swirled).toEqual(['dog', 'cat', 'rabbit', 'sheep', 'hamster', 'koala']);
+    const swirled = PROFILE_ANIMAL_IDS.filter((a) => anchorOf(a).swirl); expect(swirled).toEqual([...PROFILE_ANIMAL_IDS]);
     for (const a of PROFILE_ANIMAL_IDS) {
       const an = anchorOf(a); const sw = placementsFor(an, layersOf('bold')).filter((p) => p.sprite === 'swirl-wolf'); const rd = placementsFor(an, layersOf('normal'));
       expect(sw).toHaveLength(an.swirl ? 2 : 0); expect(rd).toHaveLength(an.swirl ? 2 : 0); expect(rd.every((p) => p.sprite === 'swirl-round')).toBe(true);
-      if (an.swirl) { expect(sw[0].mirror).toBe(false); expect(sw[1].mirror).toBe(true); expect(sw[0].cx).toBeLessThan(sw[1].cx); expect(sw[0].scale).toBeCloseTo((an.swirlS ?? 0.55) * an.r * 1.25, 5); expect(rd[0].scale).toBeCloseTo((an.swirlS ?? 0.55) * an.r, 5); expect(rd[0].tint).toBe('boot'); expect(sw[0].tint).toBe(an.swirlTint ?? 'cheek'); }
+      if (an.swirl) { expect(sw[0].mirror).toBe(false); expect(sw[1].mirror).toBe(true); expect(sw[0].cx).toBeLessThan(sw[1].cx); expect(sw[0].scale).toBeCloseTo((an.swirlS ?? 0.55) * an.r * 1.25, 5); expect(rd[0].scale).toBeCloseTo((an.swirlS ?? 0.55) * an.r, 5); expect(rd[0].tint).toBe('pink'); expect(sw[0].tint).toBe('swirl'); }
       expect(placementsFor(an, layersOf('soft')).filter((p) => p.sprite === 'blush')).toHaveLength(2);
       expect(placementsFor(an, layersOf('bold')).filter((p) => p.sprite === 'blush')).toHaveLength(0);
     }
@@ -85,17 +85,17 @@ describe('looks overlay', () => {
   });
   it('cheek clean-up: the cat loses its painted cheek stripes (region 6) in every look, blushOff looks also lose the old blush (region 7); other animals have no stripe fill', () => {
     const labels = cheekLabels(); const b = base(); for (let p = 0; p < W * H; p++) if (labels[p] === 6) { b[p * 4] = 190; b[p * 4 + 1] = 185; b[p * 4 + 2] = 215; }
-    expect(PROFILE_ANIMAL_IDS.filter((a) => anchorOf(a).stripeFill)).toEqual(['cat']);
+    expect(PROFILE_ANIMAL_IDS.filter((a) => anchorOf(a).stripeFill)).toEqual(['cat', 'wolf']);
     for (const look of LOOK_IDS) { const o = C.cleanCheeks(b, W, H, labels, anchorOf('cat'), fixesOf(look)) as Uint8ClampedArray; let left = 0, n = 0; for (let p = 0; p < W * H; p++) if (labels[p] === 6) { n++; if (o[p * 4] < 215) left++; } expect(n).toBeGreaterThan(300); expect(left / n).toBeLessThan(0.15); }
     const dog = C.cleanCheeks(b, W, H, labels, anchorOf('dog'), fixesOf('soft')) as Uint8ClampedArray; expect(Buffer.from(dog.buffer).equals(Buffer.from(b.buffer))).toBe(true);
   });
-  it('anchors: lenses level-ish and inside the picture, every placement inside the head area, cat blush is the faintest', () => {
+  it('anchors: lenses level-ish and inside the picture, every placement inside the head area, every animal has the same pink soft blush rule (cat uses the plain palette blush)', () => {
     for (const a of PROFILE_ANIMAL_IDS) {
       const an = anchorOf(a); expect(an.lensL.cx).toBeLessThan(an.lensR.cx); expect(Math.abs(an.lensL.cy - an.lensR.cy)).toBeLessThan(0.15 * an.r * 2);
       expect(an.r).toBeGreaterThan(30); expect(an.r).toBeLessThan(70);
       for (const p of placementsFor(an, [...layersOf('soft'), ...layersOf('bold')])) { expect(p.cx).toBeGreaterThan(0); expect(p.cx).toBeLessThan(W); expect(p.cy).toBeGreaterThan(0); expect(p.cy).toBeLessThan(H * 0.5); }
     }
-    expect(anchorOf('cat').blushStrength).toBeLessThan(0.5);
+    expect(anchorOf('cat').blushStrength ?? 1).toBe(1);
   });
   it('matches scripts/profile/looks-core.mjs pixel for pixel (8 animals x 3 looks: cheek clean-up, lash removal, blush-off tints, lashes, brows, swirl marks tinted by the palette)', () => {
     const b = base(); const sp = sprites(); const labels = cheekLabels();
@@ -109,10 +109,9 @@ describe('looks overlay', () => {
       expect(recolourTintsFor(a, look, tints)).toEqual(C.lookTints(anchorOf(a), fix, tints)); expect(lookTints(anchorOf(a), fix, tints)).toEqual(C.lookTints(anchorOf(a), fix, tints));
     }
   }, 180000);
-  it('normal adds no layer (the base unchanged for animals without painted lashes or swirl cheeks); soft / bold only touch the head area and leave the alpha alone', () => {
+  it('every look only touches the head area and leaves the alpha alone (all 8 animals have swirl cheeks now, so normal changes pixels too)', () => {
     const b = base(); const sp = sprites(); const t = { boot: { L: 0.8, C: 0.1, h: 20 } };
-    expect(Buffer.from(applyLook('wolf', 'normal', b, W, H, sp, t).buffer).equals(Buffer.from(b.buffer))).toBe(true);
-    for (const look of ['soft', 'bold'] as const) {
+    for (const look of ['soft', 'normal', 'bold'] as const) {
       const o = applyLook('wolf', look, b, W, H, sp, t); let changed = 0, minY = H, maxY = 0, alphaOk = true;
       for (let p = 0; p < W * H; p++) { if (o[p * 4 + 3] !== 255) alphaOk = false; if (o[p * 4] !== b[p * 4] || o[p * 4 + 1] !== b[p * 4 + 1]) { changed++; const y = (p / W) | 0; if (y < minY) minY = y; if (y > maxY) maxY = y; } }
       expect(alphaOk).toBe(true); expect(changed).toBeGreaterThan(500); expect(maxY).toBeLessThan(700); expect(minY).toBeGreaterThan(150);
