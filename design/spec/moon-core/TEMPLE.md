@@ -51,3 +51,6 @@ Done: painted flowering-bush cards (crossed quads) at every column foot and on t
 Numbers (renderer.info, 390x844): before 32 draws / 74.2k tris (35-37 at the start view); after 37 / 74.5k (budget <= 45 / 80k). Script time 1.2-1.6 ms.
 Skipped: fullscreen vignette/grade (no safe < 0.5 ms guarantee without a real GPU), second arch ring/balcony and far-wall stairs (triangle headroom ~5k, hardly visible from the walking camera), station plaques and desk props (DOM labels already identify stations), side-window repaint (not visible from the walking camera).
 Sheets: `/tmp/claude-0/tw-out/deliver/before-after.png`, `sheets.png`, `walkthrough.webm`.
+
+## Foliage removed (owner request after T3)
+All plants are gone: the flowering-bush cards and hanging ivy strips (2 draws), the ivy painted on the column texture, the planter bushes and blossoms (the planters are now plain cream plinths), the far-wall / window tree masses (now soft lavender-cream hills on pale sky), and the clover marks on rug variant B (now petal-coloured lavender marks). Kept: pink-white petal/dust motes, contact blob shadows, camera sway, the pastel sheet skin. Numbers (390x844): 33 draws / 67.0k tris (was 37 / 74.5k). Before/after: `/tmp/claude-0/tw-out/deliver/leaves-before-after.png`.
