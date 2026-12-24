@@ -422,3 +422,10 @@
 - 2026-12-24T16:16 a3d: sheeptripo: tripo ok 1423520 bytes, cost $0.3 = ¥46.5 (ledger ¥247.12)
 - 2026-12-24T16:16 a3d: wolftripo: error Error: 400 [{"code":"providerError","message":"tripo responded with HTTP 429. Additional information: You have exceeded the limit of generation","responseStatusCode":429,"responseContent":"You have exceeded the limit of generation","documentation":"https://runware.ai/docs/providers/introduction","taskUUID":"da3ec65f-5093-4f26-9530-2ecd68b52b27","taskType":"3dInference","status":"error"}] (no retry: it may have been paid; check the ledger)
 - 2026-12-24T16:16 a3d: run done: ¥93.0; ledger ¥247.12 of ¥800
+- 2026-12-24T16:18 gate: 5 job(s) to make: hmedal, hbanner, hheartsheet, hcrystalsheet, hbooksheet; estimate ¥49.5; run cap ¥60; ledger ¥868.55; total cap ¥1320
+- 2026-12-24T16:19 gate: hmedal: image ok ¥9.24 (cost field 0.059587) 1024x1024, 235350 bytes (ledger ¥877.79)
+- 2026-12-24T16:19 gate: hbanner: image ok ¥8.48 (cost field 0.054733) 1024x1536, 122458 bytes (ledger ¥886.27)
+- 2026-12-24T16:20 gate: hheartsheet: image ok ¥9.46 (cost field 0.06101) 1536x1024, 105912 bytes (ledger ¥895.73)
+- 2026-12-24T16:20 gate: hcrystalsheet: image ok ¥9.47 (cost field 0.06107) 1536x1024, 112282 bytes (ledger ¥905.2)
+- 2026-12-24T16:21 gate: hbooksheet: image ok ¥9.47 (cost field 0.0611) 1536x1024, 141678 bytes (ledger ¥914.67)
+- 2026-12-24T16:21 gate: run done: ¥46.1; ledger ¥914.67 of ¥1320
