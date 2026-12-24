@@ -1,0 +1,716 @@
+[
+ {
+  "animal": "dog",
+  "colour": "sakura",
+  "robe": {
+   "L": 0.749,
+   "C": 0.131,
+   "h": 8
+  },
+  "dBg": 0.276,
+  "flags": []
+ },
+ {
+  "animal": "dog",
+  "colour": "coral",
+  "robe": {
+   "L": 0.798,
+   "C": 0.118,
+   "h": 62
+  },
+  "dBg": 0.221,
+  "flags": []
+ },
+ {
+  "animal": "dog",
+  "colour": "tamago",
+  "robe": {
+   "L": 0.883,
+   "C": 0.125,
+   "h": 91
+  },
+  "dBg": 0.156,
+  "flags": []
+ },
+ {
+  "animal": "dog",
+  "colour": "wakaba",
+  "robe": {
+   "L": 0.814,
+   "C": 0.1,
+   "h": 119
+  },
+  "dBg": 0.196,
+  "flags": []
+ },
+ {
+  "animal": "dog",
+  "colour": "mint",
+  "robe": {
+   "L": 0.77,
+   "C": 0.098,
+   "h": 192
+  },
+  "dBg": 0.24,
+  "flags": []
+ },
+ {
+  "animal": "dog",
+  "colour": "sky",
+  "robe": {
+   "L": 0.855,
+   "C": 0.067,
+   "h": 231
+  },
+  "dBg": 0.153,
+  "flags": []
+ },
+ {
+  "animal": "dog",
+  "colour": "fuji",
+  "robe": {
+   "L": 0.816,
+   "C": 0.092,
+   "h": 304
+  },
+  "dBg": 0.203,
+  "flags": []
+ },
+ {
+  "animal": "dog",
+  "colour": "ruri",
+  "robe": {
+   "L": 0.67,
+   "C": 0.148,
+   "h": 264
+  },
+  "dBg": 0.357,
+  "flags": []
+ },
+ {
+  "animal": "cat",
+  "colour": "sakura",
+  "robe": {
+   "L": 0.749,
+   "C": 0.132,
+   "h": 8
+  },
+  "dBg": 0.277,
+  "flags": [
+   "robe merges with the fur (hue 8 vs 30, dL 0.07)"
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "coral",
+  "robe": {
+   "L": 0.799,
+   "C": 0.117,
+   "h": 61
+  },
+  "dBg": 0.22,
+  "flags": []
+ },
+ {
+  "animal": "cat",
+  "colour": "tamago",
+  "robe": {
+   "L": 0.884,
+   "C": 0.123,
+   "h": 91
+  },
+  "dBg": 0.153,
+  "flags": []
+ },
+ {
+  "animal": "cat",
+  "colour": "wakaba",
+  "robe": {
+   "L": 0.815,
+   "C": 0.099,
+   "h": 119
+  },
+  "dBg": 0.195,
+  "flags": []
+ },
+ {
+  "animal": "cat",
+  "colour": "mint",
+  "robe": {
+   "L": 0.77,
+   "C": 0.098,
+   "h": 193
+  },
+  "dBg": 0.24,
+  "flags": []
+ },
+ {
+  "animal": "cat",
+  "colour": "sky",
+  "robe": {
+   "L": 0.856,
+   "C": 0.068,
+   "h": 232
+  },
+  "dBg": 0.153,
+  "flags": []
+ },
+ {
+  "animal": "cat",
+  "colour": "fuji",
+  "robe": {
+   "L": 0.817,
+   "C": 0.094,
+   "h": 304
+  },
+  "dBg": 0.203,
+  "flags": []
+ },
+ {
+  "animal": "cat",
+  "colour": "ruri",
+  "robe": {
+   "L": 0.67,
+   "C": 0.151,
+   "h": 264
+  },
+  "dBg": 0.359,
+  "flags": []
+ },
+ {
+  "animal": "rabbit",
+  "colour": "sakura",
+  "robe": {
+   "L": 0.75,
+   "C": 0.134,
+   "h": 8
+  },
+  "dBg": 0.277,
+  "flags": []
+ },
+ {
+  "animal": "rabbit",
+  "colour": "coral",
+  "robe": {
+   "L": 0.789,
+   "C": 0.125,
+   "h": 56
+  },
+  "dBg": 0.233,
+  "flags": [
+   "robe merges with the fur (hue 56 vs 46, dL 0.12)"
+  ]
+ },
+ {
+  "animal": "rabbit",
+  "colour": "tamago",
+  "robe": {
+   "L": 0.885,
+   "C": 0.127,
+   "h": 91
+  },
+  "dBg": 0.156,
+  "flags": []
+ },
+ {
+  "animal": "rabbit",
+  "colour": "wakaba",
+  "robe": {
+   "L": 0.815,
+   "C": 0.099,
+   "h": 119
+  },
+  "dBg": 0.195,
+  "flags": []
+ },
+ {
+  "animal": "rabbit",
+  "colour": "mint",
+  "robe": {
+   "L": 0.771,
+   "C": 0.097,
+   "h": 193
+  },
+  "dBg": 0.239,
+  "flags": []
+ },
+ {
+  "animal": "rabbit",
+  "colour": "sky",
+  "robe": {
+   "L": 0.857,
+   "C": 0.068,
+   "h": 231
+  },
+  "dBg": 0.152,
+  "flags": []
+ },
+ {
+  "animal": "rabbit",
+  "colour": "fuji",
+  "robe": {
+   "L": 0.818,
+   "C": 0.095,
+   "h": 304
+  },
+  "dBg": 0.203,
+  "flags": []
+ },
+ {
+  "animal": "rabbit",
+  "colour": "ruri",
+  "robe": {
+   "L": 0.67,
+   "C": 0.15,
+   "h": 265
+  },
+  "dBg": 0.358,
+  "flags": []
+ },
+ {
+  "animal": "sheep",
+  "colour": "sakura",
+  "robe": {
+   "L": 0.745,
+   "C": 0.116,
+   "h": 9
+  },
+  "dBg": 0.273,
+  "flags": []
+ },
+ {
+  "animal": "sheep",
+  "colour": "coral",
+  "robe": {
+   "L": 0.763,
+   "C": 0.112,
+   "h": 52
+  },
+  "dBg": 0.251,
+  "flags": [
+   "robe merges with the fur (hue 52 vs 51, dL 0.06)"
+  ]
+ },
+ {
+  "animal": "sheep",
+  "colour": "tamago",
+  "robe": {
+   "L": 0.868,
+   "C": 0.096,
+   "h": 89
+  },
+  "dBg": 0.148,
+  "flags": []
+ },
+ {
+  "animal": "sheep",
+  "colour": "wakaba",
+  "robe": {
+   "L": 0.806,
+   "C": 0.097,
+   "h": 117
+  },
+  "dBg": 0.202,
+  "flags": []
+ },
+ {
+  "animal": "sheep",
+  "colour": "mint",
+  "robe": {
+   "L": 0.765,
+   "C": 0.09,
+   "h": 191
+  },
+  "dBg": 0.242,
+  "flags": []
+ },
+ {
+  "animal": "sheep",
+  "colour": "sky",
+  "robe": {
+   "L": 0.844,
+   "C": 0.05,
+   "h": 231
+  },
+  "dBg": 0.157,
+  "flags": []
+ },
+ {
+  "animal": "sheep",
+  "colour": "fuji",
+  "robe": {
+   "L": 0.808,
+   "C": 0.076,
+   "h": 307
+  },
+  "dBg": 0.202,
+  "flags": []
+ },
+ {
+  "animal": "sheep",
+  "colour": "ruri",
+  "robe": {
+   "L": 0.67,
+   "C": 0.131,
+   "h": 266
+  },
+  "dBg": 0.35,
+  "flags": []
+ },
+ {
+  "animal": "wolf",
+  "colour": "sakura",
+  "robe": {
+   "L": 0.748,
+   "C": 0.129,
+   "h": 8
+  },
+  "dBg": 0.277,
+  "flags": []
+ },
+ {
+  "animal": "wolf",
+  "colour": "coral",
+  "robe": {
+   "L": 0.797,
+   "C": 0.115,
+   "h": 62
+  },
+  "dBg": 0.22,
+  "flags": []
+ },
+ {
+  "animal": "wolf",
+  "colour": "tamago",
+  "robe": {
+   "L": 0.883,
+   "C": 0.119,
+   "h": 91
+  },
+  "dBg": 0.151,
+  "flags": []
+ },
+ {
+  "animal": "wolf",
+  "colour": "wakaba",
+  "robe": {
+   "L": 0.813,
+   "C": 0.1,
+   "h": 120
+  },
+  "dBg": 0.197,
+  "flags": []
+ },
+ {
+  "animal": "wolf",
+  "colour": "mint",
+  "robe": {
+   "L": 0.769,
+   "C": 0.1,
+   "h": 193
+  },
+  "dBg": 0.242,
+  "flags": []
+ },
+ {
+  "animal": "wolf",
+  "colour": "sky",
+  "robe": {
+   "L": 0.855,
+   "C": 0.067,
+   "h": 231
+  },
+  "dBg": 0.153,
+  "flags": []
+ },
+ {
+  "animal": "wolf",
+  "colour": "fuji",
+  "robe": {
+   "L": 0.816,
+   "C": 0.091,
+   "h": 304
+  },
+  "dBg": 0.203,
+  "flags": []
+ },
+ {
+  "animal": "wolf",
+  "colour": "ruri",
+  "robe": {
+   "L": 0.728,
+   "C": 0.127,
+   "h": 268
+  },
+  "dBg": 0.297,
+  "flags": []
+ },
+ {
+  "animal": "deer",
+  "colour": "sakura",
+  "robe": {
+   "L": 0.751,
+   "C": 0.13,
+   "h": 8
+  },
+  "dBg": 0.274,
+  "flags": []
+ },
+ {
+  "animal": "deer",
+  "colour": "coral",
+  "robe": {
+   "L": 0.838,
+   "C": 0.097,
+   "h": 69
+  },
+  "dBg": 0.176,
+  "flags": [
+   "robe merges with the fur (hue 69 vs 53, dL 0.11)"
+  ]
+ },
+ {
+  "animal": "deer",
+  "colour": "tamago",
+  "robe": {
+   "L": 0.885,
+   "C": 0.122,
+   "h": 92
+  },
+  "dBg": 0.152,
+  "flags": []
+ },
+ {
+  "animal": "deer",
+  "colour": "wakaba",
+  "robe": {
+   "L": 0.816,
+   "C": 0.1,
+   "h": 120
+  },
+  "dBg": 0.194,
+  "flags": []
+ },
+ {
+  "animal": "deer",
+  "colour": "mint",
+  "robe": {
+   "L": 0.772,
+   "C": 0.1,
+   "h": 193
+  },
+  "dBg": 0.239,
+  "flags": []
+ },
+ {
+  "animal": "deer",
+  "colour": "sky",
+  "robe": {
+   "L": 0.857,
+   "C": 0.068,
+   "h": 231
+  },
+  "dBg": 0.152,
+  "flags": []
+ },
+ {
+  "animal": "deer",
+  "colour": "fuji",
+  "robe": {
+   "L": 0.818,
+   "C": 0.092,
+   "h": 304
+  },
+  "dBg": 0.201,
+  "flags": []
+ },
+ {
+  "animal": "deer",
+  "colour": "ruri",
+  "robe": {
+   "L": 0.672,
+   "C": 0.15,
+   "h": 264
+  },
+  "dBg": 0.357,
+  "flags": []
+ },
+ {
+  "animal": "mouse",
+  "colour": "sakura",
+  "robe": {
+   "L": 0.752,
+   "C": 0.133,
+   "h": 8
+  },
+  "dBg": 0.275,
+  "flags": []
+ },
+ {
+  "animal": "mouse",
+  "colour": "coral",
+  "robe": {
+   "L": 0.82,
+   "C": 0.11,
+   "h": 55
+  },
+  "dBg": 0.199,
+  "flags": [
+   "robe merges with the fur (hue 55 vs 53, dL 0.12)"
+  ]
+ },
+ {
+  "animal": "mouse",
+  "colour": "tamago",
+  "robe": {
+   "L": 0.887,
+   "C": 0.13,
+   "h": 91
+  },
+  "dBg": 0.156,
+  "flags": []
+ },
+ {
+  "animal": "mouse",
+  "colour": "wakaba",
+  "robe": {
+   "L": 0.817,
+   "C": 0.1,
+   "h": 119
+  },
+  "dBg": 0.193,
+  "flags": []
+ },
+ {
+  "animal": "mouse",
+  "colour": "mint",
+  "robe": {
+   "L": 0.773,
+   "C": 0.099,
+   "h": 192
+  },
+  "dBg": 0.237,
+  "flags": []
+ },
+ {
+  "animal": "mouse",
+  "colour": "sky",
+  "robe": {
+   "L": 0.86,
+   "C": 0.068,
+   "h": 231
+  },
+  "dBg": 0.15,
+  "flags": []
+ },
+ {
+  "animal": "mouse",
+  "colour": "fuji",
+  "robe": {
+   "L": 0.82,
+   "C": 0.093,
+   "h": 304
+  },
+  "dBg": 0.2,
+  "flags": []
+ },
+ {
+  "animal": "mouse",
+  "colour": "ruri",
+  "robe": {
+   "L": 0.672,
+   "C": 0.15,
+   "h": 264
+  },
+  "dBg": 0.356,
+  "flags": []
+ },
+ {
+  "animal": "koala",
+  "colour": "sakura",
+  "robe": {
+   "L": 0.752,
+   "C": 0.133,
+   "h": 8
+  },
+  "dBg": 0.275,
+  "flags": []
+ },
+ {
+  "animal": "koala",
+  "colour": "coral",
+  "robe": {
+   "L": 0.801,
+   "C": 0.118,
+   "h": 62
+  },
+  "dBg": 0.219,
+  "flags": []
+ },
+ {
+  "animal": "koala",
+  "colour": "tamago",
+  "robe": {
+   "L": 0.888,
+   "C": 0.13,
+   "h": 91
+  },
+  "dBg": 0.156,
+  "flags": []
+ },
+ {
+  "animal": "koala",
+  "colour": "wakaba",
+  "robe": {
+   "L": 0.817,
+   "C": 0.099,
+   "h": 120
+  },
+  "dBg": 0.193,
+  "flags": []
+ },
+ {
+  "animal": "koala",
+  "colour": "mint",
+  "robe": {
+   "L": 0.773,
+   "C": 0.099,
+   "h": 193
+  },
+  "dBg": 0.238,
+  "flags": []
+ },
+ {
+  "animal": "koala",
+  "colour": "sky",
+  "robe": {
+   "L": 0.86,
+   "C": 0.07,
+   "h": 231
+  },
+  "dBg": 0.151,
+  "flags": []
+ },
+ {
+  "animal": "koala",
+  "colour": "fuji",
+  "robe": {
+   "L": 0.82,
+   "C": 0.095,
+   "h": 304
+  },
+  "dBg": 0.201,
+  "flags": []
+ },
+ {
+  "animal": "koala",
+  "colour": "ruri",
+  "robe": {
+   "L": 0.672,
+   "C": 0.151,
+   "h": 264
+  },
+  "dBg": 0.358,
+  "flags": []
+ }
+]

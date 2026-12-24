@@ -1,0 +1,10 @@
+{
+ "note": "per animal:colour tint overrides from the 64-combo QA (design/spec/moon-core/profile-default/qa, PROFILE-DEFAULT.md section QA). Keys 'animal:colour' -> region -> partial {L,C,h}. Read by palettes.ts and scripts/profile/palette-data.mjs.",
+ "overrides": {
+  "wolf:ruri": { "robe": { "L": 0.73, "C": 0.15, "h": 268 }, "trim": { "L": 0.9 } },
+  "sheep:coral": { "robe": { "L": 0.77, "C": 0.125, "h": 52 }, "boot": { "L": 0.74, "h": 52 } },
+  "deer:coral": { "robe": { "L": 0.84, "C": 0.1, "h": 68 } },
+  "mouse:coral": { "robe": { "L": 0.82, "C": 0.12, "h": 55 } },
+  "rabbit:coral": { "robe": { "L": 0.79, "C": 0.125, "h": 56 } }
+ }
+}
