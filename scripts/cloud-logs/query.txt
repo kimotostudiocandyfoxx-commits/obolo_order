@@ -1,4 +1,3 @@
 # one Cloud Logging filter per line (comment lines start with #); freshness in FRESHNESS below
-FRESHNESS=2d
-resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-core" AND (jsonPayload.msg:"figure job" OR jsonPayload.msg:"head3d" OR jsonPayload.msg:"head job" OR jsonPayload.msg:"job")
-resource.type="cloud_run_revision" AND resource.labels.service_name="obolo-core" AND httpRequest.requestUrl:"face-photo" AND httpRequest.requestMethod="POST"
+FRESHNESS=1h
+resource.type="cloud_run_job" AND resource.labels.job_name="obolo-core-cast"
