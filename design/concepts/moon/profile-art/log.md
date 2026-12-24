@@ -73,3 +73,10 @@
 - 2026-12-24T04:25 wolf: ok ¥8.86 (total ¥44.3) 207 KB
 - 2026-12-24T04:25 sheep: ok ¥8.87 (total ¥53.2) 186 KB
 - 2026-12-24T04:25 run done (animal): ¥53.20
+- 2026-12-24T04:51 hood-fox: ok ¥9.61 (total ¥9.6) 247 KB
+- 2026-12-24T04:51 hood-cat: ok ¥9.59 (total ¥19.2) 194 KB
+- 2026-12-24T04:52 hood-rabbit: ok ¥9.62 (total ¥28.8) 170 KB
+- 2026-12-24T04:52 hood-bear: ok ¥9.58 (total ¥38.4) 206 KB
+- 2026-12-24T04:52 hood-wolf: ok ¥9.59 (total ¥48.0) 214 KB
+- 2026-12-24T04:53 hood-sheep: ok ¥9.60 (total ¥57.6) 196 KB
+- 2026-12-24T04:53 run done (hood): ¥57.58
