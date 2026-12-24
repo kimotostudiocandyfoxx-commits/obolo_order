@@ -206,3 +206,8 @@
 - 2026-12-24T07:54 clasp-deer: ok ¥8.45 (total ¥50.7) 192 KB
 - 2026-12-24T07:54 clasp-fox: ok ¥8.46 (total ¥59.2) 197 KB
 - 2026-12-24T07:54 run done (clasp): ¥59.21
+- 2026-12-24T07:56 float-FL1-front: ok ¥9.26 (total ¥9.3) 106 KB
+- 2026-12-24T07:56 float-FL1-side: ok ¥9.29 (total ¥18.5) 61 KB
+- 2026-12-24T07:57 float-FL2-front: ok ¥9.31 (total ¥27.9) 111 KB
+- 2026-12-24T07:57 float-FL2-side: ok ¥9.33 (total ¥37.2) 77 KB
+- 2026-12-24T07:57 run done (monban-float): ¥37.19
