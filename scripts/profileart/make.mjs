@@ -1105,5 +1105,35 @@ if (TASK === 'robe') {
   }
 }
 
+// ---- NN: fox without forehead mark; rabbit and bear without nose + rounder mochi-like face outline. env ANIMALS = subset (fox,rabbit,bear) ----
+if (TASK === 'nn') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.0;
+  const R = 'scripts/profileart/refs/';
+  const KEEP = 'keep EVERYTHING else exactly the same (same character, identity, proportions, pose, arms, robe colour and trim, clasp gem, cords and tassels, trousers, boots, tail, ears, sunglasses and lashes if any, drawing touch, cream background, position and size in the picture). ';
+  const P = {
+    fox: `EDIT the reference picture: ${KEEP}The ONLY change: remove the small blue three-leaf mark on the forehead completely (clean white fur there). Keep the blue cheek swirls, the blue ear insides, the nose and the round face exactly as they are. `,
+    rabbit: `EDIT the reference picture: ${KEEP}Changes only on the FACE: remove the nose and its muzzle details ENTIRELY (no nose dot, no philtrum line, no muzzle shape; only the sunglasses, the rosy cheek blushes and the small curved smile remain), and make the face outline a smooth ROUND, mochi-like head and cheek contour (slightly wider, fuller cheeks, no pointed muzzle outline). The ears stay exactly as they are. `,
+    bear: `EDIT the reference picture: ${KEEP}Changes only on the FACE: remove the nose and the cream muzzle patch ENTIRELY (no nose dot, no philtrum line, no muzzle shape; only the sunglasses, the cheek colour and the small curved smile remain, on plain fur), and make the face outline a smooth ROUND, mochi-like head and cheek contour (slightly wider, fuller cheeks, no muzzle bulge). The round ears stay exactly as they are, and the cheek swirls stay. `,
+  };
+  const ids = (process.env.ANIMALS || 'fox,rabbit,bear').split(',');
+  for (const id of ids) {
+    if (!P[id]) { log(`nn-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded, stopping`); continue; }
+    const pr = P[id] + 'Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. ';
+    const refs = [uri(readFileSync(`${R}nn-${id}.jpg`))];
+    writeFileSync(`${OUT}/prompt-nn-${id}.txt`, pr);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: pr, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/nn-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`nn-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`nn-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
