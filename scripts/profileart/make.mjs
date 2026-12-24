@@ -1695,5 +1695,31 @@ if (TASK === 'g14') {
   }
 }
 
+// ---- G15: hamster variants H1 (golden) and H2 (dwarf) from the mouse base. ref g15-mouse.jpg. env ANIMALS = subset ----
+if (TASK === 'g15') {
+  const { readFileSync } = await import('node:fs');
+  const V = {
+    H1: 'a GOLDEN HAMSTER painting: warm golden-tan fur on the head and back with a cream muzzle / belly / lower face area, slightly FULLER PUFFY CHEEKS (cheek pouches, a rounder wider lower face), a TINY ROUND tail nub instead of the long thin tail (the long tail is removed completely), a small rosy-yellow-peach blush',
+    H2: 'a DWARF HAMSTER painting: white face and cheeks with soft grey-brown fur on the top of the head, a thin dark grey-brown DORSAL STRIPE running down from the forehead between the ears, fuller puffy cheeks, a TINY ROUND tail nub instead of the long thin tail (the long tail is removed completely)',
+  };
+  const ids = (process.env.ANIMALS || 'H1,H2').split(',');
+  let est = 11.0;
+  for (const id of ids) {
+    if (!V[id]) { log(`g15-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
+    const p = `EDIT the reference picture (a mouse): turn it into ${V[id]}. Keep EVERYTHING else exactly the same: the same wide, low, plush head outline and the same BIG ROUND ears (same size and position, soft yellow-tinted pink insides), the body, pose and proportions, the omega mouth, no nose, no brows, the round sunglasses, the butter-yellow robe and cream trim, the pale pearl clasp with cream cords and tassels, the dark trousers, the large white boots with yellow accents, the drawing touch and the cream background, position and size. The whiskers may stay. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+    writeFileSync(`${OUT}/prompt-g15-${id}.txt`, p);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: [uri(readFileSync('scripts/profileart/refs/g15-mouse.jpg'))] } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/g15-hamster-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`g15-hamster-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`g15-hamster-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
