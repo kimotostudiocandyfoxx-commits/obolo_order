@@ -21,7 +21,10 @@ const mat = createAnimalMaterial({ map: orig.map!, maskA: await loadTex(`${base}
 const plain = new THREE.MeshBasicMaterial({ map: orig.map! }); orig.map!.colorSpace = THREE.NoColorSpace;
 (mesh as unknown as THREE.Mesh).material = mat; scene.add(gltf.scene);
 const centre = new THREE.Vector3(0, 0.5, 0);
+// UV-space dump: the same material on a full-screen quad whose uv = the pixel (1024x1024 canvas, orthographic): the output is the recoloured albedo atlas texel by texel
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); const ocam = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0, 2); ocam.position.z = 1;
 (window as any).__a3d = {
+  uvdump(colour: string) { mat.setTints(tintsOf(animal as any, colour as any)); const sc = new THREE.Scene(); sc.add(quad); const g = quad.geometry as THREE.PlaneGeometry; const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); uv.needsUpdate = true; renderer.setSize(1024, 1024); renderer.setPixelRatio(1); renderer.render(sc, ocam); for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); return renderer.domElement.toDataURL('image/png'); },
   ready: true,
   /** colour: member colour id or 'src' (plain albedo, no recolour); yawDeg: turn of the model (0 = front) */
   show(colour: string, yawDeg: number, opts: { dist?: number; y?: number; fov?: number } = {}) {

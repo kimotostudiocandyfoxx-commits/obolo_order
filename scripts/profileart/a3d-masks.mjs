@@ -68,13 +68,14 @@ console.log('calibration', JSON.stringify(cal), 'cost', best.toFixed(1), 'cover'
 const okl = new Float32Array(W * H * 3); for (let o = 0; o < W * H; o++) if (cover[o]) { const q = rgbToOklab(TD[o * 3], TD[o * 3 + 1], TD[o * 3 + 2]); okl[o * 3] = q[0]; okl[o * 3 + 1] = q[1]; okl[o * 3 + 2] = q[2]; }
 const blur3 = async (arr, ch, sigma) => { const buf = Buffer.alloc(W * H * ch * 4); const f = new Float32Array(buf.buffer, buf.byteOffset, W * H * ch); f.set(arr); return null; };
 // local mean / std of L in a (2r+1)^2 box (cover-aware)
-const R2 = 3; const mL = new Float32Array(W * H), sL = new Float32Array(W * H), mA = new Float32Array(W * H), mB = new Float32Array(W * H);
+const R2 = +(process.env.A3D_R2 ?? 2); const mL = new Float32Array(W * H), sL = new Float32Array(W * H), mA = new Float32Array(W * H), mB = new Float32Array(W * H);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
   const o = y * W + x; if (!cover[o]) continue; let s = 0, s2 = 0, a = 0, b = 0, n = 0;
   for (let dy = -R2; dy <= R2; dy++) for (let dx = -R2; dx <= R2; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const q = yy * W + xx; if (!cover[q]) continue; const L = okl[q * 3]; s += L; s2 += L * L; a += okl[q * 3 + 1]; b += okl[q * 3 + 2]; n++; }
   mL[o] = s / n; sL[o] = Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)); mA[o] = a / n; mB[o] = b / n;
 }
-const FD = 8, feat = (o) => [mL[o] * 3, mA[o] * 6, mB[o] * 6, sL[o] * 8, okl[o * 3] * 1.0, POS[o * 3] * 0.7, POS[o * 3 + 1] * 1.0, POS[o * 3 + 2] * 0.7];
+const WC = +(process.env.A3D_WC ?? 12), WP = +(process.env.A3D_WP ?? 0.4);
+const FD = 10, feat = (o) => [mL[o] * 3, mA[o] * WC * 0.7, mB[o] * WC * 0.7, sL[o] * 8, okl[o * 3] * 2, okl[o * 3 + 1] * WC, okl[o * 3 + 2] * WC, POS[o * 3] * WP, POS[o * 3 + 1] * WP * 1.4, POS[o * 3 + 2] * WP];
 // ---------- training set from the front projection
 const train = [], trainLab = [];
 let agree = 0, tot = 0;

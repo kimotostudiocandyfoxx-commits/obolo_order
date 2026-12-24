@@ -3,7 +3,8 @@
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 const sharp = createRequire(`${process.env.M3D_TOOLS || process.cwd() + '/tools'}/`)('sharp');
-const [a, sheet, si = 1, bi = 2] = process.argv.slice(2);
+const FLIP = process.argv.includes('--flip-back'); // mirror the back view (a sheet whose back-view tail sits on the wrong side)
+const [a, sheet, si = 1, bi = 2] = process.argv.slice(2).filter((x) => !x.startsWith('--'));
 const bbox = async (buf, T = 236) => { const { data, info } = await sharp(buf).removeAlpha().raw().toBuffer({ resolveWithObject: true }); let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) { const i = (y * info.width + x) * 3; if (Math.min(data[i], data[i + 1], data[i + 2]) < T) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } return { x0, y0, x1, y1, w: info.width, h: info.height }; };
 const fb = await bbox(`scripts/profileart/a3d-refs/${a}-front.jpg`);
 const FH = fb.y1 - fb.y0 + 1; console.log('front bbox', fb);
@@ -17,7 +18,7 @@ mkdirSync('scripts/profileart/a3d-refs/views', { recursive: true });
 for (const [name, idx] of [['side', +si], ['back', +bi]]) {
   const part = await sharp(sheet).extract({ left: cuts[idx], top: 0, width: cuts[idx + 1] - cuts[idx], height: meta.height }).flatten({ background: '#fff' }).toBuffer();
   const b = await bbox(part); const bh = b.y1 - b.y0 + 1, bw = b.x1 - b.x0 + 1, k = FH / bh;
-  const crop = await sharp(part).extract({ left: b.x0, top: b.y0, width: bw, height: bh }).resize(Math.round(bw * k), FH).toBuffer();
+  let cr = sharp(part).extract({ left: b.x0, top: b.y0, width: bw, height: bh }).resize(Math.round(bw * k), FH); if (FLIP && name === 'back') cr = cr.flop(); const crop = await cr.toBuffer();
   const left = Math.round(512 - (bw * k) / 2), top = fb.y0;
   await sharp({ create: { width: 1024, height: 1536, channels: 3, background: '#ffffff' } }).composite([{ input: crop, left: Math.max(0, left), top }]).jpeg({ quality: 93 }).toFile(`scripts/profileart/a3d-refs/views/${a}-${name}.jpg`);
   console.log(name, 'bbox', b, 'scale', k.toFixed(3));

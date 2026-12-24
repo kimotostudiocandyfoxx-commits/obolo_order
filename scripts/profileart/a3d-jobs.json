@@ -208,6 +208,18 @@
    ],
    "faceLimit": 16000,
    "estYen": 47
+  },
+  {
+   "id": "cattripo2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/views/cat-side.jpg",
+    "scripts/profileart/a3d-refs/views/cat-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47
   }
  ]
 }
