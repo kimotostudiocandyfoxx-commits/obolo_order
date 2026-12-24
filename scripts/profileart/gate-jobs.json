@@ -275,6 +275,46 @@
     1024
    ],
    "estYen": 9.5
+  },
+  {
+   "id": "cypresstripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/gate-refs/views/cypress-front.jpg"
+   ],
+   "faceLimit": 3000,
+   "estYen": 46.5
+  },
+  {
+   "id": "treetripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/gate-refs/views/tree-front.jpg"
+   ],
+   "faceLimit": 4500,
+   "estYen": 46.5
+  },
+  {
+   "id": "urntripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/gate-refs/views/urn-front.jpg"
+   ],
+   "faceLimit": 2500,
+   "estYen": 46.5
+  },
+  {
+   "id": "housetripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/gate-refs/views/house-front.jpg"
+   ],
+   "faceLimit": 3500,
+   "estYen": 46.5
   }
  ]
 }

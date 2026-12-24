@@ -25,12 +25,12 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
   const radial = (n: number) => Math.max(8, Math.round(n * seg));
   const stone: Part[] = [], hulls: Part[] = [];
   // ?gate=gen: the arch and the temple building are collected apart so they can be swapped for the generated models
-  const archP: Part[] = [], archH: Part[] = [], templeP: Part[] = [], templeH: Part[] = [];
+  const archP: Part[] = [], archH: Part[] = [], templeP: Part[] = [], templeH: Part[] = [], sideP: Part[] = [], sideH: Part[] = [];
   let cur = stone, curH = hulls;
   const wantOutline = o.outline !== false;
   const hull = (g: Part, m?: THREE.Matrix4) => { if (!wantOutline) return; const c = g.index ? g.toNonIndexed() : g.clone(); c.deleteAttribute('uv'); for (const k of Object.keys(c.attributes)) if (k !== 'position' && k !== 'normal') c.deleteAttribute(k); if (m) c.applyMatrix4(m); curH.push(c); };
   const add = (g: Part, c: THREE.ColorRepresentation | ((p: THREE.Vector3) => THREE.ColorRepresentation), m: THREE.Matrix4, outlined = true) => { cur.push(paint(g, c, m)); if (outlined) hull(g, m); };
-  const into = (k: 'base' | 'arch' | 'temple') => { if (!o.gen) { cur = stone; curH = hulls; return; } cur = k === 'arch' ? archP : k === 'temple' ? templeP : stone; curH = k === 'arch' ? archH : k === 'temple' ? templeH : hulls; };
+  const into = (k: 'base' | 'arch' | 'temple' | 'side') => { if (!o.gen) { cur = stone; curH = hulls; return; } cur = k === 'arch' ? archP : k === 'temple' ? templeP : k === 'side' ? sideP : stone; curH = k === 'arch' ? archH : k === 'temple' ? templeH : k === 'side' ? sideH : hulls; };
 
   // ---- the gate: two pillars with capitals, the round arch, the ringed-planet emblem and the star above it ----
   const GX = 3.5;
@@ -68,13 +68,15 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
   into('arch');
   for (const sx of [-1, 1]) { add(new THREE.ConeGeometry(0.95, 3.4, radial(14)), ROOF, T(sx * GX, 7.1 + 1.7, GATE_Z)); cur.push(paint(new THREE.SphereGeometry(0.14, 6, 5), PAL.gold, T(sx * GX, 10.6, GATE_Z))); }
   into('base');
-  for (const sx of [-1, 1]) { spire(sx * 7.8, 10.5, 1.05); into('arch'); spire(sx * 5.6, 8.0, 0.55); into('base'); }
+  for (const sx of [-1, 1]) { into('side'); spire(sx * 7.8, 10.5, 1.05); into('arch'); spire(sx * 5.6, 8.0, 0.55); into('base'); }
   const tower = (x: number, z: number) => {
     add(new THREE.CylinderGeometry(1.7, 1.8, 3.6, radial(20)), CREAM, T(x, 1.8, z));
     add(new THREE.SphereGeometry(1.85, radial(20), 10, 0, Math.PI * 2, 0, Math.PI / 2), '#cbbfe8', T(x, 3.6, z));
     cur.push(paint(new THREE.TorusGeometry(1.8, 0.08, 5, radial(20)), PAL.gold, TR(x, 3.62, z, Math.PI / 2)));
   };
+  into('side');
   for (const sx of [-1, 1]) tower(sx * 11.8, GATE_Z - 0.5);
+  into('base');
 
   // ---- the temple building at the end of the path: cream base, the glass dome on a drum, flanking spires, steps, the arched main door ----
   into('temple');
@@ -114,7 +116,7 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
   if (om && hulls.length) group.add(Object.assign(new THREE.Mesh(keep(merge(hulls)), om), { frustumCulled: false }));
   /** the procedural arch / temple stand-ins (only with ?gate=gen): visible until the generated model is in */
   const standIn: THREE.Object3D[] = [];
-  if (o.gen) for (const [ps, hs] of [[archP, archH], [templeP, templeH]] as const) {
+  if (o.gen) for (const [ps, hs] of [[archP, archH], [templeP, templeH], [sideP, sideH]] as const) {
     const m = new THREE.Mesh(keep(merge(ps)), stoneMat); m.frustumCulled = false; group.add(m); standIn.push(m);
     if (om && hs.length) { const h = new THREE.Mesh(keep(merge(hs)), om); h.frustumCulled = false; group.add(h); standIn.push(h); }
   }
@@ -192,12 +194,24 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
   if (o.gen) {
     // placement: the model's bounding box is centred in x; arch: z centre 0.17 behind its front face; temple: the door wall is at z +4.7 inside the model, so it lands on DOOR_Z (the exit rectangle)
     const place: Record<string, THREE.Vector3> = { arch: new THREE.Vector3(0, 0, GATE_Z - 0.17), temple: new THREE.Vector3(0, 0, DOOR_Z - 4.7) };
-    void Promise.all((['arch', 'temple'] as const).map((n) => loadGateGlb(n))).then((gl) => {
+    // instanced pieces (one draw each): the domed side towers (A3) and the spires with banners (A4; the right-hand ones are mirrored so every banner points at the path)
+    const inst: Record<string, { x: number; z: number; s: number; mirror?: boolean }[]> = {
+      tower: [-1, 1].map((sx) => ({ x: sx * 11.8, z: GATE_Z - 0.5, s: 1 })),
+      spire: [-1, 1].flatMap((sx) => [{ x: sx * 7.9, z: GATE_Z, s: 1, mirror: sx > 0 }, { x: sx * 13.4, z: GATE_Z, s: 0.86, mirror: sx > 0 }]),
+    };
+    const names = ['arch', 'temple', 'tower', 'spire'] as const;
+    void Promise.all(names.map((n) => loadGateGlb(n))).then((gl) => {
       if (gone) return;
       gl.forEach((g, i) => {
-        const n = i === 0 ? 'arch' : 'temple';
+        const n = names[i];
         const mat = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(g.map) }), 'ggen'));
-        const mesh = new THREE.Mesh(keep(g.geo), mat); mesh.position.copy(place[n]); mesh.frustumCulled = false; group.add(mesh);
+        if (inst[n]) {
+          const im = new THREE.InstancedMesh(keep(g.geo), mat, inst[n].length), m4 = new THREE.Matrix4();
+          inst[n].forEach((p, k) => im.setMatrixAt(k, m4.compose(new THREE.Vector3(p.x, 0, p.z), new THREE.Quaternion(), new THREE.Vector3((p.mirror ? -1 : 1) * p.s, p.s, p.s))));
+          im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; group.add(im); disposables.push(im);
+        } else {
+          const mesh = new THREE.Mesh(keep(g.geo), mat); mesh.position.copy(place[n]); mesh.frustumCulled = false; group.add(mesh);
+        }
         // no inverted-hull outline on the generated models: their painted textures already carry the thin brown ink line, and a low-poly hull leaks out at the spires (tried: brown wedges)
       });
       for (const ob of standIn) ob.visible = false;

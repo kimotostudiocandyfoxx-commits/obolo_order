@@ -30,4 +30,4 @@ export async function loadGateGlb(name: string): Promise<GateGlb> {
   return { geo, map, hull };
 }
 /** start fetching at module evaluation when `?gate=gen` is in the address (the gate front is the first scene) */
-if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('gate') === 'gen') for (const n of ['arch', 'temple']) void preloadGateGlb(n).catch(() => undefined);
+if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('gate') === 'gen') for (const n of ['arch', 'temple', 'tower', 'spire']) void preloadGateGlb(n).catch(() => undefined);
