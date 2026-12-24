@@ -9,7 +9,7 @@ import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
 import { createMoonBodyHero, type MoonBodyHero } from '@/components/moon3d/heroRender';
 import { toonRamp } from '@/components/moon3d/paint';
-import { HALL_COLUMNS, exitAt, newWalk, planStationTap, settle, steerTo, stepWalk, type Area, type StationId, type WalkInput } from '@/lib/temple/hall';
+import { HALL_COLUMNS, exitAt, newWalk, planStationTap, settle, steerTo, TEMPLE_SPEED_K, HALL_CAM, GATE_CAM, stepWalk, type Area, type StationId, type WalkInput } from '@/lib/temple/hall';
 import { buildHall, type HallBuild, type LampId } from './hallBuild';
 import { buildGate, type GateBuild } from './gateBuild';
 import type { FloorId } from './templeArt';
@@ -66,11 +66,10 @@ export type TempleOpts = {
   reduced?: boolean;
 };
 /** the hall's camera: a little lower and wider than the Moon's (33 deg, 30 J, fov 38) so the columns, the ring and the rocket are in view; the controls are the Moon's */
-export const HALL_CAM = { pitch: 27, dist: 10.5, fov: 54 } as const;
+export { HALL_CAM, GATE_CAM };
 /** the roll of the floor relative to the Moon's JUP_BEND: gentle (the hall is long) */
 export const HALL_BEND_K = 0.16;
 /** the gate front: a little lower and wider so the sky, the spires and the dome are in view; the globe bend a touch gentler (the path is long) */
-export const GATE_CAM = { pitch: 21, dist: 10.5, fov: 56 } as const;
 export const GATE_BEND_K = 0.1;
 /** the arrival swoop: the camera starts low and far (the whole hall, the dome and the ring in view) and settles to the walking view over INTRO_S seconds once the hero is in */
 export const INTRO = { pitch: 9, dist: 14, lookY: 5.2, seconds: 4.6 } as const;
@@ -314,7 +313,7 @@ export function createTempleWorld(o: TempleOpts) {
     const want = running || (keys.has('shift') && inp.hold) ? 1 : dn && inp.hold ? runTarget(steerL) : 0;
     runBlend = stepBlend(runBlend, want, dt * (inp.hold ? 1 : 0.6));
     const speedJ = running ? walkSpeedJ(SC.HERO_H_J) + (runSpeedJ(SC.HERO_H_J) - walkSpeedJ(SC.HERO_H_J)) * 0.65 : speedAt(runBlend, SC.HERO_H_J);
-    const speedU = speedJ * U;
+    const speedU = speedJ * U * TEMPLE_SPEED_K; // x1.5: the same on-screen speed as the Moon plaza (hall.ts TEMPLE_SPEED_K)
     if (!tele) stepWalk(A, st, inp, dt, speedU);
     P.x = st.x; P.z = st.z; P.yaw = Math.PI - st.face;
     P.speed = Math.hypot(st.vx, st.vz);
@@ -324,9 +323,9 @@ export function createTempleWorld(o: TempleOpts) {
     player.position.set(P.x, bendY(P.x, P.z), P.z);
     player.rotation.set(runLean(P.speed / U, SC.HERO_H_J) * 0.0, P.yaw, 0, 'YXZ');
     if (bodyHero) {
-      const sj = P.speed / U, rk = smooth(walkSpeedJ(SC.HERO_H_J), runSpeedJ(SC.HERO_H_J), sj);
+      const sj = P.speed / U / TEMPLE_SPEED_K, rk = smooth(walkSpeedJ(SC.HERO_H_J), runSpeedJ(SC.HERO_H_J), sj);
       bodyHero.drive(sj < 0.3 ? 'idle' : rk > 0.5 ? 'run' : 'walk', P.speed, rk);
-      bodyHero.tick(dt * (P.speed / U > 0.3 ? cycleRate(P.speed / U, SC.HERO_H_J) : 1));
+      bodyHero.tick(dt * (sj > 0.3 ? cycleRate(sj, SC.HERO_H_J) * Math.sqrt(TEMPLE_SPEED_K) : 1));
     }
     shadow(P.x, P.z, SC.HERO_H_U * 0.34);
     if (monban && A.monban && !monban.ownShadow) shadow(A.monban.x, A.monban.z, 0.62);

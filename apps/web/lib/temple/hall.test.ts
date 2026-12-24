@@ -109,3 +109,11 @@ describe('the gate front', () => {
     expect(w2.z).toBeGreaterThan(-1.5); // held back by the wall line (z = -2)
   });
 });
+
+describe('temple walking speed = the Moon plaza on screen', () => {
+  it('the shared factor matches the hall camera exactly and the gate camera within 5 %', async () => {
+    const { screenSpeedK, TEMPLE_SPEED_K, HALL_CAM, GATE_CAM } = await import('./hall');
+    expect(Math.abs(screenSpeedK(HALL_CAM.fov, HALL_CAM.dist) - TEMPLE_SPEED_K)).toBeLessThan(0.02);
+    expect(Math.abs(screenSpeedK(GATE_CAM.fov, GATE_CAM.dist) / TEMPLE_SPEED_K - 1)).toBeLessThan(0.05);
+  });
+});

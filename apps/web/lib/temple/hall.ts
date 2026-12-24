@@ -5,7 +5,7 @@
  * Adding a second area later (the meadow / the gate / the exterior): write another `Area` next to HALL (its own bounds, solids, spots) and register it in lib/temple/areas.ts;
  * the world, the walking step and the station triggers below only ever read an Area.
  */
-import { U, SPEED } from '@/lib/moon3d/feel';
+import { U, SPEED, CAM_J, HERO_H } from '@/lib/moon3d/feel';
 
 export type Solid = { x: number; z: number; r: number };
 export type StationId = 'invite' | 'mana' | 'rules';
@@ -146,3 +146,16 @@ export function steerTo(hero: Spot, goal: Spot, arriveR = 0.35): { dx: number; d
   if (d <= arriveR) return { dx: 0, dz: 0, arrived: true, dist: d };
   return { dx: dx / d, dz: dz / d, arrived: false, dist: d };
 }
+
+/**
+ * ONE walking speed for the temple (gate front and hall), matched to the Moon plaza ON SCREEN (owner: the gate felt slow). The ground speed in hero heights per second was already the
+ * Moon's (steer.ts walkSpeedJ / runSpeedJ, 5.0 / 7.7 Jupiter units per second), but the temple cameras are wider (gate fov 56, hall 54, against the Moon's 38), so the same speed drew the
+ * hero about 0.65 times as large and moved the picture about 0.65 times as fast. TEMPLE_SPEED_K scales the temple speed by the ratio of the visible ground per screen height:
+ *   gate  tan(56/2)/tan(38/2) x (10.5 / (30/2.9)) = 1.57     hall  tan(54/2)/tan(38/2) x same = 1.50     shared value 1.5 (hall exact, gate within 4 %)
+ */
+export const MOON_CAM_HEIGHTS = CAM_J.dist / HERO_H;
+export const screenSpeedK = (fov: number, dist: number) => (Math.tan((fov * Math.PI) / 360) / Math.tan((CAM_J.fov * Math.PI) / 360)) * (dist / MOON_CAM_HEIGHTS);
+export const TEMPLE_SPEED_K = 1.5;
+/** the cameras (pitch deg, distance in avatar heights, vertical fov deg); here so the speed factor and its test stay pure */
+export const HALL_CAM = { pitch: 27, dist: 10.5, fov: 54 } as const;
+export const GATE_CAM = { pitch: 21, dist: 10.5, fov: 56 } as const;
