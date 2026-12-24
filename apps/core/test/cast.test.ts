@@ -16,7 +16,7 @@ import { makeWorld, testConfig, type World } from './setup';
 
 const PEPPER = 'c'.repeat(40);
 const OWNER_EMAIL = 'owner.secret@example.com';
-const sharp = createRequire(import.meta.url)('sharp') as never;
+const sharp = createRequire(__filename)('sharp') as never;
 const worlds: World[] = [];
 afterAll(async () => void (await Promise.all(worlds.map((x) => x.close()))));
 
