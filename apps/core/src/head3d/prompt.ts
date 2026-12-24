@@ -1,7 +1,7 @@
 /** words for the ears of each animal id (same table as the figure prompt, shortened for a head-only picture) */
 const EARS: Record<string, string> = {
   dog: 'brown floppy dog ears', cat: 'pointed upright cat ears', bear: 'small round brown bear ears', rabbit: 'long upright white rabbit ears',
-  sheep: 'small curly ram horns beside white sheep ears', wolf: 'pointed grey wolf ears', panda: 'round cream panda ears',
+  sheep: 'small curly ram horns beside white sheep ears', wolf: 'pointed grey wolf ears', deer: 'large soft leaf-shaped fawn deer ears with pink insides',
   tiger: 'small round orange tiger ears', fox: 'pointed orange fox ears', squirrel: 'small red squirrel ears with tufts',
 };
 export const earsOf = (id: string): string => EARS[id] ?? `${id.replace(/-/g, ' ')} ears`;
@@ -27,7 +27,7 @@ export const sidePrompt = (earsId: string, side: 'left' | 'back', fix = ''): str
   }. ${ORTHO}${fixed(fix)}`;
 
 export const FRONT_Q = (earsId: string): string =>
-  `Picture A is a finished chibi character with round dark sunglasses and ${earsOf(earsId)}; picture B should be ONLY the head of the same character. Check B strictly. Fields: "oneHead" (exactly one head, true/false), "clothes" (B shows robe, hood, collar, shoulders or any clothing below the neck, true/false), "glasses" (round dark sunglasses fully cover both eyes, true/false), "ears" (${earsOf(earsId)} are on the head, true/false), "earCount" (how many animal ears you can count on the head, an integer: exactly 2 is right, a third ear or ear-shaped tuft in the middle counts), "same" (B is clearly the same character as A, true/false), "why" (one short sentence).`;
+  `Picture A is a finished chibi character with round dark sunglasses and ${earsOf(earsId)}; picture B should be ONLY the head of the same character. Check B strictly. Fields: "oneHead" (exactly one head, true/false), "clothes" (B shows robe, hood, collar, shoulders or any clothing below the neck, true/false), "glasses" (round dark sunglasses fully cover both eyes, true/false), "ears" (${earsOf(earsId)} are on the head, true/false), "earCount" (how many animal ears you can count on the head, an integer: exactly 2 is right, a third ear or ear-shaped tuft in the middle counts; tiny antler nubs, horns and curls are NOT ears), "same" (B is clearly the same character as A, true/false), "why" (one short sentence).`;
 
 export const VIEWS_Q = (earsId: string): string =>
   `Pictures F, L and K are the front, left-side and back views of ONE chibi head for a 3D turnaround (round dark sunglasses, ${earsOf(earsId)}). Fields: "leftOk" (L is a true side profile with the nose pointing to the LEFT edge, true/false), "backOk" (K shows the back of the head with no face, true/false), "sameHair" (hair colour and style match across all three, true/false), "ears" (the ears are in all three views and the same, true/false), "earCount" (ears counted on the FRONT view F as an integer, 2 is right), "glasses" (the sunglasses are visible on F and L, true/false), "clothes" (any view shows clothing or shoulders, true/false), "why" (one short sentence).`;

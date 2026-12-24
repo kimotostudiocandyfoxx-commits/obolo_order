@@ -6,7 +6,7 @@ const EARS: Record<string, string> = {
   rabbit: 'a white rabbit (long upright ears)',
   sheep: 'a white sheep (small curly ram horns beside the ears, plus sheep ears)',
   wolf: 'a grey wolf (pointed ears)',
-  panda: 'a panda (round ears in cream)',
+  deer: 'a fawn deer (large soft leaf-shaped ears with pink insides, tiny antler nubs optional)',
   tiger: 'a tiger (small round ears, orange with a darker rim)',
   fox: 'an orange fox (pointed ears)',
   squirrel: 'a red squirrel (small ears with tufts)',
@@ -43,12 +43,12 @@ export function directPrompt(earsId: string, fix = ''): string {
  */
 export const CRITIC_NO_PHOTO =
   'Check this picture strictly. Answer ONE JSON object: {"oneFigure": true if it shows exactly one full standing figure from head to boots, ' +
-  '"glassesOnEyes": true if round dark sunglasses fully cover both eyes, "ears": true if animal ears are on the head, "earCount": the number of animal ears you can count on the head as an integer (a normal head has exactly 2, one on each side; a third ear or ear-shaped tuft in the middle of the head counts), ' +
+  '"glassesOnEyes": true if round dark sunglasses fully cover both eyes, "ears": true if animal ears are on the head, "earCount": the number of animal ears you can count on the head as an integer (a normal head has exactly 2, one on each side; a third ear or ear-shaped tuft in the middle of the head counts; tiny antler nubs, horns and curls are NOT ears and are not counted), ' +
   '"robe": true if the figure wears a red hooded robe with cream trim, "extras": true if there are wings, props, hats, text or a second character, ' +
   '"photoreal": true if the face looks like a photograph or a 3D render instead of a painted chibi, "why": a short reason}. ONE JSON object only.';
 
 export const CRITIC_WITH_PHOTO = (earsWordsText: string): string =>
   `Picture A is a photo of a person; picture B is a painted chibi that should be the SAME person wearing round sunglasses and ${earsWordsText} ears. Check B strictly. Answer ONE JSON object: ` +
   '{"sameHair": hair colour, style and length match A (ignore hats) true/false, "sameSkin": skin tone matches A true/false, "facial": beard / moustache / freckles / hijab / turban match A true/false, ' +
-  '"likeness": 0-10, "glassesOnEyes": round dark sunglasses fully cover both eyes true/false, "ears": animal ears on the head true/false, "earCount": the number of animal ears you can count as an integer (2 is right), ' +
+  '"likeness": 0-10, "glassesOnEyes": round dark sunglasses fully cover both eyes true/false, "ears": animal ears on the head true/false, "earCount": the number of animal ears you can count as an integer (2 is right; tiny antler nubs, horns and curls are NOT ears), ' +
   '"robe": red hooded robe with cream trim true/false, "oneFigure": exactly one full standing figure true/false, "extras": wings, props, hat, text true/false, "why": a short reason}. ONE JSON object only.';

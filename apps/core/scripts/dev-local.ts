@@ -60,7 +60,7 @@ async function main() {
   const r = await seedTest(db, { publicDir: null });
   await seedChatTest(db);
   // the fictional friends get a look (adult face + round sunglasses + animal ears) so the Moon chat can show friends' profiles; the viewer stays without a profile
-  const EARS = ['dog', 'cat', 'bear', 'rabbit', 'sheep', 'wolf', 'panda', 'tiger'];
+  const EARS = ['dog', 'cat', 'bear', 'rabbit', 'sheep', 'wolf', 'deer', 'tiger'];
   const seeded = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.test, true));
   let n = 0;
   for (const u of seeded.sort((a, b) => a.id.localeCompare(b.id))) {

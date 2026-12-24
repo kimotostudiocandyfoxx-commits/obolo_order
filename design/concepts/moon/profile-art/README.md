@@ -12,3 +12,6 @@ Made by `.github/workflows/profileart-lab.yml` (dispatch only) running `scripts/
 - mirror-ears-<dog|cat|bear|rabbit|sheep|wolf|panda|tiger>.webp (1024 px, transparent) + sheet-mirror-ears.webp (order: dog cat bear rabbit / sheep wolf panda tiger). Preview of the idea: earsprev-*.webp / sheet-earsprev.webp (klein, 0.98 yen).
 - Glass circle is identical in all 8 (cloud1's own glass is pasted in, opaque): centre x=512, y=620, radius 225 px (use 223 for a safe inner mask).
 - Made from cloud1.webp as reference with the glass painted flat magenta, then cut, normalised and the glass replaced. Spend: 8 x about 9.8 yen + re-roll of wolf and panda = 98.08 yen.
+
+## Round 4: fawn deer mirror (2026-12-24)
+- mirror-ears-deer.webp: the fawn deer replaces the panda in the 8 ear mirrors (large leaf-shaped honey-tan ears with pink insides, same glass circle). Made by the ears task, ANIMALS=deer, 9.88 yen. Shipped as apps/web/public/lab/profile/mirror-ears/deer.webp; panda.webp was removed.

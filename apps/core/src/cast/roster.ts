@@ -21,7 +21,7 @@ export interface CastMember {
   birth: { year: number; month: number };
   memberColor: ProfilePutBody['memberColor'];
   robeStyle: ProfilePutBody['robeStyle'];
-  earsId: 'dog' | 'cat' | 'bear' | 'rabbit' | 'sheep' | 'wolf' | 'panda' | 'tiger';
+  earsId: 'dog' | 'cat' | 'bear' | 'rabbit' | 'sheep' | 'wolf' | 'deer' | 'tiger';
   /** the portrait prompt body: "a fictional <age>-year-old ..." (the same words style as the lab fixtures) */
   photo: string;
   /** what the owner should see (hair / face), for the review sheet */
@@ -48,7 +48,7 @@ export const CAST: readonly CastMember[] = [
     works: { posted: 'ルリの夜のうた', private: 'メモがきのスケッチ' }, item: 'moon-lamp',
   },
   {
-    slug: 'aiy', name: 'アイ', country: 'Turkey', gender: 'woman', birth: { year: 1998, month: 12 }, memberColor: 'fuji', robeStyle: 'whitish', earsId: 'panda',
+    slug: 'aiy', name: 'アイ', country: 'Turkey', gender: 'woman', birth: { year: 1998, month: 12 }, memberColor: 'fuji', robeStyle: 'whitish', earsId: 'deer',
     photo: 'a fictional 28-year-old Turkish woman with fair olive skin and dark brown eyes wearing a dusty-rose hijab neatly wrapped around the head and neck, no hair showing, a warm soft smile',
     look: 'くすんだピンクのヒジャブ', lines: ['アイです。パンダの耳、気に入ってるの', 'お茶をのみながら絵をかいてたよ', 'また見に来てね'],
     works: { posted: 'ふじいろのお茶会', private: 'ひみつのスケッチ' }, item: 'star-plush',

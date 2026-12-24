@@ -40,7 +40,7 @@ console.log('core ready', ready.url, 'pid', core.p.pid);
 const lastCode = (email) => { const re = new RegExp(`\\[mail:console\\] to=${email.replace(/[.+]/g, '\\$&')}[\\s\\S]*?(\\d{6})`, 'g'); let m, c = null; while ((m = re.exec(core.out()))) c = m[1]; return c; };
 const nextCode = async (email, before) => until(() => { const c = lastCode(email); return c && c !== before ? c : null; }, 20000, 'login code in the core terminal');
 if (!process.env.WEB_URL) {
-  const web = start('pnpm', ['--filter', '@obolo/web', 'exec', 'next', 'dev', '-p', WEB_PORT], ROOT, { NEXT_PUBLIC_CORE_URL: CORE, NEXT_TELEMETRY_DISABLED: '1' });
+  const web = start('pnpm', ['--filter', '@obolo/web', 'exec', 'next', 'dev', ...(process.env.WEB_WEBPACK ? ['--webpack'] : []), '-p', WEB_PORT], ROOT, { NEXT_PUBLIC_CORE_URL: CORE, NEXT_TELEMETRY_DISABLED: '1' });
   await until(async () => { try { return (await fetch(`${WEB}/login`)).ok; } catch { return false; } }, 240000, 'web ready');
   console.log('web ready', WEB, 'pid', web.p.pid);
 }

@@ -36,7 +36,7 @@ const core = start('pnpm', ['exec', 'tsx', '../../scripts/e2e/real-core.ts'], `$
 const ready = await until(() => { const m = core.out().match(/\{"msg":"core dev:local ready".*\}/); return m ? JSON.parse(m[0]) : null; }, 120000, 'core ready');
 const invites = [...ready.inviteCodes];
 console.log('core ready', ready.url, 'pid', core.p.pid);
-const web = start('pnpm', ['--filter', '@obolo/web', 'exec', 'next', 'dev', '-p', WEB_PORT], ROOT, { NEXT_PUBLIC_CORE_URL: CORE, NEXT_TELEMETRY_DISABLED: '1' });
+const web = start('pnpm', ['--filter', '@obolo/web', 'exec', 'next', 'dev', ...(process.env.WEB_WEBPACK ? ['--webpack'] : []), '-p', WEB_PORT], ROOT, { NEXT_PUBLIC_CORE_URL: CORE, NEXT_TELEMETRY_DISABLED: '1' });
 await until(async () => { try { return (await fetch(`${WEB}/lab/login`)).ok; } catch { return false; } }, 300000, 'web ready');
 console.log('web ready', WEB, 'pid', web.p.pid);
 
@@ -92,7 +92,7 @@ async function toAnimalDone(c, name) {
   await page.waitForSelector('[data-photo-consent-card]'); await page.check('[data-photo-consent=adult]'); await page.check('[data-photo-consent=own]'); await page.click('[data-photo-consent-ok]');
   await page.setInputFiles('[data-input-camera]', photo); await page.waitForTimeout(700); await m.shot('03-photo');
   await page.click('[data-cta=next]'); await page.waitForSelector('[data-step=ears]'); await page.waitForTimeout(800);
-  await page.click('[data-carousel="どうぶつ"] [data-item="5"]').catch(() => {}); await page.waitForTimeout(600); await m.shot('04-animal');
+  await page.click('[data-carousel="どうぶつ"] [data-item="6"]').catch(() => {}); await page.waitForTimeout(600); await m.shot('04-animal'); // 6 = deer (dog cat bear rabbit sheep wolf deer tiger)
   await page.click('[data-cta=next]'); await page.waitForSelector('[data-step=colour]');
 }
 const tokenOf = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('obolo.core.session') ?? 'null')?.token);
@@ -130,6 +130,7 @@ await run(1, 'normal success', async () => {
   check('1: profile saved with figure', prof.complete && prof.memberColor === c.picked && c.picked !== 'wakaba' && prof.figureVersion === 1 && /fig\.webp$/.test(prof.figureUrl ?? ''), JSON.stringify({ c: prof.memberColor, v: prof.figureVersion }));
   const seen = (await ctl('/dev-ctl/photos')).seen.slice(seen0);
   check('1: exactly one generator job', seen.length === 1, String(seen.length));
+  check('1: the member picked the deer ears and the generator got deer', seen[0]?.earsId === 'deer', String(seen[0]?.earsId));
   check('1: photo reached the generator intact (jpeg header ffd8ff, not zeroed)', seen[0]?.head.startsWith('ffd8ff') && seen[0].len > 2000 && !seen[0].allZero, JSON.stringify(seen[0]));
   await page.click('[data-cta=start]'); await page.waitForURL('**/lab/moon-chat**'); await m.hide();
   await page.waitForTimeout(6000); await m.shot('07-chat');

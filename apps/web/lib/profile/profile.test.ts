@@ -308,7 +308,7 @@ describe('mock adapter (same answers as the contract + the proposed fields)', ()
 
 describe('animals and glasses menus', () => {
   it('8 ear animals, 12 avatar animals, 8 full-face masks, 8 glasses (contract ids), and the lists are data-driven', () => {
-    expect(EAR_IDS).toEqual(['dog', 'cat', 'bear', 'rabbit', 'sheep', 'wolf', 'panda', 'tiger']); expect(isEarId('fox') && isEarId('squirrel') && !isEarId('owl')).toBe(true); // dropped from the menu, still valid expect(ANIMAL_IDS).toHaveLength(12); expect(MASK_IDS).toHaveLength(10); expect(pickLists().masks).toHaveLength(8); expect(pickLists().shirushiMasks).toHaveLength(10); // 8 full-face + 2 half masks
+    expect(EAR_IDS).toEqual(['dog', 'cat', 'bear', 'rabbit', 'sheep', 'wolf', 'deer', 'tiger']); expect(isEarId('fox') && isEarId('squirrel') && isEarId('panda') && !isEarId('owl')).toBe(true); // dropped from the menu, still valid expect(ANIMAL_IDS).toHaveLength(12); expect(MASK_IDS).toHaveLength(10); expect(pickLists().masks).toHaveLength(8); expect(pickLists().shirushiMasks).toHaveLength(10); // 8 full-face + 2 half masks
     expect(pickLists({ glasses: ['star', 'round', 'nope'] }).glasses.map((g) => g.id)).toEqual(['star', 'round']);
     expect(pickLists({ masks: ['zzz'] }).masks).toHaveLength(8); // nothing usable = the default
     expect([...GLASSES_IDS].slice(0, 8)).toEqual(['round', 'square', 'cat', 'hexagon', 'heart', 'star', 'oval', 'visor']); // the contract's 8, then the oversized ones

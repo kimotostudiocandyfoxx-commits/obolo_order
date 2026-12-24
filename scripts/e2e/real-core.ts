@@ -115,7 +115,7 @@ async function main() {
     const token = randomBytes(32).toString('base64url');
     const expiresAt = new Date(now.getTime() + 30 * 86400_000);
     await db.insert(sessions).values({ tokenHash: sessionHash(token), userId: heroId, method: 'email_code', createdAt: now, expiresAt, test: false });
-    const fx = { dog: 'e01', tiger: 'e02', panda: 'e04', rabbit: 'e07', sheep: 'e10', wolf: 'e05', bear: 'e03', cat: 'e09' } as Record<string, string>;
+    const fx = { dog: 'e01', tiger: 'e02', deer: 'e04', rabbit: 'e07', sheep: 'e10', wolf: 'e05', bear: 'e03', cat: 'e09' } as Record<string, string>;
     class CastFigureGen implements FigureGenerator {
       readonly name = 'fake-cast';
       async generate(rq: FigureRequest): Promise<FigureResult> {

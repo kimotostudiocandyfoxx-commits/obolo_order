@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { RunwareFigureGenerator } from '../src/figure/runware';
 import { sharpImageOps } from '../src/figure/imageOps';
-import { directPrompt, earsWords } from '../src/figure/prompt';
+import { CRITIC_NO_PHOTO, CRITIC_WITH_PHOTO, directPrompt, earsWords } from '../src/figure/prompt';
 import { FigureError, type ImageOps } from '../src/figure/types';
 
 const KEY = 'sk-test-SECRET-1234567890';
@@ -116,6 +116,13 @@ describe('RunwareFigureGenerator (mock provider)', () => {
   it('ears words: known animals have a phrase, others fall back to their own name', () => {
     expect(earsWords('sheep')).toContain('curly');
     expect(earsWords('red-panda')).toBe('a red panda');
+  });
+  it('deer: leaf-shaped fawn ears (panda is gone), antler nubs never count as ears for the ear-count critic', () => {
+    expect(earsWords('deer')).toMatch(/fawn deer.*leaf-shaped.*pink insides/);
+    expect(earsWords('panda')).toBe('a panda');
+    expect(directPrompt('deer')).toContain('fawn deer');
+    expect(CRITIC_NO_PHOTO).toMatch(/antler nubs.*NOT ears/);
+    expect(CRITIC_WITH_PHOTO('x')).toMatch(/antler nubs.*NOT ears/);
   });
 });
 

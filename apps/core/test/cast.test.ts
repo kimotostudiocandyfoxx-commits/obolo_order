@@ -50,7 +50,7 @@ describe('cast roster (free checks)', () => {
   it('is 8 distinct fictional adults: 4 women, 4 men, 8 colours, 8 animals, 8 countries, 4 whitish + 4 full robes', () => {
     expect(rosterProblems()).toEqual([]);
     expect(freeChecks()).toEqual([]);
-    expect(new Set(CAST.map((m) => m.earsId))).toEqual(new Set(['dog', 'cat', 'bear', 'rabbit', 'sheep', 'wolf', 'panda', 'tiger']));
+    expect(new Set(CAST.map((m) => m.earsId))).toEqual(new Set(['dog', 'cat', 'bear', 'rabbit', 'sheep', 'wolf', 'deer', 'tiger']));
     expect(new Set(CAST.map((m) => m.memberColor)).size).toBe(8);
     expect(CAST.filter((m) => m.robeStyle === 'full')).toHaveLength(4);
     expect(CAST.filter((m) => m.gender === 'man')).toHaveLength(4);

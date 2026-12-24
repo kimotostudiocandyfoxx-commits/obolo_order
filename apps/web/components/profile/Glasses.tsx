@@ -82,10 +82,10 @@ function BigGlasses({ base, lens }: { base: string; lens: string }) {
 }
 
 /* ---- animal ears (left ear drawn, the right one is its mirror) ---- */
-type Ear = { kind: 'pointed' | 'floppy' | 'long' | 'round' | 'tuft' | 'sheep'; fill: string; inner?: string; r?: number };
+type Ear = { kind: 'pointed' | 'floppy' | 'long' | 'round' | 'tuft' | 'sheep' | 'leaf'; fill: string; inner?: string; r?: number };
 const EARS: Record<EarId, Ear> = {
   dog: { kind: 'floppy', fill: '#a8662f' }, cat: { kind: 'pointed', fill: '#b5a089', inner: '#f3a9b4' }, bear: { kind: 'round', fill: '#8d5b30', inner: '#d9a877' },
-  rabbit: { kind: 'long', fill: '#efe1cf', inner: '#f4b0bb' }, panda: { kind: 'round', fill: '#f4ecda', inner: '#d9cfba' }, sheep: { kind: 'sheep', fill: '#f1e8d2', inner: '#e6a39c' },
+  rabbit: { kind: 'long', fill: '#efe1cf', inner: '#f4b0bb' }, deer: { kind: 'leaf', fill: '#c98f5a', inner: '#f3b7b0' }, sheep: { kind: 'sheep', fill: '#f1e8d2', inner: '#e6a39c' },
   wolf: { kind: 'pointed', fill: '#8b909c', inner: '#d8d4cc' }, tiger: { kind: 'round', fill: '#e8923a', inner: '#fff0d6', r: 22 },
 };
 function EarArt({ e }: { e: Ear }) {
@@ -96,6 +96,7 @@ function EarArt({ e }: { e: Ear }) {
     case 'floppy': return <g><path d="M-14 -8C-42 4-36 52-8 56C12 54 20 24 14 -10Z" fill={e.fill} {...st} /></g>;
     case 'long': return <g><path d="M-16 26C-30 -20-14 -68 2 -66C18 -64 20 -16 12 26Z" fill={e.fill} {...st} />{e.inner && <path d="M-8 18C-15 -14-6 -46 2 -46C10 -44 10 -12 5 18Z" fill={e.inner} />}</g>;
     case 'sheep': return <g><path d="M-20 -14C-52 -30-58 12-34 18C-48 40-14 52-8 28" fill={e.fill} {...st} /><path d="M-12 4C-36 4-34 34-10 38C4 34 12 14 8 0Z" fill={e.fill} {...st} />{e.inner && <path d="M-6 12C-18 14-18 28-8 30C-2 26 0 18 -2 12Z" fill={e.inner} />}</g>;
+    case 'leaf': return <g><path d="M-18 26C-40 6-34 -34-8 -52C14 -44 24 -6 14 26Z" fill={e.fill} {...st} />{e.inner && <path d="M-10 16C-24 2-20 -24-6 -36C8 -28 12 -4 6 16Z" fill={e.inner} />}</g>;
     case 'tuft': return <g><path d="M-18 24L-16 -32L-2 -10L12 -36L20 24Z" fill={e.fill} {...st} /></g>;
     default: return <g><circle cx="0" cy={-8} r={r} fill={e.fill} {...st} />{e.inner && <circle cx="0" cy={-6} r={r * 0.55} fill={e.inner} />}</g>;
   }

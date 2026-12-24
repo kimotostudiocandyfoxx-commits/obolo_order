@@ -68,7 +68,7 @@ export type AvatarKind = (typeof AVATAR_KINDS)[number];
  */
 export const MASK_IDS = ['fasnacht', 'greek', 'hahoe', 'kente', 'kitsune', 'lucha', 'oni', 'opera', 'topeng', 'venice', 'visor'] as const;
 export const ANIMAL_IDS = [
-  'cat', 'dog', 'rabbit', 'fox', 'wolf', 'panda', 'red-panda', 'bear', 'polar-bear', 'penguin', 'owl', 'hamster', 'otter', 'dolphin', 'shark', 'whale',
+  'cat', 'dog', 'rabbit', 'fox', 'wolf', 'panda', 'deer', 'red-panda', 'bear', 'polar-bear', 'penguin', 'owl', 'hamster', 'otter', 'dolphin', 'shark', 'whale',
   'octopus', 'axolotl', 'dragon', 'unicorn', 'phoenix', 'lion', 'tiger', 'capybara', 'hedgehog', 'koala', 'squirrel', 'frog', 'turtle', 'snake',
   'elephant', 'gorilla', 'beetle', 'sheep',
 ] as const;
