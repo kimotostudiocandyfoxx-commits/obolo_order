@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROFILE_ANIMAL_IDS } from './defaultProfile';
 import { tintsOf } from './recolourAnimal';
-import { LOOK_IDS, LOOK_JA, LOOK_SPRITE_NAMES, LOOK_SPRITE_PPU, anchorOf, applyLook, blushClean, eraseLashes, fixesOf, layersOf, lookTints, placementsFor, recolourTintsFor, type Sprite } from './looksOverlay';
+import { LOOK_IDS, LOOK_JA, LOOK_SPRITE_NAMES, LOOK_SPRITE_PPU, anchorOf, applyLook, blushClean, cleanCheeks as cleanCheeksTs, eraseLashes, fixesOf, layersOf, lookTints, placementsFor, recolourTintsFor, type Sprite } from './looksOverlay';
 // @ts-expect-error plain .mjs shared with the command line tool (pure maths, no sharp)
 import * as C from '../../../../scripts/profile/looks-core.mjs';
 
@@ -24,7 +24,7 @@ function cheekLabels() {
   const lab = new Uint8Array(W * H);
   for (const a of PROFILE_ANIMAL_IDS) { const an = anchorOf(a); for (const [i, lens] of [[0, an.lensL], [1, an.lensR]] as const) { const bl = an.blush?.[i]; const c = bl ?? { cx: lens.cx + (i ? 1 : -1) * 0.9 * an.r, cy: lens.cy + 1.7 * an.r, r: 0.6 * an.r };
     for (let y = Math.floor(c.cy - c.r); y <= c.cy + c.r; y++) for (let x = Math.floor(c.cx - c.r); x <= c.cx + c.r; x++) if (Math.hypot(x - c.cx, y - c.cy) <= c.r && !(Math.abs(x - c.cx - 5) < 2 && Math.abs(y - c.cy) < 2)) lab[y * W + x] = 7; } }
-  const cat = anchorOf('cat'); for (const [i, lens] of [[0, cat.lensL], [1, cat.lensR]] as const) for (let k = 0; k < 3; k++) for (let t = 0; t < 40; t++) { const x = Math.round(lens.cx + (i ? 1 : -1) * (1.7 * cat.r + t)), y = Math.round(lens.cy + (0.5 + 0.35 * k) * cat.r + t * 0.3); for (let d = 0; d < 9; d++) lab[(y + d) * W + x] = 6; } // the cat's painted cheek stripes (region 6)
+  const cat = anchorOf('cat'); for (const [i, lens] of [[0, cat.lensL], [1, cat.lensR]] as const) for (let k = 0; k < 3; k++) for (let t = 0; t < 40; t++) { const x = Math.round(lens.cx + (i ? 1 : -1) * (1.7 * cat.r + t)), y = Math.round(lens.cy + (0.5 + 0.75 * k) * cat.r + t * 0.3); for (let d = 0; d < 9; d++) lab[(y + d) * W + x] = 6; } // the cat's painted cheek stripes (region 6)
   return lab;
 }
 /** deterministic synthetic sprites: an off-centre blob with a soft edge (so mirror / rotation / scale all matter), sizes like the real ones */
@@ -60,7 +60,7 @@ describe('looks overlay', () => {
       const an = anchorOf(a); const sw = placementsFor(an, layersOf('bold')).filter((p) => p.sprite === 'swirl-wolf'); const rd = placementsFor(an, layersOf('normal'));
       expect(sw).toHaveLength(an.swirl ? 2 : 0); expect(rd).toHaveLength(an.swirl ? 2 : 0); expect(rd.every((p) => p.sprite === 'swirl-round')).toBe(true);
       if (an.swirl) { expect(sw[0].mirror).toBe(false); expect(sw[1].mirror).toBe(true); expect(sw[0].cx).toBeLessThan(sw[1].cx); expect(sw[0].scale).toBeCloseTo((an.swirlS ?? 0.55) * an.r * 1.25, 5); expect(rd[0].scale).toBeCloseTo((an.swirlS ?? 0.55) * an.r, 5); expect(rd[0].tint).toBe('pink'); expect(sw[0].tint).toBe('swirl'); }
-      expect(placementsFor(an, layersOf('soft')).filter((p) => p.sprite === 'blush')).toHaveLength(2);
+      expect(placementsFor(an, layersOf('soft')).filter((p) => p.sprite === 'blush')).toHaveLength(2 * (an.blushPasses ?? 1));
       expect(placementsFor(an, layersOf('bold')).filter((p) => p.sprite === 'blush')).toHaveLength(0);
     }
     expect(PROFILE_ANIMAL_IDS.filter((a) => anchorOf(a).paintedLash).sort()).toEqual(['cat', 'deer', 'koala', 'rabbit']);
@@ -83,19 +83,25 @@ describe('looks overlay', () => {
       expect(changed).toBeGreaterThan(20); expect(changed).toBeLessThan(40000);
     }
   });
-  it('cheek clean-up: the cat loses its painted cheek stripes (region 6) in every look, blushOff looks also lose the old blush (region 7); other animals have no stripe fill', () => {
+  it('cheek clean-up: only the cat\'s top painted cheek stripe (region 6 above stripeFill.maxY) is filled in every look, the lower two stay (recoloured with the forehead tint by the palette); blushOff / blushOffAlways re-fill the old blush (region 7); other animals have no stripe fill', () => {
     const labels = cheekLabels(); const b = base(); for (let p = 0; p < W * H; p++) if (labels[p] === 6) { b[p * 4] = 190; b[p * 4 + 1] = 185; b[p * 4 + 2] = 215; }
     expect(PROFILE_ANIMAL_IDS.filter((a) => anchorOf(a).stripeFill)).toEqual(['cat', 'wolf']);
-    for (const look of LOOK_IDS) { const o = C.cleanCheeks(b, W, H, labels, anchorOf('cat'), fixesOf(look)) as Uint8ClampedArray; let left = 0, n = 0; for (let p = 0; p < W * H; p++) if (labels[p] === 6) { n++; if (o[p * 4] < 215) left++; } expect(n).toBeGreaterThan(300); expect(left / n).toBeLessThan(0.15); }
+    const cat = anchorOf('cat'); const maxY = Math.round(cat.lensL.cy + cat.r); expect((cat.stripeFill as { maxY?: number }).maxY).toBeGreaterThan(300);
+    const test = { ...cat, stripeFill: { ...cat.stripeFill, maxY } };
+    for (const look of LOOK_IDS) {
+      const o = C.cleanCheeks(b, W, H, labels, test, fixesOf(look)) as Uint8ClampedArray; const oj = cleanCheeksTs(b, W, H, labels, test, fixesOf(look)); expect(Buffer.from(oj.buffer).equals(Buffer.from(o.buffer))).toBe(true);
+      const none = C.cleanCheeks(b, W, H, labels, { ...test, stripeFill: undefined }, fixesOf(look)) as Uint8ClampedArray; // same without any stripe fill
+      let up = 0, upLeft = 0, low = 0, lowKept = 0; for (let p = 0; p < W * H; p++) if (labels[p] === 6) { if (((p / W) | 0) < maxY) { up++; if (o[p * 4] < 215) upLeft++; } else { low++; if (o[p * 4] === none[p * 4] && o[p * 4 + 1] === none[p * 4 + 1] && o[p * 4 + 2] === none[p * 4 + 2]) lowKept++; } }
+      expect(up).toBeGreaterThan(150); expect(upLeft / up).toBeLessThan(0.15); expect(low).toBeGreaterThan(300); expect(lowKept / low).toBeGreaterThan(0.9); // the stripe fill leaves the lower stripes alone (only the fade-out rim of the top one reaches them)
+    }
     const dog = C.cleanCheeks(b, W, H, labels, anchorOf('dog'), fixesOf('soft')) as Uint8ClampedArray; expect(Buffer.from(dog.buffer).equals(Buffer.from(b.buffer))).toBe(true);
-  });
-  it('anchors: lenses level-ish and inside the picture, every placement inside the head area, every animal has the same pink soft blush rule (cat uses the plain palette blush)', () => {
+  }, 60000);  it('anchors: lenses level-ish and inside the picture, every placement inside the head area, every animal has the same pink soft blush rule (cat uses the plain palette blush)', () => {
     for (const a of PROFILE_ANIMAL_IDS) {
       const an = anchorOf(a); expect(an.lensL.cx).toBeLessThan(an.lensR.cx); expect(Math.abs(an.lensL.cy - an.lensR.cy)).toBeLessThan(0.15 * an.r * 2);
       expect(an.r).toBeGreaterThan(30); expect(an.r).toBeLessThan(70);
       for (const p of placementsFor(an, [...layersOf('soft'), ...layersOf('bold')])) { expect(p.cx).toBeGreaterThan(0); expect(p.cx).toBeLessThan(W); expect(p.cy).toBeGreaterThan(0); expect(p.cy).toBeLessThan(H * 0.5); }
     }
-    expect(anchorOf('cat').blushStrength ?? 1).toBe(1);
+    expect(anchorOf('cat').blushOffAlways).toBe(true); expect(anchorOf('cat').blushStrength ?? 1).toBeGreaterThan(1); // cat soft blush = sprite (its painted cheek is filled in every look); the painted lower stripes stay
   });
   it('matches scripts/profile/looks-core.mjs pixel for pixel (8 animals x 3 looks: cheek clean-up, lash removal, blush-off tints, lashes, brows, swirl marks tinted by the palette)', () => {
     const b = base(); const sp = sprites(); const labels = cheekLabels();

@@ -16,7 +16,7 @@ export const LOOK_JA: Record<LookId, string> = { soft: 'ふんわり', normal: '
 export const isLookId = (s: unknown): s is LookId => typeof s === 'string' && (LOOK_IDS as readonly string[]).includes(s);
 
 export type Blush = { cx: number; cy: number; r: number };
-export type LookAnchor = { lensL: { cx: number; cy: number }; lensR: { cx: number; cy: number }; r: number; blush?: (Blush | null)[]; blushStrength?: number; swirl?: boolean; swirlS?: number; swirlDx?: number; swirlDy?: number; swirlTints?: Record<string, string>; paintedLash?: boolean; lashZone?: { r1: number; a0: number; a1: number; frame: number }; blushFur?: { region: string; L: number; C: number; h: number }; blushClean?: Partial<typeof BLUSH_CLEAN>; stripeFill?: Partial<typeof BLUSH_CLEAN>; remnantFill?: Partial<typeof BLUSH_CLEAN> };
+export type LookAnchor = { blushOffAlways?: boolean; blushPasses?: number; blushTint?: string; lensL: { cx: number; cy: number }; lensR: { cx: number; cy: number }; r: number; blush?: (Blush | null)[]; blushStrength?: number; swirl?: boolean; swirlS?: number; swirlDx?: number; swirlDy?: number; swirlTints?: Record<string, string>; paintedLash?: boolean; lashZone?: { r1: number; a0: number; a1: number; frame: number }; blushFur?: { region: string; L: number; C: number; h: number }; blushClean?: Partial<typeof BLUSH_CLEAN>; stripeFill?: Partial<typeof BLUSH_CLEAN>; remnantFill?: Partial<typeof BLUSH_CLEAN> };
 export type LookLayer = { sprite: string; anchor: 'lens' | 'blush' | 'swirl'; tint?: string; opacity?: number; size?: number };
 export type Placement = { sprite: string; tint: string | null; opacity: number; cx: number; cy: number; scale: number; rot: number; mirror: boolean };
 export type Sprite = { w: number; h: number; data: Uint8Array | Uint8ClampedArray };
@@ -44,7 +44,7 @@ export function placementsFor(anchor: LookAnchor, layers: LookLayer[]): Placemen
       for (const [i, lens] of [[0, lensL], [1, lensR]] as const) {
         const b = bl[i]; const sgn = i === 0 ? -1 : 1;
         const c = b ?? { cx: lens.cx + sgn * 0.9 * r, cy: lens.cy + 1.7 * r, r: 0.6 * r };
-        out.push({ ...base, opacity: base.opacity * (anchor.blushStrength ?? 1), cx: c.cx, cy: c.cy, scale: (c.r * 1.35) / 1.5, rot: 0, mirror: false });
+        for (let k = 0; k < (anchor.blushPasses ?? 1); k++) out.push({ ...base, tint: anchor.blushTint ?? base.tint, opacity: base.opacity * (anchor.blushStrength ?? 1), cx: c.cx, cy: c.cy, scale: (c.r * 1.35) / 1.5, rot: 0, mirror: false }); // blushPasses: the cat's sprite blush is drawn twice to reach the rabbit's painted pink
       }
     } else if (l.anchor === 'swirl') {
       if (!anchor.swirl) continue; // only the animals whose face suits swirl cheeks (looks.json anchors.<animal>.swirl)
@@ -65,7 +65,7 @@ const BLUSH_ID = 7;
  * so no cheek colour is left and the fur texture stays. Returns the same array when nothing changes.
  */
 export function lookTints(anchor: LookAnchor, fix: LookFix, tints: (Tint | null)[]): (Tint | null)[] {
-  if (!fix?.blushOff || !anchor.blushFur || !tints[BLUSH_ID]) return tints;
+  if (!(fix?.blushOff || anchor.blushOffAlways) || !anchor.blushFur || !tints[BLUSH_ID]) return tints;
   const f = anchor.blushFur; const names = ['fixed', 'robe', 'trim', 'boot', 'ear', 'forehead', 'cheek', 'blush', 'tail'];
   const t: Tint = f.region === 'fixed' ? { L: f.L, C: f.C, h: f.h } : tints[names.indexOf(f.region)] ?? { L: f.L, C: f.C, h: f.h };
   const out = tints.slice(); out[BLUSH_ID] = { L: t.L, C: t.C, h: t.h }; return out;
@@ -159,23 +159,38 @@ export function blushClean(rgba: Uint8Array | Uint8ClampedArray, w: number, h: n
  * in a ring 1.12 .. 3.4 lens radii around each lens centre, down to 1.0 lens radii below it, become a mask (id 9) that blushClean fills with fur like the other cat stripes. Returns a labels copy.
  */
 const REMNANT_ID = 9;
+/** is a pixel with label `id` on a row >= minY within `rad` px of (x, y)? (the cat's kept lower stripes) */
+function nearLabel(labels: Uint8Array, w: number, h: number, x: number, y: number, rad: number, id: number, minY: number): boolean {
+  for (let dy = -rad; dy <= rad; dy++) { const yy = y + dy; if (yy < minY || yy >= h) continue; for (let dx = -rad; dx <= rad; dx++) { const xx = x + dx; if (xx >= 0 && xx < w && labels[yy * w + xx] === id) return true; } }
+  return false;
+}
+
 export function remnantLabels(rgba: Uint8Array | Uint8ClampedArray, w: number, h: number, labels: Uint8Array, anchor: LookAnchor): Uint8Array {
   const out = new Uint8Array(labels); const { lensL, lensR, r } = anchor;
+  const rf = (anchor.remnantFill ?? {}) as { below?: number; skip?: number }; const below = rf.below ?? 1.0, skip = rf.skip ?? 0, keepY = (anchor.stripeFill as { maxY?: number } | undefined)?.maxY ?? h;
   for (const lens of [lensL, lensR]) {
-    const x0 = Math.max(0, Math.floor(lens.cx - 3.4 * r)), x1 = Math.min(w - 1, Math.ceil(lens.cx + 3.4 * r)), y0 = Math.max(0, Math.floor(lens.cy - 3.4 * r)), y1 = Math.min(h - 1, Math.ceil(lens.cy + 1.0 * r));
+    const x0 = Math.max(0, Math.floor(lens.cx - 3.4 * r)), x1 = Math.min(w - 1, Math.ceil(lens.cx + 3.4 * r)), y0 = Math.max(0, Math.floor(lens.cy - 3.4 * r)), y1 = Math.min(h - 1, Math.ceil(lens.cy + below * r));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const p = y * w + x; if (labels[p] !== 0) continue; const d = Math.hypot(x + 0.5 - lens.cx, y + 0.5 - lens.cy) / r; if (d < 1.12 || d > 3.4) continue;
-      const q = p * 4; if (rgba[q + 2] >= rgba[q] - 8 && rgba[q + 2] - rgba[q + 1] >= 4) out[p] = REMNANT_ID;
+      const q = p * 4; if (!(rgba[q + 2] >= rgba[q] - 8 && rgba[q + 2] - rgba[q + 1] >= 4)) continue;
+      if (skip > 0 && y >= keepY - skip && nearLabel(labels, w, h, x, y, skip, 6, keepY)) continue; // beside the kept (recoloured) lower cheek stripes
+      out[p] = REMNANT_ID;
     }
   }
   return out;
 }
 
+/** region 6 labels with the rows from anchor.stripeFill.maxY down (the cat's lower two cheek stripes, kept and recoloured with the forehead tint) renamed to 10 so the stripe fill leaves them alone; unchanged without maxY */
+export function stripeLabels(labels: Uint8Array, w: number, anchor: LookAnchor): Uint8Array {
+  const maxY = (anchor.stripeFill as { maxY?: number } | undefined)?.maxY; if (maxY == null) return labels;
+  const out = new Uint8Array(labels); for (let p = Math.max(0, maxY * w); p < out.length; p++) if (out[p] === 6) out[p] = 10; return out;
+}
+
 /** the cheek clean-up of a look: the cat's painted cheek stripes (anchor.stripeFill: region 6) are filled with fur in every look, then (blushOff looks) the old blush (region 7) */
 export function cleanCheeks(rgba: Uint8Array | Uint8ClampedArray, w: number, h: number, labels: Uint8Array, anchor: LookAnchor, fix: LookFix): Uint8ClampedArray {
-  let px: Uint8Array | Uint8ClampedArray = rgba; if (anchor.stripeFill) px = blushClean(px, w, h, labels, anchor, 6, anchor.stripeFill);
+  let px: Uint8Array | Uint8ClampedArray = rgba; if (anchor.stripeFill) px = blushClean(px, w, h, stripeLabels(labels, w, anchor), anchor, 6, anchor.stripeFill);
   if (anchor.remnantFill) px = blushClean(px, w, h, remnantLabels(px, w, h, labels, anchor), anchor, REMNANT_ID, anchor.remnantFill);
-  const o = fix?.blushOff ? blushClean(px, w, h, labels, anchor) : px; return o instanceof Uint8ClampedArray ? o : new Uint8ClampedArray(o);
+  const o = fix?.blushOff || anchor.blushOffAlways ? blushClean(px, w, h, labels, anchor) : px; return o instanceof Uint8ClampedArray ? o : new Uint8ClampedArray(o);
 }
 
 /**

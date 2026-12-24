@@ -94,17 +94,17 @@
    "r": 45.8,
    "blush": [
     {
-     "cx": 382.3,
-     "cy": 484.6,
-     "r": 29.1
+     "cx": 354,
+     "cy": 472,
+     "r": 33
     },
     {
-     "cx": 633.4,
-     "cy": 483.9,
-     "r": 31.5
+     "cx": 676,
+     "cy": 468,
+     "r": 33
     }
    ],
-   "blushStrength": 1,
+   "blushStrength": 9,
    "blushFur": {
     "region": "fixed",
     "L": 0.9674,
@@ -117,12 +117,15 @@
     "fade": 10
    },
    "stripeFill": {
-    "core": 8,
+    "core": 10,
     "fade": 8,
-    "holes": 0
+    "holes": 0,
+    "thin": 0,
+    "keep": 70,
+    "maxY": 400
    },
    "swirl": true,
-   "swirlDy": 0.05,
+   "swirlDy": 0,
    "lashZone": {
     "r1": 2.1,
     "a0": 10,
@@ -130,11 +133,16 @@
     "frame": 0.09
    },
    "remnantFill": {
-    "core": 6,
-    "fade": 8,
+    "core": 3,
+    "fade": 6,
     "holes": 0,
-    "thin": 0
-   }
+    "thin": 0,
+    "below": 2.1,
+    "skip": 6
+   },
+   "blushOffAlways": true,
+   "blushPasses": 3,
+   "blushTint": "blush"
   },
   "rabbit": {
    "lensL": {
