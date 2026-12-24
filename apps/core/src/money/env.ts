@@ -13,8 +13,14 @@ export const MoneyEnv = z.object({
   CARD_FEE_BPS: z.coerce.number().int().min(0).max(5000).default(360),
   /** OBOLO's margin over cost, basis points (8%) */
   MANA_MARGIN_BPS: z.coerce.number().int().min(0).max(5000).default(800),
-  /** monthly plan grant in tenths of a mana (88 mana) */
-  MONTHLY_MANA_TENTHS: z.coerce.number().int().min(0).max(100_000).default(880),
+  /** OBSOLETE (owner decision 2026-12-24: the app is free per month, nobody gets a monthly grant). Kept only so the dormant renewal code keeps compiling; the default is 0 = no grant. */
+  MONTHLY_MANA_TENTHS: z.coerce.number().int().min(0).max(100_000).default(0),
+  /**
+   * EXPIRY (owner design 2026-12-24, TO BE CONFIRMED BY THE LAWYER): every credit of mana is a lot that expires EXPIRY_MONTHS after it was issued (never more than 6: the
+   * value is clamped by the schema). See money/lots.ts `expiryOf` for the exact rule. MANA_EXPIRY_MAIL_ENABLED is only a flag for a later reminder e-mail (7 days before); nothing sends mail today.
+   */
+  EXPIRY_MONTHS: z.coerce.number().int().min(1).max(6).default(6),
+  MANA_EXPIRY_MAIL_ENABLED: flag,
   /** storage price: mana tenths per GB-month (25 = 2.5 mana, owner decision). PLACEHOLDER: verify against the R2 invoice (reviewed every 3 months) */
   STORAGE_MANA_PER_GB_TENTHS: z.coerce.number().int().min(1).max(1000).default(25),
   /** minimum fee when any storage exists (10 = 1.0 mana per month); 0 bytes costs nothing */
@@ -36,10 +42,14 @@ export const MoneyEnv = z.object({
    * figure's part of it (the head gets the rest). With billing on, the per-job yen caps are lowered to part / (1 + margin), so a job stops spending when the cost reaches the cap.
    */
   AVATAR_BILLING_ENABLED: flag,
-  AVATAR_MAX_MANA: z.coerce.number().min(1).max(88).default(80),
-  AVATAR_FIGURE_MAX_MANA: z.coerce.number().min(0.5).max(88).default(12),
-  /** payment-fee share added before the margin when a job is settled: the owner's rule is "actual cost x 1.08", so 0; 360 would be the old rule (cost / (1 - 3.6%) x 1.08) */
-  SETTLE_FEE_BPS: z.coerce.number().int().min(0).max(5000).default(0),
+  AVATAR_MAX_MANA: z.coerce.number().min(1).max(88).default(86),
+  AVATAR_FIGURE_MAX_MANA: z.coerce.number().min(0.5).max(88).default(10),
+  /**
+   * OWNER DECISION 2026-12-24 (option A of MANA-6A section 4): jobs are settled at  actual cost / (1 - SETTLE_FEE_BPS/10000) x (1 + MARGIN) = about actual cost x 1.237.
+   * 1269 = 1 - (88 - 88/1.1 tax - 88 x 3.6% card fee) / 88 = 12.69%: a fully spent 88-yen gem then earns the 8% margin after ~10% consumption tax and 3.6% card fee.
+   * The tax and fee assumptions are TO BE CONFIRMED with the tax accountant / the payment contract. 0 = the old "cost x 1.08" rule.
+   */
+  SETTLE_FEE_BPS: z.coerce.number().int().min(0).max(5000).default(1269),
   /** yen per USD used to turn a provider's USD cost into yen where the adapter reports USD (recorded with every charge; revisit monthly) */
   FX_YEN_PER_USD: z.coerce.number().min(50).max(500).default(155),
   /** a hold nobody finished (a restarted worker) is given back in full after this many minutes */

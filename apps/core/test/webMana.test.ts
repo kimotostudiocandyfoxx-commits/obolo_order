@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getAvatarPrice, getMana, historyLine, manaText } from '../../web/lib/core/mana';
+import { getAvatarPrice, getMana, getManaHistory, getManaExpiry, historyLine, manaText } from '../../web/lib/core/mana';
 import { makeMoneyWorld } from './moneySetup';
 import { grantMana } from '../src/money/mana';
 
@@ -8,8 +8,8 @@ describe('web mana client against the real core', () => {
     expect([manaText(880), manaText(823), manaText(5), manaText(0)]).toEqual(['88', '82.3', '0.5', '0']);
   });
   it('historyLine speaks the app words', () => {
-    expect(historyLine({ at: 0, reason: 'invite_gift', bucket: 'gift', deltaTenths: 880, balanceAfterTenths: 880 })).toBe('しょうたいの ギフト ＋88');
-    expect(historyLine({ at: 0, reason: 'settle', bucket: 'gift', deltaTenths: -57, balanceAfterTenths: 823, purpose: 'avatar_figure' })).toBe('アバター（絵） −5.7');
+    expect(historyLine({ at: 0, reason: 'invite_gift', bucket: 'gift', deltaTenths: 880, balanceAfterTenths: 880 })).toBe('しょうたいで もらった ＋88');
+    expect(historyLine({ at: 0, reason: 'settle', bucket: 'gift', deltaTenths: -57, balanceAfterTenths: 823, purpose: 'avatar_figure' })).toBe('アバターを つくった（絵） −5.7');
   });
   it('getMana / getAvatarPrice read the real routes', async () => {
     const w = await makeMoneyWorld({ env: { AVATAR_BILLING_ENABLED: 'true' } });
@@ -22,6 +22,10 @@ describe('web mana client against the real core', () => {
     expect(m.ok && m.value.totalTenths).toBe(880);
     const p = await getAvatarPrice(net);
     expect(p.ok && p.value).toMatchObject({ open: true, maxTenths: 120, balanceTenths: 880, enough: true }); // head closed in this world: only the figure part
+    const h = await getManaHistory({ limit: 10 }, net);
+    expect(h.ok && h.value).toMatchObject({ total: 1, hasMore: false, totalTenths: 880, items: [{ reason: 'invite_gift', deltaTenths: 880, balanceAfterTenths: 880 }] });
+    const x = await getManaExpiry(net);
+    expect(x.ok && x.value).toMatchObject({ months: 6, dates: 1, items: [{ tenths: 880 }] });
     await w.close();
   });
 });

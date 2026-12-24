@@ -1,6 +1,6 @@
 import { asc, eq, sql } from 'drizzle-orm';
 import { events } from '../db/schema';
-import { accounts, ledgerEntries, ledgerTxs, makingJobs, manaHolds, storageBills } from '../db/schema-money';
+import { accounts, ledgerEntries, ledgerTxs, makingJobs, manaHolds, manaLots, storageBills } from '../db/schema-money';
 import { uuidv7 } from '../ids';
 import { entryHash, GENESIS, type Q } from './ledger';
 
@@ -22,7 +22,9 @@ export type Problem =
   | { kind: 'bill_mismatch'; bill: string; paid: number; ledger: number }
   | { kind: 'making_mismatch'; job: string; expected: number; ledger: number }
   | { kind: 'hold_mismatch'; hold: string; expected: number; ledger: number }
-  | { kind: 'hold_account_mismatch'; held: number; ledger: number };
+  | { kind: 'hold_account_mismatch'; held: number; ledger: number }
+  | { kind: 'lot_mismatch'; user: string; bucket: string; lots: number; ledger: number }
+  | { kind: 'lot_bad'; lot: string; what: string };
 
 export interface LedgerReport {
   ok: boolean;
@@ -133,6 +135,23 @@ export async function verifyLedger(q: Q, expectTest: boolean): Promise<LedgerRep
   const open = holds.filter((h) => h.state === 'held').reduce((a, h) => a + h.maxTenths, 0);
   const holdAcct = accts.find((a) => a.type === 'platform_mana_hold');
   if ((holdAcct?.balance ?? 0) !== open) problems.push({ kind: 'hold_account_mismatch', held: open, ledger: holdAcct?.balance ?? 0 });
+  // lots: per user and bucket the lots add up to the account (expired-but-unswept mana is still in both); every lot is internally consistent; nothing is spendable past its date
+  const lots = await q.select().from(manaLots);
+  const lotSum = new Map<string, number>();
+  for (const l of lots) {
+    lotSum.set(`${l.userId}|${l.bucket}`, (lotSum.get(`${l.userId}|${l.bucket}`) ?? 0) + l.remainingTenths);
+    if (l.remainingTenths < 0 || l.remainingTenths + l.expiredTenths > l.amountTenths) problems.push({ kind: 'lot_bad', lot: l.id, what: 'parts' });
+    if (l.expiresAt <= l.issuedAt) problems.push({ kind: 'lot_bad', lot: l.id, what: 'dates' });
+    if (l.test !== expectTest) problems.push({ kind: 'test_flag', where: `lot ${l.id}` });
+  }
+  const typeOf: Record<string, string> = { mana_monthly: 'monthly', mana_gem: 'gem', mana_gift: 'gift', mana_operator: 'operator' };
+  for (const a of accts) {
+    if (!a.userId || !typeOf[a.type]) continue;
+    const have = lotSum.get(`${a.userId}|${typeOf[a.type]}`) ?? 0;
+    lotSum.delete(`${a.userId}|${typeOf[a.type]}`);
+    if (have !== a.balance) problems.push({ kind: 'lot_mismatch', user: a.userId, bucket: typeOf[a.type], lots: have, ledger: a.balance });
+  }
+  for (const [k, v] of lotSum) if (v !== 0) problems.push({ kind: 'lot_mismatch', user: k.split('|')[0], bucket: k.split('|')[1], lots: v, ledger: 0 });
   return { ok: problems.length === 0, problems, accounts: accts.length, entries: entries.length, txs: txs.length };
 }
 

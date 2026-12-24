@@ -74,7 +74,7 @@ describe('admin API: stats and invites', () => {
     expect((await t.admin('POST', '/v1/admin/invites', { count: 0 })).statusCode).toBe(400);
     const s = (await t.admin('GET', '/v1/admin/stats')).json();
     expect(s).toMatchObject({ members: 1, signedUpToday: 1, invitesUsed: 1, invitesOpen: 1, reportsOpen: 0 });
-    expect(Object.keys(s).sort()).toEqual(['deletionPending', 'invitesOpen', 'invitesUsed', 'members', 'recoveriesWaiting', 'reportsOpen', 'signedUpToday', 'suspended']);
+    expect(Object.keys(s).sort()).toEqual(['deletionPending', 'invitesOpen', 'invitesUsed', 'mana', 'members', 'recoveriesWaiting', 'reportsOpen', 'signedUpToday', 'suspended']);
     const a = (await t.admin('GET', '/v1/admin/audit')).json() as { items: { action: string }[] };
     expect(a.items.map((i) => i.action)).toContain('invites.mint');
     await t.w.close();

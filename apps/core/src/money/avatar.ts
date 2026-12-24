@@ -6,7 +6,8 @@ import { CoreError } from '../errors';
 import { moneyCtx, type MoneyConfig } from './context';
 import type { PriceRule } from './formulas';
 import type { Q } from './ledger';
-import { balancesOf, totalOf } from './mana';
+import { expiryOfUser, sweepUser } from './expiry';
+import { spendableOf } from './lots';
 import { findHold, finishHold, heldTotal, openHolds, placeHold, releaseStaleHolds } from './wallet';
 
 /**
@@ -65,15 +66,16 @@ export function makeAvatarBilling(d: { db: Db; money: MoneyConfig; clock: () => 
     async priceCard(userId, head3dOpen) {
       await this.sweep(userId);
       const mx = avatarMax(m, head3dOpen);
-      const balance = totalOf(await balancesOf(db, userId));
-      return { open: m.avatar.enabled, maxTenths: mx.total, figureMaxTenths: mx.figure, head3dMaxTenths: mx.head, marginBps: rule.marginBps, balanceTenths: balance, enough: balance >= mx.total };
+      const balance = await spendableOf(db, userId, d.clock());
+      const expiry = (await expiryOfUser(db, ctx(), userId)).info;
+      return { open: m.avatar.enabled, maxTenths: mx.total, figureMaxTenths: mx.figure, head3dMaxTenths: mx.head, marginBps: rule.marginBps, balanceTenths: balance, enough: balance >= mx.total, note: 'じっぴに もとづくよ', expiry };
     },
     async assertAffordable(userId, head3dOpen) {
       await this.sweep(userId);
       const [u] = await db.select({ figureVersion: users.figureVersion }).from(users).where(eq(users.id, userId)).limit(1);
       if (u?.figureVersion != null) throw new CoreError('STATE_CONFLICT', 'The avatar is already made', undefined, { field: 'avatar', reason: 'avatar_already_made' });
       const mx = avatarMax(m, head3dOpen);
-      if (totalOf(await balancesOf(db, userId)) < mx.total) throw new CoreError('MANA_SHORT', 'Not enough mana for the avatar', undefined, { field: 'mana', reason: 'avatar_max_not_covered' });
+      if ((await spendableOf(db, userId, d.clock())) < mx.total) throw new CoreError('MANA_SHORT', 'Not enough mana for the avatar', undefined, { field: 'mana', reason: 'avatar_max_not_covered' });
     },
     async holdForFigure(tx, userId, jobId, head3dOpen) {
       const mx = avatarMax(m, head3dOpen);
@@ -103,6 +105,7 @@ export function makeAvatarBilling(d: { db: Db; money: MoneyConfig; clock: () => 
       });
     },
     async sweep(userId) {
+      await safe('expiry sweep', () => sweepUser(db, ctx(), userId));
       await safe('sweep', () => releaseStaleHolds(db, ctx(), { rule, olderThan: new Date(d.clock().getTime() - m.avatar.holdMaxMinutes * 60_000), userId, purposes: [AVATAR_PURPOSE.figure, AVATAR_PURPOSE.head] }));
     },
   };

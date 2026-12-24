@@ -4,7 +4,7 @@
  * length, first bytes, all-zero?  never the bytes themselves)  GET /dev-ctl/jobs.
  * HEAD3D=1 (no billing) turns the fake 3D head job on with real head files (look tour: scripts/e2e/look-tour-setup.mjs); HEAD3D_MS = its delay.
  * BILLING=1 turns the stage-6A avatar billing on (AVATAR_BILLING_ENABLED + the fake 3D head): the invites carry mana (INVITE_MANA, default 880 tenths = 88), the fake figure costs FIGURE_FAKE_YEN (5.2) and the fake head HEAD_FAKE_YEN (60.4) yen.
- *   More controls then:  POST /dev-ctl/invite?mana=TENTHS&n=K (mint K invites; mana=0 = a plain one)  POST /dev-ctl/fail-head?n=K  GET /dev-ctl/holds (open holds)
+ *   More controls then:  POST /dev-ctl/invite?mana=TENTHS&n=K (mint K invites; mana=0 = a plain one)  POST /dev-ctl/fail-head?n=K  GET /dev-ctl/holds (open holds)  POST /dev-ctl/age-lots?days=N (the expiry clock: every lot's dates move N days earlier)
  * INVITE_MEMBER=1 turns on member-issued invite links (INVITE_MEMBER_ENABLED, cap INVITE_MEMBER_MAX=3) and ADMIN=1 the admin API (token e2e-local-admin-token-0123456789abcdef);
  * INVITE_LINK_BASE (default http://localhost:3880) is the web address the printed links use.
  * Run from apps/core:  pnpm exec tsx ../../scripts/e2e/real-core.ts      Env: PORT (8091), FIGURE_FAKE_DELAY_MS (3000)
@@ -105,6 +105,13 @@ async function main() {
     const q = rq.query as { mana?: string; n?: string };
     const mana = Number(q.mana ?? '0');
     return { codes: await mintInvites(db, { pepper: cfg.AUTH_PEPPER!, count: Number(q.n ?? '1'), now: new Date(), note: 'e2e-ctl', test: true, ...(mana > 0 ? { manaTenths: mana } : {}) }) };
+  });
+  // a controllable clock for the six-month expiry: moves every lot's dates `days` earlier (as if that much time had passed since it was issued). Test environment only (this script never exists elsewhere).
+  app.post('/dev-ctl/age-lots', async (rq) => {
+    const days = Number((rq.query as { days?: string }).days ?? '0');
+    if (!Number.isFinite(days) || days < 0 || days > 400) return { error: 'days' };
+    await pg.exec(`UPDATE mana_lots SET issued_at = issued_at - interval '${Math.round(days)} days', expires_at = expires_at - interval '${Math.round(days)} days'`);
+    return { aged: days };
   });
   app.get('/dev-ctl/holds', async () => ({ open: (await db.select().from(manaHolds)).filter((h) => h.state === 'held').length }));
   app.get('/dev-ctl/photos', async () => ({ seen: gen.seen }));

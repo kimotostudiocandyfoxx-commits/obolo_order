@@ -1,8 +1,9 @@
 import { EARNINGS_HOLD_DAYS, MARKET_FEE_BPS, splitMarketFee, TENTHS_PER_MANA } from '@obolo/core-types';
 import { CoreError } from '../errors';
 import type { MoneyCtx } from './mana';
-import { splitSpend } from './mana';
-import { platformAcct, postTx, userAcct, type EntryPlan, type PostResult, type Q } from './ledger';
+import { putBack, takesOf, txKnown } from './mana';
+import { spendableLots, splitFromLots, takeFromLots } from './lots';
+import { lockUserMoney, platformAcct, postTx, userAcct, type EntryPlan, type PostResult, type Q } from './ledger';
 
 /**
  * Earnings (yen, integer HUNDREDTHS) for the works market (DECISIONS #3, #12, #13, #15, #16). Pure planning functions first, then two small
@@ -87,32 +88,38 @@ export async function postSale(q: Q, c: MoneyCtx, o: SaleInput): Promise<PostRes
   const monthly = userAcct(o.buyerId, 'mana_monthly');
   const gem = userAcct(o.buyerId, 'mana_gem');
   const earn = userAcct(o.sellerId, 'earnings');
-  const r = await postTx(q, {
-    key: o.key,
-    fingerprint: `sale:${o.buyerId}:${o.sellerId}:${o.workId}:${o.priceYen}`,
-    reason: 'work_purchase',
-    userId: o.buyerId,
-    refType: 'work',
-    refId: o.workId,
-    meta: { sellerId: o.sellerId, feeHundredths: plan.feeHundredths, sellerHundredths: plan.sellerHundredths },
-    test: c.test,
-    now: c.now,
-    accounts: [monthly, gem, SINK, CLEARING, earn, FEE],
-    plan: (bal) => {
-      const s = splitSpend({ monthly: bal(monthly), gem: bal(gem) }, plan.priceTenths, 'work_purchase', c.monthlyBuysWorks);
-      if (s.short > 0) throw new CoreError('MANA_SHORT', 'Not enough mana');
-      return [
-        { account: monthly, delta: -s.monthly },
-        { account: gem, delta: -s.gem },
-        { account: SINK, delta: plan.priceTenths },
-        { account: CLEARING, delta: -plan.priceHundredths },
-        { account: earn, delta: plan.sellerHundredths },
-        { account: FEE, delta: plan.feeHundredths },
-      ] satisfies EntryPlan[];
-    },
+  return q.transaction(async (tx) => {
+    await lockUserMoney(tx, o.buyerId, c.test, c.now);
+    const known = await txKnown(tx, o.key);
+    // a work is paid with monthly / gem mana only (as before), earliest expiry first, expired lots never
+    const lots = known ? [] : await spendableLots(tx, o.buyerId, c.now, { excludeBuckets: c.monthlyBuysWorks ? ['gift', 'operator'] : ['gift', 'operator', 'monthly'] });
+    const s = splitFromLots(lots, plan.priceTenths);
+    if (!known && s.short > 0) throw new CoreError('MANA_SHORT', 'Not enough mana');
+    const r = await postTx(tx, {
+      key: o.key,
+      fingerprint: `sale:${o.buyerId}:${o.sellerId}:${o.workId}:${o.priceYen}`,
+      reason: 'work_purchase',
+      userId: o.buyerId,
+      refType: 'work',
+      refId: o.workId,
+      meta: { sellerId: o.sellerId, feeHundredths: plan.feeHundredths, sellerHundredths: plan.sellerHundredths, lots: s.perLot },
+      test: c.test,
+      now: c.now,
+      accounts: [monthly, gem, SINK, CLEARING, earn, FEE],
+      plan: () =>
+        [
+          { account: monthly, delta: -s.perBucket.monthly },
+          { account: gem, delta: -s.perBucket.gem },
+          { account: SINK, delta: plan.priceTenths },
+          { account: CLEARING, delta: -plan.priceHundredths },
+          { account: earn, delta: plan.sellerHundredths },
+          { account: FEE, delta: plan.feeHundredths },
+        ] satisfies EntryPlan[],
+    });
+    if (!r.replayed) await takeFromLots(tx, s.perLot);
+    const f = (t: string) => 0 - (r.entries.find((e) => e.type === t)?.delta ?? 0);
+    return { ...r, plan, fromMonthly: f('mana_monthly'), fromGem: f('mana_gem') };
   });
-  const f = (t: string) => 0 - (r.entries.find((e) => e.type === t)?.delta ?? 0);
-  return { ...r, plan, fromMonthly: f('mana_monthly'), fromGem: f('mana_gem') };
 }
 
 export interface LeaveRefundInput {
@@ -122,6 +129,8 @@ export interface LeaveRefundInput {
   fromMonthly: number;
   fromGem: number;
   priceYen: number;
+  /** the key of the sale: the mana goes back into the lots it was taken from (original expiry) */
+  saleKey?: string;
 }
 /** one purchase of a leaving seller: the buyer gets the full price back in the buckets it came from; the seller's creator share and the platform's 8% are reversed */
 export async function postSellerLeavesRefund(q: Q, c: MoneyCtx, o: LeaveRefundInput): Promise<PostResult> {
@@ -130,7 +139,10 @@ export async function postSellerLeavesRefund(q: Q, c: MoneyCtx, o: LeaveRefundIn
   const monthly = userAcct(o.buyerId, 'mana_monthly');
   const gem = userAcct(o.buyerId, 'mana_gem');
   const earn = userAcct(o.sellerId, 'earnings');
-  return postTx(q, {
+  return q.transaction(async (tx) => {
+  await lockUserMoney(tx, o.buyerId, c.test, c.now);
+  const original = o.saleKey ? takesOf((await txKnown(tx, o.saleKey))?.meta) : [];
+  const r = await postTx(tx, {
     key: `seller-leaves:${o.purchaseId}`,
     fingerprint: `leave:${o.purchaseId}:${o.buyerId}:${o.sellerId}:${o.fromMonthly}:${o.fromGem}`,
     reason: 'seller_leaves',
@@ -148,6 +160,9 @@ export async function postSellerLeavesRefund(q: Q, c: MoneyCtx, o: LeaveRefundIn
       { account: FEE, delta: -plan.feeHundredths },
       { account: CLEARING, delta: plan.priceHundredths },
     ],
+  });
+  if (!r.replayed) await putBack(tx, c, o.buyerId, { operator: 0, gift: 0, monthly: o.fromMonthly, gem: o.fromGem }, original, 'seller_leaves', r.txId);
+  return r;
   });
 }
 

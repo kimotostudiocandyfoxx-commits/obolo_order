@@ -1,5 +1,6 @@
 // Stage 6A: avatar billing on the REAL core (AVATAR_BILLING_ENABLED, fake figure + fake 3D head generators with a fake cost) + REAL web (next dev), LOCAL ONLY (no network beyond 127.0.0.1, no paid call, no payment).
 // Scenarios: 1 funded invite (admin API) > price card > success with settle (reload, double click, parallel posts safe) > /me chip | 2 failure: full refund, retry = new job | 3 invite without mana: short screen before the photo | 4 402 after the price card (race): short screen, nothing sent | 5 409 avatar_already_made: go on
+// 7 = the mana history screen (マナの きろく) + operator lookup + expiry notices (the lots' dates are moved with /dev-ctl/age-lots)
 // Run: flock /tmp/claude-0/heavy.lock node scripts/e2e/mana-real.mjs     Env: OUT, CORE_PORT (8092), WEB_PORT (3862), ONLY=1,2 ...
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -13,7 +14,7 @@ const CORE_PORT = process.env.CORE_PORT ?? '8092';
 const WEB_PORT = process.env.WEB_PORT ?? '3862';
 const CORE = `http://127.0.0.1:${CORE_PORT}`;
 const WEB = `http://localhost:${WEB_PORT}`;
-const ONLY = (process.env.ONLY ?? '1,2,3,4,5,6').split(',');
+const ONLY = (process.env.ONLY ?? '1,2,3,4,5,6,7').split(',');
 const { chromium } = createRequire(process.env.PW_ROOT ?? '/opt/node-tools/')('playwright-core');
 const sharp = createRequire(`${process.env.M3D_TOOLS ?? '/tmp/claude-0/m3d-tools'}/`)('sharp');
 mkdirSync(OUT + '/video', { recursive: true }); mkdirSync(OUT + '/shots', { recursive: true });
@@ -53,13 +54,13 @@ const browser = await chromium.launch({ executablePath: process.env.PW_CHROME ??
 const results = [];
 const check = (name, ok, extra = '') => { results.push({ name, ok }); console.log(ok ? 'PASS' : 'FAIL', name, extra); };
 
-async function newCtx(tag) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, recordVideo: { dir: `${OUT}/video/raw-${tag}`, size: { width: 390, height: 844 } } });
+async function newCtx(tag, size = { width: 390, height: 844 }) {
+  const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: size.width > 500 ? 2 : 3, isMobile: size.width < 500, hasTouch: size.width < 500, recordVideo: { dir: `${OUT}/video/raw-${tag}`, size } });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log(`[${tag}] pageerror`, e.message));
   return { ctx, page, tag };
 }
-async function closeCtx(c) { const v = c.page.video(); await c.ctx.close(); try { renameSync(await v.path(), `${OUT}/video/${c.tag}-390x844.webm`); } catch { /* */ } }
+async function closeCtx(c) { const v = c.page.video(); await c.ctx.close(); try { renameSync(await v.path(), `${OUT}/video/${c.tag}.webm`); } catch { /* */ } }
 const mk = (c) => ({
   shot: (n) => c.page.screenshot({ path: `${OUT}/shots/${c.tag}-${n}.png` }),
   hide: () => c.page.addStyleTag({ content: 'nextjs-portal{display:none!important}' }).catch(() => {}),
@@ -141,38 +142,38 @@ await run(1, 'funded invite (admin API): 88 mana, price card, success with settl
   const mm0 = await sample(page);
   check('1: a funded invite (88) starts at 88 mana, nothing held', mm0.totalTenths === 880 && mm0.giftTenths === 880 && mm0.heldTenths === 0, JSON.stringify({ t: mm0.totalTenths, g: mm0.giftTenths }));
   const card = await page.locator('[data-avatar-price]').innerText();
-  check('1: price card before the consent card: maximum 80 and the margin from the core', /さいだい 80 マナ（じっぴ＋8%）/.test(card) && /いまの マナ\s*88/.test(card), card.replace(/\s+/g, ' '));
+  check('1: price card before the consent card: maximum 86, the core note, no percent, the 6-month note', /さいだい 86 マナ/.test(card) && /じっぴに もとづくよ/.test(card) && !/[＋+]\s*\d|%|％/.test(card) && /いまの マナ\s*88/.test(card) && /マナは かった（もらった）ひから 6かげつで なくなるよ/.test(card), card.replace(/\s+/g, ' '));
   const order = await page.evaluate(() => { const a = document.querySelector('[data-avatar-price]'), b = document.querySelector('[data-photo-consent-card]'); return !!a && !!b && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); });
   check('1: the card sits above the consent card', order);
   await m.shot('01-price-card'); await sizes(c, '01-price-card');
   await fromConsent(c, true);
   await page.waitForSelector('[data-shell-stage=generating]', { timeout: 10000 }); await page.waitForTimeout(1500); await m.shot('02-waiting');
   const mm1 = await sample(page);
-  check('1: while it is made 80 is put aside (8 spendable), exactly two holds (figure + 3D head)', mm1.totalTenths === 80 && mm1.heldTenths === 800 && (await holds()) === 2, JSON.stringify({ t: mm1.totalTenths, h: mm1.heldTenths, holds: await holds() }));
+  check('1: while it is made 86 is put aside (2 spendable), exactly two holds (figure + 3D head)', mm1.totalTenths === 20 && mm1.heldTenths === 860 && (await holds()) === 2, JSON.stringify({ t: mm1.totalTenths, h: mm1.heldTenths, holds: await holds() }));
   check('1: double click on the animal button started ONE job', (await ctl('/dev-ctl/photos')).seen.length - n0 === 1);
   // reload in the middle: the waiting screen again, the same single hold
   await page.goto(`${WEB}/lab/login?core=1`, { waitUntil: 'networkidle' }); await mk(c).hide(); await page.waitForTimeout(1500); await m.shot('03-after-reload');
   const mm2 = await sample(page);
-  check('1: reload during generation: waiting screen again, hold unchanged (no second hold)', (await page.locator('[data-profile-flow]').count()) === 1 && mm2.heldTenths === 800 && (await holds()) === 2 && (await phase(page)) !== 'idle', JSON.stringify({ h: mm2.heldTenths, holds: await holds(), phase: await phase(page) }));
+  check('1: reload during generation: waiting screen again, hold unchanged (no second hold)', (await page.locator('[data-profile-flow]').count()) === 1 && mm2.heldTenths === 860 && (await holds()) === 2 && (await phase(page)) !== 'idle', JSON.stringify({ h: mm2.heldTenths, holds: await holds(), phase: await phase(page) }));
   // two more starts while the job runs (different keys, same key): refused, never a second hold
   const tok = await tokenOf(page);
   const post = (key) => fetch(`${CORE}/v1/me/profile/face-photo`, { method: 'POST', headers: { authorization: `Bearer ${tok}`, 'content-type': 'image/jpeg', 'idempotency-key': key }, body: jpegBuf }).then((r) => r.status);
   const sts = await Promise.all([post('dbl-a-' + Date.now()), post('dbl-b-' + Date.now()), post('dbl-a-' + Date.now())]);
   const mm3 = await sample(page);
-  check('1: parallel extra starts never add a hold or a job', mm3.heldTenths === 800 && (await holds()) === 2 && (await ctl('/dev-ctl/photos')).seen.length - n0 === 1, JSON.stringify({ sts, h: mm3.heldTenths, holds: await holds(), jobs: (await ctl('/dev-ctl/photos')).seen.length - n0 }));
+  check('1: parallel extra starts never add a hold or a job', mm3.heldTenths === 860 && (await holds()) === 2 && (await ctl('/dev-ctl/photos')).seen.length - n0 === 1, JSON.stringify({ sts, h: mm3.heldTenths, holds: await holds(), jobs: (await ctl('/dev-ctl/photos')).seen.length - n0 }));
   await finishColourToDone(c, '04');
   check('1: the 3D head settles too: all holds released', await waitHolds0());
   const mm4 = await sample(page);
   const settles = mm4.history.filter((h) => h.reason === 'settle');
   console.log('settle rows', JSON.stringify(settles.map((h) => [h.purpose, h.deltaTenths, h.balanceAfterTenths, h.capped])), 'balance', mm4.totalTenths);
-  check('1: charged = actual cost x 1.08 (figure 5.2 yen -> 5.7, head 60.4 yen -> 65.3), balance 88 - 71.0 = 17', settles.length === 2 && settles.some((h) => h.purpose === 'avatar_figure' && h.deltaTenths === -57) && settles.some((h) => h.purpose === 'avatar_head' && h.deltaTenths === -653) && mm4.totalTenths === 170 && mm4.heldTenths === 0, String(mm4.totalTenths));
+  check('1: charged = actual cost / (1 - 12.69%) x 1.08 (figure 5.2 yen -> 6.5, head 60.4 yen -> 74.8), balance 88 - 81.3 = 6.7; the rows carry the TOTAL after each (81.5, then 6.7)', settles.length === 2 && settles.some((h) => h.purpose === 'avatar_figure' && h.deltaTenths === -65 && h.balanceAfterTenths === 815) && settles.some((h) => h.purpose === 'avatar_head' && h.deltaTenths === -748 && h.balanceAfterTenths === 67) && mm4.totalTenths === 67 && mm4.heldTenths === 0, String(mm4.totalTenths));
   check('1: the balance never went negative in any sample', noNeg.length === 0, noNeg.join(','));
   await page.goto(`${WEB}/me?core=1`, { waitUntil: 'networkidle' }); await mk(c).hide(); await page.waitForSelector('[data-mana-chip]', { timeout: 15000 }); await page.waitForTimeout(800); await m.shot('05-me-chip');
-  check('1: /me shows the chip with the balance (17)', /マナ 17/.test(await page.locator('[data-mana-chip]').innerText()));
+  check('1: /me shows the chip with the balance (6.7)', /マナ 6\.7/.test(await page.locator('[data-mana-chip]').innerText()));
   await page.click('[data-mana-chip]'); await page.waitForSelector('[data-mana-detail]'); await page.waitForTimeout(500); await m.shot('06-me-settle');
   const det = (await page.locator('[data-mana-detail]').innerText()).replace(/\s+/g, ' ');
   console.log('detail:', det);
-  check('1: the detail has a settle line per part: charge, what went back, remainder', /アバター（絵）\s*−5\.7\s*もどった 6\.3/.test(det) && /アバター（3D）\s*−65\.3\s*もどった 2\.7/.test(det) && /のこり 17/.test(det), det);
+  check('1: the detail has a settle line per part: charge, what went back, remainder', /アバター（絵）\s*−6\.5\s*もどった 3\.5/.test(det) && /アバター（3D）\s*−74\.8\s*もどった 1\.2/.test(det) && /のこり 6\.7/.test(det) && /かげつで なくなるよ/.test(det), det);
   await sizes(c, '06-me-settle');
   await page.click('[data-mana-close]'); await page.waitForTimeout(300);
   check('1: the detail closes (とじる) and the chip stays', (await page.locator('[data-mana-detail]').count()) === 0 && (await page.locator('[data-mana-chip]').count()) === 1);
@@ -188,7 +189,7 @@ await run(2, 'failure: full refund, nothing held, retry = a NEW job and it is ch
   await loginNew(c, E, inv); await toFace(c, 'さくら'); await fromConsent(c);
   await page.waitForSelector('[data-shell-stage=generating]', { timeout: 10000 });
   await until(async () => (await holds()) === 2, 15000, 'holds placed').catch(() => {});
-  const mmH = await sample(page); check('2: held while it runs (8 spendable)', mmH.totalTenths === 80 && mmH.heldTenths === 800, JSON.stringify([mmH.totalTenths, mmH.heldTenths]));
+  const mmH = await sample(page); check('2: held while it runs (2 spendable)', mmH.totalTenths === 20 && mmH.heldTenths === 860, JSON.stringify([mmH.totalTenths, mmH.heldTenths]));
   await page.waitForSelector('[data-fail]', { timeout: 30000 }); await page.waitForTimeout(800); await m.shot('07-failure');
   check('2: the hold is released after the failure', await waitHolds0(15000));
   const mmF = await sample(page);
@@ -196,11 +197,11 @@ await run(2, 'failure: full refund, nothing held, retry = a NEW job and it is ch
   await sizes(c, '07-failure');
   await page.click('[data-retry]'); await page.waitForTimeout(1500); await m.shot('08-retry-waiting');
   const mmR = await sample(page);
-  check('2: retry allowed: a fresh job, held again once (8 spendable, two holds)', mmR.heldTenths === 800 && (await holds()) === 2, JSON.stringify([mmR.heldTenths, await holds()]));
+  check('2: retry allowed: a fresh job, held again once (two holds)', mmR.heldTenths === 860 && (await holds()) === 2, JSON.stringify([mmR.heldTenths, await holds()]));
   await finishColourToDone(c, '09');
   check('2: holds released after the 3D head', await waitHolds0());
   const mmE = await sample(page);
-  check('2: charged exactly once for the avatar (17 left), calls = failed job (2) + new job (1)', mmE.totalTenths === 170 && (await ctl('/dev-ctl/photos')).seen.length - n0 === 3, JSON.stringify([mmE.totalTenths, (await ctl('/dev-ctl/photos')).seen.length - n0]));
+  check('2: charged exactly once for the avatar (6.7 left), calls = failed job (2) + new job (1)', mmE.totalTenths === 67 && (await ctl('/dev-ctl/photos')).seen.length - n0 === 3, JSON.stringify([mmE.totalTenths, (await ctl('/dev-ctl/photos')).seen.length - n0]));
   check('2: the balance never went negative', noNeg.length === 0, noNeg.join(','));
   await closeCtx(c);
 });
@@ -215,7 +216,7 @@ await run(3, 'invite without mana: 0, the price card turns into the short screen
   await m.shot('10-short'); await sizes(c, '10-short');
   const txt = (await page.locator('[data-mana-short]').innerText()).replace(/\s+/g, ' ');
   console.log('short:', txt);
-  check('3: says not enough, shows the maximum and the balance, says it cannot be topped up now', /マナが たりないよ/.test(txt) && /さいだい 80 マナ/.test(txt) && /いまの マナ\s*0/.test(txt) && /ふやせないよ/.test(txt), txt);
+  check('3: says not enough, shows the maximum and the balance, says it cannot be topped up now', /マナが たりないよ/.test(txt) && /さいだい 86 マナ/.test(txt) && /いまの マナ\s*0/.test(txt) && /ふやせないよ/.test(txt), txt);
   check('3: no consent card, no camera: no photo can be taken', (await page.locator('[data-photo-consent-card]').count()) === 0 && (await page.locator('[data-input-camera]').count()) === 0);
   check('3: nothing was sent to the generator and nothing was held', (await ctl('/dev-ctl/photos')).seen.length === n0 && (await holds()) === 0);
   await page.click('[data-cta=short-back]'); await page.waitForTimeout(700); await m.shot('11-short-back');
@@ -239,7 +240,7 @@ await run(4, '402 MANA_SHORT answered by the photo route (the price card could n
   await page.waitForSelector('[data-mana-short]', { timeout: 30000 }); await page.waitForTimeout(1200); await m.shot('12-402-short');
   const txt = (await page.locator('[data-mana-short]').innerText()).replace(/\s+/g, ' ');
   console.log('402 screen:', txt);
-  check('4: 402 shows the short screen with the real numbers (0 of 80), no retry loop', /マナが たりないよ/.test(txt) && /いまの マナ\s*0/.test(txt) && /さいだい 80/.test(txt) && (await page.locator('[data-retry]').count()) === 0, txt);
+  check('4: 402 shows the short screen with the real numbers (0 of 86), no retry loop', /マナが たりないよ/.test(txt) && /いまの マナ\s*0/.test(txt) && /さいだい 86/.test(txt) && (await page.locator('[data-retry]').count()) === 0, txt);
   check('4: the generator never saw a photo and nothing is held', (await ctl('/dev-ctl/photos')).seen.length === n0 && (await holds()) === 0);
   await sizes(c, '12-402-short');
   await page.click('[data-cta=short-back]'); await page.waitForTimeout(900); await m.shot('13-402-back');
@@ -269,7 +270,7 @@ await run(5, '409 avatar_already_made: the member already has an avatar, the flo
   await finishColourToDone(c, '15');
   await waitHolds0();
   const mm = await sample(page);
-  check('5: charged once only (17 left), no second hold', mm.totalTenths === 170 && mm.history.filter((h) => h.reason === 'settle').length === 2, String(mm.totalTenths));
+  check('5: charged once only (6.7 left), no second hold', mm.totalTenths === 67 && mm.history.filter((h) => h.reason === 'settle').length === 2, String(mm.totalTenths));
   await closeCtx(c);
 });
 
@@ -286,14 +287,108 @@ await run(6, 'the start answer is lost (network drop) while the core already hol
   await page.waitForSelector('[data-fail]', { timeout: 30000 }); await page.waitForTimeout(800); await m.shot('16-lost-answer');
   await until(async () => (await holds()) === 2, 15000, 'holds placed').catch(() => {});
   const mmH = await sample(page);
-  check('6: the core did start the job and hold the mana (8 spendable, two holds)', mmH.heldTenths === 800 && (await holds()) === 2, JSON.stringify([mmH.heldTenths, await holds()]));
+  check('6: the core did start the job and hold the mana (two holds)', mmH.heldTenths === 860 && (await holds()) === 2, JSON.stringify([mmH.heldTenths, await holds()]));
   await page.click('[data-retry]'); await page.waitForTimeout(2500); await m.shot('17-retry-no-false-short');
   check('6: the retry (402 from the core) does NOT show the short screen: it waits for the running job', (await page.locator('[data-mana-short]').count()) === 0 && (await phase(page)) === 'pending', await phase(page));
   await finishColourToDone(c, '18');
   await waitHolds0();
   const mm = await sample(page);
-  check('6: one job only, charged once (17 left)', mm.totalTenths === 170 && (await ctl('/dev-ctl/photos')).seen.length - n0 === 1, JSON.stringify([mm.totalTenths, (await ctl('/dev-ctl/photos')).seen.length - n0]));
+  check('6: one job only, charged once (6.7 left)', mm.totalTenths === 67 && (await ctl('/dev-ctl/photos')).seen.length - n0 === 1, JSON.stringify([mm.totalTenths, (await ctl('/dev-ctl/photos')).seen.length - n0]));
   await closeCtx(c);
+});
+
+const rowsOf = (page) => page.locator('[data-mana-row]').evaluateAll((els) => els.map((e) => ({ r: e.getAttribute('data-mana-row'), t: e.querySelector('[data-row-title]')?.textContent ?? '', a: e.querySelector('[data-row-amount]')?.textContent ?? '', b: e.querySelector('[data-row-balance]')?.textContent ?? '', n: e.querySelector('[data-row-note]')?.textContent ?? '' })));
+const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && [...document.querySelectorAll('[data-mana-history] *')].every((e) => { const r = e.getBoundingClientRect(); return r.right <= window.innerWidth + 1 && r.left >= -1; }));
+const tapOk = (page, sel) => page.locator(sel).evaluateAll((els) => els.every((e) => { const r = e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; }));
+async function historyShots(c, n) { const { page } = c; const m = mk(c); for (const [w, h, s] of [[360, 740, '360'], [390, 844, '390'], [430, 932, '430'], [820, 1180, 'ipad']]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(500); check(`7: no horizontal scroll at ${w}x${h} (${n})`, await noHScroll(page)); await m.shot(`${n}-${s}`); } await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300); }
+const openHist = async (c) => { await c.page.goto(`${WEB}/me/mana?core=1`, { waitUntil: 'networkidle' }); await mk(c).hide(); await c.page.waitForSelector('[data-mana-history]'); await c.page.waitForTimeout(900); };
+
+await run(7, 'history screen (rows, totals, held, failure row, grant row), admin lookup on iPad width, expiry notices at 14/7/3/1, expiry row', async () => {
+  // (a) an invite WITHOUT mana: the empty state
+  { const [inv0] = await adminInvite(0); const c0 = await newCtx('s7a-empty'); await loginNew(c0, 'mana.s7a@example.test', inv0); await openHist(c0);
+    check('7: empty state for a member with no mana yet (まだ きろくは ないよ), the standing note is there', (await c0.page.locator('[data-mana-empty]').count()) === 1 && /かげつで なくなるよ/.test(await c0.page.locator('[data-mana-footer]').innerText()));
+    await mk(c0).shot('20-empty'); await closeCtx(c0); }
+  // (b) funded signup: first row +88 / 88
+  const [inv] = await adminInvite(88);
+  const c = await newCtx('s7-history'); const m = mk(c); const { page } = c; const E = 'mana.s7@example.test';
+  await loginNew(c, E, inv); await openHist(c);
+  let rows = await rowsOf(page);
+  check('7: funded signup: one row しょうたいで もらった ＋88 / のこり 88', rows.length === 1 && rows[0].t === 'しょうたいで もらった' && rows[0].a === '＋88' && rows[0].b === 'のこり 88', JSON.stringify(rows));
+  check('7: the top line says いまの マナ 88, no held line, no jargon words', /いまの マナ\s*88/.test(await page.locator('[data-mana-top]').innerText()) && (await page.locator('[data-mana-held]').count()) === 0 && !/ledger|bucket|lot|hold|settle|gift|operator/i.test(await page.locator('[data-mana-history]').innerText()));
+  check('7: tap targets are 44px or more (buttons)', await tapOk(page, '[data-mana-history] button'));
+  await historyShots(c, '21-first-row');
+  // (c) avatar: the held line while it is made, then settle rows with totals
+  await page.goto(`${WEB}/lab/login?core=1`, { waitUntil: 'networkidle' }); await m.hide(); await page.waitForSelector('[data-profile-flow]', { timeout: 30000 }); await toFace(c, 'ひなた');
+  await fromConsent(c);
+  await page.waitForSelector('[data-shell-stage=generating]', { timeout: 10000 }); await page.waitForTimeout(1500);
+  await openHist(c);
+  const heldLine = (await page.locator('[data-mana-held]').innerText().catch(() => '')).replace(/\s+/g, ' ');
+  check('7: while it is made the held line shows: つくっている あいだ 86 とっておくよ; the top row still totals 88', /つくっている あいだ 86 とっておくよ/.test(heldLine) && /いまの マナ\s*2/.test(await page.locator('[data-mana-now]').innerText()) && (await rowsOf(page))[0].b === 'のこり 88', heldLine);
+  await m.shot('22-held');
+  await page.goto(`${WEB}/lab/login?core=1`, { waitUntil: 'networkidle' }); await mk(c).hide(); await page.waitForTimeout(1500);
+  await finishColourToDone(c, '23'); await waitHolds0();
+  await openHist(c); rows = await rowsOf(page);
+  check('7: after success: 3 rows newest first: 3D (−74.8 / 6.7), 絵 (−6.5 / 81.5), しょうたい (＋88 / 88)', rows.length === 3 && rows[0].t === 'アバターを つくった（3D）' && rows[0].a === '−74.8' && rows[0].b === 'のこり 6.7' && rows[1].t === 'アバターを つくった（絵）' && rows[1].a === '−6.5' && rows[1].b === 'のこり 81.5' && rows[2].a === '＋88', JSON.stringify(rows));
+  check('7: settle rows say what went back (もどったよ) and no held line remains', rows[0].n === '1.2 マナは もどったよ' && rows[1].n === '3.5 マナは もどったよ' && (await page.locator('[data-mana-held]').count()) === 0, JSON.stringify(rows.map((r) => r.n)));
+  await historyShots(c, '24-after-avatar');
+  // (d) operator grant with a note
+  const tok = await tokenOf(page);
+  const lk = await (await fetch(`${CORE}/v1/admin/accounts/lookup`, { method: 'POST', headers: ADMIN, body: JSON.stringify({ email: E }) })).json();
+  const gr = await fetch(`${CORE}/v1/admin/mana/grant`, { method: 'POST', headers: { ...ADMIN, 'idempotency-key': 'e2e-grant-' + Date.now() }, body: JSON.stringify({ userId: lk.id, mana: 5, note: 'おわび e2e' }) });
+  check('7: an operator grant needs a note (without one: 400) and with one: 201', (await fetch(`${CORE}/v1/admin/mana/grant`, { method: 'POST', headers: { ...ADMIN, 'idempotency-key': 'e2e-grant-nonote' }, body: JSON.stringify({ userId: lk.id, mana: 5 }) })).status === 400 && gr.status === 201);
+  await openHist(c); rows = await rowsOf(page);
+  check('7: the grant row: うんえいから もらった ＋5 / のこり 11.7 (and the member sees no note)', rows[0].t === 'うんえいから もらった' && rows[0].a === '＋5' && rows[0].b === 'のこり 11.7' && !/おわび/.test(await page.locator('[data-mana-history]').innerText()), JSON.stringify(rows[0]));
+  await m.shot('25-grant-row');
+  // (e) the admin lookup on iPad width: the same rows
+  const ca = await newCtx('s7-admin-ipad', { width: 820, height: 1180 });
+  await ca.page.goto(`${WEB}/core-admin?core=1`, { waitUntil: 'networkidle', timeout: 120000 }); await mk(ca).hide();
+  await ca.page.fill('[data-token]', ADMIN['x-admin-token']); await ca.page.click('[data-cta=admin-in]'); await ca.page.waitForSelector('[data-stat]'); await ca.page.waitForTimeout(600);
+  await ca.page.fill('[data-mana-email]', E); await ca.page.click('[data-cta=mana-find]'); await ca.page.waitForSelector('[data-mana-admin]'); await ca.page.waitForTimeout(900);
+  const aRows = await ca.page.locator('[data-mana-arow]').evaluateAll((els) => els.map((e) => ({ r: e.getAttribute('data-mana-arow'), t: e.innerText.replace(/\s+/g, ' ') })));
+  check('7: admin lookup shows the same rows (grant, 3D settle, 絵 settle, invite gift) and the note', aRows.map((x) => x.r).join(',') === 'operator_grant,settle,settle,invite_gift' && /おわび e2e/.test(aRows[0].t) && /＋5/.test(aRows[0].t) && /−74\.8/.test(aRows[1].t), JSON.stringify(aRows));
+  const bal = await ca.page.locator('[data-mana-balances]').innerText();
+  check('7: admin balances: つかえる 11.7, the lots carry dates, the charges show cost yen and margin', /つかえる\s*11\.7/.test(bal) && (await ca.page.locator('[data-mana-lot]').count()) === 2 && (await ca.page.locator('[data-mana-charge]').count()) === 2 && /60\.4円/.test(await ca.page.locator('[data-mana-charge]').allInnerTexts().then((a) => a.join(' '))), bal.replace(/\s+/g, ' '));
+  await mk(ca).shot('26-admin-lookup');
+  await ca.page.fill('[data-grant-note]', ''); await ca.page.click('[data-cta=mana-grant]'); await ca.page.click('[data-cta=mana-grant]'); await ca.page.waitForTimeout(500);
+  check('7: the grant without a note is refused on the screen', /めもが ひつよう/.test(await ca.page.locator('[data-msg]').innerText()) && (await ca.page.locator('[data-mana-arow]').count()) === 4);
+  const aud = await (await fetch(`${CORE}/v1/admin/audit?limit=20`, { headers: ADMIN })).json();
+  check('7: the lookup was written to the audit log (mana.view), no e-mail in it', aud.items.some((x) => x.action === 'mana.view') && !JSON.stringify(aud).includes('mana.s7@'));
+  await closeCtx(ca);
+  // (f) expiry notices with the lots moved in time
+  const expiry = async () => (await api(page, '/v1/me/mana', tok)).expiry;
+  await ctl('/dev-ctl/age-lots?days=100', 'POST');
+  let ex = await expiry();
+  check('7: 82 days left: no warning, soon list says 11.7 マナ', ex.warn === null && ex.soon[0].tenths === 117, JSON.stringify(ex));
+  await page.goto(`${WEB}/me?core=1`, { waitUntil: 'networkidle' }); await mk(c).hide(); await page.waitForSelector('[data-mana-chip]'); await page.waitForTimeout(900);
+  check('7: no banner and no attention dot while nothing is near', (await page.locator('[data-mana-banner]').count()) === 0 && (await page.locator('[data-mana-attn]').count()) === 0);
+  const steps = [[70, 14, '11'], [6, 7, '5'], [2, 3, '3'], [2, 1, '1']]; // days aged, expected step, days left (the lots end 182 days after issue, at the end of the day before)
+  for (const [d, w, left] of steps) {
+    await ctl(`/dev-ctl/age-lots?days=${d}`, 'POST');
+    ex = await expiry();
+    check(`7: ${left} days left: warning step ${w} from the core`, ex.warn === w && ex.soon[0].warn === w, JSON.stringify([ex.warn, ex.soon[0]]));
+    await page.goto(`${WEB}/me?core=1`, { waitUntil: 'networkidle' }); await mk(c).hide(); await page.waitForSelector('[data-mana-chip]'); await page.waitForTimeout(900);
+    const b = await page.locator('[data-mana-banner]').innerText().catch(() => '');
+    check(`7: banner at step ${w}: 11.7 マナが ... なくなるよ, the chip has the small dot`, /11\.7 マナが .*なくなるよ/.test(b) && (await page.locator('[data-mana-attn]').count()) === 1, b);
+    if (w === 14) { await m.shot('27-banner-14'); await page.click('[data-cta=mana-banner-close]'); await page.waitForTimeout(400); await page.reload({ waitUntil: 'networkidle' }); await mk(c).hide(); await page.waitForSelector('[data-mana-chip]'); await page.waitForTimeout(700);
+      check('7: closed once at step 14: it stays closed after a reload (never nagging)', (await page.locator('[data-mana-banner]').count()) === 0 && (await page.locator('[data-mana-attn]').count()) === 1); }
+    if (w === 3) await m.shot('28-banner-3');
+  }
+  await page.click('[data-mana-chip]'); await page.waitForSelector('[data-mana-detail]'); await page.waitForTimeout(400); await m.shot('29-chip-detail-expiry');
+  const det = (await page.locator('[data-mana-detail]').innerText()).replace(/\s+/g, ' ');
+  check('7: the chip detail lists the date: このぶん 11.7 マナは Mがつ Dにち に なくなるよ, plus the 6-month note and 「きろくを みる」', /このぶん 11\.7 マナは \d+がつ \d+にち に なくなるよ/.test(det) && /かげつで なくなるよ/.test(det) && (await page.locator('[data-cta=mana-history]').count()) === 1, det);
+  await page.click('[data-cta=mana-history]'); await page.waitForSelector('[data-mana-history]'); await page.waitForTimeout(700);
+  check('7: 「きろくを みる」 opens the history from the chip; it shows the expiry line', (await page.locator('[data-mana-expiry-line]').count()) >= 1);
+  await m.shot('30-history-from-chip');
+  await ctl('/dev-ctl/age-lots?days=30', 'POST');
+  await openHist(c); rows = await rowsOf(page);
+  check('7: after the date: one なくなった row per lot (−6.7 then −5) and the totals 5 then 0, balance 0, no expiry line left', rows[0].r === 'expire' && rows[0].t === 'なくなった' && rows[0].a === '−5' && rows[0].b === 'のこり 0' && rows[1].r === 'expire' && rows[1].a === '−6.7' && rows[1].b === 'のこり 5' && /いまの マナ\s*0/.test(await page.locator('[data-mana-now]').innerText()) && (await page.locator('[data-mana-expiry]').count()) === 0, JSON.stringify(rows.slice(0, 2)));
+  await historyShots(c, '31-expired');
+  await closeCtx(c);
+  // (g) a failed job: the row with what came back
+  { const [inv2] = await adminInvite(88); const cf = await newCtx('s7-fail-row'); await ctl('/dev-ctl/fail?n=2', 'POST'); await loginNew(cf, 'mana.s7f@example.test', inv2); await toFace(cf, 'あおい'); await fromConsent(cf);
+    await cf.page.waitForSelector('[data-fail]', { timeout: 40000 }); await waitHolds0(20000); await openHist(cf); const fr = await rowsOf(cf.page);
+    check('7: failed job: two rows つくれなかった（もどった） 0 / のこり 88 (the 3D part 76 and the picture part 10 went back), no held line', fr[0]?.t === 'つくれなかった（もどった）' && fr[1]?.t === 'つくれなかった（もどった）' && fr[0].a === '0' && fr[0].b === 'のこり 88' && [fr[0].n, fr[1].n].sort().join('|') === '10 マナは もどったよ|76 マナは もどったよ' && (await cf.page.locator('[data-mana-held]').count()) === 0, JSON.stringify(fr.slice(0, 3)));
+    await mk(cf).shot('32-failed-row'); await closeCtx(cf); }
 });
 
 await browser.close(); stopAll();

@@ -15,7 +15,7 @@ export interface NativeAuthDeps {
     CoreConfig,
     | 'CORE_ENV' | 'AUTH_NATIVE_ENABLED' | 'AUTH_SIGNUP_ENABLED' | 'AUTH_PEPPER' | 'AUTH_CODE_TTL_SECONDS' | 'AUTH_RESEND_SECONDS'
     | 'AUTH_MAX_CODES_PER_HOUR' | 'AUTH_MAX_IP_CODES_PER_HOUR' | 'AUTH_MAX_ATTEMPTS' | 'AUTH_SESSION_DAYS'
-    | 'INVITE_PREVIEW_PER_MINUTE'
+    | 'INVITE_PREVIEW_PER_MINUTE' | 'EXPIRY_MONTHS'
   >;
   db: Db;
   clock: () => Date;
@@ -121,7 +121,7 @@ export async function verifyCode(d: NativeAuthDeps, input: { email: string; code
       // the gift: credited in the SAME transaction that claims the invite (a failure here rolls the whole sign-up back; the key makes a replay a no-op)
       const gift = claimed[0];
       if (gift.manaTenths > 0) {
-        await grantMana(tx as unknown as Db, { test: isTest(d), now, monthlyBuysWorks: true }, { userId, bucket: 'gift', tenths: gift.manaTenths, reason: 'invite_gift', key: `invite-gift:${gift.id}`, refType: 'invite', refId: gift.id, meta: { funding: gift.funding, ...(gift.inviterId ? { inviter: gift.inviterId } : {}) } });
+        await grantMana(tx as unknown as Db, { test: isTest(d), now, monthlyBuysWorks: true, expiryMonths: d.cfg.EXPIRY_MONTHS }, { userId, bucket: 'gift', tenths: gift.manaTenths, reason: 'invite_gift', key: `invite-gift:${gift.id}`, refType: 'invite', refId: gift.id, meta: { funding: gift.funding, ...(gift.inviterId ? { inviter: gift.inviterId } : {}) } });
       }
       // an invite made by a member also makes the two of them ダチ (same transaction, idempotent; a block either way or a gone inviter = no friendship, the sign-up still works)
       if (gift.inviterId) await befriendInviter(tx as unknown as Db, { userId, inviterId: gift.inviterId, now, test: isTest(d) });
