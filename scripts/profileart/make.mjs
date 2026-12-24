@@ -981,5 +981,28 @@ if (TASK === 'girls') {
   }
 }
 
+// ---- CLASP: soft clasp colours on the final set (pale pink-pearl gem, pale-gold setting, cream/pale-gold tassels); cat also loses the brow-like marks. env ANIMALS = subset (wolf,rabbit tests first) ----
+if (TASK === 'clasp') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.6;
+  const R = 'scripts/profileart/refs/';
+  const ids = (process.env.ANIMALS || 'wolf,rabbit,bear,dog,cat,sheep,tiger,deer,fox').split(',');
+  const prompt = (id) => `EDIT the reference picture: keep EVERYTHING exactly the same (same character, identity, face and all markings${id === 'fox' ? ' including its blue cheek swirls, blue forehead leaf mark and blue ear insides' : ''}, proportions, pose, robe colour and trim, trousers, boots, tail, sunglasses, drawing touch, cream background, position and size in the picture). The ONLY change is the colour of the chest clasp and its cords: the round BLUE gem at the collar becomes a soft PALE PINK PEARL gem (a gentle pearly blush pink with a small white highlight, still clearly visible against the robe) in a thin PALE-GOLD setting; the small beads on the cords become cream and pale gold, and the two hanging BLUE TASSELS become CREAM / PALE-GOLD tassels (soft cream with pale gold threads). Same size, shape and position as before. There must be NO blue left on the clasp, cords or tassels. ${id === 'cat' ? 'Keep the tiny pink-and-cream flower next to the clasp. ALSO remove the brow-like marks: the short slanted tabby stripe marks right above each sunglasses lens and the small crescent mark on the forehead, so the fur above the sunglasses is clean (the tabby stripes on the sides of the head and the cheeks, the lashes and the rosy cheeks stay). ' : ''}Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  for (const id of ids) {
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    const refs = [uri(readFileSync(`${R}final-${id}.jpg`))];
+    writeFileSync(`${OUT}/prompt-clasp-${id}.txt`, prompt(id));
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: prompt(id), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/clasp-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`clasp-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`clasp-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
