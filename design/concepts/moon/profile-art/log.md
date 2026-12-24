@@ -386,3 +386,10 @@
 - 2026-12-24T13:20 gate: 1 job(s) to make: cypressbtripo; estimate ¥46.5; run cap ¥50; ledger ¥635.4; total cap ¥1320
 - 2026-12-24T13:21 gate: cypressbtripo: tripo ok 1003640 bytes, cost $0.3 = ¥46.5 (ledger ¥681.9)
 - 2026-12-24T13:21 gate: run done: ¥46.5; ledger ¥681.9 of ¥1320
+- 2026-12-24T15:43 gate: 5 job(s) to make: hfloor, hdaissheet, hpedsheet, hlampsheet, hcolsheet; estimate ¥49.5; run cap ¥60; ledger ¥681.9; total cap ¥1320
+- 2026-12-24T15:43 gate: hfloor: image ok ¥9.24 (cost field 0.059627) 1024x1024, 169056 bytes (ledger ¥691.14)
+- 2026-12-24T15:44 gate: hdaissheet: image ok ¥9.48 (cost field 0.06119) 1536x1024, 62900 bytes (ledger ¥700.62)
+- 2026-12-24T15:44 gate: hpedsheet: image ok ¥9.47 (cost field 0.061065) 1536x1024, 138360 bytes (ledger ¥710.09)
+- 2026-12-24T15:45 gate: hlampsheet: image ok ¥9.49 (cost field 0.061195) 1536x1024, 99320 bytes (ledger ¥719.58)
+- 2026-12-24T15:45 gate: hcolsheet: image ok ¥9.47 (cost field 0.06112) 1536x1024, 79020 bytes (ledger ¥729.05)
+- 2026-12-24T15:45 gate: run done: ¥47.2; ledger ¥729.05 of ¥1320

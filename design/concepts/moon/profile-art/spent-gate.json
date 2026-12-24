@@ -1,5 +1,5 @@
 {
- "yen": 681.9,
+ "yen": 729.05,
  "entries": [
   {
    "id": "s0a",
@@ -184,6 +184,36 @@
    "kind": "tripo",
    "yen": 46.5,
    "usd": 0.3
+  },
+  {
+   "id": "hfloor",
+   "kind": "image",
+   "yen": 9.24,
+   "usd": 0.059627
+  },
+  {
+   "id": "hdaissheet",
+   "kind": "image",
+   "yen": 9.48,
+   "usd": 0.06119
+  },
+  {
+   "id": "hpedsheet",
+   "kind": "image",
+   "yen": 9.47,
+   "usd": 0.061065
+  },
+  {
+   "id": "hlampsheet",
+   "kind": "image",
+   "yen": 9.49,
+   "usd": 0.061195
+  },
+  {
+   "id": "hcolsheet",
+   "kind": "image",
+   "yen": 9.47,
+   "usd": 0.06112
   }
  ]
 }
