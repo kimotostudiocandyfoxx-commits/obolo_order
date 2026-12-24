@@ -1406,6 +1406,7 @@ if (TASK === 's8') {
 if (TASK === 'b8') {
   const { readFileSync } = await import('node:fs');
   let est = 9.0;
+  const R = 'scripts/profileart/refs/';
   const ACC = { cat: 'soft lavender-violet', wolf: 'soft blue', dog: 'soft sage-olive green', rabbit: 'soft sakura pink', bear: 'soft egg-yellow', sheep: 'soft apricot orange', tiger: 'pale sky blue', deer: 'soft mint turquoise', fox: 'soft vermilion red' };
   const pr = (id) => `EDIT the reference picture: keep EVERYTHING exactly the same (identity, face, ears, sunglasses, markings, body, pose, robe, clasp, cords, tassels, trousers, tail, drawing touch, cream background, position and size). The ONLY change is the SHOES: replace the sneakers by ankle BOOTS with the same chunky rounded boot shape and size as classic storybook leather boots (shaft up to the ankle, rounded toe, small sole), but coloured WHITE (soft white leather-like with gentle shading) with ${ACC[id]} accents: a ${ACC[id]} cuff band around the top of the boot, ${ACC[id]} laces, and a thin ${ACC[id]} line along the sole. The dark trousers stay unchanged and end where they ended. NO brown anywhere on the shoes, no sneakers. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
   const ids = (process.env.ANIMALS || 'cat,wolf,dog').split(',');
