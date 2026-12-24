@@ -112,3 +112,8 @@
 - 2026-12-24T05:21 P2-side: ok ¥8.65 (total ¥8.6) 88 KB
 - 2026-12-24T05:22 P2-back: ok ¥8.64 (total ¥17.3) 113 KB
 - 2026-12-24T05:22 run done (monban-turn): ¥17.29
+- 2026-12-24T05:26 family-dog: ok ¥10.56 (total ¥10.6) 207 KB
+- 2026-12-24T05:27 family-bear: ok ¥12.46 (total ¥23.0) 221 KB
+- 2026-12-24T05:27 family-cat1: ok ¥12.51 (total ¥35.5) 211 KB
+- 2026-12-24T05:27 rabbit1: cap ¥45 would be exceeded (spent ¥35.5, est ¥12.7), stopping
+- 2026-12-24T05:27 run done (family): ¥35.54
