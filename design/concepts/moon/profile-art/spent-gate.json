@@ -1,5 +1,5 @@
 {
- "yen": 34.23,
+ "yen": 53.35,
  "entries": [
   {
    "id": "s0a",
@@ -24,6 +24,18 @@
    "kind": "image",
    "yen": 8.56,
    "usd": 0.055244
+  },
+  {
+   "id": "a1sheet",
+   "kind": "image",
+   "yen": 9.56,
+   "usd": 0.06167
+  },
+  {
+   "id": "a2sheet",
+   "kind": "image",
+   "yen": 9.56,
+   "usd": 0.0617
   }
  ]
 }
