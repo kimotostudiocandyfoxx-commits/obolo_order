@@ -1,0 +1,80 @@
+// Look overlays (ふんわり soft / ふつう normal / きりっと bold) for a 3D animal, baked into the UV atlas (PROFILE-3D.md section 5).
+//   node scripts/profileart/a3d-looks.mjs <animal> <model.glb> <outdir>      env: M3D_TOOLS     (needs <outdir>/<animal>.stats.json from a3d-masks.mjs)
+// The 2D look pipeline (scripts/profile/looks-core.mjs, the owner-approved result) is run in IMAGE space on the base art, then pulled into the model's UV atlas through an
+// orthographic FRONT projection that is calibrated on the two sunglasses lenses (local similarity, so decals sit on the painted face of the 3D model):
+//   <animal>.look-<look>.A.png : RGBA fixed-colour layer = the look's "fixes" patch (cheek clean-up fur fill, painted lashes erased, cat stripe fill) + fixed-colour sprites (lashes, brow, pink swirl, soft blush)
+//   <animal>.look-<look>.B.png : R = grey shading, A = alpha of the member-tinted sprite layer (bold swirl 'swirl', the cat's soft blush 'blush'); the shader colours it with the palette tint (tintColour)
+//   <animal>.looks.json        : per look { tint: name | null, tintOpacityFromSprite, blushOff tints are computed at runtime by lookTints() }
+import { writeFileSync } from 'node:fs';
+import { ROOT, SOURCES, loadAnimal, readJson, sharp, statsArray, tintsFor } from '../profile/io.mjs';
+import { recolourPixels } from '../profile/recolour-core.mjs';
+import { LOOK_IDS, compositePlacements, placementsFor, fixesOf, lookTints, eraseLashes, cleanCheeks } from '../profile/looks-core.mjs';
+import { buildAtlas } from './a3d-atlas.mjs';
+const [animal, glbPath, outDir] = process.argv.slice(2);
+const A = await buildAtlas(glbPath); const { W, H, cover, POS, NRM, TD } = A;
+const S = JSON.parse((await import('node:fs')).readFileSync(`${outDir}/${animal}.stats.json`, 'utf8'));
+const data = readJson('apps/web/lib/profile/looks.json'); const an = data.anchors[animal];
+const base = await loadAnimal(animal); const AW = base.w, AH = base.h;
+const sprites = {}; for (const name of Object.keys(data.sprites)) { const { data: d, info } = await sharp(`${ROOT}/design/spec/moon-core/profile-default/looks/${name}.png`).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); sprites[name] = { w: info.width, h: info.height, data: new Uint8ClampedArray(d.buffer, d.byteOffset, d.length) }; }
+// ---- 1. find the two lens centres on the model (near-black glass texels facing the front), map them onto the art's lens anchors
+const dark = []; for (let o = 0; o < W * H; o++) if (cover[o] && NRM[o * 3 + 2] > 0.4 && TD[o * 3] + TD[o * 3 + 1] + TD[o * 3 + 2] < 105 && POS[o * 3 + 1] > 0.55) dark.push(o);
+const cell = 0.006, grid = new Map(); for (const o of dark) { const k = `${Math.round(POS[o * 3] / cell)},${Math.round(POS[o * 3 + 1] / cell)}`; (grid.get(k) ?? grid.set(k, []).get(k)).push(o); }
+const seen = new Set(), comps = []; for (const k of grid.keys()) { if (seen.has(k)) continue; const st = [k], mem = []; seen.add(k); while (st.length) { const c = st.pop(); mem.push(...grid.get(c)); const [cx, cy] = c.split(',').map(Number); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const n = `${cx + dx},${cy + dy}`; if (grid.has(n) && !seen.has(n)) { seen.add(n); st.push(n); } } } comps.push(mem); }
+comps.sort((a, b) => b.length - a.length);
+const cen = (m) => { let x = 0, y = 0; for (const o of m) { x += POS[o * 3]; y += POS[o * 3 + 1]; } return [x / m.length, y / m.length]; };
+const lenses = comps.slice(0, 2).map(cen).sort((a, b) => a[0] - b[0]);
+if (lenses.length < 2) throw new Error('lenses not found');
+const aL = an.lensL, aR = an.lensR; const dxm = lenses[1][0] - lenses[0][0], dxa = aR.cx - aL.cx; const sc = dxa / dxm;
+const ctrM = [(lenses[0][0] + lenses[1][0]) / 2, (lenses[0][1] + lenses[1][1]) / 2], ctrA = [(aL.cx + aR.cx) / 2, (aL.cy + aR.cy) / 2];
+const proj = (o) => [ctrA[0] + (POS[o * 3] - ctrM[0]) * sc, ctrA[1] - (POS[o * 3 + 1] - ctrM[1]) * sc];
+console.log('lenses', lenses.map((l) => l.map((v) => +v.toFixed(3))), 'sizes', comps.slice(0, 3).map((c) => c.length), 'scale px/unit', sc.toFixed(1), 'global', (S.calibration.sx).toFixed(1), 'lens y diff model', (lenses[1][1] - lenses[0][1]).toFixed(4));
+// ---- 2. visibility (z-buffer in image space) for front-facing texels of the head band
+const ZB = new Float32Array(AW * AH).fill(-1e9); const px = new Int32Array(W * H).fill(-1);
+for (let o = 0; o < W * H; o++) { if (!cover[o] || NRM[o * 3 + 2] < 0.2) continue; const [x, y] = proj(o); const xi = Math.round(x), yi = Math.round(y); if (xi < 0 || yi < 0 || xi >= AW || yi >= AH) continue; px[o] = yi * AW + xi; if (POS[o * 3 + 2] > ZB[px[o]]) ZB[px[o]] = POS[o * 3 + 2]; }
+const headMin = Math.min(lenses[0][1], lenses[1][1]) - 0.2;
+const eligible = (o) => px[o] >= 0 && NRM[o * 3 + 2] > 0.3 && POS[o * 3 + 1] > headMin && POS[o * 3 + 2] >= ZB[px[o]] - 0.03;
+// ---- 2b. colour match: the 3D albedo is not the art (Tripo re-bakes the painting), so a fur fill taken from the art would show as a lighter / darker disc.
+// F = the visible 3D texels splatted into the art frame (nearest, head band only); offset = smooth (F - art) measured away from the patch, added to the patch colours.
+const F = new Float32Array(AW * AH * 3), FV = new Float32Array(AW * AH);
+for (let o = 0; o < W * H; o++) { if (!eligible(o)) continue; const i = px[o]; F[i * 3] = TD[o * 3]; F[i * 3 + 1] = TD[o * 3 + 1]; F[i * 3 + 2] = TD[o * 3 + 2]; FV[i] = 1; }
+const boxBlur = (src, ch, r, passes = 3) => { let a = src; for (let ps = 0; ps < passes; ps++) { const t = new Float32Array(a.length), o2 = new Float32Array(a.length); for (let y = 0; y < AH; y++) { const row = y * AW; for (let c = 0; c < ch; c++) { let acc = 0; for (let x = -r; x <= r; x++) acc += a[(row + Math.min(AW - 1, Math.max(0, x))) * ch + c]; for (let x = 0; x < AW; x++) { t[(row + x) * ch + c] = acc / (2 * r + 1); acc += a[(row + Math.min(AW - 1, x + r + 1)) * ch + c] - a[(row + Math.max(0, x - r)) * ch + c]; } } } for (let x = 0; x < AW; x++) for (let c = 0; c < ch; c++) { let acc = 0; for (let y = -r; y <= r; y++) acc += t[(Math.min(AH - 1, Math.max(0, y)) * AW + x) * ch + c]; for (let y = 0; y < AH; y++) { o2[(y * AW + x) * ch + c] = acc / (2 * r + 1); acc += t[(Math.min(AH - 1, y + r + 1) * AW + x) * ch + c] - t[(Math.max(0, y - r) * AW + x) * ch + c]; } } a = o2; } return a; };
+// ---- 3. per look: image-space layers, then sampled into the atlas
+const namesById = ['fixed', 'robe', 'trim', 'boot', 'ear', 'forehead', 'cheek', 'blush', 'tail'];
+const sample = (img, ch, x, y) => { const x0 = Math.floor(x - 0.5), y0 = Math.floor(y - 0.5), fx = x - 0.5 - x0, fy = y - 0.5 - y0; const out = new Float64Array(ch); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const xx = Math.min(AW - 1, Math.max(0, x0 + i)), yy = Math.min(AH - 1, Math.max(0, y0 + j)), w = (i ? fx : 1 - fx) * (j ? fy : 1 - fy); for (let c = 0; c < ch; c++) out[c] += w * img[(yy * AW + xx) * ch + c]; } return out; };
+const meta = {}; const ref = 'sakura'; // the patch colours are fur fills (member-colour independent); any colour does
+for (const look of LOOK_IDS) {
+  const fix = fixesOf(data, look); const tints = tintsFor(animal, ref);
+  const rec00 = recolourPixels(base.rgba, AW, AH, base.labels, statsArray(animal), lookTints(an, fix, tints));
+  const rec0 = cleanCheeks(rec00, AW, AH, base.labels, an, fix); const rec = fix.lashOff ? eraseLashes(rec0, AW, AH, an) : rec0;
+  // patch: pixels the clean-up changed (vs plain recolour with the same tints), soft edge
+  const pa = new Float32Array(AW * AH); for (let i = 0; i < AW * AH; i++) { const d = Math.abs(rec[i * 4] - rec00[i * 4]) + Math.abs(rec[i * 4 + 1] - rec00[i * 4 + 1]) + Math.abs(rec[i * 4 + 2] - rec00[i * 4 + 2]); pa[i] = d > 8 ? 1 : 0; }
+  const pab = await sharp(Buffer.from(pa.map((v) => v * 255)), { raw: { width: AW, height: AH, channels: 1 } }).blur(1.6).toColourspace('b-w').raw().toBuffer();
+  // offset field: (F - art) over valid pixels outside the patch, blurred and normalised
+  const Dn = new Float32Array(AW * AH * 3), Dv = new Float32Array(AW * AH); for (let i = 0; i < AW * AH; i++) { if (!FV[i] || pab[i] > 12) continue; const dk = base.rgba[i * 4] + base.rgba[i * 4 + 1] + base.rgba[i * 4 + 2]; if (dk < 200) continue; Dn[i * 3] = F[i * 3] - rec00[i * 4]; Dn[i * 3 + 1] = F[i * 3 + 1] - rec00[i * 4 + 1]; Dn[i * 3 + 2] = F[i * 3 + 2] - rec00[i * 4 + 2]; Dv[i] = 1; }
+  const Db = boxBlur(Dn, 3, 14), Dvb = boxBlur(Dv, 1, 14);
+  for (let i = 0; i < AW * AH; i++) if (pab[i] > 2 && Dvb[i] > 0.02) { for (let c = 0; c < 3; c++) rec[i * 4 + c] = Math.min(255, Math.max(0, rec[i * 4 + c] + Db[i * 3 + c] / Dvb[i])); }
+  const pl = placementsFor(an, data.looks[look]); const isTinted = (p) => p.tint && !['pink'].includes(p.tint);
+  const fixedPl = pl.filter((p) => !isTinted(p)), tintPl = pl.filter(isTinted);
+  const tintNames = [...new Set(tintPl.map((p) => p.tint))]; if (tintNames.length > 1) throw new Error(`${animal} ${look}: more than one tinted layer ${tintNames}`);
+  const solve = (placements, tintsObj) => { const mk = (v) => { const c = new Uint8ClampedArray(AW * AH * 4); for (let i = 0; i < AW * AH; i++) { c[i * 4] = c[i * 4 + 1] = c[i * 4 + 2] = v; c[i * 4 + 3] = 255; } return c; };
+    const k = compositePlacements(mk(0), AW, AH, placements, sprites, data.ppu, tintsObj), w = compositePlacements(mk(255), AW, AH, placements, sprites, data.ppu, tintsObj);
+    const out = new Float32Array(AW * AH * 4); for (let i = 0; i < AW * AH; i++) { const al = 1 - (w[i * 4] - k[i * 4] + w[i * 4 + 1] - k[i * 4 + 1] + w[i * 4 + 2] - k[i * 4 + 2]) / (3 * 255); const a = Math.min(1, Math.max(0, al)); out[i * 4 + 3] = a; if (a > 0.003) { out[i * 4] = Math.min(255, k[i * 4] / a); out[i * 4 + 1] = Math.min(255, k[i * 4 + 1] / a); out[i * 4 + 2] = Math.min(255, k[i * 4 + 2] / a); } } return out; };
+  const fx = solve(fixedPl, {});
+  const tx = tintPl.length ? solve(tintPl, {}) : null; // grey sprite colour, alpha
+  const A_ = Buffer.alloc(W * H * 4), B_ = Buffer.alloc(W * H * 4); let nA = 0, nB = 0;
+  for (let o = 0; o < W * H; o++) {
+    if (!eligible(o)) continue; const [x, y] = proj(o);
+    const p = sample(rec, 4, x, y), pm = sample(pab, 1, x, y)[0] / 255, f = sample(fx, 4, x, y);
+    // layer A = the patch (rec, alpha pm) under the fixed sprites (f, alpha fa): source-over, straight alpha out
+    const fa = f[3] > 0.003 ? f[3] : 0, pmv = pm > 0.02 ? pm : 0; const a = fa + pmv * (1 - fa);
+    if (a > 0.003) { const k = 1 / a; A_[o * 4] = Math.round(Math.min(255, (f[0] * fa + p[0] * pmv * (1 - fa)) * k)); A_[o * 4 + 1] = Math.round(Math.min(255, (f[1] * fa + p[1] * pmv * (1 - fa)) * k)); A_[o * 4 + 2] = Math.round(Math.min(255, (f[2] * fa + p[2] * pmv * (1 - fa)) * k)); A_[o * 4 + 3] = Math.round(a * 255); nA++; }
+    if (tx) { const t = sample(tx, 4, x, y); if (t[3] > 0.003) { B_[o * 4] = Math.round(t[0]); B_[o * 4 + 1] = Math.round(t[0]); B_[o * 4 + 2] = Math.round(t[0]); B_[o * 4 + 3] = Math.round(t[3] * 255); nB++; } }
+  }
+  // dilate 2 px so bilinear filtering / mips do not pull transparent black in at the edges
+  const dil = (buf) => { const out = Buffer.from(buf); for (let it = 0; it < 2; it++) { const src = Buffer.from(out); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const o = y * W + x; if (src[o * 4 + 3]) continue; for (const q of [o - 1, o + 1, o - W, o + W]) if (src[q * 4 + 3]) { out[o * 4] = src[q * 4]; out[o * 4 + 1] = src[q * 4 + 1]; out[o * 4 + 2] = src[q * 4 + 2]; break; } } } return out; };
+  await sharp(dil(A_), { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 9 }).toFile(`${outDir}/${animal}.look-${look}.A.png`);
+  if (tx) await sharp(dil(B_), { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 9 }).toFile(`${outDir}/${animal}.look-${look}.B.png`);
+  meta[look] = { tint: tintNames[0] ?? null, texelsA: nA, texelsB: nB, fixes: fix };
+  console.log(look, 'A', nA, 'B', nB, 'tint', tintNames[0] ?? '-');
+}
+writeFileSync(`${outDir}/${animal}.looks.json`, JSON.stringify({ animal, lensesModel: lenses, scale: sc, looks: meta }, null, 1));

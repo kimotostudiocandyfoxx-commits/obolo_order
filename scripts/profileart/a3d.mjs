@@ -62,7 +62,7 @@ for (const j of todo) {
       const images = []; for (const p of j.images) images.push(await jpegOf(p));
       const taskUUID = randomUUID();
       const settings = { pbr: false, textureAlignment: 'original_image', faceLimit: j.faceLimit ?? 12000, ...(j.settings ?? {}) };
-      const first = await api([{ taskType: '3dInference', taskUUID, model: j.model ?? 'tripo:v3.1@0', inputs: { images }, settings, outputType: 'URL', outputFormat: 'GLB', deliveryMethod: 'async', includeCost: true }], 120_000);
+      let first; for (let att = 0; att < 12; att++) { try { first = await api([{ taskType: '3dInference', taskUUID, model: j.model ?? 'tripo:v3.1@0', inputs: { images }, settings, outputType: 'URL', outputFormat: 'GLB', deliveryMethod: 'async', includeCost: true }], 120_000); break; } catch (e) { if (!/429/.test(String(e)) || att === 11) throw e; log(`${j.id}: tripo 429 (account busy, nothing charged), waiting 45 s (${att + 1}/12)`); await new Promise((r) => setTimeout(r, 45_000)); } }
       let d = (first.data ?? []).find((x) => x.taskUUID === taskUUID && x.outputs?.files?.length);
       if (!d) d = await waitFor(taskUUID, (r) => r?.outputs?.files?.length, 160, 5000);
       const usd = d.cost ?? 0, yen = usd * YEN;

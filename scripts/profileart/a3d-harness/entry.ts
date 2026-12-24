@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createAnimalMaterial } from '../../../apps/web/lib/animal3d/animalMaterial';
 import { tintsOf } from '../../../apps/web/lib/profile/recolourAnimal';
+import { recolourTintsFor, resolveTint } from '../../../apps/web/lib/profile/looksOverlay';
 
 const q = new URLSearchParams(location.search);
 const W = +(q.get('w') ?? 390), H = +(q.get('h') ?? 844);
@@ -18,6 +19,16 @@ const NAMES = ['fixed', 'robe', 'trim', 'boot', 'ear', 'forehead', 'cheek', 'blu
 let mesh: THREE.Mesh | null = null; gltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh && !mesh) mesh = o as THREE.Mesh; });
 const orig = (mesh as unknown as THREE.Mesh).material as THREE.MeshStandardMaterial;
 const mat = createAnimalMaterial({ map: orig.map!, maskA: await loadTex(`${base}/${animal}.maskA.png`), maskB: await loadTex(`${base}/${animal}.maskB.png`), stats: NAMES.map((n) => (n === 'fixed' ? null : stats.stats[n] ?? null)), shade: +(q.get('shade') ?? 0) });
+const looksMeta = await (await fetch(`${base}/${animal}.looks.json`)).json().catch(() => null);
+const looksTex: Record<string, { ovA: THREE.Texture | null; ovB: THREE.Texture | null }> = {};
+if (looksMeta) for (const l of ['soft', 'normal', 'bold']) looksTex[l] = { ovA: await loadTex(`${base}/${animal}.look-${l}.A.png`), ovB: looksMeta.looks[l].tint ? await loadTex(`${base}/${animal}.look-${l}.B.png`) : null };
+const applyColourLook = (colour: string, look: string | null) => {
+  const tints = tintsOf(animal as any, colour as any);
+  if (!look || !looksTex[look]) { mat.setTints(tints); mat.setLook(null); return; }
+  mat.setTints(recolourTintsFor(animal as any, look as any, tints));
+  const byName: Record<string, any> = {}; NAMES.forEach((n, i) => { if (tints[i]) byName[n] = tints[i]; });
+  const tn = looksMeta.looks[look].tint; mat.setLook({ ovA: looksTex[look].ovA, ovB: looksTex[look].ovB, tint: tn ? resolveTint(tn, byName) : null });
+};
 const plain = new THREE.MeshBasicMaterial({ map: orig.map! }); orig.map!.colorSpace = THREE.NoColorSpace;
 (mesh as unknown as THREE.Mesh).material = mat; scene.add(gltf.scene);
 const centre = new THREE.Vector3(0, 0.5, 0);
@@ -27,11 +38,11 @@ const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); const ocam = ne
   uvdump(colour: string) { mat.setTints(tintsOf(animal as any, colour as any)); const sc = new THREE.Scene(); sc.add(quad); const g = quad.geometry as THREE.PlaneGeometry; const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); uv.needsUpdate = true; renderer.setSize(1024, 1024); renderer.setPixelRatio(1); renderer.render(sc, ocam); for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); return renderer.domElement.toDataURL('image/png'); },
   ready: true,
   /** colour: member colour id or 'src' (plain albedo, no recolour); yawDeg: turn of the model (0 = front) */
-  show(colour: string, yawDeg: number, opts: { dist?: number; y?: number; fov?: number } = {}) {
-    if (colour === 'src') (mesh as unknown as THREE.Mesh).material = plain; else { (mesh as unknown as THREE.Mesh).material = mat; mat.setTints(tintsOf(animal as any, colour as any)); }
+  show(colour: string, yawDeg: number, opts: { dist?: number; y?: number; fov?: number; look?: string | null; x?: number } = {}) {
+    if (colour === 'src') (mesh as unknown as THREE.Mesh).material = plain; else { (mesh as unknown as THREE.Mesh).material = mat; applyColourLook(colour, opts.look ?? null); }
     gltf.scene.rotation.y = (yawDeg * Math.PI) / 180;
     cam.fov = opts.fov ?? +(q.get('fov') ?? 22); cam.aspect = W / H; cam.updateProjectionMatrix();
-    const d = opts.dist ?? +(q.get('dist') ?? 4.6); cam.position.set(0, opts.y ?? 0.52, d); cam.lookAt(0, opts.y ?? 0.52, 0);
+    const d = opts.dist ?? +(q.get('dist') ?? 4.6); cam.position.set(opts.x ?? 0, opts.y ?? 0.52, d); cam.lookAt(opts.x ?? 0, opts.y ?? 0.52, 0);
     renderer.render(scene, cam);
     return renderer.info.render;
   },
