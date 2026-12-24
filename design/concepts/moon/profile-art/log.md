@@ -128,3 +128,10 @@
 - 2026-12-24T05:33 run done (monban-thick): ¥10.70
 - 2026-12-24T05:35 P2-side-thick2: ok ¥10.76 (total ¥10.8) 105 KB
 - 2026-12-24T05:35 run done (monban-thick): ¥10.76
+- 2026-12-24T05:36 taller-wolf-T1: ok ¥8.59 (total ¥8.6) 191 KB
+- 2026-12-24T05:37 taller-wolf-T2: ok ¥8.59 (total ¥17.2) 197 KB
+- 2026-12-24T05:37 taller-wolf-T3: ok ¥8.61 (total ¥25.8) 171 KB
+- 2026-12-24T05:38 taller-sheep-T1: ok ¥8.59 (total ¥34.4) 173 KB
+- 2026-12-24T05:38 taller-sheep-T2: ok ¥8.60 (total ¥43.0) 166 KB
+- 2026-12-24T05:39 taller-sheep-T3: ok ¥8.62 (total ¥51.6) 148 KB
+- 2026-12-24T05:39 run done (taller): ¥51.60
