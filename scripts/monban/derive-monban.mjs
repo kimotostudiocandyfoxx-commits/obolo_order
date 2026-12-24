@@ -55,7 +55,7 @@ for (const m of doc.getRoot().listMaterials()) { m.setMetallicFactor(0).setRough
   const idx = Uint32Array.from(ia, (i) => remap[i]);
   const [simp, err] = mo.MeshoptSimplifier.simplify(idx, new Float32Array(pos), 3, OT * 3, 0.004, ['ErrorAbsolute']);
   // HULL_CLIP (default on): drop hull triangles inside the hood opening (front of the head, y 0.9-1.22, |x| < 0.15): there the inflated hull lies in front of the concave dark interior and drew a brown line under the eye
-  const keepTri = (a, b, c) => { if (process.env.HULL_CLIP === '0') return true; const cx = (pos[a * 3] + pos[b * 3] + pos[c * 3]) / 3, cy = (pos[a * 3 + 1] + pos[b * 3 + 1] + pos[c * 3 + 1]) / 3, cz = (pos[a * 3 + 2] + pos[b * 3 + 2] + pos[c * 3 + 2]) / 3; return !(cy > 0.9 && cy < 1.22 && Math.abs(cx) < 0.15 && cz > 0.06); };
+  const keepTri = (a, b, c) => { if (process.env.HULL_CLIP === '0') return true; const cx = (pos[a * 3] + pos[b * 3] + pos[c * 3]) / 3, cy = (pos[a * 3 + 1] + pos[b * 3 + 1] + pos[c * 3 + 1]) / 3, cz = (pos[a * 3 + 2] + pos[b * 3 + 2] + pos[c * 3 + 2]) / 3; const k = H / 1.3; return !(cy > 0.9 * k && cy < 1.22 * k && Math.abs(cx) < 0.15 * k && cz > 0.06 * k); };
   const simp2 = []; for (let i = 0; i < simp.length; i += 3) if (keepTri(simp[i], simp[i + 1], simp[i + 2])) simp2.push(simp[i], simp[i + 1], simp[i + 2]);
   const used = new Map(), np = []; const ni = Uint32Array.from(simp2, (i) => { let j = used.get(i); if (j === undefined) { j = np.length / 3; used.set(i, j); np.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); } return j; });
   const buf = doc.getRoot().listBuffers()[0];
