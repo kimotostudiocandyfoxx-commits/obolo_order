@@ -1494,14 +1494,14 @@ if (TASK === 'f10') {
         T1: 'replace the short dark-brown whisker-like stripe marks on each cheek by TWO clean small spiral swirls per cheek (a mirror pair on left and right), in exactly the same dark brown as the stripes, hand-painted, soft, small',
         T2: 'replace the short dark-brown whisker-like stripe marks on each cheek by ONE bigger spiral swirl per cheek (a mirror pair on left and right), like a thick tiger-stripe brush stroke curling into a swirl, in exactly the same dark brown as the stripes, hand-painted',
       };
-      const p = `EDIT the reference picture (a tiger): keep EVERYTHING else exactly the same (identity, orange fur, the bold stripes on the forehead, the round ears, the striped tail, the face outline, the omega mouth, no nose, sunglasses, body, pose, pale-blue robe and trim, clasp, cords, tassels, trousers, the white boots with pale-blue accents, drawing touch, cream background, position and size). The ONLY change: ${TV[id]}. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+      const p = `EDIT the reference picture (a tiger): keep EVERYTHING else exactly the same (identity, orange fur, the bold stripes on the forehead, the round ears, the striped tail, the face outline, the omega mouth, no nose, sunglasses, body, pose, pale-blue robe and trim, clasp, cords, tassels, trousers, the white boots with pale-blue accents, drawing touch, cream background, position and size). Changes: (1) ${TV[id]}; (2) REMOVE the eyebrow-like marks: the small dark stripe marks sitting directly above the sunglasses lenses must be gone (clean orange fur above and right at the lenses, with a clear gap of fur between the lenses and the remaining forehead stripe cluster; if a forehead stripe sits right on the lens line, shift it higher up on the forehead; keep the central forehead stripes higher up). Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
       writeFileSync(`${OUT}/prompt-f10-tiger-${id}.txt`, p);
       if (DRY) { log(`tiger-${id}: DRY estimate ¥10.6`); spent += 10.6; continue; }
       try {
         const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: [uri(readFileSync(R + 'f10-tiger.jpg'))] } });
         spent += g.yen;
         const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
-        writeFileSync(`${OUT}/f10-tiger-${id}.webp`, out);
+        writeFileSync(`${OUT}/f10-tiger-${id}${process.env.VAR_SUFFIX || ''}.webp`, out);
         costs.push({ id: 'tiger-' + id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
         log(`f10-tiger-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
       } catch (e) { log(`f10-tiger-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
