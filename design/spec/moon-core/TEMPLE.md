@@ -41,3 +41,6 @@ No tile grid: each is one seamless 512 px canvas of brush-painted marble (`paint
 
 ## Floor I chosen (default)
 `DEFAULT_FLOOR = 'i'`: pale lavender-grey marble, no yellow/gold anywhere in the floor: soft white and deeper lavender / grey-violet sweeping brush veins and cloudy washes; the medallion for I is lavender/white (star in soft lavender, rings white/violet-grey). The previous I (pale-gold veins) stays as `?floor=i0`. Before/after: `/tmp/claude-0/tw-out/deliver/floor-i-before-after.png`.
+
+## Lights without a national flavour (`?lamp=a..d`, default A)
+The pink paper lanterns are gone. A ringed-planet orbs (pale glass sphere, thin tilted lavender-gold ring, slim cream stand, echoes the society's emblem; DEFAULT); B moon-phase lamps (pale disc / crescent / half-moon hanging from a slim arm, phase varies along the row); C star-crystal pendants (faceted pastel drops on thin chains from the ceiling at different heights, no tassels); D floating soft orbs (no stands, slow bob in the vertex shader, +1 small draw). All flat pale colours, no glow, no paper, no tassels; A-C merge into the stone draw. Banners now end in a swallowtail with a small pale-gold star charm instead of a point. Cost with floor I and outline on: A 35 draws / 64.2k tris, B 35 / 57.1k, C 35 / 53.6k, D 36 / 56.3k. Sheet: `/tmp/claude-0/tw-out/deliver/contact-lamps.png`. Recommendation: A.

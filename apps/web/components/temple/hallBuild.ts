@@ -72,7 +72,11 @@ export function makeOutlineMat(decorate: Decorate, th: number): THREE.MeshBasicM
   return m;
 }
 
-export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; floor?: FloorId; outline?: boolean; reduced?: boolean }): HallBuild {
+export type LampId = 'a' | 'b' | 'c' | 'd';
+export const lampFrom = (q: string | null | undefined): LampId => (q === 'a' || q === 'b' || q === 'c' || q === 'd' ? q : DEFAULT_LAMP);
+/** the owner's lights: A ringed-planet orbs (recommended: it echoes the society's ringed-planet emblem) */
+export const DEFAULT_LAMP: LampId = 'a';
+export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; lamp?: LampId; floor?: FloorId; outline?: boolean; reduced?: boolean }): HallBuild {
   const A = o.area, B = A.hall;
   const disposables: { dispose(): void }[] = [];
   const keep = <T2 extends { dispose(): void }>(x: T2) => (disposables.push(x), x);
@@ -129,19 +133,61 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; f
     hull(dk, T(s.x, 0.36, s.z)); hull(dt, T(s.x, 0.77, s.z));
     stone.push(paint(new THREE.TorusGeometry(0.66, 0.035, 6, radial(24)), PAL.gold, TR(s.x, 0.82, s.z, Math.PI / 2)));
   }
-  // ---- pink lanterns hung on short gold arms toward the aisle ----
-  for (const c of HALL_COLUMNS) {
-    const dir = c.x < 0 ? 1 : -1;
-    const ax = c.x + dir * 0.55, lx = c.x + dir * 0.95;
-    stone.push(paint(new THREE.BoxGeometry(0.55, 0.07, 0.07), PAL.gold, T(c.x + dir * 0.8, 4.35, c.z)));
-    stone.push(paint(new THREE.CylinderGeometry(0.015, 0.015, 0.35, 4), PAL.goldD, T(lx, 4.15, c.z)));
-    const lg = new THREE.SphereGeometry(0.34, radial(14), 10), lm = T(lx, 3.7, c.z).multiply(new THREE.Matrix4().makeScale(1, 1.18, 1));
-    stone.push(paint(lg, (p) => (p.y > 0.2 ? '#f6cfd8' : '#f2b4c4'), lm));
-    hull(lg, lm);
-    stone.push(paint(new THREE.CylinderGeometry(0.2, 0.26, 0.09, 10), PAL.gold, T(lx, 4.03, c.z)));
-    stone.push(paint(new THREE.CylinderGeometry(0.24, 0.16, 0.08, 10), PAL.gold, T(lx, 3.3, c.z)));
-    stone.push(paint(new THREE.ConeGeometry(0.06, 0.3, 6), PAL.pinkD, T(lx, 3.1, c.z)));
-    void ax;
+  // ---- the hall's lights (?lamp=a..d), none of them evoking any real country: a ringed-planet orb on a cream stand (the society's emblem), hanging moon-phase lamps, faceted star-crystal pendants, plain floating orbs.
+  // All pale, flat-coloured, no glow, no tassels, no paper. a-c are merged into the stone draw; d is one small extra draw with a vertex bob. ----
+  const LAMP = o.lamp ?? 'a';
+  const floaters: { geo: Part; ph: number[] }[] = [];
+  HALL_COLUMNS.forEach((c, ci) => {
+    const dir = c.x < 0 ? 1 : -1, lx = c.x + dir * 0.95, ARM = '#e9dff2';
+    if (LAMP === 'a') {
+      // a slim lavender-gold arm, a short cream stand, a pale glass sphere with a thin tilted ring
+      stone.push(paint(new THREE.BoxGeometry(0.55, 0.06, 0.06), '#d6cbe8', T(c.x + dir * 0.8, 3.95, c.z)));
+      stone.push(paint(new THREE.CylinderGeometry(0.035, 0.05, 0.34, 8), '#f4ecde', T(lx, 4.12, c.z)));
+      stone.push(paint(new THREE.CylinderGeometry(0.12, 0.14, 0.05, 10), '#f4ecde', T(lx, 3.95, c.z)));
+      const orb = new THREE.SphereGeometry(0.27, radial(16), 10), om = T(lx, 4.5, c.z);
+      stone.push(paint(orb, (p) => (p.y > 0 ? '#f1f7fd' : '#dbe8f6'), om)); hull(orb, om);
+      stone.push(paint(new THREE.TorusGeometry(0.42, 0.022, 5, radial(28)), '#d3c3a6', T(lx, 4.5, c.z).multiply(R(1.15, 0, 0.5 + (ci % 3) * 0.25))));
+    } else if (LAMP === 'b') {
+      // a slim arm, a short chain, a pale disc / crescent / half-moon lamp (the phase changes along the row)
+      stone.push(paint(new THREE.BoxGeometry(0.55, 0.06, 0.06), '#d6cbe8', T(c.x + dir * 0.8, 4.5, c.z)));
+      stone.push(paint(new THREE.CylinderGeometry(0.012, 0.012, 0.4, 4), '#cfc3e0', T(lx, 4.28, c.z)));
+      const ph = ci % 4, sh = new THREE.Shape(), Rm = 0.42;
+      if (ph === 0) sh.absarc(0, 0, Rm, 0, Math.PI * 2, false);
+      else if (ph === 2) sh.absarc(0, 0, Rm, -Math.PI / 2, Math.PI / 2, false);
+      else { sh.absarc(0, 0, Rm, 0, Math.PI * 2, false); const hole = new THREE.Path(); hole.absarc(ph === 1 ? 0.16 : -0.16, 0, Rm * 0.82, 0, Math.PI * 2, true); sh.holes.length = 0; sh.holes.push(hole); }
+      const moon = new THREE.ExtrudeGeometry(sh, { depth: 0.07, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 1, curveSegments: 14 });
+      moon.translate(0, 0, -0.035);
+      const mm = T(lx, 3.85, c.z).multiply(R(0, Math.PI / 2, 0));
+      stone.push(paint(moon, '#ece2f7', mm));
+    } else if (LAMP === 'c') {
+      // a thin chain from the ceiling and a faceted crystal drop (pastel tints, hung at different heights)
+      const h = 3.2 + ((ci * 5) % 7) * 0.32, tints = ['#d9cdf0', '#cdeadd', '#f6d3df'];
+      stone.push(paint(new THREE.CylinderGeometry(0.01, 0.01, CEIL - h - 0.5, 4), '#cfc3e0', T(lx, (CEIL + h + 0.5) / 2, c.z)));
+      const og = new THREE.OctahedronGeometry(0.26); og.computeVertexNormals();
+      const fac = og.toNonIndexed(); fac.deleteAttribute('uv'); fac.applyMatrix4(new THREE.Matrix4().makeScale(0.8, 1.7, 0.8));
+      const pp = fac.attributes.position as THREE.BufferAttribute, cc = new Float32Array(pp.count * 3);
+      for (let t = 0; t < pp.count; t += 3) { const col0 = col(tints[(ci + (t / 3)) % 3]).lerp(col('#ffffff'), (t / 3) % 2 ? 0.45 : 0.15); for (let k = 0; k < 3; k++) { cc[(t + k) * 3] = col0.r; cc[(t + k) * 3 + 1] = col0.g; cc[(t + k) * 3 + 2] = col0.b; } }
+      fac.setAttribute('color', new THREE.BufferAttribute(cc, 3)); fac.computeVertexNormals();
+      fac.applyMatrix4(T(lx, h, c.z));
+      stone.push(fac);
+      stone.push(paint(new THREE.SphereGeometry(0.045, 6, 4), PAL.gold, T(lx, h + 0.5, c.z)));
+    } else {
+      // plain soft spheres floating at different heights (bob in the vertex shader), no stand
+      const g = new THREE.SphereGeometry(0.24 + (ci % 3) * 0.04, radial(16), 10);
+      const cs = ['#eef3fb', '#efe6f8', '#e4f3ec'][ci % 3];
+      floaters.push({ geo: paint(g, (p) => (p.y > 0 ? cs : '#dcd6ec'), T(lx, 3.6 + ((ci * 3) % 5) * 0.28, c.z)), ph: [ci * 1.3] });
+    }
+    void ARM;
+  });
+  let floatT = { value: 0 };
+  if (floaters.length) {
+    const fg = merge(floaters.map((f) => f.geo));
+    const ph: number[] = []; floaters.forEach((f) => { for (let i = 0; i < f.geo.attributes.position.count; i++) ph.push(f.ph[0]); });
+    fg.setAttribute('aPh', new THREE.BufferAttribute(new Float32Array(ph), 1));
+    const fm = keep(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.92 }));
+    fm.onBeforeCompile = (sh) => { sh.uniforms.uFt = floatT; sh.vertexShader = 'attribute float aPh;\nuniform float uFt;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += sin(uFt * 0.9 + aPh) * 0.14;\ntransformed.x += sin(uFt * 0.5 + aPh * 1.7) * 0.04;'); };
+    o.decorate(fm, 'tfloat'); fm.customProgramCacheKey = () => 'tfloatbend';
+    const fmesh = new THREE.Mesh(keep(fg), fm); fmesh.frustumCulled = false; group.add(fmesh);
   }
   // ---- planters with white and pink flowers between the columns and the walls ----
   const fl = new THREE.SphereGeometry(0.1, 6, 5);
@@ -389,7 +435,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; f
   };
 
   const update = (t: number) => {
-    bannerT.value = t;
+    bannerT.value = t; floatT.value = t;
     if (moonRocket) { rocket.position.y = 0.75; moonRocket.update(t); } else rocket.position.y = 0.75 + Math.sin(t * 1.3) * 0.04;
     for (const s of A.stations) {
       const ic = icons[s.id], pr = pulses[s.id];

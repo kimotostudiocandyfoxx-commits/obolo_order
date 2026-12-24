@@ -327,13 +327,15 @@ export function daySkyTex(): THREE.CanvasTexture {
 export function bannerTex(): THREE.CanvasTexture {
   const W = 128, H = 384;
   return canvasTex(W, H, (g) => {
-    g.fillStyle = '#c2b3e0'; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, H - 40); g.lineTo(W / 2, H); g.lineTo(0, H - 40); g.closePath(); g.fill();
+    // a swallowtail end (two points and a notch) instead of a fringe, with a small pale-gold star charm in the notch
+    g.fillStyle = '#c2b3e0'; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, H - 52); g.lineTo(W * 0.78, H - 14); g.lineTo(W / 2, H - 58); g.lineTo(W * 0.22, H - 14); g.lineTo(0, H - 52); g.closePath(); g.fill();
     g.strokeStyle = PAL.gold; g.lineWidth = 5; g.stroke();
-    g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(10, 0, 22, H);
+    g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(10, 0, 22, H - 70);
     g.fillStyle = PAL.gold;
     const star = (x: number, y: number, R: number) => { g.beginPath(); for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 4, rr = k % 2 ? R * 0.34 : R; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); };
-    star(W / 2, 110, 38); star(W / 2, 200, 16);
-    g.beginPath(); g.arc(W / 2, 285, 26, 0.6, Math.PI * 2 - 0.6); g.arc(W / 2 + 12, 285, 20, Math.PI * 2 - 1, 1, true); g.closePath(); g.fill();
+    star(W / 2, 100, 36); star(W / 2, 180, 15);
+    g.beginPath(); g.arc(W / 2, 262, 26, 0.6, Math.PI * 2 - 0.6); g.arc(W / 2 + 12, 262, 20, Math.PI * 2 - 1, 1, true); g.closePath(); g.fill();
+    star(W / 2, H - 34, 12); // the charm
   });
 }
 

@@ -10,7 +10,7 @@ import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
 import { createMoonBodyHero, type MoonBodyHero } from '@/components/moon3d/heroRender';
 import { toonRamp } from '@/components/moon3d/paint';
 import { newWalk, planStationTap, settle, steerTo, stepWalk, type Area, type StationId, type WalkInput } from '@/lib/temple/hall';
-import { buildHall, type HallBuild } from './hallBuild';
+import { buildHall, type HallBuild, type LampId } from './hallBuild';
 import type { FloorId } from './templeArt';
 import { loadRocketGlb } from '@/components/moon3d/rocketModel';
 import { buildMonban, type Monban } from './monban';
@@ -47,6 +47,7 @@ export type TempleOpts = {
   bendK?: number;
   /** ?floor=a..e (templeArt.ts) and ?outline=0|1 */
   floor?: FloorId;
+  lamp?: LampId;
   outline?: boolean;
   /** reduced motion: no arrival swoop (the camera starts at its walking view) */
   reduced?: boolean;
@@ -73,7 +74,7 @@ export function createTempleWorld(o: TempleOpts) {
   scene.add(sun);
   BEND.uBend.value = JUP_BEND * HERO_H * (o.bendK ?? HALL_BEND_K);
 
-  const hall: HallBuild = buildHall({ area: A, light: o.light, decorate: (m, k) => bend(m, k), floor: o.floor, outline: o.outline, reduced: o.reduced });
+  const hall: HallBuild = buildHall({ area: A, light: o.light, decorate: (m, k) => bend(m, k), floor: o.floor, lamp: o.lamp, outline: o.outline, reduced: o.reduced });
   // the Moon's rocket model (same loader/cache as the plaza); the procedural one stands in until it arrives (or if it never does)
   void loadRocketGlb().then((d) => { if (!gone && d) { hall.setRocket(d); recompile(); } });
   scene.add(hall.sky, hall.group);
