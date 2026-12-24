@@ -1,0 +1,361 @@
+import * as THREE from 'three';
+import { BEND, bend, bendY } from '@/components/meadow/look';
+import { AHEAD, FOLLOW_RATE, HERO_H, TAP, U, JUP_BEND } from '@/lib/moon3d/feel';
+import { FSCALE_DEFAULT, scaleFor } from '@/lib/moon3d/scale';
+import { initialSteer, stepSteer, type PtrType, type SteerEvent } from '@/lib/moon3d/steerInput';
+import { cycleRate, runLean, runSpeedJ, runTarget, smooth, speedAt, stepBlend, walkAmt, walkSpeedJ } from '@/lib/moon3d/steer';
+import type { BodyProfile } from '@/lib/trip3d/moonWalk';
+import type { MemberColorId } from '@/lib/planet/memberColor';
+import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
+import { createMoonBodyHero, type MoonBodyHero } from '@/components/moon3d/heroRender';
+import { toonRamp } from '@/components/moon3d/paint';
+import { newWalk, planStationTap, settle, steerTo, stepWalk, type Area, type StationId, type WalkInput } from '@/lib/temple/hall';
+import { buildHall, type HallBuild } from './hallBuild';
+import { buildMonban, type Monban } from './monban';
+
+/**
+ * The Temple's 3D scene (stage T1: the hall). Built like the Moon plaza (components/moon3d/moonWorld.ts) and sharing its pieces: the same standing Moon body hero with the member's own head and
+ * robe (heroRender.ts), the same hold-to-steer input state machine, thresholds and two-speed walk / run (lib/moon3d/steerInput.ts, steer.ts, feel.ts TAP), the same follow camera
+ * (looks ahead of the hero, eased), and the same globe bend (components/meadow/look.ts) on the floor and the walls, only gentler, so the floor is as softly rounded as the Moon's.
+ * What is NOT shared: the Moon's friends / sofa / dome / summon pad / chat (none exist here), and the walking step (lib/temple/hall.ts stepWalk: the same dynamics against the hall's own bounds).
+ * One draw per material, vertex-baked colours, no shadow maps (blob shadows in one instanced draw), no bloom. A second area (the exterior) plugs in through `area` (lib/temple/areas.ts).
+ */
+export type TempleTarget = { kind: 'station'; id: StationId } | { kind: 'monban' } | { kind: 'rocket' } | { kind: 'ground' } | { kind: 'none' };
+export type TempleProj = { id: string; x: number; y: number; vis: boolean; px: number };
+export type TempleOpts = {
+  canvas: HTMLCanvasElement;
+  area: Area;
+  light: boolean;
+  dpr: number;
+  member: string;
+  heroHead?: string | null;
+  heroRobe?: { color: MemberColorId; style: RobeStyle } | null;
+  bodyProfile?: BodyProfile;
+  /** a tap on something (after the world has decided it is a tap, not a steering hold) */
+  onTap: (t: TempleTarget) => void;
+  /** the hero has walked up to a station it was sent to (the host opens its sheet) */
+  onArrive: (id: StationId) => void;
+  /** every frame: where the labels / bubbles go on screen (CSS px relative to the canvas) */
+  onProject: (list: TempleProj[]) => void;
+  /** the host blocks the world (a sheet is open): no steering, no taps */
+  blocked?: () => boolean;
+  /** camera override for look-development: pitch (deg), distance (avatar heights), vertical fov (deg) */
+  cam?: { pitch: number; dist: number; fov: number };
+  /** the gentleness of the floor's roll relative to the Moon's (default HALL_BEND_K) */
+  bendK?: number;
+  /** reduced motion: no arrival swoop (the camera starts at its walking view) */
+  reduced?: boolean;
+};
+/** the hall's camera: a little lower and wider than the Moon's (33 deg, 30 J, fov 38) so the columns, the ring and the rocket are in view; the controls are the Moon's */
+export const HALL_CAM = { pitch: 27, dist: 10.5, fov: 54 } as const;
+/** the roll of the floor relative to the Moon's JUP_BEND: gentle (the hall is long) */
+export const HALL_BEND_K = 0.16;
+/** the arrival swoop: the camera starts low and far (the whole hall, the dome and the ring in view) and settles to the walking view over INTRO_S seconds once the hero is in */
+export const INTRO = { pitch: 9, dist: 14, lookY: 5.2, seconds: 4.6 } as const;
+
+export function createTempleWorld(o: TempleOpts) {
+  const A = o.area;
+  const SC = scaleFor(FSCALE_DEFAULT, 'walk');
+  const camCfg = o.cam ?? HALL_CAM;
+  const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(o.dpr);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(camCfg.fov, 0.46, 0.1, 600);
+  scene.add(new THREE.AmbientLight('#ffffff', 1.7)); // the hero's toon materials (the hall itself is unlit, its colours are baked)
+  const sun = new THREE.DirectionalLight('#fff4e0', 2.0);
+  sun.position.set(-6, 10, 7);
+  scene.add(sun);
+  BEND.uBend.value = JUP_BEND * HERO_H * (o.bendK ?? HALL_BEND_K);
+
+  const hall: HallBuild = buildHall({ area: A, light: o.light, decorate: (m, k) => bend(m, k) });
+  scene.add(hall.sky, hall.group);
+  const monban: Monban = buildMonban({ decorate: (m, k) => bend(m, k), stoneMat: hall.stoneMat, at: A.monban });
+  scene.add(monban.group);
+
+  // ---- blob shadows (one instanced draw) ----
+  const SH_MAX = 24;
+  const shGeo = new THREE.CircleGeometry(0.5, 14); shGeo.rotateX(-Math.PI / 2);
+  const shMat = bend(new THREE.MeshBasicMaterial({ color: '#6a5a82', transparent: true, opacity: 0.22, depthWrite: false }), 'tsh');
+  const shadows = new THREE.InstancedMesh(shGeo, shMat, SH_MAX);
+  shadows.frustumCulled = false; shadows.renderOrder = 1;
+  scene.add(shadows);
+  const m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), va = new THREE.Vector3(), vb = new THREE.Vector3();
+  let shN = 0;
+  const shadow = (x: number, z: number, sx: number, sz = sx) => { if (shN < SH_MAX) shadows.setMatrixAt(shN++, m4.compose(va.set(x, 0.03, z), q0, vb.set(sx, 1, sz))); };
+
+  // ---- the hero: the standing Moon body with the member's own head and robe (the Moon plaza's own builder); never a hole: a plain stand-in if it cannot be built ----
+  const player = new THREE.Group(); player.name = 'moon-hero';
+  scene.add(player);
+  let bodyHero: MoonBodyHero | null = null;
+  let standIn: THREE.Group | null = null;
+  let heroReady = false;
+  let gone = false;
+  const makeStandIn = () => {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshToonMaterial({ color: o.heroRobe ? '#c9b8ec' : '#d9c8f0', gradientMap: toonRamp() });
+    const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.5, 4, 10), mat); b.position.y = 0.55;
+    const h = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), new THREE.MeshToonMaterial({ color: '#f4d9c6', gradientMap: toonRamp() })); h.position.y = 1.05;
+    g.add(b, h); return g;
+  };
+  void (async () => {
+    let h = createMoonBodyHero(o.member, cam, SC.S_U, undefined, o.heroHead ?? undefined, o.bodyProfile, o.heroRobe);
+    if (o.heroHead && !(await h.ready)) { console.warn('temple: the member\'s own head did not load: using the stand-in head'); h.dispose(); h = createMoonBodyHero(o.member, cam, SC.S_U, undefined, undefined, o.bodyProfile, o.heroRobe); }
+    if (gone) { h.dispose(); return; }
+    if (await h.ready) { bodyHero = h; player.add(h.root); heroReady = true; recompile(); return; }
+    console.warn('temple: the standing Moon body could not be built: using a plain stand-in');
+    h.dispose(); standIn = makeStandIn(); player.add(standIn); heroReady = true; recompile();
+  })();
+
+  // ---- state ----
+  const st = newWalk(A);
+  const P = { x: st.x, z: st.z, yaw: Math.PI, speed: 0 };
+  const focus = new THREE.Vector3(st.x, 0, st.z - AHEAD * U);
+  const PITCH = (camCfg.pitch * Math.PI) / 180;
+  let W = 390, H = 844;
+  const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+  function resize() {
+    const p = o.canvas.parentElement;
+    W = Math.max(2, p?.clientWidth ?? 390); H = Math.max(2, p?.clientHeight ?? 844);
+    renderer.setSize(W, H, false);
+    cam.aspect = W / H;
+    // narrower screens see less of the width: a taller lens keeps the columns in view; the Moon's own camera is the 38 deg reference for phones
+    cam.fov = camCfg.fov + (W / H > 0.9 ? -4 : 0);
+    cam.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(resize);
+  if (o.canvas.parentElement) ro.observe(o.canvas.parentElement);
+  resize();
+  let firstCompile = true;
+  function recompile() {
+    if (!firstCompile && renderer.extensions.has('KHR_parallel_shader_compile')) void renderer.compileAsync(scene, cam).catch(() => undefined);
+    else renderer.compile(scene, cam);
+    firstCompile = false;
+  }
+  recompile();
+
+  const projV = new THREE.Vector3();
+  const screen = (x: number, y: number, z: number) => { projV.set(x, y, z).project(cam); return { x: (projV.x * 0.5 + 0.5) * W, y: (-projV.y * 0.5 + 0.5) * H, z: projV.z }; };
+  const screenB = (x: number, y: number, z: number) => screen(x, y + bendY(x, z), z);
+  const pxPerUnit = (dist: number) => H / (2 * dist * Math.tan((cam.fov * Math.PI) / 360));
+
+  // ---- picking: the nearest interactable whose projected circle holds the tap (a generous circle: 48 px minimum) ----
+  type Pickable = { t: TempleTarget; x: number; y: number; z: number; r: number };
+  const pickables: Pickable[] = [
+    ...A.stations.map((s) => ({ t: { kind: 'station', id: s.id } as TempleTarget, x: s.x, y: 0.95, z: s.z, r: 0.95 })),
+    { t: { kind: 'monban' }, x: A.monban.x, y: 0.55, z: A.monban.z, r: 0.75 },
+    { t: { kind: 'rocket' }, x: A.rocket.x, y: 2.6, z: A.rocket.z, r: 1.9 },
+  ];
+  function pick(cx: number, cy: number): TempleTarget {
+    const rect = o.canvas.getBoundingClientRect();
+    const sx = cx - rect.left, sy = cy - rect.top;
+    let best: TempleTarget = { kind: 'ground' }, bs = 1;
+    for (const p of pickables) {
+      const c = screenB(p.x, p.y, p.z);
+      if (c.z >= 1) continue;
+      const d = cam.position.distanceTo(va.set(p.x, p.y + bendY(p.x, p.z), p.z));
+      const rpx = Math.max(24, p.r * pxPerUnit(d));
+      const s = Math.hypot(sx - c.x, sy - c.y) / rpx;
+      if (s < bs) { bs = s; best = p.t; }
+    }
+    return best;
+  }
+
+  // ---- input: the Moon plaza's (moonWorld.ts): hold = move toward the finger (screen direction = world direction), a short tap picks ----
+  const inp: WalkInput = { hold: false, dx: 0, dz: 0, amt: 0 };
+  const setInp = (hold: boolean, dx = 0, dz = 0, amt = 0) => { inp.hold = hold; inp.dx = dx; inp.dz = dz; inp.amt = amt; };
+  type Down = { x: number; y: number; t: number; ts: number; id: number; steered: boolean };
+  let dn: Down | null = null;
+  let steerL = 0, runBlend = 0;
+  let goal: { id: StationId; to: { x: number; z: number }; t0: number; lastD: number; stuck: number } | null = null;
+  const anchor = () => { const a = screenB(P.x, 0.45, P.z); const b = o.canvas.getBoundingClientRect(); return { x: a.x + b.left, y: a.y + b.top }; };
+  const blocked = () => !!o.blocked?.();
+  const steer = (x: number, y: number) => {
+    if (blocked()) return;
+    const a = anchor();
+    const dx = x - a.x, dy = y - a.y, l = Math.hypot(dx, dy);
+    steerL = l < TAP.dead ? 0 : l;
+    if (l < TAP.dead) return setInp(true);
+    setInp(true, dx / l, dy / l, walkAmt(l));
+  };
+  let sm = initialSteer();
+  let touchN: number | null = null, mouseButtons: number | null = null;
+  const feed = (e: SteerEvent) => { sm = stepSteer(sm, e); };
+  const ptype = (e: PointerEvent): PtrType => (e.pointerType === 'mouse' ? 'mouse' : e.pointerType === 'pen' ? 'pen' : 'touch');
+  const keys = new Set<string>();
+  const releaseSteer = (reason: string) => { feed({ t: 'reset', reason, now: performance.now() }); dn = null; setInp(false); steerL = 0; keys.clear(); };
+  const onDown = (e: PointerEvent) => {
+    if (blocked()) return;
+    if (e.pointerType === 'mouse') mouseButtons = e.buttons;
+    goal = null; // a new touch ends the walk-up at once
+    feed({ t: 'down', id: e.pointerId, type: ptype(e), x: e.clientX, y: e.clientY, now: performance.now() });
+    dn = { x: e.clientX, y: e.clientY, t: performance.now(), ts: e.timeStamp, id: e.pointerId, steered: false };
+    o.canvas.setPointerCapture?.(e.pointerId);
+  };
+  const onMove = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') mouseButtons = e.buttons;
+    if (dn && dn.id === e.pointerId) feed({ t: 'move', id: e.pointerId, x: e.clientX, y: e.clientY, now: performance.now() });
+    const d = dn;
+    if (!d || d.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > TAP.maxPx) d.steered = true;
+    if (performance.now() - d.t > TAP.holdMs || d.steered) steer(e.clientX, e.clientY);
+  };
+  const onUp = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') mouseButtons = e.buttons;
+    const d = dn;
+    if (d && d.id !== e.pointerId) return;
+    feed(e.type === 'pointercancel' ? { t: 'cancel', id: e.pointerId, now: performance.now() } : { t: 'up', id: e.pointerId, now: performance.now() });
+    dn = null; setInp(false); steerL = 0;
+    if (!d || e.type === 'pointercancel' || blocked()) return;
+    if (e.timeStamp - d.ts < TAP.maxMs && Math.hypot(e.clientX - d.x, e.clientY - d.y) < TAP.maxPx) o.onTap(pick(e.clientX, e.clientY));
+  };
+  const lostPtr = (e: Event) => { const pe = e as PointerEvent; if (dn && dn.id === pe.pointerId) { feed({ t: 'cancel', id: pe.pointerId, now: performance.now() }); dn = null; setInp(false); steerL = 0; } };
+  const onTouch = (e: TouchEvent) => { touchN = e.touches.length; };
+  const onHide = () => { if (document.hidden) releaseSteer('visibilitychange'); };
+  const onBlur = () => releaseSteer('blur');
+  const onCtx = () => releaseSteer('contextmenu');
+  o.canvas.addEventListener('pointerdown', onDown); o.canvas.addEventListener('pointermove', onMove); o.canvas.addEventListener('pointerup', onUp); o.canvas.addEventListener('pointercancel', onUp);
+  window.addEventListener('pointerup', lostPtr); window.addEventListener('pointercancel', lostPtr); o.canvas.addEventListener('lostpointercapture', lostPtr);
+  for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) window.addEventListener(t, onTouch, { passive: true });
+  document.addEventListener('visibilitychange', onHide); window.addEventListener('blur', onBlur); o.canvas.addEventListener('contextmenu', onCtx);
+  const kd = (e: KeyboardEvent) => { if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return; keys.add(e.key.toLowerCase()); };
+  const ku = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
+  window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+
+  // ---- camera: the Moon's follow (a focus that looks ahead of the hero and eases toward it; the bend is centred on it) ----
+  let introT = o.reduced ? INTRO.seconds : 0, introHold = false;
+  const ease3 = (k: number) => k * k * (3 - 2 * k);
+  function updateCamera(dt: number) {
+    if (heroReady && introT < INTRO.seconds && !introHold) introT += dt * (dn || inp.hold ? 5 : 1); // a touch finishes the swoop quickly
+    const k = ease3(Math.min(1, introT / INTRO.seconds));
+    const pitch = INTRO.pitch * (Math.PI / 180) * (1 - k) + PITCH * k, dist = INTRO.dist * (1 - k) + camCfg.dist * k, lookY = INTRO.lookY * (1 - k) + 0.2 * k;
+    const tx = st.x * 0.35, tz = Math.max(A.bounds.z0 + 2.2, st.z - AHEAD * U);
+    focus.x += (tx - focus.x) * (1 - Math.exp(-FOLLOW_RATE * 1.2 * dt));
+    focus.z += (tz - focus.z) * (1 - Math.exp(-FOLLOW_RATE * 1.2 * dt));
+    BEND.uFocus.value.set(focus.x, focus.z);
+    camPos.set(focus.x, Math.sin(pitch) * dist, focus.z + Math.cos(pitch) * dist);
+    camLook.set(focus.x, lookY, focus.z);
+    cam.position.copy(camPos);
+    cam.lookAt(camLook);
+  }
+  BEND.uFocus.value.set(focus.x, focus.z);
+
+  // ---- the frame ----
+  const proj: TempleProj[] = [];
+  let raf = 0, last = performance.now(), frames = 0, fpsAcc = 0, fps = 60, lastCalls = 0, lastTris = 0, worstMs = 0, worldT = 0;
+  let dbg: { pos: THREE.Vector3; look: THREE.Vector3 } | null = null;
+  let tele = false;
+  let cpuMs = 0;
+  function frame(now: number) {
+    raf = requestAnimationFrame(frame);
+    const c0 = performance.now();
+    const rawDt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    const dt = Math.min(0.05, rawDt);
+    worstMs = Math.max(worstMs * 0.995, rawDt * 1000);
+    fpsAcc += rawDt; frames++;
+    if (fpsAcc >= 1) { fps = frames / fpsAcc; frames = 0; fpsAcc = 0; }
+    worldT += dt;
+    shN = 0;
+    feed({ t: 'tick', now: performance.now(), touches: touchN, buttons: mouseButtons });
+    if (dn && !sm.active) releaseSteer(sm.reason);
+    if (blocked() && (dn || inp.hold) && !keys.size) releaseSteer('overlay');
+    if (dn && performance.now() - dn.t > TAP.holdMs && !inp.hold) steer(dn.x, dn.y);
+    // keyboard
+    if (!dn && !blocked() && !goal) {
+      const kx = (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0);
+      const kz = (keys.has('arrowdown') || keys.has('s') ? 1 : 0) - (keys.has('arrowup') || keys.has('w') ? 1 : 0);
+      if (kx || kz) { const l = Math.hypot(kx, kz); setInp(true, kx / l, kz / l, 1); } else if (inp.hold) setInp(false);
+    }
+    // the walk-up to a tapped station: steer at its stand spot (run), open it on arrival; give up when stuck
+    let running = false;
+    if (goal) {
+      const v = steerTo({ x: st.x, z: st.z }, goal.to);
+      if (blocked()) goal = null;
+      else if (v.arrived || (v.dist < 0.9 && worldT - goal.t0 > 0.2)) { const id = goal.id; goal = null; setInp(false); st.vx *= 0.3; st.vz *= 0.3; o.onArrive(id); }
+      else {
+        goal.stuck = v.dist > goal.lastD - 0.004 ? goal.stuck + dt : 0; goal.lastD = v.dist;
+        if (goal.stuck > 1.4 || worldT - goal.t0 > 14) { const id = goal.id; const near = v.dist < 2.4; goal = null; setInp(false); if (near) o.onArrive(id); }
+        else { setInp(true, v.dx, v.dz, 1); running = true; }
+      }
+    }
+    // two speeds (steer.ts): walking by default, running when the finger is pushed out (or on the walk-up)
+    const want = running || (keys.has('shift') && inp.hold) ? 1 : dn && inp.hold ? runTarget(steerL) : 0;
+    runBlend = stepBlend(runBlend, want, dt * (inp.hold ? 1 : 0.6));
+    const speedJ = running ? walkSpeedJ(SC.HERO_H_J) + (runSpeedJ(SC.HERO_H_J) - walkSpeedJ(SC.HERO_H_J)) * 0.65 : speedAt(runBlend, SC.HERO_H_J);
+    const speedU = speedJ * U;
+    if (!tele) stepWalk(A, st, inp, dt, speedU);
+    P.x = st.x; P.z = st.z; P.yaw = Math.PI - st.face;
+    P.speed = Math.hypot(st.vx, st.vz);
+    updateCamera(dt);
+
+    // the hero
+    player.position.set(P.x, bendY(P.x, P.z), P.z);
+    player.rotation.set(runLean(P.speed / U, SC.HERO_H_J) * 0.0, P.yaw, 0, 'YXZ');
+    if (bodyHero) {
+      const sj = P.speed / U, rk = smooth(walkSpeedJ(SC.HERO_H_J), runSpeedJ(SC.HERO_H_J), sj);
+      bodyHero.drive(sj < 0.3 ? 'idle' : rk > 0.5 ? 'run' : 'walk', P.speed, rk);
+      bodyHero.tick(dt * (P.speed / U > 0.3 ? cycleRate(P.speed / U, SC.HERO_H_J) : 1));
+    }
+    shadow(P.x, P.z, SC.HERO_H_U * 0.34);
+    shadow(A.monban.x, A.monban.z, 0.62);
+    for (const s of A.stations) shadow(s.x, s.z, 1.5);
+    shadow(A.rocket.x, A.rocket.z, 3.0);
+
+    monban.update(worldT, { x: P.x, z: P.z }, dt);
+    hall.update(worldT);
+    shadows.count = shN; shadows.instanceMatrix.needsUpdate = true;
+
+    // the labels / bubble anchors
+    proj.length = 0;
+    for (const s of A.stations) { const p = screenB(s.x, 1.6, s.z); proj.push({ id: s.id, x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
+    { const p = screenB(A.monban.x, monban.headTopY + 0.15, A.monban.z); proj.push({ id: 'monban', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
+    { const p = screenB(A.rocket.x, 3.2, A.rocket.z); proj.push({ id: 'rocket', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
+    { const p = screenB(P.x, SC.HERO_H_U + 0.1, P.z); proj.push({ id: 'hero', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
+    proj.push({ id: 'intro', x: 0, y: 0, vis: true, px: Math.min(1, introT / INTRO.seconds) });
+
+    hall.sky.position.copy(cam.position);
+    if (dbg) { cam.position.copy(dbg.pos); cam.lookAt(dbg.look); }
+    renderer.render(scene, cam);
+    lastCalls = renderer.info.render.calls; lastTris = renderer.info.render.triangles;
+    if (!o.light || frames % 2 === 0) o.onProject(proj);
+    cpuMs += (performance.now() - c0 - cpuMs) * 0.05; // the script time of one frame (update + draw submission), a smoothed average
+  }
+  raf = requestAnimationFrame(frame);
+
+  return {
+    scene, renderer, cam,
+    /** a tap decided by the host: walk to the station (or open it at once when the hero is there already) */
+    gotoStation: (id: StationId): 'open' | 'walk' => {
+      const plan = planStationTap(A, { x: st.x, z: st.z }, id);
+      if (plan.type === 'open') { o.onArrive(id); return 'open'; }
+      goal = { id, to: plan.to, t0: worldT, lastD: 1e9, stuck: 0 };
+      return 'walk';
+    },
+    cancelGoal: () => { goal = null; setInp(false); },
+    /** the hero's tap circle: where a tap on the hero would land (kept for tests) */
+    hero: () => ({ x: st.x, z: st.z, speed: P.speed, face: st.face }),
+    /** look-development / e2e: put the hero somewhere (settled against the bounds); a pose and a still, never used by the page */
+    skipIntro: () => { introT = INTRO.seconds; introHold = false; },
+    /** a still of the swoop at k (0 = the first frame .. 1 = the walking view); holds there */
+    setIntro: (k: number) => { introT = k * INTRO.seconds; introHold = true; },
+    teleport: (x: number, z: number) => { const p = settle(A, x, z); st.x = p.x; st.z = p.z; st.vx = st.vz = 0; focus.x = st.x * 0.35; focus.z = Math.max(A.bounds.z0 + 2.2, st.z - AHEAD * U); },
+    debugCam: (pos: number[] | null, look?: number[]) => { dbg = pos ? { pos: new THREE.Vector3(...pos), look: new THREE.Vector3(...(look ?? [0, 1, 0])) } : null; },
+    stats: () => ({ cpuMs, intro: Math.min(1, introT / INTRO.seconds), draws: lastCalls, tris: lastTris, fps, worstFrameMs: worstMs, heroReady, hallTris: hall.tris(), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
+    pick,
+    rocket: hall.rocket,
+    dispose: () => {
+      gone = true;
+      cancelAnimationFrame(raf); ro.disconnect();
+      o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp); o.canvas.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('pointerup', lostPtr); window.removeEventListener('pointercancel', lostPtr); o.canvas.removeEventListener('lostpointercapture', lostPtr);
+      for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) window.removeEventListener(t, onTouch);
+      document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', onBlur); o.canvas.removeEventListener('contextmenu', onCtx);
+      window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
+      bodyHero?.dispose(); hall.dispose(); monban.dispose(); shGeo.dispose(); shMat.dispose();
+      renderer.dispose(); renderer.forceContextLoss();
+    },
+  };
+}
+export type TempleWorld = ReturnType<typeof createTempleWorld>;
+

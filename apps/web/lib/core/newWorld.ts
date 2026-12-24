@@ -8,4 +8,4 @@
 export const NEW_WORLD: boolean = process.env.NEXT_PUBLIC_NEW_WORLD === '1';
 
 /** the members' own addresses of the new world (no "lab" in them) */
-export const ROUTES = { enter: '/enter', friends: '/friends', chat: '/chat', me: '/me', login: '/login' } as const;
+export const ROUTES = { enter: '/enter', friends: '/friends', chat: '/chat', me: '/me', login: '/login', temple: '/temple' } as const;

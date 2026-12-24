@@ -27,7 +27,7 @@ describe('front door routing', () => {
     expect(ENTER_PATH).toMatch(/^\/[A-Za-z0-9/_-]*$/); // the same check the login page makes on ?next=
   });
   it('the navigation has the five places, each with a Japanese label', () => {
-    expect(NAV_ITEMS).toEqual(['plaza', 'dachi', 'chat', 'bluena', 'profile']);
+    expect(NAV_ITEMS).toEqual(['plaza', 'dachi', 'chat', 'bluena', 'profile', 'temple']);
     for (const i of NAV_ITEMS) expect(NAV_LABEL[i].length).toBeGreaterThan(0);
   });
 });

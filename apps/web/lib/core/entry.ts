@@ -28,8 +28,8 @@ export const ENTER_PATH = ROUTES.enter;
 export const loginUrl = (): string => `${ROUTES.login}?next=${ENTER_PATH}`;
 
 /** the places the front door's navigation leads to (all core-flagged pages of the lab; each has its own way back to the plaza) */
-export const NAV_ITEMS = ['plaza', 'dachi', 'chat', 'bluena', 'profile'] as const;
+export const NAV_ITEMS = ['plaza', 'dachi', 'chat', 'bluena', 'profile', 'temple'] as const;
 export type NavItem = (typeof NAV_ITEMS)[number];
-export const NAV_LABEL: Record<NavItem, string> = { plaza: 'ひろば', dachi: 'ダチ', chat: 'チャット', bluena: 'ブルーナ', profile: 'プロフィール' };
+export const NAV_LABEL: Record<NavItem, string> = { plaza: 'ひろば', dachi: 'ダチ', chat: 'チャット', bluena: 'ブルーナ', profile: 'プロフィール', temple: 'ほんぶへ' };
 /** where an item goes by a page change (plaza / chat / bluena act inside the plaza and have no page) */
-export const NAV_PAGE: Partial<Record<NavItem, string>> = { dachi: ROUTES.friends };
+export const NAV_PAGE: Partial<Record<NavItem, string>> = { dachi: ROUTES.friends, temple: ROUTES.temple };

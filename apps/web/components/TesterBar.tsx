@@ -25,7 +25,7 @@ import { setAcSample, useAcSample } from '@/lib/acHome/sample';
  * The member-facing screens of the new world (login / profile flow, plaza, friends, chat, profile sheet, account) never carry the tester pill: it drives the OLD journey
  * (chapters, mana top-up, look-again) and showed up as a black 「テスト」 tab at the right edge of the production profile screen for an account on the old allowlist.
  */
-export const testerBarHiddenOn = (path: string | null): boolean => !!path && [ROUTES.login, ROUTES.enter, ROUTES.friends, ROUTES.chat, ROUTES.me, '/account', '/recover-core', '/reset'].some((r) => path === r || path.startsWith(`${r}/`));
+export const testerBarHiddenOn = (path: string | null): boolean => !!path && [ROUTES.login, ROUTES.enter, ROUTES.friends, ROUTES.chat, ROUTES.me, ROUTES.temple, '/account', '/recover-core', '/reset'].some((r) => path === r || path.startsWith(`${r}/`));
 
 /** this device's story progress (the scene inside a day): a jumped-to day starts from its beginning */
 const STORY_KEYS = [/^obolo\.story\.day/, /^obolo\.after\./, /^obolo\.lap2\./, /^obolo\.kororinArrived$/, /^obolo\.demo\.eggReady/];

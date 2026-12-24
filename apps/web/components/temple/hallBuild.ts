@@ -1,0 +1,355 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { Area, StationId } from '@/lib/temple/hall';
+import { HALL_COLUMNS, HALL_DAIS } from '@/lib/temple/hall';
+import { PAL, backWallTex, bannerTex, daySkyTex, floorTex, medallionTex, wallTex } from './templeArt';
+
+/**
+ * The hall's geometry, built once. Everything static is merged by material and its colours are baked into the vertices (a soft three-step shade from the normal, no lights, no shadow maps):
+ *   stone (1 draw: columns, beams, dais, desks, lanterns, planters, the halo ring) / floor / medallion / walls / back wall / glass dome + shafts (2) / banners (1, sways in the vertex shader)
+ *   / rocket (1) / 3 station icons / 3 pulse markers / sky. About 20 draws; ~25k triangles. `decorate` is the Moon plaza's globe bend (components/meadow/look.ts bend), so the floor
+ * and walls roll away exactly like the Moon's ground (the world sets how strongly).
+ */
+export type Decorate = <M extends THREE.Material>(m: M, key?: string) => M;
+export type HallBuild = {
+  group: THREE.Group;
+  sky: THREE.Object3D;
+  rocket: THREE.Group;
+  /** the shared vertex-coloured material (other props reuse it: no new program) */
+  stoneMat: THREE.Material;
+  icons: Record<StationId, THREE.Object3D>;
+  pulses: Record<StationId, THREE.Mesh>;
+  update: (t: number) => void;
+  tris: () => number;
+  dispose: () => void;
+};
+
+const LIGHT = new THREE.Vector3(-0.42, 0.8, 0.44).normalize();
+const col = (c: THREE.ColorRepresentation) => new THREE.Color(c);
+export type Part = THREE.BufferGeometry;
+
+/** a geometry moved by `m`, its colours baked: `c` (a colour, or a function of the vertex position in the part's own space) shaded by the normal */
+export function paint(geo: Part, c: THREE.ColorRepresentation | ((p: THREE.Vector3) => THREE.ColorRepresentation), m?: THREE.Matrix4, k = 1, alpha?: (p: THREE.Vector3) => number): Part {
+  let g = geo.index ? geo.toNonIndexed() : geo.clone();
+  g.deleteAttribute('uv');
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  const hasN = !!g.attributes.normal;
+  if (!hasN) g.computeVertexNormals();
+  const nor = g.attributes.normal as THREE.BufferAttribute;
+  const n = pos.count, out = new Float32Array(n * (alpha ? 4 : 3));
+  const p = new THREE.Vector3(), nn = new THREE.Vector3(), tmp = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    p.fromBufferAttribute(pos, i); nn.fromBufferAttribute(nor, i);
+    tmp.set(typeof c === 'function' ? c(p) : c);
+    const sh = (0.72 + 0.28 * (0.5 + 0.5 * nn.dot(LIGHT))) * k;
+    if (alpha) { out[i * 4] = tmp.r * sh; out[i * 4 + 1] = tmp.g * sh; out[i * 4 + 2] = tmp.b * sh; out[i * 4 + 3] = alpha(p); }
+    else { out[i * 3] = tmp.r * sh; out[i * 3 + 1] = tmp.g * sh; out[i * 3 + 2] = tmp.b * sh; }
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(out, alpha ? 4 : 3));
+  if (m) g.applyMatrix4(m);
+  return g;
+}
+export const T = (x = 0, y = 0, z = 0) => new THREE.Matrix4().makeTranslation(x, y, z);
+export const R = (rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz));
+export const TR = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => T(x, y, z).multiply(R(rx, ry, rz));
+export const merge = (parts: Part[]) => mergeGeometries(parts, false)!;
+
+export function buildHall(o: { area: Area; light: boolean; decorate: Decorate }): HallBuild {
+  const A = o.area, B = A.hall;
+  const disposables: { dispose(): void }[] = [];
+  const keep = <T2 extends { dispose(): void }>(x: T2) => (disposables.push(x), x);
+  const group = new THREE.Group();
+  group.name = 'hall';
+  const seg = o.light ? 0.7 : 1;
+  const radial = (n: number) => Math.max(8, Math.round(n * seg));
+  const CEIL = 10.4, W = B.x1 - B.x0, LEN = B.z1 - B.z0, CX = (B.x0 + B.x1) / 2;
+  const DOME = { x: 0, y: CEIL, z: -2.5, r: 4.4 };
+  const stone: Part[] = [];
+
+  // ---- columns: base, lavender shaft with gold bands, cream capital ----
+  for (const c of HALL_COLUMNS) {
+    stone.push(paint(new THREE.CylinderGeometry(0.8, 0.86, 0.34, radial(16)), PAL.cream, T(c.x, 0.17, c.z)));
+    stone.push(paint(new THREE.CylinderGeometry(0.62, 0.7, 0.3, radial(16)), PAL.lavL, T(c.x, 0.49, c.z)));
+    stone.push(paint(new THREE.CylinderGeometry(0.52, 0.58, 7.5, radial(16), 1), (p) => (p.y > 0.5 ? '#f0eaf6' : '#e3dbef'), T(c.x, 4.38, c.z)));
+    for (const y of [0.9, 7.0]) stone.push(paint(new THREE.CylinderGeometry(0.62, 0.62, 0.13, radial(16)), PAL.gold, T(c.x, y, c.z)));
+    stone.push(paint(new THREE.CylinderGeometry(0.9, 0.58, 0.55, radial(16)), PAL.cream, T(c.x, 8.4, c.z)));
+    stone.push(paint(new THREE.CylinderGeometry(1.0, 1.0, 0.22, radial(16)), PAL.creamD, T(c.x, 8.78, c.z)));
+  }
+  // ---- ivy winding up most columns: a spiral of small leaf lumps with a few white blossoms (flat colour, 20-triangle lumps) ----
+  {
+    const leaf = new THREE.IcosahedronGeometry(0.12, 0);
+    const sq = new THREE.Matrix4().makeScale(1, 0.8, 1.3);
+    HALL_COLUMNS.forEach((c, ci) => {
+      if (ci % 3 === 2) return;
+      const n = o.light ? 24 : 40, top = 2.6 + (ci % 4) * 0.9;
+      for (let k = 0; k < n; k++) {
+        const t = k / n, a = t * Math.PI * 5 + ci * 1.7, y = 0.7 + t * top, rr = 0.56;
+        stone.push(paint(leaf, k % 5 === 0 ? '#f8f3ea' : k % 2 ? PAL.leaf : PAL.mint, T(c.x + Math.cos(a) * rr, y, c.z + Math.sin(a) * rr).multiply(R(0, -a, 0)).multiply(sq)));
+      }
+    });
+  }
+  // ---- architraves along the two colonnades, a gold line on each ----
+  const colX = Math.abs(HALL_COLUMNS[0].x);
+  for (const sx of [-1, 1]) {
+    stone.push(paint(new THREE.BoxGeometry(0.95, 0.55, LEN - 0.4), PAL.cream, T(sx * colX, 9.15, (B.z0 + B.z1) / 2)));
+    stone.push(paint(new THREE.BoxGeometry(0.98, 0.1, LEN - 0.4), PAL.gold, T(sx * colX, 8.84, (B.z0 + B.z1) / 2)));
+  }
+  // ---- dais: three round steps (cream, lavender front step, cream) ----
+  const D = HALL_DAIS;
+  [[D.r, 0.25, PAL.cream], [D.r - 0.5, 0.5, PAL.lav], [D.r - 1.0, 0.75, PAL.cream]].forEach(([r, h, c], i) => {
+    stone.push(paint(new THREE.CylinderGeometry(r as number, r as number, 0.25, radial(48)), c as string, T(D.x, (h as number) - 0.125, D.z)));
+    stone.push(paint(new THREE.TorusGeometry(r as number, 0.04, 6, radial(48)), PAL.gold, TR(D.x, (h as number) - 0.01, D.z, Math.PI / 2)));
+    void i;
+  });
+  // ---- station desks (the icons and the pulse markers are separate) ----
+  for (const s of A.stations) {
+    stone.push(paint(new THREE.CylinderGeometry(0.46, 0.58, 0.72, radial(20)), PAL.lav, T(s.x, 0.36, s.z)));
+    stone.push(paint(new THREE.CylinderGeometry(0.66, 0.66, 0.1, radial(20)), PAL.cream, T(s.x, 0.77, s.z)));
+    stone.push(paint(new THREE.TorusGeometry(0.66, 0.035, 6, radial(24)), PAL.gold, TR(s.x, 0.82, s.z, Math.PI / 2)));
+  }
+  // ---- pink lanterns hung on short gold arms toward the aisle ----
+  for (const c of HALL_COLUMNS) {
+    const dir = c.x < 0 ? 1 : -1;
+    const ax = c.x + dir * 0.55, lx = c.x + dir * 0.95;
+    stone.push(paint(new THREE.BoxGeometry(0.55, 0.07, 0.07), PAL.gold, T(c.x + dir * 0.8, 4.35, c.z)));
+    stone.push(paint(new THREE.CylinderGeometry(0.015, 0.015, 0.35, 4), PAL.goldD, T(lx, 4.15, c.z)));
+    stone.push(paint(new THREE.SphereGeometry(0.34, radial(14), 10), (p) => (p.y > 0.2 ? '#f6cfd8' : '#f2b4c4'), T(lx, 3.7, c.z).multiply(new THREE.Matrix4().makeScale(1, 1.18, 1))));
+    stone.push(paint(new THREE.CylinderGeometry(0.2, 0.26, 0.09, 10), PAL.gold, T(lx, 4.03, c.z)));
+    stone.push(paint(new THREE.CylinderGeometry(0.24, 0.16, 0.08, 10), PAL.gold, T(lx, 3.3, c.z)));
+    stone.push(paint(new THREE.ConeGeometry(0.06, 0.3, 6), PAL.pinkD, T(lx, 3.1, c.z)));
+    void ax;
+  }
+  // ---- planters with white and pink flowers between the columns and the walls ----
+  const fl = new THREE.SphereGeometry(0.1, 6, 5);
+  const bush = new THREE.SphereGeometry(0.34, 8, 6);
+  for (const sx of [-1, 1]) for (const z of [11.0, 7.2, 3.4, -0.4, -3.8, -7.4]) {
+    const x = sx * (B.x1 - 0.85);
+    stone.push(paint(new THREE.BoxGeometry(1.0, 0.62, 1.4), PAL.cream, T(x, 0.31, z)));
+    stone.push(paint(new THREE.BoxGeometry(1.06, 0.08, 1.46), PAL.gold, T(x, 0.64, z)));
+    for (let k = 0; k < 3; k++) stone.push(paint(bush, k % 2 ? PAL.leaf : PAL.mint, T(x + (k - 1) * 0.1, 0.95, z + (k - 1) * 0.42).multiply(new THREE.Matrix4().makeScale(1, 0.8, 1))));
+    for (let k = 0; k < 7; k++) { const a = k * 2.4; stone.push(paint(fl, k % 3 === 0 ? PAL.pink : '#fffaf0', T(x + Math.cos(a) * 0.3, 1.08 + (k % 3) * 0.08, z + Math.sin(a) * 0.52))); }
+  }
+  // ---- the halo ring on the far wall: an outer ring, an inner ring, an eight-point star, eight spokes (pale gold, matte) ----
+  {
+    const hx = 0, hy = 6.4, hz = B.z0 + 0.25, ro = 3.1, ri = 2.2;
+    stone.push(paint(new THREE.TorusGeometry(ro, 0.13, 8, radial(56)), PAL.gold, T(hx, hy, hz)));
+    stone.push(paint(new THREE.TorusGeometry(ri, 0.06, 6, radial(48)), PAL.gold, T(hx, hy, hz + 0.02)));
+    stone.push(paint(new THREE.TorusGeometry(ro + 0.38, 0.04, 6, radial(56)), PAL.goldD, T(hx, hy, hz - 0.02)));
+    const star = new THREE.Shape();
+    for (let k = 0; k < 16; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 8, rr = k % 2 ? 0.34 : k % 4 === 0 ? 1.7 : 1.05; if (k === 0) star.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else star.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    star.closePath();
+    stone.push(paint(new THREE.ExtrudeGeometry(star, { depth: 0.06, bevelEnabled: false }), PAL.gold, T(hx, hy, hz)));
+    for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4; stone.push(paint(new THREE.BoxGeometry(0.06, ro - ri, 0.05), PAL.gold, T(hx + Math.cos(a) * ((ro + ri) / 2), hy + Math.sin(a) * ((ro + ri) / 2), hz).multiply(R(0, 0, a - Math.PI / 2)))); }
+  }
+  // ---- the glass dome's gold ribs + a gold ring at its foot (the glass itself is its own translucent draw) ----
+  const meridians = o.light ? 8 : 12;
+  for (let m = 0; m < meridians; m++) {
+    const a = (m / meridians) * Math.PI * 2;
+    const pts = Array.from({ length: 6 }, (_, i) => { const e = (i / 5) * (Math.PI / 2); return new THREE.Vector3(Math.cos(a) * Math.cos(e) * DOME.r, Math.sin(e) * DOME.r, Math.sin(a) * Math.cos(e) * DOME.r); });
+    stone.push(paint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.055, 4, false), PAL.gold, T(DOME.x, DOME.y, DOME.z)));
+  }
+  for (const e of [0, 0.55, 1.0]) { const rr = Math.cos(e) * DOME.r; stone.push(paint(new THREE.TorusGeometry(rr, e === 0 ? 0.12 : 0.05, 5, radial(40)), PAL.gold, TR(DOME.x, DOME.y + Math.sin(e) * DOME.r, DOME.z, Math.PI / 2))); }
+  // ---- ceiling: a cream frame along the walls round a flat glass roof (its facets and gold grid are in the glass draw / this one), with the round dome opening kept clear ----
+  const ROOF = 1.1; // frame width
+  {
+    const sh = new THREE.Shape();
+    sh.moveTo(B.x0, B.z0); sh.lineTo(B.x1, B.z0); sh.lineTo(B.x1, B.z1); sh.lineTo(B.x0, B.z1); sh.closePath();
+    const hole = new THREE.Path(); hole.moveTo(B.x0 + ROOF, B.z0 + ROOF); hole.lineTo(B.x0 + ROOF, B.z1 - ROOF); hole.lineTo(B.x1 - ROOF, B.z1 - ROOF); hole.lineTo(B.x1 - ROOF, B.z0 + ROOF); hole.closePath(); sh.holes.push(hole);
+    stone.push(paint(new THREE.ShapeGeometry(sh, 4), '#f4eef6', new THREE.Matrix4().makeRotationX(Math.PI / 2).premultiply(T(0, CEIL - 0.02, 0)), 1.12));
+    // gold grid of the roof
+    const gx = Math.round((B.x1 - B.x0 - 2 * ROOF) / 3.0), gz = Math.round((B.z1 - B.z0 - 2 * ROOF) / 3.0);
+    for (let i = 0; i <= gx; i++) { const x = B.x0 + ROOF + ((B.x1 - B.x0 - 2 * ROOF) * i) / gx; stone.push(paint(new THREE.BoxGeometry(0.06, 0.06, B.z1 - B.z0 - 2 * ROOF), PAL.gold, T(x, CEIL - 0.04, (B.z0 + B.z1) / 2))); }
+    for (let j = 0; j <= gz; j++) { const z = B.z0 + ROOF + ((B.z1 - B.z0 - 2 * ROOF) * j) / gz; stone.push(paint(new THREE.BoxGeometry(B.x1 - B.x0 - 2 * ROOF, 0.06, 0.06), PAL.gold, T((B.x0 + B.x1) / 2, CEIL - 0.04, z))); }
+  }
+  const stoneGeo = keep(merge(stone));
+  const stoneMat = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true }), 'tstone'));
+  const stoneMesh = new THREE.Mesh(stoneGeo, stoneMat);
+  stoneMesh.frustumCulled = false;
+  group.add(stoneMesh);
+
+  // ---- floor: one rectangle, subdivided so the bend can curve it, the tile texture + a soft vertex-colour sheen down the middle and a lavender cast toward the walls ----
+  {
+    const sx = Math.round(W * 3), sz = Math.round(LEN * 3);
+    const fg = new THREE.PlaneGeometry(W, LEN, sx, sz);
+    fg.rotateX(-Math.PI / 2);
+    fg.translate(CX, 0, (B.z0 + B.z1) / 2);
+    const pos = fg.attributes.position as THREE.BufferAttribute, uv = fg.attributes.uv as THREE.BufferAttribute;
+    const cols = new Float32Array(pos.count * 3), c0 = col('#ffffff'), c1 = col('#ece3f3');
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      uv.setXY(i, x / 6.4, z / 6.4);
+      const k = Math.min(1, Math.abs(x - CX) / (W / 2)) ** 1.6;
+      const c = c0.clone().lerp(c1, k * 0.7);
+      const zf = THREE.MathUtils.smoothstep(z, B.z0, B.z0 + 3); // the far end (the dais side) is a touch lighter
+      cols[i * 3] = c.r * (0.98 + 0.02 * zf); cols[i * 3 + 1] = c.g * (0.98 + 0.02 * zf); cols[i * 3 + 2] = c.b;
+    }
+    fg.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    const tex = keep(floorTex());
+    const fm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: tex, vertexColors: true }), 'tfloor'));
+    const floor = new THREE.Mesh(keep(fg), fm);
+    floor.frustumCulled = false;
+    group.add(floor);
+    // the round inlay (transparent, laid just above the floor: a polygon offset, no depth fight)
+    const mg = new THREE.CircleGeometry(3.1, radial(48), 0, Math.PI * 2);
+    mg.rotateX(-Math.PI / 2);
+    const cc = A.stations.reduce((a, s) => ({ x: a.x + s.x / A.stations.length, z: a.z + s.z / A.stations.length }), { x: 0, z: 0 });
+    mg.translate(0, 0.012, cc.z + 0.3);
+    // ring geometry for the bend: a circle with only a centre + rim is too coarse; use rings
+    const ring = new THREE.RingGeometry(0.001, 3.1, radial(48), 8);
+    ring.rotateX(-Math.PI / 2); ring.translate(0, 0.012, cc.z + 0.3);
+    mg.dispose();
+    const mmat = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(medallionTex()), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'tmed'));
+    const med = new THREE.Mesh(keep(ring), mmat);
+    med.renderOrder = 1; med.frustumCulled = false;
+    group.add(med);
+  }
+
+  // ---- soft reflections, faked: a lavender / cream streak on the floor in front of each column and under the dais (alpha fades out toward the viewer; no mirror, no glare) ----
+  {
+    const parts: Part[] = [];
+    const strip = (x: number, z: number, w: number, len: number, c: THREE.ColorRepresentation, a0: number) => {
+      const g = new THREE.PlaneGeometry(w, len, 2, 5);
+      g.rotateX(-Math.PI / 2); g.translate(x, 0.014, z + len / 2);
+      const pp = g.attributes.position as THREE.BufferAttribute, cc = col(c), rc = new Float32Array(pp.count * 4);
+      for (let i = 0; i < pp.count; i++) { const t = (pp.getZ(i) - z) / len, e = 1 - Math.abs(pp.getX(i) - x) / (w / 2) * 0.55; rc[i * 4] = cc.r; rc[i * 4 + 1] = cc.g; rc[i * 4 + 2] = cc.b; rc[i * 4 + 3] = a0 * (1 - t) * (1 - t) * Math.max(0, e); }
+      g.setAttribute('color', new THREE.BufferAttribute(rc, 4)); g.deleteAttribute('uv'); return g;
+    };
+    for (const c of HALL_COLUMNS) parts.push(strip(c.x, c.z + 0.4, 1.05, 4.2, '#c4b4e0', 0.3));
+    parts.push(strip(D.x, D.z + D.r - 0.4, 3.4, 5.5, '#f1c9d2', 0.2));
+    const rm = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'trefl'));
+    const refl = new THREE.Mesh(keep(merge(parts)), rm); refl.renderOrder = 1; refl.frustumCulled = false; group.add(refl);
+  }
+
+  // ---- walls (left, right, entrance) with the window-bay texture; the far wall with the great arch. Single sided: seen from inside only, so the camera may stand outside the entrance wall ----
+  {
+    const wt = keep(wallTex());
+    const H = CEIL + 3;
+    const plane = (w: number, sw: number, rep: number) => { const g = new THREE.PlaneGeometry(w, H, sw, 4); const uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * rep); g.translate(0, H / 2 - 3, 0); return g; };
+    const left = plane(LEN, Math.round(LEN * 1.5), LEN / 3.6).applyMatrix4(TR(B.x0, 0, (B.z0 + B.z1) / 2, 0, Math.PI / 2, 0));
+    const right = plane(LEN, Math.round(LEN * 1.5), LEN / 3.6).applyMatrix4(TR(B.x1, 0, (B.z0 + B.z1) / 2, 0, -Math.PI / 2, 0));
+    const south = plane(W, Math.round(W * 1.5), W / 3.6).applyMatrix4(TR(CX, 0, B.z1, 0, Math.PI, 0));
+    const wg = keep(mergeGeometries([left, right, south], false)!);
+    const wm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: wt }), 'twall'));
+    const walls = new THREE.Mesh(wg, wm); walls.frustumCulled = false; group.add(walls);
+    const bg = new THREE.PlaneGeometry(W, H, Math.round(W * 1.5), 4); bg.translate(0, H / 2 - 3, 0); bg.translate(CX, 0, B.z0);
+    const bm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(backWallTex()) }), 'tback'));
+    const back = new THREE.Mesh(keep(bg), bm); back.frustumCulled = false; group.add(back);
+  }
+
+  // ---- glass dome (translucent pastel facets) and the daylight shafts (plain soft cones, alpha fades to nothing at the floor; no glow, no bloom) ----
+  {
+    const sg = new THREE.SphereGeometry(DOME.r, o.light ? 12 : 18, o.light ? 5 : 8, 0, Math.PI * 2, 0, Math.PI / 2);
+    const flat = sg.toNonIndexed(); flat.computeVertexNormals(); flat.deleteAttribute('uv');
+    const pos = flat.attributes.position as THREE.BufferAttribute;
+    const cs = ['#bfe0f6', '#f4d3e0', '#d9cdf0', '#f6f1e2', '#c9e8e6'];
+    const cols = new Float32Array(pos.count * 4);
+    for (let t = 0; t < pos.count; t += 3) { const c = col(cs[((t / 3) * 7 + Math.floor(t / 48)) % cs.length]); for (let k = 0; k < 3; k++) { cols[(t + k) * 4] = c.r; cols[(t + k) * 4 + 1] = c.g; cols[(t + k) * 4 + 2] = c.b; cols[(t + k) * 4 + 3] = 0.3; } }
+    flat.setAttribute('color', new THREE.BufferAttribute(cols, 4));
+    flat.translate(DOME.x, DOME.y, DOME.z);
+    // the flat glass roof: a coarse grid of pastel triangles (alpha) under the gold grid
+    const rg = new THREE.PlaneGeometry(B.x1 - B.x0 - 2 * ROOF, B.z1 - B.z0 - 2 * ROOF, 6, 14).toNonIndexed();
+    rg.rotateX(Math.PI / 2); rg.translate((B.x0 + B.x1) / 2, CEIL - 0.05, (B.z0 + B.z1) / 2); rg.deleteAttribute('uv'); rg.computeVertexNormals();
+    { const pp = rg.attributes.position as THREE.BufferAttribute; const rc = new Float32Array(pp.count * 4); for (let t = 0; t < pp.count; t += 3) { const c = col(cs[((t / 3) * 3 + Math.floor(t / 36)) % cs.length]); const cx = (pp.getX(t) + pp.getX(t + 1) + pp.getX(t + 2)) / 3, cz = (pp.getZ(t) + pp.getZ(t + 1) + pp.getZ(t + 2)) / 3; const inDome = Math.hypot(cx - DOME.x, cz - DOME.z) < DOME.r - 0.2; for (let k = 0; k < 3; k++) { rc[(t + k) * 4] = c.r; rc[(t + k) * 4 + 1] = c.g; rc[(t + k) * 4 + 2] = c.b; rc[(t + k) * 4 + 3] = inDome ? 0 : 0.26; } } rg.setAttribute('color', new THREE.BufferAttribute(rc, 4)); }
+    const flatAll = mergeGeometries([flat, rg], false)!;
+    const shafts: Part[] = [];
+    const sp: [number, number, number, number][] = [[-1.6, 3.2, 1.1, 0.9], [1.9, -3.2, 1.3, 1.1], [0.2, -8, 1.2, 1.0]];
+    for (const [x, z, r0, a] of sp) {
+      const cg = new THREE.CylinderGeometry(r0 * 0.7, r0 * 1.9, CEIL, 14, 6, true);
+      const sh = paint(cg, '#fff9ea', new THREE.Matrix4().makeTranslation(x, CEIL / 2, z), 1.28, (p) => Math.max(0, (p.y + CEIL / 2) / CEIL) ** 2.2 * 0.16 * a);
+      // slant: the top leans toward the sun side
+      const pp = sh.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < pp.count; i++) pp.setX(i, pp.getX(i) + (pp.getY(i) / CEIL) * 1.6);
+      shafts.push(sh);
+    }
+    const gm = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 'tglass'));
+    const glass = new THREE.Mesh(keep(flatAll), gm); glass.renderOrder = 3; glass.frustumCulled = false; group.add(glass);
+    const hm = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 'tshaft'));
+    const rays = new THREE.Mesh(keep(merge(shafts)), hm); rays.renderOrder = 2; rays.frustumCulled = false; group.add(rays);
+  }
+
+  // ---- banners: a lavender cloth per column, one draw, swaying in the vertex shader (cheap: a sine on x by height, per-banner phase) ----
+  let bannerT = { value: 0 };
+  {
+    const parts: Part[] = [];
+    const sway: number[] = [];
+    HALL_COLUMNS.forEach((c, i) => {
+      const dir = c.x < 0 ? 1 : -1;
+      const g = new THREE.PlaneGeometry(0.95, 3.0, 1, 8);
+      g.rotateY(dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+      g.translate(c.x + dir * 0.6, 6.1, c.z);
+      const pos = g.attributes.position as THREE.BufferAttribute;
+      for (let v = 0; v < pos.count; v++) { const k = 1 - (pos.getY(v) - 4.6) / 3.0; sway.push(Math.max(0, Math.min(1, k)), i * 1.7); }
+      parts.push(g);
+    });
+    const bg = merge(parts);
+    bg.setAttribute('aSw', new THREE.BufferAttribute(new Float32Array(sway), 2));
+    const bm = keep(new THREE.MeshBasicMaterial({ map: keep(bannerTex()), side: THREE.DoubleSide, transparent: true, alphaTest: 0.4 }));
+    bm.onBeforeCompile = (sh) => {
+      sh.uniforms.uBt = bannerT;
+      sh.vertexShader = 'attribute vec2 aSw;\nuniform float uBt;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat sw = aSw.x * aSw.x;\ntransformed.x += sin(uBt * 1.3 + aSw.y + position.y * 1.1) * 0.05 * sw;\ntransformed.z += sin(uBt * 1.1 + aSw.y * 1.3 + position.y * 0.8) * 0.07 * sw;');
+    };
+    o.decorate(bm, 'tbanner');
+    bm.customProgramCacheKey = () => 'tbannerbend';
+    const banners = new THREE.Mesh(keep(bg), bm); banners.frustumCulled = false; group.add(banners);
+  }
+
+  // ---- the rocket: a lathe egg, pink nose, three pink fins, a gold-rimmed porthole (procedural; the launch wiring plugs in at group `rocket`) ----
+  const rocket = new THREE.Group();
+  rocket.name = 'rocket';
+  {
+    const prof = [[0, 0], [0.55, 0], [0.95, 0.22], [1.14, 0.85], [1.2, 1.7], [1.12, 2.4], [0.86, 3.2], [0.46, 3.9], [0.0, 4.35]];
+    const lathe = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), radial(28));
+    const body = (p: THREE.Vector3) => (p.y < 0.3 ? PAL.teal : p.y > 2.85 ? PAL.rocketPink : '#faf2e4');
+    const parts: Part[] = [paint(lathe, body)];
+    parts.push(paint(new THREE.TorusGeometry(1.0, 0.055, 6, radial(32)), PAL.gold, TR(0, 2.85, 0, Math.PI / 2)));
+    parts.push(paint(new THREE.TorusGeometry(0.44, 0.08, 8, radial(24)), PAL.gold, T(0, 1.75, 1.17)));
+    parts.push(paint(new THREE.SphereGeometry(0.4, radial(18), 10), PAL.teal, T(0, 1.75, 1.14).multiply(new THREE.Matrix4().makeScale(1, 1, 0.45))));
+    parts.push(paint(new THREE.SphereGeometry(0.09, 8, 6), '#eefaf6', T(-0.14, 1.9, 1.31).multiply(new THREE.Matrix4().makeScale(1, 0.7, 0.3))));
+    const fin = new THREE.Shape(); fin.moveTo(0.9, 0.15); fin.lineTo(1.75, -0.12); fin.lineTo(1.92, 0.42); fin.lineTo(1.25, 1.75); fin.lineTo(0.9, 1.75); fin.closePath();
+    for (let k = 0; k < 3; k++) { const fg = new THREE.ExtrudeGeometry(fin, { depth: 0.16, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 1 }); fg.translate(0, 0, -0.08); parts.push(paint(fg, PAL.rocketPink, R(0, (k * Math.PI * 2) / 3 + Math.PI / 3, 0))); }
+    parts.push(paint(new THREE.CylinderGeometry(0.45, 0.62, 0.3, radial(16)), PAL.teal, T(0, -0.1, 0)));
+    const rg = keep(merge(parts));
+    const rm = new THREE.Mesh(rg, stoneMat); rm.frustumCulled = false;
+    rocket.add(rm);
+    rocket.position.set(D.x, 0.75, D.z);
+    rocket.rotation.y = 0;
+    group.add(rocket);
+  }
+
+  // ---- station icons (small, float and turn on their desk) and the pulse markers (a flat pale-gold ring that breathes in size and opacity: a marker, not a glow) ----
+  const icons = {} as Record<StationId, THREE.Object3D>, pulses = {} as Record<StationId, THREE.Mesh>;
+  {
+    const heart = new THREE.Shape(); heart.moveTo(0, -0.28); heart.bezierCurveTo(-0.5, 0.05, -0.34, 0.42, 0, 0.2); heart.bezierCurveTo(0.34, 0.42, 0.5, 0.05, 0, -0.28);
+    const iconGeo: Record<StationId, Part> = {
+      invite: paint(new THREE.ExtrudeGeometry(heart, { depth: 0.14, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 }), '#f4aebf', T(0, 0, -0.07)),
+      mana: (() => { const og = new THREE.OctahedronGeometry(0.3); og.computeVertexNormals(); og.deleteAttribute('uv'); const cs = ['#cfe8f8', '#e6d6f6', '#f7dbe5', '#d6f0ea']; const pos = og.attributes.position as THREE.BufferAttribute; const cols = new Float32Array(pos.count * 3); for (let t = 0; t < pos.count; t += 3) { const c = col(cs[(t / 3) % 4]); for (let k = 0; k < 3; k++) { cols[(t + k) * 3] = c.r; cols[(t + k) * 3 + 1] = c.g; cols[(t + k) * 3 + 2] = c.b; } } og.setAttribute('color', new THREE.BufferAttribute(cols, 3)); og.applyMatrix4(new THREE.Matrix4().makeScale(0.9, 1.35, 0.9)); return og; })(),
+      rules: merge([paint(new THREE.BoxGeometry(0.4, 0.05, 0.5), '#faf3e4', TR(-0.2, 0.0, 0, 0, 0, 0.22)), paint(new THREE.BoxGeometry(0.4, 0.05, 0.5), '#faf3e4', TR(0.2, 0.0, 0, 0, 0, -0.22)), paint(new THREE.BoxGeometry(0.46, 0.04, 0.56), PAL.lavD, TR(-0.2, -0.04, 0, 0, 0, 0.22)), paint(new THREE.BoxGeometry(0.46, 0.04, 0.56), PAL.lavD, TR(0.2, -0.04, 0, 0, 0, -0.22))]),
+    };
+    const ringGeo = new THREE.RingGeometry(0.9, 1.08, radial(40), 1); ringGeo.rotateX(-Math.PI / 2);
+    for (const s of A.stations) {
+      const g = keep(iconGeo[s.id]);
+      const m = new THREE.Mesh(g, stoneMat); m.frustumCulled = false; m.position.set(s.x, 1.2, s.z); group.add(m); icons[s.id] = m;
+      const pm = keep(o.decorate(new THREE.MeshBasicMaterial({ color: PAL.gold, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 'tpulse'));
+      const ring = new THREE.Mesh(ringGeo, pm); ring.position.set(s.x, 0.02, s.z); ring.renderOrder = 2; ring.frustumCulled = false; group.add(ring); pulses[s.id] = ring;
+    }
+    keep(ringGeo);
+  }
+
+  // ---- the sky behind the glass (a dome that follows the camera) ----
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 20, 10), keep(new THREE.MeshBasicMaterial({ map: keep(daySkyTex()), side: THREE.BackSide, fog: false, depthWrite: false })));
+  sky.renderOrder = -10; sky.frustumCulled = false;
+  disposables.push(sky.geometry);
+
+  const update = (t: number) => {
+    bannerT.value = t;
+    rocket.position.y = 0.75 + Math.sin(t * 1.3) * 0.04;
+    for (const s of A.stations) {
+      const ic = icons[s.id], pr = pulses[s.id];
+      ic.position.y = 1.25 + Math.sin(t * 1.7 + s.x) * 0.06; ic.rotation.y = t * 0.8 + s.x;
+      const k = 0.5 + 0.5 * Math.sin(t * 2.0 + s.z);
+      pr.scale.setScalar(0.9 + 0.12 * k); (pr.material as THREE.MeshBasicMaterial).opacity = 0.32 + 0.3 * k;
+    }
+  };
+  const tris = () => { let n = 0; group.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh) { const g = m.geometry; n += g.index ? g.index.count / 3 : g.attributes.position.count / 3; } }); return Math.round(n); };
+  return { group, sky, rocket, stoneMat, icons, pulses, update, tris, dispose: () => { group.removeFromParent(); for (const d of disposables) d.dispose(); } };
+}
