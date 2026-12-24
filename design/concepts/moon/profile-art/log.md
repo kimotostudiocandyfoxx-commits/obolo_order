@@ -165,3 +165,10 @@
 - 2026-12-24T07:03 swirl-rabbit: ok ¥9.34 (total ¥37.4) 175 KB
 - 2026-12-24T07:03 swirl-panda: ok ¥9.34 (total ¥46.7) 182 KB
 - 2026-12-24T07:03 run done (swirl): ¥46.71
+- 2026-12-24T07:05 mf-cat-M: ok ¥8.59 (total ¥8.6) 203 KB
+- 2026-12-24T07:06 mf-cat-F: ok ¥8.63 (total ¥17.2) 195 KB
+- 2026-12-24T07:06 mf-wolf-M: ok ¥8.60 (total ¥25.8) 198 KB
+- 2026-12-24T07:07 mf-wolf-F: ok ¥8.63 (total ¥34.5) 189 KB
+- 2026-12-24T07:07 mf-bear-M: ok ¥8.59 (total ¥43.0) 218 KB
+- 2026-12-24T07:08 mf-bear-F: ok ¥8.62 (total ¥51.7) 210 KB
+- 2026-12-24T07:08 run done (mf): ¥51.67
