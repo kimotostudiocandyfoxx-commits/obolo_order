@@ -225,3 +225,7 @@
 - 2026-12-24T08:07 run done (robe): ¥17.04
 - 2026-12-24T08:08 float-FL1-sheet-A2: ok ¥9.49 (total ¥9.5) 118 KB
 - 2026-12-24T08:08 run done (monban-fl3): ¥9.49
+- 2026-12-24T08:09 nn-fox: ok ¥8.40 (total ¥8.4) 182 KB
+- 2026-12-24T08:10 nn-rabbit: ok ¥8.43 (total ¥16.8) 158 KB
+- 2026-12-24T08:10 nn-bear: ok ¥8.44 (total ¥25.3) 180 KB
+- 2026-12-24T08:10 run done (nn): ¥25.26
