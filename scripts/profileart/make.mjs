@@ -1220,5 +1220,37 @@ if (TASK === 'r4') {
   }
 }
 
+// ---- NN5: wolf, fox (X1), tiger, dog with the noseless round rabbit-style face. env ANIMALS = subset ----
+if (TASK === 'nn5') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.0;
+  const R = 'scripts/profileart/refs/';
+  const KEEP = 'keep EVERYTHING else exactly the same (same character, identity, ears exactly as they are, sunglasses, all markings, body, pose, arms, robe colour and trim, clasp, cords, tassels, trousers, boots, tail or tails exactly as they are, drawing touch, cream background, position and size). ';
+  const NN = (extra) => `EDIT the reference picture: ${KEEP}The ONLY change is the face: remove the nose and ALL muzzle details completely (no nose, no philtrum line, no muzzle shape or muzzle patch, no whisker dots, no tongue), so the face is only the sunglasses, the blush or cheek markings and a small curved smile on plain fur, and make the head and cheek outline a smooth ROUND, mochi-like contour with slightly fuller cheeks and NO muzzle protrusion (the snout is flattened away into the round face), like a soft plush rabbit face. The animal must still read through its ears, fur colour and markings. ${extra}`;
+  const P = {
+    wolf: NN('The silver cheek swirls and the white crescent moon on the forehead stay exactly. '),
+    fox: NN('The blue cheek swirls, the blue three-leaf mark on the forehead and the blue ear insides stay exactly; the head keeps its current smaller round size. '),
+    tiger: NN('The bold stripes on the forehead and cheeks and the round ears stay exactly. '),
+    dog: NN('The cream-caramel cheek swirls, the floppy ears and the cream blaze on the forehead stay exactly. '),
+  };
+  const ids = (process.env.ANIMALS || 'wolf,fox,tiger,dog').split(',');
+  for (const id of ids) {
+    if (!P[id]) { log(`nn5-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded, stopping`); continue; }
+    const pr = P[id] + 'Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. ';
+    const refs = [uri(readFileSync(`${R}nn5-${id}.jpg`))];
+    writeFileSync(`${OUT}/prompt-nn5-${id}.txt`, pr);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: pr, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/nn5-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`nn5-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`nn5-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
