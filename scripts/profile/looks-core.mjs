@@ -29,7 +29,7 @@ export function placementsFor(anchor, layers) {
       const bl = anchor.blush ?? [null, null];
       for (const [i, lens] of [[0, lensL], [1, lensR]]) {
         const b = bl[i]; const sgn = i === 0 ? -1 : 1; const c = b ?? { cx: lens.cx + sgn * 0.9 * r, cy: lens.cy + 1.7 * r };
-        out.push({ ...base, tint: anchor.swirlTint ?? base.tint, cx: c.cx + (anchor.swirlDx ?? 0) * sgn * r, cy: c.cy + (anchor.swirlDy ?? 0) * r, scale: (anchor.swirlS ?? 0.55) * r * (l.size ?? 1), rot: 0, mirror: i === 1 });
+        out.push({ ...base, tint: anchor.swirlTints?.[sprite] ?? base.tint, cx: c.cx + (anchor.swirlDx ?? 0) * sgn * r, cy: c.cy + (anchor.swirlDy ?? 0) * r, scale: (anchor.swirlS ?? 0.55) * r * (l.size ?? 1), rot: 0, mirror: i === 1 });
       }
     }
   }
@@ -57,7 +57,7 @@ export function lookTints(anchor, fix, tints) {
  * inside that zone the colour becomes a smooth inpaint (harmonic fill of the clean fur ring, relaxed on a 1/4 grid) PLUS the fur texture (the pixel's own detail above a 2.5 px blur, clamped) so the fur does not go flat. Dark things (outline, whiskers, stripes, mouth: thin dark lines, or > `keep` darker than the fill outside the
  * mask's closure) keep their own colour; unlabelled specks inside the mask (closing, 9 px) are filled, and nothing within 1.1 lens radii of a lens centre (glasses + gold frame) is touched (fade-out to 1.2) or used as a source. Pure, deterministic.
  */
-export const BLUSH_CLEAN = { core: 6, fade: 8, tex: 1, texOwn: 0, texMax: 16, keep: 18, inner: 1e6, lite: 0.5, iters: 300, holes: 1 };
+export const BLUSH_CLEAN = { core: 6, fade: 8, tex: 1, texOwn: 0, texMax: 16, keep: 18, inner: 1e6, lite: 0.5, iters: 300, holes: 1, thin: 1, nearEnd: 1.2 };
 export function blushClean(rgba, w, h, labels, anchor, id = BLUSH_ID, params = anchor.blushClean) {
   const out = new Uint8ClampedArray(rgba); const P = { ...BLUSH_CLEAN, ...(params ?? {}) };
   let x0 = w, x1 = -1, y0 = h, y1 = -1;
@@ -122,14 +122,31 @@ export function blushClean(rgba, w, h, labels, anchor, id = BLUSH_ID, params = a
   const bmean = (x, y) => { let sr = 0, sg = 0, sb = 0, n = 0; for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) { const xx = x + i, yy = y + j; if (xx < bx0 || xx > bx1 || yy < by0 || yy > by1 || !seedB[ix(xx, yy)]) continue; const q = (yy * w + xx) * 4; sr += rgba[q]; sg += rgba[q + 1]; sb += rgba[q + 2]; n++; } return n ? [sr / n, sg / n, sb / n] : null; };
   for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) {
     const k = ix(x, y); const inM = seedM[k] === 1; const d = D[k]; if (!inM && d >= reach) continue; const ld = lensD(x, y); if (ld <= 1.1) continue;
-    let wz = inM ? 1 - Math.min(1, (Din[k] - 1) / P.inner) : d <= P.core ? 1 : 1 - (d - P.core) / P.fade; wz = wz * wz * (3 - 2 * wz); if (ld < 1.2) { const e = (ld - 1.1) / 0.1; wz *= e * e * (3 - 2 * e); } if (wz <= 0) continue;
+    let wz = inM ? 1 - Math.min(1, (Din[k] - 1) / P.inner) : d <= P.core ? 1 : 1 - (d - P.core) / P.fade; wz = wz * wz * (3 - 2 * wz); if (ld < P.nearEnd) { const e = (ld - 1.1) / (P.nearEnd - 1.1); wz *= e * e * (3 - 2 * e); } if (wz <= 0) continue;
     const fx = (x - bx0 + 0.5) / S - 0.5, fy = (y - by0 + 0.5) / S - 0.5;
     let est = [samp(G[0], fx, fy), samp(G[1], fx, fy), samp(G[2], fx, fy)];
     const o = (y * w + x) * 4; const hole = inM && !seedB[k]; if (hole) { wz = 1; const bm = bmean(x, y); if (bm) est = bm; } // a speck inside the cheek: the fur colour of the cheek's own recoloured pixels
     const lf = 0.299 * est[0] + 0.587 * est[1] + 0.114 * est[2];
     const si = x < mid ? 0 : 1; const sx = x + shift[si * 2], sy = y + shift[si * 2 + 1]; const tSh = sx >= bx0 && sx <= bx1 && sy >= by0 && sy <= by1 && clean[ix(sx, sy)] ? det[ix(sx, sy)] : 0; const tex = Math.max(-P.texMax, Math.min(P.texMax, (P.texOwn * det[k] + (1 - P.texOwn) * tSh) * P.tex));
-    const thin = Math.min(1, Math.max(0, (lp6[k] - lum[k] - 22) / 20)); const prot = inM ? thin : Math.max(thin, Math.min(1, Math.max(0, (lf - lum[k] - P.keep) / 30))); const wt = wz * (1 - prot); if (wt <= 0) continue;
+    const thin = P.thin * Math.min(1, Math.max(0, (lp6[k] - lum[k] - 22) / 20)); const prot = inM ? thin : Math.max(thin, Math.min(1, Math.max(0, (lf - lum[k] - P.keep) / 30))); const wt = wz * (1 - prot); if (wt <= 0) continue;
     for (let c = 0; c < 3; c++) out[o + c] = rgba[o + c] * (1 - wt) + (est[c] + tex) * wt;
+  }
+  return out;
+}
+
+/**
+ * Leftover painted marks (anchor.remnantFill, the cat's faint lilac strokes above / beside the sunglasses): the unlabelled (label 0) pixels of a lilac colour (blue >= red - 8 and blue - green >= 4)
+ * in a ring 1.12 .. 3.4 lens radii around each lens centre, down to 1.0 lens radii below it, become a mask (id 9) that blushClean fills with fur like the other cat stripes. Returns a labels copy.
+ */
+const REMNANT_ID = 9;
+export function remnantLabels(rgba, w, h, labels, anchor) {
+  const out = new Uint8Array(labels); const { lensL, lensR, r } = anchor;
+  for (const lens of [lensL, lensR]) {
+    const x0 = Math.max(0, Math.floor(lens.cx - 3.4 * r)), x1 = Math.min(w - 1, Math.ceil(lens.cx + 3.4 * r)), y0 = Math.max(0, Math.floor(lens.cy - 3.4 * r)), y1 = Math.min(h - 1, Math.ceil(lens.cy + 1.0 * r));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const p = y * w + x; if (labels[p] !== 0) continue; const d = Math.hypot(x + 0.5 - lens.cx, y + 0.5 - lens.cy) / r; if (d < 1.12 || d > 3.4) continue;
+      const q = p * 4; if (rgba[q + 2] >= rgba[q] - 8 && rgba[q + 2] - rgba[q + 1] >= 4) out[p] = REMNANT_ID;
+    }
   }
   return out;
 }
@@ -137,6 +154,7 @@ export function blushClean(rgba, w, h, labels, anchor, id = BLUSH_ID, params = a
 /** the cheek clean-up of a look: the cat's painted cheek stripes (anchor.stripeFill: region 6) are filled with fur in every look, then (blushOff looks) the old blush (region 7) */
 export function cleanCheeks(rgba, w, h, labels, anchor, fix) {
   let px = rgba; if (anchor.stripeFill) px = blushClean(px, w, h, labels, anchor, 6, anchor.stripeFill);
+  if (anchor.remnantFill) px = blushClean(px, w, h, remnantLabels(px, w, h, labels, anchor), anchor, REMNANT_ID, anchor.remnantFill);
   return fix?.blushOff ? blushClean(px, w, h, labels, anchor) : px;
 }
 
@@ -222,6 +240,13 @@ export function eraseLashes(rgba, w, h, anchor) {
   return out;
 }
 
+/** tints that do not depend on the robe colour (looks.json layer tint name): 'pink' = the natural warm pink of the soft blush, used by the ふつう round swirl in every colour */
+export const FIXED_TINTS = { pink: { L: 0.77, C: 0.11, h: 7 } };
+/** a layer tint name -> {L,C,h}: a palette region ('boot' ...), a fixed tint, or 'swirl' = the きりっと swirl colour derived from the robe's boot tint (the same value the dog's / rabbit's 'cheek' palette tint has, for every animal) */
+export function resolveTint(name, tints) {
+  if (name === 'swirl') { const b = tints.boot; return b ? { L: b.L + 0.01, C: b.C * 0.73, h: b.h } : null; }
+  return tints[name] ?? FIXED_TINTS[name] ?? null;
+}
 /** grey shading (0..1) + palette tint {L,C,h} -> sRGB bytes */
 export function tintColour(t, g) {
   const L = Math.min(0.99, Math.max(0.3, t.L + (g - 0.9) * 0.6)); const hr = (t.h * Math.PI) / 180;
@@ -236,7 +261,7 @@ export function tintColour(t, g) {
 export function compositePlacements(rgba, w, h, placements, sprites, ppu, tints) {
   const out = new Uint8ClampedArray(rgba);
   for (const pl of placements) {
-    const sp = sprites[pl.sprite]; if (!sp) continue; const tint = pl.tint ? tints[pl.tint] : null;
+    const sp = sprites[pl.sprite]; if (!sp) continue; const tint = pl.tint ? resolveTint(pl.tint, tints) : null;
     const halfSprite = Math.hypot(sp.w, sp.h) / 2 / ppu * pl.scale; // dest radius covering the rotated sprite
     const x0 = Math.max(0, Math.floor(pl.cx - halfSprite)), x1 = Math.min(w - 1, Math.ceil(pl.cx + halfSprite));
     const y0 = Math.max(0, Math.floor(pl.cy - halfSprite)), y1 = Math.min(h - 1, Math.ceil(pl.cy + halfSprite));
