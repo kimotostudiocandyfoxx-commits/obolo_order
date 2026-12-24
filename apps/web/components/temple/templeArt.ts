@@ -401,10 +401,10 @@ export function meadowSkyTex(): THREE.CanvasTexture {
   return canvasTex(W, H, (g) => {
     const r = rng(71);
     const gr = g.createLinearGradient(0, 0, 0, H / 2);
-    gr.addColorStop(0, '#86bbea'); gr.addColorStop(0.55, '#b7d8f3'); gr.addColorStop(1, '#eaf2f8');
+    gr.addColorStop(0, '#79b2e8'); gr.addColorStop(0.55, '#aed3f2'); gr.addColorStop(1, '#eaf2f8');
     g.fillStyle = gr; g.fillRect(0, 0, W, H / 2);
     g.fillStyle = '#e4efe0'; g.fillRect(0, H / 2, W, H / 2);
-    for (let n = 0; n < 26; n++) { const x = r() * W, y = 40 + r() * 150, s = 0.7 + r() * 1.3; g.fillStyle = 'rgba(255,255,255,0.82)'; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(x + k * 26 * s, y + (k % 2) * 8, 34 * s, 16 * s, 0, 0, 6.3); g.fill(); } g.fillStyle = 'rgba(206,215,240,0.45)'; g.beginPath(); g.ellipse(x + 60 * s, y + 14 * s, 90 * s, 8 * s, 0, 0, 6.3); g.fill(); }
+    for (let n = 0; n < 15; n++) { const x = r() * W, y = 60 + r() * 130, s = 0.6 + r() * 1.0; g.fillStyle = 'rgba(255,255,255,0.78)'; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(x + k * 26 * s, y + (k % 2) * 8, 34 * s, 16 * s, 0, 0, 6.3); g.fill(); } g.fillStyle = 'rgba(206,215,240,0.45)'; g.beginPath(); g.ellipse(x + 60 * s, y + 14 * s, 90 * s, 8 * s, 0, 0, 6.3); g.fill(); }
     for (const [col, amp, base, seed] of [['#c9cfe8', 46, 0.5, 3], ['#b9bfe0', 34, 0.505, 8], ['#cfc4e6', 22, 0.512, 5]] as const) {
       g.fillStyle = col; g.beginPath(); g.moveTo(0, H / 2 + 6);
       for (let x = 0; x <= W; x += 8) g.lineTo(x, H * base - amp * (0.5 + 0.5 * Math.sin(x * 0.011 + seed) * Math.sin(x * 0.0043 + seed * 2)) - amp * 0.3 * Math.sin(x * 0.03 + seed));

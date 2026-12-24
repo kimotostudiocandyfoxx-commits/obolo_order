@@ -10,3 +10,6 @@ export const DEFAULT_AREA = 'gate';
 /** the gate front with (default; `?gate=proc` keeps the procedural gate) the generated arch (its pillars are wider apart than the procedural ones) */
 export const areaFor = (id: string, gen: boolean): Area => (id === 'gate' && gen ? GATE_GEN : AREAS[id]) ?? areaOf(null);
 export const areaOf = (id: string | null | undefined): Area => (id && AREAS[id]) || AREAS[DEFAULT_AREA];
+
+/** the generated gate is the default; `?gate=proc` keeps the procedural one */
+export const gateIsGen = (search: string): boolean => new URLSearchParams(search).get('gate') !== 'proc';
