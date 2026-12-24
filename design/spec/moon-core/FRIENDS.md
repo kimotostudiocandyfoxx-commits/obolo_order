@@ -13,10 +13,12 @@ Before: the core had `friendships` (mutual rows), blocks and the ring, but **no 
 | `DELETE /v1/friends/:userId` | removes both rows (idempotent). The old chat stays readable, nobody can send until they are ダチ again |
 | `GET /v1/me/capabilities` | `{ chatImage, chatVideo:false }`: chat pictures are on only when an object store is wired |
 
+**Default way since stage 5E: a friend LINK + QR** (ENTRY.md, "Friend LINKS"). `POST /v1/me/friend-link` {link, expiresAt} (a 12-character token derived from the row id + pepper; same table, same 24 h / single use / 10 per hour, a new one retires the old), `GET /v1/me/friend-link` ({link|null}; only a link-made row can be shown again, a typed code never), `POST /v1/friends/preview { code }` (read only look for a signed-in member: `{valid, self, alreadyFriends, owner|null}`; never spends, never records, the same `valid:false` for unknown / expired / spent / blocked / gone; per-member and per-address rate limit). `redeem` accepts the 8-character typed code and the 12-character link token alike. The typed code stays as the quiet 「コードを いれる」 on `/friends/new`. Tests: `test/friendLinks.test.ts`.
+
 Blocking, report, ring: the existing chat routes (`/v1/blocks`, `/v1/reports`, `/v1/me/moon/friends`).
 **Decision (no separate "accept")**: the code is the agreement of the person who shows it; typing it is the agreement of the other. Both are ダチ at once. Only the HMAC of a code is stored (pepper = `AUTH_PEPPER`; without one the dev pepper is used, which only matters in tests). Friends-only (ダチのみ) chat is unchanged: a DM needs a mutual friendship, so a code is the only door.
 
-Web: `/lab/dachi?core=1` (`apps/web/app/lab/dachi/page.tsx`, `lib/core/friends.ts`): 「コードを だす」, 「コードを いれる」, the list (the ring; refreshes every 8 s, backs off on errors), 「…」 = 「はずす」 / 「ブロック」 (second tap confirms), 「ブロックしてる」 with 「ゆるす」. Minimal words, brush plates, no emoji. A tap on a friend opens `/lab/moon-chat?with=<userId>`.
+Web (before 5E; the two code boxes are now the quiet fallback on `/friends/new`): `/lab/dachi?core=1` (`apps/web/app/lab/dachi/page.tsx`, `lib/core/friends.ts`): 「コードを だす」, 「コードを いれる」, the list (the ring; refreshes every 8 s, backs off on errors), 「…」 = 「はずす」 / 「ブロック」 (second tap confirms), 「ブロックしてる」 with 「ゆるす」. Minimal words, brush plates, no emoji. A tap on a friend opens `/lab/moon-chat?with=<userId>`.
 
 ## Chat
 `/lab/moon-chat` with the core on and signed in (and none of the lab's dummy picks `?cf= ?friend= ?dummy=1`) is the **real** chat: `MoonChatView` gets a core world (`lib/core/chat/coreWorld.ts`: `world.real.meId`) and `peerId`. What changes with a real world (the dummy world is untouched):
