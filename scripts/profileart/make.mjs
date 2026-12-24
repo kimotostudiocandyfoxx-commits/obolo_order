@@ -435,5 +435,36 @@ if (TASK === 'hood') {
   }
   if (DRY) writeFileSync(`${OUT}/prompt-hood-fox.txt`, prompt('fox'));
 }
+// ---- foxvar: 4 "more lovable" proportion/style directions for the white fox (hood DOWN). refs = existing animal-fox (identity) + owner's moon fox (idea only). workflow input animals=A,B for a subset (re-roll) ----
+if (TASK === 'foxvar') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.6;
+  const R = 'scripts/profileart/refs/';
+  const refId = readFileSync(R + 'animal-fox.jpg'), refIdea = readFileSync(R + 'ref-moon-fox.jpg');
+  const V = {
+    A: 'DIRECTION A "balanced chibi": about 3 heads tall. The head is SMALLER than in the first picture (clearly less than a third of the whole height) and the body is NOTICEABLY BIGGER and fuller: a soft rounded torso inside the roomy robe, slender legs mostly hidden by the robe hem with only the small boots peeking out, small paws peeking out of the wide sleeves. A natural relaxed standing pose with a slight head tilt to one side, both paws resting softly in front. The tail fan stays big and fluffy behind. Keep the cream lattice trim, but make the robe a little simpler. ',
+    B: 'DIRECTION B "mochi mascot": a very round, soft, bean-like body, only about 1.7 heads tall: the head and the body merge into one plump mochi-like shape. The robe is a soft round cocoon around the body with the hem pooling on the ground and hiding the legs, only two tiny round paws at the sleeve ends and two tiny round feet peeking out. Puffy fluffy cheeks. A HUGE fluffy tail fan behind it, bigger than the body. Extra simple shapes, few folds, minimal trim detail. Sitting-standing stable pose, facing us, a gentle small smile. ',
+    C: 'DIRECTION C "simple sticker": about 2.2 heads tall, REDUCED DETAIL like a sticker or emblem: a simple robe with only one band of cream lattice trim along the hem and the front opening (no cuff or hood detail clutter), very few folds, FLAT gouache colour areas with almost no texture, and a THICK, slightly wobbly, hand-brushed WARM BROWN outline drawn around the WHOLE figure (the whole silhouette including the tails, like a die-cut sticker outline), with a thinner brown line inside. Bold simple readable silhouette that still reads at thumbnail size. Fluffy tails drawn as a few clean big shapes. Calm front-facing pose, one small paw raised a little. ',
+    D: 'DIRECTION D "expressive happy pose": about 2.5 heads tall with a smaller head and a bigger soft body than the first picture. A clearly charming ACTION: one paw waves high and happily, the fluffy tail curls round and around its feet at the front, the mouth is open in a small happy "ah" (tiny pink tongue visible), the two ears tilt to one side, the head tilts, soft pink blush on the cheeks, the body leans a little. Its round sunglasses stay on (the emotion is carried by mouth, ears, tail, posture and cheeks). Cheerful and kind, not noisy. ',
+  };
+  const prompt = (id) => `Redraw the white fox character from the FIRST reference picture as the very same character (same identity: white fox, round dark sunglasses with thin gold rim, blue gem clasp with two blue tassels, blue swirl marks on the cheeks, small three-leaf blue forehead mark, big pointed ears with sky-blue insides, big fluffy white tail fan with orange tips, coral-red hooded robe with cream lattice trim, hood DOWN behind the head), but with new LOVABLE proportions so that everybody finds it adorable. ${V[id]}` +
+    `The SECOND reference picture only shows the idea of a small face on a larger robed body: do NOT copy its dark black-ink manga look, its pose or the dark Moon background. ` +
+    `Keep the face markings clear and readable. Soft storybook gouache with a gentle pastel-and-cream palette, smooth and painterly (not matte felt), kind and calm. ` +
+    `Strictly front-facing (a slight head tilt is allowed), full body from the ears to the feet and the whole tail fan inside the picture with a comfortable margin on every side. ` +
+    `Plain flat soft cream background (one flat warm cream colour), no ground, no shadow, no props. NO glow, NO bloom, NO lens flare, NO blur, NO neon, no text, no letters, no emoji, no watermark, no humans, never a photograph or a 3D render. `;
+  const ids = (process.env.ANIMALS || Object.keys(V).join(',')).split(',');
+  for (const id of ids) {
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; writeFileSync(`${OUT}/prompt-foxvar-${id}.txt`, prompt(id)); continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: prompt(id), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: [uri(refId), uri(refIdea)] } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/foxvar-${id}${process.env.VAR_SUFFIX || ''}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`foxvar-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`foxvar-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
