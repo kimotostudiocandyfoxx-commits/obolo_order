@@ -1135,5 +1135,36 @@ if (TASK === 'nn') {
   }
 }
 
+// ---- ROUND: even rounder heads for the no-nose rabbit and the fox (2 variants each). env ANIMALS = subset (rabbit-a,rabbit-b,fox-a,fox-b) ----
+if (TASK === 'round') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.0;
+  const R = 'scripts/profileart/refs/';
+  const KEEP = 'keep EVERYTHING else exactly the same (same character, identity, ears exactly as they are, sunglasses and lashes, blush, smile, markings, proportions of the body, pose, arms, robe colour and trim, clasp, cords, tassels, trousers, boots, tail or tails exactly as they are and not wider, drawing touch, cream background, position and size). ';
+  const LV = { a: 'a clearly ROUNDER head: a smooth, round, mochi-like head and cheek contour with fuller wider cheeks', b: 'a NEARLY CIRCULAR head, like a soft round mochi rice cake or a plush ball: a very smooth round contour, very full wide cheeks that bulge softly, a round dome forehead, the head a little wider than now (but still clearly a head on a normal neck-less small body, natural and cute, not a perfect ball)' };
+  const P = {
+    rabbit: (k) => `EDIT the reference picture: ${KEEP}The ONLY change is the shape of the face and head outline: ${LV[k]}; no nose and no muzzle protrusion (keep it noseless: only sunglasses, lashes, blush and small smile on plain white fur); the ears keep their size and are set on the rounder skull. `,
+    fox: (k) => `EDIT the reference picture: ${KEEP}The ONLY change is the shape of the face and head outline: ${LV[k]}; the muzzle even shorter and smaller with the same small black nose; the two blue cheek swirls stay at the same size on the fuller cheeks, the blue ear insides stay, there is NO forehead mark. `,
+  };
+  const ids = (process.env.ANIMALS || 'rabbit-a,rabbit-b,fox-a,fox-b').split(',');
+  for (const id of ids) {
+    const [an, k] = id.split('-');
+    if (!P[an] || !LV[k]) { log(`round-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded, stopping`); continue; }
+    const pr = P[an](k) + 'Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. ';
+    const refs = [uri(readFileSync(`${R}round-${an}.jpg`))];
+    writeFileSync(`${OUT}/prompt-round-${id}.txt`, pr);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: pr, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/round-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`round-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`round-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
