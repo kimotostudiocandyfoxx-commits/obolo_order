@@ -341,3 +341,7 @@
 - 2026-12-24T11:50 gate: s0c: image ok ¥8.56 (cost field 0.055219) 1536x1024, 222392 bytes (ledger ¥25.67)
 - 2026-12-24T11:50 gate: s0d: image ok ¥8.56 (cost field 0.055244) 1536x1024, 221198 bytes (ledger ¥34.23)
 - 2026-12-24T11:50 gate: run done: ¥34.2; ledger ¥34.23 of ¥1320
+- 2026-12-24T11:52 gate: 2 job(s) to make: a1sheet, a2sheet; estimate ¥20.0; run cap ¥25; ledger ¥34.23; total cap ¥1320
+- 2026-12-24T11:53 gate: a1sheet: image ok ¥9.56 (cost field 0.06167) 1536x1024, 163148 bytes (ledger ¥43.79)
+- 2026-12-24T11:53 gate: a2sheet: image ok ¥9.56 (cost field 0.0617) 1536x1024, 212368 bytes (ledger ¥53.35)
+- 2026-12-24T11:53 gate: run done: ¥19.1; ledger ¥53.35 of ¥1320
