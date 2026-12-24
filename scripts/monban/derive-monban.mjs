@@ -61,6 +61,27 @@ for (const m of doc.getRoot().listMaterials()) { m.setMetallicFactor(0).setRough
   doc.getRoot().getDefaultScene().addChild(doc.createNode('outline').setMesh(om));
   console.log('outline hull', ni.length / 3, 'tris, error', err.toFixed(5));
 }
+// TEXFIX (default on): the Tripo texture of the S3 build has dusty-rose smears (stretched outline strokes on the side seams that no input view saw straight on). Pixels in the rose hue band (315-360 deg,
+// saturation > 0.15, not dark) are pulled to the lavender hue so they read as soft shading instead of pink streaks; gold/cream/plum/brown are outside that band and are untouched.
+if (process.env.TEXFIX !== '0') {
+  for (const t of doc.getRoot().listTextures()) {
+    const { data, info } = await sharp(Buffer.from(t.getImage())).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    let n = 0;
+    for (let i = 0; i < data.length; i += 3) {
+      const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+      if (d < 0.001 || mx < 0.45) continue;
+      const sat = d / mx; let h;
+      if (mx === r) h = ((g - b) / d + 6) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60;
+      if (h >= 315 && h < 360 && sat > 0.15) {
+        const th = 268, hh = th / 60, c = mx * sat * 0.85, x = c * (1 - Math.abs((hh % 2) - 1)), m = mx - c; // hue th (4..5 sextant), same value, a little less saturated
+        const [rr, gg, bb] = hh < 5 ? [x, 0, c] : [c, 0, x];
+        data[i] = Math.round((rr + m) * 255); data[i + 1] = Math.round((gg + m) * 255); data[i + 2] = Math.round((bb + m) * 255); n++;
+      }
+    }
+    t.setImage(await sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } }).jpeg({ quality: 95 }).toBuffer()).setMimeType('image/jpeg');
+    console.log('texfix recoloured', n, 'of', info.width * info.height, 'pixels');
+  }
+}
 const steps = [fn.dedup(), fn.prune(), fn.textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [TEX, TEX], quality: 90 })];
 if (process.env.SIMPLIFY) steps.push(fn.simplify({ simplifier: mo.MeshoptSimplifier, ratio: 0, error: 0.001, lockBorder: false }));
 steps.push(fn.meshopt({ encoder: mo.MeshoptEncoder, level: 'medium' }));

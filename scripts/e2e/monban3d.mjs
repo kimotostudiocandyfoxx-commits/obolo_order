@@ -79,7 +79,7 @@ await browser.close();
 // ---- (3b) VARIANTS=orig,v15,v25,v35: back-depth comparison close-ups (front, side, 3/4 back, back) per variant + a sheet with the concept side/back on top
 if (process.env.VARIANTS && !process.env.VIDEO_ONLY) {
   const vb = await chromium.launch({ executablePath: process.env.PW_CHROME ?? '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const W = 390, H = 560, YAW = 0.25, ANG = { front: 0, side: -90, q34back: 140, back: 180 };
+  const W = 390, H = 560, YAW = 0.25, ANG = { front: 0, side: -90, back: 180, q34: -40 };
   const tiles = {};
   for (const v of process.env.VARIANTS.split(',')) {
     const ctx = await vb.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
@@ -103,10 +103,10 @@ if (process.env.VARIANTS && !process.env.VIDEO_ONLY) {
   }
   await vb.close();
   const CON = process.env.CONCEPT ?? '/tmp/claude-0/wt-m3d/design/concepts/moon/bati-original-wings/job';
-  const cons = await Promise.all(['front', 'side', 'side', 'back'].map((n) => sharp(`${CON}/${n}.webp`).resize(W, H, { fit: 'contain', background: '#ffffff' }).png().toBuffer()));
+  const cons = await Promise.all(['front', 'side', 'back', 'front'].map((n, i) => sharp(`${CON}/${n}.webp`).resize(W, H, { fit: 'contain', background: '#ffffff' }).png().toBuffer()));
   const rows = [cons, ...Object.values(tiles)];
   await sharp({ create: { width: W * 4, height: H * rows.length, channels: 3, background: '#ffffff' } }).composite(rows.flatMap((r, y) => r.map((input, i) => ({ input, left: i * W, top: y * H })))).png().toFile(`${OUT}/monban-variants-${TAG}.png`);
-  console.log('variants sheet written (rows: concept, ' + Object.keys(tiles).join(', ') + '; cols: front, side (mirrored), 3/4 back, back)');
+  console.log('variants sheet written (rows: concept, ' + Object.keys(tiles).join(', ') + '; cols: front, side (mirrored), back, 3/4)');
 }
 
 // ---- (4) the sheet: concept (front/side/back) above, the 3D close-ups below
