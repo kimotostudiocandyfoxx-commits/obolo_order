@@ -1,0 +1,39 @@
+// Offline QA harness for the animal 3D models (esbuild bundle -> page.html; driven by playwright). Not shipped. Query: glb, maskA, maskB, stats, animal, colour
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { createAnimalMaterial } from '../../../apps/web/lib/animal3d/animalMaterial';
+import { tintsOf } from '../../../apps/web/lib/profile/recolourAnimal';
+
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') ?? 390), H = +(q.get('h') ?? 844);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setPixelRatio(+(q.get('dsf') ?? 1)); renderer.setSize(W, H); document.body.style.margin = '0'; document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') ?? '#f3ecd9');
+const cam = new THREE.PerspectiveCamera(+(q.get('fov') ?? 22), W / H, 0.05, 50);
+const loadTex = (u: string) => new Promise<THREE.Texture>((res, rej) => new THREE.TextureLoader().load(u, res, undefined, rej));
+const base = q.get('base')!; const animal = q.get('animal')!;
+const stats = await (await fetch(`${base}/${animal}.stats.json`)).json();
+const gltf = await new GLTFLoader().loadAsync(`${base}/${animal}.glb`);
+const NAMES = ['fixed', 'robe', 'trim', 'boot', 'ear', 'forehead', 'cheek', 'blush', 'tail'];
+let mesh: THREE.Mesh | null = null; gltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh && !mesh) mesh = o as THREE.Mesh; });
+const orig = (mesh as unknown as THREE.Mesh).material as THREE.MeshStandardMaterial;
+const mat = createAnimalMaterial({ map: orig.map!, maskA: await loadTex(`${base}/${animal}.maskA.png`), maskB: await loadTex(`${base}/${animal}.maskB.png`), stats: NAMES.map((n) => (n === 'fixed' ? null : stats.stats[n] ?? null)), shade: +(q.get('shade') ?? 0) });
+const plain = new THREE.MeshBasicMaterial({ map: orig.map! }); orig.map!.colorSpace = THREE.NoColorSpace;
+(mesh as unknown as THREE.Mesh).material = mat; scene.add(gltf.scene);
+const centre = new THREE.Vector3(0, 0.5, 0);
+// UV-space dump: the same material on a full-screen quad whose uv = the pixel (1024x1024 canvas, orthographic): the output is the recoloured albedo atlas texel by texel
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); const ocam = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0, 2); ocam.position.z = 1;
+(window as any).__a3d = {
+  uvdump(colour: string) { mat.setTints(tintsOf(animal as any, colour as any)); const sc = new THREE.Scene(); sc.add(quad); const g = quad.geometry as THREE.PlaneGeometry; const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); uv.needsUpdate = true; renderer.setSize(1024, 1024); renderer.setPixelRatio(1); renderer.render(sc, ocam); for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); return renderer.domElement.toDataURL('image/png'); },
+  ready: true,
+  /** colour: member colour id or 'src' (plain albedo, no recolour); yawDeg: turn of the model (0 = front) */
+  show(colour: string, yawDeg: number, opts: { dist?: number; y?: number; fov?: number } = {}) {
+    if (colour === 'src') (mesh as unknown as THREE.Mesh).material = plain; else { (mesh as unknown as THREE.Mesh).material = mat; mat.setTints(tintsOf(animal as any, colour as any)); }
+    gltf.scene.rotation.y = (yawDeg * Math.PI) / 180;
+    cam.fov = opts.fov ?? +(q.get('fov') ?? 22); cam.aspect = W / H; cam.updateProjectionMatrix();
+    const d = opts.dist ?? +(q.get('dist') ?? 4.6); cam.position.set(0, opts.y ?? 0.52, d); cam.lookAt(0, opts.y ?? 0.52, 0);
+    renderer.render(scene, cam);
+    return renderer.info.render;
+  },
+  info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures }),
+};

@@ -1,0 +1,103 @@
+// Phase C: member-colour recolour of the 3D default-profile animals, evaluated per texel in the fragment shader.
+// Same maths as lib/profile/recolourAnimal.ts (regionTarget / recolourAnimalPixels), but the region id map is a UV-aligned mask atlas
+// (two RGBA textures of soft weights: A = robe, trim, boot, ear; B = forehead, cheek, blush, tail) baked by scripts/profileart/a3d-masks.mjs,
+// the region source means (stats) are measured on the 3D albedo itself, and the tints are the palette (palettes.json + overrides) of the chosen colour.
+// All colour maths runs on raw sRGB bytes (textures are sampled with NoColorSpace and the result is written without the colour-space chunk),
+// so the shader can be checked against the CPU recolour byte for byte. Pure three.js: no React, no app state.
+import * as THREE from 'three';
+
+export type Tint = { L: number; C: number; h: number };
+/** index = region id (0 = fixed, 1 robe, 2 trim, 3 boot, 4 ear, 5 forehead, 6 cheek, 7 blush, 8 tail) */
+export const REGION_NAMES = ['fixed', 'robe', 'trim', 'boot', 'ear', 'forehead', 'cheek', 'blush', 'tail'] as const;
+export const TUNE = { outlineLo: 0.42, outlineHi: 0.28, chromaMax: 1.8, hueFollow: 0.3, hueClamp: 60, rollTop: 0.985 } as const;
+
+const FRAG = /* glsl */ `
+precision highp float;
+uniform sampler2D uMap, uMaskA, uMaskB;
+uniform vec3 uSrc[9];
+uniform vec3 uTint[9];
+uniform float uOn[9];
+uniform float uShade;
+uniform vec3 uLightDir;
+varying vec2 vUv;
+varying vec3 vN;
+const float PI = 3.14159265358979;
+vec3 toLin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }
+vec3 toSrgb(vec3 v) { v = clamp(v, 0.0, 1.0); return mix(v * 12.92, 1.055 * pow(v, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), v)); }
+float cbrt(float x) { return x < 0.0 ? -pow(-x, 1.0 / 3.0) : pow(x, 1.0 / 3.0); }
+vec3 rgb2lab(vec3 c) {
+  vec3 q = toLin(c);
+  float l = cbrt(0.4122214708 * q.r + 0.5363325363 * q.g + 0.0514459929 * q.b);
+  float m = cbrt(0.2119034982 * q.r + 0.6806995451 * q.g + 0.1073969566 * q.b);
+  float s = cbrt(0.0883024619 * q.r + 0.2817188376 * q.g + 0.6299787005 * q.b);
+  return vec3(0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s);
+}
+vec3 lab2lin(float L, float a, float b) {
+  float l = L + 0.3963377774 * a + 0.2158037573 * b, m = L - 0.1055613458 * a - 0.0638541728 * b, s = L - 0.0894841775 * a - 1.291485548 * b;
+  l = l * l * l; m = m * m * m; s = s * s * s;
+  return vec3(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s);
+}
+bool inGamut(vec3 v) { return all(greaterThanEqual(v, vec3(-0.0005))) && all(lessThanEqual(v, vec3(1.0005))); }
+vec2 gamutAB(float L, float C, float hDeg) {
+  float cs = cos(hDeg * PI / 180.0), sn = sin(hDeg * PI / 180.0);
+  if (inGamut(lab2lin(L, C * cs, C * sn))) return vec2(C * cs, C * sn);
+  float lo = 0.0, hi = C;
+  for (int i = 0; i < 9; i++) { float mid = (lo + hi) * 0.5; if (inGamut(lab2lin(L, mid * cs, mid * sn))) lo = mid; else hi = mid; }
+  return vec2(lo * cs, lo * sn);
+}
+vec3 regionTarget(float L, float a, float b, vec3 ref, vec3 t) {
+  float C = length(vec2(a, b)); float hDeg = mod(degrees(atan(b, a)) + 360.0, 360.0);
+  float d = L - ref.x; float R = max(0.05, ${TUNE.rollTop.toFixed(3)} - t.x);
+  float Ln = d >= 0.0 ? t.x + R * (1.0 - exp(-d / R)) : t.x + d;
+  float ratio = ref.y > 1e-6 ? C / ref.y : 1.0;
+  float Cn = t.y * min(${TUNE.chromaMax.toFixed(2)}, ratio);
+  float dh = hDeg - ref.z; dh = mod(dh + 540.0, 360.0) - 180.0; dh = clamp(dh, -${TUNE.hueClamp.toFixed(1)}, ${TUNE.hueClamp.toFixed(1)});
+  float hn = t.z + ${TUNE.hueFollow.toFixed(2)} * dh;
+  float Lc = clamp(Ln, 0.0, 1.0);
+  vec2 ab = gamutAB(Lc, Cn, hn);
+  return vec3(Lc, ab);
+}
+void main() {
+  vec3 c = texture2D(uMap, vUv).rgb;
+  vec4 A = texture2D(uMaskA, vUv), B = texture2D(uMaskB, vUv);
+  float w[9]; w[0] = 0.0; w[1] = A.r; w[2] = A.g; w[3] = A.b; w[4] = A.a; w[5] = B.r; w[6] = B.g; w[7] = B.b; w[8] = B.a;
+  float tot = 0.0; for (int k = 1; k < 9; k++) tot += w[k] * uOn[k];
+  if (tot >= 0.004) {
+    vec3 lab = rgb2lab(c); float L = lab.x;
+    vec3 dl = vec3(0.0); float wsum = 0.0;
+    for (int k = 1; k < 9; k++) {
+      float wk0 = w[k] * uOn[k]; if (wk0 < 0.004) continue;
+      vec3 ref = uSrc[k];
+      float wk = wk0 * smoothstep(ref.x - ${TUNE.outlineLo.toFixed(2)}, ref.x - ${TUNE.outlineHi.toFixed(2)}, L);
+      if (wk <= 0.0) continue;
+      vec3 n = regionTarget(L, lab.y, lab.z, ref, uTint[k]);
+      dl += wk * (n - lab); wsum += wk;
+    }
+    if (wsum > 0.0) {
+      float norm = wsum > 1.0 ? 1.0 / wsum : 1.0;
+      vec3 o = lab + dl * norm;
+      c = toSrgb(lab2lin(o.x, o.y, o.z));
+    }
+  }
+  float sh = mix(1.0, 0.66 + 0.34 * (0.5 * dot(normalize(vN), uLightDir) + 0.5), uShade);
+  gl_FragColor = vec4(c * sh, 1.0);
+}`;
+const VERT = /* glsl */ `
+varying vec2 vUv; varying vec3 vN;
+void main() { vUv = uv; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+
+export type AnimalMaterialOpts = { map: THREE.Texture; maskA: THREE.Texture; maskB: THREE.Texture; stats: (Tint | null)[]; shade?: number };
+/** ShaderMaterial: one draw; setTints(...) switches colour without a rebuild. stats = per-region source mean measured on THIS model's albedo (index = region id) */
+export function createAnimalMaterial(o: AnimalMaterialOpts): THREE.ShaderMaterial & { setTints(t: (Tint | null)[]): void } {
+  for (const t of [o.map, o.maskA, o.maskB]) { t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; }
+  const v3 = (): THREE.Vector3[] => Array.from({ length: 9 }, () => new THREE.Vector3());
+  const src = v3(), tint = v3(), on = new Array(9).fill(0);
+  for (let k = 1; k < 9; k++) { const s = o.stats[k]; if (s) src[k].set(s.L, s.C, s.h); }
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: VERT, fragmentShader: FRAG,
+    uniforms: { uMap: { value: o.map }, uMaskA: { value: o.maskA }, uMaskB: { value: o.maskB }, uSrc: { value: src }, uTint: { value: tint }, uOn: { value: on }, uShade: { value: o.shade ?? 0 }, uLightDir: { value: new THREE.Vector3(0.35, 0.6, 0.72).normalize() } },
+    side: THREE.FrontSide,
+  }) as THREE.ShaderMaterial & { setTints(t: (Tint | null)[]): void };
+  mat.setTints = (t) => { for (let k = 1; k < 9; k++) { const x = t[k], s = o.stats[k]; if (x && s) { tint[k].set(x.L, x.C, x.h); on[k] = 1; } else on[k] = 0; } };
+  return mat;
+}

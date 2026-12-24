@@ -398,3 +398,27 @@
 - 2026-12-24T15:50 gate: hpedtripo: tripo ok 684844 bytes, cost $0.3 = ¥46.5 (ledger ¥822.05)
 - 2026-12-24T15:51 gate: hlamptripo: tripo ok 634500 bytes, cost $0.3 = ¥46.5 (ledger ¥868.55)
 - 2026-12-24T15:51 gate: run done: ¥139.5; ledger ¥868.55 of ¥1320
+- 2026-12-24T15:54 a3d: 2 job(s) to make: dogsheet, catsheet; estimate ¥19.0; run cap ¥20; ledger ¥0; total cap ¥800
+- 2026-12-24T15:55 a3d: dogsheet: image ok ¥7.64 (cost field 0.049267) 1536x1024, 227868 bytes (ledger ¥7.64)
+- 2026-12-24T15:55 a3d: catsheet: image ok ¥7.65 (cost field 0.049337) 1536x1024, 217794 bytes (ledger ¥15.29)
+- 2026-12-24T15:55 a3d: run done: ¥15.3; ledger ¥15.29 of ¥800
+- 2026-12-24T15:58 a3d: 2 job(s) to make: dogtripo, cattripo; estimate ¥94.0; run cap ¥100; ledger ¥15.29; total cap ¥800
+- 2026-12-24T15:59 a3d: dogtripo: tripo ok 1467460 bytes, cost $0.3 = ¥46.5 (ledger ¥61.79)
+- 2026-12-24T16:01 a3d: cattripo: tripo ok 1529012 bytes, cost $0.3 = ¥46.5 (ledger ¥108.29)
+- 2026-12-24T16:01 a3d: run done: ¥93.0; ledger ¥108.29 of ¥800
+- 2026-12-24T16:06 a3d: 6 job(s) to make: rabbitsheet, sheepsheet, wolfsheet, deersheet, hamstersheet, koalasheet; estimate ¥57.0; run cap ¥60; ledger ¥108.29; total cap ¥800
+- 2026-12-24T16:06 a3d: rabbitsheet: image ok ¥7.64 (cost field 0.049262) 1536x1024, 176360 bytes (ledger ¥115.93)
+- 2026-12-24T16:07 a3d: sheepsheet: image ok ¥7.64 (cost field 0.049302) 1536x1024, 207770 bytes (ledger ¥123.57)
+- 2026-12-24T16:07 a3d: wolfsheet: image ok ¥7.64 (cost field 0.049302) 1536x1024, 245508 bytes (ledger ¥131.21)
+- 2026-12-24T16:08 a3d: deersheet: image ok ¥7.64 (cost field 0.049312) 1536x1024, 222786 bytes (ledger ¥138.85)
+- 2026-12-24T16:08 a3d: hamstersheet: image ok ¥7.64 (cost field 0.049262) 1536x1024, 205212 bytes (ledger ¥146.49)
+- 2026-12-24T16:09 a3d: koalasheet: image ok ¥7.63 (cost field 0.049207) 1536x1024, 214910 bytes (ledger ¥154.12)
+- 2026-12-24T16:09 a3d: run done: ¥45.8; ledger ¥154.12 of ¥800
+- 2026-12-24T16:12 a3d: 7 job(s) to make: rabbittripo, sheeptripo, wolftripo, deertripo, hamstertripo, koalatripo, cattripo2; estimate ¥329.0; run cap ¥340; ledger ¥154.12; total cap ¥800
+- 2026-12-24T16:12 a3d: rabbittripo: error Error: 400 [{"code":"providerError","message":"tripo responded with HTTP 429. Additional information: You have exceeded the limit of generation","responseStatusCode":429,"responseContent":"You have exceeded the limit of generation","documentation":"https://runware.ai/docs/providers/introduction","taskUUID":"901f3399-b773-4ce6-a50c-7c0de86badce","taskType":"3dInference","status":"error"}] (no retry: it may have been paid; check the ledger)
+- 2026-12-24T16:12 a3d: run done: ¥0.0; ledger ¥154.12 of ¥800
+- 2026-12-24T16:14 a3d: 7 job(s) to make: rabbittripo, sheeptripo, wolftripo, deertripo, hamstertripo, koalatripo, cattripo2; estimate ¥329.0; run cap ¥340; ledger ¥154.12; total cap ¥800
+- 2026-12-24T16:15 a3d: rabbittripo: tripo ok 1423428 bytes, cost $0.3 = ¥46.5 (ledger ¥200.62)
+- 2026-12-24T16:16 a3d: sheeptripo: tripo ok 1423520 bytes, cost $0.3 = ¥46.5 (ledger ¥247.12)
+- 2026-12-24T16:16 a3d: wolftripo: error Error: 400 [{"code":"providerError","message":"tripo responded with HTTP 429. Additional information: You have exceeded the limit of generation","responseStatusCode":429,"responseContent":"You have exceeded the limit of generation","documentation":"https://runware.ai/docs/providers/introduction","taskUUID":"da3ec65f-5093-4f26-9530-2ecd68b52b27","taskType":"3dInference","status":"error"}] (no retry: it may have been paid; check the ledger)
+- 2026-12-24T16:16 a3d: run done: ¥93.0; ledger ¥247.12 of ¥800
