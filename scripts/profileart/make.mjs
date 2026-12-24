@@ -1362,5 +1362,45 @@ if (TASK === 'ws') {
   }
 }
 
+// ---- S8: family final: rabbit face outline + omega mouth (current size) + white sneakers with robe-colour accents. cat/wolf/dog/rabbit: boots->sneakers edit only (bases already unified); others: unify + sneakers. env ANIMALS = subset ----
+if (TASK === 's8') {
+  const { readFileSync } = await import('node:fs');
+  let est = 10.6;
+  const R = 'scripts/profileart/refs/';
+  const ACC = { cat: 'soft lavender-violet', wolf: 'soft blue', dog: 'soft sage-olive green', rabbit: 'soft sakura pink', bear: 'soft egg-yellow', sheep: 'soft apricot orange', tiger: 'pale sky blue', deer: 'soft mint turquoise', fox: 'soft vermilion red' };
+  const SN = (id) => `Replace the brown leather boots by small clean SNEAKERS: white canvas sneakers with a rounded toe, a thin soft white-cream sole with a ${ACC[id]} thin trim line along the sole and a ${ACC[id]} stripe on the side, ${ACC[id]} laces (or a small bow) and a ${ACC[id]} heel tab, clean pastel storybook look, same size and scale and same position as the boots they replace (small, not chunky), the dark trousers unchanged and ending at the same place. NO brown boots anywhere. `;
+  const FACE = {
+    cat: '', dog: '', wolf: '', rabbit: '',
+    bear: 'The bear keeps its round ears, brown fur and the honey cheek swirls; REMOVE the nose and the cream muzzle patch completely (plain brown fur below the sunglasses). ',
+    sheep: 'The sheep keeps its curly cloud-wool hood, golden curly horns, drooping ears, rose forehead curl and rosy cheek blush; the dark face gets the rabbit-like round contour inside the wool. ',
+    tiger: 'The tiger keeps its orange fur, the bold stripes, the round ears with cream insides and its striped tail; remove the snout and the pale muzzle shape. ',
+    deer: 'The fawn keeps its large leaf-shaped ears, the tiny antler nubs, the cream spots, the blush and the lashes; remove the snout. ',
+    fox: 'The fox keeps its tall pointed ears with blue insides, the two blue cheek swirls, the blue three-leaf mark on the forehead, its small round head and the fan of white tails (no wider than the body with the robe); remove the snout. ',
+  };
+  const UNIFY = new Set(['bear', 'sheep', 'tiger', 'deer', 'fox']);
+  const KEEP = 'keep EVERYTHING exactly the same (identity, face, ears, sunglasses, markings, fur colours, body, pose, robe colour and trim, pale pearl clasp, cords, tassels, trousers, tail, drawing touch, cream background, position and size). ';
+  const pr = (id) => UNIFY.has(id)
+    ? `EDIT the FIRST reference picture (the character to edit): ${KEEP}Changes: (A) FACE, copied from the SECOND reference picture (a white rabbit): (1) the head and face OUTLINE becomes the same smooth, round, fluffy, mochi-like contour as the rabbit's, with full round cheeks and NO muzzle protrusion; (2) the mouth becomes the same small omega-shaped "ω" mouth as the rabbit's, same size, thin warm dark brown line, centred under the sunglasses; (3) NO nose, no philtrum line, no muzzle shape. Copy ONLY that outline and mouth from the rabbit, never its colours, ears, body or costume. ${FACE[id]}(B) SHOES: ${SN(id)}Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `
+    : `EDIT the reference picture: ${KEEP}The ONLY change is the SHOES: ${SN(id)}The face, the omega mouth and everything else stay exactly as they are. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const ids = (process.env.ANIMALS || 'cat,wolf,dog,rabbit,bear,sheep,tiger,deer,fox').split(',');
+  for (const id of ids) {
+    if (!ACC[id]) { log(`s8-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
+    const p = pr(id);
+    const own = ['cat', 'wolf', 'dog'].includes(id) ? `s8-${id}.jpg` : `u7-${id}.jpg`;
+    const refs = (UNIFY.has(id) ? [own, 'u7-rabbit.jpg'] : [own]).map((x) => uri(readFileSync(R + x)));
+    writeFileSync(`${OUT}/prompt-s8-${id}.txt`, p);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/s8-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`s8-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`s8-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
