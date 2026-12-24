@@ -398,3 +398,7 @@
 - 2026-12-24T15:50 gate: hpedtripo: tripo ok 684844 bytes, cost $0.3 = ¥46.5 (ledger ¥822.05)
 - 2026-12-24T15:51 gate: hlamptripo: tripo ok 634500 bytes, cost $0.3 = ¥46.5 (ledger ¥868.55)
 - 2026-12-24T15:51 gate: run done: ¥139.5; ledger ¥868.55 of ¥1320
+- 2026-12-24T15:54 a3d: 2 job(s) to make: dogsheet, catsheet; estimate ¥19.0; run cap ¥20; ledger ¥0; total cap ¥800
+- 2026-12-24T15:55 a3d: dogsheet: image ok ¥7.64 (cost field 0.049267) 1536x1024, 227868 bytes (ledger ¥7.64)
+- 2026-12-24T15:55 a3d: catsheet: image ok ¥7.65 (cost field 0.049337) 1536x1024, 217794 bytes (ledger ¥15.29)
+- 2026-12-24T15:55 a3d: run done: ¥15.3; ledger ¥15.29 of ¥800

@@ -1,0 +1,17 @@
+{
+ "yen": 15.29,
+ "entries": [
+  {
+   "id": "dogsheet",
+   "kind": "image",
+   "yen": 7.64,
+   "usd": 0.049267
+  },
+  {
+   "id": "catsheet",
+   "kind": "image",
+   "yen": 7.65,
+   "usd": 0.049337
+  }
+ ]
+}
