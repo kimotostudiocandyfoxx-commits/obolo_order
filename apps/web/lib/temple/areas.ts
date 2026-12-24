@@ -7,6 +7,6 @@ import { GATE, GATE_GEN } from './gate';
 export const AREAS: Record<string, Area> = { gate: GATE, hall: HALL };
 /** the member arrives at the gate front (from the plaza menu); the door of the building leads on to the hall */
 export const DEFAULT_AREA = 'gate';
-/** `?gate=gen`: the gate front with the generated arch (its pillars are wider apart than the procedural ones) */
+/** the gate front with (default; `?gate=proc` keeps the procedural gate) the generated arch (its pillars are wider apart than the procedural ones) */
 export const areaFor = (id: string, gen: boolean): Area => (id === 'gate' && gen ? GATE_GEN : AREAS[id]) ?? areaOf(null);
 export const areaOf = (id: string | null | undefined): Area => (id && AREAS[id]) || AREAS[DEFAULT_AREA];

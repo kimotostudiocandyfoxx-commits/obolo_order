@@ -20,7 +20,7 @@ const ADMIN = 'e2e-local-admin-token-0123456789abcdef';
 const SIZES = (process.env.SIZES ?? '390x844,360x740,430x932,820x1180').split(',').map((s) => s.split('x').map(Number));
 const GATE = process.env.GATE ?? '';
 const DSF = Number(process.env.DSF ?? 3);
-const TAG = process.env.TAG ?? (GATE || 'proc');
+const TAG = process.env.TAG ?? (GATE || 'gen'); // generated gate is the default now; GATE=proc for the procedural one
 const { chromium } = createRequire('/opt/node-tools/')('playwright-core');
 mkdirSync(`${OUT}/shots`, { recursive: true }); mkdirSync(`${OUT}/video`, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

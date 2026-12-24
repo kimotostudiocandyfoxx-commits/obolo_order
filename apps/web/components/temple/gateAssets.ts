@@ -29,5 +29,5 @@ export async function loadGateGlb(name: string): Promise<GateGlb> {
   (map as THREE.Texture).anisotropy = 4;
   return { geo, map, hull };
 }
-/** start fetching at module evaluation when `?gate=gen` is in the address (the gate front is the first scene) */
-if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('gate') === 'gen') for (const n of ['arch', 'temple', 'tower', 'spire', 'cypress', 'tree', 'urn', 'house']) void preloadGateGlb(n).catch(() => undefined);
+/** start fetching at module evaluation unless `?gate=proc` is in the address (the gate front is the first scene) */
+if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('gate') !== 'proc') for (const n of ['arch', 'temple', 'tower', 'spire', 'cypress', 'tree', 'urn', 'house']) void preloadGateGlb(n).catch(() => undefined);

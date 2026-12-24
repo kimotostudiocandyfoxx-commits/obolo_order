@@ -1,5 +1,5 @@
 {
- "yen": 625.88,
+ "yen": 635.4,
  "entries": [
   {
    "id": "s0a",
@@ -172,6 +172,12 @@
    "kind": "tripo",
    "yen": 46.5,
    "usd": 0.3
+  },
+  {
+   "id": "cypresssheet",
+   "kind": "image",
+   "yen": 9.52,
+   "usd": 0.06139
   }
  ]
 }
