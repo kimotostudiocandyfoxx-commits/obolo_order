@@ -116,6 +116,17 @@ const Env = z.object({
   AUTH_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(5),
   AUTH_SESSION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   /**
+   * Invite LINKS (https://<INVITE_LINK_BASE>/join/<code>). INVITE_LINK_BASE: the web address the owner pastes into LINE (the admin API and the mint CLI print ready links with it).
+   * INVITE_LINK_DAYS: how long a link works when nobody passes --days (single use, expires). INVITE_PREVIEW_PER_MINUTE: how often ONE client may look a link up (the preview never uses it up).
+   * INVITE_MEMBER_ENABLED: members may make a link themselves (POST /v1/me/invites); OFF by default (6A: a member-issued invite is meant to be paid for by a gem, which is not on sale yet).
+   * While on, a member's links are PLAIN (no mana) and capped: INVITE_MEMBER_MAX in total, one open at a time.
+   */
+  INVITE_LINK_BASE: z.string().url().default('https://www.obolo.life'),
+  INVITE_LINK_DAYS: z.coerce.number().int().min(1).max(365).default(14),
+  INVITE_PREVIEW_PER_MINUTE: z.coerce.number().int().min(1).max(600).default(20),
+  INVITE_MEMBER_ENABLED: boolFlag,
+  INVITE_MEMBER_MAX: z.coerce.number().int().min(1).max(50).default(3),
+  /**
    * Admin API (stage 5C, /v1/admin/*). A long random secret (>= 32 characters) from Secret Manager (obolo-core-admin-token); when it is absent
    * the admin routes do not exist (404). It is the ONLY credential of the admin surface: keep it off every device but a password manager.
    */
@@ -162,7 +173,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): CoreConfig {
  * The small configuration of the admin jobs (migrate, mint invites): only the environment name, the database and (to mint) the pepper.
  * They must not need the service's mail / storage / login settings, and must never run with a half-valid service configuration.
  */
-const AdminEnv = z.object({ CORE_ENV: z.enum(['test', 'real']), DATABASE_URL: z.string().min(1), AUTH_PEPPER: z.string().min(32).optional() });
+const AdminEnv = z.object({ CORE_ENV: z.enum(['test', 'real']), DATABASE_URL: z.string().min(1), AUTH_PEPPER: z.string().min(32).optional(), INVITE_LINK_BASE: z.string().url().default('https://www.obolo.life'), INVITE_LINK_DAYS: z.coerce.number().int().min(1).max(365).default(14) });
 export function loadAdminConfig(env: NodeJS.ProcessEnv = process.env) {
   const parsed = AdminEnv.safeParse(env);
   if (!parsed.success) throw new Error(`Bad admin configuration: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);

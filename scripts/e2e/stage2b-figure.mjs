@@ -72,8 +72,8 @@ let ok = false;
 try {
   // ---- login (new account, invite code)
   await page.goto(`${WEB}/lab/login`, { waitUntil: 'networkidle', timeout: 180000 }); await hideDev();
-  await page.waitForSelector('[data-cta=mode-new]'); await page.click('[data-cta=mode-new]'); await page.waitForSelector('[data-email]'); await page.waitForTimeout(600); // the login first asks はじめて / おかえり
-  await page.fill('[data-email]', EMAIL); await page.fill('[data-invite]', invite); await shot('01-login-email');
+  const __inv = invite; { const __u = new URL(page.url()); if (!__u.searchParams.has('next')) __u.searchParams.set('next', '/lab/moon-chat'); const __q = __u.search; await page.goto(`${WEB}/join/${__inv}${__q}`, { waitUntil: 'networkidle', timeout: 120000 }); await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' }).catch(() => {}); } await page.waitForSelector('[data-email]'); await page.waitForTimeout(600); // the login first asks はじめて / おかえり
+  await page.fill('[data-email]', EMAIL); await shot('01-login-email');
   await page.click('[data-cta=send]');
   await page.waitForSelector('[data-code]');
   const code = await nextCode(EMAIL, null); // the code the core PRINTED in its own terminal (dev only)
@@ -140,7 +140,7 @@ try {
   // ---- logout, then log in again: an existing complete account skips the profile flow
   await page.goto(`${WEB}/lab/login`, { waitUntil: 'networkidle' }); await hideDev();
   await page.waitForSelector('[data-cta=logout]'); await shot('13-ready');
-  await page.click('[data-cta=logout]'); await page.waitForSelector('[data-cta=mode-back]'); await page.click('[data-cta=mode-back]'); await page.waitForSelector('[data-email]');
+  await page.click('[data-cta=logout]'); await page.waitForSelector('[data-email]');
   check('logout clears the stored session', (await page.evaluate(() => localStorage.getItem('obolo.core.session'))) === null);
   await page.waitForTimeout(11000); // the local core's resend gap is 10 s
   const before = lastCode(EMAIL);

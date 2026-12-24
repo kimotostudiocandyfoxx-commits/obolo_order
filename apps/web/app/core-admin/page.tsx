@@ -27,7 +27,8 @@ export default function AdminPage() {
   const [invites, setInvites] = useState<AdminInvite[]>([]);
   const [reports, setReports] = useState<AdminReport[]>([]);
   const [recoveries, setRecoveries] = useState<AdminRecovery[]>([]);
-  const [codes, setCodes] = useState<string[]>([]);
+  const [links, setLinks] = useState<string[]>([]);
+  const [copied, setCopied] = useState<number | 'all' | null>(null);
   const [count, setCount] = useState('5');
   const [days, setDays] = useState('30');
   const [note, setNote] = useState('');
@@ -51,7 +52,7 @@ export default function AdminPage() {
     setOn(true); setMsg('');
     await refresh();
   };
-  const signOut = () => { clientRef.current = null; setOn(false); setStats(null); setCodes([]); setMsg(''); };
+  const signOut = () => { clientRef.current = null; setOn(false); setStats(null); setLinks([]); setMsg(''); };
   useEffect(() => () => { clientRef.current = null; }, []);
   const c = () => clientRef.current;
   const two = (key: string, run: () => void) => { if (armed === key) { setArmed(null); run(); } else setArmed(key); };
@@ -61,9 +62,16 @@ export default function AdminPage() {
     const r = await c()?.mint(Math.max(1, Math.min(100, Number(count) || 1)), Number(days) || undefined, note.trim() || undefined);
     if (!r) return;
     if (!r.ok) { say(r.error); return; }
-    setCodes(r.value.codes); say(null, `${r.value.codes.length}こ つくったよ。コードは いまだけ みえるよ`); void refresh();
+    setLinks(r.value.links ?? r.value.codes); say(null, `${r.value.codes.length}こ つくったよ。リンクは いまだけ みえるよ`); void refresh();
   };
 
+  const copy = async (text: string, which: number | 'all') => {
+    try { await navigator.clipboard.writeText(text); } catch {
+      // older Safari: select a hidden field and copy
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch { /* the text stays selectable on screen */ } ta.remove();
+    }
+    setCopied(which); window.setTimeout(() => setCopied((c) => (c === which ? null : c)), 1500);
+  };
   const section = (title: string, children: ReactNode) => <section style={{ margin: '22px 0' }}><h2 style={{ fontSize: 20, margin: '0 0 6px' }}>{title}</h2>{children}</section>;
   const wrap = (children: ReactNode) => <main data-admin style={{ maxWidth: 760, margin: '0 auto', padding: '18px 16px 60px', fontFamily: "'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif", color: '#222' }}>{children}</main>;
   const stat = useMemo(() => stats && ([['メンバー', stats.members], ['きょう はいった', stats.signedUpToday], ['しょうたい あき', stats.invitesOpen], ['しょうたい つかった', stats.invitesUsed], ['つうほう みかくにん', stats.reportsOpen], ['メール いれかえ まち', stats.recoveriesWaiting], ['とめている', stats.suspended], ['さくじょ しょり まち', stats.deletionPending]] as const), [stats]);
@@ -86,14 +94,22 @@ export default function AdminPage() {
 
     {section('かず', <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 8 }}>{stat?.map(([k, v]) => <div key={k} style={box}><div style={{ fontSize: 13 }}>{k}</div><div data-stat={k} style={{ fontSize: 28, fontWeight: 900 }}>{v}</div></div>)}</div>)}
 
-    {section('しょうたい コード', <>
+    {section('しょうたい リンク', <>
       <div style={box}>
         <label>こすう <input data-count inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value.replace(/\D/g, '').slice(0, 3))} style={{ ...inputCss, width: 80 }} /></label>{' '}
         <label>ゆうこう日数 <input data-days inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, '').slice(0, 3))} style={{ ...inputCss, width: 80 }} /></label>{' '}
         <input data-note aria-label="めも" placeholder="めも" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} style={{ ...inputCss, width: 180 }} />{' '}
         <button type="button" style={bigBtn} onClick={() => void mint()} data-cta="mint">つくる</button>
-        {codes.length > 0 && <pre data-codes style={{ fontSize: 20, fontWeight: 800, userSelect: 'all', background: '#fff', padding: 10, borderRadius: 8 }}>{codes.join('\n')}</pre>}
-        {codes.length > 0 && <button type="button" style={bigBtn} onClick={() => setCodes([])}>コードを かくす</button>}
+        {links.length > 0 && <div data-links style={{ marginTop: 10 }}>
+          {links.map((l, i) => (
+            <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '6px 0' }}>
+              <code data-link style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, userSelect: 'all', background: '#fff', padding: 8, borderRadius: 8, overflowWrap: 'anywhere' }}>{l}</code>
+              <button type="button" data-cta="copy-link" style={bigBtn} onClick={() => void copy(l, i)}>{copied === i ? 'コピーしたよ' : 'コピー'}</button>
+            </div>
+          ))}
+          <button type="button" data-cta="copy-all" style={bigBtn} onClick={() => void copy(links.join('\n'), 'all')}>{copied === 'all' ? 'コピーしたよ' : 'ぜんぶ コピー'}</button>
+          <button type="button" style={bigBtn} onClick={() => setLinks([])}>リンクを かくす</button>
+        </div>}
       </div>
       {invites.slice(0, 30).map((i) => (
         <div key={i.id} style={{ ...box, display: 'flex', alignItems: 'center', gap: 10, padding: 8 }} data-invite={i.status}>

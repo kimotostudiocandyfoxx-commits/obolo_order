@@ -55,3 +55,26 @@ export function loginReason(e: CoreFail): LoginReason {
   if (e.field === 'email') return 'email';
   return 'other';
 }
+
+// ---- invite LINKS (/join/<code>): the app is invite-only, the invite is a link ---------------------------------------------------------------
+/** what a pasted thing is: a whole link (https://…/join/XXXXX-XXXXX), a code with or without the hyphen, any case, with spaces. Returns the hyphenated code or null. */
+export function inviteFromPaste(raw: string): string | null {
+  const m = raw.match(/\/join\/([^/?#\s]+)/i);
+  let src = m ? m[1] : raw;
+  try { src = decodeURIComponent(src); } catch { /* keep as is */ }
+  const c = src.normalize('NFKC').toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  return /^[0-9A-HJKMNP-TV-Z]{10}$/.test(c) ? formatInvite(c) : null;
+}
+export type InvitePreview = { valid: boolean; expired: boolean; used: boolean; inviterName: string | null; mana: number };
+/** a read-only look at the link: it never uses it up. A network trouble is `null` (the screen says つながらないよ, it does not call the link bad). */
+export async function previewInvite(code: string, net: Net = {}): Promise<InvitePreview | null> {
+  const r = await coreRequest<InvitePreview>('GET', `/v1/auth/invite/preview?c=${encodeURIComponent(inviteChars(code))}`, undefined, { ...net, token: () => null });
+  return r.ok ? r.value : null;
+}
+const PENDING_KEY = 'obolo.core.joinCode';
+/** the invite of this tab (sessionStorage, never localStorage, never sent anywhere but the sign-up request); it survives a reload and the round trip to the mail app */
+export const pendingInvite = {
+  get(store: Pick<Storage, 'getItem'> | null = (() => { try { return sessionStorage; } catch { return null; } })()): string | null { try { return inviteFromPaste(store?.getItem(PENDING_KEY) ?? ''); } catch { return null; } },
+  set(code: string, store: Pick<Storage, 'setItem'> | null = (() => { try { return sessionStorage; } catch { return null; } })()): void { try { store?.setItem(PENDING_KEY, formatInvite(code)); } catch { /* private mode */ } },
+  clear(store: Pick<Storage, 'removeItem'> | null = (() => { try { return sessionStorage; } catch { return null; } })()): void { try { store?.removeItem(PENDING_KEY); } catch { /* private mode */ } },
+};

@@ -2,7 +2,8 @@ import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeE
 import { and, desc, eq, gt, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 import type { CoreConfig } from '../config';
 import type { Db } from '../db/db';
-import { authIdentities, invites, loginCodes, sessions, users } from '../db/schema';
+import { authIdentities, blocks, friendships, invites, loginCodes, sessions, users } from '../db/schema';
+import { recordEvent } from '../obs/events';
 import { CoreError } from '../errors';
 import { inviteHash, inviteIsOpen, normalizeInvite } from './invites';
 import { grantMana } from '../money/mana';
@@ -14,6 +15,7 @@ export interface NativeAuthDeps {
     CoreConfig,
     | 'CORE_ENV' | 'AUTH_NATIVE_ENABLED' | 'AUTH_SIGNUP_ENABLED' | 'AUTH_PEPPER' | 'AUTH_CODE_TTL_SECONDS' | 'AUTH_RESEND_SECONDS'
     | 'AUTH_MAX_CODES_PER_HOUR' | 'AUTH_MAX_IP_CODES_PER_HOUR' | 'AUTH_MAX_ATTEMPTS' | 'AUTH_SESSION_DAYS'
+    | 'INVITE_PREVIEW_PER_MINUTE'
   >;
   db: Db;
   clock: () => Date;
@@ -121,6 +123,8 @@ export async function verifyCode(d: NativeAuthDeps, input: { email: string; code
       if (gift.manaTenths > 0) {
         await grantMana(tx as unknown as Db, { test: isTest(d), now, monthlyBuysWorks: true }, { userId, bucket: 'gift', tenths: gift.manaTenths, reason: 'invite_gift', key: `invite-gift:${gift.id}`, refType: 'invite', refId: gift.id, meta: { funding: gift.funding, ...(gift.inviterId ? { inviter: gift.inviterId } : {}) } });
       }
+      // an invite made by a member also makes the two of them ダチ (same transaction, idempotent; a block either way or a gone inviter = no friendship, the sign-up still works)
+      if (gift.inviterId) await befriendInviter(tx as unknown as Db, { userId, inviterId: gift.inviterId, now, test: isTest(d) });
       [ident] = await tx.insert(authIdentities).values({ id: randomUUID(), userId, kind: 'email', identifierHash: eh, emailHint: emailHint(email), test: isTest(d), createdAt: now }).returning();
       isNew = true;
     } else {
@@ -139,6 +143,19 @@ export async function verifyCode(d: NativeAuthDeps, input: { email: string; code
   });
   if (!r) throw invalid();
   return r;
+}
+
+/** exported for tests: makes the new member and their inviter mutual ダチ unless the inviter is gone or either blocked the other */
+export async function befriendInviter(tx: Db, o: { userId: string; inviterId: string; now: Date; test: boolean }): Promise<void> {
+  const [inv] = await tx.select({ id: users.id }).from(users).where(and(eq(users.id, o.inviterId), eq(users.status, 'active'))).limit(1);
+  if (!inv) return;
+  const [b] = await tx.select({ x: blocks.blockerId }).from(blocks).where(or(and(eq(blocks.blockerId, o.userId), eq(blocks.blockedId, o.inviterId)), and(eq(blocks.blockerId, o.inviterId), eq(blocks.blockedId, o.userId)))).limit(1);
+  if (b) return;
+  await tx.insert(friendships).values([
+    { userId: o.userId, friendId: o.inviterId, status: 'mutual', test: o.test, createdAt: o.now },
+    { userId: o.inviterId, friendId: o.userId, status: 'mutual', test: o.test, createdAt: o.now },
+  ]).onConflictDoUpdate({ target: [friendships.userId, friendships.friendId], set: { status: 'mutual' } });
+  await recordEvent(tx, { actorId: o.userId, type: 'friend.made', ref: o.inviterId, data: { via: 'invite' }, test: o.test });
 }
 
 /** the user behind a session token, or null (unknown, expired, revoked) */

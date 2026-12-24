@@ -55,8 +55,8 @@ const EMAILS = { a: 'tester.a5@example.test', b: 'tester.b5@example.test' };
 
 /** sign up through the real login page and the profile flow (animal path: the face flags are off on this core); ends on the done screen */
 async function signup(page, email, invite, animal, name) {
-  await page.waitForSelector('[data-cta=mode-new]'); await page.click('[data-cta=mode-new]'); await page.waitForSelector('[data-email]');
-  await page.fill('[data-email]', email); await page.fill('[data-invite]', invite); await page.click('[data-cta=send]'); await page.waitForSelector('[data-code]');
+  const __inv = invite; { const __u = new URL(page.url()); if (!__u.searchParams.has('next')) __u.searchParams.set('next', '/lab/moon-chat'); const __q = __u.search; await page.goto(`${WEB}/join/${__inv}${__q}`, { waitUntil: 'networkidle', timeout: 120000 }); await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' }).catch(() => {}); } await page.waitForSelector('[data-email]');
+  await page.fill('[data-email]', email); await page.click('[data-cta=send]'); await page.waitForSelector('[data-code]');
   await page.fill('[data-code]', await nextCode(email, null)); await page.click('[data-cta=verify]');
   await page.waitForSelector('[data-profile-flow]', { timeout: 30000 });
   await page.fill('[data-name]', name); await page.click('[data-cta=next]'); await page.waitForTimeout(500);
@@ -92,7 +92,7 @@ try {
   await A.goto(`${WEB}/enter?core=1`, { waitUntil: 'load', timeout: 180000 }); await hide(A);
   await A.waitForURL('**/login**', { timeout: 30000 });
   check('not signed in -> the login page comes first, with its way back to the entry', A.url().includes('next=/enter'), A.url());
-  await A.waitForSelector('[data-cta=mode-new]'); await shotA('01-login-choose');
+  await A.waitForSelector('[data-email]'); check('login is for returning members: no first-timer plate, no invite field', (await A.locator('[data-cta=mode-new]').count()) === 0 && (await A.locator('[data-invite]').count()) === 0 && (await A.locator('[data-quiet]').count()) === 1); await shotA('01-login-choose');
   await signup(A, EMAILS.a, inviteOf(0), 3, 'アキ'); await shotA('02-profile-done');
   await A.click('[data-cta=start]');
   await plazaUp(A);

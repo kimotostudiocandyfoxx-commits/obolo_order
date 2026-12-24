@@ -3,6 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { closeAccount, purgePending, purgeUser, type PurgeDeps } from '../account/delete';
 import { hmac, normalizeEmail } from '../auth/native';
+import { inviteLink } from '../auth/invites';
 import { authIdentities, users } from '../db/schema';
 import { CoreError, notFound } from '../errors';
 import type { MediaBackend } from '../media/backend';
@@ -39,9 +40,11 @@ export function registerAdminRoutes(app: FastifyInstance, d: AdminDeps & { backe
     if (!d.cfg.AUTH_PEPPER) throw new CoreError('FEATURE_DISABLED', 'Invites need the login secret');
     const b = z.object({ count: z.number().int().min(1).max(100), days: z.number().int().min(1).max(365).optional(), note: z.string().trim().max(200).optional(), /** whole mana (steps of 0.1) each invite carries; default INVITE_GIFT_MANA (88); 0 = a plain invite */ mana: z.number().min(0).max(10_000).multipleOf(0.1).optional() }).strict().parse(req.body);
     const manaTenths = Math.round((b.mana ?? d.cfg.INVITE_GIFT_MANA) * 10);
-    const codes = await createInvites(d.db, { pepper: d.cfg.AUTH_PEPPER, count: b.count, days: b.days, note: b.note, now: d.clock(), test, manaTenths });
-    await audit(d, ipHash, 'invites.mint', undefined, { count: b.count, days: b.days ?? null, manaTenths });
-    return reply.status(201).send({ codes });
+    const days = b.days ?? d.cfg.INVITE_LINK_DAYS;
+    const codes = await createInvites(d.db, { pepper: d.cfg.AUTH_PEPPER, count: b.count, days, note: b.note, now: d.clock(), test, manaTenths });
+    await audit(d, ipHash, 'invites.mint', undefined, { count: b.count, days, manaTenths });
+    // `links` = ready to paste (one per line); `codes` stay for the old code-based sign-up. Shown ONCE: only their HMAC is kept.
+    return reply.status(201).send({ codes, links: codes.map((c) => inviteLink(d.cfg.INVITE_LINK_BASE, c)) });
   });
   app.get('/v1/admin/invites', async (req) => {
     await gate(req);

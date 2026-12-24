@@ -70,8 +70,8 @@ async function loginNew(c, email) {
   await page.goto(`${WEB}/lab/login?core=1`, { waitUntil: 'networkidle', timeout: 180000 }); await m.hide();
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await page.reload({ waitUntil: 'networkidle' }); await m.hide();
-  await page.waitForSelector('[data-cta=mode-new]'); await page.click('[data-cta=mode-new]'); await page.waitForSelector('[data-email]'); await page.waitForTimeout(500);
-  await page.fill('[data-email]', email); await page.fill('[data-invite]', invites.shift());
+  const __inv = invites.shift(); { const __u = new URL(page.url()); if (!__u.searchParams.has('next')) __u.searchParams.set('next', '/lab/moon-chat'); const __q = __u.search; await page.goto(`${WEB}/join/${__inv}${__q}`, { waitUntil: 'networkidle', timeout: 120000 }); await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' }).catch(() => {}); } await page.waitForSelector('[data-email]'); await page.waitForTimeout(500);
+  await page.fill('[data-email]', email);
   await page.click('[data-cta=send]'); await page.waitForSelector('[data-code]');
   await page.fill('[data-code]', await nextCode(email, null)); await page.click('[data-cta=verify]');
   await page.waitForSelector('[data-profile-flow]', { timeout: 20000 });
@@ -79,7 +79,7 @@ async function loginNew(c, email) {
 async function loginBack(c, email) {
   const { page } = c; const m = mk(c);
   await page.goto(`${WEB}/lab/login?core=1`, { waitUntil: 'networkidle', timeout: 120000 }); await m.hide();
-  await page.waitForSelector('[data-cta=mode-back]'); await page.click('[data-cta=mode-back]'); await page.waitForSelector('[data-email]'); await page.waitForTimeout(400);
+  await page.waitForSelector('[data-email]'); await page.waitForTimeout(400);
   const before = lastCode(email);
   await page.fill('[data-email]', email); await page.click('[data-cta=send]'); await page.waitForSelector('[data-code]');
   await page.fill('[data-code]', await nextCode(email, before)); await page.click('[data-cta=verify]');
