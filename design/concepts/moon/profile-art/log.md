@@ -124,3 +124,5 @@
 - 2026-12-24T05:32 family-cat2: ok ¥12.51 (total ¥58.6) 196 KB
 - 2026-12-24T05:33 family-rabbit2: ok ¥12.51 (total ¥71.1) 163 KB
 - 2026-12-24T05:33 run done (family): ¥71.11
+- 2026-12-24T05:33 P2-side-thick1: ok ¥10.70 (total ¥10.7) 112 KB
+- 2026-12-24T05:33 run done (monban-thick): ¥10.70
