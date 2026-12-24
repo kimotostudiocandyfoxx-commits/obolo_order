@@ -315,6 +315,36 @@
    ],
    "faceLimit": 3500,
    "estYen": 46.5
+  },
+  {
+   "id": "treesheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream stone, soft lavender roofs, pale gold trim, pale sky blue glass. TURNAROUND SHEET of ONE single garden piece for 3D modelling. Reference 1 is the style board: use ONLY the piece named below from it (same design, same colours, same painting style) and ignore the other pieces on the board; reference 2 is the scene concept for the architecture. ONE image with THREE views of the SAME object standing side by side in one row, evenly spaced: LEFT third = FRONT view, MIDDLE third = LEFT SIDE view (the object rotated 90 degrees), RIGHT third = BACK view (rotated 180 degrees); each view centred in its own third with clear empty white margins between the views; identical scale and identical ground line for all three; flat orthographic elevation look (no perspective, camera at the level of the object's middle, no looking down), plain flat white background, flat even soft light, NO cast shadow, NO ground, NO grass, NO sky, no labels, no text, no arrows, no glow, no bloom, no people. All forms are solid, thick and simple, so the side view shows the real depth of the object. THE PIECE: the round FLOWERING TREE (piece 6 on the board): a brown trunk with a few thick branches holding ONE compact rounded crown that is a solid cloud-like mass of clumpy green leaf clusters (no holes, no ragged edges), and the crown is COVERED with LARGE bold five-petal blossoms in saturated pastel pink and white, at least half of the crown surface is blossom, big enough to read from far away. All three views show the same tree turned around.",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-gate.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10
+  },
+  {
+   "id": "urnsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream stone, soft lavender roofs, pale gold trim, pale sky blue glass. TURNAROUND SHEET of ONE single garden piece for 3D modelling. Reference 1 is the style board: use ONLY the piece named below from it (same design, same colours, same painting style) and ignore the other pieces on the board; reference 2 is the scene concept for the architecture. ONE image with THREE views of the SAME object standing side by side in one row, evenly spaced: LEFT third = FRONT view, MIDDLE third = LEFT SIDE view (the object rotated 90 degrees), RIGHT third = BACK view (rotated 180 degrees); each view centred in its own third with clear empty white margins between the views; identical scale and identical ground line for all three; flat orthographic elevation look (no perspective, camera at the level of the object's middle, no looking down), plain flat white background, flat even soft light, NO cast shadow, NO ground, NO grass, NO sky, no labels, no text, no arrows, no glow, no bloom, no people. All forms are solid, thick and simple, so the side view shows the real depth of the object. THE PIECE: the cream stone URN on a square plinth (piece 7 on the board): the urn bowl holds a solid rounded DOME-shaped mound of LARGE bold white and saturated pastel pink daisy-like flowers with a few green leaves tucked between them (the flowers cover the whole mound, no hanging strands, no thin trailing parts). All three views show the same urn turned around.",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-gate.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10
   }
  ]
 }

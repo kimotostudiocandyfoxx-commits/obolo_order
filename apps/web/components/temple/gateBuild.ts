@@ -18,6 +18,7 @@ const CREAM = '#f6eedf', CREAMD = '#ebdfca', LAV = '#c9bbe6', LAVD = '#b3a2d6', 
 const rngOf = (seed: number) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 
 export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; outline?: boolean; /** ?gate=gen: the arch and the temple building are the generated models (procedural ones stand in until they arrive, or if they fail) */ gen?: boolean }): GateBuild {
+  let gone = false;
   const disposables: { dispose(): void }[] = [];
   const keep = <T2 extends { dispose(): void }>(x: T2) => (disposables.push(x), x);
   const group = new THREE.Group(); group.name = 'gate';
@@ -145,7 +146,7 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
   // ---- the meadow ground (one bent mesh, painted tile + a soft haze toward the far edge) and the path ----
   {
     const X = 130, Z = 150, cz = -30;
-    const g = new THREE.PlaneGeometry(X, Z, o.light ? 52 : 72, o.light ? 56 : 78); g.rotateX(-Math.PI / 2); g.translate(0, 0, cz);
+    const g = new THREE.PlaneGeometry(X, Z, o.gen ? 46 : o.light ? 52 : 72, o.gen ? 50 : o.light ? 56 : 78); // (gen: the triangle budget goes to the models) g.rotateX(-Math.PI / 2); g.translate(0, 0, cz);
     const pos = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute, cols = new Float32Array(pos.count * 3);
     const haze = new THREE.Color('#e6eddc');
     for (let i = 0; i < pos.count; i++) {
@@ -163,6 +164,12 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
     const pm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(pathTex()), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'gpath'));
     pm.map!.repeat.set(1, 1);
     group.add(Object.assign(new THREE.Mesh(keep(pg), pm), { frustumCulled: false, renderOrder: 1 }));
+    // ?gate=gen: the painted flagstone tile (A10, seamless, 512) replaces the procedural slabs once it is in; 3.76 world units per tile across, same along the path
+    if (o.gen) new THREE.TextureLoader().load('/temple/gate/path.webp', (t) => {
+      if (gone) { t.dispose(); return; }
+      t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.repeat.set(0.425, (L / 3.76) / ((L / 3.2) * 1.5));
+      pm.map = keep(t); pm.needsUpdate = true;
+    });
   }
 
   // ---- instanced cards: grass tufts, flowers (tinted), flowering trees ----
@@ -187,10 +194,11 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
   layer(grassTex(), nGrass, 1.1, 0.9, true, 0.06, 'ggrass', (_, r) => { const x = (r() - 0.5) * 30, z = 14 - r() * 44; return clearOfPath(x, z) ? { x, z, s: 0.8 + r() * 0.8, tint: new THREE.Color().setHSL(0.24 + r() * 0.06, 0.45, 0.8 + r() * 0.15) } : null; }, 5);
   const ft = ['#ffffff', '#fbd0de', '#e0d2f5', '#ffffff', '#fff0b8', '#f9c9d6'];
   layer(flowerTex(), nFlower, 0.6, 0.8, true, 0.09, 'gflower', (i, r) => { const x = (r() - 0.5) * 28, z = 13 - r() * 42; return clearOfPath(x, z) ? { x, z, s: 1.0 + r() * 1.1, tint: ft[i % ft.length] } : null; }, 9);
+  const nBefore = group.children.length;
   layer(treeTex(), o.light ? 14 : 24, 4.4, 5.5, false, 0.015, 'gtree', (i, r) => { const side = i % 2 ? 1 : -1, x = side * (6 + r() * (i > 12 ? 16 : 5)), z = 10 - r() * 38; return (Math.abs(z - GATE_Z) < 3.2 && Math.abs(x) < 14) || (z < -24 && Math.abs(x) < 11) ? null : { x, z, s: 0.8 + r() * 0.6, tint: ['#ffffff', '#fff3f6', '#fdebf2'][i % 3] }; }, 13);
+  const treeCards = group.children.slice(nBefore);
 
   // ---- ?gate=gen: the generated arch and temple building (GATE-ASSETS-PLAN A1, A2); the procedural stand-ins are hidden once BOTH are in (one swap, never a half-and-half gate) ----
-  let gone = false;
   if (o.gen) {
     // placement: the model's bounding box is centred in x; arch: z centre 0.17 behind its front face; temple: the door wall is at z +4.7 inside the model, so it lands on DOOR_Z (the exit rectangle)
     const place: Record<string, THREE.Vector3> = { arch: new THREE.Vector3(0, 0, GATE_Z - 0.17), temple: new THREE.Vector3(0, 0, DOOR_Z - 4.7) };
@@ -215,6 +223,30 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
         // no inverted-hull outline on the generated models: their painted textures already carry the thin brown ink line, and a low-poly hull leaks out at the spires (tried: brown wedges)
       });
       for (const ob of standIn) ob.visible = false;
+    }).catch(() => undefined);
+    // ---- vines (A8: a painted alpha strip, two on each pillar, hung on the arch's front face) ----
+    new THREE.TextureLoader().load('/temple/gate/vine.webp', (t) => {
+      if (gone) { t.dispose(); return; }
+      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+      const H = 6.6, Wd = H * (137 / 1024), vs: Part[] = [];
+      for (const [x, y0, h] of [[-4.85, 0.9, 6.6], [-3.75, 1.6, 5.4], [3.75, 1.6, 5.4], [4.85, 0.9, 6.6]] as const) { const q = new THREE.PlaneGeometry(Wd * (h / H), h); q.translate(x, y0 + h / 2, GATE_Z + 1.06); vs.push(q); }
+      const vm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(t), transparent: true, alphaTest: 0.5 }), 'gvine'));
+      group.add(Object.assign(new THREE.Mesh(keep(merge(vs)), vm), { frustumCulled: false }));
+    });
+    // ---- the rest of the kit (optional models: A5 cypress, A6 flowering tree, A7 urn, A3b low house), each one InstancedMesh (one draw) ----
+    const kit: Record<string, { x: number; z: number; s: number; ry?: number }[]> = {
+      cypress: [[6.4, 8.5], [7.6, 3.4], [8.6, -9], [6.5, -14.5], [8.2, -20], [5.9, -24.5], [11, 5.5]].flatMap(([x, z], i) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 0.85 + ((i * 3 + (sx > 0 ? 1 : 0)) % 4) * 0.1, ry: i * 1.9 + sx }))),
+      tree: [[9.8, 9], [12.5, 2.5], [11.2, -12], [9.4, -21]].flatMap(([x, z], i) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 0.9 + ((i + (sx > 0 ? 1 : 0)) % 3) * 0.12, ry: i * 2.3 + sx }))),
+      urn: [[6.9, GATE_Z + 1.4], [2.7, -14], [2.7, -22.5]].flatMap(([x, z]) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 1 }))),
+      house: [[-17.5, GATE_Z - 2.5, 0.35], [17.5, GATE_Z - 1.5, -0.3]].map(([x, z, ry]) => ({ x, z, s: 1, ry })),
+    };
+    for (const n of ['cypress', 'tree', 'urn', 'house'] as const) void loadGateGlb(n).then((g) => {
+      if (gone) return;
+      const mat = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(g.map) }), 'ggen'));
+      const im = new THREE.InstancedMesh(keep(g.geo), mat, kit[n].length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+      kit[n].forEach((p, k) => im.setMatrixAt(k, m4.compose(new THREE.Vector3(p.x, 0, p.z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.ry ?? 0), new THREE.Vector3(p.s, p.s, p.s))));
+      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; group.add(im); disposables.push(im);
+      if (n === 'tree') for (const c of treeCards) c.visible = false; // the painted tree cards give way to the modelled trees
     }).catch(() => undefined);
   }
 
