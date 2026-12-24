@@ -1,0 +1,50 @@
+{
+ "390x844": {
+  "cpuMs": 3.779058392845756,
+  "intro": 1,
+  "draws": 37,
+  "tris": 74338,
+  "fps": 11.612154054577127,
+  "worstFrameMs": 99.5,
+  "heroReady": true,
+  "hallTris": 50072,
+  "geometries": 37,
+  "textures": 21
+ },
+ "360x740": {
+  "cpuMs": 3.240810478778092,
+  "intro": 1,
+  "draws": 37,
+  "tris": 74338,
+  "fps": 12.188261766360393,
+  "worstFrameMs": 98.01495006249999,
+  "heroReady": true,
+  "hallTris": 50072,
+  "geometries": 37,
+  "textures": 21
+ },
+ "430x932": {
+  "cpuMs": 4.204717414744625,
+  "intro": 1,
+  "draws": 37,
+  "tris": 74338,
+  "fps": 10.82038166437141,
+  "worstFrameMs": 100,
+  "heroReady": true,
+  "hallTris": 50072,
+  "geometries": 37,
+  "textures": 21
+ },
+ "820x1180": {
+  "cpuMs": 6.263430393543629,
+  "intro": 1,
+  "draws": 37,
+  "tris": 74338,
+  "fps": 10.000000000000002,
+  "worstFrameMs": 100,
+  "heroReady": true,
+  "hallTris": 50072,
+  "geometries": 37,
+  "textures": 21
+ }
+}

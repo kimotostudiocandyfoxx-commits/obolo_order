@@ -132,7 +132,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
   // ---- architraves along the two colonnades, a gold line on each ----
   const colX = Math.abs(HALL_COLUMNS[0].x);
   for (const sx of [-1, 1]) {
-    stone.push(paint(new THREE.BoxGeometry(0.95, 0.55, LEN - 0.4), PAL.cream, T(sx * colX, 9.15, (B.z0 + B.z1) / 2)));
+    toFb().push(paint(new THREE.BoxGeometry(0.95, 0.55, LEN - 0.4), PAL.cream, T(sx * colX, 9.15, (B.z0 + B.z1) / 2)));
     stone.push(paint(new THREE.BoxGeometry(0.98, 0.1, LEN - 0.4), PAL.gold, T(sx * colX, 8.84, (B.z0 + B.z1) / 2)));
   }
   // ---- dais: three round steps (cream, lavender front step, cream) ----
@@ -460,7 +460,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
   const loadGen = async (): Promise<boolean> => {
     if (!GEN || genLoaded) return genLoaded;
     try {
-      const [dais, ped, lamp] = await Promise.all(['dais', 'ped', 'lamp'].map((n) => loadGateGlb(n, 'hall')));
+      const [dais, ped, lamp, arch] = await Promise.all(['dais', 'ped', 'lamp', 'arch'].map((n) => loadGateGlb(n, 'hall')));
       if (genLoaded) return true;
       const mat = (g: { map: THREE.Texture }, key: string) => keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(g.map) }), key));
       dais.geo.computeBoundingBox(); const db = dais.geo.boundingBox!;
@@ -478,6 +478,12 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
         lm.setMatrixAt(k, m4.compose(new THREE.Vector3(c.x + dir * 0.5 - back.x, 4.3 - (lb.min.y + lb.max.y) / 2, c.z - back.z), q, new THREE.Vector3(1, 1, 1)));
       });
       lm.instanceMatrix.needsUpdate = true; lm.frustumCulled = false; group.add(lm);
+      // the arcade: a painted arch spring from capital to capital along both colonnades (replaces the plain beam)
+      const zs = [...new Set(HALL_COLUMNS.map((c) => c.z))].sort((a, b) => a - b), spans: { x: number; z: number }[] = [];
+      for (const sx of [-1, 1]) for (let i = 0; i + 1 < zs.length; i++) spans.push({ x: sx * Math.abs(HALL_COLUMNS[0].x), z: (zs[i] + zs[i + 1]) / 2 });
+      const am = new THREE.InstancedMesh(keep(arch.geo), mat(arch, 'harch'), spans.length), aq = new THREE.Quaternion(), ae = new THREE.Euler();
+      spans.forEach((sp, k) => { aq.setFromEuler(ae.set(0, sp.x < 0 ? Math.PI / 2 : -Math.PI / 2, 0)); am.setMatrixAt(k, m4.compose(new THREE.Vector3(sp.x, 8.86, sp.z), aq, new THREE.Vector3(1, 0.55, 1))); });
+      am.instanceMatrix.needsUpdate = true; am.frustumCulled = false; group.add(am);
       for (const m of [fbMesh, fbHullMesh]) if (m) m.visible = false;
       genLoaded = true;
       // the station icons (a painted heart, a mana crystal, the rules book): each swaps in when ready, the procedural one stays until then (and for ever if a file is missing)
