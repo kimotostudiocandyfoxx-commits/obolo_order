@@ -61,6 +61,7 @@ const sheet = async (items, cols, T, outFile, bg) => {
 };
 
 if (TASK === 'gate') { await import('./gate.mjs'); process.exit(0); } // gate-front showpiece assets: scripts/profileart/gate.mjs + gate-jobs.json (ANIMALS = job ids)
+if (TASK === 'a3d') { await import('./a3d.mjs'); process.exit(0); } // Phase C animal 3D: scripts/profileart/a3d.mjs + a3d-jobs.json (ANIMALS = job ids, ledger spent-a3d.json, total cap 500)
 
 if (TASK === 'mirror') {
   const EST = 8.6; // yen per mirror: GPT image high 1024 about 8.3 + RemBG cut about 0.1-0.3 (earlier runs)

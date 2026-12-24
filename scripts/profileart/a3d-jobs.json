@@ -1,0 +1,213 @@
+{
+ "totalCapYen": 500,
+ "jobs": [
+  {
+   "id": "dogsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a DOG with soft floppy brown ears, brown felt-like fur, a cream muzzle and chest, and a fluffy curled tail (brown with a lighter tip) that curls up at the side behind the robe. Green robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same robe, trim, clasp, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME standing character in one row, evenly spaced, each view centred in its own third with clear empty white margins between the views: LEFT third = the FRONT view exactly as in the reference; MIDDLE third = an exact orthographic SIDE view facing LEFT (the character rotated 90 degrees: the head in profile with the snout and one sunglasses lens edge-on with its arm, one ear pair in profile, the hood lying folded behind the neck, the open robe seen from the side with its hem trim, one arm hanging with its sleeve cuff and paw, trousers, boots in profile, and the tail seen from the side); RIGHT third = the BACK view (rotated 180 degrees: the back of the head and ears with NO face, the folded hood on the back of the neck, the plain back of the robe with the trim band along the hem and sleeve cuffs, the back of the trousers and boots, and the tail). All three views have EXACTLY the same height and scale, the same ground line (boots on one line) and the head tops on one line, flat orthographic elevation without perspective, no three-quarter turns, arms hanging relaxed at the sides. Plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor line, no labels, no text, no arrows, no glow, no bloom, no people. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/dog-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "dogtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "scripts/profileart/a3d-refs/views/dog-side.jpg",
+    "scripts/profileart/a3d-refs/views/dog-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47
+  },
+  {
+   "id": "catsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a CAT with big pointed ears with lavender insides, a white face with thin lavender-grey tabby stripes on the forehead and cheeks, and a long ringed (striped) tail with a pale tip that hangs down behind the robe and curves out at the side. Lavender-blue robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same robe, trim, clasp, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME standing character in one row, evenly spaced, each view centred in its own third with clear empty white margins between the views: LEFT third = the FRONT view exactly as in the reference; MIDDLE third = an exact orthographic SIDE view facing LEFT (the character rotated 90 degrees: the head in profile with the snout and one sunglasses lens edge-on with its arm, one ear pair in profile, the hood lying folded behind the neck, the open robe seen from the side with its hem trim, one arm hanging with its sleeve cuff and paw, trousers, boots in profile, and the tail seen from the side); RIGHT third = the BACK view (rotated 180 degrees: the back of the head and ears with NO face, the folded hood on the back of the neck, the plain back of the robe with the trim band along the hem and sleeve cuffs, the back of the trousers and boots, and the tail). All three views have EXACTLY the same height and scale, the same ground line (boots on one line) and the head tops on one line, flat orthographic elevation without perspective, no three-quarter turns, arms hanging relaxed at the sides. Plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor line, no labels, no text, no arrows, no glow, no bloom, no people. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "cattripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/views/cat-side.jpg",
+    "scripts/profileart/a3d-refs/views/cat-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47
+  },
+  {
+   "id": "rabbitsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a RABBIT with two long upright white ears with pink insides (one ear tip bends a little), white fluffy fur and a small round white cotton-ball tail at the back at hip height. Pink robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same robe, trim, clasp, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME standing character in one row, evenly spaced, each view centred in its own third with clear empty white margins between the views: LEFT third = the FRONT view exactly as in the reference; MIDDLE third = an exact orthographic SIDE view facing LEFT (the character rotated 90 degrees: the head in profile with the snout and one sunglasses lens edge-on with its arm, one ear pair in profile, the hood lying folded behind the neck, the open robe seen from the side with its hem trim, one arm hanging with its sleeve cuff and paw, trousers, boots in profile, and the tail seen from the side); RIGHT third = the BACK view (rotated 180 degrees: the back of the head and ears with NO face, the folded hood on the back of the neck, the plain back of the robe with the trim band along the hem and sleeve cuffs, the back of the trousers and boots, and the tail). All three views have EXACTLY the same height and scale, the same ground line (boots on one line) and the head tops on one line, flat orthographic elevation without perspective, no three-quarter turns, arms hanging relaxed at the sides. Plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor line, no labels, no text, no arrows, no glow, no bloom, no people. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/rabbit-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "rabbittripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/rabbit-front.jpg",
+    "scripts/profileart/a3d-refs/views/rabbit-side.jpg",
+    "scripts/profileart/a3d-refs/views/rabbit-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47
+  },
+  {
+   "id": "sheepsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a SHEEP with a cream curly wool head, small curled tan horns on top, drooping brown ears with pink insides, a dark brown face, hands held together in front, and a small round woolly tail at the back. Orange robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same robe, trim, clasp, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME standing character in one row, evenly spaced, each view centred in its own third with clear empty white margins between the views: LEFT third = the FRONT view exactly as in the reference; MIDDLE third = an exact orthographic SIDE view facing LEFT (the character rotated 90 degrees: the head in profile with the snout and one sunglasses lens edge-on with its arm, one ear pair in profile, the hood lying folded behind the neck, the open robe seen from the side with its hem trim, one arm hanging with its sleeve cuff and paw, trousers, boots in profile, and the tail seen from the side); RIGHT third = the BACK view (rotated 180 degrees: the back of the head and ears with NO face, the folded hood on the back of the neck, the plain back of the robe with the trim band along the hem and sleeve cuffs, the back of the trousers and boots, and the tail). All three views have EXACTLY the same height and scale, the same ground line (boots on one line) and the head tops on one line, flat orthographic elevation without perspective, no three-quarter turns, arms hanging relaxed at the sides. Plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor line, no labels, no text, no arrows, no glow, no bloom, no people. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/sheep-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "sheeptripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/sheep-front.jpg",
+    "scripts/profileart/a3d-refs/views/sheep-side.jpg",
+    "scripts/profileart/a3d-refs/views/sheep-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47
+  },
+  {
+   "id": "wolfsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a WOLF with a blue-grey head, pointed ears with cream insides, a small cream crescent moon mark on the forehead, cream cheeks, and a big bushy blue-grey tail with a cream tip hanging down behind the robe. Blue robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same robe, trim, clasp, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME standing character in one row, evenly spaced, each view centred in its own third with clear empty white margins between the views: LEFT third = the FRONT view exactly as in the reference; MIDDLE third = an exact orthographic SIDE view facing LEFT (the character rotated 90 degrees: the head in profile with the snout and one sunglasses lens edge-on with its arm, one ear pair in profile, the hood lying folded behind the neck, the open robe seen from the side with its hem trim, one arm hanging with its sleeve cuff and paw, trousers, boots in profile, and the tail seen from the side); RIGHT third = the BACK view (rotated 180 degrees: the back of the head and ears with NO face, the folded hood on the back of the neck, the plain back of the robe with the trim band along the hem and sleeve cuffs, the back of the trousers and boots, and the tail). All three views have EXACTLY the same height and scale, the same ground line (boots on one line) and the head tops on one line, flat orthographic elevation without perspective, no three-quarter turns, arms hanging relaxed at the sides. Plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor line, no labels, no text, no arrows, no glow, no bloom, no people. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/wolf-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "wolftripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/wolf-front.jpg",
+    "scripts/profileart/a3d-refs/views/wolf-side.jpg",
+    "scripts/profileart/a3d-refs/views/wolf-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47
+  },
+  {
+   "id": "deersheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a DEER FAWN with a tan head with white spots on the forehead and cheeks, big leaf-shaped ears with pale mint insides, two tiny antler nubs, spotted paws and a short small spotted tail at the back. Teal-mint robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same robe, trim, clasp, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME standing character in one row, evenly spaced, each view centred in its own third with clear empty white margins between the views: LEFT third = the FRONT view exactly as in the reference; MIDDLE third = an exact orthographic SIDE view facing LEFT (the character rotated 90 degrees: the head in profile with the snout and one sunglasses lens edge-on with its arm, one ear pair in profile, the hood lying folded behind the neck, the open robe seen from the side with its hem trim, one arm hanging with its sleeve cuff and paw, trousers, boots in profile, and the tail seen from the side); RIGHT third = the BACK view (rotated 180 degrees: the back of the head and ears with NO face, the folded hood on the back of the neck, the plain back of the robe with the trim band along the hem and sleeve cuffs, the back of the trousers and boots, and the tail). All three views have EXACTLY the same height and scale, the same ground line (boots on one line) and the head tops on one line, flat orthographic elevation without perspective, no three-quarter turns, arms hanging relaxed at the sides. Plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor line, no labels, no text, no arrows, no glow, no bloom, no people. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/deer-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "deertripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/deer-front.jpg",
+    "scripts/profileart/a3d-refs/views/deer-side.jpg",
+    "scripts/profileart/a3d-refs/views/deer-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47
+  },
+  {
+   "id": "hamstersheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a golden HAMSTER with big round ears with pale pink-yellow insides, golden-orange fur, a cream muzzle, long thin whiskers, and only a tiny tuft of a tail at the back. Yellow robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same robe, trim, clasp, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME standing character in one row, evenly spaced, each view centred in its own third with clear empty white margins between the views: LEFT third = the FRONT view exactly as in the reference; MIDDLE third = an exact orthographic SIDE view facing LEFT (the character rotated 90 degrees: the head in profile with the snout and one sunglasses lens edge-on with its arm, one ear pair in profile, the hood lying folded behind the neck, the open robe seen from the side with its hem trim, one arm hanging with its sleeve cuff and paw, trousers, boots in profile, and the tail seen from the side); RIGHT third = the BACK view (rotated 180 degrees: the back of the head and ears with NO face, the folded hood on the back of the neck, the plain back of the robe with the trim band along the hem and sleeve cuffs, the back of the trousers and boots, and the tail). All three views have EXACTLY the same height and scale, the same ground line (boots on one line) and the head tops on one line, flat orthographic elevation without perspective, no three-quarter turns, arms hanging relaxed at the sides. Plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor line, no labels, no text, no arrows, no glow, no bloom, no people. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/hamster-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "hamstertripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/hamster-front.jpg",
+    "scripts/profileart/a3d-refs/views/hamster-side.jpg",
+    "scripts/profileart/a3d-refs/views/hamster-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47
+  },
+  {
+   "id": "koalasheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a KOALA with a grey head, two very big round fluffy cream ears with pink insides, grey paws, and NO visible tail. Pale blue robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same robe, trim, clasp, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME standing character in one row, evenly spaced, each view centred in its own third with clear empty white margins between the views: LEFT third = the FRONT view exactly as in the reference; MIDDLE third = an exact orthographic SIDE view facing LEFT (the character rotated 90 degrees: the head in profile with the snout and one sunglasses lens edge-on with its arm, one ear pair in profile, the hood lying folded behind the neck, the open robe seen from the side with its hem trim, one arm hanging with its sleeve cuff and paw, trousers, boots in profile, and the tail seen from the side); RIGHT third = the BACK view (rotated 180 degrees: the back of the head and ears with NO face, the folded hood on the back of the neck, the plain back of the robe with the trim band along the hem and sleeve cuffs, the back of the trousers and boots, and the tail). All three views have EXACTLY the same height and scale, the same ground line (boots on one line) and the head tops on one line, flat orthographic elevation without perspective, no three-quarter turns, arms hanging relaxed at the sides. Plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor line, no labels, no text, no arrows, no glow, no bloom, no people. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/koala-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "koalatripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/koala-front.jpg",
+    "scripts/profileart/a3d-refs/views/koala-side.jpg",
+    "scripts/profileart/a3d-refs/views/koala-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47
+  }
+ ]
+}
