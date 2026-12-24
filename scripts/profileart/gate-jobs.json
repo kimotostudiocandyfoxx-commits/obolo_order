@@ -471,6 +471,42 @@
    ],
    "estYen": 10,
    "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream marble, pale lavender marble, pale gold trim, blush pink, pale sky blue. TURNAROUND SHEET of ONE single interior hall piece for 3D modelling. Reference 1 is the style board of the gate (painting style only, ignore its pieces); reference 2 is the hall concept for the architecture and colours. ONE image with THREE views of the SAME object standing side by side in one row, evenly spaced: LEFT third = FRONT view, MIDDLE third = LEFT SIDE view (rotated 90 degrees), RIGHT third = BACK view (rotated 180 degrees); each view centred in its own third with clear empty white margins between the views; identical scale and identical ground line for all three; flat orthographic elevation look (no perspective, camera at the level of the object's middle, no looking down), plain flat white background, flat even soft light, NO cast shadow, NO ground, NO floor, NO sky, no labels, no arrows. All forms are solid, thick and simple. THE PIECE: a HALL COLUMN: a tall slender round column, about 8 times taller than wide, pale lavender marble shaft with soft marble veining and two thin gold bands, cream square-ish plinth base with a round torus, a cream capital that flares out gently under a thin cream abacus slab with a gold line. Solid, no ivy, no plants, no banner, no lamp attached. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark, NO plants, NO flowers, NO leaves, NO ivy. "
+  },
+  {
+   "id": "hdaistripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/gate-refs/views/hdais-front.jpg",
+    "scripts/profileart/gate-refs/views/hdais-side.jpg",
+    "scripts/profileart/gate-refs/views/hdais-back.jpg"
+   ],
+   "faceLimit": 6000,
+   "estYen": 46.5
+  },
+  {
+   "id": "hpedtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/gate-refs/views/hped-front.jpg",
+    "scripts/profileart/gate-refs/views/hped-side.jpg",
+    "scripts/profileart/gate-refs/views/hped-back.jpg"
+   ],
+   "faceLimit": 2500,
+   "estYen": 46.5
+  },
+  {
+   "id": "hlamptripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/gate-refs/views/hlamp-front.jpg",
+    "scripts/profileart/gate-refs/views/hlamp-side.jpg",
+    "scripts/profileart/gate-refs/views/hlamp-back.jpg"
+   ],
+   "faceLimit": 2500,
+   "estYen": 46.5
   }
  ]
 }
