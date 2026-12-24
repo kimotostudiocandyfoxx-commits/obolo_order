@@ -1252,5 +1252,29 @@ if (TASK === 'nn5') {
   }
 }
 
+// ---- W: rabbit and cat with the omega-shaped mouth (owner reference crop = 2nd picture). env ANIMALS = subset ----
+if (TASK === 'w') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.0;
+  const R = 'scripts/profileart/refs/';
+  const pr = 'EDIT the FIRST reference picture: keep EVERYTHING exactly the same (same character, identity, face outline, ears, sunglasses, lashes, blush, markings, body, pose, robe, clasp and flower if any, cords, tassels, trousers, boots, tail, drawing touch, cream background, position and size) and keep it noseless. The ONLY change: replace the small curved smile by a small omega-shaped "ω" mouth like the one in the SECOND reference picture: two soft round bumps meeting at a small central point, drawn with a single thin line in dark warm brown, with the two outer ends turning up very slightly, the same small size as the current smile (at most 20 percent wider), centred under the sunglasses. Copy ONLY the mouth shape from the second picture (nothing else of it: not its pink colour, eyes or face). No nose above the mouth. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. ';
+  const ids = (process.env.ANIMALS || 'rabbit,cat').split(',');
+  for (const id of ids) {
+    if (!['rabbit', 'cat'].includes(id)) { log(`w-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
+    const refs = [`w-${id}.jpg`, 'w-mouth.jpg'].map((x) => uri(readFileSync(R + x)));
+    writeFileSync(`${OUT}/prompt-w-${id}.txt`, pr);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: pr, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/w-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`w-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`w-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
