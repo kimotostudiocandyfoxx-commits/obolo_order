@@ -12,6 +12,13 @@ const r4 = (x) => Math.round(x * 10000) / 10000;
 const hexOf = (t) => { const a = t.C * Math.cos((t.h * Math.PI) / 180), b = t.C * Math.sin((t.h * Math.PI) / 180); return '#' + oklabToRgb(t.L, a, b).map((v) => v.toString(16).padStart(2, '0')).join(''); };
 
 // recipe: every tint is OKLCH (L = region MEAN lightness the shading is kept around, C = region mean chroma, h = hue)
+// blush must stay a natural skin / rose / peach tone on every palette: a cool member hue (green, teal, blue, violet) on cheeks reads gaunt.
+// Warm hues (red..yellow, h < 100 or >= 335) keep the palette hue; cool ones are moved to a warm window: green / teal / mint -> peach (38), blue / violet -> rose (12), chroma moderate.
+const blushTone = (m, C0) => {
+  const warm = m.h < 75 || m.h >= 335;
+  if (warm) return { C: C0 * 0.55, h: m.h };
+  return { C: 0.068, h: m.h < 215 ? 38 : 12, L: 0.87 };
+};
 const recipe = (m) => {
   const C0 = Math.max(m.C, 0.07); // sky is nearly grey: keep at least a readable tint
   const t = (L, C) => ({ L: r4(L), C: r4(C), h: r4(m.h) });
@@ -22,7 +29,7 @@ const recipe = (m) => {
     ear: t(clamp(m.L + 0.08, 0.78, 0.92), C0 * 0.75),
     forehead: t(m.L - 0.02, C0 * 0.7),
     cheek: t(m.L - 0.02, C0 * 0.7),
-    blush: t(clamp(m.L + 0.08, 0.8, 0.93), C0 * 0.55),
+    blush: { L: r4(blushTone(m, C0).L ?? clamp(m.L + 0.08, 0.8, 0.93)), C: r4(blushTone(m, C0).C), h: r4(blushTone(m, C0).h) },
     tail: t(m.L - 0.02, C0 * 0.75),
   };
 };
