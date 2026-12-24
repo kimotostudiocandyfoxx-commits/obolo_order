@@ -595,6 +595,49 @@ if (TASK === 'family') {
   }
 }
 
+// ---- FAMILY2: bear puffier face (B1-B3) + dog with the profile dog ears (D1, D2). refs: wolf, sheep, own family image, + puffy (cat1|rabbit1 heads) or dogears (profile figure ears) ----
+if (TASK === 'family2') {
+  const { readFileSync } = await import('node:fs');
+  let est = 10.6;
+  const R = 'scripts/profileart/refs/';
+  const PUFF = 'FACE SHAPE "PUFFY ROUND" exactly like the cat and rabbit in the LAST reference picture (their cheeks are full and fluffy): a rounder, wider head with FULL WIDE PUFFY CHEEKS with fluffy cheek fur, a SHORT rounded muzzle, a soft ROUND forehead, a gently rounded head outline, two soft pink blush spots on the cheeks, and two SMALL ROUND ears set LOW and WIDE apart on the sides of the head (not tall on top). Cute and soft, a little baby-like, not a long or pointy bear face. ';
+  const BEAR = 'a BEAR CUB (a real animal with a full furry bear face, a big dark nose, a cream muzzle) with warm honey-brown fur, a cream chest patch, a tiny round stub tail and a soft plump belly under the open robe. ';
+  const EARS = 'EARS (must match the FOURTH reference picture exactly, which shows the dog ears of our members\' profile figures): two floppy felt-like ears in WARM CINNAMON BROWN with fine fur strokes and a slightly darker brown rim, SHORT-TO-MEDIUM length (about as long as the distance from forehead to the sunglasses, NOT long shaggy ears), each ear with a smooth rounded-oval tip, attached HIGH on the upper side corners of the head, FOLDED at the base so a small patch of soft PINK inner ear shows at the fold, then tilting outward about 30 degrees and hanging down BESIDE the head (they do not reach below the cheeks), symmetrical, left and right the same. No cream or spotted ears, no long shaggy hanging ears. ';
+  const DOG = 'a DOG PUP (a real animal with a full furry dog face, a SHORT rounded snout, a big shiny black nose) with warm brown fur, a cream muzzle, cream chest and cream paws and a short fluffy tail with a CURL that wags up behind it; its small happy mouth shows a tiny pink tongue. ';
+  const V = {
+    B1: [BEAR + PUFF, 'soft TAMAGO YELLOW (warm egg-yolk pastel yellow)', 'bear'],
+    B2: [BEAR + PUFF + 'BODY: a slightly rounder, plumper chubby body and belly (still about 3.3 heads tall, the robe a little roomier and rounder). ', 'soft TAMAGO YELLOW (warm egg-yolk pastel yellow)', 'bear'],
+    B3: [BEAR + 'FACE SHAPE "EXTRA PUFFY CHEEKS": the same puffy round face as the cat and rabbit in the LAST reference picture, but with even LARGER, fuller cheeks that bulge out sideways (cheek fur tufts at the sides), a clearly SMALLER and SHORTER muzzle and nose, a very round soft forehead, soft pink blush on the cheeks, and two SMALL ROUND ears set LOW and WIDE apart. ', 'soft TAMAGO YELLOW (warm egg-yolk pastel yellow)', 'bear'],
+    D1: [DOG + 'Keep the same face, muzzle and colouring as the dog in the THIRD reference picture, but replace its ears completely. ' + EARS, 'soft yellow-green (fresh young-leaf yellow-green, clearly yellower than the sheep\'s mint green)', 'dog'],
+    D2: [DOG + 'Same face colouring as the dog in the THIRD reference picture, but with a slightly ROUNDER, wider face like the cat: full wide cheeks, a SHORTER muzzle, a soft round forehead. Replace its ears completely. ' + EARS, 'soft yellow-green (fresh young-leaf yellow-green, clearly yellower than the sheep\'s mint green)', 'dog'],
+  };
+  const prompt = (id) => {
+    const [body, robe, kind] = V[id];
+    return `Draw ONE full-body FINAL character illustration, front-facing, hood down: ${body}` +
+      `STYLE REFERENCES: the first TWO reference pictures are the owner's approved WOLF and SHEEP. Copy their drawing touch EXACTLY, as if the new character were a third member of the same family drawn by the same hand on the same day: the soft felt-like fur rendering with many fine hand-drawn pencil and gouache fur strokes, the delicate fine brown pencil outline, the gentle old-storybook look, the same paper grain, the same soft warm lighting, the same cream background colour. The same proportions: about 3.3 heads tall, standing straight, arms hanging relaxed at the sides, small friendly closed smile. The same costume construction: round gold-rimmed black sunglasses (same size and style as theirs), an open hooded robe in ONE soft colour (${robe}) with the hood DOWN behind the neck and a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a round blue gem clasp at the collar with two blue tassels hanging down the chest, dark charcoal-grey felt trousers, and brown leather boots with the same shape as theirs. Do NOT copy the wolf's or sheep's own animal features, colours or tail. ` +
+      `The THIRD reference picture is the earlier version of this very ${kind} in this same touch (keep its colours, robe, costume and overall look; change ONLY what is described above). ` +
+      (kind === 'dog' ? `The FOURTH reference picture shows only the ears to copy (from a profile figure). Do not copy the child's head, hair or face from it. ` : `The LAST reference picture shows the cat and rabbit faces to copy the puffy cheek and round head shape from (not their ears, colours or markings). `) +
+      `Whole figure from ear tips to boots and the whole tail inside the picture with a comfortable margin on every side. Plain flat soft cream background (same colour as the references), no ground, no shadow, no props, NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. `;
+  };
+  const ids = (process.env.ANIMALS || Object.keys(V).join(',')).split(',');
+  for (const id of ids) {
+    if (!V[id]) { log(`family2-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    const kind = V[id][2];
+    const refs = [uri(readFileSync(R + 'animal-wolf.jpg')), uri(readFileSync(R + 'animal-sheep.jpg')), uri(readFileSync(R + `family2-${kind}.jpg`)), uri(readFileSync(R + (kind === 'dog' ? 'family2-dogears.jpg' : 'family2-puffy.jpg')))];
+    writeFileSync(`${OUT}/prompt-family2-${id}.txt`, prompt(id));
+    if (DRY) { log(`${id}: DRY estimate ¥${est} (${refs.length} refs)`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: prompt(id), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/family2-${id}${process.env.VAR_SUFFIX || ''}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`family2-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`family2-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 // ---- TALLER: wolf + sheep re-proportioned to a higher head-count (T1 3.8 / T2 4.3 / T3 4.8 heads), reference = the approved animal (identity + touch). env ANIMALS = subset e.g. wolf-T2 ----
 if (TASK === 'taller') {
   const { readFileSync } = await import('node:fs');
