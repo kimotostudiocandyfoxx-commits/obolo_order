@@ -349,3 +349,7 @@
 - 2026-12-24T11:57 gate: a1tripo: tripo ok 1258000 bytes, cost $0.3 = ¥46.5 (ledger ¥99.85)
 - 2026-12-24T11:58 gate: a2tripo: tripo ok 1893628 bytes, cost $0.3 = ¥46.5 (ledger ¥146.35)
 - 2026-12-24T11:58 gate: run done: ¥93.0; ledger ¥146.35 of ¥1320
+- 2026-12-24T12:12 gate: 2 job(s) to make: a3sheet, a4sheet; estimate ¥20.0; run cap ¥25; ledger ¥146.35; total cap ¥1320
+- 2026-12-24T12:13 gate: a3sheet: image ok ¥9.51 (cost field 0.061335) 1536x1024, 228338 bytes (ledger ¥155.86)
+- 2026-12-24T12:13 gate: a4sheet: image ok ¥9.54 (cost field 0.06155) 1536x1024, 116096 bytes (ledger ¥165.4)
+- 2026-12-24T12:13 gate: run done: ¥19.0; ledger ¥165.4 of ¥1320
