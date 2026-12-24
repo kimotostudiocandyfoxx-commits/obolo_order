@@ -1,14 +1,15 @@
 import { loadAdminConfig } from '../config';
 import { connect, type Db } from '../db/db';
-import { mintInvites } from './invites';
+import { mintInvites, mintOutput } from './invites';
 
 /**
  * ADMIN ONLY (no public endpoint exists). The same command runs three ways:
  *   locally:        pnpm --filter @obolo/core mint-invites -- --count 10 [--mana 88] [--days 30] [--note "first 300"]   (needs DATABASE_URL, CORE_ENV, AUTH_PEPPER)
  *   as a Cloud Run job (obolo-core-admin, no secret on any device)
- * It prints the codes ONCE, one per line; only their HMAC is stored, so a lost code cannot be shown again (mint another). Hand each code to ONE
+ * It prints READY LINKS (https://<INVITE_LINK_BASE>/join/<code>, one per line, to paste into LINE) and then the raw codes, ONCE; only their HMAC is stored, so a lost code cannot be shown again (mint another). Hand each code to ONE
  * person over a channel you trust. Codes in the job's log are single-use and expire (use --days).
  */
+export const DEFAULT_LINK_DAYS = 14;
 export interface MintArgs { count: number; days?: number; note?: string; /** mana per invite, in whole mana or tenths (88 or 88.5); default 88 */ mana?: number }
 
 export function parseMintArgs(argv: string[]): MintArgs {
@@ -30,7 +31,7 @@ export function parseMintArgs(argv: string[]): MintArgs {
 }
 
 export async function runMint(db: Db, o: { pepper: string; test: boolean; now: Date }, args: MintArgs): Promise<string[]> {
-  return mintInvites(db, { pepper: o.pepper, count: args.count, now: o.now, expiresInDays: args.days, note: args.note, test: o.test, manaTenths: Math.round((args.mana ?? 88) * 10), funding: 'operator', mintedBy: 'cli' });
+  return mintInvites(db, { pepper: o.pepper, count: args.count, now: o.now, expiresInDays: args.days ?? DEFAULT_LINK_DAYS, note: args.note, test: o.test, manaTenths: Math.round((args.mana ?? 88) * 10), funding: 'operator', mintedBy: 'cli' });
 }
 
 export async function mintMain(argv: string[] = process.argv.slice(2), env: NodeJS.ProcessEnv = process.env): Promise<void> {
@@ -39,7 +40,7 @@ export async function mintMain(argv: string[] = process.argv.slice(2), env: Node
   const args = parseMintArgs(argv);
   const h = connect(cfg.DATABASE_URL, 1);
   try {
-    for (const c of await runMint(h.db, { pepper: cfg.AUTH_PEPPER, test: cfg.CORE_ENV === 'test', now: new Date() }, args)) console.log(c);
+    console.log(mintOutput(cfg.INVITE_LINK_BASE, await runMint(h.db, { pepper: cfg.AUTH_PEPPER, test: cfg.CORE_ENV === 'test', now: new Date() }, { ...args, days: args.days ?? cfg.INVITE_LINK_DAYS })));
   } finally {
     await h.close();
   }

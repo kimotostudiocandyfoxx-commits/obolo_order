@@ -5,6 +5,8 @@
  * HEAD3D=1 (no billing) turns the fake 3D head job on with real head files (look tour: scripts/e2e/look-tour-setup.mjs); HEAD3D_MS = its delay.
  * BILLING=1 turns the stage-6A avatar billing on (AVATAR_BILLING_ENABLED + the fake 3D head): the invites carry mana (INVITE_MANA, default 880 tenths = 88), the fake figure costs FIGURE_FAKE_YEN (5.2) and the fake head HEAD_FAKE_YEN (60.4) yen.
  *   More controls then:  POST /dev-ctl/invite?mana=TENTHS&n=K (mint K invites; mana=0 = a plain one)  POST /dev-ctl/fail-head?n=K  GET /dev-ctl/holds (open holds)
+ * INVITE_MEMBER=1 turns on member-issued invite links (INVITE_MEMBER_ENABLED, cap INVITE_MEMBER_MAX=3) and ADMIN=1 the admin API (token e2e-local-admin-token-0123456789abcdef);
+ * INVITE_LINK_BASE (default http://localhost:3880) is the web address the printed links use.
  * Run from apps/core:  pnpm exec tsx ../../scripts/e2e/real-core.ts      Env: PORT (8091), FIGURE_FAKE_DELAY_MS (3000)
  */
 import { createRequire } from 'node:module';
@@ -68,6 +70,9 @@ async function main() {
     FIGURE_FAKE_DELAY_MS: String(delay), FIGURE_FAKE_FAIL: 'false', FIGURE_DAILY_LIMIT: '20',
     AUTH_NATIVE_ENABLED: 'true', AUTH_SIGNUP_ENABLED: 'true', AUTH_PEPPER: 'dev-local-pepper-not-a-secret-0123456789', AUTH_RESEND_SECONDS: '10',
     ...(BILLING ? { ADMIN_TOKEN: 'e2e-local-admin-token-0123456789abcdef', AVATAR_BILLING_ENABLED: 'true', HEAD3D_ENABLED: 'true', HEAD3D_GENERATOR: 'fake', HEAD3D_TOTAL_CAP_YEN: '2000', HEAD3D_DAILY_LIMIT: '9', FIGURE_DAILY_LIMIT: '20' } : {}),
+    ...(process.env.ADMIN === '1' && !BILLING ? { ADMIN_TOKEN: 'e2e-local-admin-token-0123456789abcdef' } : {}),
+    ...(process.env.INVITE_MEMBER === '1' ? { INVITE_MEMBER_ENABLED: 'true', INVITE_MEMBER_MAX: '3' } : {}),
+    INVITE_LINK_BASE: process.env.INVITE_LINK_BASE ?? 'http://localhost:3880', INVITE_PREVIEW_PER_MINUTE: process.env.INVITE_PREVIEW_PER_MINUTE ?? '600',
     ...(process.env.HEAD3D === '1' && !BILLING ? { HEAD3D_ENABLED: 'true', HEAD3D_GENERATOR: 'fake', HEAD3D_TOTAL_CAP_YEN: '1000', HEAD3D_DAILY_LIMIT: '9' } : {}),
     LOG_LEVEL: 'warn', CORS_ORIGINS: '', MEDIA_PUBLIC_BASE: `http://127.0.0.1:${PORT}/dev-media`,
   } as Record<string, string>);

@@ -25,6 +25,7 @@ import type { Head3dDeriver, Head3dImageOps, Head3dModeller } from './head3d/typ
 import { FakeFigureGenerator } from './figure/fake';
 import type { FigureGenerator } from './figure/types';
 import { registerAuthRoutes } from './auth/routes';
+import { registerMemberInviteRoutes } from './auth/memberInviteRoutes';
 import { registerAccountRoutes } from './account/routes';
 import { registerRecoveryRoutes } from './admin/recovery';
 import { registerAdminRoutes } from './admin/routes';
@@ -304,6 +305,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
       ? new ResendMailSender({ apiKey: cfg.MAIL_API_KEY, from: cfg.MAIL_FROM })
       : new ConsoleMailSender((l) => app.log.info({ mail: 'console' }, l)));
   registerAuthRoutes(app, { cfg, db, clock, mail, onMailError: (e) => app.log.error({ err: (e as Error).message }, 'login mail failed'), authed });
+  registerMemberInviteRoutes(app, { cfg, db, clock, authed });
 
   // --- payments: the ¥88 mana gem (src/pay; PAY_ENABLED, off by default) ------------------------------------------------------------------------
   if (cfg.PAY_ENABLED) {

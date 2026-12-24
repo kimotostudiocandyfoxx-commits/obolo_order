@@ -9,6 +9,8 @@ import type { Profile } from '@/lib/profile/adapter';
 import { lookOf, standInFor } from '@/lib/profile/look';
 import { coreSession } from '@/lib/core/session';
 import { colourJa } from '@/components/profile/theme';
+import { InviteSheet } from './InviteSheet';
+import { memberInvites } from '@/lib/core/invites';
 
 /**
  * 「プロフィール」 of the front door (stage 5A): who I am in the new world, read-only (name, member colour, my figure), and the way out (ログアウト). Editing the profile is not offered yet:
@@ -19,6 +21,10 @@ export function ProfileSheet({ onClose, onLogout, busy }: { onClose: () => void;
   const adapter = useMemo(() => createCoreAdapter(), []);
   const [p, setP] = useState<Profile | null | 'error'>(null);
   useEffect(() => { let live = true; void adapter.get().then((r) => { if (live) setP(r.ok ? r.value : 'error'); }); return () => { live = false; }; }, [adapter]);
+  // 「ともだちを よぶ」 is offered only while the core has member links switched on (its routes are a 404 otherwise)
+  const [canInvite, setCanInvite] = useState(false);
+  const [inviting, setInviting] = useState(false);
+  useEffect(() => { let live = true; void memberInvites.list().then((r) => { if (live && r.ok) setCanInvite(true); }); return () => { live = false; }; }, []);
   const look = p && p !== 'error' ? lookOf(p) : null;
   return (
     <div data-profile-sheet role="dialog" aria-label="プロフィール" style={{ position: 'fixed', inset: 0, zIndex: 40, display: 'flex', flexDirection: 'column', background: T.bg, color: T.ink, fontFamily: FONT, overflow: 'hidden' }}>
@@ -40,10 +46,12 @@ export function ProfileSheet({ onClose, onLogout, busy }: { onClose: () => void;
           </div>
         )}
         <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {canInvite && <PlateButton t={T} seed={63} onClick={() => setInviting(true)} data-cta="invite-open">ともだちを よぶ</PlateButton>}
           <PlateButton t={T} seed={61} onClick={onClose} data-cta="profile-close">ひろばへ もどる</PlateButton>
           <PlateButton t={T} seed={62} primary={false} onClick={onLogout} disabled={busy} data-cta="logout">ログアウト</PlateButton>
         </div>
       </div>
+      {inviting && <InviteSheet onClose={() => setInviting(false)} />}
     </div>
   );
 }

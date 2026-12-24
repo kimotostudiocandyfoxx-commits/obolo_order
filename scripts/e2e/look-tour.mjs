@@ -183,7 +183,7 @@ async function tourViewer(vk, vp, { video = false, full = true } = {}) {
   if (full && vk === 'A' && vp === '390' && process.env.RELOGIN === '1') await place('relogin', async () => {
     const o = S[others[0]];
     await page.goto(`${WEB}/me?core=1`, { waitUntil: 'load', timeout: 120000 }); await hide(page); await page.waitForSelector('[data-cta=logout]'); await page.click('[data-cta=logout]'); await page.waitForURL('**/login**', { timeout: 30000 }); await hide(page); await page.waitForTimeout(1200); await shot('relogin', '-1-login');
-    await page.waitForSelector('[data-cta=mode-back]'); await page.click('[data-cta=mode-back]'); await page.waitForSelector('[data-email]'); await page.waitForTimeout(400);
+    await page.waitForSelector('[data-email]'); await page.waitForTimeout(400);
     const re = (t) => { const r = new RegExp(`\\[mail:console\\] to=${o.email.replace(/[.+]/g, '\\$&')}[\\s\\S]*?(\\d{6})`, 'g'); let m, c = null; while ((m = r.exec(t))) c = m[1]; return c; };
     const before = re(readFileSync(CORE_LOG, 'utf8'));
     await page.fill('[data-email]', o.email); await page.click('[data-cta=send]'); await page.waitForSelector('[data-code]');

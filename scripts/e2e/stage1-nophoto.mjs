@@ -65,8 +65,8 @@ const EMAIL = 'tester.nophoto@example.test';
 let ok = false;
 try {
   await page.goto(`${WEB}/lab/login`, { waitUntil: 'networkidle', timeout: 180000 }); await hideDev();
-  await page.waitForSelector('[data-cta=mode-new]'); await page.click('[data-cta=mode-new]'); await page.waitForSelector('[data-email]');
-  await page.fill('[data-email]', EMAIL); await page.fill('[data-invite]', invite); await page.click('[data-cta=send]'); await page.waitForSelector('[data-code]');
+  const __inv = invite; { const __u = new URL(page.url()); if (!__u.searchParams.has('next')) __u.searchParams.set('next', '/lab/moon-chat'); const __q = __u.search; await page.goto(`${WEB}/join/${__inv}${__q}`, { waitUntil: 'networkidle', timeout: 120000 }); await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' }).catch(() => {}); } await page.waitForSelector('[data-email]');
+  await page.fill('[data-email]', EMAIL); await page.click('[data-cta=send]'); await page.waitForSelector('[data-code]');
   await page.fill('[data-code]', await nextCode(EMAIL, null)); await page.click('[data-cta=verify]');
   await page.waitForSelector('[data-profile-flow]', { timeout: 20000 });
   await page.fill('[data-name]', 'テスト'); await page.click('[data-cta=next]'); await page.waitForTimeout(500);

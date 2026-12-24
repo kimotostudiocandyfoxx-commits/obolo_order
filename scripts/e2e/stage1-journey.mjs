@@ -70,18 +70,16 @@ let ok = false;
 try {
   // ---- login (new account, invite code)
   await page.goto(`${WEB}/lab/login`, { waitUntil: 'networkidle', timeout: 180000 }); await hideDev();
-  await page.waitForSelector('[data-cta=mode-new]'); await page.waitForTimeout(600); await shot('00-login-choose');
-  await page.click('[data-cta=mode-new]'); await page.waitForSelector('[data-email]');
-  await page.fill('[data-email]', EMAIL); await page.waitForTimeout(200); await shot('01a-new-email-only-disabled');
-  check('first-timer: send is disabled without an invite code', await page.locator('[data-cta=send]').isDisabled());
-  await page.fill('[data-invite]', invite.toLowerCase().replace('-', ' ').slice(0, 7)); await page.waitForTimeout(200);
-  check('first-timer: send stays disabled with a partial invite code', await page.locator('[data-cta=send]').isDisabled());
-  await page.fill('[data-invite]', invite.toLowerCase().replace('-', '')); await page.waitForTimeout(300); await shot('01-login-email');
-  check('invite is auto-formatted XXXXX-XXXXX', (await page.inputValue('[data-invite]')) === invite);
-  check('first-timer: send enabled with e-mail + complete invite', await page.locator('[data-cta=send]').isEnabled());
+  await page.waitForSelector('[data-email]'); await page.waitForTimeout(600); await shot('00-login-returning-only');
+  check('login has no first-timer plate and no invite field, only the quiet line and the small code fallback', (await page.locator('[data-cta=mode-new]').count()) === 0 && (await page.locator('[data-invite]').count()) === 0 && (await page.locator('[data-quiet]').count()) === 1 && (await page.locator('[data-cta=have-code]').count()) === 1);
+  // the pasted-code fallback converges on the invite link
+  await page.click('[data-cta=have-code]'); await page.fill('[data-paste]', invite.toLowerCase().replace('-', ' '));
+  await page.waitForURL(`**/join/${invite}**`, { timeout: 15000 }); await hideDev(); await page.waitForSelector('[data-email]');
+  await page.fill('[data-email]', EMAIL); await page.waitForTimeout(300); await shot('01-login-email');
+  check('invite link: send enabled with the e-mail', await page.locator('[data-cta=send]').isEnabled());
   await page.click('[data-cta=send]');
   await page.waitForSelector('[data-code]');
-  check('first-timer code screen shows the quiet hint and a resend button waiting 60 s', (await page.locator('[data-hint=invite]').count()) === 1 && (await page.locator('[data-cta=resend]').isDisabled())); await shot('01b-code-hint-resend');
+  check('the code screen has a resend button waiting 60 s', (await page.locator('[data-cta=resend]').isDisabled())); await shot('01b-code-hint-resend');
   const code = await nextCode(EMAIL, null); // the code the core PRINTED in its own terminal (dev only)
   await page.fill('[data-code]', code); await shot('02-login-code');
   await page.click('[data-cta=verify]');
@@ -130,11 +128,11 @@ try {
   // ---- logout, then log in again: an existing complete account skips the profile flow
   await page.goto(`${WEB}/lab/login`, { waitUntil: 'networkidle' }); await hideDev();
   await page.waitForSelector('[data-cta=logout]'); await shot('13-ready');
-  await page.click('[data-cta=logout]'); await page.waitForSelector('[data-cta=mode-back]'); await shot('13b-choose-after-logout');
+  await page.click('[data-cta=logout]'); await page.waitForSelector('[data-email]'); await shot('13b-choose-after-logout');
   check('logout clears the stored session', (await page.evaluate(() => localStorage.getItem('obolo.core.session'))) === null);
   await page.waitForTimeout(11000); // the local core's resend gap is 10 s
   const before = lastCode(EMAIL);
-  await page.click('[data-cta=mode-back]'); await page.waitForSelector('[data-email]');
+  await page.waitForSelector('[data-email]');
   check('returning member: no invite field', (await page.locator('[data-invite]').count()) === 0);
   await page.fill('[data-email]', EMAIL); await page.waitForTimeout(200); await shot('13c-back-email-only');
   check('returning member: send enabled with e-mail only', await page.locator('[data-cta=send]').isEnabled());

@@ -35,8 +35,8 @@ async function make({ key, email, name, invite, photo, animalMode, item, colour,
   const shot = (n) => page.screenshot({ path: `${OUT}/shots/setup-${key}-${n}.png` });
   await page.goto(`${WEB}/lab/login?core=1`, { waitUntil: 'networkidle', timeout: 180000 }); await hide(page);
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await page.reload({ waitUntil: 'networkidle' }); await hide(page);
-  await page.waitForSelector('[data-cta=mode-new]'); await page.click('[data-cta=mode-new]'); await page.waitForSelector('[data-email]'); await page.waitForTimeout(400);
-  await page.fill('[data-email]', email); await page.fill('[data-invite]', invite); await page.click('[data-cta=send]'); await page.waitForSelector('[data-code]');
+  const __inv = invite; { const __u = new URL(page.url()); if (!__u.searchParams.has('next')) __u.searchParams.set('next', '/lab/moon-chat'); const __q = __u.search; await page.goto(`${WEB}/join/${__inv}${__q}`, { waitUntil: 'networkidle', timeout: 120000 }); await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' }).catch(() => {}); } await page.waitForSelector('[data-email]'); await page.waitForTimeout(400);
+  await page.fill('[data-email]', email); await page.click('[data-cta=send]'); await page.waitForSelector('[data-code]');
   await page.fill('[data-code]', await nextCode(email, null)); await page.click('[data-cta=verify]');
   await page.waitForSelector('[data-profile-flow]', { timeout: 30000 });
   await page.fill('[data-name]', name); await page.click('[data-cta=next]'); await page.waitForTimeout(500);

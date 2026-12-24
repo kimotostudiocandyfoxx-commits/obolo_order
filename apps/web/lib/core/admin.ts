@@ -26,7 +26,7 @@ export function createAdminClient(token: string, net: Net = {}) {
   }
   return {
     stats: () => call<AdminStats>('GET', '/v1/admin/stats'),
-    mint: (count: number, days?: number, note?: string) => call<{ codes: string[] }>('POST', '/v1/admin/invites', { count, ...(days ? { days } : {}), ...(note ? { note } : {}) }),
+    mint: (count: number, days?: number, note?: string, mana?: number) => call<{ codes: string[]; links: string[] }>('POST', '/v1/admin/invites', { count, ...(days ? { days } : {}), ...(note ? { note } : {}), ...(mana !== undefined ? { mana } : {}) }),
     invites: (state?: string) => call<{ items: AdminInvite[] }>('GET', `/v1/admin/invites${state ? `?state=${state}` : ''}`),
     revokeInvite: (id: string) => call<{ ok: true }>('POST', `/v1/admin/invites/${id}/revoke`),
     reports: (state = 'open') => call<{ items: AdminReport[] }>('GET', `/v1/admin/reports?state=${state}`),
