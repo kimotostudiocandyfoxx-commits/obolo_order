@@ -466,5 +466,49 @@ if (TASK === 'foxvar') {
     } catch (e) { log(`foxvar-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
   }
 }
+// ---- final: B2 final robed animals (8 profile animals + white fox keeper), hood DOWN. refs = [identity (existing animal image, if any), fox B (style/body), fox D (expression)]. env ANIMALS=dog,cat,.. for a re-roll subset ----
+if (TASK === 'final') {
+  const { readFileSync, existsSync } = await import('node:fs');
+  let est = 9.8;
+  const R = 'scripts/profileart/refs/';
+  const refB = readFileSync(R + 'ref-foxB.jpg'), refD = readFileSync(R + 'ref-foxD.jpg');
+  const A = {
+    dog: ['a DOG PUP (a real animal with a full furry dog face, a SHORT rounded snout, a big shiny black nose, soft FLOPPY ears that hang down at the sides of the head) with warm brown fur, a cream muzzle, cream chest and cream paws, and a short fluffy tail with a CURL that wags up behind it', 'soft WAKABA (fresh yellow-green)', 'The floppy brown ears and the curled tail are its signature; a pink tongue peeks out of its small happy open mouth.'],
+    cat: ['a CAT (a real animal with a full furry cat face, small pink nose, a little w-shaped muzzle, a few whisker dots on the muzzle plus short whiskers, two POINTED triangular ears with pink insides) with soft cream fur and grey-lavender tabby stripes on the head, a small round tabby mark on the forehead, and a long slim STRIPED tail curling up behind it', 'soft LAVENDER (pale purple)', 'Pointed ears, whisker dots and the striped tail are its signature.'],
+    bear: ['a BEAR CUB (a real animal with a full furry round bear face, a short rounded cream muzzle, a big dark nose, two small ROUND ears) with warm honey-brown fur, a big ROUND plump belly under the robe, a cream chest patch, and a tiny round stub tail', 'soft TAMAGO YELLOW (warm egg-yolk pastel yellow)', 'Round ears, round belly and warm brown fur are its signature.'],
+    rabbit: ['a WHITE RABBIT (a real animal with a full furry rabbit face, a tiny pink nose, two VERY LONG upright ears with soft PINK insides, one ear gently bent at the tip) with two soft pink blush marks on its cheeks and a big puffy round COTTON-BALL tail; the ears are fully inside the picture with at least 6 percent of the picture height of empty margin above the ear tips (so the whole figure is drawn a little smaller)', 'soft SAKURA PINK', 'Long upright ears and the cotton tail are its signature.'],
+    sheep: ['a SHEEP (a real animal with a small dark-brown-grey sheep face with a gentle muzzle and floppy ears, and a thick fluffy CLOUD-WOOL fringe around the face like a woolly hood edge and wool tufts peeking out of the cuffs and hem) with two small CURLY pale-tan horns and a round puffy wool tail; two soft pink blush spots on its cheeks', 'soft MINT GREEN', 'The cloud wool and the curly horns are its signature.'],
+    wolf: ['a WOLF PUP (a real animal with a full furry wolf face, a short grey muzzle, a black nose, two tall POINTED ears with pale insides, a fluffy white chest ruff) with soft blue-grey fur and pale cream face markings, a clear pale CRESCENT MOON mark on its forehead, and a big BUSHY grey tail with a pale tip', 'soft SKY BLUE', 'The crescent forehead mark and the bushy tail are its signature.'],
+    panda: ['a GIANT PANDA CUB (a real animal with a full furry round panda face, a short white muzzle, a small black nose, two small round BLACK ears) with white fur and a plump white round belly, and BLACK eye-patch shapes drawn around the round sunglasses (the black patches frame the sunglasses so they merge with them), black arms/paws, and a tiny white stub tail', 'soft CORAL (warm salmon-red)', 'Black ears, black eye patches around the sunglasses and the round belly are its signature.'],
+    tiger: ['a TIGER CUB (a real animal with a full furry tiger face, a short pale muzzle with a pink-orange nose, two small ROUND ears with pale insides) with warm orange fur, bold dark brown STRIPES on the forehead, cheeks and arms, a cream chest and muzzle, and a thick orange STRIPED tail with a dark tip', 'soft FUJI (wisteria, soft blue-violet)', 'Orange fur with clear stripes, small round ears and the striped tail are its signature.'],
+    fox: ['a small WHITE FOX (a real animal with a full white furry fox face, a pointed muzzle, a small black nose, tall pointed ears with sky-blue insides), the wise guide and keeper of the society, with a nine-tail fan of soft white tails with orange tips, BUT SMALLER than in the style picture so it fits the frame with a clear margin on both sides; two small blue swirl markings on its cheeks and a small three-leaf blue mark on its forehead', 'soft CORAL (warm salmon-red)', 'The blue swirls, blue ear insides and the orange-tipped tails are its signature.'],
+  };
+  const hasId = (id) => existsSync(R + `animal-${id}.jpg`);
+  const prompt = (id) => {
+    const [body, robe, sig] = A[id], idn = hasId(id);
+    const n = idn ? ['FIRST', 'SECOND', 'THIRD'] : [null, 'FIRST', 'SECOND'];
+    return `Draw ONE full-body FINAL character illustration: ${body}. ` +
+      (idn ? `The FIRST reference picture is the IDENTITY of this very character (same animal, fur colours and markings, same round sunglasses): keep that identity exactly, but redraw it in the new mascot proportions. ` : `No identity reference exists for this animal: design it from the description. `) +
+      `The ${n[1]} reference picture (the white fox) is the STYLE AND BODY SHAPE to copy exactly: a very round, soft, bean-like MOCHI body about 1.8 heads tall, the head and the body merging into one plump shape, the robe like a soft COCOON around the body with the hem pooling on the ground and hiding the legs, only tiny round paws at the sleeve ends and tiny feet peeking out, puffy cheeks, and its thin slightly wobbly warm BROWN brush outline around the shapes (NOT a white sticker halo, no thick outline); simple robe trim with only a few lattice lines; the same painting touch (soft storybook gouache, pastel and cream, smooth and painterly). Do NOT copy its fox features, its tails or its coral colour. ` +
+      `The ${n[2]} reference picture (a waving fox) only gives the CHARM: a small happy open mouth, the ears tilted a little, the head gently tilted, and one tiny paw waving (or a gentle head tilt); soft pink blush; do NOT copy its fox, tails or pose exactly. ` +
+      `${sig} It wears round dark sunglasses with a thin gold rim covering both eyes. The robe colour is ${robe} with cream trim, the same robe construction for every animal, hood DOWN behind the head, a small round BLUE gem clasp at the collar with TWO short blue tassels. ` +
+      `Strictly front-facing, the whole figure from the ear tips to the feet and the whole tail inside the picture with a comfortable margin on every side (the tail must not crowd the frame). It must read instantly as a ${id === 'fox' ? 'fox' : id} even at thumbnail size. ` +
+      `Plain flat soft cream background (one flat warm cream colour), no ground, no shadow, no props. NO glow, NO bloom, NO lens flare, NO blur, NO neon, no text, no letters, no emoji, no watermark, no humans, never a photograph or a 3D render. `;
+  };
+  const ids = (process.env.ANIMALS || Object.keys(A).join(',')).split(',');
+  for (const id of ids) {
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    const refs = [...(hasId(id) ? [uri(readFileSync(R + `animal-${id}.jpg`))] : []), uri(refB), uri(refD)];
+    if (DRY) { log(`${id}: DRY estimate ¥${est} (${refs.length} refs)`); spent += est; writeFileSync(`${OUT}/prompt-final-${id}.txt`, prompt(id)); continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: prompt(id), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/final-${id}${process.env.VAR_SUFFIX || ''}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`final-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`final-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
