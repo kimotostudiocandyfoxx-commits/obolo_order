@@ -13,7 +13,7 @@ base art (1024x1536 webp, robe in its own source colour)      design/concepts/an
   -> recolour (OKLab gradient map, soft masks)                 scripts/profile/recolour-core.mjs  == apps/web/lib/profile/recolourAnimal.ts
 ```
 Region ids: 0 fixed, 1 robe, 2 trim (lattice band), 3 boot (cuff band, laces, sole line), 4 ear (insides), 5 forehead mark, 6 cheek marks, 7 blush, 8 tail marks. The map is an indexed PNG; id = round((R - 20) / 26) (palette entry colours are also human-viewable ID colours).
-Animal x colour ids: `dog-sakura` ... `koala-ruri` (palettes.ts: PROFILE_COMBO_IDS, parseComboId). Source colours of the art: dog wakaba, cat fuji, rabbit sakura, sheep coral, wolf ruri, deer mint, mouse tamago, koala sky (a recolour always works from the region's own source mean, so the source colour does not matter).
+Animal x colour ids: `dog-sakura` ... `koala-ruri` (palettes.ts: PROFILE_COMBO_IDS, parseComboId). Source colours of the art: dog wakaba, cat fuji, rabbit sakura, sheep coral, wolf ruri, deer mint, hamster tamago, koala sky (a recolour always works from the region's own source mean, so the source colour does not matter).
 
 ### The recolour (per region, per pixel, OKLab)
 - lightness: L' = tint.L + (L - regionMean.L) (shading kept; soft roll-off above so highlights never clip); chroma: C' = tint.C x (C / regionMean.C), capped 1.8x (cream stays cream, lattice lines pick up the colour); hue = tint.h + 0.3 x (pixel hue offset, clamped) (a little texture life). Out-of-gamut: chroma only is reduced (L, h fixed).
@@ -34,7 +34,7 @@ Common: OKLCH hue/chroma windows around the animal's source robe colour (hystere
 - sheep: robe hue 40-66 high chroma (wool/horns share the hue, so a tight chroma gate + keep-large-components), boots y>1290, ear/blush by chroma, forehead swirl.
 - wolf: robe hue 235-280, lattice is grey-lavender translucent so trim = band closure with paw/chest/shirt exclusion ellipses; the moon (forehead) = white pixels in a box, cheek swirls = grey pixels in two ellipses, ear = brown inner tufts. Wolf fur is blue by design and is fixed.
 - deer: robe hue 160-205; pale sage-mint face marks hue 100-140 (forehead spots, side spots, cheek discs, ear insides); trim as wolf.
-- mouse: yellow robe hue 82-112; ear insides are two soft ovals (ellipses, colour windows fail on cream fur); blush ellipses; the pink tail is natural (fixed).
+- hamster (H1, golden hamster, `final-set12/g15-hamster-H1.webp`; owner adopted it in place of the mouse as the 8th animal, 2026-12): yellow robe hue 82-112 (same windows as the old mouse); ear insides = bright (L 0.87-0.975) pale pink/yellow pixels inside two ellipses, closed and hole-filled; blush = golden discs (hue 55-95, C>0.045) inside ellipses; golden fur, cream muzzle, tail tuft, white boots, pearl and glasses fixed; the paw/hand area is cleared of robe-yellow specks. The old mouse art (`g12-mouse2.webp`, `mouse.region.png`) stays in the repo but is no longer one of the 8.
 - koala: robe hue 228-262 (pale), trim as wolf, ears = pink patch, blush pink.
 - cat (C3): robe hue 268-312; salmon lattice lines are left fixed (like the gold lines elsewhere); ears hue 300-350, forehead / cheek stripes grey-lavender, tail stripes pink-lavender (region 8), pearl + cherry blossom excluded.
 Image generation (profileart-lab.yml) was NOT needed: every region was reached with classical segmentation plus anchors, cost ¥0, make.mjs untouched.
@@ -46,9 +46,9 @@ Known small imperfections: a few 1-3 px slivers at region borders and small hood
 | wolf-ruri | blue robe on a blue wolf (same hue, similar lightness) reads monochrome | robe lighter and more saturated (L 0.73, C 0.15), trim L 0.90 |
 | sheep-coral | peach robe merges with peach wool, tan horns | robe L 0.77, C 0.125, h 52 (a deeper apricot), boot accent matched |
 | deer-coral | orange robe next to the orange fur | robe lighter / paler (L 0.84, C 0.10, h 69) |
-| mouse-coral | warm robe close to the warm cream-pink fur | robe L 0.82, C 0.12, h 55 |
+| hamster-coral | orange robe next to the golden fur (h 55 vs fur 67) | robe L 0.80, C 0.125, h 40 (a salmon pink-coral), boot accent h 40; metric flag stays (hue gap 27 deg, heuristic) but clearly separated on the sheet |
 | rabbit-coral | metric flag only (white fur): kept visible against the cream ears | slightly deeper (L 0.79, C 0.125, h 56) |
-| koala-sky, mouse-tamago | checked on the sheets: grey / cream fur gives clear separation | none |
+| koala-sky, hamster-tamago | checked on the sheets: grey / cream fur gives clear separation | none |
 | all tamago / sky | robe vs background dE ~0.15 (pastel on cream): readable, trim and boots carry the edge | none |
 | cat-sakura | pink robe + lavender-pink stripes: harmonious, metric flag is a false positive | none |
 Metric flags remaining in qa-metrics.md for those combos are heuristic (the fur reference is the mean of the saturated head pixels) and were judged by eye on the sheets.

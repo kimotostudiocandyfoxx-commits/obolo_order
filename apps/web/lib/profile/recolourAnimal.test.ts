@@ -32,6 +32,11 @@ describe('default profile recolour', () => {
       const js = S.recolourPixels(rgba, W, H, labels, D.statsArray('dog'), D.tintsFor('dog', colour));
       expect(Array.from(ts)).toEqual(Array.from(js as Uint8ClampedArray));
     }
+    for (const colour of ['coral', 'tamago', 'ruri'] as const) { // hamster (8th animal, replaced the mouse): real stats + palette (coral has an override)
+      const ts = recolourAnimalPixels(rgba, W, H, labels, statsOf('hamster'), tintsOf('hamster', colour));
+      const js = S.recolourPixels(rgba, W, H, labels, D.statsArray('hamster'), D.tintsFor('hamster', colour));
+      expect(Array.from(ts)).toEqual(Array.from(js as Uint8ClampedArray));
+    }
     const ts2 = recolourAnimalPixels(rgba, W, H, labels, stats(), tintsOf('cat', 'mint'));
     const js2 = S.recolourPixels(rgba, W, H, labels, stats(), D.tintsFor('cat', 'mint'));
     expect(Array.from(ts2)).toEqual(Array.from(js2 as Uint8ClampedArray));

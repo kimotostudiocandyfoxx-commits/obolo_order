@@ -2,7 +2,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 import os
 ROOT=os.environ.get('REPO_ROOT',os.path.abspath(os.path.join(os.path.dirname(__file__),'../../..')))
-SOURCES={'dog':'design/concepts/animal-robe/final-set12/g12-dog3.webp','cat':'design/concepts/animal-robe/final-set12/g12-cat.webp','rabbit':'design/concepts/animal-robe/final-set9/f9-rabbit.webp','sheep':'design/concepts/animal-robe/final-set12/g12-sheep.webp','wolf':'design/concepts/animal-robe/final-set9/f9-wolf-R.webp','deer':'design/concepts/animal-robe/final-set12/g12-deer.webp','mouse':'design/concepts/animal-robe/final-set12/g12-mouse2.webp','koala':'design/concepts/animal-robe/final-set12/g12-koala.webp'}
+SOURCES={'dog':'design/concepts/animal-robe/final-set12/g12-dog3.webp','cat':'design/concepts/animal-robe/final-set12/g12-cat.webp','rabbit':'design/concepts/animal-robe/final-set9/f9-rabbit.webp','sheep':'design/concepts/animal-robe/final-set12/g12-sheep.webp','wolf':'design/concepts/animal-robe/final-set9/f9-wolf-R.webp','deer':'design/concepts/animal-robe/final-set12/g12-deer.webp','hamster':'design/concepts/animal-robe/final-set12/g15-hamster-H1.webp','koala':'design/concepts/animal-robe/final-set12/g12-koala.webp'}
 def lin(c):
     c=c/255.0
     return np.where(c<=0.04045,c/12.92,((c+0.055)/1.055)**2.4)

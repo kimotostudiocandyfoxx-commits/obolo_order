@@ -4,7 +4,7 @@
   "wolf:ruri": { "robe": { "L": 0.73, "C": 0.15, "h": 268 }, "trim": { "L": 0.9 } },
   "sheep:coral": { "robe": { "L": 0.77, "C": 0.125, "h": 52 }, "boot": { "L": 0.74, "h": 52 } },
   "deer:coral": { "robe": { "L": 0.84, "C": 0.1, "h": 68 } },
-  "mouse:coral": { "robe": { "L": 0.82, "C": 0.12, "h": 55 } },
+  "hamster:coral": { "robe": { "L": 0.8, "C": 0.125, "h": 40 }, "boot": { "h": 40 } },
   "rabbit:coral": { "robe": { "L": 0.79, "C": 0.125, "h": 56 } }
  }
 }

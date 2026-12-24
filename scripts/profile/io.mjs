@@ -5,13 +5,13 @@ import { dirname, resolve } from 'node:path';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const sharp = createRequire(`${process.env.M3D_TOOLS || process.cwd() + '/tools'}/`)('sharp');
-export const ANIMALS = ['dog', 'cat', 'rabbit', 'sheep', 'wolf', 'deer', 'mouse', 'koala'];
+export const ANIMALS = ['dog', 'cat', 'rabbit', 'sheep', 'wolf', 'deer', 'hamster', 'koala'];
 export const COLOURS = ['sakura', 'coral', 'tamago', 'wakaba', 'mint', 'sky', 'fuji', 'ruri'];
 export const SOURCES = {
   dog: 'design/concepts/animal-robe/final-set12/g12-dog3.webp', cat: 'design/concepts/animal-robe/final-set12/g12-cat.webp',
   rabbit: 'design/concepts/animal-robe/final-set9/f9-rabbit.webp', sheep: 'design/concepts/animal-robe/final-set12/g12-sheep.webp',
   wolf: 'design/concepts/animal-robe/final-set9/f9-wolf-R.webp', deer: 'design/concepts/animal-robe/final-set12/g12-deer.webp',
-  mouse: 'design/concepts/animal-robe/final-set12/g12-mouse2.webp', koala: 'design/concepts/animal-robe/final-set12/g12-koala.webp',
+  hamster: 'design/concepts/animal-robe/final-set12/g15-hamster-H1.webp', koala: 'design/concepts/animal-robe/final-set12/g12-koala.webp',
 };
 export const MAP_DIR = 'design/spec/moon-core/profile-default/regions';
 export const mapPath = (animal) => `${ROOT}/${MAP_DIR}/${animal}.region.png`;
