@@ -54,9 +54,9 @@ export const CAST: readonly CastMember[] = [
     works: { posted: 'ふじいろのお茶会', private: 'ひみつのスケッチ' }, item: 'star-plush',
   },
   {
-    slug: 'seble', name: 'セブ', country: 'Ethiopia', gender: 'woman', birth: { year: 2002, month: 3 }, memberColor: 'tamago', robeStyle: 'full', earsId: 'rabbit',
-    photo: 'a fictional 24-year-old Ethiopian woman with rich dark brown skin and her hair in neat cornrow braids swept back into a low bun at the nape, high cheekbones, a bright confident smile',
-    look: 'コーンロウをうしろでまとめた髪', lines: ['セブだよ！うさぎの耳にしたんだ', 'たまごいろの絵、できたよ', 'いっしょに見よう'],
+    slug: 'seble', name: 'ベテ', country: 'Ethiopia', gender: 'woman', birth: { year: 2001, month: 10 }, memberColor: 'tamago', robeStyle: 'full', earsId: 'rabbit',
+    photo: 'a fictional 25-year-old Ethiopian woman with warm medium-brown skin and short natural tapered curly black hair forming a compact rounded shape close to the head, a small gold stud earring, a round soft face, a gentle shy smile',
+    look: '短いテーパーの自然なカール(丸くコンパクト)', lines: ['ベテだよ！うさぎの耳にしたんだ', 'たまごいろの絵、できたよ', 'いっしょに見よう'],
     works: { posted: 'たまごいろの丘', private: 'ねむる前のらくがき' }, item: 'moon-flower',
   },
   {
