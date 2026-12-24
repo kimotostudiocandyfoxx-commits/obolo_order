@@ -17,12 +17,15 @@ const data = readJson('apps/web/lib/profile/looks.json'); const an = data.anchor
 const base = await loadAnimal(animal); const AW = base.w, AH = base.h;
 const sprites = {}; for (const name of Object.keys(data.sprites)) { const { data: d, info } = await sharp(`${ROOT}/design/spec/moon-core/profile-default/looks/${name}.png`).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); sprites[name] = { w: info.width, h: info.height, data: new Uint8ClampedArray(d.buffer, d.byteOffset, d.length) }; }
 // ---- 1. find the two lens centres on the model (near-black glass texels facing the front), map them onto the art's lens anchors
-const dark = []; for (let o = 0; o < W * H; o++) if (cover[o] && NRM[o * 3 + 2] > 0.4 && TD[o * 3] + TD[o * 3 + 1] + TD[o * 3 + 2] < 105 && POS[o * 3 + 1] > 0.55) dark.push(o);
-const cell = 0.006, grid = new Map(); for (const o of dark) { const k = `${Math.round(POS[o * 3] / cell)},${Math.round(POS[o * 3 + 1] / cell)}`; (grid.get(k) ?? grid.set(k, []).get(k)).push(o); }
-const seen = new Set(), comps = []; for (const k of grid.keys()) { if (seen.has(k)) continue; const st = [k], mem = []; seen.add(k); while (st.length) { const c = st.pop(); mem.push(...grid.get(c)); const [cx, cy] = c.split(',').map(Number); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const n = `${cx + dx},${cy + dy}`; if (grid.has(n) && !seen.has(n)) { seen.add(n); st.push(n); } } } comps.push(mem); }
-comps.sort((a, b) => b.length - a.length);
+const findLenses = (thr) => {
+  const dark = []; for (let o = 0; o < W * H; o++) if (cover[o] && NRM[o * 3 + 2] > 0.4 && TD[o * 3] + TD[o * 3 + 1] + TD[o * 3 + 2] < thr && POS[o * 3 + 1] > 0.55) dark.push(o);
+  const cell = 0.006, grid = new Map(); for (const o of dark) { const k = `${Math.round(POS[o * 3] / cell)},${Math.round(POS[o * 3 + 1] / cell)}`; (grid.get(k) ?? grid.set(k, []).get(k)).push(o); }
+  const seen = new Set(), comps = []; for (const k of grid.keys()) { if (seen.has(k)) continue; const st = [k], mem = []; seen.add(k); while (st.length) { const c = st.pop(); mem.push(...grid.get(c)); const [cx, cy] = c.split(',').map(Number); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const n = `${cx + dx},${cy + dy}`; if (grid.has(n) && !seen.has(n)) { seen.add(n); st.push(n); } } } comps.push(mem); }
+  comps.sort((a, b) => b.length - a.length); return comps;
+};
 const cen = (m) => { let x = 0, y = 0; for (const o of m) { x += POS[o * 3]; y += POS[o * 3 + 1]; } return [x / m.length, y / m.length]; };
-const lenses = comps.slice(0, 2).map(cen).sort((a, b) => a[0] - b[0]);
+let comps = [], lenses = [];
+for (const thr of [105, 150, 200]) { comps = findLenses(thr); lenses = comps.slice(0, 2).map(cen).sort((a, b) => a[0] - b[0]); if (comps.length >= 2 && comps[1].length >= 40 && Math.abs(lenses[1][0] - lenses[0][0]) > 0.06 && Math.abs(lenses[1][1] - lenses[0][1]) < 0.05 && comps[0].length / comps[1].length < 2.5) break; comps = comps.length ? comps : []; }
 const aL = an.lensL, aR = an.lensR;
 let proj, mode = 'lenses';
 const cal = S.calibration; let mx0 = 1e9, mx1 = -1e9; for (let o = 0; o < W * H; o++) if (cover[o]) { mx0 = Math.min(mx0, POS[o * 3]); mx1 = Math.max(mx1, POS[o * 3]); }
@@ -71,7 +74,8 @@ for (const look of LOOK_IDS) {
     if (!eligible(o)) continue; const [x, y] = proj(o);
     const p = sample(rec, 4, x, y), pm = sample(pab, 1, x, y)[0] / 255, f = sample(fx, 4, x, y);
     // layer A = the patch (rec, alpha pm) under the fixed sprites (f, alpha fa): source-over, straight alpha out
-    const fa = f[3] > 0.003 ? f[3] : 0, pmv = pm > 0.02 ? pm : 0; const a = fa + pmv * (1 - fa);
+    const glass = TD[o * 3] + TD[o * 3 + 1] + TD[o * 3 + 2] < 210; // never paint a fur fill over the sunglasses (a few px of registration error between the 2D art and the model)
+    const fa = f[3] > 0.003 ? f[3] : 0, pmv = pm > 0.02 && !glass ? pm : 0; const a = fa + pmv * (1 - fa);
     if (a > 0.003) { const k = 1 / a; A_[o * 4] = Math.round(Math.min(255, (f[0] * fa + p[0] * pmv * (1 - fa)) * k)); A_[o * 4 + 1] = Math.round(Math.min(255, (f[1] * fa + p[1] * pmv * (1 - fa)) * k)); A_[o * 4 + 2] = Math.round(Math.min(255, (f[2] * fa + p[2] * pmv * (1 - fa)) * k)); A_[o * 4 + 3] = Math.round(a * 255); nA++; }
     if (tx) { const t = sample(tx, 4, x, y); if (t[3] > 0.003) { B_[o * 4] = Math.round(t[0]); B_[o * 4 + 1] = Math.round(t[0]); B_[o * 4 + 2] = Math.round(t[0]); B_[o * 4 + 3] = Math.round(t[3] * 255); nB++; } }
   }

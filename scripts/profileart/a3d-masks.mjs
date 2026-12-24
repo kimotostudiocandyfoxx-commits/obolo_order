@@ -105,6 +105,9 @@ const direct = new Set(train); for (let i = 0; i < nT; i++) if (trainLab[i] !== 
     let nd = 0; const bs = {}; for (let o = 0; o < W * H; o++) { if (!cover[o] || L[o] !== 3) continue; bs.n = (bs.n ?? 0) + 1; bs.C = (bs.C ?? 0) + Math.hypot(okl[o * 3 + 1], okl[o * 3 + 2]); }
     if (bs.n) { const bC = bs.C / bs.n; for (let o = 0; o < W * H; o++) if (cover[o] && L[o] === 3 && Math.hypot(okl[o * 3 + 1], okl[o * 3 + 2]) < 0.38 * bC) { L[o] = 0; nd++; } }
     console.log('boot demote', nd);
+    // trim demote: white / near-white texels labelled trim (a white tail tip, white fur) are not the coloured lattice band
+    let ndt = 0; if (ts.n) for (let o = 0; o < W * H; o++) if (cover[o] && L[o] === 2 && Math.hypot(okl[o * 3 + 1], okl[o * 3 + 2]) < 0.3 * tC && okl[o * 3] > tL) { L[o] = 0; ndt++; }
+    console.log('trim demote', ndt);
     console.log('robe rescue', enable ? 'on' : 'off', 'fixed-fur hue', fh.toFixed(0), 'robe hue', rh.toFixed(0), 'added', n);
   }
 }
@@ -117,7 +120,7 @@ if (process.env.A3D_STRIPES !== '0') {
     rL /= rn; const rh = (Math.atan2(rb, ra) * 180) / Math.PI;
     const cv = Float32Array.from(cover); const box = (src, r) => { const t = new Float32Array(W * H), o2 = new Float32Array(W * H); for (let y = 0; y < H; y++) { let acc = 0; for (let x = -r; x <= r; x++) acc += x >= 0 && x < W ? src[y * W + x] : 0; for (let x = 0; x < W; x++) { t[y * W + x] = acc; acc += (x + r + 1 < W ? src[y * W + x + r + 1] : 0) - (x - r >= 0 ? src[y * W + x - r] : 0); } } for (let x = 0; x < W; x++) { let acc = 0; for (let y = -r; y <= r; y++) acc += y >= 0 && y < H ? t[y * W + x] : 0; for (let y = 0; y < H; y++) { o2[y * W + x] = acc; acc += (y + r + 1 < H ? t[(y + r + 1) * W + x] : 0) - (y - r >= 0 ? t[(y - r) * W + x] : 0); } } return o2; };
     const dens = box(ind, 11), cd = box(cv, 11); const stripe = new Uint8Array(W * H);
-    for (let o = 0; o < W * H; o++) { if (!cover[o] || L[o] !== 0) continue; if (dens[o] / Math.max(1, cd[o]) < 0.5) continue; const a = okl[o * 3 + 1], b = okl[o * 3 + 2], h = (Math.atan2(b, a) * 180) / Math.PI; const dh = Math.abs(((h - rh + 540) % 360) - 180); if (okl[o * 3] < rL - 0.12 && (dh > 35 || okl[o * 3] < rL - 0.3)) stripe[o] = 1; }
+    for (let o = 0; o < W * H; o++) { if (!cover[o] || L[o] !== 0) continue; if (dens[o] / Math.max(1, cd[o]) < 0.5) continue; const a = okl[o * 3 + 1], b = okl[o * 3 + 2], h = (Math.atan2(b, a) * 180) / Math.PI; const dh = Math.abs(((h - rh + 540) % 360) - 180); if (okl[o * 3] < rL - 0.12 && (dh > 35 || okl[o * 3] < rL - 0.2)) stripe[o] = 1; }
     // grow 2 px, then diffusion fill from the robe texels around
     for (let it = 0; it < 2; it++) { const c = stripe.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const o = y * W + x; if (!cover[o] || L[o] === 1 || L[o] === 2) continue; if (stripe[o - 1] || stripe[o + 1] || stripe[o - W] || stripe[o + W]) c[o] = 1; } stripe.set(c); }
     const col = new Float32Array(W * H * 3); for (let o = 0; o < W * H; o++) { col[o * 3] = TD[o * 3]; col[o * 3 + 1] = TD[o * 3 + 1]; col[o * 3 + 2] = TD[o * 3 + 2]; }
@@ -130,6 +133,23 @@ if (process.env.A3D_STRIPES !== '0') {
     console.log('stripe clean-up texels', nStripe);
   }
 }
+// maroon-bar clean-up (opt-in per animal, A3D_MAROON=1: pale-furred animals only, where a thick dark red-brown bar can only be Tripo's smeared silhouette outline; a brown dog or sheep has such colours legitimately):
+// texels that are dark, red-brown and still there after a 5x5 opening (thick, so whiskers / outlines / claws stay) are repainted from their neighbours and take their label.
+let nMaroon = 0;
+if (process.env.A3D_MAROON === '1') {
+  const bar = new Uint8Array(W * H); for (let o = 0; o < W * H; o++) { if (!cover[o]) continue; const a = okl[o * 3 + 1], b = okl[o * 3 + 2], C = Math.hypot(a, b), h = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360, l0 = okl[o * 3]; if (l0 > 0.26 && l0 < 0.6 && C > 0.05 && h > 5 && h < 55) bar[o] = 1; }
+  const er = new Uint8Array(W * H); for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) { const o = y * W + x; if (!bar[o]) continue; let all = 1; for (let dy = -2; dy <= 2 && all; dy++) for (let dx = -2; dx <= 2; dx++) if (!bar[o + dy * W + dx]) { all = 0; break; } er[o] = all; }
+  const thick = new Uint8Array(W * H); for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) { const o = y * W + x; if (!er[o]) continue; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) thick[o + dy * W + dx] = 1; } // dilate back = the opening
+  // keep only bar texels connected to the opening, grow 2 px for the soft edge of the bar
+  const m = new Uint8Array(W * H); for (let o = 0; o < W * H; o++) if (thick[o] && bar[o]) m[o] = 1; for (let it = 0; it < 3; it++) { const c = m.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const o = y * W + x; if (cover[o] && !c[o] && bar[o] && (m[o - 1] || m[o + 1] || m[o - W] || m[o + W])) c[o] = 1; } m.set(c); }
+  for (let it = 0; it < 2; it++) { const c = m.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const o = y * W + x; if (cover[o] && !c[o] && (m[o - 1] || m[o + 1] || m[o - W] || m[o + W])) c[o] = 1; } m.set(c); }
+  const col = new Float32Array(W * H * 3), lab2 = new Uint8Array(L); for (let o = 0; o < W * H; o++) { col[o * 3] = TD[o * 3]; col[o * 3 + 1] = TD[o * 3 + 1]; col[o * 3 + 2] = TD[o * 3 + 2]; }
+  const known = new Uint8Array(W * H), todo = []; for (let o = 0; o < W * H; o++) { if (m[o]) { todo.push(o); nMaroon++; } else if (cover[o]) known[o] = 1; }
+  const pending = new Set(todo); for (let pass = 0; pass < 60 && pending.size; pass++) { const got = []; for (const o of pending) { let r = 0, g = 0, b = 0, n = 0; const votes = new Uint16Array(9); for (const q of [o - 1, o + 1, o - W, o + W, o - W - 1, o - W + 1, o + W - 1, o + W + 1]) if (known[q]) { r += col[q * 3]; g += col[q * 3 + 1]; b += col[q * 3 + 2]; n++; votes[L[q]]++; } if (n) { col[o * 3] = r / n; col[o * 3 + 1] = g / n; col[o * 3 + 2] = b / n; let bl = 0; for (let k = 1; k < 9; k++) if (votes[k] > votes[bl]) bl = k; lab2[o] = bl; got.push(o); } } for (const o of got) { known[o] = 1; pending.delete(o); } if (!got.length) break; }
+  for (let it = 0; it < 50; it++) for (const o of todo) { let r = 0, g = 0, b = 0, n = 0; for (const q of [o - 1, o + 1, o - W, o + W]) if (cover[q] && known[q]) { r += col[q * 3]; g += col[q * 3 + 1]; b += col[q * 3 + 2]; n++; } if (n) { col[o * 3] = r / n; col[o * 3 + 1] = g / n; col[o * 3 + 2] = b / n; } }
+  for (const o of todo) { for (let c = 0; c < 3; c++) TD[o * 3 + c] = Math.max(0, Math.min(255, Math.round(col[o * 3 + c]))); const q = rgbToOklab(TD[o * 3], TD[o * 3 + 1], TD[o * 3 + 2]); okl[o * 3] = q[0]; okl[o * 3 + 1] = q[1]; okl[o * 3 + 2] = q[2]; L[o] = lab2[o]; }
+  console.log('maroon bar clean-up texels', nMaroon);
+}
 // majority smoothing (3x3, one pass) to remove single-texel noise
 const L2 = new Uint8Array(L); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const o = y * W + x; if (!cover[o]) continue; const c = new Uint8Array(9); let n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const q = o + dy * W + dx; if (cover[q]) { c[L[q]]++; n++; } } let b = L[o]; for (let k = 0; k < 9; k++) if (c[k] > c[b]) b = k; if (c[b] >= 6) L2[o] = b; }
 // gutters: nearest covered label (10 px dilation)
@@ -141,10 +161,12 @@ const NAMES = ['fixed', 'robe', 'trim', 'boot', 'ear', 'forehead', 'cheek', 'blu
 const stats = {}; for (const k of Object.keys(acc)) { const s = acc[k]; stats[NAMES[k]] = { L: +(s.L / s.n).toFixed(4), C: +(s.C / s.n).toFixed(4), h: +((((Math.atan2(s.y, s.x) * 180) / Math.PI) + 360) % 360).toFixed(2), texels: s.n }; }
 // ---------- soft weights: gaussian blur (sigma 1.3) of each indicator, packed
 const planes = {}; for (let k = 1; k <= 8; k++) { const ind = Buffer.alloc(W * H); let any = 0; for (let o = 0; o < W * H; o++) if (Lf[o] === k) { ind[o] = 255; any++; } planes[k] = any ? await sharp(ind, { raw: { width: W, height: H, channels: 1 } }).blur(1.3).toColourspace('b-w').raw().toBuffer() : ind; }
-const pack = async (ids, name) => { const buf = Buffer.alloc(W * H * 4); for (let o = 0; o < W * H; o++) for (let c = 0; c < 4; c++) buf[o * 4 + c] = planes[ids[c]][o]; await sharp(buf, { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 9 }).toFile(`${outDir}/${animal}.${name}.png`); };
+// mask size: 512 by default (a 2x2 box average per channel; NOT sharp's resize, which premultiplies the alpha channel); A3D_MASK=1024 keeps the full atlas size
+const MS = Number(process.env.A3D_MASK ?? 512), F = W / MS;
+const pack = async (ids, name) => { const buf = Buffer.alloc(MS * MS * 4); for (let y = 0; y < MS; y++) for (let x = 0; x < MS; x++) for (let c = 0; c < 4; c++) { let sum = 0; for (let dy = 0; dy < F; dy++) for (let dx = 0; dx < F; dx++) sum += planes[ids[c]][(y * F + dy) * W + x * F + dx]; buf[(y * MS + x) * 4 + c] = Math.round(sum / (F * F)); } await sharp(buf, { raw: { width: MS, height: MS, channels: 4 } }).png({ compressionLevel: 9 }).toFile(`${outDir}/${animal}.${name}.png`); };
 await pack([1, 2, 3, 4], 'maskA'); await pack([5, 6, 7, 8], 'maskB');
-if (nStripe) { const jpg = await sharp(TD, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 90, mozjpeg: true }).toBuffer(); tex.setImage(new Uint8Array(jpg)).setMimeType('image/jpeg'); await new NodeIO().registerExtensions(ALL_EXTENSIONS).write(glbPath, doc); console.log('albedo cleaned in', glbPath, jpg.length, 'bytes'); }
+if (nStripe || nMaroon) { const jpg = await sharp(TD, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 90, mozjpeg: true }).toBuffer(); tex.setImage(new Uint8Array(jpg)).setMimeType('image/jpeg'); await new NodeIO().registerExtensions(ALL_EXTENSIONS).write(glbPath, doc); console.log('albedo cleaned in', glbPath, jpg.length, 'bytes'); }
 // ---------- debug images
 { const dbg = Buffer.alloc(W * H * 3); for (let o = 0; o < W * H; o++) { const c = cover[o] ? ID_COL[L2[o]] : [40, 40, 40]; const a = cover[o] ? 0.55 : 0; dbg[o * 3] = c[0] * (L2[o] ? 0.8 : 0.3) + TD[o * 3] * (L2[o] ? 0.2 : 0.7); dbg[o * 3 + 1] = c[1] * (L2[o] ? 0.8 : 0.3) + TD[o * 3 + 1] * (L2[o] ? 0.2 : 0.7); dbg[o * 3 + 2] = c[2] * (L2[o] ? 0.8 : 0.3) + TD[o * 3 + 2] * (L2[o] ? 0.2 : 0.7); if (!cover[o]) { dbg[o * 3] = dbg[o * 3 + 1] = dbg[o * 3 + 2] = 30; } } await sharp(dbg, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 85 }).toFile(`${outDir}/${animal}.debug-labels.jpg`); }
-writeFileSync(`${outDir}/${animal}.stats.json`, JSON.stringify({ animal, atlas: [W, H], calibration: cal, calibrationCost: +best.toFixed(2), train: nT, agree: `${agree}/${tot}`, stats }, null, 1));
+writeFileSync(`${outDir}/${animal}.stats.json`, JSON.stringify({ animal, atlas: [W, H], calibration: cal, calibrationCost: +best.toFixed(2), maskSize: MS, train: nT, agree: `${agree}/${tot}`, stats }, null, 1));
 console.log(JSON.stringify(stats));
