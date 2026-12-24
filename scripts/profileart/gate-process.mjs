@@ -14,7 +14,7 @@ const sharp = req('sharp');
 const [inp, out, ...rest] = process.argv.slice(2);
 const arg = (k, d) => (rest.includes(`--${k}`) ? Number(rest[rest.indexOf(`--${k}`) + 1]) : d);
 const CENTER = rest.includes('--center') ? rest[rest.indexOf('--center') + 1] : 'bbox';
-const HEIGHT = arg('height', 0), WIDTH = arg('width', 0), TRIS = arg('tris', 9000), TEX = arg('tex', 1024), YAW = arg('yaw', 0) * Math.PI / 180, Q = arg('q', 84), GRADE = arg('grade', 1), HULL = arg('hull', 0);
+const HEIGHT = arg('height', 0), WIDTH = arg('width', 0), TRIS = arg('tris', 9000), TEX = arg('tex', 1024), YAW = arg('yaw', 0) * Math.PI / 180, Q = arg('q', 84), GRADE = arg('grade', 1), HULL = arg('hull', 0), ERR = arg('err', 0.05), UVW = arg('uvw', 4), TINTK = arg('tintk', 0), TINT = rest.includes('--tint') ? rest[rest.indexOf('--tint') + 1] : '#6f9a5c';
 await MeshoptSimplifier.ready; await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
 const doc = await io.read(inp);
@@ -26,7 +26,7 @@ const before = idx.length / 3;
 const A = []; for (let v = 0; v < pos.length / 3; v++) A.push(nor[v * 3], nor[v * 3 + 1], nor[v * 3 + 2], uv[v * 2], uv[v * 2 + 1]);
 let I = idx, P = pos, At = A;
 if (before > TRIS) {
-  const [ni] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(idx), new Float32Array(pos), 3, new Float32Array(A), 5, [0.5, 0.5, 0.5, 4, 4], null, TRIS * 3, 0.05, []);
+  const [ni] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(idx), new Float32Array(pos), 3, new Float32Array(A), 5, [0.5, 0.5, 0.5, UVW, UVW], null, TRIS * 3, ERR, []);
   const map = new Map(); P = []; At = []; I = [];
   for (const v of ni) { if (!map.has(v)) { map.set(v, P.length / 3); P.push(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); At.push(...A.slice(v * 5, v * 5 + 5)); } I.push(map.get(v)); }
 }
@@ -83,6 +83,8 @@ if (GRADE) {
       const ls = 0.299 * sr + 0.587 * sg + 0.114 * sb, lp = 0.299 * r + 0.587 * g + 0.114 * b, sc = lp / Math.max(30, ls);
       r += (sr * sc - r) * t; g += (sg * sc - g) * t; b += (sb * sc - b) * t;
     }
+    // 3b. optional tint (the faces a single picture never showed come back olive/yellow): keep the pixel's lightness, move its colour toward --tint by --tintk
+    if (TINTK) { const tr = parseInt(TINT.slice(1, 3), 16), tg = parseInt(TINT.slice(3, 5), 16), tb = parseInt(TINT.slice(5, 7), 16), lt = 0.299 * tr + 0.587 * tg + 0.114 * tb, lp = 0.299 * r + 0.587 * g + 0.114 * b, sc = lp / Math.max(30, lt); r += (tr * sc - r) * TINTK; g += (tg * sc - g) * TINTK; b += (tb * sc - b) * TINTK; }
     // 4. paper grain
     const gr = (rnd() - 0.5) * 5; d[i * 3] = Math.max(0, Math.min(255, r + gr)); d[i * 3 + 1] = Math.max(0, Math.min(255, g + gr)); d[i * 3 + 2] = Math.max(0, Math.min(255, b + gr));
   }
