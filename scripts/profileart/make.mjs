@@ -1402,5 +1402,30 @@ if (TASK === 's8') {
   }
 }
 
+// ---- B8: white BOOTS with robe-colour accents (edit of the sneaker image; refs b8-<id>.jpg). env ANIMALS = subset ----
+if (TASK === 'b8') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.0;
+  const ACC = { cat: 'soft lavender-violet', wolf: 'soft blue', dog: 'soft sage-olive green', rabbit: 'soft sakura pink', bear: 'soft egg-yellow', sheep: 'soft apricot orange', tiger: 'pale sky blue', deer: 'soft mint turquoise', fox: 'soft vermilion red' };
+  const pr = (id) => `EDIT the reference picture: keep EVERYTHING exactly the same (identity, face, ears, sunglasses, markings, body, pose, robe, clasp, cords, tassels, trousers, tail, drawing touch, cream background, position and size). The ONLY change is the SHOES: replace the sneakers by ankle BOOTS with the same chunky rounded boot shape and size as classic storybook leather boots (shaft up to the ankle, rounded toe, small sole), but coloured WHITE (soft white leather-like with gentle shading) with ${ACC[id]} accents: a ${ACC[id]} cuff band around the top of the boot, ${ACC[id]} laces, and a thin ${ACC[id]} line along the sole. The dark trousers stay unchanged and end where they ended. NO brown anywhere on the shoes, no sneakers. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const ids = (process.env.ANIMALS || 'cat,wolf,dog').split(',');
+  for (const id of ids) {
+    if (!ACC[id]) { log(`b8-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
+    const p = pr(id);
+    const refs = [uri(readFileSync(`${R}b8-${id}.jpg`))];
+    writeFileSync(`${OUT}/prompt-b8-${id}.txt`, p);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/b8-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`b8-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`b8-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
