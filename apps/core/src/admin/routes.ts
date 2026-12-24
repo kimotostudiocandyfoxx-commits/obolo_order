@@ -9,8 +9,9 @@ import { CoreError, notFound } from '../errors';
 import type { MediaBackend } from '../media/backend';
 import { adminGate, audit, type AdminDeps } from './guard';
 import { grantMana } from '../money/mana';
+import { sweepAll } from '../money/expiry';
 import { decideRecovery, listRecoveries } from './recovery';
-import { createInvites, holdWork, hideMessage, listInvites, listReports, recentAudit, revokeInvite, setReportState, setSuspended, stats, type InviteStatus } from './service';
+import { createInvites, holdWork, memberMana, hideMessage, listInvites, listReports, recentAudit, revokeInvite, setReportState, setSuspended, stats, type InviteStatus } from './service';
 
 const Id = z.guid().transform((s) => s.toLowerCase());
 const Limit = z.coerce.number().int().min(1).max(200).default(50);
@@ -63,13 +64,30 @@ export function registerAdminRoutes(app: FastifyInstance, d: AdminDeps & { backe
   app.post('/v1/admin/mana/grant', async (req, reply) => {
     const { ipHash } = await gate(req);
     const key = z.string().min(8).max(100).regex(/^[A-Za-z0-9:_.-]+$/).parse(req.headers['idempotency-key']);
-    const b = z.object({ userId: Id, mana: z.number().min(0.1).max(1000).multipleOf(0.1), note: z.string().trim().max(200).optional() }).strict().parse(req.body);
+    const b = z.object({ userId: Id, mana: z.number().min(0.1).max(1000).multipleOf(0.1), /** required: it shows in the operator's ledger view (never to the member) */ note: z.string().trim().min(1).max(200) }).strict().parse(req.body);
     const [u] = await d.db.select({ id: users.id }).from(users).where(eq(users.id, b.userId)).limit(1);
     if (!u) throw notFound('Member not found');
     const tenths = Math.round(b.mana * 10);
-    await grantMana(d.db, { test, now: d.clock(), monthlyBuysWorks: true }, { userId: b.userId, bucket: 'operator', tenths, reason: 'operator_grant', key: `admin-grant:${key}`, refType: 'admin', refId: key, meta: { note: b.note ?? null } });
-    await audit(d, ipHash, 'mana.grant', { type: 'user', id: b.userId }, { tenths });
+    await grantMana(d.db, { test, now: d.clock(), monthlyBuysWorks: true, expiryMonths: d.cfg.EXPIRY_MONTHS }, { userId: b.userId, bucket: 'operator', tenths, reason: 'operator_grant', key: `admin-grant:${key}`, refType: 'admin', refId: key, meta: { note: b.note } });
+    await audit(d, ipHash, 'mana.grant', { type: 'user', id: b.userId }, { tenths, note: b.note });
     return reply.status(201).send({ ok: true, tenths });
+  });
+
+  // one member's mana (read-only; every look is an audit row): balances by bucket, held, lots with dates, ledger rows, charges
+  app.get('/v1/admin/accounts/:id/mana', async (req) => {
+    const { ipHash } = await gate(req);
+    const { id } = z.object({ id: Id }).parse(req.params);
+    const q = z.object({ limit: Limit.optional(), offset: z.coerce.number().int().min(0).max(100_000).default(0) }).parse(req.query);
+    const r = await memberMana(d.db, id, d.clock(), { limit: q.limit ?? 100, offset: q.offset });
+    await audit(d, ipHash, 'mana.view', { type: 'user', id }, { rows: r.rows.length, offset: q.offset });
+    return r;
+  });
+  // the expiry sweep, by hand: mana past its date is taken out of the balances (idempotent; nothing schedules it yet)
+  app.post('/v1/admin/mana/sweep', async (req) => {
+    const { ipHash } = await gate(req);
+    const r = await sweepAll(d.db, { test, now: d.clock(), monthlyBuysWorks: true, expiryMonths: d.cfg.EXPIRY_MONTHS }, 500);
+    await audit(d, ipHash, 'mana.sweep', undefined, r);
+    return r;
   });
 
   // reports

@@ -11,11 +11,11 @@ type Net = { baseUrl?: string; fetchImpl?: typeof fetch };
 export function createAdminClient(token: string, net: Net = {}) {
   const base = (net.baseUrl ?? CORE_URL).replace(/\/+$/, '');
   const doFetch = net.fetchImpl ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
-  async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<AdminRes<T>> {
+  async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown, extra: Record<string, string> = {}): Promise<AdminRes<T>> {
     if (!base) return { ok: false, error: { status: 0, code: 'UPSTREAM_UNAVAILABLE' } };
     let res: Response;
     try {
-      res = await doFetch(`${base}${path}`, { method, headers: { accept: 'application/json', 'x-admin-token': token, ...(method === 'POST' ? { 'content-type': 'application/json' } : {}) }, body: method === 'POST' ? JSON.stringify(body ?? {}) : undefined, signal: typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(15_000) : undefined });
+      res = await doFetch(`${base}${path}`, { method, headers: { accept: 'application/json', 'x-admin-token': token, ...extra, ...(method === 'POST' ? { 'content-type': 'application/json' } : {}) }, body: method === 'POST' ? JSON.stringify(body ?? {}) : undefined, signal: typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(15_000) : undefined });
     } catch {
       return { ok: false, error: { status: 0, code: 'UPSTREAM_UNAVAILABLE' } };
     }
@@ -38,12 +38,30 @@ export function createAdminClient(token: string, net: Net = {}) {
     decideRecovery: (id: string, approve: boolean) => call<{ ok: true }>('POST', `/v1/admin/recoveries/${id}/${approve ? 'approve' : 'reject'}`),
     lookup: (email: string) => call<{ id: string; displayName: string; status: string; createdAt: string; emailHint: string | null }>('POST', '/v1/admin/accounts/lookup', { email }),
     audit: () => call<{ items: { id: string; at: string; action: string; targetType: string | null; targetId: string | null }[] }>('GET', '/v1/admin/audit?limit=30'),
+    memberMana: (id: string, offset = 0, limit = 100) => call<AdminMana>('GET', `/v1/admin/accounts/${id}/mana?limit=${limit}&offset=${offset}`),
+    grantMana: (userId: string, mana: number, note: string, key: string) => call<{ ok: true; tenths: number }>('POST', '/v1/admin/mana/grant', { userId, mana, note }, { 'idempotency-key': key }),
+    sweepMana: () => call<{ lots: number; tenths: number; more: boolean }>('POST', '/v1/admin/mana/sweep'),
     purge: () => call<{ done: number; waiting: number }>('POST', '/v1/admin/purge'),
   };
 }
 export type AdminClient = ReturnType<typeof createAdminClient>;
 
-export type AdminStats = { members: number; signedUpToday: number; suspended: number; deletionPending: number; invitesOpen: number; invitesUsed: number; reportsOpen: number; recoveriesWaiting: number };
+export type AdminManaTotals = { issuedTenths: { invite: number; operator: number; purchase: number; monthly: number }; spentTenths: number; expiredTenths: number; expiringIn30dTenths: number; heldTenths: number; absorbedYen: number };
+export type AdminMana = {
+  userId: string; displayName: string; status: string;
+  balances: { operator: number; monthly: number; gift: number; gem: number; total: number; spendable: number; held: number; openHolds: number };
+  lots: { id: string; bucket: string; kind: string; source: string; issuedAt: string; expiresAt: string; amountTenths: number; remainingTenths: number; expiredTenths: number; note: string | null; expired: boolean }[];
+  rows: { at: string; reason: string; purpose: string | null; deltaTenths: number; balanceAfterTenths: number; returnedTenths: number; capped: boolean; buckets: Record<string, number>; note: string | null; txId: string }[];
+  total: number; hasMore: boolean;
+  charges: { at: string; purpose: string; costYen: number; feeBps: number; marginBps: number; uncappedTenths: number; chargedTenths: number; capped: boolean; absorbedYen: number }[];
+};
+/** one member's ledger rows as CSV text (an operator download; made in the browser, nothing is uploaded) */
+export function manaCsv(rows: AdminMana['rows']): string {
+  const q = (v: string | number | null) => (v === null ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  const head = ['at', 'reason', 'purpose', 'delta_tenths', 'balance_after_tenths', 'returned_tenths', 'capped', 'note'];
+  return [head.join(','), ...rows.map((r) => [r.at, r.reason, r.purpose, r.deltaTenths, r.balanceAfterTenths, r.returnedTenths, r.capped ? 1 : 0, r.note].map(q).join(','))].join('\n') + '\n';
+}
+export type AdminStats = { mana?: AdminManaTotals; members: number; signedUpToday: number; suspended: number; deletionPending: number; invitesOpen: number; invitesUsed: number; reportsOpen: number; recoveriesWaiting: number };
 export type AdminInvite = { id: string; status: 'open' | 'used' | 'expired' | 'revoked'; note: string | null; createdAt: string; expiresAt: string | null; usedAt: string | null };
 export type AdminReport = {
   id: string; kind: 'message' | 'work' | 'user'; reason: string; detail: string | null; state: string; createdAt: string; reportsAboutThisPerson: number;

@@ -5,6 +5,11 @@ import type { Db } from '../db/db';
 import { users, works } from '../db/schema';
 import { reports } from '../db/schema-chat';
 import { adminAudit } from '../db/schema-account';
+import { accounts, ledgerEntries, ledgerTxs, manaCharges, manaHolds, manaLots } from '../db/schema-money';
+import { expiryTotals } from '../money/expiry';
+import { manaHistoryPage, balancesOf, totalOf } from '../money/mana';
+import { spendableOf } from '../money/lots';
+import { heldTotal } from '../money/wallet';
 import { rows, uid } from '../chat/sql';
 import { deleteCopiesOfMessage } from '../bluena/service';
 import { CoreError, notFound } from '../errors';
@@ -33,7 +38,57 @@ export async function stats(db: Db, now: Date) {
       (SELECT count(*) FROM email_recoveries WHERE state = 'verified')::text AS recoveries_waiting`,
   );
   const n = (k: string) => Number(r?.[k] ?? 0);
-  return { members: n('members'), signedUpToday: n('signed_up_today'), suspended: n('suspended'), deletionPending: n('deletion_pending'), invitesOpen: n('invites_open'), invitesUsed: n('invites_used'), reportsOpen: n('reports_open'), recoveriesWaiting: n('recoveries_waiting') };
+  const mana = await manaStats(db, now);
+  return { mana, members: n('members'), signedUpToday: n('signed_up_today'), suspended: n('suspended'), deletionPending: n('deletion_pending'), invitesOpen: n('invites_open'), invitesUsed: n('invites_used'), reportsOpen: n('reports_open'), recoveriesWaiting: n('recoveries_waiting') };
+}
+
+/** mana totals for the operator: sums only, no member, no e-mail */
+export async function manaStats(db: Db, now: Date) {
+  const bySource = await rows<{ reason: string; n: string }>(
+    db,
+    sql`SELECT t.reason, sum(e.delta)::text AS n FROM ledger_entries e JOIN accounts a ON a.id = e.account_id JOIN ledger_txs t ON t.id = e.tx_id
+        WHERE a.user_id IS NOT NULL AND a.type IN ('mana_monthly','mana_gem','mana_gift','mana_operator') AND t.reason IN ('invite_gift','operator_grant','gem_purchase','monthly_grant','test_grant','order_refund') GROUP BY t.reason`,
+  );
+  const issued: Record<string, number> = { invite_gift: 0, operator_grant: 0, gem_purchase: 0, monthly_grant: 0 };
+  for (const r of bySource) if (r.reason in issued) issued[r.reason] = Number(r.n);
+  const [sink] = await rows<{ spent: string; expired: string }>(
+    db,
+    sql`SELECT coalesce(sum(e.delta) FILTER (WHERE t.reason NOT IN ('expire','expiry_reset')), 0)::text AS spent, coalesce(sum(e.delta) FILTER (WHERE t.reason IN ('expire','expiry_reset')), 0)::text AS expired
+        FROM ledger_entries e JOIN accounts a ON a.id = e.account_id JOIN ledger_txs t ON t.id = e.tx_id WHERE a.type = 'platform_mana_sink'`,
+  );
+  const [absorbed] = await db.select({ micro: sql<string>`coalesce(sum(${manaCharges.absorbedMicroYen}), 0)::text` }).from(manaCharges);
+  const [held] = await db.select({ b: accounts.balance }).from(accounts).where(sql`${accounts.type} = 'platform_mana_hold'`).limit(1);
+  const ex = await expiryTotals(db, now);
+  return {
+    /** tenths of mana put into members' hands, by source */
+    issuedTenths: { invite: issued.invite_gift, operator: issued.operator_grant, purchase: issued.gem_purchase, monthly: issued.monthly_grant },
+    spentTenths: Number(sink?.spent ?? 0),
+    expiredTenths: ex.expiredTenths,
+    expiringIn30dTenths: ex.expiringIn30dTenths,
+    heldTenths: held?.b ?? 0,
+    absorbedYen: Math.round(Number(absorbed?.micro ?? 0) / 10_000) / 100,
+  };
+}
+
+/** one member's mana for the operator: balances (by bucket), what is held, the lots with their dates, every ledger row and every charge. Read-only. */
+export async function memberMana(db: Db, userId: string, now: Date, o: { limit: number; offset: number }) {
+  const [u] = await db.select({ id: users.id, name: users.displayName, status: users.status }).from(users).where(eq(users.id, userId)).limit(1);
+  if (!u) throw notFound('Account not found');
+  const [bal, held, spendable, lots, hist, charges, holds] = await Promise.all([
+    balancesOf(db, userId), heldTotal(db, userId), spendableOf(db, userId, now),
+    db.select().from(manaLots).where(eq(manaLots.userId, userId)).orderBy(desc(manaLots.issuedAt)),
+    manaHistoryPage(db, userId, { limit: o.limit, offset: o.offset, operator: true }),
+    db.select().from(manaCharges).where(eq(manaCharges.userId, userId)).orderBy(desc(manaCharges.createdAt)).limit(200),
+    db.select({ n: sql<number>`count(*)::int` }).from(manaHolds).where(sql`${manaHolds.userId} = ${userId} AND ${manaHolds.state} = 'held'`),
+  ]);
+  return {
+    userId, displayName: u.name, status: u.status,
+    balances: { operator: bal.operator, monthly: bal.monthly, gift: bal.gift, gem: bal.gem, total: totalOf(bal), spendable, held, openHolds: holds[0]?.n ?? 0 },
+    lots: lots.map((l) => ({ id: l.id, bucket: l.bucket, kind: l.kind, source: l.source, issuedAt: l.issuedAt.toISOString(), expiresAt: l.expiresAt.toISOString(), amountTenths: l.amountTenths, remainingTenths: l.remainingTenths, expiredTenths: l.expiredTenths, note: l.note, expired: l.expiresAt <= now })),
+    rows: hist.items.map((h) => ({ at: h.at.toISOString(), reason: h.reason, purpose: h.purpose ?? null, deltaTenths: h.delta, balanceAfterTenths: h.balanceAfter, returnedTenths: h.returned ?? 0, capped: !!h.capped, buckets: h.buckets ?? {}, note: h.note ?? null, txId: h.txId })),
+    total: hist.total, hasMore: hist.hasMore,
+    charges: charges.map((c) => ({ at: c.createdAt.toISOString(), purpose: c.purpose, costYen: c.costMicroYen / 1e6, feeBps: c.feeBps, marginBps: c.marginBps, uncappedTenths: c.uncappedTenths, chargedTenths: c.chargedTenths, capped: c.capped, absorbedYen: c.absorbedMicroYen / 1e6 })),
+  };
 }
 
 // --- invites ----------------------------------------------------------------------------------------------------------------------

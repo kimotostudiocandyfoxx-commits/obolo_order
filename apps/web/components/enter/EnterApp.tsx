@@ -6,6 +6,7 @@ import { PlateButton, Backdrop } from '@/components/profile/ui';
 import { FONT, TOKENS } from '@/components/profile/theme';
 import { EntryNav } from './EntryNav';
 import { ProfileSheet } from './ProfileSheet';
+import { ManaExpiryBanner } from '@/components/profile/ManaExpiryBanner';
 import { coreActive, coreDevUser } from '@/lib/core/flag';
 import { coreSession } from '@/lib/core/session';
 import { logout } from '@/lib/core/authClient';
@@ -70,6 +71,7 @@ export function EnterApp() {
     return (
       <>
         <Plaza defaults={PLAZA_DEFAULTS} onPhaseChange={setPhase} />
+        {phase === 'plaza' && !sheet && <ManaExpiryBanner fixed />}
         <EntryNav visible={phase === 'plaza' && !sheet} onGo={go} />
         {sheet && <ProfileSheet onClose={() => setSheet(false)} onLogout={() => void out()} busy={busy} />}
       </>

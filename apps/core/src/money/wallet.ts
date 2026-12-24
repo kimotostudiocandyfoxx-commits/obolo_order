@@ -4,8 +4,9 @@ import { manaCharges, manaHolds } from '../db/schema-money';
 import { CoreError } from '../errors';
 import { uuidv7 } from '../ids';
 import { makingPriceTenths, type PriceRule } from './formulas';
-import { HOLD_ACCT, SPEND_ORDER, assertAmount, bucketAcct, splitSpend, type Taken } from './mana';
-import { platformAcct, postTx, type PostResult, type Q } from './ledger';
+import { HOLD_ACCT, SPEND_ORDER, assertAmount, bucketAcct, monthsOf, type Taken } from './mana';
+import { createLot, returnToLots, spendableLots, splitFromLots, takeFromLots, type LotTake } from './lots';
+import { lockUserMoney, platformAcct, postTx, type PostResult, type Q } from './ledger';
 import type { MoneyCtx } from './mana';
 
 /**
@@ -44,12 +45,16 @@ export async function heldTotal(q: Q, userId: string): Promise<number> {
 export async function placeHold(q: Q, c: MoneyCtx, o: { userId: string; purpose: string; holdKey: string; maxTenths: number; refType?: string; refId?: string }): Promise<{ hold: HoldRow; replayed: boolean }> {
   assertAmount(o.maxTenths);
   return q.transaction(async (tx) => {
+    await lockUserMoney(tx, o.userId, c.test, c.now);
     const again = await findHold(tx, o.userId, o.holdKey);
     if (again) {
       if (again.maxTenths !== o.maxTenths || again.purpose !== o.purpose) throw new CoreError('IDEMPOTENCY_CONFLICT', 'This hold key was used for a different hold');
       return { hold: again, replayed: true };
     }
-    let taken: Taken = { operator: 0, monthly: 0, gift: 0, gem: 0 };
+    // the hold takes from the unexpired lots, earliest expiry first (expired lots are never touched)
+    const s = splitFromLots(await spendableLots(tx, o.userId, c.now), o.maxTenths);
+    if (s.short > 0) throw new CoreError('MANA_SHORT', 'Not enough mana');
+    const taken: Taken = { ...s.perBucket };
     await postTx(tx, {
       key: `hold:${o.userId}:${o.holdKey}`,
       fingerprint: `hold:${o.userId}:${o.purpose}:${o.maxTenths}`,
@@ -61,16 +66,12 @@ export async function placeHold(q: Q, c: MoneyCtx, o: { userId: string; purpose:
       test: c.test,
       now: c.now,
       accounts: accountsOf(o.userId),
-      plan: (bal) => {
-        const s = splitSpend(Object.fromEntries(SPEND_ORDER.map((b) => [b, bal(bucketAcct(o.userId, b))])), o.maxTenths, 'making', true);
-        if (s.short > 0) throw new CoreError('MANA_SHORT', 'Not enough mana');
-        taken = { operator: s.operator, monthly: s.monthly, gift: s.gift, gem: s.gem };
-        return [...SPEND_ORDER.map((b) => ({ account: bucketAcct(o.userId, b), delta: -s[b] })), { account: HOLD_ACCT, delta: o.maxTenths }];
-      },
+      plan: () => [...SPEND_ORDER.map((b) => ({ account: bucketAcct(o.userId, b), delta: -s.perBucket[b] })), { account: HOLD_ACCT, delta: o.maxTenths }],
     });
+    await takeFromLots(tx, s.perLot);
     const [hold] = await tx
       .insert(manaHolds)
-      .values({ id: uuidv7(c.now.getTime()), userId: o.userId, purpose: o.purpose, holdKey: o.holdKey, refType: o.refType ?? null, refId: o.refId ?? null, maxTenths: o.maxTenths, taken, test: c.test, createdAt: c.now })
+      .values({ id: uuidv7(c.now.getTime()), userId: o.userId, purpose: o.purpose, holdKey: o.holdKey, refType: o.refType ?? null, refId: o.refId ?? null, maxTenths: o.maxTenths, taken, takenLots: s.perLot, test: c.test, createdAt: c.now })
       .returning();
     return { hold, replayed: false };
   });
@@ -116,6 +117,9 @@ export function splitCharge(taken: Taken, charged: number): { pay: Taken; back: 
 export async function finishHold(q: Q, c: MoneyCtx, o: FinishInput): Promise<FinishResult> {
   if (!Number.isFinite(o.costMicroYen) || o.costMicroYen < 0) throw new CoreError('BAD_REQUEST', 'Cost must be zero or more');
   return q.transaction(async (tx) => {
+    const [h0] = await tx.select({ userId: manaHolds.userId }).from(manaHolds).where(eq(manaHolds.id, o.holdId)).limit(1);
+    if (!h0) throw new CoreError('NOT_FOUND', 'Hold not found');
+    await lockUserMoney(tx, h0.userId, c.test, c.now);
     const [h] = await tx.select().from(manaHolds).where(eq(manaHolds.id, o.holdId)).for('update').limit(1);
     if (!h) throw new CoreError('NOT_FOUND', 'Hold not found');
     if (h.state !== 'held') {
@@ -130,7 +134,19 @@ export async function finishHold(q: Q, c: MoneyCtx, o: FinishInput): Promise<Fin
     const chargedCostMicro = o.delivered ? (capped ? Math.floor((h.maxTenths * 1_000_000 * 10_000) / (10 * (10_000 + o.rule.marginBps)) * (1 - o.rule.feeBps / 10_000)) : cost) : 0;
     const absorbed = Math.max(0, cost - chargedCostMicro);
     const taken = h.taken as Taken;
-    const { pay, back } = splitCharge(taken, charged);
+    // the charge comes out of the lots the hold took from, earliest expiry first; what is not charged goes back to the SAME lots (original expiry)
+    const lotsTaken = (h.takenLots ?? []) as LotTake[];
+    const lotBack: { id: string; t: number }[] = [];
+    const back: Taken = { operator: 0, monthly: 0, gift: 0, gem: 0 };
+    let toPay = charged;
+    for (const x of lotsTaken) {
+      const p = Math.min(x.t, toPay);
+      toPay -= p;
+      lotBack.push({ id: x.id, t: x.t - p });
+      back[x.bucket as keyof Taken] += x.t - p;
+    }
+    // a hold made before lots existed has no lot record: its rest goes back by bucket (below)
+    if (lotsTaken.length === 0) Object.assign(back, splitCharge(taken, charged).back);
     const total = sum(taken);
     const r: PostResult = await postTx(tx, {
       key: `finish:${h.id}`,
@@ -149,7 +165,8 @@ export async function finishHold(q: Q, c: MoneyCtx, o: FinishInput): Promise<Fin
         ...SPEND_ORDER.filter((b: Bucket) => back[b] > 0).map((b: Bucket) => ({ account: bucketAcct(h.userId, b), delta: back[b] })),
       ],
     });
-    void pay;
+    if (lotsTaken.length > 0) await returnToLots(tx, lotBack);
+    else for (const b of SPEND_ORDER) if (back[b] > 0) await createLot(tx, { userId: h.userId, bucket: b, source: 'hold_return', tenths: back[b], issuedAt: c.now, months: monthsOf(c), test: c.test, refType: 'mana_hold', refId: h.id });
     await tx.update(manaHolds).set({ state: o.delivered ? 'settled' : 'released', chargedTenths: charged, costMicroYen: cost, finishedAt: c.now }).where(eq(manaHolds.id, h.id));
     await tx.insert(manaCharges).values({
       id: uuidv7(c.now.getTime()), userId: h.userId, holdId: h.id, purpose: h.purpose, provider: o.provider ?? null, usdMicro: o.usdMicro ?? null,

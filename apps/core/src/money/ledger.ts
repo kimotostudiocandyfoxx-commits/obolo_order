@@ -14,7 +14,7 @@ export type Unit = 'mana_tenths' | 'yen_hundredths';
 export type Reason =
   | 'monthly_grant' | 'gem_purchase' | 'test_grant' | 'making' | 'making_refund' | 'storage' | 'expiry_reset'
   | 'work_purchase' | 'work_sale' | 'work_fee' | 'refund' | 'seller_leaves' | 'payout'
-  | 'invite_gift' | 'operator_grant' | 'hold' | 'hold_release' | 'settle' | 'order_refund';
+  | 'invite_gift' | 'operator_grant' | 'hold' | 'hold_release' | 'settle' | 'order_refund' | 'expire';
 
 export const UNIT_OF: Readonly<Record<AccountType, Unit>> = {
   mana_monthly: 'mana_tenths',

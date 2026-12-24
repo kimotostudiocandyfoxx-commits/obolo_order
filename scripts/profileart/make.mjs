@@ -303,5 +303,58 @@ if (TASK === 'ears') { // final 8 (env ANIMALS=dog,cat,... to run a subset, e.g.
   const items = Object.keys(MIRRORS).filter((id) => existsSync(`${OUT}/mirror-ears-${id}.webp`)).map((id) => ({ file: `${OUT}/mirror-ears-${id}.webp`, label: id }));
   if (items.length) await sheet(items, 4, 360, `${OUT}/sheet-mirror-ears.webp`, '#b9b2cf');
 }
+if (TASK === 'temple') { // Temple on Earth: 4 portrait background directions (GPT image high, 1024x1536), no cut
+  const EST = 12; // yen per image, portrait high (estimate; real cost is logged)
+  const BASE = 'A portrait-format background painting for a phone app screen, a calm scene with NO characters. The lower third of the picture is a quiet, simple, open and uncluttered area (floor, grass or water in soft flat colour) where buttons will be placed later. In the middle of the picture there is a clear, empty, flat spot for a small central altar-desk, left free. The mood is a secret society hideout: warm, cosy, gentle, a little mysterious, NOT scary, NOT religious (no crosses, no real religious symbols, no torii, no statues of people), young and soft. ';
+  const SHOTS = [
+    ['temple1', 'Scene: a small round moonlit shrine-like stone temple with a soft rounded roof and a few steps, standing on a green grassy hill on Earth at dusk. We look up from the ground: a huge pale Moon fills the upper part of the sky with tiny stars, a few small distant planets visible. Gentle fireflies as tiny flat dots. Pale grass path leads to the open flat stone area in the middle. '],
+    ['temple2', 'Scene: a hidden underground library-hall of the secret society, tall shelves of books curving along the walls, many small paper lanterns floating in the air in warm cream and pale pink, and a large round window high on the back wall showing a night sky with small colourful planets. Warm wooden floor and a soft round rug in the lower area, a flat round table spot in the middle. '],
+    ['temple3', 'Scene: a rooftop tea-house observatory of the secret society at night, a small wooden pavilion with a rounded roof and open sides, a brass telescope pointing at the starry sky and a big Moon, strings of small paper charms and paper lanterns hanging from the beams, a low wooden tea table spot in the middle, a wooden deck floor and soft rooftop tiles in the lower area. '],
+    ['temple4', 'Scene: a cave temple, a smooth soft-rounded cave opening with pale stone arches and a few small hanging lanterns, in the middle a still pool of water that reflects small colourful planets and stars from an opening in the cave ceiling, a flat stone platform in the middle, calm shallow water and flat stones in the lower area. '],
+  ];
+  const tries = [];
+  for (const [id, scene] of SHOTS) {
+    if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}), stopping`); break; }
+    if (DRY) { log(`${id}: DRY estimate ¥${EST}`); spent += EST; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: STYLE + BASE + scene + HARD, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' } });
+      spent += g.yen;
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'inside' }).webp({ quality: 86 }).toBuffer();
+      writeFileSync(`${OUT}/${id}.webp`, out);
+      tries.push({ file: `${OUT}/${id}.webp`, label: id });
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 400)}`); }
+  }
+}
+
+if (TASK === 'hq') { // Temple on Earth HQ: 4 portrait paintings re-made from the owner's old dark designs (reference images used for LAYOUT only). env HQ_IDS=exterior,gate,hall,monban to re-roll a subset
+  const EST = 7.5; // yen per image, GPT image high portrait with reference (earlier temple run about 6.6)
+  const { readFileSync } = await import('node:fs');
+  const R = (f) => `data:image/jpeg;base64,${readFileSync(`scripts/profileart/ref-hq/${f}`).toString('base64')}`;
+  const BASE = 'A portrait-format storybook background painting for a phone app screen. The reference image is ONLY a layout guide for the composition: repaint everything completely in a totally different mood. Ignore its black and gold colours, its darkness, glow, neon, metal and gothic look. The new painting is bright, daytime, soft, kind and cute, in cream, lavender, mint, soft pink, pale sky blue and a little pale gold, a calm and gentle fairy-tale world for young women and children, NOT dark, NOT gold-black, no glow, no bloom, no lens flare, no neon, no glossy mirror reflections, no crowds, no text. All key elements stay inside the middle 70 percent of the width. The lower third of the picture stays a quiet, simple, open area in soft flat colour where buttons will be placed later. ';
+  const SHOTS = {
+    exterior: { ref: 'aerial.jpg', scene: 'Scene (keep the reference layout): high three-quarter view of the secret society headquarters of Obolo Order standing ALONE in the middle of a vast endless green meadow under a soft pale blue sky with a few fluffy cream clouds. A huge rounded glass-crystal dome with pale lavender and mint glass panes and thin cream ribs is the main building. Around the dome a ring of tall slim friendly pastel towers with rounded pointed tops in cream, pink and lavender. At the BACK, on top of the dome area on a low round cream platform, stands a cute rounded pastel rocket (cream body, soft pink nose cone and fins, mint window) with a thin soft pale-gold ring standing behind it like a halo. In front of the dome is a small arched entrance gate with a tiny ringed-planet emblem, and a gentle path of pale stepping stones winds through the grass from the bottom of the picture up to the gate. Wildflowers and soft grass all around, distant low hills at the horizon. The lower third is just grass and the beginning of the path, empty. ' },
+    gate: { ref: 'gate.jpg', scene: 'Scene (keep the reference layout): the view from the pale stone path in the grass looking straight at the entrance gate of the headquarters. A big friendly arch gate in cream stone with soft pastel trim and a small ringed-planet emblem at the top, on both sides tall slim towers with rounded tops in cream, pink and lavender softened into friendly shapes, flowering vines on them. Through the arch we see the rounded pastel glass dome glimmering in the distance. The path of pale stones leads from the bottom to the gate through a vast green meadow with wildflowers, soft sky with fluffy clouds. The upper part of the sky is clear and empty (a title will be placed there). The lower third is just grass and the path, empty. ' },
+    hall: { ref: 'hall.jpg', scene: 'Scene (keep the reference layout): the interior of the crystal-dome headquarters seen from its entrance, symmetrical. A grand central hall with tall soft round pillars in cream and lavender, a high ceiling made of pale glass crystal panes letting in soft daylight, small paper-like lanterns in pale pink and cream along the sides, a soft round halo-ring emblem on the far wall. At the FAR END of the hall, on a low round cream platform with a few wide steps, stands a cute rounded pastel rocket (cream body, soft pink nose cone and fins, mint window), the centre of the picture. The floor is pale cream and lavender stone tiles, matte with only very soft faint reflections, no mirror glare. A low flat spot in the middle for a small desk is left free. The lower third is the plain pale floor, empty. ' },
+    monban: { ref: 'monban.jpg', scene: 'Scene (keep the reference pose and framing): a cute gentle gatekeeper named Monban stands centred, facing us, in the hall of the headquarters (cream pillars, soft glass ceiling, soft halo ring behind him). He is SHORT and ROUND in the cute chibi proportions of a picture book, a plump little figure wearing a big soft hooded cloak in lavender with a cream trim, the hood is deep and the inside is a soft shadow in a deeper lavender with NO face, NO mouth, NO nose, only ONE single big friendly round eye emblem (a gentle cream and pale gold eye shape) on the hood. Small round mitten hands peek out of the wide sleeves. A small ringed-planet badge on the chest. Friendly and kind, not scary. The floor is pale and matte. The lower third is an empty plain pale floor where a dialogue box will be placed. ' },
+  };
+  const ids = (process.env.HQ_IDS || Object.keys(SHOTS).join(',')).split(',');
+  const tries = [];
+  for (const id of ids) {
+    const sh = SHOTS[id]; if (!sh) { log(`${id}: unknown`); continue; }
+    if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}), stopping`); break; }
+    if (DRY) { log(`${id}: DRY estimate ¥${EST}`); spent += EST; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: STYLE.replace('soft cream and indigo palette', 'soft pastel palette of cream, lavender, mint, pink and pale sky blue') + BASE + sh.scene + HARD.replace('no people, ', 'no crowds, ').replace('no faces, ', ''), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: [R(sh.ref)] } });
+      spent += g.yen;
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'inside' }).webp({ quality: 86 }).toBuffer();
+      writeFileSync(`${OUT}/hq-${id}${process.env.HQ_SUFFIX || ''}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`hq-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`hq-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 400)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);

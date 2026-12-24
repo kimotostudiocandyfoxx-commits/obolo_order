@@ -33,7 +33,27 @@ export const ManaHistoryItem = z.object({
   purpose: z.string().optional(),
   /** a settled job: what the member was charged was capped at the maximum shown before it started */
   capped: z.boolean().optional(),
+  /** a settle / a job that delivered nothing: how much of the mana set aside went back to the balance */
+  returnedTenths: z.number().int().optional(),
 });
+/** mana that ends on one Japan day (all lots with that date); `days` = days from today (0 = the end of today), `warn` = 14 / 7 / 3 / 1 when inside that step */
+export const ManaExpiryItem = z.object({ at: z.number(), tenths: z.number().int().positive(), days: z.number().int(), warn: z.number().int().nullable() });
+export type ManaExpiryItem = z.infer<typeof ManaExpiryItem>;
+export const ManaExpiryDto = z.object({
+  /** EXPIRY_MONTHS: mana ends this many months after it was issued (never more than 6) */
+  months: z.number().int(),
+  warnDays: z.array(z.number().int()),
+  /** the core's clock, ms: the web counts days from this, never from the device */
+  now: z.number(),
+  /** the next few dates, soonest first */
+  soon: z.array(ManaExpiryItem),
+  /** how many dates there are in all (the full list: GET /v1/me/mana/expiry) */
+  dates: z.number().int(),
+  /** mana that ends inside the widest warning step, and the step the soonest date is in (null = nothing near) */
+  warnTenths: z.number().int(),
+  warn: z.number().int().nullable(),
+});
+export type ManaExpiryDto = z.infer<typeof ManaExpiryDto>;
 export const ManaDto = z.object({
   monthlyTenths: z.number().int().nonnegative(),
   gemTenths: z.number().int().nonnegative(),
@@ -48,6 +68,8 @@ export const ManaDto = z.object({
   /** unpaid storage fee (tenths); while above 0 new works and uploads are refused, posted works stay */
   storageDebtTenths: z.number().int().nonnegative(),
   history: z.array(ManaHistoryItem),
+  /** when mana ends (stage 6A-2); absent from older servers */
+  expiry: ManaExpiryDto.optional(),
 });
 export type ManaDto = z.infer<typeof ManaDto>;
 
@@ -61,6 +83,10 @@ export const AvatarPriceDto = z.object({
   marginBps: z.number().int(),
   balanceTenths: z.number().int().nonnegative(),
   enough: z.boolean(),
+  /** the short line under the maximum, from the core ('じっぴに もとづくよ'); the web shows no percent */
+  note: z.string().optional(),
+  /** when mana ends (months for the standing note; dates only matter when something ends soon) */
+  expiry: ManaExpiryDto.optional(),
 });
 export type AvatarPriceDto = z.infer<typeof AvatarPriceDto>;
 
