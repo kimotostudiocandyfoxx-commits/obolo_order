@@ -15,3 +15,6 @@ Edits of g12-fox (task `g13`): Fx-a head scaled back to the family head-to-body 
 
 ## Fox v2 (g14-fox)
 Fox = g13-fox-b with all tail tips recoloured from peach/orange to the periwinkle of the ear insides (task `g14`, ¥8.46); everything else unchanged. lineup-final-9-v2.webp and strip-faces-v2.webp use it in place of the earlier fox.
+
+## Hamster (g15-hamster-H1 golden, g15-hamster-H2 dwarf, sheet-mouse-hamster.webp)
+Edits of g12-mouse2 (task `g15`): same plush head, big round ears, robe tamago yellow, boots, mouth; fur repainted, long tail replaced by a tiny nub. Cost ¥16.92 (¥8.46 each).
