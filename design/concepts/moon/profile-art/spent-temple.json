@@ -1,0 +1,26 @@
+{
+ "yen": 26.433,
+ "dry": false,
+ "costs": [
+  {
+   "id": "temple1",
+   "yen": 6.613,
+   "kb": 340
+  },
+  {
+   "id": "temple2",
+   "yen": 6.611,
+   "kb": 326
+  },
+  {
+   "id": "temple3",
+   "yen": 6.609,
+   "kb": 308
+  },
+  {
+   "id": "temple4",
+   "yen": 6.6,
+   "kb": 335
+  }
+ ]
+}

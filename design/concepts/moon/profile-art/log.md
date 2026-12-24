@@ -56,3 +56,13 @@
 - 2026-12-22T13:52 wolf: ok gen ¥9.73 cut ¥0.09 glass(raw) cx 511 cy 620 r 225 (total ¥9.8) 99 KB
 - 2026-12-22T13:53 panda: ok gen ¥9.76 cut ¥0.09 glass(raw) cx 512 cy 586 r 232 (total ¥19.7) 80 KB
 - 2026-12-22T13:53 run done (ears): ¥19.67
+- 2026-12-24T02:07 temple1: ok ¥6.61 (total ¥6.6) 340 KB
+- 2026-12-24T02:08 temple2: ok ¥6.61 (total ¥13.2) 326 KB
+- 2026-12-24T02:08 temple3: ok ¥6.61 (total ¥19.8) 308 KB
+- 2026-12-24T02:09 temple4: ok ¥6.60 (total ¥26.4) 335 KB
+- 2026-12-24T02:09 run done (temple): ¥26.43
+- 2026-12-24T02:18 hq-exterior: ok ¥7.66 (total ¥7.7) 422 KB
+- 2026-12-24T02:18 hq-gate: ok ¥7.43 (total ¥15.1) 403 KB
+- 2026-12-24T02:19 hq-hall: ok ¥7.62 (total ¥22.7) 209 KB
+- 2026-12-24T02:19 hq-monban: ok ¥7.65 (total ¥30.3) 187 KB
+- 2026-12-24T02:19 run done (hq): ¥30.35

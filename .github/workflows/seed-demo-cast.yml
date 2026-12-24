@@ -1,0 +1,175 @@
+# Seed demo cast (OPERATOR ONLY, dispatch only): makes 8 brand-new FICTIONAL demo members in the REAL core (real database, real R2, real Runware) so the owner can check every
+# relation one by one: each has a name, member colour + robe style, a 2D figure AND a 3D head (made by the SAME photo -> figure -> head pipeline a member goes through, from a synthetic
+# portrait of a person who does not exist that is thrown away after use), animal ears, round sunglasses, and is a friend of the owner's own account (found by the e-mail typed below).
+# Design and owner steps: design/spec/moon-core/CAST-JA.md. Code: apps/core/src/cast/*.
+#
+# NEVER runs from a push, a schedule or a pull request (a test, apps/core/test/workflows.test.ts, pins that). stage=dry (the default) is free: checks + plan + estimate + a read-only look
+# at the database, no provider call. pilot = the first 2 members, all = all 8; members that are already finished are skipped, so running it again costs nothing.
+# The job is a Cloud Run JOB (obolo-core-cast) built from this commit's apps/core Dockerfile: the same code and the same adapters as the service, but it is not a route, so nothing on the
+# internet can start it. The owner's e-mail is masked in this run's log, is read by the job only to find the account by its login hash, and is removed from the job definition at the end.
+name: Seed demo cast
+
+on:
+  workflow_dispatch:
+    inputs:
+      owner_email:
+        description: 'the e-mail address you log in to OBOLO with (never stored in the repository; masked in the log). Give this OR hero_user_prefix'
+        required: false
+        default: ''
+      hero_user_prefix:
+        description: 'OR the first 8 characters of your user id (must match exactly one active member)'
+        required: false
+        default: ''
+      stage:
+        description: 'dry = free check and estimate only | pilot = first 2 members | all = all 8'
+        required: true
+        default: 'dry'
+        type: choice
+        options: [dry, pilot, all]
+      max_yen:
+        description: 'stop before spending more than this many yen in this cast (estimate about 70 per member)'
+        required: true
+        default: '900'
+      only:
+        description: 'only these members (comma separated: hina,jide,aiy,seble,mile,jun,ravi,diego); empty = by stage'
+        required: false
+        default: ''
+      reset:
+        description: 'true = first delete the cast (the same deletion as closing an account: files, rows, friends, chats) and make a new one'
+        required: false
+        default: 'false'
+      delete_old:
+        description: 'first 8 characters of the ids of your old half-made accounts to delete, comma separated (never the account of the e-mail above, never one with a finished 3D head)'
+        required: false
+        default: ''
+
+concurrency:
+  group: seed-demo-cast
+  cancel-in-progress: false
+
+env:
+  REGION: asia-northeast1
+  REPO: obolo
+  JOB: obolo-core-cast
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+  RUNTIME_SA: ${{ vars.CORE_RUNTIME_SA || format('obolo-core-runtime@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+  CLOUDSQL_INSTANCE: ${{ vars.CORE_CLOUDSQL_INSTANCE || format('{0}:asia-northeast1:obolo-core-pg2', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    if: ${{ vars.GCP_PROJECT_ID != '' && vars.CORE_DEPLOY_ENABLED == 'true' }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            package.json
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+            tsconfig.base.json
+            packages/core-types
+            apps/core
+            design/style-ac/planetmini/d2/out/i2-uranus-gpt.webp
+          sparse-checkout-cone-mode: false
+
+      # the address is hidden from this log from the first line on; the inputs are checked here (shape only) and then only ever travel as environment variables, never inside a command line
+      - name: Check the inputs
+        env:
+          IN_EMAIL: ${{ inputs.owner_email }}
+          IN_HERO: ${{ inputs.hero_user_prefix }}
+          IN_STAGE: ${{ inputs.stage }}
+          IN_MAX: ${{ inputs.max_yen }}
+          IN_ONLY: ${{ inputs.only }}
+          IN_RESET: ${{ inputs.reset }}
+          IN_OLD: ${{ inputs.delete_old }}
+          FIGURE_ON: ${{ vars.CORE_FIGURE_ENABLED }}
+          HEAD_ON: ${{ vars.CORE_HEAD3D_ENABLED }}
+          R2_ACC: ${{ vars.CORE_R2_ACCOUNT_ID }}
+          MEDIA_BASE: ${{ vars.CORE_MEDIA_PUBLIC_BASE }}
+        run: |
+          echo "::add-mask::$IN_EMAIL"
+          if [ -n "$IN_EMAIL" ] && [ -n "$IN_HERO" ]; then echo "::error::give owner_email OR hero_user_prefix, not both"; exit 1; fi
+          if [ -z "$IN_EMAIL" ] && [ -z "$IN_HERO" ]; then echo "::error::give owner_email or hero_user_prefix"; exit 1; fi
+          [ -z "$IN_EMAIL" ] || printf '%s' "$IN_EMAIL" | grep -Eq "^[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$" || { echo "::error::owner_email does not look like an e-mail address"; exit 1; }
+          [ -z "$IN_HERO" ] || printf '%s' "$IN_HERO" | grep -Eq '^[0-9a-fA-F]{8}$' || { echo "::error::hero_user_prefix must be 8 hex characters"; exit 1; }
+          case "$IN_STAGE" in dry|pilot|all) ;; *) echo "::error::stage must be dry, pilot or all"; exit 1;; esac
+          printf '%s' "$IN_MAX" | grep -Eq '^[0-9]{1,5}$' || { echo "::error::max_yen must be a whole number"; exit 1; }
+          [ -z "$IN_ONLY" ] || printf '%s' "$IN_ONLY" | grep -Eq '^[a-z,]*$' || { echo "::error::only: letters and commas only"; exit 1; }
+          [ -z "$IN_OLD" ] || printf '%s' "$IN_OLD" | grep -Eq '^[0-9a-fA-F,]*$' || { echo "::error::delete_old: hex characters and commas only"; exit 1; }
+          case "$IN_RESET" in true|false|'') ;; *) echo "::error::reset must be true or false"; exit 1;; esac
+          missing=""
+          for v in R2_ACC MEDIA_BASE; do eval "val=\${$v}"; [ -n "$val" ] || missing="$missing $v"; done
+          [ -z "$missing" ] || { echo "::error::Missing repository variables: CORE_R2_ACCOUNT_ID / CORE_MEDIA_PUBLIC_BASE ($missing)"; exit 1; }
+          # the cast uses exactly the gates a member uses: with the face features closed in the real service it does nothing paid
+          if [ "$IN_STAGE" != dry ]; then
+            [ "$FIGURE_ON" = true ] || { echo "::error::CORE_FIGURE_ENABLED is not true: the face features are closed, so the cast is not made (stage dry still works)"; exit 1; }
+            [ "$HEAD_ON" = true ] || { echo "::error::CORE_HEAD3D_ENABLED is not true: the 3D head is closed, so the cast is not made (stage dry still works)"; exit 1; }
+          fi
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and push the image (this commit's apps/core)
+        run: |
+          IMAGE="${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${REPO}/${JOB}:${GITHUB_SHA}"
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          docker build -f apps/core/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      # The job definition: the SAME database, bucket and keys as the real service (Secret Manager; the runtime service account already reads them), the same face gates, 2 heads at a time.
+      # Every key stays in Secret Manager: nothing secret is in this file or in the log. Storage settings are repository variables, as in deploy-core.yml.
+      - name: Create / update the job
+        env:
+          IN_EMAIL: ${{ inputs.owner_email }}
+          IN_HERO: ${{ inputs.hero_user_prefix }}
+          IN_STAGE: ${{ inputs.stage }}
+          IN_MAX: ${{ inputs.max_yen }}
+          IN_ONLY: ${{ inputs.only }}
+          IN_RESET: ${{ inputs.reset }}
+          IN_OLD: ${{ inputs.delete_old }}
+          USER_CAP: ${{ vars.CORE_AVATAR_USER_CAP_YEN || '74' }}
+          FIGURE_ON: ${{ vars.CORE_FIGURE_ENABLED }}
+          HEAD_ON: ${{ vars.CORE_HEAD3D_ENABLED }}
+          R2_ACC: ${{ vars.CORE_R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.CORE_R2_BUCKET || 'obolo-core-media' }}
+          MEDIA_BASE: ${{ vars.CORE_MEDIA_PUBLIC_BASE }}
+        run: |
+          echo "::add-mask::$IN_EMAIL"
+          SECRETS="DATABASE_URL=obolo-core-database-url:latest,AUTH_PEPPER=obolo-core-auth-pepper:latest,R2_ACCESS_KEY_ID=obolo-core-r2-access-key-id:latest,R2_SECRET_ACCESS_KEY=obolo-core-r2-secret-access-key:latest"
+          [ "$FIGURE_ON" = true ] && SECRETS="$SECRETS,RUNWARE_API_KEY=obolo-core-runware-api-key:latest"
+          # the face gates follow the real service exactly (deploy-core.yml): closed there = closed here (a dry run still works, it never needs them)
+          F=false; H=false
+          [ "$FIGURE_ON" = true ] && F=true
+          [ "$FIGURE_ON" = true ] && [ "$HEAD_ON" = true ] && H=true
+          # "^#^" = the list separator of --set-env-vars is "#" (the values contain commas)
+          ENVS="^#^NODE_ENV=production#CORE_ENV=real#DB_POOL_MAX=4#PROFILE_WRITE_ENABLED=true#FACE_PHOTO_ENABLED=${F}#LEGAL_GATE_L1_L12_PASSED=${F}#FACE_FIGURE_ENABLED=${F}#FIGURE_GENERATOR=runware#FIGURE_TOTAL_CAP_YEN=100000#AVATAR_USER_CAP_YEN=${USER_CAP}#HEAD3D_ENABLED=${H}#HEAD3D_GENERATOR=runware#HEAD3D_TOTAL_CAP_YEN=100000#HEAD3D_USER_CAP_YEN=${USER_CAP}#HEAD3D_MAX_CONCURRENT=2#HEAD3D_TIMEOUT_SECONDS=420#R2_ACCOUNT_ID=${R2_ACC}#R2_BUCKET=${R2_BUCKET}#MEDIA_PUBLIC_BASE=${MEDIA_BASE}#CAST_STAGE=${IN_STAGE}#CAST_MAX_YEN=${IN_MAX}#CAST_ONLY=${IN_ONLY}#CAST_RESET=${IN_RESET:-false}#CAST_DELETE_OLD=${IN_OLD}#CAST_PAR=2#CAST_OWNER_EMAIL=${IN_EMAIL}#CAST_HERO_PREFIX=${IN_HERO}"
+          gcloud run jobs deploy "$JOB" --region "$REGION" --image "$IMAGE" \
+            --service-account "$RUNTIME_SA" --set-cloudsql-instances "$CLOUDSQL_INSTANCE" \
+            --set-env-vars "$ENVS" --set-secrets "$SECRETS" \
+            --cpu 2 --memory 4Gi --command node --args dist/cast/castCli.js --max-retries 0 --task-timeout 3600s
+
+      - name: Run the job and print what it did
+        run: |
+          set +e
+          EXEC=$(gcloud run jobs execute "$JOB" --region "$REGION" --wait --format='value(metadata.name)')
+          RC=$?
+          echo "job exit code: $RC (execution ${EXEC:-unknown})"
+          # the job's own log lines: ids shortened, no address, no key, no picture
+          gcloud logging read "resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"$JOB\" AND labels.\"run.googleapis.com/execution_name\"=\"${EXEC}\"" --freshness=3h --limit=400 --order=asc --format=json \
+            | jq -r '.[] | (.jsonPayload // .textPayload // empty) | tostring' | cut -c1-6000
+          exit $RC
+
+      # the address does not stay in the job definition (best effort; the next dispatch writes it again)
+      - name: Remove the address from the job
+        if: always()
+        run: gcloud run jobs update "$JOB" --region "$REGION" --remove-env-vars CAST_OWNER_EMAIL || true
