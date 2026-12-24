@@ -11,6 +11,7 @@ import { rows, uid } from '../chat/sql';
 import { assertPhotoConsent, startFigureJob, type FigureDeps } from '../figure/service';
 import { startHead3dJob, type Head3dDeps } from '../head3d/service';
 import { uuidv5, uuidv7 } from '../ids';
+import { userPrefix } from '../obs/log';
 import type { MediaBackend } from '../media/backend';
 import { storageKeyOf } from '../media/service';
 import { moneyConfigOf } from '../money/context';
@@ -68,14 +69,27 @@ export async function findHero(db: Db, pepper: string, email: string): Promise<U
   return u && u.status === 'active' ? u : null;
 }
 
-/** the hero by the first 8 hex characters of the user id: must match exactly ONE active, non-cast member (otherwise null) */
-export async function findHeroByPrefix(db: Db, prefix: string): Promise<UserRow | null> {
+/** the 8-hex prefix as the owner sees it: EITHER the start of the user id OR the `user=` value of the request logs (sha256 of the id text, first 8 hex, obs/log.ts userPrefix) */
+export async function matchPrefix(db: Db, prefix: string): Promise<Array<{ id: string; via: 'id' | 'log hash' }>> {
   const p = prefix.trim().toLowerCase();
-  if (!/^[0-9a-f]{8}$/.test(p)) return null;
-  const hits = await rows<{ id: string }>(db, sql`SELECT id FROM users WHERE id::text LIKE ${p + '%'} AND status = 'active' AND kind = 'member'`);
+  if (!/^[0-9a-f]{8}$/.test(p)) return [];
   const cast = new Set(allCastIds());
-  const ok = hits.filter((h) => !cast.has(h.id));
-  return hits.length === 1 && ok.length === 1 ? userOf(db, ok[0].id) : null;
+  const all = await db.select({ id: users.id }).from(users).where(and(eq(users.status, 'active'), eq(users.kind, 'member')));
+  return all.filter((u) => !cast.has(u.id)).flatMap((u): Array<{ id: string; via: 'id' | 'log hash' }> => (u.id.toLowerCase().startsWith(p) ? [{ id: u.id, via: 'id' as const }] : userPrefix(u.id) === p ? [{ id: u.id, via: 'log hash' as const }] : []));
+}
+
+/** safe facts to confirm an account is the right one (never an e-mail, never a full id) */
+export interface AccountFacts { id8: string; created: string; avatarKind: string | null; figure: 'none' | 'failed' | 'ready'; head3d: boolean; friends: number; lastSeen: string | null }
+export async function accountFacts(db: Db, u: UserRow): Promise<AccountFacts> {
+  const [j] = await rows<{ state: string }>(db, sql`SELECT state FROM figure_jobs WHERE user_id = ${uid(u.id)} ORDER BY created_at DESC LIMIT 1`);
+  const [f] = await rows<{ n: string }>(db, sql`SELECT count(*)::text AS n FROM friendships WHERE user_id = ${uid(u.id)} AND status = 'mutual'`);
+  return { id8: u.id.slice(0, 8), created: u.createdAt.toISOString().slice(0, 10), avatarKind: u.avatarKind, figure: u.figureVersion != null ? 'ready' : j?.state === 'failed' ? 'failed' : 'none', head3d: u.head3dVersion != null, friends: Number(f?.n ?? 0), lastSeen: u.lastSeenAt ? u.lastSeenAt.toISOString().slice(0, 10) : null };
+}
+
+/** the hero by the 8-hex prefix: the union (id start or log hash) must match exactly ONE active non-cast member */
+export async function findHeroByPrefix(db: Db, prefix: string): Promise<(UserRow & { via: 'id' | 'log hash' }) | null> {
+  const m = await matchPrefix(db, prefix);
+  return m.length === 1 ? { ...(await userOf(db, m[0].id)), via: m[0].via } : null;
 }
 
 /** every id any generation of the cast may have: the reset and the "is this a cast member" guards use it */
@@ -366,7 +380,7 @@ export async function resetCast(d: CastDeps, hero: UserRow | null, only?: readon
   return { purged, waiting };
 }
 
-export interface OldAccountInfo { prefix: string; found: number; id8?: string; isHero?: boolean; complete?: boolean; hasFigure?: boolean; hasHead?: boolean; createdAt?: string; action: 'listed' | 'deleted' | 'refused'; why?: string }
+export interface OldAccountInfo { prefix: string; found: number; via?: 'id' | 'log hash'; facts?: AccountFacts; id8?: string; isHero?: boolean; complete?: boolean; hasFigure?: boolean; hasHead?: boolean; createdAt?: string; action: 'listed' | 'deleted' | 'refused'; why?: string }
 
 /**
  * The owner's earlier half-made accounts (given by the first 8 characters of the user id). Never the hero, never a cast member, never a member who has a finished 3D head; a prefix
@@ -377,10 +391,10 @@ export async function handleOldAccounts(d: CastDeps, hero: UserRow, prefixes: re
   for (const raw of prefixes) {
     const prefix = raw.trim().toLowerCase();
     if (!/^[0-9a-f]{8}$/.test(prefix)) { out.push({ prefix: raw.slice(0, 12), found: 0, action: 'refused', why: 'not 8 hex characters' }); continue; }
-    const hits = await rows<{ id: string }>(d.db, sql`SELECT id FROM users WHERE id::text LIKE ${prefix + '%'} AND status = 'active' AND kind = 'member'`);
-    if (hits.length !== 1) { out.push({ prefix, found: hits.length, action: 'refused', why: hits.length ? 'more than one match' : 'no active member with this id' }); continue; }
+    const hits = await matchPrefix(d.db, prefix);
+    if (hits.length !== 1) { out.push({ prefix, found: hits.length, action: 'refused', why: hits.length ? 'more than one match' : 'no active member with this id / log hash' }); continue; }
     const u = await userOf(d.db, hits[0].id);
-    const info: OldAccountInfo = { prefix, found: 1, id8: u.id.slice(0, 8), isHero: u.id === hero.id, complete: u.profileCompletedAt != null, hasFigure: u.figureVersion != null, hasHead: u.head3dVersion != null, createdAt: u.createdAt.toISOString(), action: 'listed' };
+    const info: OldAccountInfo = { prefix, found: 1, via: hits[0].via, facts: await accountFacts(d.db, u), id8: u.id.slice(0, 8), isHero: u.id === hero.id, complete: u.profileCompletedAt != null, hasFigure: u.figureVersion != null, hasHead: u.head3dVersion != null, createdAt: u.createdAt.toISOString(), action: 'listed' };
     if (u.id === hero.id) { out.push({ ...info, action: 'refused', why: 'this is the account of the owner e-mail (kept)' }); continue; }
     if (allCastIds().includes(u.id)) { out.push({ ...info, action: 'refused', why: 'a cast member (use reset)' }); continue; }
     if (u.head3dVersion != null) { out.push({ ...info, action: 'refused', why: 'has a finished 3D head: not half-made, not deleted automatically' }); continue; }
