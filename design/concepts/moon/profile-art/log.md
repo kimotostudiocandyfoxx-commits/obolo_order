@@ -417,3 +417,8 @@
 - 2026-12-24T16:12 a3d: 7 job(s) to make: rabbittripo, sheeptripo, wolftripo, deertripo, hamstertripo, koalatripo, cattripo2; estimate ¥329.0; run cap ¥340; ledger ¥154.12; total cap ¥800
 - 2026-12-24T16:12 a3d: rabbittripo: error Error: 400 [{"code":"providerError","message":"tripo responded with HTTP 429. Additional information: You have exceeded the limit of generation","responseStatusCode":429,"responseContent":"You have exceeded the limit of generation","documentation":"https://runware.ai/docs/providers/introduction","taskUUID":"901f3399-b773-4ce6-a50c-7c0de86badce","taskType":"3dInference","status":"error"}] (no retry: it may have been paid; check the ledger)
 - 2026-12-24T16:12 a3d: run done: ¥0.0; ledger ¥154.12 of ¥800
+- 2026-12-24T16:14 a3d: 7 job(s) to make: rabbittripo, sheeptripo, wolftripo, deertripo, hamstertripo, koalatripo, cattripo2; estimate ¥329.0; run cap ¥340; ledger ¥154.12; total cap ¥800
+- 2026-12-24T16:15 a3d: rabbittripo: tripo ok 1423428 bytes, cost $0.3 = ¥46.5 (ledger ¥200.62)
+- 2026-12-24T16:16 a3d: sheeptripo: tripo ok 1423520 bytes, cost $0.3 = ¥46.5 (ledger ¥247.12)
+- 2026-12-24T16:16 a3d: wolftripo: error Error: 400 [{"code":"providerError","message":"tripo responded with HTTP 429. Additional information: You have exceeded the limit of generation","responseStatusCode":429,"responseContent":"You have exceeded the limit of generation","documentation":"https://runware.ai/docs/providers/introduction","taskUUID":"da3ec65f-5093-4f26-9530-2ecd68b52b27","taskType":"3dInference","status":"error"}] (no retry: it may have been paid; check the ledger)
+- 2026-12-24T16:16 a3d: run done: ¥93.0; ledger ¥247.12 of ¥800
