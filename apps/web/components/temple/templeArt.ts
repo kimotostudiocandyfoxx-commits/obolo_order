@@ -365,20 +365,106 @@ export const washAt = (x: number, z: number) => 0.5 + 0.5 * (Math.sin(x * 0.55 +
 // ---------------------------------------------------------------- the gate front (meadow) textures
 /** the meadow: soft pastel green with long painted brush strokes (light and deep), tiny white / pink / lavender / yellow flower dabs; one seamless 512 px tile (repeated every 12 units) */
 export function meadowTex(): THREE.CanvasTexture {
-  const S = 512;
+  // v2 (owner: closer to the concept's yellow-green painted meadow with flowers): a 1024 seamless tile, yellow-green washes, short dry-brush blades in four greens, dense tiny five-petal flowers
+  // (white, pink, lavender, butter), lavender lupine spikes. Everything is drawn through wrap() so the tile repeats without a seam.
+  const S = 1024;
   const t = canvasTex(S, S, (g) => {
     const r = rng(61);
-    g.fillStyle = '#c3e3a6'; g.fillRect(0, 0, S, S);
-    mottle(g, r, S, ['#d4ecb4', '#b4d996', '#e2f0bf', '#a9d29a'], 40, 0.2);
-    for (let i = 0; i < 260; i++) { const x = r() * S, y = r() * S, len = 14 + r() * 34; g.save(); g.translate(x, y); g.rotate(-1.3 + (r() - 0.5) * 0.7); g.strokeStyle = r() < 0.5 ? '#9fcd86' : '#dcefb8'; g.globalAlpha = 0.25 + r() * 0.3; g.lineWidth = 1.4 + r() * 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.lineTo(len * 0.3, -len); g.stroke(); g.restore(); }
+    g.fillStyle = '#bcd884'; g.fillRect(0, 0, S, S);
+    mottle(g, r, S, ['#cfe496', '#a8cc77', '#dcebA4', '#9bc571', '#c5dc88', '#b4d27c'], 90, 0.22);
+    const blades = ['#92c06c', '#a4cc78', '#d9eb9f', '#7fb263', '#e6f1b4'];
+    for (let i = 0; i < 2600; i++) {
+      const x = r() * S, y = r() * S, len = 9 + r() * 24, a = -Math.PI / 2 + (r() - 0.5) * 0.9, c = blades[i % blades.length];
+      g.strokeStyle = c; g.globalAlpha = 0.3 + r() * 0.45; g.lineWidth = 1.2 + r() * 1.8; g.lineCap = 'round';
+      wrap(g, S, S, () => { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * len * 0.5 + (r() - 0.5) * 6, y + Math.sin(a) * len * 0.5, x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke(); });
+    }
     g.globalAlpha = 1;
-    const cols = ['#ffffff', '#fbd9e3', '#d9cdf0', '#fff0a8', '#ffffff'];
-    for (let i = 0; i < 90; i++) { g.fillStyle = cols[i % cols.length]; g.globalAlpha = 0.85; const x = r() * S, y = r() * S; g.beginPath(); g.arc(x, y, 1.6 + r() * 2, 0, 6.3); g.fill(); }
+    // lupine spikes (lavender dots stacked up a short stem)
+    for (let i = 0; i < 46; i++) {
+      const x = r() * S, y = r() * S, h = 16 + r() * 18, col = ['#a99bd6', '#b9a8e0', '#9a8ccb'][i % 3];
+      wrap(g, S, S, () => { g.strokeStyle = '#7fb263'; g.globalAlpha = 0.8; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x, y - h * 0.4); g.stroke(); g.fillStyle = col; for (let k = 0; k < 6; k++) { g.globalAlpha = 0.9; g.beginPath(); g.ellipse(x + (k % 2 ? 1.6 : -1.6), y - h * 0.3 - k * (h * 0.12), 2.6 - k * 0.2, 2, 0, 0, 6.3); g.fill(); } });
+    }
+    // tiny daisies / blossoms: five dots round a heart
+    const petal = ['#ffffff', '#ffffff', '#ffffff', '#fbd5e1', '#e4d9f6', '#fff0a8', '#f7c4d4'];
+    for (let i = 0; i < 640; i++) {
+      const x = r() * S, y = r() * S, rad = 1.6 + r() * 2.6, col = petal[i % petal.length];
+      wrap(g, S, S, () => { g.globalAlpha = 0.92; g.fillStyle = col; for (let k = 0; k < 5; k++) { const a = (k / 5) * 6.283 + i; g.beginPath(); g.arc(x + Math.cos(a) * rad * 0.85, y + Math.sin(a) * rad * 0.85, rad * 0.62, 0, 6.3); g.fill(); } g.fillStyle = '#f3cf6b'; g.beginPath(); g.arc(x, y, rad * 0.4, 0, 6.3); g.fill(); });
+    }
     g.globalAlpha = 1;
-    grain(g, r, S, 2500);
+    grain(g, r, S, 6000);
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  return t;
+}
+/**
+ * A tileable stone-detail layer (grey, mean 0.5) that the generated buildings multiply over their own (soft, 1024 px for a whole building) texture, projected in WORLD space so it is as sharp as
+ * the camera is near: ashlar courses 0.5 high with staggered joints, a tone per block, a fine speckle and a few dry-brush streaks. One tile = 4 x 4 world units (512 px, 128 px per unit).
+ */
+export function wallDetailTex(): THREE.CanvasTexture {
+  const S = 512;
+  const t = canvasTex(S, S, (g) => {
+    const r = rng(83);
+    g.fillStyle = '#808080'; g.fillRect(0, 0, S, S);
+    const rows = 8, rh = S / rows;
+    for (let k = 0; k < rows; k++) {
+      const n = k % 3 === 1 ? 3 : 4, bw = S / n, off = (k % 2) * bw * 0.5 + (k % 3) * 11;
+      for (let b = 0; b < n; b++) {
+        const x = off + b * bw, tone = 128 + (r() - 0.5) * 26;
+        wrap(g, S, S, () => { g.fillStyle = `rgb(${tone},${tone},${tone})`; g.fillRect(x + 1.5, k * rh + 1.5, bw - 3, rh - 3); });
+      }
+    }
+    for (let k = 0; k < rows; k++) { // joints: a soft dark line along each course, a short one between blocks
+      const n = k % 3 === 1 ? 3 : 4, bw = S / n, off = (k % 2) * bw * 0.5 + (k % 3) * 11;
+      g.fillStyle = 'rgba(70,70,70,0.55)'; g.fillRect(0, k * rh - 1, S, 3);
+      for (let b = 0; b < n; b++) { const x = off + b * bw; wrap(g, S, S, () => g.fillRect(x - 1.5, k * rh, 3, rh)); }
+    }
+    for (let i = 0; i < 38; i++) { const x = r() * S, y = r() * S, len = 40 + r() * 120; g.strokeStyle = r() < 0.5 ? 'rgba(60,60,60,0.10)' : 'rgba(255,255,255,0.10)'; g.lineWidth = 3 + r() * 5; wrap(g, S, S, () => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 10, y + len); g.stroke(); }); }
+    for (let i = 0; i < 9000; i++) { const v = r() < 0.5 ? 'rgba(40,40,40,0.16)' : 'rgba(255,255,255,0.20)'; g.fillStyle = v; g.fillRect(r() * S, r() * S, 1 + r() * 1.6, 1 + r() * 1.6); }
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
   return t;
+}
+/**
+ * The far backdrop of the gate front (a painted card behind the temple, 4:1): pale lavender-blue mountains in two ranges, a hazy blue-green hill, a tree line of dark cypresses and round blossom trees with
+ * cream towers (lavender cone roofs, one glass dome) among them, melting into the meadow's haze at the bottom. Transparent above the mountains. Owner (portrait view): side buildings, bushes and the
+ * mountain silhouette were missing round the temple.
+ */
+export function backdropTex(): THREE.CanvasTexture {
+  const W = 1024, H = 256;
+  return canvasTex(W, H, (g) => {
+    const r = rng(97); g.clearRect(0, 0, W, H);
+    const ridge = (base: number, amp: number, fr: number, ph: number, col: string, top: string) => {
+      const gr = g.createLinearGradient(0, base - amp * 2, 0, H); gr.addColorStop(0, top); gr.addColorStop(1, col);
+      g.fillStyle = gr; g.beginPath(); g.moveTo(0, H);
+      for (let x = 0; x <= W; x += 2) g.lineTo(x, base - amp * (0.55 + 0.45 * Math.sin(x * fr + ph) * Math.sin(x * fr * 0.37 + ph * 2) + 0.25 * Math.sin(x * fr * 2.3 + ph)));
+      g.lineTo(W, H); g.closePath(); g.globalAlpha = 0.82; g.fill(); g.globalAlpha = 1;
+    };
+    ridge(128, 44, 0.011, 0.6, '#bfc3e4', '#e3e6f6');
+    ridge(146, 30, 0.019, 2.1, '#b0c6dc', '#d3e0ee');
+    ridge(162, 17, 0.03, 4.0, '#bcd4c4', '#d6e6d0');
+    // tree line: cypress spikes and round crowns, back row paler, front row greener
+    const tree = (x: number, base: number, h: number, kind: number, tone: number) => {
+      const d = [['#8fb391', '#7da582'], ['#6f9a72', '#5d8a64']][tone];
+      if (kind === 0) { g.fillStyle = d[0]; g.beginPath(); g.moveTo(x, base - h); g.quadraticCurveTo(x + h * 0.22, base - h * 0.45, x + h * 0.1, base); g.lineTo(x - h * 0.1, base); g.quadraticCurveTo(x - h * 0.22, base - h * 0.45, x, base - h); g.fill(); }
+      else { g.fillStyle = kind === 1 ? d[1] : ['#f2cddb', '#f7dfe7', '#ead9f2'][Math.floor(r() * 3)]; g.beginPath(); g.ellipse(x, base - h * 0.55, h * 0.42, h * 0.5, 0, 0, 6.3); g.fill(); g.fillStyle = '#c9b49a'; g.fillRect(x - 1.5, base - h * 0.15, 3, h * 0.15); }
+    };
+    for (let x = -10; x < W + 10; x += 9 + r() * 12) tree(x, 168, 26 + r() * 20, r() < 0.45 ? 0 : r() < 0.6 ? 1 : 2, 0);
+    // the towers: cream shaft, lavender cone, gold tip; and the glass dome building among them
+    const towerAt = (x: number, h: number, w: number) => {
+      g.fillStyle = '#efe5d2'; g.fillRect(x - w / 2, 180 - h, w, h);
+      g.fillStyle = '#d8ccea'; g.beginPath(); g.moveTo(x - w * 0.72, 180 - h); g.lineTo(x, 180 - h - w * 2.3); g.lineTo(x + w * 0.72, 180 - h); g.closePath(); g.fill();
+      g.fillStyle = '#d9c68f'; g.fillRect(x - 1, 180 - h - w * 2.3 - 5, 2, 7);
+      g.fillStyle = '#a9bcdc'; g.fillRect(x - 1.5, 180 - h * 0.65, 3, 9);
+    };
+    for (const [x, h, w] of [[96, 62, 13], [150, 40, 10], [330, 74, 14], [392, 46, 10], [640, 50, 11], [700, 78, 14], [870, 58, 12], [930, 38, 10]] as const) towerAt(x, h, w);
+    g.fillStyle = '#efe5d2'; g.fillRect(500, 150, 70, 30); g.fillStyle = '#c5d4ee'; g.beginPath(); g.ellipse(535, 150, 34, 30, 0, Math.PI, 0); g.fill(); g.strokeStyle = '#d9c68f'; g.lineWidth = 1.5; g.stroke();
+    for (let x = -10; x < W + 10; x += 7 + r() * 9) tree(x, 192 + r() * 6, 20 + r() * 22, r() < 0.4 ? 0 : r() < 0.55 ? 1 : 2, 1);
+    // melt into the meadow haze at the bottom, solid below
+    const hz = g.createLinearGradient(0, 168, 0, H); hz.addColorStop(0, 'rgba(230,237,220,0)'); hz.addColorStop(0.55, 'rgba(230,237,220,0.9)'); hz.addColorStop(1, 'rgba(230,237,220,1)');
+    g.fillStyle = hz; g.fillRect(0, 168, W, H - 168);
+    // soften everything a little: it is far away
+    g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.18; g.fillStyle = '#eaf0fa'; g.fillRect(0, 0, W, 190); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  });
 }
 /** the pale stone path: irregular cream slabs with a soft brown brush edge, tinted pink/lavender here and there, grass tufts between (one tile = 3 x 3 units) */
 export function pathTex(): THREE.CanvasTexture {
@@ -407,7 +493,7 @@ export function meadowSkyTex(): THREE.CanvasTexture {
     for (let n = 0; n < 15; n++) { const x = r() * W, y = 60 + r() * 130, s = 0.6 + r() * 1.0; g.fillStyle = 'rgba(255,255,255,0.78)'; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(x + k * 26 * s, y + (k % 2) * 8, 34 * s, 16 * s, 0, 0, 6.3); g.fill(); } g.fillStyle = 'rgba(206,215,240,0.45)'; g.beginPath(); g.ellipse(x + 60 * s, y + 14 * s, 90 * s, 8 * s, 0, 0, 6.3); g.fill(); }
     for (const [col, amp, base, seed] of [['#c9cfe8', 46, 0.5, 3], ['#b9bfe0', 34, 0.505, 8], ['#cfc4e6', 22, 0.512, 5]] as const) {
       g.fillStyle = col; g.beginPath(); g.moveTo(0, H / 2 + 6);
-      for (let x = 0; x <= W; x += 8) g.lineTo(x, H * base - amp * (0.5 + 0.5 * Math.sin(x * 0.011 + seed) * Math.sin(x * 0.0043 + seed * 2)) - amp * 0.3 * Math.sin(x * 0.03 + seed));
+      for (let x = 0; x <= W; x += 2) g.lineTo(x, H * base - amp * (0.5 + 0.5 * Math.sin(x * 0.011 + seed) * Math.sin(x * 0.0043 + seed * 2)) - amp * 0.3 * Math.sin(x * 0.03 + seed));
       g.lineTo(W, H / 2 + 6); g.closePath(); g.fill();
     }
     g.fillStyle = 'rgba(240,232,247,0.6)'; g.fillRect(0, H / 2 - 18, W, 26);

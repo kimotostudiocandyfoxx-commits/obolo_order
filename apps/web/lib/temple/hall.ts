@@ -98,10 +98,10 @@ export function turnToward(a: number, b: number, dt: number, rate: number): numb
  * One step of walking: the Moon plaza's own dynamics (lib/meadow/world.ts stepMeadow: the same ease rates, turning rate and 0.35-unit sub-steps, so it feels the same) in avatar-height
  * units. `speedU` = the wanted ground speed in units/s (the plaza's steer.ts speedAt * U); the area's bounds and solids slide the walker.
  */
-export function stepWalk(a: Area, st: WalkState, inp: WalkInput, dt: number, speedU: number): WalkState {
+export function stepWalk(a: Area, st: WalkState, inp: WalkInput, dt: number, speedU: number, /** the speed the Moon plaza would run at for this input (before the temple's screen factor): sets the ease rates, so the ease-in time is the Moon's own */ easeU: number = speedU): WalkState {
   dt = clamp(dt, 0, 0.1);
   st.t += dt;
-  const k = Math.max(0.2, speedU / (SPEED * U));
+  const k = Math.max(0.2, easeU / (SPEED * U));
   const want = inp.hold ? speedU * clamp(inp.amt, 0.35, 1) : 0;
   const tx = inp.hold ? inp.dx * want : 0, tz = inp.hold ? inp.dz * want : 0;
   st.vx += (tx - st.vx) * ease((inp.hold ? 7 : 5) * Math.sqrt(k), dt);
@@ -147,15 +147,25 @@ export function steerTo(hero: Spot, goal: Spot, arriveR = 0.35): { dx: number; d
   return { dx: dx / d, dz: dz / d, arrived: false, dist: d };
 }
 
-/**
- * ONE walking speed for the temple (gate front and hall), matched to the Moon plaza ON SCREEN (owner: the gate felt slow). The ground speed in hero heights per second was already the
- * Moon's (steer.ts walkSpeedJ / runSpeedJ, 5.0 / 7.7 Jupiter units per second), but the temple cameras are wider (gate fov 56, hall 54, against the Moon's 38), so the same speed drew the
- * hero about 0.65 times as large and moved the picture about 0.65 times as fast. TEMPLE_SPEED_K scales the temple speed by the ratio of the visible ground per screen height:
- *   gate  tan(56/2)/tan(38/2) x (10.5 / (30/2.9)) = 1.57     hall  tan(54/2)/tan(38/2) x same = 1.50     shared value 1.5 (hall exact, gate within 4 %)
- */
 export const MOON_CAM_HEIGHTS = CAM_J.dist / HERO_H;
+/**
+ * The temple's walking speed, matched to the Moon plaza ON SCREEN (owner, twice: the gate felt slow). Measured, not derived (scripts/e2e/speed-compare.mjs: both worlds, the same scripted
+ * input, 390x844, ground point under the hero's feet, in simulated seconds): the Moon plaza's walk scrolls its ground at 184 px/s (run 277), 1.74 heights/s. The first fix (K 1.5, the ratio of
+ * the visible ground per screen height) was still 0.67 of that (124 px/s walking), because the temple cameras are lower and wider: a point on the ground under the hero moves f * sin(pitch) / (dist * tan(fov/2))
+ * pixels per world unit of travel (f the focal length in px; the hero sits near the optical axis), a smaller number for the temple than for the Moon (pitch 33, dist 30/2.9 heights, fov 38):
+ *   Moon 0.153   gate (pitch 21, dist 10.5, fov 56) 0.0641   hall (pitch 27, dist 10.5, fov 54) 0.0849   ->  analytic K gate 2.39, hall 1.80 (the measured factor is within 7 %)
+ * The shipped values are the measured ones, a hair above the Moon (ground px/s 1.03x). Ease-in uses the Moon's own rates (stepWalk easeU), so the speed ramp takes the same 0.4 s.
+ */
+export const MOON_GROUND_FLOW = Math.sin((CAM_J.pitchDeg * Math.PI) / 180) / (MOON_CAM_HEIGHTS * Math.tan((CAM_J.fov * Math.PI) / 360));
+/** ground pixels per world unit under the hero for a camera (pitch deg, dist in heights, fov deg), up to the focal factor: the pure analytic form of the above */
+export const groundFlow = (c: { pitch: number; dist: number; fov: number }) => Math.sin((c.pitch * Math.PI) / 180) / (c.dist * Math.tan((c.fov * Math.PI) / 360));
+export const analyticSpeedK = (c: { pitch: number; dist: number; fov: number }) => MOON_GROUND_FLOW / groundFlow(c);
+/** kept for the old hall test's name: ratio of the visible ground per screen height only (superseded by analyticSpeedK) */
 export const screenSpeedK = (fov: number, dist: number) => (Math.tan((fov * Math.PI) / 360) / Math.tan((CAM_J.fov * Math.PI) / 360)) * (dist / MOON_CAM_HEIGHTS);
-export const TEMPLE_SPEED_K = 1.5;
+export const GATE_SPEED_K = 2.36;
+export const HALL_SPEED_K = 1.8;
+/** the factor of an area (gate front or hall) */
+export const speedKOf = (areaId: string) => (areaId === 'gate' ? GATE_SPEED_K : HALL_SPEED_K);
 /** the cameras (pitch deg, distance in avatar heights, vertical fov deg); here so the speed factor and its test stay pure */
 export const HALL_CAM = { pitch: 27, dist: 10.5, fov: 54 } as const;
 export const GATE_CAM = { pitch: 21, dist: 10.5, fov: 56 } as const;

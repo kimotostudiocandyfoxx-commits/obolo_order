@@ -98,10 +98,12 @@ try {
     for (const [name, pos, look, fov] of [['2-concept', [0, 3.4, 19], [0, 6.0, -10], 62], ['3-mid', [0, 3.0, 1.5], [0, 5.5, -30], 62], ['4-door', [0, 2.6, -14], [0, 5, -34], 60], ['5-wide', [0, 6, 30], [0, 6.5, -12], 72], ['6-side-corner', [-9, 2.2, 6], [-2, 5, -10], 62]]) {
       await S.page.evaluate(([p, l, f]) => { const wd = window.__temple.world; wd.cam.fov = f; wd.cam.updateProjectionMatrix(); wd.debugCam(p, l); }, [pos, look, fov]); await sleep(1500); await shot(S, name);
     }
+    if (process.env.BREAKDOWN === '1') console.log('TRIS', JSON.stringify(await S.page.evaluate(() => { const rows = []; window.__temple.world.scene.traverse((o) => { if (!o.isMesh && !o.isPoints) return; const g = o.geometry; const n = (g.index ? g.index.count / 3 : g.attributes.position.count / 3) * (o.isInstancedMesh ? o.count : 1); rows.push([o.name || o.parent?.name || o.type, Math.round(n), o.visible, o.isInstancedMesh ? o.count : 1]); }); return rows.sort((a, b) => b[1] - a[1]).slice(0, 25); })));
     check(`${w}x${h}: no horizontal overflow`, !(await hScroll(S.page)));
     await closeCtx(S);
   }
   writeFileSync(`${OUT}/numbers-${TAG}.json`, JSON.stringify(numbers, null, 1));
+  if (process.env.NOWALK === '1') { for (const e of errors) console.log('ERR', e); await browser.close(); process.exit(0); }
   // the walk video (iPhone portrait): arrival swoop, hold to walk up the path, through the gate, on to the door (the exit)
   const G = await newCtx(`${TAG}-walk`, [390, 844], true, session);
   const gp = G.page;

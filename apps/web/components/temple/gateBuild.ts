@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeOutlineMat, merge, paint, R, T, TR, type Decorate, type Part } from './hallBuild';
-import { PAL, bannerTex, doorTex, flowerTex, grassTex, meadowSkyTex, meadowTex, pathTex, treeTex } from './templeArt';
+import { PAL, backdropTex, bannerTex, doorTex, flowerTex, grassTex, meadowSkyTex, meadowTex, pathTex, treeTex, wallDetailTex } from './templeArt';
 import { BUILD_Z, DOOR_Z, GATE_Z } from '@/lib/temple/gate';
 import { loadGateGlb } from './gateAssets';
 import type { Area } from '@/lib/temple/hall';
@@ -14,6 +14,7 @@ import type { Area } from '@/lib/temple/hall';
  */
 export type GateBuild = { group: THREE.Group; sky: THREE.Object3D; update: (t: number) => void; tris: () => number; dispose: () => void };
 
+const BACK_Z = -96, BACK_Y = -7.8, BACK_H = 36; // the backdrop card (unbent, like the sky: it is a picture of the far world): its tree line lands ~1.5 above the camera's horizon
 const CREAM = '#f6eedf', CREAMD = '#ebdfca', LAV = '#c9bbe6', LAVD = '#b3a2d6', ROOF = '#bfaee3';
 const rngOf = (seed: number) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 
@@ -150,7 +151,7 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
     const pos = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute, cols = new Float32Array(pos.count * 3);
     const haze = new THREE.Color('#e6eddc');
     for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), z = pos.getZ(i); uv.setXY(i, x / 12, z / 12);
+      const x = pos.getX(i), z = pos.getZ(i); uv.setXY(i, x / 14, z / 14);
       const d = Math.hypot(x * 0.8, z + 12), k = THREE.MathUtils.smoothstep(d, 34, 62);
       const w = 0.5 + 0.5 * Math.sin(x * 0.17 + 1.1) * Math.sin(z * 0.11 + 0.4);
       const c = new THREE.Color(1, 1, 1).lerp(new THREE.Color('#f3f8e6'), w * 0.5).lerp(haze, k * 0.85);
@@ -172,6 +173,42 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
     });
   }
 
+  // ---- the stone detail layer: the generated buildings' own texture is soft (1024 px for a whole building), so a tiled 512 px ashlar / speckle layer is multiplied over their CREAM stone in world space (up close only) ----
+  const detailTex = keep(wallDetailTex());
+  const withDetail = (m: THREE.MeshBasicMaterial, k: number) => {
+    const prev = m.onBeforeCompile, pk = m.customProgramCacheKey;
+    m.onBeforeCompile = (sh, rd) => {
+      prev?.call(m, sh, rd);
+      sh.uniforms.uDetail = { value: detailTex }; sh.uniforms.uDetK = { value: k };
+      sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+vWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+#else
+vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+#endif`);
+      sh.fragmentShader = 'varying vec3 vWp;\nuniform sampler2D uDetail;\nuniform float uDetK;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+{
+  vec3 dn = abs(normalize(cross(dFdx(vWp), dFdy(vWp))));
+  vec2 duv = dn.z > 0.55 ? vWp.xy : (dn.x > 0.55 ? vWp.zy : vWp.xz);
+  float dl = texture2D(uDetail, duv * 0.25).r;
+  float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+  float sat = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+  float cream = smoothstep(0.74, 0.88, lum) * (1.0 - smoothstep(0.14, 0.26, sat));
+  float nearK = 1.0 - smoothstep(30.0, 70.0, length(vWp - cameraPosition));
+  diffuseColor.rgb *= 1.0 + (dl - 0.5) * uDetK * 2.0 * cream * nearK;
+}`);
+    };
+    m.customProgramCacheKey = () => (pk ? pk.call(m) : '') + 'detail';
+    return m;
+  };
+
+  // ---- the far backdrop: one painted card (mountains, tree line, towers, blossom trees) behind the temple, bent with the ground ----
+  {
+    const bg = new THREE.PlaneGeometry(BACK_H * 4, BACK_H); bg.translate(0, BACK_H / 2 + BACK_Y, BACK_Z);
+    const bm = keep(new THREE.MeshBasicMaterial({ map: keep(backdropTex()), transparent: true, depthWrite: false, fog: false }));
+    group.add(Object.assign(new THREE.Mesh(keep(bg), bm), { frustumCulled: false, renderOrder: -5, name: 'backdrop' }));
+  }
+
   // ---- instanced cards: grass tufts, flowers (tinted), flowering trees ----
   const swayT = { value: 0 };
   const sway = (m: THREE.MeshBasicMaterial, amp: number) => { m.onBeforeCompile = (sh) => { sh.uniforms.uSw = swayT; sh.vertexShader = 'uniform float uSw;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.x += sin(uSw * 1.3 + instanceMatrix[3].x * 0.9 + instanceMatrix[3].z * 0.6) * ${amp.toFixed(3)} * position.y;`); }; };
@@ -190,10 +227,11 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
     return c;
   };
   const clearOfPath = (x: number, z: number) => Math.abs(x) > 1.9 && !(Math.abs(z - GATE_Z) < 1.3 && Math.abs(x) > 2.4 && Math.abs(x) < 13) && !(z < DOOR_Z + 1.5);
-  const nGrass = o.light ? 260 : 520, nFlower = o.light ? 380 : 760;
-  layer(grassTex(), nGrass, 1.1, 0.9, true, 0.06, 'ggrass', (_, r) => { const x = (r() - 0.5) * 30, z = 14 - r() * 44; return clearOfPath(x, z) ? { x, z, s: 0.8 + r() * 0.8, tint: new THREE.Color().setHSL(0.24 + r() * 0.06, 0.45, 0.8 + r() * 0.15) } : null; }, 5);
+  // the cards face +z and the camera never turns, so a single quad (2 triangles) does the work of the old crossed pair: twice the density for the same triangles (owner: meadow flower density)
+  const nGrass = o.light ? 520 : 1000, nFlower = o.light ? 760 : 1500;
+  layer(grassTex(), nGrass, 1.1, 0.9, false, 0.06, 'ggrass', (_, r) => { const x = (r() - 0.5) * 30, z = 14 - r() * 44; return clearOfPath(x, z) ? { x, z, s: 0.8 + r() * 0.8, tint: new THREE.Color().setHSL(0.2 + r() * 0.07, 0.5, 0.8 + r() * 0.15) } : null; }, 5);
   const ft = ['#ffffff', '#fbd0de', '#e0d2f5', '#ffffff', '#fff0b8', '#f9c9d6'];
-  layer(flowerTex(), nFlower, 0.6, 0.8, true, 0.09, 'gflower', (i, r) => { const x = (r() - 0.5) * 28, z = 13 - r() * 42; return clearOfPath(x, z) ? { x, z, s: 1.0 + r() * 1.1, tint: ft[i % ft.length] } : null; }, 9);
+  layer(flowerTex(), nFlower, 0.6, 0.8, false, 0.09, 'gflower', (i, r) => { const x = (r() - 0.5) * 28, z = 13 - r() * 42; return clearOfPath(x, z) ? { x, z, s: 1.0 + r() * 1.1, tint: ft[i % ft.length] } : null; }, 9);
   const nBefore = group.children.length;
   layer(treeTex(), o.light ? 14 : 24, 4.4, 5.5, false, 0.015, 'gtree', (i, r) => { const side = i % 2 ? 1 : -1, x = side * (6 + r() * (i > 12 ? 16 : 5)), z = 10 - r() * 38; return (Math.abs(z - GATE_Z) < 3.2 && Math.abs(x) < 14) || (z < -24 && Math.abs(x) < 11) ? null : { x, z, s: 0.8 + r() * 0.6, tint: ['#ffffff', '#fff3f6', '#fdebf2'][i % 3] }; }, 13);
   const treeCards = group.children.slice(nBefore);
@@ -212,7 +250,7 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
       if (gone) return;
       gl.forEach((g, i) => {
         const n = names[i];
-        const mat = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(g.map) }), 'ggen'));
+        const mat = withDetail(keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(g.map) }), 'ggen')), n === 'temple' ? 0.5 : 0.4);
         if (inst[n]) {
           const im = new THREE.InstancedMesh(keep(g.geo), mat, inst[n].length), m4 = new THREE.Matrix4();
           inst[n].forEach((p, k) => im.setMatrixAt(k, m4.compose(new THREE.Vector3(p.x, 0, p.z), new THREE.Quaternion(), new THREE.Vector3((p.mirror ? -1 : 1) * p.s, p.s, p.s))));
@@ -250,10 +288,11 @@ export function buildGate(o: { area: Area; light: boolean; decorate: Decorate; o
       group.add(Object.assign(new THREE.Mesh(keep(merge(bs)), bm), { frustumCulled: false, name: 'banners' }));
     }
     // ---- the rest of the kit (optional models: A5 cypress, A6 flowering tree, A7 urn, A3b low house), each one InstancedMesh (one draw) ----
+    const faceCam = (x: number) => Math.atan2(-x, 16); // the walking camera is ~10 behind the hero and centred on the path: its direction seen from a thing at x
     const kit: Record<string, { x: number; z: number; s: number; ry?: number }[]> = {
       // the cypress rows (concept: tall dark columns all along the path and behind the walls); x is the right-hand side, mirrored to the left with a different size
-      cypress: ([[6.4, 8.5], [8.6, -9], [5.9, -24.5], [10.8, -6.5], [15.5, -9], [12.5, -14.5], [8.4, -19.5], [14.5, -22], [10.4, -26]] as [number, number][]).flatMap(([x, z], i) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 0.8 + ((i * 3 + (sx > 0 ? 1 : 0)) % 5) * 0.09, ry: Math.sin(i * 1.9 + sx) * 0.3 }))), // the painted cypress is projected from the front (the camera never turns), so it is only turned a little
-      tree: [[9.8, 9], [12.5, 2.5], [10.2, -16], [13.5, -11], [7.6, -13]].flatMap(([x, z], i) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 0.9 + ((i + (sx > 0 ? 1 : 0)) % 3) * 0.12, ry: i * 2.3 + sx }))),
+      cypress: ([[6.4, 8.5], [8.6, -9], [5.9, -24.5], [10.8, -6.5], [15.5, -9], [12.5, -14.5], [8.4, -19.5], [14.5, -22], [10.4, -26]] as [number, number][]).flatMap(([x, z], i) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 0.8 + ((i * 3 + (sx > 0 ? 1 : 0)) % 5) * 0.09, ry: faceCam(sx * x) + Math.sin(i * 1.9 + sx) * 0.1 }))), // the cypress's texture is stretched on its two sides (azimuth +-60..120 deg: 0.011 texel/area against 0.019): each one is turned to FACE the walking camera, so only the thin limb shows the sides
+      tree: [[9.8, 9], [12.5, 2.5], [10.2, -16], [13.5, -11], [7.6, -13]].flatMap(([x, z], i) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 0.9 + ((i + (sx > 0 ? 1 : 0)) % 3) * 0.12, ry: faceCam(sx * x) + Math.sin(i * 2.3 + sx) * 0.25 }))),
       urn: [[6.9, GATE_Z + 1.4], [2.7, -18]].flatMap(([x, z]) => [-1, 1].map((sx) => ({ x: sx * x, z, s: 1 }))),
       house: [[-17.5, GATE_Z - 2.5, 0.35], [17.5, GATE_Z - 1.5, -0.3]].map(([x, z, ry]) => ({ x, z, s: 1, ry })),
     };
