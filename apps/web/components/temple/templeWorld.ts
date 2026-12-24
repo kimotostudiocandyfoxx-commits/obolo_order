@@ -9,7 +9,7 @@ import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
 import { createMoonBodyHero, type MoonBodyHero } from '@/components/moon3d/heroRender';
 import { toonRamp } from '@/components/moon3d/paint';
-import { newWalk, planStationTap, settle, steerTo, stepWalk, type Area, type StationId, type WalkInput } from '@/lib/temple/hall';
+import { HALL_COLUMNS, newWalk, planStationTap, settle, steerTo, stepWalk, type Area, type StationId, type WalkInput } from '@/lib/temple/hall';
 import { buildHall, type HallBuild, type LampId } from './hallBuild';
 import type { FloorId } from './templeArt';
 import { loadRocketGlb } from '@/components/moon3d/rocketModel';
@@ -86,7 +86,7 @@ export function createTempleWorld(o: TempleOpts) {
   scene.add(monban.group);
 
   // ---- blob shadows (one instanced draw) ----
-  const SH_MAX = 24;
+  const SH_MAX = 40;
   const shGeo = new THREE.CircleGeometry(0.5, 14); shGeo.rotateX(-Math.PI / 2);
   const shMat = bend(new THREE.MeshBasicMaterial({ color: '#6a5a82', transparent: true, opacity: 0.22, depthWrite: false }), 'tsh');
   const shadows = new THREE.InstancedMesh(shGeo, shMat, SH_MAX);
@@ -247,6 +247,8 @@ export function createTempleWorld(o: TempleOpts) {
     BEND.uFocus.value.set(focus.x, focus.z);
     camPos.set(focus.x, Math.sin(pitch) * dist, focus.z + Math.cos(pitch) * dist);
     camLook.set(focus.x, lookY, focus.z);
+    // a tiny idle sway at rest (the camera breathes; none while walking or in the swoop)
+    if (!o.reduced && introT >= INTRO.seconds) { const still = Math.max(0, 1 - P.speed * 3); camPos.x += Math.sin(worldT * 0.45) * 0.07 * still; camPos.y += Math.sin(worldT * 0.33 + 1) * 0.05 * still; }
     cam.position.copy(camPos);
     cam.lookAt(camLook);
   }
@@ -313,6 +315,7 @@ export function createTempleWorld(o: TempleOpts) {
     shadow(A.monban.x, A.monban.z, 0.62);
     for (const s of A.stations) shadow(s.x, s.z, 1.5);
     shadow(A.rocket.x, A.rocket.z, 3.0);
+    for (const c of HALL_COLUMNS) shadow(c.x, c.z, 1.9); // contact shadows at the column feet
 
     monban.update(worldT, { x: P.x, z: P.z }, dt);
     hall.update(worldT);

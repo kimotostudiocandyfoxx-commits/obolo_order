@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Area, StationId } from '@/lib/temple/hall';
 import { HALL_COLUMNS, HALL_DAIS } from '@/lib/temple/hall';
-import { FLOOR_WASH, washAt, PAL, backWallTex, bannerTex, columnTex, daySkyTex, floorTex, medallionTex, wallTex, type FloorId } from './templeArt';
+import { FLOOR_WASH, washAt, PAL, backWallTex, bannerTex, bushTex, vineTex, columnTex, daySkyTex, floorTex, medallionTex, wallTex, type FloorId } from './templeArt';
 import { buildRocket, type RocketBuild, type RocketData } from '@/components/moon3d/rocketModel';
 import { ROCKET } from '@/lib/moon3d/rocket';
 
@@ -98,7 +98,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
   const shafts: Part[] = [];
   for (const c of HALL_COLUMNS) {
     const base = new THREE.CylinderGeometry(0.8, 0.86, 0.34, radial(16)), plinth = new THREE.CylinderGeometry(0.62, 0.7, 0.3, radial(16));
-    const cap = new THREE.CylinderGeometry(0.9, 0.58, 0.55, radial(16)), abacus = new THREE.CylinderGeometry(1.0, 1.0, 0.22, radial(16));
+    const cap = new THREE.CylinderGeometry(0.78, 0.58, 0.5, radial(16)), abacus = new THREE.CylinderGeometry(0.85, 0.85, 0.2, radial(16));
     stone.push(paint(base, '#f6eddd', T(c.x, 0.17, c.z)));
     stone.push(paint(plinth, '#ece0ef', T(c.x, 0.49, c.z)));
     // the shaft is its own textured mesh (below): a warm cream-to-lavender painted gradient with brush streaks, ivy and worn gold bands
@@ -107,7 +107,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     shafts.push(shaft);
     for (const y of [0.9, 7.0]) stone.push(paint(new THREE.CylinderGeometry(0.62, 0.62, 0.13, radial(16)), (p) => (Math.sin(Math.atan2(p.z, p.x) * 5 + y * 3) > 0.3 ? '#d9b868' : PAL.gold), T(c.x, y, c.z)));
     stone.push(paint(cap, '#f6eddd', T(c.x, 8.4, c.z)));
-    stone.push(paint(abacus, '#efe3d2', T(c.x, 8.78, c.z)));
+    stone.push(paint(abacus, '#f6eddd', T(c.x, 8.78, c.z)));
     hull(base, T(c.x, 0.17, c.z)); hull(shaft); hull(cap, T(c.x, 8.4, c.z)); hull(abacus, T(c.x, 8.78, c.z));
   }
   // ---- architraves along the two colonnades, a gold line on each ----
@@ -227,9 +227,9 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     const hole = new THREE.Path(); hole.moveTo(B.x0 + ROOF, B.z0 + ROOF); hole.lineTo(B.x0 + ROOF, B.z1 - ROOF); hole.lineTo(B.x1 - ROOF, B.z1 - ROOF); hole.lineTo(B.x1 - ROOF, B.z0 + ROOF); hole.closePath(); sh.holes.push(hole);
     stone.push(paint(new THREE.ShapeGeometry(sh, 4), '#f4eef6', new THREE.Matrix4().makeRotationX(Math.PI / 2).premultiply(T(0, CEIL - 0.02, 0)), 1.12));
     // gold grid of the roof
-    const gx = Math.round((B.x1 - B.x0 - 2 * ROOF) / 3.0), gz = Math.round((B.z1 - B.z0 - 2 * ROOF) / 3.0);
-    for (let i = 0; i <= gx; i++) { const x = B.x0 + ROOF + ((B.x1 - B.x0 - 2 * ROOF) * i) / gx; stone.push(paint(new THREE.BoxGeometry(0.06, 0.06, B.z1 - B.z0 - 2 * ROOF), PAL.gold, T(x, CEIL - 0.04, (B.z0 + B.z1) / 2))); }
-    for (let j = 0; j <= gz; j++) { const z = B.z0 + ROOF + ((B.z1 - B.z0 - 2 * ROOF) * j) / gz; stone.push(paint(new THREE.BoxGeometry(B.x1 - B.x0 - 2 * ROOF, 0.06, 0.06), PAL.gold, T((B.x0 + B.x1) / 2, CEIL - 0.04, z))); }
+    const gx = Math.round((B.x1 - B.x0 - 2 * ROOF) / 4.5), gz = Math.round((B.z1 - B.z0 - 2 * ROOF) / 4.5);
+    for (let i = 0; i <= gx; i++) { const x = B.x0 + ROOF + ((B.x1 - B.x0 - 2 * ROOF) * i) / gx; stone.push(paint(new THREE.BoxGeometry(0.045, 0.045, B.z1 - B.z0 - 2 * ROOF), '#ecdcae', T(x, CEIL - 0.04, (B.z0 + B.z1) / 2))); }
+    for (let j = 0; j <= gz; j++) { const z = B.z0 + ROOF + ((B.z1 - B.z0 - 2 * ROOF) * j) / gz; stone.push(paint(new THREE.BoxGeometry(B.x1 - B.x0 - 2 * ROOF, 0.045, 0.045), '#ecdcae', T((B.x0 + B.x1) / 2, CEIL - 0.04, z))); }
   }
   const stoneGeo = keep(merge(stone));
   const stoneMat = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true }), 'tstone'));
@@ -346,6 +346,19 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     const rays = new THREE.Mesh(keep(merge(shafts)), hm); rays.renderOrder = 2; rays.frustumCulled = false; group.add(rays);
   }
 
+  // ---- painted foliage cards (one draw, alpha-tested): a small flowering bush at the foot of every column and on the dais rim (crossed quads), hanging ivy strips from the architraves ----
+  {
+    const bush: Part[] = [], vine: Part[] = [];
+    const cross = (x: number, z: number, w: number, h: number, yaw: number) => { for (const k of [0, Math.PI / 2]) { const g = new THREE.PlaneGeometry(w, h, 1, 1); g.translate(0, h / 2, 0); g.applyMatrix4(TR(x, 0, z, 0, yaw + k, 0)); bush.push(g); } };
+    HALL_COLUMNS.forEach((c, i) => { const dir = c.x < 0 ? 1 : -1; cross(c.x + dir * 0.85, c.z + (i % 2 ? 0.5 : -0.5), 1.25, 1.05, i * 0.7); });
+    for (const a of [-0.75, -0.4, 0.4, 0.75]) cross(D.x + Math.sin(a) * (D.r - 0.75), D.z + Math.cos(a) * (D.r - 0.75), 1.2, 0.95, a);
+    for (const sx of [-1, 1]) for (const z of [9, 3.5, -1, -5.5]) { const g = new THREE.PlaneGeometry(1.1, 2.7, 1, 1); g.translate(0, -1.35, 0); g.applyMatrix4(TR(sx * (colX - 0.5), 8.8, z, 0, sx > 0 ? -Math.PI / 2 : Math.PI / 2, 0)); vine.push(g); }
+    const fm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(bushTex()), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide }), 'tbush'));
+    const fb = new THREE.Mesh(keep(merge(bush)), fm); fb.frustumCulled = false; group.add(fb);
+    const vm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(vineTex()), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide }), 'tvine'));
+    const fv = new THREE.Mesh(keep(merge(vine)), vm); fv.frustumCulled = false; group.add(fv);
+  }
+
   // ---- banners: a lavender cloth per column, one draw, swaying in the vertex shader (cheap: a sine on x by height, per-banner phase) ----
   let bannerT = { value: 0 };
   {
@@ -434,7 +447,16 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     }
   };
 
+  // ---- drifting petals / dust: one Points draw, 40 points, a slow fall and sway (CPU, tiny) ----
+  const MOTES = o.light ? 24 : 40;
+  const motePos = new Float32Array(MOTES * 3), moteSeed: number[] = [];
+  for (let i = 0; i < MOTES; i++) { moteSeed.push(i * 12.9898 % 6.283); motePos.set([(Math.random() - 0.5) * 8, Math.random() * 8, B.z0 + 2 + Math.random() * (B.z1 - B.z0 - 4)], i * 3); }
+  const moteGeo = keep(new THREE.BufferGeometry()); moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+  const moteMat = keep(o.decorate(new THREE.PointsMaterial({ color: '#fbdde6', size: 0.11, sizeAttenuation: true, transparent: true, opacity: 0.75, depthWrite: false }), 'tmote'));
+  const motes = new THREE.Points(moteGeo, moteMat); motes.frustumCulled = false; group.add(motes);
   const update = (t: number) => {
+    for (let i = 0; i < MOTES; i++) { const s = moteSeed[i]; motePos[i * 3 + 1] -= 0.004 + (i % 5) * 0.0008; if (motePos[i * 3 + 1] < 0.3) motePos[i * 3 + 1] = 8; motePos[i * 3] += Math.sin(t * 0.6 + s) * 0.003; }
+    moteGeo.attributes.position.needsUpdate = true;
     bannerT.value = t; floatT.value = t;
     if (moonRocket) { rocket.position.y = 0.75; moonRocket.update(t); } else rocket.position.y = 0.75 + Math.sin(t * 1.3) * 0.04;
     for (const s of A.stations) {

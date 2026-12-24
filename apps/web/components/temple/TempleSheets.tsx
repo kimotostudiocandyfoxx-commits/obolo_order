@@ -2,7 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { PlateButton, Backdrop } from '@/components/profile/ui';
-import { FONT, TOKENS } from '@/components/profile/theme';
+import { FONT } from '@/components/profile/theme';
+import { TEMPLE_TOKENS } from './templeTheme';
 
 /**
  * The Temple's 2D sheets (over the 3D hall, same look as the front door's sheets: components/enter/InviteSheet.tsx). The invite sheet itself is the existing one (components/enter/InviteSheet).
@@ -10,7 +11,7 @@ import { FONT, TOKENS } from '@/components/profile/theme';
  *   RulesSheet: plain links to the pages that exist (terms, privacy, notice, account).
  *   NoteSheet: one calm line (feature off / core not answering).
  */
-const T = TOKENS.night;
+const T = TEMPLE_TOKENS;
 
 export function SheetFrame({ id, title, onClose, children, closeLabel = 'もどる' }: { id: string; title: string; onClose: () => void; children: ReactNode; closeLabel?: string }) {
   return (

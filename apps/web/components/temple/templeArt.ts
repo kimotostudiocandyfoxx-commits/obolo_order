@@ -300,9 +300,7 @@ export function backWallTex(): THREE.CanvasTexture {
     const sg = g.createLinearGradient(0, y0, 0, y1); sg.addColorStop(0, '#a6cdee'); sg.addColorStop(0.5, '#d4e8f7'); sg.addColorStop(1, '#f8efe2');
     g.fillStyle = sg; g.fillRect(0, 0, W, H);
     for (let n = 0; n < 9; n++) { g.fillStyle = 'rgba(255,255,255,0.78)'; const px = cx - rad + r() * rad * 2, py = y0 + 60 + r() * 520; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(px + k * 22 - 44, py + (k % 2) * 8, 26 + r() * 14, 0, 6.3); g.fill(); } }
-    // towers
-    for (const [x, h, col] of [[cx - 250, 150, '#cfc2e6'], [cx - 160, 110, '#e5c9d6'], [cx + 190, 130, '#cfc2e6'], [cx + 280, 90, '#e5c9d6']] as const) { g.fillStyle = col; g.fillRect(x - 22, y1 - 220 - h, 44, h + 40); g.beginPath(); g.moveTo(x - 26, y1 - 220 - h); g.lineTo(x, y1 - 262 - h); g.lineTo(x + 26, y1 - 220 - h); g.fill(); }
-    for (let n = 0; n < 16; n++) { g.fillStyle = n % 2 ? '#9fcfa6' : '#b9deb8'; g.beginPath(); g.arc(cx - rad + n * 52 + r() * 14, y1 - 150 + r() * 24, 56 + r() * 30, 0, 6.3); g.fill(); }
+    for (let n = 0; n < 24; n++) { g.fillStyle = n % 3 ? '#9fcfa6' : n % 2 ? '#b9deb8' : '#c4e4c0'; g.beginPath(); g.arc(cx - rad + n * 34 + r() * 14, y1 - 190 + r() * 60 - (n % 4) * 16, 48 + r() * 36, 0, 6.3); g.fill(); }
     g.fillStyle = '#c9e3c3'; g.fillRect(0, y1 - 120, W, 140);
     g.restore();
     g.strokeStyle = PAL.gold; g.lineWidth = 9; path(); g.stroke();
@@ -377,3 +375,37 @@ export function lanternTex(): THREE.CanvasTexture {
 /** the large-scale colour wash of the marble floors, baked into the floor's VERTEX colours (no texture, no draw): two soft tints that drift across the hall so the tile's repetition is not read; (x, z) in world units -> 0..1 mix */
 export const FLOOR_WASH: Partial<Record<FloorId, [string, string]>> = { f: ['#f3dfe8', '#e6def5'], g: ['#e2f1e8', '#e1edf7'], h: ['#f7dde0', '#f6e6d4'], i: ['#ebe5f4', '#e4e6f3'], i0: ['#ebe5f4', '#f6f1e2'], j: ['#fbefc6', '#f8d9c8'], k: ['#d7ddf2', '#e6dff4'] };
 export const washAt = (x: number, z: number) => 0.5 + 0.5 * (Math.sin(x * 0.55 + 1.3) * Math.sin(z * 0.23 + 0.7) * 0.7 + Math.sin(x * 0.21 - z * 0.37 + 2.1) * 0.5 + Math.sin(z * 0.61 + x * 0.17) * 0.2);
+
+/** a small painted bush with white and pink blossoms (transparent around it), used on crossed cards at the column feet and on the dais rim */
+export function bushTex(): THREE.CanvasTexture {
+  const S = 256;
+  return canvasTex(S, S, (g) => {
+    const r = rng(23);
+    g.clearRect(0, 0, S, S);
+    for (let i = 0; i < 46; i++) {
+      const a = r() * Math.PI, rr = 30 + r() * 80, x = S / 2 + Math.cos(a) * rr * 1.1, y = S - 30 - Math.sin(a) * rr * 0.95;
+      g.fillStyle = ['#86bd8f', '#a3d1a8', '#74ad82', '#b6dcb4'][i % 4]; g.beginPath(); g.ellipse(x, y, 20 + r() * 12, 12 + r() * 7, a * 2 + r(), 0, 6.3); g.fill();
+      g.strokeStyle = BROWN; g.globalAlpha = 0.28; g.lineWidth = 1.2; g.stroke(); g.globalAlpha = 1;
+    }
+    for (let i = 0; i < 16; i++) {
+      const a = r() * Math.PI, rr = 25 + r() * 85, x = S / 2 + Math.cos(a) * rr * 1.1, y = S - 36 - Math.sin(a) * rr * 0.9;
+      g.fillStyle = i % 3 ? '#fffaf0' : PAL.pink; for (let k = 0; k < 5; k++) { const b = (k / 5) * 6.283; g.beginPath(); g.arc(x + Math.cos(b) * 6, y + Math.sin(b) * 6, 4.5, 0, 6.3); g.fill(); }
+      g.fillStyle = '#f3d98a'; g.beginPath(); g.arc(x, y, 3, 0, 6.3); g.fill();
+    }
+  });
+}
+/** a hanging ivy strip with a few blossoms (transparent), for the architrave */
+export function vineTex(): THREE.CanvasTexture {
+  const W = 128, H = 384;
+  return canvasTex(W, H, (g) => {
+    const r = rng(29);
+    g.clearRect(0, 0, W, H);
+    for (let v = 0; v < 3; v++) {
+      let x = 30 + v * 34 + r() * 10; g.strokeStyle = '#6f9a6e'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, 0);
+      const pts: [number, number][] = []; const len = 150 + r() * 200;
+      for (let y = 0; y < len; y += 14) { x += Math.sin(y * 0.05 + v) * 5; pts.push([x, y]); g.lineTo(x, y); }
+      g.stroke();
+      pts.forEach(([px, py], i) => { const side = i % 2 ? 1 : -1; g.fillStyle = i % 3 ? '#86bd8f' : '#a3d1a8'; g.beginPath(); g.ellipse(px + side * 9, py, 11, 6, side * 0.7, 0, 6.3); g.fill(); if (i % 5 === 3) { g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(px + side * 12, py + 5, 4.5, 0, 6.3); g.fill(); } });
+    }
+  });
+}
