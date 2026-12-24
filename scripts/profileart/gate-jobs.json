@@ -144,6 +144,30 @@
     1024
    ],
    "estYen": 10
+  },
+  {
+   "id": "a3tripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/gate-refs/views/a3-front.jpg",
+    "scripts/profileart/gate-refs/views/a3-side.jpg",
+    "scripts/profileart/gate-refs/views/a3-back.jpg"
+   ],
+   "faceLimit": 8000,
+   "estYen": 46.5
+  },
+  {
+   "id": "a4tripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/gate-refs/views/a4-front.jpg",
+    "scripts/profileart/gate-refs/views/a4-side.jpg",
+    "scripts/profileart/gate-refs/views/a4-back.jpg"
+   ],
+   "faceLimit": 5000,
+   "estYen": 46.5
   }
  ]
 }
