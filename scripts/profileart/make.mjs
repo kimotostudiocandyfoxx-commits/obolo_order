@@ -1081,16 +1081,21 @@ if (TASK === 'robe') {
     deer: ['MINT (a soft fresh turquoise-mint)', '#6BC7C4'],
     tiger: ['SORA (a soft pale sky blue)', '#ADD8EF'],
   };
+  const FOX = {
+    'fox-a': 'a ROUNDER, puffier face: wider fuller cheeks with fluffy cheek fur, a SHORTER muzzle, a rounder forehead and a rounder soft head outline (like a plump round cat or rabbit face)',
+    'fox-b': 'a clearly MUCH ROUNDER, chubby, plush face: very full wide round cheeks with fluffy cheek ruff, a very short small muzzle, a round dome forehead and a nearly circular head outline (the roundest, cutest version)',
+  };
+  const foxPrompt = (id) => `EDIT the reference picture (the white nine-tail fox): keep EVERYTHING else exactly the same (same character, the two blue spiral swirls on the cheeks, the blue three-leaf mark on the forehead, the blue ear insides, the tall pointed ears exactly as they are, the fan of fluffy white tails with pale orange tips exactly as they are, sunglasses, proportions, pose, trousers, boots, drawing touch, cream background, position and size, the cream diamond-lattice trim, the pale pink-pearl clasp gem in pale gold with cream and pale-gold cords and tassels). Two changes only: (1) the FACE becomes ${FOX[id]}; the swirls and the leaf mark move with the face and stay the same size, ears and tails do not change. (2) The robe body colour (coat fabric, sleeves, hood lining) becomes a clearly RED-leaning soft vermilion red (about #E0604F, warm and gentle, a pastel storybook red, definitely not coral-rose or salmon pink), keeping the felt-like texture and shading; the trim stays cream. Do NOT change anything else. NO glow, NO blur, no text, no watermark. `;
   const prompt = (id) => `EDIT the reference picture: keep EVERYTHING exactly the same (same character, identity, face and markings, proportions, pose, sunglasses, trousers, boots, tail, drawing touch, cream background, position and size in the picture, the cream diamond-lattice trim, the pale pink-pearl clasp gem with its pale-gold setting, the cream and pale-gold cords and tassels). The ONLY change: the main BODY COLOUR of the hooded robe (the coat fabric, the sleeves and the hood lining) becomes ${C[id][0]}, about ${C[id][1]} at mid-tone, soft and gentle (keep the felt-like texture and the shading of the fabric, only the hue changes). The cream trim must stay cream (with a very faint tint of the new colour at most). Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
   const ids = (process.env.ANIMALS || 'dog,sheep,deer,tiger').split(',');
   for (const id of ids) {
-    if (!C[id]) { log(`robe-${id}: unknown id`); continue; }
+    if (!C[id] && !FOX[id]) { log(`robe-${id}: unknown id`); continue; }
     if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
-    const refs = [uri(readFileSync(`${R}robe-${id}.jpg`))];
-    writeFileSync(`${OUT}/prompt-robe-${id}.txt`, prompt(id));
+    const refs = [uri(readFileSync(`${R}robe-${id.replace(/-[ab]$/, '')}.jpg`))];
+    const PR = FOX[id] ? foxPrompt(id) : prompt(id); writeFileSync(`${OUT}/prompt-robe-${id}.txt`, PR);
     if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
     try {
-      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: prompt(id), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: PR, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
       spent += g.yen; est = Math.max(est, g.yen + 0.2);
       const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
       writeFileSync(`${OUT}/robe-${id}.webp`, out);
