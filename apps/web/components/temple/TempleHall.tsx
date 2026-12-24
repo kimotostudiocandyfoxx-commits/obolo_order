@@ -8,7 +8,7 @@ import { KIT_MEMBERS, realStandInKit, setStandInPool } from '@/lib/moon3d/friend
 import { DEFAULT_ROBE_STYLE } from '@/lib/memberColor/robeRecolour';
 import { memberColorOf } from '@/lib/planet/memberColor';
 import { FIG_BODY } from '@/lib/trip3d/moonWalk';
-import { areaOf } from '@/lib/temple/areas';
+import { AREAS, areaOf } from '@/lib/temple/areas';
 import { memberInvites, featureOff } from '@/lib/core/invites';
 import { InviteSheet } from '@/components/enter/InviteSheet';
 import { ROUTES } from '@/lib/core/newWorld';
@@ -54,6 +54,14 @@ export function TempleHall() {
   const labelEls = useRef(new Map<string, HTMLElement>());
   const bubbleEl = useRef<HTMLDivElement>(null);
   const rootEl = useRef<HTMLDivElement>(null);
+  // the two areas: the gate front (default) and the hall; the door fades to the other (a new canvas, the heads are loaded once)
+  const [areaId, setAreaId] = useState(() => areaOf(params.get('area')).id);
+  const [fadeOn, setFadeOn] = useState(false);
+  const cameFrom = useRef<string | null>(null);
+  const fadeFrom = useRef<string | null>(null);
+  const headsRef = useRef<ReturnType<typeof loadCoreHeads> | null>(null);
+  const goTo = useCallback((to: string, from: string) => { fadeFrom.current = from; setFadeOn(true); window.setTimeout(() => { cameFrom.current = from; setReady(false); setSheet(null); setLine(null); setAreaId(to); }, 520); }, []);
+  const goToRef = useRef(goTo); goToRef.current = goTo;
   const rocketEl = useRef<HTMLDivElement>(null);
   const lineRef = useRef<number | null>(null);
   lineRef.current = line;
@@ -97,11 +105,13 @@ export function TempleHall() {
     let gone = false;
     let w: TempleWorld | null = null;
     if (coreOn) setStandInPool(true);
-    void loadCoreHeads(coreOn ? CORE_LOOK_WAIT_MS : undefined).then((heads) => {
+    const area = AREAS[areaId] ?? areaOf(null);
+    const arrive = cameFrom.current ? area.arrive?.[cameFrom.current] : undefined;
+    void (headsRef.current ??= loadCoreHeads(coreOn ? CORE_LOOK_WAIT_MS : undefined)).then((heads) => {
       if (gone) return;
       try {
         w = createTempleWorld({
-          canvas, area: areaOf(params.get('area')), light, dpr: Number(params.get('dpr')) || 1,
+          canvas, area, light, ...(arrive ? { start: arrive } : {}), intro: !cameFrom.current, onExit: (to) => goToRef.current(to, area.id), dpr: Number(params.get('dpr')) || 1,
           member: params.get('member') ?? (coreOn && meId ? KIT_MEMBERS[realStandInKit(meId)] : 'p2'),
           heroHead: heads.me?.m ?? null,
           heroRobe: heads.me?.mc ?? heads.meLook?.mc ?? (coreOn ? { color: memberColorOf(meId ?? 'me'), style: DEFAULT_ROBE_STYLE } : null),
@@ -130,17 +140,19 @@ export function TempleHall() {
       setReady(true);
     });
     return () => { gone = true; w?.dispose(); wref.current = null; if (coreOn) setStandInPool(false); delete window.__temple; };
-  }, [light, params, coreOn, meId, onProject]);
+  }, [light, params, coreOn, meId, onProject, areaId]);
+  // the new area is up: lift the fade
+  useEffect(() => { if (ready && fadeOn && areaId !== fadeFrom.current) { const t = window.setTimeout(() => setFadeOn(false), 120); return () => window.clearTimeout(t); } }, [ready, fadeOn, areaId]);
 
   // MONBAN greets once per browser session, a moment after the hall is up
   useEffect(() => {
-    if (!ready || fallback || params.get('greet') === '0') return;
+    if (!ready || fallback || areaId !== 'hall' || params.get('greet') === '0') return;
     if (greetedOnce(window.sessionStorage)) return;
     // after the arrival swoop has settled
     let t = 0;
     const iv = window.setInterval(() => { if (rootEl.current?.dataset.templeIntro === '0') { window.clearInterval(iv); t = window.setTimeout(() => setLine((l) => (l === null ? 0 : l)), 500); } }, 250);
     return () => { window.clearInterval(iv); window.clearTimeout(t); };
-  }, [ready, fallback, params]);
+  }, [ready, fallback, params, areaId]);
 
   const exit = useCallback(() => { window.location.assign(ROUTES.enter); }, []);
   const close = useCallback(() => setSheet(null), []);
@@ -170,9 +182,9 @@ export function TempleHall() {
 
   if (fallback) return <TempleFallback onStation={(id) => void open(id)} onExit={exit}>{sheets}</TempleFallback>;
   return (
-    <div ref={rootEl} data-temple data-temple-ready={ready ? '1' : '0'} data-core={coreOn ? '1' : '0'} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#e9e3f1', touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
-      <canvas ref={canvasRef} data-temple-canvas style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
-      {(['invite', 'mana', 'rules'] as const).map((id) => (
+    <div ref={rootEl} data-temple data-temple-area={areaId} data-temple-ready={ready ? '1' : '0'} data-core={coreOn ? '1' : '0'} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#e9e3f1', touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
+      <canvas key={areaId} ref={canvasRef} data-temple-canvas style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
+      {areaId === 'hall' && (['invite', 'mana', 'rules'] as const).map((id) => (
         <div key={id} ref={(el) => { if (el) labelEls.current.set(id, el); else labelEls.current.delete(id); }} style={{ position: 'fixed', left: 0, top: 0, zIndex: 15, visibility: 'hidden', pointerEvents: 'none', willChange: 'transform' }}>
           <button type="button" data-temple-label={id} onClick={() => { setLine(null); wref.current?.gotoStation(id); }} style={{ ...plate(), minHeight: 40, padding: '0 12px', fontSize: 14, pointerEvents: sheet ? 'none' : 'auto' }}>{STATION_LABEL[id]}</button>
         </div>
@@ -180,8 +192,9 @@ export function TempleHall() {
       <div ref={rocketEl} style={{ position: 'fixed', left: 0, top: 0, zIndex: 15, visibility: 'hidden', pointerEvents: 'none' }}>
         {rocketNote && <div data-temple-rocket-note style={{ ...plate(), minHeight: 40, fontSize: 15, fontWeight: 700 }}>ろけっとは もうすぐ とべるよ</div>}
       </div>
-      {bubble}
+      {areaId === 'hall' && bubble}
       <ExitButton onExit={exit} />
+      <div data-temple-fade aria-hidden style={{ position: 'fixed', inset: 0, zIndex: 40, background: '#f4eefa', opacity: fadeOn ? 1 : 0, transition: 'opacity 0.5s ease', pointerEvents: fadeOn ? 'auto' : 'none' }} />
       {sheets}
     </div>
   );

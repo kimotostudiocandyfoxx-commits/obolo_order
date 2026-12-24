@@ -1,9 +1,10 @@
 import { HALL, type Area } from './hall';
+import { GATE } from './gate';
 
 /**
- * The places of the Temple. Only the hall exists (stage T1). The exterior / meadow / gate come later as more entries here (each with its own bounds, solids, stations and a way in/out:
- * a `door` to another area id); the world (components/temple/templeWorld.ts) builds whichever Area it is given and the page picks one by `?area=` (default 'hall').
+ * The places of the Temple. Two areas: the gate front / meadow (stage T4) and the hall (T1), joined by `exits` (a rectangle that sends the walker to another area id); the world (components/temple/templeWorld.ts) builds whichever Area it is given and the page picks one by `?area=` (default 'hall').
  */
-export const AREAS: Record<string, Area> = { hall: HALL };
-export const DEFAULT_AREA = 'hall';
+export const AREAS: Record<string, Area> = { gate: GATE, hall: HALL };
+/** the member arrives at the gate front (from the plaza menu); the door of the building leads on to the hall */
+export const DEFAULT_AREA = 'gate';
 export const areaOf = (id: string | null | undefined): Area => (id && AREAS[id]) || AREAS[DEFAULT_AREA];

@@ -9,8 +9,9 @@ import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
 import { createMoonBodyHero, type MoonBodyHero } from '@/components/moon3d/heroRender';
 import { toonRamp } from '@/components/moon3d/paint';
-import { HALL_COLUMNS, newWalk, planStationTap, settle, steerTo, stepWalk, type Area, type StationId, type WalkInput } from '@/lib/temple/hall';
+import { HALL_COLUMNS, exitAt, newWalk, planStationTap, settle, steerTo, stepWalk, type Area, type StationId, type WalkInput } from '@/lib/temple/hall';
 import { buildHall, type HallBuild, type LampId } from './hallBuild';
+import { buildGate, type GateBuild } from './gateBuild';
 import type { FloorId } from './templeArt';
 import { loadRocketGlb } from '@/components/moon3d/rocketModel';
 import { buildMonban, type Monban } from './monban';
@@ -55,6 +56,12 @@ export type TempleOpts = {
   monbanVariant?: string;
   /** ?monbanh=1.4 (look-development) */
   monbanH?: number;
+  /** the walker stands in an area exit (the host fades to the next area) */
+  onExit?: (to: string) => void;
+  /** where to appear (coming from another area): position and facing */
+  start?: { x: number; z: number; face?: number };
+  /** false = no arrival swoop (coming through a door) */
+  intro?: boolean;
   /** reduced motion: no arrival swoop (the camera starts at its walking view) */
   reduced?: boolean;
 };
@@ -62,13 +69,17 @@ export type TempleOpts = {
 export const HALL_CAM = { pitch: 27, dist: 10.5, fov: 54 } as const;
 /** the roll of the floor relative to the Moon's JUP_BEND: gentle (the hall is long) */
 export const HALL_BEND_K = 0.16;
+/** the gate front: a little lower and wider so the sky, the spires and the dome are in view; the globe bend a touch gentler (the path is long) */
+export const GATE_CAM = { pitch: 21, dist: 10.5, fov: 56 } as const;
+export const GATE_BEND_K = 0.1;
 /** the arrival swoop: the camera starts low and far (the whole hall, the dome and the ring in view) and settles to the walking view over INTRO_S seconds once the hero is in */
 export const INTRO = { pitch: 9, dist: 14, lookY: 5.2, seconds: 4.6 } as const;
 
 export function createTempleWorld(o: TempleOpts) {
   const A = o.area;
   const SC = scaleFor(FSCALE_DEFAULT, 'walk');
-  const camCfg = o.cam ?? HALL_CAM;
+  const isGate = A.id === 'gate';
+  const camCfg = o.cam ?? (isGate ? GATE_CAM : HALL_CAM);
   const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(o.dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -78,14 +89,16 @@ export function createTempleWorld(o: TempleOpts) {
   const sun = new THREE.DirectionalLight('#fff4e0', 2.0);
   sun.position.set(-6, 10, 7);
   scene.add(sun);
-  BEND.uBend.value = JUP_BEND * HERO_H * (o.bendK ?? HALL_BEND_K);
+  BEND.uBend.value = JUP_BEND * HERO_H * (o.bendK ?? (isGate ? GATE_BEND_K : HALL_BEND_K));
 
-  const hall: HallBuild = buildHall({ area: A, light: o.light, decorate: (m, k) => bend(m, k), floor: o.floor, lamp: o.lamp, outline: o.outline, reduced: o.reduced });
-  // the Moon's rocket model (same loader/cache as the plaza); the procedural one stands in until it arrives (or if it never does)
-  void loadRocketGlb().then((d) => { if (!gone && d) { hall.setRocket(d); recompile(); } });
-  scene.add(hall.sky, hall.group);
-  const monban: Monban = buildMonban({ decorate: (m, k) => bend(m, k), stoneMat: hall.stoneMat, at: A.monban, outlineMat: hall.outlineMat, model: o.monbanModel !== false, variant: o.monbanVariant, height: o.monbanH, onModel: () => { if (!gone) recompile(); } });
-  scene.add(monban.group);
+  const hall: HallBuild | null = isGate ? null : buildHall({ area: A, light: o.light, decorate: (m, k) => bend(m, k), floor: o.floor, lamp: o.lamp, outline: o.outline, reduced: o.reduced });
+  const gateB: GateBuild | null = isGate ? buildGate({ area: A, light: o.light, decorate: (m, k) => bend(m, k), outline: o.outline }) : null;
+  const env = (hall ?? gateB)!;
+  // the Moon's rocket model (same loader/cache as the plaza); the procedural one stands in until it arrives (or if it never does). The gate front preloads it for the hall behind the door.
+  void loadRocketGlb().then((d) => { if (!gone && d && hall) { hall.setRocket(d); recompile(); } });
+  scene.add(env.sky, env.group);
+    const monban: Monban | null = !hall || !A.monban ? null : buildMonban({ decorate: (m, k) => bend(m, k), stoneMat: hall.stoneMat, at: A.monban, outlineMat: hall.outlineMat, model: o.monbanModel !== false, variant: o.monbanVariant, height: o.monbanH, onModel: () => { if (!gone) recompile(); } });
+  if (monban) scene.add(monban.group);
 
   // ---- blob shadows (one instanced draw) ----
   const SH_MAX = 40;
@@ -123,6 +136,8 @@ export function createTempleWorld(o: TempleOpts) {
 
   // ---- state ----
   const st = newWalk(A);
+  if (o.start) { st.x = o.start.x; st.z = o.start.z; if (o.start.face !== undefined) st.face = o.start.face; }
+  let exited = false;
   const P = { x: st.x, z: st.z, yaw: Math.PI, speed: 0 };
   const focus = new THREE.Vector3(st.x, 0, st.z - AHEAD * U);
   const PITCH = (camCfg.pitch * Math.PI) / 180;
@@ -155,10 +170,10 @@ export function createTempleWorld(o: TempleOpts) {
 
   // ---- picking: the nearest interactable whose projected circle holds the tap (a generous circle: 48 px minimum) ----
   type Pickable = { t: TempleTarget; x: number; y: number; z: number; r: number };
-  const pickables: Pickable[] = [
+  const pickables: Pickable[] = !hall || !A.monban || !A.rocket ? [] : [
     ...A.stations.map((s) => ({ t: { kind: 'station', id: s.id } as TempleTarget, x: s.x, y: 0.95, z: s.z, r: 0.95 })),
-    { t: { kind: 'monban' }, x: A.monban.x, get y() { return monban.pickY; }, z: A.monban.z, r: 0.85 },
-    { t: { kind: 'rocket' }, x: A.rocket.x, y: 2.6, z: A.rocket.z, r: 1.9 },
+    { t: { kind: 'monban' }, x: A.monban!.x, get y() { return monban?.pickY ?? 0.55; }, z: A.monban!.z, r: 0.85 },
+    { t: { kind: 'rocket' }, x: A.rocket!.x, y: 2.6, z: A.rocket!.z, r: 1.9 },
   ];
   function pick(cx: number, cy: number): TempleTarget {
     const rect = o.canvas.getBoundingClientRect();
@@ -237,7 +252,7 @@ export function createTempleWorld(o: TempleOpts) {
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
 
   // ---- camera: the Moon's follow (a focus that looks ahead of the hero and eases toward it; the bend is centred on it) ----
-  let introT = o.reduced ? INTRO.seconds : 0, introHold = false;
+  let introT = o.reduced || o.intro === false ? INTRO.seconds : 0, introHold = false;
   const ease3 = (k: number) => k * k * (3 - 2 * k);
   function updateCamera(dt: number) {
     if (heroReady && introT < INTRO.seconds && !introHold) introT += dt * (dn || inp.hold ? 5 : 1); // a touch finishes the swoop quickly
@@ -314,24 +329,25 @@ export function createTempleWorld(o: TempleOpts) {
       bodyHero.tick(dt * (P.speed / U > 0.3 ? cycleRate(P.speed / U, SC.HERO_H_J) : 1));
     }
     shadow(P.x, P.z, SC.HERO_H_U * 0.34);
-    if (!monban.ownShadow) shadow(A.monban.x, A.monban.z, 0.62);
+    if (monban && A.monban && !monban.ownShadow) shadow(A.monban.x, A.monban.z, 0.62);
     for (const s of A.stations) shadow(s.x, s.z, 1.5);
-    shadow(A.rocket.x, A.rocket.z, 3.0);
-    for (const c of HALL_COLUMNS) shadow(c.x, c.z, 1.9); // contact shadows at the column feet
+    if (A.rocket) shadow(A.rocket.x, A.rocket.z, 3.0);
+    if (hall) for (const c of HALL_COLUMNS) shadow(c.x, c.z, 1.9); // contact shadows at the column feet
 
-    monban.update(worldT, { x: P.x, z: P.z }, dt);
-    hall.update(worldT);
+    monban?.update(worldT, { x: P.x, z: P.z }, dt);
+    env.update(worldT);
+    if (!exited && !tele) { const ex = exitAt(A, P.x, P.z); if (ex && heroReady) { exited = true; o.onExit?.(ex.to); } }
     shadows.count = shN; shadows.instanceMatrix.needsUpdate = true;
 
     // the labels / bubble anchors
     proj.length = 0;
     for (const s of A.stations) { const p = screenB(s.x, 1.6, s.z); proj.push({ id: s.id, x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
-    { const p = screenB(A.monban.x, monban.headTopY + 0.15, A.monban.z); proj.push({ id: 'monban', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
-    { const p = screenB(A.rocket.x, 3.2, A.rocket.z); proj.push({ id: 'rocket', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
+    if (monban && A.monban) { const p = screenB(A.monban.x, monban.headTopY + 0.15, A.monban.z); proj.push({ id: 'monban', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
+    if (A.rocket) { const p = screenB(A.rocket.x, 3.2, A.rocket.z); proj.push({ id: 'rocket', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
     { const p = screenB(P.x, SC.HERO_H_U + 0.1, P.z); proj.push({ id: 'hero', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
     proj.push({ id: 'intro', x: 0, y: 0, vis: true, px: Math.min(1, introT / INTRO.seconds) });
 
-    hall.sky.position.copy(cam.position);
+    env.sky.position.copy(cam.position);
     if (dbg) { cam.position.copy(dbg.pos); cam.lookAt(dbg.look); }
     renderer.render(scene, cam);
     lastCalls = renderer.info.render.calls; lastTris = renderer.info.render.triangles;
@@ -358,9 +374,10 @@ export function createTempleWorld(o: TempleOpts) {
     setIntro: (k: number) => { introT = k * INTRO.seconds; introHold = true; },
     teleport: (x: number, z: number) => { const p = settle(A, x, z); st.x = p.x; st.z = p.z; st.vx = st.vz = 0; focus.x = st.x * 0.35; focus.z = Math.max(A.bounds.z0 + 2.2, st.z - AHEAD * U); },
     debugCam: (pos: number[] | null, look?: number[]) => { dbg = pos ? { pos: new THREE.Vector3(...pos), look: new THREE.Vector3(...(look ?? [0, 1, 0])) } : null; },
-    stats: () => ({ cpuMs, intro: Math.min(1, introT / INTRO.seconds), draws: lastCalls, tris: lastTris, fps, worstFrameMs: worstMs, heroReady, hallTris: hall.tris(), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
+    stats: () => ({ cpuMs, intro: Math.min(1, introT / INTRO.seconds), draws: lastCalls, tris: lastTris, fps, worstFrameMs: worstMs, heroReady, hallTris: env.tris(), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
     pick,
-    rocket: hall.rocket,
+    rocket: hall?.rocket ?? null,
+    area: A.id,
     dispose: () => {
       gone = true;
       cancelAnimationFrame(raf); ro.disconnect();
@@ -369,7 +386,7 @@ export function createTempleWorld(o: TempleOpts) {
       for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) window.removeEventListener(t, onTouch);
       document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', onBlur); o.canvas.removeEventListener('contextmenu', onCtx);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      bodyHero?.dispose(); hall.dispose(); monban.dispose(); shGeo.dispose(); shMat.dispose();
+      bodyHero?.dispose(); env.dispose(); monban?.dispose(); shGeo.dispose(); shMat.dispose();
       renderer.dispose(); renderer.forceContextLoss();
     },
   };
