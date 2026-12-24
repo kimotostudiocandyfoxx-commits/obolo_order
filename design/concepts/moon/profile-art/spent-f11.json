@@ -1,0 +1,31 @@
+{
+ "yen": 62.268,
+ "dry": false,
+ "costs": [
+  {
+   "id": "alpaca",
+   "yen": 12.468,
+   "kb": 186
+  },
+  {
+   "id": "mouse",
+   "yen": 12.444,
+   "kb": 196
+  },
+  {
+   "id": "redpanda",
+   "yen": 12.454,
+   "kb": 226
+  },
+  {
+   "id": "capybara",
+   "yen": 12.453,
+   "kb": 179
+  },
+  {
+   "id": "koala",
+   "yen": 12.449,
+   "kb": 212
+  }
+ ]
+}
