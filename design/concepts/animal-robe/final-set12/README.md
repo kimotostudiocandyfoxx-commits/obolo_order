@@ -12,3 +12,6 @@ Cost: stage 2 = cat 8.43 + fox 8.44 + mouse 8.43 (wasted: wrong colour) + koala 
 
 ## Fox head size (g13-fox-a, g13-fox-b, sheet-fox-head-size.webp)
 Edits of g12-fox (task `g13`): Fx-a head scaled back to the family head-to-body ratio (rabbit as size reference), Fx-b about 6% larger. Cost ¥20.85 (¥10.4 each). Mouths and all other details kept (checked on the sheet, no mouth rescale needed).
+
+## Fox v2 (g14-fox)
+Fox = g13-fox-b with all tail tips recoloured from peach/orange to the periwinkle of the ear insides (task `g14`, ¥8.46); everything else unchanged. lineup-final-9-v2.webp and strip-faces-v2.webp use it in place of the earlier fox.
