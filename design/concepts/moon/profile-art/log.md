@@ -383,3 +383,6 @@
 - 2026-12-24T13:18 gate: 1 job(s) to make: cypresssheet; estimate ¥10.0; run cap ¥12; ledger ¥625.88; total cap ¥1320
 - 2026-12-24T13:19 gate: cypresssheet: image ok ¥9.52 (cost field 0.06139) 1536x1024, 153884 bytes (ledger ¥635.4)
 - 2026-12-24T13:19 gate: run done: ¥9.5; ledger ¥635.4 of ¥1320
+- 2026-12-24T13:20 gate: 1 job(s) to make: cypressbtripo; estimate ¥46.5; run cap ¥50; ledger ¥635.4; total cap ¥1320
+- 2026-12-24T13:21 gate: cypressbtripo: tripo ok 1003640 bytes, cost $0.3 = ¥46.5 (ledger ¥681.9)
+- 2026-12-24T13:21 gate: run done: ¥46.5; ledger ¥681.9 of ¥1320
