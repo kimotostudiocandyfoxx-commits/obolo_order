@@ -1488,6 +1488,21 @@ if (TASK === 'f10') {
   const fpr = (k) => `EDIT the reference picture (the white fox): keep EVERYTHING else exactly the same (the white fur, tall pointed ears with blue insides, the two blue cheek swirls, the blue three-leaf mark on the forehead, face outline, omega mouth, sunglasses, fan of white tails, pose, trousers, cream trim, drawing touch, cream background, position and size, and the pale pink-pearl clasp gem in pale gold with cream and pale-gold cords and tassels; the pearl must stay clearly visible on the blue robe). Changes: (1) the ROBE body colour (coat fabric, sleeves, hood lining) becomes ${FB[k][0]}, keeping the felt texture and shading, the trim stays cream; (2) the white boots keep their shape and size and stay white, but their accents (cuff band at the top, laces or buckle, thin sole line) become the same ${FB[k][1]} blue instead of red. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
   const ids = (process.env.ANIMALS || 'C1,C2,C3,C4').split(',');
   for (const id of ids) {
+    if (id === 'BM') {
+      if (spent + 10.6 > CAP) { log(`BM: cap would be exceeded`); continue; }
+      const p = 'EDIT the FIRST reference picture (the bear): keep EVERYTHING exactly the same (identity, round ears, brown fur, honey cheek swirls, the omega mouth with its shape, the face outline, sunglasses, no brows, body, pose, robe colour and trim, pale pearl clasp, cords, tassels, trousers, white boots with yellow accents, tail, drawing touch, cream background, position and size). The ONLY change: restore the soft whitish / cream MUZZLE AREA around the mouth, like the cream muzzle patch of the SECOND reference picture (copy only that cream muzzle patch: a soft, rounded cream-white area on the lower face around and under the omega mouth, fading softly into the brown fur), while there is still NO nose and no nose-shaped spot: the area above the mouth stays plain brown fur and the omega mouth sits in the cream area. The head outline stays the same round shape. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. ';
+      writeFileSync(`${OUT}/prompt-f10-bear-BM.txt`, p);
+      if (DRY) { log(`bear-BM: DRY estimate ¥10.6`); spent += 10.6; continue; }
+      try {
+        const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: ['f10-bear.jpg', 'f10-bear-ref.jpg'].map((x) => uri(readFileSync(R + x))) } });
+        spent += g.yen;
+        const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+        writeFileSync(`${OUT}/f10-bear-BM${process.env.VAR_SUFFIX || ''}.webp`, out);
+        costs.push({ id: 'bear-BM', yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+        log(`f10-bear-BM: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+      } catch (e) { log(`f10-bear-BM: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+      continue;
+    }
     if (FB[id]) {
       if (spent + 10.6 > CAP) { log(`${id}: cap would be exceeded`); continue; }
       const p = fpr(id); writeFileSync(`${OUT}/prompt-f10-fox-${id}.txt`, p);
