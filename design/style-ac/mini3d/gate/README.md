@@ -1,3 +1,2 @@
-# Gate front generated assets (lab folder)
-Owner-approved total hard cap for gate asset generation: ¥1,320 (ledger = sum of out/costs.jsonl, enforced by scripts/mini-exp/run.mjs `totalCapYen`). Plan: design/spec/moon-core/GATE-ASSETS-PLAN.md.
-Runs only through the dispatch-only workflow mini-exp.yml (dir = this folder); jobs.json `"dry": true` = estimate only.
+# (unused) first attempt at a gate lab folder
+The mini-exp workflow's Runware key (GCP secret obolo-seedream-api-key) is invalid (401 on 2026-12-24, nothing was charged), so the gate assets run through profileart-lab.yml (TASK=gate): see scripts/profileart/gate.mjs, gate-jobs.json, gate-refs/. Safe to delete this folder.

@@ -60,6 +60,8 @@ const sheet = async (items, cols, T, outFile, bg) => {
   await sharp({ create: { width: T * cols, height: (T + LH) * rows, channels: 3, background: bg } }).composite(comps).webp({ quality: 85 }).toFile(outFile);
 };
 
+if (TASK === 'gate') { await import('./gate.mjs'); process.exit(0); } // gate-front showpiece assets: scripts/profileart/gate.mjs + gate-jobs.json (ANIMALS = job ids)
+
 if (TASK === 'mirror') {
   const EST = 8.6; // yen per mirror: GPT image high 1024 about 8.3 + RemBG cut about 0.1-0.3 (earlier runs)
   const BASE = 'A single cute floating ROUND MAGIC MIRROR drawn as a flat game-asset illustration, front view, facing the viewer, centred, with a small margin. The glass area is a large clean round EMPTY flat surface in uniform pale pearl-lilac (one flat colour, with only one small diagonal white highlight stroke), clearly empty, it shows NO reflection, NO face, NO scene, NO pattern, because a live camera picture will be placed there later. The glass takes about 70 percent of the diameter. The rim has a faint holographic edge made of thin flat pastel iridescent bands (pale pink, pale blue, pale mint, lilac) and ONE tiny four-point flat white sparkle star near the rim. No stand, no base, no table, no hands, nothing it rests on: it floats. Secret-society storybook feel, cosy and gentle, like a cute item from a space-themed life sim, not childish. Isolated on a plain flat pure white background with no shadow. ';
