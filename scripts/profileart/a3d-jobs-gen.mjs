@@ -18,5 +18,5 @@ for (const a of Object.keys(A)) {
   jobs.push({ id: `${a}sheet`, kind: 'image', model: 'openai:gpt-image@2.5-sunburst', prompt: ID(a) + SHEET, refs: [`scripts/profileart/a3d-refs/${a}-front.jpg`], size: [1536, 1024], estYen: 9.5 });
   jobs.push({ id: `${a}tripo`, kind: 'tripo', model: 'tripo:v3.1@0', images: [`scripts/profileart/a3d-refs/${a}-front.jpg`, `scripts/profileart/a3d-refs/views/${a}-side.jpg`, `scripts/profileart/a3d-refs/views/${a}-back.jpg`], faceLimit: 16000, estYen: 47 });
 }
-writeFileSync(new URL('./a3d-jobs.json', import.meta.url), JSON.stringify({ totalCapYen: 500, jobs }, null, 1));
+writeFileSync(new URL('./a3d-jobs.json', import.meta.url), JSON.stringify({ totalCapYen: 800, jobs }, null, 1));
 console.log(jobs.length, 'jobs');
