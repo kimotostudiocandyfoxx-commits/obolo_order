@@ -45,15 +45,15 @@ if (DRY) {
 }
 const images = [await jpg('front'), await jpg('side'), await jpg('back')];
 if (process.env.FOURTH === 'mirror') images.push(`data:image/jpeg;base64,${(await sharp(`${PIC}/side.webp`).flop().flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer()).toString('base64')}`);
-const taskUUID = randomUUID();
+const taskUUID = JOB?.resume || randomUUID(); // job.resume = a taskUUID whose first call timed out: poll it only, NO new paid call
 const settings = { pbr: false, textureAlignment: 'original_image', faceLimit: FACE };
 try {
   // same request shape as the sofab call that worked; no retry on purpose (a second call would cost again)
-  const first = await api([{ taskType: '3dInference', taskUUID, model: 'tripo:v3.1@0', inputs: { images }, settings, outputType: 'URL', outputFormat: 'GLB', deliveryMethod: 'async', includeCost: true }], 120_000);
+  const first = JOB?.resume ? {} : await api([{ taskType: '3dInference', taskUUID, model: 'tripo:v3.1@0', inputs: { images }, settings, outputType: 'URL', outputFormat: 'GLB', deliveryMethod: 'async', includeCost: true }], 120_000);
   let d = (first.data ?? []).find((x) => x.taskUUID === taskUUID && x.outputs?.files?.length);
-  for (let k = 0; !d && k < 160; k++) {
+  for (let k = 0; !d && k < (JOB?.resume ? 300 : 160); k++) {
     await new Promise((r) => setTimeout(r, 5000));
-    const j = await api([{ taskType: 'getResponse', taskUUID }], 60_000);
+    const j = await api([{ taskType: 'getResponse', taskUUID }], 60_000).catch((e) => { if (JOB?.resume) { console.log('poll:', SAFE(e).slice(0, 200)); return {}; } throw e; });
     const r = (j.data ?? []).find((x) => x.taskUUID === taskUUID);
     if (r?.status === 'error') throw new Error(`tripo error ${JSON.stringify(r).slice(0, 300)}`);
     if (r?.outputs?.files?.length) d = r;
