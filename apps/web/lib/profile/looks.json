@@ -4,7 +4,10 @@
   "lash": {},
   "blush": {},
   "brow": {},
-  "swirl": {
+  "swirl-round": {
+   "tint": true
+  },
+  "swirl-wolf": {
    "tint": true
   }
  },
@@ -20,17 +23,24 @@
     "anchor": "lens"
    }
   ],
-  "normal": [],
+  "normal": [
+   {
+    "sprite": "swirl-round",
+    "anchor": "swirl",
+    "tint": "boot",
+    "opacity": 0.8
+   }
+  ],
   "bold": [
    {
     "sprite": "brow",
     "anchor": "lens"
    },
    {
-    "sprite": "swirl",
+    "sprite": "swirl-wolf",
     "anchor": "swirl",
-    "tint": "boot",
-    "opacity": 0.8
+    "tint": "cheek",
+    "size": 1.25
    }
   ]
  },
@@ -62,6 +72,12 @@
     "L": 0.945,
     "C": 0.045,
     "h": 69.7
+   },
+   "blushClean": {
+    "core": 8,
+    "fade": 8,
+    "texOwn": 1,
+    "lite": 0.65
    },
    "paintedLash": false,
    "swirl": true
@@ -96,7 +112,18 @@
     "h": 44.1
    },
    "paintedLash": true,
-   "swirl": false,
+   "blushClean": {
+    "core": 16,
+    "fade": 10
+   },
+   "stripeFill": {
+    "core": 8,
+    "fade": 8,
+    "holes": 0
+   },
+   "swirl": true,
+   "swirlDy": 0.5,
+   "swirlTint": "boot",
    "lashZone": {
     "r1": 2.1,
     "a0": 12,
@@ -170,7 +197,8 @@
     "h": 66.1
    },
    "paintedLash": false,
-   "swirl": true
+   "swirl": true,
+   "swirlDy": 0.35
   },
   "wolf": {
    "lensL": {
@@ -217,6 +245,9 @@
     "C": 0.0315,
     "h": 72.4
    },
+   "blushClean": {
+    "lite": 0
+   },
    "paintedLash": true,
    "swirl": false,
    "lashZone": {
@@ -255,7 +286,8 @@
     "h": 84.6
    },
    "paintedLash": false,
-   "swirl": true
+   "swirl": true,
+   "swirlDy": 0.25
   },
   "koala": {
    "lensL": {
@@ -287,6 +319,7 @@
    },
    "paintedLash": true,
    "swirl": true,
+   "swirlDy": 0.3,
    "lashZone": {
     "r1": 1.7,
     "a0": 14,
