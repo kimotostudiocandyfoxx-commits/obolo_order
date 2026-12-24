@@ -250,3 +250,8 @@
 - 2026-12-24T08:31 w-rabbit: ok ¥9.02 (total ¥9.0) 152 KB
 - 2026-12-24T08:32 w-cat: ok ¥9.02 (total ¥18.0) 192 KB
 - 2026-12-24T08:32 run done (w): ¥18.03
+- 2026-12-24T08:36 u7-cat: ok ¥10.43 (total ¥10.4) 184 KB
+- 2026-12-24T08:36 u7-wolf: ok ¥10.41 (total ¥20.8) 180 KB
+- 2026-12-24T08:37 u7-dog: ok ¥10.41 (total ¥31.3) 164 KB
+- 2026-12-24T08:37 bear: cap would be exceeded
+- 2026-12-24T08:37 run done (u7): ¥31.25
