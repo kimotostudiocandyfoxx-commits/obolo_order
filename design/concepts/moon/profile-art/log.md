@@ -470,3 +470,6 @@
 - 2026-12-24T17:09 gate: 1 job(s) to make: harchsheet; estimate ¥10.0; run cap ¥20; ledger ¥1054.17; total cap ¥1320
 - 2026-12-24T17:09 gate: harchsheet: image ok ¥9.49 (cost field 0.061235) 1536x1024, 98684 bytes (ledger ¥1063.66)
 - 2026-12-24T17:09 gate: run done: ¥9.5; ledger ¥1063.66 of ¥1320
+- 2026-12-24T17:10 gate: 1 job(s) to make: harchtripo; estimate ¥46.5; run cap ¥60; ledger ¥1063.66; total cap ¥1320
+- 2026-12-24T17:11 gate: harchtripo: tripo ok 826092 bytes, cost $0.3 = ¥46.5 (ledger ¥1110.16)
+- 2026-12-24T17:11 gate: run done: ¥46.5; ledger ¥1110.16 of ¥1320
