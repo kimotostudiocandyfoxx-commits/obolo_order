@@ -1,5 +1,5 @@
 {
- "yen": 327.94,
+ "yen": 513.94,
  "entries": [
   {
    "id": "s0a",
@@ -124,6 +124,30 @@
    "kind": "image",
    "yen": 10.09,
    "usd": 0.065104
+  },
+  {
+   "id": "cypresstripo",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "id": "treetripo",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "id": "urntripo",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "id": "housetripo",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
   }
  ]
 }
