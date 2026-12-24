@@ -757,5 +757,39 @@ if (TASK === 'monban-thick') { // P2 side (and optionally back) re-made with a T
   }
 }
 
+if (TASK === 'monban-side2') { // TRUE orthographic side view of P2, 4 strategies; env ANIMALS = 'S1,S2,S3,S4' (subset to re-roll). refs: P2 front + P2 back [+ silhouette guide for S4]
+  let est = 10.8;
+  const PR = 'design/concepts/moon/profile-art';
+  const rd = async (f) => sharp(f).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
+  const front = await rd(DRY ? 'scripts/profileart/monban-ref.webp' : `${PR}/monban-P2.webp`);
+  const back = await rd(DRY ? 'scripts/profileart/monban-ref.webp' : `${PR}/monban-P2-back.webp`);
+  const guide = await rd('scripts/profileart/monban-side-guide.webp');
+  const VOL = 'BODY VOLUME: the front-to-back depth of the whole figure (widest at the hem and the sleeves) is about 78 percent of the front view width (clearly narrower than the front view, NOT as wide), a soft bell / cocoon shape: the hood is a deep rounded cowl seen from the side, the chest is rounded, the skirt flares in a soft bell from the waist to the hem like a gentle cone, slightly fuller at the back than at the front. The figure is a true flat orthographic projection: no perspective, no three-quarter turn, the shoulders are NOT turned toward the camera. ';
+  const PROF = (dir) => `VIEW: an exact orthographic SIDE PROFILE, the camera is placed exactly 90 degrees to the ${dir === 'left' ? 'right' : 'left'} of the front view, so the whole character faces to the ${dir.toUpperCase()} side of the picture and we see only the ${dir === 'left' ? 'left' : 'right'}-hand-side silhouette of the figure (a turnaround side view). The hood is seen as a deep cowl in profile: its open front edge is a cream curved rim on the ${dir} side, the dark plum interior is only a narrow crescent just behind that rim, and the golden eye emblem is NOT visible from the side (at most a hint of the gold ornament at the rim). Exactly ONE wide bell sleeve is seen in profile in the middle of the body, hanging down with its cream cuff and gold laurel trim, with the dark plum paw peeking out of the sleeve end toward the front. The front panel of the robe (cream with the lavender banner with gold stars) is seen only edge-on as a THIN vertical strip along the front edge of the body on the ${dir} side, with the small gold tassel at the hem; the planet pendant is barely visible as a tiny bit at the chest edge. The back of the body is the plain lavender robe with the closed rounded back of the hood. `;
+  const SAME = 'This is the SAME character as in the reference pictures (the first is the FRONT view, the second is the BACK view of the same turnaround sheet): EXACTLY the same height, scale, line weight and line style, colours, trim, gouache and watercolour style as the front and back views. ';
+  const GUIDE = 'The third reference picture is a plain silhouette GUIDE (a simple flat shape, not a style reference): follow its outline for the side silhouette (the hood, the bell body, the sleeve position, the thin front strip, the skirt flare and its front-to-back depth) but paint the character in the style, colours and trim of the front and back views, do NOT copy the flat guide colours, no guide lines in the result. ';
+  const TS = {
+    S1: { size: [1024, 1536], refs: [front, back], text: `${SAME}${MB_ID}${MB_P.P2[1]}${VOL}${PROF('left')}${MB_BASE}${MB_STYLE}` },
+    S2: { size: [1024, 1536], refs: [front, back], text: `${SAME}${MB_ID}${MB_P.P2[1]}${VOL}${PROF('right')}${MB_BASE}${MB_STYLE}` },
+    S3: { size: [1536, 1024], refs: [front, back], text: `${SAME}A character TURNAROUND SHEET in ONE landscape image: three full-body views of the same character side by side, all exactly the same height and the same scale, standing on the same invisible ground line, evenly spaced, on a plain flat warm cream background (#f3ead8): LEFT = the front view (as in the first reference), CENTRE = an exact orthographic SIDE PROFILE facing LEFT, RIGHT = the back view (as in the second reference). ${MB_ID}${MB_P.P2[1]}${VOL}${PROF('left').replace('VIEW:', 'THE CENTRE VIEW:')}Each figure is fully visible head to hem with a margin, no floor, no cast shadow, no scenery, NO glow, no text, no letters, no labels. ${MB_STYLE}` },
+    S4: { size: [1024, 1536], refs: [front, back, guide], text: `${SAME}${GUIDE}${MB_ID}${MB_P.P2[1]}${VOL}${PROF('left')}${MB_BASE}${MB_STYLE}` },
+  };
+  const ids = (process.env.ANIMALS || 'S1,S2,S3,S4').split(',').map((x) => x.trim());
+  for (const id of ids) {
+    const t = TS[id];
+    if (!t) { log(`unknown ${id}`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    if (DRY) { log(`${id}: DRY estimate ¥${est} (${t.refs.length} refs, ${t.size.join('x')}, prompt ${t.text.length} chars)`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: t.text, width: t.size[0], height: t.size[1], numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: t.refs.map(uri) } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(t.size[0], t.size[1], { fit: 'inside' }).webp({ quality: 88 }).toBuffer();
+      writeFileSync(`${OUT}/monban-P2-side2-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`P2-side2-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
