@@ -1573,5 +1573,37 @@ if (TASK === 'f10') {
   }
 }
 
+// ---- F11: five new animals in the final plush style: alpaca, mouse, redpanda, capybara, koala. refs: f9-rabbit, f9-cat, f9-wolf. env ANIMALS = subset ----
+if (TASK === 'f11') {
+  const { readFileSync } = await import('node:fs');
+  let est = 12.6;
+  const R = 'scripts/profileart/refs/';
+  const N = {
+    alpaca: ['an ALPACA (a real animal): fluffy cream-white wool on the body, chest and a big cloud-like fluffy topknot / fringe over the forehead, a soft caramel-tan face, ears and legs, and two long soft upright BANANA-SHAPED ears with pink insides, a small fluffy wool tail puff', 'butter-cream YELLOW (soft egg-yellow, about #EACF7F)', 'soft egg-yellow'],
+    mouse: ['a MOUSE (a real animal): soft light grey-beige fur with a cream belly and cheeks, two BIG ROUND ears with soft pink insides, and a long thin pink-grey tail visible beside the robe', 'soft MINT turquoise (about #6BC7C4)', 'soft mint turquoise'],
+    redpanda: ['a RED PANDA (a real animal): orange-rust fur with white cheeks and a white muzzle area, small TRIANGULAR ears with white edges and dark insides, soft darker rust legs, and a bushy RINGED tail (rust and cream rings) beside the robe', 'pale SKY BLUE (about #ADD8EF)', 'pale sky blue'],
+    capybara: ['a CAPYBARA (a real animal): soft warm brown fur, a calm round face with a naturally flat blunt snout, TINY ROUND ears set low on the sides of the head, a small tail nub; a calm gentle look', 'soft WAKABA olive-sage green (about #BCCC8B)', 'soft sage-olive green'],
+    koala: ['a KOALA (a real animal): soft silver-grey fur with a cream belly, and two HUGE ROUND very FLUFFY ears set high on the sides of the head, covered with long cream-white tufted fur fringes, no visible tail', 'soft FUJI lavender (about #CFB7F1)', 'soft lavender'],
+  };
+  const pr = (id) => `Draw ONE full-body FINAL character illustration, front-facing, hood down: ${N[id][0]}. The three reference pictures are approved members of the same family (the white rabbit, the cat and the wolf) and define the style EXACTLY: copy their face construction: the wide, low, soft, squished-round plush head outline with full low cheeks (like the rabbit's and the cat's head, wider than tall), NO NOSE and no muzzle details, the same small omega-shaped "ω" mouth in thin warm dark brown, round gold-rimmed black sunglasses, NO eyebrows, soft rosy cheek blush; the same T1 proportion (about 3.8 heads tall, standing straight, arms hanging relaxed at the sides); the same costume: an open hooded robe in ONE soft colour (${N[id][1]}) with the hood DOWN behind the neck and a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pink-pearl clasp gem in a thin pale-gold setting at the collar with cream and pale-gold cords and two cream tassels, dark charcoal-grey felt trousers, and LARGE chunky WHITE boots with ${N[id][2]} accents (cuff band at the top, laces, thin sole line); the same felt-like fur rendering with many fine hand-drawn pencil and gouache strokes, delicate fine brown pencil outline, old-storybook look, paper grain, soft warm light, the same plain cream background. Do NOT copy the other animals' features, colours, ears or tails: this animal keeps its own ears and tail as described. Whole figure from ear tips to boots and the whole tail inside the picture with a comfortable margin. No glow, no blur, no text, no watermark, never a photograph, never a 3D render, not flat vector art. `;
+  const ids = (process.env.ANIMALS || 'alpaca,mouse,redpanda,capybara,koala').split(',');
+  for (const id of ids) {
+    if (!N[id]) { log(`f11-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
+    const p = pr(id);
+    const refs = ['f11-rabbit.jpg', 'f11-cat.jpg', 'f11-wolf.jpg'].map((x) => uri(readFileSync(R + x)));
+    writeFileSync(`${OUT}/prompt-f11-${id}.txt`, p);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/f11-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`f11-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`f11-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
