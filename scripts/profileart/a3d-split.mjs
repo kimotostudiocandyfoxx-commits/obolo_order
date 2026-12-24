@@ -6,7 +6,9 @@ const sharp = createRequire(`${process.env.M3D_TOOLS || process.cwd() + '/tools'
 const FLIP = process.argv.includes('--flip-back'); // mirror the back view (a sheet whose back-view tail sits on the wrong side)
 const [a, sheet, si = 1, bi = 2] = process.argv.slice(2).filter((x) => !x.startsWith('--'));
 const bbox = async (buf, T = 236) => { const { data, info } = await sharp(buf).removeAlpha().raw().toBuffer({ resolveWithObject: true }); let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) { const i = (y * info.width + x) * 3; if (Math.min(data[i], data[i + 1], data[i + 2]) < T) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } return { x0, y0, x1, y1, w: info.width, h: info.height }; };
-const fb = await bbox(`scripts/profileart/a3d-refs/${a}-front.jpg`);
+const A0 = a.replace(/\d+$/, ''); // 'sheep2' = a second sheet of 'sheep'
+const WITHFRONT = process.argv.includes('--front'); // also write views/<a>-front.jpg = the sheet's own front view (when the painted front shows a tail the back view does not)
+const fb = await bbox(`scripts/profileart/a3d-refs/${A0}-front.jpg`);
 const FH = fb.y1 - fb.y0 + 1; console.log('front bbox', fb);
 const meta = await sharp(sheet).metadata();
 // cut columns: the emptiest column run (all-white) nearest to 1/3 and 2/3 of the width
@@ -15,7 +17,7 @@ const colInk = new Uint8Array(meta.width); for (let y = 0; y < meta.height; y++)
 const cutNear = (c) => { let best = c, bd = 1e9; for (let x = 1; x < meta.width - 1; x++) { if (colInk[x]) continue; let a = x; while (a > 0 && !colInk[a - 1]) a--; let b = x; while (b < meta.width - 1 && !colInk[b + 1]) b++; const mid = (a + b) / 2, w = b - a; if (w < 6) continue; const d = Math.abs(mid - c) - w * 0.5; if (d < bd) { bd = d; best = Math.round(mid); } } return best; };
 const cuts = [0, cutNear(meta.width / 3), cutNear((2 * meta.width) / 3), meta.width]; console.log('cuts', cuts);
 mkdirSync('scripts/profileart/a3d-refs/views', { recursive: true });
-for (const [name, idx] of [['side', +si], ['back', +bi]]) {
+for (const [name, idx] of [['side', +si], ['back', +bi], ...(WITHFRONT ? [['front', 0]] : [])]) {
   const part = await sharp(sheet).extract({ left: cuts[idx], top: 0, width: cuts[idx + 1] - cuts[idx], height: meta.height }).flatten({ background: '#fff' }).toBuffer();
   const b = await bbox(part); const bh = b.y1 - b.y0 + 1, bw = b.x1 - b.x0 + 1, k = FH / bh;
   let cr = sharp(part).extract({ left: b.x0, top: b.y0, width: bw, height: bh }).resize(Math.round(bw * k), FH); if (FLIP && name === 'back') cr = cr.flop(); const crop = await cr.toBuffer();
