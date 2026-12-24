@@ -1,15 +1,24 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { PAL, eyeTex, tabardTex } from './templeArt';
-import { T, TR, merge, paint, type Decorate, type Part } from './hallBuild';
+import { T, TR, merge, paint, makeOutlineMat, type Decorate, type Part } from './hallBuild';
 
 /**
  * MONBAN (門番, the gatekeeper): a short round hooded figure, built from primitives (the concept art monban.webp has no clean cut-out: it is painted on its own background): a lavender bell cloak
  * with a cream hem, a big hood with a dark face opening and the one pale-gold eye emblem, two dark mitten hands, a tabard with three stars, a little ringed-planet pendant. About 1.05 avatar
- * heights tall (the hero is 1.26: shorter and rounder). 3 draws. Idle: a slow breath (squash) and a small bob; it turns toward the hero when the hero is near.
+ * heights tall (the hero is 1.26: shorter and rounder). Idle: a slow breath (squash) and a small bob; it turns toward the hero when the hero is near.
+ *
+ * MODEL: the primitive build above is the placeholder / fallback. `public/temple/monban.glb` (Tripo multiview of the owner's P2 concept, front + thicker side + back; scripts/monban/derive-monban.mjs:
+ * ~9.8k triangles, ONE 1024 webp painted texture, meshopt, feet on y=0, facing +z, 1.3 units tall) is loaded lazily; when it arrives the primitive meshes are swapped for it (unlit painted texture + the same
+ * brown inverted-hull outline = 2 draws), the breath/bob/turn keep driving the same root node. If it never arrives (offline, decode error) the primitive stays. `?monban=prim` forces the primitive.
  */
+export const MONBAN_GLB = '/temple/monban.glb';
+export const MONBAN_H = 1.3;
 export type Monban = { group: THREE.Group; update: (t: number, hero: { x: number; z: number }, dt: number) => void; headTopY: number; dispose: () => void };
 
-export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; at: { x: number; z: number }; outlineMat?: THREE.Material | null }): Monban {
+export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; at: { x: number; z: number }; outlineMat?: THREE.Material | null; /** false = keep the primitive (no glb request) */ model?: boolean; /** called after the glb replaced the primitive (the world recompiles its programs) */ onModel?: () => void }): Monban {
   const disposables: { dispose(): void }[] = [];
   const keep = <T2 extends { dispose(): void }>(x: T2) => (disposables.push(x), x);
   const parts: Part[] = [];
@@ -38,12 +47,58 @@ export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; a
   const tab = new THREE.Mesh(keep(new THREE.PlaneGeometry(0.3, 0.6)), tabMat); tab.position.set(0, 0.36, 0.585); tab.rotation.x = -0.12;
   const inner = new THREE.Group();
   inner.add(bodyMesh, face, eye, tab);
-  if (o.outlineMat) { const om = new THREE.Mesh(body, o.outlineMat); om.frustumCulled = false; inner.add(om); } // the brown brush outline (shared material)
+  let omPrim: THREE.Mesh | null = null;
+  if (o.outlineMat) { omPrim = new THREE.Mesh(body, o.outlineMat); omPrim.frustumCulled = false; inner.add(omPrim); } // the brown brush outline (shared material)
   const group = new THREE.Group();
   group.name = 'monban';
   group.add(inner);
   inner.scale.setScalar(0.8);
+  let baseScale = 0.8;
   group.position.set(o.at.x, 0, o.at.z);
+  // ---- the painted model: swapped in when it has loaded; the primitive meshes are removed and freed
+  let modelH = 1.35 * 0.8; // headTopY of the primitive until the model is in
+  let gone = false;
+  const swapped = new THREE.Group(); swapped.name = 'monban-model'; swapped.visible = false;
+  const modelOwn: { dispose(): void }[] = [];
+  if (o.model !== false) {
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    loader.loadAsync(MONBAN_GLB).then((g) => {
+      if (gone) return;
+      const meshes: THREE.Mesh[] = [];
+      let hull: THREE.Mesh | null = null; // "outline": a welded, simplified position-only copy made by derive-monban.mjs
+      g.scene.traverse((c) => { const m = c as THREE.Mesh; if (!m.isMesh) return; if (m.name === 'outline') hull = m; else meshes.push(m); });
+      if (!meshes.length) throw new Error('no mesh');
+      g.scene.updateMatrixWorld(true);
+      const v3 = new THREE.Vector3();
+      for (const m of meshes) {
+        const old = m.material as THREE.MeshStandardMaterial;
+        if (!old.map) throw new Error('no texture');
+        old.map.colorSpace = THREE.SRGBColorSpace;
+        // unlit: the painted texture already carries its soft shading (like the hall); bent with the world like everything else
+        const mat = o.decorate(new THREE.MeshBasicMaterial({ map: old.map }), 'mmodel');
+        modelOwn.push(mat, old.map, m.geometry);
+        m.material = mat; m.frustumCulled = false;
+      }
+      if (hull) { const h = hull as THREE.Mesh; h.removeFromParent(); modelOwn.push(h.geometry); (h.material as THREE.Material).dispose(); }
+      const hm = (hull as THREE.Mesh | null) ?? meshes[0];
+      if (o.outlineMat) { // the brown brush outline: a float, world-space, smooth-normal copy of the hull, pushed out along the normals by the shared outline program
+        const pos = hm.geometry.attributes.position, arr = new Float32Array(pos.count * 3);
+        for (let i = 0; i < pos.count; i++) { v3.fromBufferAttribute(pos, i).applyMatrix4(hm.matrixWorld); arr.set([v3.x, v3.y, v3.z], i * 3); }
+        const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(arr, 3)); if (hm.geometry.index) hg.setIndex(hm.geometry.index.clone());
+        const mg = mergeVertices(hg, 1e-4); mg.computeVertexNormals();
+        const om = new THREE.Mesh(mg, makeOutlineMat(o.decorate, 0.012)); om.frustumCulled = false;
+        modelOwn.push(hg, mg, om.material as THREE.Material); swapped.add(om);
+      }
+      swapped.add(g.scene);
+      inner.remove(bodyMesh, face, eye, tab); if (inner.children.includes(omPrim!)) inner.remove(omPrim!);
+      for (const d of disposables.splice(0)) d.dispose();
+      inner.scale.setScalar(1);
+      swapped.visible = true; inner.add(swapped);
+      baseScale = 1; modelH = MONBAN_H;
+      o.onModel?.();
+    }).catch((e) => console.warn('temple: monban.glb failed, keeping the primitive', e));
+  }
   let yaw = 0;
   const update = (t: number, hero: { x: number; z: number }, dt: number) => {
     // he looks at the hero while the hero is on his entrance side and close; otherwise he looks out toward the entrance (the camera): never his back to the player
@@ -54,7 +109,7 @@ export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; a
     group.rotation.y = yaw;
     const b = Math.sin(t * 1.9);
     inner.position.y = 0.02 + Math.max(0, b) * 0.025;
-    inner.scale.set(0.8 * (1 + b * 0.012), 0.8 * (1 - b * 0.02), 0.8 * (1 + b * 0.012));
+    inner.scale.set(baseScale * (1 + b * 0.012), baseScale * (1 - b * 0.02), baseScale * (1 + b * 0.012));
   };
-  return { group, update, headTopY: 1.35 * 0.8, dispose: () => { group.removeFromParent(); for (const d of disposables) d.dispose(); } };
+  return { group, update, get headTopY() { return modelH; }, dispose: () => { gone = true; group.removeFromParent(); for (const d of disposables) d.dispose(); for (const d of modelOwn) d.dispose(); } };
 }

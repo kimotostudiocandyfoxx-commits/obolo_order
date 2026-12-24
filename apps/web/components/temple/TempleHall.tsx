@@ -111,6 +111,7 @@ export function TempleHall() {
           floor: floorFrom(params.get('floor')),
           lamp: lampFrom(params.get('lamp')),
           outline: params.get('outline') !== '0',
+          monbanModel: params.get('monban') !== 'prim',
           blocked: () => sheetRef.current !== null,
           onTap: (t) => onTapRef.current(t),
           onArrive: (id) => { void openRef.current(id); },
