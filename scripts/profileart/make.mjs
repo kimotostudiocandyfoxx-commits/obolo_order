@@ -873,6 +873,31 @@ if (TASK === 'monban-float') { // MONBAN FLOATING: shorter hem, hovering. FL1 = 
 }
 
 
+if (TASK === 'monban-fl3') { // FL1 floating MONBAN: ONE 3-view turnaround sheet (front, side, back), no shadow, for the 3D build. env ANIMALS = attempt tags 'A1,A2' (A2 = stricter wording); refs: FL1 front + FL1 side + P2 back
+  let est = 10.8;
+  const PR = 'design/concepts/moon/profile-art';
+  const rd = async (f) => sharp(f).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
+  const refs = [await rd(DRY ? 'scripts/profileart/monban-ref.webp' : `${PR}/monban-float-FL1-front.webp`), await rd(DRY ? 'scripts/profileart/monban-ref.webp' : `${PR}/monban-float-FL1-side.webp`), await rd(DRY ? 'scripts/profileart/monban-ref.webp' : `${PR}/monban-P2-back.webp`)];
+  const SAMEFL = 'The FIRST reference picture is the approved FRONT view of this FLOATING character, the SECOND is its approved SIDE view, the THIRD is the BACK view of the older standing version (use the third only for how the back looks: closed hood with trim, plain lavender panel with gold stars down the centre back, wide sleeves; but draw it with the SHORT floating hem of the first two). Keep EXACTLY the same character, colours, trim, line weight and gouache style, the same short softly flared bell hem, the same hood, eye emblem, sleeves with paws, banner, pendant, tassels. ';
+  const SHEET = 'A character TURNAROUND SHEET in ONE landscape image: three full-body views of the same floating figure side by side, all EXACTLY the same height and the same scale, at the same height above the ground, evenly spaced, on a plain flat warm cream background (#f3ead8): LEFT = the front view (as in the first reference), CENTRE = an exact orthographic SIDE PROFILE facing LEFT (as in the second reference, depth about 66 percent of the front width, hood a deep cowl in profile, one sleeve with a paw, a thin edge-on front banner strip, pendant at the chest edge), RIGHT = the BACK view (closed hood, back of the robe with the lavender star panel, no eye). ';
+  const FLOAT = 'The figure hovers, it has NO LEGS and NO FEET and nothing at all below the hem. IMPORTANT for 3D modelling: draw NO ground shadow, NO floor line, NO contact shadow, NO ground at all, only the plain cream background under the hovering figure. All gold tassels hang from the hem or sleeves and END at or above the lower hem edge line: none hangs below the hem, none is detached. The hem is a clean closed bell with an even edge. ';
+  const STRICT = 'Make the three views as identical in height as possible (the hood tops on one line and the hem edges on one line), flat orthographic, no perspective, no three-quarter turns. ';
+  const T = { A1: `${SAMEFL}${SHEET}${FLOAT}${MB_ID}${MB_STYLE}`, A2: `${SAMEFL}${SHEET}${FLOAT}${STRICT}${MB_ID}${MB_STYLE}`, A3: `${SAMEFL}${SHEET}${FLOAT}${STRICT}No text, no labels, no guide lines. ${MB_ID}${MB_STYLE}` };
+  for (const id of (process.env.ANIMALS || 'A1').split(',').map((x) => x.trim())) {
+    if (!T[id]) { log(`unknown ${id}`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    if (DRY) { log(`${id}: DRY estimate ¥${est} (3 refs, 1536x1024, prompt ${T[id].length} chars)`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: T[id], width: 1536, height: 1024, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs.map(uri) } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1536, 1024, { fit: 'inside' }).webp({ quality: 88 }).toBuffer();
+      writeFileSync(`${OUT}/monban-float-FL1-sheet-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`float-FL1-sheet-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 // ---- SWIRL: TEST, every animal gets the fox's blue cheek spirals. ref 1 = the animal itself (edit target), ref 2 = fox face crop (swirl style only). env ANIMALS = subset e.g. wolf,cat,tiger ; ids wolf,sheep,dog,bear,cat,rabbit,panda,tiger ----
 if (TASK === 'swirl') {
   const { readFileSync } = await import('node:fs');
