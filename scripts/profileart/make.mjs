@@ -595,6 +595,39 @@ if (TASK === 'family') {
   }
 }
 
+// ---- TALLER: wolf + sheep re-proportioned to a higher head-count (T1 3.8 / T2 4.3 / T3 4.8 heads), reference = the approved animal (identity + touch). env ANIMALS = subset e.g. wolf-T2 ----
+if (TASK === 'taller') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.7;
+  const A = {
+    wolf: 'the blue-grey WOLF pup with its crescent moon mark on the forehead, cream cheeks and muzzle, black nose, tall pointed ears, and its big fluffy blue-grey tail with a cream tip',
+    sheep: 'the cream SHEEP with its fluffy curly cloud-wool on the head and chest, the dark brown face with rosy cheeks, the two curly golden horns, the drooping brown ears with pink insides, and its small fluffy wool tail',
+  };
+  const T = {
+    T1: ['about 3.8 heads tall', 'a little taller than the reference (which is about 3.3 heads): the head is slightly smaller relative to the body, the torso and legs a touch longer'],
+    T2: ['about 4.3 heads tall', 'clearly taller and more grown-up than the reference (which is about 3.3 heads): a noticeably smaller head relative to the body, a longer torso, longer legs, a longer robe and longer sleeves'],
+    T3: ['about 4.8 heads tall', 'much taller and more grown-up than the reference (which is about 3.3 heads), like a young adult storybook character: a small head relative to a long body, long legs, a long robe down to the knees and long sleeves, an elegant slim standing figure, but still cute, kind and soft'],
+  };
+  const prompt = (a, t) => `Draw ONE full-body FINAL character illustration, front-facing, standing straight with the hood DOWN: this is EXACTLY the same character as in the reference picture, ${A[a]}. Keep the face, the round gold-rimmed black sunglasses, the markings, the fur or wool, the drawing touch (soft felt-like fur with many fine hand-drawn pencil and gouache strokes, delicate fine brown pencil outline, old storybook look, paper grain, soft warm light), the colours and the costume design EXACTLY as in the reference: the open hooded robe in the same colour with the cream diamond-lattice trim, the round blue gem clasp with two blue tassels, dark charcoal felt trousers and brown leather boots, the same arm pose. ONLY THE PROPORTION CHANGES: the figure is now ${T[t][0]}, ${T[t][1]}. The head gets smaller relative to the body; the robe length, the trousers, the boots and the sleeves grow in proportion with the body; the tail stays in proportion with the body. Still cute, kind and soft storybook, not realistic, not scary, not a photograph, not a 3D render, not flat vector art. Whole figure from the tips of the ears or horns to the boots and the whole tail inside the picture with a comfortable margin on every side. Plain flat soft cream background (same colour as the reference), no ground, no shadow, no props, NO glow, NO bloom, NO blur, no text, no letters, no watermark. `;
+  const ids = (process.env.ANIMALS || Object.keys(A).flatMap((a) => Object.keys(T).map((t) => `${a}-${t}`)).join(',')).split(',');
+  for (const id of ids) {
+    const [a, t] = id.split('-');
+    if (!A[a] || !T[t]) { log(`taller-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    writeFileSync(`${OUT}/prompt-taller-${id}.txt`, prompt(a, t));
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const ref = readFileSync(`scripts/profileart/refs/animal-${a}.jpg`);
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: prompt(a, t), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: [uri(ref)] } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/taller-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`taller-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`taller-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 // ---- MONBAN (hooded gatekeeper) proportion proposals + turnaround, reference = scripts/profileart/monban-ref.webp (cropped from the approved HQ art) ----
 const MB_ID = 'A cute gentle hooded gatekeeper character in a soft lavender and cream robe, designed as a concept sheet for later 3D modelling. IDENTITY (keep exactly as in the reference picture): a deep hood with a dark plum-purple interior showing NO face, only ONE friendly golden eye emblem (an eye inside a small gold ornament, with a tiny pearl pupil) in the darkness; the hood has a cream border with thin gold leaf trim; small dark plum paws peek out of wide bell sleeves with cream cuffs decorated with gold laurel-leaf trim; a small ringed-planet pendant (blue planet with a gold ring) at the chest hanging from two tiny gold knobs at the collar; a vertical lavender banner panel with small gold stars running down the front of the cream robe; small gold tassels at the hem. ';
 const MB_STYLE = 'Soft storybook gouache and watercolour look with thin warm brown outlines, pastel colours, matte, gentle paper grain. ';
@@ -644,6 +677,39 @@ if (TASK === 'monban-turn') { // side + back view of the chosen proportion (env 
       writeFileSync(`${OUT}/monban-${pick}-${id}.webp`, out);
       costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
       log(`${pick}-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
+if (TASK === 'monban-thick') { // P2 side (and optionally back) re-made with a THICKER body; env ANIMALS = 'side' | 'back' | 'side,back'. refs: P2 front (identity) + old side (pose) [+ new side for back]
+  const TAG = 'thick1';
+  let est = 10;
+  const PR = 'design/concepts/moon/profile-art';
+  const rd = async (f) => sharp(f).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
+  const front = await rd(DRY ? 'scripts/profileart/monban-ref.webp' : `${PR}/monban-P2.webp`);
+  const oldSide = await rd(DRY ? 'scripts/profileart/monban-ref.webp' : `${PR}/monban-P2-side.webp`);
+  const THICK = 'BODY VOLUME (IMPORTANT, this is the whole point of this picture): the body is much THICKER from front to back than in the old side picture. The front-to-back depth of the robe is about 75 to 85 percent of the front view width: a soft, rounded, plump cocoon-like robe volume, like a rounded egg or a bell, NOT a slim flat cut-out. The hood is a little deeper front to back, the shoulders and chest are rounded and full, the sleeves are full and puffy, and the skirt is fuller and bulges gently at the front and the back before flaring at the hem. The silhouette from the side is a big soft rounded shape. ';
+  const SAME = 'This is the SAME character as in the first reference picture (the front view): EXACTLY the same height, same scale, same colours, same trim and same pose. The second reference picture is the OLD side view, use it only for the pose, the camera angle and the facing direction (character facing to the picture\'s left), but draw the body much THICKER as described. ';
+  const VIEWS = {
+    side: ['side', 'VIEW: a pure SIDE view (profile, character facing to the picture\'s left), a turnaround reference. The hood is a deep rounded cowl with the dark plum opening and the golden eye emblem just visible at the opening edge; sleeves hang at the side, full and puffy; the planet pendant is visible at the chest, the banner panel runs down the front, the robe hem flares. '],
+    back: ['back', 'VIEW: a pure BACK view (seen from behind, turnaround reference): the closed back of the hood (cream border with gold trim, NO opening seen, no eye), the back of the lavender robe with a plain vertical lavender panel with a few small gold stars down the centre back, wide full sleeves hanging at the sides, tassels at the hem. Same width and height as the front view. '],
+  };
+  const ids = (process.env.ANIMALS || 'side').split(',').map((x) => x.trim());
+  let newSide = null;
+  for (const id of ids) {
+    const [, vtxt] = VIEWS[id] || [];
+    if (!vtxt) { log(`unknown view ${id}`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const refs = [uri(front), uri(oldSide)];
+      if (id === 'back') { try { refs[1] = uri(await rd(`${PR}/monban-P2-side-${TAG}.webp`)); } catch { /* no new side yet */ } }
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: `${SAME}${MB_ID}${MB_P.P2[1]}${THICK}${vtxt}${MB_BASE}${MB_STYLE}`, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'inside' }).webp({ quality: 88 }).toBuffer();
+      writeFileSync(`${OUT}/monban-P2-${id}-${TAG}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`P2-${id}-${TAG}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
     } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
   }
 }
