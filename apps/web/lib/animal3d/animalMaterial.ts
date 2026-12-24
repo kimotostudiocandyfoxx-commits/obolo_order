@@ -21,6 +21,7 @@ uniform sampler2D uOvA, uOvB;
 uniform float uOvAOn, uOvBOn;
 uniform vec3 uOvTint;
 uniform float uShade;
+uniform vec2 uOutline;
 uniform vec3 uLightDir;
 varying vec2 vUv;
 varying vec3 vN;
@@ -76,7 +77,7 @@ void main() {
     for (int k = 1; k < 9; k++) {
       float wk0 = w[k] * uOn[k]; if (wk0 < 0.004) continue;
       vec3 ref = uSrc[k];
-      float wk = wk0 * smoothstep(ref.x - ${TUNE.outlineLo.toFixed(2)}, ref.x - ${TUNE.outlineHi.toFixed(2)}, L);
+      float wk = wk0 * smoothstep(ref.x - uOutline.x, ref.x - uOutline.y, L);
       if (wk <= 0.0) continue;
       vec3 n = regionTarget(L, lab.y, lab.z, ref, uTint[k]);
       dl += wk * (n - lab); wsum += wk;
@@ -96,7 +97,7 @@ const VERT = /* glsl */ `
 varying vec2 vUv; varying vec3 vN;
 void main() { vUv = uv; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
-export type AnimalMaterialOpts = { map: THREE.Texture; maskA: THREE.Texture; maskB: THREE.Texture; stats: (Tint | null)[]; shade?: number };
+export type AnimalMaterialOpts = { map: THREE.Texture; maskA: THREE.Texture; maskB: THREE.Texture; stats: (Tint | null)[]; shade?: number; /** outline protection window (lightness below the region mean where the effect fades out; 2D default 0.42 / 0.28, darker 3D bakes use less) */ outline?: { lo: number; hi: number } };
 /** ShaderMaterial: one draw; setTints(...) switches colour without a rebuild. stats = per-region source mean measured on THIS model's albedo (index = region id) */
 export function createAnimalMaterial(o: AnimalMaterialOpts): THREE.ShaderMaterial & { setTints(t: (Tint | null)[]): void; setLook(l: LookTextures | null): void } {
   for (const t of [o.map, o.maskA, o.maskB]) { t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; }
@@ -105,7 +106,7 @@ export function createAnimalMaterial(o: AnimalMaterialOpts): THREE.ShaderMateria
   for (let k = 1; k < 9; k++) { const s = o.stats[k]; if (s) src[k].set(s.L, s.C, s.h); }
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG,
-    uniforms: { uMap: { value: o.map }, uMaskA: { value: o.maskA }, uMaskB: { value: o.maskB }, uSrc: { value: src }, uTint: { value: tint }, uOn: { value: on }, uShade: { value: o.shade ?? 0 }, uOvA: { value: o.maskA }, uOvB: { value: o.maskA }, uOvAOn: { value: 0 }, uOvBOn: { value: 0 }, uOvTint: { value: new THREE.Vector3() }, uLightDir: { value: new THREE.Vector3(0.35, 0.6, 0.72).normalize() } },
+    uniforms: { uMap: { value: o.map }, uMaskA: { value: o.maskA }, uMaskB: { value: o.maskB }, uSrc: { value: src }, uTint: { value: tint }, uOn: { value: on }, uShade: { value: o.shade ?? 0 }, uOutline: { value: new THREE.Vector2(o.outline?.lo ?? TUNE.outlineLo, o.outline?.hi ?? TUNE.outlineHi) }, uOvA: { value: o.maskA }, uOvB: { value: o.maskA }, uOvAOn: { value: 0 }, uOvBOn: { value: 0 }, uOvTint: { value: new THREE.Vector3() }, uLightDir: { value: new THREE.Vector3(0.35, 0.6, 0.72).normalize() } },
     side: THREE.FrontSide,
   }) as THREE.ShaderMaterial & { setTints(t: (Tint | null)[]): void; setLook(l: LookTextures | null): void };
   mat.setTints = (t) => { for (let k = 1; k < 9; k++) { const x = t[k], s = o.stats[k]; if (x && s) { tint[k].set(x.L, x.C, x.h); on[k] = 1; } else on[k] = 0; } };

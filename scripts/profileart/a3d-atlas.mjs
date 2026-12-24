@@ -28,5 +28,5 @@ for (let t = 0; t < IDX.length; t += 3) {
     for (let k = 0; k < 3; k++) { POS[o * 3 + k] = l0 * P[ia * 3 + k] + l1 * P[ib * 3 + k] + l2 * P[ic * 3 + k]; NRM[o * 3 + k] = k === 0 ? nx : k === 1 ? ny : nz; }
   }
 }
-  return { W, H, cover, POS, NRM, TD, P, UV, IDX };
+  return { W, H, cover, POS, NRM, TD, P, UV, IDX, doc, tex };
 }

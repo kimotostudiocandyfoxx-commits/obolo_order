@@ -9,7 +9,7 @@ import { LOOK_IDS, recolourTintsFor, resolveTint, type LookId } from '@/lib/prof
 import { createAnimalMaterial, REGION_NAMES, type Tint } from './animalMaterial';
 
 export const ANIMAL3D_BASE = '/animal3d';
-type StatsFile = { stats: Record<string, Tint> };
+type StatsFile = { stats: Record<string, Tint>; outline?: { lo: number; hi: number } };
 type LooksFile = { looks: Record<string, { tint: string | null }> };
 export type Animal3d = {
   animal: ProfileAnimalId;
@@ -34,7 +34,7 @@ export async function loadAnimal3d(animal: ProfileAnimalId, base: string = ANIMA
   let mesh: THREE.Mesh | null = null; gltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh && !mesh) mesh = o as THREE.Mesh; });
   if (!mesh) throw new Error('animal3d: no mesh');
   const m = mesh as THREE.Mesh; const orig = m.material as THREE.MeshStandardMaterial;
-  const material = createAnimalMaterial({ map: orig.map!, maskA, maskB, stats: REGION_NAMES.map((n) => (n === 'fixed' ? null : stats.stats[n] ?? null)) });
+  const material = createAnimalMaterial({ map: orig.map!, maskA, maskB, stats: REGION_NAMES.map((n) => (n === 'fixed' ? null : stats.stats[n] ?? null)), outline: stats.outline });
   orig.dispose(); m.material = material;
   const lookTex: Partial<Record<LookId, Promise<{ ovA: THREE.Texture | null; ovB: THREE.Texture | null }>>> = {};
   const getLook = (l: LookId) => (lookTex[l] ??= Promise.all([loadTex(`${base}/${animal}.look-${l}.A.png`).catch(() => null), looksMeta?.looks[l]?.tint ? loadTex(`${base}/${animal}.look-${l}.B.png`).catch(() => null) : Promise.resolve(null)]).then(([ovA, ovB]) => ({ ovA, ovB })));
