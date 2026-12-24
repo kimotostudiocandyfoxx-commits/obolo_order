@@ -143,3 +143,6 @@
 - 2026-12-24T05:50 run done (family2): ¥66.76
 - 2026-12-24T06:42 P2-side2-S1: ok ¥10.80 (total ¥10.8) 87 KB
 - 2026-12-24T06:43 P2-side2-S2: ok ¥10.80 (total ¥21.6) 89 KB
+- 2026-12-24T06:45 P2-side2-S3: ok ¥8.79 (total ¥8.8) 126 KB
+- 2026-12-24T06:45 P2-side2-S4: ok ¥12.79 (total ¥21.6) 82 KB
+- 2026-12-24T06:45 run done (monban-side2): ¥21.58
