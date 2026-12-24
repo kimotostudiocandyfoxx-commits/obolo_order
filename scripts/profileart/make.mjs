@@ -553,5 +553,59 @@ if (TASK === 'finalac') {
     } catch (e) { log(`finalac-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
   }
 }
+
+// ---- MONBAN (hooded gatekeeper) proportion proposals + turnaround, reference = scripts/profileart/monban-ref.webp (cropped from the approved HQ art) ----
+const MB_ID = 'A cute gentle hooded gatekeeper character in a soft lavender and cream robe, designed as a concept sheet for later 3D modelling. IDENTITY (keep exactly as in the reference picture): a deep hood with a dark plum-purple interior showing NO face, only ONE friendly golden eye emblem (an eye inside a small gold ornament, with a tiny pearl pupil) in the darkness; the hood has a cream border with thin gold leaf trim; small dark plum paws peek out of wide bell sleeves with cream cuffs decorated with gold laurel-leaf trim; a small ringed-planet pendant (blue planet with a gold ring) at the chest hanging from two tiny gold knobs at the collar; a vertical lavender banner panel with small gold stars running down the front of the cream robe; small gold tassels at the hem. ';
+const MB_STYLE = 'Soft storybook gouache and watercolour look with thin warm brown outlines, pastel colours, matte, gentle paper grain. ';
+const MB_BASE = 'FULL BODY, centred, perfectly symmetrical straight-on orthographic-style view, standing, arms relaxed, whole figure fully visible head to hem with a margin, on a plain flat warm cream background (#f3ead8), no floor, no cast shadow, no scenery, NO glow, NO bloom, no text, no letters. Draw only the single character (ignore the temple background of the reference). ';
+const MB_P = {
+  P1: ['P1 about 2 heads tall', 'PROPORTION: exactly like the reference: very short, round and cocoon-like, about 2 heads tall, a big hood on a rounded bell-shaped body, no visible neck, the robe sweeping down to the ground. '],
+  P2: ['P2 about 2.6 heads tall', 'PROPORTION: slightly taller than the reference, about 2.6 heads tall: a little more neck and shoulder visible under the hood, sleeves a bit longer, the robe skirt slightly longer and gently flaring toward the hem, and the hood a bit smaller relative to the body. Still cute and gentle. '],
+  P3: ['P3 about 3.2 heads tall', 'PROPORTION: taller and graceful, about 3.2 heads tall: clear shoulders and a slim torso, long sleeves, a long flowing flared robe, a smaller hood in proportion to the body, and two small dark plum rounded boots peeking out under the hem. Still cute, friendly and NOT scary. '],
+  P4: ['P4 2.6 heads + accessories', 'PROPORTION: about 2.6 heads tall (slightly taller than the reference, a little neck and shoulder, sleeves a bit longer, robe skirt slightly flaring, hood slightly smaller relative to the body). ASYMMETRIC ACCESSORIES: the character\'s right hand (on the left of the picture) holds a small cream-and-gold lantern with a soft pale-yellow flame (no glow) hanging from a short gold hook, while the other paw rests in its sleeve; plus a short lavender cape over one shoulder fastened by a small round gold clasp at the collar. '],
+};
+if (TASK === 'monban') { // 4 front proposals, GPT image high 1024x1536 with the reference image
+  let est = 9.6;
+  const ref = await sharp('scripts/profileart/monban-ref.webp').flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
+  const items = [];
+  for (const [id, [label, ptxt]] of Object.entries(MB_P)) {
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: `${MB_ID}${ptxt}${MB_BASE}${MB_STYLE}`, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: [uri(ref)] } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'inside' }).webp({ quality: 88 }).toBuffer();
+      writeFileSync(`${OUT}/monban-${id}.webp`, out);
+      items.push({ file: `${OUT}/monban-${id}.webp`, label });
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
+if (TASK === 'monban-turn') { // side + back view of the chosen proportion (env ANIMALS = chosen id, e.g. P2); reference = that front image
+  let est = 9.6;
+  const pick = (process.env.ANIMALS || 'P2').trim(), ptxt = MB_P[pick]?.[1];
+  if (!ptxt) throw new Error(`unknown proportion ${pick}`);
+  const ref = await sharp(DRY ? 'scripts/profileart/monban-ref.webp' : `design/concepts/moon/profile-art/monban-${pick}.webp`).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer();
+  const VIEWS = [
+    ['side', 'VIEW: a pure SIDE view (profile, character facing to the picture\'s left), a turnaround reference. The hood is seen from the side as a deep rounded cowl with the dark plum opening and the golden eye emblem just visible at the opening edge; sleeves hang at the side, the planet pendant is barely visible at the chest, the robe hem flares. '],
+    ['back', 'VIEW: a pure BACK view (seen from behind, turnaround reference): the closed back of the hood (cream border with gold trim, NO opening seen, no eye), the back of the lavender robe with a plain vertical lavender panel with a few small gold stars down the centre back, wide sleeves hanging at the sides, tassels at the hem. '],
+  ];
+  const SAME = 'This is the SAME character as in the reference picture (the front view), drawn at EXACTLY the same scale, same height, same proportions, same pose, same colours and same trim, as one view of a character turnaround sheet. ';
+  for (const [id, vtxt] of VIEWS) {
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: `${SAME}${MB_ID}${ptxt}${vtxt}${MB_BASE}${MB_STYLE}`, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: [uri(ref)] } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'inside' }).webp({ quality: 88 }).toBuffer();
+      writeFileSync(`${OUT}/monban-${pick}-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`${pick}-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
