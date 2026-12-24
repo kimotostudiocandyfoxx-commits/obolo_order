@@ -1,5 +1,5 @@
 {
- "yen": 1007.67,
+ "yen": 1054.17,
  "entries": [
   {
    "id": "s0a",
@@ -271,6 +271,12 @@
   },
   {
    "id": "hcrystaltripo",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "id": "hbooktripo",
    "kind": "tripo",
    "yen": 46.5,
    "usd": 0.3

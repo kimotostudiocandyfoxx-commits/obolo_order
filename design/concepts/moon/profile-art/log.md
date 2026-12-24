@@ -454,3 +454,6 @@
 - 2026-12-24T16:41 a3d: sheeptripo2: tripo ok 1398836 bytes, cost $0.3 = ¥46.5 (ledger ¥595.75)
 - 2026-12-24T16:41 a3d: wolftripo2: error Error: 400 [{"code":"providerError","message":"tripo responded with HTTP 429. Additional information: You have exceeded the limit of generation","responseStatusCode":429,"responseContent":"You have exceeded the limit of generation","documentation":"https://runware.ai/docs/providers/introduction","taskUUID":"92551958-595c-4ffd-a2f1-2e5ee9db04fb","taskType":"3dInference","status":"error"}] (no retry: it may have been paid; check the ledger)
 - 2026-12-24T16:41 a3d: run done: ¥139.5; ledger ¥595.75 of ¥800
+- 2026-12-24T16:41 gate: 1 job(s) to make: hbooktripo; estimate ¥46.5; run cap ¥60; ledger ¥1007.67; total cap ¥1320
+- 2026-12-24T16:43 gate: hbooktripo: tripo ok 925944 bytes, cost $0.3 = ¥46.5 (ledger ¥1054.17)
+- 2026-12-24T16:43 gate: run done: ¥46.5; ledger ¥1054.17 of ¥1320
