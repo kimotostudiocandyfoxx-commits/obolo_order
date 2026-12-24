@@ -1605,5 +1605,45 @@ if (TASK === 'f11') {
   }
 }
 
+// ---- G12: accent colours (ear insides, forehead/cheek marks, blush) tinted to the robe hue; dog face-marking variants g-D1..3. refs g12-<id>.jpg. env ANIMALS = subset ----
+if (TASK === 'g12') {
+  const { readFileSync } = await import('node:fs');
+  let est = 11.0;
+  const R = 'scripts/profileart/refs/';
+  const KEEP = 'keep EVERYTHING else exactly the same (identity, face outline and head shape, fur colours, the omega mouth exactly as it is (same size, position, line), no nose, sunglasses, lashes, body, pose, robe colour and trim, clasp, cords, tassels, trousers, the large white boots with their accents, tail, drawing touch, cream background, position and size). ';
+  const E = (what) => `EDIT the reference picture: ${KEEP}The ONLY changes are small accent colours, which take a soft pastel tint of the robe hue (a tint, not the same strong colour; the fur colours stay natural): ${what} Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const D = (what) => `EDIT the reference picture (a dog): keep the head OUTLINE and shape exactly, the floppy ears, the brown and cream fur, the curled tail, the body, pose, sage-olive green robe and trim, clasp, cords, tassels, trousers, the large white boots with green accents, no eyebrows, no nose, the omega mouth exactly as it is (same size and position), sunglasses, drawing touch, cream background, position and size. Change ONLY the FACE MARKINGS: ${what} All small accent marks use a soft pastel sage-olive green tint (the robe hue) where they are coloured marks. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const P = {
+    dog1: D('remove the cheek swirls; keep a soft cream BLAZE running down the forehead between the eyes (a clean classic beagle / corgi-like blaze, slightly wider toward the muzzle area), and add ONE darker brown patch on one cheek (the dog\'s left cheek, asymmetrical, soft rounded) around the cheek / eye-side area; the other cheek plain; the soft blush stays faint.'),
+    dog2: D('remove the cheek swirls; add two or three small round freckle SPOTS on each cheek (tiny dots in a soft sage-olive green tint) and a small leaf-shaped mark on the forehead in the same soft green tint; keep the cream blaze on the forehead very small and soft.'),
+    dog3: D('remove the cheek swirls; make the face TWO-TONE: warm caramel brown on the upper face (forehead, around the sunglasses) and soft cream on the lower face / muzzle area, with a soft smooth transition, plus a soft rosy blush on both cheeks (a faint sage-olive tinted peach blush); no other marks.'),
+    wolf: E('the ear insides become a soft pale blue-tinted cream (instead of brown-cream), the white crescent moon on the forehead becomes a soft pale blue-white crescent, and the silver cheek swirls become soft blue (same shape and size).'),
+    sheep: E('the ear insides become soft coral-pink, the rose forehead curl becomes a soft coral curl, and the cheek blush becomes soft coral-apricot (same size and place).'),
+    deer: E('the ear insides become a soft mint-tinted pink-cream (a pale mint cream, not pink), the cream spots on forehead and cheeks get a very slight mint tint, and the cheek blush becomes a soft mint-peach.'),
+    cat: E('the ear insides become soft lavender-pink (lavender tinted), the tabby stripes stay lavender, the cheek blush becomes a soft lavender-pink, and the tiny flower at the clasp stays.'),
+    fox: E('the cheek swirls and the three-leaf forehead mark become soft periwinkle blue (same shape and size, slightly softer than now), and the ear insides become a soft periwinkle blue.'),
+    alpaca: E('the ear insides become soft butter-yellow-cream (instead of pink), the topknot gets a faint soft butter-yellow tint at its tips, and the cheek blush becomes a soft yellow-peach.'),
+    redpanda: E('the ear insides become soft sky-blue-tinted (a pale sky blue accent inside the ears, keep the white ear edges and the rust fur), and the cheek blush becomes a soft sky-blue-tinted pink-lilac; the rust fur and the ringed tail stay natural.'),
+    mouse: E('the ear insides become soft mint-tinted pink-cream (pale mint), and the cheek blush becomes a soft mint-peach; the tail stays pink-grey.'),
+  };
+  const ids = (process.env.ANIMALS || Object.keys(P).join(',')).split(',');
+  for (const id of ids) {
+    if (!P[id]) { log(`g12-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
+    const base = id.startsWith('dog') ? 'dog' : id;
+    const refs = [uri(readFileSync(`${R}g12-${base}.jpg`))];
+    writeFileSync(`${OUT}/prompt-g12-${id}.txt`, P[id]);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: P[id], width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/g12-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`g12-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`g12-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
