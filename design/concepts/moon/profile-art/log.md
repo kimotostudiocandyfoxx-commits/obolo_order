@@ -406,3 +406,11 @@
 - 2026-12-24T15:59 a3d: dogtripo: tripo ok 1467460 bytes, cost $0.3 = ¥46.5 (ledger ¥61.79)
 - 2026-12-24T16:01 a3d: cattripo: tripo ok 1529012 bytes, cost $0.3 = ¥46.5 (ledger ¥108.29)
 - 2026-12-24T16:01 a3d: run done: ¥93.0; ledger ¥108.29 of ¥800
+- 2026-12-24T16:06 a3d: 6 job(s) to make: rabbitsheet, sheepsheet, wolfsheet, deersheet, hamstersheet, koalasheet; estimate ¥57.0; run cap ¥60; ledger ¥108.29; total cap ¥800
+- 2026-12-24T16:06 a3d: rabbitsheet: image ok ¥7.64 (cost field 0.049262) 1536x1024, 176360 bytes (ledger ¥115.93)
+- 2026-12-24T16:07 a3d: sheepsheet: image ok ¥7.64 (cost field 0.049302) 1536x1024, 207770 bytes (ledger ¥123.57)
+- 2026-12-24T16:07 a3d: wolfsheet: image ok ¥7.64 (cost field 0.049302) 1536x1024, 245508 bytes (ledger ¥131.21)
+- 2026-12-24T16:08 a3d: deersheet: image ok ¥7.64 (cost field 0.049312) 1536x1024, 222786 bytes (ledger ¥138.85)
+- 2026-12-24T16:08 a3d: hamstersheet: image ok ¥7.64 (cost field 0.049262) 1536x1024, 205212 bytes (ledger ¥146.49)
+- 2026-12-24T16:09 a3d: koalasheet: image ok ¥7.63 (cost field 0.049207) 1536x1024, 214910 bytes (ledger ¥154.12)
+- 2026-12-24T16:09 a3d: run done: ¥45.8; ledger ¥154.12 of ¥800

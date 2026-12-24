@@ -1,5 +1,5 @@
 {
- "yen": 108.29,
+ "yen": 154.12,
  "entries": [
   {
    "id": "dogsheet",
@@ -24,6 +24,42 @@
    "kind": "tripo",
    "yen": 46.5,
    "usd": 0.3
+  },
+  {
+   "id": "rabbitsheet",
+   "kind": "image",
+   "yen": 7.64,
+   "usd": 0.049262
+  },
+  {
+   "id": "sheepsheet",
+   "kind": "image",
+   "yen": 7.64,
+   "usd": 0.049302
+  },
+  {
+   "id": "wolfsheet",
+   "kind": "image",
+   "yen": 7.64,
+   "usd": 0.049302
+  },
+  {
+   "id": "deersheet",
+   "kind": "image",
+   "yen": 7.64,
+   "usd": 0.049312
+  },
+  {
+   "id": "hamstersheet",
+   "kind": "image",
+   "yen": 7.64,
+   "usd": 0.049262
+  },
+  {
+   "id": "koalasheet",
+   "kind": "image",
+   "yen": 7.63,
+   "usd": 0.049207
   }
  ]
 }
