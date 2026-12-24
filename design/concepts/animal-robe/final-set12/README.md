@@ -4,3 +4,8 @@ Task `g12` in scripts/profileart/make.mjs (gpt-image@2.5-sunburst, high). Stage 
 Colour assignment for the 8 profile animals: rabbit sakura, sheep coral, dog wakaba, deer mint, cat fuji, wolf ruri, mouse tamago, koala sky. Fox B1 (periwinkle) is the world's keeper, outside the 1:1.
 Cost stage 1: dog x3 ¥25.38, wolf (accents only, superseded by wolfP) ¥8.44, sheep ¥8.43, deer ¥8.44, wolfP ¥8.48 = ¥59.17.
 Stage 2 (pending OK): cat C3, rabbit (accents already pink, likely unchanged), fox B1, mouse (robe -> tamago), koala (robe -> sky).
+
+## Stage 2 and final line-up
+Owner decisions: dog = g-D3 (g12-dog3); wolf = the owner's own image = f9-wolf-R (final-set9/f9-wolf-R.webp, identified by matching: arched blue lines on the boots (no laces), cream-brown ear insides, white moon, silver-blue swirls, wide cheeks), adopted unchanged as final-wolf-f9-wolf-R.webp (no plumping, no ear edit; g12-wolf and g12-wolfP are NOT used). Stage 2: cat C3 lavender accents (g12-cat), fox B1 periwinkle accents (g12-fox), mouse robe tamago yellow + yellow accents (g12-mouse2; the first try g12-mouse kept the mint robe because of a duplicate prompt key in my script: it only tinted the accents mint, so it was redone), koala robe sky + sky accents (g12-koala). Rabbit reuses f9-rabbit (accents already pink).
+Files: lineup-final-9.webp (dog, cat, rabbit, sheep, wolf, deer, mouse, koala = the 8 profile animals, plus fox B1 keeper), strip-faces.webp, strip-boots.webp.
+Cost: stage 2 = cat 8.43 + fox 8.44 + mouse 8.43 (wasted: wrong colour) + koala 8.48 + mouse retry 8.47 = ¥42.25; with stage 1 (¥59.17, of which wolf accents ¥8.44 and plump wolf ¥8.48 were not used): total ¥101.42.
