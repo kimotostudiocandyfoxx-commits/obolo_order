@@ -135,3 +135,9 @@
 - 2026-12-24T05:38 taller-sheep-T2: ok ¥8.60 (total ¥43.0) 166 KB
 - 2026-12-24T05:39 taller-sheep-T3: ok ¥8.62 (total ¥51.6) 148 KB
 - 2026-12-24T05:39 run done (taller): ¥51.60
+- 2026-12-24T05:48 family2-B1: ok ¥13.21 (total ¥13.2) 207 KB
+- 2026-12-24T05:49 family2-B2: ok ¥13.23 (total ¥26.4) 226 KB
+- 2026-12-24T05:49 family2-B3: ok ¥13.19 (total ¥39.6) 216 KB
+- 2026-12-24T05:50 family2-D1: ok ¥13.56 (total ¥53.2) 198 KB
+- 2026-12-24T05:50 family2-D2: ok ¥13.57 (total ¥66.8) 198 KB
+- 2026-12-24T05:50 run done (family2): ¥66.76
