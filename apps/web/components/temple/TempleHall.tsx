@@ -8,7 +8,7 @@ import { KIT_MEMBERS, realStandInKit, setStandInPool } from '@/lib/moon3d/friend
 import { DEFAULT_ROBE_STYLE } from '@/lib/memberColor/robeRecolour';
 import { memberColorOf } from '@/lib/planet/memberColor';
 import { FIG_BODY } from '@/lib/trip3d/moonWalk';
-import { areaFor, areaOf, gateIsGen } from '@/lib/temple/areas';
+import { areaFor, areaOf, gateIsGen, hallIsGen } from '@/lib/temple/areas';
 import { meadowFrom } from '@/lib/temple/gate';
 import { memberInvites, featureOff } from '@/lib/core/invites';
 import { InviteSheet } from '@/components/enter/InviteSheet';
@@ -123,6 +123,7 @@ export function TempleHall() {
           reduced: params.get('reduced') === '1' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
           floor: floorFrom(params.get('floor')),
           lamp: lampFrom(params.get('lamp')),
+          hallGen: hallIsGen(window.location.search),
           outline: params.get('outline') !== '0',
           monbanModel: params.get('monban') !== 'prim',
           monbanVariant: params.get('monban') ?? undefined,

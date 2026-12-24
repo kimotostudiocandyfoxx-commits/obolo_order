@@ -50,6 +50,8 @@ export type TempleOpts = {
   /** ?floor=a..e (templeArt.ts) and ?outline=0|1 */
   floor?: FloorId;
   lamp?: LampId;
+  /** the generated hall pieces (areas.ts hallIsGen) */
+  hallGen?: boolean;
   outline?: boolean;
   /** ?gate=gen: the generated arch and temple building (gateBuild.ts) */
   gateGen?: boolean;
@@ -96,10 +98,11 @@ export function createTempleWorld(o: TempleOpts) {
   scene.add(sun);
   BEND.uBend.value = JUP_BEND * HERO_H * (o.bendK ?? (isGate ? GATE_BEND_K : HALL_BEND_K));
 
-  const hall: HallBuild | null = isGate ? null : buildHall({ area: A, light: o.light, decorate: (m, k) => bend(m, k), floor: o.floor, lamp: o.lamp, outline: o.outline, reduced: o.reduced });
+  const hall: HallBuild | null = isGate ? null : buildHall({ area: A, light: o.light, decorate: (m, k) => bend(m, k), floor: o.floor, lamp: o.lamp, outline: o.outline, reduced: o.reduced, gen: o.hallGen });
   const gateB: GateBuild | null = isGate ? buildGate({ area: A, light: o.light, decorate: (m, k) => bend(m, k), outline: o.outline, gen: o.gateGen, meadow: o.meadow }) : null;
   const env = (hall ?? gateB)!;
   // the Moon's rocket model (same loader/cache as the plaza); the procedural one stands in until it arrives (or if it never does). The gate front preloads it for the hall behind the door.
+  if (hall && o.hallGen) void hall.loadGen().then((ok) => { if (!gone && ok) recompile(); });
   void loadRocketGlb().then((d) => { if (!gone && d && hall) { hall.setRocket(d); recompile(); } });
   scene.add(env.sky, env.group);
     const monban: Monban | null = !hall || !A.monban ? null : buildMonban({ decorate: (m, k) => bend(m, k), stoneMat: hall.stoneMat, at: A.monban, outlineMat: hall.outlineMat, model: o.monbanModel !== false, variant: o.monbanVariant, height: o.monbanH, onModel: () => { if (!gone) recompile(); } });

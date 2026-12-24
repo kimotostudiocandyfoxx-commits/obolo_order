@@ -13,8 +13,8 @@ export const PAL = {
 
 const wrap = <T,>(g: CanvasRenderingContext2D, W: number, H: number, f: () => T) => { for (const ox of [-W, 0, W]) for (const oy of [-H, 0, H]) { g.save(); g.translate(ox, oy); f(); g.restore(); } };
 
-export type FloorId = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k' | 'i0';
-export const FLOOR_IDS: FloorId[] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'i0'];
+export type FloorId = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k' | 'i0' | 'p';
+export const FLOOR_IDS: FloorId[] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'i0', 'p'];
 export const floorFrom = (q: string | null | undefined): FloorId => (q && (FLOOR_IDS as string[]).includes(q) ? (q as FloorId) : DEFAULT_FLOOR);
 /** the default until the owner chooses (recommendation: A, cream slabs with brown brush joints: it keeps the hall pale and calm, carries the "brown brush edge" of the other shapes onto the floor, and the medallion/stations read on it) */
 export const DEFAULT_FLOOR: FloorId = 'i';
@@ -113,7 +113,14 @@ const MARBLES: Record<string, Marble> = {
  *  a cream stone slabs with irregular hand-painted joints in soft brown brush   b cream with brush strokes (the big rug is the medallion)   c two close creams in a soft diamond check with watercolour mottling
  *  d warm wood planks with brush grain   e pale lavender marble with painted veins and thin gold inlay lines
  */
-export function floorTex(v: FloorId = DEFAULT_FLOOR): THREE.CanvasTexture {
+/** the generated hall's floor: the painted soft cream / lavender marble tile (scripts/profileart job `hfloor`), a seamless 2x2-tile picture */
+export function paintedFloorTex(): THREE.Texture {
+  const t = new THREE.TextureLoader().load('/temple/hall/floor.webp');
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+export function floorTex(v: FloorId = DEFAULT_FLOOR): THREE.Texture {
+  if (v === 'p') return paintedFloorTex();
   const S = 512;
   const t = canvasTex(S, S, (g) => {
     const r = rng(11 + v.charCodeAt(0));

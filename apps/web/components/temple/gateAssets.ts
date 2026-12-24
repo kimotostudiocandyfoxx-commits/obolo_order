@@ -8,15 +8,15 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
  */
 export type GateGlb = { geo: THREE.BufferGeometry; map: THREE.Texture; hull: THREE.BufferGeometry | null };
 const bytes = new Map<string, Promise<ArrayBuffer>>();
-export const gateGlbUrl = (name: string) => `/temple/gate/${name}.glb`;
-export function preloadGateGlb(name: string): Promise<ArrayBuffer> {
-  const url = gateGlbUrl(name);
+export const gateGlbUrl = (name: string, dir = 'gate') => `/temple/${dir}/${name}.glb`;
+export function preloadGateGlb(name: string, dir = 'gate'): Promise<ArrayBuffer> {
+  const url = gateGlbUrl(name, dir);
   let p = bytes.get(url);
   if (!p) { p = fetch(url).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.arrayBuffer(); }); p.catch(() => bytes.delete(url)); bytes.set(url, p); }
   return p;
 }
-export async function loadGateGlb(name: string): Promise<GateGlb> {
-  const buf = await preloadGateGlb(name);
+export async function loadGateGlb(name: string, dir = 'gate'): Promise<GateGlb> {
+  const buf = await preloadGateGlb(name, dir);
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const gltf = await new Promise<{ scene: THREE.Group }>((res, rej) => loader.parse(buf.slice(0), '', res as (g: unknown) => void, rej));
   let geo: THREE.BufferGeometry | null = null, map: THREE.Texture | null = null, hull: THREE.BufferGeometry | null = null;

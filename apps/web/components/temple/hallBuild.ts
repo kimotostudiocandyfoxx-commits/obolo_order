@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Area, StationId } from '@/lib/temple/hall';
 import { HALL_COLUMNS, HALL_DAIS } from '@/lib/temple/hall';
+import { loadGateGlb } from './gateAssets';
 import { FLOOR_WASH, washAt, PAL, backWallTex, bannerTex, columnTex, daySkyTex, floorTex, medallionTex, wallTex, type FloorId } from './templeArt';
 import { buildRocket, type RocketBuild, type RocketData } from '@/components/moon3d/rocketModel';
 import { ROCKET } from '@/lib/moon3d/rocket';
@@ -23,6 +24,8 @@ export type HallBuild = {
   pulses: Record<StationId, THREE.Mesh>;
   /** swap the procedural rocket for the Moon's own model (components/moon3d/rocketModel.ts, shared loader/cache) once it has loaded */
   setRocket: (data: RocketData | null) => void;
+  /** the generated pieces (dais, pedestals, lamps; HALL-ASSETS-PLAN.md) replace the procedural stand-ins once loaded; resolves true when they are in */
+  loadGen: () => Promise<boolean>;
   /** the shared brown brush-outline material (inverted hull); null when ?outline=0 */
   outlineMat: THREE.Material | null;
   update: (t: number) => void;
@@ -76,7 +79,7 @@ export type LampId = 'a' | 'b' | 'c' | 'd';
 export const lampFrom = (q: string | null | undefined): LampId => (q === 'a' || q === 'b' || q === 'c' || q === 'd' ? q : DEFAULT_LAMP);
 /** the owner's lights: A ringed-planet orbs (recommended: it echoes the society's ringed-planet emblem) */
 export const DEFAULT_LAMP: LampId = 'a';
-export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; lamp?: LampId; floor?: FloorId; outline?: boolean; reduced?: boolean }): HallBuild {
+export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; lamp?: LampId; floor?: FloorId; outline?: boolean; reduced?: boolean; gen?: boolean }): HallBuild {
   const A = o.area, B = A.hall;
   const disposables: { dispose(): void }[] = [];
   const keep = <T2 extends { dispose(): void }>(x: T2) => (disposables.push(x), x);
@@ -91,11 +94,27 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
   // normals by a thickness that wobbles with position (a hand-held brush); back faces only, flat brown. Small props are skipped. ?outline=0 builds none of it.
   const wantOutline = o.outline !== false;
   const hulls: Part[] = [];
-  const hull = (geo: Part, m?: THREE.Matrix4) => { if (!wantOutline) return; const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.deleteAttribute('uv'); for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); if (m) g.applyMatrix4(m); hulls.push(g); };
+  let hullT = hulls;
+  const hull = (geo: Part, m?: THREE.Matrix4) => { if (!wantOutline) return; const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.deleteAttribute('uv'); for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); if (m) g.applyMatrix4(m); hullT.push(g); };
   const outlineMat = wantOutline ? makeOutlineMat(o.decorate, 0.03) : null;
+  // generated hall: the dais, desks and lamps are separate parts (a stand-in draw, hidden when their models arrive); procedural hall: everything in the one stone draw
+  const GEN = !!o.gen;
+  const floorId: FloorId | undefined = GEN && (!o.floor || o.floor === 'i') ? 'p' : o.floor;
+  const fb: Part[] = [], fbHulls: Part[] = [];
+  const toFb = () => (GEN ? fb : stone);
 
-  // ---- columns: base, lavender shaft with gold bands, cream capital ----
+  // ---- columns ----
   const shafts: Part[] = [];
+  const colTex = GEN ? new THREE.TextureLoader().load('/temple/hall/column.webp') : null;
+  if (colTex) { colTex.colorSpace = THREE.SRGBColorSpace; colTex.anisotropy = 4; disposables.push(colTex); }
+  if (GEN) {
+    // generated hall: one painted column (lavender veined marble, gold bands, flared capital: scripts/profileart sheet `hcol`, the silhouette is its measured outline) lathed round, merged x12 in ONE draw
+    const COLH = 8.9, PROF: [number, number][] = [[0.0845, 0], [0.0845, 0.0208], [0.0766, 0.0417], [0.0719, 0.0625], [0.0719, 0.125], [0.0798, 0.1458], [0.0679, 0.1667], [0.0656, 0.1875], [0.0569, 0.2083], [0.0458, 0.2292], [0.0458, 0.8542], [0.049, 0.875], [0.049, 0.9167], [0.0561, 0.9375], [0.075, 0.9583], [0.0908, 0.9792], [0.0908, 1]];
+    const lg = new THREE.LatheGeometry(PROF.map(([r, k]) => new THREE.Vector2(r * COLH, k * COLH)), radial(18));
+    const lp = lg.attributes.position as THREE.BufferAttribute, lu = lg.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < lp.count; i++) lu.setY(i, lp.getY(i) / COLH);
+    for (const c of HALL_COLUMNS) { const g = lg.clone(); g.applyMatrix4(T(c.x, 0, c.z)); shafts.push(g); } // (no brush-outline hull: the painted texture carries its own ink line and the hull leaked brown at the capitals)
+  } else
   for (const c of HALL_COLUMNS) {
     const base = new THREE.CylinderGeometry(0.8, 0.86, 0.34, radial(16)), plinth = new THREE.CylinderGeometry(0.62, 0.7, 0.3, radial(16));
     const cap = new THREE.CylinderGeometry(0.78, 0.58, 0.5, radial(16)), abacus = new THREE.CylinderGeometry(0.85, 0.85, 0.2, radial(16));
@@ -117,21 +136,22 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     stone.push(paint(new THREE.BoxGeometry(0.98, 0.1, LEN - 0.4), PAL.gold, T(sx * colX, 8.84, (B.z0 + B.z1) / 2)));
   }
   // ---- dais: three round steps (cream, lavender front step, cream) ----
+  hullT = GEN ? fbHulls : hulls;
   const D = HALL_DAIS;
   [[D.r, 0.25, PAL.cream], [D.r - 0.5, 0.5, PAL.lav], [D.r - 1.0, 0.75, PAL.cream]].forEach(([r, h, c], i) => {
     const stepG = new THREE.CylinderGeometry(r as number, r as number, 0.25, radial(48));
-    stone.push(paint(stepG, c as string, T(D.x, (h as number) - 0.125, D.z)));
+    toFb().push(paint(stepG, c as string, T(D.x, (h as number) - 0.125, D.z)));
     hull(stepG, T(D.x, (h as number) - 0.125, D.z));
-    stone.push(paint(new THREE.TorusGeometry(r as number, 0.04, 6, radial(48)), PAL.gold, TR(D.x, (h as number) - 0.01, D.z, Math.PI / 2)));
+    toFb().push(paint(new THREE.TorusGeometry(r as number, 0.04, 6, radial(48)), PAL.gold, TR(D.x, (h as number) - 0.01, D.z, Math.PI / 2)));
     void i;
   });
   // ---- station desks (the icons and the pulse markers are separate) ----
   for (const s of A.stations) {
     const dk = new THREE.CylinderGeometry(0.46, 0.58, 0.72, radial(20)), dt = new THREE.CylinderGeometry(0.66, 0.66, 0.1, radial(20));
-    stone.push(paint(dk, PAL.lav, T(s.x, 0.36, s.z)));
-    stone.push(paint(dt, PAL.cream, T(s.x, 0.77, s.z)));
+    toFb().push(paint(dk, PAL.lav, T(s.x, 0.36, s.z)));
+    toFb().push(paint(dt, PAL.cream, T(s.x, 0.77, s.z)));
     hull(dk, T(s.x, 0.36, s.z)); hull(dt, T(s.x, 0.77, s.z));
-    stone.push(paint(new THREE.TorusGeometry(0.66, 0.035, 6, radial(24)), PAL.gold, TR(s.x, 0.82, s.z, Math.PI / 2)));
+    toFb().push(paint(new THREE.TorusGeometry(0.66, 0.035, 6, radial(24)), PAL.gold, TR(s.x, 0.82, s.z, Math.PI / 2)));
   }
   // ---- the hall's lights (?lamp=a..d), none of them evoking any real country: a ringed-planet orb on a cream stand (the society's emblem), hanging moon-phase lamps, faceted star-crystal pendants, plain floating orbs.
   // All pale, flat-coloured, no glow, no tassels, no paper. a-c are merged into the stone draw; d is one small extra draw with a vertex bob. ----
@@ -141,12 +161,12 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     const dir = c.x < 0 ? 1 : -1, lx = c.x + dir * 0.95, ARM = '#e9dff2';
     if (LAMP === 'a') {
       // a slim lavender-gold arm, a short cream stand, a pale glass sphere with a thin tilted ring
-      stone.push(paint(new THREE.BoxGeometry(0.55, 0.06, 0.06), '#d6cbe8', T(c.x + dir * 0.8, 3.95, c.z)));
-      stone.push(paint(new THREE.CylinderGeometry(0.035, 0.05, 0.34, 8), '#f4ecde', T(lx, 4.12, c.z)));
-      stone.push(paint(new THREE.CylinderGeometry(0.12, 0.14, 0.05, 10), '#f4ecde', T(lx, 3.95, c.z)));
+      toFb().push(paint(new THREE.BoxGeometry(0.55, 0.06, 0.06), '#d6cbe8', T(c.x + dir * 0.8, 3.95, c.z)));
+      toFb().push(paint(new THREE.CylinderGeometry(0.035, 0.05, 0.34, 8), '#f4ecde', T(lx, 4.12, c.z)));
+      toFb().push(paint(new THREE.CylinderGeometry(0.12, 0.14, 0.05, 10), '#f4ecde', T(lx, 3.95, c.z)));
       const orb = new THREE.SphereGeometry(0.27, radial(16), 10), om = T(lx, 4.5, c.z);
-      stone.push(paint(orb, (p) => (p.y > 0 ? '#f1f7fd' : '#dbe8f6'), om)); hull(orb, om);
-      stone.push(paint(new THREE.TorusGeometry(0.42, 0.022, 5, radial(28)), '#d3c3a6', T(lx, 4.5, c.z).multiply(R(1.15, 0, 0.5 + (ci % 3) * 0.25))));
+      toFb().push(paint(orb, (p) => (p.y > 0 ? '#f1f7fd' : '#dbe8f6'), om)); hull(orb, om);
+      toFb().push(paint(new THREE.TorusGeometry(0.42, 0.022, 5, radial(28)), '#d3c3a6', T(lx, 4.5, c.z).multiply(R(1.15, 0, 0.5 + (ci % 3) * 0.25))));
     } else if (LAMP === 'b') {
       // a slim arm, a short chain, a pale disc / crescent / half-moon lamp (the phase changes along the row)
       stone.push(paint(new THREE.BoxGeometry(0.55, 0.06, 0.06), '#d6cbe8', T(c.x + dir * 0.8, 4.5, c.z)));
@@ -189,6 +209,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     o.decorate(fm, 'tfloat'); fm.customProgramCacheKey = () => 'tfloatbend';
     const fmesh = new THREE.Mesh(keep(fg), fm); fmesh.frustumCulled = false; group.add(fmesh);
   }
+  hullT = hulls;
   // ---- plain cream stone plinths between the columns and the walls (no plants) ----
   for (const sx of [-1, 1]) for (const z of [11.0, 7.2, 3.4, -0.4, -3.8, -7.4]) {
     const x = sx * (B.x1 - 0.85);
@@ -234,9 +255,13 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
   group.add(stoneMesh);
   {
     const sg = keep(merge(shafts.map((g) => { const x = g.clone(); return x; })));
-    const sm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(columnTex()) }), 'tshaft2'));
+    const sm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: colTex ?? keep(columnTex()) }), 'tshaft2'));
     const shaftMesh = new THREE.Mesh(sg, sm); shaftMesh.frustumCulled = false; group.add(shaftMesh);
   }
+  let fbMesh: THREE.Mesh | null = null, fbHullMesh: THREE.Mesh | null = null;
+  if (fb.length) { fbMesh = new THREE.Mesh(keep(merge(fb)), stoneMat); fbMesh.frustumCulled = false; group.add(fbMesh); }
+  if (fbHulls.length && outlineMat) { fbHullMesh = new THREE.Mesh(keep(merge(fbHulls)), outlineMat); fbHullMesh.frustumCulled = false; group.add(fbHullMesh); }
+  let rocketY = 0.75;
   let outlineMesh: THREE.Mesh | null = null;
   if (wantOutline && outlineMat && hulls.length) { outlineMesh = new THREE.Mesh(keep(merge(hulls)), outlineMat); outlineMesh.frustumCulled = false; group.add(outlineMesh); }
 
@@ -254,12 +279,12 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
       const k = Math.min(1, Math.abs(x - CX) / (W / 2)) ** 1.6;
       const c = c0.clone().lerp(c1, k * 0.7);
       const zf = THREE.MathUtils.smoothstep(z, B.z0, B.z0 + 3); // the far end (the dais side) is a touch lighter
-      const wash = o.floor ? FLOOR_WASH[o.floor] : undefined;
+      const wash = floorId ? FLOOR_WASH[floorId] : undefined;
       if (wash) { const w = washAt(x, z), t0 = col(wash[0]).lerp(col(wash[1]), w); c.lerp(t0, 0.32); c.multiplyScalar(1.06); }
       cols[i * 3] = c.r * (0.98 + 0.02 * zf); cols[i * 3 + 1] = c.g * (0.98 + 0.02 * zf); cols[i * 3 + 2] = c.b;
     }
     fg.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    const tex = keep(floorTex(o.floor));
+    const tex = keep(floorTex(floorId));
     const fm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: tex, vertexColors: true }), 'tfloor'));
     const floor = new THREE.Mesh(keep(fg), fm);
     floor.frustumCulled = false;
@@ -270,10 +295,10 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     const cc = A.stations.reduce((a, s) => ({ x: a.x + s.x / A.stations.length, z: a.z + s.z / A.stations.length }), { x: 0, z: 0 });
     mg.translate(0, 0.012, cc.z + 0.3);
     // ring geometry for the bend: a circle with only a centre + rim is too coarse; use rings
-    const ring = new THREE.RingGeometry(0.001, o.floor === 'b' ? 3.5 : 3.1, radial(48), 8);
+    const ring = new THREE.RingGeometry(0.001, floorId === 'b' ? 3.5 : 3.1, radial(48), 8);
     ring.rotateX(-Math.PI / 2); ring.translate(0, 0.012, cc.z + 0.3);
     mg.dispose();
-    const mmat = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(medallionTex(o.floor)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'tmed'));
+    const mmat = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(medallionTex(floorId === 'p' ? 'i' : floorId)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'tmed'));
     const med = new THREE.Mesh(keep(ring), mmat);
     med.renderOrder = 1; med.frustumCulled = false;
     group.add(med);
@@ -386,7 +411,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     const rg = keep(merge(parts));
     const rm = new THREE.Mesh(rg, stoneMat); rm.frustumCulled = false;
     rocket.add(rm);
-    rocket.position.set(D.x, 0.75, D.z);
+    rocket.position.set(D.x, rocketY, D.z);
     rocket.rotation.y = 0;
     group.add(rocket);
   }
@@ -430,6 +455,34 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     }
   };
 
+  // ---- the generated pieces: the rocket dais with its stairs, the three station pedestals, the twelve ringed-planet wall lamps (public/temple/hall/*.glb, processed by gate-process.mjs: front on +z, base on y=0) ----
+  let genLoaded = false;
+  const loadGen = async (): Promise<boolean> => {
+    if (!GEN || genLoaded) return genLoaded;
+    try {
+      const [dais, ped, lamp] = await Promise.all(['dais', 'ped', 'lamp'].map((n) => loadGateGlb(n, 'hall')));
+      if (genLoaded) return true;
+      const mat = (g: { map: THREE.Texture }, key: string) => keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(g.map) }), key));
+      dais.geo.computeBoundingBox(); const db = dais.geo.boundingBox!;
+      const dm = new THREE.Mesh(keep(dais.geo), mat(dais, 'hdais')); dm.position.set(D.x, 0, D.z); dm.scale.y = 0.72; dm.frustumCulled = false; group.add(dm);
+      rocketY = db.max.y * 0.72 - 0.02;
+      const pm = new THREE.InstancedMesh(keep(ped.geo), mat(ped, 'hped'), A.stations.length), m4 = new THREE.Matrix4();
+      A.stations.forEach((s, k) => pm.setMatrixAt(k, m4.makeScale(1.5, 1, 1.5).setPosition(s.x, 0, s.z)));
+      pm.instanceMatrix.needsUpdate = true; pm.frustumCulled = false; group.add(pm);
+      lamp.geo.computeBoundingBox(); const lb = lamp.geo.boundingBox!;
+      const lm = new THREE.InstancedMesh(keep(lamp.geo), mat(lamp, 'hlamp'), HALL_COLUMNS.length), q = new THREE.Quaternion(), e = new THREE.Euler();
+      HALL_COLUMNS.forEach((c, k) => {
+        const dir = c.x < 0 ? 1 : -1; // the lamp hangs on the column's inner face, its back plate on the shaft, its front toward the aisle
+        q.setFromEuler(e.set(0, dir * Math.PI / 2, 0));
+        const back = new THREE.Vector3(0, 0, lb.min.z).applyQuaternion(q);
+        lm.setMatrixAt(k, m4.compose(new THREE.Vector3(c.x + dir * 0.5 - back.x, 4.3 - (lb.min.y + lb.max.y) / 2, c.z - back.z), q, new THREE.Vector3(1, 1, 1)));
+      });
+      lm.instanceMatrix.needsUpdate = true; lm.frustumCulled = false; group.add(lm);
+      for (const m of [fbMesh, fbHullMesh]) if (m) m.visible = false;
+      genLoaded = true; return true;
+    } catch { return false; }
+  };
+
   // ---- drifting petals / dust: one Points draw, 40 points, a slow fall and sway (CPU, tiny) ----
   const MOTES = o.light ? 24 : 40;
   const motePos = new Float32Array(MOTES * 3), moteSeed: number[] = [];
@@ -441,7 +494,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     for (let i = 0; i < MOTES; i++) { const s = moteSeed[i]; motePos[i * 3 + 1] -= 0.004 + (i % 5) * 0.0008; if (motePos[i * 3 + 1] < 0.3) motePos[i * 3 + 1] = 8; motePos[i * 3] += Math.sin(t * 0.6 + s) * 0.003; }
     moteGeo.attributes.position.needsUpdate = true;
     bannerT.value = t; floatT.value = t;
-    if (moonRocket) { rocket.position.y = 0.75; moonRocket.update(t); } else rocket.position.y = 0.75 + Math.sin(t * 1.3) * 0.04;
+    if (moonRocket) { rocket.position.y = rocketY; moonRocket.update(t); } else rocket.position.y = rocketY + Math.sin(t * 1.3) * 0.04;
     for (const s of A.stations) {
       const ic = icons[s.id], pr = pulses[s.id];
       ic.position.y = 1.25 + Math.sin(t * 1.7 + s.x) * 0.06; ic.rotation.y = t * 0.8 + s.x;
@@ -450,5 +503,5 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     }
   };
   const tris = () => { let n = 0; group.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh) { const g = m.geometry; n += g.index ? g.index.count / 3 : g.attributes.position.count / 3; } }); return Math.round(n); };
-  return { group, sky, rocket, stoneMat, setRocket, outlineMat, icons, pulses, update, tris, dispose: () => { group.removeFromParent(); for (const d of disposables) d.dispose(); } };
+  return { group, sky, rocket, stoneMat, setRocket, loadGen, outlineMat, icons, pulses, update, tris, dispose: () => { group.removeFromParent(); for (const d of disposables) d.dispose(); } };
 }
