@@ -1311,5 +1311,31 @@ if (TASK === 'u7') {
   }
 }
 
+// ---- WSIZE: rabbit omega mouth in 3 sizes (M1 1.4x, M2 1.8x, M3 2.3x). refs: [w-rabbit, mouth crop]. env ANIMALS = subset (M1,M2,M3) ----
+if (TASK === 'wsize') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.2;
+  const R = 'scripts/profileart/refs/';
+  const Z = { M1: ['about 1.4 times wider than the current mouth', 'keep the same shape'], M2: ['about 1.8 times wider than the current mouth (clearly larger)', 'add very small upturned end flicks at both outer ends like in the second reference'], M3: ['about 2.3 times wider than the current mouth (large, about one third of the face width)', 'add small upturned end flicks at both outer ends like in the second reference'] };
+  const pr = (k) => `EDIT the FIRST reference picture: keep EVERYTHING exactly the same (same rabbit, face outline, ears, sunglasses, lashes, blush, body, robe, clasp, cords, tassels, trousers, boots, tail, drawing touch, cream background, position and size) and keep it noseless. The ONLY change: make the small omega-shaped "ω" mouth BIGGER, ${Z[k][0]}, still centred under the sunglasses (it may sit slightly lower between the cheeks), keeping the same thin warm dark brown line, the two soft round bumps and the small central point; ${Z[k][1]}. The second reference picture only shows the mouth shape style (copy only the mouth shape, nothing else of it). No nose. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const ids = (process.env.ANIMALS || 'M1,M2,M3').split(',');
+  for (const id of ids) {
+    if (!Z[id]) { log(`wsize-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
+    const p = pr(id);
+    const refs = ['w-rabbit.jpg', 'w-mouth.jpg'].map((x) => uri(readFileSync(R + x)));
+    writeFileSync(`${OUT}/prompt-wsize-${id}.txt`, p);
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/wsize-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`wsize-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`wsize-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
