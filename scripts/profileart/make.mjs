@@ -554,6 +554,47 @@ if (TASK === 'finalac') {
   }
 }
 
+// ---- FAMILY: the owner's wolf + sheep touch for every animal (refs: wolf + sheep [+ old identity image]) ----
+if (TASK === 'family') {
+  const { readFileSync, existsSync } = await import('node:fs');
+  let est = 9.7;
+  const R = 'scripts/profileart/refs/';
+  const D = {
+    dog: ['a DOG PUP (a real animal with a full furry dog face, a SHORT rounded snout, a big shiny black nose, soft FLOPPY ears hanging down at the sides of the head) with warm brown fur, a cream muzzle, cream chest and cream paws, and a short fluffy tail with a CURL that wags up behind it; its small happy mouth shows a tiny pink tongue', 'soft yellow-green (fresh young-leaf yellow-green, clearly yellower than the sheep\'s mint green)', null],
+    bear: ['a BEAR CUB (a real animal with a full furry round bear face, a short rounded cream muzzle, a big dark nose, two small ROUND ears) with warm honey-brown fur, a big ROUND plump belly visible under the open robe, a cream chest patch, and a tiny round stub tail', 'soft TAMAGO YELLOW (warm egg-yolk pastel yellow)', 'animal-bear.jpg'],
+    panda: ['a GIANT PANDA CUB (a real animal with a full furry round panda face, a short white muzzle, a small black nose, two small round BLACK ears) with white fur and a plump white round belly, BLACK eye-patch shapes drawn around the round sunglasses so the patches frame and merge with them, black arms and black paws, and a tiny white stub tail', 'soft CORAL (warm salmon-red)', null],
+    tiger: ['a TIGER CUB (a real animal with a full furry tiger face, a short pale muzzle with a pink-orange nose, two small ROUND ears with pale insides) with warm orange fur, bold dark brown STRIPES on the forehead, cheeks and arms, a cream chest and muzzle, and a thick orange STRIPED tail with a dark tip', 'soft FUJI (wisteria, soft blue-violet)', null],
+    fox: ['a small WHITE FOX (a real animal with a full white furry fox face, a pointed muzzle, a small black nose, tall pointed ears with sky-blue insides), the wise guide of the society, with a fan of FIVE fluffy white tails with orange tips whose total width is NO WIDER than the body plus robe (the tail fan must stay compact and close behind the body, never spread wide); two small blue swirl markings on its cheeks and a small three-leaf blue mark on its forehead', 'soft SAKURA PINK', 'animal-fox.jpg'],
+    cat1: ['a CAT (a real animal with a full furry cat face, a small pink nose, a little w-shaped muzzle, a few whisker dots and short whiskers) with soft cream fur and grey-lavender tabby stripes and a small round tabby mark on the forehead and a slim striped tail. FACE SHAPE "ROUNDER": a rounder, wider face with full wide cheeks and fluffy cheek fur, a SHORTER muzzle, the eye area (sunglasses) balanced and centred in the face, and the two pointed ears set a LITTLE LOWER and WIDER apart on the head, with pink insides; a soft rounded head outline', 'soft LAVENDER (pale purple)', 'animal-cat.jpg'],
+    cat2: ['a CAT (a real animal with a full furry cat face, a small pink nose, a little w-shaped muzzle, a few whisker dots and short whiskers) with soft cream fur and grey-lavender tabby stripes. FACE SHAPE "LONGER, DISTINCTIVE SILHOUETTE": a slender, slightly longer and narrower face with a delicate chin, two tall sharply POINTED ears set high with pink insides, and a TALL, long slim striped tail standing up high behind it in a graceful S-curve, rising above shoulder height; the silhouette must be clearly different from the wolf and the sheep', 'soft LAVENDER (pale purple)', 'animal-cat.jpg'],
+    rabbit1: ['a WHITE RABBIT (a real animal with a full furry rabbit face, a tiny pink nose) with two soft pink blush marks on the cheeks and a puffy cotton-ball tail. FACE SHAPE "ROUNDER": a rounder, wider face with full wide cheeks, a SHORTER muzzle, the eye area (sunglasses) balanced in the face, and the two ears of MEDIUM length with pink insides set a LITTLE LOWER and WIDER apart on the head, one ear gently drooping at the tip; a soft rounded head outline', 'soft SAKURA PINK', 'animal-rabbit.jpg'],
+    rabbit2: ['a WHITE RABBIT (a real animal with a full furry rabbit face, a tiny pink nose) with two soft pink blush marks on the cheeks. FACE SHAPE "LONGER, DISTINCTIVE SILHOUETTE": a slightly longer, slimmer face with two VERY LONG upright ears with clear soft PINK insides (ears about as long as the head is tall, one tip gently bent), fully inside the picture with a margin above the ear tips (draw the whole figure a little smaller), and a clearly visible round COTTON-BALL tail sticking out behind the robe on the side; the silhouette must be clearly different from the wolf and the sheep', 'soft SAKURA PINK', 'animal-rabbit.jpg'],
+  };
+  const prompt = (id) => {
+    const [body, robe, idRef] = D[id];
+    return `Draw ONE full-body FINAL character illustration, front-facing: ${body}. ` +
+      `STYLE REFERENCES: the first TWO reference pictures are the owner's approved WOLF and SHEEP. Copy their drawing touch EXACTLY, as if the new character were a third member of the same family drawn by the same hand on the same day: the soft felt-like fur rendering with many fine hand-drawn pencil and gouache fur strokes, the delicate fine brown pencil outline, the gentle old-storybook look, the same paper grain, the same soft warm lighting, the same cream background colour. The same proportions: about 3.3 heads tall, standing straight, head not oversized, arms hanging relaxed at the sides (or paws together in front like the sheep), small friendly closed smile. The same costume construction: round gold-rimmed black sunglasses (same size and style as theirs), an open hooded robe in ONE soft colour (${robe}) with the hood DOWN behind the neck and a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a round blue gem clasp at the collar with two blue tassels hanging down the chest, dark charcoal-grey felt trousers, and brown leather boots with the same shape as theirs. Do NOT copy the wolf's or sheep's own animal features, colours or tail. ` +
+      (idRef ? `The THIRD reference picture is the identity of this very animal (keep its markings and colours), but redraw it fully in the wolf and sheep touch and proportions. ` : `No identity reference exists for this animal: design it from the description. `) +
+      `Whole figure from ear tips to boots and the whole tail inside the picture with a comfortable margin on every side. Plain flat soft cream background (same colour as the references), no ground, no shadow, no props, NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. `;
+  };
+  const ids = (process.env.ANIMALS || Object.keys(D).join(',')).split(',');
+  for (const id of ids) {
+    if (!D[id]) { log(`family-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    const refs = [uri(readFileSync(R + 'animal-wolf.jpg')), uri(readFileSync(R + 'animal-sheep.jpg')), ...(D[id][2] && existsSync(R + D[id][2]) ? [uri(readFileSync(R + D[id][2]))] : [])];
+    writeFileSync(`${OUT}/prompt-family-${id}.txt`, prompt(id));
+    if (DRY) { log(`${id}: DRY estimate ¥${est} (${refs.length} refs)`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: prompt(id), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/family-${id}${process.env.VAR_SUFFIX || ''}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`family-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`family-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 // ---- MONBAN (hooded gatekeeper) proportion proposals + turnaround, reference = scripts/profileart/monban-ref.webp (cropped from the approved HQ art) ----
 const MB_ID = 'A cute gentle hooded gatekeeper character in a soft lavender and cream robe, designed as a concept sheet for later 3D modelling. IDENTITY (keep exactly as in the reference picture): a deep hood with a dark plum-purple interior showing NO face, only ONE friendly golden eye emblem (an eye inside a small gold ornament, with a tiny pearl pupil) in the darkness; the hood has a cream border with thin gold leaf trim; small dark plum paws peek out of wide bell sleeves with cream cuffs decorated with gold laurel-leaf trim; a small ringed-planet pendant (blue planet with a gold ring) at the chest hanging from two tiny gold knobs at the collar; a vertical lavender banner panel with small gold stars running down the front of the cream robe; small gold tassels at the hem. ';
 const MB_STYLE = 'Soft storybook gouache and watercolour look with thin warm brown outlines, pastel colours, matte, gentle paper grain. ';
