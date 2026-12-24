@@ -396,5 +396,44 @@ if (TASK === 'animal') {
   }
   if (DRY) writeFileSync(`${OUT}/prompt-fox.txt`, prompt('fox'));
 }
+// ---- hood: the same 6 animal characters with the HOOD UP (ears out through ear openings); refs = the existing animal image (identity) + the owner's moon fox (hood-up idea) ----
+if (TASK === 'hood') {
+  const { readFileSync } = await import('node:fs');
+  let est = 8.9;
+  const R = 'scripts/profileart/refs/';
+  const refIdea = readFileSync(R + 'ref-moon-fox.jpg');
+  const EARS = {
+    fox: ['white fox', 'the two tall pointed white ears with sky-blue insides stand out through two ear openings in the hood', 'Keep its blue cheek swirls and the three-leaf blue forehead mark clearly visible on the face under the hood edge, and its big fluffy nine-tail fan with orange tips fully visible behind it with a clear margin on both sides of the picture. A small relaxed paw raised a little in greeting.'],
+    cat: ['cat', 'the two pointed triangular ears with pink insides stand out through two ear openings in the hood', 'Keep its grey-lavender tabby stripes and the round tabby forehead mark clearly visible, and its long striped tail curling up behind it fully visible. Paws together in front.'],
+    rabbit: ['white rabbit', 'the two VERY LONG upright pink-inside ears (one gently bent at the tip) stand tall out through two ear openings in the hood, fully inside the picture with a generous empty margin above the ear tips (leave at least 6 percent of the picture height free above them, so the figure is a little smaller than usual)', 'Keep its pink blush cheek marks clearly visible and the round fluffy cotton-ball tail peeking out behind. Both paws held near its chest.'],
+    bear: ['bear cub', 'the two small round ears stand out through two ear openings in the hood', 'Keep its cream muzzle patch and a clear cream patch on its forehead and chest visible, and its tiny round tail visible behind. A small paw waving.'],
+    wolf: ['wolf pup', 'the two tall pointed ears with pale insides stand out through two ear openings in the hood', 'Keep its pale crescent forehead mark and the pale cream face markings clearly visible, the fluffy white chest ruff, and its fluffy bushy grey tail with a pale tip hanging behind fully visible. Chest out, paws at its sides.'],
+    sheep: ['sheep', 'the soft curly wool tuft is visible at the front edge of the hood around the face, the two small curly pale-tan horns come out through two openings in the hood, and the floppy ears hang out at the sides of the hood', 'Keep its two soft pink cheek blush spots clearly visible and its small woolly tail visible behind. Hooves together.'],
+  };
+  const prompt = (id) => {
+    const [name, ears, extra] = EARS[id];
+    return `Redraw the character from the FIRST reference picture (a ${name} in a hooded robe with round dark sunglasses) as the very same character, but now wearing the robe's HOOD UP: the hood is pulled over its head like a cowl, framing the face, with ${ears}. ` +
+      `Keep EXACTLY the same animal design, the same fur colours and markings, the same sunglasses (round, dark, thin gold rim), the same robe colour and cream lattice trim, the same blue gem clasp with two blue tassels, the same dark trousers and brown boots, the same tail, the same soft storybook gouache painting touch with a thin warm brown outline and gentle pastel-and-cream palette, smooth and painterly, not a matte felt look. ` +
+      `The SECOND reference picture only shows the idea of the hood pulled up over the head with the ears coming out of it: do NOT copy its dark black-ink manga look, its pose or the dark Moon background. ` +
+      `The whole face stays fully visible and cute (muzzle, nose, cheek markings, sunglasses), the hood just frames it, with no dark shadow over the face. ${extra} ` +
+      `Strictly front-facing, standing upright, full body from the ears to the boots and the tail inside the picture with a comfortable margin on every side. ` +
+      `Plain flat soft cream background (one flat warm cream colour), no ground, no shadow, no props. NO glow, NO bloom, NO lens flare, NO blur, NO neon, no text, no letters, no emoji, no watermark, no humans, never a photograph or a 3D render. `;
+  };
+  const ids = (process.env.ANIMALS || Object.keys(EARS).join(',')).split(',');
+  for (const id of ids) {
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const refId = readFileSync(R + `animal-${id}.jpg`);
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: prompt(id), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: [uri(refId), uri(refIdea)] } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/hood-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`hood-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`hood-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+  if (DRY) writeFileSync(`${OUT}/prompt-hood-fox.txt`, prompt('fox'));
+}
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
