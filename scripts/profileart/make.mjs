@@ -638,6 +638,46 @@ if (TASK === 'family2') {
   }
 }
 
+// ---- T1: the remaining animals (cat, rabbit, panda, tiger, fox) at proportion T1 (~3.8 heads) in the wolf/sheep touch. refs: wolf T1, sheep T1, bear B2, dog D2 (family + touch), + the animal's own family image (identity) [+ the owner's fox reference]. env ANIMALS = subset e.g. cat1,rabbit1,panda ----
+if (TASK === 't1') {
+  const { readFileSync } = await import('node:fs');
+  let est = 13.7;
+  const R = 'scripts/profileart/refs/';
+  const D = {
+    cat1: ['a CAT (a real animal with a full furry cat face, a small pink nose, a little w-shaped muzzle, a few whisker dots and short whiskers) with soft cream fur and grey-lavender tabby stripes, a small round tabby mark on the forehead and a slim striped tail visible beside the robe. FACE SHAPE "ROUNDER": a puffy, rounder, wider face with full wide cheeks and fluffy cheek fur, a SHORT muzzle, the sunglasses centred in the face, and two POINTED upright ears with pink insides set a LITTLE LOWER and WIDER apart on the head, a soft rounded head outline. ', 'soft LAVENDER (pale purple)', 'fam-cat1.jpg'],
+    cat2: ['a CAT (a real animal with a full furry cat face, a small pink nose, a little w-shaped muzzle, a few whisker dots and short whiskers) with soft cream fur and grey-lavender tabby stripes. FACE SHAPE "SLENDER, DISTINCTIVE SILHOUETTE": a slender, slightly longer and narrower face with a delicate chin, two TALL sharply POINTED upright ears set high with pink insides, and a TALL, long slim striped tail rising high behind it in a graceful S-curve above shoulder height, fully visible; the silhouette is clearly different from the wolf and the sheep. ', 'soft LAVENDER (pale purple)', 'fam-cat2.jpg'],
+    rabbit1: ['a WHITE RABBIT (a real animal with a full furry rabbit face, a tiny pink nose) with two soft pink blush marks on the cheeks and a puffy round cotton-ball tail visible behind the robe. FACE SHAPE "ROUNDER": a rounder, wider head with full wide cheeks, a SHORT muzzle, and two ears of MEDIUM length with pink insides set LOWER and WIDER apart on the head, upright, one ear tip gently drooping; a soft rounded head outline. ', 'soft SAKURA PINK (pale cherry-blossom pink)', 'fam-rabbit1.jpg'],
+    rabbit2: ['a WHITE RABBIT (a real animal with a full furry rabbit face, a tiny pink nose) with two soft pink blush marks on the cheeks. FACE SHAPE "SLENDER, DISTINCTIVE SILHOUETTE": a slightly longer, slimmer face with two VERY LONG upright ears with clear soft PINK insides (about as long as the head is tall, one tip gently bent), the WHOLE ears fully inside the picture with a clear empty margin of at least 5 percent of the picture height above the ear tips (so draw the whole figure a little smaller if needed), and a clearly visible round COTTON-BALL tail sticking out behind the robe at the side. The arms and paws HANG NATURALLY at the sides of the body, relaxed, exactly like the wolf in the first reference picture; the paws are NOT held together in front of the chest. ', 'soft SAKURA PINK (pale cherry-blossom pink)', 'fam-rabbit2.jpg'],
+    panda: ['a GIANT PANDA CUB (a real animal with a full furry round panda face, a short white muzzle, a small black nose, a plump ROUND body and belly under the robe) with white fur and a PUFFY ROUND head, not flatter or wider than the wolf\'s head. EARS: two small ROUND ears in soft CREAM-WHITE with a black patch at the inner part and a black edge, set on the upper sides of the head. Large BLACK eye patches around the round sunglasses so the patches frame and merge with the sunglasses; black arms and black paws; a small round white PUFF of a tail clearly visible behind the robe. ', 'soft CORAL (warm salmon-red)', 'fam-panda.jpg'],
+    tiger: ['a TIGER CUB (a real animal with a full furry tiger face, a short pale muzzle with a pink-orange nose) with warm ORANGE fur and bold dark brown STRIPES on the forehead, cheeks and arms, a cream chest and muzzle. EARS: two SMALL ROUND ears, orange with a darker brown rim and a few small dark stripe marks on the ear backs and tops, cream inside. A thick orange STRIPED tail with dark stripes and a dark tip fully visible beside the robe. ', 'soft FUJI (wisteria, soft blue-violet)', 'fam-tiger.jpg'],
+    fox: ['a small WHITE FOX (a real animal with a full white furry fox face, a pointed muzzle, a small black nose), the wise guide of the society. Tall pointed ears with SKY-BLUE insides. Two small BLUE SWIRL (spiral) markings on the cheeks beside the muzzle and a small blue three-leaf mark on the forehead, exactly like the LAST reference picture (the owner\'s fox design; copy ONLY its face markings, blue ear insides and the shape of its white tails, not its dark environment, red robe, pose or paws). A fan of AT MOST FIVE fluffy white tails whose tips are only SOFTLY tinted pale orange (a gentle peach-apricot tint, NOT saturated orange), the whole tail fan staying COMPACT and close behind the body: its total width must be NO WIDER than the body plus robe, never spread wide. ', 'a deeper CORAL-ROSE (soft rose-pink with a warm coral tone, clearly deeper and warmer than a pale sakura pink)', 'fam-fox.jpg'],
+  };
+  const prompt = (id) => {
+    const [body, robe] = D[id];
+    return `Draw ONE full-body FINAL character illustration, front-facing, hood down: ${body}` +
+      `STYLE AND FAMILY REFERENCES: the first FOUR reference pictures are the approved members of the same family: the WOLF, the SHEEP, the BEAR and the DOG, all in the same touch and the same PROPORTION. Copy their drawing touch EXACTLY, as if the new character were another member of the same family drawn by the same hand on the same day: the soft felt-like fur rendering with many fine hand-drawn pencil and gouache fur strokes, the delicate fine brown pencil outline, the gentle old-storybook look, the same paper grain, the same soft warm lighting, the same cream background colour. The same proportions as these four pictures: about 3.8 heads tall (the head slightly smaller relative to the body, a slightly longer torso and legs than a chibi), standing straight, small friendly closed smile; arms hanging relaxed at the sides unless described otherwise. The same costume construction: round gold-rimmed black sunglasses (same size and style as theirs), an open hooded robe in ONE soft colour (${robe}) with the hood DOWN behind the neck and a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a round blue gem clasp at the collar with two blue tassels hanging down the chest, dark charcoal-grey felt trousers, and brown leather boots with the same shape as theirs. Do NOT copy the other animals' own features, colours, ears or tails. ` +
+      `The FIFTH reference picture is the identity of this very animal in an earlier shorter-proportioned version (keep its species look, markings and colours), but redraw it fully in the touch and the 3.8-head proportion of the first four pictures. ` +
+      (id === 'fox' ? `The LAST (sixth) reference picture is the owner's fox design to copy the face markings, blue ear insides and white tails from. ` : '') +
+      `Whole figure from ear tips to boots and the whole tail inside the picture with a comfortable margin on every side. Plain flat soft cream background (same colour as the references), no ground, no shadow, no props, NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. `;
+  };
+  const ids = (process.env.ANIMALS || 'cat1,rabbit1,panda,tiger,fox,cat2,rabbit2').split(',');
+  for (const id of ids) {
+    if (!D[id]) { log(`t1-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    const refs = ['family2-wolf-T1.jpg', 'family2-sheep-T1.jpg', 't1-bear.jpg', 't1-dog.jpg', D[id][2], ...(id === 'fox' ? ['ref-owner-fox.jpg'] : [])].map((f) => uri(readFileSync(R + f)));
+    writeFileSync(`${OUT}/prompt-t1-${id}.txt`, prompt(id));
+    if (DRY) { log(`${id}: DRY estimate ¥${est} (${refs.length} refs)`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: prompt(id), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/t1-${id}${process.env.VAR_SUFFIX || ''}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`t1-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`t1-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 // ---- TALLER: wolf + sheep re-proportioned to a higher head-count (T1 3.8 / T2 4.3 / T3 4.8 heads), reference = the approved animal (identity + touch). env ANIMALS = subset e.g. wolf-T2 ----
 if (TASK === 'taller') {
   const { readFileSync } = await import('node:fs');
