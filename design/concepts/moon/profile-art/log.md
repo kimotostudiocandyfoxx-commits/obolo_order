@@ -429,3 +429,10 @@
 - 2026-12-24T16:20 gate: hcrystalsheet: image ok ¥9.47 (cost field 0.06107) 1536x1024, 112282 bytes (ledger ¥905.2)
 - 2026-12-24T16:21 gate: hbooksheet: image ok ¥9.47 (cost field 0.0611) 1536x1024, 141678 bytes (ledger ¥914.67)
 - 2026-12-24T16:21 gate: run done: ¥46.1; ledger ¥914.67 of ¥1320
+- 2026-12-24T16:21 a3d: 5 job(s) to make: wolftripo, deertripo, hamstertripo, koalatripo, cattripo2; estimate ¥235.0; run cap ¥240; ledger ¥247.12; total cap ¥800
+- 2026-12-24T16:22 a3d: wolftripo: tripo ok 1562516 bytes, cost $0.3 = ¥46.5 (ledger ¥293.62)
+- 2026-12-24T16:23 a3d: deertripo: tripo ok 1580452 bytes, cost $0.3 = ¥46.5 (ledger ¥340.12)
+- 2026-12-24T16:25 a3d: hamstertripo: tripo ok 1393324 bytes, cost $0.3 = ¥46.5 (ledger ¥386.62)
+- 2026-12-24T16:27 a3d: koalatripo: tripo ok 1622744 bytes, cost $0.3 = ¥46.5 (ledger ¥433.12)
+- 2026-12-24T16:27 a3d: cattripo2: error Error: 400 [{"code":"providerError","message":"tripo responded with HTTP 429. Additional information: You have exceeded the limit of generation","responseStatusCode":429,"responseContent":"You have exceeded the limit of generation","documentation":"https://runware.ai/docs/providers/introduction","taskUUID":"5ee5a950-31cb-4b0c-84d3-df2ced7a2e97","taskType":"3dInference","status":"error"}] (no retry: it may have been paid; check the ledger)
+- 2026-12-24T16:27 a3d: run done: ¥186.0; ledger ¥433.12 of ¥800

@@ -1,5 +1,5 @@
 {
- "yen": 247.12,
+ "yen": 433.12,
  "entries": [
   {
    "id": "dogsheet",
@@ -69,6 +69,30 @@
   },
   {
    "id": "sheeptripo",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "id": "wolftripo",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "id": "deertripo",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "id": "hamstertripo",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "id": "koalatripo",
    "kind": "tripo",
    "yen": 46.5,
    "usd": 0.3
