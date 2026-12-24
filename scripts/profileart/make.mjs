@@ -1045,5 +1045,35 @@ if (TASK === 'clasp') {
   }
 }
 
+// ---- ROBE: recolour the robe body to the member colour assigned to the animal (edit on the latest clasp picture). env ANIMALS = subset ----
+if (TASK === 'robe') {
+  const { readFileSync } = await import('node:fs');
+  let est = 9.0;
+  const R = 'scripts/profileart/refs/';
+  const C = {
+    dog: ['WAKABA (a soft olive-sage yellow-green)', '#BCCC8B'],
+    sheep: ['CORAL (a soft light apricot orange)', '#EFAF76'],
+    deer: ['MINT (a soft fresh turquoise-mint)', '#6BC7C4'],
+    tiger: ['SORA (a soft pale sky blue)', '#ADD8EF'],
+  };
+  const prompt = (id) => `EDIT the reference picture: keep EVERYTHING exactly the same (same character, identity, face and markings, proportions, pose, sunglasses, trousers, boots, tail, drawing touch, cream background, position and size in the picture, the cream diamond-lattice trim, the pale pink-pearl clasp gem with its pale-gold setting, the cream and pale-gold cords and tassels). The ONLY change: the main BODY COLOUR of the hooded robe (the coat fabric, the sleeves and the hood lining) becomes ${C[id][0]}, about ${C[id][1]} at mid-tone, soft and gentle (keep the felt-like texture and the shading of the fabric, only the hue changes). The cream trim must stay cream (with a very faint tint of the new colour at most). Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const ids = (process.env.ANIMALS || 'dog,sheep,deer,tiger').split(',');
+  for (const id of ids) {
+    if (!C[id]) { log(`robe-${id}: unknown id`); continue; }
+    if (spent + est > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${est.toFixed(1)}), stopping`); continue; }
+    const refs = [uri(readFileSync(`${R}robe-${id}.jpg`))];
+    writeFileSync(`${OUT}/prompt-robe-${id}.txt`, prompt(id));
+    if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: prompt(id), width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
+      spent += g.yen; est = Math.max(est, g.yen + 0.2);
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/robe-${id}.webp`, out);
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`robe-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`robe-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
