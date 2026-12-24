@@ -1,0 +1,106 @@
+- 2026-12-22T13:15 plush-cat: ok ¥0.171 (total ¥0.17)
+- 2026-12-22T13:15 plush-sheep: ok ¥0.171 (total ¥0.34)
+- 2026-12-22T13:15 plush-tiger: ok ¥0.171 (total ¥0.51)
+- 2026-12-22T13:15 felt-cat: ok ¥0.171 (total ¥0.68)
+- 2026-12-22T13:15 felt-sheep: ok ¥0.171 (total ¥0.85)
+- 2026-12-22T13:15 felt-tiger: ok ¥0.171 (total ¥1.02)
+- 2026-12-22T13:15 storybook-cat: ok ¥0.171 (total ¥1.19)
+- 2026-12-22T13:15 storybook-sheep: ok ¥0.171 (total ¥1.36)
+- 2026-12-22T13:15 storybook-tiger: ok ¥0.171 (total ¥1.53)
+- 2026-12-22T13:15 run done (dir): ¥1.53
+- 2026-12-22T13:17 mirror1: ok gen ¥8.43 cut ¥0.09 (total ¥8.5) 69 KB
+- 2026-12-22T13:18 mirror2: ok gen ¥8.43 cut ¥0.09 (total ¥17.0) 102 KB
+- 2026-12-22T13:18 mirror3: ok gen ¥8.42 cut ¥0.09 (total ¥25.6) 96 KB
+- 2026-12-22T13:19 mirror4: ok gen ¥8.43 cut ¥0.09 (total ¥34.1) 98 KB
+- 2026-12-22T13:20 mirror5: ok gen ¥8.43 cut ¥0.09 (total ¥42.6) 95 KB
+- 2026-12-22T13:20 run done (mirror): ¥42.61
+- 2026-12-22T13:26 superdeform-cat: ok ¥0.171 (total ¥0.17)
+- 2026-12-22T13:26 superdeform-sheep: ok ¥0.171 (total ¥0.34)
+- 2026-12-22T13:26 superdeform-tiger: ok ¥0.171 (total ¥0.51)
+- 2026-12-22T13:26 sticker-cat: ok ¥0.171 (total ¥0.68)
+- 2026-12-22T13:26 sticker-sheep: ok ¥0.171 (total ¥0.85)
+- 2026-12-22T13:26 sticker-tiger: ok ¥0.171 (total ¥1.02)
+- 2026-12-22T13:26 pastelbaby-cat: ok ¥0.171 (total ¥1.19)
+- 2026-12-22T13:27 pastelbaby-sheep: ok ¥0.171 (total ¥1.36)
+- 2026-12-22T13:27 pastelbaby-tiger: ok ¥0.171 (total ¥1.53)
+- 2026-12-22T13:27 run done (dir2): ¥1.53
+- 2026-12-22T13:28 cloud1: ok gen ¥8.46 cut ¥0.09 (total ¥8.5) 108 KB
+- 2026-12-22T13:29 cloud2: ok gen ¥8.46 cut ¥0.09 (total ¥17.1) 101 KB
+- 2026-12-22T13:30 cloud3: ok gen ¥8.46 cut ¥0.09 (total ¥25.6) 101 KB
+- 2026-12-22T13:31 cloud4: ok gen ¥8.46 cut ¥0.09 (total ¥34.2) 106 KB
+- 2026-12-22T13:32 cloud5: ok gen ¥8.46 cut ¥0.09 (total ¥42.8) 101 KB
+- 2026-12-22T13:32 run done (mirror2): ¥42.76
+- 2026-12-22T13:33 morph-cat: ok ¥0.171 (total ¥0.17)
+- 2026-12-22T13:33 morph-sheep: ok ¥0.171 (total ¥0.34)
+- 2026-12-22T13:33 morph-tiger: ok ¥0.171 (total ¥0.51)
+- 2026-12-22T13:33 fur-cat: ok ¥0.171 (total ¥0.68)
+- 2026-12-22T13:33 fur-sheep: ok ¥0.171 (total ¥0.85)
+- 2026-12-22T13:33 fur-tiger: ok ¥0.171 (total ¥1.02)
+- 2026-12-22T13:33 hood-cat: ok ¥0.171 (total ¥1.19)
+- 2026-12-22T13:33 hood-sheep: ok ¥0.171 (total ¥1.36)
+- 2026-12-22T13:34 hood-tiger: ok ¥0.171 (total ¥1.53)
+- 2026-12-22T13:34 run done (bati): ¥1.53
+- 2026-12-22T13:42 cat: ok ¥0.325 (total ¥0.33)
+- 2026-12-22T13:43 sheep: ok ¥0.325 (total ¥0.65)
+- 2026-12-22T13:43 tiger: ok ¥0.325 (total ¥0.98)
+- 2026-12-22T13:43 run done (ears-prev): ¥0.98
+- 2026-12-22T13:45 dog: ok gen ¥9.71 cut ¥0.09 glass(raw) cx 511 cy 619 r 225 (total ¥9.8) 104 KB
+- 2026-12-22T13:45 cat: ok gen ¥9.70 cut ¥0.09 glass(raw) cx 511 cy 620 r 225 (total ¥19.6) 81 KB
+- 2026-12-22T13:46 bear: ok gen ¥9.70 cut ¥0.09 glass(raw) cx 511 cy 595 r 225 (total ¥29.4) 89 KB
+- 2026-12-22T13:47 rabbit: ok gen ¥9.70 cut ¥0.09 glass(raw) cx 511 cy 620 r 226 (total ¥39.2) 91 KB
+- 2026-12-22T13:47 sheep: ok gen ¥9.71 cut ¥0.09 glass(raw) cx 511 cy 607 r 226 (total ¥49.0) 89 KB
+- 2026-12-22T13:48 wolf: ok gen ¥9.71 cut ¥0.09 glass(raw) cx 509 cy 615 r 211 (total ¥58.8) 121 KB
+- 2026-12-22T13:48 panda: ok gen ¥9.71 cut ¥0.09 glass(raw) cx 508 cy 611 r 195 (total ¥68.6) 104 KB
+- 2026-12-22T13:49 tiger: ok gen ¥9.71 cut ¥0.09 glass(raw) cx 512 cy 619 r 225 (total ¥78.4) 101 KB
+- 2026-12-22T13:49 run done (ears): ¥78.41
+- 2026-12-22T13:52 wolf: ok gen ¥9.73 cut ¥0.09 glass(raw) cx 511 cy 620 r 225 (total ¥9.8) 99 KB
+- 2026-12-22T13:53 panda: ok gen ¥9.76 cut ¥0.09 glass(raw) cx 512 cy 586 r 232 (total ¥19.7) 80 KB
+- 2026-12-22T13:53 run done (ears): ¥19.67
+- 2026-12-24T02:07 temple1: ok ¥6.61 (total ¥6.6) 340 KB
+- 2026-12-24T02:08 temple2: ok ¥6.61 (total ¥13.2) 326 KB
+- 2026-12-24T02:08 temple3: ok ¥6.61 (total ¥19.8) 308 KB
+- 2026-12-24T02:09 temple4: ok ¥6.60 (total ¥26.4) 335 KB
+- 2026-12-24T02:09 run done (temple): ¥26.43
+- 2026-12-24T02:18 hq-exterior: ok ¥7.66 (total ¥7.7) 422 KB
+- 2026-12-24T02:18 hq-gate: ok ¥7.43 (total ¥15.1) 403 KB
+- 2026-12-24T02:19 hq-hall: ok ¥7.62 (total ¥22.7) 209 KB
+- 2026-12-24T02:19 hq-monban: ok ¥7.65 (total ¥30.3) 187 KB
+- 2026-12-24T02:19 run done (hq): ¥30.35
+- 2026-12-24T04:23 fox: ok ¥8.89 (total ¥8.9) 245 KB
+- 2026-12-24T04:23 cat: ok ¥8.86 (total ¥17.7) 185 KB
+- 2026-12-24T04:24 rabbit: ok ¥8.86 (total ¥26.6) 165 KB
+- 2026-12-24T04:24 bear: ok ¥8.86 (total ¥35.5) 203 KB
+- 2026-12-24T04:25 wolf: ok ¥8.86 (total ¥44.3) 207 KB
+- 2026-12-24T04:25 sheep: ok ¥8.87 (total ¥53.2) 186 KB
+- 2026-12-24T04:25 run done (animal): ¥53.20
+- 2026-12-24T04:51 hood-fox: ok ¥9.61 (total ¥9.6) 247 KB
+- 2026-12-24T04:51 hood-cat: ok ¥9.59 (total ¥19.2) 194 KB
+- 2026-12-24T04:52 hood-rabbit: ok ¥9.62 (total ¥28.8) 170 KB
+- 2026-12-24T04:52 hood-bear: ok ¥9.58 (total ¥38.4) 206 KB
+- 2026-12-24T04:52 hood-wolf: ok ¥9.59 (total ¥48.0) 214 KB
+- 2026-12-24T04:53 hood-sheep: ok ¥9.60 (total ¥57.6) 196 KB
+- 2026-12-24T04:53 run done (hood): ¥57.58
+- 2026-12-24T05:01 foxvar-A: ok ¥9.61 (total ¥9.6) 235 KB
+- 2026-12-24T05:01 foxvar-B: ok ¥9.61 (total ¥19.2) 235 KB
+- 2026-12-24T05:02 foxvar-C: ok ¥9.62 (total ¥28.8) 207 KB
+- 2026-12-24T05:02 foxvar-D: ok ¥9.61 (total ¥38.4) 245 KB
+- 2026-12-24T05:02 run done (foxvar): ¥38.44
+- 2026-12-24T05:07 final-dog: ok ¥8.94 (total ¥8.9) 203 KB
+- 2026-12-24T05:08 final-cat: ok ¥10.88 (total ¥19.8) 218 KB
+- 2026-12-24T05:08 final-bear: ok ¥10.86 (total ¥30.7) 230 KB
+- 2026-12-24T05:09 final-rabbit: ok ¥10.88 (total ¥41.6) 166 KB
+- 2026-12-24T05:09 final-sheep: ok ¥10.87 (total ¥52.4) 206 KB
+- 2026-12-24T05:10 final-wolf: ok ¥10.87 (total ¥63.3) 230 KB
+- 2026-12-24T05:10 final-panda: ok ¥8.94 (total ¥72.2) 197 KB
+- 2026-12-24T05:11 final-tiger: ok ¥8.94 (total ¥81.2) 225 KB
+- 2026-12-24T05:11 final-fox: ok ¥10.89 (total ¥92.1) 174 KB
+- 2026-12-24T05:11 run done (final): ¥92.06
+- 2026-12-24T05:14 finalac-fox: ok ¥9.73 (total ¥9.7) 156 KB
+- 2026-12-24T05:14 finalac-cat: ok ¥9.72 (total ¥19.4) 169 KB
+- 2026-12-24T05:15 finalac-rabbit: ok ¥9.72 (total ¥29.2) 126 KB
+- 2026-12-24T05:15 finalac-bear: ok ¥9.70 (total ¥38.9) 171 KB
+- 2026-12-24T05:15 run done (finalac): ¥38.86
+- 2026-12-24T05:16 finalac-dog: ok ¥7.78 (total ¥7.8) 129 KB
+- 2026-12-24T05:17 finalac-panda: ok ¥7.78 (total ¥15.6) 111 KB
+- 2026-12-24T05:17 finalac-tiger: ok ¥7.77 (total ¥23.3) 144 KB
+- 2026-12-24T05:17 run done (finalac): ¥23.32
