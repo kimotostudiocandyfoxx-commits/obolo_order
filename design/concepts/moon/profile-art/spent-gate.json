@@ -1,0 +1,29 @@
+{
+ "yen": 34.23,
+ "entries": [
+  {
+   "id": "s0a",
+   "kind": "image",
+   "yen": 8.55,
+   "usd": 0.055184
+  },
+  {
+   "id": "s0b",
+   "kind": "image",
+   "yen": 8.56,
+   "usd": 0.055219
+  },
+  {
+   "id": "s0c",
+   "kind": "image",
+   "yen": 8.56,
+   "usd": 0.055219
+  },
+  {
+   "id": "s0d",
+   "kind": "image",
+   "yen": 8.56,
+   "usd": 0.055244
+  }
+ ]
+}

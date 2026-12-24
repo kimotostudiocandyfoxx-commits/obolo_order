@@ -335,3 +335,9 @@
 - 2026-12-24T11:09 g15-hamster-H1: ok ¥8.46 (total ¥8.5) 192 KB
 - 2026-12-24T11:10 g15-hamster-H2: ok ¥8.46 (total ¥16.9) 180 KB
 - 2026-12-24T11:10 run done (g15): ¥16.92
+- 2026-12-24T11:48 gate: 4 job(s) to make: s0a, s0b, s0c, s0d; estimate ¥44.0; run cap ¥60; ledger ¥0; total cap ¥1320
+- 2026-12-24T11:49 gate: s0a: image ok ¥8.55 (cost field 0.055184) 1536x1024, 221962 bytes (ledger ¥8.55)
+- 2026-12-24T11:49 gate: s0b: image ok ¥8.56 (cost field 0.055219) 1536x1024, 218212 bytes (ledger ¥17.11)
+- 2026-12-24T11:50 gate: s0c: image ok ¥8.56 (cost field 0.055219) 1536x1024, 222392 bytes (ledger ¥25.67)
+- 2026-12-24T11:50 gate: s0d: image ok ¥8.56 (cost field 0.055244) 1536x1024, 221198 bytes (ledger ¥34.23)
+- 2026-12-24T11:50 gate: run done: ¥34.2; ledger ¥34.23 of ¥1320
