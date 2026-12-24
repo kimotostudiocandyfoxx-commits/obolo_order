@@ -1,8 +1,8 @@
 // Default-profile "looks" compositing: PURE core (no IO). TypeScript twin: apps/web/lib/profile/looksOverlay.ts (a unit test compares them pixel for pixel).
-// A look = a list of sprite layers (looks.json) placed on the RECOLOURED base: lens-anchored (lashes, brows, temple marks: one placement per sunglasses lens,
-// right lens mirrored), blush-anchored (soft blush at the measured cheek) or accent-anchored (flower / ribbon, tinted by a palette region). Sprites are small
+// A look = a list of sprite layers (looks.json) placed on the RECOLOURED base: lens-anchored (lashes, brows: one placement per sunglasses lens,
+// right lens mirrored), blush-anchored (soft blush at the measured cheek) or swirl-anchored (きりっと swirl cheek marks, tinted by a palette region). Sprites are small
 // transparent PNGs shared by all animals; per animal only the anchors (lens centres + radius measured from the art, blush centroids from the region map,
-// hand-tuned accent position) differ. Sampling: bilinear on premultiplied RGBA, source-over in sRGB bytes, bytes rounded after every placement.
+// hand-tuned lash zone / swirl flag) differ. Sampling: bilinear on premultiplied RGBA, source-over in sRGB bytes, bytes rounded after every placement.
 import { gamutAB, oklabToRgb } from './recolour-core.mjs';
 
 export const LOOK_IDS = ['soft', 'normal', 'bold'];
@@ -11,10 +11,9 @@ export const LOOK_JA = { soft: 'ふんわり', normal: 'ふつう', bold: 'き�
 /** the layer placements of one animal's look: [{sprite, tint, cx, cy, scale (px per sprite unit), rot, mirror, opacity}] */
 export function placementsFor(anchor, layers) {
   const { lensL, lensR, r } = anchor; const tilt = Math.atan2(lensR.cy - lensL.cy, lensR.cx - lensL.cx);
-  const mid = { cx: (lensL.cx + lensR.cx) / 2, cy: (lensL.cy + lensR.cy) / 2 };
   const out = [];
   for (const l of layers) {
-    const sprite = l.sprite.replace('accent', anchor.accent.kind); const base = { sprite, tint: l.tint ?? null, opacity: l.opacity ?? 1 };
+    const sprite = l.sprite; const base = { sprite, tint: l.tint ?? null, opacity: l.opacity ?? 1 };
     if (l.anchor === 'lens') {
       out.push({ ...base, cx: lensL.cx, cy: lensL.cy, scale: r, rot: tilt, mirror: false });
       out.push({ ...base, cx: lensR.cx, cy: lensR.cy, scale: r, rot: tilt, mirror: true });
@@ -25,9 +24,72 @@ export function placementsFor(anchor, layers) {
         const c = b ?? { cx: lens.cx + sgn * 0.9 * r, cy: lens.cy + 1.7 * r, r: 0.6 * r };
         out.push({ ...base, opacity: base.opacity * (anchor.blushStrength ?? 1), cx: c.cx, cy: c.cy, scale: (c.r * 1.35) / 1.5, rot: 0, mirror: false });
       }
-    } else if (l.anchor === 'accent') {
-      const a = anchor.accent; const c = Math.cos(tilt), s = Math.sin(tilt);
-      out.push({ ...base, cx: mid.cx + (a.dx * c - a.dy * s) * r, cy: mid.cy + (a.dx * s + a.dy * c) * r, scale: a.s * r, rot: tilt + ((a.rot ?? 0) * Math.PI) / 180, mirror: false });
+    } else if (l.anchor === 'swirl') {
+      if (!anchor.swirl) continue; // only the animals whose face suits swirl cheeks (looks.json anchors.<animal>.swirl)
+      const bl = anchor.blush ?? [null, null];
+      for (const [i, lens] of [[0, lensL], [1, lensR]]) {
+        const b = bl[i]; const sgn = i === 0 ? -1 : 1; const c = b ?? { cx: lens.cx + sgn * 0.9 * r, cy: lens.cy + 1.7 * r };
+        out.push({ ...base, cx: c.cx + (anchor.swirlDx ?? 0) * sgn * r, cy: c.cy + (anchor.swirlDy ?? 0) * r, scale: (anchor.swirlS ?? 0.55) * r, rot: 0, mirror: i === 1 });
+      }
+    }
+  }
+  return out;
+}
+
+/** per-look fixes (looks.json "fixes"): { blushOff, lashOff } */
+export const fixesOf = (data, look) => data.fixes?.[look] ?? {};
+const BLUSH_ID = 7;
+/**
+ * palette tints (array by region id, as recolourPixels takes them) for a look: with blushOff the blush region (id 7) is recoloured to the fur around it
+ * (anchor.blushFur: { region, L, C, h }; region 'fixed' = the unrecoloured fur colour measured around the cheek, any other region name = that region's palette tint),
+ * so no cheek colour is left and the fur texture stays. Returns the same array when nothing changes.
+ */
+export function lookTints(anchor, fix, tints) {
+  if (!fix?.blushOff || !anchor.blushFur || !tints[BLUSH_ID]) return tints;
+  const f = anchor.blushFur; const names = ['fixed', 'robe', 'trim', 'boot', 'ear', 'forehead', 'cheek', 'blush', 'tail'];
+  const t = f.region === 'fixed' ? { L: f.L, C: f.C, h: f.h } : tints[names.indexOf(f.region)] ?? { L: f.L, C: f.C, h: f.h };
+  const out = tints.slice(); out[BLUSH_ID] = { L: t.L, C: t.C, h: t.h }; return out;
+}
+
+/**
+ * Paint out the lashes drawn into the base art of some animals (anchor.paintedLash). Per lens: the glasses (dark connected component holding the lens centre) grown by the
+ * frame width (anchor.lashZone.frame, in lens radii) is protected; in the wedge outside it (lashZone: r1 = reach in lens radii, a0..a1 = degrees above the outward horizontal,
+ * head tilt followed; hand-tuned per animal) every pixel far darker than the fur (min(80th percentile luma - 55, 120)) is replaced by the mean of the light fur pixels around it
+ * (11 x 11 window, wedge + a margin). Mask grown 2 px (full) + 1 px (half strength). Pure, deterministic.
+ */
+export function eraseLashes(rgba, w, h, anchor) {
+  const out = new Uint8ClampedArray(rgba); if (!anchor.paintedLash) return out;
+  const { lensL, lensR, r } = anchor; const tilt = Math.atan2(lensR.cy - lensL.cy, lensR.cx - lensL.cx); const co = Math.cos(tilt), si = Math.sin(tilt);
+  const z = anchor.lashZone ?? { r1: 1.9, a0: 10, a1: 70, frame: 0.22 };
+  const luma = (q) => 0.299 * rgba[q] + 0.587 * rgba[q + 1] + 0.114 * rgba[q + 2];
+  for (const [side, lens] of [[-1, lensL], [1, lensR]]) {
+    const R = Math.ceil((z.r1 + 0.4) * r + 8); const x0 = Math.max(0, Math.floor(lens.cx - R)), x1 = Math.min(w - 1, Math.ceil(lens.cx + R)), y0 = Math.max(0, Math.floor(lens.cy - R)), y1 = Math.min(h - 1, Math.ceil(lens.cy + R));
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1; const at = (i, j) => ((y0 + j) * w + x0 + i) * 4;
+    // 1. the glasses = the dark connected component (luma < 80, within 1.1 lens radii of the centre) holding the lens centre, grown by the frame width (gold rim + its outline) = protected
+    const glass = new Uint8Array(bw * bh); const c0 = Math.round(lens.cx) - x0, c1 = Math.round(lens.cy) - y0; const stack = [c1 * bw + c0]; glass[c1 * bw + c0] = 1;
+    while (stack.length) { const k = stack.pop(); const i = k % bw, j = (k - i) / bw; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= bw || jj >= bh || glass[jj * bw + ii]) continue; if (Math.hypot(ii + x0 + 0.5 - lens.cx, jj + y0 + 0.5 - lens.cy) <= 1.1 * r && luma(at(ii, jj)) < 80) { glass[jj * bw + ii] = 1; stack.push(jj * bw + ii); } } }
+    const P = Math.round(z.frame * r); const prot = new Uint8Array(bw * bh);
+    for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) { if (!glass[j * bw + i]) continue; for (let dj = -P; dj <= P; dj++) for (let di = -P; di <= P; di++) { const jj = j + dj, ii = i + di; if (di * di + dj * dj <= P * P && jj >= 0 && jj < bh && ii >= 0 && ii < bw) prot[jj * bw + ii] = 1; } }
+    // 2. zone: 1 = wedge outside the glasses (candidate lash pixels), 2 = margin fur allowed as a colour source
+    const zone = new Uint8Array(bw * bh); const ys = [];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const i = x - x0, j = y - y0; if (prot[j * bw + i]) continue;
+      const dx = x + 0.5 - lens.cx, dy = y + 0.5 - lens.cy; const lx = side * (dx * co + dy * si), ly = -dx * si + dy * co; // lx outward, ly down
+      const d = Math.hypot(lx, ly), up = (Math.atan2(-ly, lx) * 180) / Math.PI; // degrees above the outward horizontal
+      if (d <= z.r1 * r && up >= z.a0 && up <= z.a1) { zone[j * bw + i] = 1; ys.push(luma(at(i, j))); }
+      else if (d <= (z.r1 + 0.35) * r && up >= z.a0 - 4 && up <= z.a1 + 12) zone[j * bw + i] = 2;
+    }
+    if (ys.length < 50) continue; ys.sort((p, q) => p - q); const fur = ys[Math.floor(ys.length * 0.8)]; const thr = Math.min(fur - 55, 120); // lashes are far darker than the fur around them
+    const dark = new Uint8Array(bw * bh); for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) if (zone[j * bw + i] === 1 && luma(at(i, j)) < thr) dark[j * bw + i] = 1;
+    const grow = (src, n) => { const g = new Uint8Array(src); for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) { if (!src[j * bw + i]) continue; for (let dj = -n; dj <= n; dj++) for (let di = -n; di <= n; di++) { const jj = j + dj, ii = i + di; if (jj >= 0 && jj < bh && ii >= 0 && ii < bw && zone[jj * bw + ii]) g[jj * bw + ii] = 1; } } return g; };
+    const m2 = grow(dark, 2), m3 = grow(dark, 3); const srcOk = new Uint8Array(bw * bh);
+    for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) { const k = j * bw + i; srcOk[k] = zone[k] && !m3[k] && luma(at(i, j)) >= thr + 20 ? 1 : 0; }
+    for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) {
+      const k = j * bw + i; if (!m3[k]) continue; const wgt = m2[k] ? 1 : 0.5;
+      let sr = 0, sg = 0, sb = 0, n = 0;
+      for (let dj = -5; dj <= 5; dj++) for (let di = -5; di <= 5; di++) { const jj = j + dj, ii = i + di; if (jj < 0 || jj >= bh || ii < 0 || ii >= bw || !srcOk[jj * bw + ii]) continue; const q = at(ii, jj); sr += rgba[q]; sg += rgba[q + 1]; sb += rgba[q + 2]; n++; }
+      if (!n) continue; const o = at(i, j); const ia = 1 - wgt;
+      out[o] = rgba[o] * ia + (sr / n) * wgt; out[o + 1] = rgba[o + 1] * ia + (sg / n) * wgt; out[o + 2] = rgba[o + 2] * ia + (sb / n) * wgt;
     }
   }
   return out;

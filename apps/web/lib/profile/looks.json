@@ -3,16 +3,10 @@
  "sprites": {
   "lash": {},
   "blush": {},
-  "flower-fill": {
-   "tint": true
-  },
-  "flower-ink": {},
-  "ribbon-fill": {
-   "tint": true
-  },
-  "ribbon-ink": {},
   "brow": {},
-  "temple": {}
+  "swirl": {
+   "tint": true
+  }
  },
  "looks": {
   "soft": [
@@ -22,15 +16,6 @@
     "opacity": 0.11
    },
    {
-    "sprite": "accent-fill",
-    "anchor": "accent",
-    "tint": "boot"
-   },
-   {
-    "sprite": "accent-ink",
-    "anchor": "accent"
-   },
-   {
     "sprite": "lash",
     "anchor": "lens"
    }
@@ -38,12 +23,14 @@
   "normal": [],
   "bold": [
    {
-    "sprite": "temple",
+    "sprite": "brow",
     "anchor": "lens"
    },
    {
-    "sprite": "brow",
-    "anchor": "lens"
+    "sprite": "swirl",
+    "anchor": "swirl",
+    "tint": "boot",
+    "opacity": 0.8
    }
   ]
  },
@@ -70,13 +57,14 @@
      "r": 43.9
     }
    ],
-   "accent": {
-    "kind": "flower",
-    "dx": -3.3,
-    "dy": -2.6,
-    "s": 0.85,
-    "rot": 0
-   }
+   "blushFur": {
+    "region": "fixed",
+    "L": 0.945,
+    "C": 0.045,
+    "h": 69.7
+   },
+   "paintedLash": false,
+   "swirl": true
   },
   "cat": {
    "lensL": {
@@ -100,14 +88,21 @@
      "r": 31.5
     }
    ],
-   "accent": {
-    "kind": "ribbon",
-    "dx": -3.6,
-    "dy": -3.0,
-    "s": 0.9,
-    "rot": 0
+   "blushStrength": 0.3,
+   "blushFur": {
+    "region": "fixed",
+    "L": 0.9674,
+    "C": 0.0157,
+    "h": 44.1
    },
-   "blushStrength": 0.3
+   "paintedLash": true,
+   "swirl": false,
+   "lashZone": {
+    "r1": 2.1,
+    "a0": 12,
+    "a1": 50,
+    "frame": 0.09
+   }
   },
   "rabbit": {
    "lensL": {
@@ -131,12 +126,19 @@
      "r": 25.4
     }
    ],
-   "accent": {
-    "kind": "ribbon",
-    "dx": -2.6,
-    "dy": -3.4,
-    "s": 0.8,
-    "rot": 0
+   "blushFur": {
+    "region": "fixed",
+    "L": 0.977,
+    "C": 0.0148,
+    "h": 70.7
+   },
+   "paintedLash": true,
+   "swirl": true,
+   "lashZone": {
+    "r1": 2.2,
+    "a0": 18,
+    "a1": 56,
+    "frame": 0.12
    }
   },
   "sheep": {
@@ -161,13 +163,14 @@
      "r": 30.7
     }
    ],
-   "accent": {
-    "kind": "flower",
-    "dx": -3.0,
-    "dy": -2.4,
-    "s": 0.8,
-    "rot": 0
-   }
+   "blushFur": {
+    "region": "fixed",
+    "L": 0.94,
+    "C": 0.0366,
+    "h": 66.1
+   },
+   "paintedLash": false,
+   "swirl": true
   },
   "wolf": {
    "lensL": {
@@ -183,13 +186,8 @@
     null,
     null
    ],
-   "accent": {
-    "kind": "ribbon",
-    "dx": -3.5,
-    "dy": -3.2,
-    "s": 0.85,
-    "rot": 0
-   }
+   "paintedLash": false,
+   "swirl": false
   },
   "deer": {
    "lensL": {
@@ -213,12 +211,19 @@
      "r": 27.0
     }
    ],
-   "accent": {
-    "kind": "flower",
-    "dx": -1.9,
-    "dy": -2.9,
-    "s": 0.75,
-    "rot": 0
+   "blushFur": {
+    "region": "fixed",
+    "L": 0.9536,
+    "C": 0.0315,
+    "h": 72.4
+   },
+   "paintedLash": true,
+   "swirl": false,
+   "lashZone": {
+    "r1": 1.7,
+    "a0": 20,
+    "a1": 54,
+    "frame": 0.06
    }
   },
   "hamster": {
@@ -243,13 +248,14 @@
      "r": 28.3
     }
    ],
-   "accent": {
-    "kind": "ribbon",
-    "dx": -1.5,
-    "dy": -3.4,
-    "s": 0.8,
-    "rot": 0
-   }
+   "blushFur": {
+    "region": "fixed",
+    "L": 0.9721,
+    "C": 0.0264,
+    "h": 84.6
+   },
+   "paintedLash": false,
+   "swirl": true
   },
   "koala": {
    "lensL": {
@@ -273,13 +279,33 @@
      "r": 29.3
     }
    ],
-   "accent": {
-    "kind": "flower",
-    "dx": -2.6,
-    "dy": -3.3,
-    "s": 0.8,
-    "rot": 0
+   "blushFur": {
+    "region": "fixed",
+    "L": 0.9754,
+    "C": 0.0162,
+    "h": 73.8
+   },
+   "paintedLash": true,
+   "swirl": true,
+   "lashZone": {
+    "r1": 1.7,
+    "a0": 14,
+    "a1": 50,
+    "frame": 0.06
    }
+  }
+ },
+ "fixes": {
+  "soft": {
+   "lashOff": true
+  },
+  "normal": {
+   "blushOff": true,
+   "lashOff": true
+  },
+  "bold": {
+   "blushOff": true,
+   "lashOff": true
   }
  }
 }
