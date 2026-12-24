@@ -155,3 +155,7 @@
 - 2026-12-24T06:49 t1-cat2: ok ¥14.21 (total ¥43.7) 198 KB
 - 2026-12-24T06:50 t1-rabbit2: ok ¥14.25 (total ¥57.9) 166 KB
 - 2026-12-24T06:50 run done (t1): ¥57.92
+- 2026-12-24T06:59 swirl-wolf: ok ¥9.33 (total ¥9.3) 195 KB
+- 2026-12-24T06:59 swirl-cat: ok ¥9.34 (total ¥18.7) 199 KB
+- 2026-12-24T07:00 swirl-tiger: ok ¥9.35 (total ¥28.0) 215 KB
+- 2026-12-24T07:00 run done (swirl): ¥28.03
