@@ -1,26 +1,31 @@
 {
- "yen": 33.855,
+ "yen": 54.447,
  "dry": false,
  "costs": [
   {
-   "id": "cat",
-   "yen": 8.458,
-   "kb": 200
+   "id": "panda-b",
+   "yen": 8.508,
+   "kb": 175
   },
   {
-   "id": "rabbit",
-   "yen": 8.46,
-   "kb": 170
-  },
-  {
-   "id": "sheep",
-   "yen": 8.424,
-   "kb": 161
-  },
-  {
-   "id": "panda-a",
-   "yen": 8.513,
+   "id": "panda-c",
+   "yen": 8.505,
    "kb": 182
+  },
+  {
+   "id": "squirrel",
+   "yen": 12.479,
+   "kb": 250
+  },
+  {
+   "id": "deer",
+   "yen": 12.489,
+   "kb": 202
+  },
+  {
+   "id": "koala",
+   "yen": 12.466,
+   "kb": 225
   }
  ]
 }
