@@ -184,3 +184,8 @@
 - 2026-12-24T07:23 marks-tiger2: ok ¥8.44 (total ¥8.4) 213 KB
 - 2026-12-24T07:23 marks-sheep2: ok ¥8.43 (total ¥16.9) 176 KB
 - 2026-12-24T07:23 run done (marks): ¥16.87
+- 2026-12-24T07:34 girls-cat: ok ¥8.46 (total ¥8.5) 200 KB
+- 2026-12-24T07:34 girls-rabbit: ok ¥8.46 (total ¥16.9) 170 KB
+- 2026-12-24T07:35 girls-sheep: ok ¥8.42 (total ¥25.3) 161 KB
+- 2026-12-24T07:35 girls-panda-a: ok ¥8.51 (total ¥33.9) 182 KB
+- 2026-12-24T07:35 run done (girls): ¥33.85
