@@ -23,15 +23,20 @@ const seen = new Set(), comps = []; for (const k of grid.keys()) { if (seen.has(
 comps.sort((a, b) => b.length - a.length);
 const cen = (m) => { let x = 0, y = 0; for (const o of m) { x += POS[o * 3]; y += POS[o * 3 + 1]; } return [x / m.length, y / m.length]; };
 const lenses = comps.slice(0, 2).map(cen).sort((a, b) => a[0] - b[0]);
-if (lenses.length < 2) throw new Error('lenses not found');
-const aL = an.lensL, aR = an.lensR; const dxm = lenses[1][0] - lenses[0][0], dxa = aR.cx - aL.cx; const sc = dxa / dxm;
-const ctrM = [(lenses[0][0] + lenses[1][0]) / 2, (lenses[0][1] + lenses[1][1]) / 2], ctrA = [(aL.cx + aR.cx) / 2, (aL.cy + aR.cy) / 2];
-const proj = (o) => [ctrA[0] + (POS[o * 3] - ctrM[0]) * sc, ctrA[1] - (POS[o * 3 + 1] - ctrM[1]) * sc];
-console.log('lenses', lenses.map((l) => l.map((v) => +v.toFixed(3))), 'sizes', comps.slice(0, 3).map((c) => c.length), 'scale px/unit', sc.toFixed(1), 'global', (S.calibration.sx).toFixed(1), 'lens y diff model', (lenses[1][1] - lenses[0][1]).toFixed(4));
+const aL = an.lensL, aR = an.lensR;
+let proj, mode = 'lenses';
+const cal = S.calibration; let mx0 = 1e9, mx1 = -1e9; for (let o = 0; o < W * H; o++) if (cover[o]) { mx0 = Math.min(mx0, POS[o * 3]); mx1 = Math.max(mx1, POS[o * 3]); }
+const globalProj = (o) => [cal.cx + (POS[o * 3] - (mx0 + mx1) / 2) * cal.sx, cal.by - POS[o * 3 + 1] * cal.sy];
+let sc = 0; if (lenses.length === 2 && comps[1].length >= 40) { const dxm = lenses[1][0] - lenses[0][0], dxa = aR.cx - aL.cx; sc = dxa / dxm; }
+if (sc && Math.abs(sc / cal.sx - 1) < 0.2) {
+  const ctrM = [(lenses[0][0] + lenses[1][0]) / 2, (lenses[0][1] + lenses[1][1]) / 2], ctrA = [(aL.cx + aR.cx) / 2, (aL.cy + aR.cy) / 2];
+  proj = (o) => [ctrA[0] + (POS[o * 3] - ctrM[0]) * sc, ctrA[1] - (POS[o * 3 + 1] - ctrM[1]) * sc];
+} else { mode = 'global'; proj = globalProj; }
+console.log('projection', mode, 'lenses', lenses.map((l) => l.map((v) => +v.toFixed(3))), 'sizes', comps.slice(0, 3).map((c) => c.length), 'scale px/unit', sc.toFixed(1), 'global', cal.sx.toFixed(1));
 // ---- 2. visibility (z-buffer in image space) for front-facing texels of the head band
 const ZB = new Float32Array(AW * AH).fill(-1e9); const px = new Int32Array(W * H).fill(-1);
 for (let o = 0; o < W * H; o++) { if (!cover[o] || NRM[o * 3 + 2] < 0.2) continue; const [x, y] = proj(o); const xi = Math.round(x), yi = Math.round(y); if (xi < 0 || yi < 0 || xi >= AW || yi >= AH) continue; px[o] = yi * AW + xi; if (POS[o * 3 + 2] > ZB[px[o]]) ZB[px[o]] = POS[o * 3 + 2]; }
-const headMin = Math.min(lenses[0][1], lenses[1][1]) - 0.2;
+const headMin = (lenses.length === 2 ? Math.min(lenses[0][1], lenses[1][1]) : 0.8) - 0.2;
 const eligible = (o) => px[o] >= 0 && NRM[o * 3 + 2] > 0.3 && POS[o * 3 + 1] > headMin && POS[o * 3 + 2] >= ZB[px[o]] - 0.03;
 // ---- 2b. colour match: the 3D albedo is not the art (Tripo re-bakes the painting), so a fur fill taken from the art would show as a lighter / darker disc.
 // F = the visible 3D texels splatted into the art frame (nearest, head band only); offset = smooth (F - art) measured away from the patch, added to the patch colours.
@@ -74,7 +79,7 @@ for (const look of LOOK_IDS) {
   const dil = (buf) => { const out = Buffer.from(buf); for (let it = 0; it < 2; it++) { const src = Buffer.from(out); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const o = y * W + x; if (src[o * 4 + 3]) continue; for (const q of [o - 1, o + 1, o - W, o + W]) if (src[q * 4 + 3]) { out[o * 4] = src[q * 4]; out[o * 4 + 1] = src[q * 4 + 1]; out[o * 4 + 2] = src[q * 4 + 2]; break; } } } return out; };
   await sharp(dil(A_), { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 9 }).toFile(`${outDir}/${animal}.look-${look}.A.png`);
   if (tx) await sharp(dil(B_), { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 9 }).toFile(`${outDir}/${animal}.look-${look}.B.png`);
-  meta[look] = { tint: tintNames[0] ?? null, texelsA: nA, texelsB: nB, fixes: fix };
+  meta[look] = { projection: mode, tint: tintNames[0] ?? null, texelsA: nA, texelsB: nB, fixes: fix };
   console.log(look, 'A', nA, 'B', nB, 'tint', tintNames[0] ?? '-');
 }
-writeFileSync(`${outDir}/${animal}.looks.json`, JSON.stringify({ animal, lensesModel: lenses, scale: sc, looks: meta }, null, 1));
+writeFileSync(`${outDir}/${animal}.looks.json`, JSON.stringify({ animal, projection: mode, lensesModel: lenses, scale: sc, looks: meta }, null, 1));

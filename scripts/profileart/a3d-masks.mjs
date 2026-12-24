@@ -86,6 +86,18 @@ const L = new Uint8Array(W * H);
 for (let o = 0; o < W * H; o++) if (cover[o]) L[o] = query(feat(o));
 // confident front texels keep the projected label
 const direct = new Set(train); for (let i = 0; i < nT; i++) if (trainLab[i] !== L[train[i]]) { /* kNN disagrees: trust the painted map only if colour agrees closely */ const o = train[i]; const [x, y] = proj(o, cal); const a = artRgb(x, y); if (Math.abs(a[0] - TD[o * 3]) + Math.abs(a[1] - TD[o * 3 + 1]) + Math.abs(a[2] - TD[o * 3 + 2]) < 24) L[o] = trainLab[i]; }
+// colour rescue: texels the kNN left as fixed whose hue/chroma sit inside the robe's own window (hood lining in shade, robe edges seen from the side). Only when the animal's
+// fixed texels are far from the robe hue (a blue wolf or an orange sheep keeps the kNN result).
+{
+  const rs = {}; for (let o = 0; o < W * H; o++) { if (!cover[o] || L[o] !== 1) continue; rs.n = (rs.n ?? 0) + 1; rs.L = (rs.L ?? 0) + okl[o * 3]; rs.a = (rs.a ?? 0) + okl[o * 3 + 1]; rs.b = (rs.b ?? 0) + okl[o * 3 + 2]; }
+  if (rs.n) {
+    const rh = (Math.atan2(rs.b, rs.a) * 180) / Math.PI, rL = rs.L / rs.n, rC = Math.hypot(rs.a, rs.b) / rs.n; const dh = (h) => Math.abs(((h - rh + 540) % 360) - 180);
+    let fa = 0, fb = 0, fn = 0; for (let o = 0; o < W * H; o += 7) { if (!cover[o] || L[o] !== 0) continue; const C = Math.hypot(okl[o * 3 + 1], okl[o * 3 + 2]); if (C < 0.03) continue; fa += okl[o * 3 + 1]; fb += okl[o * 3 + 2]; fn++; }
+    const fh = fn ? (Math.atan2(fb, fa) * 180) / Math.PI : rh + 180; const enable = process.env.A3D_RESCUE ? process.env.A3D_RESCUE === '1' : dh(fh) > 45;
+    let n = 0; if (enable) for (let o = 0; o < W * H; o++) { if (!cover[o] || L[o] !== 0) continue; const a = okl[o * 3 + 1], b = okl[o * 3 + 2], C = Math.hypot(a, b); const h = (Math.atan2(b, a) * 180) / Math.PI; if (C > 0.45 * rC && dh(h) < 22 && okl[o * 3] > rL - 0.32 && okl[o * 3] < rL + 0.2) { L[o] = 1; n++; } }
+    console.log('robe rescue', enable ? 'on' : 'off', 'fixed-fur hue', fh.toFixed(0), 'robe hue', rh.toFixed(0), 'added', n);
+  }
+}
 // majority smoothing (3x3, one pass) to remove single-texel noise
 const L2 = new Uint8Array(L); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const o = y * W + x; if (!cover[o]) continue; const c = new Uint8Array(9); let n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const q = o + dy * W + dx; if (cover[q]) { c[L[q]]++; n++; } } let b = L[o]; for (let k = 0; k < 9; k++) if (c[k] > c[b]) b = k; if (c[b] >= 6) L2[o] = b; }
 // gutters: nearest covered label (10 px dilation)
