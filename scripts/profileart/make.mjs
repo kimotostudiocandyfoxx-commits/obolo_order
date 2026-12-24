@@ -1166,5 +1166,25 @@ if (TASK === 'round') {
   }
 }
 
+// ---- BROW: bear (original face) without eyebrow marks. env VAR_SUFFIX for a 2nd try ----
+if (TASK === 'brow') {
+  const { readFileSync } = await import('node:fs');
+  const pr = 'EDIT the reference picture: keep EVERYTHING exactly the same (same bear, same nose and cream muzzle, same cheek swirls, same face and head outline, ears, sunglasses, smile, proportions, pose, robe, clasp, cords, tassels, trousers, boots, tail, drawing touch, cream background, position and size). The ONLY change: remove the eyebrows completely, that is the small darker fur marks, dashes or brow lines on the fur above the sunglasses lenses, so the brown fur above the sunglasses is a clean, even fur texture with no brow marks. Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. ';
+  const est = 9.0;
+  if (spent + est > CAP) log(`cap would be exceeded`);
+  else {
+    writeFileSync(`${OUT}/prompt-brow-bear.txt`, pr);
+    if (DRY) { log(`bear: DRY estimate ¥${est}`); spent += est; }
+    else try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: pr, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: [uri(readFileSync('scripts/profileart/refs/brow-bear.jpg'))] } });
+      spent += g.yen;
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
+      writeFileSync(`${OUT}/brow-bear${process.env.VAR_SUFFIX || ''}.webp`, out);
+      costs.push({ id: 'bear', yen: +g.yen.toFixed(3) });
+      log(`brow-bear: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`brow-bear: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
