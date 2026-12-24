@@ -393,3 +393,8 @@
 - 2026-12-24T15:45 gate: hlampsheet: image ok ¥9.49 (cost field 0.061195) 1536x1024, 99320 bytes (ledger ¥719.58)
 - 2026-12-24T15:45 gate: hcolsheet: image ok ¥9.47 (cost field 0.06112) 1536x1024, 79020 bytes (ledger ¥729.05)
 - 2026-12-24T15:45 gate: run done: ¥47.2; ledger ¥729.05 of ¥1320
+- 2026-12-24T15:48 gate: 3 job(s) to make: hdaistripo, hpedtripo, hlamptripo; estimate ¥139.5; run cap ¥145; ledger ¥729.05; total cap ¥1320
+- 2026-12-24T15:49 gate: hdaistripo: tripo ok 775304 bytes, cost $0.3 = ¥46.5 (ledger ¥775.55)
+- 2026-12-24T15:50 gate: hpedtripo: tripo ok 684844 bytes, cost $0.3 = ¥46.5 (ledger ¥822.05)
+- 2026-12-24T15:51 gate: hlamptripo: tripo ok 634500 bytes, cost $0.3 = ¥46.5 (ledger ¥868.55)
+- 2026-12-24T15:51 gate: run done: ¥139.5; ledger ¥868.55 of ¥1320
