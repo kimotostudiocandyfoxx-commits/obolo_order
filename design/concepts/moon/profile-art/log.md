@@ -211,3 +211,5 @@
 - 2026-12-24T07:57 float-FL2-front: ok ¥9.31 (total ¥27.9) 111 KB
 - 2026-12-24T07:57 float-FL2-side: ok ¥9.33 (total ¥37.2) 77 KB
 - 2026-12-24T07:57 run done (monban-float): ¥37.19
+- 2026-12-24T08:00 deer: ok gen ¥9.79 cut ¥0.09 glass(raw) cx 511 cy 619 r 225 (total ¥9.9) 107 KB
+- 2026-12-24T08:00 run done (ears): ¥9.88
