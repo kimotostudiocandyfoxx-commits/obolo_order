@@ -16,7 +16,8 @@ const W = tex.info.width, H = tex.info.height, TD = tex.data;
 const mA = (await sharp(`${dir}/${animal}.maskA.png`).ensureAlpha().raw().toBuffer()), mB = (await sharp(`${dir}/${animal}.maskB.png`).ensureAlpha().raw().toBuffer());
 const S = JSON.parse(readFileSync(`${dir}/${animal}.stats.json`, 'utf8')); const NAMES = ['fixed', 'robe', 'trim', 'boot', 'ear', 'forehead', 'cheek', 'blush', 'tail'];
 const stats3 = NAMES.map((n) => (S.stats[n] ? { L: S.stats[n].L, C: S.stats[n].C, h: S.stats[n].h } : null));
-const wOf = (o, k) => (k <= 4 ? mA[o * 4 + k - 1] : mB[o * 4 + k - 5]) / 255;
+const MW = Math.sqrt(mA.length / 4); // mask size (512 or 1024): bilinear like the GPU
+const wOf = (o, k) => { const x = ((o % W) + 0.5) * MW / W - 0.5, y = (Math.floor(o / W) + 0.5) * MW / H - 0.5; const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0; let s = 0; for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const xx = Math.min(MW - 1, Math.max(0, x0 + i)), yy = Math.min(MW - 1, Math.max(0, y0 + j)); const q = (yy * MW + xx) * 4; s += (i ? fx : 1 - fx) * (j ? fy : 1 - fy) * (k <= 4 ? mA[q + k - 1] : mB[q + k - 5]); } return s / 255; };
 const smooth = (a, b, x) => { const t = x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a); return t * t * (3 - 2 * t); };
 function cpu(tints) { // same maths as the shader, per texel
   const out = new Uint8Array(W * H * 3);
@@ -38,7 +39,7 @@ const rows = [];
 for (const c of cols) {
   const tints = tintsFor(animal, c); const c3 = cpu(tints);
   let line = { colour: c };
-  if (dumpPrefix !== '-') { const sh = await sharp(`${dumpPrefix}-${c}.png`).removeAlpha().raw().toBuffer(); let sum = 0, max = 0, n = 0, over3 = 0; for (let o = 0; o < W * H; o++) { if (!lab3[o] && !(mA[o * 4] || mA[o * 4 + 1] || mA[o * 4 + 2] || mA[o * 4 + 3])) continue; for (let k = 0; k < 3; k++) { const d = Math.abs(sh[o * 3 + k] - c3[o * 3 + k]); sum += d; if (d > max) max = d; if (d > 3) over3++; n++; } } line.shaderVsCpu = { meanAbs: +(sum / n).toFixed(3), max, over3pct: +((100 * over3) / n).toFixed(3) }; }
+  if (dumpPrefix !== '-') { const sh = await sharp(`${dumpPrefix}-${c}.png`).removeAlpha().raw().toBuffer(); let sum = 0, max = 0, n = 0, over3 = 0; for (let o = 0; o < W * H; o++) { if (!lab3[o] && !(wOf(o, 1) || wOf(o, 2) || wOf(o, 3) || wOf(o, 4))) continue; for (let k = 0; k < 3; k++) { const d = Math.abs(sh[o * 3 + k] - c3[o * 3 + k]); sum += d; if (d > max) max = d; if (d > 3) over3++; n++; } } line.shaderVsCpu = { meanAbs: +(sum / n).toFixed(3), max, over3pct: +((100 * over3) / n).toFixed(3) }; }
   const out2 = recolourPixels(art.rgba, art.w, art.h, art.labels, statsArray(animal), tints);
   const per = {}; for (const k of Object.keys(idx3)) { const n = NAMES[k]; if (!idx2[k]) continue; const a3 = meanLab(c3, idx3[k], 3), a2 = meanLab(out2, idx2[k], 4); per[n] = +dE(a3, a2).toFixed(1); } line.dE3dVs2d = per; rows.push(line);
 }

@@ -24,15 +24,18 @@ export function Animal3dLab() {
     const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(W(), H());
     el.appendChild(renderer.domElement); renderer.domElement.style.touchAction = 'none';
     const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') ? `#${q.get('bg')}` : '#f3ecd9');
-    const cam = new THREE.PerspectiveCamera(22, W() / H(), 0.05, 50); cam.position.set(0, 0.52, 4.2); cam.lookAt(0, 0.52, 0);
+    const cam = new THREE.PerspectiveCamera(22, W() / H(), 0.05, 50); let bbW = 0.5;
+    // the figure sits in the part above the picker panel (bottom ~24%): look a little below its middle, far enough to fit the figure's width
+    const frame = () => { const t = Math.tan((cam.fov * Math.PI) / 360), d = Math.max(4.2, ((bbW / 2) * 1.15) / (t * cam.aspect)); cam.position.set(0, 0.3, d); cam.lookAt(0, 0.3, 0); };
+    frame();
     let cur: Animal3d | null = null; let yaw = Number(q.get('view') ?? 0); let auto = q.get('turn') !== '0'; let drag: number | null = null; let raf = 0; let last = performance.now();
     api.current = {
-      set(a) { if (cur) { scene.remove(cur.root); cur.dispose(); } cur = a; if (a) scene.add(a.root); },
+      set(a) { if (cur) { scene.remove(cur.root); cur.dispose(); } cur = a; if (a) { scene.add(a.root); const b = new THREE.Box3().setFromObject(a.root); bbW = b.max.x - b.min.x; frame(); } },
       style(c, l) { void cur?.setStyle(c, l); },
     };
     const onDown = (e: PointerEvent) => { drag = e.clientX; auto = false; }; const onMove = (e: PointerEvent) => { if (drag != null) { yaw += (e.clientX - drag) * 0.6; drag = e.clientX; } }; const onUp = () => { drag = null; };
     renderer.domElement.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
-    const onResize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); }; window.addEventListener('resize', onResize);
+    const onResize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); frame(); }; window.addEventListener('resize', onResize);
     const loop = (t: number) => { raf = requestAnimationFrame(loop); const dt = (t - last) / 1000; last = t; if (auto) yaw += dt * 22; if (cur) cur.root.rotation.y = (yaw * Math.PI) / 180; renderer.render(scene, cam); };
     raf = requestAnimationFrame(loop);
     (window as unknown as { __animal3d?: unknown }).__animal3d = { yaw: (d: number) => { yaw = d; auto = false; }, stats: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, textures: renderer.info.memory.textures }) };
