@@ -1450,22 +1450,24 @@ if (TASK === 'f9') {
   const pr = (id) => UNIFY.has(id)
     ? `EDIT the FIRST reference picture (the character to edit): ${KEEP}Changes: (A) FACE, copied from the SECOND reference picture (a white rabbit): (1) the head and face OUTLINE becomes the same smooth, round, fluffy, mochi-like contour as the rabbit's, with full round cheeks and NO muzzle protrusion; (2) the mouth becomes the same small omega-shaped "ω" mouth as the rabbit's, same size, thin warm dark brown line, centred under the sunglasses; (3) NO nose, no philtrum line, no muzzle shape. Copy ONLY that outline and mouth from the rabbit, never its colours, ears, body or costume. ${FACE[id]}(B) ${BOOT(id)}Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `
     : `EDIT the reference picture: ${KEEP}Changes: (A) ${FACE[id]}The face (round outline, no nose, ω mouth) stays exactly as it is. (B) ${BOOT(id)}Do NOT change or redraw anything else. NO glow, NO blur, no text, no watermark. `;
+  const SIL = 'The head silhouette: COPY THE HEAD SILHOUETTE OF THE SECOND REFERENCE (the white rabbit) EXACTLY: a soft, wide, rounded squircle with full low cheeks, a flat-ish round chin, a head width about 1.1 to 1.2 times its height, NO pointed cheek-fur tufts, NO snout bulge, the fur edge soft and fluffy like the rabbit\'s; the face features (sunglasses, blush or cheek swirls, the omega mouth) are placed exactly as on the rabbit; the ears of the first picture are attached on top of this rounded head at the same size as before. ';
   const ids = (process.env.ANIMALS || 'cat,wolf,dog,rabbit,bear,sheep,tiger,deer,fox').split(',');
-  for (const id of ids) {
-    if (!ACC[id]) { log(`f9-${id}: unknown id`); continue; }
+  for (const rid of ids) {
+    const R_ = rid.endsWith('-R'); const id = R_ ? rid.slice(0, -2) : rid;
+    if (!ACC[id]) { log(`f9-${rid}: unknown id`); continue; }
     if (spent + est > CAP) { log(`${id}: cap would be exceeded`); continue; }
-    const p = pr(id);
+    const p = R_ ? pr(id).replace('(A) ', '(A) ' + SIL).replace('The face (round outline, no nose, ω mouth) stays exactly as it is. ', 'No nose, the omega mouth stays. ') : pr(id);
     const own = ['cat', 'wolf', 'dog'].includes(id) ? `f9-${id}.jpg` : `u7-${id}.jpg`;
-    const refs = (UNIFY.has(id) ? [own, 'u7-rabbit.jpg'] : [own]).map((x) => uri(readFileSync(R + x)));
-    writeFileSync(`${OUT}/prompt-f9-${id}.txt`, p);
+    const refs = (UNIFY.has(id) || R_ ? [own, 'u7-rabbit.jpg'] : [own]).map((x) => uri(readFileSync(R + x)));
+    writeFileSync(`${OUT}/prompt-f9-${rid}.txt`, p);
     if (DRY) { log(`${id}: DRY estimate ¥${est}`); spent += est; continue; }
     try {
       const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: p, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' }, inputs: { referenceImages: refs } });
       spent += g.yen; est = Math.max(est, g.yen + 0.2);
       const out = await sharp(g.buf).resize(1024, 1536, { fit: 'cover' }).webp({ quality: 90 }).toBuffer();
-      writeFileSync(`${OUT}/f9-${id}.webp`, out);
-      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
-      log(`f9-${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+      writeFileSync(`${OUT}/f9-${rid}.webp`, out);
+      costs.push({ id: rid, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`f9-${rid}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
     } catch (e) { log(`f9-${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 500)}`); }
   }
 }
