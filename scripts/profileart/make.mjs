@@ -303,5 +303,30 @@ if (TASK === 'ears') { // final 8 (env ANIMALS=dog,cat,... to run a subset, e.g.
   const items = Object.keys(MIRRORS).filter((id) => existsSync(`${OUT}/mirror-ears-${id}.webp`)).map((id) => ({ file: `${OUT}/mirror-ears-${id}.webp`, label: id }));
   if (items.length) await sheet(items, 4, 360, `${OUT}/sheet-mirror-ears.webp`, '#b9b2cf');
 }
+if (TASK === 'temple') { // Temple on Earth: 4 portrait background directions (GPT image high, 1024x1536), no cut
+  const EST = 12; // yen per image, portrait high (estimate; real cost is logged)
+  const BASE = 'A portrait-format background painting for a phone app screen, a calm scene with NO characters. The lower third of the picture is a quiet, simple, open and uncluttered area (floor, grass or water in soft flat colour) where buttons will be placed later. In the middle of the picture there is a clear, empty, flat spot for a small central altar-desk, left free. The mood is a secret society hideout: warm, cosy, gentle, a little mysterious, NOT scary, NOT religious (no crosses, no real religious symbols, no torii, no statues of people), young and soft. ';
+  const SHOTS = [
+    ['temple1', 'Scene: a small round moonlit shrine-like stone temple with a soft rounded roof and a few steps, standing on a green grassy hill on Earth at dusk. We look up from the ground: a huge pale Moon fills the upper part of the sky with tiny stars, a few small distant planets visible. Gentle fireflies as tiny flat dots. Pale grass path leads to the open flat stone area in the middle. '],
+    ['temple2', 'Scene: a hidden underground library-hall of the secret society, tall shelves of books curving along the walls, many small paper lanterns floating in the air in warm cream and pale pink, and a large round window high on the back wall showing a night sky with small colourful planets. Warm wooden floor and a soft round rug in the lower area, a flat round table spot in the middle. '],
+    ['temple3', 'Scene: a rooftop tea-house observatory of the secret society at night, a small wooden pavilion with a rounded roof and open sides, a brass telescope pointing at the starry sky and a big Moon, strings of small paper charms and paper lanterns hanging from the beams, a low wooden tea table spot in the middle, a wooden deck floor and soft rooftop tiles in the lower area. '],
+    ['temple4', 'Scene: a cave temple, a smooth soft-rounded cave opening with pale stone arches and a few small hanging lanterns, in the middle a still pool of water that reflects small colourful planets and stars from an opening in the cave ceiling, a flat stone platform in the middle, calm shallow water and flat stones in the lower area. '],
+  ];
+  const tries = [];
+  for (const [id, scene] of SHOTS) {
+    if (spent + EST > CAP) { log(`${id}: cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}), stopping`); break; }
+    if (DRY) { log(`${id}: DRY estimate ¥${EST}`); spent += EST; continue; }
+    try {
+      const g = await run({ taskType: 'imageInference', model: 'openai:gpt-image@2.5-sunburst', positivePrompt: STYLE + BASE + scene + HARD, width: 1024, height: 1536, numberResults: 1, settings: { quality: 'high' } });
+      spent += g.yen;
+      const out = await sharp(g.buf).resize(1024, 1536, { fit: 'inside' }).webp({ quality: 86 }).toBuffer();
+      writeFileSync(`${OUT}/${id}.webp`, out);
+      tries.push({ file: `${OUT}/${id}.webp`, label: id });
+      costs.push({ id, yen: +g.yen.toFixed(3), kb: Math.round(out.length / 1024) });
+      log(`${id}: ok ¥${g.yen.toFixed(2)} (total ¥${spent.toFixed(1)}) ${Math.round(out.length / 1024)} KB`);
+    } catch (e) { log(`${id}: error ${String(e).replace(KEY || '\0', '***').slice(0, 400)}`); }
+  }
+}
+
 writeFileSync(`${OUT}/spent-${TASK}.json`, JSON.stringify({ yen: +spent.toFixed(3), dry: DRY, costs }, null, 1));
 log(`run done (${TASK}): ¥${spent.toFixed(2)}${DRY ? ' (DRY estimate)' : ''}`);
