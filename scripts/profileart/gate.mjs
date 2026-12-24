@@ -80,7 +80,15 @@ for (const j of todo) {
       const usd = d.cost ?? j.estYen / YEN, yen = usd * YEN;
       spent += yen; ledger.yen = +(ledger.yen + yen).toFixed(2); ledger.entries.push({ id: j.id, kind: 'image', yen: +yen.toFixed(2), usd }); save();
       const buf = Buffer.from(await (await fetch(d.imageURL, { signal: AbortSignal.timeout(120_000) })).arrayBuffer());
-      const out = await sharp(buf).flatten({ background: '#ffffff' }).webp({ quality: j.q ?? 92 }).toBuffer();
+      let out;
+      if (j.cut) {
+        // transparent cut-out (RemBG, ~¥0.3): for the vine strips and the door; the alpha is kept
+        const cj = await api([{ taskType: 'removeBackground', taskUUID: randomUUID(), model: 'runware:109@1', inputImage: await jpegOf(buf), outputType: 'URL', outputFormat: 'PNG', includeCost: true }], 120_000);
+        const cd = (cj.data ?? []).find((r) => r.imageURL);
+        if (!cd) throw new Error('cut: no image back');
+        const cyen = (cd.cost ?? 0.002) * YEN; spent += cyen; ledger.yen = +(ledger.yen + cyen).toFixed(2); ledger.entries.push({ id: j.id + '-cut', kind: 'cut', yen: +cyen.toFixed(2) }); save();
+        out = await sharp(Buffer.from(await (await fetch(cd.imageURL, { signal: AbortSignal.timeout(120_000) })).arrayBuffer())).webp({ quality: j.q ?? 92, alphaQuality: 95 }).toBuffer();
+      } else out = await sharp(buf).flatten({ background: '#ffffff' }).webp({ quality: j.q ?? 92 }).toBuffer();
       writeFileSync(`${OUT}/gate-${j.id}.webp`, out);
       log(`${j.id}: image ok ¥${yen.toFixed(2)} (cost field ${d.cost}) ${w}x${h}, ${out.length} bytes (ledger ¥${ledger.yen})`);
     }

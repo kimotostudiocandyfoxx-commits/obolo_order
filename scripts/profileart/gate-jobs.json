@@ -168,6 +168,113 @@
    ],
    "faceLimit": 5000,
    "estYen": 46.5
+  },
+  {
+   "id": "cypresssrc",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream stone, soft lavender roofs, pale gold trim, pale sky blue glass, mint and olive greens, blush pink blossoms. ISOLATED ASSET PICTURE for 3D modelling. Reference 1 is the style board: use ONLY the piece named below from it (same design, colours and painting style) and ignore the other pieces on it; reference 2 is the scene concept. Draw ONE single object, seen from a 3/4 front view slightly from above (about 15 degrees), centred, filling about 70 percent of the picture height with clear white margins all round, plain flat white background, flat even soft light, NO cast shadow, NO ground, NO grass patch, NO other objects. Chunky solid simple forms. THE PIECE: the tall slim dark-green CYPRESS tree (piece 5 on the board): a dense flame-shaped column of painted leaf texture with a short brown trunk at the base. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark. ",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-gate.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "treesrc",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream stone, soft lavender roofs, pale gold trim, pale sky blue glass, mint and olive greens, blush pink blossoms. ISOLATED ASSET PICTURE for 3D modelling. Reference 1 is the style board: use ONLY the piece named below from it (same design, colours and painting style) and ignore the other pieces on it; reference 2 is the scene concept. Draw ONE single object, seen from a 3/4 front view slightly from above (about 15 degrees), centred, filling about 70 percent of the picture height with clear white margins all round, plain flat white background, flat even soft light, NO cast shadow, NO ground, NO grass patch, NO other objects. Chunky solid simple forms. THE PIECE: the round FLOWERING TREE (piece 6 on the board): a brown trunk with a few branches holding a round crown of green leaves full of pink and white blossoms. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark. ",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-gate.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "urnsrc",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream stone, soft lavender roofs, pale gold trim, pale sky blue glass, mint and olive greens, blush pink blossoms. ISOLATED ASSET PICTURE for 3D modelling. Reference 1 is the style board: use ONLY the piece named below from it (same design, colours and painting style) and ignore the other pieces on it; reference 2 is the scene concept. Draw ONE single object, seen from a 3/4 front view slightly from above (about 15 degrees), centred, filling about 70 percent of the picture height with clear white margins all round, plain flat white background, flat even soft light, NO cast shadow, NO ground, NO grass patch, NO other objects. Chunky solid simple forms. THE PIECE: the cream stone URN on a square plinth (piece 7 on the board) holding a mound of white and pink flowers with a few short trailing green leaves; chunky solid shapes, nothing thin. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark. ",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-gate.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "housesrc",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream stone, soft lavender roofs, pale gold trim, pale sky blue glass, mint and olive greens, blush pink blossoms. ISOLATED ASSET PICTURE for 3D modelling. Reference 1 is the style board: use ONLY the piece named below from it (same design, colours and painting style) and ignore the other pieces on it; reference 2 is the scene concept. Draw ONE single object, seen from a 3/4 front view slightly from above (about 15 degrees), centred, filling about 70 percent of the picture height with clear white margins all round, plain flat white background, flat even soft light, NO cast shadow, NO ground, NO grass patch, NO other objects. Chunky solid simple forms. THE PIECE: the low cream COTTAGE with a lavender roof (piece 8 on the board): a chimney, small arched blue windows and a small arched door, simple solid shapes; NO vines, NO flowers, NO bushes around it. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark. ",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-gate.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "vinesrc",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream stone, soft lavender roofs, pale gold trim, pale sky blue glass, mint and olive greens, blush pink blossoms. FLAT PAINTED PANEL picture for a 3D game scene: front elevation, straight on, no perspective. Same painting style as the references (reference 1 is the style board, reference 2 the scene concept). Plain flat white background, no shadow. A single vertical strip of climbing VINE hanging straight down, about four times taller than wide: a wavy green stem with many rounded green leaves and small pink and white five-petal flowers, painted in the same style, filling the strip evenly from top to bottom, nothing else. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark. ",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-gate.webp"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "cut": true
+  },
+  {
+   "id": "doorsrc",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream stone, soft lavender roofs, pale gold trim, pale sky blue glass, mint and olive greens, blush pink blossoms. FLAT PAINTED PANEL picture for a 3D game scene: front elevation, straight on, no perspective. Same painting style as the references (reference 1 is the style board, reference 2 the scene concept). Plain flat white background, no shadow. A tall ARCHED lavender DOUBLE DOOR in a cream stone arched frame with a thin gold line and a small gold star above the door, a slim handle on each leaf, the whole door and frame fills the picture with a small white margin, simple painted panel (the door is closed). NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark. ",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-gate.webp"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "cut": true
+  },
+  {
+   "id": "pathsrc",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook watercolour look of the references: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain. Palette: warm cream stone, soft lavender roofs, pale gold trim, pale sky blue glass, mint and olive greens, blush pink blossoms. SEAMLESS TEXTURE TILE, top-down view straight from above, of a pale cream and soft pink stone flagstone path: irregular rounded flagstones with thin darker joints and a few tiny grass tufts in the joints, same watercolour painting style as the references (reference 2 shows the path at the bottom), the pattern fills the WHOLE picture edge to edge with no border, no frame, no vignette, even lighting, and continues seamlessly across all four edges so it can repeat.  NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO people, NO faces, NO watermark. ",
+   "refs": [
+    "@s0a",
+    "scripts/profileart/gate-refs/concept-gate.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 9.5
   }
  ]
 }
