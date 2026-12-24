@@ -19,6 +19,7 @@ import { ManaHistory } from '@/components/profile/ManaHistory';
 import { NoteSheet, RulesSheet } from './TempleSheets';
 import { ExitButton, STATION_LABEL, TempleFallback, plate } from './TempleUi';
 import { MONBAN_LINES, greetedOnce } from '@/lib/temple/monban';
+import { floorFrom } from './templeArt';
 
 /**
  * /temple: the hall of the Temple on Earth as a 3D place (stage T1). The member walks like on the Moon plaza (hold to steer, tap a thing); the three stations open the 2D sheets:
@@ -106,6 +107,8 @@ export function TempleHall() {
           ...(params.get('cam') ? (() => { const [pitch, dist, fov] = (params.get('cam') ?? '').split(',').map(Number); return pitch && dist && fov ? { cam: { pitch, dist, fov } } : {}; })() : {}),
           ...(params.get('bend') ? { bendK: Number(params.get('bend')) } : {}),
           reduced: params.get('reduced') === '1' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+          floor: floorFrom(params.get('floor')),
+          outline: params.get('outline') !== '0',
           blocked: () => sheetRef.current !== null,
           onTap: (t) => onTapRef.current(t),
           onArrive: (id) => { void openRef.current(id); },

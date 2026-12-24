@@ -9,7 +9,7 @@ import { T, TR, merge, paint, type Decorate, type Part } from './hallBuild';
  */
 export type Monban = { group: THREE.Group; update: (t: number, hero: { x: number; z: number }, dt: number) => void; headTopY: number; dispose: () => void };
 
-export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; at: { x: number; z: number } }): Monban {
+export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; at: { x: number; z: number }; outlineMat?: THREE.Material | null }): Monban {
   const disposables: { dispose(): void }[] = [];
   const keep = <T2 extends { dispose(): void }>(x: T2) => (disposables.push(x), x);
   const parts: Part[] = [];
@@ -38,6 +38,7 @@ export function buildMonban(o: { decorate: Decorate; stoneMat: THREE.Material; a
   const tab = new THREE.Mesh(keep(new THREE.PlaneGeometry(0.3, 0.6)), tabMat); tab.position.set(0, 0.36, 0.585); tab.rotation.x = -0.12;
   const inner = new THREE.Group();
   inner.add(bodyMesh, face, eye, tab);
+  if (o.outlineMat) { const om = new THREE.Mesh(body, o.outlineMat); om.frustumCulled = false; inner.add(om); } // the brown brush outline (shared material)
   const group = new THREE.Group();
   group.name = 'monban';
   group.add(inner);

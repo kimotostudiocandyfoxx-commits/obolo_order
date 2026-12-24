@@ -12,66 +12,177 @@ export const PAL = {
 
 const wrap = <T,>(g: CanvasRenderingContext2D, W: number, H: number, f: () => T) => { for (const ox of [-W, 0, W]) for (const oy of [-H, 0, H]) { g.save(); g.translate(ox, oy); f(); g.restore(); } };
 
-/** the pale matte floor tile: 2 x 2 large tiles (cream / lavender-washed), soft veins, hair-line grout, faint vertical sheen streaks (the "soft reflection" without any mirror) */
-export function floorTex(): THREE.CanvasTexture {
+export type FloorId = 'a' | 'b' | 'c' | 'd' | 'e';
+export const FLOOR_IDS: FloorId[] = ['a', 'b', 'c', 'd', 'e'];
+export const floorFrom = (q: string | null | undefined): FloorId => (q && (FLOOR_IDS as string[]).includes(q) ? (q as FloorId) : DEFAULT_FLOOR);
+/** the default until the owner chooses (recommendation: A, cream slabs with brown brush joints: it keeps the hall pale and calm, carries the "brown brush edge" of the other shapes onto the floor, and the medallion/stations read on it) */
+export const DEFAULT_FLOOR: FloorId = 'a';
+const BROWN = '#8a5f3c';
+
+/** a wobbly hand-drawn brush line from (x0,y0) to (x1,y1): several thin bristle passes, slightly shifted, broken ends */
+function brushLine(g: CanvasRenderingContext2D, r: () => number, x0: number, y0: number, x1: number, y1: number, w: number, col: string, a = 0.7) {
+  const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 14));
+  const nx = -(y1 - y0), ny = x1 - x0, nl = Math.hypot(nx, ny) || 1;
+  for (let k = 0; k < 3; k++) {
+    g.strokeStyle = col; g.globalAlpha = a * (0.45 + r() * 0.5); g.lineWidth = w * (0.45 + r() * 0.55); g.lineCap = 'round';
+    g.beginPath();
+    const off = (k - 1) * w * 0.35;
+    for (let i = 0; i <= n; i++) { const t = i / n, wob = (r() - 0.5) * w * 0.9; g.lineTo(x0 + (x1 - x0) * t + (nx / nl) * (off + wob), y0 + (y1 - y0) * t + (ny / nl) * (off + wob)); }
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+const mottle = (g: CanvasRenderingContext2D, r: () => number, S: number, cols: string[], n: number, a0: number) => {
+  for (let i = 0; i < n; i++) { const x = r() * S, y = r() * S, rad = 30 + r() * 90; g.globalAlpha = a0 * (0.5 + r() * 0.8); g.fillStyle = cols[Math.floor(r() * cols.length)]; wrap(g, S, S, () => { g.beginPath(); g.ellipse(x, y, rad, rad * (0.45 + r() * 0.55), r() * 3, 0, 6.3); g.fill(); }); }
+  g.globalAlpha = 1;
+};
+const grain = (g: CanvasRenderingContext2D, r: () => number, S: number, n: number) => { for (let i = 0; i < n; i++) { g.fillStyle = r() < 0.5 ? 'rgba(150,130,160,0.06)' : 'rgba(255,255,255,0.14)'; g.fillRect(r() * S, r() * S, 1.5, 1.5); } };
+
+/**
+ * The floor, five painted treatments (one 512 px tile each, repeated every 6.4 units; ?floor=a..e). All matte storybook gouache, no mirror, no glow; one draw whichever is chosen.
+ *  a cream stone slabs with irregular hand-painted joints in soft brown brush   b cream with brush strokes (the big rug is the medallion)   c two close creams in a soft diamond check with watercolour mottling
+ *  d warm wood planks with brush grain   e pale lavender marble with painted veins and thin gold inlay lines
+ */
+export function floorTex(v: FloorId = DEFAULT_FLOOR): THREE.CanvasTexture {
   const S = 512;
   const t = canvasTex(S, S, (g) => {
-    const r = rng(11);
-    const C = S / 2;
-    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
-      const lav = (i + j) % 2 === 1;
-      g.fillStyle = lav ? '#e7dff3' : '#f5ecdf';
-      g.fillRect(i * C, j * C, C, C);
-      // washes
-      for (let n = 0; n < 7; n++) {
-        const x = i * C + r() * C, y = j * C + r() * C, rad = 40 + r() * 90;
-        g.globalAlpha = 0.14 + r() * 0.1; g.fillStyle = lav ? (r() < 0.5 ? '#cdbfe3' : '#e9e2f4') : (r() < 0.5 ? '#f8f1e6' : '#ebddc9');
-        wrap(g, S, S, () => { g.beginPath(); g.ellipse(x, y, rad, rad * (0.5 + r() * 0.5), r() * 3, 0, 6.3); g.fill(); });
-      }
+    const r = rng(11 + v.charCodeAt(0));
+    if (v === 'a') {
+      g.fillStyle = '#f3e9d8'; g.fillRect(0, 0, S, S);
+      const slabs = [[0, 0, 190, 150], [190, 0, 322, 150], [0, 150, 250, 190], [250, 150, 262, 190], [0, 340, 150, 172], [150, 340, 250, 172], [400, 340, 112, 172]];
+      const tones = ['#f6eddd', '#efe3d0', '#f4e6d6', '#ede5d8', '#f1e9dc', '#f5ebe0', '#eee1ce'];
+      slabs.forEach(([x, y, w, h], i) => { g.fillStyle = tones[i]; g.fillRect(x + 3, y + 3, w - 6, h - 6); });
+      mottle(g, r, S, ['#e8d9c2', '#f9f2e6', '#e5dcec'], 26, 0.16);
+      grain(g, r, S, 4000);
+      g.save(); g.beginPath(); g.rect(0, 0, S, S); g.clip();
+      for (const [x, y, w, h] of slabs) { brushLine(g, r, x, y, x + w, y, 5, BROWN, 0.55); brushLine(g, r, x, y, x, y + h, 5, BROWN, 0.55); }
+      for (const x of [0, S]) brushLine(g, r, x, 0, x, S, 5, BROWN, 0.5);
+      brushLine(g, r, 0, S, S, S, 5, BROWN, 0.5);
+      g.restore();
+      // a few paint dabs of lavender
+      for (let i = 0; i < 6; i++) { g.globalAlpha = 0.14; g.fillStyle = '#cdbfe3'; g.beginPath(); g.ellipse(r() * S, r() * S, 40 + r() * 30, 12 + r() * 8, r() * 3, 0, 6.3); g.fill(); }
       g.globalAlpha = 1;
-      // veins
-      for (let v = 0; v < 3; v++) {
-        g.strokeStyle = lav ? 'rgba(160,140,200,0.22)' : 'rgba(190,165,140,0.2)'; g.lineWidth = 1.2; g.beginPath();
-        let x = i * C + r() * C, y = j * C + r() * C; g.moveTo(x, y);
-        for (let k = 0; k < 6; k++) { x += (r() - 0.3) * 50; y += (r() - 0.5) * 50; g.lineTo(x, y); }
-        g.stroke();
+    } else if (v === 'b') {
+      g.fillStyle = '#f5ecdc'; g.fillRect(0, 0, S, S);
+      mottle(g, r, S, ['#efe1cb', '#faf3e6', '#ecdfd4'], 30, 0.18);
+      for (let i = 0; i < 34; i++) { const x = r() * S, y = r() * S, a = r() * 3.1; g.save(); g.translate(x, y); g.rotate(a); brushLine(g, r, -40 - r() * 50, 0, 40 + r() * 50, 0, 6, r() < 0.5 ? '#e7d8c0' : '#fbf5ea', 0.35); g.restore(); }
+      grain(g, r, S, 4500);
+    } else if (v === 'c') {
+      g.fillStyle = '#f2e7d4'; g.fillRect(0, 0, S, S);
+      const D = S / 4;
+      for (let j = -1; j < 5; j++) for (let i = -1; i < 5; i++) {
+        const cx = i * D + (j % 2 ? D / 2 : 0), cy = j * (D / 2) + D / 2, odd = (i + j) % 2 === 0;
+        g.fillStyle = odd ? '#f7eedd' : '#eadcc4';
+        wrap(g, S, S, () => { g.beginPath(); g.moveTo(cx, cy - D / 2); g.lineTo(cx + D / 2, cy); g.lineTo(cx, cy + D / 2); g.lineTo(cx - D / 2, cy); g.closePath(); g.fill(); });
       }
+      mottle(g, r, S, ['#e9d2c0', '#fbf4e8', '#d9e3d6', '#e3d9ea'], 44, 0.16);
+      grain(g, r, S, 4000);
+    } else if (v === 'd') {
+      g.fillStyle = '#dcb98a'; g.fillRect(0, 0, S, S);
+      const P = S / 4;
+      for (let j = 0; j < 4; j++) {
+        const off = (j % 2) * (S / 4);
+        for (let k = -1; k < 3; k++) {
+          const x = off + k * (S * 0.5), tone = ['#e1c093', '#d7b283', '#e6c89b', '#dcb98a'][(j + k + 8) % 4];
+          g.fillStyle = tone; wrap(g, S, S, () => g.fillRect(x + 2, j * P + 2, S * 0.5 - 4, P - 4));
+          for (let n = 0; n < 7; n++) wrap(g, S, S, () => brushLine(g, r, x + 8, j * P + 8 + n * (P - 16) / 6, x + S * 0.5 - 8, j * P + 8 + n * (P - 16) / 6 + (r() - 0.5) * 5, 2.2, r() < 0.5 ? '#b98f60' : '#f0d9b0', 0.3));
+          wrap(g, S, S, () => { brushLine(g, r, x, j * P, x + S * 0.5, j * P, 4, '#7a5636', 0.55); brushLine(g, r, x, j * P, x, j * P + P, 4, '#7a5636', 0.55); });
+        }
+      }
+      grain(g, r, S, 3500);
+    } else {
+      g.fillStyle = '#e6def2'; g.fillRect(0, 0, S, S);
+      mottle(g, r, S, ['#d9cdee', '#f2edf9', '#e0d5ef', '#f6eef4'], 36, 0.22);
+      for (let n = 0; n < 7; n++) { g.strokeStyle = n % 3 ? 'rgba(160,138,204,0.2)' : 'rgba(255,255,255,0.4)'; g.lineWidth = 1 + r() * 2; g.lineJoin = 'round'; let x = r() * S, y = r() * S; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5; k++) { const nx = x + 40 + r() * 50, ny = y + (r() - 0.5) * 60; g.quadraticCurveTo(x + 20, y + (r() - 0.5) * 50, nx, ny); x = nx; y = ny; } wrap(g, S, S, () => g.stroke()); }
+      const C = S / 2;
+      for (const k of [0, C]) { g.strokeStyle = PAL.gold; g.lineWidth = 4; g.globalAlpha = 0.9; g.beginPath(); g.moveTo(k, 0); g.lineTo(k, S); g.moveTo(0, k); g.lineTo(S, k); g.stroke(); g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 1; g.stroke(); g.globalAlpha = 1; }
+      grain(g, r, S, 4000);
     }
-    // faint vertical sheen: lighter soft bands (what a polished floor would carry from the columns), blended in, very low contrast
-    for (let n = 0; n < 5; n++) { const x = r() * S, w = 18 + r() * 34; const gr = g.createLinearGradient(x - w, 0, x + w, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.16)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; wrap(g, S, S, () => g.fillRect(x - w, 0, w * 2, S)); }
-    // grout
-    g.strokeStyle = 'rgba(165,150,170,0.5)'; g.lineWidth = 2.4;
-    for (const k of [0, C]) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, S); g.stroke(); g.beginPath(); g.moveTo(0, k); g.lineTo(S, k); g.stroke(); }
-    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1;
-    for (const k of [3, C + 3]) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, S); g.stroke(); g.beginPath(); g.moveTo(0, k); g.lineTo(S, k); g.stroke(); }
-    // grain
-    for (let n = 0; n < 5000; n++) { g.fillStyle = r() < 0.5 ? 'rgba(150,130,160,0.06)' : 'rgba(255,255,255,0.14)'; g.fillRect(r() * S, r() * S, 1.5, 1.5); }
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 4;
   return t;
 }
 
-/** the round inlay in front of the dais: concentric pale-gold rings, a lavender field, an eight-point star (transparent outside the disc) */
-export function medallionTex(): THREE.CanvasTexture {
+/** the round inlay in front of the dais (transparent outside the disc). b = the big painted rug: lavender and pale gold with clover leaves; the others share the gold-ring compass */
+export function medallionTex(v: FloorId = DEFAULT_FLOOR): THREE.CanvasTexture {
   const S = 512, c = S / 2;
   return canvasTex(S, S, (g) => {
     g.clearRect(0, 0, S, S);
+    const r = rng(77);
     const disc = (R: number, col: string) => { g.fillStyle = col; g.beginPath(); g.arc(c, c, R, 0, 6.3); g.fill(); };
-    disc(c - 4, '#f6eee1');
-    disc(c - 26, '#e3d9f0');
-    disc(c - 90, '#f3ebf8');
-    disc(c - 150, '#d9cdea');
+    if (v === 'b') {
+      disc(c - 4, '#f7efe0'); disc(c - 20, '#d9cdee'); disc(c - 70, '#efe7f8'); disc(c - 120, '#cdbfe3'); disc(c - 175, '#f3ebf8');
+      for (const [R, w, col] of [[c - 10, 5, PAL.gold], [c - 72, 3, PAL.goldD], [c - 122, 3, PAL.gold], [c - 176, 4, PAL.gold]] as const) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(c, c, R, 0, 6.3); g.stroke(); }
+      // clover leaves between the two outer rings (three round leaves on a short stem)
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * 6.283, R = c - 46, x = c + Math.cos(a) * R, y = c + Math.sin(a) * R;
+        g.fillStyle = k % 2 ? '#86bd8f' : '#a3d1a8';
+        for (let l = 0; l < 3; l++) { const b = a + (l - 1) * 0.9; g.beginPath(); g.arc(x + Math.cos(b) * 9, y + Math.sin(b) * 9, 9, 0, 6.3); g.fill(); }
+        g.strokeStyle = BROWN; g.globalAlpha = 0.5; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 14, a - 1.5, a + 1.5); g.stroke(); g.globalAlpha = 1;
+      }
+      g.fillStyle = PAL.gold; g.beginPath(); for (let k = 0; k < 16; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 8, rr = k % 2 ? 26 : k % 4 === 0 ? 108 : 70; g.lineTo(c + Math.cos(a) * rr, c + Math.sin(a) * rr); } g.closePath(); g.fill();
+      g.fillStyle = '#fff6df'; g.beginPath(); g.arc(c, c, 13, 0, 6.3); g.fill();
+      g.strokeStyle = BROWN; g.globalAlpha = 0.55; g.lineWidth = 3; g.beginPath(); g.arc(c, c, c - 5, 0, 6.3); g.stroke(); g.globalAlpha = 1;
+      void r;
+      return;
+    }
+    disc(c - 4, '#f6eee1'); disc(c - 26, '#e3d9f0'); disc(c - 90, '#f3ebf8'); disc(c - 150, '#d9cdea');
     for (const [R, w, col] of [[c - 8, 5, PAL.gold], [c - 30, 3, PAL.goldD], [c - 94, 3, PAL.gold], [c - 154, 4, PAL.gold]] as const) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(c, c, R, 0, 6.3); g.stroke(); }
-    // ticks between the outer rings
     g.strokeStyle = PAL.goldD; g.lineWidth = 2;
     for (let k = 0; k < 48; k++) { const a = (k / 48) * 6.283; g.beginPath(); g.moveTo(c + Math.cos(a) * (c - 60), c + Math.sin(a) * (c - 60)); g.lineTo(c + Math.cos(a) * (c - 84), c + Math.sin(a) * (c - 84)); g.stroke(); }
-    // eight-point star
     g.fillStyle = PAL.gold; g.beginPath();
     for (let k = 0; k < 16; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 8, rr = k % 2 ? 34 : (k % 4 === 0 ? 142 : 96); g.lineTo(c + Math.cos(a) * rr, c + Math.sin(a) * rr); }
     g.closePath(); g.fill();
     g.fillStyle = '#fff6df'; g.beginPath(); g.arc(c, c, 16, 0, 6.3); g.fill();
+    // a soft brown brush edge round the whole inlay
+    g.strokeStyle = BROWN; g.globalAlpha = 0.5; g.lineWidth = 3; g.beginPath(); g.arc(c, c, c - 5, 0, 6.3); g.stroke(); g.globalAlpha = 1;
   });
+}
+
+/** a column shaft: warm cream to lavender gradient with painted vertical brush streaks, a few wandering ivy vines with white blossoms low down, worn gold band stripes (u = round the shaft, v = up) */
+export function columnTex(): THREE.CanvasTexture {
+  const W = 512, H = 1024;
+  const t = canvasTex(W, H, (g) => {
+    const r = rng(41);
+    const gr = g.createLinearGradient(0, H, 0, 0);
+    gr.addColorStop(0, '#e6d9ea'); gr.addColorStop(0.35, '#f2e8de'); gr.addColorStop(0.75, '#f6efe4'); gr.addColorStop(1, '#ece2f2');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // vertical brush streaks (wrap in u)
+    for (let i = 0; i < 90; i++) {
+      const x = r() * W, w = 4 + r() * 16, y0 = r() * H * 0.4, y1 = H * (0.5 + r() * 0.5);
+      g.globalAlpha = 0.06 + r() * 0.1; g.fillStyle = r() < 0.5 ? '#c9b8e0' : r() < 0.5 ? '#fffaf0' : '#e2cdb8';
+      for (const ox of [-W, 0, W]) g.fillRect(x + ox, y0, w, y1 - y0);
+    }
+    g.globalAlpha = 1;
+    // a lighter lit side and a softer shaded side (the sun is up-left): one soft band
+    const lg = g.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, 'rgba(255,255,255,0.16)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(120,100,150,0.12)'); g.fillStyle = lg; g.fillRect(0, 0, W, H);
+    // ivy: 3 vines climbing, leaves as small painted ovals, a few blossoms
+    for (let vn = 0; vn < 3; vn++) {
+      let x = (vn * W) / 3 + r() * 40, y = H - 20;
+      const top = H * (0.55 + r() * 0.2);
+      g.strokeStyle = '#6f9a6e'; g.lineWidth = 2.5;
+      const pts: [number, number][] = [];
+      while (y > top) { pts.push([x, y]); x += Math.sin(y * 0.03 + vn) * 8 + (r() - 0.5) * 6; y -= 12 + r() * 6; }
+      g.beginPath(); pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py))); g.stroke();
+      pts.forEach(([px, py], i) => {
+        const side = i % 2 ? 1 : -1;
+        g.fillStyle = i % 3 ? '#86bd8f' : '#a3d1a8';
+        g.save(); g.translate(px, py); g.rotate(side * 0.9 + (r() - 0.5) * 0.5); g.beginPath(); g.ellipse(side * 11, 0, 13, 6, 0, 0, 6.3); g.fill(); g.strokeStyle = BROWN; g.globalAlpha = 0.4; g.lineWidth = 1; g.stroke(); g.globalAlpha = 1; g.restore();
+        if (i % 5 === 2) { g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(px + side * 8, py - 6, 5, 0, 6.3); g.fill(); g.fillStyle = PAL.pink; g.beginPath(); g.arc(px + side * 8, py - 6, 2, 0, 6.3); g.fill(); }
+      });
+    }
+    // worn gold bands (shaft v: y 0.9 and 7.0 of a 0.63..8.13 shaft)
+    for (const f of [0.036, 0.85]) {
+      const y = H * (1 - f) - 14;
+      g.fillStyle = PAL.gold; g.fillRect(0, y, W, 28);
+      for (let n = 0; n < 160; n++) { g.fillStyle = r() < 0.5 ? 'rgba(201,164,90,0.7)' : 'rgba(255,240,200,0.6)'; g.fillRect(r() * W, y + r() * 28, 3 + r() * 14, 1.5); }
+      brushLine(g, r, 0, y, W, y, 3, BROWN, 0.45); brushLine(g, r, 0, y + 28, W, y + 28, 3, BROWN, 0.45);
+    }
+    grain(g, r, W, 3000);
+  });
+  t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4;
+  return t;
 }
 
 /** a wall bay: cream stucco, a lavender wainscot, one tall arched window onto pale sky with soft clouds and treetops, gold trim. Tiled along the wall (one tile per column bay) */

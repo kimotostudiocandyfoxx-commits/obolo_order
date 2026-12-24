@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Area, StationId } from '@/lib/temple/hall';
 import { HALL_COLUMNS, HALL_DAIS } from '@/lib/temple/hall';
-import { PAL, backWallTex, bannerTex, daySkyTex, floorTex, medallionTex, wallTex } from './templeArt';
+import { PAL, backWallTex, bannerTex, columnTex, daySkyTex, floorTex, medallionTex, wallTex, type FloorId } from './templeArt';
+import { buildRocket, type RocketBuild, type RocketData } from '@/components/moon3d/rocketModel';
+import { ROCKET } from '@/lib/moon3d/rocket';
 
 /**
  * The hall's geometry, built once. Everything static is merged by material and its colours are baked into the vertices (a soft three-step shade from the normal, no lights, no shadow maps):
@@ -19,6 +21,10 @@ export type HallBuild = {
   stoneMat: THREE.Material;
   icons: Record<StationId, THREE.Object3D>;
   pulses: Record<StationId, THREE.Mesh>;
+  /** swap the procedural rocket for the Moon's own model (components/moon3d/rocketModel.ts, shared loader/cache) once it has loaded */
+  setRocket: (data: RocketData | null) => void;
+  /** the shared brown brush-outline material (inverted hull); null when ?outline=0 */
+  outlineMat: THREE.Material | null;
   update: (t: number) => void;
   tris: () => number;
   dispose: () => void;
@@ -54,7 +60,19 @@ export const R = (rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().makeRotationFro
 export const TR = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => T(x, y, z).multiply(R(rx, ry, rz));
 export const merge = (parts: Part[]) => mergeGeometries(parts, false)!;
 
-export function buildHall(o: { area: Area; light: boolean; decorate: Decorate }): HallBuild {
+/** the brown brush outline: flat brown back faces pushed out along the normals by `th` (object units), wobbling with position like a hand-held brush; one program shared by every outline mesh */
+export function makeOutlineMat(decorate: Decorate, th: number): THREE.MeshBasicMaterial {
+  const m = new THREE.MeshBasicMaterial({ color: '#7d5535', side: THREE.BackSide });
+  const uTh = { value: th };
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTh = uTh;
+    sh.vertexShader = 'uniform float uTh;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normalize(normal) * uTh * (0.65 + 0.55 * sin(dot(position, vec3(9.0, 13.0, 7.0))) + 0.25 * sin(dot(position, vec3(31.0, 5.0, 23.0))));');
+  };
+  decorate(m, 'toutline');
+  return m;
+}
+
+export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; floor?: FloorId; outline?: boolean; reduced?: boolean }): HallBuild {
   const A = o.area, B = A.hall;
   const disposables: { dispose(): void }[] = [];
   const keep = <T2 extends { dispose(): void }>(x: T2) => (disposables.push(x), x);
@@ -65,28 +83,28 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate })
   const CEIL = 10.4, W = B.x1 - B.x0, LEN = B.z1 - B.z0, CX = (B.x0 + B.x1) / 2;
   const DOME = { x: 0, y: CEIL, z: -2.5, r: 4.4 };
   const stone: Part[] = [];
+  // ---- brown brush outline: inverted hulls of the BIG shapes only (column shafts / bases / capitals, dais steps, desks, lanterns), ONE merged draw with one shared material. The hull is pushed out along the
+  // normals by a thickness that wobbles with position (a hand-held brush); back faces only, flat brown. Small props are skipped. ?outline=0 builds none of it.
+  const wantOutline = o.outline !== false;
+  const hulls: Part[] = [];
+  const hull = (geo: Part, m?: THREE.Matrix4) => { if (!wantOutline) return; const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.deleteAttribute('uv'); for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); if (m) g.applyMatrix4(m); hulls.push(g); };
+  const outlineMat = wantOutline ? makeOutlineMat(o.decorate, 0.03) : null;
 
   // ---- columns: base, lavender shaft with gold bands, cream capital ----
+  const shafts: Part[] = [];
   for (const c of HALL_COLUMNS) {
-    stone.push(paint(new THREE.CylinderGeometry(0.8, 0.86, 0.34, radial(16)), PAL.cream, T(c.x, 0.17, c.z)));
-    stone.push(paint(new THREE.CylinderGeometry(0.62, 0.7, 0.3, radial(16)), PAL.lavL, T(c.x, 0.49, c.z)));
-    stone.push(paint(new THREE.CylinderGeometry(0.52, 0.58, 7.5, radial(16), 1), (p) => (p.y > 0.5 ? '#f0eaf6' : '#e3dbef'), T(c.x, 4.38, c.z)));
-    for (const y of [0.9, 7.0]) stone.push(paint(new THREE.CylinderGeometry(0.62, 0.62, 0.13, radial(16)), PAL.gold, T(c.x, y, c.z)));
-    stone.push(paint(new THREE.CylinderGeometry(0.9, 0.58, 0.55, radial(16)), PAL.cream, T(c.x, 8.4, c.z)));
-    stone.push(paint(new THREE.CylinderGeometry(1.0, 1.0, 0.22, radial(16)), PAL.creamD, T(c.x, 8.78, c.z)));
-  }
-  // ---- ivy winding up most columns: a spiral of small leaf lumps with a few white blossoms (flat colour, 20-triangle lumps) ----
-  {
-    const leaf = new THREE.IcosahedronGeometry(0.12, 0);
-    const sq = new THREE.Matrix4().makeScale(1, 0.8, 1.3);
-    HALL_COLUMNS.forEach((c, ci) => {
-      if (ci % 3 === 2) return;
-      const n = o.light ? 24 : 40, top = 2.6 + (ci % 4) * 0.9;
-      for (let k = 0; k < n; k++) {
-        const t = k / n, a = t * Math.PI * 5 + ci * 1.7, y = 0.7 + t * top, rr = 0.56;
-        stone.push(paint(leaf, k % 5 === 0 ? '#f8f3ea' : k % 2 ? PAL.leaf : PAL.mint, T(c.x + Math.cos(a) * rr, y, c.z + Math.sin(a) * rr).multiply(R(0, -a, 0)).multiply(sq)));
-      }
-    });
+    const base = new THREE.CylinderGeometry(0.8, 0.86, 0.34, radial(16)), plinth = new THREE.CylinderGeometry(0.62, 0.7, 0.3, radial(16));
+    const cap = new THREE.CylinderGeometry(0.9, 0.58, 0.55, radial(16)), abacus = new THREE.CylinderGeometry(1.0, 1.0, 0.22, radial(16));
+    stone.push(paint(base, '#f6eddd', T(c.x, 0.17, c.z)));
+    stone.push(paint(plinth, '#ece0ef', T(c.x, 0.49, c.z)));
+    // the shaft is its own textured mesh (below): a warm cream-to-lavender painted gradient with brush streaks, ivy and worn gold bands
+    const shaft = new THREE.CylinderGeometry(0.52, 0.58, 7.5, radial(16), 1);
+    shaft.applyMatrix4(T(c.x, 4.38, c.z));
+    shafts.push(shaft);
+    for (const y of [0.9, 7.0]) stone.push(paint(new THREE.CylinderGeometry(0.62, 0.62, 0.13, radial(16)), (p) => (Math.sin(Math.atan2(p.z, p.x) * 5 + y * 3) > 0.3 ? '#d9b868' : PAL.gold), T(c.x, y, c.z)));
+    stone.push(paint(cap, '#f6eddd', T(c.x, 8.4, c.z)));
+    stone.push(paint(abacus, '#efe3d2', T(c.x, 8.78, c.z)));
+    hull(base, T(c.x, 0.17, c.z)); hull(shaft); hull(cap, T(c.x, 8.4, c.z)); hull(abacus, T(c.x, 8.78, c.z));
   }
   // ---- architraves along the two colonnades, a gold line on each ----
   const colX = Math.abs(HALL_COLUMNS[0].x);
@@ -97,14 +115,18 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate })
   // ---- dais: three round steps (cream, lavender front step, cream) ----
   const D = HALL_DAIS;
   [[D.r, 0.25, PAL.cream], [D.r - 0.5, 0.5, PAL.lav], [D.r - 1.0, 0.75, PAL.cream]].forEach(([r, h, c], i) => {
-    stone.push(paint(new THREE.CylinderGeometry(r as number, r as number, 0.25, radial(48)), c as string, T(D.x, (h as number) - 0.125, D.z)));
+    const stepG = new THREE.CylinderGeometry(r as number, r as number, 0.25, radial(48));
+    stone.push(paint(stepG, c as string, T(D.x, (h as number) - 0.125, D.z)));
+    hull(stepG, T(D.x, (h as number) - 0.125, D.z));
     stone.push(paint(new THREE.TorusGeometry(r as number, 0.04, 6, radial(48)), PAL.gold, TR(D.x, (h as number) - 0.01, D.z, Math.PI / 2)));
     void i;
   });
   // ---- station desks (the icons and the pulse markers are separate) ----
   for (const s of A.stations) {
-    stone.push(paint(new THREE.CylinderGeometry(0.46, 0.58, 0.72, radial(20)), PAL.lav, T(s.x, 0.36, s.z)));
-    stone.push(paint(new THREE.CylinderGeometry(0.66, 0.66, 0.1, radial(20)), PAL.cream, T(s.x, 0.77, s.z)));
+    const dk = new THREE.CylinderGeometry(0.46, 0.58, 0.72, radial(20)), dt = new THREE.CylinderGeometry(0.66, 0.66, 0.1, radial(20));
+    stone.push(paint(dk, PAL.lav, T(s.x, 0.36, s.z)));
+    stone.push(paint(dt, PAL.cream, T(s.x, 0.77, s.z)));
+    hull(dk, T(s.x, 0.36, s.z)); hull(dt, T(s.x, 0.77, s.z));
     stone.push(paint(new THREE.TorusGeometry(0.66, 0.035, 6, radial(24)), PAL.gold, TR(s.x, 0.82, s.z, Math.PI / 2)));
   }
   // ---- pink lanterns hung on short gold arms toward the aisle ----
@@ -113,7 +135,9 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate })
     const ax = c.x + dir * 0.55, lx = c.x + dir * 0.95;
     stone.push(paint(new THREE.BoxGeometry(0.55, 0.07, 0.07), PAL.gold, T(c.x + dir * 0.8, 4.35, c.z)));
     stone.push(paint(new THREE.CylinderGeometry(0.015, 0.015, 0.35, 4), PAL.goldD, T(lx, 4.15, c.z)));
-    stone.push(paint(new THREE.SphereGeometry(0.34, radial(14), 10), (p) => (p.y > 0.2 ? '#f6cfd8' : '#f2b4c4'), T(lx, 3.7, c.z).multiply(new THREE.Matrix4().makeScale(1, 1.18, 1))));
+    const lg = new THREE.SphereGeometry(0.34, radial(14), 10), lm = T(lx, 3.7, c.z).multiply(new THREE.Matrix4().makeScale(1, 1.18, 1));
+    stone.push(paint(lg, (p) => (p.y > 0.2 ? '#f6cfd8' : '#f2b4c4'), lm));
+    hull(lg, lm);
     stone.push(paint(new THREE.CylinderGeometry(0.2, 0.26, 0.09, 10), PAL.gold, T(lx, 4.03, c.z)));
     stone.push(paint(new THREE.CylinderGeometry(0.24, 0.16, 0.08, 10), PAL.gold, T(lx, 3.3, c.z)));
     stone.push(paint(new THREE.ConeGeometry(0.06, 0.3, 6), PAL.pinkD, T(lx, 3.1, c.z)));
@@ -166,6 +190,13 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate })
   const stoneMesh = new THREE.Mesh(stoneGeo, stoneMat);
   stoneMesh.frustumCulled = false;
   group.add(stoneMesh);
+  {
+    const sg = keep(merge(shafts.map((g) => { const x = g.clone(); return x; })));
+    const sm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(columnTex()) }), 'tshaft2'));
+    const shaftMesh = new THREE.Mesh(sg, sm); shaftMesh.frustumCulled = false; group.add(shaftMesh);
+  }
+  let outlineMesh: THREE.Mesh | null = null;
+  if (wantOutline && outlineMat && hulls.length) { outlineMesh = new THREE.Mesh(keep(merge(hulls)), outlineMat); outlineMesh.frustumCulled = false; group.add(outlineMesh); }
 
   // ---- floor: one rectangle, subdivided so the bend can curve it, the tile texture + a soft vertex-colour sheen down the middle and a lavender cast toward the walls ----
   {
@@ -184,7 +215,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate })
       cols[i * 3] = c.r * (0.98 + 0.02 * zf); cols[i * 3 + 1] = c.g * (0.98 + 0.02 * zf); cols[i * 3 + 2] = c.b;
     }
     fg.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    const tex = keep(floorTex());
+    const tex = keep(floorTex(o.floor));
     const fm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: tex, vertexColors: true }), 'tfloor'));
     const floor = new THREE.Mesh(keep(fg), fm);
     floor.frustumCulled = false;
@@ -195,10 +226,10 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate })
     const cc = A.stations.reduce((a, s) => ({ x: a.x + s.x / A.stations.length, z: a.z + s.z / A.stations.length }), { x: 0, z: 0 });
     mg.translate(0, 0.012, cc.z + 0.3);
     // ring geometry for the bend: a circle with only a centre + rim is too coarse; use rings
-    const ring = new THREE.RingGeometry(0.001, 3.1, radial(48), 8);
+    const ring = new THREE.RingGeometry(0.001, o.floor === 'b' ? 3.5 : 3.1, radial(48), 8);
     ring.rotateX(-Math.PI / 2); ring.translate(0, 0.012, cc.z + 0.3);
     mg.dispose();
-    const mmat = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(medallionTex()), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'tmed'));
+    const mmat = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(medallionTex(o.floor)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'tmed'));
     const med = new THREE.Mesh(keep(ring), mmat);
     med.renderOrder = 1; med.frustumCulled = false;
     group.add(med);
@@ -340,9 +371,24 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate })
   sky.renderOrder = -10; sky.frustumCulled = false;
   disposables.push(sky.geometry);
 
+  // ---- the Moon's own rocket (shared loader and cache with the plaza: components/moon3d/rocketModel.ts), scaled to stand on the dais; replaces the procedural one when it has loaded ----
+  let moonRocket: RocketBuild | null = null;
+  const ROCKET_H = 4.7;
+  const setRocket = (data: RocketData | null) => {
+    if (!data || moonRocket) return;
+    moonRocket = buildRocket(data, { x: 0, z: 0, h: ROCKET_H }, (m, k) => o.decorate(m, k), { reduced: !!o.reduced });
+    moonRocket.group.rotation.y = -ROCKET.portholeRad; // the porthole faces the entrance
+    for (const ch of [...rocket.children]) { rocket.remove(ch); }
+    rocket.add(moonRocket.group);
+    if (wantOutline) {
+      const hullMesh = moonRocket.group.getObjectByName('rocket') as THREE.Mesh | undefined;
+      if (hullMesh?.parent) { const om = new THREE.Mesh(hullMesh.geometry, makeOutlineMat(o.decorate, 0.02 / ROCKET_H * 1.6)); om.position.copy(hullMesh.position); om.quaternion.copy(hullMesh.quaternion); om.scale.copy(hullMesh.scale); om.frustumCulled = false; hullMesh.parent.add(om); disposables.push(om.material as THREE.Material); }
+    }
+  };
+
   const update = (t: number) => {
     bannerT.value = t;
-    rocket.position.y = 0.75 + Math.sin(t * 1.3) * 0.04;
+    if (moonRocket) { rocket.position.y = 0.75; moonRocket.update(t); } else rocket.position.y = 0.75 + Math.sin(t * 1.3) * 0.04;
     for (const s of A.stations) {
       const ic = icons[s.id], pr = pulses[s.id];
       ic.position.y = 1.25 + Math.sin(t * 1.7 + s.x) * 0.06; ic.rotation.y = t * 0.8 + s.x;
@@ -351,5 +397,5 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate })
     }
   };
   const tris = () => { let n = 0; group.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh) { const g = m.geometry; n += g.index ? g.index.count / 3 : g.attributes.position.count / 3; } }); return Math.round(n); };
-  return { group, sky, rocket, stoneMat, icons, pulses, update, tris, dispose: () => { group.removeFromParent(); for (const d of disposables) d.dispose(); } };
+  return { group, sky, rocket, stoneMat, setRocket, outlineMat, icons, pulses, update, tris, dispose: () => { group.removeFromParent(); for (const d of disposables) d.dispose(); } };
 }
