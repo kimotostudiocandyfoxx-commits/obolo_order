@@ -641,3 +641,103 @@ export function doorTex(): THREE.CanvasTexture {
     g.strokeStyle = BROWN; g.globalAlpha = 0.5; g.lineWidth = 3; g.stroke(); g.globalAlpha = 1;
   });
 }
+
+/* ======================= hall polish (HALL-ASSETS-PLAN.md round 2): painted wall bay, painted sky for the roof and the dome ======================= */
+
+/** a soft airbrushed cloud: overlapping radial puffs, white on top, a blush / lavender underside (alpha is the texture's own, drawn on an opaque sky) */
+function paintCloud(g: CanvasRenderingContext2D, r: () => number, x: number, y: number, s: number, tint = 0.5) {
+  const puffs = 7 + Math.floor(r() * 5);
+  for (const layer of [0, 1]) for (let k = 0; k < puffs; k++) {
+    const px = x + (k / (puffs - 1) - 0.5) * s * 1.7 + (r() - 0.5) * s * 0.25, py = y + (layer ? s * 0.16 : -Math.sin((k / (puffs - 1)) * Math.PI) * s * 0.3) + (r() - 0.5) * s * 0.1;
+    const rad = s * (0.28 + Math.sin((k / (puffs - 1)) * Math.PI) * 0.3) * (0.8 + r() * 0.4);
+    const gr = g.createRadialGradient(px, py, rad * 0.1, px, py, rad);
+    if (layer) { gr.addColorStop(0, `rgba(245,214,226,${0.55 * tint})`); gr.addColorStop(1, 'rgba(236,214,240,0)'); } else { gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+    g.fillStyle = gr; g.beginPath(); g.arc(px, py, rad, 0, 6.3); g.fill();
+  }
+}
+
+/** the sky seen through the dome, top-down (1024 px, centre = the zenith, radius 512 px = the dome's rim): deep-ish blue at the top, a pale rosy haze toward the rim, soft cumulus clouds and a few brush-drawn light rays */
+export function domeSkyTex(): THREE.CanvasTexture {
+  const S = 1024;
+  const t = canvasTex(S, S, (g) => {
+    const r = rng(77), c = S / 2;
+    const gr = g.createRadialGradient(c, c, 0, c, c, c * 1.05);
+    gr.addColorStop(0, '#8dc3ee'); gr.addColorStop(0.5, '#b4d9f3'); gr.addColorStop(0.82, '#dbeaf7'); gr.addColorStop(1, '#f6e9ee');
+    g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    // light rays from the zenith (very soft)
+    for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2 + r() * 0.2; g.save(); g.translate(c, c); g.rotate(a); const lg = g.createLinearGradient(0, 0, c, 0); lg.addColorStop(0, 'rgba(255,250,230,0.28)'); lg.addColorStop(1, 'rgba(255,250,230,0)'); g.fillStyle = lg; g.beginPath(); g.moveTo(0, -6); g.lineTo(c, -40 - r() * 30); g.lineTo(c, 40 + r() * 30); g.lineTo(0, 6); g.fill(); g.restore(); }
+    // clouds: a ring of big ones near the rim, medium ones between, a thin wisp near the zenith
+    for (let k = 0; k < 9; k++) { const a = (k / 9) * 6.283 + r() * 0.3, d = c * (0.66 + r() * 0.2); paintCloud(g, r, c + Math.cos(a) * d, c + Math.sin(a) * d, 120 + r() * 70, 0.45); }
+    for (let k = 0; k < 6; k++) { const a = (k / 6) * 6.283 + 0.5 + r() * 0.4, d = c * (0.3 + r() * 0.2); paintCloud(g, r, c + Math.cos(a) * d, c + Math.sin(a) * d, 80 + r() * 50, 0.4); }
+    for (let k = 0; k < 3; k++) paintCloud(g, r, c + (r() - 0.5) * 140, c + (r() - 0.5) * 140, 50 + r() * 30, 0.3);
+    // paper grain
+    for (let i = 0; i < 5000; i++) { g.fillStyle = r() < 0.5 ? 'rgba(150,170,200,0.05)' : 'rgba(255,255,255,0.1)'; g.fillRect(r() * S, r() * S, 2, 2); }
+  });
+  t.anisotropy = 4;
+  return t;
+}
+
+/** the flat roof of the hall between the dome and the cream frame, top-down over the hall footprint (512 x 1024: u = x across, v = z along): a lighter, hazier sky with long low clouds */
+export function roofSkyTex(): THREE.CanvasTexture {
+  const W = 512, H = 1024;
+  const t = canvasTex(W, H, (g) => {
+    const r = rng(78);
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, '#a9d3f1'); gr.addColorStop(0.5, '#c8e3f6'); gr.addColorStop(1, '#bddcf3');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    for (let k = 0; k < 16; k++) { paintCloud(g, r, r() * W, (k + r() * 0.8) * (H / 16), 70 + r() * 60, 0.4); }
+    for (let i = 0; i < 4000; i++) { g.fillStyle = r() < 0.5 ? 'rgba(150,170,200,0.05)' : 'rgba(255,255,255,0.1)'; g.fillRect(r() * W, r() * H, 2, 2); }
+  });
+  t.anisotropy = 4;
+  return t;
+}
+
+/**
+ * One painted wall bay of the generated hall (512 x 1024; u = one column bay of 3.6 units with the column standing on the bay edges, v = y from -3 (bottom) to 10.4 (top)): warm cream stucco, a lavender panelled wainscot with a gold rail,
+ * one tall arched window onto painted sky and clouds in a thick gold frame with glazing bars and a fan, a sill, a lavender cartouche with a gold star above, a cornice. The bay edges are plain stucco so it tiles.
+ */
+export function hallWallTex(): THREE.CanvasTexture {
+  const W = 512, H = 1024, Y = (y: number) => ((10.4 - y) / 13.4) * H, X = (u: number) => u * W;
+  const t = canvasTex(W, H, (g) => {
+    const r = rng(15);
+    g.fillStyle = '#f6eee1'; g.fillRect(0, 0, W, H);
+    for (let n = 0; n < 60; n++) { g.globalAlpha = 0.1; g.fillStyle = r() < 0.5 ? '#ead9c6' : '#fffaf0'; g.beginPath(); g.ellipse(r() * W, r() * H, 40 + r() * 80, 30 + r() * 70, r() * 3, 0, 6.3); g.fill(); }
+    g.globalAlpha = 1;
+    // lavender wash rising from the wainscot, a warmer wash high up
+    const wash = g.createLinearGradient(0, Y(4.5), 0, Y(0.4)); wash.addColorStop(0, 'rgba(214,200,236,0)'); wash.addColorStop(1, 'rgba(214,200,236,0.45)'); g.fillStyle = wash; g.fillRect(0, Y(4.5), W, Y(0.4) - Y(4.5));
+    // wainscot panel (y -3..1.5)
+    g.fillStyle = '#d9cdec'; g.fillRect(0, Y(1.5), W, H - Y(1.5));
+    for (let n = 0; n < 40; n++) { g.globalAlpha = 0.1; g.fillStyle = r() < 0.5 ? '#efe7fa' : '#c4b4de'; g.beginPath(); g.ellipse(r() * W, Y(1.5) + r() * (H - Y(1.5)), 40 + r() * 90, 20 + r() * 40, (r() - 0.5) * 0.6, 0, 6.3); g.fill(); }
+    g.globalAlpha = 1;
+    g.fillStyle = PAL.gold; g.fillRect(0, Y(1.5) - 7, W, 10); g.fillStyle = '#fbf3e0'; g.fillRect(0, Y(1.5) - 12, W, 5);
+    g.strokeStyle = 'rgba(140,120,185,0.55)'; g.lineWidth = 4; g.strokeRect(X(0.2), Y(1.2), X(0.6), Y(0) - Y(1.2));
+    g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 2; g.strokeRect(X(0.2) + 5, Y(1.2) + 5, X(0.6) - 10, Y(0) - Y(1.2) - 10);
+    // sill + the window (centre u .5, 2.0 wide = u .22..78, y 2.9..8.3 with a round top)
+    const x0 = X(0.2), x1 = X(0.8), cx = X(0.5), rad = (x1 - x0) / 2, yb = Y(2.9), yt = Y(8.3), ya = yt + rad;
+    g.fillStyle = '#efe4d0'; g.fillRect(x0 - 14, yb, x1 - x0 + 28, 20); g.fillStyle = PAL.gold; g.fillRect(x0 - 14, yb + 20, x1 - x0 + 28, 5);
+    const path = (grow = 0) => { g.beginPath(); g.moveTo(x0 - grow, yb); g.lineTo(x0 - grow, ya); g.arc(cx, ya, rad + grow, Math.PI, 0); g.lineTo(x1 + grow, yb); g.closePath(); };
+    // thick cream reveal then the gold frame
+    path(26); g.fillStyle = '#efe5d3'; g.fill(); path(26); g.strokeStyle = 'rgba(138,95,60,0.5)'; g.lineWidth = 3; g.stroke();
+    path(0); g.save(); g.clip();
+    const sg = g.createLinearGradient(0, yt, 0, yb); sg.addColorStop(0, '#9ccbf0'); sg.addColorStop(0.55, '#c9e3f7'); sg.addColorStop(1, '#f2ecea'); g.fillStyle = sg; g.fillRect(x0, yt, x1 - x0, yb - yt);
+    for (let k = 0; k < 4; k++) paintCloud(g, r, x0 + r() * (x1 - x0), yt + 70 + k * ((yb - yt - 100) / 4) + r() * 20, 48 + r() * 24, 0.8);
+    for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? '#e0d6f0' : '#ebe4f6'; g.beginPath(); g.arc(x0 + k * 38 + r() * 14, yb - 4, 40 + r() * 20, 0, 6.3); g.fill(); }
+    g.restore();
+    g.strokeStyle = PAL.gold; g.lineWidth = 12; path(0); g.stroke(); g.strokeStyle = 'rgba(255,248,225,0.7)'; g.lineWidth = 3; path(-4); g.stroke();
+    g.strokeStyle = PAL.gold; g.lineWidth = 5; g.beginPath(); g.moveTo(cx, yt); g.lineTo(cx, yb); g.moveTo(x0, ya + 90); g.lineTo(x1, ya + 90); g.stroke();
+    g.lineWidth = 3; for (let k = 1; k < 4; k++) { const a = Math.PI + (k * Math.PI) / 4; g.beginPath(); g.moveTo(cx, ya + 90); g.lineTo(cx + Math.cos(a) * rad * 1.02, ya + Math.sin(a) * rad * 1.02 + (a === Math.PI * 1.5 ? 0 : 0)); g.stroke(); }
+    g.beginPath(); g.arc(cx, ya + 90, rad * 0.55, Math.PI, 0); g.stroke();
+    // keystone cartouche + gold star above the window, with two soft pink swags
+    const ky = yt - 74;
+    g.fillStyle = '#d9cdec'; g.beginPath(); g.ellipse(cx, ky, 54, 40, 0, 0, 6.3); g.fill(); g.strokeStyle = PAL.gold; g.lineWidth = 5; g.stroke();
+    g.fillStyle = PAL.gold; g.beginPath(); for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 4, rr = k % 2 ? 7 : 26; g.lineTo(cx + Math.cos(a) * rr, ky + Math.sin(a) * rr); } g.closePath(); g.fill();
+    for (const s of [-1, 1]) { g.strokeStyle = 'rgba(236,170,190,0.75)'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx + s * 60, ky + 4); g.quadraticCurveTo(cx + s * 130, ky + 50, cx + s * 175, ky - 6); g.stroke(); }
+    // cornice
+    g.fillStyle = '#eadfce'; g.fillRect(0, 0, W, Y(9.7)); g.fillStyle = PAL.gold; g.fillRect(0, Y(9.7), W, 7); g.fillStyle = '#d9cdec'; g.fillRect(0, Y(9.7) + 7, W, 16);
+    // bay edges: a faint pilaster line each side (plain, so the tile joins)
+    for (const x of [6, W - 6]) { g.fillStyle = 'rgba(190,160,110,0.25)'; g.fillRect(x - 3, Y(8.8), 6, Y(1.5) - Y(8.8)); }
+    for (let i = 0; i < 6000; i++) { g.fillStyle = r() < 0.5 ? 'rgba(150,130,160,0.05)' : 'rgba(255,255,255,0.12)'; g.fillRect(r() * W, r() * H, 2, 2); }
+  });
+  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8;
+  return t;
+}

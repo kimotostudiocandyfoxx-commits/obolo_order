@@ -33,3 +33,13 @@ Changes vs the plan: floor / medallion / banner as painted pictures; column proc
 Numbers (390x844, software GL): 37 draws (hall alone ~35), ~74k triangles in the scene (hall 50k; was 34 draws / 67k), textures <= 1024.
 QA rounds: R1 tris 92k (lamps 2k each, column hulls) -> lamps 700, ped 1.2k, dais 3.5k, column hull dropped (65k); R2 book Tripo was a slab -> procedural book; icon scale / tilt; R3 e2e walk check unreachable (the rules desk blocks z < -1) -> thresholds fixed; R4 arch Tripo came 90 degrees turned (12 m deep) -> `--yaw 90`, y x0.55 to fit under the ceiling; e2e `temple.mjs` 44/44, vitest `lib/temple` 24/24.
 Remaining weaknesses: no ivy / planters by owner's rule; side walls between the columns are still the procedural window bay; banners are small at the walking camera; dome is still the gold-rib glass (no painted clouds under it); the arch undersides carry a darker baked brown at some angles; dais stairs are narrower than the concept's; no per-frame GPU measurement (software GL only).
+
+## 4. Polish pass (weak spots of section 3; ¥0 spent, ledger unchanged at ¥1,110.16 of ¥1,320; ¥209.84 of the hall's budget unspent)
+All fixes are painted canvases / geometry, no paid jobs (stills and numbers: `design/concepts/earth-temple/hq/hall-polish/`).
+- Side walls: one painted wall bay (`hallWallTex`, 512x1024: lavender panelled wainscot, arched window onto sky and clouds in a gold frame, cartouche + star, cornice), uv from world z so each window sits BETWEEN two columns (before: behind a column).
+- Banners: 1.1 x 3.2 (was 0.88 x 2.75), turned 40 degrees to the entrance (was edge-on to the walking camera), hung 1.05 from the shaft on a short gold bracket.
+- Dome and roof: painted sky and clouds (`domeSkyTex` equidistant top-down map, `roofSkyTex`) replace the translucent facets; dome sphere r x1.02 and roof plane lifted so the gold ribs / grid never z-fight.
+- Arch undersides: the baked brown-mauve texels are pulled toward cream-lavender in the fragment shader; the real cause of the tan slab was the architrave's gold strip (0.98 wide, shaded from below), removed in the generated hall.
+- Dais widened x1.25 (collision unchanged: the walkable strip is x +-2.75). Plinths two-tone lavender/cream. Wainscot blocks softened.
+- Numbers (390x844 software GL): 37 draws, 74.4k tris (hall 50.5k), 23 textures <= 1024. vitest lib/temple 24/24, temple.mjs 44/44, hall-lab all sizes + walk pass.
+- Still weak: the dais model has a block at its +x side (Tripo); capital tops show ink flourish lines; floor has no real reflection (software GL only, no device GPU timing); cloud paint is airbrush-soft rather than brushy (an image job for a dome sky would cost ~¥9.5-10).

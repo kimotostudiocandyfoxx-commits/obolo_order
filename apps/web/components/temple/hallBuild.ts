@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Area, StationId } from '@/lib/temple/hall';
 import { HALL_COLUMNS, HALL_DAIS } from '@/lib/temple/hall';
 import { loadGateGlb } from './gateAssets';
-import { paintedTex, FLOOR_WASH, washAt, PAL, backWallTex, bannerTex, columnTex, daySkyTex, floorTex, medallionTex, wallTex, type FloorId } from './templeArt';
+import { paintedTex, FLOOR_WASH, washAt, PAL, backWallTex, bannerTex, columnTex, daySkyTex, domeSkyTex, floorTex, hallWallTex, medallionTex, roofSkyTex, wallTex, type FloorId } from './templeArt';
 import { buildRocket, type RocketBuild, type RocketData } from '@/components/moon3d/rocketModel';
 import { ROCKET } from '@/lib/moon3d/rocket';
 
@@ -133,7 +133,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
   const colX = Math.abs(HALL_COLUMNS[0].x);
   for (const sx of [-1, 1]) {
     toFb().push(paint(new THREE.BoxGeometry(0.95, 0.55, LEN - 0.4), PAL.cream, T(sx * colX, 9.15, (B.z0 + B.z1) / 2)));
-    stone.push(paint(new THREE.BoxGeometry(0.98, 0.1, LEN - 0.4), PAL.gold, T(sx * colX, 8.84, (B.z0 + B.z1) / 2)));
+    if (!GEN) stone.push(paint(new THREE.BoxGeometry(0.98, 0.1, LEN - 0.4), PAL.gold, T(sx * colX, 8.84, (B.z0 + B.z1) / 2))); // (generated hall: the arcade arches carry their own gold; this strip showed as a tan slab from below)
   }
   // ---- dais: three round steps (cream, lavender front step, cream) ----
   hullT = GEN ? fbHulls : hulls;
@@ -210,10 +210,12 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     const fmesh = new THREE.Mesh(keep(fg), fm); fmesh.frustumCulled = false; group.add(fmesh);
   }
   hullT = hulls;
+  // generated hall: a short gold bracket from each column to its banner rod (the cloth hung in the air beside the shaft)
+  if (GEN) for (const c of HALL_COLUMNS) { const dir = c.x < 0 ? 1 : -1; stone.push(paint(new THREE.BoxGeometry(0.62, 0.07, 0.07), PAL.gold, T(c.x + dir * 0.74, 8.12, c.z))); stone.push(paint(new THREE.SphereGeometry(0.06, 6, 4), PAL.goldD, T(c.x + dir * 0.45, 8.12, c.z))); }
   // ---- plain cream stone plinths between the columns and the walls (no plants) ----
   for (const sx of [-1, 1]) for (const z of [11.0, 7.2, 3.4, -0.4, -3.8, -7.4]) {
     const x = sx * (B.x1 - 0.85);
-    stone.push(paint(new THREE.BoxGeometry(1.0, 0.62, 1.4), PAL.cream, T(x, 0.31, z)));
+    stone.push(paint(new THREE.BoxGeometry(1.0, 0.62, 1.4), GEN ? (p) => col('#d6c9ea').lerp(col(PAL.cream), THREE.MathUtils.smoothstep(p.y, -0.31, 0.31)) : PAL.cream, T(x, 0.31, z)));
     stone.push(paint(new THREE.BoxGeometry(1.06, 0.08, 1.46), PAL.gold, T(x, 0.64, z)));
   }
   // ---- the halo ring on the far wall: an outer ring, an inner ring, an eight-point star, eight spokes (pale gold, matte) ----
@@ -328,8 +330,13 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     const left = plane(LEN, Math.round(LEN * 1.5), LEN / 3.6).applyMatrix4(TR(B.x0, 0, (B.z0 + B.z1) / 2, 0, Math.PI / 2, 0));
     const right = plane(LEN, Math.round(LEN * 1.5), LEN / 3.6).applyMatrix4(TR(B.x1, 0, (B.z0 + B.z1) / 2, 0, -Math.PI / 2, 0));
     const south = plane(W, Math.round(W * 1.5), W / 3.6).applyMatrix4(TR(CX, 0, B.z1, 0, Math.PI, 0));
+    if (GEN) {
+      // generated hall: one painted bay per 3.6 units, its window centred BETWEEN two columns (the columns stand on the bay edges: z = 12.4 - 3.6 k); u from the world position so the bays line up exactly
+      for (const g of [left, right]) { const p = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) uv.setX(i, (10.6 - p.getZ(i)) / 3.6 + 0.5); }
+      { const p = south.attributes.position as THREE.BufferAttribute, uv = south.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) uv.setX(i, p.getX(i) / 3.6 + 0.5); }
+    }
     const wg = keep(mergeGeometries([left, right, south], false)!);
-    const wm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: wt }), 'twall'));
+    const wm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: GEN ? keep(hallWallTex()) : wt }), GEN ? 'twall2' : 'twall'));
     const walls = new THREE.Mesh(wg, wm); walls.frustumCulled = false; group.add(walls);
     const bg = new THREE.PlaneGeometry(W, H, Math.round(W * 1.5), 4); bg.translate(0, H / 2 - 3, 0); bg.translate(CX, 0, B.z0);
     const bm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(backWallTex()) }), 'tback'));
@@ -361,8 +368,23 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
       for (let i = 0; i < pp.count; i++) pp.setX(i, pp.getX(i) + (pp.getY(i) / CEIL) * 1.6);
       shafts.push(sh);
     }
-    const gm = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 'tglass'));
-    const glass = new THREE.Mesh(keep(flatAll), gm); glass.renderOrder = 3; glass.frustumCulled = false; group.add(glass);
+    if (GEN) {
+      // generated hall: the underside of the dome and of the flat roof is PAINTED sky and clouds (no translucent facets): the dome by an equidistant top-down map (no stretching toward its foot), the roof by plain x / z
+      const dg = sg.toNonIndexed(); dg.deleteAttribute('uv'); dg.computeVertexNormals();
+      { const p = dg.attributes.position as THREE.BufferAttribute, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), th = Math.acos(Math.min(1, Math.max(-1, y / DOME.r))), rho = (th / (Math.PI / 2)) * DOME.r, ph = Math.atan2(z, x); uv[i * 2] = 0.5 + (rho * Math.cos(ph)) / (2 * DOME.r); uv[i * 2 + 1] = 0.5 - (rho * Math.sin(ph)) / (2 * DOME.r); } dg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+      dg.translate(DOME.x, DOME.y, DOME.z);
+      const rs = new THREE.Shape(); rs.moveTo(B.x0 + ROOF, B.z0 + ROOF); rs.lineTo(B.x1 - ROOF, B.z0 + ROOF); rs.lineTo(B.x1 - ROOF, B.z1 - ROOF); rs.lineTo(B.x0 + ROOF, B.z1 - ROOF); rs.closePath();
+      const hole = new THREE.Path(); hole.absarc(DOME.x, DOME.z, DOME.r - 0.01, 0, Math.PI * 2, true); rs.holes.push(hole);
+      const rg2 = new THREE.ShapeGeometry(rs, radial(40)); rg2.rotateX(Math.PI / 2); rg2.translate(0, CEIL - 0.004, 0); // above the gold grid (CEIL - 0.04) as seen from below
+      { const p = rg2.attributes.position as THREE.BufferAttribute, uv = rg2.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - B.x0) / W, 1 - (p.getZ(i) - B.z0) / LEN); }
+      dg.translate(-DOME.x, -DOME.y, -DOME.z); dg.scale(1.02, 1.02, 1.02); dg.translate(DOME.x, DOME.y, DOME.z); // a hair outside the gold ribs (r 4.4) so they never z-fight with the painted sky
+      const dmesh = new THREE.Mesh(keep(dg), keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(domeSkyTex()), side: THREE.DoubleSide }), 'tdome')));
+      const rmesh = new THREE.Mesh(keep(rg2), keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(roofSkyTex()), side: THREE.DoubleSide }), 'troof')));
+      for (const m of [dmesh, rmesh]) { m.frustumCulled = false; group.add(m); }
+    } else {
+      const gm = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 'tglass'));
+      const glass = new THREE.Mesh(keep(flatAll), gm); glass.renderOrder = 3; glass.frustumCulled = false; group.add(glass);
+    }
     const hm = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 'tshaft'));
     const rays = new THREE.Mesh(keep(merge(shafts)), hm); rays.renderOrder = 2; rays.frustumCulled = false; group.add(rays);
   }
@@ -374,11 +396,12 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     const sway: number[] = [];
     HALL_COLUMNS.forEach((c, i) => {
       const dir = c.x < 0 ? 1 : -1;
-      const g = GEN ? new THREE.PlaneGeometry(0.88, 2.75, 1, 8) : new THREE.PlaneGeometry(0.95, 3.0, 1, 8);
-      g.rotateY(dir > 0 ? Math.PI / 2 : -Math.PI / 2);
-      g.translate(c.x + dir * 0.6, 6.1, c.z);
-      const pos = g.attributes.position as THREE.BufferAttribute;
-      for (let v = 0; v < pos.count; v++) { const k = 1 - (pos.getY(v) - 4.6) / 3.0; sway.push(Math.max(0, Math.min(1, k)), i * 1.7); }
+      // generated hall: bigger (1.1 x 3.2) and turned 40 degrees toward the entrance, so the walking camera (looking down the hall) sees the cloth, not its edge
+      const g = GEN ? new THREE.PlaneGeometry(1.1, 3.2, 1, 8) : new THREE.PlaneGeometry(0.95, 3.0, 1, 8);
+      g.rotateY(GEN ? dir * 0.7 : dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+      g.translate(c.x + dir * (GEN ? 1.05 : 0.6), GEN ? 6.6 : 6.1, c.z);
+      const pos = g.attributes.position as THREE.BufferAttribute, by = GEN ? 5.0 : 4.6, bh = GEN ? 3.2 : 3.0;
+      for (let v = 0; v < pos.count; v++) { const k = 1 - (pos.getY(v) - by) / bh; sway.push(Math.max(0, Math.min(1, k)), i * 1.7); }
       parts.push(g);
     });
     const bg = merge(parts);
@@ -464,7 +487,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
       if (genLoaded) return true;
       const mat = (g: { map: THREE.Texture }, key: string) => keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(g.map) }), key));
       dais.geo.computeBoundingBox(); const db = dais.geo.boundingBox!;
-      const dm = new THREE.Mesh(keep(dais.geo), mat(dais, 'hdais')); dm.position.set(D.x, 0, D.z); dm.scale.y = 0.72; dm.frustumCulled = false; group.add(dm);
+      const dm = new THREE.Mesh(keep(dais.geo), mat(dais, 'hdais')); dm.position.set(D.x, 0, D.z); dm.scale.set(1.25, 0.72, 1); dm.frustumCulled = false; group.add(dm);
       rocketY = db.max.y * 0.72 - 0.02;
       const pm = new THREE.InstancedMesh(keep(ped.geo), mat(ped, 'hped'), A.stations.length), m4 = new THREE.Matrix4();
       A.stations.forEach((s, k) => pm.setMatrixAt(k, m4.makeScale(1.5, 1, 1.5).setPosition(s.x, 0, s.z)));
@@ -481,7 +504,12 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
       // the arcade: a painted arch spring from capital to capital along both colonnades (replaces the plain beam)
       const zs = [...new Set(HALL_COLUMNS.map((c) => c.z))].sort((a, b) => a - b), spans: { x: number; z: number }[] = [];
       for (const sx of [-1, 1]) for (let i = 0; i + 1 < zs.length; i++) spans.push({ x: sx * Math.abs(HALL_COLUMNS[0].x), z: (zs[i] + zs[i + 1]) / 2 });
-      const am = new THREE.InstancedMesh(keep(arch.geo), mat(arch, 'harch'), spans.length), aq = new THREE.Quaternion(), ae = new THREE.Euler();
+      const archMat = mat(arch, 'harch');
+      // the baked underside of the arch came out brown-mauve in places: pull every dark / brown texel toward the cream-lavender of the stone
+      const prevOBC = archMat.onBeforeCompile, k0 = archMat.customProgramCacheKey.bind(archMat);
+      archMat.onBeforeCompile = (sh, rr) => { prevOBC.call(archMat, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat aL = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.89, 0.95), smoothstep(0.84, 0.6, aL) * 0.9);'); };
+      archMat.customProgramCacheKey = () => k0() + 'harchfix';
+      const am = new THREE.InstancedMesh(keep(arch.geo), archMat, spans.length), aq = new THREE.Quaternion(), ae = new THREE.Euler();
       spans.forEach((sp, k) => { aq.setFromEuler(ae.set(0, sp.x < 0 ? Math.PI / 2 : -Math.PI / 2, 0)); am.setMatrixAt(k, m4.compose(new THREE.Vector3(sp.x, 8.86, sp.z), aq, new THREE.Vector3(1, 0.55, 1))); });
       am.instanceMatrix.needsUpdate = true; am.frustumCulled = false; group.add(am);
       for (const m of [fbMesh, fbHullMesh]) if (m) m.visible = false;
