@@ -213,7 +213,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
   // ---- plain cream stone plinths between the columns and the walls (no plants) ----
   for (const sx of [-1, 1]) for (const z of [11.0, 7.2, 3.4, -0.4, -3.8, -7.4]) {
     const x = sx * (B.x1 - 0.85);
-    stone.push(paint(new THREE.BoxGeometry(1.0, 0.62, 1.4), PAL.cream, T(x, 0.31, z)));
+    stone.push(paint(new THREE.BoxGeometry(1.0, 0.62, 1.4), GEN ? (p) => col('#d6c9ea').lerp(col(PAL.cream), THREE.MathUtils.smoothstep(p.y, -0.31, 0.31)) : PAL.cream, T(x, 0.31, z)));
     stone.push(paint(new THREE.BoxGeometry(1.06, 0.08, 1.46), PAL.gold, T(x, 0.64, z)));
   }
   // ---- the halo ring on the far wall: an outer ring, an inner ring, an eight-point star, eight spokes (pale gold, matte) ----
@@ -373,8 +373,9 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
       dg.translate(DOME.x, DOME.y, DOME.z);
       const rs = new THREE.Shape(); rs.moveTo(B.x0 + ROOF, B.z0 + ROOF); rs.lineTo(B.x1 - ROOF, B.z0 + ROOF); rs.lineTo(B.x1 - ROOF, B.z1 - ROOF); rs.lineTo(B.x0 + ROOF, B.z1 - ROOF); rs.closePath();
       const hole = new THREE.Path(); hole.absarc(DOME.x, DOME.z, DOME.r - 0.01, 0, Math.PI * 2, true); rs.holes.push(hole);
-      const rg2 = new THREE.ShapeGeometry(rs, radial(40)); rg2.rotateX(Math.PI / 2); rg2.translate(0, CEIL - 0.05, 0);
+      const rg2 = new THREE.ShapeGeometry(rs, radial(40)); rg2.rotateX(Math.PI / 2); rg2.translate(0, CEIL - 0.004, 0); // above the gold grid (CEIL - 0.04) as seen from below
       { const p = rg2.attributes.position as THREE.BufferAttribute, uv = rg2.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - B.x0) / W, 1 - (p.getZ(i) - B.z0) / LEN); }
+      dg.translate(-DOME.x, -DOME.y, -DOME.z); dg.scale(1.02, 1.02, 1.02); dg.translate(DOME.x, DOME.y, DOME.z); // a hair outside the gold ribs (r 4.4) so they never z-fight with the painted sky
       const dmesh = new THREE.Mesh(keep(dg), keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(domeSkyTex()), side: THREE.DoubleSide }), 'tdome')));
       const rmesh = new THREE.Mesh(keep(rg2), keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(roofSkyTex()), side: THREE.DoubleSide }), 'troof')));
       for (const m of [dmesh, rmesh]) { m.frustumCulled = false; group.add(m); }

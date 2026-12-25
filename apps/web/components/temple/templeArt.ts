@@ -707,7 +707,7 @@ export function hallWallTex(): THREE.CanvasTexture {
     const wash = g.createLinearGradient(0, Y(4.5), 0, Y(0.4)); wash.addColorStop(0, 'rgba(214,200,236,0)'); wash.addColorStop(1, 'rgba(214,200,236,0.45)'); g.fillStyle = wash; g.fillRect(0, Y(4.5), W, Y(0.4) - Y(4.5));
     // wainscot panel (y -3..1.5)
     g.fillStyle = '#d9cdec'; g.fillRect(0, Y(1.5), W, H - Y(1.5));
-    for (let n = 0; n < 24; n++) { g.globalAlpha = 0.18; g.fillStyle = r() < 0.5 ? '#efe7fa' : '#c4b4de'; g.fillRect(r() * W, Y(1.5) + r() * 60, 30 + r() * 100, 40 + r() * 80); }
+    for (let n = 0; n < 40; n++) { g.globalAlpha = 0.1; g.fillStyle = r() < 0.5 ? '#efe7fa' : '#c4b4de'; g.beginPath(); g.ellipse(r() * W, Y(1.5) + r() * (H - Y(1.5)), 40 + r() * 90, 20 + r() * 40, (r() - 0.5) * 0.6, 0, 6.3); g.fill(); }
     g.globalAlpha = 1;
     g.fillStyle = PAL.gold; g.fillRect(0, Y(1.5) - 7, W, 10); g.fillStyle = '#fbf3e0'; g.fillRect(0, Y(1.5) - 12, W, 5);
     g.strokeStyle = 'rgba(140,120,185,0.55)'; g.lineWidth = 4; g.strokeRect(X(0.2), Y(1.2), X(0.6), Y(0) - Y(1.2));
