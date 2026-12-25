@@ -12,11 +12,16 @@
   ]
  ],
  "scale": 1468.0319181018544,
+ "blushFur": {
+  "L": 0.9347,
+  "C": 0.0222,
+  "h": 67.6
+ },
  "looks": {
   "soft": {
    "projection": "lenses",
    "tint": null,
-   "texelsA": 2666,
+   "texelsA": 2695,
    "texelsB": 0,
    "fixes": {
     "lashOff": true
@@ -25,7 +30,7 @@
   "normal": {
    "projection": "lenses",
    "tint": null,
-   "texelsA": 2272,
+   "texelsA": 2302,
    "texelsB": 0,
    "fixes": {
     "blushOff": true,
@@ -35,8 +40,8 @@
   "bold": {
    "projection": "lenses",
    "tint": "swirl",
-   "texelsA": 2521,
-   "texelsB": 977,
+   "texelsA": 2524,
+   "texelsB": 989,
    "fixes": {
     "blushOff": true,
     "lashOff": true

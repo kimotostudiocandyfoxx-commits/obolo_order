@@ -3,20 +3,21 @@
  "projection": "lenses",
  "lensesModel": [
   [
-   -0.050856733910347285,
-   0.7611307492381648
+   -0.05087046867022642,
+   0.7611569492154535
   ],
   [
-   0.06871555800784526,
-   0.757149525022461
+   0.06873028101273929,
+   0.7572683399123263
   ]
  ],
- "scale": 1438.4603426158026,
+ "scale": 1438.1180758141797,
+ "blushFur": null,
  "looks": {
   "soft": {
    "projection": "lenses",
    "tint": null,
-   "texelsA": 4923,
+   "texelsA": 4909,
    "texelsB": 0,
    "fixes": {
     "lashOff": true
@@ -25,7 +26,7 @@
   "normal": {
    "projection": "lenses",
    "tint": null,
-   "texelsA": 4441,
+   "texelsA": 4436,
    "texelsB": 0,
    "fixes": {
     "blushOff": true,
@@ -35,8 +36,8 @@
   "bold": {
    "projection": "lenses",
    "tint": "swirl",
-   "texelsA": 4928,
-   "texelsB": 1465,
+   "texelsA": 4917,
+   "texelsB": 1473,
    "fixes": {
     "blushOff": true,
     "lashOff": true

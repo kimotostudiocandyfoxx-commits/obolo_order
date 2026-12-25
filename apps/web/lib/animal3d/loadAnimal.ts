@@ -10,7 +10,7 @@ import { createAnimalMaterial, REGION_NAMES, type Tint } from './animalMaterial'
 
 export const ANIMAL3D_BASE = '/animal3d';
 type StatsFile = { stats: Record<string, Tint>; outline?: { lo: number; hi: number } };
-type LooksFile = { looks: Record<string, { tint: string | null }> };
+type LooksFile = { blushFur?: Tint | null; looks: Record<string, { tint: string | null }> };
 export type Animal3d = {
   animal: ProfileAnimalId;
   /** the figure: add to a scene; 1.0 unit tall, feet on y = 0 */
@@ -26,15 +26,15 @@ const texLoader = new THREE.TextureLoader();
 const loadTex = (url: string) => new Promise<THREE.Texture>((res, rej) => texLoader.load(url, res, undefined, rej));
 
 export async function loadAnimal3d(animal: ProfileAnimalId, base: string = ANIMAL3D_BASE): Promise<Animal3d> {
-  const [stats, looksMeta, gltf, maskA, maskB] = await Promise.all([
+  const [stats, looksMeta, gltf, maskA, maskB, maskC] = await Promise.all([
     json<StatsFile>(`${base}/${animal}.stats.json`), json<LooksFile>(`${base}/${animal}.looks.json`),
-    new GLTFLoader().loadAsync(`${base}/${animal}.glb`), loadTex(`${base}/${animal}.maskA.png`), loadTex(`${base}/${animal}.maskB.png`),
+    new GLTFLoader().loadAsync(`${base}/${animal}.glb`), loadTex(`${base}/${animal}.maskA.png`), loadTex(`${base}/${animal}.maskB.png`), loadTex(`${base}/${animal}.maskC.png`),
   ]);
   if (!stats) throw new Error(`animal3d: no stats for ${animal}`);
   let mesh: THREE.Mesh | null = null; gltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh && !mesh) mesh = o as THREE.Mesh; });
   if (!mesh) throw new Error('animal3d: no mesh');
   const m = mesh as THREE.Mesh; const orig = m.material as THREE.MeshStandardMaterial;
-  const material = createAnimalMaterial({ map: orig.map!, maskA, maskB, stats: REGION_NAMES.map((n) => (n === 'fixed' ? null : stats.stats[n] ?? null)), outline: stats.outline });
+  const material = createAnimalMaterial({ map: orig.map!, maskA, maskB, maskC, stats: REGION_NAMES.map((n) => (n === 'fixed' ? null : stats.stats[n] ?? null)), outline: stats.outline });
   orig.dispose(); m.material = material;
   const lookTex: Partial<Record<LookId, Promise<{ ovA: THREE.Texture | null; ovB: THREE.Texture | null }>>> = {};
   const getLook = (l: LookId) => (lookTex[l] ??= Promise.all([loadTex(`${base}/${animal}.look-${l}.A.png`).catch(() => null), looksMeta?.looks[l]?.tint ? loadTex(`${base}/${animal}.look-${l}.B.png`).catch(() => null) : Promise.resolve(null)]).then(([ovA, ovB]) => ({ ovA, ovB })));
@@ -43,10 +43,13 @@ export async function loadAnimal3d(animal: ProfileAnimalId, base: string = ANIMA
     const my = ++stamp; const tints = tintsOf(animal, colour);
     if (!look || !LOOK_IDS.includes(look)) { material.setTints(tints); material.setLook(null); return; }
     const tx = await getLook(look); if (my !== stamp) return;
-    material.setTints(recolourTintsFor(animal, look, tints));
+    const rt = recolourTintsFor(animal, look, tints);
+    // blush-off looks: the blush region takes the fur colour measured on THIS model (the 2D constant is the painting's fur, Tripo's re-bake is lighter / different)
+    if (looksMeta?.blushFur && rt[7] && tints[7] && (rt[7].L !== tints[7].L || rt[7].C !== tints[7].C || rt[7].h !== tints[7].h)) rt[7] = looksMeta.blushFur;
+    material.setTints(rt);
     const byName: Record<string, Tint> = {}; REGION_NAMES.forEach((n, i) => { const t = tints[i]; if (t) byName[n] = t; });
     const tn = looksMeta?.looks[look]?.tint; material.setLook({ ovA: tx.ovA, ovB: tx.ovB, tint: tn ? resolveTint(tn, byName) : null });
   };
   const idx = m.geometry.index; const triangles = idx ? idx.count / 3 : m.geometry.attributes.position.count / 3;
-  return { animal, root: gltf.scene, material, setStyle, triangles, dispose() { m.geometry.dispose(); material.dispose(); maskA.dispose(); maskB.dispose(); orig.map?.dispose(); } };
+  return { animal, root: gltf.scene, material, setStyle, triangles, dispose() { m.geometry.dispose(); material.dispose(); maskA.dispose(); maskB.dispose(); maskC.dispose(); orig.map?.dispose(); } };
 }

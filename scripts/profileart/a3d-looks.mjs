@@ -7,7 +7,7 @@
 //   <animal>.looks.json        : per look { tint: name | null, tintOpacityFromSprite, blushOff tints are computed at runtime by lookTints() }
 import { writeFileSync } from 'node:fs';
 import { ROOT, SOURCES, loadAnimal, readJson, sharp, statsArray, tintsFor } from '../profile/io.mjs';
-import { recolourPixels } from '../profile/recolour-core.mjs';
+import { recolourPixels, rgbToOklab } from '../profile/recolour-core.mjs';
 import { LOOK_IDS, compositePlacements, placementsFor, fixesOf, lookTints, eraseLashes, cleanCheeks } from '../profile/looks-core.mjs';
 import { buildAtlas } from './a3d-atlas.mjs';
 const [animal, glbPath, outDir] = process.argv.slice(2);
@@ -33,7 +33,13 @@ const globalProj = (o) => [cal.cx + (POS[o * 3] - (mx0 + mx1) / 2) * cal.sx, cal
 let sc = 0; if (lenses.length === 2 && comps[1].length >= 40) { const dxm = lenses[1][0] - lenses[0][0], dxa = aR.cx - aL.cx; sc = dxa / dxm; }
 if (sc && Math.abs(sc / cal.sx - 1) < 0.2) {
   const ctrM = [(lenses[0][0] + lenses[1][0]) / 2, (lenses[0][1] + lenses[1][1]) / 2], ctrA = [(aL.cx + aR.cx) / 2, (aL.cy + aR.cy) / 2];
-  proj = (o) => [ctrA[0] + (POS[o * 3] - ctrM[0]) * sc, ctrA[1] - (POS[o * 3 + 1] - ctrM[1]) * sc];
+  const proj0 = (o) => [ctrA[0] + (POS[o * 3] - ctrM[0]) * sc, ctrA[1] - (POS[o * 3 + 1] - ctrM[1]) * sc];
+  // per-lens residual: the 3D head is not the painting (the lenses differ a little in size / height), so the similarity is corrected by the offset that puts EACH lens centre exactly on its anchor,
+  // blended by the texel's x between the two lenses (outside them the nearer lens's offset): brow accents and lashes then sit on their lens on both sides.
+  const p0L = [ctrA[0] + (lenses[0][0] - ctrM[0]) * sc, ctrA[1] - (lenses[0][1] - ctrM[1]) * sc], p0R = [ctrA[0] + (lenses[1][0] - ctrM[0]) * sc, ctrA[1] - (lenses[1][1] - ctrM[1]) * sc];
+  const rL = [aL.cx - p0L[0], aL.cy - p0L[1]], rR = [aR.cx - p0R[0], aR.cy - p0R[1]]; console.log('lens residual px', rL.map((v) => +v.toFixed(1)), rR.map((v) => +v.toFixed(1)));
+  const ON = process.env.A3D_LENSRES !== '0';
+  proj = (o) => { const p = proj0(o); if (!ON) return p; const t = Math.min(1, Math.max(0, (POS[o * 3] - lenses[0][0]) / (lenses[1][0] - lenses[0][0]))); return [p[0] + rL[0] + (rR[0] - rL[0]) * t, p[1] + rL[1] + (rR[1] - rL[1]) * t]; };
 } else { mode = 'global'; proj = globalProj; }
 console.log('projection', mode, 'lenses', lenses.map((l) => l.map((v) => +v.toFixed(3))), 'sizes', comps.slice(0, 3).map((c) => c.length), 'scale px/unit', sc.toFixed(1), 'global', cal.sx.toFixed(1));
 // ---- 2. visibility (z-buffer in image space) for front-facing texels of the head band
@@ -81,9 +87,20 @@ for (const look of LOOK_IDS) {
   }
   // dilate 2 px so bilinear filtering / mips do not pull transparent black in at the edges
   const dil = (buf) => { const out = Buffer.from(buf); for (let it = 0; it < 2; it++) { const src = Buffer.from(out); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const o = y * W + x; if (src[o * 4 + 3]) continue; for (const q of [o - 1, o + 1, o - W, o + W]) if (src[q * 4 + 3]) { out[o * 4] = src[q * 4]; out[o * 4 + 1] = src[q * 4 + 1]; out[o * 4 + 2] = src[q * 4 + 2]; break; } } } return out; };
-  await sharp(dil(A_), { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 9 }).toFile(`${outDir}/${animal}.look-${look}.A.png`);
-  if (tx) await sharp(dil(B_), { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 9 }).toFile(`${outDir}/${animal}.look-${look}.B.png`);
+  // opaque RGB PNGs (no alpha channel: iOS Safari premultiplies alpha PNGs on decode and loses the colour under low / zero alpha): A = colour (top) over alpha as grey (bottom), 1024 x 2048; B = R shading, G alpha, B 0
+  const dA = dil(A_), stack = Buffer.alloc(W * H * 2 * 3); for (let o = 0; o < W * H; o++) { stack[o * 3] = dA[o * 4]; stack[o * 3 + 1] = dA[o * 4 + 1]; stack[o * 3 + 2] = dA[o * 4 + 2]; const q = (W * H + o) * 3; stack[q] = stack[q + 1] = stack[q + 2] = dA[o * 4 + 3]; }
+  await sharp(stack, { raw: { width: W, height: H * 2, channels: 3 } }).png({ compressionLevel: 9 }).toFile(`${outDir}/${animal}.look-${look}.A.png`);
+  if (tx) { const dB = dil(B_), rg = Buffer.alloc(W * H * 3); for (let o = 0; o < W * H; o++) { rg[o * 3] = dB[o * 4]; rg[o * 3 + 1] = dB[o * 4 + 3]; } await sharp(rg, { raw: { width: W, height: H, channels: 3 } }).png({ compressionLevel: 9 }).toFile(`${outDir}/${animal}.look-${look}.B.png`); }
   meta[look] = { projection: mode, tint: tintNames[0] ?? null, texelsA: nA, texelsB: nB, fixes: fix };
   console.log(look, 'A', nA, 'B', nB, 'tint', tintNames[0] ?? '-');
 }
-writeFileSync(`${outDir}/${animal}.looks.json`, JSON.stringify({ animal, projection: mode, lensesModel: lenses, scale: sc, looks: meta }, null, 1));
+// blush-off looks: the colour of the fur AROUND the blush / cheek region, measured on the 3D albedo (the 2D constant is the painting's fur; Tripo's re-bake differs). Ring = 3..12 texels outside the blush
+// weight, not cheek, front-facing, light (no outline / whisker / glass): mean in OKLab -> { L, C, h } (null without a blush region).
+let blushFur = null;
+{ const mc = await sharp(`${outDir}/${animal}.maskC.png`).removeAlpha().raw().toBuffer({ resolveWithObject: true }), mb = await sharp(`${outDir}/${animal}.maskB.png`).removeAlpha().raw().toBuffer(); const MS = mc.info.width, F = W / MS;
+  const wb = (o) => mc.data[((((o / W) | 0) / F | 0) * MS + (((o % W) / F) | 0)) * 3] / 255, wc = (o) => mb[((((o / W) | 0) / F | 0) * MS + (((o % W) / F) | 0)) * 3 + 2] / 255;
+  const bl = new Uint8Array(W * H); let nb = 0; for (let o = 0; o < W * H; o++) if (cover[o] && wb(o) > 0.5) { bl[o] = 1; nb++; }
+  if (nb > 150) { const near = (r) => { let cur = bl.slice(); for (let it = 0; it < r; it++) { const nx = cur.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const o = y * W + x; if (!cur[o] && (cur[o - 1] || cur[o + 1] || cur[o - W] || cur[o + W])) nx[o] = 1; } cur = nx; } return cur; }; const n3 = near(3), n12 = near(12);
+    let sl = 0, sa = 0, sb = 0, n = 0; for (let o = 0; o < W * H; o++) { if (!cover[o] || !n12[o] || n3[o] || NRM[o * 3 + 2] < 0.3 || wc(o) > 0.2 || wb(o) > 0.05) continue; if (TD[o * 3] + TD[o * 3 + 1] + TD[o * 3 + 2] < 330) continue; const q = rgbToOklab(TD[o * 3], TD[o * 3 + 1], TD[o * 3 + 2]); sl += q[0]; sa += q[1]; sb += q[2]; n++; }
+    if (n > 60) blushFur = { L: +(sl / n).toFixed(4), C: +(Math.hypot(sa, sb) / n).toFixed(4), h: +((((Math.atan2(sb, sa) * 180) / Math.PI) + 360) % 360).toFixed(2) }; console.log('blush fur (3D ring)', JSON.stringify(blushFur), 'from', n, 'texels'); } }
+writeFileSync(`${outDir}/${animal}.looks.json`, JSON.stringify({ animal, projection: mode, lensesModel: lenses, scale: sc, blushFur, looks: meta }, null, 1));

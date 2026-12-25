@@ -11,8 +11,10 @@ const json = (f: string) => JSON.parse(readFileSync(`${DIR}/${f}`, 'utf8'));
 describe('animal3d assets', () => {
   for (const a of PROFILE_ANIMAL_IDS) {
     it(`${a}: files, stats, looks`, () => {
-      for (const f of ['glb', 'maskA.png', 'maskB.png', 'stats.json', 'looks.json']) expect(existsSync(`${DIR}/${a}.${f}`), `${a}.${f}`).toBe(true);
+      for (const f of ['glb', 'maskA.png', 'maskB.png', 'maskC.png', 'stats.json', 'looks.json']) expect(existsSync(`${DIR}/${a}.${f}`), `${a}.${f}`).toBe(true);
       expect(statSync(`${DIR}/${a}.glb`).size).toBeLessThan(900_000);
+      // masks and overlays are opaque RGB PNGs (colour type 2, no alpha): iOS Safari decodes alpha PNGs premultiplied
+      for (const f of ['maskA.png', 'maskB.png', 'maskC.png', ...LOOK_IDS.map((l) => `look-${l}.A.png`)]) expect(readFileSync(`${DIR}/${a}.${f}`)[25], `${a}.${f} colour type`).toBe(2);
       const st = json(`${a}.stats.json`).stats as Record<string, { L: number; C: number; h: number; texels: number }>;
       for (const r of ['robe', 'trim', 'boot']) expect(st[r], `${a} region ${r}`).toBeTruthy();
       for (const [name, s] of Object.entries(st)) { expect(REGION_NAMES as readonly string[]).toContain(name); expect(s.L).toBeGreaterThan(0); expect(s.L).toBeLessThan(1); expect(s.C).toBeGreaterThanOrEqual(0); expect(s.texels).toBeGreaterThan(100); }

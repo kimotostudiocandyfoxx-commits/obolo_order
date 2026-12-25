@@ -18,14 +18,15 @@ const gltf = await new GLTFLoader().loadAsync(`${base}/${animal}.glb`);
 const NAMES = ['fixed', 'robe', 'trim', 'boot', 'ear', 'forehead', 'cheek', 'blush', 'tail'];
 let mesh: THREE.Mesh | null = null; gltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh && !mesh) mesh = o as THREE.Mesh; });
 const orig = (mesh as unknown as THREE.Mesh).material as THREE.MeshStandardMaterial;
-const mat = createAnimalMaterial({ map: orig.map!, maskA: await loadTex(`${base}/${animal}.maskA.png`), maskB: await loadTex(`${base}/${animal}.maskB.png`), stats: NAMES.map((n) => (n === 'fixed' ? null : stats.stats[n] ?? null)), shade: +(q.get('shade') ?? 0), outline: q.get('olo') ? { lo: +q.get('olo')!, hi: +q.get('ohi')! } : stats.outline });
+const mat = createAnimalMaterial({ map: orig.map!, maskA: await loadTex(`${base}/${animal}.maskA.png`), maskB: await loadTex(`${base}/${animal}.maskB.png`), maskC: await loadTex(`${base}/${animal}.maskC.png`), stats: NAMES.map((n) => (n === 'fixed' ? null : stats.stats[n] ?? null)), shade: +(q.get('shade') ?? 0), outline: q.get('olo') ? { lo: +q.get('olo')!, hi: +q.get('ohi')! } : stats.outline });
 const looksMeta = await (await fetch(`${base}/${animal}.looks.json`)).json().catch(() => null);
 const looksTex: Record<string, { ovA: THREE.Texture | null; ovB: THREE.Texture | null }> = {};
 if (looksMeta) for (const l of ['soft', 'normal', 'bold']) looksTex[l] = { ovA: await loadTex(`${base}/${animal}.look-${l}.A.png`), ovB: looksMeta.looks[l].tint ? await loadTex(`${base}/${animal}.look-${l}.B.png`) : null };
 const applyColourLook = (colour: string, look: string | null) => {
   const tints = tintsOf(animal as any, colour as any);
   if (!look || !looksTex[look]) { mat.setTints(tints); mat.setLook(null); return; }
-  mat.setTints(recolourTintsFor(animal as any, look as any, tints));
+  const rt = recolourTintsFor(animal as any, look as any, tints).slice(); if (looksMeta?.blushFur && rt[7] && tints[7] && (rt[7]!.L !== tints[7]!.L || rt[7]!.C !== tints[7]!.C || rt[7]!.h !== tints[7]!.h)) rt[7] = looksMeta.blushFur;
+  mat.setTints(rt);
   const byName: Record<string, any> = {}; NAMES.forEach((n, i) => { if (tints[i]) byName[n] = tints[i]; });
   const tn = looksMeta.looks[look].tint; mat.setLook({ ovA: looksTex[look].ovA, ovB: looksTex[look].ovB, tint: tn ? resolveTint(tn, byName) : null });
 };

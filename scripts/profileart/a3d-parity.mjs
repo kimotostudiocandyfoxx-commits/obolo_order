@@ -13,11 +13,11 @@ const [animal, dir, dumpPrefix, ...cols] = process.argv.slice(2);
 const doc = await new NodeIO().registerExtensions(ALL_EXTENSIONS).read(`${dir}/${animal}.glb`);
 const tex = await sharp(Buffer.from(doc.getRoot().listMaterials()[0].getBaseColorTexture().getImage())).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 const W = tex.info.width, H = tex.info.height, TD = tex.data;
-const mA = (await sharp(`${dir}/${animal}.maskA.png`).ensureAlpha().raw().toBuffer()), mB = (await sharp(`${dir}/${animal}.maskB.png`).ensureAlpha().raw().toBuffer());
+const mA = (await sharp(`${dir}/${animal}.maskA.png`).removeAlpha().raw().toBuffer()), mB = (await sharp(`${dir}/${animal}.maskB.png`).removeAlpha().raw().toBuffer()), mC = (await sharp(`${dir}/${animal}.maskC.png`).removeAlpha().raw().toBuffer());
 const S = JSON.parse(readFileSync(`${dir}/${animal}.stats.json`, 'utf8')); const NAMES = ['fixed', 'robe', 'trim', 'boot', 'ear', 'forehead', 'cheek', 'blush', 'tail'];
 const stats3 = NAMES.map((n) => (S.stats[n] ? { L: S.stats[n].L, C: S.stats[n].C, h: S.stats[n].h } : null));
-const MW = Math.sqrt(mA.length / 4); // mask size (512 or 1024): bilinear like the GPU
-const wOf = (o, k) => { const x = ((o % W) + 0.5) * MW / W - 0.5, y = (Math.floor(o / W) + 0.5) * MW / H - 0.5; const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0; let s = 0; for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const xx = Math.min(MW - 1, Math.max(0, x0 + i)), yy = Math.min(MW - 1, Math.max(0, y0 + j)); const q = (yy * MW + xx) * 4; s += (i ? fx : 1 - fx) * (j ? fy : 1 - fy) * (k <= 4 ? mA[q + k - 1] : mB[q + k - 5]); } return s / 255; };
+const MW = Math.sqrt(mA.length / 3); // mask size (512 or 1024): bilinear like the GPU
+const wOf = (o, k) => { const x = ((o % W) + 0.5) * MW / W - 0.5, y = (Math.floor(o / W) + 0.5) * MW / H - 0.5; const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0; let s = 0; for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const xx = Math.min(MW - 1, Math.max(0, x0 + i)), yy = Math.min(MW - 1, Math.max(0, y0 + j)); const q = (yy * MW + xx) * 3; s += (i ? fx : 1 - fx) * (j ? fy : 1 - fy) * (k <= 3 ? mA[q + k - 1] : k <= 6 ? mB[q + k - 4] : mC[q + k - 7]); } return s / 255; };
 const smooth = (a, b, x) => { const t = x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a); return t * t * (3 - 2 * t); };
 function cpu(tints) { // same maths as the shader, per texel
   const out = new Uint8Array(W * H * 3);
