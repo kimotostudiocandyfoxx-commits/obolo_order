@@ -210,6 +210,8 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     const fmesh = new THREE.Mesh(keep(fg), fm); fmesh.frustumCulled = false; group.add(fmesh);
   }
   hullT = hulls;
+  // generated hall: a short gold bracket from each column to its banner rod (the cloth hung in the air beside the shaft)
+  if (GEN) for (const c of HALL_COLUMNS) { const dir = c.x < 0 ? 1 : -1; stone.push(paint(new THREE.BoxGeometry(0.62, 0.07, 0.07), PAL.gold, T(c.x + dir * 0.74, 8.12, c.z))); stone.push(paint(new THREE.SphereGeometry(0.06, 6, 4), PAL.goldD, T(c.x + dir * 0.45, 8.12, c.z))); }
   // ---- plain cream stone plinths between the columns and the walls (no plants) ----
   for (const sx of [-1, 1]) for (const z of [11.0, 7.2, 3.4, -0.4, -3.8, -7.4]) {
     const x = sx * (B.x1 - 0.85);
