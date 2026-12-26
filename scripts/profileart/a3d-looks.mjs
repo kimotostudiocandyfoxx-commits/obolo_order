@@ -13,7 +13,7 @@ import { buildAtlas } from './a3d-atlas.mjs';
 const [animal, glbPath, outDir] = process.argv.slice(2);
 const A = await buildAtlas(glbPath); const { W, H, cover, POS, NRM, TD } = A;
 const S = JSON.parse((await import('node:fs')).readFileSync(`${outDir}/${animal}.stats.json`, 'utf8'));
-const data = readJson('apps/web/lib/profile/looks.json'); const an = data.anchors[animal];
+const data = readJson('apps/web/lib/profile/looks.json'); const an = structuredClone(data.anchors[animal]);
 const base = await loadAnimal(animal); const AW = base.w, AH = base.h;
 const sprites = {}; for (const name of Object.keys(data.sprites)) { const { data: d, info } = await sharp(`${ROOT}/design/spec/moon-core/profile-default/looks/${name}.png`).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); sprites[name] = { w: info.width, h: info.height, data: new Uint8ClampedArray(d.buffer, d.byteOffset, d.length) }; }
 // ---- 1. find the two lens centres on the model (near-black glass texels facing the front), map them onto the art's lens anchors
@@ -27,7 +27,7 @@ const cen = (m) => { let x = 0, y = 0; for (const o of m) { x += POS[o * 3]; y +
 let comps = [], lenses = [];
 for (const thr of [105, 150, 200]) { comps = findLenses(thr); lenses = comps.slice(0, 2).map(cen).sort((a, b) => a[0] - b[0]); if (comps.length >= 2 && comps[1].length >= 40 && Math.abs(lenses[1][0] - lenses[0][0]) > 0.06 && Math.abs(lenses[1][1] - lenses[0][1]) < 0.05 && comps[0].length / comps[1].length < 2.5) break; comps = comps.length ? comps : []; }
 const aL = an.lensL, aR = an.lensR;
-let proj, mode = 'lenses';
+let proj, projXY = null, mode = 'lenses';
 const cal = S.calibration; let mx0 = 1e9, mx1 = -1e9; for (let o = 0; o < W * H; o++) if (cover[o]) { mx0 = Math.min(mx0, POS[o * 3]); mx1 = Math.max(mx1, POS[o * 3]); }
 const globalProj = (o) => [cal.cx + (POS[o * 3] - (mx0 + mx1) / 2) * cal.sx, cal.by - POS[o * 3 + 1] * cal.sy];
 let sc = 0; if (lenses.length === 2 && comps[1].length >= 40) { const dxm = lenses[1][0] - lenses[0][0], dxa = aR.cx - aL.cx; sc = dxa / dxm; }
@@ -39,7 +39,8 @@ if (sc && Math.abs(sc / cal.sx - 1) < 0.2) {
   const p0L = [ctrA[0] + (lenses[0][0] - ctrM[0]) * sc, ctrA[1] - (lenses[0][1] - ctrM[1]) * sc], p0R = [ctrA[0] + (lenses[1][0] - ctrM[0]) * sc, ctrA[1] - (lenses[1][1] - ctrM[1]) * sc];
   const rL = [aL.cx - p0L[0], aL.cy - p0L[1]], rR = [aR.cx - p0R[0], aR.cy - p0R[1]]; console.log('lens residual px', rL.map((v) => +v.toFixed(1)), rR.map((v) => +v.toFixed(1)));
   const ON = process.env.A3D_LENSRES !== '0';
-  proj = (o) => { const p = proj0(o); if (!ON) return p; const t = Math.min(1, Math.max(0, (POS[o * 3] - lenses[0][0]) / (lenses[1][0] - lenses[0][0]))); return [p[0] + rL[0] + (rR[0] - rL[0]) * t, p[1] + rL[1] + (rR[1] - rL[1]) * t]; };
+  projXY = (mx, my) => { const p = [ctrA[0] + (mx - ctrM[0]) * sc, ctrA[1] - (my - ctrM[1]) * sc]; if (!ON) return p; const t = Math.min(1, Math.max(0, (mx - lenses[0][0]) / (lenses[1][0] - lenses[0][0]))); return [p[0] + rL[0] + (rR[0] - rL[0]) * t, p[1] + rL[1] + (rR[1] - rL[1]) * t]; };
+  proj = (o) => projXY(POS[o * 3], POS[o * 3 + 1]);
 } else { mode = 'global'; proj = globalProj; }
 console.log('projection', mode, 'lenses', lenses.map((l) => l.map((v) => +v.toFixed(3))), 'sizes', comps.slice(0, 3).map((c) => c.length), 'scale px/unit', sc.toFixed(1), 'global', cal.sx.toFixed(1));
 // ---- 2. visibility (z-buffer in image space) for front-facing texels of the head band
@@ -47,6 +48,16 @@ const ZB = new Float32Array(AW * AH).fill(-1e9); const px = new Int32Array(W * H
 for (let o = 0; o < W * H; o++) { if (!cover[o] || NRM[o * 3 + 2] < 0.2) continue; const [x, y] = proj(o); const xi = Math.round(x), yi = Math.round(y); if (xi < 0 || yi < 0 || xi >= AW || yi >= AH) continue; px[o] = yi * AW + xi; if (POS[o * 3 + 2] > ZB[px[o]]) ZB[px[o]] = POS[o * 3 + 2]; }
 const headMin = (lenses.length === 2 ? Math.min(lenses[0][1], lenses[1][1]) : 0.8) - 0.2;
 const eligible = (o) => px[o] >= 0 && NRM[o * 3 + 2] > 0.3 && POS[o * 3 + 1] > headMin && POS[o * 3 + 2] >= ZB[px[o]] - 0.03;
+// ---- 2c. cheek fit (env A3D_CHEEKFIT=1; cat): the 2D cheek anchors (art frame) land beside the 3D blush when the model's face is not the painting's (the cat's right swirl sat 0.03 units too far out,
+// the left 0.02 too high, i.e. the two swirls were not mirror images). The blush region of the 3D mask (maskC R > 0.5, front-facing) gives where the cheeks really are; the two centroids are mirrored about
+// the face midline (mean x) at their mean height, so the swirls / blush sprites / cheek clean-up are symmetric and on the blush, and are projected with the same lens-calibrated map.
+if (process.env.A3D_CHEEKFIT === '1' && projXY && an.blush) {
+  const mc = await sharp(`${outDir}/${animal}.maskC.png`).removeAlpha().raw().toBuffer({ resolveWithObject: true }); const MS = mc.info.width, FS = W / MS;
+  const wbl = (o) => mc.data[((((o / W) | 0) / FS | 0) * MS + (((o % W) / FS) | 0)) * 3] / 255; const mid = (lenses[0][0] + lenses[1][0]) / 2; const acc = [[0, 0, 0], [0, 0, 0]];
+  for (let o = 0; o < W * H; o++) { if (!eligible(o) || wbl(o) < 0.5) continue; const a = acc[POS[o * 3] < mid ? 0 : 1]; a[0] += POS[o * 3]; a[1] += POS[o * 3 + 1]; a[2]++; }
+  if (acc[0][2] > 100 && acc[1][2] > 100) { const xl = acc[0][0] / acc[0][2], xr = acc[1][0] / acc[1][2], ym = (acc[0][1] / acc[0][2] + acc[1][1] / acc[1][2]) / 2, xm = (xl + xr) / 2, d = (xr - xl) / 2;
+    const was = an.blush.map((b) => [b.cx, b.cy]); for (const [i, sgn] of [[0, -1], [1, 1]]) { const [x, y] = projXY(xm + sgn * d, ym); an.blush[i] = { ...an.blush[i], cx: +x.toFixed(1), cy: +y.toFixed(1) }; }
+    console.log('cheek fit: anchors', JSON.stringify(was), '->', JSON.stringify(an.blush.map((b) => [b.cx, b.cy])), 'model mirror x', xm.toFixed(3), 'half-gap', d.toFixed(3), 'y', ym.toFixed(3)); } }
 // ---- 2b. colour match: the 3D albedo is not the art (Tripo re-bakes the painting), so a fur fill taken from the art would show as a lighter / darker disc.
 // F = the visible 3D texels splatted into the art frame (nearest, head band only); offset = smooth (F - art) measured away from the patch, added to the patch colours.
 const F = new Float32Array(AW * AH * 3), FV = new Float32Array(AW * AH);

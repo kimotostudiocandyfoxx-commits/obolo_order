@@ -9,18 +9,21 @@ W=${1:?workdir}; shift; ALL="dog cat rabbit sheep wolf deer hamster koala"; A=${
 declare -A RAW=([dog]=dogtripo [cat]=cattripo2 [rabbit]=rabbittripo2 [sheep]=sheeptripo2 [wolf]=wolftripo2 [deer]=deertripo2 [hamster]=hamstertripo [koala]=koalatripo)
 declare -A ENVS=(
  [wolf]="A3D_ISLAND=1 A3D_TAILZ=-0.1 A3D_BOOTY=0.21"
- [cat]="A3D_ISLAND=1 A3D_MAROON=1 A3D_MAROONL0=0.42 A3D_MAROONL=0.76 A3D_MAROONC=0.045 A3D_MAROONH=38 A3D_MAROONR=1 A3D_MAROONHALO=4 A3D_MAROONWIN=10 A3D_MAROONFUR=1 A3D_MAROONBODY=0.6"
+ [cat]="A3D_CHEEKFIT=1 A3D_ISLAND=1 A3D_MAROON=1 A3D_MAROONL0=0.42 A3D_MAROONL=0.76 A3D_MAROONC=0.045 A3D_MAROONH=38 A3D_MAROONR=1 A3D_MAROONHALO=4 A3D_MAROONWIN=10 A3D_MAROONFUR=1 A3D_MAROONBODY=0.6"
  [rabbit]="A3D_ISLAND=1 A3D_BALL=0.052 A3D_BALLK=1.15 A3D_MAROON=1 A3D_MAROONL0=0.3 A3D_MAROONL=0.62 A3D_MAROONC=0.05 A3D_MAROONH=65 A3D_MAROONR=1 A3D_MAROONHALO=4 A3D_MAROONWIN=10 A3D_MAROONFUR=1 A3D_MAROONBODY=0.6"
  [sheep]="A3D_STRIPEL=0.14 A3D_BALL=0.05"
  [hamster]="A3D_MAROON=1 A3D_MAROONL0=5 A3D_BACKPINK=1 A3D_MAROONFUR=0 A3D_MAROONWIN=8 A3D_MAROONHALO=0 A3D_CUTBOX=0.15,0.3,0.1,0.3,-0.15,0.06"
  [dog]="A3D_ISLAND=1 A3D_STRIPEL=0.06 A3D_STRIPED=0.06"
  [deer]="A3D_EARX=0.13"
  [koala]="A3D_ISLAND=1 A3D_STRIPEL=0.04 A3D_STRIPED=0.05")
+# geometry fix before the masks: sheep = the stray third paw in one sleeve mouth (box x0,x1,y0,y1,z0,z1 + shrink), see a3d-fixpaw.mjs
+declare -A PAW=([sheep]="0.07,0.26,0.28,0.46,-0.05,0.16 0.7")
 mkdir -p $W/out $W/base
 for a in $A; do
   node scripts/profileart/a3d-process.mjs $W/raw/${RAW[$a]}.raw.glb $W/base/$a.glb --yaw -90 > $W/base/$a.process.log
+  if [ -n "${PAW[$a]}" ]; then node scripts/profileart/a3d-fixpaw.mjs $W/base/$a.glb $W/base/$a.paw.glb ${PAW[$a]} > $W/base/$a.paw.log && mv $W/base/$a.paw.glb $W/base/$a.glb; fi
   cp $W/base/$a.glb $W/out/$a.glb
   env ${ENVS[$a]} node scripts/profileart/a3d-masks.mjs $a $W/out/$a.glb $W/out > $W/out/$a.masks.log
-  node scripts/profileart/a3d-looks.mjs $a $W/out/$a.glb $W/out > $W/out/$a.looks.log
+  env ${ENVS[$a]} node scripts/profileart/a3d-looks.mjs $a $W/out/$a.glb $W/out > $W/out/$a.looks.log
   echo "$a done"
 done
