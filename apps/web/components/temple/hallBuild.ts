@@ -6,6 +6,7 @@ import { loadGateGlb } from './gateAssets';
 import { paintedTex, FLOOR_WASH, washAt, PAL, backWallTex, bannerTex, columnTex, daySkyTex, domeSkyTex, floorTex, hallWallTex, medallionTex, roofSkyTex, wallTex, type FloorId } from './templeArt';
 import { buildRocket, type RocketBuild, type RocketData } from '@/components/moon3d/rocketModel';
 import { ROCKET } from '@/lib/moon3d/rocket';
+import { HALL_CEIL, LAUNCH_AT } from '@/lib/temple/launch';
 
 /**
  * The hall's geometry, built once. Everything static is merged by material and its colours are baked into the vertices (a soft three-step shade from the normal, no lights, no shadow maps):
@@ -28,6 +29,13 @@ export type HallBuild = {
   loadGen: () => Promise<boolean>;
   /** the shared brown brush-outline material (inverted hull); null when ?outline=0 */
   outlineMat: THREE.Material | null;
+  /** the roof's hole for the launch (x, z of its centre, radius; radius 0 = the glass is whole): the roof, its frame and grid, and the crack picture discard inside it (lib/temple/launch.ts) */
+  hole: THREE.Uniform<THREE.Vector4>;
+  /** the world height of the rocket's tip at rest (null until the Moon rocket model is in) */
+  rocketTip: () => number | null;
+  /** the Moon rocket's model once it is in (its flight / door API, components/moon3d/rocketModel.ts) and the height the dais holds it at */
+  rocketBuild: () => RocketBuild | null;
+  rocketBaseY: () => number;
   update: (t: number) => void;
   tris: () => number;
   dispose: () => void;
@@ -36,6 +44,32 @@ export type HallBuild = {
 const LIGHT = new THREE.Vector3(-0.42, 0.8, 0.44).normalize();
 const col = (c: THREE.ColorRepresentation) => new THREE.Color(c);
 export type Part = THREE.BufferGeometry;
+
+/**
+ * The roof's HOLE for the launch cinematic (lib/temple/launch.ts): a jagged, star-shaped hole discarded in the fragment shader (no geometry change, no extra draw), centre and radius in `uHole` (x, z, radius).
+ * The edge is an 11-point star of random radii (a glass break, not a circle) with a pale rim. `roofOnly` keeps it to fragments near the ceiling (the stone draw holds the whole hall: only the roof frame and
+ * its grid may open). Chains after the globe bend (it adds its own vertex code to the same material); the program key says so.
+ */
+export function holeify<M extends THREE.Material>(m: M, uHole: THREE.Uniform<THREE.Vector4>, o: { roofOnly?: boolean; rim?: boolean } = {}): M {
+  const prev = m.onBeforeCompile, k0 = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (sh, r) => {
+    prev?.call(m, sh, r);
+    sh.uniforms.uHole = uHole;
+    sh.vertexShader = 'varying vec3 vHolePos;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvHolePos = position;');
+    const ceil = HALL_CEIL.toFixed(2);
+    sh.fragmentShader = `uniform vec4 uHole;\nvarying vec3 vHolePos;\nfloat hHash(float n){ return fract(sin(n * 12.9898) * 43758.5453); }\n` + sh.fragmentShader
+      .replace('void main() {', `void main() {
+  vec2 hd = vHolePos.xz - uHole.xy; float hl = length(hd), he = 0.0;
+  if (uHole.z > 0.0${o.roofOnly ? ` && vHolePos.y > ${ceil} - 0.3` : ''}) {
+    float s = (atan(hd.y, hd.x) / 6.2831853 + 0.5) * 11.0, i = floor(s), f = fract(s);
+    he = uHole.z * (0.6 + 0.4 * mix(hHash(mod(i, 11.0)), hHash(mod(i + 1.0, 11.0)), f));
+    if (hl < he) discard;
+  }`);
+    if (o.rim) sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  if (he > 0.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), (1.0 - smoothstep(he, he + 0.22, hl)) * 0.9);');
+  };
+  m.customProgramCacheKey = () => k0() + 'hole' + (o.roofOnly ? 'r' : '') + (o.rim ? 'm' : '');
+  return m;
+}
 
 /** a geometry moved by `m`, its colours baked: `c` (a colour, or a function of the vertex position in the part's own space) shaded by the normal */
 export function paint(geo: Part, c: THREE.ColorRepresentation | ((p: THREE.Vector3) => THREE.ColorRepresentation), m?: THREE.Matrix4, k = 1, alpha?: (p: THREE.Vector3) => number): Part {
@@ -85,9 +119,10 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
   const keep = <T2 extends { dispose(): void }>(x: T2) => (disposables.push(x), x);
   const group = new THREE.Group();
   group.name = 'hall';
+  const uHole = new THREE.Uniform(new THREE.Vector4(LAUNCH_AT.x, LAUNCH_AT.z, 0, 0));
   const seg = o.light ? 0.7 : 1;
   const radial = (n: number) => Math.max(8, Math.round(n * seg));
-  const CEIL = 10.4, W = B.x1 - B.x0, LEN = B.z1 - B.z0, CX = (B.x0 + B.x1) / 2;
+  const CEIL = HALL_CEIL, W = B.x1 - B.x0, LEN = B.z1 - B.z0, CX = (B.x0 + B.x1) / 2;
   const DOME = { x: 0, y: CEIL, z: -2.5, r: 4.4 };
   const stone: Part[] = [];
   // ---- brown brush outline: inverted hulls of the BIG shapes only (column shafts / bases / capitals, dais steps, desks, lanterns), ONE merged draw with one shared material. The hull is pushed out along the
@@ -251,7 +286,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     for (let j = 0; j <= gz; j++) { const z = B.z0 + ROOF + ((B.z1 - B.z0 - 2 * ROOF) * j) / gz; stone.push(paint(new THREE.BoxGeometry(B.x1 - B.x0 - 2 * ROOF, 0.045, 0.045), '#ecdcae', T((B.x0 + B.x1) / 2, CEIL - 0.04, z))); }
   }
   const stoneGeo = keep(merge(stone));
-  const stoneMat = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true }), 'tstone'));
+  const stoneMat = keep(holeify(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true }), 'tstone'), uHole, { roofOnly: true }));
   const stoneMesh = new THREE.Mesh(stoneGeo, stoneMat);
   stoneMesh.frustumCulled = false;
   group.add(stoneMesh);
@@ -379,10 +414,10 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
       { const p = rg2.attributes.position as THREE.BufferAttribute, uv = rg2.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - B.x0) / W, 1 - (p.getZ(i) - B.z0) / LEN); }
       dg.translate(-DOME.x, -DOME.y, -DOME.z); dg.scale(1.02, 1.02, 1.02); dg.translate(DOME.x, DOME.y, DOME.z); // a hair outside the gold ribs (r 4.4) so they never z-fight with the painted sky
       const dmesh = new THREE.Mesh(keep(dg), keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(domeSkyTex()), side: THREE.DoubleSide }), 'tdome')));
-      const rmesh = new THREE.Mesh(keep(rg2), keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(roofSkyTex()), side: THREE.DoubleSide }), 'troof')));
+      const rmesh = new THREE.Mesh(keep(rg2), keep(holeify(o.decorate(new THREE.MeshBasicMaterial({ map: keep(roofSkyTex()), side: THREE.DoubleSide }), 'troof'), uHole, { rim: true })));
       for (const m of [dmesh, rmesh]) { m.frustumCulled = false; group.add(m); }
     } else {
-      const gm = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 'tglass'));
+      const gm = keep(holeify(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 'tglass'), uHole, { roofOnly: true, rim: true }));
       const glass = new THREE.Mesh(keep(flatAll), gm); glass.renderOrder = 3; glass.frustumCulled = false; group.add(glass);
     }
     const hm = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 'tshaft'));
@@ -478,6 +513,15 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     }
   };
 
+  /** the height of the rocket's tip at rest in the hall (null while the procedural stand-in is up) */
+  const rocketTip = (): number | null => {
+    const hull = moonRocket?.group.getObjectByName('rocket') as THREE.Mesh | undefined;
+    if (!moonRocket || !hull) return null;
+    const saved = rocket.position.y; rocket.position.y = rocketY; group.updateMatrixWorld(true);
+    moonRocket.update(0); const b = new THREE.Box3().setFromObject(hull); rocket.position.y = saved; group.updateMatrixWorld(true);
+    return b.max.y;
+  };
+
   // ---- the generated pieces: the rocket dais with its stairs, the three station pedestals, the twelve ringed-planet wall lamps (public/temple/hall/*.glb, processed by gate-process.mjs: front on +z, base on y=0) ----
   let genLoaded = false;
   const loadGen = async (): Promise<boolean> => {
@@ -551,5 +595,5 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     }
   };
   const tris = () => { let n = 0; group.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh) { const g = m.geometry; n += g.index ? g.index.count / 3 : g.attributes.position.count / 3; } }); return Math.round(n); };
-  return { group, sky, rocket, stoneMat, setRocket, loadGen, outlineMat, icons, pulses, update, tris, dispose: () => { group.removeFromParent(); for (const d of disposables) d.dispose(); } };
+  return { group, sky, rocket, stoneMat, setRocket, loadGen, outlineMat, icons, pulses, hole: uHole, rocketTip, rocketBuild: () => moonRocket, rocketBaseY: () => rocketY, update, tris, dispose: () => { group.removeFromParent(); for (const d of disposables) d.dispose(); } };
 }

@@ -16,6 +16,7 @@ import { buildGate, type GateBuild } from './gateBuild';
 import type { FloorId } from './templeArt';
 import { loadRocketGlb } from '@/components/moon3d/rocketModel';
 import { buildMonban, type Monban } from './monban';
+import { createHallLaunch, type HallLaunch } from './hallLaunch';
 
 /**
  * The Temple's 3D scene (stage T1: the hall). Built like the Moon plaza (components/moon3d/moonWorld.ts) and sharing its pieces: the same standing Moon body hero with the member's own head and
@@ -71,7 +72,14 @@ export type TempleOpts = {
   intro?: boolean;
   /** reduced motion: no arrival swoop (the camera starts at its walking view) */
   reduced?: boolean;
+  /** the rocket launch (lib/temple/launch.ts): the seam (the Moon's onLaunchComplete: true = the host took over, the world waits for launch.restore()), and the launch starting / ending */
+  onLaunchComplete?: () => boolean | void;
+  onLaunchState?: (active: boolean) => void;
+  /** the hero is within reach of the rocket (the host shows 「のる」) */
+  onNear?: (near: boolean) => void;
 };
+/** how close (world units, from the rocket's centre; the dais' collider is 4.25) the hero has to be for 「のる」 to show */
+export const ROCKET_NEAR = 6.3;
 /** the hall's camera: a little lower and wider than the Moon's (33 deg, 30 J, fov 38) so the columns, the ring and the rocket are in view; the controls are the Moon's */
 export { HALL_CAM, GATE_CAM };
 /** the roll of the floor relative to the Moon's JUP_BEND: gentle (the hall is long) */
@@ -98,12 +106,13 @@ export function createTempleWorld(o: TempleOpts) {
   scene.add(sun);
   BEND.uBend.value = JUP_BEND * HERO_H * (o.bendK ?? (isGate ? GATE_BEND_K : HALL_BEND_K));
 
+  let launch: HallLaunch | null = null;
   const hall: HallBuild | null = isGate ? null : buildHall({ area: A, light: o.light, decorate: (m, k) => bend(m, k), floor: o.floor, lamp: o.lamp, outline: o.outline, reduced: o.reduced, gen: o.hallGen });
   const gateB: GateBuild | null = isGate ? buildGate({ area: A, light: o.light, decorate: (m, k) => bend(m, k), outline: o.outline, gen: o.gateGen, meadow: o.meadow }) : null;
   const env = (hall ?? gateB)!;
   // the Moon's rocket model (same loader/cache as the plaza); the procedural one stands in until it arrives (or if it never does). The gate front preloads it for the hall behind the door.
   if (hall && o.hallGen) void hall.loadGen().then((ok) => { if (!gone && ok) recompile(); });
-  void loadRocketGlb().then((d) => { if (!gone && d && hall) { hall.setRocket(d); recompile(); } });
+  void loadRocketGlb().then((d) => { if (!gone && d && hall) { hall.setRocket(d); recompile(); warmLaunch(); } });
   scene.add(env.sky, env.group);
     const monban: Monban | null = !hall || !A.monban ? null : buildMonban({ decorate: (m, k) => bend(m, k), stoneMat: hall.stoneMat, at: A.monban, outlineMat: hall.outlineMat, model: o.monbanModel !== false, variant: o.monbanVariant, height: o.monbanH, onModel: () => { if (!gone) recompile(); } });
   if (monban) scene.add(monban.group);
@@ -141,6 +150,11 @@ export function createTempleWorld(o: TempleOpts) {
     console.warn('temple: the standing Moon body could not be built: using a plain stand-in');
     h.dispose(); standIn = makeStandIn(); player.add(standIn); heroReady = true; recompile();
   })();
+
+  // ---- the rocket launch (components/temple/hallLaunch.ts): the glass, the shards, the cover; hidden objects until a launch plays ----
+  const extras = hall ? Object.values(hall.pulses) : []; // the station markers are not seen from the launch camera: off while it plays (draw budget)
+  if (hall) launch = createHallLaunch({ scene, cam, decorate: (m, k) => bend(m, k), hall, player, reduced: !!o.reduced, hero: () => ({ x: st.x, z: st.z }), onComplete: o.onLaunchComplete, onState: (a) => { for (const m of extras) m.visible = !a; if (monban) monban.group.visible = !a; o.onLaunchState?.(a); } });
+  const warmLaunch = () => { if (!launch || gone) return; launch.warm(true); renderer.compile(scene, cam); launch.warm(false); };
 
   // ---- state ----
   const st = newWalk(A);
@@ -206,7 +220,7 @@ export function createTempleWorld(o: TempleOpts) {
   let steerL = 0, runBlend = 0;
   let goal: { id: StationId; to: { x: number; z: number }; t0: number; lastD: number; stuck: number } | null = null;
   const anchor = () => { const a = screenB(P.x, 0.45, P.z); const b = o.canvas.getBoundingClientRect(); return { x: a.x + b.left, y: a.y + b.top }; };
-  const blocked = () => !!o.blocked?.();
+  const blocked = () => !!o.blocked?.() || !!launch?.active();
   const steer = (x: number, y: number) => {
     if (blocked()) return;
     const a = anchor();
@@ -266,7 +280,8 @@ export function createTempleWorld(o: TempleOpts) {
     if (heroReady && introT < INTRO.seconds && !introHold) introT += dt * (dn || inp.hold ? 5 : 1); // a touch finishes the swoop quickly
     const k = ease3(Math.min(1, introT / INTRO.seconds));
     const pitch = INTRO.pitch * (Math.PI / 180) * (1 - k) + PITCH * k, dist = INTRO.dist * (1 - k) + camCfg.dist * k, lookY = INTRO.lookY * (1 - k) + 0.2 * k;
-    const tx = st.x * 0.35, tz = Math.max(A.bounds.z0 + 2.2, st.z - AHEAD * U);
+    const lf = launch?.focus();
+    const tx = lf ? lf.x : st.x * 0.35, tz = lf ? lf.z : Math.max(A.bounds.z0 + 2.2, st.z - AHEAD * U);
     focus.x += (tx - focus.x) * (1 - Math.exp(-FOLLOW_RATE * 1.2 * dt));
     focus.z += (tz - focus.z) * (1 - Math.exp(-FOLLOW_RATE * 1.2 * dt));
     BEND.uFocus.value.set(focus.x, focus.z);
@@ -274,6 +289,8 @@ export function createTempleWorld(o: TempleOpts) {
     camLook.set(focus.x, lookY, focus.z);
     // a tiny idle sway at rest (the camera breathes; none while walking or in the swoop)
     if (!o.reduced && introT >= INTRO.seconds) { const still = Math.max(0, 1 - P.speed * 3); camPos.x += Math.sin(worldT * 0.45) * 0.07 * still; camPos.y += Math.sin(worldT * 0.33 + 1) * 0.05 * still; }
+    const lc = launch?.camera();
+    if (lc) { camPos.set(lc.pos.x, lc.pos.y, lc.pos.z); camLook.set(lc.look.x, lc.look.y, lc.look.z); }
     cam.position.copy(camPos);
     cam.lookAt(camLook);
   }
@@ -285,6 +302,7 @@ export function createTempleWorld(o: TempleOpts) {
   let dbg: { pos: THREE.Vector3; look: THREE.Vector3 } | null = null;
   let tele = false;
   let cpuMs = 0;
+  let near = false;
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
     const c0 = performance.now();
@@ -323,7 +341,7 @@ export function createTempleWorld(o: TempleOpts) {
     runBlend = stepBlend(runBlend, want, dt * (inp.hold ? 1 : 0.6));
     const speedJ = running ? walkSpeedJ(SC.HERO_H_J) + (runSpeedJ(SC.HERO_H_J) - walkSpeedJ(SC.HERO_H_J)) * 0.65 : speedAt(runBlend, SC.HERO_H_J);
     const speedU = speedJ * U * SPEED_K; // the same on-screen ground speed as the Moon plaza (hall.ts speedKOf, measured by scripts/e2e/speed-compare.mjs)
-    if (!tele) stepWalk(A, st, inp, dt, speedU, speedJ * U); // the ease-in uses the Moon's own rates
+    if (!tele && !launch?.active()) stepWalk(A, st, inp, dt, speedU, speedJ * U); // the ease-in uses the Moon's own rates
     P.x = st.x; P.z = st.z; P.yaw = Math.PI - st.face;
     P.speed = Math.hypot(st.vx, st.vz);
     updateCamera(dt);
@@ -336,12 +354,15 @@ export function createTempleWorld(o: TempleOpts) {
       bodyHero.drive(sj < 0.3 ? 'idle' : rk > 0.5 ? 'run' : 'walk', P.speed, rk);
       bodyHero.tick(dt * (sj > 0.3 ? cycleRate(sj, SC.HERO_H_J) : 1));
     }
-    shadow(P.x, P.z, SC.HERO_H_U * 0.34);
+    if (player.visible) shadow(P.x, P.z, SC.HERO_H_U * 0.34);
     if (monban && A.monban && !monban.ownShadow) shadow(A.monban.x, A.monban.z, 0.62);
     for (const s of A.stations) shadow(s.x, s.z, 1.5);
     if (A.rocket) shadow(A.rocket.x, A.rocket.z, 3.0);
     if (hall) for (const c of HALL_COLUMNS) shadow(c.x, c.z, 1.9); // contact shadows at the column feet
 
+    if (launch?.active()) launch.frame(dt);
+    // 「のる」 shows when the hero stands within reach of the rocket (and a launch can play)
+    if (hall && A.rocket && o.onNear) { const nr = !launch?.active() && !!launch?.ready() && heroReady && Math.hypot(P.x - A.rocket.x, P.z - A.rocket.z) < ROCKET_NEAR; if (nr !== near) { near = nr; o.onNear(nr); } }
     monban?.update(worldT, { x: P.x, z: P.z }, dt);
     env.update(worldT);
     if (!exited && !tele) { const ex = exitAt(A, P.x, P.z); if (ex && heroReady) { exited = true; o.onExit?.(ex.to); } }
@@ -351,7 +372,7 @@ export function createTempleWorld(o: TempleOpts) {
     proj.length = 0;
     for (const s of A.stations) { const p = screenB(s.x, 1.6, s.z); proj.push({ id: s.id, x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
     if (monban && A.monban) { const p = screenB(A.monban.x, monban.headTopY + 0.15, A.monban.z); proj.push({ id: 'monban', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
-    if (A.rocket) { const p = screenB(A.rocket.x, 3.2, A.rocket.z); proj.push({ id: 'rocket', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
+    if (A.rocket) { const p = screenB(A.rocket.x, 3.2, A.rocket.z); proj.push({ id: 'rocket', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); const b = screenB(A.rocket.x, 1.9, A.rocket.z); proj.push({ id: 'rocketbtn', x: b.x, y: b.y, vis: b.z < 1 && near, px: 0 }); }
     { const p = screenB(P.x, SC.HERO_H_U + 0.1, P.z); proj.push({ id: 'hero', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
     proj.push({ id: 'intro', x: 0, y: 0, vis: true, px: Math.min(1, introT / INTRO.seconds) });
 
@@ -387,6 +408,16 @@ export function createTempleWorld(o: TempleOpts) {
     stats: () => ({ cpuMs, intro: Math.min(1, introT / INTRO.seconds), draws: lastCalls, tris: lastTris, fps, worstFrameMs: worstMs, heroReady, hallTris: env.tris(), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
     pick,
     rocket: hall?.rocket ?? null,
+    /** the rocket launch: `start()` (false when it cannot play: the model is not in, or one is playing), `at(t)` (a still: replay to t seconds and hold), `restore()` (the host is done with the hand-over), `abort()` */
+    launch: {
+      ready: () => !!launch?.ready(),
+      active: () => !!launch?.active(),
+      start: () => !!launch && launch.start({ pos: { x: camPos.x, y: camPos.y, z: camPos.z }, look: { x: camLook.x, y: camLook.y, z: camLook.z } }),
+      at: (t: number) => !!launch && launch.at(t, { pos: { x: camPos.x, y: camPos.y, z: camPos.z }, look: { x: camLook.x, y: camLook.y, z: camLook.z } }),
+      restore: () => launch?.restore(),
+      abort: () => launch?.abort(),
+      state: () => launch?.state() ?? null,
+    },
     area: A.id,
     dispose: () => {
       gone = true;
@@ -396,7 +427,7 @@ export function createTempleWorld(o: TempleOpts) {
       for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) window.removeEventListener(t, onTouch);
       document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', onBlur); o.canvas.removeEventListener('contextmenu', onCtx);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      bodyHero?.dispose(); env.dispose(); monban?.dispose(); shGeo.dispose(); shMat.dispose();
+      launch?.dispose(); bodyHero?.dispose(); env.dispose(); monban?.dispose(); shGeo.dispose(); shMat.dispose();
       renderer.dispose(); renderer.forceContextLoss();
     },
   };
