@@ -26,6 +26,14 @@ const findLenses = (thr) => {
 const cen = (m) => { let x = 0, y = 0; for (const o of m) { x += POS[o * 3]; y += POS[o * 3 + 1]; } return [x / m.length, y / m.length]; };
 let comps = [], lenses = [];
 for (const thr of [105, 150, 200]) { comps = findLenses(thr); lenses = comps.slice(0, 2).map(cen).sort((a, b) => a[0] - b[0]); if (comps.length >= 2 && comps[1].length >= 40 && Math.abs(lenses[1][0] - lenses[0][0]) > 0.06 && Math.abs(lenses[1][1] - lenses[0][1]) < 0.05 && comps[0].length / comps[1].length < 2.5) break; comps = comps.length ? comps : []; }
+// lens discs (3D): radius = 96th percentile of the glass component's distance from its centre. The fur-fill patch (lash / cheek clean-up) must never touch the glass: its lighter glint texels pass the
+// brightness test below and showed as a pale smudge on one lens (owner feedback, PROFILE-3D.md section 7d).
+const lensDisc = lenses.length === 2 ? lenses.map((c0) => { // ellipse from the 2 / 98 percentile extents of the glass-dark front texels around the rough centre (the darkest component alone is biased by the glint)
+  const xs = [], ys = []; for (let o = 0; o < W * H; o++) { if (!cover[o] || NRM[o * 3 + 2] < 0.4) continue; const x = POS[o * 3], y = POS[o * 3 + 1]; if (Math.hypot(x - c0[0], y - c0[1]) > 0.075 || TD[o * 3] + TD[o * 3 + 1] + TD[o * 3 + 2] >= 260) continue; xs.push(x); ys.push(y); }
+  xs.sort((a, b) => a - b); ys.sort((a, b) => a - b); const q = (a, p) => a[Math.floor(a.length * p)]; const x0 = q(xs, 0.02), x1 = q(xs, 0.98), y0 = q(ys, 0.02), y1 = q(ys, 0.98);
+  return { c: [(x0 + x1) / 2, (y0 + y1) / 2], rx: ((x1 - x0) / 2) * 1.12, ry: ((y1 - y0) / 2) * 1.12 }; }) : [];
+console.log('lens discs', lensDisc.map((l) => `${l.c.map((v) => v.toFixed(3))} r ${l.rx.toFixed(3)} x ${l.ry.toFixed(3)}`).join(' | '));
+const inLens = (o) => NRM[o * 3 + 2] > 0.15 && POS[o * 3 + 2] > 0.05 && lensDisc.some((l) => Math.hypot((POS[o * 3] - l.c[0]) / l.rx, (POS[o * 3 + 1] - l.c[1]) / l.ry) < 1);
 const aL = an.lensL, aR = an.lensR;
 let proj, projXY = null, mode = 'lenses';
 const cal = S.calibration; let mx0 = 1e9, mx1 = -1e9; for (let o = 0; o < W * H; o++) if (cover[o]) { mx0 = Math.min(mx0, POS[o * 3]); mx1 = Math.max(mx1, POS[o * 3]); }
@@ -91,7 +99,7 @@ for (const look of LOOK_IDS) {
     if (!eligible(o)) continue; const [x, y] = proj(o);
     const p = sample(rec, 4, x, y), pm = sample(pab, 1, x, y)[0] / 255, f = sample(fx, 4, x, y);
     // layer A = the patch (rec, alpha pm) under the fixed sprites (f, alpha fa): source-over, straight alpha out
-    const glass = TD[o * 3] + TD[o * 3 + 1] + TD[o * 3 + 2] < 210; // never paint a fur fill over the sunglasses (a few px of registration error between the 2D art and the model)
+    const glass = TD[o * 3] + TD[o * 3 + 1] + TD[o * 3 + 2] < 210 || inLens(o); // never paint a fur fill over the sunglasses (a few px of registration error between the 2D art and the model)
     const fa = f[3] > 0.003 ? f[3] : 0, pmv = pm > 0.02 && !glass ? pm : 0; const a = fa + pmv * (1 - fa);
     if (a > 0.003) { const k = 1 / a; A_[o * 4] = Math.round(Math.min(255, (f[0] * fa + p[0] * pmv * (1 - fa)) * k)); A_[o * 4 + 1] = Math.round(Math.min(255, (f[1] * fa + p[1] * pmv * (1 - fa)) * k)); A_[o * 4 + 2] = Math.round(Math.min(255, (f[2] * fa + p[2] * pmv * (1 - fa)) * k)); A_[o * 4 + 3] = Math.round(a * 255); nA++; }
     if (tx) { const t = sample(tx, 4, x, y); if (t[3] > 0.003) { B_[o * 4] = Math.round(t[0]); B_[o * 4 + 1] = Math.round(t[0]); B_[o * 4 + 2] = Math.round(t[0]); B_[o * 4 + 3] = Math.round(t[3] * 255); nB++; } }

@@ -21,7 +21,7 @@
   "soft": {
    "projection": "lenses",
    "tint": "blush",
-   "texelsA": 6597,
+   "texelsA": 6197,
    "texelsB": 3104,
    "fixes": {
     "lashOff": true
@@ -30,7 +30,7 @@
   "normal": {
    "projection": "lenses",
    "tint": null,
-   "texelsA": 6495,
+   "texelsA": 6093,
    "texelsB": 0,
    "fixes": {
     "blushOff": true,
@@ -40,7 +40,7 @@
   "bold": {
    "projection": "lenses",
    "tint": "swirl",
-   "texelsA": 6700,
+   "texelsA": 6298,
    "texelsB": 870,
    "fixes": {
     "blushOff": true,
