@@ -1,5 +1,5 @@
 {
- "yen": 174.53,
+ "yen": 191.97,
  "entries": [
   {
    "id": "base-a",
@@ -286,6 +286,46 @@
    "kind": "image",
    "yen": 3.5,
    "usd": 0.022557,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "cover-beret",
+   "kind": "image",
+   "yen": 3.48,
+   "usd": 0.022457,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "cover-bandana",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022497,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "cover-skullcap",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022492,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "cover-headband",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022487,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "cover-cap",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022492,
    "q": "medium",
    "size": "1024x1024"
   }
