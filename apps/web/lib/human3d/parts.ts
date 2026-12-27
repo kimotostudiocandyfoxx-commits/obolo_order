@@ -47,7 +47,7 @@ function cap(b: MeshBuf, h: Head, o: { s: number; phi0: (th: number) => number; 
 }
 /** curtain of hair behind the head (long / bob): half cylinder around the back from head height down to yBottom */
 function curtain(b: MeshBuf, h: Head, o: { yBottom: number; widen: number; back: number; thA: number; col: Col; hem?: (th: number) => number }) {
-  const nu = 40, nv = 10, yTop = h.c[1] + h.r[1] * 0.30;
+  const nu = 28, nv = 7, yTop = h.c[1] + h.r[1] * 0.30;
   b.grid(nu, nv, (u, v) => {
     const th = Math.PI + (u - 0.5) * 2 * o.thA * D2R, y0 = yTop, y1 = o.yBottom + (o.hem ? o.hem(th) : 0), y = y0 + (y1 - y0) * v;
     const k = 1.09 + o.widen * v * v, rx = h.r[0] * k, rz = h.r[2] * k + o.back * v; const c = o.col(th, -0.3, v);
@@ -66,19 +66,21 @@ export function buildHairBeardCover(h: Head, spec: PartSpec, robe: Lch): { geom:
     const col = hairShade(hairRGB); crownQ = HAIR_Q[spec.hair.id];
     const front = (th: number) => 1 - smooth(0.3, 1.1, Math.abs(wrapDeg(th / D2R) * D2R)); // 1 at the front, 0 at the sides / back
     switch (spec.hair.id) {
-      case 'short': cap(b, h, { s: 1.07, col, nu: 72, phi0: (th) => (8 + 26 * front(th) + 1.6 * Math.sin(th * 7) * front(th) - 24 * smooth(1.8, 2.8, Math.abs(wrapDeg(th / D2R) * D2R))) * D2R }); break;
-      case 'bob': cap(b, h, { s: 1.07, col, nu: 72, phi0: (th) => (10 + 26 * front(th) + 1.6 * Math.sin(th * 7) * front(th)) * D2R }); curtain(b, h, { yBottom: 0.735, widen: 0.12, back: 0.01, thA: 112, col, hem: (th) => 0.005 * Math.sin(th * 14) }); break;
-      case 'long': cap(b, h, { s: 1.07, col, nu: 72, phi0: (th) => (10 + 26 * front(th) + 1.6 * Math.sin(th * 7) * front(th)) * D2R }); curtain(b, h, { yBottom: 0.585, widen: 0.22, back: 0.045, thA: 116, col, hem: (th) => 0.010 * Math.sin(th * 9) }); break;
-      case 'curls': cap(b, h, { s: 1.36, col: hairShade(hairRGB, 40), nu: 72, nv: 16, phi0: (th) => (24 - 40 * (1 - front(th)) * smooth(0.5, 2.2, Math.abs(wrapDeg(th / D2R) * D2R))) * D2R, bump: (th, ph) => 0.03 * Math.sin(th * 13) * Math.sin(ph * 11 + 1) + 0.015 * Math.sin(th * 29 + ph * 7), ramp: 0.12 }); break;
-      case 'bun': cap(b, h, { s: 1.07, col, phi0: (th) => (10 + 22 * front(th)) * D2R }); b.ball([0, h.c[1] + h.r[1] * 1.0 + 0.03, -h.r[2] * 0.25], [0.062, 0.055, 0.062], (n) => { const k = 0.86 + 0.14 * n[1] + 0.07 * Math.sin(n[0] * 8 + n[2] * 5); return [clamp(hairRGB[0] * k, 0, 1), clamp(hairRGB[1] * k, 0, 1), clamp(hairRGB[2] * k, 0, 1)]; }, 14, 10); break;
+      case 'short': cap(b, h, { s: 1.07, col, nu: 72, nv: 7, phi0: (th) => (8 + 26 * front(th) + 1.6 * Math.sin(th * 7) * front(th) - 24 * smooth(1.8, 2.8, Math.abs(wrapDeg(th / D2R) * D2R))) * D2R }); break;
+      case 'bob': cap(b, h, { s: 1.07, col, nu: 72, nv: 7, phi0: (th) => (10 + 26 * front(th) + 1.6 * Math.sin(th * 7) * front(th)) * D2R }); curtain(b, h, { yBottom: 0.735, widen: 0.12, back: 0.01, thA: 112, col, hem: (th) => 0.005 * Math.sin(th * 14) }); break;
+      case 'long': cap(b, h, { s: 1.07, col, nu: 72, nv: 7, phi0: (th) => (10 + 26 * front(th) + 1.6 * Math.sin(th * 7) * front(th)) * D2R }); curtain(b, h, { yBottom: 0.585, widen: 0.22, back: 0.045, thA: 116, col, hem: (th) => 0.010 * Math.sin(th * 9) }); break;
+      case 'curls': cap(b, h, { s: 1.36, col: hairShade(hairRGB, 40), nu: 72, nv: 10, phi0: (th) => (24 - 40 * (1 - front(th)) * smooth(0.5, 2.2, Math.abs(wrapDeg(th / D2R) * D2R))) * D2R, bump: (th, ph) => 0.03 * Math.sin(th * 13) * Math.sin(ph * 11 + 1) + 0.015 * Math.sin(th * 29 + ph * 7), ramp: 0.12 }); break;
+      case 'bun': cap(b, h, { s: 1.07, col, nu: 72, nv: 7, phi0: (th) => (10 + 22 * front(th)) * D2R }); b.ball([0, h.c[1] + h.r[1] * 1.0 + 0.03, -h.r[2] * 0.25], [0.062, 0.055, 0.062], (n) => { const k = 0.86 + 0.14 * n[1] + 0.07 * Math.sin(n[0] * 8 + n[2] * 5); return [clamp(hairRGB[0] * k, 0, 1), clamp(hairRGB[1] * k, 0, 1), clamp(hairRGB[2] * k, 0, 1)]; }, 14, 10); break;
     }
   }
   // ---- beard (colour = hair colour or its own)
   if (spec.beard) {
     const bc = spec.beard.c === 'same' ? (spec.hair ? spec.hair.c : 1) : spec.beard.c, rgb = hexToSrgb(HAIR_HEX[bc]); const col = hairShade(rgb, 30);
-    const mouthHole = (th: number, ph: number) => (th / (14 * D2R)) ** 2 + ((ph + 34 * D2R) / (7 * D2R)) ** 2 < 1;
     if (spec.beard.id === 'full') {
-      b.grid(44, 12, (u, v) => { const th = (u - 0.5) * 200 * D2R, a = Math.abs(th) / (100 * D2R); const top = (-21 + 21 * smooth(0.55, 0.9, a)) * D2R, bot = (-78 + 22 * smooth(0.3, 1, a)) * D2R, ph = top + (bot - top) * v; if (mouthHole(th, ph) || (a > 0.97)) return null; const s = 1.045 - 0.03 * smooth(0.7, 1, a), p = ep(h, th, ph, s), c = col(th, ph, v); return [p[0], p[1], p[2], c[0], c[1], c[2]]; });
+      // regular (azimuth, elevation) grid, 4 x 3 degrees: the mouth window |azimuth| < 24, elevation down to -45 sits on grid lines (a clean opening, the 2D beard is also drawn under the omega mouth); sideburns rise to the lens line
+      b.grid(50, 19, (u, v) => { const thd = (u - 0.5) * 200, phd = -21 - v * 57, a = Math.abs(thd) / 100; if (Math.abs(thd) > 96) return null;
+        const top = -21 + 21 * smooth(0.55, 0.9, a), bot = -78 + 22 * smooth(0.3, 1, a); if (phd > top + 1e-6 || phd < bot - 1e-6) return null; if (Math.abs(thd) < 23.99 && phd > -44.99) return null;
+        const th = thd * D2R, ph = phd * D2R, s = 1.045 - 0.03 * smooth(0.7, 1, a), p = ep(h, th, ph, s), c = col(th, ph, v); return [p[0], p[1], p[2], c[0], c[1], c[2]]; });
     } else {
       b.grid(14, 6, (u, v) => { const th = (u - 0.5) * 34 * D2R, ph = (-44 - 34 * v) * D2R; const s = 1.05 + 0.045 * Math.sin(v * Math.PI) * (1 - Math.abs(u - 0.5) * 1.5), p = ep(h, th, ph, s), c = col(th, ph, v); return [p[0], p[1], p[2], c[0], c[1], c[2]]; });
     }
@@ -91,13 +93,13 @@ export function buildHairBeardCover(h: Head, spec: PartSpec, robe: Lch): { geom:
       // head wrap: the whole ellipsoid with an oval face opening (vertices that fall inside the opening are projected onto its edge: a smooth border), then a short shoulder drape below the chin
       const AZ = 60, E0 = -6, EH = 44, EXP = 2.4;
       const col: Col = (th, ph) => shade(0.92 + 0.08 * Math.sin(th * 3 + 1) + 0.07 * Math.sin(ph * 2) * 1);
-      b.grid(72, 28, (u, v) => {
+      b.grid(40, 16, (u, v) => {
         let th = u * Math.PI * 2, ph = (-0.5 + v) * Math.PI; if (ph < -64 * D2R) return null;
         const a = wrapDeg(th / D2R) / AZ, e = (ph / D2R - E0) / EH, q = Math.abs(a) ** EXP + Math.abs(e) ** EXP;
         if (q < 1 && Math.cos(th) > 0) { const k = q > 1e-9 ? q ** (-1 / EXP) : 1e3, a2 = a === 0 && e === 0 ? 1 : a * k, e2 = a === 0 && e === 0 ? 0 : e * k; th = a2 * AZ * D2R; ph = (E0 + e2 * EH) * D2R; }
         const p = ep(h, th, ph, 1.1), c = col(th, ph, v); return [p[0], p[1], p[2], c[0], c[1], c[2]];
       });
-      b.grid(40, 8, (u, v) => { const th = u * Math.PI * 2, e = Math.sqrt(v), y = 0.72 - v * 0.115 + 0.008 * Math.sin(th * 5) * v, c = col(th, -1.2, v * 0.5), rx = h.r[0] * 1.05 + (0.2 - h.r[0] * 1.05) * e, rz = h.r[2] * 1.0 + (0.175 - h.r[2] * 1.0) * e; return [rx * Math.sin(th), y, rz * Math.cos(th), c[0], c[1], c[2]]; });
+      b.grid(24, 5, (u, v) => { const th = u * Math.PI * 2, e = Math.sqrt(v), y = 0.72 - v * 0.115 + 0.008 * Math.sin(th * 5) * v, c = col(th, -1.2, v * 0.5), rx = h.r[0] * 1.05 + (0.2 - h.r[0] * 1.05) * e, rz = h.r[2] * 1.0 + (0.175 - h.r[2] * 1.0) * e; return [rx * Math.sin(th), y, rz * Math.cos(th), c[0], c[1], c[2]]; });
     } else {
       // turban: a thick rolled cap with diagonal wrap bands and a brow roll
       const col: Col = (th, ph, v) => shade(0.88 + 0.12 * Math.sin((th * 2.2 + ph * 7) * 2.2) );

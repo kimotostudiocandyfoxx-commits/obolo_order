@@ -11,8 +11,12 @@ const cam = new THREE.PerspectiveCamera(+(q.get('fov') ?? 22), W / H, 0.05, 50);
 // orthographic front camera of the 2D art frame (1024 x 1536 canvas: x = (X - 508) / 1270.5, y = (1449 - Y) / 1294), for the 3D-vs-2D parity numbers
 const ortho = new THREE.OrthographicCamera(-508 / 1270.5, (1024 - 508) / 1270.5, 1449 / 1294, (1449 - 1536) / 1294, 0.1, 20); ortho.position.set(0, 0, 5);
 const human = await loadHuman3d(q.get('base') ?? 'human3d'); scene.add(human.root);
+// UV-space dump: the human material on a full-screen quad whose uv = the pixel (1024 x 1024 canvas): the output is the recoloured albedo atlas texel by texel (for the 3D-vs-2D region parity)
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), human.material); const ocam = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0, 2); ocam.position.z = 1;
+{ const g = quad.geometry as THREE.PlaneGeometry, uv = g.attributes.uv, pp = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pp.getX(i) + 0.5, 0.5 - pp.getY(i)); }
 (window as unknown as { __h3d: unknown }).__h3d = {
   ready: true,
+  async uvdump(spec: HumanSpec) { await human.setSpec(spec); const sc = new THREE.Scene(); sc.add(quad); renderer.render(sc, ocam); },
   async show(spec: HumanSpec, yawDeg: number, o: { y?: number; dist?: number; fov?: number; x?: number; ortho?: boolean; span?: number } = {}) {
     await human.setSpec(spec); human.root.rotation.y = (yawDeg * Math.PI) / 180;
     if (o.ortho) { scene.background = new THREE.Color('#ff00ff'); human.root.rotation.y = 0; renderer.render(scene, ortho); scene.background = new THREE.Color(q.get('bg') ?? '#f3ecd9'); return; }

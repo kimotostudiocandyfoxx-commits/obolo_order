@@ -35,7 +35,7 @@ export function Human3dLab() {
     el.appendChild(renderer.domElement); renderer.domElement.style.touchAction = 'none';
     const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') ? `#${q.get('bg')}` : '#f3ecd9');
     const cam = new THREE.PerspectiveCamera(22, W() / H(), 0.05, 50);
-    const frame = () => { const t = Math.tan((cam.fov * Math.PI) / 360), d = Math.max(4.2, ((0.62 / 2) * 1.15) / (t * cam.aspect)); cam.position.set(0, 0.36, d); cam.lookAt(0, 0.36, 0); }; frame();
+    const frame = () => { const t = Math.tan((cam.fov * Math.PI) / 360), d = Math.max(4.2, ((0.8 / 2) * 1.15) / (t * cam.aspect)); cam.position.set(0, 0.36, d); cam.lookAt(0, 0.36, 0); }; frame();
     let cur: Human3d | null = null; let yaw = Number(q.get('view') ?? 0); let auto = q.get('turn') !== '0'; let drag: number | null = null; let raf = 0; let last = performance.now();
     api.current = { set(h) { if (cur) { scene.remove(cur.root); cur.dispose(); } cur = h; scene.add(h.root); }, spec(s) { void cur?.setSpec(s); } };
     const onDown = (e: PointerEvent) => { drag = e.clientX; auto = false; }, onMove = (e: PointerEvent) => { if (drag != null) { yaw += (e.clientX - drag) * 0.6; drag = e.clientX; } }, onUp = () => { drag = null; };
