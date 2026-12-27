@@ -1,3 +1,4 @@
+// SUPERSEDED by hparts-regions2.py (round 2): kept for history.
 // region map of the frozen human base: ids (same numbering idea as the animals, plus 9 = skin): 1 robe, 3 boot cuff, 7 blush, 9 skin. 0 = fixed.
 //   node scripts/profile/hparts-regions.mjs <base.webp> <out region png> <out glasses png json>
 import { sharp, W, H } from './hparts-lib.mjs';

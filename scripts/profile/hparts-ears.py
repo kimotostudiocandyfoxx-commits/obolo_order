@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SUPERSEDED by hparts-ears2.py (round 2, anchored parts): kept for history.
 """E1: cut the 8 animal ears (outer fur + inner = region 4) free from the animal art and place them on the human head anchor.
 usage: hparts-ears.py <outdir>   -> <animal>.png (RGBA, trimmed), <animal>.lab.png (region ids, same trim), ears.meta.json
  ear = foreground (flat-background flood fill) inside the hand-set ear boxes, outside the animal head ellipse (soft 14 px root band that fades into the head so the ear grows out of the hair)
@@ -7,7 +8,8 @@ usage: hparts-ears.py <outdir>   -> <animal>.png (RGBA, trimmed), <animal>.lab.p
 import sys, json, numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
-R = '/tmp/claude-0/wt-hparts/'
+import os
+R = os.environ.get('HP_ROOT', '.') + '/'
 S = {'dog':'design/concepts/animal-robe/final-set12/g12-dog3.webp','cat':'design/concepts/animal-robe/final-set12/g12-cat.webp','rabbit':'design/concepts/animal-robe/final-set9/f9-rabbit.webp','sheep':'design/concepts/animal-robe/final-set12/g12-sheep.webp','wolf':'design/concepts/animal-robe/final-set9/f9-wolf-R.webp','deer':'design/concepts/animal-robe/final-set12/g12-deer.webp','hamster':'design/concepts/animal-robe/final-set12/g15-hamster-H1.webp','koala':'design/concepts/animal-robe/final-set12/g12-koala.webp'}
 HEAD = {'dog':[525,375,235,160],'cat':[512,360,235,165],'rabbit':[510,375,235,160],'sheep':[515,375,235,160],'wolf':[505,380,230,160],'deer':[510,375,235,160],'hamster':[510,375,245,160],'koala':[510,375,240,165]}
 # ear boxes (x0,y0,x1,y1) in animal-image pixels, left and right
