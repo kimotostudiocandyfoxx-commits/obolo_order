@@ -292,6 +292,78 @@
    "note": "re-roll of q5"
   },
   {
+   "id": "p1-om",
+   "stage": 4,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed omega-shaped mouth. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, THE MOUTH stays EXACTLY the animals' mouth from the first two reference pictures: a small clear omega (w-shaped) mouth made of two small soft round arcs side by side, drawn in the same fine brown line, placed where the mouth belongs (if the person has a beard or moustache, the little w mouth is still clearly visible on top of or just below it); NOT a plain curved smile line, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a Japanese girl of about 17: round soft face, fair skin, small narrow single-lidded eyes, long straight black hair with heavy blunt bangs down to the eyebrows and long sides past the shoulders. The robe colour is soft SAKURA PINK (about #F5889E); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p1-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 11.9,
+   "note": "omega mouth variant of p1"
+  },
+  {
+   "id": "p2-om",
+   "stage": 4,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed omega-shaped mouth. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, THE MOUTH stays EXACTLY the animals' mouth from the first two reference pictures: a small clear omega (w-shaped) mouth made of two small soft round arcs side by side, drawn in the same fine brown line, placed where the mouth belongs (if the person has a beard or moustache, the little w mouth is still clearly visible on top of or just below it); NOT a plain curved smile line, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a Black teenage boy of about 16: very dark brown skin, short tightly curled black hair, strong brows, a slight smile. The robe colour is soft WAKABA SAGE-OLIVE GREEN (about #BBCD82); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p2-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 11.9,
+   "note": "omega mouth variant of p2"
+  },
+  {
+   "id": "p7-om",
+   "stage": 4,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed omega-shaped mouth. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, THE MOUTH stays EXACTLY the animals' mouth from the first two reference pictures: a small clear omega (w-shaped) mouth made of two small soft round arcs side by side, drawn in the same fine brown line, placed where the mouth belongs (if the person has a beard or moustache, the little w mouth is still clearly visible on top of or just below it); NOT a plain curved smile line, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a Japanese woman of about 72: short white-grey hair, gentle wrinkles, a kind face (her thin round glasses are replaced by the round sunglasses). The robe colour is soft TAMAGO BUTTER YELLOW (about #FBD76A); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p7-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 11.9,
+   "note": "omega mouth variant of p7"
+  },
+  {
+   "id": "q4-om",
+   "stage": 4,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed omega-shaped mouth. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, THE MOUTH stays EXACTLY the animals' mouth from the first two reference pictures: a small clear omega (w-shaped) mouth made of two small soft round arcs side by side, drawn in the same fine brown line, placed where the mouth belongs (if the person has a beard or moustache, the little w mouth is still clearly visible on top of or just below it); NOT a plain curved smile line, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a Middle Eastern woman of about 30: light olive skin, a deep green hijab covering all her hair and neck (KEEP the hijab; the hood lies folded down on the shoulders behind it). The robe colour is soft FUJI LAVENDER (about #D1B5F7); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts7/refs/q4-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 11.9,
+   "note": "omega mouth variant of q4"
+  },
+  {
    "id": "p1sheet",
    "stage": 3,
    "kind": "image",
