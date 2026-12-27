@@ -1,0 +1,1 @@
+{"id": "hair-wavy", "offset": [233, 104], "size": [550, 478], "areaPx": 104878, "gates": {"faceDrift255": 2.13, "faceDiffRaw255": 5.47, "lensOverlapPx": 11, "haloBrightFrac": 0.1618, "haloDarkFrac": 0.0, "mirrorIoU": 0.762, "bboxMarginMin": 104, "webpKB": 27.5}, "sym": true}

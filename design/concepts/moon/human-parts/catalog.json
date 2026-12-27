@@ -310,6 +310,222 @@
    "gates": {
     "webpKB": 1.4
    }
+  },
+  "hair-bob": {
+   "slot": "hair",
+   "offset": [
+    259,
+    113
+   ],
+   "size": [
+    504,
+    422
+   ],
+   "file": "hair-bob.webp",
+   "gates": {
+    "faceDrift255": 2.77,
+    "faceDiffRaw255": 6.1,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0621,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.97,
+    "bboxMarginMin": 113,
+    "webpKB": 21.3
+   },
+   "sym": true,
+   "p1": true
+  },
+  "hair-ponytail": {
+   "slot": "hair",
+   "offset": [
+    307,
+    72
+   ],
+   "size": [
+    517,
+    519
+   ],
+   "file": "hair-ponytail.webp",
+   "gates": {
+    "faceDrift255": 2.22,
+    "faceDiffRaw255": 5.83,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0233,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.307,
+    "bboxMarginMin": 72,
+    "webpKB": 22.9
+   },
+   "sym": false,
+   "p1": true
+  },
+  "hair-bun": {
+   "slot": "hair",
+   "offset": [
+    306,
+    56
+   ],
+   "size": [
+    409,
+    352
+   ],
+   "file": "hair-bun.webp",
+   "gates": {
+    "faceDrift255": 3.34,
+    "faceDiffRaw255": 6.21,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.2317,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.927,
+    "bboxMarginMin": 56,
+    "webpKB": 14.9
+   },
+   "sym": true,
+   "p1": true
+  },
+  "hair-twintails": {
+   "slot": "hair",
+   "offset": [
+    185,
+    138
+   ],
+   "size": [
+    654,
+    484
+   ],
+   "file": "hair-twintails.webp",
+   "gates": {
+    "faceDrift255": 2.47,
+    "faceDiffRaw255": 6.14,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0861,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.945,
+    "bboxMarginMin": 138,
+    "webpKB": 38.6
+   },
+   "sym": true,
+   "p1": true
+  },
+  "hair-wavy": {
+   "slot": "hair",
+   "offset": [
+    233,
+    104
+   ],
+   "size": [
+    550,
+    478
+   ],
+   "file": "hair-wavy.webp",
+   "gates": {
+    "faceDrift255": 2.13,
+    "faceDiffRaw255": 5.47,
+    "lensOverlapPx": 11,
+    "haloBrightFrac": 0.1618,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.762,
+    "bboxMarginMin": 104,
+    "webpKB": 27.5
+   },
+   "sym": true,
+   "p1": true
+  },
+  "hair-twists": {
+   "slot": "hair",
+   "offset": [
+    256,
+    105
+   ],
+   "size": [
+    508,
+    433
+   ],
+   "file": "hair-twists.webp",
+   "gates": {
+    "faceDrift255": 3.46,
+    "faceDiffRaw255": 6.9,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.1297,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.858,
+    "bboxMarginMin": 105,
+    "webpKB": 26.9
+   },
+   "sym": true,
+   "p1": true
+  },
+  "hair-boxbraids": {
+   "slot": "hair",
+   "offset": [
+    251,
+    140
+   ],
+   "size": [
+    519,
+    665
+   ],
+   "file": "hair-boxbraids.webp",
+   "gates": {
+    "faceDrift255": 3.65,
+    "faceDiffRaw255": 6.55,
+    "lensOverlapPx": 73,
+    "haloBrightFrac": 0.2579,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.904,
+    "bboxMarginMin": 140,
+    "webpKB": 40.9
+   },
+   "sym": true,
+   "p1": true
+  },
+  "hair-locs": {
+   "slot": "hair",
+   "offset": [
+    241,
+    52
+   ],
+   "size": [
+    532,
+    674
+   ],
+   "file": "hair-locs.webp",
+   "gates": {
+    "faceDrift255": 2.76,
+    "faceDiffRaw255": 6.18,
+    "lensOverlapPx": 4,
+    "haloBrightFrac": 0.1793,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.78,
+    "bboxMarginMin": 52,
+    "webpKB": 48.8
+   },
+   "sym": true,
+   "p1": true
+  },
+  "beard-stubble": {
+   "slot": "beard",
+   "offset": [
+    314,
+    410
+   ],
+   "size": [
+    394,
+    150
+   ],
+   "file": "beard-stubble.webp",
+   "gates": {
+    "faceDrift255": 4.56,
+    "faceDiffRaw255": 8.82,
+    "lensOverlapPx": 45,
+    "haloBrightFrac": 0.2128,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.938,
+    "bboxMarginMin": 314,
+    "webpKB": 11.3
+   },
+   "sym": true,
+   "p1": true
   }
  },
  "contours": {

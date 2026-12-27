@@ -1,0 +1,1 @@
+{"id": "hair-locs", "offset": [241, 52], "size": [532, 674], "areaPx": 139873, "gates": {"faceDrift255": 2.76, "faceDiffRaw255": 6.18, "lensOverlapPx": 4, "haloBrightFrac": 0.1793, "haloDarkFrac": 0.0, "mirrorIoU": 0.78, "bboxMarginMin": 52, "webpKB": 48.8}, "sym": true}

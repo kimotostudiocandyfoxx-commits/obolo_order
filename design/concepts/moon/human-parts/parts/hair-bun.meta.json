@@ -1,0 +1,1 @@
+{"id": "hair-bun", "offset": [306, 56], "size": [409, 352], "areaPx": 45380, "gates": {"faceDrift255": 3.34, "faceDiffRaw255": 6.21, "lensOverlapPx": 0, "haloBrightFrac": 0.2317, "haloDarkFrac": 0.0, "mirrorIoU": 0.927, "bboxMarginMin": 56, "webpKB": 14.9}, "sym": true}

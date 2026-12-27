@@ -1,0 +1,1 @@
+{"id": "hair-bob", "offset": [259, 113], "size": [504, 422], "areaPx": 100901, "gates": {"faceDrift255": 2.77, "faceDiffRaw255": 6.1, "lensOverlapPx": 0, "haloBrightFrac": 0.0621, "haloDarkFrac": 0.0, "mirrorIoU": 0.97, "bboxMarginMin": 113, "webpKB": 21.3}, "sym": true}

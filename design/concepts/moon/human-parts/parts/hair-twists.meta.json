@@ -1,0 +1,1 @@
+{"id": "hair-twists", "offset": [256, 105], "size": [508, 433], "areaPx": 74552, "gates": {"faceDrift255": 3.46, "faceDiffRaw255": 6.9, "lensOverlapPx": 0, "haloBrightFrac": 0.1297, "haloDarkFrac": 0.0, "mirrorIoU": 0.858, "bboxMarginMin": 105, "webpKB": 26.9}, "sym": true}

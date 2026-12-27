@@ -1,0 +1,1 @@
+{"id": "beard-stubble", "offset": [314, 410], "size": [394, 150], "areaPx": 23602, "gates": {"faceDrift255": 4.56, "faceDiffRaw255": 8.82, "lensOverlapPx": 45, "haloBrightFrac": 0.2128, "haloDarkFrac": 0.0, "mirrorIoU": 0.938, "bboxMarginMin": 314, "webpKB": 11.3}, "sym": true}
