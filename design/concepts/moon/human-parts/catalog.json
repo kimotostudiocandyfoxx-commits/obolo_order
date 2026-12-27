@@ -4,7 +4,7 @@
   1024,
   1536
  ],
- "note": "E1 experiment catalog (not the production catalog)",
+ "note": "Human parts maker, P1 production catalog (contours baked in puffy*/; all parts of this catalog are contour-only except the 7 E1 parts which also live in the unwarped head)",
  "parts": {
   "beard-full": {
    "slot": "beard",
@@ -27,7 +27,13 @@
     "bboxMarginMin": 311,
     "webpKB": 8.6
    },
-   "sym": true
+   "sym": true,
+   "label": {
+    "ja": "フルひげ",
+    "en": "Full beard"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 399
   },
   "hair-braids": {
    "slot": "hair",
@@ -50,7 +56,14 @@
     "bboxMarginMin": 139,
     "webpKB": 24.8
    },
-   "sym": true
+   "sym": true,
+   "label": {
+    "ja": "みつあみ",
+    "en": "Two plaits"
+   },
+   "recolour": "hair14",
+   "earSit": "braids",
+   "crownTop": 139
   },
   "hair-curls": {
    "slot": "hair",
@@ -73,7 +86,14 @@
     "bboxMarginMin": 51,
     "webpKB": 36.7
    },
-   "sym": true
+   "sym": true,
+   "label": {
+    "ja": "アフロ",
+    "en": "Afro"
+   },
+   "recolour": "hair14",
+   "earSit": "curls",
+   "crownTop": 51
   },
   "hair-long": {
    "slot": "hair",
@@ -96,7 +116,14 @@
     "bboxMarginMin": 139,
     "webpKB": 28.4
    },
-   "sym": true
+   "sym": true,
+   "label": {
+    "ja": "ロング",
+    "en": "Long straight"
+   },
+   "recolour": "hair14",
+   "earSit": "long",
+   "crownTop": 139
   },
   "hair-short": {
    "slot": "hair",
@@ -119,7 +146,14 @@
     "bboxMarginMin": 122,
     "webpKB": 15.1
    },
-   "sym": false
+   "sym": false,
+   "label": {
+    "ja": "ショート",
+    "en": "Short side part"
+   },
+   "recolour": "hair14",
+   "earSit": "short",
+   "crownTop": 122
   },
   "hijab": {
    "slot": "cover",
@@ -142,7 +176,14 @@
     "bboxMarginMin": 143,
     "webpKB": 19.6
    },
-   "sym": true
+   "sym": true,
+   "label": {
+    "ja": "ヒジャブ",
+    "en": "Hijab"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "hijab",
+   "crownTop": 143
   },
   "turban": {
    "slot": "cover",
@@ -165,7 +206,14 @@
     "bboxMarginMin": 89,
     "webpKB": 20.4
    },
-   "sym": true
+   "sym": true,
+   "label": {
+    "ja": "ターバン",
+    "en": "Turban"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "turban",
+   "crownTop": 89
   },
   "cover-beanie": {
    "slot": "cover",
@@ -191,7 +239,14 @@
    },
    "sym": true,
    "p1": true,
-   "hidesHair": true
+   "hidesHair": true,
+   "label": {
+    "ja": "ニットぼう",
+    "en": "Beanie"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "beanie",
+   "crownTop": 95
   },
   "mark-freckles": {
    "slot": "mark",
@@ -216,7 +271,13 @@
    "p1": true,
    "gates": {
     "webpKB": 2.6
-   }
+   },
+   "label": {
+    "ja": "そばかす",
+    "en": "Freckles"
+   },
+   "recolour": "skin",
+   "crownTop": 414
   },
   "mark-moles": {
    "slot": "mark",
@@ -239,7 +300,13 @@
    "p1": true,
    "gates": {
     "webpKB": 0.4
-   }
+   },
+   "label": {
+    "ja": "ほくろ",
+    "en": "Moles"
+   },
+   "recolour": "skin",
+   "crownTop": 334
   },
   "mark-agelines": {
    "slot": "mark",
@@ -261,7 +328,13 @@
    "p1": true,
    "gates": {
     "webpKB": 1.9
-   }
+   },
+   "label": {
+    "ja": "しわ",
+    "en": "Age lines"
+   },
+   "recolour": "skin",
+   "crownTop": 259
   },
   "mark-vitiligo": {
    "slot": "mark",
@@ -285,7 +358,13 @@
    "p1": true,
    "gates": {
     "webpKB": 3.8
-   }
+   },
+   "label": {
+    "ja": "はくはん",
+    "en": "Vitiligo"
+   },
+   "recolour": "skin",
+   "crownTop": 225
   },
   "mark-birthmark": {
    "slot": "mark",
@@ -310,7 +389,13 @@
    "p1": true,
    "gates": {
     "webpKB": 1.4
-   }
+   },
+   "label": {
+    "ja": "あざ",
+    "en": "Birthmark"
+   },
+   "recolour": "skin",
+   "crownTop": 308
   },
   "hair-bob": {
    "slot": "hair",
@@ -334,7 +419,14 @@
     "webpKB": 21.3
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "ボブ",
+    "en": "Bob"
+   },
+   "recolour": "hair14",
+   "earSit": "bob",
+   "crownTop": 113
   },
   "hair-ponytail": {
    "slot": "hair",
@@ -358,7 +450,14 @@
     "webpKB": 22.9
    },
    "sym": false,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "ポニーテール",
+    "en": "Ponytail"
+   },
+   "recolour": "hair14",
+   "earSit": "ponytail",
+   "crownTop": 72
   },
   "hair-bun": {
    "slot": "hair",
@@ -382,7 +481,14 @@
     "webpKB": 14.9
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "おだんご",
+    "en": "Top bun"
+   },
+   "recolour": "hair14",
+   "earSit": "bun",
+   "crownTop": 56
   },
   "hair-twintails": {
    "slot": "hair",
@@ -406,7 +512,14 @@
     "webpKB": 38.6
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "ツインテール",
+    "en": "Twin tails"
+   },
+   "recolour": "hair14",
+   "earSit": "twintails",
+   "crownTop": 138
   },
   "hair-wavy": {
    "slot": "hair",
@@ -430,7 +543,14 @@
     "webpKB": 27.5
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "ゆるウェーブ",
+    "en": "Wavy"
+   },
+   "recolour": "hair14",
+   "earSit": "wavy",
+   "crownTop": 104
   },
   "hair-twists": {
    "slot": "hair",
@@ -454,7 +574,14 @@
     "webpKB": 26.9
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "ツイスト",
+    "en": "Twists"
+   },
+   "recolour": "hair14",
+   "earSit": "twists",
+   "crownTop": 105
   },
   "hair-boxbraids": {
    "slot": "hair",
@@ -478,7 +605,14 @@
     "webpKB": 40.9
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "ボックスブレイズ",
+    "en": "Box braids"
+   },
+   "recolour": "hair14",
+   "earSit": "boxbraids",
+   "crownTop": 140
   },
   "hair-locs": {
    "slot": "hair",
@@ -502,7 +636,14 @@
     "webpKB": 48.8
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "ロックス",
+    "en": "Locs"
+   },
+   "recolour": "hair14",
+   "earSit": "locs",
+   "crownTop": 52
   },
   "beard-stubble": {
    "slot": "beard",
@@ -526,7 +667,13 @@
     "webpKB": 11.3
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "みじかいひげ",
+    "en": "Short beard"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 410
   },
   "hair-cornrows": {
    "slot": "hair",
@@ -550,7 +697,14 @@
     "webpKB": 13.6
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "コーンロウ",
+    "en": "Cornrows"
+   },
+   "recolour": "hair14",
+   "earSit": "cornrows",
+   "crownTop": 154
   },
   "hair-undercut": {
    "slot": "hair",
@@ -574,7 +728,14 @@
     "webpKB": 13.9
    },
    "sym": false,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "ツーブロック",
+    "en": "Undercut"
+   },
+   "recolour": "hair14",
+   "earSit": "undercut",
+   "crownTop": 86
   },
   "hair-buzz": {
    "slot": "hair",
@@ -598,7 +759,14 @@
     "webpKB": 10.6
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "ボウズ",
+    "en": "Buzz cut"
+   },
+   "recolour": "hair14",
+   "earSit": "buzz",
+   "crownTop": 162
   },
   "hair-fade": {
    "slot": "hair",
@@ -622,7 +790,14 @@
     "webpKB": 12.1
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "フェード",
+    "en": "Fade"
+   },
+   "recolour": "hair14",
+   "earSit": "fade",
+   "crownTop": 136
   },
   "hair-elder": {
    "slot": "hair",
@@ -646,7 +821,14 @@
     "webpKB": 11.5
    },
    "sym": false,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "うすがみ",
+    "en": "Thin hair"
+   },
+   "recolour": "hair14",
+   "earSit": "elder",
+   "crownTop": 137
   },
   "hair-pixie": {
    "slot": "hair",
@@ -670,7 +852,14 @@
     "webpKB": 21.3
    },
    "sym": false,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "ピクシー",
+    "en": "Pixie"
+   },
+   "recolour": "hair14",
+   "earSit": "pixie",
+   "crownTop": 93
   },
   "hair-puffs": {
    "slot": "hair",
@@ -694,7 +883,14 @@
     "webpKB": 29.5
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "アフロパフ",
+    "en": "Afro puffs"
+   },
+   "recolour": "hair14",
+   "earSit": "puffs",
+   "crownTop": 70
   },
   "hair-spacebuns": {
    "slot": "hair",
@@ -718,7 +914,14 @@
     "webpKB": 18.2
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "ふたつおだんご",
+    "en": "Space buns"
+   },
+   "recolour": "hair14",
+   "earSit": "spacebuns",
+   "crownTop": 127
   },
   "beard-goatee": {
    "slot": "beard",
@@ -742,7 +945,13 @@
     "webpKB": 4.0
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "あごひげ",
+    "en": "Goatee"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 435
   },
   "beard-moustache": {
    "slot": "beard",
@@ -766,7 +975,13 @@
     "webpKB": 1.6
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "くちひげ",
+    "en": "Moustache"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 426
   },
   "beard-handlebar": {
    "slot": "beard",
@@ -790,7 +1005,13 @@
     "webpKB": 3.6
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "カールひげ",
+    "en": "Handlebar"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 419
   },
   "beard-long": {
    "slot": "beard",
@@ -814,7 +1035,13 @@
     "webpKB": 13.5
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "ながいひげ",
+    "en": "Long beard"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 389
   },
   "beard-chinstrap": {
    "slot": "beard",
@@ -838,7 +1065,13 @@
     "webpKB": 6.2
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "あごラインひげ",
+    "en": "Chin strap"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 415
   },
   "beard-mutton": {
    "slot": "beard",
@@ -862,7 +1095,13 @@
     "webpKB": 11.0
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "もみあげひげ",
+    "en": "Mutton chops"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 336
   },
   "cover-beret": {
    "slot": "cover",
@@ -888,58 +1127,80 @@
    },
    "sym": true,
    "p1": true,
-   "hidesHair": true
+   "hidesHair": true,
+   "label": {
+    "ja": "ベレーぼう",
+    "en": "Beret"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "beret",
+   "crownTop": 117
   },
   "cover-bandana": {
    "slot": "cover",
    "offset": [
-    233,
-    138
+    293,
+    134
    ],
    "size": [
-    551,
-    667
+    437,
+    417
    ],
    "file": "cover-bandana.webp",
    "gates": {
-    "faceDrift255": 40.01,
-    "faceDiffRaw255": 43.01,
-    "lensOverlapPx": 6295,
-    "haloBrightFrac": 0.2056,
-    "haloDarkFrac": 0.0754,
-    "mirrorIoU": 0.714,
-    "bboxMarginMin": 138,
-    "webpKB": 38.1
+    "faceDrift255": 2.08,
+    "faceDiffRaw255": 5.5,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0,
+    "haloDarkFrac": 0.0229,
+    "mirrorIoU": 0.947,
+    "bboxMarginMin": 134,
+    "webpKB": 15.2,
+    "shadowSkinPx": 99
    },
    "sym": true,
    "p1": true,
-   "hidesHair": true
+   "hidesHair": true,
+   "label": {
+    "ja": "バンダナ",
+    "en": "Bandana"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "bandana",
+   "crownTop": 134
   },
   "cover-skullcap": {
    "slot": "cover",
    "offset": [
-    408,
-    133
+    376,
+    138
    ],
    "size": [
-    208,
-    55
+    267,
+    81
    ],
    "file": "cover-skullcap.webp",
    "gates": {
-    "faceDrift255": 2.63,
-    "faceDiffRaw255": 5.77,
+    "faceDrift255": 2.51,
+    "faceDiffRaw255": 6.19,
     "lensOverlapPx": 0,
     "haloBrightFrac": 0.0,
-    "haloDarkFrac": 0.0083,
-    "mirrorIoU": 0.962,
-    "bboxMarginMin": 133,
-    "webpKB": 2.7,
-    "shadowSkinPx": 0
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.942,
+    "bboxMarginMin": 138,
+    "webpKB": 4.1,
+    "shadowSkinPx": 1
    },
    "sym": true,
    "p1": true,
-   "hidesHair": false
+   "hidesHair": false,
+   "label": {
+    "ja": "キッパー・クフィ風",
+    "en": "Skullcap"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "skullcap",
+   "crownTop": 138
   },
   "cover-headband": {
    "slot": "cover",
@@ -965,7 +1226,14 @@
    },
    "sym": true,
    "p1": true,
-   "hidesHair": false
+   "hidesHair": false,
+   "label": {
+    "ja": "ヘアバンド",
+    "en": "Headband"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "headband",
+   "crownTop": 207
   },
   "cover-cap": {
    "slot": "cover",
@@ -991,7 +1259,14 @@
    },
    "sym": true,
    "p1": true,
-   "hidesHair": true
+   "hidesHair": true,
+   "label": {
+    "ja": "キャップ",
+    "en": "Cap"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "cap",
+   "crownTop": 119
   }
  },
  "contours": {
@@ -1001,16 +1276,47 @@
   "ids": {
    "round": {
     "dir": "puffy",
-    "label": "\u307e\u308b"
+    "label": "まる"
    },
    "wide": {
     "dir": "puffy-wide",
-    "label": "\u3075\u3063\u304f\u3089\u6a2a\u5e83"
+    "label": "ふっくら横広"
    },
    "slim": {
     "dir": "puffy-slim",
-    "label": "\u3059\u3063\u304d\u308a"
+    "label": "すっきり"
    }
+  }
+ },
+ "compat": {
+  "note": "P1 production catalog.  Draw order (bottom to top): ears behind < base(skin, marks, look) < ears mid < beard < hair < cover < ears front < glasses.",
+  "slots": {
+   "contour": "one of ids",
+   "skin": "0..11",
+   "hair": "<=1",
+   "beard": "<=1",
+   "cover": "<=1",
+   "marks": "0..3 (any combination; skin pixels only)",
+   "ears": "8 animals",
+   "look": "soft|normal|bold|none"
+  },
+  "rules": [
+   "cover.hidesHair !== false (hijab, turban, beanie, beret, bandana, cap): the hair sprite is NOT drawn under it (the stored hair choice is kept so removing the cover restores it)",
+   "cover.hidesHair === false (skullcap, headband): hair AND cover are drawn (hair below, cover above)",
+   "ear fit situation = cover id if it hides hair, else hair id, else cover id (skullcap / headband alone), else bald (ears/ear-fit.json, key earSit)",
+   "beard is always below hair and cover; beard colour = hair colour (c \"same\") or any of the 14",
+   "marks never leave skin pixels (label 9 / 7): glasses, mouth ink, hair, beard and cover always draw above"
+  ],
+  "ears": {
+   "situationKey": "earSit",
+   "table": "ears/ear-fit.json",
+   "gate": "hparts-qa.mjs: floating ear parts = 0, ears with visible root = 0"
+  },
+  "p1": {
+   "hair": 20,
+   "beard": 8,
+   "cover": 8,
+   "marks": 5
   }
  }
 }

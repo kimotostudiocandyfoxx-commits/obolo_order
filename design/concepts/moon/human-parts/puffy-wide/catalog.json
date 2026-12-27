@@ -27,7 +27,13 @@
     "bboxMarginMin": 311,
     "webpKB": 16.1
    },
-   "sym": true
+   "sym": true,
+   "label": {
+    "ja": "\u30d5\u30eb\u3072\u3052",
+    "en": "Full beard"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 399
   },
   "hair-braids": {
    "slot": "hair",
@@ -50,7 +56,14 @@
     "bboxMarginMin": 139,
     "webpKB": 35.5
    },
-   "sym": true
+   "sym": true,
+   "label": {
+    "ja": "\u307f\u3064\u3042\u307f",
+    "en": "Two plaits"
+   },
+   "recolour": "hair14",
+   "earSit": "braids",
+   "crownTop": 139
   },
   "hair-curls": {
    "slot": "hair",
@@ -73,7 +86,14 @@
     "bboxMarginMin": 51,
     "webpKB": 53.0
    },
-   "sym": true
+   "sym": true,
+   "label": {
+    "ja": "\u30a2\u30d5\u30ed",
+    "en": "Afro"
+   },
+   "recolour": "hair14",
+   "earSit": "curls",
+   "crownTop": 51
   },
   "hair-long": {
    "slot": "hair",
@@ -96,7 +116,14 @@
     "bboxMarginMin": 139,
     "webpKB": 41.0
    },
-   "sym": true
+   "sym": true,
+   "label": {
+    "ja": "\u30ed\u30f3\u30b0",
+    "en": "Long straight"
+   },
+   "recolour": "hair14",
+   "earSit": "long",
+   "crownTop": 139
   },
   "hair-short": {
    "slot": "hair",
@@ -119,7 +146,14 @@
     "bboxMarginMin": 122,
     "webpKB": 22.0
    },
-   "sym": false
+   "sym": false,
+   "label": {
+    "ja": "\u30b7\u30e7\u30fc\u30c8",
+    "en": "Short side part"
+   },
+   "recolour": "hair14",
+   "earSit": "short",
+   "crownTop": 122
   },
   "hijab": {
    "slot": "cover",
@@ -142,7 +176,14 @@
     "bboxMarginMin": 143,
     "webpKB": 33.3
    },
-   "sym": true
+   "sym": true,
+   "label": {
+    "ja": "\u30d2\u30b8\u30e3\u30d6",
+    "en": "Hijab"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "hijab",
+   "crownTop": 143
   },
   "turban": {
    "slot": "cover",
@@ -165,7 +206,14 @@
     "bboxMarginMin": 89,
     "webpKB": 27.6
    },
-   "sym": true
+   "sym": true,
+   "label": {
+    "ja": "\u30bf\u30fc\u30d0\u30f3",
+    "en": "Turban"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "turban",
+   "crownTop": 89
   },
   "cover-beanie": {
    "slot": "cover",
@@ -186,11 +234,19 @@
     "haloDarkFrac": 0.0108,
     "mirrorIoU": 0.945,
     "bboxMarginMin": 95,
-    "webpKB": 26.1
+    "webpKB": 25.3,
+    "shadowSkinPx": 967
    },
    "sym": true,
    "p1": true,
-   "hidesHair": true
+   "hidesHair": true,
+   "label": {
+    "ja": "\u30cb\u30c3\u30c8\u307c\u3046",
+    "en": "Beanie"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "beanie",
+   "crownTop": 95
   },
   "mark-freckles": {
    "slot": "mark",
@@ -215,7 +271,13 @@
    "p1": true,
    "gates": {
     "webpKB": 3.5
-   }
+   },
+   "label": {
+    "ja": "\u305d\u3070\u304b\u3059",
+    "en": "Freckles"
+   },
+   "recolour": "skin",
+   "crownTop": 414
   },
   "mark-moles": {
    "slot": "mark",
@@ -238,7 +300,13 @@
    "p1": true,
    "gates": {
     "webpKB": 0.7
-   }
+   },
+   "label": {
+    "ja": "\u307b\u304f\u308d",
+    "en": "Moles"
+   },
+   "recolour": "skin",
+   "crownTop": 334
   },
   "mark-agelines": {
    "slot": "mark",
@@ -260,7 +328,13 @@
    "p1": true,
    "gates": {
     "webpKB": 4.1
-   }
+   },
+   "label": {
+    "ja": "\u3057\u308f",
+    "en": "Age lines"
+   },
+   "recolour": "skin",
+   "crownTop": 259
   },
   "mark-vitiligo": {
    "slot": "mark",
@@ -284,7 +358,13 @@
    "p1": true,
    "gates": {
     "webpKB": 5.2
-   }
+   },
+   "label": {
+    "ja": "\u306f\u304f\u306f\u3093",
+    "en": "Vitiligo"
+   },
+   "recolour": "skin",
+   "crownTop": 225
   },
   "mark-birthmark": {
    "slot": "mark",
@@ -309,7 +389,13 @@
    "p1": true,
    "gates": {
     "webpKB": 1.9
-   }
+   },
+   "label": {
+    "ja": "\u3042\u3056",
+    "en": "Birthmark"
+   },
+   "recolour": "skin",
+   "crownTop": 308
   },
   "hair-bob": {
    "slot": "hair",
@@ -333,7 +419,14 @@
     "webpKB": 33.7
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u30dc\u30d6",
+    "en": "Bob"
+   },
+   "recolour": "hair14",
+   "earSit": "bob",
+   "crownTop": 113
   },
   "hair-ponytail": {
    "slot": "hair",
@@ -357,7 +450,14 @@
     "webpKB": 34.8
    },
    "sym": false,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u30dd\u30cb\u30fc\u30c6\u30fc\u30eb",
+    "en": "Ponytail"
+   },
+   "recolour": "hair14",
+   "earSit": "ponytail",
+   "crownTop": 72
   },
   "hair-bun": {
    "slot": "hair",
@@ -381,7 +481,14 @@
     "webpKB": 21.7
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u304a\u3060\u3093\u3054",
+    "en": "Top bun"
+   },
+   "recolour": "hair14",
+   "earSit": "bun",
+   "crownTop": 56
   },
   "hair-twintails": {
    "slot": "hair",
@@ -405,7 +512,14 @@
     "webpKB": 41.4
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u30c4\u30a4\u30f3\u30c6\u30fc\u30eb",
+    "en": "Twin tails"
+   },
+   "recolour": "hair14",
+   "earSit": "twintails",
+   "crownTop": 138
   },
   "hair-wavy": {
    "slot": "hair",
@@ -429,7 +543,14 @@
     "webpKB": 43.0
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u3086\u308b\u30a6\u30a7\u30fc\u30d6",
+    "en": "Wavy"
+   },
+   "recolour": "hair14",
+   "earSit": "wavy",
+   "crownTop": 104
   },
   "hair-twists": {
    "slot": "hair",
@@ -453,7 +574,14 @@
     "webpKB": 41.8
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u30c4\u30a4\u30b9\u30c8",
+    "en": "Twists"
+   },
+   "recolour": "hair14",
+   "earSit": "twists",
+   "crownTop": 105
   },
   "hair-boxbraids": {
    "slot": "hair",
@@ -477,7 +605,14 @@
     "webpKB": 53.9
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u30dc\u30c3\u30af\u30b9\u30d6\u30ec\u30a4\u30ba",
+    "en": "Box braids"
+   },
+   "recolour": "hair14",
+   "earSit": "boxbraids",
+   "crownTop": 140
   },
   "hair-locs": {
    "slot": "hair",
@@ -501,7 +636,14 @@
     "webpKB": 49.0
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u30ed\u30c3\u30af\u30b9",
+    "en": "Locs"
+   },
+   "recolour": "hair14",
+   "earSit": "locs",
+   "crownTop": 52
   },
   "beard-stubble": {
    "slot": "beard",
@@ -525,7 +667,13 @@
     "webpKB": 20.1
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u307f\u3058\u304b\u3044\u3072\u3052",
+    "en": "Short beard"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 410
   },
   "hair-cornrows": {
    "slot": "hair",
@@ -549,31 +697,45 @@
     "webpKB": 23.1
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u30b3\u30fc\u30f3\u30ed\u30a6",
+    "en": "Cornrows"
+   },
+   "recolour": "hair14",
+   "earSit": "cornrows",
+   "crownTop": 154
   },
   "hair-undercut": {
    "slot": "hair",
    "offset": [
-    305,
-    91
+    291,
+    95
    ],
    "size": [
-    425,
-    201
+    445,
+    207
    ],
    "file": "hair-undercut.webp",
    "gates": {
-    "faceDrift255": 2.98,
-    "faceDiffRaw255": 6.6,
+    "faceDrift255": 3.96,
+    "faceDiffRaw255": 7.1,
     "lensOverlapPx": 0,
-    "haloBrightFrac": 0.3982,
+    "haloBrightFrac": 0.3413,
     "haloDarkFrac": 0.0,
-    "mirrorIoU": 0.759,
-    "bboxMarginMin": 82,
-    "webpKB": 17.6
+    "mirrorIoU": 0.877,
+    "bboxMarginMin": 86,
+    "webpKB": 18.9
    },
-   "sym": true,
-   "p1": true
+   "sym": false,
+   "p1": true,
+   "label": {
+    "ja": "\u30c4\u30fc\u30d6\u30ed\u30c3\u30af",
+    "en": "Undercut"
+   },
+   "recolour": "hair14",
+   "earSit": "undercut",
+   "crownTop": 86
   },
   "hair-buzz": {
    "slot": "hair",
@@ -597,7 +759,14 @@
     "webpKB": 16.9
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u30dc\u30a6\u30ba",
+    "en": "Buzz cut"
+   },
+   "recolour": "hair14",
+   "earSit": "buzz",
+   "crownTop": 162
   },
   "hair-fade": {
    "slot": "hair",
@@ -621,31 +790,45 @@
     "webpKB": 16.0
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u30d5\u30a7\u30fc\u30c9",
+    "en": "Fade"
+   },
+   "recolour": "hair14",
+   "earSit": "fade",
+   "crownTop": 136
   },
   "hair-elder": {
    "slot": "hair",
    "offset": [
-    261,
-    203
+    254,
+    140
    ],
    "size": [
-    505,
-    191
+    516,
+    285
    ],
    "file": "hair-elder.webp",
    "gates": {
-    "faceDrift255": 3.11,
-    "faceDiffRaw255": 6.67,
+    "faceDrift255": 2.45,
+    "faceDiffRaw255": 5.95,
     "lensOverlapPx": 0,
-    "haloBrightFrac": 0.2222,
+    "haloBrightFrac": 0.2252,
     "haloDarkFrac": 0.0,
-    "mirrorIoU": 0.68,
-    "bboxMarginMin": 207,
-    "webpKB": 10.6
+    "mirrorIoU": 0.828,
+    "bboxMarginMin": 137,
+    "webpKB": 20.0
    },
-   "sym": true,
-   "p1": true
+   "sym": false,
+   "p1": true,
+   "label": {
+    "ja": "\u3046\u3059\u304c\u307f",
+    "en": "Thin hair"
+   },
+   "recolour": "hair14",
+   "earSit": "elder",
+   "crownTop": 137
   },
   "hair-pixie": {
    "slot": "hair",
@@ -669,31 +852,45 @@
     "webpKB": 31.0
    },
    "sym": false,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u30d4\u30af\u30b7\u30fc",
+    "en": "Pixie"
+   },
+   "recolour": "hair14",
+   "earSit": "pixie",
+   "crownTop": 93
   },
   "hair-puffs": {
    "slot": "hair",
    "offset": [
-    148,
-    69
+    160,
+    80
    ],
    "size": [
-    729,
-    291
+    705,
+    288
    ],
    "file": "hair-puffs.webp",
    "gates": {
-    "faceDrift255": 2.31,
-    "faceDiffRaw255": 5.34,
+    "faceDrift255": 2.03,
+    "faceDiffRaw255": 5.55,
     "lensOverlapPx": 0,
-    "haloBrightFrac": 0.3974,
+    "haloBrightFrac": 0.3881,
     "haloDarkFrac": 0.0,
-    "mirrorIoU": 0.985,
-    "bboxMarginMin": 58,
-    "webpKB": 37.3
+    "mirrorIoU": 0.983,
+    "bboxMarginMin": 70,
+    "webpKB": 36.6
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u30a2\u30d5\u30ed\u30d1\u30d5",
+    "en": "Afro puffs"
+   },
+   "recolour": "hair14",
+   "earSit": "puffs",
+   "crownTop": 70
   },
   "hair-spacebuns": {
    "slot": "hair",
@@ -717,7 +914,359 @@
     "webpKB": 26.7
    },
    "sym": true,
-   "p1": true
+   "p1": true,
+   "label": {
+    "ja": "\u3075\u305f\u3064\u304a\u3060\u3093\u3054",
+    "en": "Space buns"
+   },
+   "recolour": "hair14",
+   "earSit": "spacebuns",
+   "crownTop": 127
+  },
+  "beard-goatee": {
+   "slot": "beard",
+   "offset": [
+    441,
+    440
+   ],
+   "size": [
+    143,
+    123
+   ],
+   "file": "beard-goatee.webp",
+   "gates": {
+    "faceDrift255": 2.65,
+    "faceDiffRaw255": 6.16,
+    "lensOverlapPx": 21,
+    "haloBrightFrac": 0.0067,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.929,
+    "bboxMarginMin": 435,
+    "webpKB": 6.9
+   },
+   "sym": true,
+   "p1": true,
+   "label": {
+    "ja": "\u3042\u3054\u3072\u3052",
+    "en": "Goatee"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 435
+  },
+  "beard-moustache": {
+   "slot": "beard",
+   "offset": [
+    437,
+    430
+   ],
+   "size": [
+    152,
+    41
+   ],
+   "file": "beard-moustache.webp",
+   "gates": {
+    "faceDrift255": 3.26,
+    "faceDiffRaw255": 6.59,
+    "lensOverlapPx": 542,
+    "haloBrightFrac": 0.0,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.955,
+    "bboxMarginMin": 426,
+    "webpKB": 2.7
+   },
+   "sym": true,
+   "p1": true,
+   "label": {
+    "ja": "\u304f\u3061\u3072\u3052",
+    "en": "Moustache"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 426
+  },
+  "beard-handlebar": {
+   "slot": "beard",
+   "offset": [
+    366,
+    422
+   ],
+   "size": [
+    292,
+    77
+   ],
+   "file": "beard-handlebar.webp",
+   "gates": {
+    "faceDrift255": 3.82,
+    "faceDiffRaw255": 7.13,
+    "lensOverlapPx": 359,
+    "haloBrightFrac": 0.0,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.959,
+    "bboxMarginMin": 381,
+    "webpKB": 7.2
+   },
+   "sym": true,
+   "p1": true,
+   "label": {
+    "ja": "\u30ab\u30fc\u30eb\u3072\u3052",
+    "en": "Handlebar"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 419
+  },
+  "beard-long": {
+   "slot": "beard",
+   "offset": [
+    263,
+    388
+   ],
+   "size": [
+    499,
+    244
+   ],
+   "file": "beard-long.webp",
+   "gates": {
+    "faceDrift255": 3.69,
+    "faceDiffRaw255": 8.03,
+    "lensOverlapPx": 430,
+    "haloBrightFrac": 0.1123,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.969,
+    "bboxMarginMin": 311,
+    "webpKB": 22.0
+   },
+   "sym": true,
+   "p1": true,
+   "label": {
+    "ja": "\u306a\u304c\u3044\u3072\u3052",
+    "en": "Long beard"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 389
+  },
+  "beard-chinstrap": {
+   "slot": "beard",
+   "offset": [
+    264,
+    417
+   ],
+   "size": [
+    495,
+    155
+   ],
+   "file": "beard-chinstrap.webp",
+   "gates": {
+    "faceDrift255": 3.48,
+    "faceDiffRaw255": 6.9,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0489,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.92,
+    "bboxMarginMin": 313,
+    "webpKB": 11.9
+   },
+   "sym": true,
+   "p1": true,
+   "label": {
+    "ja": "\u3042\u3054\u30e9\u30a4\u30f3\u3072\u3052",
+    "en": "Chin strap"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 415
+  },
+  "beard-mutton": {
+   "slot": "beard",
+   "offset": [
+    241,
+    329
+   ],
+   "size": [
+    541,
+    225
+   ],
+   "file": "beard-mutton.webp",
+   "gates": {
+    "faceDrift255": 4.63,
+    "faceDiffRaw255": 7.58,
+    "lensOverlapPx": 833,
+    "haloBrightFrac": 0.2089,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.943,
+    "bboxMarginMin": 301,
+    "webpKB": 22.2
+   },
+   "sym": true,
+   "p1": true,
+   "label": {
+    "ja": "\u3082\u307f\u3042\u3052\u3072\u3052",
+    "en": "Mutton chops"
+   },
+   "recolour": "hair14|same",
+   "crownTop": 336
+  },
+  "cover-beret": {
+   "slot": "cover",
+   "offset": [
+    277,
+    122
+   ],
+   "size": [
+    546,
+    272
+   ],
+   "file": "cover-beret.webp",
+   "gates": {
+    "faceDrift255": 3.59,
+    "faceDiffRaw255": 6.81,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.2554,
+    "haloDarkFrac": 0.0013,
+    "mirrorIoU": 0.492,
+    "bboxMarginMin": 117,
+    "webpKB": 20.8,
+    "shadowSkinPx": 2970
+   },
+   "sym": true,
+   "p1": true,
+   "hidesHair": true,
+   "label": {
+    "ja": "\u30d9\u30ec\u30fc\u307c\u3046",
+    "en": "Beret"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "beret",
+   "crownTop": 117
+  },
+  "cover-bandana": {
+   "slot": "cover",
+   "offset": [
+    257,
+    138
+   ],
+   "size": [
+    514,
+    426
+   ],
+   "file": "cover-bandana.webp",
+   "gates": {
+    "faceDrift255": 2.08,
+    "faceDiffRaw255": 5.5,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0,
+    "haloDarkFrac": 0.0229,
+    "mirrorIoU": 0.947,
+    "bboxMarginMin": 134,
+    "webpKB": 22.2,
+    "shadowSkinPx": 99
+   },
+   "sym": true,
+   "p1": true,
+   "hidesHair": true,
+   "label": {
+    "ja": "\u30d0\u30f3\u30c0\u30ca",
+    "en": "Bandana"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "bandana",
+   "crownTop": 134
+  },
+  "cover-skullcap": {
+   "slot": "cover",
+   "offset": [
+    360,
+    141
+   ],
+   "size": [
+    298,
+    72
+   ],
+   "file": "cover-skullcap.webp",
+   "gates": {
+    "faceDrift255": 2.51,
+    "faceDiffRaw255": 6.19,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.942,
+    "bboxMarginMin": 138,
+    "webpKB": 5.9,
+    "shadowSkinPx": 1
+   },
+   "sym": true,
+   "p1": true,
+   "hidesHair": false,
+   "label": {
+    "ja": "\u30ad\u30c3\u30d1\u30fc\u30fb\u30af\u30d5\u30a3\u98a8",
+    "en": "Skullcap"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "skullcap",
+   "crownTop": 138
+  },
+  "cover-headband": {
+   "slot": "cover",
+   "offset": [
+    280,
+    203
+   ],
+   "size": [
+    555,
+    200
+   ],
+   "file": "cover-headband.webp",
+   "gates": {
+    "faceDrift255": 3.17,
+    "faceDiffRaw255": 7.21,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0,
+    "haloDarkFrac": 0.0034,
+    "mirrorIoU": 0.69,
+    "bboxMarginMin": 207,
+    "webpKB": 15.5,
+    "shadowSkinPx": 213
+   },
+   "sym": true,
+   "p1": true,
+   "hidesHair": false,
+   "label": {
+    "ja": "\u30d8\u30a2\u30d0\u30f3\u30c9",
+    "en": "Headband"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "headband",
+   "crownTop": 207
+  },
+  "cover-cap": {
+   "slot": "cover",
+   "offset": [
+    264,
+    124
+   ],
+   "size": [
+    495,
+    213
+   ],
+   "file": "cover-cap.webp",
+   "gates": {
+    "faceDrift255": 3.53,
+    "faceDiffRaw255": 6.78,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.2892,
+    "haloDarkFrac": 0.0761,
+    "mirrorIoU": 0.97,
+    "bboxMarginMin": 119,
+    "webpKB": 17.8,
+    "shadowSkinPx": 3302
+   },
+   "sym": true,
+   "p1": true,
+   "hidesHair": true,
+   "label": {
+    "ja": "\u30ad\u30e3\u30c3\u30d7",
+    "en": "Cap"
+   },
+   "recolour": "cloth12|robe",
+   "earSit": "cap",
+   "crownTop": 119
   }
  },
  "contours": {
@@ -737,6 +1286,37 @@
     "dir": "puffy-slim",
     "label": "\u3059\u3063\u304d\u308a"
    }
+  }
+ },
+ "compat": {
+  "note": "P1 production catalog.  Draw order (bottom to top): ears behind < base(skin, marks, look) < ears mid < beard < hair < cover < ears front < glasses.",
+  "slots": {
+   "contour": "one of ids",
+   "skin": "0..11",
+   "hair": "<=1",
+   "beard": "<=1",
+   "cover": "<=1",
+   "marks": "0..3 (any combination; skin pixels only)",
+   "ears": "8 animals",
+   "look": "soft|normal|bold|none"
+  },
+  "rules": [
+   "cover.hidesHair !== false (hijab, turban, beanie, beret, bandana, cap): the hair sprite is NOT drawn under it (the stored hair choice is kept so removing the cover restores it)",
+   "cover.hidesHair === false (skullcap, headband): hair AND cover are drawn (hair below, cover above)",
+   "ear fit situation = cover id if it hides hair, else hair id, else cover id (skullcap / headband alone), else bald (ears/ear-fit.json, key earSit)",
+   "beard is always below hair and cover; beard colour = hair colour (c \"same\") or any of the 14",
+   "marks never leave skin pixels (label 9 / 7): glasses, mouth ink, hair, beard and cover always draw above"
+  ],
+  "ears": {
+   "situationKey": "earSit",
+   "table": "ears/ear-fit.json",
+   "gate": "hparts-qa.mjs: floating ear parts = 0, ears with visible root = 0"
+  },
+  "p1": {
+   "hair": 20,
+   "beard": 8,
+   "cover": 8,
+   "marks": 5
   }
  },
  "warp": {

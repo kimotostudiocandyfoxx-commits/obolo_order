@@ -1,1 +1,1 @@
-{"id": "cover-bandana", "offset": [233, 138], "size": [551, 667], "areaPx": 90870, "gates": {"faceDrift255": 40.01, "faceDiffRaw255": 43.01, "lensOverlapPx": 6295, "haloBrightFrac": 0.2056, "haloDarkFrac": 0.0754, "mirrorIoU": 0.714, "bboxMarginMin": 138, "webpKB": 38.1}, "sym": true}
+{"id": "cover-bandana", "offset": [293, 134], "size": [437, 417], "areaPx": 54864, "gates": {"faceDrift255": 2.08, "faceDiffRaw255": 5.5, "lensOverlapPx": 0, "haloBrightFrac": 0.0, "haloDarkFrac": 0.0229, "mirrorIoU": 0.947, "bboxMarginMin": 134, "webpKB": 15.4}, "sym": true}

@@ -664,6 +664,46 @@
      "dy": 14,
      "scale": 1.1
     }
+   },
+   "beret": {
+    "all": {
+     "rot": 0,
+     "dx": -14,
+     "dy": -4,
+     "scale": 1
+    }
+   },
+   "bandana": {
+    "all": {
+     "rot": 8,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "skullcap": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "headband": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "cap": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
    }
   },
   "rabbit": {
@@ -880,6 +920,46 @@
      "rot": 12,
      "dx": -8,
      "dy": 2,
+     "scale": 1
+    }
+   },
+   "beret": {
+    "all": {
+     "rot": 0,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "bandana": {
+    "all": {
+     "rot": 0,
+     "dx": -14,
+     "dy": -4,
+     "scale": 1
+    }
+   },
+   "skullcap": {
+    "all": {
+     "rot": 12,
+     "dx": -32,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "headband": {
+    "all": {
+     "rot": 0,
+     "dx": -14,
+     "dy": -4,
+     "scale": 1
+    }
+   },
+   "cap": {
+    "all": {
+     "rot": 0,
+     "dx": -14,
+     "dy": -4,
      "scale": 1
     }
    }
@@ -1100,6 +1180,46 @@
      "dy": 14,
      "scale": 1.1
     }
+   },
+   "beret": {
+    "all": {
+     "rot": 0,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "bandana": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1
+    }
+   },
+   "skullcap": {
+    "all": {
+     "rot": 0,
+     "dx": -14,
+     "dy": -4,
+     "scale": 1
+    }
+   },
+   "headband": {
+    "all": {
+     "rot": 0,
+     "dx": -20,
+     "dy": -4,
+     "scale": 1
+    }
+   },
+   "cap": {
+    "all": {
+     "rot": 0,
+     "dx": -32,
+     "dy": 2,
+     "scale": 1.1
+    }
    }
   },
   "deer": {
@@ -1315,6 +1435,12 @@
      "dx": -38,
      "dy": -4,
      "scale": 1.1
+    },
+    "k2": {
+     "sink": 6
+    },
+    "k3": {
+     "sink": 6
     }
    },
    "spacebuns": {
@@ -1329,6 +1455,46 @@
     },
     "k3": {
      "sink": 18
+    }
+   },
+   "beret": {
+    "all": {
+     "rot": 4,
+     "dx": -26,
+     "dy": -4,
+     "scale": 1
+    }
+   },
+   "bandana": {
+    "all": {
+     "rot": 12,
+     "dx": -26,
+     "dy": -4,
+     "scale": 1
+    }
+   },
+   "skullcap": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 20,
+     "scale": 1.1
+    }
+   },
+   "headband": {
+    "all": {
+     "rot": 0,
+     "dx": -32,
+     "dy": -4,
+     "scale": 1
+    }
+   },
+   "cap": {
+    "all": {
+     "rot": 12,
+     "dx": -26,
+     "dy": -4,
+     "scale": 1
     }
    }
   },
@@ -1548,6 +1714,46 @@
      "dy": 2,
      "scale": 1.1
     }
+   },
+   "beret": {
+    "all": {
+     "rot": 0,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "bandana": {
+    "all": {
+     "rot": 8,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "skullcap": {
+    "all": {
+     "rot": 0,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "headband": {
+    "all": {
+     "rot": 4,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "cap": {
+    "all": {
+     "rot": 8,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
    }
   },
   "koala": {
@@ -1754,6 +1960,46 @@
     }
    },
    "spacebuns": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1
+    }
+   },
+   "beret": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1
+    }
+   },
+   "bandana": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1
+    }
+   },
+   "skullcap": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1
+    }
+   },
+   "headband": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1
+    }
+   },
+   "cap": {
     "all": {
      "rot": 0,
      "dx": -8,
