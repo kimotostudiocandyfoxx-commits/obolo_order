@@ -487,3 +487,9 @@
 - 2026-12-27T04:00 human: q4: image ok ¥11.90 (cost field 0.076748) 1024x1536, 201662 bytes (ledger ¥83.13)
 - 2026-12-27T04:01 human: q5: image ok ¥11.78 (cost field 0.07599) 1024x1536, 212666 bytes (ledger ¥94.91)
 - 2026-12-27T04:01 human: run done: ¥23.7; ledger ¥94.91 of ¥150
+- 2026-12-27T04:13 human: 4 job(s) to make: p1-om, p2-om, p7-om, q4-om; estimate ¥47.6; run cap ¥55; ledger ¥94.91; total cap ¥150
+- 2026-12-27T04:14 human: p1-om: image ok ¥11.95 (cost field 0.077123) 1024x1536, 212424 bytes (ledger ¥106.86)
+- 2026-12-27T04:14 human: p2-om: image ok ¥11.94 (cost field 0.077063) 1024x1536, 204526 bytes (ledger ¥118.8)
+- 2026-12-27T04:14 human: p7-om: image ok ¥11.95 (cost field 0.077073) 1024x1536, 201312 bytes (ledger ¥130.75)
+- 2026-12-27T04:15 human: q4-om: image ok ¥11.95 (cost field 0.077128) 1024x1536, 196384 bytes (ledger ¥142.7)
+- 2026-12-27T04:15 human: run done: ¥47.8; ledger ¥142.7 of ¥150
