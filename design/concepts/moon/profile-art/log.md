@@ -557,3 +557,6 @@
 - 2026-12-27T09:22 h3d: 1 job(s) to make: humansheet; estimate ¥9.5; run cap ¥12; ledger ¥0; total cap ¥150
 - 2026-12-27T09:23 h3d: humansheet: image ok ¥7.65 (cost field 0.049367) 1536x1024, 161240 bytes (ledger ¥7.65)
 - 2026-12-27T09:23 h3d: run done: ¥7.7; ledger ¥7.65 of ¥150
+- 2026-12-27T09:24 h3d: 1 job(s) to make: humantripo; estimate ¥47.0; run cap ¥50; ledger ¥7.65; total cap ¥150
+- 2026-12-27T09:25 h3d: humantripo: tripo ok 1315888 bytes, cost $0.3 = ¥46.5 (ledger ¥54.15)
+- 2026-12-27T09:25 h3d: run done: ¥46.5; ledger ¥54.15 of ¥150

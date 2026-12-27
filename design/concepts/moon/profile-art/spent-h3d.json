@@ -1,11 +1,17 @@
 {
- "yen": 7.65,
+ "yen": 54.15,
  "entries": [
   {
    "id": "humansheet",
    "kind": "image",
    "yen": 7.65,
    "usd": 0.049367
+  },
+  {
+   "id": "humantripo",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
   }
  ],
  "capYen": 150
