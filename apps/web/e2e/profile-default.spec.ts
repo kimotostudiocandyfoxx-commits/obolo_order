@@ -21,6 +21,7 @@ const open = async (page: Page, qs = '') => {
 const toAnimal = async (page: Page, birth = ['1995', '5']) => {
   await page.fill('[data-name]', 'ももこ'); await page.click('[data-cta=next]');
   await page.selectOption('select[data-birth=とし]', birth[0]); await page.selectOption('select[data-birth=つき]', birth[1]); await page.click('[data-cta=next]');
+  await page.waitForSelector('[data-type-step]'); await page.click('[data-type=animal]'); await page.click('[data-cta=next]'); // the type step (animal | human), then the animals
   await page.waitForSelector('[data-animals]');
 };
 const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('obolo.profile.mock.v4') || 'null'));

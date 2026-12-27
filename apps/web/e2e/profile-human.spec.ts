@@ -35,7 +35,7 @@ test('the whole human flow: every step, then save; the spec is stored and read b
   await shot(page, '1-name');
   await toType(page);
   await page.waitForSelector('[data-type-step]'); await expect(page.locator('[data-cta=next]')).toBeDisabled();
-  await expect(page.locator('[data-type]')).toHaveCount(2); await shot(page, '3-type');
+  await expect(page.locator('[data-type]')).toHaveCount(2); await page.waitForFunction(() => document.querySelectorAll('[data-type=human] img').length > 0, null, { timeout: 90_000 }); await shot(page, '3-type');
   await page.click('[data-type=human]'); await next(page);
   // skin: 12 plain swatches
   await expect(page.locator('[data-hp-grid=skin] [data-swatch]')).toHaveCount(12); await ready(page); await noOverflow(page); await shot(page, '4-skin');
@@ -92,7 +92,7 @@ test('back keeps every choice (the type, skin, hair); ears follow the robe colou
   await next(page); await next(page); await next(page); expect(await stepOf(page)).toBe('hpHair'); await thumbs(page, 3); await expect(page.locator('[data-opt=ボブ]')).toHaveAttribute('aria-checked', 'true');
   // ears follow the colour: not touched -> after the robe step the ears are that colour's animal (ruri = wolf)
   await page.goto(`/lab/profile?now=2026-12-22&chrome=0&notes=0&step=hpRobe&birth=1995-05&name=%E3%82%82`, { waitUntil: 'networkidle' });
-  await page.click('[data-colour=ruri]'); await page.click('[data-back]'); await page.click('[data-back]'); expect(await stepOf(page)).toBe('hpEars');
+  await page.click('[data-colour=ruri]'); await page.click('[data-back]'); expect(await stepOf(page)).toBe('hpEars');
   await expect(page.locator('[data-opt=おおかみ]')).toHaveAttribute('aria-checked', 'true');
   await page.click('[data-opt=ねこ]'); await next(page); await page.click('[data-colour=mint]'); await page.click('[data-back]'); await expect(page.locator('[data-opt=ねこ]')).toHaveAttribute('aria-checked', 'true'); // picked: stays
 });

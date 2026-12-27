@@ -6,6 +6,7 @@ import { MEMBER_COLORS, MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/plane
 import { PROFILE_ANIMAL_IDS } from '@/lib/profile/defaultProfile';
 import { ANIMAL_JA, DEFAULT_LOOK, dpThumbUrl } from '@/lib/profile/defaultFigure';
 import { LOOK_IDS, LOOK_JA, type LookId } from '@/lib/profile/looksOverlay';
+import type { Crop } from '@/lib/profile/human/compose';
 import { HP_FACE, prefetchHuman, useHumanCrop, useHumanFigureUrl } from '@/lib/profile/human/client';
 import { CLOTH_HEX, HAIR_HEX, HUMAN_BEARD_IDS, HUMAN_CONTOURS, HUMAN_CONTOUR_JA, HUMAN_COVER_IDS, HUMAN_HAIR_IDS, HUMAN_MARKS_MAX, HUMAN_MARK_IDS, HUMAN_SKINS, hpToken, renderOf, skinHex, type HumanRender, type HumanSpec } from '@/lib/profile/human/spec';
 import { FONT, colourJa, type Tokens } from './theme';
@@ -23,19 +24,19 @@ export const HP_CSS = `
 .hp-stage{flex:none;display:flex;justify-content:center;align-items:center;height:min(33vh,300px);position:relative}
 .hp-ctl{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 2px 14px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .hp-ctl::-webkit-scrollbar{display:none}
-@media (min-width:768px){.hp-step{flex-direction:row;gap:36px;align-items:stretch}.hp-stage{flex:1.1;height:auto;min-height:0}.hp-ctl{flex:1;align-self:center;max-height:100%}}
+@media (min-width:768px){.hp-step{flex-direction:row;gap:36px;align-items:stretch}.hp-stage{flex:1.1 1 0;min-width:0;height:auto!important;min-height:0}.hp-stage>div{height:100%;max-height:100%}.hp-ctl{flex:1 1 0;min-width:0;align-self:center;max-height:100%}}
 `;
 
 export const hpRenderOf = (human: HumanSpec, colour: MemberColorId | null, look: LookId | undefined): HumanRender => renderOf(human, colour ?? 'sakura', look ?? DEFAULT_LOOK);
 
 /** the big person: the last finished picture stays while the new one is composed (no flash), nothing is drawn before the first */
-export function HpPreview({ render, label }: { render: HumanRender | null; label?: string }) {
+export function HpPreview({ render, label, tall = false }: { render: HumanRender | null; label?: string; tall?: boolean }) {
   const url = useHumanFigureUrl(render ? hpToken(render) : null, { preview: true });
   const [last, setLast] = useState<string | null>(null);
   useEffect(() => { if (url) setLast(url); }, [url]);
   const src = url ?? last;
   return (
-    <div className="hp-stage" data-hp-preview={render ? hpToken(render) : ''} data-ready={url ? '1' : '0'}>
+    <div className="hp-stage" data-hp-preview={render ? hpToken(render) : ''} data-ready={url ? '1' : '0'} style={tall ? { height: 'min(52vh, 440px)' } : undefined}>
       <div style={{ position: 'relative', height: '100%', aspectRatio: '2 / 3', maxWidth: '100%' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {src && <img src={src} alt={label ?? ''} draggable={false} data-hp-img style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', opacity: url ? 1 : 0.92, transition: 'opacity .18s' }} />}
@@ -46,10 +47,10 @@ export function HpPreview({ render, label }: { render: HumanRender | null; label
 
 const THUMB = { w: 192, h: 168 };
 /** a face-window picture of a render (the option cell's content); blank until composed */
-export function HpFace({ render, round = false }: { render: HumanRender; round?: boolean }) {
-  const url = useHumanCrop(render, HP_FACE, THUMB);
+export function HpFace({ render, round = false, crop = HP_FACE }: { render: HumanRender; round?: boolean; crop?: Crop }) {
+  const url = useHumanCrop(render, crop, THUMB);
   return (
-    <span aria-hidden style={{ display: 'block', width: '100%', aspectRatio: `${HP_FACE.w} / ${HP_FACE.h}`, borderRadius: round ? '50%' : 14, overflow: 'hidden', position: 'relative' }}>
+    <span aria-hidden style={{ display: 'block', width: '100%', aspectRatio: `${crop.w} / ${crop.h}`, borderRadius: round ? '50%' : 14, overflow: 'hidden', position: 'relative' }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {url && <img src={url} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', animation: 'pfin .2s ease-out' }} />}
     </span>
@@ -57,13 +58,13 @@ export function HpFace({ render, round = false }: { render: HumanRender; round?:
 }
 
 /** one choice cell with a face picture (and an optional small caption) */
-function Cell({ t, seed, on, label, onClick, render, caption, multi }: { t: Tokens; seed: number; on: boolean; label: string; onClick: () => void; render: HumanRender; caption?: string; multi?: boolean }) {
+function Cell({ t, seed, on, label, onClick, render, caption, multi, crop }: { t: Tokens; seed: number; on: boolean; label: string; onClick: () => void; render: HumanRender; caption?: string; multi?: boolean; crop?: Crop }) {
   return (
     <button type="button" role={multi ? 'checkbox' : 'radio'} aria-checked={on} aria-label={label} data-opt={label} data-on={on ? '1' : '0'} onClick={onClick}
       style={{ position: 'relative', width: '100%', minWidth: TAP, minHeight: TAP, padding: 0, border: 0, background: 'none', cursor: 'pointer', WebkitTapHighlightColor: 'transparent', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
       <span style={{ position: 'relative', display: 'block', width: '100%' }}>
         {on && <span aria-hidden style={{ position: 'absolute', inset: -4, borderRadius: 20, border: `4px solid ${t.ring}`, outline: `2px solid ${t.ringLine}`, pointerEvents: 'none', zIndex: 2 }} />}
-        <BrushPlate seed={seed} fill={t.plate} line={t.plateLine} r={16} style={{ width: '100%', display: 'block' }}><HpFace render={render} /></BrushPlate>
+        <BrushPlate seed={seed} fill={t.plate} line={t.plateLine} r={16} style={{ width: '100%', display: 'block' }}><HpFace render={render} crop={crop} /></BrushPlate>
       </span>
       {caption && <span style={{ fontFamily: FONT, fontWeight: 900, fontSize: 15, color: t.ink, letterSpacing: '.02em' }}>{caption}</span>}
     </button>
@@ -216,6 +217,8 @@ export function HpCoverStep({ c, onPatch }: { c: Common; onPatch: (p: Partial<Hu
   );
 }
 // ---- 6. skin marks (several) ----------------------------------------------------------------------------------------------------------------
+/** the marks are small: their cells zoom in on the cheeks and nose */
+const MARK_CROP: Crop = { x: 276, y: 290, w: 472, h: 413 };
 export const MARK_JA: Record<string, string> = { 'mark-agelines': 'しわ', 'mark-birthmark': 'あざ', 'mark-freckles': 'そばかす', 'mark-moles': 'ほくろ', 'mark-vitiligo': 'しろまだら' };
 export function HpMarksStep({ c, onPatch }: { c: Common; onPatch: (p: Partial<HumanSpec>) => void }) {
   const cur = c.human.marks;
@@ -223,8 +226,8 @@ export function HpMarksStep({ c, onPatch }: { c: Common; onPatch: (p: Partial<Hu
   return (
     <Body c={c} title="はだの もよう">
       <Grid cols={3} gap={12} testid="marks">
-        <Cell t={c.t} seed={180} on={cur.length === 0} label="なし" render={rOf(c, { marks: [] })} onClick={() => onPatch({ marks: [] })} />
-        {HUMAN_MARK_IDS.map((id, i) => <Cell key={id} t={c.t} seed={181 + i} multi on={cur.includes(id)} label={MARK_JA[id]} caption={MARK_JA[id]} render={rOf(c, { marks: [id] })} onClick={() => toggle(id)} />)}
+        <Cell t={c.t} seed={180} on={cur.length === 0} label="なし" render={rOf(c, { marks: [] })} crop={MARK_CROP} onClick={() => onPatch({ marks: [] })} />
+        {HUMAN_MARK_IDS.map((id, i) => <Cell key={id} t={c.t} seed={181 + i} multi crop={MARK_CROP} on={cur.includes(id)} label={MARK_JA[id]} caption={MARK_JA[id]} render={rOf(c, { marks: [id] })} onClick={() => toggle(id)} />)}
       </Grid>
     </Body>
   );
@@ -288,7 +291,7 @@ export function HpConfirm({ t, name, render, err }: { t: Tokens; name: string; r
             <span aria-label={colourJa(render.robe)} style={{ width: 34, height: 34, borderRadius: '50%', background: MEMBER_COLORS[render.robe].hex, border: `3px solid ${t.plateLine}`, boxSizing: 'border-box', flex: 'none' }} />
           </div>
         </BrushPlate>
-        <p data-summary-detail style={{ margin: '0 6px', fontFamily: FONT, fontWeight: 700, fontSize: 16, color: t.sub }}>にんげん ・ {ANIMAL_JA[render.ears]}の みみ ・ {colourJa(render.robe)} ・ {LOOK_JA[render.look]}</p>
+        <p data-summary-detail style={{ margin: '0 6px', fontFamily: FONT, fontWeight: 700, fontSize: 16, color: t.sub }}>にんげん ・ {ANIMAL_JA[render.ears]} ・ {colourJa(render.robe)} ・ {LOOK_JA[render.look]}</p>
         {err && <p role="alert" data-error style={{ margin: '0 4px', fontFamily: FONT, fontWeight: 700, fontSize: 15, color: t.ink }}>{err}</p>}
       </div>
       </div>
@@ -300,7 +303,7 @@ export function HpDone({ t, name, render }: { t: Tokens; name: string; render: H
   return (
     <div data-done style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
       <DpTitle t={t}>{`ようこそ、${name}`}</DpTitle>
-      <div style={{ flex: 1, minHeight: 0, display: 'flex' }}><div style={{ flex: 1, display: 'flex', minHeight: 0, height: 'min(52vh, 440px)' }}><HpPreview render={rOf(c)} label={name} /></div></div>
+      <HpPreview render={rOf(c)} label={name} tall />
     </div>
   );
 }

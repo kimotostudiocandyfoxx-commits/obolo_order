@@ -18,6 +18,7 @@ import { BrushPlate } from '@/components/moonchat/BrushPlate';
 import { DpAnimalStep, DpColourStep, DpConfirm, DpDone, DpLookStep, dpSpecOfDraft } from './DefaultProfileSteps';
 import { DpTypeStep, HP_CSS, HpBeardStep, HpConfirm, HpContourStep, HpCoverStep, HpDone, HpEarsStep, HpHairColourStep, HpHairStep, HpLookStep, HpMarksStep, HpRobeStep, HpSkinStep, hpRenderOf } from './HumanSteps';
 import { prefetchHuman } from '@/lib/profile/human/client';
+import { defaultHumanSpec } from '@/lib/profile/human/spec';
 import { DEFAULT_LOOK } from '@/lib/profile/defaultFigure';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { MEMBER_COLORS, MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
@@ -310,7 +311,7 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
   const randomN = useRef(0);
   const hpRandom = useCallback(() => { dispatch({ t: 'hpRandom', n: randomN.current++, seed: Math.floor(Math.random() * 1e9) }); }, []);
   // the first picture of a human is the slow one (the art is fetched and prepared): start it as soon as the type is in sight
-  useEffect(() => { if (hpRender && !done) prefetchHuman(hpRender); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (showHuman && !done && (d.step === 'birth' || d.step === 'dpType')) prefetchHuman(hpRender ?? hpRenderOf(defaultHumanSpec(d.colour ?? 'sakura'), d.colour ?? 'sakura', d.look)); }, [d.step]); // eslint-disable-line react-hooks/exhaustive-deps
   const pickDpAnimal = useCallback((id: ProfileAnimalId) => dispatch({ t: 'dpAnimal', id }), []);
   return (
     <ListsCtx.Provider value={L}>
