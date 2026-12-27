@@ -1,5 +1,5 @@
 {
- "yen": 115.27,
+ "yen": 143.12,
  "entries": [
   {
    "id": "base-a",
@@ -150,6 +150,70 @@
    "kind": "image",
    "yen": 3.51,
    "usd": 0.022662,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-cornrows",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022512,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-undercut",
+   "kind": "image",
+   "yen": 3.48,
+   "usd": 0.022427,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-buzz",
+   "kind": "image",
+   "yen": 3.47,
+   "usd": 0.022392,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-fade",
+   "kind": "image",
+   "yen": 3.47,
+   "usd": 0.022412,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-elder",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022497,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-pixie",
+   "kind": "image",
+   "yen": 3.48,
+   "usd": 0.022422,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-puffs",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022502,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-spacebuns",
+   "kind": "image",
+   "yen": 3.48,
+   "usd": 0.022467,
    "q": "medium",
    "size": "1024x1024"
   }
