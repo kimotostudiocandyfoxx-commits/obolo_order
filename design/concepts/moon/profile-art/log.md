@@ -511,3 +511,14 @@
 - 2026-12-27T07:27 hparts: beard-stubble: image ok ¥3.49 (cost field 0.022542) 1024x1024, 157624 bytes (ledger ¥80.37)
 - 2026-12-27T07:27 hparts: cover-beanie: image ok ¥3.49 (cost field 0.022502) 1024x1024, 175556 bytes (ledger ¥83.86)
 - 2026-12-27T07:27 hparts: run done: ¥7.0; ledger ¥83.86 of ¥576.88
+- 2026-12-27T07:31 hparts: 9 job(s): hair-bob, hair-ponytail, hair-bun, hair-twintails, hair-wavy, hair-twists, hair-boxbraids, hair-locs, beard-stubble; estimate ¥32.4; run cap ¥40; ledger ¥83.86; total cap ¥576.88
+- 2026-12-27T07:31 hparts: hair-bob: image ok ¥3.48 (cost field 0.022467) 1024x1024, 186638 bytes (ledger ¥87.34)
+- 2026-12-27T07:31 hparts: hair-ponytail: image ok ¥3.50 (cost field 0.022572) 1024x1024, 205150 bytes (ledger ¥90.84)
+- 2026-12-27T07:32 hparts: hair-bun: image ok ¥3.49 (cost field 0.022507) 1024x1024, 181224 bytes (ledger ¥94.33)
+- 2026-12-27T07:32 hparts: hair-twintails: image ok ¥3.49 (cost field 0.022497) 1024x1024, 257914 bytes (ledger ¥97.82)
+- 2026-12-27T07:32 hparts: hair-wavy: image ok ¥3.48 (cost field 0.022452) 1024x1024, 200070 bytes (ledger ¥101.3)
+- 2026-12-27T07:32 hparts: hair-twists: image ok ¥3.48 (cost field 0.022467) 1024x1024, 208412 bytes (ledger ¥104.78)
+- 2026-12-27T07:33 hparts: hair-boxbraids: image ok ¥3.49 (cost field 0.022517) 1024x1024, 213944 bytes (ledger ¥108.27)
+- 2026-12-27T07:33 hparts: hair-locs: image ok ¥3.49 (cost field 0.022497) 1024x1024, 253324 bytes (ledger ¥111.76)
+- 2026-12-27T07:33 hparts: beard-stubble: image ok ¥3.51 (cost field 0.022662) 1024x1024, 165622 bytes (ledger ¥115.27)
+- 2026-12-27T07:33 hparts: run done: ¥31.4; ledger ¥115.27 of ¥576.88
