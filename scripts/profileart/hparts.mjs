@@ -47,8 +47,7 @@ const waitFor = async (taskUUID, tries = 60, gap = 4000) => {
 const jpegOf = async (f) => `data:image/jpeg;base64,${(await sharp(f).flatten({ background: '#ffffff' }).jpeg({ quality: 95 }).toBuffer()).toString('base64')}`;
 
 // real price learned so far (median of the ledger's hparts entries) replaces the estimate for the cap check
-const learned = ledger.entries.filter((e) => e.kind === 'image').map((e) => e.yen);
-const priceOf = (j) => (learned.length ? Math.max(j.estYen, Math.max(...learned)) : j.estYen);
+const priceOf = (j) => { const l = ledger.entries.filter((e) => e.kind === 'image' && e.q === (j.quality ?? 'high')).map((e) => e.yen); return l.length ? Math.max(j.estYen, Math.max(...l)) : j.estYen; };   // worst real price seen at the same quality
 let est = 0; for (const j of todo) est += priceOf(j);
 log(`${todo.length} job(s): ${todo.map((j) => j.id).join(', ') || '-'}; estimate ¥${est.toFixed(1)}; run cap ¥${CAP}; ledger ¥${ledger.yen}; total cap ¥${TOTAL}`);
 if (DRY) {

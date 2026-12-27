@@ -166,6 +166,31 @@
     "webpKB": 20.4
    },
    "sym": true
+  },
+  "cover-beanie": {
+   "slot": "cover",
+   "offset": [
+    291,
+    95
+   ],
+   "size": [
+    441,
+    323
+   ],
+   "file": "cover-beanie.webp",
+   "gates": {
+    "faceDrift255": 2.56,
+    "faceDiffRaw255": 5.77,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0395,
+    "haloDarkFrac": 0.0108,
+    "mirrorIoU": 0.945,
+    "bboxMarginMin": 95,
+    "webpKB": 20.4
+   },
+   "sym": true,
+   "p1": true,
+   "hidesHair": true
   }
  },
  "contours": {

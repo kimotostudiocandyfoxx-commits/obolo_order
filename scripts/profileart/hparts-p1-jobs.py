@@ -30,7 +30,7 @@ NEW = {
  'hair-puffs': (hair, "two big round afro puffs: the hair is pulled up into two soft round puffs of tight curls, one high on each side of the head, about as big as the head's sides, with a neat hairline above the sunglasses and smooth hair between the puffs."),
  'hair-spacebuns': (hair, "space buns: two small round hair buns high on the top of the head, one on each side of a centre parting, smooth hair pulled up from a short fringe above the sunglasses; the sides of the head are covered by smooth hair."),
  # --- beards (7 new) ---
- 'beard-stubble': (beard, "a short light stubble beard: a thin even layer of tiny short whiskers on the lower cheeks, jaw line and chin, very close to the skin, and a thin moustache area above the mouth; the omega mouth stays completely visible with clear skin around it."),
+ 'beard-stubble': (beard, "a short dense stubble beard (five o'clock shadow): a clearly visible, solid, even mid-brown shaded layer of short whiskers covering the lower cheeks, jaw line and chin and the upper lip area, drawn as a dense flat shadow of tiny hairs (not sparse dots), ending below the pink cheeks; the omega mouth stays completely visible with a small clear skin space around it."),
  'beard-goatee': (beard, "a goatee: a small neat beard patch on the chin only, with a thin moustache that joins it around the mouth like a ring, leaving the cheeks bare; the omega mouth stays visible and uncovered."),
  'beard-moustache': (beard, "a plain thick moustache only: one neat moustache above the mouth, over the upper lip, about as wide as the mouth; nothing on the chin or cheeks; the omega mouth stays visible and uncovered below it."),
  'beard-handlebar': (beard, "a handlebar moustache only: a long moustache above the mouth with the ends curled up into two neat round curls at the sides, nothing on the chin or cheeks; the omega mouth stays visible and uncovered below it."),
@@ -48,7 +48,7 @@ NEW = {
 have = {x['id'] for x in j['jobs']}
 for k, (fn, d) in NEW.items():
     if k in have: continue
-    j['jobs'].append({'id': k, 'input': 'design/concepts/moon/profile-art/hparts-in-base.webp', 'quality': 'high', 'size': [1024, 1024], 'estYen': 9.6, 'prompt': fn(d)})
+    j['jobs'].append({'id': k, 'input': 'design/concepts/moon/profile-art/hparts-in-base.webp', 'quality': 'medium', 'size': [1024, 1024], 'estYen': 3.6, 'prompt': fn(d)})
 j['totalCapYen'] = 576.88
 j['note'] = 'E1 + P1 human parts. OWNER APPROVAL (2026-12-27): P1 production GO, +500 yen of NEW money on top of the 76.88 already spent => total cap 576.88 (own ledger spent-hparts.json). Every job is one edit of a 1024x1024 head crop (real price ~9.6 yen at high). Batches of ~8 per run, per-run cap via max_yen, explicit ids.'
 json.dump(j, open(F, 'w'), indent=1)
