@@ -1,0 +1,24 @@
+// Offline QA harness for the human 3D spike (esbuild bundle -> page.html, driven by playwright, software GL). Not shipped.
+// window.__h3d.show(spec, yawDeg, { y, dist, fov, x }) renders; window.__h3d.info() = draw calls / triangles / textures.
+import * as THREE from 'three';
+import { loadHuman3d, type HumanSpec } from '../../../apps/web/lib/human3d/loadHuman';
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') ?? 390), H = +(q.get('h') ?? 844);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setPixelRatio(+(q.get('dsf') ?? 1)); renderer.setSize(W, H); document.body.style.margin = '0'; document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') ?? '#f3ecd9');
+const cam = new THREE.PerspectiveCamera(+(q.get('fov') ?? 22), W / H, 0.05, 50);
+// orthographic front camera of the 2D art frame (1024 x 1536 canvas: x = (X - 508) / 1270.5, y = (1449 - Y) / 1294), for the 3D-vs-2D parity numbers
+const ortho = new THREE.OrthographicCamera(-508 / 1270.5, (1024 - 508) / 1270.5, 1449 / 1294, (1449 - 1536) / 1294, 0.1, 20); ortho.position.set(0, 0, 5);
+const human = await loadHuman3d(q.get('base') ?? 'human3d'); scene.add(human.root);
+(window as unknown as { __h3d: unknown }).__h3d = {
+  ready: true,
+  async show(spec: HumanSpec, yawDeg: number, o: { y?: number; dist?: number; fov?: number; x?: number; ortho?: boolean } = {}) {
+    await human.setSpec(spec); human.root.rotation.y = (yawDeg * Math.PI) / 180;
+    if (o.ortho) { scene.background = new THREE.Color('#ff00ff'); human.root.rotation.y = 0; renderer.render(scene, ortho); scene.background = new THREE.Color(q.get('bg') ?? '#f3ecd9'); return; }
+    cam.fov = o.fov ?? +(q.get('fov') ?? 22); cam.aspect = W / H; cam.updateProjectionMatrix();
+    const bw = 0.5, t = Math.tan((cam.fov * Math.PI) / 360), d = o.dist ?? Math.max(0.5 * 1.1 / t, (bw / 2) * 1.12 / (t * (W / H)));
+    cam.position.set(o.x ?? 0, o.y ?? 0.52, d); cam.lookAt(o.x ?? 0, o.y ?? 0.52, 0); renderer.render(scene, cam);
+  },
+  info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures, ...human.stats() }),
+};
