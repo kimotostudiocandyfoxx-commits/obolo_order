@@ -15,7 +15,13 @@ cat = json.load(open(dirp + '/catalog.json')); TG = json.load(open(tgp)); meta =
 base = np.asarray(Image.open(dirp + '/base.webp').convert('RGBA'))[..., 3] > 128
 def gear(pid):
     p = cat['parts'][pid]; a = np.asarray(Image.open(f"{dirp}/parts/{p['file']}").convert('RGBA'))[..., 3] > 128; m = np.zeros((H, W), bool); x, y = p['offset']; h, w = a.shape; m[y:y + h, x:x + w] = a[:H - y, :W - x][:h, :w]; return m
-SIT = {'bald': None, 'short': 'hair-short', 'long': 'hair-long', 'curls': 'hair-curls', 'braids': 'hair-braids', 'hijab': 'hijab', 'turban': 'turban'}
+import re
+ONLY = [a for a in sys.argv[5:] if not a.startswith('-')]   # optional: situations to (re)fit; default = every situation of the targets file that the table lacks
+SIT = {'bald': None}
+for pid in cat['parts']:
+    if cat['parts'][pid].get('slot') in ('hair', 'cover'): SIT[re.sub(r'^(hair|cover)-', '', pid)] = pid
+SIT = {k: v for k, v in SIT.items() if f'cat.{k}' in TG}
+ASYM = {re.sub(r'^(hair|cover)-', '', p) for p, e in cat['parts'].items() if e.get('slot') in ('hair', 'cover') and e.get('sym') is False}
 hc = cat.get('head', {}).get('c', [511, 366]); hr = cat.get('head', {}).get('r', [202, 201]); k = 215 / 202
 yy, xx = np.mgrid[0:H, 0:W]; hm = base & (((xx - hc[0]) / (hr[0] * k)) ** 2 + ((yy - hc[1]) / (hr[1] * k)) ** 2 < 1) & (yy < hc[1] + 224)   # the compositor's headMask (what the QA 'floating' gate measures against)
 SIL = {s: base | (gear(g) if g else False) for s, g in SIT.items()}
@@ -74,7 +80,9 @@ out.setdefault(head, {})
 for an in ('cat', 'rabbit', 'wolf', 'deer', 'hamster', 'koala'):
     for sit in SIT:
         parts = [dict(t) for t in TG[f'{an}.{sit}'] if t['mode'] == 'behind' and t['size'][0] * t['size'][1] > 6000]
-        groups = [parts] if sit != 'short' else [[p] for p in parts]
+        if ONLY and sit not in ONLY: continue
+        if not ONLY and out.get(head, {}).get(an, {}).get(sit): continue
+        groups = [parts] if sit not in ASYM else [[p] for p in parts]
         for g in groups:
             # reference visible area (no move)
             for t in g: t['_v0'] = None

@@ -4,7 +4,7 @@
 // z-order (bottom to top): base(skin, blush, robe, boot) < beard < hair < cover < ears < glasses.  A cover (hijab / turban) hides the hair sprite.
 import { readFileSync, existsSync } from 'node:fs';
 import { sharp, W, H } from './hparts-lib.mjs';
-import { recolourPixels, regionStats, hexToOklch, rgbToOklab } from './recolour-core.mjs';
+import { recolourPixels, regionStats, hexToOklch, rgbToOklab, oklabToRgb, gamutAB } from './recolour-core.mjs';
 import { makeSkinMapper, makeRelMapper, mouthOf, SK_TUNE } from './hparts-skin.mjs';
 import { loadLooks, applyHumanLook, SOFT_TUNE } from './hparts-looks.mjs';
 const J = (p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -34,16 +34,28 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
 
   let looksP = null; const looksOf = () => (looksP ??= loadLooks(root, dir));
   // look (round 3): spec.look = soft | normal | bold (absent = the round-2 face), spec.cheek = 'auto' (default: fixed natural pink on light tones -> skin-derived rose on mid / dark) | 'pink' | 'rose'
-  const baseLayer = (skin, robe, opts = {}, look = null, hairC = null, cheek = 'auto') => memo(`b:${skin}:${robe}:${opts.tune ? JSON.stringify(opts.tune) : ''}:${look}:${look === 'bold' ? hairC : ''}:${cheek}`, async () => {
+  const baseLayer = (skin, robe, opts = {}, look = null, hairC = null, cheek = 'auto', marks = []) => memo(`b:${skin}:${robe}:${opts.tune ? JSON.stringify(opts.tune) : ''}:${look}:${look === 'bold' ? hairC : ''}:${cheek}:${marks.map((m) => m.id + (m.s ?? 1)).join(',')}`, async () => {
     const t = []; const s = SKIN[skin], r = pal[robe].tints;
     t[1] = r.robe; t[3] = r.boot; t[11] = r.trim;
     const out = recolourPixels(base.rgba, W, H, robeLab, baseStats, t);
     shadeMap.apply(out, r.robe);
     const tune = { ...SK_TUNE, ...(opts.tune ?? {}), ...(look === 'soft' ? SOFT_TUNE : look ? { blushK: 0 } : {}) };
     skinMap.apply(out, s, mouthOf(s), tune);
+    for (const m of marks) await applyMark(out, s, m);
     if (look) applyHumanLook(out, lab, W, H, await looksOf(), look, s, r, hairC == null ? null : HAIR[hairC], { cheek });
     return png(out, W, H);
   });
+  // skin marks (P1): procedural alpha sprites (catalog slot 'mark'); tinted from the pixel's own skin colour in OKLab, drawn on skin / blush pixels only (labels 9, 7) so lenses, mouth ink and the robe never change
+  const applyMark = async (out, skin, m) => {
+    const e = catalog.parts[m.id]; if (!e) throw new Error(`unknown mark ${m.id}`); const im = await memo(`mk:${m.id}`, () => raw(`${dir}/parts/${e.file}`)); const t = e.tint, k = (m.s ?? 1) * e.k;
+    for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) {
+      const a = im.rgba[(y * im.w + x) * 4 + 3] / 255 * k; if (a < 0.01) continue; const X = x + e.offset[0], Y = y + e.offset[1]; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const p = Y * W + X; if (lab[p] !== 9 && lab[p] !== 7) continue;
+      const o = rgbToOklab(out[p * 4], out[p * 4 + 1], out[p * 4 + 2]); const C = Math.hypot(o[1], o[2]), h = ((Math.atan2(o[2], o[1]) * 180) / Math.PI + 360) % 360;
+      let L2, C2, h2 = h; if (e.kind === 'lighten') { L2 = o[0] + (Math.max(o[0], t.toL) - o[0]) * t.k; C2 = C * t.C; } else { L2 = o[0] * t.L; C2 = C * (t.C ?? 1) + (t.addC ?? 0); h2 = h + (t.dh ?? 0); }
+      L2 = o[0] + (L2 - o[0]) * Math.min(1, a); C2 = C + (C2 - C) * Math.min(1, a); h2 = h + (h2 - h) * Math.min(1, a);
+      const ab = gamutAB(Math.min(1, Math.max(0, L2)), C2, h2), rgb = oklabToRgb(Math.min(1, Math.max(0, L2)), ab[0], ab[1]); out[p * 4] = rgb[0]; out[p * 4 + 1] = rgb[1]; out[p * 4 + 2] = rgb[2];
+    }
+  };
   // parts were cut from model renders: leftover skin-coloured / grey slivers (much brighter than the part's own colour) between strands are removed (alpha 0) so the recoloured skin shows through
   const despeckle = (im) => {
     const { rgba, w, h } = im, Ls = []; for (let p = 0; p < w * h; p += 7) if (rgba[p * 4 + 3] > 200) Ls.push(rgbToOklab(rgba[p * 4], rgba[p * 4 + 1], rgba[p * 4 + 2])[0]);
@@ -61,7 +73,9 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
   const EAR_SCALE = 1.0, HEAD_C = HEADC, HEAD_R = HEADR, C0 = [511, 366], R0 = [202, 201];
   // ear fit table (round 3): ears/ear-fit.json -> {normal|puffy: {animal: {situation|'*': {all|L|R|<k>: {rot, scale, dx, dy, sink}}}}}; rot = degrees, positive = tilts OUTWARDS (mirrored for the left ear), scale about the root,
   // dx outwards px, dy down px, sink = px further into the head along the root ray.  Merge order: '*' then situation, each 'all' then side then part index.
-  const situationOf = (spec) => (spec.cover ? spec.cover.id : spec.hair ? spec.hair.id.slice(5) : 'bald');
+  const strip = (id) => id.replace(/^(hair|cover)-/, '');
+  const hidesHair = (c) => !!c && catalog.parts[c.id]?.hidesHair !== false;   // P1: skullcap / headband keep the hair visible (catalog hidesHair:false)
+  const situationOf = (spec) => (spec.cover && hidesHair(spec.cover) ? strip(spec.cover.id) : spec.hair ? strip(spec.hair.id) : spec.cover ? strip(spec.cover.id) : 'bald');
   const fitOf = (animal, sit, pt) => { const t = earFit[animal] ?? {}; const o = { rot: 0, scale: 1, dx: 0, dy: 0, sink: 0 }; for (const k of ['*', sit]) for (const kk of ['all', pt.side, `k${pt.k}`]) { const f = t[k]?.[kk]; if (f) for (const [n, v] of Object.entries(f)) o[n] = n === 'scale' ? o[n] * v : n === 'trim' || n === 'trimRamp' ? v : (o[n] ?? 0) + v; } return o; };
   const earParts = (animal, colour, sit = 'bald') => memo(`ep:${animal}:${colour}:${sit}:${catalog.head ? 'p' : 'n'}`, async () => {
     const out = [];
@@ -84,10 +98,10 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
     return out;
   });
   const gearMask = (entry) => memo(`gm:${entry.id}`, async () => { const p = catalog.parts[entry.id]; const im = await raw(`${dir}/parts/${entry.id}.webp`); const m = new Uint8Array(W * H); for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) if (im.rgba[(y * im.w + x) * 4 + 3] > 128) { const X = x + p.offset[0], Y = y + p.offset[1]; if (X >= 0 && Y >= 0 && X < W && Y < H) m[Y * W + X] = 1; } return m; });
+  const gearMasks = async (spec) => { const l = []; if (spec.hair && !(spec.cover && hidesHair(spec.cover))) l.push(await gearMask(spec.hair)); if (spec.cover) l.push(await gearMask(spec.cover)); if (!l.length) return null; if (l.length === 1) return l[0]; const m = new Uint8Array(W * H); for (let i = 0; i < m.length; i++) m[i] = l[0][i] | l[1][i]; return m; };
   const headMask = memo('hm', async () => { const m = new Uint8Array(W * H), k = 215 / 202, yMax = HEAD_C[1] + 224; for (let y = 0; y < yMax; y++) for (let x = 0; x < W; x++) if (base.rgba[(y * W + x) * 4 + 3] > 128 && ((x - HEAD_C[0]) / (HEAD_R[0] * k)) ** 2 + ((y - HEAD_C[1]) / (HEAD_R[1] * k)) ** 2 < 1) m[y * W + x] = 1; return m; });
   async function earPlacement(spec, parts) {
-    const hm = await headMask; const gm = spec.cover ? await gearMask(spec.cover) : spec.hair ? await gearMask(spec.hair) : null;
-    const gm2 = gm;
+    const hm = await headMask; const gm2 = await gearMasks(spec);
     const opaque = (x, y) => { const X = Math.round(x), Y = Math.round(y); if (X < 0 || Y < 0 || X >= W || Y >= H) return false; const p = Y * W + X; return hm[p] === 1 || (gm2 && gm2[p] === 1); };
     const res = [];
     for (const pt of parts) {
@@ -117,11 +131,11 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
     async earDebug(spec) {
       const parts = await earPlacement(spec, await earParts(spec.ears, spec.robe, situationOf(spec))); const out = [];
       for (const e of parts) { const { data, info } = await sharp(e.input).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); const a = new Uint8Array(info.width * info.height); for (let i = 0; i < a.length; i++) a[i] = data[i * 4 + 3]; out.push({ mode: e.mode, side: e.side, left: e.left, top: e.top, w: info.width, h: info.height, alpha: a }); }
-      const hm = await headMask; const gm = spec.cover ? await gearMask(spec.cover) : spec.hair ? await gearMask(spec.hair) : null; const sil = new Uint8Array(W * H); for (let i = 0; i < sil.length; i++) sil[i] = hm[i] || (gm && gm[i]) ? 1 : 0;
+      const hm = await headMask; const gm = await gearMasks(spec); const sil = new Uint8Array(W * H); for (let i = 0; i < sil.length; i++) sil[i] = hm[i] || (gm && gm[i]) ? 1 : 0;
       return { parts: out, sil };
     },
     async compose(spec, opts = {}) {
-      const base0 = await baseLayer(spec.skin, spec.robe, opts, spec.look ?? null, spec.hair?.c ?? null, spec.cheek ?? 'auto');
+      const base0 = await baseLayer(spec.skin, spec.robe, opts, spec.look ?? null, spec.hair?.c ?? null, spec.cheek ?? 'auto', spec.marks ?? []);
       const ears = spec.ears ? await earPlacement(spec, await earParts(spec.ears, spec.robe, situationOf(spec))) : [];
       const earL = (mode) => ears.filter((e) => e.mode === mode).map((e) => ({ input: e.input, left: e.left, top: e.top }));
       const layers = [...earL('behind'), { input: base0, left: 0, top: 0 }, ...earL('mid')];
@@ -129,7 +143,7 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
       const add = async (slot, entry, tintOf) => { if (!entry) return; const p = catalog.parts[entry.id]; const tint = tintOf(entry.c); layers.push(await spriteLayer(`${dir}/parts/${entry.id}.webp`, p.offset, tint, `s:${entry.id}:${JSON.stringify(tint)}`)); };
       if (opts.only !== 'base') {
         if (spec.beard) await add('beard', spec.beard, (c) => (c === 'same' ? hairTint(spec.hair?.c ?? 2) : hairTint(c)));
-        if (!spec.cover) await add('hair', spec.hair, hairTint);
+        if (!spec.cover || !hidesHair(spec.cover)) await add('hair', spec.hair, hairTint);
         if (spec.cover) await add('cover', spec.cover, (c) => (c === 'robe' ? pal[spec.robe].tints.robe : CLOTH[c]));
         layers.push(...earL('front'));
       }

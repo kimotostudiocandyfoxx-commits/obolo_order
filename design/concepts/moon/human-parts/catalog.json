@@ -191,6 +191,125 @@
    "sym": true,
    "p1": true,
    "hidesHair": true
+  },
+  "mark-freckles": {
+   "slot": "mark",
+   "offset": [
+    336,
+    414
+   ],
+   "size": [
+    352,
+    69
+   ],
+   "file": "mark-freckles.webp",
+   "kind": "darken",
+   "k": 0.9,
+   "tint": {
+    "L": 0.8,
+    "C": 1.25,
+    "addC": 0.02,
+    "dh": -6
+   },
+   "sym": false,
+   "p1": true,
+   "gates": {
+    "webpKB": 2.6
+   }
+  },
+  "mark-moles": {
+   "slot": "mark",
+   "offset": [
+    345,
+    334
+   ],
+   "size": [
+    223,
+    193
+   ],
+   "file": "mark-moles.webp",
+   "kind": "darken",
+   "k": 1.0,
+   "tint": {
+    "L": 0.45,
+    "C": 0.8
+   },
+   "sym": false,
+   "p1": true,
+   "gates": {
+    "webpKB": 0.4
+   }
+  },
+  "mark-agelines": {
+   "slot": "mark",
+   "offset": [
+    317,
+    259
+   ],
+   "size": [
+    389,
+    246
+   ],
+   "file": "mark-agelines.webp",
+   "kind": "darken",
+   "k": 0.75,
+   "tint": {
+    "L": 0.8
+   },
+   "sym": false,
+   "p1": true,
+   "gates": {
+    "webpKB": 1.9
+   }
+  },
+  "mark-vitiligo": {
+   "slot": "mark",
+   "offset": [
+    327,
+    225
+   ],
+   "size": [
+    357,
+    302
+   ],
+   "file": "mark-vitiligo.webp",
+   "kind": "lighten",
+   "k": 0.95,
+   "tint": {
+    "toL": 0.975,
+    "k": 0.62,
+    "C": 0.3
+   },
+   "sym": false,
+   "p1": true,
+   "gates": {
+    "webpKB": 3.8
+   }
+  },
+  "mark-birthmark": {
+   "slot": "mark",
+   "offset": [
+    345,
+    308
+   ],
+   "size": [
+    333,
+    196
+   ],
+   "file": "mark-birthmark.webp",
+   "kind": "darken",
+   "k": 0.6,
+   "tint": {
+    "L": 0.86,
+    "C": 1.35,
+    "addC": 0.015,
+    "dh": 8
+   },
+   "sym": false,
+   "p1": true,
+   "gates": {
+    "webpKB": 1.4
+   }
   }
  },
  "contours": {
