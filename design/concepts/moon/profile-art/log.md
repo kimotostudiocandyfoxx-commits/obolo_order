@@ -532,3 +532,14 @@
 - 2026-12-27T07:38 hparts: hair-puffs: image ok ¥3.49 (cost field 0.022502) 1024x1024, 231522 bytes (ledger ¥139.64)
 - 2026-12-27T07:38 hparts: hair-spacebuns: image ok ¥3.48 (cost field 0.022467) 1024x1024, 166558 bytes (ledger ¥143.12)
 - 2026-12-27T07:38 hparts: run done: ¥27.8; ledger ¥143.12 of ¥576.88
+- 2026-12-27T07:41 hparts: 9 job(s): hair-undercut, hair-puffs, beard-goatee, beard-moustache, beard-handlebar, beard-long, beard-chinstrap, beard-mutton, hair-elder; estimate ¥32.4; run cap ¥40; ledger ¥143.12; total cap ¥576.88
+- 2026-12-27T07:42 hparts: hair-undercut: image ok ¥3.48 (cost field 0.022427) 1024x1024, 184860 bytes (ledger ¥146.6)
+- 2026-12-27T07:42 hparts: hair-puffs: image ok ¥3.49 (cost field 0.022502) 1024x1024, 222676 bytes (ledger ¥150.09)
+- 2026-12-27T07:43 hparts: beard-goatee: image ok ¥3.48 (cost field 0.022482) 1024x1024, 156278 bytes (ledger ¥153.57)
+- 2026-12-27T07:43 hparts: beard-moustache: image ok ¥3.49 (cost field 0.022492) 1024x1024, 159842 bytes (ledger ¥157.06)
+- 2026-12-27T07:43 hparts: beard-handlebar: image ok ¥3.49 (cost field 0.022497) 1024x1024, 156054 bytes (ledger ¥160.55)
+- 2026-12-27T07:43 hparts: beard-long: image ok ¥3.50 (cost field 0.022552) 1024x1024, 167064 bytes (ledger ¥164.05)
+- 2026-12-27T07:44 hparts: beard-chinstrap: image ok ¥3.49 (cost field 0.022512) 1024x1024, 143634 bytes (ledger ¥167.54)
+- 2026-12-27T07:44 hparts: beard-mutton: image ok ¥3.49 (cost field 0.022527) 1024x1024, 172448 bytes (ledger ¥171.03)
+- 2026-12-27T07:44 hparts: hair-elder: image ok ¥3.50 (cost field 0.022557) 1024x1024, 173690 bytes (ledger ¥174.53)
+- 2026-12-27T07:44 hparts: run done: ¥31.4; ledger ¥174.53 of ¥576.88

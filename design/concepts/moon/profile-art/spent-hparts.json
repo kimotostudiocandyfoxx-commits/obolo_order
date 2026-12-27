@@ -1,5 +1,5 @@
 {
- "yen": 143.12,
+ "yen": 174.53,
  "entries": [
   {
    "id": "base-a",
@@ -214,6 +214,78 @@
    "kind": "image",
    "yen": 3.48,
    "usd": 0.022467,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-undercut",
+   "kind": "image",
+   "yen": 3.48,
+   "usd": 0.022427,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-puffs",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022502,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "beard-goatee",
+   "kind": "image",
+   "yen": 3.48,
+   "usd": 0.022482,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "beard-moustache",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022492,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "beard-handlebar",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022497,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "beard-long",
+   "kind": "image",
+   "yen": 3.5,
+   "usd": 0.022552,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "beard-chinstrap",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022512,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "beard-mutton",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022527,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-elder",
+   "kind": "image",
+   "yen": 3.5,
+   "usd": 0.022557,
    "q": "medium",
    "size": "1024x1024"
   }
