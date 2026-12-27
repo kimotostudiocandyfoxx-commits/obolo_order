@@ -501,3 +501,9 @@
 - 2026-12-27T04:41 hparts: hair-curls: image ok ¥9.61 (cost field 0.062002) 1024x1024, 216338 bytes (ledger ¥28.81)
 - 2026-12-27T04:42 hparts: hijab: image ok ¥9.64 (cost field 0.062187) 1024x1024, 146962 bytes (ledger ¥38.45)
 - 2026-12-27T04:42 hparts: run done: ¥28.9; ledger ¥38.45 of ¥100
+- 2026-12-27T04:43 hparts: 4 job(s): hair-short, hair-braids, beard-full, turban; estimate ¥38.6; run cap ¥40; ledger ¥38.45; total cap ¥100
+- 2026-12-27T04:43 hparts: hair-short: image ok ¥9.60 (cost field 0.061962) 1024x1024, 156468 bytes (ledger ¥48.05)
+- 2026-12-27T04:44 hparts: hair-braids: image ok ¥9.61 (cost field 0.061972) 1024x1024, 152366 bytes (ledger ¥57.66)
+- 2026-12-27T04:44 hparts: beard-full: image ok ¥9.61 (cost field 0.062002) 1024x1024, 133612 bytes (ledger ¥67.27)
+- 2026-12-27T04:45 hparts: turban: image ok ¥9.61 (cost field 0.062012) 1024x1024, 164746 bytes (ledger ¥76.88)
+- 2026-12-27T04:45 hparts: run done: ¥38.4; ledger ¥76.88 of ¥100

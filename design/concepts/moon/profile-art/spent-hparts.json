@@ -1,5 +1,5 @@
 {
- "yen": 38.45,
+ "yen": 76.88,
  "entries": [
   {
    "id": "base-a",
@@ -30,6 +30,38 @@
    "kind": "image",
    "yen": 9.64,
    "usd": 0.062187,
+   "q": "high",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-short",
+   "kind": "image",
+   "yen": 9.6,
+   "usd": 0.061962,
+   "q": "high",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-braids",
+   "kind": "image",
+   "yen": 9.61,
+   "usd": 0.061972,
+   "q": "high",
+   "size": "1024x1024"
+  },
+  {
+   "id": "beard-full",
+   "kind": "image",
+   "yen": 9.61,
+   "usd": 0.062002,
+   "q": "high",
+   "size": "1024x1024"
+  },
+  {
+   "id": "turban",
+   "kind": "image",
+   "yen": 9.61,
+   "usd": 0.062012,
    "q": "high",
    "size": "1024x1024"
   }
