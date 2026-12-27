@@ -496,3 +496,8 @@
 - 2026-12-27T04:37 hparts: 1 job(s): base-a; estimate ¥8.5; run cap ¥12; ledger ¥0; total cap ¥100
 - 2026-12-27T04:38 hparts: base-a: image ok ¥9.59 (cost field 0.061902) 1024x1024, 123808 bytes (ledger ¥9.59)
 - 2026-12-27T04:38 hparts: run done: ¥9.6; ledger ¥9.59 of ¥100
+- 2026-12-27T04:40 hparts: 3 job(s): hair-long, hair-curls, hijab; estimate ¥28.8; run cap ¥30; ledger ¥9.59; total cap ¥100
+- 2026-12-27T04:41 hparts: hair-long: image ok ¥9.61 (cost field 0.062012) 1024x1024, 172544 bytes (ledger ¥19.2)
+- 2026-12-27T04:41 hparts: hair-curls: image ok ¥9.61 (cost field 0.062002) 1024x1024, 216338 bytes (ledger ¥28.81)
+- 2026-12-27T04:42 hparts: hijab: image ok ¥9.64 (cost field 0.062187) 1024x1024, 146962 bytes (ledger ¥38.45)
+- 2026-12-27T04:42 hparts: run done: ¥28.9; ledger ¥38.45 of ¥100

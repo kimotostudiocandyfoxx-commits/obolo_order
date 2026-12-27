@@ -1,11 +1,35 @@
 {
- "yen": 9.59,
+ "yen": 38.45,
  "entries": [
   {
    "id": "base-a",
    "kind": "image",
    "yen": 9.59,
    "usd": 0.061902,
+   "q": "high",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-long",
+   "kind": "image",
+   "yen": 9.61,
+   "usd": 0.062012,
+   "q": "high",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-curls",
+   "kind": "image",
+   "yen": 9.61,
+   "usd": 0.062002,
+   "q": "high",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hijab",
+   "kind": "image",
+   "yen": 9.64,
+   "usd": 0.062187,
    "q": "high",
    "size": "1024x1024"
   }
