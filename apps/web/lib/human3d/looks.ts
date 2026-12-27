@@ -48,7 +48,7 @@ export async function paintLook(look: Look3d, skin: Lch, boot: Lch, hairC: numbe
 }
 /** a grid patch over the art rectangle, laid on the real head surface (z from the head map, scaled by the contour's z factor) */
 export function buildLookPatch(h: Head, map: HeadMap): THREE.BufferGeometry {
-  const NX = 32, NY = 16, pos: number[] = [], uv: number[] = [], idx: number[] = [], k = h.k ?? [1, 1, 1];
+  const NX = 16, NY = 8, pos: number[] = [], uv: number[] = [], idx: number[] = [], k = h.k ?? [1, 1, 1];
   const sample = (x: number, y: number) => { // unwarped surface z at (x, y): march a ray from the head centre through (x, y, ellipsoid z)
     const c = map.c; const dx = x - c[0], dy = y - c[1]; const rz = Math.sqrt(Math.max(0.0004, 0.168 ** 2 * (1 - (dx / 0.158) ** 2 - (dy / 0.152) ** 2))); let z = rz;
     for (let it = 0; it < 3; it++) { const L = Math.hypot(dx, dy, z), th = Math.atan2(dx, z), ph = Math.asin(dy / L), fu = (((th / (Math.PI * 2)) % 1) + 1) % 1 * map.nu, fv = Math.min(map.nv - 1.001, Math.max(0, (ph / Math.PI + 0.5) * (map.nv - 1))), i0 = Math.floor(fu) % map.nu, i1 = (i0 + 1) % map.nu, j0 = Math.floor(fv), a = fu - Math.floor(fu), b = fv - j0; const R = (map.r[j0 * map.nu + i0] * (1 - a) + map.r[j0 * map.nu + i1] * a) * (1 - b) + (map.r[(j0 + 1) * map.nu + i0] * (1 - a) + map.r[(j0 + 1) * map.nu + i1] * a) * b; z = Math.sqrt(Math.max(1e-6, R * R - dx * dx - dy * dy)); }
@@ -62,5 +62,5 @@ export function buildLookPatch(h: Head, map: HeadMap): THREE.BufferGeometry {
   for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
 }
-export const lookTris = 32 * 16 * 2;
+export const lookTris = 16 * 8 * 2;
 void warpPoint;
