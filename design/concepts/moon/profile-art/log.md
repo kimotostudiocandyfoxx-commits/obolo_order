@@ -550,3 +550,7 @@
 - 2026-12-27T07:47 hparts: cover-headband: image ok ¥3.49 (cost field 0.022487) 1024x1024, 168472 bytes (ledger ¥188.48)
 - 2026-12-27T07:47 hparts: cover-cap: image ok ¥3.49 (cost field 0.022492) 1024x1024, 176130 bytes (ledger ¥191.97)
 - 2026-12-27T07:47 hparts: run done: ¥17.4; ledger ¥191.97 of ¥576.88
+- 2026-12-27T07:51 hparts: 2 job(s): cover-bandana, cover-skullcap; estimate ¥7.2; run cap ¥15; ledger ¥191.97; total cap ¥576.88
+- 2026-12-27T07:51 hparts: cover-bandana: image ok ¥3.51 (cost field 0.022667) 1024x1024, 177456 bytes (ledger ¥195.48)
+- 2026-12-27T07:51 hparts: cover-skullcap: image ok ¥3.51 (cost field 0.022642) 1024x1024, 149394 bytes (ledger ¥198.99)
+- 2026-12-27T07:51 hparts: run done: ¥7.0; ledger ¥198.99 of ¥576.88
