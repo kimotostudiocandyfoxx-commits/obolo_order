@@ -41,6 +41,9 @@ function avatarOf(u: UserRow): AvatarDto | null {
   return null;
 }
 
+/** the look of an animal avatar (omitted = none stored = ふつう; never present for any other avatar kind, so every older response stays byte-for-byte the same) */
+const lookField = (u: UserRow): { avatarLook?: ProfileDto['avatarLook'] } => (u.avatarKind === 'animal' && u.avatarLook ? { avatarLook: u.avatarLook as ProfileDto['avatarLook'] } : {});
+
 export async function profileDto(d: ProfileDeps, u: UserRow): Promise<ProfileDto> {
   const now = d.clock();
   const [c] = await d.db.select().from(faceConsents).where(eq(faceConsents.userId, u.id)).orderBy(desc(faceConsents.acceptedAt), desc(faceConsents.createdAt)).limit(1);
@@ -57,6 +60,7 @@ export async function profileDto(d: ProfileDeps, u: UserRow): Promise<ProfileDto
     glassesId: (u.glassesId as ProfileDto['glassesId']) ?? null,
     glassesWear: (u.glassesWear as ProfileDto['glassesWear']) ?? null,
     earsId: (u.earsId as ProfileDto['earsId']) ?? null,
+    ...lookField(u),
     birthSet: u.birthYear != null && u.birthMonth != null,
     ageTier: tier,
     guardianConsent: guardian,
@@ -79,6 +83,7 @@ export const publicProfileOf = (u: UserRow, mediaBase = ''): PublicProfileDto =>
   glassesId: (u.glassesId as PublicProfileDto['glassesId']) ?? null,
   glassesWear: (u.glassesWear as PublicProfileDto['glassesWear']) ?? null,
   earsId: (u.earsId as PublicProfileDto['earsId']) ?? null,
+  ...lookField(u),
   ...figureOfRow(u, mediaBase),
   head3d: head3dOfRow(u, mediaBase),
 });
@@ -158,6 +163,8 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
       if (body.glassesWear) throw bad('glassesWear', 'not_allowed');
       if (body.earsId) throw bad('earsId', 'not_allowed');
     }
+    // the look belongs to an animal avatar only (the colour is memberColor, the animal is the avatar id)
+    if (body.avatarLook && a.kind !== 'animal') throw bad('avatarLook', 'not_allowed');
 
     const next = {
       displayName: nm.name,
@@ -170,6 +177,7 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
       glassesId: a.kind === 'face' ? body.glassesId ?? null : null,
       glassesWear: a.kind === 'face' ? body.glassesWear ?? null : null,
       earsId: a.kind === 'face' ? body.earsId ?? null : null,
+      avatarLook: a.kind === 'animal' ? body.avatarLook ?? null : null,
     };
     const unchanged = (Object.keys(next) as (keyof typeof next)[]).every((k) => cur[k] === next[k]) && cur.profileCompletedAt != null;
     let out = cur;

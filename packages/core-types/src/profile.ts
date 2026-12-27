@@ -85,6 +85,13 @@ export type GlassesWear = z.infer<typeof GlassesWear>;
 /** the animal whose ears a face avatar wears: the same ids as the animal avatars */
 export const EarsId = z.enum(ANIMAL_IDS);
 export type EarsId = z.infer<typeof EarsId>;
+/**
+ * The three looks of a default animal profile (Phase D, design/spec/moon-core/PROFILE-FLOW.md): ふんわり soft / ふつう normal / きりっと bold. Only an `animal` avatar has one (the colour is the member
+ * colour, the animal is the avatar id). Absent / null everywhere means ふつう. Adding a look = one id here + the web's looks.json; never remove or rename one.
+ */
+export const AVATAR_LOOK_IDS = ['soft', 'normal', 'bold'] as const;
+export const AvatarLookId = z.enum(AVATAR_LOOK_IDS);
+export type AvatarLookId = z.infer<typeof AvatarLookId>;
 export const AVATAR_CATALOG = { mask: MASK_IDS, animal: ANIMAL_IDS, fullmask: FULLMASK_IDS } as const;
 
 /** what the screen sends */
@@ -238,6 +245,8 @@ export const ProfilePutBody = z
     /** with a face: REQUIRED, the animal whose ears are worn (same ids as the animal avatars). Not allowed without a face. */
     earsId: EarsId.nullable().optional(),
     planetAvatar: z.discriminatedUnion('kind', [z.object({ kind: z.literal('mask'), id: z.enum(MASK_IDS) }).strict(), z.object({ kind: z.literal('animal'), id: z.enum(ANIMAL_IDS) }).strict()]).optional(),
+    /** the look of an `animal` avatar (soft | normal | bold); allowed only with avatar.kind 'animal'; omitted / null = ふつう (Phase D, migration 0021) */
+    avatarLook: AvatarLookId.nullable().optional(),
   })
   .strict();
 export type ProfilePutBody = z.infer<typeof ProfilePutBody>;
@@ -263,6 +272,8 @@ export const ProfileDto = z.object({
   glassesId: GlassesId.nullable(),
   glassesWear: GlassesWear.nullable(),
   earsId: EarsId.nullable(),
+  /** the look of an animal avatar; null / absent = ふつう (older cores do not send it) */
+  avatarLook: AvatarLookId.nullable().optional(),
   /** true when a birth year AND month are stored (the PUT may then leave `birth` out) */
   birthSet: z.boolean(),
   ageTier: z.enum(AGE_TIERS).nullable(),
@@ -295,6 +306,7 @@ export const PublicProfileDto = z.object({
   glassesId: GlassesId.nullable(),
   glassesWear: GlassesWear.nullable(),
   earsId: EarsId.nullable(),
+  avatarLook: AvatarLookId.nullable().optional(),
   figureUrl: z.string().nullable().optional(),
   figureThumbUrl: z.string().nullable().optional(),
   figureVersion: z.number().int().nullable().optional(),
@@ -312,6 +324,8 @@ export const ProfileOptionsDto = z.object({
   glasses: z.array(GlassesId),
   glassesWear: z.array(GlassesWear),
   ears: z.array(EarsId),
+  /** the looks an animal avatar may have (Phase D); absent on an older core: the web then keeps the look on the device only */
+  avatarLooks: z.array(AvatarLookId).optional(),
   ageTiers: z.array(z.object({ tier: z.enum(AGE_TIERS), minAge: z.number(), maxAge: z.number().nullable(), planets: z.boolean(), avatarKinds: z.array(z.enum(AVATAR_KINDS)), faceNeedsGuardianPermission: z.boolean(), faceMoonOnly: z.boolean(), foreheadGlassesAllowed: z.boolean(), purchases: z.enum(['needs_guardian_consent', 'allowed']) })),
   birth: z.object({ minAge: z.number(), maxAge: z.number() }),
   facePhoto: z.boolean(),
@@ -330,6 +344,7 @@ export function profileOptions(flags: ProfileFlags): ProfileOptionsDto {
     glasses: [...GLASSES_IDS],
     glassesWear: [...GLASSES_WEARS],
     ears: [...ANIMAL_IDS],
+    avatarLooks: [...AVATAR_LOOK_IDS],
     ageTiers: AGE_TIERS.map((tier) => ({ tier, minAge: TIER_AGE_RANGES[tier][0], maxAge: TIER_AGE_RANGES[tier][1], ...TIER_RULES[tier], avatarKinds: [...TIER_RULES[tier].avatarKinds] })),
     birth: { minAge: MIN_AGE, maxAge: MAX_AGE },
     facePhoto: flags.facePhoto,

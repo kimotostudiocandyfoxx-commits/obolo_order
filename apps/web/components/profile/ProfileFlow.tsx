@@ -15,12 +15,15 @@ import { MASKS, maskJa, type MaskId } from '@/lib/profile/masks';
 import { earArt, type EarId } from '@/lib/profile/ears';
 import { GLASSES, glassesJa, type GlassesId } from '@/lib/profile/glasses';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
+import { DpAnimalStep, DpColourStep, DpConfirm, DpDone, DpLookStep, dpSpecOfDraft } from './DefaultProfileSteps';
+import { DEFAULT_LOOK } from '@/lib/profile/defaultFigure';
+import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { MEMBER_COLORS, MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
 import { ROBE_STYLES, type RobeStyle } from '@/lib/memberColor/robeRecolour';
 import type { McSpec } from '@/lib/memberColor/previewFlag';
 import { ANIMALS, animalJa, animalUrl, isAnimalId, type AnimalId } from '@/lib/profile/animals';
 import { FACE_PHOTO_ENABLED } from '@/lib/profile/flags';
-import { stepsFor, canGoBack, canAdvance, checkName, avatarKinds, foreheadAllowed, graphemes, normalizeName, initialDraft, photoAllowed, reduce, tierNeedsGuardianBox, tierOf, toInput, NAME_MAX, type Draft } from '@/lib/profile/flow';
+import { stepsFor, canGoBack, canAdvance, checkName, avatarKinds, foreheadAllowed, graphemes, normalizeName, initialDefaultDraft, photoAllowed, photoEntryAllowed, reduce, tierNeedsGuardianBox, tierOf, toInput, NAME_MAX, type Draft } from '@/lib/profile/flow';
 import { birthYears, tierFromBirth, type AgeTier } from '@/lib/profile/tier';
 import type { Profile, ProfileAdapter } from '@/lib/profile/adapter';
 import { ALREADY_MADE, POLL_MS, WAIT_TEXT, decidePoll, failKindOf, figureAllowsConfirm, figurePhaseOf, keyForAttempt, showsFailure, usesFigure, type ResumeInfo } from '@/lib/profile/figureFlow';
@@ -113,7 +116,8 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
   const t = TOKENS[look];
   const figureApi = figureApiProp;
   const [d, dispatch] = useReducer(reduce, undefined, (): Draft => {
-    const b: Draft = { ...initialDraft(), ...initial, ...resume?.draft };
+    // the DEFAULT profile (animal x colour x look) is where everyone starts; a resumed photo job continues the paid photo profile
+    const b: Draft = { ...initialDefaultDraft(), ...initial, ...(resume ? { mode: 'photo' as const } : {}), ...resume?.draft };
     if (resume?.birthStored && b.birthYear == null) { b.birthYear = (now ?? new Date()).getFullYear() - 30; b.birthMonth = 1; } // placeholder (adult); the PUT leaves `birth` out
     return b;
   });
@@ -287,16 +291,18 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
     setSaving(false);
     if (!r.ok) { setErr(r.error.code === 'NETWORK' ? 'うまく とどかなかったよ。もういちど おしてね' : r.error.code === 'FEATURE_DISABLED' ? 'まだ つくれないよ。もうすこし まってね' : r.error.code === 'UNAUTHENTICATED' ? 'ログインが きれたよ。もういちど はいってね' : r.error.reason === 'birth_locked' ? 'うまれた ひは かえられないよ' : r.error.field === 'displayName' ? 'この なまえは つかえないよ。かえてみてね' : 'うまく できなかったよ。まえに もどって みてね'); return; }
     if (urlRef.current) { URL.revokeObjectURL(urlRef.current); setPhotoUrl(null); } // the picture is dropped now
-    if (figureApi && input.memberColor && input.robeStyle) void requestRobeFigure(input.memberColor, input.robeStyle); // the one-time robe repaint, in the background: nothing waits for it
+    if (figureApi && input.avatar.kind === 'face' && input.memberColor && input.robeStyle) void requestRobeFigure(input.memberColor, input.robeStyle); // the one-time robe repaint, in the background: nothing waits for it
     setDone(r.value);
     onSaved?.(r.value);
   };
 
   const L = useMemo(() => pickLists(lists), [lists]);
+  const dpSpec = dpSpecOfDraft(d);
+  const pickDpAnimal = useCallback((id: ProfileAnimalId) => dispatch({ t: 'dpAnimal', id }), []);
   return (
     <ListsCtx.Provider value={L}>
     <GeneratedFigureCtx.Provider value={job?.state === 'ready' ? job.figureUrl : null}>
-    <div className="pf-root" data-profile-flow data-look={look} data-step={done ? 'done' : d.step} data-figure-phase={phase} style={{ background: t.bg, color: t.ink, fontFamily: FONT }}>
+    <div className="pf-root" data-profile-flow data-look={look} data-step={done ? 'done' : d.step} data-mode={d.mode ?? 'legacy'} data-figure-phase={phase} style={{ background: t.bg, color: t.ink, fontFamily: FONT }}>
       <style>{CSS}</style>
       <Backdrop t={t} />
       <div className="pf-col">
@@ -313,7 +319,11 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
         <div className="pf-body" key={done ? 'done' : d.step}>
           {madeNote && d.step === 'colour' && !failing && <p data-avatar-made style={{ margin: '0 4px 8px', fontFamily: FONT, fontWeight: 700, fontSize: 15, color: t.sub }}>アバターは もう できているよ。つぎへ すすもう</p>}
           <div className={`pf-step${d.step === 'ears' || (d.step === 'face' && !done) ? ' pf-still' : ''}`} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-            {done ? <Done t={t} p={done} stageEl={stageEl} /> : failing && failKindOf(failCode) === 'short' ? <ShortNow t={t} onBack={leaveShort} /> : failing ? <div data-fail data-fail-kind={failKindOf(failCode)} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>{stageEl('colour')}</div> : d.step === 'name' ? <NameStep t={t} d={d} dispatch={dispatch} /> : d.step === 'birth' ? <BirthStep t={t} d={d} dispatch={dispatch} now={now} />
+            {done ? (d.mode === 'default' && dpSpec ? <DpDone t={t} name={done.displayName} spec={dpSpec} wide={wide} /> : <Done t={t} p={done} stageEl={stageEl} />) : failing && failKindOf(failCode) === 'short' ? <ShortNow t={t} onBack={leaveShort} /> : failing ? <div data-fail data-fail-kind={failKindOf(failCode)} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>{stageEl('colour')}</div> : d.step === 'name' ? <NameStep t={t} d={d} dispatch={dispatch} /> : d.step === 'birth' ? <BirthStep t={t} d={d} dispatch={dispatch} now={now} />
+              : d.step === 'dpAnimal' ? <DpAnimalStep t={t} animal={d.animal ?? null} colour={d.colour} look={d.look ?? DEFAULT_LOOK} onPick={pickDpAnimal} wide={wide} photoEntry={showPhoto && photoEntryAllowed(d, now) ? { onClick: () => dispatch({ t: 'usePhoto' }) } : null} />
+              : d.step === 'dpColour' && d.animal ? <DpColourStep t={t} animal={d.animal} colour={d.colour} look={d.look ?? DEFAULT_LOOK} onPick={(c) => dispatch({ t: 'colour', id: c })} wide={wide} />
+              : d.step === 'dpLook' && d.animal && d.colour ? <DpLookStep t={t} animal={d.animal} colour={d.colour} look={d.look ?? DEFAULT_LOOK} onPick={(l) => dispatch({ t: 'look', v: l })} wide={wide} />
+              : d.mode === 'default' && d.step === 'confirm' && dpSpec ? <DpConfirm t={t} name={(checkName(d.name) as { name: string }).name ?? d.name} spec={dpSpec} err={err} wide={wide} />
               : d.step === 'face' ? <FaceStep price={price} consent={consent} setConsent={setConsent} consentOk={consentOk} setConsentOk={setConsentOk} t={t} d={d} dispatch={dispatch} canPhoto={canPhoto} showPhoto={showPhoto} photoUrl={photoUrl} photoErr={photoErr} onFile={onFile} onDrop={dropPhoto} labNotes={labNotes} now={now} wide={wide} stageEl={stageEl} camRef={camRef} onShoot={() => setShutterTick((n) => n + 1)} />
               : d.step === 'ears' ? <EarsStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} animalStage={animalStage} />
               : d.step === 'colour' ? <ColourStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} />

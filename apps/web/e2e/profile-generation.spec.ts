@@ -13,7 +13,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 const SHOTS = process.env.SHOTS;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const shot = async (page: Page, name: string) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
-const url = (gen: string, ms: number) => `/lab/profile?figureapi=1&gen=${gen}&genms=${ms}&birth=1990-05&now=2026-12-22&chrome=0&notes=0`;
+const url = (gen: string, ms: number) => `/lab/profile?mode=photo&figureapi=1&gen=${gen}&genms=${ms}&birth=1990-05&now=2026-12-22&chrome=0&notes=0`;
 
 async function toColourStep(page: Page, gen: string, ms: number) {
   await page.goto(url(gen, ms), { waitUntil: 'networkidle' });

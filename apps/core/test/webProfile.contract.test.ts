@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { FULLMASK_IDS, FACE_PHOTO_CONSENT_VERSION, ANIMAL_IDS, GLASSES_IDS, MEMBER_COLOR_IDS, ROBE_STYLES, ageTierOf, birthProblem, checkDisplayName, profileOptions, ProfileDto, PublicProfileDto } from '@obolo/core-types';
+import { AVATAR_LOOK_IDS, FULLMASK_IDS, FACE_PHOTO_CONSENT_VERSION, ANIMAL_IDS, GLASSES_IDS, MEMBER_COLOR_IDS, ROBE_STYLES, ageTierOf, birthProblem, checkDisplayName, profileOptions, ProfileDto, PublicProfileDto } from '@obolo/core-types';
 import { coreFacePhotoOpen, createCoreAdapter } from '../../web/lib/profile/coreAdapter';
-import { initialDraft, reduce, toInput, checkName, PHOTO_CONSENT_VERSION as WEB_PHOTO_CONSENT_VERSION, type Draft } from '../../web/lib/profile/flow';
+import { initialDefaultDraft, initialDraft, reduce, toInput, checkName, PHOTO_CONSENT_VERSION as WEB_PHOTO_CONSENT_VERSION, type Draft } from '../../web/lib/profile/flow';
 import { EAR_IDS, LEGACY_EAR_IDS } from '../../web/lib/profile/ears';
 import { GLASSES_IDS as WEB_GLASSES } from '../../web/lib/profile/glasses';
 import { MEMBER_COLOR_IDS as WEB_COLORS } from '../../web/lib/planet/memberColor';
@@ -9,6 +9,9 @@ import { ROBE_STYLES as WEB_ROBES } from '../../web/lib/memberColor/robeRecolour
 import { FULL_MASKS } from '../../web/lib/profile/masks';
 import { ANIMALS } from '../../web/lib/profile/animals';
 import { tierFromBirth } from '../../web/lib/profile/tier';
+import { PROFILE_ANIMAL_IDS } from '../../web/lib/profile/defaultProfile';
+import { LOOK_IDS } from '../../web/lib/profile/looksOverlay';
+import { LEGACY_ANIMAL } from '../../web/lib/profile/defaultFigure';
 import { lookOf } from '../../web/lib/profile/look';
 import { pickLists } from '../../web/components/profile/lists';
 import { normalizeInvite } from '../src/auth/invites';
@@ -121,5 +124,63 @@ describe('the two copies of the profile rules cannot drift (web mirror vs @obolo
       expect(inviteShapeOk(c), c).toBe(normalizeInvite(c) !== null);
       if (normalizeInvite(c)) expect(inviteChars(c), c).toBe(normalizeInvite(c));
     }
+  });
+});
+
+// Phase D: the DEFAULT profile (animal x colour x look). The web draft -> the web's core adapter -> THIS server -> back, for every combination of the choosable animals / colours / looks.
+describe('the default profile on the real server (web flow -> core -> web)', () => {
+  const defaultDraft = (animal: (typeof PROFILE_ANIMAL_IDS)[number], colour: (typeof WEB_COLORS)[number], look: (typeof LOOK_IDS)[number]): Draft => {
+    let d = initialDefaultDraft();
+    const a = (x: Parameters<typeof reduce>[1]) => (d = reduce(d, x));
+    a({ t: 'name', v: 'テスト' }); a({ t: 'birth', year: 1995, month: 5 }); a({ t: 'dpAnimal', id: animal }); a({ t: 'colour', id: colour }); a({ t: 'look', v: look });
+    return d;
+  };
+  it('the pins: the looks, the 8 animals and every old animal id the web maps are known to the core', () => {
+    expect([...LOOK_IDS]).toEqual([...AVATAR_LOOK_IDS]);
+    for (const a of PROFILE_ANIMAL_IDS) expect(ANIMAL_IDS as readonly string[], a).toContain(a);
+    expect([...PROFILE_ANIMAL_IDS].length).toBe(8);
+    for (const old of Object.keys(LEGACY_ANIMAL)) expect(PROFILE_ANIMAL_IDS as readonly string[]).toContain(LEGACY_ANIMAL[old]);
+    expect(profileOptions({ facePhoto: true }).avatarLooks).toEqual([...LOOK_IDS]);
+  });
+  it('save + read back: all 8 animals, 8 colours, 3 looks come back unchanged (own profile, friend\'s public profile, the ring)', async () => {
+    const me = await w.user('dp-me');
+    const friend = await w.user('dp-friend');
+    await w.friends(me, friend);
+    const ad = adapterFor(me);
+    let n = 0;
+    for (const animal of PROFILE_ANIMAL_IDS) for (const colour of WEB_COLORS) for (const look of LOOK_IDS) {
+      const input = toInput(defaultDraft(animal, colour, look), NOW)!;
+      expect(input).toMatchObject({ avatar: { kind: 'animal', id: animal }, memberColor: colour, avatarLook: look, robeStyle: 'full' });
+      const p = await ad.put(input);
+      expect(p.ok, JSON.stringify(p)).toBe(true);
+      n++;
+      if (n % 12 === 0) {
+        const g = await ad.get();
+        expect(g.ok && g.value).toMatchObject({ complete: true, avatar: { kind: 'animal', id: animal }, memberColor: colour, avatarLook: look });
+        const pub = PublicProfileDto.parse((await w.get(`/v1/users/${me}/profile`, friend)).json());
+        expect(lookOf(pub)).toEqual({ mc: { color: colour, style: 'full' }, acc: null, figureUrl: `dp:${animal}:${colour}:${look}` });
+        const ring = (await w.get('/v1/me/moon/friends', friend)).json();
+        expect(lookOf(ring.items[0])).toEqual(lookOf(pub));
+      }
+    }
+    expect(n).toBe(192);
+  }, 180_000);
+  it('an older core (options without avatarLooks, strict body) still takes the default profile: the look is left out of the body and kept on the device', async () => {
+    const u = await w.user('dp-old');
+    const seen: string[] = [];
+    const old = createCoreAdapter({ baseUrl: 'http://core.test', token: () => u, fetchImpl: (async (url: string, init: RequestInit) => {
+      const path = url.replace('http://core.test', '');
+      if (path === '/v1/profile/options') { const r = await w.app.inject({ method: 'GET', url: path, headers: { 'x-dev-user': u } }); const j = r.json(); delete j.avatarLooks; return new Response(JSON.stringify(j), { status: 200, headers: { 'content-type': 'application/json' } }); }
+      if (init.method === 'PUT') seen.push(String(init.body));
+      return fetchFor(u)(url, init);
+    }) as unknown as typeof fetch });
+    const store = new Map<string, string>();
+    (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
+    try {
+      const r = await old.put(toInput(defaultDraft('wolf', 'ruri', 'bold'), NOW)!);
+      expect(r.ok, JSON.stringify(r)).toBe(true);
+      expect(seen.some((b) => b.includes('avatarLook'))).toBe(false);
+      expect(r.ok && r.value).toMatchObject({ avatar: { kind: 'animal', id: 'wolf' }, memberColor: 'ruri', avatarLook: 'bold' }); // the device's own record fills it in
+    } finally { delete (globalThis as { localStorage?: unknown }).localStorage; }
   });
 });

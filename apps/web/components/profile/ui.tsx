@@ -8,6 +8,8 @@ import { FONT, StandInCtx, type Tokens } from './theme';
 export { StandInCtx };
 import { ART } from '@/lib/moonchat/faceBoxes';
 import { Accessories, type Acc } from './Glasses';
+import { useDefaultFigureUrl } from '@/lib/profile/defaultFigureClient';
+import { parseDpToken } from '@/lib/profile/defaultFigure';
 
 export const TAP = 44;
 
@@ -62,9 +64,12 @@ export function Figure({ t, spec, h, id: idProp, shadow = true, style, acc = nul
   const generated = useContext(GeneratedFigureCtx);
   const ctxId = useContext(StandInCtx);
   const id = idProp ?? ctxId;
-  const url = generated ?? `/lab/chibi2d/${id}.webp`;
-  const map = useRecoloured(spec ? [url] : [], spec);
-  const src = spec ? map[url] : url;
+  // a default animal profile (`dp:` token) is already in the member's colour and look: composed once, drawn as is (never recoloured again); nothing is drawn until it is ready
+  const dp = !!parseDpToken(generated);
+  const dpUrl = useDefaultFigureUrl(generated);
+  const url = dp ? (dpUrl ?? '') : generated ?? `/lab/chibi2d/${id}.webp`;
+  const map = useRecoloured(spec && !dp ? [url] : [], spec && !dp ? spec : null);
+  const src = dp ? dpUrl : spec ? map[url] : url;
   return (
     <div style={{ position: 'relative', height: h, aspectRatio: '2 / 3', flex: 'none', ...style }}>
       {shadow && <span aria-hidden style={{ position: 'absolute', left: '14%', right: '14%', bottom: '1%', height: '5%', borderRadius: '50%', background: t.ground }} />}

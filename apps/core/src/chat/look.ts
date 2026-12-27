@@ -11,13 +11,14 @@ export interface LookRow {
   glassesId?: string | null;
   glassesWear?: string | null;
   earsId?: string | null;
+  avatarLook?: string | null;
   figureVersion?: number | null;
   figureKey?: string | null;
   figureThumbKey?: string | null;
   head3dVersion?: number | null;
   head3d?: typeof users.$inferSelect['head3d'];
 }
-export type Look = Pick<ChatMember, 'robeStyle' | 'avatar' | 'glassesId' | 'glassesWear' | 'earsId' | 'figureUrl' | 'figureThumbUrl' | 'figureVersion' | 'head3d'>;
+export type Look = Pick<ChatMember, 'robeStyle' | 'avatar' | 'glassesId' | 'glassesWear' | 'earsId' | 'avatarLook' | 'figureUrl' | 'figureThumbUrl' | 'figureVersion' | 'head3d'>;
 
 /** DB columns -> the look fields of the ring / chat member DTOs (same mapping as the profile service's avatarOf) */
 export function lookOfRow(r: LookRow, mediaBase = ''): Look {
@@ -29,6 +30,7 @@ export function lookOfRow(r: LookRow, mediaBase = ''): Look {
     glassesId: (r.glassesId as Look['glassesId']) ?? null,
     glassesWear: (r.glassesWear as Look['glassesWear']) ?? null,
     earsId: (r.earsId as Look['earsId']) ?? null,
+    ...(k === 'animal' && r.avatarLook ? { avatarLook: r.avatarLook as Look['avatarLook'] } : {}),
     ...figureOfRow(r, mediaBase),
     head3d: head3dOfRow(r, mediaBase),
   };

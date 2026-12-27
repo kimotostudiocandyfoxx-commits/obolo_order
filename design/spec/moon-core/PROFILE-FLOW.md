@@ -72,3 +72,62 @@ Rules now (one pure function, `figurePhaseOf`; phases none / idle / pending / re
 * **Reload during generation** (`/lab/login` and `/lab/profile?figureapi=1`): the early save made the profile `complete`, so the login page now asks `GET /v1/me/profile/face-photo` first: `generating` resumes the waiting screen at the colour step (draft rebuilt from the profile; the birth stays in the core and is left out of the PUT), `failed` with no figure resumes the failure screen; a member with a figure, or a non-photo avatar, is not resumed.
 * **Polling**: every 1.5 s; 6 failed status requests in a row, 401/403, a job the core no longer knows, or no result after 200 s (core job timeout 180 s) = the failure screen.
 * Mock modes: `?gen=fast|slow|fail|failphoto|failever` (+ `&figureapi=1&genms=` for the core-style job double with a sessionStorage job).
+
+---
+
+# Phase D: the DEFAULT profile = 1 of 8 animals x 1 of 8 colours x 1 of 3 looks (free); the photo profile is the paid option
+
+Owner-approved 2026-12 (PROFILE-DEFAULT.md = recolour + looks, PROFILE-3D.md = the 3D animals). This section supersedes the "Round 4 / 5" adult order above for NEW profiles; everything above about the photo path (consent card, generation wait, failure screen, price card) is unchanged and now sits behind one optional button.
+
+## Flow (iPhone portrait first; one decision per screen; same layout on every step: big preview on top, choices under it, one button)
+`name > birth > animal > colour > look > confirm > welcome` (6 moon dots).
+* **animal** 「どうぶつを えらぼう」: the picture of the chosen animal (its own colour, look ふつう) + 8 round cards (4 x 2, face crop of the ready thumb). Dog, cat, rabbit, sheep, wolf, deer, hamster, koala. **Not selectable: fox** (story / keeper character). Under the grid, a separate small plate 「しゃしんで つくる (有料)」 (adults only, only when the core's photo path is open): it leaves the free flow for the older photo steps (consent card with the price line 「アバターづくり さいだい N マナ」, camera, ears, colour, confirm). Back from its first step returns to the animals.
+* **colour** 「いろを えらぼう」: 8 plain colour discs (the member colours: sakura #F5889E, coral #F5AC6A, tamago #FBD76A, wakaba #BBCD82, mint #5CC9C6, sky #A9D9F2, fuji #D1B5F7, ruri #6591F2), 4 x 2, one caption with the colour's name, the preview recolours live. The first time an animal is picked the colour starts as that animal's OWN colour (1:1 default: dog wakaba, cat fuji, rabbit sakura, sheep coral, wolf ruri, deer mint, hamster tamago, koala sky); any colour for any animal; a colour the member chose stays when they go back and pick another animal.
+* **look** 「かおを えらぼう」: ふんわり (soft) / ふつう (normal, default) / きりっと (bold); each option shows its own face once composed, the preview shows the chosen one; the other two are composed in the background so switching is instant.
+* confirm 「これで いい？」 (picture, name, colour disc, a one-line 「ねこ ・ るり ・ きりっと」) > 「これで はじめる」 > 「ようこそ、<name>」.
+No text beyond titles, labels and buttons; no emoji, no glow, no ranking, no "AI".
+Who gets it: every tier whose core tier rule has an animal avatar (elementary, high school, adult). **Junior high keeps the older flow** (the tier table gives them masks only: `TIER_RULES.junior_high.avatarKinds = face, fullmask`); changing the tier table is the owner's call (see "decisions to confirm").
+
+## Data model (what is stored where)
+| value | field | where | new? |
+|---|---|---|---|
+| animal | `avatar: { kind: 'animal', id }` (id = one of the 8; the core's `ANIMAL_IDS` already holds them) | users.avatar_kind / avatar_id | no |
+| colour | `memberColor` (the member colour that already drove the plaza robe) | users.member_color | no |
+| look | `avatarLook: 'soft' \| 'normal' \| 'bold'` (omitted / null = ふつう) | **users.avatar_look** | **yes** |
+| robe | `robeStyle: 'full'` (required field; the animal art is the full robe) | users.robe_style | no |
+`avatarLook` exists only on an `animal` avatar: the body is refused otherwise (`BAD_REQUEST avatarLook not_allowed`), a face / mask save clears it, the DB has `CHECK users_avatar_look_chk` (look IS NULL OR (avatar_kind = 'animal' AND look IN (...))). Responses omit the field when none is stored, so every older response is byte-for-byte unchanged.
+core-types: `AVATAR_LOOK_IDS`, `AvatarLookId`, `ProfilePutBody.avatarLook`, `ProfileDto / PublicProfileDto / LookFields(chat, ring).avatarLook`, `ProfileOptionsDto.avatarLooks`. core: schema + migration `0021_avatar_look.sql`, profile service (put, dto, public), `chat/look.ts`, ring, chat members, account purge / figure delete clear it. Web: `Draft.mode / animal / look`, `ProfileInput.avatarLook`, `Profile.avatarLook`.
+
+## Migration / deploy implications  (**read before any release**)
+* **Needs Deploy core (real)**: migration `apps/core/migrations/0021_avatar_look.sql` (one nullable column + one CHECK; additive, no backfill, no cast re-seed). Nothing else to deploy on the core side.
+* **Web before core is safe**: the core's PUT body is strict, so the web asks `GET /v1/profile/options`; only when it lists `avatarLooks` does it send `avatarLook`. Against the old core the member's animal and colour are saved as before and the look is kept on this device only (localStorage `obolo.profile.look.v1`, filled back into `Profile.avatarLook`); friends see ふつう until the core is deployed and the member saves again (no automatic upload of the device's value). Tested (`webProfile.contract.test.ts`, "an older core").
+* **Core before web is safe**: the new field is optional everywhere.
+* **Existing members keep working, nothing is rewritten.** An old animal avatar is mapped when it is DRAWN (`LEGACY_ANIMAL` in `lib/profile/defaultFigure.ts`): panda -> deer, mouse -> hamster, fox -> wolf, bear / polar-bear -> koala, red-panda / tiger / lion -> cat, penguin / owl / otter / hedgehog / squirrel / capybara / beetle -> hamster, unicorn / dolphin / whale -> sheep, dragon / shark / snake -> wolf, frog / turtle -> deer, phoenix / octopus / axolotl -> rabbit, elephant / gorilla -> koala; an id nobody knows is picked by hash of member id + id (stable). Colour = their `memberColor` (a legacy row without one: the id's deterministic colour, as before), look ふつう. Face avatars (photo profile, the demo cast: `earsId` dog / tiger / deer / rabbit / sheep / wolf / bear / cat) are untouched. The cast seeds have no mouse (the core never listed one) and use `deer`, not `panda`; no re-seed needed.
+* mouse -> hamster / panda -> deer consistency: core-types `ANIMAL_IDS` has hamster and deer (panda stays only as an accepted legacy id, mouse was never in it); web `defaultProfile.ts` has the 8; `ears.ts` (photo path) lists deer and keeps panda as legacy; the pin test in `webProfile.contract.test.ts` checks the 8 against the core list.
+
+## Pictures: how a default profile is drawn (2D baseline; 3D only where a 3D slot exists)
+* Assets (shipped, `apps/web/public/profile-default/`, ~1.9 MB for all, an animal's own files ~190 KB when used): `<animal>.webp` 1024 x 1536 **with a transparent background** (the design art is on a cream card; `scripts/profile/matte-base.py` cuts it out: flood from the border + a second tolerant pass for the faint halo + edge un-mixing; checked at 2x on a dark ground for all 8), `<animal>.region.png` (region ids, 8-bit grey, id = (R - 20) / 26), `looks/*.png` (5 sprites), `<animal>.thumb.webp` 256 x 384 (own colour, ふつう, made with the same maths) for the cards.
+* `lib/profile/defaultFigure.ts` (pure: spec, `dp:animal:colour:look` token, legacy mapping, `composeDefault` = recolour with the look's tints, then `applyLook`) and `defaultFigureClient.ts` (browser: decode art, compose in a **worker** (`defaultFigure.worker.ts`; page fallback), shrink to 768 x 1152, webp blob, **cached once per device**: memory + Cache API key `animal-colour-look-v1`; a waiting preview job is dropped when a newer one arrives; only the last two animals' art stays decoded, ~8 MB each).
+* The token travels through the existing `figureUrl` slots: `lookOf` / `memberLookOf` give `figureUrl = dp:...` with `mc: null` (nothing recolours it again); `Figure` (profile page, friend card) and `FlatFigure` (chat) draw it once composed and stay hidden until then. Lists use the same url cropped to the face (`FaceChip`).
+* Not wired: the plaza's 3D scene still draws the member-colour stand-in 3D kit head for an animal member (its slot is the generated 3D head). Wiring `loadAnimal3d(animal).setStyle(colour, look)` there is the next step (PROFILE-3D.md); chat / lists / profile / friend cards already show the animal, so a member can look different in the plaza than in the chat until then (the old rule "no flip" is broken on purpose for animals, owner to confirm).
+
+## Cost / perf (measured on this machine, headless Chromium under load)
+First compose per profile 1.0-3.3 s (cat the slowest), the main thread stays alive (longest frame gap 67-97 ms during compose; the rest is canvas copy), repeat 0 ms (memory) and a reload reads the Cache API. A picker colour tap is one compose (the previous picture stays until it is ready). Payload: one animal's base + region ~190 KB, the 5 sprites ~70 KB, a finished picture ~60-100 KB. Nothing is generated or paid (0 yen).
+
+## Files
+New: `lib/profile/defaultFigure.ts`, `defaultFigureClient.ts`, `defaultFigure.worker.ts`, `defaultFlow.test.ts`, `components/profile/DefaultProfileSteps.tsx`, `app/lab/profile-default/page.tsx` (QA page), `e2e/profile-default.spec.ts`, `public/profile-default/**`, `scripts/profile/matte-base.py`, core `migrations/0021_avatar_look.sql`, `test/avatarLook.test.ts`.
+Changed: `lib/profile/{flow,adapter,coreAdapter,look}.ts`, `lib/core/memberLook.ts`, `components/profile/{ProfileFlow,ui}.tsx`, `components/moonchat/FlatFigure.tsx`, `app/lab/profile/page.tsx`, `e2e/profile-generation.spec.ts` (`?mode=photo`), core `db/schema.ts`, `profile/service.ts`, `chat/{look,ring,service}.ts`, `account/delete.ts`, `test/webProfile.contract.test.ts`, core-types `profile.ts`, `chat.ts`.
+The login page needs no change: `LoginFlow` mounts the same `ProfileFlow` (default start); its `showPhoto` (core photo + figure flags) decides whether the paid button appears; a resumed photo job continues in photo mode.
+
+## How to test
+* Lib: `cd apps/web && pnpm exec vitest run lib/profile lib/core/memberLook.test.ts` (flow, mapping, token, adapters, look/looks maths). Core: `cd apps/core && pnpm exec vitest run test/avatarLook.test.ts test/webProfile.contract.test.ts test/profile.test.ts` (PGlite: 192 combinations stored and read back, own / public / ring / chat, refusals, DB CHECK, older core). core-types: `pnpm --filter @obolo/core-types test`.
+* Screens (needs a running web app): `E2E_BASE=http://localhost:3873 SHOTS=/dir DSF=3 pnpm exec playwright test e2e/profile-default.spec.ts` (VP_W / VP_H = 360x780, 430x932, 820x1180; PW_VIDEO=1 for a video).
+* By hand: `/lab/profile` (the flow; `?step=dpLook&birth=1995-05&animal=cat&colour=ruri&look=bold` jumps in, `?mode=photo` = the paid photo steps), `/lab/profile-default?view=grid|list|chat|all|colours|time` (how it is drawn everywhere, compose timing).
+
+## Decisions the owner should confirm
+1. Junior high stays on masks only (tier table untouched); allowing animals for them = one line in `TIER_RULES` + the web `defaultAllowed`.
+2. The photo option is shown to adults only (under 18: not shown, as in the earlier rounds), labelled 「しゃしんで つくる (有料)」; the price / balance line is the existing one on its first step.
+3. Old animal ids are mapped when drawn (table above; fox -> wolf, red-panda -> cat, penguin / owl / otter -> hamster ...) and never rewritten.
+4. Animals in the chat / lists / profile now, plaza 3D later (see Pictures).
+5. A member who already made a paid photo avatar is not offered the free flow again (the core's 409 `avatar_already_made` rule is unchanged); switching back is a separate decision.
+6. The base art is cut out (transparent) for display; the cream-card originals stay in `design/`.

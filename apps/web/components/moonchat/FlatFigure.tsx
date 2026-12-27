@@ -1,5 +1,7 @@
 'use client';
 
+import { useDefaultFigureUrl } from '@/lib/profile/defaultFigureClient';
+import { parseDpToken } from '@/lib/profile/defaultFigure';
 import { useEffect, useId, useRef } from 'react';
 import { nodAt, type LipTrack } from '@/lib/rig/lipsync';
 import { ART, FACE_BOXES } from '@/lib/moonchat/faceBoxes';
@@ -64,6 +66,8 @@ const mix = (hex: string, to: string, k: number) => {
 const seedOf = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 5);
 
 export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, stickers: given = null, flap = 'none', flapMs = FLAP_DWELL_MS, skipMotion = 0, onMotion, mc = null, acc = null, figureUrl = null, pending = false }: FlatFigureProps) {
+  const isDp = !!parseDpToken(figureUrl);
+  if (isDp) mc = null; // a default animal profile is already in the member colour: never recolour it again
   const stickers = !figureUrl && usablePack(given) ? given : null;
   const mcRef = useRef(mc);
   mcRef.current = mc;
@@ -71,7 +75,9 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
   const restUrl = stickers ? resolveSticker(stickers, 'neutral')?.still.url ?? null : null;
   const urlList = mc ? (stickers ? [...(restUrl ? [restUrl] : []), ...packUrls(stickers, flap !== 'none').filter((u) => u !== restUrl)] : [figureUrl ?? `/lab/chibi2d/${id}.webp`]) : [];
   const { map: tint, settled } = useRecolouredState(urlList, mc);
-  const shown = !pending && settled;
+  // a default animal profile (`dp:` token, Phase D) is composed once per device; the figure stays hidden until that picture is ready
+  const dpUrl = useDefaultFigureUrl(figureUrl);
+  const shown = !pending && settled && (!isDp || !!dpUrl);
   const fb = FACE_BOXES[id] ?? FACE_BOXES.e01;
   const uid = useId().replace(/:/g, '');
   const w = (h * ART.w) / ART.h;
@@ -214,7 +220,7 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
             ))
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={tint[figureUrl ?? `/lab/chibi2d/${id}.webp`] ?? figureUrl ?? `/lab/chibi2d/${id}.webp`} data-generated-figure={figureUrl ? '1' : undefined} crossOrigin={figureUrl && /^https?:/i.test(figureUrl) ? 'anonymous' : undefined} alt="" draggable={false} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
+            <img src={isDp ? dpUrl ?? undefined : tint[figureUrl ?? `/lab/chibi2d/${id}.webp`] ?? figureUrl ?? `/lab/chibi2d/${id}.webp`} data-generated-figure={figureUrl ? '1' : undefined} crossOrigin={figureUrl && /^https?:/i.test(figureUrl) ? 'anonymous' : undefined} alt="" draggable={false} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
           )}
           {stickers && <canvas ref={r('mcanvas') as never} data-motion-canvas style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'none' }} />}
           {!figureUrl && acc && (acc.glasses || acc.ears) && (

@@ -1,6 +1,7 @@
 import { lookOf, standInFor, type Look, type LookInput } from '@/lib/profile/look';
 import { headAssetOf, type Head3dInput, type HeadAsset } from '@/lib/user/head3d';
 import { isMemberColorId, memberColorOf, type MemberColorId } from '@/lib/planet/memberColor';
+import { defaultSpecOf, dpToken } from '@/lib/profile/defaultFigure';
 import { isRobeStyle, DEFAULT_ROBE_STYLE, type RobeStyle } from '@/lib/memberColor/robeRecolour';
 
 /**
@@ -46,6 +47,12 @@ export function memberLookOf(userId: string, p: MemberLookInput | null | undefin
   const style: RobeStyle = isRobeStyle(p.robeStyle) ? p.robeStyle : DEFAULT_ROBE_STYLE;
   // lookOf decides the face-avatar rules (ears / glasses only on a face avatar, painted in when a figure exists); we feed it the resolved colour so a legacy row is never uncoloured
   const base = lookOf({ ...p, memberColor: color, robeStyle: style });
+  // a default animal profile (Phase D): the same 2D picture in the chat, the lists and the profile pages (the plaza's 3D scene keeps the member-colour stand-in until the 3D animals are wired there)
+  const dp = defaultSpecOf(p, userId);
+  if (dp) {
+    const tok = dpToken(dp);
+    return { known: true, userId, mc: { color, style }, acc: null, figureUrl: tok, color, style, tier: 'standin', head: null, profileFigureUrl: tok, chibi: standInFor(userId, mine), key: [color, style, 'animal', dp.animal, dp.look].join('|') };
+  }
   const head = headAssetOf(p.head3d, color, style);
   const profileFigureUrl = base.figureUrl ?? null;
   const sceneFigure = head && profileFigureUrl ? profileFigureUrl : null;

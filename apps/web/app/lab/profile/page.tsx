@@ -8,6 +8,8 @@ import { genModeOf, mockGenerator } from '@/lib/profile/gen';
 import { createMockFigureApi, clearMockFigure } from '@/lib/profile/mockFigureApi';
 import { resumeDraftOf, shouldResume, type ResumeInfo } from '@/lib/profile/figureFlow';
 import { isAnimalId } from '@/lib/profile/animals';
+import { isProfileAnimalId } from '@/lib/profile/defaultProfile';
+import { isLookId } from '@/lib/profile/looksOverlay';
 import { isEarId } from '@/lib/profile/ears';
 import { type Draft, type Step } from '@/lib/profile/flow';
 import { isGlassesId } from '@/lib/profile/glasses';
@@ -17,7 +19,8 @@ import { isRobeStyle } from '@/lib/memberColor/robeRecolour';
 
 /**
  * /lab/profile: the profile creation flow (name, birth, face, member colour, robe style) on the mock adapter (localStorage), NOT linked from the app.
- *   ?look=night|paper   visual direction (default night)
+ *   ?theme=night|paper (or ?look=paper)   visual direction (default night); ?look=soft|normal|bold is the animal profile's look
+ *   ?mode=photo         start the paid photo profile's older steps (default: the free animal x colour x look profile); ?animal=cat (the 8) &colour=ruri &look=bold
  *   ?step=name|birth|face|colour|robe|confirm   start at a step with a prepared draft (the lab stills): ?name=  ?birth=2008-05  ?animal=fox  ?photo=1  ?mc=<colour>  ?robe=whitish|full
  *   ?gen=fast|slow|fail   the MOCK generation wait (fast ~3 s, slow ~45 s, fail = the first try fails, the retry works)
  *   ?figureapi=1        use the core-style figure job (lib/profile/mockFigureApi.ts: same shapes and rules as POST / GET face-photo, job kept in sessionStorage so a reload resumes it); ?gen= also picks its mode (+ failphoto, failever), ?genms=8000 sets the duration
@@ -26,7 +29,7 @@ import { isRobeStyle } from '@/lib/memberColor/robeRecolour';
  */
 function Lab() {
   const q = useSearchParams();
-  const look = q.get('look') === 'paper' ? 'paper' : 'night';
+  const look = q.get('theme') === 'paper' || q.get('look') === 'paper' ? 'paper' : 'night';
   const now = useMemo(() => { const n = q.get('now'); const d = n ? new Date(`${n}T12:00:00+09:00`) : new Date(); return Number.isNaN(d.getTime()) ? new Date() : d; }, [q]);
   const adapter = useMemo(() => createMockAdapter({ now: () => now, delayMs: 250, facePhoto: true }), [now]);
   const [run, setRun] = useState(0);
@@ -48,19 +51,24 @@ function Lab() {
   const initial = useMemo<Partial<Draft>>(() => {
     const s = q.get('step') as Step | null;
     const o: Partial<Draft> = {};
-    if (s && ['name', 'birth', 'face', 'colour', 'glasses', 'ears', 'confirm'].includes(s)) o.step = s;
+    if (s && ['name', 'birth', 'face', 'colour', 'glasses', 'ears', 'confirm', 'dpAnimal', 'dpColour', 'dpLook'].includes(s)) o.step = s;
+    // the DEFAULT profile (animal x colour x look) is the start; ?mode=photo (or any older-flow step / photo / mask param) starts the paid photo profile's older steps
+    const legacyStep = !!s && ['face', 'colour', 'glasses', 'ears'].includes(s);
+    if (q.get('mode') === 'photo' || legacyStep || q.get('photo') === '1' || q.get('mask')) o.mode = 'photo';
+    const dpa = q.get('animal'); if (isProfileAnimalId(dpa) && !o.mode) o.animal = dpa;
+    const lk = q.get('look'); if (isLookId(lk)) o.look = lk;
     if (q.get('name')) o.name = q.get('name') as string;
     const b = (q.get('birth') ?? '').match(/^(\d{4})-(\d{1,2})$/);
     if (b) { o.birthYear = Number(b[1]); o.birthMonth = Number(b[2]); }
     const a = q.get('animal');
-    if (isAnimalId(a)) o.face = { kind: 'animal', id: a };
+    if (o.mode === 'photo' && isAnimalId(a)) o.face = { kind: 'animal', id: a };
     else if (q.get('photo') === '1') o.face = { kind: 'photo', taken: true, consent: true };
     if (q.get('guardian') === '1') o.guardian = true;
     const gl = q.get('glasses'); if (isGlassesId(gl)) o.glasses = gl;
     const ea = q.get('ears'); if (isEarId(ea)) o.ears = ea;
     if (q.get('wear') === 'forehead') o.glassesWear = 'forehead';
     const mk = q.get('mask'); if (isMaskId(mk)) o.face = { kind: 'mask', id: mk };
-    const mc = q.get('mc'); if (isMemberColorId(mc)) o.colour = mc;
+    const mc = q.get('mc') ?? q.get('colour'); if (isMemberColorId(mc)) { o.colour = mc; if (!o.mode) o.colourPicked = true; }
     const r = q.get('robe'); if (isRobeStyle(r)) o.robe = r;
     return o;
   }, [q]);

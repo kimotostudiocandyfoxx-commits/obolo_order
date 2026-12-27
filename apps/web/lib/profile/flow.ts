@@ -1,6 +1,9 @@
 import { isMemberColorId, type MemberColorId } from '@/lib/planet/memberColor';
 import { DEFAULT_ROBE_STYLE, isRobeStyle, type RobeStyle } from '@/lib/memberColor/robeRecolour';
 import { isAnimalId, type AnimalId } from './animals';
+import { isProfileAnimalId, type ProfileAnimalId } from './defaultProfile';
+import { DEFAULT_COLOUR_OF, DEFAULT_LOOK } from './defaultFigure';
+import { isLookId, type LookId } from './looksOverlay';
 import { isEarId, type EarId } from './ears';
 import { isGlassesId, type GlassesId } from './glasses';
 import { isMaskId, type MaskId } from './masks';
@@ -11,7 +14,13 @@ import { rulesOf, tierFromBirth, type AgeTier } from './tier';
  * The profile creation flow as a pure state machine (no DOM, no storage): name > birth > face > [planet mask, junior-high faces] > colour + robe (one screen) > [glasses, faces only] > confirm.
  * The picture of a face photo is NEVER in this state (the screen holds it in memory); the draft only knows `taken`.
  */
-export type Step = 'name' | 'birth' | 'face' | 'colour' | 'glasses' | 'ears' | 'confirm';
+export type Step = 'name' | 'birth' | 'face' | 'colour' | 'glasses' | 'ears' | 'confirm' | 'dpAnimal' | 'dpColour' | 'dpLook';
+/**
+ * Phase D (PROFILE-FLOW.md): the DEFAULT profile = one of 8 animals x one of 8 colours x one of 3 looks, free: name > birth > dpAnimal > dpColour > dpLook > confirm.
+ * `mode`: 'default' = that flow; 'photo' = the PAID optional photo profile (the older steps face > ears > colour > confirm, entered from the animal step by 「しゃしんで つくる」);
+ * absent = the older flow as it was (junior high, whose tier rule still allows masks only, and the pre-Phase-D tests). `initialDefaultDraft()` is what the screen starts with.
+ */
+export type FlowMode = 'default' | 'photo';
 
 export type FaceChoice = { kind: 'animal'; id: AnimalId } | { kind: 'mask'; id: MaskId } | { kind: 'photo'; taken: boolean; consent: boolean };
 export type Draft = {
@@ -32,8 +41,16 @@ export type Draft = {
   glassesWear: 'eyes' | 'forehead';
   /** the animal whose ears are put on (required for every face) */
   ears: EarId | null;
+  mode?: FlowMode;
+  /** default profile: the animal (one of the 8), the colour is `colour`, the look: ふんわり soft / ふつう normal / きりっと bold */
+  animal?: ProfileAnimalId | null;
+  look?: LookId;
+  /** the member chose a colour themselves (a later animal pick no longer resets it to the animal's own colour) */
+  colourPicked?: boolean;
 };
 export const initialDraft = (): Draft => ({ step: 'name', name: '', birthYear: null, birthMonth: null, guardian: false, face: null, colour: null, robe: DEFAULT_ROBE_STYLE, glasses: null, maskId: null, glassesWear: 'eyes', ears: null });
+
+export const initialDefaultDraft = (): Draft => ({ ...initialDraft(), mode: 'default', animal: null, look: DEFAULT_LOOK });
 
 export type Action =
   | { t: 'name'; v: string }
@@ -50,6 +67,9 @@ export type Action =
   | { t: 'shirushiMask'; id: MaskId }
   | { t: 'wear'; v: 'eyes' | 'forehead' }
   | { t: 'ears'; id: EarId }
+  | { t: 'dpAnimal'; id: ProfileAnimalId }
+  | { t: 'look'; v: LookId }
+  | { t: 'usePhoto' } /* the paid photo profile, from the animal step (adults only) */
   | { t: 'next'; now?: Date; /** false = a figure is needed and is not ready (pending / failed / not started): the colour step cannot be left. Default true (no figure involved). */ figureOk?: boolean }
   | { t: 'toFace' } /* the failure screen's retry when the picture is gone: start again at the photo (the only way back once a generation has started) */
   | { t: 'back'; /** the figure generation has started: the photo and the animal are baked into it, so the member cannot go back to them (colour and robe stay free) */ locked?: boolean }
@@ -104,7 +124,12 @@ export const needsEars = needsGlasses;
 /** under 18 the glasses stay on the eyes (the face stays hidden); 18+ may push them up on the forehead */
 export const foreheadAllowed = (d: Pick<Draft, 'birthYear' | 'birthMonth'>, now?: Date): boolean => tierOf(d, now) === 'adult';
 /** a face adds the animal (ears) step before the colour; the しるし (glasses / mask) step is HIDDEN: a standard round pair is the default (masks and other glasses become goods later), the step code stays for later */
-export const stepsFor = (d: Draft, now?: Date): Step[] => ['name', 'birth', 'face', ...(needsEars(d) ? (['ears'] as const) : []), 'colour', 'confirm'];
+export const stepsFor = (d: Draft, now?: Date): Step[] => d.mode === 'default' ? ['name', 'birth', 'dpAnimal', 'dpColour', 'dpLook', 'confirm'] : ['name', 'birth', 'face', ...(needsEars(d) ? (['ears'] as const) : []), 'colour', 'confirm'];
+/** the default profile is for everyone whose tier may have an animal avatar (core TIER_RULES: elementary, high school, adult); junior high (masks only) keeps the older flow */
+export const defaultAllowed = (d: Pick<Draft, 'birthYear' | 'birthMonth'>, now?: Date): boolean => tierOf(d, now) !== 'junior_high';
+/** the paid photo profile is offered from the animal step to adults only (under 18: not shown until the owner approves) */
+export const photoEntryAllowed = (d: Pick<Draft, 'birthYear' | 'birthMonth' | 'guardian'>, now?: Date): boolean => tierOf(d, now) === 'adult' && photoAllowed(d, now);
+export const isDefaultComplete = (d: Draft): boolean => isProfileAnimalId(d.animal) && isMemberColorId(d.colour) && isLookId(d.look ?? DEFAULT_LOOK);
 /** steps whose choice is baked into the generated picture: after the generation starts they cannot be revisited (no redo design; the only retry is the failure retry) */
 export const FROZEN_AFTER_GENERATION: readonly Step[] = ['name', 'birth', 'face', 'ears'];
 export function canGoBack(d: Draft, generationStarted: boolean, now?: Date): boolean {
@@ -133,9 +158,13 @@ export function canAdvance(d: Draft, now?: Date): boolean {
     case 'glasses': return glassesOk(d) && (d.glassesWear === 'eyes' || foreheadAllowed(d, now));
     case 'ears': return earsOk(d);
     case 'confirm': return isComplete(d, now);
+    case 'dpAnimal': return isProfileAnimalId(d.animal);
+    case 'dpColour': return isMemberColorId(d.colour);
+    case 'dpLook': return isLookId(d.look);
   }
 }
 export function isComplete(d: Draft, now?: Date): boolean {
+  if (d.mode === 'default') return checkName(d.name).ok && tierFromBirth(d.birthYear, d.birthMonth, now).ok && defaultAllowed(d, now) && isDefaultComplete(d);
   return checkName(d.name).ok && tierFromBirth(d.birthYear, d.birthMonth, now).ok && faceOk(d, now) && isMemberColorId(d.colour) && isRobeStyle(d.robe)
     && glassesOk(d) && earsOk(d) && (d.glassesWear === 'eyes' || foreheadAllowed(d, now));
 }
@@ -145,6 +174,9 @@ export function reduce(d: Draft, a: Action): Draft {
     case 'name': return { ...d, name: Array.from(a.v).slice(0, NAME_MAX + 6).join('') };
     case 'birth': {
       const n = { ...d, birthYear: a.year, birthMonth: a.month };
+      if (n.mode === 'default' && !defaultAllowed(n)) { n.mode = undefined; n.animal = null; } // junior high: masks only, the older flow
+      else if (n.mode === undefined && n.animal === null && defaultAllowed(n)) n.mode = 'default'; // came back from junior high (animal === null marks a default start)
+      else if (n.mode === 'photo' && !photoAllowed(n)) { n.mode = 'default'; n.animal = n.animal ?? null; n.step = n.step === 'face' || n.step === 'ears' ? 'birth' : n.step; }
       if (!tierNeedsGuardianBox(n)) n.guardian = false;
       // an age that does not allow the chosen face drops it and everything hanging on it, so it can never be submitted
       if (n.face?.kind === 'photo' && !photoAllowed(n)) n.face = null;
@@ -163,14 +195,22 @@ export function reduce(d: Draft, a: Action): Draft {
     case 'photoMode': return photoAllowed(d) ? (d.face?.kind === 'photo' ? d : { ...d, face: { kind: 'photo', taken: false, consent: tierOf(d) === 'adult' }, glasses: d.glasses ?? DEFAULT_GLASSES }) : d;
     case 'photoTaken': return d.face?.kind === 'photo' ? { ...d, face: { ...d.face, taken: a.taken } } : d;
     case 'photoConsent': return d.face?.kind === 'photo' ? { ...d, face: { ...d.face, consent: a.v } } : d;
-    case 'colour': return { ...d, colour: a.id };
+    case 'colour': return { ...d, colour: a.id, colourPicked: d.mode === 'default' ? true : d.colourPicked };
     case 'robe': return { ...d, robe: a.v };
     case 'glasses': return needsGlasses(d) ? { ...d, glasses: a.v, maskId: null } : d;
     case 'shirushiMask': return needsGlasses(d) ? { ...d, maskId: a.id, glasses: null, glassesWear: 'eyes' } : d;
     case 'wear': return needsGlasses(d) && (a.v === 'eyes' || foreheadAllowed(d)) ? { ...d, glassesWear: a.v } : d;
     case 'ears': return needsEars(d) ? { ...d, ears: a.id } : d;
+    // the colour starts as the animal's own (the 1:1 default) the first time an animal is picked; a colour the member already chose stays
+    case 'dpAnimal': return d.mode === 'default' ? { ...d, animal: a.id, colour: d.colourPicked ? d.colour : DEFAULT_COLOUR_OF[a.id] } : d;
+    case 'look': return d.mode === 'default' ? { ...d, look: a.v } : d;
+    case 'usePhoto': return d.mode === 'default' && photoEntryAllowed(d) ? { ...d, mode: 'photo', step: 'face', face: null, colour: null, ears: null, glasses: DEFAULT_GLASSES } : d;
     case 'next': { const st = stepsFor(d, a.now); const i = st.indexOf(d.step); if (a.figureOk === false && (d.step === 'colour' || d.step === 'confirm')) return d; return canAdvance(d, a.now) && i >= 0 && i < st.length - 1 ? { ...d, step: st[i + 1] } : d; }
-    case 'back': { const st = stepsFor(d); const i = st.indexOf(d.step); return canGoBack(d, !!a.locked) ? { ...d, step: st[i - 1] } : d; }
+    case 'back': {
+      // the photo profile's first step goes back to the animal step (the default flow it was entered from)
+      if (d.mode === 'photo' && d.step === 'face' && !a.locked) return { ...d, mode: 'default', step: 'dpAnimal', face: null, ears: null, glasses: null, colour: d.animal ? DEFAULT_COLOUR_OF[d.animal] : null, colourPicked: false };
+      const st = stepsFor(d); const i = st.indexOf(d.step); return canGoBack(d, !!a.locked) ? { ...d, step: st[i - 1] } : d;
+    }
     case 'toFace': return d.face?.kind === 'photo' ? { ...d, step: 'face', face: { ...d.face, taken: false } } : d;
     case 'reset': return initialDraft();
   }
@@ -183,7 +223,7 @@ export type ProfileInput = {
   memberColor: MemberColorId;
   robeStyle: RobeStyle;
   /** NEW kind 'fullmask' (junior high: the only choice) */
-  avatar: { kind: 'animal'; id: AnimalId } | { kind: 'fullmask'; id: MaskId } | { kind: 'face' };
+  avatar: { kind: 'animal'; id: AnimalId | ProfileAnimalId } | { kind: 'fullmask'; id: MaskId } | { kind: 'face' };
   faceConsent?: { version: string; guardianPermissionChecked: boolean; /** the photo consent card (both boxes ticked; core: FACE_PHOTO_CONSENT_VERSION) */ photoConsent?: { version: string; adultConfirmed: boolean; ownFaceConfirmed: boolean } };
   /** 結社のしるし, exactly one of the two with a face: sunglasses ... */
   glassesId?: GlassesId | null;
@@ -193,6 +233,8 @@ export type ProfileInput = {
   glassesWear?: 'eyes' | 'forehead';
   /** NEW: the animal whose ears are worn (required with a face) */
   earsId?: EarId | null;
+  /** NEW (Phase D): the look of a default animal profile (avatar.kind 'animal' only); absent = ふつう */
+  avatarLook?: LookId;
 };
 export const FACE_CONSENT_VERSION = '1';
 /** the photo consent text version (components/profile/PhotoConsent.tsx PHOTO_CONSENT_TEXT; core-types FACE_PHOTO_CONSENT_VERSION) */
@@ -201,9 +243,11 @@ export const PHOTO_CONSENT_VERSION = 'face-2026-12-v2';
 export function toInput(d: Draft, now?: Date, photoConsent = false): ProfileInput | null {
   if (!isComplete(d, now)) return null;
   const n = checkName(d.name);
-  if (!n.ok || d.birthYear == null || d.birthMonth == null || !d.face || !d.colour) return null;
+  if (!n.ok || d.birthYear == null || d.birthMonth == null || !d.colour) return null;
   void FACE_PHOTO_ENABLED; // the photo bytes are never part of the body (the contract's face-photo route is a stub that refuses)
   const base = { displayName: n.name, birth: { year: d.birthYear, month: d.birthMonth }, memberColor: d.colour, robeStyle: d.robe };
+  if (d.mode === 'default') return d.animal && isDefaultComplete(d) ? { ...base, robeStyle: 'full', avatar: { kind: 'animal', id: d.animal }, avatarLook: d.look ?? DEFAULT_LOOK } : null;
+  if (!d.face) return null;
   if (d.face.kind === 'animal') return { ...base, avatar: { kind: 'animal', id: d.face.id } };
   if (d.face.kind === 'mask') return { ...base, avatar: { kind: 'fullmask', id: d.face.id } };
   return { ...base, avatar: { kind: 'face' }, faceConsent: { version: FACE_CONSENT_VERSION, guardianPermissionChecked: tierNeedsGuardianBox(d, now) ? d.guardian : false, ...(photoConsent ? { photoConsent: { version: PHOTO_CONSENT_VERSION, adultConfirmed: true, ownFaceConfirmed: true } } : {}) }, glassesId: d.glasses, maskId: d.maskId, glassesWear: d.glasses ? d.glassesWear : 'eyes', earsId: d.ears };
