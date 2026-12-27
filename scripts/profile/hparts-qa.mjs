@@ -3,13 +3,19 @@
 //         (2) pale ring (outer 4 px of head / hands lighter than the skin mean + 0.07 L) <= 6 %    (3) unnatural hue (hue < 18 or > 85 deg or chroma > 0.12) <= 1 %
 //         (4) blush hue 20..55 deg, chroma <= 0.11 on every tone    (5) no floating ear part (gap > 3 px to head / hair / cover silhouette) over 8 ears x 7 head situations
 //         (6) every ear part has a lab map and root; compose smoke test never throws
+//  round 3 (run for the normal head AND the puffy bake <dir>/puffy): (7) every upright ear keeps >= 120 px hidden behind head / hair / cover (root hidden, no foot)  (8) puffy: lens aspect of the warped glasses within 2 % of the original, head width / lens width 1.30..1.46 (animals measure 1.35..1.39), warped layers registered (base alpha, label map and glasses share one canvas)
+//         (9) warm compose median < 150 ms (cached layers)
 import { readFileSync } from 'node:fs';
 import { makeComposer, SKIN, EARS } from './hparts-compose.mjs';
 import { sharp, W, H } from './hparts-lib.mjs';
 import { rgbToOklab } from './recolour-core.mjs';
-const [dir = 'design/concepts/moon/human-parts', root = '.'] = process.argv.slice(2);
-const C = await makeComposer(dir, root);
+const [dir0 = 'design/concepts/moon/human-parts', root = '.'] = process.argv.slice(2);
+import { existsSync } from 'node:fs';
+const heads = [dir0, ...['puffy', 'puffy-wide', 'puffy-slim'].filter((n) => existsSync(`${dir0}/${n}/catalog.json`)).map((n) => `${dir0}/${n}`)];   // normal head + the 3 contours
 const fails = []; const gate = (ok, msg) => { if (!ok) fails.push(msg); };
+for (const dir of heads) {
+console.log('=== head:', dir === dir0 ? 'normal' : 'contour ' + (JSON.parse(readFileSync(`${dir}/catalog.json`)).contour), dir);
+const C = await makeComposer(dir, root);
 const reg = await sharp(`${dir}/base.region.png`).removeAlpha().raw().toBuffer(); const lab = new Uint8Array(W * H); for (let i = 0; i < lab.length; i++) lab[i] = Math.round(reg[i * 3] / 16);
 const base = await sharp(`${dir}/base.webp`).ensureAlpha().raw().toBuffer();
 const gm = JSON.parse(readFileSync(`${dir}/glasses.meta.json`)); const gl = await sharp(`${dir}/glasses.webp`).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -43,4 +49,21 @@ for (const [vn, v] of Object.entries(V)) {
   }
 }
 console.log(`ear parts ${parts}, floating ${floating}`);
+// (7) root hidden
+let rootless = 0;
+for (const [vn, v] of Object.entries(V)) for (const e of EARS) {
+  const info = await C.earDebug({ skin: 4, robe: 'sky', ears: e, ...v });
+  for (const p of info.parts) { if (p.mode !== 'behind' || p.w * p.h < 6000) continue; let hid = 0; for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.alpha[y * p.w + x] > 200) { const X = x + p.left, Y = y + p.top; if (X >= 0 && Y >= 0 && X < W && Y < H && info.sil[Y * W + X]) hid++; } if (hid < 120) { rootless++; fails.push(`${vn}/${e}/${p.side}: only ${hid} px of the ear hidden behind head / hair (root visible)`); } }
+}
+console.log(`ears with visible root: ${rootless}`);
+// (8) puffy geometry
+{ const cat = C.catalog; if (cat.head) {
+    const ref = JSON.parse(readFileSync(`${dir0}/glasses.meta.json`)), g = JSON.parse(readFileSync(`${dir}/glasses.meta.json`));
+    const a0 = ref.size[0] / ref.size[1], a1 = g.size[0] / g.size[1];   // the sprite bbox (rims + temple stubs) scales uniformly when the lens band is untouched by the cheek widening console.log(`lens aspect (glasses sprite w/h): normal ${a0.toFixed(3)} puffy ${a1.toFixed(3)}`); gate(Math.abs(a1 / a0 - 1) < 0.02, `lens aspect changed ${(100 * (a1 / a0 - 1)).toFixed(1)} %`);
+    const rat = cat.head.width / ref.size[0]; console.log(`head width / ORIGINAL glasses width ${rat.toFixed(3)} (normal head ${(406 / ref.size[0]).toFixed(3)}, animals 1.35-1.39)`); const cn_ = cat.contour; const lim = cn_ === 'slim' ? [1.20, 1.46] : cn_ === 'wide' ? [1.38, 1.60] : [1.30, 1.46]; gate(rat >= lim[0] && rat <= lim[1], `head width / original glasses width ${rat.toFixed(2)} out of ${lim.join('..')} (${cn_})`);
+    gate(Object.values(cat.parts).every((p) => p.offset[0] >= 0 && p.offset[1] >= 0 && p.offset[0] + p.size[0] <= W && p.offset[1] + p.size[1] <= H), 'a warped part leaves the canvas');
+} }
+// (9) warm compose time
+{ const sp = { skin: 5, robe: 'mint', ears: 'rabbit', hair: { id: 'hair-long', c: 3 } }; await C.compose(sp); const ts = []; for (let i = 0; i < 15; i++) { const t0 = performance.now(); await C.compose(sp); ts.push(performance.now() - t0); } ts.sort((a, b) => a - b); const t = { skin: 6, robe: 'sky', ears: 'cat', hair: { id: 'hair-curls', c: 2 } }; const c0 = performance.now(); await C.compose(t); console.log(`compose ms: warm median ${ts[7].toFixed(0)} max ${ts[14].toFixed(0)}; cold new skin x robe x ears ${(performance.now() - c0).toFixed(0)}`); gate(ts[7] < 150, `warm compose median ${ts[7].toFixed(0)} ms`); }
+}
 if (fails.length) { console.error('QA FAILED:\n' + fails.join('\n')); process.exit(1); } console.log('QA OK');

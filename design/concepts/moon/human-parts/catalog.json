@@ -167,5 +167,24 @@
    },
    "sym": true
   }
+ },
+ "contours": {
+  "slot": "contour",
+  "default": "round",
+  "note": "round1 = a smooth hparts-puffy.py warp of every layer, baked per part; spec.contour absent = the unwarped round-2 head (kept for A-only comparison / legacy)",
+  "ids": {
+   "round": {
+    "dir": "puffy",
+    "label": "\u307e\u308b"
+   },
+   "wide": {
+    "dir": "puffy-wide",
+    "label": "\u3075\u3063\u304f\u3089\u6a2a\u5e83"
+   },
+   "slim": {
+    "dir": "puffy-slim",
+    "label": "\u3059\u3063\u304d\u308a"
+   }
+  }
  }
 }

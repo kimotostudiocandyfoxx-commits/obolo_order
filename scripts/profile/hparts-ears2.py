@@ -24,7 +24,7 @@ MODE = {'dog': 'mid', 'sheep': 'mid', 'cat': 'behind', 'rabbit': 'behind', 'wolf
 HUMAN = [511, 366, 202, 201]   # the human base head ellipse (canvas px): animals and the human base share the canvas / face position, so an ear keeps its canvas position
 BAND = (0.90, 0.97)   # alpha ramps in across this normalised head-ellipse radius: the part keeps most of its root (hidden behind the human head when drawn 'behind')
 # nudge [out, down, sink] (px on the human canvas; x positive = outwards, y positive = down, sink = further along the ray into the head) per animal / mode: the animals' wool and fur crowns are not on the bald human head
-ADJ = {('dog', 'mid'): (-8, 26), ('sheep', 'behind'): (0, 14, 46), ('sheep', 'mid'): (-6, 6)}
+ADJ = {('dog', 'mid'): (-8, 26), ('sheep', 'behind'): (0, 14, 46)}   # round 3: sheep flaps (behind) get their offset from ears/ear-fit.json
 def main():
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); meta = {}
     for a, f in S.items():
@@ -72,8 +72,8 @@ def main():
             axis = float(np.degrees(np.arctan2(fx - rxp, -(fy - ryp))))                   # tilt from vertical, clockwise positive
             side = 'L' if sx.mean() < cx else 'R'
             mode = MODE[a]
-            if a == 'sheep' and sy.mean() < 215: mode = 'behind'                          # horns grow out from behind the head like the other upright parts
-            parts.append({'adj': list(ADJ.get((a, mode), (0, 0))), 'k': len(parts), 'side': side, 'mode': mode, 'uv': [round((rxp - cx) / rx, 3), round((ryp - cy) / ry, 3)], 'axis': round(axis, 1),
+            if a == 'sheep': mode = 'behind'                                              # round 3: horns AND flaps go behind the head (the flap's inner edge is the cut edge of the wool: the head hides it); fit table does the rest
+            parts.append({'adj': list(ADJ.get((a, mode), (0, 0))) if not (a == 'sheep' and sy.mean() >= 215) else [0, 0], 'k': len(parts), 'side': side, 'mode': mode, 'uv': [round((rxp - cx) / rx, 3), round((ryp - cy) / ry, 3)], 'axis': round(axis, 1),
                           'rootPx': [round(rxp - x0, 1), round(ryp - y0, 1)], 'size': [int(x1 - x0), int(y1 - y0)], 'cut': [int(x0), int(y0)]})
             fn = f'{a}.{parts[-1]["k"]}'
             Image.fromarray(sub, 'RGBA').save(f'{out}/{fn}.webp', quality=88, alpha_quality=92, method=6); Image.fromarray(L).save(f'{out}/{fn}.lab.png')

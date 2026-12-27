@@ -1,0 +1,897 @@
+{
+ "_doc": "Round 3 per-(head type, animal, situation) ear fit. rot = degrees, positive tilts OUTWARDS (mirrored for the left ear), scale about the root, dx outwards px, dy down px, sink px along the root ray into the head, trim = px of the sprite bottom (cut-box leftover stub) faded out (trimRamp = ramp px). Merge order: '*' then the situation (bald|short|long|curls|braids|hijab|turban), each 'all' then side L|R then part kN.",
+ "normal": {
+  "cat": {
+   "*": {
+    "all": {
+     "trim": 30,
+     "trimRamp": 12
+    }
+   },
+   "bald": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 8,
+     "scale": 1.1
+    }
+   },
+   "short": {
+    "L": {
+     "rot": 0,
+     "dx": -20,
+     "dy": -4,
+     "scale": 1.0
+    },
+    "R": {
+     "rot": 0,
+     "dx": -20,
+     "dy": -4,
+     "scale": 1.0
+    }
+   },
+   "long": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 8,
+     "scale": 1.1
+    }
+   },
+   "curls": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "braids": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 8,
+     "scale": 1.1
+    }
+   },
+   "hijab": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 8,
+     "scale": 1.1
+    }
+   },
+   "turban": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 8,
+     "scale": 1.1
+    }
+   }
+  },
+  "rabbit": {
+   "*": {
+    "all": {
+     "trim": 30,
+     "trimRamp": 12
+    }
+   },
+   "bald": {
+    "all": {
+     "rot": 12,
+     "dx": -20,
+     "dy": -4,
+     "scale": 1.0
+    }
+   },
+   "short": {
+    "L": {
+     "rot": 0,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    },
+    "R": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "long": {
+    "all": {
+     "rot": 0,
+     "dx": -20,
+     "dy": -4,
+     "scale": 1.0
+    }
+   },
+   "curls": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "braids": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "hijab": {
+    "all": {
+     "rot": 0,
+     "dx": -20,
+     "dy": -4,
+     "scale": 1.0
+    }
+   },
+   "turban": {
+    "all": {
+     "rot": 0,
+     "dx": -14,
+     "dy": 2,
+     "scale": 1.0
+    }
+   }
+  },
+  "wolf": {
+   "*": {
+    "all": {
+     "trim": 30,
+     "trimRamp": 12
+    }
+   },
+   "bald": {
+    "all": {
+     "rot": 4,
+     "dx": -38,
+     "dy": 8,
+     "scale": 1.1
+    }
+   },
+   "short": {
+    "L": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    },
+    "R": {
+     "rot": 0,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "long": {
+    "all": {
+     "rot": 8,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "curls": {
+    "all": {
+     "rot": 0,
+     "dx": -32,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "braids": {
+    "all": {
+     "rot": 8,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "hijab": {
+    "all": {
+     "rot": 8,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "turban": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   }
+  },
+  "deer": {
+   "*": {
+    "all": {
+     "trim": 30,
+     "trimRamp": 12
+    },
+    "k2": {
+     "sink": 8
+    },
+    "k3": {
+     "sink": 8
+    }
+   },
+   "bald": {
+    "all": {
+     "rot": 12,
+     "dx": -32,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "short": {
+    "L": {
+     "rot": 0,
+     "dx": -32,
+     "dy": -4,
+     "scale": 1.0
+    },
+    "R": {
+     "rot": 0,
+     "dx": -32,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "long": {
+    "all": {
+     "rot": 12,
+     "dx": -32,
+     "dy": -4,
+     "scale": 1.0
+    }
+   },
+   "curls": {
+    "all": {
+     "rot": 12,
+     "dx": -32,
+     "dy": -4,
+     "scale": 1.0
+    }
+   },
+   "braids": {
+    "all": {
+     "rot": 12,
+     "dx": -32,
+     "dy": -4,
+     "scale": 1.0
+    }
+   },
+   "hijab": {
+    "all": {
+     "rot": 12,
+     "dx": -32,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "turban": {
+    "all": {
+     "rot": 12,
+     "dx": -32,
+     "dy": -4,
+     "scale": 1.0
+    }
+   }
+  },
+  "hamster": {
+   "*": {
+    "all": {
+     "trim": 30,
+     "trimRamp": 12
+    }
+   },
+   "bald": {
+    "all": {
+     "rot": 12,
+     "dx": -26,
+     "dy": -4,
+     "scale": 1.0
+    }
+   },
+   "short": {
+    "R": {
+     "rot": 12,
+     "dx": -26,
+     "dy": -4,
+     "scale": 1.0
+    },
+    "L": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "long": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "curls": {
+    "all": {
+     "rot": 8,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "braids": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "hijab": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "turban": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   }
+  },
+  "dog": {
+   "*": {
+    "all": {
+     "scale": 1.1,
+     "dy": 10,
+     "rot": 6
+    }
+   }
+  },
+  "sheep": {
+   "*": {
+    "k2": {
+     "rot": 24,
+     "scale": 1.25,
+     "dx": -4,
+     "dy": 14
+    },
+    "k3": {
+     "rot": 24,
+     "scale": 1.25,
+     "dx": -4,
+     "dy": 14
+    }
+   }
+  },
+  "koala": {
+   "bald": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "short": {
+    "L": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    },
+    "R": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "long": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "curls": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "braids": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "hijab": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "turban": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   }
+  }
+ },
+ "puffy": {
+  "cat": {
+   "*": {
+    "all": {
+     "trim": 30,
+     "trimRamp": 12
+    }
+   },
+   "bald": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "short": {
+    "L": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    },
+    "R": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "long": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "curls": {
+    "all": {
+     "rot": 0,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "braids": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "hijab": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "turban": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   }
+  },
+  "rabbit": {
+   "*": {
+    "all": {
+     "trim": 30,
+     "trimRamp": 12
+    }
+   },
+   "bald": {
+    "all": {
+     "rot": 8,
+     "dx": -38,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "short": {
+    "L": {
+     "rot": 0,
+     "dx": -14,
+     "dy": -4,
+     "scale": 1.0
+    },
+    "R": {
+     "rot": 0,
+     "dx": -14,
+     "dy": -4,
+     "scale": 1.0
+    }
+   },
+   "long": {
+    "all": {
+     "rot": 12,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "curls": {
+    "all": {
+     "rot": 4,
+     "dx": -8,
+     "dy": -4,
+     "scale": 1.0
+    }
+   },
+   "braids": {
+    "all": {
+     "rot": 12,
+     "dx": -32,
+     "dy": -4,
+     "scale": 1.1
+    }
+   },
+   "hijab": {
+    "all": {
+     "rot": 12,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "turban": {
+    "all": {
+     "rot": 0,
+     "dx": -14,
+     "dy": -4,
+     "scale": 1.0
+    }
+   }
+  },
+  "wolf": {
+   "*": {
+    "all": {
+     "trim": 30,
+     "trimRamp": 12
+    }
+   },
+   "bald": {
+    "all": {
+     "rot": 0,
+     "dx": -20,
+     "dy": -4,
+     "scale": 1.0
+    }
+   },
+   "short": {
+    "L": {
+     "rot": 0,
+     "dx": -14,
+     "dy": -4,
+     "scale": 1.0
+    },
+    "R": {
+     "rot": 0,
+     "dx": -14,
+     "dy": -4,
+     "scale": 1.0
+    }
+   },
+   "long": {
+    "all": {
+     "rot": 0,
+     "dx": -32,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "curls": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "braids": {
+    "all": {
+     "rot": 0,
+     "dx": -26,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "hijab": {
+    "all": {
+     "rot": 0,
+     "dx": -26,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "turban": {
+    "all": {
+     "rot": 0,
+     "dx": -32,
+     "dy": 2,
+     "scale": 1.1
+    }
+   }
+  },
+  "deer": {
+   "*": {
+    "all": {
+     "trim": 30,
+     "trimRamp": 12
+    },
+    "k2": {
+     "sink": 8
+    },
+    "k3": {
+     "sink": 8
+    }
+   },
+   "bald": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 20,
+     "scale": 1.1
+    }
+   },
+   "short": {
+    "L": {
+     "rot": 0,
+     "dx": -26,
+     "dy": -4,
+     "scale": 1.0
+    },
+    "R": {
+     "rot": 0,
+     "dx": -26,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "long": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 20,
+     "scale": 1.1
+    }
+   },
+   "curls": {
+    "all": {
+     "rot": 8,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "braids": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 20,
+     "scale": 1.1
+    }
+   },
+   "hijab": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 20,
+     "scale": 1.1
+    }
+   },
+   "turban": {
+    "all": {
+     "rot": 12,
+     "dx": -38,
+     "dy": 8,
+     "scale": 1.1
+    }
+   }
+  },
+  "hamster": {
+   "*": {
+    "all": {
+     "trim": 30,
+     "trimRamp": 12
+    }
+   },
+   "bald": {
+    "all": {
+     "rot": 0,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "short": {
+    "R": {
+     "rot": 0,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    },
+    "L": {
+     "rot": 4,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "long": {
+    "all": {
+     "rot": 0,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "curls": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": -4,
+     "scale": 1.0
+    }
+   },
+   "braids": {
+    "all": {
+     "rot": 0,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "hijab": {
+    "all": {
+     "rot": 0,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   },
+   "turban": {
+    "all": {
+     "rot": 4,
+     "dx": -38,
+     "dy": 2,
+     "scale": 1.1
+    }
+   }
+  },
+  "koala": {
+   "bald": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "short": {
+    "L": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    },
+    "R": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "long": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "curls": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "braids": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "hijab": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   },
+   "turban": {
+    "all": {
+     "rot": 0,
+     "dx": -8,
+     "dy": 2,
+     "scale": 1.0
+    }
+   }
+  },
+  "sheep": {
+   "*": {
+    "k2": {
+     "rot": 24,
+     "scale": 1.25,
+     "dx": -4,
+     "dy": 14
+    },
+    "k3": {
+     "rot": 24,
+     "scale": 1.25,
+     "dx": -4,
+     "dy": 14
+    }
+   }
+  },
+  "dog": {
+   "*": {
+    "all": {
+     "scale": 1.1,
+     "dy": 10,
+     "rot": 6
+    }
+   }
+  }
+ }
+}

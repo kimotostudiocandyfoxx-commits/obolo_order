@@ -1,0 +1,205 @@
+{
+ "v": 1,
+ "canvas": [
+  1024,
+  1536
+ ],
+ "note": "E1 round 3 puffy-head bake (hparts-puffy.py), params in \"warp\"",
+ "parts": {
+  "beard-full": {
+   "slot": "beard",
+   "offset": [
+    297,
+    399
+   ],
+   "size": [
+    428,
+    196
+   ],
+   "file": "beard-full.webp",
+   "gates": {
+    "faceDrift255": 3.09,
+    "faceDiffRaw255": 6.25,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.2387,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.961,
+    "bboxMarginMin": 311,
+    "webpKB": 14.8
+   },
+   "sym": true
+  },
+  "hair-braids": {
+   "slot": "hair",
+   "offset": [
+    280,
+    130
+   ],
+   "size": [
+    463,
+    675
+   ],
+   "file": "hair-braids.webp",
+   "gates": {
+    "faceDrift255": 4.2,
+    "faceDiffRaw255": 6.43,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.1332,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.946,
+    "bboxMarginMin": 139,
+    "webpKB": 32.7
+   },
+   "sym": true
+  },
+  "hair-curls": {
+   "slot": "hair",
+   "offset": [
+    172,
+    42
+   ],
+   "size": [
+    676,
+    526
+   ],
+   "file": "hair-curls.webp",
+   "gates": {
+    "faceDrift255": 2.7,
+    "faceDiffRaw255": 5.18,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.2544,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.934,
+    "bboxMarginMin": 51,
+    "webpKB": 49.7
+   },
+   "sym": true
+  },
+  "hair-long": {
+   "slot": "hair",
+   "offset": [
+    274,
+    130
+   ],
+   "size": [
+    476,
+    631
+   ],
+   "file": "hair-long.webp",
+   "gates": {
+    "faceDrift255": 3.35,
+    "faceDiffRaw255": 5.86,
+    "lensOverlapPx": 535,
+    "haloBrightFrac": 0.0781,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.956,
+    "bboxMarginMin": 139,
+    "webpKB": 37.7
+   },
+   "sym": true
+  },
+  "hair-short": {
+   "slot": "hair",
+   "offset": [
+    287,
+    113
+   ],
+   "size": [
+    451,
+    294
+   ],
+   "file": "hair-short.webp",
+   "gates": {
+    "faceDrift255": 2.72,
+    "faceDiffRaw255": 5.99,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.1441,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.681,
+    "bboxMarginMin": 122,
+    "webpKB": 21.2
+   },
+   "sym": false
+  },
+  "hijab": {
+   "slot": "cover",
+   "offset": [
+    283,
+    134
+   ],
+   "size": [
+    456,
+    502
+   ],
+   "file": "hijab.webp",
+   "gates": {
+    "faceDrift255": 2.51,
+    "faceDiffRaw255": 5.21,
+    "lensOverlapPx": 1,
+    "haloBrightFrac": 0.0586,
+    "haloDarkFrac": 0.0171,
+    "mirrorIoU": 0.893,
+    "bboxMarginMin": 143,
+    "webpKB": 30.1
+   },
+   "sym": true
+  },
+  "turban": {
+   "slot": "cover",
+   "offset": [
+    264,
+    80
+   ],
+   "size": [
+    496,
+    374
+   ],
+   "file": "turban.webp",
+   "gates": {
+    "faceDrift255": 3.11,
+    "faceDiffRaw255": 5.6,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0028,
+    "haloDarkFrac": 0.0011,
+    "mirrorIoU": 0.945,
+    "bboxMarginMin": 89,
+    "webpKB": 25.7
+   },
+   "sym": true
+  }
+ },
+ "warp": {
+  "cx": 511.0,
+  "cy": 400.0,
+  "y0": 500.0,
+  "y1": 650.0,
+  "sx": 1.08,
+  "sy": 1.08,
+  "cheek": -0.05,
+  "yc": 490.0,
+  "ys": 70.0,
+  "x0": 160.0,
+  "x1": 210.0,
+  "yj0": 525.0,
+  "yj1": 600.0,
+  "fore": 0.93,
+  "yf": 335.0,
+  "fw": 90.0,
+  "chin": 20.0
+ },
+ "contour": "slim",
+ "head": {
+  "c": [
+   511,
+   376
+  ],
+  "r": [
+   218,
+   221
+  ],
+  "top": 156,
+  "chin": 569,
+  "width": 438,
+  "widthY": 373
+ }
+}

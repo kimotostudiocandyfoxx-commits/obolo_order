@@ -2,7 +2,7 @@
 //   import { makeComposer } from './hparts-compose.mjs';  const C = await makeComposer(dir);  const png = await C.compose(spec);
 // spec = { skin: 0..11, hair: {id, c: 0..13}|null, beard: {id, c: 0..13|'same'}|null, cover: {id, c: 0..11|'robe'}|null, ears: 'deer', robe: 'sakura'|..., marks?: not in E1 }
 // z-order (bottom to top): base(skin, blush, robe, boot) < beard < hair < cover < ears < glasses.  A cover (hijab / turban) hides the hair sprite.
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { sharp, W, H } from './hparts-lib.mjs';
 import { recolourPixels, regionStats, hexToOklch, rgbToOklab } from './recolour-core.mjs';
 import { makeSkinMapper, makeRelMapper, mouthOf, SK_TUNE } from './hparts-skin.mjs';
@@ -14,7 +14,7 @@ export const ROBES = ['sakura', 'coral', 'tamago', 'wakaba', 'mint', 'sky', 'fuj
 export const EARS = ['dog', 'cat', 'rabbit', 'sheep', 'wolf', 'deer', 'hamster', 'koala'];
 
 export { mouthOf };
-export async function makeComposer(dir = 'design/concepts/moon/human-parts', root = '.') {
+export async function makeComposer(dir = 'design/concepts/moon/human-parts', root = '.', o = {}) {
   const pal = J(`${root}/apps/web/lib/profile/palettes.json`).colours, rs = J(`${root}/apps/web/lib/profile/regionStats.json`);
   const raw = async (f) => { const { data, info } = await sharp(f).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return { rgba: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length), w: info.width, h: info.height }; };
   const base = await raw(`${dir}/base.webp`);
@@ -24,7 +24,10 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
   const robeLab = new Uint8Array(lab.length); for (let i = 0; i < lab.length; i++) robeLab[i] = lab[i] === 1 || lab[i] === 3 ? lab[i] : lab[i] === 11 ? 11 : 0;
   const glasses = { ...J(`${dir}/glasses.meta.json`), file: `${dir}/glasses.webp` };
   const catalog = J(`${dir}/catalog.json`);
-  const earMeta = J(`${dir}/ears/ears.meta.json`);
+  const earsDir = o.earsDir ?? (existsSync(`${dir}/ears`) ? `${dir}/ears` : `${dir}/../ears`);   // a puffy bake (human-parts/puffy) shares the ears of its parent
+  const earMeta = J(`${earsDir}/ears.meta.json`);
+  const earFitAll = (() => { try { return J(`${earsDir}/ear-fit.json`); } catch { return {}; } })(); const earFit = earFitAll[catalog.head ? 'puffy' : 'normal'] ?? {};
+  const HEADC = catalog.head?.c ?? [511, 366], HEADR = catalog.head?.r ?? [202, 201];   // head ellipse (puffy bake: measured on the warped base)
   const cache = new Map(); const memo = async (k, f) => { if (!cache.has(k)) cache.set(k, await f()); return cache.get(k); };
   const png = (rgba, w, h) => sharp(Buffer.from(rgba.buffer, rgba.byteOffset, rgba.length), { raw: { width: w, height: h, channels: 4 } }).png().toBuffer();
 
@@ -50,34 +53,46 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
   });
   // ---- ears (round 2): anchored parts.  Each part keeps the animal's own tilt; its root goes to the same normalised spot of the human head as on the animal head,
   // measured against the silhouette of base head + hair / cover, so the ear grows out of the hair / scarf instead of floating over it.
-  const EAR_SCALE = 1.0, HEAD_C = [511, 366], HEAD_R = [202, 201];
-  const earParts = (animal, colour) => memo(`ep:${animal}:${colour}`, async () => {
+  const EAR_SCALE = 1.0, HEAD_C = HEADC, HEAD_R = HEADR, C0 = [511, 366], R0 = [202, 201];
+  // ear fit table (round 3): ears/ear-fit.json -> {normal|puffy: {animal: {situation|'*': {all|L|R|<k>: {rot, scale, dx, dy, sink}}}}}; rot = degrees, positive = tilts OUTWARDS (mirrored for the left ear), scale about the root,
+  // dx outwards px, dy down px, sink = px further into the head along the root ray.  Merge order: '*' then situation, each 'all' then side then part index.
+  const situationOf = (spec) => (spec.cover ? spec.cover.id : spec.hair ? spec.hair.id.slice(5) : 'bald');
+  const fitOf = (animal, sit, pt) => { const t = earFit[animal] ?? {}; const o = { rot: 0, scale: 1, dx: 0, dy: 0, sink: 0 }; for (const k of ['*', sit]) for (const kk of ['all', pt.side, `k${pt.k}`]) { const f = t[k]?.[kk]; if (f) for (const [n, v] of Object.entries(f)) o[n] = n === 'scale' ? o[n] * v : n === 'trim' || n === 'trimRamp' ? v : (o[n] ?? 0) + v; } return o; };
+  const earParts = (animal, colour, sit = 'bald') => memo(`ep:${animal}:${colour}:${sit}:${catalog.head ? 'p' : 'n'}`, async () => {
     const out = [];
     for (const pt of earMeta[animal].parts) {
-      const im = await raw(`${dir}/ears/${pt.file}.webp`);
-      const { data, info } = await sharp(`${dir}/ears/${pt.file}.lab.png`).raw().toBuffer({ resolveWithObject: true }); const l = new Uint8Array(im.w * im.h); for (let i = 0; i < l.length; i++) l[i] = data[i * info.channels] === 4 ? 4 : 0;
+      const im = await raw(`${earsDir}/${pt.file}.webp`);
+      const { data, info } = await sharp(`${earsDir}/${pt.file}.lab.png`).raw().toBuffer({ resolveWithObject: true }); const l = new Uint8Array(im.w * im.h); for (let i = 0; i < l.length; i++) l[i] = data[i * info.channels] === 4 ? 4 : 0;
       const e = rs[animal].regions.ear; const stats = []; stats[4] = { L: e.L, C: e.C, h: e.h }; const tints = []; tints[4] = pal[colour].tints.ear;
-      const sc = (earMeta[animal].scale ?? EAR_SCALE);
+      const f = fitOf(animal, sit, pt), sc = (earMeta[animal].scale ?? EAR_SCALE) * f.scale, rot = f.rot * (pt.side === 'L' ? -1 : 1);
       const rc = recolourPixels(im.rgba, im.w, im.h, l, stats, tints);
       const bl = bleed({ rgba: rc, w: im.w, h: im.h });
-      const w2 = Math.round(im.w * sc), h2 = Math.round(im.h * sc);
-      out.push({ ...pt, input: await sharp(await png(bl.rgba, im.w, im.h)).resize(w2, h2, { kernel: 'lanczos3' }).png().toBuffer(), root: [pt.rootPx[0] * sc, pt.rootPx[1] * sc] });
+      // stub trim (round 3): the cut-outs carry a faded stub (leftover of the cut box) at the bottom edge; the last `trim` px are faded out (ramp `trimRamp`) so nothing dangles beside the hair / scarf
+      if (f.trim) { const ramp = f.trimRamp ?? 12, y1 = im.h - f.trim;
+        for (let y = Math.max(0, y1 - ramp); y < im.h; y++) { const k = y >= y1 ? 0 : (y1 - y) / ramp; for (let x = 0; x < im.w; x++) bl.rgba[(y * im.w + x) * 4 + 3] = Math.round(bl.rgba[(y * im.w + x) * 4 + 3] * k); } }
+      const w2 = Math.round(im.w * sc), h2 = Math.round(im.h * sc); let sp = sharp(await png(bl.rgba, im.w, im.h));
+      if (sc !== 1) sp = sharp(await sp.resize(w2, h2, { kernel: 'lanczos3' }).png().toBuffer());
+      let root = [pt.rootPx[0] * sc, pt.rootPx[1] * sc], buf;
+      if (rot) { const th = (rot * Math.PI) / 180, c = Math.cos(th), sn = Math.sin(th); buf = await sp.rotate(rot, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer(); const m = await sharp(buf).metadata(); const vx = root[0] - w2 / 2, vy = root[1] - h2 / 2; root = [m.width / 2 + vx * c - vy * sn, m.height / 2 + vx * sn + vy * c]; } else buf = await sp.png().toBuffer();
+      out.push({ ...pt, input: buf, root, fit: f });
     }
     return out;
   });
   const gearMask = (entry) => memo(`gm:${entry.id}`, async () => { const p = catalog.parts[entry.id]; const im = await raw(`${dir}/parts/${entry.id}.webp`); const m = new Uint8Array(W * H); for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) if (im.rgba[(y * im.w + x) * 4 + 3] > 128) { const X = x + p.offset[0], Y = y + p.offset[1]; if (X >= 0 && Y >= 0 && X < W && Y < H) m[Y * W + X] = 1; } return m; });
-  const headMask = memo('hm', async () => { const m = new Uint8Array(W * H); for (let y = 0; y < 590; y++) for (let x = 0; x < W; x++) if (base.rgba[(y * W + x) * 4 + 3] > 128 && ((x - 511) / 215) ** 2 + ((y - 366) / 215) ** 2 < 1) m[y * W + x] = 1; return m; });
+  const headMask = memo('hm', async () => { const m = new Uint8Array(W * H), k = 215 / 202, yMax = HEAD_C[1] + 224; for (let y = 0; y < yMax; y++) for (let x = 0; x < W; x++) if (base.rgba[(y * W + x) * 4 + 3] > 128 && ((x - HEAD_C[0]) / (HEAD_R[0] * k)) ** 2 + ((y - HEAD_C[1]) / (HEAD_R[1] * k)) ** 2 < 1) m[y * W + x] = 1; return m; });
   async function earPlacement(spec, parts) {
     const hm = await headMask; const gm = spec.cover ? await gearMask(spec.cover) : spec.hair ? await gearMask(spec.hair) : null;
-    const gm2 = spec.cover && spec.hair && false ? null : gm;
+    const gm2 = gm;
     const opaque = (x, y) => { const X = Math.round(x), Y = Math.round(y); if (X < 0 || Y < 0 || X >= W || Y >= H) return false; const p = Y * W + X; return hm[p] === 1 || (gm2 && gm2[p] === 1); };
     const res = [];
     for (const pt of parts) {
-      const dx = pt.uv[0] * HEAD_R[0], dy = pt.uv[1] * HEAD_R[1], rn = Math.hypot(pt.uv[0], pt.uv[1]), len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
-      const De = len / rn; let Ds = De; for (let r = De * 1.9; r > 20; r -= 1) if (opaque(HEAD_C[0] + ux * r, HEAD_C[1] + uy * r)) { Ds = r; break; }
-      const q = Ds / De; const sink = (pt.adj?.[2] ?? 0) * (1 + 2 * Math.max(0, q - 1)); const tx = HEAD_C[0] + dx * q - ux * sink, ty = HEAD_C[1] + dy * q - uy * sink;
-      const ax = (pt.adj?.[0] ?? 0) * (pt.side === 'L' ? -1 : 1), ay = pt.adj?.[1] ?? 0;
-      res.push({ ...pt, left: Math.round(tx - pt.root[0] + ax), top: Math.round(ty - pt.root[1] + ay), q });
+      // target = the animal's own canvas position of the root (uv are relative to the nominal ellipse C0/R0), pushed outwards by q = (silhouette with hair / cover) / (bald head silhouette) along the ray
+      const dx = pt.uv[0] * R0[0], dy = pt.uv[1] * R0[1], rn = Math.hypot(pt.uv[0], pt.uv[1]), len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+      const De = len / rn, hit = (f, r0) => { for (let r = r0; r > 20; r -= 1) if (f(C0[0] + ux * r, C0[1] + uy * r)) return r; return null; };
+      const Db = hit((x, y) => hm[Math.round(y) * W + Math.round(x)] === 1, De * 1.9) ?? De, Ds = hit(opaque, De * 1.9) ?? Db;
+      const q = Math.max(Ds / Db, 0.9); const sink = ((pt.adj?.[2] ?? 0) + pt.fit.sink) * (1 + 2 * Math.max(0, q - 1)); const tx = C0[0] + dx * q - ux * sink, ty = C0[1] + dy * q - uy * sink;
+      const sg = pt.side === 'L' ? -1 : 1, ax = ((pt.adj?.[0] ?? 0) + pt.fit.dx) * sg, ay = (pt.adj?.[1] ?? 0) + pt.fit.dy;
+      res.push({ ...pt, left: Math.round(tx - pt.root[0] + ax), top: Math.round(ty - pt.root[1] + ay), q, tx, ty });
     }
     return res;
   }
@@ -92,15 +107,17 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
   return {
     catalog,
     /** QA hook: the placed ear parts of a spec ({mode, left, top, w, h, alpha}) and the head / hair / cover silhouette mask */
+    /** ear fit search hook: root targets (before the table's dx / dy) of every ear part of a spec */
+    async earTargets(spec) { return (await earPlacement(spec, await earParts(spec.ears, spec.robe, situationOf(spec)))).map((e) => ({ k: e.k, side: e.side, mode: e.mode, file: e.file, tx: e.tx, ty: e.ty, rootPx: e.rootPx, size: e.size, axis: e.axis, fit: e.fit })); },
     async earDebug(spec) {
-      const parts = await earPlacement(spec, await earParts(spec.ears, spec.robe)); const out = [];
+      const parts = await earPlacement(spec, await earParts(spec.ears, spec.robe, situationOf(spec))); const out = [];
       for (const e of parts) { const { data, info } = await sharp(e.input).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); const a = new Uint8Array(info.width * info.height); for (let i = 0; i < a.length; i++) a[i] = data[i * 4 + 3]; out.push({ mode: e.mode, side: e.side, left: e.left, top: e.top, w: info.width, h: info.height, alpha: a }); }
       const hm = await headMask; const gm = spec.cover ? await gearMask(spec.cover) : spec.hair ? await gearMask(spec.hair) : null; const sil = new Uint8Array(W * H); for (let i = 0; i < sil.length; i++) sil[i] = hm[i] || (gm && gm[i]) ? 1 : 0;
       return { parts: out, sil };
     },
     async compose(spec, opts = {}) {
       const base0 = await baseLayer(spec.skin, spec.robe, opts);
-      const ears = spec.ears ? await earPlacement(spec, await earParts(spec.ears, spec.robe)) : [];
+      const ears = spec.ears ? await earPlacement(spec, await earParts(spec.ears, spec.robe, situationOf(spec))) : [];
       const earL = (mode) => ears.filter((e) => e.mode === mode).map((e) => ({ input: e.input, left: e.left, top: e.top }));
       const layers = [...earL('behind'), { input: base0, left: 0, top: 0 }, ...earL('mid')];
       const hairTint = (c) => HAIR[c];
@@ -118,4 +135,10 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
       return opts.raw ? img.raw().toBuffer() : img.png().toBuffer();
     },
   };
+}
+
+/** round 3: one composer per contour.  spec.contour = 'round' | 'wide' | 'slim' (baked puffy warps, human-parts/puffy*, same layers / catalog slots) ; absent = the unwarped head.  Lazy: a contour's layers are loaded on first use. */
+export async function makeHumanComposer(dir = 'design/concepts/moon/human-parts', root = '.') {
+  const cat = J(`${dir}/catalog.json`).contours, set = new Map(); const get = async (id) => { const k = id && cat.ids[id] ? id : null; if (!set.has(k)) set.set(k, await makeComposer(k ? `${dir}/${cat.ids[k].dir}` : dir, root)); return set.get(k); };
+  return { contours: Object.keys(cat.ids), compose: async (spec, o) => (await get(spec.contour)).compose(spec, o), earDebug: async (spec) => (await get(spec.contour)).earDebug(spec) };
 }
