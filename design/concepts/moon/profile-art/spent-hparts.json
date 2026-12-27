@@ -1,5 +1,5 @@
 {
- "yen": 76.88,
+ "yen": 83.86,
  "entries": [
   {
    "id": "base-a",
@@ -63,6 +63,22 @@
    "yen": 9.61,
    "usd": 0.062012,
    "q": "high",
+   "size": "1024x1024"
+  },
+  {
+   "id": "beard-stubble",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022542,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "cover-beanie",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022502,
+   "q": "medium",
    "size": "1024x1024"
   }
  ]

@@ -507,3 +507,7 @@
 - 2026-12-27T04:44 hparts: beard-full: image ok ¥9.61 (cost field 0.062002) 1024x1024, 133612 bytes (ledger ¥67.27)
 - 2026-12-27T04:45 hparts: turban: image ok ¥9.61 (cost field 0.062012) 1024x1024, 164746 bytes (ledger ¥76.88)
 - 2026-12-27T04:45 hparts: run done: ¥38.4; ledger ¥76.88 of ¥100
+- 2026-12-27T07:27 hparts: 2 job(s): beard-stubble, cover-beanie; estimate ¥19.3; run cap ¥25; ledger ¥76.88; total cap ¥576.88
+- 2026-12-27T07:27 hparts: beard-stubble: image ok ¥3.49 (cost field 0.022542) 1024x1024, 157624 bytes (ledger ¥80.37)
+- 2026-12-27T07:27 hparts: cover-beanie: image ok ¥3.49 (cost field 0.022502) 1024x1024, 175556 bytes (ledger ¥83.86)
+- 2026-12-27T07:27 hparts: run done: ¥7.0; ledger ¥83.86 of ¥576.88
