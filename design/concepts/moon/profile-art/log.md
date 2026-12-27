@@ -560,3 +560,7 @@
 - 2026-12-27T09:24 h3d: 1 job(s) to make: humantripo; estimate ¥47.0; run cap ¥50; ledger ¥7.65; total cap ¥150
 - 2026-12-27T09:25 h3d: humantripo: tripo ok 1315888 bytes, cost $0.3 = ¥46.5 (ledger ¥54.15)
 - 2026-12-27T09:25 h3d: run done: ¥46.5; ledger ¥54.15 of ¥150
+- 2026-12-27T10:32 hparts: 2 job(s): beard-stubble-l1, beard-stubble-l2; estimate ¥7.2; run cap ¥9; ledger ¥198.99; total cap ¥576.88
+- 2026-12-27T10:32 hparts: beard-stubble-l1: image ok ¥3.53 (cost field 0.022782) 1024x1024, 151316 bytes (ledger ¥202.52)
+- 2026-12-27T10:33 hparts: beard-stubble-l2: image ok ¥3.51 (cost field 0.022667) 1024x1024, 165606 bytes (ledger ¥206.03)
+- 2026-12-27T10:33 hparts: run done: ¥7.0; ledger ¥206.03 of ¥576.88
