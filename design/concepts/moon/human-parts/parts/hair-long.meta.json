@@ -1,0 +1,1 @@
+{"id": "hair-long", "offset": [274, 139], "size": [476, 622], "areaPx": 123189, "gates": {"faceDrift255": 3.35, "faceDiffRaw255": 5.86, "lensOverlapPx": 535, "haloBrightFrac": 0.0781, "haloDarkFrac": 0.0, "mirrorIoU": 0.956, "bboxMarginMin": 139, "webpKB": 28.4}, "sym": true}

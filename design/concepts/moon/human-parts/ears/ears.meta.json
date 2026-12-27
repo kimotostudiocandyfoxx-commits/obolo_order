@@ -1,0 +1,98 @@
+{
+ "dog": {
+  "offset": [
+   252,
+   113
+  ],
+  "size": [
+   496,
+   171
+  ],
+  "webpKB": 16.9,
+  "innerPx": 1538
+ },
+ "cat": {
+  "offset": [
+   282,
+   130
+  ],
+  "size": [
+   459,
+   190
+  ],
+  "webpKB": 17.8,
+  "innerPx": 9941
+ },
+ "rabbit": {
+  "offset": [
+   277,
+   90
+  ],
+  "size": [
+   503,
+   238
+  ],
+  "webpKB": 18.4,
+  "innerPx": 9118
+ },
+ "sheep": {
+  "offset": [
+   232,
+   78
+  ],
+  "size": [
+   547,
+   278
+  ],
+  "webpKB": 25.8,
+  "innerPx": 6831
+ },
+ "wolf": {
+  "offset": [
+   319,
+   72
+  ],
+  "size": [
+   384,
+   218
+  ],
+  "webpKB": 21.0,
+  "innerPx": 7657
+ },
+ "deer": {
+  "offset": [
+   229,
+   90
+  ],
+  "size": [
+   571,
+   216
+  ],
+  "webpKB": 27.7,
+  "innerPx": 13753
+ },
+ "hamster": {
+  "offset": [
+   232,
+   108
+  ],
+  "size": [
+   556,
+   228
+  ],
+  "webpKB": 25.2,
+  "innerPx": 33135
+ },
+ "koala": {
+  "offset": [
+   154,
+   130
+  ],
+  "size": [
+   722,
+   334
+  ],
+  "webpKB": 48.2,
+  "innerPx": 13960
+ }
+}

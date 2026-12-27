@@ -1,0 +1,1 @@
+{"id": "hijab", "offset": [299, 143], "size": [424, 491], "areaPx": 79774, "gates": {"faceDrift255": 2.51, "faceDiffRaw255": 5.21, "lensOverlapPx": 1, "haloBrightFrac": 0.0586, "haloDarkFrac": 0.0171, "mirrorIoU": 0.893, "bboxMarginMin": 143, "webpKB": 19.6}, "sym": true}

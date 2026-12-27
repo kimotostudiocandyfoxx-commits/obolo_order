@@ -1,0 +1,6 @@
+{
+ "note": "canvas coords (1024x1536) measured on hparts-base.webp. protect = lenses + rim + arms + mouth (no part pixel may stay there; the glasses sprite is drawn on top anyway); keep = what an edit must not change (face features)",
+ "protect": { "ellipses": [[420, 397, 72, 72], [607, 397, 72, 72]], "rects": [[338, 386, 690, 408]] },
+ "protect_mouth": { "ellipses": [], "rects": [[474, 450, 552, 488]] },
+ "keep": { "ellipses": [[420, 397, 68, 68], [607, 397, 68, 68], [390, 462, 46, 26], [604, 462, 46, 26]], "rects": [[466, 440, 560, 494]] }
+}

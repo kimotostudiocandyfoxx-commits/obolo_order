@@ -1,0 +1,1 @@
+{"id": "hair-braids", "offset": [296, 139], "size": [431, 666], "areaPx": 68477, "gates": {"faceDrift255": 4.2, "faceDiffRaw255": 6.43, "lensOverlapPx": 0, "haloBrightFrac": 0.1332, "haloDarkFrac": 0.0, "mirrorIoU": 0.946, "bboxMarginMin": 139, "webpKB": 24.8}, "sym": true}

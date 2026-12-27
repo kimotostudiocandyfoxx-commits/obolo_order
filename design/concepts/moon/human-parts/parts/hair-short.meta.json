@@ -1,0 +1,1 @@
+{"id": "hair-short", "offset": [303, 122], "size": [419, 285], "areaPx": 55470, "gates": {"faceDrift255": 2.72, "faceDiffRaw255": 5.99, "lensOverlapPx": 0, "haloBrightFrac": 0.1441, "haloDarkFrac": 0.0, "mirrorIoU": 0.681, "bboxMarginMin": 122, "webpKB": 15.1}, "sym": false}
