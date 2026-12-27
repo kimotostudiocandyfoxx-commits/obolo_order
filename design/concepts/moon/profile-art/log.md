@@ -543,3 +543,10 @@
 - 2026-12-27T07:44 hparts: beard-mutton: image ok ¥3.49 (cost field 0.022527) 1024x1024, 172448 bytes (ledger ¥171.03)
 - 2026-12-27T07:44 hparts: hair-elder: image ok ¥3.50 (cost field 0.022557) 1024x1024, 173690 bytes (ledger ¥174.53)
 - 2026-12-27T07:44 hparts: run done: ¥31.4; ledger ¥174.53 of ¥576.88
+- 2026-12-27T07:46 hparts: 5 job(s): cover-beret, cover-bandana, cover-skullcap, cover-headband, cover-cap; estimate ¥18.0; run cap ¥30; ledger ¥174.53; total cap ¥576.88
+- 2026-12-27T07:46 hparts: cover-beret: image ok ¥3.48 (cost field 0.022457) 1024x1024, 166758 bytes (ledger ¥178.01)
+- 2026-12-27T07:46 hparts: cover-bandana: image ok ¥3.49 (cost field 0.022497) 1024x1024, 178232 bytes (ledger ¥181.5)
+- 2026-12-27T07:46 hparts: cover-skullcap: image ok ¥3.49 (cost field 0.022492) 1024x1024, 151386 bytes (ledger ¥184.99)
+- 2026-12-27T07:47 hparts: cover-headband: image ok ¥3.49 (cost field 0.022487) 1024x1024, 168472 bytes (ledger ¥188.48)
+- 2026-12-27T07:47 hparts: cover-cap: image ok ¥3.49 (cost field 0.022492) 1024x1024, 176130 bytes (ledger ¥191.97)
+- 2026-12-27T07:47 hparts: run done: ¥17.4; ledger ¥191.97 of ¥576.88
