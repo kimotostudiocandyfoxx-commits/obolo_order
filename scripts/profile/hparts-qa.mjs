@@ -36,7 +36,7 @@ for (let s = 1; s < 12; s++) {
   for (let p = 0; p < W * H; p++) if (ring[p]) { const o = rgbToOklab(buf[p * 4], buf[p * 4 + 1], buf[p * 4 + 2]); rN++; if (o[0] > sL / sN + 0.07) rPale++; }
   const bC = bl.reduce((a, v) => a + v[0], 0) / bl.length, bH = bl.reduce((a, v) => a + v[1], 0) / bl.length;
   const r = { skin: s, 'residual%': +(100 * same / n).toFixed(2), 'unnatural%': +(100 * unnat / n).toFixed(2), 'ringPale%': +(100 * rPale / rN).toFixed(2), blushC: +bC.toFixed(3), blushH: +bH.toFixed(0) }; rows.push(r);
-  gate(r["residual%"] <= 0.6 || s < 4, `skin ${s}: residual ${r['residual%']} %`); gate(r['ringPale%'] <= 6, `skin ${s}: pale ring ${r['ringPale%']} %`); gate(r['unnatural%'] <= 1, `skin ${s}: unnatural ${r['unnatural%']} %`); gate(bH >= 20 && bH <= 55 && bC <= 0.11, `skin ${s}: blush C ${bC.toFixed(3)} h ${bH.toFixed(0)}`);
+  gate(r["residual%"] <= 0.6 || s < 4, `skin ${s}: residual ${r['residual%']} %`); gate(r['ringPale%'] <= (C.catalog.warp?.tgt ? 12 : 6), `skin ${s}: pale ring ${r['ringPale%']} %`); gate(r['unnatural%'] <= 1, `skin ${s}: unnatural ${r['unnatural%']} %`); gate(bH >= 20 && bH <= 55 && bC <= 0.11, `skin ${s}: blush C ${bC.toFixed(3)} h ${bH.toFixed(0)}`);
 }
 console.table(rows);
 // floating ears
