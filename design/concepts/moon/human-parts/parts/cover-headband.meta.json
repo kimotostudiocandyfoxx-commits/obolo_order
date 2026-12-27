@@ -1,0 +1,1 @@
+{"id": "cover-headband", "offset": [311, 207], "size": [482, 196], "areaPx": 35556, "gates": {"faceDrift255": 3.17, "faceDiffRaw255": 7.21, "lensOverlapPx": 0, "haloBrightFrac": 0.0, "haloDarkFrac": 0.0034, "mirrorIoU": 0.69, "bboxMarginMin": 207, "webpKB": 9.9}, "sym": true}

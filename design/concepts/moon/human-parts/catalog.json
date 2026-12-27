@@ -186,7 +186,8 @@
     "haloDarkFrac": 0.0108,
     "mirrorIoU": 0.945,
     "bboxMarginMin": 95,
-    "webpKB": 20.4
+    "webpKB": 19.9,
+    "shadowSkinPx": 967
    },
    "sym": true,
    "p1": true,
@@ -862,6 +863,135 @@
    },
    "sym": true,
    "p1": true
+  },
+  "cover-beret": {
+   "slot": "cover",
+   "offset": [
+    302,
+    117
+   ],
+   "size": [
+    474,
+    278
+   ],
+   "file": "cover-beret.webp",
+   "gates": {
+    "faceDrift255": 3.59,
+    "faceDiffRaw255": 6.81,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.2554,
+    "haloDarkFrac": 0.0013,
+    "mirrorIoU": 0.492,
+    "bboxMarginMin": 117,
+    "webpKB": 15.0,
+    "shadowSkinPx": 2970
+   },
+   "sym": true,
+   "p1": true,
+   "hidesHair": true
+  },
+  "cover-bandana": {
+   "slot": "cover",
+   "offset": [
+    233,
+    138
+   ],
+   "size": [
+    551,
+    667
+   ],
+   "file": "cover-bandana.webp",
+   "gates": {
+    "faceDrift255": 40.01,
+    "faceDiffRaw255": 43.01,
+    "lensOverlapPx": 6295,
+    "haloBrightFrac": 0.2056,
+    "haloDarkFrac": 0.0754,
+    "mirrorIoU": 0.714,
+    "bboxMarginMin": 138,
+    "webpKB": 38.1
+   },
+   "sym": true,
+   "p1": true,
+   "hidesHair": true
+  },
+  "cover-skullcap": {
+   "slot": "cover",
+   "offset": [
+    408,
+    133
+   ],
+   "size": [
+    208,
+    55
+   ],
+   "file": "cover-skullcap.webp",
+   "gates": {
+    "faceDrift255": 2.63,
+    "faceDiffRaw255": 5.77,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0,
+    "haloDarkFrac": 0.0083,
+    "mirrorIoU": 0.962,
+    "bboxMarginMin": 133,
+    "webpKB": 2.7,
+    "shadowSkinPx": 0
+   },
+   "sym": true,
+   "p1": true,
+   "hidesHair": false
+  },
+  "cover-headband": {
+   "slot": "cover",
+   "offset": [
+    311,
+    207
+   ],
+   "size": [
+    482,
+    196
+   ],
+   "file": "cover-headband.webp",
+   "gates": {
+    "faceDrift255": 3.17,
+    "faceDiffRaw255": 7.21,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0,
+    "haloDarkFrac": 0.0034,
+    "mirrorIoU": 0.69,
+    "bboxMarginMin": 207,
+    "webpKB": 10.6,
+    "shadowSkinPx": 213
+   },
+   "sym": true,
+   "p1": true,
+   "hidesHair": false
+  },
+  "cover-cap": {
+   "slot": "cover",
+   "offset": [
+    297,
+    119
+   ],
+   "size": [
+    429,
+    225
+   ],
+   "file": "cover-cap.webp",
+   "gates": {
+    "faceDrift255": 3.53,
+    "faceDiffRaw255": 6.78,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.2892,
+    "haloDarkFrac": 0.0761,
+    "mirrorIoU": 0.97,
+    "bboxMarginMin": 119,
+    "webpKB": 13.6,
+    "shadowSkinPx": 3302
+   },
+   "sym": true,
+   "p1": true,
+   "hidesHair": true
   }
  },
  "contours": {

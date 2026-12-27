@@ -1,0 +1,1 @@
+{"id": "cover-skullcap", "offset": [408, 133], "size": [208, 55], "areaPx": 7304, "gates": {"faceDrift255": 2.63, "faceDiffRaw255": 5.77, "lensOverlapPx": 0, "haloBrightFrac": 0.0, "haloDarkFrac": 0.0083, "mirrorIoU": 0.962, "bboxMarginMin": 133, "webpKB": 2.7}, "sym": true}

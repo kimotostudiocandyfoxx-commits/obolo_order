@@ -1,0 +1,1 @@
+{"id": "cover-cap", "offset": [297, 119], "size": [429, 225], "areaPx": 55315, "gates": {"faceDrift255": 3.53, "faceDiffRaw255": 6.78, "lensOverlapPx": 0, "haloBrightFrac": 0.2892, "haloDarkFrac": 0.0761, "mirrorIoU": 0.97, "bboxMarginMin": 119, "webpKB": 14.8}, "sym": true}

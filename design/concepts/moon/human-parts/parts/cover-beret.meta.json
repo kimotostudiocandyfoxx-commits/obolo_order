@@ -1,0 +1,1 @@
+{"id": "cover-beret", "offset": [302, 117], "size": [474, 278], "areaPx": 59538, "gates": {"faceDrift255": 3.59, "faceDiffRaw255": 6.81, "lensOverlapPx": 0, "haloBrightFrac": 0.2554, "haloDarkFrac": 0.0013, "mirrorIoU": 0.492, "bboxMarginMin": 117, "webpKB": 15.7}, "sym": true}
