@@ -132,3 +132,16 @@ export function randomHumanSpec(r: Rng, colour?: MemberColorId | null): HumanSpe
 }
 export const HUMAN_COLOUR_COUNT = MEMBER_COLOR_IDS.length;
 export { LOOK_IDS };
+
+/** hand-made people for 「おまかせ」 (the first taps; skin, contour, hair, beard, covering, marks; the member's own ears are put on top). Varied on purpose: every skin range, hair kind, a beard, a hijab, a turban. */
+const P = (skin: number, contour: HumanContour, hair: HumanSpec['hair'], facial: HumanSpec['facial'], cover: HumanSpec['cover'], marks: HumanMarkId[] = []): HumanSpec => ({ v: 1, skin, contour, hair, facial, cover, marks, ears: 'dog' });
+export const HUMAN_PRESETS: readonly HumanSpec[] = [
+  P(2, 'round', { id: 'hair-bob', c: 1 }, null, null),
+  P(8, 'wide', { id: 'hair-curls', c: 0 }, { id: 'beard-full', c: 'same' }, null),
+  P(5, 'slim', { id: 'hair-ponytail', c: 3 }, null, null, ['mark-freckles']),
+  P(0, 'round', { id: 'hair-wavy', c: 6 }, null, null),
+  P(10, 'round', { id: 'hair-twists', c: 0 }, null, null),
+  P(4, 'slim', { id: 'hair-long', c: 2 }, null, { id: 'hijab', c: 'robe' }),
+  P(3, 'wide', { id: 'hair-short', c: 1 }, { id: 'beard-goatee', c: 'same' }, { id: 'cover-cap', c: 5 }),
+  P(7, 'round', { id: 'hair-elder', c: 9 }, { id: 'beard-moustache', c: 'same' }, null, ['mark-agelines']),
+];

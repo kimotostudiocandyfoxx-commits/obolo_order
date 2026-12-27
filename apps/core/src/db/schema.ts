@@ -37,6 +37,8 @@ export const users = pgTable('users', {
   earsId: text('ears_id'),
   /** the look of an animal avatar: 'soft' | 'normal' | 'bold' (migration 0021, Phase D); null = ふつう */
   avatarLook: text('avatar_look'),
+  /** the parts of a human avatar (core-types HumanSpec; migration 0022): non-null exactly when avatar_kind = 'human' (CHECK) */
+  avatarHuman: jsonb('avatar_human').$type<import('@obolo/core-types').HumanSpec | null>(),
   planetAvatarKind: text('planet_avatar_kind'),
   planetAvatarId: text('planet_avatar_id'),
   /** set only by a future guardian flow, never by the member's own PUT */

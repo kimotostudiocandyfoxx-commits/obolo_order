@@ -9,7 +9,7 @@ export const EARS = [
 ] as const;
 /** the big animal shown on the animal step: a file per id (placeholders = the painted cut-outs; the plush / our-world art swaps in by replacing the file, nothing else) */
 export const earArt = (id: string) => `/lab/profile/animals/${id}.webp`;
-export type EarId = (typeof EARS)[number]['id'];
+export type EarId = (typeof EARS)[number]['id'] | 'bear' | 'tiger';
 export const EAR_IDS: readonly EarId[] = EARS.map((e) => e.id);
 /** ids dropped from the adult menu (squirrel, fox, panda: replaced by the fawn deer 2026-12-24) that stay VALID for compatibility (core-types keeps them) */
 export const LEGACY_EAR_IDS = ['squirrel', 'fox', 'panda', 'bear', 'tiger'] as const;

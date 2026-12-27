@@ -8,8 +8,7 @@ import { FONT, StandInCtx, type Tokens } from './theme';
 export { StandInCtx };
 import { ART } from '@/lib/moonchat/faceBoxes';
 import { Accessories, type Acc } from './Glasses';
-import { useDefaultFigureUrl } from '@/lib/profile/defaultFigureClient';
-import { parseDpToken } from '@/lib/profile/defaultFigure';
+import { isFigureToken, useFigureTokenUrl } from '@/lib/profile/figureToken';
 
 export const TAP = 44;
 
@@ -65,8 +64,8 @@ export function Figure({ t, spec, h, id: idProp, shadow = true, style, acc = nul
   const ctxId = useContext(StandInCtx);
   const id = idProp ?? ctxId;
   // a default animal profile (`dp:` token) is already in the member's colour and look: composed once, drawn as is (never recoloured again); nothing is drawn until it is ready
-  const dp = !!parseDpToken(generated);
-  const dpUrl = useDefaultFigureUrl(generated);
+  const dp = isFigureToken(generated);
+  const dpUrl = useFigureTokenUrl(generated);
   const url = dp ? (dpUrl ?? '') : generated ?? `/lab/chibi2d/${id}.webp`;
   const map = useRecoloured(spec && !dp ? [url] : [], spec && !dp ? spec : null);
   const src = dp ? dpUrl : spec ? map[url] : url;

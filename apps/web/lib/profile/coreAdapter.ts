@@ -38,7 +38,9 @@ export function toCore(i: ProfileInput, withLook = true): Omit<ProfileInput, 'ma
 
 export function createCoreAdapter(o: Fetcher = {}): ProfileAdapter {
   let looks: Promise<boolean> | null = null;
+  let human: Promise<boolean> | null = null;
   const knowsLooks = () => (looks ??= coreRequest<{ avatarLooks?: unknown }>('GET', '/v1/profile/options', undefined, o).then((r) => r.ok && Array.isArray(r.value.avatarLooks)));
+  const knowsHuman = () => (human ??= coreRequest<{ humanParts?: { v?: unknown } }>('GET', '/v1/profile/options', undefined, o).then((r) => r.ok && r.value.humanParts?.v === 1));
   const run = async (method: 'GET' | 'PUT', body?: unknown): Promise<Res<Profile>> => {
     const r = await coreRequest<Parameters<typeof fromCore>[0]>(method, '/v1/me/profile', body, o);
     return r.ok ? { ok: true, value: fromCore(r.value, localLook.get()) } : { ok: false, error: mapError(r.error) };
@@ -46,6 +48,8 @@ export function createCoreAdapter(o: Fetcher = {}): ProfileAdapter {
   return {
     get: () => run('GET'),
     put: async (body) => {
+      // an older core (before migration 0022) refuses the human kind and the spec: nothing is sent (the screen hides the choice when `humanParts` is missing, so this is only a guard)
+      if (body.avatar.kind === 'human' && !(await knowsHuman())) return { ok: false, error: { code: 'FEATURE_DISABLED', field: 'avatar', reason: 'human_unavailable' } };
       const withLook = await knowsLooks();
       const r = await run('PUT', toCore(body, withLook));
       if (r.ok && !withLook) { localLook.set(body.avatar.kind === 'animal' ? body.avatarLook ?? null : null); if (body.avatar.kind === 'animal') r.value.avatarLook = body.avatarLook ?? null; }
@@ -70,4 +74,13 @@ export async function coreFacePhotoOpen(o: Fetcher = {}): Promise<boolean> {
 export async function corePhotoPathOpen(o: Fetcher = {}): Promise<boolean> {
   const r = await coreRequest<{ facePhoto?: boolean; faceFigure?: boolean }>('GET', '/v1/profile/options', undefined, o);
   return r.ok && r.value.facePhoto === true && r.value.faceFigure === true;
+}
+
+/**
+ * Does this core know the human maker (migration 0022 deployed)? `GET /v1/profile/options` lists `humanParts` only then. The profile flow offers 「にんげん」 only when it does (web before core is safe:
+ * the choice is simply not there; an older core never sees the kind or the spec).
+ */
+export async function coreHumanOpen(o: Fetcher = {}): Promise<boolean> {
+  const r = await coreRequest<{ humanParts?: { v?: unknown } }>('GET', '/v1/profile/options', undefined, o);
+  return r.ok && r.value.humanParts?.v === 1;
 }

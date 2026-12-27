@@ -11,6 +11,7 @@ import { isMaskId } from './masks';
 import { PROFILE_ANIMAL_IDS } from './defaultProfile';
 import { isLookId, type LookId } from './looksOverlay';
 import { rulesOf, tierFromBirth, type AgeTier } from './tier';
+import { checkHumanSpec, type HumanSpec } from './human/spec';
 
 /**
  * The profile adapter: the ONE file the screens talk to. It speaks the shapes of design/spec/moon-core/PROFILE-CONTRACT.md
@@ -18,8 +19,8 @@ import { rulesOf, tierFromBirth, type AgeTier } from './tier';
  * (same name / birth / tier tables as packages/core-types, mirrored in tier.ts and flow.ts). Swapping to the core = a new adapter with the same two calls.
  * Like the server, it never returns the birth year / month, and "face" is refused (FEATURE_DISABLED) unless the mock is told the face flags are on.
  */
-export type Avatar = { kind: 'mask' | 'animal' | 'fullmask'; id: string } | { kind: 'face'; id: null };
-export type Permissions = { planets: boolean; avatarKinds: ('face' | 'mask' | 'animal')[]; facePhoto: boolean; faceNeedsGuardianPermission: boolean; faceMoonOnly: boolean; purchases: 'blocked' | 'needs_guardian_consent' | 'allowed' };
+export type Avatar = { kind: 'mask' | 'animal' | 'fullmask'; id: string } | { kind: 'face'; id: null } | { kind: 'human'; id: null };
+export type Permissions = { planets: boolean; avatarKinds: ('face' | 'mask' | 'animal' | 'fullmask' | 'human')[]; facePhoto: boolean; faceNeedsGuardianPermission: boolean; faceMoonOnly: boolean; purchases: 'blocked' | 'needs_guardian_consent' | 'allowed' };
 export type Profile = {
   complete: boolean;
   writable: boolean;
@@ -37,6 +38,8 @@ export type Profile = {
   earsId: string | null;
   /** NEW (Phase D): the look of a default animal profile ('soft' | 'normal' | 'bold'); null = none stored (ふつう) */
   avatarLook: LookId | null;
+  /** NEW (human maker): the parts of a human avatar; absent for every other kind and on an older core */
+  humanSpec?: HumanSpec | null;
   guardianPermissionChecked: boolean;
   birthSet: boolean;
   ageTier: AgeTier | null;
@@ -62,7 +65,7 @@ export interface ProfileAdapter {
 
 export type KV = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 const KEY = 'obolo.profile.mock.v4';
-type Stored = { displayName: string; birth: { year: number; month: number }; memberColor: MemberColorId; robeStyle: RobeStyle; avatar: Avatar; planetAvatar: Avatar | null; glassesId: string | null; maskId: string | null; glassesWear: 'eyes' | 'forehead' | null; earsId: string | null; avatarLook?: LookId | null; faceConsent: Profile['faceConsent'] };
+type Stored = { displayName: string; birth: { year: number; month: number }; memberColor: MemberColorId; robeStyle: RobeStyle; avatar: Avatar; planetAvatar: Avatar | null; glassesId: string | null; maskId: string | null; glassesWear: 'eyes' | 'forehead' | null; earsId: string | null; avatarLook?: LookId | null; humanSpec?: HumanSpec | null; faceConsent: Profile['faceConsent'] };
 
 export function createMockAdapter(opts: { storage?: KV | null; now?: () => Date; delayMs?: number; failNext?: () => boolean; facePhoto?: boolean; writable?: boolean } = {}): ProfileAdapter {
   const mem = new Map<string, string>();
@@ -81,10 +84,10 @@ export function createMockAdapter(opts: { storage?: KV | null; now?: () => Date;
     const faceOk = !!r && r.facePhoto && face;
     return {
       complete: !!s, writable, displayName: s?.displayName ?? '', memberColor: s?.memberColor ?? null, robeStyle: s?.robeStyle ?? null, avatar: s?.avatar ?? null,
-      planetAvatar: s ? (s.planetAvatar ?? s.avatar) : null, glassesId: s?.glassesId ?? null, maskId: s?.maskId ?? null, glassesWear: s?.glassesWear ?? null, earsId: s?.earsId ?? null, avatarLook: s?.avatarLook ?? null, guardianPermissionChecked: !!s?.faceConsent?.guardianPermissionChecked,
+      planetAvatar: s ? (s.planetAvatar ?? s.avatar) : null, glassesId: s?.glassesId ?? null, maskId: s?.maskId ?? null, glassesWear: s?.glassesWear ?? null, earsId: s?.earsId ?? null, avatarLook: s?.avatarLook ?? null, ...(s?.humanSpec ? { humanSpec: s.humanSpec } : {}), guardianPermissionChecked: !!s?.faceConsent?.guardianPermissionChecked,
       birthSet: !!s, ageTier: tier, guardianConsent: false, faceConsent: s?.faceConsent ?? null,
       permissions: !r ? { planets: false, avatarKinds: ['mask', 'animal'], facePhoto: false, faceNeedsGuardianPermission: false, faceMoonOnly: false, purchases: 'blocked' }
-        : { planets: r.planets, avatarKinds: faceOk ? ['face', 'mask', 'animal'] : ['mask', 'animal'], facePhoto: faceOk, faceNeedsGuardianPermission: r.faceNeedsGuardianPermission, faceMoonOnly: r.faceMoonOnly, purchases: r.purchaseNeedsGuardian ? 'needs_guardian_consent' : 'allowed' },
+        : { planets: r.planets, avatarKinds: faceOk ? ['face', 'mask', 'animal', 'human'] : ['mask', 'animal', 'human'], facePhoto: faceOk, faceNeedsGuardianPermission: r.faceNeedsGuardianPermission, faceMoonOnly: r.faceMoonOnly, purchases: r.purchaseNeedsGuardian ? 'needs_guardian_consent' : 'allowed' },
     };
   };
   const tierOf = (b: { year: number; month: number }, n: Date): AgeTier | null => { const c = tierFromBirth(b.year, b.month, n); return c.ok ? c.tier : null; };
@@ -106,7 +109,9 @@ export function createMockAdapter(opts: { storage?: KV | null; now?: () => Date;
       let avatar: Avatar; let consent: Profile['faceConsent'] = null; let glasses: string | null = null; let maskW: string | null = null; let wear: 'eyes' | 'forehead' | null = null; let ears: string | null = null;
       const extras = i.glassesId != null || i.maskId != null || i.glassesWear != null || i.earsId != null;
       let look: LookId | null = null;
-      if (i.avatarLook != null && i.avatar.kind !== 'animal') return bad('avatarLook', 'not_allowed');
+      if (i.avatarLook != null && i.avatar.kind !== 'animal' && i.avatar.kind !== 'human') return bad('avatarLook', 'not_allowed');
+      let human: HumanSpec | null = null;
+      if (i.humanSpec != null && i.avatar.kind !== 'human') return bad('humanSpec', 'not_allowed');
       if (i.avatar.kind === 'animal') {
         if (!(ANIMAL_IDS as readonly string[]).includes(i.avatar.id) && !(PROFILE_ANIMAL_IDS as readonly string[]).includes(i.avatar.id)) return bad('avatar', 'invalid');
         if (i.avatarLook != null) { if (!isLookId(i.avatarLook)) return bad('avatarLook', 'invalid'); look = i.avatarLook; }
@@ -114,6 +119,13 @@ export function createMockAdapter(opts: { storage?: KV | null; now?: () => Date;
         if (i.faceConsent) return bad('faceConsent', 'consent_not_allowed');
         if (extras) return bad('glassesId', 'not_allowed');
         avatar = { kind: 'animal', id: i.avatar.id };
+      } else if (i.avatar.kind === 'human') {
+        // every tier may make a human (no photo, no animal avatar needed); the ears are the spec's
+        human = checkHumanSpec(i.humanSpec); if (!human) return bad('humanSpec', i.humanSpec == null ? 'required' : 'invalid');
+        if (i.avatarLook != null) { if (!isLookId(i.avatarLook)) return bad('avatarLook', 'invalid'); look = i.avatarLook; }
+        if (i.faceConsent) return bad('faceConsent', 'consent_not_allowed');
+        if (extras) return bad('glassesId', 'not_allowed');
+        avatar = { kind: 'human', id: null }; ears = human.ears;
       } else if (i.avatar.kind === 'fullmask') {
         if (!isMaskId(i.avatar.id)) return bad('avatar', 'invalid');
         if (i.faceConsent) return bad('faceConsent', 'consent_not_allowed');
@@ -138,7 +150,7 @@ export function createMockAdapter(opts: { storage?: KV | null; now?: () => Date;
         avatar = { kind: 'face', id: null };
         consent = { version: i.faceConsent.version, acceptedAt: now().toISOString(), guardianConsent: false, guardianPermissionChecked: !!i.faceConsent.guardianPermissionChecked };
       } else return bad('avatar', 'invalid');
-      write({ displayName: n.name, birth: { year: i.birth.year, month: i.birth.month }, memberColor: i.memberColor, robeStyle: i.robeStyle, avatar, planetAvatar: null, glassesId: glasses, maskId: maskW, glassesWear: wear, earsId: ears, avatarLook: look, faceConsent: consent });
+      write({ displayName: n.name, birth: { year: i.birth.year, month: i.birth.month }, memberColor: i.memberColor, robeStyle: i.robeStyle, avatar, planetAvatar: null, glassesId: glasses, maskId: maskW, glassesWear: wear, earsId: ears, avatarLook: look, humanSpec: human, faceConsent: consent });
       return { ok: true, value: view(read()) };
     },
   };
