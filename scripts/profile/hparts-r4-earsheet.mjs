@@ -1,0 +1,4 @@
+// round 4: ear sheets on one bake, per animal 8 head situations (2 columns of 390 pt).  node hparts-r4-earsheet.mjs <bake dir> <out prefix> [animals] [situations]
+import { makeComposer } from './hparts-compose.mjs'; import { situations, tile, sheet } from './hparts-r4-lib.mjs';
+const [dir, outp, an = 'dog,cat,rabbit,sheep,wolf,deer,hamster,koala', sits = 'bald,short,long,curls,hijab,turban,twintails,puffs'] = process.argv.slice(2); const C = await makeComposer(dir, '.'); const S = situations(C.catalog).filter((s) => sits.split(',').includes(s.key));
+for (const a of an.split(',')) { const tiles = []; let k = 0; for (const s of S) tiles.push(await tile(C, { skin: [2, 4, 6, 8, 10, 1, 5, 9][k++ % 8], robe: 'sky', ears: a, ...s.spec }, `${a} ${s.key}`)); console.log(await sheet(tiles, `${outp}-${a}.jpg`)); }

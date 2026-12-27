@@ -1,0 +1,10 @@
+// before | after pairs of one contour.  node hparts-r4-ba.mjs <contour> <out prefix> <ids comma> [skin] [beforeRoot] ; before = /tmp/claude-0/hp4-before checkout, after = cwd
+import { sharp } from './hparts-lib.mjs'; import { T, LH } from './hparts-r4-lib.mjs';
+const [cn, outp, ids, skin = '6', brt = '/tmp/claude-0/hp4-before'] = process.argv.slice(2); const dirs = { round: 'puffy', wide: 'puffy-wide', slim: 'puffy-slim' };
+const { makeComposer } = await import(`${brt}/scripts/profile/hparts-compose.mjs`); const { makeComposer: mk2 } = await import('./hparts-compose.mjs');
+const B = await makeComposer(`${brt}/design/concepts/moon/human-parts/${dirs[cn]}`, brt), A = await mk2(`design/concepts/moon/human-parts/${dirs[cn]}`, '.');
+const spec = (id) => { const p = A.catalog.parts[id]; const sk = { skin: +skin, robe: 'sky', ears: 'cat' }; if (p.slot === 'hair') return { ...sk, hair: { id, c: 3 } }; if (p.slot === 'cover') return { ...sk, cover: { id, c: 2 } }; return { ...sk, hair: { id: 'hair-short', c: 1 }, beard: { id, c: 'same' } }; };
+const crop = { left: 60, top: 0, width: 904, height: 800 }, h = Math.round(T * 800 / 904); const list = ids.split(','); const pg = 6;
+for (let g = 0; g * pg < list.length; g++) { const comps = []; const part = list.slice(g * pg, g * pg + pg);
+  for (let r = 0; r < part.length; r++) for (const [c, C] of [[0, B], [1, A]]) { const b = await C.compose(spec(part[r])); comps.push({ input: await sharp(b).extract(crop).resize(T, h, { kernel: 'lanczos3' }).png().toBuffer(), left: c * T, top: r * (h + LH) }); if (!c) comps.push({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="780" height="${LH}"><text x="6" y="16" font-size="13" font-family="DejaVu Sans" fill="#222">${cn} ${part[r]}   (before | after)</text></svg>`), left: 0, top: r * (h + LH) + h }); }
+  await sharp({ create: { width: 2 * T, height: (h + LH) * part.length, channels: 3, background: '#fdfcf6' } }).composite(comps).jpeg({ quality: 84 }).toFile(`${outp}-${g}.jpg`); console.log(`${outp}-${g}.jpg`); }

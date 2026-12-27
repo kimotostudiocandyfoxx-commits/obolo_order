@@ -1,0 +1,5 @@
+// all hair / cover / beard parts on one bake (2 columns of 390 pt, 12 per sheet).  node hparts-r4-parts.mjs <bake dir> <out prefix>
+import { makeComposer } from './hparts-compose.mjs'; import { tile, sheet } from './hparts-r4-lib.mjs';
+const [dir, outp] = process.argv.slice(2); const C = await makeComposer(dir, '.'); const P = C.catalog.parts; const ids = Object.keys(P).filter((k) => P[k].slot !== 'mark'); const EARS = ['dog', 'cat', 'rabbit', 'sheep', 'wolf', 'deer', 'hamster', 'koala']; const tiles = [];
+ids.forEach((id, i) => { const p = P[id], sk = { skin: [3, 6, 9, 1, 5, 10, 2, 7][i % 8], robe: 'sky', ears: EARS[i % 8] }; const spec = p.slot === 'hair' ? { ...sk, hair: { id, c: [3, 1, 0, 5, 2, 9][i % 6] } } : p.slot === 'cover' ? { ...sk, cover: { id, c: [2, 4, 5, 8, 'robe'][i % 5] } } : { ...sk, hair: { id: 'hair-short', c: 1 }, beard: { id, c: 'same' } }; tiles.push(tile(C, spec, `${id} s${sk.skin} ${sk.ears}`)); });
+const T = await Promise.all(tiles); for (let g = 0; g * 12 < T.length; g++) console.log(await sheet(T.slice(g * 12, g * 12 + 12), `${outp}-${g + 1}.jpg`));

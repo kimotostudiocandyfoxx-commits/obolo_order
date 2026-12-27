@@ -1,0 +1,12 @@
+// round 4 head sheets (iPhone portrait: 2 columns of 390 pt): per animal one sheet: animal art | current round | current wide | current slim | candidates...  node hparts-r4-heads.mjs <outprefix> <dirs comma, labelled name=dir> [animals]
+import { makeComposer } from './hparts-compose.mjs'; import { sharp } from './hparts-lib.mjs'; import { T, LH, HEAD } from './hparts-r4-lib.mjs';
+const [outp, dirsArg, animalsArg] = process.argv.slice(2); const ART = { dog: 'final-set12/g12-dog3', cat: 'final-set12/g12-cat', rabbit: 'final-set9/f9-rabbit', sheep: 'final-set12/g12-sheep', wolf: 'final-set9/f9-wolf-R', deer: 'final-set12/g12-deer', hamster: 'final-set12/g15-hamster-H1', koala: 'final-set12/g12-koala' };
+const COMBO = { dog: { skin: 3, hair: { id: 'hair-short', c: 1 } }, cat: { skin: 6, hair: { id: 'hair-long', c: 3 } }, rabbit: { skin: 9, hair: { id: 'hair-curls', c: 0 } }, sheep: { skin: 1, cover: { id: 'hijab', c: 2 } }, hamster: { skin: 5, hair: { id: 'hair-bob', c: 2 } }, koala: { skin: 10, hair: { id: 'hair-twintails', c: 4 } }, wolf: { skin: 2, hair: { id: 'hair-undercut', c: 0 }, beard: { id: 'beard-full', c: 'same' } }, deer: { skin: 7, cover: { id: 'turban', c: 4 } } };
+const ds = dirsArg.split(',').map((x) => x.split('=')); const Cs = []; for (const [n, d] of ds) Cs.push([n, await makeComposer(d, '.')]);
+const h = Math.round(T * HEAD.height / HEAD.width), th = h + LH;
+for (const a of (animalsArg ?? 'dog,cat,rabbit,sheep,hamster,koala').split(',')) {
+  const tiles = [{ img: await sharp(`design/concepts/animal-robe/${ART[a]}.webp`).extract(HEAD).resize(T, h).png().toBuffer(), label: `${a} (animal art)` }];
+  for (const [n, C] of Cs) { const b = await C.compose({ robe: 'sky', ears: a, ...COMBO[a] }); tiles.push({ img: await sharp(b).extract(HEAD).resize(T, h, { kernel: 'lanczos3' }).png().toBuffer(), label: `${n}  ${a}` }); }
+  const rows = Math.ceil(tiles.length / 2), comps = []; tiles.forEach((t, i) => { const x = (i % 2) * T, y = Math.floor(i / 2) * th; comps.push({ input: t.img, left: x, top: y }); comps.push({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${T}" height="${LH}"><text x="6" y="16" font-size="13" font-family="DejaVu Sans" fill="#222">${t.label}</text></svg>`), left: x, top: y + h }); });
+  await sharp({ create: { width: 2 * T, height: th * rows, channels: 3, background: '#fdfcf6' } }).composite(comps).jpeg({ quality: 84 }).toFile(`${outp}-${a}.jpg`); console.log(`${outp}-${a}.jpg`);
+}

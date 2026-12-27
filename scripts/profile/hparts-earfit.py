@@ -12,6 +12,7 @@ dirp, tgp, head = sys.argv[1], sys.argv[2], sys.argv[3]; fitp = sys.argv[4] if l
 earsdir = dirp + '/ears' if os.path.isdir(dirp + '/ears') else dirp + '/../ears'
 W, H = 1024, 1536
 cat = json.load(open(dirp + '/catalog.json')); TG = json.load(open(tgp)); meta = json.load(open(earsdir + '/ears.meta.json'))
+EB = cat.get('earScale', 1.0)   # round 4: catalog-level ear scale (mochi head)
 base = np.asarray(Image.open(dirp + '/base.webp').convert('RGBA'))[..., 3] > 128
 def gear(pid):
     p = cat['parts'][pid]; a = np.asarray(Image.open(f"{dirp}/parts/{p['file']}").convert('RGBA'))[..., 3] > 128; m = np.zeros((H, W), bool); x, y = p['offset']; h, w = a.shape; m[y:y + h, x:x + w] = a[:H - y, :W - x][:h, :w]; return m
@@ -62,7 +63,7 @@ def score(parts, sit, rot, dx, dy, sc=1.0):
     sil = SIL[sit]; dil = DIL[sit]
     for t in parts:
         sg = -1 if t['side'] == 'L' else 1
-        a = sprite(t['file'], t['fit'].get('trim', 0), t['fit'].get('trimRamp', 12)); bd = band_of(a, t['fit'].get('trim', 0), t['fit'].get('trimRamp', 12)); a2, bd2, rp2 = scaled(a, bd, t['rootPx'], sc); b, x0, y0, bdr = place(a2, rp2, rot, t['side'], (t['tx'] + dx * sg, t['ty'] + dy), bd2)
+        a = sprite(t['file'], t['fit'].get('trim', 0), t['fit'].get('trimRamp', 12)); bd = band_of(a, t['fit'].get('trim', 0), t['fit'].get('trimRamp', 12)); a2, bd2, rp2 = scaled(a, bd, t['rootPx'], sc * EB); b, x0, y0, bdr = place(a2, rp2, rot, t['side'], (t['tx'] + dx * sg, t['ty'] + dy), bd2)
         h, w = b.shape; X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h)
         if X1 <= X0 or Y1 <= Y0: return 1e9, None
         e = b[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0] > 0.5; s = sil[Y0:Y1, X0:X1]; d = dil[Y0:Y1, X0:X1]

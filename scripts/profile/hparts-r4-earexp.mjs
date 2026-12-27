@@ -1,0 +1,5 @@
+// ear tuning experiment: render one animal with several fit variants of the '*' entry.  node hparts-r4-earexp.mjs <bake dir> <out.jpg> <animal> '<json: [ {label, patch: {k2: {...}, ...}} ... ]>' [sits comma]
+import { readFileSync } from 'node:fs'; import { makeComposer } from './hparts-compose.mjs'; import { situations, tile, sheet } from './hparts-r4-lib.mjs';
+const [dir, out, an, vars, sits = 'bald,curls,hijab'] = process.argv.slice(2); const C = await makeComposer(dir, '.'); const base = JSON.parse(JSON.stringify(C.getEarFit())); const S = situations(C.catalog).filter((s) => sits.split(',').includes(s.key)); const tiles = [];
+for (const v of JSON.parse(vars)) { const t = JSON.parse(JSON.stringify(base)); t[an] = t[an] ?? {}; t[an]['*'] = { ...(t[an]['*'] ?? {}), ...v.patch }; C.setEarFit(t); let k = 0; for (const s of S) tiles.push(await tile(C, { skin: [4, 8, 2][k++ % 3], robe: 'sky', ears: an, ...s.spec }, `${v.label} ${s.key}`)); }
+console.log(await sheet(tiles, out, S.length));

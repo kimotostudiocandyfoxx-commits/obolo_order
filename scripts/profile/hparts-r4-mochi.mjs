@@ -1,0 +1,9 @@
+// round 4 head-shape review: animal art (left) vs human variants (right), iPhone 390 tiles.  node hparts-r4-mochi.mjs <out.jpg> <animal,..> <dir>[,<dir>..] [spec json]
+import { makeComposer } from './hparts-compose.mjs'; import { sharp } from './hparts-lib.mjs'; import { T, LH, HEAD } from './hparts-r4-lib.mjs';
+const [out, animals, dirs, specs = '{}'] = process.argv.slice(2); const ART = { dog: 'final-set12/g12-dog3', cat: 'final-set12/g12-cat', rabbit: 'final-set9/f9-rabbit', sheep: 'final-set12/g12-sheep', wolf: 'final-set9/f9-wolf-R', deer: 'final-set12/g12-deer', hamster: 'final-set12/g15-hamster-H1', koala: 'final-set12/g12-koala' };
+const sp = JSON.parse(specs); const h = Math.round(T * HEAD.height / HEAD.width); const Cs = []; for (const d of dirs.split(',')) Cs.push(await makeComposer(d, '.'));
+const comps = []; const rows = animals.split(','); const cols = 1 + Cs.length; const th = h + LH;
+for (let r = 0; r < rows.length; r++) { const a = rows[r]; comps.push({ input: await sharp(`design/concepts/animal-robe/${ART[a]}.webp`).extract(HEAD).resize(T, h).png().toBuffer(), left: 0, top: r * th });
+  for (let c = 0; c < Cs.length; c++) { const b = await Cs[c].compose({ skin: sp.skin ?? 3, robe: 'sky', ears: a, ...sp }); comps.push({ input: await sharp(b).extract(HEAD).resize(T, h, { kernel: 'lanczos3' }).png().toBuffer(), left: (c + 1) * T, top: r * th }); }
+  comps.push({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${cols * T}" height="${LH}"><text x="6" y="16" font-size="13" font-family="DejaVu Sans" fill="#222">${a}: animal | ${dirs.split(',').map((d) => d.split('/').pop()).join(' | ')}</text></svg>`), left: 0, top: r * th + h }); }
+await sharp({ create: { width: cols * T, height: th * rows.length, channels: 3, background: '#fdfcf6' } }).composite(comps).jpeg({ quality: 85 }).toFile(out); console.log(out);

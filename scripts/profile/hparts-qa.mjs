@@ -14,7 +14,7 @@ const [dir0 = 'design/concepts/moon/human-parts', root = '.'] = process.argv.sli
 import { existsSync } from 'node:fs';
 import { loadLooks, applyHumanLook, LOOKS } from './hparts-looks.mjs';
 import { HAIR } from './hparts-compose.mjs';
-const heads = [dir0, ...['puffy', 'puffy-wide', 'puffy-slim'].filter((n) => existsSync(`${dir0}/${n}/catalog.json`)).map((n) => `${dir0}/${n}`)];   // normal head + the 3 contours
+const heads = [dir0, ...['puffy', 'puffy-wide', 'puffy-slim', 'puffy-mochi'].filter((n) => existsSync(`${dir0}/${n}/catalog.json`)).map((n) => `${dir0}/${n}`)];   // normal head + the 3 contours
 const only = (process.env.QA_HEADS ?? '').split(',').filter(Boolean); if (only.length) heads.splice(0, heads.length, ...heads.filter((h) => only.some((o) => h.endsWith(o))));   // QA_HEADS=puffy,puffy-wide for a quick run
 const fails = []; const gate = (ok, msg) => { if (!ok) fails.push(msg); };
 for (const dir of heads) {
@@ -64,7 +64,7 @@ console.log(`ears with visible root: ${rootless}`);
 { const cat = C.catalog; if (cat.head) {
     const ref = JSON.parse(readFileSync(`${dir0}/glasses.meta.json`)), g = JSON.parse(readFileSync(`${dir}/glasses.meta.json`));
     const a0 = ref.size[0] / ref.size[1], a1 = g.size[0] / g.size[1];   // the sprite bbox (rims + temple stubs) scales uniformly when the lens band is untouched by the cheek widening console.log(`lens aspect (glasses sprite w/h): normal ${a0.toFixed(3)} puffy ${a1.toFixed(3)}`); gate(Math.abs(a1 / a0 - 1) < 0.02, `lens aspect changed ${(100 * (a1 / a0 - 1)).toFixed(1)} %`);
-    const rat = cat.head.width / ref.size[0]; console.log(`head width / ORIGINAL glasses width ${rat.toFixed(3)} (normal head ${(406 / ref.size[0]).toFixed(3)}, animals 1.35-1.39)`); const cn_ = cat.contour; const lim = cn_ === 'slim' ? [1.20, 1.46] : cn_ === 'wide' ? [1.38, 1.60] : [1.30, 1.46]; gate(rat >= lim[0] && rat <= lim[1], `head width / original glasses width ${rat.toFixed(2)} out of ${lim.join('..')} (${cn_})`);
+    const rat = cat.head.width / ref.size[0]; console.log(`head width / ORIGINAL glasses width ${rat.toFixed(3)} (normal head ${(406 / ref.size[0]).toFixed(3)}, animals 1.35-1.39)`); const cn_ = cat.contour; const lim = cn_ === 'mochi' ? [1.7, 2.2] : cn_ === 'slim' ? [1.20, 1.46] : cn_ === 'wide' ? [1.38, 1.60] : [1.30, 1.46]; gate(rat >= lim[0] && rat <= lim[1], `head width / original glasses width ${rat.toFixed(2)} out of ${lim.join('..')} (${cn_})`);
     gate(Object.values(cat.parts).every((p) => p.offset[0] >= 0 && p.offset[1] >= 0 && p.offset[0] + p.size[0] <= W && p.offset[1] + p.size[1] <= H), 'a warped part leaves the canvas');
 } }
 // (10)-(12) looks

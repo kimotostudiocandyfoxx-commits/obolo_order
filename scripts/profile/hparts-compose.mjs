@@ -27,7 +27,8 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
   const catalog = J(`${dir}/catalog.json`);
   const earsDir = o.earsDir ?? (existsSync(`${dir}/ears`) ? `${dir}/ears` : `${dir}/../ears`);   // a puffy bake (human-parts/puffy) shares the ears of its parent
   const earMeta = J(`${earsDir}/ears.meta.json`);
-  const earFitAll = (() => { try { return J(`${earsDir}/ear-fit.json`); } catch { return {}; } })(); let earFit = o.noFit ? {} : earFitAll[catalog.head ? 'puffy' : 'normal'] ?? {};   // o.noFit: comparison sheets (puffy head without the ear table)
+  // round 4: per-contour ear tables ('puffy' = round; 'puffy-wide' / 'puffy-slim' override it when present, else the shared 'puffy' table is used)
+  const earFitAll = (() => { try { return J(`${earsDir}/ear-fit.json`); } catch { return {}; } })(); let earFit = o.noFit ? {} : earFitAll[!catalog.head ? 'normal' : (earFitAll[`puffy-${catalog.contour}`] ? `puffy-${catalog.contour}` : 'puffy')] ?? {};   // o.noFit: comparison sheets (puffy head without the ear table)
   const HEADC = catalog.head?.c ?? [511, 366], HEADR = catalog.head?.r ?? [202, 201];   // head ellipse (puffy bake: measured on the warped base)
   const cache = new Map(); const memo = async (k, f) => { if (!cache.has(k)) cache.set(k, await f()); return cache.get(k); };
   const png = (rgba, w, h) => sharp(Buffer.from(rgba.buffer, rgba.byteOffset, rgba.length), { raw: { width: w, height: h, channels: 4 } }).png().toBuffer();
@@ -76,14 +77,15 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
   const strip = (id) => id.replace(/^(hair|cover)-/, '');
   const hidesHair = (c) => !!c && catalog.parts[c.id]?.hidesHair !== false;   // P1: skullcap / headband keep the hair visible (catalog hidesHair:false)
   const situationOf = (spec) => (spec.cover && hidesHair(spec.cover) ? strip(spec.cover.id) : spec.hair ? strip(spec.hair.id) : spec.cover ? strip(spec.cover.id) : 'bald');
-  const fitOf = (animal, sit, pt) => { const t = earFit[animal] ?? {}; const o = { rot: 0, scale: 1, dx: 0, dy: 0, sink: 0 }; for (const k of ['*', sit]) for (const kk of ['all', pt.side, `k${pt.k}`]) { const f = t[k]?.[kk]; if (f) for (const [n, v] of Object.entries(f)) o[n] = n === 'scale' ? o[n] * v : n === 'trim' || n === 'trimRamp' ? v : (o[n] ?? 0) + v; } return o; };
+  const fitOf = (animal, sit, pt) => { const t = earFit[animal] ?? {}; const o = { rot: 0, scale: 1, dx: 0, dy: 0, sink: 0 }; for (const k of ['*', sit]) for (const kk of ['all', pt.side, `k${pt.k}`]) { const f = t[k]?.[kk]; if (f) for (const [n, v] of Object.entries(f)) o[n] = n === 'scale' ? o[n] * v : n === 'trim' || n === 'trimRamp' || n === 'mode' ? v : (o[n] ?? 0) + v; } return o; };
   const earParts = (animal, colour, sit = 'bald') => memo(`ep:${animal}:${colour}:${sit}:${catalog.head ? 'p' : 'n'}`, async () => {
     const out = [];
     for (const pt of earMeta[animal].parts) {
       const im = await raw(`${earsDir}/${pt.file}.webp`);
       const { data, info } = await sharp(`${earsDir}/${pt.file}.lab.png`).raw().toBuffer({ resolveWithObject: true }); const l = new Uint8Array(im.w * im.h); for (let i = 0; i < l.length; i++) l[i] = data[i * info.channels] === 4 ? 4 : 0;
       const e = rs[animal].regions.ear; const stats = []; stats[4] = { L: e.L, C: e.C, h: e.h }; const tints = []; tints[4] = pal[colour].tints.ear;
-      const f = fitOf(animal, sit, pt), sc = (earMeta[animal].scale ?? EAR_SCALE) * f.scale, rot = f.rot * (pt.side === 'L' ? -1 : 1);
+      const f = fitOf(animal, sit, pt), sc = (earMeta[animal].scale ?? EAR_SCALE) * (catalog.earScale ?? 1) * f.scale,   // catalog.earScale (round 4, mochi bake): the bigger head carries bigger ears
+      rot = f.rot * (pt.side === 'L' ? -1 : 1);
       const rc = recolourPixels(im.rgba, im.w, im.h, l, stats, tints);
       const bl = bleed({ rgba: rc, w: im.w, h: im.h });
       // stub trim (round 3): the cut-outs carry a faded stub (leftover of the cut box) at the bottom edge; the last `trim` px are faded out (ramp `trimRamp`) so nothing dangles beside the hair / scarf
@@ -93,7 +95,7 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
       if (sc !== 1) sp = sharp(await sp.resize(w2, h2, { kernel: 'lanczos3' }).png().toBuffer());
       let root = [pt.rootPx[0] * sc, pt.rootPx[1] * sc], buf;
       if (rot) { const th = (rot * Math.PI) / 180, c = Math.cos(th), sn = Math.sin(th); buf = await sp.rotate(rot, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer(); const m = await sharp(buf).metadata(); const vx = root[0] - w2 / 2, vy = root[1] - h2 / 2; root = [m.width / 2 + vx * c - vy * sn, m.height / 2 + vx * sn + vy * c]; } else buf = await sp.png().toBuffer();
-      out.push({ ...pt, input: buf, root, fit: f });
+      out.push({ ...pt, mode: f.mode ?? pt.mode, input: buf, root, fit: f });   // round 4: the fit table may move a part to another z layer (mode: behind | mid | front), e.g. sheep flaps hang IN FRONT of the wider mochi head
     }
     return out;
   });
@@ -150,7 +152,8 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
         if (spec.cover) await add('cover', spec.cover, (c) => (c === 'robe' ? pal[spec.robe].tints.robe : CLOTH[c]));
         layers.push(...earL('front'));
       }
-      if (!opts.noGlasses) layers.push(await flat(glasses.file, glasses.offset, 'glasses'));
+      if (!opts.noGlasses) { const gp = spec.glasses && catalog.glasses?.patterns?.[spec.glasses];   // round 4: glasses pattern A..E (mochi bake): own sprite + offset, same base
+        if (gp) layers.push(await flat(`${dir}/${gp.file}`, J(`${dir}/${gp.meta}`).offset, `glasses:${spec.glasses}`)); else layers.push(await flat(glasses.file, glasses.offset, 'glasses')); }
       const bg = opts.bg ?? { r: 253, g: 252, b: 246, alpha: 1 };
       let img = sharp({ create: { width: W, height: H, channels: 4, background: bg } }).composite(layers);
       if (opts.width) img = sharp(await img.png().toBuffer()).resize(opts.width);
