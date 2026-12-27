@@ -1,5 +1,5 @@
 {
- "yen": 83.86,
+ "yen": 115.27,
  "entries": [
   {
    "id": "base-a",
@@ -78,6 +78,78 @@
    "kind": "image",
    "yen": 3.49,
    "usd": 0.022502,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-bob",
+   "kind": "image",
+   "yen": 3.48,
+   "usd": 0.022467,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-ponytail",
+   "kind": "image",
+   "yen": 3.5,
+   "usd": 0.022572,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-bun",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022507,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-twintails",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022497,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-wavy",
+   "kind": "image",
+   "yen": 3.48,
+   "usd": 0.022452,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-twists",
+   "kind": "image",
+   "yen": 3.48,
+   "usd": 0.022467,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-boxbraids",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022517,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "hair-locs",
+   "kind": "image",
+   "yen": 3.49,
+   "usd": 0.022497,
+   "q": "medium",
+   "size": "1024x1024"
+  },
+  {
+   "id": "beard-stubble",
+   "kind": "image",
+   "yen": 3.51,
+   "usd": 0.022662,
    "q": "medium",
    "size": "1024x1024"
   }
