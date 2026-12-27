@@ -1,7 +1,7 @@
 {
  "approved": true,
  "totalCapYen": 576.88,
- "note": "E1 + P1 human parts. OWNER APPROVAL (2026-12-27): P1 production GO, +500 yen of NEW money on top of the 76.88 already spent => total cap 576.88 (own ledger spent-hparts.json). Every job is one edit of a 1024x1024 head crop (real price ~9.6 yen at high). Batches of ~8 per run, per-run cap via max_yen, explicit ids.",
+ "note": "E1 + P1 human parts. OWNER APPROVAL (2026-12-27): P1 production GO, +500 yen of NEW money on top of the 76.88 already spent => total cap 576.88 (own ledger spent-hparts.json). Every job is one edit of a 1024x1024 head crop (real price ~9.6 yen at high). Batches of ~8 per run, per-run cap via max_yen, explicit ids. ROUND 4 (2026-12-27): +2 re-draw candidates of the short beard as a LIGHT shadow (beard-stubble-l1, -l2, medium, ~3.5 yen each), inside the existing cap.",
  "jobs": [
   {
    "id": "hair-long",
@@ -398,6 +398,28 @@
    ],
    "estYen": 3.6,
    "prompt": "Edit this picture. Add ONLY this to the character: a small round skullcap (like a kippah or kufi): a close-fitting round skullcap shaped like a low dome that sits on the crown of the head, about half as wide as the head and clearly visible from the front, with a neat edge; the rest of the head stays bald and the face stays fully visible. The head must stay exactly the same size and in exactly the same place as in the picture. Keep EVERYTHING else exactly as it is: the same round head shape, the round gold-rimmed black sunglasses, the omega-shaped smile, the soft pink cheeks, the yellow hooded robe, trim, clasp and tassels, the plain cream background, the same framing and scale and the same soft felt-like gouache and fine pencil drawing style. The cloth is ONE flat even mid warm grey colour (about #8a8580) with a soft felt texture, a plain weave, soft shading only in the folds, NO pattern, NO strong highlights, NO shine, NO photographic look. Nothing may cover the sunglasses or the omega mouth. No ears anywhere. No text, no glow, no blur."
+  },
+  {
+   "id": "beard-stubble-l1",
+   "input": "design/concepts/moon/profile-art/hparts-in-base.webp",
+   "quality": "medium",
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 3.6,
+   "prompt": "Edit this picture. Add ONLY this to the character: a very LIGHT stubble shadow, like a faint five o'clock shadow: only thin, short, widely spaced fine whisker strokes in a soft translucent dark-brown over the lower cheeks, jaw line and chin and a little above the upper lip, so that the skin colour clearly shows through between the strokes everywhere (about 35% coverage, NOT dense, NOT a beard, NOT solid), ending below the pink cheeks; the omega mouth stays completely visible with a small clear skin space around it. the head stays bald with no hair on top. Keep EVERYTHING else exactly as it is: the same round bald-looking head shape, the round gold-rimmed black sunglasses, the omega-shaped smile, the soft pink cheeks, the yellow hooded robe, trim, clasp and tassels, the plain cream background, the same framing and scale and the same soft felt-like gouache and fine pencil drawing style. The new part is drawn in ONE even dark-brown colour (about #4a3526) used at LOW density with a soft felt texture and fine pencil strands, NO strong highlights, NO shine, NO colour gradients, NO grey, NO photographic look. Nothing may cover the sunglasses or the omega mouth. No ears anywhere. No text, no glow, no blur."
+  },
+  {
+   "id": "beard-stubble-l2",
+   "input": "design/concepts/moon/profile-art/hparts-in-base.webp",
+   "quality": "medium",
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 3.6,
+   "prompt": "Edit this picture. Add ONLY this to the character: a soft, barely-there stubble: a faint, smooth, semi-transparent shadow of tiny short hairs on the jaw line, chin and upper lip area, much lighter and thinner than a beard, with the skin colour clearly visible through it (about 30% coverage), ending well below the pink cheeks; the omega mouth stays completely visible with a small clear skin space around it. the head stays bald with no hair on top. Keep EVERYTHING else exactly as it is: the same round bald-looking head shape, the round gold-rimmed black sunglasses, the omega-shaped smile, the soft pink cheeks, the yellow hooded robe, trim, clasp and tassels, the plain cream background, the same framing and scale and the same soft felt-like gouache and fine pencil drawing style. The new part is drawn in ONE even dark-brown colour (about #4a3526) used at LOW density with a soft felt texture and fine pencil strands, NO strong highlights, NO shine, NO colour gradients, NO grey, NO photographic look. Nothing may cover the sunglasses or the omega mouth. No ears anywhere. No text, no glow, no blur."
   }
  ]
 }
