@@ -493,3 +493,6 @@
 - 2026-12-27T04:14 human: p7-om: image ok ¥11.95 (cost field 0.077073) 1024x1536, 201312 bytes (ledger ¥130.75)
 - 2026-12-27T04:15 human: q4-om: image ok ¥11.95 (cost field 0.077128) 1024x1536, 196384 bytes (ledger ¥142.7)
 - 2026-12-27T04:15 human: run done: ¥47.8; ledger ¥142.7 of ¥150
+- 2026-12-27T04:37 hparts: 1 job(s): base-a; estimate ¥8.5; run cap ¥12; ledger ¥0; total cap ¥100
+- 2026-12-27T04:38 hparts: base-a: image ok ¥9.59 (cost field 0.061902) 1024x1024, 123808 bytes (ledger ¥9.59)
+- 2026-12-27T04:38 hparts: run done: ¥9.6; ledger ¥9.59 of ¥100
