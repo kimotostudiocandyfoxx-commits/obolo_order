@@ -1,0 +1,1 @@
+{"id": "hair-cornrows", "offset": [310, 154], "size": [406, 402], "areaPx": 17757, "gates": {"faceDrift255": 3.13, "faceDiffRaw255": 6.66, "lensOverlapPx": 0, "haloBrightFrac": 0.2064, "haloDarkFrac": 0.0, "mirrorIoU": 0.69, "bboxMarginMin": 154, "webpKB": 13.6}, "sym": true}

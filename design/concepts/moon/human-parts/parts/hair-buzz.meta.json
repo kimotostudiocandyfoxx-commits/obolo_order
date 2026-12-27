@@ -1,0 +1,1 @@
+{"id": "hair-buzz", "offset": [310, 162], "size": [404, 249], "areaPx": 26039, "gates": {"faceDrift255": 2.63, "faceDiffRaw255": 5.35, "lensOverlapPx": 0, "haloBrightFrac": 0.1349, "haloDarkFrac": 0.0, "mirrorIoU": 0.937, "bboxMarginMin": 162, "webpKB": 10.6}, "sym": true}

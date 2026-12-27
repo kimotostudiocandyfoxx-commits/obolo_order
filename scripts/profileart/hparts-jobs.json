@@ -213,17 +213,6 @@
    "prompt": "Edit this picture. Add ONLY this to the character: a tapered fade haircut: the sides and back fade from skin to short hair, the top has a short flat neat layer of tight short curls with a sharp straight hairline above the sunglasses. Keep EVERYTHING else exactly as it is: the same round bald-looking head shape, the round gold-rimmed black sunglasses, the omega-shaped smile, the soft pink cheeks, the yellow hooded robe, trim, clasp and tassels, the plain cream background, the same framing and scale and the same soft felt-like gouache and fine pencil drawing style. The new part is drawn in ONE flat even mid-brown colour (about #6b4a32) with a soft felt texture and fine pencil strands, NO strong highlights, NO shine, NO colour gradients, NO grey, NO photographic look. Nothing may cover the sunglasses or the omega mouth. No ears anywhere. No text, no glow, no blur."
   },
   {
-   "id": "hair-elder",
-   "input": "design/concepts/moon/profile-art/hparts-in-base.webp",
-   "quality": "medium",
-   "size": [
-    1024,
-    1024
-   ],
-   "estYen": 3.6,
-   "prompt": "Edit this picture. Add ONLY this to the character: thin, wispy short hair of an elderly person: thinning on top with a receding hairline above the sunglasses, hair remains only on the sides and back of the head as a soft thin fringe of short hair above the neck, a few thin wisps on top. Keep EVERYTHING else exactly as it is: the same round bald-looking head shape, the round gold-rimmed black sunglasses, the omega-shaped smile, the soft pink cheeks, the yellow hooded robe, trim, clasp and tassels, the plain cream background, the same framing and scale and the same soft felt-like gouache and fine pencil drawing style. The new part is drawn in ONE flat even mid-brown colour (about #6b4a32) with a soft felt texture and fine pencil strands, NO strong highlights, NO shine, NO colour gradients, NO grey, NO photographic look. Nothing may cover the sunglasses or the omega mouth. No ears anywhere. No text, no glow, no blur."
-  },
-  {
    "id": "hair-pixie",
    "input": "design/concepts/moon/profile-art/hparts-in-base.webp",
    "quality": "medium",
@@ -398,6 +387,17 @@
    ],
    "estYen": 3.6,
    "prompt": "Edit this picture. Add ONLY this to the character: a baseball cap: a rounded cap with a short curved brim at the front that sits above the sunglasses on the forehead, covering the whole top of the head, a small button on top, plain without any logo; the brim must not cover the sunglasses; the face stays fully visible. Keep EVERYTHING else exactly as it is: the same round head shape, the round gold-rimmed black sunglasses, the omega-shaped smile, the soft pink cheeks, the yellow hooded robe, trim, clasp and tassels, the plain cream background, the same framing and scale and the same soft felt-like gouache and fine pencil drawing style. The cloth is ONE flat even mid warm grey colour (about #8a8580) with a soft felt texture, a plain weave, soft shading only in the folds, NO pattern, NO strong highlights, NO shine, NO photographic look. Nothing may cover the sunglasses or the omega mouth. No ears anywhere. No text, no glow, no blur."
+  },
+  {
+   "id": "hair-elder",
+   "input": "design/concepts/moon/profile-art/hparts-in-base.webp",
+   "quality": "medium",
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 3.6,
+   "prompt": "Edit this picture. Add ONLY this to the character: thin short hair of an elderly person: a clearly visible band of short neat hair running around the sides and the back of the head from above the ears to the neck, a receding hairline above the sunglasses and a thin wispy layer of short hair combed over the top, so about half of the scalp is still covered. Keep EVERYTHING else exactly as it is: the same round bald-looking head shape, the round gold-rimmed black sunglasses, the omega-shaped smile, the soft pink cheeks, the yellow hooded robe, trim, clasp and tassels, the plain cream background, the same framing and scale and the same soft felt-like gouache and fine pencil drawing style. The new part is drawn in ONE flat even mid-brown colour (about #6b4a32) with a soft felt texture and fine pencil strands, NO strong highlights, NO shine, NO colour gradients, NO grey, NO photographic look. Nothing may cover the sunglasses or the omega mouth. No ears anywhere. No text, no glow, no blur."
   }
  ]
 }

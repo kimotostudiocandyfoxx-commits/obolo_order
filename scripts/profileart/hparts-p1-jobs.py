@@ -25,7 +25,7 @@ NEW = {
  'hair-undercut': (hair, "an undercut hairstyle: the sides and back of the head are shaved very short (a thin even stubble), the top has longer hair swept up and back with a short quiff above the sunglasses."),
  'hair-buzz': (hair, "a buzz cut: very short even hair all over the head, a thin soft layer like a velvet cap with a neat hairline above the sunglasses and on the temples."),
  'hair-fade': (hair, "a tapered fade haircut: the sides and back fade from skin to short hair, the top has a short flat neat layer of tight short curls with a sharp straight hairline above the sunglasses."),
- 'hair-elder': (hair, "thin, wispy short hair of an elderly person: thinning on top with a receding hairline above the sunglasses, hair remains only on the sides and back of the head as a soft thin fringe of short hair above the neck, a few thin wisps on top."),
+ 'hair-elder': (hair, "thin short hair of an elderly person: a clearly visible band of short neat hair running around the sides and the back of the head from above the ears to the neck, a receding hairline above the sunglasses and a thin wispy layer of short hair combed over the top, so about half of the scalp is still covered."),
  'hair-pixie': (hair, "a pixie cut: short soft layered hair with a wispy side-swept fringe above the sunglasses, short sides that cover the temples and end above the neck, textured feathery top."),
  'hair-puffs': (hair, "two big round afro puffs: the hair is pulled up into two soft round puffs of tight curls, one high on each side of the head, about as big as the head's sides, with a neat hairline above the sunglasses and smooth hair between the puffs."),
  'hair-spacebuns': (hair, "space buns: two small round hair buns high on the top of the head, one on each side of a centre parting, smooth hair pulled up from a short fringe above the sunglasses; the sides of the head are covered by smooth hair."),
@@ -45,6 +45,9 @@ NEW = {
  'cover-headband': (cover, "a wide fabric headband: a flat wide band of cloth that goes around the head across the forehead above the sunglasses and over the top, about three fingers wide, with a small flat knot on one side; the rest of the head stays bald and the face stays fully visible."),
  'cover-cap': (cover, "a baseball cap: a rounded cap with a short curved brim at the front that sits above the sunglasses on the forehead, covering the whole top of the head, a small button on top, plain without any logo; the brim must not cover the sunglasses; the face stays fully visible."),
 }
+import sys
+REGEN = set(sys.argv[1:])
+j['jobs'] = [x for x in j['jobs'] if x['id'] not in REGEN]
 have = {x['id'] for x in j['jobs']}
 for k, (fn, d) in NEW.items():
     if k in have: continue

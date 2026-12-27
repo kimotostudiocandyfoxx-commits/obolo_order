@@ -1,0 +1,1 @@
+{"id": "hair-undercut", "offset": [327, 82], "size": [378, 221], "areaPx": 34210, "gates": {"faceDrift255": 2.98, "faceDiffRaw255": 6.6, "lensOverlapPx": 0, "haloBrightFrac": 0.3982, "haloDarkFrac": 0.0, "mirrorIoU": 0.759, "bboxMarginMin": 82, "webpKB": 12.6}, "sym": true}

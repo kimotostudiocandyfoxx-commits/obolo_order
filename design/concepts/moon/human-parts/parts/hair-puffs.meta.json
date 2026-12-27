@@ -1,0 +1,1 @@
+{"id": "hair-puffs", "offset": [186, 58], "size": [652, 307], "areaPx": 114564, "gates": {"faceDrift255": 2.31, "faceDiffRaw255": 5.34, "lensOverlapPx": 0, "haloBrightFrac": 0.3974, "haloDarkFrac": 0.0, "mirrorIoU": 0.985, "bboxMarginMin": 58, "webpKB": 30.6}, "sym": true}

@@ -1,0 +1,1 @@
+{"id": "hair-fade", "offset": [323, 136], "size": [380, 192], "areaPx": 30826, "gates": {"faceDrift255": 2.5, "faceDiffRaw255": 5.39, "lensOverlapPx": 0, "haloBrightFrac": 0.2496, "haloDarkFrac": 0.0, "mirrorIoU": 0.937, "bboxMarginMin": 136, "webpKB": 12.1}, "sym": true}
