@@ -52,7 +52,11 @@ def trim(rgba, off):
     ys, xs = np.nonzero(rgba[..., 3] > 0)
     if not len(xs): return rgba, off
     return rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1], (off[0] + int(xs.min()), off[1] + int(ys.min()))
-def save(rgba, path, q=88): Image.fromarray(rgba, 'RGBA').save(path, quality=q, alpha_quality=95, method=6)
+def save(rgba, path, q=88, cap_kb=None):
+    # P1: parts are capped at 55 KB (QA gate 60): lower the colour / alpha quality step by step until the file fits
+    for qq, aq in ((q, 95), (80, 90), (72, 85), (64, 80), (56, 72)):
+        Image.fromarray(rgba, 'RGBA').save(path, quality=qq, alpha_quality=aq, method=6)
+        if cap_kb is None or os.path.getsize(path) / 1024 <= cap_kb: break
 os.makedirs(out + '/parts', exist_ok=True)
 cat = json.load(open(src + '/catalog.json')); gm = json.load(open(src + '/glasses.meta.json'))
 # base + label map (full canvas; only rows < y1 change, the rest is copied)
@@ -66,7 +70,7 @@ g = np.asarray(Image.open(src + '/glasses.webp').convert('RGBA')); gw, og = trim
 json.dump({'offset': list(og), 'size': [gw.shape[1], gw.shape[0]]}, open(out + '/glasses.meta.json', 'w'))
 ncat = json.loads(json.dumps(cat)); ncat['note'] = 'E1 round 3 puffy-head bake (hparts-puffy.py), params in "warp"'; ncat['warp'] = P; ncat['contour'] = os.environ.get('HP_CONTOUR', 'round')
 for k, p in cat['parts'].items():
-    im = np.asarray(Image.open(f"{src}/parts/{p['file']}").convert('RGBA')); w2, o2 = trim(*warp(im, tuple(p['offset']))); save(w2, f"{out}/parts/{p['file']}", 88)
+    im = np.asarray(Image.open(f"{src}/parts/{p['file']}").convert('RGBA')); w2, o2 = trim(*warp(im, tuple(p['offset']))); save(w2, f"{out}/parts/{p['file']}", 88, 55)
     p2 = ncat['parts'][k]; p2['offset'] = list(o2); p2['size'] = [w2.shape[1], w2.shape[0]]; p2['gates'] = {**p['gates'], 'webpKB': round(os.path.getsize(f"{out}/parts/{p['file']}") / 1024, 1)}
 # head ellipse of the warped bald head (skin alpha above the chin line) -> compositor anchors ears on it
 al = B[..., 3] > 128

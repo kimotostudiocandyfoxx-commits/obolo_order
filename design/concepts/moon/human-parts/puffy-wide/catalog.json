@@ -166,6 +166,385 @@
     "webpKB": 27.6
    },
    "sym": true
+  },
+  "cover-beanie": {
+   "slot": "cover",
+   "offset": [
+    241,
+    103
+   ],
+   "size": [
+    541,
+    317
+   ],
+   "file": "cover-beanie.webp",
+   "gates": {
+    "faceDrift255": 2.56,
+    "faceDiffRaw255": 5.77,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0395,
+    "haloDarkFrac": 0.0108,
+    "mirrorIoU": 0.945,
+    "bboxMarginMin": 95,
+    "webpKB": 26.1
+   },
+   "sym": true,
+   "p1": true,
+   "hidesHair": true
+  },
+  "mark-freckles": {
+   "slot": "mark",
+   "offset": [
+    310,
+    416
+   ],
+   "size": [
+    406,
+    76
+   ],
+   "file": "mark-freckles.webp",
+   "kind": "darken",
+   "k": 0.9,
+   "tint": {
+    "L": 0.8,
+    "C": 1.25,
+    "addC": 0.02,
+    "dh": -6
+   },
+   "sym": false,
+   "p1": true,
+   "gates": {
+    "webpKB": 3.5
+   }
+  },
+  "mark-moles": {
+   "slot": "mark",
+   "offset": [
+    325,
+    327
+   ],
+   "size": [
+    249,
+    214
+   ],
+   "file": "mark-moles.webp",
+   "kind": "darken",
+   "k": 1.0,
+   "tint": {
+    "L": 0.45,
+    "C": 0.8
+   },
+   "sym": false,
+   "p1": true,
+   "gates": {
+    "webpKB": 0.7
+   }
+  },
+  "mark-agelines": {
+   "slot": "mark",
+   "offset": [
+    281,
+    250
+   ],
+   "size": [
+    461,
+    267
+   ],
+   "file": "mark-agelines.webp",
+   "kind": "darken",
+   "k": 0.75,
+   "tint": {
+    "L": 0.8
+   },
+   "sym": false,
+   "p1": true,
+   "gates": {
+    "webpKB": 4.1
+   }
+  },
+  "mark-vitiligo": {
+   "slot": "mark",
+   "offset": [
+    293,
+    219
+   ],
+   "size": [
+    416,
+    322
+   ],
+   "file": "mark-vitiligo.webp",
+   "kind": "lighten",
+   "k": 0.95,
+   "tint": {
+    "toL": 0.975,
+    "k": 0.62,
+    "C": 0.3
+   },
+   "sym": false,
+   "p1": true,
+   "gates": {
+    "webpKB": 5.2
+   }
+  },
+  "mark-birthmark": {
+   "slot": "mark",
+   "offset": [
+    325,
+    298
+   ],
+   "size": [
+    374,
+    218
+   ],
+   "file": "mark-birthmark.webp",
+   "kind": "darken",
+   "k": 0.6,
+   "tint": {
+    "L": 0.86,
+    "C": 1.35,
+    "addC": 0.015,
+    "dh": 8
+   },
+   "sym": false,
+   "p1": true,
+   "gates": {
+    "webpKB": 1.9
+   }
+  },
+  "hair-bob": {
+   "slot": "hair",
+   "offset": [
+    187,
+    119
+   ],
+   "size": [
+    648,
+    430
+   ],
+   "file": "hair-bob.webp",
+   "gates": {
+    "faceDrift255": 2.77,
+    "faceDiffRaw255": 6.1,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0621,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.97,
+    "bboxMarginMin": 113,
+    "webpKB": 33.7
+   },
+   "sym": true,
+   "p1": true
+  },
+  "hair-ponytail": {
+   "slot": "hair",
+   "offset": [
+    267,
+    82
+   ],
+   "size": [
+    647,
+    516
+   ],
+   "file": "hair-ponytail.webp",
+   "gates": {
+    "faceDrift255": 2.22,
+    "faceDiffRaw255": 5.83,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0233,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.307,
+    "bboxMarginMin": 72,
+    "webpKB": 34.8
+   },
+   "sym": false,
+   "p1": true
+  },
+  "hair-bun": {
+   "slot": "hair",
+   "offset": [
+    261,
+    68
+   ],
+   "size": [
+    501,
+    340
+   ],
+   "file": "hair-bun.webp",
+   "gates": {
+    "faceDrift255": 3.34,
+    "faceDiffRaw255": 6.21,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.2317,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.927,
+    "bboxMarginMin": 56,
+    "webpKB": 21.7
+   },
+   "sym": true,
+   "p1": true
+  },
+  "hair-twintails": {
+   "slot": "hair",
+   "offset": [
+    100,
+    141
+   ],
+   "size": [
+    824,
+    483
+   ],
+   "file": "hair-twintails.webp",
+   "gates": {
+    "faceDrift255": 2.47,
+    "faceDiffRaw255": 6.14,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0861,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.945,
+    "bboxMarginMin": 138,
+    "webpKB": 55.8
+   },
+   "sym": true,
+   "p1": true
+  },
+  "hair-wavy": {
+   "slot": "hair",
+   "offset": [
+    158,
+    111
+   ],
+   "size": [
+    700,
+    480
+   ],
+   "file": "hair-wavy.webp",
+   "gates": {
+    "faceDrift255": 2.13,
+    "faceDiffRaw255": 5.47,
+    "lensOverlapPx": 11,
+    "haloBrightFrac": 0.1618,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.762,
+    "bboxMarginMin": 104,
+    "webpKB": 43.0
+   },
+   "sym": true,
+   "p1": true
+  },
+  "hair-twists": {
+   "slot": "hair",
+   "offset": [
+    201,
+    112
+   ],
+   "size": [
+    624,
+    440
+   ],
+   "file": "hair-twists.webp",
+   "gates": {
+    "faceDrift255": 3.46,
+    "faceDiffRaw255": 6.9,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.1297,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.858,
+    "bboxMarginMin": 105,
+    "webpKB": 41.8
+   },
+   "sym": true,
+   "p1": true
+  },
+  "hair-boxbraids": {
+   "slot": "hair",
+   "offset": [
+    226,
+    143
+   ],
+   "size": [
+    572,
+    662
+   ],
+   "file": "hair-boxbraids.webp",
+   "gates": {
+    "faceDrift255": 3.65,
+    "faceDiffRaw255": 6.55,
+    "lensOverlapPx": 73,
+    "haloBrightFrac": 0.2579,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.904,
+    "bboxMarginMin": 140,
+    "webpKB": 53.9
+   },
+   "sym": true,
+   "p1": true
+  },
+  "hair-locs": {
+   "slot": "hair",
+   "offset": [
+    173,
+    64
+   ],
+   "size": [
+    661,
+    662
+   ],
+   "file": "hair-locs.webp",
+   "gates": {
+    "faceDrift255": 2.76,
+    "faceDiffRaw255": 6.18,
+    "lensOverlapPx": 4,
+    "haloBrightFrac": 0.1793,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.78,
+    "bboxMarginMin": 52,
+    "webpKB": 64.4
+   },
+   "sym": true,
+   "p1": true
+  },
+  "beard-stubble": {
+   "slot": "beard",
+   "offset": [
+    265,
+    412
+   ],
+   "size": [
+    493,
+    160
+   ],
+   "file": "beard-stubble.webp",
+   "gates": {
+    "faceDrift255": 4.56,
+    "faceDiffRaw255": 8.82,
+    "lensOverlapPx": 45,
+    "haloBrightFrac": 0.2128,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.938,
+    "bboxMarginMin": 314,
+    "webpKB": 20.1
+   },
+   "sym": true,
+   "p1": true
+  }
+ },
+ "contours": {
+  "slot": "contour",
+  "default": "round",
+  "note": "round1 = a smooth hparts-puffy.py warp of every layer, baked per part; spec.contour absent = the unwarped round-2 head (kept for A-only comparison / legacy)",
+  "ids": {
+   "round": {
+    "dir": "puffy",
+    "label": "\u307e\u308b"
+   },
+   "wide": {
+    "dir": "puffy-wide",
+    "label": "\u3075\u3063\u304f\u3089\u6a2a\u5e83"
+   },
+   "slim": {
+    "dir": "puffy-slim",
+    "label": "\u3059\u3063\u304d\u308a"
+   }
   }
  },
  "warp": {
