@@ -473,3 +473,13 @@
 - 2026-12-24T17:10 gate: 1 job(s) to make: harchtripo; estimate ¥46.5; run cap ¥60; ledger ¥1063.66; total cap ¥1320
 - 2026-12-24T17:11 gate: harchtripo: tripo ok 826092 bytes, cost $0.3 = ¥46.5 (ledger ¥1110.16)
 - 2026-12-24T17:11 gate: run done: ¥46.5; ledger ¥1110.16 of ¥1320
+- 2026-12-27T03:56 human: 8 job(s) to make: p1, p2, p6, p7, p8, q1, q4, q5; estimate ¥68.8; run cap ¥75; ledger ¥0; total cap ¥150
+- 2026-12-27T03:57 human: p1: image ok ¥11.90 (cost field 0.076743) 1024x1536, 227590 bytes (ledger ¥11.9)
+- 2026-12-27T03:57 human: p2: image ok ¥11.89 (cost field 0.076683) 1024x1536, 197040 bytes (ledger ¥23.79)
+- 2026-12-27T03:58 human: p6: image ok ¥11.89 (cost field 0.076683) 1024x1536, 224240 bytes (ledger ¥35.68)
+- 2026-12-27T03:58 human: p7: image ok ¥11.89 (cost field 0.076693) 1024x1536, 207680 bytes (ledger ¥47.57)
+- 2026-12-27T03:59 human: p8: image ok ¥11.89 (cost field 0.076723) 1024x1536, 205898 bytes (ledger ¥59.46)
+- 2026-12-27T03:59 human: q1: image ok ¥11.77 (cost field 0.07591) 1024x1536, 258262 bytes (ledger ¥71.23)
+- 2026-12-27T03:59 human: q4: skipped, run cap ¥75 would be exceeded (spent ¥71.2, est ¥8.6)
+- 2026-12-27T03:59 human: q5: skipped, run cap ¥75 would be exceeded (spent ¥71.2, est ¥8.6)
+- 2026-12-27T03:59 human: run done: ¥71.2; ledger ¥71.23 of ¥150
