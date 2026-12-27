@@ -1,5 +1,5 @@
 {
- "approved": false,
+ "approved": true,
  "totalCapYen": 150,
  "note": "approved stays false until the owner OKs the spend; stage 3 (3D) needs totalCapYen raised to 275",
  "jobs": [
