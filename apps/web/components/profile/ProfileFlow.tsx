@@ -16,13 +16,15 @@ import { earArt, type EarId } from '@/lib/profile/ears';
 import { GLASSES, glassesJa, type GlassesId } from '@/lib/profile/glasses';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
 import { DpAnimalStep, DpColourStep, DpConfirm, DpDone, DpLookStep, dpSpecOfDraft } from './DefaultProfileSteps';
+import { DpTypeStep, HP_CSS, HpBeardStep, HpConfirm, HpContourStep, HpCoverStep, HpDone, HpEarsStep, HpHairColourStep, HpHairStep, HpLookStep, HpMarksStep, HpRobeStep, HpSkinStep, hpRenderOf } from './HumanSteps';
+import { prefetchHuman } from '@/lib/profile/human/client';
 import { DEFAULT_LOOK } from '@/lib/profile/defaultFigure';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { MEMBER_COLORS, MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
 import { ROBE_STYLES, type RobeStyle } from '@/lib/memberColor/robeRecolour';
 import type { McSpec } from '@/lib/memberColor/previewFlag';
 import { ANIMALS, animalJa, animalUrl, isAnimalId, type AnimalId } from '@/lib/profile/animals';
-import { FACE_PHOTO_ENABLED } from '@/lib/profile/flags';
+import { FACE_PHOTO_ENABLED, PAID_PHOTO_ENTRY_VISIBLE } from '@/lib/profile/flags';
 import { stepsFor, canGoBack, canAdvance, checkName, avatarKinds, foreheadAllowed, graphemes, normalizeName, initialDefaultDraft, photoAllowed, photoEntryAllowed, reduce, tierNeedsGuardianBox, tierOf, toInput, NAME_MAX, type Draft } from '@/lib/profile/flow';
 import { birthYears, tierFromBirth, type AgeTier } from '@/lib/profile/tier';
 import type { Profile, ProfileAdapter } from '@/lib/profile/adapter';
@@ -46,6 +48,10 @@ export type ProfileFlowProps = {
   initial?: Partial<Draft>;
   /** show the photo choice (the server's permissions.facePhoto; the lab turns it on to show the UI) */
   showPhoto?: boolean;
+  /** the human maker is available (default true; the login page passes false for a core that does not list `humanParts`: the animal flow exactly as before) */
+  showHuman?: boolean;
+  /** show the paid photo path's entry plate (default: hidden, see lib/profile/flags.ts PAID_PHOTO_ENTRY_VISIBLE) */
+  photoEntry?: boolean;
   /** the menus to offer (ids; default = everything drawn); the screens render whatever is listed */
   lists?: ListIds;
   /** the visual STAGE (top area); default = the 2D one. Swap in another with the same props (lib/profile/stage.ts) */
@@ -91,7 +97,7 @@ const CSS = `
 @keyframes pfbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes pfin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .pf-root input,.pf-root select{font-family:inherit}
-`;
+${HP_CSS}`;
 
 function useWide() {
   const [w, setW] = useState(false);
@@ -112,12 +118,12 @@ const Title = ({ t, children, sub }: { t: Tokens; children: ReactNode; sub?: Rea
 );
 const Note = ({ t, children, color }: { t: Tokens; children: ReactNode; color?: string }) => <p style={{ margin: '10px 4px 0', fontFamily: FONT, fontWeight: 500, fontSize: 14, lineHeight: 1.5, color: color ?? t.sub }}>{children}</p>;
 
-export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial, labNotes = false, showPhoto = false, lists, Stage = Stage2D as StageComponent, animalStage = 'mirrors', generator, onSaved, onDone, figureApi: figureApiProp, resume }: ProfileFlowProps) {
+export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial, labNotes = false, showPhoto = false, showHuman = true, photoEntry = PAID_PHOTO_ENTRY_VISIBLE, lists, Stage = Stage2D as StageComponent, animalStage = 'mirrors', generator, onSaved, onDone, figureApi: figureApiProp, resume }: ProfileFlowProps) {
   const t = TOKENS[look];
   const figureApi = figureApiProp;
   const [d, dispatch] = useReducer(reduce, undefined, (): Draft => {
     // the DEFAULT profile (animal x colour x look) is where everyone starts; a resumed photo job continues the paid photo profile
-    const b: Draft = { ...initialDefaultDraft(), ...initial, ...(resume ? { mode: 'photo' as const } : {}), ...resume?.draft };
+    const b: Draft = { ...initialDefaultDraft(), ...(showHuman ? {} : { noHuman: true }), ...initial, ...(resume ? { mode: 'photo' as const } : {}), ...resume?.draft };
     if (resume?.birthStored && b.birthYear == null) { b.birthYear = (now ?? new Date()).getFullYear() - 30; b.birthMonth = 1; } // placeholder (adult); the PUT leaves `birth` out
     return b;
   });
@@ -298,6 +304,13 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
 
   const L = useMemo(() => pickLists(lists), [lists]);
   const dpSpec = dpSpecOfDraft(d);
+  const hpRender = d.mode === 'human' && d.human ? hpRenderOf(d.human, d.colour, d.look) : null;
+  const hc = { t, human: d.human as NonNullable<Draft['human']>, colour: d.colour, look: d.look };
+  const hpPatch = useCallback((patch: Partial<NonNullable<Draft['human']>>) => dispatch({ t: 'hp', patch }), []);
+  const randomN = useRef(0);
+  const hpRandom = useCallback(() => { dispatch({ t: 'hpRandom', n: randomN.current++, seed: Math.floor(Math.random() * 1e9) }); }, []);
+  // the first picture of a human is the slow one (the art is fetched and prepared): start it as soon as the type is in sight
+  useEffect(() => { if (hpRender && !done) prefetchHuman(hpRender); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const pickDpAnimal = useCallback((id: ProfileAnimalId) => dispatch({ t: 'dpAnimal', id }), []);
   return (
     <ListsCtx.Provider value={L}>
@@ -319,8 +332,20 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
         <div className="pf-body" key={done ? 'done' : d.step}>
           {madeNote && d.step === 'colour' && !failing && <p data-avatar-made style={{ margin: '0 4px 8px', fontFamily: FONT, fontWeight: 700, fontSize: 15, color: t.sub }}>アバターは もう できているよ。つぎへ すすもう</p>}
           <div className={`pf-step${d.step === 'ears' || (d.step === 'face' && !done) ? ' pf-still' : ''}`} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-            {done ? (d.mode === 'default' && dpSpec ? <DpDone t={t} name={done.displayName} spec={dpSpec} wide={wide} /> : <Done t={t} p={done} stageEl={stageEl} />) : failing && failKindOf(failCode) === 'short' ? <ShortNow t={t} onBack={leaveShort} /> : failing ? <div data-fail data-fail-kind={failKindOf(failCode)} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>{stageEl('colour')}</div> : d.step === 'name' ? <NameStep t={t} d={d} dispatch={dispatch} /> : d.step === 'birth' ? <BirthStep t={t} d={d} dispatch={dispatch} now={now} />
-              : d.step === 'dpAnimal' ? <DpAnimalStep t={t} animal={d.animal ?? null} colour={d.colour} look={d.look ?? DEFAULT_LOOK} onPick={pickDpAnimal} wide={wide} photoEntry={showPhoto && photoEntryAllowed(d, now) ? { onClick: () => dispatch({ t: 'usePhoto' }) } : null} />
+            {done ? (d.mode === 'human' && hpRender ? <HpDone t={t} name={done.displayName} render={hpRender} /> : d.mode === 'default' && dpSpec ? <DpDone t={t} name={done.displayName} spec={dpSpec} wide={wide} /> : <Done t={t} p={done} stageEl={stageEl} />) : failing && failKindOf(failCode) === 'short' ? <ShortNow t={t} onBack={leaveShort} /> : failing ? <div data-fail data-fail-kind={failKindOf(failCode)} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>{stageEl('colour')}</div> : d.step === 'name' ? <NameStep t={t} d={d} dispatch={dispatch} /> : d.step === 'birth' ? <BirthStep t={t} d={d} dispatch={dispatch} now={now} />
+              : d.step === 'dpType' ? <DpTypeStep t={t} kind={d.kind ?? null} animal={d.animal ?? null} human={d.human ?? null} colour={d.colour} look={d.look} onPick={(k) => dispatch({ t: 'dpType', v: k })} />
+              : d.mode === 'human' && d.human && d.step === 'hpSkin' ? <HpSkinStep c={hc} onPatch={hpPatch} onRandom={hpRandom} />
+              : d.mode === 'human' && d.human && d.step === 'hpContour' ? <HpContourStep c={hc} onPatch={hpPatch} />
+              : d.mode === 'human' && d.human && d.step === 'hpHair' ? <HpHairStep c={hc} onPatch={hpPatch} />
+              : d.mode === 'human' && d.human && d.step === 'hpHairColour' ? <HpHairColourStep c={hc} onPatch={hpPatch} />
+              : d.mode === 'human' && d.human && d.step === 'hpBeard' ? <HpBeardStep c={hc} onPatch={hpPatch} />
+              : d.mode === 'human' && d.human && d.step === 'hpCover' ? <HpCoverStep c={hc} onPatch={hpPatch} />
+              : d.mode === 'human' && d.human && d.step === 'hpMarks' ? <HpMarksStep c={hc} onPatch={hpPatch} />
+              : d.mode === 'human' && d.human && d.step === 'hpEars' ? <HpEarsStep c={hc} onEars={(id) => dispatch({ t: 'hpEars', id })} />
+              : d.mode === 'human' && d.human && d.step === 'hpRobe' ? <HpRobeStep c={hc} onColour={(id) => dispatch({ t: 'colour', id })} />
+              : d.mode === 'human' && d.human && d.step === 'hpLook' ? <HpLookStep c={hc} onLook={(l) => dispatch({ t: 'look', v: l })} />
+              : d.mode === 'human' && d.step === 'confirm' && hpRender ? <HpConfirm t={t} name={(checkName(d.name) as { name: string }).name ?? d.name} render={hpRender} err={err} />
+              : d.step === 'dpAnimal' ? <DpAnimalStep t={t} animal={d.animal ?? null} colour={d.colour} look={d.look ?? DEFAULT_LOOK} onPick={pickDpAnimal} wide={wide} photoEntry={photoEntry && showPhoto && photoEntryAllowed(d, now) ? { onClick: () => dispatch({ t: 'usePhoto' }) } : null} />
               : d.step === 'dpColour' && d.animal ? <DpColourStep t={t} animal={d.animal} colour={d.colour} look={d.look ?? DEFAULT_LOOK} onPick={(c) => dispatch({ t: 'colour', id: c })} wide={wide} />
               : d.step === 'dpLook' && d.animal && d.colour ? <DpLookStep t={t} animal={d.animal} colour={d.colour} look={d.look ?? DEFAULT_LOOK} onPick={(l) => dispatch({ t: 'look', v: l })} wide={wide} />
               : d.mode === 'default' && d.step === 'confirm' && dpSpec ? <DpConfirm t={t} name={(checkName(d.name) as { name: string }).name ?? d.name} spec={dpSpec} err={err} wide={wide} />

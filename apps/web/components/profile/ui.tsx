@@ -38,13 +38,13 @@ export function Disc({ t, seed, size, on, children, onClick, label, fill }: { t:
 export function MoonDots({ t, step, total }: { t: Tokens; step: number; total: number }) {
   const id = useId().replace(/:/g, '');
   return (
-    <div role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step + 1} aria-label="すすみぐあい" style={{ display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'center' }}>
+    <div role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step + 1} aria-label="すすみぐあい" data-dots={total} style={{ display: 'flex', gap: total > 8 ? 3 : 10, alignItems: 'center', justifyContent: 'center' }}>
       {Array.from({ length: total }, (_, i) => {
         const r = i === step ? 9 : 7, c = 11;
         const lit = i < step ? 1 : i === step ? 0.5 : 0;
         const dx = (1 - lit) * 2 * r;
         return (
-          <svg key={i} width={22} height={22} viewBox="0 0 22 22" aria-hidden data-dot={i < step ? 'done' : i === step ? 'now' : 'next'}>
+          <svg key={i} width={total > 8 ? 17 : 22} height={total > 8 ? 17 : 22} viewBox="0 0 22 22" aria-hidden data-dot={i < step ? 'done' : i === step ? 'now' : 'next'}>
             <defs><clipPath id={`${id}c${i}`}><circle cx={c} cy={c} r={r} /></clipPath></defs>
             <circle cx={c} cy={c} r={r} fill="none" stroke={i > step ? t.dotOff : t.dotOn} strokeWidth={1.8} />
             {lit > 0 && <g clipPath={`url(#${id}c${i})`}><circle cx={c + dx} cy={c} r={r} fill={t.dotOn} /></g>}

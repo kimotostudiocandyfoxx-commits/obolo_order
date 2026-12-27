@@ -31,13 +31,14 @@ test('the whole flow: animal, colour, look, save; the three values are stored', 
   await page.fill('[data-name]', 'ももこ'); await page.click('[data-cta=next]');
   await page.selectOption('select[data-birth=とし]', '1995'); await page.selectOption('select[data-birth=つき]', '5');
   await shot(page, '2-birth'); await page.click('[data-cta=next]');
+  await page.waitForSelector('[data-type-step]'); await shot(page, '2b-type'); await page.click('[data-type=animal]'); await page.click('[data-cta=next]');
   // step 1: 8 animals, nothing chosen yet shows the first; the next button is on
   await expect(page.locator('[data-animals] [data-animal]')).toHaveCount(8);
   await expect(page.locator('[data-animals] [data-animal="fox"]')).toHaveCount(0); // the fox is the story's character, not selectable
   await ready(page); await shot(page, '3-animal-dog');
   await page.click('[data-animal=cat]'); await expect(page.locator('[data-animal=cat]')).toHaveAttribute('aria-checked', 'true'); await ready(page); await shot(page, '3b-animal-cat');
-  // the paid photo profile is a separate, clearly marked option
-  await expect(page.locator('[data-cta=photo-path]')).toHaveText('しゃしんで つくる (有料)');
+  // the paid photo profile's entry is hidden now that the human maker exists (code kept: ?photoentry=1 shows it)
+  await expect(page.locator('[data-cta=photo-path]')).toHaveCount(0);
   await page.click('[data-cta=next]');
   // step 2: 8 colours; the animal's own colour (cat = fuji) is on; any colour for any animal
   await expect(page.locator('[data-colours] [data-colour]')).toHaveCount(8);
@@ -74,21 +75,22 @@ test('back keeps the choices; the colour the member chose survives a different a
   await page.click('[data-cta=next]'); await expect(page.locator('[data-look=soft]')).toHaveAttribute('aria-checked', 'true');
 });
 
-test('the paid photo option: adults see it and it opens the older photo steps (consent first); back returns to the animals; under 18 does not see it', async ({ page }) => {
-  await open(page); await toAnimal(page);
+test('the paid photo option (hidden by default, ?photoentry=1 shows it): adults see it and it opens the older photo steps (consent first); back returns to the animals; under 18 does not see it', async ({ page }) => {
+  await open(page, '&photoentry=1'); await toAnimal(page);
+  await expect(page.locator('[data-cta=photo-path]')).toHaveText('しゃしんで つくる (有料)');
   await page.click('[data-cta=photo-path]');
   await expect(page.locator('[data-profile-flow]')).toHaveAttribute('data-mode', 'photo');
   await expect(page.locator('[data-profile-flow]')).toHaveAttribute('data-step', 'face');
   await page.click('[data-back]');
   await expect(page.locator('[data-profile-flow]')).toHaveAttribute('data-step', 'dpAnimal'); await expect(page.locator('[data-animals]')).toBeVisible();
-  await open(page); await toAnimal(page, ['2010', '6']); // high school: free profile only
+  await open(page, '&photoentry=1'); await toAnimal(page, ['2010', '6']); // high school: free profile only
   await expect(page.locator('[data-cta=photo-path]')).toHaveCount(0);
 });
 
-test('junior high keeps the older mask flow (the tier table has no animal for them)', async ({ page }) => {
+test('junior high: no type step and no animal (the tier table has none for them); a human is what they make', async ({ page }) => {
   await open(page); await page.fill('[data-name]', 'ももこ'); await page.click('[data-cta=next]');
   await page.selectOption('select[data-birth=とし]', '2013'); await page.selectOption('select[data-birth=つき]', '6'); await page.click('[data-cta=next]');
-  await expect(page.locator('[data-profile-flow]')).toHaveAttribute('data-step', 'face'); await expect(page.locator('[data-animals]')).toHaveCount(0);
+  await expect(page.locator('[data-profile-flow]')).toHaveAttribute('data-step', 'hpSkin'); await expect(page.locator('[data-animals]')).toHaveCount(0); await expect(page.locator('[data-type-step]')).toHaveCount(0);
 });
 
 test('no text overflow or clipped buttons on this viewport (every control is on screen and at least 44 px)', async ({ page }) => {

@@ -58,6 +58,8 @@ export type Draft = {
   earsPicked?: boolean;
   /** junior high: no type choice (a human is the only avatar they may make); set by the birth step, undone when the birth changes */
   kindAuto?: boolean;
+  /** this core cannot make humans (an older core): no type step, the animal flow exactly as before */
+  noHuman?: boolean;
 };
 export const initialDraft = (): Draft => ({ step: 'name', name: '', birthYear: null, birthMonth: null, guardian: false, face: null, colour: null, robe: DEFAULT_ROBE_STYLE, glasses: null, maskId: null, glassesWear: 'eyes', ears: null });
 
@@ -143,8 +145,8 @@ export const foreheadAllowed = (d: Pick<Draft, 'birthYear' | 'birthMonth'>, now?
 /** a face adds the animal (ears) step before the colour; the しるし (glasses / mask) step is HIDDEN: a standard round pair is the default (masks and other glasses become goods later), the step code stays for later */
 export const humanStepsOf = (d: Draft): Step[] => HUMAN_STEPS.filter((s) => s !== 'hpHairColour' || !!d.human?.hair);
 /** junior high may only make a human (the animal and the masks stay closed to them); everyone else chooses animal or human first */
-export const typeChoiceNeeded = (d: Pick<Draft, 'birthYear' | 'birthMonth'>, now?: Date): boolean => tierOf(d, now) !== 'junior_high';
-export const stepsFor = (d: Draft, now?: Date): Step[] => d.mode === 'human' ? ['name', 'birth', ...(typeChoiceNeeded(d, now) ? (['dpType'] as const) : []), ...humanStepsOf(d), 'confirm'] : d.mode === 'default' ? ['name', 'birth', 'dpType', 'dpAnimal', 'dpColour', 'dpLook', 'confirm'] : ['name', 'birth', 'face', ...(needsEars(d) ? (['ears'] as const) : []), 'colour', 'confirm'];
+export const typeChoiceNeeded = (d: Pick<Draft, 'birthYear' | 'birthMonth' | 'noHuman'>, now?: Date): boolean => tierOf(d, now) !== 'junior_high' && !d.noHuman;
+export const stepsFor = (d: Draft, now?: Date): Step[] => d.mode === 'human' ? ['name', 'birth', ...(typeChoiceNeeded(d, now) ? (['dpType'] as const) : []), ...humanStepsOf(d), 'confirm'] : d.mode === 'default' ? (d.noHuman ? ['name', 'birth', 'dpAnimal', 'dpColour', 'dpLook', 'confirm'] : ['name', 'birth', 'dpType', 'dpAnimal', 'dpColour', 'dpLook', 'confirm']) : ['name', 'birth', 'face', ...(needsEars(d) ? (['ears'] as const) : []), 'colour', 'confirm'];
 /** the default profile is for everyone whose tier may have an animal avatar (core TIER_RULES: elementary, high school, adult); junior high (masks only) keeps the older flow */
 export const defaultAllowed = (d: Pick<Draft, 'birthYear' | 'birthMonth'>, now?: Date): boolean => tierOf(d, now) !== 'junior_high';
 /** the paid photo profile is offered from the animal step to adults only (under 18: not shown until the owner approves) */
@@ -200,8 +202,11 @@ export function reduce(d: Draft, a: Action): Draft {
     case 'name': return { ...d, name: Array.from(a.v).slice(0, NAME_MAX + 6).join('') };
     case 'birth': {
       const n = { ...d, birthYear: a.year, birthMonth: a.month };
-      if (n.mode === 'default' && !typeChoiceNeeded(n)) { n.mode = 'human'; n.kind = 'human'; n.kindAuto = true; n.human = n.human ?? defaultHumanSpec(n.colour ?? HUMAN_START_COLOUR); n.colour = n.colour ?? HUMAN_START_COLOUR; } // junior high: a human is the only avatar they make
-      else if (n.mode === 'human' && n.kindAuto && typeChoiceNeeded(n)) { n.mode = 'default'; n.kind = null; n.kindAuto = false; } // came back from junior high: choose again
+      const jh = tierOf(n) === 'junior_high';
+      if (n.mode === 'default' && jh && n.noHuman) { n.mode = undefined; n.animal = null; } // an older core: junior high keeps the older flow (masks only)
+      else if (n.mode === undefined && n.animal === null && !jh && n.noHuman) n.mode = 'default'; // came back from junior high
+      else if (n.mode === 'default' && jh) { n.mode = 'human'; n.kind = 'human'; n.kindAuto = true; n.human = n.human ?? defaultHumanSpec(n.colour ?? HUMAN_START_COLOUR); n.colour = n.colour ?? HUMAN_START_COLOUR; } // junior high: a human is the only avatar they make
+      else if (n.mode === 'human' && n.kindAuto && !jh) { n.mode = 'default'; n.kind = null; n.kindAuto = false; } // came back from junior high: choose again
       else if (n.mode === 'photo' && !photoAllowed(n)) { n.mode = 'default'; n.animal = n.animal ?? null; n.step = n.step === 'face' || n.step === 'ears' ? 'birth' : n.step; }
       if (!tierNeedsGuardianBox(n)) n.guardian = false;
       // an age that does not allow the chosen face drops it and everything hanging on it, so it can never be submitted

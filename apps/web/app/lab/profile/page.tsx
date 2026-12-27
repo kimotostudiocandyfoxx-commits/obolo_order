@@ -11,7 +11,8 @@ import { isAnimalId } from '@/lib/profile/animals';
 import { isProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { isLookId } from '@/lib/profile/looksOverlay';
 import { isEarId } from '@/lib/profile/ears';
-import { type Draft, type Step } from '@/lib/profile/flow';
+import { HUMAN_STEPS, type Draft, type Step } from '@/lib/profile/flow';
+import { checkHumanSpec, defaultHumanSpec } from '@/lib/profile/human/spec';
 import { isGlassesId } from '@/lib/profile/glasses';
 import { isMaskId } from '@/lib/profile/masks';
 import { isMemberColorId } from '@/lib/planet/memberColor';
@@ -51,11 +52,20 @@ function Lab() {
   const initial = useMemo<Partial<Draft>>(() => {
     const s = q.get('step') as Step | null;
     const o: Partial<Draft> = {};
-    if (s && ['name', 'birth', 'face', 'colour', 'glasses', 'ears', 'confirm', 'dpAnimal', 'dpColour', 'dpLook'].includes(s)) o.step = s;
+    if (s && ['name', 'birth', 'face', 'colour', 'glasses', 'ears', 'confirm', 'dpType', 'dpAnimal', 'dpColour', 'dpLook', ...HUMAN_STEPS].includes(s)) o.step = s;
     // the DEFAULT profile (animal x colour x look) is the start; ?mode=photo (or any older-flow step / photo / mask param) starts the paid photo profile's older steps
     const legacyStep = !!s && ['face', 'colour', 'glasses', 'ears'].includes(s);
     if (q.get('mode') === 'photo' || legacyStep || q.get('photo') === '1' || q.get('mask')) o.mode = 'photo';
-    const dpa = q.get('animal'); if (isProfileAnimalId(dpa) && !o.mode) o.animal = dpa;
+    // the human maker: ?step=hpHair (any hp step) or ?type=human start it; ?human=<json spec> / ?skin= ?hair= ?ears= prepare the person
+    const humanStart = !!s && (HUMAN_STEPS as readonly string[]).includes(s) || q.get('type') === 'human';
+    if (humanStart && !o.mode) {
+      o.mode = 'human'; o.kind = 'human';
+      const mc0 = q.get('mc') ?? q.get('colour'); const col = isMemberColorId(mc0) ? mc0 : 'sakura'; o.colour = col;
+      const base = defaultHumanSpec(col); const sk = q.get('skin'); const hr = q.get('hair'); const ec = q.get('ears'); const ct = q.get('contour');
+      const cand = { ...base, ...(sk != null ? { skin: Number(sk) } : {}), ...(ct ? { contour: ct } : {}), ...(hr ? { hair: hr === 'none' ? null : { id: hr.startsWith('hair-') ? hr : `hair-${hr}`, c: Number(q.get('haircolour') ?? 1) } } : {}), ...(ec ? { ears: ec } : {}), ...(q.get('beard') ? { facial: { id: `beard-${q.get('beard')}`, c: 'same' } } : {}), ...(q.get('cover') ? { cover: { id: q.get('cover') === 'hijab' || q.get('cover') === 'turban' ? q.get('cover') : `cover-${q.get('cover')}`, c: 'robe' } } : {}), ...(q.get('marks') ? { marks: (q.get('marks') as string).split(',').map((m) => `mark-${m}`) } : {}) };
+      o.human = checkHumanSpec(cand) ?? base; o.earsPicked = !!ec;
+    }
+    const dpa = q.get('animal'); if (isProfileAnimalId(dpa) && (!o.mode || o.mode === 'default')) o.animal = dpa;
     const lk = q.get('look'); if (isLookId(lk)) o.look = lk;
     if (q.get('name')) o.name = q.get('name') as string;
     const b = (q.get('birth') ?? '').match(/^(\d{4})-(\d{1,2})$/);
@@ -68,13 +78,13 @@ function Lab() {
     const ea = q.get('ears'); if (isEarId(ea)) o.ears = ea;
     if (q.get('wear') === 'forehead') o.glassesWear = 'forehead';
     const mk = q.get('mask'); if (isMaskId(mk)) o.face = { kind: 'mask', id: mk };
-    const mc = q.get('mc') ?? q.get('colour'); if (isMemberColorId(mc)) { o.colour = mc; if (!o.mode) o.colourPicked = true; }
+    const mc = q.get('mc') ?? q.get('colour'); if (isMemberColorId(mc)) { o.colour = mc; if (!o.mode || o.mode === 'default') o.colourPicked = true; }
     const r = q.get('robe'); if (isRobeStyle(r)) o.robe = r;
     return o;
   }, [q]);
   return (
     <>
-      {resume !== undefined && <ProfileFlow key={run} generator={generator} figureApi={figureApi} resume={resume ?? undefined} adapter={adapter} look={look} now={now} initial={initial} labNotes={q.get('notes') !== '0'} showPhoto={q.get('photoui') !== '0'} animalStage={q.get('animalstage') === 'holo' ? 'holo' : q.get('animalstage') === 'big' ? 'big' : 'mirrors'} />}
+      {resume !== undefined && <ProfileFlow key={run} generator={generator} figureApi={figureApi} resume={resume ?? undefined} adapter={adapter} look={look} now={now} initial={initial} labNotes={q.get('notes') !== '0'} showPhoto={q.get('photoui') !== '0'} showHuman={q.get('human') !== '0'} photoEntry={q.get('photoentry') === '1'} animalStage={q.get('animalstage') === 'holo' ? 'holo' : q.get('animalstage') === 'big' ? 'big' : 'mirrors'} />}
       {q.get('chrome') !== '0' && (
         <button type="button" onClick={() => { try { localStorage.removeItem('obolo.profile.mock.v4'); } catch { /* */ } clearMockFigure(); setRun((n) => n + 1); }} style={{ position: 'fixed', right: 8, bottom: 8, zIndex: 9, minWidth: 44, minHeight: 44, fontSize: 11, opacity: 0.5, background: 'none', border: '1px solid #8883', color: 'inherit', borderRadius: 8 }}>lab: reset</button>
       )}

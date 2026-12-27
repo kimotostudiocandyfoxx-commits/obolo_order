@@ -17,11 +17,13 @@ const ADULT: [number, number] = [2000, 1], HS: [number, number] = [2010, 6], JH:
 const start = (b: [number, number]) => run(initialDefaultDraft(), { t: 'name', v: 'ももこ' }, { t: 'birth', year: b[0], month: b[1] });
 
 describe('default profile flow: steps', () => {
-  it('name > birth > animal > colour > look > confirm', () => {
+  it('name > birth > type > animal > colour > look > confirm (the human maker added the type step; an older core has none)', () => {
     let d = initialDefaultDraft();
-    expect(stepsFor(d, NOW)).toEqual(['name', 'birth', 'dpAnimal', 'dpColour', 'dpLook', 'confirm']);
+    expect(stepsFor(d, NOW)).toEqual(['name', 'birth', 'dpType', 'dpAnimal', 'dpColour', 'dpLook', 'confirm']);
+    expect(stepsFor({ ...d, noHuman: true }, NOW)).toEqual(['name', 'birth', 'dpAnimal', 'dpColour', 'dpLook', 'confirm']);
     d = run(d, { t: 'name', v: 'ももこ' }, { t: 'next', now: NOW }); expect(d.step).toBe('birth');
-    d = run(d, { t: 'birth', year: ADULT[0], month: ADULT[1] }, { t: 'next', now: NOW }); expect(d.step).toBe('dpAnimal');
+    d = run(d, { t: 'birth', year: ADULT[0], month: ADULT[1] }, { t: 'next', now: NOW }); expect(d.step).toBe('dpType');
+    expect(canAdvance(d, NOW)).toBe(false); d = run(d, { t: 'dpType', v: 'animal' }, { t: 'next', now: NOW }); expect(d.step).toBe('dpAnimal');
     expect(canAdvance(d, NOW)).toBe(false); // no animal yet
     expect(reduce(d, { t: 'next', now: NOW }).step).toBe('dpAnimal');
     d = run(d, { t: 'dpAnimal', id: 'cat' }, { t: 'next', now: NOW }); expect(d.step).toBe('dpColour');
@@ -57,14 +59,16 @@ describe('default profile flow: steps', () => {
     }
     expect(n).toBe(192);
   });
-  it('elementary and high school use it too; junior high (masks only by the tier table) falls back to the older flow', () => {
+  it('elementary and high school use it too; junior high (no animal by the tier table) makes a human; an older core keeps junior high on the older mask flow', () => {
     for (const b of [EL, HS]) { const d = start(b); expect(d.mode).toBe('default'); expect(stepsFor(d, NOW)).toContain('dpAnimal'); }
     const jh = start(JH);
-    expect(jh.mode).toBeUndefined(); expect(stepsFor(jh, NOW)).toEqual(['name', 'birth', 'face', 'colour', 'confirm']);
-    // an adult who picked an animal and then changes the birth to junior high loses it
+    expect(jh.mode).toBe('human'); expect(stepsFor(jh, NOW)).not.toContain('dpType'); expect(stepsFor(jh, NOW)).toContain('hpSkin');
+    const old = run({ ...initialDefaultDraft(), noHuman: true }, { t: 'name', v: 'ももこ' }, { t: 'birth', year: JH[0], month: JH[1] });
+    expect(old.mode).toBeUndefined(); expect(stepsFor(old, NOW)).toEqual(['name', 'birth', 'face', 'colour', 'confirm']);
+    // an adult who picked an animal and then changes the birth to junior high goes to the human steps; the animal pick is kept for when the birth is corrected
     const d = run(start(ADULT), { t: 'dpAnimal', id: 'cat' }, { t: 'birth', year: JH[0], month: JH[1] });
-    expect(d.mode).toBeUndefined(); expect(d.animal).toBeNull();
-    expect(reduce(d, { t: 'birth', year: ADULT[0], month: ADULT[1] }).mode).toBe('default'); // and gets the default flow back when the birth is corrected
+    expect(d.mode).toBe('human'); expect(d.animal).toBe('cat');
+    expect(reduce(d, { t: 'birth', year: ADULT[0], month: ADULT[1] })).toMatchObject({ mode: 'default', kind: null }); // and gets the type choice back when the birth is corrected
     expect(stepsFor(reduce(d, { t: 'birth', year: EL[0], month: EL[1] }), NOW)).toContain('dpLook');
   });
   it('the paid photo profile: offered from the animal step to adults only; back returns to the animal step', () => {

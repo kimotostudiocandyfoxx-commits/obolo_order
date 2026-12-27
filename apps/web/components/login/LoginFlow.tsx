@@ -10,7 +10,7 @@ import { CODE_LENGTH, cleanCode, inviteFromPaste, isEmailLike, loginReason, logo
 import { CORE_URL, setCoreFlag } from '@/lib/core/flag';
 import { friendPagePath, isFriendPath, pendingFriend } from '@/lib/core/friendLink';
 import { coreSession } from '@/lib/core/session';
-import { corePhotoPathOpen, createCoreAdapter } from '@/lib/profile/coreAdapter';
+import { coreHumanOpen, corePhotoPathOpen, createCoreAdapter } from '@/lib/profile/coreAdapter';
 import { createCoreFigureApi } from '@/lib/profile/figureClient';
 import { resumeDraftOf, shouldResume, type ResumeInfo } from '@/lib/profile/figureFlow';
 import type { Profile } from '@/lib/profile/adapter';
@@ -51,6 +51,7 @@ export function LoginFlow({ joinCode }: { joinCode?: string }) {
   useEffect(() => { if (wait <= 0) return; const id = window.setTimeout(() => setWait((n) => n - 1), 1000); return () => window.clearTimeout(id); }, [wait]);
   const [err, setErr] = useState<LoginReason | null>(null);
   const [showPhoto, setShowPhoto] = useState(false);
+  const [showHuman, setShowHuman] = useState(false);
   const [mine, setMine] = useState<Profile | null>(null); // the saved profile of a returning member (the おかえり screen shows who they are)
   const [resume, setResume] = useState<(ResumeInfo & { birthStored?: boolean }) | null>(null);
   const adapter = useMemo(() => createCoreAdapter(), []);
@@ -68,6 +69,7 @@ export function LoginFlow({ joinCode }: { joinCode?: string }) {
   const route = useCallback(async () => {
     const r = await adapter.get();
     if (!r.ok) { if (r.error.code === 'UNAUTHENTICATED') setPhase('email'); else { setErr('network'); setPhase('email'); } return; }
+    setShowHuman(await coreHumanOpen()); // the human maker only on a core that has it (migration 0022): else the animal flow exactly as before
     const photoOpen = await corePhotoPathOpen();
     setShowPhoto(photoOpen); // photo path only when the core's face photo AND figure job are open: otherwise animal / mask, no figure wait
     // a reload while the figure is made: the profile was saved early, so the core says "complete", but the job is the truth: resume the waiting (or failure) screen instead of "おかえり"
@@ -135,7 +137,7 @@ export function LoginFlow({ joinCode }: { joinCode?: string }) {
   if (phase === 'profile') {
     return (
       <StandInCtx.Provider value={coreSession.get()?.userId ? standInFor(coreSession.get()!.userId) : 'e05'}>
-      <ProfileFlow adapter={adapter} figureApi={showPhoto ? figureApi : undefined} resume={resume ?? undefined} look={look} showPhoto={showPhoto} labNotes={false} onSaved={() => undefined} onDone={() => { window.location.assign(next()); }} />
+      <ProfileFlow adapter={adapter} figureApi={showPhoto ? figureApi : undefined} resume={resume ?? undefined} look={look} showPhoto={showPhoto} showHuman={showHuman} labNotes={false} onSaved={() => undefined} onDone={() => { window.location.assign(next()); }} />
       </StandInCtx.Provider>
     );
   }
