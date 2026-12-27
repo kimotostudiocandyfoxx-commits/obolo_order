@@ -186,6 +186,9 @@ Changed: core-types `profile.ts`, `chat.ts` (+ test); core `db/schema.ts`, `prof
 * Lib: `cd apps/web && pnpm exec vitest run lib/profile` (flow, adapters, tokens, spec, parity; the parity and the all-combination test need sharp, found through next's own dependency, and skip without it). Core: `cd apps/core && pnpm exec vitest run test/avatarHuman.test.ts test/avatarLook.test.ts test/profile.test.ts test/webProfile.contract.test.ts` (PGlite). core-types: `pnpm --filter @obolo/core-types test`.
 * Screens (needs a running web app): `E2E_BASE=http://localhost:3881 SHOTS=/dir DSF=3 pnpm exec playwright test e2e/profile-human.spec.ts` (VP_W / VP_H 360x780, 430x932, 820x1180; PW_VIDEO=1 for a video). By hand: `/lab/profile?step=hpHair&birth=1995-05&name=x` (any `hp*` step; `&skin=6&hair=bob&ears=deer&beard=full&cover=hijab&marks=moles,freckles&mc=ruri`), `?type=human`, `?human=0` (an older core), `?photoentry=1`.
 
+## Evidence (iPhone portrait first)
+`design/concepts/moon/human-parts/web-flow/`: `390x844-*.webp` = every step at 390 x 844 (dsf 3), `360x780-`, `430x932-`, `820x1180-` = the key steps, `human-flow-390.webm` = the whole flow (video, ~20 s). e2e: `e2e/profile-human.spec.ts` (6 tests, passed at 390 / 360 / 430 / 820) and `e2e/profile-default.spec.ts` (5 passed). The first human picture downloads ~0.4 MB; with the 21 hair pictures of the hair step ~0.96 MB in 36 files (budget was 3 MB).
+
 ## Decisions the owner should confirm
 1. Junior high gets the human maker only (no mask, no photo, no type step). Alternatively keep the mask choice next to it.
 2. The type step is a new first choice for everyone else, so the animal path has 7 dots instead of 6.
