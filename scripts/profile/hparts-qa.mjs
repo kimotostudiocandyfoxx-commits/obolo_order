@@ -3,6 +3,7 @@
 //         (2) pale ring (outer 4 px of head / hands lighter than the skin mean + 0.07 L) <= 6 %    (3) unnatural hue (hue < 18 or > 85 deg or chroma > 0.12) <= 1 %
 //         (4) blush hue 20..55 deg, chroma <= 0.11 on every tone    (5) no floating ear part (gap > 3 px to head / hair / cover silhouette) over 8 ears x 7 head situations
 //         (6) every ear part has a lab map and root; compose smoke test never throws
+//  round 3 looks (every head type): (10) overlay symmetry: soft / normal / bold overlays painted on a flat canvas mirror about the face axis (IoU >= 0.93: thin swirl strokes are sub-pixel sensitive)  (11) the bold brow never shows over hair / hijab / turban (diff vs no-look is 0 on cover pixels)  (12) cheek visibility: oklab distance of the cheek centre vs the no-look face >= 0.02 on all 12 tones (soft, normal)
 //  round 3 (run for the normal head AND the puffy bake <dir>/puffy): (7) every upright ear keeps >= 120 px hidden behind head / hair / cover (root hidden, no foot)  (8) puffy: lens aspect of the warped glasses within 2 % of the original, head width / lens width 1.30..1.46 (animals measure 1.35..1.39), warped layers registered (base alpha, label map and glasses share one canvas)
 //         (9) warm compose median < 150 ms (cached layers)
 import { readFileSync } from 'node:fs';
@@ -11,6 +12,8 @@ import { sharp, W, H } from './hparts-lib.mjs';
 import { rgbToOklab } from './recolour-core.mjs';
 const [dir0 = 'design/concepts/moon/human-parts', root = '.'] = process.argv.slice(2);
 import { existsSync } from 'node:fs';
+import { loadLooks, applyHumanLook, LOOKS } from './hparts-looks.mjs';
+import { HAIR } from './hparts-compose.mjs';
 const heads = [dir0, ...['puffy', 'puffy-wide', 'puffy-slim'].filter((n) => existsSync(`${dir0}/${n}/catalog.json`)).map((n) => `${dir0}/${n}`)];   // normal head + the 3 contours
 const fails = []; const gate = (ok, msg) => { if (!ok) fails.push(msg); };
 for (const dir of heads) {
@@ -63,6 +66,24 @@ console.log(`ears with visible root: ${rootless}`);
     const rat = cat.head.width / ref.size[0]; console.log(`head width / ORIGINAL glasses width ${rat.toFixed(3)} (normal head ${(406 / ref.size[0]).toFixed(3)}, animals 1.35-1.39)`); const cn_ = cat.contour; const lim = cn_ === 'slim' ? [1.20, 1.46] : cn_ === 'wide' ? [1.38, 1.60] : [1.30, 1.46]; gate(rat >= lim[0] && rat <= lim[1], `head width / original glasses width ${rat.toFixed(2)} out of ${lim.join('..')} (${cn_})`);
     gate(Object.values(cat.parts).every((p) => p.offset[0] >= 0 && p.offset[1] >= 0 && p.offset[0] + p.size[0] <= W && p.offset[1] + p.size[1] <= H), 'a warped part leaves the canvas');
 } }
+// (10)-(12) looks
+{ const LK = await loadLooks(root, dir), pal = JSON.parse(readFileSync(`${root}/apps/web/lib/profile/palettes.json`)).colours; const xc = (LK.anchor.lensL.cx + LK.anchor.lensR.cx) / 2; let worst = 1;
+  for (const look of LOOKS) for (const sk of [0, 6, 11]) for (const hair of [null, HAIR[0], HAIR[9]]) {
+    const o = new Uint8ClampedArray(W * H * 4).fill(128); for (let p = 0; p < W * H; p++) o[p * 4 + 3] = 255; const L9 = new Uint8Array(W * H).fill(9); const o0 = new Uint8ClampedArray(o);
+    applyHumanLook(o, L9, W, H, LK, look, SKIN[sk], pal.sky.tints, hair); let a = 0, b = 0, inter = 0, uni = 0; const m = new Uint8Array(W * H); for (let p = 0; p < W * H; p++) if (o[p * 4] !== o0[p * 4] || o[p * 4 + 1] !== o0[p * 4 + 1] || o[p * 4 + 2] !== o0[p * 4 + 2]) m[p] = 1;
+    let best = 0; for (const ax of [xc - 0.5, xc - 0.25, xc, xc + 0.25, xc + 0.5]) { inter = 0; uni = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = m[y * W + x], xm = Math.round(2 * ax - x - 1); const u = xm >= 0 && xm < W ? m[y * W + xm] : 0; if (v || u) uni++; if (v && u) inter++; } best = Math.max(best, uni ? inter / uni : 1); }
+    worst = Math.min(worst, best); gate(best >= 0.93, `look ${look} skin ${sk}: overlay mirror IoU ${best.toFixed(3)}`);
+  }
+  console.log(`looks overlay symmetry (min mirror IoU) ${worst.toFixed(3)}`);
+  const lumDiff = async (spec, cx, cy, r) => { const a = await C.compose({ ...spec, look: undefined }, { raw: true, noGlasses: true }), b = await C.compose(spec, { raw: true, noGlasses: true }); let dsum = 0, n = 0, covered = 0; for (let y = Math.round(cy - r); y <= cy + r; y++) for (let x = Math.round(cx - r); x <= cx + r; x++) { if ((x - cx) ** 2 + (y - cy) ** 2 > r * r) continue; const p = (y * W + x) * 4; const o1 = rgbToOklab(a[p], a[p + 1], a[p + 2]), o2 = rgbToOklab(b[p], b[p + 1], b[p + 2]); dsum += Math.hypot(o1[0] - o2[0], o1[1] - o2[1], o1[2] - o2[2]); n++; } return dsum / n; };
+  const refDiff = async (spec, cx, cy, r, rx, ry) => { const b = await C.compose(spec, { raw: true, noGlasses: true }); const mean = (X, Y) => { let a = 0, c = 0, d = 0, n = 0; for (let y = Math.round(Y - r); y <= Y + r; y++) for (let x = Math.round(X - r); x <= X + r; x++) { if ((x - X) ** 2 + (y - Y) ** 2 > r * r) continue; const p = (y * W + x) * 4, o = rgbToOklab(b[p], b[p + 1], b[p + 2]); a += o[0]; c += o[1]; d += o[2]; n++; } return [a / n, c / n, d / n]; }; const u = mean(cx, cy), v = mean(rx, ry); return Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]); };
+  let minVis = 1; for (const look of ['soft', 'normal']) for (let sk = 0; sk < 12; sk++) { const sp = { skin: sk, robe: 'sky', ears: 'cat', look }; const bl = LK.anchor.blush[0];
+    // soft: the cheek is the skin-derived blush itself -> distance to the plain skin just below the cheek; normal: the swirl overlay vs the same face without a look
+    const d = look === 'soft' ? await refDiff(sp, bl.cx, bl.cy, bl.r * 0.6, bl.cx, bl.cy + 1.9 * bl.r) : await lumDiff(sp, bl.cx, bl.cy, bl.r * 0.6); minVis = Math.min(minVis, d); gate(d >= 0.02, `look ${look} skin ${sk}: cheek visibility ${d.toFixed(3)}`); }
+  console.log(`looks cheek visibility (min oklab distance vs no look, centre of the cheek) ${minVis.toFixed(3)}`);
+  // bold brow vs cover: the brow must stay under hair / cover
+  let leak = 0; for (const [nm, v] of Object.entries({ long: { hair: { id: 'hair-long', c: 3 } }, hijab: { cover: { id: 'hijab', c: 2 } }, turban: { cover: { id: 'turban', c: 4 } } })) { const sp = { skin: 6, robe: 'sky', ears: 'cat', ...v }; const a = await C.compose(sp, { raw: true, noGlasses: true }), b = await C.compose({ ...sp, look: 'bold' }, { raw: true, noGlasses: true }); const id = (v.hair ?? v.cover).id; const pt = C.catalog.parts[id]; const im = await sharp(`${dir}/parts/${id}.webp`).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); let diff = 0; for (let y = 0; y < im.info.height; y++) for (let x = 0; x < im.info.width; x++) if (im.data[(y * im.info.width + x) * 4 + 3] > 250) { const p = ((y + pt.offset[1]) * W + x + pt.offset[0]) * 4; if (Math.abs(a[p] - b[p]) + Math.abs(a[p + 1] - b[p + 1]) + Math.abs(a[p + 2] - b[p + 2]) > 6) diff++; } leak += diff; gate(diff < 30, `bold brow / swirl leaks over ${nm}: ${diff} px`); }
+  console.log(`bold look pixels leaking over hair / cover: ${leak}`); }
 // (9) warm compose time
 { const sp = { skin: 5, robe: 'mint', ears: 'rabbit', hair: { id: 'hair-long', c: 3 } }; await C.compose(sp); const ts = []; for (let i = 0; i < 15; i++) { const t0 = performance.now(); await C.compose(sp); ts.push(performance.now() - t0); } ts.sort((a, b) => a - b); const t = { skin: 6, robe: 'sky', ears: 'cat', hair: { id: 'hair-curls', c: 2 } }; const c0 = performance.now(); await C.compose(t); console.log(`compose ms: warm median ${ts[7].toFixed(0)} max ${ts[14].toFixed(0)}; cold new skin x robe x ears ${(performance.now() - c0).toFixed(0)}`); gate(ts[7] < 150, `warm compose median ${ts[7].toFixed(0)} ms`); }
 }

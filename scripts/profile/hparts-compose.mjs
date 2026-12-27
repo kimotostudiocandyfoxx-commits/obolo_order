@@ -6,6 +6,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { sharp, W, H } from './hparts-lib.mjs';
 import { recolourPixels, regionStats, hexToOklch, rgbToOklab } from './recolour-core.mjs';
 import { makeSkinMapper, makeRelMapper, mouthOf, SK_TUNE } from './hparts-skin.mjs';
+import { loadLooks, applyHumanLook, SOFT_TUNE } from './hparts-looks.mjs';
 const J = (p) => JSON.parse(readFileSync(p, 'utf8'));
 export const SKIN = [[0.93,0.035,65],[0.89,0.045,62],[0.85,0.055,60],[0.80,0.065,58],[0.74,0.075,57],[0.68,0.08,55],[0.62,0.08,52],[0.55,0.075,50],[0.48,0.07,48],[0.42,0.06,46],[0.38,0.05,44],[0.33,0.04,42]].map(([L, C, h]) => ({ L, C, h }));
 export const HAIR = ['#1d1a19', '#3a2a21', '#5a3d2b', '#7b4b2f', '#a8452a', '#c46a35', '#d6b56f', '#eadfb0', '#9a9a9a', '#f1f1ee', '#e87fb0', '#3fb5a6', '#4a77d8', '#8a5ad6'].map(hexToOklch);
@@ -26,17 +27,21 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
   const catalog = J(`${dir}/catalog.json`);
   const earsDir = o.earsDir ?? (existsSync(`${dir}/ears`) ? `${dir}/ears` : `${dir}/../ears`);   // a puffy bake (human-parts/puffy) shares the ears of its parent
   const earMeta = J(`${earsDir}/ears.meta.json`);
-  const earFitAll = (() => { try { return J(`${earsDir}/ear-fit.json`); } catch { return {}; } })(); const earFit = earFitAll[catalog.head ? 'puffy' : 'normal'] ?? {};
+  const earFitAll = (() => { try { return J(`${earsDir}/ear-fit.json`); } catch { return {}; } })(); const earFit = o.noFit ? {} : earFitAll[catalog.head ? 'puffy' : 'normal'] ?? {};   // o.noFit: comparison sheets (puffy head without the ear table)
   const HEADC = catalog.head?.c ?? [511, 366], HEADR = catalog.head?.r ?? [202, 201];   // head ellipse (puffy bake: measured on the warped base)
   const cache = new Map(); const memo = async (k, f) => { if (!cache.has(k)) cache.set(k, await f()); return cache.get(k); };
   const png = (rgba, w, h) => sharp(Buffer.from(rgba.buffer, rgba.byteOffset, rgba.length), { raw: { width: w, height: h, channels: 4 } }).png().toBuffer();
 
-  const baseLayer = (skin, robe, opts = {}) => memo(`b:${skin}:${robe}:${opts.tune ? JSON.stringify(opts.tune) : ''}`, async () => {
+  let looksP = null; const looksOf = () => (looksP ??= loadLooks(root, dir));
+  // look (round 3): spec.look = soft | normal | bold (absent = the round-2 face), spec.cheek = 'auto' (default: fixed natural pink on light tones -> skin-derived rose on mid / dark) | 'pink' | 'rose'
+  const baseLayer = (skin, robe, opts = {}, look = null, hairC = null, cheek = 'auto') => memo(`b:${skin}:${robe}:${opts.tune ? JSON.stringify(opts.tune) : ''}:${look}:${look === 'bold' ? hairC : ''}:${cheek}`, async () => {
     const t = []; const s = SKIN[skin], r = pal[robe].tints;
     t[1] = r.robe; t[3] = r.boot; t[11] = r.trim;
     const out = recolourPixels(base.rgba, W, H, robeLab, baseStats, t);
     shadeMap.apply(out, r.robe);
-    skinMap.apply(out, s, mouthOf(s), opts.tune);
+    const tune = { ...SK_TUNE, ...(opts.tune ?? {}), ...(look === 'soft' ? SOFT_TUNE : look ? { blushK: 0 } : {}) };
+    skinMap.apply(out, s, mouthOf(s), tune);
+    if (look) applyHumanLook(out, lab, W, H, await looksOf(), look, s, r, hairC == null ? null : HAIR[hairC], { cheek });
     return png(out, W, H);
   });
   // parts were cut from model renders: leftover skin-coloured / grey slivers (much brighter than the part's own colour) between strands are removed (alpha 0) so the recoloured skin shows through
@@ -116,7 +121,7 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
       return { parts: out, sil };
     },
     async compose(spec, opts = {}) {
-      const base0 = await baseLayer(spec.skin, spec.robe, opts);
+      const base0 = await baseLayer(spec.skin, spec.robe, opts, spec.look ?? null, spec.hair?.c ?? null, spec.cheek ?? 'auto');
       const ears = spec.ears ? await earPlacement(spec, await earParts(spec.ears, spec.robe, situationOf(spec))) : [];
       const earL = (mode) => ears.filter((e) => e.mode === mode).map((e) => ({ input: e.input, left: e.left, top: e.top }));
       const layers = [...earL('behind'), { input: base0, left: 0, top: 0 }, ...earL('mid')];

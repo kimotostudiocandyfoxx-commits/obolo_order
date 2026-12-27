@@ -4,7 +4,7 @@
 // deviation at 0.5 with a clamp); blush = per-tone warm shift of the pixels the base paints pink; mouth ink = its own colour per tone.
 import { rgbToOklab, oklabToRgb, gamutAB } from './recolour-core.mjs';
 export const SK_TUNE = { refL: 0.92, refC: 0.046, refH: 66, shade: 0.65, hueK: 0.5, hueClamp: 22, chromaLo: 0.85, chromaHi: 1.22, aLo: 0.52, aHi: 0.82, mouthLo: 0.40, mouthHi: 0.76,
-  inkL: 0.46, inkMin: 0.13, inkC: 1.0, inkCmax: 0.05, blushDh: 16, blushDC: 0.55, blushDL: 0.03 };
+  blushK: 1, blushDark: 0, inkL: 0.46, inkMin: 0.13, inkC: 1.0, inkCmax: 0.05, blushDh: 16, blushDC: 0.55, blushDL: 0.03 };
 const smooth = (a, b, x) => { const t = (x - a) / (b - a); const u = t < 0 ? 0 : t > 1 ? 1 : t; return u * u * (3 - 2 * u); };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const lineInkOf = (s, T = SK_TUNE) => ({ L: Math.max(T.inkMin, s.L * T.inkL), C: Math.min(T.inkCmax, 0.012 + s.C * T.inkC * 0.7), h: s.h - 3 });
@@ -19,14 +19,14 @@ export function makeSkinMapper(rgba, labels, w, h) {
     /** writes the recoloured skin pixels into out (RGBA array); tone s = {L,C,h}; mouth = mouth ink colour; T = tuning */
     apply(out, s, mouth = mouthOf(s), T = SK_TUNE) {
       const ink = lineInkOf(s, T), R = Math.max(0.05, 0.985 - s.L);
-      const lt = smooth(0.3, 0.9, s.L), bh = clamp(s.h - (4 + 12 * lt), 14, 50), bC = s.C + 0.006 + 0.03 * lt * T.blushDC / 0.55, bL = T.blushDL * lt;
+      const lt = smooth(0.3, 0.9, s.L), bh = clamp(s.h - (4 + 12 * lt) - 9 * T.blushDark * (1 - lt) / 0.04, 14, 50), bC = s.C + 0.006 + 0.03 * lt * T.blushDC / 0.55 + T.blushDark * (1 - lt), bL = T.blushDL * lt;
       for (let i = 0; i < n; i++) {
         const l = L[i], a = A[i], b = B[i], k = K[i], C = Math.hypot(a, b); const hs = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
         let dh = ((hs - T.refH + 540) % 360) - 180; dh = clamp(dh, -T.hueClamp, T.hueClamp);
         // skin map (gradient map around refL; light side rolls off; dark side is handled by the ink alpha)
         const d = l - T.refL; const neck = Yp[i] > 535; const Ls = d >= 0 ? s.L + R * (1 - Math.exp(-d / R)) : s.L + d * (neck ? T.shade * 0.6 : T.shade);
         let Cs = s.C * clamp(C / T.refC, T.chromaLo, T.chromaHi), hn = s.h + T.hueK * dh, Lb = Ls;
-        if (k === 7) { const wb = smooth(-4, -T.hueClamp, dh) * smooth(0.034, 0.05, C); Cs += (bC * clamp(C / 0.06, 0.75, 1.2) - Cs) * wb; hn += (bh - hn) * wb; Lb -= bL * wb; }
+        if (k === 7) { const wb = smooth(-4, -T.hueClamp, dh) * smooth(0.034, 0.05, C) * T.blushK; Cs += (bC * clamp(C / 0.06, 0.75, 1.2) - Cs) * wb; hn += (bh - hn) * wb; Lb -= bL * wb; }
         let Lo = Lb, Co = Cs, ho = hn, al;
         if (k === 13) { al = 0; Lo = s.L; Co = s.C; ho = s.h; const ab13 = gamutAB(clamp(Lo, 0, 1), Co, ho); const rgb13 = oklabToRgb(clamp(Lo, 0, 1), ab13[0], ab13[1]); const p13 = idx[i] * 4; out[p13] = rgb13[0]; out[p13 + 1] = rgb13[1]; out[p13 + 2] = rgb13[2]; continue; }
         if (k === 8) { al = smooth(T.mouthHi, T.mouthLo, l); Lo = s.L; Co = s.C; ho = s.h; const t = al; Lo = Lo + (mouth.L - Lo) * t; Co = Co + (mouth.C - Co) * t; ho = ho + (mouth.h - ho) * t; }
