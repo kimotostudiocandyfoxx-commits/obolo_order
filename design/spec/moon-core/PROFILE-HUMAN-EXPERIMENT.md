@@ -85,3 +85,13 @@ Sheets: `design/concepts/moon/human-exp/human-contact-2col.jpg` (iPhone portrait
 | q5 | good: navy turban + long beard kept, sky robe |
 All 8: felt look and 3.8 heads match the animals, gold round sunglasses, pearl clasp + tassels, lattice trim, big white boots with colour cuffs, 2 hands, no nose / brows / text / glow. Identity reads through hair / skin / beard / head covering.
 Recommendation: the look works, continue with free look overlays (soft / normal / bold) on the human bases; fix the omega mouth on p6 and p8 (one ¥11.9 re-roll each, or a free paint-over) first. 3D (p1 + p6, ¥113 + total cap raise to 275) is optional and only after the owner likes the overlays; p1 is the safer first test.
+
+## 9. Omega-mouth version (owner request: keep the animals' ω mouth)
+Stage 4 jobs `p1-om, p2-om, p7-om, q4-om` (same prompt, mouth = small ω of two soft arcs; `human-jobs-gen.mjs` OMEGA variant). Run 52055254592: ¥47.8 (4 x ¥11.94-11.95); **ledger ¥142.70 of ¥150** (¥7.3 left, not enough for another image). Images `design/concepts/moon/profile-art/human-<id>-om.webp`; sheet `design/concepts/moon/human-exp/human-omega-contact-2col.jpg` (smile vs ω per person, last row p6 | p8 already ω).
+| id | verdict |
+|---|---|
+| p1 | ω clear and cute; look, hair, pink robe, flower pin unchanged; identity kept |
+| p2 | ω clear and cute; unchanged otherwise |
+| p7 | ω clear; identity kept, a bit more cheek wrinkles around the mouth and a slightly creamier background (minor) |
+| q4 | ω clear and cute; hijab and lilac robe unchanged |
+Recommendation: the ω version suits the family best (matches the animals, reads cuter, nothing else drifted); use ω for all humans. p6/p8 already have it; q1/q5 would need ¥23.9 more (over the cap) or a free paint-over.
