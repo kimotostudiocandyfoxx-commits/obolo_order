@@ -554,3 +554,6 @@
 - 2026-12-27T07:51 hparts: cover-bandana: image ok ¥3.51 (cost field 0.022667) 1024x1024, 177456 bytes (ledger ¥195.48)
 - 2026-12-27T07:51 hparts: cover-skullcap: image ok ¥3.51 (cost field 0.022642) 1024x1024, 149394 bytes (ledger ¥198.99)
 - 2026-12-27T07:51 hparts: run done: ¥7.0; ledger ¥198.99 of ¥576.88
+- 2026-12-27T09:22 h3d: 1 job(s) to make: humansheet; estimate ¥9.5; run cap ¥12; ledger ¥0; total cap ¥150
+- 2026-12-27T09:23 h3d: humansheet: image ok ¥7.65 (cost field 0.049367) 1536x1024, 161240 bytes (ledger ¥7.65)
+- 2026-12-27T09:23 h3d: run done: ¥7.7; ledger ¥7.65 of ¥150

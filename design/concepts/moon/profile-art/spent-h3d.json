@@ -1,1 +1,12 @@
-{"yen":0,"entries":[],"capYen":150}
+{
+ "yen": 7.65,
+ "entries": [
+  {
+   "id": "humansheet",
+   "kind": "image",
+   "yen": 7.65,
+   "usd": 0.049367
+  }
+ ],
+ "capYen": 150
+}
