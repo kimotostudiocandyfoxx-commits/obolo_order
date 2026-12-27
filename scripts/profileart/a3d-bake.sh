@@ -3,19 +3,20 @@
 #   scripts/profileart/a3d-bake.sh <workdir> [animal...]      env: M3D_TOOLS (sharp, gltf-transform, meshoptimizer)
 # step 0 (once): node scripts/profileart/a3d-unpack.mjs <workdir>/raw     (the Tripo GLBs kept in the ledger files)
 # per animal: a3d-process (yaw -90, 11k triangles) -> a3d-masks (per-animal clean-up env below) -> a3d-looks -> <workdir>/out/<animal>.*  (then a3d-publish.mjs <workdir>/out <animal...>)
+# A3D_SYM=1 (all animals): lens centres measured on the render (a3d-lenses.json, from scripts/profileart/a3d-lenses.mjs), mirror-symmetric sprite frame, seam-safe eligibility (PROFILE-3D.md section 7e).
 # The ids are the models that shipped (after the re-rolls). All scripts are deterministic.
 set -e
 W=${1:?workdir}; shift; ALL="dog cat rabbit sheep wolf deer hamster koala"; A=${@:-$ALL}
 declare -A RAW=([dog]=dogtripo [cat]=cattripo2 [rabbit]=rabbittripo2 [sheep]=sheeptripo2 [wolf]=wolftripo2 [deer]=deertripo2 [hamster]=hamstertripo [koala]=koalatripo)
 declare -A ENVS=(
- [wolf]="A3D_ISLAND=1 A3D_TAILZ=-0.1 A3D_BOOTY=0.21"
- [cat]="A3D_CHEEKFIT=1 A3D_ISLAND=1 A3D_MAROON=1 A3D_MAROONL0=0.42 A3D_MAROONL=0.76 A3D_MAROONC=0.045 A3D_MAROONH=38 A3D_MAROONR=1 A3D_MAROONHALO=4 A3D_MAROONWIN=10 A3D_MAROONFUR=1 A3D_MAROONBODY=0.6"
- [rabbit]="A3D_ISLAND=1 A3D_BALL=0.052 A3D_BALLK=1.15 A3D_MAROON=1 A3D_MAROONL0=0.3 A3D_MAROONL=0.62 A3D_MAROONC=0.05 A3D_MAROONH=65 A3D_MAROONR=1 A3D_MAROONHALO=4 A3D_MAROONWIN=10 A3D_MAROONFUR=1 A3D_MAROONBODY=0.6"
- [sheep]="A3D_STRIPEL=0.14 A3D_BALL=0.05"
- [hamster]="A3D_MAROON=1 A3D_MAROONL0=5 A3D_BACKPINK=1 A3D_MAROONFUR=0 A3D_MAROONWIN=8 A3D_MAROONHALO=0 A3D_CUTBOX=0.15,0.3,0.1,0.3,-0.15,0.06"
- [dog]="A3D_ISLAND=1 A3D_STRIPEL=0.06 A3D_STRIPED=0.06"
- [deer]="A3D_EARX=0.13"
- [koala]="A3D_ISLAND=1 A3D_STRIPEL=0.04 A3D_STRIPED=0.05")
+ [wolf]="A3D_SYM=1 A3D_ISLAND=1 A3D_TAILZ=-0.1 A3D_BOOTY=0.21"
+ [cat]="A3D_SYM=1 A3D_CHEEKFIT=1 A3D_ISLAND=1 A3D_MAROON=1 A3D_MAROONL0=0.42 A3D_MAROONL=0.76 A3D_MAROONC=0.045 A3D_MAROONH=38 A3D_MAROONR=1 A3D_MAROONHALO=4 A3D_MAROONWIN=10 A3D_MAROONFUR=1 A3D_MAROONBODY=0.6"
+ [rabbit]="A3D_SYM=1 A3D_ISLAND=1 A3D_BALL=0.052 A3D_BALLK=1.15 A3D_MAROON=1 A3D_MAROONL0=0.3 A3D_MAROONL=0.62 A3D_MAROONC=0.05 A3D_MAROONH=65 A3D_MAROONR=1 A3D_MAROONHALO=4 A3D_MAROONWIN=10 A3D_MAROONFUR=1 A3D_MAROONBODY=0.6"
+ [sheep]="A3D_SYM=1 A3D_STRIPEL=0.14 A3D_BALL=0.05"
+ [hamster]="A3D_SYM=1 A3D_MAROON=1 A3D_MAROONL0=5 A3D_BACKPINK=1 A3D_MAROONFUR=0 A3D_MAROONWIN=8 A3D_MAROONHALO=0 A3D_CUTBOX=0.15,0.3,0.1,0.3,-0.15,0.06"
+ [dog]="A3D_SYM=1 A3D_ISLAND=1 A3D_STRIPEL=0.06 A3D_STRIPED=0.06"
+ [deer]="A3D_SYM=1 A3D_EARX=0.13"
+ [koala]="A3D_SYM=1 A3D_ISLAND=1 A3D_STRIPEL=0.04 A3D_STRIPED=0.05")
 # geometry fix before the masks: sheep = the stray third paw in one sleeve mouth (box x0,x1,y0,y1,z0,z1 + shrink), see a3d-fixpaw.mjs
 declare -A PAW=()   # (superseded: the stray paw is part of the right sleeve that a3d-mirrorarm replaces; a3d-fixpaw.mjs is kept for reference)
 # geometry fix AFTER the masks / looks: sheep = the crumpled right sleeve (+ stray third paw) replaced by the mirror of the left sleeve (box x0,x1,y0,y1,z0,z1 margin), see a3d-mirrorarm.mjs / PROFILE-3D.md section 7d

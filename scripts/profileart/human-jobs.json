@@ -1,0 +1,351 @@
+{
+ "approved": false,
+ "totalCapYen": 150,
+ "note": "approved stays false until the owner OKs the spend; stage 3 (3D) needs totalCapYen raised to 275",
+ "jobs": [
+  {
+   "id": "p1",
+   "stage": 1,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a Japanese girl of about 17: round soft face, fair skin, small narrow single-lidded eyes, long straight black hair with heavy blunt bangs down to the eyebrows and long sides past the shoulders. The robe colour is soft SAKURA PINK (about #F5889E); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p1-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "sakura: a Japanese girl of about 17: round soft face, fair skin, small narrow single-lidded eyes, long straight black hair with heavy blunt bangs down to the eyebrows and long sides past the shoulders"
+  },
+  {
+   "id": "p2",
+   "stage": 1,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a Black teenage boy of about 16: very dark brown skin, short tightly curled black hair, strong brows, a slight smile. The robe colour is soft WAKABA SAGE-OLIVE GREEN (about #BBCD82); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p2-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "wakaba: a Black teenage boy of about 16: very dark brown skin, short tightly curled black hair, strong brows, a slight smile"
+  },
+  {
+   "id": "p6",
+   "stage": 1,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a European man of about 52: fair weathered skin, short swept-back grey hair, a short grey-white stubble beard, a lined friendly face. The robe colour is soft RURI BLUE (about #6591F2); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p6-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "ruri: a European man of about 52: fair weathered skin, short swept-back grey hair, a short grey-white stubble beard, a lined friendly face"
+  },
+  {
+   "id": "p7",
+   "stage": 1,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a Japanese woman of about 72: short white-grey hair, gentle wrinkles, a kind face (her thin round glasses are replaced by the round sunglasses). The robe colour is soft TAMAGO BUTTER YELLOW (about #FBD76A); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p7-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "tamago: a Japanese woman of about 72: short white-grey hair, gentle wrinkles, a kind face (her thin round glasses are replaced by the round sunglasses)"
+  },
+  {
+   "id": "p8",
+   "stage": 1,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a South Asian person in their 20s with an androgynous look: warm brown skin, a short dark teal undercut with a longer swept top, a small nose stud. The robe colour is soft MINT TEAL (about #5CC9C6); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p8-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "mint: a South Asian person in their 20s with an androgynous look: warm brown skin, a short dark teal undercut with a longer swept top, a small nose stud"
+  },
+  {
+   "id": "q1",
+   "stage": 1,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a West African woman of about 25: very dark brown skin, high cheekbones, full lips, a large rounded natural black afro. The robe colour is soft CORAL APRICOT (about #F5AC6A); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts7/refs/q1-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "coral: a West African woman of about 25: very dark brown skin, high cheekbones, full lips, a large rounded natural black afro"
+  },
+  {
+   "id": "q4",
+   "stage": 1,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a Middle Eastern woman of about 30: light olive skin, a deep green hijab covering all her hair and neck (KEEP the hijab; the hood lies folded down on the shoulders behind it). The robe colour is soft FUJI LAVENDER (about #D1B5F7); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts7/refs/q4-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "fuji: a Middle Eastern woman of about 30: light olive skin, a deep green hijab covering all her hair and neck (KEEP the hijab; the hood lies folded down on the shoulders behind it)"
+  },
+  {
+   "id": "q5",
+   "stage": 1,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a Sikh man of about 40: warm brown skin, a navy blue dastar (turban) KEPT on, a full black beard (KEEP the turban; the hood lies folded down on the shoulders behind it). The robe colour is pale SKY BLUE (about #A9D9F2); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts7/refs/q5-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "sky: a Sikh man of about 40: warm brown skin, a navy blue dastar (turban) KEPT on, a full black beard (KEEP the turban; the hood lies folded down on the shoulders behind it)"
+  },
+  {
+   "id": "p1-r2",
+   "stage": 2,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a Japanese girl of about 17: round soft face, fair skin, small narrow single-lidded eyes, long straight black hair with heavy blunt bangs down to the eyebrows and long sides past the shoulders. The robe colour is soft SAKURA PINK (about #F5889E); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p1-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "re-roll of p1"
+  },
+  {
+   "id": "p2-r2",
+   "stage": 2,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a Black teenage boy of about 16: very dark brown skin, short tightly curled black hair, strong brows, a slight smile. The robe colour is soft WAKABA SAGE-OLIVE GREEN (about #BBCD82); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p2-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "re-roll of p2"
+  },
+  {
+   "id": "p6-r2",
+   "stage": 2,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a European man of about 52: fair weathered skin, short swept-back grey hair, a short grey-white stubble beard, a lined friendly face. The robe colour is soft RURI BLUE (about #6591F2); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p6-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "re-roll of p6"
+  },
+  {
+   "id": "p7-r2",
+   "stage": 2,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a Japanese woman of about 72: short white-grey hair, gentle wrinkles, a kind face (her thin round glasses are replaced by the round sunglasses). The robe colour is soft TAMAGO BUTTER YELLOW (about #FBD76A); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p7-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "re-roll of p7"
+  },
+  {
+   "id": "p8-r2",
+   "stage": 2,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a South Asian person in their 20s with an androgynous look: warm brown skin, a short dark teal undercut with a longer swept top, a small nose stud. The robe colour is soft MINT TEAL (about #5CC9C6); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p8-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "re-roll of p8"
+  },
+  {
+   "id": "q1-r2",
+   "stage": 2,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a West African woman of about 25: very dark brown skin, high cheekbones, full lips, a large rounded natural black afro. The robe colour is soft CORAL APRICOT (about #F5AC6A); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts7/refs/q1-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "re-roll of q1"
+  },
+  {
+   "id": "q4-r2",
+   "stage": 2,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a Middle Eastern woman of about 30: light olive skin, a deep green hijab covering all her hair and neck (KEEP the hijab; the hood lies folded down on the shoulders behind it). The robe colour is soft FUJI LAVENDER (about #D1B5F7); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts7/refs/q4-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "re-roll of q4"
+  },
+  {
+   "id": "q5-r2",
+   "stage": 2,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Draw ONE full-body FINAL character illustration, front-facing, a HUMAN (not an animal), in exactly the same family, touch and proportion as the approved animal members in the FIRST TWO reference pictures (a cat and a dog): soft felt-like gouache and pencil rendering, delicate fine brown pencil outline, gentle old-storybook look, paper grain, soft warm light, the same plain flat soft cream background. Same body construction as them: about 3.8 heads tall, a big round head, short soft limbs, standing straight, arms hanging relaxed, small friendly closed smile. Same costume as them: round gold-rimmed black sunglasses (same size and style as theirs, worn ON the face), an open hooded robe in ONE soft colour with the hood DOWN and folded behind the neck, a cream diamond-lattice trim along hem, sleeve cuffs, front opening and hood edge, a pale pearl clasp at the collar with cream cords and two tassels, dark charcoal-grey felt trousers, and LARGE white boots with coloured cuff band, laces and sole line in the robe colour. Hands: small simple human hands in skin tone (no paws), fingers together, natural. THE FACE (human, simplified like the animals): the THIRD reference picture is the identity of this person, a fictional person: keep their skin tone EXACTLY, hair colour, hair length, hair volume and hairstyle, face shape, beard, head covering and age impression. Simplify the face the way the animals are simplified: NO nose (at most one tiny soft shadow dot), NO eyebrows drawn (the sunglasses and the hair carry the face), eyes are hidden behind the dark sunglasses, a small simple soft smile line for the mouth, soft round cheeks with a faint natural blush, ears small and simple. Do NOT make it a realistic photo face and NOT a flat anime face: the same plush felt look as the animals. THIS PERSON: a Sikh man of about 40: warm brown skin, a navy blue dastar (turban) KEPT on, a full black beard (KEEP the turban; the hood lies folded down on the shoulders behind it). The robe colour is pale SKY BLUE (about #A9D9F2); skin, hair, trousers, clasp, trim and boots follow the rules above. Do NOT copy the animals' ears, fur, tails or paws. Whole figure from head top to boots inside the picture with a comfortable margin on every side. NO glow, NO bloom, NO blur, no text, no letters, no watermark, never a photograph, never a 3D render, not flat vector art. ",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg",
+    "scripts/profileart/a3d-refs/dog-front.jpg",
+    "design/style-ac/persona-system/concepts7/refs/q5-face.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "re-roll of q5"
+  },
+  {
+   "id": "p1sheet",
+   "stage": 3,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache look of the reference picture: felt-like soft rendering, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view (a chibi human, a Japanese girl of about 17: round soft face, fair skin, small narrow single-lidded eyes, long straight black hair with heavy blunt bangs down to the eyebrows and long sides past the shoulders; soft SAKURA PINK hooded open robe with cream lattice trim, pearl clasp with two tassels, round gold-rimmed black sunglasses, dark trousers, large white boots). Keep EXACTLY the same character: same colours, same proportions (big head, small body), same hair, skin, robe, trim, clasp, trousers, boots and sunglasses, same style and line weight. ONE landscape image with THREE full-body views of the SAME standing character in one row, evenly spaced, each centred in its own third with clear empty white margins: LEFT = the FRONT view exactly as in the reference; MIDDLE = an exact orthographic SIDE view facing LEFT (head in profile with one sunglasses lens edge-on with its arm, the hair and any head covering in profile, hood folded behind the neck, open robe from the side with hem trim, one arm hanging with sleeve cuff and hand, trousers, boots in profile); RIGHT = the BACK view (back of the head with the hair or head covering and NO face, the folded hood, the plain back of the robe with trim along the hem and sleeve cuffs, the back of trousers and boots). All three views EXACTLY the same height and scale, same ground line, head tops on one line, flat orthographic elevation, no three-quarter turns, arms relaxed. Plain flat white background, flat even soft light, NO cast shadow, NO ground, no labels, no text, no arrows, no glow, no bloom. ",
+   "refs": [
+    "@p1"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "p1tripo",
+   "stage": 3,
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/human-refs/p1-front.jpg",
+    "scripts/profileart/human-refs/views/p1-side.jpg",
+    "scripts/profileart/human-refs/views/p1-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47
+  },
+  {
+   "id": "p6sheet",
+   "stage": 3,
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache look of the reference picture: felt-like soft rendering, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view (a chibi human, a European man of about 52: fair weathered skin, short swept-back grey hair, a short grey-white stubble beard, a lined friendly face; soft RURI BLUE hooded open robe with cream lattice trim, pearl clasp with two tassels, round gold-rimmed black sunglasses, dark trousers, large white boots). Keep EXACTLY the same character: same colours, same proportions (big head, small body), same hair, skin, robe, trim, clasp, trousers, boots and sunglasses, same style and line weight. ONE landscape image with THREE full-body views of the SAME standing character in one row, evenly spaced, each centred in its own third with clear empty white margins: LEFT = the FRONT view exactly as in the reference; MIDDLE = an exact orthographic SIDE view facing LEFT (head in profile with one sunglasses lens edge-on with its arm, the hair and any head covering in profile, hood folded behind the neck, open robe from the side with hem trim, one arm hanging with sleeve cuff and hand, trousers, boots in profile); RIGHT = the BACK view (back of the head with the hair or head covering and NO face, the folded hood, the plain back of the robe with trim along the hem and sleeve cuffs, the back of trousers and boots). All three views EXACTLY the same height and scale, same ground line, head tops on one line, flat orthographic elevation, no three-quarter turns, arms relaxed. Plain flat white background, flat even soft light, NO cast shadow, NO ground, no labels, no text, no arrows, no glow, no bloom. ",
+   "refs": [
+    "@p6"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "p6tripo",
+   "stage": 3,
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/human-refs/p6-front.jpg",
+    "scripts/profileart/human-refs/views/p6-side.jpg",
+    "scripts/profileart/human-refs/views/p6-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47
+  }
+ ]
+}

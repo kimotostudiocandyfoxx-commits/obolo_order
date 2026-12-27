@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'mirror = 5 round mirrors, dir = 3 style directions x 3 animals'
+        description: 'mirror = 5 round mirrors, dir = 3 style directions x 3 animals; human = profile look on 8 synthetic people (needs approved:true in scripts/profileart/human-jobs.json, ANIMALS=ids, STAGE=1|2|3)'
         required: true
         default: 'mirror'
       max_yen:
@@ -17,6 +17,10 @@ on:
         description: 'ears task only: comma list to run a subset (re-roll), empty = all 8'
         required: false
         default: ''
+      stage:
+        description: 'human task only: 1 = first 2D pass, 2 = re-rolls, 3 = 3D sheets + Tripo'
+        required: false
+        default: '1'
       dry:
         description: '1 = no API calls, estimates only'
         required: false
@@ -38,6 +42,8 @@ jobs:
           ref: ${{ github.ref }}
           sparse-checkout: |
             scripts/profileart
+            design/style-ac/persona-system/concepts4/refs
+            design/style-ac/persona-system/concepts7/refs
             design/concepts/moon/profile-art
             apps/web/public/lab/moon/bati-original.webp
           sparse-checkout-cone-mode: false
@@ -52,6 +58,7 @@ jobs:
           MAXY: ${{ github.event.inputs.max_yen }}
           DRYIN: ${{ github.event.inputs.dry }}
           ANIMALS: ${{ github.event.inputs.animals }}
+          STAGE: ${{ github.event.inputs.stage }}
           RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
         run: |
           if [ "$DRYIN" != 1 ] && [ -z "$RUNWARE_API_KEY" ]; then echo "RUNWARE_API_KEY secret is empty"; exit 1; fi

@@ -33,6 +33,16 @@ const lensDisc = lenses.length === 2 ? lenses.map((c0) => { // ellipse from the 
   xs.sort((a, b) => a - b); ys.sort((a, b) => a - b); const q = (a, p) => a[Math.floor(a.length * p)]; const x0 = q(xs, 0.02), x1 = q(xs, 0.98), y0 = q(ys, 0.02), y1 = q(ys, 0.98);
   return { c: [(x0 + x1) / 2, (y0 + y1) / 2], rx: ((x1 - x0) / 2) * 1.12, ry: ((y1 - y0) / 2) * 1.12 }; }) : [];
 console.log('lens discs', lensDisc.map((l) => `${l.c.map((v) => v.toFixed(3))} r ${l.rx.toFixed(3)} x ${l.ry.toFixed(3)}`).join(' | '));
+// A3D_SYM=1 (PROFILE-3D.md section 7e): the glass centroid / extents are biased by the lens glint (mostly the left lens) and by dark fur, so the two lens centres were off by different amounts (up to 0.02 units = 30 px of the 2D art):
+// the left brow sat towards the nose, the right one outwards, swirls / lashes the same. The lens centres are therefore MEASURED ON THE RENDER (a3d-lenses.mjs -> a3d-lenses.json, screen units at z = 0, scaled by the lens depth here),
+// and the SPRITE layers (brows, lashes, swirls, blush) are placed through a pure similarity from mirror-symmetric (level) anchors, so a left / right pair is an exact mirror image about the face midline of the model;
+// the fur patch (art content: painted lashes / blush erased) keeps the per-lens residual map, now registered on the true lens centres.
+const SYM = process.env.A3D_SYM === '1' && lenses.length === 2;
+if (SYM) { const LJ = JSON.parse((await import('node:fs')).readFileSync(new URL('./a3d-lenses.json', import.meta.url), 'utf8'))[animal];
+  if (!LJ) throw new Error(`a3d-lenses.json has no ${animal}: run scripts/profileart/a3d-lenses.mjs`);
+  const DIST = 4.6, CYC = 0.78; const zs = []; for (let o = 0; o < W * H; o++) { if (!cover[o] || NRM[o * 3 + 2] < 0.4 || TD[o * 3] + TD[o * 3 + 1] + TD[o * 3 + 2] >= 150) continue; if (Math.hypot(POS[o * 3] - (LJ.L[0] + LJ.R[0]) / 2, POS[o * 3 + 1] - LJ.L[1]) < 0.09) zs.push(POS[o * 3 + 2]); }
+  zs.sort((a, b) => a - b); const z = zs.length ? zs[zs.length >> 1] : 0.12, k = (DIST - z) / DIST;
+  lenses = [LJ.L, LJ.R].map((c) => [c[0] * k, CYC + (c[1] - CYC) * k]); console.log('lens centres (render, z', z.toFixed(3) + ')', lenses.map((l) => l.map((v) => +v.toFixed(4)))); }
 const inLens = (o) => NRM[o * 3 + 2] > 0.15 && POS[o * 3 + 2] > 0.05 && lensDisc.some((l) => Math.hypot((POS[o * 3] - l.c[0]) / l.rx, (POS[o * 3 + 1] - l.c[1]) / l.ry) < 1);
 const aL = an.lensL, aR = an.lensR;
 let proj, projXY = null, mode = 'lenses';
@@ -51,21 +61,39 @@ if (sc && Math.abs(sc / cal.sx - 1) < 0.2) {
   proj = (o) => projXY(POS[o * 3], POS[o * 3 + 1]);
 } else { mode = 'global'; proj = globalProj; }
 console.log('projection', mode, 'lenses', lenses.map((l) => l.map((v) => +v.toFixed(3))), 'sizes', comps.slice(0, 3).map((c) => c.length), 'scale px/unit', sc.toFixed(1), 'global', cal.sx.toFixed(1));
+// A3D_SYM: grazing / seam texels count too (the hamster's left brow lost a wedge where the shading normal at a UV seam is < 0.3); the z-buffer still rejects hidden texels
+const NZ = +(process.env.A3D_NZ ?? (process.env.A3D_SYM === '1' ? 0.05 : 0.3));
 // ---- 2. visibility (z-buffer in image space) for front-facing texels of the head band
 const ZB = new Float32Array(AW * AH).fill(-1e9); const px = new Int32Array(W * H).fill(-1);
-for (let o = 0; o < W * H; o++) { if (!cover[o] || NRM[o * 3 + 2] < 0.2) continue; const [x, y] = proj(o); const xi = Math.round(x), yi = Math.round(y); if (xi < 0 || yi < 0 || xi >= AW || yi >= AH) continue; px[o] = yi * AW + xi; if (POS[o * 3 + 2] > ZB[px[o]]) ZB[px[o]] = POS[o * 3 + 2]; }
+for (let o = 0; o < W * H; o++) { if (!cover[o] || NRM[o * 3 + 2] < Math.min(0.2, NZ)) continue; const [x, y] = proj(o); const xi = Math.round(x), yi = Math.round(y); if (xi < 0 || yi < 0 || xi >= AW || yi >= AH) continue; px[o] = yi * AW + xi; if (POS[o * 3 + 2] > ZB[px[o]]) ZB[px[o]] = POS[o * 3 + 2]; }
 const headMin = (lenses.length === 2 ? Math.min(lenses[0][1], lenses[1][1]) : 0.8) - 0.2;
-const eligible = (o) => px[o] >= 0 && NRM[o * 3 + 2] > 0.3 && POS[o * 3 + 1] > headMin && POS[o * 3 + 2] >= ZB[px[o]] - 0.03;
+const eligible = (o) => px[o] >= 0 && NRM[o * 3 + 2] > NZ && POS[o * 3 + 1] > headMin && POS[o * 3 + 2] >= ZB[px[o]] - 0.03;
 // ---- 2c. cheek fit (env A3D_CHEEKFIT=1; cat): the 2D cheek anchors (art frame) land beside the 3D blush when the model's face is not the painting's (the cat's right swirl sat 0.03 units too far out,
 // the left 0.02 too high, i.e. the two swirls were not mirror images). The blush region of the 3D mask (maskC R > 0.5, front-facing) gives where the cheeks really are; the two centroids are mirrored about
 // the face midline (mean x) at their mean height, so the swirls / blush sprites / cheek clean-up are symmetric and on the blush, and are projected with the same lens-calibrated map.
-if (process.env.A3D_CHEEKFIT === '1' && projXY && an.blush) {
+let fitM = null;
+if ((process.env.A3D_CHEEKFIT === '1' || SYM) && projXY && an.blush) {
   const mc = await sharp(`${outDir}/${animal}.maskC.png`).removeAlpha().raw().toBuffer({ resolveWithObject: true }); const MS = mc.info.width, FS = W / MS;
   const wbl = (o) => mc.data[((((o / W) | 0) / FS | 0) * MS + (((o % W) / FS) | 0)) * 3] / 255; const mid = (lenses[0][0] + lenses[1][0]) / 2; const acc = [[0, 0, 0], [0, 0, 0]];
   for (let o = 0; o < W * H; o++) { if (!eligible(o) || wbl(o) < 0.5) continue; const a = acc[POS[o * 3] < mid ? 0 : 1]; a[0] += POS[o * 3]; a[1] += POS[o * 3 + 1]; a[2]++; }
   if (acc[0][2] > 100 && acc[1][2] > 100) { const xl = acc[0][0] / acc[0][2], xr = acc[1][0] / acc[1][2], ym = (acc[0][1] / acc[0][2] + acc[1][1] / acc[1][2]) / 2, xm = (xl + xr) / 2, d = (xr - xl) / 2;
-    const was = an.blush.map((b) => [b.cx, b.cy]); for (const [i, sgn] of [[0, -1], [1, 1]]) { const [x, y] = projXY(xm + sgn * d, ym); an.blush[i] = { ...an.blush[i], cx: +x.toFixed(1), cy: +y.toFixed(1) }; }
+    fitM = { xm, d, ym, xl, xr, yl: acc[0][1] / acc[0][2], yr: acc[1][1] / acc[1][2] }; const was = an.blush.map((b) => [b.cx, b.cy]); if (process.env.A3D_CHEEKFIT === '1') for (const [i, sgn] of [[0, -1], [1, 1]]) { const [x, y] = projXY(xm + sgn * d, ym); an.blush[i] = { ...an.blush[i], cx: +x.toFixed(1), cy: +y.toFixed(1) }; }
     console.log('cheek fit: anchors', JSON.stringify(was), '->', JSON.stringify(an.blush.map((b) => [b.cx, b.cy])), 'model mirror x', xm.toFixed(3), 'half-gap', d.toFixed(3), 'y', ym.toFixed(3)); } }
+// ---- 2d. mirror-symmetric sprite frame (A3D_SYM=1): lens centres / spacing from the 3D model, level (no tilt), blush anchors from the cheek fit (model space) or the mean of the art's two cheeks
+let projS = proj, anS = an;
+if (SYM && projXY) {
+  // lens line: the measured render centres (a3d-lenses.json), mapped by the pure similarity; the model's own head tilt (the rabbit's is 2 deg) is kept as a rigid rotation of the whole pair, the painting's tilt / per-lens residual is not
+  const ctrM = [(lenses[0][0] + lenses[1][0]) / 2, (lenses[0][1] + lenses[1][1]) / 2], aC = [(aL.cx + aR.cx) / 2, (aL.cy + aR.cy) / 2], dA = (aR.cx - aL.cx) / 2;
+  const mapS = (mx, my) => [aC[0] + (mx - ctrM[0]) * sc, aC[1] - (my - ctrM[1]) * sc]; projS = (o) => mapS(POS[o * 3], POS[o * 3 + 1]);
+  const pL = mapS(lenses[0][0], lenses[0][1]), pR = mapS(lenses[1][0], lenses[1][1]), th = Math.atan2(pR[1] - pL[1], pR[0] - pL[0]), co = Math.cos(th), si = Math.sin(th); void dA;
+  anS = { ...an, lensL: { cx: pL[0], cy: pL[1] }, lensR: { cx: pR[0], cy: pR[1] } };
+  // blush pair: the two cheek centres in the lens-aligned frame (x along the lens line, y down the face), mirrored: outward distance = mean, height = mean
+  const toF = (p) => { const dx = p[0] - aC[0], dy = p[1] - aC[1]; return [dx * co + dy * si, -dx * si + dy * co]; }, fromF = (u, v) => [aC[0] + u * co - v * si, aC[1] + u * si + v * co];
+  if (an.blush) { const r = (an.blush[0].r + an.blush[1].r) / 2; let qL, qR;
+    if (fitM) { qL = toF(mapS(fitM.xl, fitM.yl)); qR = toF(mapS(fitM.xr, fitM.yr)); } else { qL = toF([an.blush[0].cx, an.blush[0].cy]); qR = toF([an.blush[1].cx, an.blush[1].cy]); }
+    const u = (-qL[0] + qR[0]) / 2, v = (qL[1] + qR[1]) / 2; anS.blush = [-1, 1].map((sg) => { const [x, y] = fromF(sg * u, v); return { ...an.blush[0], cx: +x.toFixed(1), cy: +y.toFixed(1), r }; }); }
+  console.log('sym frame: lens', JSON.stringify([anS.lensL, anS.lensR].map((l) => [+l.cx.toFixed(1), +l.cy.toFixed(1)])), 'tilt deg', +(th * 180 / Math.PI).toFixed(2), 'blush', JSON.stringify(anS.blush?.map((b) => [b.cx, b.cy, b.r])), fitM ? 'cheek fit' : 'art cheeks mirrored');
+}
 // ---- 2b. colour match: the 3D albedo is not the art (Tripo re-bakes the painting), so a fur fill taken from the art would show as a lighter / darker disc.
 // F = the visible 3D texels splatted into the art frame (nearest, head band only); offset = smooth (F - art) measured away from the patch, added to the patch colours.
 const F = new Float32Array(AW * AH * 3), FV = new Float32Array(AW * AH);
@@ -74,6 +102,9 @@ const boxBlur = (src, ch, r, passes = 3) => { let a = src; for (let ps = 0; ps <
 // ---- 3. per look: image-space layers, then sampled into the atlas
 const namesById = ['fixed', 'robe', 'trim', 'boot', 'ear', 'forehead', 'cheek', 'blush', 'tail'];
 const sample = (img, ch, x, y) => { const x0 = Math.floor(x - 0.5), y0 = Math.floor(y - 0.5), fx = x - 0.5 - x0, fy = y - 0.5 - y0; const out = new Float64Array(ch); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const xx = Math.min(AW - 1, Math.max(0, x0 + i)), yy = Math.min(AH - 1, Math.max(0, y0 + j)), w = (i ? fx : 1 - fx) * (j ? fy : 1 - fy); for (let c = 0; c < ch; c++) out[c] += w * img[(yy * AW + xx) * ch + c]; } return out; };
+// sprite layers (thin brows / lashes) are sampled with a 5-tap alpha-weighted footprint (+-SSR art px): where the model's UV density is low (stretched islands, e.g. the hamster's left brow) a one-texel-wide line fell between texel centres and showed as a gap
+const SSR = +(process.env.A3D_SSR ?? 0);
+const sampleSS = (img, x, y) => { if (!SSR) return sample(img, 4, x, y); const o = new Float64Array(4); let aw = 0; for (const [dx, dy] of [[0, 0], [SSR, 0], [-SSR, 0], [0, SSR], [0, -SSR]]) { const t = sample(img, 4, x + dx, y + dy); o[3] += t[3]; aw += t[3]; for (let c = 0; c < 3; c++) o[c] += t[c] * t[3]; } if (aw > 1e-6) for (let c = 0; c < 3; c++) o[c] /= aw; o[3] /= 5; return o; };
 const meta = {}; const ref = 'sakura'; // the patch colours are fur fills (member-colour independent); any colour does
 for (const look of LOOK_IDS) {
   const fix = fixesOf(data, look); const tints = tintsFor(animal, ref);
@@ -86,7 +117,7 @@ for (const look of LOOK_IDS) {
   const Dn = new Float32Array(AW * AH * 3), Dv = new Float32Array(AW * AH); for (let i = 0; i < AW * AH; i++) { if (!FV[i] || pab[i] > 12) continue; const dk = base.rgba[i * 4] + base.rgba[i * 4 + 1] + base.rgba[i * 4 + 2]; if (dk < 200) continue; Dn[i * 3] = F[i * 3] - rec00[i * 4]; Dn[i * 3 + 1] = F[i * 3 + 1] - rec00[i * 4 + 1]; Dn[i * 3 + 2] = F[i * 3 + 2] - rec00[i * 4 + 2]; Dv[i] = 1; }
   const Db = boxBlur(Dn, 3, 14), Dvb = boxBlur(Dv, 1, 14);
   for (let i = 0; i < AW * AH; i++) if (pab[i] > 2 && Dvb[i] > 0.02) { for (let c = 0; c < 3; c++) rec[i * 4 + c] = Math.min(255, Math.max(0, rec[i * 4 + c] + Db[i * 3 + c] / Dvb[i])); }
-  const pl = placementsFor(an, data.looks[look]); const isTinted = (p) => p.tint && !['pink'].includes(p.tint);
+  const pl = placementsFor(anS, data.looks[look]); const isTinted = (p) => p.tint && !['pink'].includes(p.tint);
   const fixedPl = pl.filter((p) => !isTinted(p)), tintPl = pl.filter(isTinted);
   const tintNames = [...new Set(tintPl.map((p) => p.tint))]; if (tintNames.length > 1) throw new Error(`${animal} ${look}: more than one tinted layer ${tintNames}`);
   const solve = (placements, tintsObj) => { const mk = (v) => { const c = new Uint8ClampedArray(AW * AH * 4); for (let i = 0; i < AW * AH; i++) { c[i * 4] = c[i * 4 + 1] = c[i * 4 + 2] = v; c[i * 4 + 3] = 255; } return c; };
@@ -97,12 +128,12 @@ for (const look of LOOK_IDS) {
   const A_ = Buffer.alloc(W * H * 4), B_ = Buffer.alloc(W * H * 4); let nA = 0, nB = 0;
   for (let o = 0; o < W * H; o++) {
     if (!eligible(o)) continue; const [x, y] = proj(o);
-    const p = sample(rec, 4, x, y), pm = sample(pab, 1, x, y)[0] / 255, f = sample(fx, 4, x, y);
+    const [xs, ys] = projS(o); const p = sample(rec, 4, x, y), pm = sample(pab, 1, x, y)[0] / 255, f = sampleSS(fx, xs, ys);
     // layer A = the patch (rec, alpha pm) under the fixed sprites (f, alpha fa): source-over, straight alpha out
     const glass = TD[o * 3] + TD[o * 3 + 1] + TD[o * 3 + 2] < 210 || inLens(o); // never paint a fur fill over the sunglasses (a few px of registration error between the 2D art and the model)
     const fa = f[3] > 0.003 ? f[3] : 0, pmv = pm > 0.02 && !glass ? pm : 0; const a = fa + pmv * (1 - fa);
     if (a > 0.003) { const k = 1 / a; A_[o * 4] = Math.round(Math.min(255, (f[0] * fa + p[0] * pmv * (1 - fa)) * k)); A_[o * 4 + 1] = Math.round(Math.min(255, (f[1] * fa + p[1] * pmv * (1 - fa)) * k)); A_[o * 4 + 2] = Math.round(Math.min(255, (f[2] * fa + p[2] * pmv * (1 - fa)) * k)); A_[o * 4 + 3] = Math.round(a * 255); nA++; }
-    if (tx) { const t = sample(tx, 4, x, y); if (t[3] > 0.003) { B_[o * 4] = Math.round(t[0]); B_[o * 4 + 1] = Math.round(t[0]); B_[o * 4 + 2] = Math.round(t[0]); B_[o * 4 + 3] = Math.round(t[3] * 255); nB++; } }
+    if (tx) { const t = sampleSS(tx, xs, ys); if (t[3] > 0.003) { B_[o * 4] = Math.round(t[0]); B_[o * 4 + 1] = Math.round(t[0]); B_[o * 4 + 2] = Math.round(t[0]); B_[o * 4 + 3] = Math.round(t[3] * 255); nB++; } }
   }
   // dilate 2 px so bilinear filtering / mips do not pull transparent black in at the edges
   const dil = (buf) => { const out = Buffer.from(buf); for (let it = 0; it < 2; it++) { const src = Buffer.from(out); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const o = y * W + x; if (src[o * 4 + 3]) continue; for (const q of [o - 1, o + 1, o - W, o + W]) if (src[q * 4 + 3]) { out[o * 4] = src[q * 4]; out[o * 4 + 1] = src[q * 4 + 1]; out[o * 4 + 2] = src[q * 4 + 2]; break; } } } return out; };
