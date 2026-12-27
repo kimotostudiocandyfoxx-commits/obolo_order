@@ -27,7 +27,7 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
   const catalog = J(`${dir}/catalog.json`);
   const earsDir = o.earsDir ?? (existsSync(`${dir}/ears`) ? `${dir}/ears` : `${dir}/../ears`);   // a puffy bake (human-parts/puffy) shares the ears of its parent
   const earMeta = J(`${earsDir}/ears.meta.json`);
-  const earFitAll = (() => { try { return J(`${earsDir}/ear-fit.json`); } catch { return {}; } })(); const earFit = o.noFit ? {} : earFitAll[catalog.head ? 'puffy' : 'normal'] ?? {};   // o.noFit: comparison sheets (puffy head without the ear table)
+  const earFitAll = (() => { try { return J(`${earsDir}/ear-fit.json`); } catch { return {}; } })(); let earFit = o.noFit ? {} : earFitAll[catalog.head ? 'puffy' : 'normal'] ?? {};   // o.noFit: comparison sheets (puffy head without the ear table)
   const HEADC = catalog.head?.c ?? [511, 366], HEADR = catalog.head?.r ?? [202, 201];   // head ellipse (puffy bake: measured on the warped base)
   const cache = new Map(); const memo = async (k, f) => { if (!cache.has(k)) cache.set(k, await f()); return cache.get(k); };
   const png = (rgba, w, h) => sharp(Buffer.from(rgba.buffer, rgba.byteOffset, rgba.length), { raw: { width: w, height: h, channels: 4 } }).png().toBuffer();
@@ -125,6 +125,9 @@ export async function makeComposer(dir = 'design/concepts/moon/human-parts', roo
   const flat = (file, offset, key) => memo(key, async () => { const im = bleed(await raw(file)); return { input: await png(im.rgba, im.w, im.h), left: offset[0], top: offset[1] }; });
   return {
     catalog,
+    /** ear fit tooling: swap the fit table (and drop cached ear parts) */
+    setEarFit(t) { earFit = t; for (const k of [...cache.keys()]) if (k.startsWith('ep:')) cache.delete(k); },
+    getEarFit: () => earFit,
     /** QA hook: the placed ear parts of a spec ({mode, left, top, w, h, alpha}) and the head / hair / cover silhouette mask */
     /** ear fit search hook: root targets (before the table's dx / dy) of every ear part of a spec */
     async earTargets(spec) { return (await earPlacement(spec, await earParts(spec.ears, spec.robe, situationOf(spec)))).map((e) => ({ k: e.k, side: e.side, mode: e.mode, file: e.file, tx: e.tx, ty: e.ty, rootPx: e.rootPx, size: e.size, axis: e.axis, fit: e.fit })); },

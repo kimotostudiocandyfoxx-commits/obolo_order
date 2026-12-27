@@ -15,6 +15,7 @@ import { existsSync } from 'node:fs';
 import { loadLooks, applyHumanLook, LOOKS } from './hparts-looks.mjs';
 import { HAIR } from './hparts-compose.mjs';
 const heads = [dir0, ...['puffy', 'puffy-wide', 'puffy-slim'].filter((n) => existsSync(`${dir0}/${n}/catalog.json`)).map((n) => `${dir0}/${n}`)];   // normal head + the 3 contours
+const only = (process.env.QA_HEADS ?? '').split(',').filter(Boolean); if (only.length) heads.splice(0, heads.length, ...heads.filter((h) => only.some((o) => h.endsWith(o))));   // QA_HEADS=puffy,puffy-wide for a quick run
 const fails = []; const gate = (ok, msg) => { if (!ok) fails.push(msg); };
 for (const dir of heads) {
 console.log('=== head:', dir === dir0 ? 'normal' : 'contour ' + (JSON.parse(readFileSync(`${dir}/catalog.json`)).contour), dir);
