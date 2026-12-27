@@ -1,0 +1,1 @@
+{"id": "beard-chinstrap", "offset": [313, 415], "size": [396, 145], "areaPx": 8607, "gates": {"faceDrift255": 3.48, "faceDiffRaw255": 6.9, "lensOverlapPx": 0, "haloBrightFrac": 0.0489, "haloDarkFrac": 0.0, "mirrorIoU": 0.92, "bboxMarginMin": 313, "webpKB": 6.2}, "sym": true}

@@ -1,0 +1,1 @@
+{"id": "beard-moustache", "offset": [444, 426], "size": [137, 38], "areaPx": 2317, "gates": {"faceDrift255": 3.26, "faceDiffRaw255": 6.59, "lensOverlapPx": 542, "haloBrightFrac": 0.0, "haloDarkFrac": 0.0, "mirrorIoU": 0.955, "bboxMarginMin": 426, "webpKB": 1.6}, "sym": true}

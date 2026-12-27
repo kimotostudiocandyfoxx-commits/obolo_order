@@ -1,0 +1,1 @@
+{"id": "beard-long", "offset": [311, 389], "size": [401, 242], "areaPx": 44240, "gates": {"faceDrift255": 3.69, "faceDiffRaw255": 8.03, "lensOverlapPx": 430, "haloBrightFrac": 0.1123, "haloDarkFrac": 0.0, "mirrorIoU": 0.969, "bboxMarginMin": 311, "webpKB": 13.5}, "sym": true}

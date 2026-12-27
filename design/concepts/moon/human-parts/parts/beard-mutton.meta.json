@@ -1,0 +1,1 @@
+{"id": "beard-mutton", "offset": [301, 336], "size": [421, 205], "areaPx": 26291, "gates": {"faceDrift255": 4.63, "faceDiffRaw255": 7.58, "lensOverlapPx": 833, "haloBrightFrac": 0.2089, "haloDarkFrac": 0.0, "mirrorIoU": 0.943, "bboxMarginMin": 301, "webpKB": 11.0}, "sym": true}

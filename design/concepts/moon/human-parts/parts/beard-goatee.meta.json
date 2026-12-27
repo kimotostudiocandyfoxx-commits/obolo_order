@@ -1,0 +1,1 @@
+{"id": "beard-goatee", "offset": [448, 435], "size": [129, 115], "areaPx": 4960, "gates": {"faceDrift255": 2.65, "faceDiffRaw255": 6.16, "lensOverlapPx": 21, "haloBrightFrac": 0.0067, "haloDarkFrac": 0.0, "mirrorIoU": 0.929, "bboxMarginMin": 435, "webpKB": 4.0}, "sym": true}

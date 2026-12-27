@@ -554,25 +554,25 @@
   "hair-undercut": {
    "slot": "hair",
    "offset": [
-    327,
-    82
+    314,
+    86
    ],
    "size": [
-    378,
-    221
+    395,
+    227
    ],
    "file": "hair-undercut.webp",
    "gates": {
-    "faceDrift255": 2.98,
-    "faceDiffRaw255": 6.6,
+    "faceDrift255": 3.96,
+    "faceDiffRaw255": 7.1,
     "lensOverlapPx": 0,
-    "haloBrightFrac": 0.3982,
+    "haloBrightFrac": 0.3413,
     "haloDarkFrac": 0.0,
-    "mirrorIoU": 0.759,
-    "bboxMarginMin": 82,
-    "webpKB": 12.6
+    "mirrorIoU": 0.877,
+    "bboxMarginMin": 86,
+    "webpKB": 13.9
    },
-   "sym": true,
+   "sym": false,
    "p1": true
   },
   "hair-buzz": {
@@ -626,25 +626,25 @@
   "hair-elder": {
    "slot": "hair",
    "offset": [
-    304,
-    207
+    298,
+    137
    ],
    "size": [
-    418,
-    188
+    427,
+    286
    ],
    "file": "hair-elder.webp",
    "gates": {
-    "faceDrift255": 3.11,
-    "faceDiffRaw255": 6.67,
+    "faceDrift255": 2.45,
+    "faceDiffRaw255": 5.95,
     "lensOverlapPx": 0,
-    "haloBrightFrac": 0.2222,
+    "haloBrightFrac": 0.2252,
     "haloDarkFrac": 0.0,
-    "mirrorIoU": 0.68,
-    "bboxMarginMin": 207,
-    "webpKB": 6.1
+    "mirrorIoU": 0.828,
+    "bboxMarginMin": 137,
+    "webpKB": 11.5
    },
-   "sym": true,
+   "sym": false,
    "p1": true
   },
   "hair-pixie": {
@@ -674,23 +674,23 @@
   "hair-puffs": {
    "slot": "hair",
    "offset": [
-    186,
-    58
+    197,
+    70
    ],
    "size": [
-    652,
-    307
+    630,
+    302
    ],
    "file": "hair-puffs.webp",
    "gates": {
-    "faceDrift255": 2.31,
-    "faceDiffRaw255": 5.34,
+    "faceDrift255": 2.03,
+    "faceDiffRaw255": 5.55,
     "lensOverlapPx": 0,
-    "haloBrightFrac": 0.3974,
+    "haloBrightFrac": 0.3881,
     "haloDarkFrac": 0.0,
-    "mirrorIoU": 0.985,
-    "bboxMarginMin": 58,
-    "webpKB": 30.6
+    "mirrorIoU": 0.983,
+    "bboxMarginMin": 70,
+    "webpKB": 29.5
    },
    "sym": true,
    "p1": true
@@ -715,6 +715,150 @@
     "mirrorIoU": 0.965,
     "bboxMarginMin": 127,
     "webpKB": 18.2
+   },
+   "sym": true,
+   "p1": true
+  },
+  "beard-goatee": {
+   "slot": "beard",
+   "offset": [
+    448,
+    435
+   ],
+   "size": [
+    129,
+    115
+   ],
+   "file": "beard-goatee.webp",
+   "gates": {
+    "faceDrift255": 2.65,
+    "faceDiffRaw255": 6.16,
+    "lensOverlapPx": 21,
+    "haloBrightFrac": 0.0067,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.929,
+    "bboxMarginMin": 435,
+    "webpKB": 4.0
+   },
+   "sym": true,
+   "p1": true
+  },
+  "beard-moustache": {
+   "slot": "beard",
+   "offset": [
+    444,
+    426
+   ],
+   "size": [
+    137,
+    38
+   ],
+   "file": "beard-moustache.webp",
+   "gates": {
+    "faceDrift255": 3.26,
+    "faceDiffRaw255": 6.59,
+    "lensOverlapPx": 542,
+    "haloBrightFrac": 0.0,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.955,
+    "bboxMarginMin": 426,
+    "webpKB": 1.6
+   },
+   "sym": true,
+   "p1": true
+  },
+  "beard-handlebar": {
+   "slot": "beard",
+   "offset": [
+    381,
+    419
+   ],
+   "size": [
+    262,
+    70
+   ],
+   "file": "beard-handlebar.webp",
+   "gates": {
+    "faceDrift255": 3.82,
+    "faceDiffRaw255": 7.13,
+    "lensOverlapPx": 359,
+    "haloBrightFrac": 0.0,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.959,
+    "bboxMarginMin": 381,
+    "webpKB": 3.6
+   },
+   "sym": true,
+   "p1": true
+  },
+  "beard-long": {
+   "slot": "beard",
+   "offset": [
+    311,
+    389
+   ],
+   "size": [
+    401,
+    242
+   ],
+   "file": "beard-long.webp",
+   "gates": {
+    "faceDrift255": 3.69,
+    "faceDiffRaw255": 8.03,
+    "lensOverlapPx": 430,
+    "haloBrightFrac": 0.1123,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.969,
+    "bboxMarginMin": 311,
+    "webpKB": 13.5
+   },
+   "sym": true,
+   "p1": true
+  },
+  "beard-chinstrap": {
+   "slot": "beard",
+   "offset": [
+    313,
+    415
+   ],
+   "size": [
+    396,
+    145
+   ],
+   "file": "beard-chinstrap.webp",
+   "gates": {
+    "faceDrift255": 3.48,
+    "faceDiffRaw255": 6.9,
+    "lensOverlapPx": 0,
+    "haloBrightFrac": 0.0489,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.92,
+    "bboxMarginMin": 313,
+    "webpKB": 6.2
+   },
+   "sym": true,
+   "p1": true
+  },
+  "beard-mutton": {
+   "slot": "beard",
+   "offset": [
+    301,
+    336
+   ],
+   "size": [
+    421,
+    205
+   ],
+   "file": "beard-mutton.webp",
+   "gates": {
+    "faceDrift255": 4.63,
+    "faceDiffRaw255": 7.58,
+    "lensOverlapPx": 833,
+    "haloBrightFrac": 0.2089,
+    "haloDarkFrac": 0.0,
+    "mirrorIoU": 0.943,
+    "bboxMarginMin": 301,
+    "webpKB": 11.0
    },
    "sym": true,
    "p1": true
