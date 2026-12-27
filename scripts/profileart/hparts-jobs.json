@@ -4,20 +4,81 @@
  "note": "E1 human parts experiment, owner approved the cap of 100 yen (own ledger spent-hparts.json). Every job is one edit of a 1024x1024 head crop. base-a is the PROBE: the real per-image price is read from it before anything else is run.",
  "jobs": [
   {
-   "id": "base-a",
-   "input": "design/concepts/moon/profile-art/hparts-in-src-p7.webp",
+   "id": "hair-long",
+   "input": "design/concepts/moon/profile-art/hparts-in-base.webp",
    "quality": "high",
-   "size": [1024, 1024],
-   "estYen": 8.5,
-   "prompt": "Edit this picture. Keep the exact same drawing style, line, colours, paper grain, lighting, framing and scale. Change ONLY the head of the character: remove ALL the hair completely so the head is perfectly smooth and bald (soft rounded scalp in the same skin tone, no hair, no stubble, no hairline), and remove BOTH ears completely (the sides of the head are smooth and rounded, nothing sticks out, no ear at all). Make the face smooth and youthful-neutral: remove the wrinkles and age lines, keep the same round soft face, the same soft pink cheeks, the same small omega-shaped smile. Keep the round gold-rimmed black sunglasses exactly as they are, keep the neck, the yellow hooded robe, the trim, the pearl clasp and the tassels exactly as they are. Plain flat cream background as before. Do not add anything. No text, no glow, no blur, never a photograph."
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 9.6,
+   "prompt": "Edit this picture. Add ONLY this to the character: long straight hair with heavy blunt bangs (fringe) ending just above the sunglasses, parted nowhere, and long smooth sides that fall down past the shoulders to the chest in front of the robe; the whole top and back of the head is covered with hair (no bald patch). Keep EVERYTHING else exactly as it is: the same round bald-looking head shape, the round gold-rimmed black sunglasses, the omega-shaped smile, the soft pink cheeks, the yellow hooded robe, trim, clasp and tassels, the plain cream background, the same framing and scale and the same soft felt-like gouache and fine pencil drawing style. The new part is drawn in ONE flat even mid-brown colour (about #6b4a32) with a soft felt texture and fine pencil strands, NO strong highlights, NO shine, NO colour gradients, NO grey, NO photographic look. Nothing may cover the sunglasses or the omega mouth. No ears anywhere. No text, no glow, no blur."
   },
   {
-   "id": "base-b",
-   "input": "design/concepts/moon/profile-art/hparts-in-src-p7.webp",
+   "id": "hair-curls",
+   "input": "design/concepts/moon/profile-art/hparts-in-base.webp",
    "quality": "high",
-   "size": [1024, 1024],
-   "estYen": 8.5,
-   "prompt": "Edit this picture. Keep the exact same drawing style, line, colours, paper grain, lighting, framing and scale. Change ONLY the head of the character: make it a BALD, EAR-LESS plush head: no hair of any kind (smooth rounded scalp, same warm medium-beige skin tone as the face), no ears at all (smooth rounded sides of the head), no eyebrows, no wrinkles. The face is a clean simple round face with the same soft pink cheeks and the same small omega-shaped smile, nothing else drawn on it. Keep the round gold-rimmed black sunglasses exactly as they are, and keep the neck, the yellow hooded robe, trim, pearl clasp and tassels exactly as they are. Plain flat cream background as before. Do not add anything. No text, no glow, no blur, never a photograph."
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 9.6,
+   "prompt": "Edit this picture. Add ONLY this to the character: a big round soft afro of tight small curls: a voluminous cloud-like round shape about 1.4 times as wide as the head, rising clearly above the head, the hairline following the forehead above the sunglasses, the curls framing the sides of the face. Keep EVERYTHING else exactly as it is: the same round bald-looking head shape, the round gold-rimmed black sunglasses, the omega-shaped smile, the soft pink cheeks, the yellow hooded robe, trim, clasp and tassels, the plain cream background, the same framing and scale and the same soft felt-like gouache and fine pencil drawing style. The new part is drawn in ONE flat even mid-brown colour (about #6b4a32) with a soft felt texture and fine pencil strands, NO strong highlights, NO shine, NO colour gradients, NO grey, NO photographic look. Nothing may cover the sunglasses or the omega mouth. No ears anywhere. No text, no glow, no blur."
+  },
+  {
+   "id": "hair-short",
+   "input": "design/concepts/moon/profile-art/hparts-in-base.webp",
+   "quality": "high",
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 9.6,
+   "prompt": "Edit this picture. Add ONLY this to the character: short neat hair: a short side-parted haircut with a small fringe swept to one side above the sunglasses, short sides and back that stay above the neck, a slightly textured top; the whole top of the head is covered. Keep EVERYTHING else exactly as it is: the same round bald-looking head shape, the round gold-rimmed black sunglasses, the omega-shaped smile, the soft pink cheeks, the yellow hooded robe, trim, clasp and tassels, the plain cream background, the same framing and scale and the same soft felt-like gouache and fine pencil drawing style. The new part is drawn in ONE flat even mid-brown colour (about #6b4a32) with a soft felt texture and fine pencil strands, NO strong highlights, NO shine, NO colour gradients, NO grey, NO photographic look. Nothing may cover the sunglasses or the omega mouth. No ears anywhere. No text, no glow, no blur."
+  },
+  {
+   "id": "hair-braids",
+   "input": "design/concepts/moon/profile-art/hparts-in-base.webp",
+   "quality": "high",
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 9.6,
+   "prompt": "Edit this picture. Add ONLY this to the character: long braided hair: a centre parting, the hair pulled smoothly back over the head, and two long thick plaited braids (each with a small hair tie at the end) hanging forward over each shoulder down to the chest. Keep EVERYTHING else exactly as it is: the same round bald-looking head shape, the round gold-rimmed black sunglasses, the omega-shaped smile, the soft pink cheeks, the yellow hooded robe, trim, clasp and tassels, the plain cream background, the same framing and scale and the same soft felt-like gouache and fine pencil drawing style. The new part is drawn in ONE flat even mid-brown colour (about #6b4a32) with a soft felt texture and fine pencil strands, NO strong highlights, NO shine, NO colour gradients, NO grey, NO photographic look. Nothing may cover the sunglasses or the omega mouth. No ears anywhere. No text, no glow, no blur."
+  },
+  {
+   "id": "beard-full",
+   "input": "design/concepts/moon/profile-art/hparts-in-base.webp",
+   "quality": "high",
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 9.6,
+   "prompt": "Edit this picture. Add ONLY this to the character: a full rounded beard covering the lower cheeks, the jaw line and the chin (it ends below the pink cheeks and under the sunglasses); the omega mouth stays completely visible with a small clear skin space around it; NO moustache; the head stays bald with no hair. Keep EVERYTHING else exactly as it is: the same round bald-looking head shape, the round gold-rimmed black sunglasses, the omega-shaped smile, the soft pink cheeks, the yellow hooded robe, trim, clasp and tassels, the plain cream background, the same framing and scale and the same soft felt-like gouache and fine pencil drawing style. The new part is drawn in ONE flat even mid-brown colour (about #6b4a32) with a soft felt texture and fine pencil strands, NO strong highlights, NO shine, NO colour gradients, NO grey, NO photographic look. Nothing may cover the sunglasses or the omega mouth. No ears anywhere. No text, no glow, no blur."
+  },
+  {
+   "id": "hijab",
+   "input": "design/concepts/moon/profile-art/hparts-in-base.webp",
+   "quality": "high",
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 9.6,
+   "prompt": "Edit this picture. Add ONLY this to the character: a plain soft cloth hijab (headscarf) wrapped over the head and neck, framing the face: it covers the whole top, back and sides of the head, the front edge sits on the forehead just above the sunglasses and runs down along the sides of the face past the cheeks to under the chin, and the cloth drapes over the neck and onto the shoulders in soft folds; the face opening shows the skin, the pink cheeks and the omega mouth. Keep EVERYTHING else exactly as it is: the same round head shape, the round gold-rimmed black sunglasses, the omega-shaped smile, the soft pink cheeks, the yellow hooded robe, trim, clasp and tassels, the plain cream background, the same framing and scale and the same soft felt-like gouache and fine pencil drawing style. The cloth is ONE flat even mid warm grey colour (about #8a8580) with a soft felt texture, a plain weave, soft shading only in the folds, NO pattern, NO strong highlights, NO shine, NO photographic look. Nothing may cover the sunglasses or the omega mouth. No ears anywhere. No text, no glow, no blur."
+  },
+  {
+   "id": "turban",
+   "input": "design/concepts/moon/profile-art/hparts-in-base.webp",
+   "quality": "high",
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 9.6,
+   "prompt": "Edit this picture. Add ONLY this to the character: a wrapped turban: several layered, twisted bands of cloth wound around the head forming a rounded dome that covers the whole top and sides of the head down to the forehead line above the sunglasses and to the sides of the face; the face stays fully visible with the neck and everything below unchanged. Keep EVERYTHING else exactly as it is: the same round head shape, the round gold-rimmed black sunglasses, the omega-shaped smile, the soft pink cheeks, the yellow hooded robe, trim, clasp and tassels, the plain cream background, the same framing and scale and the same soft felt-like gouache and fine pencil drawing style. The cloth is ONE flat even mid warm grey colour (about #8a8580) with a soft felt texture, a plain weave, soft shading only in the folds, NO pattern, NO strong highlights, NO shine, NO photographic look. Nothing may cover the sunglasses or the omega mouth. No ears anywhere. No text, no glow, no blur."
   }
  ]
 }
