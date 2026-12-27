@@ -9,7 +9,7 @@ from scipy import ndimage as ndi
 D = 'design/concepts/moon/human-parts/ears'; out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 meta = json.load(open(f'{D}/ears.meta.json')); fit = json.load(open(f'{D}/ear-fit.json'))['puffy']
 rs = json.load(open('apps/web/lib/profile/regionStats.json'))
-SC = 0.6; NCELL = 14
+SC = 0.6; NCELL = 10
 parts = []; 
 for an, v in meta.items():
     for pt in v['parts']:

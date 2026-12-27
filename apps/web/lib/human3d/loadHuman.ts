@@ -35,9 +35,10 @@ export async function loadHuman3d(base: string = HUMAN3D_BASE, looksBase: string
     if (contour === c) return; contour = c; const k = CONTOUR_SCALE[c], arr = pos.array as Float32Array;
     for (let i = 0; i < pos.count; i++) {
       const x = pos0[i * 3], y = pos0[i * 3 + 1], z = pos0[i * 3 + 2], t = (y - 0.69) / 0.05, w = y < 0.69 ? 0 : y > 0.74 ? 1 : t * t * (3 - 2 * t);
-      // the sunglasses (front frame + lenses: outside the head ellipsoid, at lens height, in front) keep their size: the 2D parts maker re-draws the glasses unwarped on top of the contour
-      const dd = Math.hypot(x / 0.158, (y - 0.845) / 0.152, z / 0.168), gl = dd > 1.03 && Math.abs(y - 0.822) < 0.065 && z > 0.1 ? 1 : 0;
-      arr[i * 3] = x * (1 + (k[0] - 1) * w * (1 - gl)); arr[i * 3 + 1] = gl ? y : CHIN_Y + (y - CHIN_Y) * (1 + (k[1] - 1) * w); arr[i * 3 + 2] = z * (1 + (k[2] - 1) * w);
+      // the sunglasses keep their size (the 2D parts maker re-draws the glasses unwarped on top of the contour): weight g = 1 within ~0.06 of a lens centre (+ the bridge), 0 beyond 0.10, only on the front (z > 0.05)
+      const adx = Math.max(0, Math.abs(x) - 0.0727), dl = Math.hypot(adx, y - 0.822), sm = (u: number) => { const q = Math.min(1, Math.max(0, u)); return q * q * (3 - 2 * q); }, gl = (1 - sm((dl - 0.06) / 0.04)) * sm((z - 0.05) / 0.05);
+      const yw = CHIN_Y + (y - CHIN_Y) * (1 + (k[1] - 1) * w);
+      arr[i * 3] = x * (1 + (k[0] - 1) * w * (1 - gl)); arr[i * 3 + 1] = yw + (y - yw) * gl; arr[i * 3 + 2] = z * (1 + (k[2] - 1) * w);
     }
     pos.needsUpdate = true; m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox();
   };

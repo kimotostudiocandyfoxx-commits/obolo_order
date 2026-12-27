@@ -6,7 +6,7 @@ import type { Head } from './parts';
 import type { Lch } from './palette';
 import type { EarId } from './palette';
 
-export type EarPart = { animal: string; k: number; side: 'L' | 'R'; mode: string; uv: [number, number]; rootPx: [number, number]; adj: [number, number]; size: [number, number]; axis: number; fit: { rot: number; scale: number; dx: number; dy: number; sink: number }; verts: number[][]; idx: number[]; trisPerSide: number };
+export type EarPart = { animal: string; k: number; side: 'L' | 'R'; mode: string; uv: [number, number]; rootPx: [number, number]; adj: number[]; size: [number, number]; axis: number; fit: { rot: number; scale: number; dx: number; dy: number; sink: number }; verts: number[][]; idx: number[]; trisPerSide: number };
 export type EarsData = { atlas: [number, number]; scale: number; stats: Record<string, Lch>; parts: Record<string, EarPart> };
 const PX = 1 / 1270.5; // art px -> model units (the human base: 1270 px per unit across, 1294 along y; the head is round so one number)
 const HEAD_PX = { rx: 202, ry: 201 }; // unwarped base head ellipse in the 1024x1536 art

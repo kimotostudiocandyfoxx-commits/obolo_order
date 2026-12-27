@@ -13,11 +13,11 @@ const ortho = new THREE.OrthographicCamera(-508 / 1270.5, (1024 - 508) / 1270.5,
 const human = await loadHuman3d(q.get('base') ?? 'human3d'); scene.add(human.root);
 (window as unknown as { __h3d: unknown }).__h3d = {
   ready: true,
-  async show(spec: HumanSpec, yawDeg: number, o: { y?: number; dist?: number; fov?: number; x?: number; ortho?: boolean } = {}) {
+  async show(spec: HumanSpec, yawDeg: number, o: { y?: number; dist?: number; fov?: number; x?: number; ortho?: boolean; span?: number } = {}) {
     await human.setSpec(spec); human.root.rotation.y = (yawDeg * Math.PI) / 180;
     if (o.ortho) { scene.background = new THREE.Color('#ff00ff'); human.root.rotation.y = 0; renderer.render(scene, ortho); scene.background = new THREE.Color(q.get('bg') ?? '#f3ecd9'); return; }
     cam.fov = o.fov ?? +(q.get('fov') ?? 22); cam.aspect = W / H; cam.updateProjectionMatrix();
-    const bw = 0.5, t = Math.tan((cam.fov * Math.PI) / 360), d = o.dist ?? Math.max(0.5 * 1.1 / t, (bw / 2) * 1.12 / (t * (W / H)));
+    const bw = 0.5, span = o.span ?? 1.1, t = Math.tan((cam.fov * Math.PI) / 360), d = o.dist ?? Math.max(0.5 * span / t, (bw / 2) * 1.12 / (t * (W / H)) * (o.span ? 0.55 : 1));
     cam.position.set(o.x ?? 0, o.y ?? 0.52, d); cam.lookAt(o.x ?? 0, o.y ?? 0.52, 0); renderer.render(scene, cam);
   },
   info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures, ...human.stats() }),
