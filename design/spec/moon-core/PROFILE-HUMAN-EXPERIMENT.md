@@ -69,3 +69,19 @@ Eye-check list after a run (owner / me): same person recognisable (skin tone, ha
 2. Confirm the people list (or swap, e.g. add q7 vitiligo / q10 braids / q2 Nordic) and sunglasses ON for all.
 3. After seeing the 2D: whether to go on to looks overlays (free) and / or 3D for p1 + p6 (¥113, total cap to ¥275).
 To run once approved: commit `"approved": true`, dispatch `profileart-lab.yml` task=human, stage=1, animals=p1,p2,p6,p7,p8,q1,q4,q5, max_yen=75.
+
+## 8. Results (2026-12-27, owner-approved stage 1, 2D only)
+Runs: 52053555060 (6 made, q4 + q5 skipped by the ¥75 run cap) and 52053901947 (q4, q5). **Actual cost ¥11.77-11.90 per image (not the estimated ¥8.6): 8 images = ¥94.91 of the ¥150 total cap** (ledger `design/concepts/moon/profile-art/spent-human.json`). No retry round was needed (¥55 left; a re-roll costs about ¥11.9).
+Sheets: `design/concepts/moon/human-exp/human-contact-2col.jpg` (iPhone portrait, 2 columns, all 8), `human-vs-animals.jpg` (cat, dog, sheep, wolf over p1, p6, q4, q5). Images: `design/concepts/moon/profile-art/human-<id>.webp`.
+| id | verdict |
+|---|---|
+| p1 | good: long black hair + bangs framing the face, pink robe; small flower pin next to the clasp (minor) |
+| p2 | good: dark skin + tight curls, green robe |
+| p6 | good, but the mouth is the animal-style omega "w" under the beard (should be a plain smile line); beard + grey hair kept |
+| p7 | good: white hair, age feel; the round glasses became the sunglasses as planned |
+| p8 | good: teal undercut + nose stud; mouth is the omega "w" (same minor flaw) |
+| q1 | good: very dark skin + big afro, coral robe |
+| q4 | good: green hijab kept, lilac robe, hood folded behind |
+| q5 | good: navy turban + long beard kept, sky robe |
+All 8: felt look and 3.8 heads match the animals, gold round sunglasses, pearl clasp + tassels, lattice trim, big white boots with colour cuffs, 2 hands, no nose / brows / text / glow. Identity reads through hair / skin / beard / head covering.
+Recommendation: the look works, continue with free look overlays (soft / normal / bold) on the human bases; fix the omega mouth on p6 and p8 (one ¥11.9 re-roll each, or a free paint-over) first. 3D (p1 + p6, ¥113 + total cap raise to 275) is optional and only after the owner likes the overlays; p1 is the safer first test.
