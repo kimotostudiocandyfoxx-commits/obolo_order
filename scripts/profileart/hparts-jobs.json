@@ -1,0 +1,23 @@
+{
+ "approved": true,
+ "totalCapYen": 100,
+ "note": "E1 human parts experiment, owner approved the cap of 100 yen (own ledger spent-hparts.json). Every job is one edit of a 1024x1024 head crop. base-a is the PROBE: the real per-image price is read from it before anything else is run.",
+ "jobs": [
+  {
+   "id": "base-a",
+   "input": "design/concepts/moon/profile-art/hparts-in-src-p7.webp",
+   "quality": "high",
+   "size": [1024, 1024],
+   "estYen": 8.5,
+   "prompt": "Edit this picture. Keep the exact same drawing style, line, colours, paper grain, lighting, framing and scale. Change ONLY the head of the character: remove ALL the hair completely so the head is perfectly smooth and bald (soft rounded scalp in the same skin tone, no hair, no stubble, no hairline), and remove BOTH ears completely (the sides of the head are smooth and rounded, nothing sticks out, no ear at all). Make the face smooth and youthful-neutral: remove the wrinkles and age lines, keep the same round soft face, the same soft pink cheeks, the same small omega-shaped smile. Keep the round gold-rimmed black sunglasses exactly as they are, keep the neck, the yellow hooded robe, the trim, the pearl clasp and the tassels exactly as they are. Plain flat cream background as before. Do not add anything. No text, no glow, no blur, never a photograph."
+  },
+  {
+   "id": "base-b",
+   "input": "design/concepts/moon/profile-art/hparts-in-src-p7.webp",
+   "quality": "high",
+   "size": [1024, 1024],
+   "estYen": 8.5,
+   "prompt": "Edit this picture. Keep the exact same drawing style, line, colours, paper grain, lighting, framing and scale. Change ONLY the head of the character: make it a BALD, EAR-LESS plush head: no hair of any kind (smooth rounded scalp, same warm medium-beige skin tone as the face), no ears at all (smooth rounded sides of the head), no eyebrows, no wrinkles. The face is a clean simple round face with the same soft pink cheeks and the same small omega-shaped smile, nothing else drawn on it. Keep the round gold-rimmed black sunglasses exactly as they are, and keep the neck, the yellow hooded robe, trim, pearl clasp and tassels exactly as they are. Plain flat cream background as before. Do not add anything. No text, no glow, no blur, never a photograph."
+  }
+ ]
+}
