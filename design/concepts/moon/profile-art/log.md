@@ -483,3 +483,7 @@
 - 2026-12-27T03:59 human: q4: skipped, run cap ¥75 would be exceeded (spent ¥71.2, est ¥8.6)
 - 2026-12-27T03:59 human: q5: skipped, run cap ¥75 would be exceeded (spent ¥71.2, est ¥8.6)
 - 2026-12-27T03:59 human: run done: ¥71.2; ledger ¥71.23 of ¥150
+- 2026-12-27T04:00 human: 2 job(s) to make: q4, q5; estimate ¥17.2; run cap ¥30; ledger ¥71.23; total cap ¥150
+- 2026-12-27T04:00 human: q4: image ok ¥11.90 (cost field 0.076748) 1024x1536, 201662 bytes (ledger ¥83.13)
+- 2026-12-27T04:01 human: q5: image ok ¥11.78 (cost field 0.07599) 1024x1536, 212666 bytes (ledger ¥94.91)
+- 2026-12-27T04:01 human: run done: ¥23.7; ledger ¥94.91 of ¥150
