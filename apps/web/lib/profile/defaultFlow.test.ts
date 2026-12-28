@@ -17,20 +17,20 @@ const ADULT: [number, number] = [2000, 1], HS: [number, number] = [2010, 6], JH:
 const start = (b: [number, number]) => run(initialDefaultDraft(), { t: 'name', v: 'ももこ' }, { t: 'birth', year: b[0], month: b[1] });
 
 describe('default profile flow: steps', () => {
-  it('name > birth > animal > colour > look > confirm', () => {
+  it('name > birth > animal > colour > confirm (the look is not asked at creation: ふつう)', () => {
     let d = initialDefaultDraft();
-    expect(stepsFor(d, NOW)).toEqual(['name', 'birth', 'dpAnimal', 'dpColour', 'dpLook', 'confirm']);
+    expect(stepsFor(d, NOW)).toEqual(['name', 'birth', 'dpAnimal', 'dpColour', 'confirm']);
     d = run(d, { t: 'name', v: 'ももこ' }, { t: 'next', now: NOW }); expect(d.step).toBe('birth');
     d = run(d, { t: 'birth', year: ADULT[0], month: ADULT[1] }, { t: 'next', now: NOW }); expect(d.step).toBe('dpAnimal');
     expect(canAdvance(d, NOW)).toBe(false); // no animal yet
     expect(reduce(d, { t: 'next', now: NOW }).step).toBe('dpAnimal');
     d = run(d, { t: 'dpAnimal', id: 'cat' }, { t: 'next', now: NOW }); expect(d.step).toBe('dpColour');
     expect(d.colour).toBe('fuji'); // the animal's own colour (the 1:1 default)
-    d = run(d, { t: 'colour', id: 'ruri' }, { t: 'next', now: NOW }); expect(d.step).toBe('dpLook');
-    expect(d.look).toBe('normal');
-    d = run(d, { t: 'look', v: 'bold' }, { t: 'next', now: NOW }); expect(d.step).toBe('confirm');
+    d = run(d, { t: 'colour', id: 'ruri' }, { t: 'next', now: NOW }); expect(d.step).toBe('confirm');
+    expect(d.look).toBe('normal'); // default, never asked
     expect(isComplete(d, NOW)).toBe(true);
-    expect(run(d, { t: 'back' }).step).toBe('dpLook');
+    expect(toInput(d, NOW)).toMatchObject({ avatarLook: 'normal' });
+    expect(run(d, { t: 'back' }).step).toBe('dpColour');
   });
   it('every animal starts with its own colour; a colour the member chose stays when they change the animal', () => {
     for (const a of PROFILE_ANIMAL_IDS) expect(run(start(ADULT), { t: 'dpAnimal', id: a }).colour).toBe(DEFAULT_COLOUR_OF[a]);
@@ -57,8 +57,8 @@ describe('default profile flow: steps', () => {
     }
     expect(n).toBe(192);
   });
-  it('EVERY tier gets the identical flow (elementary, junior high, high school, adult): name, birth, animal, colour, look, confirm', () => {
-    for (const b of [EL, JH, HS, ADULT]) { const d = start(b); expect(d.mode).toBe('default'); expect(stepsFor(d, NOW)).toEqual(['name', 'birth', 'dpAnimal', 'dpColour', 'dpLook', 'confirm']); }
+  it('EVERY tier gets the identical flow (elementary, junior high, high school, adult): name, birth, animal, colour, confirm', () => {
+    for (const b of [EL, JH, HS, ADULT]) { const d = start(b); expect(d.mode).toBe('default'); expect(stepsFor(d, NOW)).toEqual(['name', 'birth', 'dpAnimal', 'dpColour', 'confirm']); }
     // changing the birth to another tier keeps the animal the member picked and the mode
     const d = run(start(ADULT), { t: 'dpAnimal', id: 'cat' }, { t: 'birth', year: JH[0], month: JH[1] });
     expect(d.mode).toBe('default'); expect(d.animal).toBe('cat');

@@ -163,8 +163,9 @@ export function buildRoom(o: { reduced?: boolean }): Room {
   const ceilP = paintFlat(ceil, (p) => stripe(Math.atan2(p.x, p.z) + Math.PI * 2, (Math.PI * 2) / 12, '#c3b0e4', '#f7efe2'));
   g.add(new THREE.Mesh(own(ceilP), own(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }))));
   // ---- props in ONE vertex-coloured draw: pedestal, mirror frame, shelves with kazari, stool, valance, curtain tie-backs
-  const P: Part[] = [];
-  const add = (p: Part) => P.push(p);
+  const P: Part[] = [], PM: Part[] = [], PS: Part[] = [], PT: Part[] = [];
+  let tgt = P;
+  const add = (p: Part) => tgt.push(p);
   const PED_H = 0.3;
   add(paint(new THREE.CylinderGeometry(0.72, 0.76, 0.1, 32), CREAM, T(0, 0.05, 0)));
   add(paint(new THREE.CylinderGeometry(0.62, 0.62, PED_H - 0.1, 32), '#efe4f3', T(0, 0.1 + (PED_H - 0.1) / 2, 0)));
@@ -172,9 +173,11 @@ export function buildRoom(o: { reduced?: boolean }): Room {
   add(paint(new THREE.TorusGeometry(0.73, 0.02, 6, 40), GOLD, T(0, 0.1, 0).multiply(R(Math.PI / 2, 0, 0))));
   // the crescent mirror on the back wall (z = -2.55): a thick gold frame, then the glass in front of it
   const MZ = -2.55, MY = 2.0, CR = 1.2, CI = 1.08, CO = 0.5;
+  tgt = PM;
   add(paint(extrude(crescentShape(CR, CI, CO, 1.045), 0.07, 0.02), GOLD, T(0.1, MY, MZ - 0.06)));
   for (const [sx, sy, sc] of [[-0.95, 1.25, 0.14], [-1.5, 0.25, 0.11], [-0.7, -1.2, 0.12]] as const) add(paint(extrude(starShape(sc), 0.03, 0.006), GOLD, T(sx, MY + sy, MZ + 0.0)));
   // shelves: two tall cabinets facing the middle, three tiers each, with the kazari
+  tgt = PS;
   const item = (kind: number, x: number, y: number, z: number) => {
     switch (kind) {
       case 0: // ribbon bow
@@ -215,16 +218,22 @@ export function buildRoom(o: { reduced?: boolean }): Room {
     [0.62, 1.22, 1.82].forEach((y, ri) => set[ri].forEach((kind, ci) => { const p = place(-0.27 + ci * 0.27, y + 0.05, 0.04); item(kind, p.x, p.y, p.z); }));
   }
   // the stool (lavender cushion, cream legs) at the front right
+  tgt = PT;
   const SX = -1.0, SZ = 1.25;
   add(paint(new THREE.CylinderGeometry(0.3, 0.3, 0.1, 20), '#b9a3de', T(SX, 0.46, SZ)));
   add(paint(new THREE.TorusGeometry(0.3, 0.02, 5, 20), GOLD, T(SX, 0.42, SZ).multiply(R(Math.PI / 2, 0, 0))));
   for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + 0.78; add(paint(new THREE.CylinderGeometry(0.025, 0.02, 0.42, 6), CREAM, T(SX + Math.cos(a) * 0.2, 0.21, SZ + Math.sin(a) * 0.2))); }
+  tgt = P;
   // a gold valance ring at the top of the wall
   add(paint(new THREE.TorusGeometry(RW - 0.04, 0.05, 6, 60), GOLD, T(0, HW - 0.05, 0).multiply(R(Math.PI / 2, 0, 0))));
   // the lantern's gold cap and cord
   add(box(0.015, 1.1, 0.015, GOLD, 0, 3.0, 0.2));
   const props = merge(P); own(props);
-  g.add(new THREE.Mesh(props, own(new THREE.MeshBasicMaterial({ vertexColors: true }))));
+  const vm = own(new THREE.MeshBasicMaterial({ vertexColors: true }));
+  g.add(new THREE.Mesh(props, vm));
+  // the three pieces a generated model can replace (TEMPLE-START.md section 12): mirror frame, shelves, stool; each its own merged draw, hidden when its model is in
+  const procMesh = { mirror: new THREE.Mesh(own(merge(PM)), vm), shelf: new THREE.Mesh(own(merge(PS)), vm), stool: new THREE.Mesh(own(merge(PT)), vm) };
+  for (const m of Object.values(procMesh)) g.add(m);
   // ---- the glass of the mirror (a textured crescent just in front of the frame) and the reflection's place
   const gs = crescentShape(CR, CI, CO, 1);
   const glass = new THREE.ShapeGeometry(gs, 24); own(glass);
@@ -243,7 +252,9 @@ export function buildRoom(o: { reduced?: boolean }): Room {
   const image = new THREE.Group(); image.position.set(-0.7, MY - 0.65, MZ + 0.05); g.add(image);
   let avatar: THREE.Object3D | null = null, copy: THREE.Object3D | null = null;
   const IMG_S = 0.42;
-  const triCount = () => tri(props) + tri(wallP) + tri(ceilP) + tri(floorG) + tri(glass) + 800;
+  let genTris = 0;
+  const procTris = () => Object.values(procMesh).reduce((n, m) => n + (m.visible ? tri(m.geometry) : 0), 0);
+  const triCount = () => tri(props) + procTris() + genTris + tri(wallP) + tri(ceilP) + tri(floorG) + tri(glass) + 800;
   return {
     group: g, tris: triCount, stand: new THREE.Vector3(ROOM_AT.x, PED_H, ROOM_AT.z),
     setAvatar(root, scale) {

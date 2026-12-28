@@ -635,3 +635,17 @@
 - 2026-12-28T10:11 h3d: ah-cat-setcap: image ok ¥8.69 (cost field 0.056058) 1536x1024, 165110 bytes (ledger ¥401.86)
 - 2026-12-28T10:12 h3d: ah-cat-setberet: image ok ¥8.66 (cost field 0.055893) 1536x1024, 154870 bytes (ledger ¥410.52)
 - 2026-12-28T10:12 h3d: run done: ¥51.9; ledger ¥410.52 of ¥420
+- 2026-12-28T11:32 gate: 4 job(s) to make: frshelfsheet, frstoolsheet, frdomesheet, frmirrorsheet; estimate ¥40.0; run cap ¥45; ledger ¥1177.81; total cap ¥1520
+- 2026-12-28T11:32 gate: frshelfsheet: image ok ¥8.49 (cost field 0.054749) 1536x1024, 194666 bytes (ledger ¥1186.3)
+- 2026-12-28T11:33 gate: frstoolsheet: image ok ¥8.43 (cost field 0.054389) 1536x1024, 110950 bytes (ledger ¥1194.73)
+- 2026-12-28T11:33 gate: frdomesheet: image ok ¥8.49 (cost field 0.054794) 1536x1024, 173846 bytes (ledger ¥1203.22)
+- 2026-12-28T11:34 gate: frmirrorsheet: image ok ¥8.46 (cost field 0.054589) 1536x1024, 132008 bytes (ledger ¥1211.68)
+- 2026-12-28T11:34 gate: run done: ¥33.9; ledger ¥1211.68 of ¥1520
+- 2026-12-28T11:37 gate: 2 job(s) to make: frshelftripo, frstooltripo; estimate ¥93.0; run cap ¥100; ledger ¥1211.68; total cap ¥1520
+- 2026-12-28T11:38 gate: frshelftripo: tripo ok 1395244 bytes, cost $0.3 = ¥46.5 (ledger ¥1258.18)
+- 2026-12-28T11:40 gate: frstooltripo: tripo ok 746796 bytes, cost $0.3 = ¥46.5 (ledger ¥1304.68)
+- 2026-12-28T11:40 gate: run done: ¥93.0; ledger ¥1304.68 of ¥1520
+- 2026-12-28T11:41 gate: 2 job(s) to make: frdometripo, frmirrortripo; estimate ¥93.0; run cap ¥100; ledger ¥1304.68; total cap ¥1520
+- 2026-12-28T11:42 gate: frdometripo: tripo ok 1268016 bytes, cost $0.3 = ¥46.5 (ledger ¥1351.18)
+- 2026-12-28T11:43 gate: frmirrortripo: tripo ok 997272 bytes, cost $0.3 = ¥46.5 (ledger ¥1397.68)
+- 2026-12-28T11:43 gate: run done: ¥93.0; ledger ¥1397.68 of ¥1520
