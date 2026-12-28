@@ -1,6 +1,6 @@
 // Offline measurements of the chat-3D spike (CHAT-3D.md). Software GL (swiftshader): frame times are NOT real-device numbers, draw calls / counts / cache rates / memory estimates are.
 //   node scripts/e2e/chat3d-measure.mjs <outdir> [base url, default http://localhost:8961] [viewports "390x844x3,360x780x3,430x932x3,820x1180x2"] [scenarios "list,room,close"]
-// Serves nothing itself: the harness dir (esbuild bundle of components/chat3d/Chat3dLab.tsx as lab.html + symlinks animal3d / human3d / chat3d) is served by `python3 -m http.server`.
+// Serves nothing itself: the harness dir (esbuild bundle of components/chat3d/Chat3dLab.tsx as lab.html + symlinks animal3d / chat3d) is served by `python3 -m http.server`.
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
 const { chromium } = createRequire('/opt/node-tools/')('playwright-core');
 const [out, base = 'http://localhost:8961', vps = '390x844x3,360x780x3,430x932x3,820x1180x2', scs = 'list,room,close'] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });

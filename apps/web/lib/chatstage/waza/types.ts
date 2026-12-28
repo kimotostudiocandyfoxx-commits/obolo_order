@@ -1,7 +1,7 @@
 // Chat stage: the わざ (special action) script format, version 1. A わざ is a compact, declarative JSON document: keyframe tracks for the whole body (position, squash / stretch, roll, spin, forward pitch)
 // and for the head (pitch / yaw / roll), mouth windows, mark sprites, sound cues and an optional camera hint. It is DATA, so new わざ can be mass-produced from a text description by code generation and
 // accepted only when `validateWaza` (validate.ts) passes. The runtime (sample.ts) is a pure function  sample(script, t) -> pose.
-// Units: positions are fractions of the figure's height (1.0 = the avatar's own height, so animals and humans use the same numbers), angles are radians, times are seconds.
+// Units: positions are fractions of the figure's height (1.0 = the avatar's own height, so every animal uses the same numbers), angles are radians, times are seconds.
 import type { Pose3 } from '@/lib/chat3d/motion3d';
 import type { MouthState } from '@/lib/chat3d/mouth';
 

@@ -1,5 +1,5 @@
 'use client';
-// /lab/chat3d?scenario=list|room|close&kind=dog|cat|human&det=1  — chat in 3D, feasibility spike (design/spec/moon-core/CHAT-3D.md).
+// /lab/chat3d?scenario=list|room|close&kind=dog|cat&det=1  — chat in 3D, feasibility spike (design/spec/moon-core/CHAT-3D.md).
 //  list  : 20 messages; every avatar is a cached bitmap rendered ONCE by the one shared WebGL context (memory + Cache API tiers)
 //  room  : 4 live avatars (2 speaking) in one canvas, one context, scissor viewports; mouth from the audio level, idle bounce, emotes
 //  close : one close-up, manual mouth states / emotes / test tone
@@ -14,7 +14,7 @@ import { EMOTES, type Emote } from '@/lib/chat3d/motion3d';
 
 type Scenario = 'list' | 'room' | 'close';
 const PROFILES: AvatarSpec[] = [
-  { kind: 'dog', color: 'sakura' }, { kind: 'cat', color: 'ruri' }, { kind: 'human', color: 'mint', skin: 3 }, { kind: 'dog', color: 'wakaba' }, { kind: 'human', color: 'coral', skin: 6, hair: { id: 'bob', c: 0 } }, { kind: 'cat', color: 'fuji' },
+  { kind: 'dog', color: 'sakura' }, { kind: 'cat', color: 'ruri' }, { kind: 'rabbit', color: 'mint' }, { kind: 'dog', color: 'wakaba' }, { kind: 'koala', color: 'coral' }, { kind: 'cat', color: 'fuji' },
 ];
 const LINES = ['おはよう！', '今日は何してた？', 'さっきの写真見た？', 'ふふ、いいね', 'えっ、本当に？', 'ちょっと考え中…', 'ありがとう！', 'じゃあ夜に電話しよう', 'OK、了解', 'また明日ね'];
 const pct = (a: number[], p: number) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
@@ -39,7 +39,7 @@ export function Chat3dLab() {
     let voice: { v: TestVoice; ctx: AudioContext } | null = null; const buf = new Float32Array(1024);
     const hud = document.createElement('div'); hud.style.cssText = `display:${q.get('hud') === '1' ? 'block' : 'none'};position:absolute;left:6px;bottom:6px;background:rgba(255,248,232,.8);padding:2px 4px;font:11px monospace;color:#4a3d27;z-index:5;pointer-events:none;white-space:pre`; el.appendChild(hud);
     const heap = () => ((performance as unknown as { memory?: Mem }).memory?.usedJSHeapSize ?? 0) / 1048576;
-    const gpuMB = () => { let b = 0; for (const k of loaded) b += gpuBytesPerSpecies(k === 'human' ? 'human' : 'animal'); b += MOUTH_ATLAS_BYTES; b += sr.canvas.width * sr.canvas.height * 4 * (1 + 1) * 4; /* colour + depth/stencil, 4x MSAA */ return b / 1048576; };
+    const gpuMB = () => { let b = 0; for (const k of loaded) b += gpuBytesPerSpecies('animal'); b += MOUTH_ATLAS_BYTES; b += sr.canvas.width * sr.canvas.height * 4 * (1 + 1) * 4; /* colour + depth/stencil, 4x MSAA */ return b / 1048576; };
     const api: Record<string, unknown> = {
       scenario,
       metrics: () => ({ scenario, dpr, view: [W, H], frame: { n: frameMs.length, avg: avg(frameMs), p95: pct(frameMs, 0.95), max: Math.max(0, ...frameMs) }, render: { n: renderMs.length, avg: avg(renderMs), p95: pct(renderMs, 0.95) }, heapMB: heap(), gpuMB: gpuMB(), info: sr.info(), ttfaMs: ttfa, cache: { ...cache.s, hitRate: cache.hitRate() }, ctx: { lost: sr.lostCount, restored: sr.restoredCount }, ...metricsExtra }),
@@ -58,11 +58,11 @@ export function Chat3dLab() {
       const wrap = document.createElement('div'); wrap.style.cssText = 'position:absolute;inset:36px 0 0 0;overflow:auto;background:#f3ecd9'; el.appendChild(wrap);
       const rows = Array.from({ length: 20 }, (_, i) => ({ i, p: PROFILES[i % PROFILES.length], mine: i % 3 === 2, expr: (i % 5 === 0 ? 'smile' : i % 7 === 3 ? 'small' : 'closed') as MouthState, text: LINES[i % LINES.length] }));
       const coldMs: number[] = []; let seq = Promise.resolve();
-      const keyOf = (r: (typeof rows)[0]) => `${r.p.kind}|${r.p.color}|${r.p.skin ?? '-'}|${r.expr}|bust|${px}|v1`;
+      const keyOf = (r: (typeof rows)[0]) => `${r.p.kind}|${r.p.color}|${r.expr}|bust|${px}|v1`;
       const draw = (c: HTMLCanvasElement, bm: ImageBitmap) => { const g = c.getContext('2d')!; g.clearRect(0, 0, c.width, c.height); g.drawImage(bm, 0, 0, c.width, c.height); };
       const paintRow = async (r: (typeof rows)[0], c: HTMLCanvasElement) => {
         const key = keyOf(r); const hit = await cache.get(key); if (dead) return; if (hit) { draw(c, hit); if (ttfa < 0) ttfa = performance.now() - t0; return; }
-        const a = await get(r.p, `${r.p.kind}|${r.p.skin ?? '-'}|snap`); if (dead) return; const s0 = performance.now(); a.setColour(r.p.color); a.freeze(r.expr); const cv = sr.snapshot(a, 'bust', px, bg); const bm = await cache.put(key, cv); coldMs.push(performance.now() - s0); draw(c, bm); if (ttfa < 0) ttfa = performance.now() - t0;
+        const a = await get(r.p, `${r.p.kind}|snap`); if (dead) return; const s0 = performance.now(); a.setColour(r.p.color); a.freeze(r.expr); const cv = sr.snapshot(a, 'bust', px, bg); const bm = await cache.put(key, cv); coldMs.push(performance.now() - s0); draw(c, bm); if (ttfa < 0) ttfa = performance.now() - t0;
       };
       const build = () => {
         wrap.innerHTML = ''; seq = Promise.resolve();

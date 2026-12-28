@@ -3,7 +3,6 @@ import { desc, eq } from 'drizzle-orm';
 import {
   FACE_PHOTO_CONSENT_VERSION,
   ProfilePutBody,
-  canonicalHumanSpec,
   TIER_RULES,
   ageTierOf,
   birthProblem,
@@ -38,17 +37,12 @@ export const tierOfUser = (u: Pick<UserRow, 'birthYear' | 'birthMonth'>, now: Da
 const planetAvatarOf = (u: UserRow): AvatarDto | null => avatarOf(u);
 function avatarOf(u: UserRow): AvatarDto | null {
   if (u.avatarKind === 'face') return { kind: 'face', id: null };
-  if (u.avatarKind === 'human' && u.avatarHuman) return { kind: 'human', id: null };
   if ((u.avatarKind === 'mask' || u.avatarKind === 'animal' || u.avatarKind === 'fullmask') && u.avatarId) return { kind: u.avatarKind, id: u.avatarId };
   return null;
 }
 
 /** the look of an animal avatar (omitted = none stored = ふつう; never present for any other avatar kind, so every older response stays byte-for-byte the same) */
-const lookField = (u: UserRow): { avatarLook?: ProfileDto['avatarLook']; humanSpec?: ProfileDto['humanSpec'] } => ({
-  ...((u.avatarKind === 'animal' || u.avatarKind === 'human') && u.avatarLook ? { avatarLook: u.avatarLook as ProfileDto['avatarLook'] } : {}),
-  // the parts of a human (migration 0022); omitted for every other kind, so every older response stays byte-for-byte the same
-  ...(u.avatarKind === 'human' && u.avatarHuman ? { humanSpec: u.avatarHuman } : {}),
-});
+const lookField = (u: UserRow): { avatarLook?: ProfileDto['avatarLook'] } => (u.avatarKind === 'animal' && u.avatarLook ? { avatarLook: u.avatarLook as ProfileDto['avatarLook'] } : {});
 
 export async function profileDto(d: ProfileDeps, u: UserRow): Promise<ProfileDto> {
   const now = d.clock();
@@ -94,8 +88,6 @@ export const publicProfileOf = (u: UserRow, mediaBase = ''): PublicProfileDto =>
   head3d: head3dOfRow(u, mediaBase),
 });
 
-/** key-order independent JSON (a jsonb column returns its keys in its own order) */
-const stable = (v: unknown): string => (Array.isArray(v) ? `[${v.map(stable).join(',')}]` : v && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stable((v as Record<string, unknown>)[k])}`).join(',')}}` : JSON.stringify(v));
 const bad = (field: string, reason: string) => new CoreError('BAD_REQUEST', `Invalid ${field}`, undefined, { field, reason });
 
 function parseBody(raw: unknown) {
@@ -172,13 +164,7 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
       if (body.earsId) throw bad('earsId', 'not_allowed');
     }
     // the look belongs to an animal avatar only (the colour is memberColor, the animal is the avatar id)
-    if (body.avatarLook && a.kind !== 'animal' && a.kind !== 'human') throw bad('avatarLook', 'not_allowed');
-    // the human maker: the parts are required with the kind and refused without it. Every tier may pick it (no photo is involved). The ears are the spec's; a separate earsId is not accepted.
-    if (a.kind === 'human') {
-      if (!body.humanSpec) throw bad('humanSpec', 'required');
-      if (body.earsId) throw bad('earsId', 'not_allowed');
-    } else if (body.humanSpec) throw bad('humanSpec', 'not_allowed');
-    const human = a.kind === 'human' && body.humanSpec ? canonicalHumanSpec(body.humanSpec) : null;
+    if (body.avatarLook && a.kind !== 'animal') throw bad('avatarLook', 'not_allowed');
 
     const next = {
       displayName: nm.name,
@@ -187,14 +173,13 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
       memberColor: body.memberColor,
       robeStyle: body.robeStyle,
       avatarKind: a.kind,
-      avatarId: a.kind === 'face' || a.kind === 'human' ? null : a.id,
+      avatarId: a.kind === 'face' ? null : a.id,
       glassesId: a.kind === 'face' ? body.glassesId ?? null : null,
       glassesWear: a.kind === 'face' ? body.glassesWear ?? null : null,
-      earsId: a.kind === 'face' ? body.earsId ?? null : human ? human.ears : null,
-      avatarLook: a.kind === 'animal' || a.kind === 'human' ? body.avatarLook ?? null : null,
-      avatarHuman: human,
+      earsId: a.kind === 'face' ? body.earsId ?? null : null,
+      avatarLook: a.kind === 'animal' ? body.avatarLook ?? null : null,
     };
-    const unchanged = (Object.keys(next) as (keyof typeof next)[]).every((k) => (k === 'avatarHuman' ? stable(cur[k] ?? null) === stable(next[k]) : cur[k] === next[k])) && cur.profileCompletedAt != null;
+    const unchanged = (Object.keys(next) as (keyof typeof next)[]).every((k) => cur[k] === next[k]) && cur.profileCompletedAt != null;
     let out = cur;
     if (!unchanged) {
       [out] = await tx.update(users).set({ ...next, profileCompletedAt: cur.profileCompletedAt ?? now, updatedAt: now }).where(eq(users.id, viewerId)).returning();

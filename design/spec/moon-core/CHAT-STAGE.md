@@ -1,3 +1,5 @@
+> **Human avatar removed (2026-12-28):** the human model, its mouth entry (`mouth.json` has the 8 animals only), the human lab options (chat3d lab, waza lab: cat / dog / koala) and the human loader branch were removed with the scrapped human avatar (PROFILE-HUMAN-3D.md). Every mention of the human below is historical; the animals are unchanged. The chat stage's scripted "me" and "yura" are now a koala and a rabbit.
+
 # Chat as a stage (みたてのチャット): design + interactive prototype
 
 Owner idea (approved to design and prototype): the chat is not a chat-app list of bubbles. It is a **stage** in the way a classic turn-based RPG battle is staged (inspiration for the *composition* only: the partner stands in front of you, your own back is at the bottom, a message window and a command window sit under the scene). Nothing is taken from any existing game: no assets, fonts, sounds, wording or frame shapes. The look is the Moon's own (night sky, moon ground, cream brush-painted windows, crescent marks).

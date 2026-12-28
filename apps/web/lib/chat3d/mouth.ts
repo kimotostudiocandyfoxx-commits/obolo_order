@@ -1,5 +1,5 @@
 // Chat 3D spike (CHAT-3D.md): mouth states for the profile models without touching their loaders or shaders.
-// The baked ω of dog / cat / human sits in the albedo atlas (a jigsaw of small islands, so UV-space overlays are not safe: other islands would receive the glyph).
+// The baked ω of the animals sits in the albedo atlas (a jigsaw of small islands, so UV-space overlays are not safe: other islands would receive the glyph).
 // Instead the glyph is a planar decal in OBJECT space: the fragment shader gets the object-space position and normal (two extra varyings added by patching the shader strings),
 // maps them into the ω's frame (centre, half width hw, rotation from mouth.json) and draws the state glyph from a tiny procedural atlas (3 cells x 360x240 px, RGB = ink / interior / tongue coverage, opaque like the other textures).
 // The baked ω is erased where it is ink (texel darker than the flat skin colour) by the amount 1 - weight(closed); weight(closed) = 1 skips everything (the baked ω is the closed state).
@@ -7,7 +7,7 @@ import * as THREE from 'three';
 
 export const MOUTH_STATES = ['closed', 'small', 'wide', 'smile'] as const;
 export type MouthState = (typeof MOUTH_STATES)[number];
-/** glyph box in units of the ω's half width hw: x -1.8..1.8, y +0.7 (top) .. -1.7 (bottom), y up. Every model's ω is 2 hw wide and ~0.6 hw tall (measured: hh / hw = 0.29 on dog, cat, human). */
+/** glyph box in units of the ω's half width hw: x -1.8..1.8, y +0.7 (top) .. -1.7 (bottom), y up. Every model's ω is 2 hw wide and ~0.6 hw tall (measured: hh / hw = 0.29 on the animals). */
 export const GLYPH = { w: 3.6, top: 0.7, bottom: -1.7, px: 100 } as const;
 export type MouthCalibJson = { centre: [number, number, number]; hw: number; hh: number; rot: number; ink: [number, number, number]; fill: [number, number, number] };
 
@@ -57,7 +57,7 @@ const GLSL_BLOCK = /* glsl */ `
 export type MouthDecal = {
   /** weights of closed / small / wide / smile (sum 1); closed = 1 shows the baked ω untouched */
   setWeights(w: [number, number, number, number]): void;
-  /** ink colour (sRGB 0..1) and the flat skin colour used to erase the baked ω (human: follows the skin tone) */
+  /** ink colour (sRGB 0..1) and the flat skin colour used to erase the baked ω */
   setColours(c: { ink?: [number, number, number]; flat?: [number, number, number] }): void;
   dispose(): void;
 };
@@ -65,7 +65,7 @@ const byte3 = (a: number[]): [number, number, number] => [a[0] / 255, a[1] / 255
 let sharedAtlas: THREE.CanvasTexture | null = null;
 export const mouthAtlasTexture = () => (sharedAtlas ??= (() => { const t = new THREE.CanvasTexture(paintMouthAtlas()); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; })());
 
-/** patches a ShaderMaterial of the animal / human loaders (their fragment shader ends with `gl_FragColor = vec4(c * sh, 1.0);` and `varying vec2 vUv` ...): additive, same file untouched */
+/** patches a ShaderMaterial of the animal loader (their fragment shader ends with `gl_FragColor = vec4(c * sh, 1.0);` and `varying vec2 vUv` ...): additive, same file untouched */
 export function installMouth(mat: THREE.ShaderMaterial, cal: MouthCalibJson): MouthDecal {
   if (!mat.fragmentShader.includes('gl_FragColor = vec4(c * sh, 1.0);') || !mat.vertexShader.includes('gl_Position =')) throw new Error('chat3d: unexpected profile shader, cannot install the mouth decal');
   let f = mat.fragmentShader, v = mat.vertexShader;

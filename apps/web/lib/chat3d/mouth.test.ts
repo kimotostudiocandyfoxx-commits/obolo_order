@@ -5,7 +5,7 @@ import { GLYPH } from './mouth';
 // the calibrated ω of every profile model (public/chat3d/mouth.json, written by scripts/e2e/chat3d-calibrate.mjs): sanity ranges, so a bad re-calibration (wrong blob picked) fails in CI
 const table = JSON.parse(readFileSync(new URL('../../public/chat3d/mouth.json', import.meta.url), 'utf8')) as Record<string, { centre: number[]; hw: number; hh: number; rot: number; ink: number[]; fill: number[] }>;
 describe('mouth.json', () => {
-  it('has the 8 animals and the human base', () => { expect(Object.keys(table).sort()).toEqual(['cat', 'deer', 'dog', 'hamster', 'human', 'koala', 'rabbit', 'sheep', 'wolf']); });
+  it('has the 8 animals', () => { expect(Object.keys(table).sort()).toEqual(['cat', 'deer', 'dog', 'hamster', 'koala', 'rabbit', 'sheep', 'wolf']); });
   it('each ω is a small, wide, near-horizontal blob on the face line below the lenses', () => {
     for (const [k, c] of Object.entries(table)) {
       expect(c.hw, k).toBeGreaterThan(0.012); expect(c.hw, k).toBeLessThan(0.045);

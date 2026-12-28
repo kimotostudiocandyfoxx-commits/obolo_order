@@ -1,5 +1,5 @@
 {
- "yen": 1110.16,
+ "yen": 1177.81,
  "entries": [
   {
    "id": "s0a",
@@ -292,6 +292,54 @@
    "kind": "tripo",
    "yen": 46.5,
    "usd": 0.3
+  },
+  {
+   "id": "frext_a",
+   "kind": "image",
+   "yen": 8.55,
+   "usd": 0.055193
+  },
+  {
+   "id": "frext_b",
+   "kind": "image",
+   "yen": 8.56,
+   "usd": 0.055248
+  },
+  {
+   "id": "frext_c",
+   "kind": "image",
+   "yen": 8.57,
+   "usd": 0.055268
+  },
+  {
+   "id": "frint_a",
+   "kind": "image",
+   "yen": 8.58,
+   "usd": 0.055328
+  },
+  {
+   "id": "frint_b",
+   "kind": "image",
+   "yen": 8.6,
+   "usd": 0.055458
+  },
+  {
+   "id": "frint_c",
+   "kind": "image",
+   "yen": 8.6,
+   "usd": 0.055468
+  },
+  {
+   "id": "frprops",
+   "kind": "image",
+   "yen": 7.63,
+   "usd": 0.049247
+  },
+  {
+   "id": "frui",
+   "kind": "image",
+   "yen": 8.56,
+   "usd": 0.055228
   }
  ]
 }
