@@ -596,3 +596,9 @@
 - 2026-12-28T07:20 h3d: 1 job(s) to make: ah-cat-bob-tripo; estimate ¥47.0; run cap ¥50; ledger ¥200.02; total cap ¥298.3
 - 2026-12-28T07:21 h3d: ah-cat-bob-tripo: tripo ok 1318096 bytes, cost $0.3 = ¥46.5 (ledger ¥246.52)
 - 2026-12-28T07:21 h3d: run done: ¥46.5; ledger ¥246.52 of ¥298.3
+- 2026-12-28T07:25 h3d: 4 job(s) to make: ah-cat-fluffy, ah-cat-wavy, ah-cat-sweep, ah-cat-bun; estimate ¥38.0; run cap ¥40; ledger ¥246.52; total cap ¥298.3
+- 2026-12-28T07:25 h3d: ah-cat-fluffy: image ok ¥8.61 (cost field 0.055528) 1536x1024, 167600 bytes (ledger ¥255.13)
+- 2026-12-28T07:26 h3d: ah-cat-wavy: image ok ¥8.60 (cost field 0.055503) 1536x1024, 164146 bytes (ledger ¥263.73)
+- 2026-12-28T07:26 h3d: ah-cat-sweep: image ok ¥8.63 (cost field 0.055653) 1536x1024, 156006 bytes (ledger ¥272.36)
+- 2026-12-28T07:27 h3d: ah-cat-bun: image ok ¥8.61 (cost field 0.055548) 1536x1024, 138248 bytes (ledger ¥280.97)
+- 2026-12-28T07:27 h3d: run done: ¥34.4; ledger ¥280.97 of ¥298.3
