@@ -2,6 +2,10 @@
 // Memory tier: LRU by bytes (width x height x 4). Persistent tier: Cache API (name below) holding PNG blobs under a synthetic URL; survives reloads, not shared with other origins.
 export type SnapStats = { hitMem: number; hitDisk: number; miss: number; puts: number; evicted: number; bytes: number; entries: number };
 const CACHE_NAME = 'chat3d-snap-v1';
+/** the pose a snapshot is rendered in: part of every key, so bitmaps of the old bind-pose (unskinned) renders can never answer for the idle-pose ones. Bump when the idle pose changes. */
+export const SNAP_POSE = 'idle1';
+export type SnapKeyIn = { kind: string; color: string; expr: string; preset: string; px: number };
+export const snapKey = (k: SnapKeyIn, pose: string = SNAP_POSE) => `${k.kind}|${k.color}|${k.expr}|${k.preset}|${k.px}|${pose}|v2`;
 const url = (key: string) => `https://chat3d.invalid/snap/${encodeURIComponent(key)}`;
 
 export class SnapshotCache {
