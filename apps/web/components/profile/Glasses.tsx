@@ -86,7 +86,7 @@ type Ear = { kind: 'pointed' | 'floppy' | 'long' | 'round' | 'tuft' | 'sheep' | 
 const EARS: Record<EarId, Ear> = {
   dog: { kind: 'floppy', fill: '#a8662f' }, cat: { kind: 'pointed', fill: '#b5a089', inner: '#f3a9b4' }, bear: { kind: 'round', fill: '#8d5b30', inner: '#d9a877' },
   rabbit: { kind: 'long', fill: '#efe1cf', inner: '#f4b0bb' }, deer: { kind: 'leaf', fill: '#c98f5a', inner: '#f3b7b0' }, sheep: { kind: 'sheep', fill: '#f1e8d2', inner: '#e6a39c' },
-  wolf: { kind: 'pointed', fill: '#8b909c', inner: '#d8d4cc' }, hamster: { kind: 'round', fill: '#d9a45f', inner: '#f3c9c0', r: 20 }, koala: { kind: 'round', fill: '#b9bcc4', inner: '#f0e2e0', r: 30 }, tiger: { kind: 'round', fill: '#e8923a', inner: '#fff0d6', r: 22 },
+  wolf: { kind: 'pointed', fill: '#8b909c', inner: '#d8d4cc' }, tiger: { kind: 'round', fill: '#e8923a', inner: '#fff0d6', r: 22 },
 };
 function EarArt({ e }: { e: Ear }) {
   const st = { stroke: FRAME, strokeWidth: 4.5, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };

@@ -17,13 +17,11 @@ const ADULT: [number, number] = [2000, 1], HS: [number, number] = [2010, 6], JH:
 const start = (b: [number, number]) => run(initialDefaultDraft(), { t: 'name', v: 'ももこ' }, { t: 'birth', year: b[0], month: b[1] });
 
 describe('default profile flow: steps', () => {
-  it('name > birth > type > animal > colour > look > confirm (the human maker added the type step; an older core has none)', () => {
+  it('name > birth > animal > colour > look > confirm', () => {
     let d = initialDefaultDraft();
-    expect(stepsFor(d, NOW)).toEqual(['name', 'birth', 'dpType', 'dpAnimal', 'dpColour', 'dpLook', 'confirm']);
-    expect(stepsFor({ ...d, noHuman: true }, NOW)).toEqual(['name', 'birth', 'dpAnimal', 'dpColour', 'dpLook', 'confirm']);
+    expect(stepsFor(d, NOW)).toEqual(['name', 'birth', 'dpAnimal', 'dpColour', 'dpLook', 'confirm']);
     d = run(d, { t: 'name', v: 'ももこ' }, { t: 'next', now: NOW }); expect(d.step).toBe('birth');
-    d = run(d, { t: 'birth', year: ADULT[0], month: ADULT[1] }, { t: 'next', now: NOW }); expect(d.step).toBe('dpType');
-    expect(canAdvance(d, NOW)).toBe(false); d = run(d, { t: 'dpType', v: 'animal' }, { t: 'next', now: NOW }); expect(d.step).toBe('dpAnimal');
+    d = run(d, { t: 'birth', year: ADULT[0], month: ADULT[1] }, { t: 'next', now: NOW }); expect(d.step).toBe('dpAnimal');
     expect(canAdvance(d, NOW)).toBe(false); // no animal yet
     expect(reduce(d, { t: 'next', now: NOW }).step).toBe('dpAnimal');
     d = run(d, { t: 'dpAnimal', id: 'cat' }, { t: 'next', now: NOW }); expect(d.step).toBe('dpColour');
@@ -59,17 +57,12 @@ describe('default profile flow: steps', () => {
     }
     expect(n).toBe(192);
   });
-  it('elementary and high school use it too; junior high (no animal by the tier table) makes a human; an older core keeps junior high on the older mask flow', () => {
-    for (const b of [EL, HS]) { const d = start(b); expect(d.mode).toBe('default'); expect(stepsFor(d, NOW)).toContain('dpAnimal'); }
-    const jh = start(JH);
-    expect(jh.mode).toBe('human'); expect(stepsFor(jh, NOW)).not.toContain('dpType'); expect(stepsFor(jh, NOW)).toContain('hpSkin');
-    const old = run({ ...initialDefaultDraft(), noHuman: true }, { t: 'name', v: 'ももこ' }, { t: 'birth', year: JH[0], month: JH[1] });
-    expect(old.mode).toBeUndefined(); expect(stepsFor(old, NOW)).toEqual(['name', 'birth', 'face', 'colour', 'confirm']);
-    // an adult who picked an animal and then changes the birth to junior high goes to the human steps; the animal pick is kept for when the birth is corrected
+  it('EVERY tier gets the identical flow (elementary, junior high, high school, adult): name, birth, animal, colour, look, confirm', () => {
+    for (const b of [EL, JH, HS, ADULT]) { const d = start(b); expect(d.mode).toBe('default'); expect(stepsFor(d, NOW)).toEqual(['name', 'birth', 'dpAnimal', 'dpColour', 'dpLook', 'confirm']); }
+    // changing the birth to another tier keeps the animal the member picked and the mode
     const d = run(start(ADULT), { t: 'dpAnimal', id: 'cat' }, { t: 'birth', year: JH[0], month: JH[1] });
-    expect(d.mode).toBe('human'); expect(d.animal).toBe('cat');
-    expect(reduce(d, { t: 'birth', year: ADULT[0], month: ADULT[1] })).toMatchObject({ mode: 'default', kind: null }); // and gets the type choice back when the birth is corrected
-    expect(stepsFor(reduce(d, { t: 'birth', year: EL[0], month: EL[1] }), NOW)).toContain('dpLook');
+    expect(d.mode).toBe('default'); expect(d.animal).toBe('cat');
+    for (const b of [EL, JH, HS, ADULT]) expect(run(start(b), { t: 'dpAnimal', id: 'cat' }).animal).toBe('cat');
   });
   it('the paid photo profile: offered from the animal step to adults only; back returns to the animal step', () => {
     const a = run(start(ADULT), { t: 'dpAnimal', id: 'cat' }, { t: 'colour', id: 'ruri' });
@@ -145,10 +138,10 @@ describe('default profile: mock adapter and core adapter', () => {
       expect(await ad.get()).toMatchObject({ ok: true, value: { avatar: { kind: 'animal', id: a }, avatarLook: 'soft' } });
     }
   });
-  it('a look needs an animal avatar and a known id; junior high still cannot take an animal', async () => {
+  it('a look needs an animal avatar and a known id; junior high takes an animal like everyone', async () => {
     expect(await adapter().put(input({ avatarLook: 'fierce' }))).toMatchObject({ ok: false, error: { field: 'avatarLook', reason: 'invalid' } });
     expect(await adapter().put(input({ avatar: { kind: 'fullmask', id: 'oni' }, avatarLook: 'soft' }))).toMatchObject({ ok: false, error: { field: 'avatarLook', reason: 'not_allowed' } });
-    expect(await adapter().put(input({ birth: { year: 2013, month: 6 } }))).toMatchObject({ ok: false, error: { code: 'AGE_RESTRICTED' } });
+    expect(await adapter().put(input({ birth: { year: 2013, month: 6 } }))).toMatchObject({ ok: true });
     const none = await adapter().put(input({ avatarLook: undefined }));
     expect(none).toMatchObject({ ok: true, value: { avatarLook: null } }); // omitted = ふつう
   });

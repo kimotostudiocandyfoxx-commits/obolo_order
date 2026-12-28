@@ -1,3 +1,4 @@
+// KEPT AFTER THE HUMAN AVATAR WAS SCRAPPED (shared, relocate later): the h9 style-matching gates (scripts/profileart/h9/style_gates.mjs) read this file and the animal hair palette cites styleMatch.ts as its rule; the rest of lib/human3d was removed (history: git log -- apps/web/lib/human3d).
 // Human 3D round 9: STYLE MATCHING of the 3D hair (and, optionally, the body parts) to the soft felt look of the body / animal fur (PROFILE-HUMAN-3D.md "Round 9").
 // Treatments are shader options switched by ONE global mode (lab URL param ?hs=, default 'all'); every material registers itself and re-reads the mode, so the lab / harness can flip it at run time.
 //   soft    (T1) colour softening: soft hair palette (no pure black: warm black-brown floor), painted contrast compressed, shadows = a darker + redder version of the hair hue (3-stop gradient map), floor guard

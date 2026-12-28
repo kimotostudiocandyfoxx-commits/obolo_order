@@ -1,5 +1,5 @@
-// Mouth evidence: (1) the 4 mouth states of dog / cat / human (head close-up and bust) as contact sheets, (2) a frame-stepped video of the test tone driving the mouth (the tone is muxed in), (3) the real WebAudio AnalyserNode path (state-change statistics).
-//   node scripts/e2e/chat3d-mouth.mjs <outdir> [base url] [kind dog|cat|human] ; needs ffmpeg, sharp (M3D_TOOLS)
+// Mouth evidence: (1) the 4 mouth states of dog / cat (head close-up and bust) as contact sheets, (2) a frame-stepped video of the test tone driving the mouth (the tone is muxed in), (3) the real WebAudio AnalyserNode path (state-change statistics).
+//   node scripts/e2e/chat3d-mouth.mjs <outdir> [base url] [kind dog|cat] ; needs ffmpeg, sharp (M3D_TOOLS)
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
 const { chromium } = createRequire('/opt/node-tools/')('playwright-core');
 const [out, base = 'http://localhost:8961', kind = 'dog', sec = '6', fps = '15'] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });

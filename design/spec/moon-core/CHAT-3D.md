@@ -1,3 +1,5 @@
+> **Human avatar removed (2026-12-28):** the human model, its mouth entry (`mouth.json` has the 8 animals only), the human lab options (chat3d lab, waza lab: cat / dog / koala) and the human loader branch were removed with the scrapped human avatar (PROFILE-HUMAN-3D.md). Every mention of the human below is historical; the animals are unchanged. The chat stage's scripted "me" and "yura" are now a koala and a rabbit.
+
 # Chat in 3D: feasibility spike (mouth states, motion, many avatars)
 
 Owner question: the whole product moves to 3D; the chat avatars were 2D because fitting expressions and mouth movement to each person's 3D head was hard. With ONE unified face (the mouth is the same ω for everyone) and eyes hidden by the sunglasses, the expression is only **mouth state + head / body motion**. Can the chat be 3D too?

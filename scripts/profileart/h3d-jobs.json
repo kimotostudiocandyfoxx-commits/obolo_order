@@ -1,6 +1,6 @@
 {
  "approved": true,
- "totalCapYen": 360,
+ "totalCapYen": 420,
  "note": "owner approved the human 3D spike, new money, cap 150 yen with its own ledger spent-h3d.json | animal-hair experiment: cap raised to 298.30 (owner approved +150 for animal hair paid comparison)",
  "jobs": [
   {
@@ -418,6 +418,132 @@
     1024
    ],
    "estYen": 9.5
+  },
+  {
+   "id": "ah-cat-afro2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture. The reference picture is the approved bald TURNAROUND SHEET of ONE chibi cat character with a big round head, soft felt-like fur, round gold-rimmed black sunglasses and a hooded robe (three full-body views in one row: FRONT, exact SIDE view facing LEFT, BACK) used for 3D modelling. Make the SAME sheet again, identical layout, identical views, scale, ground line, head position and size, identical body, robe, hood, tail, ears, face, sunglasses, pink blush cheeks and small omega mouth, but now the character WEARS cute stylised hair like a soft wig: a cute big AFRO PUFF made of MANY distinct large soft curl clumps: the outline is lumpy and scalloped like a cloud with a dozen clearly visible big bumps (NOT a smooth circle), deep darker gaps between the clumps, about one and a half head widths wide, a small curly fringe well above the sunglasses, the ears poke out of the cloud in front. Big simple soft shapes, like a pom-pom of felt or yarn. The hair is painted in ONE flat warm mid-brown (chestnut) colour, with soft darker brown clump lines and a soft lighter brown sheen band, so that it can be recoloured later; thin warm brown ink outline like the rest of the picture. The hair sits closely on the round head and attaches with a clean soft hairline; it never covers the sunglasses or the mouth. The animal's EARS stay fully visible and come out IN FRONT of the hair (the hair parts neatly around the ear roots). The shape in the SIDE view and the BACK view must match the FRONT view (same hairstyle seen from the side and from behind, orthographic, no perspective, no three-quarter turns). The hair hides the nape completely (no gap between hair and hood). NO hat, NO accessories except plain ties where the style needs them. Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.",
+   "refs": [
+    "@catsheet"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6
+  },
+  {
+   "id": "ah-cat-ahoge2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture. The reference picture is the approved bald TURNAROUND SHEET of ONE chibi cat character with a big round head, soft felt-like fur, round gold-rimmed black sunglasses and a hooded robe (three full-body views in one row: FRONT, exact SIDE view facing LEFT, BACK) used for 3D modelling. Make the SAME sheet again, identical layout, identical views, scale, ground line, head position and size, identical body, robe, hood, tail, ears, face, sunglasses, pink blush cheeks and small omega mouth, but now the character WEARS cute stylised hair like a soft wig: a cute SHORT ROUND BOB with a BIG BOLD AHOGE: a soft round short bob ending at the chin with short blunt bangs above the sunglasses, and one single THICK curly AHOGE tuft standing up from the top of the head between the ears, as tall as one third of the head height and as thick as a thumb (about one tenth of the head width), with one clear big loop at the tip, painted in the same hair colour. Big simple soft shapes, like felt or yarn. The hair is painted in ONE flat warm mid-brown (chestnut) colour, with soft darker brown clump lines and a soft lighter brown sheen band, so that it can be recoloured later; thin warm brown ink outline like the rest of the picture. The hair sits closely on the round head and attaches with a clean soft hairline; it never covers the sunglasses or the mouth. The animal's EARS stay fully visible and come out IN FRONT of the hair (the hair parts neatly around the ear roots). The shape in the SIDE view and the BACK view must match the FRONT view (same hairstyle seen from the side and from behind, orthographic, no perspective, no three-quarter turns). The hair hides the nape completely (no gap between hair and hood). NO hat, NO accessories except plain ties where the style needs them. Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.",
+   "refs": [
+    "@catsheet"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6
+  },
+  {
+   "id": "ah-cat-braids2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture. The reference picture is the approved bald TURNAROUND SHEET of ONE chibi cat character with a big round head, soft felt-like fur, round gold-rimmed black sunglasses and a hooded robe (three full-body views in one row: FRONT, exact SIDE view facing LEFT, BACK) used for 3D modelling. Make the SAME sheet again, identical layout, identical views, scale, ground line, head position and size, identical body, robe, hood, tail, ears, face, sunglasses, pink blush cheeks and small omega mouth, but now the character WEARS cute stylised hair like a soft wig: cute TWIN BRAIDS: hair parted in the middle with short straight bangs above the sunglasses, a smooth cap of hair on the head and back, and two very THICK chunky plaited braids (clear fat plait segments, each braid as wide as a quarter of the head) hanging down at each side of the face in FRONT of the shoulders only as far as the chest, with round blunt ends tied with big round ties. Big simple soft shapes, like felt or yarn. The hair is painted in ONE flat warm mid-brown (chestnut) colour, with soft darker brown clump lines and a soft lighter brown sheen band, so that it can be recoloured later; thin warm brown ink outline like the rest of the picture. The hair sits closely on the round head and attaches with a clean soft hairline; it never covers the sunglasses or the mouth. The animal's EARS stay fully visible and come out IN FRONT of the hair (the hair parts neatly around the ear roots). The shape in the SIDE view and the BACK view must match the FRONT view (same hairstyle seen from the side and from behind, orthographic, no perspective, no three-quarter turns). The hair hides the nape completely (no gap between hair and hood). NO hat, NO accessories except plain ties where the style needs them. Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.",
+   "refs": [
+    "@catsheet"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6
+  },
+  {
+   "id": "ah-cat-capbeanie",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture. The reference picture is the approved bald TURNAROUND SHEET of ONE chibi cat character with a big round head, soft felt-like fur, round gold-rimmed black sunglasses and a hooded robe (three full-body views in one row: FRONT, exact SIDE view facing LEFT, BACK) used for 3D modelling. Make the SAME sheet again, identical layout, identical views, scale, ground line, head position and size, identical body, robe, hood, tail, ears, face, sunglasses, pink blush cheeks and small omega mouth, but now the character WEARS a cute hat: a chunky knit BEANIE with a thick folded cuff (clear rib lines) that sits just above the sunglasses and goes down to the ear level at the sides and back, a rounded top and one round pom-pom on top. NO hair: the bare head, face sides and nape show the plain animal fur as in the reference. The hat is painted in ONE flat soft sky blue colour (light blue, about #8fc2e6) with soft darker blue seam / knit lines and a soft lighter sheen, so that it can be recoloured later; thin warm ink outline like the rest of the picture; felt / knit storybook look, big simple soft shapes. The hat sits snugly on the round head over the crown; the animal's two EARS come OUT through two neat round ear holes in the hat and stay fully visible IN FRONT of the hat fabric. The hat never covers the sunglasses or the mouth (its front edge stays above the sunglasses). The shape in the SIDE view and the BACK view must match the FRONT view (the same hat seen exactly from the side and exactly from behind, orthographic, no perspective, no three-quarter turns). Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.",
+   "refs": [
+    "@catsheet"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.65
+  },
+  {
+   "id": "ah-cat-capcap",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture. The reference picture is the approved bald TURNAROUND SHEET of ONE chibi cat character with a big round head, soft felt-like fur, round gold-rimmed black sunglasses and a hooded robe (three full-body views in one row: FRONT, exact SIDE view facing LEFT, BACK) used for 3D modelling. Make the SAME sheet again, identical layout, identical views, scale, ground line, head position and size, identical body, robe, hood, tail, ears, face, sunglasses, pink blush cheeks and small omega mouth, but now the character WEARS a cute hat: a soft baseball CAP: a rounded six-panel crown with a small button on top and one short curved BRIM (visor) sticking straight forward above the sunglasses (the brim is clearly visible pointing forward in the side view, and as a thin curved shape in the front view), the cap sits on the head with the back band at the nape level. NO hair: the bare head, face sides and nape show the plain animal fur as in the reference. The hat is painted in ONE flat soft sky blue colour (light blue, about #8fc2e6) with soft darker blue seam / knit lines and a soft lighter sheen, so that it can be recoloured later; thin warm ink outline like the rest of the picture; felt / knit storybook look, big simple soft shapes. The hat sits snugly on the round head over the crown; the animal's two EARS come OUT through two neat round ear holes in the hat and stay fully visible IN FRONT of the hat fabric. The hat never covers the sunglasses or the mouth (its front edge stays above the sunglasses). The shape in the SIDE view and the BACK view must match the FRONT view (the same hat seen exactly from the side and exactly from behind, orthographic, no perspective, no three-quarter turns). Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.",
+   "refs": [
+    "@catsheet"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.65
+  },
+  {
+   "id": "ah-cat-capberet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture. The reference picture is the approved bald TURNAROUND SHEET of ONE chibi cat character with a big round head, soft felt-like fur, round gold-rimmed black sunglasses and a hooded robe (three full-body views in one row: FRONT, exact SIDE view facing LEFT, BACK) used for 3D modelling. Make the SAME sheet again, identical layout, identical views, scale, ground line, head position and size, identical body, robe, hood, tail, ears, face, sunglasses, pink blush cheeks and small omega mouth, but now the character WEARS a cute hat: a soft flat BERET: a wide round soft pancake-shaped felt hat tilted a little to one side, with a short stalk on top, a thin band round the head just above the sunglasses and above the ears. NO hair: the bare head, face sides and nape show the plain animal fur as in the reference. The hat is painted in ONE flat soft sky blue colour (light blue, about #8fc2e6) with soft darker blue seam / knit lines and a soft lighter sheen, so that it can be recoloured later; thin warm ink outline like the rest of the picture; felt / knit storybook look, big simple soft shapes. The hat sits snugly on the round head over the crown; the animal's two EARS come OUT through two neat round ear holes in the hat and stay fully visible IN FRONT of the hat fabric. The hat never covers the sunglasses or the mouth (its front edge stays above the sunglasses). The shape in the SIDE view and the BACK view must match the FRONT view (the same hat seen exactly from the side and exactly from behind, orthographic, no perspective, no three-quarter turns). Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.",
+   "refs": [
+    "@catsheet"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.65
+  },
+  {
+   "id": "ah-cat-setbeanie",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture. The reference picture is the approved bald TURNAROUND SHEET of ONE chibi cat character with a big round head, soft felt-like fur, round gold-rimmed black sunglasses and a hooded robe (three full-body views in one row: FRONT, exact SIDE view facing LEFT, BACK) used for 3D modelling. Make the SAME sheet again, identical layout, identical views, scale, ground line, head position and size, identical body, robe, hood, tail, ears, face, sunglasses, pink blush cheeks and small omega mouth, but now the character WEARS a cute hat: a chunky knit BEANIE with a thick folded cuff (clear rib lines) that sits just above the sunglasses and goes down to the ear level at the sides and back, a rounded top and one round pom-pom on top, TOGETHER WITH hair that comes OUT FROM UNDER the beanie cuff: short soft bangs peeking out below the cuff and ending above the sunglasses, soft side locks falling in front of the cheeks, and one fluffy low PONYTAIL tied with a small pink round tie low at the back of the head, falling to the shoulder blades; the hair is painted in ONE flat warm mid-brown (chestnut) colour with soft darker clump lines, nothing of the hair is on top of the beanie. The hat is painted in ONE flat soft sky blue colour (light blue, about #8fc2e6) with soft darker blue seam / knit lines and a soft lighter sheen, so that it can be recoloured later; thin warm ink outline like the rest of the picture; felt / knit storybook look, big simple soft shapes. The hat sits snugly on the round head over the crown; the animal's two EARS come OUT through two neat round ear holes in the hat and stay fully visible IN FRONT of the hat fabric. The hat never covers the sunglasses or the mouth (its front edge stays above the sunglasses). The shape in the SIDE view and the BACK view must match the FRONT view (the same hat seen exactly from the side and exactly from behind, orthographic, no perspective, no three-quarter turns). Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.",
+   "refs": [
+    "@catsheet"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.65
+  },
+  {
+   "id": "ah-cat-setcap",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture. The reference picture is the approved bald TURNAROUND SHEET of ONE chibi cat character with a big round head, soft felt-like fur, round gold-rimmed black sunglasses and a hooded robe (three full-body views in one row: FRONT, exact SIDE view facing LEFT, BACK) used for 3D modelling. Make the SAME sheet again, identical layout, identical views, scale, ground line, head position and size, identical body, robe, hood, tail, ears, face, sunglasses, pink blush cheeks and small omega mouth, but now the character WEARS a cute hat: a soft baseball CAP: a rounded six-panel crown with a small button on top and one short curved BRIM (visor) sticking straight forward above the sunglasses (the brim is clearly visible pointing forward in the side view, and as a thin curved shape in the front view), the cap sits on the head with the back band at the nape level, TOGETHER WITH hair that comes OUT FROM UNDER the cap: two thick fluffy TWIN TAILS tied low at each side of the head behind the ears with small pink round ties and falling to the shoulders with softly curled ends, short soft bangs peeking out below the cap front above the sunglasses; the hair is painted in ONE flat warm mid-brown (chestnut) colour with soft darker clump lines, nothing of the hair is on top of the cap. The hat is painted in ONE flat soft sky blue colour (light blue, about #8fc2e6) with soft darker blue seam / knit lines and a soft lighter sheen, so that it can be recoloured later; thin warm ink outline like the rest of the picture; felt / knit storybook look, big simple soft shapes. The hat sits snugly on the round head over the crown; the animal's two EARS come OUT through two neat round ear holes in the hat and stay fully visible IN FRONT of the hat fabric. The hat never covers the sunglasses or the mouth (its front edge stays above the sunglasses). The shape in the SIDE view and the BACK view must match the FRONT view (the same hat seen exactly from the side and exactly from behind, orthographic, no perspective, no three-quarter turns). Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.",
+   "refs": [
+    "@catsheet"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.65
+  },
+  {
+   "id": "ah-cat-setberet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture. The reference picture is the approved bald TURNAROUND SHEET of ONE chibi cat character with a big round head, soft felt-like fur, round gold-rimmed black sunglasses and a hooded robe (three full-body views in one row: FRONT, exact SIDE view facing LEFT, BACK) used for 3D modelling. Make the SAME sheet again, identical layout, identical views, scale, ground line, head position and size, identical body, robe, hood, tail, ears, face, sunglasses, pink blush cheeks and small omega mouth, but now the character WEARS a cute hat: a soft flat BERET: a wide round soft pancake-shaped felt hat tilted a little to one side, with a short stalk on top, a thin band round the head just above the sunglasses and above the ears, TOGETHER WITH a BOB haircut that comes OUT FROM UNDER the beret: a smooth rounded chin-length bob with short straight bangs just above the sunglasses, the sides come down in front of the cheeks and the back covers the nape, the ends turned in softly; the hair is painted in ONE flat warm mid-brown (chestnut) colour with soft darker clump lines, nothing of the hair is on top of the beret. The hat is painted in ONE flat soft sky blue colour (light blue, about #8fc2e6) with soft darker blue seam / knit lines and a soft lighter sheen, so that it can be recoloured later; thin warm ink outline like the rest of the picture; felt / knit storybook look, big simple soft shapes. The hat sits snugly on the round head over the crown; the animal's two EARS come OUT through two neat round ear holes in the hat and stay fully visible IN FRONT of the hat fabric. The hat never covers the sunglasses or the mouth (its front edge stays above the sunglasses). The shape in the SIDE view and the BACK view must match the FRONT view (the same hat seen exactly from the side and exactly from behind, orthographic, no perspective, no three-quarter turns). Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.",
+   "refs": [
+    "@catsheet"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.65
   }
  ]
 }

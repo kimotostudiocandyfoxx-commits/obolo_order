@@ -23,6 +23,9 @@ if __name__ == '__main__':
             m = m | head[ROW0:ROW1]
         # bleed the hair luminance outwards (so the mip chain / bilinear filter never mixes in the white background)
         idx = ndi.distance_transform_edt(~m0, return_distances=False, return_indices=True); lb = l[tuple(idx)]
+        # round 3: the hull is the shape, the painted mask only trims its (one voxel generous) rim: grow the alpha cut AH_DIL px outwards (tile px, ~1.1 mm each) so the cut never lands INSIDE the hull rim (white fur slivers at the hairline); the luminance is already bled outwards
+        md_ = float(os.environ.get('AH_DIL', '8'))
+        if md_ > 0: m = ndi.distance_transform_edt(~m0) <= md_
         R = np.clip(lb / mean * 128, 0, 255); G = m * 255.0
         import os as _os
         tp = f'{md}/tie{v}.png'; Bc = (np.asarray(Image.open(tp)) > 127)[ROW0:ROW1] * 255.0 if _os.path.exists(tp) else np.zeros_like(G)   # B = hair tie / bow (recoloured by the palette tie colour)

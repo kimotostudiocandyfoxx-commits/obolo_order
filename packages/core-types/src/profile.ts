@@ -52,8 +52,8 @@ export const ROBE_STYLES = ['whitish', 'full'] as const;
 export const RobeStyle = z.enum(ROBE_STYLES);
 export type RobeStyle = z.infer<typeof RobeStyle>;
 
-/** `human` (the human maker, migration 0022) = a person built from parts, stored as `humanSpec`, always with one of the 8 animal ears; `fullmask` (added) = a mask that hides the whole face; the only kind a junior-high member may pick (candidate list, art decides the final menu) */
-export const AVATAR_KINDS = ['face', 'mask', 'animal', 'fullmask', 'human'] as const;
+/** `animal` is open to EVERY age tier (owner 2026-12-28); `mask` / `fullmask` / `face` are legacy: still stored and shown for existing members, no longer offered when creating a profile. `fullmask` = a mask that hides the whole face */
+export const AVATAR_KINDS = ['face', 'mask', 'animal', 'fullmask'] as const;
 export type AvatarKind = (typeof AVATAR_KINDS)[number];
 
 /*
@@ -92,53 +92,6 @@ export type EarsId = z.infer<typeof EarsId>;
 export const AVATAR_LOOK_IDS = ['soft', 'normal', 'bold'] as const;
 export const AvatarLookId = z.enum(AVATAR_LOOK_IDS);
 export type AvatarLookId = z.infer<typeof AvatarLookId>;
-/**
- * THE HUMAN MAKER (design/spec/moon-core/PROFILE-HUMAN-PARTS.md, PROFILE-FLOW.md "Human maker"): avatar kind `human` = `{ kind: 'human', id: null }` + a strict, versioned `humanSpec` (below); the robe colour is
- * `memberColor`, the look is `avatarLook`, the ears are `humanSpec.ears` (and `earsId` in the answer, so an older client can at least draw the animal ears). The ids below are the parts of the web's catalog
- * (apps/web/public/profile-human/catalog.json); a pin test keeps the two equal. Append-only: NEVER remove or rename an id (an unknown id is drawn as nothing by the web).
- */
-export const HUMAN_SPEC_VERSION = 1;
-/** the head contour: since round 5 EVERY human has the one unified mochi head (the maker has no contour step); `round` / `wide` / `slim` are the retired round-3 ids, still accepted so an old saved spec stays valid (drawn as mochi) */
-export const HUMAN_CONTOUR_IDS = ['round', 'wide', 'slim', 'mochi'] as const;
-export const HUMAN_CONTOUR_DEFAULT = 'mochi' as const;
-export const HUMAN_HAIR_IDS = ['hair-bob', 'hair-boxbraids', 'hair-braids', 'hair-bun', 'hair-buzz', 'hair-cornrows', 'hair-curls', 'hair-elder', 'hair-fade', 'hair-locs', 'hair-long', 'hair-pixie', 'hair-ponytail', 'hair-puffs', 'hair-short', 'hair-spacebuns', 'hair-twintails', 'hair-twists', 'hair-undercut', 'hair-wavy'] as const;
-export const HUMAN_BEARD_IDS = ['beard-chinstrap', 'beard-full', 'beard-goatee', 'beard-handlebar', 'beard-long', 'beard-moustache', 'beard-mutton', 'beard-stubble'] as const;
-export const HUMAN_COVER_IDS = ['cover-bandana', 'cover-beanie', 'cover-beret', 'cover-cap', 'cover-headband', 'cover-skullcap', 'hijab', 'turban'] as const;
-export const HUMAN_MARK_IDS = ['mark-agelines', 'mark-birthmark', 'mark-freckles', 'mark-moles', 'mark-vitiligo'] as const;
-/** the animal ears of a human: the 8 of the animal avatars */
-export const HUMAN_EARS_IDS = ['dog', 'cat', 'rabbit', 'sheep', 'wolf', 'deer', 'hamster', 'koala'] as const;
-export const HUMAN_LIMITS = { skins: 12, hairColours: 14, clothColours: 12, marksMax: 3 } as const;
-/** covers that leave the hair visible (every other cover hides the hair sprite; the stored hair choice stays) */
-export const HUMAN_COVERS_KEEP_HAIR = ['cover-skullcap', 'cover-headband'] as const;
-const hairColour = z.number().int().min(0).max(HUMAN_LIMITS.hairColours - 1);
-export const HumanSpec = z
-  .object({
-    v: z.literal(HUMAN_SPEC_VERSION),
-    /** 0..11, light to dark */
-    skin: z.number().int().min(0).max(HUMAN_LIMITS.skins - 1),
-    /** optional, default 'mochi' (the one head; the maker never asks) */
-    contour: z.enum(HUMAN_CONTOUR_IDS).optional(),
-    /** null = bald */
-    hair: z.object({ id: z.enum(HUMAN_HAIR_IDS), c: hairColour }).strict().nullable(),
-    /** facial hair; c = a hair colour or 'same' (as the hair) */
-    facial: z.object({ id: z.enum(HUMAN_BEARD_IDS), c: z.union([hairColour, z.literal('same')]) }).strict().nullable(),
-    /** head covering; c = a cloth colour or 'robe' (the member colour) */
-    cover: z.object({ id: z.enum(HUMAN_COVER_IDS), c: z.union([z.number().int().min(0).max(HUMAN_LIMITS.clothColours - 1), z.literal('robe')]) }).strict().nullable(),
-    /** skin marks: distinct, at most 3 */
-    marks: z.array(z.enum(HUMAN_MARK_IDS)).max(HUMAN_LIMITS.marksMax).refine((m) => new Set(m).size === m.length, 'marks must be distinct'),
-    ears: z.enum(HUMAN_EARS_IDS),
-  })
-  .strict();
-export type HumanSpec = z.infer<typeof HumanSpec>;
-/** the stored form: marks in catalog order (one spec, one string), the contour filled in (absent = 'mochi') */
-export const canonicalHumanSpec = (s: HumanSpec): HumanSpec => ({ ...s, contour: s.contour ?? HUMAN_CONTOUR_DEFAULT, marks: [...s.marks].sort((a, b) => HUMAN_MARK_IDS.indexOf(a) - HUMAN_MARK_IDS.indexOf(b)) });
-/** what GET /v1/profile/options serves so a screen renders whatever the server knows */
-export const HumanPartsDto = z.object({
-  v: z.literal(HUMAN_SPEC_VERSION), contours: z.array(z.string()), hair: z.array(z.string()), beard: z.array(z.string()), cover: z.array(z.string()), marks: z.array(z.string()), ears: z.array(z.string()),
-  skins: z.number(), hairColours: z.number(), clothColours: z.number(), marksMax: z.number(),
-});
-export type HumanPartsDto = z.infer<typeof HumanPartsDto>;
-export const humanParts = (): HumanPartsDto => ({ v: HUMAN_SPEC_VERSION, contours: [...HUMAN_CONTOUR_IDS], hair: [...HUMAN_HAIR_IDS], beard: [...HUMAN_BEARD_IDS], cover: [...HUMAN_COVER_IDS], marks: [...HUMAN_MARK_IDS], ears: [...HUMAN_EARS_IDS], skins: HUMAN_LIMITS.skins, hairColours: HUMAN_LIMITS.hairColours, clothColours: HUMAN_LIMITS.clothColours, marksMax: HUMAN_LIMITS.marksMax });
 export const AVATAR_CATALOG = { mask: MASK_IDS, animal: ANIMAL_IDS, fullmask: FULLMASK_IDS } as const;
 
 /** what the screen sends */
@@ -147,7 +100,6 @@ export const AvatarInput = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('animal'), id: z.enum(ANIMAL_IDS) }).strict(),
   z.object({ kind: z.literal('fullmask'), id: z.enum(FULLMASK_IDS) }).strict(),
   z.object({ kind: z.literal('face') }).strict(),
-  z.object({ kind: z.literal('human') }).strict(),
 ]);
 export type AvatarInput = z.infer<typeof AvatarInput>;
 /** what the server returns (face has `id: null`) */
@@ -156,7 +108,6 @@ export const AvatarDto = z.union([
   z.object({ kind: z.literal('animal'), id: z.string() }),
   z.object({ kind: z.literal('fullmask'), id: z.string() }),
   z.object({ kind: z.literal('face'), id: z.null() }),
-  z.object({ kind: z.literal('human'), id: z.null() }),
 ]);
 export type AvatarDto = z.infer<typeof AvatarDto>;
 
@@ -214,10 +165,10 @@ export interface TierRule {
   purchases: 'needs_guardian_consent' | 'allowed';
 }
 export const TIER_RULES: Record<AgeTier, TierRule> = {
-  elementary: { planets: false, avatarKinds: ['animal', 'fullmask', 'human'], faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' },
-  junior_high: { planets: true, avatarKinds: ['face', 'fullmask', 'human'], faceNeedsGuardianPermission: true, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' },
-  high_school: { planets: true, avatarKinds: ['face', 'mask', 'animal', 'fullmask', 'human'], faceNeedsGuardianPermission: true, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' },
-  adult: { planets: true, avatarKinds: ['face', 'mask', 'animal', 'fullmask', 'human'], faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: true, purchases: 'allowed' },
+  elementary: { planets: false, avatarKinds: ['animal', 'fullmask'], faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' },
+  junior_high: { planets: true, avatarKinds: ['face', 'animal', 'fullmask'], faceNeedsGuardianPermission: true, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' },
+  high_school: { planets: true, avatarKinds: ['face', 'mask', 'animal', 'fullmask'], faceNeedsGuardianPermission: true, faceMoonOnly: false, foreheadGlassesAllowed: false, purchases: 'needs_guardian_consent' },
+  adult: { planets: true, avatarKinds: ['face', 'mask', 'animal', 'fullmask'], faceNeedsGuardianPermission: false, faceMoonOnly: false, foreheadGlassesAllowed: true, purchases: 'allowed' },
 };
 
 export interface ProfileFlags {
@@ -296,8 +247,6 @@ export const ProfilePutBody = z
     planetAvatar: z.discriminatedUnion('kind', [z.object({ kind: z.literal('mask'), id: z.enum(MASK_IDS) }).strict(), z.object({ kind: z.literal('animal'), id: z.enum(ANIMAL_IDS) }).strict()]).optional(),
     /** the look of an `animal` avatar (soft | normal | bold); allowed only with avatar.kind 'animal'; omitted / null = ふつう (Phase D, migration 0021) */
     avatarLook: AvatarLookId.nullable().optional(),
-    /** with avatar.kind 'human' ONLY (required there): the parts of the person (migration 0022). The look above applies to a human too. */
-    humanSpec: HumanSpec.optional(),
   })
   .strict();
 export type ProfilePutBody = z.infer<typeof ProfilePutBody>;
@@ -325,8 +274,6 @@ export const ProfileDto = z.object({
   earsId: EarsId.nullable(),
   /** the look of an animal avatar; null / absent = ふつう (older cores do not send it) */
   avatarLook: AvatarLookId.nullable().optional(),
-  /** the parts of a human avatar (absent for every other kind and on an older core) */
-  humanSpec: HumanSpec.optional(),
   /** true when a birth year AND month are stored (the PUT may then leave `birth` out) */
   birthSet: z.boolean(),
   ageTier: z.enum(AGE_TIERS).nullable(),
@@ -360,7 +307,6 @@ export const PublicProfileDto = z.object({
   glassesWear: GlassesWear.nullable(),
   earsId: EarsId.nullable(),
   avatarLook: AvatarLookId.nullable().optional(),
-  humanSpec: HumanSpec.optional(),
   figureUrl: z.string().nullable().optional(),
   figureThumbUrl: z.string().nullable().optional(),
   figureVersion: z.number().int().nullable().optional(),
@@ -380,8 +326,6 @@ export const ProfileOptionsDto = z.object({
   ears: z.array(EarsId),
   /** the looks an animal avatar may have (Phase D); absent on an older core: the web then keeps the look on the device only */
   avatarLooks: z.array(AvatarLookId).optional(),
-  /** the human maker's parts (migration 0022 deployed); absent on an older core: the web then hides the human choice */
-  humanParts: HumanPartsDto.optional(),
   ageTiers: z.array(z.object({ tier: z.enum(AGE_TIERS), minAge: z.number(), maxAge: z.number().nullable(), planets: z.boolean(), avatarKinds: z.array(z.enum(AVATAR_KINDS)), faceNeedsGuardianPermission: z.boolean(), faceMoonOnly: z.boolean(), foreheadGlassesAllowed: z.boolean(), purchases: z.enum(['needs_guardian_consent', 'allowed']) })),
   birth: z.object({ minAge: z.number(), maxAge: z.number() }),
   facePhoto: z.boolean(),
@@ -401,7 +345,6 @@ export function profileOptions(flags: ProfileFlags): ProfileOptionsDto {
     glassesWear: [...GLASSES_WEARS],
     ears: [...ANIMAL_IDS],
     avatarLooks: [...AVATAR_LOOK_IDS],
-    humanParts: humanParts(),
     ageTiers: AGE_TIERS.map((tier) => ({ tier, minAge: TIER_AGE_RANGES[tier][0], maxAge: TIER_AGE_RANGES[tier][1], ...TIER_RULES[tier], avatarKinds: [...TIER_RULES[tier].avatarKinds] })),
     birth: { minAge: MIN_AGE, maxAge: MAX_AGE },
     facePhoto: flags.facePhoto,

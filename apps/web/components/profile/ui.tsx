@@ -8,7 +8,8 @@ import { FONT, StandInCtx, type Tokens } from './theme';
 export { StandInCtx };
 import { ART } from '@/lib/moonchat/faceBoxes';
 import { Accessories, type Acc } from './Glasses';
-import { isFigureToken, useFigureTokenUrl } from '@/lib/profile/figureToken';
+import { useDefaultFigureUrl } from '@/lib/profile/defaultFigureClient';
+import { parseDpToken } from '@/lib/profile/defaultFigure';
 
 export const TAP = 44;
 
@@ -38,13 +39,13 @@ export function Disc({ t, seed, size, on, children, onClick, label, fill }: { t:
 export function MoonDots({ t, step, total }: { t: Tokens; step: number; total: number }) {
   const id = useId().replace(/:/g, '');
   return (
-    <div role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step + 1} aria-label="すすみぐあい" data-dots={total} style={{ display: 'flex', gap: total > 8 ? 3 : 10, alignItems: 'center', justifyContent: 'center' }}>
+    <div role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step + 1} aria-label="すすみぐあい" style={{ display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'center' }}>
       {Array.from({ length: total }, (_, i) => {
         const r = i === step ? 9 : 7, c = 11;
         const lit = i < step ? 1 : i === step ? 0.5 : 0;
         const dx = (1 - lit) * 2 * r;
         return (
-          <svg key={i} width={total > 8 ? 17 : 22} height={total > 8 ? 17 : 22} viewBox="0 0 22 22" aria-hidden data-dot={i < step ? 'done' : i === step ? 'now' : 'next'}>
+          <svg key={i} width={22} height={22} viewBox="0 0 22 22" aria-hidden data-dot={i < step ? 'done' : i === step ? 'now' : 'next'}>
             <defs><clipPath id={`${id}c${i}`}><circle cx={c} cy={c} r={r} /></clipPath></defs>
             <circle cx={c} cy={c} r={r} fill="none" stroke={i > step ? t.dotOff : t.dotOn} strokeWidth={1.8} />
             {lit > 0 && <g clipPath={`url(#${id}c${i})`}><circle cx={c + dx} cy={c} r={r} fill={t.dotOn} /></g>}
@@ -64,8 +65,8 @@ export function Figure({ t, spec, h, id: idProp, shadow = true, style, acc = nul
   const ctxId = useContext(StandInCtx);
   const id = idProp ?? ctxId;
   // a default animal profile (`dp:` token) is already in the member's colour and look: composed once, drawn as is (never recoloured again); nothing is drawn until it is ready
-  const dp = isFigureToken(generated);
-  const dpUrl = useFigureTokenUrl(generated);
+  const dp = !!parseDpToken(generated);
+  const dpUrl = useDefaultFigureUrl(generated);
   const url = dp ? (dpUrl ?? '') : generated ?? `/lab/chibi2d/${id}.webp`;
   const map = useRecoloured(spec && !dp ? [url] : [], spec && !dp ? spec : null);
   const src = dp ? dpUrl : spec ? map[url] : url;

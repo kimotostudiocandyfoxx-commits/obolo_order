@@ -39,7 +39,7 @@ export class SharedRenderer {
     const w = Math.min(px, this.maxW), h = Math.min(px, this.maxH); this.renderer.info.reset(); this.drawOne(a, 0, 0, w, h, preset, bg);
     const out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d')!.drawImage(this.canvas, 0, this.canvas.height - h, w, h, 0, 0, w, h); return out;
   }
-  /** one-time per avatar / colour: renders the closed mouth small and reads the skin colour just below the ω, so the shader can erase the baked ω with exactly the surrounding tone (the human recolour and the animals' shading make a computed flat colour visibly off).
+  /** one-time per avatar / colour: renders the closed mouth small and reads the skin colour just below the ω, so the shader can erase the baked ω with exactly the surrounding tone (the animals' shading make a computed flat colour visibly off).
    *  Costs one readPixels (a GPU sync): do it at avatar creation, not per frame. */
   measureFill(a: Avatar): [number, number, number] | null {
     const cal = a.cal; if (!cal) return null; const px = 192, r = this.renderer; a.freeze('closed'); a.setFill([1, 1, 1]); this.drawOne(a, 0, 0, px, px, 'head');
@@ -62,5 +62,5 @@ export class SharedRenderer {
   dispose() { this.renderer.dispose(); }
 }
 /** GPU memory estimate for the textures a species set holds (bytes): albedo 1024^2, three masks 512^2, mouth atlas 1080 x 240, RGBA8, mipmaps x 4/3 (no mips on the atlas) */
-export const gpuBytesPerSpecies = (kind: 'animal' | 'human') => Math.round((1024 * 1024 * 4 + 3 * 512 * 512 * 4) * (4 / 3) + (kind === 'human' ? 2 * 512 * 512 * 4 * (4 / 3) : 0));
+export const gpuBytesPerSpecies = (_kind: 'animal' = 'animal') => Math.round((1024 * 1024 * 4 + 3 * 512 * 512 * 4) * (4 / 3));
 export const MOUTH_ATLAS_BYTES = 1080 * 240 * 4;

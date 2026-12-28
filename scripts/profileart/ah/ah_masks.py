@@ -28,7 +28,7 @@ def fill_ears(m, v):
 def tie_ok(c, m):
     # a tie / bow ball: compact (fills > 55 % of its bbox), 20..90 px wide and high, above the shoulders, touching the hair mask
     ys, xs = np.where(c); h, w = np.ptp(ys) + 1, np.ptp(xs) + 1
-    return c.sum() >= 40 and 12 <= h <= 90 and 12 <= w <= 90 and c.sum() / (h * w) > 0.55 and ys.max() < 330 and ring_hair(c, m) >= 0.45
+    return c.sum() >= 40 and 10 <= h <= 90 and 10 <= w <= 90 and c.sum() / (h * w) > 0.55 and ys.max() < 400 and ring_hair(c, m) >= float(os.environ.get("AH_TIE_RING", 0.45))
 def masks(path, bald=None):
     A = np.asarray(Image.open(path).convert('RGB')).astype(float); H, S, V = hsv(A)
     key = (H > 8) & (H < 54) & (S > 52) & (V > 55) & (V < 235)
@@ -37,10 +37,11 @@ def masks(path, bald=None):
         key &= ~ndi.binary_dilation(bkey, iterations=3)   # whiskers / frames / tassels of the bald sheet itself
     rows = np.arange(A.shape[0])[:, None]; key &= rows < 540
     # hair ties / bows: pink-red, bright, saturated, and NOT already pink on the bald sheet (ear insides, cheeks): they belong to the hair mask (no hole at the tail root) and get their own 'tie' mask (atlas B)
-    pink = lambda h_, s_, v_: ((h_ > 330) | (h_ < 8)) & (s_ > 62) & (v_ > 225)
+    TS_, TV_ = float(os.environ.get('AH_TIE_S', 58)), float(os.environ.get('AH_TIE_V', 215))   # round 3: a little looser (the small pony / sweep ties are paler and only ~15 px wide)
+    pink = lambda h_, s_, v_: ((h_ > 330) | (h_ < 8)) & (s_ > TS_) & (v_ > TV_)
     tie = pink(H, S, V) & (rows < 400)
     if bald: bph, bps, bpv = hsv(Bd); tie &= ~ndi.binary_dilation(((bph > 320) | (bph < 10)) & (bps > 40) & (bpv > 150), iterations=5)
-    yy_, xx_ = np.ogrid[-7:8, -7:8]; tie = ndi.binary_opening(tie, (xx_ * xx_ + yy_ * yy_) <= 49)   # balls (~34 px) survive, strips / ear edges (< 14 px wide) do not
+    TR_ = int(os.environ.get('AH_TIE_OPEN', 4)); yy_, xx_ = np.ogrid[-TR_:TR_ + 1, -TR_:TR_ + 1]; tie = ndi.binary_opening(tie, (xx_ * xx_ + yy_ * yy_) <= TR_ * TR_)   # balls (~34 px) survive, strips / ear edges (< 14 px wide) do not
     dark = np.zeros(A.shape[:2], bool)
     if bald:
         dark = ndi.binary_dilation((Bd.max(axis=2) < 95) & (rows < 400), iterations=4)   # the sunglasses lenses of the bald sheet (+ mouth): never hair (fill_holes below would otherwise merge them into the mask)

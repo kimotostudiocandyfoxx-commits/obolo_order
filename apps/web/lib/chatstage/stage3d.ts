@@ -1,5 +1,5 @@
 // Chat stage: ONE WebGL canvas, ONE scene, ONE camera. The partner(s) stand in the middle distance; YOUR avatar is the same 3D model turned 180 deg and placed nearer the camera and lower (back view).
-// Reuses lib/chat3d read-only: loadAvatar (animal3d / human3d, mouth decal), SharedRenderer (its renderer / scene / camera), Lipsync, the idle / talk poses.
+// Reuses lib/chat3d read-only: loadAvatar (animal3d, mouth decal), SharedRenderer (its renderer / scene / camera), Lipsync, the idle / talk poses.
 import * as THREE from 'three';
 import { SharedRenderer } from '@/lib/chat3d/sharedRenderer';
 import { loadAvatar, type Avatar, type AvatarSpec } from '@/lib/chat3d/avatar';

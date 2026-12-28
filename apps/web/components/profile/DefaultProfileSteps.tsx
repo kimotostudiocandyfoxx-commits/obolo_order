@@ -14,7 +14,7 @@ import { PlateButton, TAP } from './ui';
  * The three steps of the DEFAULT profile (Phase D, design/spec/moon-core/PROFILE-FLOW.md): animal (8 cards) > colour (8 swatches) > look (3 options), plus the confirm summary and the
  * welcome picture. One big preview stays in the same place on all of them and updates live; the choices sit under it (thumb reach on a phone). Plain, few words, no glow.
  */
-export const stageH = (wide: boolean) => (wide ? 'min(46vh, 480px)' : 'min(40vh, 340px)');
+const stageH = (wide: boolean) => (wide ? 'min(46vh, 480px)' : 'min(40vh, 340px)');
 
 export const DpTitle = ({ t, children, sub }: { t: Tokens; children: ReactNode; sub?: ReactNode }) => (
   <div style={{ textAlign: 'left', padding: '6px 4px 10px' }}>
@@ -52,7 +52,7 @@ export function FaceChip({ src, size }: { src: string; size?: number }) {
   );
 }
 
-export const ring = (t: Tokens, r: number | string = '50%', inset = -5): CSSProperties => ({ position: 'absolute', inset, borderRadius: r, border: `4px solid ${t.ring}`, outline: `2px solid ${t.ringLine}`, pointerEvents: 'none' });
+const ring = (t: Tokens, r: number | string = '50%', inset = -5): CSSProperties => ({ position: 'absolute', inset, borderRadius: r, border: `4px solid ${t.ring}`, outline: `2px solid ${t.ringLine}`, pointerEvents: 'none' });
 
 /** step 1: choose one of 8 animals */
 export function DpAnimalStep({ t, animal, colour, look, onPick, wide, photoEntry }: { t: Tokens; animal: ProfileAnimalId | null; colour: MemberColorId | null; look: LookId; onPick: (a: ProfileAnimalId) => void; wide: boolean; photoEntry?: { onClick: () => void } | null }) {

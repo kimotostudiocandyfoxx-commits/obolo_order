@@ -1,9 +1,9 @@
 // Offline: finds the baked ω mouth of each profile model and writes apps/web/public/chat3d/mouth.json (see apps/web/lib/chat3d/mouthCalib.ts).
-//   node scripts/e2e/chat3d-calibrate.mjs <harness url, default http://localhost:8961/calib.html> <out json> [dog,cat,human,...]
+//   node scripts/e2e/chat3d-calibrate.mjs <harness url, default http://localhost:8961/calib.html> <out json> [dog,cat,...]
 // The harness page is built with esbuild from scripts/chat3d/calib-entry.ts (see design/spec/moon-core/CHAT-3D.md, "how to reproduce"). Software GL is fine, only ray casts run.
 import { createRequire } from 'node:module'; import { writeFileSync } from 'node:fs';
 const { chromium } = createRequire('/opt/node-tools/')('playwright-core');
-const [url = 'http://localhost:8961/calib.html', out = 'apps/web/public/chat3d/mouth.json', list = 'dog,cat,human'] = process.argv.slice(2);
+const [url = 'http://localhost:8961/calib.html', out = 'apps/web/public/chat3d/mouth.json', list = 'dog,cat'] = process.argv.slice(2);
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
 const p = await (await b.newContext()).newPage(); await p.goto(url); await p.waitForFunction(() => window.__ready);
 const table = {}, log = {};

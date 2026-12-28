@@ -8,5 +8,5 @@ b scripts/chat3d/lab-entry.tsx lab.js; b scripts/chat3d/states-entry.ts states.j
 echo '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><body style="margin:0"><div id=root></div><script type=module src=lab.js></script>' > $O/lab.html
 echo '<!doctype html><meta charset=utf-8><body><script type=module src=states.js></script>' > $O/states.html
 echo '<!doctype html><meta charset=utf-8><body><script type=module src=calib.js></script>' > $O/calib.html
-for d in animal3d human3d chat3d; do [ -e $O/$d ] || ln -s $W/apps/web/public/$d $O/$d; done
+for d in animal3d chat3d; do [ -e $O/$d ] || ln -s $W/apps/web/public/$d $O/$d; done
 echo "built into $O; serve: (cd $O && python3 -m http.server 8961)"
