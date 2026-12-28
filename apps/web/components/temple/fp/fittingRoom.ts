@@ -58,11 +58,16 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
   const { x: cx, z: cz } = BOOTH_AT;
   const P: Part[] = [], hulls: Part[] = [];
   const hullOf = (geo: Part) => { const h = geo.index ? geo.toNonIndexed() : geo.clone(); for (const k of Object.keys(h.attributes)) if (k !== 'position' && k !== 'normal') h.deleteAttribute(k); hulls.push(h); };
-  const add = (geo: Part, hull = false) => { P.push(geo); if (hull) hullOf(geo); };
+  // the booth stands on a cream podium (the hall has a low plinth at this spot; the podium hides it and makes the booth a little stage)
+  const Y0 = 0.72, lift = new THREE.Matrix4().makeTranslation(0, Y0 - 0.1, 0);
+  const add = (geo: Part, hull = false) => { geo.applyMatrix4(lift); P.push(geo); if (hull) hullOf(geo); };
+  const addRaw = (geo: Part, hull = false) => { P.push(geo); if (hull) hullOf(geo); };
   const fx = cx + BD; // the front plane of the opening
   const HW = 1.55, OP = 0.98, PH = 3.15; // half width of the booth, half width of the opening, post height
   // floor step and the warm inside (a soft pink rug on cream)
-  add(box(BD + 0.55, 0.1, 2 * HW + 0.3, CREAM, cx + (BD + 0.55) / 2, 0, cz), true);
+  addRaw(box(BD, Y0, 2 * HW + 0.3, CREAM, cx + BD / 2, 0, cz), true);
+  addRaw(box(0.5, Y0 / 2, 2 * HW + 0.3, '#efe4f3', cx + BD + 0.25, 0, cz), true);
+  addRaw(box(BD + 0.02, 0.05, 2 * HW + 0.36, GOLD, cx + BD / 2 + 0.01, Y0, cz));
   add(paint(new THREE.CylinderGeometry(0.62, 0.62, 0.04, 24), '#f3d6e2', T(cx + 0.8, 0.12, cz)));
   // side cloth walls and the back cloth: lavender / cream stripes (crisp, one colour per face), the inside is lighter than the outside
   for (const s of [-1, 1]) add(paintFlat(new THREE.BoxGeometry(BD, PH, 0.1, 14, 1, 1), (p) => stripe(p.x + 20, 0.2, LAV, CREAM), T(cx + BD / 2, 0.1 + PH / 2, cz + s * HW)));
@@ -88,7 +93,7 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
   for (const s of [-1, 1]) {
     for (let i = 0; i < 8; i++) {
       const zc = cz + s * (OP - 0.02 + i * 0.075 - 0.0), w = 0.1, off = i % 2 ? 0.05 : 0;
-      add(box(0.05, PH - 0.12 - Math.abs(i - 3.5) * 0.02, w, i === 7 ? CREAM : i % 2 ? LAVD : LAV, fx + 0.1 + off, 0.1, zc));
+      add(box(0.05, PH - 0.12, w, i === 7 ? CREAM : i % 2 ? LAVD : LAV, fx + 0.1 + off, 0.1, zc));
     }
     add(box(0.05, 0.06, 0.62, GOLD, fx + 0.16, 1.15, cz + s * (OP + 0.28)));
     add(paint(new THREE.SphereGeometry(0.09, 8, 6), GOLD, T(fx + 0.17, 1.08, cz + s * (OP + 0.02))));

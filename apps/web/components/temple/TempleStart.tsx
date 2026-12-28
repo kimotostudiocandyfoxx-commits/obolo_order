@@ -22,6 +22,7 @@ import { MonbanDialog } from './fp/MonbanDialog';
 import { BOOTH_AT, BOOTH_FRONT, ROOM_AT, buildBooth, buildRoom, type Booth, type Room } from './fp/fittingRoom';
 import { StartFallback } from './fp/StartFallback';
 import { plate } from './TempleUi';
+import { getBrushCover, releaseBrushCover } from '@/components/moon3d/brushCover';
 
 /**
  * TempleStart: the real start of the story as ONE interactive scene (design/spec/moon-core/TEMPLE-START.md). First person (eye height, no avatar yet) through the gate, MONBAN's reception, the door and the hall to the
@@ -63,6 +64,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const rig = useRef<FpState>(newFp(GATE_START.x, GATE_START.z, 0));
   const goal = useRef<Goal | null>(null);
   const fpArea = useRef<Area | null>(null);
+  const monSolid = useRef<{ x: number; z: number; r: number } | null>(null);
   const trans = useRef<'door' | 'curtain' | 'exit' | 'room-in' | null>(null);
   const roomRef = useRef<Room | null>(null);
   const boothRef = useRef<Booth | null>(null);
@@ -73,7 +75,6 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const roomFrom = useRef<{ pos: THREE.Vector3; look: THREE.Vector3 } | null>(null);
   const dragYaw = useRef(0), dragging = useRef<number | null>(null);
   const objRef = useRef<HTMLDivElement>(null);
-  const reLabelRef = useRef<HTMLDivElement>(null);
   const hintOnce = useRef(false);
   const worldT = useRef(0);
 
@@ -107,8 +108,10 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     const isGate = areaId === 'gate';
     const area = areaFor(areaId, true);
     // the first-person walking area: wider than the overhead one (the walker may go between the columns, up to the booth), MONBAN is a solid at the gate
+    const monS = { ...MONBAN_SPOT, r: 0.6 };
+    monSolid.current = isGate ? monS : null;
     const fpa: Area = isGate
-      ? { ...area, bounds: { ...area.bounds, z0: -27.2 }, solids: [...area.solids, { ...MONBAN_SPOT, r: 0.6 }] }
+      ? { ...area, bounds: { ...area.bounds, z0: -27.2 }, solids: [...area.solids, monS] }
       : { ...area, bounds: { x0: -3.95, x1: 5.0, z0: -12.5, z1: 13.4 }, solids: area.solids.filter((x) => !(Math.abs(x.x - 1.55) < 0.01 && Math.abs(x.z - 4.9) < 0.01)) };
     fpArea.current = fpa;
     const overhead0 = viewOf(s0.step) === 'overhead';
@@ -132,7 +135,8 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         viewerAt: () => (modeRef.current === 'fp' ? { x: rig.current.x, z: rig.current.z } : null),
         onNear: (n) => setNear(n),
         onLaunchState: (a) => setLaunching(a),
-        onLaunchComplete: () => { setDone(true); onLaunched?.(); return false; },
+        // the seam: the host takes over (the Moon would open the planet chooser here); the prototype shows its closing card under the brush cover and lifts the cover onto it
+        onLaunchComplete: () => { setDone(true); onLaunched?.(); void getBrushCover()?.animate(1, 0, 1500); return true; },
         camBlend: (dt, follow) => frameCam(dt, follow, fpa, lim),
       });
     } catch (e) { console.warn('templestart: the 3D scene could not start; using the 2D flow', e); setFallback(true); return; }
@@ -164,7 +168,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       for (const a of animalCache.current.values()) a.dispose();
       animalCache.current.clear(); animalRef.current = null;
       boothRef.current?.dispose(); boothRef.current = null; roomRef.current?.dispose(); roomRef.current = null;
-      w?.dispose(); worldRef.current = null; delete window.__tstart;
+      releaseBrushCover(); w?.dispose(); worldRef.current = null; delete window.__tstart;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [areaId, retry, forceFallback]);
@@ -200,6 +204,8 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     }
     if (m === 'fp') {
       const r = rig.current;
+      // after the reception MONBAN floats aside (x 2.1) so the path is free
+      if (w.monban && monSolid.current && s.received) { const g = w.monban.group; g.position.x += (2.1 - g.position.x) * (1 - Math.exp(-dt * (reduced ? 30 : 1.6))); monSolid.current.x = g.position.x; }
       const dialogOpen = s.step === 'reception' || trans.current !== null;
       // taps: the ground (walk there) or one of the two people / things we can walk up to
       if (inp.tap && !dialogOpen) {
@@ -265,9 +271,6 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       if (k >= 1) { setModeBoth('overhead'); trans.current = null; }
       return { pos, look, fov: f.fov + (follow.fov - f.fov) * k, bend: k };
     }
-    // overhead: the revisit label follows the booth
-    const el = reLabelRef.current;
-    if (el) { const p = w.screenOf(BOOTH_FRONT.x - 0.3, 2.2, BOOTH_FRONT.z); const c = canvasRef.current!; el.style.visibility = p.z < 1 && p.x > 30 && p.x < c.clientWidth - 30 ? 'visible' : 'hidden'; el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`; }
     return null;
   };
 
@@ -277,6 +280,10 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     goal.current = { x: DOOR.x, z: -27.0, r: 0.2 };
     await wait(500); setFade(true); await wait(600);
     trans.current = null; dispatch({ t: 'through-door' });
+  }, [dispatch]); // eslint-disable-line react-hooks/exhaustive-deps
+  const goRevisit = useCallback(async () => {
+    if (trans.current) return; trans.current = 'room-in'; setFade(true); await wait(450);
+    dispatch({ t: 'enter-room' });
   }, [dispatch]); // eslint-disable-line react-hooks/exhaustive-deps
   const goCurtain = useCallback(async () => {
     if (trans.current) return; trans.current = 'curtain'; setPrompt(null);
@@ -363,6 +370,12 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     if (s.step === 'hall') { trans.current = null; setFade(true); }
     dispatch({ t: 'skip' });
   }, [dispatch]);
+  const again = useCallback(async () => {
+    const b = getBrushCover();
+    await b?.animate(0, 1, 1000);
+    setDone(false); dispatch({ t: 'launched' }); dispatch({ t: 'again' }); worldRef.current?.launch.restore();
+    await b?.animate(1, 0, 1500);
+  }, [dispatch]);
   const startLaunch = useCallback(() => { const w = worldRef.current; if (!w) return; dispatch({ t: 'launch' }); w.launch.start(); }, [dispatch]);
 
   // dragging the avatar in the room turns it
@@ -376,7 +389,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const draft = st.draft ?? st.avatar ?? DEFAULT_AVATAR;
   return (
     <div ref={rootRef} data-templestart data-step={st.step} data-view={view} data-ready={ready ? '1' : '0'} data-net={st.net} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#e9e3f1', touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', fontFamily: FONT }}>
-      <canvas ref={canvasRef} data-templestart-canvas style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
+      <canvas key={`${areaId}:${retry}`} ref={canvasRef} data-templestart-canvas style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }} />
       {mode === 'fp' && <FpControls inp={inp} disabled={!showFp} reduced={reduced} />}
       {/* first-person overlays: the objective arrow, the talk / enter prompt, the hints */}
       {mode === 'fp' && (
@@ -404,12 +417,12 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         </>
       )}
       {/* the overhead steps: 「きがえる」 over the booth, 「のる」 at the rocket */}
-      {mode === 'overhead' && st.step !== 'done' && <div ref={reLabelRef} style={{ position: 'fixed', left: 0, top: 0, zIndex: 15, visibility: 'hidden', willChange: 'transform' }}><button type="button" data-revisit onClick={() => { dispatch({ t: 'enter-room' }); }} style={{ ...plate(), minHeight: 44, padding: '0 14px', fontSize: 15 }}>きがえる</button></div>}
+      {mode === 'overhead' && st.step === 'rocket' && !launching && <button type="button" data-revisit onClick={() => { void goRevisit(); }} style={{ ...plate(), position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))', zIndex: 25, minWidth: 96 }}>きがえる</button>}
       {mode === 'overhead' && near && !launching && st.step === 'rocket' && <button type="button" data-temple-launch onClick={startLaunch} style={{ ...plate(true), position: 'absolute', left: '50%', bottom: 'max(70px, env(safe-area-inset-bottom))', transform: 'translateX(-50%)', zIndex: 20, minWidth: 110 }}>のる</button>}
       {done && (
         <div data-start-done style={{ position: 'absolute', inset: 0, zIndex: 60, background: '#f4eefaee', display: 'grid', placeItems: 'center', alignContent: 'center', gap: 18, color: INK, fontWeight: 900, fontSize: 24, textAlign: 'center', padding: 24 }}>
           <div>つきに ついたよ</div>
-          <button type="button" data-start-again onClick={() => { setDone(false); dispatch({ t: 'launched' }); dispatch({ t: 'again' }); worldRef.current?.launch.restore(); }} style={{ ...plate(true), minWidth: 160 }}>もういちど</button>
+          <button type="button" data-start-again onClick={() => void again()} style={{ ...plate(true), minWidth: 160 }}>もういちど</button>
         </div>
       )}
       {loadErr > 0 && <div data-start-loaderr style={{ position: 'absolute', left: 12, right: 12, top: 'max(60px, env(safe-area-inset-top))', zIndex: 40, textAlign: 'center' }}><button type="button" onClick={() => { setLoadErr(0); setRetry((n) => n + 1); }} style={{ ...plate(true) }}>もういちど</button></div>}
