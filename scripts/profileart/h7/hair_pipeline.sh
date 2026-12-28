@@ -1,11 +1,11 @@
 #!/bin/bash
 # Sheet hair pipeline for ONE style (PROFILE-HUMAN-3D.md "Round 7, mass production"): 3-view hair sheet -> masks -> visual hull -> simplify (<= 3000 tris) -> atlas -> gates -> asset + index.
 #   scripts/profileart/h7/hair_pipeline.sh <job-id>        (sheet = $H7_SHEETS/h3d-hs-<job-id>.webp, made by the dispatch-only lab workflow, TASK h3d, job hs-<job-id>)
-# env: H7_SHEETS (default design/concepts/moon/profile-art), H7_BALD (default $H7_SHEETS/h3d-humansheet.webp), H7_WORK (scratch dir), H7_OUT (default apps/web/public/human3d/hair), H7_TRIS (3000), H3D_TOOLS (node_modules/meshoptimizer)
+# env: H7_SHEETS (default design/concepts/moon/profile-art), H7_BALD (default $H7_SHEETS/h3d-humansheet.webp), H7_WORK (scratch dir), H7_OUT (default apps/web/public/human3d/hair), H7_TRIS (2200: round 8, the runtime adds back cap + temples + locks, <= 3000 in total), H3D_TOOLS (node_modules/meshoptimizer)
 # needs python3 + numpy + scipy + pillow, node. Exit 1 when a HARD gate fails (the asset is then NOT added to index.json: re-roll the sheet, see the plan in the doc).
 set -e; id=$1; [ -n "$id" ] || { echo "usage: $0 <job-id>"; exit 2; }
 D=$(cd "$(dirname "$0")" && pwd); R=$(cd "$D/../../.." && pwd)
-SH=${H7_SHEETS:-$R/design/concepts/moon/profile-art}; export H7_BALD=${H7_BALD:-$SH/h3d-humansheet.webp}; W=${H7_WORK:-/tmp/h7-work}; OUT=${H7_OUT:-$R/apps/web/public/human3d/hair}; T=${H7_TRIS:-3000}; mkdir -p "$W" "$OUT"
+SH=${H7_SHEETS:-$R/design/concepts/moon/profile-art}; export H7_BALD=${H7_BALD:-$SH/h3d-humansheet.webp}; W=${H7_WORK:-/tmp/h7-work}; OUT=${H7_OUT:-$R/apps/web/public/human3d/hair}; T=${H7_TRIS:-2200}; mkdir -p "$W" "$OUT"
 sheet=$SH/h3d-hs-$id.webp; [ -f "$sheet" ] || { echo "missing sheet $sheet"; exit 2; }
 python3 $D/hair_masks.py "$sheet" "$W/m-$id" "$H7_BALD"
 python3 $D/hair_atlas.py "$sheet" "$W/m-$id" "$W/atlas-$id.png"

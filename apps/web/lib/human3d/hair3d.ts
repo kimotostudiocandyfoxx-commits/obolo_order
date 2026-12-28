@@ -97,7 +97,7 @@ export function lock(b: MeshBuf, h: Head, sg: number, o: { thS: number; yTop: nu
     const bx = sg * (bodyW(y) * 0.93), bz = bodyF(y) - 0.012;
     const hx = sg * Math.abs(start[0]) * mix(1, 0.86, smooth(0, 0.4, v)), hz = start[2] * mix(1, 0.9, s1);
     const cxp = mix(hx, bx, s2) + sg * (o.curl ?? 0) * Math.sin(v * Math.PI), czp = mix(hz, bz, s2);
-    const w = w0 * (0.92 + 0.12 * Math.sin(v * Math.PI)) * Math.sqrt(Math.max(0.02, 1 - smooth(0.7, 1, v) ** 2)), tt = t0 * (0.8 + 0.3 * Math.sin(Math.min(1, v * 1.4) * Math.PI * 0.5)) * (1 - 0.6 * smooth(0.75, 1, v));
+    const top = 0.12 + 0.88 * smooth(0, 0.28, v) /* round 8: the lock emerges from the hair mass (no flat cut at its upper end) */, w = w0 * top * (0.92 + 0.12 * Math.sin(v * Math.PI)) * Math.sqrt(Math.max(0.02, 1 - smooth(0.7, 1, v) ** 2)), tt = t0 * (0.35 + 0.65 * top) * (0.8 + 0.3 * Math.sin(Math.min(1, v * 1.4) * Math.PI * 0.5)) * (1 - 0.6 * smooth(0.75, 1, v));
     const ph = u * Math.PI, side = Math.cos(ph), out = Math.sin(ph);
     const nx = sg * 0.42, nz = 0.91, nl = Math.hypot(nx, nz); // outward direction at the chest
     const sx = nz / nl, sz = -nx / nl * sg; // sideways, perpendicular to out in the horizontal plane
@@ -216,4 +216,29 @@ export function buildHair3d(b: MeshBuf, h: Head, id: Hair3dId, base: RGB, tie: R
       b.ball([0, hy + ry * 1.0 + 0.05, -h.r[2] * 0.22], [0.068, 0.06, 0.068], (n) => g(0.7 + 0.25 * n[1]), 16, 10);
       break;
   }
+}
+
+// ---- round 8: what the sheet hull cannot give (free geometry on top of the hull, same draw as beard / cover)
+/** side locks that frame the face (hair falls in front of the ears, along the cheeks to the shoulders). thS = azimuth where the lock leaves the head (deg, 0 = front), yTop / yBot = height range, w / t = half width / thickness */
+export const SHEET_LOCKS: Partial<Record<string, { thS: number; yTop: number; yBot: number; w: number; t: number }>> = {
+  long: { thS: 63, yTop: 0.9, yBot: 0.58, w: 0.044, t: 0.028 }, longbangs: { thS: 63, yTop: 0.9, yBot: 0.58, w: 0.044, t: 0.028 }, halfup: { thS: 64, yTop: 0.89, yBot: 0.62, w: 0.04, t: 0.028 },
+  wavy: { thS: 64, yTop: 0.89, yBot: 0.66, w: 0.046, t: 0.03 }, bob: { thS: 64, yTop: 0.88, yBot: 0.72, w: 0.046, t: 0.03 }, bobbangs: { thS: 64, yTop: 0.88, yBot: 0.72, w: 0.046, t: 0.03 }, shaggy: { thS: 66, yTop: 0.88, yBot: 0.73, w: 0.04, t: 0.028 },
+};
+/** back cap: the real back of the head (and the nape down to the hood) wrapped by a thin hair shell, so a gap of the visual hull (the views disagree behind the ears / at the nape) never shows bare skin; the hull sits outside of it */
+export function sheetBackCap(b: MeshBuf, h: Head, base: RGB) {
+  const g = gradient(base);
+  // temples: hair over the side of the head above the ear (the sheet side views leave a bare skin patch there), from the face edge back to the ear
+  for (const sg of [1, -1]) b.grid(8, 5, (u, v) => { const th = sg * (60 + 56 * u) * D2R, ph0 = 15 - 11 * smooth(0, 1, u), ph = (ph0 + (66 - ph0) * v) * D2R, p = ep(h, th, ph, 1.04), c = g(0.9); return [p[0], p[1], p[2], c[0], c[1], c[2]]; }, sg < 0);
+  b.grid(18, 8, (u, v) => {
+    const hw = 72 * Math.sqrt(Math.min(1, 0.25 + 0.75 * smooth(0, 0.5, v))), th = (180 + (u - 0.5) * 2 * hw) * D2R, ph = (-56 + 112 * v) * D2R, s = 1.04 - 0.05 * (1 - smooth(0, 0.12, v)), p = ep(h, th, ph, s), c = g(0.85 + 0.1 * v);
+    return [p[0], p[1], p[2], c[0], c[1], c[2]];
+  });
+}
+/** returns the number of vertices of the back cap (the first vertices of the buffer) */
+export function buildSheetExtras(b: MeshBuf, h: Head, id: string, base: RGB): number {
+  sheetBackCap(b, h, base); const nCap = b.pos.length / 3;
+  const L = SHEET_LOCKS[id]; if (!L) return nCap;
+  const g = gradient(base);
+  for (const sg of [1, -1]) lock(b, h, sg, { ...L, col: (t, tip) => { const c = g(0.7 + 0.3 * (1 - t), tip); return [Math.min(1, c[0] * 1.22 + 0.01), Math.min(1, c[1] * 1.22 + 0.01), Math.min(1, c[2] * 1.22 + 0.01)]; }, nu: 6, nv: 10, clump: 3, seed: 21 });
+  return nCap;
 }

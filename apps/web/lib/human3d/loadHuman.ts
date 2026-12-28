@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createHumanMaterial, type HumanMaterial, type HumanStats } from './humanMaterial';
 import { buildHairBeardCover, cheekDelta, CHIN_Y, CONTOUR_SCALE, contourKey, headOf, type HeadMap, type BeardId, type CoverId, type HairId } from './parts';
+import { MeshBuf } from './geom';
+import { buildSheetExtras } from './hair3d';
 import { buildEars, type EarsData } from './ears';
 import { createEarMaterial, createShellMaterial } from './partMaterials';
 import { createHullMaterial, hullGeometry, type HullAsset } from './hullHair';
@@ -57,7 +59,7 @@ export async function loadHuman3d(base: string = HUMAN3D_BASE, looksBase: string
     let hullQ = 0;
     if (hullId) {
       let hc = hullCache.get(hullId); if (!hc) { hc = { asset: await (fetch(`${base}/hair/${hullId}.json`).then((r) => r.json()) as Promise<HullAsset>), tex: await loadTex(`${base}/hair/${hullId}.png`) }; hullCache.set(hullId, hc); } if (my !== stamp) return;
-      const asset = hc.asset, tex = hc.tex; hullMat?.dispose(); const hm = (hullMat = createHullMaterial(tex)); hm.uniforms.uCut.value = +(new URLSearchParams(location.search).get('cut') ?? -1); hm.setColour(hexToSrgb(HAIR_HEX[s.hair!.c]), 0); hullMesh = new THREE.Mesh(hullGeometry(asset, CONTOUR_SCALE[contourKey(s.contour)]), hm); hullMesh.frustumCulled = false; root.add(hullMesh); nHull = asset.idx.length / 3; hullQ = asset.crownQ;
+      const asset = hc.asset, tex = hc.tex; hullMat?.dispose(); const hm = (hullMat = createHullMaterial(tex)); hm.uniforms.uCut.value = +(new URLSearchParams(location.search).get('cut') ?? -1); hm.setColour(hexToSrgb(HAIR_HEX[s.hair!.c]), 0); hullMesh = new THREE.Mesh((() => { const ex = new MeshBuf(); const nCap = buildSheetExtras(ex, headOf('raw', headMap), hid, [0.5, 0.4, 0.3]); return hullGeometry(asset, CONTOUR_SCALE[contourKey(s.contour)], headMap, { pos: ex.pos, idx: ex.idx, nCap }); })(), hm); hullMesh.frustumCulled = false; root.add(hullMesh); nHull = (hullMesh.geometry.index!.count) / 3; hullQ = asset.crownQ;
     }
     const p = buildHairBeardCover(head, { hair: hullId ? null : s.hair, beard: s.beard, cover: s.cover }, pal.robe as Lch, skin); nParts = p.tris + nHull; if (hullId) p.crownQ = hullQ || 1.13;
     if (p.geom) { partsMesh = new THREE.Mesh(p.geom, shellMat); partsMesh.frustumCulled = false; root.add(partsMesh); }

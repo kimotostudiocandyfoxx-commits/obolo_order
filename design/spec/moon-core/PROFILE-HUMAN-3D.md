@@ -220,3 +220,40 @@ Targets: <= 5 draws, <= 18k triangles, textures <= 1024: **met**. GPU memory abo
 * Ears sit by one `crownQ` factor (1.04..1.30); with big fringes / hair volume the ear root can be a little inside the hair (dog ears on the side part).
 * 3D-only ids have no 2D sprite: the profile data model would need the ids added to the catalog before they can be saved (nothing else changes).
 * The GPU cost was not measured on a real device (software GL only).
+
+
+## Round 8 (2026-12-28): fringe on the forehead, face-framing side locks, closed nape (free, ¥0; ledger untouched at ¥148.30 of ¥150)
+Owner feedback on the round 7 build: (1) MOST styles have an unnatural FLOATING FRINGE (visor / cap brim, a gap and shadow under it); (2) long-haired women: hair should also cover the cheeks / frame the face (cuter); (3) HOLES at the nape / back of the neck in several styles. No paid generation (no cap left); everything is geometry / shader on the existing hull-hair pipeline (`hullHair.ts`, `hair3d.ts`, `scripts/profileart/h7/*`).
+Sheets (`profile-human-3d/`, `git show origin/<branch>:<path>`; reproduce with `scripts/profileart/h8-sheets.mjs <outdir> <modes>`; every tile is iPhone portrait 390x844 dsf 3 first): **`h8-phone-390x844.jpg`**, `h8-common-before-after-a.jpg` / `-b.jpg` (8 ordinary people x front / 3-4 / side / back / back 3-4, round 7 | round 8), `h8-common-after-a.jpg` / `-b.jpg` (round 8 only, bigger), `h8-heads-front|3q|side|back|back3q.jpg` (head close-ups before / after, 8 people), `h8-hair-colours.jpg` (black, dark brown, brown, light brown, grey, pink; front + back), `h8-animal-ears.jpg` (long / bob / side part / crop x dog / cat / rabbit / sheep ears, front / 3-4 / back), `h8-more-styles.jpg` (wavy, slick, curly, undercut), `h8-vs-animal.jpg` / `-heads.jpg`, `h8-common-turn.mp4` (96 frames, 8 people x 12 yaws).
+
+### 1. Root causes
+| issue | root cause | evidence |
+|---|---|---|
+| floating fringe | The hull is a VISUAL HULL: the front view says where the fringe is on screen but not how far it stands off the forehead, so the carve fills the whole depth box: the fringe is a slab at radius 1.2-1.4 x the real head, with an open underside. From the side / 3-4 it is a visor with a gap and a dark undercut; the head cover shell only guarantees a minimum, never a maximum. | `b0h.jpg`-style close-ups; measured hull radius / real head radius (`headmap.json`) in the fringe zone up to 1.4 |
+| bare cheeks on long hair | The sheet side / front masks have hair BEHIND the ear and in front of the shoulders only; the cheek band between the hairline and the shoulder front is empty in all three views, so the hull cannot contain it (a visual hull only holds what a view shows). | long / bob / wavy front |
+| nape holes | (a) the back and side views disagree behind the ear and at the nape, the carve leaves slits; (b) the hull ends at the sheet's hem, above the hood; (c) the base head / neck below it is bare skin (shows through every slit, from y 0.72 to 0.80). | back / back 3-4 of curly, slick, sidepart, undercut |
+| bare temple patch (side view) | the side view mask leaves a skin patch from the face edge to the ear above the ear root | side views of pixie, ponytail, sidepart |
+
+### 2. Fixes (all free)
+* **Fringe hug** (`hullHair.ts` `hugHull`): in the fringe zone (front: smoothstep of dz / r, above the sunglasses: y 0.80..0.90) the stand-off of every hull vertex above the REAL head surface (`headmap.json`, same lookup as `ep`) is scaled by (1 - 0.7 x weight): q' = 1 + (q - 1) x 0.3. A MONOTONE map, so nothing folds or tears (a hard clamp to 1.05 tore holes in the fringe: tried, rejected; pulling horizontally instead of radially produced wing-shaped flaps: rejected). The painted texture still uses the unchanged raw position (`rp`), so the painted fringe stays where it was drawn. New vertex attribute `qa` = radius / head radius; the shader darkens the hair towards the head surface (root darkening / contact shadow, factor 0.70 -> 1.0 over q 1.0 -> 1.11), which also removes the "dark gap" read.
+* **Face-framing locks** (`hair3d.ts` `SHEET_LOCKS`, reuses the tapered half-tube `lock()`; the top now tapers so the lock grows out of the hair mass instead of a flat cut): long, longbangs, halfup (to the chest), wavy (below the shoulder line), bob / bobbangs (chin length), shaggy; they leave the head at azimuth 63-66 deg (beside the cheek, in front of the ears), follow the measured body envelope (`bodyW` / `bodyF`) down to a tip on the robe, never wider than the shoulders. Sunglasses, mouth and blush stay visible; ears (animal ears root at the crown, elevation 35-70 deg) are not touched.
+* **Back cap + temples** (`sheetBackCap`): a thin hair shell on the real head surface (x 1.04 of the head map) over the back of the head and the nape down to elevation -56 deg (y 0.72, a rounded tab so the lower edge is not a straight cut) plus a temple patch above the ear (azimuth 60..116 deg, elevation 4..66 deg). The hull sits outside it, so any slit shows hair, never skin. They are merged into the HULL geometry (same draw, same hull material: the painted tiles are projected on them too; `qa = 2` flags the cap, whose painted luminance is tamed to 0.72..1.0 so a sheen band does not make grey patches). `hullGeometry(asset, contour, headMap, extra)`; recolour unchanged (same material).
+* **Budget**: the hull assets were re-simplified to 2200 triangles (`hair_pipeline.sh` default `H7_TRIS=2200`; the regenerated assets are identical in shape except the lower triangle count, simplification error 0.0005-0.0014 of the model height, atlas PNGs untouched); runtime hair = hull 2200 + cap / temples 448 (+ locks 240) = 2647 / 2648 (no locks) / **2888** (long, bob, wavy), <= 3000. `h3q-budget.mjs` now counts hull + extras. `hair_gates.py` passes for all 10 styles (attachment, hairline, ears, recolour, budgets). Draws: unchanged (base, hull, ears, look; +parts only with beard / cover), whole avatar <= 5.
+
+### 3. Checked (iPhone portrait 390x844 dsf 3, software GL; check -> fix -> re-check rounds: 6)
+front / 3-4 / side / back / back 3-4 of the 8 ordinary people (black, dark / mid / light brown; dog, cat, rabbit, sheep, wolf, deer ears), then grey / pink hair and more styles. Rounds: (1) hug by clamp (rejected: tears), (2) horizontal pull (rejected: flaps), (3) monotone map (kept), (4) cap as shell mesh (rejected: different shading, a dark plank), (5) cap + locks inside the hull geometry / material (kept), (6) rounded nape tab, lock top taper, temple patch.
+
+### 4. Remaining weak styles (honest)
+* **curly** (short curly): the sheet's curl texture has holes in the fringe; after the hug a small bare patch shows on the forehead in 3-4. Needs a re-roll with a denser hairline in the prompt.
+* **undercut**: the sheet has almost no side hair (shaved sides) so the side view shows a skin side with a jagged hairline; the quiff is a flat fin. **slick**: dark grey wedge behind the ear in the side view.
+* **crop / pixie**: fringe is thin strands over the forehead; the zig-zag edge of the fringe is the sheet's alpha. Fine from the front at phone size, a little ragged in 3-4.
+* The locks are procedural (smooth painted-tile projection, no individual strands): a little plainer than the hull hair.
+* Not measured on a real GPU.
+### 5. Re-roll list (needs the owner's approval of a new cap; ¥8.57 per sheet, measured ¥8.55 - 8.60)
+| style | prompt change | yen |
+|---|---|---|
+| curly | "dense curls cover the whole forehead down to the sunglasses, no gaps between curls, hairline continuous, volume hugs the skull" | 8.57 |
+| undercut | "sides and back clipped SHORT but visibly dark (hair stubble colour, not skin), fade up to a quiff that sits ON the head, no overhanging fin" | 8.57 |
+| slick | "slicked back hair incl. the hair above and behind the ears, the sides closed" | 8.57 |
+| crop / pixie (optional) | "fringe is a solid soft mass, not separate strands" | 17.14 |
+Total for the 3 needed: **¥25.71** (all 5: ¥42.85). The ledger has ¥1.70 left.

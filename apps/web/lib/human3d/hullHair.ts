@@ -3,7 +3,7 @@
 // At run time the atlas is PROJECTED onto the hull in model space (front / back by |n.z|, side by |n.x|), alpha-cut by the painted mask (crisp painted hairline and silhouette), and recoloured by a gradient map of the
 // luminance (hair colour = one of the 14 hair colours). The projection uses the UNWARPED model position (attribute rp), the rendered position follows the mochi contour warp (warpPoint), like the shells.
 import * as THREE from 'three';
-import { warpPoint, CONTOUR_SCALE } from './parts';
+import { warpPoint, CONTOUR_SCALE, type HeadMap } from './parts';
 import type { V3 } from './geom';
 
 export type HullAsset = { id: string; pos: number[]; idx: number[]; crownQ: number; stats?: { tris: number } };
@@ -13,8 +13,8 @@ export function createHullMaterial(atlas: THREE.Texture): THREE.ShaderMaterial &
   atlas.colorSpace = THREE.NoColorSpace; atlas.flipY = false; atlas.generateMipmaps = true; atlas.minFilter = THREE.LinearMipmapLinearFilter; atlas.magFilter = THREE.LinearFilter; atlas.anisotropy = 4; atlas.needsUpdate = true;
   const { S, ground, fc, sc, bc, row0, rows } = SHEET;
   const mat = new THREE.ShaderMaterial({
-    vertexShader: `attribute vec3 rp; varying vec3 vR; varying vec3 vN; varying vec3 vNv; varying vec3 vVP; void main(){ vR=rp; vN=normal; vNv=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.0); vVP=mv.xyz; gl_Position=projectionMatrix*mv; }`,
-    fragmentShader: /* glsl */ `precision highp float; varying vec3 vR; varying vec3 vN; varying vec3 vNv; varying vec3 vVP; uniform sampler2D uAtlas; uniform vec3 uBase; uniform vec3 uL; uniform float uTip; uniform float uCut;
+    vertexShader: `attribute vec3 rp; attribute float qa; varying float vQ; varying vec3 vR; varying vec3 vN; varying vec3 vNv; varying vec3 vVP; void main(){ vR=rp; vQ=qa; vN=normal; vNv=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.0); vVP=mv.xyz; gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: /* glsl */ `precision highp float; varying float vQ; varying vec3 vR; varying vec3 vN; varying vec3 vNv; varying vec3 vVP; uniform sampler2D uAtlas; uniform vec3 uBase; uniform vec3 uL; uniform float uTip; uniform float uCut;
 const float S=${S.toFixed(1)}; 
 vec4 tile(vec2 t, vec2 colrow){ // colrow = column / row in the sheet view (px); t = tile origin in the atlas (px)
   vec2 uv=vec2(colrow.x/512.0, (colrow.y-${row0.toFixed(1)})/${rows.toFixed(1)}); uv=clamp(uv,vec2(0.002),vec2(0.998)); return texture2D(uAtlas,(t+uv*512.0)/1024.0); }
@@ -34,16 +34,42 @@ void main(){
   c=mix(c,c*1.08+vec3(0.01),uTip*smoothstep(0.7,0.55,vR.y));
   vec3 nv=normalize(vNv); float ndv=clamp(dot(nv,normalize(-vVP)),0.0,1.0); float wrap=0.5+0.5*dot(normalize(vN),uL);
   c*=0.88+0.18*wrap; c=mix(c,c*1.12+vec3(0.03,0.02,0.01),pow(1.0-ndv,2.6)*0.35);
+  if(vQ>1.5) c=uBase*clamp(pow(rel,0.6),0.72,1.0)*(0.88+0.18*wrap);
+  c*=mix(0.70,1.0,smoothstep(1.0,1.11,min(vQ,1.2)));            // round 8: contact shadow / root darkening where the hair meets the head surface (no gap read under the fringe)
   gl_FragColor=vec4(clamp(c,0.0,1.0),1.0); }`,
-    uniforms: { uAtlas: { value: atlas }, uBase: { value: new THREE.Vector3(0.3, 0.2, 0.15) }, uL: { value: new THREE.Vector3(0.3, 0.6, 0.75).normalize() }, uTip: { value: 0 }, uCut: { value: -1 } }, side: THREE.FrontSide,
+    uniforms: { uAtlas: { value: atlas }, uBase: { value: new THREE.Vector3(0.3, 0.2, 0.15) }, uL: { value: new THREE.Vector3(0.3, 0.6, 0.75).normalize() }, uTip: { value: 0 }, uCut: { value: -1 } }, side: THREE.DoubleSide,
   }) as THREE.ShaderMaterial & { setColour(base: [number, number, number], tip?: number): void };
   mat.setColour = (b, tip = 0) => { mat.uniforms.uBase.value.set(b[0], b[1], b[2]); mat.uniforms.uTip.value = tip; };
   return mat;
 }
-/** geometry of a hull asset: position = contour-warped, rp = raw model position (texture projection) */
-export function hullGeometry(a: HullAsset, contourK: readonly [number, number, number]): THREE.BufferGeometry {
-  const n = a.pos.length / 3, P = new Float32Array(a.pos), W = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { const w = warpPoint([P[i * 3], P[i * 3 + 1], P[i * 3 + 2]] as V3, contourK); W[i * 3] = w[0]; W[i * 3 + 1] = w[1]; W[i * 3 + 2] = w[2]; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(W, 3)); g.setAttribute('rp', new THREE.BufferAttribute(P, 3)); g.setIndex(a.idx); g.computeVertexNormals(); return g;
+/** real head surface radius (unwarped model space) along a direction from the head map centre (same lookup as parts.ts ep) */
+const mapR = (m: HeadMap, th: number, ph: number): number => {
+  const fu = (((th / (Math.PI * 2)) % 1) + 1) % 1 * m.nu, fv = Math.min(m.nv - 1, Math.max(0, (ph / Math.PI + 0.5) * (m.nv - 1))), i0 = Math.floor(fu) % m.nu, i1 = (i0 + 1) % m.nu, j0 = Math.min(m.nv - 2, Math.floor(fv)), a = fu - Math.floor(fu), b = fv - j0;
+  return (m.r[j0 * m.nu + i0] * (1 - a) + m.r[j0 * m.nu + i1] * a) * (1 - b) + (m.r[(j0 + 1) * m.nu + i0] * (1 - a) + m.r[(j0 + 1) * m.nu + i1] * a) * b;
+};
+const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** round 8: shrink-wrap of the visual hull onto the real head. The front view cannot tell how far the fringe stands off the forehead (the hull fills the whole depth box: a visor / cap brim with a gap under it), so in the
+ *  fringe zone (front, above the sunglasses) the stand-off (radius / head radius - 1) is scaled by 0.3 (slight volume, follows the forehead curve); the zone fades out by smoothstep and the map is monotone so nothing tears or folds. Returns q = radius / head radius (after). */
+export const FRINGE_K = 0.7; // the stand-off of the hull above the real head is scaled by (1 - 0.7) in the fringe zone
+export function hugHull(P: Float32Array, map: HeadMap | undefined, count = P.length / 3): Float32Array {
+  const n = P.length / 3, Q = new Float32Array(n); if (!map) { Q.fill(1.3); return Q; }
+  for (let i = 0; i < n; i++) {
+    if (i >= count) { Q[i] = 1.2; continue; }
+    const dx = P[i * 3] - map.c[0], dy = P[i * 3 + 1] - map.c[1], dz = P[i * 3 + 2] - map.c[2], r = Math.hypot(dx, dy, dz) || 1e-6, th = Math.atan2(dx, dz), ph = Math.asin(Math.max(-1, Math.min(1, dy / r))), R = mapR(map, th, ph), q = r / R;
+    const wz = sm(0.05, 0.45, dz / r) * sm(0.8, 0.9, P[i * 3 + 1]); // front, above the sunglasses line (wide fade: the map q -> q' is monotone, so nothing folds or tears)
+    const qn = q > 1 ? 1 + (q - 1) * (1 - FRINGE_K * wz) : q;
+    if (qn !== q) { const k = qn / q; P[i * 3] = map.c[0] + dx * k; P[i * 3 + 1] = map.c[1] + dy * k; P[i * 3 + 2] = map.c[2] + dz * k; }
+    Q[i] = qn;
+  }
+  return Q;
+}
+/** geometry of a hull asset: position = contour-warped, rp = raw model position (texture projection, NOT changed by the hug: the painted hair stays where it was drawn), qa = radius / head radius */
+export function hullGeometry(a: HullAsset, contourK: readonly [number, number, number], map?: HeadMap, extra?: { pos: number[]; idx: number[]; nCap: number } | null): THREE.BufferGeometry {
+  // `extra` = round 8 free geometry (back cap, face-framing locks) in RAW model space, merged into the same geometry / draw / material (the painted tiles are projected on it too)
+  const n0 = a.pos.length / 3, n = n0 + (extra ? extra.pos.length / 3 : 0), P = new Float32Array(n * 3), W = new Float32Array(n * 3); P.set(a.pos); if (extra) P.set(extra.pos, a.pos.length);
+  const H = Float32Array.from(P), Q = hugHull(H, map, n0), idx = extra ? a.idx.concat(extra.idx.map((i) => i + n0)) : a.idx;
+  if (extra) for (let i = n0; i < n; i++) Q[i] = i - n0 < extra.nCap ? 2 : 1.2; // 2 = back cap (tame painted luminance)
+  for (let i = 0; i < n; i++) { const w = warpPoint([H[i * 3], H[i * 3 + 1], H[i * 3 + 2]] as V3, contourK); W[i * 3] = w[0]; W[i * 3 + 1] = w[1]; W[i * 3 + 2] = w[2]; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(W, 3)); g.setAttribute('rp', new THREE.BufferAttribute(P, 3)); g.setAttribute('qa', new THREE.BufferAttribute(Q, 1)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 export const HULL_CONTOUR = CONTOUR_SCALE.mochi;
