@@ -98,3 +98,6 @@ Everything is reproducible with `scripts/profileart/a3d-bake.sh <workdir>` (unpa
 - 2D is NOT changed (the blossom stays in the 2D cat art; the 3D cat now matches the other animals' pearl + tassels).
 - Checked at 390x844 (dsf 3 close-ups, dsf 2 sheets), 360x780, 430x932; front, +-35, +-60, side, back; sakura / ruri / wakaba and all 8 colours; soft / normal / bold. `a3d-asym.mjs cat` unchanged (worst 11-15 %, as in 7e), `a3d-assetcheck.mjs` only the 2 old stats fails (sheep forehead, deer cheek). Sheets: `cat-clasp.jpg` (before above / after below), `cat-phone.jpg`, `cat-looks.jpg`, `cat-colours.jpg`, `cat-turn.*`, `contact-64.jpg`, `all8-turn.mp4`.
 - Residual: the patch is flat-shaded with a faint polygon edge beside the pearl; the cat's cords under the pearl are pale pink-cream (as in its 2D art) rather than the dog's gold beads; the clasp chart is low resolution (pearl is soft).
+
+## Hair / wigs for the animals (experiment)
+Cute hair accessories ("kazari") for the 3D animals: `ANIMAL-HAIR-3D.md` (fit table per animal in `apps/web/lib/animal3d-hair/fit.ts`, assets `public/animal3d-hair/`, sheets `animal-hair-3d/`). Not wired into the app yet.

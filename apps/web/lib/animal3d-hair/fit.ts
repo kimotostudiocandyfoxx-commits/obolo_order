@@ -13,6 +13,6 @@ export type AnimalFit = {
 export const FIT: Record<string, AnimalFit> = {
   cat: { c: [-0.05, 0.775, 0.065], r: [0.185, 0.155, 0.165], eyeY: 0.775, brow: 0.83, ears: [{ az: -42, el: 52, rad: 0.36 }, { az: 42, el: 52, rad: 0.36 }], nape: 0.64 },
   rabbit: { c: [-0.01, 0.735, 0.015], r: [0.17, 0.125, 0.165], eyeY: 0.74, brow: 0.79, ears: [{ az: -28, el: 70, rad: 0.3 }, { az: 28, el: 70, rad: 0.3 }], nape: 0.62 },
-  dog: { c: [-0.045, 0.78, 0.02], r: [0.175, 0.15, 0.165], eyeY: 0.78, brow: 0.835, ears: [{ az: -62, el: 40, rad: 0.34 }, { az: 62, el: 40, rad: 0.34 }], nape: 0.64 },
+  dog: { c: [-0.045, 0.80, 0.02], r: [0.18, 0.175, 0.165], eyeY: 0.83, brow: 0.875, ears: [{ az: -62, el: 40, rad: 0.34 }, { az: 62, el: 40, rad: 0.34 }], nape: 0.64 },
   hamster: { c: [0, 0.775, 0.02], r: [0.2, 0.15, 0.185], eyeY: 0.77, brow: 0.83, ears: [{ az: -55, el: 50, rad: 0.28 }, { az: 55, el: 50, rad: 0.28 }], nape: 0.63 },
 };

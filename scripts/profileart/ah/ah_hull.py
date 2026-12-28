@@ -28,7 +28,7 @@ def hull(md, d=0.0065, head_k=0.93):
     hf = sample(SF, FC + X * S, row) & (Z < -0.01); hb = sample(SB, (BC - 1024) - X * S, row) & (Z > 0.01)
     # the side view cannot see through the near side of the head: inside the head's own silhouette it says nothing about the hair around the head (a bare ear / sideburn patch must not carve a slab through the whole head)
     SF0, SS0, SB0 = bodysil(); headrow = (np.arange(1024)[:, None] < GROUND - HEADY * S)
-    s = s | (sample(SS0 & headrow, (SC - 512) - Z * S, row) & (Z < 0.02))
+    s = s | (sample(SS0 & headrow, (SC - 512) - Z * S, row) & (Z < 0.02) & (np.abs(X - HEAD_C[0]) < HEAD_R[0] * 0.95))   # only inside the head's own width: tails / locks beside the head are not filled (that made a horizontal slab at the head-bottom level)
     occ = (f | hf) & (b | hb) & s
     # head cover: wherever the (dilated) masks say 'hair' the hair must at least wrap the head surface (the painted hair can be thinner than the 3D head): a thin shell around the head ellipsoid
     fd, bd, sd = [ndi.binary_dilation(m, iterations=8) for m in (F, B, Sd)]
