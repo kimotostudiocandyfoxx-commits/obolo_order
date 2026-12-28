@@ -1,33 +1,27 @@
-// Chat stage: which window is open (pure reducer). One window at a time over the stage; "もどる" / the back gesture always goes one step up. No timers here (the screen owns them).
-export const COMMANDS = ['talk', 'sing', 'item', 'close'] as const;
-export type Command = (typeof COMMANDS)[number];
-export const COMMAND_JA: Record<Command, string> = { talk: 'しゃべる', sing: 'うたう', item: 'アイテム', close: 'とじる' };
-export const ITEMS = ['bluena', 'image', 'video', 'back'] as const;
+// Chat stage: which bottom UI is open (pure reducer). The old chat's composer is the home: the mic row + the sticker row ('voice'). The keyboard button opens the text field ('kb'),
+// the sing button the lyrics ('sing' -> 'preview'), the Bluena button the picker ('bluena'), the phone button a picked picture / video ('attach'). One thing at a time;
+// the header's back button (and the browser back) always goes one step up, and leaves the chat from 'voice'. No timers here (the screen owns them).
+export type Mode = 'voice' | 'kb' | 'sing' | 'preview' | 'bluena' | 'attach';
+export type FlowState = { mode: Mode };
+export const START: FlowState = { mode: 'voice' };
+export type FlowAction = { type: 'kb' } | { type: 'voice' } | { type: 'sing' } | { type: 'preview' } | { type: 'bluena' } | { type: 'attach' } | { type: 'sent' } | { type: 'back' };
+
+/** the items the owner named (アイテム): Bluena works, a picture, a video. They are the Bluena and phone buttons of the old chat's row (no menu window). */
+export const ITEMS = ['bluena', 'image', 'video'] as const;
 export type ItemKind = (typeof ITEMS)[number];
-export const ITEM_JA: Record<ItemKind, string> = { bluena: 'ブルーナ', image: 'がぞう', video: 'どうが', back: 'もどる' };
+export const ITEM_JA: Record<ItemKind, string> = { bluena: 'ブルーナ', image: 'がぞう', video: 'どうが' };
+/** the commands of the first prototype, kept as the names of the four things you can do (しゃべる = mic / keyboard, うたう, アイテム, とじる = back) */
+export const COMMAND_JA = { talk: 'しゃべる', sing: 'うたう', item: 'アイテム', close: 'とじる' } as const;
 
-export type Mode = 'menu' | 'talk' | 'sing' | 'preview' | 'item' | 'bluena' | 'log' | 'closed';
-export type FlowState = { mode: Mode; cursor: number };
-export const START: FlowState = { mode: 'menu', cursor: 0 };
-
-export type FlowAction =
-  | { type: 'cursor'; to: number }
-  | { type: 'pick'; command: Command }
-  | { type: 'item'; kind: ItemKind }
-  | { type: 'preview' }
-  | { type: 'log' }
-  | { type: 'sent' }
-  | { type: 'back' };
-
-const wrap = (n: number, len: number) => ((n % len) + len) % len;
 export function flow(s: FlowState, a: FlowAction): FlowState {
   switch (a.type) {
-    case 'cursor': return { ...s, cursor: wrap(a.to, s.mode === 'item' ? ITEMS.length : COMMANDS.length) };
-    case 'pick': if (s.mode !== 'menu') return s; return { mode: a.command === 'talk' ? 'talk' : a.command === 'sing' ? 'sing' : a.command === 'item' ? 'item' : 'closed', cursor: COMMANDS.indexOf(a.command) };
-    case 'item': if (s.mode !== 'item') return s; return a.kind === 'back' ? { mode: 'menu', cursor: 2 } : a.kind === 'bluena' ? { mode: 'bluena', cursor: 0 } : { mode: 'item', cursor: ITEMS.indexOf(a.kind) }; // image / video open the OS picker; the screen shows the draft
-    case 'preview': return s.mode === 'sing' ? { mode: 'preview', cursor: 0 } : s;
-    case 'log': return s.mode === 'menu' ? { mode: 'log', cursor: 0 } : s;
-    case 'sent': return { mode: 'menu', cursor: 0 };
-    case 'back': return s.mode === 'preview' ? { mode: 'sing', cursor: 1 } : s.mode === 'bluena' ? { mode: 'item', cursor: 0 } : s.mode === 'menu' || s.mode === 'closed' ? s : { mode: 'menu', cursor: Math.max(0, s.cursor) };
+    case 'kb': return s.mode === 'voice' ? { mode: 'kb' } : s;
+    case 'voice': return { mode: 'voice' };
+    case 'sing': return s.mode === 'voice' || s.mode === 'kb' ? { mode: 'sing' } : s;
+    case 'preview': return s.mode === 'sing' ? { mode: 'preview' } : s;
+    case 'bluena': return s.mode === 'voice' || s.mode === 'kb' ? { mode: 'bluena' } : s;
+    case 'attach': return s.mode === 'voice' || s.mode === 'kb' ? { mode: 'attach' } : s;
+    case 'sent': return { mode: 'voice' };
+    case 'back': return s.mode === 'preview' ? { mode: 'sing' } : s.mode === 'voice' ? s : { mode: 'voice' };
   }
 }
