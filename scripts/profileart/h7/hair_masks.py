@@ -12,6 +12,9 @@ def masks(path, bald=None):
     lum = A @ np.array([0.299, 0.587, 0.114]); sat = A.max(axis=2) - A.min(axis=2)
     grey = (sat < 34) & (lum > 38) & (lum < 214) & ~((bl < 85) & (bsat < 45))   # not the sunglasses / dark clothes of the bald sheet
     rows = np.arange(A.shape[0])[:, None]; grey &= rows < 560           # hair only above the hips (trousers / boots are dark / white anyway)
+    # second pass: the hair is the neutral grey of the CORE (eroded) mass; pale grey areas (skin fade, stubble, sheen blobs) are not hair
+    core = ndi.binary_erosion(ndi.binary_opening(grey, iterations=2), iterations=5); mean = float(lum[core].mean()) if core.any() else 140.0
+    grey &= lum < mean + 42
     out = []
     for v in range(3):
         m = grey[:, v * 512:(v + 1) * 512]

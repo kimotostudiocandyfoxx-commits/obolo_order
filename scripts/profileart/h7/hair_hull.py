@@ -27,7 +27,7 @@ def hull(md, d=0.0065, head_k=0.93):
     hf = sample(SF, FC + X * S, row) & (Z < -0.01); hb = sample(SB, (BC - 1024) - X * S, row) & (Z > 0.01)
     # the side view cannot see through the near side of the head: inside the head's own silhouette it says nothing about the hair around the head (a bare ear / sideburn patch must not carve a slab through the whole head)
     SF0, SS0, SB0 = bodysil(); headrow = (np.arange(1024)[:, None] < GROUND - 0.70 * S)
-    s = s | sample(SS0 & headrow, (SC - 512) - Z * S, row)
+    s = s | (sample(SS0 & headrow, (SC - 512) - Z * S, row) & (Z < 0.02))
     occ = (f | hf) & (b | hb) & s
     # head cover: wherever the (dilated) masks say 'hair' the hair must at least wrap the head surface (the painted hair can be thinner than the 3D head): a thin shell around the head ellipsoid
     fd, bd, sd = [ndi.binary_dilation(m, iterations=8) for m in (F, B, Sd)]
@@ -85,5 +85,13 @@ if __name__ == '__main__':
     a, b, c = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; nrm = np.cross(b - a, c - a); ctr = (a + b + c) / 3; rr = np.sqrt((((ctr - HEAD_C) / HEAD_R) ** 2).sum(1))
     keep = ~(((nrm * (ctr - HEAD_C)).sum(1) < 0) & (rr < 1.15)); T = T[keep]
     used = np.unique(T); remap = -np.ones(len(P), int); remap[used] = np.arange(len(used)); P, T = P[used], remap[T]
-    json.dump({'pos': np.round(P, 5).flatten().tolist(), 'idx': T.flatten().tolist(), 'stats': {'voxels': int(occ.sum()), 'verts': len(P), 'tris': len(T)}}, open(out, 'w'))
-    print('verts', len(P), 'tris', len(T), 'bbox', P.min(0).round(3), P.max(0).round(3))
+    # crown factor for the ears: how far the hull stands off the head where the animal ears root (azimuth 30..80 deg from the front on both sides, elevation 35..70 deg): outer hull radius / head ellipsoid radius
+    D = (P - HEAD_C); rad = np.linalg.norm(D / HEAD_R, axis=1); dirn = D / np.linalg.norm(D, axis=1, keepdims=True); qs = []
+    for sg in (1, -1):
+        for az in (30, 45, 60, 75):
+            for el in (40, 55, 70):
+                a, e = np.radians(az), np.radians(el); d = np.array([sg * np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)]); m = (dirn @ d) > np.cos(np.radians(9))
+                if m.any(): qs.append(np.percentile(rad[m], 70))
+    crownQ = float(np.clip(np.median(qs) if qs else 1.0, 1.04, 1.3))
+    json.dump({'crownQ': round(crownQ, 3), 'pos': np.round(P, 5).flatten().tolist(), 'idx': T.flatten().tolist(), 'stats': {'voxels': int(occ.sum()), 'verts': len(P), 'tris': len(T)}}, open(out, 'w'))
+    print('crownQ', round(crownQ, 3), 'verts', len(P), 'tris', len(T), 'bbox', P.min(0).round(3), P.max(0).round(3))
