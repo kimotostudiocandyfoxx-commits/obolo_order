@@ -22,8 +22,8 @@ export const BOOTH_AT = { x: 0, z: BACK_Z + 0.7 } as const;
 const BD = 1.4;
 /** where the curtain is (the world point the first-person walker steps up to) and the door's opening */
 export const BOOTH_FRONT = { x: 0, z: BACK_Z + BD + 0.4 };
-/** the booth's body for the walkers (three round solids across its width; the curtain's front stays free) */
-export const BOOTH_SOLIDS = [{ x: -1.05, z: BACK_Z + 0.7, r: 0.8 }, { x: 0, z: BACK_Z + 0.55, r: 0.75 }, { x: 1.05, z: BACK_Z + 0.7, r: 0.8 }];
+/** the booth's body for the walkers (three round solids across its width; the curtain's front stays free). Radii 0.8 / 0.75 / 0.8 closed the gap between the booth and the desks at x = +-1.9 (the walker could not get past to the rocket); 0.62 / 0.65 / 0.62 leave a corridor for radius 0.38 (walkRig.test.ts) */
+export const BOOTH_SOLIDS = [{ x: -1.05, z: BACK_Z + 0.7, r: 0.62 }, { x: 0, z: BACK_Z + 0.55, r: 0.65 }, { x: 1.05, z: BACK_Z + 0.7, r: 0.62 }];
 /** where the hero steps out (in front of the curtain, facing it) */
 export const BOOTH_EXIT = { x: 0, z: BOOTH_FRONT.z + 1.35 };
 /** the room is built far from the hall (the hall is hidden while it shows) */
