@@ -71,11 +71,14 @@ float sm(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.
 vec3 skinTarget(float kind, vec3 lab) {
   float l = lab.x, C = length(lab.yz); float hs = mod(degrees(atan(lab.z, lab.y)) + 360.0, 360.0);
   float dh = clamp(mod(hs - uSkinRef.z + 540.0, 360.0) - 180.0, -${f(SK.hueClamp)}, ${f(SK.hueClamp)});
-  float neck = vY < ${f(NECK_Y)} ? 1.0 : 0.0;
+  float neck = 0.0; // round 7: the neck / jaw use the SAME mapping as the face (no colour step at the seam)
   float R = max(0.05, 0.985 - uSkin.x);
   float d = l - uSkinRef.x;
+  // round 7: ONE uniform skin colour: baked soft shading / chin shadow of the albedo (small lum + chroma deviations from the reference skin) is flattened; drawn lines (eyes, brows, mouth) are far darker and stay
+  float fk = 1.0 - 0.85 * (1.0 - sm(0.07, 0.15, -d)) * (kind > 2.5 ? 0.0 : 1.0); if (d > 0.0 && kind < 2.5) fk = 0.15;
+  d *= fk;
   float Ls = d >= 0.0 ? uSkin.x + R * (1.0 - exp(-d / R)) : uSkin.x + d * (neck > 0.5 ? ${f(SK.shade * 0.6)} : ${f(SK.shade)});
-  float Cs = uSkin.y * clamp(C / uSkinRef.y, ${f(SK.chromaLo)}, ${f(SK.chromaHi)});
+  float Cs = uSkin.y * mix(1.0, clamp(C / uSkinRef.y, ${f(SK.chromaLo)}, ${f(SK.chromaHi)}), fk);
   float hn = uSkin.z + ${f(SK.hueK)} * dh, Lb = Ls;
   if (kind > 1.5 && kind < 2.5) {
     float wb = sm(-4.0, -${f(SK.hueClamp)}, dh) * sm(0.034, 0.05, C) * uBlushK;
@@ -131,14 +134,13 @@ void main() {
     c *= 1.0 + felt * uFelt.x * zone * (skinZ > 0.3 ? 1.0 : 0.6);
     float lit = 0.5 + 0.5 * dot(nW, uLightDir), under = smoothstep(0.05, -0.8, nW.y);
     vec3 shadowTint = vec3(0.91, 0.80, 0.84);
-    c = mix(c * mix(vec3(1.0), shadowTint, uFelt.z), c * (1.0 + 0.04 * uFelt.z), smoothstep(0.25, 0.85, lit)) * (1.0 - 0.14 * under * uFelt.z * skinZ);
+    // round 7: skin = ONE colour: no shadow tint, no darker band under the chin, no two-tone face / forehead; only the robe keeps the soft wrapped shading
+    float shK = uFelt.z * (1.0 - skinZ);
+    c = mix(c * mix(vec3(1.0), shadowTint, shK), c * (1.0 + 0.04 * shK), smoothstep(0.25, 0.85, lit)) * (1.0 - 0.14 * under * shK);
     vec3 cp = vec3(abs(vP.x), vP.y, vP.z) - vec3(0.118, 0.774, 0.125); cp /= vec3(0.075, 0.055, 0.10);
     float pf = exp(-dot(cp, cp) * 1.6) * uFelt.w * skinZ; c = mix(c, c * vec3(1.03, 0.9, 0.94) + vec3(0.015, 0.0, 0.005), pf);
-    // two-tone face like the animals: a cream-lighter lower face / muzzle, a slightly deeper forehead under the hair
-    c = mix(c, c * vec3(1.03, 1.02, 1.0) + 0.012, smoothstep(0.80, 0.74, vP.y) * skinZ * 0.8);
-    c *= 1.0 - 0.07 * smoothstep(0.90, 0.985, vP.y) * skinZ;
     float rim = pow(1.0 - ndv, 2.3);
-    c = mix(c, mix(c, uRimCol, 0.5) * 1.04, clamp(rim * uFelt.y * zone, 0.0, 0.75));
+    c = mix(c, mix(c, uRimCol, 0.5) * 1.04, clamp(rim * uFelt.y * zone * (1.0 - 0.8 * skinZ), 0.0, 0.75));
   }
   float sh = mix(1.0, 0.66 + 0.34 * (0.5 * dot(normalize(vN), uLightDir) + 0.5), uShade);
   gl_FragColor = vec4(c * sh, 1.0);

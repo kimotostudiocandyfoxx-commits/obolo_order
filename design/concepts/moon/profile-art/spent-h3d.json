@@ -1,5 +1,5 @@
 {
- "yen": 54.15,
+ "yen": 71.33,
  "entries": [
   {
    "id": "humansheet",
@@ -12,6 +12,18 @@
    "kind": "tripo",
    "yen": 46.5,
    "usd": 0.3
+  },
+  {
+   "id": "hs-long",
+   "kind": "image",
+   "yen": 8.6,
+   "usd": 0.055463
+  },
+  {
+   "id": "hs-male",
+   "kind": "image",
+   "yen": 8.58,
+   "usd": 0.055358
   }
  ],
  "capYen": 150

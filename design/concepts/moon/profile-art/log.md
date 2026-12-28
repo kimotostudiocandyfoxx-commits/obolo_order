@@ -564,3 +564,7 @@
 - 2026-12-27T10:32 hparts: beard-stubble-l1: image ok ¥3.53 (cost field 0.022782) 1024x1024, 151316 bytes (ledger ¥202.52)
 - 2026-12-27T10:33 hparts: beard-stubble-l2: image ok ¥3.51 (cost field 0.022667) 1024x1024, 165606 bytes (ledger ¥206.03)
 - 2026-12-27T10:33 hparts: run done: ¥7.0; ledger ¥206.03 of ¥576.88
+- 2026-12-28T04:46 h3d: 2 job(s) to make: hs-long, hs-male; estimate ¥19.0; run cap ¥20; ledger ¥54.15; total cap ¥150
+- 2026-12-28T04:46 h3d: hs-long: image ok ¥8.60 (cost field 0.055463) 1536x1024, 188056 bytes (ledger ¥62.75)
+- 2026-12-28T04:47 h3d: hs-male: image ok ¥8.58 (cost field 0.055358) 1536x1024, 187514 bytes (ledger ¥71.33)
+- 2026-12-28T04:47 h3d: run done: ¥17.2; ledger ¥71.33 of ¥150
