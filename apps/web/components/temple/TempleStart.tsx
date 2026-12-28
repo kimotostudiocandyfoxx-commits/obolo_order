@@ -81,6 +81,8 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const worldT = useRef(0);
 
   const [fallback, setFallback] = useState(false);
+  /** the member chose 「2Dで すすむ」 (accessibility, weak devices): the simple 2D profile flow takes over; the 3D world is disposed */
+  const [twoD, setTwoD] = useState(false);
   const [ready, setReady] = useState(false);
   const [fade, setFade] = useState(true);
   const [mode, setMode] = useState<Mode>('fp');
@@ -173,7 +175,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       releaseBrushCover(); w?.dispose(); worldRef.current = null; delete window.__tstart;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [areaId, retry, forceFallback]);
+  }, [areaId, retry, forceFallback, twoD]);
   useEffect(() => { if (ready && stRef.current.step !== 'fitting') { const t = window.setTimeout(() => { if (!trans.current) setFade(false); }, 80); return () => window.clearTimeout(t); } }, [ready]);
 
   useEffect(() => {
@@ -392,7 +394,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const onRoomMove = (e: React.PointerEvent) => { if (dragging.current === e.pointerId) dragYaw.current += e.movementX * 0.012; };
   const onRoomUp = () => { dragging.current = null; };
 
-  if (fallback) return <StartFallback onDone={() => { setDone(true); onLaunched?.(); }} done={done} />;
+  if (fallback || twoD) return <StartFallback onDone={() => { setDone(true); onLaunched?.(); }} done={done} />;
   const view = mode === 'fp' ? 'fp' : mode === 'room' ? 'room' : 'overhead';
   const showFp = mode === 'fp' && !dialog && !fade;
   const draft = st.draft ?? st.avatar ?? DEFAULT_AVATAR;
@@ -414,6 +416,8 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
           )}
         </>
       )}
+      {/* 「2Dで すすむ」: always at the start corner while the story is first person (accessibility, weak devices) */}
+      {mode === 'fp' && !fade && !launching && <button type="button" data-start-2d onClick={() => setTwoD(true)} style={{ ...plate(), position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))', zIndex: 25, minWidth: 96 }}>2Dで すすむ</button>}
       {/* the skip: jumps to the next step (QA, and members in a hurry) */}
       {canSkip(st) && !dialog && !fade && mode !== 'room' && !launching && <button type="button" data-start-skip onClick={skip} style={{ ...plate(), position: 'absolute', right: 12, top: 'max(12px, env(safe-area-inset-top))', zIndex: 25, minWidth: 76 }}>すすむ</button>}
       {/* MONBAN's reception */}
@@ -422,7 +426,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       {mode === 'room' && roomReady && (
         <>
           <div data-room-drag onPointerDown={onRoomDown} onPointerMove={onRoomMove} onPointerUp={onRoomUp} onPointerCancel={onRoomUp} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 300, zIndex: 10, touchAction: 'none' }} />
-          <FittingUi draft={draft} tab={tab} onTab={setTab} onPick={pick} onSave={() => void onSaveAvatar()} onRevert={onRevert} net={st.net} error={st.error} changed={!!st.draft && JSON.stringify(st.draft) !== JSON.stringify(st.avatar ?? DEFAULT_AVATAR)} {...(st.revisit ? { onLeave: () => { dispatch({ t: 'revert' }); dispatch({ t: 'leave-room' }); } } : {})} />
+          <FittingUi revisit={st.revisit} draft={draft} tab={tab} onTab={setTab} onPick={pick} onSave={() => void onSaveAvatar()} onRevert={onRevert} net={st.net} error={st.error} changed={!!st.draft && JSON.stringify(st.draft) !== JSON.stringify(st.avatar ?? DEFAULT_AVATAR)} {...(st.revisit ? { onLeave: () => { dispatch({ t: 'revert' }); dispatch({ t: 'leave-room' }); } } : {})} />
         </>
       )}
       {/* the overhead steps: 「きがえる」 over the booth, 「のる」 at the rocket */}

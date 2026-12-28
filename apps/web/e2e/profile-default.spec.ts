@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 
 /**
- * The DEFAULT profile flow (Phase D, design/spec/moon-core/PROFILE-FLOW.md): name > birth > animal (8) > colour (8) > look (3) > confirm > done, on the lab page with the mock adapter.
+ * The DEFAULT profile flow (Phase D, design/spec/moon-core/PROFILE-FLOW.md): name > birth > animal (8) > colour (8) > confirm > done (the look is not asked: ふつう), on the lab page with the mock adapter.
  * Needs a running web app (E2E_BASE=http://localhost:3873 pnpm exec playwright test e2e/profile-default.spec.ts). iPhone portrait 390x844 (dsf 3 for the review stills).
  *   SHOTS=/dir   also writes a still of every step;   PW_VIDEO=1   records a video;   VP_W / VP_H: 360x780, 430x932, 820x1180 for the extra checks
  */
@@ -25,7 +25,7 @@ const toAnimal = async (page: Page, birth = ['1995', '5']) => {
 };
 const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('obolo.profile.mock.v4') || 'null'));
 
-test('the whole flow: animal, colour, look, save; the three values are stored', async ({ page }) => {
+test('the whole flow: animal, colour, save; the look is ふつう', async ({ page }) => {
   await open(page);
   await shot(page, '1-name');
   await page.fill('[data-name]', 'ももこ'); await page.click('[data-cta=next]');
@@ -47,31 +47,24 @@ test('the whole flow: animal, colour, look, save; the three values are stored', 
   await page.click('[data-colour=sakura]'); await ready(page); await shot(page, '4c-colour-sakura');
   await page.click('[data-colour=ruri]'); await ready(page);
   await page.click('[data-cta=next]');
-  // step 3: 3 looks
-  await expect(page.locator('[data-looks] [data-look]')).toHaveCount(3);
-  await expect(page.locator('[data-look=normal]')).toHaveAttribute('aria-checked', 'true');
-  await ready(page); await shot(page, '5-look-normal');
-  await page.click('[data-look=soft]'); await ready(page); await shot(page, '5b-look-soft');
-  await page.click('[data-look=bold]'); await expect(page.locator('[data-dp-preview]')).toHaveAttribute('data-dp-preview', 'cat-ruri-bold'); await ready(page); await shot(page, '5c-look-bold');
-  await page.click('[data-cta=next]');
+  // no look step any more: the look is ふつう until the fitting room revisit
+  await expect(page.locator('[data-looks]')).toHaveCount(0);
   await expect(page.locator('[data-summary-name]')).toHaveText('ももこ'); await expect(page.locator('[data-summary-detail]')).toContainText('ねこ');
   await ready(page); await shot(page, '6-confirm');
   await page.click('[data-cta=create]');
   await page.waitForSelector('[data-done]', { timeout: 20_000 }); await ready(page); await shot(page, '7-done');
   const s = await saved(page);
-  expect(s).toMatchObject({ avatar: { kind: 'animal', id: 'cat' }, memberColor: 'ruri', avatarLook: 'bold', robeStyle: 'full' });
+  expect(s).toMatchObject({ avatar: { kind: 'animal', id: 'cat' }, memberColor: 'ruri', avatarLook: 'normal', robeStyle: 'full' });
 });
 
 test('back keeps the choices; the colour the member chose survives a different animal', async ({ page }) => {
   await open(page); await toAnimal(page);
   await page.click('[data-animal=dog]'); await page.click('[data-cta=next]');
   await page.click('[data-colour=sakura]'); await page.click('[data-cta=next]');
-  await page.click('[data-look=soft]');
-  await page.click('[data-back]'); await page.click('[data-back]'); // look > colour > animal
+  await page.click('[data-back]'); await page.click('[data-back]'); // confirm > colour > animal
   await page.waitForSelector('[data-animals]'); await page.click('[data-animal=wolf]');
   await page.click('[data-cta=next]');
   await expect(page.locator('[data-colour=sakura]')).toHaveAttribute('aria-checked', 'true'); // not reset to the wolf's own colour
-  await page.click('[data-cta=next]'); await expect(page.locator('[data-look=soft]')).toHaveAttribute('aria-checked', 'true');
 });
 
 test('the paid photo option: adults see it and it opens the older photo steps (consent first); back returns to the animals; under 18 does not see it', async ({ page }) => {
@@ -88,7 +81,7 @@ test('the paid photo option: adults see it and it opens the older photo steps (c
 // owner 2026-12-28: everyone is an animal with free customisation; the age tier never changes the profile creation screens.
 // One identical flow for an elementary-age, a junior-high, a high-school and an adult birth date: same steps in the same order, the same 8 animals, 3 looks, no mask / face / type step.
 for (const [tier, birth] of [['elementary', ['2016', '6']], ['junior-high', ['2013', '6']], ['high-school', ['2010', '6']], ['adult', ['1995', '5']]] as const) {
-  test(`same flow for ${tier} (${birth.join('/')}): name > birth > animal > colour > look > confirm`, async ({ page }) => {
+  test(`same flow for ${tier} (${birth.join('/')}): name > birth > animal > colour > confirm (no look step)`, async ({ page }) => {
     await open(page);
     await page.fill('[data-name]', 'ももこ'); await shot(page, `tier-${tier}-1-name`); await page.click('[data-cta=next]');
     await page.selectOption('select[data-birth=とし]', birth[0]); await page.selectOption('select[data-birth=つき]', birth[1]); await shot(page, `tier-${tier}-2-birth`); await page.click('[data-cta=next]');
@@ -100,9 +93,8 @@ for (const [tier, birth] of [['elementary', ['2016', '6']], ['junior-high', ['20
     await page.click('[data-animal=cat]'); await page.click('[data-cta=next]');
     await expect(page.locator('[data-profile-flow]')).toHaveAttribute('data-step', 'dpColour'); await ready(page); await shot(page, `tier-${tier}-4-colour`);
     await page.click('[data-cta=next]');
-    await expect(page.locator('[data-profile-flow]')).toHaveAttribute('data-step', 'dpLook'); await expect(page.locator('[data-looks] [data-look]')).toHaveCount(3); await shot(page, `tier-${tier}-5-look`);
-    await page.click('[data-cta=next]');
-    await expect(page.locator('[data-profile-flow]')).toHaveAttribute('data-step', 'confirm'); await shot(page, `tier-${tier}-6-confirm`);
+    await expect(page.locator('[data-looks]')).toHaveCount(0); // the look is not asked at creation (ふつう by default)
+    await expect(page.locator('[data-profile-flow]')).toHaveAttribute('data-step', 'confirm'); await shot(page, `tier-${tier}-5-confirm`);
   });
 }
 
@@ -111,6 +103,6 @@ test('no text overflow or clipped buttons on this viewport (every control is on 
   for (const sel of ['[data-animals] [data-animal]', '[data-cta=next]']) {
     for (const b of await page.locator(sel).all()) { const r = (await b.boundingBox())!; expect(r.width).toBeGreaterThanOrEqual(44); expect(r.height).toBeGreaterThanOrEqual(44); expect(r.x).toBeGreaterThanOrEqual(0); expect(r.x + r.width).toBeLessThanOrEqual(VP.width + 0.5); expect(r.y + r.height).toBeLessThanOrEqual(VP.height + 0.5); }
   }
-  await page.click('[data-cta=next]'); await page.click('[data-cta=next]');
-  for (const b of await page.locator('[data-looks] [data-look]').all()) { const r = (await b.boundingBox())!; expect(r.x).toBeGreaterThanOrEqual(0); expect(r.x + r.width).toBeLessThanOrEqual(VP.width + 0.5); }
+  await page.click('[data-cta=next]');
+  for (const b of await page.locator('[data-colours] [data-colour]').all()) { const r = (await b.boundingBox())!; expect(r.x).toBeGreaterThanOrEqual(0); expect(r.x + r.width).toBeLessThanOrEqual(VP.width + 0.5); }
 });

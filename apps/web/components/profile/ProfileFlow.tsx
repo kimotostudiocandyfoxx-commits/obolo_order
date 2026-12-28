@@ -15,7 +15,7 @@ import { MASKS, maskJa, type MaskId } from '@/lib/profile/masks';
 import { earArt, type EarId } from '@/lib/profile/ears';
 import { GLASSES, glassesJa, type GlassesId } from '@/lib/profile/glasses';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
-import { DpAnimalStep, DpColourStep, DpConfirm, DpDone, DpLookStep, dpSpecOfDraft } from './DefaultProfileSteps';
+import { DpAnimalStep, DpColourStep, DpConfirm, DpDone, dpSpecOfDraft } from './DefaultProfileSteps';
 import { DEFAULT_LOOK } from '@/lib/profile/defaultFigure';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { MEMBER_COLORS, MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
@@ -322,7 +322,6 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
             {done ? (d.mode === 'default' && dpSpec ? <DpDone t={t} name={done.displayName} spec={dpSpec} wide={wide} /> : <Done t={t} p={done} stageEl={stageEl} />) : failing && failKindOf(failCode) === 'short' ? <ShortNow t={t} onBack={leaveShort} /> : failing ? <div data-fail data-fail-kind={failKindOf(failCode)} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>{stageEl('colour')}</div> : d.step === 'name' ? <NameStep t={t} d={d} dispatch={dispatch} /> : d.step === 'birth' ? <BirthStep t={t} d={d} dispatch={dispatch} now={now} />
               : d.step === 'dpAnimal' ? <DpAnimalStep t={t} animal={d.animal ?? null} colour={d.colour} look={d.look ?? DEFAULT_LOOK} onPick={pickDpAnimal} wide={wide} photoEntry={showPhoto && photoEntryAllowed(d, now) ? { onClick: () => dispatch({ t: 'usePhoto' }) } : null} />
               : d.step === 'dpColour' && d.animal ? <DpColourStep t={t} animal={d.animal} colour={d.colour} look={d.look ?? DEFAULT_LOOK} onPick={(c) => dispatch({ t: 'colour', id: c })} wide={wide} />
-              : d.step === 'dpLook' && d.animal && d.colour ? <DpLookStep t={t} animal={d.animal} colour={d.colour} look={d.look ?? DEFAULT_LOOK} onPick={(l) => dispatch({ t: 'look', v: l })} wide={wide} />
               : d.mode === 'default' && d.step === 'confirm' && dpSpec ? <DpConfirm t={t} name={(checkName(d.name) as { name: string }).name ?? d.name} spec={dpSpec} err={err} wide={wide} />
               : d.step === 'face' ? <FaceStep price={price} consent={consent} setConsent={setConsent} consentOk={consentOk} setConsentOk={setConsentOk} t={t} d={d} dispatch={dispatch} canPhoto={canPhoto} showPhoto={showPhoto} photoUrl={photoUrl} photoErr={photoErr} onFile={onFile} onDrop={dropPhoto} labNotes={labNotes} now={now} wide={wide} stageEl={stageEl} camRef={camRef} onShoot={() => setShutterTick((n) => n + 1)} />
               : d.step === 'ears' ? <EarsStep t={t} d={d} dispatch={dispatch} wide={wide} stageEl={stageEl} animalStage={animalStage} />

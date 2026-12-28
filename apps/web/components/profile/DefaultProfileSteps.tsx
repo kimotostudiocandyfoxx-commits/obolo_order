@@ -112,7 +112,7 @@ export function DpColourStep({ t, animal, colour, look, onPick, wide }: { t: Tok
   );
 }
 
-/** step 3: choose one of 3 looks (each option shows its own picture once composed; the preview is the chosen one) */
+/** NOT part of the creation flow any more (owner 2026-12-28: creation = animal + colour only, the look defaults to ふつう). Kept for the later look edit (profile edit / fitting-room revisit, tab かお). */
 export function DpLookStep({ t, animal, colour, look, onPick, wide }: { t: Tokens; animal: ProfileAnimalId; colour: MemberColorId; look: LookId; onPick: (l: LookId) => void; wide: boolean }) {
   // the other two looks are composed in the background (one at a time), so switching is instant
   useEffect(() => { for (const l of LOOK_IDS) if (l !== look) prefetchDefault({ animal, colour, look: l }); }, [animal, colour, look]);
@@ -160,7 +160,7 @@ export function DpConfirm({ t, name, spec, err, wide }: { t: Tokens; name: strin
               <span aria-label={colourJa(spec.colour)} style={{ width: 34, height: 34, borderRadius: '50%', background: MEMBER_COLORS[spec.colour].hex, border: `3px solid ${t.plateLine}`, boxSizing: 'border-box', flex: 'none' }} />
             </div>
           </BrushPlate>
-          <p data-summary-detail style={{ margin: '0 6px', fontFamily: FONT, fontWeight: 700, fontSize: 16, color: t.sub }}>{ANIMAL_JA[spec.animal]} ・ {colourJa(spec.colour)} ・ {LOOK_JA[spec.look]}</p>
+          <p data-summary-detail style={{ margin: '0 6px', fontFamily: FONT, fontWeight: 700, fontSize: 16, color: t.sub }}>{ANIMAL_JA[spec.animal]} ・ {colourJa(spec.colour)}</p>
           {err && <p role="alert" data-error style={{ margin: '0 4px', fontFamily: FONT, fontWeight: 700, fontSize: 15, color: t.ink }}>{err}</p>}
         </div>
       </div>

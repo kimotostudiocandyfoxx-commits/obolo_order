@@ -16,7 +16,7 @@ import { rulesOf, tierFromBirth, type AgeTier } from './tier';
  */
 export type Step = 'name' | 'birth' | 'face' | 'colour' | 'glasses' | 'ears' | 'confirm' | 'dpAnimal' | 'dpColour' | 'dpLook';
 /**
- * Phase D (PROFILE-FLOW.md): the DEFAULT profile = one of 8 animals x one of 8 colours x one of 3 looks, free: name > birth > dpAnimal > dpColour > dpLook > confirm.
+ * Phase D (PROFILE-FLOW.md): the DEFAULT profile = one of 8 animals x one of 8 colours x one of 3 looks, free: name > birth > dpAnimal > dpColour > confirm. The LOOK is NOT chosen at creation (owner 2026-12-28): the draft keeps DEFAULT_LOOK ('normal') and the member changes it later in the fitting room (tab かお) or the profile edit; the step id 'dpLook' and the 'look' action stay for that edit use.
  * `mode`: 'default' = that flow; 'photo' = the PAID optional photo profile (the older steps face > ears > colour > confirm, entered from the animal step by 「しゃしんで つくる」);
  * absent = the older flow as it was (junior high, whose tier rule still allows masks only, and the pre-Phase-D tests). `initialDefaultDraft()` is what the screen starts with.
  */
@@ -123,7 +123,7 @@ export const needsEars = needsGlasses;
 /** under 18 the glasses stay on the eyes (the face stays hidden); 18+ may push them up on the forehead */
 export const foreheadAllowed = (d: Pick<Draft, 'birthYear' | 'birthMonth'>, now?: Date): boolean => tierOf(d, now) === 'adult';
 /** a face adds the animal (ears) step before the colour; the しるし (glasses / mask) step is HIDDEN: a standard round pair is the default (masks and other glasses become goods later), the step code stays for later */
-export const stepsFor = (d: Draft, now?: Date): Step[] => d.mode === 'default' ? ['name', 'birth', 'dpAnimal', 'dpColour', 'dpLook', 'confirm'] : ['name', 'birth', 'face', ...(needsEars(d) ? (['ears'] as const) : []), 'colour', 'confirm'];
+export const stepsFor = (d: Draft, now?: Date): Step[] => d.mode === 'default' ? ['name', 'birth', 'dpAnimal', 'dpColour', 'confirm'] : ['name', 'birth', 'face', ...(needsEars(d) ? (['ears'] as const) : []), 'colour', 'confirm'];
 /** the animal profile is for EVERY age tier (owner 2026-12-28: everyone is an animal with free customisation; the age tier never changes the profile creation screens). Kept as a function so callers read the same; always true. */
 export const defaultAllowed = (_d: Pick<Draft, 'birthYear' | 'birthMonth'>, _now?: Date): boolean => true;
 /** the paid photo profile is offered from the animal step to adults only (under 18: not shown until the owner approves) */
