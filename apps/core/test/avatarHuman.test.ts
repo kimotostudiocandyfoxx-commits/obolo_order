@@ -15,7 +15,7 @@ beforeAll(async () => { w = await makeWorld({ cfg: testConfig({ PROFILE_WRITE_EN
 afterAll(async () => void (await w.close()));
 
 const BORN = { elementary: { year: 2018, month: 5 }, junior_high: { year: 2012, month: 5 }, high_school: { year: 2009, month: 5 }, adult: { year: 2000, month: 5 } } as const;
-const SPEC = { v: 1, skin: 6, contour: 'wide', hair: { id: 'hair-bob', c: 3 }, facial: { id: 'beard-full', c: 'same' }, cover: null, marks: ['mark-freckles'], ears: 'deer' };
+const SPEC = { v: 1, skin: 6, contour: 'mochi', hair: { id: 'hair-bob', c: 3 }, facial: { id: 'beard-full', c: 'same' }, cover: null, marks: ['mark-freckles'], ears: 'deer' };
 const body = (o: Record<string, unknown> = {}) => ({ displayName: 'もも', birth: BORN.adult, memberColor: 'sakura', robeStyle: 'full', avatar: { kind: 'human' }, avatarLook: 'normal', humanSpec: SPEC, ...o });
 const put = (as: string, b: unknown) => w.send('PUT', '/v1/me/profile', as, b);
 
@@ -53,7 +53,7 @@ describe('human avatar: round trip', () => {
   it('a repeat is not a write (jsonb key order does not matter); a changed spec is', async () => {
     const u = await w.user('hu-idem');
     const r1 = (await put(u, body())).json(); const [a] = await w.db.select().from(users).where(eq(users.id, u)); w.advance(5000);
-    expect((await put(u, body({ humanSpec: { ears: 'deer', marks: ['mark-freckles'], cover: null, facial: { c: 'same', id: 'beard-full' }, hair: { c: 3, id: 'hair-bob' }, contour: 'wide', skin: 6, v: 1 } }))).json()).toEqual(r1);
+    expect((await put(u, body({ humanSpec: { ears: 'deer', marks: ['mark-freckles'], cover: null, facial: { c: 'same', id: 'beard-full' }, hair: { c: 3, id: 'hair-bob' }, contour: 'mochi', skin: 6, v: 1 } }))).json()).toEqual(r1);
     const [b] = await w.db.select().from(users).where(eq(users.id, u)); expect(b.updatedAt).toEqual(a.updatedAt);
     expect((await put(u, body({ humanSpec: { ...SPEC, skin: 7 } }))).json().humanSpec.skin).toBe(7);
   });
@@ -122,16 +122,22 @@ describe('human avatar: friends, chat, options, purge, an older web', () => {
     expect(m).toMatchObject({ avatar: { kind: 'human' }, humanSpec: SPEC, avatarLook: 'bold' });
     expect(json(await w.get('/v1/me/threads', me)).items.find((x: { id: string }) => x.id === t).members[0]).toMatchObject({ humanSpec: SPEC });
   });
+  it('the contour is optional (absent = the one mochi head, stored filled in) and the retired round-3 ids stay valid for old saved specs', async () => {
+    const u = await w.user('hu-contour'); const { contour: _c, ...noContour } = SPEC; void _c;
+    const r = await put(u, body({ humanSpec: noContour })); expect(r.statusCode, r.body).toBe(200); expect(ProfileDto.parse(r.json()).humanSpec).toEqual({ ...noContour, contour: 'mochi' });
+    for (const old of ['round', 'wide', 'slim']) { const o = await put(u, body({ humanSpec: { ...SPEC, contour: old } })); expect(o.statusCode, o.body).toBe(200); expect(ProfileDto.parse(o.json()).humanSpec?.contour).toBe(old); }
+    expect((await put(u, body({ humanSpec: { ...SPEC, contour: 'square' } }))).statusCode).toBe(400);
+  });
   it('GET /v1/profile/options serves the parts (the web hides the human choice without them)', async () => {
     const u = await w.user('hu-opt'); const o = (await w.get('/v1/profile/options', u)).json();
-    expect(o.humanParts).toMatchObject({ v: 1, contours: ['round', 'wide', 'slim'], skins: 12, hairColours: 14, clothColours: 12, marksMax: 3, ears: [...HUMAN_EARS_IDS] });
+    expect(o.humanParts).toMatchObject({ v: 1, contours: ['round', 'wide', 'slim', 'mochi'], skins: 12, hairColours: 14, clothColours: 12, marksMax: 3, ears: [...HUMAN_EARS_IDS] });
     expect(o.humanParts.hair).toHaveLength(20); expect(o.humanParts.beard).toHaveLength(8); expect(o.humanParts.cover).toHaveLength(8); expect(o.humanParts.marks).toHaveLength(5);
     expect(o.ageTiers.every((t: { avatarKinds: string[] }) => t.avatarKinds.includes('human'))).toBe(true);
   });
   it('the web ids equal the core ids (parts, ears, contours), so nothing the web draws can be refused and nothing refused can be drawn', () => {
     const cat = JSON.parse(readFileSync(path.resolve(__dirname, '../../web/public/profile-human/catalog.json'), 'utf8'));
     expect(cat.lists.hair).toEqual([...HUMAN_HAIR_IDS]); expect(cat.lists.beard).toEqual([...HUMAN_BEARD_IDS]); expect(cat.lists.cover).toEqual([...HUMAN_COVER_IDS]); expect(cat.lists.mark).toEqual([...HUMAN_MARK_IDS]);
-    expect(Object.keys(cat.contours)).toEqual([...HUMAN_CONTOUR_IDS]); expect(Object.keys(cat.ears.meta).sort()).toEqual([...HUMAN_EARS_IDS].sort());
+    expect(Object.keys(cat.contours)).toEqual(['mochi']); for (const c of Object.keys(cat.contours)) expect(HUMAN_CONTOUR_IDS as readonly string[]).toContain(c);   // one shipped head (round 5); the retired ids stay valid for old saved specs expect(Object.keys(cat.ears.meta).sort()).toEqual([...HUMAN_EARS_IDS].sort());
     const web = readFileSync(path.resolve(__dirname, '../../web/lib/profile/human/spec.ts'), 'utf8');
     for (const id of [...HUMAN_HAIR_IDS, ...HUMAN_BEARD_IDS, ...HUMAN_COVER_IDS, ...HUMAN_MARK_IDS]) expect(web).toContain(`'${id}'`);
   });

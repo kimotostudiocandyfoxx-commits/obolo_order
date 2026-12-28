@@ -61,8 +61,8 @@ function Lab() {
     if (humanStart && !o.mode) {
       o.mode = 'human'; o.kind = 'human';
       const mc0 = q.get('mc') ?? q.get('colour'); const col = isMemberColorId(mc0) ? mc0 : 'sakura'; o.colour = col;
-      const base = defaultHumanSpec(col); const sk = q.get('skin'); const hr = q.get('hair'); const ec = q.get('ears'); const ct = q.get('contour');
-      const cand = { ...base, ...(sk != null ? { skin: Number(sk) } : {}), ...(ct ? { contour: ct } : {}), ...(hr ? { hair: hr === 'none' ? null : { id: hr.startsWith('hair-') ? hr : `hair-${hr}`, c: Number(q.get('haircolour') ?? 1) } } : {}), ...(ec ? { ears: ec } : {}), ...(q.get('beard') ? { facial: { id: `beard-${q.get('beard')}`, c: 'same' } } : {}), ...(q.get('cover') ? { cover: { id: q.get('cover') === 'hijab' || q.get('cover') === 'turban' ? q.get('cover') : `cover-${q.get('cover')}`, c: 'robe' } } : {}), ...(q.get('marks') ? { marks: (q.get('marks') as string).split(',').map((m) => `mark-${m}`) } : {}) };
+      const base = defaultHumanSpec(col); const sk = q.get('skin'); const hr = q.get('hair'); const ec = q.get('ears');
+      const cand = { ...base, ...(sk != null ? { skin: Number(sk) } : {}), ...(hr ? { hair: hr === 'none' ? null : { id: hr.startsWith('hair-') ? hr : `hair-${hr}`, c: Number(q.get('haircolour') ?? 1) } } : {}), ...(ec ? { ears: ec } : {}), ...(q.get('beard') ? { facial: { id: `beard-${q.get('beard')}`, c: 'same' } } : {}), ...(q.get('cover') ? { cover: { id: q.get('cover') === 'hijab' || q.get('cover') === 'turban' ? q.get('cover') : `cover-${q.get('cover')}`, c: 'robe' } } : {}), ...(q.get('marks') ? { marks: (q.get('marks') as string).split(',').map((m) => `mark-${m}`) } : {}) };
       o.human = checkHumanSpec(cand) ?? base; o.earsPicked = !!ec;
     }
     const dpa = q.get('animal'); if (isProfileAnimalId(dpa) && (!o.mode || o.mode === 'default')) o.animal = dpa;

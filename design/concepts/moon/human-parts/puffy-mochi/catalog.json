@@ -9,12 +9,12 @@
   "beard-full": {
    "slot": "beard",
    "offset": [
-    181,
+    279,
     399
    ],
    "size": [
-    662,
-    232
+    465,
+    176
    ],
    "file": "beard-full.webp",
    "gates": {
@@ -25,7 +25,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.961,
     "bboxMarginMin": 311,
-    "webpKB": 23.6
+    "webpKB": 15.5
    },
    "sym": true,
    "label": {
@@ -38,12 +38,12 @@
   "hair-braids": {
    "slot": "hair",
    "offset": [
-    171,
-    145
+    268,
+    137
    ],
    "size": [
-    681,
-    660
+    486,
+    668
    ],
    "file": "hair-braids.webp",
    "gates": {
@@ -54,7 +54,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.946,
     "bboxMarginMin": 139,
-    "webpKB": 40.6
+    "webpKB": 36.8
    },
    "sym": true,
    "label": {
@@ -68,12 +68,12 @@
   "hair-curls": {
    "slot": "hair",
    "offset": [
-    20,
-    91
+    165,
+    55
    ],
    "size": [
-    979,
-    502
+    694,
+    489
    ],
    "file": "hair-curls.webp",
    "gates": {
@@ -84,7 +84,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.934,
     "bboxMarginMin": 51,
-    "webpKB": 47.5
+    "webpKB": 53.1
    },
    "sym": true,
    "label": {
@@ -98,12 +98,12 @@
   "hair-long": {
    "slot": "hair",
    "offset": [
-    145,
-    145
+    245,
+    137
    ],
    "size": [
-    737,
-    616
+    536,
+    624
    ],
    "file": "hair-long.webp",
    "gates": {
@@ -114,7 +114,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.956,
     "bboxMarginMin": 139,
-    "webpKB": 51.8
+    "webpKB": 45.7
    },
    "sym": true,
    "label": {
@@ -128,12 +128,12 @@
   "hair-short": {
    "slot": "hair",
    "offset": [
-    193,
-    134
+    284,
+    122
    ],
    "size": [
-    640,
-    275
+    455,
+    285
    ],
    "file": "hair-short.webp",
    "gates": {
@@ -144,7 +144,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.681,
     "bboxMarginMin": 122,
-    "webpKB": 24.2
+    "webpKB": 22.4
    },
    "sym": false,
    "label": {
@@ -158,12 +158,12 @@
   "hijab": {
    "slot": "cover",
    "offset": [
-    163,
-    147
+    267,
+    141
    ],
    "size": [
-    693,
-    535
+    487,
+    503
    ],
    "file": "hijab.webp",
    "gates": {
@@ -174,7 +174,7 @@
     "haloDarkFrac": 0.0171,
     "mirrorIoU": 0.893,
     "bboxMarginMin": 143,
-    "webpKB": 42.2
+    "webpKB": 33.8
    },
    "sym": true,
    "label": {
@@ -188,12 +188,12 @@
   "turban": {
    "slot": "cover",
    "offset": [
-    161,
-    114
+    260,
+    91
    ],
    "size": [
-    704,
-    358
+    506,
+    363
    ],
    "file": "turban.webp",
    "gates": {
@@ -204,7 +204,7 @@
     "haloDarkFrac": 0.0011,
     "mirrorIoU": 0.945,
     "bboxMarginMin": 89,
-    "webpKB": 30.8
+    "webpKB": 27.6
    },
    "sym": true,
    "label": {
@@ -218,12 +218,12 @@
   "cover-beanie": {
    "slot": "cover",
    "offset": [
-    164,
-    118
+    264,
+    96
    ],
    "size": [
-    696,
-    307
+    495,
+    323
    ],
    "file": "cover-beanie.webp",
    "gates": {
@@ -234,7 +234,7 @@
     "haloDarkFrac": 0.0108,
     "mirrorIoU": 0.945,
     "bboxMarginMin": 95,
-    "webpKB": 29.3,
+    "webpKB": 26.4,
     "shadowSkinPx": 967
    },
    "sym": true,
@@ -251,12 +251,12 @@
   "mark-freckles": {
    "slot": "mark",
    "offset": [
-    213,
-    421
+    302,
+    416
    ],
    "size": [
-    602,
-    96
+    422,
+    72
    ],
    "file": "mark-freckles.webp",
    "kind": "darken",
@@ -270,7 +270,7 @@
    "sym": false,
    "p1": true,
    "gates": {
-    "webpKB": 5.4
+    "webpKB": 3.3
    },
    "label": {
     "ja": "\u305d\u3070\u304b\u3059",
@@ -282,12 +282,12 @@
   "mark-moles": {
    "slot": "mark",
    "offset": [
-    267,
-    305
+    330,
+    328
    ],
    "size": [
-    331,
-    271
+    247,
+    204
    ],
    "file": "mark-moles.webp",
    "kind": "darken",
@@ -299,7 +299,7 @@
    "sym": false,
    "p1": true,
    "gates": {
-    "webpKB": 0.9
+    "webpKB": 0.6
    },
    "label": {
     "ja": "\u307b\u304f\u308d",
@@ -311,12 +311,12 @@
   "mark-agelines": {
    "slot": "mark",
    "offset": [
-    211,
-    219
+    294,
+    250
    ],
    "size": [
-    602,
-    327
+    435,
+    260
    ],
    "file": "mark-agelines.webp",
    "kind": "darken",
@@ -327,7 +327,7 @@
    "sym": false,
    "p1": true,
    "gates": {
-    "webpKB": 4.6
+    "webpKB": 4.0
    },
    "label": {
     "ja": "\u3057\u308f",
@@ -339,12 +339,12 @@
   "mark-vitiligo": {
    "slot": "mark",
    "offset": [
-    195,
-    197
+    289,
+    218
    ],
    "size": [
-    608,
-    379
+    427,
+    314
    ],
    "file": "mark-vitiligo.webp",
    "kind": "lighten",
@@ -357,7 +357,7 @@
    "sym": false,
    "p1": true,
    "gates": {
-    "webpKB": 6.1
+    "webpKB": 5.2
    },
    "label": {
     "ja": "\u306f\u304f\u306f\u3093",
@@ -369,12 +369,12 @@
   "mark-birthmark": {
    "slot": "mark",
    "offset": [
-    278,
-    268
+    333,
+    300
    ],
    "size": [
-    523,
-    277
+    384,
+    209
    ],
    "file": "mark-birthmark.webp",
    "kind": "darken",
@@ -388,7 +388,7 @@
    "sym": false,
    "p1": true,
    "gates": {
-    "webpKB": 2.8
+    "webpKB": 1.9
    },
    "label": {
     "ja": "\u3042\u3056",
@@ -400,12 +400,12 @@
   "hair-bob": {
    "slot": "hair",
    "offset": [
-    84,
-    129
+    212,
+    113
    ],
    "size": [
-    856,
-    458
+    600,
+    427
    ],
    "file": "hair-bob.webp",
    "gates": {
@@ -416,7 +416,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.97,
     "bboxMarginMin": 113,
-    "webpKB": 42.0
+    "webpKB": 32.7
    },
    "sym": true,
    "p1": true,
@@ -431,12 +431,12 @@
   "hair-ponytail": {
    "slot": "hair",
    "offset": [
-    197,
-    104
+    284,
+    75
    ],
    "size": [
-    827,
-    550
+    614,
+    525
    ],
    "file": "hair-ponytail.webp",
    "gates": {
@@ -447,7 +447,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.307,
     "bboxMarginMin": 72,
-    "webpKB": 41.3
+    "webpKB": 35.7
    },
    "sym": false,
    "p1": true,
@@ -462,12 +462,12 @@
   "hair-bun": {
    "slot": "hair",
    "offset": [
-    187,
-    94
+    281,
+    60
    ],
    "size": [
-    651,
-    317
+    461,
+    348
    ],
    "file": "hair-bun.webp",
    "gates": {
@@ -478,7 +478,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.927,
     "bboxMarginMin": 56,
-    "webpKB": 22.2
+    "webpKB": 21.8
    },
    "sym": true,
    "p1": true,
@@ -493,12 +493,12 @@
   "hair-twintails": {
    "slot": "hair",
    "offset": [
-    0,
-    144
+    101,
+    137
    ],
    "size": [
-    1024,
-    532
+    823,
+    495
    ],
    "file": "hair-twintails.webp",
    "gates": {
@@ -509,7 +509,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.945,
     "bboxMarginMin": 138,
-    "webpKB": 51.4
+    "webpKB": 42.7
    },
    "sym": true,
    "p1": true,
@@ -524,12 +524,12 @@
   "hair-wavy": {
    "slot": "hair",
    "offset": [
-    27,
-    124
+    162,
+    105
    ],
    "size": [
-    957,
-    522
+    689,
+    485
    ],
    "file": "hair-wavy.webp",
    "gates": {
@@ -540,7 +540,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.762,
     "bboxMarginMin": 104,
-    "webpKB": 44.1
+    "webpKB": 42.3
    },
    "sym": true,
    "p1": true,
@@ -555,12 +555,12 @@
   "hair-twists": {
    "slot": "hair",
    "offset": [
-    107,
-    124
+    227,
+    106
    ],
    "size": [
-    812,
-    467
+    570,
+    437
    ],
    "file": "hair-twists.webp",
    "gates": {
@@ -571,7 +571,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.858,
     "bboxMarginMin": 105,
-    "webpKB": 48.2
+    "webpKB": 40.2
    },
    "sym": true,
    "p1": true,
@@ -586,12 +586,12 @@
   "hair-boxbraids": {
    "slot": "hair",
    "offset": [
-    125,
-    145
+    230,
+    138
    ],
    "size": [
-    773,
-    660
+    561,
+    667
    ],
    "file": "hair-boxbraids.webp",
    "gates": {
@@ -602,7 +602,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.904,
     "bboxMarginMin": 140,
-    "webpKB": 53.3
+    "webpKB": 45.7
    },
    "sym": true,
    "p1": true,
@@ -617,12 +617,12 @@
   "hair-locs": {
    "slot": "hair",
    "offset": [
-    45,
-    92
+    177,
+    56
    ],
    "size": [
-    909,
-    634
+    661,
+    670
    ],
    "file": "hair-locs.webp",
    "gates": {
@@ -633,7 +633,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.78,
     "bboxMarginMin": 52,
-    "webpKB": 50.1
+    "webpKB": 52.0
    },
    "sym": true,
    "p1": true,
@@ -648,12 +648,12 @@
   "beard-stubble": {
    "slot": "beard",
    "offset": [
-    180,
-    444
+    278,
+    434
    ],
    "size": [
-    667,
-    177
+    469,
+    133
    ],
    "file": "beard-stubble.webp",
    "gates": {
@@ -661,7 +661,7 @@
     "meanAlphaInBox": 0.054,
     "strokePx": 3511,
     "mirrorIoU": 0.325,
-    "webpKB": 25.7,
+    "webpKB": 15.6,
     "color": [
      166,
      112,
@@ -680,12 +680,12 @@
   "hair-cornrows": {
    "slot": "hair",
    "offset": [
-    197,
-    154
+    285,
+    152
    ],
    "size": [
-    634,
-    462
+    456,
+    411
    ],
    "file": "hair-cornrows.webp",
    "gates": {
@@ -696,7 +696,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.69,
     "bboxMarginMin": 154,
-    "webpKB": 24.7
+    "webpKB": 23.6
    },
    "sym": true,
    "p1": true,
@@ -711,12 +711,12 @@
   "hair-undercut": {
    "slot": "hair",
    "offset": [
-    262,
-    113
+    302,
+    88
    ],
    "size": [
-    519,
-    161
+    422,
+    216
    ],
    "file": "hair-undercut.webp",
    "gates": {
@@ -727,7 +727,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.877,
     "bboxMarginMin": 86,
-    "webpKB": 17.2
+    "webpKB": 20.3
    },
    "sym": false,
    "p1": true,
@@ -742,12 +742,12 @@
   "hair-buzz": {
    "slot": "hair",
    "offset": [
-    186,
+    282,
     159
    ],
    "size": [
-    651,
-    256
+    460,
+    253
    ],
    "file": "hair-buzz.webp",
    "gates": {
@@ -758,7 +758,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.937,
     "bboxMarginMin": 162,
-    "webpKB": 17.5
+    "webpKB": 16.2
    },
    "sym": true,
    "p1": true,
@@ -773,12 +773,12 @@
   "hair-fade": {
    "slot": "hair",
    "offset": [
-    250,
-    143
+    312,
+    135
    ],
    "size": [
-    531,
-    152
+    405,
+    185
    ],
    "file": "hair-fade.webp",
    "gates": {
@@ -789,7 +789,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.937,
     "bboxMarginMin": 136,
-    "webpKB": 14.7
+    "webpKB": 16.6
    },
    "sym": true,
    "p1": true,
@@ -804,11 +804,11 @@
   "hair-elder": {
    "slot": "hair",
    "offset": [
-    180,
-    144
+    274,
+    136
    ],
    "size": [
-    664,
+    475,
     289
    ],
    "file": "hair-elder.webp",
@@ -820,7 +820,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.828,
     "bboxMarginMin": 137,
-    "webpKB": 21.8
+    "webpKB": 19.5
    },
    "sym": false,
    "p1": true,
@@ -835,12 +835,12 @@
   "hair-pixie": {
    "slot": "hair",
    "offset": [
-    180,
-    117
+    272,
+    94
    ],
    "size": [
-    665,
-    324
+    483,
+    337
    ],
    "file": "hair-pixie.webp",
    "gates": {
@@ -851,7 +851,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.848,
     "bboxMarginMin": 93,
-    "webpKB": 36.1
+    "webpKB": 31.1
    },
    "sym": false,
    "p1": true,
@@ -866,12 +866,12 @@
   "hair-puffs": {
    "slot": "hair",
    "offset": [
-    79,
-    103
+    147,
+    73
    ],
    "size": [
-    868,
-    256
+    731,
+    296
    ],
    "file": "hair-puffs.webp",
    "gates": {
@@ -882,7 +882,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.983,
     "bboxMarginMin": 70,
-    "webpKB": 37.4
+    "webpKB": 39.8
    },
    "sym": true,
    "p1": true,
@@ -897,12 +897,12 @@
   "hair-spacebuns": {
    "slot": "hair",
    "offset": [
-    187,
-    138
+    270,
+    126
    ],
    "size": [
-    651,
-    284
+    482,
+    291
    ],
    "file": "hair-spacebuns.webp",
    "gates": {
@@ -913,7 +913,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.965,
     "bboxMarginMin": 127,
-    "webpKB": 29.0
+    "webpKB": 27.3
    },
    "sym": true,
    "p1": true,
@@ -928,12 +928,12 @@
   "beard-goatee": {
    "slot": "beard",
    "offset": [
-    410,
-    451
+    437,
+    439
    ],
    "size": [
-    209,
-    157
+    152,
+    117
    ],
    "file": "beard-goatee.webp",
    "gates": {
@@ -944,7 +944,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.929,
     "bboxMarginMin": 435,
-    "webpKB": 11.1
+    "webpKB": 7.2
    },
    "sym": true,
    "p1": true,
@@ -958,12 +958,12 @@
   "beard-moustache": {
    "slot": "beard",
    "offset": [
-    415,
-    438
+    438,
+    429
    ],
    "size": [
-    197,
-    53
+    149,
+    40
    ],
    "file": "beard-moustache.webp",
    "gates": {
@@ -974,7 +974,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.955,
     "bboxMarginMin": 426,
-    "webpKB": 4.2
+    "webpKB": 2.7
    },
    "sym": true,
    "p1": true,
@@ -988,12 +988,12 @@
   "beard-handlebar": {
    "slot": "beard",
    "offset": [
-    287,
-    428
+    353,
+    421
    ],
    "size": [
-    452,
-    97
+    318,
+    73
    ],
    "file": "beard-handlebar.webp",
    "gates": {
@@ -1004,7 +1004,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.959,
     "bboxMarginMin": 381,
-    "webpKB": 11.7
+    "webpKB": 7.4
    },
    "sym": true,
    "p1": true,
@@ -1018,12 +1018,12 @@
   "beard-long": {
    "slot": "beard",
    "offset": [
-    181,
-    385
+    280,
+    388
    ],
    "size": [
-    664,
-    296
+    466,
+    253
    ],
    "file": "beard-long.webp",
    "gates": {
@@ -1034,7 +1034,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.969,
     "bboxMarginMin": 311,
-    "webpKB": 33.0
+    "webpKB": 23.0
    },
    "sym": true,
    "p1": true,
@@ -1048,12 +1048,12 @@
   "beard-chinstrap": {
    "slot": "beard",
    "offset": [
-    182,
-    422
+    280,
+    417
    ],
    "size": [
-    662,
-    199
+    465,
+    150
    ],
    "file": "beard-chinstrap.webp",
    "gates": {
@@ -1064,7 +1064,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.92,
     "bboxMarginMin": 313,
-    "webpKB": 18.4
+    "webpKB": 11.8
    },
    "sym": true,
    "p1": true,
@@ -1078,12 +1078,12 @@
   "beard-mutton": {
    "slot": "beard",
    "offset": [
-    153,
-    308
+    260,
+    330
    ],
    "size": [
-    720,
-    288
+    505,
+    217
    ],
    "file": "beard-mutton.webp",
    "gates": {
@@ -1094,7 +1094,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.943,
     "bboxMarginMin": 301,
-    "webpKB": 33.9
+    "webpKB": 21.2
    },
    "sym": true,
    "p1": true,
@@ -1108,12 +1108,12 @@
   "cover-beret": {
    "slot": "cover",
    "offset": [
-    241,
-    131
+    286,
+    117
    ],
    "size": [
-    668,
-    261
+    516,
+    277
    ],
    "file": "cover-beret.webp",
    "gates": {
@@ -1124,7 +1124,7 @@
     "haloDarkFrac": 0.0013,
     "mirrorIoU": 0.492,
     "bboxMarginMin": 117,
-    "webpKB": 21.2,
+    "webpKB": 20.5,
     "shadowSkinPx": 2970
    },
    "sym": true,
@@ -1141,12 +1141,12 @@
   "cover-bandana": {
    "slot": "cover",
    "offset": [
-    183,
-    142
+    265,
+    133
    ],
    "size": [
-    660,
-    468
+    491,
+    424
    ],
    "file": "cover-bandana.webp",
    "gates": {
@@ -1157,7 +1157,7 @@
     "haloDarkFrac": 0.0229,
     "mirrorIoU": 0.947,
     "bboxMarginMin": 134,
-    "webpKB": 25.5,
+    "webpKB": 21.9,
     "shadowSkinPx": 99
    },
    "sym": true,
@@ -1174,12 +1174,12 @@
   "cover-skullcap": {
    "slot": "cover",
    "offset": [
-    344,
-    144
+    368,
+    137
    ],
    "size": [
-    332,
-    49
+    285,
+    74
    ],
    "file": "cover-skullcap.webp",
    "gates": {
@@ -1190,7 +1190,7 @@
     "haloDarkFrac": 0.0,
     "mirrorIoU": 0.942,
     "bboxMarginMin": 138,
-    "webpKB": 5.2,
+    "webpKB": 6.3,
     "shadowSkinPx": 1
    },
    "sym": true,
@@ -1207,12 +1207,12 @@
   "cover-headband": {
    "slot": "cover",
    "offset": [
-    219,
-    186
+    294,
+    201
    ],
    "size": [
-    709,
-    218
+    521,
+    202
    ],
    "file": "cover-headband.webp",
    "gates": {
@@ -1223,7 +1223,7 @@
     "haloDarkFrac": 0.0034,
     "mirrorIoU": 0.69,
     "bboxMarginMin": 207,
-    "webpKB": 18.5,
+    "webpKB": 15.4,
     "shadowSkinPx": 213
    },
    "sym": true,
@@ -1240,12 +1240,12 @@
   "cover-cap": {
    "slot": "cover",
    "offset": [
-    204,
-    133
+    280,
+    119
    ],
    "size": [
-    616,
-    185
+    463,
+    219
    ],
    "file": "cover-cap.webp",
    "gates": {
@@ -1256,7 +1256,7 @@
     "haloDarkFrac": 0.0761,
     "mirrorIoU": 0.97,
     "bboxMarginMin": 119,
-    "webpKB": 18.5,
+    "webpKB": 18.4,
     "shadowSkinPx": 3302
    },
    "sym": true,
@@ -1294,7 +1294,13 @@
    "mochi": {
     "dir": "puffy-mochi",
     "label": "\u3082\u3063\u3061",
-    "note": "round 4: the unified big mochi head (head scale 1.45, wide plump dumpling, short rounded chin, fur-soft outline, healed base so the glasses pattern A..E can change); the flow can hide the contour step and always use it"
+    "note": "round 5: the unified mochi head MATCHED to the 3D human (head scale 1.10 about the face centre, plump round silhouette, lens 0.226 x head width, lens line at 0.58 of the head height); the flow always uses it"
+   },
+   "mochi-big": {
+    "dir": "puffy-mochi-big",
+    "label": "\u3082\u3063\u3061\uff08\u5927\uff09",
+    "legacy": true,
+    "note": "round 4 big mochi head (scale 1.45, 40 % wider than the animals), kept as a comparison bake; replaced by the 3D-matched mochi in round 5"
    }
   }
  },
@@ -1329,14 +1335,14 @@
    "marks": 5
   }
  },
- "earScale": 1.25,
+ "earScale": 1.0,
  "warp": {
   "cx": 511.0,
   "cy": 400.0,
   "y0": 540.0,
   "y1": 720.0,
-  "sx": 1.45,
-  "sy": 1.45,
+  "sx": 1.1,
+  "sy": 1.1,
   "cheek": 0.065,
   "yc": 440.0,
   "ys": 95.0,
@@ -1344,51 +1350,60 @@
   "x1": 215.0,
   "yj0": 525.0,
   "yj1": 600.0,
-  "fore": 0.42,
+  "fore": 0.85,
   "yf": 330.0,
   "fw": 90.0,
   "chin": -8.0,
-  "earScale": 1.25,
+  "earScale": 1.0,
   "xa": 35.0,
   "tgt": {
    "top": 150,
-   "wy": 455,
-   "bot": 605,
-   "rx": 330,
+   "wy": 430,
+   "bot": 572,
+   "rx": 232,
    "nu": 2.0,
-   "nl": 2.5,
-   "f0": 560,
-   "f1": 610
+   "nl": 2.6,
+   "f0": 505,
+   "f1": 560
+  },
+  "cid": "mochi",
+  "gld": "B",
+  "glp": {
+   "A": "0.80",
+   "B": "0.92",
+   "C": "1.05,0,-4",
+   "D": "1.2,0,-12",
+   "E": "0.92,0,0,16,2"
   }
  },
  "contour": "mochi",
  "glasses": {
-  "default": "C",
+  "default": "B",
   "patterns": {
    "A": {
     "file": "glasses-A.webp",
     "meta": "glasses-A.meta.json",
-    "spec": "0.9"
+    "spec": "0.80"
    },
    "B": {
     "file": "glasses-B.webp",
     "meta": "glasses-B.meta.json",
-    "spec": "1.0"
+    "spec": "0.92"
    },
    "C": {
     "file": "glasses-C.webp",
     "meta": "glasses-C.meta.json",
-    "spec": "1.15,0,-6"
+    "spec": "1.05,0,-4"
    },
    "D": {
     "file": "glasses-D.webp",
     "meta": "glasses-D.meta.json",
-    "spec": "1.3,0,-22"
+    "spec": "1.2,0,-12"
    },
    "E": {
     "file": "glasses-E.webp",
     "meta": "glasses-E.meta.json",
-    "spec": "1.15,0,-4,24,2"
+    "spec": "0.92,0,0,16,2"
    }
   },
   "note": "round 4: spec.glasses = A..E picks glasses-<id>.webp + meta (same base, pure similarity placement of the sprite); absent = default (= glasses.webp)"
@@ -1396,15 +1411,15 @@
  "head": {
   "c": [
    511,
-   390
+   366
   ],
   "r": [
-   331,
-   236
+   234,
+   209
   ],
-  "top": 156,
-  "chin": 596,
-  "width": 665,
-  "widthY": 471
+  "top": 157,
+  "chin": 546,
+  "width": 470,
+  "widthY": 441
  }
 }

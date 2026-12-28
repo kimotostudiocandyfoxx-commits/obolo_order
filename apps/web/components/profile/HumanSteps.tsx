@@ -7,14 +7,14 @@ import { PROFILE_ANIMAL_IDS } from '@/lib/profile/defaultProfile';
 import { ANIMAL_JA, DEFAULT_LOOK, dpThumbUrl } from '@/lib/profile/defaultFigure';
 import { LOOK_IDS, LOOK_JA, type LookId } from '@/lib/profile/looksOverlay';
 import type { Crop } from '@/lib/profile/human/compose';
-import { HP_FACE, prefetchHuman, useHumanCrop, useHumanFigureUrl } from '@/lib/profile/human/client';
-import { CLOTH_HEX, HAIR_HEX, HUMAN_BEARD_IDS, HUMAN_CONTOURS, HUMAN_CONTOUR_JA, HUMAN_COVER_IDS, HUMAN_HAIR_IDS, HUMAN_MARKS_MAX, HUMAN_MARK_IDS, HUMAN_SKINS, hpToken, renderOf, skinHex, type HumanRender, type HumanSpec } from '@/lib/profile/human/spec';
+import { HP_FACE, useHumanCrop, useHumanFigureUrl } from '@/lib/profile/human/client';
+import { CLOTH_HEX, HAIR_HEX, HUMAN_BEARD_IDS, HUMAN_COVER_IDS, HUMAN_HAIR_IDS, HUMAN_MARKS_MAX, HUMAN_MARK_IDS, HUMAN_SKINS, hpToken, renderOf, skinHex, type HumanRender, type HumanSpec } from '@/lib/profile/human/spec';
 import { FONT, colourJa, type Tokens } from './theme';
 import { TAP } from './ui';
 import { DpTitle, ring } from './DefaultProfileSteps';
 
 /**
- * The steps of the HUMAN maker (PROFILE-FLOW.md "Human maker"): avatar type > skin > contour > hair > hair colour > beard > head covering > skin marks > animal ears > robe colour > look > confirm.
+ * The steps of the HUMAN maker (PROFILE-FLOW.md "Human maker"): avatar type > skin > hair > hair colour > beard > head covering > skin marks > animal ears > robe colour > look > confirm.
  * Same layout as Phase D: the big live preview of the person on top, the choices under it (the choices scroll, the preview stays), one button. Option cells are small pictures of THE PERSON BEING MADE
  * (the face window of the same compose with that one option changed), so every cell shows the member's own skin, ears and robe. Plain, few words, no emoji, no glow.
  */
@@ -118,7 +118,7 @@ const Body = ({ c, title, onRandom, children }: { c: Common; title: string; onRa
 // ---- 0. the avatar type ---------------------------------------------------------------------------------------------------------------
 export function DpTypeStep({ t, kind, animal, human, colour, look, onPick }: { t: Tokens; kind: 'animal' | 'human' | null; animal: (typeof PROFILE_ANIMAL_IDS)[number] | null; human: HumanSpec | null; colour: MemberColorId | null; look: LookId | undefined; onPick: (k: 'animal' | 'human') => void }) {
   const a = animal ?? 'dog';
-  const spec = human ?? ({ v: 1, skin: 3, contour: 'round', hair: { id: 'hair-short', c: 1 }, facial: null, cover: null, marks: [], ears: 'dog' } as HumanSpec);
+  const spec = human ?? ({ v: 1, skin: 3, contour: 'mochi', hair: { id: 'hair-short', c: 1 }, facial: null, cover: null, marks: [], ears: 'dog' } as HumanSpec);
   const r = hpRenderOf(spec, colour ?? 'sakura', look);
   const url = useHumanFigureUrl(hpToken(r));
   return (
@@ -153,17 +153,6 @@ export function HpSkinStep({ c, onPatch, onRandom }: { c: Common; onPatch: (p: P
   return (
     <Body c={c} title="はだの いろ" onRandom={onRandom}>
       <Swatches t={c.t} cols={6} label="はだの いろ" testid="skin" items={Array.from({ length: HUMAN_SKINS }, (_, i) => ({ key: String(i), hex: skinHex(i), label: `はだ ${i + 1}`, on: c.human.skin === i }))} onPick={(k) => onPatch({ skin: Number(k) })} />
-    </Body>
-  );
-}
-// ---- 2. contour ---------------------------------------------------------------------------------------------------------------------------
-export function HpContourStep({ c, onPatch }: { c: Common; onPatch: (p: Partial<HumanSpec>) => void }) {
-  useEffect(() => { for (const k of HUMAN_CONTOURS) prefetchHuman(rOf(c, { contour: k })); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once: the three heads warm up
-  return (
-    <Body c={c} title="かおの かたち">
-      <Grid cols={3} gap={14} testid="contour">
-        {HUMAN_CONTOURS.map((k, i) => <Cell key={k} t={c.t} seed={100 + i} on={c.human.contour === k} label={HUMAN_CONTOUR_JA[k]} caption={HUMAN_CONTOUR_JA[k]} render={rOf(c, { contour: k })} onClick={() => onPatch({ contour: k })} />)}
-      </Grid>
     </Body>
   );
 }

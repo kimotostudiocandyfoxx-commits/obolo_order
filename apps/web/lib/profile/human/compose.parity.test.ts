@@ -21,14 +21,15 @@ const SPECS: { name: string; r: HumanRender; node: Record<string, unknown> }[] =
   const mk = (name: string, over: Partial<HumanRender>, node: Record<string, unknown>) => ({ name, r: { ...renderOf(b, 'sakura', 'normal'), ...over } as HumanRender, node });
   return [
     mk('bob-deer-normal', { hair: { id: 'hair-bob', c: 3 } }, { hair: { id: 'hair-bob', c: 3 }, ears: 'deer', look: 'normal' }),
-    mk('curls-beard-soft-dog', { skin: 10, contour: 'wide', ears: 'dog', look: 'soft', hair: { id: 'hair-curls', c: 0 }, facial: { id: 'beard-full', c: 'same' }, marks: ['mark-freckles'] }, { skin: 10, contour: 'wide', ears: 'dog', look: 'soft', hair: { id: 'hair-curls', c: 0 }, beard: { id: 'beard-full', c: 'same' }, marks: [{ id: 'mark-freckles' }] }),
-    mk('hijab-bold-sheep', { skin: 2, contour: 'slim', ears: 'sheep', look: 'bold', robe: 'ruri', hair: { id: 'hair-long', c: 7 }, cover: { id: 'hijab', c: 'robe' } }, { skin: 2, contour: 'slim', ears: 'sheep', look: 'bold', robe: 'ruri', hair: { id: 'hair-long', c: 7 }, cover: { id: 'hijab', c: 'robe' } }),
+    mk('curls-beard-soft-dog', { skin: 10, ears: 'dog', look: 'soft', hair: { id: 'hair-curls', c: 0 }, facial: { id: 'beard-full', c: 'same' }, marks: ['mark-freckles'] }, { skin: 10, ears: 'dog', look: 'soft', hair: { id: 'hair-curls', c: 0 }, beard: { id: 'beard-full', c: 'same' }, marks: [{ id: 'mark-freckles' }] }),
+    mk('hijab-bold-sheep', { skin: 2, ears: 'sheep', look: 'bold', robe: 'ruri', hair: { id: 'hair-long', c: 7 }, cover: { id: 'hijab', c: 'robe' } }, { skin: 2, ears: 'sheep', look: 'bold', robe: 'ruri', hair: { id: 'hair-long', c: 7 }, cover: { id: 'hijab', c: 'robe' } }),
+    mk('pattern-C-wolf-puffs', { skin: 5, ears: 'wolf', look: 'normal', glasses: 'C', hair: { id: 'hair-puffs', c: 2 } }, { skin: 5, ears: 'wolf', look: 'normal', glasses: 'C', hair: { id: 'hair-puffs', c: 2 } }),
     mk('bald-koala-moles', { skin: 0, ears: 'koala', hair: null, marks: ['mark-moles', 'mark-vitiligo'], cover: { id: 'cover-skullcap', c: 4 } }, { skin: 0, ears: 'koala', hair: null, marks: [{ id: 'mark-moles' }, { id: 'mark-vitiligo' }], cover: { id: 'cover-skullcap', c: 4 }, look: 'normal' }),
   ];
 })();
 
 describe.skipIf(!have)('human compose parity with the node reference', () => {
-  it('matches closely on four specs (all three contours, every slot kind)', async () => {
+  it('matches closely on five specs (the mochi head, every slot kind, ear table with mode override, a glasses pattern)', async () => {
     const tools = mkdtempSync(path.join(tmpdir(), 'hp-tools-')); mkdirSync(path.join(tools, 'node_modules'));
     const sharpMain = createRequire(createRequire(import.meta.url).resolve('next/package.json')).resolve('sharp'); const sharpDir = sharpMain.slice(0, sharpMain.lastIndexOf('/node_modules/sharp/') + '/node_modules/sharp'.length);
     symlinkSync(sharpDir, path.join(tools, 'node_modules/sharp'));

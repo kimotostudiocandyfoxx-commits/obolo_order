@@ -7,13 +7,15 @@ import { hexToSrgb, lchToSrgb, CLOTH, HAIR_HEX, type Lch } from './palette';
 /** radial surface map of the unwarped model's head (scripts/profileart/h3d-headmap.mjs): first-hit distance from c over azimuth x elevation */
 export type HeadMap = { c: V3; nu: number; nv: number; r: number[] };
 export type Head = { c: V3; r: V3; k?: V3; map?: HeadMap };
-/** the unwarped model's head ellipsoid (measured on human.glb: x +-0.158, z -0.167..0.170, y 0.70..1.0); ("round" contour = x 1.17, y 1.055 ...) */
+/** the unwarped model's head ellipsoid (measured on human.glb: x +-0.158, z -0.167..0.170, y 0.70..1.0); (the mochi head = x 1.17, y 1.015, z 1.08) */
 export const BASE_HEAD: Head = { c: [0, 0.845, 0], r: [0.158, 0.152, 0.168] };
-export const CONTOUR_SCALE = { raw: [1, 1, 1], round: [1.17, 1.015, 1.08], wide: [1.25, 1.0, 1.12], slim: [1.08, 1.03, 1.05] } as const; // x, y, z scale of the head; 2D puffy bakes: head radii 236/212, 252/209, 218/221 px vs 202/201 of the unwarped base (the top rises only 0..6 px, the chin stays: y scales about the chin)
+/** x, y, z scale of the ONE head ('mochi'; the y scale is about the chin). It equals the 2D mochi bake (head radii 234 / 209 px vs 202 / 201 of the unwarped base, hparts-puffy.py HP_CONTOUR=mochi3d). 'raw' = the unwarped model (tooling). The retired round / wide / slim ids are the same head. */
+export const CONTOUR_SCALE = { raw: [1, 1, 1], mochi: [1.17, 1.015, 1.08] } as const;
+export const contourKey = (c: string | null | undefined): keyof typeof CONTOUR_SCALE => (c === 'raw' ? 'raw' : 'mochi');
 export const CHIN_Y = 0.70;
 /** the contour warp of a point of the unwarped model (same as loadHuman: weight 0 below y 0.69, 1 above 0.74; the chin stays) */
 export const warpPoint = (p: V3, k: readonly [number, number, number]): V3 => { const t = clamp((p[1] - 0.69) / 0.05, 0, 1), w = t * t * (3 - 2 * t); return [p[0] * (1 + (k[0] - 1) * w), CHIN_Y + (p[1] - CHIN_Y) * (1 + (k[1] - 1) * w), p[2] * (1 + (k[2] - 1) * w)]; };
-export const headOf = (contour: keyof typeof CONTOUR_SCALE, map?: HeadMap): Head => { const k = CONTOUR_SCALE[contour]; return { c: [0, CHIN_Y + (BASE_HEAD.c[1] - CHIN_Y) * k[1], 0], r: [BASE_HEAD.r[0] * k[0], BASE_HEAD.r[1] * k[1], BASE_HEAD.r[2] * k[2]], k: [k[0], k[1], k[2]], map }; };
+export const headOf = (contour: string | null | undefined, map?: HeadMap): Head => { const k = CONTOUR_SCALE[contourKey(contour)]; return { c: [0, CHIN_Y + (BASE_HEAD.c[1] - CHIN_Y) * k[1], 0], r: [BASE_HEAD.r[0] * k[0], BASE_HEAD.r[1] * k[1], BASE_HEAD.r[2] * k[2]], k: [k[0], k[1], k[2]], map }; };
 export const HAIR_IDS = ['short', 'bob', 'long', 'curls', 'bun'] as const; export type HairId = (typeof HAIR_IDS)[number];
 export const BEARD_IDS = ['full', 'goatee'] as const; export type BeardId = (typeof BEARD_IDS)[number];
 export const COVER_IDS = ['hijab', 'turban'] as const; export type CoverId = (typeof COVER_IDS)[number];

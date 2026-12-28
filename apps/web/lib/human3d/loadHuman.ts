@@ -1,10 +1,10 @@
 // Human 3D spike (PROFILE-HUMAN-3D.md): load the ONE human base (public/human3d/human.glb + masks + stats), the 20 ear parts, and compose a spec: skin 0..11, hair {id,c}, beard {id,c|same},
-// covering {id,c|robe}, ears (8 animals), contour (round|wide|slim), robe member colour. Parts are rebuilt on demand (procedural, tiny); the base only changes uniforms + the head warp.
+// covering {id,c|robe}, ears (8 animals), contour (one head: mochi; absent = mochi, the old round|wide|slim ids mean the same head), robe member colour. Parts are rebuilt on demand (procedural, tiny); the base only changes uniforms + the head warp.
 // Model convention as the animals: ONE mesh, feet y = 0, 1.0 tall, facing +z. Draws: base 1 + ears 1 + hair/beard/cover 1 = 3 (+ look decals 1 later).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createHumanMaterial, type HumanMaterial, type HumanStats } from './humanMaterial';
-import { buildHairBeardCover, CHIN_Y, CONTOUR_SCALE, headOf, type HeadMap, type BeardId, type CoverId, type HairId } from './parts';
+import { buildHairBeardCover, CHIN_Y, CONTOUR_SCALE, contourKey, headOf, type HeadMap, type BeardId, type CoverId, type HairId } from './parts';
 import { buildEars, type EarsData } from './ears';
 import { createEarMaterial, createShellMaterial } from './partMaterials';
 import { buildLookPatch, paintLook, LOOKS_BASE, lookTris } from './looks';
@@ -13,7 +13,7 @@ import { basePalette } from '@/lib/profile/palettes';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 
 export const HUMAN3D_BASE = '/human3d';
-export type HumanSpec = { skin: number; hair: { id: HairId; c: number } | null; beard: { id: BeardId; c: number | 'same' } | null; cover: { id: CoverId; c: number | 'robe' } | null; ears: EarId | null; contour: ContourId | 'raw'; color: MemberColorId; look?: Look3d | null };
+export type HumanSpec = { skin: number; hair: { id: HairId; c: number } | null; beard: { id: BeardId; c: number | 'same' } | null; cover: { id: CoverId; c: number | 'robe' } | null; ears: EarId | null; contour?: ContourId | 'raw'; color: MemberColorId; look?: Look3d | null };
 export type Human3d = { root: THREE.Group; material: HumanMaterial; setSpec(s: HumanSpec): Promise<void>; stats(): { triangles: number; base: number; parts: number; ears: number; look: number }; dispose(): void };
 const loadTex = (u: string) => new Promise<THREE.Texture>((res, rej) => new THREE.TextureLoader().load(u, res, undefined, rej));
 
@@ -30,9 +30,9 @@ export async function loadHuman3d(base: string = HUMAN3D_BASE, looksBase: string
   const pos = new THREE.BufferAttribute(f32, 3); m.geometry.setAttribute('position', pos); const pos0 = Float32Array.from(f32);
   const shellMat = createShellMaterial(), earMat = createEarMaterial(atlas, emask);
   const root = new THREE.Group(); root.add(gltf.scene);
-  let partsMesh: THREE.Mesh | null = null, earsMesh: THREE.Mesh | null = null; let nParts = 0, nEars = 0; let contour: ContourId | 'raw' | null = null;
-  const warp = (c: ContourId | 'raw') => {
-    if (contour === c) return; contour = c; const k = CONTOUR_SCALE[c], arr = pos.array as Float32Array;
+  let partsMesh: THREE.Mesh | null = null, earsMesh: THREE.Mesh | null = null; let nParts = 0, nEars = 0; let contour: keyof typeof CONTOUR_SCALE | null = null;
+  const warp = (c0: ContourId | 'raw' | undefined) => {
+    const c = contourKey(c0); if (contour === c) return; contour = c; const k = CONTOUR_SCALE[c], arr = pos.array as Float32Array;
     for (let i = 0; i < pos.count; i++) {
       const x = pos0[i * 3], y = pos0[i * 3 + 1], z = pos0[i * 3 + 2], t = (y - 0.69) / 0.05, w = y < 0.69 ? 0 : y > 0.74 ? 1 : t * t * (3 - 2 * t);
       // the sunglasses keep their size (the 2D parts maker re-draws the glasses unwarped on top of the contour): weight g = 1 within ~0.06 of a lens centre (+ the bridge), 0 beyond 0.10, only on the front (z > 0.05)
