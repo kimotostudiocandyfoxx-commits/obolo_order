@@ -14,7 +14,7 @@ const [dir0 = 'design/concepts/moon/human-parts', root = '.'] = process.argv.sli
 import { existsSync } from 'node:fs';
 import { loadLooks, applyHumanLook, LOOKS } from './hparts-looks.mjs';
 import { HAIR } from './hparts-compose.mjs';
-const heads = [dir0, ...['puffy', 'puffy-wide', 'puffy-slim', 'puffy-mochi'].filter((n) => existsSync(`${dir0}/${n}/catalog.json`)).map((n) => `${dir0}/${n}`)];   // normal head + the 3 contours
+const heads = [dir0, ...['puffy', 'puffy-wide', 'puffy-slim', 'puffy-mochi-big', 'puffy-mochi'].filter((n) => existsSync(`${dir0}/${n}/catalog.json`)).map((n) => `${dir0}/${n}`)];   // normal head + the 3 contours
 const only = (process.env.QA_HEADS ?? '').split(',').filter(Boolean); if (only.length) heads.splice(0, heads.length, ...heads.filter((h) => only.some((o) => h.endsWith(o))));   // QA_HEADS=puffy,puffy-wide for a quick run
 const fails = []; const gate = (ok, msg) => { if (!ok) fails.push(msg); };
 for (const dir of heads) {
@@ -64,7 +64,20 @@ console.log(`ears with visible root: ${rootless}`);
 { const cat = C.catalog; if (cat.head) {
     const ref = JSON.parse(readFileSync(`${dir0}/glasses.meta.json`)), g = JSON.parse(readFileSync(`${dir}/glasses.meta.json`));
     const a0 = ref.size[0] / ref.size[1], a1 = g.size[0] / g.size[1];   // the sprite bbox (rims + temple stubs) scales uniformly when the lens band is untouched by the cheek widening console.log(`lens aspect (glasses sprite w/h): normal ${a0.toFixed(3)} puffy ${a1.toFixed(3)}`); gate(Math.abs(a1 / a0 - 1) < 0.02, `lens aspect changed ${(100 * (a1 / a0 - 1)).toFixed(1)} %`);
-    const rat = cat.head.width / ref.size[0]; console.log(`head width / ORIGINAL glasses width ${rat.toFixed(3)} (normal head ${(406 / ref.size[0]).toFixed(3)}, animals 1.35-1.39)`); const cn_ = cat.contour; const lim = cn_ === 'mochi' ? [1.7, 2.2] : cn_ === 'slim' ? [1.20, 1.46] : cn_ === 'wide' ? [1.38, 1.60] : [1.30, 1.46]; gate(rat >= lim[0] && rat <= lim[1], `head width / original glasses width ${rat.toFixed(2)} out of ${lim.join('..')} (${cn_})`);
+    const rat = cat.head.width / ref.size[0]; console.log(`head width / ORIGINAL glasses width ${rat.toFixed(3)} (normal head ${(406 / ref.size[0]).toFixed(3)}, animals 1.35-1.39)`); const cn_ = cat.contour; const lim = cn_ === 'mochi-big' ? [1.7, 2.2] : cn_ === 'slim' ? [1.20, 1.46] : cn_ === 'wide' ? [1.38, 1.60] : [1.30, 1.46]; gate(rat >= lim[0] && rat <= lim[1], `head width / original glasses width ${rat.toFixed(2)} out of ${lim.join('..')} (${cn_})`);
+    if (cn_ === 'mochi') {   // round 5: the unified head is MATCHED to the 3D human (lens 0.226 x head width, lens line at 0.58 of the head height, head width 0.354 x figure height, head height 0.313 x figure height): measured on this bake
+      const gW = g.size[0], gH = g.size[1], gd = gl.data, lensDark = (x, y) => { const o = (y * gW + x) * 4; return gd[o + 3] > 128 && gd[o] + gd[o + 1] + gd[o + 2] < 250; };
+      const seen = new Uint8Array(gW * gH), blobs = [];   // dark blobs (flood fill): the two lenses are the two biggest; the arms / hinges / bridge lines are thin and never big
+      for (let y0 = 0; y0 < gH; y0++) for (let x0 = 0; x0 < gW; x0++) { if (seen[y0 * gW + x0] || !lensDark(x0, y0)) continue; const st = [[x0, y0]]; seen[y0 * gW + x0] = 1; let a = x0, b = x0, c = y0, d = y0, n = 0;
+        while (st.length) { const [x, y] = st.pop(); n++; if (x < a) a = x; if (x > b) b = x; if (y < c) c = y; if (y > d) d = y; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= gW || Y >= gH || seen[Y * gW + X] || !lensDark(X, Y)) continue; seen[Y * gW + X] = 1; st.push([X, Y]); } }
+        if (n > 2000) blobs.push({ w: b - a + 1, cx: (a + b) / 2, cy: (c + d) / 2 }); }
+      blobs.sort((p, q) => p.cx - q.cx);
+      const L1 = blobs[0], R1 = blobs[blobs.length - 1]; gate(blobs.length === 2, `glasses: ${blobs.length} lens blobs (expected 2)`); const dia = (L1.w + R1.w) / 2, cyL = g.offset[1] + (L1.cy + R1.cy) / 2, hw = cat.head.width, hh = cat.head.chin - cat.head.top;
+      const m = { lensOverHead: dia / hw, spacingOverHead: (R1.cx - L1.cx) / hw, lensLineY: (cyL - cat.head.top) / hh, headOverFig: hw / 1303, headHOverFig: hh / 1303 };
+      console.log('3D match (3D human: lens 0.226, spacing 0.397, lens line 0.57-0.58, head w / figure 0.354, head h / figure 0.313):', Object.entries(m).map(([k, v]) => `${k} ${v.toFixed(3)}`).join(' '));
+      gate(m.lensOverHead >= 0.20 && m.lensOverHead <= 0.25, `lens / head width ${m.lensOverHead.toFixed(3)} out of 0.20..0.25`); gate(m.spacingOverHead >= 0.36 && m.spacingOverHead <= 0.43, `lens spacing / head width ${m.spacingOverHead.toFixed(3)} out of 0.36..0.43`);
+      gate(m.lensLineY >= 0.52 && m.lensLineY <= 0.62, `lens line ${m.lensLineY.toFixed(3)} of the head height out of 0.52..0.62`); gate(m.headOverFig >= 0.33 && m.headOverFig <= 0.39, `head width / figure height ${m.headOverFig.toFixed(3)} out of 0.33..0.39`);
+    }
     gate(Object.values(cat.parts).every((p) => p.offset[0] >= 0 && p.offset[1] >= 0 && p.offset[0] + p.size[0] <= W && p.offset[1] + p.size[1] <= H), 'a warped part leaves the canvas');
 } }
 // (10)-(12) looks

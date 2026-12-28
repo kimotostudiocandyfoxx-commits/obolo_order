@@ -16,7 +16,7 @@ import { earArt, type EarId } from '@/lib/profile/ears';
 import { GLASSES, glassesJa, type GlassesId } from '@/lib/profile/glasses';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
 import { DpAnimalStep, DpColourStep, DpConfirm, DpDone, DpLookStep, dpSpecOfDraft } from './DefaultProfileSteps';
-import { DpTypeStep, HP_CSS, HpBeardStep, HpConfirm, HpContourStep, HpCoverStep, HpDone, HpEarsStep, HpHairColourStep, HpHairStep, HpLookStep, HpMarksStep, HpRobeStep, HpSkinStep, hpRenderOf } from './HumanSteps';
+import { DpTypeStep, HP_CSS, HpBeardStep, HpConfirm, HpCoverStep, HpDone, HpEarsStep, HpHairColourStep, HpHairStep, HpLookStep, HpMarksStep, HpRobeStep, HpSkinStep, hpRenderOf } from './HumanSteps';
 import { prefetchHuman } from '@/lib/profile/human/client';
 import { defaultHumanSpec } from '@/lib/profile/human/spec';
 import { DEFAULT_LOOK } from '@/lib/profile/defaultFigure';
@@ -336,7 +336,6 @@ export function ProfileFlow({ adapter: adapterProp, look = 'night', now, initial
             {done ? (d.mode === 'human' && hpRender ? <HpDone t={t} name={done.displayName} render={hpRender} /> : d.mode === 'default' && dpSpec ? <DpDone t={t} name={done.displayName} spec={dpSpec} wide={wide} /> : <Done t={t} p={done} stageEl={stageEl} />) : failing && failKindOf(failCode) === 'short' ? <ShortNow t={t} onBack={leaveShort} /> : failing ? <div data-fail data-fail-kind={failKindOf(failCode)} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>{stageEl('colour')}</div> : d.step === 'name' ? <NameStep t={t} d={d} dispatch={dispatch} /> : d.step === 'birth' ? <BirthStep t={t} d={d} dispatch={dispatch} now={now} />
               : d.step === 'dpType' ? <DpTypeStep t={t} kind={d.kind ?? null} animal={d.animal ?? null} human={d.human ?? null} colour={d.colour} look={d.look} onPick={(k) => dispatch({ t: 'dpType', v: k })} />
               : d.mode === 'human' && d.human && d.step === 'hpSkin' ? <HpSkinStep c={hc} onPatch={hpPatch} onRandom={hpRandom} />
-              : d.mode === 'human' && d.human && d.step === 'hpContour' ? <HpContourStep c={hc} onPatch={hpPatch} />
               : d.mode === 'human' && d.human && d.step === 'hpHair' ? <HpHairStep c={hc} onPatch={hpPatch} />
               : d.mode === 'human' && d.human && d.step === 'hpHairColour' ? <HpHairColourStep c={hc} onPatch={hpPatch} />
               : d.mode === 'human' && d.human && d.step === 'hpBeard' ? <HpBeardStep c={hc} onPatch={hpPatch} />

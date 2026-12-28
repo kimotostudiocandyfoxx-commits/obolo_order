@@ -98,7 +98,9 @@ export type AvatarLookId = z.infer<typeof AvatarLookId>;
  * (apps/web/public/profile-human/catalog.json); a pin test keeps the two equal. Append-only: NEVER remove or rename an id (an unknown id is drawn as nothing by the web).
  */
 export const HUMAN_SPEC_VERSION = 1;
-export const HUMAN_CONTOUR_IDS = ['round', 'wide', 'slim'] as const;
+/** the head contour: since round 5 EVERY human has the one unified mochi head (the maker has no contour step); `round` / `wide` / `slim` are the retired round-3 ids, still accepted so an old saved spec stays valid (drawn as mochi) */
+export const HUMAN_CONTOUR_IDS = ['round', 'wide', 'slim', 'mochi'] as const;
+export const HUMAN_CONTOUR_DEFAULT = 'mochi' as const;
 export const HUMAN_HAIR_IDS = ['hair-bob', 'hair-boxbraids', 'hair-braids', 'hair-bun', 'hair-buzz', 'hair-cornrows', 'hair-curls', 'hair-elder', 'hair-fade', 'hair-locs', 'hair-long', 'hair-pixie', 'hair-ponytail', 'hair-puffs', 'hair-short', 'hair-spacebuns', 'hair-twintails', 'hair-twists', 'hair-undercut', 'hair-wavy'] as const;
 export const HUMAN_BEARD_IDS = ['beard-chinstrap', 'beard-full', 'beard-goatee', 'beard-handlebar', 'beard-long', 'beard-moustache', 'beard-mutton', 'beard-stubble'] as const;
 export const HUMAN_COVER_IDS = ['cover-bandana', 'cover-beanie', 'cover-beret', 'cover-cap', 'cover-headband', 'cover-skullcap', 'hijab', 'turban'] as const;
@@ -114,7 +116,8 @@ export const HumanSpec = z
     v: z.literal(HUMAN_SPEC_VERSION),
     /** 0..11, light to dark */
     skin: z.number().int().min(0).max(HUMAN_LIMITS.skins - 1),
-    contour: z.enum(HUMAN_CONTOUR_IDS),
+    /** optional, default 'mochi' (the one head; the maker never asks) */
+    contour: z.enum(HUMAN_CONTOUR_IDS).optional(),
     /** null = bald */
     hair: z.object({ id: z.enum(HUMAN_HAIR_IDS), c: hairColour }).strict().nullable(),
     /** facial hair; c = a hair colour or 'same' (as the hair) */
@@ -127,8 +130,8 @@ export const HumanSpec = z
   })
   .strict();
 export type HumanSpec = z.infer<typeof HumanSpec>;
-/** the stored form: marks in catalog order (one spec, one string) */
-export const canonicalHumanSpec = (s: HumanSpec): HumanSpec => ({ ...s, marks: [...s.marks].sort((a, b) => HUMAN_MARK_IDS.indexOf(a) - HUMAN_MARK_IDS.indexOf(b)) });
+/** the stored form: marks in catalog order (one spec, one string), the contour filled in (absent = 'mochi') */
+export const canonicalHumanSpec = (s: HumanSpec): HumanSpec => ({ ...s, contour: s.contour ?? HUMAN_CONTOUR_DEFAULT, marks: [...s.marks].sort((a, b) => HUMAN_MARK_IDS.indexOf(a) - HUMAN_MARK_IDS.indexOf(b)) });
 /** what GET /v1/profile/options serves so a screen renders whatever the server knows */
 export const HumanPartsDto = z.object({
   v: z.literal(HUMAN_SPEC_VERSION), contours: z.array(z.string()), hair: z.array(z.string()), beard: z.array(z.string()), cover: z.array(z.string()), marks: z.array(z.string()), ears: z.array(z.string()),

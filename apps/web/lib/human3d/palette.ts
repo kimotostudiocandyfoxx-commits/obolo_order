@@ -6,8 +6,10 @@ export const HAIR_HEX = ['#1d1a19', '#3a2a21', '#5a3d2b', '#7b4b2f', '#a8452a', 
 export const CLOTH_HEX = ['#f2efe6', '#bdb8ae', '#7d7870', '#3b3a3f', '#1f2a44', '#3d6e9e', '#2f7a63', '#6b8f4e', '#b7452e', '#c9822f', '#7a3f6e', '#d98aa3'];
 export const EARS = ['dog', 'cat', 'rabbit', 'sheep', 'wolf', 'deer', 'hamster', 'koala'] as const;
 export type EarId = (typeof EARS)[number];
-export const CONTOURS = ['round', 'wide', 'slim'] as const;
-export type ContourId = (typeof CONTOURS)[number];
+/** ONE head since round 5 (the unified mochi head; the 2D maker has the same one). The retired round-3 ids stay accepted (an old spec) and mean the same head. */
+export const CONTOURS = ['mochi'] as const;
+export const LEGACY_CONTOURS = ['round', 'wide', 'slim'] as const;
+export type ContourId = (typeof CONTOURS)[number] | (typeof LEGACY_CONTOURS)[number];
 export const LOOKS = ['soft', 'normal', 'bold'] as const;
 export type Look3d = (typeof LOOKS)[number];
 /** hex -> OKLCH (same maths as recolourAnimal.ts) */

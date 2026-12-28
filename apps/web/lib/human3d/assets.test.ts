@@ -28,6 +28,8 @@ describe('human3d assets', () => {
     for (const h of HAIR_IDS) expect(cat[`hair-${h}`], `hair-${h}`).toBeTruthy();
     for (const b of BEARD_IDS) expect(cat[`beard-${b}`], `beard-${b}`).toBeTruthy();
     for (const c of COVER_IDS) expect(cat[c], c).toBeTruthy();
-    for (const k of ['round', 'wide', 'slim'] as const) { const h = headOf(k); expect(h.r[0]).toBeGreaterThan(0.15); expect(h.c[1]).toBeGreaterThan(0.8); }
+    for (const k of ['mochi', 'round', 'wide', 'slim', undefined] as const) { const h = headOf(k); expect(h.r[0]).toBeGreaterThan(0.15); expect(h.c[1]).toBeGreaterThan(0.8); }
+    // ONE head: the retired contour ids and an absent contour are the mochi head (round 5)
+    for (const k of ['round', 'wide', 'slim', undefined]) expect(headOf(k)).toEqual(headOf('mochi'));
   });
 });

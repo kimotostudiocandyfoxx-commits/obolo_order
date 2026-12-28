@@ -15,15 +15,15 @@ import { HUMAN_PRESETS, checkHumanSpec, defaultHumanSpec, earsOfColour, mulberry
  * The profile creation flow as a pure state machine (no DOM, no storage): name > birth > face > [planet mask, junior-high faces] > colour + robe (one screen) > [glasses, faces only] > confirm.
  * The picture of a face photo is NEVER in this state (the screen holds it in memory); the draft only knows `taken`.
  */
-export type Step = 'name' | 'birth' | 'face' | 'colour' | 'glasses' | 'ears' | 'confirm' | 'dpType' | 'dpAnimal' | 'dpColour' | 'dpLook' | 'hpSkin' | 'hpContour' | 'hpHair' | 'hpHairColour' | 'hpBeard' | 'hpCover' | 'hpMarks' | 'hpEars' | 'hpRobe' | 'hpLook';
+export type Step = 'name' | 'birth' | 'face' | 'colour' | 'glasses' | 'ears' | 'confirm' | 'dpType' | 'dpAnimal' | 'dpColour' | 'dpLook' | 'hpSkin' | 'hpHair' | 'hpHairColour' | 'hpBeard' | 'hpCover' | 'hpMarks' | 'hpEars' | 'hpRobe' | 'hpLook';
 /**
  * Phase D (PROFILE-FLOW.md): the DEFAULT profile = one of 8 animals x one of 8 colours x one of 3 looks, free: name > birth > dpAnimal > dpColour > dpLook > confirm.
  * `mode`: 'default' = that flow; 'photo' = the PAID optional photo profile (the older steps face > ears > colour > confirm, entered from the animal step by 「しゃしんで つくる」);
  * absent = the older flow as it was (junior high, whose tier rule still allows masks only, and the pre-Phase-D tests). `initialDefaultDraft()` is what the screen starts with.
  */
 export type FlowMode = 'default' | 'photo' | 'human';
-/** the human maker's steps in order (PROFILE-FLOW.md "Human maker"); the hair colour is skipped for a bald head */
-export const HUMAN_STEPS = ['hpSkin', 'hpContour', 'hpHair', 'hpHairColour', 'hpBeard', 'hpCover', 'hpMarks', 'hpEars', 'hpRobe', 'hpLook'] as const;
+/** the human maker's steps in order (PROFILE-FLOW.md "Human maker"); the hair colour is skipped for a bald head. There is NO contour step since round 5: every human has the one mochi head. */
+export const HUMAN_STEPS = ['hpSkin', 'hpHair', 'hpHairColour', 'hpBeard', 'hpCover', 'hpMarks', 'hpEars', 'hpRobe', 'hpLook'] as const;
 
 export type FaceChoice = { kind: 'animal'; id: AnimalId } | { kind: 'mask'; id: MaskId } | { kind: 'photo'; taken: boolean; consent: boolean };
 export type Draft = {
@@ -182,7 +182,7 @@ export function canAdvance(d: Draft, now?: Date): boolean {
     case 'ears': return earsOk(d);
     case 'confirm': return isComplete(d, now);
     case 'dpType': return d.kind === 'animal' || d.kind === 'human';
-    case 'hpSkin': case 'hpContour': case 'hpHair': case 'hpHairColour': case 'hpBeard': case 'hpCover': case 'hpMarks': case 'hpEars': return !!checkHumanSpec(d.human);
+    case 'hpSkin': case 'hpHair': case 'hpHairColour': case 'hpBeard': case 'hpCover': case 'hpMarks': case 'hpEars': return !!checkHumanSpec(d.human);
     case 'hpRobe': return !!checkHumanSpec(d.human) && isMemberColorId(d.colour);
     case 'hpLook': return isLookId(d.look);
     case 'dpAnimal': return isProfileAnimalId(d.animal);

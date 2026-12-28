@@ -96,4 +96,11 @@ describe('human maker (avatar kind human, humanSpec v1)', () => {
     for (const bad of [{ ...ok, v: 2 }, { ...ok, extra: 1 }, { ...ok, skin: 12 }, { ...ok, contour: 'sq' }, { ...ok, ears: 'bear' }, { ...ok, hair: { id: 'hair-x', c: 1 } }, { ...ok, hair: { id: 'hair-bob', c: 14 } }, { ...ok, facial: { id: 'beard-full', c: 'robe' } }, { ...ok, cover: { id: 'hijab', c: 'same' } }, { ...ok, cover: { id: 'hijab', c: 12 } }, { ...ok, marks: ['mark-moles', 'mark-moles'] }, { ...ok, marks: ['mark-agelines', 'mark-birthmark', 'mark-freckles', 'mark-moles'] }]) expect(HumanSpec.safeParse(bad).success, JSON.stringify(bad)).toBe(false);
     expect(canonicalHumanSpec(HumanSpec.parse({ ...ok, marks: ['mark-vitiligo', 'mark-agelines'] })).marks).toEqual(['mark-agelines', 'mark-vitiligo']);
   });
+  it('the contour is optional and defaults to the one mochi head; the retired round-3 ids stay valid (old saved specs)', () => {
+    const { contour: _c, ...noContour } = ok; void _c;
+    expect(HumanSpec.safeParse(noContour).success).toBe(true);
+    expect(canonicalHumanSpec(HumanSpec.parse(noContour)).contour).toBe('mochi');
+    for (const c of ['mochi', 'round', 'wide', 'slim']) expect(HumanSpec.safeParse({ ...ok, contour: c }).success, c).toBe(true);
+    expect(canonicalHumanSpec(HumanSpec.parse({ ...ok, contour: 'wide' })).contour).toBe('wide');
+  });
 });
