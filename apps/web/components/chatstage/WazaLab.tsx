@@ -1,5 +1,5 @@
 'use client';
-// /lab/chatstage/waza — preview of the わざ scripts: pick one, scrub it, pick the avatar (cat / dog / human) and a test style. The scene is the product's SPEAKING shot (the camera turned to the front of
+// /lab/chatstage/waza — preview of the わざ scripts: pick one, scrub it, pick the avatar (cat / dog / koala) and a test style. The scene is the product's SPEAKING shot (the camera turned to the front of
 // you), so what you see is what the sender sees. All scripted; no network, no sound unless the tap-to-unlock button is used. ?bar=0 hides the panel (for pictures); window.__waza drives it from tests.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Stage3d } from '@/lib/chatstage/stage3d';
@@ -12,9 +12,9 @@ import { StageSound } from '@/lib/chatstage/audio';
 import type { AvatarSpec } from '@/lib/chat3d/avatar';
 import { C, FONT } from './MoonWindow';
 
-const SPECS: Record<string, AvatarSpec> = { cat: { kind: 'cat', color: 'sakura' }, dog: { kind: 'dog', color: 'wakaba' }, human: { kind: 'human', color: 'ruri', skin: 3, hair: { id: 'short', c: 2 } } };
+const SPECS: Record<string, AvatarSpec> = { cat: { kind: 'cat', color: 'sakura' }, dog: { kind: 'dog', color: 'wakaba' }, koala: { kind: 'koala', color: 'ruri' } };
 const PARTNER: AvatarSpec = { kind: 'cat', color: 'sakura' };
-const KIND_JA: Record<string, string> = { cat: 'ねこ', dog: 'いぬ', human: 'ひと' };
+const KIND_JA: Record<string, string> = { cat: 'ねこ', dog: 'いぬ', koala: 'コアラ' };
 
 export function WazaLab() {
   const hostRef = useRef<HTMLDivElement>(null); const rootRef = useRef<HTMLDivElement>(null);

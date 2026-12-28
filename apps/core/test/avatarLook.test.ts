@@ -78,15 +78,13 @@ describe('avatarLook: animal x colour x look round trip', () => {
     await expect(w.db.update(users).set({ avatarLook: 'fierce' }).where(eq(users.id, u))).rejects.toThrow();
   });
 
-  it('works for the tiers that may pick an animal (elementary, high school, adult); junior high keeps masks only', async () => {
-    for (const tier of ['elementary', 'high_school', 'adult'] as const) {
+  it('works for every tier (elementary, junior high, high school, adult)', async () => {
+    for (const tier of ['elementary', 'junior_high', 'high_school', 'adult'] as const) {
       const u = await w.user(`look-tier-${tier}`);
       const r = await put(u, body({ birth: BORN[tier], avatarLook: 'bold' }));
       expect(r.statusCode, r.body).toBe(200);
       expect(r.json().avatarLook).toBe('bold');
     }
-    const jh = await w.user('look-tier-jh');
-    expect((await put(jh, body({ birth: BORN.junior_high }))).statusCode).toBe(403);
   });
 
   it('an old animal id (panda, fox, bear: members from before the default profile) keeps working and may carry a look', async () => {

@@ -1,6 +1,7 @@
 'use client';
 
-import { isFigureToken, useFigureTokenUrl } from '@/lib/profile/figureToken';
+import { useDefaultFigureUrl } from '@/lib/profile/defaultFigureClient';
+import { parseDpToken } from '@/lib/profile/defaultFigure';
 import { useEffect, useId, useRef } from 'react';
 import { nodAt, type LipTrack } from '@/lib/rig/lipsync';
 import { ART, FACE_BOXES } from '@/lib/moonchat/faceBoxes';
@@ -65,7 +66,7 @@ const mix = (hex: string, to: string, k: number) => {
 const seedOf = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 5);
 
 export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, stickers: given = null, flap = 'none', flapMs = FLAP_DWELL_MS, skipMotion = 0, onMotion, mc = null, acc = null, figureUrl = null, pending = false }: FlatFigureProps) {
-  const isDp = isFigureToken(figureUrl);
+  const isDp = !!parseDpToken(figureUrl);
   if (isDp) mc = null; // a default animal profile is already in the member colour: never recolour it again
   const stickers = !figureUrl && usablePack(given) ? given : null;
   const mcRef = useRef(mc);
@@ -75,7 +76,7 @@ export function FlatFigure({ id, h, plan, lineKey, mouth = false, calm = false, 
   const urlList = mc ? (stickers ? [...(restUrl ? [restUrl] : []), ...packUrls(stickers, flap !== 'none').filter((u) => u !== restUrl)] : [figureUrl ?? `/lab/chibi2d/${id}.webp`]) : [];
   const { map: tint, settled } = useRecolouredState(urlList, mc);
   // a default animal profile (`dp:` token, Phase D) is composed once per device; the figure stays hidden until that picture is ready
-  const dpUrl = useFigureTokenUrl(figureUrl);
+  const dpUrl = useDefaultFigureUrl(figureUrl);
   const shown = !pending && settled && (!isDp || !!dpUrl);
   const fb = FACE_BOXES[id] ?? FACE_BOXES.e01;
   const uid = useId().replace(/:/g, '');

@@ -100,10 +100,10 @@ describe('flow: steps and gating', () => {
 
 describe('which faces each age may choose', () => {
   it('elementary: animal or full-face mask, never a face', () => { expect(avatarKinds(filled(...EL), true, NOW)).toEqual(['animal', 'mask']); });
-  it('junior high: unchecked = full-face masks only; checked = face or mask (never an animal)', () => {
-    expect(avatarKinds(filled(...JH), true, NOW)).toEqual(['mask']);
-    expect(avatarKinds(run(filled(...JH), { t: 'guardian', v: true }), true, NOW)).toEqual(['photo', 'mask']);
-    expect(run(filled(...JH), { t: 'animal', id: 'cat' }).face).toBeNull(); // refused
+  it('junior high: animal or mask; with the check mark also a face', () => {
+    expect(avatarKinds(filled(...JH), true, NOW)).toEqual(['animal', 'mask']);
+    expect(avatarKinds(run(filled(...JH), { t: 'guardian', v: true }), true, NOW)).toEqual(['photo', 'animal', 'mask']);
+    expect(run(filled(...JH), { t: 'animal', id: 'cat' }).face).toEqual({ kind: 'animal', id: 'cat' });
     expect(canAdvance({ ...run(filled(...JH), { t: 'mask', id: 'cat' }), step: 'face' }, NOW)).toBe(true);
   });
   it('high school: animal / mask, plus a face with the check mark; adults: the photo only', () => {
@@ -154,9 +154,9 @@ describe('guardian check mark and face gating', () => {
     const y = run(d, { t: 'birth', year: HS[0], month: HS[1] });
     expect(y.face).toBeNull(); expect(y.glasses).toBeNull(); expect(y.ears).toBeNull(); expect(y.glassesWear).toBe('eyes');
   });
-  it('an animal is allowed everywhere except junior high', () => {
+  it('an animal is allowed at every tier', () => {
     for (const [y, m] of [EL, HS, ADULT]) expect(canAdvance({ ...run(filled(y, m), { t: 'animal', id: 'cat' }), step: 'face' }, NOW)).toBe(true);
-    expect(canAdvance({ ...run(filled(...JH), { t: 'animal', id: 'cat' }), step: 'face' }, NOW)).toBe(false);
+    expect(canAdvance({ ...run(filled(...JH), { t: 'animal', id: 'cat' }), step: 'face' }, NOW)).toBe(true);
   });
 });
 
@@ -270,11 +270,11 @@ describe('mock adapter (same answers as the contract + the proposed fields)', ()
     expect(err(await mk().put(input({ memberColor: 'red' })))).toMatchObject({ field: 'memberColor' });
     expect(err(await mk().put(input({ robeStyle: 'x' })))).toMatchObject({ field: 'robeStyle' });
   });
-  it('full-face masks: any tier; junior high is refused an animal', async () => {
+  it('full-face masks: any tier; junior high takes an animal too', async () => {
     const jh = { birth: { year: 2013, month: 6 } };
     const m = await mk().put(input({ ...jh, avatar: { kind: 'fullmask', id: 'oni' } }));
     expect(m.ok && m.value.avatar).toEqual({ kind: 'fullmask', id: 'oni' });
-    expect(err(await mk().put(input({ ...jh })))).toMatchObject({ code: 'AGE_RESTRICTED', reason: 'fullmask_only' });
+    expect((await mk().put(input({ ...jh }))).ok).toBe(true);
     expect(err(await mk().put(input({ avatar: { kind: 'fullmask', id: 'nope' } })))).toMatchObject({ field: 'avatar', reason: 'invalid' });
   });
   it('face: flags off refused; consent; under 18 needs the check mark; glasses + ears required; forehead 18+ only', async () => {
@@ -308,7 +308,7 @@ describe('mock adapter (same answers as the contract + the proposed fields)', ()
 
 describe('animals and glasses menus', () => {
   it('8 ear animals, 12 avatar animals, 8 full-face masks, 8 glasses (contract ids), and the lists are data-driven', () => {
-    expect(EAR_IDS).toEqual(['dog', 'cat', 'rabbit', 'sheep', 'wolf', 'deer', 'hamster', 'koala']); expect(isEarId('fox') && isEarId('squirrel') && isEarId('panda') && isEarId('bear') && isEarId('tiger') && !isEarId('owl')).toBe(true); // dropped from the menu, still valid expect(ANIMAL_IDS).toHaveLength(12); expect(MASK_IDS).toHaveLength(10); expect(pickLists().masks).toHaveLength(8); expect(pickLists().shirushiMasks).toHaveLength(10); // 8 full-face + 2 half masks
+    expect(EAR_IDS).toEqual(['dog', 'cat', 'bear', 'rabbit', 'sheep', 'wolf', 'deer', 'tiger']); expect(isEarId('fox') && isEarId('squirrel') && isEarId('panda') && !isEarId('owl')).toBe(true); // dropped from the menu, still valid expect(ANIMAL_IDS).toHaveLength(12); expect(MASK_IDS).toHaveLength(10); expect(pickLists().masks).toHaveLength(8); expect(pickLists().shirushiMasks).toHaveLength(10); // 8 full-face + 2 half masks
     expect(pickLists({ glasses: ['star', 'round', 'nope'] }).glasses.map((g) => g.id)).toEqual(['star', 'round']);
     expect(pickLists({ masks: ['zzz'] }).masks).toHaveLength(8); // nothing usable = the default
     expect([...GLASSES_IDS].slice(0, 8)).toEqual(['round', 'square', 'cat', 'hexagon', 'heart', 'star', 'oval', 'visor']); // the contract's 8, then the oversized ones

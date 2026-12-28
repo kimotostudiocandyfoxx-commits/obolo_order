@@ -1,12 +1,12 @@
-// Chat stage: the lab's scripted partners (no backend). Fictional people; kinds are real animal / human models loaded read-only from lib/chat3d.
+// Chat stage: the lab's scripted partners (no backend). Fictional people; kinds are real animal models loaded read-only from lib/chat3d.
 // Every scripted line carries the partner's sticker id (the 2D chat's `meta.slot`), so the partner avatar plays that sticker's 3D look while the text appears.
 import type { AvatarSpec } from '@/lib/chat3d/avatar';
 export type Person = { id: string; name: string; spec: AvatarSpec };
-export const ME: Person = { id: 'me', name: 'あなた', spec: { kind: 'human', color: 'ruri', skin: 3, hair: { id: 'short', c: 2 } } };
+export const ME: Person = { id: 'me', name: 'あなた', spec: { kind: 'koala', color: 'ruri' } };
 export const PARTNERS: Person[] = [
   { id: 'mio', name: 'ミオ', spec: { kind: 'cat', color: 'sakura' } },
   { id: 'kai', name: 'カイ', spec: { kind: 'dog', color: 'wakaba' } },
-  { id: 'yura', name: 'ユラ', spec: { kind: 'human', color: 'coral', skin: 6, hair: { id: 'bob', c: 0 } } },
+  { id: 'yura', name: 'ユラ', spec: { kind: 'rabbit', color: 'coral' } },
 ];
 /** `slot` = the sticker id (an emotion, a dance or a わざ), `style` = the style id (a test style only plays with ?styles=test; otherwise ふつう) */
 export type Say = { text: string; slot?: string; style?: string };

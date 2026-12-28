@@ -2,7 +2,7 @@
 //   node scripts/e2e/chatstage-waza.mjs <outDir> <baseUrl> [viewports=390x844x3,360x780x3,430x932x3,820x1180x2] [what=shot,video,sheet]
 // Per viewport (iPhone portrait 390x844 @3x FIRST): the two rows (product: ふつう only; ?styles=test: the six test styles), the sticker row with わざ marks, picking style x わざ (front-view camera turn),
 // sending it, the receiver's view (the partner's わざ with a style), singing with a chosen dance / わざ intro + finish + a style, and the partner singing back. Layout checks -> waza-results.json.
-// 'sheet' = contact sheets of every わざ and style on the cat and the human (lab /lab/chatstage/waza); 'video' = flow video at the first viewport + a dogeza video (animal, human).
+// 'sheet' = contact sheets of every わざ and style on the cat and the koala (lab /lab/chatstage/waza); 'video' = flow video at the first viewport + a dogeza video (cat, koala).
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(new URL('../../apps/web/package.json', import.meta.url))('@playwright/test');
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
@@ -81,9 +81,9 @@ async function flow(browser, vw, vh, dsf, dir, record) {
 }
 
 async function sheets(browser) {
-  // contact sheets from the lab page: every わざ on the cat and the human, and the styles
+  // contact sheets from the lab page: every わざ on the cat and the koala, and the styles
   const list = IDS; const dur = { 'jump-dogeza': 3.9, 'spin-pose': 2.8, zukkoke: 2.8, doya: 3.2, hirahira: 3.8, bikkuri: 2.0, guts: 2.4, nemunemu: 3.8, jitabata: 2.4, ojigi: 2.6 };
-  for (const kind of ['cat', 'human']) {
+  for (const kind of ['cat', 'koala']) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true }); const page = await ctx.newPage();
     await page.goto(`${base}/lab/chatstage/waza?bar=0&kind=${kind}&styles=test`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__waza, null, { timeout: 180000 });
     const tmp = path.join(out, `.sheet-${kind}`); fs.mkdirSync(tmp, { recursive: true }); const files = [];
@@ -95,8 +95,8 @@ async function sheets(browser) {
 async function dogezaVideo(browser, dir) {
   fs.mkdirSync(dir, { recursive: true });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, recordVideo: { dir, size: { width: 390, height: 844 } } }); const page = await ctx.newPage();
-  for (const kind of ['cat', 'human']) { await page.goto(`${base}/lab/chatstage/waza?bar=0&kind=${kind}&id=jump-dogeza&styles=test`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__waza, null, { timeout: 180000 }); await sleep(5600); }
-  await page.goto(`${base}/lab/chatstage/waza?bar=0&kind=human&id=jump-dogeza&style=chibi&styles=test`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__waza, null, { timeout: 180000 }); await sleep(5600);
+  for (const kind of ['cat', 'koala']) { await page.goto(`${base}/lab/chatstage/waza?bar=0&kind=${kind}&id=jump-dogeza&styles=test`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__waza, null, { timeout: 180000 }); await sleep(5600); }
+  await page.goto(`${base}/lab/chatstage/waza?bar=0&kind=koala&id=jump-dogeza&style=chibi&styles=test`, { waitUntil: 'load' }); await page.waitForFunction(() => window.__waza, null, { timeout: 180000 }); await sleep(5600);
   await ctx.close();
 }
 
@@ -107,4 +107,4 @@ try {
   if (what.includes('sheet')) await sheets(browser);
   if (what.includes('video')) await dogezaVideo(browser, path.join(out, '.vid2'));
 } finally { await browser.close(); fs.writeFileSync(path.join(out, 'waza-results.json'), JSON.stringify(results, null, 1)); }
-for (const d of ['.vid', '.vid2']) { const dir = path.join(out, d); if (!fs.existsSync(dir)) continue; for (const f of fs.readdirSync(dir)) if (f.endsWith('.webm')) { const mp4 = path.join(out, d === '.vid' ? 'waza-flow-390x844.mp4' : 'waza-dogeza-cat-human-390x844.mp4'); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, f), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-an', mp4]); } fs.rmSync(dir, { recursive: true, force: true }); }
+for (const d of ['.vid', '.vid2']) { const dir = path.join(out, d); if (!fs.existsSync(dir)) continue; for (const f of fs.readdirSync(dir)) if (f.endsWith('.webm')) { const mp4 = path.join(out, d === '.vid' ? 'waza-flow-390x844.mp4' : 'waza-dogeza-cat-koala-390x844.mp4'); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, f), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '28', '-an', mp4]); } fs.rmSync(dir, { recursive: true, force: true }); }

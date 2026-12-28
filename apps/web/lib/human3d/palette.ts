@@ -1,3 +1,4 @@
+// KEPT AFTER THE HUMAN AVATAR WAS SCRAPPED (shared, relocate later): the h9 style-matching gates (scripts/profileart/h9/style_gates.mjs) read this file and the animal hair palette cites styleMatch.ts as its rule; the rest of lib/human3d was removed (history: git log -- apps/web/lib/human3d).
 // Human 3D spike (PROFILE-HUMAN-3D.md): the same palettes as the 2D parts compositor (scripts/profile/hparts-compose.mjs) so 2D and 3D agree: 12 skin tones, 14 hair colours, 12 cloth colours.
 // A fresh copy of the numbers (the 2D file is a node script); the parity numbers in the doc compare the two renderings.
 export type Lch = { L: number; C: number; h: number };

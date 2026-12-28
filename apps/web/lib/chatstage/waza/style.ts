@@ -1,5 +1,5 @@
 // Chat stage: スタイル (style stickers). A style changes how YOUR character looks for one message (7頭身, ちび, でか, ちっちゃ, ふとい, ムキムキ ...). No new asset: it is a parametric morph of the existing
-// 3D avatar (animal3d / human3d through the chat3d wrapper), done in the vertex shader of every material of the avatar (a string patch like the mouth decal's): the model is cut at the neck into a HEAD band and a
+// 3D avatar (animal3d through the chat3d wrapper), done in the vertex shader of every material of the avatar (a string patch like the mouth decal's): the model is cut at the neck into a HEAD band and a
 // BODY band; the head is scaled uniformly (so the face, sunglasses and mouth decal are never distorted), the body is scaled in height / width / depth, the legs get their own thickness and the shoulders a bell-shaped
 // extra width (the rough ムキムキ approximation). The feet stay on the ground (y is only ever scaled about 0). The same vertex path also rotates the head alone (pitch / yaw / roll) for the わざ.
 // `warpPoint` is the TypeScript twin of the GLSL (tests + the lab read-out); ranges are clamped so nothing breaks.
@@ -86,8 +86,7 @@ export function setStyleUniforms(u: StyleUniforms, s0: StyleParams, head: Head =
   const s = clampStyle(s0); u.uStA.value.set(s.head, s.bodyH, s.bodyW, s.bodyD); u.uStB.value.set(s.shoulder, s.legW, 0, NECK_Y); u.uStH.value.set(clamp(head.pitch, -1, 1), clamp(head.yaw, -1, 1), -clamp(head.roll, -1, 1));
 }
 const POS = /vec4\(\s*position\s*,\s*1\.0\s*\)/g;
-/** patches every ShaderMaterial under `root` that reads `vec4(position, 1.0)` (animal, human body / shells / ears / hair hulls) to read the warped point; idempotent; call every frame (the human rebuilds its hair
- *  materials when its colour changes, so new materials are picked up on the next frame). Returns how many materials were patched now. */
+/** patches every ShaderMaterial under `root` that reads `vec4(position, 1.0)` (the animal body) to read the warped point; idempotent; call every frame (materials that appear later are picked up on the next frame). Returns how many materials were patched now. */
 export function patchStyle(root: THREE.Object3D, u: StyleUniforms): number {
   let n = 0;
   root.traverse((o) => {
