@@ -641,3 +641,7 @@
 - 2026-12-28T11:33 gate: frdomesheet: image ok ¥8.49 (cost field 0.054794) 1536x1024, 173846 bytes (ledger ¥1203.22)
 - 2026-12-28T11:34 gate: frmirrorsheet: image ok ¥8.46 (cost field 0.054589) 1536x1024, 132008 bytes (ledger ¥1211.68)
 - 2026-12-28T11:34 gate: run done: ¥33.9; ledger ¥1211.68 of ¥1520
+- 2026-12-28T11:37 gate: 2 job(s) to make: frshelftripo, frstooltripo; estimate ¥93.0; run cap ¥100; ledger ¥1211.68; total cap ¥1520
+- 2026-12-28T11:38 gate: frshelftripo: tripo ok 1395244 bytes, cost $0.3 = ¥46.5 (ledger ¥1258.18)
+- 2026-12-28T11:40 gate: frstooltripo: tripo ok 746796 bytes, cost $0.3 = ¥46.5 (ledger ¥1304.68)
+- 2026-12-28T11:40 gate: run done: ¥93.0; ledger ¥1304.68 of ¥1520
