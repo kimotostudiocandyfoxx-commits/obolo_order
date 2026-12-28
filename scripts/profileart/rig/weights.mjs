@@ -71,7 +71,7 @@ export function weightAt(fit, J, p, nrm, rad = RADII) {
     limb([L('upperLeg' + sd), L('lowerLeg' + sd), L('foot' + sd), tips['foot' + sd]], ['upperLeg' + sd, 'lowerLeg' + sd, 'foot' + sd], rad.leg, null, { rScale: (s) => (s > legFootS ? rad.foot / rad.leg : 1), bw: [0.03, 0.02], gate: (q) => sstep(hemY + 0.03, hemY - 0.01, q[1]) });
     limb([L('ear' + sd), tips['ear' + sd]], ['ear' + sd], rad.ear, null, { root: 0.035, gate: (q) => sstep(0.74, 0.8, q[1]) });
   }
-  limb([J.tail1, J.tail2, J.tail3, tips.tail3], ['tail1', 'tail2', 'tail3'], fit.tailR ?? rad.tail, null, { gate: (q) => sstep(-0.15, -0.175, q[2]) * (q[1] < 0.62 ? 1 : 0), bw: [0.03, 0.03] });
+  limb([J.tail1, J.tail2, J.tail3, tips.tail3], ['tail1', 'tail2', 'tail3'], fit.tailR ?? rad.tail, null, { gate: (q) => sstep((fit.tailGate ?? [-0.15, -0.175])[0], (fit.tailGate ?? [-0.15, -0.175])[1], q[2]) * (q[1] < 0.62 ? 1 : 0), bw: [0.03, 0.03] }); // fit.tailGate: z range where the tail takes over from the robe (default -0.15..-0.175; dog -0.09..-0.12: its tail leaves the robe side wall)
   // competitive normalisation: limbs may not exceed 1 in total
   let M = members.reduce((s, k) => s + k.m, 0); const sc2 = M > 1 ? 1 / M : 1; M = Math.min(1, M);
   for (let i = 0; i < nb; i++) w[i] = body[i] * (1 - M);
