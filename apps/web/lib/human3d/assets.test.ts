@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EARS, HAIR_HEX, SKIN } from './palette';
-import { BEARD_IDS, COVER_IDS, HAIR_IDS, headOf } from './parts';
+import { BEARD_IDS, COVER_IDS, HAIR_IDS, buildHairBeardCover, cheekDelta, headOf } from './parts';
 import { HUMAN_REGIONS } from './humanMaterial';
 
 // Human 3D spike asset checks (public/human3d): one model, three opaque RGB mask atlases, region stats, the baked ear set, the head map.
@@ -31,5 +31,13 @@ describe('human3d assets', () => {
     for (const k of ['mochi', 'round', 'wide', 'slim', undefined] as const) { const h = headOf(k); expect(h.r[0]).toBeGreaterThan(0.15); expect(h.c[1]).toBeGreaterThan(0.8); }
     // ONE head: the retired contour ids and an absent contour are the mochi head (round 5)
     for (const k of ['round', 'wide', 'slim', undefined]) expect(headOf(k)).toEqual(headOf('mochi'));
+  });
+  it('round 6: typical hair / beards stay within the part budget, the cheek morph is small and leaves the lenses alone', () => {
+    const head = headOf('mochi', json('headmap.json')), robe = { L: 0.8, C: 0.12, h: 20 };
+    for (const id of HAIR_IDS) { const r = buildHairBeardCover(head, { hair: { id, c: 1 }, beard: null, cover: null }, robe); expect(r.tris, `hair-${id}`).toBeGreaterThan(300); expect(r.tris, `hair-${id}`).toBeLessThanOrEqual(1600); expect(r.crownQ).toBeGreaterThanOrEqual(1.05); }
+    for (const id of BEARD_IDS) { const r = buildHairBeardCover(head, { hair: null, beard: { id, c: 1 }, cover: null }, robe, { L: 0.8, C: 0.065, h: 58 }); expect(r.tris, `beard-${id}`).toBeGreaterThan(100); expect(r.tris, `beard-${id}`).toBeLessThanOrEqual(1600); }
+    const d = cheekDelta([0.14, 0.762, 0.1]); expect(Math.abs(d[0])).toBeGreaterThan(0.005); expect(Math.abs(d[0])).toBeLessThan(0.03); // cheeks: out, a few percent of the head width
+    const lens = cheekDelta([0.0727, 0.822, 0.15]); expect(Math.hypot(...lens)).toBeLessThan(1e-3); // lens centre: no displacement
+    expect(Math.hypot(...cheekDelta([0.14, 0.95, 0.05]))).toBeLessThan(1e-4); // the crown does not move
   });
 });

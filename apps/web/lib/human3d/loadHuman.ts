@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createHumanMaterial, type HumanMaterial, type HumanStats } from './humanMaterial';
-import { buildHairBeardCover, CHIN_Y, CONTOUR_SCALE, contourKey, headOf, type HeadMap, type BeardId, type CoverId, type HairId } from './parts';
+import { buildHairBeardCover, cheekDelta, CHIN_Y, CONTOUR_SCALE, contourKey, headOf, type HeadMap, type BeardId, type CoverId, type HairId } from './parts';
 import { buildEars, type EarsData } from './ears';
 import { createEarMaterial, createShellMaterial } from './partMaterials';
 import { buildLookPatch, paintLook, LOOKS_BASE, lookTris } from './looks';
@@ -38,7 +38,7 @@ export async function loadHuman3d(base: string = HUMAN3D_BASE, looksBase: string
       // the sunglasses keep their size (the 2D parts maker re-draws the glasses unwarped on top of the contour): weight g = 1 within ~0.06 of a lens centre (+ the bridge), 0 beyond 0.10, only on the front (z > 0.05)
       const adx = Math.max(0, Math.abs(x) - 0.0727), dl = Math.hypot(adx, y - 0.822), sm = (u: number) => { const q = Math.min(1, Math.max(0, u)); return q * q * (3 - 2 * q); }, gl = (1 - sm((dl - 0.06) / 0.04)) * sm((z - 0.05) / 0.05);
       const yw = CHIN_Y + (y - CHIN_Y) * (1 + (k[1] - 1) * w);
-      arr[i * 3] = x * (1 + (k[0] - 1) * w * (1 - gl)); arr[i * 3 + 1] = yw + (y - yw) * gl; arr[i * 3 + 2] = z * (1 + (k[2] - 1) * w);
+      const d = c === 'raw' ? [0, 0, 0] : cheekDelta([x, y, z]); arr[i * 3] = x * (1 + (k[0] - 1) * w * (1 - gl)) + d[0] * k[0]; arr[i * 3 + 1] = yw + (y - yw) * gl + d[1] * w; arr[i * 3 + 2] = z * (1 + (k[2] - 1) * w) + d[2];
     }
     pos.needsUpdate = true; m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox();
   };
@@ -48,7 +48,7 @@ export async function loadHuman3d(base: string = HUMAN3D_BASE, looksBase: string
     material.setSkin(skin, s.look ?? null); material.setRobe({ robe: pal.robe, trim: pal.trim, boot: pal.boot });
     const head = headOf(s.contour, headMap);
     if (partsMesh) { root.remove(partsMesh); partsMesh.geometry.dispose(); partsMesh = null; } if (earsMesh) { root.remove(earsMesh); earsMesh.geometry.dispose(); earsMesh = null; }
-    const p = buildHairBeardCover(head, { hair: s.hair, beard: s.beard, cover: s.cover }, pal.robe as Lch); nParts = p.tris;
+    const p = buildHairBeardCover(head, { hair: s.hair, beard: s.beard, cover: s.cover }, pal.robe as Lch, skin); nParts = p.tris;
     if (p.geom) { partsMesh = new THREE.Mesh(p.geom, shellMat); partsMesh.frustumCulled = false; root.add(partsMesh); }
     nEars = 0;
     if (s.ears) { const e = buildEars(earsData, s.ears, head, p.crownQ); if (e) { earMat.setEar(earsData.stats[s.ears], pal.ear as Lch); earsMesh = new THREE.Mesh(e.geom, earMat); earsMesh.frustumCulled = false; root.add(earsMesh); nEars = e.tris; } }

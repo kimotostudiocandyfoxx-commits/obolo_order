@@ -6,8 +6,21 @@ const OUT = /* glsl */ `
 varying vec3 vVN; varying vec3 vVP;`;
 export function createShellMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    vertexShader: `${OUT} attribute vec3 color; varying vec3 vC; void main(){ vC=color; vec4 mv=modelViewMatrix*vec4(position,1.0); vVP=mv.xyz; vVN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*mv; }`,
-    fragmentShader: `precision highp float; ${OUT} varying vec3 vC; uniform vec3 uL; void main(){ vec3 n=normalize(vVN); float ndv=abs(dot(n,normalize(-vVP))); float lit=0.7+0.3*(0.5*dot(n,uL)+0.5); float rim=mix(0.74,1.0,smoothstep(0.05,0.42,ndv)); gl_FragColor=vec4(vC*lit*rim,1.0); }`,
+    vertexShader: `${OUT} attribute vec3 color; varying vec3 vC; varying vec3 vP; void main(){ vC=color; vP=position; vec4 mv=modelViewMatrix*vec4(position,1.0); vVP=mv.xyz; vVN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*mv; }`,
+    // round 6: soft wrapped light, strand streaks (noise stretched along y), a broad anisotropic-looking sheen band, a warm fuzz rim and only a faint grazing darkening (the animals have soft fur outlines, not hard ink)
+    fragmentShader: `precision highp float; ${OUT} varying vec3 vC; varying vec3 vP; uniform vec3 uL;
+float h3(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){ vec3 n=normalize(vVN); if(!gl_FrontFacing) n=-n; vec3 V=normalize(-vVP); float ndv=clamp(dot(n,V),0.0,1.0);
+  float wrap=0.5+0.5*dot(n,uL); float ang=atan(vP.x,vP.z+0.02);
+  float px=max(fwidth(ang)*6.0,1e-4), fine=1.0-smoothstep(0.5,1.0,px*14.0);
+  float st=vn(vec3(ang*26.0,vP.y*5.0,1.0))*0.6+(vn(vec3(ang*80.0,vP.y*12.0,4.0))*0.4)*fine+0.4*(1.0-fine)*0.5;
+  vec3 c=vC*(0.78+0.30*wrap)*(0.90+0.2*st);
+  vec3 Hh=normalize(uL+V); float sp=pow(max(dot(n,Hh),0.0),14.0); float sheen=sp*(0.16+0.30*st);
+  c+=mix(vec3(1.0),vC,0.25)*sheen*0.55;
+  float rim=pow(1.0-ndv,2.4); c=mix(c,c*1.18+vec3(0.05,0.035,0.02),rim*0.4);
+  c*=mix(0.80,1.0,smoothstep(0.02,0.2,ndv));
+  gl_FragColor=vec4(c,1.0); }`,
     uniforms: { uL: { value: new THREE.Vector3(0.3, 0.6, 0.75).normalize() } }, side: THREE.DoubleSide,
   });
 }

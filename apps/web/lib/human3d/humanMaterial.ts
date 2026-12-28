@@ -25,6 +25,11 @@ uniform vec3 uLightDir;
 varying vec2 vUv;
 varying vec3 vN;
 varying float vY;
+varying vec3 vP;
+varying vec3 vNv;
+varying vec3 vV;
+uniform vec4 uFelt; // x felt amount, y rim, z soft shading, w cheek puff blush
+uniform vec3 uRimCol;
 const float PI = 3.14159265358979;
 vec3 toLin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }
 vec3 toSrgb(vec3 v) { v = clamp(v, 0.0, 1.0); return mix(v * 12.92, 1.055 * pow(v, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), v)); }
@@ -88,6 +93,12 @@ vec3 skinTarget(float kind, vec3 lab) {
   vec2 ab = gamutAB(Lo, Co, ho);
   return vec3(Lo, ab);
 }
+float hash3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vnoise(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
 void main() {
   vec3 c = texture2D(uMap, vUv).rgb;
   vec3 A = texture2D(uMaskA, vUv).rgb, B = texture2D(uMaskB, vUv).rgb, Cm = texture2D(uMaskC, vUv).rgb;
@@ -110,12 +121,31 @@ void main() {
     }
     if (wsum > 0.0) { float norm = wsum > 1.0 ? 1.0 / wsum : 1.0; vec3 o = lab + dl * norm; c = toSrgb(lab2lin(o.x, o.y, o.z)); }
   }
+  // ---- cute pass (round 6): felt / peach-fuzz micro texture, rosy soft shading, cheek puff blush and a warm fuzz rim on the skin; the robe gets a lighter version of the rim + felt
+  float skinZ = clamp(B.r + B.b, 0.0, 1.0), robeZ = clamp(A.r + A.g + A.b, 0.0, 1.0), zone = max(skinZ, robeZ * 0.8);
+  if (zone > 0.01) {
+    vec3 nW = normalize(vN), nV = normalize(vNv); float ndv = clamp(dot(nV, normalize(-vV)), 0.0, 1.0);
+    float px = max(fwidth(vP.x) + fwidth(vP.y) + fwidth(vP.z), 1e-5), fineFade = 1.0 - smoothstep(0.35, 0.9, px * 230.0), midFade = 1.0 - smoothstep(0.35, 0.9, px * 80.0);
+    float n1 = vnoise(vP * 70.0), n2 = vnoise(vP * 210.0 + 7.3), n3 = vnoise(vP * vec3(30.0, 160.0, 30.0) + 3.1);
+    float felt = (n1 - 0.5) * 0.026 * midFade + (n2 - 0.5) * 0.050 * fineFade + (n3 - 0.5) * 0.026 * fineFade + 0.008;
+    c *= 1.0 + felt * uFelt.x * zone * (skinZ > 0.3 ? 1.0 : 0.6);
+    float lit = 0.5 + 0.5 * dot(nW, uLightDir), under = smoothstep(0.05, -0.8, nW.y);
+    vec3 shadowTint = vec3(0.91, 0.80, 0.84);
+    c = mix(c * mix(vec3(1.0), shadowTint, uFelt.z), c * (1.0 + 0.04 * uFelt.z), smoothstep(0.25, 0.85, lit)) * (1.0 - 0.14 * under * uFelt.z * skinZ);
+    vec3 cp = vec3(abs(vP.x), vP.y, vP.z) - vec3(0.118, 0.774, 0.125); cp /= vec3(0.075, 0.055, 0.10);
+    float pf = exp(-dot(cp, cp) * 1.6) * uFelt.w * skinZ; c = mix(c, c * vec3(1.03, 0.9, 0.94) + vec3(0.015, 0.0, 0.005), pf);
+    // two-tone face like the animals: a cream-lighter lower face / muzzle, a slightly deeper forehead under the hair
+    c = mix(c, c * vec3(1.03, 1.02, 1.0) + 0.012, smoothstep(0.80, 0.74, vP.y) * skinZ * 0.8);
+    c *= 1.0 - 0.07 * smoothstep(0.90, 0.985, vP.y) * skinZ;
+    float rim = pow(1.0 - ndv, 2.3);
+    c = mix(c, mix(c, uRimCol, 0.5) * 1.04, clamp(rim * uFelt.y * zone, 0.0, 0.75));
+  }
   float sh = mix(1.0, 0.66 + 0.34 * (0.5 * dot(normalize(vN), uLightDir) + 0.5), uShade);
   gl_FragColor = vec4(c * sh, 1.0);
 }`;
 const VERT = /* glsl */ `
-varying vec2 vUv; varying vec3 vN; varying float vY;
-void main() { vUv = uv; vN = normalize(mat3(modelMatrix) * normal); vY = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+varying vec2 vUv; varying vec3 vN; varying float vY; varying vec3 vP; varying vec3 vNv; varying vec3 vV;
+void main() { vUv = uv; vN = normalize(mat3(modelMatrix) * normal); vNv = normalize(normalMatrix * normal); vY = position.y; vP = position; vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = mv.xyz; gl_Position = projectionMatrix * mv; }`;
 
 export type HumanStats = Record<string, Lch>;
 export type HumanMaterial = THREE.ShaderMaterial & { setSkin(s: Lch, look?: 'soft' | 'normal' | 'bold' | null): void; setRobe(t: { robe: Lch; trim: Lch; boot: Lch }): void };
@@ -127,7 +157,7 @@ export function createHumanMaterial(o: { map: THREE.Texture; maskA: THREE.Textur
   const sk = o.stats.skin;
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG, side: THREE.FrontSide,
-    uniforms: { uMap: { value: o.map }, uMaskA: { value: o.maskA }, uMaskB: { value: o.maskB }, uMaskC: { value: o.maskC }, uSrc: { value: src }, uTint: { value: tint }, uSkin: { value: new THREE.Vector3(0.8, 0.06, 60) }, uSkinRef: { value: new THREE.Vector3(sk?.L ?? 0.92, sk?.C ?? 0.046, sk?.h ?? 66) }, uInk: { value: new THREE.Vector3() }, uMouth: { value: new THREE.Vector3() }, uBlush: { value: new THREE.Vector3() }, uBlushK: { value: 1 }, uShade: { value: o.shade ?? 0 }, uLightDir: { value: new THREE.Vector3(0.3, 0.6, 0.75).normalize() } },
+    uniforms: { uMap: { value: o.map }, uMaskA: { value: o.maskA }, uMaskB: { value: o.maskB }, uMaskC: { value: o.maskC }, uSrc: { value: src }, uTint: { value: tint }, uSkin: { value: new THREE.Vector3(0.8, 0.06, 60) }, uSkinRef: { value: new THREE.Vector3(sk?.L ?? 0.92, sk?.C ?? 0.046, sk?.h ?? 66) }, uInk: { value: new THREE.Vector3() }, uMouth: { value: new THREE.Vector3() }, uBlush: { value: new THREE.Vector3() }, uBlushK: { value: 1 }, uShade: { value: o.shade ?? 0 }, uFelt: { value: new THREE.Vector4(1.0, 0.55, 0.6, 0.45) }, uRimCol: { value: new THREE.Vector3(1.0, 0.92, 0.84) }, uLightDir: { value: new THREE.Vector3(0.3, 0.6, 0.75).normalize() } },
   }) as HumanMaterial;
   mat.setSkin = (s, look = null) => { const u = mat.uniforms, ink = lineInkOf(s), m = mouthOf(s), b = blushOf(s, look === 'soft' ? 0.04 : 0); u.uBlushK.value = look === 'normal' || look === 'bold' ? 0 : 1; u.uSkin.value.set(s.L, s.C, s.h); u.uInk.value.set(ink.L, ink.C, ink.h); u.uMouth.value.set(m.L, m.C, m.h); u.uBlush.value.set(b.h, b.C, b.dL); };
   mat.setRobe = (t) => { [t.robe, t.trim, t.boot].forEach((x, i) => tint[i].set(x.L, x.C, x.h)); };

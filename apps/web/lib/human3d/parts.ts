@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { MeshBuf, clamp, smooth, type V3 } from './geom';
 import { hexToSrgb, lchToSrgb, CLOTH, HAIR_HEX, type Lch } from './palette';
+import { buildHair3d, HAIR3D_IDS, HAIR3D_Q, type Hair3dId } from './hair3d';
 
 /** radial surface map of the unwarped model's head (scripts/profileart/h3d-headmap.mjs): first-hit distance from c over azimuth x elevation */
 export type HeadMap = { c: V3; nu: number; nv: number; r: number[] };
@@ -14,13 +15,22 @@ export const CONTOUR_SCALE = { raw: [1, 1, 1], mochi: [1.17, 1.015, 1.08] } as c
 export const contourKey = (c: string | null | undefined): keyof typeof CONTOUR_SCALE => (c === 'raw' ? 'raw' : 'mochi');
 export const CHIN_Y = 0.70;
 /** the contour warp of a point of the unwarped model (same as loadHuman: weight 0 below y 0.69, 1 above 0.74; the chin stays) */
-export const warpPoint = (p: V3, k: readonly [number, number, number]): V3 => { const t = clamp((p[1] - 0.69) / 0.05, 0, 1), w = t * t * (3 - 2 * t); return [p[0] * (1 + (k[0] - 1) * w), CHIN_Y + (p[1] - CHIN_Y) * (1 + (k[1] - 1) * w), p[2] * (1 + (k[2] - 1) * w)]; };
+export const warpPoint = (p: V3, k: readonly [number, number, number]): V3 => { const t = clamp((p[1] - 0.69) / 0.05, 0, 1), w = t * t * (3 - 2 * t); const d: V3 = k[0] === 1 && k[1] === 1 ? [0, 0, 0] : cheekDelta(p); return [p[0] * (1 + (k[0] - 1) * w) + d[0] * k[0], CHIN_Y + (p[1] - CHIN_Y) * (1 + (k[1] - 1) * w) + d[1] * w, p[2] * (1 + (k[2] - 1) * w) + d[2]]; };
+/** round 6 'daifuku' cheek morph: a displacement of the RAW model point (before the contour scale): fuller cheeks (out and a little forward, lens areas excluded so the glasses keep their shape) and a shorter chin (the lower face is lifted); UV-stable (only positions move). Shared by the base mesh warp (loadHuman) and the part shells (warpPoint). */
+export const CHEEK = { out: 0.017, fwd: 0.010, line: 0.762, sigma: 0.05, chinLift: 0 } as const;
+export const cheekDelta = (p: V3): V3 => {
+  const ax = Math.abs(p[0]), y = p[1], z = p[2];
+  const front = smooth(-0.02, 0.1, z), wy = Math.exp(-(((y - CHEEK.line) / CHEEK.sigma) ** 2)), side = smooth(0.02, 0.085, ax);
+  const adx = Math.max(0, ax - 0.0727), dl = Math.hypot(adx, y - 0.822), gl = (1 - smooth(0, 1, (dl - 0.06) / 0.04)) * smooth(0, 1, (z - 0.05) / 0.05), w = front * wy * side * (1 - gl);
+  const head = smooth(0.0, 1.0, (y - 0.66) / 0.04) * (1 - smooth(0.745, 0.80, y)); // chin lift weight: the lower face only (y 0.70..0.78), not the neck / robe
+  return [Math.sign(p[0]) * CHEEK.out * w, CHEEK.chinLift * head * (1 - 0.5 * gl) * (ax < 0.2 ? 1 : 0), CHEEK.fwd * w];
+};
 export const headOf = (contour: string | null | undefined, map?: HeadMap): Head => { const k = CONTOUR_SCALE[contourKey(contour)]; return { c: [0, CHIN_Y + (BASE_HEAD.c[1] - CHIN_Y) * k[1], 0], r: [BASE_HEAD.r[0] * k[0], BASE_HEAD.r[1] * k[1], BASE_HEAD.r[2] * k[2]], k: [k[0], k[1], k[2]], map }; };
-export const HAIR_IDS = ['short', 'bob', 'long', 'curls', 'bun'] as const; export type HairId = (typeof HAIR_IDS)[number];
-export const BEARD_IDS = ['full', 'goatee'] as const; export type BeardId = (typeof BEARD_IDS)[number];
+export const HAIR_IDS = ['short', 'pixie', 'wavy', 'bob', 'long', 'ponytail', 'curls', 'bun'] as const; export type HairId = (typeof HAIR_IDS)[number];
+export const BEARD_IDS = ['full', 'goatee', 'stubble', 'moustache'] as const; export type BeardId = (typeof BEARD_IDS)[number];
 export const COVER_IDS = ['hijab', 'turban'] as const; export type CoverId = (typeof COVER_IDS)[number];
 /** radial factor of the shell at the crown / sides per style = the ear root is pushed out by it (catalog crown idea) */
-export const HAIR_Q: Record<HairId, number> = { short: 1.07, bob: 1.07, long: 1.07, curls: 1.4, bun: 1.07 };
+export const HAIR_Q: Record<HairId, number> = { ...HAIR3D_Q, curls: 1.4, bun: 1.07 };
 export const COVER_Q: Record<CoverId, number> = { hijab: 1.1, turban: 1.13 };
 export const D2R = Math.PI / 180;
 /** point of the (scaled) head ellipsoid at azimuth th (0 = +z front, + toward +x) and elevation ph */
@@ -44,7 +54,7 @@ function cap(b: MeshBuf, h: Head, o: { s: number; phi0: (th: number) => number; 
   b.grid(nu, nv, (u, v) => {
     const th = th0 + u * (th1 - th0), p0 = o.phi0(th), ph = p0 + v * (Math.PI / 2 - p0);
     if (o.skip?.(th, ph)) return null;
-    const s = 1 + (o.s - 1) * smooth(0, ramp, v) + (o.bump ? o.bump(th, ph) : 0), p = ep(h, th, ph, s), c = o.col(th, ph, v); return [p[0], p[1], p[2], c[0], c[1], c[2]];
+    const s = 1.03 + (o.s - 1.03) * smooth(0, ramp, v) + (o.bump ? o.bump(th, ph) : 0), p = ep(h, th, ph, s), c = o.col(th, ph, v); return [p[0], p[1], p[2], c[0], c[1], c[2]];
   });
 }
 /** curtain of hair behind the head (long / bob): half cylinder around the back from head height down to yBottom */
@@ -58,7 +68,7 @@ function curtain(b: MeshBuf, h: Head, o: { yBottom: number; widen: number; back:
 }
 export type PartSpec = { hair: { id: HairId; c: number } | null; beard: { id: BeardId; c: number | 'same' } | null; cover: { id: CoverId; c: number | 'robe' } | null };
 
-export function buildHairBeardCover(h: Head, spec: PartSpec, robe: Lch): { geom: THREE.BufferGeometry | null; tris: number; crownQ: number } {
+export function buildHairBeardCover(h: Head, spec: PartSpec, robe: Lch, skin?: Lch): { geom: THREE.BufferGeometry | null; tris: number; crownQ: number } {
   const b = new MeshBuf(); let crownQ = 1;
   const hairRGB = spec.hair ? hexToSrgb(HAIR_HEX[spec.hair.c]) : null;
   const clothRGB = spec.cover ? (spec.cover.c === 'robe' ? lchToSrgb(robe) : lchToSrgb(CLOTH[spec.cover.c])) : null;
@@ -67,22 +77,28 @@ export function buildHairBeardCover(h: Head, spec: PartSpec, robe: Lch): { geom:
   if (spec.hair && hairRGB && !hidden) {
     const col = hairShade(hairRGB); crownQ = HAIR_Q[spec.hair.id];
     const front = (th: number) => 1 - smooth(0.3, 1.1, Math.abs(wrapDeg(th / D2R) * D2R)); // 1 at the front, 0 at the sides / back
-    switch (spec.hair.id) {
-      case 'short': cap(b, h, { s: 1.07, col, nu: 72, nv: 7, phi0: (th) => (8 + 26 * front(th) + 1.6 * Math.sin(th * 7) * front(th) - 24 * smooth(1.8, 2.8, Math.abs(wrapDeg(th / D2R) * D2R))) * D2R }); break;
-      case 'bob': cap(b, h, { s: 1.07, col, nu: 72, nv: 7, phi0: (th) => (10 + 26 * front(th) + 1.6 * Math.sin(th * 7) * front(th)) * D2R }); curtain(b, h, { yBottom: 0.735, widen: 0.12, back: 0.01, thA: 112, col, hem: (th) => 0.005 * Math.sin(th * 14) }); break;
-      case 'long': cap(b, h, { s: 1.07, col, nu: 72, nv: 7, phi0: (th) => (10 + 26 * front(th) + 1.6 * Math.sin(th * 7) * front(th)) * D2R }); curtain(b, h, { yBottom: 0.585, widen: 0.22, back: 0.045, thA: 116, col, hem: (th) => 0.010 * Math.sin(th * 9) }); break;
+    const tie: [number, number, number] = [0.88, 0.5, 0.6]; const hid = spec.hair.id;
+    if ((HAIR3D_IDS as readonly string[]).includes(hid)) buildHair3d(b, h, hid as Hair3dId, hairRGB, tie);
+    else switch (hid) {
       case 'curls': cap(b, h, { s: 1.36, col: hairShade(hairRGB, 40), nu: 72, nv: 10, phi0: (th) => (24 - 40 * (1 - front(th)) * smooth(0.5, 2.2, Math.abs(wrapDeg(th / D2R) * D2R))) * D2R, bump: (th, ph) => 0.03 * Math.sin(th * 13) * Math.sin(ph * 11 + 1) + 0.015 * Math.sin(th * 29 + ph * 7), ramp: 0.12 }); break;
       case 'bun': cap(b, h, { s: 1.07, col, nu: 72, nv: 7, phi0: (th) => (10 + 22 * front(th)) * D2R }); b.ball([0, h.c[1] + h.r[1] * 1.0 + 0.03, -h.r[2] * 0.25], [0.062, 0.055, 0.062], (n) => { const k = 0.86 + 0.14 * n[1] + 0.07 * Math.sin(n[0] * 8 + n[2] * 5); return [clamp(hairRGB[0] * k, 0, 1), clamp(hairRGB[1] * k, 0, 1), clamp(hairRGB[2] * k, 0, 1)]; }, 14, 10); break;
     }
   }
   // ---- beard (colour = hair colour or its own)
   if (spec.beard) {
-    const bc = spec.beard.c === 'same' ? (spec.hair ? spec.hair.c : 1) : spec.beard.c, rgb = hexToSrgb(HAIR_HEX[bc]); const col = hairShade(rgb, 30);
+    const bc = spec.beard.c === 'same' ? (spec.hair ? spec.hair.c : 1) : spec.beard.c, rgb = hexToSrgb(HAIR_HEX[bc]); const col = hairShade(rgb, 30); const skinRGB = skin ? lchToSrgb(skin) : ([0.8, 0.62, 0.5] as [number, number, number]);
+    // jaw band: one connected U-shaped strip, the elevation range of each column follows a smooth top / bottom curve (smooth edges, no stair steps); the mouth window is the gap between the lip line and the chin patch (top = -45 for |azimuth| < 22)
+    const jaw = (o: { lim: number; nu: number; nv: number; top: (thd: number) => number; bot: (thd: number) => number; s: number; col: Col }) => b.grid(o.nu, o.nv, (u, v) => { const thd = (u - 0.5) * 2 * o.lim, t = o.top(thd), bo = o.bot(thd), phd = t + (bo - t) * v, a = Math.abs(thd) / o.lim, th = thd * D2R, ph = phd * D2R, p = ep(h, th, ph, o.s - 0.03 * smooth(0.7, 1, a)), c = o.col(th, ph, v); return [p[0], p[1], p[2], c[0], c[1], c[2]]; });
+    const jtop = (thd: number, cheek: number) => { const ta = Math.abs(thd), a = ta / 96; return (ta < 22 ? -40 : -40 + (cheek + 40) * smooth(22, 36, ta)) + 20 * smooth(0.5, 0.97, a); };
     if (spec.beard.id === 'full') {
-      // regular (azimuth, elevation) grid, 4 x 3 degrees: the mouth window |azimuth| < 24, elevation down to -45 sits on grid lines (a clean opening, the 2D beard is also drawn under the omega mouth); sideburns rise to the lens line
-      b.grid(50, 19, (u, v) => { const thd = (u - 0.5) * 200, phd = -21 - v * 57, a = Math.abs(thd) / 100; if (Math.abs(thd) > 96) return null;
-        const top = -21 + 21 * smooth(0.55, 0.9, a), bot = -78 + 22 * smooth(0.3, 1, a); if (phd > top + 1e-6 || phd < bot - 1e-6) return null; if (Math.abs(thd) < 23.99 && phd > -44.99) return null;
-        const th = thd * D2R, ph = phd * D2R, s = 1.045 - 0.03 * smooth(0.7, 1, a), p = ep(h, th, ph, s), c = col(th, ph, v); return [p[0], p[1], p[2], c[0], c[1], c[2]]; });
+      jaw({ lim: 96, nu: 56, nv: 7, top: (thd) => jtop(thd, -34), bot: (thd) => -76 + 26 * smooth(0.4, 1, Math.abs(thd) / 96), s: 1.05, col });
+    } else if (spec.beard.id === 'stubble') {
+      // a thin shadow on the jaw: the hair colour mixed 45 % into the skin colour, the full beard's footprint a little lower on the cheeks
+      const sc: Col = (th, ph, v) => { const c = col(th, ph, v); return [clamp(skinRGB[0] * 0.55 + c[0] * 0.45 - 0.04, 0, 1), clamp(skinRGB[1] * 0.55 + c[1] * 0.45 - 0.04, 0, 1), clamp(skinRGB[2] * 0.55 + c[2] * 0.45 - 0.03, 0, 1)]; };
+      jaw({ lim: 96, nu: 56, nv: 6, top: (thd) => jtop(thd, -37) - 1, bot: (thd) => -72 + 24 * smooth(0.4, 1, Math.abs(thd) / 96), s: 1.014, col: sc });
+    } else if (spec.beard.id === 'moustache') {
+      // a soft bar above the mouth: thickest in the middle, ends curl down and thin out
+      b.grid(24, 4, (u, v) => { const x = (u - 0.5) * 2, t = 1 - 0.7 * Math.abs(x) ** 1.3, th = x * 21 * D2R, top = -24.5 - 3.5 * x * x, ph = (top - v * 6 * t - 2 * x * x * v) * D2R, s = 1.05 + 0.03 * Math.sin(v * Math.PI) * t, p = ep(h, th, ph, s), c = col(th, ph, v); return [p[0], p[1], p[2], c[0], c[1], c[2]]; });
     } else {
       b.grid(14, 6, (u, v) => { const th = (u - 0.5) * 34 * D2R, ph = (-44 - 34 * v) * D2R; const s = 1.05 + 0.045 * Math.sin(v * Math.PI) * (1 - Math.abs(u - 0.5) * 1.5), p = ep(h, th, ph, s), c = col(th, ph, v); return [p[0], p[1], p[2], c[0], c[1], c[2]]; });
     }

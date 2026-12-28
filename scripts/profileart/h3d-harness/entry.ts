@@ -24,5 +24,7 @@ const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), human.material); cons
     const bw = 0.5, span = o.span ?? 1.1, t = Math.tan((cam.fov * Math.PI) / 360), d = o.dist ?? Math.max(0.5 * span / t, (bw / 2) * 1.12 / (t * (W / H)) * (o.span ? 0.55 : 1));
     cam.position.set(o.x ?? 0, o.y ?? 0.52, d); cam.lookAt(o.x ?? 0, o.y ?? 0.52, 0); renderer.render(scene, cam);
   },
+  /** head cross-section widths of the base mesh (after the contour warp): for each height the max |x| and the max z of the front half, slice +-0.004 */
+  profile(ys: number[]) { let m: THREE.Mesh | null = null; human.root.traverse((o) => { if ((o as THREE.Mesh).isMesh && !m && (o as THREE.Mesh).geometry.attributes.position.count > 5000) m = o as THREE.Mesh; }); const pos = m!.geometry.attributes.position; return ys.map((y0) => { let mx = 0, mz = -9, mn = 9; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (Math.abs(y - y0) < 0.004) { mx = Math.max(mx, Math.abs(pos.getX(i))); mz = Math.max(mz, pos.getZ(i)); mn = Math.min(mn, pos.getZ(i)); } } return [y0, +mx.toFixed(4), +mz.toFixed(4), +mn.toFixed(4)]; }); },
   info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures, ...human.stats() }),
 };
