@@ -1,0 +1,15 @@
+#!/bin/bash
+# Animal hair sheet -> visual hull + atlas.   scripts/profileart/ah/ah_pipeline.sh <animal> <style>   (sheet = $AH_SHEETS/h3d-ah-<animal>-<style>.webp, bald sheet = $AH_SHEETS/h3d-<animal>sheet.webp)
+# env: AH_SHEETS, AH_WORK, AH_OUT (default apps/web/public/animal3d-hair), AH_TRIS (default 2200), AH_C/AH_R/AH_HEADY (head fit of the animal, see lib/animal3d-hair/fit.ts), H3D_TOOLS (node_modules with meshoptimizer)
+set -e; an=$1; st=$2; id=$an-$st; D=$(cd "$(dirname "$0")" && pwd); R=$(cd "$D/../../.." && pwd); H7=$D/../h7
+SH=${AH_SHEETS:-$R/design/concepts/moon/profile-art}; export H7_BALD=$SH/h3d-${an}sheet.webp; W=${AH_WORK:-/tmp/ah-work}; OUT=${AH_OUT:-$R/apps/web/public/animal3d-hair}; T=${AH_TRIS:-2200}; mkdir -p "$W" "$OUT"
+sheet=$SH/h3d-ah-$id.webp; [ -f "$sheet" ] || { echo "missing $sheet"; exit 2; }
+python3 $D/ah_masks.py "$sheet" "$W/m-$id" "$H7_BALD"
+python3 $D/ah_atlas.py "$sheet" "$W/m-$id" "$W/atlas-$id.png"
+python3 $D/ah_hull.py "$W/m-$id" "$W/hull-$id.json" 0.008
+node $H7/hair_simplify.mjs "$W/hull-$id.json" "$W/hullS-$id.json" $T
+python3 - <<PY
+import json
+a=json.load(open('$W/hullS-$id.json')); a['id']='$id'; json.dump(a,open('$OUT/$id.json','w'))
+PY
+cp "$W/atlas-$id.png" "$OUT/$id.png"; echo "$id done"

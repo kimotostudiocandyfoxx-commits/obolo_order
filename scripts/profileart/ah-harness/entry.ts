@@ -14,6 +14,7 @@ const cam = new THREE.PerspectiveCamera(22, W / H, 0.05, 50);
 const animal = q.get('animal')! as any; const base = q.get('base') ?? 'data';
 const a = await loadAnimal3d(animal, base);
 const group = new THREE.Group(); group.add(a.root); scene.add(group);
+(window as any).__dpr = +(q.get('dsf') ?? 1);
 const bb = new THREE.Box3().setFromObject(a.root); const bbW = bb.max.x - bb.min.x;
 const fitDist = (fov: number, aspect: number) => { const t = Math.tan((fov * Math.PI) / 360); return Math.max((0.5 * 1.1) / t, ((bbW / 2) * 1.12) / (t * aspect)); };
 let hairObj: THREE.Object3D | null = null; let hairKey = '';
@@ -22,12 +23,13 @@ async function setHair(h: any) {
   const key = JSON.stringify(h ?? null); if (key === hairKey) return; hairKey = key;
   if (hairObj) { group.remove(hairObj); hairObj.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); hairObj = null; }
   if (!h) return;
-  if (h.hull) { hairObj = await createHullHair(animal, h.hull, h.colour ?? 'chestnut', base, h.opts); }
-  else hairObj = buildHair(animal, h.id, h.colour ?? 'chestnut', h.opts);
+  if (h.id === '__ellipsoid') { const f = FIT[animal]; const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.MeshBasicMaterial({ color: 0x00aa55, wireframe: true })); m.position.set(...f.c); m.scale.set(...f.r); hairObj = m; }
+  else if (h.hull) { hairObj = await createHullHair(animal, h.hull, h.colour ?? 'chestnut', base, { dpr: +(q.get('dsf') ?? 1), ...(h.opts ?? {}) }); }
+  else hairObj = buildHair(animal, h.id, h.colour ?? 'chestnut', { dpr: +(q.get('dsf') ?? 1), ...(h.opts ?? {}) });
   if (hairObj) group.add(hairObj);
 }
 (window as any).__ah = {
-  ready: true, styles: HAIR_STYLES.map((s) => s.id), colours: Object.keys(HAIR_COLOURS), fit: FIT[animal],
+  ready: true, styles: HAIR_STYLES.map((s: any) => s.id), colours: Object.keys(HAIR_COLOURS), fit: FIT[animal],
   async show(o: any = {}) {
     await a.setStyle(o.colour ?? 'sakura', 'normal'); await setHair(o.hair ?? null);
     group.rotation.y = ((o.yaw ?? 0) * Math.PI) / 180;

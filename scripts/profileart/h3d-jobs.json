@@ -266,6 +266,18 @@
     1024
    ],
    "estYen": 9.5
+  },
+  {
+   "id": "ah-cat-bob-tripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/h3d-refs/views/ah-cat-bob-front.jpg",
+    "scripts/profileart/h3d-refs/views/ah-cat-bob-side.jpg",
+    "scripts/profileart/h3d-refs/views/ah-cat-bob-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47
   }
  ]
 }
