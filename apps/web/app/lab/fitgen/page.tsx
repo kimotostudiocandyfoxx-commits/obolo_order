@@ -25,7 +25,7 @@ function Inner() {
         const mesh = new THREE.Mesh(g.geo, new THREE.MeshBasicMaterial({ map: g.map })); scene.add(mesh);
         stats[names[i]] = (g.geo.index?.count ?? g.geo.attributes.position.count) / 3;
         const R = Math.max(size.x, size.y, size.z) * 1.35;
-        [0, Math.PI / 2, Math.PI, Math.PI / 4].forEach((yaw, k) => {
+        (q.get('yaw') ? q.get('yaw')!.split(',').map((d) => (+d * Math.PI) / 180) : [0, Math.PI / 2, Math.PI, Math.PI / 4]).forEach((yaw, k) => {
           const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 50);
           cam.position.set(c.x + Math.sin(yaw) * R * 2.2, c.y + R * (k === 3 ? 0.5 : 0.12), c.z + Math.cos(yaw) * R * 2.2); cam.lookAt(c);
           r.setViewport(k * 300, (names.length - 1 - i) * 300, 300, 300); r.setScissor(k * 300, (names.length - 1 - i) * 300, 300, 300); r.render(scene, cam);

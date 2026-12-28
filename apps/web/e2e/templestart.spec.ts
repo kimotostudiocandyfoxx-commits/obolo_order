@@ -27,7 +27,7 @@ const stats = (page: Page) => ts<{ draws: number; tris: number; textures: number
 const shot = (page: Page, name: string) => page.screenshot({ path: `${OUT}/${name}.png` });
 const tele = (page: Page, x: number, z: number, yaw = 0) => page.evaluate(([a, b, c]) => (window as unknown as { __tstart: { teleportRig: (x: number, z: number, y: number) => void } }).__tstart.teleportRig(a, b, c), [x, z, yaw]);
 const waitFor = (page: Page, f: string, to = 120_000) => page.waitForFunction((src) => { const t = (window as unknown as { __tstart?: unknown }).__tstart; return !!t && !!new Function('t', `return ${src}`)(t); }, f, { timeout: to });
-const BUDGET = { draws: 45, gateTris: 90_000, tris: 85_000 };
+const BUDGET = { draws: 45, gateTris: 80_000, tris: 80_000 }; // owner 2026-12-28: <= 80k triangles everywhere, <= 45 draws
 
 /** every visible button / select / input is at least 44 px in both directions, and nothing scrolls sideways */
 async function layoutOk(page: Page, label: string) {
@@ -75,15 +75,16 @@ test.describe('iPhone portrait 390x844 @3x: the whole flow, with the video', () 
     expect(room.draws).toBeLessThanOrEqual(BUDGET.draws); expect(room.tris).toBeLessThanOrEqual(BUDGET.tris);
     await page.click('[data-chip="wolf"]'); await page.waitForTimeout(2000); await shot(page, 'p390-11-fitting-wolf');
     await page.click('[data-tab="colour"]'); await page.click('[data-chip="mint"]'); await page.waitForTimeout(1200); await shot(page, 'p390-12-fitting-colour');
-    await page.click('[data-tab="look"]'); await page.click('[data-chip="bold"]'); await page.waitForTimeout(1200); await shot(page, 'p390-13-fitting-look');
-    expect(await ts(page, 'JSON.stringify(t.state().draft)')).toBe('{"animal":"wolf","colour":"mint","look":"bold"}');
+    // first visit: ONLY どうぶつ and いろ (the look is ふつう until the revisit)
+    await expect(page.locator('[data-tab]')).toHaveCount(2); await expect(page.locator('[data-tab="look"]')).toHaveCount(0); await shot(page, 'p390-13-fitting-two-tabs');
+    expect(await ts(page, 'JSON.stringify(t.state().draft)')).toBe('{"animal":"wolf","colour":"mint","look":"normal"}');
     expect(await ts(page, 't.state().avatar')).toBeNull(); // nothing is saved before 「きる」
     await page.click('[data-fitting-save]');
     await waitFor(page, "t.mode() === 'blend'"); await page.waitForTimeout(600); await shot(page, 'p390-14-exit-blend-1'); await page.waitForTimeout(900); await shot(page, 'p390-15-exit-blend-2');
     await waitFor(page, "t.mode() === 'overhead' && t.state().step === 'rocket'", 60_000); await page.waitForTimeout(1500);
     const over = await stats(page); await shot(page, 'p390-16-overhead'); await layoutOk(page, 'overhead');
     expect(over.draws).toBeLessThanOrEqual(BUDGET.draws); expect(over.tris).toBeLessThanOrEqual(BUDGET.tris);
-    expect(await ts(page, "JSON.stringify(t.state().avatar)")).toBe('{"animal":"wolf","colour":"mint","look":"bold"}');
+    expect(await ts(page, "JSON.stringify(t.state().avatar)")).toBe('{"animal":"wolf","colour":"mint","look":"normal"}');
     await page.click('[data-start-skip]'); await page.waitForSelector('[data-temple-launch]', { timeout: 30_000 }); await shot(page, 'p390-17-near-rocket'); await layoutOk(page, 'near rocket');
     await page.click('[data-temple-launch]'); await page.waitForTimeout(3500); await shot(page, 'p390-18-launch');
     await page.waitForSelector('[data-start-done]', { timeout: 120_000 }); await page.waitForTimeout(2500); await shot(page, 'p390-19-done');
@@ -167,9 +168,25 @@ test.describe('controls, persistence, errors, fallback (390x844)', () => {
     expect(await ts(page, 't.state().step')).toBe('rocket'); expect(await ts(page, 't.state().avatar.animal')).toBe('rabbit');
     await page.click('[data-revisit]'); await waitFor(page, "t.mode() === 'room'"); await page.waitForSelector('[data-fitting-leave]');
     expect(await ts(page, 't.state().draft.animal')).toBe('rabbit');
+    // a revisit shows かお and the greyed かざり / スタイル 「あとで」
+    await expect(page.locator('[data-tab]')).toHaveCount(5); await expect(page.locator('[data-tab="kazari"]')).toBeDisabled(); await expect(page.locator('[data-tab="style"]')).toBeDisabled();
     await page.click('[data-chip="dog"]'); await page.click('[data-fitting-leave]'); await waitFor(page, "t.mode() === 'overhead' || t.mode() === 'blend'");
     expect(await ts(page, 't.state().avatar.animal')).toBe('rabbit');
+    // the look is changed on a revisit and saved with 「きる」
+    await waitFor(page, "t.mode() === 'overhead' && t.state().step === 'rocket'", 60_000);
+    await page.click('[data-revisit]'); await waitFor(page, "t.mode() === 'room'"); await page.waitForSelector('[data-fitting-ui]');
+    await page.click('[data-tab="look"]'); await page.click('[data-chip="bold"]'); await shot(page, 'p390-revisit-look-bold');
+    await page.click('[data-fitting-save]'); await waitFor(page, "t.state().avatar.look === 'bold'", 30_000);
     await page.evaluate(() => localStorage.removeItem('obolo.templestart.v1'));
+    expect(errors.get(page)).toEqual([]);
+  });
+  test('「2Dで すすむ」 is at the start corner (gate): it switches to the simple 2D flow, animal and colour only', async ({ page }) => {
+    watch(page);
+    await page.goto(`${URL}&step=gate`); await ready(page, 'gate'); await page.waitForTimeout(1200);
+    await expect(page.locator('[data-start-2d]')).toBeVisible(); await expect(page.locator('[data-start-2d]')).toHaveText('2Dで すすむ');
+    await page.click('[data-start-2d]');
+    await expect(page.locator('[data-start-fallback] [data-profile-flow]')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-looks]')).toHaveCount(0);
     expect(errors.get(page)).toEqual([]);
   });
   test('no WebGL / ?flow=2d: the existing simple 2D profile flow is used', async ({ page }) => {

@@ -14,7 +14,7 @@ import { T, TR, merge, paint, makeOutlineMat, type Decorate, type Part } from '.
  * ~9.8k triangles, ONE 1024 webp painted texture, meshopt, feet on y=0, facing +z, 1.3 units tall) is loaded lazily; when it arrives the primitive meshes are swapped for it (unlit painted texture + the same
  * brown inverted-hull outline = 2 draws), the breath/bob/turn keep driving the same root node. If it never arrives (offline, decode error) the primitive stays. `?monban=prim` forces the primitive, `?monban=p2old|v25` pick the earlier P2-thick-side models (derive-monban.mjs BACK_C=0 / 0.25).
  */
-export const MONBAN_GLB = '/temple/monban.glb';
+export const MONBAN_GLB = '/temple/monban-lod.glb'; // monban.glb decimated to 68% (9630 + 3658 outline -> 6542 + 2486 triangles, same look; owner 2026-12-28: <= 80k triangles)
 /** ?monban=s3 (the standing S3 model), ?monban=p2old (the first Tripo model built from the thick P2 side) and ?monban=v25 (that model with the back depth compressed 25%) stay reachable; the default is the FL1 floating model */
 export const monbanUrl = (variant?: string) => (variant && /^(s3|p2old|v25)$/.test(variant) ? `/temple/monban-${variant}.glb` : MONBAN_GLB);
 export const MONBAN_H = 1.3;
