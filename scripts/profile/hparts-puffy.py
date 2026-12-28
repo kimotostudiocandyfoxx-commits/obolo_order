@@ -20,6 +20,8 @@ CONTOURS['mochi'] = dict(_MOCHI)
 CONTOURS['mochi-s'] = dict(_MOCHI, sx=1.3, sy=1.3, fore=0.5, fw=80.0, tgt=dict(top=170, wy=450, bot=592, rx=292, nu=2.0, nl=2.5, f0=560, f1=610))
 CONTOURS['mochi-xl'] = dict(_MOCHI, sx=1.6, sy=1.6, fore=0.36, fw=100.0, tgt=dict(top=135, wy=460, bot=620, rx=365, nu=2.0, nl=2.5, f0=560, f1=610))
 CONTOURS['mochi-m'] = dict(_MOCHI, sx=1.38, sy=1.38, fore=0.46, tgt=dict(top=160, wy=452, bot=598, rx=340, nu=2.0, nl=2.4, f0=560, f1=610))
+# round 5: 'mochi3d' = the unified head MATCHED to the 3D human (head width 0.354 x figure height, head height 0.313 x figure height, lens 0.226 x head width, lens line at 0.58 of the head height): scale ~1.1 about the face centre, glasses at the ORIGINAL size (lens / head = the 3D and the animals' ratio)
+CONTOURS['mochi3d'] = dict(_MOCHI, sx=1.10, sy=1.10, fore=0.85, fw=90.0, earScale=1.0, cid='mochi', gld='B', glp={'A': '0.80', 'B': '0.92', 'C': '1.05,0,-4', 'D': '1.2,0,-12', 'E': '0.92,0,0,16,2'}, tgt=dict(top=150, wy=430, bot=572, rx=232, nu=2.0, nl=2.6, f0=505, f1=560))
 P.update(CONTOURS[os.environ.get('HP_CONTOUR', 'round')])
 P.update(json.loads(os.environ.get('HP_P', '{}')))   # round 4: parameter overrides for contour tuning, e.g. HP_P='{"yc":470,"ys":120}'
 if len(sys.argv) > 3: P['sx'] = float(sys.argv[3])
@@ -146,7 +148,7 @@ save(B, out + '/base.webp', 92)
 L = L_
 Image.fromarray(L).save(out + '/base.region.png', optimize=True)
 g = np.asarray(Image.open(src + '/glasses.webp').convert('RGBA'))
-GL_PATTERNS = {'A': '0.9', 'B': '1.0', 'C': '1.15,0,-6', 'D': '1.3,0,-22', 'E': '1.15,0,-4,24,2'}   # round 4 glasses patterns: lens scale (on top of the head scale), dx, dy, extra lens gap, extra rim px
+GL_PATTERNS = P.get('glp') or {'A': '0.9', 'B': '1.0', 'C': '1.15,0,-6', 'D': '1.3,0,-22', 'E': '1.15,0,-4,24,2'}   # round 4 glasses patterns: lens scale (on top of the head scale), dx, dy, extra lens gap, extra rim px
 def gl_make(spec):
     # glasses pattern: HP_GL="scale,dx,dy,gap,rim" (scale of the lens diameter on top of the head scale sx, dx / dy canvas px after the warp, gap = extra px between the lenses (bridge stretched), rim = extra rim px).  Similarity placement (NOT the head warp): the lenses stay exactly round and symmetric.
     gs_, gdx, gdy, ggap, grim = [float(v) for v in (spec.split(',') + ['0', '0', '0', '0'])[:5]]
@@ -175,8 +177,8 @@ if os.environ.get('HP_PATTERNS') == '1':
     for k_, sp_ in GL_PATTERNS.items():
         gp, op = gl_make(sp_); save(gp, f'{out}/glasses-{k_}.webp', 92); json.dump({'offset': list(op), 'size': [gp.shape[1], gp.shape[0]]}, open(f'{out}/glasses-{k_}.meta.json', 'w')); GLP[k_] = {'file': f'glasses-{k_}.webp', 'meta': f'glasses-{k_}.meta.json', 'spec': sp_}
 ncat = json.loads(json.dumps(cat)); ncat['note'] = 'E1 round 3 puffy-head bake (hparts-puffy.py), params in "warp"'
-ncat['earScale'] = P.get('earScale', 1.0); ncat['warp'] = P; ncat['contour'] = os.environ.get('HP_CONTOUR', 'round')
-if GLP: ncat['glasses'] = {'default': os.environ.get('HP_GL_DEFAULT', 'C'), 'patterns': GLP, 'note': 'round 4: spec.glasses = A..E picks glasses-<id>.webp + meta (same base, pure similarity placement of the sprite); absent = default (= glasses.webp)'}
+ncat['earScale'] = P.get('earScale', 1.0); ncat['warp'] = P; ncat['contour'] = P.get('cid', os.environ.get('HP_CONTOUR', 'round'))
+if GLP: ncat['glasses'] = {'default': os.environ.get('HP_GL_DEFAULT', P.get('gld', 'C')), 'patterns': GLP, 'note': 'round 4: spec.glasses = A..E picks glasses-<id>.webp + meta (same base, pure similarity placement of the sprite); absent = default (= glasses.webp)'}
 for k, p in cat['parts'].items():
     im = np.asarray(Image.open(f"{src}/parts/{p['file']}").convert('RGBA')); w2, o2 = trim(*warp(im, tuple(p['offset']))); save(w2, f"{out}/parts/{p['file']}", 88, 55)
     p2 = ncat['parts'][k]; p2['offset'] = list(o2); p2['size'] = [w2.shape[1], w2.shape[0]]; p2['gates'] = {**p['gates'], 'webpKB': round(os.path.getsize(f"{out}/parts/{p['file']}") / 1024, 1)}

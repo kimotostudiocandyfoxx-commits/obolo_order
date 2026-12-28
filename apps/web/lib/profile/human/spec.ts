@@ -10,8 +10,10 @@ import { gamutAB, oklabToRgb } from '../recolourAnimal';
  * Ids never change or disappear (append-only); an unknown id draws a safe default (see `humanSpecOf` / `parseHumanToken`: they refuse, the caller draws the stand-in).
  */
 export const HUMAN_SPEC_V = 1;
-export const HUMAN_CONTOURS = ['round', 'wide', 'slim'] as const; export type HumanContour = (typeof HUMAN_CONTOURS)[number];
-export const HUMAN_CONTOUR_JA: Record<HumanContour, string> = { round: 'まる', wide: 'ふっくら', slim: 'すっきり' };
+/** since round 5 EVERY human has the one unified mochi head (matched to the 3D human; no contour step in the maker). The retired round-3 ids stay readable (old saved specs, an older web's spec) and are drawn as mochi. */
+export const HUMAN_CONTOURS = ['mochi'] as const; export type HumanContour = (typeof HUMAN_CONTOURS)[number];
+export const HUMAN_LEGACY_CONTOURS = ['round', 'wide', 'slim'] as const;
+export const HUMAN_CONTOUR_DEFAULT: HumanContour = 'mochi';
 export const HUMAN_HAIR_IDS = ['hair-bob', 'hair-boxbraids', 'hair-braids', 'hair-bun', 'hair-buzz', 'hair-cornrows', 'hair-curls', 'hair-elder', 'hair-fade', 'hair-locs', 'hair-long', 'hair-pixie', 'hair-ponytail', 'hair-puffs', 'hair-short', 'hair-spacebuns', 'hair-twintails', 'hair-twists', 'hair-undercut', 'hair-wavy'] as const;
 export const HUMAN_BEARD_IDS = ['beard-chinstrap', 'beard-full', 'beard-goatee', 'beard-handlebar', 'beard-long', 'beard-moustache', 'beard-mutton', 'beard-stubble'] as const;
 export const HUMAN_COVER_IDS = ['cover-bandana', 'cover-beanie', 'cover-beret', 'cover-cap', 'cover-headband', 'cover-skullcap', 'hijab', 'turban'] as const;
@@ -29,6 +31,7 @@ export type HumanSpec = {
   v: 1;
   /** 0..11, light to dark (12 plain swatches, no names) */
   skin: number;
+  /** always 'mochi' here (the one head); the core also accepts the retired 'round' | 'wide' | 'slim' and an absent contour, both read as mochi */
   contour: HumanContour;
   /** null = bald; c = 0..13 (hair palette) */
   hair: { id: HumanHairId; c: number } | null;
@@ -42,14 +45,14 @@ export type HumanSpec = {
   ears: ProfileAnimalId;
 };
 /** everything that is drawn: the stored spec + the member colour (robe) + the look */
-export type HumanRender = HumanSpec & { robe: MemberColorId; look: LookId };
+export type HumanRender = HumanSpec & { robe: MemberColorId; look: LookId; /** glasses pattern A..E of the mochi bake (tooling / parity only; the maker never sets it, it is not part of the stored spec; absent = the default pair) */ glasses?: string };
 
 export const DEFAULT_HUMAN_LOOK: LookId = 'normal';
 /** the animal ears that go with a member colour (the inverse of the animals' own-colour default: wakaba dog, fuji cat, sakura rabbit, coral sheep, ruri wolf, mint deer, tamago hamster, sky koala) */
 export const EARS_OF_COLOUR: Record<MemberColorId, ProfileAnimalId> = { sakura: 'rabbit', coral: 'sheep', tamago: 'hamster', wakaba: 'dog', mint: 'deer', sky: 'koala', fuji: 'cat', ruri: 'wolf' };
 export const earsOfColour = (c: MemberColorId | null | undefined): ProfileAnimalId => (c ? EARS_OF_COLOUR[c] : 'dog');
 
-export const defaultHumanSpec = (colour?: MemberColorId | null): HumanSpec => ({ v: 1, skin: 3, contour: 'round', hair: { id: 'hair-short', c: 1 }, facial: null, cover: null, marks: [], ears: earsOfColour(colour) });
+export const defaultHumanSpec = (colour?: MemberColorId | null): HumanSpec => ({ v: 1, skin: 3, contour: 'mochi', hair: { id: 'hair-short', c: 1 }, facial: null, cover: null, marks: [], ears: earsOfColour(colour) });
 
 /** palettes (OKLCH skin tones L, C, h; hair and cloth are hex). The same numbers as scripts/profile/hparts-compose.mjs (a test pins them). */
 export const SKIN_TONES: readonly { L: number; C: number; h: number }[] = [[0.93, 0.035, 65], [0.89, 0.045, 62], [0.85, 0.055, 60], [0.80, 0.065, 58], [0.74, 0.075, 57], [0.68, 0.08, 55], [0.62, 0.08, 52], [0.55, 0.075, 50], [0.48, 0.07, 48], [0.42, 0.06, 46], [0.38, 0.05, 44], [0.33, 0.04, 42]].map(([L, C, h]) => ({ L, C, h }));
@@ -64,13 +67,13 @@ const MARK_ORDER = (a: string, b: string) => HUMAN_MARK_IDS.indexOf(a as HumanMa
 
 /**
  * Strict validation of a stored / received spec (unknown keys, ids outside the lists, colours out of range, more than 3 marks, repeated marks: all refused). Returns the CANONICAL spec (marks in catalog order) or null.
- * The same rules as the core (packages/core-types `HumanSpec`).
+ * The same rules as the core (packages/core-types `HumanSpec`). The contour is optional and every accepted contour id (mochi, and the retired round / wide / slim) becomes 'mochi': one head, one canonical spec.
  */
 export function checkHumanSpec(x: unknown): HumanSpec | null {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
   const o = x as Record<string, unknown>;
   const keys = Object.keys(o); const allowed = ['v', 'skin', 'contour', 'hair', 'facial', 'cover', 'marks', 'ears'];
-  if (keys.some((k) => !allowed.includes(k)) || o.v !== 1 || !isInt(o.skin, 0, HUMAN_SKINS - 1) || !inList(HUMAN_CONTOURS, o.contour) || !isProfileAnimalId(o.ears)) return null;
+  if (keys.some((k) => !allowed.includes(k)) || o.v !== 1 || !isInt(o.skin, 0, HUMAN_SKINS - 1) || !(o.contour === undefined || inList(HUMAN_CONTOURS, o.contour) || inList(HUMAN_LEGACY_CONTOURS, o.contour)) || !isProfileAnimalId(o.ears)) return null;
   const pair = (v: unknown, ids: readonly string[], cOk: (c: unknown) => boolean): { id: string; c: number | string } | null | undefined => {
     if (v === null) return null;
     if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
@@ -82,7 +85,7 @@ export function checkHumanSpec(x: unknown): HumanSpec | null {
   const cover = pair(o.cover, HUMAN_COVER_IDS, (c) => c === 'robe' || isInt(c, 0, HUMAN_CLOTH_COLOURS - 1));
   if (hair === undefined || facial === undefined || cover === undefined) return null;
   if (!Array.isArray(o.marks) || o.marks.length > HUMAN_MARKS_MAX || o.marks.some((m) => !inList(HUMAN_MARK_IDS, m)) || new Set(o.marks).size !== o.marks.length) return null;
-  return { v: 1, skin: o.skin as number, contour: o.contour as HumanContour, hair: hair as HumanSpec['hair'], facial: facial as HumanSpec['facial'], cover: cover as HumanSpec['cover'], marks: [...(o.marks as HumanMarkId[])].sort(MARK_ORDER), ears: o.ears as ProfileAnimalId };
+  return { v: 1, skin: o.skin as number, contour: HUMAN_CONTOUR_DEFAULT, hair: hair as HumanSpec['hair'], facial: facial as HumanSpec['facial'], cover: cover as HumanSpec['cover'], marks: [...(o.marks as HumanMarkId[])].sort(MARK_ORDER), ears: o.ears as ProfileAnimalId };
 }
 
 export const sameHumanSpec = (a: HumanSpec | null | undefined, b: HumanSpec | null | undefined): boolean => !!a && !!b && JSON.stringify(checkHumanSpec(a)) === JSON.stringify(checkHumanSpec(b));
@@ -128,20 +131,20 @@ export function randomHumanSpec(r: Rng, colour?: MemberColorId | null): HumanSpe
   const facial = roll < 0.22 ? { id: pick(r, HUMAN_BEARD_IDS), c: 'same' as const } : null;
   const cover = roll >= 0.22 && roll < 0.34 ? { id: pick(r, HUMAN_COVER_IDS), c: r() < 0.5 ? ('robe' as const) : Math.floor(r() * HUMAN_CLOTH_COLOURS) } : null;
   const marks: HumanMarkId[] = []; if (r() < 0.25) marks.push(pick(r, HUMAN_MARK_IDS));
-  return checkHumanSpec({ v: 1, skin, contour: pick(r, HUMAN_CONTOURS), hair, facial, cover, marks, ears: earsOfColour(colour) })!;
+  return checkHumanSpec({ v: 1, skin, contour: HUMAN_CONTOUR_DEFAULT, hair, facial, cover, marks, ears: earsOfColour(colour) })!;
 }
 export const HUMAN_COLOUR_COUNT = MEMBER_COLOR_IDS.length;
 export { LOOK_IDS };
 
-/** hand-made people for 「おまかせ」 (the first taps; skin, contour, hair, beard, covering, marks; the member's own ears are put on top). Varied on purpose: every skin range, hair kind, a beard, a hijab, a turban. */
-const P = (skin: number, contour: HumanContour, hair: HumanSpec['hair'], facial: HumanSpec['facial'], cover: HumanSpec['cover'], marks: HumanMarkId[] = []): HumanSpec => ({ v: 1, skin, contour, hair, facial, cover, marks, ears: 'dog' });
+/** hand-made people for 「おまかせ」 (the first taps; skin, hair, beard, covering, marks; the member's own ears are put on top). Varied on purpose: every skin range, hair kind, a beard, a hijab, a turban. */
+const P = (skin: number, hair: HumanSpec['hair'], facial: HumanSpec['facial'], cover: HumanSpec['cover'], marks: HumanMarkId[] = []): HumanSpec => ({ v: 1, skin, contour: HUMAN_CONTOUR_DEFAULT, hair, facial, cover, marks, ears: 'dog' });
 export const HUMAN_PRESETS: readonly HumanSpec[] = [
-  P(2, 'round', { id: 'hair-bob', c: 1 }, null, null),
-  P(8, 'wide', { id: 'hair-curls', c: 0 }, { id: 'beard-full', c: 'same' }, null),
-  P(5, 'slim', { id: 'hair-ponytail', c: 3 }, null, null, ['mark-freckles']),
-  P(0, 'round', { id: 'hair-wavy', c: 6 }, null, null),
-  P(10, 'round', { id: 'hair-twists', c: 0 }, null, null),
-  P(4, 'slim', { id: 'hair-long', c: 2 }, null, { id: 'hijab', c: 'robe' }),
-  P(3, 'wide', { id: 'hair-short', c: 1 }, { id: 'beard-goatee', c: 'same' }, { id: 'cover-cap', c: 5 }),
-  P(7, 'round', { id: 'hair-elder', c: 9 }, { id: 'beard-moustache', c: 'same' }, null, ['mark-agelines']),
+  P(2, { id: 'hair-bob', c: 1 }, null, null),
+  P(8, { id: 'hair-curls', c: 0 }, { id: 'beard-full', c: 'same' }, null),
+  P(5, { id: 'hair-ponytail', c: 3 }, null, null, ['mark-freckles']),
+  P(0, { id: 'hair-wavy', c: 6 }, null, null),
+  P(10, { id: 'hair-twists', c: 0 }, null, null),
+  P(4, { id: 'hair-long', c: 2 }, null, { id: 'hijab', c: 'robe' }),
+  P(3, { id: 'hair-short', c: 1 }, { id: 'beard-goatee', c: 'same' }, { id: 'cover-cap', c: 5 }),
+  P(7, { id: 'hair-elder', c: 9 }, { id: 'beard-moustache', c: 'same' }, null, ['mark-agelines']),
 ];

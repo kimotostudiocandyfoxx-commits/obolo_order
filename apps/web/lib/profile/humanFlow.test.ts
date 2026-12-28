@@ -17,23 +17,30 @@ const human = (b = ADULT) => run(start(b), { t: 'dpType', v: 'human' });
 const hp = (d: Draft, patch: Parameters<typeof reduce>[1] extends infer A ? A extends { t: 'hp'; patch: infer P } ? P : never : never) => reduce(d, { t: 'hp', patch });
 
 describe('human flow: steps', () => {
-  it('name > birth > type > skin > contour > hair > hair colour > beard > covering > marks > ears > robe > look > confirm; a bald head skips the hair colour', () => {
+  it('name > birth > type > skin > hair > hair colour > beard > covering > marks > ears > robe > look > confirm; a bald head skips the hair colour', () => {
     let d = human();
-    expect(stepsFor(d, NOW)).toEqual(['name', 'birth', 'dpType', 'hpSkin', 'hpContour', 'hpHair', 'hpHairColour', 'hpBeard', 'hpCover', 'hpMarks', 'hpEars', 'hpRobe', 'hpLook', 'confirm']);
+    expect(stepsFor(d, NOW)).toEqual(['name', 'birth', 'dpType', 'hpSkin', 'hpHair', 'hpHairColour', 'hpBeard', 'hpCover', 'hpMarks', 'hpEars', 'hpRobe', 'hpLook', 'confirm']);
     d = hp(d, { hair: null }); expect(stepsFor(d, NOW)).not.toContain('hpHairColour');
     expect(d.mode).toBe('human'); expect(d.kind).toBe('human'); expect(d.colour).toBe(HUMAN_START_COLOUR); expect(checkHumanSpec(d.human)).not.toBeNull();
   });
   it('walks every step with next (the type must be chosen first), back keeps everything, and the type can be changed', () => {
     let d: Draft = { ...start(ADULT), step: 'dpType' }; expect(canAdvance(d, NOW)).toBe(false); expect(reduce(d, { t: 'next', now: NOW }).step).toBe('dpType');
     d = run(d, { t: 'dpType', v: 'human' }); const seen: string[] = [];
-    for (let i = 0; i < 12; i++) { d = reduce(d, { t: 'next', now: NOW }); seen.push(d.step); }
-    expect(seen).toEqual(['hpSkin', 'hpContour', 'hpHair', 'hpHairColour', 'hpBeard', 'hpCover', 'hpMarks', 'hpEars', 'hpRobe', 'hpLook', 'confirm', 'confirm']);
+    for (let i = 0; i < 11; i++) { d = reduce(d, { t: 'next', now: NOW }); seen.push(d.step); }
+    expect(seen).toEqual(['hpSkin', 'hpHair', 'hpHairColour', 'hpBeard', 'hpCover', 'hpMarks', 'hpEars', 'hpRobe', 'hpLook', 'confirm', 'confirm']);
     expect(isComplete(d, NOW)).toBe(true); expect(canGoBack(d, false, NOW)).toBe(true);
     d = run(d, { t: 'back' }, { t: 'back' }, { t: 'back' }); expect(d.step).toBe('hpEars');
     // the animal pick and the human pick live side by side
     const x = run(human(), { t: 'hp', patch: { skin: 9 } }, { t: 'dpType', v: 'animal' }, { t: 'dpAnimal', id: 'cat' }, { t: 'dpType', v: 'human' });
     expect(x.human?.skin).toBe(9); expect(x.animal).toBe('cat'); expect(x.mode).toBe('human');
     const y = run(x, { t: 'dpType', v: 'animal' }); expect(y.mode).toBe('default'); expect(y.animal).toBe('cat');
+  });
+  it('round 5: no contour step (one mochi head); the dots: human path 13 (12 bald), animal path 7, junior high human only (no type step)', () => {
+    const hs = stepsFor(human(), NOW);
+    expect(hs).toHaveLength(13); expect(hs).not.toContain('hpContour' as never); expect(stepsFor(hp(human(), { hair: null }), NOW)).toHaveLength(12);
+    const an = stepsFor(run({ ...start(ADULT), step: 'dpType' }, { t: 'dpType', v: 'animal' }), NOW); expect(an).toEqual(['name', 'birth', 'dpType', 'dpAnimal', 'dpColour', 'dpLook', 'confirm']); expect(an).toHaveLength(7);
+    const jh = stepsFor(run(start(JH), { t: 'dpType', v: 'human' }), NOW); expect(jh).not.toContain('dpType'); expect(jh.slice(0, 3)).toEqual(['name', 'birth', 'hpSkin']); expect(jh).not.toContain('face' as never);
+    expect(checkHumanSpec(human().human)!.contour).toBe('mochi');
   });
   it('every tier: elementary / high school / adult choose a type; junior high has no type step; all may make a human', () => {
     for (const b of [EL, HS, ADULT]) { const d = start(b); expect(stepsFor(d, NOW)).toContain('dpType'); expect(isComplete(human(b), NOW)).toBe(true); }

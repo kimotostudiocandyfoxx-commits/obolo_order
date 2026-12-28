@@ -4,18 +4,20 @@ import path from 'node:path';
 import { MEMBER_COLOR_IDS } from '@/lib/planet/memberColor';
 import { PROFILE_ANIMAL_IDS } from '../defaultProfile';
 import { LOOK_IDS } from '../looksOverlay';
-import { HUMAN_BEARD_IDS, HUMAN_CONTOURS, HUMAN_COVER_IDS, HUMAN_HAIR_IDS, HUMAN_MARK_IDS, EARS_OF_COLOUR, checkHumanSpec, defaultHumanSpec, hpToken, humanRenderOf, mulberry32, parseHpToken, randomHumanSpec, renderOf, skinHex, type HumanSpec } from './spec';
+import { HUMAN_BEARD_IDS, HUMAN_CONTOURS, HUMAN_COVER_IDS, HUMAN_HAIR_IDS, HUMAN_MARK_IDS, EARS_OF_COLOUR, checkHumanSpec, defaultHumanSpec, hpToken, sameHumanSpec, humanRenderOf, mulberry32, parseHpToken, randomHumanSpec, renderOf, skinHex, type HumanSpec } from './spec';
 import { createHumanComposer } from './compose';
 import { loadSharp, nodeAssets, readCatalog } from './testAssets';
 import { DEFAULT_COLOUR_OF } from '../defaultFigure';
 
 const cat = readCatalog();
 describe('human spec', () => {
-  it('the id lists equal the shipped catalog (parts exist in every contour)', () => {
+  it('the id lists equal the shipped catalog (parts exist in the one shipped head)', () => {
     expect([...HUMAN_HAIR_IDS]).toEqual(cat.lists.hair); expect([...HUMAN_BEARD_IDS]).toEqual(cat.lists.beard); expect([...HUMAN_COVER_IDS]).toEqual(cat.lists.cover); expect([...HUMAN_MARK_IDS]).toEqual(cat.lists.mark);
     for (const c of HUMAN_CONTOURS) for (const id of [...HUMAN_HAIR_IDS, ...HUMAN_BEARD_IDS, ...HUMAN_COVER_IDS, ...HUMAN_MARK_IDS]) expect(cat.contours[c].parts[id], `${c} ${id}`).toBeTruthy();
     for (const a of PROFILE_ANIMAL_IDS) expect(cat.ears.meta[a].parts.length).toBeGreaterThan(0);
     expect(Object.keys(cat.contours).sort()).toEqual([...HUMAN_CONTOURS].sort());
+    expect(HUMAN_CONTOURS).toEqual(['mochi']);   // round 5: ONE head, no contour step
+    expect(cat.contours.mochi.earScale).toBeGreaterThan(0); expect(Object.keys(cat.ears.fit)).toEqual(['puffy-mochi']);
   });
   it('the palettes equal the node compositor (skin / hair / cloth)', async () => {
     const src = readFileSync(path.resolve(__dirname, '../../../../../scripts/profile/hparts-compose.mjs'), 'utf8');
@@ -30,6 +32,14 @@ describe('human spec', () => {
       { ...d, cover: { id: 'hijab', c: 'same' } }, { ...d, cover: { id: 'hijab', c: 12 } }, { ...d, marks: ['mark-moles', 'mark-moles'] }, { ...d, marks: ['mark-x'] }, { ...d, marks: [...HUMAN_MARK_IDS] }, { ...d, marks: 'mark-moles' }];
     for (const b of bad) expect(checkHumanSpec(b), JSON.stringify(b)).toBeNull();
     expect(checkHumanSpec({ ...d, hair: null, facial: { id: 'beard-full', c: 'same' }, cover: { id: 'hijab', c: 'robe' }, marks: ['mark-vitiligo', 'mark-freckles'] })!.marks).toEqual(['mark-freckles', 'mark-vitiligo']); // canonical order
+  });
+  it('the contour is optional; the retired round-3 ids are accepted and read as the one mochi head (old saved specs)', () => {
+    const d = defaultHumanSpec('sky'); const { contour: _c, ...no } = d; void _c;
+    expect(checkHumanSpec(no)).toEqual({ ...d, contour: 'mochi' });
+    for (const c of ['mochi', 'round', 'wide', 'slim']) expect(checkHumanSpec({ ...d, contour: c })!.contour, c).toBe('mochi');
+    expect(sameHumanSpec({ ...d, contour: 'wide' as never }, d)).toBe(true);
+    expect(checkHumanSpec({ ...d, contour: 'square' })).toBeNull();
+    expect(randomHumanSpec(mulberry32(3)).contour).toBe('mochi'); expect(d.contour).toBe('mochi');
   });
   it('every default ear animal of a member colour is one of the 8 and the inverse of the animals own colour', () => {
     for (const c of MEMBER_COLOR_IDS) expect(DEFAULT_COLOUR_OF[EARS_OF_COLOUR[c]]).toBe(c);
@@ -61,12 +71,12 @@ describe('human spec', () => {
 
 const sharp = loadSharp();
 describe.skipIf(!sharp)('human compose: every part combination draws', () => {
-  it('all 20 hair x 8 covers x beards x marks x 8 ears x 3 contours compose without error and with sane ears', async () => {
+  it('all 20 hair x 8 covers x beards x marks x 8 ears (the one mochi head) compose without error and with sane ears', async () => {
     const C = createHumanComposer(nodeAssets(sharp!), cat);
     const base: HumanSpec = { ...defaultHumanSpec('mint'), skin: 5 };
     const crop = { x: 0, y: 0, w: 1024, h: 760 };
     const draw = async (s: Partial<HumanSpec>, look: 'soft' | 'normal' | 'bold' = 'normal') => { const o = await C.compose(renderOf({ ...base, ...s }, 'sakura', look), { crop }); let a = 0; for (let i = 3; i < o.rgba.length; i += 4 * 97) a += o.rgba[i] > 0 ? 1 : 0; expect(a).toBeGreaterThan(500); return o; };
-    for (const h of HUMAN_HAIR_IDS) for (const cv of [null, ...HUMAN_COVER_IDS]) await draw({ hair: { id: h, c: 2 }, cover: cv ? { id: cv, c: 'robe' } : null, ears: PROFILE_ANIMAL_IDS[(HUMAN_HAIR_IDS.indexOf(h) + (cv ? HUMAN_COVER_IDS.indexOf(cv) : 0)) % 8], contour: HUMAN_CONTOURS[HUMAN_HAIR_IDS.indexOf(h) % 3] });
+    for (const h of HUMAN_HAIR_IDS) for (const cv of [null, ...HUMAN_COVER_IDS]) await draw({ hair: { id: h, c: 2 }, cover: cv ? { id: cv, c: 'robe' } : null, ears: PROFILE_ANIMAL_IDS[(HUMAN_HAIR_IDS.indexOf(h) + (cv ? HUMAN_COVER_IDS.indexOf(cv) : 0)) % 8], contour: HUMAN_CONTOURS[0] });
     for (const b of HUMAN_BEARD_IDS) for (const c of ['same', 0, 13] as const) await draw({ facial: { id: b, c } });
     for (const m of HUMAN_MARK_IDS) for (const sk of [0, 6, 11]) await draw({ skin: sk, marks: [m] });
     for (const a of PROFILE_ANIMAL_IDS) for (const ct of HUMAN_CONTOURS) for (const l of ['soft', 'normal', 'bold'] as const) await draw({ ears: a, contour: ct, hair: null }, l);

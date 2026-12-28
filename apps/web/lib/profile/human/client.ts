@@ -10,10 +10,10 @@ import { hpToken, parseHpToken, type HumanRender } from './spec';
  * the browser has OffscreenCanvas, else on the page. A `preview` job (the picker) replaces the preview job still waiting, and previews go before everything else, so tapping quickly never piles work up.
  * Full picture 768 x 1152 (like the animals); `thumbUrl`-style crops for the option grids (face window, small).
  */
-export const HP_VERSION = '1';
+export const HP_VERSION = '2';
 export const HP_OUT = { w: 768, h: 1152 };
 /** the head window (on the 1024 x 1536 canvas) of a face thumb: ears, hair, a little of the robe's collar */
-export const HP_FACE: Crop = { x: 112, y: 40, w: 800, h: 700 };
+export const HP_FACE: Crop = { x: 152, y: 70, w: 720, h: 630 };   // round 5: the one mochi head is smaller than the round 4 one: tighter window
 const CACHE_NAME = `profile-human-v${HP_VERSION}`;
 
 // ---- worker -----------------------------------------------------------------------------------------------------------------------

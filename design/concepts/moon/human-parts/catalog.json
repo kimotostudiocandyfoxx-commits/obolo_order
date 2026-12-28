@@ -29,7 +29,7 @@
    },
    "sym": true,
    "label": {
-    "ja": "\u30d5\u30eb\u3072\u3052",
+    "ja": "フルひげ",
     "en": "Full beard"
    },
    "recolour": "hair14|same",
@@ -58,7 +58,7 @@
    },
    "sym": true,
    "label": {
-    "ja": "\u307f\u3064\u3042\u307f",
+    "ja": "みつあみ",
     "en": "Two plaits"
    },
    "recolour": "hair14",
@@ -88,7 +88,7 @@
    },
    "sym": true,
    "label": {
-    "ja": "\u30a2\u30d5\u30ed",
+    "ja": "アフロ",
     "en": "Afro"
    },
    "recolour": "hair14",
@@ -118,7 +118,7 @@
    },
    "sym": true,
    "label": {
-    "ja": "\u30ed\u30f3\u30b0",
+    "ja": "ロング",
     "en": "Long straight"
    },
    "recolour": "hair14",
@@ -148,7 +148,7 @@
    },
    "sym": false,
    "label": {
-    "ja": "\u30b7\u30e7\u30fc\u30c8",
+    "ja": "ショート",
     "en": "Short side part"
    },
    "recolour": "hair14",
@@ -178,7 +178,7 @@
    },
    "sym": true,
    "label": {
-    "ja": "\u30d2\u30b8\u30e3\u30d6",
+    "ja": "ヒジャブ",
     "en": "Hijab"
    },
    "recolour": "cloth12|robe",
@@ -208,7 +208,7 @@
    },
    "sym": true,
    "label": {
-    "ja": "\u30bf\u30fc\u30d0\u30f3",
+    "ja": "ターバン",
     "en": "Turban"
    },
    "recolour": "cloth12|robe",
@@ -241,7 +241,7 @@
    "p1": true,
    "hidesHair": true,
    "label": {
-    "ja": "\u30cb\u30c3\u30c8\u307c\u3046",
+    "ja": "ニットぼう",
     "en": "Beanie"
    },
    "recolour": "cloth12|robe",
@@ -273,7 +273,7 @@
     "webpKB": 2.6
    },
    "label": {
-    "ja": "\u305d\u3070\u304b\u3059",
+    "ja": "そばかす",
     "en": "Freckles"
    },
    "recolour": "skin",
@@ -302,7 +302,7 @@
     "webpKB": 0.4
    },
    "label": {
-    "ja": "\u307b\u304f\u308d",
+    "ja": "ほくろ",
     "en": "Moles"
    },
    "recolour": "skin",
@@ -330,7 +330,7 @@
     "webpKB": 1.9
    },
    "label": {
-    "ja": "\u3057\u308f",
+    "ja": "しわ",
     "en": "Age lines"
    },
    "recolour": "skin",
@@ -360,7 +360,7 @@
     "webpKB": 3.8
    },
    "label": {
-    "ja": "\u306f\u304f\u306f\u3093",
+    "ja": "はくはん",
     "en": "Vitiligo"
    },
    "recolour": "skin",
@@ -391,7 +391,7 @@
     "webpKB": 1.4
    },
    "label": {
-    "ja": "\u3042\u3056",
+    "ja": "あざ",
     "en": "Birthmark"
    },
    "recolour": "skin",
@@ -421,7 +421,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u30dc\u30d6",
+    "ja": "ボブ",
     "en": "Bob"
    },
    "recolour": "hair14",
@@ -452,7 +452,7 @@
    "sym": false,
    "p1": true,
    "label": {
-    "ja": "\u30dd\u30cb\u30fc\u30c6\u30fc\u30eb",
+    "ja": "ポニーテール",
     "en": "Ponytail"
    },
    "recolour": "hair14",
@@ -483,7 +483,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u304a\u3060\u3093\u3054",
+    "ja": "おだんご",
     "en": "Top bun"
    },
    "recolour": "hair14",
@@ -514,7 +514,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u30c4\u30a4\u30f3\u30c6\u30fc\u30eb",
+    "ja": "ツインテール",
     "en": "Twin tails"
    },
    "recolour": "hair14",
@@ -545,7 +545,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u3086\u308b\u30a6\u30a7\u30fc\u30d6",
+    "ja": "ゆるウェーブ",
     "en": "Wavy"
    },
    "recolour": "hair14",
@@ -576,7 +576,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u30c4\u30a4\u30b9\u30c8",
+    "ja": "ツイスト",
     "en": "Twists"
    },
    "recolour": "hair14",
@@ -607,7 +607,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u30dc\u30c3\u30af\u30b9\u30d6\u30ec\u30a4\u30ba",
+    "ja": "ボックスブレイズ",
     "en": "Box braids"
    },
    "recolour": "hair14",
@@ -638,7 +638,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u30ed\u30c3\u30af\u30b9",
+    "ja": "ロックス",
     "en": "Locs"
    },
    "recolour": "hair14",
@@ -671,7 +671,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u3046\u3059\u3044\u3072\u3052\uff08\u3076\u3057\u3087\u3046\u3072\u3052\uff09",
+    "ja": "うすいひげ（ぶしょうひげ）",
     "en": "Light stubble"
    },
    "recolour": "hair14|same",
@@ -701,7 +701,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u30b3\u30fc\u30f3\u30ed\u30a6",
+    "ja": "コーンロウ",
     "en": "Cornrows"
    },
    "recolour": "hair14",
@@ -732,7 +732,7 @@
    "sym": false,
    "p1": true,
    "label": {
-    "ja": "\u30c4\u30fc\u30d6\u30ed\u30c3\u30af",
+    "ja": "ツーブロック",
     "en": "Undercut"
    },
    "recolour": "hair14",
@@ -763,7 +763,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u30dc\u30a6\u30ba",
+    "ja": "ボウズ",
     "en": "Buzz cut"
    },
    "recolour": "hair14",
@@ -794,7 +794,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u30d5\u30a7\u30fc\u30c9",
+    "ja": "フェード",
     "en": "Fade"
    },
    "recolour": "hair14",
@@ -825,7 +825,7 @@
    "sym": false,
    "p1": true,
    "label": {
-    "ja": "\u3046\u3059\u304c\u307f",
+    "ja": "うすがみ",
     "en": "Thin hair"
    },
    "recolour": "hair14",
@@ -856,7 +856,7 @@
    "sym": false,
    "p1": true,
    "label": {
-    "ja": "\u30d4\u30af\u30b7\u30fc",
+    "ja": "ピクシー",
     "en": "Pixie"
    },
    "recolour": "hair14",
@@ -887,7 +887,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u30a2\u30d5\u30ed\u30d1\u30d5",
+    "ja": "アフロパフ",
     "en": "Afro puffs"
    },
    "recolour": "hair14",
@@ -918,7 +918,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u3075\u305f\u3064\u304a\u3060\u3093\u3054",
+    "ja": "ふたつおだんご",
     "en": "Space buns"
    },
    "recolour": "hair14",
@@ -949,7 +949,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u3042\u3054\u3072\u3052",
+    "ja": "あごひげ",
     "en": "Goatee"
    },
    "recolour": "hair14|same",
@@ -979,7 +979,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u304f\u3061\u3072\u3052",
+    "ja": "くちひげ",
     "en": "Moustache"
    },
    "recolour": "hair14|same",
@@ -1009,7 +1009,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u30ab\u30fc\u30eb\u3072\u3052",
+    "ja": "カールひげ",
     "en": "Handlebar"
    },
    "recolour": "hair14|same",
@@ -1039,7 +1039,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u306a\u304c\u3044\u3072\u3052",
+    "ja": "ながいひげ",
     "en": "Long beard"
    },
    "recolour": "hair14|same",
@@ -1069,7 +1069,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u3042\u3054\u30e9\u30a4\u30f3\u3072\u3052",
+    "ja": "あごラインひげ",
     "en": "Chin strap"
    },
    "recolour": "hair14|same",
@@ -1099,7 +1099,7 @@
    "sym": true,
    "p1": true,
    "label": {
-    "ja": "\u3082\u307f\u3042\u3052\u3072\u3052",
+    "ja": "もみあげひげ",
     "en": "Mutton chops"
    },
    "recolour": "hair14|same",
@@ -1131,7 +1131,7 @@
    "p1": true,
    "hidesHair": true,
    "label": {
-    "ja": "\u30d9\u30ec\u30fc\u307c\u3046",
+    "ja": "ベレーぼう",
     "en": "Beret"
    },
    "recolour": "cloth12|robe",
@@ -1164,7 +1164,7 @@
    "p1": true,
    "hidesHair": true,
    "label": {
-    "ja": "\u30d0\u30f3\u30c0\u30ca",
+    "ja": "バンダナ",
     "en": "Bandana"
    },
    "recolour": "cloth12|robe",
@@ -1197,7 +1197,7 @@
    "p1": true,
    "hidesHair": false,
    "label": {
-    "ja": "\u30ad\u30c3\u30d1\u30fc\u30fb\u30af\u30d5\u30a3\u98a8",
+    "ja": "キッパー・クフィ風",
     "en": "Skullcap"
    },
    "recolour": "cloth12|robe",
@@ -1230,7 +1230,7 @@
    "p1": true,
    "hidesHair": false,
    "label": {
-    "ja": "\u30d8\u30a2\u30d0\u30f3\u30c9",
+    "ja": "ヘアバンド",
     "en": "Headband"
    },
    "recolour": "cloth12|robe",
@@ -1263,7 +1263,7 @@
    "p1": true,
    "hidesHair": true,
    "label": {
-    "ja": "\u30ad\u30e3\u30c3\u30d7",
+    "ja": "キャップ",
     "en": "Cap"
    },
    "recolour": "cloth12|robe",
@@ -1278,23 +1278,29 @@
   "ids": {
    "round": {
     "dir": "puffy",
-    "label": "\u307e\u308b",
+    "label": "まる",
     "legacy": true
    },
    "wide": {
     "dir": "puffy-wide",
-    "label": "\u3075\u3063\u304f\u3089\u6a2a\u5e83",
+    "label": "ふっくら横広",
     "legacy": true
    },
    "slim": {
     "dir": "puffy-slim",
-    "label": "\u3059\u3063\u304d\u308a",
+    "label": "すっきり",
     "legacy": true
    },
    "mochi": {
     "dir": "puffy-mochi",
-    "label": "\u3082\u3063\u3061",
-    "note": "round 4: the unified big mochi head (head scale 1.45, wide plump dumpling, short rounded chin, fur-soft outline, healed base so the glasses pattern A..E can change); the flow can hide the contour step and always use it"
+    "label": "もっち",
+    "note": "round 5: the unified mochi head MATCHED to the 3D human (head scale 1.10 about the face centre, plump round silhouette, lens 0.226 x head width, lens line at 0.58 of the head height); the flow always uses it"
+   },
+   "mochi-big": {
+    "dir": "puffy-mochi-big",
+    "label": "もっち（大）",
+    "legacy": true,
+    "note": "round 4 big mochi head (scale 1.45, 40 % wider than the animals), kept as a comparison bake; replaced by the 3D-matched mochi in round 5"
    }
   }
  },

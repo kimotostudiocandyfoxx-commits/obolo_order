@@ -325,9 +325,11 @@ export function createHumanComposer(assets: Assets, catalog: HumanCatalog) {
   // ears (round 2 / 3): anchored parts, see hparts-compose.mjs
   const strip = (id: string) => id.replace(/^(hair|cover)-/, '');
   const situationOf = (r: HumanRender) => (r.cover && hidesHair(r.cover) ? strip(r.cover.id) : r.hair ? strip(r.hair.id) : r.cover ? strip(r.cover.id) : 'bald');
-  const fitOf = (animal: string, sit: string, pt: { side: string; k: number }) => {
-    const t = catalog.ears.fit[animal] ?? {}; const o: Required<Pick<EarFitEntry, 'rot' | 'scale' | 'dx' | 'dy' | 'sink'>> & { trim?: number; trimRamp?: number } = { rot: 0, scale: 1, dx: 0, dy: 0, sink: 0 };
-    for (const k of ['*', sit]) for (const kk of ['all', pt.side, `k${pt.k}`]) { const f = t[k]?.[kk]; if (f) for (const [n, v] of Object.entries(f)) { if (n === 'scale') o.scale *= v as number; else if (n === 'trim' || n === 'trimRamp') (o as Record<string, number>)[n] = v as number; else (o as Record<string, number>)[n] = ((o as Record<string, number>)[n] ?? 0) + (v as number); } }
+  /** the ear fit table of a head: `puffy-<contour>` when the catalog has one, else the shared `puffy` table (the node twin: hparts-compose.mjs) */
+  const fitTable = (cid: HumanContour) => catalog.ears.fit[`puffy-${cid}`] ?? catalog.ears.fit.puffy ?? {};
+  const fitOf = (cid: HumanContour, animal: string, sit: string, pt: { side: string; k: number }) => {
+    const t = fitTable(cid)[animal] ?? {}; const o: Required<Pick<EarFitEntry, 'rot' | 'scale' | 'dx' | 'dy' | 'sink'>> & { trim?: number; trimRamp?: number; mode?: EarPartMeta['mode'] } = { rot: 0, scale: 1, dx: 0, dy: 0, sink: 0 };
+    for (const k of ['*', sit]) for (const kk of ['all', pt.side, `k${pt.k}`]) { const f = t[k]?.[kk]; if (f) for (const [n, v] of Object.entries(f)) { if (n === 'scale') o.scale *= v as number; else if (n === 'trim' || n === 'trimRamp') (o as unknown as Record<string, number>)[n] = v as number; else if (n === 'mode') o.mode = v as EarPartMeta['mode']; else (o as unknown as Record<string, number>)[n] = ((o as unknown as Record<string, number>)[n] ?? 0) + (v as number); } }
     return o;
   };
   const earSource = (animal: string, file: string) => {
@@ -335,8 +337,8 @@ export function createHumanComposer(assets: Assets, catalog: HumanCatalog) {
     if (!p) { p = (async () => { const [im, lab] = await Promise.all([assets.image(`/profile-human/ears/${file}.webp`), assets.image(`/profile-human/ears/${file}.lab.png`)]); const l = new Uint8Array(im.w * im.h); for (let i = 0; i < l.length; i++) l[i] = lab.rgba[i * 4] === 4 ? 4 : 0; return { im, lab: l }; })(); p.catch(() => earRaw.delete(k)); earRaw.set(k, p); }
     return p;
   };
-  const earParts = (animal: ProfileAnimalId, colour: HumanRender['robe'], sit: string) => {
-    const key = `${animal}:${colour}:${sit}`; let p = earLayers.get(key);
+  const earParts = (cid: HumanContour, animal: ProfileAnimalId, colour: HumanRender['robe'], sit: string) => {
+    const key = `${cid}:${animal}:${colour}:${sit}`; let p = earLayers.get(key);
     if (!p) {
       p = (async () => {
         const out: { pt: EarPartMeta; img: Img; root: [number, number]; fit: ReturnType<typeof fitOf> }[] = [];
@@ -344,7 +346,8 @@ export function createHumanComposer(assets: Assets, catalog: HumanCatalog) {
         const meta = catalog.ears.meta[animal];
         for (const pt of meta.parts) {
           const { im, lab } = await earSource(animal, pt.file);
-          const f = fitOf(animal, sit, pt), sc = (meta.scale ?? 1) * f.scale, rot = f.rot * (pt.side === 'L' ? -1 : 1);
+          const f = fitOf(cid, animal, sit, pt), sc = (meta.scale ?? 1) * (catalog.contours[cid].earScale ?? 1) * f.scale,   // earScale (round 4): a bigger head carries bigger ears
+           rot = f.rot * (pt.side === 'L' ? -1 : 1);
           const rc = new Uint8ClampedArray(im.rgba); const st: (RegionStat | undefined)[] = []; st[4] = e; const sp = sparseOf(im.rgba, im.w, im.h, lab, [4], st); const tt: (Tint | undefined)[] = []; tt[4] = tint; recolourSparse(rc, sp, tt);
           const bl = bleed({ w: im.w, h: im.h, rgba: rc });
           if (f.trim) { const ramp = f.trimRamp ?? 12, y1 = im.h - f.trim; for (let y = Math.max(0, y1 - ramp); y < im.h; y++) { const k = y >= y1 ? 0 : (y1 - y) / ramp; for (let x = 0; x < im.w; x++) bl.rgba[(y * im.w + x) * 4 + 3] = Math.round(bl.rgba[(y * im.w + x) * 4 + 3] * k); } }
@@ -359,8 +362,10 @@ export function createHumanComposer(assets: Assets, catalog: HumanCatalog) {
     }
     return p;
   };
+  const patterns = new Map<string, Promise<Img>>();
+  const patternSprite = (c: Contour, id: string, file: string): Promise<Img> => { const k = `${c.id}:${id}`; let p = patterns.get(k); if (!p) { p = assets.image(`${dir(c.id)}/${file}`).then(bleed); p.catch(() => patterns.delete(k)); patterns.set(k, p); } return p; };
   async function earPlacement(c: Contour, r: HumanRender) {
-    const parts = await earParts(r.ears, r.robe, situationOf(r));
+    const parts = await earParts(c.id, r.ears, r.robe, situationOf(r));
     const HC = c.meta.head.c, HR = c.meta.head.r, k = 215 / 202, yMax = HC[1] + 224;
     const hm = (x: number, y: number) => { if (x < 0 || y < 0 || x >= HW || y >= HH || y >= yMax) return false; return c.base.rgba[(y * HW + x) * 4 + 3] > 128 && ((x - HC[0]) / (HR[0] * k)) ** 2 + ((y - HC[1]) / (HR[1] * k)) ** 2 < 1; };
     const gear: { id: string; w: number; h: number; mask: Uint8Array; o: [number, number] }[] = [];
@@ -376,7 +381,7 @@ export function createHumanComposer(assets: Assets, catalog: HumanCatalog) {
       const Db = hit((x, y) => hm(Math.round(x), Math.round(y)), De * 1.9) ?? De, Ds = hit(opaque, De * 1.9) ?? Db;
       const q = Math.max(Ds / Db, 0.9); const sink = ((pt.adj?.[2] ?? 0) + fit.sink) * (1 + 2 * Math.max(0, q - 1)); const tx = EAR_C0[0] + dx * q - ux * sink, ty = EAR_C0[1] + dy * q - uy * sink;
       const sg = pt.side === 'L' ? -1 : 1, ax = ((pt.adj?.[0] ?? 0) + fit.dx) * sg, ay = (pt.adj?.[1] ?? 0) + fit.dy;
-      res.push({ mode: pt.mode, img, left: Math.round(tx - root[0] + ax), top: Math.round(ty - root[1] + ay) });
+      res.push({ mode: fit.mode ?? pt.mode, img, left: Math.round(tx - root[0] + ax), top: Math.round(ty - root[1] + ay) });
     }
     return res;
   }
@@ -399,7 +404,10 @@ export function createHumanComposer(assets: Assets, catalog: HumanCatalog) {
       if (r.cover) { const t = r.cover.c === 'robe' ? (basePalette(r.robe) as unknown as Record<string, Tint>).robe : CLOTH[r.cover.c]; put(await colouredSprite(c, r.cover.id, t, r.cover.c === 'robe' ? `r${r.robe}` : `c${r.cover.c}`), c.meta.parts[r.cover.id].o[0], c.meta.parts[r.cover.id].o[1]); }
       for (const e of earL('front')) put(e.img, e.left, e.top);
     }
-    if (!o.noGlasses) put(c.glasses, c.meta.glasses.o[0], c.meta.glasses.o[1]);
+    if (!o.noGlasses) {
+      const gp = r.glasses ? c.meta.glasses.patterns?.[r.glasses] : undefined;   // round 4: pattern A..E = its own sprite + offset on the same base (tooling / parity; not part of the stored spec)
+      if (gp) put(await patternSprite(c, r.glasses as string, gp.file), gp.o[0], gp.o[1]); else put(c.glasses, c.meta.glasses.o[0], c.meta.glasses.o[1]);
+    }
     return { w: crop.w, h: crop.h, x: crop.x, y: crop.y, rgba: out };
   }
   /** drop everything decoded of the contours not in `keep` (memory on a phone) */
