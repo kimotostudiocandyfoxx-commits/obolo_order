@@ -100,7 +100,7 @@ async function run(animal, variant, area) {
   // ---- the straight-line measurement (speed-compare.mjs's scenario: a held direction from rest, the ground point under the hero's start, window 0.8-1.5 s; then let go) ----
   const straight = {};
   for (const mode of ['walk', 'run']) {
-    const start = area === 'gate' ? [-1.5, 11.5] : [0, 9.9];
+    const start = area === 'gate' ? [0, 11.8] : [0, 9.9]; // the gate: down the middle of the path (rocks lie beside it; MONBAN stands at z 0.7)
     await page.evaluate(([x, z]) => { const w = window.__tstart.world(); w.teleport(x, z, Math.PI); window.__walk.prev = null; window.__walk.prevPos = null; window.__walk.g0 = null; w.driveInput({ dx: 0, dz: 0 }); }, start);
     for (let i = 0; i < 14; i++) await page.evaluate((d) => window.__tstart.world().step(d), dt); // the camera settles
     const rs0 = rows.length;

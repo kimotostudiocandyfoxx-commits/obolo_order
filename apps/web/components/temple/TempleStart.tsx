@@ -377,7 +377,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   }, [st.step, ready, enterRoomView, leaveRoomView]);
   // a first visit that is loaded straight into the room (?step=fitting) or straight to the overhead steps
   useEffect(() => { if (ready && st.step === 'fitting' && modeRef.current !== 'room' && areaId === 'hall') void enterRoomView(false); }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (ready && st.step === 'rocket' && modeRef.current === 'overhead' && areaId === 'hall' && st.avatar && worldRef.current && !animalRef.current) void putHero(worldRef.current, st.avatar); }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (ready && (st.step === 'rocket' || params.get('view') === 'overhead') && modeRef.current === 'overhead' && (areaId === 'hall' || params.get('view') === 'overhead') && st.avatar && worldRef.current && !animalRef.current) void putHero(worldRef.current, st.avatar); }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (st.step === 'reception' && !dialog) setDialog(true); }, [st.step, dialog]);
 
   // ---------------------------------------------------------------- the fitting room's changes apply at once
