@@ -62,7 +62,7 @@ def hull(md, d=0.0065, head_k=0.93):
     # drop specks
     lab, n = ndi.label(occ)
     if n:
-        sz = ndi.sum(occ, lab, range(1, n + 1)); mx = sz.max(); occ = np.isin(lab, [i + 1 for i, v in enumerate(sz) if v > 150 and v > 0.04 * mx])   # only real parts (head cap, tails); fragments < 4 % of the biggest component go
+        sz = ndi.sum(occ, lab, range(1, n + 1)); mx = sz.max(); occ = np.isin(lab, [i + 1 for i, v in enumerate(sz) if v > 150 and v > float(os.environ.get('AH_KEEP', 0.04)) * mx])   # only real parts (head cap, tails); fragments < 4 % of the biggest component go
     ties = []
     if all(os.path.exists(f'{md}/tie{v}.png') for v in range(3)):
         # ties / bows: each BACK-view tie blob gives x, y (the generated FRONT view often puts a tie at another height); the SIDE view blob at that height gives z. radius from the back blob area.

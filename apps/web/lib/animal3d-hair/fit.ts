@@ -18,5 +18,5 @@ export const FIT: Record<string, AnimalFit> = {
   sheep: { c: [0, 0.82, 0.01], r: [0.17, 0.165, 0.17], eyeY: 0.80, brow: 0.86, ears: [{ az: -80, el: 5, rad: 0.3 }, { az: 80, el: 5, rad: 0.3 }], nape: 0.68 },
   wolf: { c: [0, 0.79, 0.03], r: [0.17, 0.16, 0.15], eyeY: 0.80, brow: 0.855, ears: [{ az: -35, el: 60, rad: 0.3 }, { az: 35, el: 60, rad: 0.3 }], nape: 0.65 },
   deer: { c: [0, 0.775, 0.02], r: [0.175, 0.13, 0.16], eyeY: 0.78, brow: 0.83, ears: [{ az: -60, el: 35, rad: 0.3 }, { az: 60, el: 35, rad: 0.3 }], nape: 0.64 },
-  koala: { c: [0, 0.78, 0.02], r: [0.27, 0.14, 0.16], eyeY: 0.78, brow: 0.835, ears: [{ az: -60, el: 45, rad: 0.4 }, { az: 60, el: 45, rad: 0.4 }], nape: 0.66 },
+  koala: { c: [0, 0.795, 0.02], r: [0.235, 0.14, 0.16], eyeY: 0.78, brow: 0.835, ears: [{ az: -60, el: 45, rad: 0.4 }, { az: 60, el: 45, rad: 0.4 }], nape: 0.66 },
 };

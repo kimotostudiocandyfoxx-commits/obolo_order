@@ -16,7 +16,7 @@ def f(i):
     while par[i]!=i: par[i]=par[par[i]]; i=par[i]
     return i
 for x,y,z in T: par[f(x)]=f(y); par[f(y)]=f(z)
-r=np.array([f(i) for i in range(len(P))])[T[:,0]]; ids,c=np.unique(r,return_counts=True); keep=np.isin(r,ids[c>=0.03*c.max()])   # round 2: pieces < 3 % of the biggest (fragments the simplifier leaves) are dropped
+r=np.array([f(i) for i in range(len(P))])[T[:,0]]; ids,c=np.unique(r,return_counts=True); keep=np.isin(r,ids[c>=float(__import__('os').environ.get('AH_PIECE','0.03'))*c.max()])   # round 2: pieces < 3 % of the biggest (fragments the simplifier leaves) are dropped
 T=T[keep]; u=np.unique(T); m=-np.ones(len(P),int); m[u]=np.arange(len(u)); a['pos']=P[u].flatten().tolist(); a['idx']=m[T].flatten().tolist()
 a['id']='$id'; a['ties']=h.get('ties',[]); a['crownQ']=h.get('crownQ'); json.dump(a,open('$OUT/$id.json','w'))
 PY

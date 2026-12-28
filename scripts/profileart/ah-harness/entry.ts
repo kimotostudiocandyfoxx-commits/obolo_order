@@ -45,7 +45,10 @@ async function setHair(h: any) {
     }
     cam.fov = o.fov ?? 22; cam.aspect = W / H; cam.updateProjectionMatrix();
     const d = o.dist ?? fitDist(cam.fov, W / H); const y = o.y ?? 0.52, x = o.x ?? 0; cam.position.set(x, y, d); cam.lookAt(x, y, 0);
-    renderer.render(scene, cam); return renderer.info.render;
+    renderer.render(scene, cam);
+    // QA: screen position (px) + radius of the animal's ear roots (the gates ignore the ring of fur round an ear root)
+    group.updateMatrixWorld(true); const f = FIT[animal]; (window as any).__ah.lastEars = f.ears.map((e: any) => { const az = (e.az * Math.PI) / 180, el = (e.el * Math.PI) / 180; const v = new THREE.Vector3(f.c[0] + f.r[0] * Math.cos(el) * Math.sin(az), f.c[1] + f.r[1] * Math.sin(el), f.c[2] + f.r[2] * Math.cos(el) * Math.cos(az)); v.applyMatrix4(group.matrixWorld).project(cam); const rpx = (e.rad * f.r[0] * 1.0) / (2 * d * Math.tan((cam.fov * Math.PI) / 360)) * H; return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H, rpx]; });
+    return renderer.info.render;
   },
   hairObj: () => hairObj,
   info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures }),
