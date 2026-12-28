@@ -9,10 +9,14 @@ import type { ExtraPose, WazaMarkKind as MarkKind } from './waza/types';
 import { NORMAL, lerpStyle, makeStyleUniforms, patchStyle, scaleOf, setStyleUniforms, type StyleParams, type StyleUniforms } from './waza/style';
 import { camAt, selfYawAt, type Slot, type StagePlan } from './layout';
 import { markTexture } from './marks';
+import { rigEmoteOf, type Move } from './sticker3d';
+import type { BoneAdd } from './boneDance';
+import type { BoneName } from '@/lib/animal3d-rig/skeleton';
 
-export type Actor = { avatar: Avatar; shadow: THREE.Mesh; slot: Slot; /** 0..1 loudness the mouth follows (0 = closed) */ level: number; /** extra pose from a dance / reaction (model units, y up) */ extra: ExtraPose | null; forced: MouthState | null; back: boolean; /** the style the figure is morphing towards / its current (smoothed) look */ styleTo: StyleParams; style: StyleParams; su: StyleUniforms };
+export type Actor = { avatar: Avatar; shadow: THREE.Mesh; slot: Slot; /** 0..1 loudness the mouth follows (0 = closed) */ level: number; /** extra pose from a dance / reaction (model units, y up) */ extra: ExtraPose | null; /** skeletal layer of a dance / performance: per-bone additive eulers (lib/chatstage/boneDance), null = none */ bones: BoneAdd | null; forced: MouthState | null; back: boolean; /** the style the figure is morphing towards / its current (smoothed) look */ styleTo: StyleParams; style: StyleParams; su: StyleUniforms };
 /** where a mark sits by the head: [x beside the centre, y above the head's top, size, tilt]; the side flips for the second mark */
 const MARK_AT: Record<MarkKind, [number, number, number, number]> = { heart: [0.3, -0.12, 1, 0.2], sweat: [0.27, -0.1, 0.9, 0], lines: [0, 0.16, 1.5, 0], anger: [0.26, -0.05, 1, 0], sparkle: [0.3, 0.02, 1, 0.15], tears: [0.2, -0.35, 0.8, 0], blush: [0.2, -0.3, 1.1, 0], dust: [0.2, -1, 1.2, 0], zzz: [0.28, 0.0, 1.2, 0], star: [0.22, 0.12, 1.3, 0] };
+const ZERO_HEAD = { pitch: 0, yaw: 0, rot: 0 };
 export type Stage3dOpts = { w: number; h: number; dpr: number };
 
 export class Stage3d {
@@ -29,13 +33,15 @@ export class Stage3d {
     const avatar = await loadAvatar(spec, { phase }); this.sr.measureFill(avatar);
     const shadow = new THREE.Mesh(this.shadowGeo, this.shadowMat); shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.002; shadow.visible = true; void back;
     const su = makeStyleUniforms(); patchStyle(avatar.root, su);
-    return { avatar, shadow, slot: { x: 0, z: 0, yaw: 0, scale: 1, y: 0 }, level: 0, extra: null, forced: null, back, styleTo: NORMAL, style: NORMAL, su };
+    return { avatar, shadow, slot: { x: 0, z: 0, yaw: 0, scale: 1, y: 0 }, level: 0, extra: null, bones: null, forced: null, back, styleTo: NORMAL, style: NORMAL, su };
   }
   /** replaces the people on stage (disposes the previous ones) */
   async setCast(partners: AvatarSpec[], me: AvatarSpec) {
     for (const a of [...this.partners, ...(this.self ? [this.self] : [])]) a.avatar.dispose();
     this.partners = await Promise.all(partners.map((s, i) => this.make(s, i * 1.3, false))); this.self = await this.make(me, 0.7, true);
   }
+  /** the skeleton's emote clip that goes with a look's move (nod / bounce / wave); nothing when the move has none */
+  rigEmote(who: 'self' | number, move: Move) { const a = who === 'self' ? this.self : this.partners[who]; if (!a?.avatar.skinned) return; const n = rigEmoteOf(move, a.avatar.spec.kind); if (n) a.avatar.rigEmote(n); }
   setPlan(p: StagePlan) { this.plan = p; this.partners.forEach((a, i) => { if (p.partners[i]) a.slot = p.partners[i]; }); if (this.self) this.self.slot = p.self; }
   setTurn(k: number) { this.turn = k; }
   setMarks(m: Stage3d['marks']) { this.marks = m; }
@@ -55,19 +61,20 @@ export class Stage3d {
     }
     c.position.set(...pos); c.lookAt(new THREE.Vector3(...look)); c.updateProjectionMatrix(); c.updateMatrixWorld(); }
   private place(a: Actor, t: number, dt: number) {
-    const av = a.avatar; av.lipsync.feed(a.level, dt * 1000); av.update(t, dt); if (a.forced && av.mouth) { av.mouth.set(a.forced); av.mouth.update(dt); }
+    const av = a.avatar; av.lipsync.feed(a.level, dt * 1000); av.clearBoneAdd(); if (a.bones) for (const k of Object.keys(a.bones) as BoneName[]) av.setBoneAdd(k, a.bones[k] ?? null); av.update(t, dt); if (a.forced && av.mouth) { av.mouth.set(a.forced); av.mouth.update(dt); }
     // the style morph: eases towards the target (a message's style is temporary: it comes in and goes back), the head pose of a わざ goes to the vertex shader
     a.style = this.reduced ? a.styleTo : lerpStyle(a.style, a.styleTo, 1 - Math.exp(-dt * 9)); patchStyle(av.root, a.su); const e = a.extra; setStyleUniforms(a.su, a.style, e?.head);
     // av.pose is the 2D chat's convention (y negative = up); the 3D scene is y up, so flip it. `extra` (dance / reaction / わざ) is already y up.
     const k = scaleOf(a.style); const b = av.pose; const s = a.slot.scale * k; const x = a.slot.x + b.x + (e?.x ?? 0) * a.slot.scale; const y = a.slot.y - b.y * s + (e?.y ?? 0) * s;
     const root = av.root; const pivot = root.children[0] as THREE.Group; const sx = (e?.sx ?? 1) * b.sx; const sy = (e?.sy ?? 1) * b.sy;
     root.position.set(x, y, a.slot.z); root.scale.set(s * sx, s * sy, s * sx); root.rotation.set(e?.bodyPitch ?? 0, a === this.self && this.plan ? selfYawAt(this.plan, this.turn) : a.slot.yaw, e?.bodyRoll ?? 0, 'YXZ');
-    const rot = b.rot + (e?.rot ?? 0); pivot.rotation.set(b.pitch + (e?.pitch ?? 0), b.yaw + (e?.yaw ?? 0), -rot, 'YXZ');
+    // skinned: the avatar's OWN pose (idle drift, talk sway, emote nod / tilt) already moved the head bone (avatar.update); only the extra (reaction / dance / waza: a nod of the whole figure, a spin) turns the pivot
+    const hb = av.skinned ? ZERO_HEAD : b; const rot = hb.rot + (e?.rot ?? 0); pivot.rotation.set(hb.pitch + (e?.pitch ?? 0), hb.yaw + (e?.yaw ?? 0), -rot, 'YXZ');
     a.shadow.position.set(x, 0.002, a.slot.z); const lift = Math.max(0, e?.y ?? 0); a.shadow.scale.setScalar(s * Math.min(1.35, 0.8 + 0.2 * a.style.bodyW + 0.1 * a.style.bodyD) * (1 - Math.min(0.45, lift * 0.9)));
   }
   frame(t: number, dt: number) {
     if (!this.plan) return; const r = this.sr.renderer; this.aim(); const sc = this.sr.scene;
-    const all = [...this.partners, ...(this.self ? [this.self] : [])]; for (const a of all) this.place(a, t, dt);
+    const all = [...this.partners, ...(this.self ? [this.self] : [])]; const u0 = performance.now(); for (const a of all) this.place(a, t, dt); this.updMs = this.updMs * 0.9 + (performance.now() - u0) * 0.1;
     r.setViewport(0, 0, this.cw, this.ch); r.setScissorTest(false); r.clear(true, true, false);
     for (const a of all) { sc.add(a.shadow); sc.add(a.avatar.root); }
     const used = this.placeMarks(sc);
@@ -85,6 +92,10 @@ export class Stage3d {
     }
     return used;
   }
+  /** JS cost of one frame's avatar updates (the skeleton clips + head / bone layers + poses), smoothed ms */
+  updMs = 0;
   info() { return this.sr.info(); }
+  /** skinned avatars, their bone-texture bytes and the smoothed JS update cost (QA / lab read-out) */
+  skin() { const all = [...this.partners, ...(this.self ? [this.self] : [])]; return { avatars: all.length, skinned: all.filter((a) => a.avatar.skinned).length, boneBytes: all.reduce((x, a) => x + a.avatar.boneBytes(), 0), bones: all.map((a) => a.avatar.rig?.skeleton.bones.length ?? 0), updateMs: +this.updMs.toFixed(3) }; }
   dispose() { for (const a of [...this.partners, ...(this.self ? [this.self] : [])]) a.avatar.dispose(); for (const sp of this.sprites.values()) sp.material.dispose(); this.shadowGeo.dispose(); this.shadowMat.dispose(); this.sr.dispose(); this.canvas.remove(); }
 }

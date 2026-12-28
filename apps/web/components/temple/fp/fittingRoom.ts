@@ -10,11 +10,22 @@ import { loadGateGlb } from '../gateAssets';
  *   ROOM   the inside: a round curtained room, a small round pedestal for the avatar, a big crescent-moon mirror behind (fake reflection: a flipped small copy of the avatar in the glass), shelves with kazari (ribbon, hat, flower crown, crown, bonnet, wig, glasses) at both sides, a stool, a paper lantern. Drawn ALONE (the hall is hidden).
  * One draw per material, vertex-baked colours, no lights, no shadow maps, no bloom. Booth ~3 draws, room ~10 draws.
  */
-export const BOOTH_AT = { x: -5.6, z: 3.4 } as const;
+/** (owner 2026-12-28: the booth was too hard to find in a niche of the west wall) the booth stands ON THE HALL'S CENTRAL AXIS, its back at BACK_Z and its curtain toward the entrance (+z): the first landmark after the doors,
+ *  seen straight ahead from the moment the member enters. It is built in its own local frame (back plane at x = LOCAL.x, the front toward +x, centre line z = LOCAL.z) and the wrapper group turns it by -90 degrees and moves it here. */
+export const BACK_Z = 2.0;
+const LOCAL = { x: -5.6, z: 3.4 } as const;
+const BOOTH_ROT = -Math.PI / 2;
+const BOOTH_T = { x: LOCAL.z, z: BACK_Z - LOCAL.x };
+/** the booth's centre in the hall (world) */
+export const BOOTH_AT = { x: 0, z: BACK_Z + 0.7 } as const;
 /** depth of the booth from the wall to its front plane (the hall's columns stand at x = -3.6, radius 0.56: the booth sits behind their line) */
 const BD = 1.4;
 /** where the curtain is (the world point the first-person walker steps up to) and the door's opening */
-export const BOOTH_FRONT = { x: BOOTH_AT.x + BD + 0.4, z: BOOTH_AT.z };
+export const BOOTH_FRONT = { x: 0, z: BACK_Z + BD + 0.4 };
+/** the booth's body for the walkers (three round solids across its width; the curtain's front stays free). Radii 0.8 / 0.75 / 0.8 closed the gap between the booth and the desks at x = +-1.9 (the walker could not get past to the rocket); 0.62 / 0.65 / 0.62 leave a corridor for radius 0.38 (walkRig.test.ts) */
+export const BOOTH_SOLIDS = [{ x: -1.05, z: BACK_Z + 0.7, r: 0.62 }, { x: 0, z: BACK_Z + 0.55, r: 0.65 }, { x: 1.05, z: BACK_Z + 0.7, r: 0.62 }];
+/** where the hero steps out (in front of the curtain, facing it) */
+export const BOOTH_EXIT = { x: 0, z: BOOTH_FRONT.z + 1.35 };
 /** the room is built far from the hall (the hall is hidden while it shows) */
 export const ROOM_AT = { x: 0, z: -80 } as const;
 const GOLD = PAL.gold, CREAM = PAL.cream, LAV = '#bda8e0', LAVD = PAL.lavD, PINK = PAL.pink;
@@ -56,7 +67,8 @@ const tri = (g: THREE.BufferGeometry) => (g.index ? g.index.count / 3 : g.attrib
 export type Booth = { group: THREE.Group; tris: number; /** swap in the generated dome tent (public/temple/fit/dome.glb, TEMPLE-START.md section 12); resolves false when the file is missing (the procedural booth stays) */ loadGen: () => Promise<boolean>; setVisible: (v: boolean) => void; dispose: () => void };
 export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth {
   const g = new THREE.Group(); g.name = 'fitting-booth';
-  const { x: cx, z: cz } = BOOTH_AT;
+  const inner = new THREE.Group(); inner.name = 'fitting-booth-body'; inner.rotation.y = BOOTH_ROT; inner.position.set(BOOTH_T.x, 0, BOOTH_T.z); g.add(inner);
+  const { x: cx, z: cz } = LOCAL;
   const P: Part[] = [], hulls: Part[] = [];
   const hullOf = (geo: Part) => { const h = geo.index ? geo.toNonIndexed() : geo.clone(); for (const k of Object.keys(h.attributes)) if (k !== 'position' && k !== 'normal') h.deleteAttribute(k); hulls.push(h); };
   // the booth stands on a cream podium (the hall has a low plinth at this spot; the podium hides it and makes the booth a little stage)
@@ -103,16 +115,16 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
   }
   // the crescent sign over the entrance with a hanging star, on a gold bracket
   add(box(0.06, 0.05, 0.7, GOLD, fx + 0.12, 0.1 + PH + 0.55, cz));
-  const cres = extrude(crescentShape(0.5, 0.43, 0.24), 0.08);
-  add(paint(cres, GOLD, TR(fx + 0.14, 0.1 + PH + 1.25, cz, 0, Math.PI / 2, 0)));
-  const star = extrude(starShape(0.2), 0.05, 0.008);
-  add(paint(star, GOLD, TR(fx + 0.14, 0.1 + PH + 0.92, cz + 0.32, 0, Math.PI / 2, 0)));
-  add(box(0.04, 0.3, 0.04, GOLD, fx + 0.12, 0.1 + PH + 0.55, cz + 0.32));
+  const cres = extrude(crescentShape(0.8, 0.69, 0.38), 0.09);
+  add(paint(cres, GOLD, TR(fx + 0.14, 0.1 + PH + 1.55, cz, 0, Math.PI / 2, 0)));
+  const star = extrude(starShape(0.3), 0.06, 0.01);
+  add(paint(star, GOLD, TR(fx + 0.14, 0.1 + PH + 1.45, cz - 0.3, 0, Math.PI / 2, 0)));
+  add(box(0.04, 0.9, 0.04, GOLD, fx + 0.12, 0.1 + PH + 0.55, cz + 0.32));
   const geo = merge(P);
   const stone = o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true }), 'tbooth');
-  const mesh = new THREE.Mesh(geo, stone); mesh.frustumCulled = false; g.add(mesh);
+  const mesh = new THREE.Mesh(geo, stone); mesh.frustumCulled = false; inner.add(mesh);
   let hullMesh: THREE.Mesh | null = null, hullGeo: THREE.BufferGeometry | null = null, outMat: THREE.Material | null = null;
-  if (o.outline !== false && hulls.length) { hullGeo = merge(hulls); outMat = makeOutlineMat(o.decorate, 0.025); hullMesh = new THREE.Mesh(hullGeo, outMat); hullMesh.frustumCulled = false; g.add(hullMesh); }
+  if (o.outline !== false && hulls.length) { hullGeo = merge(hulls); outMat = makeOutlineMat(o.decorate, 0.025); hullMesh = new THREE.Mesh(hullGeo, outMat); hullMesh.frustumCulled = false; inner.add(hullMesh); }
   let genTris = 0, proc = true, genDone = false;
   const disposables: { dispose(): void }[] = [];
   const loadGen = async (): Promise<boolean> => {
@@ -121,23 +133,39 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
       const dome = await loadGateGlb('dome', 'fit');
       if (genDone) return true;
       // the dome tent stands in a niche of the west wall (concept B): an arched cream frame with a pale lavender back, the dome in front, on the podium
-      const SC = 0.9, mat = o.decorate(new THREE.MeshBasicMaterial({ map: dome.map }), 'tdome'); disposables.push(mat, dome.geo, dome.map);
-      const dm = new THREE.Mesh(dome.geo, mat); dm.scale.setScalar(SC); dm.rotation.y = Math.PI / 2; dm.position.set(cx + 0.6, Y0 - 0.1, cz); dm.frustumCulled = false; g.add(dm);
+      const SC = 1.12, mat = o.decorate(new THREE.MeshBasicMaterial({ map: dome.map }), 'tdome'); disposables.push(mat, dome.geo, dome.map);
+      const dm = new THREE.Mesh(dome.geo, mat); dm.scale.setScalar(SC); dm.rotation.y = Math.PI / 2; dm.position.set(cx + 0.75, Y0 - 0.1, cz); dm.frustumCulled = false; inner.add(dm);
       const arch = (w: number, h: number) => { const sh = new THREE.Shape(); const r = w / 2; sh.moveTo(-r, 0); sh.lineTo(-r, h - r); sh.absarc(0, h - r, r, Math.PI, 0, true); sh.lineTo(r, 0); sh.closePath(); return sh; };
       const NP: Part[] = [];
       const backG = new THREE.ShapeGeometry(arch(3.3, 5.7), 20); backG.rotateY(Math.PI / 2); NP.push(paint(backG, (p) => (p.y > 3.9 ? '#d9cbef' : '#e3d8f3'), T(-5.585, 0, cz)));
       const fr = arch(3.9, 6.1); fr.holes.push(new THREE.Path(arch(3.3, 5.7).getPoints(20)));
       const frG = extrude(fr, 0.1, 0.02); frG.rotateY(Math.PI / 2); NP.push(paint(frG, CREAM, T(-5.6, 0, cz)));
       const gr = new THREE.TorusGeometry(1.65, 0.035, 5, 24, Math.PI); gr.rotateZ(0); NP.push(paint(gr, GOLD, T(-5.45, 4.05, cz).multiply(R(0, Math.PI / 2, 0))));
+      // the crescent sign on top of the arch (readable from the doorway), a gold crescent with a star in its hollow
+      NP.push(paint(new THREE.ExtrudeGeometry(new THREE.Shape(crescentPoints(0.95, 0.81, 0.45, 14)), { depth: 0.1, bevelEnabled: false }), GOLD, TR(-5.4, 6.1 + 1.05, cz, 0, Math.PI / 2, 0)));
+      NP.push(paint(new THREE.ExtrudeGeometry(starShape(0.34), { depth: 0.07, bevelEnabled: false }), GOLD, TR(-5.4, 6.1 + 1.05, cz - 0.4, 0, Math.PI / 2, 0)));
       const nGeo = merge(NP), nMat = o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'tniche'); disposables.push(nGeo, nMat);
-      const nm = new THREE.Mesh(nGeo, nMat); nm.frustumCulled = false; g.add(nm);
+      const nm = new THREE.Mesh(nGeo, nMat); nm.frustumCulled = false; inner.add(nm);
       const pd = podium(); const PPod = [...pd.raw, ...pd.lifted.map((x) => (x.applyMatrix4(lift), x))];
-      const pGeo = merge(PPod); disposables.push(pGeo); const pm = new THREE.Mesh(pGeo, stone); pm.frustumCulled = false; g.add(pm);
+      const pGeo = merge(PPod); disposables.push(pGeo); const pm = new THREE.Mesh(pGeo, stone); pm.frustumCulled = false; inner.add(pm);
       mesh.visible = false; if (hullMesh) hullMesh.visible = false; proc = false; genDone = true; genTris = tri(dome.geo) + tri(nGeo) + tri(pGeo);
       return true;
     } catch { return false; }
   };
-  return { group: g, get tris() { return proc ? tri(geo) + (hullGeo ? tri(hullGeo) : 0) : genTris; }, loadGen, setVisible: (v) => { g.visible = v; }, dispose: () => { g.removeFromParent(); geo.dispose(); stone.dispose(); hullGeo?.dispose(); outMat?.dispose(); for (const d of disposables) d.dispose(); } };
+  // the way in (world frame, ON the hall's axis): a pink runner with gold edges and small gold diamonds from the doors to the curtain, and a warm pool of light on the floor in front of it. 2 draws, ~120 triangles.
+  const FZ = BOOTH_FRONT.z + 0.55, Z1 = 11.6, RW = 1.05, RP: Part[] = [];
+  RP.push(box(RW, 0.012, Z1 - FZ, '#f3bfcd', 0, 0.012, (FZ + Z1) / 2));
+  for (const sd of [-1, 1]) RP.push(box(0.07, 0.016, Z1 - FZ, GOLD, sd * (RW / 2 + 0.035), 0.012, (FZ + Z1) / 2));
+  for (let z = FZ + 0.9; z < Z1 - 0.4; z += 1.5) RP.push(paint(new THREE.CylinderGeometry(0.2, 0.2, 0.016, 4), GOLD, T(0, 0.026, z)));
+  const runGeo = merge(RP);
+  const runMat = o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'trunner');
+  const runner = new THREE.Mesh(runGeo, runMat); runner.frustumCulled = false; g.add(runner);
+  const poolTex = canvasTex(128, 128, (c) => { const gr = c.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(255,226,150,0.62)'); gr.addColorStop(0.55, 'rgba(255,214,140,0.28)'); gr.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = gr; c.fillRect(0, 0, 128, 128); });
+  const poolGeo = new THREE.PlaneGeometry(5.2, 5.2); poolGeo.rotateX(-Math.PI / 2);
+  const poolMat = o.decorate(new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 'tpool');
+  const pool = new THREE.Mesh(poolGeo, poolMat); pool.position.set(0, 0.02, BOOTH_FRONT.z + 0.5); pool.renderOrder = 1; pool.frustumCulled = false; g.add(pool);
+  const extra = tri(runGeo) + 2;
+  return { group: g, get tris() { return extra + (proc ? tri(geo) + (hullGeo ? tri(hullGeo) : 0) : genTris); }, loadGen, setVisible: (v) => { g.visible = v; }, dispose: () => { g.removeFromParent(); runGeo.dispose(); runMat.dispose(); poolGeo.dispose(); poolMat.dispose(); poolTex.dispose(); geo.dispose(); stone.dispose(); hullGeo?.dispose(); outMat?.dispose(); for (const d of disposables) d.dispose(); } };
 }
 
 // ---------------------------------------------------------------- the room (inside)

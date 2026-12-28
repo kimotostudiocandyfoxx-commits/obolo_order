@@ -10,6 +10,8 @@ import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
 import { createMoonBodyHero, type MoonBodyHero } from '@/components/moon3d/heroRender';
 import { toonRamp } from '@/components/moon3d/paint';
 import { HALL_COLUMNS, exitAt, newWalk, planStationTap, settle, steerTo, speedKOf, HALL_CAM, GATE_CAM, stepWalk, type Area, type StationId, type WalkInput } from '@/lib/temple/hall';
+import { WALK_DEFAULT, WalkDriver, figureScaleOf, type WalkVariant } from '@/lib/temple/walkRig';
+import type { Animal3d } from '@/lib/animal3d/loadAnimal';
 import type { MeadowId } from '@/lib/temple/gate';
 import { buildHall, makeOutlineMat, type HallBuild, type LampId } from './hallBuild';
 import { buildGate, type GateBuild } from './gateBuild';
@@ -86,6 +88,8 @@ export type TempleOpts = {
   freeze?: () => boolean;
   /** MONBAN stands here (the gate has no MONBAN of its own) */
   monbanAt?: { x: number; z: number; r: number };
+  /** how the avatar animal walks (lib/temple/walkRig.ts): A = the Moon's pace in figure heights (the figure is drawn larger), B = the temple's world speed in heights (scurry); default A */
+  walk?: WalkVariant;
   /** where MONBAN looks (the first-person viewer; default the walking hero) */
   viewerAt?: () => { x: number; z: number } | null;
 };
@@ -148,6 +152,16 @@ export function createTempleWorld(o: TempleOpts) {
   const player = new THREE.Group(); player.name = 'moon-hero';
   scene.add(player);
   let bodyHero: MoonBodyHero | null = null;
+  // ---- the avatar animal (the skinned rig): skeletal walking driven by the world speed (lib/temple/walkRig.ts) ----
+  let walkVariant: WalkVariant = o.walk ?? WALK_DEFAULT;
+  let figure: Animal3d | null = null;
+  const driver = new WalkDriver();
+  let exactSpeed = true; // the gait follows the world speed exactly (no extra ramp of its own): planted feet while the walk eases in / out
+  const figScale = () => figureScaleOf(walkVariant, SPEED_K);
+  /** how far the camera follows the walker sideways: the hall is narrow so it stays near the axis (0.35); a figure drawn K times larger (A) would be cut by the screen edge at the walls, so it follows closely */
+  const camXk = () => (figure && walkVariant === 'A' ? 0.8 : 0.35);
+  const figH = () => SC.HERO_H_U * figScale();
+  const placeFigure = () => { if (figure) figure.root.scale.setScalar(figH()); };
   let standIn: THREE.Group | null = null;
   let heroReady = false;
   let gone = false;
@@ -235,6 +249,7 @@ export function createTempleWorld(o: TempleOpts) {
   type Down = { x: number; y: number; t: number; ts: number; id: number; steered: boolean };
   let dn: Down | null = null;
   let steerL = 0, runBlend = 0;
+  let qaDrive: { dx: number; dz: number; run?: boolean } | null = null; // e2e / recordings: a scripted analog input (unit direction in the world, run flag)
   let goal: { id: StationId; to: { x: number; z: number }; t0: number; lastD: number; stuck: number } | null = null;
   const anchor = () => { const a = screenB(P.x, 0.45, P.z); const b = o.canvas.getBoundingClientRect(); return { x: a.x + b.left, y: a.y + b.top }; };
   const blocked = () => !!o.blocked?.() || !!o.freeze?.() || !!launch?.active();
@@ -298,7 +313,7 @@ export function createTempleWorld(o: TempleOpts) {
     const k = ease3(Math.min(1, introT / INTRO.seconds));
     const pitch = INTRO.pitch * (Math.PI / 180) * (1 - k) + PITCH * k, dist = INTRO.dist * (1 - k) + camCfg.dist * k, lookY = INTRO.lookY * (1 - k) + 0.2 * k;
     const lf = launch?.focus();
-    const tx = lf ? lf.x : st.x * 0.35, tz = lf ? lf.z : Math.max(A.bounds.z0 + 2.2, st.z - AHEAD * U);
+    const tx = lf ? lf.x : st.x * camXk(), tz = lf ? lf.z : Math.max(A.bounds.z0 + 2.2, st.z - AHEAD * U);
     focus.x += (tx - focus.x) * (1 - Math.exp(-FOLLOW_RATE * 1.2 * dt));
     focus.z += (tz - focus.z) * (1 - Math.exp(-FOLLOW_RATE * 1.2 * dt));
     BEND.uFocus.value.set(focus.x, focus.z);
@@ -326,8 +341,9 @@ export function createTempleWorld(o: TempleOpts) {
   let tele = false;
   let cpuMs = 0;
   let near = false;
+  let manual = false;
   function frame(now: number) {
-    raf = requestAnimationFrame(frame);
+    if (!manual) raf = requestAnimationFrame(frame);
     const c0 = performance.now();
     const rawDt = Math.min(0.1, (now - last) / 1000);
     last = now;
@@ -342,7 +358,8 @@ export function createTempleWorld(o: TempleOpts) {
     if (blocked() && (dn || inp.hold) && !keys.size) releaseSteer('overlay');
     if (dn && performance.now() - dn.t > TAP.holdMs && !inp.hold) steer(dn.x, dn.y);
     // keyboard
-    if (!dn && !blocked() && !goal) {
+    if (!dn && !blocked() && !goal && qaDrive) { if (qaDrive.dx || qaDrive.dz) setInp(true, qaDrive.dx, qaDrive.dz, 1); else if (inp.hold) setInp(false); }
+    else if (!dn && !blocked() && !goal) {
       const kx = (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0);
       const kz = (keys.has('arrowdown') || keys.has('s') ? 1 : 0) - (keys.has('arrowup') || keys.has('w') ? 1 : 0);
       if (kx || kz) { const l = Math.hypot(kx, kz); setInp(true, kx / l, kz / l, 1); } else if (inp.hold) setInp(false);
@@ -360,7 +377,7 @@ export function createTempleWorld(o: TempleOpts) {
       }
     }
     // two speeds (steer.ts): walking by default, running when the finger is pushed out (or on the walk-up)
-    const want = running || (keys.has('shift') && inp.hold) ? 1 : dn && inp.hold ? runTarget(steerL) : 0;
+    const want = running || ((keys.has('shift') || !!qaDrive?.run) && inp.hold) ? 1 : dn && inp.hold ? runTarget(steerL) : 0;
     runBlend = stepBlend(runBlend, want, dt * (inp.hold ? 1 : 0.6));
     const speedJ = running ? walkSpeedJ(SC.HERO_H_J) + (runSpeedJ(SC.HERO_H_J) - walkSpeedJ(SC.HERO_H_J)) * 0.65 : speedAt(runBlend, SC.HERO_H_J);
     const speedU = speedJ * U * SPEED_K; // the same on-screen ground speed as the Moon plaza (hall.ts speedKOf, measured by scripts/e2e/speed-compare.mjs)
@@ -372,12 +389,17 @@ export function createTempleWorld(o: TempleOpts) {
     // the hero
     player.position.set(P.x, bendY(P.x, P.z), P.z);
     player.rotation.set(runLean(P.speed / U, SC.HERO_H_J) * 0.0, P.yaw, 0, 'YXZ');
+    if (figure && figure.root.parent === player) {
+      const d = driver.step(dt, P.speed, P.yaw, figH()), rig = figure.rig;
+      if (rig) { rig.setTurnRate(d.omega); rig.setMoveSpeed(d.v); if (exactSpeed) rig.loco.v = d.v; }
+      figure.update(dt);
+    }
     if (bodyHero) {
       const sj = P.speed / U / SPEED_K, rk = smooth(walkSpeedJ(SC.HERO_H_J), runSpeedJ(SC.HERO_H_J), sj);
       bodyHero.drive(sj < 0.3 ? 'idle' : rk > 0.5 ? 'run' : 'walk', P.speed, rk);
       bodyHero.tick(dt * (sj > 0.3 ? cycleRate(sj, SC.HERO_H_J) : 1));
     }
-    if (player.visible) shadow(P.x, P.z, SC.HERO_H_U * 0.34);
+    if (player.visible) shadow(P.x, P.z, SC.HERO_H_U * 0.34 * (figure ? figScale() : 1));
     if (monban && monbanSpot && !monban.ownShadow) shadow(monbanSpot.x, monbanSpot.z, 0.62);
     for (const s of A.stations) shadow(s.x, s.z, 1.5);
     if (A.rocket) shadow(A.rocket.x, A.rocket.z, 3.0);
@@ -396,7 +418,7 @@ export function createTempleWorld(o: TempleOpts) {
     for (const s of A.stations) { const p = screenB(s.x, 1.6, s.z); proj.push({ id: s.id, x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
     if (monban && monbanSpot) { const p = screenB(monbanSpot.x, monban.headTopY + 0.15, monbanSpot.z); proj.push({ id: 'monban', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
     if (A.rocket) { const p = screenB(A.rocket.x, 3.2, A.rocket.z); proj.push({ id: 'rocket', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); const b = screenB(A.rocket.x, 1.9, A.rocket.z); proj.push({ id: 'rocketbtn', x: b.x, y: b.y, vis: b.z < 1 && near, px: 0 }); }
-    { const p = screenB(P.x, SC.HERO_H_U + 0.1, P.z); proj.push({ id: 'hero', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
+    { const p = screenB(P.x, figH() + 0.1, P.z); proj.push({ id: 'hero', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
     proj.push({ id: 'intro', x: 0, y: 0, vis: true, px: Math.min(1, introT / INTRO.seconds) });
 
     env.sky.position.copy(cam.position);
@@ -407,6 +429,10 @@ export function createTempleWorld(o: TempleOpts) {
     cpuMs += (performance.now() - c0 - cpuMs) * 0.05; // the script time of one frame (update + draw submission), a smoothed average
   }
   raf = requestAnimationFrame(frame);
+  /** e2e / recordings: stop the real-time loop; `step(dt)` then runs ONE frame with exactly dt seconds (so a software-GL recording plays at the designed speed) */
+  const setManual = (on: boolean) => { if (on === manual) return; manual = on; if (on) cancelAnimationFrame(raf); else { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  let simNow = 0;
+  const stepManual = (dt: number) => { if (!manual) setManual(true); last = simNow; simNow += dt * 1000; frame(simNow); };
 
   return {
     scene, renderer, cam,
@@ -426,10 +452,29 @@ export function createTempleWorld(o: TempleOpts) {
     skipIntro: () => { introT = INTRO.seconds; introHold = false; },
     /** a still of the swoop at k (0 = the first frame .. 1 = the walking view); holds there */
     setIntro: (k: number) => { introT = k * INTRO.seconds; introHold = true; },
-    teleport: (x: number, z: number, face?: number) => { const p = settle(A, x, z); st.x = p.x; st.z = p.z; st.vx = st.vz = 0; if (face !== undefined) st.face = face; focus.x = st.x * 0.35; focus.z = Math.max(A.bounds.z0 + 2.2, st.z - AHEAD * U); },
+    teleport: (x: number, z: number, face?: number) => { const p = settle(A, x, z); st.x = p.x; st.z = p.z; st.vx = st.vz = 0; if (face !== undefined) st.face = face; focus.x = st.x * camXk(); focus.z = Math.max(A.bounds.z0 + 2.2, st.z - AHEAD * U); },
     debugCam: (pos: number[] | null, look?: number[]) => { dbg = pos ? { pos: new THREE.Vector3(...pos), look: new THREE.Vector3(...(look ?? [0, 1, 0])) } : null; },
     stats: () => ({ cpuMs, intro: Math.min(1, introT / INTRO.seconds), draws: lastCalls, tris: lastTris, fps, worstFrameMs: worstMs, heroReady, hallTris: env.tris(), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
     pick,
+    /** the avatar animal: put it under the hero node (scaled to the walk variant) or remove it (null); it is animated by the world speed from then on */
+    setAnimal: (an: Animal3d | null) => {
+      if (figure) { figure.rig?.setMoveSpeed(0); figure.rig?.setTurnRate(0); if (figure.rig) figure.rig.loco.v = 0; figure.rig?.reset(); if (figure.root.parent === player) player.remove(figure.root); }
+      figure = an; driver.reset();
+      if (an) { player.clear(); an.root.position.set(0, 0, 0); an.root.rotation.set(0, 0, 0); placeFigure(); player.add(an.root); an.rig?.reset(); }
+    },
+    /** the walk variant (A | B); the figure is rescaled at once */
+    setWalk: (v: WalkVariant) => { walkVariant = v; placeFigure(); },
+    walkInfo: () => {
+      const rig = figure?.rig ?? null, lp = rig?.loco.lastPose ?? null;
+      return { variant: walkVariant, K: SPEED_K, figScale: figScale(), figH: figH(), speedU: P.speed, heightsPerSec: P.speed / figH(), v: rig?.loco.v ?? 0, omega: rig?.loco.omega ?? 0, cadence: rig?.loco.lastF ?? 0, clip: rig?.loco.clip ?? 'none', stance: lp ? [!!lp.stance[0], !!lp.stance[1]] : null };
+    },
+    /** QA: the gait follows the world speed exactly (default) or ramps by itself (the rig's own 3.5 h/s^2) */
+    setExactSpeed: (on: boolean) => { exactSpeed = on; },
+    /** the feet of the figure, world positions (QA: foot slide); null without a rig */
+    feet: () => { const r = figure?.rig; if (!r) return null; const a = new THREE.Vector3(), b = new THREE.Vector3(); player.updateMatrixWorld(true); r.bones.footL.getWorldPosition(a); r.bones.footR.getWorldPosition(b); return { l: [a.x, a.y, a.z], r: [b.x, b.y, b.z] }; },
+    setManual, step: stepManual,
+    /** e2e / recordings: a scripted steering input (a unit direction in the world, dx 0 / dz 0 = let go); null = the real input again */
+    driveInput: (v: { dx: number; dz: number; run?: boolean } | null) => { qaDrive = v; },
     rocket: hall?.rocket ?? null,
     /** START FLOW: the hero's node (the host adds its own figure; the world moves and turns it), its height, MONBAN, and the shell (hall / gate + sky) on or off (the fitting room is drawn alone) */
     player, heroH: SC.HERO_H_U, monban, setEnvVisible: (v: boolean) => { env.group.visible = v; env.sky.visible = v; if (monban) monban.group.visible = v; }, hallBuild: hall,

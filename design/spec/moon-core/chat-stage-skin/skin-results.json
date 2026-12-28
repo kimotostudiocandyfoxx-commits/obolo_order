@@ -1,0 +1,51 @@
+{
+ "errors": [],
+ "perf-one": {
+  "info": {
+   "draws": 4,
+   "triangles": 21985,
+   "textures": 12,
+   "geometries": 4,
+   "programs": 4,
+   "gpuMB": 0
+  },
+  "frames": 29,
+  "avgMs": 105.7,
+  "p95Ms": 128.3,
+  "skin": {
+   "avatars": 2,
+   "skinned": 2,
+   "boneBytes": 4608,
+   "bones": [
+    27,
+    27
+   ],
+   "updateMs": 0.363
+  }
+ },
+ "perf-group": {
+  "info": {
+   "draws": 8,
+   "triangles": 44344,
+   "textures": 22,
+   "geometries": 6,
+   "programs": 4,
+   "gpuMB": 0
+  },
+  "frames": 19,
+  "avgMs": 161,
+  "p95Ms": 220.7,
+  "skin": {
+   "avatars": 4,
+   "skinned": 4,
+   "boneBytes": 9216,
+   "bones": [
+    27,
+    27,
+    27,
+    27
+   ],
+   "updateMs": 0.482
+  }
+ }
+}

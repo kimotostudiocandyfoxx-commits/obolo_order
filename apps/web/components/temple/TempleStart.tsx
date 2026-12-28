@@ -6,6 +6,7 @@ import { lightMode } from '@/lib/perf/lightMode';
 import { bend } from '@/components/meadow/look';
 import { areaFor } from '@/lib/temple/areas';
 import { settle, type Area } from '@/lib/temple/hall';
+import { walkVariantOf } from '@/lib/temple/walkRig';
 import { floorFrom } from './templeArt';
 import { lampFrom } from './hallBuild';
 import { meadowFrom } from '@/lib/temple/gate';
@@ -14,13 +15,17 @@ import { FP_CFG, NO_INPUT, groundPoint, newFp, pose, stepFp, wrapPi, type FpStat
 import { DEFAULT_AVATAR, areaOfStep, canSkip, initialState, isStepId, reduce, viewOf, withDefaults, type Avatar, type Ev, type StartState, type StepId } from '@/lib/temple/fp/flow';
 import { load as loadSaved, save as saveSaved, clear as clearSaved, mockApi, type StartApi } from '@/lib/temple/fp/persist';
 import { loadAnimal3d, type Animal3d } from '@/lib/animal3d/loadAnimal';
-import { PROFILE_ANIMAL_IDS } from '@/lib/profile/defaultProfile';
+import { PROFILE_ANIMAL_IDS, isProfileAnimalId } from '@/lib/profile/defaultProfile';
+import { isMemberColorId } from '@/lib/planet/memberColor';
+import { LOOK_IDS } from '@/lib/profile/looksOverlay';
 import { CREAM, FONT, INK } from '@/components/moon/art';
 import { FpControls, newInp } from './fp/FpControls';
 import { FittingUi, type TabId } from './fp/FittingUi';
 import { MonbanDialog } from './fp/MonbanDialog';
-import { BOOTH_AT, BOOTH_FRONT, ROOM_AT, buildBooth, buildRoom, type Booth, type Room } from './fp/fittingRoom';
-import { StartFallback } from './fp/StartFallback';
+import { BOOTH_EXIT, BOOTH_FRONT, BOOTH_SOLIDS, ROOM_AT, buildBooth, buildRoom, type Booth, type Room } from './fp/fittingRoom';
+import { Unsupported3d } from '@/components/common/Unsupported3d';
+import { browserCanvas, checkGl } from '@/lib/gl/support';
+import { reportGl } from '@/lib/gl/report';
 import { plate } from './TempleUi';
 import { getBrushCover, releaseBrushCover } from '@/components/moon3d/brushCover';
 
@@ -33,17 +38,20 @@ import { getBrushCover, releaseBrushCover } from '@/components/moon3d/brushCover
 const GATE_START = { x: 0, z: 11.2 }, HALL_START = { x: 0, z: 12.6 };
 const MONBAN_SPOT = { x: 0, z: 0.7, r: 0.5 };
 const DOOR = { x: 0, z: -25.6 };
+/** one tap never walks farther than this (units): the front part of the screen = a few steps forward, tap again to go on */
+const WALK_MAX = 7;
 const TOP = new THREE.Vector3();
-const HERO_FACE_WEST = (3 * Math.PI) / 2;
+/** the hero steps out of the booth (on the hall's axis, curtain toward the doors) and faces it: north, -z */
+const HERO_FACE_BOOTH = Math.PI;
 const ease3 = (k: number) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
 /** streamed while the member reads MONBAN and types (the gate is up): the hall's generated pieces, the rocket and the default animal, one after the other at low priority (the browser cache serves them to the hall's loaders) */
 const HALL_PREFETCH = ['/temple/hall/column.webp', '/temple/hall/floor.webp', '/temple/hall/dais.glb', '/temple/hall/arch.glb', '/temple/hall/ped.glb', '/temple/hall/lamp.glb', '/temple/hall/banner.webp', '/temple/hall/medallion.webp', '/temple/hall/heart.glb', '/temple/hall/crystal.glb', '/temple/hall/book.webp', '/lab/moon/rocket_door.glb', '/animal3d/cat.glb', '/animal3d/cat.maskA.png', '/animal3d/cat.maskB.png', '/animal3d/cat.maskC.png', '/animal3d/cat.stats.json'];
 type Mode = 'fp' | 'room' | 'blend' | 'overhead';
 declare global { interface Window { __tstart?: { state: () => StartState; mode: () => Mode; rig: () => FpState; teleportRig: (x: number, z: number, yaw?: number) => void; world: () => TempleWorld | null; stats: () => Record<string, number | string | boolean>; room: () => Room | null; dispatch: (e: Ev) => void } } }
 
-export type TempleStartProps = { api?: StartApi; storage?: Storage | null; /** QA: start at this step */ initialStep?: StepId | null; reduced?: boolean; forceFallback?: boolean; onLaunched?: () => void };
+export type TempleStartProps = { api?: StartApi; storage?: Storage | null; /** QA: start at this step */ initialStep?: StepId | null; reduced?: boolean; forceUnsupported?: boolean; onLaunched?: () => void };
 
-export function TempleStart({ api: apiProp, storage, initialStep, reduced: reducedProp, forceFallback, onLaunched }: TempleStartProps) {
+export function TempleStart({ api: apiProp, storage, initialStep, reduced: reducedProp, forceUnsupported, onLaunched }: TempleStartProps) {
   const params = useMemo(() => new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search), []);
   const reduced = useMemo(() => reducedProp ?? (params.get('reduced') === '1' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), [reducedProp, params]);
   const light = useMemo(() => lightMode(), []);
@@ -51,7 +59,9 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const store = storage === undefined ? (typeof window === 'undefined' ? null : window.localStorage) : storage;
   const [st, setSt] = useState<StartState>(() => {
     if (params.get('fresh') === '1') clearSaved(store);
-    if (initialStep && isStepId(initialStep)) return withDefaults({ ...initialState(), step: initialStep, ...(initialStep === 'fitting' ? { draft: DEFAULT_AVATAR } : {}) });
+    // QA / recordings: ?animal=dog&colour=sky&look=soft sets the avatar of a start at a later step (the walking comparison: lib/temple/walkRig.ts)
+    const qa: Avatar = { animal: isProfileAnimalId(params.get('animal')) ? (params.get('animal') as Avatar['animal']) : DEFAULT_AVATAR.animal, colour: isMemberColorId(params.get('colour')) ? (params.get('colour') as Avatar['colour']) : DEFAULT_AVATAR.colour, look: (LOOK_IDS as readonly string[]).includes(params.get('look') ?? '') ? (params.get('look') as Avatar['look']) : DEFAULT_AVATAR.look };
+    if (initialStep && isStepId(initialStep)) return withDefaults({ ...initialState(), step: initialStep, ...(initialStep === 'fitting' ? { draft: qa } : { avatar: qa }) });
     return loadSaved(store);
   });
   const stRef = useRef(st); stRef.current = st;
@@ -77,12 +87,15 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const roomFrom = useRef<{ pos: THREE.Vector3; look: THREE.Vector3 } | null>(null);
   const dragYaw = useRef(0), dragging = useRef<number | null>(null);
   const objRef = useRef<HTMLDivElement>(null);
+  /** the destination marker (a soft ring on the ground where a tap sends the walker; a DOM element moved by the frame loop, no extra draw) */
+  const markRef = useRef<HTMLDivElement>(null);
   const hintOnce = useRef(false);
   const worldT = useRef(0);
 
-  const [fallback, setFallback] = useState(false);
-  /** the member chose 「2Dで すすむ」 (accessibility, weak devices): the simple 2D profile flow takes over; the 3D world is disposed */
-  const [twoD, setTwoD] = useState(false);
+  /** the device cannot run the 3D story (owner 2026-12-28: no 2D way out): the one kind notice with a retry, and the reason (coarse) that was counted */
+  const [unsupported, setUnsupported] = useState<string | null>(null);
+  const lostCount = useRef(0);
+  const reported = useRef<string | null>(null);
   const [ready, setReady] = useState(false);
   const [fade, setFade] = useState(true);
   const [mode, setMode] = useState<Mode>('fp');
@@ -96,6 +109,8 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const [hint, setHint] = useState(true);
   const [loadErr, setLoadErr] = useState(0);
   const [retry, setRetry] = useState(0);
+  // a file the story needs does not load, three times: the same notice (counted)
+  useEffect(() => { if (loadErr >= 3) { reportGl('gl_asset_fail', 'asset', 'templestart'); setUnsupported('asset'); } }, [loadErr]);
   const areaId = areaOfStep(st.step);
   const setModeBoth = (m: Mode) => { modeRef.current = m; setMode(m); };
   const dur = (s: number) => (reduced ? Math.min(s, 0.18) : s);
@@ -104,13 +119,17 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   // ---------------------------------------------------------------- the world of the current area
   useEffect(() => {
     const canvas = canvasRef.current; if (!canvas) return;
-    const wgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
-    if (forceFallback || !wgl || params.get('nowebgl') === '1' || params.get('flow') === '2d') { setFallback(true); return; }
+    const sup = forceUnsupported || params.get('nowebgl') === '1' ? ({ ok: false, reason: 'no_webgl' } as const) : checkGl(browserCanvas);
+    if (!sup.ok) { if (reported.current !== sup.reason) { reported.current = sup.reason; reportGl('gl_unsupported', sup.reason, 'templestart'); } setUnsupported(sup.reason); return; } // counted once per notice (a dev double-run must not count twice)
+    const onLost = (e: Event) => { e.preventDefault(); lostCount.current += 1; reportGl('gl_context_lost', `n${lostCount.current}`, 'templestart'); if (lostCount.current >= 2) setUnsupported('context_lost'); else setRetry((n) => n + 1); };
+    canvas.addEventListener('webglcontextlost', onLost);
     let gone = false, w: TempleWorld | null = null, iv = 0;
     setReady(false); setRoomReady(false);
     const s0 = stRef.current;
     const isGate = areaId === 'gate';
-    const area = areaFor(areaId, true);
+    // the booth stands on the hall's axis (owner 2026-12-28): its body is a solid for the walkers, in the first-person and the overhead view
+    const area0 = areaFor(areaId, true);
+    const area: Area = isGate ? area0 : { ...area0, solids: [...area0.solids, ...BOOTH_SOLIDS] };
     // the first-person walking area: wider than the overhead one (the walker may go between the columns, up to the booth), MONBAN is a solid at the gate
     const monS = { ...MONBAN_SPOT, r: 0.6 };
     monSolid.current = isGate ? monS : null;
@@ -118,7 +137,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       ? { ...area, bounds: { ...area.bounds, z0: -27.2 }, solids: [...area.solids, monS] }
       : { ...area, bounds: { x0: -3.95, x1: 5.0, z0: -12.5, z1: 13.4 }, solids: area.solids.filter((x) => !(Math.abs(x.x - 1.55) < 0.01 && Math.abs(x.z - 4.9) < 0.01)) };
     fpArea.current = fpa;
-    const overhead0 = viewOf(s0.step) === 'overhead';
+    const overhead0 = viewOf(s0.step) === 'overhead' || params.get('view') === 'overhead'; // ?view=overhead (QA): the overhead camera in the gate too (the walking comparison)
     const start = isGate ? GATE_START : HALL_START;
     rig.current = newFp(start.x, start.z, 0); rig.current.yawT = 0;
     goal.current = null;
@@ -130,9 +149,9 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     try {
       w = createTempleWorld({
         canvas, area, light, dpr: Number(params.get('dpr')) || 1, member: 'p2', noBody: true, gateGen: true, hallGen: true, meadow, floor: floorFrom(params.get('floor')), lamp: lampFrom(params.get('lamp')), outline: params.get('outline') !== '0',
-        monbanModel: params.get('monban') !== 'prim', reduced, intro: false,
+        monbanModel: params.get('monban') !== 'prim', reduced, intro: false, walk: walkVariantOf(window.location.search),
         ...(isGate ? { monbanAt: MONBAN_SPOT } : {}),
-        ...(overhead0 && !isGate ? { start: { x: -2.2, z: 3.4, face: HERO_FACE_WEST } } : {}),
+        ...(overhead0 && !isGate ? { start: { x: BOOTH_EXIT.x, z: BOOTH_EXIT.z, face: HERO_FACE_BOOTH } } : {}),
         onExit: () => undefined, onArrive: () => undefined, onProject: () => undefined, onTap: () => undefined,
         blocked: () => false,
         freeze: () => modeRef.current !== 'overhead',
@@ -143,12 +162,13 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         onLaunchComplete: () => { setDone(true); onLaunched?.(); void getBrushCover()?.animate(1, 0, 1500); return true; },
         camBlend: (dt, follow) => frameCam(dt, follow, fpa, lim),
       });
-    } catch (e) { console.warn('templestart: the 3D scene could not start; using the 2D flow', e); setFallback(true); return; }
+    } catch (e) { console.warn('templestart: the 3D scene could not start', e); reportGl('gl_init_fail', 'world_throw', 'templestart'); setUnsupported('init_fail'); return; }
     worldRef.current = w;
     // the booth (outside) goes into the hall scene; the room (inside) is built once, hidden, far from the hall
     if (!isGate) {
       const booth = buildBooth({ decorate: (m, k) => bend(m, k), outline: params.get('outline') !== '0' });
       w.scene.add(booth.group); boothRef.current = booth; void booth.loadGen();
+      if (params.get('booth') === '0') booth.group.visible = false; // QA (the walking comparison): the booth's dome would stand between the follow camera and the walker north of it
       if (!overhead0 && w.monban) w.monban.group.visible = false; // MONBAN stays at the gate while the story is first person
       const room = buildRoom({ reduced }); room.setVisible(false); w.scene.add(room.group); roomRef.current = room; void room.loadGen();
       // the hero: a figure stands in the world as soon as there is an avatar
@@ -168,14 +188,14 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     };
     const bootT = window.setTimeout(boot, 0);
     return () => {
-      gone = true; window.clearTimeout(bootT); window.clearInterval(iv);
+      gone = true; canvas.removeEventListener('webglcontextlost', onLost); window.clearTimeout(bootT); window.clearInterval(iv);
       for (const a of animalCache.current.values()) a.dispose();
       animalCache.current.clear(); animalRef.current = null;
       boothRef.current?.dispose(); boothRef.current = null; roomRef.current?.dispose(); roomRef.current = null;
       releaseBrushCover(); w?.dispose(); worldRef.current = null; delete window.__tstart;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [areaId, retry, forceFallback, twoD]);
+  }, [areaId, retry, forceUnsupported, unsupported]);
   useEffect(() => { if (ready && stRef.current.step !== 'fitting') { const t = window.setTimeout(() => { if (!trans.current) setFade(false); }, 80); return () => window.clearTimeout(t); } }, [ready]);
 
   useEffect(() => {
@@ -198,7 +218,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       if (worldRef.current !== w) return;
       animalRef.current = an;
       roomRef.current?.setAvatar(null, 1);
-      w.player.clear(); an.root.position.set(0, 0, 0); an.root.rotation.set(0, 0, 0); an.root.scale.setScalar(w.heroH); w.player.add(an.root);
+      w.setAnimal(an);
     } catch (e) { console.warn('templestart: the avatar could not be loaded', e); setLoadErr((n) => n + 1); }
   }, [getAnimal]);
 
@@ -208,11 +228,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     const w = worldRef.current; if (!w) return null;
     worldT.current += dt;
     const m = modeRef.current, s = stRef.current;
-    // the avatar's small walking motion in the overhead view
-    if (animalRef.current && m !== 'room') {
-      const h = w.hero(), moving = Math.min(1, h.speed / 2), root = animalRef.current.root;
-      root.position.y = reduced ? 0 : Math.abs(Math.sin(worldT.current * 9)) * 0.05 * moving; root.rotation.z = reduced ? 0 : Math.sin(worldT.current * 9) * 0.05 * moving;
-    }
+    // (the avatar's walking is the skeleton's: the world drives it by the walking speed, templeWorld.setAnimal / lib/temple/walkRig.ts)
     if (m === 'fp') {
       const r = rig.current;
       // after the reception MONBAN floats aside (x 2.1) so the path is free
@@ -227,15 +243,27 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         const aspect = aspectOf();
         let hit = false;
         if (targ) { const sp = w.screenOf(targ.x, targ.y, targ.z); const px = (sp.x - rect.width / 2) / (rect.width / 2), py = -(sp.y - rect.height / 2) / (rect.height / 2); if (sp.z < 1 && Math.hypot((px - nx) * rect.width, (py - ny) * rect.height) < 150) { goal.current = { x: targ.x, z: targ.z, r: s.step === 'gate' ? 2.3 : 0.5 }; hit = true; } }
-        if (!hit) { const g = groundPoint(r, nx, ny, pose(r, aspect).fov, aspect); if (g) { const p = settle(area, g.x, g.z, FP_CFG.radius); goal.current = { x: p.x, z: p.z, r: 0.35 }; } }
+        if (!hit) {
+          // tap to walk like the overhead view: the ground point under the finger; the far part of the screen / the sky walks FORWARD (a few steps along the view); never farther than WALK_MAX at once
+          let g = groundPoint(r, nx, ny, pose(r, aspect).fov, aspect);
+          if (!g) g = { x: r.x + Math.sin(r.yaw) * WALK_MAX, z: r.z - Math.cos(r.yaw) * WALK_MAX };
+          const dd = Math.hypot(g.x - r.x, g.z - r.z); if (dd > WALK_MAX) g = { x: r.x + ((g.x - r.x) / dd) * WALK_MAX, z: r.z + ((g.z - r.z) / dd) * WALK_MAX };
+          const p = settle(area, g.x, g.z, FP_CFG.radius); goal.current = { x: p.x, z: p.z, r: 0.35 };
+        }
         setHint(false);
       }
       const stick = Math.hypot(inp.moveX, inp.moveY) > 0.05;
-      if (stick) goal.current = null;
+      if (stick || Math.abs(inp.lookYaw) > 0.002) goal.current = null; // the member steers (keys / a drag): the tap's walk stops
       const ly = inp.lookYaw, lp = inp.lookPitch; inp.lookYaw = 0; inp.lookPitch = 0;
       if (ly || lp || stick) setHint((h) => (h ? false : h));
       stepFp(area, r, { moveX: inp.moveX, moveY: inp.moveY, lookYaw: ly, lookPitch: lp }, dt, { lim, goal: goal.current, frozen: dialogOpen && trans.current === null });
       if (goal.current && Math.hypot(goal.current.x - r.x, goal.current.z - r.z) <= goal.current.r) goal.current = null;
+      // the destination marker
+      if (markRef.current) {
+        const gl = goal.current; let on = false;
+        if (gl && !trans.current) { const sp = w.screenOf(gl.x, 0.03, gl.z); if (sp.z < 1) { on = true; markRef.current.style.transform = `translate(${sp.x - 22}px, ${sp.y - 11}px)`; } }
+        markRef.current.style.opacity = on ? '1' : '0';
+      }
       // the objective: MONBAN (gate), the door (path), the curtain (hall); the arrow shows when it is not in front
       const obj = s.step === 'gate' ? MONBAN_SPOT : s.step === 'path' ? DOOR : s.step === 'hall' ? BOOTH_FRONT : null;
       if (obj && objRef.current) {
@@ -263,12 +291,21 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     }
     if (m === 'room') {
       tRoom.current += dt;
-      const k = ease3(tRoom.current / dur(1.5)), asp = aspectOf();
-      const rest = new THREE.Vector3(ROOM_AT.x, 1.25, ROOM_AT.z + 4.9), restLook = new THREE.Vector3(ROOM_AT.x, 0.8, ROOM_AT.z);
-      const from = roomFrom.current ?? { pos: new THREE.Vector3(ROOM_AT.x, 1.5, ROOM_AT.z + 6.8), look: restLook };
-      const fov = asp < 0.9 ? 54 : 38;
-      const cam = w.cam; const vo = Math.round((canvasRef.current?.clientHeight ?? 800) * (asp < 0.9 ? 0.16 : 0.1));
-      if (!cam.view || cam.view.offsetY !== vo) cam.setViewOffset(canvasRef.current?.clientWidth ?? 390, canvasRef.current?.clientHeight ?? 844, 0, vo, canvasRef.current?.clientWidth ?? 390, canvasRef.current?.clientHeight ?? 844);
+      const k = ease3(tRoom.current / dur(1.5));
+      // owner 2026-12-28: the avatar is BIG and CENTRED in the free area above the bottom panel (tabs + row + buttons): its head ~60 px under the top, its feet ~30 px over the panel (the pedestal's rim just shows),
+      // whatever the screen. The camera distance follows from that height; the picture is shifted up (setViewOffset) so the avatar's centre sits in the middle of the free area.
+      const cv = canvasRef.current, H = cv?.clientHeight ?? 844, W = cv?.clientWidth ?? 390;
+      const panelEl = cv?.parentElement?.querySelector('[data-fitting-ui]') as HTMLElement | null, panelH = panelEl ? panelEl.getBoundingClientRect().height : 300;
+      const free = Math.max(220, H - panelH), topM = Math.min(64, free * 0.12), botM = Math.min(30, free * 0.06);
+      const figPx = Math.min(0.64 * H, free - topM - botM), yc = topM + figPx / 2;
+      const FOV = 32, hh = w.heroH, sy = roomRef.current?.stand.y ?? 0.3;
+      const D = (hh * H) / (2 * figPx * Math.tan((FOV * Math.PI) / 360));
+      const cen = new THREE.Vector3(ROOM_AT.x, sy + hh * 0.5, ROOM_AT.z);
+      const rest = new THREE.Vector3(ROOM_AT.x, cen.y + 0.14, ROOM_AT.z + D), restLook = cen;
+      const from = roomFrom.current ?? { pos: new THREE.Vector3(ROOM_AT.x, rest.y + 0.25, ROOM_AT.z + D + 2.2), look: restLook };
+      const fov = FOV;
+      const cam = w.cam; const vo = Math.round(H / 2 - yc);
+      if (!cam.view || cam.view.offsetY !== vo) cam.setViewOffset(W, H, 0, vo, W, H);
       // the avatar turns slowly (a drag turns it by hand and it eases back)
       const auto = reduced ? 0 : Math.sin(worldT.current * 0.55) * 0.55;
       dragYaw.current *= dragging.current === null ? Math.exp(-dt * 0.6) : 1;
@@ -306,7 +343,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     const w = worldRef.current, room = roomRef.current, booth = boothRef.current; if (!w || !room) return;
     // the avatar on the pedestal (the saved one, or the draft); a first visit starts from the default
     const a = stRef.current.draft ?? stRef.current.avatar ?? DEFAULT_AVATAR;
-    try { const an = await getAnimal(a); w.player.remove(an.root); animalRef.current = an; room.setAvatar(an.root, w.heroH); } catch (e) { console.warn('templestart: the avatar could not be loaded', e); setLoadErr((n) => n + 1); }
+    try { const an = await getAnimal(a); w.setAnimal(null); animalRef.current = an; room.setAvatar(an.root, w.heroH); } catch (e) { console.warn('templestart: the avatar could not be loaded', e); setLoadErr((n) => n + 1); }
     w.setEnvVisible(false); booth?.setVisible(false); w.player.visible = false; room.setVisible(true);
     w.scene.background = new THREE.Color('#e9e1f3');
     tRoom.current = 0; roomFrom.current = null; dragYaw.current = 0;
@@ -320,9 +357,9 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     const an = animalRef.current;
     room.setAvatar(null, 1); room.setVisible(false); w.cam.clearViewOffset(); w.scene.background = null;
     w.setEnvVisible(true); booth?.setVisible(true); w.player.visible = true;
-    if (an) { w.player.clear(); an.root.position.set(0, 0, 0); an.root.rotation.set(0, 0, 0); an.root.scale.setScalar(w.heroH); w.player.add(an.root); }
-    w.teleport(-2.2, BOOTH_AT.z, HERO_FACE_WEST); w.skipIntro();
-    blendFrom.current = { pos: new THREE.Vector3(BOOTH_FRONT.x - 0.25, FP_CFG.eye, BOOTH_AT.z), look: new THREE.Vector3(1.5, 0.95, BOOTH_AT.z), fov: aspectOf() < 0.9 ? FP_CFG.fovPortrait : FP_CFG.fovLandscape };
+    if (an) w.setAnimal(an);
+    w.teleport(BOOTH_EXIT.x, BOOTH_EXIT.z, HERO_FACE_BOOTH); w.skipIntro();
+    blendFrom.current = { pos: new THREE.Vector3(BOOTH_FRONT.x, FP_CFG.eye, BOOTH_FRONT.z - 0.25), look: new THREE.Vector3(BOOTH_FRONT.x, 0.95, BOOTH_FRONT.z + 1.5), fov: aspectOf() < 0.9 ? FP_CFG.fovPortrait : FP_CFG.fovLandscape };
     tBlend.current = 0; setRoomReady(false);
     setModeBoth('blend'); setFade(false);
     if (stRef.current.step === 'exit') { await wait(2900); dispatch({ t: 'exited' }); }
@@ -394,7 +431,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const onRoomMove = (e: React.PointerEvent) => { if (dragging.current === e.pointerId) dragYaw.current += e.movementX * 0.012; };
   const onRoomUp = () => { dragging.current = null; };
 
-  if (fallback || twoD) return <StartFallback onDone={() => { setDone(true); onLaunched?.(); }} done={done} />;
+  if (unsupported) return <Unsupported3d reason={unsupported} onRetry={() => { lostCount.current = 0; reported.current = null; setLoadErr(0); setUnsupported(null); setRetry((n) => n + 1); }} />;
   const view = mode === 'fp' ? 'fp' : mode === 'room' ? 'room' : 'overhead';
   const showFp = mode === 'fp' && !dialog && !fade;
   const draft = st.draft ?? st.avatar ?? DEFAULT_AVATAR;
@@ -405,19 +442,18 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       {/* first-person overlays: the objective arrow, the talk / enter prompt, the hints */}
       {mode === 'fp' && (
         <>
+          <div ref={markRef} aria-hidden data-fp-marker style={{ position: 'absolute', left: 0, top: 0, width: 44, height: 22, zIndex: 11, opacity: 0, pointerEvents: 'none', transition: 'opacity .15s' }}><svg width="44" height="22" viewBox="0 0 44 22"><ellipse cx="22" cy="11" rx="18" ry="8" fill="#ffffff55" stroke="#e0798f" strokeWidth="3" /><ellipse cx="22" cy="11" rx="5" ry="2.5" fill="#e0798f" /></svg></div>
           <div ref={objRef} aria-hidden data-fp-arrow style={{ position: 'absolute', left: '50%', top: 'max(64px, calc(env(safe-area-inset-top) + 52px))', transform: 'translateX(-50%)', zIndex: 12, opacity: 0, transition: 'opacity .25s', pointerEvents: 'none' }}>
             <svg width="44" height="44" viewBox="0 0 44 44" style={{ transition: 'transform .1s' }}><circle cx="22" cy="22" r="20" fill={`${CREAM}ee`} stroke={`${INK}77`} strokeWidth="3" /><path d="M22 9l9 18-9-4-9 4z" fill="#e0798f" stroke={INK} strokeWidth="2" strokeLinejoin="round" /></svg>
           </div>
           {prompt && !dialog && !fade && <button type="button" data-fp-prompt={prompt} onClick={() => { goal.current = prompt === 'talk' ? { x: MONBAN_SPOT.x, z: MONBAN_SPOT.z, r: 2.4 } : { x: BOOTH_FRONT.x, z: BOOTH_FRONT.z, r: 0.6 }; }} style={{ ...plate(true), position: 'absolute', left: '50%', bottom: 'max(150px, calc(env(safe-area-inset-bottom) + 130px))', transform: 'translateX(-50%)', zIndex: 15, minWidth: 110 }}>{prompt === 'talk' ? 'はなす' : 'はいる'}</button>}
           {hint && showFp && !hintOnce.current && (
-            <div aria-hidden data-fp-hint style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(26px, env(safe-area-inset-bottom))', zIndex: 11, display: 'flex', justifyContent: 'space-between', padding: '0 18px', pointerEvents: 'none', fontWeight: 900, fontSize: 15, color: INK }}>
-              <span style={{ ...hintPill }}>ひだり あるく</span><span style={{ ...hintPill }}>みぎ みる</span>
+            <div aria-hidden data-fp-hint style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(26px, env(safe-area-inset-bottom))', zIndex: 11, display: 'flex', justifyContent: 'center', padding: '0 18px', pointerEvents: 'none', fontWeight: 900, fontSize: 15, color: INK }}>
+              <span style={{ ...hintPill, margin: '0 auto' }}>タップで あるく</span>
             </div>
           )}
         </>
       )}
-      {/* 「2Dで すすむ」: always at the start corner while the story is first person (accessibility, weak devices) */}
-      {mode === 'fp' && !fade && !launching && <button type="button" data-start-2d onClick={() => setTwoD(true)} style={{ ...plate(), position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))', zIndex: 25, minWidth: 96 }}>2Dで すすむ</button>}
       {/* the skip: jumps to the next step (QA, and members in a hurry) */}
       {canSkip(st) && !dialog && !fade && mode !== 'room' && !launching && <button type="button" data-start-skip onClick={skip} style={{ ...plate(), position: 'absolute', right: 12, top: 'max(12px, env(safe-area-inset-top))', zIndex: 25, minWidth: 76 }}>すすむ</button>}
       {/* MONBAN's reception */}

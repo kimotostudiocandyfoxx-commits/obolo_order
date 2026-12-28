@@ -1,0 +1,170 @@
+[
+ {
+  "viewport": "390x844x3",
+  "scenario": "list",
+  "wallToReadyMs": 1299,
+  "cold": {
+   "scenario": "list",
+   "dpr": 3,
+   "view": [
+    390,
+    844
+   ],
+   "frame": {
+    "n": 0,
+    "avg": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "render": {
+    "n": 0,
+    "avg": 0,
+    "p95": 0
+   },
+   "update": {
+    "n": 0,
+    "avg": 0,
+    "p95": 0
+   },
+   "skin": {
+    "skinned": 4,
+    "avatars": 4,
+    "boneBytes": 9216
+   },
+   "heapMB": 35.96455669403076,
+   "gpuMB": 40.33089065551758,
+   "info": {
+    "draws": 1,
+    "triangles": 10931,
+    "textures": 21,
+    "geometries": 4,
+    "programs": 1,
+    "gpuMB": 0
+   },
+   "ttfaMs": 520.1000000005588,
+   "cache": {
+    "hitMem": 8,
+    "hitDisk": 0,
+    "miss": 12,
+    "puts": 12,
+    "evicted": 0,
+    "bytes": 691200,
+    "entries": 12,
+    "hitRate": 0.4
+   },
+   "ctx": {
+    "lost": 0,
+    "restored": 0
+   },
+   "coldAvgMs": 18.475000000093132,
+   "coldN": 12,
+   "uniqueKeys": 12
+  },
+  "remountMemMs": 2.2000000001862645,
+  "afterMem": {
+   "hitMem": 28,
+   "hitDisk": 0,
+   "miss": 12,
+   "puts": 12,
+   "evicted": 0,
+   "bytes": 691200,
+   "entries": 12,
+   "hitRate": 0.7
+  },
+  "remountDiskMs": 37,
+  "afterDisk": {
+   "hitMem": 36,
+   "hitDisk": 12,
+   "miss": 12,
+   "puts": 12,
+   "evicted": 0,
+   "bytes": 691200,
+   "entries": 12,
+   "hitRate": 0.8
+  },
+  "coldStats": {
+   "n": 12,
+   "avg": 18.475000000093132,
+   "max": 25.90000000037253
+  },
+  "drawBaselineMs": 0.11600000000093132,
+  "heapEnd": 36.36579513549805
+ },
+ {
+  "viewport": "390x844x3",
+  "scenario": "room",
+  "wallToReadyMs": 1093,
+  "steady": {
+   "scenario": "room",
+   "dpr": 3,
+   "view": [
+    390,
+    844
+   ],
+   "frame": {
+    "n": 23,
+    "avg": 270.2826086956522,
+    "p95": 316.7000000000003,
+    "max": 349.9000000000001
+   },
+   "render": {
+    "n": 23,
+    "avg": 1.2304347824386281,
+    "p95": 1.599999999627471
+   },
+   "update": {
+    "n": 23,
+    "avg": 0.48260869551450014,
+    "p95": 0.599999999627471
+   },
+   "skin": {
+    "skinned": 4,
+    "avatars": 4,
+    "boneBytes": 9216
+   },
+   "heapMB": 31.591047286987305,
+   "gpuMB": 69.17822170257568,
+   "info": {
+    "draws": 4,
+    "triangles": 43931,
+    "textures": 17,
+    "geometries": 3,
+    "programs": 1,
+    "gpuMB": 0
+   },
+   "ttfaMs": 503.8999999994412,
+   "cache": {
+    "hitMem": 0,
+    "hitDisk": 0,
+    "miss": 0,
+    "puts": 0,
+    "evicted": 0,
+    "bytes": 0,
+    "entries": 0,
+    "hitRate": 0
+   },
+   "ctx": {
+    "lost": 0,
+    "restored": 0
+   },
+   "scene": {
+    "avatars": 4,
+    "tris": 43931
+   }
+  },
+  "contextLoss": {
+   "supported": true,
+   "after": {
+    "lost": 1,
+    "restored": 1
+   }
+  },
+  "afterRestore": {
+   "n": 8,
+   "avg": 270.82500000000005,
+   "p95": 350,
+   "max": 350
+  },
+  "heapEnd": 25.858132362365723
+ }
+]

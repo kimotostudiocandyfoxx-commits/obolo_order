@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_AVATAR, STEPS, areaOfStep, canSkip, initialState, isFirstPerson, reduce, resumeStep, viewOf, withDefaults, type Ev, type StartState } from './flow';
+import { tabsFor } from '@/components/temple/fp/FittingUi';
+import { LOOK_IDS } from '@/lib/profile/looksOverlay';
 import { clear, load, mockApi, parseSaved, save, toSaved, KEY } from './persist';
 
 const go = (s: StartState, ...evs: Ev[]) => evs.reduce(reduce, s);
@@ -41,6 +43,22 @@ describe('start flow', () => {
     expect(s.draft).toEqual(DEFAULT_AVATAR);
     s = go(s, { t: 'draft', avatar: { animal: 'dog', colour: 'ruri', look: 'bold' } }, { t: 'dressed' });
     expect(s).toMatchObject({ step: 'exit', dressed: true, avatar: { animal: 'dog', colour: 'ruri', look: 'bold' } });
+  });
+  it('the first visit offers どうぶつ / いろ / かお, ふつう is preselected, and the look chosen there is what 「きる」 saves', async () => {
+    expect(tabsFor(false).map((t) => t.id)).toEqual(['animal', 'colour', 'look']);
+    expect(tabsFor(true).map((t) => t.id)).toEqual(['animal', 'colour', 'look', 'kazari', 'style']);
+    expect(tabsFor(true).filter((t) => t.later).map((t) => t.id)).toEqual(['kazari', 'style']);
+    expect(LOOK_IDS).toEqual(['soft', 'normal', 'bold']); expect(DEFAULT_AVATAR.look).toBe('normal');
+    let s = go(initialState(), { t: 'goto', step: 'hall' }, { t: 'at-curtain' });
+    expect(s).toMatchObject({ revisit: false, draft: { look: 'normal' } });
+    s = reduce(s, { t: 'draft', avatar: { ...s.draft!, look: 'soft' } });
+    expect(await mockApi({ delayMs: 0 }).saveAvatar(s.draft!)).toEqual({ ok: true });
+    s = reduce(s, { t: 'dressed' });
+    expect(s).toMatchObject({ step: 'exit', avatar: { animal: 'cat', colour: 'sakura', look: 'soft' } });
+    const st = store(); save(st, s); expect(load(st).avatar?.look).toBe('soft');
+    // a first-visit revert goes back to ふつう, not to the last look
+    let r = go(initialState(), { t: 'goto', step: 'hall' }, { t: 'at-curtain' }); r = go(r, { t: 'draft', avatar: { ...r.draft!, look: 'bold' } }, { t: 'revert' });
+    expect(r.draft?.look).toBe('normal');
   });
   it('a revisit shows the current avatar, saves changes and goes back to the overhead hall (no exit scene)', () => {
     let s = go(initialState(), { t: 'goto', step: 'rocket' });

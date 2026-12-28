@@ -1,0 +1,662 @@
+{
+ "hall-dog-A": {
+  "straight": {
+   "walk": {
+    "groundPxPerSec": 187.4,
+    "refPointPxPerSec": 369.5,
+    "heightsPerSec": 1.434,
+    "worldUnitsPerSec": 3.124,
+    "cadenceHz": 3.86,
+    "strideHeights": 0.371,
+    "heroPx": 207.2,
+    "clip": "walk",
+    "footSlideSteady": {
+     "mean": 1.38,
+     "p95": 8.3,
+     "max": 8.65,
+     "n": 25
+    },
+    "footSlideStart": {
+     "mean": 132.28,
+     "p95": 278.81,
+     "max": 278.81,
+     "n": 16
+    },
+    "footSlideStop": {
+     "mean": 13.14,
+     "p95": 35.87,
+     "max": 35.87,
+     "n": 15
+    }
+   },
+   "run": {
+    "groundPxPerSec": 276.5,
+    "refPointPxPerSec": 889.8,
+    "heightsPerSec": 2.148,
+    "worldUnitsPerSec": 4.679,
+    "cadenceHz": 3.94,
+    "strideHeights": 0.546,
+    "heroPx": 203.7,
+    "clip": "walk",
+    "footSlideSteady": {
+     "mean": 40.71,
+     "p95": 57.7,
+     "max": 57.7,
+     "n": 13
+    },
+    "footSlideStart": {
+     "mean": 155.24,
+     "p95": 368.66,
+     "max": 368.66,
+     "n": 11
+    },
+    "footSlideStop": {
+     "mean": 74.58,
+     "p95": 80.37,
+     "max": 80.37,
+     "n": 2
+    }
+   }
+  },
+  "walk": {
+   "heightsPerSec": 1.413,
+   "worldUnitsPerSec": 3.078,
+   "cadenceHz": 3.81,
+   "strideHeights": 0.371,
+   "groundPxPerSec": 228.1,
+   "heroPx": 213.6,
+   "clip": "walk",
+   "frames": 43,
+   "footSlidePxPerSec": {
+    "mean": 6.56,
+    "p95": 23.87,
+    "max": 38.86,
+    "n": 39
+   }
+  },
+  "run": {
+   "heightsPerSec": 2.168,
+   "worldUnitsPerSec": 4.722,
+   "cadenceHz": 4.09,
+   "strideHeights": 0.53,
+   "groundPxPerSec": 384.7,
+   "heroPx": 215.1,
+   "clip": "run",
+   "frames": 12,
+   "footSlidePxPerSec": {
+    "mean": 40.47,
+    "p95": 43.21,
+    "max": 43.21,
+    "n": 4
+   }
+  },
+  "footSlideRamps": {
+   "mean": 51.75,
+   "p95": 180.32,
+   "max": 285.08,
+   "n": 105
+  },
+  "footSlideAll": {
+   "mean": 52.09,
+   "p95": 186.82,
+   "max": 372.51,
+   "n": 135
+  },
+  "maxDraws": 36,
+  "maxTris": 73109,
+  "maxHps": 2.2,
+  "maxCadence": 4.75,
+  "errors": [],
+  "seconds": 211
+ },
+ "hall-dog-B": {
+  "straight": {
+   "walk": {
+    "groundPxPerSec": 187.4,
+    "refPointPxPerSec": 369.5,
+    "heightsPerSec": 2.581,
+    "worldUnitsPerSec": 3.124,
+    "cadenceHz": 3.45,
+    "strideHeights": 0.749,
+    "heroPx": 108.7,
+    "clip": "run",
+    "footSlideSteady": {
+     "mean": 1.42,
+     "p95": 6.76,
+     "max": 6.76,
+     "n": 12
+    },
+    "footSlideStart": {
+     "mean": 138.95,
+     "p95": 229.35,
+     "max": 229.35,
+     "n": 10
+    },
+    "footSlideStop": {
+     "mean": 6.33,
+     "p95": 21.56,
+     "max": 21.56,
+     "n": 12
+    }
+   },
+   "run": {
+    "groundPxPerSec": 276.5,
+    "refPointPxPerSec": 889.8,
+    "heightsPerSec": 3.866,
+    "worldUnitsPerSec": 4.679,
+    "cadenceHz": 5.25,
+    "strideHeights": 0.736,
+    "heroPx": 107,
+    "clip": "walk",
+    "footSlideSteady": {
+     "mean": 1.28,
+     "p95": 6.14,
+     "max": 6.14,
+     "n": 7
+    },
+    "footSlideStart": {
+     "mean": 130.93,
+     "p95": 246.38,
+     "max": 246.38,
+     "n": 6
+    },
+    "footSlideStop": {
+     "mean": 64.57,
+     "p95": 64.57,
+     "max": 64.57,
+     "n": 1
+    }
+   }
+  },
+  "walk": {
+   "heightsPerSec": 2.543,
+   "worldUnitsPerSec": 3.078,
+   "cadenceHz": 3.44,
+   "strideHeights": 0.74,
+   "groundPxPerSec": 140.7,
+   "heroPx": 111.8,
+   "clip": "run",
+   "frames": 43,
+   "footSlidePxPerSec": {
+    "mean": 7.08,
+    "p95": 30.79,
+    "max": 30.79,
+    "n": 20
+   }
+  },
+  "run": {
+   "heightsPerSec": 3.902,
+   "worldUnitsPerSec": 4.722,
+   "cadenceHz": 5.2,
+   "strideHeights": 0.75,
+   "groundPxPerSec": 172.6,
+   "heroPx": 112.5,
+   "clip": "run",
+   "frames": 12,
+   "footSlidePxPerSec": {
+    "mean": 5.07,
+    "p95": 11.03,
+    "max": 11.03,
+    "n": 5
+   }
+  },
+  "footSlideRamps": {
+   "mean": 44.17,
+   "p95": 151.63,
+   "max": 207.54,
+   "n": 67
+  },
+  "footSlideAll": {
+   "mean": 41.93,
+   "p95": 151.63,
+   "max": 258,
+   "n": 101
+  },
+  "maxDraws": 36,
+  "maxTris": 73109,
+  "maxHps": 3.97,
+  "maxCadence": 5.29,
+  "errors": [],
+  "seconds": 203
+ },
+ "hall-koala-A": {
+  "straight": {
+   "walk": {
+    "groundPxPerSec": 187.4,
+    "refPointPxPerSec": 369.5,
+    "heightsPerSec": 1.434,
+    "worldUnitsPerSec": 3.124,
+    "cadenceHz": 3.86,
+    "strideHeights": 0.371,
+    "heroPx": 207.2,
+    "clip": "walk",
+    "footSlideSteady": {
+     "mean": 1.37,
+     "p95": 8.15,
+     "max": 8.67,
+     "n": 25
+    },
+    "footSlideStart": {
+     "mean": 141.12,
+     "p95": 308.15,
+     "max": 308.15,
+     "n": 16
+    },
+    "footSlideStop": {
+     "mean": 13.27,
+     "p95": 36.22,
+     "max": 36.22,
+     "n": 15
+    }
+   },
+   "run": {
+    "groundPxPerSec": 276.5,
+    "refPointPxPerSec": 889.8,
+    "heightsPerSec": 2.148,
+    "worldUnitsPerSec": 4.679,
+    "cadenceHz": 3.94,
+    "strideHeights": 0.546,
+    "heroPx": 203.7,
+    "clip": "walk",
+    "footSlideSteady": {
+     "mean": 41.65,
+     "p95": 59.44,
+     "max": 59.44,
+     "n": 13
+    },
+    "footSlideStart": {
+     "mean": 152.05,
+     "p95": 390.45,
+     "max": 390.45,
+     "n": 11
+    },
+    "footSlideStop": {
+     "mean": 75.2,
+     "p95": 81.06,
+     "max": 81.06,
+     "n": 2
+    }
+   }
+  },
+  "walk": {
+   "heightsPerSec": 1.413,
+   "worldUnitsPerSec": 3.078,
+   "cadenceHz": 3.81,
+   "strideHeights": 0.371,
+   "groundPxPerSec": 228.1,
+   "heroPx": 213.6,
+   "clip": "walk",
+   "frames": 43,
+   "footSlidePxPerSec": {
+    "mean": 6.24,
+    "p95": 22.42,
+    "max": 37.49,
+    "n": 39
+   }
+  },
+  "run": {
+   "heightsPerSec": 2.168,
+   "worldUnitsPerSec": 4.722,
+   "cadenceHz": 4.09,
+   "strideHeights": 0.53,
+   "groundPxPerSec": 384.7,
+   "heroPx": 215.1,
+   "clip": "run",
+   "frames": 12,
+   "footSlidePxPerSec": {
+    "mean": 41.46,
+    "p95": 44.01,
+    "max": 44.01,
+    "n": 4
+   }
+  },
+  "footSlideRamps": {
+   "mean": 49.24,
+   "p95": 173.18,
+   "max": 216.24,
+   "n": 105
+  },
+  "footSlideAll": {
+   "mean": 48.99,
+   "p95": 180.38,
+   "max": 264.39,
+   "n": 135
+  },
+  "maxDraws": 36,
+  "maxTris": 73485,
+  "maxHps": 2.2,
+  "maxCadence": 4.75,
+  "errors": [],
+  "seconds": 218
+ },
+ "hall-koala-B": {
+  "straight": {
+   "walk": {
+    "groundPxPerSec": 187.4,
+    "refPointPxPerSec": 369.5,
+    "heightsPerSec": 2.581,
+    "worldUnitsPerSec": 3.124,
+    "cadenceHz": 3.45,
+    "strideHeights": 0.749,
+    "heroPx": 108.7,
+    "clip": "run",
+    "footSlideSteady": {
+     "mean": 1.43,
+     "p95": 6.75,
+     "max": 6.75,
+     "n": 12
+    },
+    "footSlideStart": {
+     "mean": 147.5,
+     "p95": 247.6,
+     "max": 247.6,
+     "n": 10
+    },
+    "footSlideStop": {
+     "mean": 6.36,
+     "p95": 21.67,
+     "max": 21.67,
+     "n": 12
+    }
+   },
+   "run": {
+    "groundPxPerSec": 276.5,
+    "refPointPxPerSec": 889.8,
+    "heightsPerSec": 3.866,
+    "worldUnitsPerSec": 4.679,
+    "cadenceHz": 5.25,
+    "strideHeights": 0.736,
+    "heroPx": 107,
+    "clip": "walk",
+    "footSlideSteady": {
+     "mean": 1.29,
+     "p95": 6.21,
+     "max": 6.21,
+     "n": 7
+    },
+    "footSlideStart": {
+     "mean": 143.78,
+     "p95": 275.83,
+     "max": 275.83,
+     "n": 6
+    },
+    "footSlideStop": {
+     "mean": 64.89,
+     "p95": 64.89,
+     "max": 64.89,
+     "n": 1
+    }
+   }
+  },
+  "walk": {
+   "heightsPerSec": 2.543,
+   "worldUnitsPerSec": 3.078,
+   "cadenceHz": 3.44,
+   "strideHeights": 0.74,
+   "groundPxPerSec": 140.7,
+   "heroPx": 111.8,
+   "clip": "run",
+   "frames": 43,
+   "footSlidePxPerSec": {
+    "mean": 6.98,
+    "p95": 30.3,
+    "max": 30.3,
+    "n": 20
+   }
+  },
+  "run": {
+   "heightsPerSec": 3.902,
+   "worldUnitsPerSec": 4.722,
+   "cadenceHz": 5.2,
+   "strideHeights": 0.75,
+   "groundPxPerSec": 172.6,
+   "heroPx": 112.5,
+   "clip": "run",
+   "frames": 12,
+   "footSlidePxPerSec": {
+    "mean": 5.17,
+    "p95": 11.22,
+    "max": 11.22,
+    "n": 5
+   }
+  },
+  "footSlideRamps": {
+   "mean": 44,
+   "p95": 150.82,
+   "max": 209.8,
+   "n": 67
+  },
+  "footSlideAll": {
+   "mean": 40.25,
+   "p95": 139.89,
+   "max": 209.8,
+   "n": 101
+  },
+  "maxDraws": 36,
+  "maxTris": 73485,
+  "maxHps": 3.97,
+  "maxCadence": 5.29,
+  "errors": [],
+  "seconds": 205
+ },
+ "hall-wolf-A": {
+  "straight": {
+   "walk": {
+    "groundPxPerSec": 187.4,
+    "refPointPxPerSec": 369.5,
+    "heightsPerSec": 1.434,
+    "worldUnitsPerSec": 3.124,
+    "cadenceHz": 3.86,
+    "strideHeights": 0.371,
+    "heroPx": 207.2,
+    "clip": "walk",
+    "footSlideSteady": {
+     "mean": 1.36,
+     "p95": 8.5,
+     "max": 8.61,
+     "n": 25
+    },
+    "footSlideStart": {
+     "mean": 150.44,
+     "p95": 332.54,
+     "max": 332.54,
+     "n": 16
+    },
+    "footSlideStop": {
+     "mean": 13.02,
+     "p95": 35.55,
+     "max": 35.55,
+     "n": 15
+    }
+   },
+   "run": {
+    "groundPxPerSec": 276.5,
+    "refPointPxPerSec": 889.8,
+    "heightsPerSec": 2.148,
+    "worldUnitsPerSec": 4.679,
+    "cadenceHz": 3.94,
+    "strideHeights": 0.546,
+    "heroPx": 203.7,
+    "clip": "walk",
+    "footSlideSteady": {
+     "mean": 40.28,
+     "p95": 56.83,
+     "max": 56.83,
+     "n": 13
+    },
+    "footSlideStart": {
+     "mean": 163.07,
+     "p95": 425.32,
+     "max": 425.32,
+     "n": 11
+    },
+    "footSlideStop": {
+     "mean": 73.86,
+     "p95": 79.58,
+     "max": 79.58,
+     "n": 2
+    }
+   }
+  },
+  "walk": {
+   "heightsPerSec": 1.413,
+   "worldUnitsPerSec": 3.078,
+   "cadenceHz": 3.81,
+   "strideHeights": 0.371,
+   "groundPxPerSec": 228.1,
+   "heroPx": 213.6,
+   "clip": "walk",
+   "frames": 43,
+   "footSlidePxPerSec": {
+    "mean": 6.39,
+    "p95": 22.09,
+    "max": 39.9,
+    "n": 39
+   }
+  },
+  "run": {
+   "heightsPerSec": 2.168,
+   "worldUnitsPerSec": 4.722,
+   "cadenceHz": 4.09,
+   "strideHeights": 0.53,
+   "groundPxPerSec": 384.7,
+   "heroPx": 215.1,
+   "clip": "run",
+   "frames": 12,
+   "footSlidePxPerSec": {
+    "mean": 41.18,
+    "p95": 43.66,
+    "max": 43.66,
+    "n": 4
+   }
+  },
+  "footSlideRamps": {
+   "mean": 52.78,
+   "p95": 189.93,
+   "max": 290.54,
+   "n": 105
+  },
+  "footSlideAll": {
+   "mean": 52.62,
+   "p95": 193.51,
+   "max": 290.54,
+   "n": 135
+  },
+  "maxDraws": 36,
+  "maxTris": 73327,
+  "maxHps": 2.2,
+  "maxCadence": 4.75,
+  "errors": [],
+  "seconds": 214
+ },
+ "hall-wolf-B": {
+  "straight": {
+   "walk": {
+    "groundPxPerSec": 187.4,
+    "refPointPxPerSec": 369.5,
+    "heightsPerSec": 2.581,
+    "worldUnitsPerSec": 3.124,
+    "cadenceHz": 3.45,
+    "strideHeights": 0.749,
+    "heroPx": 108.7,
+    "clip": "run",
+    "footSlideSteady": {
+     "mean": 1.42,
+     "p95": 6.79,
+     "max": 6.79,
+     "n": 12
+    },
+    "footSlideStart": {
+     "mean": 152.84,
+     "p95": 261,
+     "max": 261,
+     "n": 10
+    },
+    "footSlideStop": {
+     "mean": 6.3,
+     "p95": 21.44,
+     "max": 21.44,
+     "n": 12
+    }
+   },
+   "run": {
+    "groundPxPerSec": 276.5,
+    "refPointPxPerSec": 889.8,
+    "heightsPerSec": 3.866,
+    "worldUnitsPerSec": 4.679,
+    "cadenceHz": 5.25,
+    "strideHeights": 0.736,
+    "heroPx": 107,
+    "clip": "walk",
+    "footSlideSteady": {
+     "mean": 1.25,
+     "p95": 6.04,
+     "max": 6.04,
+     "n": 7
+    },
+    "footSlideStart": {
+     "mean": 145.83,
+     "p95": 284.18,
+     "max": 284.18,
+     "n": 6
+    },
+    "footSlideStop": {
+     "mean": 64.24,
+     "p95": 64.24,
+     "max": 64.24,
+     "n": 1
+    }
+   }
+  },
+  "walk": {
+   "heightsPerSec": 2.543,
+   "worldUnitsPerSec": 3.078,
+   "cadenceHz": 3.44,
+   "strideHeights": 0.74,
+   "groundPxPerSec": 140.7,
+   "heroPx": 111.8,
+   "clip": "run",
+   "frames": 43,
+   "footSlidePxPerSec": {
+    "mean": 6.98,
+    "p95": 29.92,
+    "max": 29.92,
+    "n": 20
+   }
+  },
+  "run": {
+   "heightsPerSec": 3.902,
+   "worldUnitsPerSec": 4.722,
+   "cadenceHz": 5.2,
+   "strideHeights": 0.75,
+   "groundPxPerSec": 172.6,
+   "heroPx": 112.5,
+   "clip": "run",
+   "frames": 12,
+   "footSlidePxPerSec": {
+    "mean": 5.06,
+    "p95": 10.91,
+    "max": 10.91,
+    "n": 5
+   }
+  },
+  "footSlideRamps": {
+   "mean": 46.71,
+   "p95": 157.82,
+   "max": 236.53,
+   "n": 67
+  },
+  "footSlideAll": {
+   "mean": 42.67,
+   "p95": 154.61,
+   "max": 236.53,
+   "n": 101
+  },
+  "maxDraws": 36,
+  "maxTris": 73327,
+  "maxHps": 3.97,
+  "maxCadence": 5.29,
+  "errors": [],
+  "seconds": 208
+ }
+}
