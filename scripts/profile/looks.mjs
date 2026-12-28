@@ -19,7 +19,7 @@ export function applyLook(animal, colour, look, base, sprites, data) {
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [animal, colour, look, out] = process.argv.slice(2);
-  if (!ANIMALS.includes(animal) || !COLOURS.includes(colour) || !LOOK_IDS.includes(look)) { console.error('usage: looks.mjs <animal> <colour> <soft|normal|bold> [out.png]'); process.exit(2); }
+  if (!(ANIMALS.includes(animal) || animal === 'fox') || !COLOURS.includes(colour) || !LOOK_IDS.includes(look)) { console.error('usage: looks.mjs <animal> <colour> <soft|normal|bold> [out.png]'); process.exit(2); }
   const r = applyLook(animal, colour, look, await loadAnimal(animal), await loadSprites());
   await sharp(Buffer.from(r.rgba.buffer), { raw: { width: r.w, height: r.h, channels: 4 } }).png().toFile(out ?? `${animal}-${colour}-${look}.png`);
 }
