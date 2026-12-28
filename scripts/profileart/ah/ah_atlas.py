@@ -17,7 +17,7 @@ if __name__ == '__main__':
     atlas = np.zeros((1024, 1024, 3), np.uint8)
     for v, (tx, ty) in enumerate([(0, 0), (512, 0), (0, 512)]):
         l = lum[ROW0:ROW1, v * 512:(v + 1) * 512]; m = ms[v][ROW0:ROW1]; m0 = m.copy()
-        if v == 1:  # side tile: the alpha cut is a SILHOUETTE: bare ear / sideburn skin inside the back half of the head outline must not cut a hole through the hair seen from the side
+        if v == 1 and os.environ.get('AH_SIDEHEAD') == '1':  # (round 2: OFF by default - the rectangular head-silhouette block made hard straight edges / a horizontal band; the shader now cuts with max(front, side))  # side tile: the alpha cut is a SILHOUETTE: bare ear / sideburn skin inside the back half of the head outline must not cut a hole through the hair seen from the side
             nb = (np.asarray(Image.open(BALD).convert('RGB')).min(axis=2) < 235)[:, 512:1024]; nb = ndi.binary_fill_holes(ndi.binary_closing(nb, iterations=3))
             head = nb.copy(); head[int(940 - float(os.environ.get('AH_HEADY', '0.62')) * 874):] = False; head[:, :230] = False
             m = m | head[ROW0:ROW1]

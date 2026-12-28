@@ -2,7 +2,7 @@
 """Hair masks of an ANIMAL hair turnaround sheet (h3d-ah-<animal>-<style>.webp; chestnut-brown hair on the bald animal sheet's layout: ground row 940, 874 px per unit, centres 284 / 767.5 / 1247).
 usage: ah_masks.py <sheet.webp> <outdir> [<bald.webp>]  -> outdir/mask{0,1,2}.png (front, side, back, 512x1024 each, 1 = hair), outdir/preview.jpg
 Key: warm brown hue (10..52 deg), saturation > 38, not a bald-sheet brown (whiskers / glasses frame / gold tassels: thin or small), components touching the head zone only."""
-import sys, os, colorsys, numpy as np
+import sys, os, json, colorsys, numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 def hsv(A):
@@ -10,6 +10,25 @@ def hsv(A):
     r, g, b = a[..., 0], a[..., 1], a[..., 2]; m = d > 1e-6
     h = np.where(m & (mx == r), ((g - b) / np.where(m, d, 1)) % 6, h); h = np.where(m & (mx == g), (b - r) / np.where(m, d, 1) + 2, h); h = np.where(m & (mx == b), (r - g) / np.where(m, d, 1) + 4, h)
     return h * 60, np.where(mx > 0, d / np.maximum(mx, 1e-6), 0) * 255, mx * 255
+def ring_hair(c, m):
+    ring = ndi.binary_dilation(c, iterations=7) & ~ndi.binary_dilation(c, iterations=2); return (ring & m).sum() / max(1, ring.sum())
+S_, FC_, SC_, BC_, GR_ = 874.0, 284.0, 255.5, 223.0, 940.0
+HC = np.array(json.loads(os.environ.get('AH_C', '[-0.05,0.775,0.065]'))); HR = np.array(json.loads(os.environ.get('AH_R', '[0.185,0.155,0.165]')))
+EARS = json.loads(os.environ.get('AH_EARS', '[[-42,52,0.36],[42,52,0.36]]'))
+def fill_ears(m, v):
+    """round 2: the painted hair is cut round the animal's EARS (the ear is not hair): those notches become tunnels through the visual hull (a flat panel / a waist at ear height). Fill the notches (closing, inside a disk around each ear root); the ears come out in FRONT of the hair at run time (hullHair.ts ear holes of the wearer's own head fit)."""
+    if os.environ.get('AH_EARFILL', '1') != '1': return m
+    R_ = 26; yy, xx = np.ogrid[-R_:R_ + 1, -R_:R_ + 1]; D = (xx * xx + yy * yy) <= R_ * R_
+    cl = ndi.binary_closing(np.pad(m, R_ + 2), D)[R_ + 2:-R_ - 2, R_ + 2:-R_ - 2]; zone = np.zeros_like(m); rr, cc = np.ogrid[:m.shape[0], :m.shape[1]]
+    for az, el, rad in EARS:
+        a, e = np.radians(az), np.radians(el); d = np.array([np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)]); P = HC + HR * d
+        col = FC_ + P[0] * S_ if v == 0 else (SC_ - P[2] * S_ if v == 1 else BC_ - P[0] * S_); row = GR_ - P[1] * S_; rad_px = rad * HR[0] * S_ * 1.5
+        zone |= ((rr - row) ** 2 + (cc - col) ** 2) <= rad_px ** 2
+    return m | (cl & zone)
+def tie_ok(c, m):
+    # a tie / bow ball: compact (fills > 55 % of its bbox), 20..90 px wide and high, above the shoulders, touching the hair mask
+    ys, xs = np.where(c); h, w = np.ptp(ys) + 1, np.ptp(xs) + 1
+    return c.sum() >= 40 and 12 <= h <= 90 and 12 <= w <= 90 and c.sum() / (h * w) > 0.55 and ys.max() < 330 and ring_hair(c, m) >= 0.45
 def masks(path, bald=None):
     A = np.asarray(Image.open(path).convert('RGB')).astype(float); H, S, V = hsv(A)
     key = (H > 8) & (H < 54) & (S > 52) & (V > 55) & (V < 235)
@@ -21,14 +40,14 @@ def masks(path, bald=None):
     pink = lambda h_, s_, v_: ((h_ > 330) | (h_ < 8)) & (s_ > 62) & (v_ > 225)
     tie = pink(H, S, V) & (rows < 400)
     if bald: bph, bps, bpv = hsv(Bd); tie &= ~ndi.binary_dilation(((bph > 320) | (bph < 10)) & (bps > 40) & (bpv > 150), iterations=5)
-    tie = ndi.binary_opening(tie, iterations=1)
+    yy_, xx_ = np.ogrid[-7:8, -7:8]; tie = ndi.binary_opening(tie, (xx_ * xx_ + yy_ * yy_) <= 49)   # balls (~34 px) survive, strips / ear edges (< 14 px wide) do not
     dark = np.zeros(A.shape[:2], bool)
     if bald:
         dark = ndi.binary_dilation((Bd.max(axis=2) < 95) & (rows < 400), iterations=4)   # the sunglasses lenses of the bald sheet (+ mouth): never hair (fill_holes below would otherwise merge them into the mask)
     out = []; ties = []
     for v in range(3):
         m = key[:, v * 512:(v + 1) * 512]; t = tie[:, v * 512:(v + 1) * 512]
-        lt, nt = ndi.label(t); t = np.isin(lt, [i for i in range(1, nt + 1) if (lt == i).sum() >= 40 and ndi.binary_dilation(lt == i, iterations=14, ).__and__(m).any()]) if nt else t; m = m | ndi.binary_dilation(t, iterations=2)   # only ties that touch hair
+        lt, nt = ndi.label(t); t = np.isin(lt, [i for i in range(1, nt + 1) if tie_ok(lt == i, m)]) if nt else t; m = m | ndi.binary_dilation(t, iterations=2)   # only ties that touch hair
         m = ndi.binary_opening(m, iterations=1); m = ndi.binary_closing(np.pad(m, 20), iterations=12)[20:-20, 20:-20]
         # stray-bit cleanup: thin sticks (the bald sheet's glasses arm / whisker / strand fringe) are NOT hair: opening with a disk of radius OPEN_R px removes everything narrower than 2R + 1 px, then only what is still connected to a big body stays
         R = int(os.environ.get('AH_OPEN', 3)); yy, xx = np.ogrid[-R:R + 1, -R:R + 1]; disk = (xx * xx + yy * yy) <= R * R
@@ -40,6 +59,7 @@ def masks(path, bald=None):
                 ys, xs = np.where(lab == i)
                 if len(ys) > 700 and ys.min() < 330: ids.append(i)
             m = np.isin(lab, ids)
+        m = fill_ears(m, v)
         m = ndi.binary_fill_holes(m); m = ndi.binary_dilation(m, iterations=2); m &= ~dark[:, v * 512:(v + 1) * 512]
         out.append(m); ties.append(ndi.binary_dilation(t, iterations=1) & m)
     return A, out, ties

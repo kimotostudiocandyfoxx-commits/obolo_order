@@ -28,8 +28,20 @@ def hull(md, d=0.0065, head_k=0.93):
     hf = sample(SF, FC + X * S, row) & (Z < -0.01); hb = sample(SB, (BC - 1024) - X * S, row) & (Z > 0.01)
     # the side view cannot see through the near side of the head: inside the head's own silhouette it says nothing about the hair around the head (a bare ear / sideburn patch must not carve a slab through the whole head)
     SF0, SS0, SB0 = bodysil(); headrow = (np.arange(1024)[:, None] < GROUND - HEADY * S)
-    s = s | (sample(SS0 & headrow, (SC - 512) - Z * S, row) & (Z < 0.02) & (np.abs(X - HEAD_C[0]) < HEAD_R[0] * 0.95))   # only inside the head's own width: tails / locks beside the head are not filled (that made a horizontal slab at the head-bottom level)
+    rr0 = np.sqrt(((X - HEAD_C[0]) / HEAD_R[0]) ** 2 + ((Y - HEAD_C[1]) / HEAD_R[1]) ** 2 + ((Z - HEAD_C[2]) / HEAD_R[2]) ** 2)
+    s = s | (sample(SS0 & headrow, (SC - 512) - Z * S, row) & (Z < 0.02) & (np.abs(X - HEAD_C[0]) < HEAD_R[0] * 0.95) & (rr0 < 1.12))   # round 2: only INSIDE a thin skin around the head ellipsoid (the old box left square slabs / a horizontal band outside it)   # only inside the head's own width: tails / locks beside the head are not filled (that made a horizontal slab at the head-bottom level)
     occ = (f | hf) & (b | hb) & s
+    if os.environ.get('AH_ROUND') == '1':
+        # round 2 (big round hair: afro, odango): the visual hull of a ROUND shape from three orthographic silhouettes is a boxy tri-cylinder with flat faces. Roundness prior: per height row the cross-section is an ellipse spanning the front extent (x) and side extent (z) of that row
+        sl_ = float(os.environ.get('AH_ROUND_SLACK', 1.04)); xs_c = np.zeros(len(ys)); xs_h = np.ones(len(ys)); zs_c = np.zeros(len(ys)); zs_h = np.ones(len(ys))
+        for j_, yv in enumerate(ys):
+            r_ = int(round(GROUND - yv * S)); r_ = min(max(r_, 0), 1023)
+            cf = np.where(F[r_])[0]; cs = np.where(Sd[r_])[0]
+            if len(cf) < 3 or len(cs) < 3: continue
+            x0, x1 = (cf.min() - FC) / S, (cf.max() - FC) / S; z0, z1 = ((SC - 512) - cs.max()) / S, ((SC - 512) - cs.min()) / S
+            xs_c[j_], xs_h[j_], zs_c[j_], zs_h[j_] = (x0 + x1) / 2, max((x1 - x0) / 2, 1e-3), (z0 + z1) / 2, max((z1 - z0) / 2, 1e-3)
+        ell = (((X - xs_c[None, :, None]) / xs_h[None, :, None]) ** 2 + ((Z - zs_c[None, :, None]) / zs_h[None, :, None]) ** 2) <= sl_ ** 2
+        occ &= ell
     # head cover: wherever the (dilated) masks say 'hair' the hair must at least wrap the head surface (the painted hair can be thinner than the 3D head): a thin shell around the head ellipsoid
     fd, bd, sd = [ndi.binary_dilation(m, iterations=8) for m in (F, B, Sd)]
     rr = np.sqrt(((X - HEAD_C[0]) / HEAD_R[0]) ** 2 + ((Y - HEAD_C[1]) / HEAD_R[1]) ** 2 + ((Z - HEAD_C[2]) / HEAD_R[2]) ** 2)
@@ -53,14 +65,14 @@ def hull(md, d=0.0065, head_k=0.93):
         sz = ndi.sum(occ, lab, range(1, n + 1)); mx = sz.max(); occ = np.isin(lab, [i + 1 for i, v in enumerate(sz) if v > 150 and v > 0.04 * mx])   # only real parts (head cap, tails); fragments < 4 % of the biggest component go
     ties = []
     if all(os.path.exists(f'{md}/tie{v}.png') for v in range(3)):
-        T3 = [ndi.binary_dilation(np.asarray(Image.open(f'{md}/tie{v}.png')) > 127, iterations=k) for v, k in ((0, 3), (1, 8), (2, 3))]
-        tv = sample(T3[2], (BC - 1024) - X * S, row) & sample(T3[1], (SC - 512) - Z * S, row) & ndi.binary_dilation(occ, iterations=3)   # a tie ball: back x side views (the generated FRONT view often puts the tie at a different height)
-        lt, nt = ndi.label(ndi.binary_opening(tv)) if tv.any() else (None, 0)
-        for i in range(1, nt + 1):
-            idx = np.argwhere(lt == i)
-            if len(idx) < 8: continue
-            c = idx.mean(0); r = (3 * len(idx) / (4 * np.pi)) ** (1 / 3) * d * 1.0
-            ties.append([round(float(xs[0] + c[0] * d), 4), round(float(ys[0] + c[1] * d), 4), round(float(zs[0] + c[2] * d), 4), round(float(max(r, 0.012)), 4)])
+        # ties / bows: each BACK-view tie blob gives x, y (the generated FRONT view often puts a tie at another height); the SIDE view blob at that height gives z. radius from the back blob area.
+        TB = np.asarray(Image.open(f'{md}/tie2.png')) > 127; TS = np.asarray(Image.open(f'{md}/tie1.png')) > 127; lb, nb = ndi.label(TB)
+        for i in range(1, nb + 1):
+            ys_, xs_ = np.where(lb == i)
+            if len(ys_) < 120: continue
+            cy, cx = ys_.mean(), xs_.mean(); sy, sx = np.where(TS & (np.abs(np.arange(1024)[:, None] - cy) < 14))
+            if len(sy) < 40: continue
+            ties.append([round(float(((BC - 1024) - cx) / S), 4), round(float((GROUND - cy) / S), 4), round(float(((SC - 512) - sx.mean()) / S), 4), round(float(np.sqrt(len(ys_) / np.pi) / S), 4)])
         ties = sorted(ties, key=lambda t: -t[3])[:4]
     hull.ties = ties
     return xs, ys, zs, occ

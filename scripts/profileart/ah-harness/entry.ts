@@ -47,5 +47,6 @@ async function setHair(h: any) {
     const d = o.dist ?? fitDist(cam.fov, W / H); const y = o.y ?? 0.52, x = o.x ?? 0; cam.position.set(x, y, d); cam.lookAt(x, y, 0);
     renderer.render(scene, cam); return renderer.info.render;
   },
+  hairObj: () => hairObj,
   info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures }),
 };
