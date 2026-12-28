@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
@@ -7,9 +7,12 @@ import { readGlb } from '../../../../scripts/profileart/rig/glb.mjs';
 // @ts-expect-error plain node script (no types)
 import { BONE_NAMES as MJS_BONES, BONES as MJS_BONE_DEFS } from '../../../../scripts/profileart/rig/skeleton.mjs';
 import { PROFILE_ANIMAL_IDS } from '@/lib/profile/defaultProfile';
+import { STORY_CHARACTERS } from './story';
 import { BONE_DEFS, BONE_INDEX, BONE_NAMES, NB, dimsFromRest, type RigDims, type V3 } from './skeleton';
 import { footTrack, gaitParams, runMixOf, solveGait } from './gait';
 import { Locomotion } from './locomotion';
+// the 8 profile animals + the story fox once its model exists (same skeleton, same checks)
+const RIGGED_IDS = [...PROFILE_ANIMAL_IDS, ...STORY_CHARACTERS.filter((c) => existsSync(resolve(__dirname, `../../public/animal3d/${c}.glb`)))] as string[];
 
 const DIR = resolve(__dirname, '../../public/animal3d');
 type Glb = { json: { nodes: { name: string; translation?: number[]; children?: number[]; extras?: { tip?: V3 } }[]; skins: { joints: number[]; extras?: { gait?: Record<string, number> } }[]; meshes: unknown[]; materials: unknown[]; accessors: { count: number }[] }; position: Float32Array; uv: Float32Array; index: Uint16Array | Uint32Array; acc(i: number): Float32Array | Uint8Array };
@@ -34,7 +37,7 @@ describe('skeleton', () => {
 });
 
 describe('rigged assets', () => {
-  for (const a of PROFILE_ANIMAL_IDS) {
+  for (const a of RIGGED_IDS) {
     const g = load(a); const at = attrs(g);
     it(`${a}: one mesh / material / skin, 27 joints, same names`, () => {
       expect(g.json.meshes.length).toBe(1); expect(g.json.materials.length).toBe(1); expect(g.json.skins.length).toBe(1);
@@ -72,7 +75,7 @@ function fkFeet(a: string) {
 }
 
 describe('gait', () => {
-  for (const a of PROFILE_ANIMAL_IDS) {
+  for (const a of RIGGED_IDS) {
     it(`${a}: the cycle closes and is continuous`, () => {
       const d = dimsOf(a);
       for (const v of [0.4, 1.0, 1.8, 2.8]) {

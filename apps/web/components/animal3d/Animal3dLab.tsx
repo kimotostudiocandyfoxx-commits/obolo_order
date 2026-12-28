@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
 import { PROFILE_ANIMAL_IDS, type ProfileAnimalId } from '@/lib/profile/defaultProfile';
+import { STORY_CHARACTERS } from '@/lib/animal3d-rig/story';
 import { LOOK_IDS, LOOK_JA, type LookId } from '@/lib/profile/looksOverlay';
 import { loadAnimal3d, type Animal3d } from '@/lib/animal3d/loadAnimal';
 
@@ -13,7 +14,9 @@ const pick = <T extends string>(v: string | null, all: readonly T[], d: T): T =>
 export function Animal3dLab() {
   const host = useRef<HTMLDivElement>(null);
   const q = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
-  const [animal, setAnimal] = useState<ProfileAnimalId>(pick(q.get('animal'), PROFILE_ANIMAL_IDS, 'dog'));
+  const [animal, setAnimal] = useState<ProfileAnimalId>(pick(q.get('animal'), [...PROFILE_ANIMAL_IDS, ...STORY_CHARACTERS] as unknown as readonly ProfileAnimalId[], 'dog')); // ?animal=fox: the story fox (not a profile animal), listed once /animal3d/fox.glb exists
+  const [story, setStory] = useState<ProfileAnimalId[]>([]);
+  useEffect(() => { STORY_CHARACTERS.forEach((c) => void fetch(`/animal3d/${c}.glb`, { method: 'HEAD' }).then((r) => { if (r.ok) setStory((x) => [...x, c as unknown as ProfileAnimalId]); }).catch(() => {})); }, []);
   const [colour, setColour] = useState<MemberColorId>(pick(q.get('color'), MEMBER_COLOR_IDS, 'sakura'));
   const [look, setLook] = useState<LookId | null>(q.get('look') === 'none' ? null : pick(q.get('look'), LOOK_IDS, 'normal'));
   const [info, setInfo] = useState('');
@@ -57,7 +60,7 @@ export function Animal3dLab() {
       <div ref={host} style={{ position: 'absolute', inset: 0 }} data-animal3d={`${animal}-${colour}-${look ?? 'none'}`} />
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 8, display: 'grid', gap: 6, background: 'rgba(243,236,217,.85)' }}>
         <div style={{ fontSize: 11, color: '#6b5a3c' }}>{info}</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{PROFILE_ANIMAL_IDS.map((a) => <button key={a} style={btn(a === animal)} onClick={() => setAnimal(a)}>{a}</button>)}</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{[...PROFILE_ANIMAL_IDS, ...story].map((a) => <button key={a} style={btn(a === animal)} onClick={() => setAnimal(a)}>{a}</button>)}</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{MEMBER_COLOR_IDS.map((c) => <button key={c} style={btn(c === colour)} onClick={() => setColour(c)}>{c}</button>)}</div>
         <div style={{ display: 'flex', gap: 4 }}>{[null, ...LOOK_IDS].map((l) => <button key={l ?? 'none'} style={btn(l === look)} onClick={() => setLook(l)}>{l ? LOOK_JA[l] : 'なし'}</button>)}</div>
       </div>
