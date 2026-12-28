@@ -602,3 +602,9 @@
 - 2026-12-28T07:26 h3d: ah-cat-sweep: image ok ¥8.63 (cost field 0.055653) 1536x1024, 156006 bytes (ledger ¥272.36)
 - 2026-12-28T07:27 h3d: ah-cat-bun: image ok ¥8.61 (cost field 0.055548) 1536x1024, 138248 bytes (ledger ¥280.97)
 - 2026-12-28T07:27 h3d: run done: ¥34.4; ledger ¥280.97 of ¥298.3
+- 2026-12-28T08:09 h3d: 4 job(s) to make: ah-cat-short, ah-cat-afro, ah-cat-braids, ah-cat-hime; estimate ¥38.0; run cap ¥40; ledger ¥280.97; total cap ¥360
+- 2026-12-28T08:09 h3d: ah-cat-short: image ok ¥8.62 (cost field 0.055628) 1536x1024, 152158 bytes (ledger ¥289.59)
+- 2026-12-28T08:10 h3d: ah-cat-afro: image ok ¥8.62 (cost field 0.055623) 1536x1024, 169916 bytes (ledger ¥298.21)
+- 2026-12-28T08:10 h3d: ah-cat-braids: image ok ¥8.63 (cost field 0.055663) 1536x1024, 149946 bytes (ledger ¥306.84)
+- 2026-12-28T08:11 h3d: ah-cat-hime: image ok ¥8.62 (cost field 0.055598) 1536x1024, 151182 bytes (ledger ¥315.46)
+- 2026-12-28T08:11 h3d: run done: ¥34.5; ledger ¥315.46 of ¥360
