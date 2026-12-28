@@ -1,5 +1,5 @@
 {
- "yen": 71.33,
+ "yen": 114.08,
  "entries": [
   {
    "id": "humansheet",
@@ -24,6 +24,36 @@
    "kind": "image",
    "yen": 8.58,
    "usd": 0.055358
+  },
+  {
+   "id": "hs-bob",
+   "kind": "image",
+   "yen": 8.55,
+   "usd": 0.055178
+  },
+  {
+   "id": "hs-ponytail",
+   "kind": "image",
+   "yen": 8.56,
+   "usd": 0.055198
+  },
+  {
+   "id": "hs-undercut",
+   "kind": "image",
+   "yen": 8.54,
+   "usd": 0.055123
+  },
+  {
+   "id": "hs-curly",
+   "kind": "image",
+   "yen": 8.55,
+   "usd": 0.055138
+  },
+  {
+   "id": "hs-pixie",
+   "kind": "image",
+   "yen": 8.55,
+   "usd": 0.055173
   }
  ],
  "capYen": 150
