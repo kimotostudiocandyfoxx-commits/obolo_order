@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SharedRenderer, gpuBytesPerSpecies, MOUTH_ATLAS_BYTES, type Tile } from '@/lib/chat3d/sharedRenderer';
 import { loadAvatar, type Avatar, type AvatarSpec } from '@/lib/chat3d/avatar';
-import { SnapshotCache } from '@/lib/chat3d/snapshotCache';
+import { SnapshotCache, snapKey } from '@/lib/chat3d/snapshotCache';
 import { analyserLevel, envAt, makeTestVoice, planSyllables, type TestVoice } from '@/lib/chat3d/lipsync';
 import { MOUTH_STATES, type MouthState } from '@/lib/chat3d/mouth';
 import { EMOTES, type Emote } from '@/lib/chat3d/motion3d';
@@ -35,15 +35,15 @@ export function Chat3dLab() {
     const rdpr = scenario === 'list' ? 1 : Math.min(2, dpr); const sr = scenario === 'list' ? new SharedRenderer(256, 256) : new SharedRenderer(Math.round(W * rdpr), Math.round(H * rdpr)); const cache = new SnapshotCache(24 * 1024 * 1024, q.get('persist') !== '0');
     const pool = new Map<string, Avatar>(); const loaded = new Set<string>();
     const get = async (spec: AvatarSpec, key: string) => { let a = pool.get(key); if (!a) { a = await loadAvatar(spec, { phase: key.length }); sr.measureFill(a); pool.set(key, a); loaded.add(spec.kind); } return a; };
-    const frameMs: number[] = [], renderMs: number[] = []; const metricsExtra: Record<string, unknown> = {}; let raf = 0; let ttfa = -1;
+    const frameMs: number[] = [], renderMs: number[] = [], updMs: number[] = []; const metricsExtra: Record<string, unknown> = {}; let raf = 0; let ttfa = -1;
     let voice: { v: TestVoice; ctx: AudioContext } | null = null; const buf = new Float32Array(1024);
     const hud = document.createElement('div'); hud.style.cssText = `display:${q.get('hud') === '1' ? 'block' : 'none'};position:absolute;left:6px;bottom:6px;background:rgba(255,248,232,.8);padding:2px 4px;font:11px monospace;color:#4a3d27;z-index:5;pointer-events:none;white-space:pre`; el.appendChild(hud);
     const heap = () => ((performance as unknown as { memory?: Mem }).memory?.usedJSHeapSize ?? 0) / 1048576;
-    const gpuMB = () => { let b = 0; for (const k of loaded) b += gpuBytesPerSpecies('animal'); b += MOUTH_ATLAS_BYTES; b += sr.canvas.width * sr.canvas.height * 4 * (1 + 1) * 4; /* colour + depth/stencil, 4x MSAA */ return b / 1048576; };
+    const gpuMB = () => { let b = 0; for (const k of loaded) b += gpuBytesPerSpecies('animal'); b += MOUTH_ATLAS_BYTES; for (const a of pool.values()) b += a.boneBytes(); b += sr.canvas.width * sr.canvas.height * 4 * (1 + 1) * 4; /* colour + depth/stencil, 4x MSAA */ return b / 1048576; };
     const api: Record<string, unknown> = {
       scenario,
-      metrics: () => ({ scenario, dpr, view: [W, H], frame: { n: frameMs.length, avg: avg(frameMs), p95: pct(frameMs, 0.95), max: Math.max(0, ...frameMs) }, render: { n: renderMs.length, avg: avg(renderMs), p95: pct(renderMs, 0.95) }, heapMB: heap(), gpuMB: gpuMB(), info: sr.info(), ttfaMs: ttfa, cache: { ...cache.s, hitRate: cache.hitRate() }, ctx: { lost: sr.lostCount, restored: sr.restoredCount }, ...metricsExtra }),
-      resetFrames: () => { frameMs.length = 0; renderMs.length = 0; },
+      metrics: () => ({ scenario, dpr, view: [W, H], frame: { n: frameMs.length, avg: avg(frameMs), p95: pct(frameMs, 0.95), max: Math.max(0, ...frameMs) }, render: { n: renderMs.length, avg: avg(renderMs), p95: pct(renderMs, 0.95) }, update: { n: updMs.length, avg: avg(updMs), p95: pct(updMs, 0.95) }, skin: { skinned: [...pool.values()].filter((a) => a.skinned).length, avatars: pool.size, boneBytes: [...pool.values()].reduce((x, a) => x + a.boneBytes(), 0) }, heapMB: heap(), gpuMB: gpuMB(), info: sr.info(), ttfaMs: ttfa, cache: { ...cache.s, hitRate: cache.hitRate() }, ctx: { lost: sr.lostCount, restored: sr.restoredCount }, ...metricsExtra }),
+      resetFrames: () => { frameMs.length = 0; renderMs.length = 0; updMs.length = 0; },
       /** the test voice rendered offline as a 16-bit mono WAV (base64) for muxing into the evidence video: same plan / seed as the frame-stepped mouth */
       wav: async (sec: number) => { const sr0 = 22050, oc = new OfflineAudioContext(1, Math.round(sr0 * (sec + 0.1)), sr0); makeTestVoice(oc, sec + 0.1, { connectOut: true }).start(); const b = await oc.startRendering(); const d = b.getChannelData(0), n = d.length, out = new DataView(new ArrayBuffer(44 + n * 2)); const w = (o: number, t: string) => [...t].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, sr0, true); out.setUint32(28, sr0 * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * 2, true); for (let i = 0; i < n; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true); let bin = ''; const u8 = new Uint8Array(out.buffer); for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode(...u8.subarray(i, i + 8192)); return btoa(bin); },
       lose: (ms = 300) => sr.loseContextFor(ms), dropMem: () => cache.dropMemory(), clearAll: () => cache.clearAll(),
@@ -58,7 +58,7 @@ export function Chat3dLab() {
       const wrap = document.createElement('div'); wrap.style.cssText = 'position:absolute;inset:36px 0 0 0;overflow:auto;background:#f3ecd9'; el.appendChild(wrap);
       const rows = Array.from({ length: 20 }, (_, i) => ({ i, p: PROFILES[i % PROFILES.length], mine: i % 3 === 2, expr: (i % 5 === 0 ? 'smile' : i % 7 === 3 ? 'small' : 'closed') as MouthState, text: LINES[i % LINES.length] }));
       const coldMs: number[] = []; let seq = Promise.resolve();
-      const keyOf = (r: (typeof rows)[0]) => `${r.p.kind}|${r.p.color}|${r.expr}|bust|${px}|v1`;
+      const keyOf = (r: (typeof rows)[0]) => snapKey({ kind: r.p.kind, color: r.p.color, expr: r.expr, preset: 'bust', px });
       const draw = (c: HTMLCanvasElement, bm: ImageBitmap) => { const g = c.getContext('2d')!; g.clearRect(0, 0, c.width, c.height); g.drawImage(bm, 0, 0, c.width, c.height); };
       const paintRow = async (r: (typeof rows)[0], c: HTMLCanvasElement) => {
         const key = keyOf(r); const hit = await cache.get(key); if (dead) return; if (hit) { draw(c, hit); if (ttfa < 0) ttfa = performance.now() - t0; return; }
@@ -83,25 +83,29 @@ export function Chat3dLab() {
 
     if (scenario === 'room' || scenario === 'close') {
       const room = scenario === 'room'; const kind = (q.get('kind') as 'dog') ?? 'dog';
-      const specs: AvatarSpec[] = room ? [PROFILES[0], PROFILES[1], PROFILES[2], PROFILES[3]] : [{ ...(PROFILES.find((p) => p.kind === kind) ?? PROFILES[0]) }];
+      const specs: AvatarSpec[] = room ? [PROFILES[0], PROFILES[1], PROFILES[2], PROFILES[3]] : [{ ...(PROFILES.find((p) => p.kind === kind) ?? { kind, color: 'sakura' as const }) }];
       const speaking = room ? [true, true, false, false] : [true];
       const plans = specs.map((_, i) => planSyllables(30, 7 + i * 11));
       el.appendChild(sr.canvas); sr.canvas.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px`;
       const top = 34, avs: Avatar[] = []; let manual: MouthState | null = null; let tone = false; let tStart = 0; let last = 0;
       const BG = ['#fbe9d0', '#e6e0f7', '#dff0e4', '#f8e1e1'];
-      const tiles = (): Tile[] => avs.map((_, i) => { const cw = sr.canvas.width, ch = sr.canvas.height, th = ch - Math.round(top * rdpr); if (!room) return { avatar: avs[i], x: 0, y: Math.round(top * rdpr), w: cw, h: th, preset: 'head' as const, bg: BG[0] }; const w = Math.floor(cw / 2), h = Math.floor(th / 2); return { avatar: avs[i], x: (i % 2) * w, y: Math.round(top * rdpr) + Math.floor(i / 2) * h, w, h, preset: 'bust' as const, bg: BG[i] }; });
+      const tiles = (): Tile[] => avs.map((_, i) => { const cw = sr.canvas.width, ch = sr.canvas.height, th = ch - Math.round(top * rdpr); if (!room) return { avatar: avs[i], x: 0, y: Math.round(top * rdpr), w: cw, h: th, preset: (['full', 'bust', 'head'].includes(q.get('preset') ?? '') ? q.get('preset') : 'head') as 'head', bg: BG[0] }; const w = Math.floor(cw / 2), h = Math.floor(th / 2); return { avatar: avs[i], x: (i % 2) * w, y: Math.round(top * rdpr) + Math.floor(i / 2) * h, w, h, preset: 'bust' as const, bg: BG[i] }; });
       const names = specs.map((s, i) => `${s.kind}${speaking[i] ? ' (talking)' : ''}`);
       if (room) specs.forEach((_, i) => { const l = document.createElement('div'); l.textContent = names[i]; l.style.cssText = `position:absolute;left:${(i % 2) * (W / 2) + 6}px;top:${top + Math.floor(i / 2) * ((H - top) / 2) + 4}px;font:11px sans-serif;color:#4a3d27;z-index:4`; el.appendChild(l); });
       const level = (i: number, t: number) => { if (manual !== null && !room) return null; if (voice && !det && q.get('audio') === '1' && i === 0) return analyserLevel(voice.v.analyser, buf); return speaking[i] && (tone || room || det) ? envAt(plans[i], t) : 0; };
       const frame = (t: number, dt: number) => {
         const r0 = performance.now();
         avs.forEach((a, i) => { const l = level(i, t); if (l !== null) a.lipsync.feed(l, dt * 1000); else { a.lipsync.state = manual!; a.lipsync.level = manual === 'closed' ? 0 : manual === 'wide' ? 0.8 : 0.4; } a.update(t, dt); });
-        sr.renderTiles(tiles()); renderMs.push(performance.now() - r0);
+        updMs.push(performance.now() - r0); sr.renderTiles(tiles()); renderMs.push(performance.now() - r0);
         hud.textContent = avs.map((a, i) => `${names[i]}: ${a.lipsync.state} L${a.lipsync.level.toFixed(2)} w[${a.mouth?.w.map((x) => x.toFixed(2)).join(',')}]`).join('\n');
       };
       api.step = (t: number) => { const dt = 1 / 30; last = t; frame(t, dt); return { states: avs.map((a) => a.lipsync.state), levels: avs.map((a) => a.lipsync.level), raw: specs.map((_, i) => level(i, t)) }; };
       api.state = (s: MouthState | null) => { manual = s; };
       api.emote = (e: Emote, who = 0) => { avs[who]?.trigger(e, last); };
+      /** skeleton QA: one-shot clip, additive bone euler (rad), ground speed (heights / s) */
+      api.rigEmote = (n: 'nod' | 'shake' | 'wave' | 'bounce', who = 0) => { avs[who]?.rigEmote(n); };
+      api.bone = (b: Parameters<Avatar['setBoneAdd']>[0], e: [number, number, number] | null, who = 0) => { avs[who]?.setBoneAdd(b, e); };
+      api.move = (v: number, who = 0) => { avs[who]?.setMoveSpeed(v); };
       api.tone = async (on: boolean) => { tone = on; if (on && !voice && !det) await startAudio(plans[0]); if (!on && voice) { voice.v.stop(); void voice.ctx.close(); voice = null; } };
       api.redraw = () => { /* next frame redraws */ };
       void (async () => {

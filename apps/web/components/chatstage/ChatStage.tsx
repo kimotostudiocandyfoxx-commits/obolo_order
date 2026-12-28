@@ -11,6 +11,7 @@ import { planSpeech, shownAt, speechLevel, type SpeechPlan } from '@/lib/chatsta
 import { StageSound } from '@/lib/chatstage/audio';
 import { FIRST_LINES, GROUP_SCRIPT, MIC_TAKES, MOCK_ITEMS, ME, PARTNERS, REPLIES, SONG_REPLY, SONG_REPLY_LYRICS, SONG_REPLY_PERF, seedHistory, type Msg, type Person, type Say } from '@/lib/chatstage/script';
 import { lookOf, lookOfText, marksAt, mouthAt, reactionAt, type Look } from '@/lib/chatstage/sticker3d';
+import { danceBonesAt } from '@/lib/chatstage/boneDance';
 import { AUTO_DANCE, extraItem, resolveSticker } from '@/lib/chatstage/waza/catalog';
 import { sampleWaza, sfxBetween } from '@/lib/chatstage/waza/sample';
 import { performanceAt, perfSfx, planPerformance, type Performance } from '@/lib/chatstage/waza/perform';
@@ -32,7 +33,7 @@ type MarkKind = WazaMarkKind;
 import type { MarkKind as OldMark } from '@/lib/moonchat/adapter';
 
 export type MockOutcome = 'ok' | 'fail' | 'short' | 'flagged';
-export type StageProps = { scene: 'one' | 'group'; reduced?: boolean; outcome?: MockOutcome; sound?: boolean; /** simulated keyboard height (tests; the real one comes from visualViewport) */ kbSim?: number; safe?: { top: number; bottom: number }; autoplay?: boolean; onBack?: () => void; /** older lines to start with (history scroll) */ hist?: number; /** how the sticker names are shown (v1 caption under each icon, v2 chosen name above, v3 chips); default v1 */ stickerLabel?: LabelVariant; /** lab: start with the camera at this state (0 listening, 1 speaking, 2 singing) */ cam?: number; /** lab: ?styles=test shows the test styles (7頭身, ちび ...); the product has only ふつう */ testStyles?: boolean; /** 'fake' (lab: a scripted recogniser), 'real' (the browser's), 'denied', 'unsupported' */ mic?: 'fake' | 'real' | 'denied' | 'unsupported' };
+export type StageProps = { scene: 'one' | 'group'; /** lab only: the animal kinds of the partners (and `me` as the 4th), e.g. ['koala','deer','sheep'] */ kinds?: string[]; reduced?: boolean; outcome?: MockOutcome; sound?: boolean; /** simulated keyboard height (tests; the real one comes from visualViewport) */ kbSim?: number; safe?: { top: number; bottom: number }; autoplay?: boolean; onBack?: () => void; /** older lines to start with (history scroll) */ hist?: number; /** how the sticker names are shown (v1 caption under each icon, v2 chosen name above, v3 chips); default v1 */ stickerLabel?: LabelVariant; /** lab: start with the camera at this state (0 listening, 1 speaking, 2 singing) */ cam?: number; /** lab: ?styles=test shows the test styles (7頭身, ちび ...); the product has only ふつう */ testStyles?: boolean; /** 'fake' (lab: a scripted recogniser), 'real' (the browser's), 'denied', 'unsupported' */ mic?: 'fake' | 'real' | 'denied' | 'unsupported' };
 type Line = { id: number; who: string; mine: boolean; plan: SpeechPlan; /** the mouth's plan (a line of yours shows at once but is still "said") */ mouth: SpeechPlan; t0: number; speaker: 'self' | number };
 type SongRun = { plan: SongPlan; t0: number; singer: 'self' | number; preview: boolean; stop: () => void; msgId: number | null; perf: Performance; lastTs: number };
 /** what a sticker plays on a figure: an emotion look (default), a dance for a moment, or a わざ script */
@@ -63,7 +64,9 @@ export function ChatStage(props: StageProps) {
   const variant = props.stickerLabel ?? LABEL_DEFAULT;
   const box = useMemo(() => stageBox({ w: size.w, h: size.h, safeTop: safe.top, safeBottom: safe.bottom }, LABEL_H[variant], STYLE_ROW_H), [size.w, size.h, safe.top, safe.bottom, variant]);
   const stickers = useMemo(() => stickerRow(stageStickers(), false), []); const songStickers = useMemo(() => stickerRow(stageStickers(), true), []); const styles = useMemo(() => styleRow(!!props.testStyles), [props.testStyles]);
-  const cast: Person[] = useMemo(() => (scene === 'group' ? PARTNERS : [PARTNERS[0]]), [scene]);
+  const partnersAll: Person[] = useMemo(() => (props.kinds?.length ? PARTNERS.map((p, i) => ({ ...p, spec: { ...p.spec, kind: (props.kinds![i] ?? p.spec.kind) as Person['spec']['kind'] } })) : PARTNERS), [props.kinds]);
+  const meP: Person = useMemo(() => (props.kinds?.[3] ? { ...ME, spec: { ...ME.spec, kind: props.kinds[3] as Person['spec']['kind'] } } : ME), [props.kinds]);
+  const cast: Person[] = useMemo(() => (scene === 'group' ? partnersAll : [partnersAll[0]]), [scene, partnersAll]);
   const names = useMemo(() => Object.fromEntries([...PARTNERS, ME].map((p) => [p.id, p.name])), []);
 
   const [flowS, dispatch] = useReducer(flow, START); const mode = flowS.mode;
@@ -98,7 +101,7 @@ export function ChatStage(props: StageProps) {
     const res = resolveSticker(slot); const t0 = clock(); const sound0 = sound.current; void sound0;
     if (res.kind === 'waza') { st.current.react.set(who, { look: res.look, marks: [], t0, dur: res.waza.dur, waza: res.waza, last: -0.01 }); return res.waza.dur; }
     if (res.kind === 'dance') { st.current.react.set(who, { look: lookOf('happy'), marks: [], t0, dur: 2.8, dance: res.dance, last: -0.01 }); return 2.8; }
-    const r = lookOfText(text, slot); st.current.react.set(who, { look: r.look, marks: r.marks, t0, dur: r.look.dur, last: -0.01 }); return r.look.dur;
+    const r = lookOfText(text, slot); st.current.react.set(who, { look: r.look, marks: r.marks, t0, dur: r.look.dur, last: -0.01 }); st.current.stage?.rigEmote(who, r.look.move); return r.look.dur;
   }, []);
 
   // ---- a line: the partner's types out (skippable) while the mouth follows and the sticker's reaction plays; yours shows at once (sent <= 1 s) and your avatar "says" it with the camera turned ----
@@ -134,7 +137,7 @@ export function ChatStage(props: StageProps) {
   useEffect(() => {
     if (size.w < 10 || !hostRef.current) return; let dead = false; const s = st.current; const host = hostRef.current;
     const stage = new Stage3d({ w: size.w, h: box.height, dpr: window.devicePixelRatio || 1 }); host.innerHTML = ''; host.appendChild(stage.canvas); s.stage = stage;
-    void stage.setCast(cast.map((c) => c.spec), ME.spec).then(() => { if (dead) return; stage.setPlan(stagePlanNow); s.plan = stagePlanNow; if (props.cam) { s.cam = { from: props.cam, to: props.cam, t0: 0, k: props.cam }; s.holds.add('lab'); setTurned(true); } setReady(true); });
+    void stage.setCast(cast.map((c) => c.spec), meP.spec).then(() => { if (dead) return; stage.setPlan(stagePlanNow); s.plan = stagePlanNow; if (props.cam) { s.cam = { from: props.cam, to: props.cam, t0: 0, k: props.cam }; s.holds.add('lab'); setTurned(true); } setReady(true); });
     return () => { dead = true; cancelAnimationFrame(s.raf); stage.dispose(); s.stage = null; setReady(false); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cast, size.w]);
@@ -144,7 +147,7 @@ export function ChatStage(props: StageProps) {
     const loop = () => {
       s.raf = requestAnimationFrame(loop); const t = clock(); const dt = Math.min(0.1, t - s.last); s.last = t; const song = s.song; const ln = s.line; const rd = s.reduced;
       s.cam.k = turnK(s.cam.from, s.cam.to, t - s.cam.t0, rd); stage.setTurn(s.cam.k);
-      stage.partners.forEach((a) => { a.level = 0; a.extra = null; a.forced = null; }); if (stage.self) { stage.self.extra = null; stage.self.level = 0; stage.self.forced = null; }
+      stage.partners.forEach((a) => { a.level = 0; a.extra = null; a.bones = null; a.forced = null; }); if (stage.self) { stage.self.extra = null; stage.self.bones = null; stage.self.level = 0; stage.self.forced = null; }
       // the sticker's reaction (body, held mouth, loudness scale, marks) of whoever has one running: an emotion look, a dance for a moment, or a わざ script
       const marks: { who: 'self' | number; kind: MarkKind; k: number; i: number; side?: 1 | -1; size?: number }[] = []; const amp = new Map<'self' | number, number>(); let hint: { follow: number; zoom: number; orbit?: number; who: 'self' | number } = { follow: 0, zoom: 1, orbit: 0, who: 'self' };
       for (const [who, r] of s.react) {
@@ -155,7 +158,7 @@ export function ChatStage(props: StageProps) {
           for (const m of f.marks) marks.push({ who, kind: m.kind, k: m.k, i: m.i, side: m.side, size: m.size });
           for (const c of sfxBetween(r.waza, r.last, tt)) { sound.current.sfx(c.id, c.vol); s.sfxLog.push(c.id); } r.last = tt;
         } else if (r.dance) {
-          amp.set(who, 1); if (!song) a.extra = fadePose(dancePose(r.dance, tt + SONG.leadIn, { beat: BEAT_NOW }, 0.7, rd, 1, who === 'self' ? 1.5 : 1), 1 - easeS((tt - (r.dur - 0.4)) / 0.4));
+          amp.set(who, 1); if (!song) { a.extra = fadePose(dancePose(r.dance, tt + SONG.leadIn, { beat: BEAT_NOW }, 0.7, rd, 1, who === 'self' ? 1.5 : 1), 1 - easeS((tt - (r.dur - 0.4)) / 0.4)); a.bones = danceBonesAt(r.dance, tt + SONG.leadIn, { beat: BEAT_NOW }, 0.7, rd, 1, a.avatar.spec.kind); }
           if (tt < 0.1 && !s.sfxLog.includes('dance')) s.sfxLog.push('dance');
         } else {
           const mo = mouthAt(r.look, tt); amp.set(who, mo.amp); if (!song) { a.extra = reactionAt(r.look, tt, rd); if (mo.state) a.forced = mo.state; }
@@ -172,8 +175,8 @@ export function ChatStage(props: StageProps) {
           const li = lineIndexAt(song.plan, ts); if (li !== s.lyricN) { s.lyricN = li; setLyricIdx(li); }
           // the SINGER performs the chosen sticker + style (an intro / finish わざ, a dance, an emotion on the beat); everyone else dances the song's own dance, as before
           const sf = song.singer === 'self'; const mine = performanceAt(song.perf, ts, { level: lv, reduced: rd, side: 1, amp: 1.7 });
-          if (stage.self) stage.self.extra = sf ? mine.pose : dancePose(song.plan.dance, ts, song.plan, lv, rd, 1, 1.7);
-          if (!song.preview) stage.partners.forEach((a, i) => { a.extra = song.singer === i ? performanceAt(song.perf, ts, { level: lv, reduced: rd, side: 1 }).pose : dancePose(song.plan.dance, ts - 0.12 * (i + 1), song.plan, lv, rd, i % 2 ? -1 : 1); });
+          if (stage.self) { stage.self.extra = sf ? mine.pose : dancePose(song.plan.dance, ts, song.plan, lv, rd, 1, 1.7); stage.self.bones = danceBonesAt(song.plan.dance, ts, song.plan, lv, rd, 1, stage.self.avatar.spec.kind); }
+          if (!song.preview) stage.partners.forEach((a, i) => { a.bones = danceBonesAt(song.plan.dance, ts - 0.12 * (i + 1), song.plan, lv, rd, i % 2 ? -1 : 1, a.avatar.spec.kind); a.extra = song.singer === i ? performanceAt(song.perf, ts, { level: lv, reduced: rd, side: 1 }).pose : dancePose(song.plan.dance, ts - 0.12 * (i + 1), song.plan, lv, rd, i % 2 ? -1 : 1); });
           const fr = sf ? mine : typeof song.singer === 'number' ? performanceAt(song.perf, ts, { level: lv, reduced: rd, side: 1 }) : mine;
           for (const m of fr.marks) marks.push({ who: song.singer, kind: m.kind, k: m.k, i: m.i, side: m.side, size: m.size }); if (fr.cam.follow > 0 || fr.cam.zoom !== 1 || fr.cam.orbit !== 0) hint = { ...fr.cam, who: song.singer };
           for (const c of perfSfx(song.perf, song.lastTs, ts)) { sound.current.sfx(c.id, c.vol); s.sfxLog.push(c.id); } song.lastTs = ts;
@@ -194,7 +197,7 @@ export function ChatStage(props: StageProps) {
       if (cast.length > 1) setPlates((o) => { const n = stage.partners.map((a) => stage.project(a, -0.02)); return o.length === n.length && o.every((p, i) => Math.abs(p.x - n[i].x) < 0.5 && Math.abs(p.y - n[i].y) < 0.5) ? o : n; });
     };
     s.raf = requestAnimationFrame(loop);
-    (window as unknown as { __stage?: unknown }).__stage = { t: () => clock(), info: () => stage.info(), state: () => ({ sendMs: s.sendMs, mode: flowRef.current.mode, speaker: s.speaker, song: !!s.song, turn: s.cam.k, turnTo: s.cam.to, holds: [...s.holds], react: [...s.react.keys()].map(String), reactAge: [...s.react.values()].map((r) => +(clock() - r.t0).toFixed(2)), songAge: s.song ? +(clock() - s.song.t0).toFixed(2) : null, reactKinds: [...s.react.values()].map((r) => (r.waza ? `waza:${r.waza.id}` : r.dance ? `dance:${r.dance}` : `look:${r.look.id}`)), styles: [...s.styles.entries()].map(([k, v]) => `${k}:${v.id}`), hint: s.hint, sfx: s.sfxLog.slice(-8), perf: s.song ? { kind: s.song.perf.kind, sticker: s.song.perf.sticker, style: s.song.perf.style, dance: s.song.perf.dance, segs: s.song.perf.segments.map((x) => ({ what: x.what, t0: +x.t0.toFixed(2), t1: +x.t1.toFixed(2) })), seconds: s.song.plan.seconds } : null }), canvasRect: () => stage.canvas.getBoundingClientRect().toJSON(), beat: () => (s.song ? beatAt(s.song.plan, clock() - s.song.t0) : null), dance: () => s.song?.plan.dance ?? null, headRects: () => ({ partners: stage.partners.map((a) => stage.project(a, 0.95)), self: stage.self ? stage.project(stage.self, 0.95) : null, feetSelf: stage.self ? stage.project(stage.self, 0) : null, feetPartner: stage.partners[0] ? stage.project(stage.partners[0], 0) : null }) };
+    (window as unknown as { __stage?: unknown }).__stage = { t: () => clock(), info: () => stage.info(), skin: () => stage.skin(), state: () => ({ sendMs: s.sendMs, mode: flowRef.current.mode, speaker: s.speaker, song: !!s.song, turn: s.cam.k, turnTo: s.cam.to, holds: [...s.holds], react: [...s.react.keys()].map(String), reactAge: [...s.react.values()].map((r) => +(clock() - r.t0).toFixed(2)), songAge: s.song ? +(clock() - s.song.t0).toFixed(2) : null, reactKinds: [...s.react.values()].map((r) => (r.waza ? `waza:${r.waza.id}` : r.dance ? `dance:${r.dance}` : `look:${r.look.id}`)), styles: [...s.styles.entries()].map(([k, v]) => `${k}:${v.id}`), hint: s.hint, sfx: s.sfxLog.slice(-8), perf: s.song ? { kind: s.song.perf.kind, sticker: s.song.perf.sticker, style: s.song.perf.style, dance: s.song.perf.dance, segs: s.song.perf.segments.map((x) => ({ what: x.what, t0: +x.t0.toFixed(2), t1: +x.t1.toFixed(2) })), seconds: s.song.plan.seconds } : null }), canvasRect: () => stage.canvas.getBoundingClientRect().toJSON(), beat: () => (s.song ? beatAt(s.song.plan, clock() - s.song.t0) : null), dance: () => s.song?.plan.dance ?? null, headRects: () => ({ partners: stage.partners.map((a) => stage.project(a, 0.95)), self: stage.self ? stage.project(stage.self, 0.95) : null, feetSelf: stage.self ? stage.project(stage.self, 0) : null, feetPartner: stage.partners[0] ? stage.project(stage.partners[0], 0) : null }) };
     return () => cancelAnimationFrame(s.raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
@@ -267,7 +270,7 @@ export function ChatStage(props: StageProps) {
   };
   const sendAttach = (title: string, kind: Msg['kind'], sub?: string, src?: string) => { sound.current.tick(990); addMsg({ who: 'me', kind, text: title, sub, src }); setAttach(null); dispatch({ type: 'sent' }); partnerReply(1000); };
   const back = () => { stopSong(); setNote(null); setAttach(null); inputRef.current?.blur(); if (flowS.mode === 'preview') setJob({ state: 'idle' }); dispatch({ type: 'back' }); };
-  useEffect(() => { const w = window as unknown as { __stageApi?: unknown }; w.__stageApi = { setDraft, setLyrics, sendText, askSong, playPreview, sendSong, back, dispatch, say, pick: (id: string) => pickSticker(id, 'row'), pickStyle, pickSong: pickSongSticker, pickSongStyle, freeze: (a: number | null) => { st.current.freeze = a; } }; });
+  useEffect(() => { const w = window as unknown as { __stageApi?: unknown }; w.__stageApi = { rigEmote: (who: 'self' | number, n: 'nod' | 'shake' | 'wave' | 'bounce') => { const a = who === 'self' ? st.current.stage?.self : st.current.stage?.partners[who as number]; a?.avatar.rigEmote(n); }, setDraft, setLyrics, sendText, askSong, playPreview, sendSong, back, dispatch, say, pick: (id: string) => pickSticker(id, 'row'), pickStyle, pickSong: pickSongSticker, pickSongStyle, freeze: (a: number | null) => { st.current.freeze = a; } }; });
 
   // ---- layout numbers ----
   const calm = reduced; const inKb = mode === 'kb' || mode === 'sing' || mode === 'preview';
