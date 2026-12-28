@@ -11,7 +11,7 @@ import { createMoonBodyHero, type MoonBodyHero } from '@/components/moon3d/heroR
 import { toonRamp } from '@/components/moon3d/paint';
 import { HALL_COLUMNS, exitAt, newWalk, planStationTap, settle, steerTo, speedKOf, HALL_CAM, GATE_CAM, stepWalk, type Area, type StationId, type WalkInput } from '@/lib/temple/hall';
 import type { MeadowId } from '@/lib/temple/gate';
-import { buildHall, type HallBuild, type LampId } from './hallBuild';
+import { buildHall, makeOutlineMat, type HallBuild, type LampId } from './hallBuild';
 import { buildGate, type GateBuild } from './gateBuild';
 import type { FloorId } from './templeArt';
 import { loadRocketGlb } from '@/components/moon3d/rocketModel';
@@ -77,6 +77,17 @@ export type TempleOpts = {
   onLaunchState?: (active: boolean) => void;
   /** the hero is within reach of the rocket (the host shows 「のる」) */
   onNear?: (near: boolean) => void;
+  /** START FLOW (components/temple/TempleStart.tsx, TEMPLE-START.md): all optional; when absent the world is exactly the walking hall / gate it always was */
+  /** no Moon body hero is built (the host puts its own figure into `player`); the hero counts as ready at once */
+  noBody?: boolean;
+  /** the host drives the camera: called every frame with the follow camera's own pose; a non-null answer replaces it (pos / look / vertical fov; `bend` scales the globe bend: 0 = a flat floor for eye-height views) */
+  camBlend?: (dt: number, follow: { pos: THREE.Vector3; look: THREE.Vector3; fov: number }) => { pos: THREE.Vector3; look: THREE.Vector3; fov?: number; bend?: number } | null;
+  /** the host owns the input for now: no steering, no taps, no walking */
+  freeze?: () => boolean;
+  /** MONBAN stands here (the gate has no MONBAN of its own) */
+  monbanAt?: { x: number; z: number; r: number };
+  /** where MONBAN looks (the first-person viewer; default the walking hero) */
+  viewerAt?: () => { x: number; z: number } | null;
 };
 /** how close (world units, from the rocket's centre; the dais' collider is 4.25) the hero has to be for 「のる」 to show */
 export const ROCKET_NEAR = 6.3;
@@ -104,7 +115,8 @@ export function createTempleWorld(o: TempleOpts) {
   const sun = new THREE.DirectionalLight('#fff4e0', 2.0);
   sun.position.set(-6, 10, 7);
   scene.add(sun);
-  BEND.uBend.value = JUP_BEND * HERO_H * (o.bendK ?? (isGate ? GATE_BEND_K : HALL_BEND_K));
+  const BEND_BASE = JUP_BEND * HERO_H * (o.bendK ?? (isGate ? GATE_BEND_K : HALL_BEND_K));
+  BEND.uBend.value = BEND_BASE;
 
   let launch: HallLaunch | null = null;
   const hall: HallBuild | null = isGate ? null : buildHall({ area: A, light: o.light, decorate: (m, k) => bend(m, k), floor: o.floor, lamp: o.lamp, outline: o.outline, reduced: o.reduced, gen: o.hallGen });
@@ -114,8 +126,12 @@ export function createTempleWorld(o: TempleOpts) {
   if (hall && o.hallGen) void hall.loadGen().then((ok) => { if (!gone && ok) recompile(); });
   void loadRocketGlb().then((d) => { if (!gone && d && hall) { hall.setRocket(d); recompile(); warmLaunch(); } });
   scene.add(env.sky, env.group);
-    const monban: Monban | null = !hall || !A.monban ? null : buildMonban({ decorate: (m, k) => bend(m, k), stoneMat: hall.stoneMat, at: A.monban, outlineMat: hall.outlineMat, model: o.monbanModel !== false, variant: o.monbanVariant, height: o.monbanH, onModel: () => { if (!gone) recompile(); } });
+  const monbanSpot = o.monbanAt ?? A.monban;
+  const ownStone = !hall && o.monbanAt ? bend(new THREE.MeshBasicMaterial({ vertexColors: true }), 'tstone') : null;
+  const ownOutline = !hall && o.monbanAt && o.outline !== false ? makeOutlineMat((m, k) => bend(m, k), 0.03) : null;
+  const monban: Monban | null = (!hall && !o.monbanAt) || !monbanSpot ? null : buildMonban({ decorate: (m, k) => bend(m, k), stoneMat: (hall?.stoneMat ?? ownStone)!, at: monbanSpot, outlineMat: hall?.outlineMat ?? ownOutline, model: o.monbanModel !== false, variant: o.monbanVariant, height: o.monbanH, onModel: () => { if (!gone) recompile(); } });
   if (monban) scene.add(monban.group);
+  if (o.monbanAt && monban) monban.group.rotation.y = 0;
 
   // ---- blob shadows (one instanced draw) ----
   const SH_MAX = 40;
@@ -142,7 +158,8 @@ export function createTempleWorld(o: TempleOpts) {
     const h = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), new THREE.MeshToonMaterial({ color: '#f4d9c6', gradientMap: toonRamp() })); h.position.y = 1.05;
     g.add(b, h); return g;
   };
-  void (async () => {
+  if (o.noBody) heroReady = true;
+  else void (async () => {
     let h = createMoonBodyHero(o.member, cam, SC.S_U, undefined, o.heroHead ?? undefined, o.bodyProfile, o.heroRobe);
     if (o.heroHead && !(await h.ready)) { console.warn('temple: the member\'s own head did not load: using the stand-in head'); h.dispose(); h = createMoonBodyHero(o.member, cam, SC.S_U, undefined, undefined, o.bodyProfile, o.heroRobe); }
     if (gone) { h.dispose(); return; }
@@ -220,7 +237,7 @@ export function createTempleWorld(o: TempleOpts) {
   let steerL = 0, runBlend = 0;
   let goal: { id: StationId; to: { x: number; z: number }; t0: number; lastD: number; stuck: number } | null = null;
   const anchor = () => { const a = screenB(P.x, 0.45, P.z); const b = o.canvas.getBoundingClientRect(); return { x: a.x + b.left, y: a.y + b.top }; };
-  const blocked = () => !!o.blocked?.() || !!launch?.active();
+  const blocked = () => !!o.blocked?.() || !!o.freeze?.() || !!launch?.active();
   const steer = (x: number, y: number) => {
     if (blocked()) return;
     const a = anchor();
@@ -291,6 +308,12 @@ export function createTempleWorld(o: TempleOpts) {
     if (!o.reduced && introT >= INTRO.seconds) { const still = Math.max(0, 1 - P.speed * 3); camPos.x += Math.sin(worldT * 0.45) * 0.07 * still; camPos.y += Math.sin(worldT * 0.33 + 1) * 0.05 * still; }
     const lc = launch?.camera();
     if (lc) { camPos.set(lc.pos.x, lc.pos.y, lc.pos.z); camLook.set(lc.look.x, lc.look.y, lc.look.z); }
+    const ov = o.camBlend?.(dt, { pos: camPos, look: camLook, fov: cam.fov });
+    if (ov) {
+      camPos.copy(ov.pos); camLook.copy(ov.look);
+      const f = ov.fov ?? camCfg.fov; if (Math.abs(cam.fov - f) > 1e-3) { cam.fov = f; cam.updateProjectionMatrix(); }
+      BEND.uBend.value = BEND_BASE * (ov.bend ?? 1);
+    } else if (o.camBlend && BEND.uBend.value !== BEND_BASE) BEND.uBend.value = BEND_BASE; // only a host that drives the camera ever changes it
     cam.position.copy(camPos);
     cam.lookAt(camLook);
   }
@@ -341,7 +364,7 @@ export function createTempleWorld(o: TempleOpts) {
     runBlend = stepBlend(runBlend, want, dt * (inp.hold ? 1 : 0.6));
     const speedJ = running ? walkSpeedJ(SC.HERO_H_J) + (runSpeedJ(SC.HERO_H_J) - walkSpeedJ(SC.HERO_H_J)) * 0.65 : speedAt(runBlend, SC.HERO_H_J);
     const speedU = speedJ * U * SPEED_K; // the same on-screen ground speed as the Moon plaza (hall.ts speedKOf, measured by scripts/e2e/speed-compare.mjs)
-    if (!tele && !launch?.active()) stepWalk(A, st, inp, dt, speedU, speedJ * U); // the ease-in uses the Moon's own rates
+    if (!tele && !launch?.active() && !o.freeze?.()) stepWalk(A, st, inp, dt, speedU, speedJ * U); // the ease-in uses the Moon's own rates
     P.x = st.x; P.z = st.z; P.yaw = Math.PI - st.face;
     P.speed = Math.hypot(st.vx, st.vz);
     updateCamera(dt);
@@ -355,7 +378,7 @@ export function createTempleWorld(o: TempleOpts) {
       bodyHero.tick(dt * (sj > 0.3 ? cycleRate(sj, SC.HERO_H_J) : 1));
     }
     if (player.visible) shadow(P.x, P.z, SC.HERO_H_U * 0.34);
-    if (monban && A.monban && !monban.ownShadow) shadow(A.monban.x, A.monban.z, 0.62);
+    if (monban && monbanSpot && !monban.ownShadow) shadow(monbanSpot.x, monbanSpot.z, 0.62);
     for (const s of A.stations) shadow(s.x, s.z, 1.5);
     if (A.rocket) shadow(A.rocket.x, A.rocket.z, 3.0);
     if (hall) for (const c of HALL_COLUMNS) shadow(c.x, c.z, 1.9); // contact shadows at the column feet
@@ -363,7 +386,7 @@ export function createTempleWorld(o: TempleOpts) {
     if (launch?.active()) launch.frame(dt);
     // 「のる」 shows when the hero stands within reach of the rocket (and a launch can play)
     if (hall && A.rocket && o.onNear) { const nr = !launch?.active() && !!launch?.ready() && heroReady && Math.hypot(P.x - A.rocket.x, P.z - A.rocket.z) < ROCKET_NEAR; if (nr !== near) { near = nr; o.onNear(nr); } }
-    monban?.update(worldT, { x: P.x, z: P.z }, dt);
+    monban?.update(worldT, o.viewerAt?.() ?? { x: P.x, z: P.z }, dt);
     env.update(worldT);
     if (!exited && !tele) { const ex = exitAt(A, P.x, P.z); if (ex && heroReady) { exited = true; o.onExit?.(ex.to); } }
     shadows.count = shN; shadows.instanceMatrix.needsUpdate = true;
@@ -371,7 +394,7 @@ export function createTempleWorld(o: TempleOpts) {
     // the labels / bubble anchors
     proj.length = 0;
     for (const s of A.stations) { const p = screenB(s.x, 1.6, s.z); proj.push({ id: s.id, x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
-    if (monban && A.monban) { const p = screenB(A.monban.x, monban.headTopY + 0.15, A.monban.z); proj.push({ id: 'monban', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
+    if (monban && monbanSpot) { const p = screenB(monbanSpot.x, monban.headTopY + 0.15, monbanSpot.z); proj.push({ id: 'monban', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
     if (A.rocket) { const p = screenB(A.rocket.x, 3.2, A.rocket.z); proj.push({ id: 'rocket', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); const b = screenB(A.rocket.x, 1.9, A.rocket.z); proj.push({ id: 'rocketbtn', x: b.x, y: b.y, vis: b.z < 1 && near, px: 0 }); }
     { const p = screenB(P.x, SC.HERO_H_U + 0.1, P.z); proj.push({ id: 'hero', x: p.x, y: p.y, vis: p.z < 1, px: 0 }); }
     proj.push({ id: 'intro', x: 0, y: 0, vis: true, px: Math.min(1, introT / INTRO.seconds) });
@@ -403,11 +426,13 @@ export function createTempleWorld(o: TempleOpts) {
     skipIntro: () => { introT = INTRO.seconds; introHold = false; },
     /** a still of the swoop at k (0 = the first frame .. 1 = the walking view); holds there */
     setIntro: (k: number) => { introT = k * INTRO.seconds; introHold = true; },
-    teleport: (x: number, z: number) => { const p = settle(A, x, z); st.x = p.x; st.z = p.z; st.vx = st.vz = 0; focus.x = st.x * 0.35; focus.z = Math.max(A.bounds.z0 + 2.2, st.z - AHEAD * U); },
+    teleport: (x: number, z: number, face?: number) => { const p = settle(A, x, z); st.x = p.x; st.z = p.z; st.vx = st.vz = 0; if (face !== undefined) st.face = face; focus.x = st.x * 0.35; focus.z = Math.max(A.bounds.z0 + 2.2, st.z - AHEAD * U); },
     debugCam: (pos: number[] | null, look?: number[]) => { dbg = pos ? { pos: new THREE.Vector3(...pos), look: new THREE.Vector3(...(look ?? [0, 1, 0])) } : null; },
     stats: () => ({ cpuMs, intro: Math.min(1, introT / INTRO.seconds), draws: lastCalls, tris: lastTris, fps, worstFrameMs: worstMs, heroReady, hallTris: env.tris(), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
     pick,
     rocket: hall?.rocket ?? null,
+    /** START FLOW: the hero's node (the host adds its own figure; the world moves and turns it), its height, MONBAN, and the shell (hall / gate + sky) on or off (the fitting room is drawn alone) */
+    player, heroH: SC.HERO_H_U, monban, setEnvVisible: (v: boolean) => { env.group.visible = v; env.sky.visible = v; if (monban) monban.group.visible = v; }, hallBuild: hall,
     /** the rocket launch: `start()` (false when it cannot play: the model is not in, or one is playing), `at(t)` (a still: replay to t seconds and hold), `restore()` (the host is done with the hand-over), `abort()` */
     launch: {
       ready: () => !!launch?.ready(),
