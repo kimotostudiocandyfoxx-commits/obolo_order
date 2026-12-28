@@ -1,4 +1,4 @@
-// Tail rebuild for the cat and the dog (PROFILE-3D.md section 7g): the Tripo tails are ~700 triangles in 7 small UV islands (flat paddle on the dog's robe side, a crumpled lump + stub on the cat's robe back),
+// Tail rebuild for the cat and the dog (PROFILE-3D.md section 7h): the Tripo tails are ~700 triangles in 7 small UV islands (flat paddle on the dog's robe side, a crumpled lump + stub on the cat's robe back),
 // they are replaced by ONE smooth, plump, tapered tube with a rounded tip that leaves the robe at the back, in the same mesh / material / atlas.
 //   node scripts/profileart/a3d-tail.mjs <animal> <in.glb> <dataDirWithMasks> <out.glb> <outMaskDir> [--debug <dir>]      (no external tools except sharp: M3D_TOOLS)
 // 1. the old tail = the listed UV islands (index-connected triangle groups; ids are the union-find roots of the shipped vertex order, guarded by a triangle count) -> removed;

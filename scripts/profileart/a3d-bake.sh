@@ -23,8 +23,11 @@ declare -A PAW=()   # (superseded: the stray paw is part of the right sleeve tha
 declare -A MIR=([sheep]="0.0,0.21,0.375,0.60,0.03,0.17 0.03")
 # geometry fix LAST (cat): the cherry blossom beside the pearl clasp is removed from the mesh and the openings it covered are patched, see a3d-clasp.mjs / PROFILE-3D.md section 7f
 declare -A CLASP=([cat]="1")
-# geometry fix after the clasp (cat, dog): the Tripo tails (~700-1000 triangles in 7-11 small UV islands, a paddle on the dog's robe side, a lump + stub on the cat's robe back) are replaced by one smooth tube with a procedural fur / stripe paint, see a3d-tail.mjs / PROFILE-3D.md section 7g. The island ids are the ones of the shipped vertex order (guarded by a triangle count). Then: node scripts/profileart/rig/mkfits.mjs && node scripts/profileart/rig/build.mjs apps/web/public/animal3d cat,dog
+# geometry fix after the clasp (cat, dog): the Tripo tails (~700-1000 triangles in 7-11 small UV islands, a paddle on the dog's robe side, a lump + stub on the cat's robe back) are replaced by one smooth tube with a procedural fur / stripe paint, see a3d-tail.mjs / PROFILE-3D.md section 7h. The island ids are the ones of the shipped vertex order (guarded by a triangle count). Then: node scripts/profileart/rig/mkfits.mjs && node scripts/profileart/rig/build.mjs apps/web/public/animal3d cat,dog
 declare -A TAIL=([cat]="1" [dog]="1")
+# geometry fix after everything else: clean chunky off-white boot SOLES (a3d-soles.mjs, PROFILE-3D.md section 7g); the value is extra env for that script (empty = defaults). cat / dog / fox are added when their agents are done: SOLE[cat]="" ...
+declare -A SOLE=([rabbit]="" [sheep]="" [wolf]="" [deer]="" [hamster]="" [koala]="")
+# after the bake: node scripts/profileart/a3d-publish.mjs, then re-rig the animals (soles take their skin weights from the boot wall):  RIG_SRC=<dir with the plain published GLBs> node scripts/profileart/rig/build.mjs <out> <animals>
 mkdir -p $W/out $W/base
 for a in $A; do
   node scripts/profileart/a3d-process.mjs $W/raw/${RAW[$a]}.raw.glb $W/base/$a.glb --yaw -90 > $W/base/$a.process.log
@@ -36,5 +39,6 @@ for a in $A; do
   if [ -n "${MIR[$a]}" ]; then node scripts/profileart/a3d-mirrorarm.mjs $W/out/$a.glb $W/out/$a.mir.glb ${MIR[$a]} > $W/out/$a.mir.log && mv $W/out/$a.mir.glb $W/out/$a.glb; fi
   if [ -n "${CLASP[$a]}" ]; then node scripts/profileart/a3d-clasp.mjs $W/out/$a.glb $W/out/$a.clasp.glb > $W/out/$a.clasp.log && mv $W/out/$a.clasp.glb $W/out/$a.glb; fi
   if [ -n "${TAIL[$a]}" ]; then node scripts/profileart/a3d-tail.mjs $a $W/out/$a.glb $W/out $W/out/$a.tail.glb $W/out > $W/out/$a.tail.log && mv $W/out/$a.tail.glb $W/out/$a.glb; fi
+  if [ "${SOLE[$a]+x}" ]; then env A3D_SOLE_MASKS=$W/out ${SOLE[$a]} node scripts/profileart/a3d-soles.mjs $W/out/$a.glb $W/out/$a.sole.glb $a > $W/out/$a.sole.log && mv $W/out/$a.sole.glb $W/out/$a.glb; fi
   echo "$a done"
 done
