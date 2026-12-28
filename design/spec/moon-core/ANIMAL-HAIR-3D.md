@@ -59,6 +59,26 @@ Dry runs (free) then paid runs through the dispatch-only workflow, `max_yen` = e
 Cat master: bob, fluffy, short (boyish), ahoge, twin, pony, sweep (side tail), bun (odango), braids (twin braids), sidebraid, wavy, hime (long bangs, straight), afro (puff). Retarget `c_B + (p - c_A) * r_B / r_A`; rabbit keeps its own hulls for bob / twin / pony (`KAZARI_OWN_HULLS`) but the cat retarget is as good - the own hulls are a candidate for deletion.
 Head fit table (`fit.ts`, measured on the glb slices + the ellipsoid overlay): cat, rabbit, dog, hamster (unchanged) and new **sheep** c(0, .82, .01) r(.17, .165, .17) (the ellipsoid covers the wool dome; wig sits on the wool, horns come through), **wolf** c(0, .79, .03) r(.17, .16, .15), **deer** c(0, .775, .02) r(.175, .13, .16) (small antler nubs poke through the hair), **koala** c(0, .795, .02) r(.235, .14, .16) (big ears stay outside). Per-(animal, style) tuning hook: `KAZARI_TUNE[animal][style] = { grow, lift }` (none needed so far). Allowed styles: all 13 for cat / rabbit / dog / hamster / wolf; sheep and deer without afro / bun; koala without twin / pony / sweep / bun / afro (tails and buns collide with the big ears).
 
+### Results (render gates, 5 views per cell: front, 3/4 L, 3/4 R, side, back; passing views / 5)
+| animal | bob | fluffy | short | ahoge | twin | pony | sweep | bun | braids | sidebraid | wavy | hime | afro |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cat | 5/5 | 4/5 | 5/5 | 5/5 | 3/5 | 4/5 | 3/5 | 1/5 | 2/5 | 4/5 | 2/5 | 3/5 | 3/5 |
+| deer | 4/5 | 3/5 | 5/5 | 4/5 | 4/5 | 3/5 | 3/5 | 2/5 | 3/5 | 2/5 | 1/5 | 3/5 | 4/5 |
+| dog | 3/5 | 2/5 | 4/5 | 2/5 | 2/5 | 3/5 | 2/5 | 2/5 | 2/5 | 3/5 | 1/5 | 3/5 | 3/5 |
+| hamster | 3/5 | 2/5 | 4/5 | 5/5 | 2/5 | 2/5 | 3/5 | 2/5 | 2/5 | 3/5 | 1/5 | 3/5 | 2/5 |
+| koala | 4/5 | 4/5 | 5/5 | 3/5 | 4/5 | 2/5 | 4/5 | 2/5 | 4/5 | 3/5 | 1/5 | 3/5 | 2/5 |
+| rabbit | 4/5 | 5/5 | 5/5 | 5/5 | 4/5 | 4/5 | 3/5 | 3/5 | 4/5 | 3/5 | 2/5 | 3/5 | 3/5 |
+| sheep | 4/5 | 2/5 | 5/5 | 3/5 | 0/5 | 3/5 | 3/5 | 1/5 | 2/5 | 4/5 | 3/5 | 4/5 | 1/5 |
+| wolf | 4/5 | 4/5 | 2/5 | 3/5 | 4/5 | 2/5 | 3/5 | 0/5 | 2/5 | 3/5 | 2/5 | 3/5 | 3/5 |
+
+Before / after on the 7 old cat styles (35 views, same gates, old harness + old assets vs new): failing views **29 -> 13**, sliver px **4999 -> 1649**, views with loose bits **16 -> 8**, views with pin holes **21 -> 8**; hair over the sunglasses 0. Sheets: `r2-before-after-cat-3q.jpg` (top = before, bottom = after, iPhone portrait 390x844 @2x), `r2-before-after-cat-side.jpg`, `r2-phone-<animal>.jpg` (all 13 styles x front + 3/4, 8 animals), `r2-closeups-<animal>.jpg` (5 views, overlays: red sliver, blue fragment, yellow hole), `r2-turn-cat-bob-hime-sidebraid.mp4`, `r2-qa-table.{md,json}`. Read them with `git show origin/claude/solar-system-home-planets-ew766y:design/spec/moon-core/animal-hair-3d/<file>`.
+
+### Remaining weaknesses (honest)
+- Not clean yet: 3/4 views still show small white slivers next to the cheek locks and at the crown near the ears in bun / braids / wavy / pony (table: bun 1-3/5, wavy 1-3/5). The faint horizontal band on twin / pony tails in the SIDE view is reduced but not gone (it is partly painted into the sheets: the sheen band is projected). 
+- Koala: usable only as flat caps (bob / fluffy / short / ahoge / hime / braids); the huge ears are partly covered. Dog / hamster pass the gates least (ears at the sides + low head).
+- Pony / sweep ties stay hair coloured (the pink ball is not detected on those sheets); afro is rounded but still helmet-like; ahoge is a thick stub.
+- Retarget is by ellipsoid only: no per-(animal, style) tuning has been needed in the QA images, but wolf bun (0/5) and sheep twin (0/5) fail the gates and should not be offered until looked at (kept allowed in the lab to be tried on an iPad).
+
 ### Budgets (report)
 Per hair: 1 draw, 2200 tris, one 1024 atlas (60 KB json, ~170 KB png). Whole avatar animal + hair: 2 draws, ~13k tris (animal 7.7k..10.6k + 2.2k), textures 7 (animal 6 + hair 1) - within the animal3d budgets.
 
