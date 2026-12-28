@@ -568,3 +568,10 @@
 - 2026-12-28T04:46 h3d: hs-long: image ok ¥8.60 (cost field 0.055463) 1536x1024, 188056 bytes (ledger ¥62.75)
 - 2026-12-28T04:47 h3d: hs-male: image ok ¥8.58 (cost field 0.055358) 1536x1024, 187514 bytes (ledger ¥71.33)
 - 2026-12-28T04:47 h3d: run done: ¥17.2; ledger ¥71.33 of ¥150
+- 2026-12-28T05:08 h3d: 5 job(s) to make: hs-bob, hs-ponytail, hs-undercut, hs-curly, hs-pixie; estimate ¥47.5; run cap ¥50; ledger ¥71.33; total cap ¥150
+- 2026-12-28T05:08 h3d: hs-bob: image ok ¥8.55 (cost field 0.055178) 1536x1024, 185782 bytes (ledger ¥79.88)
+- 2026-12-28T05:08 h3d: hs-ponytail: image ok ¥8.56 (cost field 0.055198) 1536x1024, 192504 bytes (ledger ¥88.44)
+- 2026-12-28T05:09 h3d: hs-undercut: image ok ¥8.54 (cost field 0.055123) 1536x1024, 195446 bytes (ledger ¥96.98)
+- 2026-12-28T05:09 h3d: hs-curly: image ok ¥8.55 (cost field 0.055138) 1536x1024, 178662 bytes (ledger ¥105.53)
+- 2026-12-28T05:10 h3d: hs-pixie: image ok ¥8.55 (cost field 0.055173) 1536x1024, 188134 bytes (ledger ¥114.08)
+- 2026-12-28T05:10 h3d: run done: ¥42.8; ledger ¥114.08 of ¥150
