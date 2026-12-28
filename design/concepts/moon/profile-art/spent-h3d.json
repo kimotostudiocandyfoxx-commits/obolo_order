@@ -1,5 +1,5 @@
 {
- "yen": 114.08,
+ "yen": 139.73,
  "entries": [
   {
    "id": "humansheet",
@@ -54,6 +54,24 @@
    "kind": "image",
    "yen": 8.55,
    "usd": 0.055173
+  },
+  {
+   "id": "hs-crop",
+   "kind": "image",
+   "yen": 8.55,
+   "usd": 0.055133
+  },
+  {
+   "id": "hs-wavy",
+   "kind": "image",
+   "yen": 8.55,
+   "usd": 0.055163
+  },
+  {
+   "id": "hs-slick",
+   "kind": "image",
+   "yen": 8.55,
+   "usd": 0.055148
   }
  ],
  "capYen": 150
