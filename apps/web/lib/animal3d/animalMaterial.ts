@@ -95,9 +95,21 @@ void main() {
   float sh = mix(1.0, 0.66 + 0.34 * (0.5 * dot(normalize(vN), uLightDir) + 0.5), uShade);
   gl_FragColor = vec4(c * sh, 1.0);
 }`;
+// Vertex stage. GPU skinning (three's bone texture) when the mesh is a SkinnedMesh (USE_SKINNING is defined by the renderer for those); a plain Mesh draws the bind pose exactly as before.
+// Patch points other modules rely on (do not reword): the literal `vec4(position, 1.0)` (waza style morph: it runs on the REST position, before skinning) and `gl_Position =` (mouth decal: reads the rest position / normal).
 const VERT = /* glsl */ `
 varying vec2 vUv; varying vec3 vN;
-void main() { vUv = uv; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+#include <skinning_pars_vertex>
+void main() {
+  vUv = uv;
+  vec3 objectNormal = normal;
+  vec3 transformed = (vec4(position, 1.0)).xyz;
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <skinning_vertex>
+  vN = normalize(mat3(modelMatrix) * objectNormal);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);
+}`;
 
 export type AnimalMaterialOpts = { map: THREE.Texture; maskA: THREE.Texture; maskB: THREE.Texture; maskC: THREE.Texture; stats: (Tint | null)[]; shade?: number; /** outline protection window (lightness below the region mean where the effect fades out; 2D default 0.42 / 0.28, darker 3D bakes use less) */ outline?: { lo: number; hi: number } };
 /** ShaderMaterial: one draw; setTints(...) switches colour without a rebuild. stats = per-region source mean measured on THIS model's albedo (index = region id) */
