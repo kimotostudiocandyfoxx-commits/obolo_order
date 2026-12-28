@@ -23,6 +23,9 @@ declare -A PAW=()   # (superseded: the stray paw is part of the right sleeve tha
 declare -A MIR=([sheep]="0.0,0.21,0.375,0.60,0.03,0.17 0.03")
 # geometry fix LAST (cat): the cherry blossom beside the pearl clasp is removed from the mesh and the openings it covered are patched, see a3d-clasp.mjs / PROFILE-3D.md section 7f
 declare -A CLASP=([cat]="1")
+# geometry fix after everything else: clean chunky off-white boot SOLES (a3d-soles.mjs, PROFILE-3D.md section 7g); the value is extra env for that script (empty = defaults). cat / dog / fox are added when their agents are done: SOLE[cat]="" ...
+declare -A SOLE=([rabbit]="" [sheep]="" [wolf]="" [deer]="" [hamster]="" [koala]="")
+# after the bake: node scripts/profileart/a3d-publish.mjs, then re-rig the animals (soles take their skin weights from the boot wall):  RIG_SRC=<dir with the plain published GLBs> node scripts/profileart/rig/build.mjs <out> <animals>
 mkdir -p $W/out $W/base
 for a in $A; do
   node scripts/profileart/a3d-process.mjs $W/raw/${RAW[$a]}.raw.glb $W/base/$a.glb --yaw -90 > $W/base/$a.process.log
@@ -33,5 +36,6 @@ for a in $A; do
   # the graft comes LAST: masks / albedo clean-up / looks are baked on the plain model (the mirrored copies would change the atlas statistics), the graft only moves geometry + UV into already baked texels
   if [ -n "${MIR[$a]}" ]; then node scripts/profileart/a3d-mirrorarm.mjs $W/out/$a.glb $W/out/$a.mir.glb ${MIR[$a]} > $W/out/$a.mir.log && mv $W/out/$a.mir.glb $W/out/$a.glb; fi
   if [ -n "${CLASP[$a]}" ]; then node scripts/profileart/a3d-clasp.mjs $W/out/$a.glb $W/out/$a.clasp.glb > $W/out/$a.clasp.log && mv $W/out/$a.clasp.glb $W/out/$a.glb; fi
+  if [ "${SOLE[$a]+x}" ]; then env A3D_SOLE_MASKS=$W/out ${SOLE[$a]} node scripts/profileart/a3d-soles.mjs $W/out/$a.glb $W/out/$a.sole.glb $a > $W/out/$a.sole.log && mv $W/out/$a.sole.glb $W/out/$a.glb; fi
   echo "$a done"
 done
