@@ -83908,13 +83908,91 @@
     "design/mv-art/out/mikiemv/ac/raw/s7-24-mikiefront3.jpg"
    ],
    "prompt": "Edit the first reference image. ONLY change the woman's face to match the face of the woman in the second reference image: round black sunglasses (instead of oval), a calm neutral closed-mouth expression with relaxed brows (instead of a frown). Keep the head angle, the hair, the necklace, blazer, gatling arm, drink and table exactly as they are. Keep EVERYTHING else exactly identical to the first reference image: same camera, framing, composition, every object, the background, hair, clothing, poses, the colours, the lighting and the brushwork. Change nothing outside the one requested area. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-n-yui-nod",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/c6-yui-listen.jpg"
+   ],
+   "prompt": "Edit the first reference image. Keep the cafe, camera, framing, the schoolgirl's face, hair, uniform and the drink exactly the same. ONLY change her pose and expression: her head tilts slightly down and her eyes look down toward the table as if at her own sketch, a quiet moment of realisation, a faint soft nod, lips closed, no smile, eyes natural dark brown. Style: hand-painted oil and gouache illustration with visible brush strokes, painterly, restrained realistic acting, calm. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-sp-wide",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/c6-r03-mikie-profile.jpg"
+   ],
+   "prompt": "Edit the first reference image. Keep the two figures exactly: the schoolgirl with brown ponytail at the left and the older woman with round black sunglasses and wavy dark hair at the right, their poses, faces, clothes, the gatling arm and hook, and their facing each other. Replace the whole cafe (walls, windows, street, sofa, table, drink) with a vast calm outer space: deep indigo and violet starfield, a soft luminous nebula glow, a few faint drifting pink cosmos-flower petals, quiet mystical atmosphere, soft rim light on the figures. The two figures sit facing each other in profile, floating, with a ring of softly glowing pink cosmos petals between them where the table was. Wide composition. Style: hand-painted oil and gouache illustration with visible brush strokes, painterly, restrained realistic acting, calm. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-sp-mikie",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/c6-v-mikie-cu.jpg",
+    "design/mv-art/out/mikiemv/ac/raw/c6-sit-side6.jpg"
+   ],
+   "prompt": "Edit the first reference image. Keep the older woman (round black sunglasses, wavy dark mid-length hair, navy blazer, pink blouse, pearl necklace, same calm expression and head angle) exactly the same. Remove the brown hair at the lower right corner. Replace the entire cafe background with a vast calm outer space: deep indigo and violet starfield, a soft luminous nebula glow, a few faint drifting pink cosmos-flower petals, quiet mystical atmosphere, soft rim light on the figures. Medium close-up, she speaks calmly toward the person at the left, mouth closed or barely moving. Style: hand-painted oil and gouache illustration with visible brush strokes, painterly, restrained realistic acting, calm. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-sp-yui-laugh",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/p1-06-yui-laugh-b.jpg"
+   ],
+   "prompt": "Edit the first reference image. Keep the schoolgirl (brown ponytail, navy blazer, red ribbon, hand at her mouth, light laugh, brown eyes) exactly the same. Replace the entire cafe background, table and drink with a vast calm outer space: deep indigo and violet starfield, a soft luminous nebula glow, a few faint drifting pink cosmos-flower petals, quiet mystical atmosphere, soft rim light on the figures. Medium shot, same framing. Style: hand-painted oil and gouache illustration with visible brush strokes, painterly, restrained realistic acting, calm. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-sp-yui-serious",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/c6-yui-listen.jpg",
+    "design/mv-art/out/mikiemv/ac/raw/c6-yui-eh2.jpg"
+   ],
+   "prompt": "Edit the first reference image into a tight close-up of the same schoolgirl's face and upper shoulders, filling the frame, the whole head inside the frame. Her expression is suddenly serious and still, eyes wide open and steady looking straight ahead, lips closed, natural dark brown eyes. Replace the cafe background with a vast calm outer space: deep indigo and violet starfield, a soft luminous nebula glow, a few faint drifting pink cosmos-flower petals, quiet mystical atmosphere, soft rim light on the figures, the stars slightly blurred. Style: hand-painted oil and gouache illustration with visible brush strokes, painterly, restrained realistic acting, calm. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text, no watermark."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/c6-yui-eh2-n",
-  "mikiemv/ac/raw/s7-27-soften2-n",
-  "mikiemv/ac/raw/s7-26-lenses-n",
-  "mikiemv/ac/raw/c6-sit-side6-n"
+  "mikiemv/ac/raw/c6-n-yui-nod",
+  "mikiemv/ac/raw/c6-sp-wide",
+  "mikiemv/ac/raw/c6-sp-mikie",
+  "mikiemv/ac/raw/c6-sp-yui-laugh",
+  "mikiemv/ac/raw/c6-sp-yui-serious"
  ]
 }
