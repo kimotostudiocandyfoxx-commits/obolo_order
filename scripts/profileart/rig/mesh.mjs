@@ -4,6 +4,8 @@ import { readGlb } from './glb.mjs';
 const TOOLS = process.env.M3D_TOOLS || process.env.RIG_SHARP || '/tmp/claude-0/m3d-tools';
 export const sharp = () => createRequire(`${TOOLS}/`)('sharp');
 export const ANIMALS = ['dog', 'cat', 'rabbit', 'sheep', 'wolf', 'deer', 'hamster', 'koala'];
+/** story characters (not selectable in the profile): rigged with the same skeleton once their model exists */
+export const STORY = ['fox'];
 export const DATA = new URL('../../../apps/web/public/animal3d', import.meta.url).pathname;
 
 /** welded vertex id per vertex (same quantised position -> same id) */

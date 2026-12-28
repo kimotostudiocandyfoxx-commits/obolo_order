@@ -131,12 +131,12 @@ export function solveGait(d: RigDims, g: GaitIn): PoseOut {
   setE('neck', lean * 0.35 - 0.015 * bob * move, yaw * 0.5 + 0.5 * (g.lookYaw ?? 0), roll * 0.5);
   setE('head', lean * 0.3 + 0.02 * bob * move - 0.5 * (g.lookPitch ?? 0), yaw * 0.4 + idleLook + 0.5 * (g.lookYaw ?? 0), roll * 0.3);
   // ---- arms: swing against the legs
-  const armA = 0.42 * T.armSwing * (1 - 0.2 * run) + 0.0; const baseBend = 0.1 + 0.9 * run * 0.55;
+  const armA = 0.24 * T.armSwing * (1 + 0.5 * run); const baseBend = 0.06 + 0.5 * run;
   const avg = (cL + cR) / 2;
   for (const s of [1, -1] as const) {
     const S = sw(s); const opp = s === 1 ? cR : cL; const F = move * armA * lerp(-opp, -avg, T.armCouple) * (0.6 + 0.4 * Math.min(1, g.v / 1.2));
     const flex = (baseBend + 0.35 * Math.max(0, F) * 2) * T.armSwing * move + (1 - move) * 0.0;
-    const roll2 = s * (0.06 + 0.03 * Math.max(0, F)) * move; // slight abduction
+    const roll2 = s * 0.01 * move; // (no abduction: it opens a gap between the sleeve and the robe body)
     const idleArm = (1 - move) * 0.015 * Math.sin(g.t * 2 * Math.PI * 0.28 + s);
     setE('upperArm' + S as keyof typeof BONE_INDEX, -F + idleArm, 0, roll2);
     setE('foreArm' + S as keyof typeof BONE_INDEX, -flex * 0.7, 0, 0);
@@ -152,8 +152,8 @@ export function solveGait(d: RigDims, g: GaitIn): PoseOut {
   for (let i = 1; i <= 3; i++) setE(('tail' + i) as keyof typeof BONE_INDEX, tl * (i === 1 ? 1 : 0.8), (i === 1 ? 1 : 0.9) * (wag * Math.cos(-i * 0.5) + 0.12 * Math.sin(2 * Math.PI * g.phase - i * 0.9) * move * T.tail), 0);
   // ---- robe hem: swings with the legs (the front panels with their leg, the back panels a little less, lagging), flares sideways
   for (const s of [1, -1] as const) {
-    const S = sw(s); const f = legFwd(legQ['upperLeg' + S], Rp); const h = T.hem; const flare = s * (0.05 + 0.1 * Math.abs(f)) * h;
-    setE(('hemF' + S) as keyof typeof BONE_INDEX, -f * 0.55 * h, 0, flare); setE(('hemB' + S) as keyof typeof BONE_INDEX, -f * 0.4 * h, 0, flare * 0.8);
+    const S = sw(s); const f = clamp(legFwd(legQ['upperLeg' + S], Rp), -0.5, 0.5); const h = T.hem; const flare = s * (0.03 + 0.07 * Math.abs(f)) * h;
+    setE(('hemF' + S) as keyof typeof BONE_INDEX, -f * 0.45 * h, 0, flare); setE(('hemB' + S) as keyof typeof BONE_INDEX, -f * 0.32 * h, 0, flare * 0.8);
   }
   // ---- additive emotes
   if (g.add) for (const [n, e] of Object.entries(g.add) as [string, V3][]) { const o = BONE_INDEX[n as keyof typeof BONE_INDEX] * 4; tmpQ3.set(q[o], q[o + 1], q[o + 2], q[o + 3]); eul(e[0], e[1], e[2], tmpQ2); tmpQ3.multiply(tmpQ2); q[o] = tmpQ3.x; q[o + 1] = tmpQ3.y; q[o + 2] = tmpQ3.z; q[o + 3] = tmpQ3.w; }

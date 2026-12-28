@@ -101,3 +101,7 @@ Everything is reproducible with `scripts/profileart/a3d-bake.sh <workdir>` (unpa
 
 ## Hair / wigs for the animals (experiment)
 Cute hair accessories ("kazari") for the 3D animals: `ANIMAL-HAIR-3D.md` (fit table per animal in `apps/web/lib/animal3d-hair/fit.ts`, assets `public/animal3d-hair/`, sheets `animal-hair-3d/`). Not wired into the app yet.
+
+
+## Rig / walking (2026-12-28)
+The 8 models carry a common 27-bone skeleton and walk / run / idle / turn: see ANIMAL-RIG.md (skeleton, weights, API `loadAnimal3d(a).play / setMoveSpeed / update / rig.attach`, QA, known issues). Lab: /lab/animalwalk. Build: scripts/profileart/rig/build.mjs.

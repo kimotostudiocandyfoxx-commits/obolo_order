@@ -1,0 +1,3 @@
+n=1 walking: JS update 0.155 ms/frame (0.155 per animal), software-GL render 12.8 ms, 62 draws, 11122 tris
+n=4 walking: JS update 0.285 ms/frame (0.071 per animal), software-GL render 129.8 ms, 65 draws, 44287 tris
+n=10 walking: JS update 0.417 ms/frame (0.042 per animal), software-GL render 198.4 ms, 71 draws, 110012 tris

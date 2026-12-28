@@ -8,6 +8,7 @@ import { MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
 import { PROFILE_ANIMAL_IDS, type ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { loadAnimal3d, type Animal3d } from '@/lib/animal3d/loadAnimal';
 import { createKazari } from '@/lib/animal3d-hair/kazari';
+import { STORY_CHARACTERS } from '@/lib/animal3d-rig/story';
 import { EMOTES, type ClipName } from '@/lib/animal3d-rig/locomotion';
 
 const pick = <T extends string>(v: string | null, all: readonly T[], d: T): T => (v && (all as readonly string[]).includes(v) ? (v as T) : d);
@@ -25,6 +26,8 @@ export function AnimalWalkLab() {
   const [speed, setSpeed] = useState(Number(q.get('speed') ?? 1));
   const [cam, setCam] = useState<CamId>(pick(q.get('cam'), Object.keys(CAMS) as CamId[], 'q34'));
   const [kazari, setKazari] = useState(q.get('kazari') === '1');
+  const [story, setStory] = useState<ProfileAnimalId[]>([]); // story characters (the fox) whose model exists: the 9th, 10th... character, never in the profile list
+  useEffect(() => { STORY_CHARACTERS.forEach((c) => void fetch(`/animal3d/${c}.glb`, { method: 'HEAD' }).then((r) => { if (r.ok) setStory((x) => [...x, c as unknown as ProfileAnimalId]); }).catch(() => {})); }, []);
   const [info, setInfo] = useState(''); const [hud, setHud] = useState('');
   const st = useRef({ animal: null as Animal3d | null, speed, clip, cam, kazari, scene: null as THREE.Scene | null, hair: null as THREE.Object3D | null, omega: 2.2 });
   Object.assign(st.current, { speed, clip, cam });
@@ -72,7 +75,7 @@ export function AnimalWalkLab() {
       <div ref={host} style={{ position: 'absolute', inset: 0 }} data-animalwalk={`${animal}-${colour}-${clip}`} />
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 8, display: 'grid', gap: 5, background: 'rgba(243,236,217,.9)' }}>
         <div style={{ fontSize: 11, color: '#6b5a3c' }}>{info} · {hud}</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{PROFILE_ANIMAL_IDS.map((a) => <button key={a} style={btn(a === animal)} onClick={() => setAnimal(a)}>{a}</button>)}</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{[...PROFILE_ANIMAL_IDS, ...story].map((a) => <button key={a} style={btn(a === animal)} onClick={() => setAnimal(a)}>{a}</button>)}</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{MEMBER_COLOR_IDS.map((c) => <button key={c} style={btn(c === colour)} onClick={() => setColour(c)}>{c}</button>)}</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{CLIP_IDS.map((c) => <button key={c} style={btn(c === clip)} onClick={() => setClip(c)}>{c}</button>)}<span style={{ width: 8 }} />{(Object.keys(CAMS) as CamId[]).map((c) => <button key={c} style={btn(c === cam)} onClick={() => setCam(c)}>{c}</button>)}</div>
         <label style={{ fontSize: 12, color: '#4a3d27', display: 'flex', alignItems: 'center', gap: 6 }}>speed {speed.toFixed(2)} h/s<input type="range" min={0} max={5} step={0.05} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} style={{ flex: 1 }} /></label>

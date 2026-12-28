@@ -13,6 +13,9 @@ describe('animal3d assets', () => {
     it(`${a}: files, stats, looks`, () => {
       for (const f of ['glb', 'maskA.png', 'maskB.png', 'maskC.png', 'stats.json', 'looks.json']) expect(existsSync(`${DIR}/${a}.${f}`), `${a}.${f}`).toBe(true);
       expect(statSync(`${DIR}/${a}.glb`).size).toBeLessThan(900_000);
+      // rigged (ANIMAL-RIG.md): one skin with the 27 common bones, JOINTS_0 / WEIGHTS_0 on the one mesh (still one mesh / one material = one draw)
+      const b = readFileSync(`${DIR}/${a}.glb`); const j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')) as { skins?: { joints: unknown[] }[]; meshes: { primitives: { attributes: Record<string, number> }[] }[]; materials: unknown[] };
+      expect(j.skins?.length, `${a} skin`).toBe(1); expect(j.skins![0].joints.length).toBe(27); expect(j.meshes.length).toBe(1); expect(j.materials.length).toBe(1); expect(j.meshes[0].primitives[0].attributes.JOINTS_0).toBeDefined(); expect(j.meshes[0].primitives[0].attributes.WEIGHTS_0).toBeDefined();
       // masks and overlays are opaque RGB PNGs (colour type 2, no alpha): iOS Safari decodes alpha PNGs premultiplied
       for (const f of ['maskA.png', 'maskB.png', 'maskC.png', ...LOOK_IDS.map((l) => `look-${l}.A.png`)]) expect(readFileSync(`${DIR}/${a}.${f}`)[25], `${a}.${f} colour type`).toBe(2);
       const st = json(`${a}.stats.json`).stats as Record<string, { L: number; C: number; h: number; texels: number }>;

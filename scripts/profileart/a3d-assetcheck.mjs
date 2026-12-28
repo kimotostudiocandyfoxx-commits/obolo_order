@@ -6,6 +6,8 @@ let bad = 0; const fail = (m) => { bad++; console.log('FAIL', m); };
 for (const a of ANIMALS) {
   for (const f of ['glb', 'maskA.png', 'maskB.png', 'maskC.png', 'stats.json', 'looks.json']) if (!existsSync(`${DIR}/${a}.${f}`)) fail(`${a}.${f} missing`);
   if (statSync(`${DIR}/${a}.glb`).size >= 900_000) fail(`${a}.glb too big`);
+  { const b = readFileSync(`${DIR}/${a}.glb`); const j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')); // rigged (scripts/profileart/rig): one skin, 27 joints, JOINTS_0 / WEIGHTS_0, one mesh, one material
+    if (j.skins?.length !== 1 || j.skins[0].joints.length !== 27) fail(`${a} skin`); if (j.meshes.length !== 1 || j.materials.length !== 1) fail(`${a} mesh / material count`); const at = j.meshes[0].primitives[0].attributes; if (at.JOINTS_0 === undefined || at.WEIGHTS_0 === undefined) fail(`${a} skin attributes`); }
   for (const f of ['maskA.png', 'maskB.png', 'maskC.png', ...LOOKS.map((l) => `look-${l}.A.png`)]) if (readFileSync(`${DIR}/${a}.${f}`)[25] !== 2) fail(`${a}.${f} colour type ${readFileSync(`${DIR}/${a}.${f}`)[25]}`);
   const st = JSON.parse(readFileSync(`${DIR}/${a}.stats.json`, 'utf8')).stats;
   for (const r of ['robe', 'trim', 'boot']) if (!st[r]) fail(`${a} region ${r}`);
