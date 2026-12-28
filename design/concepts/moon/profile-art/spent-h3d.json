@@ -1,5 +1,5 @@
 {
- "yen": 165.56,
+ "yen": 200.02,
  "entries": [
   {
    "id": "humansheet",
@@ -90,6 +90,30 @@
    "kind": "image",
    "yen": 8.63,
    "usd": 0.055648
+  },
+  {
+   "id": "ah-cat-twin",
+   "kind": "image",
+   "yen": 8.61,
+   "usd": 0.055568
+  },
+  {
+   "id": "ah-cat-pony",
+   "kind": "image",
+   "yen": 8.62,
+   "usd": 0.055643
+  },
+  {
+   "id": "ah-rabbit-twin",
+   "kind": "image",
+   "yen": 8.61,
+   "usd": 0.055568
+  },
+  {
+   "id": "ah-rabbit-pony",
+   "kind": "image",
+   "yen": 8.62,
+   "usd": 0.055643
   }
  ],
  "capYen": 150
