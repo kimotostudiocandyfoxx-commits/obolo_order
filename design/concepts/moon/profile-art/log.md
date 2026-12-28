@@ -580,3 +580,6 @@
 - 2026-12-28T05:15 h3d: hs-wavy: image ok ¥8.55 (cost field 0.055163) 1536x1024, 203162 bytes (ledger ¥131.18)
 - 2026-12-28T05:15 h3d: hs-slick: image ok ¥8.55 (cost field 0.055148) 1536x1024, 177468 bytes (ledger ¥139.73)
 - 2026-12-28T05:15 h3d: run done: ¥25.6; ledger ¥139.73 of ¥150
+- 2026-12-28T05:22 h3d: 1 job(s) to make: hs-bob2; estimate ¥9.5; run cap ¥10; ledger ¥139.73; total cap ¥150
+- 2026-12-28T05:23 h3d: hs-bob2: image ok ¥8.57 (cost field 0.055313) 1536x1024, 196706 bytes (ledger ¥148.3)
+- 2026-12-28T05:23 h3d: run done: ¥8.6; ledger ¥148.3 of ¥150
