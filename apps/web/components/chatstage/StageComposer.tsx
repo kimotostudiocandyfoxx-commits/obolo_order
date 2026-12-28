@@ -31,33 +31,64 @@ export function Medal({ slot, size, edge = 2 }: { slot: StickerSlot | null; size
   );
 }
 
-/** the swipeable sticker row: the centre one is chosen (big, painted ring); swipe sideways, it snaps; a tap on one brings it to the centre */
-export function StickerRow({ list, sel, onSel, w, h, pos: ext }: { list: StickerSlot[]; sel: string; onSel: (id: string, from: 'row' | 'slide') => void; w: number; h: number; /** set by the mic's slide */ pos?: number }) {
+/** the three ways to show the sticker names (owner review 3; compare with ?stickerlabel=v1|v2|v3 in the lab): v1 = a tiny caption under each round icon, v2 = camera-dial: the chosen name above the row, v3 = icon + name chips */
+export type LabelVariant = 'v1' | 'v2' | 'v3';
+export const LABEL_DEFAULT: LabelVariant = 'v3';
+/** the extra height of the sticker row for each variant, on top of the old chat's 68 px (60 on short screens): the caption row / the name strip; v3's chips are shorter */
+export const LABEL_H: Record<LabelVariant, number> = { v1: 20, v2: 24, v3: -16 };
+const HALO = { WebkitTextStroke: `2.5px ${C.night}`, paintOrder: 'stroke fill' } as CSSProperties;
+const chipW = (name: string) => 8 + 30 + 6 + [...name].length * 13 + 10;
+
+/** the swipeable sticker row: the centre one is chosen (big, painted ring); swipe sideways, it snaps; a tap on one brings it to the centre. The names: see LabelVariant */
+export function StickerRow({ list, sel, onSel, w, h, pos: ext, variant = LABEL_DEFAULT }: { list: StickerSlot[]; sel: string; onSel: (id: string, from: 'row' | 'slide') => void; w: number; h: number; /** set by the mic's slide */ pos?: number; variant?: LabelVariant }) {
   const selIdx = Math.max(0, list.findIndex((s) => s.id === sel));
   const [pos, setPos] = useState(selIdx); const [drag, setDrag] = useState(false); const posRef = useRef(pos); posRef.current = pos;
   const d = useRef<{ x: number; pos: number; moved: boolean; s: { x: number; t: number }[] } | null>(null);
   useEffect(() => { if (!d.current && nearestIdx(posRef.current, list.length) !== selIdx) setPos(selIdx); }, [selIdx, list.length]);
   useEffect(() => { if (ext !== undefined && !d.current) setPos(ext); }, [ext]);
-  const sc = Math.min(1, h / 76);
+  const v3 = variant === 'v3'; const sc = v3 ? 1 : Math.min(1, h / (variant === 'v2' ? 92 : 88));
+  // chips (v3): centres by cumulative width; the position between two chips is interpolated
+  const chips = useMemo(() => { let x = 0; return list.map((s) => { const wd = chipW(s.name ?? s.id); const c = x + wd / 2; x += wd + 6; return { wd, c }; }); }, [list]);
+  const cAt = (t: number) => { const i = Math.max(0, Math.min(list.length - 1, Math.floor(t))); const j = Math.min(list.length - 1, i + 1); const f = Math.max(0, Math.min(1, t - i)); return chips[i].c + (chips[j].c - chips[i].c) * f; };
+  const avgPitch = v3 ? (chips[chips.length - 1].c - chips[0].c) / Math.max(1, list.length - 1) : CAR_NEAR;
+  const xOf = (i: number) => (v3 ? cAt(i) - cAt(pos) : carX(i - pos));
   const down = (e: React.PointerEvent) => { (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); d.current = { x: e.clientX, pos: posRef.current, moved: false, s: [{ x: e.clientX, t: performance.now() }] }; setDrag(true); };
-  const move = (e: React.PointerEvent) => { const k = d.current; if (!k) return; const dx = e.clientX - k.x; if (Math.abs(dx) > CAR_SLOP) k.moved = true; k.s.push({ x: e.clientX, t: performance.now() }); if (k.s.length > 6) k.s.shift(); if (k.moved) setPos(dragPos(k.pos, dx, list.length, sc)); };
+  const move = (e: React.PointerEvent) => { const k = d.current; if (!k) return; const dx = e.clientX - k.x; if (Math.abs(dx) > CAR_SLOP) k.moved = true; k.s.push({ x: e.clientX, t: performance.now() }); if (k.s.length > 6) k.s.shift(); if (k.moved) setPos(v3 ? Math.max(0, Math.min(list.length - 1, k.pos - dx / avgPitch)) : dragPos(k.pos, dx, list.length, sc)); };
   const up = (e: React.PointerEvent) => {
     const k = d.current; d.current = null; setDrag(false); if (!k) return; let i: number;
-    if (!k.moved) { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); i = tapIdx(posRef.current, e.clientX - (r.left + r.width / 2), list.length, sc); }
-    else { const a = k.s[0], b = k.s[k.s.length - 1]; const dt = Math.max(16, b.t - a.t); const v = e.type === 'pointercancel' || performance.now() - b.t > 90 ? 0 : -((b.x - a.x) / dt) * 1000 / (CAR_NEAR * sc); i = settleIdx(posRef.current, v, list.length); }
+    if (!k.moved) { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); const dx = e.clientX - (r.left + r.width / 2); if (v3) { i = nearestIdx(posRef.current, list.length); let bd = Infinity; for (let j = 0; j < list.length; j++) { const dd = Math.abs(cAt(j) - cAt(posRef.current) - dx); if (dd < bd) { bd = dd; i = j; } } } else i = tapIdx(posRef.current, dx, list.length, sc); }
+    else { const a = k.s[0], b = k.s[k.s.length - 1]; const dt = Math.max(16, b.t - a.t); const v = e.type === 'pointercancel' || performance.now() - b.t > 90 ? 0 : -((b.x - a.x) / dt) * 1000 / (avgPitch * sc); i = settleIdx(posRef.current, v, list.length); }
     setPos(i); if (list[i]) onSel(list[i].id, 'row');
   };
-  const centre = nearestIdx(pos, list.length);
+  const centre = nearestIdx(pos, list.length); const chosenName = list[centre]?.name ?? list[centre]?.id ?? '';
+  const mask = 'linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%)';
   return (
-    <div data-carousel data-kdrag={drag ? 1 : 0} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} style={{ position: 'relative', width: w, height: h, touchAction: 'none', cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none', overflow: 'hidden', maskImage: 'linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%)', WebkitMaskImage: 'linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%)' }}>
+    <div data-carousel data-variant={variant} data-kdrag={drag ? 1 : 0} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} style={{ position: 'relative', width: w, height: h, touchAction: 'none', cursor: 'grab', userSelect: 'none', WebkitUserSelect: 'none', overflow: 'hidden', maskImage: mask, WebkitMaskImage: mask }}>
+      {variant === 'v2' && <div data-chosen-name aria-live="polite" style={{ position: 'absolute', left: 0, right: 0, top: 0, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><span key={chosenName} style={{ height: 20, lineHeight: '20px', padding: '0 12px', borderRadius: 10, background: C.plate, color: C.cream, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', fontFamily: FONT, animation: 'cs-in .16s ease-out both' }}>{chosenName}</span></div>}
       <div style={{ position: 'absolute', top: 0, bottom: 0, left: '50%', width: 232, marginLeft: -116, transform: `scale(${sc})`, transformOrigin: '50% 50%' }}>
         {list.map((s, i) => {
-          const o = i - pos; if (Math.abs(o) > 3.2) return null; const c = i === centre;
+          const o = i - pos; if (Math.abs(o) > (v3 ? 2.6 : 3.2)) return null; const c = i === centre; const name = s.name ?? s.id; const x = xOf(i);
+          const move = drag ? 'none' : 'left 260ms cubic-bezier(.3,.8,.3,1), transform 260ms cubic-bezier(.3,.8,.3,1), opacity 200ms, margin 200ms';
+          if (v3) {
+            const cw = chips[i].wd; const op = Math.max(0.35, 1 - 0.22 * Math.abs(o));
+            return (
+              <div key={s.id} data-slot={s.id} data-chosen={sel === s.id ? 1 : 0} data-center={c ? 1 : 0} data-car-it role="button" aria-label={name} aria-pressed={sel === s.id} title={name}
+                style={{ position: 'absolute', left: `calc(50% + ${x}px)`, top: '50%', width: cw, height: 44, marginLeft: -cw / 2, marginTop: -22, opacity: op, zIndex: c ? 2 : 1, transition: drag ? 'none' : 'left 260ms cubic-bezier(.3,.8,.3,1), opacity 200ms', display: 'flex', alignItems: 'center' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', height: 40, boxSizing: 'border-box', padding: '0 10px 0 5px', borderRadius: 20, background: c ? C.night : '#fff6de', color: c ? C.cream : C.night, boxShadow: c ? `0 0 0 3px ${PAINT}, 0 0 0 5px ${INK}` : `0 0 0 2px ${INK}`, fontFamily: FONT, fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>
+                  <Medal slot={s} size={30} edge={2} /><span>{name}</span>
+                </span>
+              </div>
+            );
+          }
+          const medalTop = variant === 'v2' ? 55 : 35; const hitTop = variant === 'v2' ? 22 : 6; const hitH = variant === 'v2' ? 68 : 78; // medal centre y in the row, the item's tap box
           return (
-            <div key={s.id} data-slot={s.id} data-chosen={sel === s.id ? 1 : 0} data-center={c ? 1 : 0} data-car-it role="button" aria-label={s.name ?? s.id} aria-pressed={sel === s.id} title={s.name ?? s.id}
-              style={{ position: 'absolute', left: `calc(50% + ${carX(o)}px)`, top: '50%', width: STRIP_TAP, height: STRIP_TAP, marginLeft: -STRIP_TAP / 2, marginTop: -STRIP_TAP / 2 - (c ? STRIP_RAISE : 0), transform: `scale(${carScale(o)})`, opacity: carOpacity(o), filter: c ? undefined : 'saturate(.8)', zIndex: c ? 2 : 1, transition: drag ? 'none' : 'left 260ms cubic-bezier(.3,.8,.3,1), transform 260ms cubic-bezier(.3,.8,.3,1), opacity 200ms, margin 200ms' }}>
-              <Medal slot={s} size={STRIP_TAP} />
-              {c && <svg aria-hidden viewBox="0 0 100 100" width={STRIP_TAP * 1.2} height={STRIP_TAP * 1.2} style={{ position: 'absolute', left: -STRIP_TAP * 0.1, top: -STRIP_TAP * 0.1, pointerEvents: 'none', overflow: 'visible' }}><path d={blobPath(11, 46.5, 0.03)} fill="none" stroke={INK} strokeWidth="10.5" strokeLinejoin="round" /><path d={blobPath(11, 46.5, 0.03)} fill="none" stroke={PAINT} strokeWidth="6.5" strokeLinejoin="round" strokeLinecap="round" strokeDasharray="268 7" /></svg>}
+            <div key={s.id} data-slot={s.id} data-chosen={sel === s.id ? 1 : 0} data-center={c ? 1 : 0} data-car-it role="button" aria-label={name} aria-pressed={sel === s.id} title={name}
+              style={{ position: 'absolute', left: `calc(50% + ${x}px)`, top: hitTop, width: 54, height: hitH, marginLeft: -27, opacity: carOpacity(o), zIndex: c ? 2 : 1, transition: drag ? 'none' : 'left 260ms cubic-bezier(.3,.8,.3,1), opacity 200ms' }}>
+              <div style={{ position: 'absolute', left: 5, top: medalTop - hitTop - STRIP_TAP / 2, width: STRIP_TAP, height: STRIP_TAP, transform: `scale(${carScale(o)})`, filter: c ? undefined : 'saturate(.8)', transition: drag ? 'none' : 'transform 260ms cubic-bezier(.3,.8,.3,1)' }}>
+                <Medal slot={s} size={STRIP_TAP} />
+                {c && <svg aria-hidden viewBox="0 0 100 100" width={STRIP_TAP * 1.2} height={STRIP_TAP * 1.2} style={{ position: 'absolute', left: -STRIP_TAP * 0.1, top: -STRIP_TAP * 0.1, pointerEvents: 'none', overflow: 'visible' }}><path d={blobPath(11, 46.5, 0.03)} fill="none" stroke={INK} strokeWidth="10.5" strokeLinejoin="round" /><path d={blobPath(11, 46.5, 0.03)} fill="none" stroke={PAINT} strokeWidth="6.5" strokeLinejoin="round" strokeLinecap="round" strokeDasharray="268 7" /></svg>}
+              </div>
+              {variant === 'v1' && Math.abs(o) <= 1.5 && <span data-caption style={{ position: 'absolute', left: -14, right: -14, top: 73 - hitTop, textAlign: 'center', fontFamily: FONT, fontSize: c ? 12 : 11, fontWeight: c ? 800 : 600, lineHeight: '14px', color: C.cream, whiteSpace: 'nowrap', opacity: Math.abs(o) > 1 ? 0.6 : 1, ...HALO, pointerEvents: 'none' }}>{name}</span>}
             </div>
           );
         })}
@@ -68,7 +99,7 @@ export function StickerRow({ list, sel, onSel, w, h, pos: ext }: { list: Sticker
 
 export type VoiceProps = {
   ui: Ui; w: number; h: number; list: StickerSlot[]; sel: string; onSel: (id: string, from: 'row' | 'slide') => void;
-  talking: boolean; micBlocked: boolean; micStyle?: MicStyle; liveText: string; kbHighlight?: boolean; calm: boolean;
+  variant?: LabelVariant; talking: boolean; micBlocked: boolean; micStyle?: MicStyle; liveText: string; kbHighlight?: boolean; calm: boolean;
   onTalkStart: () => void; onTalkEnd: (cancel: boolean) => void; onBlocked: () => void;
   onSing: () => void; onKb: () => void; onBluena: () => void; onFile: (f: File | undefined) => void;
 };
@@ -104,7 +135,7 @@ export function VoiceDock(p: VoiceProps) {
   return (
     <div data-dock="voice" data-talking={p.talking ? 1 : 0} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: ui.h, pointerEvents: 'none', fontFamily: FONT }}>
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: ui.bottom + ui.row, height: ui.car, display: 'flex', justifyContent: 'center', alignItems: 'center', pointerEvents: 'auto' }}>
-        <StickerRow list={p.list} sel={p.sel} onSel={p.onSel} w={carW} h={ui.car} pos={rowPos} />
+        <StickerRow list={p.list} sel={p.sel} onSel={p.onSel} w={carW} h={ui.car} pos={rowPos} variant={p.variant} />
       </div>
       {p.talking && <div data-cancel-cloud onClick={latched ? () => feed(mic.current.cancelTake()) : undefined} style={{ position: 'absolute', left: '50%', marginLeft: -110, bottom: ui.bottom + ui.row + ui.car + 4, width: 220, pointerEvents: latched ? 'auto' : 'none' }}><CancelCloud w={220} armed={cancelArmed} /></div>}
       <div data-row style={{ position: 'absolute', left: 0, right: 0, bottom: ui.bottom, height: ui.row, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: ui.gap, pointerEvents: 'none' }}>
@@ -130,7 +161,7 @@ export function VoiceDock(p: VoiceProps) {
   );
 }
 
-export type KbProps = { ui: Ui; w: number; h: number; list: StickerSlot[]; sel: string; onSel: (id: string, from: 'row' | 'slide') => void; text: string; setText: (t: string) => void; inputRef: RefObject<HTMLTextAreaElement | null>; onSend: () => void; onVoice: () => void; calm: boolean; visibleH: number; onExtra?: (n: number) => void };
+export type KbProps = { variant?: LabelVariant; ui: Ui; w: number; h: number; list: StickerSlot[]; sel: string; onSel: (id: string, from: 'row' | 'slide') => void; text: string; setText: (t: string) => void; inputRef: RefObject<HTMLTextAreaElement | null>; onSend: () => void; onVoice: () => void; calm: boolean; visibleH: number; onExtra?: (n: number) => void };
 /** keyboard mode: the sticker row stays; under it the field (grows with its text) between the mic (back to voice) and the send button */
 export function KbDock(p: KbProps) {
   const [fh, setFh] = useState(FIELD_MIN); const rowH = p.ui.car - 6;
@@ -140,7 +171,7 @@ export function KbDock(p: KbProps) {
   const can = !!p.text.trim();
   return (
     <div data-dock="kb" style={{ position: 'relative', pointerEvents: 'none', fontFamily: FONT }}>
-      <div style={{ display: 'flex', justifyContent: 'center', height: rowH, pointerEvents: 'auto' }}><StickerRow list={p.list} sel={p.sel} onSel={p.onSel} w={Math.min(p.w - 8, 340)} h={rowH} /></div>
+      <div style={{ display: 'flex', justifyContent: 'center', height: rowH, pointerEvents: 'auto' }}><StickerRow list={p.list} sel={p.sel} onSel={p.onSel} w={Math.min(p.w - 8, 340)} h={rowH} variant={p.variant} /></div>
       <div data-textbar style={{ display: 'flex', gap: 6, alignItems: 'flex-end', padding: '4px 12px 6px', pointerEvents: 'auto' }}>
         <button data-mic-back aria-label="はなす" onClick={p.onVoice} style={{ ...reset, width: 48, height: 48 }}><BtnArt kind="mic" size={48} glyph={big(micGlyph(false))} calm={p.calm} /></button>
         <BrushPlate seed={7} fill="#fff6de" line={INK} r={22} data-chat-field="" style={{ flex: 1, minWidth: 0, height: fh }}>
