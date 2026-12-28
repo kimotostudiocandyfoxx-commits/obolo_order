@@ -14,11 +14,12 @@ Related: CHAT-3D.md (mouth states, motion, shared renderer), MOON-UI.md (the Moo
 |---|---|
 | Is the stage a good fit for this product? | **Yes.** It gives the chat a place and a pace of its own (the partner is *there*, you speak to them), the 3D avatars finally carry the conversation (mouth, nod, dance), and the "commands" give singing and sending things a natural home. It is also fast to use: one tap for しゃべる, the keyboard opens at once, the line is on screen the same frame. |
 | New view or rebuild the Moon's 2D chat? | **New view in new folders, behind a flag, old chat stays as the fallback** (owner decision, recorded here). The stage reuses the whole back end and the screen-independent logic; it does not touch `MoonChatView`. |
-| Back-view self avatar | The same 3D model as everywhere, turned 180 degrees (`root.rotation.y = PI`), placed nearer the camera and lower, so only head and shoulders show above the message window. One scene, one camera, one WebGL context (section 4). |
-| Group chat | Partners stand in a row (an "enemy row"); only the speaker's mouth moves, their name plate turns cream. Your back view is bottom centre. |
+| Composition (revision 2, owner review) | The **conversation is a scroll area above the heads** (the upper ~54 %), as in the old chat. **Partner(s) on the LEFT, you on the RIGHT seen from behind**, both lower on the screen, turned a little towards each other. When you speak or sing the **camera swings round to the partner's side** and your avatar turns to face it, so you see yourself from the front (mouth, sticker reaction, dance); afterwards it returns. Same 3D model everywhere, one scene, one camera, one WebGL context (sections 3, 4). |
+| Group chat | Partners stand in a row on the LEFT (2-4, smaller), you on the right; only the speaker's mouth moves, their name plate turns cream. |
 | Song | New message kind `song` (lyrics text + audio + seconds + bpm + dance + per-line times), generated **asynchronously by the server** (ElevenLabs Music is already wired in `packages/ai`), paid in mana through the existing making flow, moderated, <= 30 s, preview before send, stock singer voices only (section 8). The prototype uses a synthesised test melody. |
 | Dance | 6 dances (ゆらゆら, ステップ, はねる, ふりふり, くるくる, ぴょんぴょん) chosen **deterministically from tempo + feeling of the words** (so both phones show the same dance), driven by the beat clock and the audio level. Pure functions, unit-tested. |
-| Body motion that follows words | Phase 2 (owner agreed). Today: mouth (typewriter pace), talk sway, nod on send. |
+| Body motion that follows words | **Started (revision 2): the sticker you pick (and the partner's sticker, or the feeling the 2D mood rules find in the text) plays a 3D look: body reaction, mouth style, small flat marks (section 5.3).** Per-phrase gestures remain phase 5. |
+| Bottom UI | **The old chat's**: big mic (hold / tap), a swipeable sticker row over it, and the button row `[phone][Bluena] [MIC] [うたう] [keyboard]`. The four-command window of the first prototype is gone (section 5). |
 
 ---
 
@@ -68,50 +69,57 @@ Legend: **R** = reuse as is (screen independent), **W** = wrap (logic is fine, t
 ### 3.1 iPhone portrait 390 x 844 (design target; 360 x 780 and 430 x 932 are the same layout scaled)
 ```
 y 0-47     safe area (status bar)
-y 47-91    header: [<] name (or group name) [sound] [きろく]         44 px, buttons 44 x 44
-y 91-654   STAGE  (one canvas, 563 px at 390 x 844)
-             partner(s): standing, feet at ~64 % of the stage height, 1.0 figure = ~300 px tall
-             you: back view, bottom-left, head + shoulders (the feet are under the windows)
-y 654-746  MESSAGE WINDOW  (92 px, 3 lines of 17 px; speaker's name on the frame)
-y 754-818  COMMAND WINDOW  (64 px: しゃべる / うたう / アイテム / とじる, each >= 48 px tall, one crescent cursor)
-y 818-844  home-indicator safe area
+y 47-91    header: [<] name (or group name) [sound]                       44 px, buttons 44 x 44
+y 91-456   CONVERSATION (scroll area, over the sky; 54 % of the screen height down to y 456)
+             newest line at the bottom, just above the heads; older lines flow up; the top edge fades
+y 456-~640 the heads / shoulders of the avatars (the canvas runs under everything: bodies continue behind the UI)
+             partner(s) LEFT (feet y ~597), you RIGHT, back 3/4 view (feet y ~663)
+y 640-710  STICKER ROW (swipeable, 68 px)  - the old chat's carousel
+y 710-798  BUTTON ROW: [phone][Bluena] [MIC 88] [うたう][keyboard]  56 px buttons, 10 px gaps, mic centred
+y 798-844  home-indicator safe area (34)
 ```
-* The stage is the whole screen behind the windows; the windows float over its lower part.
-* Commands are a **single row of four** (>= 72 px wide each at 360). At <= 340 px they become two rows of two. The cursor (crescent) marks the chosen command; tapping a command acts at once (no "select then confirm").
-* 360 x 780 / 430 x 932: same stack, stage 489 / 625 px tall; the camera distance is computed from the aspect (`fitDistance`) so the figure always fits.
-* **iPad 820 x 1180 (dsf 2), portrait**: the same layout; the windows are 112 px high and capped by the screen width (full width; a max-width of 640 px centred is a later polish). Landscape iPad / desktop: same stack with the stage taking the left 60 % and the windows in a right column is the intended variant (not built; the camera plan already takes any aspect).
-* **Side-by-side variant** (`?variant=side`): partner left, you right, both turned 3/4 towards each other (you seen from the side-back). Same windows. Offered to the owner as an alternative; recommended default stays the back view (more "you speak to them", simpler to read at 390 px).
-* **Group** (`?scene=group`, 2-4 partners): a row, scale 0.92 / 0.82 / 0.7 for 2 / 3 / 4 partners, name plates under the feet; the speaker's plate is cream (others night-blue) and only that mouth moves; you are bottom centre. More than 4 partners: the 4 most recent speakers are on stage, the others are a count chip "+3" in the header that opens the member list (not built).
+* One WebGL canvas covers the whole stage below the header (`stageBox`: `top = safeTop + 44`, `height = h - top`); it is sized once per width and never by the keyboard. The conversation, the sticker row and the buttons are DOM over it; only the conversation and the controls take touches (the canvas area under the heads has a tap-to-skip).
+* `convBottom = 0.54 h` (0.50 on iPad), the heads' tops are 10 px below it, so the lines read as sitting over the characters. The camera is a horizontal camera whose height is solved so that this is true at every size (`camHeightFor`); the distance fits the **width** of the row (`fitDistance`: partner 0.38 left of the middle, you 0.36 right, both 0.38 wide + ears).
+* **Keyboard open** (`kb` / `sing` / `preview`): the bottom UI rises by the keyboard inset (`useKeyboardInset`), the conversation shrinks to what is left above it (never below 120 px); the avatars are behind the keyboard, which is why sending closes the keyboard (5.2).
+* 360 x 780 / 430 x 932: the same stack scaled by width (buttons 52 px below 380 px width). **iPad 820 x 1180**: the same layout, the bottom UI capped to 620 px centred, the conversation 50 %.
+* **Group** (`?scene=group`, 2-4 partners): a row on the left (scale 0.9 / 0.8 / 0.7), name plates under the feet (cream = the speaker), you on the right. While the camera is turned the plates are hidden. More than 4 partners: the 4 most recent speakers are on stage, the others a count chip (not built).
+* **Conversation rows** (`Timeline.tsx`): the old chat's `BrushPlate` plates (partner: dark `rgba(24,19,56,.86)` with a grey-lilac line; yours: violet `rgba(78,64,140,.92)` with a lavender line; a take being heard: dashed). **Partner rows sit 16 px left of the centre, yours 16 px right** (a small shift, not chat-app alignment); max width 330 px; the newest row is a little larger (18 px). Group rows carry the speaker's name above the plate. Songs: a note mark + "10びょう ステップ" + the lyrics line by line while it plays. Works / pictures: a small card.
+* **Scrolling** (`lib/chatstage/follow.ts`, the old chat's rules, tested): at the bottom the view follows the newest line (and the typewriter growth); **scrolled back it never moves**, a partner line that arrives is counted and a round button with the old chat's crescent mark and the count appears at the bottom right (44 px; tap = back to the newest, smooth); your own new line always returns you to the bottom. The old `きろく` overlay is **removed**: the history is this scroll area (production: `ChatApi.messages` paging when the top is reached, as the old chat's `loadOlder`).
 
-### 3.2 Back-view self avatar: how
-* Same `loadAvatar(spec)` as for partners (human or any of the 8 animals), `root.rotation.y = PI`. The mouth decal sits on the front of the head, so from behind nothing needs hiding. Tail / ears / hair / robe are the real model: a dog's ears and a cat's tail show naturally from behind.
-* Placement (single partner): x -0.2, z = 0.3 x camera distance (nearer), y -0.34, scale 0.82. Group: bottom centre, y -0.68, scale 0.8. Tuned on screenshots of 390 x 844; the numbers are `stagePlan()` in `lib/chatstage/layout.ts` (unit-tested for the invariants: partner centred, self in front and turned away, group in order).
-* From behind, expressions are invisible, so the **self avatar uses body motion only**: a nod (emote) on send, and a dance amplified x 1.7 (it is read from behind and is the nearest figure).
+### 3.2 Avatars: composition and the back view
+* Same `loadAvatar(spec)` as for partners. Rest pose: partner(s) a little behind (z -0.2) turned 3/4 towards you (yaw +0.7..0.9); you in front (z +0.32), `yaw = -(PI - 0.5)`: **seen from behind and a little from the left**, looking towards the partner. Your avatar's `y` is solved so that its head sits 3 % below the partners' heads although it is nearer the camera (`stagePlan`). All numbers are `stagePlan()` in `lib/chatstage/layout.ts` (tested: partner left of you, you nearer, facing each other, the heads' band).
+* From behind expressions are invisible, so at rest you only see body motion (a sticker picked in the row makes your avatar play its reaction once: a small preview even without the camera turn). The face is seen in the **turned** shot (3.3).
 
-### 3.3 Visual style (original, moon themed)
+### 3.3 The camera turn (when you speak or sing)
+* **Triggers** (reasons that hold the camera turned; the last one leaving sends it back): `mic` (the mic is held / latched: you see yourself listen, the mouth pulses with the words as they arrive), `speak` (your line is sent: the avatar says it, the sticker's look plays, until `max(speech seconds, look length) + 0.4 s`, 1.4-6 s), `preview` (the song preview is playing), `song` (your song is sent and plays). Sending text closes the keyboard first (the avatars are behind it) and then turns; the partner answers only after the camera is back.
+* **Move** (`camAt`, `turnK`): the camera orbits your avatar from the rest shot (behind, +z) to a shot on the partner's side (`turn`, `az = direction to the partner + 0.7 rad`), the radius, height, look and fov blended, **0.7 s with a smooth ease** (`TURN_S`; measured 0.42-0.5 s in-page, section 13). Your avatar **turns to face it** (`selfYawAt`, same ease): you see yourself front 3/4 with the mouth. The partner is out of frame at the left edge (a sliver of their back is visible: it reads as "over their shoulder"; they are never in the way). The framing puts your head 2 % below the rest heads' band and your figure at 0.41 of the canvas height (cap 0.5), so it fits 390 x 844 with the mic row under the chest.
+* **Skippable**: tapping the conversation or the stage ends the `speak` hold at once (the camera returns) and skips the partner's typewriter. **Reduced motion**: the camera cuts (no swing, no extra yaw) with a 0.2 s dark fade over the canvas; sticker motion is 25 %, the mouth stays shut for lines (listening still pulses are off), no spin.
+* The composer stays usable throughout: nothing in the bottom UI moves during the turn; the conversation does not move either (the camera is the only thing that moves).
+
+### 3.4 Visual style (original, moon themed)
 | item | value |
 |---|---|
 | sky | flat `#241c4a`, 26 star dots (cream, 55 % alpha), a far moon disc `#f4ecd2`; no gradient glow, no bloom |
-| ground | flat `#cdc4e6` curved horizon at 64 % of the stage, crater ellipses `#b1a6d4`; each figure has a flat translucent ellipse shadow in the 3D scene |
-| windows | `BrushPlate` (the chat's own hand-painted wobbly outline), fill night `rgba(29,22,51,.95)`, line cream `#fff4d8`, radius 14, a small crescent on the top-left corner, the speaker's name as a tab on the frame |
+| ground | flat `#cdc4e6` curved horizon at `convBottom + 70`, crater ellipses `#b1a6d4`; each figure has a flat translucent ellipse shadow in the 3D scene |
+| plates | the conversation rows (3.1); the song / attach / Bluena panels are `MoonWindow` (BrushPlate, night `rgba(29,22,51,.95)`, cream line, a small crescent on the corner) |
 | text | cream on night, 17 px / 1.55 in the message window, font `Kaisei Decol` -> `M PLUS Rounded 1c` (the chat's `FONT`); input fields cream with night text, 16 px (no iOS zoom on focus) |
-| cursor | a night crescent on a cream pill (the chosen command) |
+| buttons | the old chat's painted cream blobs (`ButtonArt` `BtnArt`), the mic turns red while listening, the sticker row's chosen sticker has the red painted ring |
 | motion | typewriter 55 ms / char, pause 220 ms on 、。！？, a crescent "more" mark while text is arriving; no screen shake, no flash |
-| UI language | plain, short Japanese, hiragana-first: しゃべる, うたう, アイテム, とじる, きろく, きいてみる, おくる, なおす, やめる, もどる, とばす; no emoji, no "AI", no rankings |
-| icons | drawn in SVG (back chevron, list, sound, paper plane, music note, crescent) |
+| UI language | plain, short Japanese, hiragana-first: うたう, きいてみる, おくる, なおす, やめる, もどる, とりけし; labels only in aria (the buttons are icons, as in the old chat); no emoji, no "AI", no rankings |
+| icons | the old chat's glyphs (mic, keyboard, phone, Bluena, plane) + a music note for うたう, drawn in SVG |
 
 ---
 
 ## 4. How the 3D stage is built
 
 ### 4.1 One scene, one camera, one context
-`Stage3d` (lib/chatstage/stage3d.ts) wraps the spike's `SharedRenderer` (its renderer / scene) and renders **all figures into one visible canvas with one perspective camera** (fov 30): partners at z = 0, you at z = 0.3-0.5 x camera distance and rotated. Depth testing sorts them, so your back can overlap the partner's arm (as in the screenshots) without any tile / scissor tricks. Draw calls: 1 per animal, 3 per human, +1 shadow each (cheap `CircleGeometry`). Measured in the prototype (software GL, so only the counts matter): section 13.
+`Stage3d` (lib/chatstage/stage3d.ts) wraps the spike's `SharedRenderer` (its renderer / scene) and renders **all figures into one visible canvas with one perspective camera** (fov 30): partners left and slightly behind, you right and nearer, rotated (3.2); the camera is `camAt(plan, k)` (the turn, 3.3); the mark sprites (5.3) are drawn over the figures in the same render. Depth testing sorts them, so your back can overlap the partner's arm (as in the screenshots) without any tile / scissor tricks. Draw calls: 1 per animal, 3 per human, +1 shadow each (cheap `CircleGeometry`). Measured in the prototype (software GL, so only the counts matter): section 13.
 * The canvas has `alpha: true`; the sky and ground are an SVG behind it (cheap, resolution independent, themable per planet later).
 * DPR is capped at 2 for the live canvas (as the spike recommends), MSAA stays on for the small canvases only.
 * Mouth: `Avatar.lipsync.feed(level)` drives the decal; the **level source** is pluggable: the typewriter envelope (`speechLevel`, a message without audio talks too), or the song level (`levelAt` in the prototype, `analyserLevel(AnalyserNode)` of the real audio in production).
 
 ### 4.2 Typewriter + mouth
-`planSpeech(text)` gives the time each character appears (55 ms, +220 ms after punctuation); the message window shows `shownAt(plan, t)` characters; `speechLevel(plan, t)` is a syllable bump per character, silent on pauses and after the last character. **Tapping the window or the stage skips to the full text** and closes the mouth. Own lines are instant (no typewriter). Reduced motion: partner lines are instant too and the mouth stays closed.
+`planSpeech(text)` gives the time each character appears (55 ms, +220 ms after punctuation); the live conversation row shows `shownAt(plan, t)` characters; `speechLevel(plan, t)` is a syllable bump per character, silent on pauses and after the last character. **Tapping the conversation or the stage skips to the full text** and closes the mouth. Own lines are shown at once (no typewriter) but your avatar still "says" them (the mouth plan runs on its own clock, the camera is turned). Reduced motion: partner lines are instant too and the mouth stays closed.
 
 ### 4.3 Group
 Only the speaker has `level > 0`; every other figure idles (idle breathing from the spike). The name plate of the speaker turns cream. Scripted order in the lab; in production the speaker is the sender of the message being shown, in arrival order.
@@ -123,36 +131,64 @@ Baked recolour textures, species LRU and shader pre-compile (CHAT-3D.md section 
 
 ---
 
-## 5. Windows and the command flow
+## 5. The bottom UI, the flow and the stickers
 
-State machine (`lib/chatstage/flow.ts`, a pure reducer, unit-tested): `menu` -> `talk` | `sing` -> `preview` | `item` -> `bluena` | `log` | `closed`; "back" always goes one step up; a successful send returns to `menu`.
-
+### 5.1 The bottom UI (the old chat's, brought over)
+State machine (`lib/chatstage/flow.ts`, a pure reducer, tested): `voice` (home) -> `kb` | `sing` -> `preview` | `bluena` | `attach`; "back" (the header chevron) goes one step up and leaves the chat from `voice`; a send returns to `voice`.
 ```
-menu ── しゃべる ──> talk (composer; stays open after each send: quick reply)
-     │
-     ├─ うたう ───> sing (lyrics) ──きいてみる──> preview (checking > generating > ready | failed | short)
-     │                                           ready: ▶ play / なおす / おくる
-     ├─ アイテム ─> item: ブルーナ -> bluena (works row) | がぞう / どうが -> OS picker -> draft -> おくる | もどる
-     ├─ とじる ───> leaves the stage (the chat list)
-     └─ [きろく] (header) -> log overlay
+[sticker row: swipe sideways, snap; the centre one is chosen]
+[phone] [Bluena]   ( MIC )   [うたう] [keyboard]
 ```
-* **しゃべる**: the message window shrinks to the partner's last line, the composer (cream field, 16 px, grows to 3 lines, send button 48 px, close) replaces the commands. Enter sends on desktop (not while composing Japanese: `isComposing` is checked), the button on phones. **The composer stays open after sending**, so a quick back-and-forth never goes through the menu.
-* **うたう**: lyrics field (<= 100 characters, shown as `23/100  10びょう`), "きいてみる". Problems are one short line: ことばを いれてね / ながすぎるよ / リンクは うたえないよ / ばんごうは うたえないよ.
-* **アイテム**: 4 big buttons. ブルーナ opens the **existing** Bluena sheet (prototype: 3 mock works); がぞう / どうが open the OS picker (`<input type=file>`; the prototype calls the real `checkFile` rules), then a draft row (thumbnail, おくる / やめる). Nothing attaches by surprise (the ATTACHMENTS.md rule: no auto-send for attachments).
-* **Cursor / keyboard**: arrow keys move the cursor on desktop / iPad keyboards; touch has no hover state (tap = act).
-* Only one window at a time; the stage behind it never changes size (4.1, 7).
+* **Mic first** (`StageComposer.tsx`, the old chat's `micMode` machine, imported): **hold** to talk and release to send, **tap** to start and tap again to send, slide **up** to cancel (the cloud above the row), while latched a とりけし button takes the left slot. The words are `Dictation` (the old chat's `lib/moonchat/speech.ts`: the browser's own recogniser, on device, no audio stored, the old fault / advice texts). The lab uses `fakeRecognizer` (scripted takes, `?mic=fake`, the default; `?mic=real` = the browser's, `?mic=denied|unsupported` = the failure paths, which ring the keyboard button as in the old chat). Sliding sideways while holding changes the sticker (the old chat's rule).
+* **Sticker row** = the old chat's carousel maths (`lib/moonchat/stripSel`), the old art (`labPack('e01')`: ふつう, うれしく, おどろいて, ばんざい, とびあがり, + the two other motion stickers in the repo, はじける and くるりん; round head-and-shoulders thumbnails, 2D). What each one does in 3D is section 5.3.
+* **Button row**: the order the owner asked for: the **keyboard at the far right, うたう between the mic and the keyboard**; to the left of the mic the old chat's two item buttons: **phone** (picture / video from the device: the old `checkFile` rules, then a draft with おくる / やめる) and **Bluena** (works: a row of cards; the lab has 3 mock works). These two are the アイテム entry (no menu window); the **close** affordance is the header chevron. Tap targets: 52-56 px buttons, 80-88 px mic (checked in every screenshot).
+* **Keyboard** (`kb`): the sticker row stays, under it `[mic][field (grows to 4 lines, the old `fieldGrow`)][send]`; Enter sends (not while composing Japanese). **Sending closes the keyboard and turns the camera** (decision 1 in section 12).
+* **うたう** (`sing`): a panel over the bottom with the lyrics field (<= 100 characters, `23/100  10びょう`), やめる / きいてみる. Problems are one short line: ことばを いれてね / ながすぎるよ / リンクは うたえないよ / ばんごうは うたえないよ.
 
----
+### 5.2 Flows
+```
+voice ── hold the mic ──> camera turns, you see yourself listen (dashed row = the words so far)
+      │                    release = sent: the avatar says it with the sticker's look, the camera returns, the partner answers
+      ├─ keyboard ─> kb ── おくる ──> keyboard closes, same as above
+      ├─ うたう ──> sing (lyrics) ─きいてみる─> preview (checking > generating > ready | failed | short)
+      │                         ready: ▶ = the camera turns, you sing / dance in front (the mock melody) ; ■ = back
+      │                                なおす / おくる = the song plays with the camera turned, your lyrics scroll in the conversation, the camera returns at the end,
+      │                                the partner answers and SINGS BACK (they and you dance)
+      ├─ Bluena ──> works row ──> sent as a card row
+      └─ phone ───> OS picker ──> draft (おくる / やめる) ──> sent as a picture / video row
+```
+Nothing attaches by surprise (the ATTACHMENTS.md rule: no auto-send for attachments).
 
-## 6. きろく (log window)
-A full-height `MoonWindow` over a dim layer: the whole conversation, oldest first, scrollable; partner left (cream bubble), you right (lavender), songs with a note mark and "12びょう ゆらゆら", works with the title, pictures / videos as one line. Opens from the header button (44 px), closes with the back chevron. In production it **is** the existing message list (`ChatApi.messages` paging, newest at the bottom, load older on scroll-up) rendered in the stage's style; no new data. The stage itself only ever shows the **latest** line of each speaker, which is what makes it feel like a scene and not a timeline.
+### 5.3 Stickers for 3D (`lib/chatstage/sticker3d.ts`, `pack.ts`, tested)
+The 2D stickers carry two things: a **sticker id** (`meta.slot`, the pack's id or one of the 8 emotion slots) and the **feeling / motion / marks** the old brain derives from the text (`lib/moonchat/adapter` `renderPlan`: `expr`, `motion`, `marks`). The 3D stage uses **the same ids and the same vocabulary**: one table maps an id to a `Look`:
+`{ expr, move (the 2D motion tags + bigHop / spin / think / burst), intensity, speed, pitch / roll held through it, mouth { amp (loudness scale), hold[ {from,to,state} ] (mouth states held for a time) }, marks[], dur }`.
+`reactionAt(look, t)` gives the body pose (the `extra` pose of `Stage3d`; 2D `motionAt` reused, `nod3` from chat3d reused), `mouthAt` the held mouth state + the loudness scale, `marksAt` the flat sprites with a staggered pop. **Sender**: the row's chosen id (also previewed on your back view when you pick it) plays on your avatar in the turned shot. **Receiver**: the line's `slot` (the lab scripts one per partner line) plays on the partner avatar while the text appears and the mouth follows the typewriter (`lookOfText`: no id -> the feeling and marks come from the 2D mood rules). Unknown id -> the feeling of the line -> neutral.
+
+| sticker (old art) | id | feeling | body reaction (3D) | mouth | marks (flat sprites by the head) |
+|---|---|---|---|---|---|
+| ふつうに話す | `talk` (= `neutral`) | ふつう | nod (nod3, once) | loudness x1 | - |
+| うれしく話す | `happy-talk` (= `happy`) | うれしい | hop (2D `hop`) x1.1, small head dip | x1.1, smile held 1.0-1.8 s | sparkle |
+| おどろいて話す | `surprised-talk` (= `surprised`) | おどろき | jolt (2D `jolt`) x1.2, head back 0.1 rad | x1.2, wide held 0-0.9 s | lines |
+| ばんざい (sample) | `banzai` | うれしい | big hop 0.16 (squash + stretch), roll wobble x1.2 | x1.2, wide 0.2-1.4 s then smile | sparkle, heart |
+| びっくり飛び上がり (sample) | `jump` | おどろき | jolt x1.5, head back 0.14 | x1.3, wide 0-1.0 s | lines, sweat |
+| ばくはつバウンス (code) | `bounce-burst` | うれしい | burst: 0.36 s hops with a squash wobble, speed x1.2 | x1.2, smile 0-1.2 s | sparkle |
+| spin-pop (code) | `spin-pop` | うれしい | a full turn of the body (yaw 2 PI, no turn when reduced) + a small hop | x1.1, smile 0.2-1.0 s | sparkle, heart |
+| (emotion slot) | `laugh` | わらい | shake (2D `shake`) x1.2, speed x1.1, head back 0.05 | x1.3, wide bursts at 0-0.5 and 0.9-1.3 s | sparkle |
+| | `sad` | かなしい | droop (2D `droop`), head down 0.12 | x0.6 | sweat |
+| | `angry` | おこり | tremble (2D `tremble`) x1.3, head down 0.06 | x1.1 | anger |
+| | `shy` | はずかしい | shrink (2D `shrink`), roll 0.06, head down 0.08 | x0.7, small held 0-0.6 s | blush, sweat |
+| | `thinking` | うーん | head turn -0.2 rad, roll 0.1 (the chat3d "thinking") | x0.8, small held 0.4-1.5 s | - |
+The marks are the old chat's `MarkKind`s (`heart, sweat, lines, anger, sparkle, tears, blush`) drawn once on small canvases (`lib/chatstage/marks.ts`: cream / ink outline, flat colours, **no glow, no blur, no emoji**) as billboarded sprites beside the head on the **screen's** side (the camera's right vector, so they stay by the head in both shots), staggered 0.12 s, popping in with a small overshoot, leaving 0.3 s before the look ends; drawn over the figures (`depthTest` off). `tears` is used by the text rules (`moved`); `heart` by banzai / spin-pop. With reduced motion the pose is 25 %, the spin is dropped, the marks still show.
+
+## 6. History (replaces the きろく window)
+The conversation area **is** the history (3.1): scroll up for the past, 30+ lines tested (the lab's `?hist=40`). It needs no data beyond the existing message list (`ChatApi.messages` paging, newest at the bottom, load older when the top is reached, exactly the old chat's `loadOlder`). Failed sends show a retry on their row (as in the old chat; not built in the prototype).
 
 ## 7. Speed rules, keyboard, safe area, accessibility, sound
-* **Sending <= 1 s**: the line is committed to the message window in the same React commit as the tap (measured in the prototype with the software renderer running: section 13), the server call is made in parallel with the optimistic entry (the 2D chat already does this with `sendKeyOf`), failure shows a retry on the entry in the log and a short line in the message window. **Quick reply**: the composer stays open. **Skippable**: tap = skip the typewriter; とばす button during a song (the message window turns into the lyric line, the command window into one big とばす).
-* **No keyboard jump**: the stage canvas is **sized once per width** from the layout viewport and is never resized by the keyboard (`maxH` per width in `ChatStage`); the bottom panel is lifted by the keyboard inset (`useKeyboardInset`, `visualViewport`), covers the lower part of the unchanged scene, and the message window compacts to ~64 px while the field is focused. Verified by script: canvas rect before / after the simulated keyboard is identical (section 13). **Not verified**: a real iOS keyboard (needs a device pass; see risks).
+* **Sending <= 1 s**: the line is committed to the conversation in the same React commit as the tap (measured in the prototype with the software renderer running: section 13), the server call is made in parallel with the optimistic entry (the 2D chat already does this with `sendKeyOf`), failure shows a retry on the entry in the log and a short line in the message window. **Skippable**: tap = skip the typewriter and end the camera turn; tapping the stage during a sent song stops it (とばす).
+* **No keyboard jump**: the stage canvas is **sized once per width** from the layout viewport and is never resized by the keyboard (`maxH` per width in `ChatStage`); the bottom panel is lifted by the keyboard inset (`useKeyboardInset`, `visualViewport`), covers the lower part of the unchanged scene, and the conversation shrinks to what is left above it (`convH`) while the field is focused. Verified by script: canvas rect before / after the simulated keyboard is identical (section 13). **Not verified**: a real iOS keyboard (needs a device pass; see risks).
 * **Safe area**: header sits at `env(safe-area-inset-top)`, the panel pads `env(safe-area-inset-bottom)` (the lab takes `safeTop` / `safeBottom` query values to simulate 47 / 34 px).
-* **Accessibility**: every control is a real `<button>` / `textarea`, >= 44 px (checked in every screenshot by the script), `aria-label`s in Japanese, the message window text is mirrored into an `aria-live="polite"` region (the typewriter text itself is `aria-hidden`), `role=menu` on the commands, text contrast cream on night (> 12:1), lavender on night for secondary text (about 8:1); colour is never the only signal (the speaker is also named on the frame).
-* **Reduced motion** (`prefers-reduced-motion`, or the app's own "ひかえめ" setting): partner text appears at once, the mouth stays closed, dances shrink to a small sway (`dancePose(..., reduced)`: roll <= 0.04 rad, no hop), no spinner rotation, no panel slide.
+* **Accessibility**: every control is a real `<button>` / `textarea`, >= 44 px (checked in every screenshot by the script), `aria-label`s in Japanese, the conversation rows are plain text (the live typewriter row is a normal element; a polite live region for the newest line is still to add), text contrast cream on night (> 12:1), lavender on night for secondary text (about 8:1); colour is never the only signal (the speaker is also named on the frame).
+* **Reduced motion** (`prefers-reduced-motion`, or the app's own "ひかえめ" setting): partner text appears at once, the mouth stays closed, dances shrink to a small sway (`dancePose(..., reduced)`: roll <= 0.04 rad, no hop), sticker looks are 25 % (no spin), the camera cuts with a short fade (3.3), no spinner rotation, no panel slide.
 * **Sound**: header toggle (default on, after the first tap: iOS needs a gesture). Prototype sounds are synthesised stand-ins: a soft syllable blip per shown character, a tick on commands / send, the mock melody. Production: send / receive ticks from the existing SFX set (`public/sfx`), the real song audio, no partner TTS in v1. Muted = no audio objects are created. The ringer switch is respected by using a media-session-compatible `<audio>` for songs in production.
 
 ---
@@ -198,8 +234,8 @@ Inputs: `bpm` and `mood` (from `moodOf(lyrics)`, the same function the 2D chat u
 ---
 
 ## 9. アイテム and Bluena
-* The four items: ブルーナ (works: art / songs / bundles from the member's shelf, 1 to 4 cards, sent as `work` messages exactly as today), がぞう (image <= 10 MB, redrawn to JPEG <= 1600 px, `image` message), どうが (<= 60 s / 50 MB, as in ATTACHMENTS.md; the core's video route is still the open item there), later: できたうた (ready songs), スタンプ (the existing sticker packs -> a 3D emote). Items sent appear as one line in the message window ("つきの えほんを おくったよ") and a card in the log.
-* The receive side keeps its two actions from ATTACHMENTS.md (open; ブルーナにしまう) on the log card; **on stage** a received item shows as a small "おくりもの" chip above the message window (tap opens the viewer). Not built in the prototype.
+* The items (the Bluena and phone buttons of the row, 5.1): ブルーナ (works: art / songs / bundles from the member's shelf, 1 to 4 cards, sent as `work` messages exactly as today), がぞう (image <= 10 MB, redrawn to JPEG <= 1600 px, `image` message), どうが (<= 60 s / 50 MB, as in ATTACHMENTS.md; the core's video route is still the open item there), later: できたうた (ready songs). Items sent appear as one row in the conversation.
+* The receive side keeps its two actions from ATTACHMENTS.md (open; ブルーナにしまう) on the conversation row; a received item is a card row (tap opens the viewer). Not built in the prototype.
 * Bluena stays the source of truth for works; the stage never copies them.
 
 ## 10. Migration plan
@@ -228,52 +264,66 @@ Total to a usable stage with songs: about 4-5 weeks of focused work, of which th
 * **ElevenLabs Music output**: "a cappella" and a 30 s hard cap are not guaranteed by the API (it can add instruments or run long): the server must trim / re-request and the price must be capped (settle at min(actual x 1.08, max) like the avatar billing). Japanese lyric pronunciation quality is untested here (¥0 rule).
 * **Moderation of sung text** is stricter than chat text (it will be *voiced* in a pleasant voice): use the stricter classifier threshold and log flagged attempts.
 * **Back-view of a human with a hood / hijab / long hair** is a different silhouette; check each look (the prototype shows one human and one dog-eared head).
-* The 2D chat's expressive layer (marks, sweat drops, backdrops, 12 moods) is not carried over in v1; the stage keeps `meta.mood` -> emote + mouth only.
+* The 2D chat's expressive layer is carried over **in part** (revision 2): the sticker id, the feeling and the marks (sweat, hearts, ...) drive the 3D look (5.3); the manga text effects, mood backdrops and cut-ins are not.
+* **Sticker art is 2D only** (the picker thumbnails). Users' own sticker packs map by their `emotion` (the adapter's fallback chain); a new pack id with no entry in the 3D table falls back to its emotion's look, so nothing breaks, but a brand-new sticker has no special 3D motion until a row is added to `lib/chatstage/sticker3d.ts` (or the pack carries its own 3D look in its manifest: proposed).
+* **The camera turn hides the keyboard flow**: the avatars are behind the iOS keyboard, so a text send closes the keyboard (the owner's wish to see yourself talk wins over typing several lines in a row). If that is too annoying, the alternative is a picture-in-picture of your face above the field (not built).
 * WebGL unavailable / context lost -> fallback to the 2D chat (must be built in phase 1).
 
 **Decisions needed from the owner**
-1. Back view (recommended) or side-by-side as the default composition? (both are in the prototype: `?variant=side`).
-2. Singer voices: how many stock voices, and may the voice be chosen per song? (recommended: 4 styles, a small row in the preview).
-3. Song price display: show the price before generating (recommended; shown at the *ready* step in the prototype, the quote should be shown before the job starts), and who pays for a song the recipient never plays? (recommended: the sender, as with any making).
-4. Should a song be sent to **groups** (everyone dances; one job, one price) or 1:1 only in v1? (recommended: both, it is one message).
-5. Is the "できたうた" tray (ready songs wait 24 h) wanted, or must the sender wait on the preview window?
-6. Is "おとを だす / けす" in the header the right place, or should sound follow the app's global setting only?
-7. Keep or drop the きろく button on the header in favour of swipe-up on the message window? (button is clearer; swipe is faster).
-8. Confirm the item names: ブルーナ / がぞう / どうが (and later できたうた, スタンプ).
+1. **Sending text closes the keyboard** (so the camera can show you): OK, or keep the keyboard open and skip the turn for typed lines (the turn only for the mic and songs)?
+2. **The partner on the left of the frame in the turned shot** (a sliver of their back, "over their shoulder"): keep, or hide them completely (fade out during the turn)?
+3. **The sticker row has 7 stickers today** (3 default + 2 samples + 2 code stickers); the 3D table also has the 8 emotion slots for received messages and for text-found feelings. Which should be in the picker for everyone? Should a sticker be allowed to carry its own 3D look (manifest) when users make stickers?
+4. Singer voices: how many stock voices, and may the voice be chosen per song? (recommended: 4 styles, a small row in the preview).
+5. Song price display: show the price before generating (recommended; shown at the *ready* step in the prototype, the quote should be shown before the job starts), and who pays for a song the recipient never plays? (recommended: the sender, as with any making).
+6. Should a song be sent to **groups** (everyone dances; one job, one price) or 1:1 only in v1? (recommended: both, it is one message).
+7. Is the "できたうた" tray (ready songs wait 24 h) wanted, or must the sender wait on the preview window?
+8. Is "おとを だす / けす" in the header the right place, or should sound follow the app's global setting only?
+9. Confirm the item names: ブルーナ / がぞう / どうが (the Bluena and phone buttons) and the order `[phone][Bluena][mic][うたう][keyboard]`.
 
 ## 13. The prototype (`/lab/chatstage`)
-Run: from `apps/web`, `pnpm dev`, open `/lab/chatstage` on an iPhone / iPad (touch) or a desktop browser at phone size. Query: `?scene=group`, `?variant=side`, `?outcome=ok|fail|short|flagged` (what the mock song job returns), `?kb=291` (simulate a keyboard of that height), `?reduced=1`, `?sound=0`, `?bar=0` (hide the lab bar), `?safe=0` (no simulated notch). Everything is scripted; nothing leaves the page.
+Run: from `apps/web`, `pnpm dev`, open `/lab/chatstage` on an iPhone / iPad (touch) or a desktop browser at phone size. Query: `?scene=group`, `?outcome=ok|fail|short|flagged` (what the mock song job returns), `?mic=fake|real|denied|unsupported` (default `fake`: a scripted recogniser "hears" three takes in turn; `real` = the browser's), `?hist=40` (40 older lines to scroll back through), `?kb=291` (simulate a keyboard of that height), `?reduced=1`, `?sound=0`, `?bar=0` (hide the lab bar), `?safe=0` (no simulated notch). Everything is scripted; nothing leaves the page, no paid service (¥0; the song is a synthesised melody). `?variant=` is gone (the composition is one: partner left, you right).
 
 Scenes (all reachable by tapping, no hidden steps):
-* **a. 1:1 stage**: the partner greets (typewriter, mouth moves, a synthesised syllable blip per character), you in back view, command window, message window.
-* **b. しゃべる**: composer, a send appears in the same frame, nod, the partner replies after 0.75 s, the composer stays open; closes with the chevron.
-* **c. アイテム**: ブルーナ (3 mock works), がぞう (real file picker, 8 x 8 test picture in the script), どうが; draft row with おくる / やめる.
-* **c'. うたう**: lyrics -> きいてみる -> checking -> generating (spinner) -> ready (▶ plays the mock melody; your avatar dances; price and balance) -> おくる -> your avatar **and** the partner dance, the lyrics run in the message window, とばす skips; afterwards the partner answers and **sings back** (mouth follows the song level, you dance as a listener). Failure states by `?outcome=`.
-* **d. Group**: 3 partners in a row, speaker highlighted, scripted turns.
-* **e. きろく**: the log overlay.
-* **f. Side-by-side variant**, **keyboard simulation**, **reduced motion**.
+* **a. 1:1 stage**: the partner (left) greets with the conversation above their head, typewriter, mouth, their sticker's look (the cat's `happy-talk` hop + sparkle); you (right) from behind.
+* **b. Mic**: hold the mic (the lab's recogniser types the words into a dashed row) -> **the camera swings to the partner's side, you see yourself listening** -> release = sent -> your avatar says it with the chosen sticker, the camera returns -> the partner answers (with a look of their own).
+* **c. Stickers**: swipe the row; the avatar on screen previews the look; send by keyboard (`[keyboard]` -> field -> send closes the keyboard and turns the camera: the bang-zai hop with sparkle + heart, the jump with lines + sweat).
+* **d. Items**: the Bluena button (3 mock works), the phone button (the real file picker, a small test picture in the script), draft with おくる / やめる.
+* **e. うたう**: the sing button -> lyrics -> きいてみる -> checking -> generating (spinner) -> ready; **▶ = the camera turns and you sing / dance in front** (mock melody), ■ = it returns; おくる = the song plays with the camera turned, the lyrics run in the conversation, it returns at the end; the partner answers and **sings back** (you and they dance). Failure states by `?outcome=`.
+* **f. Group**: 3 partners on the left, you on the right; the mic turn works the same.
+* **g. History**: 40 lines; scroll back; a partner line arriving while scrolled back does not move the view and shows the count button; tapping it returns smoothly.
+* **i. Keyboard simulation**, **j. reduced motion** (the camera cuts, short fade).
 
-Evidence: `design/spec/moon-core/chat-stage/<viewport>/*.jpg` (iPhone portrait 390 x 844 dsf 3 first; then 360 x 780, 430 x 932, iPad 820 x 1180), `chat-stage/results.json` (tap-size / overflow / keyboard checks, send latency), `chat-stage/flow-390x844.mp4` (the full flow, no audio track: the browser recorder has no sound), `chat-stage/dance-sheet-6.jpg` (6 frames of each of the 6 dances). Test script: `node scripts/e2e/chatstage.mjs <out> <baseUrl> [viewports] [shot,video]`. Unit tests: `lib/chatstage/{song,speech,flow}.test.ts` (15 tests: lyric checks, cap never exceeded, deterministic plan, level / beat clock, all 6 dances reachable and bounded, reduced motion small, typewriter and mouth envelope, flow reducer, layout invariants).
+Evidence: `design/spec/moon-core/chat-stage/<viewport>/*.jpg` (**iPhone portrait 390 x 844 dsf 3 first**; then 360 x 780, 430 x 932 and iPad 820 x 1180, dsf 2), `chat-stage/results.json` (tap-size / overflow / keyboard / camera timing / history checks), `chat-stage/flow-390x844.mp4` (the full flow, 71 s, no audio track: the browser recorder has no sound), `chat-stage/dance-sheet-6.jpg` (6 dances, unchanged from the first prototype). Frames: `a` stage, `b` mic (`b1` listening from the front, `b1b` the words, `b2` sent, `b3` returned, `b4` the partner's reply), `c` stickers (`c1` swiped, `c2` keyboard, `c3`/`c4` your avatar in front with the look, `c5`), `d` items, `e` song (`e1` lyrics, `e3` ready, `e4` preview in front, `e5`/`e6` the sent song in front, `e7`/`e8` the partner answers and sings), `f` group, `g` history, `h` failures, `i` keyboard, `j` reduced. Test script: `node scripts/e2e/chatstage.mjs <out> <baseUrl> [viewports] [shot,video]`. Unit tests: `lib/chatstage/{song,speech,flow,layout,follow,sticker3d}.test.ts` (29 tests: lyric checks, song plan, dances, typewriter, the flow reducer, layout invariants and the camera turn, scroll-follow rules, the sticker table).
 
 *All frame timings here are CPU-emulated GL (swiftshader). They say nothing about a real phone.*
 
 ### Measured (script `scripts/e2e/chatstage.mjs`, results in `chat-stage/results.json`)
 | check | 390x844 | 360x780 | 430x932 | 820x1180 |
 |---|---|---|---|---|
-| tap targets (buttons, fields, menu items) < 44 px, in ~29 screenshots each | 0 | 0 | 0 | 0 |
+| tap targets (buttons, fields) < 44 px, in 39 screenshots each (the sticker row is one 68 px tall swipe strip) | 0 | 0 | 0 | 0 |
 | element outside the viewport / horizontal overflow | none | none | none | none |
 | canvas rect before / during the simulated keyboard (291 / 269 / 322 / 354 px) | identical | identical | identical | identical |
-| tap on おくる -> line committed in the message window (in-page, `performance.now`) | 6 ms | 6 ms | 7 ms | 6 ms |
-| console errors (other than the two missing `icon-*.png` of the dev server) | none | none | none | none |
-Scene at idle (cat partner + human self): 5 draw calls (cat 1, human 3, partner shadow 1), 23.6 k triangles, 11 textures, 5 programs (the human and the animal shader differ). The partner's mouth, your dance and the reply song were seen in the frame-stepped screenshots and the video. **All of this is software GL in headless Chrome: frame times and the video's low frame rate are meaningless; counts and layout checks are exact.** Not measured: a real iPhone / iPad (frame time, memory, iOS keyboard, audio under the ringer switch).
+| conversation above the keyboard field / the field above the keyboard | yes / yes | yes / yes | yes / yes | yes / yes |
+| camera turn in, mic hold -> front (in-page ms to k >= 0.99; target 700) | 542 | 418 | 357 | 787 (iPad, slowest render) |
+| preview play -> front / stop -> back (ms) | 547 / 525 | 529 / 480 | 467 / 446 | 297 / 256 |
+| song send -> front / song end -> back (ms) | 426 / 540 | 482 / 565 | 464 / 574 | 255 / 509 |
+| reduced motion: the turn (ms; a cut) | 0 | 0 | 0 | 1 |
+| history, 40 lines: a partner line while scrolled back moves the view | no (200 -> 200) | no | no | no |
+| ... the count button appears / count | yes / 1 | yes / 1 | yes / 1 | yes / 1 |
+| ... tap on it returns to the newest | yes | yes | yes | yes |
+| sticker picked by swiping the row (to the 5th) | `jump` | `jump` | `jump` | `jump` |
+| console errors (other than the missing `icon-*.png` of the dev server) | none | none | none | none |
+The return after a line you said waits for the line (the avatar keeps speaking: 1.4-6 s) and then eases back in about 0.5 s; the "turn out" times of the mic path in `results.json` include that wait. Scene at idle (cat partner + human self): 6 draw calls, 23.7 k triangles, 12 textures, 6 programs (the mark sprites add one program and no more than 2 draw calls while shown). **All of this is software GL in headless Chrome: frame times and the video's low frame rate are meaningless; counts and layout checks are exact.** Not measured: a real iPhone / iPad (frame time, memory, the real iOS keyboard with `visualViewport`, the real speech recogniser), a long list on a real device.
 
 ### Check -> fix -> re-check log
-1. First render: your avatar filled a third of the screen (too near, hair only). -> moved to z = 0.3 x distance, scale 0.82, y -0.34: head + shoulders, left of centre.
-2. First command button wrapped to two lines ("しゃべ / る") and the crescent shrank to a dot. -> `nowrap`, `flex: none` on the crescent, smaller padding.
-3. Group: your avatar hid the first partner; rows were small. -> tighter row spacing (0.52 per figure), you bottom centre and lower.
-4. Side variant cut both figures at the screen edges. -> camera fits a wider row for `side`.
-5. The song preview row wrapped ("10びょう ス / テップ"). -> `nowrap`, shorter price line, narrower buttons.
-6. The log window showed no entries (the `BrushPlate` content box has no height, an absolutely positioned child collapsed). -> explicit pixel height from the viewport.
-7. Dances were barely visible on your back view. -> `amp` 1.7 for the self figure.
-8. Second pass (all viewports): at 360 px the preview row text overlapped the なおす button and the crescent clipped the first command -> dance name hidden below 380 px, text ellipsis, `clamp()` font size, smaller button padding; on the iPad the windows were full width and tiny -> panel max width 620 px and a 20 px message font.
-9. `chat3d`'s 2D y convention (up = negative) made hops dip in 3D. -> flipped in `Stage3d.place`, noted for the productised avatar (4.4).
+Revision 1 (first prototype): see git history (log overlay, command window, back view bottom-centre).
+Revision 2 (owner review):
+1. First render of the new composition: your avatar was seen in profile (facing the partner). -> `yaw = -(PI - 0.5)`: back 3/4.
+2. The turned camera showed your avatar in profile too. -> your avatar **turns to face the camera** during the turn (`selfYawAt`, eased with the camera); the camera orbit ends at "direction to the partner + 0.7 rad", the partner is out of frame but a sliver of their back stays (over the shoulder).
+3. The partner answered while the camera was still on you (their marks showed at the screen edge). -> the partner answers only after the camera is back (`whenBack`).
+4. Mark sprites sat at world offsets, so in the turned shot they floated away from the head. -> offsets along the camera's right vector.
+5. In keyboard mode the dock's measured height was 6 px (absolutely positioned children), so the conversation was not shortened. -> the keyboard dock is in flow; the e2e checks conversation-above-dock and dock-above-keyboard.
+6. Reduced motion: re-keying the canvas host deleted the canvas. -> a separate fade overlay.
+7. Small glyphs on 44-48 px painted buttons (the old `BtnArt` sizes the glyph in a 100-unit box) -> scaled up for the keyboard row and the "new" button.
+8. A tall conversation cut the last row hard at the bottom when scrolled back. -> the bottom edge fades while scrolled back.
+9. The 8 x 8 test picture made an empty-looking row. -> a 160 x 100 picture in the script.

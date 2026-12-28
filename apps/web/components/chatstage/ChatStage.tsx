@@ -1,28 +1,37 @@
 'use client';
-// The chat as a stage (design/spec/moon-core/CHAT-STAGE.md). Prototype build: scripted partners, mock song generation, no backend. The screen is a NEW view; the chat back end and logic are reused
-// through the `host` seam (send / items), which the lab fills with a mock and production fills with the existing chat client.
+// The chat as a stage (design/spec/moon-core/CHAT-STAGE.md). Prototype build: scripted partners, mock song generation, fake / real browser mic, no backend. The conversation is a scroll area
+// ABOVE the heads (like the old chat); the partner stands on the LEFT, you on the RIGHT seen from behind; the bottom UI is the old chat's (mic + swipeable stickers + phone / Bluena / sing / keyboard).
+// When you speak or sing the camera swings round to the partner's side, so you see your own avatar from the front doing the sticker's reaction, then returns.
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Stage3d } from '@/lib/chatstage/stage3d';
-import { stageBox, stagePlan, type Variant } from '@/lib/chatstage/layout';
-import { COMMANDS, COMMAND_JA, ITEMS, ITEM_JA, START, flow } from '@/lib/chatstage/flow';
+import { TURN_S, stageBox, stagePlan, turnK, type StagePlan } from '@/lib/chatstage/layout';
+import { flow, START } from '@/lib/chatstage/flow';
 import { DANCE_JA, FAIL_JA, JOB_JA, SONG, beatAt, checkLyrics, dancePose, levelAt, lineIndexAt, planSong, songPriceTenths, LYRIC_PROBLEM_JA, type SongJob, type SongPlan } from '@/lib/chatstage/song';
 import { planSpeech, shownAt, speechLevel, type SpeechPlan } from '@/lib/chatstage/speech';
 import { StageSound } from '@/lib/chatstage/audio';
-import { FIRST_LINES, GROUP_SCRIPT, MOCK_ITEMS, ME, PARTNERS, REPLIES, SONG_REPLY, SONG_REPLY_LYRICS, type LogEntry, type Person } from '@/lib/chatstage/script';
+import { FIRST_LINES, GROUP_SCRIPT, MIC_TAKES, MOCK_ITEMS, ME, PARTNERS, REPLIES, SONG_REPLY, SONG_REPLY_LYRICS, seedHistory, type Msg, type Person, type Say } from '@/lib/chatstage/script';
+import { lookOf, lookOfText, marksAt, mouthAt, reactionAt, type Look } from '@/lib/chatstage/sticker3d';
+import { stageStickers } from '@/lib/chatstage/pack';
 import { checkFile } from '@/lib/moonchat/attach';
 import { useKeyboardInset } from '@/lib/moonchat/keyboard';
+import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailability, type RecognizerCtor } from '@/lib/moonchat/speech';
+import { micAdvice, type MicFault } from '@/lib/mic/core';
+import type { MarkKind } from '@/lib/moonchat/adapter';
 import { C, CmdButton, Crescent, FONT, Icon, MoonWindow } from './MoonWindow';
-import { Backdrop, LogWindow, field, hdrBtn, itemBtn, roundBtn } from './StageParts';
+import { Backdrop, StageStyles, field, hdrBtn, roundBtn } from './StageParts';
+import { Timeline, type Row } from './Timeline';
+import { KbDock, VoiceDock, KB_DOCK_H } from './StageComposer';
 
 export type MockOutcome = 'ok' | 'fail' | 'short' | 'flagged';
-export type StageProps = { scene: 'one' | 'group'; variant?: Variant; reduced?: boolean; outcome?: MockOutcome; sound?: boolean; /** simulated keyboard height (tests; the real one comes from visualViewport) */ kbSim?: number; safe?: { top: number; bottom: number }; autoplay?: boolean; onBack?: () => void };
-type Line = { who: string; name: string; text: string; mine: boolean; plan: SpeechPlan; t0: number; lyric?: boolean };
-type SongRun = { plan: SongPlan; t0: number; singer: 'self' | number; preview: boolean; stop: () => void };
+export type StageProps = { scene: 'one' | 'group'; reduced?: boolean; outcome?: MockOutcome; sound?: boolean; /** simulated keyboard height (tests; the real one comes from visualViewport) */ kbSim?: number; safe?: { top: number; bottom: number }; autoplay?: boolean; onBack?: () => void; /** older lines to start with (history scroll) */ hist?: number; /** 'fake' (lab: a scripted recogniser), 'real' (the browser's), 'denied', 'unsupported' */ mic?: 'fake' | 'real' | 'denied' | 'unsupported' };
+type Line = { id: number; who: string; mine: boolean; plan: SpeechPlan; /** the mouth's plan (a line of yours shows at once but is still "said") */ mouth: SpeechPlan; t0: number; speaker: 'self' | number };
+type SongRun = { plan: SongPlan; t0: number; singer: 'self' | number; preview: boolean; stop: () => void; msgId: number | null };
+type React3 = { look: Look; marks: MarkKind[]; t0: number };
 const BALANCE0 = 120; // tenths: 12 mana, mock
 
 export function ChatStage(props: StageProps) {
-  const { scene, variant = 'back', outcome = 'ok' } = props;
-  const rootRef = useRef<HTMLDivElement>(null); const hostRef = useRef<HTMLDivElement>(null);
+  const { scene, outcome = 'ok' } = props;
+  const rootRef = useRef<HTMLDivElement>(null); const hostRef = useRef<HTMLDivElement>(null); const dockRef = useRef<HTMLDivElement>(null); const inputRef = useRef<HTMLTextAreaElement>(null);
   const [size, setSize] = useState({ w: 390, h: 844 });
   const [reduced, setReduced] = useState(!!props.reduced);
   const kbReal = useKeyboardInset(); const kb = props.kbSim ?? kbReal.bottom;
@@ -30,107 +39,164 @@ export function ChatStage(props: StageProps) {
   const sound = useRef<StageSound>(null as unknown as StageSound); if (!sound.current) sound.current = new StageSound();
   const [soundOn, setSoundOn] = useState(props.sound !== false);
 
-  // ---- viewport: the stage is sized once per width (the keyboard never resizes it) ----
   useEffect(() => { setReduced(!!props.reduced || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)); }, [props.reduced]);
+  // the stage is sized once per width (the keyboard never resizes it)
   useEffect(() => {
     const el = rootRef.current!; let maxH = 0; let lastW = 0;
     const on = () => { const w = el.clientWidth, h = el.clientHeight; if (w !== lastW) { maxH = 0; lastW = w; } maxH = Math.max(maxH, h); setSize((o) => (o.w === w && o.h === maxH ? o : { w, h: maxH })); };
     on(); const ro = new ResizeObserver(on); ro.observe(el); return () => ro.disconnect();
   }, []);
   const box = useMemo(() => stageBox({ w: size.w, h: size.h, safeTop: safe.top, safeBottom: safe.bottom }), [size.w, size.h, safe.top, safe.bottom]);
-
+  const stickers = useMemo(() => stageStickers(), []);
   const cast: Person[] = useMemo(() => (scene === 'group' ? PARTNERS : [PARTNERS[0]]), [scene]);
-  const [flowS, dispatch] = useReducer(flow, START);
-  const [log, setLog] = useState<LogEntry[]>([]); const [logOpen, setLogOpen] = useState(false);
-  const [line, setLine] = useState<Line | null>(null); const [shown, setShown] = useState(0);
+  const names = useMemo(() => Object.fromEntries([...PARTNERS, ME].map((p) => [p.id, p.name])), []);
+
+  const [flowS, dispatch] = useReducer(flow, START); const mode = flowS.mode;
+  const [msgs, setMsgs] = useState<Msg[]>(() => seedHistory(props.hist ?? 0, (scene === 'group' ? PARTNERS : [PARTNERS[0]]).map((p) => p.id)));
+  const [liveId, setLiveId] = useState<number | null>(null); const [shown, setShown] = useState(0);
   const [lyricIdx, setLyricIdx] = useState(-1); const [songOn, setSongOn] = useState<SongRun | null>(null);
   const [ready, setReady] = useState(false); const [draft, setDraft] = useState(''); const [lyrics, setLyrics] = useState('');
   const [job, setJob] = useState<SongJob>({ state: 'idle' }); const [plan, setPlan] = useState<SongPlan | null>(null); const [note, setNote] = useState<string | null>(null);
   const [balance, setBalance] = useState(BALANCE0); const [attach, setAttach] = useState<{ kind: 'image' | 'video'; url: string; name: string } | null>(null);
   const [speaker, setSpeaker] = useState<number | null>(null); const [plates, setPlates] = useState<{ x: number; y: number }[]>([]);
-  const st = useRef({ stage: null as Stage3d | null, line: null as Line | null, song: null as SongRun | null, skip: false, t0: 0, shownN: -1, lyricN: -2, stopVoice: null as null | (() => void), idSeq: 1, sendT0: 0, sendMs: -1, timers: [] as number[], raf: 0, last: 0, reduced: false, speaker: null as number | null });
-  st.current.reduced = reduced;
+  const [sel, setSel] = useState('talk'); const [talking, setTalking] = useState(false); const [liveText, setLiveText] = useState(''); const [turned, setTurned] = useState(false); const [fadeKey, setFadeKey] = useState(0);
+  const [barExtra, setBarExtra] = useState(0); const [dockH, setDockH] = useState(0); const [kbHint, setKbHint] = useState(false);
+  const st = useRef({ stage: null as Stage3d | null, plan: null as StagePlan | null, line: null as Line | null, song: null as SongRun | null, skip: false, t0: 0, shownN: -1, lyricN: -2, stopVoice: null as null | (() => void), idSeq: 1, sendT0: 0, sendMs: -1, timers: [] as number[], raf: 0, last: 0, reduced: false, speaker: null as number | null,
+    react: new Map<'self' | number, React3>(), holds: new Set<string>(), cam: { from: 0, to: 0, t0: 0, k: 0 }, speakTimer: 0, dict: null as Dictation | null, take: 0, listenT: 0, lastHeard: -9, lyricsIdx: -1, sel: 'talk', micOk: true, talking: false });
+  st.current.reduced = reduced; st.current.sel = sel; st.current.talking = talking;
   const clock = () => (performance.now() - st.current.t0) / 1000;
   const later = (ms: number, f: () => void) => { const id = window.setTimeout(f, ms); st.current.timers.push(id); };
-  const pushLog = useCallback((who: string, kind: LogEntry['kind'], text: string, sub?: string) => setLog((l) => [...l, { id: st.current.idSeq++, who, kind, text, sub, at: Date.now() }]), []);
+  const addMsg = useCallback((m: Omit<Msg, 'id' | 'at'>): number => { const id = st.current.idSeq++; setMsgs((l) => [...l, { ...m, id, at: Date.now() }]); return id; }, []);
 
-  // ---- say a line in the message window (typewriter, skippable; the mouth follows) ----
-  const say = useCallback((who: string, name: string, text: string, mine: boolean, o: { lyric?: boolean; instant?: boolean } = {}) => {
-    const s = st.current; s.stopVoice?.(); const p = planSpeech(text, o.instant ? 0 : undefined); const l: Line = { who, name, text, mine, plan: p, t0: clock(), lyric: o.lyric };
-    s.line = l; s.skip = !!o.instant; s.shownN = -1; setLine(l); setShown(o.instant ? p.chars.length : 0);
-    const idx = cast.findIndex((c) => c.id === who); s.speaker = idx >= 0 ? idx : null; setSpeaker(idx >= 0 ? idx : null);
-    if (!mine && !o.instant && !reduced) s.stopVoice = sound.current.speak(p, 170 + (idx >= 0 ? idx : 0) * 55);
-  }, [cast, reduced]);
-  const skipLine = () => { const s = st.current; if (s.line && shownAt(s.line.plan, clock() - s.line.t0) < s.line.plan.chars.length) { s.skip = true; s.stopVoice?.(); setShown(s.line.plan.chars.length); } };
-
-  // ---- the song: both avatars dance to it, the singer's mouth follows it, the lyrics run in the message window ----
-  const startSong = useCallback((p: SongPlan, singer: 'self' | number, preview: boolean) => {
-    const s = st.current; s.song?.stop(); s.stopVoice?.(); const stop = sound.current.sing(p, 0.02); const run: SongRun = { plan: p, t0: clock() + 0.02, singer, preview, stop }; s.song = run; s.lyricN = -2; setSongOn(run); setLyricIdx(-1); s.line = null; setLine(null);
+  // ---- the camera: any reason to look at yourself holds it turned; the last reason leaving sends it back ----
+  const hold = useCallback((reason: string, on: boolean) => {
+    const s = st.current; if (on === s.holds.has(reason)) return; if (on) s.holds.add(reason); else s.holds.delete(reason);
+    const want = s.holds.size > 0 ? 1 : 0; if (want === s.cam.to) return;
+    s.cam = { from: s.cam.k, to: want, t0: clock(), k: s.cam.k }; setTurned(want === 1); if (s.reduced) setFadeKey((k) => k + 1);
   }, []);
-  const stopSong = useCallback(() => { const s = st.current; if (!s.song) return; s.song.stop(); s.song = null; setSongOn(null); setLyricIdx(-1); const a = s.stage; if (a) { a.self && (a.self.extra = null); a.partners.forEach((x) => { x.extra = null; x.level = 0; }); } }, []);
+  const skipTurn = () => { const s = st.current; if (s.speakTimer) { clearTimeout(s.speakTimer); s.speakTimer = 0; } hold('speak', false); };
+
+  const startReact = useCallback((who: 'self' | number, slot: string | undefined, text: string) => {
+    const r = lookOfText(text, slot); st.current.react.set(who, { look: r.look, marks: r.marks, t0: clock() });
+  }, []);
+
+  // ---- a line: the partner's types out (skippable) while the mouth follows and the sticker's reaction plays; yours shows at once (sent <= 1 s) and your avatar "says" it with the camera turned ----
+  const say = useCallback((whoId: string, text: string, slot: string | undefined, mine: boolean) => {
+    const s = st.current; s.stopVoice?.(); const idx = cast.findIndex((c) => c.id === whoId); const speakerIdx: 'self' | number = mine ? 'self' : idx;
+    const p = planSpeech(text, mine ? 0 : undefined); const mp = planSpeech(text); const id = addMsg({ who: whoId, kind: 'text', text, slot });
+    const l: Line = { id, who: whoId, mine, plan: p, mouth: mp, t0: clock(), speaker: speakerIdx }; s.line = l; s.skip = mine; s.shownN = -1; setLiveId(id); setShown(mine ? p.chars.length : 0);
+    if (!mine) { s.speaker = idx >= 0 ? idx : null; setSpeaker(idx >= 0 ? idx : null); if (!reduced) s.stopVoice = sound.current.speak(p, 170 + (idx >= 0 ? idx : 0) * 55); }
+    startReact(speakerIdx, slot, text);
+    if (mine) { const r = s.react.get('self')!; const dur = Math.min(6, Math.max(1.4, Math.max(mp.seconds, r.look.dur) + 0.4)); hold('speak', true); if (s.speakTimer) clearTimeout(s.speakTimer); s.speakTimer = window.setTimeout(() => { s.speakTimer = 0; hold('speak', false); }, dur * 1000); }
+  }, [cast, addMsg, hold, reduced, startReact]);
+  const skipLine = () => { const s = st.current; if (s.line && !s.line.mine && shownAt(s.line.plan, clock() - s.line.t0) < s.line.plan.chars.length) { s.skip = true; s.stopVoice?.(); setShown(s.line.plan.chars.length); } };
+
+  // ---- the song: both avatars dance to it, the singer's mouth follows it, the lyrics run in the conversation ----
+  const startSong = useCallback((p: SongPlan, singer: 'self' | number, preview: boolean, lyricsText = '') => {
+    const s = st.current; s.song?.stop(); s.stopVoice?.(); const stop = sound.current.sing(p, 0.02); s.lyricN = -2; setLyricIdx(-1); s.line = null; setLiveId(null);
+    let msgId: number | null = null; if (!preview) msgId = addMsg({ who: singer === 'self' ? 'me' : cast[singer].id, kind: 'song', text: lyricsText || p.lines.map((x) => x.text).join('\n'), sub: `${Math.round(p.seconds)}びょう ${DANCE_JA[p.dance]}` });
+    const run: SongRun = { plan: p, t0: clock() + 0.02, singer, preview, stop, msgId }; s.song = run; setSongOn(run); hold(preview ? 'preview' : 'song', singer === 'self');
+  }, [addMsg, cast, hold]);
+  const stopSong = useCallback(() => { const s = st.current; hold('preview', false); hold('song', false); if (!s.song) return; s.song.stop(); s.song = null; setSongOn(null); setLyricIdx(-1); const a = s.stage; if (a) { a.self && (a.self.extra = null); a.partners.forEach((x) => { x.extra = null; x.level = 0; }); } }, [hold]);
 
   // ---- partner script ----
-  const partnerReply = useCallback((delay = 650) => { const i = st.current.idSeq % cast.length; const who = cast[i]; later(delay, () => { sound.current.tick(660); say(who.id, who.name, REPLIES[st.current.idSeq % REPLIES.length], false); pushLog(who.id, 'text', REPLIES[st.current.idSeq % REPLIES.length]); }); }, [cast, pushLog, say]); // eslint-disable-line react-hooks/exhaustive-deps
+  const partnerSay = useCallback((delay: number, who: Person, say1: Say) => { later(delay, () => { sound.current.tick(660); say(who.id, say1.text, say1.slot, false); }); }, [say]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the partner answers once the camera is back (they are off to the side of the turned shot): poll until no reason holds it turned
+  const whenBack = useCallback((f: () => void) => { const s = st.current; const iv = window.setInterval(() => { if (s.holds.size === 0 && s.cam.k < 0.05) { clearInterval(iv); f(); } }, 100); s.timers.push(iv); }, []);
+  const partnerReply = useCallback((delay = 650) => { const s = st.current; const who = cast[s.idSeq % cast.length]; const r = REPLIES[s.idSeq % REPLIES.length]; whenBack(() => partnerSay(delay, who, r)); }, [cast, partnerSay, whenBack]);
 
   // ---- 3D stage: load, plan, frame loop ----
+  const stagePlanNow = useMemo(() => stagePlan(box, cast.length), [box, cast.length]);
   useEffect(() => {
     if (size.w < 10 || !hostRef.current) return; let dead = false; const s = st.current; const host = hostRef.current;
     const stage = new Stage3d({ w: size.w, h: box.height, dpr: window.devicePixelRatio || 1 }); host.innerHTML = ''; host.appendChild(stage.canvas); s.stage = stage;
-    void stage.setCast(cast.map((c) => c.spec), ME.spec).then(() => { if (dead) return; stage.setPlan(stagePlan(box, cast.length, variant)); setReady(true); });
+    void stage.setCast(cast.map((c) => c.spec), ME.spec).then(() => { if (dead) return; stage.setPlan(stagePlanNow); s.plan = stagePlanNow; setReady(true); });
     return () => { dead = true; cancelAnimationFrame(s.raf); stage.dispose(); s.stage = null; setReady(false); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cast, size.w]);
-  useEffect(() => { const s = st.current.stage; if (!s || !ready) return; s.resize(size.w, box.height, window.devicePixelRatio || 1); s.setPlan(stagePlan(box, cast.length, variant)); }, [ready, size.w, box, cast.length, variant]);
+  useEffect(() => { const s = st.current.stage; if (!s || !ready) return; s.resize(size.w, box.height, window.devicePixelRatio || 1); s.setPlan(stagePlanNow); st.current.plan = stagePlanNow; }, [ready, size.w, box.height, stagePlanNow]);
   useEffect(() => {
     if (!ready) return; const s = st.current; const stage = s.stage!; s.t0 = performance.now(); s.last = 0;
     const loop = () => {
-      s.raf = requestAnimationFrame(loop); const t = clock(); const dt = Math.min(0.1, t - s.last); s.last = t; const song = s.song; const ln = s.line;
-      stage.partners.forEach((a) => { a.level = 0; a.extra = null; a.forced = null; }); if (stage.self) { stage.self.extra = null; stage.self.level = 0; }
+      s.raf = requestAnimationFrame(loop); const t = clock(); const dt = Math.min(0.1, t - s.last); s.last = t; const song = s.song; const ln = s.line; const rd = s.reduced;
+      s.cam.k = turnK(s.cam.from, s.cam.to, t - s.cam.t0, rd); stage.setTurn(s.cam.k);
+      stage.partners.forEach((a) => { a.level = 0; a.extra = null; a.forced = null; }); if (stage.self) { stage.self.extra = null; stage.self.level = 0; stage.self.forced = null; }
+      // the sticker's reaction (body, held mouth, loudness scale, marks) of whoever has one running
+      const marks: { who: 'self' | number; kind: MarkKind; k: number; i: number }[] = []; const amp = new Map<'self' | number, number>();
+      for (const [who, r] of s.react) {
+        const tt = t - r.t0; const a = who === 'self' ? stage.self : stage.partners[who]; if (tt > r.look.dur + 0.1 || !a) { s.react.delete(who); continue; }
+        const mo = mouthAt(r.look, tt); amp.set(who, mo.amp); if (!song) { a.extra = reactionAt(r.look, tt, rd); if (mo.state) a.forced = mo.state; }
+        for (const m of marksAt(r.marks, r.look.dur, tt)) marks.push({ who, kind: m.kind, k: rd ? Math.min(1, m.k) : m.k, i: m.i });
+      }
+      stage.setMarks(marks);
       if (song) {
-        const ts = t - song.t0; const lv = ts < 0 ? 0 : levelAt(song.plan, ts); const rd = s.reduced;
-        if (ts > song.plan.seconds) { if (!song.preview) pushLog('me', 'song', '', 'end'); song.stop(); s.song = null; setSongOn(null); setLyricIdx(-1); if (!song.preview) afterSong(song); }
+        const ts = t - song.t0; const lv = ts < 0 ? 0 : levelAt(song.plan, ts);
+        if (ts > song.plan.seconds) { const sg = song; sg.stop(); s.song = null; setSongOn(null); setLyricIdx(-1); hold('preview', false); hold('song', false); if (!sg.preview) afterSong(sg); }
         else {
           const li = lineIndexAt(song.plan, ts); if (li !== s.lyricN) { s.lyricN = li; setLyricIdx(li); }
           if (stage.self) stage.self.extra = dancePose(song.plan.dance, ts, song.plan, lv, rd, 1, 1.7);
           if (!song.preview) stage.partners.forEach((a, i) => { a.extra = dancePose(song.plan.dance, ts - 0.12 * (i + 1), song.plan, lv, rd, i % 2 ? -1 : 1); });
-          if (typeof song.singer === 'number' && stage.partners[song.singer]) stage.partners[song.singer].level = lv;
+          const sg = song.singer === 'self' ? stage.self : stage.partners[song.singer]; if (sg) { sg.level = lv; sg.forced = null; }
         }
+      } else if (s.talking) {
+        // listening: the mouth moves with the words as they arrive (a pulse after each change of the words)
+        const since = t - s.lastHeard; if (stage.self && since < 0.9 && !rd) stage.self.level = Math.max(0, 0.55 + 0.45 * Math.sin(t * 17)) * Math.exp(-since / 0.55);
       } else if (ln) {
-        const tt = t - ln.t0; const n = s.skip ? ln.plan.chars.length : shownAt(ln.plan, tt, s.reduced && !ln.mine);
-        if (n !== s.shownN) { s.shownN = n; setShown(n); }
-        if (!ln.mine && s.speaker !== null && stage.partners[s.speaker]) stage.partners[s.speaker].level = s.skip ? 0 : s.reduced ? 0 : (tt > ln.plan.seconds ? 0 : speechLevel(ln.plan, tt));
-        if (tt > ln.plan.seconds + 0.2 && s.speaker !== null) { s.speaker = null; setSpeaker(null); }
+        const tt = t - ln.t0;
+        if (!ln.mine) { const n = s.skip ? ln.plan.chars.length : shownAt(ln.plan, tt, rd); if (n !== s.shownN) { s.shownN = n; setShown(n); } }
+        const a = ln.speaker === 'self' ? stage.self : typeof ln.speaker === 'number' ? stage.partners[ln.speaker] : null;
+        if (a && !rd && !(s.skip && !ln.mine)) { const k = amp.get(ln.speaker) ?? 1; a.level = tt > ln.mouth.seconds ? 0 : Math.min(1, speechLevel(ln.mouth, tt) * k); }
+        if (!ln.mine && tt > ln.plan.seconds + 0.2 && s.speaker !== null) { s.speaker = null; setSpeaker(null); }
       }
       stage.frame(t, dt);
       if (cast.length > 1) setPlates((o) => { const n = stage.partners.map((a) => stage.project(a, -0.02)); return o.length === n.length && o.every((p, i) => Math.abs(p.x - n[i].x) < 0.5 && Math.abs(p.y - n[i].y) < 0.5) ? o : n; });
     };
     s.raf = requestAnimationFrame(loop);
-    (window as unknown as { __stage?: unknown }).__stage = { t: () => clock(), info: () => stage.info(), state: () => ({ sendMs: s.sendMs, mode: flowRef.current.mode, speaker: s.speaker, song: !!s.song, lines: log.length }), canvasRect: () => stage.canvas.getBoundingClientRect().toJSON(), beat: () => (s.song ? beatAt(s.song.plan, clock() - s.song.t0) : null), dance: () => s.song?.plan.dance ?? null };
+    (window as unknown as { __stage?: unknown }).__stage = { t: () => clock(), info: () => stage.info(), state: () => ({ sendMs: s.sendMs, mode: flowRef.current.mode, speaker: s.speaker, song: !!s.song, turn: s.cam.k, turnTo: s.cam.to, holds: [...s.holds], react: [...s.react.keys()].map(String) }), canvasRect: () => stage.canvas.getBoundingClientRect().toJSON(), beat: () => (s.song ? beatAt(s.song.plan, clock() - s.song.t0) : null), dance: () => s.song?.plan.dance ?? null, headRects: () => ({ partners: stage.partners.map((a) => stage.project(a, 0.95)), self: stage.self ? stage.project(stage.self, 0.95) : null, feetSelf: stage.self ? stage.project(stage.self, 0) : null, feetPartner: stage.partners[0] ? stage.project(stage.partners[0], 0) : null }) };
     return () => cancelAnimationFrame(s.raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
   const flowRef = useRef(flowS); flowRef.current = flowS;
-  useEffect(() => { const s = st.current; if (line?.mine && s.sendT0) { s.sendMs = Math.round(performance.now() - s.sendT0); s.sendT0 = 0; } }, [line]);
+  useEffect(() => { const s = st.current; if (liveId !== null && s.sendT0 && s.line?.mine) { s.sendMs = Math.round(performance.now() - s.sendT0); s.sendT0 = 0; } }, [liveId]);
   const afterSongRef = useRef<(r: SongRun) => void>(() => undefined);
   const afterSong = (r: SongRun) => afterSongRef.current(r);
-  afterSongRef.current = (r) => { if (r.singer === 'self') { later(900, () => { say(cast[0].id, cast[0].name, SONG_REPLY, false); pushLog(cast[0].id, 'text', SONG_REPLY); later(2200, () => { const p = planSong(SONG_REPLY_LYRICS); pushLog(cast[0].id, 'song', SONG_REPLY_LYRICS, `${Math.round(p.seconds)}びょう`); startSong(p, 0, false); }); }); } else { dispatch({ type: 'sent' }); } };
+  afterSongRef.current = (r) => { if (r.singer === 'self') { later(900, () => { say(cast[0].id, SONG_REPLY.text, SONG_REPLY.slot, false); later(2400, () => { const p = planSong(SONG_REPLY_LYRICS); startSong(p, 0, false, SONG_REPLY_LYRICS); }); }); } };
 
   // ---- opening: the partner(s) greet ----
   useEffect(() => {
     if (!ready || props.autoplay === false) return; const s = st.current;
-    if (scene === 'one') later(500, () => { say(cast[0].id, cast[0].name, FIRST_LINES[cast[0].id], false); pushLog(cast[0].id, 'text', FIRST_LINES[cast[0].id]); });
-    else GROUP_SCRIPT.forEach((g, i) => later(500 + i * 2900, () => { const p = cast.find((c) => c.id === g.who)!; say(p.id, p.name, g.text, false); pushLog(p.id, 'text', g.text); }));
+    if (scene === 'one') partnerSay(500, cast[0], FIRST_LINES[cast[0].id]);
+    else GROUP_SCRIPT.forEach((g, i) => { const p = cast.find((c) => c.id === g.who)!; partnerSay(500 + i * 2900, p, g); });
     return () => { s.timers.splice(0).forEach(clearTimeout); sound.current.stopAll(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, scene]);
-  useEffect(() => () => { sound.current.dispose(); }, []);
+  useEffect(() => () => { sound.current.dispose(); st.current.dict?.cancel(); }, []);
   useEffect(() => { sound.current.muted = !soundOn; if (!soundOn) sound.current.stopAll(); }, [soundOn]);
+
+  // ---- the mic: the old chat's dictation (hold / tap), the lab's recogniser is scripted ----
+  const micEnv = useMemo(() => currentMicEnv(), []);
+  const ctorFor = useCallback((): RecognizerCtor | null => { const m = props.mic ?? 'fake'; if (m === 'real') return recognizerCtor(); if (m === 'unsupported') return null; if (m === 'denied') return fakeRecognizer('', { fail: 'not-allowed' }); return fakeRecognizer(MIC_TAKES[st.current.take % MIC_TAKES.length], { charMs: 90 }); }, [props.mic]);
+  const micBlocked = useMemo(() => { const m = props.mic ?? 'fake'; return m === 'real' ? !speechAvailability(recognizerCtor(), micEnv).ok : m === 'unsupported'; }, [props.mic, micEnv]);
+  const showNote = useCallback((text: string) => { setNote(text); later(5200, () => setNote((n) => (n === text ? null : n))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const micFault = useCallback((f: MicFault) => { setKbHint(true); showNote(micAdvice(f, micEnv).text); later(6000, () => setKbHint(false)); }, [micEnv, showNote]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onTalkStart = () => {
+    const ctor = ctorFor(); sound.current.unlock(); if (!ctor) { micFault('unsupported'); return; }
+    const s = st.current; skipTurn(); s.take++; setLiveText(''); setTalking(true); s.lastHeard = -9; hold('mic', true);
+    const d = new Dictation(ctor); s.dict = d;
+    d.start({
+      onText: (t) => { setLiveText(t); s.lastHeard = clock(); },
+      onFault: (f) => { setTalking(false); setLiveText(''); hold('mic', false); micFault(f); },
+      onEnd: (t) => { setTalking(false); setLiveText(''); if (!t) { hold('mic', false); showNote('きこえなかったよ'); return; } s.sendT0 = performance.now(); sound.current.tick(990); say('me', t, s.sel, true); hold('mic', false); partnerReply(500); },
+    });
+  };
+  const onTalkEnd = (cancel: boolean) => { const d = st.current.dict; if (!d?.running) { setTalking(false); hold('mic', false); return; } if (cancel) { d.cancel(); setTalking(false); setLiveText(''); hold('mic', false); } else d.stop(); };
 
   // ---- actions ----
   const unlock = () => { sound.current.unlock(); };
+  const pickSticker = (id: string, from: 'row' | 'slide') => { setSel(id); st.current.sel = id; void from; if (!st.current.talking && !st.current.song) { st.current.react.set('self', { look: lookOf(id), marks: lookOf(id).marks, t0: clock() }); } };
   const sendText = () => {
-    const text = draft.trim(); if (!text) return; st.current.sendT0 = performance.now(); unlock(); setDraft(''); sound.current.tick(990);
-    pushLog('me', 'text', text); say('me', ME.name, text, true, { instant: true }); st.current.stage?.trigger('self', 'nod', clock()); partnerReply(750);
+    const text = draft.trim(); if (!text) return; const s = st.current; s.sendT0 = performance.now(); unlock(); setDraft(''); sound.current.tick(990); inputRef.current?.blur(); dispatch({ type: 'sent' });
+    say('me', text, sel, true); partnerReply(500);
   };
   const askSong = () => {
     unlock(); const c = checkLyrics(lyrics); if (!c.ok) { setNote(LYRIC_PROBLEM_JA[c.problem]); return; }
@@ -141,77 +207,67 @@ export function ChatStage(props: StageProps) {
   const playPreview = () => { if (!plan) return; unlock(); if (songOn) stopSong(); else startSong(plan, 'self', true); };
   const sendSong = () => {
     if (!plan || job.state !== 'ready') return; unlock(); stopSong(); setBalance((b) => b - songPriceTenths(plan.seconds)); sound.current.tick(990);
-    pushLog('me', 'song', lyrics.trim(), `${Math.round(plan.seconds)}びょう ${DANCE_JA[plan.dance]}`); dispatch({ type: 'sent' }); setJob({ state: 'idle' }); const p = plan; setLyrics(''); setPlan(null); startSong(p, 'self', false);
+    dispatch({ type: 'sent' }); setJob({ state: 'idle' }); const p = plan; const text = lyrics.trim(); setLyrics(''); setPlan(null); inputRef.current?.blur(); startSong(p, 'self', false, text);
   };
   const pickFile = (kind: 'image' | 'video', f: File | undefined) => {
-    if (!f) return; const c = checkFile({ type: f.type, name: f.name, size: f.size }); if ('reject' in c) { setNote(c.reject === 'size' ? 'おおきすぎる よ' : 'この ファイルは おくれないよ'); return; } setNote(null); setAttach({ kind, url: URL.createObjectURL(f), name: f.name });
+    if (!f) return; const c = checkFile({ type: f.type, name: f.name, size: f.size }); if ('reject' in c) { showNote(c.reject === 'size' ? 'おおきすぎる よ' : 'この ファイルは おくれないよ'); return; } setNote(null); setAttach({ kind, url: URL.createObjectURL(f), name: f.name }); dispatch({ type: 'attach' });
   };
-  const sendAttach = (title: string, kind: LogEntry['kind'], sub?: string) => { sound.current.tick(990); pushLog('me', kind, title, sub); say('me', ME.name, kind === 'work' ? `${title}を おくったよ` : kind === 'image' ? 'がぞうを おくったよ' : 'どうがを おくったよ', true, { instant: true }); setAttach(null); dispatch({ type: 'sent' }); partnerReply(1000); };
-  const cmd = (c: (typeof COMMANDS)[number]) => { unlock(); sound.current.tick(740); if (c === 'close') { props.onBack?.(); dispatch({ type: 'pick', command: c }); return; } dispatch({ type: 'pick', command: c }); };
-  const back = () => { stopSong(); setNote(null); setAttach(null); if (flowS.mode === 'preview') setJob({ state: 'idle' }); dispatch({ type: 'back' }); };
-  useEffect(() => { const w = window as unknown as { __stageApi?: unknown }; w.__stageApi = { cmd, setDraft, setLyrics, sendText, askSong, playPreview, sendSong, back, openLog: () => setLogOpen(true), closeLog: () => setLogOpen(false), dispatch }; });
+  const sendAttach = (title: string, kind: Msg['kind'], sub?: string, src?: string) => { sound.current.tick(990); addMsg({ who: 'me', kind, text: title, sub, src }); setAttach(null); dispatch({ type: 'sent' }); partnerReply(1000); };
+  const back = () => { stopSong(); setNote(null); setAttach(null); inputRef.current?.blur(); if (flowS.mode === 'preview') setJob({ state: 'idle' }); dispatch({ type: 'back' }); };
+  useEffect(() => { const w = window as unknown as { __stageApi?: unknown }; w.__stageApi = { setDraft, setLyrics, sendText, askSong, playPreview, sendSong, back, dispatch, say }; });
 
-  const mode = flowS.mode; const inKeys = mode === 'talk' || mode === 'sing' || mode === 'preview';
-  const compact = kb > 0 && (mode === 'talk' || mode === 'sing');
-  const panelBottom = kb > 0 ? kb : 0; const padB = kb > 0 ? 8 : Math.max(8, safe.bottom);
-  const shownText = line ? [...line.text].slice(0, shown).join('') : '';
-  const msgLabel = songOn ? (songOn.singer === 'self' ? ME.name : cast[songOn.singer as number]?.name) : line?.name;
-  const lyricText = songOn && lyricIdx >= 0 ? songOn.plan.lines[lyricIdx]?.text : null;
-  const msgH = compact ? 64 : box.panel.messageH;
+  // ---- layout numbers ----
+  const calm = reduced; const inKb = mode === 'kb' || mode === 'sing' || mode === 'preview';
+  const padB = kb > 0 ? 6 : Math.max(8, safe.bottom);
+  useEffect(() => { const el = dockRef.current; if (!el) return; const on = () => setDockH(el.offsetHeight); on(); const ro = new ResizeObserver(on); ro.observe(el); return () => ro.disconnect(); }, [mode, job.state, attach]);
+  // the conversation's height: the upper ~54 % normally; with the keyboard up, what is left above the dock
+  const convH = kb > 0 && inKb ? Math.max(120, Math.min(box.convH, size.h - kb - dockH - box.top - 4)) : box.convH;
+  const msgIdLive = songOn && songOn.msgId !== null ? songOn.msgId : liveId;
+  const rows: Row[] = useMemo(() => {
+    const out: Row[] = msgs.map((m) => {
+      const mine = m.who === 'me'; const base: Row = { ...m, name: names[m.who] ?? m.who, mine };
+      if (m.id === liveId && st.current.line?.id === m.id && !mine) { const l = st.current.line; return { ...base, shown: [...m.text].slice(0, Math.min(shown, l.plan.chars.length)).join(''), live: true }; }
+      if (songOn && songOn.msgId === m.id) return { ...base, shown: lyricIdx >= 0 ? songOn.plan.lines.slice(0, lyricIdx + 1).map((x) => x.text).join('\n') : '', live: true };
+      return base;
+    });
+    if (talking) out.push({ id: -999999, who: 'me', kind: 'text', text: liveText, at: 0, name: ME.name, mine: true, draft: true, shown: liveText || '…' });
+    return out;
+  }, [msgs, liveId, shown, songOn, lyricIdx, talking, liveText, names]);
+  void msgIdLive; void barExtra; void KB_DOCK_H;
 
   return (
-    <div ref={rootRef} data-stage-root onPointerDown={() => unlock()} onKeyDown={(e) => { if (flowS.mode !== 'menu' || (e.target as HTMLElement).tagName === 'TEXTAREA') return; if (e.key === 'ArrowRight' || e.key === 'ArrowDown') dispatch({ type: 'cursor', to: flowS.cursor + 1 }); else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') dispatch({ type: 'cursor', to: flowS.cursor - 1 }); }} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: C.sky, fontFamily: FONT, color: C.cream, userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'manipulation' }}>
-      <Backdrop w={size.w} h={size.h} horizon={box.top + box.height * 0.64} />
-      <div data-stage-canvas ref={hostRef} onClick={() => { skipLine(); if (songOn && !songOn.preview) stopSong(); }} style={{ position: 'absolute', left: 0, top: box.top, width: size.w, height: box.height, overflow: 'hidden' }}>
-      </div>
-      {cast.length > 1 && plates.map((p, i) => <div key={cast[i].id} data-plate style={{ position: 'absolute', left: p.x, top: box.top + p.y + 4, transform: 'translateX(-50%)', padding: '2px 9px', borderRadius: 10, background: speaker === i || songOn?.singer === i ? C.cream : C.plate, color: speaker === i || songOn?.singer === i ? C.night : C.lav, fontSize: 13, whiteSpace: 'nowrap', pointerEvents: 'none' }}>{cast[i].name}</div>)}
+    <div ref={rootRef} data-stage-root onPointerDown={() => unlock()} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: C.sky, fontFamily: FONT, color: C.cream, userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'manipulation' }}>
+      <StageStyles />
+      <Backdrop w={size.w} h={size.h} horizon={box.convBottom + 70} />
+      <div data-stage-canvas ref={hostRef} onClick={() => { skipLine(); skipTurn(); if (songOn && !songOn.preview) stopSong(); }} style={{ position: 'absolute', left: 0, top: box.top, width: size.w, height: box.height, overflow: 'hidden' }} />
+      {reduced && fadeKey > 0 && <div key={fadeKey} data-cut-fade aria-hidden style={{ position: 'absolute', left: 0, top: box.top, width: size.w, height: box.height, background: C.sky, pointerEvents: 'none', animation: 'cs-cut .2s ease-out both' }} />}
+      {cast.length > 1 && !turned && plates.map((p, i) => <div key={cast[i].id} data-plate style={{ position: 'absolute', left: p.x, top: box.top + p.y + 4, transform: 'translateX(-50%)', padding: '2px 9px', borderRadius: 10, background: speaker === i || songOn?.singer === i ? C.cream : C.plate, color: speaker === i || songOn?.singer === i ? C.night : C.lav, fontSize: 13, whiteSpace: 'nowrap', pointerEvents: 'none' }}>{cast[i].name}</div>)}
       {/* header */}
-      <div style={{ position: 'absolute', left: 0, right: 0, top: safe.top, height: 44, display: 'flex', alignItems: 'center', padding: '0 6px', gap: 4, pointerEvents: 'none' }}>
-        <button aria-label="もどる" onClick={() => { if (mode === 'menu') props.onBack?.(); else back(); }} style={hdrBtn}>{Icon.back()}</button>
-        <div style={{ flex: 1, textAlign: 'center', fontSize: 16, fontWeight: 700, color: C.cream, textShadow: 'none' }}>{scene === 'group' ? 'つきの なかま' : cast[0].name}</div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: safe.top, height: 44, display: 'flex', alignItems: 'center', padding: '0 6px', gap: 4, pointerEvents: 'none', zIndex: 5 }}>
+        <button aria-label="もどる" data-back onClick={() => { if (mode === 'voice') props.onBack?.(); else back(); }} style={hdrBtn}>{Icon.back()}</button>
+        <div data-title style={{ flex: 1, textAlign: 'center', fontSize: 16, fontWeight: 700, color: C.cream }}>{scene === 'group' ? 'つきの なかま' : cast[0].name}</div>
         <button aria-label={soundOn ? 'おとを けす' : 'おとを だす'} onClick={() => { unlock(); setSoundOn((v) => !v); }} style={hdrBtn}>{Icon.sound(soundOn)}</button>
-        <button aria-label="きろく" data-log-btn onClick={() => { unlock(); setLogOpen(true); }} style={hdrBtn}>{Icon.log()}</button>
       </div>
-      {/* bottom panel */}
-      <div data-panel style={{ position: 'absolute', left: 0, right: 0, margin: '0 auto', maxWidth: box.wide ? 620 : undefined, bottom: panelBottom, padding: `0 10px ${padB}px`, display: 'flex', flexDirection: 'column', gap: 8, transition: reduced ? 'none' : 'bottom .18s ease-out' }}>
-        <MoonWindow seed={`msg-${cast.length}`} label={msgLabel} data-msg onClick={skipLine} style={{ minHeight: msgH, padding: '16px 14px 10px' }}>
-          <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{line?.text ?? ''}</div>
-          <div aria-hidden style={{ fontSize: box.wide ? 20 : 17, lineHeight: 1.55, minHeight: compact ? 26 : 52, color: line?.mine ? C.lav : C.cream, wordBreak: 'break-all', overflowWrap: 'anywhere' }}>
-            {lyricText ? <span style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}><span style={{ marginTop: 5 }}>{Icon.note()}</span><span>{lyricText}</span></span> : line ? <>{line.mine ? '「' : ''}{shownText}{line.mine ? '」' : ''}{shown < line.plan.chars.length && <Crescent size={11} style={{ display: 'inline-block', marginLeft: 3, opacity: .7 }} />}</> : <span style={{ color: C.dim }}>{songOn ? '' : '…'}</span>}
-          </div>
-        </MoonWindow>
-        {songOn && !songOn.preview ? <MoonWindow seed="cmd-skip" style={{ padding: 6 }}><CmdButton text="とばす" onClick={stopSong} wide style={{ width: '100%' }} /></MoonWindow> : commandArea()}
+      <Timeline rows={rows} top={box.top} height={convH} w={size.w} group={cast.length > 1} reduced={reduced} onTap={() => { skipLine(); skipTurn(); if (songOn && !songOn.preview) stopSong(); }} />
+      {note && <div data-note role="status" style={{ position: 'absolute', left: 16, right: 16, bottom: (kb > 0 ? kb : 0) + dockH + 8, margin: '0 auto', maxWidth: 360, padding: '6px 12px', borderRadius: 12, background: C.plate, border: `2px solid ${C.cream}55`, fontSize: 14, textAlign: 'center', color: C.cream, zIndex: 8 }}>{note}</div>}
+      {/* bottom UI */}
+      <div ref={dockRef} data-dockwrap style={{ position: 'absolute', left: 0, right: 0, margin: '0 auto', maxWidth: box.wide ? 620 : undefined, bottom: kb > 0 && inKb ? kb : 0, zIndex: 6, pointerEvents: 'none', transition: reduced ? 'none' : 'bottom .18s ease-out' }}>
+        {mode === 'voice' && <div style={{ height: box.ui.h, position: 'relative' }}><VoiceDock ui={box.ui} w={Math.min(size.w, box.wide ? 620 : size.w)} h={size.h} list={stickers} sel={sel} onSel={pickSticker} talking={talking} micBlocked={micBlocked} liveText={liveText} kbHighlight={kbHint} calm={calm} onTalkStart={onTalkStart} onTalkEnd={onTalkEnd} onBlocked={() => showNote('おして はなしてね')} onSing={() => { unlock(); dispatch({ type: 'sing' }); }} onKb={() => { unlock(); setKbHint(false); dispatch({ type: 'kb' }); }} onBluena={() => { unlock(); dispatch({ type: 'bluena' }); }} onFile={(f) => { if (!f) return; pickFile(f.type.startsWith('video') ? 'video' : 'image', f); }} /></div>}
+        {mode === 'kb' && <div style={{ paddingBottom: padB, position: 'relative' }}><KbDock ui={box.ui} w={Math.min(size.w, box.wide ? 620 : size.w)} h={size.h} list={stickers} sel={sel} onSel={pickSticker} text={draft} setText={setDraft} inputRef={inputRef} onSend={sendText} onVoice={() => { inputRef.current?.blur(); dispatch({ type: 'voice' }); }} calm={calm} visibleH={size.h - kb} onExtra={setBarExtra} /></div>}
+        {mode !== 'voice' && mode !== 'kb' && <div style={{ padding: `0 10px ${padB}px`, pointerEvents: 'auto' }}>{plate()}</div>}
       </div>
-      {logOpen && <LogWindow h={size.h - safe.top - Math.max(8, safe.bottom) - 12} log={log} names={Object.fromEntries([...PARTNERS, ME].map((p) => [p.id, p.name]))} onClose={() => setLogOpen(false)} top={safe.top + 6} bottom={Math.max(8, safe.bottom)} />}
-      {!ready && <div data-loading style={{ position: 'absolute', left: 0, right: 0, top: box.top + box.height * 0.4, textAlign: 'center', color: C.lav, fontSize: 15 }}>…</div>}
+      {!ready && <div data-loading style={{ position: 'absolute', left: 0, right: 0, top: box.convBottom + 60, textAlign: 'center', color: C.lav, fontSize: 15 }}>…</div>}
     </div>
   );
 
-  function commandArea() {
-    if (mode === 'menu' || mode === 'closed') return (
-      <MoonWindow seed="cmd" style={{ padding: 6 }} data-cmd>
-        <div role="menu" style={{ display: 'grid', gridTemplateColumns: size.w <= 340 ? '1fr 1fr' : 'repeat(4, 1fr)', gap: 4 }}>
-          {COMMANDS.map((c, i) => <CmdButton key={c} role="menuitem" data-cmd-btn={c} text={COMMAND_JA[c]} on={flowS.cursor === i && flowS.mode === 'menu'} onClick={() => cmd(c)} onPointerEnter={() => dispatch({ type: 'cursor', to: i })} />)}
-        </div>
-      </MoonWindow>
-    );
-    if (mode === 'talk') return (
-      <MoonWindow seed="talk" style={{ padding: 8 }} data-composer>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-          <textarea data-input aria-label="ことば" rows={1} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); sendText(); } }} placeholder="ことばを いれてね" maxLength={400}
-            style={{ ...field, flex: 1, minHeight: 48, maxHeight: 96, resize: 'none' }} />
-          <button aria-label="おくる" data-send onClick={sendText} disabled={!draft.trim()} style={{ ...roundBtn, opacity: draft.trim() ? 1 : 0.5 }}>{Icon.send()}</button>
-          <button aria-label="とじる" data-close onClick={back} style={{ ...roundBtn, background: 'transparent', border: `2px solid ${C.lav}` }}>{Icon.back(C.lav)}</button>
-        </div>
-      </MoonWindow>
-    );
+  function plate() {
     if (mode === 'sing') {
-      const c = checkLyrics(lyrics); const chars = [...lyrics.replace(/\s/g, '')].length;
+      const c = checkLyrics(lyrics); const chars = [...lyrics.replace(/\s/g, '')].length; const compact = kb > 0;
       return (
         <MoonWindow seed="sing" style={{ padding: 10 }} data-sing>
-          <textarea data-lyrics aria-label="うたの ことば" rows={compact ? 2 : 3} value={lyrics} onChange={(e) => { setLyrics(e.target.value); setNote(null); }} placeholder="うたう ことばを いれてね" style={{ ...field, width: '100%', minHeight: compact ? 60 : 84, resize: 'none' }} />
+          <textarea ref={inputRef} data-lyrics aria-label="うたの ことば" rows={compact ? 2 : 3} value={lyrics} onChange={(e) => { setLyrics(e.target.value); setNote(null); }} placeholder="うたう ことばを いれてね" style={{ ...field, width: '100%', minHeight: compact ? 60 : 84, resize: 'none' }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
-            <div style={{ flex: 1, fontSize: 13, color: note || (!c.ok && chars > SONG.maxChars) ? C.rose : C.lav }}>{note ?? `${chars}/${SONG.maxChars}${c.ok ? ` ${Math.round(planSong(c.text).seconds)}びょう` : ''}`}</div>
+            <div style={{ flex: 1, fontSize: 13, color: !c.ok && chars > SONG.maxChars ? C.rose : C.lav }}>{`${chars}/${SONG.maxChars}${c.ok ? ` ${Math.round(planSong(c.text).seconds)}びょう` : ''}`}</div>
             <CmdButton text="やめる" onClick={back} wide style={{ border: `2px solid ${C.lav}` }} />
             <CmdButton text="きいてみる" data-preview onClick={askSong} wide on />
           </div>
@@ -233,23 +289,13 @@ export function ChatStage(props: StageProps) {
         </div>
       </MoonWindow>
     );
-    if (mode === 'item') return (
-      <MoonWindow seed="item" style={{ padding: 6 }} data-items>
-        {attach ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 4 }}>
-            <div style={{ width: 64, height: 64, borderRadius: 10, overflow: 'hidden', background: C.night, flex: 'none' }}>{attach.kind === 'image' ? <img src={attach.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <video src={attach.url} muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}</div>
-            <div style={{ flex: 1, fontSize: 14 }}>{attach.kind === 'image' ? 'がぞう' : 'どうが'}を おくる？</div>
-            <CmdButton text="やめる" onClick={() => setAttach(null)} wide style={{ border: `2px solid ${C.lav}` }} /><CmdButton text="おくる" data-send-attach onClick={() => sendAttach(attach.name, attach.kind)} wide on />
-          </div>
-        ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: size.w <= 340 ? '1fr 1fr' : 'repeat(4, 1fr)', gap: 4 }}>
-            {ITEMS.map((k) => k === 'image' || k === 'video' ? (
-              <label key={k} style={{ display: 'block' }}><input data-file={k} type="file" accept={k === 'image' ? 'image/*' : 'video/*'} style={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none' }} onChange={(e) => { pickFile(k, e.target.files?.[0]); e.target.value = ''; }} />
-                <span role="button" tabIndex={0} data-item-btn={k} style={{ ...itemBtn }}>{ITEM_JA[k]}</span></label>
-            ) : <CmdButton key={k} data-item-btn={k} text={ITEM_JA[k]} onClick={() => dispatch({ type: 'item', kind: k })} />)}
-            {note && <div style={{ gridColumn: '1 / -1', fontSize: 13, color: C.rose, padding: '2px 8px' }}>{note}</div>}
-          </div>
-        )}
+    if (mode === 'attach' && attach) return (
+      <MoonWindow seed="attach" style={{ padding: 8 }} data-items>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 4 }}>
+          <div style={{ width: 64, height: 64, borderRadius: 10, overflow: 'hidden', background: C.night, flex: 'none' }}>{attach.kind === 'image' ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={attach.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <video src={attach.url} muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}</div>
+          <div style={{ flex: 1, fontSize: 14 }}>{attach.kind === 'image' ? 'がぞう' : 'どうが'}を おくる？</div>
+          <CmdButton text="やめる" onClick={back} wide style={{ border: `2px solid ${C.lav}` }} /><CmdButton text="おくる" data-send-attach onClick={() => sendAttach(attach.name, attach.kind, undefined, attach.url)} wide on />
+        </div>
       </MoonWindow>
     );
     if (mode === 'bluena') return (
@@ -266,3 +312,4 @@ export function ChatStage(props: StageProps) {
     return null;
   }
 }
+void TURN_S;
