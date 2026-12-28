@@ -41,6 +41,9 @@ def hull(md, d=0.0065, head_k=0.93):
     inside = (((X - HEAD_C[0]) / (HEAD_R[0] * head_k)) ** 2 + ((Y - HEAD_C[1]) / (HEAD_R[1] * head_k)) ** 2 + ((Z - HEAD_C[2]) / (HEAD_R[2] * head_k)) ** 2) < 1
     # keep the hull shell: the volume minus the inside of the head (the inner surface is hidden by the head)
     occ &= ~inside
+    # ghost slabs (the classic visual-hull ambiguity of tails + bangs): in front of the face (z beyond 35% of the head depth) only keep voxels within AH_FRONTCLIP x the head ellipsoid
+    FC_ = float(os.environ.get('AH_FRONTCLIP', '1.22')); rr_ = np.sqrt(((X - HEAD_C[0]) / HEAD_R[0]) ** 2 + ((Y - HEAD_C[1]) / HEAD_R[1]) ** 2 + ((Z - HEAD_C[2]) / HEAD_R[2]) ** 2)
+    occ &= ~((Z > HEAD_C[2] + 0.35 * HEAD_R[2]) & (rr_ > FC_))
     # drop specks
     lab, n = ndi.label(occ)
     if n:

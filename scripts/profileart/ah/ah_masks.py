@@ -17,6 +17,9 @@ def masks(path, bald=None):
         Bd = np.asarray(Image.open(bald).convert('RGB')).astype(float); bh, bs, bv = hsv(Bd); bkey = (bh > 8) & (bh < 54) & (bs > 52) & (bv > 55) & (bv < 235)
         key &= ~ndi.binary_dilation(bkey, iterations=3)   # whiskers / frames / tassels of the bald sheet itself
     rows = np.arange(A.shape[0])[:, None]; key &= rows < 540
+    dark = np.zeros(A.shape[:2], bool)
+    if bald:
+        dark = ndi.binary_dilation((Bd.max(axis=2) < 95) & (rows < 400), iterations=4)   # the sunglasses lenses of the bald sheet (+ mouth): never hair (fill_holes below would otherwise merge them into the mask)
     out = []
     for v in range(3):
         m = key[:, v * 512:(v + 1) * 512]
@@ -28,7 +31,7 @@ def masks(path, bald=None):
                 ys, xs = np.where(lab == i)
                 if len(ys) > 700 and ys.min() < 330: ids.append(i)
             m = np.isin(lab, ids)
-        m = ndi.binary_fill_holes(m); m = ndi.binary_dilation(m, iterations=2)
+        m = ndi.binary_fill_holes(m); m = ndi.binary_dilation(m, iterations=2); m &= ~dark[:, v * 512:(v + 1) * 512]
         out.append(m)
     return A, out
 if __name__ == '__main__':

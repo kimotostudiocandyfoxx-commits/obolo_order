@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { loadAnimal3d } from '../../../apps/web/lib/animal3d/loadAnimal';
 import { buildHair, HAIR_STYLES, HAIR_COLOURS, FIT } from '../../../apps/web/lib/animal3d-hair';
-import { createHullHair } from '../../../apps/web/lib/animal3d-hair/hullHair';
+import { extractTripoHair } from './tripoHair';
+import { createHullHair, applySheetToGeometry } from '../../../apps/web/lib/animal3d-hair/hullHair';
 
 const q = new URLSearchParams(location.search);
 const W = +(q.get('w') ?? 390), H = +(q.get('h') ?? 844);
@@ -24,6 +25,8 @@ async function setHair(h: any) {
   if (hairObj) { group.remove(hairObj); hairObj.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); hairObj = null; }
   if (!h) return;
   if (h.id === '__ellipsoid') { const f = FIT[animal]; const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.MeshBasicMaterial({ color: 0x00aa55, wireframe: true })); m.position.set(...f.c); m.scale.set(...f.r); hairObj = m; }
+  else if (h.hybrid) { const base0 = buildHair(animal, h.hybrid.id, 'chestnut', { dpr: 1 }); hairObj = await applySheetToGeometry(base0.geometry, animal, h.hybrid.hull, h.colour ?? 'chestnut', base, { dpr: +(q.get('dsf') ?? 1), ...(h.opts ?? {}) }); }
+  else if (h.tripo) { hairObj = await extractTripoHair(h.tripo, animal, h.opts ?? {}); }
   else if (h.hull) { hairObj = await createHullHair(animal, h.hull, h.colour ?? 'chestnut', base, { dpr: +(q.get('dsf') ?? 1), ...(h.opts ?? {}) }); }
   else hairObj = buildHair(animal, h.id, h.colour ?? 'chestnut', { dpr: +(q.get('dsf') ?? 1), ...(h.opts ?? {}) });
   if (hairObj) group.add(hairObj);
