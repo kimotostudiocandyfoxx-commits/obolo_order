@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { T, TR, R, merge, paint, makeOutlineMat, type Decorate, type Part } from '../hallBuild';
 import { PAL, bannerTex, lanternTex } from '../templeArt';
 import { canvasTex, rng } from '@/components/moon3d/paint';
+import { loadGateGlb } from '../gateAssets';
 
 /**
  * The FITTING ROOM (試着室), built procedurally (no model downloads; look target = design/concepts/moon/profile-art/gate-frext_*.webp / gate-frint_*.webp, spec: design/spec/moon-core/TEMPLE-START.md).
@@ -20,7 +21,7 @@ const GOLD = PAL.gold, CREAM = PAL.cream, LAV = '#bda8e0', LAVD = PAL.lavD, PINK
 const stripe = (v: number, w: number, a: string, b: string) => (Math.floor(v / w) % 2 === 0 ? a : b);
 const LIGHT = new THREE.Vector3(-0.42, 0.8, 0.44).normalize();
 /** like hallBuild's paint, but ONE colour per triangle (taken at its centre): crisp stripes on a coarse mesh, no gradient across a face */
-function paintFlat(geo: Part, c: (p: THREE.Vector3) => THREE.ColorRepresentation, m?: THREE.Matrix4): Part {
+function paintFlat(geo: Part, c: (p: THREE.Vector3) => THREE.ColorRepresentation, m?: THREE.Matrix4, lo = 0.72): Part {
   const g = geo.index ? geo.toNonIndexed() : geo.clone();
   g.deleteAttribute('uv'); g.computeVertexNormals();
   const pos = g.attributes.position as THREE.BufferAttribute, nor = g.attributes.normal as THREE.BufferAttribute, n = pos.count, out = new Float32Array(n * 3);
@@ -28,7 +29,7 @@ function paintFlat(geo: Part, c: (p: THREE.Vector3) => THREE.ColorRepresentation
   for (let i = 0; i < n; i += 3) {
     a.fromBufferAttribute(pos, i); b.fromBufferAttribute(pos, i + 1); d.fromBufferAttribute(pos, i + 2); mid.copy(a).add(b).add(d).multiplyScalar(1 / 3);
     nn.fromBufferAttribute(nor, i).add(a.fromBufferAttribute(nor, i + 1)).add(b.fromBufferAttribute(nor, i + 2)).normalize();
-    col.set(c(mid)); const sh = 0.72 + 0.28 * (0.5 + 0.5 * nn.dot(LIGHT));
+    col.set(c(mid)); const sh = lo + (1 - lo) * (0.5 + 0.5 * nn.dot(LIGHT));
     for (let k = 0; k < 3; k++) { out[(i + k) * 3] = col.r * sh; out[(i + k) * 3 + 1] = col.g * sh; out[(i + k) * 3 + 2] = col.b * sh; }
   }
   g.setAttribute('color', new THREE.BufferAttribute(out, 3));
@@ -52,7 +53,7 @@ const extrude = (shape: THREE.Shape, depth: number, bevel = 0.012) => new THREE.
 const tri = (g: THREE.BufferGeometry) => (g.index ? g.index.count / 3 : g.attributes.position.count / 3);
 
 // ---------------------------------------------------------------- the booth (outside, in the hall)
-export type Booth = { group: THREE.Group; tris: number; setVisible: (v: boolean) => void; dispose: () => void };
+export type Booth = { group: THREE.Group; tris: number; /** swap in the generated dome tent (public/temple/fit/dome.glb, TEMPLE-START.md section 12); resolves false when the file is missing (the procedural booth stays) */ loadGen: () => Promise<boolean>; setVisible: (v: boolean) => void; dispose: () => void };
 export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth {
   const g = new THREE.Group(); g.name = 'fitting-booth';
   const { x: cx, z: cz } = BOOTH_AT;
@@ -64,11 +65,12 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
   const addRaw = (geo: Part, hull = false) => { P.push(geo); if (hull) hullOf(geo); };
   const fx = cx + BD; // the front plane of the opening
   const HW = 1.55, OP = 0.98, PH = 3.15; // half width of the booth, half width of the opening, post height
-  // floor step and the warm inside (a soft pink rug on cream)
-  addRaw(box(BD, Y0, 2 * HW + 0.3, CREAM, cx + BD / 2, 0, cz), true);
-  addRaw(box(0.5, Y0 / 2, 2 * HW + 0.3, '#efe4f3', cx + BD + 0.25, 0, cz), true);
-  addRaw(box(BD + 0.02, 0.05, 2 * HW + 0.36, GOLD, cx + BD / 2 + 0.01, Y0, cz));
-  add(paint(new THREE.CylinderGeometry(0.62, 0.62, 0.04, 24), '#f3d6e2', T(cx + 0.8, 0.12, cz)));
+  // floor step and the warm inside (a soft pink rug on cream): the podium, also used alone under the generated dome
+  const podium = (): { raw: Part[]; lifted: Part[] } => ({
+    raw: [box(BD, Y0, 2 * HW + 0.3, CREAM, cx + BD / 2, 0, cz), box(0.5, Y0 / 2, 2 * HW + 0.3, '#efe4f3', cx + BD + 0.25, 0, cz), box(BD + 0.02, 0.05, 2 * HW + 0.36, GOLD, cx + BD / 2 + 0.01, Y0, cz)],
+    lifted: [paint(new THREE.CylinderGeometry(0.62, 0.62, 0.04, 24), '#f3d6e2', T(cx + 0.8, 0.12, cz))],
+  });
+  { const pd = podium(); pd.raw.forEach((x, i) => addRaw(x, i < 2)); pd.lifted.forEach((x) => add(x)); }
   // side cloth walls and the back cloth: lavender / cream stripes (crisp, one colour per face), the inside is lighter than the outside
   for (const s of [-1, 1]) add(paintFlat(new THREE.BoxGeometry(BD, PH, 0.1, 14, 1, 1), (p) => stripe(p.x + 20, 0.2, LAV, CREAM), T(cx + BD / 2, 0.1 + PH / 2, cz + s * HW)));
   add(paintFlat(new THREE.BoxGeometry(0.08, PH, 2 * HW, 1, 1, 16), (p) => stripe(p.z + 20, 0.2, '#d8c9ee', '#fbf4e6'), T(cx + 0.08, 0.1 + PH / 2, cz)));
@@ -111,7 +113,31 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
   const mesh = new THREE.Mesh(geo, stone); mesh.frustumCulled = false; g.add(mesh);
   let hullMesh: THREE.Mesh | null = null, hullGeo: THREE.BufferGeometry | null = null, outMat: THREE.Material | null = null;
   if (o.outline !== false && hulls.length) { hullGeo = merge(hulls); outMat = makeOutlineMat(o.decorate, 0.025); hullMesh = new THREE.Mesh(hullGeo, outMat); hullMesh.frustumCulled = false; g.add(hullMesh); }
-  return { group: g, tris: tri(geo) + (hullGeo ? tri(hullGeo) : 0), setVisible: (v) => { g.visible = v; }, dispose: () => { g.removeFromParent(); geo.dispose(); stone.dispose(); hullGeo?.dispose(); outMat?.dispose(); } };
+  let genTris = 0, proc = true, genDone = false;
+  const disposables: { dispose(): void }[] = [];
+  const loadGen = async (): Promise<boolean> => {
+    if (genDone) return true;
+    try {
+      const dome = await loadGateGlb('dome', 'fit');
+      if (genDone) return true;
+      // the dome tent stands in a niche of the west wall (concept B): an arched cream frame with a pale lavender back, the dome in front, on the podium
+      const SC = 0.9, mat = o.decorate(new THREE.MeshBasicMaterial({ map: dome.map }), 'tdome'); disposables.push(mat, dome.geo, dome.map);
+      const dm = new THREE.Mesh(dome.geo, mat); dm.scale.setScalar(SC); dm.rotation.y = Math.PI / 2; dm.position.set(cx + 0.6, Y0 - 0.1, cz); dm.frustumCulled = false; g.add(dm);
+      const arch = (w: number, h: number) => { const sh = new THREE.Shape(); const r = w / 2; sh.moveTo(-r, 0); sh.lineTo(-r, h - r); sh.absarc(0, h - r, r, Math.PI, 0, true); sh.lineTo(r, 0); sh.closePath(); return sh; };
+      const NP: Part[] = [];
+      const backG = new THREE.ShapeGeometry(arch(3.3, 5.7), 20); backG.rotateY(Math.PI / 2); NP.push(paint(backG, (p) => (p.y > 3.9 ? '#d9cbef' : '#e3d8f3'), T(-5.585, 0, cz)));
+      const fr = arch(3.9, 6.1); fr.holes.push(new THREE.Path(arch(3.3, 5.7).getPoints(20)));
+      const frG = extrude(fr, 0.1, 0.02); frG.rotateY(Math.PI / 2); NP.push(paint(frG, CREAM, T(-5.6, 0, cz)));
+      const gr = new THREE.TorusGeometry(1.65, 0.035, 5, 24, Math.PI); gr.rotateZ(0); NP.push(paint(gr, GOLD, T(-5.45, 4.05, cz).multiply(R(0, Math.PI / 2, 0))));
+      const nGeo = merge(NP), nMat = o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'tniche'); disposables.push(nGeo, nMat);
+      const nm = new THREE.Mesh(nGeo, nMat); nm.frustumCulled = false; g.add(nm);
+      const pd = podium(); const PPod = [...pd.raw, ...pd.lifted.map((x) => (x.applyMatrix4(lift), x))];
+      const pGeo = merge(PPod); disposables.push(pGeo); const pm = new THREE.Mesh(pGeo, stone); pm.frustumCulled = false; g.add(pm);
+      mesh.visible = false; if (hullMesh) hullMesh.visible = false; proc = false; genDone = true; genTris = tri(dome.geo) + tri(nGeo) + tri(pGeo);
+      return true;
+    } catch { return false; }
+  };
+  return { group: g, get tris() { return proc ? tri(geo) + (hullGeo ? tri(hullGeo) : 0) : genTris; }, loadGen, setVisible: (v) => { g.visible = v; }, dispose: () => { g.removeFromParent(); geo.dispose(); stone.dispose(); hullGeo?.dispose(); outMat?.dispose(); for (const d of disposables) d.dispose(); } };
 }
 
 // ---------------------------------------------------------------- the room (inside)
@@ -124,6 +150,8 @@ export type Room = {
   setAvatar: (root: THREE.Object3D | null, scale: number) => void;
   /** the avatar's turn (rad) and the idle animation (t seconds) */
   update: (t: number, yaw: number) => void;
+  /** swap in the generated shelves, stool and crescent mirror (public/temple/fit/*.glb); each piece swaps on its own, a missing file keeps the procedural one; resolves to the list of pieces that arrived */
+  loadGen: () => Promise<string[]>;
   setVisible: (v: boolean) => void;
   dispose: () => void;
 };
@@ -155,12 +183,12 @@ export function buildRoom(o: { reduced?: boolean }): Room {
   const wall = new THREE.CylinderGeometry(RW, RW, HW, 72, 6, true); wall.translate(0, HW / 2, 0);
   const wp = wall.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < wp.count; i++) { const a = Math.atan2(wp.getX(i), wp.getZ(i)); const k = 1 + 0.018 * Math.sin(a * 22) * (1 - wp.getY(i) / HW * 0.5); wp.setXYZ(i, wp.getX(i) * k, wp.getY(i), wp.getZ(i) * k); }
-  const wallP = paintFlat(wall, (p) => stripe(Math.atan2(p.x, p.z) + Math.PI * 2, (Math.PI * 2) / 36, '#cbb9e8', '#f6eddf'));
+  const wallP = paintFlat(wall, (p) => stripe(Math.atan2(p.x, p.z) + Math.PI * 2, (Math.PI * 2) / 36, '#cdbbea', '#fbf3e6'), undefined, 0.92);
   own(wall);
   const wallM = new THREE.Mesh(own(wallP), own(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }))); g.add(wallM);
   // ---- the tent ceiling: an inside-out cone
   const ceil = new THREE.ConeGeometry(RW + 0.1, 1.4, 36, 1, true); ceil.translate(0, HW + 0.7 - 0.05, 0);
-  const ceilP = paintFlat(ceil, (p) => stripe(Math.atan2(p.x, p.z) + Math.PI * 2, (Math.PI * 2) / 12, '#c3b0e4', '#f7efe2'));
+  const ceilP = paintFlat(ceil, (p) => stripe(Math.atan2(p.x, p.z) + Math.PI * 2, (Math.PI * 2) / 12, '#c3b0e4', '#fbf3e6'), undefined, 0.92);
   g.add(new THREE.Mesh(own(ceilP), own(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }))));
   // ---- props in ONE vertex-coloured draw: pedestal, mirror frame, shelves with kazari, stool, valance, curtain tie-backs
   const P: Part[] = [], PM: Part[] = [], PS: Part[] = [], PT: Part[] = [];
@@ -224,6 +252,13 @@ export function buildRoom(o: { reduced?: boolean }): Room {
   add(paint(new THREE.TorusGeometry(0.3, 0.02, 5, 20), GOLD, T(SX, 0.42, SZ).multiply(R(Math.PI / 2, 0, 0))));
   for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + 0.78; add(paint(new THREE.CylinderGeometry(0.025, 0.02, 0.42, 6), CREAM, T(SX + Math.cos(a) * 0.2, 0.21, SZ + Math.sin(a) * 0.2))); }
   tgt = P;
+  // heavy curtains drawn aside at both edges of the back wall (concept A / B): eight pleats at alternating depth, a gold tie-back and tassel
+  for (const sd of [-1, 1]) {
+    const cxm = sd * 2.2, czm = -2.55 + Math.abs(sd) * 0.0, rotc = R(0, -sd * 0.62, 0);
+    for (let i = 0; i < 9; i++) { const pw = 0.14, off = i % 2 ? 0.08 : 0; add(paint(new THREE.BoxGeometry(pw, 3.7, 0.07), i % 3 === 2 ? '#f6eddf' : i % 2 ? '#a996d6' : '#bba8e2', T(cxm, 1.95, czm).multiply(rotc).multiply(T(sd * (i * 0.12 - 0.5), 0, off)))); }
+    add(paint(new THREE.TorusGeometry(0.35, 0.03, 5, 16), GOLD, T(cxm + sd * -0.02, 1.35, czm + 0.1).multiply(rotc).multiply(R(0, Math.PI / 2, 0))));
+    add(paint(new THREE.ConeGeometry(0.07, 0.3, 8), GOLD, T(cxm, 1.05, czm + 0.2).multiply(rotc).multiply(R(Math.PI, 0, 0))));
+  }
   // a gold valance ring at the top of the wall
   add(paint(new THREE.TorusGeometry(RW - 0.04, 0.05, 6, 60), GOLD, T(0, HW - 0.05, 0).multiply(R(Math.PI / 2, 0, 0))));
   // the lantern's gold cap and cord
@@ -267,6 +302,25 @@ export function buildRoom(o: { reduced?: boolean }): Room {
     update(t, yaw) {
       if (avatar) { avatar.rotation.y = yaw; avatar.position.y = o.reduced ? 0 : Math.sin(t * 1.6) * 0.012; }
       if (copy) copy.rotation.y = Math.PI - yaw; // the image of something that faces the camera shows its back
+    },
+    async loadGen() {
+      const got: string[] = [];
+      const tex = (m: { map: THREE.Texture }, side: THREE.Side = THREE.FrontSide) => own(new THREE.MeshBasicMaterial({ map: own(m.map), side }));
+      await Promise.all([
+        loadGateGlb('shelf', 'fit').then((sh) => {
+          const im = new THREE.InstancedMesh(own(sh.geo), tex(sh, THREE.DoubleSide), 2), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+          [-1, 1].forEach((s, k) => im.setMatrixAt(k, m4.compose(new THREE.Vector3(s * 1.3, 0, -1.9), q.setFromEuler(e.set(0, -s * 0.42, 0)), new THREE.Vector3(1, 1, 1))));
+          im.frustumCulled = false; g.add(im); procMesh.shelf.visible = false; genTris += tri(sh.geo) * 2; got.push('shelf');
+        }).catch(() => undefined),
+        loadGateGlb('stool', 'fit').then((st) => {
+          const m = new THREE.Mesh(own(st.geo), tex(st)); m.position.set(-1.0, 0, 0.95); m.rotation.y = 0.5; g.add(m); procMesh.stool.visible = false; genTris += tri(st.geo); got.push('stool');
+        }).catch(() => undefined),
+        loadGateGlb('mirror', 'fit').then((mi) => {
+          const m = new THREE.Mesh(own(mi.geo), tex(mi)); m.position.set(0, 0, MZ + 0.35); m.frustumCulled = false; g.add(m);
+          procMesh.mirror.visible = false; glassMesh.visible = false; image.visible = false; genTris += tri(mi.geo); got.push('mirror');
+        }).catch(() => undefined),
+      ]);
+      return got;
     },
     setVisible: (v) => { g.visible = v; },
     dispose: () => { g.removeFromParent(); for (const k of keep) k.dispose(); },

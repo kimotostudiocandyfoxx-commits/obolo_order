@@ -148,9 +148,9 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     // the booth (outside) goes into the hall scene; the room (inside) is built once, hidden, far from the hall
     if (!isGate) {
       const booth = buildBooth({ decorate: (m, k) => bend(m, k), outline: params.get('outline') !== '0' });
-      w.scene.add(booth.group); boothRef.current = booth;
+      w.scene.add(booth.group); boothRef.current = booth; void booth.loadGen();
       if (!overhead0 && w.monban) w.monban.group.visible = false; // MONBAN stays at the gate while the story is first person
-      const room = buildRoom({ reduced }); room.setVisible(false); w.scene.add(room.group); roomRef.current = room;
+      const room = buildRoom({ reduced }); room.setVisible(false); w.scene.add(room.group); roomRef.current = room; void room.loadGen();
       // the hero: a figure stands in the world as soon as there is an avatar
       if (stRef.current.avatar) void putHero(w, stRef.current.avatar);
     }
