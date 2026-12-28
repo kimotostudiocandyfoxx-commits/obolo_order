@@ -10,7 +10,7 @@ import type { Avatar, Net } from '@/lib/temple/fp/flow';
 import { plate } from '../TempleUi';
 
 /**
- * The fitting room's bottom panel (TEMPLE-START.md "fitting room UI"). FIRST visit (story start; owner 2026-12-28: creation = animal + colour only): TWO tabs, どうぶつ and いろ. LATER visits (revisit): どうぶつ / いろ / かお, and かざり / スタイル greyed 「あとで」
+ * The fitting room's bottom panel (TEMPLE-START.md "fitting room UI"). FIRST visit (story start; owner decision 2026-12-28, fitting room: creation = animal + colour + look): THREE tabs, どうぶつ / いろ / かお (ふんわり / ふつう / きりっと, ふつう preselected). LATER visits (revisit): the same three, and かざり / スタイル greyed 「あとで」
  * until they exist. Under the tabs a swipe row of choices, then 「もどす」 and 「きる」.
  * The 3D preview changes at once (the host calls loadAnimal3d(...).setStyle on every change); nothing is saved until 「きる」. No emoji, no glow.
  */
@@ -30,8 +30,8 @@ function Chip({ on, label, onClick, children, testId }: { on: boolean; label: st
   );
 }
 
-/** the tabs of a visit: the first one shows only どうぶつ and いろ (the look is ふつう until the member comes back); a revisit adds かお and the greyed かざり / スタイル */
-export const tabsFor = (revisit: boolean) => (revisit ? TABS : TABS.filter((t) => t.id === 'animal' || t.id === 'colour'));
+/** the tabs of a visit: the first one has どうぶつ / いろ / かお (the look is chosen at creation, ふつう preselected); a revisit adds the greyed かざり / スタイル (あとで) */
+export const tabsFor = (revisit: boolean) => (revisit ? TABS : TABS.filter((t) => !t.later));
 
 export function FittingUi({ draft, tab, onTab, onPick, onSave, onRevert, onLeave, net, error, changed, revisit = false }: {
   revisit?: boolean; draft: Avatar; tab: TabId; onTab: (t: TabId) => void; onPick: (a: Partial<Avatar>) => void; onSave: () => void; onRevert: () => void; onLeave?: () => void; net: Net; error: string | null; changed: boolean;
@@ -44,7 +44,7 @@ export function FittingUi({ draft, tab, onTab, onPick, onSave, onRevert, onLeave
       <div role="tablist" style={{ display: 'flex', justifyContent: 'center', gap: 6, padding: '0 10px' }}>
         {tabsFor(revisit).map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} aria-disabled={!!t.later} disabled={!!t.later} data-tab={t.id} onClick={() => onTab(t.id)}
-            style={{ flex: 1, minHeight: 48, maxWidth: revisit ? 82 : 130, padding: '0 2px', borderRadius: 16, border: `2px solid ${tab === t.id ? `${INK}aa` : `${INK}33`}`, background: tab === t.id ? '#ffe9a8' : t.later ? `${INK}0d` : '#fffaf0', color: t.later ? `${INK}66` : INK, fontFamily: FONT, fontWeight: 900, fontSize: 13, lineHeight: 1.15, cursor: t.later ? 'default' : 'pointer', display: 'grid', alignContent: 'center', justifyItems: 'center' }}>
+            style={{ flex: 1, minHeight: 48, maxWidth: revisit ? 82 : 110, padding: '0 2px', borderRadius: 16, border: `2px solid ${tab === t.id ? `${INK}aa` : `${INK}33`}`, background: tab === t.id ? '#ffe9a8' : t.later ? `${INK}0d` : '#fffaf0', color: t.later ? `${INK}66` : INK, fontFamily: FONT, fontWeight: 900, fontSize: 13, lineHeight: 1.15, cursor: t.later ? 'default' : 'pointer', display: 'grid', alignContent: 'center', justifyItems: 'center' }}>
             <span>{t.ja}</span>{t.later && <span style={{ fontSize: 10, fontWeight: 700 }}>あとで</span>}
           </button>
         ))}
