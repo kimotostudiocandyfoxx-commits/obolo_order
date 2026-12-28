@@ -3,25 +3,25 @@
   "animal": "fox",
   "meshes": 1,
   "materials": 1,
-  "tris": 11000,
-  "verts": 7317,
+  "tris": 11300,
+  "verts": 7612,
   "tex": "1024x1024",
-  "bytes": 496476,
+  "bytes": 507840,
   "size": [
    0.442,
    1,
    0.403
   ],
   "minY": 0,
-  "signedVolume": 0.0461,
-  "degenerate": 0,
+  "signedVolume": 0.0462,
+  "degenerate": 547,
   "texelDensity": {
-   "p5": 516,
+   "p5": 515,
    "p50": 668,
    "p95": 800,
    "stretchedPct": 0.49
   },
-  "uvIslands": 103,
+  "uvIslands": 110,
   "openEdgeByPositionPct": 0
  }
 ]
