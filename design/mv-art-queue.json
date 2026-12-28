@@ -83985,12 +83985,44 @@
     "design/mv-art/out/mikiemv/ac/raw/c6-yui-eh2.jpg"
    ],
    "prompt": "Edit the first reference image into a tight close-up of the same schoolgirl's face and upper shoulders, filling the frame, the whole head inside the frame. Her expression is suddenly serious and still, eyes wide open and steady looking straight ahead, lips closed, natural dark brown eyes. Replace the cafe background with a vast calm outer space: deep indigo and violet starfield, a soft luminous nebula glow, a few faint drifting pink cosmos-flower petals, quiet mystical atmosphere, soft rim light on the figures, the stars slightly blurred. Style: hand-painted oil and gouache illustration with visible brush strokes, painterly, restrained realistic acting, calm. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-sp-hw1-stand",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/c6-sp-wide.jpg",
+    "design/mv-art/out/mikiemv/ac/raw/c6-yui-resolve.jpg",
+    "design/mv-art/out/mikiemv/ac/raw/c6-sit-side6.jpg"
+   ],
+   "prompt": "Cinematic epic wide shot, low camera angle looking slightly up, in a vast calm outer space: deep indigo and violet starfield, soft luminous nebula glow, faint drifting pink cosmos-flower petals, quiet mystical atmosphere. Two figures stand face to face, seen from the side in profile, facing each other, on a thin ring of softly glowing pink cosmos petals floating in space. Left: the same schoolgirl as the second reference (brown ponytail, navy blazer, red ribbon, beige vest, knee-length plaid skirt covering her knees, navy socks and shoes), standing still, arms at her sides. Right: the same older woman as the references (wavy dark mid-length hair, round black sunglasses, navy blazer, pink blouse, pearl necklace, knee-length floral skirt), her right arm a large gatling gun with soy-sauce tanks, her left arm ending in a slim chrome hook, her right lower leg a steel drill and her left leg a navy sock with a white sneaker, standing tall and calm. Both full body inside the frame, a wide gap of glowing petals and starlight between them, rim light from the nebula behind. Style: hand-painted oil and gouache illustration with visible brush strokes, painterly, cinematic, restrained realistic acting, calm. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-sp-hw2-ots",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/c6-r01-ots-yui.jpg",
+    "design/mv-art/out/mikiemv/ac/raw/c6-sp-mikie.jpg"
+   ],
+   "prompt": "Edit the first reference image. Keep the composition: over-the-shoulder shot from behind the schoolgirl (brown ponytail, navy blazer) at the left foreground, facing the older woman with round black sunglasses and wavy dark hair in the centre-right, same faces, hair, clothes and the gatling arm. Change the pose so both are standing face to face. Replace the entire cafe background with a vast calm outer space: deep indigo and violet starfield, soft luminous nebula glow, faint drifting pink cosmos-flower petals, quiet mystical atmosphere, with glowing pink cosmos petals swirling slowly between them and a soft backlight halo of nebula light behind the older woman's head. Waist-up, camera slightly low, cinematic. Style: hand-painted oil and gouache illustration with visible brush strokes, painterly, cinematic, restrained realistic acting, calm. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text, no watermark."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/c6-n-yui-nod",
-  "mikiemv/ac/raw/c6-sp-wide",
-  "mikiemv/ac/raw/c6-sp-mikie"
+  "mikiemv/ac/raw/c6-sp-hw1-stand",
+  "mikiemv/ac/raw/c6-sp-hw2-ots"
  ]
 }
