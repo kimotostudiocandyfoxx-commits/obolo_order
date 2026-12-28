@@ -1,6 +1,7 @@
 // Offline QA harness for the human 3D spike (esbuild bundle -> page.html, driven by playwright, software GL). Not shipped.
 // window.__h3d.show(spec, yawDeg, { y, dist, fov, x }) renders; window.__h3d.info() = draw calls / triangles / textures.
 import * as THREE from 'three';
+import { setHsMode } from '../../../apps/web/lib/human3d/styleMatch';
 import { loadHuman3d, type HumanSpec } from '../../../apps/web/lib/human3d/loadHuman';
 const q = new URLSearchParams(location.search);
 const W = +(q.get('w') ?? 390), H = +(q.get('h') ?? 844);
@@ -15,7 +16,7 @@ const human = await loadHuman3d(q.get('base') ?? 'human3d'); scene.add(human.roo
 const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), human.material); const ocam = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0, 2); ocam.position.z = 1;
 { const g = quad.geometry as THREE.PlaneGeometry, uv = g.attributes.uv, pp = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pp.getX(i) + 0.5, 0.5 - pp.getY(i)); }
 (window as unknown as { __h3d: unknown }).__h3d = {
-  ready: true,
+  ready: true, hs: (m: string) => setHsMode(m),
   async uvdump(spec: HumanSpec) { await human.setSpec(spec); const sc = new THREE.Scene(); sc.add(quad); renderer.render(sc, ocam); },
   async show(spec: HumanSpec, yawDeg: number, o: { y?: number; dist?: number; fov?: number; x?: number; ortho?: boolean; span?: number } = {}) {
     await human.setSpec(spec); human.root.rotation.y = (yawDeg * Math.PI) / 180;

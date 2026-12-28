@@ -3,6 +3,7 @@
 // Skin, skin line, blush and mouth ink = a GLSL port of the 2D human skin mapper (scripts/profile/hparts-skin.mjs makeSkinMapper().apply, SK_TUNE), so the 12 tones are the same maths as the 2D parts maker.
 // Textures: albedo 1024 + maskA (robe, trim, boot) + maskB (skin, line, blush) + maskC (mouth), opaque RGB (scripts/profileart/h3d-masks.mjs). Raw sRGB bytes, NoColorSpace, no colour-space chunk (byte-comparable with the CPU maths).
 import * as THREE from 'three';
+import { HS_EDGE_GLSL, onHs, hsVec, outlinePx } from './styleMatch';
 import { SK, blushOf, lineInkOf, mouthOf, type Lch } from './palette';
 
 export const HUMAN_REGIONS = ['robe', 'trim', 'boot', 'skin', 'line', 'blush', 'mouth'] as const;
@@ -12,6 +13,8 @@ export const NECK_Y = 0.714; // model height below which skin is "neck / hands" 
 const f = (n: number) => n.toFixed(4);
 const FRAG = /* glsl */ `
 precision highp float;
+${HS_EDGE_GLSL}
+uniform vec4 uHS;
 uniform sampler2D uMap, uMaskA, uMaskB, uMaskC;
 uniform vec3 uSrc[3];   // robe, trim, boot: region means on the albedo
 uniform vec3 uTint[3];
@@ -142,6 +145,7 @@ void main() {
     float rim = pow(1.0 - ndv, 2.3);
     c = mix(c, mix(c, uRimCol, 0.5) * 1.04, clamp(rim * uFelt.y * zone * (1.0 - 0.8 * skinZ), 0.0, 0.75));
   }
+  if (uHS.y > 0.5) { float ndv2 = clamp(dot(normalize(vNv), normalize(-vV)), 0.0, 1.0); c = mix(c, hsLine(c), hsEdge(ndv2) * 0.8); } // round 9 T2: the shared thin warm-brown edge line
   float sh = mix(1.0, 0.66 + 0.34 * (0.5 * dot(normalize(vN), uLightDir) + 0.5), uShade);
   gl_FragColor = vec4(c * sh, 1.0);
 }`;
@@ -159,8 +163,9 @@ export function createHumanMaterial(o: { map: THREE.Texture; maskA: THREE.Textur
   const sk = o.stats.skin;
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG, side: THREE.FrontSide,
-    uniforms: { uMap: { value: o.map }, uMaskA: { value: o.maskA }, uMaskB: { value: o.maskB }, uMaskC: { value: o.maskC }, uSrc: { value: src }, uTint: { value: tint }, uSkin: { value: new THREE.Vector3(0.8, 0.06, 60) }, uSkinRef: { value: new THREE.Vector3(sk?.L ?? 0.92, sk?.C ?? 0.046, sk?.h ?? 66) }, uInk: { value: new THREE.Vector3() }, uMouth: { value: new THREE.Vector3() }, uBlush: { value: new THREE.Vector3() }, uBlushK: { value: 1 }, uShade: { value: o.shade ?? 0 }, uFelt: { value: new THREE.Vector4(1.0, 0.55, 0.6, 0.45) }, uRimCol: { value: new THREE.Vector3(1.0, 0.92, 0.84) }, uLightDir: { value: new THREE.Vector3(0.3, 0.6, 0.75).normalize() } },
+    uniforms: { uHS: { value: new THREE.Vector4() }, uOutPx: { value: 2 }, uMap: { value: o.map }, uMaskA: { value: o.maskA }, uMaskB: { value: o.maskB }, uMaskC: { value: o.maskC }, uSrc: { value: src }, uTint: { value: tint }, uSkin: { value: new THREE.Vector3(0.8, 0.06, 60) }, uSkinRef: { value: new THREE.Vector3(sk?.L ?? 0.92, sk?.C ?? 0.046, sk?.h ?? 66) }, uInk: { value: new THREE.Vector3() }, uMouth: { value: new THREE.Vector3() }, uBlush: { value: new THREE.Vector3() }, uBlushK: { value: 1 }, uShade: { value: o.shade ?? 0 }, uFelt: { value: new THREE.Vector4(1.0, 0.55, 0.6, 0.45) }, uRimCol: { value: new THREE.Vector3(1.0, 0.92, 0.84) }, uLightDir: { value: new THREE.Vector3(0.3, 0.6, 0.75).normalize() } },
   }) as HumanMaterial;
+  const off = onHs(() => { mat.uniforms.uHS.value.set(...hsVec()); mat.uniforms.uOutPx.value = outlinePx(); }); const disp = mat.dispose.bind(mat); mat.dispose = () => { off(); disp(); };
   mat.setSkin = (s, look = null) => { const u = mat.uniforms, ink = lineInkOf(s), m = mouthOf(s), b = blushOf(s, look === 'soft' ? 0.04 : 0); u.uBlushK.value = look === 'normal' || look === 'bold' ? 0 : 1; u.uSkin.value.set(s.L, s.C, s.h); u.uInk.value.set(ink.L, ink.C, ink.h); u.uMouth.value.set(m.L, m.C, m.h); u.uBlush.value.set(b.h, b.C, b.dL); };
   mat.setRobe = (t) => { [t.robe, t.trim, t.boot].forEach((x, i) => tint[i].set(x.L, x.C, x.h)); };
   mat.setSkin({ L: 0.8, C: 0.065, h: 58 });
