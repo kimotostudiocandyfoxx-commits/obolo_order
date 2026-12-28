@@ -86,7 +86,7 @@ All pure functions of time -> `Pose3` = the 2D chat's `Pose` (x, y, rot, sx, sy,
 | 430x932 | 434 ms / 15.9 ms / 2.7 ms / 37 ms | 280 ms / 6 / 80.6 MB / 440 ms | 232 ms / 59.2 MB |
 | 820x1180 (dsf 2) | 500 ms / 12.2 ms / 2.5 ms / 38 ms | 565 ms / 6 / 149.8 MB / 524 ms | 520 ms / 128.4 MB |
 
-Context loss + restore passed on all four viewports (lost 1, restored 1, frames resume). List cache: 12 unique keys of 20 rows, hit rate 70 % in the same session after the first remount (counting the first cold pass), 100 % for the second pass, 12 / 12 disk hits after dropping memory. Frame time is the interval between rAF callbacks with software GL doing the real work; `render cpu` (JS time of the draw submission) is 1-2 ms.
+Context loss + restore passed on all four viewports (lost 1, restored 1, frames resume). List cache: 12 unique keys of 20 rows, hit rate 70 % in the same session after the first remount (counting the first cold pass), 100 % for the second pass, 12 / 12 disk hits after dropping memory. (The measure run was taken one build before the neck-roll / weight-sharpening changes of the spike log; they change no counts and no memory, only the pose and the fade curve.) Frame time is the interval between rAF callbacks with software GL doing the real work; `render cpu` (JS time of the draw submission) is 1-2 ms.
 
 ## 8. Step plan: migrate the chat after the profile maker is finished
 0. **Wait for / require**: the profile maker finished and the head frozen (unified face, one contour, hair / ears / beard / cover parts final). Run `chat3d-calibrate.mjs` once; add `mouth.json` generation to the asset bake.
