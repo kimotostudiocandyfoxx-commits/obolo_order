@@ -42,7 +42,7 @@ DESIGN = {
 # Audition lines per role (index into the role's lines; chosen to show range).
 AUD = {
  'S': ['……でも、なれるわけない。AIに聞いても、すごく難しいって言われたし', '……いや。そこまで言われたら、逆にラーメン行くわ'],
- 'Y': ['遅刻じゃん', '子どもの時から、絵を描くのが好きで……漫画家に、なりたい。でも、まだ人に見せられるレベルじゃなくて'],
+ 'Y': ['遅刻じゃん', '子どもの時から、絵を描くのが好きで……画家に、なりたい。でも、まだ人に見せられるレベルじゃなくて'],
  'T': ['よーし、朝の会始めるぞ', 'おい、ソウタ。話、聞いてんのか'],
  'FA': ['これ今めっちゃ流行ってる！　おいしいよね', 'うわ、ちょっとイタいかも〜'],
  'FB': ['てか見て、この子。自分で描いた絵、載せてんの', 'あ、もうこんな時間！'],
@@ -137,7 +137,7 @@ TAG = {
  'え？': '[startled, surprised]',
  'だって、みんな"おいしい"って言ってるんだもん': '[defensive, sulky, a little lonely]',
  'うーん……私にとっては、おいしくない飲み物、かな': '[thinking, then honest, small relieved laugh]',
- '子どもの時から、絵を描くのが好きで……漫画家に、なりたい。でも、まだ人に見せられるレベルじゃなくて': '[hesitant, shy, then quietly sincere]',
+ '子どもの時から、絵を描くのが好きで……画家に、なりたい。でも、まだ人に見せられるレベルじゃなくて': '[hesitant, shy, then quietly sincere]',
  'え？……そ、それは': '[flustered, at a loss for words]',
  'え？　コスモスって、何それ': '[laughing, puzzled]',
  '……どういうこと？': '[curious, quiet]',
