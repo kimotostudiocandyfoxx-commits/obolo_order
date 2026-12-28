@@ -13,7 +13,7 @@ describe('walk variants', () => {
   });
   it('A draws the figure K times larger, B keeps its size', () => {
     expect(figureScaleOf('A', HALL_SPEED_K)).toBe(1.8);
-    expect(figureScaleOf('A', GATE_SPEED_K)).toBe(2.36);
+    expect(figureScaleOf('A', GATE_SPEED_K)).toBe(1.8); // capped: 2.36 would be a third of the screen high
     expect(figureScaleOf('B', GATE_SPEED_K)).toBe(1);
     expect(figureScaleOf('A', 0.5)).toBe(1);
   });
@@ -24,7 +24,7 @@ describe('walk variants', () => {
       const worldSpeed = MOON_WALK_U * K; // the temple world speed (hall.ts: the Moon's on-screen speed)
       const dA = new WalkDriver().step(0.016, worldSpeed, 0, figH * figureScaleOf('A', K));
       const dB = new WalkDriver().step(0.016, worldSpeed, 0, figH * figureScaleOf('B', K));
-      expect(dA.v).toBeCloseTo(moonH, 6);
+      expect(dA.v).toBeCloseTo(moonH * K / figureScaleOf('A', K), 6); // 1.38 in the hall, 1.81 at the gate (the scale is capped)
       expect(dB.v).toBeCloseTo(moonH * K, 6);
       expect(dB.v).toBeGreaterThan(2.4);
     }

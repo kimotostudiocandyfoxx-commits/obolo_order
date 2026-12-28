@@ -14,7 +14,9 @@ export function walkVariantOf(search: string): WalkVariant {
   return v && /^b$/i.test(v) ? 'B' : v && /^a$/i.test(v) ? 'A' : WALK_DEFAULT;
 }
 /** how many times larger than the hero's own height the figure is drawn (A: the area's speed factor, B: 1) */
-export const figureScaleOf = (v: WalkVariant, speedK: number): number => (v === 'A' ? Math.max(1, speedK) : 1);
+export const figureScaleOf = (v: WalkVariant, speedK: number): number => (v === 'A' ? Math.min(A_SCALE_MAX, Math.max(1, speedK)) : 1);
+/** the gate's K (2.36) would draw the figure 33 % of the screen high (285 px of 844: recorded, walk-A-gate-dog.webm); capped at the hall's 1.8 (207 px, 24.5 %): there A walks at 1.8 instead of 1.38 heights/s */
+export const A_SCALE_MAX = 1.8;
 // The collision radius stays WALKER_R in both variants (a larger one would close the gaps between the booth, the desks and the walls: see walkRig.test.ts); in A the drawn figure overlaps solids a little more.
 
 export const wrapPi = (a: number): number => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
