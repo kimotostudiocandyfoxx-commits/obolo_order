@@ -6,6 +6,7 @@ import { buildHair, HAIR_STYLES, HAIR_COLOURS, FIT } from '../../../apps/web/lib
 import { extractTripoHair } from './tripoHair';
 import { createHullHair, applySheetToGeometry } from '../../../apps/web/lib/animal3d-hair/hullHair';
 
+(HAIR_COLOURS as any).__qa = { shade: [0, 0.75, 0], base: [0, 1, 0], light: [0, 1, 0], tie: [0, 1, 0] }; // QA: flat green hair for the visibility pass
 const q = new URLSearchParams(location.search);
 const W = +(q.get('w') ?? 390), H = +(q.get('h') ?? 844);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -36,6 +37,7 @@ async function setHair(h: any) {
   async show(o: any = {}) {
     await a.setStyle(o.colour ?? 'sakura', 'normal'); await setHair(o.hair ?? null);
     group.rotation.y = ((o.yaw ?? 0) * Math.PI) / 180;
+    a.root.visible = o.only !== 'hair'; if (hairObj) hairObj.visible = o.only !== 'animal'; // QA passes (hair-only / animal-only masks)
     const ortho = o.ortho as { s: number; cx: number; gy: number } | undefined; // sheet view: orthographic, s px per unit, cx = view-local column of model x = 0, gy = ground row (the canvas is one 512 px wide view)
     if (ortho) {
       const oc = new THREE.OrthographicCamera(-W / 2 / ortho.s, W / 2 / ortho.s, H / 2 / ortho.s, -H / 2 / ortho.s, 0.01, 20);

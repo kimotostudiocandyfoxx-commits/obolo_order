@@ -19,7 +19,7 @@ def sample(m, col, row):
     ok = (c >= 0) & (c < m.shape[1]) & (r >= 0) & (r < m.shape[0]); out = np.zeros(c.shape, bool); out[ok] = m[r[ok], c[ok]]; return out
 def hull(md, d=0.0065, head_k=0.93):
     F, Sd, B = load(md)                       # each 1024 rows x 512 cols (view-local columns)
-    xs = np.arange(-0.34, 0.34 + 1e-9, d); ys = np.arange(0.36, 1.16, d); zs = np.arange(-0.34, 0.34 + 1e-9, d)
+    xs = np.arange(HEAD_C[0] - 0.40, HEAD_C[0] + 0.40 + 1e-9, d); ys = np.arange(0.36, 1.16, d); zs = np.arange(HEAD_C[2] - 0.34, HEAD_C[2] + 0.34 + 1e-9, d)   # grid centred on the head (the old fixed +-0.34 x range clipped wide tails of cat/hamster heads)
     X, Y, Z = np.meshgrid(xs, ys, zs, indexing='ij'); row = GROUND - Y * S
     f = sample(F, FC + X * S, row); b = sample(B, (BC - 1024) - X * S, row); s = sample(Sd, (SC - 512) - Z * S, row)
     # visibility-aware carving: a view only constrains the voxels it can SEE. Behind the body silhouette of the front view (z < 0) the front view says nothing (the head / neck / robe hides the hair), likewise
@@ -37,6 +37,9 @@ def hull(md, d=0.0065, head_k=0.93):
     shell = (rr > 0.93) & (rr < 1.075) & (fq | hf) & (bq | hb) & sq
     occ = occ | shell
     occ = ndi.binary_closing(np.pad(occ, 4), iterations=2)[4:-4, 4:-4, 4:-4]   # small slits / holes of the carve (inconsistent painted views) are closed
+    # round 2: OPEN (remove sticks / slivers thinner than ~2 voxels = loose strand fragments), then close again (re-fill pin holes the opening exposes)
+    occ = ndi.binary_opening(np.pad(occ, 4), ndi.generate_binary_structure(3, 1), iterations=int(os.environ.get('AH_OPEN3', 2)))[4:-4, 4:-4, 4:-4]
+    occ = ndi.binary_closing(np.pad(occ, 4), ndi.generate_binary_structure(3, 2), iterations=2)[4:-4, 4:-4, 4:-4]
     occ = ndi.binary_dilation(occ, iterations=1)   # a little generous: the painted alpha / hairline cut happens later in the shader
     inside = (((X - HEAD_C[0]) / (HEAD_R[0] * head_k)) ** 2 + ((Y - HEAD_C[1]) / (HEAD_R[1] * head_k)) ** 2 + ((Z - HEAD_C[2]) / (HEAD_R[2] * head_k)) ** 2) < 1
     # keep the hull shell: the volume minus the inside of the head (the inner surface is hidden by the head)
@@ -47,7 +50,7 @@ def hull(md, d=0.0065, head_k=0.93):
     # drop specks
     lab, n = ndi.label(occ)
     if n:
-        sz = ndi.sum(occ, lab, range(1, n + 1)); occ = np.isin(lab, [i + 1 for i, v in enumerate(sz) if v > 150])
+        sz = ndi.sum(occ, lab, range(1, n + 1)); mx = sz.max(); occ = np.isin(lab, [i + 1 for i, v in enumerate(sz) if v > 150 and v > 0.04 * mx])   # only real parts (head cap, tails); fragments < 4 % of the biggest component go
     return xs, ys, zs, occ
 def surface_nets(field, xs, ys, zs, iso=0.5):
     nx, ny, nz = field.shape; inside = field > iso
@@ -83,7 +86,7 @@ def surface_nets(field, xs, ys, zs, iso=0.5):
 if __name__ == '__main__':
     md, out = sys.argv[1], sys.argv[2]; d = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0065
     xs, ys, zs, occ = hull(md, d)
-    field = ndi.gaussian_filter(occ.astype(float), 1.1)
+    field = ndi.gaussian_filter(occ.astype(float), float(os.environ.get('AH_SIGMA', 1.3)))
     P, T = surface_nets(np.pad(field, 1), np.concatenate([[xs[0] - d], xs, [xs[-1] + d]]), np.concatenate([[ys[0] - d], ys, [ys[-1] + d]]), np.concatenate([[zs[0] - d], zs, [zs[-1] + d]]))
     # drop the INNER faces (the cut where the head was subtracted): faces whose normal points toward the head centre, near the head. They would poke through the face where the real head is flatter than the ellipsoid.
     a, b, c = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; nrm = np.cross(b - a, c - a); ctr = (a + b + c) / 3; rr = np.sqrt((((ctr - HEAD_C) / HEAD_R) ** 2).sum(1))

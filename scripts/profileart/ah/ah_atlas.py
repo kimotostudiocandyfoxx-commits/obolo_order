@@ -24,7 +24,9 @@ if __name__ == '__main__':
         # bleed the hair luminance outwards (so the mip chain / bilinear filter never mixes in the white background)
         idx = ndi.distance_transform_edt(~m0, return_distances=False, return_indices=True); lb = l[tuple(idx)]
         R = np.clip(lb / mean * 128, 0, 255); G = m * 255.0
+        import os as _os
+        tp = f'{md}/tie{v}.png'; Bc = (np.asarray(Image.open(tp)) > 127)[ROW0:ROW1] * 255.0 if _os.path.exists(tp) else np.zeros_like(G)   # B = hair tie / bow (recoloured by the palette tie colour)
         im = lambda a: np.asarray(Image.fromarray(a.astype(np.uint8)).resize((512, 512), Image.BILINEAR))
-        atlas[ty:ty + 512, tx:tx + 512, 0] = im(R); atlas[ty:ty + 512, tx:tx + 512, 1] = im(G)
+        atlas[ty:ty + 512, tx:tx + 512, 0] = im(R); atlas[ty:ty + 512, tx:tx + 512, 1] = im(G); atlas[ty:ty + 512, tx:tx + 512, 2] = im(Bc)
     atlas[512:, 512:] = [128, 0, 0]
     Image.fromarray(atlas).save(out, optimize=True); print('mean hair lum', round(mean, 1), 'atlas', out)
