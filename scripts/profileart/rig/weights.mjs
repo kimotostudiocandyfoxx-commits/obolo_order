@@ -24,7 +24,7 @@ function onPoly(poly, p) {
 const arcs = (poly) => { const out = [0]; for (let i = 0; i + 1 < poly.length; i++) out.push(out[i] + len(sub(poly[i + 1], poly[i]))); return out; };
 
 /** per-animal limb radii (model units); the default fits the template, deltas are tuned from the weight QA sheets */
-export const RADII = { arm: 0.085, leg: 0.075, foot: 0.085, tail: 0.055, ear: 0.075 };
+export const RADII = { arm: 0.085, leg: 0.075, foot: 0.085, tail: 0.06, ear: 0.1 };
 
 /** area-weighted smooth normals per welded vertex */
 function weldedNormals(wid, wcount, wpos, index) {
@@ -69,7 +69,7 @@ export function weightAt(fit, J, p, nrm, rad = RADII) {
   for (const sd of ['L', 'R']) {
     limb([L('upperArm' + sd), L('foreArm' + sd), L('hand' + sd), tips['hand' + sd]], ['upperArm' + sd, 'foreArm' + sd, 'hand' + sd], rad.arm, null, { root: 0.07, bw: [0.03, 0.025] });
     limb([L('upperLeg' + sd), L('lowerLeg' + sd), L('foot' + sd), tips['foot' + sd]], ['upperLeg' + sd, 'lowerLeg' + sd, 'foot' + sd], rad.leg, null, { rScale: (s) => (s > legFootS ? rad.foot / rad.leg : 1), bw: [0.03, 0.02], gate: (q) => sstep(hemY + 0.03, hemY - 0.01, q[1]) });
-    limb([L('ear' + sd), tips['ear' + sd]], ['ear' + sd], rad.ear, null, { root: 0.06, gate: (q) => sstep(0.74, 0.8, q[1]) });
+    limb([L('ear' + sd), tips['ear' + sd]], ['ear' + sd], rad.ear, null, { root: 0.035, gate: (q) => sstep(0.74, 0.8, q[1]) });
   }
   limb([J.tail1, J.tail2, J.tail3, tips.tail3], ['tail1', 'tail2', 'tail3'], fit.tailR ?? rad.tail, null, { gate: (q) => sstep(-0.15, -0.175, q[2]) * (q[1] < 0.62 ? 1 : 0), bw: [0.03, 0.03] });
   // competitive normalisation: limbs may not exceed 1 in total

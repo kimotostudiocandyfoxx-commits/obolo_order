@@ -14,6 +14,7 @@ export function readGlb(file) {
     const stride = v.byteStride ?? n * T.BYTES_PER_ELEMENT; const out = new T(a.count * n); const base = (v.byteOffset ?? 0) + (a.byteOffset ?? 0);
     const dv = new DataView(bin.buffer, bin.byteOffset); const get = { 5126: 'getFloat32', 5123: 'getUint16', 5125: 'getUint32', 5121: 'getUint8', 5122: 'getInt16', 5120: 'getInt8' }[a.componentType]; const bs = T.BYTES_PER_ELEMENT;
     for (let k = 0; k < a.count; k++) for (let c = 0; c < n; c++) out[k * n + c] = dv[get](base + k * stride + c * bs, true);
+    if (a.normalized) { const f = new Float32Array(out.length); for (let i = 0; i < out.length; i++) f[i] = out[i] / (T === Uint8Array ? 255 : 65535); return f; }
     return out;
   };
   const prim = json.meshes[0].primitives[0];
@@ -25,10 +26,11 @@ export function readGlb(file) {
 export function writeGlb(file, m, skin) {
   const chunks = []; const views = []; const accessors = []; let off = 0;
   const push = (arr, target, extra = {}) => { const buf = Buffer.from(arr.buffer, arr.byteOffset, arr.byteLength); const pad = (4 - (buf.length % 4)) % 4; const view = { buffer: 0, byteOffset: off, byteLength: buf.length }; if (target) view.target = target; chunks.push(buf, Buffer.alloc(pad)); off += buf.length + pad; views.push(view); return views.length - 1; };
-  const addAcc = (arr, type, ct, target, minmax) => { const bv = push(arr, target); const a = { bufferView: bv, componentType: ct, count: arr.length / NC[type], type }; if (minmax) { a.min = minmax[0]; a.max = minmax[1]; } accessors.push(a); return accessors.length - 1; };
+  const addAcc = (arr, type, ct, target, minmax, normalized) => { const bv = push(arr, target); const a = { bufferView: bv, componentType: ct, count: arr.length / NC[type], type }; if (normalized) a.normalized = true; if (minmax) { a.min = minmax[0]; a.max = minmax[1]; } accessors.push(a); return accessors.length - 1; };
   const n = m.position.length / 3; const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) { mn[c] = Math.min(mn[c], m.position[i * 3 + c]); mx[c] = Math.max(mx[c], m.position[i * 3 + c]); }
   const attributes = { POSITION: addAcc(m.position, 'VEC3', 5126, 34962, [mn, mx]), NORMAL: addAcc(m.normal, 'VEC3', 5126, 34962), TEXCOORD_0: addAcc(m.uv, 'VEC2', 5126, 34962) };
-  if (skin) { attributes.JOINTS_0 = addAcc(skin.joints, 'VEC4', 5121, 34962); attributes.WEIGHTS_0 = addAcc(skin.weights, 'VEC4', 5126, 34962); }
+  const quantise = (w) => { const out = new Uint8Array(w.length); for (let i = 0; i < w.length; i += 4) { let sum = 0, big = 0; for (let k = 0; k < 4; k++) { out[i + k] = Math.round(w[i + k] * 255); sum += out[i + k]; if (w[i + k] > w[i + big]) big = k; } out[i + big] += 255 - sum; } return addAcc(out, 'VEC4', 5121, 34962, null, true); };
+  if (skin) { attributes.JOINTS_0 = addAcc(skin.joints, 'VEC4', 5121, 34962); attributes.WEIGHTS_0 = quantise(skin.weights); }
   const indices = addAcc(m.index, 'SCALAR', m.index.length && m.index instanceof Uint32Array ? 5125 : 5123, 34963);
   const imgView = push(new Uint8Array(m.image), 0);
   const json = { asset: { generator: 'obolo-rig 1', version: '2.0' }, accessors, bufferViews: views, samplers: [{ wrapS: 10497, wrapT: 10497 }], textures: [{ source: 0, sampler: 0 }], images: [{ name: 'albedo', mimeType: m.imageMime, bufferView: imgView }], buffers: [{ byteLength: 0 }], materials: [m.material], meshes: [{ name: 'animal', primitives: [{ attributes, mode: 4, material: 0, indices }] }], scenes: [{ name: 's', nodes: [0] }] };

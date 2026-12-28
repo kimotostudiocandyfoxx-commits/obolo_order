@@ -26,6 +26,8 @@ const VIEWS: Record<string, { yaw: number; pitch: number; dist: number; fov: num
   draw() { renderer.render(scene, cam); return renderer.info.render; },
   /** world positions (model space of the figure, +z forward) of the foot bones and the toe tip, plus the root speed */
   feet() { if (!a?.rig) return null; a.root.updateMatrixWorld(true); const r = a.rig; const out: Record<string, number[]> = {}; for (const n of ['footL', 'footR', 'hips', 'head', 'handL', 'handR', 'hemFL', 'hemFR'] as const) { const v = new THREE.Vector3(); r.bones[n].getWorldPosition(v); out[n] = [v.x, v.y, v.z]; } return { ...out, v: r.loco.v, phase: r.loco.phase, worldZ }; },
+  /** static pose: { bone: [rx, ry, rz] (rad) }; call after load, then draw */
+  pose(m: Record<string, number[]>) { const r = a?.rig; if (!r) return; r.reset(); for (const [n, e] of Object.entries(m)) { const b = (r.bones as any)[n]; if (b) b.quaternion.setFromEuler(new THREE.Euler(e[0], e[1], e[2], 'YXZ')); } },
   period() { const l = a?.rig?.loco; return l ? 1 / Math.max(0.5, (l as any).lastF ?? 1) : 1; },
   info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles }),
   kazari(on: boolean) { void on; },

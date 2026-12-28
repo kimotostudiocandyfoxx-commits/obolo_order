@@ -38,9 +38,9 @@ const frac = (x: number) => x - Math.floor(x);
 
 /** cadence / stride of the gait for a speed (heights / s) */
 export function gaitParams(v: number, run: number, d: RigDims): GaitParams {
-  const Rmax = 0.955 * (d.L1 + d.L2); const beta = lerp(0.62, 0.4, run);
+  const Rmax = 0.92 * (d.L1 + d.L2); const beta = lerp(0.62, 0.4, run);
   const Smax = lerp(0.115, 0.15, run); // longest half stride (the legs are short: chibi)
-  const fWalk = 0.95 + 0.7 * v; const f = clamp(Math.max(fWalk, (v * beta) / (2 * Smax)), 0.8, 5.5);
+  const fWalk = 0.95 + 0.7 * v; const f = clamp(Math.max(fWalk, (v * beta) / (2 * Smax)), 0.8, 6.5);
   return { f, beta, halfStride: (v * beta) / (2 * f), lift: lerp(0.032, 0.06, run), Rmax, run };
 }
 /** gait mix by speed: 0 = walk .. 1 = run (smooth between 1.7 and 2.6 heights / s) */
@@ -61,9 +61,9 @@ export function footTrack(side: 1 | -1, phase: number, g: GaitParams, d: RigDims
   const m0 = [((P0[0] - P0b[0]) / e) * Tw, ((P0[1] - P0b[1]) / e) * Tw], m1 = [((P1b[0] - P1[0]) / e) * Tw, ((P1b[1] - P1[1]) / e) * Tw];
   const h00 = 2 * w ** 3 - 3 * w ** 2 + 1, h10 = w ** 3 - 2 * w ** 2 + w, h01 = -2 * w ** 3 + 3 * w ** 2, h11 = w ** 3 - w ** 2;
   const x = h00 * P0[0] + h10 * m0[0] + h01 * P1[0] + h11 * m1[0], z = h00 * P0[1] + h10 * m0[1] + h01 * P1[1] + h11 * m1[1];
-  const bump = (c: number, s: number) => Math.exp(-(((w - c) / s) ** 2));
+  const win = (a: number, b: number) => { const t = clamp((w - a) / (b - a), 0, 1); return Math.sin(Math.PI * t) ** 2; };
   const y = d.ankleY + g.lift * extraLift * Math.sin(Math.PI * w) ** 1.15;
-  const pitch = -0.38 * bump(0.12, 0.13) + 0.28 * bump(0.88, 0.12);
+  const pitch = -0.38 * win(0, 0.4) + 0.28 * win(0.6, 1);
   return { p: [d.x0 + x, y, z], pitch, stance: false, u };
 }
 

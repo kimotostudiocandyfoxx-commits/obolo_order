@@ -26,7 +26,7 @@ export function emoteAt(name: EmoteName, t: number): { add: Record<string, V3>; 
 }
 
 export class Locomotion {
-  phase = 0; t = 0;
+  phase = 0; t = 0; private moveS = 0;
   /** smoothed speed / yaw rate actually driving the gait */
   v = 0; omega = 0;
   private vTarget = 0; private omegaTarget = 0; private forced: ClipName | null = null;
@@ -52,15 +52,17 @@ export class Locomotion {
   update(dt: number): PoseOut {
     dt = clamp(dt, 0, 0.1); this.t += dt;
     // ease the speed (a = 6 heights/s^2 up, 8 down) and the yaw rate
-    const dv = this.vTarget - this.v; const a = (dv > 0 ? 7 : 10) * dt; this.v += clamp(dv, -a, a); const dw = this.omegaTarget - this.omega; this.omega += clamp(dw, -14 * dt, 14 * dt);
+    const dv = this.vTarget - this.v; const a = (dv > 0 ? 3.5 : 6) * dt; this.v += clamp(dv, -a, a); const dw = this.omegaTarget - this.omega; this.omega += clamp(dw, -14 * dt, 14 * dt);
     const run = runMixOf(this.v); const turning = Math.abs(this.omega) > 0.25 && this.v < 0.3;
     this.clip = this.moving ? (turning ? 'turn' : run > 0.5 ? 'run' : 'walk') : 'idle';
-    const g = gaitParams(this.v, run, this.dims); const move = Math.max(sstep(0.04, 0.22, this.v), sstep(0.2, 0.7, Math.abs(this.omega)));
-    this.lastF = g.f; if (move > 0.001) this.phase = (this.phase + g.f * dt) % 1;
+    const g = gaitParams(this.v, run, this.dims); const moveT = this.v > 0.08 || Math.abs(this.omega) > 0.3 ? 1 : 0; this.moveS += clamp(moveT - this.moveS, -dt * 5, dt * 8); const move = sstep(0, 1, this.moveS);
+    this.lastF = g.f; if (move > 0.001 || this.moveS > 0) this.phase = (this.phase + g.f * dt) % 1;
     const k = 1 - Math.exp(-dt * 9); const ty = this.lookTarget?.[0] ?? 0, tp = this.lookTarget?.[1] ?? 0; this.lookYaw += (ty - this.lookYaw) * k; this.lookPitch += (tp - this.lookPitch) * k;
     let add: Record<string, V3> | undefined; let hipsY = 0;
     if (this.emote) { const e = emoteAt(this.emote.name, this.t - this.emote.t0); if (e) { add = e.add; hipsY = e.hipsY; } else this.emote = null; }
-    const p = solveGait(this.dims, { v: this.v, omega: this.omega, run, phase: this.phase, t: this.t, move, lookYaw: this.lookYaw, lookPitch: this.lookPitch, add });
+    // walk -> run: the contact pattern (duty factor) changes, so both gaits are solved at the same phase and cross-faded by the run mix (a continuous run mix would flip a leg from stance to swing in one frame)
+    const gi = { v: this.v, omega: this.omega, run: 0, phase: this.phase, t: this.t, move, lookYaw: this.lookYaw, lookPitch: this.lookPitch, add };
+    let p = solveGait(this.dims, gi); if (run > 0.002) { const pr = solveGait(this.dims, { ...gi, run: 1 }); p = run > 0.998 ? pr : blendPose(p, pr, run); }
     p.hips[1] += hipsY;
     let out = p;
     if (this.prev && this.blendT < 1) { this.blendT = Math.min(1, this.blendT + dt / this.blendDur); out = blendPose(this.prev, p, sstep(0, 1, this.blendT)); if (this.blendT >= 1) this.prev = null; }
