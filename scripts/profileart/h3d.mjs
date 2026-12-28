@@ -17,7 +17,7 @@ const OUT = process.argv[2];
 const COMMITTED = 'design/concepts/moon/profile-art'; // where earlier runs left their files (a dry run writes elsewhere, but must still see them)
 mkdirSync(OUT, { recursive: true });
 const cfg = JSON.parse(readFileSync('scripts/profileart/h3d-jobs.json', 'utf8'));
-const CAP = Number(process.env.MAX_YEN || 40), TOTAL = Math.min(150, Number(cfg.totalCapYen || 150)), YEN = 155;
+const CAP = Number(process.env.MAX_YEN || 40), TOTAL = Math.min(400, Number(cfg.totalCapYen || 150)), YEN = 155;
 const ONLY = (process.env.ANIMALS || '').split(',').map((s) => s.trim()).filter(Boolean);
 const ledgerF = `${COMMITTED}/spent-h3d.json`;
 const ledger = existsSync(ledgerF) ? JSON.parse(readFileSync(ledgerF, 'utf8')) : { yen: 0, entries: [] };
