@@ -593,3 +593,6 @@
 - 2026-12-28T07:17 h3d: ah-rabbit-twin: image ok ¥8.61 (cost field 0.055568) 1536x1024, 132432 bytes (ledger ¥191.4)
 - 2026-12-28T07:18 h3d: ah-rabbit-pony: image ok ¥8.62 (cost field 0.055643) 1536x1024, 127940 bytes (ledger ¥200.02)
 - 2026-12-28T07:18 h3d: run done: ¥34.5; ledger ¥200.02 of ¥298.3
+- 2026-12-28T07:20 h3d: 1 job(s) to make: ah-cat-bob-tripo; estimate ¥47.0; run cap ¥50; ledger ¥200.02; total cap ¥298.3
+- 2026-12-28T07:21 h3d: ah-cat-bob-tripo: tripo ok 1318096 bytes, cost $0.3 = ¥46.5 (ledger ¥246.52)
+- 2026-12-28T07:21 h3d: run done: ¥46.5; ledger ¥246.52 of ¥298.3

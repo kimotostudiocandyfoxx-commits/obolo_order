@@ -1,5 +1,5 @@
 {
- "yen": 200.02,
+ "yen": 246.52,
  "entries": [
   {
    "id": "humansheet",
@@ -114,6 +114,12 @@
    "kind": "image",
    "yen": 8.62,
    "usd": 0.055643
+  },
+  {
+   "id": "ah-cat-bob-tripo",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
   }
  ],
  "capYen": 150
