@@ -126,6 +126,48 @@
     1024
    ],
    "estYen": 9.5
+  },
+  {
+   "id": "hs-crop",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture. The reference picture is the approved bald TURNAROUND SHEET of ONE chibi character (three full-body views in one row: FRONT, exact SIDE view facing LEFT, BACK) used for 3D modelling. Make the SAME sheet again, identical layout, identical views, scale, ground line, head position and size, identical body, robe, trim, clasp, trousers, boots, round gold-rimmed black sunglasses, pink blush cheeks and small black omega mouth, but now the character HAS HAIR: short textured CROP: short sides, slightly longer messy textured top, short straight fringe. The hair is painted in ONE flat neutral mid-grey colour (about 55 percent grey, no colour tint, no black, no white, no highlights of other hues) with soft darker grey clump lines and a soft lighter grey sheen band, so that it can be recoloured later; thin warm brown ink outline like the rest of the picture. The hair hugs the round head closely and attaches cleanly to the scalp with a soft hairline; the shape in the SIDE view and the BACK view must match the FRONT view (same hairstyle seen from the side and from behind, orthographic, no perspective, no three-quarter turns). NO ears visible, NO animal ears, NO hair accessories except a plain tie where the style needs one, NO hat. Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.",
+   "refs": [
+    "@humansheet"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "hs-wavy",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture. The reference picture is the approved bald TURNAROUND SHEET of ONE chibi character (three full-body views in one row: FRONT, exact SIDE view facing LEFT, BACK) used for 3D modelling. Make the SAME sheet again, identical layout, identical views, scale, ground line, head position and size, identical body, robe, trim, clasp, trousers, boots, round gold-rimmed black sunglasses, pink blush cheeks and small black omega mouth, but now the character HAS HAIR: shoulder-length softly WAVY hair with a side part, loose S-waves, the ends flicking out a little. The hair is painted in ONE flat neutral mid-grey colour (about 55 percent grey, no colour tint, no black, no white, no highlights of other hues) with soft darker grey clump lines and a soft lighter grey sheen band, so that it can be recoloured later; thin warm brown ink outline like the rest of the picture. The hair hugs the round head closely and attaches cleanly to the scalp with a soft hairline; the shape in the SIDE view and the BACK view must match the FRONT view (same hairstyle seen from the side and from behind, orthographic, no perspective, no three-quarter turns). NO ears visible, NO animal ears, NO hair accessories except a plain tie where the style needs one, NO hat. Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.",
+   "refs": [
+    "@humansheet"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5
+  },
+  {
+   "id": "hs-slick",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture. The reference picture is the approved bald TURNAROUND SHEET of ONE chibi character (three full-body views in one row: FRONT, exact SIDE view facing LEFT, BACK) used for 3D modelling. Make the SAME sheet again, identical layout, identical views, scale, ground line, head position and size, identical body, robe, trim, clasp, trousers, boots, round gold-rimmed black sunglasses, pink blush cheeks and small black omega mouth, but now the character HAS HAIR: SLICKED-BACK hair, combed back from the forehead, short tapered sides, smooth glossy. The hair is painted in ONE flat neutral mid-grey colour (about 55 percent grey, no colour tint, no black, no white, no highlights of other hues) with soft darker grey clump lines and a soft lighter grey sheen band, so that it can be recoloured later; thin warm brown ink outline like the rest of the picture. The hair hugs the round head closely and attaches cleanly to the scalp with a soft hairline; the shape in the SIDE view and the BACK view must match the FRONT view (same hairstyle seen from the side and from behind, orthographic, no perspective, no three-quarter turns). NO ears visible, NO animal ears, NO hair accessories except a plain tie where the style needs one, NO hat. Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.",
+   "refs": [
+    "@humansheet"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5
   }
  ]
 }
