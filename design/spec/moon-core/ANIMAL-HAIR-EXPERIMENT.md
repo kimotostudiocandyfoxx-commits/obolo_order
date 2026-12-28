@@ -28,3 +28,6 @@ Main issues
 
 ## Recommendation
 (A) Humans stay + animals get hair as optional accessories — start with cat, rabbit, dog and 4 styles (short, bob, long+bangs, bun), ears-in-front. Do not do (B) now: sheep/koala/deer fits and loss of human skin/marks/beard make a full replacement premature. Revisit (B) after a 3D hair-shell prototype on animal3d heads. (C) is the fallback if the redraw slice looks uncanny at the hairline.
+
+## Update: 3D follow-up (done)
+The 3D route was tried: see `ANIMAL-HAIR-3D.md` (verdict GOOD for painted-sheet hair retargeted onto the 3D animals; free procedural shells BAD; Tripo not separable). Sheets in `animal-hair-3d/`.

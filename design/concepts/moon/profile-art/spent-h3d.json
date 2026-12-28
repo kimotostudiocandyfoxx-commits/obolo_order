@@ -1,5 +1,5 @@
 {
- "yen": 246.52,
+ "yen": 315.46,
  "entries": [
   {
    "id": "humansheet",
@@ -120,6 +120,54 @@
    "kind": "tripo",
    "yen": 46.5,
    "usd": 0.3
+  },
+  {
+   "id": "ah-cat-fluffy",
+   "kind": "image",
+   "yen": 8.61,
+   "usd": 0.055528
+  },
+  {
+   "id": "ah-cat-wavy",
+   "kind": "image",
+   "yen": 8.6,
+   "usd": 0.055503
+  },
+  {
+   "id": "ah-cat-sweep",
+   "kind": "image",
+   "yen": 8.63,
+   "usd": 0.055653
+  },
+  {
+   "id": "ah-cat-bun",
+   "kind": "image",
+   "yen": 8.61,
+   "usd": 0.055548
+  },
+  {
+   "id": "ah-cat-short",
+   "kind": "image",
+   "yen": 8.62,
+   "usd": 0.055628
+  },
+  {
+   "id": "ah-cat-afro",
+   "kind": "image",
+   "yen": 8.62,
+   "usd": 0.055623
+  },
+  {
+   "id": "ah-cat-braids",
+   "kind": "image",
+   "yen": 8.63,
+   "usd": 0.055663
+  },
+  {
+   "id": "ah-cat-hime",
+   "kind": "image",
+   "yen": 8.62,
+   "usd": 0.055598
   }
  ],
  "capYen": 150
