@@ -1,5 +1,5 @@
 {
- "yen": 1177.81,
+ "yen": 1211.68,
  "entries": [
   {
    "id": "s0a",
@@ -340,6 +340,30 @@
    "kind": "image",
    "yen": 8.56,
    "usd": 0.055228
+  },
+  {
+   "id": "frshelfsheet",
+   "kind": "image",
+   "yen": 8.49,
+   "usd": 0.054749
+  },
+  {
+   "id": "frstoolsheet",
+   "kind": "image",
+   "yen": 8.43,
+   "usd": 0.054389
+  },
+  {
+   "id": "frdomesheet",
+   "kind": "image",
+   "yen": 8.49,
+   "usd": 0.054794
+  },
+  {
+   "id": "frmirrorsheet",
+   "kind": "image",
+   "yen": 8.46,
+   "usd": 0.054589
   }
  ]
 }
