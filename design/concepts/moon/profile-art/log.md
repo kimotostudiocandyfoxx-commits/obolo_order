@@ -608,3 +608,7 @@
 - 2026-12-28T08:10 h3d: ah-cat-braids: image ok ¥8.63 (cost field 0.055663) 1536x1024, 149946 bytes (ledger ¥306.84)
 - 2026-12-28T08:11 h3d: ah-cat-hime: image ok ¥8.62 (cost field 0.055598) 1536x1024, 151182 bytes (ledger ¥315.46)
 - 2026-12-28T08:11 h3d: run done: ¥34.5; ledger ¥315.46 of ¥360
+- 2026-12-28T08:43 h3d: 2 job(s) to make: ah-cat-ahoge, ah-cat-sidebraid; estimate ¥19.0; run cap ¥20; ledger ¥315.46; total cap ¥360
+- 2026-12-28T08:44 h3d: ah-cat-ahoge: image ok ¥8.62 (cost field 0.055598) 1536x1024, 146378 bytes (ledger ¥324.08)
+- 2026-12-28T08:44 h3d: ah-cat-sidebraid: image ok ¥8.63 (cost field 0.055698) 1536x1024, 161724 bytes (ledger ¥332.71)
+- 2026-12-28T08:44 h3d: run done: ¥17.3; ledger ¥332.71 of ¥360
