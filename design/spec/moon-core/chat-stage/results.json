@@ -1,0 +1,998 @@
+{
+ "390x844": {
+  "390x844/a1-greeting-typing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/a2-menu": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "stage": {
+   "info": {
+    "draws": 5,
+    "triangles": 23607,
+    "textures": 11,
+    "geometries": 5,
+    "programs": 5,
+    "gpuMB": 0
+   },
+   "state": {
+    "sendMs": -1,
+    "mode": "menu",
+    "speaker": null,
+    "song": false,
+    "lines": 0
+   },
+   "rect": {
+    "x": 0,
+    "y": 91,
+    "width": 390,
+    "height": 563,
+    "top": 91,
+    "right": 390,
+    "bottom": 654,
+    "left": 0
+   }
+  },
+  "390x844/b1-composer": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "sendToShowMs": 2099,
+  "sendToDomMs": 6,
+  "390x844/b2-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/b3-reply": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/c1-items": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/c2-bluena": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/c3-bluena-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/c4-image-draft": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/c5-image-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/d1-sing-input": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/d2-generating": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/d3-preview-ready": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/d4-preview-playing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/d5-dance-1": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/d6-dance-2": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "dance": "step",
+  "390x844/d7-partner-answers": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/d8-partner-sings": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/e1-log": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "errors": [],
+  "390x844/f1-group-1": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/f2-group-2": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/f3-group-3": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/g1-side": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/h-fail": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/h-short": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/h-flagged": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/i1-keyboard-talk": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "390x844/i2-keyboard-sing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "keyboard": {
+   "kb": 291,
+   "rectBefore": {
+    "x": 0,
+    "y": 91,
+    "width": 390,
+    "height": 563,
+    "top": 91,
+    "right": 390,
+    "bottom": 654,
+    "left": 0
+   },
+   "rectTalk": {
+    "x": 0,
+    "y": 91,
+    "width": 390,
+    "height": 563,
+    "top": 91,
+    "right": 390,
+    "bottom": 654,
+    "left": 0
+   },
+   "rectKeyboard": {
+    "x": 0,
+    "y": 91,
+    "width": 390,
+    "height": 563,
+    "top": 91,
+    "right": 390,
+    "bottom": 654,
+    "left": 0
+   },
+   "moved": false,
+   "panel": {
+    "top": 324,
+    "bottom": 553
+   },
+   "panelBottomGap": 291
+  },
+  "390x844/j1-reduced": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  }
+ },
+ "360x780": {
+  "360x780/a1-greeting-typing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/a2-menu": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "stage": {
+   "info": {
+    "draws": 5,
+    "triangles": 23607,
+    "textures": 11,
+    "geometries": 5,
+    "programs": 5,
+    "gpuMB": 0
+   },
+   "state": {
+    "sendMs": -1,
+    "mode": "menu",
+    "speaker": null,
+    "song": false,
+    "lines": 0
+   },
+   "rect": {
+    "x": 0,
+    "y": 91,
+    "width": 360,
+    "height": 499,
+    "top": 91,
+    "right": 360,
+    "bottom": 590,
+    "left": 0
+   }
+  },
+  "360x780/b1-composer": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "sendToShowMs": 1794,
+  "sendToDomMs": 6,
+  "360x780/b2-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/b3-reply": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/c1-items": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/c2-bluena": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/c3-bluena-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/c4-image-draft": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/c5-image-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/d1-sing-input": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/d2-generating": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/d3-preview-ready": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/d4-preview-playing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/d5-dance-1": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/d6-dance-2": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "dance": "step",
+  "360x780/d7-partner-answers": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/d8-partner-sings": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/e1-log": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "errors": [],
+  "360x780/f1-group-1": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/f2-group-2": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/f3-group-3": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/g1-side": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/h-fail": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/h-short": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/h-flagged": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/i1-keyboard-talk": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "360x780/i2-keyboard-sing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "keyboard": {
+   "kb": 269,
+   "rectBefore": {
+    "x": 0,
+    "y": 91,
+    "width": 360,
+    "height": 499,
+    "top": 91,
+    "right": 360,
+    "bottom": 590,
+    "left": 0
+   },
+   "rectTalk": {
+    "x": 0,
+    "y": 91,
+    "width": 360,
+    "height": 499,
+    "top": 91,
+    "right": 360,
+    "bottom": 590,
+    "left": 0
+   },
+   "rectKeyboard": {
+    "x": 0,
+    "y": 91,
+    "width": 360,
+    "height": 499,
+    "top": 91,
+    "right": 360,
+    "bottom": 590,
+    "left": 0
+   },
+   "moved": false,
+   "panel": {
+    "top": 282,
+    "bottom": 511
+   },
+   "panelBottomGap": 269
+  },
+  "360x780/j1-reduced": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  }
+ },
+ "430x932": {
+  "430x932/a1-greeting-typing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/a2-menu": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "stage": {
+   "info": {
+    "draws": 5,
+    "triangles": 23607,
+    "textures": 11,
+    "geometries": 5,
+    "programs": 5,
+    "gpuMB": 0
+   },
+   "state": {
+    "sendMs": -1,
+    "mode": "menu",
+    "speaker": null,
+    "song": false,
+    "lines": 0
+   },
+   "rect": {
+    "x": 0,
+    "y": 91,
+    "width": 430,
+    "height": 651,
+    "top": 91,
+    "right": 430,
+    "bottom": 742,
+    "left": 0
+   }
+  },
+  "430x932/b1-composer": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "sendToShowMs": 2472,
+  "sendToDomMs": 7,
+  "430x932/b2-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/b3-reply": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/c1-items": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/c2-bluena": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/c3-bluena-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/c4-image-draft": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/c5-image-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/d1-sing-input": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/d2-generating": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/d3-preview-ready": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/d4-preview-playing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/d5-dance-1": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/d6-dance-2": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "dance": "step",
+  "430x932/d7-partner-answers": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/d8-partner-sings": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/e1-log": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "errors": [],
+  "430x932/f1-group-1": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/f2-group-2": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/f3-group-3": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/g1-side": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/h-fail": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/h-short": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/h-flagged": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/i1-keyboard-talk": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "430x932/i2-keyboard-sing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "keyboard": {
+   "kb": 322,
+   "rectBefore": {
+    "x": 0,
+    "y": 91,
+    "width": 430,
+    "height": 651,
+    "top": 91,
+    "right": 430,
+    "bottom": 742,
+    "left": 0
+   },
+   "rectTalk": {
+    "x": 0,
+    "y": 91,
+    "width": 430,
+    "height": 651,
+    "top": 91,
+    "right": 430,
+    "bottom": 742,
+    "left": 0
+   },
+   "rectKeyboard": {
+    "x": 0,
+    "y": 91,
+    "width": 430,
+    "height": 651,
+    "top": 91,
+    "right": 430,
+    "bottom": 742,
+    "left": 0
+   },
+   "moved": false,
+   "panel": {
+    "top": 381,
+    "bottom": 610
+   },
+   "panelBottomGap": 322
+  },
+  "430x932/j1-reduced": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  }
+ },
+ "820x1180": {
+  "820x1180/a1-greeting-typing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/a2-menu": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "stage": {
+   "info": {
+    "draws": 5,
+    "triangles": 23607,
+    "textures": 11,
+    "geometries": 5,
+    "programs": 5,
+    "gpuMB": 0
+   },
+   "state": {
+    "sendMs": -1,
+    "mode": "menu",
+    "speaker": null,
+    "song": false,
+    "lines": 0
+   },
+   "rect": {
+    "x": 0,
+    "y": 91,
+    "width": 820,
+    "height": 879,
+    "top": 91,
+    "right": 820,
+    "bottom": 970,
+    "left": 0
+   }
+  },
+  "820x1180/b1-composer": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "sendToShowMs": 3966,
+  "sendToDomMs": 6,
+  "820x1180/b2-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/b3-reply": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/c1-items": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/c2-bluena": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/c3-bluena-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/c4-image-draft": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/c5-image-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/d1-sing-input": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/d2-generating": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/d3-preview-ready": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/d4-preview-playing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/d5-dance-1": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/d6-dance-2": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "dance": "step",
+  "820x1180/d7-partner-answers": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/d8-partner-sings": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/e1-log": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "errors": [],
+  "820x1180/f1-group-1": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/f2-group-2": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/f3-group-3": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/g1-side": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/h-fail": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/h-short": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/h-flagged": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/i1-keyboard-talk": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "820x1180/i2-keyboard-sing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "keyboard": {
+   "kb": 354,
+   "rectBefore": {
+    "x": 0,
+    "y": 91,
+    "width": 820,
+    "height": 879,
+    "top": 91,
+    "right": 820,
+    "bottom": 970,
+    "left": 0
+   },
+   "rectTalk": {
+    "x": 0,
+    "y": 91,
+    "width": 820,
+    "height": 879,
+    "top": 91,
+    "right": 820,
+    "bottom": 970,
+    "left": 0
+   },
+   "rectKeyboard": {
+    "x": 0,
+    "y": 91,
+    "width": 820,
+    "height": 879,
+    "top": 91,
+    "right": 820,
+    "bottom": 970,
+    "left": 0
+   },
+   "moved": false,
+   "panel": {
+    "top": 597,
+    "bottom": 826
+   },
+   "panelBottomGap": 354
+  },
+  "820x1180/j1-reduced": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  }
+ },
+ "video-shots": {
+  "video-shots/a1-greeting-typing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/a2-menu": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "stage": {
+   "info": {
+    "draws": 5,
+    "triangles": 23607,
+    "textures": 11,
+    "geometries": 5,
+    "programs": 5,
+    "gpuMB": 0
+   },
+   "state": {
+    "sendMs": -1,
+    "mode": "menu",
+    "speaker": null,
+    "song": false,
+    "lines": 0
+   },
+   "rect": {
+    "x": 0,
+    "y": 91,
+    "width": 390,
+    "height": 563,
+    "top": 91,
+    "right": 390,
+    "bottom": 654,
+    "left": 0
+   }
+  },
+  "video-shots/b1-composer": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "sendToShowMs": 989,
+  "sendToDomMs": 6,
+  "video-shots/b2-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/b3-reply": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/c1-items": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/c2-bluena": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/c3-bluena-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/c4-image-draft": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/c5-image-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/d1-sing-input": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/d2-generating": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/d3-preview-ready": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/d4-preview-playing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/d5-dance-1": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/d6-dance-2": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "dance": "step",
+  "video-shots/d7-partner-answers": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/d8-partner-sings": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "video-shots/e1-log": {
+   "small": [],
+   "outside": [],
+   "overflowX": false
+  },
+  "errors": []
+ }
+}
