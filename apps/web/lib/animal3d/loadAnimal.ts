@@ -7,6 +7,8 @@ import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { tintsOf } from '@/lib/profile/recolourAnimal';
 import { LOOK_IDS, recolourTintsFor, resolveTint, type LookId } from '@/lib/profile/looksOverlay';
 import { createAnimalMaterial, REGION_NAMES, type Tint } from './animalMaterial';
+import { createRigPlayer, type RigPlayer } from '@/lib/animal3d-rig/rigPlayer';
+import type { ClipName, EmoteName, PlayOpts } from '@/lib/animal3d-rig/locomotion';
 
 export const ANIMAL3D_BASE = '/animal3d';
 type StatsFile = { stats: Record<string, Tint>; outline?: { lo: number; hi: number } };
@@ -19,6 +21,10 @@ export type Animal3d = {
   /** switch the member colour and the look (the look textures are fetched on first use); resolves when the look is ready */
   setStyle(colour: MemberColorId, look?: LookId | null): Promise<void>;
   triangles: number;
+  /** the skeleton player (null for an unskinned model): bones by name, kazari attach point, the gait */
+  rig: RigPlayer | null;
+  /** skeletal animation (no-ops without a rig). play('walk' | 'run' | 'turn' | 'idle', { speed, blend }); setMoveSpeed(v) = the world speed in figure heights / s (auto idle / walk / run); update(dt) once per frame */
+  play(clip: ClipName, o?: PlayOpts): void; setMoveSpeed(v: number): void; update(dt: number): void; emote(name: EmoteName): void;
   dispose(): void;
 };
 const json = async <T,>(url: string): Promise<T | null> => { try { const r = await fetch(url); return r.ok ? ((await r.json()) as T) : null; } catch { return null; } };
@@ -32,6 +38,7 @@ export async function loadAnimal3d(animal: ProfileAnimalId, base: string = ANIMA
   ]);
   if (!stats) throw new Error(`animal3d: no stats for ${animal}`);
   let mesh: THREE.Mesh | null = null; gltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh && !mesh) mesh = o as THREE.Mesh; });
+  const skinJson = (gltf.parser.json as { skins?: { extras?: { gait?: Record<string, number> } }[] }).skins?.[0];
   if (!mesh) throw new Error('animal3d: no mesh');
   const m = mesh as THREE.Mesh; const orig = m.material as THREE.MeshStandardMaterial;
   const material = createAnimalMaterial({ map: orig.map!, maskA, maskB, maskC, stats: REGION_NAMES.map((n) => (n === 'fixed' ? null : stats.stats[n] ?? null)), outline: stats.outline });
@@ -51,5 +58,6 @@ export async function loadAnimal3d(animal: ProfileAnimalId, base: string = ANIMA
     const tn = looksMeta?.looks[look]?.tint; material.setLook({ ovA: tx.ovA, ovB: tx.ovB, tint: tn ? resolveTint(tn, byName) : null });
   };
   const idx = m.geometry.index; const triangles = idx ? idx.count / 3 : m.geometry.attributes.position.count / 3;
-  return { animal, root: gltf.scene, material, setStyle, triangles, dispose() { m.geometry.dispose(); material.dispose(); maskA.dispose(); maskB.dispose(); maskC.dispose(); orig.map?.dispose(); } };
+  const rig = (m as THREE.SkinnedMesh).isSkinnedMesh ? createRigPlayer(m as THREE.SkinnedMesh, skinJson?.extras?.gait) : null;
+  return { animal, root: gltf.scene, material, setStyle, triangles, rig, play: (c, o) => rig?.play(c, o), setMoveSpeed: (v) => rig?.setMoveSpeed(v), update: (dt) => rig?.update(dt), emote: (n) => rig?.emote(n), dispose() { m.geometry.dispose(); material.dispose(); maskA.dispose(); maskB.dispose(); maskC.dispose(); orig.map?.dispose(); } };
 }

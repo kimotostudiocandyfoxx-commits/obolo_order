@@ -1,0 +1,4 @@
+// static server for the QA harness:  node serve.mjs <port> <dir> [<dir2> ...]   (first dir that has the file wins)
+import { createServer } from 'node:http'; import { existsSync, readFileSync, statSync } from 'node:fs'; import { join, extname } from 'node:path';
+const [port, ...dirs] = process.argv.slice(2); const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg' };
+createServer((q, r) => { const p = decodeURIComponent(q.url.split('?')[0]); for (const d of dirs) { const f = join(d, p); if (existsSync(f) && statSync(f).isFile()) { r.writeHead(200, { 'content-type': T[extname(f)] ?? 'application/octet-stream', 'cache-control': 'no-store' }); return r.end(readFileSync(f)); } } r.writeHead(404); r.end('no'); }).listen(+port, () => console.log('serving', port));
