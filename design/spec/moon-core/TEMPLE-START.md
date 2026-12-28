@@ -1,6 +1,6 @@
 # TEMPLE-START: the start of the story, in first person, and the fitting room (試着室)
 
-Status: DESIGN + INTERACTIVE PROTOTYPE (`/lab/templestart`, mock adapters, not linked from the app). Owner-approved flow; the story itself is incomplete, so this stays minimal and ready to become the real start later.
+Status (2026-12-28 update, section 16: owner decisions applied, Tripo stage done, look removed from creation): DESIGN + INTERACTIVE PROTOTYPE (`/lab/templestart`, mock adapters, not linked from the app). Owner-approved flow; the story itself is incomplete, so this stays minimal and ready to become the real start later.
 Code: `apps/web/components/temple/TempleStart.tsx`, `components/temple/fp/*` (controls, fitting room, MONBAN dialog, fitting UI, 2D fallback), `lib/temple/fp/*` (first-person rig, state machine, persistence; pure and unit-tested), `app/lab/templestart/*`. It is built ON the existing temple world (`components/temple/templeWorld.ts`, gate and hall builders, launch): see "What changed in shared code".
 Related: `TEMPLE.md`, `GATE-ASSETS-PLAN.md`, `HALL-ASSETS-PLAN.md`, `PROFILE-FLOW.md`, `PROFILE-DEFAULT.md`.
 
@@ -8,7 +8,7 @@ Related: `TEMPLE.md`, `GATE-ASSETS-PLAN.md`, `HALL-ASSETS-PLAN.md`, `PROFILE-FLO
 
 1. Login -> **gate of the Temple on Earth** (the real start of the story, 門の前) -> MONBAN reception (name and birth) -> through the door into the hall -> the **fitting room** -> make / choose the avatar there -> step out -> walk to the rocket on the dais -> the existing launch -> the Moon.
 2. **Camera rule.** Until the member ENTERS the fitting room the story is told in **first person** (eye height; no avatar exists yet, so none is drawn). Inside the fitting room the view is the avatar on the pedestal; when the avatar is saved the camera **rises from eye height into the current overhead (third-person) view** and stays there for the rest of the story and later in the temple.
-3. Everyone sees the same screens. **No age-dependent UI** (the age is only checked by the profile rules: not in the future, not too young). The default avatar is an animal x colour x look (the human avatar is scrapped); kazari (hair accessories) and chat styles come later (tabs are there, greyed 「あとで」).
+3. Everyone sees the same screens. **No age-dependent UI** (the age is only checked by the profile rules: not in the future, not too young). The default avatar is an animal x colour (the look is ふつう until the fitting room revisit; the human avatar is scrapped); kazari (hair accessories) and chat styles come later (tabs are there, greyed 「あとで」).
 4. The fitting room is revisited at any time to change the profile (entry from the hall, shows the current avatar, 「きる」 saves).
 5. Fallback: no WebGL / weak device / the member chooses -> the existing simple 2D profile flow (animal -> colour -> look) is used instead (kept).
 6. The fitting room must look really good: **concept images first** (done, section 12), props by 3-view + Tripo only after the owner approves the concept and a cap (plan in section 12, no Tripo run here).
@@ -202,7 +202,7 @@ Dependencies on other work (read-only): `components/profile/ProfileFlow.tsx` + `
 | P3 | Tripo stage after approval (sheets, runs, cleanup, in-engine, budgets), kazari tab, スタイル tab | 4-6 days |
 | P4 | the story around it (MONBAN's lines, a walking animal rig, the gate's opening scene) | with the story |
 
-## 15. Decisions needed
+## 15. Decisions needed (ALL ANSWERED 2026-12-28, see section 16: 1 = exterior B + interior A/B, 2 = two saves, 3 = cap ¥1,520 + Tripo stage, 4 = trim to <= 80k, 5 = visible 「2Dで すすむ」, 6 = keep the stand-in)
 
 1. Which concept: exterior A / B / C and interior A / B / C (the prototype follows A + B / A).
 2. One PUT at 「きる」 (reception values held on the client until then) or two PUTs (name + birth at the reception, avatar at 「きる」)? Section 6 assumes two saves; one is simpler for the core.
@@ -210,3 +210,72 @@ Dependencies on other work (read-only): `components/profile/ProfileFlow.tsx` + `
 4. Triangle budget: accept 84k at the gate / 80k overhead, or trim (MONBAN 10k, meadow)?
 5. A visible 「2Dで すすむ」 choice (accessibility, weak devices) in settings?
 6. The animal avatar's walking: bob and lean now; a rig later?
+
+
+## 16. Update 2026-12-28: owner decisions applied (concept B, two saves, Tripo stage, trims, 2D option, animal + colour only)
+
+**What the owner decided and where it is in the code.**
+1. **Concept**: exterior B (cute dome tent in a niche of the hall wall, crescent sign) and an interior between A and B (symmetrical + cosy: crescent mirror behind the pedestal, a curved shelf with kazari on each side, a tufted pouf). Built in `components/temple/fp/fittingRoom.ts` (`buildBooth().loadGen()`, `buildRoom().loadGen()`). Concept vs render: `design/concepts/earth-temple/hq/start-flow/fit2-*` (see section 16.5).
+2. **Two saves** (name + birth at the reception, avatar at 「きる」) stay as built (section 6); the real adapter must accept two PUTs (open question 2 is closed: two).
+3. **Tripo stage done** (section 16.2). Cap raised to ¥1,520 in `scripts/profileart/gate-jobs.json`.
+4. **Triangles trimmed** (section 16.3): gate 84.2k -> 74.4k, overhead 80.0k -> 79.5k, draws <= 39.
+5. **「2Dで すすむ」**: a button at the start corner (top left, `data-start-2d`) in every first-person step (gate, reception, path, hall). It disposes the 3D world and shows the simple 2D flow (`StartFallback`: name > birth > animal > colour > confirm). It is also a normal button (>= 44 px, Tab). A settings item is still open (the always-visible button covers the story start only).
+6. **Walk**: the stand-in (bob and lean in `TempleStart.frameCam`, search "walking motion") stays; the other agent's `.play('walk')` replaces those two lines (the avatar root is `animalRef.current.root`; `w.hero().speed` is the walking speed). Nothing in `lib/animal3d*` was touched.
+
+**New direction: creation = ANIMAL and COLOUR only.**
+* Fitting room, **first visit**: two tabs only, どうぶつ and いろ (`tabsFor(false)`). Why not a greyed かお on the first visit: three greyed tabs next to two real ones read as "something is missing" and invite taps on dead buttons at the very first minute; the tabs the member does not need yet are simply not there. The default look is ふつう (`DEFAULT_AVATAR.look = 'normal'`) and is saved as `normal`.
+* Fitting room, **revisit** (「きがえる」): どうぶつ / いろ / **かお** (works, saved with 「きる」) and かざり / スタイル greyed 「あとで」 (`tabsFor(true)`).
+* かざり shelves in the room are **decorative only** (models on the shelf, nothing is equipped).
+* The 2D fallback and the normal login / welcome flow (`ProfileFlow` + `DefaultProfileSteps`): `name > birth > animal > colour > confirm > welcome` (5 dots, `stepsFor`); `DpLookStep` is kept for the later look edit; the confirm line no longer names a look; `avatarLook` stays in the data model (`normal` by default). PROFILE-FLOW.md, `defaultFlow.test.ts`, `e2e/profile-default.spec.ts` are updated.
+
+### 16.2 The Tripo stage (assets, cost, verdicts)
+
+Dispatch-only workflow `profileart-lab.yml` (task `gate`), `ANIMALS` = explicit ids, a dry run first (est. ¥40 / ¥186, fits the total cap), small batches, ledger committed by the workflow. Raw files: `design/concepts/moon/profile-art/gate-fr*sheet.webp` (3-view sheets) and `spent-gate-model-fr*tripo.json` (GLB as base64). 3-view pictures: `scripts/profileart/gate-refs/views/fr*-{front,side,back}.jpg` (made by the new `scripts/profileart/gate-split.mjs`). Processed with `gate-process.mjs` (`--yaw -90`, one mesh, one 1024 texture) into `apps/web/public/temple/fit/*.glb`. QA page: `/lab/fitgen?m=shelf,stool,dome,mirror` (four angles with the real texture).
+
+| Run (Actions id) | What | Yen |
+|---|---|---|
+| 52285849373 | dry run (4 sheets) | 0 |
+| 52286091535 | 4 sheets (shelf, stool, dome, mirror) | 33.87 |
+| 52286807290 | Tripo shelf + stool | 93.00 |
+| 52287491131 | Tripo dome + mirror | 93.00 |
+| total this stage | | **219.87** |
+
+Ledger `spent-gate.json`: ¥1,177.81 -> **¥1,397.68 of ¥1,520** (¥122.32 left, enough for two re-rolls).
+
+| Asset | Source | Result | Verdict | Where it is used |
+|---|---|---|---|---|
+| shelf (`fit/shelf.glb`, 5,998 tris from 11.4k, 410 KB) | sheet + Tripo (3 views) | curved cream cabinet, three shelves with hat + ribbon, flower crown, small crown, lavender wig, glasses, painted banner: reads exactly like the sheet, no slab or lathe problem; the sheet's back view made the back clean | **GOOD, used** | two instances (one draw) at the room's sides; the front came out on +x, fixed by `--yaw -90` |
+| stool (`fit/stool.glb`, 3,000 tris, 202 KB) | sheet + Tripo | tufted lavender pouf, curved cream legs, gold feet; the same from every side | **GOOD, used** (better than the procedural cylinder) | room, front left |
+| dome booth (`fit/dome.glb`, 5,498 tris from 13.4k, 343 KB) | sheet + Tripo | striped dome roof, scalloped valance with stars, crescent + star on top, posts, curtains tied back with tassels, round step | **GOOD, used**; the pleats are real geometry here, no thin-sheet problem; the inside is plain so the niche shows through | hall west wall, in a niche (arched frame + back, procedural, in `loadGen`) on the cream podium |
+| crescent mirror (`fit/mirror.glb`, 5,000 tris from 8.7k, 271 KB) | sheet + Tripo | thick gold crescent with stars and pendants, painted pale glass, round stand | **GOOD, used** (not a slab: the crescent is thick); on a stand instead of the concept's wall mount | behind the pedestal; the fake reflection copy is hidden when it is in |
+| curtains, pedestal, niche frame, floor, wall | procedural (+ the cloth pleats) | as before; the hall's `ped.glb` was NOT reused: it is a tall fluted station column, wrong for a low stage | unchanged | |
+
+Procedural versions are kept as fallbacks: a missing glb leaves the procedural piece (each piece swaps on its own). No texture image for curtains was bought (vertex pleats read well enough; saved ¥9.5).
+
+### 16.3 Triangle trim (owner: <= 80k everywhere, <= 45 draws)
+
+* MONBAN: `monban-lod.glb` = `monban.glb` simplified with gltf-transform / meshoptimizer to 68% (body 9,630 -> 6,542, outline 3,658 -> 2,486), `lockBorder`, same texture; `MONBAN_GLB` points at it. Compared at the gate at 2.7 units and at the far end of the path (before / after pictures in `start-flow/fit2-gate-lod-cmp.webp`): no visible difference at iPhone 390 @3x. `monban.glb` itself is unchanged and still there.
+* Gate: `temple.glb` 10,000 -> 6,500 and `arch.glb` 7,000 -> 5,000 (re-run of `gate-process.mjs --grade 0 --q 93`, the same texture; both are seen from far / from the path).
+* Result at 390x844 (software GL, counts from `renderer.info`): gate 84,184 -> **74,424**; hall FP 56k -> 59.5k (the dome booth is 5.5k + niche, replacing the 3k booth); fitting room 32k -> **34.3k**; overhead ~80.0k -> **79.5k** (booth +2k, MONBAN -3.1k, hall 50.5k, animal ~11k). The overhead is still near the line: the hall's own 50.5k is the next place to trim if the animal rig adds weight.
+
+### 16.4 Budgets table (e2e `templestart.spec.ts`, iPhone portrait 390x844 @3x; software GL, frame rates are NOT device numbers)
+
+| Scene | Draws | Triangles | Textures | Limit |
+|---|---|---|---|---|
+| gate FP (+ MONBAN) | 29 | 74,424 | 24 | 80k / 45 |
+| hall FP (+ dome booth) | 35 | 59,450 | 19 | |
+| fitting room (alone) | 12 | 34,299 | 30 | |
+| overhead (+ animal, MONBAN, booth) | 39 | 79,480 | 37 | |
+
+Textures are all <= 1024. The spec asserts the limits (80k triangles, 45 draws) at every scene.
+
+### 16.5 Evidence (iPhone portrait first)
+
+`design/concepts/earth-temple/hq/start-flow/fit2-*`: per-segment stills `p390-*` at 390x844 @3x, then 360 / 430 / 820 sheets, the concept-vs-render comparison (interior A, B vs the render), the booth outside vs concept B, the generated-model QA sheets, the full-flow video `fit2-p390-full-flow.webm`, `fit2-numbers-p390.json`. The 2D flow without the look step (5 dots): `design/spec/moon-core/profile-flow/no-look/iphone-390x844-*.webp`.
+
+### 16.6 Open points
+
+* The real adapter (core PUT in two steps) and the `/temple` entry are still P1 (section 14).
+* The mirror's fake reflection is dropped with the generated mirror (the crescent is a thick solid; a reflection would need a planar render).
+* The curtains on both sides of the room are outside the portrait view; they show at 430 / 820.
+* The walking stand-in stays until the rig lands.
