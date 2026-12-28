@@ -2,6 +2,8 @@
 // window.__w: load(animal, colour, look), cam(view), drive(clip, speed), step(dt, n), draw(), metrics(...)
 import * as THREE from 'three';
 import { loadAnimal3d, type Animal3d } from '@/lib/animal3d/loadAnimal';
+import { installMouth, MouthDriver } from '@/lib/chat3d/mouth';
+import { makeStyleUniforms, patchStyle, setStyleUniforms, STYLE_BY_ID } from '@/lib/chatstage/waza/style';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 const q = new URLSearchParams(location.search); const W = +(q.get('w') ?? 390), H = +(q.get('h') ?? 844);
@@ -30,5 +32,17 @@ const VIEWS: Record<string, { yaw: number; pitch: number; dist: number; fov: num
   pose(m: Record<string, number[]>) { const r = a?.rig; if (!r) return; r.reset(); for (const [n, e] of Object.entries(m)) { const b = (r.bones as any)[n]; if (b) b.quaternion.setFromEuler(new THREE.Euler(e[0], e[1], e[2], 'YXZ')); } },
   period() { const l = a?.rig?.loco; return l ? 1 / Math.max(0.5, (l as any).lastF ?? 1) : 1; },
   info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles }),
+  /** integration: the chat3d mouth decal + the waza style morph on the SKINNED material (patches read the rest position) */
+  async integ(style: string, mouthState: 'closed' | 'small' | 'wide' | 'smile') { if (!a) return false; const tab = await (await fetch('/chat3d/mouth.json')).json(); const cal = tab[a.animal]; if (!(a as any)._mouth && cal) { const d = installMouth(a.material, cal); (a as any)._mouth = new MouthDriver(d); }
+    const md = (a as any)._mouth as MouthDriver | undefined; if (md) { md.set(mouthState); for (let i = 0; i < 40; i++) md.update(1 / 30); }
+    const u = ((a as any)._su ??= makeStyleUniforms()); setStyleUniforms(u, STYLE_BY_ID[style]?.params ?? STYLE_BY_ID.futsuu.params); const n = patchStyle(a.root, u); return { mouth: !!md, patched: n }; },
+  /** perf: n animals (round robin over the 8), walking; returns ms / frame for update (JS) and render (software GL), and the same render with the bones left at the bind pose */
+  async perf(n: number, animate = true) { const names: ProfileAnimalId[] = ['dog', 'cat', 'rabbit', 'sheep', 'wolf', 'deer', 'hamster', 'koala']; const group = new THREE.Group(); scene.add(group); const list: Animal3d[] = [];
+    for (let i = 0; i < n; i++) { const an = await loadAnimal3d(names[i % 8], q.get('base') ?? '/animal3d'); await an.setStyle('sky', 'normal'); an.root.position.set(((i % 5) - 2) * 0.55, 0, -Math.floor(i / 5) * 0.6); group.add(an.root); list.push(an); an.setMoveSpeed(1.2); }
+    cam.fov = 40; cam.aspect = W / H; cam.updateProjectionMatrix(); cam.position.set(0, 1.4, 4.2); cam.lookAt(0, 0.4, -0.3);
+    for (let i = 0; i < 20; i++) { list.forEach((x) => x.update(1 / 60)); renderer.render(scene, cam); }
+    let tu = 0, tr = 0; const F = 60; for (let i = 0; i < F; i++) { const t0 = performance.now(); if (animate) list.forEach((x) => x.update(1 / 60)); const t1 = performance.now(); renderer.render(scene, cam); const gl = renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); const t2 = performance.now(); tu += t1 - t0; tr += t2 - t1; }
+    const info = { n, update_ms: tu / F, update_ms_per_animal: tu / F / n, render_ms: tr / F, draws: renderer.info.render.calls, tris: renderer.info.render.triangles };
+    scene.remove(group); list.forEach((x) => x.dispose()); return info; },
   kazari(on: boolean) { void on; },
 };

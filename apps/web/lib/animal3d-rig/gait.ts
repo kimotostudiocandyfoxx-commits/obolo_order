@@ -156,7 +156,7 @@ export function solveGait(d: RigDims, g: GaitIn): PoseOut {
     setE(('hemF' + S) as keyof typeof BONE_INDEX, -f * 0.55 * h, 0, flare); setE(('hemB' + S) as keyof typeof BONE_INDEX, -f * 0.4 * h, 0, flare * 0.8);
   }
   // ---- additive emotes
-  if (g.add) for (const [n, e] of Object.entries(g.add)) { const o = BONE_INDEX[n as keyof typeof BONE_INDEX] * 4; tmpQ3.set(q[o], q[o + 1], q[o + 2], q[o + 3]); eul(e[0], e[1], e[2], tmpQ2); tmpQ3.multiply(tmpQ2); q[o] = tmpQ3.x; q[o + 1] = tmpQ3.y; q[o + 2] = tmpQ3.z; q[o + 3] = tmpQ3.w; }
+  if (g.add) for (const [n, e] of Object.entries(g.add) as [string, V3][]) { const o = BONE_INDEX[n as keyof typeof BONE_INDEX] * 4; tmpQ3.set(q[o], q[o + 1], q[o + 2], q[o + 3]); eul(e[0], e[1], e[2], tmpQ2); tmpQ3.multiply(tmpQ2); q[o] = tmpQ3.x; q[o + 1] = tmpQ3.y; q[o + 2] = tmpQ3.z; q[o + 3] = tmpQ3.w; }
   return { q, hips: [hipsPos.x - d.hips[0], hipsPos.y - d.hips[1], hipsPos.z - d.hips[2]], ankle: ank, stance: [tr[0].stance, tr[1].stance], reachErr };
 }
 /** forward angle (rad, + = the thigh swung forward) of a leg from its world rotation (pelvis * local) */

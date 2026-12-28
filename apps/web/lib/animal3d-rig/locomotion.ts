@@ -48,6 +48,8 @@ export class Locomotion {
   /** look at a direction relative to the body (yaw + = left, pitch + = up, rad); null = look ahead */
   lookAtAngles(yaw: number | null, pitch = 0) { this.lookTarget = yaw === null ? null : [clamp(yaw, -0.7, 0.7), clamp(pitch, -0.4, 0.4)]; }
   triggerEmote(name: EmoteName) { this.emote = { name, t0: this.t }; }
+  /** the speed / yaw rate have reached their targets (foot planting is exact only then) */
+  get settled() { return Math.abs(this.vTarget - this.v) < 0.02 && Math.abs(this.omegaTarget - this.omega) < 0.05; }
   get moving() { return this.v > 0.05 || Math.abs(this.omega) > 0.2; }
   update(dt: number): PoseOut {
     dt = clamp(dt, 0, 0.1); this.t += dt;
@@ -67,6 +69,10 @@ export class Locomotion {
     let out = p;
     if (this.prev && this.blendT < 1) { this.blendT = Math.min(1, this.blendT + dt / this.blendDur); out = blendPose(this.prev, p, sstep(0, 1, this.blendT)); if (this.blendT >= 1) this.prev = null; }
     this.last = out; return out;
+  }
+  /** the pose of the last update() (stance flags, ankle targets: QA / lab read-outs) */
+  get lastPose(): PoseOut | null {
+    return this.last;
   }
 }
 /** nlerp blend of two poses (w = weight of b) */

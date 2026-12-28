@@ -11,7 +11,7 @@ export type RigPlayer = {
   update(dt: number): void;
   /** look at a point given as angles relative to the body (null = ahead) */
   lookAt(yaw: number | null, pitch?: number): void; emote(name: EmoteName): void;
-  /** put `obj` (authored in MODEL space, e.g. the kazari hair / caps) under a bone so it follows it; its model-space placement is kept at the rest pose */
+  /** put `obj` (authored in MODEL space, e.g. the kazari hair / caps; its own position / scale are kept) under a bone so it follows it; its model-space placement is unchanged at the rest pose */
   attach(obj: THREE.Object3D, bone: BoneName): void;
   /** back to the bind pose */
   reset(): void;
@@ -26,12 +26,12 @@ export function createRigPlayer(sm: THREE.SkinnedMesh, tune?: Partial<GaitTune>)
   const rest: Record<string, V3> = {}; const v = new THREE.Vector3(); sk.bones.forEach((b, i) => { v.setFromMatrixPosition(sk.boneInverses[i].clone().invert()); rest[b.name] = [v.x, v.y, v.z]; });
   const tip = bones.footL.userData?.tip as V3 | undefined; if (tip) rest.footLtip = tip;
   const dims = dimsFromRest(rest, tune); const loco = new Locomotion(dims);
-  const restQ = new THREE.Quaternion(); const hipsRest = bones.hips.position.clone();
+  const hipsRest = bones.hips.position.clone();
   const player: RigPlayer = {
     skeleton: sk, bones, dims, loco,
     play: (c, o) => loco.play(c, o), setMoveSpeed: (s) => loco.setMoveSpeed(s), setTurnRate: (w) => loco.setTurnRate(w), lookAt: (y, p) => loco.lookAtAngles(y, p), emote: (n) => loco.triggerEmote(n),
     update(dt) { const p = loco.update(dt); for (let i = 0; i < BONE_NAMES.length; i++) bones[BONE_NAMES[i]].quaternion.fromArray(p.q, i * 4); bones.hips.position.set(hipsRest.x + p.hips[0], hipsRest.y + p.hips[1], hipsRest.z + p.hips[2]); },
-    attach(obj, bone) { const r = rest[bone]; bones[bone].add(obj); obj.position.set(-r[0], -r[1], -r[2]); obj.quaternion.copy(restQ.identity()); },
+    attach(obj, bone) { const r = rest[bone]; bones[bone].add(obj); obj.position.x -= r[0]; obj.position.y -= r[1]; obj.position.z -= r[2]; },
     reset() { for (const n of BONE_NAMES) bones[n].quaternion.identity(); bones.hips.position.copy(hipsRest); },
   };
   return player;
