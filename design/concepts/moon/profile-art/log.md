@@ -575,3 +575,8 @@
 - 2026-12-28T05:09 h3d: hs-curly: image ok ¥8.55 (cost field 0.055138) 1536x1024, 178662 bytes (ledger ¥105.53)
 - 2026-12-28T05:10 h3d: hs-pixie: image ok ¥8.55 (cost field 0.055173) 1536x1024, 188134 bytes (ledger ¥114.08)
 - 2026-12-28T05:10 h3d: run done: ¥42.8; ledger ¥114.08 of ¥150
+- 2026-12-28T05:14 h3d: 3 job(s) to make: hs-crop, hs-wavy, hs-slick; estimate ¥28.5; run cap ¥30; ledger ¥114.08; total cap ¥150
+- 2026-12-28T05:14 h3d: hs-crop: image ok ¥8.55 (cost field 0.055133) 1536x1024, 194924 bytes (ledger ¥122.63)
+- 2026-12-28T05:15 h3d: hs-wavy: image ok ¥8.55 (cost field 0.055163) 1536x1024, 203162 bytes (ledger ¥131.18)
+- 2026-12-28T05:15 h3d: hs-slick: image ok ¥8.55 (cost field 0.055148) 1536x1024, 177468 bytes (ledger ¥139.73)
+- 2026-12-28T05:15 h3d: run done: ¥25.6; ledger ¥139.73 of ¥150
