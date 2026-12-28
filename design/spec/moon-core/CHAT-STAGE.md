@@ -2,7 +2,7 @@
 
 Owner idea (approved to design and prototype): the chat is not a chat-app list of bubbles. It is a **stage** in the way a classic turn-based RPG battle is staged (inspiration for the *composition* only: the partner stands in front of you, your own back is at the bottom, a message window and a command window sit under the scene). Nothing is taken from any existing game: no assets, fonts, sounds, wording or frame shapes. The look is the Moon's own (night sky, moon ground, cream brush-painted windows, crescent marks).
 
-Everything in this document is **new files only**: `apps/web/lib/chatstage/*`, `apps/web/components/chatstage/*`, `apps/web/app/lab/chatstage/page.tsx`, `scripts/e2e/chatstage.mjs`, this file and `chat-stage/` (evidence). The existing 2D chat (`components/moonchat/*`, `lib/moonchat/*`, `apps/core/src/chat/*`) and the 3D spike (`lib/chat3d`, `components/chat3d`, CHAT-3D.md) are read-only here. Prototype = mock data, WebAudio-synthesised stand-in sounds, **no network, no paid service, no call to any music / voice provider (¥0)**.
+Everything in this document is **new files only**: `apps/web/lib/chatstage/*`, `apps/web/components/chatstage/*`, `apps/web/app/lab/chatstage/page.tsx`, `scripts/e2e/chatstage.mjs`, this file and `chat-stage/` (evidence). The existing 2D chat (`components/moonchat/*`, `lib/moonchat/*`, `apps/core/src/chat/*`) and the 3D spike (`lib/chat3d`, `components/chat3d`, CHAT-3D.md) are read-only here. Prototype = mock data, WebAudio-synthesised stand-in sounds, **no network, no paid service, no call to any music / voice provider (¥0)**. Revision 4 adds new files `apps/web/lib/chatstage/waza/*` (+ `data/*.json`), `components/chatstage/WazaLab.tsx`, `app/lab/chatstage/waza/page.tsx`, `scripts/e2e/chatstage-waza.mjs`.
 
 Related: CHAT-3D.md (mouth states, motion, shared renderer), MOON-UI.md (the Moon chat screen), ATTACHMENTS.md (pictures / videos / works in chat), MC-NOTES.md (chat server), MANA-6A.md (mana wallet, holds, settlement).
 
@@ -17,9 +17,9 @@ Related: CHAT-3D.md (mouth states, motion, shared renderer), MOON-UI.md (the Moo
 | Composition (revision 3, owner review) | The **conversation is a compact scroll area above the heads** (upper 38 % of the screen: the newest 2-3 lines, the history scrolls under them). Three states of one scene: **LISTENING** (the partner large on the LEFT, nearly frontal; you a small back view cropped at the right edge), **SPEAKING** (the camera orbits to the partner's side **and dollies in**: your avatar large from the front, the partner a sliver at the left edge), **SINGING** (the same shot a little wider so the dance fits). Smooth, <= 0.7 s, reduced motion cuts (sections 3.1-3.3). |
 | Group chat | Partners stand in a row on the LEFT (2-4, smaller), you on the right; only the speaker's mouth moves, their name plate turns cream. |
 | Song | New message kind `song` (lyrics text + audio + seconds + bpm + dance + per-line times), generated **asynchronously by the server** (ElevenLabs Music is already wired in `packages/ai`), paid in mana through the existing making flow, moderated, <= 30 s, preview before send, stock singer voices only (section 8). The prototype uses a synthesised test melody. |
-| Dance | 6 dances (ゆらゆら, ステップ, はねる, ふりふり, くるくる, ぴょんぴょん) chosen **deterministically from tempo + feeling of the words** (so both phones show the same dance), driven by the beat clock and the audio level. Pure functions, unit-tested. |
+| Dance | 6 dances (ゆらゆら, ステップ, はねる, ふりふり, くるくる, ぴょんぴょん) chosen **deterministically from tempo + feeling of the words** (so both phones show the same dance), driven by the beat clock and the audio level. Pure functions, unit-tested. | **Revision 4: the dance is no longer fixed: the six are selectable "おどる" stickers, and the singer may pick any sticker (emotion, dance, わざ) and a style; おまかせ keeps the automatic choice (section 17).**
 | Body motion that follows words | **Started (revision 2): the sticker you pick (and the partner's sticker, or the feeling the 2D mood rules find in the text) plays a 3D look: body reaction, mouth style, small flat marks (section 5.3).** Per-phrase gestures remain phase 5. |
-| Bottom UI | **The old chat's**: big mic (hold / tap), a swipeable sticker row over it, and the button row `[phone][Bluena] [MIC] [うたう] [keyboard]`. The four-command window of the first prototype is gone (section 5). |
+| Bottom UI | **The old chat's**: big mic (hold / tap), a swipeable sticker row over it, and the button row `[phone][Bluena] [MIC] [うたう] [keyboard]`. The four-command window of the first prototype is gone (section 5). | **Revision 4: two rows above the mic row: スタイル chips (36 px, 44 px hit; only ふつう in the product) and the sticker row (sections 14, 19).**
 
 ---
 
@@ -358,3 +358,124 @@ Revision 3 (owner review: labels, frontal partner, composition; evidence `chat-s
 4. Group of 3 at the new size: name plates fell under the sticker row, the cat was half off the left edge. -> feet 30 px higher in groups, centres 0.17 / 0.36 / 0.55, scales 0.85 / 0.75 / 0.65.
 5. Heads touched the live bubble (head top = conversation bottom). -> head tops 14 px (LISTENING) / 0.045 canvas heights (SPEAKING) below it; unit-tested per viewport.
 Measured (software GL, in-page): turn in 0.41 / 0.41 / 0.54 / 0.49 s (390 / 360 / 430 / 820), preview / song to the SINGING shot 0.43-0.55 s, reduced motion 0 s; no element under 44 px, no overflow, the canvas does not move with the keyboard, the mic and the sticker row are never covered (`elementFromPoint`), history rules unchanged, no console errors.
+
+
+---
+
+## 14. Revision 4: three sticker kinds (感情 / スタイル / わざ)
+
+Owner decision (approved): the chat becomes lively through **combining two simple choices**: *how you look* (スタイル) and *what you do* (感情 or わざ). Nothing in revisions 1-3 is removed; old ids and old messages keep working.
+
+| kind | what it is | where it lives | in the product now |
+|---|---|---|---|
+| **感情ステッカー** (emotion) | the existing 7 (ふつう, うれしい, おどろき, ばんざい, とびあがり, はじける, くるりん) + the emotion slots; a *look* (body reaction, mouth, marks) | `lib/chatstage/sticker3d.ts` (unchanged), art = the old pack | yes |
+| **ダンス** ("おどる" emotion stickers) | the six dances of `song.ts` as stickers: ゆらゆら, ステップ, はねる, ふりふり, くるくる, ぴょんぴょん (`dance-sway` ... `dance-pop`); on a text message a short dance (2.8 s), in a song a loop on the beat | `waza/catalog.ts` | yes (after the emotions in the row) |
+| **わざステッカー** | a choreographed action of 0.4 .. 4 s from a script (ジャンプどげざ: jump very high, come down, land in a bow); unlimited growth over time | `waza/library.ts` + `waza/data/*.json` (section 16) | yes, 10 shipped; the row marks them with a **gold frame and a small star** (later: category tabs 感情 / わざ / 最近) |
+| **スタイル** (style) | a modifier of how *your* character looks for that one message: 7頭身, ちび, でか, ちっちゃ, ふとい, ほそい, ムキムキ ... | `waza/style.ts` (section 18) | **ふつう only** (a const); the six test styles only behind `?styles=test` (production of the others waits for the profile work) |
+
+* **Free combination**: `{style, sticker}` are two independent ids. Any style with any emotion / dance / わざ. The style row sits **above** the sticker row; both are above the mic row.
+* **Per message, temporary**: the sender sees the combination in the **front-view camera turn** (the same turn as for speaking; it also turns while you *pick*, as a preview); the receiver's partner avatar plays it while the message plays (typewriter + reaction), then eases back to normal (0.1 s ease; instant with reduced motion). Nothing is stored on the profile.
+* **Fallbacks (never nothing)**: an unknown sticker id (an older or a newer client) plays the emotion of `meta.slot` / the message's mood; an unknown style id, or a test style without the flag, plays ふつう (`resolveSticker`, `resolveStyle`, `playOf`; tested).
+* **UI** (390 x 844, measured in `waza-results.json`): style row 44 px (36 px chips + 4 px padding = 44 px hit), sticker row 52 px (V3 chips, 44 px hit), mic row unchanged: the new stack costs **44 px** (limit ~100). To pay for it the conversation share of the screen went from 38 % to 35 % (`CONV_FRAC`); the partner's figure is ~280 px (was ~295). At 360 x 780 and 430 x 932 / 820 x 1180 the same rows fit (layout invariants in `rows.test.ts` + `layout.test.ts`). The style row scrolls sideways when it does not fit (edge fade, the chosen chip is scrolled into view); the sticker row swipes as before (mic slide steps through it as before).
+* **Preview**: picking a sticker or a style turns the camera to your front for the length of the reaction (+ 0.5 s) and plays it with the chosen style, then returns; tapping the stage or the conversation ends it early (same as `speak`).
+
+## 15. Message schema (proposal; apps/core is NOT edited in this revision)
+
+The combination rides in the existing opaque `meta` (<= 2048 bytes) of a chat message, so **no server migration** is needed; old clients read `slot` and ignore the rest.
+
+```ts
+// lib/chatstage/waza/message.ts (buildMeta / parseMeta / playOf), shape for core-types/chat.ts
+type StageMeta = {
+  v: 2;
+  mood?: string;      // the 2D chat's mood of the words (last fallback)
+  slot?: string;      // the EMOTION id an old client plays (always set when `sticker` is: oldSlotFor(sticker))
+  sticker?: string;   // emotion id | 'dance-sway'..'dance-pop' | a わざ id (a-z0-9-, 2..32)
+  style?: string;     // style id; absent = ふつう (never stored)
+  song?: { v: 1; bpm: number; seconds: number; dance?: string; mood?: string; lines?: [number, number][]; perf?: { sticker?: string; style?: string } };
+};
+```
+```ts
+// zod shape (ZOD_SKETCH in message.ts): unknown keys are kept (.passthrough()) for forward compatibility
+z.object({ v: z.literal(2), mood: z.string().max(24).optional(), slot: z.string().max(32).optional(),
+  sticker: z.string().regex(/^[a-z][a-z0-9-]{1,31}$/).optional(), style: z.string().regex(/^[a-z][a-z0-9-]{1,31}$/).optional(),
+  song: z.object({ v: z.literal(1), bpm: z.number().min(60).max(200), seconds: z.number().min(1).max(30), dance: z.string().max(32).optional(),
+    mood: z.string().max(24).optional(), lines: z.array(z.tuple([z.number(), z.number()])).max(12).optional(),
+    perf: z.object({ sticker: z.string().optional(), style: z.string().optional() }).optional() }).optional() }).passthrough()
+```
+* **Where it goes**: `packages/core-types/src/chat.ts` (`metaField` stays opaque; add a `chatStageMeta` refine on `text` and `song` kinds that validates the shape above and the byte limit), `apps/core/src/chat/*` (`sendMessage` stores `meta` as is; `checkRefs` needs nothing: a sticker / style is not a media reference), `lib/core/chat/types.ts` (the DTO already carries `meta`). The server does **not** need to know the わざ list: ids are opaque strings validated by shape. A moderation rule is not needed (no free text).
+* **Receiver rules** (`playOf`, tested): sticker = `meta.sticker` if this client knows it, else `meta.slot`, else the mood's emotion, else ふつう / neutral; style = `meta.style` if in this client's list, else ふつう. Songs: `song.perf` has the same two ids; `bpm` + `seconds` drive the beat clock, so **both phones play the same performance** (pure function, section 17).
+
+## 16. わざ script spec (version 1) and the mass-production gate
+
+A わざ is one JSON document (`WazaScript`, `waza/types.ts`); the runtime is a pure function `sampleWaza(script, t, {reduced, speed, amp}) -> { pose, mouth, marks, cam }` (`waza/sample.ts`, no three.js, no DOM) and `validateWaza(script)` (`waza/validate.ts`) is the acceptance gate. **Anything that passes the gate is safe to ship**; a generator (a text description -> JSON) only has to output this format and retry until the validator is happy.
+
+```jsonc
+{ "v": 1, "id": "jump-dogeza", "ja": "ジャンプどげざ", "dur": 3.9,          // 0.4 .. 4 s; ja <= 8 characters
+  "expr": "sad",                                                         // the emotion an old client / a fallback plays
+  "tracks": {                                                            // keyframes [t, value, ease?]; ease of the earlier key
+    "y":         [[0,0],[0.4,0,"out"],[1.25,1.0,"in"],[2.05,0,"inOut"],[3.9,0]],
+    "sy":        [[0,1],[0.4,0.72,"out"],[0.6,1.2],[2.2,0.55],[3.2,0.62,"inOut"],[3.9,1]],
+    "bodyPitch": [[0,0],[1.9,0.35,"in"],[2.4,1.15,"backOut"],[3.2,1.15,"inOut"],[3.9,0]],
+    "headPitch": [[0,0],[2.5,0.55,"out"],[3.2,0.55,"inOut"],[3.9,0]] },
+  "mouth": [[0.6,1.5,"wide"],[2.5,3.3,"small"]],                         // [from, to, state] held mouth states
+  "marks": [{"k":"dust","at":2.05,"dur":0.6,"size":1.4}],                // flat sprite props, no glow: heart sweat lines anger sparkle tears blush dust zzz star
+  "sfx":   [[0.4,"boing"],[2.05,"thud"]],                                // WebAudio synth ids: whoosh thud boing sparkle pop sad ding slide tada snore gasp flutter
+  "cam":   { "follow": 0.55, "zoom": [[0,1],[1.25,1.3],[3.9,1]], "orbit": [[0,0],[2.4,0.8],[3.9,0]] },   // optional camera hint
+  "loop": { "beats": 4 },                                                // optional: may repeat on the beat while singing
+  "finish": true }                                                       // optional: may be played again as the FINISH of a song
+```
+* **Channels** (all optional, units are fractions of the avatar's own height so animals and humans share the numbers; the amplitude is therefore automatically scaled by avatar height; a style's size multiplies on top): `x`, `y` (up), `sx`, `sy` (squash / stretch about the feet), `lean` (roll of the whole figure about the neck), `spin` (turn about the vertical axis), `bodyPitch` / `bodyRoll` (tip forward / sideways about the **feet**: a bow, a fall), `headPitch` (+ = down) / `headYaw` / `headRoll` (the **head only**: done in the avatar's vertex shader, section 18). Easing: `linear in out inOut backOut backIn bounceOut step`.
+* **Gates** (every one has a unit test with a deliberately bad script, `waza.test.ts`): **version / id / name**; **duration 0.4 .. 4 s**; **structure** (>= 2 keys, increasing times inside 0..dur, <= 40 keys per channel, <= 160 in all, known channels / easings / marks / sfx / mouth states); **bounds** per channel (`BOUNDS`: x +-0.45 = stays on stage, y 0..1.1, sx / sy 0.4..1.5, lean +-0.8, bodyPitch / bodyRoll +-1.6, head +-0.9, camera zoom 0.8..1.6, orbit +-1.2); **rest-to-rest** (every track starts at t = 0 and ends at t = dur at rest, whole turns of `spin` count as rest, so scripts chain and the song player can cut between parts without a pop); **ground**: sampled at 240 Hz, the lowest point of the body (a stick from the feet to the head top, tipped by bodyPitch / bodyRoll, lifted by y, scaled by sy) never goes below -0.02 (a bow after the landing stays above the floor); **speed** (`MAX_RATE` per channel: catches teleports and impossible spins); **marks / sfx counts** (<= 8 each); **loop** (`beats` 2..8). Reduced motion: a quarter of the movement, no spin, no camera hint (`sampleWaza(..., {reduced:true})`, tested).
+* **Camera hint** (only for the figure the camera is turned to, plus the partner at rest): `follow` = how much of the figure's jump the camera rises with, `zoom` = dolly out about the look point, `orbit` = an extra swing round the figure (a bow reads best from the side). Needed because a jump of a full body height leaves the frame otherwise.
+* **Props**: marks are the old chat's flat sprites (+ `dust`, `zzz`, `star`), billboarded beside the head on the screen's side, or at the feet for `dust`; staggered pop-in, no glow.
+* **Sound cues** are synthesised (`StageSound.sfx`) and silent when the app's sound setting is off.
+* **Shipped (10)**: `jump-dogeza` ジャンプどげざ (jump very high, come down and land in a bow: squash, pitch forward, sink, head down, dust, camera follows + swings to the side), `spin-pose` くるくるポーズ (2 turns, a cool pose, sparkle; may finish a song), `zukkoke` ずっこけ (slip, fall sideways, stars, get up), `doya` ドヤとうじょう (step back, dash in, skid, chin-up pose, sparkle; may finish a song), `hirahira` ひらひら (leap, flutter down like a feather with a sway and a slow turn), `bikkuri` びっくりとびのき (jump back, lines + sweat, return), `guts` ガッツポーズ (three pumps, loopable, may finish a song), `nemunemu` ねむねむ (sleepy nods, yawn, zzz, wakes with a start), and two of my own: `jitabata` じたばた (a tantrum: stamping hops, anger marks; loopable) and `ojigi` ていねいおじぎ (a polite bow, blush; may finish a song).
+* **Lab**: `/lab/chatstage/waza` (picker, scrubber, cat / dog / human, the test styles, reduced motion, sound, loop; the panel shows the validator verdict). `?bar=0` hides the panel. Evidence: `chat-stage/waza-sheet-cat.jpg`, `waza-sheet-human.jpg` (all 10 at 5 moments each), `style-sheet-cat.jpg`, `style-sheet-human.jpg`.
+
+## 17. Singing with stickers (song + sticker rules)
+
+In the song flow the dance is **not fixed**. The うたう preview, once the song is ready, shows the **same two rows over the panel**: the style row and the sticker row, which starts with **おまかせ** (= the automatic dance by tempo and mood, the default and exactly the old behaviour), then the six dances, the emotions and the わざ. While the preview plays, a change restarts it with the new choice; before it plays, a change plays the sticker once in the front-view camera.
+
+`planPerformance(songPlan, {sticker, style})` (`waza/perform.ts`) -> a `Performance`; `performanceAt(perf, t, {level, reduced, side, amp, delay})` is a pure function of (ids, bpm, seconds, t): **the receiver sees what the sender saw** because the message carries only ids + bpm + seconds. The audio drives the beat clock (`bpm` from the message, as before) and the mouth (the singer's mouth follows the level; held mouth states of a わざ are not used while singing).
+
+| the singer picks | what plays |
+|---|---|
+| おまかせ (default) / nothing | the dance chosen by tempo + mood, looping on the beat for the whole song (as before) |
+| a ダンス sticker | that dance loops on the beat for the whole song |
+| an emotion sticker | its reaction repeats on the beat (every 2 / 4 / 8 beats, the first that holds the whole reaction) over a light beat bounce; its marks pop at each repeat |
+| a わざ (0.4 .. 4 s) | **INTRO at the start** (t = 0, normal speed; a little faster in a short song, skipped if it cannot fit); then the song's dance, faded in over 0.3 s; **optionally a FINISH** at the end when the script has `finish: true` and the song is long enough (>= 2 x the わざ + 2 s), the dance fading out before it; a **loopable** わざ (`loop.beats`) instead **repeats on the beat grid** (stretched to the bar when that is within 0.6x .. 1.7x, else played as an intro) |
+| a style (any of the above) | applies **throughout** the song; it comes in with the camera turn and eases back to ふつう after |
+
+Everyone who is not the singer dances the song's own (automatic) dance, as before; partners start 0.12 s later each. The sound cues of a わざ play at 70 % volume under the song. Camera: the singing composition of the current singing state; a わざ' camera hint (follow / zoom) applies on top. Reduced motion: small sway, a quarter-size reactions, no spin. Unit tests: `perform.test.ts` (rules above, determinism, bounds for every わざ at 84 / 112 / 150 bpm, reduced motion, sound cues).
+
+## 18. Style morph (free, no new asset) and its limits
+
+A style is `StyleParams {head, bodyH, bodyW, bodyD, shoulder, legW, size}` applied in the **vertex shader** of every material of the avatar (`patchStyle`: a string patch of `vec4(position, 1.0)` like the mouth decal's patch; animal3d's one material, human3d's body / hair shells / ears / hair hulls; idempotent, re-run every frame because the human rebuilds hair materials when its colour changes). The model is cut at the **neck (y = 0.58)**: the **head band** is scaled **uniformly** about the neck (so the face, the sunglasses and the mouth decal are never distorted: the decal reads the *unwarped* position) and may rotate alone (the わざ' head channels); the **body band** is scaled in height (about the feet), width and depth, the **legs** (below y = 0.2..0.38) get their own thickness, and the **shoulders** a bell-shaped extra width (the rough ムキムキ approximation); a smoothstep blend of +-0.05 joins the bands (a test checks there is no gap or tear). `size` normalises the final height (`scaleOf`): a 7頭身 is a small head on a long body *at the same height*, ちっちゃ is 0.7, でか is 1.15.
+
+| style (test) | head | body H | body W / D | shoulders | legs | size |
+|---|---|---|---|---|---|---|
+| ふつう (product) | 1 | 1 | 1 / 1 | 0 | 1 | 1 |
+| 7頭身 | 0.70 | 1.5 | 0.85 / 0.85 | 0 | 0.8 | 1 |
+| ちび | 1.35 | 0.7 | 1.1 / 1.1 | 0 | 1 | 0.85 |
+| でか | 1 | 1.1 | 1.15 / 1.15 | 0 | 1 | 1.15 |
+| ちっちゃ | 1.1 | 1 | 1 / 1 | 0 | 1 | 0.7 |
+| ふとい | 1 | 1 | 1.4 / 1.3 | 0 | 1.2 | 1 |
+| ムキムキ | 0.88 | 1 | 1.2 / 1.15 | 0.55 | 1.2 | 1 |
+| (ほそい: defined, not offered yet) | 1 | 1.08 | 0.68 / 0.75 | 0 | 0.8 | 1 |
+
+**Limits (all clamped, `STYLE_RANGE`, tested)**: head 0.6..1.5, body height 0.6..1.6, width / depth 0.6..1.5, shoulders 0..0.8, legs 0.6..1.4, size 0.65..1.2 (so the figure stays inside the three compositions: the speaking shot frames a 1.0 figure); **feet stay on the ground** (y is only scaled about 0; a test checks y = 0 -> 0 for every style); **normals are not re-computed** (a strong non-uniform scale shades slightly off; invisible at these ranges); the **ムキムキ is a silhouette trick** (a broad robe line), not muscles (needs real geometry later); **hair / ears of the human follow the head** (checked in `style-sheet-human.jpg`); a very wide ふとい human robe can clip its own arms (not seen at the shipped values); morphs are per avatar (uniforms), so a group with four stylised figures costs nothing extra. Styles ease in / out at 9 / s (`lerpStyle`), instantly with reduced motion. The product list is the const `PRODUCT_STYLE_IDS = ['futsuu']`; `?styles=test` switches to `TEST_STYLE_IDS` in the lab only.
+
+## 19. Revision 4: what was built, how it was checked
+
+* New: `lib/chatstage/waza/{types,sample,validate,library,style,catalog,message,perform}.ts` + `data/*.json` (10 わざ), `lib/chatstage/rows.ts`, `components/chatstage/WazaLab.tsx`, `app/lab/chatstage/waza/page.tsx`, `scripts/e2e/chatstage-waza.mjs`. Changed (chat-stage files only): `stage3d.ts` (per-figure style, head / body-tip poses, marks with side / size, camera hint), `StageComposer.tsx` (StyleRow, PerfRows, glyph chips, gold frame + star for わざ, lilac frame for dances), `ChatStage.tsx` (sticker kinds, styles, previews, singing with stickers), `audio.ts` (`sfx`), `marks.ts` (dust, zzz, star), `layout.ts` (`styleH`, `CONV_FRAC` 0.35), `script.ts`, `ChatStageLab.tsx` (`?styles=test`). The old 2D chat and the human / animal 3D asset files are untouched; `lib/chat3d` is reused read-only.
+* Unit tests (`pnpm vitest run lib/chatstage`): 82 tests: format gates (good and deliberately bad scripts), sampler continuity (<= each channel's speed limit at 120 Hz), bounds / ground for every わざ, reduced motion, style maths (feet, uniform head, neck joint, clamps, fallbacks), combination rules for songs (intro / finish / repeat / dance / emotion, determinism, every わざ x 3 tempos), message meta (build / tolerant parse / receiver fallbacks), old ids, rows and layout invariants.
+* E2E (`chatstage-waza.mjs`, software GL, **iPhone portrait 390 x 844 @3x first**, then 360 x 780, 430 x 932, 820 x 1180 @2) with `chat-stage/<viewport>/w*.jpg` and `chat-stage/waza-results.json` (tap sizes, overflow, row geometry, `elementFromPoint` on the mic / rows, console errors, the sticker / style / song state at each shot). Shots (time-frozen with a test hook so a slow software renderer shows the intended moment): `w0` product style row (ふつう only), `w1` test styles + sticker row, `w2` after a real swipe, `w3` わざ chips with gold frame + star, `w4a-d` style x わざ preview in the front camera (ちび x ジャンプどげざ crouch / apex / bow; ムキムキ x くるくるポーズ), `w5a-b` keyboard with both rows, sent with でか x ドヤとうじょう, `w6a-b` **receiver's view** (the partner cat jumps and bows with the ちび style), `w7a-e` singing: rows ready (おまかせ first), くるくる + ムキムキ preview, わざ intro, the dance between, the finish, sent, `w8a-b` the partner sings back with a わざ intro and ムキムキ. Videos: `chat-stage/waza-flow-390x844.mp4` (the whole flow), `chat-stage/waza-dogeza-cat-human-390x844.mp4` (ジャンプどげざ on the cat, on the human, and the human with ちび).
+* **Check -> fix -> re-check**:
+  1. First render of the style morph: a single-mesh animal and the multi-part human both had to take the warp. -> one string patch at `vec4(position, 1.0)` of every ShaderMaterial, re-applied per frame (new hair materials); verified on cat and human (`style-sheet-*`).
+  2. ジャンプどげざ from the front read as a lump (the body tips toward the camera). -> the camera hint gained `orbit` (swing to the side during the bow) and `zoom`.
+  3. A full-height jump left the frame / hid the ground. -> `follow` (the camera rises with the figure) at 0.55 and `zoom` 1.3 so the figure still rises on screen and the shadow shows how high.
+  4. In the singing preview the style chip did not move and the plate still named the automatic dance. -> `pickSongStyle` updates the shared style, the plate names the chosen sticker; the style row scrolls the chosen chip into view.
+  5. The partner's わざ was played while the camera was turned (a stale preview hold): the e2e waits for the camera to return before the receiver shots.
+  6. Screenshots of a slow renderer missed the moments (apex showed the bow). -> a test-only freeze hook (`__stageApi.freeze(age)`).
+  7. Scrolled-out style chips counted as "outside the screen" in the check. -> clipped by their row, excluded.
+* **Remaining / not done**: no real-device pass (software GL only); the わざ list is shown in one row (category tabs 感情 / わざ / 最近 are the next step once the list grows); the ムキムキ is only a silhouette; normals are not re-lit for strong styles; `apps/core` is not edited (section 15 is the proposal); sound cues are synth stand-ins (no designed SFX); the mic slide still steps through the whole 23-chip row (a long slide for a わざ; a tab filter would fix it); in a group the partners' styles are not shown at the name plates.

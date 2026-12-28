@@ -9,24 +9,38 @@ import { flow, START } from '@/lib/chatstage/flow';
 import { DANCE_JA, FAIL_JA, JOB_JA, SONG, beatAt, checkLyrics, dancePose, levelAt, lineIndexAt, planSong, songPriceTenths, LYRIC_PROBLEM_JA, type SongJob, type SongPlan } from '@/lib/chatstage/song';
 import { planSpeech, shownAt, speechLevel, type SpeechPlan } from '@/lib/chatstage/speech';
 import { StageSound } from '@/lib/chatstage/audio';
-import { FIRST_LINES, GROUP_SCRIPT, MIC_TAKES, MOCK_ITEMS, ME, PARTNERS, REPLIES, SONG_REPLY, SONG_REPLY_LYRICS, seedHistory, type Msg, type Person, type Say } from '@/lib/chatstage/script';
+import { FIRST_LINES, GROUP_SCRIPT, MIC_TAKES, MOCK_ITEMS, ME, PARTNERS, REPLIES, SONG_REPLY, SONG_REPLY_LYRICS, SONG_REPLY_PERF, seedHistory, type Msg, type Person, type Say } from '@/lib/chatstage/script';
 import { lookOf, lookOfText, marksAt, mouthAt, reactionAt, type Look } from '@/lib/chatstage/sticker3d';
-import { stageStickers } from '@/lib/chatstage/pack';
+import { AUTO_DANCE, extraItem, resolveSticker } from '@/lib/chatstage/waza/catalog';
+import { sampleWaza, sfxBetween } from '@/lib/chatstage/waza/sample';
+import { performanceAt, perfSfx, planPerformance, type Performance } from '@/lib/chatstage/waza/perform';
+import { NORMAL, STYLE_BY_ID, resolveStyle, type StyleParams } from '@/lib/chatstage/waza/style';
+import { STYLE_ROW_H, stickerRow, styleRow } from '@/lib/chatstage/rows';
+import { buildMeta, type StageMeta } from '@/lib/chatstage/waza/message';
+import type { ExtraPose, WazaMarkKind, WazaScript } from '@/lib/chatstage/waza/types';
+import { DANCES, type Dance } from '@/lib/chatstage/song';
+import { stageStickers, stickerName } from '@/lib/chatstage/pack';
 import { checkFile } from '@/lib/moonchat/attach';
 import { useKeyboardInset } from '@/lib/moonchat/keyboard';
 import { Dictation, currentMicEnv, fakeRecognizer, recognizerCtor, speechAvailability, type RecognizerCtor } from '@/lib/moonchat/speech';
 import { micAdvice, type MicFault } from '@/lib/mic/core';
-import type { MarkKind } from '@/lib/moonchat/adapter';
 import { C, CmdButton, Crescent, FONT, Icon, MoonWindow } from './MoonWindow';
 import { Backdrop, StageStyles, field, hdrBtn, roundBtn } from './StageParts';
 import { Timeline, type Row } from './Timeline';
-import { KbDock, LABEL_DEFAULT, LABEL_H, VoiceDock, KB_DOCK_H, type LabelVariant } from './StageComposer';
+import { KbDock, LABEL_DEFAULT, LABEL_H, PerfRows, VoiceDock, KB_DOCK_H, type LabelVariant } from './StageComposer';
+type MarkKind = WazaMarkKind;
+import type { MarkKind as OldMark } from '@/lib/moonchat/adapter';
 
 export type MockOutcome = 'ok' | 'fail' | 'short' | 'flagged';
-export type StageProps = { scene: 'one' | 'group'; reduced?: boolean; outcome?: MockOutcome; sound?: boolean; /** simulated keyboard height (tests; the real one comes from visualViewport) */ kbSim?: number; safe?: { top: number; bottom: number }; autoplay?: boolean; onBack?: () => void; /** older lines to start with (history scroll) */ hist?: number; /** how the sticker names are shown (v1 caption under each icon, v2 chosen name above, v3 chips); default v1 */ stickerLabel?: LabelVariant; /** lab: start with the camera at this state (0 listening, 1 speaking, 2 singing) */ cam?: number; /** 'fake' (lab: a scripted recogniser), 'real' (the browser's), 'denied', 'unsupported' */ mic?: 'fake' | 'real' | 'denied' | 'unsupported' };
+export type StageProps = { scene: 'one' | 'group'; reduced?: boolean; outcome?: MockOutcome; sound?: boolean; /** simulated keyboard height (tests; the real one comes from visualViewport) */ kbSim?: number; safe?: { top: number; bottom: number }; autoplay?: boolean; onBack?: () => void; /** older lines to start with (history scroll) */ hist?: number; /** how the sticker names are shown (v1 caption under each icon, v2 chosen name above, v3 chips); default v1 */ stickerLabel?: LabelVariant; /** lab: start with the camera at this state (0 listening, 1 speaking, 2 singing) */ cam?: number; /** lab: ?styles=test shows the test styles (7頭身, ちび ...); the product has only ふつう */ testStyles?: boolean; /** 'fake' (lab: a scripted recogniser), 'real' (the browser's), 'denied', 'unsupported' */ mic?: 'fake' | 'real' | 'denied' | 'unsupported' };
 type Line = { id: number; who: string; mine: boolean; plan: SpeechPlan; /** the mouth's plan (a line of yours shows at once but is still "said") */ mouth: SpeechPlan; t0: number; speaker: 'self' | number };
-type SongRun = { plan: SongPlan; t0: number; singer: 'self' | number; preview: boolean; stop: () => void; msgId: number | null };
-type React3 = { look: Look; marks: MarkKind[]; t0: number };
+type SongRun = { plan: SongPlan; t0: number; singer: 'self' | number; preview: boolean; stop: () => void; msgId: number | null; perf: Performance; lastTs: number };
+/** what a sticker plays on a figure: an emotion look (default), a dance for a moment, or a わざ script */
+type React3 = { look: Look; marks: MarkKind[]; t0: number; dur: number; waza?: WazaScript; dance?: Dance; last: number };
+const BEAT_NOW = 60 / 110;
+const easeS = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+/** a pose faded towards rest (k = 1 keeps it) */
+const fadePose = (p: ExtraPose, k: number): ExtraPose => ({ ...p, x: p.x * k, y: p.y * k, rot: p.rot * k, sx: 1 + (p.sx - 1) * k, sy: 1 + (p.sy - 1) * k, pitch: p.pitch * k, yaw: p.yaw * k });
 const BALANCE0 = 120; // tenths: 12 mana, mock
 
 export function ChatStage(props: StageProps) {
@@ -47,8 +61,8 @@ export function ChatStage(props: StageProps) {
     on(); const ro = new ResizeObserver(on); ro.observe(el); return () => ro.disconnect();
   }, []);
   const variant = props.stickerLabel ?? LABEL_DEFAULT;
-  const box = useMemo(() => stageBox({ w: size.w, h: size.h, safeTop: safe.top, safeBottom: safe.bottom }, LABEL_H[variant]), [size.w, size.h, safe.top, safe.bottom, variant]);
-  const stickers = useMemo(() => stageStickers(), []);
+  const box = useMemo(() => stageBox({ w: size.w, h: size.h, safeTop: safe.top, safeBottom: safe.bottom }, LABEL_H[variant], STYLE_ROW_H), [size.w, size.h, safe.top, safe.bottom, variant]);
+  const stickers = useMemo(() => stickerRow(stageStickers(), false), []); const songStickers = useMemo(() => stickerRow(stageStickers(), true), []); const styles = useMemo(() => styleRow(!!props.testStyles), [props.testStyles]);
   const cast: Person[] = useMemo(() => (scene === 'group' ? PARTNERS : [PARTNERS[0]]), [scene]);
   const names = useMemo(() => Object.fromEntries([...PARTNERS, ME].map((p) => [p.id, p.name])), []);
 
@@ -60,11 +74,11 @@ export function ChatStage(props: StageProps) {
   const [job, setJob] = useState<SongJob>({ state: 'idle' }); const [plan, setPlan] = useState<SongPlan | null>(null); const [note, setNote] = useState<string | null>(null);
   const [balance, setBalance] = useState(BALANCE0); const [attach, setAttach] = useState<{ kind: 'image' | 'video'; url: string; name: string } | null>(null);
   const [speaker, setSpeaker] = useState<number | null>(null); const [plates, setPlates] = useState<{ x: number; y: number }[]>([]);
-  const [sel, setSel] = useState('talk'); const [talking, setTalking] = useState(false); const [liveText, setLiveText] = useState(''); const [turned, setTurned] = useState(false); const [fadeKey, setFadeKey] = useState(0);
+  const [sel, setSel] = useState('talk'); const [styleSel, setStyleSel] = useState('futsuu'); const [songSel, setSongSel] = useState(AUTO_DANCE); const [talking, setTalking] = useState(false); const [liveText, setLiveText] = useState(''); const [turned, setTurned] = useState(false); const [fadeKey, setFadeKey] = useState(0);
   const [barExtra, setBarExtra] = useState(0); const [dockH, setDockH] = useState(0); const [kbHint, setKbHint] = useState(false);
   const st = useRef({ stage: null as Stage3d | null, plan: null as StagePlan | null, line: null as Line | null, song: null as SongRun | null, skip: false, t0: 0, shownN: -1, lyricN: -2, stopVoice: null as null | (() => void), idSeq: 1, sendT0: 0, sendMs: -1, timers: [] as number[], raf: 0, last: 0, reduced: false, speaker: null as number | null,
-    react: new Map<'self' | number, React3>(), holds: new Set<string>(), cam: { from: 0, to: 0, t0: 0, k: 0 }, speakTimer: 0, dict: null as Dictation | null, take: 0, listenT: 0, lastHeard: -9, lyricsIdx: -1, sel: 'talk', micOk: true, talking: false });
-  st.current.reduced = reduced; st.current.sel = sel; st.current.talking = talking;
+    react: new Map<'self' | number, React3>(), styles: new Map<'self' | number, { id: string; until: number }>(), style: 'futsuu', freeze: null as number | null, songSel: AUTO_DANCE as string, pickTimer: 0, hint: { follow: 0, zoom: 1, orbit: 0, who: 'self' as 'self' | number }, sfxLog: [] as string[], holds: new Set<string>(), cam: { from: 0, to: 0, t0: 0, k: 0 }, speakTimer: 0, dict: null as Dictation | null, take: 0, listenT: 0, lastHeard: -9, lyricsIdx: -1, sel: 'talk', micOk: true, talking: false });
+  st.current.songSel = songSel; st.current.reduced = reduced; st.current.sel = sel; st.current.style = styleSel; st.current.talking = talking;
   const clock = () => (performance.now() - st.current.t0) / 1000;
   const later = (ms: number, f: () => void) => { const id = window.setTimeout(f, ms); st.current.timers.push(id); };
   const addMsg = useCallback((m: Omit<Msg, 'id' | 'at'>): number => { const id = st.current.idSeq++; setMsgs((l) => [...l, { ...m, id, at: Date.now() }]); return id; }, []);
@@ -75,30 +89,39 @@ export function ChatStage(props: StageProps) {
     const want = s.holds.has('song') || s.holds.has('preview') ? 2 : s.holds.size > 0 ? 1 : 0; if (want === s.cam.to) return; // 0 listening, 1 speaking (dolly in), 2 singing (a little wider)
     s.cam = { from: s.cam.k, to: want, t0: clock(), k: s.cam.k }; setTurned(want >= 1); if (s.reduced) setFadeKey((k) => k + 1);
   }, []);
-  const skipTurn = () => { const s = st.current; if (s.speakTimer) { clearTimeout(s.speakTimer); s.speakTimer = 0; } hold('speak', false); };
+  const skipTurn = () => { const s = st.current; if (s.speakTimer) { clearTimeout(s.speakTimer); s.speakTimer = 0; } if (s.pickTimer) { clearTimeout(s.pickTimer); s.pickTimer = 0; } hold('speak', false); hold('pick', false); };
 
-  const startReact = useCallback((who: 'self' | number, slot: string | undefined, text: string) => {
-    const r = lookOfText(text, slot); st.current.react.set(who, { look: r.look, marks: r.marks, t0: clock() });
+  /** a style is temporary: it comes in with the line / sticker and goes back `until` seconds from now */
+  const setStyleFor = useCallback((who: 'self' | number, id: string | undefined, secs: number) => { const r = resolveStyle(id, !!props.testStyles); if (r.id === 'futsuu') { st.current.styles.delete(who); return; } st.current.styles.set(who, { id: r.id, until: clock() + secs }); }, [props.testStyles]);
+  /** plays a sticker on a figure: an emotion look (the old way, the text's own feeling when there is no sticker), a dance for a moment, or a わざ. Returns how long it plays (s). */
+  const startReact = useCallback((who: 'self' | number, slot: string | undefined, text: string): number => {
+    const res = resolveSticker(slot); const t0 = clock(); const sound0 = sound.current; void sound0;
+    if (res.kind === 'waza') { st.current.react.set(who, { look: res.look, marks: [], t0, dur: res.waza.dur, waza: res.waza, last: -0.01 }); return res.waza.dur; }
+    if (res.kind === 'dance') { st.current.react.set(who, { look: lookOf('happy'), marks: [], t0, dur: 2.8, dance: res.dance, last: -0.01 }); return 2.8; }
+    const r = lookOfText(text, slot); st.current.react.set(who, { look: r.look, marks: r.marks, t0, dur: r.look.dur, last: -0.01 }); return r.look.dur;
   }, []);
 
   // ---- a line: the partner's types out (skippable) while the mouth follows and the sticker's reaction plays; yours shows at once (sent <= 1 s) and your avatar "says" it with the camera turned ----
-  const say = useCallback((whoId: string, text: string, slot: string | undefined, mine: boolean) => {
+  const say = useCallback((whoId: string, text: string, slot: string | undefined, mine: boolean, style?: string) => {
     const s = st.current; s.stopVoice?.(); const idx = cast.findIndex((c) => c.id === whoId); const speakerIdx: 'self' | number = mine ? 'self' : idx;
-    const p = planSpeech(text, mine ? 0 : undefined); const mp = planSpeech(text); const id = addMsg({ who: whoId, kind: 'text', text, slot });
+    const p = planSpeech(text, mine ? 0 : undefined); const mp = planSpeech(text); const id = addMsg({ who: whoId, kind: 'text', text, slot, style });
     const l: Line = { id, who: whoId, mine, plan: p, mouth: mp, t0: clock(), speaker: speakerIdx }; s.line = l; s.skip = mine; s.shownN = -1; setLiveId(id); setShown(mine ? p.chars.length : 0);
     if (!mine) { s.speaker = idx >= 0 ? idx : null; setSpeaker(idx >= 0 ? idx : null); if (!reduced) s.stopVoice = sound.current.speak(p, 170 + (idx >= 0 ? idx : 0) * 55); }
-    startReact(speakerIdx, slot, text);
-    if (mine) { const r = s.react.get('self')!; const dur = Math.min(6, Math.max(1.4, Math.max(mp.seconds, r.look.dur) + 0.4)); hold('speak', true); if (s.speakTimer) clearTimeout(s.speakTimer); s.speakTimer = window.setTimeout(() => { s.speakTimer = 0; hold('speak', false); }, dur * 1000); }
-  }, [cast, addMsg, hold, reduced, startReact]);
+    const rdur = startReact(speakerIdx, slot, text); setStyleFor(speakerIdx, style, Math.max(mp.seconds, p.seconds, rdur) + 0.9);
+    if (mine) { const dur = Math.min(6, Math.max(1.4, Math.max(mp.seconds, rdur) + 0.4)); hold('speak', true); if (s.speakTimer) clearTimeout(s.speakTimer); s.speakTimer = window.setTimeout(() => { s.speakTimer = 0; hold('speak', false); }, dur * 1000); }
+  }, [cast, addMsg, hold, reduced, startReact, setStyleFor]);
   const skipLine = () => { const s = st.current; if (s.line && !s.line.mine && shownAt(s.line.plan, clock() - s.line.t0) < s.line.plan.chars.length) { s.skip = true; s.stopVoice?.(); setShown(s.line.plan.chars.length); } };
 
   // ---- the song: both avatars dance to it, the singer's mouth follows it, the lyrics run in the conversation ----
-  const startSong = useCallback((p: SongPlan, singer: 'self' | number, preview: boolean, lyricsText = '') => {
+  const startSong = useCallback((p: SongPlan, singer: 'self' | number, preview: boolean, lyricsText = '', choice?: { sticker: string; style: string }) => {
     const s = st.current; s.song?.stop(); s.stopVoice?.(); const stop = sound.current.sing(p, 0.02); s.lyricN = -2; setLyricIdx(-1); s.line = null; setLiveId(null);
-    let msgId: number | null = null; if (!preview) msgId = addMsg({ who: singer === 'self' ? 'me' : cast[singer].id, kind: 'song', text: lyricsText || p.lines.map((x) => x.text).join('\n'), sub: `${Math.round(p.seconds)}びょう ${DANCE_JA[p.dance]}` });
-    const run: SongRun = { plan: p, t0: clock() + 0.02, singer, preview, stop, msgId }; s.song = run; setSongOn(run); hold(preview ? 'preview' : 'song', singer === 'self');
-  }, [addMsg, cast, hold]);
-  const stopSong = useCallback(() => { const s = st.current; hold('preview', false); hold('song', false); if (!s.song) return; s.song.stop(); s.song = null; setSongOn(null); setLyricIdx(-1); const a = s.stage; if (a) { a.self && (a.self.extra = null); a.partners.forEach((x) => { x.extra = null; x.level = 0; }); } }, [hold]);
+    const ch = choice ?? { sticker: s.songSel, style: s.style }; const perf = planPerformance(p, { sticker: ch.sticker, style: resolveStyle(ch.style, !!props.testStyles).id });
+    const label = perf.kind === 'auto' ? DANCE_JA[p.dance] : extraItem(perf.sticker)?.name ?? stickerName(perf.sticker);
+    let msgId: number | null = null; if (!preview) msgId = addMsg({ who: singer === 'self' ? 'me' : cast[singer].id, kind: 'song', text: lyricsText || p.lines.map((x) => x.text).join('\n'), sub: `${Math.round(p.seconds)}びょう ${label}`, slot: perf.sticker, style: perf.style });
+    s.styles.delete(singer); if (perf.style !== 'futsuu') s.styles.set(singer, { id: perf.style, until: Infinity });
+    const run: SongRun = { plan: p, t0: clock() + 0.02, singer, preview, stop, msgId, perf, lastTs: -1 }; s.song = run; setSongOn(run); hold(preview ? 'preview' : 'song', singer === 'self');
+  }, [addMsg, cast, hold, props.testStyles]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stopSong = useCallback(() => { const s = st.current; hold('preview', false); hold('song', false); if (!s.song) return; s.styles.delete(s.song.singer); s.song.stop(); s.song = null; setSongOn(null); setLyricIdx(-1); const a = s.stage; if (a) { a.self && (a.self.extra = null); a.partners.forEach((x) => { x.extra = null; x.level = 0; }); a.setHint({ follow: 0, zoom: 1, orbit: 0, who: 'self' }); } }, [hold]);
 
   // ---- partner script ----
   const partnerSay = useCallback((delay: number, who: Person, say1: Say) => { later(delay, () => { sound.current.tick(660); say(who.id, say1.text, say1.slot, false); }); }, [say]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -122,21 +145,38 @@ export function ChatStage(props: StageProps) {
       s.raf = requestAnimationFrame(loop); const t = clock(); const dt = Math.min(0.1, t - s.last); s.last = t; const song = s.song; const ln = s.line; const rd = s.reduced;
       s.cam.k = turnK(s.cam.from, s.cam.to, t - s.cam.t0, rd); stage.setTurn(s.cam.k);
       stage.partners.forEach((a) => { a.level = 0; a.extra = null; a.forced = null; }); if (stage.self) { stage.self.extra = null; stage.self.level = 0; stage.self.forced = null; }
-      // the sticker's reaction (body, held mouth, loudness scale, marks) of whoever has one running
-      const marks: { who: 'self' | number; kind: MarkKind; k: number; i: number }[] = []; const amp = new Map<'self' | number, number>();
+      // the sticker's reaction (body, held mouth, loudness scale, marks) of whoever has one running: an emotion look, a dance for a moment, or a わざ script
+      const marks: { who: 'self' | number; kind: MarkKind; k: number; i: number; side?: 1 | -1; size?: number }[] = []; const amp = new Map<'self' | number, number>(); let hint: { follow: number; zoom: number; orbit?: number; who: 'self' | number } = { follow: 0, zoom: 1, orbit: 0, who: 'self' };
       for (const [who, r] of s.react) {
-        const tt = t - r.t0; const a = who === 'self' ? stage.self : stage.partners[who]; if (tt > r.look.dur + 0.1 || !a) { s.react.delete(who); continue; }
-        const mo = mouthAt(r.look, tt); amp.set(who, mo.amp); if (!song) { a.extra = reactionAt(r.look, tt, rd); if (mo.state) a.forced = mo.state; }
-        for (const m of marksAt(r.marks, r.look.dur, tt)) marks.push({ who, kind: m.kind, k: rd ? Math.min(1, m.k) : m.k, i: m.i });
+        const tt = s.freeze ?? t - r.t0; const a = who === 'self' ? stage.self : stage.partners[who]; if (tt > r.dur + 0.1 || !a) { s.react.delete(who); continue; }
+        if (r.waza) {
+          const f = sampleWaza(r.waza, tt, { reduced: rd }); amp.set(who, 1);
+          if (!song) { a.extra = f.pose; if (f.mouth) a.forced = f.mouth; if (f.cam.follow > 0 || f.cam.zoom !== 1 || f.cam.orbit !== 0) hint = { ...f.cam, who }; }
+          for (const m of f.marks) marks.push({ who, kind: m.kind, k: m.k, i: m.i, side: m.side, size: m.size });
+          for (const c of sfxBetween(r.waza, r.last, tt)) { sound.current.sfx(c.id, c.vol); s.sfxLog.push(c.id); } r.last = tt;
+        } else if (r.dance) {
+          amp.set(who, 1); if (!song) a.extra = fadePose(dancePose(r.dance, tt + SONG.leadIn, { beat: BEAT_NOW }, 0.7, rd, 1, who === 'self' ? 1.5 : 1), 1 - easeS((tt - (r.dur - 0.4)) / 0.4));
+          if (tt < 0.1 && !s.sfxLog.includes('dance')) s.sfxLog.push('dance');
+        } else {
+          const mo = mouthAt(r.look, tt); amp.set(who, mo.amp); if (!song) { a.extra = reactionAt(r.look, tt, rd); if (mo.state) a.forced = mo.state; }
+          for (const m of marksAt(r.marks as OldMark[], r.look.dur, tt)) marks.push({ who, kind: m.kind, k: rd ? Math.min(1, m.k) : m.k, i: m.i });
+        }
       }
-      stage.setMarks(marks);
+      // styles: temporary, they ease back to ふつう when their time is up
+      const styleOf = (who: 'self' | number): StyleParams => { const q = s.styles.get(who); return q && t < q.until ? STYLE_BY_ID[q.id].params : NORMAL; };
+      stage.setStyle('self', styleOf('self')); stage.partners.forEach((_, i) => stage.setStyle(i, styleOf(i)));
       if (song) {
-        const ts = t - song.t0; const lv = ts < 0 ? 0 : levelAt(song.plan, ts);
-        if (ts > song.plan.seconds) { const sg = song; sg.stop(); s.song = null; setSongOn(null); setLyricIdx(-1); hold('preview', false); hold('song', false); if (!sg.preview) afterSong(sg); }
+        const ts = s.freeze ?? t - song.t0; const lv = ts < 0 ? 0 : levelAt(song.plan, ts);
+        if (ts > song.plan.seconds) { const sg = song; sg.stop(); s.styles.delete(sg.singer); s.song = null; setSongOn(null); setLyricIdx(-1); hold('preview', false); hold('song', false); if (!sg.preview) afterSong(sg); }
         else {
           const li = lineIndexAt(song.plan, ts); if (li !== s.lyricN) { s.lyricN = li; setLyricIdx(li); }
-          if (stage.self) stage.self.extra = dancePose(song.plan.dance, ts, song.plan, lv, rd, 1, 1.7);
-          if (!song.preview) stage.partners.forEach((a, i) => { a.extra = dancePose(song.plan.dance, ts - 0.12 * (i + 1), song.plan, lv, rd, i % 2 ? -1 : 1); });
+          // the SINGER performs the chosen sticker + style (an intro / finish わざ, a dance, an emotion on the beat); everyone else dances the song's own dance, as before
+          const sf = song.singer === 'self'; const mine = performanceAt(song.perf, ts, { level: lv, reduced: rd, side: 1, amp: 1.7 });
+          if (stage.self) stage.self.extra = sf ? mine.pose : dancePose(song.plan.dance, ts, song.plan, lv, rd, 1, 1.7);
+          if (!song.preview) stage.partners.forEach((a, i) => { a.extra = song.singer === i ? performanceAt(song.perf, ts, { level: lv, reduced: rd, side: 1 }).pose : dancePose(song.plan.dance, ts - 0.12 * (i + 1), song.plan, lv, rd, i % 2 ? -1 : 1); });
+          const fr = sf ? mine : typeof song.singer === 'number' ? performanceAt(song.perf, ts, { level: lv, reduced: rd, side: 1 }) : mine;
+          for (const m of fr.marks) marks.push({ who: song.singer, kind: m.kind, k: m.k, i: m.i, side: m.side, size: m.size }); if (fr.cam.follow > 0 || fr.cam.zoom !== 1 || fr.cam.orbit !== 0) hint = { ...fr.cam, who: song.singer };
+          for (const c of perfSfx(song.perf, song.lastTs, ts)) { sound.current.sfx(c.id, c.vol); s.sfxLog.push(c.id); } song.lastTs = ts;
           const sg = song.singer === 'self' ? stage.self : stage.partners[song.singer]; if (sg) { sg.level = lv; sg.forced = null; }
         }
       } else if (s.talking) {
@@ -149,11 +189,12 @@ export function ChatStage(props: StageProps) {
         if (a && !rd && !(s.skip && !ln.mine)) { const k = amp.get(ln.speaker) ?? 1; a.level = tt > ln.mouth.seconds ? 0 : Math.min(1, speechLevel(ln.mouth, tt) * k); }
         if (!ln.mine && tt > ln.plan.seconds + 0.2 && s.speaker !== null) { s.speaker = null; setSpeaker(null); }
       }
+      stage.setMarks(marks); stage.setHint(hint); stage.reduced = rd; s.hint = hint as typeof s.hint;
       stage.frame(t, dt);
       if (cast.length > 1) setPlates((o) => { const n = stage.partners.map((a) => stage.project(a, -0.02)); return o.length === n.length && o.every((p, i) => Math.abs(p.x - n[i].x) < 0.5 && Math.abs(p.y - n[i].y) < 0.5) ? o : n; });
     };
     s.raf = requestAnimationFrame(loop);
-    (window as unknown as { __stage?: unknown }).__stage = { t: () => clock(), info: () => stage.info(), state: () => ({ sendMs: s.sendMs, mode: flowRef.current.mode, speaker: s.speaker, song: !!s.song, turn: s.cam.k, turnTo: s.cam.to, holds: [...s.holds], react: [...s.react.keys()].map(String) }), canvasRect: () => stage.canvas.getBoundingClientRect().toJSON(), beat: () => (s.song ? beatAt(s.song.plan, clock() - s.song.t0) : null), dance: () => s.song?.plan.dance ?? null, headRects: () => ({ partners: stage.partners.map((a) => stage.project(a, 0.95)), self: stage.self ? stage.project(stage.self, 0.95) : null, feetSelf: stage.self ? stage.project(stage.self, 0) : null, feetPartner: stage.partners[0] ? stage.project(stage.partners[0], 0) : null }) };
+    (window as unknown as { __stage?: unknown }).__stage = { t: () => clock(), info: () => stage.info(), state: () => ({ sendMs: s.sendMs, mode: flowRef.current.mode, speaker: s.speaker, song: !!s.song, turn: s.cam.k, turnTo: s.cam.to, holds: [...s.holds], react: [...s.react.keys()].map(String), reactAge: [...s.react.values()].map((r) => +(clock() - r.t0).toFixed(2)), songAge: s.song ? +(clock() - s.song.t0).toFixed(2) : null, reactKinds: [...s.react.values()].map((r) => (r.waza ? `waza:${r.waza.id}` : r.dance ? `dance:${r.dance}` : `look:${r.look.id}`)), styles: [...s.styles.entries()].map(([k, v]) => `${k}:${v.id}`), hint: s.hint, sfx: s.sfxLog.slice(-8), perf: s.song ? { kind: s.song.perf.kind, sticker: s.song.perf.sticker, style: s.song.perf.style, dance: s.song.perf.dance, segs: s.song.perf.segments.map((x) => ({ what: x.what, t0: +x.t0.toFixed(2), t1: +x.t1.toFixed(2) })), seconds: s.song.plan.seconds } : null }), canvasRect: () => stage.canvas.getBoundingClientRect().toJSON(), beat: () => (s.song ? beatAt(s.song.plan, clock() - s.song.t0) : null), dance: () => s.song?.plan.dance ?? null, headRects: () => ({ partners: stage.partners.map((a) => stage.project(a, 0.95)), self: stage.self ? stage.project(stage.self, 0.95) : null, feetSelf: stage.self ? stage.project(stage.self, 0) : null, feetPartner: stage.partners[0] ? stage.project(stage.partners[0], 0) : null }) };
     return () => cancelAnimationFrame(s.raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
@@ -161,7 +202,7 @@ export function ChatStage(props: StageProps) {
   useEffect(() => { const s = st.current; if (liveId !== null && s.sendT0 && s.line?.mine) { s.sendMs = Math.round(performance.now() - s.sendT0); s.sendT0 = 0; } }, [liveId]);
   const afterSongRef = useRef<(r: SongRun) => void>(() => undefined);
   const afterSong = (r: SongRun) => afterSongRef.current(r);
-  afterSongRef.current = (r) => { if (r.singer === 'self') { later(900, () => { say(cast[0].id, SONG_REPLY.text, SONG_REPLY.slot, false); later(2400, () => { const p = planSong(SONG_REPLY_LYRICS); startSong(p, 0, false, SONG_REPLY_LYRICS); }); }); } };
+  afterSongRef.current = (r) => { if (r.singer === 'self') { later(900, () => { say(cast[0].id, SONG_REPLY.text, SONG_REPLY.slot, false); later(2400, () => { const p = planSong(SONG_REPLY_LYRICS); startSong(p, 0, false, SONG_REPLY_LYRICS, SONG_REPLY_PERF); }); }); } };
 
   // ---- opening: the partner(s) greet ----
   useEffect(() => {
@@ -187,17 +228,28 @@ export function ChatStage(props: StageProps) {
     d.start({
       onText: (t) => { setLiveText(t); s.lastHeard = clock(); },
       onFault: (f) => { setTalking(false); setLiveText(''); hold('mic', false); micFault(f); },
-      onEnd: (t) => { setTalking(false); setLiveText(''); if (!t) { hold('mic', false); showNote('きこえなかったよ'); return; } s.sendT0 = performance.now(); sound.current.tick(990); say('me', t, s.sel, true); hold('mic', false); partnerReply(500); },
+      onEnd: (t) => { setTalking(false); setLiveText(''); if (!t) { hold('mic', false); showNote('きこえなかったよ'); return; } s.sendT0 = performance.now(); sound.current.tick(990); say('me', t, s.sel, true, s.style); hold('mic', false); partnerReply(500); },
     });
   };
   const onTalkEnd = (cancel: boolean) => { const d = st.current.dict; if (!d?.running) { setTalking(false); hold('mic', false); return; } if (cancel) { d.cancel(); setTalking(false); setLiveText(''); hold('mic', false); } else d.stop(); };
 
   // ---- actions ----
   const unlock = () => { sound.current.unlock(); };
-  const pickSticker = (id: string, from: 'row' | 'slide') => { setSel(id); st.current.sel = id; void from; if (!st.current.talking && !st.current.song) { st.current.react.set('self', { look: lookOf(id), marks: lookOf(id).marks, t0: clock() }); } };
+  /** the preview of a pick: your avatar plays the sticker with the style in the front camera (turned for the length of the reaction), then everything returns */
+  const previewPick = (stickerId: string, styleId: string) => {
+    const s = st.current; if (s.talking || s.song) return; const dur = startReact('self', stickerId, ''); setStyleFor('self', styleId, Math.max(1.4, dur) + 0.5);
+    hold('pick', true); if (s.pickTimer) clearTimeout(s.pickTimer); s.pickTimer = window.setTimeout(() => { s.pickTimer = 0; hold('pick', false); }, (Math.max(1.4, dur) + 0.5) * 1000);
+  };
+  const pickSticker = (id: string, from: 'row' | 'slide') => { setSel(id); st.current.sel = id; if (from === 'slide') return; previewPick(id, st.current.style); };
+  const pickStyle = (id: string) => { setStyleSel(id); st.current.style = id; if (mode === 'preview') { pickSongStyle(id); return; } previewPick(st.current.sel, id); };
+  // the singing preview's two rows: any sticker (おまかせ, a dance, an emotion, a わざ) and a style; while it plays, a change restarts the preview with the new choice
+  const songChoice = (sticker: string, style: string) => ({ sticker, style });
+  const restartPreview = (sticker: string, style: string) => { if (!plan) return; if (st.current.song) { st.current.song.stop(); st.current.song = null; setSongOn(null); startSong(plan, 'self', true, '', songChoice(sticker, style)); } else previewPick(sticker === AUTO_DANCE ? `dance-${plan.dance}` : sticker, style); };
+  const pickSongSticker = (id: string) => { setSongSel(id); st.current.songSel = id; restartPreview(id, st.current.style); };
+  const pickSongStyle = (id: string) => { setStyleSel(id); st.current.style = id; restartPreview(st.current.songSel, id); };
   const sendText = () => {
     const text = draft.trim(); if (!text) return; const s = st.current; s.sendT0 = performance.now(); unlock(); setDraft(''); sound.current.tick(990); inputRef.current?.blur(); dispatch({ type: 'sent' });
-    say('me', text, sel, true); partnerReply(500);
+    say('me', text, sel, true, styleSel); partnerReply(500);
   };
   const askSong = () => {
     unlock(); const c = checkLyrics(lyrics); if (!c.ok) { setNote(LYRIC_PROBLEM_JA[c.problem]); return; }
@@ -215,7 +267,7 @@ export function ChatStage(props: StageProps) {
   };
   const sendAttach = (title: string, kind: Msg['kind'], sub?: string, src?: string) => { sound.current.tick(990); addMsg({ who: 'me', kind, text: title, sub, src }); setAttach(null); dispatch({ type: 'sent' }); partnerReply(1000); };
   const back = () => { stopSong(); setNote(null); setAttach(null); inputRef.current?.blur(); if (flowS.mode === 'preview') setJob({ state: 'idle' }); dispatch({ type: 'back' }); };
-  useEffect(() => { const w = window as unknown as { __stageApi?: unknown }; w.__stageApi = { setDraft, setLyrics, sendText, askSong, playPreview, sendSong, back, dispatch, say }; });
+  useEffect(() => { const w = window as unknown as { __stageApi?: unknown }; w.__stageApi = { setDraft, setLyrics, sendText, askSong, playPreview, sendSong, back, dispatch, say, pick: (id: string) => pickSticker(id, 'row'), pickStyle, pickSong: pickSongSticker, pickSongStyle, freeze: (a: number | null) => { st.current.freeze = a; } }; });
 
   // ---- layout numbers ----
   const calm = reduced; const inKb = mode === 'kb' || mode === 'sing' || mode === 'preview';
@@ -253,8 +305,9 @@ export function ChatStage(props: StageProps) {
       {note && <div data-note role="status" style={{ position: 'absolute', left: 16, right: 16, bottom: (kb > 0 ? kb : 0) + dockH + 8, margin: '0 auto', maxWidth: 360, padding: '6px 12px', borderRadius: 12, background: C.plate, border: `2px solid ${C.cream}55`, fontSize: 14, textAlign: 'center', color: C.cream, zIndex: 8 }}>{note}</div>}
       {/* bottom UI */}
       <div ref={dockRef} data-dockwrap style={{ position: 'absolute', left: 0, right: 0, margin: '0 auto', maxWidth: box.wide ? 620 : undefined, bottom: kb > 0 && inKb ? kb : 0, zIndex: 6, pointerEvents: 'none', transition: reduced ? 'none' : 'bottom .18s ease-out' }}>
-        {mode === 'voice' && <div style={{ height: box.ui.h, position: 'relative' }}><VoiceDock variant={variant} ui={box.ui} w={Math.min(size.w, box.wide ? 620 : size.w)} h={size.h} list={stickers} sel={sel} onSel={pickSticker} talking={talking} micBlocked={micBlocked} liveText={liveText} kbHighlight={kbHint} calm={calm} onTalkStart={onTalkStart} onTalkEnd={onTalkEnd} onBlocked={() => showNote('おして はなしてね')} onSing={() => { unlock(); dispatch({ type: 'sing' }); }} onKb={() => { unlock(); setKbHint(false); dispatch({ type: 'kb' }); }} onBluena={() => { unlock(); dispatch({ type: 'bluena' }); }} onFile={(f) => { if (!f) return; pickFile(f.type.startsWith('video') ? 'video' : 'image', f); }} /></div>}
-        {mode === 'kb' && <div style={{ paddingBottom: padB, position: 'relative' }}><KbDock variant={variant} ui={box.ui} w={Math.min(size.w, box.wide ? 620 : size.w)} h={size.h} list={stickers} sel={sel} onSel={pickSticker} text={draft} setText={setDraft} inputRef={inputRef} onSend={sendText} onVoice={() => { inputRef.current?.blur(); dispatch({ type: 'voice' }); }} calm={calm} visibleH={size.h - kb} onExtra={setBarExtra} /></div>}
+        {mode === 'voice' && <div style={{ height: box.ui.h, position: 'relative' }}><VoiceDock variant={variant} ui={box.ui} w={Math.min(size.w, box.wide ? 620 : size.w)} h={size.h} list={stickers} sel={sel} onSel={pickSticker} styles={styles} styleSel={styleSel} onStyle={pickStyle} talking={talking} micBlocked={micBlocked} liveText={liveText} kbHighlight={kbHint} calm={calm} onTalkStart={onTalkStart} onTalkEnd={onTalkEnd} onBlocked={() => showNote('おして はなしてね')} onSing={() => { unlock(); dispatch({ type: 'sing' }); }} onKb={() => { unlock(); setKbHint(false); dispatch({ type: 'kb' }); }} onBluena={() => { unlock(); dispatch({ type: 'bluena' }); }} onFile={(f) => { if (!f) return; pickFile(f.type.startsWith('video') ? 'video' : 'image', f); }} /></div>}
+        {mode === 'kb' && <div style={{ paddingBottom: padB, position: 'relative' }}><KbDock variant={variant} ui={box.ui} w={Math.min(size.w, box.wide ? 620 : size.w)} h={size.h} list={stickers} sel={sel} onSel={pickSticker} styles={styles} styleSel={styleSel} onStyle={pickStyle} text={draft} setText={setDraft} inputRef={inputRef} onSend={sendText} onVoice={() => { inputRef.current?.blur(); dispatch({ type: 'voice' }); }} calm={calm} visibleH={size.h - kb} onExtra={setBarExtra} /></div>}
+        {mode === 'preview' && job.state === 'ready' && <PerfRows styles={styles} styleSel={styleSel} onStyle={pickSongStyle} list={songStickers} sel={songSel} onSel={pickSongSticker} w={Math.min(size.w, box.wide ? 620 : size.w)} variant={variant} />}
         {mode !== 'voice' && mode !== 'kb' && <div style={{ padding: `0 10px ${padB}px`, pointerEvents: 'auto' }}>{plate()}</div>}
       </div>
       {!ready && <div data-loading style={{ position: 'absolute', left: 0, right: 0, top: box.convBottom + 60, textAlign: 'center', color: C.lav, fontSize: 15 }}>…</div>}
@@ -281,7 +334,7 @@ export function ChatStage(props: StageProps) {
           {(job.state === 'checking' || job.state === 'generating') && <><span className="cs-spin"><Crescent size={20} /></span><span style={{ flex: 1, fontSize: 16 }}>{JOB_JA[job.state]}</span><CmdButton text="やめる" onClick={back} wide style={{ border: `2px solid ${C.lav}` }} /></>}
           {job.state === 'ready' && plan && <>
             <button aria-label={songOn ? 'ていし' : 'さいせい'} data-play onClick={playPreview} style={roundBtn}>{songOn ? <svg width="20" height="20" viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="2" fill={C.night} /></svg> : <svg width="20" height="20" viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z" fill={C.night} /></svg>}</button>
-            <div style={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: 1.4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}><div>{Math.round(plan.seconds)}びょう{size.w >= 380 ? ` ${DANCE_JA[plan.dance]}` : ''}</div><div style={{ color: C.lav, fontSize: 12 }}>マナ {(songPriceTenths(plan.seconds) / 10).toFixed(1)} / {(balance / 10).toFixed(1)}</div></div>
+            <div style={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: 1.4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}><div>{Math.round(plan.seconds)}びょう{size.w >= 380 ? ` ${songSel === AUTO_DANCE ? DANCE_JA[plan.dance] : extraItem(songSel)?.name ?? stickerName(songSel)}` : ''}</div><div style={{ color: C.lav, fontSize: 12 }}>マナ {(songPriceTenths(plan.seconds) / 10).toFixed(1)} / {(balance / 10).toFixed(1)}</div></div>
             <CmdButton text="なおす" onClick={() => { stopSong(); setJob({ state: 'idle' }); dispatch({ type: 'back' }); }} wide style={{ border: `2px solid ${C.lav}` }} />
             <CmdButton text="おくる" data-send-song onClick={sendSong} wide on />
           </>}

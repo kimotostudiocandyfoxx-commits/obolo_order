@@ -3,21 +3,21 @@
 // SPEAKING (the camera orbits to the partner's side and dollies IN: your avatar large, seen from the front; the partner is a sliver at the left edge) and SINGING (the same shot a little wider so the dance fits).
 // Pure functions, tested.
 export type Vp = { w: number; h: number; safeTop: number; safeBottom: number };
-export type Ui = { mic: number; btn: number; gap: number; car: number; row: number; bottom: number; h: number };
+export type Ui = { mic: number; btn: number; gap: number; car: number; row: number; bottom: number; h: number; /** height of the style row above the sticker row (0 = none) */ style: number };
 export type StageBox = { top: number; height: number; width: number; wide: boolean; /** screen y where the conversation area ends (the heads start just below) */ convBottom: number; /** conversation area height */ convH: number; ui: Ui; kbBar: number; /** screen y of the partner's feet (just above the sticker row) */ feetY: number; /** the partner's figure height in px */ figH: number };
 
 /** the bottom UI (mic row + sticker row) measured from the old chat's composer: mic 88 (80 on short screens), side buttons 52-56, sticker row 64-68 (+ `labelH`: room for the sticker names) */
-export function uiMetrics(w: number, h: number, safeBottom: number, labelH = 0): Ui {
+export function uiMetrics(w: number, h: number, safeBottom: number, labelH = 0, styleH = 0): Ui {
   const short = h < 700; const narrow = w < 380;
   const mic = short ? 80 : 88; const btn = narrow ? 52 : 56; const gap = narrow ? 6 : 10; const car = (short ? 60 : 68) + labelH; const bottom = Math.max(10, safeBottom);
   const row = mic + 8;
-  return { mic, btn, gap, car, row, bottom, h: bottom + row + car + 4 };
+  return { mic, btn, gap, car, row, bottom, h: bottom + row + car + styleH + 4, style: styleH };
 }
 export const KB_BAR = 58;
 /** composition numbers (revision 3): the conversation is the upper CONV_FRAC of the screen (it only needs the newest 2-3 lines; the history scrolls under them), the avatars get everything below it down to the sticker row */
-export const CONV_FRAC = 0.38; export const CONV_FRAC_WIDE = 0.34;
-export function stageBox(vp: Vp, labelH = 0): StageBox {
-  const wide = vp.w >= 700; const top = vp.safeTop + 44; const ui = uiMetrics(vp.w, vp.h, vp.safeBottom, labelH);
+export const CONV_FRAC = 0.35; export const CONV_FRAC_WIDE = 0.34;
+export function stageBox(vp: Vp, labelH = 0, styleH = 0): StageBox {
+  const wide = vp.w >= 700; const top = vp.safeTop + 44; const ui = uiMetrics(vp.w, vp.h, vp.safeBottom, labelH, styleH);
   const feetY = vp.h - ui.h - 6; // the partner's feet stand just above the sticker row
   let convBottom = Math.round(Math.max(top + 130, vp.h * (wide ? CONV_FRAC_WIDE : CONV_FRAC)));
   const figH = Math.max(150, Math.min(feetY - (convBottom + 8), wide ? 440 : 330)); convBottom = Math.max(convBottom, Math.round(feetY - figH - 8)); // a capped figure (iPad) leaves the room to the conversation
