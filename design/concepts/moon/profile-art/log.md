@@ -622,3 +622,8 @@
 - 2026-12-28T09:25 gate: frprops: image ok ¥7.63 (cost field 0.049247) 1536x1024, 170306 bytes (ledger ¥1169.25)
 - 2026-12-28T09:25 gate: frui: image ok ¥8.56 (cost field 0.055228) 1024x1536, 399322 bytes (ledger ¥1177.81)
 - 2026-12-28T09:25 gate: run done: ¥67.6; ledger ¥1177.81 of ¥1320
+- 2026-12-28T09:51 h3d: 3 job(s) to make: ah-cat-afro2, ah-cat-ahoge2, ah-cat-braids2; estimate ¥25.8; run cap ¥26; ledger ¥332.71; total cap ¥360
+- 2026-12-28T09:52 h3d: ah-cat-afro2: image ok ¥8.64 (cost field 0.055728) 1536x1024, 161738 bytes (ledger ¥341.35)
+- 2026-12-28T09:52 h3d: ah-cat-ahoge2: image ok ¥8.65 (cost field 0.055788) 1536x1024, 158596 bytes (ledger ¥350)
+- 2026-12-28T09:53 h3d: ah-cat-braids2: image ok ¥8.64 (cost field 0.055763) 1536x1024, 146580 bytes (ledger ¥358.64)
+- 2026-12-28T09:53 h3d: run done: ¥25.9; ledger ¥358.64 of ¥360
