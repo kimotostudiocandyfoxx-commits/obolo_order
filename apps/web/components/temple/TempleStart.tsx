@@ -36,6 +36,8 @@ const DOOR = { x: 0, z: -25.6 };
 const TOP = new THREE.Vector3();
 const HERO_FACE_WEST = (3 * Math.PI) / 2;
 const ease3 = (k: number) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
+/** streamed while the member reads MONBAN and types (the gate is up): the hall's generated pieces, the rocket and the default animal, one after the other at low priority (the browser cache serves them to the hall's loaders) */
+const HALL_PREFETCH = ['/temple/hall/column.webp', '/temple/hall/floor.webp', '/temple/hall/dais.glb', '/temple/hall/arch.glb', '/temple/hall/ped.glb', '/temple/hall/lamp.glb', '/temple/hall/banner.webp', '/temple/hall/medallion.webp', '/temple/hall/heart.glb', '/temple/hall/crystal.glb', '/temple/hall/book.webp', '/lab/moon/rocket_door.glb', '/animal3d/cat.glb', '/animal3d/cat.maskA.png', '/animal3d/cat.maskB.png', '/animal3d/cat.maskC.png', '/animal3d/cat.stats.json'];
 type Mode = 'fp' | 'room' | 'blend' | 'overhead';
 declare global { interface Window { __tstart?: { state: () => StartState; mode: () => Mode; rig: () => FpState; teleportRig: (x: number, z: number, yaw?: number) => void; world: () => TempleWorld | null; stats: () => Record<string, number | string | boolean>; room: () => Room | null; dispatch: (e: Ev) => void } } }
 
@@ -174,6 +176,13 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   }, [areaId, retry, forceFallback]);
   useEffect(() => { if (ready && stRef.current.step !== 'fitting') { const t = window.setTimeout(() => { if (!trans.current) setFade(false); }, 80); return () => window.clearTimeout(t); } }, [ready]);
 
+  useEffect(() => {
+    if (!ready || areaId !== 'gate' || light || params.get('prefetch') === '0') return;
+    let stop = false;
+    void (async () => { for (const u of HALL_PREFETCH) { if (stop) return; try { await fetch(u, { cache: 'force-cache', priority: 'low' } as RequestInit); } catch { /* offline: the hall loads them itself */ } } })();
+    return () => { stop = true; };
+  }, [ready, areaId, light, params]);
+
   // ---------------------------------------------------------------- the animal (the avatar): loaded once per animal, recoloured in place
   const getAnimal = useCallback(async (a: Avatar): Promise<Animal3d> => {
     let an = animalCache.current.get(a.animal);
@@ -238,7 +247,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         if (s.step === 'gate') {
           const d = Math.hypot(MONBAN_SPOT.x - r.x, MONBAN_SPOT.z - r.z);
           setPrompt((p) => (d < 4.6 ? (p === 'talk' ? p : 'talk') : p === 'talk' ? null : p));
-          if (d < 2.7) { setPrompt(null); goal.current = null; setDialog(true); dispatch({ t: 'near-monban' }); }
+          if (d < 2.7) { setPrompt(null); setHint(false); goal.current = null; setDialog(true); dispatch({ t: 'near-monban' }); }
         } else if (s.step === 'path') {
           if (r.z < DOOR.z && Math.abs(r.x) < 2.4) void goDoor();
         } else if (s.step === 'hall') {

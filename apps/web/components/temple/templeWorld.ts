@@ -313,7 +313,7 @@ export function createTempleWorld(o: TempleOpts) {
       camPos.copy(ov.pos); camLook.copy(ov.look);
       const f = ov.fov ?? camCfg.fov; if (Math.abs(cam.fov - f) > 1e-3) { cam.fov = f; cam.updateProjectionMatrix(); }
       BEND.uBend.value = BEND_BASE * (ov.bend ?? 1);
-    } else if (BEND.uBend.value !== BEND_BASE) BEND.uBend.value = BEND_BASE;
+    } else if (o.camBlend && BEND.uBend.value !== BEND_BASE) BEND.uBend.value = BEND_BASE; // only a host that drives the camera ever changes it
     cam.position.copy(camPos);
     cam.lookAt(camLook);
   }
