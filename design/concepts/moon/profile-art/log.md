@@ -627,3 +627,11 @@
 - 2026-12-28T09:52 h3d: ah-cat-ahoge2: image ok ¥8.65 (cost field 0.055788) 1536x1024, 158596 bytes (ledger ¥350)
 - 2026-12-28T09:53 h3d: ah-cat-braids2: image ok ¥8.64 (cost field 0.055763) 1536x1024, 146580 bytes (ledger ¥358.64)
 - 2026-12-28T09:53 h3d: run done: ¥25.9; ledger ¥358.64 of ¥360
+- 2026-12-28T10:09 h3d: 6 job(s) to make: ah-cat-capbeanie, ah-cat-capcap, ah-cat-capberet, ah-cat-setbeanie, ah-cat-setcap, ah-cat-setberet; estimate ¥51.9; run cap ¥52; ledger ¥358.64; total cap ¥420
+- 2026-12-28T10:09 h3d: ah-cat-capbeanie: image ok ¥8.61 (cost field 0.055568) 1536x1024, 151812 bytes (ledger ¥367.25)
+- 2026-12-28T10:10 h3d: ah-cat-capcap: image ok ¥8.63 (cost field 0.055688) 1536x1024, 135940 bytes (ledger ¥375.88)
+- 2026-12-28T10:10 h3d: ah-cat-capberet: image ok ¥8.61 (cost field 0.055548) 1536x1024, 147642 bytes (ledger ¥384.49)
+- 2026-12-28T10:11 h3d: ah-cat-setbeanie: image ok ¥8.68 (cost field 0.055978) 1536x1024, 173534 bytes (ledger ¥393.17)
+- 2026-12-28T10:11 h3d: ah-cat-setcap: image ok ¥8.69 (cost field 0.056058) 1536x1024, 165110 bytes (ledger ¥401.86)
+- 2026-12-28T10:12 h3d: ah-cat-setberet: image ok ¥8.66 (cost field 0.055893) 1536x1024, 154870 bytes (ledger ¥410.52)
+- 2026-12-28T10:12 h3d: run done: ¥51.9; ledger ¥410.52 of ¥420

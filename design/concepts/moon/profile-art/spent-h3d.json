@@ -1,5 +1,5 @@
 {
- "yen": 358.64,
+ "yen": 410.52,
  "entries": [
   {
    "id": "humansheet",
@@ -198,6 +198,42 @@
    "kind": "image",
    "yen": 8.64,
    "usd": 0.055763
+  },
+  {
+   "id": "ah-cat-capbeanie",
+   "kind": "image",
+   "yen": 8.61,
+   "usd": 0.055568
+  },
+  {
+   "id": "ah-cat-capcap",
+   "kind": "image",
+   "yen": 8.63,
+   "usd": 0.055688
+  },
+  {
+   "id": "ah-cat-capberet",
+   "kind": "image",
+   "yen": 8.61,
+   "usd": 0.055548
+  },
+  {
+   "id": "ah-cat-setbeanie",
+   "kind": "image",
+   "yen": 8.68,
+   "usd": 0.055978
+  },
+  {
+   "id": "ah-cat-setcap",
+   "kind": "image",
+   "yen": 8.69,
+   "usd": 0.056058
+  },
+  {
+   "id": "ah-cat-setberet",
+   "kind": "image",
+   "yen": 8.66,
+   "usd": 0.055893
   }
  ],
  "capYen": 150
