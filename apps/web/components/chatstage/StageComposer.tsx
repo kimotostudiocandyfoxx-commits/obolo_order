@@ -8,6 +8,7 @@ import { MIC, createMicMode, type MicCfg, type MicEvent, type MicStyle } from '@
 import { CAR_NEAR, CAR_SLOP, carOpacity, carScale, carX, dragPos, nearestIdx, settleIdx, tapIdx, STRIP_RAISE, STRIP_TAP } from '@/lib/moonchat/stripSel';
 import { FIELD_LINE, FIELD_MIN, FIELD_PAD_V, fieldHeight, maxLinesFor } from '@/lib/moonchat/fieldGrow';
 import type { StickerSlot } from '@/lib/moonchat/stickers';
+import { STYLE_CHIP_H, STYLE_ROW_H, type RowItem, type StyleItem } from '@/lib/chatstage/rows';
 import { BtnArt, PAINT, INK, blobPath, crossGlyph, kbGlyph, micGlyph, phoneGlyph, planeGlyph, type BtnState } from '@/components/moonchat/ButtonArt';
 import { BluenaButton } from '@/components/moonchat/BluenaButton';
 import { BrushPlate } from '@/components/moonchat/BrushPlate';
@@ -31,6 +32,26 @@ export function Medal({ slot, size, edge = 2 }: { slot: StickerSlot | null; size
   );
 }
 
+/** the drawn glyphs of the ダンス / わざ chips (24 x 24 viewBox, flat ink strokes; the emotion chips keep the old round picture) */
+const GLYPH: Record<string, string> = {
+  auto: 'M12 4 V13 M12 13 a3 3 0 1 1 -3 -3 M12 4 L17 6', sway: 'M8 5 C4 12 12 12 8 19 M16 5 C12 12 20 12 16 19', step: 'M5.6 16 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 M13.6 8 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0', bounce: 'M3 18 Q7.5 4 12 18 Q16.5 4 21 18', wave: 'M4 6 L9 18 L14 6 L19 18',
+  spin: 'M12 4 A8 8 0 1 1 4 12 M4 12 l-2.5 -3 M4 12 l3 -2.2', pop: 'M12 20 V6 M6 11 L12 5 L18 11',
+  'jump-dogeza': 'M8 18 V6 M4.5 9.5 L8 6 L11.5 9.5 M16 6 V18 M12.5 14.5 L16 18 L19.5 14.5', 'spin-pose': 'M12 3 L14.6 9.2 L21 9.8 L16.2 14 L17.6 20.5 L12 17 L6.4 20.5 L7.8 14 L3 9.8 L9.4 9.2 Z', zukkoke: 'M6 6 L18 18 M6 18 H18', doya: 'M12 3 V21 M3 12 H21 M6 6 L18 18 M18 6 L6 18',
+  hirahira: 'M5 19 C5 9 11 4 19 5 C19 13 13 19 5 19 Z M5 19 L14 10', bikkuri: 'M12 4 V14 M12 18.5 V19.5', guts: 'M7 10 h10 v8 h-10 z M9 10 V6 M12 10 V5 M15 10 V6', nemunemu: 'M6 6 H14 L6 14 H14 M15 15 H20 L15 20 H20', jitabata: 'M3 17 L7 9 L11 17 L15 9 L19 17', ojigi: 'M8 4 V11 Q8 18 17 18',
+};
+/** a round chip picture for the ダンス (lavender) and わざ (gold) stickers: a flat drawn glyph, no art needed */
+export function GlyphMedal({ glyph, size, kind, edge = 2 }: { glyph: string; size: number; kind: 'dance' | 'waza'; edge?: number }) {
+  return (
+    <div style={{ width: size, height: size, borderRadius: '50%', border: `${edge}px solid #fff6de`, boxShadow: `0 0 0 2px ${INK}`, background: kind === 'waza' ? '#ffd978' : '#cfc6ff', position: 'relative', boxSizing: 'border-box', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <svg width={size * 0.66} height={size * 0.66} viewBox="0 0 24 24" fill="none" stroke={INK} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={GLYPH[glyph] ?? GLYPH.pop} /></svg>
+    </div>
+  );
+}
+const GOLD = '#e8b53a'; const LILAC = '#a99be0';
+const medalOf = (s: RowItem, size: number, edge?: number) => (s.kind === 'emotion' ? <Medal slot={s.slot ?? null} size={size} edge={edge} /> : <GlyphMedal glyph={s.glyph ?? s.id} kind={s.kind} size={size} edge={edge} />);
+/** the frame of a chip that is not the chosen one: gold for わざ, lilac for ダンス, plain ink for emotions; the わざ also carry a small star */
+const frameOf = (s: RowItem, chosen: boolean): string => (chosen ? `0 0 0 3px ${PAINT}, 0 0 0 5px ${INK}` : s.kind === 'waza' ? `0 0 0 2px ${INK}, 0 0 0 4px ${GOLD}` : s.kind === 'dance' ? `0 0 0 2px ${INK}, 0 0 0 4px ${LILAC}` : `0 0 0 2px ${INK}`);
+
 /** the three ways to show the sticker names (owner review 3; compare with ?stickerlabel=v1|v2|v3 in the lab): v1 = a tiny caption under each round icon, v2 = camera-dial: the chosen name above the row, v3 = icon + name chips */
 export type LabelVariant = 'v1' | 'v2' | 'v3';
 export const LABEL_DEFAULT: LabelVariant = 'v3';
@@ -40,7 +61,7 @@ const HALO = { WebkitTextStroke: `2.5px ${C.night}`, paintOrder: 'stroke fill' }
 const chipW = (name: string) => 8 + 30 + 6 + [...name].length * 13 + 10;
 
 /** the swipeable sticker row: the centre one is chosen (big, painted ring); swipe sideways, it snaps; a tap on one brings it to the centre. The names: see LabelVariant */
-export function StickerRow({ list, sel, onSel, w, h, pos: ext, variant = LABEL_DEFAULT }: { list: StickerSlot[]; sel: string; onSel: (id: string, from: 'row' | 'slide') => void; w: number; h: number; /** set by the mic's slide */ pos?: number; variant?: LabelVariant }) {
+export function StickerRow({ list, sel, onSel, w, h, pos: ext, variant = LABEL_DEFAULT }: { list: RowItem[]; sel: string; onSel: (id: string, from: 'row' | 'slide') => void; w: number; h: number; /** set by the mic's slide */ pos?: number; variant?: LabelVariant }) {
   const selIdx = Math.max(0, list.findIndex((s) => s.id === sel));
   const [pos, setPos] = useState(selIdx); const [drag, setDrag] = useState(false); const posRef = useRef(pos); posRef.current = pos;
   const d = useRef<{ x: number; pos: number; moved: boolean; s: { x: number; t: number }[] } | null>(null);
@@ -48,7 +69,7 @@ export function StickerRow({ list, sel, onSel, w, h, pos: ext, variant = LABEL_D
   useEffect(() => { if (ext !== undefined && !d.current) setPos(ext); }, [ext]);
   const v3 = variant === 'v3'; const sc = v3 ? 1 : Math.min(1, h / (variant === 'v2' ? 92 : 88));
   // chips (v3): centres by cumulative width; the position between two chips is interpolated
-  const chips = useMemo(() => { let x = 0; return list.map((s) => { const wd = chipW(s.name ?? s.id); const c = x + wd / 2; x += wd + 6; return { wd, c }; }); }, [list]);
+  const chips = useMemo(() => { let x = 0; return list.map((s) => { const wd = chipW(s.name ?? s.id) + (s.kind === 'waza' ? 6 : 0); const c = x + wd / 2; x += wd + 6; return { wd, c }; }); }, [list]);
   const cAt = (t: number) => { const i = Math.max(0, Math.min(list.length - 1, Math.floor(t))); const j = Math.min(list.length - 1, i + 1); const f = Math.max(0, Math.min(1, t - i)); return chips[i].c + (chips[j].c - chips[i].c) * f; };
   const avgPitch = v3 ? (chips[chips.length - 1].c - chips[0].c) / Math.max(1, list.length - 1) : CAR_NEAR;
   const xOf = (i: number) => (v3 ? cAt(i) - cAt(pos) : carX(i - pos));
@@ -72,10 +93,10 @@ export function StickerRow({ list, sel, onSel, w, h, pos: ext, variant = LABEL_D
           if (v3) {
             const cw = chips[i].wd; const op = Math.max(0.35, 1 - 0.22 * Math.abs(o));
             return (
-              <div key={s.id} data-slot={s.id} data-chosen={sel === s.id ? 1 : 0} data-center={c ? 1 : 0} data-car-it role="button" aria-label={name} aria-pressed={sel === s.id} title={name}
+              <div key={s.id} data-slot={s.id} data-kind={s.kind} data-chosen={sel === s.id ? 1 : 0} data-center={c ? 1 : 0} data-car-it role="button" aria-label={name} aria-pressed={sel === s.id} title={name}
                 style={{ position: 'absolute', left: `calc(50% + ${x}px)`, top: '50%', width: cw, height: 44, marginLeft: -cw / 2, marginTop: -22, opacity: op, zIndex: c ? 2 : 1, transition: drag ? 'none' : 'left 260ms cubic-bezier(.3,.8,.3,1), opacity 200ms', display: 'flex', alignItems: 'center' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', height: 40, boxSizing: 'border-box', padding: '0 10px 0 5px', borderRadius: 20, background: c ? C.night : '#fff6de', color: c ? C.cream : C.night, boxShadow: c ? `0 0 0 3px ${PAINT}, 0 0 0 5px ${INK}` : `0 0 0 2px ${INK}`, fontFamily: FONT, fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>
-                  <Medal slot={s} size={30} edge={2} /><span>{name}</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', height: 40, boxSizing: 'border-box', padding: '0 10px 0 5px', borderRadius: 20, background: c ? C.night : '#fff6de', color: c ? C.cream : C.night, boxShadow: frameOf(s, c), fontFamily: FONT, fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', position: 'relative' }}>
+                  {medalOf(s, 30, 2)}<span>{name}</span>{s.kind === 'waza' && <svg data-waza-mark aria-hidden width="13" height="13" viewBox="0 0 24 24" style={{ position: 'absolute', right: 8, top: -4 }}><path d="M12 1 L15 9 L23 9.5 L17 14.5 L19 22.5 L12 18 L5 22.5 L7 14.5 L1 9.5 L9 9 Z" fill={GOLD} stroke={INK} strokeWidth="2.4" strokeLinejoin="round" /></svg>}
                 </span>
               </div>
             );
@@ -85,7 +106,7 @@ export function StickerRow({ list, sel, onSel, w, h, pos: ext, variant = LABEL_D
             <div key={s.id} data-slot={s.id} data-chosen={sel === s.id ? 1 : 0} data-center={c ? 1 : 0} data-car-it role="button" aria-label={name} aria-pressed={sel === s.id} title={name}
               style={{ position: 'absolute', left: `calc(50% + ${x}px)`, top: hitTop, width: 54, height: hitH, marginLeft: -27, opacity: carOpacity(o), zIndex: c ? 2 : 1, transition: drag ? 'none' : 'left 260ms cubic-bezier(.3,.8,.3,1), opacity 200ms' }}>
               <div style={{ position: 'absolute', left: 5, top: medalTop - hitTop - STRIP_TAP / 2, width: STRIP_TAP, height: STRIP_TAP, transform: `scale(${carScale(o)})`, filter: c ? undefined : 'saturate(.8)', transition: drag ? 'none' : 'transform 260ms cubic-bezier(.3,.8,.3,1)' }}>
-                <Medal slot={s} size={STRIP_TAP} />
+                {medalOf(s, STRIP_TAP)}
                 {c && <svg aria-hidden viewBox="0 0 100 100" width={STRIP_TAP * 1.2} height={STRIP_TAP * 1.2} style={{ position: 'absolute', left: -STRIP_TAP * 0.1, top: -STRIP_TAP * 0.1, pointerEvents: 'none', overflow: 'visible' }}><path d={blobPath(11, 46.5, 0.03)} fill="none" stroke={INK} strokeWidth="10.5" strokeLinejoin="round" /><path d={blobPath(11, 46.5, 0.03)} fill="none" stroke={PAINT} strokeWidth="6.5" strokeLinejoin="round" strokeLinecap="round" strokeDasharray="268 7" /></svg>}
               </div>
               {variant === 'v1' && Math.abs(o) <= 1.5 && <span data-caption style={{ position: 'absolute', left: -14, right: -14, top: 73 - hitTop, textAlign: 'center', fontFamily: FONT, fontSize: c ? 12 : 11, fontWeight: c ? 800 : 600, lineHeight: '14px', color: C.cream, whiteSpace: 'nowrap', opacity: Math.abs(o) > 1 ? 0.6 : 1, ...HALO, pointerEvents: 'none' }}>{name}</span>}
@@ -97,8 +118,37 @@ export function StickerRow({ list, sel, onSel, w, h, pos: ext, variant = LABEL_D
   );
 }
 
+/** the style row: small chips (36 px) in a 44 px row (the padding is the hit area); only ふつう in the product. It scrolls sideways when it does not fit; nothing is hidden behind it. */
+export function StyleRow({ items, sel, onSel, w }: { items: StyleItem[]; sel: string; onSel: (id: string) => void; w: number }) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  // the chosen chip is always in view (a style picked from the other row, or at the end of a long list)
+  useEffect(() => { const row = rowRef.current; const el = row?.querySelector<HTMLElement>('[data-chosen="1"]'); if (!row || !el) return; const l = el.offsetLeft - 16, r = el.offsetLeft + el.offsetWidth + 16; if (l < row.scrollLeft) row.scrollLeft = l; else if (r > row.scrollLeft + row.clientWidth) row.scrollLeft = r - row.clientWidth; }, [sel]);
+  return (
+    <div ref={rowRef} data-style-row role="group" aria-label="スタイル" style={{ width: w, height: STYLE_ROW_H, display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px', boxSizing: 'border-box', overflowX: 'auto', scrollbarWidth: 'none', touchAction: 'pan-x', pointerEvents: 'auto', maskImage: 'linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%)', WebkitMaskImage: 'linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%)' }}>
+      {items.map((it, n) => {
+        const on = sel === it.id;
+        return (
+          <button key={it.id} data-style={it.id} data-chosen={on ? 1 : 0} aria-pressed={on} aria-label={it.name} onClick={() => onSel(it.id)} style={{ ...reset, height: STYLE_ROW_H, padding: '4px 0', display: 'flex', alignItems: 'center', marginLeft: n === 0 ? 'auto' : 0, marginRight: n === items.length - 1 ? 'auto' : 0 }}>
+            <span style={{ height: STYLE_CHIP_H, minWidth: 56, padding: '0 14px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 11, fontFamily: FONT, fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', background: on ? '#fff6de' : 'rgba(29,22,51,.86)', color: on ? C.night : C.cream, boxShadow: on ? `0 0 0 3px ${PAINT}, 0 0 0 5px ${INK}` : `0 0 0 2px ${C.lav}88` }}>{it.name}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+/** the two rows over a panel (the singing preview): style row + the sticker row (with おまかせ and the dances) */
+export function PerfRows(p: { styles: StyleItem[]; styleSel: string; onStyle: (id: string) => void; list: RowItem[]; sel: string; onSel: (id: string, from: 'row' | 'slide') => void; w: number; variant?: LabelVariant }) {
+  const rowH = 48; const w = Math.min(p.w - 8, 340);
+  return (
+    <div data-perf-rows style={{ pointerEvents: 'none', fontFamily: FONT }}>
+      <div style={{ display: 'flex', justifyContent: 'center' }}><StyleRow items={p.styles} sel={p.styleSel} onSel={p.onStyle} w={w} /></div>
+      <div style={{ display: 'flex', justifyContent: 'center', height: rowH, pointerEvents: 'auto' }}><StickerRow list={p.list} sel={p.sel} onSel={p.onSel} w={w} h={rowH} variant={p.variant} /></div>
+    </div>
+  );
+}
+
 export type VoiceProps = {
-  ui: Ui; w: number; h: number; list: StickerSlot[]; sel: string; onSel: (id: string, from: 'row' | 'slide') => void;
+  ui: Ui; w: number; h: number; list: RowItem[]; sel: string; onSel: (id: string, from: 'row' | 'slide') => void; styles: StyleItem[]; styleSel: string; onStyle: (id: string) => void;
   variant?: LabelVariant; talking: boolean; micBlocked: boolean; micStyle?: MicStyle; liveText: string; kbHighlight?: boolean; calm: boolean;
   onTalkStart: () => void; onTalkEnd: (cancel: boolean) => void; onBlocked: () => void;
   onSing: () => void; onKb: () => void; onBluena: () => void; onFile: (f: File | undefined) => void;
@@ -107,7 +157,7 @@ export type VoiceProps = {
 export function VoiceDock(p: VoiceProps) {
   const { ui } = p; const [pressing, setPressing] = useState(false); const [latched, setLatched] = useState(false); const [held, setHeld] = useState(false); const [cancelArmed, setCancelArmed] = useState(false);
   const [rowPos, setRowPos] = useState<number | undefined>(undefined);
-  const micCfg = useRef<MicCfg>({ ...MIC, cancelDy: -(ui.mic / 2 + ui.car + 16) }); micCfg.current.cancelDy = -(ui.mic / 2 + ui.car + 16);
+  const micCfg = useRef<MicCfg>({ ...MIC, cancelDy: -(ui.mic / 2 + ui.car + ui.style + 16) }); micCfg.current.cancelDy = -(ui.mic / 2 + ui.car + ui.style + 16);
   const mic = useRef(createMicMode(p.micStyle ?? 'both', () => performance.now(), micCfg.current)); const timer = useRef<number | null>(null);
   const selIdx = Math.max(0, p.list.findIndex((s) => s.id === p.sel)); const idxRef = useRef(selIdx); idxRef.current = selIdx;
   const feed = (evs: MicEvent[]) => {
@@ -137,7 +187,8 @@ export function VoiceDock(p: VoiceProps) {
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: ui.bottom + ui.row, height: ui.car, display: 'flex', justifyContent: 'center', alignItems: 'center', pointerEvents: 'auto' }}>
         <StickerRow list={p.list} sel={p.sel} onSel={p.onSel} w={carW} h={ui.car} pos={rowPos} variant={p.variant} />
       </div>
-      {p.talking && <div data-cancel-cloud onClick={latched ? () => feed(mic.current.cancelTake()) : undefined} style={{ position: 'absolute', left: '50%', marginLeft: -110, bottom: ui.bottom + ui.row + ui.car + 4, width: 220, pointerEvents: latched ? 'auto' : 'none' }}><CancelCloud w={220} armed={cancelArmed} /></div>}
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: ui.bottom + ui.row + ui.car, height: ui.style, display: 'flex', justifyContent: 'center', alignItems: 'center', pointerEvents: 'none' }}><StyleRow items={p.styles} sel={p.styleSel} onSel={p.onStyle} w={carW} /></div>
+      {p.talking && <div data-cancel-cloud onClick={latched ? () => feed(mic.current.cancelTake()) : undefined} style={{ position: 'absolute', left: '50%', marginLeft: -110, bottom: ui.bottom + ui.row + ui.car + ui.style + 4, width: 220, pointerEvents: latched ? 'auto' : 'none' }}><CancelCloud w={220} armed={cancelArmed} /></div>}
       <div data-row style={{ position: 'absolute', left: 0, right: 0, bottom: ui.bottom, height: ui.row, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: ui.gap, pointerEvents: 'none' }}>
         {latched ? <>
           <button data-mic-cancel aria-label="とりけし" onClick={() => feed(mic.current.cancelTake())} style={{ ...reset, width: btn, height: btn, pointerEvents: 'auto' }}><BtnArt kind="cancel" size={btn} glyph={crossGlyph} label="とりけし" calm={p.calm} /></button>
@@ -161,7 +212,7 @@ export function VoiceDock(p: VoiceProps) {
   );
 }
 
-export type KbProps = { variant?: LabelVariant; ui: Ui; w: number; h: number; list: StickerSlot[]; sel: string; onSel: (id: string, from: 'row' | 'slide') => void; text: string; setText: (t: string) => void; inputRef: RefObject<HTMLTextAreaElement | null>; onSend: () => void; onVoice: () => void; calm: boolean; visibleH: number; onExtra?: (n: number) => void };
+export type KbProps = { variant?: LabelVariant; ui: Ui; w: number; h: number; list: RowItem[]; sel: string; onSel: (id: string, from: 'row' | 'slide') => void; styles: StyleItem[]; styleSel: string; onStyle: (id: string) => void; text: string; setText: (t: string) => void; inputRef: RefObject<HTMLTextAreaElement | null>; onSend: () => void; onVoice: () => void; calm: boolean; visibleH: number; onExtra?: (n: number) => void };
 /** keyboard mode: the sticker row stays; under it the field (grows with its text) between the mic (back to voice) and the send button */
 export function KbDock(p: KbProps) {
   const [fh, setFh] = useState(FIELD_MIN); const rowH = p.ui.car - 6;
@@ -171,6 +222,7 @@ export function KbDock(p: KbProps) {
   const can = !!p.text.trim();
   return (
     <div data-dock="kb" style={{ position: 'relative', pointerEvents: 'none', fontFamily: FONT }}>
+      <div style={{ display: 'flex', justifyContent: 'center', height: p.ui.style, pointerEvents: 'none' }}><StyleRow items={p.styles} sel={p.styleSel} onSel={p.onStyle} w={Math.min(p.w - 8, 340)} /></div>
       <div style={{ display: 'flex', justifyContent: 'center', height: rowH, pointerEvents: 'auto' }}><StickerRow list={p.list} sel={p.sel} onSel={p.onSel} w={Math.min(p.w - 8, 340)} h={rowH} variant={p.variant} /></div>
       <div data-textbar style={{ display: 'flex', gap: 6, alignItems: 'flex-end', padding: '4px 12px 6px', pointerEvents: 'auto' }}>
         <button data-mic-back aria-label="はなす" onClick={p.onVoice} style={{ ...reset, width: 48, height: 48 }}><BtnArt kind="mic" size={48} glyph={big(micGlyph(false))} calm={p.calm} /></button>
@@ -183,5 +235,5 @@ export function KbDock(p: KbProps) {
     </div>
   );
 }
-export const KB_DOCK_H = (ui: Ui, extra = 0) => ui.car - 6 + KB_BAR + 6 + extra;
+export const KB_DOCK_H = (ui: Ui, extra = 0) => ui.style + ui.car - 6 + KB_BAR + 6 + extra;
 void useMemo;

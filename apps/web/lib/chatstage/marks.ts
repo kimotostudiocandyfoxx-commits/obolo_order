@@ -1,6 +1,6 @@
 // Chat stage: the flat mark sprites (sweat, hearts ...) drawn once on a small canvas each (cream / ink outline, flat colours, NO glow, no blur), shared by every actor.
 import * as THREE from 'three';
-import type { MarkKind } from '@/lib/moonchat/adapter';
+import type { WazaMarkKind as MarkKind } from './waza/types';
 
 const INK = '#1d1633'; const SZ = 128;
 type Ctx = CanvasRenderingContext2D;
@@ -14,6 +14,9 @@ const DRAW: Record<MarkKind, (g: Ctx) => void> = {
   anger: (g) => { g.strokeStyle = INK; g.lineWidth = 7; g.fillStyle = '#e8573d'; for (const [dx, dy, r] of [[-1, -1, 0], [1, -1, 0], [-1, 1, 0], [1, 1, 0]] as const) { void r; g.beginPath(); g.moveTo(64 + dx * 8, 64 + dy * 8); g.quadraticCurveTo(64 + dx * 30, 64 + dy * 8, 64 + dx * 42, 64 + dy * 42); g.quadraticCurveTo(64 + dx * 8, 64 + dy * 30, 64 + dx * 8, 64 + dy * 8); g.closePath(); g.stroke(); g.fill(); } },
   sparkle: (g) => { star4(g, 64, 64, 54); ink(g); g.stroke(); g.fillStyle = '#ffe27a'; g.fill(); star4(g, 98, 28, 18); g.stroke(); g.fill(); },
   tears: (g) => { for (const [x, y] of [[40, 56], [88, 70]]) { g.beginPath(); g.moveTo(x, y - 34); g.bezierCurveTo(x + 30, y + 6, x + 30, y + 40, x, y + 40); g.bezierCurveTo(x - 30, y + 40, x - 30, y + 6, x, y - 34); g.closePath(); ink(g, 6); g.stroke(); g.fillStyle = '#7fc4ff'; g.fill(); } },
+  dust: (g) => { g.fillStyle = '#efe6d2'; ink(g, 6); for (const [x, y, r] of [[40, 82, 24], [70, 70, 30], [98, 86, 22], [64, 96, 20]] as const) { g.beginPath(); g.arc(x, y, r, 0, 6.3); g.stroke(); g.fill(); } g.beginPath(); g.arc(64, 90, 26, 0, 6.3); g.fillStyle = '#efe6d2'; g.fill(); },
+  zzz: (g) => { const z = (x: number, y: number, s: number) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + s, y); g.lineTo(x, y + s); g.lineTo(x + s, y + s); ink(g, 15); g.stroke(); g.strokeStyle = '#d9d2ff'; g.lineWidth = 8; g.stroke(); }; z(20, 62, 40); z(66, 22, 30); },
+  star: (g) => { const s5 = (cx: number, cy: number, r: number) => { g.beginPath(); for (let k = 0; k < 10; k++) { const a = (k * Math.PI) / 5 - Math.PI / 2; const rr = k % 2 ? r * 0.45 : r; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); ink(g, 6); g.stroke(); g.fillStyle = '#ffe27a'; g.fill(); }; s5(40, 70, 28); s5(88, 44, 24); s5(78, 98, 16); },
   blush: (g) => { g.fillStyle = '#ff8fa8'; ink(g, 5); for (const x of [34, 64, 94]) { g.beginPath(); g.moveTo(x - 10, 92); g.lineTo(x + 8, 36); g.lineWidth = 12; g.strokeStyle = '#ff8fa8'; g.stroke(); } },
 };
 const cache = new Map<MarkKind, THREE.Texture>();

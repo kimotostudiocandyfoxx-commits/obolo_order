@@ -13,7 +13,7 @@ export function ChatStageLab() {
   const b = (on: boolean) => ({ minHeight: 32, padding: '0 10px', borderRadius: 16, border: '1px solid #8d84b3', background: on ? '#fff4d8' : 'transparent', color: on ? '#1d1633' : '#c9bff0', fontSize: 12, whiteSpace: 'nowrap' as const });
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#0f0b24', overflow: 'hidden' }}>
-      <ChatStage key={`${scene}|${outcome}|${key}`} scene={scene} outcome={outcome} safe={safe} kbSim={kb} reduced={q.get('reduced') === '1'} sound={q.get('sound') !== '0'} hist={Number(q.get('hist') ?? 0)} stickerLabel={(['v1', 'v2', 'v3'] as const).find((v) => v === q.get('stickerlabel'))} cam={q.get('cam') ? Number(q.get('cam')) : undefined} mic={mic} />
+      <ChatStage key={`${scene}|${outcome}|${key}`} scene={scene} outcome={outcome} safe={safe} kbSim={kb} reduced={q.get('reduced') === '1'} sound={q.get('sound') !== '0'} hist={Number(q.get('hist') ?? 0)} stickerLabel={(['v1', 'v2', 'v3'] as const).find((v) => v === q.get('stickerlabel'))} cam={q.get('cam') ? Number(q.get('cam')) : undefined} mic={mic} testStyles={q.get('styles') === 'test'} />
       {bar && (
         <div data-labbar style={{ position: 'absolute', left: 0, right: 0, top: 0, zIndex: 50, display: 'flex', gap: 4, padding: '3px 4px', overflowX: 'auto', background: 'rgba(15,11,36,.9)', pointerEvents: 'auto' }}>
           <button style={b(scene === 'one')} onClick={() => setScene('one')}>1対1</button><button style={b(scene === 'group')} onClick={() => setScene('group')}>グループ</button>
