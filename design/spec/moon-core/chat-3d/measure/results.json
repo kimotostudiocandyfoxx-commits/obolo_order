@@ -1,0 +1,810 @@
+[
+ {
+  "viewport": "390x844x3",
+  "scenario": "list",
+  "wallToReadyMs": 1281,
+  "cold": {
+   "scenario": "list",
+   "dpr": 3,
+   "view": [
+    390,
+    844
+   ],
+   "frame": {
+    "n": 0,
+    "avg": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "render": {
+    "n": 0,
+    "avg": 0,
+    "p95": 0
+   },
+   "heapMB": 18.863703727722168,
+   "gpuMB": 33.65543556213379,
+   "info": {
+    "draws": 1,
+    "triangles": 10998,
+    "textures": 21,
+    "geometries": 8,
+    "programs": 4,
+    "gpuMB": 0
+   },
+   "ttfaMs": 466.5,
+   "cache": {
+    "hitMem": 8,
+    "hitDisk": 0,
+    "miss": 12,
+    "puts": 12,
+    "evicted": 0,
+    "bytes": 691200,
+    "entries": 12,
+    "hitRate": 0.4
+   },
+   "ctx": {
+    "lost": 0,
+    "restored": 0
+   },
+   "coldAvgMs": 15.92499999985254,
+   "coldN": 12,
+   "uniqueKeys": 12
+  },
+  "remountMemMs": 2.6000000000931323,
+  "afterMem": {
+   "hitMem": 28,
+   "hitDisk": 0,
+   "miss": 12,
+   "puts": 12,
+   "evicted": 0,
+   "bytes": 691200,
+   "entries": 12,
+   "hitRate": 0.7
+  },
+  "remountDiskMs": 34.200000000186265,
+  "afterDisk": {
+   "hitMem": 36,
+   "hitDisk": 12,
+   "miss": 12,
+   "puts": 12,
+   "evicted": 0,
+   "bytes": 691200,
+   "entries": 12,
+   "hitRate": 0.8
+  },
+  "coldStats": {
+   "n": 12,
+   "avg": 15.92499999985254,
+   "max": 20.299999999813735
+  },
+  "drawBaselineMs": 0.14400000000139698,
+  "heapEnd": 19.250823974609375
+ },
+ {
+  "viewport": "390x844x3",
+  "scenario": "room",
+  "wallToReadyMs": 1117,
+  "steady": {
+   "scenario": "room",
+   "dpr": 3,
+   "view": [
+    390,
+    844
+   ],
+   "frame": {
+    "n": 24,
+    "avg": 252.07500000000002,
+    "p95": 283.1999999999998,
+    "max": 316.6999999999998
+   },
+   "render": {
+    "n": 24,
+    "avg": 0.9375000000388051,
+    "p95": 1.3000000002793968
+   },
+   "heapMB": 15.567117691040039,
+   "gpuMB": 71.83609962463379,
+   "info": {
+    "draws": 6,
+    "triangles": 45646,
+    "textures": 15,
+    "geometries": 5,
+    "programs": 4,
+    "gpuMB": 0
+   },
+   "ttfaMs": 430,
+   "cache": {
+    "hitMem": 0,
+    "hitDisk": 0,
+    "miss": 0,
+    "puts": 0,
+    "evicted": 0,
+    "bytes": 0,
+    "entries": 0,
+    "hitRate": 0
+   },
+   "ctx": {
+    "lost": 0,
+    "restored": 0
+   },
+   "scene": {
+    "avatars": 4,
+    "tris": 45646
+   }
+  },
+  "contextLoss": {
+   "supported": true,
+   "after": {
+    "lost": 1,
+    "restored": 1
+   }
+  },
+  "afterRestore": {
+   "n": 8,
+   "avg": 247.89999999999986,
+   "p95": 266.7000000000007,
+   "max": 266.7000000000007
+  },
+  "heapEnd": 7.754542350769043
+ },
+ {
+  "viewport": "390x844x3",
+  "scenario": "close",
+  "wallToReadyMs": 634,
+  "idle": {
+   "scenario": "close",
+   "dpr": 3,
+   "view": [
+    390,
+    844
+   ],
+   "frame": {
+    "n": 14,
+    "avg": 196.41428571428568,
+    "p95": 283.3000000000002,
+    "max": 283.3000000000002
+   },
+   "render": {
+    "n": 14,
+    "avg": 0.4499999998869108,
+    "p95": 0.7999999998137355
+   },
+   "heapMB": 13.178197860717773,
+   "gpuMB": 50.502766609191895,
+   "info": {
+    "draws": 1,
+    "triangles": 11000,
+    "textures": 5,
+    "geometries": 1,
+    "programs": 1,
+    "gpuMB": 0
+   },
+   "ttfaMs": 555.5,
+   "cache": {
+    "hitMem": 0,
+    "hitDisk": 0,
+    "miss": 0,
+    "puts": 0,
+    "evicted": 0,
+    "bytes": 0,
+    "entries": 0,
+    "hitRate": 0
+   },
+   "ctx": {
+    "lost": 0,
+    "restored": 0
+   },
+   "scene": {
+    "avatars": 1,
+    "tris": 11000
+   }
+  },
+  "heapEnd": 12.305193901062012
+ },
+ {
+  "viewport": "360x780x3",
+  "scenario": "list",
+  "wallToReadyMs": 1316,
+  "cold": {
+   "scenario": "list",
+   "dpr": 3,
+   "view": [
+    360,
+    780
+   ],
+   "frame": {
+    "n": 0,
+    "avg": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "render": {
+    "n": 0,
+    "avg": 0,
+    "p95": 0
+   },
+   "heapMB": 18.78430938720703,
+   "gpuMB": 33.65543556213379,
+   "info": {
+    "draws": 1,
+    "triangles": 10998,
+    "textures": 21,
+    "geometries": 8,
+    "programs": 4,
+    "gpuMB": 0
+   },
+   "ttfaMs": 462.1999999997206,
+   "cache": {
+    "hitMem": 8,
+    "hitDisk": 0,
+    "miss": 12,
+    "puts": 12,
+    "evicted": 0,
+    "bytes": 691200,
+    "entries": 12,
+    "hitRate": 0.4
+   },
+   "ctx": {
+    "lost": 0,
+    "restored": 0
+   },
+   "coldAvgMs": 17.875,
+   "coldN": 12,
+   "uniqueKeys": 12
+  },
+  "remountMemMs": 2.7000000001862645,
+  "afterMem": {
+   "hitMem": 28,
+   "hitDisk": 0,
+   "miss": 12,
+   "puts": 12,
+   "evicted": 0,
+   "bytes": 691200,
+   "entries": 12,
+   "hitRate": 0.7
+  },
+  "remountDiskMs": 35.8000000002794,
+  "afterDisk": {
+   "hitMem": 36,
+   "hitDisk": 12,
+   "miss": 12,
+   "puts": 12,
+   "evicted": 0,
+   "bytes": 691200,
+   "entries": 12,
+   "hitRate": 0.8
+  },
+  "coldStats": {
+   "n": 12,
+   "avg": 17.875,
+   "max": 29.800000000279397
+  },
+  "drawBaselineMs": 0.11550000000046566,
+  "heapEnd": 19.16959857940674
+ },
+ {
+  "viewport": "360x780x3",
+  "scenario": "room",
+  "wallToReadyMs": 1226,
+  "steady": {
+   "scenario": "room",
+   "dpr": 3,
+   "view": [
+    360,
+    780
+   ],
+   "frame": {
+    "n": 26,
+    "avg": 239.09615384615384,
+    "p95": 300,
+    "max": 316.7000000000007
+   },
+   "render": {
+    "n": 26,
+    "avg": 1.1307692307835588,
+    "p95": 3.3999999999068677
+   },
+   "heapMB": 15.663912773132324,
+   "gpuMB": 65.93277931213379,
+   "info": {
+    "draws": 6,
+    "triangles": 45646,
+    "textures": 15,
+    "geometries": 5,
+    "programs": 4,
+    "gpuMB": 0
+   },
+   "ttfaMs": 531.7999999998137,
+   "cache": {
+    "hitMem": 0,
+    "hitDisk": 0,
+    "miss": 0,
+    "puts": 0,
+    "evicted": 0,
+    "bytes": 0,
+    "entries": 0,
+    "hitRate": 0
+   },
+   "ctx": {
+    "lost": 0,
+    "restored": 0
+   },
+   "scene": {
+    "avatars": 4,
+    "tris": 45646
+   }
+  },
+  "contextLoss": {
+   "supported": true,
+   "after": {
+    "lost": 1,
+    "restored": 1
+   }
+  },
+  "afterRestore": {
+   "n": 8,
+   "avg": 254.16250000000014,
+   "p95": 283.40000000000146,
+   "max": 283.40000000000146
+  },
+  "heapEnd": 7.923454284667969
+ },
+ {
+  "viewport": "360x780x3",
+  "scenario": "close",
+  "wallToReadyMs": 572,
+  "idle": {
+   "scenario": "close",
+   "dpr": 3,
+   "view": [
+    360,
+    780
+   ],
+   "frame": {
+    "n": 16,
+    "avg": 165.61249999999998,
+    "p95": 183.30000000000018,
+    "max": 183.30000000000018
+   },
+   "render": {
+    "n": 16,
+    "avg": 0.39374999998835847,
+    "p95": 0.8999999999068677
+   },
+   "heapMB": 12.020174026489258,
+   "gpuMB": 44.599446296691895,
+   "info": {
+    "draws": 1,
+    "triangles": 11000,
+    "textures": 5,
+    "geometries": 1,
+    "programs": 1,
+    "gpuMB": 0
+   },
+   "ttfaMs": 500.29999999981374,
+   "cache": {
+    "hitMem": 0,
+    "hitDisk": 0,
+    "miss": 0,
+    "puts": 0,
+    "evicted": 0,
+    "bytes": 0,
+    "entries": 0,
+    "hitRate": 0
+   },
+   "ctx": {
+    "lost": 0,
+    "restored": 0
+   },
+   "scene": {
+    "avatars": 1,
+    "tris": 11000
+   }
+  },
+  "heapEnd": 12.75980281829834
+ },
+ {
+  "viewport": "430x932x3",
+  "scenario": "list",
+  "wallToReadyMs": 1268,
+  "cold": {
+   "scenario": "list",
+   "dpr": 3,
+   "view": [
+    430,
+    932
+   ],
+   "frame": {
+    "n": 0,
+    "avg": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "render": {
+    "n": 0,
+    "avg": 0,
+    "p95": 0
+   },
+   "heapMB": 19.426962852478027,
+   "gpuMB": 33.65543556213379,
+   "info": {
+    "draws": 1,
+    "triangles": 10998,
+    "textures": 21,
+    "geometries": 8,
+    "programs": 4,
+    "gpuMB": 0
+   },
+   "ttfaMs": 434,
+   "cache": {
+    "hitMem": 8,
+    "hitDisk": 0,
+    "miss": 12,
+    "puts": 12,
+    "evicted": 0,
+    "bytes": 691200,
+    "entries": 12,
+    "hitRate": 0.4
+   },
+   "ctx": {
+    "lost": 0,
+    "restored": 0
+   },
+   "coldAvgMs": 15.866666666658906,
+   "coldN": 12,
+   "uniqueKeys": 12
+  },
+  "remountMemMs": 2.7000000001862645,
+  "afterMem": {
+   "hitMem": 28,
+   "hitDisk": 0,
+   "miss": 12,
+   "puts": 12,
+   "evicted": 0,
+   "bytes": 691200,
+   "entries": 12,
+   "hitRate": 0.7
+  },
+  "remountDiskMs": 37.200000000186265,
+  "afterDisk": {
+   "hitMem": 36,
+   "hitDisk": 12,
+   "miss": 12,
+   "puts": 12,
+   "evicted": 0,
+   "bytes": 691200,
+   "entries": 12,
+   "hitRate": 0.8
+  },
+  "coldStats": {
+   "n": 12,
+   "avg": 15.866666666658906,
+   "max": 21.299999999813735
+  },
+  "drawBaselineMs": 0.16899999999906867,
+  "heapEnd": 18.3189697265625
+ },
+ {
+  "viewport": "430x932x3",
+  "scenario": "room",
+  "wallToReadyMs": 1103,
+  "steady": {
+   "scenario": "room",
+   "dpr": 3,
+   "view": [
+    430,
+    932
+   ],
+   "frame": {
+    "n": 22,
+    "avg": 280.29090909090905,
+    "p95": 300,
+    "max": 300
+   },
+   "render": {
+    "n": 22,
+    "avg": 0.8954545455265113,
+    "p95": 1.2000000001862645
+   },
+   "heapMB": 15.329651832580566,
+   "gpuMB": 80.57633399963379,
+   "info": {
+    "draws": 6,
+    "triangles": 45646,
+    "textures": 15,
+    "geometries": 5,
+    "programs": 4,
+    "gpuMB": 0
+   },
+   "ttfaMs": 439.89999999990687,
+   "cache": {
+    "hitMem": 0,
+    "hitDisk": 0,
+    "miss": 0,
+    "puts": 0,
+    "evicted": 0,
+    "bytes": 0,
+    "entries": 0,
+    "hitRate": 0
+   },
+   "ctx": {
+    "lost": 0,
+    "restored": 0
+   },
+   "scene": {
+    "avatars": 4,
+    "tris": 45646
+   }
+  },
+  "contextLoss": {
+   "supported": true,
+   "after": {
+    "lost": 1,
+    "restored": 1
+   }
+  },
+  "afterRestore": {
+   "n": 7,
+   "avg": 299.9857142857145,
+   "p95": 349.89999999999964,
+   "max": 349.89999999999964
+  },
+  "heapEnd": 7.92631721496582
+ },
+ {
+  "viewport": "430x932x3",
+  "scenario": "close",
+  "wallToReadyMs": 643,
+  "idle": {
+   "scenario": "close",
+   "dpr": 3,
+   "view": [
+    430,
+    932
+   ],
+   "frame": {
+    "n": 12,
+    "avg": 231.93333333333337,
+    "p95": 300,
+    "max": 300
+   },
+   "render": {
+    "n": 12,
+    "avg": 0.541666666783082,
+    "p95": 1
+   },
+   "heapMB": 13.108187675476074,
+   "gpuMB": 59.243000984191895,
+   "info": {
+    "draws": 1,
+    "triangles": 11000,
+    "textures": 5,
+    "geometries": 1,
+    "programs": 1,
+    "gpuMB": 0
+   },
+   "ttfaMs": 566.7000000001863,
+   "cache": {
+    "hitMem": 0,
+    "hitDisk": 0,
+    "miss": 0,
+    "puts": 0,
+    "evicted": 0,
+    "bytes": 0,
+    "entries": 0,
+    "hitRate": 0
+   },
+   "ctx": {
+    "lost": 0,
+    "restored": 0
+   },
+   "scene": {
+    "avatars": 1,
+    "tris": 11000
+   }
+  },
+  "heapEnd": 12.198905944824219
+ },
+ {
+  "viewport": "820x1180x2",
+  "scenario": "list",
+  "wallToReadyMs": 1302,
+  "cold": {
+   "scenario": "list",
+   "dpr": 2,
+   "view": [
+    820,
+    1180
+   ],
+   "frame": {
+    "n": 0,
+    "avg": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "render": {
+    "n": 0,
+    "avg": 0,
+    "p95": 0
+   },
+   "heapMB": 18.377463340759277,
+   "gpuMB": 33.65543556213379,
+   "info": {
+    "draws": 1,
+    "triangles": 10998,
+    "textures": 21,
+    "geometries": 8,
+    "programs": 4,
+    "gpuMB": 0
+   },
+   "ttfaMs": 499.89999999990687,
+   "cache": {
+    "hitMem": 8,
+    "hitDisk": 0,
+    "miss": 12,
+    "puts": 12,
+    "evicted": 0,
+    "bytes": 307200,
+    "entries": 12,
+    "hitRate": 0.4
+   },
+   "ctx": {
+    "lost": 0,
+    "restored": 0
+   },
+   "coldAvgMs": 12.191666666651145,
+   "coldN": 12,
+   "uniqueKeys": 12
+  },
+  "remountMemMs": 2.5,
+  "afterMem": {
+   "hitMem": 28,
+   "hitDisk": 0,
+   "miss": 12,
+   "puts": 12,
+   "evicted": 0,
+   "bytes": 307200,
+   "entries": 12,
+   "hitRate": 0.7
+  },
+  "remountDiskMs": 37.89999999990687,
+  "afterDisk": {
+   "hitMem": 36,
+   "hitDisk": 12,
+   "miss": 12,
+   "puts": 12,
+   "evicted": 0,
+   "bytes": 307200,
+   "entries": 12,
+   "hitRate": 0.8
+  },
+  "coldStats": {
+   "n": 12,
+   "avg": 12.191666666651145,
+   "max": 15.899999999906868
+  },
+  "drawBaselineMs": 1.1210000000009313,
+  "heapEnd": 18.758556365966797
+ },
+ {
+  "viewport": "820x1180x2",
+  "scenario": "room",
+  "wallToReadyMs": 1332,
+  "steady": {
+   "scenario": "room",
+   "dpr": 2,
+   "view": [
+    820,
+    1180
+   ],
+   "frame": {
+    "n": 11,
+    "avg": 565.1272727272726,
+    "p95": 683.4000000000005,
+    "max": 683.4000000000005
+   },
+   "render": {
+    "n": 11,
+    "avg": 1.3909090909768234,
+    "p95": 4.2000000001862645
+   },
+   "heapMB": 14.731346130371094,
+   "gpuMB": 149.7706699371338,
+   "info": {
+    "draws": 6,
+    "triangles": 45646,
+    "textures": 15,
+    "geometries": 5,
+    "programs": 4,
+    "gpuMB": 0
+   },
+   "ttfaMs": 524.2999999998137,
+   "cache": {
+    "hitMem": 0,
+    "hitDisk": 0,
+    "miss": 0,
+    "puts": 0,
+    "evicted": 0,
+    "bytes": 0,
+    "entries": 0,
+    "hitRate": 0
+   },
+   "ctx": {
+    "lost": 0,
+    "restored": 0
+   },
+   "scene": {
+    "avatars": 4,
+    "tris": 45646
+   }
+  },
+  "contextLoss": {
+   "supported": true,
+   "after": {
+    "lost": 1,
+    "restored": 1
+   }
+  },
+  "afterRestore": {
+   "n": 4,
+   "avg": 608.3000000000002,
+   "p95": 699.9000000000015,
+   "max": 699.9000000000015
+  },
+  "heapEnd": 8.093567848205566
+ },
+ {
+  "viewport": "820x1180x2",
+  "scenario": "close",
+  "wallToReadyMs": 1160,
+  "idle": {
+   "scenario": "close",
+   "dpr": 2,
+   "view": [
+    820,
+    1180
+   ],
+   "frame": {
+    "n": 5,
+    "avg": 519.96,
+    "p95": 533.3000000000002,
+    "max": 533.3000000000002
+   },
+   "render": {
+    "n": 5,
+    "avg": 0.8200000001117587,
+    "p95": 1.1000000000931323
+   },
+   "heapMB": 12.063006401062012,
+   "gpuMB": 128.4373369216919,
+   "info": {
+    "draws": 1,
+    "triangles": 11000,
+    "textures": 5,
+    "geometries": 1,
+    "programs": 1,
+    "gpuMB": 0
+   },
+   "ttfaMs": 1079.3000000002794,
+   "cache": {
+    "hitMem": 0,
+    "hitDisk": 0,
+    "miss": 0,
+    "puts": 0,
+    "evicted": 0,
+    "bytes": 0,
+    "entries": 0,
+    "hitRate": 0
+   },
+   "ctx": {
+    "lost": 0,
+    "restored": 0
+   },
+   "scene": {
+    "avatars": 1,
+    "tris": 11000
+   }
+  },
+  "heapEnd": 12.820751190185547
+ }
+]
