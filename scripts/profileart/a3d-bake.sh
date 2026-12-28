@@ -21,6 +21,8 @@ declare -A ENVS=(
 declare -A PAW=()   # (superseded: the stray paw is part of the right sleeve that a3d-mirrorarm replaces; a3d-fixpaw.mjs is kept for reference)
 # geometry fix AFTER the masks / looks: sheep = the crumpled right sleeve (+ stray third paw) replaced by the mirror of the left sleeve (box x0,x1,y0,y1,z0,z1 margin), see a3d-mirrorarm.mjs / PROFILE-3D.md section 7d
 declare -A MIR=([sheep]="0.0,0.21,0.375,0.60,0.03,0.17 0.03")
+# geometry fix LAST (cat): the cherry blossom beside the pearl clasp is removed from the mesh and the openings it covered are patched, see a3d-clasp.mjs / PROFILE-3D.md section 7f
+declare -A CLASP=([cat]="1")
 mkdir -p $W/out $W/base
 for a in $A; do
   node scripts/profileart/a3d-process.mjs $W/raw/${RAW[$a]}.raw.glb $W/base/$a.glb --yaw -90 > $W/base/$a.process.log
@@ -30,5 +32,6 @@ for a in $A; do
   env ${ENVS[$a]} node scripts/profileart/a3d-looks.mjs $a $W/out/$a.glb $W/out > $W/out/$a.looks.log
   # the graft comes LAST: masks / albedo clean-up / looks are baked on the plain model (the mirrored copies would change the atlas statistics), the graft only moves geometry + UV into already baked texels
   if [ -n "${MIR[$a]}" ]; then node scripts/profileart/a3d-mirrorarm.mjs $W/out/$a.glb $W/out/$a.mir.glb ${MIR[$a]} > $W/out/$a.mir.log && mv $W/out/$a.mir.glb $W/out/$a.glb; fi
+  if [ -n "${CLASP[$a]}" ]; then node scripts/profileart/a3d-clasp.mjs $W/out/$a.glb $W/out/$a.clasp.glb > $W/out/$a.clasp.log && mv $W/out/$a.clasp.glb $W/out/$a.glb; fi
   echo "$a done"
 done
