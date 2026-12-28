@@ -1,0 +1,954 @@
+{
+ "cat": {
+  "afro": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 253,
+   "frag_views": 2,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "ahoge": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 67,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "bob": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 119,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "braids": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 466,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "bun": {
+   "views": 5,
+   "ok": 1,
+   "sliver_px": 738,
+   "frag_views": 3,
+   "hole_views": 2,
+   "covers_views": 0,
+   "fail_sum": 4
+  },
+  "fluffy": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 39,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "hime": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 193,
+   "frag_views": 1,
+   "hole_views": 2,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "pony": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 193,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "short": {
+   "views": 5,
+   "ok": 5,
+   "sliver_px": 145,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 0
+  },
+  "sidebraid": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 31,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "sweep": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 89,
+   "frag_views": 2,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "twin": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 125,
+   "frag_views": 0,
+   "hole_views": 2,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "wavy": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 416,
+   "frag_views": 0,
+   "hole_views": 3,
+   "covers_views": 0,
+   "fail_sum": 3
+  }
+ },
+ "deer": {
+  "afro": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 266,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "ahoge": {
+   "views": 5,
+   "ok": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 0
+  },
+  "bob": {
+   "views": 5,
+   "ok": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 0
+  },
+  "braids": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 274,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "bun": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 434,
+   "frag_views": 3,
+   "hole_views": 3,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "fluffy": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 1,
+   "fail_sum": 1
+  },
+  "hime": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 58,
+   "frag_views": 0,
+   "hole_views": 2,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "pony": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 135,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "short": {
+   "views": 5,
+   "ok": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 0
+  },
+  "sidebraid": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 100,
+   "frag_views": 3,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "sweep": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 83,
+   "frag_views": 3,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "twin": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "wavy": {
+   "views": 5,
+   "ok": 1,
+   "sliver_px": 373,
+   "frag_views": 2,
+   "hole_views": 3,
+   "covers_views": 0,
+   "fail_sum": 4
+  }
+ },
+ "dog": {
+  "afro": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 391,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 1,
+   "fail_sum": 2
+  },
+  "ahoge": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 26,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 3,
+   "fail_sum": 3
+  },
+  "bob": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 33,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 2,
+   "fail_sum": 2
+  },
+  "braids": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 312,
+   "frag_views": 2,
+   "hole_views": 1,
+   "covers_views": 2,
+   "fail_sum": 3
+  },
+  "bun": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 203,
+   "frag_views": 3,
+   "hole_views": 2,
+   "covers_views": 1,
+   "fail_sum": 3
+  },
+  "fluffy": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 26,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 2,
+   "fail_sum": 2
+  },
+  "hime": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 29,
+   "frag_views": 0,
+   "hole_views": 2,
+   "covers_views": 1,
+   "fail_sum": 2
+  },
+  "pony": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 65,
+   "frag_views": 2,
+   "hole_views": 0,
+   "covers_views": 1,
+   "fail_sum": 2
+  },
+  "short": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 131,
+   "frag_views": 2,
+   "hole_views": 1,
+   "covers_views": 1,
+   "fail_sum": 2
+  },
+  "sidebraid": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 0,
+   "frag_views": 2,
+   "hole_views": 0,
+   "covers_views": 2,
+   "fail_sum": 3
+  },
+  "sweep": {
+   "views": 5,
+   "ok": 1,
+   "sliver_px": 80,
+   "frag_views": 4,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 4
+  },
+  "twin": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 1,
+   "fail_sum": 2
+  },
+  "wavy": {
+   "views": 5,
+   "ok": 1,
+   "sliver_px": 205,
+   "frag_views": 0,
+   "hole_views": 3,
+   "covers_views": 3,
+   "fail_sum": 4
+  }
+ },
+ "hamster": {
+  "afro": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 427,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "ahoge": {
+   "views": 5,
+   "ok": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 0
+  },
+  "bob": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 58,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "braids": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 263,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "bun": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 284,
+   "frag_views": 2,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "fluffy": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 474,
+   "frag_views": 3,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "hime": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 103,
+   "frag_views": 2,
+   "hole_views": 2,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "pony": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 219,
+   "frag_views": 3,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "short": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 237,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "sidebraid": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 142,
+   "frag_views": 2,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "sweep": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 192,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "twin": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 204,
+   "frag_views": 2,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "wavy": {
+   "views": 5,
+   "ok": 1,
+   "sliver_px": 559,
+   "frag_views": 1,
+   "hole_views": 3,
+   "covers_views": 0,
+   "fail_sum": 4
+  }
+ },
+ "koala": {
+  "afro": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 473,
+   "frag_views": 2,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "ahoge": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 74,
+   "frag_views": 2,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "bob": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 0,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "braids": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 153,
+   "frag_views": 2,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "bun": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 186,
+   "frag_views": 2,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "fluffy": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 64,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "hime": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 0,
+   "frag_views": 2,
+   "hole_views": 2,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "pony": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 26,
+   "frag_views": 3,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "short": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 0,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "sidebraid": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 0,
+   "frag_views": 2,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "sweep": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 0,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "twin": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 201,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "wavy": {
+   "views": 5,
+   "ok": 1,
+   "sliver_px": 164,
+   "frag_views": 3,
+   "hole_views": 3,
+   "covers_views": 0,
+   "fail_sum": 4
+  }
+ },
+ "rabbit": {
+  "afro": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 262,
+   "frag_views": 2,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "ahoge": {
+   "views": 5,
+   "ok": 5,
+   "sliver_px": 36,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 0
+  },
+  "bob": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 39,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "braids": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 229,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "bun": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 327,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "fluffy": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 0,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "hime": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 235,
+   "frag_views": 0,
+   "hole_views": 2,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "pony": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 146,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "short": {
+   "views": 5,
+   "ok": 5,
+   "sliver_px": 236,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 0
+  },
+  "sidebraid": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 128,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "sweep": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 33,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "twin": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 0,
+   "frag_views": 2,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "wavy": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 380,
+   "frag_views": 0,
+   "hole_views": 3,
+   "covers_views": 0,
+   "fail_sum": 3
+  }
+ },
+ "sheep": {
+  "afro": {
+   "views": 5,
+   "ok": 1,
+   "sliver_px": 291,
+   "frag_views": 3,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 4
+  },
+  "ahoge": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 169,
+   "frag_views": 0,
+   "hole_views": 2,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "bob": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "braids": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 538,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "bun": {
+   "views": 5,
+   "ok": 1,
+   "sliver_px": 262,
+   "frag_views": 4,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 4
+  },
+  "fluffy": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 135,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "hime": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 44,
+   "frag_views": 2,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "pony": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 28,
+   "frag_views": 3,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "short": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 64,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "sidebraid": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 182,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "sweep": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 206,
+   "frag_views": 2,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "twin": {
+   "views": 5,
+   "ok": 0,
+   "sliver_px": 279,
+   "frag_views": 0,
+   "hole_views": 5,
+   "covers_views": 0,
+   "fail_sum": 5
+  },
+  "wavy": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 195,
+   "frag_views": 2,
+   "hole_views": 2,
+   "covers_views": 0,
+   "fail_sum": 3
+  }
+ },
+ "wolf": {
+  "afro": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 221,
+   "frag_views": 3,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "ahoge": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 133,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "bob": {
+   "views": 5,
+   "ok": 5,
+   "sliver_px": 44,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 0
+  },
+  "braids": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 366,
+   "frag_views": 0,
+   "hole_views": 2,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "bun": {
+   "views": 5,
+   "ok": 0,
+   "sliver_px": 723,
+   "frag_views": 2,
+   "hole_views": 2,
+   "covers_views": 0,
+   "fail_sum": 5
+  },
+  "fluffy": {
+   "views": 5,
+   "ok": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 0
+  },
+  "hime": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 110,
+   "frag_views": 0,
+   "hole_views": 2,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "pony": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 243,
+   "frag_views": 3,
+   "hole_views": 2,
+   "covers_views": 0,
+   "fail_sum": 3
+  },
+  "short": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 325,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "sidebraid": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 116,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "sweep": {
+   "views": 5,
+   "ok": 3,
+   "sliver_px": 72,
+   "frag_views": 2,
+   "hole_views": 0,
+   "covers_views": 0,
+   "fail_sum": 2
+  },
+  "twin": {
+   "views": 5,
+   "ok": 4,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0,
+   "fail_sum": 1
+  },
+  "wavy": {
+   "views": 5,
+   "ok": 2,
+   "sliver_px": 408,
+   "frag_views": 0,
+   "hole_views": 3,
+   "covers_views": 0,
+   "fail_sum": 3
+  }
+ }
+}

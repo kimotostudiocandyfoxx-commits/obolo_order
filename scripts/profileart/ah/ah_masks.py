@@ -31,9 +31,11 @@ def tie_ok(c, m):
     return c.sum() >= 40 and 10 <= h <= 90 and 10 <= w <= 90 and c.sum() / (h * w) > 0.55 and ys.max() < 400 and ring_hair(c, m) >= float(os.environ.get("AH_TIE_RING", 0.45))
 def masks(path, bald=None):
     A = np.asarray(Image.open(path).convert('RGB')).astype(float); H, S, V = hsv(A)
-    key = (H > 8) & (H < 54) & (S > 52) & (V > 55) & (V < 235)
+    BLUE = os.environ.get('AH_KEY') == 'blue'   # round 4: cap sheets - the HAT is painted flat sky blue (hue 175..250) and is keyed instead of the brown hair
+    hk = lambda h_, s_, v_: ((h_ > 175) & (h_ < 250) & (s_ > 38) & (v_ > 70)) if BLUE else ((h_ > 8) & (h_ < 54) & (s_ > 52) & (v_ > 55) & (v_ < 235))
+    key = hk(H, S, V)
     if bald:
-        Bd = np.asarray(Image.open(bald).convert('RGB')).astype(float); bh, bs, bv = hsv(Bd); bkey = (bh > 8) & (bh < 54) & (bs > 52) & (bv > 55) & (bv < 235)
+        Bd = np.asarray(Image.open(bald).convert('RGB')).astype(float); bh, bs, bv = hsv(Bd); bkey = hk(bh, bs, bv)
         key &= ~ndi.binary_dilation(bkey, iterations=3)   # whiskers / frames / tassels of the bald sheet itself
     rows = np.arange(A.shape[0])[:, None]; key &= rows < 540
     # hair ties / bows: pink-red, bright, saturated, and NOT already pink on the bald sheet (ear insides, cheeks): they belong to the hair mask (no hole at the tail root) and get their own 'tie' mask (atlas B)

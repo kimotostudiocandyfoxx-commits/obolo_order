@@ -129,6 +129,11 @@ if __name__ == '__main__':
         if w.sum() >= 3:
             zz = np.sort(P[w, 2])[:max(3, int(w.sum() * 0.34))]; hull.ties.append([tx, ty, round(float(zz.mean()), 4), tr])
     hull.ties = sorted(hull.ties, key=lambda t: -t[3])[:4]
+    edge = None
+    if os.environ.get('AH_CAPEDGE') == '1':
+        # round 4: lower edge of a cap hull (deg above the head-centre horizon) in front / at the sides / at the back: the existing hair is cropped above it (V1 'under')
+        Dn = (P - HEAD_C) / HEAD_R; el = np.degrees(np.arcsin(np.clip(Dn[:, 1] / np.linalg.norm(Dn, axis=1), -1, 1))); az = np.degrees(np.arctan2(Dn[:, 0], Dn[:, 2])); aa = np.abs(az)
+        edge = [round(float(np.percentile(el[w], 6)), 1) if w.sum() > 5 else 0.0 for w in (aa < 22, (aa > 68) & (aa < 112), aa > 158)]
     crownQ = float(np.clip(np.median(qs) if qs else 1.0, 1.04, 1.3))
-    json.dump({'ties': hull.ties, 'crownQ': round(crownQ, 3), 'pos': np.round(P, 5).flatten().tolist(), 'idx': T.flatten().tolist(), 'stats': {'voxels': int(occ.sum()), 'verts': len(P), 'tris': len(T)}}, open(out, 'w'))
+    json.dump({'edge': edge, 'ties': hull.ties, 'crownQ': round(crownQ, 3), 'pos': np.round(P, 5).flatten().tolist(), 'idx': T.flatten().tolist(), 'stats': {'voxels': int(occ.sum()), 'verts': len(P), 'tris': len(T)}}, open(out, 'w'))
     print('crownQ', round(crownQ, 3), 'verts', len(P), 'tris', len(T), 'bbox', P.min(0).round(3), P.max(0).round(3))

@@ -1,0 +1,890 @@
+{
+ "----bob": {
+  "cat": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 69,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "deer": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "dog": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "hamster": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 30,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "koala": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 0,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "rabbit": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "sheep": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0
+  },
+  "wolf": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  }
+ },
+ "----pony": {
+  "cat": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 67,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "deer": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 50,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0
+  },
+  "dog": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "hamster": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 197,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "koala": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 26,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "rabbit": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 3,
+   "sliver_px": 281,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "sheep": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "wolf": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 0,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  }
+ },
+ "----twin": {
+  "cat": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 125,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "deer": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "dog": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "hamster": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 3,
+   "sliver_px": 204,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "koala": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 221,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "rabbit": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 3,
+   "sliver_px": 0,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "sheep": {
+   "views": 5,
+   "ok": 3,
+   "ok_strict": 3,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 2,
+   "covers_views": 0
+  },
+  "wolf": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  }
+ },
+ "beanie-over-pony": {
+  "cat": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 67,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "deer": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 1
+  },
+  "dog": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "hamster": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 237,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "koala": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 26,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "rabbit": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 185,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "sheep": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 101,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "wolf": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 27,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  }
+ },
+ "beanie-set--": {
+  "cat": {
+   "views": 5,
+   "ok": 3,
+   "ok_strict": 3,
+   "sliver_px": 320,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0
+  },
+  "deer": {
+   "views": 5,
+   "ok": 1,
+   "ok_strict": 1,
+   "sliver_px": 413,
+   "frag_views": 1,
+   "hole_views": 3,
+   "covers_views": 0
+  },
+  "dog": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 2,
+   "sliver_px": 77,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0
+  },
+  "hamster": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 0,
+   "sliver_px": 1045,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "koala": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 52,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "rabbit": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 216,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "sheep": {
+   "views": 5,
+   "ok": 3,
+   "ok_strict": 3,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 2,
+   "covers_views": 0
+  },
+  "wolf": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 3,
+   "sliver_px": 396,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  }
+ },
+ "beanie-under-pony": {
+  "cat": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 67,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "deer": {
+   "views": 5,
+   "ok": 2,
+   "ok_strict": 2,
+   "sliver_px": 140,
+   "frag_views": 1,
+   "hole_views": 2,
+   "covers_views": 1
+  },
+  "dog": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 160,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "hamster": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 1,
+   "sliver_px": 314,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0
+  },
+  "koala": {
+   "views": 5,
+   "ok": 3,
+   "ok_strict": 3,
+   "sliver_px": 26,
+   "frag_views": 2,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "rabbit": {
+   "views": 5,
+   "ok": 3,
+   "ok_strict": 3,
+   "sliver_px": 185,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0
+  },
+  "sheep": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 101,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "wolf": {
+   "views": 5,
+   "ok": 3,
+   "ok_strict": 3,
+   "sliver_px": 27,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0
+  }
+ },
+ "beret-over-bob": {
+  "cat": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 69,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "deer": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "dog": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "hamster": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "koala": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 0,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "rabbit": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "sheep": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0
+  },
+  "wolf": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  }
+ },
+ "beret-set--": {
+  "cat": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 3,
+   "sliver_px": 202,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "deer": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 101,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0
+  },
+  "dog": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "hamster": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 3,
+   "sliver_px": 158,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "koala": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 26,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "rabbit": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 210,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "sheep": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 3,
+   "sliver_px": 208,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "wolf": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 359,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0
+  }
+ },
+ "beret-under-bob": {
+  "cat": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 130,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "deer": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 70,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0
+  },
+  "dog": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 115,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "hamster": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 148,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "koala": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 0,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "rabbit": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 132,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "sheep": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0
+  },
+  "wolf": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 128,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  }
+ },
+ "cap-over-twin": {
+  "cat": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 125,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "deer": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "dog": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "hamster": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 3,
+   "sliver_px": 204,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "koala": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 221,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "rabbit": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 3,
+   "sliver_px": 0,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "sheep": {
+   "views": 5,
+   "ok": 3,
+   "ok_strict": 3,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 2,
+   "covers_views": 0
+  },
+  "wolf": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  }
+ },
+ "cap-set--": {
+  "cat": {
+   "views": 5,
+   "ok": 3,
+   "ok_strict": 1,
+   "sliver_px": 345,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0
+  },
+  "deer": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 4,
+   "sliver_px": 0,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "dog": {
+   "views": 5,
+   "ok": 3,
+   "ok_strict": 3,
+   "sliver_px": 0,
+   "frag_views": 2,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "hamster": {
+   "views": 5,
+   "ok": 2,
+   "ok_strict": 2,
+   "sliver_px": 210,
+   "frag_views": 2,
+   "hole_views": 1,
+   "covers_views": 0
+  },
+  "koala": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 3,
+   "sliver_px": 45,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "rabbit": {
+   "views": 5,
+   "ok": 2,
+   "ok_strict": 1,
+   "sliver_px": 309,
+   "frag_views": 2,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "sheep": {
+   "views": 5,
+   "ok": 3,
+   "ok_strict": 3,
+   "sliver_px": 396,
+   "frag_views": 1,
+   "hole_views": 1,
+   "covers_views": 0
+  },
+  "wolf": {
+   "views": 5,
+   "ok": 3,
+   "ok_strict": 3,
+   "sliver_px": 381,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  }
+ },
+ "cap-under-twin": {
+  "cat": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 2,
+   "sliver_px": 125,
+   "frag_views": 0,
+   "hole_views": 1,
+   "covers_views": 0
+  },
+  "deer": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 5,
+   "sliver_px": 0,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "dog": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 3,
+   "sliver_px": 0,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "hamster": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 1,
+   "sliver_px": 404,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "koala": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 221,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "rabbit": {
+   "views": 5,
+   "ok": 4,
+   "ok_strict": 2,
+   "sliver_px": 235,
+   "frag_views": 1,
+   "hole_views": 0,
+   "covers_views": 0
+  },
+  "sheep": {
+   "views": 5,
+   "ok": 3,
+   "ok_strict": 3,
+   "sliver_px": 68,
+   "frag_views": 0,
+   "hole_views": 2,
+   "covers_views": 0
+  },
+  "wolf": {
+   "views": 5,
+   "ok": 5,
+   "ok_strict": 4,
+   "sliver_px": 127,
+   "frag_views": 0,
+   "hole_views": 0,
+   "covers_views": 0
+  }
+ }
+}

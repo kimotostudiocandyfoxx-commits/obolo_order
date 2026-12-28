@@ -5,6 +5,7 @@ import { loadAnimal3d } from '../../../apps/web/lib/animal3d/loadAnimal';
 import { buildHair, HAIR_STYLES, HAIR_COLOURS, FIT } from '../../../apps/web/lib/animal3d-hair';
 import { extractTripoHair } from './tripoHair';
 import { createHullHair, applySheetToGeometry } from '../../../apps/web/lib/animal3d-hair/hullHair';
+import { createKazariSet } from '../../../apps/web/lib/animal3d-hair/kazari';
 
 (HAIR_COLOURS as any).__qa = { shade: [0, 0.75, 0], base: [0, 1, 0], light: [0, 1, 0], tie: [0, 1, 0] }; // QA: flat green hair for the visibility pass
 const q = new URLSearchParams(location.search);
@@ -27,6 +28,7 @@ async function setHair(h: any) {
   if (!h) return;
   if (h.id === '__ellipsoid') { const f = FIT[animal]; const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.MeshBasicMaterial({ color: 0x00aa55, wireframe: true })); m.position.set(...f.c); m.scale.set(...f.r); hairObj = m; }
   else if (h.hybrid) { const base0 = buildHair(animal, h.hybrid.id, 'chestnut', { dpr: 1 }); hairObj = await applySheetToGeometry(base0.geometry, animal, h.hybrid.hull, h.colour ?? 'chestnut', base, { dpr: +(q.get('dsf') ?? 1), ...(h.opts ?? {}) }); }
+  else if (h.kset) { hairObj = await createKazariSet(animal, h.kset, base, { dpr: +(q.get('dsf') ?? 1) }); }   // round 4: cap + hair sets (V1 over / under, V2 set)
   else if (h.tripo) { hairObj = await extractTripoHair(h.tripo, animal, h.opts ?? {}); }
   else if (h.hull) { hairObj = await createHullHair(animal, h.hull, h.colour ?? 'chestnut', base, { dpr: +(q.get('dsf') ?? 1), ...(h.opts ?? {}) }); }
   else hairObj = buildHair(animal, h.id, h.colour ?? 'chestnut', { dpr: +(q.get('dsf') ?? 1), ...(h.opts ?? {}) });

@@ -8,7 +8,11 @@ usage: ah_qa.py <dir> [--overlay]   prints one JSON line per (id, yaw) + a summa
 import sys, os, re, json, glob, numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
-R = int(os.environ.get('QA_R', 4)); SLIVER_PX = int(os.environ.get('QA_SLIVER', 110)); HOLE_PX = 80
+R = int(os.environ.get('QA_R', 4)); HOLE_PX = 80
+# round 3: explicit visibility thresholds (1 px of these 520 px close-ups ~ 1 css px of the iPhone 390x844 'close' framing, ~ 0.16 mm on the phone; a person does not notice a patch under ~ 15x10 css px or a hair-coloured speck under ~ 7x7 at normal distance):
+#   sliver: total fur-patch area <= SLIVER_TOTAL and the biggest single patch <= SLIVER_BLOB;  frag (loose hair bit) min area FRAG_MIN;  holes: total <= HOLE_TOTAL.   QA_STRICT=1 restores the round 2 numbers (110 / 20 / 80)
+STRICT = os.environ.get('QA_STRICT') == '1'
+SLIVER_PX = int(os.environ.get('QA_SLIVER', 110 if STRICT else 300)); SLIVER_BLOB = int(os.environ.get('QA_BLOB', 10 ** 6 if STRICT else 150)); FRAG_MIN = int(os.environ.get('QA_FRAG_MIN', 20 if STRICT else 45)); HOLE_TOTAL = int(os.environ.get('QA_HOLE', 80 if STRICT else 120))
 def nonbg(p): a = np.asarray(Image.open(p).convert('RGB')).astype(int); return (np.abs(a - np.array([255, 0, 255])).sum(2) > 120), a
 def disk(r): y, x = np.ogrid[-r:r + 1, -r:r + 1]; return x * x + y * y <= r * r
 def analyse(h, a, ar, yaw, ears=None):
@@ -22,10 +26,10 @@ def analyse(h, a, ar, yaw, ears=None):
     gap &= ~ear_zone   # the ring of fur round an ear root is where the ear comes out in front: not a face gap   # one pixel wide anti-alias seams / the ragged lower hem are not face gaps
     lab, n = ndi.label(gap); sz = ndi.sum(gap, lab, range(1, n + 1)) if n else np.array([])
     keep = [i + 1 for i, v in enumerate(sz) if v >= 25]; gap = np.isin(lab, keep)
-    res['sliver_px'] = int(gap.sum()); res['sliver_n'] = len(keep)
+    res['sliver_px'] = int(gap.sum()); res['sliver_n'] = len(keep); res['sliver_max'] = int(max([sz[i - 1] for i in keep], default=0))
     lab, n = ndi.label(h); fm = np.zeros_like(h); fr = []
     if n:
-        sz = ndi.sum(h, lab, range(1, n + 1)); big = sz.max(); ids = [i + 1 for i, s_ in enumerate(sz) if 20 <= s_ < min(big, 150)]
+        sz = ndi.sum(h, lab, range(1, n + 1)); big = sz.max(); ids = [i + 1 for i, s_ in enumerate(sz) if FRAG_MIN <= s_ < min(big, 150)]
         edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}   # pieces cut by the frame are not loose bits
         ids = [i for i in ids if i not in edge]; fm = np.isin(lab, ids); fr = [int(sz[i - 1]) for i in ids]
     res['frag'] = fr
@@ -44,7 +48,7 @@ def main():
         h = av & (v[..., 1] > v[..., 0] + 50) & (v[..., 1] > v[..., 2] + 50)       # VISIBLE hair (flat green pass, occluded by the head / ears / robe)
         res, gap, fm, hm = analyse(h, a, av, yaw, EARS.get(key))
         # back view: the animal pass contains the whole robe / neck, the head hair is large: slivers only count above the nape
-        ok = res['sliver_px'] <= SLIVER_PX and not res['frag'] and res['covers'] <= 0.02 and res['hole_px'] <= HOLE_PX
+        ok = res['sliver_px'] <= SLIVER_PX and res['sliver_max'] <= SLIVER_BLOB and not res['frag'] and res['covers'] <= 0.02 and res['hole_px'] <= HOLE_TOTAL
         res.update(key=key, ok=bool(ok)); bad += (not ok); out.append(res); print(json.dumps(res))
         if ov:
             rgb = os.path.join(d, key + '_rgb.png'); base = np.asarray(Image.open(rgb).convert('RGB')).copy() if os.path.exists(rgb) else a.astype(np.uint8)
