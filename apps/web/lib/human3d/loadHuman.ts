@@ -7,17 +7,19 @@ import { createHumanMaterial, type HumanMaterial, type HumanStats } from './huma
 import { buildHairBeardCover, cheekDelta, CHIN_Y, CONTOUR_SCALE, contourKey, headOf, type HeadMap, type BeardId, type CoverId, type HairId } from './parts';
 import { buildEars, type EarsData } from './ears';
 import { createEarMaterial, createShellMaterial } from './partMaterials';
+import { createHullMaterial, hullGeometry, type HullAsset } from './hullHair';
 import { buildLookPatch, paintLook, LOOKS_BASE, lookTris } from './looks';
-import { SKIN, CONTOURS, type Look3d, type ContourId, type EarId, type Lch } from './palette';
+import { HAIR_HEX, hexToSrgb, SKIN, CONTOURS, type Look3d, type ContourId, type EarId, type Lch } from './palette';
 import { basePalette } from '@/lib/profile/palettes';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 
 export const HUMAN3D_BASE = '/human3d';
-export type HumanSpec = { skin: number; hair: { id: HairId; c: number } | null; beard: { id: BeardId; c: number | 'same' } | null; cover: { id: CoverId; c: number | 'robe' } | null; ears: EarId | null; contour?: ContourId | 'raw'; color: MemberColorId; look?: Look3d | null };
+export type HumanSpec = { skin: number; hair: { id: HairId; c: number } | null; beard: { id: BeardId; c: number | 'same' } | null; cover: { id: CoverId; c: number | 'robe' } | null; ears: EarId | null; contour?: ContourId | 'raw'; color: MemberColorId; look?: Look3d | null; hairMode?: 'sheet' | 'shell' };
 export type Human3d = { root: THREE.Group; material: HumanMaterial; setSpec(s: HumanSpec): Promise<void>; stats(): { triangles: number; base: number; parts: number; ears: number; look: number }; dispose(): void };
 const loadTex = (u: string) => new Promise<THREE.Texture>((res, rej) => new THREE.TextureLoader().load(u, res, undefined, rej));
 
 export async function loadHuman3d(base: string = HUMAN3D_BASE, looksBase: string = LOOKS_BASE): Promise<Human3d> {
+  const sheetIndex: Record<string, string> = await fetch(`${base}/hair/index.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const [statsJ, earsData, headMap, gltf, maskA, maskB, maskC, atlas, emask] = await Promise.all([
     fetch(`${base}/human.stats.json`).then((r) => r.json()) as Promise<{ stats: HumanStats }>, fetch(`${base}/ears3d.json`).then((r) => r.json()) as Promise<EarsData>, fetch(`${base}/headmap.json`).then((r) => r.json()) as Promise<HeadMap>,
     new GLTFLoader().loadAsync(`${base}/human.glb`), loadTex(`${base}/human.maskA.png`), loadTex(`${base}/human.maskB.png`), loadTex(`${base}/human.maskC.png`), loadTex(`${base}/ears.atlas.png`), loadTex(`${base}/ears.mask.png`),
@@ -30,7 +32,8 @@ export async function loadHuman3d(base: string = HUMAN3D_BASE, looksBase: string
   const pos = new THREE.BufferAttribute(f32, 3); m.geometry.setAttribute('position', pos); const pos0 = Float32Array.from(f32);
   const shellMat = createShellMaterial(), earMat = createEarMaterial(atlas, emask);
   const root = new THREE.Group(); root.add(gltf.scene);
-  let partsMesh: THREE.Mesh | null = null, earsMesh: THREE.Mesh | null = null; let nParts = 0, nEars = 0; let contour: keyof typeof CONTOUR_SCALE | null = null;
+  let hullMesh: THREE.Mesh | null = null, nHull = 0, hullMat: THREE.Material | null = null; const hullCache = new Map<string, { asset: HullAsset; tex: THREE.Texture }>(); // one atlas per sheet hair, kept (<= 5.6 MB each)
+   let partsMesh: THREE.Mesh | null = null, earsMesh: THREE.Mesh | null = null; let nParts = 0, nEars = 0; let contour: keyof typeof CONTOUR_SCALE | null = null;
   const warp = (c0: ContourId | 'raw' | undefined) => {
     const c = contourKey(c0); if (contour === c) return; contour = c; const k = CONTOUR_SCALE[c], arr = pos.array as Float32Array;
     for (let i = 0; i < pos.count; i++) {
@@ -48,7 +51,15 @@ export async function loadHuman3d(base: string = HUMAN3D_BASE, looksBase: string
     material.setSkin(skin, s.look ?? null); material.setRobe({ robe: pal.robe, trim: pal.trim, boot: pal.boot });
     const head = headOf(s.contour, headMap);
     if (partsMesh) { root.remove(partsMesh); partsMesh.geometry.dispose(); partsMesh = null; } if (earsMesh) { root.remove(earsMesh); earsMesh.geometry.dispose(); earsMesh = null; }
-    const p = buildHairBeardCover(head, { hair: s.hair, beard: s.beard, cover: s.cover }, pal.robe as Lch, skin); nParts = p.tris;
+    // round 7 method (b): a hull hair (id 'hull:<name>') = a 3-view sheet projected onto a carved hull, loaded from `${base}/hair/<name>.json` + `.png`
+    const hid = (s.hair?.id ?? '') as string, hullId = hid.startsWith('hull:') ? hid.slice(5) : s.hairMode !== 'shell' && sheetIndex[hid] ? sheetIndex[hid] : null; // sheet hair when an asset exists for the style (default), else the procedural shell
+    if (hullMesh) { root.remove(hullMesh); hullMesh.geometry.dispose(); hullMesh = null; nHull = 0; }
+    let hullQ = 0;
+    if (hullId) {
+      let hc = hullCache.get(hullId); if (!hc) { hc = { asset: await (fetch(`${base}/hair/${hullId}.json`).then((r) => r.json()) as Promise<HullAsset>), tex: await loadTex(`${base}/hair/${hullId}.png`) }; hullCache.set(hullId, hc); } if (my !== stamp) return;
+      const asset = hc.asset, tex = hc.tex; hullMat?.dispose(); const hm = (hullMat = createHullMaterial(tex)); hm.uniforms.uCut.value = +(new URLSearchParams(location.search).get('cut') ?? -1); hm.setColour(hexToSrgb(HAIR_HEX[s.hair!.c]), 0); hullMesh = new THREE.Mesh(hullGeometry(asset, CONTOUR_SCALE[contourKey(s.contour)]), hm); hullMesh.frustumCulled = false; root.add(hullMesh); nHull = asset.idx.length / 3; hullQ = asset.crownQ;
+    }
+    const p = buildHairBeardCover(head, { hair: hullId ? null : s.hair, beard: s.beard, cover: s.cover }, pal.robe as Lch, skin); nParts = p.tris + nHull; if (hullId) p.crownQ = hullQ || 1.13;
     if (p.geom) { partsMesh = new THREE.Mesh(p.geom, shellMat); partsMesh.frustumCulled = false; root.add(partsMesh); }
     nEars = 0;
     if (s.ears) { const e = buildEars(earsData, s.ears, head, p.crownQ); if (e) { earMat.setEar(earsData.stats[s.ears], pal.ear as Lch); earsMesh = new THREE.Mesh(e.geom, earMat); earsMesh.frustumCulled = false; root.add(earsMesh); nEars = e.tris; } }
@@ -61,6 +72,6 @@ export async function loadHuman3d(base: string = HUMAN3D_BASE, looksBase: string
     }
   };
   const baseTris = (m.geometry.index?.count ?? 0) / 3;
-  return { root, material, setSpec, stats: () => ({ triangles: baseTris + nParts + nEars + nLook, base: baseTris, parts: nParts, ears: nEars, look: nLook }), dispose() { m.geometry.dispose(); material.dispose(); shellMat.dispose(); earMat.dispose(); [maskA, maskB, maskC, atlas, emask].forEach((t) => t.dispose()); partsMesh?.geometry.dispose(); earsMesh?.geometry.dispose(); } };
+  return { root, material, setSpec, stats: () => ({ triangles: baseTris + nParts + nEars + nLook, base: baseTris, parts: nParts, ears: nEars, look: nLook }), dispose() { m.geometry.dispose(); material.dispose(); shellMat.dispose(); earMat.dispose(); [maskA, maskB, maskC, atlas, emask].forEach((t) => t.dispose()); partsMesh?.geometry.dispose(); earsMesh?.geometry.dispose(); hullMesh?.geometry.dispose(); hullMat?.dispose(); for (const h of hullCache.values()) h.tex.dispose(); } };
 }
 export { CONTOURS };

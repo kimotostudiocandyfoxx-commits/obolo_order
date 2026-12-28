@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
 import { loadHuman3d, type Human3d, type HumanSpec } from '@/lib/human3d/loadHuman';
-import { BEARD_IDS, COVER_IDS, HAIR_IDS } from '@/lib/human3d/parts';
+import { BEARD_IDS, COVER_IDS, HAIR_IDS_ALL as HAIR_IDS } from '@/lib/human3d/parts';
 import { CONTOURS, LEGACY_CONTOURS, EARS, HAIR_HEX, LOOKS, SKIN, lchToSrgb } from '@/lib/human3d/palette';
 
 const pick = <T extends string>(v: string | null, all: readonly T[], d: T | null): T | null => (v && (all as readonly string[]).includes(v) ? (v as T) : d);
@@ -23,7 +23,7 @@ export function Human3dLab() {
       beard: beard ? { id: beard, c: q.get('bc') == null || q.get('bc') === 'same' ? 'same' : num(q.get('bc'), 13, 1) ?? 1 } : null,
       cover: cover ? { id: cover, c: q.get('cc') == null || q.get('cc') === 'robe' ? 'robe' : num(q.get('cc'), 11, 3) ?? 3 } : null,
       ears: q.get('ears') === 'none' ? null : pick(q.get('ears'), EARS, 'dog'), contour: pick(q.get('contour'), [...CONTOURS, ...LEGACY_CONTOURS, 'raw'] as const, 'mochi') ?? 'mochi',
-      color: pick(q.get('color'), MEMBER_COLOR_IDS, 'sakura') ?? 'sakura', look: q.get('look') === 'none' ? null : pick(q.get('look'), LOOKS, 'normal'),
+      color: pick(q.get('color'), MEMBER_COLOR_IDS, 'sakura') ?? 'sakura', look: q.get('look') === 'none' ? null : pick(q.get('look'), LOOKS, 'normal'), hairMode: q.get('hm') === 'shell' ? 'shell' : 'sheet',
     };
   });
   const [info, setInfo] = useState('');

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { MeshBuf, clamp, smooth, type V3 } from './geom';
 import { hexToSrgb, lchToSrgb, CLOTH, HAIR_HEX, type Lch } from './palette';
-import { buildHair3d, HAIR3D_IDS, HAIR3D_Q, type Hair3dId } from './hair3d';
+import { buildHair3d, HAIR3D_IDS, HAIR3D_NEW_IDS, HAIR3D_Q, type Hair3dId } from './hair3d';
 
 /** radial surface map of the unwarped model's head (scripts/profileart/h3d-headmap.mjs): first-hit distance from c over azimuth x elevation */
 export type HeadMap = { c: V3; nu: number; nv: number; r: number[] };
@@ -26,7 +26,10 @@ export const cheekDelta = (p: V3): V3 => {
   return [Math.sign(p[0]) * CHEEK.out * w, CHEEK.chinLift * head * (1 - 0.5 * gl) * (ax < 0.2 ? 1 : 0), CHEEK.fwd * w];
 };
 export const headOf = (contour: string | null | undefined, map?: HeadMap): Head => { const k = CONTOUR_SCALE[contourKey(contour)]; return { c: [0, CHIN_Y + (BASE_HEAD.c[1] - CHIN_Y) * k[1], 0], r: [BASE_HEAD.r[0] * k[0], BASE_HEAD.r[1] * k[1], BASE_HEAD.r[2] * k[2]], k: [k[0], k[1], k[2]], map }; };
-export const HAIR_IDS = ['short', 'pixie', 'wavy', 'bob', 'long', 'ponytail', 'curls', 'bun'] as const; export type HairId = (typeof HAIR_IDS)[number];
+/** hair ids that exist in the 2D catalog (parity test); round 7 builds twintails / buzz / undercut / fade in 3D too */
+export const HAIR_IDS = ['short', 'pixie', 'wavy', 'bob', 'long', 'ponytail', 'twintails', 'buzz', 'undercut', 'fade', 'curls', 'bun'] as const;
+/** every 3D hair id (2D catalog ids + the 3D-only round 7 styles, see hair3d.ts HAIR3D_META) */
+export const HAIR_IDS_ALL = [...HAIR_IDS, ...HAIR3D_NEW_IDS] as const; export type HairId = (typeof HAIR_IDS_ALL)[number];
 export const BEARD_IDS = ['full', 'goatee', 'stubble', 'moustache'] as const; export type BeardId = (typeof BEARD_IDS)[number];
 export const COVER_IDS = ['hijab', 'turban'] as const; export type CoverId = (typeof COVER_IDS)[number];
 /** radial factor of the shell at the crown / sides per style = the ear root is pushed out by it (catalog crown idea) */
