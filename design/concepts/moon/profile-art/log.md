@@ -652,3 +652,6 @@
 - 2026-12-28T13:22 a3d: 1 job(s) to make: foxsheet; estimate ¥9.5; run cap ¥12; ledger ¥688.75; total cap ¥800
 - 2026-12-28T13:22 a3d: foxsheet: image ok ¥7.74 (cost field 0.049942) 1536x1024, 194796 bytes (ledger ¥696.49)
 - 2026-12-28T13:22 a3d: run done: ¥7.7; ledger ¥696.49 of ¥800
+- 2026-12-28T13:24 a3d: 1 job(s) to make: foxtripo; estimate ¥47.0; run cap ¥50; ledger ¥696.49; total cap ¥800
+- 2026-12-28T13:25 a3d: foxtripo: tripo ok 1467020 bytes, cost $0.3 = ¥46.5 (ledger ¥742.99)
+- 2026-12-28T13:25 a3d: run done: ¥46.5; ledger ¥742.99 of ¥800
