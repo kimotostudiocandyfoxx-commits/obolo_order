@@ -10,6 +10,6 @@ python3 $D/ah_hull.py "$W/m-$id" "$W/hull-$id.json" 0.008
 node $H7/hair_simplify.mjs "$W/hull-$id.json" "$W/hullS-$id.json" $T
 python3 - <<PY
 import json
-a=json.load(open('$W/hullS-$id.json')); a['id']='$id'; json.dump(a,open('$OUT/$id.json','w'))
+a=json.load(open('$W/hullS-$id.json')); h=json.load(open('$W/hull-$id.json')); a['id']='$id'; a['ties']=h.get('ties',[]); a['crownQ']=h.get('crownQ'); json.dump(a,open('$OUT/$id.json','w'))
 PY
 cp "$W/atlas-$id.png" "$OUT/$id.png"; echo "$id done"

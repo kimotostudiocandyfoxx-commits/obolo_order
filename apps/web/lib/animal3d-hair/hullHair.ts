@@ -6,7 +6,7 @@ import { FIT } from './fit';
 import { HAIR_COLOURS, type HairTriple } from './palette';
 
 export const SHEET = { S: 874, ground: 940, fc: 284, sc: 255.5, bc: 223, row0: 24, rows: 576 };
-export type HullAsset = { id: string; pos: number[]; idx: number[] };
+export type HullAsset = { id: string; pos: number[]; idx: number[]; ties?: number[][]; crownQ?: number };
 const FELT = /* glsl */ `
 float hH3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float hVn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -14,7 +14,7 @@ float hVn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f)
 float hFelt(vec3 vP) { float px = max(fwidth(vP.x) + fwidth(vP.y) + fwidth(vP.z), 1e-5), fineFade = 1.0 - smoothstep(0.35, 0.9, px * 230.0), midFade = 1.0 - smoothstep(0.35, 0.9, px * 80.0);
   return (hVn(vP * 70.0) - 0.5) * 0.026 * midFade + (hVn(vP * 210.0 + 7.3) - 0.5) * 0.050 * fineFade + (hVn(vP * vec3(30.0, 160.0, 30.0) + 3.1) - 0.5) * 0.026 * fineFade + 0.008; }`;
 const FRAG = /* glsl */ `precision highp float; ${FELT}
-uniform sampler2D uAtlas; uniform vec3 uShade, uBase, uLight, uTie; uniform float uOutPx, uCut, uContrast, uGrain, uPaint; uniform vec3 uHeadC, uHeadR;
+uniform sampler2D uAtlas; uniform vec3 uShade, uBase, uLight, uTie; uniform vec4 uTies[4]; uniform float uOutPx, uCut, uContrast, uGrain, uPaint; uniform vec3 uHeadC, uHeadR;
 varying float vQ; varying vec3 vR; varying vec3 vN; varying vec3 vNv; varying vec3 vVP;
 float hsEdge(float ndv) { float d = 0.5 * ndv / max(fwidth(ndv), 1e-3); return 1.0 - smoothstep(uOutPx * 0.55, uOutPx * 1.25 + 0.6, d); }
 vec3 hsLine(vec3 c) { return c * vec3(0.60, 0.47, 0.43) + vec3(0.045, 0.028, 0.022); }
@@ -29,8 +29,8 @@ void main(){
   float rel=(a.z*tf.r+a.x*ts.r)*2.0; float conf=max(abs(n.z),abs(n.x)); rel=mix(1.0,rel,smoothstep(0.42,0.78,conf));
   vec3 nv=normalize(vNv); if(!gl_FrontFacing) nv=-nv; float ndv=clamp(dot(nv,normalize(-vVP)),0.0,1.0); float wrap=0.5+0.5*dot(normalize(vN),normalize(vec3(-0.35,0.65,0.7)));
   float t=clamp(0.5+(rel-1.0)*uContrast,0.0,1.0); vec3 c=t<0.5?mix(uShade,uBase,t*2.0):mix(uBase,uLight,(t-0.5)*2.0);
-  float tieM=max(a.z*tf.b,a.x*ts.b)*1.0+0.0; tieM=smoothstep(0.35,0.7,max(tf.b*step(0.2,a.z),ts.b*step(0.2,a.x)));
-  c=mix(c,uTie*(0.82+0.34*clamp(rel,0.4,1.4)-0.12),tieM);
+  float tieM=0.0; for(int i=0;i<4;i++){ if(uTies[i].w>0.0) tieM=max(tieM,1.0-smoothstep(uTies[i].w*0.85,uTies[i].w*1.1,distance(vR,uTies[i].xyz))); }
+  c=mix(c,uTie*(0.9+0.25*clamp(rel,0.5,1.3)-0.1),tieM);
   c*=0.93+0.14*wrap;
   float ao=smoothstep(1.0,1.12,min(vQ,1.2)); c*=mix(vec3(0.80,0.74,0.72),vec3(1.0),ao);
   c*=1.0+hFelt(vR)*uGrain;
@@ -38,11 +38,12 @@ void main(){
   c=mix(c,hsLine(c),hsEdge(ndv)*0.85);
   gl_FragColor=vec4(clamp(c,0.0,1.0),1.0); }`;
 const VERT = `attribute vec3 rp; attribute float qa; varying float vQ; varying vec3 vR; varying vec3 vN; varying vec3 vNv; varying vec3 vVP; void main(){ vR=rp; vQ=qa; vN=normal; vNv=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.0); vVP=mv.xyz; gl_Position=projectionMatrix*mv; }`;
-export type HullMaterial = THREE.ShaderMaterial & { setColour(t: HairTriple): void };
+export type HullMaterial = THREE.ShaderMaterial & { setColour(t: HairTriple): void; setTies(t?: number[][]): void };
 export function createHullMaterial(atlas: THREE.Texture, animal: string, dpr = 2): HullMaterial {
   atlas.colorSpace = THREE.NoColorSpace; atlas.flipY = false; atlas.generateMipmaps = true; atlas.minFilter = THREE.LinearMipmapLinearFilter; atlas.magFilter = THREE.LinearFilter; atlas.anisotropy = 4; atlas.needsUpdate = true;
   const f = FIT[animal];
-  const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, uniforms: { uAtlas: { value: atlas }, uShade: { value: new THREE.Vector3() }, uTie: { value: new THREE.Vector3() }, uBase: { value: new THREE.Vector3() }, uLight: { value: new THREE.Vector3() }, uOutPx: { value: 1.3 * dpr }, uCut: { value: 0.5 }, uContrast: { value: 1.6 }, uGrain: { value: 1 }, uPaint: { value: 1 }, uHeadC: { value: new THREE.Vector3(...f.c) }, uHeadR: { value: new THREE.Vector3(...f.r) } } }) as HullMaterial;
+  const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, uniforms: { uAtlas: { value: atlas }, uShade: { value: new THREE.Vector3() }, uTie: { value: new THREE.Vector3() }, uTies: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uBase: { value: new THREE.Vector3() }, uLight: { value: new THREE.Vector3() }, uOutPx: { value: 1.3 * dpr }, uCut: { value: 0.5 }, uContrast: { value: 1.6 }, uGrain: { value: 1 }, uPaint: { value: 1 }, uHeadC: { value: new THREE.Vector3(...f.c) }, uHeadR: { value: new THREE.Vector3(...f.r) } } }) as HullMaterial;
+  (mat as HullMaterial).setTies = (ties) => { for (let i = 0; i < 4; i++) { const t = ties?.[i]; mat.uniforms.uTies.value[i].set(t?.[0] ?? 0, t?.[1] ?? 0, t?.[2] ?? 0, t?.[3] ?? 0); } };
   mat.setColour = (t) => { mat.uniforms.uShade.value.set(...t.shade); mat.uniforms.uBase.value.set(...t.base); mat.uniforms.uLight.value.set(...t.light); mat.uniforms.uTie.value.set(...t.tie); };
   return mat;
 }
@@ -59,7 +60,7 @@ const loadTex = (url: string) => new Promise<THREE.Texture>((res, rej) => texLoa
 /** P1: the visual hull of the hair sheet `hullId` (= "<animal>-<style>"); `base` is the animal3d asset base, the hull assets live next to it in <base>-hair/ */
 export async function createHullHair(animal: string, hullId: string, colour: string, base: string, opts?: { dpr?: number; cut?: number; contrast?: number; from?: string }): Promise<THREE.Mesh> {
   const dir = `${base}-hair`; const [asset, atlas] = await Promise.all([fetch(`${dir}/${hullId}.json`).then((r) => r.json()), loadTex(`${dir}/${hullId}.png`)]);
-  const mat = createHullMaterial(atlas, animal, opts?.dpr ?? 2); mat.setColour(HAIR_COLOURS[colour] ?? HAIR_COLOURS.chestnut); if (opts?.cut !== undefined) mat.uniforms.uCut.value = opts.cut; if (opts?.contrast !== undefined) mat.uniforms.uContrast.value = opts.contrast;
+  const mat = createHullMaterial(atlas, animal, opts?.dpr ?? 2); mat.setColour(HAIR_COLOURS[colour] ?? HAIR_COLOURS.chestnut); mat.setTies(asset.ties); if (opts?.cut !== undefined) mat.uniforms.uCut.value = opts.cut; if (opts?.contrast !== undefined) mat.uniforms.uContrast.value = opts.contrast;
   const m = new THREE.Mesh(hullGeometry(asset, animal, opts?.from), mat); m.name = `hairhull-${hullId}`; m.frustumCulled = false; return m;
 }
 /** P3 (hybrid): the sheet atlas projected on a procedural shell geometry */

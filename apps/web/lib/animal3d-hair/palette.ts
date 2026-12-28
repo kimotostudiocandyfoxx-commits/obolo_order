@@ -14,5 +14,11 @@ export const HAIR_COLOURS: Record<string, HairTriple> = {
   lilac: mk('#8a70b6', '#b9a0dc', '#d9c8f0', '#ffffff'),
   sky: mk('#5d90bb', '#8fc2e6', '#b8def5', '#ffffff'),
   mint: mk('#5ea688', '#8fd3b4', '#bdebd3', '#ffffff'),
+  peach: mk('#d98a62', '#f6b48c', '#ffd5b4', '#ffffff'),
+  wine: mk('#7e3552', '#a8546f', '#cc7d93', '#f6c1cf'),
+  silver: mk('#8f98ab', '#c4cad8', '#e9edf5', '#f4a3b4'),
+  lemon: mk('#c9a63a', '#f0d56c', '#fff0a8', '#f08a9a'),
+  teal: mk('#3f8a8f', '#6fb8b8', '#a2dcd6', '#fff1c8'),
+  plum: mk('#6a4a8e', '#8d6bb3', '#b79ad6', '#ffd6e0'),
 };
 export const HAIR_COLOUR_IDS = Object.keys(HAIR_COLOURS);

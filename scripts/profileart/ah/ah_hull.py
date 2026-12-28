@@ -51,6 +51,18 @@ def hull(md, d=0.0065, head_k=0.93):
     lab, n = ndi.label(occ)
     if n:
         sz = ndi.sum(occ, lab, range(1, n + 1)); mx = sz.max(); occ = np.isin(lab, [i + 1 for i, v in enumerate(sz) if v > 150 and v > 0.04 * mx])   # only real parts (head cap, tails); fragments < 4 % of the biggest component go
+    ties = []
+    if all(os.path.exists(f'{md}/tie{v}.png') for v in range(3)):
+        T3 = [ndi.binary_dilation(np.asarray(Image.open(f'{md}/tie{v}.png')) > 127, iterations=k) for v, k in ((0, 3), (1, 8), (2, 3))]
+        tv = sample(T3[2], (BC - 1024) - X * S, row) & sample(T3[1], (SC - 512) - Z * S, row) & ndi.binary_dilation(occ, iterations=3)   # a tie ball: back x side views (the generated FRONT view often puts the tie at a different height)
+        lt, nt = ndi.label(ndi.binary_opening(tv)) if tv.any() else (None, 0)
+        for i in range(1, nt + 1):
+            idx = np.argwhere(lt == i)
+            if len(idx) < 8: continue
+            c = idx.mean(0); r = (3 * len(idx) / (4 * np.pi)) ** (1 / 3) * d * 1.0
+            ties.append([round(float(xs[0] + c[0] * d), 4), round(float(ys[0] + c[1] * d), 4), round(float(zs[0] + c[2] * d), 4), round(float(max(r, 0.012)), 4)])
+        ties = sorted(ties, key=lambda t: -t[3])[:4]
+    hull.ties = ties
     return xs, ys, zs, occ
 def surface_nets(field, xs, ys, zs, iso=0.5):
     nx, ny, nz = field.shape; inside = field > iso
@@ -100,5 +112,5 @@ if __name__ == '__main__':
                 a, e = np.radians(az), np.radians(el); d = np.array([sg * np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)]); m = (dirn @ d) > np.cos(np.radians(9))
                 if m.any(): qs.append(np.percentile(rad[m], 70))
     crownQ = float(np.clip(np.median(qs) if qs else 1.0, 1.04, 1.3))
-    json.dump({'crownQ': round(crownQ, 3), 'pos': np.round(P, 5).flatten().tolist(), 'idx': T.flatten().tolist(), 'stats': {'voxels': int(occ.sum()), 'verts': len(P), 'tris': len(T)}}, open(out, 'w'))
+    json.dump({'ties': hull.ties, 'crownQ': round(crownQ, 3), 'pos': np.round(P, 5).flatten().tolist(), 'idx': T.flatten().tolist(), 'stats': {'voxels': int(occ.sum()), 'verts': len(P), 'tris': len(T)}}, open(out, 'w'))
     print('crownQ', round(crownQ, 3), 'verts', len(P), 'tris', len(T), 'bbox', P.min(0).round(3), P.max(0).round(3))
