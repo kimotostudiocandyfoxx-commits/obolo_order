@@ -20,10 +20,10 @@ import type { MarkKind } from '@/lib/moonchat/adapter';
 import { C, CmdButton, Crescent, FONT, Icon, MoonWindow } from './MoonWindow';
 import { Backdrop, StageStyles, field, hdrBtn, roundBtn } from './StageParts';
 import { Timeline, type Row } from './Timeline';
-import { KbDock, VoiceDock, KB_DOCK_H } from './StageComposer';
+import { KbDock, LABEL_DEFAULT, LABEL_H, VoiceDock, KB_DOCK_H, type LabelVariant } from './StageComposer';
 
 export type MockOutcome = 'ok' | 'fail' | 'short' | 'flagged';
-export type StageProps = { scene: 'one' | 'group'; reduced?: boolean; outcome?: MockOutcome; sound?: boolean; /** simulated keyboard height (tests; the real one comes from visualViewport) */ kbSim?: number; safe?: { top: number; bottom: number }; autoplay?: boolean; onBack?: () => void; /** older lines to start with (history scroll) */ hist?: number; /** 'fake' (lab: a scripted recogniser), 'real' (the browser's), 'denied', 'unsupported' */ mic?: 'fake' | 'real' | 'denied' | 'unsupported' };
+export type StageProps = { scene: 'one' | 'group'; reduced?: boolean; outcome?: MockOutcome; sound?: boolean; /** simulated keyboard height (tests; the real one comes from visualViewport) */ kbSim?: number; safe?: { top: number; bottom: number }; autoplay?: boolean; onBack?: () => void; /** older lines to start with (history scroll) */ hist?: number; /** how the sticker names are shown (v1 caption under each icon, v2 chosen name above, v3 chips); default v1 */ stickerLabel?: LabelVariant; /** lab: start with the camera at this state (0 listening, 1 speaking, 2 singing) */ cam?: number; /** 'fake' (lab: a scripted recogniser), 'real' (the browser's), 'denied', 'unsupported' */ mic?: 'fake' | 'real' | 'denied' | 'unsupported' };
 type Line = { id: number; who: string; mine: boolean; plan: SpeechPlan; /** the mouth's plan (a line of yours shows at once but is still "said") */ mouth: SpeechPlan; t0: number; speaker: 'self' | number };
 type SongRun = { plan: SongPlan; t0: number; singer: 'self' | number; preview: boolean; stop: () => void; msgId: number | null };
 type React3 = { look: Look; marks: MarkKind[]; t0: number };
@@ -46,7 +46,8 @@ export function ChatStage(props: StageProps) {
     const on = () => { const w = el.clientWidth, h = el.clientHeight; if (w !== lastW) { maxH = 0; lastW = w; } maxH = Math.max(maxH, h); setSize((o) => (o.w === w && o.h === maxH ? o : { w, h: maxH })); };
     on(); const ro = new ResizeObserver(on); ro.observe(el); return () => ro.disconnect();
   }, []);
-  const box = useMemo(() => stageBox({ w: size.w, h: size.h, safeTop: safe.top, safeBottom: safe.bottom }), [size.w, size.h, safe.top, safe.bottom]);
+  const variant = props.stickerLabel ?? LABEL_DEFAULT;
+  const box = useMemo(() => stageBox({ w: size.w, h: size.h, safeTop: safe.top, safeBottom: safe.bottom }, LABEL_H[variant]), [size.w, size.h, safe.top, safe.bottom, variant]);
   const stickers = useMemo(() => stageStickers(), []);
   const cast: Person[] = useMemo(() => (scene === 'group' ? PARTNERS : [PARTNERS[0]]), [scene]);
   const names = useMemo(() => Object.fromEntries([...PARTNERS, ME].map((p) => [p.id, p.name])), []);
@@ -71,8 +72,8 @@ export function ChatStage(props: StageProps) {
   // ---- the camera: any reason to look at yourself holds it turned; the last reason leaving sends it back ----
   const hold = useCallback((reason: string, on: boolean) => {
     const s = st.current; if (on === s.holds.has(reason)) return; if (on) s.holds.add(reason); else s.holds.delete(reason);
-    const want = s.holds.size > 0 ? 1 : 0; if (want === s.cam.to) return;
-    s.cam = { from: s.cam.k, to: want, t0: clock(), k: s.cam.k }; setTurned(want === 1); if (s.reduced) setFadeKey((k) => k + 1);
+    const want = s.holds.has('song') || s.holds.has('preview') ? 2 : s.holds.size > 0 ? 1 : 0; if (want === s.cam.to) return; // 0 listening, 1 speaking (dolly in), 2 singing (a little wider)
+    s.cam = { from: s.cam.k, to: want, t0: clock(), k: s.cam.k }; setTurned(want >= 1); if (s.reduced) setFadeKey((k) => k + 1);
   }, []);
   const skipTurn = () => { const s = st.current; if (s.speakTimer) { clearTimeout(s.speakTimer); s.speakTimer = 0; } hold('speak', false); };
 
@@ -110,7 +111,7 @@ export function ChatStage(props: StageProps) {
   useEffect(() => {
     if (size.w < 10 || !hostRef.current) return; let dead = false; const s = st.current; const host = hostRef.current;
     const stage = new Stage3d({ w: size.w, h: box.height, dpr: window.devicePixelRatio || 1 }); host.innerHTML = ''; host.appendChild(stage.canvas); s.stage = stage;
-    void stage.setCast(cast.map((c) => c.spec), ME.spec).then(() => { if (dead) return; stage.setPlan(stagePlanNow); s.plan = stagePlanNow; setReady(true); });
+    void stage.setCast(cast.map((c) => c.spec), ME.spec).then(() => { if (dead) return; stage.setPlan(stagePlanNow); s.plan = stagePlanNow; if (props.cam) { s.cam = { from: props.cam, to: props.cam, t0: 0, k: props.cam }; s.holds.add('lab'); setTurned(true); } setReady(true); });
     return () => { dead = true; cancelAnimationFrame(s.raf); stage.dispose(); s.stage = null; setReady(false); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cast, size.w]);
@@ -238,7 +239,7 @@ export function ChatStage(props: StageProps) {
   return (
     <div ref={rootRef} data-stage-root onPointerDown={() => unlock()} style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: C.sky, fontFamily: FONT, color: C.cream, userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'manipulation' }}>
       <StageStyles />
-      <Backdrop w={size.w} h={size.h} horizon={box.convBottom + 70} />
+      <Backdrop w={size.w} h={size.h} horizon={Math.round(box.convBottom + 8 + box.figH * 0.3)} />
       <div data-stage-canvas ref={hostRef} onClick={() => { skipLine(); skipTurn(); if (songOn && !songOn.preview) stopSong(); }} style={{ position: 'absolute', left: 0, top: box.top, width: size.w, height: box.height, overflow: 'hidden' }} />
       {reduced && fadeKey > 0 && <div key={fadeKey} data-cut-fade aria-hidden style={{ position: 'absolute', left: 0, top: box.top, width: size.w, height: box.height, background: C.sky, pointerEvents: 'none', animation: 'cs-cut .2s ease-out both' }} />}
       {cast.length > 1 && !turned && plates.map((p, i) => <div key={cast[i].id} data-plate style={{ position: 'absolute', left: p.x, top: box.top + p.y + 4, transform: 'translateX(-50%)', padding: '2px 9px', borderRadius: 10, background: speaker === i || songOn?.singer === i ? C.cream : C.plate, color: speaker === i || songOn?.singer === i ? C.night : C.lav, fontSize: 13, whiteSpace: 'nowrap', pointerEvents: 'none' }}>{cast[i].name}</div>)}
@@ -252,8 +253,8 @@ export function ChatStage(props: StageProps) {
       {note && <div data-note role="status" style={{ position: 'absolute', left: 16, right: 16, bottom: (kb > 0 ? kb : 0) + dockH + 8, margin: '0 auto', maxWidth: 360, padding: '6px 12px', borderRadius: 12, background: C.plate, border: `2px solid ${C.cream}55`, fontSize: 14, textAlign: 'center', color: C.cream, zIndex: 8 }}>{note}</div>}
       {/* bottom UI */}
       <div ref={dockRef} data-dockwrap style={{ position: 'absolute', left: 0, right: 0, margin: '0 auto', maxWidth: box.wide ? 620 : undefined, bottom: kb > 0 && inKb ? kb : 0, zIndex: 6, pointerEvents: 'none', transition: reduced ? 'none' : 'bottom .18s ease-out' }}>
-        {mode === 'voice' && <div style={{ height: box.ui.h, position: 'relative' }}><VoiceDock ui={box.ui} w={Math.min(size.w, box.wide ? 620 : size.w)} h={size.h} list={stickers} sel={sel} onSel={pickSticker} talking={talking} micBlocked={micBlocked} liveText={liveText} kbHighlight={kbHint} calm={calm} onTalkStart={onTalkStart} onTalkEnd={onTalkEnd} onBlocked={() => showNote('おして はなしてね')} onSing={() => { unlock(); dispatch({ type: 'sing' }); }} onKb={() => { unlock(); setKbHint(false); dispatch({ type: 'kb' }); }} onBluena={() => { unlock(); dispatch({ type: 'bluena' }); }} onFile={(f) => { if (!f) return; pickFile(f.type.startsWith('video') ? 'video' : 'image', f); }} /></div>}
-        {mode === 'kb' && <div style={{ paddingBottom: padB, position: 'relative' }}><KbDock ui={box.ui} w={Math.min(size.w, box.wide ? 620 : size.w)} h={size.h} list={stickers} sel={sel} onSel={pickSticker} text={draft} setText={setDraft} inputRef={inputRef} onSend={sendText} onVoice={() => { inputRef.current?.blur(); dispatch({ type: 'voice' }); }} calm={calm} visibleH={size.h - kb} onExtra={setBarExtra} /></div>}
+        {mode === 'voice' && <div style={{ height: box.ui.h, position: 'relative' }}><VoiceDock variant={variant} ui={box.ui} w={Math.min(size.w, box.wide ? 620 : size.w)} h={size.h} list={stickers} sel={sel} onSel={pickSticker} talking={talking} micBlocked={micBlocked} liveText={liveText} kbHighlight={kbHint} calm={calm} onTalkStart={onTalkStart} onTalkEnd={onTalkEnd} onBlocked={() => showNote('おして はなしてね')} onSing={() => { unlock(); dispatch({ type: 'sing' }); }} onKb={() => { unlock(); setKbHint(false); dispatch({ type: 'kb' }); }} onBluena={() => { unlock(); dispatch({ type: 'bluena' }); }} onFile={(f) => { if (!f) return; pickFile(f.type.startsWith('video') ? 'video' : 'image', f); }} /></div>}
+        {mode === 'kb' && <div style={{ paddingBottom: padB, position: 'relative' }}><KbDock variant={variant} ui={box.ui} w={Math.min(size.w, box.wide ? 620 : size.w)} h={size.h} list={stickers} sel={sel} onSel={pickSticker} text={draft} setText={setDraft} inputRef={inputRef} onSend={sendText} onVoice={() => { inputRef.current?.blur(); dispatch({ type: 'voice' }); }} calm={calm} visibleH={size.h - kb} onExtra={setBarExtra} /></div>}
         {mode !== 'voice' && mode !== 'kb' && <div style={{ padding: `0 10px ${padB}px`, pointerEvents: 'auto' }}>{plate()}</div>}
       </div>
       {!ready && <div data-loading style={{ position: 'absolute', left: 0, right: 0, top: box.convBottom + 60, textAlign: 'center', color: C.lav, fontSize: 15 }}>…</div>}

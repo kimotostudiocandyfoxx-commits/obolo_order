@@ -20,8 +20,11 @@ async function checks(page, tag, vw, vh) {
       if (b.width < 44 - 0.5 || b.height < 44 - 0.5) small.push({ t: (el.getAttribute('aria-label') || el.textContent || el.tagName).slice(0, 12), w: Math.round(b.width), h: Math.round(b.height) });
       if (b.left < -0.5 || b.right > vw + 0.5 || b.bottom > vh + 0.5) outside.push({ t: (el.getAttribute('aria-label') || el.textContent || '').slice(0, 12), l: Math.round(b.left), r: Math.round(b.right), b: Math.round(b.bottom) });
     }
+    const itemsSmall = [...document.querySelectorAll('[data-car-it]')].filter((el) => { const b = el.getBoundingClientRect(); return b.left > 0 && b.right < vw && (b.width < 44 - 0.5 || b.height < 44 - 0.5); }).map((el) => el.getAttribute('aria-label'));
     const car = document.querySelector('[data-carousel]')?.getBoundingClientRect();
-    return { small, outside, overflowX: document.documentElement.scrollWidth > vw + 1 || document.body.scrollWidth > vw + 1, carousel: car ? { h: Math.round(car.height), w: Math.round(car.width) } : null };
+    const hit = (sel) => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!t && (t === e || e.contains(t)); };
+    const tw = document.querySelector('[data-timeline-wrap]')?.getBoundingClientRect(); const mic = document.querySelector('[data-mic]')?.getBoundingClientRect();
+    return { small, outside, overflowX: document.documentElement.scrollWidth > vw + 1 || document.body.scrollWidth > vw + 1, carousel: car ? { h: Math.round(car.height), w: Math.round(car.width), top: Math.round(car.top) } : null, itemsSmall, micFree: hit('[data-mic]'), carouselFree: hit('[data-carousel]'), convBottom: tw ? Math.round(tw.bottom) : null, micTop: mic ? Math.round(mic.top) : null };
   }, { vw, vh });
   (results[tag.split('/')[0]] ??= {})[tag] = r; return r;
 }
@@ -56,8 +59,8 @@ async function flowShots(browser, vw, vh, dsf, dir, record) {
   // (e) sing: the sing button between the mic and the keyboard -> lyrics -> preview (camera turns, you dance in front) -> send -> the camera returns -> the partner answers with a song
   await tap('[data-sing-btn]'); await sleep(300); await page.locator('[data-lyrics]').fill('つきの ひかりが ゆれている\nみんなで うたおう ラララ'); await shot('e1-sing-lyrics');
   await tap('[data-preview]'); await sleep(500); await shot('e2-generating'); await page.waitForSelector('[data-job=ready]', { timeout: 6000 }); await sleep(200); await shot('e3-preview-ready');
-  await tap('[data-play]'); R.previewTurnInMs = await turnTime(page, 1); await sleep(1500); await shot('e4-preview-front-dance'); await tap('[data-play]'); R.previewTurnOutMs = await turnTime(page, 0); await sleep(200);
-  await tap('[data-send-song]'); R.songTurnInMs = await turnTime(page, 1); await sleep(1200); await shot('e5-song-front-1'); await sleep(900); await shot('e6-song-front-2'); R.dance = await page.evaluate(() => window.__stage.dance());
+  await tap('[data-play]'); R.previewTurnInMs = await turnTime(page, 2); await sleep(1500); await shot('e4-preview-front-dance'); await tap('[data-play]'); R.previewTurnOutMs = await turnTime(page, 0); await sleep(200);
+  await tap('[data-send-song]'); R.songTurnInMs = await turnTime(page, 2); await sleep(1200); await shot('e5-song-front-1'); await sleep(900); await shot('e6-song-front-2'); R.dance = await page.evaluate(() => window.__stage.dance());
   await page.waitForFunction(() => !window.__stage.dance(), null, { timeout: 40000 }); R.songTurnOutMs = await turnTime(page, 0, 9000); await sleep(3400); await shot('e7-partner-answers'); await page.waitForFunction(() => window.__stage.dance(), null, { timeout: 8000 }).catch(() => {}); await sleep(2200); await shot('e8-partner-sings');
   await page.waitForFunction(() => !window.__stage.dance(), null, { timeout: 40000 }).catch(() => {});
   R.errors = errs; await ctx.close();
@@ -67,6 +70,9 @@ async function other(browser, vw, vh, dsf, dir) {
   fs.mkdirSync(dir, { recursive: true }); const nm = path.basename(dir); results[nm] ??= {};
   const mk = async (q, wait = 3600) => { const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: dsf, hasTouch: true, isMobile: vw < 700 }); const page = await ctx.newPage(); await page.goto(url(q), { waitUntil: 'load' }); await page.waitForFunction(() => window.__stage, null, { timeout: 120000 }); await sleep(wait); return { ctx, page }; };
   const shot = async (page, n) => { await page.screenshot({ path: path.join(dir, `${n}.png`) }); await checks(page, `${nm}/${n}`, vw, vh); };
+  // revision 3: the three compositions (listening / speaking / singing) with the head positions, and the sticker-name variants
+  for (const [c, nm2] of [[0, 'k1-listening'], [1, 'k2-speaking'], [2, 'k3-singing']]) { const { ctx, page } = await mk({ cam: String(c), hist: '12' }, 2600); await shot(page, nm2); const hr = await page.evaluate(() => window.__stage.headRects()); const chk = results[nm]?.[`${nm}/${nm2}`]; (results[nm].comp ??= {})[nm2] = { heads: hr, convBottom: chk?.convBottom, micTop: chk?.micTop, carouselTop: chk?.carousel?.top, micFree: chk?.micFree, carouselFree: chk?.carouselFree }; await ctx.close(); }
+  for (const v of ['v1', 'v2', 'v3']) { const { ctx, page } = await mk({ stickerlabel: v }, 2600); const cb = await page.locator('[data-carousel]').boundingBox(); for (let i = 0; i < 2; i++) { await page.mouse.move(cb.x + cb.width / 2 + 70, cb.y + cb.height / 2); await page.mouse.down(); await page.mouse.move(cb.x + cb.width / 2 + 10, cb.y + cb.height / 2, { steps: 5 }); await page.mouse.move(cb.x + cb.width / 2 - 45, cb.y + cb.height / 2, { steps: 5 }); await page.mouse.up(); await sleep(450); } await shot(page, `s-label-${v}`); await ctx.close(); }
   // group stage: 3 partners on the left, you on the right
   { const { ctx, page } = await mk({ scene: 'group', hist: '2' }, 1700); await shot(page, 'f1-group-1'); await sleep(2900); await shot(page, 'f2-group-2'); await sleep(2900); await shot(page, 'f3-group-3');
     const b = await page.locator('[data-mic]').boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await sleep(900); await shot(page, 'f4-group-mic-front'); await page.mouse.up(); await sleep(300); await ctx.close(); }
