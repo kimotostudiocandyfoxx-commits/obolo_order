@@ -33,6 +33,41 @@ h3d ledger before: 148.30. Raised `totalCapYen` to 298.30 (h3d.mjs ceiling 150 -
 - Recolour: uniform triple (shade / base / light) from the palette; 10 colours + more cost nothing (shader).
 - Ears: always in front (the hair is a shell below the ear roots; ear cones pass through). Sunglasses / mouth: bangs end above the brow (`fit.brow`); dog needs the corrected head fit.
 - 2D: list thumbnails / profile avatars are 2D today: the 2D rough route (`ANIMAL-HAIR-EXPERIMENT.md`) is lower quality than these 3D renders; simplest is to render the 3D animal+hair to a 2D sprite (turn renders already exist in the pipeline) for list thumbnails; until then hair is 3D-only.
+## Round 2 (owner: option A approved; HUMAN avatar scrapped) - quality fix, 13 styles, 8 animals, lab
+Evidence: `design/spec/moon-core/animal-hair-3d/r2-*` (iPhone portrait first). Code: `apps/web/lib/animal3d-hair/{hullHair,kazari,fit,palette}.ts`, lab `/lab/animalhair` (`apps/web/components/animal3d/AnimalHairLab.tsx`, uses `loadAnimal3d` + `createKazari`), pipeline `scripts/profileart/ah/*` (`ah_masks.py`, `ah_hull.py`, `ah_atlas.py`, `ah_pipeline.sh`, gates `ah_gates.py` (asset) + `ah_qa.py` (render)), render tools `scripts/profileart/ah_passes.mjs`, `ah_phone.mjs`, `ah_turn.mjs`.
+
+### Root causes of the stray bits (owner: fur / hair slivers between hair and face)
+| # | symptom | root cause | fix (all free) |
+|---|---|---|---|
+| 1 | white slivers / holes in the 3/4 views, loose bits at the hairline | the shader cut the alpha with a BLEND of the front and side mask (`a.z*front + a.x*side`): at oblique normals one mask says "no hair" and the blend drops below the cut -> holes in geometry that exists | `m = max(front, side)` (the hull is already the intersection of the masks, the cut only trims the rim) |
+| 2 | thin sticks / strand fragments floating at the cheek | the bald sheet's glasses arm / whiskers / fringe survive the colour key in the masks (thin, but connected to the hair); the voxel carve keeps them | mask opening (disk r=3 px), 3D opening (2 iterations) + closing, components < 4 % of the biggest dropped, simplified-mesh pieces < 3 % dropped, surface-nets smoothing sigma 1.3 |
+| 3 | faint horizontal band / flat steps on twin, pony, wavy; blocky afro | (a) the side tile had a rectangular "head silhouette" block OR-ed into its mask and the hull a square slab (`abs(x)<0.95R` box) -> hard straight edges at head-bottom height; (b) the visual hull of a round shape is a boxy tri-cylinder | (a) side block off (`AH_SIDEHEAD=1` restores it), slab limited to a 12 % skin round the head ellipsoid; (b) per-row ellipse roundness prior `AH_ROUND=1` (afro only) |
+| 4 | loose / ragged / clipped tails | carve grid was +-0.34 around x = 0 (cat head is at x = -0.05: wide tails clipped); tails ragged from the same sticks as 2 | grid centred on the head (+-0.40), the cleanup of 2 |
+| 5 | lost pink ties, hole at the tail root | the brown key drops the pink ball, `fill_holes` cannot close an opening to the outside | tie key (pink, bright, compact, touching hair, not pink on the bald sheet) is added to the hair mask; 3D tie spheres from back x side views (`ties` in the json), shader paints them with the palette `tie` colour inside the sphere, atlas B = tie mask |
+| 6 | tunnels / waist at the ears | the painted hair is cut round the ears (ear = not hair) -> vertical tunnels through the hull | masks are closed over the ear roots (`AH_EARS`), the ears come out in front by geometry; per-wearer runtime ear hole exists (`uEarScale`, default 0 = off: a hole bigger than the ear showed fur) |
+| 7 | small unconnected hair fragments | hull components below the threshold, ahoge needs a lower threshold | `AH_KEEP`, `AH_PIECE` (ahoge: 0.001 / 0) |
+
+### Gates added
+- `ah_gates.py <asset.json> <atlas.png> [maskdir]` (hard): <= 2200 tris, 1024x1024 RGB atlas, json < 150 KB, mesh pieces (<= 4, none < 3 % of the biggest), attach (every piece reaches the head), ears `crownQ` 1.04..1.30, atlas coverage in all three tiles, no mask component < 400 px. All 16 baked assets pass.
+- `ah_qa.py <dir>` (render gates on 5 views: front, 3/4 L, 3/4 R, side, back; passes rendered by `ah_passes.mjs`: hair-only, animal-only, flat-green visibility pass, normal): **sliver** = fur patch in a channel narrower than 8 px between hair and hair / hair and background (ear-root zones and whiskers ignored), > 110 px per view fails; **frag** = loose visible hair bits of 20..150 px (pieces cut by the frame ignored); **hole** = enclosed pin holes 8..300 px; **covers** = hair over the sunglasses lenses (> 2 % of the dark lens pixels). The mouth is covered never (bangs end above the brow). Overlay images mark slivers red, fragments blue, holes yellow.
+- The gates are strict on purpose (1 px ~ 0.9 mm in the close-up); they are a regression meter, not a ship / no-ship switch: the visual sheets decide.
+
+### Spend (h3d ledger, cap raised 298.30 -> 360.00 by the owner approval; script ceiling 400)
+Dry runs (free) then paid runs through the dispatch-only workflow, `max_yen` = estimate, `approved: true`, explicit ids: batch 1 `ah-cat-short, afro, braids, hime` = **¥34.49** (4 x ~8.62); batch 2 `ah-cat-ahoge, sidebraid` = **¥17.25**. Ledger **¥332.71 of ¥360** (¥27.29 left = 3 re-rolls). No sheet had to be re-rolled for the old 10 styles (all fixed in the pipeline).
+
+### Styles (13) and per-animal fit
+Cat master: bob, fluffy, short (boyish), ahoge, twin, pony, sweep (side tail), bun (odango), braids (twin braids), sidebraid, wavy, hime (long bangs, straight), afro (puff). Retarget `c_B + (p - c_A) * r_B / r_A`; rabbit keeps its own hulls for bob / twin / pony (`KAZARI_OWN_HULLS`) but the cat retarget is as good - the own hulls are a candidate for deletion.
+Head fit table (`fit.ts`, measured on the glb slices + the ellipsoid overlay): cat, rabbit, dog, hamster (unchanged) and new **sheep** c(0, .82, .01) r(.17, .165, .17) (the ellipsoid covers the wool dome; wig sits on the wool, horns come through), **wolf** c(0, .79, .03) r(.17, .16, .15), **deer** c(0, .775, .02) r(.175, .13, .16) (small antler nubs poke through the hair), **koala** c(0, .795, .02) r(.235, .14, .16) (big ears stay outside). Per-(animal, style) tuning hook: `KAZARI_TUNE[animal][style] = { grow, lift }` (none needed so far). Allowed styles: all 13 for cat / rabbit / dog / hamster / wolf; sheep and deer without afro / bun; koala without twin / pony / sweep / bun / afro (tails and buns collide with the big ears).
+
+### Budgets (report)
+Per hair: 1 draw, 2200 tris, one 1024 atlas (60 KB json, ~170 KB png). Whole avatar animal + hair: 2 draws, ~13k tris (animal 7.7k..10.6k + 2.2k), textures 7 (animal 6 + hair 1) - within the animal3d budgets.
+
+### Data model (no core change now)
+`kazari?: { item: KazariStyleId; colour: HairColourId } | null` on the avatar spec (items are catalogue ids = style ids; hair colour independent from the member colour; 16 palette colours: cocoa chestnut honey milk ink sakura coral lilac sky mint peach wine silver lemon teal plum). Hats etc. later use the same slot with other item ids. 2D thumbnails: render the 3D animal + kazari once to a transparent sprite (turn renders exist in `ah_phone.mjs` / `ah_turn.mjs`), cache by `animal|colour|look|item|hairColour|yaw`; until then hair is 3D-only.
+
+### Mass production notes
+1 cat sheet ~ ¥8.6; each style needs: sheet (¥8.6) -> `ah_pipeline.sh cat <style>` (3 s) -> `ah_gates.py` -> `ah_qa.py` on the 8 animals (render only, free). Style specific switches: round puffs `AH_ROUND=1`, thin parts (ahoge) `AH_OPEN=1 AH_OPEN3=1 AH_KEEP=0.001 AH_PIECE=0`. Colours cost nothing. Expect ~15 % re-rolls. Known weak spots: pink ties of pony / sweep are not detected (stay hair coloured), afro hull is a rounded but still "helmet" like shape, braids ends hang in front of the robe (clipped by the front ghost slab for animals with a shorter neck), ahoge is a thick stub at 2200 tris.
+
 ## Budgets
 Per hair: 1 draw call, <= 2200 tris (hull simplify target; 1.2k verts), one 1024x1024 opaque RGB atlas (~170 KB PNG, can be 512 / KTX2), json ~60 KB (quantise to a binary ~15 KB). Animal itself: ~11k tris, 1 draw. Total head+hair 2 draws. Shader: one extra ShaderMaterial, no extra lights.
 ## Mass production plan

@@ -15,11 +15,11 @@ export const closeBrowser = async () => { if (browser) await browser.close(); br
 export async function shoot(animal, w, h, dsf, jobs, bg = '#f3ecd9') {
   const b = await launch(); const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf }); const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('PAGEERROR ' + e.message.slice(0, 300))); page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE ' + m.text().slice(0, 300)); });
-  await page.goto(`http://localhost:${PORT}/ah.html?base=data&animal=${animal}&w=${w}&h=${h}&dsf=${dsf}&bg=${encodeURIComponent(bg)}`);
+  await page.goto(`http://localhost:${process.env.AH_PORT ?? PORT}/ah.html?base=data&animal=${animal}&w=${w}&h=${h}&dsf=${dsf}&bg=${encodeURIComponent(bg)}`);
   await page.waitForFunction(() => window.__ah?.ready, null, { timeout: 120000 });
-  const bufs = [];
-  for (const j of jobs) { await page.evaluate((j) => window.__ah.show(j), j); bufs.push(await page.screenshot()); }
-  const info = await page.evaluate(() => window.__ah.info()); await ctx.close(); return { bufs, info };
+  const bufs = [], ears = [];
+  for (const j of jobs) { await page.evaluate((j) => window.__ah.show(j), j); bufs.push(await page.screenshot()); ears.push(await page.evaluate(() => window.__ah.lastEars ?? null)); }
+  const info = await page.evaluate(() => window.__ah.info()); await ctx.close(); return { bufs, info, ears };
 }
 export const grid = async (tiles, cols, tw, th, file, bg = '#e8e0c8') => { const rows = Math.ceil(tiles.length / cols); const comps = []; for (const [i, t] of tiles.entries()) comps.push({ input: await sharp(t).resize(tw, th, { fit: 'cover', position: 'top' }).png().toBuffer(), left: (i % cols) * tw, top: Math.floor(i / cols) * th }); await sharp({ create: { width: cols * tw, height: rows * th, channels: 3, background: bg } }).composite(comps).jpeg({ quality: 86 }).toFile(file); };
 if (import.meta.url === `file://${process.argv[1]}`) {

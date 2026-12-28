@@ -641,6 +641,118 @@
    ],
    "faceLimit": 2000,
    "estYen": 46.5
+  },
+  {
+   "id": "frext_a",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 10,
+   "refs": [
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "prompt": "Painted in the soft pastel storybook watercolour look of the reference picture: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain, calm and gentle. Palette: warm cream marble, pale lavender, lavender and cream cloth, pale gold trim, blush pink, pale sky blue, soft mint leaves. The reference is the great hall of the moon-and-star temple (lavender marble pillars with gold bands, lavender banners with a gold crescent moon and star, pink paper lanterns, a glass dome, checker marble floor); the new picture is a corner of the SAME hall. VIEW: eye-height view from the hall floor, looking at the fitting room booth standing against the wall between two pillars, seen from the front, a lot of empty marble floor in the lower third. THE FITTING ROOM BOOTH: a small free-standing dressing booth built along the hall wall, a tent-like alcove of lavender and cream striped cloth hung from a gold-trimmed cream marble frame, a big gold CRESCENT MOON sign with a small star hanging above the entrance, the heavy lavender curtains drawn aside and held by gold tassel tie-backs so a soft warm interior glimmer is visible, a small cream step in front, a pale gold rope handle on the curtain. Curtains in lavender with thin cream vertical stripes; the sign is a large gold crescent with a star. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO numbers, NO people, NO faces, NO animals, NO watermark."
+  },
+  {
+   "id": "frext_b",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 10,
+   "refs": [
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "prompt": "Painted in the soft pastel storybook watercolour look of the reference picture: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain, calm and gentle. Palette: warm cream marble, pale lavender, lavender and cream cloth, pale gold trim, blush pink, pale sky blue, soft mint leaves. The reference is the great hall of the moon-and-star temple (lavender marble pillars with gold bands, lavender banners with a gold crescent moon and star, pink paper lanterns, a glass dome, checker marble floor); the new picture is a corner of the SAME hall. VIEW: slightly from the side (three-quarter), eye-height, the booth tucked in an arched wall niche between two lavender pillars; this variant is rounder and cuter: a dome-topped canopy like a small cream-and-lavender tent with scalloped valance and little gold stars, a crescent moon sign above, one curtain open. THE FITTING ROOM BOOTH: a small free-standing dressing booth built along the hall wall, a tent-like alcove of lavender and cream striped cloth hung from a gold-trimmed cream marble frame, a big gold CRESCENT MOON sign with a small star hanging above the entrance, the heavy lavender curtains drawn aside and held by gold tassel tie-backs so a soft warm interior glimmer is visible, a small cream step in front, a pale gold rope handle on the curtain.  NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO numbers, NO people, NO faces, NO animals, NO watermark."
+  },
+  {
+   "id": "frext_c",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 10,
+   "refs": [
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "prompt": "Painted in the soft pastel storybook watercolour look of the reference picture: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain, calm and gentle. Palette: warm cream marble, pale lavender, lavender and cream cloth, pale gold trim, blush pink, pale sky blue, soft mint leaves. The reference is the great hall of the moon-and-star temple (lavender marble pillars with gold bands, lavender banners with a gold crescent moon and star, pink paper lanterns, a glass dome, checker marble floor); the new picture is a corner of the SAME hall. VIEW: eye-height, straight-on. A more elegant variant: a tall arched cream marble doorway frame with gold inlay, full-height heavy deep-lavender velvet curtains with gold fringe, a luminous gold crescent moon with a hanging star above the arch, two slim marble pedestals with small pink flower arrangements on either side, a cream cushion bench in front. THE FITTING ROOM BOOTH: a small free-standing dressing booth built along the hall wall, a tent-like alcove of lavender and cream striped cloth hung from a gold-trimmed cream marble frame, a big gold CRESCENT MOON sign with a small star hanging above the entrance, the heavy lavender curtains drawn aside and held by gold tassel tie-backs so a soft warm interior glimmer is visible, a small cream step in front, a pale gold rope handle on the curtain.  NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO numbers, NO people, NO faces, NO animals, NO watermark."
+  },
+  {
+   "id": "frint_a",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 10,
+   "refs": [
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "prompt": "Painted in the soft pastel storybook watercolour look of the reference picture: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain, calm and gentle. Palette: warm cream marble, pale lavender, lavender and cream cloth, pale gold trim, blush pink, pale sky blue, soft mint leaves. The reference is the great hall of the moon-and-star temple (lavender marble pillars with gold bands, lavender banners with a gold crescent moon and star, pink paper lanterns, a glass dome, checker marble floor); the new picture is a corner of the SAME hall. VIEW: the INSIDE of the fitting room seen from the front at the height of a standing person, looking at the back wall: a BIG gold-framed CRESCENT-MOON-SHAPED MIRROR (crescent opening facing right, surface pale silvery lavender-blue, reflecting a soft sky), in front of it a small ROUND cream marble PEDESTAL with a thin gold rim where a character will stand (top EMPTY), on the left and right low cream-and-gold SHELVES holding small dress-up accessories as little objects (a pink ribbon bow, a round straw hat, a flower crown, a small crown, a bonnet, a lavender wig, a pair of round glasses), a small cushioned STOOL, lavender and cream curtain cloth walls, a warm round ceiling lamp, soft light, a checker marble floor. Symmetrical composition, centred, plenty of calm space; the pedestal in the lower middle. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO numbers, NO people, NO faces, NO animals, NO watermark."
+  },
+  {
+   "id": "frint_b",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 10,
+   "refs": [
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "prompt": "Painted in the soft pastel storybook watercolour look of the reference picture: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain, calm and gentle. Palette: warm cream marble, pale lavender, lavender and cream cloth, pale gold trim, blush pink, pale sky blue, soft mint leaves. The reference is the great hall of the moon-and-star temple (lavender marble pillars with gold bands, lavender banners with a gold crescent moon and star, pink paper lanterns, a glass dome, checker marble floor); the new picture is a corner of the SAME hall. VIEW: the INSIDE of the fitting room seen from the front at the height of a standing person, looking at the back wall: a BIG gold-framed CRESCENT-MOON-SHAPED MIRROR (crescent opening facing right, surface pale silvery lavender-blue, reflecting a soft sky), in front of it a small ROUND cream marble PEDESTAL with a thin gold rim where a character will stand (top EMPTY), on the left and right low cream-and-gold SHELVES holding small dress-up accessories as little objects (a pink ribbon bow, a round straw hat, a flower crown, a small crown, a bonnet, a lavender wig, a pair of round glasses), a small cushioned STOOL, lavender and cream curtain cloth walls, a warm round ceiling lamp, soft light, a checker marble floor. Cosier variant: the mirror is a slim tall crescent with gold stars on its frame, shelves are curved wall shelves with hanging hat hooks, a cream pouf instead of a stool, string of small round lamps. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO numbers, NO people, NO faces, NO animals, NO watermark."
+  },
+  {
+   "id": "frint_c",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 10,
+   "refs": [
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "prompt": "Painted in the soft pastel storybook watercolour look of the reference picture: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain, calm and gentle. Palette: warm cream marble, pale lavender, lavender and cream cloth, pale gold trim, blush pink, pale sky blue, soft mint leaves. The reference is the great hall of the moon-and-star temple (lavender marble pillars with gold bands, lavender banners with a gold crescent moon and star, pink paper lanterns, a glass dome, checker marble floor); the new picture is a corner of the SAME hall. VIEW: the INSIDE of the fitting room seen from the front at the height of a standing person, looking at the back wall: a BIG gold-framed CRESCENT-MOON-SHAPED MIRROR (crescent opening facing right, surface pale silvery lavender-blue, reflecting a soft sky), in front of it a small ROUND cream marble PEDESTAL with a thin gold rim where a character will stand (top EMPTY), on the left and right low cream-and-gold SHELVES holding small dress-up accessories as little objects (a pink ribbon bow, a round straw hat, a flower crown, a small crown, a bonnet, a lavender wig, a pair of round glasses), a small cushioned STOOL, lavender and cream curtain cloth walls, a warm round ceiling lamp, soft light, a checker marble floor. Grander variant: the crescent mirror is very big and thick with a carved gold frame and tiny pearls, a shallow circular stage with two steps, tall glass-front cabinets on both sides with the accessories, a lavender velvet bench. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO numbers, NO people, NO faces, NO animals, NO watermark."
+  },
+  {
+   "id": "frprops",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10,
+   "refs": [
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "prompt": "Painted in the soft pastel storybook watercolour look of the reference picture: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain, calm and gentle. Palette: warm cream marble, pale lavender, lavender and cream cloth, pale gold trim, blush pink, pale sky blue, soft mint leaves. The reference is the great hall of the moon-and-star temple (lavender marble pillars with gold bands, lavender banners with a gold crescent moon and star, pink paper lanterns, a glass dome, checker marble floor); the new picture is a corner of the SAME hall. PROPS BOARD for a 3D game scene: one picture of NINE separate isolated pieces on a plain flat white background, arranged in a 3 by 3 grid with wide empty white gaps, every piece drawn ONCE, complete, fully inside its cell, at a consistent scale feel, 3/4 front view slightly from above, flat even soft light, no cast shadow, no ground. THE NINE PIECES for a fitting room: (1) a big thick gold CRESCENT-MOON MIRROR frame with a pale silvery lavender glass; (2) a small round cream marble PEDESTAL with a gold rim; (3) a round cushioned STOOL with a lavender seat and cream legs; (4) a low two-tier cream and gold SHELF holding a pink ribbon, a round hat and a flower crown; (5) a curtain TIE-BACK, a gold tassel on a cord; (6) a hanging gold CRESCENT MOON SIGN with a small star; (7) a pair of folded lavender and cream CURTAINS with gold fringe and a rod; (8) a cream wall HOOK RAIL with a straw hat and a lavender wig hung on it; (9) a small round cream hand-mirror with gold handle.  NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO numbers, NO people, NO faces, NO animals, NO watermark. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO numbers, NO people, NO faces, NO animals, NO watermark."
+  },
+  {
+   "id": "frui",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 10,
+   "refs": [
+    "scripts/profileart/gate-refs/concept-hall.webp"
+   ],
+   "prompt": "Painted in the soft pastel storybook watercolour look of the reference picture: gentle watercolour and gouache washes on cream paper, flat colour shapes with dry-brush edges, thin warm brown ink outlines, visible paper grain, calm and gentle. Palette: warm cream marble, pale lavender, lavender and cream cloth, pale gold trim, blush pink, pale sky blue, soft mint leaves. The reference is the great hall of the moon-and-star temple (lavender marble pillars with gold bands, lavender banners with a gold crescent moon and star, pink paper lanterns, a glass dome, checker marble floor); the new picture is a corner of the SAME hall. MOOD PICTURE of the fitting-room try-on screen for a phone game (portrait): the upper two thirds shows the inside of the fitting room with the big gold crescent-moon mirror and a round cream pedestal in the middle (top empty, a character will stand there), shelves with small accessories at both sides, lavender curtains; the lower third is a soft cream rounded panel with a row of five small round tabs and below it a swipe row of small round cream cards, each card with a tiny simple icon, and two wide rounded buttons at the bottom, one lavender and one cream; NO readable text anywhere (use only icons and shapes).  NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO numbers, NO people, NO faces, NO animals, NO watermark. NO glow, NO bloom, NO lens flare, NO blur, NO neon, NO text, NO letters, NO numbers, NO people, NO faces, NO animals, NO watermark."
   }
  ]
 }

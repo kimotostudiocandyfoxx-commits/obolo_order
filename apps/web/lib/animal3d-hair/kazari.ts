@@ -11,19 +11,24 @@ export const KAZARI_MASTER = 'cat';
 export const KAZARI_STYLES = [
   { id: 'bob', ja: 'ボブ' }, { id: 'fluffy', ja: 'ふわボブ' }, { id: 'short', ja: 'ショート' }, { id: 'ahoge', ja: 'アホ毛' },
   { id: 'twin', ja: 'ツインテ' }, { id: 'pony', ja: 'ポニテ' }, { id: 'sweep', ja: 'サイドテール' }, { id: 'bun', ja: 'おだんご' },
-  { id: 'braids', ja: 'みつあみ' }, { id: 'wavy', ja: 'ゆるウェーブ' }, { id: 'hime', ja: '姫カット' }, { id: 'afro', ja: 'アフロ' },
+  { id: 'braids', ja: 'みつあみ' }, { id: 'sidebraid', ja: 'かたおさげ' }, { id: 'wavy', ja: 'ゆるウェーブ' }, { id: 'hime', ja: '姫カット' }, { id: 'afro', ja: 'アフロ' },
 ] as const;
 export type KazariStyleId = (typeof KAZARI_STYLES)[number]['id'];
 export type KazariItem = { item: KazariStyleId; colour: string };
 export type KazariTune = { grow?: number; lift?: number };
 /** styles that have a baked hull asset (public/animal3d-hair/cat-<style>.json); the list the lab shows */
-export const KAZARI_BAKED: KazariStyleId[] = ['bob', 'fluffy', 'twin', 'pony', 'wavy', 'sweep', 'bun'];
+export const KAZARI_BAKED: KazariStyleId[] = ['bob', 'fluffy', 'short', 'ahoge', 'twin', 'pony', 'sweep', 'bun', 'braids', 'sidebraid', 'wavy', 'hime', 'afro'];
 /** a hull made on the animal itself (instead of the cat retarget) */
 export const KAZARI_OWN_HULLS: string[] = ['rabbit-bob', 'rabbit-twin', 'rabbit-pony'];
 /** per-(animal, style) fit; missing = identity */
 export const KAZARI_TUNE: Record<string, Partial<Record<KazariStyleId, KazariTune>>> = {};
 /** styles offered per animal (default: all baked) */
-export const KAZARI_ALLOWED: Record<string, KazariStyleId[] | undefined> = {};
+export const KAZARI_ALLOWED: Record<string, KazariStyleId[] | undefined> = {
+  // big ears / antlers / wool: styles whose tails, buns or puffs would collide with them are not offered (see the fit table in ANIMAL-HAIR-3D.md)
+  koala: ['bob', 'fluffy', 'short', 'ahoge', 'wavy', 'hime', 'braids', 'sidebraid'],
+  sheep: ['bob', 'fluffy', 'short', 'ahoge', 'twin', 'pony', 'sweep', 'braids', 'sidebraid', 'wavy', 'hime'],
+  deer: ['bob', 'fluffy', 'short', 'ahoge', 'twin', 'pony', 'sweep', 'braids', 'sidebraid', 'wavy', 'hime'],
+};
 export const allowedStyles = (animal: string): KazariStyleId[] => KAZARI_ALLOWED[animal] ?? KAZARI_BAKED;
 export const hullFor = (animal: string, style: string) => (KAZARI_OWN_HULLS.includes(`${animal}-${style}`) ? { id: `${animal}-${style}`, from: animal } : { id: `${KAZARI_MASTER}-${style}`, from: KAZARI_MASTER });
 
