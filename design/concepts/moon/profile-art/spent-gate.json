@@ -1,5 +1,5 @@
 {
- "yen": 1211.68,
+ "yen": 1304.68,
  "entries": [
   {
    "id": "s0a",
@@ -364,6 +364,18 @@
    "kind": "image",
    "yen": 8.46,
    "usd": 0.054589
+  },
+  {
+   "id": "frshelftripo",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "id": "frstooltripo",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
   }
  ]
 }
