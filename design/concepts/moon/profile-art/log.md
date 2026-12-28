@@ -583,3 +583,7 @@
 - 2026-12-28T05:22 h3d: 1 job(s) to make: hs-bob2; estimate ¥9.5; run cap ¥10; ledger ¥139.73; total cap ¥150
 - 2026-12-28T05:23 h3d: hs-bob2: image ok ¥8.57 (cost field 0.055313) 1536x1024, 196706 bytes (ledger ¥148.3)
 - 2026-12-28T05:23 h3d: run done: ¥8.6; ledger ¥148.3 of ¥150
+- 2026-12-28T07:14 h3d: 2 job(s) to make: ah-cat-bob, ah-rabbit-bob; estimate ¥19.0; run cap ¥20; ledger ¥148.3; total cap ¥298.3
+- 2026-12-28T07:14 h3d: ah-cat-bob: image ok ¥8.63 (cost field 0.055648) 1536x1024, 142650 bytes (ledger ¥156.93)
+- 2026-12-28T07:15 h3d: ah-rabbit-bob: image ok ¥8.63 (cost field 0.055648) 1536x1024, 128742 bytes (ledger ¥165.56)
+- 2026-12-28T07:15 h3d: run done: ¥17.3; ledger ¥165.56 of ¥298.3
