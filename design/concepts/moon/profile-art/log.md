@@ -645,3 +645,7 @@
 - 2026-12-28T11:38 gate: frshelftripo: tripo ok 1395244 bytes, cost $0.3 = ¥46.5 (ledger ¥1258.18)
 - 2026-12-28T11:40 gate: frstooltripo: tripo ok 746796 bytes, cost $0.3 = ¥46.5 (ledger ¥1304.68)
 - 2026-12-28T11:40 gate: run done: ¥93.0; ledger ¥1304.68 of ¥1520
+- 2026-12-28T11:41 gate: 2 job(s) to make: frdometripo, frmirrortripo; estimate ¥93.0; run cap ¥100; ledger ¥1304.68; total cap ¥1520
+- 2026-12-28T11:42 gate: frdometripo: tripo ok 1268016 bytes, cost $0.3 = ¥46.5 (ledger ¥1351.18)
+- 2026-12-28T11:43 gate: frmirrortripo: tripo ok 997272 bytes, cost $0.3 = ¥46.5 (ledger ¥1397.68)
+- 2026-12-28T11:43 gate: run done: ¥93.0; ledger ¥1397.68 of ¥1520
