@@ -26,7 +26,8 @@ export const KAZARI_TUNE: Record<string, Partial<Record<KazariStyleId, KazariTun
 export const KAZARI_ALLOWED: Record<string, KazariStyleId[] | undefined> = {
   // big ears / antlers / wool: styles whose tails, buns or puffs would collide with them are not offered (see the fit table in ANIMAL-HAIR-3D.md)
   koala: ['bob', 'fluffy', 'short', 'ahoge', 'wavy', 'hime', 'braids', 'sidebraid'],
-  sheep: ['bob', 'fluffy', 'short', 'ahoge', 'twin', 'pony', 'sweep', 'braids', 'sidebraid', 'wavy', 'hime'],
+  wolf: ['bob', 'fluffy', 'short', 'ahoge', 'twin', 'pony', 'sweep', 'braids', 'sidebraid', 'wavy', 'hime', 'afro'],
+  sheep: ['bob', 'fluffy', 'short', 'ahoge', 'pony', 'sweep', 'braids', 'sidebraid', 'wavy', 'hime'],
   deer: ['bob', 'fluffy', 'short', 'ahoge', 'twin', 'pony', 'sweep', 'braids', 'sidebraid', 'wavy', 'hime'],
 };
 export const allowedStyles = (animal: string): KazariStyleId[] => KAZARI_ALLOWED[animal] ?? KAZARI_BAKED;
