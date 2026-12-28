@@ -108,3 +108,14 @@ export function marksAt(marks: MarkKind[], dur: number, t: number): { kind: Mark
 export function lookTable(): { id: string; ja: string; expr: Expr; move: Move; intensity: number; speed: number; amp: number; holds: number; marks: MarkKind[] }[] {
   return [...Object.values(PACK_LOOKS), ...Object.values(EMOTION_LOOKS)].map((l) => ({ id: l.id, ja: l.ja, expr: l.expr, move: l.move, intensity: l.intensity, speed: l.speed, amp: l.mouth.amp, holds: l.mouth.hold?.length ?? 0, marks: l.marks }));
 }
+
+/** the skeleton's one-shot emote clip (lib/animal3d-rig: nod / bounce) that goes with a look's body move, or null (the body transforms of reactionAt carry the rest). The rig's `wave` emote raises the arm OUT to the side (z 2.5), which opens the sleeve into a flat cape on every robe (bone QA strip), so a wave move plays `bounce` instead (the sheep's clasped arms would tear anyway). */
+export function rigEmoteOf(move: Move, animal = ''): 'nod' | 'bounce' | null {
+  void animal;
+  switch (move) {
+    case 'nod': return 'nod';
+    case 'hop': case 'bigHop': case 'burst': case 'jolt': return 'bounce';
+    case 'wave': return 'bounce';
+    default: return null;
+  }
+}

@@ -1,0 +1,908 @@
+{
+ "820x1180": {
+  "820x1180/a1-greeting-typing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/a2-voice": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "stage": {
+   "info": {
+    "draws": 4,
+    "triangles": 21985,
+    "textures": 12,
+    "geometries": 4,
+    "programs": 4,
+    "gpuMB": 0
+   },
+   "state": {
+    "sendMs": -1,
+    "mode": "voice",
+    "speaker": null,
+    "song": false,
+    "turn": 0,
+    "turnTo": 0,
+    "holds": [],
+    "react": [],
+    "reactAge": [],
+    "songAge": null,
+    "reactKinds": [],
+    "styles": [],
+    "hint": {
+     "follow": 0,
+     "zoom": 1,
+     "orbit": 0,
+     "who": "self"
+    },
+    "sfx": [],
+    "perf": null
+   },
+   "rect": {
+    "x": 0,
+    "y": 91,
+    "width": 820,
+    "height": 1089,
+    "top": 91,
+    "right": 820,
+    "bottom": 1180,
+    "left": 0
+   }
+  },
+  "heads": {
+   "partners": [
+    {
+     "x": 262.4,
+     "y": 423.5208333333334
+    }
+   ],
+   "self": {
+    "x": 820,
+    "y": 520.4837022995445
+   },
+   "feetSelf": {
+    "x": 820,
+    "y": 850.485420756255
+   },
+   "feetPartner": {
+    "x": 262.4,
+    "y": 853
+   }
+  },
+  "turnInMs": 447,
+  "820x1180/b1-mic-hold-front": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "headsTurned": {
+   "partners": [
+    {
+     "x": -414.79984093012416,
+     "y": 87.55525972614714
+    }
+   ],
+   "self": {
+    "x": 410.0000000000006,
+    "y": 459.6678
+   },
+   "feetSelf": {
+    "x": 410.0000000000006,
+    "y": 997.6338
+   },
+   "feetPartner": {
+    "x": -414.79984093012416,
+    "y": 1427.0658073318634
+   }
+  },
+  "820x1180/b1b-mic-words": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "micSendToShowMs": 8597,
+  "820x1180/b2-mic-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "turnOutMs": 490,
+  "820x1180/b3-returned": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/b4-partner-reply": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "pickedSticker": "surprised-talk",
+  "820x1180/c1-sticker-swiped": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/c2-keyboard": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 46,
+    "w": 340,
+    "top": 1042
+   },
+   "itemsSmall": [],
+   "micFree": null,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": null
+  },
+  "820x1180/c3-sticker-3d-front": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "react": {
+   "sendMs": 8,
+   "mode": "voice",
+   "speaker": null,
+   "song": false,
+   "turn": 0,
+   "turnTo": 0,
+   "holds": [],
+   "react": [],
+   "reactAge": [],
+   "songAge": null,
+   "reactKinds": [],
+   "styles": [],
+   "hint": {
+    "follow": 0,
+    "zoom": 1,
+    "orbit": 0,
+    "who": "self"
+   },
+   "sfx": [],
+   "perf": null
+  },
+  "820x1180/c4-sticker-3d-front-2": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/c5-partner-replies": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/d1-bluena": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": null,
+   "itemsSmall": [],
+   "micFree": null,
+   "carouselFree": null,
+   "convBottom": 496,
+   "micTop": null
+  },
+  "820x1180/d2-bluena-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/d3-image-draft": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": null,
+   "itemsSmall": [],
+   "micFree": null,
+   "carouselFree": null,
+   "convBottom": 496,
+   "micTop": null
+  },
+  "820x1180/d4-image-sent": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/e1-sing-lyrics": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": null,
+   "itemsSmall": [],
+   "micFree": null,
+   "carouselFree": null,
+   "convBottom": 496,
+   "micTop": null
+  },
+  "820x1180/e2-generating": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 48,
+    "w": 340,
+    "top": 1030
+   },
+   "itemsSmall": [],
+   "micFree": null,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": null
+  },
+  "820x1180/e3-preview-ready": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 48,
+    "w": 340,
+    "top": 1030
+   },
+   "itemsSmall": [],
+   "micFree": null,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": null
+  },
+  "previewTurnInMs": 445,
+  "820x1180/e4-preview-front-dance": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 48,
+    "w": 340,
+    "top": 1030
+   },
+   "itemsSmall": [],
+   "micFree": null,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": null
+  },
+  "previewTurnOutMs": 489,
+  "songTurnInMs": 393,
+  "820x1180/e5-song-front-1": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/e6-song-front-2": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "dance": "step",
+  "songTurnOutMs": 633,
+  "820x1180/e7-partner-answers": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/e8-partner-sings": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "errors": [],
+  "820x1180/k1-listening": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "comp": {
+   "k1-listening": {
+    "heads": {
+     "partners": [
+      {
+       "x": 262.4,
+       "y": 423.5208333333334
+      }
+     ],
+     "self": {
+      "x": 820,
+      "y": 520.4837022995445
+     },
+     "feetSelf": {
+      "x": 820,
+      "y": 850.485420756255
+     },
+     "feetPartner": {
+      "x": 262.4,
+      "y": 853
+     }
+    },
+    "convBottom": 496,
+    "micTop": 1054,
+    "carouselTop": 998,
+    "micFree": true,
+    "carouselFree": true
+   },
+   "k2-speaking": {
+    "heads": {
+     "partners": [
+      {
+       "x": -414.79984093012416,
+       "y": 87.55525972614714
+      }
+     ],
+     "self": {
+      "x": 410.0000000000006,
+      "y": 459.6678
+     },
+     "feetSelf": {
+      "x": 410.0000000000006,
+      "y": 997.6338
+     },
+     "feetPartner": {
+      "x": -414.79984093012416,
+      "y": 1427.0658073318634
+     }
+    },
+    "convBottom": 496,
+    "micTop": 1054,
+    "carouselTop": 998,
+    "micFree": true,
+    "carouselFree": true
+   },
+   "k3-singing": {
+    "heads": {
+     "partners": [
+      {
+       "x": -195.26052322719684,
+       "y": 181.17542441944482
+      }
+     ],
+     "self": {
+      "x": 409.9999999999998,
+      "y": 431.136
+     },
+     "feetSelf": {
+      "x": 409.9999999999998,
+      "y": 844.956
+     },
+     "feetPartner": {
+      "x": -195.26052322719684,
+      "y": 1041.1023642620858
+     }
+    },
+    "convBottom": 496,
+    "micTop": 1054,
+    "carouselTop": 998,
+    "micFree": true,
+    "carouselFree": true
+   }
+  },
+  "820x1180/k2-speaking": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/k3-singing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/s-label-v1": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 88,
+    "w": 340,
+    "top": 962
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 460,
+   "micTop": 1054
+  },
+  "820x1180/s-label-v2": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 92,
+    "w": 340,
+    "top": 958
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 456,
+   "micTop": 1054
+  },
+  "820x1180/s-label-v3": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/f1-group-1": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/f2-group-2": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/f3-group-3": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/f4-group-mic-front": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/g1-history-bottom": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/g2-scrolled-back": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/g3-new-marker": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "820x1180/g4-back-at-newest": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "history": {
+   "start": {
+    "top": 1608,
+    "max": 1608,
+    "h": 2013,
+    "rows": 42
+   },
+   "scrolledTo": {
+    "top": 200,
+    "max": 1608,
+    "h": 2013,
+    "rows": 42
+   },
+   "afterNewLine": {
+    "top": 200,
+    "max": 1654,
+    "h": 2059,
+    "rows": 43
+   },
+   "noYank": true,
+   "newMarker": true,
+   "unseen": "1",
+   "afterTap": {
+    "top": 1654,
+    "max": 1654,
+    "h": 2059,
+    "rows": 43
+   },
+   "atNewest": true
+  },
+  "820x1180/h-fail": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": null,
+   "itemsSmall": [],
+   "micFree": null,
+   "carouselFree": null,
+   "convBottom": 496,
+   "micTop": null
+  },
+  "820x1180/h-short": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": null,
+   "itemsSmall": [],
+   "micFree": null,
+   "carouselFree": null,
+   "convBottom": 496,
+   "micTop": null
+  },
+  "820x1180/h-flagged": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": null,
+   "itemsSmall": [],
+   "micFree": null,
+   "carouselFree": null,
+   "convBottom": 496,
+   "micTop": null
+  },
+  "820x1180/i1-keyboard-talk": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 46,
+    "w": 340,
+    "top": 716
+   },
+   "itemsSmall": [],
+   "micFree": null,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": null
+  },
+  "820x1180/i2-keyboard-sing": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": null,
+   "itemsSmall": [],
+   "micFree": null,
+   "carouselFree": null,
+   "convBottom": 496,
+   "micTop": null
+  },
+  "keyboard": {
+   "kb": 354,
+   "rectBefore": {
+    "x": 0,
+    "y": 91,
+    "width": 820,
+    "height": 1089,
+    "top": 91,
+    "right": 820,
+    "bottom": 1180,
+    "left": 0
+   },
+   "rectKeyboard": {
+    "x": 0,
+    "y": 91,
+    "width": 820,
+    "height": 1089,
+    "top": 91,
+    "right": 820,
+    "bottom": 1180,
+    "left": 0
+   },
+   "moved": false,
+   "timelineBottom": 496,
+   "dockTop": 672,
+   "dockBottom": 826,
+   "dockAboveKeyboard": true,
+   "timelineAboveDock": true
+  },
+  "820x1180/j1-reduced": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  },
+  "reducedTurnMs": 0,
+  "820x1180/j2-reduced-turned": {
+   "small": [],
+   "outside": [],
+   "overflowX": false,
+   "carousel": {
+    "h": 52,
+    "w": 340,
+    "top": 998
+   },
+   "itemsSmall": [],
+   "micFree": true,
+   "carouselFree": true,
+   "convBottom": 496,
+   "micTop": 1054
+  }
+ }
+}
