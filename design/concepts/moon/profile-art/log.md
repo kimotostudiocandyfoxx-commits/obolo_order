@@ -612,3 +612,13 @@
 - 2026-12-28T08:44 h3d: ah-cat-ahoge: image ok ¥8.62 (cost field 0.055598) 1536x1024, 146378 bytes (ledger ¥324.08)
 - 2026-12-28T08:44 h3d: ah-cat-sidebraid: image ok ¥8.63 (cost field 0.055698) 1536x1024, 161724 bytes (ledger ¥332.71)
 - 2026-12-28T08:44 h3d: run done: ¥17.3; ledger ¥332.71 of ¥360
+- 2026-12-28T09:21 gate: 8 job(s) to make: frext_a, frext_b, frext_c, frint_a, frint_b, frint_c, frprops, frui; estimate ¥80.0; run cap ¥90; ledger ¥1110.16; total cap ¥1320
+- 2026-12-28T09:21 gate: frext_a: image ok ¥8.55 (cost field 0.055193) 1024x1536, 359912 bytes (ledger ¥1118.71)
+- 2026-12-28T09:22 gate: frext_b: image ok ¥8.56 (cost field 0.055248) 1024x1536, 417696 bytes (ledger ¥1127.27)
+- 2026-12-28T09:22 gate: frext_c: image ok ¥8.57 (cost field 0.055268) 1024x1536, 400754 bytes (ledger ¥1135.84)
+- 2026-12-28T09:23 gate: frint_a: image ok ¥8.58 (cost field 0.055328) 1024x1536, 345110 bytes (ledger ¥1144.42)
+- 2026-12-28T09:23 gate: frint_b: image ok ¥8.60 (cost field 0.055458) 1024x1536, 396706 bytes (ledger ¥1153.02)
+- 2026-12-28T09:24 gate: frint_c: image ok ¥8.60 (cost field 0.055468) 1024x1536, 436886 bytes (ledger ¥1161.62)
+- 2026-12-28T09:25 gate: frprops: image ok ¥7.63 (cost field 0.049247) 1536x1024, 170306 bytes (ledger ¥1169.25)
+- 2026-12-28T09:25 gate: frui: image ok ¥8.56 (cost field 0.055228) 1024x1536, 399322 bytes (ledger ¥1177.81)
+- 2026-12-28T09:25 gate: run done: ¥67.6; ledger ¥1177.81 of ¥1320
