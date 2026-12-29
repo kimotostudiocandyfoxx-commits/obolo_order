@@ -43,7 +43,7 @@ import { PlazaNotes, type RingState } from '@/components/enter/PlazaNotes';
 import { mcOf } from '@/lib/user/head3d';
 import { registerHeadFit } from '@/lib/user/head3dFit';
 import { FIG_BODY } from '@/lib/trip3d/moonWalk';
-import { createMoonWorld, type MoonWorld, type Proj } from './moonWorld';
+import { createMoonWorld, type MoonWorld, type Proj, type WorldOpts } from './moonWorld';
 import { mockCollection } from '@/lib/moon3d/domeBrowse';
 import type { BrowseUi } from './DomeBrowser';
 import type { BrowseFolder, BrowseItem } from '@/lib/moon3d/domeBrowse';
@@ -59,6 +59,7 @@ import { SummonPicker, type LabelApi } from './SummonPicker';
 import { PlanetJump } from './PlanetJump';
 import { jumpModeFrom, planetById } from '@/lib/moon3d/planets';
 import { arrivalSet, DEFAULT_PALETTE } from '@/lib/moon3d/brushCover';
+import { arrivalTakeOnce, arrivalWanted } from '@/lib/moon3d/arrival';
 import { useRouter } from 'next/navigation';
 import type { PadEvent } from './SummonPad';
 import { mergeEntries, mockSummonSource, summonOn, FIRST_PAGE, type SummonEntry, type SummonSource } from '@/lib/moon3d/summon';
@@ -175,6 +176,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
     el.style.transform = b ? b.transform : 'none';
   }, []);
   const wref = useRef<MoonWorld | null>(null);
+  const arrivalPlayedRef = useRef(false); // the Moon arrival plays once per page (a rebuilt world does not replay it)
   const [friends, setFriends] = useState<ChatRingFriend[]>([]);
   const friendsRef = useRef<ChatRingFriend[]>([]);
   friendsRef.current = friends;
@@ -477,8 +479,20 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
       if (coreOn) setHeroKey((heads.meLook ?? memberLookOf(meId ?? 'me', {}, true)).key);
       if (coreOn) for (const f of friendsRef.current) if (!robes[f.userId]) { const m = memberLookOf(f.userId, f).mc; if (m) robes[f.userId] = m; }
       if (figBody && coreOn) robesRef.current = robes;
+      // the ARRIVAL (lib/moon3d/arrival.ts): the Earth Temple's launch left the flag (or ?arrival=1 in the lab); once per page. The animal is the member's own avatar (core) or ?animal= ?colour= ?look= ?robe= (the lab)
+      let arrival: WorldOpts['arrival'] = null;
+      if (!arrivalPlayedRef.current && rocketOn(params.get('rocket'))) {
+        let flag = null; try { flag = arrivalTakeOnce(window.sessionStorage); } catch { /* no storage */ }
+        const labArrive = typeof window !== 'undefined' && window.location.pathname.startsWith('/lab/moonarrive'); // the QA page: /lab/moonarrive?animal=&colour=&look=&robe=
+        if (arrivalWanted(params.get('arrival') ?? (labArrive ? '1' : null), flag)) {
+          arrivalPlayedRef.current = true;
+          const sp = coreOn ? (heads.meLook ?? memberLookOf(meId ?? 'me', {}, true)).spec : null;
+          const q = (k: string) => params.get(k);
+          arrival = { spec: q('animal') || labArrive ? { animal: q('animal') ?? 'dog', colour: q('colour') ?? 'sakura', look: q('look'), robe: q('robe') } : sp ? { animal: sp.animal, colour: sp.colour, look: sp.look, robe: sp.robe ?? null } : null, planet: flag?.from ?? q('from') ?? 'earth', onEvent: (ev) => { try { if (ev === 'begin' || ev === 'done') window.dispatchEvent(new CustomEvent('moonArrival', { detail: { busy: ev === 'begin' } })); } catch { /* no window */ } }, reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })() };
+        }
+      }
       w = createMoonWorld({
-      canvas, light,
+      canvas, light, arrival,
       move: params.get('move') === 'float' ? 'float' : 'walk',
       hero: heroSourceFrom(params.get('hero')),
       fscale: fscaleFrom(params.get('fscale')),
@@ -549,7 +563,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
       void loadPad(false);
       (window as unknown as { __moon3d: unknown }).__moon3d = { world: w, tap: (t: Target) => applyTapRef.current(t) };
     });
-    return () => { gone = true; w?.dispose(); wref.current = null; };
+    return () => { gone = true; w?.dispose(); wref.current = null; try { window.dispatchEvent(new CustomEvent('moonArrival', { detail: { busy: false } })); } catch { /* no window */ } };
   }, [light, params, reduced, placement, coreOn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const closeThread = () => {

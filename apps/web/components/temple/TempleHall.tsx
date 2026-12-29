@@ -29,6 +29,7 @@ import { Warp, type WarpFrom } from '@/components/player/stage';
 import { STAGE } from '@/lib/player/stage';
 import { PICKER_INK, openPlanets, planetPicture, type PickerPlanet } from '@/lib/planetPicker/config';
 import { getBrushCover, releaseBrushCover } from '@/components/moon3d/brushCover';
+import { arrivalArm } from '@/lib/moon3d/arrival';
 
 /**
  * /temple: the hall of the Temple on Earth as a 3D place (stage T1). The member walks like on the Moon plaza (hold to steer, tap a thing); the three stations open the 2D sheets:
@@ -205,6 +206,7 @@ export function TempleHall() {
     await b?.animate(1, 0, 1800);
   }, []);
   const goPlanet = useCallback((to: PickerPlanet, rect: DOMRect | null) => {
+    if (to === 'moon') { try { arrivalArm(window.sessionStorage, 'earth'); } catch { /* no storage */ } } // the Moon plays its ARRIVAL: the rocket lands, the animal walks out (lib/moon3d/arrival.ts)
     setWarp({ to, from: rect ? { x: rect.left, y: rect.top, w: rect.width, h: rect.height } : null });
     window.setTimeout(() => { if (aliveRef.current) window.location.assign(`/${to}`); }, 650);
   }, []);

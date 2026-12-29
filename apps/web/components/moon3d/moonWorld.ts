@@ -49,6 +49,10 @@ import { createSummonPad, type PadEvent, type SummonPad } from './SummonPad';
 import type { ShellData } from './shellGlb';
 import { buildRocket, type RocketBuild, type RocketData } from './rocketModel';
 import { createRocketPlay } from './rocketPlay';
+import { createArrivalFigure, type ArrivalFigure } from './arrivalFigure';
+import type { ArrEvent } from '@/lib/moon3d/arrival';
+/** the animal's drawn height (scene units) while it walks out of the rocket: the plaza hero's own height, so the hand-off does not change the size (measured: `world.heroHeight()`) */
+const ARRIVAL_FIG_H = 1.15;
 import { createRocketFx, type RocketFx } from './rocketFx';
 import { POOF, poofSpots } from '@/lib/moon3d/poof';
 import { getBrushCover, type BrushCover } from './brushCover';
@@ -132,6 +136,8 @@ export type WorldOpts = {
   rocket?: { /** ?rocketat= override */ override: RocketPlace | null; reduced: boolean; /** a tap on the rocket walks the hero in through the back door (?rocketenter=0 = off) */ enter: boolean; /** ?rocketlaunch=1: after the hero is in, the hull lifts off and flies toward a planet */ launch: boolean; /** the seam: called when the launch has faded the scene (planet id) */ onLaunchComplete?: (planetId: string, palette: string[]) => boolean | void } | null;
   /** ?place=1: the placed decorative items (components/moon3d/placementWorld.ts); omitted / null = the plaza is exactly as before */
   place?: { controller: PlacementController; catalog: Catalog; reduced: boolean } | null;
+  /** the Moon ARRIVAL (lib/moon3d/arrival.ts; the rocket from the Earth Temple lands, the animal walks out, the controls come): omitted = the plaza opens as usual. `spec` = the user's animal x colour x look x robe (null = the plaza's own hero walks out) */
+  arrival?: { spec: { animal?: string | null; colour?: string | null; look?: string | null; robe?: string | null } | null; planet: string; reduced: boolean; onEvent?: (ev: ArrEvent | 'begin') => void } | null;
   summon?: { variant: PadVariant; picker: PickerMode; reduced: boolean; onEvent: (e: PadEvent) => void; shell?: ShellData | null } | null;
 };
 
@@ -262,6 +268,8 @@ export function createMoonWorld(o: WorldOpts) {
   const rocketSol = o.rocket ? rocketSolid(rocketAt, SC.HERO_R * U) : null;
   if (rocketSol) solids.push(rocketSol);
   const placeW: PlaceWorld | null = o.place ? createPlacementWorld({ scene, renderer, decorate: (m, k) => bend(m, k), controller: o.place.controller, catalog: o.place.catalog, solids, hero: HERO_H, walkerR: SC.HERO_R * U, shadow, project: (x, y, z) => screenB(x, y, z), reduced: o.place.reduced }) : null;
+  const arrFig: ArrivalFigure | null = o.arrival?.spec ? createArrivalFigure(scene, o.arrival.spec) : null;
+  let arrFigOk = false; void arrFig?.ready.then((ok) => { arrFigOk = ok; });
   let play: ReturnType<typeof createRocketPlay> | null = null; // created once the hero, the camera and the fx exist (below)
   // the launch's brush cover (components/moon3d/brushCover.ts): a full-screen canvas over the page, created when the first launch starts
   let brush: BrushCover | null = null;
@@ -751,7 +759,10 @@ export function createMoonWorld(o: WorldOpts) {
     grow: (id, k) => { const so = skyObjs.find((q) => q.p.id === id) ?? skyObjs[0]; so?.mesh.scale.setScalar(k); },
     cover: (k) => { const b = k > 0 || brush ? brushCover() : null; b?.set(k); },
     onLaunchComplete: ro.onLaunchComplete, plazaOk: () => ms.phase === 'plaza',
+    animalOn: () => !!arrFig && arrFigOk,
+    onArrival: (ev) => { if (ev === 'out') arrFig?.show(true); else if (ev === 'give') arrFig?.show(false); o.arrival?.onEvent?.(ev); },
     });
+    if (o.arrival && play.arrive(o.arrival.planet)) o.arrival.onEvent?.('begin');
   };
 
   type Down = { x: number; y: number; t: number; ts: number; id: number; steered: boolean; onSofa: boolean; onSky: boolean };
@@ -872,8 +883,10 @@ export function createMoonWorld(o: WorldOpts) {
   const lieQ = new THREE.Quaternion(), standQ = new THREE.Quaternion(), qm = new THREE.Matrix4(), tmpV = new THREE.Vector3();
   let raf = 0, last = performance.now(), frames = 0, fpsAcc = 0, fps = 60, lastCalls = 0, lastTris = 0, worstMs = 0;
   let lastPreview: string | null = null;
+  let manual = typeof window !== 'undefined' && (window as unknown as { __moonManual?: boolean }).__moonManual === true, stepping = false; // QA: manual time (setManual(true); step(dt) = exactly one frame of dt seconds), so a recording plays at the designed speed whatever the GL speed
   function frame(now: number) {
-    raf = requestAnimationFrame(frame);
+    if (!stepping) raf = requestAnimationFrame(frame);
+    if (manual && !stepping) return;
     const rawDt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const dt = Math.min(0.05, rawDt);
@@ -1102,6 +1115,7 @@ export function createMoonWorld(o: WorldOpts) {
       }
       if (chatId === null && chatK <= 0 && [...hideK.values()].every((v) => v <= 0)) { hideAt.clear(); hideK.clear(); }
     }
+    if (arrFig?.shown()) { arrFig.put(P.x, gyB + (play?.lift() ?? 0), P.z, P.yaw, ARRIVAL_FIG_H * (play?.heroScale() ?? 1)); arrFig.tick(dt, P.speed, P.yaw); }
     const hg = Math.max(play?.hide() ?? 0, chatMode === 'two' ? (heroShown ? 0 : 1) : smooth(0, 1, hideK.get('hero') ?? 0));
     player.scale.setScalar(Math.max(0.001, 1 - hg) * (play?.heroScale() ?? 1) * (heroKind === 'avatar' ? SC.HERO_H_U : 1)); player.visible = hg < 0.999;
     if (lieK > 0.001) {
@@ -1353,6 +1367,13 @@ export function createMoonWorld(o: WorldOpts) {
     releaseSteer,
     place: placeW ? { stats: placeW.stats, previews: placeW.previews, spotY: (id: string) => { const sp = spotById(id); return sp ? screenB(sp.x, 0, sp.z).y / H : null; }, /** a spot's centre in canvas pixels (tests / debugging) */ spotXY: (id: string) => { const sp = spotById(id); if (!sp) return null; const q = screenB(sp.x, 0.2, sp.z); return { x: q.x, y: q.y, front: q.z < 1 }; } } : null,
     /** test / debug: the rocket (door, entrance, launch) */
+    /** the arrival's read-out (QA): the machine's phase, the animal's pose / clip */
+    /** QA: manual time for fixed-step recordings */
+    setManual: (v: boolean) => { manual = v; last = performance.now(); },
+    step: (dt: number) => { stepping = true; try { frame(last + dt * 1000); } finally { stepping = false; } },
+    arrival: () => ({ on: !!o.arrival, play: play?.arrival() ?? null, fig: arrFig?.info() ?? null, ok: arrFigOk }),
+    /** the plaza hero's drawn height in scene units at full size (calibration of ARRIVAL_FIG_H) */
+    heroHeight: () => { const b = new THREE.Box3().setFromObject(player); return (b.max.y - b.min.y) / Math.max(1e-6, player.scale.y); },
     get rocket() { const rk = rocket; return rk && play ? { launch: (planet = 'jupiter') => play!.launch(planet), tap: () => play!.tap(), cancel: () => play!.cancel(), stage: () => play!.stage(), busy: () => play!.busy(), door: { open: () => rk.door.open(), close: () => rk.door.close(), openness: () => rk.door.openness(), setOpen: (k: number) => rk.door.setOpen(k) }, at: () => ({ ...rocketAt, yaw: rk.group.rotation.y }), camPos: () => cam.position.toArray(), colliders: () => solids.map((c) => ({ x: +(c.x * U).toFixed(3), z: +(c.z * U).toFixed(3), r: +(c.r * U).toFixed(3), half: c.half * U, yaw: c.yaw })) } : null; },
     /** the rocket's model has loaded (null = it failed): build it, wire its door / entrance / launch. Safe to call once; a tap on the rocket before this does nothing */
     addRocket,
@@ -1377,7 +1398,7 @@ export function createMoonWorld(o: WorldOpts) {
       document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', onBlur); window.removeEventListener('pagehide', onPageHide); steerDbg?.remove();
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp); o.canvas.removeEventListener('pointercancel', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      pad?.dispose(); play?.dispose(); rocketFx?.dispose(); poofFx?.dispose(); rocket?.dispose(); placeW?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
+      arrFig?.dispose(); pad?.dispose(); play?.dispose(); rocketFx?.dispose(); poofFx?.dispose(); rocket?.dispose(); placeW?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
       kitFriends.dispose();
       ground.dispose();
       [skyGeo, shGeo, fGeo, starGeo].forEach((g) => g.dispose());

@@ -54,6 +54,9 @@ export function EnterApp() {
     return () => { live = false; };
   }, [adapter, try_]);
 
+  // the Moon ARRIVAL (lib/moon3d/arrival.ts) plays on the plaza: the page's buttons stay away until it is done (the plaza sends `moonArrival`)
+  const [arriving, setArriving] = useState(false);
+  useEffect(() => { const f = (e: Event) => setArriving(!!(e as CustomEvent<{ busy?: boolean }>).detail?.busy); window.addEventListener('moonArrival', f); return () => window.removeEventListener('moonArrival', f); }, []);
   const route = probe ? entryRoute(probe) : 'checking';
   useEffect(() => { if (route === 'login' || route === 'profile') window.location.replace(loginUrl()); }, [route]);
 
@@ -71,8 +74,8 @@ export function EnterApp() {
     return (
       <>
         <Plaza defaults={PLAZA_DEFAULTS} onPhaseChange={setPhase} />
-        {phase === 'plaza' && !sheet && <ManaExpiryBanner fixed />}
-        <EntryNav visible={phase === 'plaza' && !sheet} onGo={go} />
+        {phase === 'plaza' && !sheet && !arriving && <ManaExpiryBanner fixed />}
+        <EntryNav visible={phase === 'plaza' && !sheet && !arriving} onGo={go} />
         {sheet && <ProfileSheet onClose={() => setSheet(false)} onLogout={() => void out()} busy={busy} />}
       </>
     );
