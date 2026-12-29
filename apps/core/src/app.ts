@@ -12,6 +12,7 @@ import { headOf } from './heads/service';
 import { loggerOptions, REQUEST_ID_RE, userPrefix } from './obs/log';
 import { assertMayEnter, assertReleased, buildPlaza, listPlazas, loadOwner, parseIfMatch, patchOwnPlaza, setFriendsOnly } from './plazas/service';
 import { registerChatRoutes } from './chat/routes';
+import { registerGlTelemetryRoutes } from './telemetry/gl';
 import { registerFriendRoutes } from './friends/routes';
 import { registerBluenaRoutes } from './bluena/routes';
 import { registerPlacementRoutes } from './placement/routes';
@@ -272,6 +273,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   registerChatRoutes(app, { db, clock, mediaBase: cfg.MEDIA_PUBLIC_BASE, authed });
 
   // --- becoming ダチ: one-time friend code, redeem, remove; what the chat may offer (src/friends; stage 4A) ---------------------------------------
+  registerGlTelemetryRoutes(app, { perMinute: cfg.GL_TELEMETRY_PER_MINUTE, globalPerMinute: cfg.GL_TELEMETRY_GLOBAL_PER_MINUTE, clock });
   registerFriendRoutes(app, { db, clock, pepper: cfg.AUTH_PEPPER ?? 'friend-code-dev-pepper', linkBase: cfg.INVITE_LINK_BASE, mediaBase: cfg.MEDIA_PUBLIC_BASE, previewPerMinute: cfg.INVITE_PREVIEW_PER_MINUTE, mediaUpload: !!deps.mediaBackend && !(deps.mediaBackend instanceof UnconfiguredBackend), authed });
 
   // --- Bluena in the core: collect + folders (src/bluena; COLLECT_CORE_ENABLED, off by default; stage 3A) ------------------------------------------
