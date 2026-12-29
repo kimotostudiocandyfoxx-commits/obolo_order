@@ -6,6 +6,7 @@ import { launch, launchIdle, type LaunchEffect, type LaunchEvent, type LaunchSta
 import type { FurnitureSource, LaunchItem } from '@/lib/moon3d/furnitureSource';
 import { postWork } from '@/lib/works/post';
 import type { Phase } from '@/lib/moon3d/stateMachine';
+import { browserKv, canPlace, loadLayout, rotate as rotateLayout, saveLayout, swapVariant, type FurnLayout } from '@/lib/moon3d/furnitureLayout';
 import type { MoonWorld } from './moonWorld';
 
 /**
@@ -20,16 +21,30 @@ export type FurnitureApi = {
   line: Line;
   phase: LaunchState['phase'];
   busy: boolean;
+  /** the edit mode ("かざる"): a tap on a piece opens its edit sheet (turn / swap design) instead of the launch picker */
+  edit: boolean;
+  setEdit: (v: boolean) => void;
+  layout: FurnLayout;
+  sheet: FurnitureDef | null;
+  rotate: (planet: string, steps: number) => void;
+  swap: (planet: string, variant: number) => void;
+  /** a try to put a piece on a spot: only its own planet's spot is accepted; anything else shows the guide line and changes nothing */
+  tryPlace: (planet: string, spot: string) => boolean;
   open: (id: string) => void;
   close: () => void;
   start: (item: LaunchItem) => void;
 };
 const LINE_MS = { ok: 2200, error: 2800, quiet: 2200 } as const;
 
-export function useFurniture(o: { world: () => MoonWorld | null; phase: Phase; source: FurnitureSource; states?: Record<string, FurnitureState>; enabled: boolean }): FurnitureApi {
+export function useFurniture(o: { world: () => MoonWorld | null; phase: Phase; source: FurnitureSource; states?: Record<string, FurnitureState>; enabled: boolean; startEdit?: boolean }): FurnitureApi {
   const [picker, setPicker] = useState<FurnitureApi['picker']>(null);
   const [line, setLine] = useState<Line>(null);
   const [lp, setLp] = useState<LaunchState['phase']>('idle');
+  const [edit, setEditState] = useState(!!o.startEdit);
+  const editRef = useRef(edit); editRef.current = edit;
+  const [layout, setLayoutState] = useState<FurnLayout>(() => loadLayout(browserKv()));
+  const layoutRef = useRef(layout); layoutRef.current = layout;
+  const [sheet, setSheet] = useState<FurnitureDef | null>(null);
   const st = useRef<LaunchState>(launchIdle);
   const states = o.states ?? statesOf();
   const statesRef = useRef(states); statesRef.current = states;
@@ -86,15 +101,35 @@ export function useFurniture(o: { world: () => MoonWorld | null; phase: Phase; s
     if (o.phase === 'plaza' && pending.current) { const p = pending.current; pending.current = null; begin(p.item); }
   }, [o.phase, begin]);
 
+  const applyLayout = useCallback((l: FurnLayout) => {
+    if (l === layoutRef.current) return;
+    layoutRef.current = l; setLayoutState(l); saveLayout(browserKv(), l);
+    o.world()?.furniture?.setLayout(l);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const rotate = useCallback((planet: string, steps: number) => applyLayout(rotateLayout(layoutRef.current, planet, steps)), [applyLayout]);
+  const swap = useCallback((planet: string, variant: number) => applyLayout(swapVariant(layoutRef.current, planet, variant)), [applyLayout]);
+  const tryPlace = useCallback((planet: string, spot: string) => {
+    const c = canPlace(planet, spot);
+    if (!c.ok) showLine({ text: FURN_TEXT.wrongSpot, tone: 'error' }, LINE_MS.error);
+    return c.ok;
+  }, [showLine]);
+  const setEdit = useCallback((v: boolean) => { setEditState(v); if (!v) setSheet(null); else setPicker(null); }, []);
+  // the world is built after the first render: give it the stored layout once it exists
+  useEffect(() => { const t = window.setInterval(() => { const w = o.world()?.furniture; if (w) { w.setLayout(layoutRef.current); window.clearInterval(t); } }, 300); return () => window.clearInterval(t); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { if (o.phase !== 'plaza') { setSheet(null); } }, [o.phase]);
+
   const open = useCallback((id: string) => {
     const f = furnitureById(id);
     if (!f || !o.enabled || st.current.phase === 'walking' || st.current.phase === 'posting' || st.current.phase === 'flying') return;
+    if (editRef.current) { setPicker(null); setLine(null); setSheet(f); return; }
     if (statesRef.current[id] !== 'active') { setPicker(null); showLine({ text: FURN_TEXT.sleeping, tone: 'quiet' }, LINE_MS.quiet); return; }
     setLine(null);
     setPicker({ furniture: f, items: [], loading: true });
     void o.source.list().then((all) => setPicker((p) => (p && p.furniture.id === id ? { furniture: f, items: pickerItems(f, all, statesRef.current), loading: false } : p)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [o.enabled, o.source, showLine]);
-  const close = useCallback(() => setPicker(null), []);
-  return { picker, line, phase: lp, busy: lp === 'walking' || lp === 'posting' || lp === 'flying', open, close, start };
+  const close = useCallback(() => { setPicker(null); setSheet(null); }, []);
+  return { picker, line, phase: lp, edit, setEdit, layout, sheet, rotate, swap, tryPlace, busy: lp === 'walking' || lp === 'posting' || lp === 'flying', open, close, start };
 }
