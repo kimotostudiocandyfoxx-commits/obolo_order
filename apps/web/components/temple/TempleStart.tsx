@@ -22,7 +22,7 @@ import { CREAM, FONT, INK } from '@/components/moon/art';
 import { FpControls, newInp } from './fp/FpControls';
 import { FittingUi, type TabId } from './fp/FittingUi';
 import { MonbanDialog } from './fp/MonbanDialog';
-import { BOOTH_EXIT, BOOTH_FRONT, BOOTH_SOLIDS, ROOM_AT, buildBooth, buildRoom, type Booth, type Room } from './fp/fittingRoom';
+import { BOOTH_EXIT, BOOTH_FRONT, boothInTheWay, BOOTH_SOLIDS, ROOM_AT, buildBooth, buildRoom, type Booth, type Room } from './fp/fittingRoom';
 import { Unsupported3d } from '@/components/common/Unsupported3d';
 import { browserCanvas, checkGl } from '@/lib/gl/support';
 import { reportGl } from '@/lib/gl/report';
@@ -160,7 +160,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         onLaunchState: (a) => setLaunching(a),
         // the seam: the host takes over (the Moon would open the planet chooser here); the prototype shows its closing card under the brush cover and lifts the cover onto it
         onLaunchComplete: () => { setDone(true); onLaunched?.(); void getBrushCover()?.animate(1, 0, 1500); return true; },
-        camBlend: (dt, follow) => frameCam(dt, follow, fpa, lim),
+        camBlend: (dt, follow) => { /* ?boothfix=0: the old behaviour (QA) */ if (params.get('boothfix') !== '0') boothRef.current?.setCamInside((() => { const h = worldRef.current?.hero(); return !!h && boothInTheWay(follow.pos.x, follow.pos.y, follow.pos.z, h.x, h.z); })()); return frameCam(dt, follow, fpa, lim); },
       });
     } catch (e) { console.warn('templestart: the 3D scene could not start', e); reportGl('gl_init_fail', 'world_throw', 'templestart'); setUnsupported('init_fail'); return; }
     worldRef.current = w;
@@ -168,7 +168,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     if (!isGate) {
       const booth = buildBooth({ decorate: (m, k) => bend(m, k), outline: params.get('outline') !== '0' });
       w.scene.add(booth.group); boothRef.current = booth; void booth.loadGen();
-      if (params.get('booth') === '0') booth.group.visible = false; // QA (the walking comparison): the booth's dome would stand between the follow camera and the walker north of it
+      if (params.get('booth') === '0') booth.setVisible(false); // QA (the walking comparison): the booth's dome would stand between the follow camera and the walker north of it
       if (!overhead0 && w.monban) w.monban.group.visible = false; // MONBAN stays at the gate while the story is first person
       const room = buildRoom({ reduced }); room.setVisible(false); w.scene.add(room.group); roomRef.current = room; void room.loadGen();
       // the hero: a figure stands in the world as soon as there is an avatar

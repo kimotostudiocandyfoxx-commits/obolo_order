@@ -10,7 +10,7 @@ import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
 import { createMoonBodyHero, type MoonBodyHero } from '@/components/moon3d/heroRender';
 import { toonRamp } from '@/components/moon3d/paint';
 import { HALL_COLUMNS, exitAt, newWalk, planStationTap, settle, steerTo, speedKOf, HALL_CAM, GATE_CAM, stepWalk, type Area, type StationId, type WalkInput } from '@/lib/temple/hall';
-import { WALK_DEFAULT, WalkDriver, figureScaleOf, type WalkVariant } from '@/lib/temple/walkRig';
+import { WALK_DEFAULT, WalkDriver, figureScaleOf, gaitScaleOf, type WalkVariant } from '@/lib/temple/walkRig';
 import type { Animal3d } from '@/lib/animal3d/loadAnimal';
 import type { MeadowId } from '@/lib/temple/gate';
 import { buildHall, makeOutlineMat, type HallBuild, type LampId } from './hallBuild';
@@ -159,9 +159,9 @@ export function createTempleWorld(o: TempleOpts) {
   let exactSpeed = true; // the gait follows the world speed exactly (no extra ramp of its own): planted feet while the walk eases in / out
   const figScale = () => figureScaleOf(walkVariant, SPEED_K);
   /** how far the camera follows the walker sideways: the hall is narrow so it stays near the axis (0.35); a figure drawn K times larger (A) would be cut by the screen edge at the walls, so it follows closely */
-  const camXk = () => (figure && walkVariant === 'A' ? 0.8 : 0.35);
+  const camXk = () => (figure && walkVariant === 'A' ? 0.8 : figure && walkVariant === 'C' ? 0.65 : 0.35);
   const figH = () => SC.HERO_H_U * figScale();
-  const placeFigure = () => { if (figure) figure.root.scale.setScalar(figH()); };
+  const placeFigure = () => { if (figure) { figure.root.scale.setScalar(figH()); if (figure.rig) figure.rig.loco.gaitScale = gaitScaleOf(walkVariant, SPEED_K); } };
   let standIn: THREE.Group | null = null;
   let heroReady = false;
   let gone = false;

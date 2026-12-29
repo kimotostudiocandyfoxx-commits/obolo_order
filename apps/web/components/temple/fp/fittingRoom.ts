@@ -25,6 +25,19 @@ export const BOOTH_FRONT = { x: 0, z: BACK_Z + BD + 0.4 };
 /** the booth's body for the walkers (three round solids across its width; the curtain's front stays free). Radii 0.8 / 0.75 / 0.8 closed the gap between the booth and the desks at x = +-1.9 (the walker could not get past to the rocket); 0.62 / 0.65 / 0.62 leave a corridor for radius 0.38 (walkRig.test.ts) */
 export const BOOTH_SOLIDS = [{ x: -1.05, z: BACK_Z + 0.7, r: 0.62 }, { x: 0, z: BACK_Z + 0.55, r: 0.65 }, { x: 1.05, z: BACK_Z + 0.7, r: 0.62 }];
 /** where the hero steps out (in front of the curtain, facing it) */
+/** the overhead follow camera sits north of the hero, above / behind the booth: the dome either fills the screen (camera inside its footprint) or stands between the camera and the walker (recorded: the hero is hidden behind the dome for ~3 s
+ *  while it walks past the booth, TEMPLE.md T10). True = hide the booth now: the camera is inside the dome's footprint box, or the camera -> hero line crosses it. The hero at the curtain (z >= 3.7) keeps the booth drawn (the step-up). */
+export const boothInTheWay = (camX: number, camY: number, camZ: number, heroX: number, heroZ: number): boolean => {
+  const X = 1.95, Z0 = BACK_Z - 0.3, Z1 = BOOTH_FRONT.z - 0.1; // the box (the front plane of the curtain is BOOTH_FRONT.z)
+  if (Math.abs(camX - BOOTH_AT.x) < X && camZ > Z0 && camZ < BOOTH_FRONT.z + 0.3 && camY < 6) return true;
+  // the segment camera -> hero (xz) against the box (slab test)
+  const dx = heroX - camX, dz = heroZ - camZ; let t0 = 0, t1 = 1;
+  for (const [p, d, lo, hi] of [[camX - BOOTH_AT.x, dx, -X, X], [camZ, dz, Z0, Z1]] as const) {
+    if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) return false; continue; }
+    let a = (lo - p) / d, b = (hi - p) / d; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return false;
+  }
+  return true;
+};
 export const BOOTH_EXIT = { x: 0, z: BOOTH_FRONT.z + 1.35 };
 /** the room is built far from the hall (the hall is hidden while it shows) */
 export const ROOM_AT = { x: 0, z: -80 } as const;
@@ -64,7 +77,7 @@ const extrude = (shape: THREE.Shape, depth: number, bevel = 0.012) => new THREE.
 const tri = (g: THREE.BufferGeometry) => (g.index ? g.index.count / 3 : g.attributes.position.count / 3);
 
 // ---------------------------------------------------------------- the booth (outside, in the hall)
-export type Booth = { group: THREE.Group; tris: number; /** swap in the generated dome tent (public/temple/fit/dome.glb, TEMPLE-START.md section 12); resolves false when the file is missing (the procedural booth stays) */ loadGen: () => Promise<boolean>; setVisible: (v: boolean) => void; dispose: () => void };
+export type Booth = { group: THREE.Group; tris: number; /** swap in the generated dome tent (public/temple/fit/dome.glb, TEMPLE-START.md section 12); resolves false when the file is missing (the procedural booth stays) */ loadGen: () => Promise<boolean>; setVisible: (v: boolean) => void; /** the booth is in the follow camera's way (boothInTheWay): it is hidden meanwhile */ setCamInside: (inWay: boolean) => void; dispose: () => void };
 export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth {
   const g = new THREE.Group(); g.name = 'fitting-booth';
   const inner = new THREE.Group(); inner.name = 'fitting-booth-body'; inner.rotation.y = BOOTH_ROT; inner.position.set(BOOTH_T.x, 0, BOOTH_T.z); g.add(inner);
@@ -164,8 +177,9 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
   const poolGeo = new THREE.PlaneGeometry(5.2, 5.2); poolGeo.rotateX(-Math.PI / 2);
   const poolMat = o.decorate(new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 'tpool');
   const pool = new THREE.Mesh(poolGeo, poolMat); pool.position.set(0, 0.02, BOOTH_FRONT.z + 0.5); pool.renderOrder = 1; pool.frustumCulled = false; g.add(pool);
+  let shown = true, camIn = false;
   const extra = tri(runGeo) + 2;
-  return { group: g, get tris() { return extra + (proc ? tri(geo) + (hullGeo ? tri(hullGeo) : 0) : genTris); }, loadGen, setVisible: (v) => { g.visible = v; }, dispose: () => { g.removeFromParent(); runGeo.dispose(); runMat.dispose(); poolGeo.dispose(); poolMat.dispose(); poolTex.dispose(); geo.dispose(); stone.dispose(); hullGeo?.dispose(); outMat?.dispose(); for (const d of disposables) d.dispose(); } };
+  return { group: g, get tris() { return extra + (proc ? tri(geo) + (hullGeo ? tri(hullGeo) : 0) : genTris); }, loadGen, setVisible: (v) => { shown = v; g.visible = shown && !camIn; }, setCamInside: (b) => { if (b === camIn) return; camIn = b; g.visible = shown && !camIn; }, dispose: () => { g.removeFromParent(); runGeo.dispose(); runMat.dispose(); poolGeo.dispose(); poolMat.dispose(); poolTex.dispose(); geo.dispose(); stone.dispose(); hullGeo?.dispose(); outMat?.dispose(); for (const d of disposables) d.dispose(); } };
 }
 
 // ---------------------------------------------------------------- the room (inside)

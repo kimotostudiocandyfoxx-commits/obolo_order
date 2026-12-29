@@ -218,5 +218,115 @@
   "maxCadence": 6.5,
   "errors": [],
   "seconds": 217
+ },
+ "gate-dog-C": {
+  "straight": {
+   "walk": {
+    "groundPxPerSec": 185.4,
+    "refPointPxPerSec": 523,
+    "heightsPerSec": 2.257,
+    "worldUnitsPerSec": 4.097,
+    "cadenceHz": 4.51,
+    "strideHeights": 0.5,
+    "heroPx": 170.9,
+    "clip": "run",
+    "footSlideSteady": {
+     "mean": 1.07,
+     "p95": 5.63,
+     "max": 5.63,
+     "n": 16
+    },
+    "footSlideStart": {
+     "mean": 117.17,
+     "p95": 252,
+     "max": 252,
+     "n": 11
+    },
+    "footSlideStop": {
+     "mean": 3.7,
+     "p95": 23.1,
+     "max": 23.1,
+     "n": 18
+    }
+   },
+   "run": {
+    "groundPxPerSec": 269.9,
+    "refPointPxPerSec": 1982.6,
+    "heightsPerSec": 3.467,
+    "worldUnitsPerSec": 6.295,
+    "cadenceHz": 6.5,
+    "strideHeights": 0.533,
+    "heroPx": 166.3,
+    "clip": "run",
+    "footSlideSteady": {
+     "mean": 1.05,
+     "p95": 5.75,
+     "max": 5.75,
+     "n": 10
+    },
+    "footSlideStart": {
+     "mean": 200.57,
+     "p95": 434.26,
+     "max": 434.26,
+     "n": 7
+    },
+    "footSlideStop": {
+     "mean": 4.84,
+     "p95": 28.29,
+     "max": 28.29,
+     "n": 18
+    }
+   }
+  },
+  "walk": {
+   "heightsPerSec": 2.191,
+   "worldUnitsPerSec": 3.979,
+   "cadenceHz": 4.38,
+   "strideHeights": 0.5,
+   "groundPxPerSec": 197.9,
+   "heroPx": 173.6,
+   "clip": "run",
+   "frames": 28,
+   "footSlidePxPerSec": {
+    "mean": 13.19,
+    "p95": 39.73,
+    "max": 39.73,
+    "n": 14
+   }
+  },
+  "run": {
+   "heightsPerSec": 3.434,
+   "worldUnitsPerSec": 6.235,
+   "cadenceHz": 6.5,
+   "strideHeights": 0.528,
+   "groundPxPerSec": 263.7,
+   "heroPx": 166.8,
+   "clip": "run",
+   "frames": 24,
+   "footSlidePxPerSec": {
+    "mean": 1.67,
+    "p95": 4.66,
+    "max": 4.66,
+    "n": 9
+   }
+  },
+  "footSlideRamps": {
+   "mean": 41.9,
+   "p95": 184.6,
+   "max": 344.75,
+   "n": 61
+  },
+  "footSlideAll": {
+   "mean": 30.41,
+   "p95": 142.52,
+   "max": 344.75,
+   "n": 103
+  },
+  "maxDraws": 30,
+  "maxTris": 85345,
+  "maxHps": 3.48,
+  "maxCadence": 6.5,
+  "errors": [],
+  "seconds": 266
  }
 }
