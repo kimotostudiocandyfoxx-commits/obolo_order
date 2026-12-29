@@ -18,6 +18,8 @@ export type DriveCtl = { hold?: boolean; /** a voice card is open: idle */ pause
 export function createDrive(start: { x: number; z: number }, heading = Math.PI): DriveState {
   return { mode: 'parked', x: start.x, z: start.z, heading, speed: 0, plateId: null, theta: 0, r: 0, vr: 0, enterT: 0, lane: 0, laneCur: 0, goalPlate: null, goal: null, leaving: false, yawRate: 0, laneVel: 0 };
 }
+/** cruise speed at a ring radius: the yaw rate stays below PLAY.maxYawRate (the outer lane is the fastest, the default) */
+export const cruiseAt = (r: number) => Math.min(PLAY.cruise, PLAY.maxYawRate * Math.max(1, r));
 const approach = (v: number, t: number, a: number) => (v < t ? Math.min(t, v + a) : Math.max(t, v - a));
 const turnTo = (h: number, t: number, maxStep: number) => h + Math.max(-maxStep, Math.min(maxStep, wrapPi(t - h)));
 const distTo = (s: DriveState, p: Plate) => Math.hypot(s.x - p.cx, s.z - p.cz);
@@ -35,7 +37,8 @@ export function updateDrive(s: DriveState, dt: number, plates: readonly Plate[],
   if (s.mode === 'plate') {
     const p = byId(s.plateId)!;
     s.enterT += dt;
-    const target = s.leaving ? PLAY.cruise * 0.9 : ctl.paused ? PLAY.idle : ctl.hold ? PLAY.coast : s.enterT < PLAY.enterEase ? PLAY.enterSpeed + (PLAY.cruise - PLAY.enterSpeed) * Math.min(1, s.enterT / PLAY.enterEase) : PLAY.cruise;
+    const cruise = cruiseAt(s.r);
+    const target = s.leaving ? cruise * 0.9 : ctl.paused ? PLAY.idle : ctl.hold ? Math.min(PLAY.coast, cruise) : s.enterT < PLAY.enterEase ? PLAY.enterSpeed + (cruise - PLAY.enterSpeed) * Math.min(1, s.enterT / PLAY.enterEase) : cruise;
     s.speed = approach(s.speed, target, PLAY.accel * dt * (ctl.paused ? 1.6 : 1));
     const rT = s.leaving ? p.R + 7 : laneRadius(p, s.lane);
     const lo = s.enterT < 1.5 ? PLAY.enterOmega + (PLAY.laneOmega - PLAY.enterOmega) * (s.enterT / 1.5) : ctl.reduced ? PLAY.laneOmegaReduced : PLAY.laneOmega;
@@ -48,14 +51,14 @@ export function updateDrive(s: DriveState, dt: number, plates: readonly Plate[],
     s.x = q.x; s.z = q.z; if (Math.hypot(vx, vz) > 0.05) s.heading = headingOf(vx, vz);
     s.laneCur = (p.rMid - s.r) / p.laneW; // continuous lane coordinate from the real radius
     if (Math.hypot(s.x - p.cx, s.z - p.cz) > p.R + PLAY.hysteresis && s.leaving) { // crossed the rim: off the record
-      s.mode = 'roam'; s.plateId = null; s.leaving = false; s.lane = 0; s.laneCur = 0;
+      s.mode = 'roam'; s.plateId = null; s.leaving = false; s.lane = -1; s.laneCur = 0;
       if (!s.goalPlate) { const a = Math.atan2(s.z - p.cz, s.x - p.cx); s.goal = { x: p.cx + Math.cos(a + 0.35) * (p.R + 12), z: p.cz + Math.sin(a + 0.35) * (p.R + 12) }; }
     }
   } else if (s.mode === 'roam') {
     let tx = s.x, tz = s.z; let arrived = false;
     const gp = byId(s.goalPlate);
     if (gp) { // a straight run at the record's centre side: radial entry at the nearest rim point
-      const d = distTo(s, gp); const k = d < 1e-3 ? 0 : 1 / d; const rr = Math.max(0, gp.rMid);
+      const d = distTo(s, gp); const k = d < 1e-3 ? 0 : 1 / d; const rr = Math.max(0, laneRadius(gp, -1));
       tx = gp.cx + (s.x - gp.cx) * k * rr; tz = gp.cz + (s.z - gp.cz) * k * rr;
     } else if (s.goal) { tx = s.goal.x; tz = s.goal.z; const dd = Math.hypot(tx - s.x, tz - s.z); arrived = dd < 0.6; }
     const dx = tx - s.x, dz = tz - s.z, dd = Math.hypot(dx, dz);
@@ -65,7 +68,7 @@ export function updateDrive(s: DriveState, dt: number, plates: readonly Plate[],
     s.x += Math.sin(s.heading) * s.speed * dt; s.z += Math.cos(s.heading) * s.speed * dt;
     if (gp && distTo(s, gp) < gp.R - PLAY.hysteresis) { // on the record: race mode begins
       s.mode = 'plate'; s.plateId = gp.id; s.goalPlate = null; s.leaving = false; s.enterT = 0;
-      s.theta = wrap2Pi(Math.atan2(s.z - gp.cz, s.x - gp.cx)); s.r = distTo(s, gp); s.vr = -Math.min(s.speed, 6) * 0.6; s.speed = PLAY.enterSpeed; s.lane = 0; s.laneCur = (gp.rMid - s.r) / gp.laneW;
+      s.theta = wrap2Pi(Math.atan2(s.z - gp.cz, s.x - gp.cx)); s.r = distTo(s, gp); s.vr = -Math.min(s.speed, 6) * 0.6; s.speed = PLAY.enterSpeed; s.lane = -1; s.laneCur = (gp.rMid - s.r) / gp.laneW;
     } else if (!gp && arrived && s.speed < 0.2) { s.mode = 'parked'; s.goal = null; s.speed = 0; }
   }
   s.yawRate = wrapPi(s.heading - prevH) / Math.max(1e-4, dt); s.laneVel = (s.laneCur - prevLane) / Math.max(1e-4, dt);

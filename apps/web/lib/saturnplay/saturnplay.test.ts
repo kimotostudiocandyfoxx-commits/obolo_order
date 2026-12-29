@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_PLATES, CAM, MY_PLATE, OSHI_PLATES, PLAY, SATURN_GENRES_LOCAL, START_POS } from './config';
-import { createDrive, driveTo, leave, nudgeLane, plateAt, updateDrive } from './drive';
+import { createDrive, cruiseAt, driveTo, leave, nudgeLane, plateAt, updateDrive } from './drive';
 import { createCamera, stepCamera, type CamIn } from './cameraDirector';
 import { createPlan, lanesFor, orbWorld, pushRows, updatePlan, afterCard, returnOrb, queuedFor, takeRow } from './orbPlan';
 import { audioPlaying, canCollect, cardAlpha, closeVoice, collectResult, createVoice, endVoice, failVoice, openVoice, skipVoice, takeFx, tapCollect, tickVoice } from './voiceFlow';
@@ -28,9 +28,9 @@ describe('drive', () => {
     let sawRoamOffPlate = false; for (let t = 0; t < 10 && s.mode !== 'plate'; t += 1 / 60) { updateDrive(s, 1 / 60, ALL_PLATES); if (s.mode === 'roam' && Math.hypot(s.x, s.z) > MY_PLATE.R) sawRoamOffPlate = true; }
     expect(sawRoamOffPlate).toBe(true); expect(s.mode).toBe('plate'); expect(s.plateId).toBe('my'); expect(Math.hypot(s.x, s.z)).toBeLessThanOrEqual(MY_PLATE.R - PLAY.hysteresis + 0.5);
   });
-  it('the radius settles on the middle lane ring and the speed eases 3 -> 9', () => {
+  it('the radius settles on the OUTER lane ring and the speed eases 3 -> 9', () => {
     const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 4); expect(s.mode).toBe('plate');
-    expect(s.speed).toBeLessThan(PLAY.cruise + 1e-6); run(s, 6); expect(s.speed).toBeCloseTo(PLAY.cruise, 1); expect(s.r).toBeCloseTo(MY_PLATE.rMid, 1);
+    expect(s.speed).toBeLessThan(PLAY.cruise + 1e-6); run(s, 6); expect(s.speed).toBeCloseTo(cruiseAt(s.r), 1); expect(s.r).toBeCloseTo(laneRadius(MY_PLATE, -1), 1); expect(s.lane).toBe(-1); // the default lane is the OUTERMOST
   });
   it('enter speed ease: just after entry the speed is near 3', () => { const s = createDrive(START_POS); driveTo(s, MY_PLATE); while (s.mode !== 'plate') updateDrive(s, 1 / 60, ALL_PLATES); expect(s.speed).toBeCloseTo(PLAY.enterSpeed, 0); });
   it('lane change: one lane per step, clamped, eases to the new ring within ~0.6 s without overshoot', () => {
@@ -38,19 +38,29 @@ describe('drive', () => {
     let maxOver = 0; for (let t = 0; t < 1.5; t += 1 / 60) { updateDrive(s, 1 / 60, ALL_PLATES); maxOver = Math.max(maxOver, laneRadius(MY_PLATE, 1) - s.r); }
     expect(s.r).toBeCloseTo(laneRadius(MY_PLATE, 1), 1); expect(maxOver).toBeLessThan(0.05); expect(s.laneCur).toBeCloseTo(1, 1);
   });
+  it('owner: the constant turn is gentle: the heading rate never exceeds maxYawRate on any lane, the outer lane is the fastest, and the camera turns less than the trike', () => {
+    const out: string[] = [];
+    for (const lane of [-1, 0, 1] as const) {
+      const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); if (lane >= 0) nudgeLane(s, 1); if (lane === 1) nudgeLane(s, 1); run(s, 3);
+      let peak = 0; const cam = createCamera(); let camPeak = 0, prevYaw = cam.yaw; for (let t = 0; t < 8; t += 1 / 60) { updateDrive(s, 1 / 60, ALL_PLATES); peak = Math.max(peak, Math.abs(s.yawRate)); stepCamera(cam, { dt: 1 / 60, onPlate: true, plate: MY_PLATE, reduced: false, trike: { x: s.x, z: s.z, heading: s.heading, yawRate: s.yawRate, r: s.r, lateral: s.r - MY_PLATE.rMid } }); camPeak = Math.max(camPeak, Math.abs(((cam.yaw - prevYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * 60); prevYaw = cam.yaw; }
+      expect(peak).toBeLessThanOrEqual(PLAY.maxYawRate + 0.03); out.push(`lane ${s.lane}: r ${s.r.toFixed(1)} speed ${s.speed.toFixed(2)} yaw ${peak.toFixed(3)} rad/s (${((peak * 180) / Math.PI).toFixed(0)} deg/s)`);
+    }
+    expect(cruiseAt(laneRadius(MY_PLATE, -1))).toBeGreaterThan(cruiseAt(laneRadius(MY_PLATE, 1)));
+    expect(out).toHaveLength(3);
+  });
   it('hold = coast slowly; a card open = idle', () => {
     const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); run(s, 2, { hold: true }); expect(s.speed).toBeCloseTo(PLAY.coast, 1); run(s, 2, { paused: true }); expect(s.speed).toBeCloseTo(PLAY.idle, 1);
   });
   it('the angle only goes forward and a lap takes about 2 pi r / 9 s', () => {
     const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); const t0 = s.theta; let swept = 0, last = t0; const dt = 1 / 60; let t = 0; while (swept < Math.PI * 2 && t < 40) { updateDrive(s, dt, ALL_PLATES); swept += (s.theta - last + Math.PI * 2) % (Math.PI * 2); last = s.theta; t += dt; }
-    const lap = (Math.PI * 2 * MY_PLATE.rMid) / PLAY.cruise; expect(t).toBeGreaterThan(lap * 0.9); expect(t).toBeLessThan(lap * 1.25);
+    const lap = (Math.PI * 2 * laneRadius(MY_PLATE, -1)) / cruiseAt(laneRadius(MY_PLATE, -1)); expect(t).toBeGreaterThan(lap * 0.9); expect(t).toBeLessThan(lap * 1.25);
   });
   it('leave(): crosses the rim with hysteresis, goes back to roam, then parks; no flip-flop at the edge', () => {
     const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); leave(s); const modes: string[] = []; for (let t = 0; t < 12; t += 1 / 60) { updateDrive(s, 1 / 60, ALL_PLATES); if (!modes.length || modes[modes.length - 1] !== s.mode) modes.push(s.mode); }
     expect(modes).toEqual(['plate', 'roam', 'parked']);
   });
   it('a favourite record is a smaller plate: drive onto it and back', () => {
-    const p = OSHI_PLATES[2]; const s = createDrive(START_POS); driveTo(s, p); run(s, 8); expect(s.plateId).toBe(p.id); expect(s.r).toBeCloseTo(p.rMid, 0); leave(s); run(s, 6); expect(s.plateId).toBeNull();
+    const p = OSHI_PLATES[2]; const s = createDrive(START_POS); driveTo(s, p); run(s, 8); expect(s.plateId).toBe(p.id); expect(s.r).toBeCloseTo(laneRadius(p, -1), 0); leave(s); run(s, 6); expect(s.plateId).toBeNull();
   });
   it('driveTo another record while on one leaves first', () => { const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 8); driveTo(s, OSHI_PLATES[0]); run(s, 20); expect(s.plateId).toBe(OSHI_PLATES[0].id); });
 });

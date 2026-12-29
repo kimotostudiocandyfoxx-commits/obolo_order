@@ -22,6 +22,7 @@ export const PLAY = {
   /** hold = coast */ coast: 2.4,
   /** a card is open: the trike idles forward very slowly */ idle: 0.5,
   /** free roaming speed off the records */ roam: 12,
+  /** owner 2026-12-29: the constant right turn on the small record must not feel sharp: the yaw rate is capped (rad/s), so the outer lane runs at ~4.9 u/s and the inner lane slower; the default lane is the OUTERMOST */ maxYawRate: 0.38,
   accel: 6,
   /** lane change eases over ~0.35 s: critically damped omega = 4.6 / 0.35 */ laneOmega: 13, laneOmegaReduced: 7,
   /** slower radial ease right after entering */ enterOmega: 2.2,
@@ -40,9 +41,10 @@ export const CAM = {
   /** owner 2026-12-29: the normal camera is Jupiter's (components/meadow/MeadowCanvas.tsx: FOV 38, pitch 33 deg, dist 30 for a ~1.2 u figure, focus 8.6 u ahead of the hero, bend 0.011) scaled to our 1.7 u rider: dist 42, ahead 12, bend 0.0056 (same curvature in figure heights) */
   sky: { fov: 38, dist: 42, pitchDeg: 33, ahead: 12, lag: 0.25 },
   /** the b8 starting offsets (2.2 / 5.5) were for a ~1 u trike: this trike is drawn 1.7 u long, so height 3.0 / behind 6.4 keeps the middle lane's orbs clear of the rider's head (tune on a real phone) */
-  chase: { fov: 60, height: 3.0, behind: 6.4, ahead: 6, lookY: 0.9, laneFollow: 0.6 },
+  chase: { fov: 62, height: 3.0, behind: 6.4, ahead: 6, lookY: 0.9, laneFollow: 0.6 },
   /** critically damped omega for t: 4.6 / seconds (down 1.4 s, up 1.2 s) */ omegaDown: 4.6 / 1.4, omegaUp: 4.6 / 1.2,
-  maxBankDeg: 3, bankLag: 0.5, yawLag: 0.22,
+  maxBankDeg: 3, bankLag: 0.5,
+  /** the camera heading follows the trike's with a long lag (it leads into the curve less than the trike turns: the trike is seen a little turned in, the world rotates slowly), and sits outside the lane */ yawLag: 0.55, outward: 1.6,
   reducedSecs: 0.6, reducedFov: 54,
   fog: { skyNear: 110, skyFar: 280, chaseNear: 45, chaseFar: 230 },
   /** the spherical ground (Jupiter's bend: y -= k * dist^2 from the look-at): k in the sky view and in race mode */

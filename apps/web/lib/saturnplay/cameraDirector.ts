@@ -43,7 +43,8 @@ export function stepCamera(c: CamState, i: CamIn): CamOut {
   const rad = plate ? { x: (k.x - plate.cx), z: (k.z - plate.cz) } : { x: 0, z: 0 }; const rl = Math.hypot(rad.x, rad.z) || 1; const ro = { x: rad.x / rl, z: rad.z / rl };
   const shift = -(1 - ch.laneFollow) * lat;
   const behind = ch.behind * sc, ahead = ch.ahead * sc, height = ch.height * sc;
-  const camXZ = { x: k.x - fwd.x * behind + ro.x * shift, z: k.z - fwd.z * behind + ro.z * shift };
+  const out_ = i.onPlate ? CAM.outward * sc : 0; // the camera sits outside the lane (away from the record's centre): the curve reads gently
+  const camXZ = { x: k.x - fwd.x * behind + ro.x * (shift + out_), z: k.z - fwd.z * behind + ro.z * (shift + out_) };
   const lookC = { x: k.x + fwd.x * ahead + ro.x * shift * 0.5, y: ch.lookY * sc, z: k.z + fwd.z * ahead + ro.z * shift * 0.5 };
   const off = { x: camXZ.x - lookC.x, y: height - lookC.y, z: camXZ.z - lookC.z };
   const chDist = Math.hypot(off.x, off.y, off.z), chPitch = Math.asin(off.y / chDist), chYaw = Math.atan2(off.x, off.z);
