@@ -197,10 +197,10 @@ test.describe('the dais swap (390x844): states, solids, budgets', () => {
     await page.evaluate(() => (window as unknown as { __tstart: { swapSet: (a: string, b: string | null, t: number) => void } }).__tstart.swapSet('booth', null, 0)); await page.waitForTimeout(800);
     expect(await vis(page)).toEqual({ rocket: false, booth: true, pit: true }); expect((await swapState(page)).solid).toBe('booth');
     const bo = await stats(page); nums.boothUp = bo; expect(bo.draws).toBeLessThanOrEqual(BUDGET.draws); expect(bo.tris).toBeLessThanOrEqual(BUDGET.tris);
-    await page.evaluate(() => (window as unknown as { __tstart: { world: () => { teleport: (x: number, z: number) => void } } }).__tstart.world().teleport(0, -7.2)); await page.waitForTimeout(300);
-    { const h = await heroAt(page); expect(h.z).toBeGreaterThan(-7.5); expect(h.z).toBeLessThan(-6.9); } // standing on the deck in front of the curtain
+    await page.evaluate(() => (window as unknown as { __tstart: { world: () => { teleport: (x: number, z: number) => void } } }).__tstart.world().teleport(0, -6.5)); await page.waitForTimeout(300);
+    { const h = await heroAt(page); expect(h.z).toBeGreaterThan(-6.8); expect(h.z).toBeLessThan(-6.2); } // standing on the deck in front of the curtain
     await page.evaluate(() => (window as unknown as { __tstart: { world: () => { teleport: (x: number, z: number) => void } } }).__tstart.world().teleport(0, -9.2)); await page.waitForTimeout(300);
-    { const h = await heroAt(page); expect(h.z).toBeGreaterThan(-9.0); } // pushed out of the booth's body to its front
+    { const h = await heroAt(page); expect(h.z).toBeGreaterThan(-7.1); } // pushed out of the booth's body to its front
     await shot(page, 'p390-swap-booth-up');
     // 4. the swap back
     for (const t of [0.05, 0.5, 1.2, 1.55, 2.0, 2.3]) {

@@ -655,3 +655,9 @@
 - 2026-12-28T13:24 a3d: 1 job(s) to make: foxtripo; estimate ¥47.0; run cap ¥50; ledger ¥696.49; total cap ¥800
 - 2026-12-28T13:25 a3d: foxtripo: tripo ok 1467020 bytes, cost $0.3 = ¥46.5 (ledger ¥742.99)
 - 2026-12-28T13:25 a3d: run done: ¥46.5; ledger ¥742.99 of ¥800
+- 2026-12-29T04:16 a3d: 1 job(s) to make: glassessheet; estimate ¥7.7; run cap ¥10; ledger ¥742.99; total cap ¥800
+- 2026-12-29T04:16 a3d: glassessheet: image ok ¥7.51 (cost field 0.048447) 1536x1024, 54324 bytes (ledger ¥750.5)
+- 2026-12-29T04:16 a3d: run done: ¥7.5; ledger ¥750.5 of ¥800
+- 2026-12-29T04:19 a3d: 1 job(s) to make: glassestripo; estimate ¥46.5; run cap ¥47; ledger ¥750.5; total cap ¥800
+- 2026-12-29T04:20 a3d: glassestripo: tripo ok 852512 bytes, cost $0.3 = ¥46.5 (ledger ¥797)
+- 2026-12-29T04:20 a3d: run done: ¥46.5; ledger ¥797 of ¥800

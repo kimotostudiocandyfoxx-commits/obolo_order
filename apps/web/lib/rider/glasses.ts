@@ -1,15 +1,22 @@
 // Round gold sunglasses for Bati (owner preview, NOT product): the same visual language as the animals' sunglasses look (thin gold rim, dark smoked lenses, a small glint, a bridge), built procedurally
 // and parented to the mount's animated carrier group, so it follows the bob / squash. The Bati GLBs are not edited. Toggle: `?glasses=1` (createBati), `glasses: true` in the lab / harness.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /** eye layout per form as fractions of the body box: ex = half the eye distance / width, ey = eye height from the body bottom / height, er = lens radius / width, off = stand-off from the skin / width */
-export type GlassesTune = { ex: number; ey: number; er: number; off: number; tilt: number };
+export type GlassesTune = { ex: number; ey: number; er: number; off: number; tilt: number; /** the real asset is a flat frame: push it forward (lens radii) so the curved face does not cut into the lenses */ push?: number };
 export const GLASSES_TUNE: Record<string, GlassesTune> = {
-  jupiter: { ex: 0.15, ey: 0.22, er: 0.088, off: 0.02, tilt: 0 },
-  mercury: { ex: 0.12, ey: 0.32, er: 0.085, off: 0.02, tilt: 0 },
-  moon: { ex: 0.17, ey: 0.45, er: 0.115, off: 0.02, tilt: 0 },
+  jupiter: { ex: 0.15, ey: 0.22, er: 0.088, off: 0.02, tilt: 0, push: 0.35 },
+  mercury: { ex: 0.12, ey: 0.32, er: 0.085, off: 0.02, tilt: 0, push: 0.7 },
+  moon: { ex: 0.17, ey: 0.45, er: 0.115, off: 0.02, tilt: 0, push: 0.8 },
 };
-export const glassesFromQuery = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('glasses') === '1';
+/** `?glasses=1` = the real asset (Tripo model, public/lab/rider/bati-glasses.glb) with the procedural pair as the fallback while it loads / if it fails; `?glasses=proc` = procedural only */
+export const glassesFromQuery = () => { const v = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('glasses') : null; return v === '1' || v === 'proc'; };
+const procOnly = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('glasses') === 'proc';
+export const GLASSES_ASSET = '/lab/rider/bati-glasses.glb';
+let assetP: Promise<THREE.Group> | null = null;
+/** the cleaned asset (scripts/profileart/rider/glasses-clean.mjs): one mesh, 2.9 k triangles, 512 px texture, width 1.0, origin = the middle of the lens plane, +z = front, temple arms to -z */
+export const loadGlassesAsset = (url = GLASSES_ASSET) => (assetP ??= new GLTFLoader().loadAsync(url).then((g) => g.scene));
 const underGlasses = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.name === 'batiGlasses') return true; return false; };
 const isBody = (m: THREE.Mesh) => !underGlasses(m) && !(m.geometry as THREE.BufferGeometry).type.includes('Plane') && (m.material as THREE.Material).side !== THREE.BackSide && m.visible;
 const GOLD = new THREE.Color('#d7a93c'), LENS = new THREE.Color('#17121a');
@@ -42,7 +49,13 @@ export function attachGlasses(root: THREE.Object3D, form: string, over: Partial<
   });
   // bridge: a short gold bar between the rims
   const a = centres[0], b = centres[1]; const mid = a.clone().lerp(b, 0.5); const len = Math.max(1e-4, a.distanceTo(b) - 2 * er); const bridge = new THREE.Mesh(new THREE.CylinderGeometry(er * 0.07, er * 0.07, len, 6), rimMat); bridge.rotation.z = Math.PI / 2; bridge.position.copy(mid).add(new THREE.Vector3(0, er * 0.25, er * 0.02)); g.add(bridge);
+  // the real asset replaces the procedural parts once it is loaded (the procedural pair stays when the load fails or ?glasses=proc)
+  const nAvg = nL.clone().add(nR).normalize(); const procParts = [...g.children]; const mid0 = mid.clone();
+  const useAsset = () => { if (procOnly()) return Promise.resolve(false); return loadGlassesAsset().then((src) => {
+    const a = src.clone(true); const w = 2 * (t.ex * width + er); a.scale.set(w, w, w * 0.45); /* shorter temple arms: the faces are small round blobs, long arms would float beside the head */ const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), nAvg); a.quaternion.copy(q); a.position.copy(mid0).addScaledVector(nAvg, er * (t.push ?? 0.4));
+    a.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const old = m.material as THREE.MeshStandardMaterial; m.material = new THREE.MeshLambertMaterial({ map: old.map, side: THREE.DoubleSide }); m.frustumCulled = false; });
+    for (const c of procParts) { g.remove(c); } g.add(a); g.userData.asset = true; return true; }).catch(() => false); };
   // convert the layout from the mount-root frame to the carrier frame
-  const m = new THREE.Matrix4().multiplyMatrices(toCarrier, root.matrixWorld); g.applyMatrix4(m); carrier.add(g); g.userData.eyeCentre = mid.clone().applyMatrix4(m); g.userData.er = er;
+  const m = new THREE.Matrix4().multiplyMatrices(toCarrier, root.matrixWorld); g.applyMatrix4(m); carrier.add(g); g.userData.eyeCentre = mid.clone().applyMatrix4(m); g.userData.er = er; g.userData.ready = useAsset();
   return g;
 }
