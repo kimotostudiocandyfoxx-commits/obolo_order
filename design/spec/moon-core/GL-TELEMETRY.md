@@ -16,7 +16,7 @@ The 3D screens (the temple start first) count four failures, plus one success, i
 
 `lib/gl/beacon.ts` is the default sink of `reportGl`: it posts each event to the core with `navigator.sendBeacon` (fallback `fetch` with `keepalive`), as `text/plain` (a "simple" request: no CORS preflight). The core (`apps/core/src/telemetry/gl.ts`) validates it with zod and writes **one structured log line** (`message: "gl_telemetry"`, the fields under `gl`) to stdout, which Cloud Run ships to Cloud Logging. **No database table, no migration**, so nothing is added to the Deploy-core migration list.
 
-`gl_ok` is sent by `reportGlOk(screen)` (exported from `lib/gl/report.ts`). **Follow-up (not done here, to avoid a merge clash with the temple-start work):** call `reportGlOk('templestart')` once in `TempleStart.tsx` right after the 3D scene has started without error. Without it the failure share has no denominator (the query then only counts failures).
+`gl_ok` is sent by `reportGlOk(screen)` (exported from `lib/gl/report.ts`). **Done 2026-12-29:** `TempleStart.tsx` calls `reportGlOk('templestart')` once right after the 3D scene has started without error (TEMPLE-START.md section 19.6), so the failure share has its denominator.
 
 ## 2. What is sent (and what never is)
 

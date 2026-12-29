@@ -63,7 +63,7 @@ export async function deleteMyFigure(d: PurgeDeps, userId: string): Promise<{ ha
   const had = !!(before?.figureKey || before?.head3d || Object.keys(before?.robeFigure?.done ?? {}).length);
   await removeFigureAndHead(d, userId);
   // a face avatar without a figure would show nothing: the member picks again next time they edit the profile (the consent record stays as history)
-  await d.db.update(users).set({ ...(before?.avatarKind === 'face' ? { avatarKind: null, avatarId: null, glassesId: null, glassesWear: null, earsId: null, avatarLook: null } : {}), updatedAt: now }).where(eq(users.id, userId));
+  await d.db.update(users).set({ ...(before?.avatarKind === 'face' ? { avatarKind: null, avatarId: null, glassesId: null, glassesWear: null, earsId: null, avatarLook: null, avatarRobe: null } : {}), updatedAt: now }).where(eq(users.id, userId));
   await recordEvent(d.db, { actorId: userId, type: 'account.figure_deleted', data: { t: now.getTime() }, test: before?.test ?? false });
   return { hadFigure: had };
 }
@@ -123,7 +123,7 @@ export async function purgeUser(d: PurgeDeps, userId: string): Promise<boolean> 
     await x(sql`DELETE FROM events WHERE actor_id = ${U} AND type NOT LIKE 'account.%'`);
     // the row itself: anonymous
     await x(sql`UPDATE users SET display_name = ${DELETED_NAME}, handle = NULL, handle_changed_at = NULL, birth_year = NULL, birth_month = NULL, friends_only = false, member_color = NULL, robe_style = NULL,
-      avatar_kind = NULL, avatar_id = NULL, glasses_id = NULL, glasses_wear = NULL, ears_id = NULL, avatar_look = NULL, planet_avatar_kind = NULL, planet_avatar_id = NULL, guardian_consent_at = NULL, profile_completed_at = NULL,
+      avatar_kind = NULL, avatar_id = NULL, glasses_id = NULL, glasses_wear = NULL, ears_id = NULL, avatar_look = NULL, avatar_robe = NULL, planet_avatar_kind = NULL, planet_avatar_id = NULL, guardian_consent_at = NULL, profile_completed_at = NULL,
       current_head_version = NULL, last_seen_at = NULL, purged_at = ${nowIso}::timestamptz, updated_at = ${nowIso}::timestamptz WHERE id = ${U}`);
   });
   await recordEvent(d.db, { actorId: null, type: 'account.purged', data: { t: now.getTime() }, test: u.test });

@@ -37,6 +37,8 @@ export const users = pgTable('users', {
   earsId: text('ears_id'),
   /** the look of an animal avatar: 'soft' | 'normal' | 'bold' (migration 0021, Phase D); null = ふつう */
   avatarLook: text('avatar_look'),
+  /** the robe pattern of an animal avatar: 'classic' | 'whitish' | 'ombre' | 'deep' | 'midnight' (migration 0022); null = classic */
+  avatarRobe: text('avatar_robe'),
   planetAvatarKind: text('planet_avatar_kind'),
   planetAvatarId: text('planet_avatar_id'),
   /** set only by a future guardian flow, never by the member's own PUT */
