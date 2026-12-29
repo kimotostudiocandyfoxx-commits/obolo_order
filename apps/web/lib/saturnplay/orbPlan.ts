@@ -45,7 +45,7 @@ export function updatePlan(p: OrbPlan, i: PlanIn): PlanEvents {
   if (!p.plate) { ev.dry = false; return ev; }
   const plate = p.plate; p.cooldown = Math.max(0, p.cooldown - dt);
   // spawn
-  const circ = Math.PI * 2 * plate.rMid; const ahead = Math.min(PLAY.spawnAhead, circ * 0.6); const arc = ahead / plate.rMid; const gap = Math.min(PLAY.rowGap, circ * 0.5) / plate.rMid; const maxRows = plate.kind === 'oshi' ? 1 : PLAY.maxRows;
+  const circ = Math.PI * 2 * plate.rMid; const ahead = Math.min(PLAY.spawnAhead, circ * 0.4); const arc = ahead / plate.rMid; const gap = Math.min(PLAY.rowGap, circ * 0.5) / plate.rMid; const maxRows = plate.kind === 'oshi' || circ < 100 ? 1 : PLAY.maxRows; // a short lap shows ONE row at a time (a second row would sit on the far side of the circle)
   const live = p.rows.filter((r) => r.orbs.some((o) => o.state === 'idle'));
   if (!i.paused && p.cooldown <= 0 && !p.picked && live.length < maxRows && queuedFor(p, plate.genre) > 0) {
     const far = live.reduce((m, r) => Math.max(m, wrapPi(r.alpha - i.theta)), -1e9);
@@ -57,7 +57,7 @@ export function updatePlan(p: OrbPlan, i: PlanIn): PlanEvents {
   // appear (fade in over the last 20 u of visibility) and pick
   for (const r of live) {
     const dA = wrapPi(r.alpha - i.theta); const dU = dA * plate.rMid; // arc length ahead (negative = passed)
-    for (const o of r.orbs) o.appear = o.state === 'idle' ? Math.max(0, Math.min(1, (36 - dU) / 12)) : o.appear;
+    for (const o of r.orbs) o.appear = o.state === 'idle' ? Math.max(0, Math.min(1, (PLAY.spawnAhead + 2 - dU) / 8)) : o.appear;
     if (!p.picked && !i.paused && dU <= PLAY.pickArc && dU > -6) {
       const best = r.orbs.filter((o) => o.state === 'idle').sort((a, b) => Math.abs(a.lane - i.laneCur) - Math.abs(b.lane - i.laneCur))[0];
       if (best) {
@@ -78,7 +78,7 @@ export const returnOrb = (p: OrbPlan, orb: Orb) => { p.queue.unshift({ rowId: 'r
 
 /** world position of a placed orb (floating centre) */
 export function orbWorld(p: OrbPlan, r: AliveRow, o: PlacedOrb, time: number): { x: number; y: number; z: number; scale: number; alpha: number } {
-  const plate = p.plate!; const q = polar(plate, r.alpha, laneRadius(plate, o.lane)); const size = PLAY.orbSizes[o.orb.sizeClass];
+  const plate = p.plate!; const q = polar(plate, r.alpha, laneRadius(plate, o.lane)); const size = PLAY.orbSizes[o.orb.sizeClass] * Math.min(1, plate.laneW / 2.2);
   let y = 1.15 + size * 0.1 + Math.sin(time * 1.8 + o.phase) * 0.07, s = size, a = o.appear, x = q.x, z = q.z;
   if (o.state === 'drift') { const k = Math.min(1, o.t / PLAY.driftSecs); const e = k * k * (3 - 2 * k); y += e * 3.2; a *= 1 - e; s *= 1 + 0.15 * e; x += Math.cos(r.alpha) * e * 1.5 * (o.lane); z += Math.sin(r.alpha) * e * 1.5 * (o.lane); }
   if (o.state === 'taken') { const k = Math.min(1, o.t / PLAY.pickSecs); const e = k * k * (3 - 2 * k); y += e * 1.2; s *= 1 - 0.6 * e; a *= 1 - e; }
