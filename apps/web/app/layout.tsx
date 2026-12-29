@@ -12,7 +12,7 @@ import { JobToasts } from '@/components/JobToasts';
 import { AudioUnlock } from '@/components/AudioUnlock';
 import { MicCheck } from '@/components/mic/MicCheck';
 import { OboloCardHost } from '@/components/dachi/OboloCardHost';
-import { BluenaDock, FpsMeter, HalfClock, InAppGuide, NewPlanetClock, TesterBar } from '@/components/LazyHosts';
+import { FpsMeter, HalfClock, InAppGuide, NewPlanetClock, TesterBar } from '@/components/LazyHosts';
 import { SessionLostHost } from '@/components/SessionLostHost';
 
 export const metadata: Metadata = {
@@ -68,8 +68,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             {/* 半月編 HALF-CLOCK: 88 minutes between the 中級 magics, then {bati2}'s glowing card */}
             <HalfClock />
             <SessionLostHost />
-            {/* the new world's one shared Bluena icon (owner 2026-12-29): any main screen, any time */}
-            <BluenaDock />
             <FpsMeter />
             <JobToasts />
             {/* iPad: the first real tap lets the voices sound */}

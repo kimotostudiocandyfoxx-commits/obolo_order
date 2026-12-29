@@ -14,7 +14,7 @@ import { useCoreShelf } from '@/lib/bluena/useCoreShelf';
  * Without `onPick` it is the browse presentation (tap = look, a bundle opens); with `onPick` (a chat is open on the 2D Moon) it is the send presentation:
  * the chosen items go to the conversation one by one.
  */
-export function BluenaButton({ onPick, insetBottom = 14, source, hideButton = false, shared = false }: { /** the layout's one shared shelf (components/bluena/BluenaDock.tsx): answers 'openBluena' only when no screen carries its own shelf */ shared?: boolean; /** hide the round cloud button (the shelf itself stays: Bati's Bluena / the 'openBluena' event still open it) */ hideButton?: boolean; onPick?: (it: BluenaItem) => void; insetBottom?: number; source?: CollectionSource }) {
+export function BluenaButton({ onPick, insetBottom = 14, source, hideButton = false, shared = false }: { /** the shelf the follower pair (components/follower/PlanetFollowers.tsx) mounts on the planets: answers 'openBluena' only when no screen carries its own shelf */ shared?: boolean; /** hide the round cloud button (the shelf itself stays: Bati's Bluena / the 'openBluena' event still open it) */ hideButton?: boolean; onPick?: (it: BluenaItem) => void; insetBottom?: number; source?: CollectionSource }) {
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(false);
   useEffect(() => { if (open) setSeen(true); }, [open]);

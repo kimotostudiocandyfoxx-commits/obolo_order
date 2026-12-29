@@ -3,7 +3,6 @@ import { canFly, cardOf, entriesOf, flyTarget, flyVerdict, listBluena, openItem,
 import { fromShelf } from './shelfSync';
 import { setBluenaStore, createMockBluenaStore } from './store';
 import type { CoreBluena, CoreBluenaItem } from './coreTypes';
-import { DOCK_SCREENS, dockBox, dockOnPath } from './dock';
 
 const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const mk = (n: number, o: Partial<CoreBluenaItem> = {}): CoreBluenaItem => ({ id: U(n), source: 'made', kind: 'art', title: `t${n}`, imageUrl: `/i${n}.webp`, author: 'me', authorId: U(900), planet: 'jupiter', bytes: 10, at: 1000 + n, fromMessage: null, fly: 'ready', ...o });
@@ -67,22 +66,5 @@ describe('sendToFriend: one work card into a chat', () => {
     expect(cardOf({ ...list[0], kind: 'voice' as never })).toBeNull();
     const bad = { send: async () => { throw new Error('x'); } };
     expect(await sendToFriend(bad, 't1', [list[0]])).toMatchObject({ ok: false, error: { code: 'NETWORK' } });
-  });
-});
-
-describe('the shared Bluena icon: where it shows and that it keeps clear of the back button row', () => {
-  it('main screens only (and their sub-paths)', () => {
-    for (const p of DOCK_SCREENS) expect(dockOnPath(p)).toBe(true);
-    expect(dockOnPath('/friends/new')).toBe(true);
-    expect(dockOnPath('/')).toBe(false);
-    expect(dockOnPath('/bluena')).toBe(false);
-    expect(dockOnPath('/entering')).toBe(false);
-    expect(dockOnPath(null)).toBe(false);
-  });
-  it('the box is 44 px, starts below the 12..56 back-button row and inside iPhone portrait 360/390/430 and iPad 820', () => {
-    const b = dockBox({ top: 47, left: 0 }); // a notch
-    expect(b.right - b.left).toBe(44);
-    expect(b.top).toBeGreaterThanOrEqual(56 + 47);
-    for (const w of [360, 390, 430, 820]) expect(b.right).toBeLessThan(w * 0.2); // far from the right-hand menu / sound buttons
   });
 });
