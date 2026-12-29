@@ -6314,11 +6314,178 @@
    ],
    "last": "design/mv-art/out/mikiemv/ac/c6-sp-hw2-ots.jpg",
    "draft": true
+  },
+  {
+   "id": "M21",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-00-exterior.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Seen from the street through a large cafe window: three schoolgirls in navy blazers sit chatting at a small table inside; a man in a dark coat walks along the sidewalk at the lower left. [Action] The girls chat and laugh softly with small gestures; the man walks slowly past outside. [Camera] One slow, steady push-in toward the window, ending about 8% closer. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M22",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-3girls.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Three schoolgirls in navy blazers sit at a small cafe table with three colourful iced drinks: Friend A, a schoolgirl with a short black bob, navy blazer and red ribbon on the left seen from behind, Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, in the middle facing us, Friend B, a schoolgirl with long straight brown hair, navy blazer and red ribbon on the right in profile. [Action] They chat and laugh lightly; the girl on the right leans in a little toward the centre. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M23",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-3girls-b.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Three schoolgirls in navy blazers sit at a small cafe table with three colourful iced drinks: Friend A, a schoolgirl with a short black bob, navy blazer and red ribbon on the left seen from behind, Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, in the middle facing us, Friend B, a schoolgirl with long straight brown hair, navy blazer and red ribbon on the right in profile. [Action] The girl on the right glances at her wrist, then half rises from her chair, startled by the time; the other two look up at her. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M24",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/s7-03-friendA-b.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Friend A, a schoolgirl with a short black bob, navy blazer and red ribbon, close-up, holds a tall colourful iced drink with both hands in a sunny cafe. [Action] She lifts the drink a little and speaks cheerfully with a bright smile, tilting her head. [Camera] One very slow push-in, ending about 6% closer; her whole head stays inside the frame. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M25",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-06-wince.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, sits on a teal cafe sofa, sipping a colourful iced drink through a straw, sunlit window behind. [Action] She takes a sip and her face scrunches slightly for an instant, then relaxes; no exaggeration. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M26",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-06-oishii-w.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, sits on a teal cafe sofa holding a colourful iced drink with whipped cream in both hands, sunlit window behind. [Action] She forms a polite, slightly stiff smile and gives one tiny nod while speaking softly. [Camera] One very slow push-in, ending about 6% closer; her whole head stays inside the frame. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M27",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-06-feed-f.jpg",
+   "duration": 5,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, rests her chin on her hand on a cafe sofa, smiling politely; in the foreground a hand holds up a smartphone whose screen shows an illustrated girl with a cat; two iced drinks at the lower right. [Action] The phone in the foreground sways slightly in the hand; Yui listens, her smile cooling slowly. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M28",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-06-friendA-laugh.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Friend A, a schoolgirl with a short black bob, navy blazer and red ribbon, close-up in a sunny cafe, one hand over her mouth, laughing. [Action] She giggles behind her hand, her shoulders shaking slightly; her eyes crinkle. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M29",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-06-yui-forced.jpg",
+   "duration": 5,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, sits on a teal cafe sofa holding a colourful iced drink with both hands, forcing a small smile. [Action] Her forced smile holds, then the corners of her mouth sag a little and her eyes drop for a moment. [Camera] One very slow push-in, ending about 6% closer; her whole head stays inside the frame. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M30",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-leave-g2.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Two schoolgirls in navy blazers and plaid skirts, seen from behind, walk away from a cafe table toward the left, waving over their shoulders; Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, sits at the table facing us, smiling and waving back; a woman with dark wavy hair sits with her back to us in the sofa behind. [Action] The two friends walk away toward the left edge, waving; Yui keeps waving with a bright smile. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M31",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-yui-alone2.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, sits alone at a cafe table facing us with a colourful iced drink; a woman with dark wavy hair sits with her back to us in the sofa behind her. [Action] Her bright smile slowly fades into a blank, tired expression; she lowers her gaze a little. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M32",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/s7-22-drink.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] A tall colourful iced drink with whipped cream and a clear straw stands on a cafe table, a sunlit window behind. [Action] The ice shifts a little and a few bubbles rise; the drink hardly changes. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "M20"
+  "M21",
+  "M22",
+  "M23",
+  "M24",
+  "M25",
+  "M26",
+  "M27",
+  "M28",
+  "M29",
+  "M30",
+  "M31",
+  "M32"
  ]
 }
