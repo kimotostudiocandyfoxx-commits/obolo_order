@@ -2,6 +2,7 @@
 // The rider group is a real child of the mount's root (`rig.attach`-style parenting: the mount's flight carries it); each frame the group's pose is copied from a SEAT node that lives inside the mount's
 // animated body (so the bob / breathing squash of the mount moves the seat, but the rider itself is never squashed). The pose comes from ridePose.ts, written straight to the bones (no gait).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import type { LookId } from '@/lib/profile/looksOverlay';
@@ -9,21 +10,23 @@ import { DEFAULT_ROBE, type RobeId } from '@/lib/profile/robePattern';
 import { loadAnimal3d, type Animal3d } from '@/lib/animal3d/loadAnimal';
 import { createBati, type BatiCompanion, type BatiForm } from '@/components/moon3d/avatar';
 import { BONE_NAMES, type BoneName } from '@/lib/animal3d-rig/skeleton';
-import { Lag, RIDE_DEFAULT, RIDE_SIDE, legIK, ridePose, type RideTune } from './ridePose';
+import { Lag, RIDE_DEFAULT, RIDE_SIDE, BOWL_TUNE, legIK, ridePose, type RideTune } from './ridePose';
 
 export type RideForm = Extract<BatiForm, 'jupiter' | 'mercury'>;
 /** per mount: where the seat sits on the body's bounding box (fractions of the body box, z from the back end), the rider's height relative to the body width, the pose tune */
-export type MountTune = { /** where the reins hook onto the mount: x (fraction of the body width) and z (of the length) in the rider-group frame */ reinX: number; reinZ: number; /** seat height above the back surface, in figure heights (the pelvis joint) */ lift: number; seatZ: number; seatDy: number; seatDx?: number; height: number; faceYaw: number; tune: Partial<RideTune> };
+export type MountTune = { /** scale of the mount (Bati) relative to the rider, whose size is fixed: 1 = as built */ mountScale: number; /** Mercury: a real cavity (bowl + rim) the rider's lower body sits in: rim radius / depth as fractions of the body width */ bowl?: { r: number; depth: number; dy: number }; /** where the reins hook onto the mount: x (fraction of the body width) and z (of the length) in the rider-group frame */ reinX: number; reinZ: number; /** seat height above the back surface, in figure heights (the pelvis joint) */ lift: number; seatZ: number; seatDy: number; seatDx?: number; height: number; faceYaw: number; tune: Partial<RideTune> };
 export const MOUNT_TUNE: Record<RideForm, MountTune> = {
-  jupiter: { reinX: 0.12, reinZ: 0.14, lift: 0.2, seatZ: 0.42, seatDy: 0, height: 1.0, faceYaw: 0, tune: {} },
-  mercury: { reinX: 0.12, reinZ: 0.14, lift: 0.34, seatZ: 0.5, seatDy: 0, height: 1.0, faceYaw: 0, tune: {} },
+  jupiter: { mountScale: 0.72, reinX: 0.12, reinZ: 0.14, lift: 0.12, seatZ: 0.42, seatDy: 0, height: 1.0, faceYaw: 0, tune: {} },
+  mercury: { mountScale: 1, bowl: { r: 0.36, depth: 0.6, dy: 0.04 }, reinX: 0.12, reinZ: 0.14, lift: -0.13, seatZ: 0.5, seatDy: 0, height: 1.0, faceYaw: 0, tune: { ...BOWL_TUNE } },
 };
-export type Mount = { bati: BatiCompanion; form: RideForm; root: THREE.Group; seatNode: THREE.Object3D; box: THREE.Box3; width: number; length: number; bodyMeshes: THREE.Mesh[] };
+export type Mount = { bati: BatiCompanion; form: RideForm; root: THREE.Group; seatNode: THREE.Object3D; box: THREE.Box3; width: number; length: number; bodyMeshes: THREE.Mesh[]; /** the mount's width before the mountScale (the rider's size unit) */ unit: number; /** Mercury: the cavity mesh (bowl + rim, 1 draw) */ bowl?: THREE.Mesh };
 
-const isBody = (m: THREE.Mesh) => !(m.geometry as THREE.BufferGeometry).type.includes('Plane') && (m.material as THREE.Material).side !== THREE.BackSide && m.visible;
+const underGlasses = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.name === 'batiGlasses') return true; return false; };
+const isBody = (m: THREE.Mesh) => !underGlasses(m) && !(m.geometry as THREE.BufferGeometry).type.includes('Plane') && (m.material as THREE.Material).side !== THREE.BackSide && m.visible;
 /** build the mount (createBati, solo) and measure its body: the seat node is a child of the animated carrier group so the mount's own bob / squash moves it */
 export async function createMount(form: RideForm, tune: MountTune = MOUNT_TUNE[form]): Promise<Mount> {
   const bati = await createBati(form); bati.tick(0.016);
+  if (tune.mountScale !== 1) for (const c of bati.root.children) c.scale.multiplyScalar(tune.mountScale);
   bati.root.updateMatrixWorld(true);
   const bodyMeshes: THREE.Mesh[] = []; bati.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && isBody(m)) bodyMeshes.push(m); });
   const box = new THREE.Box3(); for (const m of bodyMeshes) box.union(new THREE.Box3().setFromObject(m));
@@ -38,7 +41,13 @@ export async function createMount(form: RideForm, tune: MountTune = MOUNT_TUNE[f
   const ray = new THREE.Raycaster(new THREE.Vector3(cx, box.max.y + 1, z).applyMatrix4(bati.root.matrixWorld), new THREE.Vector3(0, -1, 0)); const hit = ray.intersectObjects(bodyMeshes, false)[0];
   const y = (hit ? bati.root.worldToLocal(hit.point.clone()).y : box.max.y - 0.1 * (box.max.y - box.min.y)) + tune.seatDy * (box.max.y - box.min.y);
   const world = new THREE.Vector3(cx, y, z).applyMatrix4(bati.root.matrixWorld); carrier.worldToLocal(world); seatNode.position.copy(world);
-  return { bati, form, root: bati.root, seatNode, box, width, length, bodyMeshes };
+  let bowl: THREE.Mesh | undefined;
+  if (tune.bowl) { // Mercury: a hollow bowl (inner wall + outer wall + a clean rim torus, merged: 1 draw) whose rim sits on the bell's top; the rider's lower body is inside it
+    const R = tune.bowl.r * width, D = tune.bowl.depth * width, rimY = y + tune.bowl.dy * width; /* y = the bell's surface at the seat */
+    bowl = buildBowl(R, D); const cs = carrier.getWorldScale(new THREE.Vector3()).x / bati.root.getWorldScale(new THREE.Vector3()).x; bowl.scale.setScalar(1 / cs); bowl.userData.carrierScale = cs; const wp = new THREE.Vector3(cx, rimY, z).applyMatrix4(bati.root.matrixWorld); carrier.worldToLocal(wp); bowl.position.copy(wp); carrier.add(bowl);
+    seatNode.position.copy(wp);
+  }
+  return { bati, form, root: bati.root, seatNode, box, width, length, bodyMeshes, unit: width / tune.mountScale, bowl };
 }
 
 export type Rider = {
@@ -55,7 +64,7 @@ export async function createRider(animalId: ProfileAnimalId, colour: MemberColor
   if (!animal.rig) throw new Error('rider: the animal has no rig');
   const rig = animal.rig; const tune: RideTune = { ...RIDE_DEFAULT, armK: Math.min(1, Math.max(0.15, rig.dims.gait.armSwing)), ...(mt.tune.mode === 'side' ? RIDE_SIDE : {}), ...mt.tune };
   const group = new THREE.Group(); group.name = 'rider'; mount.root.add(group);
-  const s = mt.height * mount.width; // figure height in mount-root units
+  const s = mt.height * mount.unit; // figure height in mount-root units
   const hips = rig.dims.hips; const hipsRest = rig.bones.hips.position.clone();
   animal.root.scale.setScalar(s); animal.root.position.set(-hips[0] * s, (-hips[1] + mt.lift) * s, -hips[2] * s); group.add(animal.root);
   // the mount's back as a height field in the rider-group frame (rays down through the body meshes; the group follows the seat, so it stays valid while the mount bobs)
@@ -95,12 +104,13 @@ export async function createRider(animalId: ProfileAnimalId, colour: MemberColor
       for (const side of [1, -1] as const) {
         const f = side === 1 ? tune.footL : tune.footR; const mx = d.hips[0] + f[0], mz = d.hips[2] + f[1] + 0.012 * Math.sin(r.time * 1.3 + side);
         const gx = (mx - d.hips[0]) * s, gz = (mz - d.hips[2]) * s; const sy = hf.at(gx, gz); const slope = hf.slope(gx, gz);
-        const my = (sy - mt.lift * s) / s + d.hips[1] + d.ankleY * 0.85 + tune.ankleUp;
+        const mySurf = (sy - mt.lift * s) / s + d.hips[1] + d.ankleY * 0.85 + tune.ankleUp;
+        const my = tune.footDy === null ? mySurf : (tune.footClamp ? Math.max(mySurf, hp.y + tune.footDy) : hp.y + tune.footDy);
         const ik = legIK(d, hp, Rp, side, new THREE.Vector3(mx, my, mz), new THREE.Vector3(...(side === 1 ? tune.poleL : tune.poleR)), -slope * 0.8);
         const S = side === 1 ? 'L' : 'R'; rig.bones[('upperLeg' + S) as BoneName].quaternion.copy(ik.upper); rig.bones[('lowerLeg' + S) as BoneName].quaternion.copy(ik.lower); rig.bones[('foot' + S) as BoneName].quaternion.copy(ik.foot);
       }
     },
-    dispose() { group.removeFromParent(); reinMesh.removeFromParent(); reinMesh.dispose(); reinGeo.dispose(); reinMat.dispose(); animal.dispose(); },
+    dispose() { group.removeFromParent(); reinMesh.removeFromParent(); reinMesh.dispose(); if (mount.bowl) { /* the bowl belongs to the mount */ } reinGeo.dispose(); reinMat.dispose(); animal.dispose(); },
   };
   return r;
 }
@@ -124,4 +134,15 @@ export function flightAt(t: number, root: THREE.Object3D, k = 1) {
   const w = (2 * Math.PI) / FLIGHT_PERIOD;
   root.position.set(0.2 * k * Math.sin(w * t), 0.09 * k * Math.sin(2 * w * t), 0.1 * k * Math.sin(w * t + 0.8));
   root.rotation.set(0.05 * k * Math.cos(2 * w * t), 0.2 * k * Math.sin(w * t), -0.09 * k * Math.cos(w * t));
+}
+
+/** a hollow bowl, open at the top: outer wall (jelly pink), inner wall (deeper pink) and a rounded rim torus, vertex-coloured and merged into ONE mesh (1 draw, about 1.3 k triangles); origin = the centre of the rim, y down = the cavity */
+export function buildBowl(R: number, D: number): THREE.Mesh {
+  const prof = (k: number) => [[R * k, 0], [R * 0.94 * k, -0.2 * D], [R * 0.8 * k, -0.5 * D], [R * 0.55 * k, -0.8 * D], [R * 0.2 * k, -0.96 * D], [0.0001, -D]].map(([x, y]) => new THREE.Vector2(x, y));
+  const col = (g: THREE.BufferGeometry, c: string) => { const n = g.attributes.position.count, k = new THREE.Color(c), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = k.r; a[i * 3 + 1] = k.g; a[i * 3 + 2] = k.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
+  // no rim tube (it read as a handrail): the walls are closed at the top by a thin flat-ish lip ring that is part of the jelly surface (soft jelly colours, lighter at the lip)
+  const outer = col(new THREE.LatheGeometry(prof(1.0), 28), '#efe1ee'), inner = col(new THREE.LatheGeometry(prof(0.95), 28), '#e8cde0');
+  const lip = new THREE.RingGeometry(R * 0.95, R * 1.0, 32, 1); lip.rotateX(-Math.PI / 2); col(lip, '#f7edf4');
+  const geo = mergeGeometries([outer, inner, lip].map((g) => (g.index ? g.toNonIndexed() : g)))!;
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.name = 'riderBowl'; m.frustumCulled = false; return m;
 }

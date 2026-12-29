@@ -13,7 +13,7 @@ const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; const len = (a) => Math.hypot(a[0], a[1], a[2]);
 
 /** closest point on a polyline: { d, s (arc length), p, seg } */
-function onPoly(poly, p) {
+export function onPoly(poly, p) {
   let best = { d: 1e9, s: 0, q: null }; let acc = 0;
   for (let i = 0; i + 1 < poly.length; i++) {
     const a = poly[i], b = poly[i + 1]; const ab = sub(b, a); const L = len(ab) || 1e-9; const t = Math.min(1, Math.max(0, dot(sub(p, a), ab) / (L * L))); const q = [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t]; const d = len(sub(p, q));
@@ -21,7 +21,7 @@ function onPoly(poly, p) {
   }
   return best;
 }
-const arcs = (poly) => { const out = [0]; for (let i = 0; i + 1 < poly.length; i++) out.push(out[i] + len(sub(poly[i + 1], poly[i]))); return out; };
+export const arcs = (poly) => { const out = [0]; for (let i = 0; i + 1 < poly.length; i++) out.push(out[i] + len(sub(poly[i + 1], poly[i]))); return out; };
 
 /** per-animal limb radii (model units); the default fits the template, deltas are tuned from the weight QA sheets */
 export const RADII = { arm: 0.085, leg: 0.075, foot: 0.085, tail: 0.06, ear: 0.1 };
@@ -110,7 +110,7 @@ export function armSkin(W, wd, adj, J, fit, o = {}) {
     const Rp = o.pawFall ?? fit.pawFall ?? 0.0001; const gp = surfaceDist(adj, seeds.filter((i) => sAx[i] > wristS - 0.02), Rp); // the robe seam that touches the paw: it follows the paw with a short fade (a 1 cm seam stretched to 10 cm is a sliver)
     for (let i = 0; i < n; i++) {
       const y = wd.pos[i * 3 + 1]; let T;
-      if (isCore[i]) T = 1; else { if (g[i] > Rf) T = 0; else { const gate = 1 - sstep(sh[1] + (o.capLo ?? 0.0), sh[1] + (o.capHi ?? 0.09), y); const el = J['foreArm' + sd][1]; const low = Math.max(sstep(el - (o.lowA ?? 0.1), el + (o.lowB ?? 0.0), y), gp[i] <= Rp ? 1 - sstep(0, Rp, gp[i]) : 0); const Tg = (1 - sstep(o.plateau ?? 0.0, Rf, g[i])) * gate; T = Tg * low > a[i] ? Tg * low : a[i] > Tg ? Tg : a[i]; } if (o.down === false && a[i] > T) T = a[i]; }
+      if (isCore[i]) T = 1; else { if (g[i] > Rf) T = 0; else { const gate = 1 - sstep(sh[1] + (o.capLo ?? 0.0), sh[1] + (o.capHi ?? 0.09), y); const el = J['foreArm' + sd][1]; const low = Math.max(sstep(el - (o.lowA ?? 0.1), el + (o.lowB ?? 0.0), y), gp[i] <= Rp ? 1 - sstep(0, Rp, gp[i]) : 0, 1 - sstep(o.nearA ?? fit.nearA ?? 0.06, o.nearB ?? fit.nearB ?? 0.08, dAx[i])); const Tg = (1 - sstep(o.plateau ?? 0.0, Rf, g[i])) * gate; T = Tg * low > a[i] ? Tg * low : a[i] > Tg ? Tg : a[i]; } if (o.down === false && a[i] > T) T = a[i]; }
       if (Math.abs(T - a[i]) < 1e-6) continue; const w = W[i];
       if (T > a[i]) { const body = 1 - a[i]; if (a[i] > 0.05) { const f = T / a[i]; for (const k of ids) w[k] *= f; } else { const sw = src[i] >= 0 ? ids.map((k) => W[src[i]][k]) : [1, 0, 0]; const sl = sw.reduce((t, x) => t + x, 0) || 1; ids.forEach((k, q) => (w[k] += ((T - a[i]) * sw[q]) / sl)); } const sc = body > 1e-6 ? (1 - T) / body : 0; for (let b = 0; b < nb; b++) if (!ids.includes(b)) w[b] *= sc; }
       else { // fewer arm, the freed share goes to the body column bone of that height

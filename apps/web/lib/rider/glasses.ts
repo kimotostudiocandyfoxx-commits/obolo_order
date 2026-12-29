@@ -1,0 +1,48 @@
+// Round gold sunglasses for Bati (owner preview, NOT product): the same visual language as the animals' sunglasses look (thin gold rim, dark smoked lenses, a small glint, a bridge), built procedurally
+// and parented to the mount's animated carrier group, so it follows the bob / squash. The Bati GLBs are not edited. Toggle: `?glasses=1` (createBati), `glasses: true` in the lab / harness.
+import * as THREE from 'three';
+
+/** eye layout per form as fractions of the body box: ex = half the eye distance / width, ey = eye height from the body bottom / height, er = lens radius / width, off = stand-off from the skin / width */
+export type GlassesTune = { ex: number; ey: number; er: number; off: number; tilt: number };
+export const GLASSES_TUNE: Record<string, GlassesTune> = {
+  jupiter: { ex: 0.15, ey: 0.22, er: 0.088, off: 0.02, tilt: 0 },
+  mercury: { ex: 0.12, ey: 0.32, er: 0.085, off: 0.02, tilt: 0 },
+  moon: { ex: 0.17, ey: 0.45, er: 0.115, off: 0.02, tilt: 0 },
+};
+export const glassesFromQuery = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('glasses') === '1';
+const underGlasses = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.name === 'batiGlasses') return true; return false; };
+const isBody = (m: THREE.Mesh) => !underGlasses(m) && !(m.geometry as THREE.BufferGeometry).type.includes('Plane') && (m.material as THREE.Material).side !== THREE.BackSide && m.visible;
+const GOLD = new THREE.Color('#d7a93c'), LENS = new THREE.Color('#17121a');
+
+/** build + attach; returns the group (null when the face could not be measured). `root` = the mount root (createBati().root). */
+export function attachGlasses(root: THREE.Object3D, form: string, over: Partial<GlassesTune> = {}): THREE.Group | null {
+  const t = { ...(GLASSES_TUNE[form] ?? GLASSES_TUNE.jupiter), ...over };
+  root.updateMatrixWorld(true);
+  const meshes: THREE.Mesh[] = []; root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && isBody(m)) meshes.push(m); });
+  if (!meshes.length) return null;
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(); const box = new THREE.Box3(); for (const m of meshes) box.union(new THREE.Box3().setFromObject(m)); box.applyMatrix4(inv);
+  const width = box.max.x - box.min.x, height = box.max.y - box.min.y;
+  let big: THREE.Mesh = meshes[0], bs = 0; for (const m of meshes) { const s = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()); const v = s.x * s.y * s.z; if (v > bs) { bs = v; big = m; } }
+  const carrier = (big.parent ?? root) as THREE.Object3D; const toCarrier = new THREE.Matrix4().copy(carrier.matrixWorld).invert();
+  const er = t.er * width, y = box.min.y + t.ey * height; const ray = new THREE.Raycaster(); const g = new THREE.Group(); g.name = 'batiGlasses';
+  const rimGeo = new THREE.TorusGeometry(er, er * 0.11, 8, 36), lensGeo = new THREE.CircleGeometry(er * 0.93, 32), glintGeo = new THREE.CircleGeometry(er * 0.17, 12);
+  const rimMat = new THREE.MeshLambertMaterial({ color: GOLD, emissive: new THREE.Color('#5a3d08') }), lensMat = new THREE.MeshBasicMaterial({ color: LENS }), glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const centres: THREE.Vector3[] = []; const nrm = new THREE.Vector3(0, 0, 1);
+  for (const sd of [1, -1]) {
+    const x = sd * t.ex * width; const o = new THREE.Vector3(x, y, box.max.z + 1).applyMatrix4(root.matrixWorld); ray.set(o, new THREE.Vector3(0, 0, -1).transformDirection(root.matrixWorld));
+    const h = ray.intersectObjects(meshes, false)[0]; const p = h ? root.worldToLocal(h.point.clone()) : new THREE.Vector3(x, y, box.max.z);
+    const n = h?.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld).transformDirection(inv) : nrm.clone(); n.z = Math.max(0.35, n.z); n.normalize(); if (sd === 1) nrm.copy(n);
+    centres.push(p.clone().addScaledVector(n, t.off * width + er * 0.05));
+  }
+  // one common orientation for both lenses (the mean face normal, mirrored about x = 0 so the pair stays symmetric)
+  const nL = nrm.clone(), nR = new THREE.Vector3(-nrm.x, nrm.y, nrm.z);
+  [[centres[0], nL], [centres[1], nR]].forEach(([c, n]) => {
+    const lens = new THREE.Group(); lens.position.copy(c as THREE.Vector3); lens.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n as THREE.Vector3);
+    const rim = new THREE.Mesh(rimGeo, rimMat), disc = new THREE.Mesh(lensGeo, lensMat), gl = new THREE.Mesh(glintGeo, glintMat); disc.position.z = -er * 0.02; gl.position.set(-er * 0.38, er * 0.4, er * 0.01); lens.add(disc, rim, gl); g.add(lens);
+  });
+  // bridge: a short gold bar between the rims
+  const a = centres[0], b = centres[1]; const mid = a.clone().lerp(b, 0.5); const len = Math.max(1e-4, a.distanceTo(b) - 2 * er); const bridge = new THREE.Mesh(new THREE.CylinderGeometry(er * 0.07, er * 0.07, len, 6), rimMat); bridge.rotation.z = Math.PI / 2; bridge.position.copy(mid).add(new THREE.Vector3(0, er * 0.25, er * 0.02)); g.add(bridge);
+  // convert the layout from the mount-root frame to the carrier frame
+  const m = new THREE.Matrix4().multiplyMatrices(toCarrier, root.matrixWorld); g.applyMatrix4(m); carrier.add(g); g.userData.eyeCentre = mid.clone().applyMatrix4(m); g.userData.er = er;
+  return g;
+}

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { createMount, createRider, MOUNT_TUNE, type Mount, type Rider, type RideForm } from '@/lib/rider/rider';
 import { RIDE_DEFAULT } from '@/lib/rider/ridePose';
 import { clipReport, flipReport } from '@/lib/rider/clipCheck';
+import { createBati, type BatiCompanion } from '@/components/moon3d/avatar';
 import { loadAnimal3d } from '@/lib/animal3d/loadAnimal';
 import { bakeRiderSprite, createBakeEnv, riderSnapKey } from '@/lib/rider/bakeRider';
 import { flightAt } from '@/lib/rider/rider';
@@ -14,12 +15,12 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') 
 scene.add(new THREE.AmbientLight(0xffffff, 2.2)); const dl = new THREE.DirectionalLight(0xffffff, 2); dl.position.set(2, 4, 3); scene.add(dl);
 const camera = new THREE.PerspectiveCamera(28, W / H, 0.02, 60);
 let benv: ReturnType<typeof createBakeEnv> | null = null;
-let mount: Mount | null = null, rider: Rider | null = null, mountForm: RideForm | null = null;
+let mount: Mount | null = null, rider: Rider | null = null, mountForm: string | null = null;
 const CAMS: Record<string, { yaw: number; pitch: number; dist: number; fov: number; dy?: number }> = {
   side: { yaw: 90, pitch: 4, dist: 3.3, fov: 28 }, q34: { yaw: 40, pitch: 12, dist: 3.3, fov: 28 }, front: { yaw: 0, pitch: 6, dist: 3.3, fov: 28 }, back: { yaw: 180, pitch: 8, dist: 3.3, fov: 28 }, top: { yaw: 25, pitch: 55, dist: 3.3, fov: 28 }, icon: { yaw: 30, pitch: 10, dist: 3, fov: 28 },
 };
 let focus = new THREE.Vector3(), radius = 1;
-let focusSeat = false; let fixedFocus: THREE.Vector3 | null = null;
+let bare: BatiCompanion | null = null; let focusSeat = false; let fixedFocus: THREE.Vector3 | null = null;
 function frame() { if (!mount) return; mount.root.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(mount.root); focus = bb.getCenter(new THREE.Vector3()); const s = bb.getSize(new THREE.Vector3()); radius = Math.max(s.x, s.y, s.z); }
 function place(name: string | object, zoom = 1) {
   const c = typeof name === 'string' ? CAMS[name] : { ...CAMS.q34, ...(name as object) }; const p = (c.pitch * Math.PI) / 180, y = (c.yaw * Math.PI) / 180;
@@ -29,12 +30,12 @@ function place(name: string | object, zoom = 1) {
 }
 const api = {
   ready: true, forms: Object.keys(MOUNT_TUNE), defaults: RIDE_DEFAULT,
-  async load(o: { form: RideForm; animal: string; colour: string; look?: string | null; robe?: string; over?: object; noRider?: boolean }) {
+  async load(o: { mount?: object; form: RideForm; animal: string; colour: string; look?: string | null; robe?: string; over?: object; noRider?: boolean }) {
     if (rider) { rider.dispose(); rider = null; }
-    if (!mount || mountForm !== o.form) { if (mount) { mount.bati.dispose(); } mount = await createMount(o.form); mountForm = o.form; scene.add(mount.root); }
+    const mk = o.form + JSON.stringify(o.mount ?? {}); if (!mount || mountForm !== mk) { if (mount) { mount.bati.dispose(); } mount = await createMount(o.form, { ...MOUNT_TUNE[o.form], ...(o.mount ?? {}) } as never); mountForm = mk as never; scene.add(mount.root); }
     if (!o.noRider) rider = await createRider(o.animal as never, o.colour as never, (o.look ?? 'normal') as never, mount, { ...(o.over ?? {}), robe: (o.robe ?? 'classic') as never } as never);
     frame(); const bb = new THREE.Box3().setFromObject(mount.root);
-    return { box: [mount.box.min.toArray(), mount.box.max.toArray()], width: mount.width, length: mount.length, seat: mount.seatNode.position.toArray(), all: [bb.min.toArray(), bb.max.toArray()], tris: rider?.animal.triangles };
+    return { box: [mount.box.min.toArray(), mount.box.max.toArray()], width: mount.width, length: mount.length, seat: mount.seatNode.position.toArray(), all: [bb.min.toArray(), bb.max.toArray()], tris: rider?.animal.triangles, carrierScale: mount.bowl?.userData.carrierScale, bowl: mount.bowl ? { pos: mount.bowl.position.toArray(), box: mount.bowl.geometry.boundingBox } : null };
   },
   step(dt: number, n = 1) { for (let i = 0; i < n; i++) { if (rider) rider.update(dt); else mount?.bati.tick(dt); } },
   draw(cam: string | object = 'q34', zoom = 1, seat = false, fixed = false) { focusSeat = seat; if (fixed) { /* keep the focus */ } else if (seat && rider) { const p = rider.group.getWorldPosition(new THREE.Vector3()); focus.copy(p).add(new THREE.Vector3(0, radius * 0.1, 0)); } else frame(); place(cam, zoom); renderer.render(scene, camera); return renderer.info.render; },
@@ -43,7 +44,7 @@ const api = {
   /** per-vertex clip report of the CPU-skinned rider against the mount body (see lib/rider/clipCheck.ts) */
   clip() { return rider && mount ? clipReport(rider, mount) : null; },
   /** flight: place the mount for time t and advance by dt (the mount ticks its own wings) */
-  flyStep(t: number, dt: number, k = 1) { if (mount) flightAt(t, mount.root, k); if (rider) rider.update(dt); else mount?.bati.tick(dt); },
+  flyStep(t: number, dt: number, k = 1) { if (bare) { flightAt(t, bare.root, k); bare.tick(dt); return; } if (mount) flightAt(t, mount.root, k); if (rider) rider.update(dt); else mount?.bati.tick(dt); },
   /** on-device style bake of the current rider into a px x px transparent canvas; returns a PNG data URL + the timing + the cache key */
   bake(px: number, view: 'q3' | 'front' = 'q3', key = ['', '', '', ''], fit: 'all' | 'rider' = 'all') { if (!rider) return null; benv ??= createBakeEnv(renderer, 256); const t0 = performance.now(); const cv = bakeRiderSprite(renderer, benv, rider, px, view, fit); const ms = performance.now() - t0; return { url: cv.toDataURL('image/png'), ms, key: riderSnapKey(key[0], key[1], key[2], key[3], px) }; },
   budget() { if (!mount || !rider) return null; place('q34', 1); renderer.info.autoReset = false; const one = () => { renderer.info.reset(); renderer.render(scene, camera); return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; };
@@ -62,6 +63,11 @@ const api = {
     for (const r of rs) { const m = r.mount; r.dispose(); m.bati.dispose(); }
     return { n, loadMs, updateMsPerFrame: acc / 40, perRiderMs: acc / 40 / n, ...info, ...mem };
   },
+  /** a bare Bati (any form: jupiter / mercury / moon), for the glasses preview (page opened with &glasses=1) */
+  async loadBare(form: string) { if (rider) { rider.dispose(); rider = null; } if (mount) { mount.bati.dispose(); mount = null; } if (bare) { bare.dispose(); bare = null; } bare = await createBati(form as never); scene.add(bare.root); bare.tick(0.016); bare.root.updateMatrixWorld(true); const g = bare.root.getObjectByName('batiGlasses'); return { glasses: !!g, er: g?.userData.er }; },
+  stepBare(dt: number, n = 1) { for (let i = 0; i < n; i++) bare?.tick(dt); },
+  /** camera on the glasses: yaw / pitch in deg, dist in multiples of the lens radius */
+  drawFace(yaw: number, pitch: number, dist: number, fov = 28) { const root = bare?.root ?? mount?.root; const g = root?.getObjectByName('batiGlasses'); if (!root || !g) return false; root.updateMatrixWorld(true); const c = (g.userData.eyeCentre as THREE.Vector3).clone(); g.parent!.localToWorld(c); const er = (g.userData.er as number) * g.getWorldScale(new THREE.Vector3()).x; const d = dist * er; const p = (pitch * Math.PI) / 180, y = (yaw * Math.PI) / 180; camera.fov = fov; camera.aspect = W / H; camera.updateProjectionMatrix(); camera.position.set(c.x + Math.sin(y) * Math.cos(p) * d, c.y + Math.sin(p) * d, c.z + Math.cos(y) * Math.cos(p) * d); camera.lookAt(c); renderer.render(scene, camera); return true; },
   flips() { return rider ? flipReport(rider) : null; },
   /** fly for `sec` seconds (30 fps steps) and sample the clip + hem-flip reports every `every` seconds: the worst of each */
   sweep(sec: number, every = 0.4, k = 1) { const out = { maxInside: 0, maxDepth: 0, maxPct: 0, maxFlipPct: 0, maxFlipped: 0, hemTris: 0, samples: 0 }; if (!rider || !mount) return out; let t = 0, nx = 0; while (t < sec) { flightAt(t, mount.root, k); rider.update(1 / 30); t += 1 / 30; if (t >= nx) { nx += every; const c = clipReport(rider, mount); const f = flipReport(rider); out.maxInside = Math.max(out.maxInside, c.inside); out.maxPct = Math.max(out.maxPct, c.insidePct); out.maxDepth = Math.max(out.maxDepth, c.maxDepth); out.maxFlipPct = Math.max(out.maxFlipPct, f.pct); out.maxFlipped = Math.max(out.maxFlipped, f.flipped); out.hemTris = f.hemTris; out.samples++; } } return out; },

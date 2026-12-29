@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { buildPlayerStandIn } from './figures';
 import { parseBatiSize } from '@/lib/moon3d/batiGlb';
+import { attachGlasses, glassesFromQuery } from '@/lib/rider/glasses';
+import { tintJelly, jellyTintOff } from '@/lib/rider/jellyTint';
 
 /**
  * The player's character. REAL = the same figure and the same clips the other plazas use: createPlanetMini(..., { embed: true, lite: true }) from
@@ -81,6 +83,7 @@ export async function createBati(planet: BatiForm = 'jupiter'): Promise<BatiComp
       const k = BATI_H / Math.max(0.01, bb.max.y - bb.min.y);
       g.root.scale.setScalar(k); g.root.position.y = -bb.min.y * k;
       root.add(g.root);
+      if (glassesFromQuery()) attachGlasses(root, 'moon'); // owner preview: ?glasses=1 (lib/rider/glasses.ts)
       return { root, real: true, error: null, tick: (dt) => g.tick(dt), dispose: () => { root.removeFromParent(); g.dispose(); }, carries: false, present: (k) => { g.state.presented = k; }, move: (s) => { g.state.move = s; } };
     } catch (e) {
       console.warn('moon3d: the Moon Bati could not be built', e);
@@ -101,6 +104,8 @@ export async function createBati(planet: BatiForm = 'jupiter'): Promise<BatiComp
     r.position.set(0, -bb.min.y * k, 0);
     r.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as THREE.Material).side === THREE.BackSide) m.visible = false; });
     root.add(r);
+    if (planet === 'mercury' && !jellyTintOff()) tintJelly(root); // softer jelly colour with an aqua cast (owner; ?jelly=old = the old colour)
+    if (glassesFromQuery()) attachGlasses(root, planet); // owner preview: ?glasses=1 (lib/rider/glasses.ts)
     return { root, real: true, error: null, tick: (dt) => a.tick?.(dt), dispose: () => { root.removeFromParent(); a.dispose(); } };
   } catch (e) {
     console.warn('moon3d: the planet Bati could not be built', e);

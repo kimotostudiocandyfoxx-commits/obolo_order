@@ -1,10 +1,10 @@
 {
  "dog": {
-  "maxInside": 111,
-  "maxDepth": 0.07166185537776315,
-  "maxPct": 1.3717251606524963,
-  "maxFlipPct": 10.354223433242506,
-  "maxFlipped": 76,
+  "maxInside": 107,
+  "maxDepth": 0.11215263026951616,
+  "maxPct": 1.3222936233316855,
+  "maxFlipPct": 20.708446866485012,
+  "maxFlipped": 152,
   "hemTris": 734,
   "samples": 11,
   "budget": {
@@ -23,11 +23,11 @@
   }
  },
  "cat": {
-  "maxInside": 122,
-  "maxDepth": 0.05698476085959636,
-  "maxPct": 1.599161095818587,
-  "maxFlipPct": 7.097232079488999,
-  "maxFlipped": 100,
+  "maxInside": 254,
+  "maxDepth": 0.08489233231687554,
+  "maxPct": 3.32940096998296,
+  "maxFlipPct": 12.42015613910575,
+  "maxFlipped": 175,
   "hemTris": 1409,
   "samples": 11,
   "budget": {
@@ -46,12 +46,12 @@
   }
  },
  "rabbit": {
-  "maxInside": 350,
-  "maxDepth": 0.04181193437510222,
-  "maxPct": 4.546044940901416,
-  "maxFlipPct": 11.516314779270633,
-  "maxFlipped": 120,
-  "hemTris": 1042,
+  "maxInside": 172,
+  "maxDepth": 0.04533645003425235,
+  "maxPct": 2.2340563709572674,
+  "maxFlipPct": 14.174757281553399,
+  "maxFlipped": 146,
+  "hemTris": 1030,
   "samples": 11,
   "budget": {
    "mount": {
@@ -69,12 +69,12 @@
   }
  },
  "sheep": {
-  "maxInside": 223,
-  "maxDepth": 0.015710734095542467,
-  "maxPct": 2.172218975258134,
-  "maxFlipPct": 9.913793103448276,
-  "maxFlipped": 69,
-  "hemTris": 696,
+  "maxInside": 8,
+  "maxDepth": 0.0025444788677394525,
+  "maxPct": 0.07792713812585232,
+  "maxFlipPct": 16.7621776504298,
+  "maxFlipped": 117,
+  "hemTris": 698,
   "samples": 11,
   "budget": {
    "mount": {
@@ -92,12 +92,12 @@
   }
  },
  "wolf": {
-  "maxInside": 408,
-  "maxDepth": 0.039723836924735356,
-  "maxPct": 4.770256050508594,
-  "maxFlipPct": 8.194774346793348,
-  "maxFlipped": 138,
-  "hemTris": 1684,
+  "maxInside": 816,
+  "maxDepth": 0.0664733388242763,
+  "maxPct": 9.540512101017187,
+  "maxFlipPct": 8.911483253588516,
+  "maxFlipped": 149,
+  "hemTris": 1672,
   "samples": 11,
   "budget": {
    "mount": {
@@ -115,12 +115,12 @@
   }
  },
  "deer": {
-  "maxInside": 267,
-  "maxDepth": 0.03520042239831356,
-  "maxPct": 3.4226381233175234,
-  "maxFlipPct": 7.625482625482626,
-  "maxFlipped": 79,
-  "hemTris": 1036,
+  "maxInside": 126,
+  "maxDepth": 0.03576178519222928,
+  "maxPct": 1.6151775413408538,
+  "maxFlipPct": 8.98661567877629,
+  "maxFlipped": 94,
+  "hemTris": 1046,
   "samples": 11,
   "budget": {
    "mount": {
@@ -138,12 +138,12 @@
   }
  },
  "hamster": {
-  "maxInside": 268,
-  "maxDepth": 0.03972926039528857,
-  "maxPct": 3.3681035566168154,
-  "maxFlipPct": 6.39412997903564,
-  "maxFlipped": 61,
-  "hemTris": 954,
+  "maxInside": 138,
+  "maxDepth": 0.04171034239460114,
+  "maxPct": 1.7343219806459722,
+  "maxFlipPct": 10.103092783505154,
+  "maxFlipped": 98,
+  "hemTris": 970,
   "samples": 11,
   "budget": {
    "mount": {
@@ -161,12 +161,12 @@
   }
  },
  "koala": {
-  "maxInside": 232,
-  "maxDepth": 0.05679721568224072,
-  "maxPct": 2.1231811110094263,
-  "maxFlipPct": 5.82089552238806,
-  "maxFlipped": 39,
-  "hemTris": 670,
+  "maxInside": 146,
+  "maxDepth": 0.08745090924684285,
+  "maxPct": 1.3361398371007596,
+  "maxFlipPct": 10,
+  "maxFlipped": 71,
+  "hemTris": 710,
   "samples": 11,
   "budget": {
    "mount": {

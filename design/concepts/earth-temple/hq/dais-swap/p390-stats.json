@@ -1,0 +1,58 @@
+{
+ "gate": {
+  "cpuMs": 9.66786656693322,
+  "intro": 1,
+  "draws": 29,
+  "tris": 74424,
+  "fps": 10.000000000000002,
+  "worstFrameMs": 100,
+  "heroReady": true,
+  "hallTris": 60252,
+  "geometries": 37,
+  "textures": 24,
+  "mode": "fp",
+  "step": "gate"
+ },
+ "hall": {
+  "cpuMs": 4.093704005683901,
+  "intro": 1,
+  "draws": 32,
+  "tris": 53079,
+  "fps": 11.078286558345747,
+  "worstFrameMs": 99.5,
+  "heroReady": true,
+  "hallTris": 51837,
+  "geometries": 32,
+  "textures": 18,
+  "mode": "fp",
+  "step": "hall"
+ },
+ "room": {
+  "cpuMs": 10.034235507842112,
+  "intro": 1,
+  "draws": 10,
+  "tris": 31462,
+  "fps": 10.000000000000002,
+  "worstFrameMs": 100,
+  "heroReady": true,
+  "hallTris": 51837,
+  "geometries": 46,
+  "textures": 30,
+  "mode": "room",
+  "step": "fitting"
+ },
+ "overhead": {
+  "cpuMs": 2.958344924026163,
+  "intro": 1,
+  "draws": 36,
+  "tris": 73327,
+  "fps": 10.476190476190766,
+  "worstFrameMs": 100,
+  "heroReady": true,
+  "hallTris": 51837,
+  "geometries": 50,
+  "textures": 41,
+  "mode": "overhead",
+  "step": "rocket"
+ }
+}

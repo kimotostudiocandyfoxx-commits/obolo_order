@@ -5,7 +5,26 @@ import type { Mount, Rider } from './rider';
 
 export type ClipReport = { verts: number; inside: number; insidePct: number; maxDepth: number; byPart: Record<string, { n: number; max: number }>; worst: [number, number, number][] };
 const PART = (name: string) => (/^(foot)/.test(name) ? 'boot' : /^lowerLeg/.test(name) ? 'shank' : /^upperLeg/.test(name) ? 'thigh' : /^hem/.test(name) ? 'hem' : /^(hips|spine)/.test(name) ? 'body' : /^tail/.test(name) ? 'tail' : /^(hand|foreArm|upperArm)/.test(name) ? 'arm' : 'upper');
+/** Mercury: the rider's lower body is INSIDE the bowl on purpose, so the test is "does anything poke through the bowl wall / bottom": skinned vertices below the rim that are outside the inner wall (radius profile of buildBowl, minus a 4 % margin) or below the bowl floor */
+function bowlClip(rider: Rider, mount: Mount): ClipReport {
+  const bowl = mount.bowl!; rider.group.updateMatrixWorld(true); bowl.updateMatrixWorld(true);
+  let sm: THREE.SkinnedMesh | null = null; rider.animal.root.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) sm = o as THREE.SkinnedMesh; });
+  const mesh = sm as unknown as THREE.SkinnedMesh; mesh.skeleton.update();
+  const g = bowl.geometry.boundingBox ?? (bowl.geometry.computeBoundingBox(), bowl.geometry.boundingBox!); const D = -g.min.y, R = g.max.x / 1.0; // origin = rim centre, y down; R = rim tube included: use the inner wall = 0.955 * 0.94.. profile
+  const prof: [number, number][] = [[0, 1], [0.2, 0.94], [0.5, 0.8], [0.8, 0.55], [0.96, 0.2], [1, 0]]; const wall = (d: number) => { for (let i = 0; i < prof.length - 1; i++) { const a = prof[i], b = prof[i + 1]; if (d >= a[0] && d <= b[0]) return (a[1] + ((b[1] - a[1]) * (d - a[0])) / (b[0] - a[0])) * 0.95; } return 0; };
+  const Rr = R; /* the torus adds 0.985R + 1.25*0.075R ~ 1.0786R: the lathe radius is the rim radius R */
+  const toBowl = new THREE.Matrix4().copy(bowl.matrixWorld).invert().multiply(mesh.matrixWorld); const pos = mesh.geometry.attributes.position; const sk = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight; const bones = mesh.skeleton.bones;
+  const byPart: ClipReport['byPart'] = {}; const p = new THREE.Vector3(); let inside = 0, maxDepth = 0; const worst: [number, number, number][] = []; let below = 0;
+  for (let i = 0; i < pos.count; i++) {
+    p.fromBufferAttribute(pos, i); mesh.applyBoneTransform(i, p); p.applyMatrix4(toBowl); if (p.y >= 0) continue; below++;
+    const d = -p.y / D; const r = Math.hypot(p.x, p.z); const lim = d > 1 ? 0 : wall(d) * Rr * 0.96; const ex = d > 1 ? (d - 1) * D + 0.001 : r - lim; if (ex <= 0) continue;
+    let best = 0, bw = 0; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; best = sk.getComponent(i, k); } }
+    const part = PART(bones[best]?.name ?? 'x'); inside++; maxDepth = Math.max(maxDepth, ex); const e = (byPart[part] ??= { n: 0, max: 0 }); e.n++; e.max = Math.max(e.max, ex); if (worst.length < 12 && ex > 0.02) worst.push([p.x, p.y, p.z]);
+  }
+  return { verts: below, inside, insidePct: below ? (100 * inside) / below : 0, maxDepth, byPart, worst };
+}
 export function clipReport(rider: Rider, mount: Mount): ClipReport {
+  if (mount.bowl) return bowlClip(rider, mount);
   rider.group.updateMatrixWorld(true); mount.root.updateMatrixWorld(true);
   let sm: THREE.SkinnedMesh | null = null; rider.animal.root.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) sm = o as THREE.SkinnedMesh; });
   const mesh = sm as unknown as THREE.SkinnedMesh; mesh.skeleton.update();

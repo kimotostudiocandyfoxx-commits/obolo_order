@@ -124,6 +124,9 @@ const Env = z.object({
   INVITE_LINK_BASE: z.string().url().default('https://www.obolo.life'),
   INVITE_LINK_DAYS: z.coerce.number().int().min(1).max(365).default(14),
   INVITE_PREVIEW_PER_MINUTE: z.coerce.number().int().min(1).max(600).default(20),
+  /** 3D-failure telemetry (POST /v1/telemetry/gl, one log line each, no database): per client address and for the whole service, per minute */
+  GL_TELEMETRY_PER_MINUTE: z.coerce.number().int().min(1).max(600).default(20),
+  GL_TELEMETRY_GLOBAL_PER_MINUTE: z.coerce.number().int().min(1).max(100000).default(1200),
   INVITE_MEMBER_ENABLED: boolFlag,
   INVITE_MEMBER_MAX: z.coerce.number().int().min(1).max(50).default(3),
   /**
