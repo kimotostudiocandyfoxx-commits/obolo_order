@@ -1,0 +1,9 @@
+dog      differing px (5 views): 111030  tris 11289 -> 12011  verts 8429 -> 11605
+cat      differing px (5 views): 99875  tris 11210 -> 11716  verts 9303 -> 12549
+rabbit   differing px (5 views): 75920  tris 11320 -> 12106  verts 7699 -> 10938
+wolf     differing px (5 views): 85880  tris 11218 -> 12180  verts 8553 -> 11758
+deer     differing px (5 views): 83353  tris 11272 -> 11807  verts 7801 -> 11022
+hamster  differing px (5 views): 79975  tris 11106 -> 11723  verts 7957 -> 11190
+koala    differing px (5 views): 89874  tris 11376 -> 12205  verts 10927 -> 14017
+fox      differing px (5 views): 80143  tris 12970 -> 13721  verts 8815 -> 12060
+worst 111030
