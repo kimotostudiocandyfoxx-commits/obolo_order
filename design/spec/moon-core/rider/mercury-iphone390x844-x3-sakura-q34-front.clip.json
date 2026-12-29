@@ -1,162 +1,100 @@
 [
  {
-  "flipPct": 6.3,
+  "flipPct": 12,
   "v": "",
   "a": "dog",
   "col": "sakura",
   "lk": "normal",
-  "inside": 27,
-  "pct": 0.33,
-  "maxDepth": 0.029,
+  "inside": 60,
+  "pct": 2.22,
+  "maxDepth": 0.035,
   "byPart": {
-   "boot": {
-    "n": 8,
-    "max": 0.016793148036947314
-   },
-   "hem": {
-    "n": 19,
-    "max": 0.028810691897883767
+   "tail": {
+    "n": 60,
+    "max": 0.03511070073673739
    }
   }
  },
  {
-  "flipPct": 4,
+  "flipPct": 2.5,
   "v": "",
   "a": "cat",
   "col": "sakura",
   "lk": "normal",
-  "inside": 39,
-  "pct": 0.51,
-  "maxDepth": 0.021,
+  "inside": 146,
+  "pct": 3.57,
+  "maxDepth": 0.053,
   "byPart": {
-   "boot": {
-    "n": 25,
-    "max": 0.01498276162434864
-   },
-   "hem": {
-    "n": 14,
-    "max": 0.020547994244898837
+   "tail": {
+    "n": 146,
+    "max": 0.05299149528033212
    }
   }
  },
  {
-  "flipPct": 7.8,
+  "flipPct": 7.5,
   "v": "",
   "a": "rabbit",
   "col": "sakura",
   "lk": "normal",
-  "inside": 46,
-  "pct": 0.6,
-  "maxDepth": 0.013,
-  "byPart": {
-   "shank": {
-    "n": 13,
-    "max": 0.012238047719584255
-   },
-   "boot": {
-    "n": 33,
-    "max": 0.012533808731237217
-   }
-  }
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {}
  },
  {
-  "flipPct": 8,
+  "flipPct": 8.5,
   "v": "",
   "a": "sheep",
   "col": "sakura",
   "lk": "normal",
-  "inside": 59,
-  "pct": 0.57,
-  "maxDepth": 0.011,
-  "byPart": {
-   "shank": {
-    "n": 9,
-    "max": 0.01037542966950844
-   },
-   "boot": {
-    "n": 50,
-    "max": 0.01099889333161308
-   }
-  }
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {}
  },
  {
-  "flipPct": 4.5,
+  "flipPct": 4,
   "v": "",
   "a": "wolf",
   "col": "sakura",
   "lk": "normal",
-  "inside": 119,
-  "pct": 1.39,
-  "maxDepth": 0.029,
-  "byPart": {
-   "boot": {
-    "n": 81,
-    "max": 0.02866907287775633
-   },
-   "shank": {
-    "n": 22,
-    "max": 0.017945523575273237
-   },
-   "tail": {
-    "n": 16,
-    "max": 0.008034675094874988
-   }
-  }
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {}
  },
  {
-  "flipPct": 5.4,
+  "flipPct": 5.9,
   "v": "",
   "a": "deer",
   "col": "sakura",
   "lk": "normal",
-  "inside": 47,
-  "pct": 0.6,
-  "maxDepth": 0.017,
-  "byPart": {
-   "boot": {
-    "n": 23,
-    "max": 0.014520036176824624
-   },
-   "shank": {
-    "n": 24,
-    "max": 0.016610505115633112
-   }
-  }
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {}
  },
  {
-  "flipPct": 4.5,
+  "flipPct": 5.1,
   "v": "",
   "a": "hamster",
   "col": "sakura",
   "lk": "normal",
-  "inside": 38,
-  "pct": 0.48,
-  "maxDepth": 0.015,
-  "byPart": {
-   "shank": {
-    "n": 23,
-    "max": 0.012643156227833297
-   },
-   "boot": {
-    "n": 15,
-    "max": 0.014525472358590363
-   }
-  }
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {}
  },
  {
-  "flipPct": 4.3,
+  "flipPct": 5.2,
   "v": "",
   "a": "koala",
   "col": "sakura",
   "lk": "normal",
-  "inside": 18,
-  "pct": 0.16,
-  "maxDepth": 0.004,
-  "byPart": {
-   "boot": {
-    "n": 18,
-    "max": 0.004121769590028745
-   }
-  }
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {}
  }
 ]

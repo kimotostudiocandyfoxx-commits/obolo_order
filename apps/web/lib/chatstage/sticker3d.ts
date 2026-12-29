@@ -110,7 +110,7 @@ export function lookTable(): { id: string; ja: string; expr: Expr; move: Move; i
   return [...Object.values(PACK_LOOKS), ...Object.values(EMOTION_LOOKS)].map((l) => ({ id: l.id, ja: l.ja, expr: l.expr, move: l.move, intensity: l.intensity, speed: l.speed, amp: l.mouth.amp, holds: l.mouth.hold?.length ?? 0, marks: l.marks }));
 }
 
-/** the skeleton's one-shot emote clip (lib/animal3d-rig: nod / bounce / wave) that goes with a look's body move, or null (the body transforms of reactionAt carry the rest). The rig's `wave` emote raises the arm up and a little out (x -0.7, z 0.9) with the forearm waving: since the sleeve / armpit skin pass the sleeve follows the arm like a wing on every free-arm animal (it used to be a pure side raise to 2.5 rad = a flat cape, hence `bounce`); the sheep's arms are clasped in the mesh, it still bounces. */
+/** the skeleton's one-shot emote clip (lib/animal3d-rig: nod / bounce / wave) that goes with a look's body move, or null (the body transforms of reactionAt carry the rest). The rig's `wave` emote raises the arm up and a little out (x -0.8, z 0.6) with the forearm waving: since the sleeve / armpit skin pass the sleeve follows the arm like a wing on every free-arm animal (it used to be a pure side raise to 2.5 rad = a flat cape, hence `bounce`); the sheep's arms are clasped in the mesh, it still bounces. */
 export function rigEmoteOf(move: Move, animal = ''): 'nod' | 'bounce' | 'wave' | null {
   switch (move) {
     case 'nod': return 'nod';
