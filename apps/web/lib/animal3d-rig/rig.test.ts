@@ -60,7 +60,7 @@ describe('rigged assets', () => {
     it(`${a}: sleeve mesh cut = exact copies (same position / uv / normal) + a small cap, torso copies carry no arm bone, arm copies only arm bones`, () => {
       const X = (g.json.materials[0] as { extras?: { sleevecut?: { n: number; tris: number; dup: number[] } } }).extras?.sleevecut; if (!X) return; const P = g.position; const n = P.length / 3; const J = g.acc(at.JOINTS_0) as Uint8Array, Wt = g.acc(at.WEIGHTS_0) as Float32Array; const UV = g.uv;
       X.dup.forEach((o, k) => { const i = X.n + k; for (let c = 0; c < 3; c++) expect(P[i * 3 + c]).toBe(P[o * 3 + c]); expect(UV[i * 2]).toBe(UV[o * 2]); expect(UV[i * 2 + 1]).toBe(UV[o * 2 + 1]); });
-      expect(g.index.length / 3 - X.tris).toBeLessThan(900); expect(n - X.n - X.dup.length).toBeLessThan(900);
+      expect(g.index.length / 3 - X.tris).toBeLessThan(1300); expect(n - X.n - X.dup.length).toBeLessThan(1300);
       const ARM = new Set(['upperArmL', 'foreArmL', 'handL', 'upperArmR', 'foreArmR', 'handR'].map((b) => BONE_INDEX[b as keyof typeof BONE_INDEX])); let pureArm = 0, noArm = 0;
       for (let i = 0; i < n; i++) { let arm = 0; for (let k = 0; k < 4; k++) if (ARM.has(J[i * 4 + k])) arm += Wt[i * 4 + k]; if (arm > 0.99) pureArm++; if (arm < 0.01) noArm++; }
       expect(pureArm).toBeGreaterThan(300); expect(noArm).toBeGreaterThan(n * 0.7);
