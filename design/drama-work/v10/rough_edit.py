@@ -26,6 +26,15 @@ def clip_map():
         by.setdefault(nm, []).append(x['id'])
     ALT = {'s1-d19-drill': ['V028c'], 'p1-03-desk-top2-start': ['D1t'], 'p1-06-mazu': ['M01'], 'p1-06-here': ['M02'], 'c6-yui-resolve': ['M03'], 's7-24-mikiefront3': ['M04'], 'c6-r04-low-drink': ['M05'], 'p1-06-monster-g': ['M06'], 'p1-06-hook-point-b': ['M07'], 'c6-n-yui-nod': ['M08'], 'c6-r05-lens-reflect': ['M09'], 'p1-06-yui-laugh-b': ['M10'], 'c6-r03-mikie-profile': ['M11'], 'c6-sp-hw1-stand': ['M20'], 'c6-sp-hw2-ots': ['M13'], 'c6-sp-mikie': ['M14'], 'c6-sp-yui-laugh': ['M15'], 'c6-sp-yui-serious': ['M16'], 'c6-yui-react-a': ['M17'], 'c6-yui-xcu-a': ['M18']}   # 作り直した版を使う絵（床が削れない版）
     by.update(ALT)
+    # M-R616: 絵コンテの絵の名前（カット名）と、動画の元の絵の名前（hw- 版など）が違う時でも、同じ絵なら動画を拾う
+    try:
+        for bt in __import__('p1_board').B:
+            cut = bt['img']
+            if cut in by or cut in ('op', 'black') or ':' in cut: continue
+            try: rn = os.path.basename(B.find(cut, 'p1'))[:-4]
+            except Exception: continue
+            if rn in by: by[cut] = by[rn]
+    except Exception as e: print('alias skip', e)
     out = {}
     for nm, ids in by.items():
         have = []
