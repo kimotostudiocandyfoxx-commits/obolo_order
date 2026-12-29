@@ -15,12 +15,17 @@ function tails8Weights(m, joints, weights) {
       for (let c = 0; c < 4; c++) { joints[i * 4 + c] = 0; weights[i * 4 + c] = 0; } joints[i * 4] = stops[k]; weights[i * 4] = 1 - f; joints[i * 4 + 1] = stops[k + 1]; weights[i * 4 + 1] = f; }
     a = end; });
 }
+// fox 3 / 4 tails (a3d-tails3.mjs, material.extras.tails3 = { v0, block, copies, src }): every copy vertex takes the skin weights of its donor vertex (same hips / tail1-3 blend, shared sway)
+function tails3Weights(m, joints, weights) {
+  const T = m.material.extras?.tails3; if (!T) return;
+  for (let c = 0; c < T.copies; c++) for (let i = 0; i < T.block; i++) { const d = T.v0 + c * T.block + i, s = T.src[i]; for (let k = 0; k < 4; k++) { joints[d * 4 + k] = joints[s * 4 + k]; weights[d * 4 + k] = weights[s * 4 + k]; } }
+}
 const FITS = JSON.parse(readFileSync(new URL('./fits.json', import.meta.url)));
 const [out, list] = process.argv.slice(2); mkdirSync(out, { recursive: true });
 for (const a of list ? list.split(',') : [...ANIMALS, ...STORY.filter((x) => existsSync(`${process.env.RIG_SRC ?? DATA}/${x}.glb`))]) {
   const src = process.env.RIG_SRC ?? DATA; let m = readGlb(`${src}/${a}.glb`); 
   // sleeve mesh cut (sleevecut.mjs): the source may be an already cut glb (uncut() restores the original mesh, so a rebuild is idempotent)
-  const fit = FITS[a]; const bones = bonesOf(fit); await attachAlbedo(m); const m0 = uncut(m); const sk = buildSkin(m0, fit, await regionLabels(a, m0.uv), process.env.NO_SLEEVECUT ? { cut: false } : {}); const { joints, weights } = sk; m = sk.m; soleWeights(m, joints, weights); tails8Weights(m, joints, weights);
+  const fit = FITS[a]; const bones = bonesOf(fit); await attachAlbedo(m); const m0 = uncut(m); const sk = buildSkin(m0, fit, await regionLabels(a, m0.uv), process.env.NO_SLEEVECUT ? { cut: false } : {}); const { joints, weights } = sk; m = sk.m; soleWeights(m, joints, weights); tails8Weights(m, joints, weights); tails3Weights(m, joints, weights);
   writeGlb(`${out}/${a}.glb`, m, { bones: bones.map((b) => ({ name: b.name, parent: b.parent, t: b.t, tip: b.tip })), joints, weights, extras: { rig: 1, sleeve: fit.legacyArm ? 0 : 1, gait: { armSwing: 1, armCouple: 0, tail: 1, ear: 1, hem: 1, ...(fit.gait ?? {}) } } });
   console.log(a, 'ok', JSON.stringify(sk.stats));
 }

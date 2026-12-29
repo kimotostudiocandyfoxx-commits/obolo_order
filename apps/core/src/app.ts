@@ -33,10 +33,12 @@ import { registerAdminRoutes } from './admin/routes';
 import { ConsoleMailSender, ResendMailSender, type MailSender } from './auth/mail';
 import { assertPlanetsAllowed } from './profile/service';
 import { getPlazaRow, getWorkRow, listFlying, listInside, toDtos, type WorksDeps } from './works/service';
-import { planetOfKind, isReleasedPlanet, type WorkKind } from '@obolo/core-types';
+import { planetOfKind, isPlanetOpen, type WorkKind } from '@obolo/core-types';
+import { openPlanetsOf } from './planets/open';
 import { UnconfiguredBackend, type MediaBackend } from './media/backend';
 import { moneyConfigOf } from './money/context';
 import { registerMoneyRoutes } from './routes';
+import { registerSaturnRoutes } from './saturn/routes';
 import { effectiveJobCaps, makeAvatarBilling } from './money/avatar';
 import { registerPayRoutes } from './pay/routes';
 import { KomojuProvider } from './pay/komoju';
@@ -81,6 +83,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     ? new OldApiBridge({ baseUrl: cfg.OLD_API_URL, timeoutMs: cfg.OLD_API_TIMEOUT_MS, cacheSeconds: cfg.AUTH_CACHE_SECONDS })
     : (deps.bridge ?? null);
   const wd: WorksDeps = { db, mediaBase: cfg.MEDIA_PUBLIC_BASE, clock };
+  /** flagged planets that are open (Saturn behind SATURN_ENABLED, default closed) */
+  const openPlanets = openPlanetsOf(cfg);
 
   // n hops = trust the n addresses nearest the server (the socket peer is hop 0); the first address beyond them is the client
   const trustHops = cfg.TRUST_PROXY_HOPS > 0 ? (_addr: string, hop: number) => hop < cfg.TRUST_PROXY_HOPS : false;
@@ -184,12 +188,12 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   const PlazaParams = z.object({ userId: Id, planet: z.string() });
   app.get('/v1/plazas', { preHandler: [authed, planetsGate] }, async (req) => {
     const q = z.object({ planet: z.string(), near: z.literal('me').optional(), limit: Limit.optional() }).parse(req.query);
-    assertReleased(q.planet);
+    assertReleased(q.planet, openPlanets);
     return { planet: q.planet, items: await listPlazas({ ...wd, db }, requireViewer(req).id, q.planet, q.limit ?? 50) };
   });
   app.get('/v1/plazas/:userId/:planet', { preHandler: [authed, planetsGate] }, async (req, reply) => {
     const p = PlazaParams.parse(req.params);
-    assertReleased(p.planet);
+    assertReleased(p.planet, openPlanets);
     const v = requireViewer(req);
     const { owner, relation } = await loadOwner({ ...wd, db }, v.id, p.userId);
     assertMayEnter({ ...wd, db }, owner, relation);
@@ -199,7 +203,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   });
   app.get('/v1/plazas/:userId/:planet/works', { preHandler: [authed, planetsGate] }, async (req) => {
     const p = PlazaParams.parse(req.params);
-    assertReleased(p.planet);
+    assertReleased(p.planet, openPlanets);
     const q = z.object({ ring: z.string().max(64).optional(), cursor: Cursor.optional(), limit: Limit.optional() }).parse(req.query);
     const v = requireViewer(req);
     const { owner, relation } = await loadOwner({ ...wd, db }, v.id, p.userId);
@@ -215,7 +219,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   });
   app.get('/v1/plazas/:userId/:planet/flying', { preHandler: [authed, planetsGate] }, async (req) => {
     const p = PlazaParams.parse(req.params);
-    assertReleased(p.planet);
+    assertReleased(p.planet, openPlanets);
     const v = requireViewer(req);
     const { owner, relation } = await loadOwner({ ...wd, db }, v.id, p.userId);
     assertMayEnter({ ...wd, db }, owner, relation);
@@ -223,7 +227,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   });
   app.patch('/v1/plazas/me/:planet', { preHandler: [authed, planetsGate] }, async (req, reply) => {
     const planet = z.object({ planet: PlanetIdSchema }).parse(req.params).planet;
-    assertReleased(planet);
+    assertReleased(planet, openPlanets);
     const ifMatch = parseIfMatch(req.headers['if-match']);
     const body = PlazaPatchBody.parse(req.body);
     const dto = await patchOwnPlaza({ ...wd, db }, requireViewer(req).row, planet, body, ifMatch);
@@ -239,7 +243,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     // private, unposted, taken back, held: the same 404 for everybody but the owner (existence is not revealed)
     const self = !!w && w.ownerId === v.id;
     const kind = w?.kind as WorkKind | undefined;
-    if (!w || !kind || !isReleasedPlanet(planetOfKind[kind])) throw new CoreError('NOT_FOUND', 'Work not found');
+    if (!w || !kind || !isPlanetOpen(planetOfKind[kind], openPlanets)) throw new CoreError('NOT_FOUND', 'Work not found');
     if (!self && (!w.postedAt || w.takenBackAt || w.checkState === 'held')) throw new CoreError('NOT_FOUND', 'Work not found');
     if (self && w.takenBackAt) throw new CoreError('NOT_FOUND', 'Work not found');
     if (!self) {
@@ -267,7 +271,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   const caps = effectiveJobCaps(cfg, money);
   const headWired = !!(deps.head3dModeller !== undefined ? deps.head3dModeller : cfg.HEAD3D_ENABLED && cfg.HEAD3D_GENERATOR === 'fake' && cfg.CORE_ENV === 'test') && !!(deps.head3dDeriver !== undefined ? deps.head3dDeriver : cfg.HEAD3D_ENABLED && cfg.HEAD3D_GENERATOR === 'fake' && cfg.CORE_ENV === 'test');
   const headWillRun = () => head3dOpen(cfg, headWired);
-  registerMoneyRoutes({ app, cfg, db, clock, wd, money, backend: deps.mediaBackend ?? new UnconfiguredBackend(), authed, billing, headWillRun });
+  registerMoneyRoutes({ app, cfg, db, clock, wd, money, backend: deps.mediaBackend ?? new UnconfiguredBackend(), authed, billing, headWillRun, openPlanets });
+  registerSaturnRoutes({ app, cfg, db, clock, wd, authed, openPlanets });
 
   // --- chat (MC): threads, messages, read state, the Moon's friend ring, reports and blocks (src/chat) ------------------------------
   registerChatRoutes(app, { db, clock, mediaBase: cfg.MEDIA_PUBLIC_BASE, authed });

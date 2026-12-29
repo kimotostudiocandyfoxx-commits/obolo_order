@@ -155,7 +155,7 @@ export function createTempleWorld(o: TempleOpts) {
   // ---- the hero: the standing Moon body with the member's own head and robe (the Moon plaza's own builder); never a hole: a plain stand-in if it cannot be built ----
   const player = new THREE.Group(); player.name = 'moon-hero';
   let faceT: { x: number; z: number } | null = null;
-  const fx = { on: false, lift: 0, scale: 1, hide: false, clip: null as null | { nx: number; nz: number; c: number } };
+  const fx = { on: false, lift: 0, scale: 1, hide: false, clip: null as null | { nx: number; nz: number; c: number }, at: null as null | ((x: number, z: number) => { lift: number; scale: number }) };
   const heroClip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e6), heroClipArr = [heroClip], heroClipN = new THREE.Vector3();
   let clipTick = 0;
   scene.add(player);
@@ -400,7 +400,9 @@ export function createTempleWorld(o: TempleOpts) {
     player.rotation.set(runLean(P.speed / U, SC.HERO_H_J) * 0.0, P.yaw, 0, 'YXZ');
     // a door play (rocket / booth, components/temple/hallDoor.ts): the walking surface under the hero, its scale, hidden inside, and the doorway plane that clips it
     if (fx.on) {
-      player.position.y += fx.lift; player.scale.setScalar(fx.scale);
+      // (the surface height is read at the hero's place of THIS frame, not the last one's: no lag, so the feet never sink on a ramp)
+      const sf = fx.at ? fx.at(P.x, P.z) : { lift: fx.lift, scale: fx.scale };
+      player.position.y += sf.lift; player.scale.setScalar(sf.scale);
       if (!launch?.active()) player.visible = !fx.hide;
     }
     if (fx.clip) heroClip.set(heroClipN.set(fx.clip.nx, 0, fx.clip.nz), fx.clip.c); else heroClip.set(heroClipN.set(0, 1, 0), 1e6);
@@ -496,7 +498,7 @@ export function createTempleWorld(o: TempleOpts) {
     /** START FLOW door plays: `on` = the hero's node follows these (lift, scale, hidden, doorway plane); off = the world's own */
     /** the hero turns to look at a point while it stands (a door play: facing the door); null = free */
     faceToward: (p: { x: number; z: number } | null) => { faceT = p; },
-    setHeroFx: (v: { on: boolean; lift?: number; scale?: number; hide?: boolean; clip?: { nx: number; nz: number; c: number } | null }) => { const was = fx.on; fx.on = v.on; fx.lift = v.lift ?? 0; fx.scale = v.scale ?? 1; fx.hide = !!v.hide; fx.clip = v.clip ?? null; if (was && !v.on) { player.scale.setScalar(1); player.visible = true; } },
+    setHeroFx: (v: { on: boolean; lift?: number; scale?: number; hide?: boolean; clip?: { nx: number; nz: number; c: number } | null; /** the walking surface as a function of the hero's place (read each frame) */ at?: ((x: number, z: number) => { lift: number; scale: number }) | null }) => { const was = fx.on; fx.on = v.on; fx.at = v.at ?? null; fx.lift = v.lift ?? 0; fx.scale = v.scale ?? 1; fx.hide = !!v.hide; fx.clip = v.clip ?? null; if (was && !v.on) { player.scale.setScalar(1); player.visible = true; } },
     player, heroH: SC.HERO_H_U, monban, setEnvVisible: (v: boolean) => { env.group.visible = v; env.sky.visible = v; if (monban) monban.group.visible = v; }, hallBuild: hall,
     /** the dais swap (lib/temple/swap.ts): the floor's cut + pit and the rocket + dais, for these levels */
     setSwap: (l: SwapLevels) => hall?.setSwap(l),
