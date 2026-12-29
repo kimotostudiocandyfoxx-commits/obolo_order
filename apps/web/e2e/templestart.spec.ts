@@ -120,7 +120,7 @@ test.describe('iPhone portrait 390x844 @3x: the whole flow, with the video', () 
 });
 
 test.describe('iPhone portrait 390x844 @3x: walking by taps only (video)', () => {
-  test('tap MONBAN -> reception -> tap forward along the path -> hall -> tap the booth -> fitting room', async ({ browser }) => {
+  test('tap MONBAN -> reception -> tap forward along the path -> hall -> tap the dais (swap) -> fitting room', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true, locale: 'ja-JP', baseURL: process.env.E2E_BASE ?? 'http://localhost:3311', recordVideo: { dir: `${OUT}/video-tap`, size: { width: 390, height: 844 } } });
     const page = await ctx.newPage(); watch(page);
     const at = (x: number, y: number, z: number) => page.evaluate(([a, b, c]) => (window as unknown as { __tstart: { world: () => { screenOf: (x: number, y: number, z: number) => { x: number; y: number; z: number } } } }).__tstart.world().screenOf(a, b, c), [x, y, z]);
