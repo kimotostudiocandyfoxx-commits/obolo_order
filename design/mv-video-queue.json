@@ -6261,22 +6261,38 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "M17",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-yui-react-a.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] A close-up of Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, no sunglasses, in a warm cafe with a window behind her. [Action] She listens attentively to someone off-frame at the right; her eyes widen very slightly and her lips stay closed. No blinking. Mouths stay closed. [Camera] One slow, steady push-in, ending about 10% closer. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M18",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-yui-xcu-a.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] An extreme close-up of Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, no sunglasses's face only, a soft cafe blur behind. [Action] Her eyes slowly lower a little as a realisation lands; her lips stay closed and still. No blinking. Mouths stay closed. [Camera] One slow, steady push-in, ending about 10% closer. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "M05",
-  "M06",
-  "M07",
-  "M08",
-  "M09",
-  "M10",
-  "M11",
-  "M12",
-  "M13",
-  "M14",
-  "M15",
-  "M16"
+  "M17",
+  "M18"
  ]
 }
