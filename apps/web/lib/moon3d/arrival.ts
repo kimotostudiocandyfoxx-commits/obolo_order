@@ -80,28 +80,31 @@ export const arrivalFarPoint = (cam: V3, dir: V3, far = 70): V3 => ({ x: cam.x +
 // ---- the hand-off flag (temple launch -> planet picker -> Moon) -------------------------------------------------------------------------------------------------------------------------------------
 export const ARRIVE_KEY = 'moon.arrival';
 export const ARRIVE_MAX_AGE_MS = 60_000;
-export type ArrivalFlag = { from: string; at: number };
+export type ArrivalFlag = { from: string; at: number; /** the member's avatar (animal x colour x look x robe), when the sender knows it: the planet that lands shows this animal walking out */ spec?: { animal: string; colour: string; look?: string | null; robe?: string | null } | null };
+/** the Jupiter landing's own key (the Moon's rocket -> Jupiter): the Moon sets it just before it navigates to /jupiter */
+export const ARRIVE_JUPITER_KEY = 'jupiter.arrival';
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 /** the sender (the Earth Temple's planet picker) leaves the flag just before it navigates to the Moon */
-export function arrivalArm(store: Store, from: string, now = Date.now()): void {
-  try { store.setItem(ARRIVE_KEY, JSON.stringify({ from, at: now } satisfies ArrivalFlag)); } catch { /* storage unavailable: the Moon starts as usual */ }
+export function arrivalArm(store: Store, from: string, now = Date.now(), key = ARRIVE_KEY, spec: ArrivalFlag['spec'] = null): void {
+  try { store.setItem(key, JSON.stringify({ from, at: now, ...(spec ? { spec } : {}) } satisfies ArrivalFlag)); } catch { /* storage unavailable: the Moon starts as usual */ }
 }
 /** the Moon reads it ONCE (removed at once); a stale (> 60 s) or malformed flag is ignored */
-export function arrivalTake(store: Store, now = Date.now()): ArrivalFlag | null {
+export function arrivalTake(store: Store, now = Date.now(), key = ARRIVE_KEY): ArrivalFlag | null {
   try {
-    const raw = store.getItem(ARRIVE_KEY); if (raw == null) return null;
-    store.removeItem(ARRIVE_KEY);
+    const raw = store.getItem(key); if (raw == null) return null;
+    store.removeItem(key);
     const f = JSON.parse(raw) as Partial<ArrivalFlag>;
     if (typeof f.from !== 'string' || typeof f.at !== 'number' || !Number.isFinite(f.at) || now - f.at > ARRIVE_MAX_AGE_MS || now < f.at - 5000) return null;
-    return { from: f.from, at: f.at };
+    const sp = f.spec; const spec = sp && typeof sp.animal === 'string' && typeof sp.colour === 'string' ? { animal: sp.animal, colour: sp.colour, look: typeof sp.look === 'string' ? sp.look : null, robe: typeof sp.robe === 'string' ? sp.robe : null } : null;
+    return { from: f.from, at: f.at, ...(spec ? { spec } : {}) };
   } catch { return null; }
 }
 /** ?arrival=1 (the lab / QA) or the flag; `arrival=0` always off */
 export const arrivalWanted = (q: string | null, flag: ArrivalFlag | null): boolean => (q === '0' ? false : q === '1' || flag != null);
 /** React's dev double-mount (and a world that is rebuilt) reads the flag twice: the second read within 8 s gets the first one's answer */
-let lastTaken: { flag: ArrivalFlag | null; at: number } | null = null;
-export function arrivalTakeOnce(store: Store, now = Date.now()): ArrivalFlag | null {
-  if (lastTaken && now - lastTaken.at < 8000) return lastTaken.flag;
-  const flag = arrivalTake(store, now); if (flag) lastTaken = { flag, at: now };
+let lastTaken: { flag: ArrivalFlag | null; at: number; key: string } | null = null;
+export function arrivalTakeOnce(store: Store, now = Date.now(), key = ARRIVE_KEY): ArrivalFlag | null {
+  if (lastTaken && lastTaken.key === key && now - lastTaken.at < 8000) return lastTaken.flag;
+  const flag = arrivalTake(store, now, key); if (flag) lastTaken = { flag, at: now, key };
   return flag;
 }

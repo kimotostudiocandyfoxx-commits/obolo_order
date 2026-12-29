@@ -60,3 +60,33 @@ Evidence: `design/concepts/moon/arrival/`: iPhone 390x844 dsf 3 FIRST (`p390-arr
 
 ## 9. Where the first-time start flow (TempleStart) ends
 DONE 2026-12-29 (TEMPLE-START.md section 21.3): the real host `components/temple/StartEntry.tsx` passes `onLaunched`: `markLaunched` (the member's story is finished), `arrivalArm(window.sessionStorage, 'earth')`, then `location.assign('/moon')` once the cutover is on (`NEW_WORLD`; `/moon` redirects to the plaza), `/enter` before it (only the plaza plays the arrival). The Moon plays the arrival. The planet chooser path (`TempleHall`, `/temple`) is separate and wired as before.
+
+## 10. The Moon -> planets by ROCKET, and the JUPITER LANDING (owner 2026-12-29, cost 0 JPY)
+Owner: 「月から惑星もロケットに乗っていく形にしたい。今は木星と地球に行ける。木星に着陸する動画も必要。マイツリーの前にロケットが着陸し、乗り終わったら、木星の島の出入りと同じ筆のエフェクトでロケットが地面に吸い込まれて消える。」
+
+### 10.1 Built
+| piece | where |
+|---|---|
+| destinations (data-driven: the released planets of `planets.ts` + the Earth Temple; not-ready planets are hidden; tested) | `apps/web/lib/moon3d/destinations.ts`, `destinations.test.ts` |
+| boarding for a destination: a tap on the rocket (or a sky planet -> 「のる」) walks the hero round to the back door, the door opens, the hero goes in, the door shuts; with no destination chosen the host is asked (`onInside`), with one the launch flies there after 0.7 s | `components/moon3d/rocketPlay.ts` (`board(dest)`, `onInside`, `cancelBoard`), `moonWorld.ts` (`rocket.board`, the Earth has a fixed sky direction and no painted disc) |
+| the card (flat cream, minimal text, no glow, no emoji, no ranking): a row of destination icons, the centred one biggest, 「のる」 and a back button (「おりる」 when the hero is already inside: the door opens and the hero walks out) | `components/moon3d/PlanetJump.tsx` (prop `rocket`), `Moon3DLab.tsx` |
+| the seam: `onLaunchComplete` -> brush cover stays up -> route of the destination (+ the Jupiter landing flag with the member's avatar spec) | `Moon3DLab.tsx`; the Earth page lifts the cover with `BrushArrival planet="earth"` (`app/temple/page.tsx`, one line) |
+| Jupiter landing (the Moon's own arrival glued to the meadow: `createRocketPlay` with a context without bend / planet disc / cover) | `components/meadow/rocketLanding.ts`, hooks in `MeadowCanvas.tsx` |
+| the rocket's exit (sinks into the ground + the plaza's vanish strokes) | `lib/moon3d/landing.ts` (pure, tested), `plazaFx.playVanish` |
+| flag + lab | `sessionStorage['jupiter.arrival']` (`arrivalArm(..., ARRIVE_JUPITER_KEY, spec)`), `?rocketarrive=1` (lab, default dog/sakura or `?animal= ?colour= ?look= ?robe=`), `?rocketarrive=0` never |
+| e2e + recorder | `apps/web/e2e/jupland.spec.ts` (3 tests), `apps/web/scripts/e2e/moonjourney-video.mjs` |
+`?rocketjump=0` = the old 「いく」 jump (no rocket), kept for QA. The old `?rocketlaunch=1` auto launch to Jupiter is unchanged.
+
+### 10.2 Jupiter landing (timeline, same machine as the Moon: `lib/moon3d/arrival.ts`)
+descend 0 - 5.2 s (hang 1.0 s, fall 4.2 s, soft) -> touch 5.2 (squash, base puffs) -> out 6.2 - about 8.5 (door 0.75 s, the animal walks out, door 0.6 s) -> give: the rider (Jupiter hero) appears with the plaza's APPEAR strokes at the stand spot -> the rocket sinks (1.5 s: `vanishPose`, 1.05 rocket heights down, 35 % shrink; the ground hides it) while four `playVanish` stroke bursts peel it from the base up (0 / 0.18 / 0.36 / 0.54 s, Jupiter palette, one small cloud puff) -> hidden (`rocketVisible` false) and the plaza's controls are free (the plaza input is locked from the start until then).
+- Site: `LANDING_AT = (-6.5, 14)`, height 7.2 (My Tree stands at 0,0 and is 9 tall; the hero starts at z 28; the path runs along x 0), door toward the camera and a little right (`LANDING_YAW`), so the stand spot (-5.7, 16.6) is in the open front yard.
+- Camera: the meadow's own arrival swoop (high over the island looking down, then behind the hero, 0.3 - 3.4 s) is on while a landing plays; the follow camera then looks at the stand spot where the rocket's door faces.
+- The animal: `createAnimalFig` (the Moon hero lane's unified animal), drawn 2.7 units tall (the rider hero is 2.9), skeleton walk clips driven by `WalkDriver`. It is hidden until the door has started to open (depth-hidden by the hull's back wall until it is through, the Moon's door-lift and shrink profile).
+- Budget: one skinned animal draw (~12k triangles) + the rocket's 5 draws + the brush fx's one instanced draw while they show; the meadow's own budget is unchanged without the flag (nothing is built).
+
+### 10.3 Not built / next (data stays data-driven)
+- **/jupiter in production is the common planet HOME (`NewPlanetScreen` -> `LivePlanetHome`), not the 3D meadow.** The landing lives in the meadow (`/lab/planet/jupiter`, `/lab/trip-jupiter`). The Moon's seam navigates to the destination's `route` from `planets.ts` ('/jupiter'); until the meadow is the real Jupiter, the Jupiter page keeps its usual look and the flag simply expires (60 s). To see the whole journey now: Moon -> 「のる」 with `?jump=1`-style navigation is not needed, open `/lab/planet/jupiter?rocketarrive=1`. To switch: point the Jupiter entry at the meadow (or change `route`) and nothing else.
+- Earth: the card draws a plain disc (no painted Earth icon exists); the rocket arrives at `/temple` under the brush cover (`BrushArrival planet="earth"`), the hall's own arrival sequence (the temple agent's lane: rocket lands, door, the animal steps out) is not wired to the flag yet: the hand-over is `sessionStorage['moon.arrival']`'s mirror, ready when the temple reads it.
+- **Return trips** (Jupiter -> Moon / Earth by rocket): not built. The rocket that sank is gone; a return needs a rocket that appears (the same strokes, `playAppear`) at the stand spot, the boarding reused, and a destination card there. The card and `destinations()` are already planet-agnostic (`PlanetJump` `rocket` prop): add the departure planet and filter it out.
+- Other planets: when `released` becomes true in `planets.ts` they appear in the card by themselves; each needs its own landing (the Jupiter landing's site constants and the scene hook).
+- Evidence: `design/concepts/moon/jupiter-landing/` (iPhone 390x844 dsf 3 first: `p390-journey.mp4` Moon boarding -> card -> flight -> Jupiter landing -> door -> walk out -> the rocket sinks with the strokes; parts `p390-moon.mp4`, `p390-jupiter.mp4`; stills 360 / 430, iPad).
