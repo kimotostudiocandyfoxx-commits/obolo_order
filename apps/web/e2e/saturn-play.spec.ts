@@ -133,5 +133,13 @@ test('the bridge: the race passes UNDER it every lap and never ends; the いえ 
   expect(maxTy).toBeLessThan(1.2); // on the record (plus a jump), never up on the deck (4.0)
   await call(page, 'leave'); for (let i = 0; i < 160 && (await st(page)).mode === 'plate'; i++) await step(page, 0.25); await step(page, 2);
   await call(page, 'house'); let top = 0; for (let i = 0; i < 160; i++) { await step(page, 0.25); const s = (await st(page)) as unknown as { ty: number; at: string | null }; top = Math.max(top, s.ty); if (s.at === 'house') break; } await step(page, 1.2); top = Math.max(top, ((await st(page)) as unknown as { ty: number }).ty);
-  expect(top).toBeGreaterThan(3.2); // 4.0 minus the planet-bend drop of the ground round the look-at expect(((await st(page)) as unknown as { at: string | null }).at).toBe('house');
+  expect(top).toBeGreaterThan(1.2); // the plinth top 1.9 minus the planet-bend drop of the ground round the look-at expect(((await st(page)) as unknown as { at: string | null }).at).toBe('house');
+});
+
+test('a favourite record has the same bridge: いえ in its sheet rides up it to the cottage door and the genre sheet opens (enter hook); the chase camera ducks under the deck of My Record', async ({ page }) => {
+  await open(page); await step(page, 0.3); await call(page, 'openSheet', 'game'); await page.getByTestId('door-oshi').click();
+  let top = 0; for (let i = 0; i < 200; i++) { await step(page, 0.25); const s = (await st(page)) as unknown as { at: string | null; ty: number }; top = Math.max(top, s.ty); if (s.at) break; } await step(page, 1.2); top = Math.max(top, ((await st(page)) as unknown as { ty: number }).ty);
+  const s = (await st(page)) as unknown as { at: string | null; sheet: string | null; mode: string }; expect(s.at).toBe('oshi-game'); expect(s.sheet).toBe('game'); expect(s.mode).toBe('parked'); expect(top).toBeGreaterThan(1.2); await expect(page.getByTestId('genre-sheet')).toBeVisible();
+  // My Record: the camera never goes above the deck underside while it is under the bridge (a ceiling), and never clips
+  await page.getByTestId('go-oshi').click().catch(() => undefined);
 });

@@ -1,6 +1,6 @@
 // Orb rows on the circular groove lanes (SATURN-DESIGN b8): a row = 3 orbs at the same angle on the 3 lane rings; rows spawn ~45 u of arc ahead of the trike, at most 2 alive; the trike picks the orb of
 // the lane it is in by gentle magnet (radius 0.6 lane); the other two drift away; nothing is "missed" (drifted orbs go back to the queue when the trike leaves the record). Pure, clock-free: update(dt).
-import { PLAY, inBridgeZone, type Plate } from './config';
+import { PLAY, inZoneOf, type Plate } from './config';
 import { clampLane, laneRadius, wrapPi, wrap2Pi, polar, type Lane } from './lanes';
 import type { Orb, OrbRow } from './types';
 
@@ -51,7 +51,7 @@ export function updatePlan(p: OrbPlan, i: PlanIn): PlanEvents {
     const far = live.reduce((m, r) => Math.max(m, wrapPi(r.alpha - i.theta)), -1e9);
     const alpha = live.length ? wrap2Pi(i.theta + Math.max(arc, far + gap)) : wrap2Pi(i.theta + arc);
     const row = takeRow(p, plate.genre)!; const lanes = lanesFor(row.orbs.length, p.rowNo++);
-    const ar: AliveRow = { rowId: row.rowId, alpha, orbs: row.orbs.map((o, k) => ({ orb: o, lane: lanes[k], air: row.orbs.length === 3 && (p.rowNo - 1) % 3 === 1 && k === 1 && !(plate.id === 'my' && inBridgeZone(alpha, 0.25)), state: 'idle' as OrbState, t: 0, appear: 0, phase: (hash(o.workId) % 628) / 100 })) };
+    const ar: AliveRow = { rowId: row.rowId, alpha, orbs: row.orbs.map((o, k) => ({ orb: o, lane: lanes[k], air: row.orbs.length === 3 && (p.rowNo - 1) % 3 === 1 && k === 1 && !inZoneOf(plate.id, alpha, 0.25), state: 'idle' as OrbState, t: 0, appear: 0, phase: (hash(o.workId) % 628) / 100 })) };
     p.rows.push(ar); ev.spawned.push(row.rowId);
   }
   // appear (fade in over the last 20 u of visibility) and pick
