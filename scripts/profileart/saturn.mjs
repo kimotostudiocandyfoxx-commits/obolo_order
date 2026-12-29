@@ -23,8 +23,8 @@ const ledgerF = `${COMMITTED}/spent-saturn.json`;
 const ledger = existsSync(ledgerF) ? JSON.parse(readFileSync(ledgerF, 'utf8')) : { yen: 0, entries: [] };
 const log = (s) => { appendFileSync(`${OUT}/log.md`, `- ${new Date().toISOString().slice(0, 16)} saturn: ${DRY ? '[DRY] ' : ''}${s}\n`); console.log(s); };
 const SAFE = (e) => (KEY ? String(e).split(KEY).join('***') : String(e)).slice(0, 500);
-const made = (j) => existsSync(`${COMMITTED}/saturn-${j.id}.webp`) || existsSync(`${FINAL}/${j.id}.webp`) || existsSync(`${FINAL}/saturn-${j.id}.webp`);
-const todo = cfg.jobs.filter((j) => j.kind === 'image' && !made(j) && (!ONLY.length || ONLY.includes(j.id)));
+const made = (j) => (j.kind === 'tripo' ? existsSync(`${COMMITTED}/spent-saturn-model-${j.id}.json`) : existsSync(`${COMMITTED}/saturn-${j.id}.webp`) || existsSync(`${FINAL}/${j.id}.webp`) || existsSync(`${FINAL}/saturn-${j.id}.webp`));
+const todo = cfg.jobs.filter((j) => !made(j) && (!ONLY.length || ONLY.includes(j.id)));
 // PAID-RUN GUARDS: saturn-jobs.json "approved" must be true (owner OK, set in a commit) and a paid run needs an explicit id list (ANIMALS=saturnA,saturnB,...)
 if (!DRY && cfg.approved !== true) throw new Error('saturn-jobs.json approved is not true: the owner has not approved spending yet');
 if (!DRY && !ONLY.length) throw new Error('a paid saturn run needs ANIMALS=<comma list of job ids>');

@@ -1,8 +1,8 @@
 {
  "approved": true,
  "totalCapYen": 400,
- "perRunCapYen": 100,
- "note": "SATURN concept pass, HYBRID. Owner budget 400 yen total. Batch 1 (saturnH1,H2,H3,I,N): Bati-trike sheet+heroes, orb icons, gameplay. Batch 2 (saturnJ,K,L,M): house, mini plaza, course kit, sky. Earlier saturnA-G are made. approved stays false in the committed file; the coordinator flips it per run.",
+ "perRunCapYen": 150,
+ "note": "SATURN concept pass, HYBRID. Owner budget 400 yen total. Batch 1 (saturnH1,H2,H3,I,N): Bati-trike sheet+heroes, orb icons, gameplay. Batch 2 (saturnJ,K,L,M): house, mini plaza, course kit, sky. Earlier saturnA-G are made. approved stays false in the committed file; the coordinator flips it per run. | Tripo jobs saturnT1 (needs saturnH4 image + split first), saturnT2, saturnT3; one job per run.",
  "jobs": [
   {
    "id": "saturnA",
@@ -258,6 +258,59 @@
    ],
    "estYen": 8.6,
    "note": "sky/rings backdrop portrait"
+  },
+  {
+   "id": "saturnH4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference picture: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Draw ONE character TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of the BODY ONLY of the pink Bati-trike of the reference picture (same chubby glossy pink jelly body with its smiling face, curl tuft on top, two tiny pink fin-ears, the cream cushion seat with its cream edge band, the round pearl side badge). REMOVE everything else: NO wheels at all (leave smooth round empty wheel arches / wheel wells in the body, one at the front under the face and one on each side at the back, with nothing in them, not even axles), NO handlebar, NO brass horn, NO headlamp, NO stand and NO ground contact: the body simply floats a little above the ground with a faint soft contact shadow under it. Plain flat warm cream background, no scenery, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective), each view complete and inside the picture with wide margins. NO glow, NO bloom, NO neon, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refH1.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Bati-trike BODY ONLY (no wheels/horn/handlebar) turnaround, input views for Tripo saturnT1"
+  },
+  {
+   "id": "saturnT1",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/trike-body-front.jpg",
+    "scripts/profileart/saturn-refs/views/trike-body-side.jpg",
+    "scripts/profileart/saturn-refs/views/trike-body-back.jpg"
+   ],
+   "faceLimit": 6000,
+   "estYen": 46.5,
+   "note": "Bati-trike body only; views = split of saturnH4 (run: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnH4.webp scripts/profileart/saturn-refs/views/trike-body row3 front,side,back) BEFORE dispatching"
+  },
+  {
+   "id": "saturnT2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/house-front.jpg",
+    "scripts/profileart/saturn-refs/views/house-side.jpg",
+    "scripts/profileart/saturn-refs/views/house-back.jpg"
+   ],
+   "faceLimit": 6000,
+   "estYen": 46.5,
+   "note": "My Record gramophone house incl. brass horn; views = split of saturnJ (front, side, back; top view house-top.jpg not sent); record disc + boardwalk stay procedural (cutbelow in cleanup)"
+  },
+  {
+   "id": "saturnT3",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/plaza-front.jpg",
+    "scripts/profileart/saturn-refs/views/plaza-side.jpg"
+   ],
+   "faceLimit": 4000,
+   "estYen": 46.5,
+   "note": "favourite-record mic cottage; views = split of saturnK (front, side); the round record base stays procedural (cleanup --cutbelow)"
   }
  ]
 }
