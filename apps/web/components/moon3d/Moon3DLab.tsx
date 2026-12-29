@@ -23,6 +23,8 @@ import { CREAM, FONT, INK } from '@/components/moon/art';
 import { UnreadMark } from '@/components/moonmark/UnreadMark';
 import { ANCHOR, markScale } from '@/components/moonmark/unreadMark';
 import { BluenaButton } from '@/components/moon/Bluena';
+import { linkSofaToShelf, emptyShelf } from '@/lib/bluena/sofaLink';
+import { bluenaIsCore } from '@/lib/bluena/store';
 import { ChatThread as ChatView } from '@/components/moon/ChatThread';
 import { preloadSofaAssets } from './SofaModel';
 import { loadShellGlb } from './shellGlb';
@@ -190,6 +192,9 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
     el.style.transform = b ? b.transform : 'none';
   }, []);
   const wref = useRef<MoonWorld | null>(null);
+  /** the sofa dome <-> the member's Bluena shelf (core on): lib/bluena/sofaLink.ts */
+  const sofaLinkRef = useRef<ReturnType<typeof linkSofaToShelf> | null>(null);
+  const sofaCore = useMemo(() => coreOn && bluenaIsCore(), [coreOn]);
   const arrivalPlayedRef = useRef(false); // the Moon arrival plays once per page (a rebuilt world does not replay it)
   const [friends, setFriends] = useState<ChatRingFriend[]>([]);
   const friendsRef = useRef<ChatRingFriend[]>([]);
@@ -211,6 +216,8 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
   const [colUi, setColUi] = useState<{ folder: BrowseFolder; item: BrowseItem; anchor: { x: number; y: number; size: number }; bounds: { x: number; y: number; w: number; h: number } } | null>(null);
   const closeCol = useCallback(() => { setColUi(null); wref.current?.browser?.setColumn(null); }, []);
   useEffect(() => { if (phase !== 'seated' && colUi) closeCol(); }, [phase, colUi, closeCol]);
+  // sitting down shows the shelf as it is NOW (a keep on a planet / a picture made in the Bati chat since the last time)
+  useEffect(() => { if (phase === 'seated') void sofaLinkRef.current?.refresh(); }, [phase]);
   // the first tap anywhere (also the one that opens a chat) starts the chat babble's audio (iOS needs a gesture); nothing plays before that
   useEffect(() => installBabbleUnlock(), []);
   const [skyWide, setSkyWide] = useState(false);
@@ -541,7 +548,9 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
       pics: BLUENA_ITEMS.slice(0, 6).map((b) => b.img),
       browse: {
         sky: { onPick: (id) => pickRef.current(id), onLocked: () => setLockedNote((n) => n + 1), startId: lastDomePlanet },
-        source: params.get('browse') === 'arc' ? null : mockCollection(Number(params.get('mockfolders')) || 5),
+        // with the core on the sofa's dome is the member's REAL Bluena shelf (the same store as the shelf that follows them): starts empty, filled by lib/bluena/sofaLink.ts; off = the lab's mock
+        source: params.get('browse') === 'arc' ? null : sofaCore ? emptyShelf() : mockCollection(Number(params.get('mockfolders')) || 5),
+        onLibrary: (p, n) => sofaLinkRef.current?.onLibrary(p, n),
         reduced,
         pl: TYPES[1],
         onEvent: (e) => {
@@ -586,10 +595,11 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
       if (lastDomePlanet !== 'moon') w.setDomePlanet(lastDomePlanet);
       if (w.phase() !== 'plaza') { phaseRef.current = w.phase(); setPhase(w.phase()); onPhaseChangeRef.current?.(w.phase()); } // ?dome=1 starts seated: no transition event comes
       setLoaded(true);
+      if (sofaCore && w.browser) { sofaLinkRef.current?.stop(); const l = linkSofaToShelf(() => wref.current?.browser ?? null); sofaLinkRef.current = l; void l.refresh(); }
       void loadPad(false);
       (window as unknown as { __moon3d: unknown }).__moon3d = { world: w, tap: (t: Target) => applyTapRef.current(t) };
     });
-    return () => { gone = true; w?.dispose(); wref.current = null; try { window.dispatchEvent(new CustomEvent('moonArrival', { detail: { busy: false } })); } catch { /* no window */ } };
+    return () => { gone = true; sofaLinkRef.current?.stop(); sofaLinkRef.current = null; w?.dispose(); wref.current = null; try { window.dispatchEvent(new CustomEvent('moonArrival', { detail: { busy: false } })); } catch { /* no window */ } };
   }, [light, params, reduced, placement, coreOn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const closeThread = () => {
