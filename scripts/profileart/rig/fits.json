@@ -416,7 +416,8 @@
   },
   "radii": {
    "ear": 0.1
-  }
+  },
+  "legacyArm": true
  },
  "wolf": {
   "x0": -0.002,
