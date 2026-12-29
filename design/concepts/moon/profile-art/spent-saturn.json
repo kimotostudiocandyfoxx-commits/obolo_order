@@ -1,0 +1,49 @@
+{
+ "yen": 64.11,
+ "totalCapYen": 80,
+ "perRunCapYen": 60,
+ "entries": [
+  {
+   "id": "saturnA",
+   "kind": "image",
+   "yen": 7.79,
+   "usd": 0.050282
+  },
+  {
+   "id": "saturnB",
+   "kind": "image",
+   "yen": 10.95,
+   "usd": 0.070674
+  },
+  {
+   "id": "saturnC",
+   "kind": "image",
+   "yen": 9.05,
+   "usd": 0.058384
+  },
+  {
+   "id": "saturnE",
+   "kind": "image",
+   "yen": 7.78,
+   "usd": 0.050207
+  },
+  {
+   "id": "saturnD",
+   "kind": "image",
+   "yen": 8.66,
+   "usd": 0.055859
+  },
+  {
+   "id": "saturnF",
+   "kind": "image",
+   "yen": 10.05,
+   "usd": 0.064853
+  },
+  {
+   "id": "saturnG",
+   "kind": "image",
+   "yen": 9.83,
+   "usd": 0.063443
+  }
+ ]
+}

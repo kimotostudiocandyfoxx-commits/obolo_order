@@ -1,0 +1,8 @@
+cat      v 0.5  contact 0.63 slide mean 0.0 p95 0.0 max 3.0 px/s @iPhone front | temple max 0.33
+cat      v 1    contact 0.63 slide mean 0.0 p95 0.0 max 4.9 px/s @iPhone front | temple max 0.55
+cat      v 1.7  contact 0.63 slide mean 0.1 p95 0.0 max 4.0 px/s @iPhone front | temple max 0.45
+cat      v 2.6  contact 0.41 slide mean 0.0 p95 0.0 max 3.1 px/s @iPhone front | temple max 0.35
+dog      v 0.5  contact 0.63 slide mean 0.0 p95 0.0 max 3.0 px/s @iPhone front | temple max 0.33
+dog      v 1    contact 0.63 slide mean 0.0 p95 0.0 max 4.9 px/s @iPhone front | temple max 0.55
+dog      v 1.7  contact 0.63 slide mean 0.1 p95 0.0 max 4.0 px/s @iPhone front | temple max 0.45
+dog      v 2.6  contact 0.41 slide mean 0.0 p95 0.0 max 3.1 px/s @iPhone front | temple max 0.35
