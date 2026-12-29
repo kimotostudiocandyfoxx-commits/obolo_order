@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "loadMs": 412.59999999962747,
+  "updateMsPerFrame": 0.1550000000046566,
+  "perRiderMs": 0.1550000000046566,
+  "calls": 1,
+  "tris": 10921,
+  "geometries": 1,
+  "textures": 6
+ },
+ {
+  "n": 4,
+  "loadMs": 1113.4000000003725,
+  "updateMsPerFrame": 0.2574999999953434,
+  "perRiderMs": 0.06437499999883585,
+  "calls": 16,
+  "tris": 50291,
+  "geometries": 10,
+  "textures": 31
+ },
+ {
+  "n": 12,
+  "loadMs": 3108.7999999998137,
+  "updateMsPerFrame": 0.6875,
+  "perRiderMs": 0.057291666666666664,
+  "calls": 56,
+  "tris": 156138,
+  "geometries": 41,
+  "textures": 104
+ }
+]
