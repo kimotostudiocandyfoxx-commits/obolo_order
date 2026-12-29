@@ -5,6 +5,7 @@
 // All colour maths runs on raw sRGB bytes (textures are sampled with NoColorSpace and the result is written without the colour-space chunk),
 // so the shader can be checked against the CPU recolour byte for byte. Pure three.js: no React, no app state.
 import * as THREE from 'three';
+import { HEM } from '@/lib/profile/robePattern';
 
 export type Tint = { L: number; C: number; h: number };
 /** index = region id (0 = fixed, 1 robe, 2 trim, 3 boot, 4 ear, 5 forehead, 6 cheek, 7 blush, 8 tail) */
@@ -23,8 +24,10 @@ uniform vec3 uOvTint;
 uniform float uShade;
 uniform vec2 uOutline;
 uniform vec3 uLightDir;
+uniform vec3 uHem; uniform vec3 uHemY;
 varying vec2 vUv;
 varying vec3 vN;
+varying float vY;
 const float PI = 3.14159265358979;
 vec3 toLin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }
 vec3 toSrgb(vec3 v) { v = clamp(v, 0.0, 1.0); return mix(v * 12.92, 1.055 * pow(v, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), v)); }
@@ -79,7 +82,9 @@ void main() {
       vec3 ref = uSrc[k];
       float wk = wk0 * smoothstep(ref.x - uOutline.x, ref.x - uOutline.y, L);
       if (wk <= 0.0) continue;
-      vec3 n = regionTarget(L, lab.y, lab.z, ref, uTint[k]);
+      vec3 tk = uTint[k];
+      if (k == 1 && uHemY.z > 0.5) tk = mix(uHem, tk, smoothstep(uHemY.x, uHemY.y, vY));
+      vec3 n = regionTarget(L, lab.y, lab.z, ref, tk);
       dl += wk * (n - lab); wsum += wk;
     }
     if (wsum > 0.0) {
@@ -98,10 +103,10 @@ void main() {
 // Vertex stage. GPU skinning (three's bone texture) when the mesh is a SkinnedMesh (USE_SKINNING is defined by the renderer for those); a plain Mesh draws the bind pose exactly as before.
 // Patch points other modules rely on (do not reword): the literal `vec4(position, 1.0)` (waza style morph: it runs on the REST position, before skinning) and `gl_Position =` (mouth decal: reads the rest position / normal).
 const VERT = /* glsl */ `
-varying vec2 vUv; varying vec3 vN;
+varying vec2 vUv; varying vec3 vN; varying float vY;
 #include <skinning_pars_vertex>
 void main() {
-  vUv = uv;
+  vUv = uv; vY = position.y;
   vec3 objectNormal = normal;
   vec3 transformed = (vec4(position, 1.0)).xyz;
   #include <skinbase_vertex>
@@ -113,17 +118,18 @@ void main() {
 
 export type AnimalMaterialOpts = { map: THREE.Texture; maskA: THREE.Texture; maskB: THREE.Texture; maskC: THREE.Texture; stats: (Tint | null)[]; shade?: number; /** outline protection window (lightness below the region mean where the effect fades out; 2D default 0.42 / 0.28, darker 3D bakes use less) */ outline?: { lo: number; hi: number } };
 /** ShaderMaterial: one draw; setTints(...) switches colour without a rebuild. stats = per-region source mean measured on THIS model's albedo (index = region id) */
-export function createAnimalMaterial(o: AnimalMaterialOpts): THREE.ShaderMaterial & { setTints(t: (Tint | null)[]): void; setLook(l: LookTextures | null): void } {
+export function createAnimalMaterial(o: AnimalMaterialOpts): THREE.ShaderMaterial & { setTints(t: (Tint | null)[]): void; setLook(l: LookTextures | null): void; setRobeHem(h: Tint | null): void } {
   for (const t of [o.map, o.maskA, o.maskB, o.maskC]) { t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; }
   const v3 = (): THREE.Vector3[] => Array.from({ length: 9 }, () => new THREE.Vector3());
   const src = v3(), tint = v3(), on = new Array(9).fill(0);
   for (let k = 1; k < 9; k++) { const s = o.stats[k]; if (s) src[k].set(s.L, s.C, s.h); }
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG,
-    uniforms: { uMap: { value: o.map }, uMaskA: { value: o.maskA }, uMaskB: { value: o.maskB }, uMaskC: { value: o.maskC }, uSrc: { value: src }, uTint: { value: tint }, uOn: { value: on }, uShade: { value: o.shade ?? 0 }, uOutline: { value: new THREE.Vector2(o.outline?.lo ?? TUNE.outlineLo, o.outline?.hi ?? TUNE.outlineHi) }, uOvA: { value: o.maskA }, uOvB: { value: o.maskA }, uOvAOn: { value: 0 }, uOvBOn: { value: 0 }, uOvTint: { value: new THREE.Vector3() }, uLightDir: { value: new THREE.Vector3(0.35, 0.6, 0.72).normalize() } },
+    uniforms: { uMap: { value: o.map }, uMaskA: { value: o.maskA }, uMaskB: { value: o.maskB }, uMaskC: { value: o.maskC }, uSrc: { value: src }, uTint: { value: tint }, uOn: { value: on }, uShade: { value: o.shade ?? 0 }, uOutline: { value: new THREE.Vector2(o.outline?.lo ?? TUNE.outlineLo, o.outline?.hi ?? TUNE.outlineHi) }, uOvA: { value: o.maskA }, uOvB: { value: o.maskA }, uOvAOn: { value: 0 }, uOvBOn: { value: 0 }, uOvTint: { value: new THREE.Vector3() }, uLightDir: { value: new THREE.Vector3(0.35, 0.6, 0.72).normalize() }, uHem: { value: new THREE.Vector3() }, uHemY: { value: new THREE.Vector3(HEM.y0, HEM.y1, 0) } },
     side: THREE.FrontSide,
-  }) as THREE.ShaderMaterial & { setTints(t: (Tint | null)[]): void; setLook(l: LookTextures | null): void };
+  }) as THREE.ShaderMaterial & { setTints(t: (Tint | null)[]): void; setLook(l: LookTextures | null): void; setRobeHem(h: Tint | null): void };
   mat.setTints = (t) => { for (let k = 1; k < 9; k++) { const x = t[k], s = o.stats[k]; if (x && s) { tint[k].set(x.L, x.C, x.h); on[k] = 1; } else on[k] = 0; } };
+  mat.setRobeHem = (h) => { const u = mat.uniforms; u.uHemY.value.z = h ? 1 : 0; if (h) u.uHem.value.set(h.L, h.C, h.h); };
   mat.setLook = (l) => {
     const u = mat.uniforms;
     for (const t of [l?.ovA, l?.ovB]) if (t) { t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.premultiplyAlpha = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; }

@@ -1,0 +1,110 @@
+[
+ {
+  "hero": [
+   0,
+   5.2
+  ],
+  "cam": [
+   0,
+   4.77,
+   11.59
+  ],
+  "boothVisible": true
+ },
+ {
+  "hero": [
+   0,
+   3.6
+  ],
+  "cam": [
+   0,
+   4.77,
+   9.99
+  ],
+  "boothVisible": true
+ },
+ {
+  "hero": [
+   0,
+   2.4
+  ],
+  "cam": [
+   0,
+   4.77,
+   7.97
+  ],
+  "boothVisible": true
+ },
+ {
+  "hero": [
+   0,
+   0.8
+  ],
+  "cam": [
+   0,
+   4.77,
+   7.19
+  ],
+  "boothVisible": true
+ },
+ {
+  "hero": [
+   0,
+   -0.8
+  ],
+  "cam": [
+   0,
+   4.77,
+   5.59
+  ],
+  "boothVisible": true
+ },
+ {
+  "hero": [
+   0,
+   -2.5
+  ],
+  "cam": [
+   0,
+   4.77,
+   4.43
+  ],
+  "boothVisible": true
+ },
+ {
+  "hero": [
+   -1.5,
+   2.4
+  ],
+  "cam": [
+   -1.19,
+   4.77,
+   8.57
+  ],
+  "boothVisible": true
+ },
+ {
+  "hero": [
+   1.5,
+   0.8
+  ],
+  "cam": [
+   0.62,
+   4.77,
+   7.19
+  ],
+  "boothVisible": true
+ },
+ {
+  "hero": [
+   0,
+   -5
+  ],
+  "cam": [
+   0,
+   4.77,
+   1.39
+  ],
+  "boothVisible": true
+ }
+]

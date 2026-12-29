@@ -17,7 +17,7 @@ declare -A ENVS=(
  [dog]="A3D_SYM=1 A3D_ISLAND=1 A3D_STRIPEL=0.06 A3D_STRIPED=0.06"
  [deer]="A3D_SYM=1 A3D_EARX=0.13"
  [koala]="A3D_SYM=1 A3D_ISLAND=1 A3D_STRIPEL=0.04 A3D_STRIPED=0.05"
- [fox]="A3D_SYM=1 A3D_ISLAND=1 A3D_TAILZ=-0.1 A3D_TAILBLUE=0.045 A3D_MIRRORSIDE=-1 A3D_HEADTOP=1 A3D_STRIPEL=0.06 A3D_STRIPED=0.06 A3D_MAROON=1 A3D_MAROONL0=0.42 A3D_MAROONL=0.76 A3D_MAROONC=0.045 A3D_MAROONH=38 A3D_MAROONR=1 A3D_MAROONHALO=4 A3D_MAROONWIN=10 A3D_MAROONFUR=1 A3D_MAROONBODY=0.6")
+ [fox]="A3D_SYM=1 A3D_CHEEKFIX=-0.1175,0.682,0.0007 A3D_ISLAND=1 A3D_TAILZ=-0.1 A3D_TAILBLUE=0.045 A3D_MIRRORSIDE=-1 A3D_HEADTOP=1 A3D_STRIPEL=0.06 A3D_STRIPED=0.06 A3D_MAROON=1 A3D_MAROONL0=0.42 A3D_MAROONL=0.76 A3D_MAROONC=0.045 A3D_MAROONH=38 A3D_MAROONR=1 A3D_MAROONHALO=4 A3D_MAROONWIN=10 A3D_MAROONFUR=1 A3D_MAROONBODY=0.6")
 # geometry fix before the masks: sheep = the stray third paw in one sleeve mouth (box x0,x1,y0,y1,z0,z1 + shrink), see a3d-fixpaw.mjs
 declare -A PAW=()   # (superseded: the stray paw is part of the right sleeve that a3d-mirrorarm replaces; a3d-fixpaw.mjs is kept for reference)
 # geometry fix AFTER the masks / looks: sheep = the crumpled right sleeve (+ stray third paw) replaced by the mirror of the left sleeve (box x0,x1,y0,y1,z0,z1 margin), see a3d-mirrorarm.mjs / PROFILE-3D.md section 7d
@@ -28,6 +28,8 @@ declare -A CLASP=([cat]="1")
 declare -A TAIL=([cat]="1" [dog]="1")
 # geometry fix after everything else: clean chunky off-white boot SOLES (a3d-soles.mjs, PROFILE-3D.md section 7g); the value is extra env for that script (empty = defaults). cat / dog / fox are added when their agents are done: SOLE[cat]="" ...
 declare -A SOLE=([rabbit]="" [sheep]="" [wolf]="" [deer]="" [hamster]="" [koala]="" [fox]="")
+# fox only, LAST (after the sole): seven more procedural tails next to the Tripo tail = EIGHT (a3d-tails8.mjs, PROFILE-3D.md section 7k); rig/build.mjs binds them to the shared tail bones
+declare -A TAILS8=([fox]="1")
 # after the bake: node scripts/profileart/a3d-publish.mjs, then re-rig the animals (soles take their skin weights from the boot wall):  RIG_SRC=<dir with the plain published GLBs> node scripts/profileart/rig/build.mjs <out> <animals>
 mkdir -p $W/out $W/base
 for a in $A; do
@@ -41,5 +43,6 @@ for a in $A; do
   if [ -n "${CLASP[$a]}" ]; then node scripts/profileart/a3d-clasp.mjs $W/out/$a.glb $W/out/$a.clasp.glb > $W/out/$a.clasp.log && mv $W/out/$a.clasp.glb $W/out/$a.glb; fi
   if [ -n "${TAIL[$a]}" ]; then node scripts/profileart/a3d-tail.mjs $a $W/out/$a.glb $W/out $W/out/$a.tail.glb $W/out > $W/out/$a.tail.log && mv $W/out/$a.tail.glb $W/out/$a.glb; fi
   if [ "${SOLE[$a]+x}" ]; then env A3D_SOLE_MASKS=$W/out ${SOLE[$a]} node scripts/profileart/a3d-soles.mjs $W/out/$a.glb $W/out/$a.sole.glb $a > $W/out/$a.sole.log && mv $W/out/$a.sole.glb $W/out/$a.glb; fi
+  if [ -n "${TAILS8[$a]}" ]; then node scripts/profileart/a3d-tails8.mjs $W/out/$a.glb $W/out $W/out/$a.t8.glb $W/out > $W/out/$a.tails8.log && mv $W/out/$a.t8.glb $W/out/$a.glb; fi
   echo "$a done"
 done

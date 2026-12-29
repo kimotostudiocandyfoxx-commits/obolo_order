@@ -1,21 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { CADENCE_CAP, WALK_DEFAULT, WalkDriver, figureScaleOf, naturalCadence, walkVariantOf, wrapPi } from './walkRig';
+import { CADENCE_CAP, WALK_DEFAULT, WalkDriver, figureScaleOf, gaitScaleOf, naturalCadence, walkVariantOf, wrapPi } from './walkRig';
 import { GATE_SPEED_K, HALL_SPEED_K } from './hall';
 
 describe('walk variants', () => {
-  it('?walk= picks A or B, A is the default', () => {
-    expect(WALK_DEFAULT).toBe('A');
-    expect(walkVariantOf('')).toBe('A');
+  it('?walk= picks A, B or C, C is the default', () => {
+    expect(WALK_DEFAULT).toBe('C');
+    expect(walkVariantOf('')).toBe('C');
+    expect(walkVariantOf('?walk=c')).toBe('C');
+    expect(walkVariantOf('?walk=zzz')).toBe('C');
     expect(walkVariantOf('?walk=B')).toBe('B');
     expect(walkVariantOf('?x=1&walk=b')).toBe('B');
     expect(walkVariantOf('?walk=a')).toBe('A');
-    expect(walkVariantOf('?walk=zzz')).toBe('A');
   });
   it('A draws the figure K times larger, B keeps its size', () => {
     expect(figureScaleOf('A', HALL_SPEED_K)).toBe(1.8);
     expect(figureScaleOf('A', GATE_SPEED_K)).toBe(1.8); // capped: 2.36 would be a third of the screen high
     expect(figureScaleOf('B', GATE_SPEED_K)).toBe(1);
     expect(figureScaleOf('A', 0.5)).toBe(1);
+    // C: a little smaller than A in the hall, capped at 1.5 at the gate, B's quick feet via the gait scale
+    expect(figureScaleOf('C', HALL_SPEED_K)).toBeCloseTo(1.5, 3);
+    expect(figureScaleOf('C', HALL_SPEED_K)).toBeLessThan(figureScaleOf('A', HALL_SPEED_K));
+    expect(figureScaleOf('C', GATE_SPEED_K)).toBe(1.5); // the cap
+    expect(figureScaleOf('C', 0.5)).toBe(1);
+    expect(gaitScaleOf('C', HALL_SPEED_K)).toBeCloseTo(1.5, 3);
+    expect(gaitScaleOf('A', HALL_SPEED_K)).toBe(1); expect(gaitScaleOf('B', HALL_SPEED_K)).toBe(1);
   });
   it('A puts the walking speed back to the Moon pace in figure heights, B keeps the fast one', () => {
     // the Moon plaza: 1.737 world units/s walking with a 1.257 unit hero = 1.38 figure heights/s (speed-compare.mjs: heroLengthsPerSec 1.382, run 2.125)
@@ -28,6 +36,21 @@ describe('walk variants', () => {
       expect(dB.v).toBeCloseTo(moonH * K, 6);
       expect(dB.v).toBeGreaterThan(2.4);
     }
+  });
+});
+
+describe('C: the same quick feet as B in a larger figure', () => {
+  it('cadence and run mix follow the natural-size speed (v * scale); the stride in figure heights is 1 / scale of B\'s', async () => {
+    const { gaitParams, runMixOf } = await import('@/lib/animal3d-rig/gait');
+    const d = { L1: 0.3, L2: 0.3 } as never;
+    const gs = figureScaleOf('C', HALL_SPEED_K);
+    for (const vB of [2.58, 3.87]) {
+      const gB = gaitParams(vB, runMixOf(vB), d), gC = gaitParams(vB / gs, runMixOf(vB / gs, gs), d, gs);
+      expect(gC.f).toBeCloseTo(gB.f, 6); expect(runMixOf(vB / gs, gs)).toBeCloseTo(runMixOf(vB), 6);
+      expect(gC.halfStride * gs).toBeCloseTo(gB.halfStride, 6);
+    }
+    expect(gaitParams(3.87 / gs, 1, d, gs).f).toBeGreaterThan(5); // 5.2 Hz running
+    expect(gaitParams(1, 0, d).f).toBe(gaitParams(1, 0, d, 1).f); // gs = 1 is the old gait
   });
 });
 
@@ -74,5 +97,18 @@ describe('the hall with the fitting booth', () => {
       for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a > nx || b > nz) continue; const k = a * 10000 + b; if (seen.has(k) || !ok(a, b)) continue; seen.add(k); q.push([a, b]); }
     }
     expect(minZ).toBeLessThan(-5); // the dais rim (the rocket's stand) is reached
+  });
+});
+
+describe('the booth and the overhead follow camera', () => {
+  it('hides the booth while the dome is between the camera and the walker or the camera is inside it, not at the curtain', async () => {
+    const { boothInTheWay } = await import('@/components/temple/fp/fittingRoom');
+    // the recorded follow camera: y 4.77, 6.4 north of the hero (hero z 5.2 / 4.2 / 0.8 / -2.5 / -5 -> cam z 11.6 / 10.0 / 7.2 / 4.4 / 1.4)
+    expect(boothInTheWay(0, 4.77, 11.6, 0, 5.2)).toBe(false); // the hero steps out of the booth: the booth stays
+    expect(boothInTheWay(0, 4.77, 10.6, 0, 4.2)).toBe(false); // at the curtain (the walkers' solids keep them out of z < 3.4)
+    expect(boothInTheWay(0, 4.77, 7.2, 0, 0.8)).toBe(true); // the dome stands between
+    expect(boothInTheWay(0, 4.77, 4.4, 0, -2.5)).toBe(true); // the camera is inside the box
+    expect(boothInTheWay(0, 4.77, 1.4, 0, -5)).toBe(false); // the camera has left the box to the south
+    expect(boothInTheWay(2.6, 4.77, 7.2, 2.6, 0.8)).toBe(false); // beside the booth: nothing in the way
   });
 });
