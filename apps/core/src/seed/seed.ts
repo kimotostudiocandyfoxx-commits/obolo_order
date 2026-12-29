@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Db } from '../db/db';
+import { memberOshi } from '../db/schema-collect';
 import { blocks, friendships, media, plazas, users, works, workVersions } from '../db/schema';
 import { uuidv5 } from '../ids';
 import { INSIDE_COUNT, hashStr, setSongTitles, castPic, flyingPlan, insidePlan, mockPriceOf, ringNameOf, showPic } from './mockAlign';
@@ -111,6 +112,13 @@ const SONG_SOURCE = 'dj-demo/mercury-pop.mp3';
 /** the friend graph of the viewer (mutual rows) + the one-way request and the block (SEED-PLAN.md) */
 export const VIEWER_FRIENDS = ['mio', 'sola', 'nagi', 'kana', 'tomo', 'rin', 'poro', 'hana', 'kou', 'mugi', 'sen', 'yoru', 'yuu', 'ban'] as const;
 export const VIEWER_STRANGERS = ['haru', 'mina', 'yuki', 'riku', 'aoi', 'mei', 'ren', 'ibu', 'kuro', 'mizu', 'yuzu', 'pochi', 'taro'] as const;
+/**
+ * Person oshi (migration 0025, OWNER decision 2026-12-29: oshi includes people). The viewer oshi'd: `kuro mizu pochi` (open strangers: appear, relation 'oshi'), `and three that must show NOTHING: `ibu` (turned ダチのみ on after being followed: dormant), `ban` (blocked), `yuu` (closed account).
+ * `mei aoi ren` oshi the VIEWER (they do not become visible to the viewer); kuro and mizu oshi each other; mio oshis kuro.
+ */
+export const VIEWER_OSHI_PEOPLE = ['kuro', 'mizu', 'pochi', 'ibu', 'ban', 'yuu'] as const;
+export const VIEWER_OSHI_VISIBLE = ['kuro', 'mizu', 'pochi'] as const;
+export const OSHI_PAIRS: [string, string][] = [...VIEWER_OSHI_PEOPLE.map((k): [string, string] => ['viewer', k]), ['aoi', 'viewer'], ['mei', 'viewer'], ['ren', 'viewer'], ['kuro', 'mizu'], ['mizu', 'kuro'], ['mio', 'kuro']];
 /** shown to the viewer around the tree: the friends that are active, not blocked, with works */
 export const VIEWER_HIDDEN = ['yuu', 'ban', 'pen'] as const;
 
@@ -252,6 +260,8 @@ export async function seedTest(db: Db, o: { now?: Date; publicDir?: string | nul
       result.friendships++;
     }
   }
+  // person oshi: one-direction follows (nobody is told; the followed member has no list of followers)
+  for (const [a, b] of OSHI_PAIRS) await db.insert(memberOshi).values({ userId: seedId(`user:${a}`), oshiId: seedId(`user:${b}`), test: true, createdAt: new Date(now.getTime() - 3 * 24 * HOUR) }).onConflictDoNothing();
   // asked but not accepted (one row, 'requested'): pen -> viewer
   await db.insert(friendships).values({ userId: seedId('user:pen'), friendId: seedId('user:viewer'), status: 'requested', test: true, createdAt: now }).onConflictDoNothing();
   // the viewer blocked ban (a former friend)

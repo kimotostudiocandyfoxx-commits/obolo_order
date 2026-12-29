@@ -22,6 +22,8 @@ export interface OrbCandidate {
   postedAt: number;
   /** the author is one of the viewer's mutual ダチ */
   friend: boolean;
+  /** the author is a PERSON the viewer oshi'd (and may see now): treated like a friend for the stranger rules, source 'oshi' */
+  oshiPerson?: boolean;
 }
 export interface ComposeViewer {
   id: string;
@@ -89,10 +91,10 @@ export function composeRows(now: Date | number, candidates: readonly OrbCandidat
   const all = eligible(nowMs, candidates, seen, viewer.id);
 
   const used = new Set<string>();
-  const isStrangerHidden = (c: OrbCandidate) => !c.friend && STRANGER_HIDDEN_GENRES.includes(c.genre);
+  const isStrangerHidden = (c: OrbCandidate) => !c.friend && !c.oshiPerson && STRANGER_HIDDEN_GENRES.includes(c.genre);
   /** which voices a slot may draw from */
   const inPool = (src: OrbSource, c: OrbCandidate): boolean =>
-    src === 'friend' ? c.friend : src === 'oshi' ? viewer.oshiGenres.has(c.genre) : !c.friend && !isStrangerHidden(c) && !viewer.oshiGenres.has(c.genre);
+    src === 'friend' ? c.friend : src === 'oshi' ? viewer.oshiGenres.has(c.genre) || !!c.oshiPerson : !c.friend && !c.oshiPerson && !isStrangerHidden(c) && !viewer.oshiGenres.has(c.genre);
 
   const authorCount = new Map<string, number>(); // orbs served per author in this composition (round-robin)
   const lastRow = new Map<string, number>(); // the last row an author appeared in

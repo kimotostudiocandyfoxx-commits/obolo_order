@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, ne, notInArray, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, ne, notInArray, or, sql } from 'drizzle-orm';
 import { MY_PLAZA_CAP, growthStage, isPlanetOpen, type AroundDto, type PlanetId, type PlazaDto, type PlazaPatchBody, type Relation } from '@obolo/core-types';
 import { isOnline } from '../auth/users';
 import type { Db } from '../db/db';
@@ -8,6 +8,8 @@ import { recordEvent } from '../obs/events';
 import { effectiveFriendsOnly, mayEnter, viewerRelation } from '../relation';
 import { insideCount, listFlying, listInside, type WorksDeps } from '../works/service';
 import { lookOfRow } from '../chat/look';
+import { activeOshiIds } from '../oshi/service';
+import { memberOshi } from '../db/schema-collect';
 
 export interface PlazaDeps extends WorksDeps {
   db: Db;
@@ -113,32 +115,52 @@ export async function listPlazas(d: PlazaDeps, viewerId: string, planet: PlanetI
 }
 
 /**
- * GET /v1/me/around?planet=: who and what is "around my tree" for the viewer: ONLY the viewer's mutual friends (blocked pairs, closed accounts and, outside the core-test environment, test rows never),
- * each with the works still flying (posted < 88 h ago, newest first) and the number of works inside. Strangers never appear here, whatever their ダチのみ switch says (a stranger's open plaza is
- * reachable by its own address, it is not part of "my" Jupiter). A friend's room (the works past 88 h) is read with GET /v1/plazas/:userId/:planet/works. Oshi: see SEED-PLAN.md (no per-member follow exists).
+ * GET /v1/me/around?planet=: who and what is "around my tree" for the viewer: the viewer's mutual friends (relation 'friend') FIRST, then the people the viewer oshi'd (relation 'oshi', newest first like the old API's 推し list;
+ * added; only while their plaza is open to the viewer). Blocked pairs, closed accounts and, outside the core-test environment, test rows never. Each has the works still flying (posted < 88 h ago,
+ * newest first) and the number of works inside. A stranger who is neither friend nor oshi never appears, whatever their ダチのみ switch says (their open plaza is reachable by its own address, it is
+ * not part of "my" Jupiter). The room (works past 88 h) is read with GET /v1/plazas/:userId/:planet/works.
  */
-export async function aroundFriends(d: PlazaDeps, viewerId: string, planet: PlanetId, limit = 50): Promise<AroundDto> {
+export async function aroundFriends(d: PlazaDeps, viewerId: string, planet: PlanetId, limit = 100): Promise<AroundDto> {
   const blockedRows = await d.db.select({ a: blocks.blockerId, b: blocks.blockedId }).from(blocks).where(or(eq(blocks.blockerId, viewerId), eq(blocks.blockedId, viewerId)));
   const hidden = new Set(blockedRows.map((r) => (r.a === viewerId ? r.b : r.a)));
+  const guard = d.testRows === false ? eq(users.test, false) : undefined;
   const rows = await d.db
-    .select({ u: users, at: friendships.createdAt })
+    .select({ u: users })
     .from(friendships)
     .innerJoin(users, eq(users.id, friendships.friendId))
-    .where(and(eq(friendships.userId, viewerId), eq(friendships.status, 'mutual'), eq(users.status, 'active'), d.testRows === false ? eq(users.test, false) : undefined))
+    .where(and(eq(friendships.userId, viewerId), eq(friendships.status, 'mutual'), eq(users.status, 'active'), guard))
     .orderBy(asc(friendships.createdAt), asc(friendships.friendId));
+  const oshiIds = new Set(await activeOshiIds(d, viewerId));
   const now = d.clock();
-  const items: AroundDto['friends'] = [];
-  for (const { u } of rows) {
-    if (hidden.has(u.id) || u.id === viewerId) continue;
-    if (items.length >= limit) break;
-    // a friend whose own mutual row is missing (a half-deleted pair) is not a friend
-    if ((await viewerRelation(d.db, viewerId, u.id)) !== 'dachi') continue;
+  const items: AroundDto['members'] = [];
+  const seen = new Set<string>();
+  const push = async (u: UserRow, relation: 'friend' | 'oshi') => {
+    seen.add(u.id);
     items.push({
-      userId: u.id, displayName: u.displayName, memberColor: (u.memberColor as PlazaDto['memberColor']) ?? null, ...lookOfRow(u, d.mediaBase),
+      userId: u.id, displayName: u.displayName, memberColor: (u.memberColor as PlazaDto['memberColor']) ?? null, ...lookOfRow(u, d.mediaBase), relation,
       online: isOnline(u.lastSeenAt, now), insideCount: await insideCount(d, u.id, planet, false), flying: await listFlying(d, { ownerId: u.id, planet, self: false }),
     });
+  };
+  for (const { u } of rows) {
+    if (hidden.has(u.id) || u.id === viewerId || items.length >= limit) continue;
+    // a friend whose own mutual row is missing (a half-deleted pair) is not a friend
+    if ((await viewerRelation(d.db, viewerId, u.id)) !== 'dachi') continue;
+    await push(u, 'friend');
   }
-  return { planet, friends: items };
+  // then the people the viewer oshi'd (newest first, like the old API): only while their plaza is open to the viewer; a stranger who is NOT oshi'd never gets here
+  if (oshiIds.size) {
+    const orows = await d.db
+      .select({ u: users })
+      .from(memberOshi)
+      .innerJoin(users, eq(users.id, memberOshi.oshiId))
+      .where(and(eq(memberOshi.userId, viewerId), eq(users.status, 'active'), guard))
+      .orderBy(desc(memberOshi.createdAt), desc(memberOshi.oshiId));
+    for (const { u } of orows) {
+      if (seen.has(u.id) || !oshiIds.has(u.id) || items.length >= limit) continue;
+      await push(u, 'oshi');
+    }
+  }
+  return { planet, members: items };
 }
 
 /** the If-Match / ETag value: the plaza's version, with or without quotes */

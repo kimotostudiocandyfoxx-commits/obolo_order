@@ -56,3 +56,31 @@ export type CoreWorksPage = { items: CoreWork[]; nextCursor: string | null };
 export type CorePlazaList = { planet: string; items: CorePlaza[] };
 /** the error body of every non-2xx answer */
 export type CoreErrorBody = { code: string; message: string };
+
+/**
+ * GET /v1/me/around?planet=jupiter|mercury (core-types AroundDto): the viewer's mutual friends AND the people the viewer oshi'd, each with the works still flying (< 88 h) and the number inside.
+ * `relation` = 'friend' (a friend is always 'friend') or 'oshi'. A stranger never comes. Look fields are the same as the ring / chat member (draw the rider with them).
+ * Types only (nothing reads it yet; the meadow wiring is a later web lane, SEED-PLAN.md section 5).
+ */
+export type CoreAroundRelation = 'friend' | 'oshi';
+export type CoreAroundMember = {
+  userId: string;
+  displayName: string;
+  memberColor: string | null;
+  robeStyle: string | null;
+  avatar: { kind: string; id: string | null } | null;
+  glassesId: string | null;
+  glassesWear: string | null;
+  earsId: string | null;
+  avatarLook?: 'soft' | 'normal' | 'bold' | null;
+  avatarRobe?: 'classic' | 'whitish' | 'ombre' | 'deep' | 'midnight' | null;
+  relation: CoreAroundRelation;
+  online: boolean;
+  /** works inside the member's tree (0..88) */
+  insideCount: number;
+  flying: CoreWork[];
+};
+export type CoreAround = { planet: CorePlanet; members: CoreAroundMember[] };
+/** GET /v1/me/oshi (core-types OshiPeopleDto): the people the viewer follows, newest first (no counts; `friend` marks a friend who is also followed; `open` false = their plaza is closed to the viewer now, shown greyed). PUT / DELETE /v1/me/oshi/:userId follow / unfollow (idempotent; 403 FRIENDS_ONLY or AGE_RESTRICTED under_15 for a stranger; 429). Oshi and friends are separate: following never makes a friend. */
+export type CoreOshiPerson = Omit<CoreAroundMember, 'relation' | 'online' | 'insideCount' | 'flying'> & { open: boolean; friend: boolean };
+export type CoreOshiPeople = { items: CoreOshiPerson[]; max: number };

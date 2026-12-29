@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { resolve } from 'node:path';
 import { eq } from 'drizzle-orm';
 import { AVATAR_ROBE_PATTERNS, AroundDto, MEMBER_COLOR_IDS, PlazaDto, PlazaListDto, AVATAR_LOOK_IDS, FLY_MS, avatarSpecOf, growthStage as growthStageOf } from '@obolo/core-types';
-import { SEED_USERS, VIEWER_FRIENDS, VIEWER_STRANGERS, assertSeedAllowed, seedId, seedTest } from '../src/seed/seed';
+import { SEED_USERS, VIEWER_FRIENDS, VIEWER_OSHI_PEOPLE, VIEWER_OSHI_VISIBLE, VIEWER_STRANGERS, assertSeedAllowed, seedId, seedTest } from '../src/seed/seed';
 import { INSIDE_COUNT, flyingPlan } from '../src/seed/mockAlign';
 import { aroundFriends, listPlazas, loadOwner } from '../src/plazas/service';
 import { users, works } from '../src/db/schema';
@@ -28,8 +28,10 @@ const around = async (viewer: string, planet = 'jupiter') => {
   expect(r.statusCode, r.body).toBe(200);
   return AroundDto.parse(r.json());
 };
-const byKey = (a: AroundDto) => new Map(a.friends.map((f) => [keyOf.get(f.userId)!, f] as const));
+const byKey = (a: AroundDto) => new Map(a.members.map((f) => [keyOf.get(f.userId)!, f] as const));
 const VISIBLE = VIEWER_FRIENDS.filter((k) => !['yuu', 'ban'].includes(k));
+/** strangers the viewer neither befriended nor oshi'd (they may oshi the viewer: that shows the viewer nothing) */
+const NOT_AROUND = VIEWER_STRANGERS.filter((k) => !(VIEWER_OSHI_PEOPLE as readonly string[]).includes(k));
 
 describe('the cast', () => {
   it('has 28+ fictional members with the NEW avatar: all 8 animals, 5 robes, 3 looks, 8 colours; classic robe is stored as NULL', async () => {
@@ -47,12 +49,12 @@ describe('the cast', () => {
   });
 });
 
-describe('around my tree (Jupiter): only the viewer\'s friends', () => {
+describe('around my tree (Jupiter): the viewer\'s friends and oshi people, never a stranger', () => {
   it('lists exactly the active, unblocked, mutual friends - no stranger, no friend-of-friend, no closed / blocked / requested member', async () => {
     const a = await around(V);
     expect(a.planet).toBe('jupiter');
-    expect(new Set(a.friends.map((f) => keyOf.get(f.userId)))).toEqual(new Set(VISIBLE));
-    for (const k of [...VIEWER_STRANGERS, 'yuu', 'ban', 'pen', 'viewer']) expect(a.friends.some((f) => f.userId === id(k)), k).toBe(false);
+    expect(new Set(a.members.map((f) => keyOf.get(f.userId)))).toEqual(new Set([...VISIBLE, ...VIEWER_OSHI_VISIBLE]));
+    for (const k of [...NOT_AROUND, 'yuu', 'ban', 'pen', 'viewer', 'ibu']) expect(a.members.some((f) => f.userId === id(k)), k).toBe(false);
   });
   it('carries each friend\'s look (animal, colour, look, robe) so the rider is drawn without another request', async () => {
     const m = byKey(await around(V));
@@ -78,17 +80,17 @@ describe('around my tree (Jupiter): only the viewer\'s friends', () => {
     expect([m.get('rin')!.flying.length, m.get('rin')!.insideCount]).toEqual([1, 1]); // mercury plan: 5 h flying, 95 h inside
     expect([m.get('kana')!.flying.length, m.get('kana')!.insideCount]).toEqual([0, 0]);
     for (const f of m.values()) for (const x of f.flying) expect(x.planet).toBe('mercury');
-    for (const k of VIEWER_STRANGERS) expect(m.has(k)).toBe(false);
+    for (const k of NOT_AROUND) expect(m.has(k)).toBe(false);
   });
   it('a friend of a friend is not mine: a stranger\'s own tree shows only their friends', async () => {
-    expect([...byKey(await around(id('aoi'))).keys()]).toEqual(['nagi']);
-    expect([...byKey(await around(id('mei'))).keys()]).toEqual(['kana']);
-    expect([...byKey(await around(id('mio'))).keys()].sort()).toEqual(['haru', 'sola', 'viewer']);
+    expect([...byKey(await around(id('aoi'))).keys()].sort()).toEqual(['nagi', 'viewer']); // nagi = friend, viewer = oshi'd by aoi
+    expect([...byKey(await around(id('mei'))).keys()].sort()).toEqual(['kana', 'viewer']);
+    expect([...byKey(await around(id('mio'))).keys()].sort()).toEqual(['haru', 'kuro', 'sola', 'viewer']);
     expect(byKey(await around(V)).has('aoi')).toBe(false); // nagi is my friend, aoi is nagi's
   });
   it('the 12 members of group F are all friends in BOTH directions (a one-way row is not a friend)', async () => {
     const a = await around(id('pen')); // pen asked the viewer, was never accepted: pen has no friends at all
-    expect(a.friends).toEqual([]);
+    expect(a.members).toEqual([]);
   });
 });
 
@@ -96,7 +98,7 @@ describe('the 88 hour border (G13, core level, injected clock)', () => {
   let c: World;
   beforeAll(async () => { c = await makeWorld({ start: '2026-12-20T12:00:00Z' }); await seedTest(c.db, { now: c.clock(), publicDir: null }); });
   afterAll(async () => void (await c.close()));
-  const nagi = async () => AroundDto.parse((await c.get('/v1/me/around?planet=jupiter', V)).json()).friends.find((f) => f.userId === id('nagi'))!;
+  const nagi = async () => AroundDto.parse((await c.get('/v1/me/around?planet=jupiter', V)).json()).members.find((f) => f.userId === id('nagi'))!;
 
   it('the seeded work posted 87.9 h ago: flying at 87:59:59, inside at exactly 88:00:00; a work posted exactly 88 h ago is inside from the start', async () => {
     let n = await nagi();
@@ -117,7 +119,7 @@ describe('the 88 hour border (G13, core level, injected clock)', () => {
     const edge = await c.work(o, 'edge', { postedHoursAgo: 0 });
     const at = async (msAgo: number) => {
       await c.db.update(works).set({ postedAt: new Date(c.clock().getTime() - msAgo) }).where(eq(works.id, edge));
-      const f = AroundDto.parse((await c.get('/v1/me/around?planet=jupiter', V)).json()).friends.find((x) => x.userId === o)!;
+      const f = AroundDto.parse((await c.get('/v1/me/around?planet=jupiter', V)).json()).members.find((x) => x.userId === o)!;
       return [f.flying.length, f.insideCount];
     };
     expect(await at(FLY_MS - 1)).toEqual([1, 0]);
@@ -169,12 +171,12 @@ describe('test rows never leak outside the core-test environment', () => {
   const deps = { db: undefined as never, mediaBase: 'https://media.test', clock: () => new Date('2026-12-20T12:00:00Z'), testRows: false };
   it('with testRows = false (what app.ts sets for every CORE_ENV but test): around, the list and the owner lookup show nothing flagged test', async () => {
     const d = { ...deps, db: w.db };
-    expect((await aroundFriends(d, V, 'jupiter')).friends).toEqual([]);
+    expect((await aroundFriends(d, V, 'jupiter')).members).toEqual([]);
     expect(await listPlazas(d, V, 'jupiter', 50)).toEqual([]);
     await expect(loadOwner(d, V, id('nagi'))).rejects.toMatchObject({ code: 'NOT_FOUND' });
     // the same calls with the test environment's setting see the cast
     const t = { ...d, testRows: true };
-    expect((await aroundFriends(t, V, 'jupiter')).friends.length).toBe(VISIBLE.length);
+    expect((await aroundFriends(t, V, 'jupiter')).members.length).toBe(VISIBLE.length + VIEWER_OSHI_VISIBLE.length);
     expect((await listPlazas(t, V, 'jupiter', 50)).length).toBeGreaterThan(VISIBLE.length);
   });
   it('the app derives it from CORE_ENV, the seed refuses any other environment, and a real-environment sign-up never makes a test row', async () => {

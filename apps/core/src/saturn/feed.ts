@@ -13,6 +13,7 @@ import { rows, uid } from '../chat/sql';
 import { effectiveFriendsOnly, mayEnter } from '../relation';
 import { mediaUrl } from '../works/mapping';
 import { collectWork, type BluenaCtx } from '../bluena/service';
+import { activeOshiIds } from '../oshi/service';
 import { composeRows, type OrbCandidate } from './compose';
 
 /**
@@ -23,6 +24,8 @@ export interface SaturnCtx {
   db: Db;
   clock: () => Date;
   mediaBase: string;
+  /** false = outside the core-test environment: test-flagged members are never followed / shown (app.ts) */
+  testRows?: boolean;
 }
 
 /** the seed changes every 3 hours, so a reload inside a session shows the same road but a later visit a new one */
@@ -92,6 +95,7 @@ const BAND_EDGES: readonly [number, number][] = [[0, 8 * 3600_000], [8 * 3600_00
  * seeded order (md5 of id + seed), so the pool is bounded AND every band is represented without any popularity input.
  */
 async function loadCandidates(c: SaturnCtx, viewerId: string, oshi: readonly SaturnGenreId[], now: Date, seed: string): Promise<Loaded> {
+  const oshiPeople = new Set(await activeOshiIds(c, viewerId));
   const since = new Date(now.getTime() - FLY_MS).toISOString();
   const nowIso = now.toISOString();
   const V = uid(viewerId);
@@ -106,6 +110,8 @@ async function loadCandidates(c: SaturnCtx, viewerId: string, oshi: readonly Sat
   const add = async (q: ReturnType<typeof sql>) => void (await rows<{ id: string }>(c.db, q)).forEach((r) => ids.add(r.id));
   // friends' voices (mutual only)
   await add(sql`${select} AND EXISTS (SELECT 1 FROM friendships f WHERE f.user_id = ${V} AND f.friend_id = w.owner_id AND f.status = 'mutual') ${hashed} LIMIT 300`);
+  // the people the viewer oshi'd (any genre: they are followed like friends); only those whose plaza the viewer may see now (activeOshiIds)
+  if (oshiPeople.size) await add(sql`${select} AND w.owner_id IN (${sql.join([...oshiPeople].map((p) => uid(p)), sql`, `)}) ${hashed} LIMIT 300`);
   // the viewer's 推し genres, from anyone
   if (oshi.length) await add(sql`${select} AND w.genre IN (${sql.join(oshi.map((g) => sql`${g}`), sql`, `)}) ${hashed} LIMIT 300`);
   // recent strangers, per band; ぐち never comes this way
@@ -138,7 +144,8 @@ async function loadCandidates(c: SaturnCtx, viewerId: string, oshi: readonly Sat
     // a stranger is heard only while the author's plaza is open to strangers (the ダチのみ switch, forced on for under-15s)
     if (!friend && !mayEnter('guest', effectiveFriendsOnly(owner, now))) continue;
     const sec = typeof v?.payload.sec === 'number' ? v.payload.sec : typeof (m.meta as { seconds?: unknown }).seconds === 'number' ? (m.meta as { seconds: number }).seconds : 0;
-    candidates.push({ workId: w.id, authorId: owner.id, genre: w.genre, postedAt: w.postedAt.getTime(), friend });
+    const oshiPerson = !friend && oshiPeople.has(owner.id);
+    candidates.push({ workId: w.id, authorId: owner.id, genre: w.genre, postedAt: w.postedAt.getTime(), friend, ...(oshiPerson ? { oshiPerson } : {}) });
     info.set(w.id, {
       workId: w.id,
       author: { userId: owner.id, displayName: owner.displayName, avatarSpec: owner.avatarKind === 'animal' && owner.avatarId && owner.memberColor ? avatarSpecOf({ animal: owner.avatarId, colour: owner.memberColor, look: owner.avatarLook }) : null },
