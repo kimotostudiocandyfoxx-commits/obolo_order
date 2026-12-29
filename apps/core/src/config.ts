@@ -48,6 +48,11 @@ const Env = z.object({
    */
   PROFILE_WRITE_ENABLED: boolFlag,
   /** Stage 3A, both OFF by default (the routes answer FEATURE_DISABLED): COLLECT_CORE_ENABLED = Bluena collect + folders (/v1/me/bluena, /v1/me/collects, /v1/me/collect-folders); PLACE_CORE_ENABLED = placed items (/v1/me/placements) */
+  /**
+   * Saturn (the voice planet, Phase 1 = My Saturn) is CLOSED by default: while off, voice works, the Saturn plaza and the orb feed answer PLANET_NOT_OPEN (404).
+   * Opening it is a per-planet decision (like Jupiter / Mercury); no age tiers exist (deferred until the app is complete).
+   */
+  SATURN_ENABLED: boolFlag,
   COLLECT_CORE_ENABLED: boolFlag,
   PLACE_CORE_ENABLED: boolFlag,
   FACE_PHOTO_ENABLED: boolFlag,

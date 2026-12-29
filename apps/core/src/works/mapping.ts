@@ -1,4 +1,4 @@
-import { flyUntil, isFlying, planetOfKind, type MediaDto, type WorkDto, type WorkKind } from '@obolo/core-types';
+import { flyUntil, isFlying, isSaturnGenreId, planetOfKind, type MediaDto, type WorkDto, type WorkKind } from '@obolo/core-types';
 import type { media, works, workVersions } from '../db/schema';
 
 type WorkRow = typeof works.$inferSelect;
@@ -29,7 +29,7 @@ export function toWorkDto(w: WorkRow, ctx: MapCtx): WorkDto | null {
   const kind = w.kind as WorkKind;
   const v = ctx.versions.get(`${w.id}:${w.currentVersion}`);
   const coverRow = (w.coverMediaId ? ctx.mediaById.get(w.coverMediaId) : undefined) ?? refOf(v, 'cover', ctx);
-  const mainRow = refOf(v, kind === 'song' ? 'audio' : 'main', ctx);
+  const mainRow = refOf(v, kind === 'song' || kind === 'voice' ? 'audio' : 'main', ctx);
   const url = (m: MediaRow | undefined) => (m ? mediaUrl(ctx.mediaBase, m.storageKey) : '');
   let media: MediaDto;
   let cover = url(coverRow);
@@ -48,8 +48,11 @@ export function toWorkDto(w: WorkRow, ctx: MapCtx): WorkDto | null {
       hl: { start: num(hl.start, 0), len: num(hl.len, 12) },
       ...(typeof v?.payload.lyrics === 'string' ? { lyrics: v.payload.lyrics } : {}),
     };
+  } else if (kind === 'voice') {
+    if (!mainRow) return null;
+    media = { t: 'voice', src: url(mainRow), sec: num(v?.payload.sec, 0) };
   } else {
-    return null; // the other six kinds are paused (DECISIONS #4)
+    return null; // the other five kinds are paused (DECISIONS #4)
   }
   const posted = w.postedAt;
   return {
@@ -65,6 +68,7 @@ export function toWorkDto(w: WorkRow, ctx: MapCtx): WorkDto | null {
     publishedAt: posted ? posted.getTime() : null,
     ...(w.categoryId ? { categoryId: w.categoryId } : {}),
     tags: w.tags,
+    ...(kind === 'voice' && isSaturnGenreId(w.genre) ? { genre: w.genre } : {}),
     price: w.priceYen,
     pinned: w.pinned,
     flying: isFlying(posted, ctx.now),

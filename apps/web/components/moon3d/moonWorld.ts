@@ -49,10 +49,10 @@ import { createSummonPad, type PadEvent, type SummonPad } from './SummonPad';
 import type { ShellData } from './shellGlb';
 import { buildRocket, type RocketBuild, type RocketData } from './rocketModel';
 import { createRocketPlay } from './rocketPlay';
-import { createArrivalFigure, type ArrivalFigure } from './arrivalFigure';
+import { createAnimalHero, HERO_FIG_H, type AnimalHero, type HeroSpecIn } from './animalHero';
+import { createAnimalFriends, type AnimalFriends } from './animalFriends';
+import type { AvatarSpec } from '@/lib/avatar/spec';
 import type { ArrEvent } from '@/lib/moon3d/arrival';
-/** the animal's drawn height (scene units) while it walks out of the rocket: the plaza hero's own height, so the hand-off does not change the size (measured: `world.heroHeight()`) */
-const ARRIVAL_FIG_H = 1.15;
 import { createRocketFx, type RocketFx } from './rocketFx';
 import { POOF, poofSpots } from '@/lib/moon3d/poof';
 import { getBrushCover, type BrushCover } from './brushCover';
@@ -137,6 +137,11 @@ export type WorldOpts = {
   /** ?place=1: the placed decorative items (components/moon3d/placementWorld.ts); omitted / null = the plaza is exactly as before */
   place?: { controller: PlacementController; catalog: Catalog; reduced: boolean } | null;
   /** the Moon ARRIVAL (lib/moon3d/arrival.ts; the rocket from the Earth Temple lands, the animal walks out, the controls come): omitted = the plaza opens as usual. `spec` = the user's animal x colour x look x robe (null = the plaza's own hero walks out) */
+  /** the unified 3D ANIMAL hero (lib/avatar/load.ts: animal x colour x look x robe; Moon hero lane): the plaza hero IS this animal, skeleton-driven (also the figure that walks out of the arrival's rocket). null / omitted = the kit's Moon body with the member's head (legacy avatars, no profile); a failed load falls back to it too */
+  heroAnimal?: HeroSpecIn | null;
+  /** friends that are unified 3D animals, by user id (memberLookOf tier animal3d): the nearest `liveAnimals` (default 2, light 1: each live one is ~11.5k triangles, the plaza budget is 65k) are live skinned animals, the rest billboards of their avatarThumb; others keep the kit body */
+  friendAnimals?: (userId: string) => AvatarSpec | null;
+  liveAnimals?: number;
   arrival?: { spec: { animal?: string | null; colour?: string | null; look?: string | null; robe?: string | null } | null; planet: string; reduced: boolean; onEvent?: (ev: ArrEvent | 'begin') => void } | null;
   summon?: { variant: PadVariant; picker: PickerMode; reduced: boolean; onEvent: (e: PadEvent) => void; shell?: ShellData | null } | null;
 };
@@ -268,8 +273,9 @@ export function createMoonWorld(o: WorldOpts) {
   const rocketSol = o.rocket ? rocketSolid(rocketAt, SC.HERO_R * U) : null;
   if (rocketSol) solids.push(rocketSol);
   const placeW: PlaceWorld | null = o.place ? createPlacementWorld({ scene, renderer, decorate: (m, k) => bend(m, k), controller: o.place.controller, catalog: o.place.catalog, solids, hero: HERO_H, walkerR: SC.HERO_R * U, shadow, project: (x, y, z) => screenB(x, y, z), reduced: o.place.reduced }) : null;
-  const arrFig: ArrivalFigure | null = o.arrival?.spec ? createArrivalFigure(scene, o.arrival.spec) : null;
-  let arrFigOk = false; void arrFig?.ready.then((ok) => { arrFigOk = ok; });
+  let animalHero: AnimalHero | null = null; // the unified 3D animal hero (heroKind 'animal'): its rig is driven in the frame from P.speed / P.yaw
+  let hLastX = 0, hLastZ = 0; // the hero's position at the last frame (the animal's gait follows the ground really covered)
+  let heroFadeIn = 1; // 0 -> 1 when the hero's model arrives (no pop)
   let play: ReturnType<typeof createRocketPlay> | null = null; // created once the hero, the camera and the fx exist (below)
   // the launch's brush cover (components/moon3d/brushCover.ts): a full-screen canvas over the page, created when the first launch starts
   let brush: BrushCover | null = null;
@@ -287,7 +293,13 @@ export function createMoonWorld(o: WorldOpts) {
   const B = { x: P.x + 1.2, z: P.z + 0.8, yaw: Math.PI, face: false };
   let avatarReady = false;
   // 'moonBody' (default): the standing walk / run Moon body with the player's head; 'avatar': the old walking avatar; 'moon': the floating body (always glides)
-  let heroKind: 'moon' | 'moonBody' | 'avatar' = o.hero === 'moon' ? 'moon' : o.hero === 'avatar' ? 'avatar' : 'moonBody';
+  let heroKind: 'moon' | 'moonBody' | 'avatar' | 'animal' = o.hero === 'moon' ? 'moon' : o.hero === 'avatar' ? 'avatar' : o.heroAnimal && o.friendSource === 'moonWalk' ? 'animal' : 'moonBody';
+  const heroAnimalWanted = heroKind === 'animal';
+  /** QA read-out of the hero figure (the arrival's old `fig` shape): drawn, the rig's clip / speed, triangles, pose */
+  function heroInfo() {
+    const f = animalHero?.fig.info();
+    return { shown: player.visible && avatarReady, kind: heroKind, wanted: heroAnimalWanted, clip: f?.clip ?? '', v: f?.v ?? 0, omega: f?.omega ?? 0, tris: f?.tris ?? 0, emote: f?.emote ?? false, speed: P.speed, figH: HERO_FIG_H * (play?.heroScale() ?? 1), feet: animalHero?.fig.feet() ?? null, draws: player.visible && animalHero ? 1 : 0, x: player.position.x, y: player.position.y, z: player.position.z, yaw: player.rotation.y, scale: player.scale.x };
+  }
   let bodyHero: MoonBodyHero | null = null;
   let forceGait: 'idle' | 'walk' | 'run' | null = null; // test hook: play a gait with the hero standing still
   let moveMode: 'walk' | 'float' = heroKind === 'moon' ? 'float' : o.move;
@@ -297,6 +309,12 @@ export function createMoonWorld(o: WorldOpts) {
   const BK = (BATI_CAP * BATI_SIZE) / BATI_H;
   let HK = SC.HERO_H_U;
   void (async () => {
+    if (heroKind === 'animal') {
+      const h = o.heroAnimal ? createAnimalHero(o.heroAnimal) : null;
+      if (h && (await h.ready)) { animalHero = h; avatar = h; player.add(h.root); avatarReady = true; heroFadeIn = 0; hLastX = P.x; hLastZ = P.z; recompile(); return; }
+      console.warn('moon3d: the 3D animal hero could not be built: using the kit stand-in body');
+      h?.dispose(); heroKind = 'moonBody';
+    }
     if (heroKind === 'moon') {
       const h = createMoonHero(o.member, cam, o.friendSource === 'standin' ? 'coded' : 'glb', SC.floatS_U, o.bodyUrl);
       if (await h.ready) { avatar = h; player.add(h.root); avatarReady = true; recompile(); return; }
@@ -337,6 +355,8 @@ export function createMoonWorld(o: WorldOpts) {
   const moonKit = source !== 'jupiterKit';
   const kitFriends: KitFriends = createJupiterKitFriends(renderer, 16, (m, key) => bend(m, key), source, o.bodyUrl, { heads: o.heads, realHeads: o.realHeads ?? (o.light ? 2 : undefined), ...(o.friendHeads ? { coreHeads: o.friendHeads } : {}), ...(o.friendRobes ? { friendRobes: o.friendRobes } : {}), ...(o.bodyProfile ? { profile: o.bodyProfile } : {}) });
   scene.add(kitFriends.group);
+  const animalFr: AnimalFriends | null = o.friendSource === 'moonWalk' && o.friendAnimals ? createAnimalFriends(scene, { specOf: o.friendAnimals, liveMax: o.liveAnimals ?? (o.light ? 1 : 2) }) : null;
+  const hv = new THREE.Vector3();
   // owner 12/21: the Moon's own brush dust / rise-in looked meh: the default is now JUPITER's brush effects (jupFx.ts); ?lift=old / ?lift=always keep the Moon's own for comparison
   const mfx = createMoonFx({ scene, cam, light: o.light });
   kitFriends.group.frustumCulled = false;
@@ -759,8 +779,8 @@ export function createMoonWorld(o: WorldOpts) {
     grow: (id, k) => { const so = skyObjs.find((q) => q.p.id === id) ?? skyObjs[0]; so?.mesh.scale.setScalar(k); },
     cover: (k) => { const b = k > 0 || brush ? brushCover() : null; b?.set(k); },
     onLaunchComplete: ro.onLaunchComplete, plazaOk: () => ms.phase === 'plaza',
-    animalOn: () => !!arrFig && arrFigOk,
-    onArrival: (ev) => { if (ev === 'out') arrFig?.show(true); else if (ev === 'give') arrFig?.show(false); o.arrival?.onEvent?.(ev); },
+    animalOn: () => false, // the animal IS the plaza hero now (no separate arrival figure, no swap): the hero walks out of the door and stays
+    onArrival: (ev) => { o.arrival?.onEvent?.(ev); },
     });
     if (o.arrival && play.arrive(o.arrival.planet)) o.arrival.onEvent?.('begin');
   };
@@ -839,6 +859,11 @@ export function createMoonWorld(o: WorldOpts) {
       if (placeW && ms.phase === 'plaza') { const rc = o.canvas.getBoundingClientRect(); if (placeW.tap(e.clientX - rc.left, e.clientY - rc.top)) return; } // ?place=1 edit mode: a tap on a spot / an item opens its sheet
       const t = pick(e.clientX, e.clientY);
       if (play && o.rocket?.enter && (t.kind === 'ground' || t.kind === 'none') && ms.phase === 'plaza' && !pad?.isOpen() && hitRocket(e.clientX, e.clientY)) { play.tap(); return; }
+      // a tap on the hero (the unified animal) waves (the rig's sleeve-safe emote; ignored while it moves, lies or the rocket plays)
+      if (animalHero && (t.kind === 'ground' || t.kind === 'none') && ms.phase === 'plaza' && player.visible && !play?.busy() && lieK < 0.05 && P.speed < 0.3) {
+        const c = screenB(P.x, HERO_FIG_H * 0.5, P.z), r = Math.max(TAP.pickPx, 0.45 * HERO_FIG_H * pxPerUnit(cam.position.distanceTo(v3a.set(P.x, HERO_FIG_H * 0.5, P.z))));
+        if (c.z < 1 && Math.hypot(c.x - e.clientX, c.y - e.clientY) < r) { animalHero.fig.emote('wave'); return; }
+      }
       // the sofa sits only when the press began and ended on it (never the end of a steering hold)
       if (t.kind === 'sofa' && (!d.onSofa || d.steered)) return;
       if (t.kind === 'pad' && performance.now() - padClosedAt < PAD_TAP_COOL_MS) return; // the tap that closed it must not open it again
@@ -1101,7 +1126,7 @@ export function createMoonWorld(o: WorldOpts) {
     // player pose (float mode = a glide at HOVER_Y with Jupiter's 0.12 bob and a lean into the move)
     const s = seats[ms.slot] ?? seats[0];
     const gy = moveMode === 'float' && avatarReady ? (heroKind === 'moon' ? SC.HERO_FLOAT_J + Math.sin(st.t * 2.2) * SC.HERO_BOB_J : (HOVER_Y + Math.sin(st.t * 2.2) * 0.12) * SC.fs) * U : 0;
-    P.lean += ((moveMode === 'float' ? Math.min(1, P.speed / (SPEED * U * st.speedMul)) * (heroKind === 'moon' ? HERO_LEAN : 0.24) : heroKind === 'moonBody' ? 0 : runLean(P.speed / U, SC.HERO_H_J)) - P.lean) * (1 - Math.exp(-6 * dt));
+    P.lean += ((moveMode === 'float' ? Math.min(1, P.speed / (SPEED * U * st.speedMul)) * (heroKind === 'moon' ? HERO_LEAN : 0.24) : heroKind === 'moonBody' || heroKind === 'animal' ? 0 : runLean(P.speed / U, SC.HERO_H_J)) - P.lean) * (1 - Math.exp(-6 * dt));
     const gyB = gy + bendY(P.x, P.z);
     player.position.set(P.x, gyB + (play?.lift() ?? 0), P.z);
     player.rotation.set(P.lean, P.yaw, 0, 'YXZ');
@@ -1115,9 +1140,9 @@ export function createMoonWorld(o: WorldOpts) {
       }
       if (chatId === null && chatK <= 0 && [...hideK.values()].every((v) => v <= 0)) { hideAt.clear(); hideK.clear(); }
     }
-    if (arrFig?.shown()) { arrFig.put(P.x, gyB + (play?.lift() ?? 0), P.z, P.yaw, ARRIVAL_FIG_H * (play?.heroScale() ?? 1)); arrFig.tick(dt, P.speed, P.yaw); }
+    heroFadeIn = Math.min(1, heroFadeIn + dt / 0.4);
     const hg = Math.max(play?.hide() ?? 0, chatMode === 'two' ? (heroShown ? 0 : 1) : smooth(0, 1, hideK.get('hero') ?? 0));
-    player.scale.setScalar(Math.max(0.001, 1 - hg) * (play?.heroScale() ?? 1) * (heroKind === 'avatar' ? SC.HERO_H_U : 1)); player.visible = hg < 0.999;
+    player.scale.setScalar(Math.max(0.001, 1 - hg) * (play?.heroScale() ?? 1) * (heroKind === 'avatar' ? SC.HERO_H_U : 1) * (heroFadeIn >= 1 ? 1 : smooth(0, 1, heroFadeIn))); player.visible = hg < 0.999;
     if (lieK > 0.001) {
       const k = ease(lieK);
       const x = tmpV.set(s.up.x, s.up.y, s.up.z).cross(v3b.set(s.front.x, s.front.y, s.front.z)).normalize();
@@ -1127,7 +1152,12 @@ export function createMoonWorld(o: WorldOpts) {
       player.quaternion.copy(standQ).slerp(lieQ, k);
       player.position.set(P.x + (s.origin.x - P.x) * k, gyB * (1 - k) + (s.origin.y + bendY(s.origin.x, s.origin.z)) * k, P.z + (s.origin.z - P.z) * k);
     }
-    if (avatar) {
+    if (animalHero) {
+      // the rig follows the ground: the world speed in figure heights per second sets the cadence / stride (walk C's WalkDriver), the yaw rate the turn; idle while lying on the sofa
+      // the legs follow the ground the hero REALLY covers (a hero pressing into the sofa / the rim keeps a wanted speed but does not move: it stands, it does not walk on the spot)
+      const got = dt > 1e-4 ? Math.hypot(P.x - hLastX, P.z - hLastZ) / dt : 0; hLastX = P.x; hLastZ = P.z;
+      animalHero.fig.drive(dt, Math.min(P.speed * 1.15, got), P.yaw, HERO_FIG_H * (play?.heroScale() ?? 1), { idle: lieK > 0.05, forced: forceGait });
+    } else if (avatar) {
       if (bodyHero) {
         // the standing body's gait: idle below a crawl or while lying, run past the middle of the walk -> run speeds, else walk; the ground speed sets the step cadence
         // the run amount is continuous (0 = walk .. 1 = run, from the ground speed) and the kit derives cadence and step length from the speed itself (lib/trip3d/gait.ts): no snap at a threshold
@@ -1137,7 +1167,7 @@ export function createMoonWorld(o: WorldOpts) {
       avatar.setClip(moveMode === 'walk' && moving && lieK < 0.05 ? 'walk' : 'idle');
       avatar.tick(dt * (moveMode === 'walk' ? (moving ? cycleRate(P.speed / U, SC.HERO_H_J) : 1) : 0.7)); // the walk cycle: 1x at walking speed, faster running
     }
-    if (hg < 0.5) shadow(P.x + (lieK > 0.5 ? (s.origin.x - P.x) * lieK : 0), P.z + (lieK > 0.5 ? (s.origin.z - P.z) * lieK : 0), (heroKind === 'moon' ? SC.fs * 0.4 : heroKind === 'moonBody' ? HK * 0.42 : HK * (moveMode === 'float' ? 0.8 : 0.6)) * (1 - 0.6 * lieK), (heroKind === 'moon' ? SC.fs * 0.36 : heroKind === 'moonBody' ? HK * 0.38 : HK * 0.55) * (1 - 0.6 * lieK));
+    if (hg < 0.5) shadow(P.x + (lieK > 0.5 ? (s.origin.x - P.x) * lieK : 0), P.z + (lieK > 0.5 ? (s.origin.z - P.z) * lieK : 0), (heroKind === 'moon' ? SC.fs * 0.4 : heroKind === 'moonBody' || heroKind === 'animal' ? HK * 0.42 : HK * (moveMode === 'float' ? 0.8 : 0.6)) * (1 - 0.6 * lieK), (heroKind === 'moon' ? SC.fs * 0.36 : heroKind === 'moonBody' || heroKind === 'animal' ? HK * 0.38 : HK * 0.55) * (1 - 0.6 * lieK));
     if (fDabs.visible) {
       for (let i = 0; i < fN; i++) { const ph = (worldT * 0.5 + i / fN) % 1; const a = i * 2.4 + worldT * 0.3; fPos[i * 3] = P.x + Math.cos(a) * 0.3 * (0.4 + ph); fPos[i * 3 + 1] = Math.max(0.03, gy - 0.05 + ph * 0.35); fPos[i * 3 + 2] = P.z + Math.sin(a) * 0.3 * (0.4 + ph); }
       fGeo.attributes.position.needsUpdate = true;
@@ -1201,10 +1231,12 @@ export function createMoonWorld(o: WorldOpts) {
     // The Moon figure is taller (lib/moon3d/scale.ts): the rise starts under the ground from MOON_SINK_J, the drawn y puts the figure's middle where Jupiter's friend was.
     proj.length = 0;
     kitList.length = 0;
+    animalFr?.begin();
     if (walkFriends && !bodyCompiled && kitFriends.bodyKind() === 'walk') { bodyCompiled = true; recompile(); } // the standing body's shader is compiled once, the frame it arrives
     const bodyOk = !walkFriends || bodyCompiled;
     for (const fo of [...fobjs.values()]) {
       const f = fo.f;
+      const isAnimalF = !!animalFr?.has(fo.userId);
       const d = Math.hypot(f.x - st.x, f.z - st.z);
       const was = fo.k;
       const chatting = fo.userId === chatId;
@@ -1246,11 +1278,20 @@ export function createMoonWorld(o: WorldOpts) {
       const pxu = pxPerUnit(cam.position.distanceTo(v3a.set(x, y + bendY(x, z), z)));
       if (chatting) {
         // the 3D friend on screen (head top, boots, middle): the flat chat starts exactly there
-        const top = screenB(x, y + (moonKit ? SC.headTop : 0.64) * sF, z), foot = screenB(x, y + (moonKit ? SC.feetOff : 0) * sF, z);
+        const top = isAnimalF ? screenB(x, y + HERO_FIG_H * (sF / SC.S_U) * 1.0, z) : screenB(x, y + (moonKit ? SC.headTop : 0.64) * sF, z), foot = isAnimalF ? screenB(x, y, z) : screenB(x, y + (moonKit ? SC.feetOff : 0) * sF, z);
         chatRectV.cx = top.x; chatRectV.top = top.y; chatRectV.bottom = foot.y; chatRectV.vis = top.z < 1;
       }
       if (chatting && !friendShown) continue;
       if (sF < 0.002) continue; // scaled away while the chat camera passes it
+      if (isAnimalF && animalFr) {
+        // a unified 3D animal friend: live (nearest few, own skeleton) or a billboard of its avatarThumb; drawn unbent at the bend's y, so the kit is not given it
+        const figH = HERO_FIG_H * (sF / SC.S_U), w = fo.wd, held = !w || w.speed < 0.08 || fo.frozen || chatting || (target && !picked ? w.speed < 0.2 : false);
+        animalFr.put(fo.userId, { x, y: y + bendY(x, z), z, yaw: fo.yaw, figH, speed: held ? 0 : (w?.speed ?? 0) * U, idle: held, d: chatting || ride ? 0 : d });
+        shadow(x, z, 0.34 * sF * (1 - Math.min(0.5, y * 0.4)) * Math.min(1, kIn * 1.5), 0.3 * sF * (1 - Math.min(0.5, y * 0.4)) * Math.min(1, kIn * 1.5));
+        const head = screenB(x, y + figH * 1.08, z), ctr = screenB(x, hit.cy, z);
+        proj.push({ id: fo.userId, x: head.x, y: head.y, cx: ctr.x, cy: ctr.y, vis: head.z < 1 && ms.phase === 'plaza' && kIn > 0.6, px: figH * pxu, r: hit.r * pxu });
+        continue;
+      }
       const i = kitList.length;
       const e = kitPool[i] ?? (kitPool[i] = { x: 0, y: 0, z: 0, face: 0, s: 1, accent: '', userId: '', id: 0, d: 0, flap: 5, ph: 0 });
       e.x = x; e.y = y; e.z = z; e.face = fo.yaw; e.s = Math.max(0.001, sF); e.accent = fo.colour; e.userId = fo.userId; e.id = f.id; e.d = chatting || ride ? 0 : d; /* a summoned friend is the nearest figure: it wears the real head (a far friend would get the baked head card, which showed upside down while it rose) */ e.ph = f.ph;
@@ -1280,6 +1321,10 @@ export function createMoonWorld(o: WorldOpts) {
       }
     }
     kitList.sort((p, q) => (p.d ?? 0) - (q.d ?? 0));
+    if (animalFr) {
+      animalFr.end(dt);
+      for (const pr of proj) { const h = animalFr.headTop(pr.id, hv); if (h) { const q = screen(h.x, h.y, h.z); pr.x = q.x; pr.y = q.y; pr.vis = pr.vis && q.z < 1; } }
+    }
     kitFriends.update(kitList, st.t, cam);
     const bp = screen(bati.position.x, 0.85 * HK * BK, bati.position.z);
     proj.push({ id: 'bati', x: bp.x, y: bp.y, cx: bp.x, cy: bp.y, vis: bp.z < 1 && ms.phase === 'plaza', px: 0 });
@@ -1371,8 +1416,14 @@ export function createMoonWorld(o: WorldOpts) {
     /** QA: manual time for fixed-step recordings */
     setManual: (v: boolean) => { manual = v; last = performance.now(); },
     step: (dt: number) => { stepping = true; try { frame(last + dt * 1000); } finally { stepping = false; } },
-    arrival: () => ({ on: !!o.arrival, play: play?.arrival() ?? null, fig: arrFig?.info() ?? null, ok: arrFigOk }),
+    arrival: () => ({ on: !!o.arrival, play: play?.arrival() ?? null, fig: heroInfo(), ok: !!animalHero }),
     /** the plaza hero's drawn height in scene units at full size (calibration of ARRIVAL_FIG_H) */
+    /** the unified animal: the hero's info, the crowd's budget (live skinned animals / billboards), the hero's label anchor in canvas px (rig head bone), an emote (wave | nod | bounce | shake) */
+    heroInfo,
+    animalCrowd: () => animalFr?.stats() ?? null,
+    heroAnchor: () => { if (!animalHero) return null; animalHero.root.updateMatrixWorld(true); const h = animalHero.fig.headTop(hv); const q = screen(h.x, h.y, h.z); return { x: q.x, y: q.y, vis: q.z < 1 && player.visible }; },
+    emote: (n: 'wave' | 'nod' | 'bounce' | 'shake' = 'wave') => animalHero?.fig.emote(n) ?? false,
+    friendEmote: (id: string, n: 'wave' | 'nod' | 'bounce' | 'shake' = 'wave') => animalFr?.emote(id, n) ?? false,
     heroHeight: () => { const b = new THREE.Box3().setFromObject(player); return (b.max.y - b.min.y) / Math.max(1e-6, player.scale.y); },
     get rocket() { const rk = rocket; return rk && play ? { launch: (planet = 'jupiter') => play!.launch(planet), tap: () => play!.tap(), cancel: () => play!.cancel(), stage: () => play!.stage(), busy: () => play!.busy(), door: { open: () => rk.door.open(), close: () => rk.door.close(), openness: () => rk.door.openness(), setOpen: (k: number) => rk.door.setOpen(k) }, at: () => ({ ...rocketAt, yaw: rk.group.rotation.y }), camPos: () => cam.position.toArray(), colliders: () => solids.map((c) => ({ x: +(c.x * U).toFixed(3), z: +(c.z * U).toFixed(3), r: +(c.r * U).toFixed(3), half: c.half * U, yaw: c.yaw })) } : null; },
     /** the rocket's model has loaded (null = it failed): build it, wire its door / entrance / launch. Safe to call once; a tap on the rocket before this does nothing */
@@ -1398,7 +1449,7 @@ export function createMoonWorld(o: WorldOpts) {
       document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', onBlur); window.removeEventListener('pagehide', onPageHide); steerDbg?.remove();
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp); o.canvas.removeEventListener('pointercancel', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      arrFig?.dispose(); pad?.dispose(); play?.dispose(); rocketFx?.dispose(); poofFx?.dispose(); rocket?.dispose(); placeW?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
+      animalFr?.dispose(); pad?.dispose(); play?.dispose(); rocketFx?.dispose(); poofFx?.dispose(); rocket?.dispose(); placeW?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
       kitFriends.dispose();
       ground.dispose();
       [skyGeo, shGeo, fGeo, starGeo].forEach((g) => g.dispose());

@@ -1,0 +1,24 @@
+CONSOLE error Failed to load resource: the server responded with a status of 404 (Not Found)
+CONSOLE warning [.WebGL-0xffc00354400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning [.WebGL-0xffc00354400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+CONSOLE warning [.WebGL-0xffc00354400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+CONSOLE warning [.WebGL-0xffc00354400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+{"size":"390x844","dsf":"1","q":"animal=sheep&colour=tamago&look=normal&robe=deep&rocket=0","frames":37,"stats":{"draws":13,"tris":29482,"geometries":23,"textures":25,"programs":34},"clips":{"idle:idle":24,"walk:walk":72,"stop:walk":12,"run:turn":1,"run:walk":10,"run:run":49,"stop2:walk":16,"turn:walk":36,"stop3:walk":12,"emote:walk":7,"emote:idle":37},"walkSpeed":1.74,"runSpeed":2.674,"walkV":1.513,"runV":2.325,"speedMismatchWalk":0.000604229607250521,"speedMismatchRun":0.0007513661202184965,"footSlideBySeg":{"idle":{"n":46,"meanPerFrame":0.0033,"max":0.0124,"travelPerStancePair":0,"slideOverTravel":null,"maxReachErr":0.002},"walk":{"n":65,"meanPerFrame":0.0063,"max":0.073,"travelPerStancePair":0.067,"slideOverTravel":0.095,"maxReachErr":0},"stop":{"n":12,"meanPerFrame":0.0012,"max":0.0048,"travelPerStancePair":0.0283,"slideOverTravel":0.042,"maxReachErr":0},"run":{"n":32,"meanPerFrame":0.0238,"max":0.1054,"travelPerStancePair":0.0934,"slideOverTravel":0.255,"maxReachErr":0},"stop2":{"n":15,"meanPerFrame":0.0017,"max":0.0058,"travelPerStancePair":0.0244,"slideOverTravel":0.07,"maxReachErr":0},"turn":{"n":32,"meanPerFrame":0.0138,"max":0.0885,"travelPerStancePair":0.0628,"slideOverTravel":0.22,"maxReachErr":0},"stop3":{"n":12,"meanPerFrame":0.0014,"max":0.0068,"travelPerStancePair":0.0282,"slideOverTravel":0.05,"maxReachErr":0},"emote":{"n":46,"meanPerFrame":0.0011,"max":0.0068,"travelPerStancePair":0.0013,"slideOverTravel":0.83,"maxReachErr":0.001}},"footSlideSteady":{"stanceFramePairs":83,"meanPerFrame":0.00168,"maxPerFrame":0.0094,"slideOverTravel":0.0204},"footSlide":{"stanceFramePairs":260,"meanPerFrame":0.0072017389305152205,"maxPerFrame":0.10541233507806866,"slideOverTravel":0.1790482329106256}}

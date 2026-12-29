@@ -1,8 +1,8 @@
-import { PostBody, WorkCreateBody } from '@obolo/core-types';
+import { PostBody, WorkCreateBody, WorkGenreBody } from '@obolo/core-types';
 import { z } from 'zod';
 import { requireViewer } from '../auth/guard';
 import { CoreError } from '../errors';
-import { createWork, deleteOwnWork, listOwnWorks, postWork, unpostWork } from '../works/create';
+import { createWork, deleteOwnWork, listOwnWorks, postWork, setWorkGenre, unpostWork } from '../works/create';
 import { toDtos } from '../works/service';
 import { idemKey, type RouteCtx } from './context';
 
@@ -18,13 +18,19 @@ export function registerWorksCreateRoutes(c: RouteCtx): void {
   app.post('/v1/works', { preHandler: c.authed }, async (req, reply) => {
     const me = requireViewer(req);
     const body = WorkCreateBody.parse(req.body);
-    const r = await createWork(db, money, { ownerId: me.id, body, createKey: idemKey(req, false), now: clock() });
+    const r = await createWork(db, money, { ownerId: me.id, body, createKey: idemKey(req, false), now: clock(), open: c.openPlanets });
     return reply.status(r.created ? 201 : 200).send(await one(r.work));
   });
   app.post('/v1/works/:id/post', { preHandler: c.authed }, async (req) => {
     const { id } = Id.parse(req.params);
     const body = PostBody.parse(req.body ?? {});
-    return one(await postWork(db, { ownerId: requireViewer(req).id, workId: id, price: body.price, now: clock() }));
+    return one(await postWork(db, { ownerId: requireViewer(req).id, workId: id, price: body.price, now: clock(), open: c.openPlanets }));
+  });
+  /** the author fixes a wrong genre pick on their own voice (SATURN-GENRES §5-6); the voice stays where it is */
+  app.patch('/v1/works/:id/genre', { preHandler: c.authed }, async (req) => {
+    const { id } = Id.parse(req.params);
+    const body = WorkGenreBody.parse(req.body);
+    return one(await setWorkGenre(db, { ownerId: requireViewer(req).id, workId: id, genre: body.genre, open: c.openPlanets }));
   });
   app.post('/v1/works/:id/unpost', { preHandler: c.authed }, async (req) => {
     const { id } = Id.parse(req.params);
