@@ -1,9 +1,9 @@
 [
  {
   "n": 1,
-  "loadMs": 412.59999999962747,
-  "updateMsPerFrame": 0.1550000000046566,
-  "perRiderMs": 0.1550000000046566,
+  "loadMs": 577.5999999996275,
+  "updateMsPerFrame": 0.13500000000931323,
+  "perRiderMs": 0.13500000000931323,
   "calls": 1,
   "tris": 10921,
   "geometries": 1,
@@ -11,22 +11,22 @@
  },
  {
   "n": 4,
-  "loadMs": 1113.4000000003725,
-  "updateMsPerFrame": 0.2574999999953434,
-  "perRiderMs": 0.06437499999883585,
+  "loadMs": 1273.9000000003725,
+  "updateMsPerFrame": 0.35249999999068676,
+  "perRiderMs": 0.08812499999767169,
   "calls": 16,
   "tris": 50291,
   "geometries": 10,
-  "textures": 31
+  "textures": 29
  },
  {
   "n": 12,
-  "loadMs": 3108.7999999998137,
-  "updateMsPerFrame": 0.6875,
-  "perRiderMs": 0.057291666666666664,
-  "calls": 56,
-  "tris": 156138,
-  "geometries": 41,
-  "textures": 104
+  "loadMs": 3453.7999999988824,
+  "updateMsPerFrame": 1.0325000000186264,
+  "perRiderMs": 0.08604166666821887,
+  "calls": 52,
+  "tris": 151336,
+  "geometries": 34,
+  "textures": 71
  }
 ]
