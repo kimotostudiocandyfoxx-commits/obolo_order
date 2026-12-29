@@ -348,6 +348,32 @@
    ],
    "faceLimit": 16000,
    "estYen": 47
+  },
+  {
+   "id": "glassessheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture. The reference picture is a close crop of the ROUND GOLD SUNGLASSES worn by the owner's animal characters: a very thin round gold wire frame, two small perfectly round dark smoked-black lenses, a thin gold bridge between them. TURNAROUND SHEET of ONE PAIR OF SUNGLASSES AS A STAND-ALONE OBJECT for 3D modelling (no character, no face, no head, no fur, no hand, no stand, no shadow): exactly the same glasses as in the reference, THREE views in one horizontal row on a pure white background, the SAME scale and the SAME vertical centre in all three: (1) FRONT view, perfectly symmetrical and straight-on, the two round lenses side by side with the bridge between them, the temple arms not visible; (2) SIDE view, a pure profile (90 degrees) showing one thin temple arm running straight back from the frame and the edge-on round lens; (3) BACK view, straight from behind, the inside of the lenses and both temple arms folded out straight. Details: very thin gold wire rim (about one tenth of a lens radius thick), opaque dark smoked-black lenses with ONE tiny soft white glint at the upper left of each lens, a thin gold bridge, thin gold temple arms with tiny round ends, tiny gold nose pads. Flat even soft lighting, matte, no transparency, nothing else in the picture, plenty of white space between the three views, each view large.",
+   "refs": [
+    "scripts/profileart/a3d-refs/glasses-ref.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 7.7
+  },
+  {
+   "id": "glassestripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/views/glasses-front.jpg",
+    "scripts/profileart/a3d-refs/views/glasses-side.jpg",
+    "scripts/profileart/a3d-refs/views/glasses-back.jpg"
+   ],
+   "faceLimit": 3000,
+   "estYen": 46.5
   }
  ]
 }

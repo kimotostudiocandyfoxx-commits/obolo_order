@@ -3,19 +3,19 @@
  "stat": {
   "64": {
    "n": 24,
-   "meanMs": 296.4,
-   "maxMs": 319.3
+   "meanMs": 287,
+   "maxMs": 311.8
   },
   "128": {
    "n": 24,
-   "meanMs": 19.6,
-   "maxMs": 27.6
+   "meanMs": 14.9,
+   "maxMs": 21.3
   }
  },
  "keys": [
-  "rider-mercury-dog|sakura|normal|q3|64|ride1|v2",
-  "rider-mercury-dog|sakura|normal|q3|128|ride1|v2",
-  "rider-mercury-dog|ruri|normal|q3|64|ride1|v2",
-  "rider-mercury-dog|ruri|normal|q3|128|ride1|v2"
+  "rider-mercury-dog|sakura|-|-|-|normal|q3|64|ride1|v3",
+  "rider-mercury-dog|sakura|-|-|-|normal|q3|128|ride1|v3",
+  "rider-mercury-dog|ruri|-|-|-|normal|q3|64|ride1|v3",
+  "rider-mercury-dog|ruri|-|-|-|normal|q3|128|ride1|v3"
  ]
 }

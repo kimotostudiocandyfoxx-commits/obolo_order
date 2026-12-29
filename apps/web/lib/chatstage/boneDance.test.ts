@@ -38,6 +38,6 @@ describe('skeletal dance layer', () => {
   it('LEGACY_SLEEVE_SKIN lists exactly the animals whose GLB lacks the sleeve / armpit skin (skins.extras.sleeve): rebuild a GLB and the list must shrink', () => {
     const DIR = resolve(__dirname, '../../public/animal3d'); const has = (a: string) => { const f = `${DIR}/${a}.glb`; if (!existsSync(f)) return null; const j = readGlb(f).json as { skins: { extras?: { sleeve?: number } }[] }; return (j.skins[0].extras?.sleeve ?? 0) >= 1; };
     for (const a of ['dog', 'cat', 'rabbit', 'wolf', 'deer', 'hamster', 'koala']) { const h = has(a); if (h === null) continue; expect(LEGACY_SLEEVE_SKIN.includes(a), `${a}: new skin = ${h}`).toBe(!h); }
-    const t = SONG.leadIn + beat * 2.5; const cat = danceBonesAt('pop', t, { beat }, 1, false, 1, 'cat'), wolf = danceBonesAt('pop', t, { beat }, 1, false, 1, 'wolf'); expect(Math.abs(cat.upperArmL![0])).toBeCloseTo(Math.abs(wolf.upperArmL![0]) * 0.65, 6);
+    const t = SONG.leadIn + beat * 2.5; const cat = danceBonesAt('pop', t, { beat }, 1, false, 1, 'cat'), wolf = danceBonesAt('pop', t, { beat }, 1, false, 1, 'wolf'); expect(Math.abs(cat.upperArmL![0])).toBeCloseTo(Math.abs(wolf.upperArmL![0]) * (LEGACY_SLEEVE_SKIN.includes('cat') ? 0.65 : 1), 6);
   });
 });
