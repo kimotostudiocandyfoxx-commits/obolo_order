@@ -48,3 +48,13 @@ describe('tap logic (Jupiter rules, bubble instead of the card)', () => {
     for (const phase of ['seatedLoading', 'seated', 'leaving'] as const) expect(tap(idle, { kind: 'friend', id: 'f1' }, phase, 'f1', 1000).effect.type).not.toBe('openChat');
   });
 });
+
+describe('furniture', () => {
+  it('a tap on a piece opens it on the plaza only, and never starts a dash or a chat', () => {
+    const r = tap(idle, { kind: 'furniture', id: 'furn-jupiter' }, 'plaza', null, 0);
+    expect(r.effect).toEqual({ type: 'openFurniture', id: 'furn-jupiter' });
+    expect(r.state).toBe(idle);
+    expect(tap(idle, { kind: 'furniture', id: 'furn-jupiter' }, 'seated', null, 0).effect).toEqual({ type: 'none' });
+    expect(tap({ ...idle, chat: { kind: 'bati' } }, { kind: 'furniture', id: 'furn-jupiter' }, 'plaza', null, 0).effect).toEqual({ type: 'none' });
+  });
+});
