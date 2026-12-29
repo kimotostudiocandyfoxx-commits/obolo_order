@@ -20,7 +20,7 @@ export function emoteAt(name: EmoteName, t: number): { add: Record<string, V3>; 
   switch (name) {
     case 'nod': return { add: { head: [0.3 * Math.sin((t / D) * Math.PI * 4) * e, 0, 0], neck: [0.1 * Math.sin((t / D) * Math.PI * 4) * e, 0, 0] }, hipsY: 0 };
     case 'shake': return { add: { head: [0, 0.38 * Math.sin((t / D) * Math.PI * 6) * e, 0] }, hipsY: 0 };
-    case 'wave': { const w = sstep(0, 0.25, t) * (1 - sstep(D - 0.3, D, t)); const f = Math.sin(t * 14); /* the arm goes up and a little out (a pure side raise to 2.5 rad stretches every robe into a flat cape), the forearm waves from the elbow */ return { add: { upperArmL: [-0.8 * w, 0, 0.6 * w], foreArmL: [-0.3 * w, 0, 0.5 * w * f], handL: [0, 0, 0.18 * w * f], head: [0, 0, -0.08 * w] }, hipsY: 0 }; }
+    case 'wave': { const w = sstep(0, 0.25, t) * (1 - sstep(D - 0.3, D, t)); const f = Math.sin(t * 14); /* the arm goes up and a little out (a pure side raise to 2.5 rad stretches every robe into a flat cape), the forearm waves from the elbow */ return { add: { upperArmL: [-0.8 * w, 0, 0.45 * w], foreArmL: [-0.3 * w, 0, 0.5 * w * f], handL: [0, 0, 0.18 * w * f], head: [0, 0, -0.08 * w] }, hipsY: 0 }; }
     case 'bounce': return { add: { spine: [-0.08 * e, 0, 0], earL: [0, 0, 0.3 * e], earR: [0, 0, -0.3 * e] }, hipsY: 0.045 * Math.sin((t / D) * Math.PI) };
   }
 }

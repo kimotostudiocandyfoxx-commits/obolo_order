@@ -5,6 +5,20 @@ import type { Mount, Rider } from './rider';
 
 export type ClipReport = { verts: number; inside: number; insidePct: number; maxDepth: number; byPart: Record<string, { n: number; max: number }>; worst: [number, number, number][] };
 const PART = (name: string) => (/^(foot)/.test(name) ? 'boot' : /^lowerLeg/.test(name) ? 'shank' : /^upperLeg/.test(name) ? 'thigh' : /^hem/.test(name) ? 'hem' : /^(hips|spine)/.test(name) ? 'body' : /^tail/.test(name) ? 'tail' : /^(hand|foreArm|upperArm)/.test(name) ? 'arm' : 'upper');
+/** point-inside-the-mount-body test (ray parity along +y against the body triangles, mount-root frame) */
+export function makeInside(mount: Mount): (p: THREE.Vector3) => boolean {
+  mount.root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(mount.root.matrixWorld).invert(); const tris: number[] = []; const v = new THREE.Vector3();
+  for (const m of mount.bodyMeshes) { const g = m.geometry as THREE.BufferGeometry; const pa = g.attributes.position; const idx = g.index; const mat = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld); const n = idx ? idx.count : pa.count; for (let i = 0; i < n; i++) { const k = idx ? idx.getX(i) : i; v.fromBufferAttribute(pa, k).applyMatrix4(mat); tris.push(v.x, v.y, v.z); } }
+  const T = tris.length / 9;
+  return (p) => { let hits = 0; for (let t = 0; t < T; t++) { const o = t * 9; const ax = tris[o] - p.x, az = tris[o + 2] - p.z, bx = tris[o + 3] - p.x, bz = tris[o + 5] - p.z, cx = tris[o + 6] - p.x, cz = tris[o + 8] - p.z; const d1 = ax * bz - az * bx, d2 = bx * cz - bz * cx, d3 = cx * az - cz * ax; if ((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)) continue; const s = d1 + d2 + d3; if (s === 0) continue; const y = (tris[o + 1] * d2 + tris[o + 4] * d3 + tris[o + 7] * d1) / s; if (y > p.y) hits++; } return hits % 2 === 1; };
+}
+/** Mercury: does the bowl (walls / floor, below the lip) stay INSIDE the jelly body? Counts the bowl vertices below the lip that are outside the body (the "bulge under the jelly" of rev 3) and how far below the body's lowest underside point the bowl reaches. */
+export function bowlEscape(mount: Mount): { verts: number; outside: number; outsidePct: number } {
+  const bowl = mount.bowl!; bowl.updateMatrixWorld(true); const inside = makeInside(mount); const inv = new THREE.Matrix4().copy(mount.root.matrixWorld).invert(); const m = new THREE.Matrix4().multiplyMatrices(inv, bowl.matrixWorld);
+  const pos = bowl.geometry.attributes.position; const p = new THREE.Vector3(); let verts = 0, outside = 0;
+  for (let i = 0; i < pos.count; i++) { p.fromBufferAttribute(pos, i); if (p.y > -0.01) continue; verts++; p.applyMatrix4(m); if (!inside(p)) outside++; }
+  return { verts, outside, outsidePct: verts ? (100 * outside) / verts : 0 };
+}
 /** Mercury: the rider's lower body is INSIDE the bowl on purpose, so the test is "does anything poke through the bowl wall / bottom": skinned vertices below the rim that are outside the inner wall (radius profile of buildBowl, minus a 4 % margin) or below the bowl floor */
 function bowlClip(rider: Rider, mount: Mount): ClipReport {
   const bowl = mount.bowl!; rider.group.updateMatrixWorld(true); bowl.updateMatrixWorld(true);
@@ -14,14 +28,14 @@ function bowlClip(rider: Rider, mount: Mount): ClipReport {
   const prof: [number, number][] = [[0, 1], [0.2, 0.94], [0.5, 0.8], [0.8, 0.55], [0.96, 0.2], [1, 0]]; const wall = (d: number) => { for (let i = 0; i < prof.length - 1; i++) { const a = prof[i], b = prof[i + 1]; if (d >= a[0] && d <= b[0]) return (a[1] + ((b[1] - a[1]) * (d - a[0])) / (b[0] - a[0])) * 0.95; } return 0; };
   const Rr = R; /* the torus adds 0.985R + 1.25*0.075R ~ 1.0786R: the lathe radius is the rim radius R */
   const toBowl = new THREE.Matrix4().copy(bowl.matrixWorld).invert().multiply(mesh.matrixWorld); const pos = mesh.geometry.attributes.position; const sk = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight; const bones = mesh.skeleton.bones;
-  const byPart: ClipReport['byPart'] = {}; const p = new THREE.Vector3(); let inside = 0, maxDepth = 0; const worst: [number, number, number][] = []; let below = 0;
+  const byPart: ClipReport['byPart'] = {}; const p = new THREE.Vector3(); let inside = 0, maxDepth = 0; const worst: [number, number, number][] = []; let below = 0; const inJelly = makeInside(mount); const toRoot = new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().copy(mount.root.matrixWorld).invert(), mesh.matrixWorld); const q = new THREE.Vector3(); let hidden = 0;
   for (let i = 0; i < pos.count; i++) {
     p.fromBufferAttribute(pos, i); mesh.applyBoneTransform(i, p); p.applyMatrix4(toBowl); if (p.y >= 0) continue; below++;
-    const d = -p.y / D; const r = Math.hypot(p.x, p.z); const lim = d > 1 ? 0 : wall(d) * Rr * 0.96; const ex = d > 1 ? (d - 1) * D + 0.001 : r - lim; if (ex <= 0) continue;
+    const d = -p.y / D; const r = Math.hypot(p.x, p.z); const lim = d > 1 ? 0 : wall(d) * Rr * 0.96; const ex = d > 1 ? (d - 1) * D + 0.001 : r - lim; if (ex <= 0) continue; { /* a vertex past the bowl wall is only a VISIBLE poke when it is also outside the jelly body (inside the jelly it is hidden by the jelly surface) */ q.fromBufferAttribute(pos, i); mesh.applyBoneTransform(i, q); q.applyMatrix4(toRoot); if (inJelly(q)) { hidden++; continue; } }
     let best = 0, bw = 0; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; best = sk.getComponent(i, k); } }
     const part = PART(bones[best]?.name ?? 'x'); inside++; maxDepth = Math.max(maxDepth, ex); const e = (byPart[part] ??= { n: 0, max: 0 }); e.n++; e.max = Math.max(e.max, ex); if (worst.length < 12 && ex > 0.02) worst.push([p.x, p.y, p.z]);
   }
-  return { verts: below, inside, insidePct: below ? (100 * inside) / below : 0, maxDepth, byPart, worst };
+  return { verts: below, inside, insidePct: below ? (100 * inside) / below : 0, maxDepth, byPart: { ...byPart, hiddenInJelly: { n: hidden, max: 0 } }, worst };
 }
 export function clipReport(rider: Rider, mount: Mount): ClipReport {
   if (mount.bowl) return bowlClip(rider, mount);

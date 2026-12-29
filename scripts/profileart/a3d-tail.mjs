@@ -12,21 +12,22 @@ import { readGlb, writeGlb } from './rig/glb.mjs';
 const sharp = createRequire(`${process.env.M3D_TOOLS || '/tmp/claude-0/m3d-tools'}/`)('sharp');
 
 // control points / radii in absolute model coordinates (feet y 0, +z forward, +x = the animal's left). centre line leaves the robe at the back and sweeps out to +x and up (like the 2D art seen from behind)
+const DOGCTRL = JSON.parse(process.env.TAIL_DOGCTRL ?? '[[-0.043, 0.33, -0.09], [-0.043, 0.33, -0.15], [-0.04, 0.345, -0.21], [-0.03, 0.39, -0.245], [-0.01, 0.46, -0.245], [0.005, 0.53, -0.22], [0.0, 0.585, -0.19]]');
 export const CFG = {
   cat: {
     islands: [7694, 7728, 7709, 7549, 7576, 5510, 7177], expectTris: 753,
-    paint: { base: [241, 227, 225], stripe: [186, 174, 222], stripes: 7 }, patchBox: [9, 9, 9, 9, 9, 9],
-    ctrl: [[-0.01, 0.235, -0.085], [0.035, 0.215, -0.15], [0.1, 0.205, -0.19], [0.17, 0.2, -0.2], [0.222, 0.235, -0.2], [0.238, 0.315, -0.195], [0.218, 0.39, -0.185]],
-    rad: [0.07, 0.072, 0.062, 0.052, 0.047, 0.043, 0.037],
+    paint: { base: [241, 227, 225], stripe: [184, 172, 220], core: [170, 158, 212], spots: { s0: 0.1, pitch: 0.05, n: 8, per: 3, a: 0.0175, b: 0.095 } }, patchBox: [9, 9, 9, 9, 9, 9], graft: { box: JSON.parse(process.env.TAIL_CATBOX ?? "[-0.05, 0.19, 0.115, 0.33, -0.25, -0.03]"), margin: +(process.env.TAIL_GM ?? 0.08), xm: -0.05 },
+    ctrl: [[-0.05, 0.25, -0.09], [0.035, 0.215, -0.15], [0.1, 0.205, -0.19], [0.17, 0.2, -0.2], [0.222, 0.235, -0.2], [0.238, 0.305, -0.195], [0.218, 0.365, -0.185]],
+    rad: [0.046, 0.05, 0.05, 0.049, 0.046, 0.042, 0.037],
   },
   dog: {
     islands: [8072, 8076, 7897, 7989, 7872, 7747, 7802], expectTris: 679,
-    paint: { base: [196, 128, 86], tip: [232, 190, 150], tipFrom: 0.7 }, patchBox: [9, 9, 9, 9, 9, 9],
-    ctrl: [[0.14, 0.34, -0.045], [0.165, 0.315, -0.115], [0.2, 0.31, -0.165], [0.225, 0.37, -0.175], [0.225, 0.45, -0.16], [0.19, 0.51, -0.14], [0.15, 0.53, -0.12]],
+    paint: { base: [196, 128, 86], tip: [232, 190, 150], tipFrom: 0.7 }, patchBox: [0.04, 0.3, 0.25, 0.5, -0.16, 0.0], flap: { box: [0.06, 0.3, 0.255, 0.5, -0.2, -0.02], rb: 45, r: 150 }, wall: { box: [0.1, 0.3, 0.26, 0.5, -0.14, 0.0] },
+    ctrl: DOGCTRL,
     rad: [0.052, 0.054, 0.055, 0.054, 0.052, 0.046, 0.038],
   },
 };
-const SIDES = 12, BODY_RINGS = 18, CAP_STEPS = 5, ROOT_STEPS = 2, PAD = 2, ATLAS = 1024, MASK = 512;
+const SIDES = 12, BODY_RINGS = 18, CAP_STEPS = 5, ROOT_STEPS = 2, PAD = +(process.env.TAIL_PAD ?? 5), ATLAS = 1024, MASK = 512;
 
 const [animal, inP, dataDir, outP, outMaskDir, ...rest] = process.argv.slice(2); const dbg = rest[0] === '--debug' ? rest[1] : null; const cfg = CFG[animal]; if (!cfg) throw new Error('animal');
 const m = readGlb(inP); const nV = m.position.length / 3, nT = m.index.length / 3;
@@ -109,6 +110,17 @@ const Slast = S[K - 1]; const PC = cfg.paint;
 function paint(a, b, c, t, ti) { const ids = tri[ti]; const s01 = (S[vring[ids[0]]] * a + S[vring[ids[1]]] * b + S[vring[ids[2]]] * c) / Slast; let th = vth[ids[0]] * a + vth[ids[1]] * b + vth[ids[2]] * c; const L = Slast;
   const fur = (vnoise(s01 * L * 120, th * 9) - 0.5) * 16 + (vnoise(s01 * L * 400, th * 31) - 0.5) * 12 + (vnoise(s01 * L * 900, th * 70) - 0.5) * 8; // strands along the tail
   let col = PC.base.slice(); let stripe = 0;
+  if (PC.spots) { const Q = PC.spots; const sL = s01 * L; let best = 0, depth = 0;
+    for (let k = 0; k < Q.n; k++) { const sc0 = Q.s0 + k * Q.pitch; if (Math.abs(sL - sc0) > Q.a * 2.2) continue; for (let jd = 0; jd < Q.per; jd++) { const r1 = hash(k * 7 + 3, jd * 13 + 1), r2 = hash(k * 11 + 5, jd * 17 + 2), r3 = hash(k * 5 + 9, jd * 19 + 4);
+      const thc = (jd + (k % 2) * 0.5 + (r1 - 0.5) * 0.12) / Q.per; const sc = sc0 + (r2 - 0.5) * 0.006; const a = Q.a * (0.9 + 0.25 * r3), b = Q.b * (0.88 + 0.3 * r1);
+      let dth = th - thc; dth -= Math.round(dth); const ds = (sL - sc) / a, dt = dth / b;
+      // brush stroke: the swipe runs round the tail, bristle streaks run along the swipe (high frequency along the tail), the ends are dry / ragged, the edge feathers
+      const brist = vnoise(sL * 120, th * 5 + k * 3.1 + jd * 5.7); const rag = (vnoise(sL * 90 + k, th * 26 + jd * 4) - 0.5) * 0.55 + (brist - 0.5) * 0.5;
+      const d = Math.sqrt(ds * ds * (1 + 0.5 * Math.abs(dt)) + dt * dt) + rag * (0.35 + 0.65 * Math.abs(dt));
+      const al = Math.max(0, Math.min(1, (1.0 - d) / 0.5)) * (0.55 + 0.9 * brist); if (al > best) { best = al; depth = Math.max(0, Math.min(1, (0.55 - d) / 0.5)); } }
+      // smaller, fainter dry-brush smudges half way between two rings (equal spacing too): the original tail had dabs and smeared flecks between them
+      const scm = sc0 + Q.pitch / 2; if (Math.abs(sL - scm) < Q.a * 1.4) for (let jd = 0; jd < Q.per; jd++) { const r1 = hash(k * 13 + 7, jd * 23 + 5); const thc = (jd + ((k + 1) % 2) * 0.5 + (r1 - 0.5) * 0.2) / Q.per; let dth = th - thc; dth -= Math.round(dth); const ds = (sL - scm) / (Q.a * 0.62), dt = dth / (Q.b * 0.55); const brist = vnoise(sL * 120 + 50, th * 5 + k * 2.3 + jd * 3.1); const rag = (vnoise(sL * 90 + k * 3, th * 26 + jd * 4) - 0.5) * 0.7 + (brist - 0.5) * 0.7; const d = Math.sqrt(ds * ds + dt * dt) + rag * 0.5; const al = Math.max(0, Math.min(1, (1.0 - d) / 0.6)) * (0.4 + 0.7 * brist) * 0.5; if (al > best) { best = al; depth = 0; } } }
+    stripe = Math.min(1, best); const sc = PC.stripe, cc = PC.core ?? sc; col = col.map((v, k) => v * (1 - stripe) + (sc[k] * (1 - depth) + cc[k] * depth) * stripe); }
   if (PC.stripes) { const ph = s01 * PC.stripes + 0.12 * Math.sin(th * Math.PI * 2) + 0.04 * (vnoise(th * 5, s01 * 9) - 0.5); const f = ph - Math.floor(ph); const d = Math.abs(f - 0.5); stripe = Math.max(0, Math.min(1, (0.2 - d) / 0.08)); stripe *= Math.max(0, Math.min(1, (s01 - 0.2) / 0.1)) * (0.75 + 0.25 * vnoise(s01 * 40, th * 6)); const sc = PC.stripe; col = col.map((v, k) => v * (1 - stripe) + sc[k] * stripe); }
   if (PC.tip) { const q = Math.max(0, Math.min(1, (s01 - PC.tipFrom) / 0.3)); const e = q * q * (3 - 2 * q) * (0.85 + 0.3 * vnoise(s01 * 30, th * 7)); col = col.map((v, k) => v * (1 - e) + PC.tip[k] * e); }
   const shade = 1 + 0.035 * Math.cos(th * Math.PI * 2 + 2.2); col = col.map((v) => Math.max(0, Math.min(255, v * shade + fur)));
@@ -121,17 +133,28 @@ for (const st of strip) { const { s } = st; const W = s.w, H = s.h; let changed 
   const BL = +(process.env.TAIL_BLUR ?? 1); if (BL > 0) { const tmp = new Float32Array(st.col.length); for (let pass = 0; pass < BL; pass++) { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let k = 0; k < 3; k++) { let acc = 0, wsum = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = Math.min(W - 1, Math.max(0, x + dx)), yy = ((y + dy) % H + H) % H; const wgt = (dx === 0 ? 2 : 1) * (dy === 0 ? 2 : 1); acc += st.col[(yy * W + xx) * 3 + k] * wgt; wsum += wgt; } tmp[(y * W + x) * 3 + k] = acc / wsum; } st.col.set(tmp); } }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const ax = s.x + x, ay = s.y + y; const o = y * W + x; for (let k = 0; k < 3; k++) outA[(ay * ATLAS + ax) * 3 + k] = Math.max(0, Math.min(255, Math.round(st.col[o * 3 + k]))); const mx0 = Math.floor(ax / 2), my0 = Math.floor(ay / 2); if (ax % 2 === 0 && ay % 2 === 0) { /* mask texel = 2x2 atlas texels: take this (even) texel's value; the odd ones agree to within the blur */ for (let q = 0; q < 3; q++) for (let k = 0; k < 3; k++) outM[q][(my0 * MASK + mx0) * 3 + k] = Math.max(0, Math.min(255, Math.round(st.mk[o * 9 + q * 3 + k]))); } } }
 // ---- compact the mesh: drop old tail triangles + unused vertices, append the tube
-const keepT = []; for (let t = 0; t < nT; t++) if (!isTail[t]) keepT.push(t); const remap = new Int32Array(nV).fill(-1); let nk = 0; const posO = [], norO = [], uvO = []; for (const t of keepT) for (let k = 0; k < 3; k++) { const v = IX[t * 3 + k]; if (remap[v] < 0) { remap[v] = nk++; posO.push(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); norO.push(m.normal[v * 3], m.normal[v * 3 + 1], m.normal[v * 3 + 2]); uvO.push(UV[v * 2], UV[v * 2 + 1]); } }
-const idxO = []; for (const t of keepT) for (let k = 0; k < 3; k++) idxO.push(remap[IX[t * 3 + k]]); const base = nk; for (let i = 0; i < newPos.length; i++) { posO.push(...newPos[i]); norO.push(...newNor[i]); uvO.push(...newUv[i]); } for (const t of ntri) idxO.push(t[0] + base, t[1] + base, t[2] + base);
+const isFlap = new Uint8Array(nT); if (cfg.flap) { const F = cfg.flap; let nf = 0; for (let t = 0; t < nT; t++) { if (isTail[t]) continue; const i3 = [0, 1, 2].map((k) => IX[t * 3 + k]); const c = [0, 1, 2].map((a) => (P[i3[0] * 3 + a] + P[i3[1] * 3 + a] + P[i3[2] * 3 + a]) / 3); if (c[0] < F.box[0] || c[0] > F.box[1] || c[1] < F.box[2] || c[1] > F.box[3] || c[2] < F.box[4] || c[2] > F.box[5]) continue;
+    const u = (UV[i3[0] * 2] + UV[i3[1] * 2] + UV[i3[2] * 2]) / 3, v = (UV[i3[0] * 2 + 1] + UV[i3[1] * 2 + 1] + UV[i3[2] * 2 + 1]) / 3; const o = (Math.min(ATLAS - 1, Math.floor(v * ATLAS)) * ATLAS + Math.min(ATLAS - 1, Math.floor(u * ATLAS))) * 3; const rr = A[o], bb = A[o + 2]; const mo = (Math.min(MASK - 1, Math.floor(v * MASK)) * MASK + Math.min(MASK - 1, Math.floor(u * MASK))) * 3; if (rr - bb > F.rb && rr > F.r && rr - A[o + 1] > 30 && maskImgs[0].data[mo] < 90) { isFlap[t] = 1; nf++; } } console.log('fur flaps removed', nf); }
+const keepT = []; for (let t = 0; t < nT; t++) if (!isTail[t] && !isFlap[t]) keepT.push(t); const remap = new Int32Array(nV).fill(-1); let nk = 0; const posO = [], norO = [], uvO = []; for (const t of keepT) for (let k = 0; k < 3; k++) { const v = IX[t * 3 + k]; if (remap[v] < 0) { remap[v] = nk++; posO.push(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); norO.push(m.normal[v * 3], m.normal[v * 3 + 1], m.normal[v * 3 + 2]); uvO.push(UV[v * 2], UV[v * 2 + 1]); } }
+const idxO = []; for (const t of keepT) for (let k = 0; k < 3; k++) idxO.push(remap[IX[t * 3 + k]]); const base = nk; for (let i = 0; i < newPos.length; i++) { posO.push(...newPos[i]); norO.push(...newNor[i]); uvO.push(...newUv[i]); } const tubeIdx = []; if (!process.env.TAIL_NOTUBE) for (const t of ntri) tubeIdx.push(t[0] + base, t[1] + base, t[2] + base);
 // ---- robe patch: the old tail root plugged holes in the robe's lower back (jagged edges show the trousers); every small boundary loop of the kept mesh near the tail root is closed with a centroid fan
 { const keyOf = (i) => `${Math.round(posO[i * 3] * 1e5)},${Math.round(posO[i * 3 + 1] * 1e5)},${Math.round(posO[i * 3 + 2] * 1e5)}`; const dirE = new Map(); const nTk = idxO.length / 3;
   for (let t = 0; t < nTk; t++) for (let k = 0; k < 3; k++) { const a = idxO[t * 3 + k], b = idxO[t * 3 + (k + 1) % 3]; const ka = keyOf(a), kb = keyOf(b); if (ka !== kb) dirE.set(ka + '>' + kb, { a, b }); }
   const out = new Map(); for (const [e, v] of dirE) { const [ka, kb] = e.split('>'); if (!dirE.has(kb + '>' + ka)) { if (!out.has(ka)) out.set(ka, []); out.get(ka).push(v); } }
+  const byKey = new Map(); if (cfg.wall) for (let i = 0; i < posO.length / 3; i++) { const k = keyOf(i); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(i); }
+  let wallFit = null, wallTex = null; const loopKeys = new Set(); for (const [e] of dirE) { const [ka, kb] = e.split('>'); loopKeys.add(ka); }
+  if (cfg.wall) { const W = cfg.wall; const rows = [], rowIdx = []; const bset = new Set([...out.keys()]); for (let i = 0; i < nk; i++) { const x = posO[i * 3], y = posO[i * 3 + 1], z = posO[i * 3 + 2]; if (x < W.box[0] || x > W.box[1] || y < W.box[2] || y > W.box[3] || z < W.box[4] || z > W.box[5]) continue; if (bset.has(keyOf(i))) continue; const mx = Math.min(MASK - 1, Math.floor(uvO[i * 2] * MASK)), my = Math.min(MASK - 1, Math.floor(uvO[i * 2 + 1] * MASK)); if (maskImgs[0].data[(my * MASK + mx) * 3] < 200) continue; rows.push([x, y, z]); rowIdx.push(i); }
+    const nn = 6, M = Array.from({ length: nn }, () => new Array(nn + 1).fill(0)); for (const [x, y, z] of rows) { const f = [1, y, z, y * y, y * z, z * z]; for (let a = 0; a < nn; a++) { for (let b = 0; b < nn; b++) M[a][b] += f[a] * f[b]; M[a][nn] += f[a] * x; } }
+    for (let a = 0; a < nn; a++) { let pv = a; for (let r = a + 1; r < nn; r++) if (Math.abs(M[r][a]) > Math.abs(M[pv][a])) pv = r; [M[a], M[pv]] = [M[pv], M[a]]; for (let r = 0; r < nn; r++) if (r !== a) { const q = M[r][a] / M[a][a]; for (let c = a; c <= nn; c++) M[r][c] -= q * M[a][c]; } }
+    const co = M.map((r, a) => r[nn] / r[a]); wallFit = (y, z) => co[0] + co[1] * y + co[2] * z + co[3] * y * y + co[4] * y * z + co[5] * z * z; const lum = rowIdx.map((i) => { const ao = (Math.min(ATLAS - 1, Math.floor(uvO[i * 2 + 1] * ATLAS)) * ATLAS + Math.min(ATLAS - 1, Math.floor(uvO[i * 2] * ATLAS))) * 3; return { i, l: A[ao] + A[ao + 1] + A[ao + 2] }; }).sort((a, b) => a.l - b.l); if (lum.length) wallTex = [uvO[lum[Math.floor(lum.length * 0.72)].i * 2], uvO[lum[Math.floor(lum.length * 0.72)].i * 2 + 1]]; console.log('wall fit from', rows.length, 'robe vertices'); }
   const used2 = new Set(); let patched = 0; const BOX = process.env.TAIL_PATCH === '0' ? [9, 9, 9, 9, 9, 9] : (cfg.patchBox ?? [-0.15, 0.2, 0.1, 0.35, -0.2, 0.0]);
   for (const [ka, lst] of out) for (const e0 of lst) { if (used2.has(e0)) continue; const loop = []; let e = e0; while (e && !used2.has(e)) { used2.add(e); loop.push(e); const nx = out.get(keyOf(e.b)); e = nx ? nx.find((q) => !used2.has(q)) : null; } if (loop.length < 3 || loop.length > 80) continue;
     const cen = [0, 0, 0]; for (const q of loop) for (let c = 0; c < 3; c++) cen[c] += posO[q.a * 3 + c] / loop.length; if (cen[0] < BOX[0] || cen[0] > BOX[1] || cen[1] < BOX[2] || cen[1] > BOX[3] || cen[2] < BOX[4] || cen[2] > BOX[5]) continue;
+    if (wallFit) for (const q of loop) { const kk = keyOf(q.a); const y = posO[q.a * 3 + 1], z = posO[q.a * 3 + 2]; const nx = wallFit(y, z); const h = 0.004, ny = (wallFit(y + h, z) - wallFit(y - h, z)) / (2 * h), nz = (wallFit(y, z + h) - wallFit(y, z - h)) / (2 * h); const nl = Math.hypot(1, ny, nz); for (const i of byKey.get(kk) ?? [q.a]) { posO[i * 3] = nx; norO[i * 3] = 1 / nl; norO[i * 3 + 1] = -ny / nl; norO[i * 3 + 2] = -nz / nl; } } // the loop wears the wall's own normal, so the patch is shaded like the robe round it
     // flat robe texel: the boundary vertex whose texel is most "robe" in maskA.R
-    let bestQ = loop[0], bestR = -1; for (const q of loop) { const mx = Math.min(MASK - 1, Math.floor(uvO[q.a * 2] * MASK)), my = Math.min(MASK - 1, Math.floor(uvO[q.a * 2 + 1] * MASK)); const r = maskImgs[0].data[(my * MASK + mx) * 3]; if (r > bestR) { bestR = r; bestQ = q; } } const tu = uvO[bestQ.a * 2], tv = uvO[bestQ.a * 2 + 1];
+    let bestQ = loop[0], bestR = -1; { const cand = []; for (const q of loop) { const mx = Math.min(MASK - 1, Math.floor(uvO[q.a * 2] * MASK)), my = Math.min(MASK - 1, Math.floor(uvO[q.a * 2 + 1] * MASK)); const r = maskImgs[0].data[(my * MASK + mx) * 3]; const ao = (Math.min(ATLAS - 1, Math.floor(uvO[q.a * 2 + 1] * ATLAS)) * ATLAS + Math.min(ATLAS - 1, Math.floor(uvO[q.a * 2] * ATLAS))) * 3; if (r > 200) cand.push({ q, lum: A[ao] + A[ao + 1] + A[ao + 2] }); if (r > bestR) { bestR = r; bestQ = q; } }
+    // the patch wears the MEDIAN-lightness robe texel of the loop (not the flattest one): it disappears into the painted shading around it
+    if (cand.length) { cand.sort((x, y) => x.lum - y.lum); bestQ = cand[cand.length >> 1].q; } } const tu = wallTex ? wallTex[0] : uvO[bestQ.a * 2], tv = wallTex ? wallTex[1] : uvO[bestQ.a * 2 + 1];
     const base2 = posO.length / 3; for (const q of loop) { posO.push(posO[q.a * 3], posO[q.a * 3 + 1], posO[q.a * 3 + 2]); norO.push(norO[q.a * 3], norO[q.a * 3 + 1], norO[q.a * 3 + 2]); uvO.push(tu, tv); }
     // ear clipping in the plane of the loop (Newell normal); edges run a -> b around the hole with the hole on the left of the mesh normal, so the patch uses the reversed order
     const pts = loop.map((q) => [posO[q.a * 3], posO[q.a * 3 + 1], posO[q.a * 3 + 2]]); const nl = [0, 0, 0]; for (let i = 0; i < pts.length; i++) { const p0 = pts[i], p1 = pts[(i + 1) % pts.length]; nl[0] += (p0[1] - p1[1]) * (p0[2] + p1[2]); nl[1] += (p0[2] - p1[2]) * (p0[0] + p1[0]); nl[2] += (p0[0] - p1[0]) * (p0[1] + p1[1]); } const nn0 = nrm(nl); const ax = Math.abs(nn0[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]; const ub = nrm(cross(nn0, ax)), vb = cross(nn0, ub); const q2 = pts.map((p) => [dot(p, ub), dot(p, vb)]);
@@ -143,8 +166,19 @@ const idxO = []; for (const t of keepT) for (let k = 0; k < 3; k++) idxO.push(re
     if (ok2) for (const t of tris2) { const [i0, i1, i2] = t; if (sgn > 0) idxO.push(base2 + i0, base2 + i1, base2 + i2); else idxO.push(base2 + i0, base2 + i2, base2 + i1); } else { /* fan fallback */ const ci = posO.length / 3; const cen2 = cen; posO.push(...cen2); norO.push(...nrm(avgN)); uvO.push(tu, tv); loop.forEach((q, i) => { const j = (i + 1) % loop.length; idxO.push(base2 + j, base2 + i, ci); }); }
     patched++; console.log('robe hole patched: loop', loop.length, ok2 ? 'ear-clipped' : 'fan', 'at', cen.map((v) => v.toFixed(3)).join(',')); }
 }
-const nvOut = posO.length / 3; const outMesh = { ...m, position: Float32Array.from(posO), normal: Float32Array.from(norO), uv: Float32Array.from(uvO), index: nvOut < 65536 ? Uint16Array.from(idxO) : Uint32Array.from(idxO) };
-const jpg = await sharp(outA, { raw: { width: ATLAS, height: ATLAS, channels: 3 } }).jpeg({ quality: 94, progressive: true }).toBuffer(); outMesh.image = jpg; outMesh.imageMime = 'image/jpeg';
+const mk = (pos, nor, uv, idx) => ({ ...m, position: Float32Array.from(pos), normal: Float32Array.from(nor), uv: Float32Array.from(uv), index: pos.length / 3 < 65536 ? Uint16Array.from(idx) : Uint32Array.from(idx) });
+const jpg = await sharp(outA, { raw: { width: ATLAS, height: ATLAS, channels: 3 } }).jpeg({ quality: 94, progressive: true }).toBuffer();
+let outMesh;
+if (cfg.graft && process.env.TAIL_GRAFT !== "0") { // robe back repair: the old tail tore a big hole in the robe back (+ trousers) that its root plugged. The hole is closed by the mirror of the intact other side (a3d-mirrorarm.mjs, box graft with seam pull), THEN the new tube is appended (it must not be clipped by the box).
+  const { execFileSync } = await import('node:child_process'); const { tmpdir } = await import('node:os'); const tmp = `${tmpdir()}/a3d-tail-${animal}-${process.pid}`; mkdirSync(tmp, { recursive: true });
+  const m0 = mk(posO, norO, uvO, idxO); m0.image = jpg; m0.imageMime = 'image/jpeg'; writeGlb(`${tmp}/in.glb`, m0, null);
+  const G = cfg.graft; execFileSync('node', [new URL('./a3d-mirrorarm.mjs', import.meta.url).pathname, `${tmp}/in.glb`, `${tmp}/out.glb`, G.box.join(','), String(G.margin), String(G.xm)], { stdio: 'inherit' });
+  const g = readGlb(`${tmp}/out.glb`); const nG = g.position.length / 3; const pos = Array.from(g.position), nor = Array.from(g.normal), uv = Array.from(g.uv), idx = Array.from(g.index);
+  for (let i = 0; i < newPos.length; i++) { pos.push(...newPos[i]); nor.push(...newNor[i]); uv.push(...newUv[i]); } for (const t of ntri) idx.push(t[0] + nG, t[1] + nG, t[2] + nG);
+  outMesh = { ...g, ...mk(pos, nor, uv, idx), material: g.material ?? m.material }; outMesh.image = g.image ?? jpg; outMesh.imageMime = g.imageMime ?? 'image/jpeg'; if (process.env.TAIL_KEEPTMP !== '1') { const fs = await import('node:fs'); fs.rmSync(tmp, { recursive: true, force: true }); }
+} else { for (let i = 0; i < tubeIdx.length; i++) idxO.push(tubeIdx[i]); outMesh = mk(posO, norO, uvO, idxO); }
+if (!(cfg.graft && process.env.TAIL_GRAFT !== "0")) { outMesh.image = jpg; outMesh.imageMime = 'image/jpeg'; }
+const nvOut = outMesh.position.length / 3;
 writeGlb(outP, outMesh, null); mkdirSync(outMaskDir, { recursive: true });
 for (const [q, k] of ['A', 'B', 'C'].entries()) await sharp(outM[q], { raw: { width: MASK, height: MASK, channels: 3 } }).png({ compressionLevel: 9 }).toFile(`${outMaskDir}/${animal}.mask${k}.png`);
 console.log(animal, 'tris', nT, '->', outMesh.index.length / 3, 'verts', nV, '->', nvOut);

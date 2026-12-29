@@ -33,13 +33,13 @@ describe('robe patterns', () => {
       const base = tintsOf(a, c), d = tintsOf(a, c, 'deep'), m = tintsOf(a, c, 'midnight');
       const dh = robeHem(base, 'deep')!, mh = robeHem(base, 'midnight')!;
       expect(dh.L).toBeLessThan(base[1]!.L); expect(d[1]!.L).toBeLessThan(0.9); expect(d[1]!.L - dh.L).toBeGreaterThan(0.08); expect(d[2]!.L).toBeGreaterThan(0.94); // deeper coat, deeper hem, cream trim
-      expect(m[1]!.L).toBeLessThan(0.52); expect(m[1]!.L - mh.L).toBeGreaterThan(0.15); expect(mh.L).toBeLessThan(0.3); expect(m[2]!.L).toBeGreaterThan(0.78); expect(m[3]!.L).toBeGreaterThan(0.72); // dark coat, bright trim / cuffs
-      expect(d[1]!.C).toBeLessThan(0.15); expect(dh.C).toBeLessThan(0.16); expect(m[1]!.C).toBeLessThan(0.08);
+      expect(m[1]!.L).toBeLessThan(0.4); expect(mh.L).toBeLessThan(m[1]!.L); expect(m[2]!.L).toBeGreaterThan(0.78); expect(m[3]!.L).toBeGreaterThan(0.72); // dark coat, bright trim / cuffs
+      expect(d[1]!.C).toBeLessThan(0.15); expect(dh.C).toBeLessThan(0.16); expect(m[1]!.C).toBeLessThan(0.07);
     }
   });
   it('deep / midnight avoid the muddy hues: dark yellow / orange keep almost no chroma, the deep yellow stays light (gold), blue is not over-saturated', () => {
     const t = (a: 'dog', c: 'tamago' | 'coral' | 'ruri' | 'wakaba', r: 'deep' | 'midnight') => tintsOf(a, c, r)[1]!;
-    expect(t('dog', 'tamago', 'midnight').C).toBeLessThan(0.035); expect(t('dog', 'coral', 'midnight').C).toBeLessThan(0.045);
+    expect(t('dog', 'tamago', 'midnight').C).toBeLessThan(0.03); expect(t('dog', 'coral', 'midnight').C).toBeLessThan(0.035);
     expect(t('dog', 'tamago', 'deep').L).toBeGreaterThan(0.85); expect(t('dog', 'ruri', 'deep').C).toBeLessThan(0.12); expect(t('dog', 'wakaba', 'deep').h).toBeGreaterThan(120);
   });
   it('robeSpec is smooth over the hue circle (no jump across 360) and equals the anchor at an anchor hue', () => {

@@ -1,0 +1,2 @@
+cat      max 0 mean 0.0000 px>8: 0.0000%
+dog      max 14 mean 0.0002 px>8: 0.0001%
