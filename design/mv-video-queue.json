@@ -6287,12 +6287,24 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "M19",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-sp-hw1-stand.jpg",
+   "duration": 5,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] On the left is Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, no sunglasses; on the right is Mikie, an older woman with wavy dark shoulder-length hair and round black sunglasses, navy blazer, pink blouse, pearl necklace; the two stand facing each other on a thin ring of glowing pink petals in a calm outer space with indigo and violet stars, a soft nebula glow and a few drifting pink cosmos-flower petals; Mikie's gatling arm, chrome hook and steel drill leg are visible. Mikie wears round black sunglasses that stay on; her right forearm is a gatling gauntlet and her left forearm a chrome J-hook, never human hands; she keeps her mouth closed. [Action] Both stand perfectly still, facing each other, while the petals drift slowly. Mouths stay closed. [Camera] One smooth, dynamic orbit: the camera circles around the two figures at a constant distance, about 120 degrees, the starry nebula background sweeping past behind them; both figures stay fully inside the frame. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "M17",
-  "M18"
+  "M19"
  ]
 }

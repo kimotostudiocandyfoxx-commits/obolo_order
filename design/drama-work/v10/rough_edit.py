@@ -24,7 +24,7 @@ def clip_map():
         nm = os.path.basename(x['image'])[:-4]
         if not re.match(r'^[VWC]\d', x['id']) and not x['id'].startswith('t'): continue
         by.setdefault(nm, []).append(x['id'])
-    ALT = {'s1-d19-drill': ['V028c'], 'p1-03-desk-top2-start': ['D1t'], 'p1-06-mazu': ['M01'], 'p1-06-here': ['M02'], 'c6-yui-resolve': ['M03'], 's7-24-mikiefront3': ['M04'], 'c6-r04-low-drink': ['M05'], 'p1-06-monster-g': ['M06'], 'p1-06-hook-point-b': ['M07'], 'c6-n-yui-nod': ['M08'], 'c6-r05-lens-reflect': ['M09'], 'p1-06-yui-laugh-b': ['M10'], 'c6-r03-mikie-profile': ['M11'], 'c6-sp-hw1-stand': ['M12'], 'c6-sp-hw2-ots': ['M13'], 'c6-sp-mikie': ['M14'], 'c6-sp-yui-laugh': ['M15'], 'c6-sp-yui-serious': ['M16'], 'c6-yui-react-a': ['M17'], 'c6-yui-xcu-a': ['M18']}   # 作り直した版を使う絵（床が削れない版）
+    ALT = {'s1-d19-drill': ['V028c'], 'p1-03-desk-top2-start': ['D1t'], 'p1-06-mazu': ['M01'], 'p1-06-here': ['M02'], 'c6-yui-resolve': ['M03'], 's7-24-mikiefront3': ['M04'], 'c6-r04-low-drink': ['M05'], 'p1-06-monster-g': ['M06'], 'p1-06-hook-point-b': ['M07'], 'c6-n-yui-nod': ['M08'], 'c6-r05-lens-reflect': ['M09'], 'p1-06-yui-laugh-b': ['M10'], 'c6-r03-mikie-profile': ['M11'], 'c6-sp-hw1-stand': ['M19'], 'c6-sp-hw2-ots': ['M13'], 'c6-sp-mikie': ['M14'], 'c6-sp-yui-laugh': ['M15'], 'c6-sp-yui-serious': ['M16'], 'c6-yui-react-a': ['M17'], 'c6-yui-xcu-a': ['M18']}   # 作り直した版を使う絵（床が削れない版）
     by.update(ALT)
     out = {}
     for nm, ids in by.items():
