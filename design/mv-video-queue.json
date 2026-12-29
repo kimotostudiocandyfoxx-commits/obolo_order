@@ -6679,14 +6679,24 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "M49",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-03-gap-g3d.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] A classroom seen from behind a woman in the right foreground (Mikie: wavy dark hair, navy blazer, a knee-length floral skirt with large pink, blue and cream flowers); her gatling arm with soy-sauce bottles points forward toward the empty desk between a black-haired boy and a brown-ponytail girl who sit calmly at their desks. Mikie wears round black sunglasses that stay on; her right forearm is a gatling gauntlet and her left forearm a chrome J-hook, never human hands; she keeps her mouth closed. [Action] She slowly turns her head a little toward the empty desk between the two students; the boy and the girl glance at her. Mouths stay closed. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "M46",
-  "M47",
-  "M48",
-  "O23"
+  "M49"
  ]
 }
