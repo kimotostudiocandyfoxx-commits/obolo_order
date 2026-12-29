@@ -84,7 +84,20 @@ test('budgets in race mode with orbs: <= 45 draws, <= 80k triangles', async ({ p
   await open(page); await toCard(page); const st2 = (await call(page, 'stats')) as { draws: number; tris: number }; expect(st2.draws).toBeLessThanOrEqual(45); expect(st2.tris).toBeLessThanOrEqual(80_000);
 });
 
-test('Bati + Bluena follow the rider (owner rule: no Bluena button anywhere; the pair is the entry), hidden while a voice card is open', async ({ page }) => {
-  await open(page, '&followers=1'); await step(page, 0.3); const pair = page.locator('[data-follower-pair]'); await expect(pair).toHaveAttribute('data-scene', 'saturn'); await expect(pair).toHaveAttribute('data-mode', 'mount');
-  await toCard(page); await step(page, 0.3); await expect(page.locator('[data-follower-pair]')).toHaveCount(0);
+test('Bluena (the Moon\'s 3D one) follows the rider; there is NO Bati follower (the ride is Bati); tapping Bluena is the only way in; no Bluena button', async ({ page }) => {
+  await open(page, '&followers=1'); await step(page, 0.5); await expect(page.locator('[data-follower="bati"]')).toHaveCount(0); await expect(page.locator('[data-follower-pair]')).toHaveCount(0); await expect(page.locator('[data-follower="bluena"]')).toHaveCount(0);
+  const s = (await st(page)) as unknown as { bluenaScreen: { x: number; y: number } | null }; expect(s.bluenaScreen).not.toBeNull();
+});
+
+test('picking an orb never slows the trike; the round face + the TEXT show above the bike (no bottom card)', async ({ page }) => {
+  await open(page); await call(page, 'run'); let cruise = 0; for (let i = 0; i < 80 && (await st(page)).phase === 'closed'; i++) { await step(page, 0.25); cruise = (await st(page)).speed; }
+  const s = await st(page); expect(s.phase).not.toBe('closed'); await step(page, 0.5); const s2 = await st(page); expect(s2.speed).toBeGreaterThanOrEqual(cruise - 0.05); // no drop on pick
+  const vp = page.viewportSize()!; const b = (await page.getByTestId('voice-card').boundingBox())!; expect(b.y + b.height).toBeLessThan(vp.height * 0.62); // above the bike, the bottom of the screen is free
+  await expect(page.getByTestId('voice-text')).not.toHaveText(''); expect((await page.getByTestId('voice-text').innerText()).length).toBeGreaterThan(2);
+});
+
+test('the road: いえ rides up the walled road to the door (never off the road), then the enter hook shows; back to the record works', async ({ page }) => {
+  await open(page); await step(page, 0.3); await page.getByTestId('house').click(); let maxOff = 0; for (let i = 0; i < 90; i++) { await step(page, 0.2); const s = (await st(page)) as unknown as { x: number; z: number; at: string | null; mode: string }; if (s.z < 26) maxOff = Math.max(maxOff, Math.abs(s.x)); if (s.at === 'house') break; }
+  const s = (await st(page)) as unknown as { at: string | null; z: number }; expect(s.at).toBe('house'); expect(Math.abs(s.z - 5.6)).toBeLessThan(0.7); expect(maxOff).toBeLessThan(1.3); await expect(page.getByTestId('house-sheet')).toBeVisible();
+  await page.getByTestId('house-back').click(); await page.getByTestId('run').click(); for (let i = 0; i < 80 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25); expect((await st(page)).mode).toBe('plate');
 });

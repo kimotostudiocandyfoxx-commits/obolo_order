@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_PLATES, CAM, MY_PLATE, OSHI_PLATES, PLAY, SATURN_GENRES_LOCAL, START_POS } from './config';
-import { createDrive, cruiseAt, driveTo, leave, nudgeLane, plateAt, updateDrive } from './drive';
+import { ALL_PLATES, CAM, MY_PLATE, OSHI_PLATES, PLAY, ROAD, SATURN_GENRES_LOCAL, START_POS } from './config';
+import { voiceText } from './voiceText';
+import { createDrive, cruiseAt, driveTo, driveToHouse, leave, nudgeLane, plateAt, routeAround, updateDrive } from './drive';
 import { createCamera, stepCamera, type CamIn } from './cameraDirector';
 import { createPlan, lanesFor, orbWorld, pushRows, updatePlan, afterCard, returnOrb, queuedFor, takeRow } from './orbPlan';
 import { audioPlaying, canCollect, cardAlpha, closeVoice, collectResult, createVoice, endVoice, failVoice, openVoice, skipVoice, takeFx, tapCollect, tickVoice } from './voiceFlow';
@@ -63,6 +64,25 @@ describe('drive', () => {
     const p = OSHI_PLATES[2]; const s = createDrive(START_POS); driveTo(s, p); run(s, 8); expect(s.plateId).toBe(p.id); expect(s.r).toBeCloseTo(laneRadius(p, -1), 0); leave(s); run(s, 6); expect(s.plateId).toBeNull();
   });
   it('driveTo another record while on one leaves first', () => { const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 8); driveTo(s, OSHI_PLATES[0]); run(s, 20); expect(s.plateId).toBe(OSHI_PLATES[0].id); });
+});
+
+describe('entrance road (owner 2026-12-29)', () => {
+  it('routeAround: a straight line that cuts over My Record goes round the rim; a clear line goes straight', () => {
+    const r = routeAround({ x: 0, z: -30 }, { x: 0, z: 30 }); expect(r.length).toBeGreaterThan(1); for (const w of r.slice(0, -1)) expect(Math.hypot(w.x, w.z)).toBeGreaterThan(MY_PLATE.R + 5);
+    expect(routeAround({ x: 0, z: 27 }, { x: 0, z: 31 })).toHaveLength(1);
+  });
+  it('from the start: runs up the road centre line to the door and stops there (the enter hook = at "house"); never leaves the road width', () => {
+    const s = createDrive(START_POS); driveToHouse(s); let maxOff = 0, atFrame = -1; for (let i = 0; i < 60 * 14; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (s.z < ROAD.zStart) maxOff = Math.max(maxOff, Math.abs(s.x - ROAD.x)); if (s.at && atFrame < 0) atFrame = i; }
+    expect(s.at).toBe('house'); expect(s.mode).toBe('parked'); expect(Math.abs(s.z - ROAD.zDoor)).toBeLessThan(0.6); expect(maxOff).toBeLessThan(ROAD.width / 2 - 0.5); expect(atFrame).toBeGreaterThan(0);
+  });
+  it('from the record: leaves over the rim, goes round, then up the road to the door', () => {
+    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); expect(s.mode).toBe('plate'); driveToHouse(s); const modes: string[] = []; for (let i = 0; i < 60 * 25; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (modes[modes.length - 1] !== s.mode) modes.push(s.mode); }
+    expect(modes).toEqual(['plate', 'roam', 'parked']); expect(s.at).toBe('house');
+  });
+  it('picking an orb never slows the trike (the card open does not pause the drive): the component passes no `paused`; hold is the only coast', () => {
+    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); const v = s.speed; run(s, 3, {}); expect(s.speed).toBeCloseTo(v, 3); expect(s.speed).toBeCloseTo(cruiseAt(s.r), 1);
+  });
+  it('voice text: the own text, else a calm placeholder of its genre (never empty)', () => { expect(voiceText({ text: ' こんにちは ', genre: 'food' })).toBe('こんにちは'); expect(voiceText({ text: null, genre: 'pet' }).length).toBeGreaterThan(2); expect(voiceText({ text: 'あ'.repeat(200), genre: 'pet' }).length).toBe(90); expect(fakeOrb(1, 1).text?.length).toBeGreaterThan(2); });
 });
 
 describe('input mapping', () => {
