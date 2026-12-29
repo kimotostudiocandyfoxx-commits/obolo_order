@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { loadTrike, type Trike } from '@/lib/saturn/trike';
 import { loadProp, type Prop, type PropName } from '@/lib/saturn/props';
 import { createRider, type Rider } from '@/lib/rider/rider';
+import { attachGlasses } from '@/lib/rider/glasses';
 import { createTrikeMount } from '@/lib/rider/trikeMount';
 import { PROFILE_ANIMAL_IDS, type ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
@@ -78,6 +79,7 @@ export default function SaturnAssetsLab() {
         let msg = '';
         if (model === 'trike' || model === 'body') {
           const t = await loadTrike(undefined, { parts: model === 'trike' }); if (dead) return; s.trike = t; s.holder.add(t.root);
+          if (q.get('glasses') !== '0') { t.bodyGroup.updateMatrixWorld(true); const gl = attachGlasses(t.bodyGroup, 'trike', {}, [t.body]); if (gl) await (gl.userData.ready as Promise<boolean>); } // the SAME sunglasses as the Jupiter / Mercury / Moon Bati
           if (model === 'trike' && rider !== 'none') { const m = createTrikeMount(t); const r = await createRider(rider, colour, 'normal', m, {}); if (dead) { r.dispose(); return; } if (q.get('tail')) r.tune.tailLift = +q.get('tail')!; s.rider = r; }
           msg = `trike ${model === 'body' ? 'body only' : 'assembled'}${rider !== 'none' ? ' + ' + rider : ''}: ${t.drawCalls()} meshes`;
         } else {

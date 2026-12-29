@@ -9,6 +9,8 @@ export const GLASSES_TUNE: Record<string, GlassesTune> = {
   jupiter: { ex: 0.15, ey: 0.22, er: 0.088, off: 0.02, tilt: 0, push: 0.35 },
   mercury: { ex: 0.12, ey: 0.34, er: 0.09, off: 0.02, tilt: 0.4, push: 0.25, scale: 1.25 },
   moon: { ex: 0.17, ey: 0.45, er: 0.115, off: 0.02, tilt: 0, push: 0.8 },
+  /** Saturn trike Bati (the Tripo scooter body, public/saturn/trike-body.glb; the box = the BODY only, see the `only` argument of attachGlasses) */
+  trike: { ex: 0.21, ey: 0.5, er: 0.125, off: 0.02, tilt: 0.55, push: 0.1 },
 };
 /** `?glasses=1` = the real asset (Tripo model, public/lab/rider/bati-glasses.glb) with the procedural pair as the fallback while it loads / if it fails; `?glasses=proc` = procedural only */
 export const glassesFromQuery = () => { const v = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('glasses') : null; return v === '1' || v === 'proc'; };
@@ -23,11 +25,11 @@ const underGlasses = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3
 const isBody = (m: THREE.Mesh) => !underGlasses(m) && !(m.geometry as THREE.BufferGeometry).type.includes('Plane') && (m.material as THREE.Material).side !== THREE.BackSide && m.visible;
 const GOLD = new THREE.Color('#d7a93c'), LENS = new THREE.Color('#17121a');
 
-/** build + attach; returns the group (null when the face could not be measured). `root` = the mount root (createBati().root). */
-export function attachGlasses(root: THREE.Object3D, form: string, over: Partial<GlassesTune> = {}): THREE.Group | null {
+/** build + attach; `only` = restrict the face / box measurement to these meshes (the trike: the body, not the wheels / horn). Returns the group (null when the face could not be measured). `root` = the mount root (createBati().root). */
+export function attachGlasses(root: THREE.Object3D, form: string, over: Partial<GlassesTune> = {}, only?: THREE.Mesh[]): THREE.Group | null {
   const t = { ...(GLASSES_TUNE[form] ?? GLASSES_TUNE.jupiter), ...queryTune(), ...over };
   root.updateMatrixWorld(true);
-  const meshes: THREE.Mesh[] = []; root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && isBody(m)) meshes.push(m); });
+  const meshes: THREE.Mesh[] = []; root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && isBody(m) && (!only || only.includes(m))) meshes.push(m); });
   if (!meshes.length) return null;
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(); const box = new THREE.Box3(); for (const m of meshes) box.union(new THREE.Box3().setFromObject(m)); box.applyMatrix4(inv); const jb = root.userData.jellyBox as THREE.Box3 | undefined; if (jb) box.copy(jb); // the jelly's ORIGINAL box (before its tentacles were cut): the eye layout is relative to it
   const width = box.max.x - box.min.x, height = box.max.y - box.min.y;
