@@ -1,0 +1,4 @@
+FAIL sheep stat forehead
+FAIL deer stat cheek
+2 FAILED
+vitest lib/animal3d-rig lib/animal3d: 85 passed, 2 failed (old sheep forehead 91 / deer cheek 42 texel stats, not touched)

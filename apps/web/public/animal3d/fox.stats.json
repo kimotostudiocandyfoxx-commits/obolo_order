@@ -10,10 +10,10 @@
   "sx": 1349.038912,
   "sy": 1399
  },
- "calibrationCost": 53.2,
+ "calibrationCost": 53.23,
  "maskSize": 512,
- "train": 93667,
- "agree": "93667/139911",
+ "train": 93726,
+ "agree": "93726/139911",
  "stats": {
   "robe": {
    "L": 0.7135,
