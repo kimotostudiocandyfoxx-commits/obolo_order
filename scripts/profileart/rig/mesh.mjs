@@ -40,3 +40,9 @@ export async function regionLabels(animal, uv) {
   return lab;
 }
 export const loadAnimal = (a) => readGlb(`${DATA}/${a}.glb`);
+
+/** decoded albedo of a glb mesh (m.image = png / jpg bytes) attached as m.alb = { data (rgb), w, h }; survives {...m} spreads */
+export async function attachAlbedo(m) { if (m.alb) return m; const S = sharp(); const { data, info } = await S(m.image).removeAlpha().raw().toBuffer({ resolveWithObject: true }); m.alb = { data, w: info.width, h: info.height }; return m; }
+export const colAt = (alb, uv) => { const x = Math.min(alb.w - 1, Math.max(0, Math.floor((uv[0] - Math.floor(uv[0])) * alb.w))), y = Math.min(alb.h - 1, Math.max(0, Math.floor((uv[1] - Math.floor(uv[1])) * alb.h))); const i = (y * alb.w + x) * 3; return [alb.data[i], alb.data[i + 1], alb.data[i + 2]]; };
+/** the uv (of a list) whose colour is closest to the channel-wise median colour: a clean "typical" texel instead of a random speck */
+export function medianUv(alb, uvs) { if (!uvs.length) return null; const cs = uvs.map((u) => colAt(alb, u)); const med = [0, 1, 2].map((c) => { const a = cs.map((q) => q[c]).sort((x, y) => x - y); return a[a.length >> 1]; }); let b = 0, bd = 1e9; cs.forEach((q, i) => { const d = (q[0] - med[0]) ** 2 + (q[1] - med[1]) ** 2 + (q[2] - med[2]) ** 2; if (d < bd) { bd = d; b = i; } }); return uvs[b]; }
