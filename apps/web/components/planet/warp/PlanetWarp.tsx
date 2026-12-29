@@ -13,6 +13,7 @@ import { CoreGate } from '@/components/core/CoreGate';
 import { PlanetCarousel } from './PlanetCarousel';
 import { WarpHint } from './WarpHint';
 import { preloadPlanet } from './preload';
+import { rocketDepartOn } from '@/lib/moon3d/departure';
 
 /**
  * Moving between planets inside ONE page session (design/spec/planet-warp.md): the host keeps the planet the plaza shows and swaps it
@@ -53,6 +54,8 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
   // the planet in the sky was tapped
   useEffect(() => {
     const h = () => {
+      // owner 2026-12-29: leaving Jupiter is by ROCKET: the sky planet opens the rocket destination card (MeadowLab), not the carousel (lib/moon3d/departure.ts)
+      if (rocketDepartOn(hereRef.current, window.location.search)) return void window.dispatchEvent(new CustomEvent('planet:rocketTap'));
       if (dispatch({ e: 'open' }).s === 'picking') playSe('appear');
     };
     window.addEventListener('planet:skyTap', h);

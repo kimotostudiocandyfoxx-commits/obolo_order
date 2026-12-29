@@ -147,7 +147,7 @@ export function enterGeo(p: RocketPlace, yaw: number, walkerR: number, others: C
   const door = { x: p.x + dir.x * dr, z: p.z + dir.z * dr }, back = { x: p.x + dir.x * BACK_R * p.h, z: p.z + dir.z * BACK_R * p.h };
   return {
     doorR: dr, dir, door, stand: { x: p.x + dir.x * sr, z: p.z + dir.z * sr }, inside: { x: p.x + dir.x * ir, z: p.z + dir.z * ir },
-    plane: { nx: dir.x, nz: dir.z, c: -(dir.x * back.x + dir.z * back.z) }, collider: { x: p.x, z: p.z, r: rocketColliderR(p, walkerR) }, others,
+    plane: { nx: dir.x, nz: dir.z, c: -(dir.x * back.x + dir.z * back.z) }, collider: { x: p.x, z: p.z, r: Math.min(rocketColliderR(p, walkerR), sr - 0.15) }, others, // (a big rocket, as on Jupiter: the stand spot is 1.0 outside the door whatever its size, so the walk collider never swallows it)
   };
 }
 export const enterBusy = (s: EnterState) => s.stage !== 'idle' && s.stage !== 'inside';

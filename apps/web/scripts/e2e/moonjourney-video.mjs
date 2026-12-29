@@ -1,5 +1,5 @@
 // Fixed-step recordings of the MOON -> PLANET rocket journey (design/spec/moon-core/MOON-ARRIVAL.md section 10). Manual time: window.__moonManual / __meadowManual, world.step(dt) = one frame of exactly dt seconds.
-//   E2E_BASE=http://localhost:3927 PW_CHROMIUM=/opt/google/chrome/chrome node scripts/e2e/moonjourney-video.mjs <moon|jupiter> <w> <h> <dsf> <fps> <out.mp4> [query]
+//   E2E_BASE=http://localhost:3927 PW_CHROMIUM=/opt/google/chrome/chrome node scripts/e2e/moonjourney-video.mjs <moon|jupiter|jdepart> <w> <h> <dsf> <fps> <out.mp4> [query]
 // moon:    the Moon plaza, a tap on the rocket, the hero walks round to the back door and boards, the destination card (Jupiter / Earth), 「のる」, the flight and the brush cover (?arrive=0: stays on the Moon).
 // jupiter: the Jupiter meadow landing: the rocket comes down in front of My Tree, the door, the animal walks out, the rocket sinks into the ground with the brush strokes.
 import { chromium } from '@playwright/test';
@@ -27,6 +27,17 @@ if (PART === 'moon') {
   for (let i = 0; i < FPS * 2; i++) { await step(dt * 0.1); await frame(); } // the card is held for 2 s of the film (the world is nearly still)
   await page.click('[data-planet-go]'); await page.waitForTimeout(300);
   for (let i = 0; i < FPS * 30; i++) { await step(dt); await frame(); s = await st(); if (i % FPS === 0) console.log('flight', (i / FPS) + 's', s); if (s.startsWith('launch:dark') || s.startsWith('launch:away')) { for (let k = 0; k < FPS / 2; k++) { await step(dt); await frame(); } break; } }
+} else if (PART === 'jdepart') {
+  // Jupiter: the sky planet token -> the card (Moon / Earth) -> 「のる」 -> the rocket appears from the floor with big strokes -> the animal boards -> launch (the hand-over is not taken in the film: window.__meadowNoNav)
+  await page.goto(`${BASE}/lab/planet/jupiter?${QUERY ?? 'animal=dog&colour=sakura'}`, { timeout: 300000 });
+  await page.waitForFunction(() => window.__meadow?.ready, null, { timeout: 300000 }); await page.waitForTimeout(2500);
+  await page.evaluate(() => { window.__meadowNoNav = true; });
+  const step = (d) => page.evaluate((x) => window.__meadow.step(x), d);
+  for (let i = 0; i < FPS * 2; i++) { await step(dt); await frame(); }
+  await page.click('[data-sky-planet-token]'); await page.waitForSelector('[data-planet-go]'); await page.waitForTimeout(300);
+  for (let i = 0; i < FPS * 2; i++) { await step(dt * 0.1); await frame(); } // the card is held for 2 s
+  await page.click('[data-planet-go]'); await page.waitForTimeout(300);
+  for (let i = 0; i < FPS * 40; i++) { await step(dt); await frame(); const d = await page.evaluate(() => window.__meadow.departure()); if (i % FPS === 0) console.log((i / FPS) + 's', d?.phase, d?.stage); if (d && d.phase !== 'appear' && d.phase !== 'board' && d.stage && (d.stage.startsWith('launch:dark') || d.stage.startsWith('launch:away'))) { for (let k = 0; k < FPS / 2; k++) { await step(dt); await frame(); } break; } if (d?.phase === 'back') break; }
 } else {
   await page.goto(`${BASE}/lab/planet/jupiter?rocketarrive=1&${QUERY ?? 'animal=dog&colour=sakura'}`, { timeout: 300000 });
   await page.waitForFunction(() => window.__meadow?.ready, null, { timeout: 300000 }); await page.waitForTimeout(2500);

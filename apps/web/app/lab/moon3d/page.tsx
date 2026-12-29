@@ -1,5 +1,6 @@
 import { preload } from 'react-dom';
 import { Moon3DPlaza } from '@/components/moon3d/Moon3DPlaza';
+import { BrushArrival } from '@/components/moon3d/BrushArrival';
 
 /**
  * /lab/moon3d: My Moon as a 3D plaza (first version, dummy data, not wired to the core).
@@ -18,5 +19,5 @@ export default async function Moon3DPage({ searchParams }: { searchParams: Promi
     for (const href of FIRST) preload(href, { as: 'fetch', crossOrigin: 'anonymous' });
     for (const href of THEN) if (href !== '/lab/moon/rocket_door.glb' || q.rocket !== '0') preload(href, { as: 'fetch', crossOrigin: 'anonymous', fetchPriority: 'low' });
   }
-  return <Moon3DPlaza />;
+  return <><BrushArrival planet="moon" /><Moon3DPlaza /></>;
 }
