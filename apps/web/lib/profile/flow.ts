@@ -4,6 +4,7 @@ import { isAnimalId, type AnimalId } from './animals';
 import { isProfileAnimalId, type ProfileAnimalId } from './defaultProfile';
 import { DEFAULT_COLOUR_OF, DEFAULT_LOOK } from './defaultFigure';
 import { isLookId, type LookId } from './looksOverlay';
+import type { RobeId } from './robePattern';
 import { isEarId, type EarId } from './ears';
 import { isGlassesId, type GlassesId } from './glasses';
 import { isMaskId, type MaskId } from './masks';
@@ -232,6 +233,8 @@ export type ProfileInput = {
   earsId?: EarId | null;
   /** NEW (Phase D): the look of a default animal profile (avatar.kind 'animal' only); absent = ふつう */
   avatarLook?: LookId;
+  /** NEW (entry flow): the robe pattern of a default animal profile (fitting room ローブ); absent = classic. Core: migration 0022 */
+  avatarRobe?: RobeId;
 };
 export const FACE_CONSENT_VERSION = '1';
 /** the photo consent text version (components/profile/PhotoConsent.tsx PHOTO_CONSENT_TEXT; core-types FACE_PHOTO_CONSENT_VERSION) */

@@ -21,6 +21,8 @@ export type LookInput = {
   earsId?: string | null;
   /** Phase D: the look of a default animal profile ('soft' | 'normal' | 'bold'; absent = ふつう) */
   avatarLook?: string | null;
+  /** the robe pattern of a default animal profile (migration 0022; absent = classic) */
+  avatarRobe?: string | null;
   /** the member's own generated figure (stage 2B); absent / null = the stand-in chibi + overlay */
   figureUrl?: string | null;
 };

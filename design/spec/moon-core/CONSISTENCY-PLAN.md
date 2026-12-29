@@ -99,7 +99,7 @@ Where things live: core = `apps/core` (Fastify, PGlite tests), web = `apps/web`,
 
 | Item | Status | Where |
 |---|---|---|
-| Login welcome / temple start | **stub→partial** | `/lab/templestart` (fitting room saves animal+colour+look through a mock adapter; the real adapter's PUT already carries `avatarLook`); real login → temple start **not wired**; legacy 2D `ProfileFlow` still the real entry (TEMPLE-START §17.4). `/temple` page is the hall (older). |
+| Login welcome / temple start | **done (real entry, 2026-12-29)** | login → `/temple/start` (gate → MONBAN reception PUT → fitting room → avatar PUT incl. robe → rocket → Moon), resume, 「きがえる」 revisit; legacy 2D `ProfileFlow` deleted. See §9.2. `/temple` page is the hall (older). |
 | Moon plaza / other planets / temple hero | see F1 | stand-in everywhere except the fitting room. |
 | Notifications | **missing** | no push/mail notifications in core (only unread marks in chat, `moonmark/*`); `/notice-core` is a policy page. |
 | Demo cast (アイ deer) | **done (server seed)** | `apps/core/src/cast/*`, `cast.test.ts`, `scripts/e2e/cast-local.mjs`. Must follow the same avatar spec (animal=deer). |
@@ -127,7 +127,7 @@ Where things live: core = `apps/core` (Fastify, PGlite tests), web = `apps/web`,
 | G13 | F8 | e2e with a clock jump: post → flying around own tree → +88 h → inside room, ring order, My Tree growth stage | M | G11 |
 | G14 | F9 | "User on Bati" rider (§6) | M | G3 |
 | G15 | all | Account delete must call `deleteUserBluena` / `deleteUserPlacements` (STAGE3A: "not called yet") | S | — |
-| G16 | all | Real login → temple start → `PUT /v1/me/profile` (replace mock adapter; delete legacy 2D ProfileFlow after) | M | G1 |
+| G16 | all | Real login → temple start → `PUT /v1/me/profile` (replace mock adapter; delete legacy 2D ProfileFlow after) | M | G1 | **DONE 2026-12-29 (§9.2)**
 | G17 | all | Notifications (decide scope: in-app only vs push) | — | owner D6 |
 
 ---
@@ -357,13 +357,29 @@ Evidence: `design/concepts/moon/hero3d/` (iPhone 390x844 dsf 3 first: walk film 
 
 **Open / not done**: real-device frame rate and thumbnail bake time; the sofa: the animal walks up and sits on the rim with the dome camera taking over (see the sofa contact sheet), the lying basis itself was not exercised separately; the flat chat still shows the painted chibi (W6); name labels / bubbles read `proj` / `heroAnchor` (the page's own overlay for the hero is not added here).
 
+### 9.2 W2 real login → temple start → profile save (G16, done, Cost ¥0; owner decision A 2026-12-29)
+
+The temple start is the real entry. New member: login → gate → MONBAN reception (name + birth, same for every age, ONE PUT) → hall → fitting room (animal, colour, look, robe) → 「きる」 (second PUT) → overhead → rocket → Moon arrival. Existing member: straight to the app; 「きがえる」 (profile sheet, `/temple/start?revisit=1`) reopens the fitting room. Details, routing table, adapter rules and the removed files: **TEMPLE-START.md section 21**.
+
+| Piece | Where |
+|---|---|
+| Real adapter (two PUTs, validation reuse, retry, no double save, name from the core after a reload) | `apps/web/lib/temple/fp/coreApi.ts` (+ `coreApi.test.ts`) |
+| New / existing decision, per-member progress + launch marker | `lib/temple/fp/entry.ts` (+ `entry.test.ts`); `lib/core/entry.ts` route `start` |
+| Host + routes | `components/temple/StartEntry.tsx`, `app/temple/start/page.tsx`; `LoginFlow` (profile phase removed), `EnterApp`, `TempleScene`, `ProfileSheet` (「きがえる」) |
+| Robe on the core | migration `apps/core/migrations/0022_avatar_robe.sql`; core-types `AvatarRobePattern`; `profile/service.ts`, `chat/look.ts`, `ring.ts`, `chat/service.ts`, `account/delete.ts`, `db/schema.ts`; web `coreAdapter` (capability check + device fallback), `memberLookOf` (`avatarRobe` → spec.robe) |
+| Legacy 2D flow | deleted (TEMPLE-START §21.5); kept: legacy avatar display, `lookOf`, painted fallback |
+| GL telemetry | `reportGlOk('templestart')` |
+| Tests | web vitest (entry, coreApi), core `templeStartEntry.test.ts` (PGlite, real server, web adapter), e2e `start-entry.spec.ts` (stubbed core) |
+
+**Deploy core (real) before the web release**: migrations `0020_mana_lots`, `0021_avatar_look`, `0022_avatar_robe` (+ the Saturn lane's `0023_works_genre`, `0024_saturn_feed`). Order is safe either way (the web checks `GET /v1/profile/options`).
+
 ## 10. Status: B1 Bluena on every screen (code done, Cost ¥0; furniture UX NOT built)
 
 Owner requirements (2026-12-29): (a) tap Bluena any time, (b) Jupiter / Mercury (later Saturn) collects land in Bluena, (c) items can be sent to friends in chat, (d) pictures made with Bati go into Bluena, (e) "fly to a planet" will be started from the furniture around the Moon sofa (**not built here**; this lane only prepares `lib/bluena/api.ts`). Decisions applied: D3 own works only can fly, D5 Bluena starts empty, D6 in-app only.
 
 | Gap | Now | Where |
 |---|---|---|
-| G8 "Bluena entry on every screen" | **done (flagged)**: ONE shared icon, mounted once in the root layout, shown only with the core on + signed in, on `DOCK_SCREENS` (`/enter /lab/enter /me /friends /temple /chat /jupiter /mercury /saturn /lab/moon-chat`). 44 px, top-left, just under the 12..56 px back-button row (iPhone 360/390/430 and iPad). It steps aside on a screen that has its own tappable Bluena (`data-bluena-local` / `-btn` / `-button`: chat composer button, plaza button). The planet rooms' pouch (Interior, Oshi tree, Meadow), which was a non-tappable counter, is now the tap target (`openBluena()`). One shelf only: the shared shelf answers `openBluena` only when no screen carries its own. | `components/bluena/BluenaDock.tsx`, `lib/bluena/dock.ts`, `components/moon/Bluena.tsx` (`shared`), `LazyHosts.tsx`, `app/layout.tsx`, 3 pouches |
+| G8 "Bluena entry on every screen" | **superseded 2026-12-29 (owner correction, see §12)**: there is NO Bluena icon / button. The old shared icon (`BluenaDock`, `lib/bluena/dock.ts`, the root-layout mount, the "steps aside" logic) is removed; the Bluena that FOLLOWS you is the entry. | see §11 |
 | keep from a Jupiter / Mercury room calls the core | **was missing, now done**: the rooms' keep (`InteriorRoom`, `OshiTreeRoom`) wrote only to the local inbox; it now also calls `POST /v1/me/collects {workId}` when the core is on and the id is a core work id (the room's mock ids request nothing). The shelf reloads on the `bluenaChanged` event. | `lib/bluena/keep.ts`, `useCoreShelf.ts` |
 | G10 part: Bati "make image" saves to Bluena | **done with a FAKE generator**: every new result card in the Bati chat is generated by `fakeImageGenerator` (seeded canvas JPEG, cost ¥0), uploaded (`/v1/media`) and saved as a PRIVATE `art` work via `POST /v1/works` (Idempotency-Key per result: a retry never makes two). The chat shows one quiet line 「ブルーナに入れました」 (failure: 「ブルーナに いれられなかった」). It shows in the 'made' row and opens from Bluena. Not done: mana charge through the making engine (`/v1/making`), the real generator, Bati's brain; the lab's scripted autoplay does not save. | `lib/bati/makeToBluena.ts`, `app/lab/bati-talk/BatiTalk.tsx` |
 | Item model for flying | **done**: `BluenaItemDto.fly?: 'ready' \| 'posted' \| 'back'` (own works only; additive, optional). With `id` (= work id for own works), `kind`, `authorId` (owner), `at` (created_at) this is all the furniture lane needs. | `packages/core-types/src/bluena.ts`, `bluena/service.ts` |
@@ -373,4 +389,39 @@ Owner requirements (2026-12-29): (a) tap Bluena any time, (b) Jupiter / Mercury 
 
 Tests: web `lib/bluena/api.test.ts`, `keep.test.ts`, `lib/bati/makeToBluena.test.ts`; core `test/bluenaFlow.test.ts` (PGlite: starts empty, made + fly state, keep from a planet, own work refused, work card to a friend and keep, unsend, account purge).
 
-Not verified: the icon was **not** looked at on a real screen at 360/390/430/iPad (no browser run in this lane): the position rule is "under the back-button row, left", checked against the known controls in code (back button 12..56 top-left on chat / Moon / Temple; menu and sound toggles top-right). Check once on the iPad. Voice (Saturn): `flyVerdict` already answers "does not fly" for any kind other than art / song, and Saturn voices auto-collect through the same `collectWork` / shelf path once the Saturn lane adds the kind.
+## 11. Status: furniture launch (the "とばす" action through the Moon's furniture) (done in lab + plaza, Cost ¥0; owner decision 2026-12-29)
+
+Closes the web half of **F7** ("fly this from Bluena") and gives it its owner-approved form: one piece of furniture = one planet; the item's kind picks the piece; the hero auto-walks to it; a small fly-away plays; the core call `POST /v1/works/:id/post` is made from `apps/web` for the first time (`lib/works/post.ts`). Full design: `FURNITURE-LAUNCH.md`.
+
+| Piece | Where | Notes |
+|---|---|---|
+| 8 default pieces, fixed planet link, 2 awake / 6 sleeping | `lib/moon3d/furniture.ts`, `components/moon3d/furnitureModel.ts` (procedural, one merged draw), `furnitureWorld.ts` | Ring = the 8 placement spots; Jupiter and Mercury at the two front spots; state = `PLANETS[p].available`. Off with `?furn=0` or while `?place=1`. |
+| Launch state machine | `lib/moon3d/furnitureLaunch.ts` | idle -> walking -> posting -> flying -> done; errors: offline, kind not accepted, not own, already posted (88 h flight), sleeping, full, auth. |
+| Auto-walk | `moonWorld.ts` (`world.furniture.goTo`) | Planner round solids / friends, solids push out, stall guard, turns to face the piece. Cancelled by any steering. |
+| Core call | `lib/works/post.ts` | Core on: `POST /v1/works/:id/post`; off: in-memory mock with the same answers. |
+| Entrances | tap a piece (picker of own, unposted works of that kind, from B1's `listBluena`); "とばす" in the opened Bluena item (`OpenedView.onFly`); chat gets only a hint (specified, not mounted: B1's lane) | |
+| Lab | `/lab/moonfurniture` | `?furnstate=all|none`, `?postfail=NETWORK|ALREADY_POSTED|PLAZA_FULL`, `?reduced=1`. |
+
+**Budget** (390x844 dsf 3, software GL): furniture 4,064 triangles and 1 draw (all 8 awake: 2,766 / 1; +about 130 triangles and +1-2 draws while the card flies); plaza 39.7k triangles / 21-22 draws (budget 80k / 45).
+**Tests**: `furniture`, `furnitureLaunch`, `furnitureFly`, `furnitureSource`, `furnitureModel`, `tapLogic` (openFurniture), `lib/works/post` (core answers via a fake fetch). Still **missing**: an e2e with the real core (F8's clock-jump script C3 now has its UI step: pick the piece, "とんでいった", +88 h).
+**Evidence** (`design/concepts/moon/furniture-launch/`, iPhone 390x844 dsf 3 first): first view, the 8 pieces (debug overview camera: all awake, real states, ring zoom), sleeping piece tapped (first view and overview), picker, the auto-walk and the fly-away (sequence sheet), the done line, the offline error, reduced motion; 360x780, 430x932 and iPad 820x1180 first view + picker + overview. Swiftshader only, not seen on a real iPad.
+**Open**: the card shows a flat colour (the work's own thumbnail later); real models ¥46.5 x 9 not spent (FURNITURE-LAUNCH §9); `?place=1` and the furniture share the 8 spots (owner decision later); the Bluena `BrowseItem` has no "posted" field (the core's `ALREADY_POSTED` answer covers it).
+Not verified (old icon, now removed, see §12): the icon was never looked at on a real screen.
+
+
+## 12. Status: Bluena and Bati follow you on every planet (owner correction 2026-12-29, Cost ¥0)
+
+Rule: Bluena is a companion that always floats behind the user and follows (like Bati). **No Bluena button anywhere.** Tap Bluena = Bluena opens (the existing shelf UI, `components/moon/Bluena.tsx` / `BluenaShelf`, unchanged); tap Bati = the Bati talk (`app/lab/bati-talk`, the Moon's chat). On the Moon this already existed in 3D (`bluenaModel.ts`, `batiFollow.ts`); it is untouched.
+
+| What | Now | Where |
+|---|---|---|
+| Shared follower module | **done**: pure placement (`spots`, `stepSpot`, `clampSafe`, sizes, scene table, gate) + one DOM layer `PlanetFollowers` that also mounts the shelf and the Bati talk. Same lag maths as the Moon. Shown only with the core on + signed in, or `?followers=1` (lab). | `lib/follower/placement.ts`, `components/follower/PlanetFollowers.tsx` |
+| Jupiter + Mercury meadow | **done**: anchor = the hero's screen point (`view.anchor()`). Their hero already RIDES Bati (Jupiter wings / Mercury jelly), so Bati is the ride (`mount`): a smaller Bati chip at the flank; Bluena over the shoulder. | `MeadowLab.tsx` |
+| Planet rooms (Interior, Oshi tree) | **done**: no figure to follow, the pair rests low near the thumb. Their pouch counters are DISPLAY-ONLY again (counter + fly-in target), not a button. | `InteriorRoom.tsx`, `OshiTreeRoom.tsx` |
+| Temple hall | **done** (rest position). | `TempleScene.tsx` |
+| Saturn (trike scene, other lane) | **one line to add**: `<PlanetFollowers scene="saturn" anchor={() => ({ x, y, h })} />` with the rider's screen point; `saturn` = `mount` (Bati is the trike; Bati chip at its flank, Bluena over the rider's shoulder). Not mounted here because the scene is not on this branch yet. | |
+| Sofa dome = Bluena shelf | **was a mismatch, fixed**: the Moon sofa dome kept its own in-memory mock even with the core on. Now (core on) it loads and edits the SAME store as the shelf (`bluenaStore()`), reloads when you sit down and on `bluenaChanged` (keep on a planet, picture made in Bati chat). | `lib/bluena/sofaLink.ts`, `DomeBrowser.setSource/onLibrary`, `Moon3DLab.tsx` |
+
+Kept from B1: Bati-chat image to Bluena, `keep()` in rooms to the core, `lib/bluena/api.ts` (API unchanged; `openBluena()` is what the follower sends), tests.
+Tests: `lib/follower/placement.test.ts` (on screen / apart / lag / sizes at 360, 390, 430, iPad), `lib/bluena/sofaLink.test.ts` (the sofa and the shelf show the same data; a planet keep and a Bati-made picture reach the sofa; edits go to the same store, one at a time). Pictures: `design/spec/moon-core/bluena-follower/` (Jupiter and Mercury 390x844, taps, 360 / 430 / iPad).
+Not verified on screen: Moon plaza with the new sofa link (needs the GLB assets and a core), rooms and temple (same layer, rest position). The Bati talk in the pictures lacks its Bati figure (assets not checked out in the lane).

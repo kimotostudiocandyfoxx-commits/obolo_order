@@ -32,7 +32,7 @@ import { BOOTH_EXIT, BOOTH_SOLIDS, ROOM_AT, buildBooth, buildRoom, type Booth, t
 import { HOLE_SOLID_R, SWAP_AT, SWAP_STAND, DECK_R, clearOfPit, newSwap, startSwap, stepSwap, swapLevels, type SwapAt, type SwapSolid, type SwapState } from '@/lib/temple/swap';
 import { Unsupported3d } from '@/components/common/Unsupported3d';
 import { browserCanvas, checkGl } from '@/lib/gl/support';
-import { reportGl } from '@/lib/gl/report';
+import { reportGl, reportGlOk } from '@/lib/gl/report';
 import { plate } from './TempleUi';
 import { getBrushCover, releaseBrushCover } from '@/components/moon3d/brushCover';
 
@@ -63,9 +63,9 @@ const HALL_PREFETCH = ['/temple/hall/column.webp', '/temple/hall/floor.webp', '/
 type Mode = 'fp' | 'room' | 'blend' | 'overhead';
 declare global { interface Window { __tstart?: { state: () => StartState; mode: () => Mode; rig: () => FpState; teleportRig: (x: number, z: number, yaw?: number) => void; world: () => TempleWorld | null; stats: () => Record<string, number | string | boolean>; room: () => Room | null; dispatch: (e: Ev) => void; swap: () => { at: SwapAt; to: SwapAt | null; t: number; solid: SwapSolid }; swapTo: (to: SwapAt, now?: boolean) => Promise<void>; /** QA: hold the swap at this state (a still) */ swapSet: (at: SwapAt, to: SwapAt | null, t: number) => void; plays: () => { rocket: string; booth: string; arrival: string; boarded: boolean; daisHold: boolean; door: number; flap: number }; board: () => Promise<void>; booth: () => Booth | null; surfaceAt: (x: number, z: number) => number } } }
 
-export type TempleStartProps = { api?: StartApi; storage?: Storage | null; /** QA: start at this step */ initialStep?: StepId | null; reduced?: boolean; forceUnsupported?: boolean; onLaunched?: () => void; /** the member arrives from another planet: the rocket lands on the dais and lets the animal out (default off; `?arrive=1` previews it) */ fromPlanet?: boolean };
+export type TempleStartProps = { api?: StartApi; storage?: Storage | null; /** QA: start at this step */ initialStep?: StepId | null; reduced?: boolean; forceUnsupported?: boolean; onLaunched?: () => void; /** the member arrives from another planet: the rocket lands on the dais and lets the animal out (default off; `?arrive=1` previews it) */ fromPlanet?: boolean; /** the real entry (components/temple/StartEntry.tsx): show 「すすむ」 (jump to the next step without saving)? Default: only when no api is passed (the lab) */ skippable?: boolean; /** a member who already has an avatar comes back to the fitting room (「きがえる」): the story starts overhead at the rocket with this avatar; nothing of it is stored on this device */ startAvatar?: Avatar };
 
-export function TempleStart({ api: apiProp, storage, initialStep, reduced: reducedProp, forceUnsupported, onLaunched, fromPlanet }: TempleStartProps) {
+export function TempleStart({ api: apiProp, storage, initialStep, reduced: reducedProp, forceUnsupported, onLaunched, fromPlanet, skippable, startAvatar }: TempleStartProps) {
   const params = useMemo(() => new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search), []);
   const reduced = useMemo(() => reducedProp ?? (params.get('reduced') === '1' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), [reducedProp, params]);
   const light = useMemo(() => lightMode(), []);
@@ -76,6 +76,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     // QA / recordings: ?animal=dog&colour=sky&look=soft sets the avatar of a start at a later step (the walking comparison: lib/temple/walkRig.ts)
     const qa: Avatar = { animal: isProfileAnimalId(params.get('animal')) ? (params.get('animal') as Avatar['animal']) : DEFAULT_AVATAR.animal, colour: isMemberColorId(params.get('colour')) ? (params.get('colour') as Avatar['colour']) : DEFAULT_AVATAR.colour, look: (LOOK_IDS as readonly string[]).includes(params.get('look') ?? '') ? (params.get('look') as Avatar['look']) : DEFAULT_AVATAR.look, ...(isRobeId(params.get('robe')) ? { robe: params.get('robe') as RobeId } : {}) };
     // ?arrive=1 (QA / a traveller coming from another planet): the overhead rocket step with the saved (or default) avatar, the arrival plays when the hall is up
+    if (!initialStep && startAvatar) return withDefaults({ ...initialState(), step: 'rocket', avatar: startAvatar, dressed: true });
     if (!initialStep && (params.get('arrive') === '1' || fromPlanet)) return withDefaults({ ...initialState(), step: 'rocket', avatar: loadSaved(store).avatar ?? qa });
     if (initialStep && isStepId(initialStep)) return withDefaults({ ...initialState(), step: initialStep, ...(initialStep === 'fitting' ? { draft: qa } : { avatar: qa }) });
     return loadSaved(store);
@@ -287,6 +288,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       });
     } catch (e) { console.warn('templestart: the 3D scene could not start', e); reportGl('gl_init_fail', 'world_throw', 'templestart'); setUnsupported('init_fail'); return; }
     worldRef.current = w;
+    reportGlOk('templestart'); // the denominator of the GL failure share (GL-TELEMETRY.md): the 3D scene started without error (once per tab session)
     // the booth (outside) goes into the hall scene on its deck, below the floor until the swap raises it; the room (inside) is built once, hidden, far from the hall
     if (!isGate) {
       const booth = buildBooth({ decorate: (m, k) => bend(m, k), outline: params.get('outline') !== '0' });
@@ -673,7 +675,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         </>
       )}
       {/* the skip: jumps to the next step (QA, and members in a hurry) */}
-      {canSkip(st) && !dialog && !fade && mode !== 'room' && !launching && <button type="button" data-start-skip onClick={skip} style={{ ...plate(), position: 'absolute', right: 12, top: 'max(12px, env(safe-area-inset-top))', zIndex: 25, minWidth: 76 }}>すすむ</button>}
+      {(skippable ?? apiProp === undefined) && canSkip(st) && !dialog && !fade && mode !== 'room' && !launching && <button type="button" data-start-skip onClick={skip} style={{ ...plate(), position: 'absolute', right: 12, top: 'max(12px, env(safe-area-inset-top))', zIndex: 25, minWidth: 76 }}>すすむ</button>}
       {/* MONBAN's reception */}
       {dialog && (st.step === 'reception' || st.step === 'path') && <MonbanDialog initialName={st.received ? st.name : ''} net={st.net} error={st.error} onSave={(n, y, m) => void onSaveReception(n, y, m)} onClose={() => setDialog(false)} />}
       {/* the fitting room */}

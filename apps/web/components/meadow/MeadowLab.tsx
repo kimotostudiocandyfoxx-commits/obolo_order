@@ -2,9 +2,8 @@
 
 import { lightMode } from '@/lib/perf/lightMode';
 import { BluenaMark } from '@/components/bluena/BluenaMark';
-import { openBluena } from '@/lib/bluena/api';
 import dynamic from 'next/dynamic';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, loadPushed, pushCategory, savePushed, unpushCategory, MAX_PUSHED, type PushedTree } from '@/lib/trip3d/categoryTrees';
 import { mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
 import { InkWipe } from '@/components/trip3d/InkWipe';
@@ -15,6 +14,7 @@ import { DIVE_PALETTES as DOOR_PALETTES, DoorDive, diveReady, diveSlow as doorSl
 const ENTERFX = typeof window === 'undefined' ? 'dive' : enterFxOf(window.location.search);
 const EXITFX = typeof window === 'undefined' ? 'new' : exitFxOf(window.location.search);
 import { BASE_LOOK, CZ, RX, RZ, TREE_ACCENTS, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, steps, type MeadowInput } from '@/lib/meadow/world';
+import { PlanetFollowers } from '@/components/follower/PlanetFollowers';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
 import { syncKept } from '@/lib/sky/kept';
 import { MeadowCutin } from './cutin/MeadowCutin';
@@ -257,6 +257,8 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
   const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
   useKeySteer(inp, !inside && !seated && !diving); // arrows / WASD steer the hero (input parity)
   const view = useRef<MeadowView | null>(null);
+  // Bati and Bluena float behind the hero and follow (components/follower): the hero's screen point from the scene, none while it is not drawn
+  const heroAt = useCallback(() => view.current?.anchor() ?? null, []);
   // 激推しモード (design/spec/gekioshi.md; lab ?gekioshi=1, default off): the long press on the hero, the run, the sorting on the sofa
   const geki = useGekioshi({ enabled: !visiting, st, view, busy: inside || seated, sit, clearSeat: () => setSeatAt(null), uiK });
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '', preview: null as null | { id: number; work: number } });
@@ -723,10 +725,11 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
       {/* (R132 perf: with the cinematic Showtime way in, the plaza stays mounted but paused while seated: the way out needs no rebuild) */}
       {!inside && (!seated || !!diving) && <MeadowCanvas key={run} paused={seated || hold} onSoarStart={onPrepare} arrive={arriveIn && run === 0} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} geki={geki.runtime ?? undefined} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * doorSlow()); pullOut.current = null; } if (pullCrown.current != null) v.dive?.(pullCrown.current, 'out', 1500 * doorSlow(), 'crown'); /* (kept until the hand-off ends: a remount gets it too) */ if (escortActive()) (v.setHero?.(false), setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) })); }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
       {geki.overlay}
+      <PlanetFollowers scene={planetId === 'mercury' ? 'mercury' : 'jupiter'} anchor={heroAt} hidden={hudOff || inside || seated} />
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
-        <div data-meadow-pouch data-bluena-local role="button" aria-label="ブルーナ" onPointerDown={(e) => e.stopPropagation()} onClick={() => openBluena()} style={{ pointerEvents: 'auto', cursor: 'pointer', touchAction: 'manipulation', ...round, width: Math.max(56, 44 * uiK), height: Math.max(56, 44 * uiK), position: 'relative', fontSize: 16 * uiK }}>
+        <div data-meadow-pouch style={{ ...round, width: Math.max(56, 44 * uiK), height: Math.max(56, 44 * uiK), position: 'relative', fontSize: 16 * uiK }}>
           <BluenaMark size={Math.max(56, 44 * uiK) * 0.84} />
           <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20 * uiK, height: 20 * uiK, borderRadius: 99, background: '#f4a98a', color: '#fff', fontSize: 12 * uiK, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{hud.n + pending}</span>
         </div>
