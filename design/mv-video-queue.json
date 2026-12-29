@@ -6470,22 +6470,150 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "M33",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-yui-eh2.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] A close-up of Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, in a sunlit cafe, her whole head and shoulders in frame. [Action] She is startled: her eyes widen slightly and her lips part a little, then she holds still. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M34",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/s7-27-soften2.jpg",
+   "duration": 6,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] A close-up of Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, in a sunlit cafe, looking toward the person across from her. [Action] She speaks quietly and honestly; her gaze lowers a little, then lifts again, her expression softening. [Camera] One very slow push-in, ending about 6% closer; her whole head stays inside the frame. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M35",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-point-sore7.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Mikie, an older woman with wavy dark shoulder-length hair and round black sunglasses, navy blazer, pink blouse, pearl necklace, leans forward over a cafe table toward the camera; her left forearm ends in a slim chrome J-hook; a colourful drink with a pink straw at the lower centre. Mikie wears round black sunglasses that stay on; her right forearm is a gatling gauntlet and her left forearm a chrome J-hook, never human hands; she keeps her mouth closed. [Action] She swings her left arm forward and the chrome hook points straight toward the viewer, then holds still. Mouths stay closed. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M36",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/s7-26-lenses.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] An extreme close-up of the calm face of Mikie, an older woman with wavy dark shoulder-length hair and round black sunglasses; in the lenses is a small reflection of a schoolgirl at a cafe table. [Action] She stays nearly still; a soft warm glint slides across the lenses. No blinking. Mouths stay closed. [Camera] One very slow push-in, ending about 6% closer; her whole face stays inside the frame. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M37",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-r01-ots-yui.jpg",
+   "duration": 7,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Over the left shoulder of Yui (brown ponytail), Mikie, an older woman with wavy dark shoulder-length hair and round black sunglasses, navy blazer, pink blouse, pearl necklace, sits facing us at a cafe table, her gatling arm resting on the table. Mikie wears round black sunglasses that stay on; her right forearm is a gatling gauntlet and her left forearm a chrome J-hook, never human hands; she keeps her mouth closed. [Action] Mikie lifts her chin a little and keeps a calm steady gaze at Yui; Yui's hair edge sways slightly. Mouths stay closed. [Camera] One very slow push-in, ending about 8% closer; Mikie's whole head stays inside the frame. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M38",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-r02-two-window3.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] At a cafe table by a window, Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, on the left writes in a notebook with a pencil; Mikie, an older woman with wavy dark shoulder-length hair and round black sunglasses, navy blazer, pink blouse, pearl necklace, on the right sits facing her, her gatling arm and chrome hook resting on the table; a colourful drink between them. Mikie wears round black sunglasses that stay on; her right forearm is a gatling gauntlet and her left forearm a chrome J-hook, never human hands; she keeps her mouth closed. [Action] Yui stops writing and lifts her pencil; Mikie turns her head a little toward her. Mouths stay closed. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M39",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-r07-ots-mikie.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Over the shoulder of Mikie, an older woman with wavy dark shoulder-length hair and round black sunglasses, navy blazer, pink blouse, pearl necklace, (her back and dark wavy hair at the left foreground), Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, sits on a teal sofa facing us. [Action] Yui tilts her head slightly, puzzled, her brows drawing together a little; her lips stay closed. Mouths stay closed. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M40",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-06-envelope.jpg",
+   "duration": 5,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] A silver envelope with a red wax seal lies on a dark notebook on a sunlit wooden cafe table; a colourful iced drink at the right edge; a chrome J-hook, the tip of Mikie's left arm, rests on the envelope from the upper left. [Action] The chrome hook slowly slides the envelope a little to the right across the table, then lifts away. Mouths stay closed. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M41",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-mikie-exit.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Inside a sunlit cafe, Mikie, an older woman with wavy dark shoulder-length hair and round black sunglasses, navy blazer, pink blouse, pearl necklace, seen from behind at the left, stands beside a table where Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands sits on the teal sofa holding a silver envelope; Mikie's right arm is a gatling gauntlet, her left a chrome hook, her right lower leg a steel drill. Mikie wears round black sunglasses that stay on; her right forearm is a gatling gauntlet and her left forearm a chrome J-hook, never human hands; she keeps her mouth closed. [Action] Mikie turns away and walks off to the left, stepping with a steady gait; Yui stays seated looking down at the envelope. Mouths stay closed. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M42",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-yui-resolve.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] Yui, a schoolgirl with a brown ponytail, navy blazer, red ribbon and beige vest, normal human hands, sits at a cafe table with an open notebook and a pencil, a colourful iced drink at the right. [Action] She gives a small, quiet smile and opens the notebook wider, her pencil ready. [Camera] One very slow push-in, ending about 6% closer; her whole head stays inside the frame. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "M21",
-  "M22",
-  "M23",
-  "M24",
-  "M25",
-  "M26",
-  "M27",
-  "M28",
-  "M29",
-  "M30",
-  "M31",
-  "M32"
+  "M33",
+  "M34",
+  "M35",
+  "M36",
+  "M37",
+  "M38",
+  "M39",
+  "M40",
+  "M41",
+  "M42"
  ]
 }
