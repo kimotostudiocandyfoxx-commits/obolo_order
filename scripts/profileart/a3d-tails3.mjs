@@ -41,9 +41,9 @@ const rootI = loops.reduce((b, l, i) => (l.length > loops[b].length ? i : b), 0)
 // ---- copies
 const D = Math.PI / 180;
 const YAW = +(process.env.T3_YAW ?? 26), DROP = +(process.env.T3_DROP ?? 0.045), PLOW = +(process.env.T3_PITCH_LOW ?? 2), SL = +(process.env.T3_SCALE_LOW ?? 0.95); // lower pair: YAW degrees off the centre line (view from behind), DROP lower, pitched back PLOW degrees
-const RISE = +(process.env.T3_RISE ?? 0.065), PTOP = +(process.env.T3_PITCH_TOP ?? 16), FWD_TOP = +(process.env.T3_FWD_TOP ?? 0.012); // top tail: root RISE higher, pitched up PTOP degrees (tip clearly above the lower tips), its root 1.2 cm into the robe only = it lies further back, ON the lower pair
+const RISE = +(process.env.T3_RISE ?? 0), PTOP = +(process.env.T3_PITCH_TOP ?? 28), FWD_TOP = +(process.env.T3_FWD_TOP ?? 0.035); // top tail: root RISE higher, pitched up PTOP degrees (tip clearly above the lower tips), its root 1.2 cm into the robe only = it lies further back, ON the lower pair
 const RAISE = (process.env.T3_RAISE ?? '1') !== '0'; // 1: the donor tail is removed from its place and re-added as the raised top tail (its root ring is capped inside the robe); 0: the donor stays where it was
-const COPIES = [...(RAISE ? [{ a: 0, tw: 0, pt: PTOP, s: 1, side: 0, dy: RISE, fwd: FWD_TOP }] : []), { a: YAW, tw: 6, pt: PLOW, s: SL, side: 1, dy: -DROP }, { a: -YAW, tw: -6, pt: PLOW, s: SL * 0.97, side: -1, dy: -DROP * 1.05 }, ...(N === 4 ? [{ a: 176, tw: 0, pt: -4, s: 0.62, side: 1, dy: 0.02 }] : [])];
+const COPIES = [...(RAISE ? [{ a: 0, tw: 0, pt: PTOP, s: +(process.env.T3_SCALE_TOP ?? 0.85), side: 0, dy: RISE, fwd: FWD_TOP }] : []), { a: YAW, tw: 6, pt: PLOW, s: SL, side: 1, dy: -DROP }, { a: -YAW, tw: -6, pt: PLOW, s: SL * 0.97, side: -1, dy: -DROP * 1.05 }, ...(N === 4 ? [{ a: 176, tw: 0, pt: -4, s: 0.62, side: 1, dy: 0.02 }] : [])];
 const FWD = +(process.env.T3_FWD ?? 0.035); // roots buried in the robe back
 const rotAll = (v, a, tw, pt) => { // rotate about z by a (deg), then y by tw, then x by pt  (applied to a vector relative to the pivot)
   let [x, y, z] = v; let c = Math.cos(a * D), s = Math.sin(a * D); [x, y] = [x * c - y * s, x * s + y * c]; c = Math.cos(tw * D); s = Math.sin(tw * D); [x, z] = [x * c + z * s, -x * s + z * c]; c = Math.cos(pt * D); s = Math.sin(pt * D); [y, z] = [y * c - z * s, y * s + z * c]; return [x, y, z]; };
