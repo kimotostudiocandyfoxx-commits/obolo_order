@@ -369,6 +369,35 @@
    "faceLimit": 6000,
    "estYen": 46.5,
    "note": "longer smooth body without dents / wings; views = split of saturnH6 (node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnH6.webp scripts/profileart/saturn-refs/views/trike-body3 row3 front,side,back) BEFORE dispatching"
+  },
+  {
+   "id": "saturnH7",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the reference pictures into ONE character TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of the BODY ONLY of the pink Bati-trike shown in the FIRST reference picture (the pink scooter-like body under the fox). COPY THE BODY SHAPE OF THE FIRST REFERENCE EXACTLY (the second reference is the same design, drawn earlier). Ignore the fox, its coat, its tails, the horn, the handlebar, the headlamp, the wheels and the shadow; draw only the pink body. The body is a glossy smooth PINK JELLY SCOOTER shell, not a box and not a loaf: (A) FRONT: the face sits on a SLANTED, sloping front like the front cowl of a scooter: the nose slopes down and forward, the face is tilted forward-down, the front is NOT a vertical rounded wall; the face is the same pink as the body with two big dark glossy round eyes, a tiny w-shaped cat mouth and soft pink round cheeks; just above and behind the face a soft round swirled tuft hump sits where the headlamp would be. (B) BACK: the rear END TAPERS and POINTS OBLIQUELY UPWARD in a small smooth pointed tail rise (like a scooter tail), as in the first reference; the pointed tail is part of the smooth body silhouette, NOT a separate wing or fin. (C) SIDE STRIPE: one slim lilac-and-cream striped band runs DIAGONALLY along the flank, sloping DOWN towards the front underneath the face (rear end high, front end low), with a round pearl badge with a thin cream rim on the band, exactly like the first reference; it is NOT horizontal. (D) A cream quilted saddle cushion sits on top of the back half, with a cream edge band. (E) The body is LONG and low (clearly longer than wide, about 1.6 times) with a smooth solid underside: NO dents, NO hollows, NO wheel arches, NO deep wheel wells and NO wings, NO fins, NO flaps, NO side bumps; where the wheels would be, the underside is only a shallow smooth gentle curve. REMOVE everything else: NO rider, NO wheels, NO axles, NO handlebar, NO horn, NO headlamp, NO stand; the body floats a little above the ground with only a faint soft contact shadow. Same soft storybook gouache look as the references, plain flat warm cream background, flat even soft light, all three views at the SAME scale and eye level, orthographic-style turnaround (no perspective), each view complete inside the picture with wide margins. NO glow, NO bloom, NO neon, no text, no letters, no numbers, no logos, no watermark, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refOwner3.jpg",
+    "scripts/profileart/saturn-refs/refH3.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "owner feedback 3: scooter-like body from the owner's H3-variant picture (slanted face, upward-pointed tail, DIAGONAL stripe band, no dents / wings). Do NOT use H5 / H6 as refs. Body-only turnaround for Tripo saturnT1d"
+  },
+  {
+   "id": "saturnT1d",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/trike-body4-front.jpg",
+    "scripts/profileart/saturn-refs/views/trike-body4-side.jpg",
+    "scripts/profileart/saturn-refs/views/trike-body4-back.jpg"
+   ],
+   "faceLimit": 6000,
+   "estYen": 46.5,
+   "note": "scooter body from saturnH7; views = split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnH7.webp scripts/profileart/saturn-refs/views/trike-body4 row3 front,side,back BEFORE dispatching"
   }
  ]
 }
