@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { attachGlasses } from './glasses';
+import { attachGlasses, GLASSES_TUNE } from './glasses';
 import { buildBowl, MOUNT_TUNE } from './rider';
 
 describe('Bati glasses', () => {
@@ -41,5 +41,12 @@ describe('Bati glasses asset (Tripo, cleaned)', () => {
   it('has the pivot at the middle of the lens plane, width 1, symmetric in x, arms to -z', () => {
     const pa = json.accessors[json.meshes[0].primitives[0].attributes.POSITION]; const [x0, y0, z0] = pa.min, [x1, y1, z1] = pa.max;
     expect(x1 - x0).toBeCloseTo(1, 2); expect((x0 + x1) / 2).toBeCloseTo(0, 2); expect((y0 + y1) / 2).toBeCloseTo(0, 2); expect(z0).toBeLessThan(-0.2); expect(z1).toBeGreaterThanOrEqual(0); expect(z1).toBeLessThan(0.2);
+  });
+});
+
+describe('Mercury glasses fit (rev 5)', () => {
+  it('uses larger lenses and a small push so the jelly eyes stay covered', () => {
+    const m = GLASSES_TUNE.mercury; expect(m.scale ?? 1).toBeGreaterThanOrEqual(1.2); expect(m.push ?? 1).toBeLessThanOrEqual(0.3); expect(m.tilt).toBeGreaterThan(0); expect(m.ey).toBeCloseTo(0.34, 2);
+    expect(GLASSES_TUNE.jupiter.scale).toBeUndefined(); expect(GLASSES_TUNE.moon.scale).toBeUndefined(); // the other forms are unchanged
   });
 });
