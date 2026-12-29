@@ -117,7 +117,7 @@ Table `member_oshi (user_id, oshi_id, test, created_at, PK(user_id, oshi_id), CH
 
 ### 9.4 Feeds
 * `GET /v1/me/around?planet=jupiter|mercury`: friends first (order of friendship), then oshi people (newest first); each has `relation`, the flying works (< 88 h, newest first), `insideCount`. Their room (>= 88 h) = the existing `GET /v1/plazas/:userId/:planet/works` (an open plaza is readable by anyone, so no new access rule). Strangers who are neither never appear, whatever their ダチのみ.
-* Saturn home feed (`GET /v1/planets/saturn/orbs?mode=home`): an oshi person's voices are candidates in the `oshi` slot (genre oshi and person oshi share it), treated like a friend for "strangers never get ぐち"; never `recent`. **Saturn is a discovery planet by design** (3 lanes friend / oshi / recent, at most 1 stranger per row): that `recent` lane is kept (a stranger's voice, never ぐち, never a ダチのみ / under-15 author, `source: 'recent'`). One switch removes it (`maxRecentPerRow = 0`): owner question O4.
+* Saturn home feed (`GET /v1/planets/saturn/orbs?mode=home`): an oshi person's voices are candidates in the `oshi` slot (genre oshi and person oshi share it), treated like a friend for "strangers never get ぐち"; never `recent`. **Saturn is a discovery planet by design** (3 lanes friend / oshi / recent, at most 1 stranger per row): that `recent` lane is kept (a stranger's voice, never ぐち, never a ダチのみ / under-15 author, `source: 'recent'`). One switch removes it (`maxRecentPerRow = 0`): decided: kept (see Decisions).
 
 ### 9.5 Seed and tests
 Seed `VIEWER_OSHI_PEOPLE` = kuro mizu pochi (open strangers: appear as `oshi`), ibu (ダチのみ now: dormant), ban (blocked), yuu (closed); aoi mei ren oshi the VIEWER (nothing changes for the viewer); kuro <-> mizu; mio -> kuro. Tests (`oshiPeople.test.ts`, `seedAround.test.ts`): matrix friend / oshi / stranger / stranger-who-oshis-me / dormant / blocked / closed / pending / under-15 maker / under-15 viewer; the 88 h border for an oshi person; friend no-op and 409; rate; limit; refusals; quietness; Saturn (friend, oshi source, oshi ぐち, stranger only `recent`, dormant none, remove -> stranger).
@@ -189,8 +189,10 @@ Seed again (idempotent upserts refresh every time to "now", so flying works fly 
 7. Old web still works with the new core (nothing removed): login, plaza, chat open.
 8. Rollback ready: previous Cloud Run revision noted; migrations are additive so a rollback of code is safe.
 
-### Open questions (owner)
-O3. Old tester list (ids / e-mails) for the dry run. O4. Saturn: keep the "recent strangers" lane (design) or friends + oshi only? O5. Should an oshi person get a small mark on the meadow rider?
+### Decisions (owner, 2026-12-29; were open questions O3-O5)
+* **O3 cutoff day = today (2026-12-29 UTC).** It is the default of the old-tester scan's `cutoff_day` input (the owner can still change it in the form). The scan workflow is NOT written or dispatched yet; it waits for the owner's "go".
+* **O4 Saturn keeps the "recent strangers" lane as is** (`maxRecentPerRow` unchanged; never ぐち, never ダチのみ / under-15 authors).
+* **O5 no mark on the meadow rider for oshi people.** Oshi riders look like friend riders (`relation` stays in the data only).
 
 ## 12. Finding the old testers without a list (plan; code and tests exist, NOTHING was run or dispatched)
 
