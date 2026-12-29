@@ -667,3 +667,8 @@
 - 2026-12-29T06:40 saturn: saturnC: image ok ¥9.05 (cost field 0.058384) 1024x1536, 553536 bytes (ledger ¥27.79)
 - 2026-12-29T06:41 saturn: saturnE: image ok ¥7.78 (cost field 0.050207) 1536x1024, 529034 bytes (ledger ¥35.57)
 - 2026-12-29T06:41 saturn: run done: ¥35.6; ledger ¥35.57 of ¥80
+- 2026-12-29T06:42 saturn: 3 job(s) to make: saturnD, saturnF, saturnG; estimate ¥25.8; run cap ¥60; ledger ¥35.57; total cap ¥80
+- 2026-12-29T06:43 saturn: saturnD: image ok ¥8.66 (cost field 0.055859) 1536x1024, 349098 bytes (ledger ¥44.23)
+- 2026-12-29T06:43 saturn: saturnF: image ok ¥10.05 (cost field 0.064853) 1536x1024, 307728 bytes (ledger ¥54.28)
+- 2026-12-29T06:44 saturn: saturnG: image ok ¥9.83 (cost field 0.063443) 1536x1024, 489822 bytes (ledger ¥64.11)
+- 2026-12-29T06:44 saturn: run done: ¥28.5; ledger ¥64.11 of ¥80
