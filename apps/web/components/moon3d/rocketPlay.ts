@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import type { RocketBuild } from './rocketModel';
 import {
-  arcCamera, arcPlan, clearOfCircles, doorHeroScale, doorLift, enterBusy, enterCam, enterGeo, enterIdle, enterStep, enterTap, rocketSolid, solidCircles, ROCKET,
+  ARRIVAL_DOOR_VIEW, arcCamera, arcPlan, clearOfCircles, doorHeroScale, doorLift, enterBusy, enterCam, enterGeo, enterIdle, enterStep, enterTap, rocketSolid, solidCircles, ROCKET,
   type Circle, type EnterState, type RocketPlace, type V3,
 } from '@/lib/moon3d/rocket';
 import { ANTI, LAUNCH_TOTAL, PUFFS, RETURN_TOTAL, launchPath, launchSample, returnSample } from '@/lib/moon3d/rocketLaunch';
+import { DESCENT_TOTAL, arrivalBusy, arrivalHeroHidden, arrivalStart, arrivalStep, arrivalFarPoint, descentSample, puffsDue, type ArrEvent, type ArrState } from '@/lib/moon3d/arrival';
 
 /**
  * The rocket's two plays, glued to the plaza (everything the plaza owns comes in through `ctx`):
@@ -27,6 +28,10 @@ export type RocketPlayCtx = {
   /** the brush cover's progress 0..1 over the whole screen (0 = none) */
   cover: (k: number) => void; onLaunchComplete?: (planetId: string, palette: string[]) => boolean | void;
   plazaOk: () => boolean;
+  /** the Moon ARRIVAL (lib/moon3d/arrival.ts): called for each event of its machine ('touch' | 'out' | 'give' | 'done'); the world shows / hides the animal figure on them */
+  onArrival?: (ev: ArrEvent) => void;
+  /** true while an animal figure stands in for the hero (the hero stays hidden until the hand-off); false = the plaza's own hero walks out */
+  animalOn?: () => boolean;
 };
 const ease = (k: number) => k * k * (3 - 2 * k);
 const ENTER_TIMEOUT = 40;
@@ -34,13 +39,18 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
   let enter: EnterState = enterIdle(), entK = 0, hide = 0, busyT = 0, arcDir: 1 | -1 | null = null, ghost = false, liftS = 0, heroScale = 1;
   type Launch = { t: number; planet: string; phase: 'run' | 'dark' | 'away'; ret: number; sent: boolean; puffs: number; reduced: boolean; hold: number };
   let launch: Launch | null = null, launchWait = 0, trailT = 0;
+  // the ARRIVAL: the launch played the other way round (arrive() below); `arrCam` = the camera position when it began (the sky end of the path stays put while the camera moves)
+  let arr: ArrState | null = null, arrCam: V3 | null = null, arrPlanet = 'earth', arrView = false, arrCenterK = 0, lastDt = 0.016;
+  /** where the rocket comes from in the sky (a unit direction from the camera): up and to the left, away from the plaza */
+  const ARR_SKY = { x: -0.28, y: 0.5, z: -0.82 };
+  const rv = new THREE.Vector3(), rr = new THREE.Vector3();
   const v = new THREE.Vector3();
   const others = (): Circle[] => solidCircles(ctx.solids().filter((s) => s !== ctx.solid), ctx.U);
   const allCircles = (): Circle[] => [{ x: 0, z: 0, r: 2.4 }, ...solidCircles(ctx.solids(), ctx.U)]; // the sofa's cloud ring is not a solid, the camera keeps out of it too
   const geo = () => { const g = enterGeo(ctx.at, ctx.rocket.group.rotation.y, ctx.walkerR, others()); g.stand = clearOfCircles(g.stand, g.others, 0.15); return g; };
   const reset = () => { enter = enterIdle(); ghost = false; arcDir = null; busyT = 0; };
   const cancel = () => {
-    if (launch) return; // a launch plays out
+    if (launch || arr) return; // a launch / an arrival plays out
     if (enter.stage === 'idle') return;
     const g = geo();
     ctx.rocket.door.close(); ctx.stop();
@@ -54,6 +64,13 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
     enter = { stage: 'inside', t: 0 }; launch = { t: 0, planet, phase: 'run', ret: 0, sent: false, puffs: 0, reduced, hold: 0 };
     return true;
   };
+  const startArrival = (planet: string, reduced: boolean) => {
+    if (launch || arr) return false;
+    const g = geo();
+    ctx.setHero(g.inside.x, g.inside.z); ctx.stop(); hide = 1; ghost = true; ctx.rocket.door.setOpen(0);
+    enter = { stage: 'inside', t: 0 }; arr = arrivalStart(reduced); arrCam = null; arrPlanet = planet; arrView = true; arrCenterK = 1; liftS = 0; heroScale = 1;
+    return true;
+  };
   const sky = () => { const p = launch ? ctx.planet(launch.planet) : null; return p; };
   const pad = () => ({ x: ctx.at.x, y: ROCKET.padTopY * ctx.at.h, z: ctx.at.z });
   /** the hull's world position along the flight (scene units) and its direction; the bend of the far ground is cancelled so it stays where the path says */
@@ -63,6 +80,7 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
     return launchPath(s, e, 5 * ctx.at.h + 6, u);
   };
   function frame(dt: number, camPos: V3) {
+    lastDt = dt;
     if (!ctx.plazaOk() && (enterBusy(enter) || launch)) { if (!launch) cancel(); }
     // ---- the launch
     if (launch) {
@@ -93,6 +111,32 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
         if (L.hold >= RETURN_TOTAL) { ctx.cover(0); launch = null; }
       }
       return;
+    }
+    // ---- the arrival: the descent and the landing run here; the door and the walk out are the entrance machine's openingOut -> goOut -> closingOut (below)
+    if (arr) {
+      const wasDescent = arr.phase === 'descend' || arr.phase === 'land', prevT = arr.t;
+      const r = arrivalStep(arr, dt, { entranceIdle: arr.phase === 'out' && enter.stage === 'idle' });
+      arr = r.s;
+      if (wasDescent) {
+        arrCam ??= { x: camPos.x, y: camPos.y, z: camPos.z };
+        const tNow = r.ev.includes('out') ? DESCENT_TOTAL : arr.t, sm = descentSample(tNow), s = pad();
+        ghost = true; hide = 1; ctx.solid.r = 0; const g0 = geo(); ctx.setHero(g0.inside.x, g0.inside.z); ctx.stop();
+        if (r.ev.includes('out')) { ctx.rocket.flight.reset(); enter = { stage: 'openingOut', t: 0 }; }
+        else if (sm.u > 0 || sm.squash !== 0 || sm.flame > 0) {
+          const e = arrivalFarPoint(arrCam, ARR_SKY), tr = launchPath(s, e, 5 * ctx.at.h + 6, sm.u);
+          const dy = (tr.p.y - s.y) - (ctx.bendY(tr.p.x, tr.p.z) - ctx.bendY(s.x, s.z));
+          ctx.rocket.flight.set({ offset: { x: tr.p.x - s.x, y: sm.u > 0 ? dy : 0, z: tr.p.z - s.z }, dir: sm.u > 0 ? tr.d : null, squash: sm.squash, wobble: sm.wobble, flame: sm.flame, t: tNow, size: 1 });
+        } else ctx.rocket.flight.reset();
+        if (!r.ev.includes('out')) for (const i of puffsDue(prevT, arr.t)) ctx.puff(s.x, s.y, s.z, (i === 0 ? 1.25 : 0.95) * ctx.at.h, i === 0);
+        for (const ev of r.ev) ctx.onArrival?.(ev);
+        if (!r.ev.includes('out')) return;
+      } else {
+        for (const ev of r.ev) {
+          if (ev === 'give') { const me1 = ctx.hero(), gy = ctx.bendY(me1.x, me1.z); ctx.puff(me1.x, gy + 0.35, me1.z, 1.7, true); ctx.puff(me1.x, gy + 0.7, me1.z, 1.3, false); }
+          ctx.onArrival?.(ev);
+        }
+        if (arr.phase === 'done') arr = null;
+      }
     }
     // ---- the entrance
     const g = geo();
@@ -125,8 +169,27 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
       look.lerp(new THREE.Vector3(pos.x + dir.x * 60, pos.y + dir.y * 60, pos.z + dir.z * 60), sm.settle * 0.85);
       return;
     }
-    if (entK <= 0.001) return;
-    const g = geo(), ec = enterCam(ctx.at, g), e = ease(Math.min(1, entK));
+    if (arrView && arrCenterK > 0) {
+      // the arrival keeps the rocket in the middle of the picture (the plaza's portrait camera is panned toward the summon pad, which would put the rocket on the edge): slide the camera sideways
+      const live = !!arr && arr.phase !== 'give' && arr.phase !== 'done';
+      arrCenterK = Math.max(0, Math.min(1, arrCenterK + (live ? 1 : -1) * lastDt / 1.2));
+    }
+    if (arr && (arr.phase === 'descend' || arr.phase === 'land') && !ctx.reduced) {
+      const sm = descentSample(arr.t), s0 = pad(), tr = arrCam ? launchPath(s0, arrivalFarPoint(arrCam, ARR_SKY), 5 * ctx.at.h + 6, sm.u) : null;
+      if (tr) {
+        const rk = new THREE.Vector3(tr.p.x, Math.max(0.6, tr.p.y), tr.p.z);
+        pos.add(v.copy(pos).sub(look).multiplyScalar(0.32 * sm.pull));
+        look.add(rk.sub(look).multiplyScalar(0.92 * sm.follow));
+        look.lerp(new THREE.Vector3(pos.x + ARR_SKY.x * 60, pos.y + ARR_SKY.y * 60, pos.z + ARR_SKY.z * 60), 0.1 * sm.pull);
+      }
+    }
+    if (arrView && arrCenterK > 0.001) {
+      const e0 = ease(arrCenterK); rv.copy(look).sub(pos); rv.y = 0; if (rv.lengthSq() > 1e-6) { rv.normalize(); rr.set(rv.z, 0, -rv.x); const off = ((ctx.at.x - look.x) * rr.x + (ctx.at.z - look.z) * rr.z) * e0; pos.addScaledVector(rr, off); look.addScaledVector(rr, off); }
+    }
+    if (arr && (arr.phase === 'descend' || arr.phase === 'land') && !ctx.reduced) return;
+    if (entK <= 0.001) { if (!arr && arrCenterK <= 0.001) arrView = false; return; }
+    const g = geo(), ec = enterCam(ctx.at, g, arrView ? ARRIVAL_DOOR_VIEW : undefined), e = ease(Math.min(1, entK));
+    if (!arr && entK <= 0.002) arrView = false;
     const circles = allCircles(), start = { x: pos.x, y: pos.y, z: pos.z };
     const centre = { x: ctx.at.x, z: ctx.at.z };
     arcDir ??= arcPlan(start, ec.pos, centre, circles, 0.9);
@@ -138,12 +201,12 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
     frame, camera,
     tap: () => { if (!ctx.enterOn || launch) return enter.stage; enter = enterTap(enter); if (enter.stage === 'walkTo') { busyT = 0; arcDir = null; } return enter.stage; },
     cancel, launch: (planet = 'jupiter') => startLaunch(planet, ctx.reduced),
-    busy: () => !!launch || enterBusy(enter), inside: () => enter.stage === 'inside' && !launch,
+    busy: () => !!launch || arrivalBusy(arr) || enterBusy(enter), inside: () => enter.stage === 'inside' && !launch && !arr,
     stage: () => (launch ? `launch:${launch.phase}:${launch.t.toFixed(1)}` : enter.stage),
-    hide: () => hide, launching: () => !!launch, entK: () => entK,
+    hide: () => (arrivalHeroHidden(arr) && (ctx.animalOn?.() ?? false) ? 1 : hide), arrival: () => (arr ? { phase: arr.phase, t: arr.t } : null), arrive: (planet = 'earth') => startArrival(planet, ctx.reduced), launching: () => !!launch, entK: () => entK,
     /** the walking surface under the hero while it goes in / out (scene units up), its scale, and the door plane that hides what is inside (null = no clipping) */
     lift: () => liftS, heroScale: () => heroScale,
     clip: () => (enter.stage === 'idle' || launch ? null : geo().plane),
-    dispose: () => { if (launch?.phase !== 'away') ctx.cover(0); ctx.grow('jupiter', 1); launch = null; },
+    dispose: () => { if (launch?.phase !== 'away') ctx.cover(0); ctx.grow('jupiter', 1); launch = null; arr = null; },
   };
 }

@@ -19,7 +19,7 @@ export const GLASSES_ASSET = '/lab/rider/bati-glasses.glb';
 let assetP: Promise<THREE.Group> | null = null;
 /** the cleaned asset (scripts/profileart/rider/glasses-clean.mjs): one mesh, 2.9 k triangles, 512 px texture, width 1.0, origin = the middle of the lens plane, +z = front, temple arms to -z */
 export const loadGlassesAsset = (url = GLASSES_ASSET) => (assetP ??= new GLTFLoader().loadAsync(url).then((g) => g.scene));
-const underGlasses = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.name === 'batiGlasses') return true; return false; };
+const underGlasses = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.name === 'batiGlasses' || p.name === 'batiArms' || p.name === 'batiCap') return true; return false; };
 const isBody = (m: THREE.Mesh) => !underGlasses(m) && !(m.geometry as THREE.BufferGeometry).type.includes('Plane') && (m.material as THREE.Material).side !== THREE.BackSide && m.visible;
 const GOLD = new THREE.Color('#d7a93c'), LENS = new THREE.Color('#17121a');
 
@@ -29,7 +29,7 @@ export function attachGlasses(root: THREE.Object3D, form: string, over: Partial<
   root.updateMatrixWorld(true);
   const meshes: THREE.Mesh[] = []; root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && isBody(m)) meshes.push(m); });
   if (!meshes.length) return null;
-  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(); const box = new THREE.Box3(); for (const m of meshes) box.union(new THREE.Box3().setFromObject(m)); box.applyMatrix4(inv);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(); const box = new THREE.Box3(); for (const m of meshes) box.union(new THREE.Box3().setFromObject(m)); box.applyMatrix4(inv); const jb = root.userData.jellyBox as THREE.Box3 | undefined; if (jb) box.copy(jb); // the jelly's ORIGINAL box (before its tentacles were cut): the eye layout is relative to it
   const width = box.max.x - box.min.x, height = box.max.y - box.min.y;
   let big: THREE.Mesh = meshes[0], bs = 0; for (const m of meshes) { const s = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()); const v = s.x * s.y * s.z; if (v > bs) { bs = v; big = m; } }
   const carrier = (big.parent ?? root) as THREE.Object3D; const toCarrier = new THREE.Matrix4().copy(carrier.matrixWorld).invert();

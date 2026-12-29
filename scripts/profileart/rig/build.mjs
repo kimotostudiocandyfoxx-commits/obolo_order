@@ -1,6 +1,6 @@
 // Rig the 8 animal models:  node build.mjs <outdir> [animals]   reads public/animal3d/<a>.glb (unskinned) -> <outdir>/<a>.glb (skinned, same mesh / uv / material / texture)
 import { mkdirSync, readFileSync, existsSync, copyFileSync } from 'node:fs';
-import { readGlb, writeGlb } from './glb.mjs'; import { ANIMALS, STORY, DATA, regionLabels } from './mesh.mjs'; import { buildSkin, uncut } from './sleevecut.mjs'; import { BONE_INDEX } from './skeleton.mjs'; import { bonesOf } from './skeleton.mjs'; import { computeWeights } from './weights.mjs';
+import { readGlb, writeGlb } from './glb.mjs'; import { ANIMALS, STORY, DATA, regionLabels, attachAlbedo } from './mesh.mjs'; import { buildSkin, uncut } from './sleevecut.mjs'; import { BONE_INDEX } from './skeleton.mjs'; import { bonesOf } from './skeleton.mjs'; import { computeWeights } from './weights.mjs';
 // sole slab (a3d-soles.mjs, material.extras.sole = {u, v, yc}): every vertex below the cut copies the weights of the nearest wall-ring vertex (same xz), so the sole is a rigid slab that follows its boot
 function soleWeights(m, joints, weights) {
   const S = m.material.extras?.sole; if (!S) return; const n = m.position.length / 3; const P = m.position, U = m.uv; const isPatch = (i) => (Math.abs(U[i * 2] - S.u) < 2e-5 && Math.abs(U[i * 2 + 1] - S.v) < 2e-5) || (S.u2 !== undefined && Math.abs(U[i * 2] - S.u2) < 2e-5 && Math.abs(U[i * 2 + 1] - S.v2) < 2e-5); const ring = [];
@@ -20,7 +20,7 @@ const [out, list] = process.argv.slice(2); mkdirSync(out, { recursive: true });
 for (const a of list ? list.split(',') : [...ANIMALS, ...STORY.filter((x) => existsSync(`${process.env.RIG_SRC ?? DATA}/${x}.glb`))]) {
   const src = process.env.RIG_SRC ?? DATA; let m = readGlb(`${src}/${a}.glb`); 
   // sleeve mesh cut (sleevecut.mjs): the source may be an already cut glb (uncut() restores the original mesh, so a rebuild is idempotent)
-  const fit = FITS[a]; const bones = bonesOf(fit); const m0 = uncut(m); const sk = buildSkin(m0, fit, await regionLabels(a, m0.uv), process.env.NO_SLEEVECUT ? { cut: false } : {}); const { joints, weights } = sk; m = sk.m; soleWeights(m, joints, weights); tails8Weights(m, joints, weights);
+  const fit = FITS[a]; const bones = bonesOf(fit); await attachAlbedo(m); const m0 = uncut(m); const sk = buildSkin(m0, fit, await regionLabels(a, m0.uv), process.env.NO_SLEEVECUT ? { cut: false } : {}); const { joints, weights } = sk; m = sk.m; soleWeights(m, joints, weights); tails8Weights(m, joints, weights);
   writeGlb(`${out}/${a}.glb`, m, { bones: bones.map((b) => ({ name: b.name, parent: b.parent, t: b.t, tip: b.tip })), joints, weights, extras: { rig: 1, sleeve: fit.legacyArm ? 0 : 1, gait: { armSwing: 1, armCouple: 0, tail: 1, ear: 1, hem: 1, ...(fit.gait ?? {}) } } });
   console.log(a, 'ok', JSON.stringify(sk.stats));
 }
