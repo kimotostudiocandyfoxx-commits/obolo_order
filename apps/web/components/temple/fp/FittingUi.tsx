@@ -6,6 +6,7 @@ import { MEMBER_COLOR_IDS, MEMBER_COLORS } from '@/lib/planet/memberColor';
 import { PROFILE_ANIMAL_IDS } from '@/lib/profile/defaultProfile';
 import { ANIMAL_JA } from '@/lib/profile/defaultFigure';
 import { LOOK_IDS, LOOK_JA } from '@/lib/profile/looksOverlay';
+import { DEFAULT_ROBE, ROBE_IDS, ROBE_JA, type RobeId } from '@/lib/profile/robePattern';
 import type { Avatar, Net } from '@/lib/temple/fp/flow';
 import { plate } from '../TempleUi';
 
@@ -14,9 +15,9 @@ import { plate } from '../TempleUi';
  * until they exist. Under the tabs a swipe row of choices, then 「もどす」 and 「きる」.
  * The 3D preview changes at once (the host calls loadAnimal3d(...).setStyle on every change); nothing is saved until 「きる」. No emoji, no glow.
  */
-export type TabId = 'animal' | 'colour' | 'look' | 'kazari' | 'style';
+export type TabId = 'animal' | 'colour' | 'look' | 'robe' | 'kazari' | 'style';
 export const TABS: { id: TabId; ja: string; later?: boolean }[] = [
-  { id: 'animal', ja: 'どうぶつ' }, { id: 'colour', ja: 'いろ' }, { id: 'look', ja: 'かお' }, { id: 'kazari', ja: 'かざり', later: true }, { id: 'style', ja: 'スタイル', later: true },
+  { id: 'animal', ja: 'どうぶつ' }, { id: 'colour', ja: 'いろ' }, { id: 'look', ja: 'かお' }, { id: 'robe', ja: 'ローブ' }, { id: 'kazari', ja: 'かざり', later: true }, { id: 'style', ja: 'スタイル', later: true },
 ];
 const ring = (on: boolean): React.CSSProperties => ({ border: `3px solid ${on ? '#e0798f' : `${INK}33`}`, boxShadow: on ? '0 0 0 2px #fff0f3' : 'none' });
 
@@ -32,6 +33,20 @@ function Chip({ on, label, onClick, children, testId }: { on: boolean; label: st
 
 /** the tabs of a visit: the first one has どうぶつ / いろ / かお (the look is chosen at creation, ふつう preselected); a revisit adds the greyed かざり / スタイル (あとで) */
 export const tabsFor = (revisit: boolean) => (revisit ? TABS : TABS.filter((t) => !t.later));
+
+/** a small flat coat in the member colour showing the pattern: ぜんぶ = whole coat coloured, しろ = white with coloured trim, グラデ = white melting into the colour at the hem */
+function RobeIcon({ robe, hex }: { robe: RobeId; hex: string }) {
+  const id = `rg-${robe}`; const coat = 'M18 12 L44 12 L52 52 L10 52 Z';
+  return (
+    <svg viewBox="0 0 62 62" width="62" height="62" aria-hidden>
+      <rect width="62" height="62" fill="#fff4dc" />
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0.3" stopColor="#fdfdfb" /><stop offset="1" stopColor={hex} /></linearGradient></defs>
+      <path d={coat} fill={robe === 'classic' ? hex : robe === 'ombre' ? `url(#${id})` : '#fdfdfb'} stroke="#5b4a6e" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M31 12 L31 52" stroke={robe === 'classic' ? '#ffffffaa' : hex} strokeWidth={robe === 'whitish' ? 4 : 3} />
+      {robe !== 'classic' && <path d="M12 47 L50 47" stroke={hex} strokeWidth={robe === 'whitish' ? 4 : 2} opacity={robe === 'ombre' ? 0.6 : 1} />}
+    </svg>
+  );
+}
 
 export function FittingUi({ draft, tab, onTab, onPick, onSave, onRevert, onLeave, net, error, changed, revisit = false }: {
   revisit?: boolean; draft: Avatar; tab: TabId; onTab: (t: TabId) => void; onPick: (a: Partial<Avatar>) => void; onSave: () => void; onRevert: () => void; onLeave?: () => void; net: Net; error: string | null; changed: boolean;
@@ -70,6 +85,11 @@ export function FittingUi({ draft, tab, onTab, onPick, onSave, onRevert, onLeave
               {l === 'normal' && <><circle cx="21" cy="32" r="5" fill="#5b4a6e" /><circle cx="41" cy="32" r="5" fill="#5b4a6e" /><path d="M24 44q7 5 14 0" stroke="#5b4a6e" strokeWidth="3" fill="none" strokeLinecap="round" /></>}
               {l === 'bold' && <><ellipse cx="21" cy="32" rx="6" ry="4" fill="#5b4a6e" /><ellipse cx="41" cy="32" rx="6" ry="4" fill="#5b4a6e" /><path d="M13 26l8 3M49 26l-8 3" stroke="#5b4a6e" strokeWidth="3.2" strokeLinecap="round" /></>}
             </svg>
+          </Chip>
+        ))}
+        {tab === 'robe' && ROBE_IDS.map((r) => (
+          <Chip key={r} testId={r} on={(draft.robe ?? DEFAULT_ROBE) === r} label={ROBE_JA[r]} onClick={() => onPick({ robe: r })}>
+            <RobeIcon robe={r} hex={MEMBER_COLORS[draft.colour].hex} />
           </Chip>
         ))}
       </div>

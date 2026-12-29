@@ -13,6 +13,7 @@ import { type MemberColorId } from '@/lib/planet/memberColor';
 import { type ProfileAnimalId, REGION_NAMES, TINT_REGIONS } from './defaultProfile';
 import { paletteFor, type Tint } from './palettes';
 import regionStatsJson from './regionStats.json';
+import { applyRobe, DEFAULT_ROBE, type RobeId } from './robePattern';
 
 export type RegionStat = { L: number; C: number; h: number };
 export const TUNE = { outlineLo: 0.42, outlineHi: 0.28, chromaMax: 1.8, hueFollow: 0.3, hueClamp: 60, rollTop: 0.985 } as const;
@@ -111,9 +112,10 @@ export function statsOf(animal: ProfileAnimalId): (RegionStat | null)[] {
   return REGION_NAMES.map((n) => (n !== 'fixed' && reg[n] ? { L: reg[n].L, C: reg[n].C, h: reg[n].h } : null));
 }
 /** the palette tints (base + per-combo override) as an array by region id */
-export function tintsOf(animal: ProfileAnimalId, colour: MemberColorId): (Tint | null)[] {
+export function tintsOf(animal: ProfileAnimalId, colour: MemberColorId, robe: RobeId = DEFAULT_ROBE): (Tint | null)[] {
   const p = paletteFor(animal, colour);
-  return REGION_NAMES.map((n) => (n === 'fixed' ? null : p[n as (typeof TINT_REGIONS)[number]]));
+  const t = REGION_NAMES.map((n) => (n === 'fixed' ? null : p[n as (typeof TINT_REGIONS)[number]]));
+  return robe === DEFAULT_ROBE ? t : applyRobe(t, robe);
 }
 /** the whole job: base image pixels + region ids -> the recoloured pixels of (animal, colour) */
 export function recolourAnimal(animal: ProfileAnimalId, colour: MemberColorId, rgba: Uint8Array | Uint8ClampedArray, w: number, h: number, labels: Uint8Array): Uint8ClampedArray {
