@@ -10,6 +10,8 @@ export interface WorksDeps {
   db: Db;
   mediaBase: string;
   clock: () => Date;
+  /** false = this is NOT the core-test environment: rows flagged `test` (seed, dev-auth members) are never shown to anyone (app.ts sets it from CORE_ENV; absent = no extra filter, for older callers) */
+  testRows?: boolean;
 }
 
 /**
