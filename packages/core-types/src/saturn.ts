@@ -41,13 +41,18 @@ export type OrbFeedDto = z.infer<typeof OrbFeedDto>;
 export const OrbSeenBody = z.object({ action: z.enum(['heard', 'skipped']).default('skipped') }).strict();
 export type OrbSeenBody = z.infer<typeof OrbSeenBody>;
 
-export const OrbHeardDto = z.object({
-  /** false when the shelf could not take it (bag full / shelf full): the voice still counts as heard */
+/** POST .../orbs/:workId/heard: the voice was played to the end. It is only REMEMBERED (so it is not offered again); it is NEVER collected by this call. */
+export const OrbHeardDto = z.object({ heard: z.literal(true) });
+export type OrbHeardDto = z.infer<typeof OrbHeardDto>;
+
+/** POST .../orbs/:workId/collect: the explicit second tap puts a heard voice into Bluena (idempotent) */
+export const OrbCollectDto = z.object({
+  /** false when the shelf could not take it (bag full / shelf full); the voice stays heard */
   collected: z.boolean(),
   already: z.boolean(),
   reason: z.enum(['BAG_FULL', 'SAVED_LIMIT']).optional(),
 });
-export type OrbHeardDto = z.infer<typeof OrbHeardDto>;
+export type OrbCollectDto = z.infer<typeof OrbCollectDto>;
 
 /** GET/PUT /v1/me/saturn/oshi-genres: the viewer's followed genres, in the fixed genre order, at most 8 */
 export const OshiGenresBody = z.object({ genres: z.array(SaturnGenreIdSchema).max(SATURN_OSHI_MAX) }).strict();

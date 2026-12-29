@@ -1,13 +1,13 @@
 import { and, eq, inArray, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import {
-  avatarSpecOf, FLY_MS, flyUntil, isSaturnGenreId, SATURN_GENRE_IDS, SATURN_OSHI_MAX, STRANGER_HIDDEN_GENRES, type OrbDto, type OrbFeedDto, type OrbHeardDto, type OrbSeenBody,
+  avatarSpecOf, FLY_MS, flyUntil, isSaturnGenreId, SATURN_GENRE_IDS, SATURN_OSHI_MAX, STRANGER_HIDDEN_GENRES, type OrbCollectDto, type OrbDto, type OrbFeedDto, type OrbHeardDto, type OrbSeenBody,
   type SaturnGenreId,
 } from '@obolo/core-types';
 import { uuidv7 } from '../ids';
 import type { Db } from '../db/db';
 import { media, users, works, workVersions } from '../db/schema';
-import { saturnOshiGenres, saturnSeen } from '../db/schema-collect';
+import { collects, saturnOshiGenres, saturnSeen } from '../db/schema-collect';
 import { CoreError, notFound } from '../errors';
 import { rows, uid } from '../chat/sql';
 import { effectiveFriendsOnly, mayEnter } from '../relation';
@@ -206,21 +206,37 @@ export async function recordSeen(c: SaturnCtx, viewer: { id: string; test: boole
 }
 
 /**
- * POST /v1/planets/saturn/orbs/:workId/heard: the voice was played to the end -> it is remembered AND collected into the viewer's Bluena (the existing `collectWork`, so every
- * Bluena rule applies: not your own, not for sale, a stranger's ダチのみ plaza stays closed). Idempotent: the second call answers `already`. A full bag / full shelf does not fail the
- * call: the voice still counts as heard and the answer says `collected: false`.
+ * POST /v1/planets/saturn/orbs/:workId/picked (the orb was picked: it plays at once, like a Mario Kart item) and POST .../heard (it played to the end): both only REMEMBER the voice
+ * (saturn_seen 'heard': a picked voice is consumed and not offered again) and refresh the collect grace. NEITHER collects: collecting is the explicit second tap (`collectHeard`),
+ * which is valid while the voice is still playing too, so `picked` must be sent when the orb is picked. If the user does nothing the voice simply goes (not collected).
  */
-export async function recordHeard(c: SaturnCtx, bc: BluenaCtx, viewer: { id: string; test: boolean }, workId: string): Promise<OrbHeardDto> {
+export async function recordHeard(c: SaturnCtx, viewer: { id: string; test: boolean }, workId: string): Promise<OrbHeardDto> {
   await otherVoice(c, viewer.id, workId);
+  await markSeen(c, viewer.id, workId, 'heard', viewer.test);
+  return { heard: true };
+}
+
+/** a pure technical grace between the pick (or the end) and the collect tap (network lag, the app suspended): there is NO product deadline, the on-screen item vanishes after a few seconds by itself */
+export const COLLECT_GRACE_MS = 10 * 60_000;
+
+/**
+ * POST /v1/planets/saturn/orbs/:workId/collect: the explicit second tap. Collects into the viewer's Bluena through the existing `collectWork` (so not your own, not for sale, a stranger's
+ * ダチのみ plaza stays closed). Allowed for a voice the viewer PICKED or heard (saturn_seen 'heard', written by `picked` / `heard`) within the last 10 minutes (a technical grace only), regardless of the voice's 88 h window; a voice not picked,
+ * or picked longer ago, is 409 STATE_CONFLICT unless it is already on the shelf (then the answer is `already`, so a retry is always safe). Idempotent. A full bag or shelf does not fail the
+ * call: `collected: false` + `reason`. Skipping never reaches this route.
+ */
+export async function collectHeard(c: SaturnCtx, bc: BluenaCtx, viewer: { id: string }, workId: string): Promise<OrbCollectDto> {
+  await otherVoice(c, viewer.id, workId);
+  const [kept] = await c.db.select({ id: collects.id }).from(collects).where(and(eq(collects.userId, viewer.id), eq(collects.workId, workId))).limit(1);
+  if (!kept) {
+    const [seen] = await c.db.select().from(saturnSeen).where(and(eq(saturnSeen.userId, viewer.id), eq(saturnSeen.workId, workId))).limit(1);
+    if (!seen || seen.action !== 'heard' || seen.seenAt.getTime() <= c.clock().getTime() - COLLECT_GRACE_MS) throw new CoreError('STATE_CONFLICT', 'Pick this voice first', undefined, { field: 'workId', reason: 'not_picked' });
+  }
   try {
     const r = await collectWork(bc, viewer.id, workId);
-    await markSeen(c, viewer.id, workId, 'heard', viewer.test);
     return { collected: true, already: r.already };
   } catch (e) {
-    if (e instanceof CoreError && (e.code === 'BAG_FULL' || e.code === 'SAVED_LIMIT')) {
-      await markSeen(c, viewer.id, workId, 'heard', viewer.test);
-      return { collected: false, already: false, reason: e.code };
-    }
+    if (e instanceof CoreError && (e.code === 'BAG_FULL' || e.code === 'SAVED_LIMIT')) return { collected: false, already: false, reason: e.code };
     throw e;
   }
 }
