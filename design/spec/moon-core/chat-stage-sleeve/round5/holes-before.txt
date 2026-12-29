@@ -1,0 +1,10 @@
+BEFORE (round 3 geometry, same metric: FIT_OVR tube/liner/armhole false)
+dog      holes/flippedpx rest:42/0 cheer:47/12 wave:47/34 emote:47/1177 fwd1.3:47/42 up2.2:47/574 side1.2:11/52
+cat      holes/flippedpx rest:2217/0 cheer:2324/192 wave:2217/229 emote:2255/380 fwd1.3:2309/1015 up2.2:2518/483 side1.2:1797/261
+rabbit   holes/flippedpx rest:44/0 cheer:306/21 wave:293/180 emote:261/65 fwd1.3:376/280 up2.2:257/680 side1.2:178/112
+wolf     holes/flippedpx rest:1222/0 cheer:1328/230 wave:1226/32 emote:1276/757 fwd1.3:1430/528 up2.2:1543/700 side1.2:1247/652
+deer     holes/flippedpx rest:53/0 cheer:507/7 wave:251/0 emote:247/753 fwd1.3:597/343 up2.2:954/169 side1.2:447/288
+hamster  holes/flippedpx rest:0/0 cheer:33/164 wave:14/100 emote:15/1125 fwd1.3:34/568 up2.2:57/884 side1.2:37/0
+koala    holes/flippedpx rest:0/0 cheer:83/59 wave:70/0 emote:74/9 fwd1.3:64/233 up2.2:148/1592 side1.2:83/26
+fox      holes/flippedpx rest:284/0 cheer:742/5 wave:674/57 emote:643/263 fwd1.3:1111/425 up2.2:1470/345 side1.2:598/245
+TOTAL enclosed-hole px 36202 flipped px 16348
