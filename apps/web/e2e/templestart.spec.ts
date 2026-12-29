@@ -78,7 +78,7 @@ test.describe('iPhone portrait 390x844 @3x: the whole flow, with the video', () 
     await page.click('[data-chip="wolf"]'); await page.waitForTimeout(2000); await shot(page, 'p390-11-fitting-wolf');
     await page.click('[data-tab="colour"]'); await page.click('[data-chip="mint"]'); await page.waitForTimeout(1200); await shot(page, 'p390-12-fitting-colour');
     // first visit (owner 2026-12-28): どうぶつ / いろ / かお; the look is chosen here too, ふつう is preselected
-    await expect(page.locator('[data-tab]')).toHaveCount(3); await expect(page.locator('[data-tab="look"]')).toBeEnabled(); await shot(page, 'p390-13-fitting-three-tabs');
+    await expect(page.locator('[data-tab]')).toHaveCount(4); await expect(page.locator('[data-tab="look"]')).toBeEnabled(); await expect(page.locator('[data-tab="robe"]')).toBeEnabled(); await shot(page, 'p390-13-fitting-four-tabs');
     await page.click('[data-tab="look"]'); await expect(page.locator('[data-chip]')).toHaveCount(3);
     await expect(page.locator('[data-chip="normal"]')).toHaveAttribute('data-on', '1'); await page.waitForTimeout(800); await layoutOk(page, 'fitting look tab');
     await shot(page, 'p390-look-normal');
@@ -87,13 +87,18 @@ test.describe('iPhone portrait 390x844 @3x: the whole flow, with the video', () 
     expect(await ts(page, 'JSON.stringify(t.state().draft)')).toBe('{"animal":"wolf","colour":"mint","look":"bold"}');
     await page.click('[data-chip="soft"]'); await page.waitForTimeout(1200);
     expect(await ts(page, 'JSON.stringify(t.state().draft)')).toBe('{"animal":"wolf","colour":"mint","look":"soft"}');
+    // robe pattern tab (owner 2026-12-29): ぜんぶ (classic) is preselected; しろ is picked and saved with the rest
+    await page.click('[data-tab="robe"]'); await expect(page.locator('[data-chip]')).toHaveCount(3); await expect(page.locator('[data-chip="classic"]')).toHaveAttribute('data-on', '1'); await layoutOk(page, 'fitting robe tab');
+    await page.click('[data-chip="ombre"]'); await page.waitForTimeout(1200); await shot(page, 'p390-robe-ombre');
+    await page.click('[data-chip="whitish"]'); await page.waitForTimeout(1200); await shot(page, 'p390-robe-whitish');
+    expect(await ts(page, 'JSON.stringify(t.state().draft)')).toBe('{"animal":"wolf","colour":"mint","look":"soft","robe":"whitish"}');
     expect(await ts(page, 't.state().avatar')).toBeNull(); // nothing is saved before 「きる」
     await page.click('[data-fitting-save]');
     await waitFor(page, "t.mode() === 'blend'"); await page.waitForTimeout(600); await shot(page, 'p390-14-exit-blend-1'); await page.waitForTimeout(900); await shot(page, 'p390-15-exit-blend-2');
     await waitFor(page, "t.mode() === 'overhead' && t.state().step === 'rocket'", 60_000); await page.waitForTimeout(1500);
     const over = await stats(page); await shot(page, 'p390-16-overhead'); await layoutOk(page, 'overhead');
     expect(over.draws).toBeLessThanOrEqual(BUDGET.draws); expect(over.tris).toBeLessThanOrEqual(BUDGET.tris);
-    expect(await ts(page, "JSON.stringify(t.state().avatar)")).toBe('{"animal":"wolf","colour":"mint","look":"soft"}');
+    expect(await ts(page, "JSON.stringify(t.state().avatar)")).toBe('{"animal":"wolf","colour":"mint","look":"soft","robe":"whitish"}');
     await page.click('[data-start-skip]'); await page.waitForSelector('[data-temple-launch]', { timeout: 30_000 }); await shot(page, 'p390-17-near-rocket'); await layoutOk(page, 'near rocket');
     await page.click('[data-temple-launch]'); await page.waitForTimeout(3500); await shot(page, 'p390-18-launch');
     await page.waitForSelector('[data-start-done]', { timeout: 120_000 }); await page.waitForTimeout(2500); await shot(page, 'p390-19-done');
@@ -207,7 +212,7 @@ test.describe('controls, persistence, errors, fallback (390x844)', () => {
     await page.click('[data-revisit]'); await waitFor(page, "t.mode() === 'room'"); await page.waitForSelector('[data-fitting-leave]');
     expect(await ts(page, 't.state().draft.animal')).toBe('rabbit');
     // a revisit has the same three tabs and the greyed かざり / スタイル 「あとで」
-    await expect(page.locator('[data-tab]')).toHaveCount(5); await expect(page.locator('[data-tab="kazari"]')).toBeDisabled(); await expect(page.locator('[data-tab="style"]')).toBeDisabled();
+    await expect(page.locator('[data-tab]')).toHaveCount(6); await expect(page.locator('[data-tab="kazari"]')).toBeDisabled(); await expect(page.locator('[data-tab="style"]')).toBeDisabled();
     await page.click('[data-chip="dog"]'); await page.click('[data-fitting-leave]'); await waitFor(page, "t.mode() === 'overhead' || t.mode() === 'blend'");
     expect(await ts(page, 't.state().avatar.animal')).toBe('rabbit');
     // the look is changed on a revisit and saved with 「きる」

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_AVATAR, STEPS, areaOfStep, canSkip, initialState, isFirstPerson, reduce, resumeStep, viewOf, withDefaults, type Ev, type StartState } from './flow';
+import { DEFAULT_ROBE, ROBE_IDS } from '@/lib/profile/robePattern';
+import { isAvatar } from '@/lib/temple/fp/persist';
 import { tabsFor } from '@/components/temple/fp/FittingUi';
 import { LOOK_IDS } from '@/lib/profile/looksOverlay';
 import { clear, load, mockApi, parseSaved, save, toSaved, KEY } from './persist';
@@ -44,9 +46,17 @@ describe('start flow', () => {
     s = go(s, { t: 'draft', avatar: { animal: 'dog', colour: 'ruri', look: 'bold' } }, { t: 'dressed' });
     expect(s).toMatchObject({ step: 'exit', dressed: true, avatar: { animal: 'dog', colour: 'ruri', look: 'bold' } });
   });
+  it('robe pattern: absent = classic (a saved avatar stays byte-identical), picked in the robe tab, saved with 「きる」, a bad id is ignored on load', () => {
+    expect(DEFAULT_AVATAR).not.toHaveProperty('robe'); expect(ROBE_IDS).toEqual(['classic', 'whitish', 'ombre']); expect(DEFAULT_ROBE).toBe('classic');
+    expect(isAvatar({ animal: 'cat', colour: 'sakura', look: 'normal' })).toBe(true); expect(isAvatar({ animal: 'cat', colour: 'sakura', look: 'normal', robe: 'ombre' })).toBe(true);
+    expect(isAvatar({ animal: 'cat', colour: 'sakura', look: 'normal', robe: 'deep' })).toBe(false);
+    let s = go(initialState(), { t: 'goto', step: 'hall' }, { t: 'at-curtain' }); s = reduce(s, { t: 'draft', avatar: { ...s.draft!, robe: 'whitish' } });
+    s = reduce(s, { t: 'dressed' }); expect(s.avatar).toEqual({ animal: 'cat', colour: 'sakura', look: 'normal', robe: 'whitish' });
+    const st = store(); save(st, s); expect(load(st).avatar?.robe).toBe('whitish');
+  });
   it('the first visit offers どうぶつ / いろ / かお, ふつう is preselected, and the look chosen there is what 「きる」 saves', async () => {
-    expect(tabsFor(false).map((t) => t.id)).toEqual(['animal', 'colour', 'look']);
-    expect(tabsFor(true).map((t) => t.id)).toEqual(['animal', 'colour', 'look', 'kazari', 'style']);
+    expect(tabsFor(false).map((t) => t.id)).toEqual(['animal', 'colour', 'look', 'robe']);
+    expect(tabsFor(true).map((t) => t.id)).toEqual(['animal', 'colour', 'look', 'robe', 'kazari', 'style']);
     expect(tabsFor(true).filter((t) => t.later).map((t) => t.id)).toEqual(['kazari', 'style']);
     expect(LOOK_IDS).toEqual(['soft', 'normal', 'bold']); expect(DEFAULT_AVATAR.look).toBe('normal');
     let s = go(initialState(), { t: 'goto', step: 'hall' }, { t: 'at-curtain' });
