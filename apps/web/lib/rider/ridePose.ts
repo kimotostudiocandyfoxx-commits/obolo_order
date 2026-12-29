@@ -29,6 +29,8 @@ export type RideTune = {
 export const RIDE_DEFAULT: RideTune = { mode: 'straddle', thigh: 1.05, spread: 0.32, knee: 1.1, toe: 0.25, sink: 0, arm: 0.35, elbow: 0.35, armIn: 0.12, armK: 1, lean: 0.14, yaw: 0, hemLift: 0.9, flutter: 1, hemK: 0.2, tailK: 0.2, hemBackLift: 0, hemFlare: 0, hemDrape: 0, footL: [0.09, 0.26], footR: [-0.09, 0.26], poleL: [0.35, 0.6, 1], poleR: [-0.35, 0.6, 1], ankleUp: 0.0, reins: false, footDy: -0.03, footClamp: true };
 /** Mercury: the lower body hangs inside the bowl (thighs a little forward, shanks down), hands rest on the rim */
 export const BOWL_TUNE: Partial<RideTune> = { mode: 'straddle', footL: [0.07, 0.07], footR: [-0.07, 0.07], footDy: -0.12, footClamp: false, poleL: [0.1, 0.2, 1], poleR: [-0.1, 0.2, 1], arm: 0.45, elbow: 0.2, armIn: 0.05, lean: 0.06, hemLift: 0.2 };
+/** Saturn trike: thighs forward and a little out, knees bent, the boots on the front flanks of the jelly body, hands forward to the handlebar (the lab tunes the numbers on the 8 animals) */
+export const TRIKE_TUNE: Partial<RideTune> = { mode: 'straddle', thigh: 0.95, spread: 0.3, knee: 0.9, toe: 0.2, arm: 0.75, elbow: 0.3, armIn: 0.2, lean: 0.1, footL: [0.12, 0.3], footR: [-0.12, 0.3], poleL: [0.35, 0.6, 1], poleR: [-0.35, 0.6, 1], footDy: null, footClamp: false, hemLift: 0.8 };
 export const RIDE_SIDE: Partial<RideTune> = { mode: 'side', yaw: -0.5, footL: [0.2, 0.27], footR: [0.1, 0.3], poleL: [0.7, 0.4, 0.6], poleR: [0.7, 0.4, 0.6] };
 export type RidePose = { e: Partial<Record<BoneName, V3>>; hips: V3 };
 

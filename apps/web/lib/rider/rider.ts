@@ -11,13 +11,17 @@ import { loadAnimal3d, type Animal3d } from '@/lib/animal3d/loadAnimal';
 import { createBati, type BatiCompanion, type BatiForm } from '@/components/moon3d/avatar';
 import { BONE_NAMES, type BoneName } from '@/lib/animal3d-rig/skeleton';
 import { makeTwoSided, useSeatedSkin, type SeatSkinOpts } from './seatedSkin';
-import { Lag, RIDE_DEFAULT, RIDE_SIDE, BOWL_TUNE, legIK, ridePose, type RideTune } from './ridePose';
+import { Lag, RIDE_DEFAULT, RIDE_SIDE, BOWL_TUNE, TRIKE_TUNE, legIK, ridePose, type RideTune } from './ridePose';
 
-export type RideForm = Extract<BatiForm, 'jupiter' | 'mercury'>;
+export type RideForm = Extract<BatiForm, 'jupiter' | 'mercury'> | 'trike';
+/** the forms made by createMount (a Bati): the trike (Saturn) is built by trikeMount.createTrikeMount from the assembled Saturn trike */
+export type BatiRideForm = Exclude<RideForm, 'trike'>;
 /** per mount: where the seat sits on the body's bounding box (fractions of the body box, z from the back end), the rider's height relative to the body width, the pose tune */
 export type MountTune = { /** seated skin for the skirt (seatedSkin.ts, default on): false = the published weights (measurement of the old look) */ seatedSkin?: boolean; /** two-sided cloth for the rider (default on, rev 11): a triangle that folds over / an opening of the robe shell shows the cloth from inside instead of being culled into a see-through hole (RIDER.md 5h) */ doubleSide?: boolean; /** overrides of SEAT_SKIN (QA) */ seatOpts?: Partial<SeatSkinOpts>; /** scale of the mount (Bati) relative to the rider, whose size is fixed: 1 = as built */ mountScale: number; /** Mercury: a real cavity (bowl + rim) the rider's lower body sits in: rim radius / depth as fractions of the body width */ bowl?: { r: number; depth: number; dy: number }; /** where the reins hook onto the mount: x (fraction of the body width) and z (of the length) in the rider-group frame */ reinX: number; reinZ: number; /** seat height above the back surface, in figure heights (the pelvis joint) */ lift: number; seatZ: number; seatDy: number; seatDx?: number; height: number; faceYaw: number; tune: Partial<RideTune> };
 export const MOUNT_TUNE: Record<RideForm, MountTune> = {
   jupiter: { mountScale: 0.72, reinX: 0.12, reinZ: 0.14, lift: 0.12, seatZ: 0.42, seatDy: 0, height: 1.0, faceYaw: 0, tune: {} },
+  /** Saturn trike (trikeMount.ts): the pink jelly body is 1.0 long = one figure height; the pelvis rides 0.07 above the cushion; the rider is the same size as on the planets (height 1.0). seatZ is unused (the seat anchor comes from trike-body.anchors.json) */
+  trike: { mountScale: 1, reinX: 0.12, reinZ: 0.14, lift: 0.0, seatZ: 0.5, seatDy: 0, height: 1.0, faceYaw: 0, tune: { ...TRIKE_TUNE } },
   mercury: { mountScale: 1, bowl: { r: 0.32, depth: 0.3, dy: 0 }, reinX: 0.12, reinZ: 0.14, lift: -0.07, seatZ: 0.5, seatDy: 0, height: 1.0, faceYaw: 0, tune: { ...BOWL_TUNE } },
 };
 export type Mount = { bati: BatiCompanion; form: RideForm; root: THREE.Group; seatNode: THREE.Object3D; box: THREE.Box3; width: number; length: number; bodyMeshes: THREE.Mesh[]; /** the mount's width before the mountScale (the rider's size unit) */ unit: number; /** Mercury: the cavity mesh (bowl + rim, 1 draw) */ bowl?: THREE.Mesh };
@@ -25,7 +29,7 @@ export type Mount = { bati: BatiCompanion; form: RideForm; root: THREE.Group; se
 const underGlasses = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.name === 'batiGlasses' || p.name === 'batiArms' || p.name === 'batiCap') return true; return false; };
 const isBody = (m: THREE.Mesh) => !underGlasses(m) && !(m.geometry as THREE.BufferGeometry).type.includes('Plane') && (m.material as THREE.Material).side !== THREE.BackSide && m.visible;
 /** build the mount (createBati, solo) and measure its body: the seat node is a child of the animated carrier group so the mount's own bob / squash moves it */
-export async function createMount(form: RideForm, tune: MountTune = MOUNT_TUNE[form]): Promise<Mount> {
+export async function createMount(form: BatiRideForm, tune: MountTune = MOUNT_TUNE[form]): Promise<Mount> {
   const bati = await createBati(form); bati.tick(0.016);
   if (tune.mountScale !== 1) for (const c of bati.root.children) c.scale.multiplyScalar(tune.mountScale);
   bati.root.updateMatrixWorld(true);

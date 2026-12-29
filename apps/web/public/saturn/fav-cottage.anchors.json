@@ -1,0 +1,24 @@
+{
+ "version": 1,
+ "unit": "1.0 = one rider figure height; the cottage is 1.9 tall",
+ "front": "+z",
+ "size": [
+  2.648,
+  1.9,
+  2.118
+ ],
+ "door": {
+  "pos": [
+   0,
+   0.05,
+   0.52
+  ],
+  "width": 0.45,
+  "height": 0.6
+ },
+ "pivot": "centre of the cottage walls on y=0 (the pastel favourite record under it is procedural, not in the model); the flag pole + bunting posts belong to the model",
+ "budget": {
+  "tris": 3133,
+  "draws": 1
+ }
+}

@@ -117,6 +117,8 @@ export const works = pgTable(
     currentVersion: integer('current_version').notNull().default(1),
     tags: text('tags').array().notNull().default(sql`'{}'::text[]`),
     categoryId: text('category_id'),
+    /** a voice's genre id (migration 0023; food|pet|vent|retire|fan|game|murmur|voiceplay); null for every other kind */
+    genre: text('genre'),
     /** null = private (Bluena); set once when posted. The 88 h life is computed from it. */
     postedAt: ts('posted_at'),
     /** the author took it back: hidden from the My-○○, `posted_at` is kept so it cannot be flown again (DECISIONS #9, Q5) */

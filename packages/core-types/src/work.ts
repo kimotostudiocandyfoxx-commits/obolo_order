@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { WORK_KINDS, PLANET_IDS } from './planets';
+import { SaturnGenreIdSchema } from './genres';
 
 const Highlight = z.object({ start: z.number(), len: z.number(), clip: z.string().optional() });
 /** the web's `Media` (apps/web/lib/planet/work.ts): how a work plays */
@@ -32,6 +33,8 @@ export const WorkDto = z.object({
   publishedAt: z.number().nullable(),
   categoryId: z.string().optional(),
   tags: z.array(z.string()),
+  /** a voice's genre id (Saturn, SATURN-GENRES.md); present on voice works only */
+  genre: SaturnGenreIdSchema.optional(),
   /** 0 = a normal work, 8 = for sale (a flat 8) */
   price: z.number().int().nullable(),
   pinned: z.boolean(),

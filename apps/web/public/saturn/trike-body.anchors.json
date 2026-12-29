@@ -1,0 +1,101 @@
+{
+ "version": 1,
+ "unit": "1.0 = the trike body length (z) = ONE rider figure height (the animals are 1.0 tall, feet on y=0)",
+ "front": "+z",
+ "groundY": -0.1,
+ "size": [
+  0.787,
+  0.646,
+  1.0
+ ],
+ "wheels": [
+  {
+   "id": "front",
+   "pos": [
+    0,
+    0.05,
+    0.4
+   ],
+   "radius": 0.15,
+   "width": 0.1
+  },
+  {
+   "id": "rearL",
+   "pos": [
+    0.33,
+    0.09,
+    -0.2
+   ],
+   "radius": 0.19,
+   "width": 0.09
+  },
+  {
+   "id": "rearR",
+   "pos": [
+    -0.33,
+    0.09,
+    -0.2
+   ],
+   "radius": 0.19,
+   "width": 0.09
+  }
+ ],
+ "seat": {
+  "pos": [
+   0,
+   0.5,
+   -0.2
+  ]
+ },
+ "handlebar": {
+  "pos": [
+   0,
+   0.7,
+   0.2
+  ],
+  "span": 0.5,
+  "gripL": [
+   0.25,
+   0.7,
+   0.2
+  ],
+  "gripR": [
+   -0.25,
+   0.7,
+   0.2
+  ]
+ },
+ "horn": {
+  "pos": [
+   0,
+   0.72,
+   0.2
+  ],
+  "mouthRadius": 0.17,
+  "neck": 0.15
+ },
+ "headlamp": {
+  "pos": [
+   0,
+   0.7,
+   0.29
+  ],
+  "radius": 0.065
+ },
+ "footrest": {
+  "L": [
+   0.28,
+   0.42,
+   -0.02
+  ],
+  "R": [
+   -0.28,
+   0.42,
+   -0.02
+  ]
+ },
+ "budget": {
+  "tris": 5954,
+  "draws": 1
+ }
+}

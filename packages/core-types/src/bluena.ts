@@ -12,19 +12,21 @@ export const COLLECTED_ROW_ID = 'collected';
 export const BluenaItemDto = z.object({
   id: z.guid(),
   source: z.enum(['made', 'collected']),
-  kind: z.enum(['art', 'song']),
+  kind: z.enum(['art', 'song', 'voice']),
   title: z.string(),
   imageUrl: z.string().optional(),
   audioUrl: z.string().optional(),
   author: z.string(),
   authorId: z.guid().nullable(),
-  /** where it came from: 'jupiter' | 'mercury' for works, 'moon' for a picture received in a chat */
+  /** where it came from: 'jupiter' | 'mercury' | 'saturn' for works, 'moon' for a picture received in a chat */
   planet: z.string(),
   bytes: z.number().int().nonnegative(),
   /** ms since the epoch: when it was made / kept */
   at: z.number(),
   /** the chat message a kept copy came from (null for the member's own works and public works kept from a planet) */
   fromMessage: z.guid().nullable(),
+  /** the member's OWN works only: 'ready' = never flown (can still be flown to its planet), 'posted' = flown (flying or inside), 'back' = taken back (cannot be flown again). Absent on kept items. */
+  fly: z.enum(['ready', 'posted', 'back']).optional(),
 });
 export type BluenaItemDto = z.infer<typeof BluenaItemDto>;
 

@@ -23,8 +23,8 @@ describe('thumbnail cache key', () => {
     const ks = new Set<string>(); for (const a of PROFILE_ANIMAL_IDS) for (const c of MEMBER_COLOR_IDS) for (const l of LOOK_IDS) ks.add(thumbKey(avatarSpecOf({ animal: a, colour: c, look: l })!, 96));
     expect(ks.size).toBe(8 * 8 * 3);
   });
-  it('the old chat key now separates look / robe / kazari too (v3)', () => {
+  it('the old chat key now separates look / robe / kazari too (v4)', () => {
     const i = { kind: 'cat', color: 'sky', expr: 'none', preset: 'bust', px: 64 };
-    expect(snapKey(i)).not.toBe(snapKey({ ...i, look: 'soft' })); expect(snapKey(i)).not.toBe(snapKey({ ...i, robe: 'ombre' })); expect(snapKey(i)).not.toBe(snapKey({ ...i, kazari: 'bob.brown' })); expect(snapKey(i)).toMatch(/\|v3$/);
+    expect(snapKey(i)).not.toBe(snapKey({ ...i, look: 'soft' })); expect(snapKey(i)).not.toBe(snapKey({ ...i, robe: 'ombre' })); expect(snapKey(i)).not.toBe(snapKey({ ...i, kazari: 'bob.brown' })); expect(snapKey(i)).toMatch(/\|v4$/);
   });
 });

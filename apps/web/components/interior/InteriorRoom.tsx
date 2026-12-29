@@ -9,6 +9,8 @@ import { playSe } from '@/lib/brushui/sound';
 import { FLOOR_PRESETS, NAME_MAX, NOTICE, cleanName, floorOfWork, movingIn, placeWork, recallWork, renameFloor, roomView, stageFor, syncRoom, togglePin, type RoomState } from '@/lib/interior/model';
 import { EXIT_PULL_PX, layoutFor, scrubIndex, snapFloor } from '@/lib/interior/ring';
 import { ownerNameOf, type MockOwner } from '@/lib/interior/mock';
+import { openBluena } from '@/lib/bluena/api';
+import { keepWorkToBluena } from '@/lib/bluena/keep';
 import { keepToInbox, lastSeen, loadRings, loadRoom, loadSettings, markSeen, resetRings, resetRoom, saveRings, saveRoom, saveSettings, type InteriorSettings } from '@/lib/interior/store';
 import { placeInRing, recallFromRing, renameRing, ringsView, syncRings } from '@/lib/interior/rings';
 import { setFrameShape, useFrameShape } from '@/lib/frame/shape';
@@ -695,7 +697,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
 
       {/* top-left: the pouch (Bluena) */}
       <div style={{ position: 'absolute', top, left: 12, pointerEvents: 'none' }}>
-        <div data-interior-pouch style={{ transform: `scale(${hk})`, transformOrigin: '0 0', width: 56, height: 56, borderRadius: 99, background: PAPER, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', position: 'relative' }}>
+        <div data-interior-pouch data-bluena-local role="button" aria-label="ブルーナ" onPointerDown={(e) => e.stopPropagation()} onClick={() => openBluena()} style={{ pointerEvents: 'auto', cursor: 'pointer', touchAction: 'manipulation', transform: `scale(${hk})`, transformOrigin: '0 0', width: 56, height: 56, borderRadius: 99, background: PAPER, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', position: 'relative' }}>
           <BluenaMark size={47} />
           {kept > 0 && <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: '#f4a98a', color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{kept}</span>}
         </div>
@@ -869,7 +871,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
             api.current?.setSignsHidden(false);
             setCard(null);
           }}
-          onKeep={(id) => (keepToInbox(id, Date.now()), setKept((k) => k + 1))}
+          onKeep={(id) => (keepToInbox(id, Date.now()), void keepWorkToBluena(id), setKept((k) => k + 1))}
           onPin={pin}
           onRecall={(id) => void recall(id)}
         />
