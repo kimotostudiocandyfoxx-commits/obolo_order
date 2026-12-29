@@ -23,14 +23,15 @@ export type RideTune = {
   hemLift: number; flutter: number; /** scale of ALL hem-bone rotations (0 = the skirt stays rigid on the pelvis) */ hemK: number; /** scale of the tail swing (1 = as before): a streaming tail drags the skirt-back triangles of the wolf / koala */ tailK: number; /** seated drape (rad, NOT scaled by hemK): the back panels kick up / back so the skirt does not sink into the mount's back, and all four panels flare sideways over its flanks */ hemBackLift: number; hemFlare: number; /** seated drape of the FRONT panels over the thighs (rad, forward pitch, NOT scaled by hemK): the lap panels lie on the raised thighs so the thighs do not vanish into a hanging skirt */ hemDrape: number;
   /** feet planted on the mount's back: [x, z] of each ankle from the pelvis (model heights; +x = rider's left, +z forward), the knee pole direction (L / R), and the clearance of the ankle above the surface */
   footL: [number, number]; footR: [number, number]; poleL: V3; poleR: V3; ankleUp: number;
+  /** extra pitch of the tail bones (rad, + = down; the Saturn trike lifts the fox's tails up behind the saddle like the concept) */ tailLift: number;
   /** draw the reins */ reins: boolean;
   /** feet: ankle height relative to the pelvis (model heights); null = planted on the mount's surface. footClamp: never below the surface (legs lying on the back) */ footDy: number | null; footClamp: boolean;
 };
-export const RIDE_DEFAULT: RideTune = { mode: 'straddle', thigh: 1.05, spread: 0.32, knee: 1.1, toe: 0.25, sink: 0, arm: 0.35, elbow: 0.35, armIn: 0.12, armK: 1, lean: 0.14, yaw: 0, hemLift: 0.9, flutter: 1, hemK: 0.2, tailK: 0.2, hemBackLift: 0, hemFlare: 0, hemDrape: 0, footL: [0.09, 0.26], footR: [-0.09, 0.26], poleL: [0.35, 0.6, 1], poleR: [-0.35, 0.6, 1], ankleUp: 0.0, reins: false, footDy: -0.03, footClamp: true };
+export const RIDE_DEFAULT: RideTune = { mode: 'straddle', thigh: 1.05, spread: 0.32, knee: 1.1, toe: 0.25, sink: 0, arm: 0.35, elbow: 0.35, armIn: 0.12, armK: 1, lean: 0.14, yaw: 0, hemLift: 0.9, flutter: 1, hemK: 0.2, tailK: 0.2, hemBackLift: 0, hemFlare: 0, hemDrape: 0, footL: [0.09, 0.26], footR: [-0.09, 0.26], poleL: [0.35, 0.6, 1], poleR: [-0.35, 0.6, 1], ankleUp: 0.0, tailLift: 0, reins: false, footDy: -0.03, footClamp: true };
 /** Mercury: the lower body hangs inside the bowl (thighs a little forward, shanks down), hands rest on the rim */
 export const BOWL_TUNE: Partial<RideTune> = { mode: 'straddle', footL: [0.07, 0.07], footR: [-0.07, 0.07], footDy: -0.12, footClamp: false, poleL: [0.1, 0.2, 1], poleR: [-0.1, 0.2, 1], arm: 0.45, elbow: 0.2, armIn: 0.05, lean: 0.06, hemLift: 0.2 };
 /** Saturn trike: thighs forward and a little out, knees bent, the boots on the front flanks of the jelly body, hands forward to the handlebar (the lab tunes the numbers on the 8 animals) */
-export const TRIKE_TUNE: Partial<RideTune> = { mode: 'straddle', thigh: 0.95, spread: 0.3, knee: 0.9, toe: 0.2, arm: 0.75, elbow: 0.3, armIn: 0.2, lean: 0.1, footL: [0.12, 0.3], footR: [-0.12, 0.3], poleL: [0.35, 0.6, 1], poleR: [-0.35, 0.6, 1], footDy: null, footClamp: false, hemLift: 0.8 };
+export const TRIKE_TUNE: Partial<RideTune> = { mode: 'straddle', thigh: 0.95, spread: 0.3, knee: 0.9, toe: 0.2, arm: 0.75, elbow: 0.3, armIn: 0.2, lean: 0.1, footL: [0.12, 0.3], footR: [-0.12, 0.3], poleL: [0.35, 0.6, 1], poleR: [-0.35, 0.6, 1], footDy: null, footClamp: false, hemLift: 0.8, tailLift: 1.0 };
 export const RIDE_SIDE: Partial<RideTune> = { mode: 'side', yaw: -0.5, footL: [0.2, 0.27], footR: [0.1, 0.3], poleL: [0.7, 0.4, 0.6], poleR: [0.7, 0.4, 0.6] };
 export type RidePose = { e: Partial<Record<BoneName, V3>>; hips: V3 };
 
@@ -78,7 +79,7 @@ export function ridePose(tune: RideTune, m: RideMotion, lag: { pitch: number; ro
   e.earL = [-0.1 * m.speed01 - 0.2 * bob, 0, earA]; e.earR = [-0.1 * m.speed01 - 0.2 * bob, 0, -earA];
   const wag = 0.18 * Math.sin(t * TAU * 0.55) + 0.5 * roll;
   const tl = -0.25 * m.speed01 - 0.5 * pitch + 0.2 * bob;
-  for (let i = 1; i <= 3; i++) e[('tail' + i) as BoneName] = [T.tailK * tl * (i === 1 ? 1 : 0.9), T.tailK * (i === 1 ? 1 : 0.9) * wag * Math.cos(-i * 0.5), 0];
+  for (let i = 1; i <= 3; i++) e[('tail' + i) as BoneName] = [T.tailK * tl * (i === 1 ? 1 : 0.9) + T.tailLift * (i === 1 ? 1 : 0.7), T.tailK * (i === 1 ? 1 : 0.9) * wag * Math.cos(-i * 0.5), 0];
   // robe hem: the front panels ride up with the thighs and spread, flutter with the wing beat and the vertical motion
   const fl = T.flutter, up = T.hemLift * T.thigh; const wingS = Math.sin(m.flap * TAU), wingC = Math.cos(m.flap * TAU);
   for (const s of [1, -1] as const) {

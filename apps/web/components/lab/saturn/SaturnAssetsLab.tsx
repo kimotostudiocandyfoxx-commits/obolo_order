@@ -11,7 +11,7 @@ import { PROFILE_ANIMAL_IDS, type ProfileAnimalId } from '@/lib/profile/defaultP
 import { MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
 
 const MODELS = ['trike', 'body', 'house', 'cottage'] as const; type ModelId = (typeof MODELS)[number];
-const VIEWS: Record<string, { az: number; el: number }> = { front: { az: 0, el: 8 }, q34: { az: 38, el: 16 }, q34b: { az: -38, el: 16 }, side: { az: 90, el: 6 }, back: { az: 180, el: 8 }, top: { az: 20, el: 72 }, low: { az: 25, el: -4 } };
+const VIEWS: Record<string, { az: number; el: number }> = { front: { az: 0, el: 8 }, q34: { az: 38, el: 16 }, q34b: { az: -38, el: 16 }, cq: { az: 50, el: 20 }, side: { az: 90, el: 6 }, back: { az: 180, el: 8 }, top: { az: 20, el: 72 }, low: { az: 25, el: -4 } };
 const pick = <T extends string>(v: string | null, all: readonly T[], d: T): T => (v && (all as readonly string[]).includes(v) ? (v as T) : d);
 const FOV = 28;
 /** the 8 profile animals + the fox (a story character: it has a rig and a model, not a profile id) */
@@ -78,7 +78,7 @@ export default function SaturnAssetsLab() {
         let msg = '';
         if (model === 'trike' || model === 'body') {
           const t = await loadTrike(undefined, { parts: model === 'trike' }); if (dead) return; s.trike = t; s.holder.add(t.root);
-          if (model === 'trike' && rider !== 'none') { const m = createTrikeMount(t); const r = await createRider(rider, colour, 'normal', m, {}); if (dead) { r.dispose(); return; } s.rider = r; }
+          if (model === 'trike' && rider !== 'none') { const m = createTrikeMount(t); const r = await createRider(rider, colour, 'normal', m, {}); if (dead) { r.dispose(); return; } if (q.get('tail')) r.tune.tailLift = +q.get('tail')!; s.rider = r; }
           msg = `trike ${model === 'body' ? 'body only' : 'assembled'}${rider !== 'none' ? ' + ' + rider : ''}: ${t.drawCalls()} meshes`;
         } else {
           const p = await loadProp(model === 'house' ? 'my-record-house' : 'fav-cottage'); if (dead) return; s.prop = p; s.holder.add(p.root); msg = `${model}: ${(p.mesh.geometry.index?.count ?? 0) / 3} tris, 1 draw`;
