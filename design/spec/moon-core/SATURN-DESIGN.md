@@ -18,6 +18,15 @@ Branch `claude/solar-system-home-planets-ew766y`. Cost ¥0, no paid generation. 
 | 推し: tap a favourite record (sky view) -> sheet: follow / unfollow that genre (PUT oshi-genres), 'そこへいく' drives onto it | **done (minimal)** | `SaturnPlay.tsx` |
 | budgets | measured, see PERF below | |
 
+| Bati + Bluena follow the rider (owner: no Bluena button anywhere) | **mounted**: `<PlanetFollowers scene="saturn" anchor=...>` with the rider's projected screen point (Bati chip at the trike's flank, Bluena over the shoulder; tap Bluena = the existing shelf, tap Bati = Bati talk); hidden while a voice card or the 推し sheet is open; shown in the new world or with `?followers=1` | `SaturnPlay.tsx`, `W/components/follower/PlanetFollowers.tsx` |
+| GLB swap (asset lane): Tripo trike body + procedural wheels / horn / lamp, gramophone house, mic cottage (instanced x8) | **done**, falls back to the procedural placeholders when a GLB does not load (`window.__saturn.state().trike / house` says which) | `components/saturn/trike.ts`, `world.ts` `useGlb` |
+| tests | 44 unit tests (`lib/saturnplay/saturnplay.test.ts`: drive, lanes, camera director, orb plan incl. favourite records, voice flow, fake feed, core mapping, flag, genre pin) + 10 e2e on the lab in manual time (`e2e/saturn-play.spec.ts`, all pass against the offline harness) | |
+| PERF (software GL, 390x844 and 360 / 430 / iPad, race mode, 3 orbs + the GLB house / cottages + the rider) | **21-22 draws, ~72-75k triangles** (budget <= 45 / <= 80k), 20-22 textures, no post-process. Sky view: ~25 draws (8 word flags). Real-device frame time NOT measured (no iPad here) | `window.__saturn.stats()` |
+
+QA recipe (no Next build): `scripts/saturnplay/build.sh <outdir>` (esbuild bundle of the lab + Tailwind classes + asset symlinks), serve the dir, open `lab.html?manual=1&animal=dog&followers=1`; `scripts/saturnplay/shots.mjs` (pictures), `video.mjs` (frame-by-frame video in manual time), e2e: `SATURN_LAB=http://host/lab.html E2E_BASE=http://host playwright test e2e/saturn-play.spec.ts`. Camera offsets were re-tuned for the 1.7 u trike (height 3.0 / behind 6.4, `CAM.chase`): the b8 numbers (2.2 / 5.5) put the middle lane's orbs behind the rider's head.
+
+Known gaps: the pennants of the records read as flat triangles from the low camera (placeholder look); the favourite records use the same feed filtered by genre on the client (the server has no per-genre mode yet, so a rare genre can show the calm end); lane taps and the follower sprites share the lower screen (the sprites stop the pointer, so a tap on a sprite is never a lane tap).
+
 Not in this slice (as scoped): the GLB trike / house / cottages swap (asset lane), real-device tuning of the b8 offsets (no iPad here), audio beds, `おくる`, the Bluena toast text from the web Bluena lane, expedition (D15). Sound: voice playback uses one HTMLAudioElement unlocked by the first touch (iOS); the app's DM-voice 'おとをけす' preference is NOT applied to Saturn yet (it is a different feature).
 
 ## Build status (2026-12-29): Phase 1 SERVER side is BUILT (core + shared types; Saturn flag CLOSED; no web scene yet)

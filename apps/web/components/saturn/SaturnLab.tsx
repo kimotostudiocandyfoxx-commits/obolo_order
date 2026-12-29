@@ -17,7 +17,7 @@ export default function SaturnLab() {
   const source = useMemo(() => fakeSource({ pages: Number(q.get('pages') ?? 5), oshi, bagFull: q.get('bag') === 'full' }), []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
-      <SaturnPlay source={source} avatar={{ animal, colour, look }} manual={q.get('manual') === '1'} mood={q.get('mood') === 'evening' ? 'evening' : 'day'} reducedMotion={q.get('calm') === '1'} noRider={q.get('norider') === '1'} maxDpr={q.get('dpr') ? Number(q.get('dpr')) : undefined} />
+      <SaturnPlay source={source} avatar={{ animal, colour, look }} manual={q.get('manual') === '1'} mood={q.get('mood') === 'evening' ? 'evening' : 'day'} reducedMotion={q.get('calm') === '1'} noRider={q.get('norider') === '1'} followers={q.get('followers') === '1'} maxDpr={q.get('dpr') ? Number(q.get('dpr')) : undefined} />
     </div>
   );
 }

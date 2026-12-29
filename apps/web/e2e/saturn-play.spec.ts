@@ -27,6 +27,7 @@ test('riding onto the record switches to the race camera; おりる returns to t
   await open(page); await page.getByTestId('run').click(); await step(page, 0.3); expect((await st(page)).mode).toBe('roam');
   let sawPlate = false, camAtEntry = 1; for (let i = 0; i < 40; i++) { await step(page, 0.25); const s = await st(page); if (s.mode === 'plate' && !sawPlate) { sawPlate = true; camAtEntry = s.camT; } }
   expect(sawPlate).toBe(true); expect(camAtEntry).toBeLessThan(0.3); const s = await st(page); expect(s.camT).toBeGreaterThan(0.97); expect(s.fov).toBeGreaterThan(58); expect(Math.abs(s.roll)).toBeLessThanOrEqual((3 * Math.PI) / 180 + 1e-6);
+  if ((await st(page)).phase !== 'closed') { await call(page, 'skip'); await step(page, 0.1); } // the leave button is for the moments without a card
   await expect(page.getByTestId('leave')).toBeVisible(); await page.getByTestId('leave').click();
   for (let i = 0; i < 40; i++) await step(page, 0.25); const e = await st(page); expect(e.mode).not.toBe('plate'); expect(e.camT).toBeLessThan(0.03); expect(e.fov).toBeLessThan(47);
 });
@@ -81,4 +82,9 @@ test('reduced motion (ゆったり): a short veil cut, fixed pose, no bank, no F
 
 test('budgets in race mode with orbs: <= 45 draws, <= 80k triangles', async ({ page }) => {
   await open(page); await toCard(page); const st2 = (await call(page, 'stats')) as { draws: number; tris: number }; expect(st2.draws).toBeLessThanOrEqual(45); expect(st2.tris).toBeLessThanOrEqual(80_000);
+});
+
+test('Bati + Bluena follow the rider (owner rule: no Bluena button anywhere; the pair is the entry), hidden while a voice card is open', async ({ page }) => {
+  await open(page, '&followers=1'); await step(page, 0.3); const pair = page.locator('[data-follower-pair]'); await expect(pair).toHaveAttribute('data-scene', 'saturn'); await expect(pair).toHaveAttribute('data-mode', 'mount');
+  await toCard(page); await step(page, 0.3); await expect(page.locator('[data-follower-pair]')).toHaveCount(0);
 });

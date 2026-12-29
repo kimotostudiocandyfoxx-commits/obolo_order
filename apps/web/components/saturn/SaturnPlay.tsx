@@ -15,11 +15,12 @@ import { audioPlaying, canCollect, cardAlpha, collectResult, createVoice, endVoi
 import { fakeAudioUrl } from '@/lib/saturnplay/fakeFeed';
 import { swipeLaneStep, tapLaneStep } from '@/lib/saturnplay/lanes';
 import type { Orb, SaturnSource } from '@/lib/saturnplay/types';
+import { PlanetFollowers } from '@/components/follower/PlanetFollowers';
 import { createWorld, PLATE_TOP } from './world';
 import { createOrbField } from './orbField';
 import { loadTrikeRider } from './trike';
 
-export type SaturnPlayProps = { source: SaturnSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; mood?: 'day' | 'evening'; reducedMotion?: boolean; onExit?: () => void; skyUrl?: string; maxDpr?: number; /** QA: skip the rider load */ noRider?: boolean };
+export type SaturnPlayProps = { source: SaturnSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; mood?: 'day' | 'evening'; reducedMotion?: boolean; onExit?: () => void; skyUrl?: string; maxDpr?: number; /** QA: skip the rider load */ noRider?: boolean; /** lab / tests: show Bati + Bluena without the core (also ?followers=1) */ followers?: boolean };
 type Ui = { onPlate: boolean; plateId: string | null; mode: 'parked' | 'roam' | 'plate'; phase: string; orb: Orb | null; progress: number; elapsed: number; canCollect: boolean; alpha: number; toast: string | null; sheet: GenreId | null; dry: boolean; closed: boolean; reduced: boolean; veil: number; hint: boolean };
 const T = { run: 'はしる', leave: 'おりる', next: 'つぎへ', put: 'いれる', done: 'ブルーナに入れました', full: 'ブルーナがいっぱいです', fail: 'あとで もういちど', dry: 'いまは ぜんぶ きいたよ', calm: 'ゆったり', go: 'そこへいく', follow: '推しにする', unfollow: '推しをやめる', closed: 'まだ ひらいていないよ' };
 export type SaturnApi = { step(sec: number, hz?: number): void; state(): Record<string, unknown>; run(): void; leave(): void; lane(d: -1 | 1): void; setLaneTo(u: -1 | 0 | 1): void; hold(b: boolean): void; tapCard(): void; skip(): void; openSheet(g: GenreId): void; goOshi(g: GenreId): void; setReduced(b: boolean): void; stats(): Record<string, unknown>; log(): unknown; flush(): Promise<void> };
@@ -29,10 +30,12 @@ export function SaturnPlay(p: SaturnPlayProps) {
   const [ui, setUi] = useState<Ui>({ onPlate: false, plateId: null, mode: 'parked', phase: 'closed', orb: null, progress: 0, elapsed: 0, canCollect: false, alpha: 1, toast: null, sheet: null, dry: false, closed: false, reduced: !!p.reducedMotion, veil: 0, hint: false });
   const api = useRef<{ press: (k: string, a?: unknown) => void; icon: () => void } | null>(null);
   const [oshi, setOshi] = useState<GenreId[]>([]);
+  /** where the rider is on screen (CSS px, h = its height): the follower layer (Bati chip at the trike's flank, Bluena over the shoulder) trails it */
+  const anchorRef = useRef<{ x: number; y: number; h: number } | null>(null);
   useEffect(() => {
     const el = host.current!; let disposed = false; let raf = 0;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!p.manual }); const dpr = Math.min(window.devicePixelRatio || 1, p.maxDpr ?? 2); renderer.setPixelRatio(dpr); renderer.outputColorSpace = THREE.SRGBColorSpace; el.prepend(renderer.domElement); const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
-    const skyTex = new THREE.TextureLoader().load(p.skyUrl ?? '/saturn/saturn-sky.webp'); skyTex.colorSpace = THREE.SRGBColorSpace; skyTex.anisotropy = 4; skyTex.wrapS = THREE.MirroredRepeatWrapping;
+    const skyTex = new THREE.TextureLoader().load(p.skyUrl ?? '/saturn/saturn-sky.webp'); skyTex.colorSpace = THREE.SRGBColorSpace; skyTex.anisotropy = 4; skyTex.wrapS = THREE.RepeatWrapping;
     const world = createWorld(skyTex); if (p.mood === 'evening') world.setMood('evening'); void world.useGlb();
     const camera = new THREE.PerspectiveCamera(CAM.sky.fov, 0.46, 0.3, 1600); const orbs = createOrbField(); world.scene.add(orbs.group);
     const tr = loadTrikeRider(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(tr.root);
@@ -78,6 +81,7 @@ export function SaturnPlay(p: SaturnPlayProps) {
       camera.position.set(out.pos.x, out.pos.y, out.pos.z); camera.lookAt(out.look.x, out.look.y, out.look.z); if (out.roll) camera.rotateZ(out.roll); if (Math.abs(camera.fov - out.fov) > 1e-3) { camera.fov = out.fov; camera.updateProjectionMatrix(); }
       world.fog.near = out.fogNear; world.fog.far = out.fogFar;
       const dist = camera.position.distanceTo(v3.set(d.x, 0, d.z)); world.locator.visible = out.t < 0.3; world.locator.position.set(d.x, 4 + Math.sin(G.time * 3) * 0.5 + dist * 0.012, d.z); world.locator.scale.setScalar(Math.min(2.6, Math.max(1, dist / 55)));
+      { const r = el.getBoundingClientRect(); const a = new THREE.Vector3(d.x, G.y + 1.0, d.z).project(camera), b = new THREE.Vector3(d.x, G.y + 2.4, d.z).project(camera), f = new THREE.Vector3(d.x, G.y, d.z).project(camera); if (a.z < 1) { const px = (n: THREE.Vector3) => ({ x: (n.x * 0.5 + 0.5) * r.width + r.left, y: (-n.y * 0.5 + 0.5) * r.height + r.top }); const pa = px(a), pb = px(b), pf = px(f); anchorRef.current = { x: pa.x, y: pa.y, h: Math.max(30, Math.abs(pf.y - pb.y)) }; } }
       world.update(G.time, camera, { laneCur: d.laneCur, onPlate, plate, t: out.t }); orbs.update(plan, G.time);
       if (G.toast && G.time > G.toast.until) G.toast = null;
       icon();
@@ -162,6 +166,7 @@ export function SaturnPlay(p: SaturnPlayProps) {
             </div>
           </div>
         </div>)}
+      <PlanetFollowers scene="saturn" anchor={() => anchorRef.current} hidden={ui.phase !== 'closed' || !!ui.sheet} force={p.followers} />
     </div>
   );
 }
