@@ -15,6 +15,8 @@ export const OrbDto = z.object({
   source: z.enum(ORB_SOURCES),
   author: z.object({ userId: z.guid(), displayName: z.string(), avatarSpec: AvatarSpec.nullable() }),
   genre: SaturnGenreIdSchema,
+  /** the text shown with the voice (always present: the poster's, or the genre's calm default), at most 140 characters */
+  text: z.string(),
   /** the voice's length in seconds (<= 60) */
   durationSec: z.number().nonnegative(),
   /** epoch ms */
