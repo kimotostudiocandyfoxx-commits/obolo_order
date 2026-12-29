@@ -26,7 +26,7 @@ describe('Mercury bowl', () => {
 
 describe('Mercury bowl guard', () => {
   it('stays shallow so it cannot bulge out under the jelly (rev 3 bug: depth 0.6 x width poked out of the underside)', () => {
-    expect(MOUNT_TUNE.mercury.bowl!.depth).toBeLessThanOrEqual(0.35);
+    expect(MOUNT_TUNE.mercury.bowl!.depth).toBeLessThanOrEqual(0.35); expect(MOUNT_TUNE.mercury.bowl!.r).toBeLessThanOrEqual(0.33); expect(MOUNT_TUNE.mercury.bowl!.dy).toBeLessThanOrEqual(0.01); // rev 8: the lip ring must stay inside the jelly (a lip above the surface showed as a white line across the forehead)
     expect(MOUNT_TUNE.mercury.lift).toBeGreaterThan(-0.12); // the pelvis near the lip: the lower body is short enough to stay inside the bowl + the jelly
   });
 });
