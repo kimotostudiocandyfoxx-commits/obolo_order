@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import type { LookId } from '@/lib/profile/looksOverlay';
+import { DEFAULT_ROBE, type RobeId } from '@/lib/profile/robePattern';
 import { loadAnimal3d, type Animal3d } from '@/lib/animal3d/loadAnimal';
 import { createBati, type BatiCompanion, type BatiForm } from '@/components/moon3d/avatar';
 import { BONE_NAMES, type BoneName } from '@/lib/animal3d-rig/skeleton';
@@ -42,15 +43,15 @@ export async function createMount(form: RideForm, tune: MountTune = MOUNT_TUNE[f
 
 export type Rider = {
   animal: Animal3d; group: THREE.Group; mount: Mount; tune: RideTune;
-  setStyle(colour: MemberColorId, look?: LookId | null): Promise<void>;
+  setStyle(colour: MemberColorId, look?: LookId | null, robe?: RobeId): Promise<void>;
   /** advance by dt: mount tick, seat follow, pose */
   update(dt: number): void; time: number;
   dispose(): void;
 };
 const eul = new THREE.Euler(0, 0, 0, 'YXZ');
-export async function createRider(animalId: ProfileAnimalId, colour: MemberColorId, look: LookId | null, mount: Mount, over: Partial<MountTune> & { tune?: Partial<RideTune> } = {}): Promise<Rider> {
+export async function createRider(animalId: ProfileAnimalId, colour: MemberColorId, look: LookId | null, mount: Mount, over: Partial<MountTune> & { tune?: Partial<RideTune>; robe?: RobeId } = {}): Promise<Rider> {
   const mt = { ...MOUNT_TUNE[mount.form], ...over, tune: { ...MOUNT_TUNE[mount.form].tune, ...(over.tune ?? {}) } };
-  const animal = await loadAnimal3d(animalId); await animal.setStyle(colour, look);
+  const animal = await loadAnimal3d(animalId); await animal.setStyle(colour, look, over.robe ?? DEFAULT_ROBE);
   if (!animal.rig) throw new Error('rider: the animal has no rig');
   const rig = animal.rig; const tune: RideTune = { ...RIDE_DEFAULT, armK: Math.min(1, Math.max(0.15, rig.dims.gait.armSwing)), ...(mt.tune.mode === 'side' ? RIDE_SIDE : {}), ...mt.tune };
   const group = new THREE.Group(); group.name = 'rider'; mount.root.add(group);
@@ -71,7 +72,7 @@ export async function createRider(animalId: ProfileAnimalId, colour: MemberColor
   const prev = new THREE.Vector3(), vel = new THREE.Vector3(), pvel = new THREE.Vector3(), acc = new THREE.Vector3(), tmp = new THREE.Vector3();
   let first = true; let sp = 0;
   const r: Rider = { animal, group, mount, tune, time: 0,
-    setStyle: (c, l) => animal.setStyle(c, l),
+    setStyle: (c, l, ro) => animal.setStyle(c, l, ro ?? DEFAULT_ROBE),
     update(dt) {
       dt = Math.min(0.05, Math.max(1e-4, dt)); r.time += dt; mount.bati.tick(dt); mount.root.updateMatrixWorld(true);
       // seat follow: position + rotation of the seat node in the mount root's frame (the carrier's scale is dropped)

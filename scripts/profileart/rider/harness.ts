@@ -29,10 +29,10 @@ function place(name: string | object, zoom = 1) {
 }
 const api = {
   ready: true, forms: Object.keys(MOUNT_TUNE), defaults: RIDE_DEFAULT,
-  async load(o: { form: RideForm; animal: string; colour: string; look?: string | null; over?: object; noRider?: boolean }) {
+  async load(o: { form: RideForm; animal: string; colour: string; look?: string | null; robe?: string; over?: object; noRider?: boolean }) {
     if (rider) { rider.dispose(); rider = null; }
     if (!mount || mountForm !== o.form) { if (mount) { mount.bati.dispose(); } mount = await createMount(o.form); mountForm = o.form; scene.add(mount.root); }
-    if (!o.noRider) rider = await createRider(o.animal as never, o.colour as never, (o.look ?? 'normal') as never, mount, (o.over ?? {}) as never);
+    if (!o.noRider) rider = await createRider(o.animal as never, o.colour as never, (o.look ?? 'normal') as never, mount, { ...(o.over ?? {}), robe: (o.robe ?? 'classic') as never } as never);
     frame(); const bb = new THREE.Box3().setFromObject(mount.root);
     return { box: [mount.box.min.toArray(), mount.box.max.toArray()], width: mount.width, length: mount.length, seat: mount.seatNode.position.toArray(), all: [bb.min.toArray(), bb.max.toArray()], tris: rider?.animal.triangles };
   },
@@ -45,7 +45,7 @@ const api = {
   /** flight: place the mount for time t and advance by dt (the mount ticks its own wings) */
   flyStep(t: number, dt: number, k = 1) { if (mount) flightAt(t, mount.root, k); if (rider) rider.update(dt); else mount?.bati.tick(dt); },
   /** on-device style bake of the current rider into a px x px transparent canvas; returns a PNG data URL + the timing + the cache key */
-  bake(px: number, view: 'q3' | 'front' = 'q3', key = ['', '', '', '']) { if (!rider) return null; benv ??= createBakeEnv(256); const t0 = performance.now(); const cv = bakeRiderSprite(renderer, benv, rider, px, view); const ms = performance.now() - t0; return { url: cv.toDataURL('image/png'), ms, key: riderSnapKey(key[0], key[1], key[2], key[3], px) }; },
+  bake(px: number, view: 'q3' | 'front' = 'q3', key = ['', '', '', ''], fit: 'all' | 'rider' = 'all') { if (!rider) return null; benv ??= createBakeEnv(renderer, 256); const t0 = performance.now(); const cv = bakeRiderSprite(renderer, benv, rider, px, view, fit); const ms = performance.now() - t0; return { url: cv.toDataURL('image/png'), ms, key: riderSnapKey(key[0], key[1], key[2], key[3], px) }; },
   budget() { if (!mount || !rider) return null; place('q34', 1); renderer.info.autoReset = false; const one = () => { renderer.info.reset(); renderer.render(scene, camera); return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; };
     rider.group.visible = false; rider.mount.root.traverse((o) => { if (o.name === 'rein') o.visible = false; }); const m = one(); rider.group.visible = true; const both = one(); renderer.info.autoReset = true; return { mount: m, withRider: both, rider: { calls: both.calls - m.calls, tris: both.tris - m.tris } }; },
   stats() { const r = rider; return r ? { riderTris: r.animal.triangles } : null; },

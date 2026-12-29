@@ -79,8 +79,8 @@ export function ridePose(tune: RideTune, m: RideMotion, lag: { pitch: number; ro
   for (const s of [1, -1] as const) {
     const S = s === 1 ? 'L' : 'R';
     const K = T.hemK;
-    e[('hemF' + S) as BoneName] = [K * (-up * 0.75 + fl * (0.1 * wingS + 0.5 * bob)), 0, K * (s * (0.09 + T.spread * 0.4) + fl * 0.04 * wingC)];
-    e[('hemB' + S) as BoneName] = [K * fl * (0.16 + 0.1 * wingS + 0.6 * bob + 0.4 * pitch), 0, K * (s * (0.07 + T.spread * 0.2) + fl * 0.03 * wingC)];
+    e[('hemF' + S) as BoneName] = [K * (-up * 0.75 + fl * (0.1 * wingS + 0.5 * bob)), 0, K * s * (0.09 + T.spread * 0.4 + fl * 0.04 * wingC)];
+    e[('hemB' + S) as BoneName] = [K * fl * (0.16 + 0.1 * wingS + 0.6 * bob + 0.4 * pitch), 0, K * s * (0.07 + T.spread * 0.2 + fl * 0.03 * wingC)];
   }
   return { e, hips: [0, T.sink + 0.006 * breath - 0.015 * bob, 0] };
 }

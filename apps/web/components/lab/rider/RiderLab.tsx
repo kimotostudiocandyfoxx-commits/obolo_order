@@ -8,6 +8,7 @@ import { MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
 import { PROFILE_ANIMAL_IDS, type ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { LOOK_IDS, type LookId } from '@/lib/profile/looksOverlay';
 import { createMount, createRider, flightAt, type Mount, type Rider, type RideForm } from '@/lib/rider/rider';
+import { ROBE_IDS, type RobeId } from '@/lib/profile/robePattern';
 import type { RideMode } from '@/lib/rider/ridePose';
 
 const pick = <T extends string>(v: string | null, all: readonly T[], d: T): T => (v && (all as readonly string[]).includes(v) ? (v as T) : d);
@@ -22,6 +23,7 @@ export default function RiderLab() {
   const [colour, setColour] = useState<MemberColorId>(pick(q.get('color'), MEMBER_COLOR_IDS, 'sakura'));
   const [look, setLook] = useState<LookId>(pick(q.get('look'), LOOK_IDS, 'normal'));
   const [cam, setCam] = useState<CamId>(pick(q.get('cam'), Object.keys(CAMS) as CamId[], 'q34'));
+  const [robe, setRobe] = useState<RobeId>(pick(q.get('robe'), ROBE_IDS, 'classic' as RobeId));
   const [mode, setMode] = useState<RideMode>(pick(q.get('mode'), ['straddle', 'side'] as const, 'straddle'));
   const [fly, setFly] = useState(q.get('fly') !== '0');
   const [info, setInfo] = useState(''); const [hud, setHud] = useState('');
@@ -53,14 +55,14 @@ export default function RiderLab() {
       try {
         s.rider?.dispose(); s.rider = null;
         if (!s.mount || s.form !== form) { s.mount?.bati.dispose(); s.mount = null; const m = await createMount(form); if (dead) return; s.mount = m; s.form = form; s.scene?.add(m.root); }
-        const r = await createRider(animal, colour, look, s.mount!, { tune: { mode: st.current.mode } }); if (dead) { r.dispose(); return; } s.rider = r;
+        const r = await createRider(animal, colour, look, s.mount!, { robe, tune: { mode: st.current.mode } }); if (dead) { r.dispose(); return; } s.rider = r;
         setInfo(`${animal} on ${form}: ${r.animal.triangles} tris + mount`);
       } catch (e) { setInfo(`error ${String(e).slice(0, 90)}`); }
     })();
     return () => { dead = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form, animal]);
-  useEffect(() => { void st.current.rider?.setStyle(colour, look); }, [colour, look]);
+  useEffect(() => { void st.current.rider?.setStyle(colour, look, robe); }, [colour, look, robe]);
 
   const btn = (on: boolean): React.CSSProperties => ({ padding: '5px 8px', borderRadius: 14, border: '1px solid #b9a98a', background: on ? '#6b5a3c' : '#fff8e8', color: on ? '#fff' : '#4a3d27', fontSize: 12 });
   return (
@@ -71,6 +73,7 @@ export default function RiderLab() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{(['jupiter', 'mercury'] as const).map((f) => <button key={f} style={btn(f === form)} onClick={() => setForm(f)}>{f === 'jupiter' ? 'Jupiter · Bati' : 'Mercury · jelly'}</button>)}<button style={btn(fly)} onClick={() => setFly(!fly)}>fly</button>{(['straddle', 'side'] as const).map((m) => <button key={m} style={btn(m === mode)} onClick={() => setMode(m)}>{m}</button>)}</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{PROFILE_ANIMAL_IDS.map((a) => <button key={a} style={btn(a === animal)} onClick={() => setAnimal(a)}>{a}</button>)}</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{MEMBER_COLOR_IDS.map((c) => <button key={c} style={btn(c === colour)} onClick={() => setColour(c)}>{c}</button>)}</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{ROBE_IDS.map((r) => <button key={r} style={btn(r === robe)} onClick={() => setRobe(r)}>{r}</button>)}</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{LOOK_IDS.map((l) => <button key={l} style={btn(l === look)} onClick={() => setLook(l)}>{l}</button>)}<span style={{ width: 8 }} />{(Object.keys(CAMS) as CamId[]).map((c) => <button key={c} style={btn(c === cam)} onClick={() => setCam(c)}>{c}</button>)}</div>
       </div>
     </div>

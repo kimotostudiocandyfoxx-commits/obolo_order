@@ -91,7 +91,7 @@ Where things live: core = `apps/core` (Fastify, PGlite tests), web = `apps/web`,
 |---|---|---|
 | Bati 3D models (Jupiter) | **done (assets)** | `public/lab/planet-mini/bati-jupiter-v5.glb` (66 KB) + `-lite`, v2-v4, base; Moon form `public/lab/moon/bati-moon.glb`; per-planet forms (mercury, mars, neptune…) in `public/lab/planet-mini/`. Wings are flapped by code (`components/moon3d/moonBatiGlb.ts`, planet-mini `flankWings`). |
 | Bati alone, no rider | **done** | `components/moon3d/avatar.ts` `createBati('jupiter')` = `createPlanetMini(..., solo:true)`; `BatiCompanion` (`tick`, wings, bob). |
-| Rider on Bati | **stub** | old planet-mini Jupiter form lays a **kit-head robe body** on Bati (`LIE_Y`, `LIE_Z`, `HUG_Z` in `components/lab/planetmini/scene.ts`); not an animal. |
+| Rider on Bati | **lab prototype done 2026-12-29, see RIDER.md** (`/lab/rider`, Jupiter + Mercury, 8 animals; owner iPad check D1 pending); old planet-mini note: | old planet-mini Jupiter form lays a **kit-head robe body** on Bati (`LIE_Y`, `LIE_Z`, `HUG_Z` in `components/lab/planetmini/scene.ts`); not an animal. |
 | Bati 2D art | **done (assets)** | `public/lab/bati/jupiter.webp`, `mercury.webp`, `public/talk/bati/*` (poses, talk frames); `lib/bati/looks.ts`. None shows a rider. |
 | Animal ride pose | **missing** | rig clips = `idle|walk|run|turn` + additive emotes (`lib/animal3d-rig/locomotion.ts`); no seated/riding pose. |
 
