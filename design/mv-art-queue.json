@@ -84018,11 +84018,43 @@
     "design/mv-art/out/mikiemv/ac/raw/c6-sp-mikie.jpg"
    ],
    "prompt": "Edit the first reference image. Keep the composition: over-the-shoulder shot from behind the schoolgirl (brown ponytail, navy blazer) at the left foreground, facing the older woman with round black sunglasses and wavy dark hair in the centre-right, same faces, hair, clothes and the gatling arm. Change the pose so both are standing face to face. Replace the entire cafe background with a vast calm outer space: deep indigo and violet starfield, soft luminous nebula glow, faint drifting pink cosmos-flower petals, quiet mystical atmosphere, with glowing pink cosmos petals swirling slowly between them and a soft backlight halo of nebula light behind the older woman's head. Waist-up, camera slightly low, cinematic. Style: hand-painted oil and gouache illustration with visible brush strokes, painterly, cinematic, restrained realistic acting, calm. Natural proportions, not stretched. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-yui-react-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/c6-yui-listen.jpg",
+    "design/mv-art/out/mikiemv/ac/raw/c6-yui-eh2.jpg"
+   ],
+   "prompt": "Using the first reference for the schoolgirl and the cafe, make a close-up of the same schoolgirl, head and shoulders, seen from the front and very slightly from below, her whole head inside the frame. She is listening to the person off-frame at the right: eyes steady and attentive, brows slightly raised, lips closed, no smile. Only her reaction is shown, no other person. Style: hand-painted oil and gouache illustration with visible brush strokes, painterly, restrained realistic acting, calm. Natural proportions, not stretched. The cafe background stays the same warm teal-and-gold cafe with a window on the right. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text, no watermark. Eyes natural dark brown, no red tint."
+  },
+  {
+   "id": "mikiemv/ac/raw/c6-yui-xcu-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/c6-yui-listen.jpg",
+    "design/mv-art/out/mikiemv/ac/raw/c6-yui-eh2.jpg"
+   ],
+   "prompt": "Using the first reference for the schoolgirl, make an extreme close-up of the same schoolgirl's face only, filling the frame from the forehead to the chin, the whole face inside the frame, the cafe only a soft blur behind. Her eyes are open and wet-bright, looking slightly downward as a realisation lands, lips closed and still, no smile. Natural dark brown irises. Style: hand-painted oil and gouache illustration with visible brush strokes, painterly, restrained realistic acting, calm. Natural proportions, not stretched. The cafe background stays the same warm teal-and-gold cafe with a window on the right. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects, no text, no watermark. Eyes natural dark brown, no red tint."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/c6-sp-hw1-stand",
-  "mikiemv/ac/raw/c6-sp-hw2-ots"
+  "mikiemv/ac/raw/c6-yui-react-a",
+  "mikiemv/ac/raw/c6-yui-xcu-a"
  ]
 }
