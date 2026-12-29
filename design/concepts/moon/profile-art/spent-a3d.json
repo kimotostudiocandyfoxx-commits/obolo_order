@@ -1,5 +1,5 @@
 {
- "yen": 742.99,
+ "yen": 750.5,
  "entries": [
   {
    "id": "dogsheet",
@@ -156,6 +156,12 @@
    "kind": "tripo",
    "yen": 46.5,
    "usd": 0.3
+  },
+  {
+   "id": "glassessheet",
+   "kind": "image",
+   "yen": 7.51,
+   "usd": 0.048447
   }
  ]
 }
