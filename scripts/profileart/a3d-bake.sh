@@ -17,7 +17,7 @@ declare -A ENVS=(
  [dog]="A3D_SYM=1 A3D_ISLAND=1 A3D_STRIPEL=0.06 A3D_STRIPED=0.06"
  [deer]="A3D_SYM=1 A3D_EARX=0.13"
  [koala]="A3D_SYM=1 A3D_ISLAND=1 A3D_STRIPEL=0.04 A3D_STRIPED=0.05"
- [fox]="A3D_SYM=1 A3D_ISLAND=1 A3D_TAILZ=-0.1 A3D_TAILBLUE=0.045 A3D_MIRRORSIDE=-1 A3D_HEADTOP=1 A3D_STRIPEL=0.06 A3D_STRIPED=0.06 A3D_MAROON=1 A3D_MAROONL0=0.42 A3D_MAROONL=0.76 A3D_MAROONC=0.045 A3D_MAROONH=38 A3D_MAROONR=1 A3D_MAROONHALO=4 A3D_MAROONWIN=10 A3D_MAROONFUR=1 A3D_MAROONBODY=0.6")
+ [fox]="A3D_SYM=1 A3D_CHEEKFIX=-0.1175,0.682,0.0007 A3D_ISLAND=1 A3D_TAILZ=-0.1 A3D_TAILBLUE=0.045 A3D_MIRRORSIDE=-1 A3D_HEADTOP=1 A3D_STRIPEL=0.06 A3D_STRIPED=0.06 A3D_MAROON=1 A3D_MAROONL0=0.42 A3D_MAROONL=0.76 A3D_MAROONC=0.045 A3D_MAROONH=38 A3D_MAROONR=1 A3D_MAROONHALO=4 A3D_MAROONWIN=10 A3D_MAROONFUR=1 A3D_MAROONBODY=0.6")
 # geometry fix before the masks: sheep = the stray third paw in one sleeve mouth (box x0,x1,y0,y1,z0,z1 + shrink), see a3d-fixpaw.mjs
 declare -A PAW=()   # (superseded: the stray paw is part of the right sleeve that a3d-mirrorarm replaces; a3d-fixpaw.mjs is kept for reference)
 # geometry fix AFTER the masks / looks: sheep = the crumpled right sleeve (+ stray third paw) replaced by the mirror of the left sleeve (box x0,x1,y0,y1,z0,z1 margin), see a3d-mirrorarm.mjs / PROFILE-3D.md section 7d
