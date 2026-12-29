@@ -5,6 +5,7 @@ import { BrushButton } from '@/components/bluena/BrushButton';
 import { PL, plBox, plPanel, plText, type TypeSet } from '@/lib/bluena/planetariumTheme';
 import { PlButton } from './PlButton';
 import type { BrowseUi, DomeBrowser } from './DomeBrowser';
+import { FURN_TEXT, canFly } from '@/lib/moon3d/furniture';
 
 /**
  * The flat parts of the seated browser: the opened item (art = the whole uncropped picture in a paper frame; song = a round player card with a progress ring,
@@ -149,7 +150,7 @@ function EditUi({ ui, api, rename, onRenameDone, accent, pl }: { pl?: TypeSet | 
 }
 
 /** the opened item (art: the whole picture in a paper frame; song: the round player). Used by the seated browser and by the compact Bluena sheet (`fixed` = cover the whole screen) */
-export function OpenedView({ opened, reduced, onClose, fixed, pl }: { pl?: TypeSet | null; opened: Opened; reduced: boolean; onClose: () => void; fixed?: boolean }) {
+export function OpenedView({ opened, reduced, onClose, fixed, pl, onFly }: { pl?: TypeSet | null; opened: Opened; reduced: boolean; onClose: () => void; fixed?: boolean; /** "とばす": fly this own work to its planet through the Moon's furniture (the page walks the hero to the piece); omitted = no button */ onFly?: (item: BrowseItem) => void }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClose(); } };
     window.addEventListener('keydown', k);
@@ -171,17 +172,20 @@ export function OpenedView({ opened, reduced, onClose, fixed, pl }: { pl?: TypeS
           <div style={pl ? { fontSize: 20, fontWeight: pl.titleWeight, fontFamily: pl.title, letterSpacing: '0.18em' } : { fontSize: 22, fontWeight: 700 }}>{opened.item.title}</div>
           <div style={{ fontSize: 14, opacity: pl ? 1 : 0.8, color: pl ? PL.quiet : undefined }}>{opened.item.author}・{opened.folder.title}</div>
         </div>
+        {onFly && canFly({ id: opened.item.id, kind: opened.item.kind, mine: !!opened.item.mine }).ok && (
+          <button data-fly-button onClick={(e) => { e.stopPropagation(); onFly(opened.item); }} style={pl ? { minWidth: 132, height: 56, border: `1px solid ${PL.brass}`, background: 'rgba(5,5,15,0.55)', color: PL.ivory, fontFamily: pl.ja, fontWeight: pl.jaWeight, fontSize: 16, letterSpacing: '0.3em', cursor: 'pointer' } : pill({ background: LAV, color: '#fff', minHeight: 56, minWidth: 132 })}>{FURN_TEXT.fly}</button>
+        )}
       </div>
     </div>
   );
 }
 
-export function DomeBrowseOverlay({ opened, hint, reduced, onClose, ui, api, rename, onRenameDone, accent, pl }: { pl?: TypeSet | null; accent?: string | null; opened: Opened | null; hint: boolean; reduced: boolean; onClose: () => void; ui?: BrowseUi | null; api?: DomeBrowser | null; rename?: { folder: number; title: string } | null; onRenameDone?: () => void }) {
+export function DomeBrowseOverlay({ opened, hint, reduced, onClose, ui, api, rename, onRenameDone, accent, pl, onFly }: { onFly?: (item: BrowseItem) => void; pl?: TypeSet | null; accent?: string | null; opened: Opened | null; hint: boolean; reduced: boolean; onClose: () => void; ui?: BrowseUi | null; api?: DomeBrowser | null; rename?: { folder: number; title: string } | null; onRenameDone?: () => void }) {
   return (
     <>
       {ui && api && !opened && <EditUi ui={ui} api={api} rename={rename ?? null} onRenameDone={onRenameDone ?? (() => undefined)} accent={accent} pl={pl} />}
       {hint && !opened && !(ui?.edit) && <BrowseHint pl={pl} />}
-      {opened && <OpenedView opened={opened} reduced={reduced} onClose={onClose} pl={pl} />}
+      {opened && <OpenedView opened={opened} reduced={reduced} onClose={onClose} pl={pl} onFly={onFly} />}
     </>
   );
 }
