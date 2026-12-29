@@ -18,12 +18,12 @@ mkdirSync(OUT, { recursive: true });
 const cfg = JSON.parse(readFileSync('scripts/profileart/saturn-jobs.json', 'utf8'));
 const CAP = Number(process.env.MAX_YEN || 40), TOTAL = Number(cfg.totalCapYen || 80), YEN = 155;
 const ONLY = (process.env.ANIMALS || '').split(',').map((s) => s.trim()).filter(Boolean);
-const FINAL = 'design/concepts/saturn'; // webp the owner chose to keep may be moved here by hand; never pay for them twice
+const FINAL = 'design/concepts/saturn'; // the 7 concept webp live here as <id>.webp (e.g. saturnA.webp; moved from profile-art/saturn-<id>.webp); never pay for them twice
 const ledgerF = `${COMMITTED}/spent-saturn.json`;
 const ledger = existsSync(ledgerF) ? JSON.parse(readFileSync(ledgerF, 'utf8')) : { yen: 0, entries: [] };
 const log = (s) => { appendFileSync(`${OUT}/log.md`, `- ${new Date().toISOString().slice(0, 16)} saturn: ${DRY ? '[DRY] ' : ''}${s}\n`); console.log(s); };
 const SAFE = (e) => (KEY ? String(e).split(KEY).join('***') : String(e)).slice(0, 500);
-const made = (j) => existsSync(`${COMMITTED}/saturn-${j.id}.webp`) || existsSync(`${FINAL}/saturn-${j.id}.webp`);
+const made = (j) => existsSync(`${COMMITTED}/saturn-${j.id}.webp`) || existsSync(`${FINAL}/${j.id}.webp`) || existsSync(`${FINAL}/saturn-${j.id}.webp`);
 const todo = cfg.jobs.filter((j) => j.kind === 'image' && !made(j) && (!ONLY.length || ONLY.includes(j.id)));
 // PAID-RUN GUARDS: saturn-jobs.json "approved" must be true (owner OK, set in a commit) and a paid run needs an explicit id list (ANIMALS=saturnA,saturnB,...)
 if (!DRY && cfg.approved !== true) throw new Error('saturn-jobs.json approved is not true: the owner has not approved spending yet');
@@ -46,7 +46,7 @@ const waitFor = async (taskUUID, want, tries = 60, gap = 4000) => {
   throw new Error(`timeout (taskUUID=${taskUUID}; do not call again)`);
 };
 const jpegOf = async (f) => `data:image/jpeg;base64,${(await sharp(f).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer()).toString('base64')}`;
-const refPath = (r) => (r.startsWith('@') ? `${COMMITTED}/saturn-${r.slice(1)}.webp` : r);
+const refPath = (r) => { if (!r.startsWith('@')) return r; const id = r.slice(1); return [`${COMMITTED}/saturn-${id}.webp`, `${FINAL}/${id}.webp`, `${FINAL}/saturn-${id}.webp`].find((f) => existsSync(f)) ?? `${COMMITTED}/saturn-${id}.webp`; };
 
 let est = 0;
 for (const j of todo) est += j.estYen;
