@@ -8,7 +8,7 @@ import { expect, test, type Page } from '@playwright/test';
  */
 const LAB = process.env.SATURN_LAB ?? '/lab/saturn';
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] } });
-type S = { mode: string; camT: number; phase: string; orb: string | null; canCollect: boolean; rows: number; queue: number; lane: number; laneCur: number; speed: number; r: number; veil: number; reduced: boolean; oshi: string[]; toast: string | null; plateId: string | null; sheet: string | null; elapsed: number; duration: number; fov: number; roll: number; yawRate: number; jy: number; pickedAir: boolean | null; air: { d: number; lane: number } | null };
+type S = { mode: string; camT: number; phase: string; orb: string | null; canCollect: boolean; rows: number; queue: number; lane: number; laneCur: number; speed: number; r: number; veil: number; reduced: boolean; oshi: string[]; toast: string | null; plateId: string | null; sheet: string | null; elapsed: number; duration: number; fov: number; roll: number; yawRate: number; jy: number; ty: number; theta: number; pickedAir: boolean | null; air: { d: number; lane: number } | null };
 const st = (p: Page) => p.evaluate(() => (window as unknown as { __saturn: { state(): unknown } }).__saturn.state()) as Promise<S>;
 const call = (p: Page, fn: string, ...a: unknown[]) => p.evaluate(([f, args]) => (window as unknown as Record<string, Record<string, (...x: unknown[]) => unknown>>).__saturn[f as string](...(args as unknown[])), [fn, a] as const);
 const step = (p: Page, sec: number) => call(p, 'step', sec);
@@ -85,9 +85,12 @@ test('budgets in race mode with orbs: <= 45 draws, <= 80k triangles', async ({ p
   await open(page); await toCard(page); const st2 = (await call(page, 'stats')) as { draws: number; tris: number }; expect(st2.draws).toBeLessThanOrEqual(45); expect(st2.tris).toBeLessThanOrEqual(80_000);
 });
 
-test('Bluena (the Moon\'s 3D one) follows the rider; there is NO Bati follower (the ride is Bati); tapping Bluena is the only way in; no Bluena button', async ({ page }) => {
-  await open(page, '&followers=1'); await step(page, 0.5); await expect(page.locator('[data-follower="bati"]')).toHaveCount(0); await expect(page.locator('[data-follower-pair]')).toHaveCount(0); await expect(page.locator('[data-follower="bluena"]')).toHaveCount(0);
-  const s = (await st(page)) as unknown as { bluenaScreen: { x: number; y: number } | null }; expect(s.bluenaScreen).not.toBeNull();
+test('Bluena (the Moon\'s 3D one) is ON by default, visible in the sky view AND the race view, follows the rider; NO Bati follower, no Bluena button', async ({ page }) => {
+  await open(page); await step(page, 0.6); await expect(page.locator('[data-follower="bati"]')).toHaveCount(0); await expect(page.locator('[data-follower-pair]')).toHaveCount(0); await expect(page.locator('[data-follower="bluena"]')).toHaveCount(0);
+  const vp = page.viewportSize()!; const inView = (b: { x: number; y: number } | null) => !!b && b.x > 8 && b.x < vp.width - 8 && b.y > 8 && b.y < vp.height - 8;
+  const sky = (await st(page)) as unknown as { bluenaScreen: { x: number; y: number } | null }; expect(inView(sky.bluenaScreen)).toBe(true);
+  await call(page, 'run'); for (let i = 0; i < 60 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25); await step(page, 2);
+  const race = (await st(page)) as unknown as { bluenaScreen: { x: number; y: number } | null }; expect(inView(race.bluenaScreen)).toBe(true);
 });
 
 test('picking an orb never slows the trike; the round face + the TEXT show above the bike (no bottom card)', async ({ page }) => {
@@ -105,6 +108,7 @@ test('the road: いえ rides up the walled road to the door (never off the road)
 
 test('swipe up = jump: a fixed arc, the speed is unchanged, it lands; no jump on the house road', async ({ page }) => {
   await open(page); await call(page, 'run'); for (let i = 0; i < 60 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25); await step(page, 2.5);
+  for (let i = 0; i < 80; i++) { const th = ((await st(page)) as unknown as { theta: number }).theta; if (Math.abs(((th - Math.PI / 2 + Math.PI * 3) % (Math.PI * 2)) - Math.PI) > 1.6) break; await step(page, 0.25); } // a jump is refused near the bridge: start well away from it
   const vp = page.viewportSize()!; const v0 = (await st(page)).speed; await page.mouse.move(vp.width * 0.3, vp.height * 0.7); await page.mouse.down(); await page.mouse.move(vp.width * 0.3, vp.height * 0.45, { steps: 4 }); await page.mouse.up();
   let peak = 0, vmin = 99; for (let i = 0; i < 24; i++) { await step(page, 0.05); const s = await st(page); peak = Math.max(peak, s.jy); vmin = Math.min(vmin, s.speed); }
   expect(peak).toBeGreaterThan(2); expect(peak).toBeLessThan(2.4); expect(vmin).toBeGreaterThanOrEqual(v0 - 0.05); await step(page, 0.4); expect((await st(page)).jy).toBe(0);
@@ -121,4 +125,13 @@ test('air orbs: a few orbs float in the air and are picked only by a jump (the r
     if (!s.air) tried = false;
   }
   expect(gotAir).toBe(true);
+});
+
+test('the bridge: the race passes UNDER it every lap and never ends; the いえ route climbs it (trike on the deck at the door level)', async ({ page }) => {
+  await open(page); await call(page, 'run'); for (let i = 0; i < 80 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25);
+  let minTy = 9, maxTy = 0; for (let i = 0; i < 60 * 3; i++) { await call(page, 'step', 0.5); const s = (await st(page)) as unknown as { mode: string; ty: number; phase: string }; expect(s.mode).toBe('plate'); minTy = Math.min(minTy, s.ty); maxTy = Math.max(maxTy, s.ty); if (s.phase !== 'closed') await call(page, 'skip'); if (i > 40) break; }
+  expect(maxTy).toBeLessThan(1.2); // on the record (plus a jump), never up on the deck (4.0)
+  await call(page, 'leave'); for (let i = 0; i < 160 && (await st(page)).mode === 'plate'; i++) await step(page, 0.25); await step(page, 2);
+  await call(page, 'house'); let top = 0; for (let i = 0; i < 160; i++) { await step(page, 0.25); const s = (await st(page)) as unknown as { ty: number; at: string | null }; top = Math.max(top, s.ty); if (s.at === 'house') break; } await step(page, 1.2); top = Math.max(top, ((await st(page)) as unknown as { ty: number }).ty);
+  expect(top).toBeGreaterThan(3.2); // 4.0 minus the planet-bend drop of the ground round the look-at expect(((await st(page)) as unknown as { at: string | null }).at).toBe('house');
 });

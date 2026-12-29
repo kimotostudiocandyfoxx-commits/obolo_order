@@ -1,4 +1,4 @@
-import { flyUntil, isFlying, isSaturnGenreId, planetOfKind, type MediaDto, type WorkDto, type WorkKind } from '@obolo/core-types';
+import { DEFAULT_VOICE_GENRE, voiceTextOf, flyUntil, isFlying, isSaturnGenreId, planetOfKind, type MediaDto, type WorkDto, type WorkKind } from '@obolo/core-types';
 import type { media, works, workVersions } from '../db/schema';
 
 type WorkRow = typeof works.$inferSelect;
@@ -50,7 +50,7 @@ export function toWorkDto(w: WorkRow, ctx: MapCtx): WorkDto | null {
     };
   } else if (kind === 'voice') {
     if (!mainRow) return null;
-    media = { t: 'voice', src: url(mainRow), sec: num(v?.payload.sec, 0) };
+    media = { t: 'voice', src: url(mainRow), sec: num(v?.payload.sec, 0), text: voiceTextOf(v?.payload.text, isSaturnGenreId(w.genre) ? w.genre : DEFAULT_VOICE_GENRE) };
   } else {
     return null; // the other five kinds are paused (DECISIONS #4)
   }

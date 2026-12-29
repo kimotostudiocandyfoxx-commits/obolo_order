@@ -1,0 +1,8 @@
+wolf     52/in23
+dog      107/in87
+deer     89/in62
+koala    134/in31
+hamster  82/in22
+cat      86/in26
+rabbit   73/in52
+fox      121/in46

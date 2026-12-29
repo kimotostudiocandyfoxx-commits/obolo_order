@@ -1,5 +1,5 @@
 import { and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
-import { DEFAULT_VOICE_GENRE, isPlanetOpen, kindRules, kindsOfPlanet, MY_PLAZA_CAP, planetOfKind, type MediaKind, type PlanetId, type SaturnGenreId, type WorkCreateBody, type WorkKind } from '@obolo/core-types';
+import { cleanVoiceText, DEFAULT_VOICE_GENRE, voiceTextOf, isPlanetOpen, kindRules, kindsOfPlanet, MY_PLAZA_CAP, planetOfKind, type MediaKind, type PlanetId, type SaturnGenreId, type WorkCreateBody, type WorkKind } from '@obolo/core-types';
 import type { z } from 'zod';
 import { media, works, workVersions } from '../db/schema';
 import { CoreError } from '../errors';
@@ -56,6 +56,7 @@ export async function createWork(q: Q, m: MoneyConfig, o: { ownerId: string; bod
   const b = o.body;
   assertReleased(b.kind, o.open);
   if (b.genre && b.kind !== 'voice') throw new CoreError('BAD_REQUEST', 'Only a voice has a genre', undefined, { field: 'genre', reason: 'voice_only' });
+  if (b.text !== undefined && b.kind !== 'voice') throw new CoreError('BAD_REQUEST', 'Only a voice has a text', undefined, { field: 'text', reason: 'voice_only' });
   const genre: SaturnGenreId | null = b.kind === 'voice' ? (b.genre ?? DEFAULT_VOICE_GENRE) : null;
   return q.transaction(async (tx) => {
     if (o.createKey) {
@@ -71,7 +72,7 @@ export async function createWork(q: Q, m: MoneyConfig, o: { ownerId: string; bod
     const cover = b.coverMediaId ? await readyMedia(tx, o.ownerId, b.coverMediaId, 'image') : null;
     const voiceSec = b.kind === 'voice' ? assertVoiceFits(main) : 0;
     const sec = b.kind === 'voice' ? voiceSec : b.payload.sec ?? (typeof (main.meta as { seconds?: unknown }).seconds === 'number' ? ((main.meta as { seconds: number }).seconds) : 0);
-    const payload = b.kind === 'voice' ? { sec } : b.kind === 'song' ? { sec, hl: b.payload.hl ?? { start: 0, len: Math.max(1, Math.min(12, Math.floor(sec) || 12)) }, ...(b.payload.lyrics ? { lyrics: b.payload.lyrics } : {}) } : {};
+    const payload = b.kind === 'voice' ? { sec, text: voiceTextOf(cleanVoiceText(b.text), genre!) } : b.kind === 'song' ? { sec, hl: b.payload.hl ?? { start: 0, len: Math.max(1, Math.min(12, Math.floor(sec) || 12)) }, ...(b.payload.lyrics ? { lyrics: b.payload.lyrics } : {}) } : {};
     const id = uuidv7(o.now.getTime());
     const check = checkNewWork({ title: b.title, tags: b.tags, kind: b.kind, genre });
     const [work] = await tx

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_PLATES, CAM, MY_PLATE, OSHI_PLATES, PLAY, ROAD, SATURN_GENRES_LOCAL, START_POS } from './config';
+import { ALL_PLATES, BRIDGE, CAM, MY_PLATE, OSHI_PLATES, PLAY, ROAD, SATURN_GENRES_LOCAL, START_POS, BRIDGE_ZONE, deckHalfW, deckY, inBridgeZone, onBridge } from './config';
 import { voiceText } from './voiceText';
-import { createDrive, cruiseAt, driveTo, driveToHouse, jump, leave, nudgeLane, plateAt, routeAround, updateDrive } from './drive';
+import { createDrive, cruiseAt, driveTo, driveToHouse, exitClear, jump, leave, nudgeLane, plateAt, routeAround, updateDrive } from './drive';
 import { createCamera, stepCamera, type CamIn } from './cameraDirector';
 import { createPlan, lanesFor, orbWorld, pushRows, updatePlan, afterCard, returnOrb, queuedFor, takeRow } from './orbPlan';
 import { audioPlaying, canCollect, cardAlpha, closeVoice, collectResult, createVoice, endVoice, failVoice, openVoice, skipVoice, takeFx, tapCollect, tickVoice } from './voiceFlow';
@@ -30,7 +30,7 @@ describe('drive', () => {
     expect(sawRoamOffPlate).toBe(true); expect(s.mode).toBe('plate'); expect(s.plateId).toBe('my'); expect(Math.hypot(s.x, s.z)).toBeLessThanOrEqual(MY_PLATE.R - PLAY.hysteresis + 0.5);
   });
   it('the radius settles on the OUTER lane ring and the speed eases 3 -> 9', () => {
-    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 4); expect(s.mode).toBe('plate');
+    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 7); expect(s.mode).toBe('plate');
     expect(s.speed).toBeLessThan(PLAY.cruise + 1e-6); run(s, 6); expect(s.speed).toBeCloseTo(cruiseAt(s.r), 1); expect(s.r).toBeCloseTo(laneRadius(MY_PLATE, -1), 1); expect(s.lane).toBe(-1); // the default lane is the OUTERMOST
   });
   it('enter speed ease: just after entry the speed is near 3', () => { const s = createDrive(START_POS); driveTo(s, MY_PLATE); while (s.mode !== 'plate') updateDrive(s, 1 / 60, ALL_PLATES); expect(s.speed).toBeCloseTo(PLAY.enterSpeed, 0); });
@@ -56,8 +56,8 @@ describe('drive', () => {
     const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); const t0 = s.theta; let swept = 0, last = t0; const dt = 1 / 60; let t = 0; while (swept < Math.PI * 2 && t < 40) { updateDrive(s, dt, ALL_PLATES); swept += (s.theta - last + Math.PI * 2) % (Math.PI * 2); last = s.theta; t += dt; }
     const lap = (Math.PI * 2 * laneRadius(MY_PLATE, -1)) / cruiseAt(laneRadius(MY_PLATE, -1)); expect(t).toBeGreaterThan(lap * 0.9); expect(t).toBeLessThan(lap * 1.25);
   });
-  it('leave(): crosses the rim with hysteresis, goes back to roam, then parks; no flip-flop at the edge', () => {
-    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); leave(s); const modes: string[] = []; for (let t = 0; t < 12; t += 1 / 60) { updateDrive(s, 1 / 60, ALL_PLATES); if (!modes.length || modes[modes.length - 1] !== s.mode) modes.push(s.mode); }
+  it('leave(): waits until the way out is clear of the bridge, crosses the rim with hysteresis, goes back to roam, then parks; no flip-flop at the edge', () => {
+    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); leave(s); const modes: string[] = []; for (let t = 0; t < 40; t += 1 / 60) { updateDrive(s, 1 / 60, ALL_PLATES); if (!modes.length || modes[modes.length - 1] !== s.mode) modes.push(s.mode); }
     expect(modes).toEqual(['plate', 'roam', 'parked']);
   });
   it('a favourite record is a smaller plate: drive onto it and back', () => {
@@ -76,7 +76,7 @@ describe('entrance road (owner 2026-12-29)', () => {
     expect(s.at).toBe('house'); expect(s.mode).toBe('parked'); expect(Math.abs(s.z - ROAD.zDoor)).toBeLessThan(0.6); expect(maxOff).toBeLessThan(ROAD.width / 2 - 0.5); expect(atFrame).toBeGreaterThan(0);
   });
   it('from the record: leaves over the rim, goes round, then up the road to the door', () => {
-    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); expect(s.mode).toBe('plate'); driveToHouse(s); const modes: string[] = []; for (let i = 0; i < 60 * 25; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (modes[modes.length - 1] !== s.mode) modes.push(s.mode); }
+    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); expect(s.mode).toBe('plate'); driveToHouse(s); const modes: string[] = []; for (let i = 0; i < 60 * 45; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (modes[modes.length - 1] !== s.mode) modes.push(s.mode); }
     expect(modes).toEqual(['plate', 'roam', 'parked']); expect(s.at).toBe('house');
   });
   it('picking an orb never slows the trike (the card open does not pause the drive): the component passes no `paused`; hold is the only coast', () => {
@@ -86,17 +86,44 @@ describe('entrance road (owner 2026-12-29)', () => {
 });
 
 describe('jump (owner-approved: swipe up, a fixed auto-landing arc)', () => {
-  const onRecord = () => { const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); return s; };
+  const onRecord = () => { const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); for (let i = 0; i < 60 * 20 && inBridgeZone(s.theta, 1.3); i++) updateDrive(s, 1 / 60, ALL_PLATES); return s; }; // (a jump is refused near the bridge, so start the test away from it)
   it('a symmetric arc: peaks at the middle, lands, same speed all the way, the lane and radius unchanged', () => {
     const s = onRecord(); const v0 = s.speed, r0 = s.r; expect(jump(s)).toBe(true); let peak = 0, tPeak = 0, t = 0, vmin = 99, vmax = 0; while (s.jt >= 0 && t < 3) { updateDrive(s, 1 / 60, ALL_PLATES); t += 1 / 60; if (s.jy > peak) { peak = s.jy; tPeak = t; } vmin = Math.min(vmin, s.speed); vmax = Math.max(vmax, s.speed); }
     expect(peak).toBeCloseTo(PLAY.jump.height, 1); expect(tPeak).toBeCloseTo(PLAY.jump.secs / 2, 1); expect(t).toBeCloseTo(PLAY.jump.secs, 1); expect(s.jy).toBe(0); expect(vmin).toBeCloseTo(v0, 3); expect(vmax).toBeCloseTo(v0, 3); expect(s.r).toBeCloseTo(r0, 2);
   });
   it('one jump at a time; refused when parked, roaming, leaving or on the house road (no jump, no fall)', () => {
     const s = onRecord(); expect(jump(s)).toBe(true); expect(jump(s)).toBe(false); const p = createDrive(START_POS); expect(jump(p)).toBe(false); driveToHouse(p); run(p, 2); expect(jump(p)).toBe(false); nudgeLane(p, 1); expect(p.lane).toBe(0);
-    const q = onRecord(); leave(q); expect(jump(q)).toBe(false);
+    const q = onRecord(); leave(q); expect(jump(q)).toBe(false); // a pending leave refuses a jump too
   });
   it('reduced motion: shorter and softer', () => { const s = onRecord(); jump(s, true); let peak = 0, t = 0; while (s.jt >= 0 && t < 3) { updateDrive(s, 1 / 60, ALL_PLATES, { reduced: true }); t += 1 / 60; peak = Math.max(peak, s.jy); } expect(peak).toBeCloseTo(PLAY.jump.heightReduced, 1); expect(t).toBeLessThan(PLAY.jump.secs); });
   it('a jump in progress ends when the trike leaves the record', () => { const s = onRecord(); jump(s); leave(s); run(s, 0.2); expect(s.jt).toBeLessThan(0) ; });
+});
+
+describe('the bridge (owner 2026-12-29, round 4)', () => {
+  it('a fan: 3.4 wide at the house end, 6.2 at the ramp foot; the deck is flat over the record and ramps down to the sand', () => {
+    expect(deckHalfW(BRIDGE.zPlinth) * 2).toBeCloseTo(3.4, 1); expect(deckHalfW(BRIDGE.zFoot) * 2).toBeCloseTo(6.2, 1); for (let z = 8; z < 30; z += 2) expect(deckHalfW(z + 1)).toBeGreaterThanOrEqual(deckHalfW(z));
+    expect(deckY(10)).toBe(BRIDGE.top); expect(deckY(BRIDGE.zRampTop)).toBe(BRIDGE.top); expect(deckY(BRIDGE.zFoot)).toBeCloseTo(0.04, 2); for (let z = 18; z < 30; z += 1) expect(deckY(z + 1)).toBeLessThanOrEqual(deckY(z)); expect(deckY(MY_PLATE.R)).toBe(BRIDGE.top); // over the rim the deck is still at full height
+  });
+  it('clearance: the lanes run UNDER the deck: the underside is above the rider (1.9) and the chase camera (3.0 + margin) over the record', () => {
+    const under = BRIDGE.top - BRIDGE.thick; expect(under).toBeGreaterThan(CAM.chase.height + 0.3 + 0.2); expect(under - 0.3).toBeGreaterThan(1.9 + 1.0);
+    // every lane ring point that is inside the bridge's footprint is below the deck at the point, and the footprint covers theta = PI/2 only
+    expect(inBridgeZone(Math.PI / 2)).toBe(true); expect(inBridgeZone(0)).toBe(false); expect(inBridgeZone(Math.PI * 1.5)).toBe(false);
+    for (let k = -1; k <= 1; k++) { const r = MY_PLATE.rMid - k * MY_PLATE.laneW; for (let a = 0; a < Math.PI * 2; a += 0.02) { const x = Math.cos(a) * r, z = Math.sin(a) * r; if (onBridge(x, z, 0)) expect(inBridgeZone(a, 0.2)).toBe(true); } }
+  });
+  it('racing never takes the bridge and never ends: three laps on every lane stay on the record', () => {
+    for (const lane of [-1, 0, 1] as const) { const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); if (lane >= 0) nudgeLane(s, 1); if (lane === 1) nudgeLane(s, 1); let laps = 0, last = s.theta, ended = false; for (let i = 0; i < 60 * 60; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (s.mode !== 'plate') ended = true; laps += ((s.theta - last + Math.PI * 3) % (Math.PI * 2) - Math.PI) / (Math.PI * 2); last = s.theta; } expect(ended).toBe(false); expect(laps).toBeGreaterThan(3); }
+  });
+  it('coming in from the sand never climbs the ramp (it enters the lanes beside the bridge)', () => {
+    const s = createDrive(START_POS); driveTo(s, MY_PLATE); let onRamp = false; for (let i = 0; i < 60 * 12 && s.mode !== 'plate'; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (onBridge(s.x, s.z, 0) && s.z < BRIDGE.zFoot) onRamp = true; } expect(s.mode).toBe('plate'); expect(onRamp).toBe(false); expect(inBridgeZone(s.theta, 0.1)).toBe(false);
+  });
+  it('leaving the record starts only when the way out is clear of the bridge arc; no jump that would be in the air under it', () => {
+    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 10); leave(s); let startedIn = true, started = false; for (let i = 0; i < 60 * 30 && !started; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (s.leaving) { started = true; startedIn = !exitClear(s.theta); } } expect(started).toBe(true); expect(startedIn).toBe(false);
+    for (let i = 0; i < 60 * 8; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (s.mode === 'roam') break; expect(s.mode === 'plate' && onBridge(s.x, s.z, 0)).toBe(false); }
+    const p = createDrive(START_POS); driveTo(p, MY_PLATE); run(p, 9); p.theta = BRIDGE_ZONE.center - BRIDGE_ZONE.half - 0.15; expect(jump(p)).toBe(false); p.theta = BRIDGE_ZONE.center + BRIDGE_ZONE.half + 0.4; expect(jump(p)).toBe(true);
+  });
+  it('the bridge route (いえ) is separate: up the ramp on the centre line, onto the plinth top, the door; rails at x +-halfW never reached', () => {
+    const s = createDrive(START_POS); driveToHouse(s); let maxRel = 0; for (let i = 0; i < 60 * 16; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (onBridge(s.x, s.z, 0)) maxRel = Math.max(maxRel, Math.abs(s.x - BRIDGE.x) / deckHalfW(s.z)); } expect(s.at).toBe('house'); expect(maxRel).toBeLessThan(0.3);
+  });
 });
 
 describe('input mapping', () => {

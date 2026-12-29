@@ -44,3 +44,26 @@ export const SATURN_OSHI_MAX = 8;
 
 export const isSaturnGenreId = (s: unknown): s is SaturnGenreId => typeof s === 'string' && (SATURN_GENRE_IDS as readonly string[]).includes(s);
 export const saturnGenreOf = (id: string): SaturnGenre | undefined => SATURN_GENRES.find((g) => g.id === id);
+
+/** the text shown with every voice (SATURN-DESIGN: text is always shown with the voice): at most this many characters */
+export const VOICE_TEXT_MAX = 140;
+/** a calm line per genre, used when a voice has no text of its own, so every orb always has text */
+export const VOICE_DEFAULT_TEXT: Readonly<Record<SaturnGenreId, string>> = {
+  food: 'きょうのごはんのはなし',
+  pet: 'うちの子のひとこと',
+  vent: 'ちょっとだけ、はきださせてね',
+  retire: 'のんびり、きょうのこと',
+  fan: '好きなものについて、ひとこと',
+  game: 'ゲームのはなし、ちょっとだけ',
+  murmur: 'ひとりごと、ぽつり',
+  voiceplay: 'こえで あそんでみたよ',
+};
+/** normalises a typed text: NFKC-free (keeps the writer's letters), control characters out, whitespace folded, trimmed, cut to VOICE_TEXT_MAX characters (not UTF-16 units) */
+export function cleanVoiceText(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  // eslint-disable-next-line no-control-regex
+  const t = raw.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
+  return [...t].slice(0, VOICE_TEXT_MAX).join('');
+}
+/** the text to show: the voice's own, or the genre's calm default */
+export const voiceTextOf = (text: unknown, genre: SaturnGenreId): string => cleanVoiceText(text) || VOICE_DEFAULT_TEXT[genre];

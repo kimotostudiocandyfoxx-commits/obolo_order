@@ -66,9 +66,20 @@ export const OSHI_PLATES: Plate[] = SATURN_GENRES_LOCAL.map((g, i) => {
 });
 export const ALL_PLATES: Plate[] = [MY_PLATE, ...OSHI_PLATES];
 /** the trike starts parked on the sand south of My Record (z+ is toward the camera of the sky view) */
-export const START_POS = { x: 0, z: 27 };
+export const START_POS = { x: 0, z: 34 };
 
-/** the entrance road (owner 2026-12-29): a boardwalk from the sand south of My Record, over the record's lanes, to the gramophone house's door (+z side). Low walls on both sides; a tonearm + needle at the rim. The trike follows its centre line (route), so it cannot fall onto the record. */
-export const ROAD = { x: 0, zStart: 26, zRim: MY_PLATE.R + 1.6, zDoor: 5.6, width: 3.4, wall: 0.55, door: { x: 0, z: 4.6 } } as const;
-/** the waypoints of the way to the door, starting from a point on the sand (see routeToHouse) */
-export const HOUSE_ROUTE: readonly { x: number; z: number }[] = [{ x: ROAD.x, z: ROAD.zStart }, { x: ROAD.x, z: ROAD.zDoor }];
+/** the entrance BRIDGE (owner 2026-12-29, round 4): a fan-shaped deck (3.4 wide at the house, flaring to 6.2 at the foot of the ramp) with low handrails, raised OVER the record's lanes; the house stands on a plinth so the deck meets its door level. The race lanes run UNDER it (clearance >= 3.3 u over the record: rider ~1.9, chase camera 3.0), so the race never ends by climbing it. The trike takes the bridge only by the いえ route (a centre-line route, rails at both sides). */
+export const BRIDGE = { x: 0, top: 4.0, thick: 0.45, wHouse: 3.4, wRamp: 6.2, zPlinth: MY_PLATE.rLabel, zRampTop: 18.2, zFoot: 30, zDoor: 5.6, rail: 0.55, plinthH: 3.7, door: { x: 0, z: 4.6 } } as const;
+/** deck TOP height at z (the sand 0.04 at the foot, a ramp up to the flat deck, the flat deck over the lanes and the plinth) */
+export function deckY(z: number): number { if (z >= BRIDGE.zFoot) return 0.04; if (z <= BRIDGE.zRampTop) return BRIDGE.top; return BRIDGE.top - (BRIDGE.top - 0.04) * ((z - BRIDGE.zRampTop) / (BRIDGE.zFoot - BRIDGE.zRampTop)); }
+/** half width of the fan at z (narrow at the house, wide at the ramp foot) */
+export function deckHalfW(z: number): number { const k = Math.max(0, Math.min(1, (z - BRIDGE.zPlinth) / (BRIDGE.zFoot - BRIDGE.zPlinth))); return (BRIDGE.wHouse + (BRIDGE.wRamp - BRIDGE.wHouse) * k) / 2; }
+/** is the point on the bridge (deck, ramp or the plinth top in front of the door)? */
+export const onBridge = (x: number, z: number, pad = 0): boolean => z >= BRIDGE.zDoor - 1 && z <= BRIDGE.zFoot + 1 && Math.abs(x - BRIDGE.x) <= deckHalfW(z) + pad;
+/** the arc of My Record's lanes that runs under the deck / ramp (theta from +x toward +z; the bridge lies on theta = PI/2). No jump, no air orb, no leaving the record here. */
+export const BRIDGE_ZONE = { center: Math.PI / 2, half: 0.62 } as const;
+export const inBridgeZone = (theta: number, pad = 0): boolean => { let d = (theta - BRIDGE_ZONE.center) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return Math.abs(d) <= BRIDGE_ZONE.half + pad; };
+/** the legacy name (the same bridge's centre line and door) */
+export const ROAD = { x: BRIDGE.x, zStart: BRIDGE.zFoot - 1, zDoor: BRIDGE.zDoor, width: BRIDGE.wHouse } as const;
+/** the way to the door: from the sand at the ramp foot straight along the bridge's centre line */
+export const HOUSE_ROUTE: readonly { x: number; z: number }[] = [{ x: BRIDGE.x, z: BRIDGE.zFoot + 1 }, { x: BRIDGE.x, z: BRIDGE.zDoor }];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_VOICE_GENRE, FLAGGED_PLANETS, SATURN_GENRES, SATURN_GENRE_IDS, SATURN_GENRE_WORDS, SATURN_OSHI_MAX, STRANGER_HIDDEN_GENRES, isPlanetOpen, isSaturnGenreId, kindRules, saturnGenreOf, OshiGenresBody, WorkCreateBody } from './index';
+import { VOICE_DEFAULT_TEXT, VOICE_TEXT_MAX, cleanVoiceText, voiceTextOf, DEFAULT_VOICE_GENRE, FLAGGED_PLANETS, SATURN_GENRES, SATURN_GENRE_IDS, SATURN_GENRE_WORDS, SATURN_OSHI_MAX, STRANGER_HIDDEN_GENRES, isPlanetOpen, isSaturnGenreId, kindRules, saturnGenreOf, OshiGenresBody, WorkCreateBody } from './index';
 
 describe('Saturn genres', () => {
   it('8 stable ids in the fixed order, 8 words, unique pastels', () => {
@@ -36,5 +36,19 @@ describe('the per-planet gate and the kind rules', () => {
   });
   it('voice rules: audio, 60 s, 2 MB', () => {
     expect(kindRules.voice).toMatchObject({ mainMedia: 'audio', role: 'audio', maxSeconds: 60, maxBytes: 2_000_000 });
+  });
+});
+
+describe('the text of a voice', () => {
+  it('cleans, caps at 140 characters and falls back to the genre default', () => {
+    expect(VOICE_TEXT_MAX).toBe(140);
+    expect(cleanVoiceText('  a\n\tb \u200b c  ')).toBe('a b c');
+    expect(cleanVoiceText('あ'.repeat(200))).toHaveLength(140);
+    expect(cleanVoiceText(null)).toBe('');
+    for (const g of SATURN_GENRE_IDS) {
+      expect(VOICE_DEFAULT_TEXT[g].length).toBeGreaterThan(0);
+      expect(voiceTextOf('', g)).toBe(VOICE_DEFAULT_TEXT[g]);
+    }
+    expect(voiceTextOf('こんにちは', 'pet')).toBe('こんにちは');
   });
 });
