@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, isNull, ne, notInArray, or, sql } from 'drizzle-orm';
-import { MY_PLAZA_CAP, growthStage, isReleasedPlanet, type PlanetId, type PlazaDto, type PlazaPatchBody, type Relation } from '@obolo/core-types';
+import { MY_PLAZA_CAP, growthStage, isPlanetOpen, type PlanetId, type PlazaDto, type PlazaPatchBody, type Relation } from '@obolo/core-types';
 import { isOnline } from '../auth/users';
 import type { Db } from '../db/db';
 import { blocks, friendships, plazas, users, works } from '../db/schema';
@@ -13,8 +13,9 @@ export interface PlazaDeps extends WorksDeps {
 }
 type UserRow = typeof users.$inferSelect;
 
-export function assertReleased(planet: string): asserts planet is PlanetId {
-  if (!isReleasedPlanet(planet)) throw new CoreError('PLANET_NOT_OPEN', 'This planet is not open yet');
+/** `extra` = the flagged planets the server has opened (openPlanetsOf(cfg)); default none */
+export function assertReleased(planet: string, extra: readonly PlanetId[] = []): asserts planet is PlanetId {
+  if (!isPlanetOpen(planet, extra)) throw new CoreError('PLANET_NOT_OPEN', 'This planet is not open yet');
 }
 
 /** the owner of a plaza as the viewer may know them: a missing or deleted owner and a blocked pair are the same 404 */
