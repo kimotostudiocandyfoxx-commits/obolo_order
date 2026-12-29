@@ -11,8 +11,8 @@ function bowlClip(rider: Rider, mount: Mount): ClipReport {
   let sm: THREE.SkinnedMesh | null = null; rider.animal.root.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) sm = o as THREE.SkinnedMesh; });
   const mesh = sm as unknown as THREE.SkinnedMesh; mesh.skeleton.update();
   const g = bowl.geometry.boundingBox ?? (bowl.geometry.computeBoundingBox(), bowl.geometry.boundingBox!); const D = -g.min.y, R = g.max.x / 1.0; // origin = rim centre, y down; R = rim tube included: use the inner wall = 0.955 * 0.94.. profile
-  const prof: [number, number][] = [[0, 1], [0.2, 0.94], [0.5, 0.8], [0.8, 0.55], [0.96, 0.2], [1, 0]]; const wall = (d: number) => { for (let i = 0; i < prof.length - 1; i++) { const a = prof[i], b = prof[i + 1]; if (d >= a[0] && d <= b[0]) return (a[1] + ((b[1] - a[1]) * (d - a[0])) / (b[0] - a[0])) * 0.955; } return 0; };
-  const Rr = R / 1.0787; /* the torus adds 0.985R + 1.25*0.075R ~ 1.0786R: the lathe radius is the rim radius R */
+  const prof: [number, number][] = [[0, 1], [0.2, 0.94], [0.5, 0.8], [0.8, 0.55], [0.96, 0.2], [1, 0]]; const wall = (d: number) => { for (let i = 0; i < prof.length - 1; i++) { const a = prof[i], b = prof[i + 1]; if (d >= a[0] && d <= b[0]) return (a[1] + ((b[1] - a[1]) * (d - a[0])) / (b[0] - a[0])) * 0.95; } return 0; };
+  const Rr = R; /* the torus adds 0.985R + 1.25*0.075R ~ 1.0786R: the lathe radius is the rim radius R */
   const toBowl = new THREE.Matrix4().copy(bowl.matrixWorld).invert().multiply(mesh.matrixWorld); const pos = mesh.geometry.attributes.position; const sk = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight; const bones = mesh.skeleton.bones;
   const byPart: ClipReport['byPart'] = {}; const p = new THREE.Vector3(); let inside = 0, maxDepth = 0; const worst: [number, number, number][] = []; let below = 0;
   for (let i = 0; i < pos.count; i++) {

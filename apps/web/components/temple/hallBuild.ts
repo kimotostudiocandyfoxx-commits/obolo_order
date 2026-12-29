@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Area, StationId } from '@/lib/temple/hall';
 import { HALL_COLUMNS, HALL_DAIS } from '@/lib/temple/hall';
+import { CUT_R, PIT_DEPTH, SWAP_AT, type SwapLevels } from '@/lib/temple/swap';
 import { loadGateGlb } from './gateAssets';
 import { paintedTex, FLOOR_WASH, washAt, PAL, backWallTex, bannerTex, columnTex, daySkyTex, domeSkyTex, floorTex, hallWallTex, medallionTex, roofSkyTex, wallTex, type FloorId } from './templeArt';
 import { buildRocket, type RocketBuild, type RocketData } from '@/components/moon3d/rocketModel';
@@ -36,6 +37,12 @@ export type HallBuild = {
   /** the Moon rocket's model once it is in (its flight / door API, components/moon3d/rocketModel.ts) and the height the dais holds it at */
   rocketBuild: () => RocketBuild | null;
   rocketBaseY: () => number;
+  /** the dais swap (lib/temple/swap.ts): the floor's cut + pit and the rocket + dais offset / visibility */
+  setSwap: (l: SwapLevels) => void;
+  /** the rocket stands on its dais (not sunk, not moving): the launch may play, its contact shadow is drawn */
+  rocketUp: () => boolean;
+  /** the booth stands on its deck (nearly or fully risen): its contact shadow is drawn */
+  boothUp: () => boolean;
   update: (t: number) => void;
   tris: () => number;
   dispose: () => void;
@@ -68,6 +75,22 @@ export function holeify<M extends THREE.Material>(m: M, uHole: THREE.Uniform<THR
     if (o.rim) sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  if (he > 0.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), (1.0 - smoothstep(he, he + 0.22, hl)) * 0.9);');
   };
   m.customProgramCacheKey = () => k0() + 'hole' + (o.roofOnly ? 'r' : '') + (o.rim ? 'm' : '');
+  return m;
+}
+
+/**
+ * The swap pit's cut (TEMPLE-START.md section 18): a round hole in the FLOOR (and in the soft reflection strips) discarded in the fragment shader, centre and radius in `uCut` (x, z, r; r = 0 = whole). No geometry change, no extra draw.
+ * Chains after the globe bend like `holeify`; the program key says so.
+ */
+export function cutify<M extends THREE.Material>(m: M, uCut: THREE.Uniform<THREE.Vector4>): M {
+  const prev = m.onBeforeCompile, k0 = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (sh, r) => {
+    prev?.call(m, sh, r);
+    sh.uniforms.uCut = uCut;
+    sh.vertexShader = 'varying vec2 vCutPos;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCutPos = position.xz;');
+    sh.fragmentShader = 'uniform vec4 uCut;\nvarying vec2 vCutPos;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (uCut.z > 0.0 && length(vCutPos - uCut.xy) < uCut.z) discard;');
+  };
+  m.customProgramCacheKey = () => k0() + 'cut';
   return m;
 }
 
@@ -299,6 +322,9 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
   if (fb.length) { fbMesh = new THREE.Mesh(keep(merge(fb)), stoneMat); fbMesh.frustumCulled = false; group.add(fbMesh); }
   if (fbHulls.length && outlineMat) { fbHullMesh = new THREE.Mesh(keep(merge(fbHulls)), outlineMat); fbHullMesh.frustumCulled = false; group.add(fbHullMesh); }
   let rocketY = 0.75;
+  // the swap's cut in the floor (x, z, r) and the dais mesh (the generated one; the swap moves it with the rocket)
+  const uCut = new THREE.Uniform(new THREE.Vector4(SWAP_AT.x, SWAP_AT.z, 0, 0));
+  let daisMesh: THREE.Mesh | null = null, swapY = 0, swapShow = true, boothShown = false;
   let outlineMesh: THREE.Mesh | null = null;
   if (wantOutline && outlineMat && hulls.length) { outlineMesh = new THREE.Mesh(keep(merge(hulls)), outlineMat); outlineMesh.frustumCulled = false; group.add(outlineMesh); }
 
@@ -322,7 +348,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     }
     fg.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     const tex = keep(floorTex(floorId));
-    const fm = keep(o.decorate(new THREE.MeshBasicMaterial({ map: tex, vertexColors: true }), 'tfloor'));
+    const fm = keep(cutify(o.decorate(new THREE.MeshBasicMaterial({ map: tex, vertexColors: true }), 'tfloor'), uCut));
     const floor = new THREE.Mesh(keep(fg), fm);
     floor.frustumCulled = false;
     group.add(floor);
@@ -353,7 +379,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     };
     for (const c of HALL_COLUMNS) parts.push(strip(c.x, c.z + 0.4, 1.05, 4.2, '#c4b4e0', 0.3));
     parts.push(strip(D.x, D.z + D.r - 0.4, 3.4, 5.5, '#f1c9d2', 0.2));
-    const rm = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'trefl'));
+    const rm = keep(cutify(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'trefl'), uCut));
     const refl = new THREE.Mesh(keep(merge(parts)), rm); refl.renderOrder = 1; refl.frustumCulled = false; group.add(refl);
   }
 
@@ -531,7 +557,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
       if (genLoaded) return true;
       const mat = (g: { map: THREE.Texture }, key: string) => keep(o.decorate(new THREE.MeshBasicMaterial({ map: keep(g.map) }), key));
       dais.geo.computeBoundingBox(); const db = dais.geo.boundingBox!;
-      const dm = new THREE.Mesh(keep(dais.geo), mat(dais, 'hdais')); dm.position.set(D.x, 0, D.z); dm.scale.set(1.25, 0.72, 1); dm.frustumCulled = false; group.add(dm);
+      const dm = new THREE.Mesh(keep(dais.geo), mat(dais, 'hdais')); dm.position.set(D.x, 0, D.z); dm.scale.set(1.25, 0.72, 1); dm.frustumCulled = false; group.add(dm); daisMesh = dm; dm.position.y = swapY; dm.visible = swapShow;
       rocketY = db.max.y * 0.72 - 0.02;
       const pm = new THREE.InstancedMesh(keep(ped.geo), mat(ped, 'hped'), A.stations.length), m4 = new THREE.Matrix4();
       A.stations.forEach((s, k) => pm.setMatrixAt(k, m4.makeScale(1.5, 1, 1.5).setPosition(s.x, 0, s.z)));
@@ -575,6 +601,35 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     } catch { return false; }
   };
 
+  // ---- the swap pit (TEMPLE-START.md section 18): a round shaft under the floor cut at the dais' place (the dais with the rocket, and the fitting-room booth, sink into it and rise out of it), a gold lip ring at the floor.
+  // ONE draw (vertex colours, shaft + bottom + lip merged), drawn only while the cut is open. The shaft is lavender-cream at the top and deepens to a dusky violet at the bottom (flat colours, no glow). ----
+  const pit = (() => {
+    const sides = radial(48), parts: Part[] = [];
+    const shaft = new THREE.CylinderGeometry(CUT_R, CUT_R, PIT_DEPTH, sides, 6, true); shaft.translate(0, -PIT_DEPTH / 2, 0);
+    // the pit's circle reaches past the back wall (z -13): the part behind it is flattened onto the wall plane, so the pit is a circle cut by the wall and the painted back wall is never seen under the floor
+    const zWall = B.z0 + 0.03 - SWAP_AT.z, flat = (g: THREE.BufferGeometry) => { const pp = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < pp.count; i++) if (pp.getZ(i) < zWall) pp.setZ(i, zWall); return g; };
+    flat(shaft);
+    parts.push(paint(shaft, (p) => { const k = Math.min(1, Math.max(0, -p.y / PIT_DEPTH)); return col('#d9cdea').lerp(col('#5d4a82'), Math.min(1, k * 1.25)); }, T(SWAP_AT.x, 0, SWAP_AT.z), 1));
+    const bottom = new THREE.CircleGeometry(CUT_R, sides); bottom.rotateX(-Math.PI / 2); flat(bottom); parts.push(paint(bottom, '#4b3a6c', T(SWAP_AT.x, -PIT_DEPTH, SWAP_AT.z), 1));
+    // the lip: a thin gold ring just above the floor and a cream band on the floor round it (it covers the seam between the cut and the deck / dais, so there is no z-fight)
+    parts.push(paint(new THREE.TorusGeometry(CUT_R + 0.02, 0.07, 6, sides), PAL.gold, TR(SWAP_AT.x, 0.03, SWAP_AT.z, Math.PI / 2), 1));
+    const band = new THREE.RingGeometry(CUT_R + 0.06, CUT_R + 0.3, sides, 1); band.rotateX(-Math.PI / 2); parts.push(paint(band, PAL.cream, T(SWAP_AT.x, 0.02, SWAP_AT.z), 1));
+    const g = keep(merge(parts));
+    const m = keep(o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'tpit'));
+    const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.visible = false; mesh.name = 'swap-pit'; group.add(mesh);
+    return mesh;
+  })();
+  /** the swap's levels (lib/temple/swap.ts): the cut in the floor, the pit, and the rocket + dais (offset, drawn or not) */
+  const setSwap = (l: SwapLevels) => {
+    uCut.value.z = l.cut > 0.001 ? CUT_R * l.cut : 0;
+    pit.visible = l.cut > 0.001;
+    pit.scale.set(1, 1, 1);
+    swapY = l.rocketY; swapShow = l.showRocket; boothShown = l.showBooth && l.boothY > -0.4;
+    if (daisMesh) { daisMesh.position.y = swapY; daisMesh.visible = swapShow; }
+    rocket.visible = swapShow;
+    rocket.position.y = rocketY + swapY;
+  };
+
   // ---- drifting petals / dust: one Points draw, 40 points, a slow fall and sway (CPU, tiny) ----
   const MOTES = o.light ? 24 : 40;
   const motePos = new Float32Array(MOTES * 3), moteSeed: number[] = [];
@@ -586,7 +641,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     for (let i = 0; i < MOTES; i++) { const s = moteSeed[i]; motePos[i * 3 + 1] -= 0.004 + (i % 5) * 0.0008; if (motePos[i * 3 + 1] < 0.3) motePos[i * 3 + 1] = 8; motePos[i * 3] += Math.sin(t * 0.6 + s) * 0.003; }
     moteGeo.attributes.position.needsUpdate = true;
     bannerT.value = t; floatT.value = t;
-    if (moonRocket) { rocket.position.y = rocketY; moonRocket.update(t); } else rocket.position.y = rocketY + Math.sin(t * 1.3) * 0.04;
+    if (moonRocket) { rocket.position.y = rocketY + swapY; if (swapShow) moonRocket.update(t); } else rocket.position.y = rocketY + swapY + Math.sin(t * 1.3) * 0.04;
     for (const s of A.stations) {
       const ic = icons[s.id], pr = pulses[s.id];
       ic.position.y = 1.25 + Math.sin(t * 1.7 + s.x) * 0.06; ic.rotation.y = t * 0.8 + s.x;
@@ -595,5 +650,5 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     }
   };
   const tris = () => { let n = 0; group.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh) { const g = m.geometry; n += g.index ? g.index.count / 3 : g.attributes.position.count / 3; } }); return Math.round(n); };
-  return { group, sky, rocket, stoneMat, setRocket, loadGen, outlineMat, icons, pulses, hole: uHole, rocketTip, rocketBuild: () => moonRocket, rocketBaseY: () => rocketY, update, tris, dispose: () => { group.removeFromParent(); for (const d of disposables) d.dispose(); } };
+  return { group, sky, rocket, stoneMat, setRocket, loadGen, outlineMat, icons, pulses, hole: uHole, rocketTip, rocketBuild: () => moonRocket, rocketBaseY: () => rocketY, setSwap, rocketUp: () => swapShow && swapY === 0, boothUp: () => boothShown, update, tris, dispose: () => { group.removeFromParent(); for (const d of disposables) d.dispose(); } };
 }

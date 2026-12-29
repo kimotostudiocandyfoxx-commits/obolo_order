@@ -11,6 +11,7 @@ import { floorFrom } from './templeArt';
 import { lampFrom } from './hallBuild';
 import { meadowFrom } from '@/lib/temple/gate';
 import { createTempleWorld, type TempleWorld } from './templeWorld';
+import { detour } from '@/lib/temple/fp/route';
 import { FP_CFG, NO_INPUT, groundPoint, newFp, pose, stepFp, wrapPi, type FpState, type Goal, type YawLimit } from '@/lib/temple/fp/rig';
 import { DEFAULT_AVATAR, areaOfStep, canSkip, initialState, isStepId, reduce, viewOf, withDefaults, type Avatar, type Ev, type StartState, type StepId } from '@/lib/temple/fp/flow';
 import { load as loadSaved, save as saveSaved, clear as clearSaved, mockApi, type StartApi } from '@/lib/temple/fp/persist';
@@ -23,7 +24,8 @@ import { CREAM, FONT, INK } from '@/components/moon/art';
 import { FpControls, newInp } from './fp/FpControls';
 import { FittingUi, type TabId } from './fp/FittingUi';
 import { MonbanDialog } from './fp/MonbanDialog';
-import { BOOTH_EXIT, BOOTH_FRONT, boothInTheWay, BOOTH_SOLIDS, ROOM_AT, buildBooth, buildRoom, type Booth, type Room } from './fp/fittingRoom';
+import { BOOTH_EXIT, BOOTH_SOLIDS, ROOM_AT, buildBooth, buildRoom, type Booth, type Room } from './fp/fittingRoom';
+import { HOLE_SOLID_R, SWAP_AT, SWAP_STAND, DECK_R, clearOfPit, newSwap, startSwap, stepSwap, swapLevels, type SwapAt, type SwapSolid, type SwapState } from '@/lib/temple/swap';
 import { Unsupported3d } from '@/components/common/Unsupported3d';
 import { browserCanvas, checkGl } from '@/lib/gl/support';
 import { reportGl } from '@/lib/gl/report';
@@ -42,13 +44,18 @@ const DOOR = { x: 0, z: -25.6 };
 /** one tap never walks farther than this (units): the front part of the screen = a few steps forward, tap again to go on */
 const WALK_MAX = 7;
 const TOP = new THREE.Vector3();
-/** the hero steps out of the booth (on the hall's axis, curtain toward the doors) and faces it: north, -z */
+/** the hero steps out of the booth (on its deck, curtain toward the doors) and faces it: north, -z */
 const HERO_FACE_BOOTH = Math.PI;
+/** the first-person walker stops here to swap (in front of the pit's rim) */
+const SWAP_FRONT = SWAP_STAND;
+/** the dais swap's solids for the walkers: the dais (as the hall had it), the booth's three round solids, or the whole pit while it moves */
+const DAIS_SOLID = { x: SWAP_AT.x, z: SWAP_AT.z, r: 4.25 };
+const solidsOf = (k: SwapSolid) => (k === 'dais' ? [DAIS_SOLID] : k === 'booth' ? BOOTH_SOLIDS : [{ x: SWAP_AT.x, z: SWAP_AT.z, r: HOLE_SOLID_R }]);
 const ease3 = (k: number) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
 /** streamed while the member reads MONBAN and types (the gate is up): the hall's generated pieces, the rocket and the default animal, one after the other at low priority (the browser cache serves them to the hall's loaders) */
 const HALL_PREFETCH = ['/temple/hall/column.webp', '/temple/hall/floor.webp', '/temple/hall/dais.glb', '/temple/hall/arch.glb', '/temple/hall/ped.glb', '/temple/hall/lamp.glb', '/temple/hall/banner.webp', '/temple/hall/medallion.webp', '/temple/hall/heart.glb', '/temple/hall/crystal.glb', '/temple/hall/book.webp', '/lab/moon/rocket_door.glb', '/animal3d/cat.glb', '/animal3d/cat.maskA.png', '/animal3d/cat.maskB.png', '/animal3d/cat.maskC.png', '/animal3d/cat.stats.json'];
 type Mode = 'fp' | 'room' | 'blend' | 'overhead';
-declare global { interface Window { __tstart?: { state: () => StartState; mode: () => Mode; rig: () => FpState; teleportRig: (x: number, z: number, yaw?: number) => void; world: () => TempleWorld | null; stats: () => Record<string, number | string | boolean>; room: () => Room | null; dispatch: (e: Ev) => void } } }
+declare global { interface Window { __tstart?: { state: () => StartState; mode: () => Mode; rig: () => FpState; teleportRig: (x: number, z: number, yaw?: number) => void; world: () => TempleWorld | null; stats: () => Record<string, number | string | boolean>; room: () => Room | null; dispatch: (e: Ev) => void; swap: () => { at: SwapAt; to: SwapAt | null; t: number; solid: SwapSolid }; swapTo: (to: SwapAt, now?: boolean) => Promise<void>; /** QA: hold the swap at this state (a still) */ swapSet: (at: SwapAt, to: SwapAt | null, t: number) => void } } }
 
 export type TempleStartProps = { api?: StartApi; storage?: Storage | null; /** QA: start at this step */ initialStep?: StepId | null; reduced?: boolean; forceUnsupported?: boolean; onLaunched?: () => void };
 
@@ -78,8 +85,24 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const goal = useRef<Goal | null>(null);
   const fpArea = useRef<Area | null>(null);
   const monSolid = useRef<{ x: number; z: number; r: number } | null>(null);
-  const trans = useRef<'door' | 'curtain' | 'exit' | 'room-in' | null>(null);
+  const trans = useRef<'door' | 'curtain' | 'swap' | 'exit' | 'room-in' | null>(null);
   const roomRef = useRef<Room | null>(null);
+  /** the dais swap (lib/temple/swap.ts): the pure state, the solids kind last applied, the arrays to keep in step, the walk-out target, the waiting callers */
+  const swapRef = useRef<SwapState>(newSwap(initialStep === 'fitting' ? 'booth' : 'rocket'));
+  const swapSolid = useRef<SwapSolid | null>(null);
+  const solidSets = useRef<{ base: { x: number; z: number; r: number }[]; arr: { x: number; z: number; r: number }[]; skip?: (x: { x: number; z: number; r: number }) => boolean }[]>([]);
+  const autoWalk = useRef<{ x: number; z: number; r: number; done: () => void } | null>(null);
+  const swapWaiters = useRef<(() => void)[]>([]);
+  const swapDirty = useRef(true);
+  const swapHold = useRef(false);
+  /** 0..1: the overhead camera's wide stance on the dais while a swap runs (eased in and out) */
+  const swapCamK = useRef(0);
+  const swapLook = useRef(0);
+  const [busy, setBusyS] = useState(false);
+  const busyRef = useRef(false);
+  const setBusy = (b: boolean) => { busyRef.current = b; setBusyS(b); };
+  const [swapUi, setSwapUi] = useState<'rocket' | 'booth' | 'moving'>(swapRef.current.at);
+  const labelRef = useRef<HTMLButtonElement>(null);
   const boothRef = useRef<Booth | null>(null);
   const animalRef = useRef<Animal3d | null>(null);
   const animalCache = useRef(new Map<string, Animal3d>());
@@ -117,6 +140,45 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const dur = (s: number) => (reduced ? Math.min(s, 0.18) : s);
   const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, reduced ? Math.min(ms, 120) : ms));
 
+  // ---------------------------------------------------------------- the dais swap (lib/temple/swap.ts): ticked by the camera callback (every frame), read by the world and the walkers
+  const applySwap = (dt: number) => {
+    const w = worldRef.current, booth = boothRef.current; if (!w) return;
+    if (swapRef.current.to && !swapHold.current) { swapRef.current = stepSwap(swapRef.current, dt * (reduced ? 40 : 1)); swapDirty.current = true; }
+    if (!swapDirty.current) return;
+    swapDirty.current = false;
+    const lv = swapLevels(swapRef.current);
+    w.setSwap(lv);
+    booth?.setLift(lv.boothY); booth?.setVisible(lv.showBooth && modeRef.current !== 'room');
+    if (swapSolid.current !== lv.solid) { swapSolid.current = lv.solid; for (const set of solidSets.current) { set.arr.length = 0; set.arr.push(...set.base, ...solidsOf(lv.solid)); } }
+    const ui = swapRef.current.to ? 'moving' : swapRef.current.at;
+    setSwapUi((u) => (u === ui ? u : ui));
+    if (!swapRef.current.to && swapWaiters.current.length) { const ws = swapWaiters.current.splice(0); for (const f of ws) f(); }
+  };
+  /** run one swap and wait for it (resolves at once when the target is already up) */
+  const runSwap = useCallback((to: SwapAt) => new Promise<void>((res) => {
+    swapHold.current = false;
+    const s = swapRef.current;
+    if (!s.to && s.at === to) { res(); return; }
+    if (!s.to) { swapRef.current = startSwap(s, to); swapDirty.current = true; }
+    swapWaiters.current.push(res);
+  }), []);
+  /** put the swap at `at` without the motion (QA starts, a skip) */
+  const forceSwap = useCallback((at: SwapAt) => { swapHold.current = false; swapRef.current = newSwap(at); swapDirty.current = true; applySwap(0); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  /** the hero walks (the world's scripted input) to a point; resolves on arrival or after `maxMs` */
+  const walkTo = useCallback((x: number, z: number, r = 0.45, maxMs = 9000) => new Promise<void>((res) => {
+    const t = window.setTimeout(() => { if (autoWalk.current && autoWalk.current.x === x && autoWalk.current.z === z) { autoWalk.current = null; worldRef.current?.driveInput(null); } res(); }, maxMs);
+    autoWalk.current = { x, z, r, done: () => { window.clearTimeout(t); res(); } };
+  }), []);
+  /** swap to `to`: first the hero leaves the pit's edge (a walker is never in the hole), then the swap runs */
+  const swapTo = useCallback(async (to: SwapAt) => {
+    const w = worldRef.current; if (!w) return;
+    if (modeRef.current === 'overhead' || modeRef.current === 'blend') {
+      for (let i = 0; i < 3; i++) { const h = w.hero(); if (clearOfPit(h.x, h.z, 0.1)) break; await walkTo(SWAP_FRONT.x, SWAP_FRONT.z, 0.5); }
+      const h = w.hero(); if (!clearOfPit(h.x, h.z, 0.1)) w.teleport(SWAP_FRONT.x, SWAP_FRONT.z, HERO_FACE_BOOTH);
+    }
+    for (let i = 0; i < 3 && swapRef.current.at !== to; i++) await runSwap(to);
+  }, [runSwap, walkTo]);
+
   // ---------------------------------------------------------------- the world of the current area
   useEffect(() => {
     const canvas = canvasRef.current; if (!canvas) return;
@@ -130,7 +192,8 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     const isGate = areaId === 'gate';
     // the booth stands on the hall's axis (owner 2026-12-28): its body is a solid for the walkers, in the first-person and the overhead view
     const area0 = areaFor(areaId, true);
-    const area: Area = isGate ? area0 : { ...area0, solids: [...area0.solids, ...BOOTH_SOLIDS] };
+    const baseSolids = isGate ? area0.solids : area0.solids.filter((x) => !(Math.abs(x.x - DAIS_SOLID.x) < 0.01 && Math.abs(x.z - DAIS_SOLID.z) < 0.01));
+    const area: Area = isGate ? area0 : { ...area0, solids: [...baseSolids, ...solidsOf(swapLevels(swapRef.current).solid)] };
     // the first-person walking area: wider than the overhead one (the walker may go between the columns, up to the booth), MONBAN is a solid at the gate
     const monS = { ...MONBAN_SPOT, r: 0.6 };
     monSolid.current = isGate ? monS : null;
@@ -138,6 +201,10 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       ? { ...area, bounds: { ...area.bounds, z0: -27.2 }, solids: [...area.solids, monS] }
       : { ...area, bounds: { x0: -3.95, x1: 5.0, z0: -12.5, z1: 13.4 }, solids: area.solids.filter((x) => !(Math.abs(x.x - 1.55) < 0.01 && Math.abs(x.z - 4.9) < 0.01)) };
     fpArea.current = fpa;
+    // the swap changes the dais' solid (dais / booth / pit): both walking areas keep the same base and swap that part in place (the world and the rig read the arrays by reference)
+    const fpBase = fpa.solids.filter((x) => !solidsOf(swapLevels(swapRef.current).solid).includes(x));
+    solidSets.current = isGate ? [] : [{ base: baseSolids, arr: area.solids }, { base: fpBase.filter((x) => baseSolids.includes(x)), arr: fpa.solids }];
+    swapSolid.current = isGate ? null : swapLevels(swapRef.current).solid; swapDirty.current = true;
     const overhead0 = viewOf(s0.step) === 'overhead' || params.get('view') === 'overhead'; // ?view=overhead (QA): the overhead camera in the gate too (the walking comparison)
     const start = isGate ? GATE_START : HALL_START;
     rig.current = newFp(start.x, start.z, 0); rig.current.yawT = 0;
@@ -152,8 +219,10 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         canvas, area, light, dpr: Number(params.get('dpr')) || 1, member: 'p2', noBody: true, gateGen: true, hallGen: true, meadow, floor: floorFrom(params.get('floor')), lamp: lampFrom(params.get('lamp')), outline: params.get('outline') !== '0',
         monbanModel: params.get('monban') !== 'prim', reduced, intro: false, walk: walkVariantOf(window.location.search),
         ...(isGate ? { monbanAt: MONBAN_SPOT } : {}),
-        ...(overhead0 && !isGate ? { start: { x: BOOTH_EXIT.x, z: BOOTH_EXIT.z, face: HERO_FACE_BOOTH } } : {}),
-        onExit: () => undefined, onArrive: () => undefined, onProject: () => undefined, onTap: () => undefined,
+        ...(overhead0 && !isGate ? { start: swapRef.current.at === 'booth' ? { x: BOOTH_EXIT.x, z: BOOTH_EXIT.z, face: HERO_FACE_BOOTH } : { x: SWAP_FRONT.x, z: SWAP_FRONT.z, face: HERO_FACE_BOOTH } } : {}),
+        onExit: () => undefined, onArrive: () => undefined, onProject: () => undefined,
+        // the overhead view: a tap on the dais (the rocket, or the booth once it is up) swaps them (the label beside it does the same)
+        onTap: (t) => { if (t.kind === 'rocket' && modeRef.current === 'overhead' && stRef.current.step === 'rocket') onDais(); },
         blocked: () => false,
         freeze: () => modeRef.current !== 'overhead',
         viewerAt: () => (modeRef.current === 'fp' ? { x: rig.current.x, z: rig.current.z } : null),
@@ -161,15 +230,15 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         onLaunchState: (a) => setLaunching(a),
         // the seam: the host takes over (the Moon would open the planet chooser here); the prototype shows its closing card under the brush cover and lifts the cover onto it
         onLaunchComplete: () => { setDone(true); onLaunched?.(); void getBrushCover()?.animate(1, 0, 1500); return true; },
-        camBlend: (dt, follow) => { /* ?boothfix=0: the old behaviour (QA) */ if (params.get('boothfix') !== '0') boothRef.current?.setCamInside((() => { const h = worldRef.current?.hero(); return !!h && boothInTheWay(follow.pos.x, follow.pos.y, follow.pos.z, h.x, h.z); })()); return frameCam(dt, follow, fpa, lim); },
+        camBlend: (dt, follow) => frameCam(dt, follow, fpa, lim),
       });
     } catch (e) { console.warn('templestart: the 3D scene could not start', e); reportGl('gl_init_fail', 'world_throw', 'templestart'); setUnsupported('init_fail'); return; }
     worldRef.current = w;
-    // the booth (outside) goes into the hall scene; the room (inside) is built once, hidden, far from the hall
+    // the booth (outside) goes into the hall scene on its deck, below the floor until the swap raises it; the room (inside) is built once, hidden, far from the hall
     if (!isGate) {
       const booth = buildBooth({ decorate: (m, k) => bend(m, k), outline: params.get('outline') !== '0' });
       w.scene.add(booth.group); boothRef.current = booth; void booth.loadGen();
-      if (params.get('booth') === '0') booth.setVisible(false); // QA (the walking comparison): the booth's dome would stand between the follow camera and the walker north of it
+      swapDirty.current = true; applySwap(0);
       if (!overhead0 && w.monban) w.monban.group.visible = false; // MONBAN stays at the gate while the story is first person
       const room = buildRoom({ reduced }); room.setVisible(false); w.scene.add(room.group); roomRef.current = room; void room.loadGen();
       // the hero: a figure stands in the world as soon as there is an avatar
@@ -185,7 +254,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       const el = performance.now() - t0;
       if ((still >= 4 && el > 1200) || el > 9000) { window.clearInterval(iv); setReady(true); }
     }, 200);
-    window.__tstart = { state: () => stRef.current, mode: () => modeRef.current, rig: () => rig.current, teleportRig: (x, z, yaw = rig.current.yaw) => { rig.current.x = x; rig.current.z = z; rig.current.yaw = rig.current.yawT = yaw; }, world: () => worldRef.current, stats: () => ({ ...(w?.stats() ?? {}), mode: modeRef.current, step: stRef.current.step } as Record<string, number | string | boolean>), room: () => roomRef.current, dispatch };
+    window.__tstart = { state: () => stRef.current, mode: () => modeRef.current, rig: () => rig.current, teleportRig: (x, z, yaw = rig.current.yaw) => { rig.current.x = x; rig.current.z = z; rig.current.yaw = rig.current.yawT = yaw; }, world: () => worldRef.current, stats: () => ({ ...(w?.stats() ?? {}), mode: modeRef.current, step: stRef.current.step } as Record<string, number | string | boolean>), room: () => roomRef.current, dispatch, swap: () => ({ ...swapRef.current, solid: swapLevels(swapRef.current).solid }), swapTo: async (to, now) => { if (now) forceSwap(to); else await swapTo(to); }, swapSet: (at, to, t) => { swapHold.current = true; swapRef.current = { at, to, t }; swapDirty.current = true; applySwap(0); } };
     };
     const bootT = window.setTimeout(boot, 0);
     return () => {
@@ -229,6 +298,15 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     const w = worldRef.current; if (!w) return null;
     worldT.current += dt;
     const m = modeRef.current, s = stRef.current;
+    applySwap(dt);
+    // the label on the dais' rim follows it on the screen (its text and visibility are React's)
+    if (labelRef.current) { const sp = w.screenOf(SWAP_AT.x, 1.5, SWAP_AT.z); labelRef.current.style.transform = `translate(${Math.round(sp.x)}px, ${Math.round(sp.y)}px) translate(-50%, -50%)`; }
+    // the scripted walk (the hero leaves the pit's edge, walks out of the booth's deck): the world's own scripted input, only in the overhead view (the world freezes the hero otherwise)
+    const aw = autoWalk.current;
+    if (aw && m === 'overhead') {
+      const h = w.hero(), fd = Math.hypot(aw.x - h.x, aw.z - h.z);
+      if (fd < aw.r) { autoWalk.current = null; w.driveInput(null); aw.done(); } else { const t = detour(area.solids, h, aw, 0.32), ax = t.x - h.x, az = t.z - h.z, ad = Math.hypot(ax, az) || 1; w.driveInput({ dx: ax / ad, dz: az / ad }); }
+    }
     // (the avatar's walking is the skeleton's: the world drives it by the walking speed, templeWorld.setAnimal / lib/temple/walkRig.ts)
     if (m === 'fp') {
       const r = rig.current;
@@ -240,10 +318,10 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         const t = inp.tap; inp.tap = null;
         const rect = canvasRef.current!.getBoundingClientRect();
         const nx = ((t.x - rect.left) / rect.width) * 2 - 1, ny = -(((t.y - rect.top) / rect.height) * 2 - 1);
-        const targ = s.step === 'gate' ? { x: MONBAN_SPOT.x, y: 0.8, z: MONBAN_SPOT.z } : s.step === 'hall' ? { x: BOOTH_FRONT.x, y: 1.3, z: BOOTH_FRONT.z } : null;
+        const targ = s.step === 'gate' ? { x: MONBAN_SPOT.x, y: 0.8, z: MONBAN_SPOT.z } : s.step === 'hall' ? { x: SWAP_AT.x, y: 2.3, z: SWAP_AT.z } : null;
         const aspect = aspectOf();
         let hit = false;
-        if (targ) { const sp = w.screenOf(targ.x, targ.y, targ.z); const px = (sp.x - rect.width / 2) / (rect.width / 2), py = -(sp.y - rect.height / 2) / (rect.height / 2); if (sp.z < 1 && Math.hypot((px - nx) * rect.width, (py - ny) * rect.height) < 150) { goal.current = { x: targ.x, z: targ.z, r: s.step === 'gate' ? 2.3 : 0.5 }; hit = true; } }
+        if (targ) { const sp = w.screenOf(targ.x, targ.y, targ.z); const px = (sp.x - rect.width / 2) / (rect.width / 2), py = -(sp.y - rect.height / 2) / (rect.height / 2); if (sp.z < 1 && Math.hypot((px - nx) * rect.width, (py - ny) * rect.height) < 150) { goal.current = s.step === 'gate' ? { x: targ.x, z: targ.z, r: 2.3 } : { x: SWAP_FRONT.x, z: SWAP_FRONT.z, r: 0.5 }; hit = true; } }
         if (!hit) {
           // tap to walk like the overhead view: the ground point under the finger; the far part of the screen / the sky walks FORWARD (a few steps along the view); never farther than WALK_MAX at once
           let g = groundPoint(r, nx, ny, pose(r, aspect).fov, aspect);
@@ -257,7 +335,9 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       if (stick || Math.abs(inp.lookYaw) > 0.002) goal.current = null; // the member steers (keys / a drag): the tap's walk stops
       const ly = inp.lookYaw, lp = inp.lookPitch; inp.lookYaw = 0; inp.lookPitch = 0;
       if (ly || lp || stick) setHint((h) => (h ? false : h));
-      stepFp(area, r, { moveX: inp.moveX, moveY: inp.moveY, lookYaw: ly, lookPitch: lp }, dt, { lim, goal: goal.current, frozen: dialogOpen && trans.current === null });
+      // (a goal behind the hall's desks is reached by passing beside them: lib/temple/fp/route.ts)
+      const gl0 = goal.current, steerGoal = gl0 && s.step === 'hall' ? { ...detour(area.solids, r, gl0, FP_CFG.radius), r: gl0.r } : gl0;
+      stepFp(area, r, { moveX: inp.moveX, moveY: inp.moveY, lookYaw: ly, lookPitch: lp }, dt, { lim, goal: steerGoal, frozen: dialogOpen && trans.current === null });
       if (goal.current && Math.hypot(goal.current.x - r.x, goal.current.z - r.z) <= goal.current.r) goal.current = null;
       // the destination marker
       if (markRef.current) {
@@ -266,7 +346,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         markRef.current.style.opacity = on ? '1' : '0';
       }
       // the objective: MONBAN (gate), the door (path), the curtain (hall); the arrow shows when it is not in front
-      const obj = s.step === 'gate' ? MONBAN_SPOT : s.step === 'path' ? DOOR : s.step === 'hall' ? BOOTH_FRONT : null;
+      const obj = s.step === 'gate' ? MONBAN_SPOT : s.step === 'path' ? DOOR : s.step === 'hall' ? SWAP_FRONT : null;
       if (obj && objRef.current) {
         const off = wrapPi(Math.atan2(obj.x - r.x, -(obj.z - r.z)) - r.yaw);
         const show = Math.abs(off) > 0.5 && trans.current === null;
@@ -282,7 +362,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         } else if (s.step === 'path') {
           if (r.z < DOOR.z && Math.abs(r.x) < 2.4) void goDoor();
         } else if (s.step === 'hall') {
-          const d = Math.hypot(BOOTH_FRONT.x - r.x, BOOTH_FRONT.z - r.z);
+          const d = Math.hypot(SWAP_FRONT.x - r.x, SWAP_FRONT.z - r.z);
           setPrompt((p) => (d < 3 ? (p === 'enter' ? p : 'enter') : p === 'enter' ? null : p));
           if (d < 0.8) void goCurtain();
         }
@@ -320,6 +400,15 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       if (k >= 1) { setModeBoth('overhead'); trans.current = null; }
       return { pos, look, fov: f.fov + (follow.fov - f.fov) * k, bend: k };
     }
+    // overhead: while a swap runs (and a moment after) the camera stands back and a little higher so the dais, the rocket and the booth are all in view; eased in and out, then the world's own follow camera again
+    const want = swapRef.current.to || swapHold.current ? 1 : 0;
+    swapCamK.current += (want - swapCamK.current) * (1 - Math.exp(-dt * (reduced ? 30 : want ? 3.2 : 2.2)));
+    if (swapCamK.current < 0.002) swapCamK.current = 0;
+    if (m === 'overhead' && swapCamK.current > 0) {
+      const k = ease3(swapCamK.current);
+      const pos = follow.pos.clone().lerp(new THREE.Vector3(SWAP_AT.x, 6.2, SWAP_AT.z + 13.8), k), look = follow.look.clone().lerp(new THREE.Vector3(SWAP_AT.x, 1.9, SWAP_AT.z), k);
+      return { pos, look, fov: follow.fov, bend: 1 };
+    }
     return null;
   };
 
@@ -330,42 +419,62 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     await wait(500); setFade(true); await wait(600);
     trans.current = null; dispatch({ t: 'through-door' });
   }, [dispatch]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** a later visit (overhead): the hero steps back from the pit's rim, the dais sinks and the booth rises, then the veil and the room */
   const goRevisit = useCallback(async () => {
-    if (trans.current) return; trans.current = 'room-in'; setFade(true); await wait(450);
+    if (trans.current || swapRef.current.to) return; trans.current = 'room-in';
+    await swapTo('booth'); await wait(reduced ? 60 : 450);
+    setFade(true); await wait(450);
     dispatch({ t: 'enter-room' });
-  }, [dispatch]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dispatch, swapTo]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** the first time (first person): walk up to the pit's rim, the view tilts up a little, the dais with the rocket sinks and the booth rises, a beat, then the veil and the room */
   const goCurtain = useCallback(async () => {
-    if (trans.current) return; trans.current = 'curtain'; setPrompt(null);
-    goal.current = { x: BOOTH_FRONT.x + 0.05, z: BOOTH_FRONT.z, r: 0.1 };
-    await wait(450); setFade(true); await wait(550);
+    if (trans.current) return; trans.current = 'swap'; setPrompt(null);
+    goal.current = { x: SWAP_FRONT.x, z: SWAP_FRONT.z, r: 0.1 };
+    await wait(450); rig.current.yawT = Math.atan2(SWAP_AT.x - SWAP_FRONT.x, -(SWAP_AT.z - SWAP_FRONT.z)); rig.current.pitchT = -0.3;
+    await swapTo('booth'); await wait(reduced ? 60 : 500);
+    setFade(true); await wait(550);
+    rig.current.pitchT = 0;
     dispatch({ t: 'at-curtain' });
-  }, [dispatch]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dispatch, swapTo]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** a tap on the dais or its label (overhead): the other one comes up (the booth -> the room, the booth up -> the rocket back) */
+  const onDais = useCallback(() => {
+    if (trans.current || swapRef.current.to || busyRef.current) return;
+    if (swapRef.current.at === 'rocket') void goRevisit(); else void swapTo('rocket');
+  }, [goRevisit, swapTo]);
   const enterRoomView = useCallback(async (fromOverhead: boolean) => {
     const w = worldRef.current, room = roomRef.current, booth = boothRef.current; if (!w || !room) return;
     // the avatar on the pedestal (the saved one, or the draft); a first visit starts from the default
     const a = stRef.current.draft ?? stRef.current.avatar ?? DEFAULT_AVATAR;
     try { const an = await getAnimal(a); w.setAnimal(null); animalRef.current = an; room.setAvatar(an.root, w.heroH); } catch (e) { console.warn('templestart: the avatar could not be loaded', e); setLoadErr((n) => n + 1); }
+    // (a start in the room / a skip: the booth is up in the hall behind it, whatever was before)
+    if (swapRef.current.at !== 'booth' || swapRef.current.to) forceSwap('booth');
     w.setEnvVisible(false); booth?.setVisible(false); w.player.visible = false; room.setVisible(true);
     w.scene.background = new THREE.Color('#e9e1f3');
     tRoom.current = 0; roomFrom.current = null; dragYaw.current = 0;
-    setModeBoth('room'); setRoomReady(true); setTab('animal');
+    setModeBoth('room'); setRoomReady(true); setTab('animal'); swapDirty.current = true; applySwap(0);
     void fromOverhead;
     trans.current = null; setFade(false);
   }, [getAnimal]); // eslint-disable-line react-hooks/exhaustive-deps
   const leaveRoomView = useCallback(async () => {
-    const w = worldRef.current, room = roomRef.current, booth = boothRef.current; if (!w || !room) return;
-    trans.current = 'exit'; setFade(true); await wait(420);
+    const w = worldRef.current, room = roomRef.current; if (!w || !room) return;
+    trans.current = 'exit'; setBusy(true); setFade(true); await wait(420);
     const an = animalRef.current;
     room.setAvatar(null, 1); room.setVisible(false); w.cam.clearViewOffset(); w.scene.background = null;
-    w.setEnvVisible(true); booth?.setVisible(true); w.player.visible = true;
+    w.setEnvVisible(true); w.player.visible = true;
     if (an) w.setAnimal(an);
     w.teleport(BOOTH_EXIT.x, BOOTH_EXIT.z, HERO_FACE_BOOTH); w.skipIntro();
-    blendFrom.current = { pos: new THREE.Vector3(BOOTH_FRONT.x, FP_CFG.eye, BOOTH_FRONT.z - 0.25), look: new THREE.Vector3(BOOTH_FRONT.x, 0.95, BOOTH_FRONT.z + 1.5), fov: aspectOf() < 0.9 ? FP_CFG.fovPortrait : FP_CFG.fovLandscape };
+    blendFrom.current = { pos: new THREE.Vector3(BOOTH_EXIT.x, FP_CFG.eye, BOOTH_EXIT.z - 1.6), look: new THREE.Vector3(BOOTH_EXIT.x, 0.95, BOOTH_EXIT.z + 1.5), fov: aspectOf() < 0.9 ? FP_CFG.fovPortrait : FP_CFG.fovLandscape };
     tBlend.current = 0; setRoomReady(false);
-    setModeBoth('blend'); setFade(false);
+    setModeBoth('blend'); swapDirty.current = true; applySwap(0); setFade(false);
+    // the hero steps back from the deck once the camera has risen, then the booth sinks and the rocket comes up again (revisits and the first time alike)
+    const back = (async () => {
+      for (let i = 0; i < 80 && modeRef.current !== 'overhead'; i++) await wait(100);
+      await wait(reduced ? 30 : 250); await swapTo('rocket'); setBusy(false);
+    })();
     if (stRef.current.step === 'exit') { await wait(2900); dispatch({ t: 'exited' }); }
+    await back;
     trans.current = null;
-  }, [dispatch]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dispatch, swapTo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // react to the step: the room opens at 'fitting', the way out runs after 「きる」, a launch starts
   const prevStep = useRef<StepId>(st.step);
@@ -425,7 +534,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     setDone(false); dispatch({ t: 'launched' }); dispatch({ t: 'again' }); worldRef.current?.launch.restore();
     await b?.animate(1, 0, 1500);
   }, [dispatch]);
-  const startLaunch = useCallback(() => { const w = worldRef.current; if (!w) return; dispatch({ t: 'launch' }); w.launch.start(); }, [dispatch]);
+  const startLaunch = useCallback(() => { const w = worldRef.current; if (!w || swapRef.current.to || swapRef.current.at !== 'rocket') return; dispatch({ t: 'launch' }); w.launch.start(); }, [dispatch]);
 
   // dragging the avatar in the room turns it
   const onRoomDown = (e: React.PointerEvent) => { dragging.current = e.pointerId; (e.target as HTMLElement).setPointerCapture?.(e.pointerId); };
@@ -447,7 +556,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
           <div ref={objRef} aria-hidden data-fp-arrow style={{ position: 'absolute', left: '50%', top: 'max(64px, calc(env(safe-area-inset-top) + 52px))', transform: 'translateX(-50%)', zIndex: 12, opacity: 0, transition: 'opacity .25s', pointerEvents: 'none' }}>
             <svg width="44" height="44" viewBox="0 0 44 44" style={{ transition: 'transform .1s' }}><circle cx="22" cy="22" r="20" fill={`${CREAM}ee`} stroke={`${INK}77`} strokeWidth="3" /><path d="M22 9l9 18-9-4-9 4z" fill="#e0798f" stroke={INK} strokeWidth="2" strokeLinejoin="round" /></svg>
           </div>
-          {prompt && !dialog && !fade && <button type="button" data-fp-prompt={prompt} onClick={() => { goal.current = prompt === 'talk' ? { x: MONBAN_SPOT.x, z: MONBAN_SPOT.z, r: 2.4 } : { x: BOOTH_FRONT.x, z: BOOTH_FRONT.z, r: 0.6 }; }} style={{ ...plate(true), position: 'absolute', left: '50%', bottom: 'max(150px, calc(env(safe-area-inset-bottom) + 130px))', transform: 'translateX(-50%)', zIndex: 15, minWidth: 110 }}>{prompt === 'talk' ? 'はなす' : 'はいる'}</button>}
+          {prompt && !dialog && !fade && <button type="button" data-fp-prompt={prompt} onClick={() => { goal.current = prompt === 'talk' ? { x: MONBAN_SPOT.x, z: MONBAN_SPOT.z, r: 2.4 } : { x: SWAP_FRONT.x, z: SWAP_FRONT.z, r: 0.6 }; }} style={{ ...plate(true), position: 'absolute', left: '50%', bottom: 'max(150px, calc(env(safe-area-inset-bottom) + 130px))', transform: 'translateX(-50%)', zIndex: 15, minWidth: 110 }}>{prompt === 'talk' ? 'はなす' : 'きがえる'}</button>}
           {hint && showFp && !hintOnce.current && (
             <div aria-hidden data-fp-hint style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(26px, env(safe-area-inset-bottom))', zIndex: 11, display: 'flex', justifyContent: 'center', padding: '0 18px', pointerEvents: 'none', fontWeight: 900, fontSize: 15, color: INK }}>
               <span style={{ ...hintPill, margin: '0 auto' }}>タップで あるく</span>
@@ -467,7 +576,9 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         </>
       )}
       {/* the overhead steps: 「きがえる」 over the booth, 「のる」 at the rocket */}
-      {mode === 'overhead' && st.step === 'rocket' && !launching && <button type="button" data-revisit onClick={() => { void goRevisit(); }} style={{ ...plate(), position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))', zIndex: 25, minWidth: 96 }}>きがえる</button>}
+      {mode === 'overhead' && st.step === 'rocket' && !launching && !busy && swapUi !== 'moving' && (
+        <button ref={labelRef} type="button" data-revisit={swapUi === 'rocket' ? '' : undefined} data-swap-back={swapUi === 'booth' ? '' : undefined} data-swap-label={swapUi} onClick={onDais} style={{ ...plate(), position: 'absolute', left: 0, top: 0, zIndex: 25, minWidth: 96, willChange: 'transform' }}>{swapUi === 'rocket' ? 'きがえる' : 'ロケットを だす'}</button>
+      )}
       {mode === 'overhead' && near && !launching && st.step === 'rocket' && <button type="button" data-temple-launch onClick={startLaunch} style={{ ...plate(true), position: 'absolute', left: '50%', bottom: 'max(70px, env(safe-area-inset-bottom))', transform: 'translateX(-50%)', zIndex: 20, minWidth: 110 }}>のる</button>}
       {done && (
         <div data-start-done style={{ position: 'absolute', inset: 0, zIndex: 60, background: '#f4eefaee', display: 'grid', placeItems: 'center', alignContent: 'center', gap: 18, color: INK, fontWeight: 900, fontSize: 24, textAlign: 'center', padding: 24 }}>

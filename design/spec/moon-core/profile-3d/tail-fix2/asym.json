@@ -1,0 +1,1908 @@
+[
+ {
+  "animal": "cat",
+  "colour": "sakura",
+  "look": "soft",
+  "view": "front",
+  "worst": 12,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.52,
+    "du": 7,
+    "dv": 7,
+    "area": 0.73,
+    "dAng": 6,
+    "nL": 511,
+    "nR": 372
+   },
+   {
+    "strong": true,
+    "v": -0.57,
+    "du": -1,
+    "dv": 0,
+    "area": 1,
+    "dAng": 1,
+    "nL": 44,
+    "nR": 44
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -12,
+    "dv": 0,
+    "area": 0.88,
+    "dAng": 46,
+    "nL": 75,
+    "nR": 66
+   },
+   {
+    "strong": true,
+    "v": 0.49,
+    "du": -6,
+    "dv": -3,
+    "area": 0.82,
+    "dAng": -8,
+    "nL": 171,
+    "nR": 140
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "sakura",
+  "look": "soft",
+  "view": "+-30",
+  "worst": 14,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 14,
+    "dv": 7,
+    "area": 0.75,
+    "dAng": 4,
+    "nL": 921,
+    "nR": 691
+   },
+   {
+    "strong": true,
+    "v": -0.59,
+    "du": 0,
+    "dv": 2,
+    "area": 1.09,
+    "dAng": 0,
+    "nL": 45,
+    "nR": 49
+   },
+   {
+    "strong": true,
+    "v": -0.4,
+    "du": 0,
+    "dv": 1,
+    "area": 1.18,
+    "dAng": 4,
+    "nL": 66,
+    "nR": 78
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -9,
+    "dv": 1,
+    "area": 1.05,
+    "dAng": 30,
+    "nL": 102,
+    "nR": 107
+   },
+   {
+    "strong": true,
+    "v": 0.48,
+    "du": -6,
+    "dv": -2,
+    "area": 0.51,
+    "dAng": -2,
+    "nL": 284,
+    "nR": 145
+   },
+   {
+    "strong": true,
+    "v": -0.24,
+    "du": -31,
+    "dv": 69,
+    "area": 2.14,
+    "dAng": 66,
+    "nL": 42,
+    "nR": 90
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "sakura",
+  "look": "soft",
+  "view": "+-45",
+  "worst": 13,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 13,
+    "dv": 7,
+    "area": 0.76,
+    "dAng": 4,
+    "nL": 1030,
+    "nR": 780
+   },
+   {
+    "strong": true,
+    "v": -0.59,
+    "du": -1,
+    "dv": 2,
+    "area": 1.13,
+    "dAng": 4,
+    "nL": 46,
+    "nR": 52
+   },
+   {
+    "strong": true,
+    "v": -0.4,
+    "du": -2,
+    "dv": 1,
+    "area": 1.18,
+    "dAng": 4,
+    "nL": 72,
+    "nR": 85
+   },
+   {
+    "strong": true,
+    "v": -0.21,
+    "du": -11,
+    "dv": 0,
+    "area": 0.88,
+    "dAng": 19,
+    "nL": 121,
+    "nR": 106
+   },
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": -7,
+    "dv": 2,
+    "area": 0.39,
+    "dAng": 7,
+    "nL": 107,
+    "nR": 42
+   },
+   {
+    "strong": true,
+    "v": 0.46,
+    "du": -6,
+    "dv": 0,
+    "area": 0.77,
+    "dAng": -6,
+    "nL": 168,
+    "nR": 130
+   },
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": -4,
+    "dv": -4,
+    "area": 0.91,
+    "dAng": -18,
+    "nL": 58,
+    "nR": 53
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "sakura",
+  "look": "normal",
+  "view": "front",
+  "worst": 12,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.52,
+    "du": 7,
+    "dv": 7,
+    "area": 0.73,
+    "dAng": 6,
+    "nL": 511,
+    "nR": 372
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -12,
+    "dv": 2,
+    "area": 1.15,
+    "dAng": 41,
+    "nL": 75,
+    "nR": 86
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "sakura",
+  "look": "normal",
+  "view": "+-30",
+  "worst": 14,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 14,
+    "dv": 7,
+    "area": 0.75,
+    "dAng": 4,
+    "nL": 921,
+    "nR": 691
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -11,
+    "dv": 2,
+    "area": 1.26,
+    "dAng": 25,
+    "nL": 102,
+    "nR": 129
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "sakura",
+  "look": "normal",
+  "view": "+-45",
+  "worst": 13,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 13,
+    "dv": 7,
+    "area": 0.76,
+    "dAng": 4,
+    "nL": 1030,
+    "nR": 780
+   },
+   {
+    "strong": true,
+    "v": -0.21,
+    "du": -12,
+    "dv": 1,
+    "area": 1.21,
+    "dAng": 20,
+    "nL": 109,
+    "nR": 132
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "sakura",
+  "look": "bold",
+  "view": "front",
+  "worst": 12,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.84,
+    "du": 0,
+    "dv": 1,
+    "area": 1,
+    "dAng": 0,
+    "nL": 295,
+    "nR": 296
+   },
+   {
+    "strong": true,
+    "v": -0.52,
+    "du": 7,
+    "dv": 7,
+    "area": 0.73,
+    "dAng": 6,
+    "nL": 511,
+    "nR": 372
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -12,
+    "dv": 2,
+    "area": 1.15,
+    "dAng": 41,
+    "nL": 75,
+    "nR": 86
+   },
+   {
+    "strong": true,
+    "v": 0.83,
+    "du": -1,
+    "dv": -5,
+    "area": 0.91,
+    "dAng": 5,
+    "nL": 733,
+    "nR": 667
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "sakura",
+  "look": "bold",
+  "view": "+-30",
+  "worst": 14,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.84,
+    "du": 0,
+    "dv": 1,
+    "area": 1,
+    "dAng": 0,
+    "nL": 384,
+    "nR": 384
+   },
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 14,
+    "dv": 7,
+    "area": 0.75,
+    "dAng": 4,
+    "nL": 921,
+    "nR": 691
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -11,
+    "dv": 2,
+    "area": 1.26,
+    "dAng": 25,
+    "nL": 102,
+    "nR": 129
+   },
+   {
+    "strong": true,
+    "v": 0.8,
+    "du": 1,
+    "dv": -1,
+    "area": 0.91,
+    "dAng": 2,
+    "nL": 977,
+    "nR": 888
+   },
+   {
+    "strong": true,
+    "v": -0.84,
+    "du": -1,
+    "dv": 3,
+    "area": 0.99,
+    "dAng": 2,
+    "nL": 117,
+    "nR": 116
+   },
+   {
+    "strong": true,
+    "v": 0.85,
+    "du": -3,
+    "dv": -9,
+    "area": 0.92,
+    "dAng": 3,
+    "nL": 279,
+    "nR": 258
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "sakura",
+  "look": "bold",
+  "view": "+-45",
+  "worst": 13,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.85,
+    "du": -1,
+    "dv": 1,
+    "area": 0.97,
+    "dAng": 0,
+    "nL": 391,
+    "nR": 379
+   },
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 13,
+    "dv": 7,
+    "area": 0.76,
+    "dAng": 4,
+    "nL": 1030,
+    "nR": 780
+   },
+   {
+    "strong": true,
+    "v": -0.21,
+    "du": -12,
+    "dv": 1,
+    "area": 1.21,
+    "dAng": 20,
+    "nL": 109,
+    "nR": 132
+   },
+   {
+    "strong": true,
+    "v": 0.79,
+    "du": 0,
+    "dv": -1,
+    "area": 0.9,
+    "dAng": 0,
+    "nL": 991,
+    "nR": 887
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "ruri",
+  "look": "soft",
+  "view": "front",
+  "worst": 12,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.52,
+    "du": 7,
+    "dv": 7,
+    "area": 0.73,
+    "dAng": 5,
+    "nL": 545,
+    "nR": 399
+   },
+   {
+    "strong": true,
+    "v": -0.57,
+    "du": -1,
+    "dv": 0,
+    "area": 1,
+    "dAng": 1,
+    "nL": 44,
+    "nR": 44
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -12,
+    "dv": 0,
+    "area": 0.88,
+    "dAng": 46,
+    "nL": 75,
+    "nR": 66
+   },
+   {
+    "strong": true,
+    "v": 0.52,
+    "du": -4,
+    "dv": -4,
+    "area": 0.76,
+    "dAng": -2,
+    "nL": 245,
+    "nR": 186
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "ruri",
+  "look": "soft",
+  "view": "+-30",
+  "worst": 14,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 14,
+    "dv": 7,
+    "area": 0.75,
+    "dAng": 4,
+    "nL": 992,
+    "nR": 742
+   },
+   {
+    "strong": true,
+    "v": -0.59,
+    "du": 0,
+    "dv": 2,
+    "area": 1.09,
+    "dAng": 0,
+    "nL": 45,
+    "nR": 49
+   },
+   {
+    "strong": true,
+    "v": -0.4,
+    "du": 0,
+    "dv": 1,
+    "area": 1.18,
+    "dAng": 4,
+    "nL": 66,
+    "nR": 78
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -9,
+    "dv": 1,
+    "area": 1.05,
+    "dAng": 30,
+    "nL": 102,
+    "nR": 107
+   },
+   {
+    "strong": true,
+    "v": 0.48,
+    "du": -5,
+    "dv": -2,
+    "area": 0.51,
+    "dAng": -1,
+    "nL": 321,
+    "nR": 163
+   },
+   {
+    "strong": true,
+    "v": -0.24,
+    "du": -31,
+    "dv": 69,
+    "area": 2.4,
+    "dAng": 64,
+    "nL": 42,
+    "nR": 101
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "ruri",
+  "look": "soft",
+  "view": "+-45",
+  "worst": 14,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 14,
+    "dv": 8,
+    "area": 0.75,
+    "dAng": 4,
+    "nL": 1105,
+    "nR": 833
+   },
+   {
+    "strong": true,
+    "v": -0.59,
+    "du": -1,
+    "dv": 2,
+    "area": 1.13,
+    "dAng": 4,
+    "nL": 46,
+    "nR": 52
+   },
+   {
+    "strong": true,
+    "v": -0.4,
+    "du": -2,
+    "dv": 1,
+    "area": 1.18,
+    "dAng": 4,
+    "nL": 72,
+    "nR": 85
+   },
+   {
+    "strong": true,
+    "v": -0.21,
+    "du": -11,
+    "dv": 0,
+    "area": 0.88,
+    "dAng": 19,
+    "nL": 121,
+    "nR": 106
+   },
+   {
+    "strong": true,
+    "v": 0.48,
+    "du": -6,
+    "dv": 0,
+    "area": 0.66,
+    "dAng": -2,
+    "nL": 310,
+    "nR": 204
+   },
+   {
+    "strong": true,
+    "v": 0.52,
+    "du": -3,
+    "dv": -6,
+    "area": 0.76,
+    "dAng": -5,
+    "nL": 78,
+    "nR": 59
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "ruri",
+  "look": "normal",
+  "view": "front",
+  "worst": 12,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.52,
+    "du": 7,
+    "dv": 7,
+    "area": 0.73,
+    "dAng": 5,
+    "nL": 545,
+    "nR": 399
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -12,
+    "dv": 2,
+    "area": 1.15,
+    "dAng": 41,
+    "nL": 75,
+    "nR": 86
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "ruri",
+  "look": "normal",
+  "view": "+-30",
+  "worst": 14,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 14,
+    "dv": 7,
+    "area": 0.75,
+    "dAng": 4,
+    "nL": 992,
+    "nR": 742
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -11,
+    "dv": 2,
+    "area": 1.26,
+    "dAng": 25,
+    "nL": 102,
+    "nR": 129
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "ruri",
+  "look": "normal",
+  "view": "+-45",
+  "worst": 14,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 14,
+    "dv": 8,
+    "area": 0.75,
+    "dAng": 4,
+    "nL": 1105,
+    "nR": 833
+   },
+   {
+    "strong": true,
+    "v": -0.21,
+    "du": -12,
+    "dv": 1,
+    "area": 1.21,
+    "dAng": 20,
+    "nL": 109,
+    "nR": 132
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "ruri",
+  "look": "bold",
+  "view": "front",
+  "worst": 12,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.84,
+    "du": 0,
+    "dv": 1,
+    "area": 1,
+    "dAng": 0,
+    "nL": 295,
+    "nR": 296
+   },
+   {
+    "strong": true,
+    "v": -0.52,
+    "du": 7,
+    "dv": 7,
+    "area": 0.73,
+    "dAng": 5,
+    "nL": 545,
+    "nR": 399
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -12,
+    "dv": 2,
+    "area": 1.15,
+    "dAng": 41,
+    "nL": 75,
+    "nR": 86
+   },
+   {
+    "strong": true,
+    "v": 0.83,
+    "du": -1,
+    "dv": -5,
+    "area": 0.97,
+    "dAng": 5,
+    "nL": 869,
+    "nR": 847
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "ruri",
+  "look": "bold",
+  "view": "+-30",
+  "worst": 14,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.84,
+    "du": 0,
+    "dv": 1,
+    "area": 1,
+    "dAng": 0,
+    "nL": 384,
+    "nR": 384
+   },
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 14,
+    "dv": 7,
+    "area": 0.75,
+    "dAng": 4,
+    "nL": 992,
+    "nR": 742
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -11,
+    "dv": 2,
+    "area": 1.26,
+    "dAng": 25,
+    "nL": 102,
+    "nR": 129
+   },
+   {
+    "strong": true,
+    "v": 0.79,
+    "du": 1,
+    "dv": -1,
+    "area": 0.98,
+    "dAng": 0,
+    "nL": 1143,
+    "nR": 1115
+   },
+   {
+    "strong": true,
+    "v": -0.84,
+    "du": -1,
+    "dv": 3,
+    "area": 0.99,
+    "dAng": 2,
+    "nL": 117,
+    "nR": 116
+   },
+   {
+    "strong": true,
+    "v": 0.85,
+    "du": -3,
+    "dv": -9,
+    "area": 1.02,
+    "dAng": 3,
+    "nL": 323,
+    "nR": 331
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "ruri",
+  "look": "bold",
+  "view": "+-45",
+  "worst": 14,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.85,
+    "du": -1,
+    "dv": 1,
+    "area": 0.97,
+    "dAng": 0,
+    "nL": 391,
+    "nR": 379
+   },
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 14,
+    "dv": 8,
+    "area": 0.75,
+    "dAng": 4,
+    "nL": 1105,
+    "nR": 833
+   },
+   {
+    "strong": true,
+    "v": -0.21,
+    "du": -12,
+    "dv": 1,
+    "area": 1.21,
+    "dAng": 20,
+    "nL": 109,
+    "nR": 132
+   },
+   {
+    "strong": true,
+    "v": 0.79,
+    "du": 0,
+    "dv": -1,
+    "area": 0.95,
+    "dAng": -1,
+    "nL": 1164,
+    "nR": 1106
+   },
+   {
+    "strong": true,
+    "v": 0.79,
+    "du": -3,
+    "dv": -6,
+    "area": 0.98,
+    "dAng": 2,
+    "nL": 64,
+    "nR": 63
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "wakaba",
+  "look": "soft",
+  "view": "front",
+  "worst": 12,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.52,
+    "du": 7,
+    "dv": 7,
+    "area": 0.71,
+    "dAng": 6,
+    "nL": 495,
+    "nR": 352
+   },
+   {
+    "strong": true,
+    "v": -0.57,
+    "du": -1,
+    "dv": 0,
+    "area": 1,
+    "dAng": 1,
+    "nL": 44,
+    "nR": 44
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -12,
+    "dv": 0,
+    "area": 0.88,
+    "dAng": 46,
+    "nL": 75,
+    "nR": 66
+   },
+   {
+    "strong": true,
+    "v": 0.49,
+    "du": -6,
+    "dv": -3,
+    "area": 0.82,
+    "dAng": -7,
+    "nL": 178,
+    "nR": 146
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "wakaba",
+  "look": "soft",
+  "view": "+-30",
+  "worst": 14,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 14,
+    "dv": 7,
+    "area": 0.73,
+    "dAng": 4,
+    "nL": 901,
+    "nR": 661
+   },
+   {
+    "strong": true,
+    "v": -0.59,
+    "du": 0,
+    "dv": 2,
+    "area": 1.09,
+    "dAng": 0,
+    "nL": 45,
+    "nR": 49
+   },
+   {
+    "strong": true,
+    "v": -0.4,
+    "du": 0,
+    "dv": 1,
+    "area": 1.18,
+    "dAng": 4,
+    "nL": 66,
+    "nR": 78
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -9,
+    "dv": 1,
+    "area": 1.05,
+    "dAng": 30,
+    "nL": 102,
+    "nR": 107
+   },
+   {
+    "strong": true,
+    "v": 0.48,
+    "du": -6,
+    "dv": -2,
+    "area": 0.52,
+    "dAng": -1,
+    "nL": 302,
+    "nR": 156
+   },
+   {
+    "strong": true,
+    "v": -0.24,
+    "du": -31,
+    "dv": 69,
+    "area": 2.33,
+    "dAng": 66,
+    "nL": 42,
+    "nR": 98
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "wakaba",
+  "look": "soft",
+  "view": "+-45",
+  "worst": 13,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 13,
+    "dv": 7,
+    "area": 0.73,
+    "dAng": 4,
+    "nL": 1021,
+    "nR": 748
+   },
+   {
+    "strong": true,
+    "v": -0.59,
+    "du": -1,
+    "dv": 2,
+    "area": 1.13,
+    "dAng": 4,
+    "nL": 46,
+    "nR": 52
+   },
+   {
+    "strong": true,
+    "v": -0.4,
+    "du": -2,
+    "dv": 1,
+    "area": 1.18,
+    "dAng": 4,
+    "nL": 72,
+    "nR": 85
+   },
+   {
+    "strong": true,
+    "v": -0.21,
+    "du": -11,
+    "dv": 0,
+    "area": 0.88,
+    "dAng": 19,
+    "nL": 121,
+    "nR": 106
+   },
+   {
+    "strong": true,
+    "v": 0.48,
+    "du": -5,
+    "dv": 5,
+    "area": 0.17,
+    "dAng": 3,
+    "nL": 294,
+    "nR": 49
+   },
+   {
+    "strong": true,
+    "v": 0.52,
+    "du": -3,
+    "dv": -6,
+    "area": 0.78,
+    "dAng": -6,
+    "nL": 74,
+    "nR": 58
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "wakaba",
+  "look": "normal",
+  "view": "front",
+  "worst": 12,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.52,
+    "du": 7,
+    "dv": 7,
+    "area": 0.71,
+    "dAng": 6,
+    "nL": 495,
+    "nR": 352
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -12,
+    "dv": 2,
+    "area": 1.15,
+    "dAng": 41,
+    "nL": 75,
+    "nR": 86
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "wakaba",
+  "look": "normal",
+  "view": "+-30",
+  "worst": 14,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 14,
+    "dv": 7,
+    "area": 0.73,
+    "dAng": 4,
+    "nL": 901,
+    "nR": 661
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -11,
+    "dv": 2,
+    "area": 1.26,
+    "dAng": 25,
+    "nL": 102,
+    "nR": 129
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "wakaba",
+  "look": "normal",
+  "view": "+-45",
+  "worst": 13,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 13,
+    "dv": 7,
+    "area": 0.73,
+    "dAng": 4,
+    "nL": 1021,
+    "nR": 748
+   },
+   {
+    "strong": true,
+    "v": -0.21,
+    "du": -12,
+    "dv": 1,
+    "area": 1.21,
+    "dAng": 20,
+    "nL": 109,
+    "nR": 132
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "wakaba",
+  "look": "bold",
+  "view": "front",
+  "worst": 12,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.84,
+    "du": 0,
+    "dv": 1,
+    "area": 1,
+    "dAng": 0,
+    "nL": 295,
+    "nR": 296
+   },
+   {
+    "strong": true,
+    "v": -0.52,
+    "du": 7,
+    "dv": 7,
+    "area": 0.71,
+    "dAng": 6,
+    "nL": 495,
+    "nR": 352
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -12,
+    "dv": 2,
+    "area": 1.15,
+    "dAng": 41,
+    "nL": 75,
+    "nR": 86
+   },
+   {
+    "strong": true,
+    "v": 0.83,
+    "du": -1,
+    "dv": -5,
+    "area": 0.94,
+    "dAng": 3,
+    "nL": 758,
+    "nR": 710
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "wakaba",
+  "look": "bold",
+  "view": "+-30",
+  "worst": 14,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.84,
+    "du": 0,
+    "dv": 1,
+    "area": 1,
+    "dAng": 0,
+    "nL": 384,
+    "nR": 384
+   },
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 14,
+    "dv": 7,
+    "area": 0.73,
+    "dAng": 4,
+    "nL": 901,
+    "nR": 661
+   },
+   {
+    "strong": true,
+    "v": -0.22,
+    "du": -11,
+    "dv": 2,
+    "area": 1.26,
+    "dAng": 25,
+    "nL": 102,
+    "nR": 129
+   },
+   {
+    "strong": true,
+    "v": 0.79,
+    "du": 1,
+    "dv": -1,
+    "area": 0.92,
+    "dAng": 1,
+    "nL": 1021,
+    "nR": 937
+   },
+   {
+    "strong": true,
+    "v": -0.84,
+    "du": -1,
+    "dv": 3,
+    "area": 0.99,
+    "dAng": 2,
+    "nL": 117,
+    "nR": 116
+   },
+   {
+    "strong": true,
+    "v": 0.85,
+    "du": -3,
+    "dv": -9,
+    "area": 0.95,
+    "dAng": 3,
+    "nL": 288,
+    "nR": 273
+   }
+  ]
+ },
+ {
+  "animal": "cat",
+  "colour": "wakaba",
+  "look": "bold",
+  "view": "+-45",
+  "worst": 13,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": -0.85,
+    "du": -1,
+    "dv": 1,
+    "area": 0.97,
+    "dAng": 0,
+    "nL": 391,
+    "nR": 379
+   },
+   {
+    "strong": true,
+    "v": -0.51,
+    "du": 13,
+    "dv": 7,
+    "area": 0.73,
+    "dAng": 4,
+    "nL": 1021,
+    "nR": 748
+   },
+   {
+    "strong": true,
+    "v": -0.21,
+    "du": -12,
+    "dv": 1,
+    "area": 1.21,
+    "dAng": 20,
+    "nL": 109,
+    "nR": 132
+   },
+   {
+    "strong": true,
+    "v": 0.79,
+    "du": 0,
+    "dv": -1,
+    "area": 0.9,
+    "dAng": 1,
+    "nL": 1040,
+    "nR": 931
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "sakura",
+  "look": "soft",
+  "view": "front",
+  "worst": 0,
+  "lone": 0,
+  "pairs": []
+ },
+ {
+  "animal": "dog",
+  "colour": "sakura",
+  "look": "soft",
+  "view": "+-30",
+  "worst": 0,
+  "lone": 0,
+  "pairs": []
+ },
+ {
+  "animal": "dog",
+  "colour": "sakura",
+  "look": "soft",
+  "view": "+-45",
+  "worst": 0,
+  "lone": 0,
+  "pairs": []
+ },
+ {
+  "animal": "dog",
+  "colour": "sakura",
+  "look": "normal",
+  "view": "front",
+  "worst": 0,
+  "lone": 1,
+  "pairs": [
+   {
+    "v": 0.5,
+    "lone": "L",
+    "nL": 277
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "sakura",
+  "look": "normal",
+  "view": "+-30",
+  "worst": 0,
+  "lone": 1,
+  "pairs": [
+   {
+    "v": 0.5,
+    "lone": "L",
+    "nL": 377
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "sakura",
+  "look": "normal",
+  "view": "+-45",
+  "worst": 0,
+  "lone": 1,
+  "pairs": [
+   {
+    "v": 0.5,
+    "lone": "L",
+    "nL": 388
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "sakura",
+  "look": "bold",
+  "view": "front",
+  "worst": 46,
+  "lone": 2,
+  "pairs": [
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": -16,
+    "dv": 46,
+    "area": 1.78,
+    "dAng": 80,
+    "nL": 277,
+    "nR": 493
+   },
+   {
+    "v": 0.95,
+    "lone": "L",
+    "nL": 244
+   },
+   {
+    "v": 1.01,
+    "lone": "L",
+    "nL": 198
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "sakura",
+  "look": "bold",
+  "view": "+-30",
+  "worst": 48,
+  "lone": 2,
+  "pairs": [
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": -22,
+    "dv": 48,
+    "area": 1.75,
+    "dAng": 10,
+    "nL": 377,
+    "nR": 659
+   },
+   {
+    "v": 0.96,
+    "lone": "L",
+    "nL": 327
+   },
+   {
+    "v": 1.02,
+    "lone": "L",
+    "nL": 265
+   },
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": -2,
+    "dv": 42,
+    "area": 1,
+    "dAng": 27,
+    "nL": 99,
+    "nR": 99
+   },
+   {
+    "strong": true,
+    "v": 0.95,
+    "du": -10,
+    "dv": 4,
+    "area": 1.03,
+    "dAng": -1,
+    "nL": 92,
+    "nR": 95
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "sakura",
+  "look": "bold",
+  "view": "+-45",
+  "worst": 48,
+  "lone": 2,
+  "pairs": [
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": -23,
+    "dv": 48,
+    "area": 1.7,
+    "dAng": 15,
+    "nL": 388,
+    "nR": 661
+   },
+   {
+    "v": 0.96,
+    "lone": "L",
+    "nL": 330
+   },
+   {
+    "v": 1.02,
+    "lone": "L",
+    "nL": 269
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "ruri",
+  "look": "soft",
+  "view": "front",
+  "worst": 0,
+  "lone": 0,
+  "pairs": []
+ },
+ {
+  "animal": "dog",
+  "colour": "ruri",
+  "look": "soft",
+  "view": "+-30",
+  "worst": 0,
+  "lone": 0,
+  "pairs": []
+ },
+ {
+  "animal": "dog",
+  "colour": "ruri",
+  "look": "soft",
+  "view": "+-45",
+  "worst": 0,
+  "lone": 0,
+  "pairs": []
+ },
+ {
+  "animal": "dog",
+  "colour": "ruri",
+  "look": "normal",
+  "view": "front",
+  "worst": 0,
+  "lone": 1,
+  "pairs": [
+   {
+    "v": 0.5,
+    "lone": "L",
+    "nL": 321
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "ruri",
+  "look": "normal",
+  "view": "+-30",
+  "worst": 0,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": 8,
+    "dv": 1,
+    "area": 0.1,
+    "dAng": 0,
+    "nL": 443,
+    "nR": 45
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "ruri",
+  "look": "normal",
+  "view": "+-45",
+  "worst": 0,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": 9,
+    "dv": 1,
+    "area": 0.1,
+    "dAng": 2,
+    "nL": 455,
+    "nR": 47
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "ruri",
+  "look": "bold",
+  "view": "front",
+  "worst": 44,
+  "lone": 1,
+  "pairs": [
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": -16,
+    "dv": 44,
+    "area": 2.01,
+    "dAng": 50,
+    "nL": 321,
+    "nR": 645
+   },
+   {
+    "v": 0.95,
+    "lone": "L",
+    "nL": 661
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "ruri",
+  "look": "bold",
+  "view": "+-30",
+  "worst": 44,
+  "lone": 1,
+  "pairs": [
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": 8,
+    "dv": 1,
+    "area": 0.1,
+    "dAng": 0,
+    "nL": 443,
+    "nR": 45
+   },
+   {
+    "strong": true,
+    "v": 0.96,
+    "du": 1,
+    "dv": 1,
+    "area": 1,
+    "dAng": 0,
+    "nL": 872,
+    "nR": 873
+   },
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": -5,
+    "dv": 44,
+    "area": 2.27,
+    "dAng": 33,
+    "nL": 117,
+    "nR": 266
+   },
+   {
+    "v": 0.94,
+    "lone": "L",
+    "nL": 270
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "ruri",
+  "look": "bold",
+  "view": "+-45",
+  "worst": 1,
+  "lone": 0,
+  "pairs": [
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": 9,
+    "dv": 1,
+    "area": 0.1,
+    "dAng": 2,
+    "nL": 455,
+    "nR": 47
+   },
+   {
+    "strong": true,
+    "v": 0.96,
+    "du": 1,
+    "dv": 1,
+    "area": 1,
+    "dAng": 0,
+    "nL": 881,
+    "nR": 879
+   },
+   {
+    "strong": true,
+    "v": 0.93,
+    "du": -3,
+    "dv": 1,
+    "area": 0.64,
+    "dAng": 2,
+    "nL": 90,
+    "nR": 58
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "wakaba",
+  "look": "soft",
+  "view": "front",
+  "worst": 0,
+  "lone": 0,
+  "pairs": []
+ },
+ {
+  "animal": "dog",
+  "colour": "wakaba",
+  "look": "soft",
+  "view": "+-30",
+  "worst": 0,
+  "lone": 0,
+  "pairs": []
+ },
+ {
+  "animal": "dog",
+  "colour": "wakaba",
+  "look": "soft",
+  "view": "+-45",
+  "worst": 0,
+  "lone": 0,
+  "pairs": []
+ },
+ {
+  "animal": "dog",
+  "colour": "wakaba",
+  "look": "normal",
+  "view": "front",
+  "worst": 0,
+  "lone": 1,
+  "pairs": [
+   {
+    "v": 0.5,
+    "lone": "L",
+    "nL": 299
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "wakaba",
+  "look": "normal",
+  "view": "+-30",
+  "worst": 0,
+  "lone": 1,
+  "pairs": [
+   {
+    "v": 0.5,
+    "lone": "L",
+    "nL": 410
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "wakaba",
+  "look": "normal",
+  "view": "+-45",
+  "worst": 0,
+  "lone": 1,
+  "pairs": [
+   {
+    "v": 0.5,
+    "lone": "L",
+    "nL": 422
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "wakaba",
+  "look": "bold",
+  "view": "front",
+  "worst": 45,
+  "lone": 1,
+  "pairs": [
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": -16,
+    "dv": 45,
+    "area": 1.84,
+    "dAng": 44,
+    "nL": 299,
+    "nR": 551
+   },
+   {
+    "v": 0.95,
+    "lone": "L",
+    "nL": 541
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "wakaba",
+  "look": "bold",
+  "view": "+-30",
+  "worst": 47,
+  "lone": 2,
+  "pairs": [
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": -22,
+    "dv": 47,
+    "area": 1.8,
+    "dAng": 14,
+    "nL": 410,
+    "nR": 738
+   },
+   {
+    "v": 0.96,
+    "lone": "L",
+    "nL": 725
+   },
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": -5,
+    "dv": 44,
+    "area": 2.05,
+    "dAng": 32,
+    "nL": 109,
+    "nR": 223
+   },
+   {
+    "v": 0.95,
+    "lone": "L",
+    "nL": 227
+   }
+  ]
+ },
+ {
+  "animal": "dog",
+  "colour": "wakaba",
+  "look": "bold",
+  "view": "+-45",
+  "worst": 47,
+  "lone": 1,
+  "pairs": [
+   {
+    "strong": true,
+    "v": 0.5,
+    "du": -23,
+    "dv": 47,
+    "area": 1.75,
+    "dAng": 17,
+    "nL": 422,
+    "nR": 738
+   },
+   {
+    "v": 0.97,
+    "lone": "L",
+    "nL": 729
+   }
+  ]
+ }
+]

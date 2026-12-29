@@ -82,33 +82,34 @@ describe('cadence', () => {
   });
 });
 
-describe('the hall with the fitting booth', () => {
-  it('the hero can walk from the booth exit to the rocket (the booth and the desks leave a corridor)', async () => {
+describe('the hall with the booth on the dais swap (TEMPLE-START.md section 18)', () => {
+  it('the hero can walk from the booth exit (on its deck) to the swap stand spot: the booth solids leave the way out free', async () => {
     const { HALL, isWalkable } = await import('./hall');
+    const { SWAP_AT, SWAP_STAND } = await import('./swap');
     const { BOOTH_SOLIDS, BOOTH_EXIT } = await import('@/components/temple/fp/fittingRoom');
-    const A = { ...HALL, solids: [...HALL.solids, ...BOOTH_SOLIDS] };
+    // the booth is up: the dais' solid is gone, the booth's three round solids stand in its place
+    const A = { ...HALL, solids: [...HALL.solids.filter((x) => !(x.x === SWAP_AT.x && x.z === SWAP_AT.z)), ...BOOTH_SOLIDS] };
     const R = 0.34, N = 0.05, x0 = -2.8, z0 = -12.5, nx = Math.round(5.6 / N), nz = Math.round(24 / N);
     const ok = (i: number, j: number) => isWalkable(A, x0 + i * N, z0 + j * N, R);
     const si = Math.round((BOOTH_EXIT.x - x0) / N), sj = Math.round((BOOTH_EXIT.z - z0) / N);
     expect(ok(si, sj)).toBe(true);
-    const seen = new Set<number>([si * 10000 + sj]); const q: [number, number][] = [[si, sj]]; let minZ = 99;
+    const seen = new Set<number>([si * 10000 + sj]); const q: [number, number][] = [[si, sj]];
     while (q.length) {
-      const [i, j] = q.pop()!; minZ = Math.min(minZ, z0 + j * N);
+      const [i, j] = q.pop()!;
       for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a > nx || b > nz) continue; const k = a * 10000 + b; if (seen.has(k) || !ok(a, b)) continue; seen.add(k); q.push([a, b]); }
     }
-    expect(minZ).toBeLessThan(-5); // the dais rim (the rocket's stand) is reached
+    const ti = Math.round((SWAP_STAND.x - x0) / N), tj = Math.round((SWAP_STAND.z - z0) / N);
+    expect(seen.has(ti * 10000 + tj)).toBe(true);
+    // the exit is on the deck (inside the pit's circle) and the stand spot outside it
+    const { CUT_R } = await import('./swap');
+    expect(Math.hypot(BOOTH_EXIT.x - SWAP_AT.x, BOOTH_EXIT.z - SWAP_AT.z)).toBeLessThan(CUT_R);
+    expect(Math.hypot(SWAP_STAND.x - SWAP_AT.x, SWAP_STAND.z - SWAP_AT.z)).toBeGreaterThan(CUT_R);
   });
-});
-
-describe('the booth and the overhead follow camera', () => {
-  it('hides the booth while the dome is between the camera and the walker or the camera is inside it, not at the curtain', async () => {
-    const { boothInTheWay } = await import('@/components/temple/fp/fittingRoom');
-    // the recorded follow camera: y 4.77, 6.4 north of the hero (hero z 5.2 / 4.2 / 0.8 / -2.5 / -5 -> cam z 11.6 / 10.0 / 7.2 / 4.4 / 1.4)
-    expect(boothInTheWay(0, 4.77, 11.6, 0, 5.2)).toBe(false); // the hero steps out of the booth: the booth stays
-    expect(boothInTheWay(0, 4.77, 10.6, 0, 4.2)).toBe(false); // at the curtain (the walkers' solids keep them out of z < 3.4)
-    expect(boothInTheWay(0, 4.77, 7.2, 0, 0.8)).toBe(true); // the dome stands between
-    expect(boothInTheWay(0, 4.77, 4.4, 0, -2.5)).toBe(true); // the camera is inside the box
-    expect(boothInTheWay(0, 4.77, 1.4, 0, -5)).toBe(false); // the camera has left the box to the south
-    expect(boothInTheWay(2.6, 4.77, 7.2, 2.6, 0.8)).toBe(false); // beside the booth: nothing in the way
+  it('while a swap runs the whole pit is a solid: a walker is pushed out of the hole', async () => {
+    const { HALL, settle } = await import('./hall');
+    const { SWAP_AT, HOLE_SOLID_R } = await import('./swap');
+    const A = { ...HALL, solids: [...HALL.solids.filter((x) => !(x.x === SWAP_AT.x && x.z === SWAP_AT.z)), { x: SWAP_AT.x, z: SWAP_AT.z, r: HOLE_SOLID_R }] };
+    const p = settle(A, SWAP_AT.x, SWAP_AT.z + 1.0, 0.32);
+    expect(Math.hypot(p.x - SWAP_AT.x, p.z - SWAP_AT.z)).toBeGreaterThanOrEqual(HOLE_SOLID_R + 0.32 - 0.02);
   });
 });

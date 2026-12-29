@@ -1,8 +1,8 @@
 {
  "dog": {
-  "maxInside": 115,
-  "maxDepth": 0.11247708046214189,
-  "maxPct": 1.421156697973307,
+  "maxInside": 107,
+  "maxDepth": 0.11215263026951616,
+  "maxPct": 1.3222936233316855,
   "maxFlipPct": 20.708446866485012,
   "maxFlipped": 152,
   "hemTris": 734,
@@ -23,9 +23,9 @@
   }
  },
  "cat": {
-  "maxInside": 274,
-  "maxDepth": 0.08549553850064207,
-  "maxPct": 3.5915585266745316,
+  "maxInside": 254,
+  "maxDepth": 0.08489233231687554,
+  "maxPct": 3.32940096998296,
   "maxFlipPct": 12.42015613910575,
   "maxFlipped": 175,
   "hemTris": 1409,
@@ -46,9 +46,9 @@
   }
  },
  "rabbit": {
-  "maxInside": 179,
-  "maxDepth": 0.045419344005224516,
-  "maxPct": 2.3249772697752955,
+  "maxInside": 172,
+  "maxDepth": 0.04533645003425235,
+  "maxPct": 2.2340563709572674,
   "maxFlipPct": 14.174757281553399,
   "maxFlipped": 146,
   "hemTris": 1030,
@@ -69,9 +69,9 @@
   }
  },
  "sheep": {
-  "maxInside": 16,
-  "maxDepth": 0.013021840869606782,
-  "maxPct": 0.15585427625170464,
+  "maxInside": 8,
+  "maxDepth": 0.0025444788677394525,
+  "maxPct": 0.07792713812585232,
   "maxFlipPct": 16.7621776504298,
   "maxFlipped": 117,
   "hemTris": 698,
@@ -92,9 +92,9 @@
   }
  },
  "wolf": {
-  "maxInside": 851,
-  "maxDepth": 0.0665226750940926,
-  "maxPct": 9.949725242604934,
+  "maxInside": 816,
+  "maxDepth": 0.0664733388242763,
+  "maxPct": 9.540512101017187,
   "maxFlipPct": 8.911483253588516,
   "maxFlipped": 149,
   "hemTris": 1672,
@@ -115,9 +115,9 @@
   }
  },
  "deer": {
-  "maxInside": 141,
-  "maxDepth": 0.04157896385649207,
-  "maxPct": 1.8074605819766696,
+  "maxInside": 126,
+  "maxDepth": 0.03576178519222928,
+  "maxPct": 1.6151775413408538,
   "maxFlipPct": 8.98661567877629,
   "maxFlipped": 94,
   "hemTris": 1046,
@@ -138,9 +138,9 @@
   }
  },
  "hamster": {
-  "maxInside": 141,
-  "maxDepth": 0.042042551138511186,
-  "maxPct": 1.7720246323991453,
+  "maxInside": 138,
+  "maxDepth": 0.04171034239460114,
+  "maxPct": 1.7343219806459722,
   "maxFlipPct": 10.103092783505154,
   "maxFlipped": 98,
   "hemTris": 970,
@@ -161,9 +161,9 @@
   }
  },
  "koala": {
-  "maxInside": 152,
-  "maxDepth": 0.0872913449675431,
-  "maxPct": 1.391049693419969,
+  "maxInside": 146,
+  "maxDepth": 0.08745090924684285,
+  "maxPct": 1.3361398371007596,
   "maxFlipPct": 10,
   "maxFlipped": 71,
   "hemTris": 710,
