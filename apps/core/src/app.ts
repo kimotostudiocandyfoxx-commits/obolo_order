@@ -199,7 +199,10 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     return aroundFriends({ ...wd, db }, requireViewer(req).id, q.planet, q.limit ?? 100);
   });
   // person oshi (migration 0025): follow another member, quietly (SEED-PLAN.md section 9)
-  app.get('/v1/me/oshi', { preHandler: [authed, planetsGate] }, async (req) => listOshiPeople({ ...wd, db }, requireViewer(req).id));
+  app.get('/v1/me/oshi', { preHandler: [authed, planetsGate] }, async (req) => {
+    const q = z.object({ limit: z.coerce.number().int().min(1).max(200).optional(), cursor: z.string().max(8).optional() }).parse(req.query);
+    return listOshiPeople({ ...wd, db }, requireViewer(req).id, q);
+  });
   app.put('/v1/me/oshi/:userId', { preHandler: [authed, planetsGate] }, async (req) => {
     const p = z.object({ userId: Id }).parse(req.params);
     const v = requireViewer(req);

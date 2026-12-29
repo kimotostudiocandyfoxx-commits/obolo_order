@@ -71,8 +71,10 @@ export type PlazaPatchBody = z.infer<typeof PlazaPatchBody>;
  * member, so the rider is drawn without a second request), the works still flying (younger than 88 h, newest first) and how many works are inside (capped at 88). Works older than 88 h are
  * in the friend's room: GET /v1/plazas/:userId/:planet/works. Strangers, blocked members, closed accounts and (outside the core-test environment) test rows never appear.
  */
-/** a member may oshi at most this many people (the app's number; genre oshi is 8) */
-export const OSHI_PEOPLE_MAX = 88;
+/** a member may oshi at most this many people (owner 2026-12-29: 8888; genre oshi is 8) */
+export const OSHI_PEOPLE_MAX = 8888;
+/** GET /v1/me/oshi page size (default / largest) */
+export const OSHI_PAGE = { default: 100, max: 200 } as const;
 /** how this member is around the viewer: a mutual `friend`, or a person the viewer follows (`oshi`). A friend is always `friend` (as in the old API, a dachi is in the 推し list by themselves). */
 export const AROUND_RELATIONS = ['friend', 'oshi'] as const;
 export const AroundRelation = z.enum(AROUND_RELATIONS);
@@ -94,5 +96,5 @@ export type AroundDto = z.infer<typeof AroundDto>;
 /** GET /v1/me/oshi: the viewer's oshi people (friends first, 'in by themselves', then the people followed, newest first, as the old API's oshiList; no ranking); `open` = their plaza is open to the viewer right now (a person who turned ダチのみ on stays in the list, greyed, and shows nothing) */
 export const OshiPersonDto = z.object({ userId: z.guid(), displayName: z.string(), memberColor: MemberColorId.nullable(), ...LookFields, open: z.boolean(), friend: z.boolean() });
 export type OshiPersonDto = z.infer<typeof OshiPersonDto>;
-export const OshiPeopleDto = z.object({ items: z.array(OshiPersonDto), max: z.number().int() });
+export const OshiPeopleDto = z.object({ items: z.array(OshiPersonDto), max: z.number().int(), /** the position of the next page (null = the end); newest added first, stable */ nextCursor: z.string().nullable() });
 export type OshiPeopleDto = z.infer<typeof OshiPeopleDto>;

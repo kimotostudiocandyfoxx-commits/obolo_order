@@ -11,3 +11,5 @@ CREATE TABLE member_oshi (
 );
 -- only the owner of the row ever reads it by user_id (the PK); the reverse lookup (who oshis X) is used by account deletion only
 CREATE INDEX member_oshi_oshi_idx ON member_oshi (oshi_id);
+-- the list (newest added first, stable, paged) and the 10-minute rate count read one member's rows in this order: one index range scan, up to 8888 rows per member
+CREATE INDEX member_oshi_user_new_idx ON member_oshi (user_id, created_at DESC, oshi_id DESC);

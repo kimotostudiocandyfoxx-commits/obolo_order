@@ -83,9 +83,9 @@ describe('around my tree (Jupiter): the viewer\'s friends and oshi people, never
     for (const k of NOT_AROUND) expect(m.has(k)).toBe(false);
   });
   it('a friend of a friend is not mine: a stranger\'s own tree shows only their friends', async () => {
-    expect([...byKey(await around(id('aoi'))).keys()].sort()).toEqual(['nagi', 'viewer']); // nagi = friend, viewer = oshi'd by aoi
-    expect([...byKey(await around(id('mei'))).keys()].sort()).toEqual(['kana', 'viewer']);
-    expect([...byKey(await around(id('mio'))).keys()].sort()).toEqual(['haru', 'kuro', 'sola', 'viewer']);
+    expect([...byKey(await around(id('aoi'))).keys()].sort()).toEqual(['nagi']); // nagi = friend; the viewer is oshi'd by aoi but has no work flying, so nobody is loaded
+    expect([...byKey(await around(id('mei'))).keys()].sort()).toEqual(['kana']);
+    expect([...byKey(await around(id('mio'))).keys()].sort()).toEqual(['haru', 'kuro', 'sola', 'viewer']); // friends always (viewer, sola, haru), then the oshi person who has a work flying (kuro)
     expect(byKey(await around(V)).has('aoi')).toBe(false); // nagi is my friend, aoi is nagi's
   });
   it('the 12 members of group F are all friends in BOTH directions (a one-way row is not a friend)', async () => {

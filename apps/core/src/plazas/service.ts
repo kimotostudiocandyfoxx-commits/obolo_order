@@ -8,8 +8,7 @@ import { recordEvent } from '../obs/events';
 import { effectiveFriendsOnly, mayEnter, viewerRelation } from '../relation';
 import { insideCount, listFlying, listInside, type WorksDeps } from '../works/service';
 import { lookOfRow } from '../chat/look';
-import { activeOshiIds } from '../oshi/service';
-import { memberOshi } from '../db/schema-collect';
+import { oshiWithFlying } from '../oshi/service';
 
 export interface PlazaDeps extends WorksDeps {
   db: Db;
@@ -130,7 +129,6 @@ export async function aroundFriends(d: PlazaDeps, viewerId: string, planet: Plan
     .innerJoin(users, eq(users.id, friendships.friendId))
     .where(and(eq(friendships.userId, viewerId), eq(friendships.status, 'mutual'), eq(users.status, 'active'), guard))
     .orderBy(asc(friendships.createdAt), asc(friendships.friendId));
-  const oshiIds = new Set(await activeOshiIds(d, viewerId));
   const now = d.clock();
   const items: AroundDto['members'] = [];
   const seen = new Set<string>();
@@ -147,18 +145,11 @@ export async function aroundFriends(d: PlazaDeps, viewerId: string, planet: Plan
     if ((await viewerRelation(d.db, viewerId, u.id)) !== 'dachi') continue;
     await push(u, 'friend');
   }
-  // then the people the viewer oshi'd (newest first, like the old API): only while their plaza is open to the viewer; a stranger who is NOT oshi'd never gets here
-  if (oshiIds.size) {
-    const orows = await d.db
-      .select({ u: users })
-      .from(memberOshi)
-      .innerJoin(users, eq(users.id, memberOshi.oshiId))
-      .where(and(eq(memberOshi.userId, viewerId), eq(users.status, 'active'), guard))
-      .orderBy(desc(memberOshi.createdAt), desc(memberOshi.oshiId));
-    for (const { u } of orows) {
-      if (seen.has(u.id) || !oshiIds.has(u.id) || items.length >= limit) continue;
-      await push(u, 'oshi');
-    }
+  // then the people the viewer oshi'd who have a work flying here (newest post first; one grouped query, then at most `limit` members are loaded; only while their plaza is open to the viewer; a stranger who is NOT oshi'd never gets here)
+  const ids = (await oshiWithFlying(d, viewerId, planet, limit - items.length)).filter((i) => !seen.has(i));
+  if (ids.length) {
+    const byId = new Map((await d.db.select().from(users).where(inArray(users.id, ids))).map((u) => [u.id, u] as const));
+    for (const i of ids) { const u = byId.get(i); if (u) await push(u, 'oshi'); }
   }
   return { planet, members: items };
 }
