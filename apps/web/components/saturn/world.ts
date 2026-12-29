@@ -31,7 +31,7 @@ export function updateSky(sky: THREE.Mesh, cam: THREE.PerspectiveCamera) { const
 
 /** dunes: soft swells, flat under every record, lilac dusk far away (vertex colours + the sand tile) */
 function dunes(): THREE.Mesh {
-  const N = 80, S = 440; const g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position; const cs = new Float32Array(p.count * 3); const c = new THREE.Color(), a = new THREE.Color('#fbe9bd'), b = new THREE.Color('#f0cf93'), d = new THREE.Color('#e3c9dd');
+  const N = 60, S = 440; const g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position; const cs = new Float32Array(p.count * 3); const c = new THREE.Color(), a = new THREE.Color('#fbe9bd'), b = new THREE.Color('#f0cf93'), d = new THREE.Color('#e3c9dd');
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i); let flat = 1; for (const pl of ALL_PLATES) { const r = Math.hypot(x - pl.cx, z - pl.cz); flat = Math.min(flat, Math.max(0, (r - pl.R - 1.5) / 7)); }
     const far = Math.min(1, Math.max(0, (Math.hypot(x, z) - 70) / 140)); const sw = Math.sin(x * 0.045 + 1.3) * Math.cos(z * 0.037) * 1.5 + Math.sin(x * 0.09 + z * 0.07) * 0.6; p.setY(i, sw * flat * (0.4 + far * 1.4) - 0.02);
