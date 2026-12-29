@@ -58,8 +58,10 @@ export function attachGlasses(root: THREE.Object3D, form: string, over: Partial<
   const useAsset = () => { if (procOnly()) return Promise.resolve(false); return loadGlassesAsset().then((src) => {
     const a = src.clone(true); const w = 2 * (t.ex * width + er) * (t.scale ?? 1); a.scale.set(w, w, w * 0.45); /* shorter temple arms: the faces are small round blobs, long arms would float beside the head */ const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), nAvg); a.quaternion.copy(q); a.position.copy(mid0).addScaledVector(nAvg, er * (t.push ?? 0.4));
     a.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const old = m.material as THREE.MeshStandardMaterial; m.material = new THREE.MeshLambertMaterial({ map: old.map, side: THREE.DoubleSide }); m.frustumCulled = false; });
-    for (const c of procParts) { g.remove(c); } g.add(a); g.userData.asset = true; return true; }).catch(() => false); };
+    for (const c of procParts) { g.remove(c); } g.add(a); g.userData.asset = true; return true; }).catch(() => { assetP = null; return false; /* a failed fetch must not stay cached: the next glasses retries */ }); };
+  // the procedural pair is only the FALLBACK: while the real asset is loading it stays hidden (so the old procedural look never flashes on a slow network), it is shown only when the asset failed or ?glasses=proc
+  if (!procOnly()) for (const c of procParts) c.visible = false;
   // convert the layout from the mount-root frame to the carrier frame
-  const m = new THREE.Matrix4().multiplyMatrices(toCarrier, root.matrixWorld); g.applyMatrix4(m); carrier.add(g); g.userData.eyeCentre = mid.clone().applyMatrix4(m); g.userData.er = er; g.userData.ready = useAsset();
+  const m = new THREE.Matrix4().multiplyMatrices(toCarrier, root.matrixWorld); g.applyMatrix4(m); carrier.add(g); g.userData.eyeCentre = mid.clone().applyMatrix4(m); g.userData.er = er; g.userData.ready = useAsset().then((ok) => { if (!ok) for (const c of procParts) c.visible = true; return ok; });
   return g;
 }
