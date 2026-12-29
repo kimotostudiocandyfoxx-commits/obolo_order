@@ -9,6 +9,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { tintsOf } from '@/lib/profile/recolourAnimal';
+import { DEFAULT_ROBE, isRobeId, robeHem, type RobeId } from '@/lib/profile/robePattern';
 import { LOOK_IDS, recolourTintsFor, resolveTint, type LookId } from '@/lib/profile/looksOverlay';
 import { createAnimalMaterial, REGION_NAMES, type Tint } from '@/lib/animal3d/animalMaterial';
 import { createRigPlayer, type RigPlayer } from '@/lib/animal3d-rig/rigPlayer';
@@ -59,7 +60,7 @@ export function loadAnimalProto(animal: ProfileAnimalId, base: string = ANIMAL3D
 /** drops every cached prototype (tests / memory pressure); live instances keep working until disposed */
 export function disposeAnimalProtos() { for (const p of protos.values()) void p.then((x) => { x.mesh.geometry.dispose(); x.map.dispose(); x.maskA.dispose(); x.maskB.dispose(); x.maskC.dispose(); }).catch(() => {}); protos.clear(); }
 
-export type AvatarStyle = { colour: MemberColorId; look: LookId | null; robe: string | null };
+export type AvatarStyle = { colour: MemberColorId; look: LookId | null; robe: RobeId };
 export type AvatarModel = {
   animal: ProfileAnimalId;
   /** the figure: add to a scene; 1.0 unit tall, feet on y = 0 (a clone of the prototype scene: own skeleton) */
@@ -67,7 +68,7 @@ export type AvatarModel = {
   /** the skinned / plain mesh of this instance */
   mesh: THREE.Mesh;
   material: ReturnType<typeof createAnimalMaterial>;
-  /** switch the member colour, the look and the robe pattern without rebuilding (the look textures are fetched on first use); resolves when the look is ready. `robe` is the fitting room's robe pattern id: stored in `style` and passed on (the robe pattern lane hooks `applyRobe`). */
+  /** switch the member colour, the look and the robe pattern (classic | whitish | ombre; absent / unknown = classic) without rebuilding (the look textures are fetched on first use); resolves when the look is ready. */
   setStyle(colour: MemberColorId, look?: LookId | null, robe?: string | null): Promise<void>;
   /** the last style handed to setStyle */
   style: AvatarStyle;
@@ -80,13 +81,9 @@ export type AvatarModel = {
   dispose(): void;
 };
 
-export type InstanceOpts = {
-  /** called by setStyle after the colour / look are applied: the robe-pattern hook (the fitting-room robe lane). Default: none (robe is stored only). */
-  applyRobe?: (m: AvatarModel, robe: string | null) => void;
-};
 
 /** a new avatar of a loaded prototype: own skeleton + own material, shared geometry and textures */
-export function instantiateAvatar(p: AnimalProto, o: InstanceOpts = {}): AvatarModel {
+export function instantiateAvatar(p: AnimalProto): AvatarModel {
   const sc = cloneSkinned(p.scene) as THREE.Group; let m: THREE.Mesh | null = null; sc.traverse((ob) => { if ((ob as THREE.Mesh).isMesh && !m) m = ob as THREE.Mesh; });
   const mesh = m as unknown as THREE.Mesh;
   const material = createAnimalMaterial({ map: p.map, maskA: p.maskA, maskB: p.maskB, maskC: p.maskC, stats: p.stats, outline: p.outline });
@@ -95,10 +92,11 @@ export function instantiateAvatar(p: AnimalProto, o: InstanceOpts = {}): AvatarM
   const getLook = (l: LookId) => (p.lookTex[l] ??= Promise.all([loadTex(`${p.base}/${p.animal}.look-${l}.A.png`).catch(() => null), p.looksMeta?.looks[l]?.tint ? loadTex(`${p.base}/${p.animal}.look-${l}.B.png`).catch(() => null) : Promise.resolve(null)]).then(([ovA, ovB]) => ({ ovA, ovB })));
   let stamp = 0;
   const model: AvatarModel = {
-    animal: p.animal, root: sc, mesh, material, triangles: p.triangles, skinned: !!rig, rig, style: { colour: 'sakura', look: null, robe: null },
-    async setStyle(colour, look = null, robe = null) {
-      const my = ++stamp; const tints = tintsOf(p.animal, colour); model.style = { colour, look: look && LOOK_IDS.includes(look) ? look : null, robe };
-      o.applyRobe?.(model, robe);
+    animal: p.animal, root: sc, mesh, material, triangles: p.triangles, skinned: !!rig, rig, style: { colour: 'sakura', look: null, robe: DEFAULT_ROBE },
+    async setStyle(colour, look = null, robeIn = null) {
+      // robe pattern (lib/profile/robePattern, the robe lane): the tints of the pattern + the ombre hem uniform; unknown id = classic
+      const robe: RobeId = isRobeId(robeIn) ? robeIn : DEFAULT_ROBE; const classic = tintsOf(p.animal, colour);
+      const my = ++stamp; const tints = tintsOf(p.animal, colour, robe); model.style = { colour, look: look && LOOK_IDS.includes(look) ? look : null, robe }; material.setRobeHem(robeHem(classic, robe));
       if (!look || !LOOK_IDS.includes(look)) { material.setTints(tints); material.setLook(null); return; }
       const tx = await getLook(look); if (my !== stamp) return;
       const rt = recolourTintsFor(p.animal, look, tints);
@@ -117,8 +115,8 @@ export function instantiateAvatar(p: AnimalProto, o: InstanceOpts = {}): AvatarM
 }
 
 /** load (or reuse) the prototype and make one avatar; optionally apply a style at once. THE entry point for every screen. */
-export async function loadAvatarModel(animal: ProfileAnimalId, o: InstanceOpts & { base?: string; style?: { colour: MemberColorId; look?: LookId | null; robe?: string | null } } = {}): Promise<AvatarModel> {
-  const model = instantiateAvatar(await loadAnimalProto(animal, o.base), o);
+export async function loadAvatarModel(animal: ProfileAnimalId, o: { base?: string; style?: { colour: MemberColorId; look?: LookId | null; robe?: string | null } } = {}): Promise<AvatarModel> {
+  const model = instantiateAvatar(await loadAnimalProto(animal, o.base));
   if (o.style) await model.setStyle(o.style.colour, o.style.look ?? null, o.style.robe ?? null);
   return model;
 }

@@ -1,6 +1,7 @@
 import { DEFAULT_AVATAR, STEPS, isStepId, resumeStep, withDefaults, initialState, type Avatar, type StartState } from './flow';
 import { isProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { isLookId } from '@/lib/profile/looksOverlay';
+import { isRobeId } from '@/lib/profile/robePattern';
 import { isMemberColorId } from '@/lib/planet/memberColor';
 import { checkName } from '@/lib/profile/flow';
 
@@ -11,7 +12,7 @@ import { checkName } from '@/lib/profile/flow';
 export const KEY = 'obolo.templestart.v1';
 export type Saved = { v: 1; step: StartState['step']; name: string; received: boolean; avatar: Avatar | null; dressed: boolean };
 export const toSaved = (s: StartState): Saved => ({ v: 1, step: s.step, name: s.name, received: s.received, avatar: s.avatar, dressed: s.dressed });
-export const isAvatar = (a: unknown): a is Avatar => !!a && typeof a === 'object' && isProfileAnimalId((a as Avatar).animal) && isMemberColorId((a as Avatar).colour) && isLookId((a as Avatar).look);
+export const isAvatar = (a: unknown): a is Avatar => !!a && typeof a === 'object' && isProfileAnimalId((a as Avatar).animal) && isMemberColorId((a as Avatar).colour) && isLookId((a as Avatar).look) && ((a as Avatar).robe === undefined || isRobeId((a as Avatar).robe));
 /** a stored value that cannot be trusted (old, edited, from another build) is ignored: the story begins at the gate */
 export function parseSaved(raw: string | null): Saved | null {
   if (!raw) return null;

@@ -18,11 +18,12 @@ import { loadAnimal3d, type Animal3d } from '@/lib/animal3d/loadAnimal';
 import { PROFILE_ANIMAL_IDS, isProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { isMemberColorId } from '@/lib/planet/memberColor';
 import { LOOK_IDS } from '@/lib/profile/looksOverlay';
+import { isRobeId, type RobeId } from '@/lib/profile/robePattern';
 import { CREAM, FONT, INK } from '@/components/moon/art';
 import { FpControls, newInp } from './fp/FpControls';
 import { FittingUi, type TabId } from './fp/FittingUi';
 import { MonbanDialog } from './fp/MonbanDialog';
-import { BOOTH_EXIT, BOOTH_FRONT, BOOTH_SOLIDS, ROOM_AT, buildBooth, buildRoom, type Booth, type Room } from './fp/fittingRoom';
+import { BOOTH_EXIT, BOOTH_FRONT, boothInTheWay, BOOTH_SOLIDS, ROOM_AT, buildBooth, buildRoom, type Booth, type Room } from './fp/fittingRoom';
 import { Unsupported3d } from '@/components/common/Unsupported3d';
 import { browserCanvas, checkGl } from '@/lib/gl/support';
 import { reportGl } from '@/lib/gl/report';
@@ -60,7 +61,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const [st, setSt] = useState<StartState>(() => {
     if (params.get('fresh') === '1') clearSaved(store);
     // QA / recordings: ?animal=dog&colour=sky&look=soft sets the avatar of a start at a later step (the walking comparison: lib/temple/walkRig.ts)
-    const qa: Avatar = { animal: isProfileAnimalId(params.get('animal')) ? (params.get('animal') as Avatar['animal']) : DEFAULT_AVATAR.animal, colour: isMemberColorId(params.get('colour')) ? (params.get('colour') as Avatar['colour']) : DEFAULT_AVATAR.colour, look: (LOOK_IDS as readonly string[]).includes(params.get('look') ?? '') ? (params.get('look') as Avatar['look']) : DEFAULT_AVATAR.look };
+    const qa: Avatar = { animal: isProfileAnimalId(params.get('animal')) ? (params.get('animal') as Avatar['animal']) : DEFAULT_AVATAR.animal, colour: isMemberColorId(params.get('colour')) ? (params.get('colour') as Avatar['colour']) : DEFAULT_AVATAR.colour, look: (LOOK_IDS as readonly string[]).includes(params.get('look') ?? '') ? (params.get('look') as Avatar['look']) : DEFAULT_AVATAR.look, ...(isRobeId(params.get('robe')) ? { robe: params.get('robe') as RobeId } : {}) };
     if (initialStep && isStepId(initialStep)) return withDefaults({ ...initialState(), step: initialStep, ...(initialStep === 'fitting' ? { draft: qa } : { avatar: qa }) });
     return loadSaved(store);
   });
@@ -160,7 +161,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         onLaunchState: (a) => setLaunching(a),
         // the seam: the host takes over (the Moon would open the planet chooser here); the prototype shows its closing card under the brush cover and lifts the cover onto it
         onLaunchComplete: () => { setDone(true); onLaunched?.(); void getBrushCover()?.animate(1, 0, 1500); return true; },
-        camBlend: (dt, follow) => frameCam(dt, follow, fpa, lim),
+        camBlend: (dt, follow) => { /* ?boothfix=0: the old behaviour (QA) */ if (params.get('boothfix') !== '0') boothRef.current?.setCamInside((() => { const h = worldRef.current?.hero(); return !!h && boothInTheWay(follow.pos.x, follow.pos.y, follow.pos.z, h.x, h.z); })()); return frameCam(dt, follow, fpa, lim); },
       });
     } catch (e) { console.warn('templestart: the 3D scene could not start', e); reportGl('gl_init_fail', 'world_throw', 'templestart'); setUnsupported('init_fail'); return; }
     worldRef.current = w;
@@ -168,7 +169,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     if (!isGate) {
       const booth = buildBooth({ decorate: (m, k) => bend(m, k), outline: params.get('outline') !== '0' });
       w.scene.add(booth.group); boothRef.current = booth; void booth.loadGen();
-      if (params.get('booth') === '0') booth.group.visible = false; // QA (the walking comparison): the booth's dome would stand between the follow camera and the walker north of it
+      if (params.get('booth') === '0') booth.setVisible(false); // QA (the walking comparison): the booth's dome would stand between the follow camera and the walker north of it
       if (!overhead0 && w.monban) w.monban.group.visible = false; // MONBAN stays at the gate while the story is first person
       const room = buildRoom({ reduced }); room.setVisible(false); w.scene.add(room.group); roomRef.current = room; void room.loadGen();
       // the hero: a figure stands in the world as soon as there is an avatar
@@ -209,7 +210,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const getAnimal = useCallback(async (a: Avatar): Promise<Animal3d> => {
     let an = animalCache.current.get(a.animal);
     if (!an) { an = await loadAnimal3d(a.animal); animalCache.current.set(a.animal, an); }
-    await an.setStyle(a.colour, a.look);
+    await an.setStyle(a.colour, a.look, a.robe);
     return an;
   }, []);
   const putHero = useCallback(async (w: TempleWorld, a: Avatar) => {
