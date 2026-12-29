@@ -1,7 +1,7 @@
 {
  "yen": 64.11,
- "totalCapYen": 80,
- "perRunCapYen": 60,
+ "totalCapYen": 400,
+ "perRunCapYen": 100,
  "entries": [
   {
    "id": "saturnA",
