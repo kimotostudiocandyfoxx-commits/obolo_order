@@ -306,3 +306,28 @@ Mercury: owner has not asked for an icon; the jelly form exists (`mercury-slime.
 5. W4: Jupiter (then Mercury) hero + friends with the rider.
 6. W5: 88 h lifecycle e2e with clock jump.
 7. W6: real devices, release gate, remove legacy 2D flow and painted-figure renderer, rollback test.
+
+---
+
+## 9. Status: W1-a avatar single source (done, Cost ¥0)
+
+Owner decisions applied: **D2 no kazari for now** (no column, no migration, nothing drawn), D3 only own works, D5 Bluena starts empty, D6 in-app only. The type is ready for kazari later (additive, below).
+
+**What exists now**
+
+| Piece | Where | Notes |
+|---|---|---|
+| ONE `AvatarSpec` (zod, v1) | `packages/core-types/src/avatar.ts` (+ `avatar.test.ts`) | `{ v:1, kind:'animal', animal, colour, look, robe?, kazari? }`. `avatarSpecOf()` (loose input → spec, unknown look = normal, bad robe dropped, fox refused), `avatarSpecKey()` = `v1|animal|colour|look|robe|kazari` (`-` = absent). Exported from the package index. |
+| Web copy + pin test | `apps/web/lib/avatar/spec.ts`, `spec.test.ts` | The web does not depend on core-types, so the shape is declared once more and the pin test feeds both the same 8×8×3×3 inputs (plain, robe, kazari) and compares spec and key. |
+| `memberLookOf()` | `apps/web/lib/core/memberLook.ts` | New tier `animal3d` for a default animal profile + new field `spec: AvatarSpec \| null` (`robePattern?` on the input is passed through). Legacy mask / face / fullmask avatars: `spec = null`, tiers `head3d` / `standin` unchanged. `key` now embeds `avatarSpecKey` so a look / robe change changes the key. The old painted `dp:` token is still in `figureUrl` / `profileFigureUrl` as the legacy fallback. |
+| ONE 3D loader | `apps/web/lib/avatar/load.ts` | `loadAnimalProto(animal)` (cached, shared geometry / weights / textures / look overlays), `instantiateAvatar(proto)` (own skeleton clone + own material), `loadAvatarModel(animal, {style})`, `setStyle(colour, look, robe?)`. `robe` (classic | whitish | ombre, unknown / absent = classic) uses the robe lane's `lib/profile/robePattern` (`tintsOf(..., robe)` + `material.setRobeHem`), nothing duplicated; the applied style is in `model.style`. Kazari: only the existing `attach(obj,'head')`. |
+| Thin wrappers | `lib/animal3d/loadAnimal.ts` (`loadAnimal3d`, `Animal3d`, `ANIMAL3D_BASE`), `lib/chat3d/avatar.ts` (`loadAvatar`, `Avatar`, `AvatarSpec`) | Same exports as before. chat3d keeps the head-bone nod, emotes, mouth, `freeze`; its `AvatarSpec {kind,color}` gained optional `look` / `robe`. Its private `animalProto` is gone. |
+| `avatarThumb(spec, px)` | `apps/web/lib/avatar/thumb.ts`, `thumbKey.ts`, `thumbQueue.ts` | Device bake (idle pose, closed mouth, transparent) through the shared renderer; memory LRU + Cache API (`SnapshotCache`); one bake at a time with a yield between jobs; same key shares one job. **Key = animal, colour, look, robe, kazari, framing, px, pose (`idle1`), `v3`.** `snapKey()` (chat) got the same fields (v2 entries are never answered). |
+| Legacy marked | `lib/profile/defaultFigure.ts`, `defaultFigureClient.ts` | Header comment: painted 2D renderer = fallback only, to be removed (W6). |
+| Lab | `/lab/avatarspec?animal=cat&color=sky&robe=<id>` (`components/avatar/AvatarSpecLab.tsx`) | One spec, 3 looks × 3 routes: live loader / `avatarThumb` / chat-stage snapshot. `window.__avatarspec` = read-out (keys, bake ms, cache hit after the 2nd call). |
+
+**Evidence (iPhone portrait 390×780 @2x, software GL)**: `design/spec/moon-core/avatar-spec/iphone-cat-sky.png` + `.readout.json`, and `iphone-dog-coral-ombre.png` (robe pattern passes through all three routes). The three rows show the same cat in soft / normal / bold; the second `avatarThumb` call per look is a memory hit (puts+1, hit+1), bake ≈ 0.3–0.4 s in software GL.
+
+**Adding kazari later (additive, no break)**: fill `spec.kazari = { item, colour }` (type and key already carry it) → add the nullable `avatar_kazari jsonb` column + DTO field (migration `0022`, then) → in `memberLookOf` pass it to `avatarSpecOf` → in the loader mount the hair with `model.attach(mesh,'head')` (`lib/animal3d-hair/kazari.ts`). Cache keys already differ, nothing stale can be served.
+
+**Not done here (later lanes)**: Moon / Jupiter / Mercury scenes still use their old figures; callers of `memberLookOf` do not yet read `tier === 'animal3d'`; a real-device bake time measurement (the 0.3 s is software GL).

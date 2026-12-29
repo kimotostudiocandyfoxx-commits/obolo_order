@@ -2,41 +2,25 @@
 // Species assets are loaded ONCE (prototype: geometry + textures) and every avatar of that species is an instance with its own material (own colour / mouth weights) that SHARES the textures,
 // so 4 dogs in a room cost one set of textures. Read-only reuse of lib/animal3d/animalMaterial (createAnimalMaterial); nothing in that file is changed. (The human 3D model was scrapped: PROFILE-HUMAN-3D.md.)
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { createAnimalMaterial, REGION_NAMES, type Tint } from '@/lib/animal3d/animalMaterial';
-import { tintsOf } from '@/lib/profile/recolourAnimal';
+import { loadAnimalProto, instantiateAvatar } from '@/lib/avatar/load';
+import type { LookId } from '@/lib/profile/looksOverlay';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { installMouth, MouthDriver, type MouthCalibJson, type MouthState } from './mouth';
 import { Lipsync } from './lipsync';
 import { SNAP_POSE } from './snapshotCache';
 import { add3, emote3, idle3, talk3, type Emote, type Pose3 } from './motion3d';
-import { createRigPlayer, type RigPlayer } from '@/lib/animal3d-rig/rigPlayer';
+import type { RigPlayer } from '@/lib/animal3d-rig/rigPlayer';
 import { Locomotion, type EmoteName } from '@/lib/animal3d-rig/locomotion';
 import type { BoneName, GaitTune, V3 } from '@/lib/animal3d-rig/skeleton';
 import { BONE_NAMES } from '@/lib/animal3d-rig/skeleton';
 
 export type AvatarKind = ProfileAnimalId;
-export type AvatarSpec = { kind: AvatarKind; color: MemberColorId };
+/** the chat stage's spec: animal + member colour (+ look + robe pattern since W1-a; both optional = the default look). The cross-screen spec is `AvatarSpec` in @obolo/core-types / lib/avatar/spec.ts. */
+export type AvatarSpec = { kind: AvatarKind; color: MemberColorId; look?: LookId | null; robe?: string | null };
 export type MouthTable = Partial<Record<string, MouthCalibJson>>;
 export const CHAT3D_ASSETS = { animal: '/animal3d', mouth: '/chat3d/mouth.json' };
 const NECK_Y = 0.6;
-
-type Proto = { kind: ProfileAnimalId; mesh: THREE.Mesh; /** the loaded scene (mesh + bones): cloned per avatar so every avatar has its OWN skeleton (and bone texture) but shares the geometry, the textures and the skin weights */ scene: THREE.Object3D; skinned: boolean; gait?: Partial<GaitTune>; map: THREE.Texture; maskA: THREE.Texture; maskB: THREE.Texture; maskC: THREE.Texture; stats: (Tint | null)[]; outline?: { lo: number; hi: number }; triangles: number };
-const protos = new Map<string, Promise<Proto>>();
-const texLoader = new THREE.TextureLoader(); const loadTex = (u: string) => new Promise<THREE.Texture>((res, rej) => texLoader.load(u, res, undefined, rej));
-function animalProto(kind: ProfileAnimalId, base: string): Promise<Proto> {
-  const k = `${base}|${kind}`; let p = protos.get(k);
-  if (!p) protos.set(k, p = (async () => {
-    const [stats, gltf, maskA, maskB, maskC] = await Promise.all([fetch(`${base}/${kind}.stats.json`).then((r) => r.json()) as Promise<{ stats: Record<string, Tint>; outline?: { lo: number; hi: number } }>, new GLTFLoader().loadAsync(`${base}/${kind}.glb`), loadTex(`${base}/${kind}.maskA.png`), loadTex(`${base}/${kind}.maskB.png`), loadTex(`${base}/${kind}.maskC.png`)]);
-    let mesh: THREE.Mesh | null = null; gltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh && !mesh) mesh = o as THREE.Mesh; });
-    const m = mesh as unknown as THREE.Mesh; const orig = m.material as THREE.MeshStandardMaterial; const idx = m.geometry.index;
-    const gait = (gltf.parser.json as { skins?: { extras?: { gait?: Partial<GaitTune> } }[] }).skins?.[0]?.extras?.gait;
-    return { kind, mesh: m, scene: gltf.scene, skinned: !!(m as THREE.SkinnedMesh).isSkinnedMesh, gait, map: orig.map!, maskA, maskB, maskC, stats: REGION_NAMES.map((n) => (n === 'fixed' ? null : stats.stats[n] ?? null)), outline: stats.outline, triangles: idx ? idx.count / 3 : 0 };
-  })());
-  return p;
-}
 
 export type Avatar = {
   spec: AvatarSpec; key: string;
@@ -88,19 +72,14 @@ export function headQuat(p: Pick<Pose3, 'pitch' | 'yaw' | 'rot'>, out = new THRE
 
 export async function loadAvatar(spec: AvatarSpec, o: { animalBase?: string; mouthUrl?: string; mouth?: boolean; phase?: number } = {}): Promise<Avatar> {
   const table = await loadMouthTable(o.mouthUrl); const useMouth = o.mouth !== false;
-  const model = new THREE.Group(); let tri = 0; let ntex = 0; let setCol: (c: MemberColorId) => void = () => {}; let mat: THREE.ShaderMaterial; let dispose = () => {};
-  const p = await animalProto(spec.kind, o.animalBase ?? CHAT3D_ASSETS.animal);
-  const geom = p.mesh.geometry; const material = createAnimalMaterial({ map: p.map, maskA: p.maskA, maskB: p.maskB, maskC: p.maskC, stats: p.stats, outline: p.outline });
-  // skinned: clone the scene (mesh + bones) so this avatar has its own skeleton; the clone shares the geometry (and its skin attributes). Unskinned (old model): the plain mesh, as before.
-  let rig: RigPlayer | null = null; let sm: THREE.SkinnedMesh | null = null;
-  if (p.skinned) {
-    const sc = cloneSkinned(p.scene); sc.traverse((ob) => { if ((ob as THREE.SkinnedMesh).isSkinnedMesh && !sm) sm = ob as THREE.SkinnedMesh; });
-    if (sm) { (sm as THREE.SkinnedMesh).material = material; rig = createRigPlayer(sm, p.gait); }
-    if (rig) model.add(sc); else { sm = null; }
-  }
-  if (!rig) model.add(new THREE.Mesh(geom, material));
-  mat = material; tri = p.triangles; ntex = 4;
-  setCol = (c) => material.setTints(tintsOf(spec.kind as ProfileAnimalId, c)); setCol(spec.color); dispose = () => { material.dispose(); rig?.skeleton.dispose(); };
+  const model = new THREE.Group();
+  // the ONE loader: shared prototype, own skeleton + own material (lib/avatar/load.ts)
+  const inst = instantiateAvatar(await loadAnimalProto(spec.kind, o.animalBase ?? CHAT3D_ASSETS.animal));
+  await inst.setStyle(spec.color, spec.look ?? null, spec.robe ?? null);
+  const rig: RigPlayer | null = inst.rig; const sm: THREE.SkinnedMesh | null = rig ? (inst.mesh as THREE.SkinnedMesh) : null; const mat = inst.material; const tri = inst.triangles; const ntex = 4;
+  model.add(inst.root);
+  const setCol = (c: MemberColorId) => { void inst.setStyle(c, avatarLook, avatarRobe); }; let avatarLook = spec.look ?? null; let avatarRobe = spec.robe ?? null;
+  const dispose = () => { inst.dispose(); };
   const cal = table[spec.kind]; let driver: MouthDriver | null = null; let decalRef: ReturnType<typeof installMouth> | null = null;
   if (useMouth && cal) { const decal = installMouth(mat, cal); decalRef = decal; driver = new MouthDriver(decal); }
   model.position.y = -NECK_Y; const pivot = new THREE.Group(); pivot.position.y = NECK_Y; pivot.add(model); const root = new THREE.Group(); root.add(pivot);
@@ -117,7 +96,7 @@ export async function loadAvatar(spec: AvatarSpec, o: { animalBase?: string; mou
   const snapLoco = rig ? new Locomotion(rig.dims) : null;
   const applyFrozen = () => { if (!rig || !snapLoco || !hipsRest) return; const po = snapLoco.update(0); for (let i = 0; i < BONE_NAMES.length; i++) rig.bones[BONE_NAMES[i]].quaternion.fromArray(po.q, i * 4); rig.bones.hips.position.set(hipsRest.x + po.hips[0], hipsRest.y + po.hips[1], hipsRest.z + po.hips[2]); };
   const avatar: Avatar = {
-    spec, key: JSON.stringify(spec), root, pivot, mouth: driver, lipsync, cal: cal ?? null, pose: add3(idle3(0, 0, !skinned), talk3(0, 0)), triangles: tri, textures: ntex, skinned, rig,
+    spec, key: [spec.kind, spec.color, spec.look ?? '-', spec.robe ?? '-'].join('|'), root, pivot, mouth: driver, lipsync, cal: cal ?? null, pose: add3(idle3(0, 0, !skinned), talk3(0, 0)), triangles: tri, textures: ntex, skinned, rig,
     toWorld: (pt) => {
       root.updateMatrixWorld(true);
       if (rig && headIdx >= 0 && sm) { rig.skeleton.bones[headIdx].updateWorldMatrix(true, false); _m.multiplyMatrices(rig.skeleton.bones[headIdx].matrixWorld, rig.skeleton.boneInverses[headIdx]).multiply((sm as THREE.SkinnedMesh).bindMatrix); return pt.clone().applyMatrix4(_m); }

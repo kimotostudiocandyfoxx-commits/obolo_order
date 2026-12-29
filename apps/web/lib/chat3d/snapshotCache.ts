@@ -4,8 +4,10 @@ export type SnapStats = { hitMem: number; hitDisk: number; miss: number; puts: n
 const CACHE_NAME = 'chat3d-snap-v1';
 /** the pose a snapshot is rendered in: part of every key, so bitmaps of the old bind-pose (unskinned) renders can never answer for the idle-pose ones. Bump when the idle pose changes. */
 export const SNAP_POSE = 'idle1';
-export type SnapKeyIn = { kind: string; color: string; expr: string; preset: string; px: number };
-export const snapKey = (k: SnapKeyIn, pose: string = SNAP_POSE) => `${k.kind}|${k.color}|${k.expr}|${k.preset}|${k.px}|${pose}|v2`;
+/** what a snapshot depends on. W1-a: look, robe and kazari are part of the key (before, a look / robe change would show a STALE picture); absent = '-' (the default look is passed as 'normal' by avatarThumb, never left out). */
+export type SnapKeyIn = { kind: string; color: string; expr: string; preset: string; px: number; look?: string | null; robe?: string | null; kazari?: string | null };
+/** `kind|color|look|robe|kazari|expr|preset|px|pose|v3` (v3: the key of v2 had no look / robe / kazari, so v2 entries are never answered) */
+export const snapKey = (k: SnapKeyIn, pose: string = SNAP_POSE) => `${k.kind}|${k.color}|${k.look ?? '-'}|${k.robe ?? '-'}|${k.kazari ?? '-'}|${k.expr}|${k.preset}|${k.px}|${pose}|v3`;
 const url = (key: string) => `https://chat3d.invalid/snap/${encodeURIComponent(key)}`;
 
 export class SnapshotCache {
