@@ -6,7 +6,7 @@
  *   whitish  = the older 2D style (R3): the coat almost white with a faint breath of the member colour, the colour sits in the lattice trim, cuffs and laces.
  *   ombre    = a white coat that melts into the member colour towards the hem and sleeve ends (the shader blends the robe tint by the rest-pose height).
  *   deep     = the whole coat in a DEEPER member colour (lighter shoulders / hood, deeper hem) with a cream lattice trim.
- *   midnight = a dark coat (the member colour only as a tint of the night, a touch deeper at the hem) with the lattice trim and cuffs bright in the member colour.
+ *   midnight = a night coat: a lighter dusk tone at the shoulders / hood melting into the dark at the hem (the member colour only as a tint of the night) with the lattice trim and cuffs bright in the member colour.
  * deep / midnight are tuned PER HUE (DEEP_ANCHORS / NIGHT_ANCHORS, interpolated over the hue of the classic coat): a plain "darker + same chroma" turns yellow / green / orange into
  * olive-brown mud and over-saturates blue, so yellow goes gold, green goes leaf, orange goes terracotta and the dark yellow / orange keep very little chroma.
  */
@@ -31,25 +31,25 @@ const whiteOf = (r: Tint): Tint => (r.h >= 70 && r.h <= 170 ? { L: 0.96, C: 0.00
 type Anchor = { h: number; top: [number, number, number]; hem: [number, number, number]; trim?: [number, number]; boot?: [number, number] }; // [L, C, dh]
 /** deep: lighter shoulders / hood (top) fading to a deeper hem; the trim is cream */
 const DEEP_ANCHORS: Anchor[] = [
-  { h: 8, top: [0.7, 0.125, -3], hem: [0.6, 0.145, -5] }, // sakura: rose -> raspberry
-  { h: 62, top: [0.74, 0.125, -2], hem: [0.65, 0.14, -7] }, // coral: apricot -> terracotta (chroma kept, so it is orange and not brown)
-  { h: 91, top: [0.83, 0.13, -2], hem: [0.74, 0.125, -10] }, // tamago: yellow -> gold / amber (not olive)
-  { h: 120, top: [0.74, 0.105, 6], hem: [0.64, 0.11, 14] }, // wakaba: leaf -> fresh green (the hue goes greener, away from olive)
-  { h: 193, top: [0.7, 0.09, -3], hem: [0.58, 0.095, 2] }, // mint: teal
-  { h: 231, top: [0.74, 0.08, 0], hem: [0.62, 0.095, 6] }, // sky: soft blue -> cornflower
-  { h: 264, top: [0.6, 0.105, 0], hem: [0.5, 0.115, 2] }, // ruri: royal blue, chroma lowered (the classic ruri is already saturated)
-  { h: 304, top: [0.72, 0.105, 2], hem: [0.6, 0.125, 4] }, // fuji: lavender -> violet
+  { h: 8, top: [0.79, 0.115, -3], hem: [0.6, 0.145, -5] }, // sakura: rose -> raspberry
+  { h: 62, top: [0.83, 0.11, -2], hem: [0.65, 0.14, -7] }, // coral: apricot -> terracotta (chroma kept, so it is orange and not brown)
+  { h: 91, top: [0.86, 0.12, -2], hem: [0.74, 0.125, -10] }, // tamago: yellow -> gold / amber (not olive)
+  { h: 120, top: [0.83, 0.095, 6], hem: [0.64, 0.11, 14] }, // wakaba: leaf -> fresh green (the hue goes greener, away from olive)
+  { h: 193, top: [0.79, 0.08, -3], hem: [0.58, 0.095, 2] }, // mint: teal
+  { h: 231, top: [0.83, 0.07, 0], hem: [0.62, 0.095, 6] }, // sky: soft blue -> cornflower
+  { h: 264, top: [0.7, 0.1, 0], hem: [0.5, 0.115, 2] }, // ruri: royal blue, chroma lowered (the classic ruri is already saturated)
+  { h: 304, top: [0.81, 0.095, 2], hem: [0.6, 0.125, 4] }, // fuji: lavender -> violet
 ];
-/** midnight: a dark coat (the night, only tinted by the colour) a touch deeper at the hem; the trim and the cuffs / laces are the bright member colour */
+/** midnight: a night coat, lighter dusk shoulders (L about 0.47-0.5) deepening to the dark hem (L 0.27); the trim and the cuffs / laces are the bright member colour */
 const NIGHT_ANCHORS: Anchor[] = [
-  { h: 8, top: [0.34, 0.055, -12], hem: [0.27, 0.05, -12], trim: [0.86, 0.115], boot: [0.8, 0.125] }, // sakura: dark wine
-  { h: 62, top: [0.34, 0.03, -28], hem: [0.27, 0.027, -28], trim: [0.86, 0.115], boot: [0.8, 0.125] }, // coral: warm charcoal (a dark orange would be brown)
-  { h: 91, top: [0.35, 0.02, -18], hem: [0.28, 0.018, -18], trim: [0.92, 0.135], boot: [0.87, 0.14] }, // tamago: near-neutral warm charcoal (a dark yellow would be olive)
-  { h: 120, top: [0.34, 0.045, 28], hem: [0.27, 0.042, 28], trim: [0.88, 0.1], boot: [0.82, 0.105] }, // wakaba: deep forest (hue pulled to the cool green)
-  { h: 193, top: [0.34, 0.05, 2], hem: [0.27, 0.045, 2], trim: [0.84, 0.095], boot: [0.78, 0.1] }, // mint: dark teal
-  { h: 231, top: [0.35, 0.06, 16], hem: [0.28, 0.055, 16], trim: [0.88, 0.075], boot: [0.82, 0.085] }, // sky: dusk blue
-  { h: 264, top: [0.33, 0.06, 4], hem: [0.26, 0.055, 4], trim: [0.82, 0.095], boot: [0.76, 0.105] }, // ruri: navy
-  { h: 304, top: [0.34, 0.06, 2], hem: [0.27, 0.055, 2], trim: [0.86, 0.085], boot: [0.8, 0.095] }, // fuji: aubergine
+  { h: 8, top: [0.5, 0.07, -12], hem: [0.27, 0.05, -12], trim: [0.86, 0.115], boot: [0.8, 0.125] }, // sakura: dark wine
+  { h: 62, top: [0.47, 0.04, -28], hem: [0.27, 0.027, -28], trim: [0.86, 0.115], boot: [0.8, 0.125] }, // coral: warm charcoal (a dark orange would be brown)
+  { h: 91, top: [0.47, 0.028, -32], hem: [0.28, 0.018, -32], trim: [0.92, 0.135], boot: [0.87, 0.14] }, // tamago: near-neutral warm charcoal (a dark yellow would be olive)
+  { h: 120, top: [0.47, 0.055, 28], hem: [0.27, 0.042, 28], trim: [0.88, 0.1], boot: [0.82, 0.105] }, // wakaba: deep forest (hue pulled to the cool green)
+  { h: 193, top: [0.48, 0.06, 2], hem: [0.27, 0.045, 2], trim: [0.84, 0.095], boot: [0.78, 0.1] }, // mint: dark teal
+  { h: 231, top: [0.5, 0.07, 16], hem: [0.28, 0.055, 16], trim: [0.88, 0.075], boot: [0.82, 0.085] }, // sky: dusk blue
+  { h: 264, top: [0.48, 0.075, 4], hem: [0.26, 0.055, 4], trim: [0.82, 0.095], boot: [0.76, 0.105] }, // ruri: navy
+  { h: 304, top: [0.49, 0.075, 2], hem: [0.27, 0.055, 2], trim: [0.86, 0.085], boot: [0.8, 0.095] }, // fuji: aubergine
 ];
 const CREAM: Tint = { L: 0.965, C: 0.022, h: 85 };
 /** the two anchors around hue h and the 0..1 position between them */

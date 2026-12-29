@@ -12,7 +12,7 @@ const ss = (a: number, b: number, x: number) => sm(Math.min(1, Math.max(0, (x - 
 /** how much of the arm motion each species takes (the sheep's clasped arms tear the sleeves when raised) */
 export const ARM_SCALE: Record<string, number> = { sheep: 0.15 };
 /** animals whose GLB still has the OLD skin weights (no sleeve / armpit pass: skins.extras.sleeve is missing): they keep the old, lower arm limits (x 0.65 and the rig wave emote is a bounce) until their GLB is rebuilt with scripts/profileart/rig/build.mjs; boneDance.test.ts fails when a listed animal's GLB already has the new skin, so this list empties itself */
-export const LEGACY_SLEEVE_SKIN: readonly string[] = ['cat', 'dog'];
+export const LEGACY_SLEEVE_SKIN: readonly string[] = [];
 /** the two base clips; every dance is one of them with its own scale: swing = arms against each other + twist + tail wag, cheer = both arms up on the beat + ears / tail flick, wave = one arm up and waving, alternating */
 export const DANCE_CLIP: Record<Dance, 'swing' | 'cheer' | 'wave'> = { sway: 'swing', step: 'swing', bounce: 'cheer', wave: 'wave', spin: 'cheer', pop: 'cheer' };
 
@@ -27,11 +27,11 @@ export function danceBonesAt(kind: Dance, t: number, p: { beat: number }, level 
     o.chest = [0, 0.1 * s * k0, 0]; o.spine = [0, -0.05 * s * k0, 0]; o.tail1 = [0, 0.3 * s * k0, 0]; o.tail2 = [0, 0.25 * Math.sin((TAU * b) / 2 - 0.8) * side * k0, 0];
   } else if (clip === 'cheer') {
     const up = hop * lv * (kind === 'spin' ? 0.8 : 1);
-    o.upperArmL = [-0.85 * up * k, 0, 0.07 * up * k]; o.upperArmR = [-0.85 * up * k, 0, -0.07 * up * k]; o.foreArmL = [-0.2 * up * k, 0, 0]; o.foreArmR = [-0.2 * up * k, 0, 0];
+    o.upperArmL = [-0.7 * up * k, 0, 0.06 * up * k]; o.upperArmR = [-0.7 * up * k, 0, -0.06 * up * k]; o.foreArmL = [-0.2 * up * k, 0, 0]; o.foreArmR = [-0.2 * up * k, 0, 0];
     o.spine = [-0.05 * hop * k0, 0, 0]; o.earL = [0, 0, 0.3 * hop * k0]; o.earR = [0, 0, -0.3 * hop * k0]; o.tail1 = [-0.15 * hop * k0, 0, 0];
   } else {
     const s4 = Math.sin((TAU * b) / 4) * side; const wl = ss(0.05, 0.4, s4), wr = ss(0.05, 0.4, -s4); const flap = Math.sin(TAU * b * 2);
-    o.upperArmL = [-1.2 * wl * k, 0, 0.1 * wl * k]; o.foreArmL = [-0.25 * wl * k, 0.4 * wl * flap * k, 0]; o.upperArmR = [-1.2 * wr * k, 0, -0.1 * wr * k]; o.foreArmR = [-0.25 * wr * k, -0.4 * wr * flap * k, 0];
+    o.upperArmL = [-1.0 * wl * k, 0, 0.1 * wl * k]; o.foreArmL = [-0.25 * wl * k, 0.4 * wl * flap * k, 0]; o.upperArmR = [-1.0 * wr * k, 0, -0.1 * wr * k]; o.foreArmR = [-0.25 * wr * k, -0.4 * wr * flap * k, 0];
     o.chest = [0, 0.06 * s * k0, 0]; o.tail1 = [0, 0.25 * s * k0, 0]; o.earL = [0, 0, 0.12 * wl * k0]; o.earR = [0, 0, -0.12 * wr * k0];
   }
   return o;
