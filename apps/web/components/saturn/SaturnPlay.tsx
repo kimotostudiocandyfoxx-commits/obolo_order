@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { MEMBER_COLORS, type MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
-import { ALL_PLATES, CAM, MY_PLATE, OSHI_PLATES, PLAY, START_POS, TRIKE_LEN, genreOf, type GenreId, type Plate } from '@/lib/saturnplay/config';
+import { ALL_PLATES, CAM, MY_PLATE, OSHI_PLATES, PLAY, START_POS, deckY, onBridge, TRIKE_LEN, genreOf, type GenreId, type Plate } from '@/lib/saturnplay/config';
 import { createDrive, driveTo, driveToHouse, jump, leave, nudgeLane, setLane, updateDrive } from '@/lib/saturnplay/drive';
 import { createCamera, stepCamera } from '@/lib/saturnplay/cameraDirector';
 import { afterCard, createPlan, pushRows, queuedFor, returnOrb, updatePlan } from '@/lib/saturnplay/orbPlan';
@@ -19,16 +19,13 @@ import { BluenaButton } from '@/components/moon/Bluena';
 import { createBluenaFollower } from '@/components/moon3d/bluenaModel';
 import { BLUENA_PICK_PX } from '@/lib/moon3d/bluena';
 import { openBluena } from '@/lib/bluena/api';
-import { followersOn } from '@/lib/follower/placement';
-import { coreActive, coreDevUser } from '@/lib/core/flag';
-import { coreSession } from '@/lib/core/session';
 import { voiceText } from '@/lib/saturnplay/voiceText';
 import { BEND, bendY } from '@/components/meadow/look';
 import { mountPlanetFurniture } from '@/components/planet/planetFurniture';
 import { bend } from '@/components/meadow/look';
 import { createWorld, PLATE_TOP } from './world';
-/** where the Moon furniture group sits in the My Saturn world: slot (-5, 5) * (1.7 / 2.9) = (-2.9, 2.9) + this = (-4.0, 19.7): left of the road (wall at x -2), right of nothing else, the tonearm is on the other side */
-const FURN_SHIFT = { x: -1.1, z: 16.8 };
+/** where the Moon furniture group sits in the My Saturn world: slot (-5, 5) * (1.7 / 2.9) = (-2.9, 2.9) + this = (-5.4, 21.5): left of the road (wall at x -2), right of nothing else, the tonearm is on the other side */
+const FURN_SHIFT = { x: -2.5, z: 18.6 };
 import { createOrbField } from './orbField';
 import { loadTrikeRider } from './trike';
 
@@ -51,11 +48,11 @@ export function SaturnPlay(p: SaturnPlayProps) {
     // the member's Moon furniture linked to Saturn stands left of My Record's entrance (decoration only; follows the Moon's layout). The slot is in plaza units (hero 2.9): drawn at 1.7/2.9 here.
     const furn = mountPlanetFurniture({ scene: world.scene, planet: 'saturn', released: () => true, material: () => bend(new THREE.MeshLambertMaterial({ vertexColors: true }), 'furn') }); furn.group.scale.setScalar(TRIKE_LEN / 2.9); furn.group.position.set(FURN_SHIFT.x, 0, FURN_SHIFT.z); // PLANET_SLOTS.saturn stays (-5, 5) (its own rules keep slots near the origin); this scene shifts the whole group so the piece stands left of the entrance road, just outside the record's rim
     const camera = new THREE.PerspectiveCamera(CAM.sky.fov, 0.46, 0.3, 1600); const orbs = createOrbField(); world.scene.add(orbs.group);
-    const tr = loadTrikeRider(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(tr.root);
+    const tr = loadTrikeRider(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); tr.root.rotation.order = 'YXZ'; world.scene.add(tr.root);
     const bluena = createBluenaFollower({ light: false }); world.scene.add(bluena.group); // the Moon's own 3D Bluena (a cloud with the moonstone), following the rider; Bati is the ride, so no Bati follower here
     const drive = createDrive(START_POS, Math.PI); const cam = createCamera(); const plan = createPlan(); const voice = createVoice();
-    const G = { drive, cam, plan, voice, time: 0, hold: false, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, lastPlate: null as Plate | null, y: 0, lean: 0, cursor: null as string | null, feedDone: false, feedBusy: false, toast: null as null | { text: string; until: number }, sheet: null as GenreId | null, hint: true, houseSheet: false, atSeen: false, audio: null as HTMLAudioElement | null, audioOn: false, uiAt: 0, lastOut: null as ReturnType<typeof stepCamera> | null, closed: false, oshi: [] as GenreId[], followers: false };
-    G.followers = !!p.followers || followersOn({ core: coreActive(), signedIn: !!coreSession.get() || !!coreDevUser(), query: new URLSearchParams(window.location.search).get('followers') }); bluena.group.visible = G.followers; setShowBluena(G.followers);
+    const G = { pitch: 0, bl: null as THREE.Vector3 | null, drive, cam, plan, voice, time: 0, hold: false, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, lastPlate: null as Plate | null, y: 0, lean: 0, cursor: null as string | null, feedDone: false, feedBusy: false, toast: null as null | { text: string; until: number }, sheet: null as GenreId | null, hint: true, houseSheet: false, atSeen: false, audio: null as HTMLAudioElement | null, audioOn: false, uiAt: 0, lastOut: null as ReturnType<typeof stepCamera> | null, closed: false, oshi: [] as GenreId[], followers: false };
+    G.followers = true; /* owner: Bluena follows on every planet, always visible (the lab no longer needs ?followers=1) */ bluena.group.visible = G.followers; setShowBluena(true);
     const stats = { frames: 0, maxCalls: 0, maxTris: 0 };
     const byId = (id: string | null) => ALL_PLATES.find((x) => x.id === id) ?? null;
     const resize = () => { const r = el.getBoundingClientRect(); const w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
@@ -91,16 +88,18 @@ export function SaturnPlay(p: SaturnPlayProps) {
       if (ev.picked && voice.phase === 'closed') { openVoice(voice, ev.picked.orb); G.hint = false; }
       tickVoice(voice, dt, G.audioOn && G.audio && !G.audio.paused ? G.audio.currentTime : undefined, G.audioOn && G.audio ? G.audio.duration : undefined); runFx(); refill();
       if (d.at === 'house' && !G.atSeen) { G.atSeen = true; G.houseSheet = true; } if (d.at !== 'house') G.atSeen = false;
-      const inside = ALL_PLATES.some((q) => Math.hypot(d.x - q.cx, d.z - q.cz) < q.R); G.y += ((inside ? PLATE_TOP : 0) - G.y) * Math.min(1, dt * 10);
+      const inside = ALL_PLATES.some((q) => Math.hypot(d.x - q.cx, d.z - q.cz) < q.R); const gy = d.mode !== 'plate' && onBridge(d.x, d.z, 0.4) ? deckY(d.z) : inside ? PLATE_TOP : 0; G.y += (gy - G.y) * Math.min(1, dt * 12);
+      { const f = new THREE.Vector2(Math.sin(d.heading), Math.cos(d.heading)); const g2 = (z: number) => (d.mode !== 'plate' && onBridge(d.x, z, 0.4) ? deckY(z) : 0); const dy = g2(d.z + f.y * 0.6) - g2(d.z - f.y * 0.6); const pitch = d.mode !== 'plate' && onBridge(d.x, d.z, 0.4) ? -Math.atan2(dy * Math.sign(f.y || 1), 1.2) : 0; G.pitch += (pitch - G.pitch) * Math.min(1, dt * 8); }
       const leanT = Math.max(-1, Math.min(1, -d.yawRate / 0.45)) * (8 * Math.PI / 180); G.lean += (leanT - G.lean) * Math.min(1, dt * 4);
-      tr.root.position.set(d.x, G.y, d.z); tr.root.rotation.y = d.heading; tr.lean.rotation.z = G.lean; tr.update(dt, d.speed / TRIKE_LEN);
+      tr.root.position.set(d.x, G.y, d.z); tr.root.rotation.y = d.heading; tr.root.rotation.x = G.pitch; tr.lean.rotation.z = G.lean; tr.update(dt, d.speed / TRIKE_LEN);
       const rr = plate ? Math.hypot(d.x - plate.cx, d.z - plate.cz) : 0; const out = stepCamera(G.cam, { dt, onPlate, plate: G.lastPlate, reduced: G.reduced, trike: { x: d.x, z: d.z, heading: d.heading, yawRate: d.yawRate, r: rr, lateral: G.lastPlate ? rr - G.lastPlate.rMid : 0 } }); G.lastOut = out;
       camera.position.set(out.pos.x, out.pos.y, out.pos.z); camera.lookAt(out.look.x, out.look.y, out.look.z); if (out.roll) camera.rotateZ(out.roll); if (Math.abs(camera.fov - out.fov) > 1e-3) { camera.fov = out.fov; camera.updateProjectionMatrix(); }
       world.fog.near = out.fogNear; world.fog.far = out.fogFar; BEND.uBend.value = out.bend; BEND.uFocus.value.set(out.look.x, out.look.z); /* the trike and rider keep their own materials: the ground bend is added by hand */ tr.root.position.y = G.y + d.jy + bendY(d.x, d.z);
       const dist = camera.position.distanceTo(v3.set(d.x, 0, d.z)); world.locator.visible = out.t < 0.3 && dist > 70; world.locator.position.set(d.x, 4 + Math.sin(G.time * 3) * 0.5 + dist * 0.012, d.z); world.locator.scale.setScalar(Math.min(2.6, Math.max(1, dist / 55)));
-      bluena.update(dt, { x: d.x, y: G.y + d.jy * 0.6 + bendY(d.x, d.z), z: d.z, yaw: d.heading, scale: 2.0 }); bluenaScreen = (() => { const c = bluena.centre(); const v = new THREE.Vector3(c.x, c.y, c.z).project(camera); const r = el.getBoundingClientRect(); return v.z < 1 ? { x: (v.x * 0.5 + 0.5) * r.width, y: (-v.y * 0.5 + 0.5) * r.height } : null; })();
+      bluena.update(dt, { x: d.x, y: G.y + d.jy * 0.6 + bendY(d.x, d.z), z: d.z, yaw: d.heading, scale: 2.0 });
+      { /* owner: Bluena must be SEEN following: placed left-behind-above the rider in the CAMERA's frame (not the Moon's follow offset), sized by the camera distance so it reads from the sky view and the race view */ const camD = camera.position.distanceTo(v3.set(d.x, G.y, d.z)); const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0); const back = new THREE.Vector3(camera.position.x - d.x, 0, camera.position.z - d.z).normalize(); const k = Math.min(2.2, Math.max(1, camD / 17)); const tgt = new THREE.Vector3(d.x, G.y + d.jy * 0.6 + bendY(d.x, d.z) + 1.5 * k, d.z).addScaledVector(right, -1.1 * k).addScaledVector(back, 1.0 * k); if (!G.bl) G.bl = tgt.clone(); G.bl.lerp(tgt, 1 - Math.exp(-5 * dt)); bluena.group.position.copy(G.bl); bluena.group.scale.setScalar(Math.min(6.5, Math.max(2.0, camD / 8))); } bluenaScreen = (() => { const c = bluena.centre(); const v = new THREE.Vector3(c.x, c.y, c.z).project(camera); const r = el.getBoundingClientRect(); return v.z < 1 ? { x: (v.x * 0.5 + 0.5) * r.width, y: (-v.y * 0.5 + 0.5) * r.height } : null; })();
       placeVoice();
-      world.update(G.time, camera, { laneCur: d.laneCur, onPlate, plate, t: out.t }); orbs.update(plan, G.time);
+      world.update(G.time, camera, { laneCur: d.laneCur, onPlate, plate, t: out.t, focus: { x: out.look.x, z: out.look.z } }); orbs.update(plan, G.time);
       if (G.toast && G.time > G.toast.until) G.toast = null;
       icon();
       G.uiAt += dt; if (G.uiAt > 0.08 || ev.picked) { G.uiAt = 0; pushUi(ev.dry); }
@@ -117,7 +116,7 @@ export function SaturnPlay(p: SaturnPlayProps) {
     const onMove = (e: PointerEvent) => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14) { window.clearTimeout(holdTimer); G.hold = false; moved = true; } }; let moved = false;
     const onUp = (e: PointerEvent) => {
       window.clearTimeout(holdTimer); const wasHold = G.hold && !moved; G.hold = false; const wasMoved = moved; moved = false; void wasMoved; if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null; if (wasHold || G.sheet) return; const r = rect();
-      if (bluenaScreen && Math.hypot(e.clientX - r.left - bluenaScreen.x, e.clientY - r.top - bluenaScreen.y) < BLUENA_PICK_PX * 1.4 && Math.hypot(dx, dy) < 12) { if (G.followers) openBluena(); return; }
+      if (bluenaScreen && Math.hypot(e.clientX - r.left - bluenaScreen.x, e.clientY - r.top - bluenaScreen.y) < BLUENA_PICK_PX * 1.6 && Math.hypot(dx, dy) < 12) { if (G.followers) openBluena(); return; }
       if (swipeJump(dx, dy)) { jump(G.drive, G.reduced); return; }
       const sw = swipeLaneStep(dx, dy); if (sw) { nudgeLane(G.drive, sw); return; } if (Math.hypot(dx, dy) > 12 || voice.phase !== 'closed') return;
       if (G.drive.mode === 'plate' && !G.drive.leaving) { const hit = orbs.pick(camera, e.clientX - r.left, e.clientY - r.top, r.width, r.height, 44); if (hit) { setLane(G.drive, hit.lane as -1 | 0 | 1); return; } nudgeLane(G.drive, tapLaneStep(e.clientX - r.left, e.clientY - r.top, r.width, r.height)); return; }
@@ -136,7 +135,7 @@ export function SaturnPlay(p: SaturnPlayProps) {
     const w = window as unknown as { __saturn?: SaturnApi };
     w.__saturn = {
       step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n; i++) tick(1 / hz); draw(); pushUi(false); },
-      state: () => ({ mode: G.drive.mode, plateId: G.drive.plateId, theta: G.drive.theta, r: G.drive.r, speed: G.drive.speed, jy: G.drive.jy, pickedAir: plan.picked?.po.air ?? null, air: (() => { const r = plan.rows.find((x) => x.orbs.some((o) => o.air && o.state === 'idle')); if (!r || !plan.plate) return null; const o = r.orbs.find((q) => q.air)!; const a = Math.atan2(Math.sin(r.alpha - G.drive.theta), Math.cos(r.alpha - G.drive.theta)); return { d: a * plan.plate.rMid, lane: o.lane }; })(), yawRate: G.drive.yawRate, lane: G.drive.lane, laneCur: G.drive.laneCur, x: G.drive.x, z: G.drive.z, heading: G.drive.heading, camT: G.lastOut?.t ?? 0, camY: G.lastOut?.pos.y ?? 0, camX: G.lastOut?.pos.x ?? 0, camZ: G.lastOut?.pos.z ?? 0, lookX: G.lastOut?.look.x ?? 0, lookZ: G.lastOut?.look.z ?? 0, camYaw: G.cam.yaw, fov: G.lastOut?.fov ?? 0, roll: G.lastOut?.roll ?? 0, veil: G.lastOut?.veil ?? 0, phase: voice.phase, orb: voice.orb?.workId ?? null, elapsed: voice.elapsed, duration: voice.duration, canCollect: canCollect(voice), result: voice.result, rows: plan.rows.length, queue: plan.queue.length, feedDone: G.feedDone, toast: G.toast?.text ?? null, reduced: G.reduced, oshi: G.oshi, time: G.time, riderReady: !!tr.rider, furniture: furn.theme(), at: G.drive.at, houseSheet: G.houseSheet, bluena: true, bluenaScreen, trike: tr.kind(), house: world.glb(), icons: orbs.stats(), sheet: G.sheet }),
+      state: () => ({ mode: G.drive.mode, plateId: G.drive.plateId, theta: G.drive.theta, r: G.drive.r, speed: G.drive.speed, jy: G.drive.jy, pickedAir: plan.picked?.po.air ?? null, air: (() => { const r = plan.rows.find((x) => x.orbs.some((o) => o.air && o.state === 'idle')); if (!r || !plan.plate) return null; const o = r.orbs.find((q) => q.air)!; const a = Math.atan2(Math.sin(r.alpha - G.drive.theta), Math.cos(r.alpha - G.drive.theta)); return { d: a * plan.plate.rMid, lane: o.lane }; })(), yawRate: G.drive.yawRate, lane: G.drive.lane, laneCur: G.drive.laneCur, x: G.drive.x, z: G.drive.z, heading: G.drive.heading, camT: G.lastOut?.t ?? 0, camY: G.lastOut?.pos.y ?? 0, camX: G.lastOut?.pos.x ?? 0, camZ: G.lastOut?.pos.z ?? 0, lookX: G.lastOut?.look.x ?? 0, lookZ: G.lastOut?.look.z ?? 0, camYaw: G.cam.yaw, fov: G.lastOut?.fov ?? 0, roll: G.lastOut?.roll ?? 0, veil: G.lastOut?.veil ?? 0, phase: voice.phase, orb: voice.orb?.workId ?? null, elapsed: voice.elapsed, duration: voice.duration, canCollect: canCollect(voice), result: voice.result, rows: plan.rows.length, queue: plan.queue.length, feedDone: G.feedDone, toast: G.toast?.text ?? null, reduced: G.reduced, oshi: G.oshi, time: G.time, riderReady: !!tr.rider, ty: tr.root.position.y, furniture: furn.theme(), at: G.drive.at, houseSheet: G.houseSheet, bluena: true, bluenaScreen, trike: tr.kind(), house: world.glb(), icons: orbs.stats(), sheet: G.sheet }),
       run: () => press('run'), house: () => press('house'), leave: () => press('leave'), lane: (d) => { nudgeLane(G.drive, d); }, jump: () => jump(G.drive, G.reduced), setLaneTo: (u) => setLane(G.drive, u), hold: (b) => { G.hold = b; }, tapCard: () => press('collect'), skip: () => press('skip'), openSheet: (g) => { G.sheet = g; pushUi(false); }, goOshi: (g) => press('goOshi', g), setReduced: (b) => press('reduced', b),
       stats: () => ({ ...stats, orbs: orbs.stats(), draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, dpr }),
       log: () => (p.source as unknown as { log?: unknown }).log ?? null,

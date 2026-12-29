@@ -3,7 +3,7 @@
 // The house / cottages are swapped for the GLBs of the asset lane (public/saturn/*.glb) when they exist (same anchors), see loadGlbSwap. Draws: sky 1, ground 1, mesas 1, trees 1, records 2, house 2, cottages 1, posts 1, pennants 1, flags 8, lane bands 3.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { ALL_PLATES, MY_PLATE, OSHI_PLATES, ROAD, SATURN_GENRES_LOCAL, type Plate } from '@/lib/saturnplay/config';
+import { ALL_PLATES, BRIDGE, MY_PLATE, OSHI_PLATES, SATURN_GENRES_LOCAL, deckHalfW, deckY, type Plate } from '@/lib/saturnplay/config';
 import { laneRadius } from '@/lib/saturnplay/lanes';
 import { recordTexture, rng, sandTexture, wordTexture } from './paint';
 import { loadProp } from '@/lib/saturn/props';
@@ -31,7 +31,7 @@ export function updateSky(sky: THREE.Mesh, cam: THREE.PerspectiveCamera) { const
 
 /** dunes: soft swells, flat under every record, lilac dusk far away (vertex colours + the sand tile) */
 function dunes(): THREE.Mesh {
-  const N = 60, S = 440; const g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position; const cs = new Float32Array(p.count * 3); const c = new THREE.Color(), a = new THREE.Color('#fbe9bd'), b = new THREE.Color('#f0cf93'), d = new THREE.Color('#e3c9dd');
+  const N = 48, S = 440; const g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position; const cs = new Float32Array(p.count * 3); const c = new THREE.Color(), a = new THREE.Color('#fbe9bd'), b = new THREE.Color('#f0cf93'), d = new THREE.Color('#e3c9dd');
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i); let flat = 1; for (const pl of ALL_PLATES) { const r = Math.hypot(x - pl.cx, z - pl.cz); flat = Math.min(flat, Math.max(0, (r - pl.R - 1.5) / 7)); }
     const far = Math.min(1, Math.max(0, (Math.hypot(x, z) - 70) / 140)); const sw = Math.sin(x * 0.045 + 1.3) * Math.cos(z * 0.037) * 1.5 + Math.sin(x * 0.09 + z * 0.07) * 0.6; p.setY(i, sw * flat * (0.4 + far * 1.4) - 0.02);
@@ -81,31 +81,43 @@ function micCottage(i: number): THREE.BufferGeometry[] {
 const pennantGeo = (cx: number, cz: number, R: number, n: number, y: number, hues: string[]): THREE.BufferGeometry => { const gs: THREE.BufferGeometry[] = []; const r = rng(R); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, a2 = ((i + 0.5) / n) * Math.PI * 2; const x = cx + Math.cos(a) * R, z = cz + Math.sin(a) * R; const tri = new THREE.BufferGeometry(); const mx = cx + Math.cos(a2) * R, mz = cz + Math.sin(a2) * R; const nx = cx + Math.cos(((i + 1) / n) * Math.PI * 2) * R, nz = cz + Math.sin(((i + 1) / n) * Math.PI * 2) * R; void x; void z; tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([x + (mx - x) * 0.4, y, z + (mz - z) * 0.4, nx + (mx - nx) * 0.4, y, nz + (mz - nz) * 0.4, mx, y - 0.4, mz]), 3)); tri.setIndex([0, 1, 2, 2, 1, 0]); tri.computeVertexNormals(); gs.push(col(tri, hues[Math.floor(r() * hues.length)])); } return merge(gs); };
 
 
-/** the entrance road (owner 2026-12-29): a planked boardwalk from the sand, up a short ramp onto the record, over the lanes, to the house's door; low honey walls on both sides (the part over the lanes is hidden in race mode, where the lane runs across it); a TONEARM with a needle at the rim. 4 draws, soft pastel. */
-export function roadY(z: number): number { const zr = MY_PLATE.R; return z >= zr + 2.2 ? 0.04 : z <= zr ? PLATE_TOP + 0.04 : 0.04 + (PLATE_TOP) * (1 - (z - zr) / 2.2); }
-export function buildRoad(): { road: THREE.Mesh; walls: THREE.Mesh; cross: THREE.Mesh; arm: THREE.Mesh } {
-  const z0 = ROAD.zDoor, z1 = ROAD.zStart, hw = ROAD.width / 2, STEP = 0.8; const n = Math.ceil((z1 - z0) / STEP); const pos: number[] = [], cs: number[] = [], idx: number[] = [];
-  const c1 = new THREE.Color('#f3e1b4'), c2 = new THREE.Color('#e9cd96');
-  for (let i = 0; i < n; i++) { const za = z0 + i * STEP, zb = Math.min(z1, za + STEP), ya = roadY(za), yb = roadY(zb); const b = pos.length / 3; pos.push(-hw, ya, za, hw, ya, za, hw, yb, zb, -hw, yb, zb); const c = i % 2 ? c1 : c2; for (let k = 0; k < 4; k++) cs.push(c.r, c.g, c.b); idx.push(b, b + 2, b + 1, b, b + 3, b + 2); }
-  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3)); rg.setIndex(idx); rg.computeVertexNormals();
-  const road = new THREE.Mesh(rg, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); road.name = 'road';
-  const wallSeg = (za: number, zb: number) => { const out: THREE.BufferGeometry[] = []; for (const sx of [-1, 1]) { const y = Math.min(roadY(za), roadY(zb)); const g = new THREE.BoxGeometry(0.3, ROAD.wall, zb - za + 0.02); g.translate(sx * (hw + 0.1), y + ROAD.wall / 2, (za + zb) / 2); out.push(col(g, '#e2b968')); const cap = new THREE.BoxGeometry(0.42, 0.1, zb - za + 0.02); cap.translate(sx * (hw + 0.1), y + ROAD.wall + 0.04, (za + zb) / 2); out.push(col(cap, '#f1d28c')); } return out; };
-  const sideA: THREE.BufferGeometry[] = [], crossA: THREE.BufferGeometry[] = []; const zc0 = ROAD.zDoor + 1.4, zc1 = MY_PLATE.R + 0.5; // the wall over the record's lanes
-  for (let z = z0; z < z1 - 0.01; z += 1.6) { const zb = Math.min(z1, z + 1.6); (z >= zc0 - 0.01 && zb <= zc1 + 1.7 ? crossA : sideA).push(...wallSeg(z, zb)); }
-  const walls = new THREE.Mesh(merge(sideA), lamb()); walls.name = 'roadWalls'; const cross = new THREE.Mesh(merge(crossA), lamb()); cross.name = 'roadCross';
-  // tonearm + needle: a brass pivot post on the sand beside the road, an arm curving over the road end, a headshell with a needle pointing down at the record's rim
-  const brass = '#d9ad4b', brass2 = '#f0cf7a', arm: THREE.BufferGeometry[] = []; const px = 4.6, pz = ROAD.zStart - 5.5, hx = 0.9, hz = MY_PLATE.R + 3.4;
-  arm.push(col(new THREE.CylinderGeometry(0.7, 0.85, 0.5, 14).translate(px, 0.25, pz), brass)); arm.push(col(new THREE.CylinderGeometry(0.34, 0.4, 1.5, 12).translate(px, 1.2, pz), brass2)); arm.push(col(new THREE.SphereGeometry(0.5, 12, 8).translate(px, 2.1, pz), brass));
-  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(px, 2.1, pz), new THREE.Vector3(px - 1.4, 2.45, pz - 1.6), new THREE.Vector3(hx + 1.4, 2.4, hz + 1.8), new THREE.Vector3(hx, 2.0, hz)]); arm.push(col(new THREE.TubeGeometry(curve, 24, 0.14, 8), brass2));
-  arm.push(col(new THREE.SphereGeometry(0.35, 10, 8).translate(px + 0.9, 2.25, pz + 1.5), brass)); // counterweight
-  arm.push(col(new THREE.BoxGeometry(0.55, 0.22, 0.9).translate(hx, 1.9, hz), '#fff1d6')); arm.push(col(new THREE.ConeGeometry(0.09, 0.8, 8).rotateX(Math.PI).translate(hx, 1.4, hz + 0.1), '#9a7a3a')); // headshell + the needle
+/** the entrance BRIDGE (owner 2026-12-29, round 4): a fan-shaped planked deck (3.4 wide at the house, 6.2 at the ramp foot) with low handrails on both sides, a thick honey underside, two piers outside the rim, raised over the record's lanes (the race runs UNDER it: lib/saturnplay/config.ts BRIDGE) and a cream PLINTH for the house so the deck meets its door. A TONEARM with a needle stands beside the ramp. 3 draws, soft pastel. */
+export function buildBridge(): { deck: THREE.Mesh; ramp: THREE.Mesh; arm: THREE.Mesh } {
+  const z0 = BRIDGE.zDoor, z1 = BRIDGE.zFoot, STEP = 0.7; const n = Math.ceil((z1 - z0) / STEP); let parts: THREE.BufferGeometry[] = []; const mainParts: THREE.BufferGeometry[] = []; const rampParts: THREE.BufferGeometry[] = []; const zSplit = MY_PLATE.R + 0.6; // the deck over the record stays solid; the ramp + piers outside the rim fade in race mode (the chase camera is out there, under the slope)
+  const quad = (a: number[], b: number[], c: number[], d: number[], hex: string) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...d], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); return col(g, hex); };
+  const c1 = '#f3e1b4', c2 = '#e9cd96', under = '#d9b377', side = '#e2b968';
+  for (let i = 0; i < n; i++) {
+    const za = z0 + i * STEP, zb = Math.min(z1, za + STEP); parts = za >= zSplit ? rampParts : mainParts; const ya = deckY(za), yb = deckY(zb), wa = deckHalfW(za), wb = deckHalfW(zb), th = BRIDGE.thick;
+    parts.push(quad([-wa, ya, za], [-wb, yb, zb], [wb, yb, zb], [wa, ya, za], i % 2 ? c1 : c2)); // the planked top (normal up: counter-clockwise from above)
+    parts.push(quad([-wa, ya - th, za], [wa, ya - th, za], [wb, yb - th, zb], [-wb, yb - th, zb], under)); // the underside (seen from the lanes)
+    parts.push(quad([-wa, ya, za], [-wa, ya - th, za], [-wb, yb - th, zb], [-wb, yb, zb], side)); parts.push(quad([wb, yb, zb], [wb, yb - th, zb], [wa, ya - th, za], [wa, ya, za], side)); // the two fascias
+    // handrails: a low honey rail with a brass post at every segment
+    for (const sx of [-1, 1]) {
+      const xm = sx * (wa + wb) / 2, ym = (ya + yb) / 2, len = Math.hypot(zb - za, yb - ya, wb - wa), ang = Math.atan2(sx * (wb - wa), zb - za);
+      const rail = new THREE.BoxGeometry(0.16, 0.14, len); rail.rotateX(-Math.atan2(yb - ya, zb - za)); rail.rotateY(ang); rail.translate(xm + sx * 0.1, ym + BRIDGE.rail, (za + zb) / 2); parts.push(col(rail, '#f1d28c'));
+      const post = new THREE.CylinderGeometry(0.1, 0.12, BRIDGE.rail, 6); post.translate(sx * (wa + 0.1), ya + BRIDGE.rail / 2, za); parts.push(col(post, '#d9ad4b'));
+    }
+  }
+  // two piers under the ramp, outside the record's rim (nothing stands on the lanes)
+  for (const sx of [-1, 1]) { const zp = MY_PLATE.R + 3.4, hp = deckY(zp) - BRIDGE.thick; const pier = new THREE.CylinderGeometry(0.55, 0.7, hp, 10); pier.translate(sx * (deckHalfW(zp) - 0.7), hp / 2, zp); rampParts.push(col(pier, '#e2b968')); }
+  // the plinth under the house: a cream drum from the record's label up to the deck level, a brass band at the top
+  const ph = BRIDGE.plinthH; const drum = new THREE.CylinderGeometry(MY_PLATE.rLabel, MY_PLATE.rLabel + 0.15, ph, 48); drum.translate(0, PLATE_TOP + ph / 2, 0); mainParts.push(col(drum, '#f1e2bb'));
+  const band = new THREE.TorusGeometry(MY_PLATE.rLabel, 0.14, 6, 48); band.rotateX(Math.PI / 2); band.translate(0, PLATE_TOP + ph, 0); mainParts.push(col(band, '#d9ad4b'));
+  const lip = new THREE.TorusGeometry(MY_PLATE.rLabel - 0.2, 0.1, 6, 48); lip.rotateX(Math.PI / 2); lip.translate(0, PLATE_TOP + 0.9, 0); mainParts.push(col(lip, '#d9ad4b'));
+  const deck = new THREE.Mesh(merge(mainParts), lamb({ side: THREE.DoubleSide })); deck.name = 'bridge'; const ramp = new THREE.Mesh(merge(rampParts), lamb({ side: THREE.DoubleSide, transparent: true })); ramp.name = 'bridgeRamp'; void parts;
+  // tonearm + needle: a brass pivot post on the sand right of the ramp, an arm curving over the ramp's side, a headshell with a needle pointing at the record's rim
+  const brass = '#d9ad4b', brass2 = '#f0cf7a', arm: THREE.BufferGeometry[] = []; const px = 9.2, pz = 26.5, hx = 6.0, hz = MY_PLATE.R - 0.4;
+  arm.push(col(new THREE.CylinderGeometry(0.7, 0.85, 0.5, 14).translate(px, 0.25, pz), brass)); arm.push(col(new THREE.CylinderGeometry(0.34, 0.4, 1.7, 12).translate(px, 1.3, pz), brass2)); arm.push(col(new THREE.SphereGeometry(0.5, 12, 8).translate(px, 2.3, pz), brass));
+  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(px, 2.3, pz), new THREE.Vector3(px - 1.2, 2.7, pz - 2.2), new THREE.Vector3(hx + 1.2, 2.6, hz + 2.4), new THREE.Vector3(hx, 2.1, hz)]); arm.push(col(new THREE.TubeGeometry(curve, 24, 0.14, 8), brass2));
+  arm.push(col(new THREE.SphereGeometry(0.35, 10, 8).translate(px + 0.9, 2.45, pz + 1.5), brass));
+  arm.push(col(new THREE.BoxGeometry(0.55, 0.22, 0.9).translate(hx, 2.0, hz), '#fff1d6')); arm.push(col(new THREE.ConeGeometry(0.09, 0.8, 8).rotateX(Math.PI).translate(hx, 1.5, hz + 0.1), '#9a7a3a'));
   const armMesh = new THREE.Mesh(merge(arm), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x665533 })); armMesh.name = 'tonearm';
-  return { road, walls, cross, arm: armMesh };
+  return { deck, ramp, arm: armMesh };
 }
 
 export type World = {
-  scene: THREE.Scene; sky: THREE.Mesh; fog: THREE.Fog; plates: Map<string, THREE.Mesh>; laneBands: THREE.Mesh[]; roadCross: THREE.Mesh; flags: THREE.Sprite[]; house: THREE.Group; locator: THREE.Mesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight;
-  update(time: number, cam: THREE.PerspectiveCamera, o: { laneCur: number; onPlate: boolean; plate: Plate | null; t: number }): void; /** swap the procedural house / cottages for the asset lane's GLBs (public/saturn); keeps the placeholders when they do not load */ useGlb(): Promise<void>; glb(): 'glb' | 'placeholder'; setMood(m: 'day' | 'evening'): void; dispose(): void;
+  scene: THREE.Scene; sky: THREE.Mesh; fog: THREE.Fog; plates: Map<string, THREE.Mesh>; laneBands: THREE.Mesh[]; flags: THREE.Sprite[]; house: THREE.Group; locator: THREE.Mesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight;
+  update(time: number, cam: THREE.PerspectiveCamera, o: { laneCur: number; onPlate: boolean; plate: Plate | null; t: number; focus?: { x: number; z: number } }): void; /** swap the procedural house / cottages for the asset lane's GLBs (public/saturn); keeps the placeholders when they do not load */ useGlb(): Promise<void>; glb(): 'glb' | 'placeholder'; setMood(m: 'day' | 'evening'): void; dispose(): void;
 };
 export function createWorld(skyTex: THREE.Texture | null): World {
   const scene = new THREE.Scene(); const fog = new THREE.Fog(0xf6d6bf, 500, 1200); scene.fog = fog; scene.background = new THREE.Color(0xf6d6bf);
@@ -123,7 +135,7 @@ export function createWorld(skyTex: THREE.Texture | null): World {
     const mesh = new THREE.Mesh(mergeGeometries(gs.map((g) => g.toNonIndexed()))!, new THREE.MeshLambertMaterial({ map: recordTexture(OSHI_PLATES[0], 384, { vinyl: '#ffffff', lanes: false }), vertexColors: true })); mesh.name = 'plates-oshi'; scene.add(mesh); for (const p of OSHI_PLATES) plates.set(p.id, mesh);
   }
   // house on My Record
-  const house = gramophoneHouse(); house.position.set(MY_PLATE.cx, PLATE_TOP, MY_PLATE.cz); house.scale.setScalar(0.8); scene.add(house);
+  const house = gramophoneHouse(); house.position.set(MY_PLATE.cx, PLATE_TOP + BRIDGE.plinthH, MY_PLATE.cz); house.scale.setScalar(0.8); scene.add(house);
   // cottages + flag poles (merged)
   const cg: THREE.BufferGeometry[] = []; OSHI_PLATES.forEach((p, i) => { const g = micCottage(i); const hexC = SATURN_GENRES_LOCAL[i].hex; g.push(col(new THREE.CylinderGeometry(p.R * 0.42, p.R * 0.46, 0.25, 20).translate(0, 0.12, 0), '#f4ecd8')); g.push(col(new THREE.TorusGeometry(p.R * 0.44, 0.12, 4, 24).rotateX(Math.PI / 2).translate(0, 0.25, 0), hexC)); const ry = Math.atan2(-p.cz, -p.cx) * -1 + Math.PI / 2; for (const x of g) cg.push(place(x, p.cx, PLATE_TOP, p.cz, 0.7, 0.7, 0.7, ry)); });
   const cot = new THREE.Mesh(merge(cg), lamb({ side: THREE.DoubleSide })); cot.name = 'cottages'; scene.add(cot);
@@ -140,24 +152,27 @@ export function createWorld(skyTex: THREE.Texture | null): World {
   const laneBands: THREE.Mesh[] = [-1, 0, 1].map((u) => { const r = laneRadius(MY_PLATE, u); const g = new THREE.RingGeometry(r - MY_PLATE.laneW * 0.48, r + MY_PLATE.laneW * 0.48, 128, 1); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xfff1cc, transparent: true, opacity: 0, depthWrite: false, fog: false })); m.position.y = PLATE_TOP + 0.03; m.renderOrder = 1; scene.add(m); return m; });
   // a pin over the trike in the sky view
   const locator = new THREE.Mesh(merge([col(new THREE.ConeGeometry(1.4, 2.6, 10).rotateX(Math.PI).translate(0, 0, 0), '#ff8fb4'), col(new THREE.SphereGeometry(0.9, 10, 8).translate(0, 2.0, 0), '#ffd0e0')]), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, depthTest: false, transparent: true })); locator.renderOrder = 10; locator.name = 'locator'; scene.add(locator);
-  const rd = buildRoad(); scene.add(rd.road, rd.walls, rd.cross, rd.arm);
+  const rd = buildBridge(); scene.add(rd.deck, rd.ramp, rd.arm);
   const bendAll = (root: THREE.Object3D) => root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !(o as THREE.Sprite).isSprite) for (const x of Array.isArray(m.material) ? m.material : [m.material]) if (!(x as THREE.ShaderMaterial).isShaderMaterial) bend(x as THREE.Material, 'sat'); });
   bendAll(scene); sky.traverse(() => undefined);
-  const base = { hemi: hemi.color.clone(), sun: sun.color.clone() }; let glbState: 'glb' | 'placeholder' = 'placeholder'; let gone = false;
+  const base = { hemi: hemi.color.clone(), sun: sun.color.clone() }; let glbState: 'glb' | 'placeholder' = 'placeholder'; let gone = false; let cottageInst: THREE.InstancedMesh | null = null; let cottageMats: THREE.Matrix4[] = [];
+  /** triangle budget: the 8 cottages (3.1k tris each) are drawn only for the records near the look-at (sorted instances, `count`) */
+  const cullCottages = (fx: number, fz: number, race: boolean) => { if (!cottageInst) return; const order = OSHI_PLATES.map((p, i) => ({ i, d: Math.hypot(p.cx - fx, p.cz - fz) })).sort((a, b) => a.d - b.d); const lim = race ? 30 : 52; let n = 0; for (const o of order) if (o.d < lim) cottageInst.setMatrixAt(n++, cottageMats[o.i]); cottageInst.count = n; cottageInst.instanceMatrix.needsUpdate = true; };
   /** world units per prop unit (1 unit = one rider figure height there): the house is a doll house, the cottage a small mic house */
   const HOUSE_S = 3.7, COTTAGE_S = 1.55;
   const useGlb = async () => {
     try {
       const [h, c] = await Promise.all([loadProp('my-record-house'), loadProp('fav-cottage')]); if (gone) { h.dispose(); c.dispose(); return; }
-      h.root.position.set(MY_PLATE.cx, PLATE_TOP, MY_PLATE.cz); h.root.scale.setScalar(HOUSE_S); bendAll(h.root); scene.remove(house); scene.add(h.root); house.visible = false; house.userData.horn = new THREE.Object3D(); world.house = h.root;
+      h.root.position.set(MY_PLATE.cx, PLATE_TOP + BRIDGE.plinthH, MY_PLATE.cz); h.root.scale.setScalar(HOUSE_S); bendAll(h.root); scene.remove(house); scene.add(h.root); house.visible = false; house.userData.horn = new THREE.Object3D(); world.house = h.root;
       const inst = new THREE.InstancedMesh(c.mesh.geometry, c.mesh.material as THREE.Material, OSHI_PLATES.length); const m = new THREE.Matrix4(), q = new THREE.Quaternion();
-      OSHI_PLATES.forEach((p, i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(-p.cx, -p.cz)); m.compose(new THREE.Vector3(p.cx, PLATE_TOP, p.cz), q, new THREE.Vector3(COTTAGE_S, COTTAGE_S, COTTAGE_S)); inst.setMatrixAt(i, m); }); bendAll(inst); inst.frustumCulled = false; inst.name = 'cottages-glb'; scene.remove(cot); scene.add(inst); glbState = 'glb';
+      cottageInst = inst; cottageMats = OSHI_PLATES.map((p) => { const mm = new THREE.Matrix4(); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(-p.cx, -p.cz)); mm.compose(new THREE.Vector3(p.cx, PLATE_TOP, p.cz), q, new THREE.Vector3(COTTAGE_S, COTTAGE_S, COTTAGE_S)); return mm; }); cottageMats.forEach((mm, i) => inst.setMatrixAt(i, mm)); void m; bendAll(inst); inst.frustumCulled = false; inst.name = 'cottages-glb'; scene.remove(cot); scene.add(inst); glbState = 'glb';
     } catch (e) { console.warn('saturn: the house / cottage GLBs could not be loaded, keeping the placeholders', e); }
   };
   const world: World = {
-    scene, sky, fog, plates, laneBands, roadCross: rd.cross, flags, house, locator, sun, hemi, useGlb, glb: () => glbState,
+    scene, sky, fog, plates, laneBands, flags, house, locator, sun, hemi, useGlb, glb: () => glbState,
     update(time, cam, o) {
-      rd.cross.visible = o.t < 0.4; updateSky(sky, cam); (house.userData.horn as THREE.Mesh).rotation.y = Math.sin(time * 0.5) * 0.04;
+      { const sm = o.t * o.t * (3 - 2 * o.t); const m = rd.ramp.material as THREE.MeshLambertMaterial; m.opacity = 1 - 0.82 * sm; m.depthWrite = m.opacity > 0.99; }
+      if (o.focus) cullCottages(o.focus.x, o.focus.z, o.t > 0.5); updateSky(sky, cam); (house.userData.horn as THREE.Mesh).rotation.y = Math.sin(time * 0.5) * 0.04;
       laneBands.forEach((b, i) => { const u = i - 1; const k = o.onPlate ? Math.max(0, 1 - Math.abs(o.laneCur - u)) : 0; const mm = b.material as THREE.MeshBasicMaterial; mm.opacity += (0.2 * k - mm.opacity) * 0.2; b.visible = mm.opacity > 0.01; });
       for (const s of flags) { const d = s.position.distanceTo(cam.position); const k = Math.min(1.3, Math.max(0.8, d / 60)); s.scale.set(6 * k, 2.25 * k, 1); s.position.y = (s.userData.y0 as number) + bendY(s.position.x, s.position.z); s.visible = o.t <= 0.6; }
     },
