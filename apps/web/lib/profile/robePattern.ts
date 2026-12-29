@@ -11,6 +11,7 @@
  * olive-brown mud and over-saturates blue, so yellow goes gold, green goes leaf, orange goes terracotta and the dark yellow / orange keep very little chroma.
  */
 import type { Tint } from './palettes';
+import type { ProfileAnimalId } from './defaultProfile';
 
 export const ROBE_IDS = ['classic', 'whitish', 'ombre', 'deep', 'midnight'] as const;
 export type RobeId = (typeof ROBE_IDS)[number];
@@ -88,3 +89,24 @@ export function robeHem(classic: (Tint | null)[], id: RobeId): Tint | null {
 }
 /** CPU twin of the shader's robe tint at rest-pose height y: top tint blended to the hem tint */
 export function robeTintAt(top: Tint, hem: Tint, y: number): Tint { const k = hemBlend(y); return { L: hem.L * (1 - k) + top.L * k, C: hem.C * (1 - k) + top.C * k, h: hem.h * (1 - k) + top.h * k }; }
+
+/**
+ * Per-animal CHROMA gain of the robe / trim / cuffs (owner approved 2026-12: the 3D dog recoloured washed-out next to the rabbit at the same member colour, because its source robe texel is a low-saturation olive).
+ * Only the chroma C of the tint is scaled (lightness and hue are kept); the shader's / CPU's chroma-only gamut mapping clamps what does not fit, so nothing clips. Fur / face / paw regions are never touched.
+ * Applies to all 5 robe patterns (the gain sits AFTER the pattern, on the final tints and on the hem tint). Other animals can be tuned later by adding a row here. Used by tints3dOf / hem3dOf (recolourAnimal.ts), i.e. the 3D avatar and its thumbnails.
+ */
+export const ROBE_CHROMA_GAIN: Partial<Record<ProfileAnimalId, number>> = { dog: 1.3 };
+/** bump when ROBE_CHROMA_GAIN changes the look of a baked thumbnail (the snapKey carries it, so old bitmaps are never answered) */
+export const ROBE_GAIN_VERSION = 1;
+export const robeChromaGain = (animal: ProfileAnimalId): number => ROBE_CHROMA_GAIN[animal] ?? 1;
+/** the regions the gain is applied to: coat, lattice trim, cuffs / laces */
+const GAIN_REGIONS = [ROBE, TRIM, BOOT] as const;
+const gainTint = (t: Tint, g: number): Tint => ({ L: t.L, C: t.C * g, h: t.h });
+/** tints (array by region id) with the animal's robe chroma gain applied to coat / trim / cuffs; returns the SAME array when the gain is 1 */
+export function gainRobeTints(animal: ProfileAnimalId, tints: (Tint | null)[]): (Tint | null)[] {
+  const g = robeChromaGain(animal); if (g === 1) return tints;
+  const out = tints.slice(); for (const k of GAIN_REGIONS) { const t = out[k]; if (t) out[k] = gainTint(t, g); }
+  return out;
+}
+/** the hem tint (robeHem result) with the animal's gain */
+export function gainHem(animal: ProfileAnimalId, hem: Tint | null): Tint | null { const g = robeChromaGain(animal); return hem && g !== 1 ? gainTint(hem, g) : hem; }

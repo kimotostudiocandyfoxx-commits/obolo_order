@@ -6,6 +6,8 @@ import { useKeyNav } from '@/lib/input/parity';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { EXIT_PULL_PX, layoutFor, snapFloor } from '@/lib/interior/ring';
+import { openBluena } from '@/lib/bluena/api';
+import { keepWorkToBluena } from '@/lib/bluena/keep';
 import { keepToInbox, loadSettings, saveSettings } from '@/lib/interior/store';
 import { bestAndRotating, galleryOf, isLongExit, startFloor, type OshiPost, type Selector } from '@/lib/oshi/gallery';
 import { planetFeeds, toOshiPost } from '@/lib/planet/feeds';
@@ -336,7 +338,7 @@ export function OshiTreeRoom({ treeId, crown, pushed, onPush, onExit, member = '
 
       {/* top-left: the pouch (Bluena); top-right: the one 推す heart */}
       <div style={{ position: 'absolute', top, left: 12, pointerEvents: 'none' }}>
-        <div data-interior-pouch style={{ transform: `scale(${hk})`, transformOrigin: '0 0', width: 56, height: 56, borderRadius: 99, background: PAPER, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', position: 'relative' }}>
+        <div data-interior-pouch data-bluena-local role="button" aria-label="ブルーナ" onPointerDown={(e) => e.stopPropagation()} onClick={() => openBluena()} style={{ pointerEvents: 'auto', cursor: 'pointer', touchAction: 'manipulation', transform: `scale(${hk})`, transformOrigin: '0 0', width: 56, height: 56, borderRadius: 99, background: PAPER, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', position: 'relative' }}>
           <BluenaMark size={47} />
           {kept > 0 && <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: '#f4a98a', color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{kept}</span>}
         </div>
@@ -394,7 +396,7 @@ export function OshiTreeRoom({ treeId, crown, pushed, onPush, onExit, member = '
             api.current?.setSignsHidden(false);
             setCard(null);
           }}
-          onKeep={(id) => (keepToInbox(id, Date.now()), setKept((k) => k + 1))}
+          onKeep={(id) => (keepToInbox(id, Date.now()), void keepWorkToBluena(id), setKept((k) => k + 1))}
           onPin={() => undefined}
           onRecall={() => undefined}
         />

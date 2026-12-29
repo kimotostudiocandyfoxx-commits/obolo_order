@@ -8,8 +8,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
-import { tintsOf } from '@/lib/profile/recolourAnimal';
-import { DEFAULT_ROBE, isRobeId, robeHem, type RobeId } from '@/lib/profile/robePattern';
+import { hem3dOf, tints3dOf } from '@/lib/profile/recolourAnimal';
+import { DEFAULT_ROBE, isRobeId, type RobeId } from '@/lib/profile/robePattern';
 import { LOOK_IDS, recolourTintsFor, resolveTint, type LookId } from '@/lib/profile/looksOverlay';
 import { createAnimalMaterial, REGION_NAMES, type Tint } from '@/lib/animal3d/animalMaterial';
 import { createRigPlayer, type RigPlayer } from '@/lib/animal3d-rig/rigPlayer';
@@ -95,8 +95,8 @@ export function instantiateAvatar(p: AnimalProto): AvatarModel {
     animal: p.animal, root: sc, mesh, material, triangles: p.triangles, skinned: !!rig, rig, style: { colour: 'sakura', look: null, robe: DEFAULT_ROBE },
     async setStyle(colour, look = null, robeIn = null) {
       // robe pattern (lib/profile/robePattern, the robe lane): the tints of the pattern + the ombre hem uniform; unknown id = classic
-      const robe: RobeId = isRobeId(robeIn) ? robeIn : DEFAULT_ROBE; const classic = tintsOf(p.animal, colour);
-      const my = ++stamp; const tints = tintsOf(p.animal, colour, robe); model.style = { colour, look: look && LOOK_IDS.includes(look) ? look : null, robe }; material.setRobeHem(robeHem(classic, robe));
+      const robe: RobeId = isRobeId(robeIn) ? robeIn : DEFAULT_ROBE;
+      const my = ++stamp; const tints = tints3dOf(p.animal, colour, robe); model.style = { colour, look: look && LOOK_IDS.includes(look) ? look : null, robe }; material.setRobeHem(hem3dOf(p.animal, colour, robe));
       if (!look || !LOOK_IDS.includes(look)) { material.setTints(tints); material.setLook(null); return; }
       const tx = await getLook(look); if (my !== stamp) return;
       const rt = recolourTintsFor(p.animal, look, tints);

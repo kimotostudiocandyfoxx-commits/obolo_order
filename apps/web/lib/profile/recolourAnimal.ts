@@ -13,7 +13,7 @@ import { type MemberColorId } from '@/lib/planet/memberColor';
 import { type ProfileAnimalId, REGION_NAMES, TINT_REGIONS } from './defaultProfile';
 import { paletteFor, type Tint } from './palettes';
 import regionStatsJson from './regionStats.json';
-import { applyRobe, DEFAULT_ROBE, type RobeId } from './robePattern';
+import { applyRobe, DEFAULT_ROBE, gainHem, gainRobeTints, robeHem, type RobeId } from './robePattern';
 
 export type RegionStat = { L: number; C: number; h: number };
 export const TUNE = { outlineLo: 0.42, outlineHi: 0.28, chromaMax: 1.8, hueFollow: 0.3, hueClamp: 60, rollTop: 0.985 } as const;
@@ -120,4 +120,13 @@ export function tintsOf(animal: ProfileAnimalId, colour: MemberColorId, robe: Ro
 /** the whole job: base image pixels + region ids -> the recoloured pixels of (animal, colour) */
 export function recolourAnimal(animal: ProfileAnimalId, colour: MemberColorId, rgba: Uint8Array | Uint8ClampedArray, w: number, h: number, labels: Uint8Array): Uint8ClampedArray {
   return recolourAnimalPixels(rgba, w, h, labels, statsOf(animal), tintsOf(animal, colour));
+}
+
+/** the tints of the 3D avatar (and its thumbnails / CPU twin): tintsOf + the per-animal robe chroma gain (ROBE_CHROMA_GAIN). tintsOf itself stays the 2D reference (script parity). */
+export function tints3dOf(animal: ProfileAnimalId, colour: MemberColorId, robe: RobeId = DEFAULT_ROBE): (Tint | null)[] { return gainRobeTints(animal, tintsOf(animal, colour, robe)); }
+/** the ombre / deep / midnight hem tint of the 3D avatar, with the gain (null = no gradient) */
+export function hem3dOf(animal: ProfileAnimalId, colour: MemberColorId, robe: RobeId = DEFAULT_ROBE): Tint | null { return gainHem(animal, robeHem(tintsOf(animal, colour), robe)); }
+/** the whole job as the 3D shader sees it (gain included): CPU twin used by the parity tests / contact sheets */
+export function recolourAnimal3d(animal: ProfileAnimalId, colour: MemberColorId, rgba: Uint8Array | Uint8ClampedArray, w: number, h: number, labels: Uint8Array, robe: RobeId = DEFAULT_ROBE): Uint8ClampedArray {
+  return recolourAnimalPixels(rgba, w, h, labels, statsOf(animal), tints3dOf(animal, colour, robe));
 }

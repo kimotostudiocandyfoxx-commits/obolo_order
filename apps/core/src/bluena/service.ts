@@ -81,6 +81,7 @@ function workItem(base: string, w: WorkRow, bits: WorkBits | undefined, o: { id:
     imageUrl: kind === 'art' ? url(bits.main) : url(bits.cover ?? undefined),
     ...(kind === 'song' || kind === 'voice' ? { audioUrl: url(bits.main) } : {}),
     author: o.author, authorId: w.ownerId, planet: planetOfKind[kind], bytes: bits.bytes, at: o.at.getTime(), fromMessage: o.fromMessage,
+    ...(o.source === 'made' ? { fly: w.takenBackAt ? ('back' as const) : w.postedAt ? ('posted' as const) : ('ready' as const) } : {}),
   };
 }
 
