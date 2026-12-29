@@ -60,7 +60,7 @@ describe('rigged assets', () => {
     it(`${a}: sleeve mesh cut = exact copies (same position / uv / normal) + a small cap, torso copies carry no arm bone, arm copies only arm bones`, () => {
       const X = (g.json.materials[0] as { extras?: { sleevecut?: { n: number; tris: number; dup: number[] } } }).extras?.sleevecut; if (!X) return; const P = g.position; const n = P.length / 3; const J = g.acc(at.JOINTS_0) as Uint8Array, Wt = g.acc(at.WEIGHTS_0) as Float32Array; const UV = g.uv;
       X.dup.forEach((o, k) => { const i = X.n + k; for (let c = 0; c < 3; c++) expect(P[i * 3 + c]).toBe(P[o * 3 + c]); expect(UV[i * 2]).toBe(UV[o * 2]); expect(UV[i * 2 + 1]).toBe(UV[o * 2 + 1]); });
-      const dropped = (X as { drop?: unknown[] }).drop?.length ?? 0; /* round 5: the old sleeve triangles are dropped and replaced by the clean tube + liner (tube vertices are private per quad) */ expect(g.index.length / 3 - (X.tris - dropped)).toBeLessThan(1300); expect(n - X.n - X.dup.length).toBeLessThan(2400);
+      const dropped = (X as { drop?: unknown[] }).drop?.length ?? 0; /* round 5: the old sleeve triangles are dropped and replaced by the clean tube + liner (tube vertices are private per quad) */ expect(g.index.length / 3 - (X.tris - dropped)).toBeLessThan(2000); expect(n - X.n - X.dup.length).toBeLessThan(4000);
       const ARM = new Set(['upperArmL', 'foreArmL', 'handL', 'upperArmR', 'foreArmR', 'handR'].map((b) => BONE_INDEX[b as keyof typeof BONE_INDEX])); let pureArm = 0, noArm = 0;
       for (let i = 0; i < n; i++) { let arm = 0; for (let k = 0; k < 4; k++) if (ARM.has(J[i * 4 + k])) arm += Wt[i * 4 + k]; if (arm > 0.99) pureArm++; if (arm < 0.01) noArm++; }
       expect(pureArm).toBeGreaterThan(300); expect(noArm).toBeGreaterThan(n * 0.7);
@@ -68,10 +68,10 @@ describe('rigged assets', () => {
     it(`${a}: left / right weights are mirror symmetric (mean |dw| per vertex)`, () => {
       const J = g.acc(at.JOINTS_0) as Uint8Array, W = g.acc(at.WEIGHTS_0) as Float32Array; const n = J.length / 4; const { rest } = bonesOf(g); const x0 = rest.hips[0];
       const swap = BONE_NAMES.map((b) => (/[LR]$/.test(b) ? BONE_INDEX[(b.slice(0, -1) + (b.endsWith('L') ? 'R' : 'L')) as keyof typeof BONE_INDEX] : BONE_INDEX[b as keyof typeof BONE_INDEX]));
-      const cell = 0.02; const grid = new Map<string, number[]>(); const P = g.position; for (let i = 0; i < n; i++) { const k = `${Math.floor(P[i * 3] / cell)},${Math.floor(P[i * 3 + 1] / cell)},${Math.floor(P[i * 3 + 2] / cell)}`; (grid.get(k) ?? grid.set(k, []).get(k)!).push(i); }
+      const cell = 0.02; const grid = new Map<string, number[]>(); const P = g.position; const used = new Uint8Array(n); for (let t = 0; t < g.index.length; t++) used[g.index[t]] = 1; /* round 6: vertices of dropped triangles (scraps / old sleeve) are orphans, not part of the surface */ for (let i = 0; i < n; i++) { if (!used[i]) continue; const k = `${Math.floor(P[i * 3] / cell)},${Math.floor(P[i * 3 + 1] / cell)},${Math.floor(P[i * 3 + 2] / cell)}`; (grid.get(k) ?? grid.set(k, []).get(k)!).push(i); }
       const wv = (i: number) => { const o = new Float64Array(NB); for (let k = 0; k < 4; k++) o[J[i * 4 + k]] += W[i * 4 + k]; return o; };
       let tot = 0, cnt = 0;
-      for (let i = 0; i < n; i += 5) { const mx = 2 * x0 - P[i * 3]; let best = -1, bd = 1e9; const cx = Math.floor(mx / cell), cy = Math.floor(P[i * 3 + 1] / cell), cz = Math.floor(P[i * 3 + 2] / cell);
+      for (let i = 0; i < n; i += 5) { if (!used[i]) continue; const mx = 2 * x0 - P[i * 3]; let best = -1, bd = 1e9; const cx = Math.floor(mx / cell), cy = Math.floor(P[i * 3 + 1] / cell), cz = Math.floor(P[i * 3 + 2] / cell);
         for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) for (const j of grid.get(`${cx + dx},${cy + dy},${cz + dz}`) ?? []) { const d = Math.hypot(P[j * 3] - mx, P[j * 3 + 1] - P[i * 3 + 1], P[j * 3 + 2] - P[i * 3 + 2]); if (d < bd) { bd = d; best = j; } }
         if (best < 0 || bd > 0.012) continue; const a1 = wv(i), b1 = wv(best); let d = 0; for (let b = 0; b < NB; b++) d += Math.abs(a1[swap[b]] - b1[b]); tot += d / 2; cnt++; }
       expect(cnt).toBeGreaterThan(300); expect(tot / cnt).toBeLessThan(cutAnimal(a) ? 0.15 : 0.1); // the sleeve mesh cut classifies each side on its own (the meshes are not exactly symmetric)

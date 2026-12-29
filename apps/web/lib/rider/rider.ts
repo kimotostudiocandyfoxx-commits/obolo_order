@@ -10,14 +10,15 @@ import { DEFAULT_ROBE, type RobeId } from '@/lib/profile/robePattern';
 import { loadAnimal3d, type Animal3d } from '@/lib/animal3d/loadAnimal';
 import { createBati, type BatiCompanion, type BatiForm } from '@/components/moon3d/avatar';
 import { BONE_NAMES, type BoneName } from '@/lib/animal3d-rig/skeleton';
+import { useSeatedSkin, type SeatSkinOpts } from './seatedSkin';
 import { Lag, RIDE_DEFAULT, RIDE_SIDE, BOWL_TUNE, legIK, ridePose, type RideTune } from './ridePose';
 
 export type RideForm = Extract<BatiForm, 'jupiter' | 'mercury'>;
 /** per mount: where the seat sits on the body's bounding box (fractions of the body box, z from the back end), the rider's height relative to the body width, the pose tune */
-export type MountTune = { /** scale of the mount (Bati) relative to the rider, whose size is fixed: 1 = as built */ mountScale: number; /** Mercury: a real cavity (bowl + rim) the rider's lower body sits in: rim radius / depth as fractions of the body width */ bowl?: { r: number; depth: number; dy: number }; /** where the reins hook onto the mount: x (fraction of the body width) and z (of the length) in the rider-group frame */ reinX: number; reinZ: number; /** seat height above the back surface, in figure heights (the pelvis joint) */ lift: number; seatZ: number; seatDy: number; seatDx?: number; height: number; faceYaw: number; tune: Partial<RideTune> };
+export type MountTune = { /** seated skin for the skirt (seatedSkin.ts, default on): false = the published weights (measurement of the old look) */ seatedSkin?: boolean; /** overrides of SEAT_SKIN (QA) */ seatOpts?: Partial<SeatSkinOpts>; /** scale of the mount (Bati) relative to the rider, whose size is fixed: 1 = as built */ mountScale: number; /** Mercury: a real cavity (bowl + rim) the rider's lower body sits in: rim radius / depth as fractions of the body width */ bowl?: { r: number; depth: number; dy: number }; /** where the reins hook onto the mount: x (fraction of the body width) and z (of the length) in the rider-group frame */ reinX: number; reinZ: number; /** seat height above the back surface, in figure heights (the pelvis joint) */ lift: number; seatZ: number; seatDy: number; seatDx?: number; height: number; faceYaw: number; tune: Partial<RideTune> };
 export const MOUNT_TUNE: Record<RideForm, MountTune> = {
   jupiter: { mountScale: 0.72, reinX: 0.12, reinZ: 0.14, lift: 0.12, seatZ: 0.42, seatDy: 0, height: 1.0, faceYaw: 0, tune: {} },
-  mercury: { mountScale: 1, bowl: { r: 0.36, depth: 0.3, dy: 0.04 }, reinX: 0.12, reinZ: 0.14, lift: -0.07, seatZ: 0.5, seatDy: 0, height: 1.0, faceYaw: 0, tune: { ...BOWL_TUNE } },
+  mercury: { mountScale: 1, bowl: { r: 0.32, depth: 0.3, dy: 0 }, reinX: 0.12, reinZ: 0.14, lift: -0.07, seatZ: 0.5, seatDy: 0, height: 1.0, faceYaw: 0, tune: { ...BOWL_TUNE } },
 };
 export type Mount = { bati: BatiCompanion; form: RideForm; root: THREE.Group; seatNode: THREE.Object3D; box: THREE.Box3; width: number; length: number; bodyMeshes: THREE.Mesh[]; /** the mount's width before the mountScale (the rider's size unit) */ unit: number; /** Mercury: the cavity mesh (bowl + rim, 1 draw) */ bowl?: THREE.Mesh };
 
@@ -62,7 +63,10 @@ export async function createRider(animalId: ProfileAnimalId, colour: MemberColor
   const mt = { ...MOUNT_TUNE[mount.form], ...over, tune: { ...MOUNT_TUNE[mount.form].tune, ...(over.tune ?? {}) } };
   const animal = await loadAnimal3d(animalId); await animal.setStyle(colour, look, over.robe ?? DEFAULT_ROBE);
   if (!animal.rig) throw new Error('rider: the animal has no rig');
-  const rig = animal.rig; const tune: RideTune = { ...RIDE_DEFAULT, armK: Math.min(1, Math.max(0.15, rig.dims.gait.armSwing)), ...(mt.tune.mode === 'side' ? RIDE_SIDE : {}), ...mt.tune };
+  const rig = animal.rig;
+  // seated skin (seatedSkin.ts): the skirt lets go of the thighs so the hem can be draped by the pose (own geometry clone, the published one stays untouched for walking / chat)
+  if (mt.seatedSkin !== false) { let sm: THREE.SkinnedMesh | null = null; animal.root.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh && !sm) sm = o as THREE.SkinnedMesh; }); const d0 = rig.dims; if (sm) useSeatedSkin(sm as THREE.SkinnedMesh, { ...(mt.seatOpts ?? {}), hemY: d0.hips[1] - 0.14, axis: { x0: d0.x0, dx: d0.hipL[0] - d0.x0, z: d0.hipL[2] } }); }
+  const tune: RideTune = { ...RIDE_DEFAULT, armK: Math.min(1, Math.max(0.15, rig.dims.gait.armSwing)), ...(mt.tune.mode === 'side' ? RIDE_SIDE : {}), ...mt.tune };
   const group = new THREE.Group(); group.name = 'rider'; mount.root.add(group);
   const s = mt.height * mount.unit; // figure height in mount-root units
   const hips = rig.dims.hips; const hipsRest = rig.bones.hips.position.clone();

@@ -9,18 +9,30 @@ export const jellyTintFromQuery = (): JellyTint => { const q = typeof window ===
 export const jellyTintOff = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('jelly') === 'old';
 const isTinted = (m: THREE.Material) => !!(m.userData as { jellyTint?: boolean }).jellyTint;
 
-/** patch every textured, front-faced mesh material under `root` (ink hulls = BackSide are left alone); returns the number of materials patched */
-export function tintJelly(root: THREE.Object3D, t: JellyTint = jellyTintFromQuery()): number {
-  const box = new THREE.Box3().setFromObject(root); const y0 = box.min.y, y1 = box.max.y; let n = 0; const done = new Set<THREE.Material>();
+export type JellySway = { amp: number; reach: number };
+export const JELLY_SWAY: JellySway = { amp: 0.06, reach: 0.4 };
+export const jellySwayOff = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sway') === '0';
+export type JellyTinted = { count: number; /** advance the tentacle sway (call once per frame with dt); also reads the mount's world velocity */ update(dt: number): void; stats(): { speed01: number; lag: number; t: number } };
+
+/** patch every textured, front-faced mesh material under `root` (ink hulls = BackSide are left alone); returns the count + `update`: the lower body (the short leg-like tentacles) also SWAYS (vertex shader, no skeleton: the GLB is meshopt / quantised and has none): see below */
+export function tintJelly(root: THREE.Object3D, t: JellyTint = jellyTintFromQuery(), sway: JellySway = JELLY_SWAY): JellyTinted {
+  const box = new THREE.Box3().setFromObject(root); const y0 = box.min.y, y1 = box.max.y; let n = 0; const done = new Set<THREE.Material>(); const swayOn = !jellySwayOff(); const parts: { uni: { jtT: { value: number }; jtSway: { value: THREE.Vector2 }; jtLag: { value: THREE.Vector3 }; jtObj: { value: THREE.Vector4 } }; mesh: THREE.Mesh }[] = []; let carrierRef: THREE.Object3D | null = null; root.updateMatrixWorld(true);
   root.traverse((o) => {
     const mesh = o as THREE.Mesh; if (!mesh.isMesh || mesh.name === 'riderBowl' || mesh.name === 'batiGlasses' || mesh.name === 'batiArms' || mesh.name === 'batiCap') return;
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     mats.forEach((m, i) => {
       if (m.side === THREE.BackSide || done.has(m) || isTinted(m)) return; const mm = m as THREE.MeshStandardMaterial; if (!mm.map && !(mm.color && mm.vertexColors)) return;
+      const geo = mesh.geometry as THREE.BufferGeometry; if (!geo.boundingBox) geo.computeBoundingBox(); const gb = geo.boundingBox!; const uni = { jtT: { value: 0 }, jtSway: { value: new THREE.Vector2(sway.amp, 1) }, jtLag: { value: new THREE.Vector3() }, jtObj: { value: new THREE.Vector4(gb.min.y, gb.max.y, Math.max(1e-4, (gb.max.x - gb.min.x) / 2), Math.max(1e-4, (gb.max.z - gb.min.z) / 2)) } }; if (swayOn) { parts.push({ uni, mesh }); carrierRef ??= mesh.parent; }
       const c = m.clone(); c.userData = { ...m.userData, jellyTint: true }; done.add(c);
       c.onBeforeCompile = (sh) => {
-        sh.uniforms.jtY = { value: new THREE.Vector2(y0, y1) };
-        sh.vertexShader = 'varying float vJy;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvJy = (modelMatrix * vec4(transformed, 1.0)).y;');
+        sh.uniforms.jtY = { value: new THREE.Vector2(y0, y1) }; Object.assign(sh.uniforms, uni);
+        // tentacle sway: only the LOWER body (below ~40 % of the height, quadratic fade-in towards the tips), periods 4 s / 2 s (the 4 s flight loop closes), phase from the vertex x / z (each leg its own), + the lagged drag of the mount's velocity
+        sh.vertexShader = 'varying float vJy;\nuniform float jtT; uniform vec2 jtSway; uniform vec3 jtLag; uniform vec4 jtObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+          { float hh = jtObj.y - jtObj.x; float w = 1.0 - smoothstep(jtObj.x + 0.06 * hh, jtObj.x + 0.40 * hh, transformed.y); w *= w;
+            float ph = (transformed.x / jtObj.z) * 5.1 + (transformed.z / jtObj.w) * 4.3;
+            vec3 d = vec3(sin(jtT * 1.5707963 + ph) * 0.6 + sin(jtT * 3.1415927 + ph * 1.7) * 0.4, 0.5 * sin(jtT * 3.1415927 + ph * 0.9), sin(jtT * 1.5707963 + ph * 1.3 + 1.0) * 0.6 + sin(jtT * 3.1415927 + ph * 0.8 + 2.0) * 0.4);
+            transformed += (d * jtSway.x * hh * jtSway.y + jtLag) * w; }
+          vJy = (modelMatrix * vec4(transformed, 1.0)).y;`);
         sh.fragmentShader = 'varying float vJy;\nuniform vec2 jtY;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
           { float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
             vec3 c = mix(diffuseColor.rgb, vec3(lum), ${t.desat.toFixed(3)});
@@ -29,9 +41,16 @@ export function tintJelly(root: THREE.Object3D, t: JellyTint = jellyTintFromQuer
             c = mix(c, vec3(${new THREE.Color(t.aquaColor).r.toFixed(3)}, ${new THREE.Color(t.aquaColor).g.toFixed(3)}, ${new THREE.Color(t.aquaColor).b.toFixed(3)}), ${t.aqua.toFixed(3)} * (0.6 + 0.4 * up));
             diffuseColor.rgb = c; }`);
       };
-      c.customProgramCacheKey = () => 'jellytint1';
+      c.customProgramCacheKey = () => 'jellytint2';
       if (Array.isArray(mesh.material)) (mesh.material as THREE.Material[])[i] = c; else mesh.material = c; n++;
     });
   });
-  return n;
+  // per-frame: time (mod 4 s: seamless), the speed factor and the lagged velocity drag
+  let tt = 0, sp = 0, first = true; const wpos = new THREE.Vector3(), wprev = new THREE.Vector3(), vel = new THREE.Vector3(), q = new THREE.Quaternion(), lagR = new THREE.Vector3(), tmp = new THREE.Vector3(); const hRoot = y1 - y0; const rootInvM = new THREE.Matrix4(), m3 = new THREE.Matrix3(), lagL = new THREE.Vector3();
+  return { count: n, stats: () => ({ speed01: sp, lag: lagR.length(), t: tt }), update(dt) {
+    if (!parts.length) return; dt = Math.min(0.05, Math.max(1e-4, dt)); tt = (tt + dt) % 4; (carrierRef ?? root).getWorldPosition(wpos); if (first) { wprev.copy(wpos); first = false; }
+    vel.copy(wpos).sub(wprev).divideScalar(dt); wprev.copy(wpos); root.getWorldQuaternion(q).invert(); vel.applyQuaternion(q).divideScalar(root.getWorldScale(tmp).x || 1);
+    sp += (Math.min(1, vel.length() / 0.6) - sp) * (1 - Math.exp(-dt * 3)); const k = 1 - Math.exp(-dt * 5); lagR.x += (-vel.x * 0.12 - lagR.x) * k; lagR.y += (-vel.y * 0.12 - lagR.y) * k; lagR.z += (-vel.z * 0.12 - lagR.z) * k; lagR.clampLength(0, 0.12 * hRoot);
+    root.updateMatrixWorld(); rootInvM.copy(root.matrixWorld).invert();
+    for (const pt of parts) { pt.uni.jtT.value = tt; pt.uni.jtSway.value.y = 1 + 0.8 * sp; m3.setFromMatrix4(new THREE.Matrix4().multiplyMatrices(rootInvM, pt.mesh.matrixWorld)).invert(); lagL.copy(lagR).applyMatrix3(m3); pt.uni.jtLag.value.copy(lagL); } } };
 }

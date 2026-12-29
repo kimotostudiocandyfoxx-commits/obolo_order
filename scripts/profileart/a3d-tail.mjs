@@ -16,14 +16,14 @@ const DOGCTRL = JSON.parse(process.env.TAIL_DOGCTRL ?? '[[-0.043, 0.33, -0.09], 
 export const CFG = {
   cat: {
     islands: [7694, 7728, 7709, 7549, 7576, 5510, 7177], expectTris: 753,
-    paint: { orig: process.env.TAIL_SPOTS !== '1', base: [241, 227, 225], stripe: [184, 172, 220], core: [170, 158, 212], spots: { s0: 0.1, pitch: 0.05, n: 8, per: 3, a: 0.0175, b: 0.095 } }, patchBox: [9, 9, 9, 9, 9, 9], graft: { box: JSON.parse(process.env.TAIL_CATBOX ?? "[-0.05, 0.19, 0.115, 0.33, -0.25, -0.03]"), margin: +(process.env.TAIL_GM ?? 0.08), xm: -0.05 },
+    paint: process.env.TAIL_SPOTS === '1' ? { base: [241, 227, 225], stripe: [184, 172, 220], core: [170, 158, 212], spots: { s0: 0.1, pitch: 0.05, n: 8, per: 3, a: 0.0175, b: 0.095 } } : process.env.TAIL_ORIG === '1' ? { orig: true, base: [241, 227, 225], stripe: [184, 172, 220] } : { base: [241, 227, 225], stripe: [184, 172, 220], stripes: 9, hair: true }, patchBox: [9, 9, 9, 9, 9, 9], graft: { box: JSON.parse(process.env.TAIL_CATBOX ?? "[-0.05, 0.19, 0.115, 0.33, -0.25, -0.03]"), margin: +(process.env.TAIL_GM ?? 0.08), xm: -0.05 },
     ctrl: [[-0.05, 0.25, -0.09], [0.035, 0.215, -0.15], [0.1, 0.205, -0.19], [0.17, 0.2, -0.2], [0.222, 0.235, -0.2], [0.238, 0.305, -0.195], [0.218, 0.365, -0.185]],
-    rad: [0.046, 0.05, 0.05, 0.049, 0.046, 0.042, 0.037],
+    rad: [0.036, 0.039, 0.039, 0.038, 0.036, 0.033, 0.029], // round 4: 22 % thinner than round 3 (0.046 ... 0.037)
   },
   dog: {
     islands: [8072, 8076, 7897, 7989, 7872, 7747, 7802], expectTris: 679,
     paint: { base: [196, 128, 86], tip: [232, 190, 150], tipFrom: 0.7 }, patchBox: [0.04, 0.3, 0.25, 0.5, -0.16, 0.0], flap: { box: [0.06, 0.3, 0.255, 0.5, -0.2, -0.02], rb: 45, r: 150 }, wall: { box: [0.1, 0.3, 0.26, 0.5, -0.14, 0.0] },
-    move: JSON.parse(process.env.TAIL_MOVE ?? '{"pivot":[0.15,0.354,-0.063],"to":[-0.043,0.36,-0.075],"yaw":70,"pitch":0}'),
+    move: JSON.parse(process.env.TAIL_MOVE ?? '{"pivot":[0.15,0.354,-0.063],"to":[-0.043,0.36,-0.02],"yaw":70,"pitch":0}'),
     ctrl: DOGCTRL,
     rad: [0.052, 0.054, 0.055, 0.054, 0.052, 0.046, 0.038],
   },
@@ -123,7 +123,8 @@ function paint(a, b, c, t, ti) { const ids = tri[ti]; const s01 = (S[vring[ids[0
       // smaller, fainter dry-brush smudges half way between two rings (equal spacing too): the original tail had dabs and smeared flecks between them
       const scm = sc0 + Q.pitch / 2; if (Math.abs(sL - scm) < Q.a * 1.4) for (let jd = 0; jd < Q.per; jd++) { const r1 = hash(k * 13 + 7, jd * 23 + 5); const thc = (jd + ((k + 1) % 2) * 0.5 + (r1 - 0.5) * 0.2) / Q.per; let dth = th - thc; dth -= Math.round(dth); const ds = (sL - scm) / (Q.a * 0.62), dt = dth / (Q.b * 0.55); const brist = vnoise(sL * 120 + 50, th * 5 + k * 2.3 + jd * 3.1); const rag = (vnoise(sL * 90 + k * 3, th * 26 + jd * 4) - 0.5) * 0.7 + (brist - 0.5) * 0.7; const d = Math.sqrt(ds * ds + dt * dt) + rag * 0.5; const al = Math.max(0, Math.min(1, (1.0 - d) / 0.6)) * (0.4 + 0.7 * brist) * 0.5; if (al > best) { best = al; depth = 0; } } }
     stripe = Math.min(1, best); const sc = PC.stripe, cc = PC.core ?? sc; col = col.map((v, k) => v * (1 - stripe) + (sc[k] * (1 - depth) + cc[k] * depth) * stripe); }
-  if (PC.stripes) { const ph = s01 * PC.stripes + 0.12 * Math.sin(th * Math.PI * 2) + 0.04 * (vnoise(th * 5, s01 * 9) - 0.5); const f = ph - Math.floor(ph); const d = Math.abs(f - 0.5); stripe = Math.max(0, Math.min(1, (0.2 - d) / 0.08)); stripe *= Math.max(0, Math.min(1, (s01 - 0.2) / 0.1)) * (0.75 + 0.25 * vnoise(s01 * 40, th * 6)); const sc = PC.stripe; col = col.map((v, k) => v * (1 - stripe) + sc[k] * stripe); }
+  if (PC.stripes) { const sL = s01 * L; const strand = vnoise(sL * 38, th * 52) * 0.6 + vnoise(sL * 95, th * 110) * 0.4; const hair = vnoise(sL * 260, th * 30) - 0.5; // regular transverse bands (round 1 look); the EDGES are hairy: strands along the tail push the band edge by a few percent of the period, single hairs cross it
+    const ph = s01 * PC.stripes + (PC.hair ? (strand - 0.5) * 0.14 + hair * 0.09 : 0.12 * Math.sin(th * Math.PI * 2) + 0.04 * (vnoise(th * 5, s01 * 9) - 0.5)); const f = ph - Math.floor(ph); const d = Math.abs(f - 0.5); stripe = Math.max(0, Math.min(1, (0.2 - d) / (PC.hair ? 0.1 : 0.08))); stripe *= Math.max(0, Math.min(1, (s01 - 0.2) / 0.1)) * (PC.hair ? 0.92 + 0.12 * strand : 0.75 + 0.25 * vnoise(s01 * 40, th * 6)); stripe = Math.min(1, stripe); const sc = PC.stripe; col = col.map((v, k) => v * (1 - stripe) + sc[k] * stripe); }
   if (PC.tip) { const q = Math.max(0, Math.min(1, (s01 - PC.tipFrom) / 0.3)); const e = q * q * (3 - 2 * q) * (0.85 + 0.3 * vnoise(s01 * 30, th * 7)); col = col.map((v, k) => v * (1 - e) + PC.tip[k] * e); }
   const shade = 1 + 0.035 * Math.cos(th * Math.PI * 2 + 2.2); col = col.map((v) => Math.max(0, Math.min(255, v * shade + fur)));
   return { col, mk: [[0, 0, 0], [0, 0, 0], [0, Math.round(255 * stripe), 0]], d: 0 }; }

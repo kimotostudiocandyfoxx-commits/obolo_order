@@ -9,7 +9,7 @@ import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { RobeStyle } from '@/lib/memberColor/robeRecolour';
 import { createMoonBodyHero, type MoonBodyHero } from '@/components/moon3d/heroRender';
 import { toonRamp } from '@/components/moon3d/paint';
-import { HALL_COLUMNS, exitAt, newWalk, planStationTap, settle, steerTo, speedKOf, HALL_CAM, GATE_CAM, stepWalk, type Area, type StationId, type WalkInput } from '@/lib/temple/hall';
+import { HALL_COLUMNS, exitAt, newWalk, planStationTap, settle, steerTo, speedKOf, HALL_CAM, GATE_CAM, stepWalk, type Area, type StationId, type WalkInput, turnToward } from '@/lib/temple/hall';
 import { WALK_DEFAULT, WalkDriver, figureScaleOf, gaitScaleOf, type WalkVariant } from '@/lib/temple/walkRig';
 import type { Animal3d } from '@/lib/animal3d/loadAnimal';
 import type { MeadowId } from '@/lib/temple/gate';
@@ -87,6 +87,8 @@ export type TempleOpts = {
   camBlend?: (dt: number, follow: { pos: THREE.Vector3; look: THREE.Vector3; fov: number }) => { pos: THREE.Vector3; look: THREE.Vector3; fov?: number; bend?: number } | null;
   /** the host owns the input for now: no steering, no taps, no walking */
   freeze?: () => boolean;
+  /** START FLOW: the hero is inside the rocket (the launch does not draw it) */
+  heroInside?: () => boolean;
   /** MONBAN stands here (the gate has no MONBAN of its own) */
   monbanAt?: { x: number; z: number; r: number };
   /** how the avatar animal walks (lib/temple/walkRig.ts): A = the Moon's pace in figure heights (the figure is drawn larger), B = the temple's world speed in heights (scurry); default A */
@@ -114,6 +116,7 @@ export function createTempleWorld(o: TempleOpts) {
   const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(o.dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.localClippingEnabled = true; // a doorway's plane clips the hero walking into the rocket / the booth (one plane on its materials, far away unless a door play runs)
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(camCfg.fov, 0.46, 0.1, 600);
   scene.add(new THREE.AmbientLight('#ffffff', 1.7)); // the hero's toon materials (the hall itself is unlit, its colours are baked)
@@ -151,6 +154,10 @@ export function createTempleWorld(o: TempleOpts) {
 
   // ---- the hero: the standing Moon body with the member's own head and robe (the Moon plaza's own builder); never a hole: a plain stand-in if it cannot be built ----
   const player = new THREE.Group(); player.name = 'moon-hero';
+  let faceT: { x: number; z: number } | null = null;
+  const fx = { on: false, lift: 0, scale: 1, hide: false, clip: null as null | { nx: number; nz: number; c: number } };
+  const heroClip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e6), heroClipArr = [heroClip], heroClipN = new THREE.Vector3();
+  let clipTick = 0;
   scene.add(player);
   let bodyHero: MoonBodyHero | null = null;
   // ---- the avatar animal (the skinned rig): skeletal walking driven by the world speed (lib/temple/walkRig.ts) ----
@@ -185,7 +192,7 @@ export function createTempleWorld(o: TempleOpts) {
 
   // ---- the rocket launch (components/temple/hallLaunch.ts): the glass, the shards, the cover; hidden objects until a launch plays ----
   const extras = hall ? Object.values(hall.pulses) : []; // the station markers are not seen from the launch camera: off while it plays (draw budget)
-  if (hall) launch = createHallLaunch({ scene, cam, decorate: (m, k) => bend(m, k), hall, player, reduced: !!o.reduced, hero: () => ({ x: st.x, z: st.z }), onComplete: o.onLaunchComplete, onState: (a) => { for (const m of extras) m.visible = !a; if (monban) monban.group.visible = !a; o.onLaunchState?.(a); } });
+  if (hall) launch = createHallLaunch({ scene, cam, decorate: (m, k) => bend(m, k), hall, player, reduced: !!o.reduced, hero: () => ({ x: st.x, z: st.z }), heroInside: () => !!o.heroInside?.(), onComplete: o.onLaunchComplete, onState: (a) => { for (const m of extras) m.visible = !a; if (monban) monban.group.visible = !a; o.onLaunchState?.(a); } });
   const warmLaunch = () => { if (!launch || gone) return; launch.warm(true); renderer.compile(scene, cam); launch.warm(false); };
 
   // ---- state ----
@@ -383,6 +390,7 @@ export function createTempleWorld(o: TempleOpts) {
     const speedJ = running ? walkSpeedJ(SC.HERO_H_J) + (runSpeedJ(SC.HERO_H_J) - walkSpeedJ(SC.HERO_H_J)) * 0.65 : speedAt(runBlend, SC.HERO_H_J);
     const speedU = speedJ * U * SPEED_K; // the same on-screen ground speed as the Moon plaza (hall.ts speedKOf, measured by scripts/e2e/speed-compare.mjs)
     if (!tele && !launch?.active() && !o.freeze?.()) stepWalk(A, st, inp, dt, speedU, speedJ * U); // the ease-in uses the Moon's own rates
+    if (faceT) st.face = turnToward(st.face, Math.atan2(faceT.x - st.x, -(faceT.z - st.z)), dt, 9);
     P.x = st.x; P.z = st.z; P.yaw = Math.PI - st.face;
     P.speed = Math.hypot(st.vx, st.vz);
     updateCamera(dt);
@@ -390,6 +398,13 @@ export function createTempleWorld(o: TempleOpts) {
     // the hero
     player.position.set(P.x, bendY(P.x, P.z), P.z);
     player.rotation.set(runLean(P.speed / U, SC.HERO_H_J) * 0.0, P.yaw, 0, 'YXZ');
+    // a door play (rocket / booth, components/temple/hallDoor.ts): the walking surface under the hero, its scale, hidden inside, and the doorway plane that clips it
+    if (fx.on) {
+      player.position.y += fx.lift; player.scale.setScalar(fx.scale);
+      if (!launch?.active()) player.visible = !fx.hide;
+    }
+    if (fx.clip) heroClip.set(heroClipN.set(fx.clip.nx, 0, fx.clip.nz), fx.clip.c); else heroClip.set(heroClipN.set(0, 1, 0), 1e6);
+    if (fx.clip || ++clipTick % 30 === 1) player.traverse((ob) => { const m = ob as THREE.Mesh; const mt = m.material as THREE.Material | THREE.Material[] | undefined; if (!m.isMesh || !mt) return; for (const x of Array.isArray(mt) ? mt : [mt]) if (x.clippingPlanes !== heroClipArr) { x.clippingPlanes = heroClipArr; x.needsUpdate = true; } });
     if (figure && figure.root.parent === player) {
       const d = driver.step(dt, P.speed, P.yaw, figH()), rig = figure.rig;
       if (rig) { rig.setTurnRate(d.omega); rig.setMoveSpeed(d.v); if (exactSpeed) rig.loco.v = d.v; }
@@ -478,6 +493,10 @@ export function createTempleWorld(o: TempleOpts) {
     driveInput: (v: { dx: number; dz: number; run?: boolean } | null) => { qaDrive = v; },
     rocket: hall?.rocket ?? null,
     /** START FLOW: the hero's node (the host adds its own figure; the world moves and turns it), its height, MONBAN, and the shell (hall / gate + sky) on or off (the fitting room is drawn alone) */
+    /** START FLOW door plays: `on` = the hero's node follows these (lift, scale, hidden, doorway plane); off = the world's own */
+    /** the hero turns to look at a point while it stands (a door play: facing the door); null = free */
+    faceToward: (p: { x: number; z: number } | null) => { faceT = p; },
+    setHeroFx: (v: { on: boolean; lift?: number; scale?: number; hide?: boolean; clip?: { nx: number; nz: number; c: number } | null }) => { const was = fx.on; fx.on = v.on; fx.lift = v.lift ?? 0; fx.scale = v.scale ?? 1; fx.hide = !!v.hide; fx.clip = v.clip ?? null; if (was && !v.on) { player.scale.setScalar(1); player.visible = true; } },
     player, heroH: SC.HERO_H_U, monban, setEnvVisible: (v: boolean) => { env.group.visible = v; env.sky.visible = v; if (monban) monban.group.visible = v; }, hallBuild: hall,
     /** the dais swap (lib/temple/swap.ts): the floor's cut + pit and the rocket + dais, for these levels */
     setSwap: (l: SwapLevels) => hall?.setSwap(l),

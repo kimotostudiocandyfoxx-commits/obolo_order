@@ -370,3 +370,69 @@ test.describe('a device without WebGL (390x844 @3x): one kind notice, no 2D flow
 
 import { writeFileSync } from 'node:fs';
 function fs_write(dir: string, name: string, v: unknown) { writeFileSync(`${dir}/${name}`, JSON.stringify(v, null, 1)); }
+
+/** BOARDING / ARRIVAL / BOOTH DOORS (TEMPLE-START.md section 19): the Moon's rear door at the Earth Temple's rocket, the arrival, the booth's cloth flap */
+const plays = (page: Page) => ts<{ rocket: string; booth: string; arrival: string; boarded: boolean; daisHold: boolean; door: number; flap: number }>(page, 't.plays()');
+/** poll `plays()` and collect the distinct stages of one field, in order, until `stop` says so */
+async function watchStages(page: Page, field: 'rocket' | 'booth' | 'arrival', stop: string, maxMs = 120_000): Promise<string[]> {
+  const seen: string[] = []; const t0 = Date.now();
+  while (Date.now() - t0 < maxMs) { const p = await plays(page); const v = p[field]; if (seen[seen.length - 1] !== v) seen.push(v); if (await ts<boolean>(page, stop)) break; await page.waitForTimeout(120); }
+  return seen;
+}
+test.describe('boarding, arrival and the booth doors (390x844)', () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'ja-JP' });
+  test('「のる」: the hero walks to the rocket\'s back door, it opens, the hero walks in (hidden), the door shuts, then the launch', async ({ page }) => {
+    watch(page);
+    await page.goto(`${URL}&step=rocket`); await ready(page, 'hall'); await page.waitForTimeout(2500);
+    await page.click('[data-start-skip]'); await page.waitForSelector('[data-temple-launch]', { timeout: 30_000 });
+    await page.click('[data-temple-launch]');
+    const seen = await watchStages(page, 'rocket', "t.state().step === 'launch'");
+    expect(seen).toEqual(expect.arrayContaining(['walkTo', 'opening', 'goIn', 'closing', 'inside']));
+    expect(seen.indexOf('opening')).toBeGreaterThan(seen.indexOf('walkTo')); expect(seen.indexOf('inside')).toBeGreaterThan(seen.indexOf('goIn'));
+    const p = await plays(page); expect(p.boarded).toBe(true); expect(p.door).toBeLessThan(0.1); // inside, the door shut
+    expect(await ts<boolean>(page, "t.world().player.visible === false")).toBe(true); // the launch does not draw the hero
+    await page.waitForSelector('[data-start-done]', { timeout: 120_000 });
+    // after the launch the hero is back outside the door and walks off the dais; the controls return
+    await page.click('[data-start-again]'); await waitFor(page, "t.state().step === 'rocket' && !t.plays().daisHold", 90_000);
+    { const h = await heroAt(page); expect(Math.hypot(h.x - PIT.x, h.z - PIT.z)).toBeGreaterThan(4.4); }
+    expect(errors.get(page)).toEqual([]);
+  });
+  test('arrival (?arrive=1): the rocket lands, the back door opens, the hero walks out, the door shuts, the controls are given', async ({ page }) => {
+    watch(page);
+    await page.goto(`/lab/templestart?fresh=1&persist=0&arrive=1`); await ready(page, 'hall'); await waitFor(page, "t.plays().arrival !== 'none'", 60_000);
+    const seen = await watchStages(page, 'arrival', "t.plays().arrival === 'none' && !t.plays().daisHold");
+    expect(seen).toEqual(expect.arrayContaining(['land', 'settle', 'out'])); expect(seen[seen.length - 1]).toBe('none');
+    const p = await plays(page); expect(p.door).toBeLessThan(0.1); expect(p.boarded).toBe(false);
+    { const h = await heroAt(page); expect(Math.hypot(h.x - PIT.x, h.z - PIT.z)).toBeGreaterThan(4.4); }
+    await expect(page.locator('[data-revisit]')).toBeVisible({ timeout: 20_000 }); // the label is back: the member is in control
+    expect(errors.get(page)).toEqual([]);
+  });
+  test('the booth: the hero walks in through the flap before the room; leaving the room, it steps out of the flap before the booth sinks', async ({ page }) => {
+    watch(page);
+    await page.goto(`${URL}&step=rocket`); await ready(page, 'hall'); await page.waitForTimeout(2500);
+    await page.click('[data-revisit]');
+    const inSeen = await watchStages(page, 'booth', "t.mode() === 'room'");
+    expect(inSeen).toEqual(expect.arrayContaining(['walkTo', 'opening', 'goIn', 'closing'])); // before the veil: the hero went in
+    await page.waitForSelector('[data-fitting-leave]'); await page.click('[data-fitting-leave]');
+    const outSeen = await watchStages(page, 'booth', "t.state().step === 'rocket' && t.swap().at === 'rocket' && !t.swap().to");
+    expect(outSeen).toEqual(expect.arrayContaining(['openingOut', 'goOut', 'closingOut'])); // the hero stepped out before the booth sank
+    expect((await plays(page)).flap).toBeLessThan(0.1);
+    expect(errors.get(page)).toEqual([]);
+  });
+});
+for (const [w, h, dsf, tag] of [[390, 844, 3, 'p390'], [360, 780, 3, 'p360'], [430, 932, 3, 'p430'], [820, 1180, 2, 'ipad820']] as const) {
+  test.describe(`door videos ${tag}`, () => {
+    for (const kind of ['boarding', 'arrival', 'booth'] as const) {
+      test(`${kind}`, async ({ browser }) => {
+        const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, hasTouch: true, isMobile: true, locale: 'ja-JP', baseURL: process.env.E2E_BASE ?? 'http://localhost:3311', recordVideo: { dir: `${OUT}/vid-${tag}-${kind}`, size: { width: Math.min(w, 800), height: Math.min(h, 1000) } } });
+        const page = await ctx.newPage(); watch(page);
+        await page.goto(kind === 'arrival' ? `/lab/templestart?fresh=1&persist=0&arrive=1` : `${URL}&step=rocket`); await ready(page, 'hall'); await page.waitForTimeout(kind === 'arrival' ? 300 : 2500);
+        if (kind === 'boarding') { await page.click('[data-start-skip]'); await page.waitForSelector('[data-temple-launch]', { timeout: 30_000 }); await page.click('[data-temple-launch]'); await waitFor(page, "t.state().step === 'launch'", 120_000); await page.waitForTimeout(2500); }
+        if (kind === 'arrival') { await waitFor(page, "t.plays().arrival !== 'none'", 60_000); await waitFor(page, "t.plays().arrival === 'none' && !t.plays().daisHold && t.mode() === 'overhead'", 120_000); await page.waitForTimeout(1500); }
+        if (kind === 'booth') { await page.click('[data-revisit]'); await waitFor(page, "t.mode() === 'room'", 120_000); await page.waitForTimeout(2200); await page.click('[data-fitting-leave]'); await waitFor(page, "t.state().step === 'rocket' && t.swap().at === 'rocket' && !t.swap().to", 120_000); await page.waitForTimeout(1200); }
+        expect(errors.get(page)).toEqual([]);
+        await ctx.close(); await page.video()?.saveAs(`${OUT}/${tag}-door-${kind}.webm`);
+      });
+    }
+  });
+}

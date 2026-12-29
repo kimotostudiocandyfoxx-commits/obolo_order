@@ -1,0 +1,22 @@
+[
+ {
+  "n": 1,
+  "loadMs": 722.4000000022352,
+  "updateMsPerFrame": 0.2099999999627471,
+  "perRiderMs": 0.2099999999627471,
+  "calls": 2,
+  "tris": 12916,
+  "geometries": 2,
+  "textures": 6
+ },
+ {
+  "n": 12,
+  "loadMs": 4810.29999999702,
+  "updateMsPerFrame": 1.1850000000558794,
+  "perRiderMs": 0.09875000000465661,
+  "calls": 36,
+  "tris": 170401,
+  "geometries": 33,
+  "textures": 59
+ }
+]

@@ -13,11 +13,11 @@ export function makeInside(mount: Mount): (p: THREE.Vector3) => boolean {
   return (p) => { let hits = 0; for (let t = 0; t < T; t++) { const o = t * 9; const ax = tris[o] - p.x, az = tris[o + 2] - p.z, bx = tris[o + 3] - p.x, bz = tris[o + 5] - p.z, cx = tris[o + 6] - p.x, cz = tris[o + 8] - p.z; const d1 = ax * bz - az * bx, d2 = bx * cz - bz * cx, d3 = cx * az - cz * ax; if ((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)) continue; const s = d1 + d2 + d3; if (s === 0) continue; const y = (tris[o + 1] * d2 + tris[o + 4] * d3 + tris[o + 7] * d1) / s; if (y > p.y) hits++; } return hits % 2 === 1; };
 }
 /** Mercury: does the bowl (walls / floor, below the lip) stay INSIDE the jelly body? Counts the bowl vertices below the lip that are outside the body (the "bulge under the jelly" of rev 3) and how far below the body's lowest underside point the bowl reaches. */
-export function bowlEscape(mount: Mount): { verts: number; outside: number; outsidePct: number } {
+export function bowlEscape(mount: Mount): { verts: number; outside: number; outsidePct: number; lipVerts: number; lipOutside: number } {
   const bowl = mount.bowl!; bowl.updateMatrixWorld(true); const inside = makeInside(mount); const inv = new THREE.Matrix4().copy(mount.root.matrixWorld).invert(); const m = new THREE.Matrix4().multiplyMatrices(inv, bowl.matrixWorld);
-  const pos = bowl.geometry.attributes.position; const p = new THREE.Vector3(); let verts = 0, outside = 0;
-  for (let i = 0; i < pos.count; i++) { p.fromBufferAttribute(pos, i); if (p.y > -0.01) continue; verts++; p.applyMatrix4(m); if (!inside(p)) outside++; }
-  return { verts, outside, outsidePct: verts ? (100 * outside) / verts : 0 };
+  const pos = bowl.geometry.attributes.position; const p = new THREE.Vector3(); let verts = 0, outside = 0, lipVerts = 0, lipOutside = 0;
+  for (let i = 0; i < pos.count; i++) { p.fromBufferAttribute(pos, i); const lip = p.y > -0.01; if (lip) lipVerts++; else verts++; p.applyMatrix4(m); if (!inside(p)) { if (lip) lipOutside++; else outside++; } }
+  return { verts, outside, outsidePct: verts ? (100 * outside) / verts : 0, lipVerts, lipOutside };
 }
 /** Mercury: the rider's lower body is INSIDE the bowl on purpose, so the test is "does anything poke through the bowl wall / bottom": skinned vertices below the rim that are outside the inner wall (radius profile of buildBowl, minus a 4 % margin) or below the bowl floor */
 function bowlClip(rider: Rider, mount: Mount): ClipReport {
@@ -70,7 +70,7 @@ export function clipReport(rider: Rider, mount: Mount): ClipReport {
 /** hem flips: robe-skirt triangles (dominant bone = a hem bone) whose skinned face normal points against the bind-pose one (dot < 0): the "dark trousers show through" artefact of the run clip (ANIMAL-RIG.md known issues). */
 export function flipReport(rider: { animal: { root: THREE.Object3D } }): { hemTris: number; flipped: number; pct: number; allFlipped: number; tris: number } {
   let sm: THREE.SkinnedMesh | null = null; rider.animal.root.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) sm = o as THREE.SkinnedMesh; });
-  const mesh = sm as unknown as THREE.SkinnedMesh; mesh.skeleton.update(); const g = mesh.geometry; const pos = g.attributes.position; const idx = g.index!; const sk = g.attributes.skinIndex, sw = g.attributes.skinWeight; const bones = mesh.skeleton.bones;
+  const mesh = sm as unknown as THREE.SkinnedMesh; mesh.skeleton.update(); const g = mesh.geometry; const pos = g.attributes.position; const idx = g.index!; /* the hem triangle set is fixed by the PUBLISHED skin, also when the rider wears the seated skin (seatedSkin.ts), so the numbers stay comparable */ const gs = (g.userData.seatSource as THREE.BufferGeometry | undefined) ?? g; const sk = gs.attributes.skinIndex, sw = gs.attributes.skinWeight; const bones = mesh.skeleton.bones;
   const P: THREE.Vector3[] = [], R: THREE.Vector3[] = []; for (let i = 0; i < pos.count; i++) { R.push(new THREE.Vector3().fromBufferAttribute(pos, i)); const v = R[i].clone(); mesh.applyBoneTransform(i, v); P.push(v); }
   const isHem = (i: number) => { let w = 0; for (let k = 0; k < 4; k++) if (/^hem/.test(bones[sk.getComponent(i, k)]?.name ?? '')) w += sw.getComponent(i, k); return w > 0.5; };
   const hem = new Uint8Array(pos.count); for (let i = 0; i < pos.count; i++) hem[i] = isHem(i) ? 1 : 0;
