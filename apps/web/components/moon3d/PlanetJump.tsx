@@ -10,12 +10,12 @@ import { destRow, type Destination } from '@/lib/moon3d/destinations';
  * a single "いく" button and a back. Flat cream card, no glow. Lab default (trial): "いく" emits `planetJump` and shows "ジュピターへ(ためし)" but does not leave;
  * ?jump=1 (real) navigates to the planet's route, and only from this button.
  */
-export function PlanetJump({ id, mode, onClose, compact, rocket }: { id: string; mode: JumpMode; onClose: () => void; compact: boolean; /** the ROCKET journey (owner 2026-12-29): the destinations (lib/moon3d/destinations.ts: the released planets + the Earth) and a button 「のる」 that hands the choice to the rocket; absent = the old 「いく」 jump */ rocket?: { onGo: (d: Destination) => void; /** the hero is already inside the rocket: the back button lets them out */ inside?: boolean } }) {
+export function PlanetJump({ id, mode, onClose, compact, rocket }: { id: string; mode: JumpMode; onClose: () => void; compact: boolean; /** the ROCKET journey (owner 2026-12-29): the destinations (lib/moon3d/destinations.ts: the released planets + the Earth) and a button 「のる」 that hands the choice to the rocket; absent = the old 「いく」 jump */ rocket?: { onGo: (d: Destination) => void; /** the planet the rocket leaves (never offered); default the Moon */ here?: string; /** the hero is already inside the rocket: the back button lets them out */ inside?: boolean } }) {
   const [sel, setSel] = useState(id);
   const [toast, setToast] = useState<string | null>(null);
   useEffect(() => setSel(id), [id]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose]);
-  const dr = rocket ? destRow(sel) : null;
+  const dr = rocket ? destRow(sel, undefined, rocket.here ?? 'moon') : null;
   const row: { id: string; nameJa: string; icon: string | null }[] = dr ? dr.row : pickerRow(sel).row;
   const cur = rocket ? (dr!.row.find((d) => d.id === sel) ?? dr!.row[0]) : planetById(sel);
   if (!cur) return null;
@@ -33,7 +33,7 @@ export function PlanetJump({ id, mode, onClose, compact, rocket }: { id: string;
       <div style={{ background: CREAM, border: `2px solid ${INK}44`, borderRadius: 24, padding: '16px 22px 18px', boxShadow: `0 3px 0 ${INK}22`, minWidth: compact ? 260 : 340, textAlign: 'center' }}>
         <div style={{ display: 'flex', gap: 18, alignItems: 'center', justifyContent: 'center', minHeight: big }}>
           {row.map((p) => {
-            const on = p.id === sel, s = on ? big : small;
+            const on = p.id === cur.id, s = on ? big : small;
             return (
               <button key={p.id} data-planet-icon={p.id} aria-label={p.nameJa} onClick={() => setSel(p.id)} style={{ width: s, height: s, padding: 0, border: 'none', background: 'none', cursor: 'pointer', opacity: on ? 1 : 0.6 }}>
                 {p.icon ? (

@@ -44,8 +44,8 @@ export function brushDabTex() {
 }
 type Dab = { x: number; y: number; z: number; vx: number; vy: number; vz: number; s: number; rot: number; life: number; age: number; flat: boolean; col: THREE.Color; g: number; from?: [number, number, number]; to?: [number, number, number]; delay?: number; tw?: number; /** stroke look: width stretch (default 1.6) and flight time (default 0.35 s) */ a?: number; fly?: number; arc?: number; /** hidden until its delay has passed */ hb?: boolean };
 /** `size` scales every dab (the sky's island strokes: island-sized dabs at the same flight paths) */
-export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): void }>(x: T) => T, size = 1) {
-  const N = 200; // one instanced draw for every brush effect (the vanish / appear strokes included): capped, oldest dropped
+export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): void }>(x: T) => T, size = 1, cap = 200) {
+  const N = cap; // one instanced draw for every brush effect (the vanish / appear strokes included): capped, oldest dropped
   const mat = keep(bend(new THREE.MeshBasicMaterial({ map: keep(brushDabTex()), transparent: true, depthWrite: false, opacity: 0.85 }), 'dab'));
   const mesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), mat, N);
   mesh.frustumCulled = false;
@@ -101,22 +101,23 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
      *   appear: strokes sweep in from around the spot and build the figure up (the figure itself overshoots and settles in MeadowCanvas), then a settle ring
      * `pal` = the planet's strokes (Jupiter warm / pastel, Mercury mint / pearl / coral); `b` = the camera's right (rx, rz) for the stroke angles and the pouch drift.
      */
-    vanish(x: number, y: number, z: number, h: number, pal: string[], b: { rx: number; rz: number }) {
+    vanish(x: number, y: number, z: number, h: number, pal: string[], b: { rx: number; rz: number }, more: { /** the strokes' size, x (default 1) */ scale?: number; /** the stroke count, x (default 1) */ count?: number; /** the spread round the spot, x (default 1) */ spread?: number } = {}) {
       // owner 12/19 (R130): a crisp "suppa" cut: the figure is gone within ~0.15 s (MeadowCanvas scales it out in one snap); the burst is what stays: strokes that sweep out
       // of the figure's body at once and fly up toward the pouch, plus tiny flat white dabs. It starts the moment it is asked (it jumps the stagger queue).
       const run = () => {
-        const n = Math.min(24, Math.max(10, 80 - dabs.length * 0.4) | 0);
+        const sc = more.scale ?? 1, cn = more.count ?? 1, spr = more.spread ?? 1;
+        const n = Math.min(Math.round(24 * cn), Math.round(Math.max(10, 80 - dabs.length * 0.4) * cn));
         for (let k = 0; k < n; k++) {
           const u = k / n, yy = y + 0.15 + h * (0.15 + 0.8 * r());
-          const ox = (r() - 0.5) * 0.7, sx = x + ox * b.rx, sz = z + ox * b.rz;
+          const ox = (r() - 0.5) * 0.7 * spr, sx = x + ox * b.rx, sz = z + ox * b.rz;
           const out = (r() - 0.35) * 1.6; // sideways burst (some stay near the pouch line)
           const dx = -b.rx * (1.0 + r() * 1.8) + b.rx * out * 0.5, dz = -b.rz * (1.0 + r() * 1.8) + b.rz * out * 0.5, dy = 1.4 + r() * 2.0;
           const ang = Math.atan2(dy, (dx * b.rx + dz * b.rz) || -1);
-          spawn({ x: sx, y: yy, z: sz, from: [sx, yy, sz], to: [sx + dx, yy + dy, sz + dz], delay: u * 0.06, fly: 0.38 + r() * 0.3, arc: 0.15 + r() * 0.3, s: 0.6 + r() * 0.4, a: 1.6 + r() * 0.8, rot: ang, life: 0.72 + r() * 0.15, flat: false, g: 0, col: new THREE.Color(pal[k % pal.length]) });
+          spawn({ x: sx, y: yy, z: sz, from: [sx, yy, sz], to: [sx + dx, yy + dy, sz + dz], delay: u * 0.06, fly: 0.38 + r() * 0.3, arc: 0.15 + r() * 0.3, s: (0.6 + r() * 0.4) * sc, a: 1.6 + r() * 0.8, rot: ang, life: 0.72 + r() * 0.15, flat: false, g: 0, col: new THREE.Color(pal[k % pal.length]) });
         }
         const sp = ['#ffffff', '#fffaf0', '#f4f1ea'];
-        for (let k = 0; k < 12; k++) {
-          const a = r() * Math.PI * 2, rr = 0.9 + r() * 1.3, yy = y + h * (0.2 + 0.7 * r());
+        for (let k = 0; k < Math.round(12 * cn); k++) {
+          const a = r() * Math.PI * 2, rr = (0.9 + r() * 1.3) * spr, yy = y + h * (0.2 + 0.7 * r());
           spawn({ x, y: yy, z, from: [x, yy, z], to: [x + Math.cos(a) * rr * b.rx - b.rx * 0.5, yy + 0.7 + r() * 1.3, z + Math.cos(a) * rr * b.rz - b.rz * 0.5], delay: r() * 0.08, fly: 0.45, arc: 0.2, s: 0.1 + r() * 0.09, a: 1, life: 0.8, flat: false, g: 0, tw: 12 + r() * 8, col: new THREE.Color(sp[k % 3]) });
         }
       };

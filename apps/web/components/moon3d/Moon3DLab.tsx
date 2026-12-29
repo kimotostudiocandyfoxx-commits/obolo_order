@@ -524,7 +524,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
           arrivalPlayedRef.current = true;
           const sp = coreOn ? (heads.meLook ?? memberLookOf(meId ?? 'me', {}, true)).spec : null;
           const q = (k: string) => params.get(k);
-          arrival = { spec: q('animal') || labArrive ? { animal: q('animal') ?? 'dog', colour: q('colour') ?? 'sakura', look: q('look'), robe: q('robe') } : sp ? { animal: sp.animal, colour: sp.colour, look: sp.look, robe: sp.robe ?? null } : null, planet: flag?.from ?? q('from') ?? 'earth', onEvent: (ev) => { try { if (ev === 'begin' || ev === 'done') window.dispatchEvent(new CustomEvent('moonArrival', { detail: { busy: ev === 'begin' } })); } catch { /* no window */ } }, reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })() };
+          arrival = { spec: q('animal') || labArrive ? { animal: q('animal') ?? 'dog', colour: q('colour') ?? 'sakura', look: q('look'), robe: q('robe') } : flag?.spec ? { ...flag.spec } : sp ? { animal: sp.animal, colour: sp.colour, look: sp.look, robe: sp.robe ?? null } : null, planet: flag?.from ?? q('from') ?? 'earth', onEvent: (ev) => { try { if (ev === 'begin' || ev === 'done') window.dispatchEvent(new CustomEvent('moonArrival', { detail: { busy: ev === 'begin' } })); } catch { /* no window */ } }, reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })() };
         }
       }
       w = createMoonWorld({
@@ -595,7 +595,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
           if (!arrivalSet(window.sessionStorage, dest.id, palette.length >= 5 ? palette : DEFAULT_PALETTE)) return false;
           // the landing there (Jupiter: components/meadow/rocketLanding.ts) shows the member's own animal walking out
           if (dest.id === 'jupiter') { const sp = myLookRef.current?.spec ?? null; arrivalArm(window.sessionStorage, 'moon', Date.now(), ARRIVE_JUPITER_KEY, sp ? { animal: sp.animal, colour: sp.colour, look: sp.look, robe: sp.robe ?? null } : null); }
-          routerRef.current.push(dest.route); return true;
+          routerRef.current.push(dest.arriveRoute ?? dest.route); return true;
         } catch { return false; }
       } } : null,
       summon: summonOn(params.get('summon')) ? { variant: shellData ? 9 : 8, shell: shellData, picker: 'holo', reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,

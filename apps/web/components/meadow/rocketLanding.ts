@@ -7,7 +7,7 @@ import { createBrushFx } from './extras';
 import { JUPITER_PAL, createPlazaFx } from './plazaFx';
 import { rocketDoorYaw, enterGeo, type RocketPlace } from '@/lib/moon3d/rocket';
 import type { ArrEvent } from '@/lib/moon3d/arrival';
-import { VANISH, vanishPose } from '@/lib/moon3d/landing';
+import { VANISH, VANISH_BIG, vanishPose } from '@/lib/moon3d/landing';
 
 /**
  * THE JUPITER LANDING (owner 2026-12-29: the Moon -> Jupiter rocket journey; docs: design/spec/moon-core/MOON-ARRIVAL.md section 10): the Moon rocket lands on the free space in front of My Tree, the back door opens, the member's animal
@@ -16,6 +16,8 @@ import { VANISH, vanishPose } from '@/lib/moon3d/landing';
  * `createRocketPlay` runs with a context that has no Moon around it (no bend, no planet disc, no cover).
  */
 export type LandingSpec = { animal?: string | null; colour?: string | null; look?: string | null; robe?: string | null };
+/** the avatar spec the last landing used (the departure from the same planet walks the same animal) */
+export const specMemory: { spec: LandingSpec | null } = { spec: null };
 export type Landing = {
   /** per frame, after the world step: `dt`, the camera position */
   frame: (dt: number, camPos: THREE.Vector3) => void;
@@ -32,13 +34,21 @@ export const LANDING_YAW = Math.PI + 0.3;
 /** the animal's drawn height (the rider hero is 2.9) and the walking speed (world units / s) */
 export const LANDING_FIG_H = 2.7, LANDING_WALK = 4.3;
 
+/** the camera's right (x, z) in the ground plane: the strokes' angles and drift use it (plazaFx.ts does the same) */
+export function brushBasis(cam: THREE.Camera): { rx: number; rz: number } { cam.updateMatrixWorld(); const e = cam.matrixWorld.elements, l = Math.hypot(e[0], e[2]) || 1; return { rx: e[0] / l, rz: e[2] / l }; }
+/** burst `i` of the rocket's big vanish: the strokes peel it from the base upward over and round the whole rocket (bands rise with i) */
+export function bigVanish(bfx: ReturnType<typeof createBrushFx>, at: RocketPlace, i: number, b: { rx: number; rz: number }) {
+  bfx.vanish(at.x, at.h * 0.1 * (i % 5), at.z, at.h * 0.7, JUPITER_PAL, b, VANISH_BIG);
+}
 export function createLanding(o: { scene: THREE.Scene; keep: <T extends { dispose(): void }>(x: T) => T; cam: THREE.Camera; spec: LandingSpec | null; reduced: boolean; place: (x: number, z: number) => void; showHero: () => void; onEvent?: (ev: ArrEvent | 'begin' | 'vanished') => void }): Landing {
   const { scene } = o;
+  if (o.spec) specMemory.spec = o.spec;
   const pos = { x: 0, z: 0 }, dir = { x: 0, z: 0 };
   let yaw = 0, speed = 0, rocket: RocketBuild | null = null, fig: AnimalFig | null = null, fx: RocketFx | null = null, play: ReturnType<typeof createRocketPlay> | null = null, gone = false, ready = false;
   let clock = 0, vanishT = -1, handed = false, doneAll = false, rocketVisible = false, vanishPuffs = 0;
-  const bfx = createBrushFx(scene, o.keep);
+  const bfx = createBrushFx(scene, o.keep, 1, 420); // a deeper pool: the big vanish is hundreds of strokes
   const pfx = createPlazaFx(bfx, o.cam, 'jupiter', { reduced: o.reduced });
+  const basis = () => brushBasis(o.cam);
   const g0 = enterGeo(LANDING_AT, LANDING_YAW, 0.3, []);
   const stand = { x: g0.stand.x, z: g0.stand.z };
   const ctxAt = { ...LANDING_AT };
@@ -89,7 +99,7 @@ export function createLanding(o: { scene: THREE.Scene; keep: <T extends { dispos
     if (vanishT >= 0 && rocketVisible) {
       vanishT += dt;
       const h = LANDING_AT.h, p = vanishPose(vanishT);
-      if (vanishPuffs < VANISH.strokeAt.length && vanishT >= VANISH.strokeAt[vanishPuffs]) { const i = vanishPuffs++; pfx.playVanish({ x: LANDING_AT.x, y: h * (0.12 + 0.26 * i), z: LANDING_AT.z }, h * 0.9, JUPITER_PAL); if (i === 0) fx?.burst(LANDING_AT.x, 0.4, LANDING_AT.z, h * 0.3, false); }
+      if (vanishPuffs < VANISH.strokeAt.length && vanishT >= VANISH.strokeAt[vanishPuffs] && !o.reduced) { const i = vanishPuffs++; bigVanish(bfx, LANDING_AT, i, basis()); if (i === 0) fx?.burst(LANDING_AT.x, 0.4, LANDING_AT.z, h * 0.3, false); }
       rocket.group.position.y = -p.sink * h;
       rocket.group.scale.setScalar(h * (1 - 0.35 * p.k));
       if (p.k >= 1) { rocketVisible = false; rocket.group.visible = false; doneAll = true; o.onEvent?.('vanished'); }
