@@ -2,14 +2,15 @@
 // The GLB is not edited (it is meshopt + webp + quantised; the planet-mini scene also fits the face decal to it): at build time (once, in createBati('mercury')) the triangles that lie entirely below a cut height are
 // dropped from a CLONED geometry (the tentacles), the open underside is closed by a rounded cap, and two tapered tube arms (rounded tips, a gentle S-curve, jelly colours, vertex-coloured, no transparency) are added as children
 // of the mount's animated carrier group, so they bob / squash with the bell. The arms sway procedurally from the mount's tick (`update`), 16 rings x 8 = 272 vertices each rewritten per frame (a few microseconds).
-// Reproducible and iOS-safe: plain MeshLambert with vertex colours. `?arms=0` keeps the old tentacles.
+// Reproducible and iOS-safe: plain MeshLambert with vertex colours. `?arms=1` enables it (off by default since rev 7: the owner wants the original tentacles, swaying).
 import * as THREE from 'three';
 
 export type JellyArmsTune = { cut: number; baseX: number; baseZ: number; len: number; radius: number; spread: number; reach: number; sway: number; /** start height above the cut, fraction of the body height */ top: number; /** the six SHORT arms: length (of the body height), radius (of the width), and the spread of their bases (1 = as designed) */ shortLen: number; shortRadius: number; shortRing: number };
 export const JELLY_ARMS: JellyArmsTune = { cut: 0.2, baseX: 0.4, baseZ: 0.2, len: 0.7, radius: 0.068, spread: 0.22, reach: 0.5, sway: 1, top: 0.14, shortLen: 0.34, shortRadius: 0.05, shortRing: 1 };
 /** lab override: ?ja=cut,baseX,baseZ,len,radius,spread,reach,sway,top */
 const queryArms = (): Partial<JellyArmsTune> => { const q = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('ja'); if (!q) return {}; const [cut, baseX, baseZ, len, radius, spread, reach, sway, top, shortLen, shortRadius, shortRing] = q.split(',').map((x) => (x === '' ? undefined : Number(x))); const o: Partial<JellyArmsTune> = {}; if (cut !== undefined) o.cut = cut; if (baseX !== undefined) o.baseX = baseX; if (baseZ !== undefined) o.baseZ = baseZ; if (len !== undefined) o.len = len; if (radius !== undefined) o.radius = radius; if (spread !== undefined) o.spread = spread; if (reach !== undefined) o.reach = reach; if (sway !== undefined) o.sway = sway; if (top !== undefined) o.top = top; if (shortLen !== undefined) o.shortLen = shortLen; if (shortRadius !== undefined) o.shortRadius = shortRadius; if (shortRing !== undefined) o.shortRing = shortRing; return o; };
-export const armsOff = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('arms') === '0';
+/** the long-arm variant is OFF by default since the owner found long arms creepy (rev 7): `?arms=1` turns it on (kept for reference) */
+export const armsOn = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('arms') === '1';
 const OWN = (n: string) => n === 'batiArms' || n === 'batiCap' || n === 'batiGlasses' || n === 'riderBowl';
 const underOwn = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (OWN(p.name)) return true; return false; };
 const RINGS = 16, SIDES = 8;
