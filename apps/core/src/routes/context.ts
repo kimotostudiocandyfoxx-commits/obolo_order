@@ -21,6 +21,8 @@ export interface RouteCtx {
   billing: import('../money/avatar').AvatarBilling | null;
   /** is the 3D head part of the avatar switched on (its maximum is shown and held with the figure's)? */
   headWillRun: () => boolean;
+  /** flagged planets the server has opened (Saturn while SATURN_ENABLED) */
+  openPlanets: readonly import('@obolo/core-types').PlanetId[];
 }
 
 const KEY_RE = /^[A-Za-z0-9:_.\-]{8,100}$/;

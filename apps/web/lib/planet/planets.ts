@@ -181,7 +181,8 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
     sample: SONG_SAMPLE,
     // Showtime keeps the meadow backdrop and cloud seats until its dunes backdrop + ring sofa are made (theme.ts: unknown backgrounds draw as the meadow)
     showtime: { background: 'dunes', seat: 'cloud' },
-    oshiWords: ['朗読', 'ASMR', 'アフレコ', '声劇', 'モノマネ', 'ナレーション', '早口ことば', 'ボイスメモ'],
+    // the 8 Saturn genre words in their FIXED order (design/spec/moon-core/SATURN-GENRES.md): ids food, pet, vent, retire, fan, game, murmur, voiceplay = packages/core-types/src/genres.ts (apps/core test saturn.test.ts keeps the two lists equal)
+    oshiWords: ['たべもの', 'ペット', 'ぐち', 'リタイア', '推し活', 'ゲーム', 'ひとりごと', '声あそび'],
     // R-PLANET-04: the Ring Dunes (sand ground tile, My Record = a giant vinyl record with the gramophone house, 8 oshi records with mic huts);
     // rooms / Showtime still borrow Jupiter's for now; the plaza is the whole world (no explore gate yet)
     world: { groundTexDir: '/lab/planet/saturn/tex/', groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, style: 'dunes', explore: false,

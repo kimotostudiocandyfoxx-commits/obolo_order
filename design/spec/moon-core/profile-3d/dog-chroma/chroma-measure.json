@@ -1,0 +1,2498 @@
+[
+ {
+  "animal": "dog",
+  "colour": "sakura",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.1152,
+   0.745
+  ],
+  "beforeTrimCL": [
+   0.0812,
+   0.828
+  ],
+  "afterRobeCL": [
+   0.1279,
+   0.745
+  ],
+  "afterTrimCL": [
+   0.0947,
+   0.828
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "coral",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.105,
+   0.793
+  ],
+  "beforeTrimCL": [
+   0.0689,
+   0.873
+  ],
+  "afterRobeCL": [
+   0.1159,
+   0.793
+  ],
+  "afterTrimCL": [
+   0.0804,
+   0.873
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "tamago",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.1053,
+   0.874
+  ],
+  "beforeTrimCL": [
+   0.0817,
+   0.897
+  ],
+  "afterRobeCL": [
+   0.1137,
+   0.874
+  ],
+  "afterTrimCL": [
+   0.0982,
+   0.897
+  ],
+  "parity": {
+   "max": 3,
+   "over2": 399,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "wakaba",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.1008,
+   0.808
+  ],
+  "beforeTrimCL": [
+   0.076,
+   0.886
+  ],
+  "afterRobeCL": [
+   0.1302,
+   0.808
+  ],
+  "afterTrimCL": [
+   0.0966,
+   0.886
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "mint",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.0985,
+   0.765
+  ],
+  "beforeTrimCL": [
+   0.0741,
+   0.847
+  ],
+  "afterRobeCL": [
+   0.1243,
+   0.765
+  ],
+  "afterTrimCL": [
+   0.0947,
+   0.847
+  ],
+  "parity": {
+   "max": 3,
+   "over2": 14,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "sky",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.0553,
+   0.848
+  ],
+  "beforeTrimCL": [
+   0.0382,
+   0.897
+  ],
+  "afterRobeCL": [
+   0.0621,
+   0.848
+  ],
+  "afterTrimCL": [
+   0.0466,
+   0.897
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "ruri",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.1357,
+   0.667
+  ],
+  "beforeTrimCL": [
+   0.0786,
+   0.818
+  ],
+  "afterRobeCL": [
+   0.1483,
+   0.667
+  ],
+  "afterTrimCL": [
+   0.0868,
+   0.818
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "fuji",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.0793,
+   0.81
+  ],
+  "beforeTrimCL": [
+   0.0506,
+   0.888
+  ],
+  "afterRobeCL": [
+   0.0882,
+   0.81
+  ],
+  "afterTrimCL": [
+   0.0593,
+   0.888
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "sakura",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0126,
+   0.931
+  ],
+  "beforeTrimCL": [
+   0.1133,
+   0.774
+  ],
+  "afterRobeCL": [
+   0.0149,
+   0.931
+  ],
+  "afterTrimCL": [
+   0.1325,
+   0.774
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "coral",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0144,
+   0.931
+  ],
+  "beforeTrimCL": [
+   0.1003,
+   0.82
+  ],
+  "afterRobeCL": [
+   0.0168,
+   0.931
+  ],
+  "afterTrimCL": [
+   0.1154,
+   0.82
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "tamago",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0115,
+   0.936
+  ],
+  "beforeTrimCL": [
+   0.122,
+   0.846
+  ],
+  "afterRobeCL": [
+   0.0134,
+   0.936
+  ],
+  "afterTrimCL": [
+   0.1323,
+   0.846
+  ],
+  "parity": {
+   "max": 4,
+   "over2": 332,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "wakaba",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.012,
+   0.936
+  ],
+  "beforeTrimCL": [
+   0.0984,
+   0.835
+  ],
+  "afterRobeCL": [
+   0.0142,
+   0.936
+  ],
+  "afterTrimCL": [
+   0.1275,
+   0.835
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "mint",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0164,
+   0.931
+  ],
+  "beforeTrimCL": [
+   0.0962,
+   0.793
+  ],
+  "afterRobeCL": [
+   0.0191,
+   0.931
+  ],
+  "afterTrimCL": [
+   0.115,
+   0.794
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "sky",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0101,
+   0.931
+  ],
+  "beforeTrimCL": [
+   0.0588,
+   0.846
+  ],
+  "afterRobeCL": [
+   0.0121,
+   0.931
+  ],
+  "afterTrimCL": [
+   0.0708,
+   0.846
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "ruri",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0112,
+   0.931
+  ],
+  "beforeTrimCL": [
+   0.1081,
+   0.764
+  ],
+  "afterRobeCL": [
+   0.0134,
+   0.931
+  ],
+  "afterTrimCL": [
+   0.1169,
+   0.764
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "fuji",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0104,
+   0.931
+  ],
+  "beforeTrimCL": [
+   0.0763,
+   0.837
+  ],
+  "afterRobeCL": [
+   0.0125,
+   0.931
+  ],
+  "afterTrimCL": [
+   0.0895,
+   0.837
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "sakura",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.0937,
+   0.782
+  ],
+  "beforeTrimCL": [
+   0.0171,
+   0.927
+  ],
+  "afterRobeCL": [
+   0.104,
+   0.782
+  ],
+  "afterTrimCL": [
+   0.0212,
+   0.927
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "coral",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.0877,
+   0.82
+  ],
+  "beforeTrimCL": [
+   0.0174,
+   0.927
+  ],
+  "afterRobeCL": [
+   0.0968,
+   0.82
+  ],
+  "afterTrimCL": [
+   0.0215,
+   0.927
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "tamago",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.1148,
+   0.848
+  ],
+  "beforeTrimCL": [
+   0.0175,
+   0.927
+  ],
+  "afterRobeCL": [
+   0.1274,
+   0.848
+  ],
+  "afterTrimCL": [
+   0.0217,
+   0.927
+  ],
+  "parity": {
+   "max": 3,
+   "over2": 84,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "wakaba",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.0958,
+   0.82
+  ],
+  "beforeTrimCL": [
+   0.0173,
+   0.927
+  ],
+  "afterRobeCL": [
+   0.1239,
+   0.82
+  ],
+  "afterTrimCL": [
+   0.0215,
+   0.927
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "mint",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.0791,
+   0.783
+  ],
+  "beforeTrimCL": [
+   0.017,
+   0.927
+  ],
+  "afterRobeCL": [
+   0.1026,
+   0.783
+  ],
+  "afterTrimCL": [
+   0.0211,
+   0.927
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "sky",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.0644,
+   0.82
+  ],
+  "beforeTrimCL": [
+   0.0168,
+   0.927
+  ],
+  "afterRobeCL": [
+   0.0727,
+   0.82
+  ],
+  "afterTrimCL": [
+   0.0208,
+   0.927
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "ruri",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.0968,
+   0.697
+  ],
+  "beforeTrimCL": [
+   0.0166,
+   0.926
+  ],
+  "afterRobeCL": [
+   0.1176,
+   0.697
+  ],
+  "afterTrimCL": [
+   0.0206,
+   0.926
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "fuji",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.0842,
+   0.801
+  ],
+  "beforeTrimCL": [
+   0.0167,
+   0.927
+  ],
+  "afterRobeCL": [
+   0.0941,
+   0.8
+  ],
+  "afterTrimCL": [
+   0.0207,
+   0.927
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "sakura",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0535,
+   0.348
+  ],
+  "beforeTrimCL": [
+   0.0855,
+   0.835
+  ],
+  "afterRobeCL": [
+   0.0688,
+   0.349
+  ],
+  "afterTrimCL": [
+   0.0933,
+   0.835
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "coral",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0306,
+   0.348
+  ],
+  "beforeTrimCL": [
+   0.0938,
+   0.835
+  ],
+  "afterRobeCL": [
+   0.0394,
+   0.348
+  ],
+  "afterTrimCL": [
+   0.1074,
+   0.835
+  ],
+  "parity": {
+   "max": 3,
+   "over2": 1,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "tamago",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0218,
+   0.358
+  ],
+  "beforeTrimCL": [
+   0.1048,
+   0.886
+  ],
+  "afterRobeCL": [
+   0.0276,
+   0.358
+  ],
+  "afterTrimCL": [
+   0.1115,
+   0.886
+  ],
+  "parity": {
+   "max": 4,
+   "over2": 457,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "wakaba",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0449,
+   0.348
+  ],
+  "beforeTrimCL": [
+   0.1011,
+   0.853
+  ],
+  "afterRobeCL": [
+   0.0573,
+   0.348
+  ],
+  "afterTrimCL": [
+   0.1306,
+   0.853
+  ],
+  "parity": {
+   "max": 3,
+   "over2": 1,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "mint",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0468,
+   0.348
+  ],
+  "beforeTrimCL": [
+   0.094,
+   0.817
+  ],
+  "afterRobeCL": [
+   0.057,
+   0.348
+  ],
+  "afterTrimCL": [
+   0.1151,
+   0.817
+  ],
+  "parity": {
+   "max": 3,
+   "over2": 1,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "sky",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0564,
+   0.358
+  ],
+  "beforeTrimCL": [
+   0.0609,
+   0.853
+  ],
+  "afterRobeCL": [
+   0.0719,
+   0.358
+  ],
+  "afterTrimCL": [
+   0.0731,
+   0.853
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "ruri",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0576,
+   0.338
+  ],
+  "beforeTrimCL": [
+   0.0801,
+   0.799
+  ],
+  "afterRobeCL": [
+   0.0749,
+   0.339
+  ],
+  "afterTrimCL": [
+   0.093,
+   0.799
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "dog",
+  "colour": "fuji",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0576,
+   0.348
+  ],
+  "beforeTrimCL": [
+   0.0717,
+   0.835
+  ],
+  "afterRobeCL": [
+   0.0747,
+   0.348
+  ],
+  "afterTrimCL": [
+   0.0854,
+   0.835
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1380192
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "sakura",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.139,
+   0.725
+  ],
+  "beforeTrimCL": [
+   0.0919,
+   0.831
+  ],
+  "afterRobeCL": [
+   0.139,
+   0.725
+  ],
+  "afterTrimCL": [
+   0.0919,
+   0.831
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "coral",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.1292,
+   0.763
+  ],
+  "beforeTrimCL": [
+   0.0755,
+   0.879
+  ],
+  "afterRobeCL": [
+   0.1292,
+   0.763
+  ],
+  "afterTrimCL": [
+   0.0755,
+   0.879
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "tamago",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.1349,
+   0.858
+  ],
+  "beforeTrimCL": [
+   0.0977,
+   0.906
+  ],
+  "afterRobeCL": [
+   0.1349,
+   0.858
+  ],
+  "afterTrimCL": [
+   0.0977,
+   0.906
+  ],
+  "parity": {
+   "max": 3,
+   "over2": 21,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "wakaba",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.1017,
+   0.789
+  ],
+  "beforeTrimCL": [
+   0.0793,
+   0.894
+  ],
+  "afterRobeCL": [
+   0.1017,
+   0.789
+  ],
+  "afterTrimCL": [
+   0.0793,
+   0.894
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "mint",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.0982,
+   0.745
+  ],
+  "beforeTrimCL": [
+   0.077,
+   0.852
+  ],
+  "afterRobeCL": [
+   0.0982,
+   0.745
+  ],
+  "afterTrimCL": [
+   0.077,
+   0.852
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "sky",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.0692,
+   0.83
+  ],
+  "beforeTrimCL": [
+   0.046,
+   0.906
+  ],
+  "afterRobeCL": [
+   0.0692,
+   0.83
+  ],
+  "afterTrimCL": [
+   0.046,
+   0.906
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "ruri",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.1533,
+   0.646
+  ],
+  "beforeTrimCL": [
+   0.0826,
+   0.821
+  ],
+  "afterRobeCL": [
+   0.1533,
+   0.646
+  ],
+  "afterTrimCL": [
+   0.0826,
+   0.821
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "fuji",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.0982,
+   0.791
+  ],
+  "beforeTrimCL": [
+   0.0556,
+   0.896
+  ],
+  "afterRobeCL": [
+   0.0982,
+   0.791
+  ],
+  "afterTrimCL": [
+   0.0556,
+   0.896
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "sakura",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0267,
+   0.921
+  ],
+  "beforeTrimCL": [
+   0.1279,
+   0.775
+  ],
+  "afterRobeCL": [
+   0.0267,
+   0.921
+  ],
+  "afterTrimCL": [
+   0.1279,
+   0.775
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "coral",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0275,
+   0.921
+  ],
+  "beforeTrimCL": [
+   0.1127,
+   0.823
+  ],
+  "afterRobeCL": [
+   0.0275,
+   0.921
+  ],
+  "afterTrimCL": [
+   0.1127,
+   0.823
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "tamago",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.019,
+   0.926
+  ],
+  "beforeTrimCL": [
+   0.1291,
+   0.851
+  ],
+  "afterRobeCL": [
+   0.019,
+   0.926
+  ],
+  "afterTrimCL": [
+   0.1291,
+   0.851
+  ],
+  "parity": {
+   "max": 3,
+   "over2": 38,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "wakaba",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.016,
+   0.926
+  ],
+  "beforeTrimCL": [
+   0.1025,
+   0.839
+  ],
+  "afterRobeCL": [
+   0.016,
+   0.926
+  ],
+  "afterTrimCL": [
+   0.1025,
+   0.839
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "mint",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0225,
+   0.921
+  ],
+  "beforeTrimCL": [
+   0.0951,
+   0.795
+  ],
+  "afterRobeCL": [
+   0.0225,
+   0.921
+  ],
+  "afterTrimCL": [
+   0.0951,
+   0.795
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "sky",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0195,
+   0.921
+  ],
+  "beforeTrimCL": [
+   0.0689,
+   0.851
+  ],
+  "afterRobeCL": [
+   0.0195,
+   0.921
+  ],
+  "afterTrimCL": [
+   0.0689,
+   0.851
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "ruri",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0228,
+   0.921
+  ],
+  "beforeTrimCL": [
+   0.112,
+   0.765
+  ],
+  "afterRobeCL": [
+   0.0228,
+   0.921
+  ],
+  "afterTrimCL": [
+   0.112,
+   0.765
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "fuji",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0242,
+   0.921
+  ],
+  "beforeTrimCL": [
+   0.0869,
+   0.841
+  ],
+  "afterRobeCL": [
+   0.0242,
+   0.921
+  ],
+  "afterTrimCL": [
+   0.0869,
+   0.841
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "sakura",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.1195,
+   0.763
+  ],
+  "beforeTrimCL": [
+   0.0221,
+   0.938
+  ],
+  "afterRobeCL": [
+   0.1195,
+   0.763
+  ],
+  "afterTrimCL": [
+   0.0221,
+   0.938
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "coral",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.1098,
+   0.797
+  ],
+  "beforeTrimCL": [
+   0.0224,
+   0.939
+  ],
+  "afterRobeCL": [
+   0.1098,
+   0.797
+  ],
+  "afterTrimCL": [
+   0.0224,
+   0.939
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "tamago",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.1225,
+   0.83
+  ],
+  "beforeTrimCL": [
+   0.0224,
+   0.939
+  ],
+  "afterRobeCL": [
+   0.1225,
+   0.83
+  ],
+  "afterTrimCL": [
+   0.0224,
+   0.939
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "wakaba",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.0963,
+   0.802
+  ],
+  "beforeTrimCL": [
+   0.0222,
+   0.939
+  ],
+  "afterRobeCL": [
+   0.0963,
+   0.802
+  ],
+  "afterTrimCL": [
+   0.0222,
+   0.939
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "mint",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.0787,
+   0.763
+  ],
+  "beforeTrimCL": [
+   0.0218,
+   0.938
+  ],
+  "afterRobeCL": [
+   0.0787,
+   0.763
+  ],
+  "afterTrimCL": [
+   0.0218,
+   0.938
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "sky",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.069,
+   0.802
+  ],
+  "beforeTrimCL": [
+   0.0217,
+   0.939
+  ],
+  "afterRobeCL": [
+   0.069,
+   0.802
+  ],
+  "afterTrimCL": [
+   0.0217,
+   0.939
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "ruri",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.1003,
+   0.677
+  ],
+  "beforeTrimCL": [
+   0.0215,
+   0.938
+  ],
+  "afterRobeCL": [
+   0.1003,
+   0.677
+  ],
+  "afterTrimCL": [
+   0.0215,
+   0.938
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "fuji",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.0976,
+   0.782
+  ],
+  "beforeTrimCL": [
+   0.0217,
+   0.939
+  ],
+  "afterRobeCL": [
+   0.0976,
+   0.782
+  ],
+  "afterTrimCL": [
+   0.0217,
+   0.939
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "sakura",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0585,
+   0.328
+  ],
+  "beforeTrimCL": [
+   0.0885,
+   0.838
+  ],
+  "afterRobeCL": [
+   0.0585,
+   0.328
+  ],
+  "afterTrimCL": [
+   0.0885,
+   0.838
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "coral",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0366,
+   0.327
+  ],
+  "beforeTrimCL": [
+   0.0973,
+   0.838
+  ],
+  "afterRobeCL": [
+   0.0366,
+   0.327
+  ],
+  "afterTrimCL": [
+   0.0973,
+   0.838
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "tamago",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0231,
+   0.337
+  ],
+  "beforeTrimCL": [
+   0.1159,
+   0.894
+  ],
+  "afterRobeCL": [
+   0.0231,
+   0.337
+  ],
+  "afterTrimCL": [
+   0.1159,
+   0.894
+  ],
+  "parity": {
+   "max": 3,
+   "over2": 137,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "wakaba",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0444,
+   0.327
+  ],
+  "beforeTrimCL": [
+   0.1054,
+   0.857
+  ],
+  "afterRobeCL": [
+   0.0444,
+   0.327
+  ],
+  "afterTrimCL": [
+   0.1054,
+   0.857
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "mint",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0458,
+   0.327
+  ],
+  "beforeTrimCL": [
+   0.0939,
+   0.819
+  ],
+  "afterRobeCL": [
+   0.0458,
+   0.327
+  ],
+  "afterTrimCL": [
+   0.0939,
+   0.819
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "sky",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0592,
+   0.337
+  ],
+  "beforeTrimCL": [
+   0.0723,
+   0.857
+  ],
+  "afterRobeCL": [
+   0.0592,
+   0.337
+  ],
+  "afterTrimCL": [
+   0.0723,
+   0.857
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "ruri",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0605,
+   0.318
+  ],
+  "beforeTrimCL": [
+   0.0891,
+   0.8
+  ],
+  "afterRobeCL": [
+   0.0605,
+   0.318
+  ],
+  "afterTrimCL": [
+   0.0891,
+   0.8
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "rabbit",
+  "colour": "fuji",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0621,
+   0.327
+  ],
+  "beforeTrimCL": [
+   0.084,
+   0.838
+  ],
+  "afterRobeCL": [
+   0.0621,
+   0.327
+  ],
+  "afterTrimCL": [
+   0.084,
+   0.838
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1329468
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "sakura",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.1217,
+   0.739
+  ],
+  "beforeTrimCL": [
+   0.0936,
+   0.818
+  ],
+  "afterRobeCL": [
+   0.1217,
+   0.739
+  ],
+  "afterTrimCL": [
+   0.0936,
+   0.818
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "coral",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.1031,
+   0.787
+  ],
+  "beforeTrimCL": [
+   0.0789,
+   0.864
+  ],
+  "afterRobeCL": [
+   0.1031,
+   0.787
+  ],
+  "afterTrimCL": [
+   0.0789,
+   0.864
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "tamago",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.098,
+   0.869
+  ],
+  "beforeTrimCL": [
+   0.0945,
+   0.888
+  ],
+  "afterRobeCL": [
+   0.098,
+   0.869
+  ],
+  "afterTrimCL": [
+   0.0945,
+   0.888
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "wakaba",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.0976,
+   0.802
+  ],
+  "beforeTrimCL": [
+   0.0776,
+   0.878
+  ],
+  "afterRobeCL": [
+   0.0976,
+   0.802
+  ],
+  "afterTrimCL": [
+   0.0776,
+   0.878
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "mint",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.0981,
+   0.759
+  ],
+  "beforeTrimCL": [
+   0.0759,
+   0.838
+  ],
+  "afterRobeCL": [
+   0.0981,
+   0.759
+  ],
+  "afterTrimCL": [
+   0.0759,
+   0.838
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "sky",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.0618,
+   0.843
+  ],
+  "beforeTrimCL": [
+   0.0452,
+   0.888
+  ],
+  "afterRobeCL": [
+   0.0618,
+   0.843
+  ],
+  "afterTrimCL": [
+   0.0452,
+   0.888
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "ruri",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.143,
+   0.661
+  ],
+  "beforeTrimCL": [
+   0.09,
+   0.809
+  ],
+  "afterRobeCL": [
+   0.143,
+   0.661
+  ],
+  "afterTrimCL": [
+   0.09,
+   0.809
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "fuji",
+  "robe": "classic",
+  "beforeRobeCL": [
+   0.0834,
+   0.805
+  ],
+  "beforeTrimCL": [
+   0.0611,
+   0.88
+  ],
+  "afterRobeCL": [
+   0.0834,
+   0.805
+  ],
+  "afterTrimCL": [
+   0.0611,
+   0.88
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "sakura",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.015,
+   0.928
+  ],
+  "beforeTrimCL": [
+   0.1286,
+   0.763
+  ],
+  "afterRobeCL": [
+   0.015,
+   0.928
+  ],
+  "afterTrimCL": [
+   0.1286,
+   0.763
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "coral",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0139,
+   0.928
+  ],
+  "beforeTrimCL": [
+   0.1105,
+   0.81
+  ],
+  "afterRobeCL": [
+   0.0139,
+   0.928
+  ],
+  "afterTrimCL": [
+   0.1105,
+   0.81
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "tamago",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0106,
+   0.933
+  ],
+  "beforeTrimCL": [
+   0.1219,
+   0.836
+  ],
+  "afterRobeCL": [
+   0.0106,
+   0.933
+  ],
+  "afterTrimCL": [
+   0.1219,
+   0.836
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "wakaba",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0117,
+   0.933
+  ],
+  "beforeTrimCL": [
+   0.1002,
+   0.825
+  ],
+  "afterRobeCL": [
+   0.0117,
+   0.933
+  ],
+  "afterTrimCL": [
+   0.1002,
+   0.825
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "mint",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0183,
+   0.928
+  ],
+  "beforeTrimCL": [
+   0.0933,
+   0.783
+  ],
+  "afterRobeCL": [
+   0.0183,
+   0.928
+  ],
+  "afterTrimCL": [
+   0.0933,
+   0.783
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "sky",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0133,
+   0.928
+  ],
+  "beforeTrimCL": [
+   0.0669,
+   0.836
+  ],
+  "afterRobeCL": [
+   0.0133,
+   0.928
+  ],
+  "afterTrimCL": [
+   0.0669,
+   0.836
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "ruri",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0156,
+   0.928
+  ],
+  "beforeTrimCL": [
+   0.1213,
+   0.753
+  ],
+  "afterRobeCL": [
+   0.0156,
+   0.928
+  ],
+  "afterTrimCL": [
+   0.1213,
+   0.753
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "fuji",
+  "robe": "whitish",
+  "beforeRobeCL": [
+   0.0149,
+   0.928
+  ],
+  "beforeTrimCL": [
+   0.0905,
+   0.827
+  ],
+  "afterRobeCL": [
+   0.0149,
+   0.928
+  ],
+  "afterTrimCL": [
+   0.0905,
+   0.827
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "sakura",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.1,
+   0.777
+  ],
+  "beforeTrimCL": [
+   0.0188,
+   0.919
+  ],
+  "afterRobeCL": [
+   0.1,
+   0.777
+  ],
+  "afterTrimCL": [
+   0.0188,
+   0.919
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "coral",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.0868,
+   0.815
+  ],
+  "beforeTrimCL": [
+   0.0188,
+   0.92
+  ],
+  "afterRobeCL": [
+   0.0868,
+   0.815
+  ],
+  "afterTrimCL": [
+   0.0188,
+   0.92
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "tamago",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.1057,
+   0.843
+  ],
+  "beforeTrimCL": [
+   0.0188,
+   0.92
+  ],
+  "afterRobeCL": [
+   0.1057,
+   0.843
+  ],
+  "afterTrimCL": [
+   0.0188,
+   0.92
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "wakaba",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.0927,
+   0.815
+  ],
+  "beforeTrimCL": [
+   0.0187,
+   0.92
+  ],
+  "afterRobeCL": [
+   0.0927,
+   0.815
+  ],
+  "afterTrimCL": [
+   0.0187,
+   0.92
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "mint",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.0785,
+   0.777
+  ],
+  "beforeTrimCL": [
+   0.0186,
+   0.919
+  ],
+  "afterRobeCL": [
+   0.0785,
+   0.777
+  ],
+  "afterTrimCL": [
+   0.0186,
+   0.919
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "sky",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.069,
+   0.815
+  ],
+  "beforeTrimCL": [
+   0.0186,
+   0.92
+  ],
+  "afterRobeCL": [
+   0.069,
+   0.815
+  ],
+  "afterTrimCL": [
+   0.0186,
+   0.92
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "ruri",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.1001,
+   0.691
+  ],
+  "beforeTrimCL": [
+   0.0185,
+   0.919
+  ],
+  "afterRobeCL": [
+   0.1001,
+   0.691
+  ],
+  "afterTrimCL": [
+   0.0185,
+   0.919
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "fuji",
+  "robe": "deep",
+  "beforeRobeCL": [
+   0.0874,
+   0.795
+  ],
+  "beforeTrimCL": [
+   0.0186,
+   0.919
+  ],
+  "afterRobeCL": [
+   0.0874,
+   0.795
+  ],
+  "afterTrimCL": [
+   0.0186,
+   0.919
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "sakura",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0556,
+   0.341
+  ],
+  "beforeTrimCL": [
+   0.097,
+   0.826
+  ],
+  "afterRobeCL": [
+   0.0556,
+   0.341
+  ],
+  "afterTrimCL": [
+   0.097,
+   0.826
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "coral",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0301,
+   0.341
+  ],
+  "beforeTrimCL": [
+   0.1044,
+   0.826
+  ],
+  "afterRobeCL": [
+   0.0301,
+   0.341
+  ],
+  "afterTrimCL": [
+   0.1044,
+   0.826
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "tamago",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0194,
+   0.35
+  ],
+  "beforeTrimCL": [
+   0.1152,
+   0.879
+  ],
+  "afterRobeCL": [
+   0.0194,
+   0.35
+  ],
+  "afterTrimCL": [
+   0.1152,
+   0.879
+  ],
+  "parity": {
+   "max": 3,
+   "over2": 1,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "wakaba",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0428,
+   0.341
+  ],
+  "beforeTrimCL": [
+   0.1031,
+   0.845
+  ],
+  "afterRobeCL": [
+   0.0428,
+   0.341
+  ],
+  "afterTrimCL": [
+   0.1031,
+   0.845
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "mint",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0459,
+   0.341
+  ],
+  "beforeTrimCL": [
+   0.0925,
+   0.808
+  ],
+  "afterRobeCL": [
+   0.0459,
+   0.341
+  ],
+  "afterTrimCL": [
+   0.0925,
+   0.808
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "sky",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0601,
+   0.351
+  ],
+  "beforeTrimCL": [
+   0.0702,
+   0.844
+  ],
+  "afterRobeCL": [
+   0.0601,
+   0.351
+  ],
+  "afterTrimCL": [
+   0.0702,
+   0.844
+  ],
+  "parity": {
+   "max": 2,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "ruri",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0609,
+   0.331
+  ],
+  "beforeTrimCL": [
+   0.0925,
+   0.79
+  ],
+  "afterRobeCL": [
+   0.0609,
+   0.331
+  ],
+  "afterTrimCL": [
+   0.0925,
+   0.79
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ },
+ {
+  "animal": "cat",
+  "colour": "fuji",
+  "robe": "midnight",
+  "beforeRobeCL": [
+   0.0611,
+   0.341
+  ],
+  "beforeTrimCL": [
+   0.0847,
+   0.826
+  ],
+  "afterRobeCL": [
+   0.0611,
+   0.341
+  ],
+  "afterTrimCL": [
+   0.0847,
+   0.826
+  ],
+  "parity": {
+   "max": 1,
+   "over2": 0,
+   "n": 1620546
+  }
+ }
+]
