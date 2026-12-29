@@ -7,6 +7,7 @@ import { PLANETS as SKY_PLANETS } from '@/lib/moon3d/planets';
 import type { PlanetId } from '@/lib/planet/planets';
 import { toonMat } from './paint';
 import { buildFurniture, trisOf } from './furnitureModel';
+import { defaultLayout, type FurnLayout } from '@/lib/moon3d/furnitureLayout';
 
 /**
  * The Moon's furniture in the plaza (design/spec/moon-core/FURNITURE-LAUNCH.md): the 8 pieces as ONE merged mesh (one draw), the walk colliders, tap picking, the item that hovers over a piece while the core call is
@@ -25,6 +26,8 @@ export type FurnitureWorldOpts = {
   /** a world point (avatar heights, unbent) as the bend draws it, in canvas pixels; z < 1 = in front of the camera */
   project: (x: number, y: number, z: number) => { x: number; y: number; z: number };
   states: Record<string, FurnitureState>;
+  /** the member's rotation / design per piece (lib/moon3d/furnitureLayout.ts) */
+  layout?: FurnLayout;
   reduced: boolean;
 };
 export type FlyingItem = { kind: string; /** a picture or a cover's dominant colour (the card's centre); optional */ tint?: string };
@@ -38,6 +41,8 @@ export type FurnitureWorld = {
   /** the fly-away from a piece; `done` is called once when it ends */
   fly: (id: string, item: FlyingItem, done: () => void) => void;
   setStates: (s: Record<string, FurnitureState>) => void;
+  /** the member turned or swapped a piece: redraw (one geometry rebuilt, no new draw) */
+  setLayout: (l: FurnLayout) => void;
   /** a piece's screen anchor (canvas px): the base and the top, for labels and tests */
   screenOf: (id: string) => { base: { x: number; y: number }; top: { x: number; y: number }; front: boolean } | null;
   stats: () => { tris: number; draws: number; flying: boolean; hovering: string | null; colliders: number; active: number };
@@ -56,12 +61,12 @@ export function createFurnitureWorld(o: FurnitureWorldOpts): FurnitureWorld {
   const group = new THREE.Group();
   group.name = 'moon-furniture';
   o.scene.add(group);
-  let states = o.states;
+  let states = o.states, layout = o.layout ?? defaultLayout();
   const mat = o.decorate(toonMat({ vertexColors: true }), 'furn');
   let mesh: THREE.Mesh | null = null, tris = 0;
   const rebuild = () => {
     if (mesh) { group.remove(mesh); mesh.geometry.dispose(); }
-    const g = buildFurniture(states);
+    const g = buildFurniture(states, layout);
     tris = trisOf(g);
     mesh = new THREE.Mesh(g, mat);
     mesh.name = 'furniture'; mesh.frustumCulled = false;
@@ -174,6 +179,7 @@ export function createFurnitureWorld(o: FurnitureWorldOpts): FurnitureWorld {
       play = { id, planet: f.planet, t: 0, dur: o.reduced ? FLY.reducedS : FLY.s, done, sx: tip.x, sz: tip.z, h: tip.h, ex: 0, trailT: [], trailP: [] };
     },
     setStates(s) { states = s; rebuild(); },
+    setLayout(l) { layout = l; rebuild(); },
     stats: () => ({ tris: tris + 4 + (play ? TRAIL_N * 10 : 0), draws: 1 + (card.visible ? 1 : 0) + (trail.count ? 1 : 0), flying: !!play, hovering: hovering?.id ?? null, colliders: mine.length, active: FURNITURE.filter((f) => states[f.id] === 'active').length }),
     dispose() {
       for (const c of mine) { const i = o.solids.indexOf(c); if (i >= 0) o.solids.splice(i, 1); }

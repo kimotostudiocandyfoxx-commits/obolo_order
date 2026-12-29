@@ -1,6 +1,6 @@
 # FURNITURE-LAUNCH: 月の家具から惑星へ「とばす」
 
-Status: **IMPLEMENTED (lab + Moon plaza, behind nothing: on by default, `?furn=0` turns it off), 2026-12-29. Cost ¥0 (no paid generation; placeholder 3D built by code).**
+Status: **IMPLEMENTED (lab + Moon plaza, on by default, `?furn=0` turns it off), 2026-12-29; unified with the decoration placement (§11). Cost ¥0 (no paid generation; placeholder 3D built by code).**
 Owner decision (2026-12-29): "とばす" works through **furniture on the Moon**. The sofa has 8 furniture spots and there are 8 planets: **one furniture = one planet**. To fly a Bluena work to a planet you use that planet's furniture. Chat (Bati talk) gets **no** direct fly button. Auto-walk from the button is the recommended form and was accepted.
 Companion: `CONSISTENCY-PLAN.md` flows F7 (send to Jupiter / Mercury) and F8 (88 h flight), `PLACEMENT.md` (the decorative placement that uses the same 8 spots), `MOON-ARRIVAL.md` (the hero), `DECISIONS.md` (D2 no re-posting, D3 own works only).
 
@@ -31,7 +31,7 @@ The ring is solar order from the sun, clockwise seen from above, starting at the
 * The user's examples map exactly: record-themed furniture -> Saturn; potted plant -> Jupiter. Mercury got the jelly lamp (its friends ride a jellyfish kit, `FRIEND_KITS`); a music box is the alternative if the owner prefers.
 * The kind each piece accepts is **read from `PLANETS[planet].kind`**, not typed twice. If several kinds ever map to one planet, the piece of the planet that accepts the kind is chosen (`furnitureOfKind`).
 * Spot layout: the 8 spots of `lib/moon3d/itemPlacement.ts` (radius 6.1 round the sofa centre, 45 degree steps, phase 15.5). They were already searched clear of the rocket, the summon pad, the hero start and its lanes, the sofa's cloud ring (2.3) and the friends' band (7.7); the pieces fit inside the spot rings (r 0.55). Nothing new is placed.
-* **Relation to `?place=1`** (decorative placement of user items on the same 8 spots): while `?place=1` is on the furniture is off (`furnitureOn`), because both want the same spots. v1 decision needed from the owner later: whether decorative items get their own extra spots (§10).
+* **Decoration placement == furniture (owner 2026-12-29): one system.** The 8 spots are the furniture's places. `?place=1` no longer switches the furniture off or starts a second system; the old catalog placement runs only with `?place=legacy` (debugging aid) and is not mounted by default. See §11.
 
 ## 2. States
 
@@ -133,3 +133,17 @@ Order proposed: Jupiter and Mercury first (they are awake), then each other plan
 * Decorative placement (`?place=1`) and the furniture share the 8 spots; the owner decides later whether decorations get their own spots.
 * The chat hint pill is specified, not mounted (B1's lane owns the chat's made-image message).
 * Not verified on a real iPad; swiftshader only.
+
+## 11. One system: furniture == decoration placement (owner 2026-12-29)
+
+Owner: 「飾りの置き場所イコール家具」. Decoration spots and furniture are the same thing. A member can rotate a piece in 45 degree steps like any decoration, and later swap which design sits there; a piece linked to a planet can only stand on that planet's spot.
+
+* **Rotation**: 8 steps of 45 degrees, the very same `ROT_STEPS` of `lib/moon3d/itemPlacement.ts`; yaw = the spot's facing + turns x 45 degrees (`furnitureLayout.ts rotate / yawOf`). Two round buttons in the edit sheet (left / right) and 8 dots showing the step. Persisted.
+* **Swap**: each planet has a list of designs (`FurnitureDef.variants`, first = default): Jupiter plant / bonsai, Mercury jelly lamp / music box (the other six have one until their planet opens). A swap changes the drawing only: planet link, accepted kind, launch and picker stay identical ("same function").
+* **The rule** `canPlace(planet, spot)`: true only for the planet's own spot (`wrong-planet` for any other, `no-spot`, `no-piece`). v1 offers no move at all (default pieces stay on their spots); `tryMove` / `useFurniture.tryPlace` refuse every other spot and show the guide line "ここは ちがう ほしの ばしょ" without changing the layout. A future "move" UI must go through `canPlace`.
+* **Edit mode**: a round button at the top right ("かざる" / "おわり"; `?place=edit` starts in it). In edit mode a tap on a piece opens its edit sheet instead of the launch picker; launching works as before outside edit mode.
+* **Persistence**: `FurnLayout { v:1, items: { [planet]: { variant, rot } } }` in localStorage `moon3d.furn.layout.v1` (`loadLayout / saveLayout`, bad values repaired by `parseLayout`). Core-side storage (per member, with the placement doc) is a later step; the shape is per-planet so it maps to the core's placements 1:1.
+* **Rendering**: still ONE merged geometry, one draw; a turn or swap rebuilds that geometry (`world.furniture.setLayout`), no new draw.
+* **Legacy catalog placement** (`placementWorld`, `PlacementUI`, 16-item catalog): left in the code behind `?place=legacy`, not mounted by default. Folding its extra items in as further designs of a planet is possible later (the catalog items need a planet link first); not done.
+* Evidence (iPhone 390x844 dsf 3): `design/concepts/moon/furniture-launch/40..46-*.jpg`: edit button, edit sheet, turned 90 degrees and swapped to the bonsai, overview after turning Jupiter and Mercury, persisted after reload, picker still working.
+* Tests: `furnitureLayout.test.ts` (rotation wrap and yaw, swap, the rule for all 8x8 planet/spot pairs, persistence and repair), `furnitureModel.test.ts` (second designs, rebuild on turn / swap), `furniture.test.ts` (flags).

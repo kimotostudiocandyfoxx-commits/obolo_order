@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { FURNITURE, FURN_SCALE, spotOf, statesOf } from '@/lib/moon3d/furniture';
+import { defaultLayout, rotate, swapVariant } from '@/lib/moon3d/furnitureLayout';
 import { BUILDERS, awakeGeometry, buildFurniture, sleepGeometry, trisOf } from './furnitureModel';
 
 describe('the procedural furniture', () => {
@@ -14,7 +15,7 @@ describe('the procedural furniture', () => {
       expect(Math.max(Math.abs(b.min.x), Math.abs(b.max.x), Math.abs(b.min.z), Math.abs(b.max.z)) * FURN_SCALE).toBeLessThan(0.55); // inside the spot's ring (r 0.55)
       expect(trisOf(g)).toBeLessThan(900);
     }
-    expect(Object.keys(BUILDERS)).toHaveLength(8);
+    expect(Object.keys(BUILDERS)).toHaveLength(10); // 8 defaults + 2 second designs
   });
   it('a sleeping piece is a small simple shape of the same height', () => {
     for (const f of FURNITURE) { const g = sleepGeometry(f); g.computeBoundingBox(); expect(trisOf(g)).toBeLessThan(500); expect(g.boundingBox!.max.y).toBeCloseTo(f.height * 0.97 + f.footprintR * 1.1 * 0.16, 1); }
@@ -33,5 +34,13 @@ describe('the procedural furniture', () => {
     const s = spotOf(FURNITURE[0]), pos = g.attributes.position as THREE.BufferAttribute;
     let near = 0; for (let i = 0; i < pos.count; i++) if (Math.hypot(pos.getX(i) - s.x, pos.getZ(i) - s.z) < 0.45) near++;
     expect(near).toBeGreaterThan(100);
+  });
+  it('the second designs build and fit; a swap or a turn rebuilds the same one-geometry piece', () => {
+    for (const t of ['bonsai', 'musicbox'] as const) { const g = BUILDERS[t](); g.computeBoundingBox(); expect(g.boundingBox!.min.y).toBeGreaterThanOrEqual(-0.01); expect(g.boundingBox!.max.y).toBeLessThan(1); expect(trisOf(g)).toBeLessThan(900); }
+    const st = statesOf(), a = buildFurniture(st, defaultLayout()), b = buildFurniture(st, swapVariant(rotate(defaultLayout(), 'jupiter', 2), 'mercury', 1));
+    expect(b.attributes.position.count).not.toBe(a.attributes.position.count); // the music box has other parts than the jelly lamp
+    expect(trisOf(b)).toBeLessThan(5500);
+    const P = (g: THREE.BufferGeometry) => { const p = g.attributes.position as THREE.BufferAttribute; let x = 0; for (let i = 0; i < p.count; i++) x += p.getX(i) * (i % 7 + 1); return x; };
+    expect(P(buildFurniture(st, rotate(defaultLayout(), 'jupiter', 1)))).not.toBeCloseTo(P(a), 3); // turned: the vertices moved
   });
 });

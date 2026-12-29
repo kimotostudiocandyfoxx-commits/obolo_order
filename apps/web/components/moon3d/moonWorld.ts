@@ -139,7 +139,7 @@ export type WorldOpts = {
   /** ?place=1: the placed decorative items (components/moon3d/placementWorld.ts); omitted / null = the plaza is exactly as before */
   place?: { controller: PlacementController; catalog: Catalog; reduced: boolean } | null;
   /** the Moon's default FURNITURE (lib/moon3d/furniture.ts, components/moon3d/furnitureWorld.ts): the 8 planet-linked pieces round the sofa, in their state (awake / sleeping); omitted / null = no furniture */
-  furniture?: { states: Record<string, FurnitureState>; reduced: boolean } | null;
+  furniture?: { states: Record<string, FurnitureState>; layout?: import('@/lib/moon3d/furnitureLayout').FurnLayout; reduced: boolean } | null;
   /** the Moon ARRIVAL (lib/moon3d/arrival.ts; the rocket from the Earth Temple lands, the animal walks out, the controls come): omitted = the plaza opens as usual. `spec` = the user's animal x colour x look x robe (null = the plaza's own hero walks out) */
   /** the unified 3D ANIMAL hero (lib/avatar/load.ts: animal x colour x look x robe; Moon hero lane): the plaza hero IS this animal, skeleton-driven (also the figure that walks out of the arrival's rocket). null / omitted = the kit's Moon body with the member's head (legacy avatars, no profile); a failed load falls back to it too */
   heroAnimal?: HeroSpecIn | null;
@@ -277,7 +277,7 @@ export function createMoonWorld(o: WorldOpts) {
   const rocketSol = o.rocket ? rocketSolid(rocketAt, SC.HERO_R * U) : null;
   if (rocketSol) solids.push(rocketSol);
   const placeW: PlaceWorld | null = o.place ? createPlacementWorld({ scene, renderer, decorate: (m, k) => bend(m, k), controller: o.place.controller, catalog: o.place.catalog, solids, hero: HERO_H, walkerR: SC.HERO_R * U, shadow, project: (x, y, z) => screenB(x, y, z), reduced: o.place.reduced }) : null;
-  const furnW: FurnitureWorld | null = o.furniture ? createFurnitureWorld({ scene, camera: cam, decorate: (m, k) => bend(m, k), solids, hero: HERO_H, walkerR: SC.HERO_R * U, shadow, project: (x, y, z) => screenB(x, y, z), states: o.furniture.states, reduced: o.furniture.reduced }) : null;
+  const furnW: FurnitureWorld | null = o.furniture ? createFurnitureWorld({ scene, camera: cam, decorate: (m, k) => bend(m, k), solids, hero: HERO_H, walkerR: SC.HERO_R * U, shadow, project: (x, y, z) => screenB(x, y, z), states: o.furniture.states, layout: o.furniture.layout, reduced: o.furniture.reduced }) : null;
   /** the hero's auto-walk to a piece (the launch's first step): waypoints round the obstacles to the stand point, then a turn to face the piece; `done` once arrived, `cancel` if the member steers / a chat or the picker takes over */
   let fwalk: { wp: { x: number; z: number }[]; i: number; v: number; stall: number; face: { x: number; z: number }; done: () => void; cancel: () => void } | null = null;
   let animalHero: AnimalHero | null = null; // the unified 3D animal hero (heroKind 'animal'): its rig is driven in the frame from P.speed / P.yaw
@@ -1464,7 +1464,7 @@ export function createMoonWorld(o: WorldOpts) {
     releaseSteer,
     /** the Moon's furniture (null = none): picking, the auto-walk to a piece, the hover and the fly-away of the launch item */
     furniture: furnW ? {
-      hit: (sx: number, sy: number) => furnW.hit(sx, sy), screenOf: (id: string) => furnW.screenOf(id), stats: () => furnW.stats(), setStates: (v: Record<string, FurnitureState>) => furnW.setStates(v),
+      hit: (sx: number, sy: number) => furnW.hit(sx, sy), screenOf: (id: string) => furnW.screenOf(id), stats: () => furnW.stats(), setStates: (v: Record<string, FurnitureState>) => furnW.setStates(v), setLayout: (l: import('@/lib/moon3d/furnitureLayout').FurnLayout) => furnW.setLayout(l),
       hover: (id: string | null, item?: FlyingItem) => furnW.hover(id, item), fly: (id: string, item: FlyingItem, done: () => void) => furnW.fly(id, item, done),
       /** walk the hero to the piece (from the plaza only); false = not now */
       goTo: (id: string, cb: { done: () => void; cancel: () => void }): boolean => {

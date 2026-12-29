@@ -11,6 +11,7 @@ describe('the 8 default furniture pieces', () => {
     expect(FURNITURE.map((f) => f.spot)).toEqual(SPOTS.map((s) => s.id));
     for (const f of FURNITURE) expect(f.kind).toBe(PLANETS[f.planet].kind);
     expect(new Set(FURNITURE.map((f) => f.theme)).size).toBe(8);
+    for (const f of FURNITURE) expect(f.variants[0]).toBe(f.theme);
   });
   it('the two released planets (Jupiter, Mercury) are awake, the other six sleep', () => {
     const st = statesOf();
@@ -69,9 +70,9 @@ describe('words', () => {
 });
 
 describe('the page flags', () => {
-  it('?furn=0 and ?place=1 turn the furniture off; ?furnstate overrides the states for previews', async () => {
+  it('?furn=0 turns the furniture off; ?furnstate overrides the states for previews', async () => {
     const { furnitureOn, statesFromParam } = await import('./furniture');
-    expect(furnitureOn(null, false)).toBe(true); expect(furnitureOn('0', false)).toBe(false); expect(furnitureOn(null, true)).toBe(false);
+    expect(furnitureOn(null)).toBe(true); expect(furnitureOn('0')).toBe(false); expect(furnitureOn('1')).toBe(true); // ?place=1 no longer turns it off: one system
     expect(Object.values(statesFromParam('all')).every((s) => s === 'active')).toBe(true);
     expect(Object.values(statesFromParam('none')).every((s) => s === 'sleeping')).toBe(true);
     expect(statesFromParam(null)['furn-saturn']).toBe('sleeping');

@@ -57,7 +57,7 @@ import { DomeBundleColumn } from './DomeBundleColumn';
 import { TYPES } from '@/lib/bluena/planetariumTheme';
 import { PlButton } from './PlButton';
 import { PlacementUI } from './PlacementUI';
-import { FurnitureLine, FurniturePicker } from './FurnitureUI';
+import { FurnitureEditButton, FurnitureEditSheet, FurnitureLine, FurniturePicker } from './FurnitureUI';
 import { useFurniture, type FurnitureApi } from './useFurniture';
 import { furnitureOn, statesFromParam } from '@/lib/moon3d/furniture';
 import { DEMO_ITEMS, bluenaSource, fixedSource } from '@/lib/moon3d/furnitureSource';
@@ -167,7 +167,8 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
   }, [coreOn, heroKey, friendsLookKey]);
   const myLook = useMemo(() => (cl.state === 'ready' && cl.me ? cl.me : cl.state === 'loading' || cl.state === 'off' ? pendingLook(meId ?? 'me', true) : memberLookOf(meId ?? 'me', {}, true)), [cl.state, cl.me, meId]);
   const data = params.get('data') ?? 'mock';
-  const placement = useMemo(() => createPlacementSetup(params, meId ?? 'me'), [params, meId]); // ?place=1 (null when off)
+  // the decoration placement and the furniture are ONE system (owner 2026-12-29): ?place=1 no longer starts the old catalog placement; only ?place=legacy does (a debugging aid)
+  const placement = useMemo(() => { const q = new URLSearchParams(params); if (q.get('place') === 'legacy') q.set('place', '1'); else q.delete('place'); return createPlacementSetup(q, meId ?? 'me'); }, [params, meId]);
   useEffect(() => { void placement?.controller.load(); }, [placement]);
   const world = useMemo(() => {
     if (!coreOn || !meId) return buildMoonWorld();
@@ -231,10 +232,10 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
   const pickRef = useRef(choosePlanet); pickRef.current = choosePlanet;
   const closeOpened = useCallback(() => { setOpened(null); wref.current?.browser?.setOpen(false); }, []);
   // the Moon's default furniture (lib/moon3d/furniture.ts): on by default, off with ?furn=0 or while ?place=1 uses the same spots; ?furnstate=all wakes every piece (preview), ?furndemo=1 lists demo works in the pickers
-  const furnOn = useMemo(() => furnitureOn(params.get('furn'), !!placement), [params, placement]);
+  const furnOn = useMemo(() => furnitureOn(params.get('furn')), [params]);
   const furnStates = useMemo(() => statesFromParam(params.get('furnstate')), [params]);
   const furnSource = useMemo(() => (params.get('furndemo') === '1' ? fixedSource(DEMO_ITEMS) : bluenaSource()), [params]);
-  const fu = useFurniture({ world: () => wref.current, phase, source: furnSource, states: furnStates, enabled: furnOn });
+  const fu = useFurniture({ world: () => wref.current, phase, source: furnSource, states: furnStates, enabled: furnOn, startEdit: params.get('place') === 'edit' });
   const fuRef = useRef<FurnitureApi>(fu); fuRef.current = fu;
   const [thread, setThread] = useState<ChatThread | null>(null);
   const [tapState, setTapState] = useState<TapState>(tapIdle);
@@ -576,7 +577,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
       jump: { on: params.get('jump') !== 'off', still: light || reduced },
       skyBlocked: () => jumpRef.current != null,
       place: placement ? { controller: placement.controller, catalog: placement.catalog, reduced } : null,
-      furniture: furnOn ? { states: furnStates, reduced } : null,
+      furniture: furnOn ? { states: furnStates, layout: fuRef.current.layout, reduced } : null,
       rocket: rocketOn(params.get('rocket')) ? { override: rocketOverrideFrom(params.get('rocketat')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), enter: params.get('rocketenter') !== '0', launch: params.get('rocketlaunch') === '1', onLaunchComplete: (planetId, palette) => {
         // the seam to the planet's start (owner 12/22): hand over by client-side navigation (the brush cover stays up across it; the arrival page uncovers it). ?arrive=0 = stay (the plaza uncovers); a planet that is not released
         // (locked) or missing stays on the plaza too. The route is the planet's own start page (lib/moon3d/planets.ts route: Jupiter = /jupiter).
@@ -619,7 +620,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
   void data;
 
   return (
-    <div data-moon3d data-phase={phase} data-furn={furnOn ? fu.phase : 'off'} data-core={coreOn ? '1' : '0'} data-friends={friends.length} data-ring={ringState} {...lookAttrs} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#0d1334', fontFamily: FONT, color: INK, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
+    <div data-moon3d data-phase={phase} data-furn={furnOn ? fu.phase : 'off'} data-furn-edit-mode={fu.edit ? '1' : '0'} data-core={coreOn ? '1' : '0'} data-friends={friends.length} data-ring={ringState} {...lookAttrs} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#0d1334', fontFamily: FONT, color: INK, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
       <BabbleDebug />
       <div ref={backdropEl} data-backdrop style={{ position: 'absolute', inset: 0 }}>
         <canvas ref={canvasRef} data-moon3d-canvas style={{ width: '100%', height: '100%', display: 'block' }} />
@@ -651,6 +652,8 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
         <SummonPicker open={padOpen} alive={padAlive} centre={padCentre} compact={compact} apiRef={labelApi}
           onConfirm={() => wref.current?.summon?.confirm()} onClose={() => wref.current?.summon?.close()} />
       )}
+      {furnOn && showUi && !placement && <FurnitureEditButton api={fu} />}
+      {furnOn && showUi && <FurnitureEditSheet api={fu} compact={compact} />}
       {furnOn && showUi && <FurniturePicker api={fu} compact={compact} onPick={(id) => { const it = fu.picker?.items.find((i) => i.id === id); if (it) fu.start(it); }} />}
       {furnOn && <FurnitureLine line={fu.line} compact={compact} />}
       {jumpId && phase === 'plaza' && !thread && <PlanetJump id={jumpId} mode={jumpModeFrom(params.get('jump'))} compact={compact} onClose={() => setJumpId(null)} />}
