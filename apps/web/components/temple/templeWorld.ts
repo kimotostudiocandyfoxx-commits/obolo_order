@@ -16,6 +16,7 @@ import type { MeadowId } from '@/lib/temple/gate';
 import { buildHall, makeOutlineMat, type HallBuild, type LampId } from './hallBuild';
 import { buildGate, type GateBuild } from './gateBuild';
 import type { FloorId } from './templeArt';
+import type { SwapLevels } from '@/lib/temple/swap';
 import { loadRocketGlb } from '@/components/moon3d/rocketModel';
 import { buildMonban, type Monban } from './monban';
 import { createHallLaunch, type HallLaunch } from './hallLaunch';
@@ -402,12 +403,12 @@ export function createTempleWorld(o: TempleOpts) {
     if (player.visible) shadow(P.x, P.z, SC.HERO_H_U * 0.34 * (figure ? figScale() : 1));
     if (monban && monbanSpot && !monban.ownShadow) shadow(monbanSpot.x, monbanSpot.z, 0.62);
     for (const s of A.stations) shadow(s.x, s.z, 1.5);
-    if (A.rocket) shadow(A.rocket.x, A.rocket.z, 3.0);
+    if (A.rocket && (hall ? hall.rocketUp() || hall.boothUp() : true)) shadow(A.rocket.x, A.rocket.z, hall?.boothUp() ? 2.6 : 3.0);
     if (hall) for (const c of HALL_COLUMNS) shadow(c.x, c.z, 1.9); // contact shadows at the column feet
 
     if (launch?.active()) launch.frame(dt);
     // 「のる」 shows when the hero stands within reach of the rocket (and a launch can play)
-    if (hall && A.rocket && o.onNear) { const nr = !launch?.active() && !!launch?.ready() && heroReady && Math.hypot(P.x - A.rocket.x, P.z - A.rocket.z) < ROCKET_NEAR; if (nr !== near) { near = nr; o.onNear(nr); } }
+    if (hall && A.rocket && o.onNear) { const nr = !launch?.active() && !!launch?.ready() && heroReady && (hall?.rocketUp() ?? true) && Math.hypot(P.x - A.rocket.x, P.z - A.rocket.z) < ROCKET_NEAR; if (nr !== near) { near = nr; o.onNear(nr); } }
     monban?.update(worldT, o.viewerAt?.() ?? { x: P.x, z: P.z }, dt);
     env.update(worldT);
     if (!exited && !tele) { const ex = exitAt(A, P.x, P.z); if (ex && heroReady) { exited = true; o.onExit?.(ex.to); } }
@@ -478,6 +479,8 @@ export function createTempleWorld(o: TempleOpts) {
     rocket: hall?.rocket ?? null,
     /** START FLOW: the hero's node (the host adds its own figure; the world moves and turns it), its height, MONBAN, and the shell (hall / gate + sky) on or off (the fitting room is drawn alone) */
     player, heroH: SC.HERO_H_U, monban, setEnvVisible: (v: boolean) => { env.group.visible = v; env.sky.visible = v; if (monban) monban.group.visible = v; }, hallBuild: hall,
+    /** the dais swap (lib/temple/swap.ts): the floor's cut + pit and the rocket + dais, for these levels */
+    setSwap: (l: SwapLevels) => hall?.setSwap(l),
     /** the rocket launch: `start()` (false when it cannot play: the model is not in, or one is playing), `at(t)` (a still: replay to t seconds and hold), `restore()` (the host is done with the hand-over), `abort()` */
     launch: {
       ready: () => !!launch?.ready(),

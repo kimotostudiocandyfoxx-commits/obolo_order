@@ -3,6 +3,7 @@ import { T, TR, R, merge, paint, makeOutlineMat, type Decorate, type Part } from
 import { PAL, bannerTex, lanternTex } from '../templeArt';
 import { canvasTex, rng } from '@/components/moon3d/paint';
 import { loadGateGlb } from '../gateAssets';
+import { DECK_R, SWAP_AT } from '@/lib/temple/swap';
 
 /**
  * The FITTING ROOM (試着室), built procedurally (no model downloads; look target = design/concepts/moon/profile-art/gate-frext_*.webp / gate-frint_*.webp, spec: design/spec/moon-core/TEMPLE-START.md).
@@ -10,34 +11,25 @@ import { loadGateGlb } from '../gateAssets';
  *   ROOM   the inside: a round curtained room, a small round pedestal for the avatar, a big crescent-moon mirror behind (fake reflection: a flipped small copy of the avatar in the glass), shelves with kazari (ribbon, hat, flower crown, crown, bonnet, wig, glasses) at both sides, a stool, a paper lantern. Drawn ALONE (the hall is hidden).
  * One draw per material, vertex-baked colours, no lights, no shadow maps, no bloom. Booth ~3 draws, room ~10 draws.
  */
-/** (owner 2026-12-28: the booth was too hard to find in a niche of the west wall) the booth stands ON THE HALL'S CENTRAL AXIS, its back at BACK_Z and its curtain toward the entrance (+z): the first landmark after the doors,
- *  seen straight ahead from the moment the member enters. It is built in its own local frame (back plane at x = LOCAL.x, the front toward +x, centre line z = LOCAL.z) and the wrapper group turns it by -90 degrees and moves it here. */
+/** (owner 2026-12-29: the DAIS SWAP, TEMPLE-START.md section 18) the booth no longer stands in the middle of the hall: it shares the rocket dais' place at the hall's far end. The round dais with the rocket and this booth (on its round
+ *  deck) swap: one sinks into the pit, the other rises out of it (lib/temple/swap.ts); only one is drawn at a time. The booth is built in its old frame (back plane at BACK_Z, curtain toward +z) and the wrapper group is moved by
+ *  DZ so that its centre stands on the dais' centre. Its curtain faces the entrance. */
 export const BACK_Z = 2.0;
 const LOCAL = { x: -5.6, z: 3.4 } as const;
 const BOOTH_ROT = -Math.PI / 2;
 const BOOTH_T = { x: LOCAL.z, z: BACK_Z - LOCAL.x };
+/** the booth's centre in the old frame, and the move that puts it on the dais' centre */
+const OLD_AT = { x: 0, z: BACK_Z + 0.7 } as const;
+const DZ = SWAP_AT.z - OLD_AT.z;
 /** the booth's centre in the hall (world) */
-export const BOOTH_AT = { x: 0, z: BACK_Z + 0.7 } as const;
-/** depth of the booth from the wall to its front plane (the hall's columns stand at x = -3.6, radius 0.56: the booth sits behind their line) */
+export const BOOTH_AT = { x: SWAP_AT.x, z: SWAP_AT.z } as const;
+/** depth of the booth from the back to its front plane */
 const BD = 1.4;
-/** where the curtain is (the world point the first-person walker steps up to) and the door's opening */
-export const BOOTH_FRONT = { x: 0, z: BACK_Z + BD + 0.4 };
-/** the booth's body for the walkers (three round solids across its width; the curtain's front stays free). Radii 0.8 / 0.75 / 0.8 closed the gap between the booth and the desks at x = +-1.9 (the walker could not get past to the rocket); 0.62 / 0.65 / 0.62 leave a corridor for radius 0.38 (walkRig.test.ts) */
-export const BOOTH_SOLIDS = [{ x: -1.05, z: BACK_Z + 0.7, r: 0.62 }, { x: 0, z: BACK_Z + 0.55, r: 0.65 }, { x: 1.05, z: BACK_Z + 0.7, r: 0.62 }];
-/** where the hero steps out (in front of the curtain, facing it) */
-/** the overhead follow camera sits north of the hero, above / behind the booth: the dome either fills the screen (camera inside its footprint) or stands between the camera and the walker (recorded: the hero is hidden behind the dome for ~3 s
- *  while it walks past the booth, TEMPLE.md T10). True = hide the booth now: the camera is inside the dome's footprint box, or the camera -> hero line crosses it. The hero at the curtain (z >= 3.7) keeps the booth drawn (the step-up). */
-export const boothInTheWay = (camX: number, camY: number, camZ: number, heroX: number, heroZ: number): boolean => {
-  const X = 1.95, Z0 = BACK_Z - 0.3, Z1 = BOOTH_FRONT.z - 0.1; // the box (the front plane of the curtain is BOOTH_FRONT.z)
-  if (Math.abs(camX - BOOTH_AT.x) < X && camZ > Z0 && camZ < BOOTH_FRONT.z + 0.3 && camY < 6) return true;
-  // the segment camera -> hero (xz) against the box (slab test)
-  const dx = heroX - camX, dz = heroZ - camZ; let t0 = 0, t1 = 1;
-  for (const [p, d, lo, hi] of [[camX - BOOTH_AT.x, dx, -X, X], [camZ, dz, Z0, Z1]] as const) {
-    if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) return false; continue; }
-    let a = (lo - p) / d, b = (hi - p) / d; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return false;
-  }
-  return true;
-};
+/** where the curtain is (the world point the first-person walker steps up to) */
+export const BOOTH_FRONT = { x: 0, z: BACK_Z + BD + 0.4 + DZ };
+/** the booth's body for the walkers (three round solids across its width; the curtain's front stays free) */
+export const BOOTH_SOLIDS = [{ x: -1.05, z: BACK_Z + 0.7 + DZ, r: 0.62 }, { x: 0, z: BACK_Z + 0.55 + DZ, r: 0.65 }, { x: 1.05, z: BACK_Z + 0.7 + DZ, r: 0.62 }];
+/** where the hero steps out (on the deck, in front of the curtain, facing it) */
 export const BOOTH_EXIT = { x: 0, z: BOOTH_FRONT.z + 1.35 };
 /** the room is built far from the hall (the hall is hidden while it shows) */
 export const ROOM_AT = { x: 0, z: -80 } as const;
@@ -77,7 +69,7 @@ const extrude = (shape: THREE.Shape, depth: number, bevel = 0.012) => new THREE.
 const tri = (g: THREE.BufferGeometry) => (g.index ? g.index.count / 3 : g.attributes.position.count / 3);
 
 // ---------------------------------------------------------------- the booth (outside, in the hall)
-export type Booth = { group: THREE.Group; tris: number; /** swap in the generated dome tent (public/temple/fit/dome.glb, TEMPLE-START.md section 12); resolves false when the file is missing (the procedural booth stays) */ loadGen: () => Promise<boolean>; setVisible: (v: boolean) => void; /** the booth is in the follow camera's way (boothInTheWay): it is hidden meanwhile */ setCamInside: (inWay: boolean) => void; dispose: () => void };
+export type Booth = { group: THREE.Group; tris: number; /** swap in the generated dome tent (public/temple/fit/dome.glb, TEMPLE-START.md section 12); resolves false when the file is missing (the procedural booth stays) */ loadGen: () => Promise<boolean>; setVisible: (v: boolean) => void; /** the swap's lift: the booth + deck offset in world y (<= 0; lib/temple/swap.ts) */ setLift: (y: number) => void; dispose: () => void };
 export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth {
   const g = new THREE.Group(); g.name = 'fitting-booth';
   const inner = new THREE.Group(); inner.name = 'fitting-booth-body'; inner.rotation.y = BOOTH_ROT; inner.position.set(BOOTH_T.x, 0, BOOTH_T.z); g.add(inner);
@@ -165,21 +157,16 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
       return true;
     } catch { return false; }
   };
-  // the way in (world frame, ON the hall's axis): a pink runner with gold edges and small gold diamonds from the doors to the curtain, and a warm pool of light on the floor in front of it. 2 draws, ~120 triangles.
-  const FZ = BOOTH_FRONT.z + 0.55, Z1 = 11.6, RW = 1.05, RP: Part[] = [];
-  RP.push(box(RW, 0.012, Z1 - FZ, '#f3bfcd', 0, 0.012, (FZ + Z1) / 2));
-  for (const sd of [-1, 1]) RP.push(box(0.07, 0.016, Z1 - FZ, GOLD, sd * (RW / 2 + 0.035), 0.012, (FZ + Z1) / 2));
-  for (let z = FZ + 0.9; z < Z1 - 0.4; z += 1.5) RP.push(paint(new THREE.CylinderGeometry(0.2, 0.2, 0.016, 4), GOLD, T(0, 0.026, z)));
-  const runGeo = merge(RP);
-  const runMat = o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'trunner');
-  const runner = new THREE.Mesh(runGeo, runMat); runner.frustumCulled = false; g.add(runner);
-  const poolTex = canvasTex(128, 128, (c) => { const gr = c.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(255,226,150,0.62)'); gr.addColorStop(0.55, 'rgba(255,214,140,0.28)'); gr.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = gr; c.fillRect(0, 0, 128, 128); });
-  const poolGeo = new THREE.PlaneGeometry(5.2, 5.2); poolGeo.rotateX(-Math.PI / 2);
-  const poolMat = o.decorate(new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 'tpool');
-  const pool = new THREE.Mesh(poolGeo, poolMat); pool.position.set(0, 0.02, BOOTH_FRONT.z + 0.5); pool.renderOrder = 1; pool.frustumCulled = false; g.add(pool);
-  let shown = true, camIn = false;
-  const extra = tri(runGeo) + 2;
-  return { group: g, get tris() { return extra + (proc ? tri(geo) + (hullGeo ? tri(hullGeo) : 0) : genTris); }, loadGen, setVisible: (v) => { shown = v; g.visible = shown && !camIn; }, setCamInside: (b) => { if (b === camIn) return; camIn = b; g.visible = shown && !camIn; }, dispose: () => { g.removeFromParent(); runGeo.dispose(); runMat.dispose(); poolGeo.dispose(); poolMat.dispose(); poolTex.dispose(); geo.dispose(); stone.dispose(); hullGeo?.dispose(); outMat?.dispose(); for (const d of disposables) d.dispose(); } };
+  // the round DECK the booth stands on (the swap's lift plate, TEMPLE-START.md section 18): cream stone, flush with the floor, a gold rim, a lavender ring and a small gold star inlay in front of the curtain. It plugs the pit's cut, so the
+  // booth stands on a round floor of its own. ONE draw (the booth's stone material), ~700 triangles. The booth group is moved by DZ, so the deck is built in the old frame (its centre is OLD_AT).
+  const DK: Part[] = [], dx0 = OLD_AT.x, dz0 = OLD_AT.z, sides = 56;
+  const slab = new THREE.CylinderGeometry(DECK_R - 0.03, DECK_R - 0.03, 0.5, sides); slab.translate(dx0, -0.25, dz0); DK.push(paint(slab, CREAM, undefined, 1));
+  const rimG = new THREE.TorusGeometry(DECK_R - 0.07, 0.05, 6, sides); rimG.rotateX(Math.PI / 2); DK.push(paint(rimG, GOLD, T(dx0, 0.012, dz0)));
+  for (const [r0, r1, c] of [[DECK_R - 0.5, DECK_R - 0.3, '#e7dcf3'], [DECK_R - 1.1, DECK_R - 1.0, GOLD]] as const) { const rg = new THREE.RingGeometry(r0, r1, sides, 1); rg.rotateX(-Math.PI / 2); DK.push(paint(rg, c, T(dx0, 0.012, dz0))); }
+  const deckGeo = merge(DK), deck = new THREE.Mesh(deckGeo, stone); deck.frustumCulled = false; deck.name = 'booth-deck'; g.add(deck);
+  g.position.set(0, 0, DZ);
+  const extra = tri(deckGeo);
+  return { group: g, get tris() { return extra + (proc ? tri(geo) + (hullGeo ? tri(hullGeo) : 0) : genTris); }, loadGen, setVisible: (v) => { g.visible = v; }, setLift: (y) => { g.position.y = y; }, dispose: () => { g.removeFromParent(); deckGeo.dispose(); geo.dispose(); stone.dispose(); hullGeo?.dispose(); outMat?.dispose(); for (const d of disposables) d.dispose(); } };
 }
 
 // ---------------------------------------------------------------- the room (inside)
