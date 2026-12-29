@@ -400,7 +400,7 @@ Closes the web half of **F7** ("fly this from Bluena") and gives it its owner-ap
 | Launch state machine | `lib/moon3d/furnitureLaunch.ts` | idle -> walking -> posting -> flying -> done; errors: offline, kind not accepted, not own, already posted (88 h flight), sleeping, full, auth. |
 | Auto-walk | `moonWorld.ts` (`world.furniture.goTo`) | Planner round solids / friends, solids push out, stall guard, turns to face the piece. Cancelled by any steering. |
 | Core call | `lib/works/post.ts` | Core on: `POST /v1/works/:id/post`; off: in-memory mock with the same answers. |
-| Entrances | tap a piece (picker of own, unposted works of that kind); "とばす" in the opened Bluena item (`OpenedView.onFly`); chat gets only a hint (specified, not mounted: B1's lane) | |
+| Entrances | tap a piece (picker of own, unposted works of that kind, from B1's `listBluena`); "とばす" in the opened Bluena item (`OpenedView.onFly`); chat gets only a hint (specified, not mounted: B1's lane) | |
 | Lab | `/lab/moonfurniture` | `?furnstate=all|none`, `?postfail=NETWORK|ALREADY_POSTED|PLAZA_FULL`, `?reduced=1`. |
 
 **Budget** (390x844 dsf 3, software GL): furniture 4,064 triangles and 1 draw (all 8 awake: 2,766 / 1; +about 130 triangles and +1-2 draws while the card flies); plaza 39.7k triangles / 21-22 draws (budget 80k / 45).

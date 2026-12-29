@@ -74,7 +74,7 @@ The state is **pure data**: `stateOf(piece) = PLANETS[planet].available ? 'activ
 | registry, kinds, states, `canFly`, picker filter, stand point, words | `apps/web/lib/moon3d/furniture.ts` (+ test) |
 | launch state machine | `apps/web/lib/moon3d/furnitureLaunch.ts` (+ test) |
 | fly / hover poses | `apps/web/lib/moon3d/furnitureFly.ts` (+ test) |
-| the member's works for the pickers (`GET /v1/me/works` mapping) | `apps/web/lib/moon3d/furnitureSource.ts` (+ test) |
+| the member's works for the pickers (B1's `lib/bluena/api.ts listBluena`, own works with their flight state) | `apps/web/lib/moon3d/furnitureSource.ts` (+ test) |
 | core call (`POST /v1/works/:id/post`, mock with the same answers) | `apps/web/lib/works/post.ts` (+ test) |
 | procedural meshes (all 8 merged in ONE geometry) | `apps/web/components/moon3d/furnitureModel.ts` (+ test) |
 | scene part (mesh, colliders, picking, hover, fly-away) | `apps/web/components/moon3d/furnitureWorld.ts` |
@@ -129,7 +129,7 @@ Order proposed: Jupiter and Mercury first (they are awake), then each other plan
 
 * Evidence images at 390x844 dsf 3 (and 360 / 430, iPad) are in `design/concepts/moon/furniture-launch/` (see the list in CONSISTENCY-PLAN §10); the first view of a portrait phone shows only the Jupiter piece (the Mercury piece is off the left edge), so the 8 pieces are shown with the debug overview camera (`world.debugCam`).
 * The card shows a flat colour, not the work's own picture yet (a thumbnail texture on the card is a small later step; the data is in the picker item).
-* The "flying" state of an item is read from the core's own works list (`flying` / `publishedAt` / `planet`); Bluena's collection `BrowseItem` has no such field, so a stale detail can still press "とばす" on a work already posted from elsewhere: the core answers `ALREADY_POSTED` and the line says so (no harm). B1's lib/bluena `canFly` can be plugged in `furnitureSource.ts` / `OpenedView` when it lands.
+* The flight state comes from B1's Bluena client (`lib/bluena/api.ts`: `listBluena`, `BrowseItem.fly` = ready / posted / back); the picker and the "とばす" button hide posted and taken-back works. A stale detail can still press "とばす" on a work posted from another device a moment ago: the core answers `ALREADY_POSTED` and the line says so (no harm). `furniture.canFly` follows B1's `canFly` (own works only, D3) and adds the piece's awake state; B1's `flyTarget` knows only art and song, the registry covers all 8 kinds.
 * Decorative placement (`?place=1`) and the furniture share the 8 spots; the owner decides later whether decorations get their own spots.
 * The chat hint pill is specified, not mounted (B1's lane owns the chat's made-image message).
 * Not verified on a real iPad; swiftshader only.

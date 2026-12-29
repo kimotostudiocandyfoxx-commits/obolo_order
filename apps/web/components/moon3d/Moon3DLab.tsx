@@ -58,7 +58,7 @@ import { PlacementUI } from './PlacementUI';
 import { FurnitureLine, FurniturePicker } from './FurnitureUI';
 import { useFurniture, type FurnitureApi } from './useFurniture';
 import { furnitureOn, statesFromParam } from '@/lib/moon3d/furniture';
-import { DEMO_ITEMS, fixedSource, worksSource } from '@/lib/moon3d/furnitureSource';
+import { DEMO_ITEMS, bluenaSource, fixedSource } from '@/lib/moon3d/furnitureSource';
 import { createPlacementSetup } from './placementSetup';
 import { SKY_BOT, skyIsWide } from '@/lib/bluena/skyLook';
 import { PlanetTitle } from './PlanetTitle';
@@ -226,7 +226,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
   // the Moon's default furniture (lib/moon3d/furniture.ts): on by default, off with ?furn=0 or while ?place=1 uses the same spots; ?furnstate=all wakes every piece (preview), ?furndemo=1 lists demo works in the pickers
   const furnOn = useMemo(() => furnitureOn(params.get('furn'), !!placement), [params, placement]);
   const furnStates = useMemo(() => statesFromParam(params.get('furnstate')), [params]);
-  const furnSource = useMemo(() => (params.get('furndemo') === '1' ? fixedSource(DEMO_ITEMS) : worksSource()), [params]);
+  const furnSource = useMemo(() => (params.get('furndemo') === '1' ? fixedSource(DEMO_ITEMS) : bluenaSource()), [params]);
   const fu = useFurniture({ world: () => wref.current, phase, source: furnSource, states: furnStates, enabled: furnOn });
   const fuRef = useRef<FurnitureApi>(fu); fuRef.current = fu;
   const [thread, setThread] = useState<ChatThread | null>(null);
@@ -671,7 +671,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
       {phase === 'seated' && colUi && <DomeBundleColumn pl={TYPES[1]} colUi={colUi} edit={!!bui?.edit} reduced={reduced} canvas={canvasRef.current} onClose={closeCol} onPick={(m) => { setOpened({ folder: colUi.folder, item: m }); wref.current?.browser?.setOpen(true); }} onTakeOut={(m) => { wref.current?.browser?.takeOut(colUi.folder.id, colUi.item.id, m.id); closeCol(); }} suppress={() => wref.current?.browser?.suppressNextTap()} />}
       {(phase === 'seated' || phase === 'leaving') && !opened && <PlanetTitle {...{ bottom: skyWide ? SKY_BOT.titleBottomWide : SKY_BOT.titleBottom }} id={planet} reduced={reduced} leaving={phase === 'leaving'} type={TYPES[1]} />}
       {lockedShow && phase === 'seated' && <div data-planet-toast role="status" style={{ position: 'absolute', left: '50%', bottom: skyWide ? SKY_BOT.toastBottomWide : SKY_BOT.toastBottom, transform: 'translateX(-50%)', zIndex: 19, color: '#f4efe4', fontSize: 13, letterSpacing: '0.3em', paddingLeft: '0.3em', padding: '9px 18px', background: 'rgba(8,8,24,0.82)', borderTop: '1px solid #d9c9a0', borderBottom: '1px solid #d9c9a0', whiteSpace: 'nowrap', pointerEvents: 'none' }}>まだ いけないよ</div>}
-      <DomeBrowseOverlay pl={TYPES[1]} onFly={furnOn ? (it) => { closeOpened(); fu.start({ id: it.id, kind: it.kind, mine: !!it.mine, title: it.title, imageUrl: it.imageUrl }); } : undefined} ui={phase === 'seated' ? bui : null} api={wref.current?.browser ?? null} rename={renaming} onRenameDone={() => setRenaming(null)} opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />
+      <DomeBrowseOverlay pl={TYPES[1]} onFly={furnOn ? (it) => { closeOpened(); fu.start({ id: it.id, kind: it.kind, mine: !!it.mine, posted: it.fly === 'posted' || it.fly === 'back', title: it.title, imageUrl: it.imageUrl }); } : undefined} ui={phase === 'seated' ? bui : null} api={wref.current?.browser ?? null} rename={renaming} onRenameDone={() => setRenaming(null)} opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />
       {!chatting && <BluenaButton hideButton={!thread && params.get('bluenabtn') !== '1'} onPick={thread ? (it) => bluenaPick.current?.(it) : undefined} />}
     </div>
   );

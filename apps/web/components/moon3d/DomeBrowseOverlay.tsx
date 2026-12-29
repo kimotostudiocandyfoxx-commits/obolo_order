@@ -172,7 +172,7 @@ export function OpenedView({ opened, reduced, onClose, fixed, pl, onFly }: { pl?
           <div style={pl ? { fontSize: 20, fontWeight: pl.titleWeight, fontFamily: pl.title, letterSpacing: '0.18em' } : { fontSize: 22, fontWeight: 700 }}>{opened.item.title}</div>
           <div style={{ fontSize: 14, opacity: pl ? 1 : 0.8, color: pl ? PL.quiet : undefined }}>{opened.item.author}・{opened.folder.title}</div>
         </div>
-        {onFly && canFly({ id: opened.item.id, kind: opened.item.kind, mine: !!opened.item.mine }).ok && (
+        {onFly && canFly({ id: opened.item.id, kind: opened.item.kind, mine: !!opened.item.mine, posted: opened.item.fly === 'posted' || opened.item.fly === 'back' }).ok && (
           <button data-fly-button onClick={(e) => { e.stopPropagation(); onFly(opened.item); }} style={pl ? { minWidth: 132, height: 56, border: `1px solid ${PL.brass}`, background: 'rgba(5,5,15,0.55)', color: PL.ivory, fontFamily: pl.ja, fontWeight: pl.jaWeight, fontSize: 16, letterSpacing: '0.3em', cursor: 'pointer' } : pill({ background: LAV, color: '#fff', minHeight: 56, minWidth: 132 })}>{FURN_TEXT.fly}</button>
         )}
       </div>
