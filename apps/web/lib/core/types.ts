@@ -46,6 +46,8 @@ export type CoreWork = {
   publishedAt: number | null;
   categoryId?: string;
   tags: string[];
+  /** a voice's genre id (Saturn; voices only) */
+  genre?: 'food' | 'pet' | 'vent' | 'retire' | 'fan' | 'game' | 'murmur' | 'voiceplay';
   /** 0 = a normal work, 8 = for sale */
   price: number | null;
   pinned: boolean;
@@ -56,3 +58,18 @@ export type CoreWorksPage = { items: CoreWork[]; nextCursor: string | null };
 export type CorePlazaList = { planet: string; items: CorePlaza[] };
 /** the error body of every non-2xx answer */
 export type CoreErrorBody = { code: string; message: string };
+
+/** one ボイス玉 of GET /v1/planets/saturn/orbs (Saturn, Phase 1). `text` is ALWAYS present: the poster's text or the genre's calm default */
+export type CoreSaturnOrb = {
+  workId: string;
+  source: 'friend' | 'oshi' | 'recent';
+  author: { userId: string; displayName: string; avatarSpec: unknown | null };
+  genre: NonNullable<CoreWork['genre']>;
+  text: string;
+  durationSec: number;
+  postedAt: number;
+  flyUntil: number;
+  sizeClass: 1 | 2 | 3;
+  mediaUrl: string;
+};
+export type CoreSaturnFeed = { rows: { rowId: string; orbs: CoreSaturnOrb[] }[]; cursor: string | null };

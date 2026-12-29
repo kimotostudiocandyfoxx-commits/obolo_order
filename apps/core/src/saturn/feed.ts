@@ -1,7 +1,7 @@
 import { and, eq, inArray, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import {
-  avatarSpecOf, FLY_MS, flyUntil, isSaturnGenreId, SATURN_GENRE_IDS, SATURN_OSHI_MAX, STRANGER_HIDDEN_GENRES, type OrbCollectDto, type OrbDto, type OrbFeedDto, type OrbHeardDto, type OrbSeenBody,
+  avatarSpecOf, FLY_MS, voiceTextOf, flyUntil, isSaturnGenreId, SATURN_GENRE_IDS, SATURN_OSHI_MAX, STRANGER_HIDDEN_GENRES, type OrbCollectDto, type OrbDto, type OrbFeedDto, type OrbHeardDto, type OrbSeenBody,
   type SaturnGenreId,
 } from '@obolo/core-types';
 import { uuidv7 } from '../ids';
@@ -143,6 +143,7 @@ async function loadCandidates(c: SaturnCtx, viewerId: string, oshi: readonly Sat
       workId: w.id,
       author: { userId: owner.id, displayName: owner.displayName, avatarSpec: owner.avatarKind === 'animal' && owner.avatarId && owner.memberColor ? avatarSpecOf({ animal: owner.avatarId, colour: owner.memberColor, look: owner.avatarLook }) : null },
       genre: w.genre,
+      text: voiceTextOf(v?.payload.text, w.genre),
       durationSec: sec,
       postedAt: w.postedAt.getTime(),
       flyUntil: flyUntil(w.postedAt).getTime(),
