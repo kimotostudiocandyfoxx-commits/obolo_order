@@ -17,7 +17,7 @@ export type RideForm = Extract<BatiForm, 'jupiter' | 'mercury'>;
 export type MountTune = { /** scale of the mount (Bati) relative to the rider, whose size is fixed: 1 = as built */ mountScale: number; /** Mercury: a real cavity (bowl + rim) the rider's lower body sits in: rim radius / depth as fractions of the body width */ bowl?: { r: number; depth: number; dy: number }; /** where the reins hook onto the mount: x (fraction of the body width) and z (of the length) in the rider-group frame */ reinX: number; reinZ: number; /** seat height above the back surface, in figure heights (the pelvis joint) */ lift: number; seatZ: number; seatDy: number; seatDx?: number; height: number; faceYaw: number; tune: Partial<RideTune> };
 export const MOUNT_TUNE: Record<RideForm, MountTune> = {
   jupiter: { mountScale: 0.72, reinX: 0.12, reinZ: 0.14, lift: 0.12, seatZ: 0.42, seatDy: 0, height: 1.0, faceYaw: 0, tune: {} },
-  mercury: { mountScale: 1, bowl: { r: 0.36, depth: 0.3, dy: 0.04 }, reinX: 0.12, reinZ: 0.14, lift: -0.07, seatZ: 0.5, seatDy: 0, height: 1.0, faceYaw: 0, tune: { ...BOWL_TUNE } },
+  mercury: { mountScale: 1, bowl: { r: 0.32, depth: 0.3, dy: 0 }, reinX: 0.12, reinZ: 0.14, lift: -0.07, seatZ: 0.5, seatDy: 0, height: 1.0, faceYaw: 0, tune: { ...BOWL_TUNE } },
 };
 export type Mount = { bati: BatiCompanion; form: RideForm; root: THREE.Group; seatNode: THREE.Object3D; box: THREE.Box3; width: number; length: number; bodyMeshes: THREE.Mesh[]; /** the mount's width before the mountScale (the rider's size unit) */ unit: number; /** Mercury: the cavity mesh (bowl + rim, 1 draw) */ bowl?: THREE.Mesh };
 

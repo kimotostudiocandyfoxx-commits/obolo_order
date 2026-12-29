@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Area, StationId } from '@/lib/temple/hall';
 import { HALL_COLUMNS, HALL_DAIS } from '@/lib/temple/hall';
+import { ROCKET_YAW } from '@/lib/temple/boarding';
 import { CUT_R, PIT_DEPTH, SWAP_AT, type SwapLevels } from '@/lib/temple/swap';
 import { loadGateGlb } from './gateAssets';
 import { paintedTex, FLOOR_WASH, washAt, PAL, backWallTex, bannerTex, columnTex, daySkyTex, domeSkyTex, floorTex, hallWallTex, medallionTex, roofSkyTex, wallTex, type FloorId } from './templeArt';
 import { buildRocket, type RocketBuild, type RocketData } from '@/components/moon3d/rocketModel';
-import { ROCKET } from '@/lib/moon3d/rocket';
 import { HALL_CEIL, LAUNCH_AT } from '@/lib/temple/launch';
 
 /**
@@ -530,7 +530,7 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
   const setRocket = (data: RocketData | null) => {
     if (!data || moonRocket) return;
     moonRocket = buildRocket(data, { x: 0, z: 0, h: ROCKET_H }, (m, k) => o.decorate(m, k), { reduced: !!o.reduced });
-    moonRocket.group.rotation.y = -ROCKET.portholeRad; // the porthole faces the entrance
+    moonRocket.group.rotation.y = ROCKET_YAW; // (the dais boarding, TEMPLE-START.md section 19) the porthole looks 36 deg left of the entrance, the back door faces north-east; was -ROCKET.portholeRad (porthole straight at the entrance)
     for (const ch of [...rocket.children]) { rocket.remove(ch); }
     rocket.add(moonRocket.group);
     if (wantOutline) {
@@ -539,12 +539,16 @@ export function buildHall(o: { area: Area; light: boolean; decorate: Decorate; l
     }
   };
 
+  let tipCache: { y: number; m: unknown; v: number } | null = null;
   /** the height of the rocket's tip at rest in the hall (null while the procedural stand-in is up) */
   const rocketTip = (): number | null => {
     const hull = moonRocket?.group.getObjectByName('rocket') as THREE.Mesh | undefined;
     if (!moonRocket || !hull) return null;
+    // (cached: `update(0)` resets the model's clock, so calling this every frame (the 「のる」 check does) froze the door's tween; the tip only changes with the dais' height)
+    if (tipCache && tipCache.y === rocketY && tipCache.m === moonRocket) return tipCache.v;
     const saved = rocket.position.y; rocket.position.y = rocketY; group.updateMatrixWorld(true);
     moonRocket.update(0); const b = new THREE.Box3().setFromObject(hull); rocket.position.y = saved; group.updateMatrixWorld(true);
+    tipCache = { y: rocketY, m: moonRocket, v: b.max.y };
     return b.max.y;
   };
 

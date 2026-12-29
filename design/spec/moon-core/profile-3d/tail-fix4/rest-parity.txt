@@ -1,0 +1,2 @@
+cat      max 231 mean 0.5130 px>8: 0.8056%
+dog      max 186 mean 0.1088 px>8: 0.4180%
