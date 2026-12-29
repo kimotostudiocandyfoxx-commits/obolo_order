@@ -67,18 +67,32 @@ export const PlazaPatchBody = z
 export type PlazaPatchBody = z.infer<typeof PlazaPatchBody>;
 
 /**
- * GET /v1/me/around?planet=: what is around the viewer's own tree / island (the web's Jupiter meadow): ONLY the viewer's mutual friends, each with their look (same fields as the ring / chat
+ * GET /v1/me/around?planet=: what is around the viewer's own tree / island (the web's Jupiter meadow): the viewer's mutual friends AND the people the viewer oshi'd (`relation`; strangers never), each with their look (same fields as the ring / chat
  * member, so the rider is drawn without a second request), the works still flying (younger than 88 h, newest first) and how many works are inside (capped at 88). Works older than 88 h are
  * in the friend's room: GET /v1/plazas/:userId/:planet/works. Strangers, blocked members, closed accounts and (outside the core-test environment) test rows never appear.
  */
-export const AroundFriend = z.object({
+/** a member may oshi at most this many people (the app's number; genre oshi is 8) */
+export const OSHI_PEOPLE_MAX = 88;
+/** how this member is around the viewer: a mutual `friend`, or a person the viewer follows (`oshi`). A friend is always `friend` (as in the old API, a dachi is in the 推し list by themselves). */
+export const AROUND_RELATIONS = ['friend', 'oshi'] as const;
+export const AroundRelation = z.enum(AROUND_RELATIONS);
+export type AroundRelation = z.infer<typeof AroundRelation>;
+export const AroundMember = z.object({
   userId: z.guid(),
   displayName: z.string(),
   memberColor: MemberColorId.nullable(),
   ...LookFields,
+  relation: AroundRelation,
   online: z.boolean(),
   insideCount: z.number().int().min(0).max(88),
   flying: z.array(WorkDto).max(88),
 });
-export const AroundDto = z.object({ planet: PlanetIdSchema, friends: z.array(AroundFriend) });
+export type AroundMember = z.infer<typeof AroundMember>;
+export const AroundDto = z.object({ planet: PlanetIdSchema, members: z.array(AroundMember) });
 export type AroundDto = z.infer<typeof AroundDto>;
+
+/** GET /v1/me/oshi: the viewer's oshi people (friends first, 'in by themselves', then the people followed, newest first, as the old API's oshiList; no ranking); `open` = their plaza is open to the viewer right now (a person who turned ダチのみ on stays in the list, greyed, and shows nothing) */
+export const OshiPersonDto = z.object({ userId: z.guid(), displayName: z.string(), memberColor: MemberColorId.nullable(), ...LookFields, open: z.boolean(), friend: z.boolean() });
+export type OshiPersonDto = z.infer<typeof OshiPersonDto>;
+export const OshiPeopleDto = z.object({ items: z.array(OshiPersonDto), max: z.number().int() });
+export type OshiPeopleDto = z.infer<typeof OshiPeopleDto>;

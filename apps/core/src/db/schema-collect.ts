@@ -101,3 +101,15 @@ export const saturnSeen = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.workId] }), index('saturn_seen_at_idx').on(t.seenAt)],
 );
 export const saturnTables = { saturnOshiGenres, saturnSeen };
+
+/** person oshi (migration 0025): `userId` follows `oshiId` (one direction; the followed member is never told and has no count) */
+export const memberOshi = pgTable(
+  'member_oshi',
+  {
+    userId: uuid('user_id').notNull().references(() => users.id),
+    oshiId: uuid('oshi_id').notNull().references(() => users.id),
+    test: boolean('test').notNull().default(false),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.oshiId] }), index('member_oshi_oshi_idx').on(t.oshiId)],
+);

@@ -29,7 +29,7 @@ export interface SaturnRouteCtx {
 
 export function registerSaturnRoutes(c: SaturnRouteCtx): void {
   const { app, db, clock } = c;
-  const sc: SaturnCtx = { db, clock, mediaBase: c.cfg.MEDIA_PUBLIC_BASE };
+  const sc: SaturnCtx = { db, clock, mediaBase: c.cfg.MEDIA_PUBLIC_BASE, testRows: c.cfg.CORE_ENV === 'test' };
   const bc = { db, clock, mediaBase: c.cfg.MEDIA_PUBLIC_BASE, graceDays: moneyConfigOf(c.cfg).graceDays };
   const pre = [
     c.authed,

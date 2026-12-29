@@ -10,6 +10,7 @@ import type { Db } from './db/db';
 import { CoreError } from './errors';
 import { headOf } from './heads/service';
 import { loggerOptions, REQUEST_ID_RE, userPrefix } from './obs/log';
+import { addOshiPerson, listOshiPeople, removeOshiPerson } from './oshi/service';
 import { aroundFriends, assertMayEnter, assertReleased, buildPlaza, listPlazas, loadOwner, parseIfMatch, patchOwnPlaza, setFriendsOnly } from './plazas/service';
 import { registerChatRoutes } from './chat/routes';
 import { registerGlTelemetryRoutes } from './telemetry/gl';
@@ -195,7 +196,19 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   app.get('/v1/me/around', { preHandler: [authed, planetsGate] }, async (req) => {
     const q = z.object({ planet: z.string(), limit: Limit.optional() }).parse(req.query);
     assertReleased(q.planet, openPlanets);
-    return aroundFriends({ ...wd, db }, requireViewer(req).id, q.planet, q.limit ?? 50);
+    return aroundFriends({ ...wd, db }, requireViewer(req).id, q.planet, q.limit ?? 100);
+  });
+  // person oshi (migration 0025): follow another member, quietly (SEED-PLAN.md section 9)
+  app.get('/v1/me/oshi', { preHandler: [authed, planetsGate] }, async (req) => listOshiPeople({ ...wd, db }, requireViewer(req).id));
+  app.put('/v1/me/oshi/:userId', { preHandler: [authed, planetsGate] }, async (req) => {
+    const p = z.object({ userId: Id }).parse(req.params);
+    const v = requireViewer(req);
+    return addOshiPerson({ ...wd, db }, { id: v.id, test: v.row.test }, p.userId);
+  });
+  app.delete('/v1/me/oshi/:userId', { preHandler: [authed, planetsGate] }, async (req, reply) => {
+    const p = z.object({ userId: Id }).parse(req.params);
+    await removeOshiPerson({ db }, requireViewer(req).id, p.userId);
+    return reply.code(204).send();
   });
   app.get('/v1/plazas/:userId/:planet', { preHandler: [authed, planetsGate] }, async (req, reply) => {
     const p = PlazaParams.parse(req.params);
