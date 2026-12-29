@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { attachGlasses } from './glasses';
-import { buildBowl } from './rider';
+import { buildBowl, MOUNT_TUNE } from './rider';
 
 describe('Bati glasses', () => {
   it('are symmetric, stand off the skin and add no GLB edits (procedural children of the carrier)', () => {
@@ -19,5 +19,12 @@ describe('Mercury bowl', () => {
   it('is one mesh with a small triangle count, open at the top, hollow below the rim', () => {
     const m = buildBowl(0.2, 0.4); const tris = m.geometry.attributes.position.count / 3; expect(tris).toBeLessThan(2000);
     m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox!; expect(bb.min.y).toBeCloseTo(-0.4, 2); expect(bb.max.y).toBeGreaterThan(0); expect(bb.max.x).toBeGreaterThanOrEqual(0.199);
+  });
+});
+
+describe('Mercury bowl guard', () => {
+  it('stays shallow so it cannot bulge out under the jelly (rev 3 bug: depth 0.6 x width poked out of the underside)', () => {
+    expect(MOUNT_TUNE.mercury.bowl!.depth).toBeLessThanOrEqual(0.35);
+    expect(MOUNT_TUNE.mercury.lift).toBeGreaterThan(-0.12); // the pelvis near the lip: the lower body is short enough to stay inside the bowl + the jelly
   });
 });

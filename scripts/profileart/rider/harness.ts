@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { createMount, createRider, MOUNT_TUNE, type Mount, type Rider, type RideForm } from '@/lib/rider/rider';
 import { RIDE_DEFAULT } from '@/lib/rider/ridePose';
-import { clipReport, flipReport } from '@/lib/rider/clipCheck';
+import { clipReport, flipReport, bowlEscape } from '@/lib/rider/clipCheck';
 import { createBati, type BatiCompanion } from '@/components/moon3d/avatar';
 import { loadAnimal3d } from '@/lib/animal3d/loadAnimal';
 import { bakeRiderSprite, createBakeEnv, riderSnapKey } from '@/lib/rider/bakeRider';
@@ -17,7 +17,7 @@ const camera = new THREE.PerspectiveCamera(28, W / H, 0.02, 60);
 let benv: ReturnType<typeof createBakeEnv> | null = null;
 let mount: Mount | null = null, rider: Rider | null = null, mountForm: string | null = null;
 const CAMS: Record<string, { yaw: number; pitch: number; dist: number; fov: number; dy?: number }> = {
-  side: { yaw: 90, pitch: 4, dist: 3.3, fov: 28 }, q34: { yaw: 40, pitch: 12, dist: 3.3, fov: 28 }, front: { yaw: 0, pitch: 6, dist: 3.3, fov: 28 }, back: { yaw: 180, pitch: 8, dist: 3.3, fov: 28 }, top: { yaw: 25, pitch: 55, dist: 3.3, fov: 28 }, icon: { yaw: 30, pitch: 10, dist: 3, fov: 28 },
+  side: { yaw: 90, pitch: 4, dist: 3.3, fov: 28 }, q34: { yaw: 40, pitch: 12, dist: 3.3, fov: 28 }, front: { yaw: 0, pitch: 6, dist: 3.3, fov: 28 }, back: { yaw: 180, pitch: 8, dist: 3.3, fov: 28 }, top: { yaw: 25, pitch: 55, dist: 3.3, fov: 28 }, icon: { yaw: 30, pitch: 10, dist: 3, fov: 28 }, below: { yaw: 30, pitch: -40, dist: 3.3, fov: 28 }, below2: { yaw: 150, pitch: -25, dist: 3.3, fov: 28 }, lowside: { yaw: 90, pitch: -8, dist: 3.3, fov: 28 },
 };
 let focus = new THREE.Vector3(), radius = 1;
 let bare: BatiCompanion | null = null; let focusSeat = false; let fixedFocus: THREE.Vector3 | null = null;
@@ -68,6 +68,7 @@ const api = {
   stepBare(dt: number, n = 1) { for (let i = 0; i < n; i++) bare?.tick(dt); },
   /** camera on the glasses: yaw / pitch in deg, dist in multiples of the lens radius */
   drawFace(yaw: number, pitch: number, dist: number, fov = 28) { const root = bare?.root ?? mount?.root; const g = root?.getObjectByName('batiGlasses'); if (!root || !g) return false; root.updateMatrixWorld(true); const c = (g.userData.eyeCentre as THREE.Vector3).clone(); g.parent!.localToWorld(c); const er = (g.userData.er as number) * g.getWorldScale(new THREE.Vector3()).x; const d = dist * er; const p = (pitch * Math.PI) / 180, y = (yaw * Math.PI) / 180; camera.fov = fov; camera.aspect = W / H; camera.updateProjectionMatrix(); camera.position.set(c.x + Math.sin(y) * Math.cos(p) * d, c.y + Math.sin(p) * d, c.z + Math.cos(y) * Math.cos(p) * d); camera.lookAt(c); renderer.render(scene, camera); return true; },
+  escape() { return mount?.bowl ? bowlEscape(mount) : null; },
   flips() { return rider ? flipReport(rider) : null; },
   /** fly for `sec` seconds (30 fps steps) and sample the clip + hem-flip reports every `every` seconds: the worst of each */
   sweep(sec: number, every = 0.4, k = 1) { const out = { maxInside: 0, maxDepth: 0, maxPct: 0, maxFlipPct: 0, maxFlipped: 0, hemTris: 0, samples: 0 }; if (!rider || !mount) return out; let t = 0, nx = 0; while (t < sec) { flightAt(t, mount.root, k); rider.update(1 / 30); t += 1 / 30; if (t >= nx) { nx += every; const c = clipReport(rider, mount); const f = flipReport(rider); out.maxInside = Math.max(out.maxInside, c.inside); out.maxPct = Math.max(out.maxPct, c.insidePct); out.maxDepth = Math.max(out.maxDepth, c.maxDepth); out.maxFlipPct = Math.max(out.maxFlipPct, f.pct); out.maxFlipped = Math.max(out.maxFlipped, f.flipped); out.hemTris = f.hemTris; out.samples++; } } return out; },
