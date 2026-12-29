@@ -1,0 +1,26 @@
+// QA video: manual time -> one picture per frame -> ffmpeg.   node video.mjs <w> <h> <dsf> <fps> <out.mp4> '<url>' '<script json>'
+//   script items: {sim:s} (advance s seconds, one picture per 1/fps), {call:'run',args:[]}, {click:'run'} (data-testid), {tapCard:true}, {swipeCard:true}, {until:{key:'phase',eq:'ended',max:30}} (advance until the state matches, pictures all the way), {label:'..'}
+//   the lock: every 12 frames the heavy lock is released and taken again (short holds for the other lanes).
+import { createRequire } from 'node:module'; import { mkdirSync, rmSync } from 'node:fs'; import { spawn, execFileSync } from 'node:child_process';
+const require = createRequire('/opt/node-tools/'); const { chromium } = require('playwright-core');
+const [w, h, dsf, fps, out, url, script] = process.argv.slice(2); const dir = out.replace(/\.[a-z0-9]+$/, '') + '-frames'; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+let holder = null; const lock = () => new Promise((res) => { holder = spawn('flock', ['-w', '1500', '/tmp/claude-0/heavy.lock', 'bash', '-c', 'echo got; exec sleep 100000'], { stdio: ['ignore', 'pipe', 'ignore'] }); holder.stdout.once('data', () => res()); });
+const unlock = () => { if (holder) { holder.kill('SIGTERM'); holder = null; } };
+await lock();
+const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: +dsf, hasTouch: true, isMobile: true });
+const page = await ctx.newPage(); page.on('pageerror', (e) => console.log('PAGEERROR ' + e.message.slice(0, 300)));
+await page.goto(url); await page.waitForFunction(() => window.__saturn, null, { timeout: 120000 }); await page.waitForFunction(() => window.__saturn.state().riderReady, null, { timeout: 180000 }).catch(() => console.log('rider timeout'));
+let n = 0; const dt = 1 / +fps; const st = () => page.evaluate(() => window.__saturn.state());
+const frame = async () => { await page.evaluate((d) => window.__saturn.step(d, 60), dt); await page.screenshot({ path: `${dir}/f${String(n++).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 86 }); if (n % 12 === 0) { unlock(); await lock(); } };
+for (const s of JSON.parse(script)) {
+  if (s.label) console.log('label', s.label, 'frame', n, JSON.stringify(await st()).slice(0, 200));
+  if (s.sim) for (let i = 0; i < Math.round(s.sim * +fps); i++) await frame();
+  if (s.call) await page.evaluate(([c, a]) => window.__saturn[c](...(a ?? [])), [s.call, s.args]);
+  if (s.click) await page.getByTestId(s.click).click();
+  if (s.tapCard) await page.getByTestId('voice-card').click();
+  if (s.swipeCard) { const b = await page.getByTestId('voice-card').boundingBox(); await page.mouse.move(b.x + 40, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + 300, b.y + b.height / 2, { steps: 4 }); await page.mouse.up(); }
+  if (s.until) { const t0 = n; while (n - t0 < Math.round(s.until.max * +fps)) { const v = (await st())[s.until.key]; if (s.until.eq !== undefined ? v === s.until.eq : v !== s.until.ne) break; await frame(); } }
+}
+await frame(); unlock(); await browser.close();
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', `${dir}/f%05d.jpg`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', out]); console.log('wrote', out, n, 'frames');

@@ -2,15 +2,33 @@
 
 Status 2026-12-29 (rev 2: **owner answers Q1-Q11 are FINAL, see (e)**; camera/race mode added in b8; build order reordered to **MY SATURN first, expedition later**). **Design only: no code, ¥0, no paid generation.** Consolidates the owner's Saturn decisions after reviewing the concept images (owner: 「めちゃくちゃいい感じ」). It builds on, and where stated overrides, `PLANETS-SATURN-VENUS.md` (inventory, gaps) and `../planet-saturn.md` (world, frame, template rules). Paths: `W/` = `apps/web/`, `C/` = `apps/core/src/`, `T/` = `packages/core-types/src/`.
 
+## Build status (2026-12-29): Phase 1 WEB "My Saturn v1" is BUILT behind the closed flag (placeholders; lab on a fake feed)
+
+Branch `claude/solar-system-home-planets-ew766y`. Cost ¥0, no paid generation. **Closed**: `/saturn` shows the old screen unless `?saturn=1` (kept for the session) or `NEXT_PUBLIC_SATURN_ENABLED=1`; the core's `SATURN_ENABLED` is false too. QA: **`/lab/saturn`** (fake feed; `?manual=1` hands the clock to `window.__saturn.step(sec)`; `?animal= &color= &look= &mood=evening &calm=1 &oshi=food,game &pages= &norider=1 &bag=full &dpr=`).
+
+| d5 item | State | Where |
+|---|---|---|
+| world: painted sky (saturnM, world-fixed backdrop), dunes, mesas + cypress (instanced), ONE round My Record (painted vinyl: grooves = 3 lanes, cream label), gramophone house with scalloped flower horn (procedural), 8 pastel favourite records + mic cottages + word flags, posts + pennants, evening mood (E) | **done (procedural placeholders)** | `W/components/saturn/world.ts`, `paint.ts` |
+| trike with the user's animal (3 record-disc wheels spin, flower horn, pearl lamp) | **placeholder** (procedural body; rider = `lib/rider` `createRider` on a placeholder Mount). Swap to the asset lane's GLB trike + `createTrikeMount` in ONE function (`loadTrikeRider`, `components/saturn/trike.ts`) once `lib/rider/trikeMount.ts` + `public/saturn/trike-body.glb` land in origin | `components/saturn/trike.ts` |
+| rails controller: parked -> roam onto the record (radius test, 0.5 u hysteresis) -> auto-run on 3 lane rings (cruise 9 u/s, enter ease 3 -> 9 over 1.5 s) -> lane change (tap left/right third of the lower half, swipe; eased ~0.35 s, critically damped, no overshoot) -> hold = coast -> leave over the rim -> park | **done, pure + tested** | `W/lib/saturnplay/drive.ts`, `lanes.ts` |
+| camera director: ONE scalar t (critically damped, ~1.4 s down / ~1.2 s up, interruptible), spherical arc, FOV 46 -> 60, bank <= 3 deg (race only), lane lag 60 %, no shake, reduced motion (0.6 s veil cut, fixed pose, no bank/FOV) | **done, pure + tested** | `W/lib/saturnplay/cameraDirector.ts` |
+| OrbField: rows of 3 along the lane rings, 2 rows alive, ~45 u ahead, magnet 0.6 lane, others drift, back to the queue when you leave; **3-4 instanced draws** (pearly shells, poster's head icons from ONE 4x4 atlas of `avatarThumb(spec,128,{framing:'head'})` with silhouette fallback, brass stands, shadow blobs) | **done** | `W/lib/saturnplay/orbPlan.ts`, `components/saturn/orbField.ts` |
+| voice card: icon in a pearl frame, name, genre chip, thin progress bar; **plays at once; a tap stores it; no tap = fades ~5 s after the end**; swipe / つぎへ = skip; minimal 'ブルーナに入れました' | **done, pure + tested** | `W/lib/saturnplay/voiceFlow.ts`, `components/saturn/SaturnPlay.tsx` |
+| core: `GET orbs`, `POST orbs/:id/picked` at pick, `/heard` at the end (mark-only), `/seen {skipped}`, `POST /collect` (explicit tap), `GET/PUT oshi-genres` | **wired (real mode), contract f84e11b1c** | `W/lib/saturnplay/coreSource.ts` |
+| 推し: tap a favourite record (sky view) -> sheet: follow / unfollow that genre (PUT oshi-genres), 'そこへいく' drives onto it | **done (minimal)** | `SaturnPlay.tsx` |
+| budgets | measured, see PERF below | |
+
+Not in this slice (as scoped): the GLB trike / house / cottages swap (asset lane), real-device tuning of the b8 offsets (no iPad here), audio beds, `おくる`, the Bluena toast text from the web Bluena lane, expedition (D15). Sound: voice playback uses one HTMLAudioElement unlocked by the first touch (iOS); the app's DM-voice 'おとをけす' preference is NOT applied to Saturn yet (it is a different feature).
+
 ## Build status (2026-12-29): Phase 1 SERVER side is BUILT (core + shared types; Saturn flag CLOSED; no web scene yet)
 
-Branch `claude/solar-system-home-planets-ew766y`. Scope of this slice (cost ¥0, no art): everything of d4 step 1 and step 2 on the server, plus the auto-collect and the words. **Nothing is switched on**: `SATURN_ENABLED` defaults to `false`, so every voice / Saturn route answers `PLANET_NOT_OPEN` (404) until the owner opens it. The web scene (d4 steps 3-6) is another track.
+Branch `claude/solar-system-home-planets-ew766y`. Scope of this slice (cost ¥0, no art): everything of d4 step 1 and step 2 on the server, plus the heard / collect routes and the words. **Nothing is switched on**: `SATURN_ENABLED` defaults to `false`, so every voice / Saturn route answers `PLANET_NOT_OPEN` (404) until the owner opens it. The web scene (d4 steps 3-6) is another track.
 
 | d4 step | State | Where |
 |---|---|---|
 | 1. Core voice kind | **done** | `MAIN_MEDIA.voice` (`C/works/create.ts`), `kindRules` table (`T/planets.ts`: 60 s, 2 MB, mp4/aac/mpeg/ogg), `works.genre` (migration `0023_works_genre.sql`), `genre` in `WorkCreateBody` / `WorkDto`, `PATCH /v1/works/:id/genre`, per-planet flag `SATURN_ENABLED` (`C/planets/open.ts`, `isPlanetOpen`) |
 | 2. Orb feed + seen table | **done** | pure `composeRows` (`C/saturn/compose.ts`), `GET /v1/planets/saturn/orbs?mode=home&cursor=&rows=`, `saturn_seen` + `saturn_oshi_genres` (migration `0024_saturn_feed.sql`), `POST .../orbs/:workId/seen`, `GET/PUT /v1/me/saturn/oshi-genres` |
-| 6 (server half). auto-collect | **done** | `POST /v1/planets/saturn/orbs/:workId/heard` = remember + the existing Bluena `collectWork` (idempotent); skipping never collects |
+| 6 (server half). collect on the second tap | **superseded by the owner (2026-12-29)**: NOT auto-collected; the core lane changed it to `…/picked` (mark at pick) + `…/heard` (mark-only) + `POST …/collect` (the explicit tap, valid from pick on, 10 min technical grace) |
 | the 8 genre words | **done** | `T/genres.ts` (ids, words, colours, tints; fixed order), `PLANETS.saturn.oshiWords` replaced on the web (same order; `C/test/saturn.test.ts` keeps the two equal) |
 | 3, 4, 5, 6 (UI), 7, 8, 9 | not started here | web scene / art / QA tracks |
 
@@ -51,7 +69,7 @@ Image E is also the owner's chosen **evening mood** (D16). The planned batch-2 j
 | D6 | The user rides the Bati-bike (their own profile animal on it; same rider approach as Jupiter/Mercury, `RIDER.md`) | owner | decided |
 | D7 | **Voice orbs (ボイス玉), reference images D, G, I** sit on the track like image D: pearly orbs on small brass stands, **3 across in lanes**; pick 1 of 3 and its voice plays. **Each orb shows the poster's ICON (avatar head) INSIDE the orb** (little character faces in glass bubbles on brass bases, as in image G's far house) | owner | decided |
 | D8 | My Course content = **mutual ダチ** + **推し (= the poster's GENRE at posting time)** + **recent** (strangers allowed) voices within **88 h** | owner (Q2, Q3, Q7) | decided |
-| D9 | Saturn is a **voice** planet. Collect = tap; the voice plays to the end, then **auto-collects into Bluena** (swipe = stop and skip, not collected) | DECISIONS §3, R-PLAY-12, owner | decided |
+| D9 | Saturn is a **voice** planet. Collect = tap; **Mario-Kart-item style (owner 2026-12-29): driving into an orb plays the voice AT ONCE; a TAP on the card/orb stores it in Bluena (while it plays or in the few seconds after); no tap = it vanishes by itself, nothing is collected; swipe = skip (seen)** | DECISIONS §3, R-PLAY-12, owner | decided |
 | D10 | Send to a friend = the existing Bluena work-card in chat; creators never see who collected; no ranking anywhere | DECISIONS | decided |
 | D11 | **First-launch age gating is deferred until the app is complete.** This spec designs NO age tiers. (The adult-only first launch recommended in PLANETS memo §5/Q1 is superseded; keep only the existing per-planet data gate flag, default closed.) | owner | decided |
 | D12 | Frame stays the mic-grille ring (not a record); the record is a world object | planet-saturn.md §4 | unchanged |
@@ -71,7 +89,7 @@ Image E is also the owner's chosen **evening mood** (D16). The planned batch-2 j
 1. **Arrive** (warp or from the Moon, same landing as Jupiter/Mercury) on My Saturn (image A). The user's animal sits on their Bati-bike beside the house door.
 2. **Drive**: the user steers/taps the trike onto the round My Record (or taps "はしる" to auto-roll on). **The moment the trike is on the record plate, race mode starts automatically** (the camera descends from the sky to a low chase camera behind the trike, b8). The ride is on rails (a groove = a lane). Riding off the record's edge returns to the sky camera.
 3. **Rows of orbs** come up ahead: **3 orbs across** (3 lanes). The player nudges to a lane and rolls through the orb they want.
-4. **Playback card** opens from the orb (see b4). The voice plays to the end, then **auto-collects into Bluena** with a quiet toast. Swipe = stop and skip (not collected).
+4. **Playback card** opens from the orb (see b4). The voice plays AT ONCE and to the end; **one tap on the card stores it in Bluena** (quiet 'ブルーナに入れました'), no tap = the card fades away ~5 s after the end and nothing is collected. Swipe = stop and skip (seen, not collected).
 5. The other two orbs of that row drift away softly (they may come back later in another row; nothing is "missed").
 6. The next row appears after the card closes + ~2 s. Repeat.
 7. **Optional**: ride out to a favourite record (推しレコード) to hear its genre. (The expedition to other places is a LATER phase, b6.) End any time with the back button; nothing is lost.
@@ -107,7 +125,7 @@ Rows rotate the slot plan (F-O-R, O-R-F, R-F-O) so the lane position is not a ra
 - On pick: the orb floats to the screen centre and grows into the **voice card** (the Saturn tap card): the **poster's avatar icon large in a round pearl frame**, display name, optional creator caption, a **waveform ring** that traces round the icon while it plays (spec §5 of `planet-saturn.md`), elapsed ring only, no numbers beyond a soft "0:23".
 - Plays to the end (clip cap 60 s on the card). The trike coasts (idle bob) behind the card; new rows are paused while the card is open.
 - **Skip**: swipe the card away or tap "つぎへ" (stops audio, not collected). Skipped orbs are logged in `saturn_seen`.
-- **End**: auto-collect, toast "ブルーナに あつめたよ", card shows 2 gentle actions: **おくる** (send to a friend = Bluena work-card sheet), **つぎへ**. Closing with nothing is fine.
+- **End (owner: NOT auto-collected)**: the card stays ~5 s with a minimal 'いれる' target (the whole card is the tap target, also while it plays); a tap = collect + the confirmation 'ブルーナに入れました'; no tap = the card fades away and nothing is collected. **つぎへ** / swipe = skip. Send to a friend (おくる) stays in the Bluena work-card, not on this card in v1.
 - One voice at a time, only after tap/pick. Never a crowd of voices; ambient bed is music-free wind + far choir hum.
 - Audio failure / offline: orb shakes softly and returns; no error dialogs.
 
@@ -265,7 +283,7 @@ Expedition (deferred) swaps the dunes/oshi/house for 2-3 road chunks (+~4k each)
 3. **Scene shell with placeholders**: `DunesWorld`, `RecordGround` (round record + 8 round 推しレコード), placeholder trike (3 discs + capsule) + rider pose on it (`trike` form, clipCheck for 8 animals, iPad approval of the seat). *(needs rider track; parallel with 2)*
 4. **RaceCamera + Drive**: plate enter/exit -> sky <-> chase transition, lanes, cruise, magnet pick, reduced-motion path; tune on a real phone (b8 offsets). *(needs 3)*
 5. **OrbField with avatar icons** against a fake feed, then the real feed; atlas + fallback; perf sample at chase camera. *(needs 2, 3, avatarThumb)*
-6. **Voice card + auto-collect + send** (timed-media `full-on-tap`, waveform ring, swipe skip, Bluena toast, 60 s cap). *(needs 4, 5, player)*
+6. **Voice card + collect on the second tap + send** (timed-media `full-on-tap`, waveform ring, swipe skip, Bluena toast, 60 s cap). *(needs 4, 5, player)*
 7. **My Record look**: swap the placeholder for the gramophone house (concept batch 2 J, then Tripo) + mic-cottages + evening mood (image E). *(art in parallel with 4-6; needs owner's pick)*
 8. **Trike Tripo swap**, sky rings mesh, audio. *(needs tranche 2 approval)*
 9. **Gate + QA for My Saturn**: `planet-check --planet saturn`, perf on iPad, e2e (post a voice with a genre from a second user, +87:59/+88:00, pick, collect, send), then legal items (PLANETS memo §5) before any real opening.
@@ -281,7 +299,7 @@ Expedition (deferred) swaps the dunes/oshi/house for 2-3 road chunks (+~4k each)
 - [ ] 3-lane orb rows along the groove lanes; auto-pickup with magnet; tap-orb assist
 - [ ] Orbs show the poster's avatar icon inside (atlas, silhouette fallback)
 - [x] (server only) My Course feed: mutual ダチ + 推し(genre) + recent (strangers allowed, 1 per row), 88 h window, author round-robin, no repeats (`saturn_seen`): `GET /v1/planets/saturn/orbs`
-- [ ] Voice card (icon, name, waveform ring), play to the end (<= 60 s), auto-collect to Bluena, swipe/つぎへ skip, send to a friend
+- [ ] Voice card (icon, name, waveform ring), plays at once (<= 60 s), a tap stores it in Bluena (no tap = it fades away), swipe/つぎへ skip; send to a friend via the Bluena card
 - [x] (server only) Poster picks a genre when posting a voice: `genre` in `POST /v1/works` (default `murmur`); the picker UI is the web's
 - [ ] Budgets: <= 45 draws, <= 80k tris, no post-process
 

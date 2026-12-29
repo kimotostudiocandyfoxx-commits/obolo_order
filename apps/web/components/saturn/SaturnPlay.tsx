@@ -1,0 +1,167 @@
+'use client';
+// My Saturn v1 (SATURN-DESIGN b1-b8, d5): the round My Record world, the user's animal on the Bati-trike, the sky <-> race camera, rows of 3 ボイス玉 along the groove lanes, the voice card (plays at once, a second tap
+// stores it in Bluena, no tap = it fades away), the 推し (favourite genre) records. Behind the closed flag (SATURN_ENABLED / ?saturn=1); the lab (/lab/saturn) runs it on the FAKE feed.
+// One WebGL canvas + a thin DOM overlay. The game state is pure (lib/saturnplay/*) and advanced by `tick(dt)`; ?manual=1 hands the clock to window.__saturn.step (deterministic e2e / videos).
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
+import { MEMBER_COLORS, type MemberColorId } from '@/lib/planet/memberColor';
+import type { LookId } from '@/lib/profile/looksOverlay';
+import { ALL_PLATES, CAM, MY_PLATE, OSHI_PLATES, PLAY, START_POS, TRIKE_LEN, genreOf, type GenreId, type Plate } from '@/lib/saturnplay/config';
+import { createDrive, driveTo, leave, nudgeLane, setLane, updateDrive } from '@/lib/saturnplay/drive';
+import { createCamera, stepCamera } from '@/lib/saturnplay/cameraDirector';
+import { afterCard, createPlan, pushRows, returnOrb, updatePlan } from '@/lib/saturnplay/orbPlan';
+import { audioPlaying, canCollect, cardAlpha, collectResult, createVoice, endVoice, failVoice, openVoice, progressOf, skipVoice, takeFx, tapCollect, tickVoice } from '@/lib/saturnplay/voiceFlow';
+import { fakeAudioUrl } from '@/lib/saturnplay/fakeFeed';
+import { swipeLaneStep, tapLaneStep } from '@/lib/saturnplay/lanes';
+import type { Orb, SaturnSource } from '@/lib/saturnplay/types';
+import { createWorld, PLATE_TOP } from './world';
+import { createOrbField } from './orbField';
+import { loadTrikeRider } from './trike';
+
+export type SaturnPlayProps = { source: SaturnSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; mood?: 'day' | 'evening'; reducedMotion?: boolean; onExit?: () => void; skyUrl?: string; maxDpr?: number; /** QA: skip the rider load */ noRider?: boolean };
+type Ui = { onPlate: boolean; plateId: string | null; mode: 'parked' | 'roam' | 'plate'; phase: string; orb: Orb | null; progress: number; elapsed: number; canCollect: boolean; alpha: number; toast: string | null; sheet: GenreId | null; dry: boolean; closed: boolean; reduced: boolean; veil: number; hint: boolean };
+const T = { run: 'はしる', leave: 'おりる', next: 'つぎへ', put: 'いれる', done: 'ブルーナに入れました', full: 'ブルーナがいっぱいです', fail: 'あとで もういちど', dry: 'いまは ぜんぶ きいたよ', calm: 'ゆったり', go: 'そこへいく', follow: '推しにする', unfollow: '推しをやめる', closed: 'まだ ひらいていないよ' };
+export type SaturnApi = { step(sec: number, hz?: number): void; state(): Record<string, unknown>; run(): void; leave(): void; lane(d: -1 | 1): void; setLaneTo(u: -1 | 0 | 1): void; hold(b: boolean): void; tapCard(): void; skip(): void; openSheet(g: GenreId): void; goOshi(g: GenreId): void; setReduced(b: boolean): void; stats(): Record<string, unknown>; log(): unknown; flush(): Promise<void> };
+
+export function SaturnPlay(p: SaturnPlayProps) {
+  const host = useRef<HTMLDivElement>(null); const cardIcon = useRef<HTMLCanvasElement>(null);
+  const [ui, setUi] = useState<Ui>({ onPlate: false, plateId: null, mode: 'parked', phase: 'closed', orb: null, progress: 0, elapsed: 0, canCollect: false, alpha: 1, toast: null, sheet: null, dry: false, closed: false, reduced: !!p.reducedMotion, veil: 0, hint: false });
+  const api = useRef<{ press: (k: string, a?: unknown) => void; icon: () => void } | null>(null);
+  const [oshi, setOshi] = useState<GenreId[]>([]);
+  useEffect(() => {
+    const el = host.current!; let disposed = false; let raf = 0;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!p.manual }); const dpr = Math.min(window.devicePixelRatio || 1, p.maxDpr ?? 2); renderer.setPixelRatio(dpr); renderer.outputColorSpace = THREE.SRGBColorSpace; el.prepend(renderer.domElement); const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
+    const skyTex = new THREE.TextureLoader().load(p.skyUrl ?? '/saturn/saturn-sky.webp'); skyTex.colorSpace = THREE.SRGBColorSpace; skyTex.anisotropy = 4; skyTex.wrapS = THREE.MirroredRepeatWrapping;
+    const world = createWorld(skyTex); if (p.mood === 'evening') world.setMood('evening');
+    const camera = new THREE.PerspectiveCamera(CAM.sky.fov, 0.46, 0.3, 1600); const orbs = createOrbField(); world.scene.add(orbs.group);
+    const tr = loadTrikeRider(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(tr.root);
+    const drive = createDrive(START_POS, Math.PI); const cam = createCamera(); const plan = createPlan(); const voice = createVoice();
+    const G = { drive, cam, plan, voice, time: 0, hold: false, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, lastPlate: null as Plate | null, y: 0, lean: 0, cursor: null as string | null, feedDone: false, feedBusy: false, toast: null as null | { text: string; until: number }, sheet: null as GenreId | null, hint: true, audio: null as HTMLAudioElement | null, audioOn: false, uiAt: 0, lastOut: null as ReturnType<typeof stepCamera> | null, closed: false, oshi: [] as GenreId[] };
+    const stats = { frames: 0, maxCalls: 0, maxTris: 0 };
+    const byId = (id: string | null) => ALL_PLATES.find((x) => x.id === id) ?? null;
+    const resize = () => { const r = el.getBoundingClientRect(); const w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    resize(); const ro = new ResizeObserver(resize); ro.observe(el);
+    const refill = () => { if (G.feedBusy || G.feedDone || disposed) return; if (plan.queue.length + plan.rows.length >= 4) return; G.feedBusy = true; void p.source.nextRows(G.cursor, 3).then((pg) => { pushRows(plan, pg.rows); G.cursor = pg.cursor; if (!pg.cursor) G.feedDone = true; }).catch((e: { code?: string }) => { G.feedDone = true; if (e?.code === 'PLANET_NOT_OPEN' || e?.code === 'FEATURE_DISABLED') G.closed = true; }).finally(() => { G.feedBusy = false; }); };
+    void p.source.getOshi().then((g) => { G.oshi = g; setOshi(g); }).catch(() => undefined);
+    // one audio element, unlocked by the first touch so iOS lets the later automatic plays through
+    const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+    const unlock = () => { if (p.manual || G.audio) return; const a = new Audio(); a.preload = 'auto'; a.src = SILENT; void a.play().then(() => a.pause()).catch(() => undefined); a.addEventListener('playing', () => { if (G.audioOn) audioPlaying(voice); }); a.addEventListener('ended', () => { if (G.audioOn) endVoice(voice); }); a.addEventListener('error', () => { if (G.audioOn) failVoice(voice); }); G.audio = a; };
+    const playOrb = (o: Orb) => { if (p.manual) return; unlock(); const a = G.audio!; G.audioOn = true; a.src = p.source.mode === 'fake' ? fakeAudioUrl(o) : o.mediaUrl; a.currentTime = 0; void a.play().catch(() => { if (G.audioOn) failVoice(voice); }); };
+    const stopAudio = () => { G.audioOn = false; G.audio?.pause(); };
+    const runFx = () => {
+      for (const f of takeFx(voice)) {
+        if (f.kind === 'play') playOrb(f.orb); else if (f.kind === 'stop') stopAudio();
+        else if (f.kind === 'seen-picked') void p.source.seen(f.orb.workId, 'picked').catch(() => undefined);
+        else if (f.kind === 'seen-finished') void p.source.seen(f.orb.workId, 'finished').catch(() => undefined);
+        else if (f.kind === 'seen-skipped') void p.source.seen(f.orb.workId, 'skipped').catch(() => undefined);
+        else if (f.kind === 'collect') void p.source.collect(f.orb.workId).then((r) => { collectResult(voice, { ok: true, ...r }); G.toast = { text: r.collected || r.already ? T.done : T.full, until: G.time + PLAY.confirmSecs }; }).catch(() => { collectResult(voice, { ok: false }); G.toast = { text: T.fail, until: G.time + PLAY.confirmSecs }; });
+        else if (f.kind === 'closed') afterCard(plan); else if (f.kind === 'returned') returnOrb(plan, f.orb);
+      }
+    };
+    const v3 = new THREE.Vector3(); let lastUi = '';
+    const pushUi = (dry: boolean) => {
+      const d = G.drive; const u: Ui = { onPlate: d.mode === 'plate' && !d.leaving, plateId: d.plateId, mode: d.mode, phase: voice.phase, orb: voice.orb, progress: progressOf(voice), elapsed: voice.elapsed, canCollect: canCollect(voice), alpha: cardAlpha(voice), toast: G.toast?.text ?? null, sheet: G.sheet, dry: dry && G.feedDone && d.mode === 'plate' && voice.phase === 'closed', closed: G.closed, reduced: G.reduced, veil: G.lastOut?.veil ?? 0, hint: G.hint && d.mode === 'plate' };
+      const key = JSON.stringify([u.onPlate, u.plateId, u.mode, u.phase, u.orb?.workId, Math.round(u.progress * 50), u.canCollect, Math.round(u.alpha * 20), u.toast, u.sheet, u.dry, u.closed, u.reduced, Math.round(u.veil * 20), u.hint]); if (key !== lastUi) { lastUi = key; setUi(u); }
+    };
+    const icon = () => { if (cardIcon.current && voice.orb) { const g = cardIcon.current.getContext('2d')!; g.clearRect(0, 0, 128, 128); g.drawImage(orbs.iconOf(voice.orb), 0, 0); } };
+    const tick = (dt: number) => {
+      G.time += dt; const d = G.drive; const paused = voice.phase !== 'closed';
+      updateDrive(d, dt, ALL_PLATES, { hold: G.hold, paused, reduced: G.reduced }); const onPlate = d.mode === 'plate' && !d.leaving; const plate = byId(d.plateId); if (plate) G.lastPlate = plate;
+      const ev = updatePlan(plan, { dt, plate: onPlate ? plate : null, onPlate, theta: d.theta, laneCur: d.laneCur, paused });
+      if (ev.picked && voice.phase === 'closed') { openVoice(voice, ev.picked.orb); G.hint = false; }
+      tickVoice(voice, dt, G.audioOn && G.audio && !G.audio.paused ? G.audio.currentTime : undefined, G.audioOn && G.audio ? G.audio.duration : undefined); runFx(); refill();
+      const inside = ALL_PLATES.some((q) => Math.hypot(d.x - q.cx, d.z - q.cz) < q.R); G.y += ((inside ? PLATE_TOP : 0) - G.y) * Math.min(1, dt * 10);
+      const leanT = Math.max(-1, Math.min(1, -d.yawRate / 0.45)) * (8 * Math.PI / 180); G.lean += (leanT - G.lean) * Math.min(1, dt * 4);
+      tr.root.position.set(d.x, G.y, d.z); tr.root.rotation.y = d.heading; tr.trike.lean.rotation.z = G.lean; tr.update(dt, d.speed / TRIKE_LEN);
+      const rr = plate ? Math.hypot(d.x - plate.cx, d.z - plate.cz) : 0; const out = stepCamera(G.cam, { dt, onPlate, plate: G.lastPlate, reduced: G.reduced, trike: { x: d.x, z: d.z, heading: d.heading, yawRate: d.yawRate, r: rr, lateral: G.lastPlate ? rr - G.lastPlate.rMid : 0 } }); G.lastOut = out;
+      camera.position.set(out.pos.x, out.pos.y, out.pos.z); camera.lookAt(out.look.x, out.look.y, out.look.z); if (out.roll) camera.rotateZ(out.roll); if (Math.abs(camera.fov - out.fov) > 1e-3) { camera.fov = out.fov; camera.updateProjectionMatrix(); }
+      world.fog.near = out.fogNear; world.fog.far = out.fogFar;
+      const dist = camera.position.distanceTo(v3.set(d.x, 0, d.z)); world.locator.visible = out.t < 0.3; world.locator.position.set(d.x, 4 + Math.sin(G.time * 3) * 0.5 + dist * 0.012, d.z); world.locator.scale.setScalar(Math.min(2.6, Math.max(1, dist / 55)));
+      world.update(G.time, camera, { laneCur: d.laneCur, onPlate, plate, t: out.t }); orbs.update(plan, G.time);
+      if (G.toast && G.time > G.toast.until) G.toast = null;
+      icon();
+      G.uiAt += dt; if (G.uiAt > 0.08 || ev.picked) { G.uiAt = 0; pushUi(ev.dry); }
+    };
+    const draw = () => { renderer.render(world.scene, camera); const i = renderer.info.render; stats.frames++; stats.maxCalls = Math.max(stats.maxCalls, i.calls); stats.maxTris = Math.max(stats.maxTris, i.triangles); };
+    let prev = performance.now();
+    const loop = (now: number) => { raf = requestAnimationFrame(loop); const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now; tick(dt); draw(); };
+    if (!p.manual) raf = requestAnimationFrame(loop); else { tick(1 / 60); draw(); }
+    // ---- input: tap the left / right third of the lower half or swipe = lane; hold = coast; tap an orb = jump-assist; in the sky view tap a record ----
+    let down: { x: number; y: number } | null = null; let holdTimer = 0;
+    const rect = () => el.getBoundingClientRect();
+    const groundAt = (cx: number, cy: number) => { const r = rect(); const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, camera); const t = -rc.ray.origin.y / rc.ray.direction.y; return t > 0 ? { x: rc.ray.origin.x + rc.ray.direction.x * t, z: rc.ray.origin.z + rc.ray.direction.z * t } : null; };
+    const onDown = (e: PointerEvent) => { unlock(); if ((e.target as HTMLElement).closest('[data-ui]')) return; down = { x: e.clientX, y: e.clientY }; window.clearTimeout(holdTimer); holdTimer = window.setTimeout(() => { if (down && G.drive.mode === 'plate') G.hold = true; }, 300); };
+    const onUp = (e: PointerEvent) => {
+      window.clearTimeout(holdTimer); const wasHold = G.hold; G.hold = false; if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null; if (wasHold || G.sheet) return; const r = rect();
+      const sw = swipeLaneStep(dx, dy); if (sw) { nudgeLane(G.drive, sw); return; } if (Math.hypot(dx, dy) > 12 || voice.phase !== 'closed') return;
+      if (G.drive.mode === 'plate' && !G.drive.leaving) { const hit = orbs.pick(camera, e.clientX - r.left, e.clientY - r.top, r.width, r.height, 44); if (hit) { setLane(G.drive, hit.lane as -1 | 0 | 1); return; } nudgeLane(G.drive, tapLaneStep(e.clientX - r.left, e.clientY - r.top, r.width, r.height)); return; }
+      const gp = groundAt(e.clientX, e.clientY); if (!gp) return; for (const q of OSHI_PLATES) if (Math.hypot(gp.x - q.cx, gp.z - q.cz) < q.R + 4) { G.sheet = q.genre; pushUi(false); return; } if (Math.hypot(gp.x, gp.z) < MY_PLATE.R + 3) driveTo(G.drive, MY_PLATE);
+    };
+    const onCancel = () => { down = null; G.hold = false; };
+    el.addEventListener('pointerdown', onDown); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onCancel);
+    const press = (k: string, a?: unknown) => {
+      if (k === 'run') { G.sheet = null; driveTo(G.drive, MY_PLATE); } else if (k === 'leave') leave(G.drive); else if (k === 'collect') { if (tapCollect(voice)) runFx(); } else if (k === 'skip') { skipVoice(voice); runFx(); }
+      else if (k === 'closeSheet') G.sheet = null; else if (k === 'goOshi') { const q = byId('oshi-' + (a as string)); if (q) { G.sheet = null; driveTo(G.drive, q); } }
+      else if (k === 'reduced') G.reduced = !!a; else if (k === 'oshi') { const g = a as GenreId; const next = G.oshi.includes(g) ? G.oshi.filter((x) => x !== g) : [...G.oshi, g]; G.oshi = next; setOshi(next); void p.source.putOshi(next).then((r) => { G.oshi = r; setOshi(r); }).catch(() => undefined); }
+      pushUi(false);
+    };
+    api.current = { press, icon };
+    const w = window as unknown as { __saturn?: SaturnApi };
+    w.__saturn = {
+      step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n; i++) tick(1 / hz); draw(); pushUi(false); },
+      state: () => ({ mode: G.drive.mode, plateId: G.drive.plateId, theta: G.drive.theta, r: G.drive.r, speed: G.drive.speed, lane: G.drive.lane, laneCur: G.drive.laneCur, x: G.drive.x, z: G.drive.z, heading: G.drive.heading, camT: G.lastOut?.t ?? 0, camY: G.lastOut?.pos.y ?? 0, fov: G.lastOut?.fov ?? 0, roll: G.lastOut?.roll ?? 0, veil: G.lastOut?.veil ?? 0, phase: voice.phase, orb: voice.orb?.workId ?? null, elapsed: voice.elapsed, duration: voice.duration, canCollect: canCollect(voice), result: voice.result, rows: plan.rows.length, queue: plan.queue.length, feedDone: G.feedDone, toast: G.toast?.text ?? null, reduced: G.reduced, oshi: G.oshi, time: G.time, riderReady: !!tr.rider, icons: orbs.stats(), sheet: G.sheet }),
+      run: () => press('run'), leave: () => press('leave'), lane: (d) => { nudgeLane(G.drive, d); }, setLaneTo: (u) => setLane(G.drive, u), hold: (b) => { G.hold = b; }, tapCard: () => press('collect'), skip: () => press('skip'), openSheet: (g) => { G.sheet = g; pushUi(false); }, goOshi: (g) => press('goOshi', g), setReduced: (b) => press('reduced', b),
+      stats: () => ({ ...stats, orbs: orbs.stats(), draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, dpr }),
+      log: () => (p.source as unknown as { log?: unknown }).log ?? null,
+      flush: () => new Promise((r) => setTimeout(r, 30)),
+    };
+    return () => { disposed = true; cancelAnimationFrame(raf); window.clearTimeout(holdTimer); ro.disconnect(); el.removeEventListener('pointerdown', onDown); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onCancel); stopAudio(); tr.dispose(); orbs.dispose(); world.dispose(); renderer.dispose(); cv.remove(); delete w.__saturn; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { api.current?.icon(); }, [ui.orb?.workId, ui.phase]);
+  const P = (k: string, a?: unknown) => api.current?.press(k, a);
+  const g = ui.sheet ? genreOf(ui.sheet) : null; const orb = ui.orb; const mem = orb?.author.avatarSpec ? MEMBER_COLORS[orb.author.avatarSpec.colour].hex : '#d7c8ee'; const og = orb ? genreOf(orb.genre) : null;
+  const btn = 'pointer-events-auto select-none rounded-full px-6 py-3 text-[17px] font-bold tracking-wide shadow-[0_6px_18px_rgba(90,60,120,0.25)] active:scale-95 transition-transform';
+  const pill = { background: 'rgba(255,250,236,0.94)', color: '#6a5384', border: '2px solid #e8d3a0' } as const;
+  return (
+    <div ref={host} data-testid="saturn-play" className="relative h-full w-full overflow-hidden" style={{ touchAction: 'none', background: '#f6d6bf', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif', userSelect: 'none', WebkitUserSelect: 'none' }}>
+      <div className="pointer-events-none absolute inset-0" style={{ background: '#fff4e0', opacity: ui.veil }} aria-hidden />
+      {p.onExit && <button data-ui className={`${btn} absolute left-3 !px-4 !py-2 text-[15px]`} style={{ ...pill, top: 'max(12px, env(safe-area-inset-top))' }} onClick={p.onExit} aria-label="もどる">‹</button>}
+      <div className="pointer-events-none absolute right-3 flex gap-2" style={{ top: 'max(12px, env(safe-area-inset-top))' }}>
+        {!ui.onPlate && <button data-ui data-testid="calm" className={`${btn} !px-4 !py-2 !text-[14px]`} style={{ ...pill, opacity: ui.reduced ? 1 : 0.7 }} onClick={() => P('reduced', !ui.reduced)} aria-pressed={ui.reduced}>{T.calm}{ui.reduced ? ' ✓' : ''}</button>}
+        {ui.onPlate && ui.phase === 'closed' && <button data-ui data-testid="leave" className={`${btn} !px-5 !py-2 !text-[15px]`} style={pill} onClick={() => P('leave')}>{T.leave}</button>}
+      </div>
+      {ui.closed && <div className="absolute inset-x-6 top-1/3 rounded-3xl p-5 text-center text-[16px]" style={pill} data-testid="closed">{T.closed}</div>}
+      {!ui.onPlate && ui.mode !== 'roam' && !ui.sheet && !ui.closed && <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom: 'max(28px, env(safe-area-inset-bottom))' }}><button data-ui data-testid="run" className={btn} style={{ background: '#f4a6c0', color: '#fff', border: '3px solid #fff4e0' }} onClick={() => P('run')}>{T.run}</button></div>}
+      {ui.hint && ui.onPlate && ui.phase === 'closed' && <div className="pointer-events-none absolute inset-x-0 flex justify-between px-6 text-[34px]" style={{ bottom: '16%', color: 'rgba(255,248,230,0.75)', textShadow: '0 2px 8px rgba(90,60,120,0.4)' }} aria-hidden><span>‹</span><span>›</span></div>}
+      {ui.dry && <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ top: '18%' }}><div className="rounded-2xl px-5 py-2 text-[15px]" style={pill} data-testid="dry">{T.dry}</div></div>}
+      {orb && ui.phase !== 'closed' && (
+        <div data-ui data-testid="voice-card" className="absolute inset-x-0 flex justify-center" style={{ bottom: 'max(22px, env(safe-area-inset-bottom))', opacity: ui.alpha }}
+          onPointerDown={(e) => { const t = e.currentTarget as HTMLElement; t.dataset.sx = String(e.clientX); t.dataset.sy = String(e.clientY); }}
+          onPointerUp={(e) => { const t = e.currentTarget as HTMLElement; const dx = e.clientX - Number(t.dataset.sx ?? e.clientX), dy = e.clientY - Number(t.dataset.sy ?? e.clientY); if (Math.abs(dx) > 50 || dy > 50) P('skip'); else P('collect'); }}>
+          <div className="relative flex w-[344px] max-w-[92vw] items-center gap-3 rounded-[28px] px-4 py-3" style={{ background: 'rgba(255,250,236,0.96)', border: '2px solid #e8d3a0', boxShadow: '0 10px 28px rgba(90,60,120,0.3)', color: '#6a5384' }}>
+            <div className="shrink-0 rounded-full p-1" style={{ background: `radial-gradient(circle at 35% 30%, #fff, ${mem}55 70%)`, border: `3px solid ${og?.hex ?? '#e8d3a0'}`, width: 76, height: 76 }}><canvas ref={cardIcon} width={128} height={128} style={{ width: 66, height: 66, display: 'block' }} /></div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2"><span className="truncate text-[17px] font-bold" data-testid="card-name">{orb.author.displayName}</span><span className="shrink-0 rounded-full px-2 py-[1px] text-[12px]" style={{ background: og?.hex ?? '#eee' }}>{og?.label}</span></div>
+              <div className="mt-2 h-[5px] w-full overflow-hidden rounded-full" style={{ background: '#eadfc6' }}><div data-testid="card-bar" style={{ width: `${ui.progress * 100}%`, height: '100%', background: '#c9a85a' }} /></div>
+              <div className="mt-1 flex h-[24px] items-center justify-between text-[13px]"><span>{Math.floor(ui.elapsed / 60)}:{String(Math.floor(ui.elapsed % 60)).padStart(2, '0')}</span>
+                {ui.toast ? <span data-testid="toast" className="font-bold" style={{ color: '#5d8a58' }}>{ui.toast}</span> : ui.canCollect ? <span data-testid="put" className="rounded-full px-3 py-[2px] font-bold" style={{ background: '#f4a6c0', color: '#fff' }}>{T.put}</span> : <span />}</div>
+            </div>
+            <button data-testid="skip" className="absolute right-3 top-2 text-[12px] opacity-60" onPointerUp={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); P('skip'); }}>{T.next}</button>
+          </div>
+        </div>)}
+      {!orb && ui.toast && <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom: 'max(40px, env(safe-area-inset-bottom))' }}><div className="rounded-full px-5 py-2 text-[15px] font-bold" style={pill} data-testid="toast">{ui.toast}</div></div>}
+      {g && (
+        <div data-ui data-testid="genre-sheet" className="absolute inset-x-0 bottom-0 flex justify-center" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}>
+          <div className="w-[344px] max-w-[94vw] rounded-[28px] p-4" style={{ background: 'rgba(255,250,236,0.97)', border: `3px solid ${g.hex}`, color: '#6a5384', boxShadow: '0 10px 28px rgba(90,60,120,0.3)' }}>
+            <div className="flex items-center justify-between"><span className="text-[19px] font-bold">{g.label}</span><button className="px-2 text-[20px]" onClick={() => P('closeSheet')} aria-label="とじる">×</button></div>
+            <div className="mt-3 flex gap-2">
+              <button data-testid="oshi-toggle" aria-pressed={oshi.includes(ui.sheet!)} className={`${btn} flex-1 !px-3 !py-2 !text-[15px]`} style={oshi.includes(ui.sheet!) ? { background: g.hex, color: '#5a4570', border: '2px solid #fff' } : pill} onClick={() => P('oshi', ui.sheet)}>{oshi.includes(ui.sheet!) ? T.unfollow : T.follow}</button>
+              <button data-testid="go-oshi" className={`${btn} flex-1 !px-3 !py-2 !text-[15px]`} style={{ background: '#f4a6c0', color: '#fff', border: '2px solid #fff4e0' }} onClick={() => P('goOshi', ui.sheet)}>{T.go}</button>
+            </div>
+          </div>
+        </div>)}
+    </div>
+  );
+}

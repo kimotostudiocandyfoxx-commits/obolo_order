@@ -1,0 +1,23 @@
+'use client';
+// /lab/saturn (QA): My Saturn on the FAKE feed (no core, no audio files). ?animal=dog&color=sakura&look=normal  ?manual=1 (window.__saturn.step drives time)  ?mood=evening  ?calm=1  ?oshi=food,game  ?pages=5  ?norider=1  ?bag=full  ?dpr=2
+import { useMemo } from 'react';
+import { PROFILE_ANIMAL_IDS, type ProfileAnimalId } from '@/lib/profile/defaultProfile';
+import { isMemberColorId, type MemberColorId } from '@/lib/planet/memberColor';
+import { isLookId, type LookId } from '@/lib/profile/looksOverlay';
+import { fakeSource } from '@/lib/saturnplay/fakeFeed';
+import { SATURN_GENRES_LOCAL, type GenreId } from '@/lib/saturnplay/config';
+import { SaturnPlay } from './SaturnPlay';
+
+export default function SaturnLab() {
+  const q = useMemo(() => new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search), []);
+  const animal = (PROFILE_ANIMAL_IDS as readonly string[]).includes(q.get('animal') ?? '') ? (q.get('animal') as ProfileAnimalId) : 'dog';
+  const colour: MemberColorId = isMemberColorId(q.get('color')) ? (q.get('color') as MemberColorId) : 'sakura';
+  const look: LookId = isLookId(q.get('look')) ? (q.get('look') as LookId) : ('normal' as LookId);
+  const ids = SATURN_GENRES_LOCAL.map((g) => g.id) as string[]; const oshi = (q.get('oshi') ?? '').split(',').filter((x) => ids.includes(x)) as GenreId[];
+  const source = useMemo(() => fakeSource({ pages: Number(q.get('pages') ?? 5), oshi, bagFull: q.get('bag') === 'full' }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div style={{ position: 'fixed', inset: 0 }}>
+      <SaturnPlay source={source} avatar={{ animal, colour, look }} manual={q.get('manual') === '1'} mood={q.get('mood') === 'evening' ? 'evening' : 'day'} reducedMotion={q.get('calm') === '1'} noRider={q.get('norider') === '1'} maxDpr={q.get('dpr') ? Number(q.get('dpr')) : undefined} />
+    </div>
+  );
+}

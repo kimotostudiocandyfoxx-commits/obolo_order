@@ -1,0 +1,177 @@
+import { describe, expect, it } from 'vitest';
+import { ALL_PLATES, CAM, MY_PLATE, OSHI_PLATES, PLAY, SATURN_GENRES_LOCAL, START_POS } from './config';
+import { createDrive, driveTo, leave, nudgeLane, plateAt, updateDrive } from './drive';
+import { createCamera, stepCamera, type CamIn } from './cameraDirector';
+import { createPlan, lanesFor, orbWorld, pushRows, updatePlan, afterCard, returnOrb } from './orbPlan';
+import { audioPlaying, canCollect, cardAlpha, closeVoice, collectResult, createVoice, endVoice, failVoice, openVoice, skipVoice, takeFx, tapCollect, tickVoice } from './voiceFlow';
+import { fakeOrb, fakeSource } from './fakeFeed';
+import { mapFeed, seenBody, seenRequest } from './coreSource';
+import { laneRadius, swipeLaneStep, tapLaneStep, wrapPi } from './lanes';
+import { saturnPlayOn } from './flag';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const run = (s: ReturnType<typeof createDrive>, secs: number, ctl = {}, dt = 1 / 60) => { for (let t = 0; t < secs; t += dt) updateDrive(s, dt, ALL_PLATES, ctl); return s; };
+
+describe('genres pin', () => {
+  it('the 8 ids / labels / hex equal packages/core-types genres.ts', () => {
+    const src = readFileSync(fileURLToPath(new URL('../../../../packages/core-types/src/genres.ts', import.meta.url)), 'utf8');
+    for (const g of SATURN_GENRES_LOCAL) expect(src).toContain(`id: '${g.id}', label: '${g.label}', hex: '${g.hex}', tint: '${g.tint}'`);
+    expect(src).toContain(`SATURN_GENRE_IDS = [${SATURN_GENRES_LOCAL.map((g) => `'${g.id}'`).join(', ')}]`);
+  });
+});
+
+describe('drive', () => {
+  it('starts parked on the sand, off every record', () => { const s = createDrive(START_POS); expect(s.mode).toBe('parked'); expect(plateAt(s.x, s.z, ALL_PLATES)).toBeNull(); });
+  it('driveTo(My Record) rolls onto the plate: race mode begins only after crossing the rim', () => {
+    const s = createDrive(START_POS); driveTo(s, MY_PLATE); expect(s.mode).toBe('roam');
+    let sawRoamOffPlate = false; for (let t = 0; t < 10 && s.mode !== 'plate'; t += 1 / 60) { updateDrive(s, 1 / 60, ALL_PLATES); if (s.mode === 'roam' && Math.hypot(s.x, s.z) > MY_PLATE.R) sawRoamOffPlate = true; }
+    expect(sawRoamOffPlate).toBe(true); expect(s.mode).toBe('plate'); expect(s.plateId).toBe('my'); expect(Math.hypot(s.x, s.z)).toBeLessThanOrEqual(MY_PLATE.R - PLAY.hysteresis + 0.5);
+  });
+  it('the radius settles on the middle lane ring and the speed eases 3 -> 9', () => {
+    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 4); expect(s.mode).toBe('plate');
+    expect(s.speed).toBeLessThan(PLAY.cruise + 1e-6); run(s, 6); expect(s.speed).toBeCloseTo(PLAY.cruise, 1); expect(s.r).toBeCloseTo(MY_PLATE.rMid, 1);
+  });
+  it('enter speed ease: just after entry the speed is near 3', () => { const s = createDrive(START_POS); driveTo(s, MY_PLATE); while (s.mode !== 'plate') updateDrive(s, 1 / 60, ALL_PLATES); expect(s.speed).toBeCloseTo(PLAY.enterSpeed, 0); });
+  it('lane change: one lane per step, clamped, eases to the new ring within ~0.6 s without overshoot', () => {
+    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); nudgeLane(s, 1); nudgeLane(s, 1); nudgeLane(s, 1); expect(s.lane).toBe(1);
+    let maxOver = 0; for (let t = 0; t < 1.5; t += 1 / 60) { updateDrive(s, 1 / 60, ALL_PLATES); maxOver = Math.max(maxOver, laneRadius(MY_PLATE, 1) - s.r); }
+    expect(s.r).toBeCloseTo(laneRadius(MY_PLATE, 1), 1); expect(maxOver).toBeLessThan(0.05); expect(s.laneCur).toBeCloseTo(1, 1);
+  });
+  it('hold = coast slowly; a card open = idle', () => {
+    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); run(s, 2, { hold: true }); expect(s.speed).toBeCloseTo(PLAY.coast, 1); run(s, 2, { paused: true }); expect(s.speed).toBeCloseTo(PLAY.idle, 1);
+  });
+  it('the angle only goes forward and a lap takes about 2 pi r / 9 s', () => {
+    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); const t0 = s.theta; let swept = 0, last = t0; const dt = 1 / 60; let t = 0; while (swept < Math.PI * 2 && t < 40) { updateDrive(s, dt, ALL_PLATES); swept += (s.theta - last + Math.PI * 2) % (Math.PI * 2); last = s.theta; t += dt; }
+    expect(t).toBeGreaterThan(18); expect(t).toBeLessThan(24);
+  });
+  it('leave(): crosses the rim with hysteresis, goes back to roam, then parks; no flip-flop at the edge', () => {
+    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); leave(s); const modes: string[] = []; for (let t = 0; t < 12; t += 1 / 60) { updateDrive(s, 1 / 60, ALL_PLATES); if (!modes.length || modes[modes.length - 1] !== s.mode) modes.push(s.mode); }
+    expect(modes).toEqual(['plate', 'roam', 'parked']);
+  });
+  it('a favourite record is a smaller plate: drive onto it and back', () => {
+    const p = OSHI_PLATES[2]; const s = createDrive(START_POS); driveTo(s, p); run(s, 8); expect(s.plateId).toBe(p.id); expect(s.r).toBeCloseTo(p.rMid, 0); leave(s); run(s, 6); expect(s.plateId).toBeNull();
+  });
+  it('driveTo another record while on one leaves first', () => { const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 8); driveTo(s, OSHI_PLATES[0]); run(s, 20); expect(s.plateId).toBe(OSHI_PLATES[0].id); });
+});
+
+describe('input mapping', () => {
+  it('taps: left / right third of the LOWER half; middle and upper half = stay', () => {
+    expect(tapLaneStep(40, 700, 390, 844)).toBe(-1); expect(tapLaneStep(350, 700, 390, 844)).toBe(1); expect(tapLaneStep(195, 700, 390, 844)).toBe(0); expect(tapLaneStep(40, 200, 390, 844)).toBe(0);
+  });
+  it('swipes anywhere, horizontal enough', () => { expect(swipeLaneStep(-60, 5)).toBe(-1); expect(swipeLaneStep(60, 5)).toBe(1); expect(swipeLaneStep(10, 2)).toBe(0); expect(swipeLaneStep(40, 60)).toBe(0); });
+});
+
+const camIn = (over: Partial<CamIn> & { onPlate: boolean }): CamIn => ({ dt: 1 / 60, plate: MY_PLATE, reduced: false, trike: { x: 29, z: 0, heading: 0, yawRate: 0.3, r: 29, lateral: 0 }, ...over });
+describe('camera director', () => {
+  it('sky: far, high, fov 46; chase: near, low, fov 60; t settles at 0 / 1', () => {
+    const c = createCamera(); let o = stepCamera(c, camIn({ onPlate: false })); for (let i = 0; i < 120; i++) o = stepCamera(c, camIn({ onPlate: false })); expect(o.t).toBeCloseTo(0, 2); expect(o.fov).toBeCloseTo(CAM.sky.fov, 1); expect(o.pos.y).toBeGreaterThan(100);
+    for (let i = 0; i < 300; i++) o = stepCamera(c, camIn({ onPlate: true })); expect(o.t).toBeCloseTo(1, 2); expect(o.fov).toBeCloseTo(CAM.chase.fov, 0); expect(o.pos.y).toBeLessThan(CAM.chase.height + 0.5);
+  });
+  it('down takes about 1.4 s (settled within ~1.8 s), no overshoot of t, and no jump per frame', () => {
+    const c = createCamera(); stepCamera(c, camIn({ onPlate: false })); let o = stepCamera(c, camIn({ onPlate: true })); let max = 0, prev = o, jump = 0; let t95 = 0;
+    for (let i = 0; i < 240; i++) { o = stepCamera(c, camIn({ onPlate: true })); max = Math.max(max, o.t); if (!t95 && o.t > 0.95) t95 = i / 60; jump = Math.max(jump, Math.hypot(o.pos.x - prev.pos.x, o.pos.z - prev.pos.z) / Math.max(1, Math.abs(o.pos.y))); prev = o; }
+    expect(max).toBeLessThanOrEqual(1.0001); expect(t95).toBeGreaterThan(0.6); expect(t95).toBeLessThan(1.6);
+  });
+  it('interruptible: reversing mid-way keeps t continuous (no jump) and heads back', () => {
+    const c = createCamera(); stepCamera(c, camIn({ onPlate: false })); let o = stepCamera(c, camIn({ onPlate: true })); for (let i = 0; i < 40; i++) o = stepCamera(c, camIn({ onPlate: true })); const mid = o.t; expect(mid).toBeGreaterThan(0.1); expect(mid).toBeLessThan(0.95);
+    let prev = mid, maxStep = 0; for (let i = 0; i < 200; i++) { o = stepCamera(c, camIn({ onPlate: false })); maxStep = Math.max(maxStep, Math.abs(o.t - prev)); prev = o.t; } expect(maxStep).toBeLessThan(0.06); expect(o.t).toBeCloseTo(0, 2);
+  });
+  it('bank <= 3 degrees, only in race mode; sky roll is 0; the chase look-at is 6 u ahead', () => {
+    const c = createCamera(); let o = stepCamera(c, camIn({ onPlate: false, trike: { x: 29, z: 0, heading: 0, yawRate: 5, r: 29, lateral: 0 } })); for (let i = 0; i < 100; i++) o = stepCamera(c, camIn({ onPlate: false, trike: { x: 29, z: 0, heading: 0, yawRate: 5, r: 29, lateral: 0 } })); expect(Math.abs(o.roll)).toBeLessThan(1e-3);
+    for (let i = 0; i < 400; i++) o = stepCamera(c, camIn({ onPlate: true, trike: { x: 29, z: 0, heading: 0, yawRate: 5, r: 29, lateral: 0 } })); expect(Math.abs(o.roll)).toBeLessThanOrEqual(CAM.maxBankDeg * Math.PI / 180 + 1e-6); expect(Math.abs(o.roll)).toBeGreaterThan(0.01);
+    expect(Math.hypot(o.look.x - 29, o.look.z - 0)).toBeCloseTo(CAM.chase.ahead, 0);
+  });
+  it('reduced motion: 0.6 s, no bank, fixed fov, veil dips and returns to 0', () => {
+    const c = createCamera(); let o = stepCamera(c, camIn({ onPlate: false, reduced: true })); let veilMax = 0, fovs = new Set<number>(); for (let i = 0; i < 80; i++) { o = stepCamera(c, camIn({ onPlate: true, reduced: true, trike: { x: 29, z: 0, heading: 0, yawRate: 5, r: 29, lateral: 0 } })); veilMax = Math.max(veilMax, o.veil); fovs.add(o.fov); }
+    expect(veilMax).toBeGreaterThan(0.8); expect(o.veil).toBeCloseTo(0, 2); expect(o.t).toBeCloseTo(1, 3); expect(o.roll).toBe(0); expect(fovs.size).toBe(1);
+  });
+  it('lane lag: when the trike moves one lane outward the camera moves 60 % of it', () => {
+    const c = createCamera(); const base = camIn({ onPlate: true }); let a = stepCamera(c, base); for (let i = 0; i < 400; i++) a = stepCamera(c, base);
+    const c2 = createCamera(); const sh = camIn({ onPlate: true, trike: { ...base.trike, x: 29 + MY_PLATE.laneW, r: 29 + MY_PLATE.laneW, lateral: MY_PLATE.laneW } }); let b = stepCamera(c2, sh); for (let i = 0; i < 400; i++) b = stepCamera(c2, sh);
+    const camMove = b.pos.x - a.pos.x; expect(camMove / MY_PLATE.laneW).toBeGreaterThan(0.45); expect(camMove / MY_PLATE.laneW).toBeLessThan(0.75);
+  });
+});
+
+const rowOf = (i: number) => ({ rowId: 'r' + i, orbs: [0, 1, 2].map((k) => fakeOrb(i, k)) });
+describe('orb plan', () => {
+  it('lane plans rotate and are a permutation', () => { for (let n = 0; n < 6; n++) expect([...lanesFor(3, n)].sort()).toEqual([-1, 0, 1]); expect(lanesFor(3, 0)).not.toEqual(lanesFor(3, 1)); });
+  const sim = (laneCur: number, secs = 12) => {
+    const p = createPlan(); pushRows(p, [rowOf(0), rowOf(1), rowOf(2)]); let theta = 0, pick = null as null | ReturnType<typeof updatePlan>['picked'], t = 0;
+    while (t < secs && !pick) { theta += (PLAY.cruise / MY_PLATE.rMid) / 60; pick = updatePlan(p, { dt: 1 / 60, plate: MY_PLATE, onPlate: true, theta, laneCur, paused: false }).picked; t += 1 / 60; }
+    return { p, pick, t, theta };
+  };
+  it('rows spawn ~45 u ahead and are picked by the lane the trike is in (magnet), the others drift', () => {
+    for (const lane of [-1, 0, 1]) { const { p, pick } = sim(lane); expect(pick).not.toBeNull(); const row = p.picked!.row; const mine = row.orbs.find((o) => o.state === 'taken')!; expect(mine.lane).toBe(lane); expect(row.orbs.filter((o) => o.state === 'drift')).toHaveLength(2); }
+  });
+  it('the pick comes after about 45 u / 9 u/s plus the 1.6 s start wait', () => { const { t } = sim(0); expect(t).toBeGreaterThan(4); expect(t).toBeLessThan(8.5); });
+  it('between lanes: the nearer lane wins (|laneCur - lane| < 0.6 magnet)', () => { const { p } = sim(0.4); expect(p.picked!.po.lane).toBe(0); const { p: q } = sim(0.7); expect(q.picked!.po.lane).toBe(1); });
+  it('at most 2 rows alive; nothing spawns while paused (card open) or in cooldown', () => {
+    const p = createPlan(); pushRows(p, [0, 1, 2, 3, 4].map(rowOf)); updatePlan(p, { dt: 0.016, plate: MY_PLATE, onPlate: true, theta: 0, laneCur: 0, paused: true }); for (let i = 0; i < 200; i++) updatePlan(p, { dt: 0.016, plate: MY_PLATE, onPlate: true, theta: 0, laneCur: 0, paused: true }); expect(p.rows).toHaveLength(0);
+    for (let i = 0; i < 400; i++) updatePlan(p, { dt: 0.016, plate: MY_PLATE, onPlate: true, theta: 0, laneCur: 0, paused: false }); expect(p.rows.length).toBeLessThanOrEqual(PLAY.maxRows); expect(p.rows.length).toBe(2);
+    const gap = ((p.rows[1].alpha - p.rows[0].alpha + Math.PI * 2) % (Math.PI * 2)) * MY_PLATE.rMid; expect(gap).toBeGreaterThan(PLAY.rowGap - 1);
+  });
+  it('leaving the record sends the idle orbs back to the queue (nothing is missed) and clears the rows', () => {
+    const p = createPlan(); pushRows(p, [rowOf(0), rowOf(1)]); for (let i = 0; i < 200; i++) updatePlan(p, { dt: 0.016, plate: MY_PLATE, onPlate: true, theta: 0, laneCur: 0, paused: false }); expect(p.rows.length).toBeGreaterThan(0);
+    updatePlan(p, { dt: 0.016, plate: null, onPlate: false, theta: 0, laneCur: 0, paused: false }); expect(p.rows).toHaveLength(0); expect(p.queue.reduce((n, r) => n + r.orbs.length, 0)).toBe(6);
+  });
+  it('afterCard waits 2 s; returnOrb puts the orb back', () => { const p = createPlan(); afterCard(p); expect(p.cooldown).toBe(PLAY.nextRowDelay); const o = fakeOrb(1, 1); returnOrb(p, o); expect(p.queue[0].orbs[0].workId).toBe(o.workId); });
+  it('orbs are >= 0.3 u clear of the lane gap and float above the plate; far ones are faded in', () => {
+    const { p } = sim(0, 3); const r = p.rows[0]; const w = orbWorld(p, r, r.orbs[0], 0); expect(w.y).toBeGreaterThan(1); expect(PLAY.orbSizes[3]).toBeLessThanOrEqual(MY_PLATE.laneW - 0.3 + 1e-9); expect(r.orbs[0].appear).toBeGreaterThanOrEqual(0); expect(r.orbs[0].appear).toBeLessThanOrEqual(1);
+  });
+  it('the calm end: dry when queue and rows are empty', () => { const p = createPlan(); const ev = updatePlan(p, { dt: 0.016, plate: MY_PLATE, onPlate: true, theta: 0, laneCur: 0, paused: false }); expect(ev.dry).toBe(true); });
+});
+
+describe('voice flow (Mario-Kart-item style: plays at once, second tap stores, no tap = it fades away)', () => {
+  const orb = fakeOrb(3, 1);
+  it('pick plays at once (picked + play effects), ends -> finished, the card stays ~5 s, no tap = closes, nothing collected', () => {
+    const v = createVoice(); openVoice(v, orb); expect(takeFx(v).map((f) => f.kind)).toEqual(['seen-picked', 'play']); audioPlaying(v);
+    for (let t = 0; t < 30 && v.phase === 'playing'; t += 0.1) tickVoice(v, 0.1); expect(v.phase).toBe('ended'); expect(takeFx(v).map((f) => f.kind)).toEqual(['stop', 'seen-finished']);
+    for (let t = 0; t < PLAY.collectWindow - 0.2; t += 0.1) tickVoice(v, 0.1); expect(v.phase).toBe('ended'); for (let t = 0; t < 0.5; t += 0.1) tickVoice(v, 0.1); expect(v.phase).toBe('closed'); expect(takeFx(v).map((f) => f.kind)).toEqual(['closed']);
+  });
+  it('a tap while it is still playing stores it (collect effect once) and playback goes on', () => {
+    const v = createVoice(); openVoice(v, orb); takeFx(v); tickVoice(v, 0.5); expect(canCollect(v)).toBe(true); expect(tapCollect(v)).toBe(true); expect(tapCollect(v)).toBe(false); expect(takeFx(v).map((f) => f.kind)).toEqual(['collect']);
+    collectResult(v, { ok: true, collected: true }); expect(v.phase).toBe('playing'); expect(v.result).toBe('collected'); expect(canCollect(v)).toBe(false);
+  });
+  it('a tap in the end window stores it, then the minimal confirmation shows ~1.8 s and closes', () => {
+    const v = createVoice(); openVoice(v, orb); takeFx(v); for (let t = 0; t < 30 && v.phase === 'playing' || v.phase === 'loading'; t += 0.1) tickVoice(v, 0.1); expect(v.phase).toBe('ended'); takeFx(v);
+    expect(tapCollect(v)).toBe(true); collectResult(v, { ok: true, collected: true }); expect(v.phase).toBe('confirm'); for (let t = 0; t < PLAY.confirmSecs + 0.2; t += 0.1) tickVoice(v, 0.1); expect(v.phase).toBe('closed');
+  });
+  it('no tap possible before the card opens or after it closed; swipe while playing = skipped (seen); swipe after the end only closes', () => {
+    const v = createVoice(); expect(tapCollect(v)).toBe(false); openVoice(v, orb); takeFx(v); skipVoice(v); expect(takeFx(v).map((f) => f.kind)).toEqual(['stop', 'seen-skipped', 'closed']); expect(tapCollect(v)).toBe(false);
+    openVoice(v, orb); takeFx(v); endVoice(v); takeFx(v); skipVoice(v); expect(takeFx(v).map((f) => f.kind)).toEqual(['closed']);
+  });
+  it('audio failure: the orb returns quietly, nothing collected', () => { const v = createVoice(); openVoice(v, orb); takeFx(v); failVoice(v); expect(takeFx(v).map((f) => f.kind)).toEqual(['stop', 'returned']); expect(v.phase).toBe('closed'); });
+  it('uses the real audio clock when given and caps at 60 s', () => {
+    const long = { ...orb, durationSec: 90 }; const v = createVoice(); openVoice(v, long); expect(v.duration).toBe(60); takeFx(v); tickVoice(v, 0.1, 0, 3.0); expect(v.phase).toBe('loading'); audioPlaying(v); tickVoice(v, 0.1, 1.5, 3.0); expect(v.duration).toBe(3); tickVoice(v, 0.1, 3.0, 3.0); expect(v.phase).toBe('ended');
+  });
+  it('the card fades over the last 1.2 s of the end window, eased', () => { const v = createVoice(); openVoice(v, orb); endVoice(v); expect(cardAlpha(v)).toBe(1); v.left = 0.6; expect(cardAlpha(v)).toBeCloseTo(0.5, 5); v.left = 0.1; expect(cardAlpha(v)).toBeLessThan(0.1); });
+  it('closeVoice is idempotent', () => { const v = createVoice(); openVoice(v, orb); takeFx(v); closeVoice(v); closeVoice(v); expect(takeFx(v)).toHaveLength(1); });
+});
+
+describe('fake feed + core mapping', () => {
+  it('is deterministic, 3 orbs per row, authors across the 8 animals, then the calm end', async () => {
+    const a = fakeSource({ pages: 2 }), b = fakeSource({ pages: 2 }); const p1 = await a.nextRows(null, 3), p2 = await b.nextRows(null, 3); expect(JSON.stringify(p1)).toBe(JSON.stringify(p2)); expect(p1.rows[0].orbs).toHaveLength(3);
+    const animals = new Set<string>(); for (let n = 0; n < 12; n++) for (let k = 0; k < 3; k++) animals.add(fakeOrb(n, k).author.avatarSpec!.animal); expect(animals.size).toBeGreaterThanOrEqual(6);
+    const last = await a.nextRows(p1.cursor, 3); expect(last.cursor).toBeNull(); expect((await a.nextRows(last.cursor ?? 'p9', 3)).rows).toHaveLength(0);
+  });
+  it('collect is the only thing that collects; seen never does; collect twice = already', async () => {
+    const s = fakeSource(); await s.seen('w1', 'picked'); await s.seen('w1', 'finished'); await s.seen('w2', 'skipped'); expect(s.log.collected).toEqual([]); expect((await s.collect('w1')).collected).toBe(true); expect((await s.collect('w1')).already).toBe(true); expect(s.log.collected).toEqual(['w1']);
+    expect((await fakeSource({ bagFull: true }).collect('x')).reason).toBe('BAG_FULL');
+  });
+  it('oshi put keeps the fixed genre order, a repeat counts once', async () => { const s = fakeSource(); expect(await s.putOshi(['game', 'food', 'game'])).toEqual(['food', 'game']); expect(await s.getOshi()).toEqual(['food', 'game']); });
+  it('mapFeed maps the DTO, drops unknown genres and unknown avatars become null', () => {
+    const o = fakeOrb(1, 1); const raw = { ...o, author: { ...o.author, avatarSpec: { ...o.author.avatarSpec } } };
+    const m = mapFeed({ cursor: 'c', rows: [{ rowId: 'x', orbs: [raw as never, { ...raw, genre: 'zzz', workId: 'b' } as never, { ...raw, workId: 'c', author: { ...raw.author, avatarSpec: null } } as never] }, { rowId: 'y', orbs: [{ ...raw, genre: 'zzz' } as never] }] });
+    expect(m.rows).toHaveLength(1); expect(m.rows[0].orbs).toHaveLength(2); expect(m.rows[0].orbs[0].author.avatarSpec?.animal).toBe(o.author.avatarSpec!.animal); expect(m.rows[0].orbs[1].author.avatarSpec).toBeNull(); expect(m.cursor).toBe('c');
+  });
+  it('seen bodies: finished is the existing heard (mark-only)', () => { expect(seenBody('finished')).toEqual({ action: 'heard' }); expect(seenBody('skipped')).toEqual({ action: 'skipped' }); expect(seenRequest('w', 'picked').path).toBe('/v1/planets/saturn/orbs/w/picked'); expect(seenRequest('w', 'finished').path).toMatch(/\/heard$/); expect(seenRequest('w', 'skipped').body).toEqual({ action: 'skipped' }); });
+});
+
+describe('flag', () => {
+  const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
+  it('closed by default; ?saturn=1 opens and sticks; ?saturn=0 closes; the build env opens', () => {
+    const st = mem(); expect(saturnPlayOn({ search: '', store: st, env: '' })).toBe(false); expect(saturnPlayOn({ search: '?saturn=1', store: st, env: '' })).toBe(true); expect(saturnPlayOn({ search: '', store: st, env: '' })).toBe(true); expect(saturnPlayOn({ search: '?saturn=0', store: st, env: '' })).toBe(false); expect(saturnPlayOn({ search: '', store: mem(), env: '1' })).toBe(true);
+  });
+  it('wrapPi', () => { expect(wrapPi(Math.PI * 2.5)).toBeCloseTo(Math.PI / 2, 6); expect(wrapPi(-Math.PI * 2.5)).toBeCloseTo(-Math.PI / 2, 6); });
+});

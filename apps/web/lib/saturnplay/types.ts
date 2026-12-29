@@ -1,0 +1,27 @@
+// The web's copy of the core's Saturn orb feed shapes (packages/core-types/src/saturn.ts; the web does not depend on that package, so this is declared here, like lib/avatar/spec.ts).
+import type { AvatarSpec } from '@/lib/avatar/spec';
+import type { GenreId } from './config';
+
+export type OrbSource = 'friend' | 'oshi' | 'recent';
+export type Orb = {
+  workId: string; source: OrbSource;
+  author: { userId: string; displayName: string; avatarSpec: AvatarSpec | null };
+  genre: GenreId; durationSec: number; postedAt: number; flyUntil: number; sizeClass: 1 | 2 | 3; mediaUrl: string;
+};
+export type OrbRow = { rowId: string; orbs: Orb[] };
+export type OrbPage = { rows: OrbRow[]; cursor: string | null };
+export type HeardResult = { collected: boolean; already: boolean; reason?: 'BAG_FULL' | 'SAVED_LIMIT' };
+/** picked = the orb was driven into (play starts); finished = the voice reached its end; skipped = swiped away */
+export type SeenAction = 'picked' | 'finished' | 'skipped';
+
+/** where the scene gets its voices: the core (real) or a deterministic fake (the lab) */
+export interface SaturnSource {
+  mode: 'fake' | 'real';
+  nextRows(cursor: string | null, rows: number): Promise<OrbPage>;
+  /** remember only (picked / finished / skipped): never collects */
+  seen(workId: string, action: SeenAction): Promise<void>;
+  /** the explicit second tap (valid from pick on): put it into Bluena (POST …/orbs/:workId/collect) */
+  collect(workId: string): Promise<HeardResult>;
+  getOshi(): Promise<GenreId[]>;
+  putOshi(ids: GenreId[]): Promise<GenreId[]>;
+}

@@ -1,0 +1,43 @@
+// The real source: the core's Saturn routes (apps/core/src/saturn, contract final in f84e11b1c). Closed behind SATURN_ENABLED on the core (PLANET_NOT_OPEN until the owner opens it); collect also needs COLLECT_CORE_ENABLED.
+//   GET  /v1/planets/saturn/orbs?mode=home&rows=&cursor=       POST /v1/planets/saturn/orbs/:workId/seen {action}
+//   POST /v1/planets/saturn/orbs/:workId/collect (the explicit tap; contract being adjusted by the core lane: valid shortly after pick)
+//   GET/PUT /v1/me/saturn/oshi-genres
+import { coreRequest } from '@/lib/core/request';
+import { avatarSpecOf } from '@/lib/avatar/spec';
+import { SATURN_GENRES_LOCAL, type GenreId } from './config';
+import type { HeardResult, Orb, OrbPage, SaturnSource, SeenAction } from './types';
+
+const GENRES = new Set<string>(SATURN_GENRES_LOCAL.map((g) => g.id));
+type RawOrb = { workId: string; source: Orb['source']; author: { userId: string; displayName: string; avatarSpec: Record<string, unknown> | null }; genre: string; durationSec: number; postedAt: number; flyUntil: number; sizeClass: 1 | 2 | 3; mediaUrl: string };
+export type CoreOrbFeed = { rows: { rowId: string; orbs: RawOrb[] }[]; cursor: string | null };
+
+/** pure: the DTO to the scene's shapes (unknown genre -> dropped, an avatar spec the web cannot draw -> null = the silhouette) */
+export function mapFeed(f: CoreOrbFeed): OrbPage {
+  return { cursor: f.cursor, rows: f.rows.map((r) => ({ rowId: r.rowId, orbs: r.orbs.filter((o) => GENRES.has(o.genre)).map((o) => ({ workId: o.workId, source: o.source, author: { userId: o.author.userId, displayName: o.author.displayName, avatarSpec: o.author.avatarSpec ? avatarSpecOf(o.author.avatarSpec as Parameters<typeof avatarSpecOf>[0]) : null }, genre: o.genre as GenreId, durationSec: o.durationSec, postedAt: o.postedAt, flyUntil: o.flyUntil, sizeClass: o.sizeClass, mediaUrl: o.mediaUrl })) })).filter((r) => r.orbs.length > 0) };
+}
+/** what the app tells the core about an orb: finished maps to the existing `heard` (mark-only) until the core lane's `picked` / `finished` lands */
+export const seenBody = (a: SeenAction): { action: string } => ({ action: a === 'finished' ? 'heard' : a });
+/** the core's final contract (2026-12-29): POST …/picked the moment the orb is picked (plays at once, consumed, never collects); …/heard on the end (optional); …/seen {skipped} on a skip; …/collect on the explicit tap */
+export const seenRequest = (id: string, a: SeenAction): { path: string; body?: { action: string } } => a === 'picked' ? { path: `/v1/planets/saturn/orbs/${id}/picked` } : a === 'finished' ? { path: `/v1/planets/saturn/orbs/${id}/heard` } : { path: `/v1/planets/saturn/orbs/${id}/seen`, body: { action: 'skipped' } };
+
+export type CoreSourceOpts = { fetchImpl?: typeof fetch; devUser?: () => string | null };
+export function coreSource(o: CoreSourceOpts = {}): SaturnSource {
+  const opt = { fetchImpl: o.fetchImpl, devUser: o.devUser };
+  return {
+    mode: 'real',
+    async nextRows(cursor, rows) {
+      const q = new URLSearchParams({ mode: 'home', rows: String(Math.max(1, Math.min(6, rows))) }); if (cursor) q.set('cursor', cursor);
+      const r = await coreRequest<CoreOrbFeed>('GET', `/v1/planets/saturn/orbs?${q}`, undefined, opt);
+      if (!r.ok) throw Object.assign(new Error(r.error.code), { code: r.error.code, status: r.error.status });
+      return mapFeed(r.value);
+    },
+    async seen(id, action) { const q = seenRequest(id, action); await coreRequest('POST', q.path, q.body ?? {}, opt); },
+    async collect(id): Promise<HeardResult> {
+      const r = await coreRequest<HeardResult>('POST', `/v1/planets/saturn/orbs/${id}/collect`, {}, opt);
+      if (!r.ok) throw Object.assign(new Error(r.error.code), { code: r.error.code, status: r.error.status });
+      return r.value;
+    },
+    async getOshi() { const r = await coreRequest<{ genres: GenreId[] }>('GET', '/v1/me/saturn/oshi-genres', undefined, opt); return r.ok ? r.value.genres : []; },
+    async putOshi(ids) { const r = await coreRequest<{ genres: GenreId[] }>('PUT', '/v1/me/saturn/oshi-genres', { genres: ids }, opt); if (!r.ok) throw Object.assign(new Error(r.error.code), { code: r.error.code }); return r.value.genres; },
+  };
+}
