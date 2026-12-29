@@ -1,0 +1,46 @@
+[
+ {
+  "flipPct": 13.1,
+  "v": "BEFORE (rev 7)",
+  "a": "dog",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 5,
+  "pct": 0.18,
+  "maxDepth": 0.043,
+  "byPart": {
+   "hem": {
+    "n": 5,
+    "max": 0.04325915569518768
+   },
+   "hiddenInJelly": {
+    "n": 361,
+    "max": 0
+   }
+  }
+ },
+ {
+  "flipPct": 13.1,
+  "v": "AFTER",
+  "a": "dog",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 39,
+  "pct": 1.39,
+  "maxDepth": 0.109,
+  "byPart": {
+   "hem": {
+    "n": 37,
+    "max": 0.0432592054955549
+   },
+   "boot": {
+    "n": 2,
+    "max": 0.10912959769618011
+   },
+   "hiddenInJelly": {
+    "n": 469,
+    "max": 0
+   }
+  }
+ }
+]

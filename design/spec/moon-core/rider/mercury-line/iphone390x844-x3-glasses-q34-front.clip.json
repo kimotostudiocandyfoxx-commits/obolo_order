@@ -1,0 +1,150 @@
+[
+ {
+  "flipPct": 13.1,
+  "v": "",
+  "a": "dog",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 39,
+  "pct": 1.39,
+  "maxDepth": 0.109,
+  "byPart": {
+   "hem": {
+    "n": 37,
+    "max": 0.0432592054955549
+   },
+   "boot": {
+    "n": 2,
+    "max": 0.10912959769618011
+   },
+   "hiddenInJelly": {
+    "n": 469,
+    "max": 0
+   }
+  }
+ },
+ {
+  "flipPct": 2.9,
+  "v": "",
+  "a": "cat",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {
+   "hiddenInJelly": {
+    "n": 1265,
+    "max": 0
+   }
+  }
+ },
+ {
+  "flipPct": 9.7,
+  "v": "",
+  "a": "rabbit",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {
+   "hiddenInJelly": {
+    "n": 480,
+    "max": 0
+   }
+  }
+ },
+ {
+  "flipPct": 10.7,
+  "v": "",
+  "a": "sheep",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {
+   "hiddenInJelly": {
+    "n": 224,
+    "max": 0
+   }
+  }
+ },
+ {
+  "flipPct": 4.4,
+  "v": "",
+  "a": "wolf",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 31,
+  "pct": 0.75,
+  "maxDepth": 0.121,
+  "byPart": {
+   "tail": {
+    "n": 20,
+    "max": 0.11214831328714038
+   },
+   "hem": {
+    "n": 11,
+    "max": 0.1207000566698176
+   },
+   "hiddenInJelly": {
+    "n": 1030,
+    "max": 0
+   }
+  }
+ },
+ {
+  "flipPct": 6.8,
+  "v": "",
+  "a": "deer",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {
+   "hiddenInJelly": {
+    "n": 386,
+    "max": 0
+   }
+  }
+ },
+ {
+  "flipPct": 6.6,
+  "v": "",
+  "a": "hamster",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {
+   "hiddenInJelly": {
+    "n": 558,
+    "max": 0
+   }
+  }
+ },
+ {
+  "flipPct": 7,
+  "v": "",
+  "a": "koala",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 29,
+  "pct": 1.26,
+  "maxDepth": 0.045,
+  "byPart": {
+   "hem": {
+    "n": 29,
+    "max": 0.045403472650739345
+   },
+   "hiddenInJelly": {
+    "n": 444,
+    "max": 0
+   }
+  }
+ }
+]
