@@ -1,0 +1,32 @@
+dog      forward  frames 25 bad 0 (0%) worst mn 0.82 mx 1.13 flips 0 pen 104  bad@ 
+dog      side     frames 25 bad 0 (0%) worst mn 1 mx 1 flips 0 pen 164  bad@ 
+dog      diag     frames 25 bad 0 (0%) worst mn 0.91 mx 1.06 flips 0 pen 98  bad@ 
+dog      salute   frames 25 bad 0 (0%) worst mn 0.6 mx 1.27 flips 0 pen 36  bad@ 
+cat      forward  frames 25 bad 0 (0%) worst mn 0.73 mx 1.09 flips 0 pen 92  bad@ 
+cat      side     frames 25 bad 0 (0%) worst mn 1 mx 1 flips 0 pen 172  bad@ 
+cat      diag     frames 25 bad 0 (0%) worst mn 0.87 mx 1.04 flips 0 pen 80  bad@ 
+cat      salute   frames 25 bad 6 (24%) worst mn 0.41 mx 1.17 flips 0 pen 44  bad@ 1.9,2,2.1,2.2,2.3,2.4
+rabbit   forward  frames 25 bad 0 (0%) worst mn 0.81 mx 1.12 flips 0 pen 152  bad@ 
+rabbit   side     frames 25 bad 0 (0%) worst mn 1 mx 1 flips 0 pen 132  bad@ 
+rabbit   diag     frames 25 bad 0 (0%) worst mn 0.91 mx 1.06 flips 0 pen 108  bad@ 
+rabbit   salute   frames 25 bad 0 (0%) worst mn 0.57 mx 1.25 flips 0 pen 24  bad@ 
+wolf     forward  frames 25 bad 0 (0%) worst mn 0.76 mx 1.11 flips 1 pen 76  bad@ 
+wolf     side     frames 25 bad 0 (0%) worst mn 1 mx 1 flips 0 pen 152  bad@ 
+wolf     diag     frames 25 bad 0 (0%) worst mn 0.89 mx 1.05 flips 0 pen 48  bad@ 
+wolf     salute   frames 25 bad 2 (8%) worst mn 0.51 mx 1.22 flips 0 pen 16  bad@ 2.3,2.4
+deer     forward  frames 25 bad 0 (0%) worst mn 0.85 mx 1.14 flips 0 pen 140  bad@ 
+deer     side     frames 25 bad 0 (0%) worst mn 1 mx 1 flips 0 pen 156  bad@ 
+deer     diag     frames 25 bad 0 (0%) worst mn 0.93 mx 1.07 flips 0 pen 124  bad@ 
+deer     salute   frames 25 bad 0 (0%) worst mn 0.67 mx 1.3 flips 0 pen 32  bad@ 
+hamster  forward  frames 25 bad 0 (0%) worst mn 0.82 mx 1.14 flips 0 pen 148  bad@ 
+hamster  side     frames 25 bad 0 (0%) worst mn 1 mx 1 flips 0 pen 112  bad@ 
+hamster  diag     frames 25 bad 0 (0%) worst mn 0.92 mx 1.07 flips 0 pen 76  bad@ 
+hamster  salute   frames 25 bad 0 (0%) worst mn 0.59 mx 1.3 flips 0 pen 12  bad@ 
+koala    forward  frames 25 bad 0 (0%) worst mn 0.83 mx 1.14 flips 0 pen 112  bad@ 
+koala    side     frames 25 bad 0 (0%) worst mn 1 mx 1 flips 0 pen 160  bad@ 
+koala    diag     frames 25 bad 0 (0%) worst mn 0.93 mx 1.07 flips 0 pen 144  bad@ 
+koala    salute   frames 25 bad 0 (0%) worst mn 0.61 mx 1.28 flips 0 pen 36  bad@ 
+fox      forward  frames 25 bad 0 (0%) worst mn 0.74 mx 1.1 flips 0 pen 100  bad@ 
+fox      side     frames 25 bad 0 (0%) worst mn 1 mx 1 flips 0 pen 184  bad@ 
+fox      diag     frames 25 bad 0 (0%) worst mn 0.88 mx 1.05 flips 0 pen 108  bad@ 
+fox      salute   frames 25 bad 4 (16%) worst mn 0.46 mx 1.16 flips 0 pen 20  bad@ 2.1,2.2,2.3,2.4
