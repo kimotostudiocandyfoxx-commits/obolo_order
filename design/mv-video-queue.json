@@ -6626,12 +6626,67 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "M46",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/s1-tp-calm3-c.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] The teacher, a gray-haired middle-aged man in a beige sweater vest, brown tie and white shirt with rolled sleeves, holding a green book, stands in the centre of the frame in front of a green chalkboard, one open hand extended toward the viewer's left. [Action] He speaks calmly, nodding once and moving his open hand slightly as if offering the floor to someone off-frame. [Camera] One very slow push-in, ending about 6% closer; his whole head stays inside the frame. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M47",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/s1-tp-call2-c.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] The teacher, a gray-haired middle-aged man in a beige sweater vest, brown tie and white shirt with rolled sleeves, holding a green book, stands at the front beside the lectern in a sunlit classroom facing the closed door at the right; a few students in the foreground are seen from behind. [Action] He calls toward the closed door with his arm extended; the students at the bottom of the frame turn their heads a little toward the door; the door stays closed. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "M48",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/s1-tp-door-i2-closed.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] A sunlit classroom seen from behind the students, with the teacher standing at the front by the lectern; the wooden sliding door at the right is closed. [Action] In the first two seconds the door slides open, bright light floods in and a woman's silhouette stands in the doorway; the students in the foreground stay still, only their hair moves slightly. Mouths stay closed. [Camera] Locked-off camera. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "last": "design/mv-art/out/mikiemv/ac/s1-tp-door-i2-a.jpg",
+   "draft": true
+  },
+  {
+   "id": "O23",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw-26-bust.jpg",
+   "duration": 4,
+   "prompt": "Hand-painted oil/gouache animated film, a moving painting: keep the brush strokes, canvas texture, colours and lighting of the first frame. Not live-action, not 3D CG. [Subjects] A low-angle bust-up of Mikie, an older woman with wavy dark shoulder-length hair and round black sunglasses, navy blazer, pink blouse, pearl necklace, at a school gate with pink cherry blossoms and sun rays behind her; a gatling gun at the lower left and a chrome J-hook at the lower right. Mikie wears round black sunglasses that stay on; her right forearm is a gatling gauntlet and her left forearm a chrome J-hook, never human hands; she keeps her mouth closed. [Action] She stays still and confident, only her hair and the blossom petals drifting in the wind. Mouths stay closed. [Camera] One slow push-in, ending about 8% closer; her whole head stays inside the frame. Faces, hairstyles and costumes stay exactly as in the first frame. No new people or objects, no cuts, no text, no flicker, no exaggerated expressions.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "M43",
-  "M44"
+  "M46",
+  "M47",
+  "M48",
+  "O23"
  ]
 }

@@ -204,13 +204,14 @@ OPSTORY = [(0.0,'hw2-01-aerial'),(2.40,'hw2-02-car-n'),(4.43,'hw2-04-tracking-n3
   (7.25,'TITLE'),(8.70,'hw2-02-gate-n-arm'),(11.40,'hw2-07-hokkaido'),(13.90,'hw-09-neon-low-arm'),(16.70,'hw-08-neon-crane-arm'),
   (19.50,'hw-12-necklace-party'),(21.40,'hw2-16-party-in-arm'),(22.56,'hw2-19-monday-a-k2'),(23.30,'hw2-19-monday-bust2'),(24.20,'hw-13-drive'),(25.22,'hw2-14-leap-k'),
   (26.50,'hw-16-run-k'),(27.90,'hw2-26-run3'),(29.20,'hw2-28-run4-k'),
-  (30.50,'hw-24-line-arm'),(34.44,'hw-22-park-arm'),(36.50,'hw2-38-lead-arm'),(38.10,'hw-26-pose-arm'),(44.10,'hw-27-gate-arm')]
+  (30.50,'hw-24-line-arm'),(34.44,'hw-22-park-arm'),(36.50,'hw2-38-lead-arm'),(37.10,'hw-26-bust'),(38.10,'hw-26-pose-arm'),(44.10,'hw-27-gate-arm')]
 # M-R526: cuts placed on the sung words (title on the first "MIKIE DRILL", Hokkaido on the birthplace line, party on "party e GO",
 # Monday on "getsuyoubi", kids' dance on "naku ko mo yokoyure", school gate on "maniatta")
 if os.environ.get('OPSTORY', '1') == '1': OPSHOTS = OPSTORY
 _OPN = ['hw2-01-aerial','hw2-02-car-n','hw2-04-tracking-n3-arm','hw2-05-hero-walk-n-arm','hw2-02-gate-n-arm','hw-08-neon-crane-arm','hw2-07-hokkaido','hw-09-neon-low-arm','hw-13-drive','hw-12-necklace-party','hw2-party-b-k-arm','hw2-16-party-in-arm','hw2-19-monday-a-k2','hw2-14-leap-k','hw-16-run-k','hw2-26-run3','hw-19-gym-top-arm','hw2-28-run4-k','hw-24-line-arm','hw-22-park-arm','hw2-38-lead-arm','hw-26-pose-arm','hw-27-gate-arm']
 OPVID = {n: '/home/user/obolo_order/design/mv-art/video/O%02d.mp4' % (i + 1) for i, n in enumerate(_OPN)}
 OPVID['hw-09-neon-low-arm'] = '/home/user/obolo_order/design/mv-art/video/O08b.mp4'
+OPVID['hw-26-bust'] = '/home/user/obolo_order/design/mv-art/video/O23.mp4'
 OPVID['hw2-19-monday-bust2'] = '/home/user/obolo_order/design/mv-art/video/O13b.mp4'   # M-R603 ソファ寄り（油絵版）
 for _n, _i in (('hw-22-park-arm', 'O20c'), ('hw-24-line-arm', 'O19c'), ('hw-26-pose-arm', 'O22c')): OPVID[_n] = f'/home/user/obolo_order/design/mv-art/video/{_i}.mp4'   # ミキエは棒立ち、周りが踊る版（M-R556）
 for _n in ('hw-09-neon-low-arm', 'hw-22-park-arm', 'hw-24-line-arm', 'hw-26-pose-arm'):   # 作り直した版がまだ無いときは、元のクリップを使う
