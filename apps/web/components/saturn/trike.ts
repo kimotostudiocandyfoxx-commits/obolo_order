@@ -8,6 +8,8 @@ import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
 import { TRIKE_LEN } from '@/lib/saturnplay/config';
+import { loadTrike } from '@/lib/saturn/trike';
+import { createTrikeMount } from '@/lib/rider/trikeMount';
 
 const wheelTex = (): THREE.CanvasTexture => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!; g.fillStyle = '#2d2438'; g.fillRect(0, 0, 128, 128); for (let r = 12; r < 62; r += 2.6) { g.strokeStyle = r % 5 < 2.6 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.25)'; g.lineWidth = 1; g.beginPath(); g.arc(64, 64, r, 0, 7); g.stroke(); } const gr = g.createConicGradient(0, 64, 64); ['#ffd3e8', '#d3f0ff', '#e9ffd8', '#fff2c4', '#ffd3e8'].forEach((s, i) => gr.addColorStop(i / 4, s)); g.fillStyle = gr; g.beginPath(); g.arc(64, 64, 24, 0, 7); g.fill(); g.fillStyle = '#d9ad4b'; g.beginPath(); g.arc(64, 64, 5, 0, 7); g.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 export type PlaceholderTrike = { root: THREE.Group; lean: THREE.Group; body: THREE.Mesh; wheels: THREE.Group[]; update(dt: number, speed: number): void; dispose(): void };
@@ -36,13 +38,19 @@ function placeholderMount(t: PlaceholderTrike): Mount {
   t.root.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(t.body);
   return { bati, form: 'jupiter', root: t.root, seatNode, box, width: 0.79, length: 1.0, bodyMeshes: [t.body], unit: 1 } as unknown as Mount;
 }
-export type TrikeRider = { trike: PlaceholderTrike; rider: Rider | null; root: THREE.Group; update(dt: number, speed: number): void; ready: Promise<boolean>; dispose(): void };
-/** the user's animal on the trike; the trike shows at once, the rider when its model has loaded */
+export type TrikeRider = { root: THREE.Group; /** lean the whole trike + rider into a curve (rotation.z) */ lean: THREE.Group; rider: Rider | null; update(dt: number, speed: number): void; ready: Promise<boolean>; /** 'glb' = the asset lane's Tripo body, 'placeholder' = procedural */ kind(): 'glb' | 'placeholder' | 'loading'; dispose(): void };
+/** the user's animal on the trike. The GLB trike of the asset lane (lib/saturn/trike.ts + lib/rider/trikeMount.ts) when it loads, else the procedural placeholder; the rider appears when its model has loaded. */
 export function loadTrikeRider(animal: ProfileAnimalId, colour: MemberColorId, look: LookId | null, noRider = false): TrikeRider {
-  const trike = buildPlaceholderTrike(); const root = new THREE.Group(); root.name = 'trikeRider'; trike.root.scale.setScalar(TRIKE_LEN); root.add(trike.root);
-  const o: TrikeRider = { trike, rider: null, root, update(dt, speed) { trike.update(dt, speed); o.rider?.update(dt); }, dispose() { o.rider?.dispose(); trike.dispose(); }, ready: Promise.resolve(false) };
-  if (noRider) return o;
-  const mount = placeholderMount(trike);
-  o.ready = createRider(animal, colour, look, mount, { lift: 0.0, seatZ: 0.5, tune: { footL: [0.16, 0.3], footR: [-0.16, 0.3] } }).then((r) => { o.rider = r; return true; }).catch((e) => { console.warn('saturn: the rider could not be loaded', e); return false; });
+  const root = new THREE.Group(); root.name = 'trikeRider'; const lean = new THREE.Group(); root.add(lean); lean.scale.setScalar(TRIKE_LEN);
+  let upd: (dt: number, speed: number) => void = () => undefined; let disp: () => void = () => undefined; let kind: 'glb' | 'placeholder' | 'loading' = 'loading';
+  const o: TrikeRider = { root, lean, rider: null, kind: () => kind, update(dt, speed) { upd(dt, speed); o.rider?.update(dt); }, dispose() { o.rider?.dispose(); disp(); }, ready: Promise.resolve(false) };
+  o.ready = (async () => {
+    let mount: Mount;
+    try { const t = await loadTrike(); lean.add(t.root); mount = createTrikeMount(t); upd = (dt, sp) => t.update(dt, sp); disp = () => t.dispose(); kind = 'glb'; }
+    catch (e) { console.warn('saturn: the GLB trike could not be loaded, using the placeholder', e); const t = buildPlaceholderTrike(); lean.add(t.root); mount = placeholderMount(t); upd = (dt, sp) => t.update(dt, sp); disp = () => t.dispose(); kind = 'placeholder'; }
+    if (noRider) return false;
+    try { o.rider = await createRider(animal, colour, look, mount, kind === 'placeholder' ? { lift: 0.0, seatZ: 0.5, tune: { footL: [0.16, 0.3], footR: [-0.16, 0.3] } } : {}); return true; }
+    catch (e) { console.warn('saturn: the rider could not be loaded', e); return false; }
+  })();
   return o;
 }

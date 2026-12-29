@@ -10,7 +10,7 @@ import type { LookId } from '@/lib/profile/looksOverlay';
 import { ALL_PLATES, CAM, MY_PLATE, OSHI_PLATES, PLAY, START_POS, TRIKE_LEN, genreOf, type GenreId, type Plate } from '@/lib/saturnplay/config';
 import { createDrive, driveTo, leave, nudgeLane, setLane, updateDrive } from '@/lib/saturnplay/drive';
 import { createCamera, stepCamera } from '@/lib/saturnplay/cameraDirector';
-import { afterCard, createPlan, pushRows, returnOrb, updatePlan } from '@/lib/saturnplay/orbPlan';
+import { afterCard, createPlan, pushRows, queuedFor, returnOrb, updatePlan } from '@/lib/saturnplay/orbPlan';
 import { audioPlaying, canCollect, cardAlpha, collectResult, createVoice, endVoice, failVoice, openVoice, progressOf, skipVoice, takeFx, tapCollect, tickVoice } from '@/lib/saturnplay/voiceFlow';
 import { fakeAudioUrl } from '@/lib/saturnplay/fakeFeed';
 import { swipeLaneStep, tapLaneStep } from '@/lib/saturnplay/lanes';
@@ -33,7 +33,7 @@ export function SaturnPlay(p: SaturnPlayProps) {
     const el = host.current!; let disposed = false; let raf = 0;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!p.manual }); const dpr = Math.min(window.devicePixelRatio || 1, p.maxDpr ?? 2); renderer.setPixelRatio(dpr); renderer.outputColorSpace = THREE.SRGBColorSpace; el.prepend(renderer.domElement); const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
     const skyTex = new THREE.TextureLoader().load(p.skyUrl ?? '/saturn/saturn-sky.webp'); skyTex.colorSpace = THREE.SRGBColorSpace; skyTex.anisotropy = 4; skyTex.wrapS = THREE.MirroredRepeatWrapping;
-    const world = createWorld(skyTex); if (p.mood === 'evening') world.setMood('evening');
+    const world = createWorld(skyTex); if (p.mood === 'evening') world.setMood('evening'); void world.useGlb();
     const camera = new THREE.PerspectiveCamera(CAM.sky.fov, 0.46, 0.3, 1600); const orbs = createOrbField(); world.scene.add(orbs.group);
     const tr = loadTrikeRider(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(tr.root);
     const drive = createDrive(START_POS, Math.PI); const cam = createCamera(); const plan = createPlan(); const voice = createVoice();
@@ -42,7 +42,7 @@ export function SaturnPlay(p: SaturnPlayProps) {
     const byId = (id: string | null) => ALL_PLATES.find((x) => x.id === id) ?? null;
     const resize = () => { const r = el.getBoundingClientRect(); const w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
     resize(); const ro = new ResizeObserver(resize); ro.observe(el);
-    const refill = () => { if (G.feedBusy || G.feedDone || disposed) return; if (plan.queue.length + plan.rows.length >= 4) return; G.feedBusy = true; void p.source.nextRows(G.cursor, 3).then((pg) => { pushRows(plan, pg.rows); G.cursor = pg.cursor; if (!pg.cursor) G.feedDone = true; }).catch((e: { code?: string }) => { G.feedDone = true; if (e?.code === 'PLANET_NOT_OPEN' || e?.code === 'FEATURE_DISABLED') G.closed = true; }).finally(() => { G.feedBusy = false; }); };
+    const refill = () => { if (G.feedBusy || G.feedDone || disposed) return; const need = plan.plate?.genre ? queuedFor(plan, plan.plate.genre) + plan.rows.length * 3 : plan.queue.length + plan.rows.length; if (need >= 4) return; G.feedBusy = true; void p.source.nextRows(G.cursor, 3).then((pg) => { pushRows(plan, pg.rows); G.cursor = pg.cursor; if (!pg.cursor) G.feedDone = true; }).catch((e: { code?: string }) => { G.feedDone = true; if (e?.code === 'PLANET_NOT_OPEN' || e?.code === 'FEATURE_DISABLED') G.closed = true; }).finally(() => { G.feedBusy = false; }); };
     void p.source.getOshi().then((g) => { G.oshi = g; setOshi(g); }).catch(() => undefined);
     // one audio element, unlocked by the first touch so iOS lets the later automatic plays through
     const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
@@ -73,7 +73,7 @@ export function SaturnPlay(p: SaturnPlayProps) {
       tickVoice(voice, dt, G.audioOn && G.audio && !G.audio.paused ? G.audio.currentTime : undefined, G.audioOn && G.audio ? G.audio.duration : undefined); runFx(); refill();
       const inside = ALL_PLATES.some((q) => Math.hypot(d.x - q.cx, d.z - q.cz) < q.R); G.y += ((inside ? PLATE_TOP : 0) - G.y) * Math.min(1, dt * 10);
       const leanT = Math.max(-1, Math.min(1, -d.yawRate / 0.45)) * (8 * Math.PI / 180); G.lean += (leanT - G.lean) * Math.min(1, dt * 4);
-      tr.root.position.set(d.x, G.y, d.z); tr.root.rotation.y = d.heading; tr.trike.lean.rotation.z = G.lean; tr.update(dt, d.speed / TRIKE_LEN);
+      tr.root.position.set(d.x, G.y, d.z); tr.root.rotation.y = d.heading; tr.lean.rotation.z = G.lean; tr.update(dt, d.speed / TRIKE_LEN);
       const rr = plate ? Math.hypot(d.x - plate.cx, d.z - plate.cz) : 0; const out = stepCamera(G.cam, { dt, onPlate, plate: G.lastPlate, reduced: G.reduced, trike: { x: d.x, z: d.z, heading: d.heading, yawRate: d.yawRate, r: rr, lateral: G.lastPlate ? rr - G.lastPlate.rMid : 0 } }); G.lastOut = out;
       camera.position.set(out.pos.x, out.pos.y, out.pos.z); camera.lookAt(out.look.x, out.look.y, out.look.z); if (out.roll) camera.rotateZ(out.roll); if (Math.abs(camera.fov - out.fov) > 1e-3) { camera.fov = out.fov; camera.updateProjectionMatrix(); }
       world.fog.near = out.fogNear; world.fog.far = out.fogFar;
@@ -110,7 +110,7 @@ export function SaturnPlay(p: SaturnPlayProps) {
     const w = window as unknown as { __saturn?: SaturnApi };
     w.__saturn = {
       step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n; i++) tick(1 / hz); draw(); pushUi(false); },
-      state: () => ({ mode: G.drive.mode, plateId: G.drive.plateId, theta: G.drive.theta, r: G.drive.r, speed: G.drive.speed, lane: G.drive.lane, laneCur: G.drive.laneCur, x: G.drive.x, z: G.drive.z, heading: G.drive.heading, camT: G.lastOut?.t ?? 0, camY: G.lastOut?.pos.y ?? 0, fov: G.lastOut?.fov ?? 0, roll: G.lastOut?.roll ?? 0, veil: G.lastOut?.veil ?? 0, phase: voice.phase, orb: voice.orb?.workId ?? null, elapsed: voice.elapsed, duration: voice.duration, canCollect: canCollect(voice), result: voice.result, rows: plan.rows.length, queue: plan.queue.length, feedDone: G.feedDone, toast: G.toast?.text ?? null, reduced: G.reduced, oshi: G.oshi, time: G.time, riderReady: !!tr.rider, icons: orbs.stats(), sheet: G.sheet }),
+      state: () => ({ mode: G.drive.mode, plateId: G.drive.plateId, theta: G.drive.theta, r: G.drive.r, speed: G.drive.speed, lane: G.drive.lane, laneCur: G.drive.laneCur, x: G.drive.x, z: G.drive.z, heading: G.drive.heading, camT: G.lastOut?.t ?? 0, camY: G.lastOut?.pos.y ?? 0, fov: G.lastOut?.fov ?? 0, roll: G.lastOut?.roll ?? 0, veil: G.lastOut?.veil ?? 0, phase: voice.phase, orb: voice.orb?.workId ?? null, elapsed: voice.elapsed, duration: voice.duration, canCollect: canCollect(voice), result: voice.result, rows: plan.rows.length, queue: plan.queue.length, feedDone: G.feedDone, toast: G.toast?.text ?? null, reduced: G.reduced, oshi: G.oshi, time: G.time, riderReady: !!tr.rider, trike: tr.kind(), house: world.glb(), icons: orbs.stats(), sheet: G.sheet }),
       run: () => press('run'), leave: () => press('leave'), lane: (d) => { nudgeLane(G.drive, d); }, setLaneTo: (u) => setLane(G.drive, u), hold: (b) => { G.hold = b; }, tapCard: () => press('collect'), skip: () => press('skip'), openSheet: (g) => { G.sheet = g; pushUi(false); }, goOshi: (g) => press('goOshi', g), setReduced: (b) => press('reduced', b),
       stats: () => ({ ...stats, orbs: orbs.stats(), draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, dpr }),
       log: () => (p.source as unknown as { log?: unknown }).log ?? null,

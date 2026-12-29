@@ -19,6 +19,14 @@ export function lanesFor(n: number, rowNo: number): Lane[] {
   return base[rowNo % 3].slice(0, n);
 }
 export type PlanIn = { dt: number; plate: Plate | null; onPlate: boolean; theta: number; laneCur: number; paused: boolean; /** card open or confirm showing */ };
+/** how many queued orbs a record can use: My Record any, a favourite record only its genre */
+export const queuedFor = (p: OrbPlan, genre: string | null) => p.queue.reduce((n, r) => n + r.orbs.filter((o) => !genre || o.genre === genre).length, 0);
+/** take the next row for a record: My Record = the next row as it came; a favourite record = up to 3 orbs of its genre from anywhere in the queue (the others stay) */
+export function takeRow(p: OrbPlan, genre: string | null): OrbRow | null {
+  if (!genre) return p.queue.shift() ?? null;
+  const got: Orb[] = []; for (const r of p.queue) { const keep: Orb[] = []; for (const o of r.orbs) (o.genre === genre && got.length < 3 ? got : keep).push(o); r.orbs = keep; }
+  p.queue = p.queue.filter((r) => r.orbs.length > 0); return got.length ? { rowId: 'g-' + got[0].workId, orbs: got } : null;
+}
 export type PlanEvents = { spawned: string[]; picked: { rowId: string; orb: Orb } | null; dry: boolean };
 
 export function updatePlan(p: OrbPlan, i: PlanIn): PlanEvents {
@@ -34,15 +42,15 @@ export function updatePlan(p: OrbPlan, i: PlanIn): PlanEvents {
   for (const r of p.rows) for (const o of r.orbs) { if (o.state === 'taken' || o.state === 'drift') { o.t += dt; if (o.t >= (o.state === 'taken' ? PLAY.pickSecs : PLAY.driftSecs)) o.state = 'gone'; } }
   p.rows = p.rows.filter((r) => r.orbs.some((o) => o.state !== 'gone'));
   if (p.picked && !p.rows.includes(p.picked.row)) p.picked = null;
-  if (!p.plate) return ev;
+  if (!p.plate) { ev.dry = false; return ev; }
   const plate = p.plate; p.cooldown = Math.max(0, p.cooldown - dt);
   // spawn
-  const arc = (PLAY.spawnAhead) / plate.rMid; const gap = PLAY.rowGap / plate.rMid;
+  const circ = Math.PI * 2 * plate.rMid; const ahead = Math.min(PLAY.spawnAhead, circ * 0.6); const arc = ahead / plate.rMid; const gap = Math.min(PLAY.rowGap, circ * 0.5) / plate.rMid; const maxRows = plate.kind === 'oshi' ? 1 : PLAY.maxRows;
   const live = p.rows.filter((r) => r.orbs.some((o) => o.state === 'idle'));
-  if (!i.paused && p.cooldown <= 0 && !p.picked && live.length < PLAY.maxRows && p.queue.length) {
+  if (!i.paused && p.cooldown <= 0 && !p.picked && live.length < maxRows && queuedFor(p, plate.genre) > 0) {
     const far = live.reduce((m, r) => Math.max(m, wrapPi(r.alpha - i.theta)), -1e9);
     const alpha = live.length ? wrap2Pi(i.theta + Math.max(arc, far + gap)) : wrap2Pi(i.theta + arc);
-    const row = p.queue.shift()!; const lanes = lanesFor(row.orbs.length, p.rowNo++);
+    const row = takeRow(p, plate.genre)!; const lanes = lanesFor(row.orbs.length, p.rowNo++);
     const ar: AliveRow = { rowId: row.rowId, alpha, orbs: row.orbs.map((o, k) => ({ orb: o, lane: lanes[k], state: 'idle' as OrbState, t: 0, appear: 0, phase: (hash(o.workId) % 628) / 100 })) };
     p.rows.push(ar); ev.spawned.push(row.rowId);
   }
@@ -60,7 +68,7 @@ export function updatePlan(p: OrbPlan, i: PlanIn): PlanEvents {
     // a row that was passed without anything happening (the trike was paused / coasted past): fade it, back to the queue
     if (!p.picked && dU < -8) { for (const o of r.orbs) if (o.state === 'idle') { p.queue.unshift({ rowId: r.rowId + 'r', orbs: [o.orb] }); o.state = 'gone'; } }
   }
-  ev.dry = !p.queue.length && !p.rows.length;
+  ev.dry = queuedFor(p, plate.genre) === 0 && !p.rows.length;
   return ev;
 }
 /** a card closed: the next row waits ~2 s */

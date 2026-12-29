@@ -38,7 +38,7 @@ export const PLAY = {
 
 export const CAM = {
   sky: { fov: 46, dist: 185, pitchDeg: 52, follow: 0.25 },
-  chase: { fov: 60, height: 2.2, behind: 5.5, ahead: 6, lookY: 0.7, laneFollow: 0.6 },
+  /** the b8 starting offsets (2.2 / 5.5) were for a ~1 u trike: this trike is drawn 1.7 u long, so height 3.0 / behind 6.4 keeps the middle lane's orbs clear of the rider's head (tune on a real phone) */ chase: { fov: 60, height: 3.0, behind: 6.4, ahead: 6, lookY: 0.9, laneFollow: 0.6 },
   /** critically damped omega for t: 4.6 / seconds (down 1.4 s, up 1.2 s) */ omegaDown: 4.6 / 1.4, omegaUp: 4.6 / 1.2,
   maxBankDeg: 3, bankLag: 0.5, yawLag: 0.22,
   reducedSecs: 0.6, reducedFov: 54,

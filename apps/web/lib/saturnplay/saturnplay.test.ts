@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_PLATES, CAM, MY_PLATE, OSHI_PLATES, PLAY, SATURN_GENRES_LOCAL, START_POS } from './config';
 import { createDrive, driveTo, leave, nudgeLane, plateAt, updateDrive } from './drive';
 import { createCamera, stepCamera, type CamIn } from './cameraDirector';
-import { createPlan, lanesFor, orbWorld, pushRows, updatePlan, afterCard, returnOrb } from './orbPlan';
+import { createPlan, lanesFor, orbWorld, pushRows, updatePlan, afterCard, returnOrb, queuedFor, takeRow } from './orbPlan';
 import { audioPlaying, canCollect, cardAlpha, closeVoice, collectResult, createVoice, endVoice, failVoice, openVoice, skipVoice, takeFx, tapCollect, tickVoice } from './voiceFlow';
 import { fakeOrb, fakeSource } from './fakeFeed';
 import { mapFeed, seenBody, seenRequest } from './coreSource';
@@ -66,7 +66,7 @@ const camIn = (over: Partial<CamIn> & { onPlate: boolean }): CamIn => ({ dt: 1 /
 describe('camera director', () => {
   it('sky: far, high, fov 46; chase: near, low, fov 60; t settles at 0 / 1', () => {
     const c = createCamera(); let o = stepCamera(c, camIn({ onPlate: false })); for (let i = 0; i < 120; i++) o = stepCamera(c, camIn({ onPlate: false })); expect(o.t).toBeCloseTo(0, 2); expect(o.fov).toBeCloseTo(CAM.sky.fov, 1); expect(o.pos.y).toBeGreaterThan(100);
-    for (let i = 0; i < 300; i++) o = stepCamera(c, camIn({ onPlate: true })); expect(o.t).toBeCloseTo(1, 2); expect(o.fov).toBeCloseTo(CAM.chase.fov, 0); expect(o.pos.y).toBeLessThan(CAM.chase.height + 0.5);
+    for (let i = 0; i < 300; i++) o = stepCamera(c, camIn({ onPlate: true })); expect(o.t).toBeCloseTo(1, 2); expect(o.fov).toBeCloseTo(CAM.chase.fov, 0); expect(o.pos.y).toBeLessThan(CAM.chase.height + 0.6);
   });
   it('down takes about 1.4 s (settled within ~1.8 s), no overshoot of t, and no jump per frame', () => {
     const c = createCamera(); stepCamera(c, camIn({ onPlate: false })); let o = stepCamera(c, camIn({ onPlate: true })); let max = 0, prev = o, jump = 0; let t95 = 0;
@@ -118,6 +118,13 @@ describe('orb plan', () => {
   it('afterCard waits 2 s; returnOrb puts the orb back', () => { const p = createPlan(); afterCard(p); expect(p.cooldown).toBe(PLAY.nextRowDelay); const o = fakeOrb(1, 1); returnOrb(p, o); expect(p.queue[0].orbs[0].workId).toBe(o.workId); });
   it('orbs are >= 0.3 u clear of the lane gap and float above the plate; far ones are faded in', () => {
     const { p } = sim(0, 3); const r = p.rows[0]; const w = orbWorld(p, r, r.orbs[0], 0); expect(w.y).toBeGreaterThan(1); expect(PLAY.orbSizes[3]).toBeLessThanOrEqual(MY_PLATE.laneW - 0.3 + 1e-9); expect(r.orbs[0].appear).toBeGreaterThanOrEqual(0); expect(r.orbs[0].appear).toBeLessThanOrEqual(1);
+  });
+  it('a favourite record is small: the row spawns well ahead on its short lap (not on the trike), one row at a time, only its genre', () => {
+    const pl = OSHI_PLATES[5]; const p = createPlan(); const rows = [0, 1, 2, 3, 4, 5].map(rowOf); pushRows(p, rows); const want = queuedFor(p, pl.genre); expect(want).toBeGreaterThan(0);
+    let ev; for (let i = 0; i < 300 && !p.rows.length; i++) ev = updatePlan(p, { dt: 0.016, plate: pl, onPlate: true, theta: 1, laneCur: 0, paused: false }); void ev;
+    expect(p.rows).toHaveLength(1); const ahead = ((p.rows[0].alpha - 1 + Math.PI * 2) % (Math.PI * 2)) * pl.rMid; expect(ahead).toBeGreaterThan(15); expect(ahead).toBeLessThan(Math.PI * 2 * pl.rMid * 0.7);
+    expect(p.rows[0].orbs.every((o) => o.orb.genre === pl.genre)).toBe(true); expect(queuedFor(p, pl.genre)).toBe(want - p.rows[0].orbs.length);
+    const q = createPlan(); pushRows(q, [rowOf(1)]); const row = takeRow(q, 'zzz'); expect(row).toBeNull(); expect(q.queue).toHaveLength(1);
   });
   it('the calm end: dry when queue and rows are empty', () => { const p = createPlan(); const ev = updatePlan(p, { dt: 0.016, plate: MY_PLATE, onPlate: true, theta: 0, laneCur: 0, paused: false }); expect(ev.dry).toBe(true); });
 });
