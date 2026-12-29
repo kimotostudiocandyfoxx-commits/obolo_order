@@ -51,6 +51,9 @@ if (process.env.A3D_HEADTOP === '1') {
   for (let o = 0; o < W * H; o++) if (mk[o]) { TD[o * 3] = Math.round(fr); TD[o * 3 + 1] = Math.round(fg); TD[o * 3 + 2] = Math.round(fb); nTop++; }
   console.log('head-top hatch texels set to fur', nTop, 'fur', Math.round(fr), Math.round(fg), Math.round(fb), 'from', ls.length);
 }
+// fox cheek swirls (A3D_CHEEKFIX="cx,cy[,scale[,rot]]", a3d-cheekfix.mjs, PROFILE-3D.md section 7j): Tripo baked each painted swirl twice (sharp + offset ghost); erase both, paint one clean swirl per cheek from the painting
+let nCheek = 0;
+if (process.env.A3D_CHEEKFIX) { const { cheekFix } = await import('./a3d-cheekfix.mjs'); nCheek = await cheekFix({ W, H, cover, POS, NRM, TD }, process.env.A3D_CHEEKFIX, `${ROOT}/scripts/profileart/a3d-refs/${animal}-front.jpg`); }
 // ---------- art + region map
 const art = await loadRgba(`${ROOT}/${SOURCES[animal]}`), lab = await loadLabels(mapPath(animal));
 const AW = art.w, AH = art.h;
@@ -266,7 +269,7 @@ let nCut = 0; if (process.env.A3D_CUTBOX) { const bx = process.env.A3D_CUTBOX.sp
     const inBox = cx > bx[0] && cx < bx[1] && cy > bx[2] && cy < bx[3] && cz > bx[4] && cz < bx[5]; const o = Math.min(H - 1, Math.max(0, Math.floor(v * H))) * W + Math.min(W - 1, Math.max(0, Math.floor(u * W)));
     if (inBox && L2[o] === 0) { nCut++; continue; } keep.push(IDX[t], IDX[t + 1], IDX[t + 2]); }
   prim.getIndices().setArray(new Uint16Array(keep)); console.log('geometry cut triangles', nCut); }
-if (nMirror || nTop || nStripe || nMaroon || nCut) { const jpg = await sharp(TD, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 90, mozjpeg: true }).toBuffer(); tex.setImage(new Uint8Array(jpg)).setMimeType('image/jpeg'); await new NodeIO().registerExtensions(ALL_EXTENSIONS).write(glbPath, doc); console.log('albedo cleaned in', glbPath, jpg.length, 'bytes'); }
+if (nMirror || nTop || nCheek || nStripe || nMaroon || nCut) { const jpg = await sharp(TD, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 90, mozjpeg: true }).toBuffer(); tex.setImage(new Uint8Array(jpg)).setMimeType('image/jpeg'); await new NodeIO().registerExtensions(ALL_EXTENSIONS).write(glbPath, doc); console.log('albedo cleaned in', glbPath, jpg.length, 'bytes'); }
 // ---------- debug images
 { const dbg = Buffer.alloc(W * H * 3); for (let o = 0; o < W * H; o++) { const c = cover[o] ? ID_COL[L2[o]] : [40, 40, 40]; const a = cover[o] ? 0.55 : 0; dbg[o * 3] = c[0] * (L2[o] ? 0.8 : 0.3) + TD[o * 3] * (L2[o] ? 0.2 : 0.7); dbg[o * 3 + 1] = c[1] * (L2[o] ? 0.8 : 0.3) + TD[o * 3 + 1] * (L2[o] ? 0.2 : 0.7); dbg[o * 3 + 2] = c[2] * (L2[o] ? 0.8 : 0.3) + TD[o * 3 + 2] * (L2[o] ? 0.2 : 0.7); if (!cover[o]) { dbg[o * 3] = dbg[o * 3 + 1] = dbg[o * 3 + 2] = 30; } } await sharp(dbg, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 85 }).toFile(`${outDir}/${animal}.debug-labels.jpg`); }
 writeFileSync(`${outDir}/${animal}.stats.json`, JSON.stringify({ animal, atlas: [W, H], calibration: cal, calibrationCost: +best.toFixed(2), maskSize: MS, train: nT, agree: `${agree}/${tot}`, stats }, null, 1));

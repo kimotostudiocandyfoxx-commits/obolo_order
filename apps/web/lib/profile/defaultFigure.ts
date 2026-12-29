@@ -1,3 +1,5 @@
+// LEGACY FALLBACK ONLY (W1-a, CONSISTENCY-PLAN §3.1 item 5): this painted-art 2D renderer is a second renderer that cannot draw robe patterns / kazari and can drift from the 3D avatar.
+// The one picture of an avatar is `avatarThumb(spec, px)` (lib/avatar/thumb.ts), baked from the 3D model. Use this only while 3D / WebGL is not available. Retired once every screen uses avatarThumb.
 import { isMemberColorId, memberColorOf, type MemberColorId } from '@/lib/planet/memberColor';
 import { PROFILE_ANIMAL_IDS, REGION_NAMES, isProfileAnimalId, type ProfileAnimalId } from './defaultProfile';
 import { regionIdsFromRgba, recolourAnimalPixels, statsOf, tintsOf } from './recolourAnimal';

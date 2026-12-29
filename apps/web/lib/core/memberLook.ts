@@ -2,6 +2,7 @@ import { lookOf, standInFor, type Look, type LookInput } from '@/lib/profile/loo
 import { headAssetOf, type Head3dInput, type HeadAsset } from '@/lib/user/head3d';
 import { isMemberColorId, memberColorOf, type MemberColorId } from '@/lib/planet/memberColor';
 import { defaultSpecOf, dpToken } from '@/lib/profile/defaultFigure';
+import { avatarSpecKey, avatarSpecOf, type AvatarSpec } from '@/lib/avatar/spec';
 import { isRobeStyle, DEFAULT_ROBE_STYLE, type RobeStyle } from '@/lib/memberColor/robeRecolour';
 
 /**
@@ -23,7 +24,9 @@ export type MemberLook = Look & {
   userId: string;
   color: MemberColorId;
   style: RobeStyle;
-  tier: 'head3d' | 'standin';
+  tier: 'animal3d' | 'head3d' | 'standin';
+  /** the one avatar spec of an animal profile (tier 'animal3d'); null for the legacy mask / face / fullmask avatars (they stay on 'head3d' / 'standin') */
+  spec: AvatarSpec | null;
   /** a ready generated 3D head for the plaza (fit not registered here: lib/core/coreHeads.ts registers it before the world loads it) */
   head: HeadAsset | null;
   /** the profile-level generated 2D figure (any screen that is not the plaza + chat scene may draw it); null = none */
@@ -34,11 +37,11 @@ export type MemberLook = Look & {
   key: string;
 };
 
-export type MemberLookInput = LookInput & { head3d?: Head3dInput | null; robeFigureUrl?: string | null };
+export type MemberLookInput = LookInput & { head3d?: Head3dInput | null; robeFigureUrl?: string | null; /** the fitting room's robe pattern id (optional; absent = the default pattern) */ robePattern?: string | null };
 
 /** nothing known yet: hidden, never a default colour */
 export function pendingLook(userId: string, mine = false): MemberLook {
-  return { known: false, userId, mc: null, acc: null, figureUrl: null, color: memberColorOf(userId), style: DEFAULT_ROBE_STYLE, tier: 'standin', head: null, profileFigureUrl: null, chibi: standInFor(userId, mine), key: 'pending' };
+  return { known: false, userId, mc: null, acc: null, figureUrl: null, color: memberColorOf(userId), style: DEFAULT_ROBE_STYLE, tier: 'standin', spec: null, head: null, profileFigureUrl: null, chibi: standInFor(userId, mine), key: 'pending' };
 }
 
 export function memberLookOf(userId: string, p: MemberLookInput | null | undefined, mine = false): MemberLook {
@@ -47,11 +50,12 @@ export function memberLookOf(userId: string, p: MemberLookInput | null | undefin
   const style: RobeStyle = isRobeStyle(p.robeStyle) ? p.robeStyle : DEFAULT_ROBE_STYLE;
   // lookOf decides the face-avatar rules (ears / glasses only on a face avatar, painted in when a figure exists); we feed it the resolved colour so a legacy row is never uncoloured
   const base = lookOf({ ...p, memberColor: color, robeStyle: style });
-  // a default animal profile (Phase D): the same 2D picture in the chat, the lists and the profile pages (the plaza's 3D scene keeps the member-colour stand-in until the 3D animals are wired there)
+  // a default animal profile (Phase D) = tier 'animal3d': ONE spec for the 3D animal everywhere (plaza, chat stage, Jupiter, Mercury, thumbnails). The painted 2D token stays only as the legacy fallback picture.
   const dp = defaultSpecOf(p, userId);
   if (dp) {
     const tok = dpToken(dp);
-    return { known: true, userId, mc: { color, style }, acc: null, figureUrl: tok, color, style, tier: 'standin', head: null, profileFigureUrl: tok, chibi: standInFor(userId, mine), key: [color, style, 'animal', dp.animal, dp.look].join('|') };
+    const spec = avatarSpecOf({ animal: dp.animal, colour: dp.colour, look: dp.look, robe: p.robePattern });
+    return { known: true, userId, mc: { color, style }, acc: null, figureUrl: tok, color, style, tier: 'animal3d', spec, head: null, profileFigureUrl: tok, chibi: standInFor(userId, mine), key: [color, style, 'animal', spec ? avatarSpecKey(spec) : [dp.animal, dp.look].join('|')].join('|') };
   }
   const head = headAssetOf(p.head3d, color, style);
   const profileFigureUrl = base.figureUrl ?? null;
@@ -61,7 +65,7 @@ export function memberLookOf(userId: string, p: MemberLookInput | null | undefin
   const acc = sceneFigure ? null : lookOf({ ...p, memberColor: color, robeStyle: style, figureUrl: null }).acc;
   const chibi = standInFor(userId, mine);
   const key = [color, style, face ? p.earsId ?? '' : '', face ? p.glassesId ?? '' : '', head ? 'head3d' : 'standin', sceneFigure ? 'fig' : chibi].join('|');
-  return { known: true, userId, mc: { color, style }, acc, figureUrl: sceneFigure, color, style, tier: head ? 'head3d' : 'standin', head, profileFigureUrl, chibi, key };
+  return { known: true, userId, mc: { color, style }, acc, figureUrl: sceneFigure, color, style, tier: head ? 'head3d' : 'standin', spec: null, head, profileFigureUrl, chibi, key };
 }
 
 /** the MemberLook of the signed-in member from their own profile (the hero) */
