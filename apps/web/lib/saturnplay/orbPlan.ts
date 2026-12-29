@@ -5,7 +5,7 @@ import { clampLane, laneRadius, wrapPi, wrap2Pi, polar, type Lane } from './lane
 import type { Orb, OrbRow } from './types';
 
 export type OrbState = 'idle' | 'taken' | 'drift' | 'gone';
-export type PlacedOrb = { orb: Orb; lane: Lane; state: OrbState; t: number; /** 0..1 fade-in while far */ appear: number; phase: number };
+export type PlacedOrb = { orb: Orb; lane: Lane; /** floats in the air: picked only by a jump */ air: boolean; state: OrbState; t: number; /** 0..1 fade-in while far */ appear: number; phase: number };
 export type AliveRow = { rowId: string; alpha: number; orbs: PlacedOrb[] };
 export type OrbPlan = { plate: Plate | null; queue: OrbRow[]; rows: AliveRow[]; cooldown: number; /** lane order shuffles per row so a lane is not a ranking */ rowNo: number; picked: { row: AliveRow; po: PlacedOrb } | null };
 
@@ -18,7 +18,7 @@ export function lanesFor(n: number, rowNo: number): Lane[] {
   const base: Lane[][] = [[-1, 0, 1], [0, 1, -1], [1, -1, 0]];
   return base[rowNo % 3].slice(0, n);
 }
-export type PlanIn = { dt: number; plate: Plate | null; onPlate: boolean; theta: number; laneCur: number; paused: boolean; /** card open or confirm showing */ };
+export type PlanIn = { /** the trike's jump height above the road (0 on the ground) */ jy?: number; dt: number; plate: Plate | null; onPlate: boolean; theta: number; laneCur: number; paused: boolean; /** card open or confirm showing */ };
 /** how many queued orbs a record can use: My Record any, a favourite record only its genre */
 export const queuedFor = (p: OrbPlan, genre: string | null) => p.queue.reduce((n, r) => n + r.orbs.filter((o) => !genre || o.genre === genre).length, 0);
 /** take the next row for a record: My Record = the next row as it came; a favourite record = up to 3 orbs of its genre from anywhere in the queue (the others stay) */
@@ -51,7 +51,7 @@ export function updatePlan(p: OrbPlan, i: PlanIn): PlanEvents {
     const far = live.reduce((m, r) => Math.max(m, wrapPi(r.alpha - i.theta)), -1e9);
     const alpha = live.length ? wrap2Pi(i.theta + Math.max(arc, far + gap)) : wrap2Pi(i.theta + arc);
     const row = takeRow(p, plate.genre)!; const lanes = lanesFor(row.orbs.length, p.rowNo++);
-    const ar: AliveRow = { rowId: row.rowId, alpha, orbs: row.orbs.map((o, k) => ({ orb: o, lane: lanes[k], state: 'idle' as OrbState, t: 0, appear: 0, phase: (hash(o.workId) % 628) / 100 })) };
+    const ar: AliveRow = { rowId: row.rowId, alpha, orbs: row.orbs.map((o, k) => ({ orb: o, lane: lanes[k], air: row.orbs.length === 3 && (p.rowNo - 1) % 3 === 1 && k === 1, state: 'idle' as OrbState, t: 0, appear: 0, phase: (hash(o.workId) % 628) / 100 })) };
     p.rows.push(ar); ev.spawned.push(row.rowId);
   }
   // appear (fade in over the last 20 u of visibility) and pick
@@ -59,7 +59,7 @@ export function updatePlan(p: OrbPlan, i: PlanIn): PlanEvents {
     const dA = wrapPi(r.alpha - i.theta); const dU = dA * plate.rMid; // arc length ahead (negative = passed)
     for (const o of r.orbs) o.appear = o.state === 'idle' ? Math.max(0, Math.min(1, (PLAY.spawnAhead + 2 - dU) / 8)) : o.appear;
     if (!p.picked && !i.paused && dU <= PLAY.pickArc && dU > -6) {
-      const best = r.orbs.filter((o) => o.state === 'idle').sort((a, b) => Math.abs(a.lane - i.laneCur) - Math.abs(b.lane - i.laneCur))[0];
+      const jy = i.jy ?? 0; const best = r.orbs.filter((o) => o.state === 'idle' && (o.air ? jy >= PLAY.airMin : jy < PLAY.groundMax)).sort((a, b) => Math.abs(a.lane - i.laneCur) - Math.abs(b.lane - i.laneCur))[0];
       if (best) {
         best.state = 'taken'; best.t = 0; p.picked = { row: r, po: best }; ev.picked = { rowId: r.rowId, orb: best.orb };
         for (const o of r.orbs) if (o !== best && o.state === 'idle') { o.state = 'drift'; o.t = 0; }
@@ -79,7 +79,7 @@ export const returnOrb = (p: OrbPlan, orb: Orb) => { p.queue.unshift({ rowId: 'r
 /** world position of a placed orb (floating centre) */
 export function orbWorld(p: OrbPlan, r: AliveRow, o: PlacedOrb, time: number): { x: number; y: number; z: number; scale: number; alpha: number } {
   const plate = p.plate!; const q = polar(plate, r.alpha, laneRadius(plate, o.lane)); const size = PLAY.orbSizes[o.orb.sizeClass] * Math.min(1, plate.laneW / 2.2);
-  let y = 1.15 + size * 0.1 + Math.sin(time * 1.8 + o.phase) * 0.07, s = size, a = o.appear, x = q.x, z = q.z;
+  let y = 1.15 + size * 0.1 + (o.air ? PLAY.airOrbY : 0) + Math.sin(time * 1.8 + o.phase) * 0.07, s = size, a = o.appear, x = q.x, z = q.z;
   if (o.state === 'drift') { const k = Math.min(1, o.t / PLAY.driftSecs); const e = k * k * (3 - 2 * k); y += e * 3.2; a *= 1 - e; s *= 1 + 0.15 * e; x += Math.cos(r.alpha) * e * 1.5 * (o.lane); z += Math.sin(r.alpha) * e * 1.5 * (o.lane); }
   if (o.state === 'taken') { const k = Math.min(1, o.t / PLAY.pickSecs); const e = k * k * (3 - 2 * k); y += e * 1.2; s *= 1 - 0.6 * e; a *= 1 - e; }
   return { x, y, z, scale: s, alpha: a };

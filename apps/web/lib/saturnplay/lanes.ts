@@ -13,7 +13,9 @@ export const wrap2Pi = (a: number) => { a %= TWO_PI; return a < 0 ? a + TWO_PI :
 export const polar = (p: Plate, theta: number, r: number) => ({ x: p.cx + Math.cos(theta) * r, z: p.cz + Math.sin(theta) * r });
 /** forward angle (yaw, forward = (sin h, cos h)) of a velocity */
 export const headingOf = (vx: number, vz: number) => Math.atan2(vx, vz);
-/** pointer input to a lane step: tap in the left / right third of the LOWER half; the middle third is "stay" (b2) */
-export function tapLaneStep(x: number, y: number, w: number, h: number): -1 | 0 | 1 { if (y < h * 0.5) return 0; if (x < w / 3) return -1; if (x > (2 * w) / 3) return 1; return 0; }
+/** pointer input to a lane step (owner-approved controls): tap the left / right EDGE of the screen (outer 22 %, below the top strip) or the left / right third of the LOWER half; the middle stays */
+export function tapLaneStep(x: number, y: number, w: number, h: number): -1 | 0 | 1 { if (y > h * 0.14 && x < w * 0.22) return -1; if (y > h * 0.14 && x > w * 0.78) return 1; if (y < h * 0.5) return 0; if (x < w / 3) return -1; if (x > (2 * w) / 3) return 1; return 0; }
+/** an upward swipe anywhere = jump (mostly vertical, at least `min` px) */
+export const swipeJump = (dx: number, dy: number, min = 40): boolean => dy < -min && Math.abs(dy) > Math.abs(dx) * 1.2;
 /** a horizontal swipe to a lane step (anywhere): dx beyond `min` px */
 export function swipeLaneStep(dx: number, dy: number, min = 28): -1 | 0 | 1 { if (Math.abs(dx) < min || Math.abs(dx) < Math.abs(dy) * 1.2) return 0; return dx < 0 ? -1 : 1; }

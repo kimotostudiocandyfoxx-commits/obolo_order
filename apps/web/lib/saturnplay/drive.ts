@@ -12,12 +12,13 @@ export type DriveState = {
   /** roam goal: a plate to drive onto, or a point to park at */ goalPlate: string | null; goal: { x: number; z: number } | null;
   /** leaving the plate over the rim */ leaving: boolean;
   /** a way of waypoints to follow (the entrance road): the trike runs its centre line, so it can never leave the road */ route: { x: number; z: number }[] | null; routeTag: 'house' | null; /** set when the route ended: 'house' = standing at the door (the enter hook) */ at: 'house' | null;
+  /** jump: time into the arc (-1 = on the ground), its length / height, and the current height above the road */ jt: number; jDur: number; jH: number; jy: number;
   /** signed yaw rate (rad/s), for the camera bank */ yawRate: number; /** lateral velocity across lanes, u/s */ laneVel: number;
 };
 export type DriveCtl = { hold?: boolean; /** a voice card is open: idle */ paused?: boolean; reduced?: boolean };
 
 export function createDrive(start: { x: number; z: number }, heading = Math.PI): DriveState {
-  return { mode: 'parked', x: start.x, z: start.z, heading, speed: 0, plateId: null, theta: 0, r: 0, vr: 0, enterT: 0, lane: 0, laneCur: 0, goalPlate: null, goal: null, leaving: false, route: null, routeTag: null, at: null, yawRate: 0, laneVel: 0 };
+  return { mode: 'parked', x: start.x, z: start.z, heading, speed: 0, plateId: null, theta: 0, r: 0, vr: 0, enterT: 0, lane: 0, laneCur: 0, goalPlate: null, goal: null, leaving: false, route: null, routeTag: null, at: null, jt: -1, jDur: 1, jH: 0, jy: 0, yawRate: 0, laneVel: 0 };
 }
 /** cruise speed at a ring radius: the yaw rate stays below PLAY.maxYawRate (the outer lane is the fastest, the default) */
 export const cruiseAt = (r: number) => Math.min(PLAY.cruise, PLAY.maxYawRate * Math.max(1, r));
@@ -43,12 +44,15 @@ export function driveToHouse(s: DriveState) {
 export function driveTo(s: DriveState, p: Plate) { if (s.plateId === p.id && !s.leaving) return; s.route = null; s.routeTag = null; s.at = null; s.goalPlate = p.id; s.goal = null; if (s.mode === 'parked') s.mode = 'roam'; if (s.mode === 'plate') s.leaving = true; }
 /** leave the record you are on (the "おりる" button): out over the rim, then park */
 export function leave(s: DriveState) { s.route = null; s.routeTag = null; if (s.mode === 'plate') { s.leaving = true; s.goalPlate = null; } else { s.goalPlate = null; s.goal = { x: s.x, z: s.z }; } }
+/** swipe up: a fixed auto-landing arc (only while running on a record; never on the road, never twice at once). The speed is not touched. */
+export function jump(s: DriveState, reduced = false): boolean { if (s.mode !== 'plate' || s.leaving || s.jt >= 0) return false; s.jt = 0; s.jDur = reduced ? PLAY.jump.secsReduced : PLAY.jump.secs; s.jH = reduced ? PLAY.jump.heightReduced : PLAY.jump.height; return true; }
 export function nudgeLane(s: DriveState, step: -1 | 0 | 1) { if (!step || s.mode !== 'plate') return; s.lane = clampLane(s.lane + step); }
 export function setLane(s: DriveState, u: Lane) { if (s.mode === 'plate') s.lane = u; }
 
 export function updateDrive(s: DriveState, dt: number, plates: readonly Plate[], ctl: DriveCtl = {}): DriveState {
   const byId = (id: string | null) => (id ? plates.find((p) => p.id === id) ?? null : null);
   const prevH = s.heading; const prevLane = s.laneCur;
+  if (s.jt >= 0) { s.jt += dt; const u = s.jt / s.jDur; if (u >= 1 || s.mode !== 'plate' || s.leaving) { s.jt = -1; s.jy = 0; } else s.jy = s.jH * 4 * u * (1 - u); }
   if (s.mode === 'plate') {
     const p = byId(s.plateId)!;
     s.enterT += dt;

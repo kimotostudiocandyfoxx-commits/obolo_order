@@ -33,6 +33,8 @@ export const PLAY = {
   driftSecs: 1.3, pickSecs: 0.4,
   /** Mario-Kart-item style (owner): the voice plays at once on pick; a tap on the card stores it in Bluena (while playing or in this window after the end); no tap = it fades away by itself */ collectWindow: 5,
   confirmSecs: 1.8,
+  /** jump (owner 2026-12-29: swipe up): a fixed auto-landing arc, no fail, the speed is unchanged; reduced motion = shorter and softer */ jump: { secs: 0.95, height: 2.3, secsReduced: 0.6, heightReduced: 1.2 },
+  /** an air orb floats this high above the lane; it can only be picked while the trike is in the air (jump height >= airMin), a ground orb only while it is not (< groundMax) */ airOrbY: 2.4, airMin: 1.0, groundMax: 0.8,
   maxVoiceSecs: 60,
   orbSizes: { 1: 1.2, 2: 1.5, 3: 1.8 } as Record<1 | 2 | 3, number>,
 } as const;

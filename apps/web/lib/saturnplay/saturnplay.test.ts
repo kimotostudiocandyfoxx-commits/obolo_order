@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_PLATES, CAM, MY_PLATE, OSHI_PLATES, PLAY, ROAD, SATURN_GENRES_LOCAL, START_POS } from './config';
 import { voiceText } from './voiceText';
-import { createDrive, cruiseAt, driveTo, driveToHouse, leave, nudgeLane, plateAt, routeAround, updateDrive } from './drive';
+import { createDrive, cruiseAt, driveTo, driveToHouse, jump, leave, nudgeLane, plateAt, routeAround, updateDrive } from './drive';
 import { createCamera, stepCamera, type CamIn } from './cameraDirector';
 import { createPlan, lanesFor, orbWorld, pushRows, updatePlan, afterCard, returnOrb, queuedFor, takeRow } from './orbPlan';
 import { audioPlaying, canCollect, cardAlpha, closeVoice, collectResult, createVoice, endVoice, failVoice, openVoice, skipVoice, takeFx, tapCollect, tickVoice } from './voiceFlow';
 import { fakeOrb, fakeSource } from './fakeFeed';
 import { mapFeed, seenBody, seenRequest } from './coreSource';
-import { laneRadius, swipeLaneStep, tapLaneStep, wrapPi } from './lanes';
+import { laneRadius, swipeJump, swipeLaneStep, tapLaneStep, wrapPi } from './lanes';
 import { saturnPlayOn } from './flag';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -85,10 +85,27 @@ describe('entrance road (owner 2026-12-29)', () => {
   it('voice text: the own text, else a calm placeholder of its genre (never empty)', () => { expect(voiceText({ text: ' こんにちは ', genre: 'food' })).toBe('こんにちは'); expect(voiceText({ text: null, genre: 'pet' }).length).toBeGreaterThan(2); expect(voiceText({ text: 'あ'.repeat(200), genre: 'pet' }).length).toBe(90); expect(fakeOrb(1, 1).text?.length).toBeGreaterThan(2); });
 });
 
+describe('jump (owner-approved: swipe up, a fixed auto-landing arc)', () => {
+  const onRecord = () => { const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); return s; };
+  it('a symmetric arc: peaks at the middle, lands, same speed all the way, the lane and radius unchanged', () => {
+    const s = onRecord(); const v0 = s.speed, r0 = s.r; expect(jump(s)).toBe(true); let peak = 0, tPeak = 0, t = 0, vmin = 99, vmax = 0; while (s.jt >= 0 && t < 3) { updateDrive(s, 1 / 60, ALL_PLATES); t += 1 / 60; if (s.jy > peak) { peak = s.jy; tPeak = t; } vmin = Math.min(vmin, s.speed); vmax = Math.max(vmax, s.speed); }
+    expect(peak).toBeCloseTo(PLAY.jump.height, 1); expect(tPeak).toBeCloseTo(PLAY.jump.secs / 2, 1); expect(t).toBeCloseTo(PLAY.jump.secs, 1); expect(s.jy).toBe(0); expect(vmin).toBeCloseTo(v0, 3); expect(vmax).toBeCloseTo(v0, 3); expect(s.r).toBeCloseTo(r0, 2);
+  });
+  it('one jump at a time; refused when parked, roaming, leaving or on the house road (no jump, no fall)', () => {
+    const s = onRecord(); expect(jump(s)).toBe(true); expect(jump(s)).toBe(false); const p = createDrive(START_POS); expect(jump(p)).toBe(false); driveToHouse(p); run(p, 2); expect(jump(p)).toBe(false); nudgeLane(p, 1); expect(p.lane).toBe(0);
+    const q = onRecord(); leave(q); expect(jump(q)).toBe(false);
+  });
+  it('reduced motion: shorter and softer', () => { const s = onRecord(); jump(s, true); let peak = 0, t = 0; while (s.jt >= 0 && t < 3) { updateDrive(s, 1 / 60, ALL_PLATES, { reduced: true }); t += 1 / 60; peak = Math.max(peak, s.jy); } expect(peak).toBeCloseTo(PLAY.jump.heightReduced, 1); expect(t).toBeLessThan(PLAY.jump.secs); });
+  it('a jump in progress ends when the trike leaves the record', () => { const s = onRecord(); jump(s); leave(s); run(s, 0.2); expect(s.jt).toBeLessThan(0) ; });
+});
+
 describe('input mapping', () => {
   it('taps: left / right third of the LOWER half; middle and upper half = stay', () => {
-    expect(tapLaneStep(40, 700, 390, 844)).toBe(-1); expect(tapLaneStep(350, 700, 390, 844)).toBe(1); expect(tapLaneStep(195, 700, 390, 844)).toBe(0); expect(tapLaneStep(40, 200, 390, 844)).toBe(0);
+    expect(tapLaneStep(40, 700, 390, 844)).toBe(-1); expect(tapLaneStep(350, 700, 390, 844)).toBe(1); expect(tapLaneStep(195, 700, 390, 844)).toBe(0); expect(tapLaneStep(195, 200, 390, 844)).toBe(0);
+    // the screen edges work at any height (below the top strip): a thumb on the side of a big phone
+    expect(tapLaneStep(20, 300, 390, 844)).toBe(-1); expect(tapLaneStep(370, 300, 390, 844)).toBe(1); expect(tapLaneStep(20, 40, 390, 844)).toBe(0);
   });
+  it('swipe up = jump (mostly vertical); sideways / short / down swipes are not', () => { expect(swipeJump(5, -80)).toBe(true); expect(swipeJump(60, -70)).toBe(false); expect(swipeJump(0, -20)).toBe(false); expect(swipeJump(0, 80)).toBe(false); });
   it('swipes anywhere, horizontal enough', () => { expect(swipeLaneStep(-60, 5)).toBe(-1); expect(swipeLaneStep(60, 5)).toBe(1); expect(swipeLaneStep(10, 2)).toBe(0); expect(swipeLaneStep(40, 60)).toBe(0); });
 });
 
@@ -155,6 +172,20 @@ describe('orb plan', () => {
     expect(p.rows).toHaveLength(1); const ahead = ((p.rows[0].alpha - 1 + Math.PI * 2) % (Math.PI * 2)) * pl.rMid; expect(ahead).toBeGreaterThan(8); expect(ahead).toBeLessThan(Math.PI * pl.rMid);
     expect(p.rows[0].orbs.every((o) => o.orb.genre === pl.genre)).toBe(true); expect(queuedFor(p, pl.genre)).toBe(want - p.rows[0].orbs.length);
     const q = createPlan(); pushRows(q, [rowOf(1)]); const row = takeRow(q, 'zzz'); expect(row).toBeNull(); expect(q.queue).toHaveLength(1);
+  });
+  it('air orbs: 1 of 3 in every third row; a ground orb is picked only on the ground, an air orb only in the air (jump); the row still always gives a ground pick', () => {
+    const p = createPlan(); pushRows(p, [0, 1, 2, 3, 4, 5].map(rowOf)); const air: boolean[] = []; let theta = 0, picks: string[] = [];
+    for (let i = 0; i < 60 * 80; i++) { theta += (PLAY.cruise / MY_PLATE.rMid) / 60; const ev = updatePlan(p, { dt: 1 / 60, plate: MY_PLATE, onPlate: true, theta, laneCur: 0, paused: false, jy: 0 }); for (const r of p.rows) if (!air.length || true) void r; if (ev.picked) { picks.push(p.picked!.po.air ? 'air' : 'ground'); afterCard(p); p.cooldown = 0; } if (p.rows.length === 0 && !p.queue.length) break; }
+    expect(picks.length).toBeGreaterThan(3); expect(picks.every((x) => x === 'ground')).toBe(true); // never jumped: never an air pick
+    const q = createPlan(); pushRows(q, [0, 1, 2, 3].map(rowOf)); const seen: number[] = []; let th = 0; for (let i = 0; i < 60 * 40; i++) { th += (PLAY.cruise / MY_PLATE.rMid) / 60; updatePlan(q, { dt: 1 / 60, plate: MY_PLATE, onPlate: true, theta: th, laneCur: 0, paused: false, jy: 0 }); for (const r of q.rows) { const n = r.orbs.filter((o) => o.air).length; if (!seen.includes(Number(r.rowId.slice(1)) * 10 + n)) seen.push(Number(r.rowId.slice(1)) * 10 + n); } if (q.picked) { afterCard(q); q.cooldown = 0; } }
+    const airRows = seen.filter((x) => x % 10 === 1).length; const rowsSeen = seen.length; expect(airRows).toBeGreaterThanOrEqual(1); expect(airRows).toBeLessThan(rowsSeen); expect(seen.every((x) => x % 10 <= 1)).toBe(true);
+  });
+  it('an air orb is picked when the trike is in the air in its lane, and a ground orb is not picked then', () => {
+    let found = false; for (let row = 0; row < 6 && !found; row++) {
+      const p = createPlan(); pushRows(p, [rowOf(row)]); p.rowNo = 1; let theta = 0, got: boolean | null = null; const air = (() => { updatePlan(p, { dt: 1 / 60, plate: MY_PLATE, onPlate: true, theta, laneCur: 0, paused: false }); p.cooldown = 0; return null; })(); void air;
+      for (let i = 0; i < 60 * 12 && got === null; i++) { theta += (PLAY.cruise / MY_PLATE.rMid) / 60; const r0 = p.rows[0]; const ad = r0 ? Math.atan2(Math.sin(r0.alpha - theta), Math.cos(r0.alpha - theta)) * MY_PLATE.rMid : 99; const lane = r0?.orbs.find((o) => o.air)?.lane ?? 0; const ev = updatePlan(p, { dt: 1 / 60, plate: MY_PLATE, onPlate: true, theta, laneCur: lane, paused: false, jy: ad < 3 && ad > -1 ? PLAY.jump.height : 0 }); if (ev.picked) got = p.picked!.po.air; if (p.cooldown > 0 && !p.rows.length) p.cooldown = 0; }
+      if (got !== null) { found = true; expect(got).toBe(true); }
+    } expect(found).toBe(true);
   });
   it('the calm end: dry when queue and rows are empty', () => { const p = createPlan(); const ev = updatePlan(p, { dt: 0.016, plate: MY_PLATE, onPlate: true, theta: 0, laneCur: 0, paused: false }); expect(ev.dry).toBe(true); });
 });

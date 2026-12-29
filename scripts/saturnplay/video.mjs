@@ -22,6 +22,7 @@ for (const s of JSON.parse(script)) {
   if (s.click) await page.getByTestId(s.click).click();
   if (s.tapCard) await page.getByTestId('voice-card').click();
   if (s.swipeCard) { const b = await page.getByTestId('voice-card').boundingBox(); await page.mouse.move(b.x + 40, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + 300, b.y + b.height / 2, { steps: 4 }); await page.mouse.up(); }
+  if (s.airJump) { const t0 = n; let tried = false; while (n - t0 < Math.round(s.airJump.max * +fps)) { const v = await st(); if (v.phase !== 'closed' && v.pickedAir) break; if (v.air && !tried) { await page.evaluate((l) => window.__saturn.setLaneTo(l), v.air.lane); if (v.air.d < 3.2 && v.air.d > 1.4) { await page.mouse.move(100, 560); await page.mouse.down(); await page.mouse.move(100, 330, { steps: 3 }); await page.mouse.up(); tried = true; } } if (!v.air) tried = false; await frame(); } }
   if (s.until) { const t0 = n; while (n - t0 < Math.round(s.until.max * +fps)) { const v = (await st())[s.until.key]; if (s.until.eq !== undefined ? v === s.until.eq : v !== s.until.ne) break; await frame(); } }
 }
 await frame(); unlock(); await browser.close();

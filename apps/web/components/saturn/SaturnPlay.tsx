@@ -8,12 +8,12 @@ import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { MEMBER_COLORS, type MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
 import { ALL_PLATES, CAM, MY_PLATE, OSHI_PLATES, PLAY, START_POS, TRIKE_LEN, genreOf, type GenreId, type Plate } from '@/lib/saturnplay/config';
-import { createDrive, driveTo, driveToHouse, leave, nudgeLane, setLane, updateDrive } from '@/lib/saturnplay/drive';
+import { createDrive, driveTo, driveToHouse, jump, leave, nudgeLane, setLane, updateDrive } from '@/lib/saturnplay/drive';
 import { createCamera, stepCamera } from '@/lib/saturnplay/cameraDirector';
 import { afterCard, createPlan, pushRows, queuedFor, returnOrb, updatePlan } from '@/lib/saturnplay/orbPlan';
 import { audioPlaying, canCollect, cardAlpha, collectResult, createVoice, endVoice, failVoice, openVoice, progressOf, skipVoice, takeFx, tapCollect, tickVoice } from '@/lib/saturnplay/voiceFlow';
 import { fakeAudioUrl } from '@/lib/saturnplay/fakeFeed';
-import { swipeLaneStep, tapLaneStep } from '@/lib/saturnplay/lanes';
+import { swipeJump, swipeLaneStep, tapLaneStep } from '@/lib/saturnplay/lanes';
 import type { Orb, SaturnSource } from '@/lib/saturnplay/types';
 import { BluenaButton } from '@/components/moon/Bluena';
 import { createBluenaFollower } from '@/components/moon3d/bluenaModel';
@@ -31,7 +31,7 @@ import { loadTrikeRider } from './trike';
 export type SaturnPlayProps = { source: SaturnSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; mood?: 'day' | 'evening'; reducedMotion?: boolean; onExit?: () => void; skyUrl?: string; maxDpr?: number; /** QA: skip the rider load */ noRider?: boolean; /** lab / tests: show Bati + Bluena without the core (also ?followers=1) */ followers?: boolean };
 type Ui = { onPlate: boolean; plateId: string | null; mode: 'parked' | 'roam' | 'plate'; phase: string; orb: Orb | null; progress: number; elapsed: number; canCollect: boolean; alpha: number; toast: string | null; sheet: GenreId | null; dry: boolean; closed: boolean; reduced: boolean; veil: number; hint: boolean; at: 'house' | null; houseSheet: boolean };
 const T = { run: 'はしる', leave: 'おりる', next: 'つぎへ', put: 'いれる', done: 'ブルーナに入れました', full: 'ブルーナがいっぱいです', fail: 'あとで もういちど', dry: 'いまは ぜんぶ きいたよ', calm: 'ゆったり', go: 'そこへいく', follow: '推しにする', unfollow: '推しをやめる', closed: 'まだ ひらいていないよ', house: 'いえ', houseTitle: 'つぶやきの てんじ', houseSoon: 'じゅんびちゅう', back: 'もどる' };
-export type SaturnApi = { house(): void; step(sec: number, hz?: number): void; state(): Record<string, unknown>; run(): void; leave(): void; lane(d: -1 | 1): void; setLaneTo(u: -1 | 0 | 1): void; hold(b: boolean): void; tapCard(): void; skip(): void; openSheet(g: GenreId): void; goOshi(g: GenreId): void; setReduced(b: boolean): void; stats(): Record<string, unknown>; log(): unknown; flush(): Promise<void> };
+export type SaturnApi = { jump(): boolean; house(): void; step(sec: number, hz?: number): void; state(): Record<string, unknown>; run(): void; leave(): void; lane(d: -1 | 1): void; setLaneTo(u: -1 | 0 | 1): void; hold(b: boolean): void; tapCard(): void; skip(): void; openSheet(g: GenreId): void; goOshi(g: GenreId): void; setReduced(b: boolean): void; stats(): Record<string, unknown>; log(): unknown; flush(): Promise<void> };
 
 export function SaturnPlay(p: SaturnPlayProps) {
   const host = useRef<HTMLDivElement>(null); const cardIcon = useRef<HTMLCanvasElement>(null);
@@ -81,7 +81,7 @@ export function SaturnPlay(p: SaturnPlayProps) {
     const tick = (dt: number) => {
       G.time += dt; const d = G.drive; const paused = voice.phase !== 'closed';
       updateDrive(d, dt, ALL_PLATES, { hold: G.hold, reduced: G.reduced }); /* owner: the trike keeps its speed while a voice plays (no pause, no coast on pick) */ const onPlate = d.mode === 'plate' && !d.leaving; const plate = byId(d.plateId); if (plate) G.lastPlate = plate;
-      const ev = updatePlan(plan, { dt, plate: onPlate ? plate : null, onPlate, theta: d.theta, laneCur: d.laneCur, paused });
+      const ev = updatePlan(plan, { jy: d.jy, dt, plate: onPlate ? plate : null, onPlate, theta: d.theta, laneCur: d.laneCur, paused });
       if (ev.picked && voice.phase === 'closed') { openVoice(voice, ev.picked.orb); G.hint = false; }
       tickVoice(voice, dt, G.audioOn && G.audio && !G.audio.paused ? G.audio.currentTime : undefined, G.audioOn && G.audio ? G.audio.duration : undefined); runFx(); refill();
       if (d.at === 'house' && !G.atSeen) { G.atSeen = true; G.houseSheet = true; } if (d.at !== 'house') G.atSeen = false;
@@ -90,9 +90,9 @@ export function SaturnPlay(p: SaturnPlayProps) {
       tr.root.position.set(d.x, G.y, d.z); tr.root.rotation.y = d.heading; tr.lean.rotation.z = G.lean; tr.update(dt, d.speed / TRIKE_LEN);
       const rr = plate ? Math.hypot(d.x - plate.cx, d.z - plate.cz) : 0; const out = stepCamera(G.cam, { dt, onPlate, plate: G.lastPlate, reduced: G.reduced, trike: { x: d.x, z: d.z, heading: d.heading, yawRate: d.yawRate, r: rr, lateral: G.lastPlate ? rr - G.lastPlate.rMid : 0 } }); G.lastOut = out;
       camera.position.set(out.pos.x, out.pos.y, out.pos.z); camera.lookAt(out.look.x, out.look.y, out.look.z); if (out.roll) camera.rotateZ(out.roll); if (Math.abs(camera.fov - out.fov) > 1e-3) { camera.fov = out.fov; camera.updateProjectionMatrix(); }
-      world.fog.near = out.fogNear; world.fog.far = out.fogFar; BEND.uBend.value = out.bend; BEND.uFocus.value.set(out.look.x, out.look.z); /* the trike and rider keep their own materials: the ground bend is added by hand */ tr.root.position.y = G.y + bendY(d.x, d.z);
+      world.fog.near = out.fogNear; world.fog.far = out.fogFar; BEND.uBend.value = out.bend; BEND.uFocus.value.set(out.look.x, out.look.z); /* the trike and rider keep their own materials: the ground bend is added by hand */ tr.root.position.y = G.y + d.jy + bendY(d.x, d.z);
       const dist = camera.position.distanceTo(v3.set(d.x, 0, d.z)); world.locator.visible = out.t < 0.3 && dist > 70; world.locator.position.set(d.x, 4 + Math.sin(G.time * 3) * 0.5 + dist * 0.012, d.z); world.locator.scale.setScalar(Math.min(2.6, Math.max(1, dist / 55)));
-      bluena.update(dt, { x: d.x, y: G.y + bendY(d.x, d.z), z: d.z, yaw: d.heading, scale: 2.0 }); bluenaScreen = (() => { const c = bluena.centre(); const v = new THREE.Vector3(c.x, c.y, c.z).project(camera); const r = el.getBoundingClientRect(); return v.z < 1 ? { x: (v.x * 0.5 + 0.5) * r.width, y: (-v.y * 0.5 + 0.5) * r.height } : null; })();
+      bluena.update(dt, { x: d.x, y: G.y + d.jy * 0.6 + bendY(d.x, d.z), z: d.z, yaw: d.heading, scale: 2.0 }); bluenaScreen = (() => { const c = bluena.centre(); const v = new THREE.Vector3(c.x, c.y, c.z).project(camera); const r = el.getBoundingClientRect(); return v.z < 1 ? { x: (v.x * 0.5 + 0.5) * r.width, y: (-v.y * 0.5 + 0.5) * r.height } : null; })();
       placeVoice();
       world.update(G.time, camera, { laneCur: d.laneCur, onPlate, plate, t: out.t }); orbs.update(plan, G.time);
       if (G.toast && G.time > G.toast.until) G.toast = null;
@@ -108,15 +108,18 @@ export function SaturnPlay(p: SaturnPlayProps) {
     const rect = () => el.getBoundingClientRect();
     const groundAt = (cx: number, cy: number) => { const r = rect(); const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, camera); const t = -rc.ray.origin.y / rc.ray.direction.y; return t > 0 ? { x: rc.ray.origin.x + rc.ray.direction.x * t, z: rc.ray.origin.z + rc.ray.direction.z * t } : null; };
     const onDown = (e: PointerEvent) => { unlock(); if ((e.target as HTMLElement).closest('[data-ui]')) return; down = { x: e.clientX, y: e.clientY }; window.clearTimeout(holdTimer); holdTimer = window.setTimeout(() => { if (down && G.drive.mode === 'plate') G.hold = true; }, 300); };
+    const onMove = (e: PointerEvent) => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14) { window.clearTimeout(holdTimer); G.hold = false; moved = true; } }; let moved = false;
     const onUp = (e: PointerEvent) => {
-      window.clearTimeout(holdTimer); const wasHold = G.hold; G.hold = false; if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null; if (wasHold || G.sheet) return; const r = rect();
+      window.clearTimeout(holdTimer); const wasHold = G.hold && !moved; G.hold = false; const wasMoved = moved; moved = false; void wasMoved; if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null; if (wasHold || G.sheet) return; const r = rect();
       if (bluenaScreen && Math.hypot(e.clientX - r.left - bluenaScreen.x, e.clientY - r.top - bluenaScreen.y) < BLUENA_PICK_PX * 1.4 && Math.hypot(dx, dy) < 12) { if (G.followers) openBluena(); return; }
+      if (swipeJump(dx, dy)) { jump(G.drive, G.reduced); return; }
       const sw = swipeLaneStep(dx, dy); if (sw) { nudgeLane(G.drive, sw); return; } if (Math.hypot(dx, dy) > 12 || voice.phase !== 'closed') return;
       if (G.drive.mode === 'plate' && !G.drive.leaving) { const hit = orbs.pick(camera, e.clientX - r.left, e.clientY - r.top, r.width, r.height, 44); if (hit) { setLane(G.drive, hit.lane as -1 | 0 | 1); return; } nudgeLane(G.drive, tapLaneStep(e.clientX - r.left, e.clientY - r.top, r.width, r.height)); return; }
       const gp = groundAt(e.clientX, e.clientY); if (!gp) return; for (const q of OSHI_PLATES) if (Math.hypot(gp.x - q.cx, gp.z - q.cz) < q.R + 4) { G.sheet = q.genre; pushUi(false); return; } if (Math.hypot(gp.x, gp.z) < 7.5 || (Math.abs(gp.x) < 2.6 && gp.z > 7 && gp.z < 27)) { driveToHouse(G.drive); return; } if (Math.hypot(gp.x, gp.z) < MY_PLATE.R + 3) driveTo(G.drive, MY_PLATE);
     };
     const onCancel = () => { down = null; G.hold = false; };
-    el.addEventListener('pointerdown', onDown); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onCancel);
+    const noScroll = (e: TouchEvent) => { if (!(e.target as HTMLElement).closest('[data-scroll]')) e.preventDefault(); }; el.addEventListener('touchmove', noScroll, { passive: false }); el.style.overscrollBehavior = 'none';
+    el.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onCancel);
     const press = (k: string, a?: unknown) => {
       if (k === 'run') { G.sheet = null; G.houseSheet = false; driveTo(G.drive, MY_PLATE); } else if (k === 'house') { G.sheet = null; G.houseSheet = false; driveToHouse(G.drive); } else if (k === 'closeHouse') { G.houseSheet = false; } else if (k === 'leave') leave(G.drive); else if (k === 'collect') { if (tapCollect(voice)) runFx(); } else if (k === 'skip') { skipVoice(voice); runFx(); }
       else if (k === 'closeSheet') G.sheet = null; else if (k === 'goOshi') { const q = byId('oshi-' + (a as string)); if (q) { G.sheet = null; driveTo(G.drive, q); } }
@@ -127,13 +130,13 @@ export function SaturnPlay(p: SaturnPlayProps) {
     const w = window as unknown as { __saturn?: SaturnApi };
     w.__saturn = {
       step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n; i++) tick(1 / hz); draw(); pushUi(false); },
-      state: () => ({ mode: G.drive.mode, plateId: G.drive.plateId, theta: G.drive.theta, r: G.drive.r, speed: G.drive.speed, yawRate: G.drive.yawRate, lane: G.drive.lane, laneCur: G.drive.laneCur, x: G.drive.x, z: G.drive.z, heading: G.drive.heading, camT: G.lastOut?.t ?? 0, camY: G.lastOut?.pos.y ?? 0, camX: G.lastOut?.pos.x ?? 0, camZ: G.lastOut?.pos.z ?? 0, lookX: G.lastOut?.look.x ?? 0, lookZ: G.lastOut?.look.z ?? 0, camYaw: G.cam.yaw, fov: G.lastOut?.fov ?? 0, roll: G.lastOut?.roll ?? 0, veil: G.lastOut?.veil ?? 0, phase: voice.phase, orb: voice.orb?.workId ?? null, elapsed: voice.elapsed, duration: voice.duration, canCollect: canCollect(voice), result: voice.result, rows: plan.rows.length, queue: plan.queue.length, feedDone: G.feedDone, toast: G.toast?.text ?? null, reduced: G.reduced, oshi: G.oshi, time: G.time, riderReady: !!tr.rider, at: G.drive.at, houseSheet: G.houseSheet, bluena: true, bluenaScreen, trike: tr.kind(), house: world.glb(), icons: orbs.stats(), sheet: G.sheet }),
-      run: () => press('run'), house: () => press('house'), leave: () => press('leave'), lane: (d) => { nudgeLane(G.drive, d); }, setLaneTo: (u) => setLane(G.drive, u), hold: (b) => { G.hold = b; }, tapCard: () => press('collect'), skip: () => press('skip'), openSheet: (g) => { G.sheet = g; pushUi(false); }, goOshi: (g) => press('goOshi', g), setReduced: (b) => press('reduced', b),
+      state: () => ({ mode: G.drive.mode, plateId: G.drive.plateId, theta: G.drive.theta, r: G.drive.r, speed: G.drive.speed, jy: G.drive.jy, pickedAir: plan.picked?.po.air ?? null, air: (() => { const r = plan.rows.find((x) => x.orbs.some((o) => o.air && o.state === 'idle')); if (!r || !plan.plate) return null; const o = r.orbs.find((q) => q.air)!; const a = Math.atan2(Math.sin(r.alpha - G.drive.theta), Math.cos(r.alpha - G.drive.theta)); return { d: a * plan.plate.rMid, lane: o.lane }; })(), yawRate: G.drive.yawRate, lane: G.drive.lane, laneCur: G.drive.laneCur, x: G.drive.x, z: G.drive.z, heading: G.drive.heading, camT: G.lastOut?.t ?? 0, camY: G.lastOut?.pos.y ?? 0, camX: G.lastOut?.pos.x ?? 0, camZ: G.lastOut?.pos.z ?? 0, lookX: G.lastOut?.look.x ?? 0, lookZ: G.lastOut?.look.z ?? 0, camYaw: G.cam.yaw, fov: G.lastOut?.fov ?? 0, roll: G.lastOut?.roll ?? 0, veil: G.lastOut?.veil ?? 0, phase: voice.phase, orb: voice.orb?.workId ?? null, elapsed: voice.elapsed, duration: voice.duration, canCollect: canCollect(voice), result: voice.result, rows: plan.rows.length, queue: plan.queue.length, feedDone: G.feedDone, toast: G.toast?.text ?? null, reduced: G.reduced, oshi: G.oshi, time: G.time, riderReady: !!tr.rider, at: G.drive.at, houseSheet: G.houseSheet, bluena: true, bluenaScreen, trike: tr.kind(), house: world.glb(), icons: orbs.stats(), sheet: G.sheet }),
+      run: () => press('run'), house: () => press('house'), leave: () => press('leave'), lane: (d) => { nudgeLane(G.drive, d); }, jump: () => jump(G.drive, G.reduced), setLaneTo: (u) => setLane(G.drive, u), hold: (b) => { G.hold = b; }, tapCard: () => press('collect'), skip: () => press('skip'), openSheet: (g) => { G.sheet = g; pushUi(false); }, goOshi: (g) => press('goOshi', g), setReduced: (b) => press('reduced', b),
       stats: () => ({ ...stats, orbs: orbs.stats(), draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, dpr }),
       log: () => (p.source as unknown as { log?: unknown }).log ?? null,
       flush: () => new Promise((r) => setTimeout(r, 30)),
     };
-    return () => { disposed = true; cancelAnimationFrame(raf); window.clearTimeout(holdTimer); ro.disconnect(); el.removeEventListener('pointerdown', onDown); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onCancel); stopAudio(); bluena.dispose(); tr.dispose(); orbs.dispose(); world.dispose(); renderer.dispose(); cv.remove(); delete w.__saturn; };
+    return () => { disposed = true; cancelAnimationFrame(raf); window.clearTimeout(holdTimer); ro.disconnect(); el.removeEventListener('touchmove', noScroll); el.removeEventListener('pointerdown', onDown); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onCancel); stopAudio(); bluena.dispose(); tr.dispose(); orbs.dispose(); world.dispose(); renderer.dispose(); cv.remove(); delete w.__saturn; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { api.current?.icon(); }, [ui.orb?.workId, ui.phase]);
