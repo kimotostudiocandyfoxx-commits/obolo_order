@@ -94,6 +94,6 @@ export async function sendToFriendId(api: Pick<ChatApi, 'send' | 'openDm'>, frie
   try { return sendToFriend(api, (await api.openDm(friendId)).id, items, key); } catch { return { ok: false as const, error: { code: 'NETWORK' as const, status: 0 } }; }
 }
 
-/** open Bluena from anywhere: the shared host (components/bluena/BluenaDock.tsx) and the plaza's own shelf listen for this event */
+/** open Bluena from anywhere: the follower pair's shelf (components/follower/PlanetFollowers.tsx) and the plaza's own shelf listen for this event; the Bluena that follows you sends it when tapped */
 export const OPEN_BLUENA = 'openBluena';
 export function openBluena(): void { try { window.dispatchEvent(new CustomEvent(OPEN_BLUENA)); } catch { /* no window */ } }

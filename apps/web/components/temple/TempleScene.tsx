@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
+import { PlanetFollowers } from '@/components/follower/PlanetFollowers';
 import { PlateButton } from '@/components/profile/ui';
 import { FONT, TOKENS } from '@/components/profile/theme';
 import { coreActive, coreDevUser } from '@/lib/core/flag';
@@ -38,7 +39,7 @@ export function TempleScene() {
   const route = probe ? entryRoute(probe) : 'checking';
   useEffect(() => { if (route === 'login') window.location.replace(loginHere()); else if (route === 'start') window.location.replace(START_PATH); /* a member without a profile starts the story (/temple/start) */ }, [route]);
 
-  if (route === 'plaza') return <Hall />;
+  if (route === 'plaza') return <><Hall /><PlanetFollowers scene="temple" /></>;
   if (route === 'off') return <Page><h1 style={{ margin: '10px 4px 12px', fontWeight: 900, fontSize: 28, lineHeight: 1.3 }} data-temple-state="off">まだ ひらいてないよ</h1><div style={{ marginTop: 'auto' }}><PlateButton t={T} seed={71} primary={false} onClick={() => window.location.assign('/')} data-cta="home">ホームへ</PlateButton></div></Page>;
   if (route === 'offline') {
     return (
