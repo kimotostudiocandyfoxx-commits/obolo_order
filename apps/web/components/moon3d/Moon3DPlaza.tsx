@@ -21,7 +21,7 @@ if (typeof window !== 'undefined') {
   if (summonOn(q.get('summon'))) void loadShellGlb();
 }
 
-type Booted = { __moon3d?: unknown };
+type Booted = { __moon3d?: { world?: { arrival?: () => { on: boolean }; rocket?: unknown } } };
 
 export function Moon3DPlaza(props: Moon3DLabProps = {}) {
   const [mounted, setMounted] = useState(false);
@@ -30,8 +30,11 @@ export function Moon3DPlaza(props: Moon3DLabProps = {}) {
   // the veil goes once the world exists and has drawn a few frames (the world sets window.__moon3d right after it is built)
   useEffect(() => {
     let raf = 0, n = 0, t: number | undefined;
+    const t0 = performance.now();
+    // the Moon ARRIVAL (lib/moon3d/arrival.ts) starts when the rocket model is in: the veil waits for it (6 s at most), so the first thing seen is the rocket in the sky, not the empty plaza
+    const arrivalWaits = () => { const w = (window as unknown as Booted).__moon3d?.world; return !!w?.arrival?.().on && !w.rocket && performance.now() - t0 < 6000; };
     const tick = () => {
-      if ((window as unknown as Booted).__moon3d && ++n >= 3) { setVeil('fading'); t = window.setTimeout(() => setVeil('off'), 700); return; }
+      if ((window as unknown as Booted).__moon3d && !arrivalWaits() && ++n >= 3) { setVeil('fading'); t = window.setTimeout(() => setVeil('off'), 700); return; }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

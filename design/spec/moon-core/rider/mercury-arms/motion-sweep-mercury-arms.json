@@ -1,0 +1,258 @@
+{
+ "dog": {
+  "minArmsToRider": 0.08391624629550251,
+  "minArmsToGlasses": 9,
+  "minArmsToBowl": 0.061859165626462,
+  "maxInside": 0,
+  "maxDepth": 0,
+  "maxPct": 0,
+  "maxFlipPct": 14.136904761904763,
+  "maxFlipped": 95,
+  "hemTris": 672,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 5,
+    "tris": 3285
+   },
+   "withRider": {
+    "calls": 6,
+    "tris": 15577
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 12292
+   }
+  },
+  "clearance": {
+   "armsToRider": 0.09219096296606233,
+   "armsToGlasses": null,
+   "armsToBowl": 0.06311725386934647,
+   "armVerts": 298
+  }
+ },
+ "cat": {
+  "minArmsToRider": 0.06943927179739201,
+  "minArmsToGlasses": 9,
+  "minArmsToBowl": 0.061010556596155195,
+  "maxInside": 57,
+  "maxDepth": 0.08193957755108688,
+  "maxPct": 1.1031546351848267,
+  "maxFlipPct": 3.7037037037037037,
+  "maxFlipped": 55,
+  "hemTris": 1485,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 5,
+    "tris": 3285
+   },
+   "withRider": {
+    "calls": 6,
+    "tris": 15449
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 12164
+   }
+  },
+  "clearance": {
+   "armsToRider": 0.08117375402203279,
+   "armsToGlasses": null,
+   "armsToBowl": 0.061651663110454696,
+   "armVerts": 298
+  }
+ },
+ "rabbit": {
+  "minArmsToRider": 0.10327924171904686,
+  "minArmsToGlasses": 9,
+  "minArmsToBowl": 0.05986824040918421,
+  "maxInside": 0,
+  "maxDepth": 0,
+  "maxPct": 0,
+  "maxFlipPct": 11.16504854368932,
+  "maxFlipped": 115,
+  "hemTris": 1030,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 5,
+    "tris": 3285
+   },
+   "withRider": {
+    "calls": 6,
+    "tris": 15692
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 12407
+   }
+  },
+  "clearance": {
+   "armsToRider": 0.1044603133324417,
+   "armsToGlasses": null,
+   "armsToBowl": 0.0611219281442812,
+   "armVerts": 298
+  }
+ },
+ "sheep": {
+  "minArmsToRider": 0.10784671003014058,
+  "minArmsToGlasses": 9,
+  "minArmsToBowl": 0.06141258588206739,
+  "maxInside": 0,
+  "maxDepth": 0,
+  "maxPct": 0,
+  "maxFlipPct": 11.461318051575931,
+  "maxFlipped": 80,
+  "hemTris": 698,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 5,
+    "tris": 3285
+   },
+   "withRider": {
+    "calls": 6,
+    "tris": 14783
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 11498
+   }
+  },
+  "clearance": {
+   "armsToRider": 0.11255343524824767,
+   "armsToGlasses": null,
+   "armsToBowl": 0.06566677397545999,
+   "armVerts": 298
+  }
+ },
+ "wolf": {
+  "minArmsToRider": 0.10023848942177492,
+  "minArmsToGlasses": 9,
+  "minArmsToBowl": 0.06156961323143389,
+  "maxInside": 0,
+  "maxDepth": 0,
+  "maxPct": 0,
+  "maxFlipPct": 6.399521531100478,
+  "maxFlipped": 107,
+  "hemTris": 1672,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 5,
+    "tris": 3285
+   },
+   "withRider": {
+    "calls": 6,
+    "tris": 15229
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 11944
+   }
+  },
+  "clearance": {
+   "armsToRider": 0.10339124002050232,
+   "armsToGlasses": null,
+   "armsToBowl": 0.06295140883880868,
+   "armVerts": 298
+  }
+ },
+ "deer": {
+  "minArmsToRider": 0.10206288173049054,
+  "minArmsToGlasses": 9,
+  "minArmsToBowl": 0.060542141796745545,
+  "maxInside": 0,
+  "maxDepth": 0,
+  "maxPct": 0,
+  "maxFlipPct": 7.361376673040153,
+  "maxFlipped": 77,
+  "hemTris": 1046,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 5,
+    "tris": 3285
+   },
+   "withRider": {
+    "calls": 6,
+    "tris": 15327
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 12042
+   }
+  },
+  "clearance": {
+   "armsToRider": 0.10367777263788554,
+   "armsToGlasses": null,
+   "armsToBowl": 0.06094830306742349,
+   "armVerts": 298
+  }
+ },
+ "hamster": {
+  "minArmsToRider": 0.09392346703572986,
+  "minArmsToGlasses": 9,
+  "minArmsToBowl": 0.059724154675852716,
+  "maxInside": 0,
+  "maxDepth": 0,
+  "maxPct": 0,
+  "maxFlipPct": 7.216494845360825,
+  "maxFlipped": 70,
+  "hemTris": 970,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 5,
+    "tris": 3285
+   },
+   "withRider": {
+    "calls": 6,
+    "tris": 15023
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 11738
+   }
+  },
+  "clearance": {
+   "armsToRider": 0.10221156672772344,
+   "armsToGlasses": null,
+   "armsToBowl": 0.06070549378098896,
+   "armVerts": 298
+  }
+ },
+ "koala": {
+  "minArmsToRider": 0.09520234890808107,
+  "minArmsToGlasses": 9,
+  "minArmsToBowl": 0.06081650286742551,
+  "maxInside": 0,
+  "maxDepth": 0,
+  "maxPct": 0,
+  "maxFlipPct": 7.746478873239437,
+  "maxFlipped": 55,
+  "hemTris": 710,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 5,
+    "tris": 3285
+   },
+   "withRider": {
+    "calls": 6,
+    "tris": 15272
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 11987
+   }
+  },
+  "clearance": {
+   "armsToRider": 0.0987572066520883,
+   "armsToGlasses": null,
+   "armsToBowl": 0.06478687338150269,
+   "armVerts": 298
+  }
+ }
+}
