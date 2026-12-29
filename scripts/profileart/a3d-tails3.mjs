@@ -6,7 +6,8 @@
 //    (thick, not slimmed), shifted 1.5 cm forward so the roots stay buried in the robe back. The ORIGINAL tail stays untouched (centre tail), so no hole is left in the robe.
 // 4. UVs / normals (rotated) are copied: the copies sample the donor's texels, so albedo, the three masks and the looks are NOT changed at all (blue tips are the tail region -> tinted by member colour);
 // 5. material.extras.tails3 = { v0, block, copies, src } : the rig (rig/build.mjs `tails3Weights`) gives every copy vertex the skin weights of its donor vertex (same tail1-3 / hips blend, shared sway).
-import { writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs'; import { createRequire } from 'node:module';
+const sharp = createRequire(`${process.env.M3D_TOOLS || '/tmp/claude-0/m3d-tools'}/`)('sharp');
 import { readGlb, writeGlb } from './rig/glb.mjs'; import { uncut } from './rig/sleevecut.mjs'; import { regionLabels } from './rig/mesh.mjs';
 const [inP, outP, nArg] = process.argv.slice(2); const N = +(nArg ?? process.env.A3D_TAILS ?? 3); const ZMAX = +(process.env.T3_ZMAX ?? -0.085); const dbg = process.env.T3_DEBUG;
 // an already rigged / sleeve-cut input is restored to the original mesh first (build.mjs cuts again)
@@ -16,18 +17,28 @@ const m = uncut(readGlb(inP));
   m.position = m.position.slice(0, X.v0 * 3); m.normal = m.normal.slice(0, X.v0 * 3); m.uv = m.uv.slice(0, X.v0 * 2); m.index = new m.index.constructor(keep); const { tails3, ...ex } = m.material.extras; m.material = { ...m.material, extras: ex }; console.log('previous copies dropped, tris', keep.length / 3); } }
 const nV = m.position.length / 3, nT = m.index.length / 3, P = m.position, NR = m.normal;
 // ---- donor
+const ALB0 = await sharp(m.image).removeAlpha().raw().toBuffer({ resolveWithObject: true }); const AW0 = ALB0.info.width;
+const texSum = (v) => { const o = (Math.min(AW0 - 1, Math.floor(m.uv[v * 2 + 1] * AW0)) * AW0 + Math.min(AW0 - 1, Math.floor(m.uv[v * 2] * AW0))) * 3; return [ALB0.data[o] + ALB0.data[o + 1] + ALB0.data[o + 2], ALB0.data[o], ALB0.data[o + 2]]; };
+const isDark = (t) => [0, 1, 2].some((k) => { const [sm_, r, b] = texSum(m.index[t * 3 + k]); return sm_ < +(process.env.T3_DARK ?? 400) && r > b - 12; }); // dark / brown ink or trouser texels never belong to the fur donor
 const LAB = await regionLabels('fox', m.uv); // region id per vertex (masks in public/animal3d): robe / trim triangles are never donor (they are the robe back the tail root merges into)
 const isRobe = (t) => [0, 1, 2].filter((k) => { const l = LAB[m.index[t * 3 + k]]; return l === 1 || l === 2; }).length >= 2;
 const q = (i) => `${Math.round(P[i * 3] * 2e4)},${Math.round(P[i * 3 + 1] * 2e4)},${Math.round(P[i * 3 + 2] * 2e4)}`;
 const wid = new Int32Array(nV), mp = new Map(); for (let i = 0; i < nV; i++) { const k = q(i); let id = mp.get(k); if (id === undefined) { id = mp.size; mp.set(k, id); } wid[i] = id; }
 const vt = Array.from({ length: mp.size }, () => []); for (let t = 0; t < nT; t++) for (let k = 0; k < 3; k++) vt[wid[m.index[t * 3 + k]]].push(t);
 const cen = (t) => [0, 1, 2].map((c) => (P[m.index[t * 3] * 3 + c] + P[m.index[t * 3 + 1] * 3 + c] + P[m.index[t * 3 + 2] * 3 + c]) / 3);
-const inS = new Uint8Array(nT), st = []; for (let t = 0; t < nT; t++) { const c = cen(t); if (c[2] < -0.15 && c[1] > 0.1 && c[1] < 0.5 && Math.abs(c[0]) < 0.12) { inS[t] = 1; st.push(t); } }
-while (st.length) { const t = st.pop(); for (let k = 0; k < 3; k++) for (const u of vt[wid[m.index[t * 3 + k]]]) { if (inS[u] || cen(u)[2] > ZMAX || isRobe(u) || Math.abs(cen(u)[0]) > +(process.env.T3_XMAX ?? 0.072)) continue; inS[u] = 1; st.push(u); } }
+const inS = new Uint8Array(nT), st = []; for (let t = 0; t < nT; t++) { const c = cen(t); if (!isDark(t) && c[2] < -0.15 && c[1] > 0.1 && c[1] < 0.5 && Math.abs(c[0]) < 0.12) { inS[t] = 1; st.push(t); } }
+while (st.length) { const t = st.pop(); for (let k = 0; k < 3; k++) for (const u of vt[wid[m.index[t * 3 + k]]]) { if (inS[u] || cen(u)[2] > ZMAX || isRobe(u) || isDark(u) || Math.abs(cen(u)[0]) > +(process.env.T3_XMAX ?? 0.072)) continue; inS[u] = 1; st.push(u); } }
 { const comp = new Int32Array(nT).fill(-1); const sizes = []; for (let t0 = 0; t0 < nT; t0++) { if (!inS[t0] || comp[t0] >= 0) continue; const id = sizes.length; let n = 0; const stk = [t0]; comp[t0] = id; while (stk.length) { const t = stk.pop(); n++; for (let k = 0; k < 3; k++) for (const u of vt[wid[m.index[t * 3 + k]]]) if (inS[u] && comp[u] < 0) { comp[u] = id; stk.push(u); } } sizes.push(n); } const big = sizes.indexOf(Math.max(...sizes)); for (let t = 0; t < nT; t++) if (inS[t] && comp[t] !== big) inS[t] = 0; console.log('donor components', sizes.join(',')); }
-const S = []; for (let t = 0; t < nT; t++) if (inS[t]) S.push(t); console.log('donor triangles', S.length);
+const S = []; for (let t = 0; t < nT; t++) if (inS[t]) S.push(t);
+// scraps: dark / brown triangles that touch the donor region (the old tail's stitched root: trouser / ink texels hidden inside the tail in the one-tail model, a dark patch on the tail side once the tail is moved): not donor, but recoloured with the clean fur texel below
+const scrap = new Uint8Array(nT); { const inR = Uint8Array.from(inS); const stk2 = [...S]; while (stk2.length) { const t = stk2.pop(); for (let k = 0; k < 3; k++) for (const u of vt[wid[m.index[t * 3 + k]]]) { if (inR[u] || !isDark(u) || cen(u)[2] > ZMAX + 0.02 || Math.abs(cen(u)[0]) > 0.11 || cen(u)[1] < 0.1) continue; inR[u] = 1; scrap[u] = 1; stk2.push(u); } } }
+ console.log('donor triangles', S.length);
 // vertices of the donor (original ids), local numbering
 const loc = new Map(), src = []; for (const t of S) for (let k = 0; k < 3; k++) { const v = m.index[t * 3 + k]; if (!loc.has(v)) { loc.set(v, src.length); src.push(v); } }
+// cap texel: a clean white-fur texel of the donor (the cut-ring fans must NOT take the texel of a ring vertex: the cut runs through the dark ink edge / robe texels and showed as scorch marks from the side)
+const ALB = await sharp(m.image).removeAlpha().raw().toBuffer({ resolveWithObject: true }); const AW = ALB.info.width; let FUR_UV = null, furBest = -1;
+for (const v of src) { const u = m.uv[v * 2], w = m.uv[v * 2 + 1], o = (Math.min(AW - 1, Math.floor(w * AW)) * AW + Math.min(AW - 1, Math.floor(u * AW))) * 3; const r = ALB.data[o], g = ALB.data[o + 1], b = ALB.data[o + 2]; const sc = Math.min(r, g, b) - Math.max(0, b - r + 12) * 4; if (sc > furBest) { furBest = sc; FUR_UV = [u, w]; } }
+console.log('cap fur texel uv', FUR_UV.map((x) => x.toFixed(4)).join(','), 'score', furBest);
 const tris = S.map((t) => [0, 1, 2].map((k) => loc.get(m.index[t * 3 + k])));
 // boundary loops (welded) -> centroid fans
 const edges = new Map(); for (const t of S) for (let k = 0; k < 3; k++) { const a = wid[m.index[t * 3 + k]], b = wid[m.index[t * 3 + (k + 1) % 3]]; const key = a < b ? a + '_' + b : b + '_' + a; edges.set(key, (edges.get(key) ?? 0) + 1); }
@@ -40,19 +51,29 @@ const loopC = loops.map((lp) => { const c = [0, 0, 0]; for (const e of lp) for (
 const rootI = loops.reduce((b, l, i) => (l.length > loops[b].length ? i : b), 0); const PIVY = process.env.T3_PIVY ?? 0.43; let ymax = -1e9; for (const v of src) ymax = Math.max(ymax, P[v * 3 + 1]); const PIV = (process.env.T3_PIV ?? `0,${(+PIVY).toFixed(3)},-0.085`).split(',').map(Number); console.log('root ring centre', PIV.map((x) => x.toFixed(3)).join(','));
 // ---- copies
 const D = Math.PI / 180;
-const YAW = +(process.env.T3_YAW ?? 26), DROP = +(process.env.T3_DROP ?? 0.03), PLOW = +(process.env.T3_PITCH_LOW ?? 4), SL = +(process.env.T3_SCALE_LOW ?? 1.08); // gentle fan: lower tails splay YAW degrees (in the view from behind, about the root) off the centre line, sit DROP lower, pitch PLOW degrees back
-const COPIES = [{ a: YAW, tw: 6, pt: PLOW, s: SL, side: 1, dy: -DROP }, { a: -YAW, tw: -6, pt: PLOW, s: SL * 0.97, side: -1, dy: -DROP * 1.05 }, ...(N === 4 ? [{ a: 176, tw: 0, pt: -4, s: 0.62, side: 1, dy: 0.02 }] : [])];
+const YAW = +(process.env.T3_YAW ?? 26), DROP = +(process.env.T3_DROP ?? 0.045), PLOW = +(process.env.T3_PITCH_LOW ?? 2), SL = +(process.env.T3_SCALE_LOW ?? 0.95); // lower pair: YAW degrees off the centre line (view from behind), DROP lower, pitched back PLOW degrees
+const RISE = +(process.env.T3_RISE ?? 0), PTOP = +(process.env.T3_PITCH_TOP ?? 28), FWD_TOP = +(process.env.T3_FWD_TOP ?? 0.035); // top tail: root RISE higher, pitched up PTOP degrees (tip clearly above the lower tips), its root 1.2 cm into the robe only = it lies further back, ON the lower pair
+const RAISE = (process.env.T3_RAISE ?? '1') !== '0'; // 1: the donor tail is removed from its place and re-added as the raised top tail (its root ring is capped inside the robe); 0: the donor stays where it was
+const COPIES = [...(RAISE ? [{ a: 0, tw: 0, pt: PTOP, s: +(process.env.T3_SCALE_TOP ?? 0.85), side: 0, dy: RISE, fwd: FWD_TOP }] : []), { a: YAW, tw: 6, pt: PLOW, s: SL, side: 1, dy: -DROP }, { a: -YAW, tw: -6, pt: PLOW, s: SL * 0.97, side: -1, dy: -DROP * 1.05 }, ...(N === 4 ? [{ a: 176, tw: 0, pt: -4, s: 0.62, side: 1, dy: 0.02 }] : [])];
 const FWD = +(process.env.T3_FWD ?? 0.035); // roots buried in the robe back
 const rotAll = (v, a, tw, pt) => { // rotate about z by a (deg), then y by tw, then x by pt  (applied to a vector relative to the pivot)
   let [x, y, z] = v; let c = Math.cos(a * D), s = Math.sin(a * D); [x, y] = [x * c - y * s, x * s + y * c]; c = Math.cos(tw * D); s = Math.sin(tw * D); [x, z] = [x * c + z * s, -x * s + z * c]; c = Math.cos(pt * D); s = Math.sin(pt * D); [y, z] = [y * c - z * s, y * s + z * c]; return [x, y, z]; };
-const posO = Array.from(P), norO = Array.from(NR), uvO = Array.from(m.uv), idxO = Array.from(m.index); const v0 = posO.length / 3; let block = 0;
+const posO = Array.from(P), norO = Array.from(NR), uvO = Array.from(m.uv), idxO = []; for (let t = 0; t < nT; t++) if (!(RAISE && inS[t])) idxO.push(m.index[t * 3], m.index[t * 3 + 1], m.index[t * 3 + 2]); const v0 = posO.length / 3; let block = 0;
 for (const C of COPIES) { const base = posO.length / 3; const mine = []; // vertex list: donor vertices, then cap centres
-  for (const v of src) { const r = rotAll([P[v * 3] - PIV[0], P[v * 3 + 1] - PIV[1], P[v * 3 + 2] - PIV[2]], C.a, C.tw, C.pt).map((x) => x * C.s); posO.push(PIV[0] + r[0], PIV[1] + r[1] + C.dy, PIV[2] + r[2] + FWD); const n = rotAll([NR[v * 3], NR[v * 3 + 1], NR[v * 3 + 2]], C.a, C.tw, C.pt); norO.push(...n); uvO.push(m.uv[v * 2], m.uv[v * 2 + 1]); mine.push(v); }
+  for (const v of src) { const r = rotAll([P[v * 3] - PIV[0], P[v * 3 + 1] - PIV[1], P[v * 3 + 2] - PIV[2]], C.a, C.tw, C.pt).map((x) => x * C.s); posO.push(PIV[0] + r[0], PIV[1] + r[1] + C.dy, PIV[2] + r[2] + (C.fwd ?? FWD)); const n = rotAll([NR[v * 3], NR[v * 3 + 1], NR[v * 3 + 2]], C.a, C.tw, C.pt); norO.push(...n); uvO.push(m.uv[v * 2], m.uv[v * 2 + 1]); mine.push(v); }
   for (const t of tris) idxO.push(t[0] + base, t[1] + base, t[2] + base);
-  // caps: centroid fan per loop (vertex = loop centroid pushed 1 cm along -tail direction, uv/normal of the first loop vertex)
-  for (const lp of loops) { const l0 = lp[0].ia; const cc = [0, 0, 0]; for (const e of lp) for (let k = 0; k < 3; k++) cc[k] += P[e.ia * 3 + k] / lp.length; const r = rotAll([cc[0] - PIV[0], cc[1] - PIV[1], cc[2] - PIV[2]], C.a, C.tw, C.pt).map((x) => x * C.s); const ci = posO.length / 3; posO.push(PIV[0] + r[0], PIV[1] + r[1] + C.dy, PIV[2] + r[2] + FWD); norO.push(NR[l0 * 3], NR[l0 * 3 + 1], NR[l0 * 3 + 2]); uvO.push(m.uv[l0 * 2], m.uv[l0 * 2 + 1]); mine.push(l0);
-    for (const e of lp) { const a = base + loc.get(e.ia), b = base + loc.get(e.ib); idxO.push(b, a, ci, a, b, ci); } } // both windings (closed, occlusion only; the root sits inside the robe)
+  // caps: centroid fan per loop; fan vertices are DUPLICATES of the ring vertices (same position / normal) with the clean fur texel, never the ring texels
+  for (const lp of loops) { const cc = [0, 0, 0]; for (const e of lp) for (let k = 0; k < 3; k++) cc[k] += P[e.ia * 3 + k] / lp.length; const r = rotAll([cc[0] - PIV[0], cc[1] - PIV[1], cc[2] - PIV[2]], C.a, C.tw, C.pt).map((x) => x * C.s); const l0 = lp[0].ia; const ci = posO.length / 3; posO.push(PIV[0] + r[0], PIV[1] + r[1] + C.dy, PIV[2] + r[2] + (C.fwd ?? FWD)); norO.push(NR[l0 * 3], NR[l0 * 3 + 1], NR[l0 * 3 + 2]); uvO.push(...FUR_UV); mine.push(l0);
+    const dup = new Map(); const dv = (vi) => { let id = dup.get(vi); if (id === undefined) { id = posO.length / 3; dup.set(vi, id); const b = base + loc.get(vi); posO.push(posO[b * 3], posO[b * 3 + 1], posO[b * 3 + 2]); norO.push(norO[b * 3], norO[b * 3 + 1], norO[b * 3 + 2]); uvO.push(...FUR_UV); mine.push(vi); } return id; };
+    for (const e of lp) { const a = dv(e.ia), b = dv(e.ib); idxO.push(b, a, ci, a, b, ci); } } // both windings (closed, occlusion only)
   block = mine.length; if (!global.SRC) global.SRC = mine; }
+if (RAISE) { for (const lp of loops) { const l0 = lp[0].ia; const cc = [0, 0, 0]; for (const e of lp) for (let k = 0; k < 3; k++) cc[k] += P[e.ia * 3 + k] / lp.length; const ci = posO.length / 3; posO.push(cc[0], cc[1], cc[2] + 0.01); norO.push(NR[l0 * 3], NR[l0 * 3 + 1], NR[l0 * 3 + 2]); uvO.push(...FUR_UV); const dup = new Map(); const dv = (vi) => { let id = dup.get(vi); if (id === undefined) { id = posO.length / 3; dup.set(vi, id); posO.push(P[vi * 3], P[vi * 3 + 1], P[vi * 3 + 2]); norO.push(NR[vi * 3], NR[vi * 3 + 1], NR[vi * 3 + 2]); uvO.push(...FUR_UV); } return id; }; for (const e of lp) { const a = dv(e.ia), b = dv(e.ib); idxO.push(b, a, ci, a, b, ci); } } } // the donor's place: close the open cut ring (inside the robe) with fur-texel fans
+{ let ns = 0; for (let t = 0; t < nT; t++) if (scrap[t]) { ns++; }
+  // rebuild triangles of scraps with duplicated vertices carrying the fur texel (idxO starts with the kept original triangles in order; find them by matching original index triples)
+  const keyT = (a, b, c) => a + '_' + b + '_' + c; const want = new Map(); for (let t = 0; t < nT; t++) if (scrap[t]) want.set(keyT(m.index[t * 3], m.index[t * 3 + 1], m.index[t * 3 + 2]), 1);
+  const dupv = new Map(); const dvs = (vi) => { let id = dupv.get(vi); if (id === undefined) { id = posO.length / 3; dupv.set(vi, id); posO.push(P[vi * 3], P[vi * 3 + 1], P[vi * 3 + 2]); norO.push(NR[vi * 3], NR[vi * 3 + 1], NR[vi * 3 + 2]); uvO.push(...FUR_UV); } return id; };
+  for (let q = 0; q < nT * 3 && q < idxO.length; q += 3) { if (want.has(keyT(idxO[q], idxO[q + 1], idxO[q + 2]))) { idxO[q] = dvs(idxO[q]); idxO[q + 1] = dvs(idxO[q + 1]); idxO[q + 2] = dvs(idxO[q + 2]); } }
+  console.log('scrap triangles recoloured', ns); }
 const nvOut = posO.length / 3; console.log('copies', COPIES.length, 'tris', nT, '->', idxO.length / 3, 'verts', nV, '->', nvOut);
 const o = { ...m, position: Float32Array.from(posO), normal: Float32Array.from(norO), uv: Float32Array.from(uvO), index: nvOut < 65536 ? Uint16Array.from(idxO) : Uint32Array.from(idxO) };
 o.material = { ...(m.material ?? {}), extras: { ...(m.material?.extras ?? {}), tails3: { v0, block, copies: COPIES.length, n: N, src: global.SRC } } };

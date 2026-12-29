@@ -11,12 +11,13 @@ import { coreActive, coreDevUser } from '@/lib/core/flag';
 import { coreSession } from '@/lib/core/session';
 import { logout } from '@/lib/core/authClient';
 import { createCoreAdapter } from '@/lib/profile/coreAdapter';
-import { NAV_PAGE, entryRoute, loginUrl, type EntryProbe, type NavItem } from '@/lib/core/entry';
+import { NAV_PAGE, START_PATH, entryRoute, loginUrl, type EntryProbe, type NavItem } from '@/lib/core/entry';
+import { entryDecision, launchedOf, progressOf } from '@/lib/temple/fp/entry';
 import type { Phase } from '@/lib/moon3d/stateMachine';
 
 /**
  * /lab/enter: the front door of the new world (stage 5A). Behind ?core=1 (or the core flag a login stored for this browser session); without it the page only says it is not open and
- * nothing is requested. Not signed in -> /lab/login (はじめて / おかえり, comes back here); profile incomplete -> the profile flow (also through /lab/login); complete -> the Moon plaza
+ * nothing is requested. Not signed in -> /lab/login (はじめて / おかえり, comes back here); profile incomplete (or the start story unfinished) -> the temple start (/temple/start); complete -> the Moon plaza
  * with the REAL friend ring, the real duo chat, my placed things, and a small navigation. Routing rules: lib/core/entry.ts (tested).
  */
 const T = TOKENS.night;
@@ -50,7 +51,13 @@ export function EnterApp() {
     setProbe({ active, signedIn, profile: null });
     if (!active || !signedIn) return;
     let live = true;
-    void adapter.get().then((r) => { if (live) setProbe({ active, signedIn, profile: r.ok ? { ok: true, complete: r.value.complete } : { ok: false, code: r.error.code } }); });
+    void adapter.get().then((r) => {
+      if (!live) return;
+      // a complete profile may still be an unfinished story (the reception's PUT already made it complete): the temple start resumes it
+      const uid = coreSession.get()?.userId ?? coreDevUser() ?? 'dev';
+      const resume = r.ok && r.value.complete && entryDecision({ complete: true }, progressOf(typeof localStorage === 'undefined' ? null : localStorage, uid), launchedOf(typeof localStorage === 'undefined' ? null : localStorage, uid)) === 'start';
+      setProbe({ active, signedIn, profile: r.ok ? { ok: true, complete: r.value.complete, resume } : { ok: false, code: r.error.code } });
+    });
     return () => { live = false; };
   }, [adapter, try_]);
 
@@ -58,7 +65,7 @@ export function EnterApp() {
   const [arriving, setArriving] = useState(false);
   useEffect(() => { const f = (e: Event) => setArriving(!!(e as CustomEvent<{ busy?: boolean }>).detail?.busy); window.addEventListener('moonArrival', f); return () => window.removeEventListener('moonArrival', f); }, []);
   const route = probe ? entryRoute(probe) : 'checking';
-  useEffect(() => { if (route === 'login' || route === 'profile') window.location.replace(loginUrl()); }, [route]);
+  useEffect(() => { if (route === 'login') window.location.replace(loginUrl()); else if (route === 'start') window.location.replace(START_PATH); }, [route]);
 
   const out = useCallback(async () => { setBusy(true); await logout(); setBusy(false); window.location.replace(loginUrl()); }, []);
   const go = useCallback((i: NavItem) => {

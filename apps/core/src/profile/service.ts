@@ -42,7 +42,10 @@ function avatarOf(u: UserRow): AvatarDto | null {
 }
 
 /** the look of an animal avatar (omitted = none stored = ふつう; never present for any other avatar kind, so every older response stays byte-for-byte the same) */
-const lookField = (u: UserRow): { avatarLook?: ProfileDto['avatarLook'] } => (u.avatarKind === 'animal' && u.avatarLook ? { avatarLook: u.avatarLook as ProfileDto['avatarLook'] } : {});
+const lookField = (u: UserRow): { avatarLook?: ProfileDto['avatarLook']; avatarRobe?: ProfileDto['avatarRobe'] } => ({
+  ...(u.avatarKind === 'animal' && u.avatarLook ? { avatarLook: u.avatarLook as ProfileDto['avatarLook'] } : {}),
+  ...(u.avatarKind === 'animal' && u.avatarRobe ? { avatarRobe: u.avatarRobe as ProfileDto['avatarRobe'] } : {}),
+});
 
 export async function profileDto(d: ProfileDeps, u: UserRow): Promise<ProfileDto> {
   const now = d.clock();
@@ -165,6 +168,7 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
     }
     // the look belongs to an animal avatar only (the colour is memberColor, the animal is the avatar id)
     if (body.avatarLook && a.kind !== 'animal') throw bad('avatarLook', 'not_allowed');
+    if (body.avatarRobe && a.kind !== 'animal') throw bad('avatarRobe', 'not_allowed');
 
     const next = {
       displayName: nm.name,
@@ -178,6 +182,7 @@ export async function putProfile(d: ProfileDeps, viewerId: string, raw: unknown)
       glassesWear: a.kind === 'face' ? body.glassesWear ?? null : null,
       earsId: a.kind === 'face' ? body.earsId ?? null : null,
       avatarLook: a.kind === 'animal' ? body.avatarLook ?? null : null,
+      avatarRobe: a.kind === 'animal' ? body.avatarRobe ?? null : null,
     };
     const unchanged = (Object.keys(next) as (keyof typeof next)[]).every((k) => cur[k] === next[k]) && cur.profileCompletedAt != null;
     let out = cur;

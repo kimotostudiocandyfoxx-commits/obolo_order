@@ -11,7 +11,7 @@ const th = Math.round(tw * H / W); const tiles = []; const cache = new Map();
 for (const animal of [...new Set(jobs.map((j) => j.animal))]) {
   const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF })).newPage();
   page.on('pageerror', (e) => console.log('PAGEERROR ' + e.message.slice(0, 200)));
-  await page.goto(`http://localhost:${PORT}/page.html?base=data&animal=${animal}&w=${W}&h=${H}&dsf=${DSF}`);
+  await page.goto(`http://localhost:${PORT}/page.html?base=data&animal=${animal}&w=${W}&h=${H}&dsf=${DSF}${process.env.RP_QS ?? ''}`);
   await page.waitForFunction(() => window.__a3d?.ready, null, { timeout: 120000 });
   for (const [i, j] of jobs.entries()) if (j.animal === animal) {
     await page.evaluate((j) => window.__a3d.show(j.colour, +j.yaw, { look: j.look, robe: j.robe, ...(window.__fov ? {} : {}) }), j);

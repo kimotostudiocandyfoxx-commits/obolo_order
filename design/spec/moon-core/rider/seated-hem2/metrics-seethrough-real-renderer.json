@@ -1,0 +1,146 @@
+{
+ "jupiter/dog/published": {
+  "tot": 810,
+  "low": 532,
+  "thigh": 175,
+  "worstThighView": 66
+ },
+ "jupiter/dog/seat 1-side": {
+  "tot": 730,
+  "low": 364,
+  "thigh": 184,
+  "worstThighView": 63
+ },
+ "jupiter/dog/seat 2-side": {
+  "tot": 1312,
+  "low": 819,
+  "thigh": 399,
+  "worstThighView": 206
+ },
+ "jupiter/cat/published": {
+  "tot": 3058,
+  "low": 2863,
+  "thigh": 1993,
+  "worstThighView": 765
+ },
+ "jupiter/cat/seat 1-side": {
+  "tot": 3409,
+  "low": 2918,
+  "thigh": 2080,
+  "worstThighView": 789
+ },
+ "jupiter/cat/seat 2-side": {
+  "tot": 2561,
+  "low": 2132,
+  "thigh": 1427,
+  "worstThighView": 674
+ },
+ "jupiter/rabbit/published": {
+  "tot": 1133,
+  "low": 1093,
+  "thigh": 792,
+  "worstThighView": 275
+ },
+ "jupiter/rabbit/seat 1-side": {
+  "tot": 2194,
+  "low": 2078,
+  "thigh": 1686,
+  "worstThighView": 561
+ },
+ "jupiter/rabbit/seat 2-side": {
+  "tot": 1481,
+  "low": 1366,
+  "thigh": 1132,
+  "worstThighView": 560
+ },
+ "jupiter/sheep/published": {
+  "tot": 255,
+  "low": 238,
+  "thigh": 128,
+  "worstThighView": 25
+ },
+ "jupiter/sheep/seat 1-side": {
+  "tot": 1476,
+  "low": 1409,
+  "thigh": 1018,
+  "worstThighView": 387
+ },
+ "jupiter/sheep/seat 2-side": {
+  "tot": 1218,
+  "low": 1216,
+  "thigh": 888,
+  "worstThighView": 391
+ },
+ "jupiter/wolf/published": {
+  "tot": 1240,
+  "low": 1047,
+  "thigh": 912,
+  "worstThighView": 664
+ },
+ "jupiter/wolf/seat 1-side": {
+  "tot": 614,
+  "low": 327,
+  "thigh": 342,
+  "worstThighView": 160
+ },
+ "jupiter/wolf/seat 2-side": {
+  "tot": 1817,
+  "low": 1678,
+  "thigh": 1537,
+  "worstThighView": 875
+ },
+ "jupiter/deer/published": {
+  "tot": 321,
+  "low": 271,
+  "thigh": 212,
+  "worstThighView": 111
+ },
+ "jupiter/deer/seat 1-side": {
+  "tot": 765,
+  "low": 665,
+  "thigh": 587,
+  "worstThighView": 312
+ },
+ "jupiter/deer/seat 2-side": {
+  "tot": 600,
+  "low": 529,
+  "thigh": 475,
+  "worstThighView": 269
+ },
+ "jupiter/hamster/published": {
+  "tot": 1161,
+  "low": 1105,
+  "thigh": 970,
+  "worstThighView": 398
+ },
+ "jupiter/hamster/seat 1-side": {
+  "tot": 585,
+  "low": 512,
+  "thigh": 430,
+  "worstThighView": 242
+ },
+ "jupiter/hamster/seat 2-side": {
+  "tot": 1213,
+  "low": 1055,
+  "thigh": 953,
+  "worstThighView": 553
+ },
+ "jupiter/koala/published": {
+  "tot": 525,
+  "low": 482,
+  "thigh": 453,
+  "worstThighView": 281
+ },
+ "jupiter/koala/seat 1-side": {
+  "tot": 694,
+  "low": 607,
+  "thigh": 584,
+  "worstThighView": 355
+ },
+ "jupiter/koala/seat 2-side": {
+  "tot": 438,
+  "low": 370,
+  "thigh": 364,
+  "worstThighView": 331
+ }
+}

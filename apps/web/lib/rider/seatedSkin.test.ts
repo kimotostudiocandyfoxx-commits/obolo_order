@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { seatedSkin, useSeatedSkin } from './seatedSkin';
+import { makeTwoSided, seatedSkin, useSeatedSkin } from './seatedSkin';
 
 // a tiny skeleton: hips, hemFL, hemBL, upperLegL, upperLegR
 const names = ['hips', 'hemFL', 'hemBL', 'upperLegL', 'upperLegR'];
@@ -35,5 +35,10 @@ describe('seatedSkin', () => {
     const s = useSeatedSkin(mesh); expect(s).not.toBe(g); expect(mesh.geometry).toBe(s); expect(s.attributes.position).toBe(g.attributes.position); expect(s.attributes.skinWeight).not.toBe(g.attributes.skinWeight);
     expect(g.attributes.skinWeight.getX(0)).toBeCloseTo(0.5, 6); expect(s.attributes.skinWeight.getX(0)).toBeGreaterThan(0.8); expect(s.userData.seatSource).toBe(g);
     const mesh2 = new THREE.SkinnedMesh(g, new THREE.MeshBasicMaterial()); mesh2.bind(new THREE.Skeleton(bones)); expect(useSeatedSkin(mesh2)).toBe(s); // cached per source geometry
+  });
+  it('makeTwoSided: double sided, back faces shade with the flipped normal, idempotent', () => {
+    const m = new THREE.ShaderMaterial({ fragmentShader: 'void main(){ float sh = dot(normalize(vN), vec3(0.0,1.0,0.0)); gl_FragColor = vec4(sh); }', vertexShader: 'void main(){}' });
+    makeTwoSided(m); expect(m.side).toBe(THREE.DoubleSide); expect(m.fragmentShader).toContain('normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0)');
+    const once = m.fragmentShader; makeTwoSided(m); expect(m.fragmentShader).toBe(once);
   });
 });

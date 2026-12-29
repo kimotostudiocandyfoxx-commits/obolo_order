@@ -54,7 +54,7 @@ export function memberLookOf(userId: string, p: MemberLookInput | null | undefin
   const dp = defaultSpecOf(p, userId);
   if (dp) {
     const tok = dpToken(dp);
-    const spec = avatarSpecOf({ animal: dp.animal, colour: dp.colour, look: dp.look, robe: p.robePattern });
+    const spec = avatarSpecOf({ animal: dp.animal, colour: dp.colour, look: dp.look, robe: p.robePattern ?? p.avatarRobe });
     return { known: true, userId, mc: { color, style }, acc: null, figureUrl: tok, color, style, tier: 'animal3d', spec, head: null, profileFigureUrl: tok, chibi: standInFor(userId, mine), key: [color, style, 'animal', spec ? avatarSpecKey(spec) : [dp.animal, dp.look].join('|')].join('|') };
   }
   const head = headAssetOf(p.head3d, color, style);

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createAnimalMaterial } from '../../apps/web/lib/animal3d/animalMaterial';
-import { tintsOf } from '../../apps/web/lib/profile/recolourAnimal';
+import { tintsOf, tints3dOf, hem3dOf } from '../../apps/web/lib/profile/recolourAnimal';
 import { robeHem } from '../../apps/web/lib/profile/robePattern';
 import { recolourTintsFor, resolveTint } from '../../apps/web/lib/profile/looksOverlay';
 
@@ -24,7 +24,8 @@ const looksMeta = await (await fetch(`${base}/${animal}.looks.json`)).json().cat
 const looksTex: Record<string, { ovA: THREE.Texture | null; ovB: THREE.Texture | null }> = {};
 if (looksMeta) for (const l of ['soft', 'normal', 'bold']) looksTex[l] = { ovA: await loadOpt(`${base}/${animal}.look-${l}.A.png`), ovB: looksMeta.looks[l].tint ? await loadOpt(`${base}/${animal}.look-${l}.B.png`) : null };
 const applyColourLook = (colour: string, look: string | null, robe = 'classic') => {
-  const tints = tintsOf(animal as any, colour as any, robe as any); (mat as any).setRobeHem(robeHem(tintsOf(animal as any, colour as any), robe as any));
+  const noGain = q.get('gain') === '0'; // ?gain=0 = the render before the dog chroma gain (before / after evidence)
+  const tints = noGain ? tintsOf(animal as any, colour as any, robe as any) : tints3dOf(animal as any, colour as any, robe as any); (mat as any).setRobeHem(noGain ? robeHem(tintsOf(animal as any, colour as any), robe as any) : hem3dOf(animal as any, colour as any, robe as any));
   if (!look || !looksTex[look]) { mat.setTints(tints); mat.setLook(null); return; }
   const rt = recolourTintsFor(animal as any, look as any, tints).slice(); if (looksMeta?.blushFur && rt[7] && tints[7] && (rt[7]!.L !== tints[7]!.L || rt[7]!.C !== tints[7]!.C || rt[7]!.h !== tints[7]!.h)) rt[7] = looksMeta.blushFur;
   mat.setTints(rt);
@@ -38,7 +39,8 @@ const fitDist = (fov: number, aspect: number) => { const t = Math.tan((fov * Mat
 // UV-space dump: the same material on a full-screen quad whose uv = the pixel (1024x1024 canvas, orthographic): the output is the recoloured albedo atlas texel by texel
 const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); const ocam = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0, 2); ocam.position.z = 1;
 (window as any).__a3d = {
-  uvdump(colour: string) { mat.setTints(tintsOf(animal as any, colour as any)); const sc = new THREE.Scene(); sc.add(quad); const g = quad.geometry as THREE.PlaneGeometry; const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); uv.needsUpdate = true; renderer.setSize(1024, 1024); renderer.setPixelRatio(1); renderer.render(sc, ocam); for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); return renderer.domElement.toDataURL('image/png'); },
+  tintsJson: (colour: string, robe = 'classic', gain = true) => (gain ? tints3dOf : tintsOf)(animal as any, colour as any, robe as any),
+  uvdump(colour: string, robe = 'classic', gain = true) { (mat as any).setRobeHem(null); mat.setTints((gain ? tints3dOf : tintsOf)(animal as any, colour as any, robe as any)); const sc = new THREE.Scene(); sc.add(quad); const g = quad.geometry as THREE.PlaneGeometry; const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); uv.needsUpdate = true; renderer.setSize(1024, 1024); renderer.setPixelRatio(1); renderer.render(sc, ocam); for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); return renderer.domElement.toDataURL('image/png'); },
   ready: true,
   /** colour: member colour id or 'src' (plain albedo, no recolour); yawDeg: turn of the model (0 = front) */
   show(colour: string, yawDeg: number, opts: { dist?: number; y?: number; fov?: number; look?: string | null; x?: number; robe?: string } = {}) {

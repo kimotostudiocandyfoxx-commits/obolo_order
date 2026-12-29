@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 const leg = (xf, az, tz) => ({ hip: [xf, 0.34, az], knee: [xf, 0.18, az], ankle: [xf, 0.075, az], toe: [xf, 0.02, tz] });
 const T = { x0: 0, hipY: 0.34, spineY: 0.44, chestY: 0.54, neckY: 0.62, headY: 0.68, headZ: 0.02,
   ear: { base: [0.12, 0.93, 0.0], tip: [0.2, 0.85, 0.0] },
-  arm: { shoulder: [0.15, 0.57, 0.0], elbow: [0.2, 0.5, 0.0], wrist: [0.225, 0.43, 0.02], tip: [0.225, 0.33, 0.03] },
+  arm: { shoulder: [0.16, 0.62, 0.0], elbow: [0.2, 0.5, 0.0], wrist: [0.225, 0.43, 0.02], tip: [0.225, 0.33, 0.03] },
   leg: leg(0.09, 0.02, 0.12),
   tail: [[0, 0.3, -0.14], [0, 0.32, -0.2], [0, 0.36, -0.24], [0, 0.4, -0.26]], hem: { x: 0.1, y: 0.34, zf: 0.06, zb: -0.06, hemY: 0.2 }, legFootS: 0.255 };
 const D = {
@@ -15,7 +15,7 @@ const D = {
   deer: { x0: 0.001, leg: leg(0.09, 0.012, 0.11), ear: { base: [0.15, 0.88, 0], tip: [0.3, 0.93, 0] }, tail: [[0, 0.34, -0.15], [0, 0.34, -0.17], [0, 0.34, -0.19], [0, 0.33, -0.21]] },
   hamster: { x0: 0, leg: leg(0.09, 0.015, 0.12), ear: { base: [0.12, 0.88, 0], tip: [0.22, 0.98, 0] }, tail: [[0, 0.23, -0.16], [0, 0.23, -0.18], [0, 0.23, -0.2], [0, 0.23, -0.22]] },
   // STORY character (not a profile animal): the 3D fox (owner's first candidate g14-fox), fitted from its model + qa/overlay.mjs sheets (see ANIMAL-RIG.md "Fox"). Mesh is symmetric (x0 = 0), feet centred at x +-0.085, one big bushy tail hanging behind the robe: 3 tail bones down-and-back like the wolf's.
-  fox: { x0: 0, leg: leg(0.085, 0.035, 0.14), ear: { base: [0.1, 0.9, 0.03], tip: [0.14, 1.0, 0.035] }, arm: { shoulder: [0.14, 0.57, 0], elbow: [0.19, 0.5, 0], wrist: [0.185, 0.42, 0.02], tip: [0.185, 0.31, 0.03] }, tail: [[0, 0.4, -0.1], [0, 0.31, -0.15], [0, 0.22, -0.17], [0, 0.14, -0.16]] },
+  fox: { x0: 0, leg: leg(0.085, 0.035, 0.14), ear: { base: [0.1, 0.9, 0.03], tip: [0.14, 1.0, 0.035] }, arm: { shoulder: [0.15, 0.62, 0], elbow: [0.19, 0.5, 0], wrist: [0.185, 0.42, 0.02], tip: [0.185, 0.31, 0.03] }, tail: [[0, 0.4, -0.1], [0, 0.31, -0.15], [0, 0.22, -0.17], [0, 0.14, -0.16]] },
   koala: { x0: -0.005, leg: leg(0.09, 0.005, 0.105), ear: { base: [0.14, 0.88, 0], tip: [0.27, 0.96, 0] }, tail: [[0, 0.21, -0.15], [0, 0.21, -0.17], [0, 0.21, -0.19], [0, 0.21, -0.2]] },
 };
 const RADII = { hamster: { ear: 0.13 }, koala: { ear: 0.14 }, rabbit: { ear: 0.085 }, sheep: { ear: 0.1 }, dog: { ear: 0.1, tail: 0.09 }, cat: { tail: 0.04, ear: 0.085 }, wolf: { tail: 0.08 }, fox: { tail: 0.09, arm: 0.06 }, deer: { ear: 0.105 } };
