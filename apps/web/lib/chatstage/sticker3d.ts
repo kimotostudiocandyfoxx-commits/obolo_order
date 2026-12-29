@@ -8,6 +8,7 @@ import { isSlot } from '@/lib/moonchat/stickers';
 import { motionAt } from '@/lib/moonchat/motion';
 import { REST3, nod3, type Pose3 } from '@/lib/chat3d/motion3d';
 import type { MouthState } from '@/lib/chat3d/mouth';
+import { LEGACY_SLEEVE_SKIN } from './boneDance';
 
 /** the body reaction: a 2D motion tag, or one of the 3D-only ones */
 export type Move = Motion | 'bigHop' | 'spin' | 'think' | 'wave' | 'burst';
@@ -109,13 +110,12 @@ export function lookTable(): { id: string; ja: string; expr: Expr; move: Move; i
   return [...Object.values(PACK_LOOKS), ...Object.values(EMOTION_LOOKS)].map((l) => ({ id: l.id, ja: l.ja, expr: l.expr, move: l.move, intensity: l.intensity, speed: l.speed, amp: l.mouth.amp, holds: l.mouth.hold?.length ?? 0, marks: l.marks }));
 }
 
-/** the skeleton's one-shot emote clip (lib/animal3d-rig: nod / bounce) that goes with a look's body move, or null (the body transforms of reactionAt carry the rest). The rig's `wave` emote raises the arm OUT to the side (z 2.5), which opens the sleeve into a flat cape on every robe (bone QA strip), so a wave move plays `bounce` instead (the sheep's clasped arms would tear anyway). */
-export function rigEmoteOf(move: Move, animal = ''): 'nod' | 'bounce' | null {
-  void animal;
+/** the skeleton's one-shot emote clip (lib/animal3d-rig: nod / bounce / wave) that goes with a look's body move, or null (the body transforms of reactionAt carry the rest). The rig's `wave` emote raises the arm up and a little out (x -0.7, z 0.9) with the forearm waving: since the sleeve / armpit skin pass the sleeve follows the arm like a wing on every free-arm animal (it used to be a pure side raise to 2.5 rad = a flat cape, hence `bounce`); the sheep's arms are clasped in the mesh, it still bounces. */
+export function rigEmoteOf(move: Move, animal = ''): 'nod' | 'bounce' | 'wave' | null {
   switch (move) {
     case 'nod': return 'nod';
     case 'hop': case 'bigHop': case 'burst': case 'jolt': return 'bounce';
-    case 'wave': return 'bounce';
+    case 'wave': return animal === 'sheep' || LEGACY_SLEEVE_SKIN.includes(animal) ? 'bounce' : 'wave';
     default: return null;
   }
 }

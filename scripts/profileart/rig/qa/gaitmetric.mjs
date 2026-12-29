@@ -1,0 +1,7 @@
+// fold-over + sleeve error over a walk / run cycle with the REAL gait (posegen.sh), new skin vs legacy (FIT_OVR={"legacyArm":true} = the old weights):  node qa/gaitmetric.mjs [animals] [kinds=walk:1,run:2.8] [n=12]
+import { execFileSync } from 'node:child_process'; import { readFileSync } from 'node:fs';
+import { loadModel, skinPose, flips, raster } from './cpurender.mjs';
+const [an = 'dog,cat,rabbit,sheep,wolf,deer,hamster,koala', kinds = 'walk:1,run:2.8', nArg = '12'] = process.argv.slice(2); const HERE = new URL('.', import.meta.url).pathname;
+for (const a of an.split(',')) { const M = await loadModel(a, process.env.SRC ?? 'build'); const line = [];
+  for (const k of kinds.split(',')) { const out = `/tmp/claude-0/sleeve-pg/gm-${a}-${k.replace(':', '_')}.json`; execFileSync(HERE + 'posegen.sh', [k, a, out, nArg]); const poses = JSON.parse(readFileSync(out)); let nf = 0, px = 0; for (const [, p] of poses) { const { pos, skinM } = skinPose(M, p); const fl = flips(M, pos, skinM); for (const f of fl) nf += f; M.flip = fl; for (const v of ['front', 'q34']) { const { buf, w, h } = raster(M, pos, v, 390, 844, 1); for (let q = 0; q < w * h; q++) if (buf[q * 3] === 255 && buf[q * 3 + 1] === 0 && buf[q * 3 + 2] === 220) px++; } } line.push(`${k}: flips/frame ${(nf / poses.length).toFixed(1)} magenta px/frame ${(px / poses.length / 2).toFixed(0)}`); }
+  console.log(a.padEnd(8), line.join(' | ')); }
