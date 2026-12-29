@@ -32,6 +32,8 @@ declare -A CHEEK=([dog]="1")
 # geometry fix after everything else: clean chunky off-white boot SOLES (a3d-soles.mjs, PROFILE-3D.md section 7g); the value is extra env for that script (empty = defaults). cat / dog / fox are added when their agents are done: SOLE[cat]="" ...
 declare -A SOLE=([rabbit]="" [sheep]="" [wolf]="" [deer]="" [hamster]="" [koala]="" [fox]="" [cat]="" [dog]="")
 # fox only, LAST (after the sole): seven more procedural tails = EIGHT (a3d-tails8.mjs, PROFILE-3D.md section 7k). OFF by default: the owner rejected 8 tails, ONE tail is final. Enable only for reference: A3D_TAILS8=1 ./a3d-bake.sh (rig/build.mjs binds them to the shared tail bones)
+# fox only, LAST (after the sole / tails8): THREE thick fluffy tails = the Tripo tail + 2 copies of it (a3d-tails3.mjs, PROFILE-3D.md section 7l); A3D_FOXTAILS=4 for four, =1 for the single tail. rig/build.mjs copies the donor skin weights.
+FOXTAILS=${A3D_FOXTAILS:-3}
 declare -A TAILS8=()
 [ "${A3D_TAILS8:-0}" = 1 ] && TAILS8=([fox]="1")
 # after the bake: node scripts/profileart/a3d-publish.mjs, then re-rig the animals (soles take their skin weights from the boot wall):  RIG_SRC=<dir with the plain published GLBs> node scripts/profileart/rig/build.mjs <out> <animals>
@@ -49,5 +51,6 @@ for a in $A; do
   if [ -n "${TAIL[$a]}" ]; then mkdir -p $W/pre && cp $W/out/$a.glb $W/out/$a.mask?.png $W/pre/ && node scripts/profileart/a3d-tail.mjs $a $W/out/$a.glb $W/out $W/out/$a.tail.glb $W/out > $W/out/$a.tail.log && mv $W/out/$a.tail.glb $W/out/$a.glb; fi
   if [ "${SOLE[$a]+x}" ]; then env A3D_SOLE_MASKS=$W/out ${SOLE[$a]} node scripts/profileart/a3d-soles.mjs $W/out/$a.glb $W/out/$a.sole.glb $a > $W/out/$a.sole.log && mv $W/out/$a.sole.glb $W/out/$a.glb; fi
   if [ -n "${TAILS8[$a]}" ]; then node scripts/profileart/a3d-tails8.mjs $W/out/$a.glb $W/out $W/out/$a.t8.glb $W/out > $W/out/$a.tails8.log && mv $W/out/$a.t8.glb $W/out/$a.glb; fi
+  if [ "$a" = fox ] && [ "$FOXTAILS" != 1 ]; then node scripts/profileart/a3d-tails3.mjs $W/out/$a.glb $W/out/$a.t3.glb $FOXTAILS > $W/out/$a.tails3.log && mv $W/out/$a.t3.glb $W/out/$a.glb; fi
   echo "$a done"
 done
