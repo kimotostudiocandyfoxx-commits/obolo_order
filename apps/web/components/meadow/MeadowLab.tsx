@@ -23,13 +23,14 @@ import { useGekioshi } from './useGekioshi';
 import { inBluena, loadInbox } from '@/lib/gekioshi/inbox';
 import { MeadowFocus } from './cutin/MeadowFocus';
 import { useKeySteer } from '@/lib/input/parity';
-import { MeadowHint } from './MeadowHint';
 import { MeadowTapCard } from './cutin/MeadowTapCard';
 import { cutinMode } from '@/lib/meadow/cutinLayout';
 import { friendNameOf, workNo } from '@/lib/meadow/cutinWork';
 import { showFlags } from '@/lib/showtime/flags';
 import { flyerName } from '@/lib/showtime/jupiterProvider';
 import { SOFA_SOLID, SOFA_SPOT, showtimeOn } from '@/components/showtime/meadowSofa';
+import { entranceFurniture, entranceSolid } from '@/lib/moon3d/planetFurniture';
+import { furnLayoutSource } from '@/lib/moon3d/furnitureLayoutSource';
 import { isReef, reefWordOf } from '@/components/planet/reef/reefWorld';
 import { isLibrary, libraryWordOf } from '@/components/planet/library/libraryWorld';
 import { samePiece, seatSolid, seatSpotOf, seatTrees, visibleSeats, type SeatSpot } from '@/components/showtime/seat';
@@ -41,6 +42,7 @@ import { treeInfo } from '@/lib/oshi/mock';
 import { DOOR_FRONT, dashToTree } from '@/lib/oshi/approach';
 import { currentPlanet } from '@/lib/planet/current';
 import { warpHostOn } from '@/lib/planet/warp';
+import { PlanetJump } from '@/components/moon3d/PlanetJump';
 import { SkyPlanetToken } from '@/components/planet/warp/SkyPlanetToken';
 import { myTreeStage } from '@/lib/meadow/treeGrowth';
 import { loadRings } from '@/lib/interior/store';
@@ -48,7 +50,7 @@ import { ringsView } from '@/lib/interior/rings';
 import { plazaOwnerKey } from '@/lib/interior/mock';
 import { memberColorFromSearch } from '@/lib/planet/memberColor';
 import { OWN_MOCK_MEMBER_COLOR, VISIT_NEXT_KEY, getPlazaProvider, othersPlazaName, plazaFromSearch, plazaIdOfKey, plazaNameOf, plazaPushed } from '@/lib/planet/plazas';
-import { setVisitContext, visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
+import { setVisitContext, visitContext, visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
 import { START, VISIT_ARRIVE, addOwner } from '@/lib/meadow/world';
 import { playSe } from '@/lib/brushui/sound';
 import { hostShowSource } from '@/lib/planet/hostShow';
@@ -130,6 +132,9 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
   const members = useMemo(() => mockMembers(), []);
   // (the old gallery, ?interior=old: the mock member whose works the guest's room borrows)
   const member: Member = members[guest?.roomKey ?? 'me'];
+  // the planet in the sky opens the ROCKET destination card (owner 2026-12-29: leaving a planet is by rocket; the card lists the Moon, the Earth and the other released planets, never this planet; MOON-ARRIVAL.md section 10)
+  const [depart, setDepart] = useState(false);
+  useEffect(() => { const h = () => setDepart(true); window.addEventListener('planet:rocketTap', h); return () => window.removeEventListener('planet:rocketTap', h); }, []); // (PlanetWarp turns a sky tap into this when the planet leaves by rocket)
   const [pushed, setPushed] = useState<PushedTree[]>(() => (guest ? plazaPushed(guest) : labPushed()));
   /** set while a plaza swap is under the wipe: the new meadow state starts at that My-○○'s door (and its owner, if online) */
   const arrive = useRef<null | { owner: number | null }>(null);
@@ -479,7 +484,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
   }, []);
   const seatSpots = useMemo(() => seatTrees(st.trees).map(seatSpotOf), [st]);
   // the sofa and the tree seats are solid wherever they are drawn (MeadowCanvas: the sofa at home, the seats with Showtime on)
-  useEffect(() => { st.solids = showtimeOn() ? [SOFA_SOLID, ...seatSpots.map(seatSolid)] : []; }, [st, seatSpots]);
+  useEffect(() => { const mf = entranceSolid(currentPlanet().id), own = visitContext() === null && !!mf && entranceFurniture(currentPlanet().id, furnLayoutSource().read()) !== null; st.solids = [...(showtimeOn() ? [SOFA_SOLID, ...seatSpots.map(seatSolid)] : []), ...(own && mf ? [mf] : [])]; }, [st, seatSpots]);
   const showCtx = () => ({
     planet: planetProvider().planet, selfId: SELF_ID, now: Date.now(), pushed: pushed.map((p) => p.categoryId),
     dachi: st.friends.filter((f) => f.host === 0).map((f) => ({ id: `f${f.id}`, name: friendNameOf(f.who), seed: workNo(f.id, f.who) })),
@@ -735,6 +740,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
         </div>
         
       </div>
+      {depart && <PlanetJump id="moon" mode="trial" compact={window.innerWidth < 600} rocket={{ here: currentPlanet().id, onGo: (d) => { setDepart(false); window.dispatchEvent(new CustomEvent('meadow:depart', { detail: { dest: d } })); } }} onClose={() => setDepart(false)} />}
       {debug && <div style={{ ...token, position: 'absolute', left: 12, right: 92, bottom: 'calc(max(10px, env(safe-area-inset-bottom)) + 6px)', fontSize: 11, fontWeight: 600, borderRadius: 10, pointerEvents: 'none', lineHeight: 1.3 }}>{hud.stats}</div>}
       {/* top-right: the round map in a parchment rim */}
       <div style={{ position: 'absolute', top: 'max(10px, env(safe-area-inset-top))', right: 10, width: 70 * uiK, height: 70 * uiK, borderRadius: 99, background: PAPER, boxShadow: '0 2px 0 #d9c49a', border: `2px solid ${INK}22`, display: 'grid', placeItems: 'center', pointerEvents: 'none' }}>
@@ -778,7 +784,6 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
           <button onClick={() => hud.preview && keepFriend(st, hud.preview.id)} style={{ ...token, background: '#f4a98a', color: '#fff', fontSize: 14 }}>しまう</button>
         </div>
       )}
-      {!inside && !seated && !hudOff && <MeadowHint />}
       {!inside && !seated && tapMode !== 'off' && <MeadowFocus view={view} />}
       <MeadowCutin onActive={setCutOn} />
       {tapMode !== 'off' && <MeadowTapCard st={st} view={view} hidden={cutOn} onPending={setPending} miniOf={miniOf} onVisit={tapMini} />}

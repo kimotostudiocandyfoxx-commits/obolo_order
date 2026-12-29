@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ROCKET_SPEED } from '@/lib/moon3d/rocketSpeed';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { toonMat } from './paint';
 import { tintMember } from './memberTint';
@@ -142,7 +143,7 @@ export function buildRocket(data: RocketData, place: RocketPlace, decorate: <M e
     update: (t) => {
       const dt = lastT ? Math.min(0.1, Math.max(0, t - lastT)) : 0; lastT = t;
       if (!flying) { const i = rocketIdle(t, opts.reduced); pivot.rotation.set(i.rx, 0, i.rz); pivot.position.y = ROCKET.padTopY + i.dy; }
-      if (!doorTweenDone(tween)) { tween.t += dt; applyDoor(doorTweenValue(tween)); if (doorTweenDone(tween)) applyDoor(tween.to); }
+      if (!doorTweenDone(tween)) { tween.t += dt * ROCKET_SPEED; applyDoor(doorTweenValue(tween)); if (doorTweenDone(tween)) applyDoor(tween.to); }
     },
     dispose: () => { mats.forEach((m) => m.dispose()); scorch.geometry.dispose(); cap.geometry.dispose(); scorchMat.dispose(); scTex.dispose(); fg.dispose(); flameMat.dispose(); tex.dispose(); },
   };

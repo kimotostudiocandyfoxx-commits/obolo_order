@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { MemberColorId } from './user';
 import { PLANET_IDS } from './planets';
+import { LookFields } from './chat';
+import { WorkDto } from './work';
 
 export const PlanetIdSchema = z.enum(PLANET_IDS);
 
@@ -63,3 +65,20 @@ export const PlazaPatchBody = z
   .strict()
   .refine((b) => b.rings !== undefined || b.oshi !== undefined || b.form !== undefined, 'nothing to change');
 export type PlazaPatchBody = z.infer<typeof PlazaPatchBody>;
+
+/**
+ * GET /v1/me/around?planet=: what is around the viewer's own tree / island (the web's Jupiter meadow): ONLY the viewer's mutual friends, each with their look (same fields as the ring / chat
+ * member, so the rider is drawn without a second request), the works still flying (younger than 88 h, newest first) and how many works are inside (capped at 88). Works older than 88 h are
+ * in the friend's room: GET /v1/plazas/:userId/:planet/works. Strangers, blocked members, closed accounts and (outside the core-test environment) test rows never appear.
+ */
+export const AroundFriend = z.object({
+  userId: z.guid(),
+  displayName: z.string(),
+  memberColor: MemberColorId.nullable(),
+  ...LookFields,
+  online: z.boolean(),
+  insideCount: z.number().int().min(0).max(88),
+  flying: z.array(WorkDto).max(88),
+});
+export const AroundDto = z.object({ planet: PlanetIdSchema, friends: z.array(AroundFriend) });
+export type AroundDto = z.infer<typeof AroundDto>;

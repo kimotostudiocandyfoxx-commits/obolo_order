@@ -13,6 +13,7 @@ import { meadowFrom } from '@/lib/temple/gate';
 import { createTempleWorld, type TempleWorld } from './templeWorld';
 import { detour } from '@/lib/temple/fp/route';
 import { boothLift, ROCKET_AT, ROCKET_COLLIDER, ROCKET_WALK, boothEnterGeo, boothHeroFx, rocketBoardCam, rocketEnterGeo, rocketHeroFx } from '@/lib/temple/boarding';
+import { ROCKET_SPEED, atRocketPace } from '@/lib/moon3d/rocketSpeed';
 import { newArrival, stepArrival, type ArrivalState } from '@/lib/temple/arrival';
 import { arcCamera, arcPlan, routeAround } from '@/lib/moon3d/rocket';
 import { createDoorPlay, type DoorPlay } from './hallDoor';
@@ -213,7 +214,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   /** the arrival (?arrive=1, lib/temple/arrival.ts): the rocket lands, the hero (hidden inside) is let out by the back door and walks off the dais; input is locked meanwhile */
   const stepArrival_ = (dt: number) => {
     const ar = arrival.current, w = worldRef.current; if (!ar || !w || ar.stage === 'out' || ar.stage === 'done') return;
-    const g = rocketEnterGeo(0.32), o = stepArrival(ar, dt * (reduced ? 6 : 1), w.hero(), g, 0);
+    const g = rocketEnterGeo(0.32), o = stepArrival(ar, dt * (reduced ? 6 : 1) * ROCKET_SPEED, w.hero(), g, 0);
     arrival.current = o.s;
     w.teleport(g.inside.x, g.inside.z);
     const rb = w.hallBuild?.rocketBuild();
@@ -283,7 +284,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         onNear: (n) => setNear(n),
         onLaunchState: (a) => setLaunching(a),
         // the seam: the host takes over (the Moon would open the planet chooser here); the prototype shows its closing card under the brush cover and lifts the cover onto it
-        onLaunchComplete: () => { setDone(true); onLaunched?.(); void getBrushCover()?.animate(1, 0, 1500); return true; },
+        onLaunchComplete: () => { setDone(true); onLaunched?.(); void getBrushCover()?.animate(1, 0, atRocketPace(1500)); return true; },
         camBlend: (dt, follow) => frameCam(dt, follow, fpa, lim),
       });
     } catch (e) { console.warn('templestart: the 3D scene could not start', e); reportGl('gl_init_fail', 'world_throw', 'templestart'); setUnsupported('init_fail'); return; }
@@ -629,12 +630,12 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   }, [dispatch]);
   const again = useCallback(async () => {
     const b = getBrushCover(), w = worldRef.current;
-    await b?.animate(0, 1, 1000);
+    await b?.animate(0, 1, atRocketPace(1000));
     setDone(false); dispatch({ t: 'launched' }); dispatch({ t: 'again' }); w?.launch.restore();
     // the hero is back at the rocket's back door (outside), then walks off the dais
     boarded.current = false; setBoarding(false); rocketPlay.current?.cancel();
     if (w) { const g = rocketEnterGeo(0.32); daisHold.current = true; swapDirty.current = true; w.teleport(g.stand.x, g.stand.z); }
-    await b?.animate(1, 0, 1500);
+    await b?.animate(1, 0, atRocketPace(1500));
     void leaveDais();
   }, [dispatch, leaveDais]);
   /** 「のる」: the hero walks up the dais and round to the rocket's back door, it opens, the hero walks in, the door shuts; then the launch (lift, glass break, cover, planet picker) as before */
