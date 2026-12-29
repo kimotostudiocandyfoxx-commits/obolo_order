@@ -95,4 +95,18 @@ def cat():
     lab[keep_big(tl_,60)&(lab==0)]=TAIL
     return rgb,lab
 BUILD['cat']=cat
+def fox():  # story character (not one of the 8): g14-fox, blue robe / ears / marks on white fur
+    rgb=load('fox'); L0,C0,h0,Y0,X0=base_masks(rgb); sh=L0.shape
+    r=robe_trim_boot(rgb,(255,290),0.05,1272,(560,1260,200,830),(640,800,400,580),k=17,tl=(250,295),excl=[(660,508,34,34)],excl_trim=[(935,240,62,46),(942,770,62,46)],thick=9,lmin=0.3,loose_c=0.03,boot_hr=(255,295),boot_c=0.04,rg=((255,290),0.05,6))
+    lab=np.zeros(sh,np.uint8); paint(r,lab)
+    for bx in [(70,330,255,470),(70,330,555,780)]:
+        lab[keep_big(opening(tint_mask(rgb,(255,290),0.05,(250,295),0.035,bx,Lmin=0.5,n=2),1),300)]=EAR
+    lab[keep_big(tint_mask(rgb,(255,290),0.05,(250,295),0.035,(280,380,450,560),Lmin=0.5,n=2),60)&(lab==0)]=FORE
+    for bx in [(465,550,320,400),(465,550,630,710)]:
+        lab[keep_big(tint_mask(rgb,(255,290),0.04,(250,295),0.03,bx,Lmin=0.5,n=2),60)&(lab==0)]=CHEEK
+    for bx in [(560,1090,110,330),(560,1090,700,910)]:   # the painted fan of tails (only the 2D art has it; the 3D model has one tail)
+        lab[keep_big(tint_mask(rgb,(255,290),0.04,(250,295),0.03,bx,Lmin=0.5,n=2),200)&(lab==0)]=TAIL
+    lab[(lab==ROBE)&(Y0<1000)&((X0<240)|(X0>785))]=TAIL   # robe leaks into the painted tails beside the shoulders
+    return rgb,lab
+BUILD['fox']=fox
 BUILD_ORDER=['dog','cat','rabbit','sheep','wolf','deer','hamster','koala']

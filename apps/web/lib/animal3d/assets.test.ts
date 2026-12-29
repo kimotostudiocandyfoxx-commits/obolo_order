@@ -4,12 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { PROFILE_ANIMAL_IDS } from '@/lib/profile/defaultProfile';
 import { LOOK_IDS } from '@/lib/profile/looksOverlay';
 import { REGION_NAMES } from './animalMaterial';
+import { STORY_CHARACTERS } from '@/lib/animal3d-rig/story';
 
 // Phase C asset checks (public/animal3d): every animal ships a model, two mask atlases, region stats and look overlays, and the stats cover the regions the 2D recolour tints.
 const DIR = resolve(__dirname, '../../public/animal3d');
 const json = (f: string) => JSON.parse(readFileSync(`${DIR}/${f}`, 'utf8'));
 describe('animal3d assets', () => {
-  for (const a of PROFILE_ANIMAL_IDS) {
+  // the story characters (the fox) ship the same files once their model exists (they are NOT profile animals)
+  for (const a of [...PROFILE_ANIMAL_IDS, ...STORY_CHARACTERS.filter((c) => existsSync(`${DIR}/${c}.glb`))] as string[]) {
     it(`${a}: files, stats, looks`, () => {
       for (const f of ['glb', 'maskA.png', 'maskB.png', 'maskC.png', 'stats.json', 'looks.json']) expect(existsSync(`${DIR}/${a}.${f}`), `${a}.${f}`).toBe(true);
       expect(statSync(`${DIR}/${a}.glb`).size).toBeLessThan(900_000);

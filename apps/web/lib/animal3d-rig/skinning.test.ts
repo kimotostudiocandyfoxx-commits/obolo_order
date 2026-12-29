@@ -1,11 +1,16 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain node script (no types)
 import { readGlb } from '../../../../scripts/profileart/rig/glb.mjs';
 import { PROFILE_ANIMAL_IDS } from '@/lib/profile/defaultProfile';
+import { STORY_CHARACTERS } from './story';
 import { BONE_INDEX, BONE_NAMES, NB, dimsFromRest, type V3 } from './skeleton';
 import { runMixOf, solveGait } from './gait';
 import { blendPose } from './locomotion';
+// the 8 profile animals + the story fox once its model exists (same skeleton, same checks)
+const RIGGED_IDS = [...PROFILE_ANIMAL_IDS, ...STORY_CHARACTERS.filter((c) => existsSync(resolve(__dirname, `../../public/animal3d/${c}.glb`)))] as string[];
 
 // CPU skinning of the real GLBs with the real gait: fold-over (flipped triangles) and edge stretch over a whole cycle = the "no tearing / candy wrapper" regression metric.
 const DIR = new URL('../../public/animal3d', import.meta.url).pathname;
@@ -32,7 +37,7 @@ export function foldMetrics(rig: ReturnType<typeof skinRig>, p: Float32Array) {
 export const CYCLE_POSES = (d: ReturnType<typeof skinRig>['dims'], v: number, steps = 24) => Array.from({ length: steps }, (_, k) => { const g = { v, omega: 0, phase: k / steps, t: 1, move: 1 }; let p = solveGait(d, { ...g, run: 0 }); const r = runMixOf(v); if (r > 0.002) p = blendPose(p, solveGait(d, { ...g, run: 1 }), r); return p; });
 
 describe('skinning quality over a gait cycle (CPU skinning of the shipped GLBs)', () => {
-  for (const a of PROFILE_ANIMAL_IDS) {
+  for (const a of RIGGED_IDS) {
     it(`${a}: few folded triangles (walk 1.0 / run 2.8)`, () => {
       const rig = skinRig(a); const rows: string[] = [];
       // the edge stretch is advisory only: short hidden edges between touching surfaces (paw / robe, left / right trouser) stretch a lot without being visible (ANIMAL-RIG.md)

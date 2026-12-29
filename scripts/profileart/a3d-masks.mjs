@@ -23,6 +23,37 @@ const ID_COL = [[255, 255, 255], [60, 160, 60], [240, 220, 120], [60, 120, 230],
 // ---------- model + atlas
 const { W, H, cover, POS, NRM, TD, doc, tex, P, UV, IDX } = await buildAtlas(glbPath);
 const nCover = cover.reduce((s, v) => s + v, 0);
+// ---------- one-sided smear repair (A3D_MIRRORSIDE=-1 | 1): Tripo smeared the painted silhouette outline across ONE side of a (bilaterally symmetric) model (fox: the animal's right side: brown hatching on the head, a dark bar down the robe,
+// brown streaks on the paw) while the other side came out clean. The texels facing that side (weight = smoothstep of the outward normal 0.35..0.7, x beyond 0.04 on that side) take the colour of the nearest clean texel at the MIRRORED
+// position (x -> -x) on the opposite half (clean texels: outward normal on the other side > 0.2). Done before every other step, so the masks / stats are measured on the repaired albedo.
+let nMirror = 0;
+if (process.env.A3D_MIRRORSIDE) {
+  const sg = Math.sign(+process.env.A3D_MIRRORSIDE), CELL = 0.012, grid = new Map(), key = (i, j, k) => `${i},${j},${k}`;
+  for (let o = 0; o < W * H; o++) { if (!cover[o] || Math.sign(POS[o * 3]) !== -sg || NRM[o * 3] * -sg < 0.2 || !cover[o - 1] || !cover[o + 1] || !cover[o - W] || !cover[o + W]) continue; /* chart-border texels carry the bled outline (hairline cracks): never a source */ const k = key(Math.floor(POS[o * 3] / CELL), Math.floor(POS[o * 3 + 1] / CELL), Math.floor(POS[o * 3 + 2] / CELL)); (grid.get(k) ?? grid.set(k, []).get(k)).push(o); }
+  const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const out = new Float32Array(W * H * 3), wgt = new Float32Array(W * H);
+  for (let o = 0; o < W * H; o++) {
+    if (!cover[o] || Math.sign(POS[o * 3]) !== sg || Math.abs(POS[o * 3]) < 0.04) continue; const w = sm(0.35, 0.7, NRM[o * 3] * sg); if (w <= 0) continue;
+    const mx = -POS[o * 3], my = POS[o * 3 + 1], mz = POS[o * 3 + 2], ci = Math.floor(mx / CELL), cj = Math.floor(my / CELL), ck = Math.floor(mz / CELL); let best = -1, bd = 1e9;
+    for (let r = 1; r <= 3 && best < 0; r++) { for (let di = -r; di <= r; di++) for (let dj = -r; dj <= r; dj++) for (let dk = -r; dk <= r; dk++) { const c = grid.get(key(ci + di, cj + dj, ck + dk)); if (!c) continue; for (const q of c) { const d = (POS[q * 3] - mx) ** 2 + (POS[q * 3 + 1] - my) ** 2 + (POS[q * 3 + 2] - mz) ** 2; if (d < bd) { bd = d; best = q; } } } }
+    if (best < 0 || bd > (3 * CELL) ** 2) continue; out[o * 3] = TD[best * 3]; out[o * 3 + 1] = TD[best * 3 + 1]; out[o * 3 + 2] = TD[best * 3 + 2]; wgt[o] = w;
+  }
+  for (let o = 0; o < W * H; o++) if (wgt[o] > 0) { for (let c = 0; c < 3; c++) TD[o * 3 + c] = Math.round(TD[o * 3 + c] * (1 - wgt[o]) + out[o * 3 + c] * wgt[o]); nMirror++; }
+  console.log('one-sided smear repair: mirrored texels', nMirror);
+}
+// head-top hatch (A3D_HEADTOP=1): the bled outline also hatches the TOP of the head (seen from the temple's overhead camera); warm brownish texels on up-facing head texels (y > 0.6, normal y > 0.3, not the ear rims) are fur: set to the fur colour
+let nTop = 0;
+if (process.env.A3D_HEADTOP === '1') {
+  const ls = []; for (let o = 0; o < W * H; o += 3) if (cover[o] && POS[o * 3 + 1] > 0.62 && NRM[o * 3 + 1] > 0.3 && TD[o * 3] > 235 && TD[o * 3 + 2] > 215) ls.push(o); let fr = 0, fg = 0, fb = 0; for (const o of ls) { fr += TD[o * 3]; fg += TD[o * 3 + 1]; fb += TD[o * 3 + 2]; } fr /= ls.length; fg /= ls.length; fb /= ls.length;
+  const mk = new Uint8Array(W * H);
+  for (let o = 0; o < W * H; o++) { if (!cover[o] || POS[o * 3 + 1] < 0.6 || NRM[o * 3 + 1] < 0.3 || (Math.abs(POS[o * 3]) > 0.1 && POS[o * 3 + 1] > 0.8)) continue; const r = TD[o * 3], g = TD[o * 3 + 1], b = TD[o * 3 + 2]; if (r >= g && g >= b && r - b > 22 && r < 232) mk[o] = 1; }
+  for (let it = 0; it < 2; it++) { const c = mk.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const o = y * W + x; if (cover[o] && !c[o] && POS[o * 3 + 1] > 0.6 && NRM[o * 3 + 1] > 0.3 && (mk[o - 1] || mk[o + 1] || mk[o - W] || mk[o + W]) && TD[o * 3 + 2] < 232) c[o] = 1; } mk.set(c); }
+  for (let o = 0; o < W * H; o++) if (mk[o]) { TD[o * 3] = Math.round(fr); TD[o * 3 + 1] = Math.round(fg); TD[o * 3 + 2] = Math.round(fb); nTop++; }
+  console.log('head-top hatch texels set to fur', nTop, 'fur', Math.round(fr), Math.round(fg), Math.round(fb), 'from', ls.length);
+}
+// fox cheek swirls (A3D_CHEEKFIX="cx,cy[,scale[,rot]]", a3d-cheekfix.mjs, PROFILE-3D.md section 7j): Tripo baked each painted swirl twice (sharp + offset ghost); erase both, paint one clean swirl per cheek from the painting
+let nCheek = 0;
+if (process.env.A3D_CHEEKFIX) { const { cheekFix } = await import('./a3d-cheekfix.mjs'); nCheek = await cheekFix({ W, H, cover, POS, NRM, TD }, process.env.A3D_CHEEKFIX, `${ROOT}/scripts/profileart/a3d-refs/${animal}-front.jpg`); }
 // ---------- art + region map
 const art = await loadRgba(`${ROOT}/${SOURCES[animal]}`), lab = await loadLabels(mapPath(animal));
 const AW = art.w, AH = art.h;
@@ -198,7 +229,9 @@ let nTail = 0; if (process.env.A3D_TAILZ) { const tz = +process.env.A3D_TAILZ, c
   if (process.env.A3D_DBGISL) { const hist = sum.map(() => new Uint32Array(9)); for (let o = 0; o < W * H; o++) if (cover[o]) hist[comp[o]][L[o]]++; sum.forEach((c, i) => { const n = c[3], mz = c[0] / n, my = c[1] / n, mx = c[2] / n; if (n > 300 && mz < -0.06 && my < 0.55) console.log('isl', i, 'n', n, 'mean xyz', mx.toFixed(3), my.toFixed(3), mz.toFixed(3), 'labels', Array.from(hist[i]).join(',')); }); }
   // A3D_TAILFIX=<f>: only islands that are already >= f FIXED (a ball tail is fur; the hem island next to it is robe)
   const fixedFrac = sum.map(() => [0, 0]); for (let o = 0; o < W * H; o++) if (cover[o]) { fixedFrac[comp[o]][1]++; if (L[o] === 0) fixedFrac[comp[o]][0]++; }
-  for (let o = 0; o < W * H; o++) { if (!cover[o] || L[o] < 1 || L[o] > 7) continue; const c = sum[comp[o]], ff = fixedFrac[comp[o]]; if (c[0] / c[3] < tz && c[1] / c[3] < 0.52 && ff[0] / ff[1] >= +(process.env.A3D_TAILFIX ?? 0)) { L[o] = 0; nTail++; } } }
+  for (let o = 0; o < W * H; o++) { if (!cover[o] || L[o] < 1 || L[o] > 7) continue; const c = sum[comp[o]], ff = fixedFrac[comp[o]]; if (c[0] / c[3] < tz && c[1] / c[3] < 0.52 && ff[0] / ff[1] >= +(process.env.A3D_TAILFIX ?? 0)) { L[o] = 0; nTail++; } }
+  // A3D_TAILBLUE=<minChroma>: the coloured tail tip (fox: blue tip on a white tail). Texels of the tail islands (same island test) that are NOT fixed-white but coloured get the TAIL id (8), so member colours tint the tip and the regions never reach the robe.
+  if (process.env.A3D_TAILBLUE) { const cmin = +process.env.A3D_TAILBLUE; let nb = 0; for (let o = 0; o < W * H; o++) { if (!cover[o] || L[o] > 7) continue; const c = sum[comp[o]]; if (!(c[0] / c[3] < tz && c[1] / c[3] < 0.52)) continue; if (Math.hypot(okl[o * 3 + 1], okl[o * 3 + 2]) > cmin) { L[o] = 8; nb++; } } console.log('tail blue texels', nb); } }
 // tail ball (A3D_TAILAUTO=<z>): a ball tail on the robe's back (rabbit, sheep, hamster). Robe / trim / boot labels on PALE, low-chroma texels (the ball's wool / fur, not cloth) behind <z> inside |x| < 0.1 and 0.12 < y < 0.5 get the fixed label.
 if (process.env.A3D_TAILAUTO) { let rL = 0, rC = 0, rn = 0; for (let o = 0; o < W * H; o += 3) if (cover[o] && L[o] === 1) { rL += okl[o * 3]; rC += Math.hypot(okl[o * 3 + 1], okl[o * 3 + 2]); rn++; } rL /= rn; rC /= rn; const tz = +process.env.A3D_TAILAUTO; let n = 0;
   for (let o = 0; o < W * H; o++) if (cover[o] && L[o] >= 1 && L[o] <= 7 && Math.abs(POS[o * 3]) < +(process.env.A3D_TAILX ?? 0.1) && POS[o * 3 + 2] < tz && POS[o * 3 + 1] < 0.5 && POS[o * 3 + 1] > 0.12 && okl[o * 3] > rL + 0.02 && Math.hypot(okl[o * 3 + 1], okl[o * 3 + 2]) < +(process.env.A3D_TAILC ?? 0.65) * rC) { L[o] = 0; n++; } else if (process.env.A3D_TAILANY && cover[o] && L[o] >= 1 && L[o] <= 7 && Math.abs(POS[o * 3]) < +(process.env.A3D_TAILX ?? 0.1) && POS[o * 3 + 2] < +process.env.A3D_TAILANY && POS[o * 3 + 1] < 0.5 && POS[o * 3 + 1] > +(process.env.A3D_TAILANYY ?? 0.25)) { L[o] = 0; n++; } console.log('tail ball demoted', n, 'robe L', rL.toFixed(2), 'C', rC.toFixed(3)); }
@@ -236,7 +269,7 @@ let nCut = 0; if (process.env.A3D_CUTBOX) { const bx = process.env.A3D_CUTBOX.sp
     const inBox = cx > bx[0] && cx < bx[1] && cy > bx[2] && cy < bx[3] && cz > bx[4] && cz < bx[5]; const o = Math.min(H - 1, Math.max(0, Math.floor(v * H))) * W + Math.min(W - 1, Math.max(0, Math.floor(u * W)));
     if (inBox && L2[o] === 0) { nCut++; continue; } keep.push(IDX[t], IDX[t + 1], IDX[t + 2]); }
   prim.getIndices().setArray(new Uint16Array(keep)); console.log('geometry cut triangles', nCut); }
-if (nStripe || nMaroon || nCut) { const jpg = await sharp(TD, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 90, mozjpeg: true }).toBuffer(); tex.setImage(new Uint8Array(jpg)).setMimeType('image/jpeg'); await new NodeIO().registerExtensions(ALL_EXTENSIONS).write(glbPath, doc); console.log('albedo cleaned in', glbPath, jpg.length, 'bytes'); }
+if (nMirror || nTop || nCheek || nStripe || nMaroon || nCut) { const jpg = await sharp(TD, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 90, mozjpeg: true }).toBuffer(); tex.setImage(new Uint8Array(jpg)).setMimeType('image/jpeg'); await new NodeIO().registerExtensions(ALL_EXTENSIONS).write(glbPath, doc); console.log('albedo cleaned in', glbPath, jpg.length, 'bytes'); }
 // ---------- debug images
 { const dbg = Buffer.alloc(W * H * 3); for (let o = 0; o < W * H; o++) { const c = cover[o] ? ID_COL[L2[o]] : [40, 40, 40]; const a = cover[o] ? 0.55 : 0; dbg[o * 3] = c[0] * (L2[o] ? 0.8 : 0.3) + TD[o * 3] * (L2[o] ? 0.2 : 0.7); dbg[o * 3 + 1] = c[1] * (L2[o] ? 0.8 : 0.3) + TD[o * 3 + 1] * (L2[o] ? 0.2 : 0.7); dbg[o * 3 + 2] = c[2] * (L2[o] ? 0.8 : 0.3) + TD[o * 3 + 2] * (L2[o] ? 0.2 : 0.7); if (!cover[o]) { dbg[o * 3] = dbg[o * 3 + 1] = dbg[o * 3 + 2] = 30; } } await sharp(dbg, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 85 }).toFile(`${outDir}/${animal}.debug-labels.jpg`); }
 writeFileSync(`${outDir}/${animal}.stats.json`, JSON.stringify({ animal, atlas: [W, H], calibration: cal, calibrationCost: +best.toFixed(2), maskSize: MS, train: nT, agree: `${agree}/${tot}`, stats }, null, 1));

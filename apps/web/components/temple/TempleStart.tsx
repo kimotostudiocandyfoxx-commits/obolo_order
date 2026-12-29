@@ -18,6 +18,7 @@ import { loadAnimal3d, type Animal3d } from '@/lib/animal3d/loadAnimal';
 import { PROFILE_ANIMAL_IDS, isProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { isMemberColorId } from '@/lib/planet/memberColor';
 import { LOOK_IDS } from '@/lib/profile/looksOverlay';
+import { isRobeId, type RobeId } from '@/lib/profile/robePattern';
 import { CREAM, FONT, INK } from '@/components/moon/art';
 import { FpControls, newInp } from './fp/FpControls';
 import { FittingUi, type TabId } from './fp/FittingUi';
@@ -60,7 +61,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const [st, setSt] = useState<StartState>(() => {
     if (params.get('fresh') === '1') clearSaved(store);
     // QA / recordings: ?animal=dog&colour=sky&look=soft sets the avatar of a start at a later step (the walking comparison: lib/temple/walkRig.ts)
-    const qa: Avatar = { animal: isProfileAnimalId(params.get('animal')) ? (params.get('animal') as Avatar['animal']) : DEFAULT_AVATAR.animal, colour: isMemberColorId(params.get('colour')) ? (params.get('colour') as Avatar['colour']) : DEFAULT_AVATAR.colour, look: (LOOK_IDS as readonly string[]).includes(params.get('look') ?? '') ? (params.get('look') as Avatar['look']) : DEFAULT_AVATAR.look };
+    const qa: Avatar = { animal: isProfileAnimalId(params.get('animal')) ? (params.get('animal') as Avatar['animal']) : DEFAULT_AVATAR.animal, colour: isMemberColorId(params.get('colour')) ? (params.get('colour') as Avatar['colour']) : DEFAULT_AVATAR.colour, look: (LOOK_IDS as readonly string[]).includes(params.get('look') ?? '') ? (params.get('look') as Avatar['look']) : DEFAULT_AVATAR.look, ...(isRobeId(params.get('robe')) ? { robe: params.get('robe') as RobeId } : {}) };
     if (initialStep && isStepId(initialStep)) return withDefaults({ ...initialState(), step: initialStep, ...(initialStep === 'fitting' ? { draft: qa } : { avatar: qa }) });
     return loadSaved(store);
   });
@@ -209,7 +210,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const getAnimal = useCallback(async (a: Avatar): Promise<Animal3d> => {
     let an = animalCache.current.get(a.animal);
     if (!an) { an = await loadAnimal3d(a.animal); animalCache.current.set(a.animal, an); }
-    await an.setStyle(a.colour, a.look);
+    await an.setStyle(a.colour, a.look, a.robe);
     return an;
   }, []);
   const putHero = useCallback(async (w: TempleWorld, a: Avatar) => {

@@ -20,7 +20,7 @@ const STR = 0.25;
 export function AnimalWalkLab() {
   const host = useRef<HTMLDivElement>(null);
   const q = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
-  const [animal, setAnimal] = useState<ProfileAnimalId>(pick(q.get('animal'), PROFILE_ANIMAL_IDS, 'dog'));
+  const [animal, setAnimal] = useState<ProfileAnimalId>(pick(q.get('animal'), [...PROFILE_ANIMAL_IDS, ...STORY_CHARACTERS] as unknown as readonly ProfileAnimalId[], 'dog')); // ?animal=fox: the story fox is the 9th character (listed once /animal3d/fox.glb exists)
   const [colour, setColour] = useState<MemberColorId>(pick(q.get('color'), MEMBER_COLOR_IDS, 'sakura'));
   const [clip, setClip] = useState<(typeof CLIP_IDS)[number]>(pick(q.get('clip'), CLIP_IDS, 'auto'));
   const [speed, setSpeed] = useState(Number(q.get('speed') ?? 1));

@@ -1,7 +1,7 @@
 // Hand run of apps/web/lib/animal3d/assets.test.ts (no vitest needed):  node scripts/profileart/a3d-assetcheck.mjs [dir]
 import { existsSync, readFileSync, statSync } from 'node:fs';
 const DIR = process.argv[2] ?? new URL('../../apps/web/public/animal3d', import.meta.url).pathname;
-const ANIMALS = ['dog', 'cat', 'rabbit', 'sheep', 'wolf', 'deer', 'hamster', 'koala'], LOOKS = ['soft', 'normal', 'bold'], REGIONS = ['fixed', 'robe', 'trim', 'boot', 'ear', 'forehead', 'cheek', 'blush', 'tail'];
+const ANIMALS = ['dog', 'cat', 'rabbit', 'sheep', 'wolf', 'deer', 'hamster', 'koala', ...['fox'].filter((c) => existsSync(`${DIR}/${c}.glb`))] /* fox = story character, checked once its model exists */, LOOKS = ['soft', 'normal', 'bold'], REGIONS = ['fixed', 'robe', 'trim', 'boot', 'ear', 'forehead', 'cheek', 'blush', 'tail'];
 let bad = 0; const fail = (m) => { bad++; console.log('FAIL', m); };
 for (const a of ANIMALS) {
   for (const f of ['glb', 'maskA.png', 'maskB.png', 'maskC.png', 'stats.json', 'looks.json']) if (!existsSync(`${DIR}/${a}.${f}`)) fail(`${a}.${f} missing`);

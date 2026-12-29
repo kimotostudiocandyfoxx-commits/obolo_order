@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { tintsOf } from '@/lib/profile/recolourAnimal';
+import { DEFAULT_ROBE, robeHem, type RobeId } from '@/lib/profile/robePattern';
 import { LOOK_IDS, recolourTintsFor, resolveTint, type LookId } from '@/lib/profile/looksOverlay';
 import { createAnimalMaterial, REGION_NAMES, type Tint } from './animalMaterial';
 import { createRigPlayer, type RigPlayer } from '@/lib/animal3d-rig/rigPlayer';
@@ -18,8 +19,8 @@ export type Animal3d = {
   /** the figure: add to a scene; 1.0 unit tall, feet on y = 0 */
   root: THREE.Group;
   material: ReturnType<typeof createAnimalMaterial>;
-  /** switch the member colour and the look (the look textures are fetched on first use); resolves when the look is ready */
-  setStyle(colour: MemberColorId, look?: LookId | null): Promise<void>;
+  /** switch the member colour, the look and the robe pattern (robe: classic | whitish | ombre, default classic) (the look textures are fetched on first use); resolves when the look is ready */
+  setStyle(colour: MemberColorId, look?: LookId | null, robe?: RobeId): Promise<void>;
   triangles: number;
   /** the skeleton player (null for an unskinned model): bones by name, kazari attach point, the gait */
   rig: RigPlayer | null;
@@ -46,8 +47,8 @@ export async function loadAnimal3d(animal: ProfileAnimalId, base: string = ANIMA
   const lookTex: Partial<Record<LookId, Promise<{ ovA: THREE.Texture | null; ovB: THREE.Texture | null }>>> = {};
   const getLook = (l: LookId) => (lookTex[l] ??= Promise.all([loadTex(`${base}/${animal}.look-${l}.A.png`).catch(() => null), looksMeta?.looks[l]?.tint ? loadTex(`${base}/${animal}.look-${l}.B.png`).catch(() => null) : Promise.resolve(null)]).then(([ovA, ovB]) => ({ ovA, ovB })));
   let stamp = 0;
-  const setStyle = async (colour: MemberColorId, look: LookId | null = null) => {
-    const my = ++stamp; const tints = tintsOf(animal, colour);
+  const setStyle = async (colour: MemberColorId, look: LookId | null = null, robe: RobeId = DEFAULT_ROBE) => {
+    const my = ++stamp; const tints = tintsOf(animal, colour, robe); material.setRobeHem(robeHem(tintsOf(animal, colour), robe));
     if (!look || !LOOK_IDS.includes(look)) { material.setTints(tints); material.setLook(null); return; }
     const tx = await getLook(look); if (my !== stamp) return;
     const rt = recolourTintsFor(animal, look, tints);
