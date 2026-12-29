@@ -9,7 +9,7 @@ import { bakeRiderSprite, createBakeEnv, riderSnapKey } from '@/lib/rider/bakeRi
 import { flightAt } from '@/lib/rider/rider';
 
 const q = new URLSearchParams(location.search); const W = +(q.get('w') ?? 390), H = +(q.get('h') ?? 844), DSF = +(q.get('dsf') ?? 1);
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setPixelRatio(DSF); renderer.setSize(W, H);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false }); renderer.outputColorSpace = q.get('srgb') === '1' ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace; /* ?srgb=1 = the real app's pipeline (the planet-mini scenes are lit for sRGB output): the wing outline colours are judged with it */ renderer.setPixelRatio(DSF); renderer.setSize(W, H);
 document.body.style.margin = '0'; document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') ?? '#dfe9f5');
 scene.add(new THREE.AmbientLight(0xffffff, 2.2)); const dl = new THREE.DirectionalLight(0xffffff, 2); dl.position.set(2, 4, 3); scene.add(dl);
