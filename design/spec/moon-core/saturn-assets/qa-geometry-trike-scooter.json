@@ -1,0 +1,38 @@
+[
+ {
+  "file": "trike-body.glb",
+  "meshes": 1,
+  "prims": 1,
+  "materials": 1,
+  "tris": 5886,
+  "verts": 3723,
+  "bytes": 242636,
+  "tex": "1024x1024 jpeg alpha=false",
+  "size": [
+   0.524,
+   0.454,
+   1
+  ],
+  "baseY": 0,
+  "centre": [
+   0,
+   0
+  ],
+  "pieces": [
+   5886
+  ],
+  "floaters": 0,
+  "degenerate": 0,
+  "signedVolume": 0.1066,
+  "normalsAgree": "98.5%",
+  "uvRange": [
+   0,
+   1
+  ],
+  "mirrorX_pctOfLongest": {
+   "mean": 0.31,
+   "p95": 1.39,
+   "max": 4.67
+  }
+ }
+]

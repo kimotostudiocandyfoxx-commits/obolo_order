@@ -398,6 +398,36 @@
    "faceLimit": 6000,
    "estYen": 46.5,
    "note": "scooter body from saturnH7; views = split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnH7.webp scripts/profileart/saturn-refs/views/trike-body4 row3 front,side,back BEFORE dispatching"
+  },
+  {
+   "id": "saturnH8",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the reference pictures into ONE character TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of the BODY ONLY of the pink Bati-trike. The THIRD reference picture (a turnaround sheet of this body) is already almost right: KEEP its body exactly: the long low glossy pink jelly scooter shell, the slanted cowl-like face with two big dark glossy round eyes, a tiny w-shaped cat mouth and soft pink round cheeks and the swirled tuft hump above it, the slim lilac-and-cream striped band running DIAGONALLY from the high rear down towards the front under the face with the round pearl badge with a thin cream rim on it (one badge on each side), the smooth tapering rear that points obliquely UPWARD in a small pointed tail rise, and the cream quilted saddle cushion with its cream edge on the back half. The FIRST reference picture (the body under the fox, with its rear wheel tucked into the flank) and the SECOND show the original design; match the body shape of the FIRST. ONLY TWO CHANGES: (1) WHEEL WELLS AT THE REAR: on each side of the rear half of the body, below the stripe, add one SHALLOW SMOOTH ROUND RECESS shaped for a big wheel to tuck into, like the recess in the first reference where the rear wheel sits against the flank: a clean round scooped-out pocket with soft rounded edges, about as deep as a third of the wheel width, with NO wheel and NO axle in it (empty), the body surface around it stays smooth; (2) CHIN RECESS AT THE FRONT: under the face at the front-bottom, add one small SHALLOW SMOOTH round recess (a soft chin hollow) shaped for the front wheel to tuck in, visible in the FRONT view as a gentle arch under the chin and in the SIDE view as a soft scoop under the face, with NO wheel in it. Everything else stays as in the third reference: NO wings, NO fins, NO flaps, NO side bumps, NO other dents or hollows, no contour lines. REMOVE everything that is not the body: NO rider, NO wheels, NO axles, NO handlebar, NO horn, NO headlamp, NO stand; the body floats a little above the ground with only a faint soft contact shadow. Same soft storybook gouache look as the references, plain flat warm cream background, flat even soft light, all three views at the SAME scale and eye level, orthographic-style turnaround (no perspective), each view complete inside the picture with wide margins. NO glow, NO bloom, NO neon, no text, no letters, no numbers, no logos, no watermark, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refOwner3.jpg",
+    "scripts/profileart/saturn-refs/refH3.jpg",
+    "scripts/profileart/saturn-refs/refH7.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "H7 + shallow smooth rear wheel wells and a chin recess for the front wheel (owner). Body-only turnaround for Tripo saturnT1e"
+  },
+  {
+   "id": "saturnT1e",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/trike-body5-front.jpg",
+    "scripts/profileart/saturn-refs/views/trike-body5-side.jpg",
+    "scripts/profileart/saturn-refs/views/trike-body5-back.jpg"
+   ],
+   "faceLimit": 6000,
+   "estYen": 46.5,
+   "note": "scooter body with wheel wells from saturnH8; views = split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnH8.webp scripts/profileart/saturn-refs/views/trike-body5 row3 front,side,back BEFORE dispatching"
   }
  ]
 }

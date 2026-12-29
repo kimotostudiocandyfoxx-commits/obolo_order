@@ -1,5 +1,6 @@
 // Cut a Saturn turnaround sheet (cream background) into single-view jpgs on a white 1024x1024 canvas, ONE common scale for all views, bottoms aligned (so heights stay comparable), for Tripo.
 //   node scripts/profileart/saturn-split.mjs <sheet.webp> <outPrefix> <layout> <name1,name2,...>        env: M3D_TOOLS (sharp)
+//   env CUTS=x1,x2 forces the vertical cut columns (when a view's tail touches the next view and no ink-free column exists)
 //   layout: row3 (3 views in a row)  |  row2  |  grid2 (2x2, reading order: top-left, top-right, bottom-left, bottom-right)
 //   e.g.  node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnH1.webp scripts/profileart/saturn-refs/views/trike row3 front,side,back
 // Output: <outPrefix>-<name>.jpg for every name given (a layout may have more cells than names; the extra cells are ignored).
@@ -27,7 +28,7 @@ const cut = (axis, target, lo, hi, a0, a1) => {
 let cells = [];
 const DBG = (...a) => console.log('cut', ...a);
 if (layout === 'row3' || layout === 'row2') {
-  const k = layout === 'row3' ? 3 : 2, cs = [0]; for (let i = 1; i < k; i++) cs.push(cut('x', (W * i) / k, Math.round((W * i) / k - W * 0.12), Math.round((W * i) / k + W * 0.12), 0, H)); cs.push(W);
+  const k = layout === 'row3' ? 3 : 2, cs = [0], forced = (process.env.CUTS || '').split(',').filter(Boolean).map(Number); for (let i = 1; i < k; i++) cs.push(forced[i - 1] ?? cut('x', (W * i) / k, Math.round((W * i) / k - W * 0.12), Math.round((W * i) / k + W * 0.12), 0, H)); cs.push(W);
   for (let i = 0; i < k; i++) cells.push([cs[i], 0, cs[i + 1], H]);
 } else if (layout === 'grid2') {
   const cy = cut('y', H / 2, Math.round(H * 0.38), Math.round(H * 0.62), 0, W); DBG('cy', cy);

@@ -9,6 +9,8 @@ export const GLASSES_TUNE: Record<string, GlassesTune> = {
   jupiter: { ex: 0.15, ey: 0.22, er: 0.088, off: 0.02, tilt: 0, push: 0.35 },
   mercury: { ex: 0.12, ey: 0.34, er: 0.09, off: 0.02, tilt: 0.4, push: 0.25, scale: 1.25 },
   moon: { ex: 0.17, ey: 0.45, er: 0.115, off: 0.02, tilt: 0, push: 0.8 },
+  /** Saturn trike Bati (the Tripo scooter body, public/saturn/trike-body.glb; the box = the BODY only, see the `only` argument of attachGlasses) */
+  trike: { ex: 0.21, ey: 0.5, er: 0.125, off: 0.02, tilt: 0.45, push: 0.22 },
 };
 /** `?glasses=1` = the real asset (Tripo model, public/lab/rider/bati-glasses.glb) with the procedural pair as the fallback while it loads / if it fails; `?glasses=proc` = procedural only */
 export const glassesFromQuery = () => { const v = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('glasses') : null; return v === '1' || v === 'proc'; };
@@ -23,11 +25,11 @@ const underGlasses = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3
 const isBody = (m: THREE.Mesh) => !underGlasses(m) && !(m.geometry as THREE.BufferGeometry).type.includes('Plane') && (m.material as THREE.Material).side !== THREE.BackSide && m.visible;
 const GOLD = new THREE.Color('#d7a93c'), LENS = new THREE.Color('#17121a');
 
-/** build + attach; returns the group (null when the face could not be measured). `root` = the mount root (createBati().root). */
-export function attachGlasses(root: THREE.Object3D, form: string, over: Partial<GlassesTune> = {}): THREE.Group | null {
+/** build + attach; `only` = restrict the face / box measurement to these meshes (the trike: the body, not the wheels / horn). Returns the group (null when the face could not be measured). `root` = the mount root (createBati().root). */
+export function attachGlasses(root: THREE.Object3D, form: string, over: Partial<GlassesTune> = {}, only?: THREE.Mesh[]): THREE.Group | null {
   const t = { ...(GLASSES_TUNE[form] ?? GLASSES_TUNE.jupiter), ...queryTune(), ...over };
   root.updateMatrixWorld(true);
-  const meshes: THREE.Mesh[] = []; root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && isBody(m)) meshes.push(m); });
+  const meshes: THREE.Mesh[] = []; root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && isBody(m) && (!only || only.includes(m))) meshes.push(m); });
   if (!meshes.length) return null;
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(); const box = new THREE.Box3(); for (const m of meshes) box.union(new THREE.Box3().setFromObject(m)); box.applyMatrix4(inv); const jb = root.userData.jellyBox as THREE.Box3 | undefined; if (jb) box.copy(jb); // the jelly's ORIGINAL box (before its tentacles were cut): the eye layout is relative to it
   const width = box.max.x - box.min.x, height = box.max.y - box.min.y;
@@ -56,8 +58,10 @@ export function attachGlasses(root: THREE.Object3D, form: string, over: Partial<
   const useAsset = () => { if (procOnly()) return Promise.resolve(false); return loadGlassesAsset().then((src) => {
     const a = src.clone(true); const w = 2 * (t.ex * width + er) * (t.scale ?? 1); a.scale.set(w, w, w * 0.45); /* shorter temple arms: the faces are small round blobs, long arms would float beside the head */ const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), nAvg); a.quaternion.copy(q); a.position.copy(mid0).addScaledVector(nAvg, er * (t.push ?? 0.4));
     a.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const old = m.material as THREE.MeshStandardMaterial; m.material = new THREE.MeshLambertMaterial({ map: old.map, side: THREE.DoubleSide }); m.frustumCulled = false; });
-    for (const c of procParts) { g.remove(c); } g.add(a); g.userData.asset = true; return true; }).catch(() => false); };
+    for (const c of procParts) { g.remove(c); } g.add(a); g.userData.asset = true; return true; }).catch(() => { assetP = null; return false; /* a failed fetch must not stay cached: the next glasses retries */ }); };
+  // the procedural pair is only the FALLBACK: while the real asset is loading it stays hidden (so the old procedural look never flashes on a slow network), it is shown only when the asset failed or ?glasses=proc
+  if (!procOnly()) for (const c of procParts) c.visible = false;
   // convert the layout from the mount-root frame to the carrier frame
-  const m = new THREE.Matrix4().multiplyMatrices(toCarrier, root.matrixWorld); g.applyMatrix4(m); carrier.add(g); g.userData.eyeCentre = mid.clone().applyMatrix4(m); g.userData.er = er; g.userData.ready = useAsset();
+  const m = new THREE.Matrix4().multiplyMatrices(toCarrier, root.matrixWorld); g.applyMatrix4(m); carrier.add(g); g.userData.eyeCentre = mid.clone().applyMatrix4(m); g.userData.er = er; g.userData.ready = useAsset().then((ok) => { if (!ok) for (const c of procParts) c.visible = true; return ok; });
   return g;
 }
