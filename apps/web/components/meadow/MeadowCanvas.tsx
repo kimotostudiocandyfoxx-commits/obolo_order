@@ -25,6 +25,8 @@ import { currentPlanet } from '@/lib/planet/current';
 import { PLAZA_FRIEND_R } from '@/lib/planet/planets';
 import { FX_RICH } from '@/lib/meadow/world';
 import { appearScale, createPlazaFx, vanishScale } from './plazaFx';
+import { createLanding, type Landing } from './rocketLanding';
+import { ARRIVE_JUPITER_KEY, arrivalTakeOnce } from '@/lib/moon3d/arrival';
 import { STANDARD_DPR, fovFor, tokensFor } from '@/lib/screen/screenClass';
 import { discTapR, setLiveSkyDisc, skyDiscSpot, type DiscSpot } from '@/lib/planet/skyDisc';
 import { warpBusy } from '@/lib/planet/warp';
@@ -1274,8 +1276,12 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const diveQ = new THREE.Quaternion(), diveP = new THREE.Vector3();
     let warmN = 0, probeN = 0;
     const probeT: number[] = [];
+    // QA (fixed-step recordings): window.__meadowManual = true before load -> the loop only runs when __meadow.step(dt) is called, one frame of exactly dt seconds
+    const MANUAL = (window as unknown as { __meadowManual?: boolean }).__meadowManual === true;
+    let stepping = false, forcedDt: number | null = null;
     const loop = () => {
-      raf = requestAnimationFrame(loop);
+      if (!stepping) raf = requestAnimationFrame(loop);
+      if (MANUAL && !stepping) return void (last = performance.now());
       // paused (also a scene preloaded out of sight: seamless sky trips): draw the first few frames (shaders compiled), then stand still
       if (pausedRef.current && warmN >= 5) return void (last = performance.now());
       warmN++;
@@ -1284,7 +1290,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const now = performance.now();
       // the light-mode frame probe (lib/perf/lightMode): the frame times of the first ~2 s once the plaza is in
       if (probeN < 120 && heroIn) { probeT.push(now - last); if (++probeN === 120 || probeT.reduce((a, b) => a + b, 0) > 2200) (probeN = 120), reportFrameProbe(probeT); }
-      const dt = Math.min(0.05, (now - last) / 1000) / Math.max(1, (window as unknown as { __slowmo?: number }).__slowmo ?? SLOWMO);
+      const dt = forcedDt ?? Math.min(0.05, (now - last) / 1000) / Math.max(1, (window as unknown as { __slowmo?: number }).__slowmo ?? SLOWMO);
       last = now;
       frames++;
       fpsT += dt;
@@ -1308,7 +1314,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           }
         }
       }
-      stepMeadow(st, inp.current, dt);
+      stepMeadow(st, landing?.busy() ? { hold: false, dx: 0, dz: 0, amt: 0 } : inp.current, dt);
+      if (landing) { landing.frame(dt, cam.position); if (landing.busy()) { st.x = landing.state().stand.x; st.z = landing.state().stand.z; st.vx = st.vz = 0; } }
       // 激推しモード: the machine, the pull of friends into the hero, the speed (lib/gekioshi; nothing runs without the lab's runtime)
       const GK = gekiRef.current;
       if (GK && gekiRig) gekiFrame(GK, dt);
@@ -1317,7 +1324,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       if (focus.lengthSq() === 0 && st.t < 0.1) focus.set(st.x, 0, st.z - AHEAD);
       // an island arrival (sky exploration): the camera starts high over the island's middle looking down (the big tree and the whole ring
       // in view, the way you came down from the sky), then swoops down behind the player over ~3.4 s
-      const arr = island?.arrive || arrive ? 1 - THREE.MathUtils.smootherstep(st.t, 0.3, 3.4) : 0;
+      const arr = island?.arrive || arrive || landing ? 1 - THREE.MathUtils.smootherstep(st.t, 0.3, 3.4) : 0;
       const fX = focus.x * (1 - arr), fZ = focus.z * (1 - arr) + 2 * arr;
       BEND.uFocus.value.set(fX, fZ);
       GROW.uGrowC.value.set(focus.x, focus.z);
@@ -1326,7 +1333,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const tf = homeHW > 9 ? tallTreeFraming(homeHW, Math.hypot(st.x - (homeKit?.x ?? 0), st.z - (homeKit?.z ?? 0)), cam.aspect) : null;
       const dT = dA * (tf?.distK ?? 1), lT = tf?.lift ?? 0;
       cam.position.set(fX, Math.sin(pA) * dT, fZ + Math.cos(pA) * dT);
-      if ((island?.arrive || arrive) && scene.fog instanceof THREE.Fog) (scene.fog.near = 70 * (1 + 2.4 * arr)), (scene.fog.far = 190 * (1 + 2.4 * arr));
+      if ((island?.arrive || arrive || landing) && scene.fog instanceof THREE.Fog) (scene.fog.near = 70 * (1 + 2.4 * arr)), (scene.fog.far = 190 * (1 + 2.4 * arr));
       camLook.set(fX, lT, fZ);
       cam.lookAt(camLook);
       diveK = 0;
@@ -1402,13 +1409,14 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       band.position.copy(cam.position);
       const bob = Math.sin(st.t * 2.2) * 0.12;
       player.position.set(st.x, HOVER_Y + bob + bendY(st.x, st.z), st.z);
+      if (landing?.heroHidden()) player.visible = false; // the rider appears when the animal has stepped out and the door is shut
       // the door dive: the player goes in first (glides to the doorway ahead of the camera, then is through it), so the camera never pushes
       // through the player's back
       if (diveCam && diveCam.dir === 'in') {
         const d = diveCam.p;
         player.position.lerp(dvC.set(d.x, d.y + bendY(d.x, d.z) - 0.2, d.z + 0.2), Math.min(1, diveK * 1.8));
         player.visible = diveK < 0.5;
-      } else if (!player.visible) player.visible = true;
+      } else if (!player.visible && !landing?.heroHidden()) player.visible = true;
       if (soarCb.current) stepSoar(dt);
       player.rotation.y = Math.PI - st.face;
       // the hero's flap: a slow glide when idle, ramping smoothly with the Bati's speed up to a fast flutter (a time scale on its clip)
@@ -1703,6 +1711,17 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       },
     };
     const fx = FLAGS.brush ? createBrushFx(scene, keep) : null;
+    // the JUPITER LANDING (components/meadow/rocketLanding.ts, MOON-ARRIVAL.md section 10): the Moon's rocket lands in front of My Tree, the animal walks out, the rocket sinks into the ground with the brush strokes.
+    // Only on the member's own plaza, with the flag the Moon leaves (or ?rocketarrive=1 in the lab; ?rocketarrive=0 = never): nothing exists otherwise
+    let landing: Landing | null = null;
+    if (!island && currentPlanet().id === 'jupiter') {
+      const q = new URLSearchParams(window.location.search), want = q.get('rocketarrive');
+      let flag = null as ReturnType<typeof arrivalTakeOnce>; try { flag = arrivalTakeOnce(window.sessionStorage, Date.now(), ARRIVE_JUPITER_KEY); } catch { /* no storage */ }
+      if (want !== '0' && (want === '1' || flag)) {
+        const sp = q.get('animal') ? { animal: q.get('animal'), colour: q.get('colour') ?? 'sakura', look: q.get('look'), robe: q.get('robe') } : flag?.spec ?? { animal: 'dog', colour: 'sakura', look: null, robe: null };
+        landing = createLanding({ scene, keep, cam, spec: sp, reduced: !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches, place: (x, z) => { st.x = x; st.z = z; st.vx = st.vz = 0; }, showHero: () => { /* the loop shows the rider once heroHidden() is false */ } });
+      }
+    }
     // the planet's movement effect (world.wake): Jupiter's brush trail (fx above), or Mercury's foam wake on the water
     const seaWake = !island && currentPlanet().world.wake === 'sea' ? createSeaWake(keep, bend, SPEED * 1.6) : !island && currentPlanet().world.wake === 'snow' ? createSnowWake(keep, bend, SPEED * 1.6) : !island && currentPlanet().world.wake === 'cloud' ? createCloudWake(keep, bend, SPEED * 1.6) : null;
     if (seaWake) add('wake', seaWake.mesh);
@@ -2054,6 +2073,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     };
     onView(viewApi);
     const dropHandle = setHandle('__meadow', {
+      /** QA: the Jupiter landing's read-out, and one fixed frame in manual time */
+      landing: () => landing?.state() ?? null,
+      step: (d: number) => { stepping = true; try { const n = Math.max(1, Math.ceil(d / 0.05 - 1e-9)); for (let i = 0; i < n; i++) { forcedDt = d / n; loop(); } } finally { stepping = false; forcedDt = null; } },
       st, renderer, scene, cam, parts, view: viewApi, geki: gekiRig,
       /** My Tree's growth (lab): the stage shown, play a stage change, and the tree's own cost (draws / triangles) */
       get growStage() {
@@ -2095,6 +2117,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       if (!island) setLiveSkyDisc(null);
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
+      landing?.dispose();
       mini?.dispose();
       for (const p of f3dPool) p.api.dispose();
       for (const d of disposables) d.dispose();

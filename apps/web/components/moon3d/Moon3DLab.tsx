@@ -67,6 +67,8 @@ import { PlanetTitle } from './PlanetTitle';
 import { DomeBrowseOverlay, hintSeen, markHintSeen, type Opened } from './DomeBrowseOverlay';
 import { SummonPicker, type LabelApi } from './SummonPicker';
 import { PlanetJump } from './PlanetJump';
+import { destinationById, type Destination } from '@/lib/moon3d/destinations';
+import { ARRIVE_JUPITER_KEY, arrivalArm } from '@/lib/moon3d/arrival';
 import { jumpModeFrom, planetById } from '@/lib/moon3d/planets';
 import { arrivalSet, DEFAULT_PALETTE } from '@/lib/moon3d/brushCover';
 import { arrivalTakeOnce, arrivalWanted } from '@/lib/moon3d/arrival';
@@ -165,7 +167,9 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
     for (const [id, k] of Object.entries(friendsLookKey)) a[`data-look-friend-${id}`] = k;
     return a;
   }, [coreOn, heroKey, friendsLookKey]);
+  const myLookRef = useRef<{ spec: { animal: string; colour: string; look: string; robe?: string } | null } | null>(null);
   const myLook = useMemo(() => (cl.state === 'ready' && cl.me ? cl.me : cl.state === 'loading' || cl.state === 'off' ? pendingLook(meId ?? 'me', true) : memberLookOf(meId ?? 'me', {}, true)), [cl.state, cl.me, meId]);
+  myLookRef.current = myLook;
   const data = params.get('data') ?? 'mock';
   // the decoration placement and the furniture are ONE system (owner 2026-12-29): ?place=1 no longer starts the old catalog placement; only ?place=legacy does (a debugging aid)
   const placement = useMemo(() => { const q = new URLSearchParams(params); if (q.get('place') === 'legacy') q.set('place', '1'); else q.delete('place'); return createPlacementSetup(q, meId ?? 'me'); }, [params, meId]);
@@ -255,12 +259,15 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
   const badgeEls = useRef(new Map<string, HTMLElement>());
   const bubbleEl = useRef<HTMLDivElement>(null);
   const [jumpId, setJumpId] = useState<string | null>(null);
+  const [destInside, setDestInside] = useState(false); // the hero is inside the rocket and the destination card is up (owner 2026-12-29: the planets are reached by ROCKET)
+  const insideRef = useRef(false); insideRef.current = destInside;
+  const rocketJump = params.get('rocketjump') !== '0' && rocketOn(params.get('rocket')); // ?rocketjump=0 = the old 「いく」 jump (no rocket)
   const jumpRef = useRef<string | null>(null);
   jumpRef.current = jumpId;
   const router = useRouter();
   const routerRef = useRef(router);
   routerRef.current = router;
-  useEffect(() => { if (phase !== 'plaza') setJumpId(null); }, [phase]);
+  useEffect(() => { if (phase !== 'plaza') { setJumpId(null); setDestInside(false); } }, [phase]);
   const bubbleId = useRef<string | null>(null);
   const debugEl = useRef<HTMLPreElement>(null);
 
@@ -578,13 +585,18 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
       skyBlocked: () => jumpRef.current != null,
       place: placement ? { controller: placement.controller, catalog: placement.catalog, reduced } : null,
       furniture: furnOn ? { states: furnStates, layout: fuRef.current.layout, reduced } : null,
-      rocket: rocketOn(params.get('rocket')) ? { override: rocketOverrideFrom(params.get('rocketat')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), enter: params.get('rocketenter') !== '0', launch: params.get('rocketlaunch') === '1', onLaunchComplete: (planetId, palette) => {
-        // the seam to the planet's start (owner 12/22): hand over by client-side navigation (the brush cover stays up across it; the arrival page uncovers it). ?arrive=0 = stay (the plaza uncovers); a planet that is not released
-        // (locked) or missing stays on the plaza too. The route is the planet's own start page (lib/moon3d/planets.ts route: Jupiter = /jupiter).
+      rocket: rocketOn(params.get('rocket')) ? { override: rocketOverrideFrom(params.get('rocketat')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), enter: params.get('rocketenter') !== '0', launch: params.get('rocketlaunch') === '1', onInside: () => { setDestInside(true); setJumpId((j) => j ?? 'jupiter'); }, onLaunchComplete: (planetId, palette) => {
+        // the seam to the destination (owner 12/22; 2026-12-29: the rocket's destinations are lib/moon3d/destinations.ts: the released planets and the Earth): hand over by client-side navigation (the brush cover stays up across it;
+        // the arrival page uncovers it). ?arrive=0 = stay (the plaza uncovers); a destination that is not released (locked) or missing stays on the plaza too.
         if (params.get('arrive') === '0') return false;
-        const pl = planetById(planetId);
-        if (!pl || !pl.released) return false;
-        try { if (!arrivalSet(window.sessionStorage, pl.id, palette.length >= 5 ? palette : DEFAULT_PALETTE)) return false; routerRef.current.push(pl.route); return true; } catch { return false; }
+        const dest = destinationById(planetId);
+        if (!dest) return false;
+        try {
+          if (!arrivalSet(window.sessionStorage, dest.id, palette.length >= 5 ? palette : DEFAULT_PALETTE)) return false;
+          // the landing there (Jupiter: components/meadow/rocketLanding.ts) shows the member's own animal walking out
+          if (dest.id === 'jupiter') { const sp = myLookRef.current?.spec ?? null; arrivalArm(window.sessionStorage, 'moon', Date.now(), ARRIVE_JUPITER_KEY, sp ? { animal: sp.animal, colour: sp.colour, look: sp.look, robe: sp.robe ?? null } : null); }
+          routerRef.current.push(dest.route); return true;
+        } catch { return false; }
       } } : null,
       summon: summonOn(params.get('summon')) ? { variant: shellData ? 9 : 8, shell: shellData, picker: 'holo', reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), onEvent: (e) => padEvRef.current(e) } : null,
       onPreview: (id) => { bubbleId.current = id; setBubble(id); },
@@ -656,7 +668,11 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
       {furnOn && showUi && <FurnitureEditSheet api={fu} compact={compact} />}
       {furnOn && showUi && <FurniturePicker api={fu} compact={compact} onPick={(id) => { const it = fu.picker?.items.find((i) => i.id === id); if (it) fu.start(it); }} />}
       {furnOn && <FurnitureLine line={fu.line} compact={compact} />}
-      {jumpId && phase === 'plaza' && !thread && <PlanetJump id={jumpId} mode={jumpModeFrom(params.get('jump'))} compact={compact} onClose={() => setJumpId(null)} />}
+      {jumpId && phase === 'plaza' && !thread && (
+        <PlanetJump id={jumpId} mode={jumpModeFrom(params.get('jump'))} compact={compact}
+          rocket={rocketJump ? { inside: destInside, onGo: (d: Destination) => { const inside = insideRef.current; setJumpId(null); setDestInside(false); if (inside) wref.current?.rocket?.launch(d.id); else wref.current?.rocket?.board(d.id); } } : undefined}
+          onClose={() => { if (insideRef.current) { setDestInside(false); wref.current?.rocket?.tap(); } setJumpId(null); }} />
+      )}
       {params.get('debug') === '1' && <pre ref={debugEl} style={{ position: 'absolute', right: 8, top: 8, margin: 0, padding: '4px 8px', background: '#000a', color: '#fff', fontSize: 11, zIndex: 40, pointerEvents: 'none' }} />}
       {thread && <ChatView key={thread.id} api={api} friendApi={world.friendApi} thread={thread} bati={thread.type === 'bati'} planetId={params.get('batilook') ?? 'moon'} compact={compact} onBack={closeThread} onChanged={() => setRev((r) => r + 1)} bluenaPick={bluenaPick} />}
       {puffs && (

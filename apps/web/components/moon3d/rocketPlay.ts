@@ -30,6 +30,8 @@ export type RocketPlayCtx = {
   plazaOk: () => boolean;
   /** the Moon ARRIVAL (lib/moon3d/arrival.ts): called for each event of its machine ('touch' | 'out' | 'give' | 'done'); the world shows / hides the animal figure on them */
   onArrival?: (ev: ArrEvent) => void;
+  /** the hero is inside and the doors are shut with no destination chosen yet (a tap on the rocket): the host opens its destination card; `launch(id)` flies, a press lets the hero out. Not called when `launchOn` (the old auto launch) */
+  onInside?: () => void;
   /** true while an animal figure stands in for the hero (the hero stays hidden until the hand-off); false = the plaza's own hero walks out */
   animalOn?: () => boolean;
 };
@@ -38,7 +40,7 @@ const ENTER_TIMEOUT = 40;
 export function createRocketPlay(ctx: RocketPlayCtx) {
   let enter: EnterState = enterIdle(), entK = 0, hide = 0, busyT = 0, arcDir: 1 | -1 | null = null, ghost = false, liftS = 0, heroScale = 1;
   type Launch = { t: number; planet: string; phase: 'run' | 'dark' | 'away'; ret: number; sent: boolean; puffs: number; reduced: boolean; hold: number };
-  let launch: Launch | null = null, launchWait = 0, trailT = 0;
+  let launch: Launch | null = null, launchWait = 0, trailT = 0, pendingDest: string | null = null, insideAsked = false;
   // the ARRIVAL: the launch played the other way round (arrive() below); `arrCam` = the camera position when it began (the sky end of the path stays put while the camera moves)
   let arr: ArrState | null = null, arrCam: V3 | null = null, arrPlanet = 'earth', arrView = false, arrCenterK = 0, lastDt = 0.016;
   /** where the rocket comes from in the sky (a unit direction from the camera): up and to the left, away from the plaza */
@@ -50,6 +52,7 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
   const geo = () => { const g = enterGeo(ctx.at, ctx.rocket.group.rotation.y, ctx.walkerR, others()); g.stand = clearOfCircles(g.stand, g.others, 0.15); return g; };
   const reset = () => { enter = enterIdle(); ghost = false; arcDir = null; busyT = 0; };
   const cancel = () => {
+    pendingDest = null;
     if (launch || arr) return; // a launch / an arrival plays out
     if (enter.stage === 'idle') return;
     const g = geo();
@@ -154,7 +157,11 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
     else if (eo.steer) { const dx = eo.steer.x - me.x, dz = eo.steer.z - me.z, l = Math.hypot(dx, dz) || 1; ctx.steer(dx / l, dz / l); }
     else ctx.stop();
     if (eo.face) ctx.face(eo.face.x, eo.face.z);
-    if (enter.stage === 'inside' && ctx.launchOn) { launchWait += dt; if (launchWait > 0.7) { launchWait = 0; startLaunch('jupiter', ctx.reduced); } } else launchWait = 0;
+    if (enter.stage === 'inside' && pendingDest) { launchWait += dt; if (launchWait > 0.7) { launchWait = 0; const d = pendingDest; pendingDest = null; startLaunch(d, ctx.reduced); } }
+    else if (enter.stage === 'inside' && ctx.launchOn) { launchWait += dt; if (launchWait > 0.7) { launchWait = 0; startLaunch('jupiter', ctx.reduced); } }
+    else if (enter.stage === 'inside' && ctx.onInside && !insideAsked) { insideAsked = true; ctx.onInside(); }
+    else launchWait = 0;
+    if (enter.stage !== 'inside') insideAsked = false;
     if (enter.stage === 'idle') { arcDir = null; busyT = 0; }
   }
   /** the camera: `pos` / `look` come in as the plaza's own, go out moved by the entrance's arc or the launch's follow */
@@ -201,6 +208,9 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
     frame, camera,
     tap: () => { if (!ctx.enterOn || launch) return enter.stage; enter = enterTap(enter); if (enter.stage === 'walkTo') { busyT = 0; arcDir = null; } return enter.stage; },
     cancel, launch: (planet = 'jupiter') => startLaunch(planet, ctx.reduced),
+    /** BOARD for a destination: walk round to the door, go in, the door shuts, then the launch flies there (a tap on the rocket does the same without a destination: onInside asks for one). A destination can also be chosen once inside: `launch(id)` */
+    board: (dest: string) => { if (launch || arr) return false; pendingDest = dest; if (enter.stage === 'inside') return true; if (enter.stage === 'idle') { enter = enterTap(enter); busyT = 0; arcDir = null; } return true; },
+    cancelBoard: () => { pendingDest = null; },
     busy: () => !!launch || arrivalBusy(arr) || enterBusy(enter), inside: () => enter.stage === 'inside' && !launch && !arr,
     stage: () => (launch ? `launch:${launch.phase}:${launch.t.toFixed(1)}` : enter.stage),
     hide: () => (arrivalHeroHidden(arr) && (ctx.animalOn?.() ?? false) ? 1 : hide), arrival: () => (arr ? { phase: arr.phase, t: arr.t } : null), arrive: (planet = 'earth') => startArrival(planet, ctx.reduced), launching: () => !!launch, entK: () => entK,
