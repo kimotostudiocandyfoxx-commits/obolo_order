@@ -1,4 +1,6 @@
-# 土星 Saturn — the 8 genre words (recommendation, 2026-12-29, design only, no code)
+# 土星 Saturn — the 8 genre words (recommendation, 2026-12-29)
+
+> **Implemented 2026-12-29 (server side):** the ids, words, pastels and orb tints are `packages/core-types/src/genres.ts` (`SATURN_GENRES`, fixed order); `PLANETS.saturn.oshiWords` on the web now holds the 8 words; `works.genre` / `saturn_oshi_genres` exist (migrations 0023 / 0024). Open questions §5 are taken as answered with the recommended answers (the owner accepted "おすすめもそれでOK"). See SATURN-DESIGN.md "Build status".
 
 Scope: the final **8 genre words** for Saturn (ボイス玉 / voices ≤ 60 s). A voice carries the poster's genre, chosen at posting time
 (`works.genre`, SATURN-DESIGN Q3). 推し on Saturn = the listener's followed genres (the 8 推しレコード). On expeditions (deferred, b6) a

@@ -1,4 +1,4 @@
-import { boolean, index, integer, pgTable, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, index, integer, pgTable, primaryKey, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { media, users, works } from './schema';
 import { messages } from './schema-chat';
 
@@ -77,3 +77,27 @@ export const placementState = pgTable('placement_state', {
 
 export const collectTables = { collects, collectFolders, collectLists, collectFolderItems };
 export const placementTables = { placements, placementState };
+
+/** Saturn Phase 1 (migration 0024): the viewer's followed genres (推し, at most 8) and the voices heard / skipped (no counts, no ranking) */
+export const saturnOshiGenres = pgTable(
+  'saturn_oshi_genres',
+  {
+    userId: uuid('user_id').notNull().references(() => users.id),
+    genre: text('genre').notNull(),
+    test: boolean('test').notNull().default(false),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.genre] })],
+);
+export const saturnSeen = pgTable(
+  'saturn_seen',
+  {
+    userId: uuid('user_id').notNull().references(() => users.id),
+    workId: uuid('work_id').notNull().references(() => works.id),
+    action: text('action').notNull(),
+    test: boolean('test').notNull().default(false),
+    seenAt: ts('seen_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.workId] }), index('saturn_seen_at_idx').on(t.seenAt)],
+);
+export const saturnTables = { saturnOshiGenres, saturnSeen };
