@@ -107,6 +107,8 @@
    -0.11
   ],
   "keepLineY": 0.57,
+  "tubeCircleK": 1.15,
+  "tubeShrink": 0,
   "linerHalfW": 0.1305,
   "linerTop": 0.64,
   "tubeCapChest": 0.2,
@@ -219,6 +221,8 @@
    -0.11
   ],
   "keepLineY": 0.57,
+  "tubeCircleK": 1.15,
+  "tubeShrink": 0,
   "linerHalfW": 0.1305,
   "linerTop": 0.64,
   "tubeCapChest": 0.2,
@@ -326,6 +330,8 @@
    "ear": 0.085
   },
   "keepLineY": 0.57,
+  "tubeCircleK": 1.15,
+  "tubeShrink": 0,
   "linerHalfW": 0.1305,
   "linerTop": 0.64,
   "tubeCapChest": 0.2,
@@ -535,6 +541,8 @@
    "tail": 0.08
   },
   "keepLineY": 0.57,
+  "tubeCircleK": 1.15,
+  "tubeShrink": 0,
   "linerHalfW": 0.1305,
   "linerTop": 0.64,
   "tubeCapChest": 0.2,
@@ -642,6 +650,8 @@
    "ear": 0.105
   },
   "keepLineY": 0.57,
+  "tubeCircleK": 1.15,
+  "tubeShrink": 0,
   "linerHalfW": 0.1305,
   "linerTop": 0.64,
   "tubeCapChest": 0.2,
@@ -748,6 +758,8 @@
    "ear": 0.13
   },
   "keepLineY": 0.57,
+  "tubeCircleK": 1.15,
+  "tubeShrink": 0,
   "linerHalfW": 0.1305,
   "linerTop": 0.64,
   "tubeCapChest": 0.2,
@@ -857,6 +869,8 @@
    "arm": 0.06
   },
   "keepLineY": 0.57,
+  "tubeCircleK": 1.15,
+  "tubeShrink": 0,
   "linerHalfW": 0.122,
   "linerTop": 0.64,
   "tubeCapChest": 0.2,
@@ -963,6 +977,8 @@
    "ear": 0.14
   },
   "keepLineY": 0.57,
+  "tubeCircleK": 1.15,
+  "tubeShrink": 0,
   "linerHalfW": 0.1305,
   "linerTop": 0.64,
   "tubeCapChest": 0.2,
