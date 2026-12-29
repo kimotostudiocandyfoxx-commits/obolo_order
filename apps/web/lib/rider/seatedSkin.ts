@@ -60,3 +60,10 @@ export function useSeatedSkin(mesh: THREE.SkinnedMesh, o: Partial<SeatSkinOpts> 
   }
   mesh.geometry = g; return g;
 }
+
+/** two-sided cloth (RIDER.md 5h): a folded / flipped triangle or an opening of the robe shell shows the cloth from inside instead of being culled into a see-through hole. The animal's ShaderMaterial has no lit back side: flip the shading normal for back faces. Idempotent. */
+export function makeTwoSided<T extends THREE.Material>(m: T): T {
+  m.side = THREE.DoubleSide; const sm = m as unknown as THREE.ShaderMaterial;
+  if (sm.isShaderMaterial && typeof sm.fragmentShader === 'string' && !sm.fragmentShader.includes('gl_FrontFacing')) { sm.fragmentShader = sm.fragmentShader.replace('normalize(vN)', 'normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0)'); sm.needsUpdate = true; }
+  return m;
+}

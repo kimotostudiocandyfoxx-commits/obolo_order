@@ -1,0 +1,12 @@
+// see-through detector for seated poses (CPU, front-face cull like the real material): per view, background pixels ENCLOSED by the lower body (not reachable from the border) = holes you would look through at Bati,
+// and pixels covered only by BACK faces (culled in the real renderer: the see-through inside of an open shell). Arms / head / ears are hidden so the sleeve work does not count.
+//   node qa/seathole.mjs <poses-dir> [animals] [variant=base|seat|seat:{..}] [views=front,q34,side,back] [dump-dir]    (poses from qa/seatpose.sh or the harness dump)
+process.env.NO_MAIN = '1'; const { loadModel, skinPose, raster } = await import('./cpurender.mjs'); const { variantOf } = await import('./seatflip.mjs'); const { enclosed } = await import('./holes.mjs'); import { readFileSync } from 'node:fs';
+const [dir, an = 'dog,cat,rabbit,sheep,wolf,deer,hamster,koala', variant = 'base', viewsArg = 'front,q34,side,back'] = process.argv.slice(2); const BG = [239, 230, 204];
+for (const form of ['jupiter', 'mercury']) { const row = []; let tot = 0, totB = 0;
+  for (const a of an.split(',')) { const M0 = await loadModel(a, 'glb'); const { weights, joints } = await variantOf(M0, variant); const M = { ...M0, weights, joints }; const nm = M.bones.map((b) => b.name); const I = M.m.index; const upper = (i) => { let w = 0; for (let k = 0; k < 4; k++) if (/^(upperArm|foreArm|hand|head|neck|ear|chest|spine)/.test(nm[M0.joints[i * 4 + k]])) w += M0.weights[i * 4 + k]; return w > 0.5; };
+    if (process.env.HIDEUPPER) { M.hideTri = new Uint8Array(I.length / 3); for (let t = 0; t < I.length; t += 3) if (upper(I[t]) || upper(I[t + 1]) || upper(I[t + 2])) M.hideTri[t / 3] = 1; } let hole = 0, back = 0;
+    for (const [, pz] of JSON.parse(readFileSync(`${dir}/${form}-${a}.json`))) { const { pos } = skinPose(M, pz); for (const v of viewsArg.split(',')) { delete process.env.BACKS; const f = raster(M, pos, v, 390, 844, 1); hole += enclosed(f.buf, f.w, f.h); process.env.BACKS = '1'; const b = raster(M, pos, v, 390, 844, 1); delete process.env.BACKS;
+        let c = 0; for (let i = 0; i < f.w * f.h; i++) { const bgF = f.buf[i * 3] === BG[0] && f.buf[i * 3 + 1] === BG[1] && f.buf[i * 3 + 2] === BG[2]; const bgB = b.buf[i * 3] === BG[0] && b.buf[i * 3 + 1] === BG[1] && b.buf[i * 3 + 2] === BG[2]; if (bgF && !bgB) c++; } back += c; } }
+    row.push(`${a} ${hole}/${back}`); tot += hole; totB += back; }
+  console.log(form.padEnd(8), 'enclosed-hole px / back-face-only px  ', row.join('  '), ' TOTAL', tot, totB); }
