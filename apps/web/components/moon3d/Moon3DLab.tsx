@@ -55,6 +55,10 @@ import { DomeBundleColumn } from './DomeBundleColumn';
 import { TYPES } from '@/lib/bluena/planetariumTheme';
 import { PlButton } from './PlButton';
 import { PlacementUI } from './PlacementUI';
+import { FurnitureLine, FurniturePicker } from './FurnitureUI';
+import { useFurniture, type FurnitureApi } from './useFurniture';
+import { furnitureOn, statesFromParam } from '@/lib/moon3d/furniture';
+import { DEMO_ITEMS, bluenaSource, fixedSource } from '@/lib/moon3d/furnitureSource';
 import { createPlacementSetup } from './placementSetup';
 import { SKY_BOT, skyIsWide } from '@/lib/bluena/skyLook';
 import { PlanetTitle } from './PlanetTitle';
@@ -219,6 +223,12 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
   const choosePlanet = useCallback((id: string) => { lastDomePlanet = id; setPlanetState(id); wref.current?.setDomePlanet(id); }, []);
   const pickRef = useRef(choosePlanet); pickRef.current = choosePlanet;
   const closeOpened = useCallback(() => { setOpened(null); wref.current?.browser?.setOpen(false); }, []);
+  // the Moon's default furniture (lib/moon3d/furniture.ts): on by default, off with ?furn=0 or while ?place=1 uses the same spots; ?furnstate=all wakes every piece (preview), ?furndemo=1 lists demo works in the pickers
+  const furnOn = useMemo(() => furnitureOn(params.get('furn'), !!placement), [params, placement]);
+  const furnStates = useMemo(() => statesFromParam(params.get('furnstate')), [params]);
+  const furnSource = useMemo(() => (params.get('furndemo') === '1' ? fixedSource(DEMO_ITEMS) : bluenaSource()), [params]);
+  const fu = useFurniture({ world: () => wref.current, phase, source: furnSource, states: furnStates, enabled: furnOn });
+  const fuRef = useRef<FurnitureApi>(fu); fuRef.current = fu;
   const [thread, setThread] = useState<ChatThread | null>(null);
   const [tapState, setTapState] = useState<TapState>(tapIdle);
   const [bubble, setBubble] = useState<string | null>(null);
@@ -336,6 +346,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
     else if (e.type === 'openPad') { void loadPad(false); w?.summon?.open(); }
     else if (e.type === 'openBluena') { try { window.dispatchEvent(new CustomEvent('openBluena')); } catch { /* no window */ } }
     else if (e.type === 'openPlanet') { w?.clearPreview(); setJumpId(e.id); }
+    else if (e.type === 'openFurniture') { w?.clearPreview(); fuRef.current.open(e.id); }
     else if (e.type === 'sit') w?.sit(0);
     else if (e.type === 'stand') w?.stand();
   }, [api, loadPad, newBatiChat]);
@@ -556,6 +567,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
       jump: { on: params.get('jump') !== 'off', still: light || reduced },
       skyBlocked: () => jumpRef.current != null,
       place: placement ? { controller: placement.controller, catalog: placement.catalog, reduced } : null,
+      furniture: furnOn ? { states: furnStates, reduced } : null,
       rocket: rocketOn(params.get('rocket')) ? { override: rocketOverrideFrom(params.get('rocketat')), reduced: (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })(), enter: params.get('rocketenter') !== '0', launch: params.get('rocketlaunch') === '1', onLaunchComplete: (planetId, palette) => {
         // the seam to the planet's start (owner 12/22): hand over by client-side navigation (the brush cover stays up across it; the arrival page uncovers it). ?arrive=0 = stay (the plaza uncovers); a planet that is not released
         // (locked) or missing stays on the plaza too. The route is the planet's own start page (lib/moon3d/planets.ts route: Jupiter = /jupiter).
@@ -597,7 +609,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
   void data;
 
   return (
-    <div data-moon3d data-phase={phase} data-core={coreOn ? '1' : '0'} data-friends={friends.length} data-ring={ringState} {...lookAttrs} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#0d1334', fontFamily: FONT, color: INK, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
+    <div data-moon3d data-phase={phase} data-furn={furnOn ? fu.phase : 'off'} data-core={coreOn ? '1' : '0'} data-friends={friends.length} data-ring={ringState} {...lookAttrs} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#0d1334', fontFamily: FONT, color: INK, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
       <BabbleDebug />
       <div ref={backdropEl} data-backdrop style={{ position: 'absolute', inset: 0 }}>
         <canvas ref={canvasRef} data-moon3d-canvas style={{ width: '100%', height: '100%', display: 'block' }} />
@@ -629,6 +641,8 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
         <SummonPicker open={padOpen} alive={padAlive} centre={padCentre} compact={compact} apiRef={labelApi}
           onConfirm={() => wref.current?.summon?.confirm()} onClose={() => wref.current?.summon?.close()} />
       )}
+      {furnOn && showUi && <FurniturePicker api={fu} compact={compact} onPick={(id) => { const it = fu.picker?.items.find((i) => i.id === id); if (it) fu.start(it); }} />}
+      {furnOn && <FurnitureLine line={fu.line} compact={compact} />}
       {jumpId && phase === 'plaza' && !thread && <PlanetJump id={jumpId} mode={jumpModeFrom(params.get('jump'))} compact={compact} onClose={() => setJumpId(null)} />}
       {params.get('debug') === '1' && <pre ref={debugEl} style={{ position: 'absolute', right: 8, top: 8, margin: 0, padding: '4px 8px', background: '#000a', color: '#fff', fontSize: 11, zIndex: 40, pointerEvents: 'none' }} />}
       {thread && <ChatView key={thread.id} api={api} friendApi={world.friendApi} thread={thread} bati={thread.type === 'bati'} planetId={params.get('batilook') ?? 'moon'} compact={compact} onBack={closeThread} onChanged={() => setRev((r) => r + 1)} bluenaPick={bluenaPick} />}
@@ -657,7 +671,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
       {phase === 'seated' && colUi && <DomeBundleColumn pl={TYPES[1]} colUi={colUi} edit={!!bui?.edit} reduced={reduced} canvas={canvasRef.current} onClose={closeCol} onPick={(m) => { setOpened({ folder: colUi.folder, item: m }); wref.current?.browser?.setOpen(true); }} onTakeOut={(m) => { wref.current?.browser?.takeOut(colUi.folder.id, colUi.item.id, m.id); closeCol(); }} suppress={() => wref.current?.browser?.suppressNextTap()} />}
       {(phase === 'seated' || phase === 'leaving') && !opened && <PlanetTitle {...{ bottom: skyWide ? SKY_BOT.titleBottomWide : SKY_BOT.titleBottom }} id={planet} reduced={reduced} leaving={phase === 'leaving'} type={TYPES[1]} />}
       {lockedShow && phase === 'seated' && <div data-planet-toast role="status" style={{ position: 'absolute', left: '50%', bottom: skyWide ? SKY_BOT.toastBottomWide : SKY_BOT.toastBottom, transform: 'translateX(-50%)', zIndex: 19, color: '#f4efe4', fontSize: 13, letterSpacing: '0.3em', paddingLeft: '0.3em', padding: '9px 18px', background: 'rgba(8,8,24,0.82)', borderTop: '1px solid #d9c9a0', borderBottom: '1px solid #d9c9a0', whiteSpace: 'nowrap', pointerEvents: 'none' }}>まだ いけないよ</div>}
-      <DomeBrowseOverlay pl={TYPES[1]} ui={phase === 'seated' ? bui : null} api={wref.current?.browser ?? null} rename={renaming} onRenameDone={() => setRenaming(null)} opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />
+      <DomeBrowseOverlay pl={TYPES[1]} onFly={furnOn ? (it) => { closeOpened(); fu.start({ id: it.id, kind: it.kind, mine: !!it.mine, posted: it.fly === 'posted' || it.fly === 'back', title: it.title, imageUrl: it.imageUrl }); } : undefined} ui={phase === 'seated' ? bui : null} api={wref.current?.browser ?? null} rename={renaming} onRenameDone={() => setRenaming(null)} opened={opened} hint={hint && phase === 'seated' && params.get('browse') !== 'arc'} reduced={reduced} onClose={closeOpened} />
       {!chatting && <BluenaButton hideButton={!thread && params.get('bluenabtn') !== '1'} onPick={thread ? (it) => bluenaPick.current?.(it) : undefined} />}
     </div>
   );

@@ -390,3 +390,20 @@ Owner requirements (2026-12-29): (a) tap Bluena any time, (b) Jupiter / Mercury 
 Tests: web `lib/bluena/api.test.ts`, `keep.test.ts`, `lib/bati/makeToBluena.test.ts`; core `test/bluenaFlow.test.ts` (PGlite: starts empty, made + fly state, keep from a planet, own work refused, work card to a friend and keep, unsend, account purge).
 
 Not verified: the icon was **not** looked at on a real screen at 360/390/430/iPad (no browser run in this lane): the position rule is "under the back-button row, left", checked against the known controls in code (back button 12..56 top-left on chat / Moon / Temple; menu and sound toggles top-right). Check once on the iPad. Voice (Saturn): `flyVerdict` already answers "does not fly" for any kind other than art / song, and Saturn voices auto-collect through the same `collectWork` / shelf path once the Saturn lane adds the kind.
+## 11. Status: furniture launch (the "とばす" action through the Moon's furniture) (done in lab + plaza, Cost ¥0; owner decision 2026-12-29)
+
+Closes the web half of **F7** ("fly this from Bluena") and gives it its owner-approved form: one piece of furniture = one planet; the item's kind picks the piece; the hero auto-walks to it; a small fly-away plays; the core call `POST /v1/works/:id/post` is made from `apps/web` for the first time (`lib/works/post.ts`). Full design: `FURNITURE-LAUNCH.md`.
+
+| Piece | Where | Notes |
+|---|---|---|
+| 8 default pieces, fixed planet link, 2 awake / 6 sleeping | `lib/moon3d/furniture.ts`, `components/moon3d/furnitureModel.ts` (procedural, one merged draw), `furnitureWorld.ts` | Ring = the 8 placement spots; Jupiter and Mercury at the two front spots; state = `PLANETS[p].available`. Off with `?furn=0` or while `?place=1`. |
+| Launch state machine | `lib/moon3d/furnitureLaunch.ts` | idle -> walking -> posting -> flying -> done; errors: offline, kind not accepted, not own, already posted (88 h flight), sleeping, full, auth. |
+| Auto-walk | `moonWorld.ts` (`world.furniture.goTo`) | Planner round solids / friends, solids push out, stall guard, turns to face the piece. Cancelled by any steering. |
+| Core call | `lib/works/post.ts` | Core on: `POST /v1/works/:id/post`; off: in-memory mock with the same answers. |
+| Entrances | tap a piece (picker of own, unposted works of that kind, from B1's `listBluena`); "とばす" in the opened Bluena item (`OpenedView.onFly`); chat gets only a hint (specified, not mounted: B1's lane) | |
+| Lab | `/lab/moonfurniture` | `?furnstate=all|none`, `?postfail=NETWORK|ALREADY_POSTED|PLAZA_FULL`, `?reduced=1`. |
+
+**Budget** (390x844 dsf 3, software GL): furniture 4,064 triangles and 1 draw (all 8 awake: 2,766 / 1; +about 130 triangles and +1-2 draws while the card flies); plaza 39.7k triangles / 21-22 draws (budget 80k / 45).
+**Tests**: `furniture`, `furnitureLaunch`, `furnitureFly`, `furnitureSource`, `furnitureModel`, `tapLogic` (openFurniture), `lib/works/post` (core answers via a fake fetch). Still **missing**: an e2e with the real core (F8's clock-jump script C3 now has its UI step: pick the piece, "とんでいった", +88 h).
+**Evidence** (`design/concepts/moon/furniture-launch/`, iPhone 390x844 dsf 3 first): first view, the 8 pieces (debug overview camera: all awake, real states, ring zoom), sleeping piece tapped (first view and overview), picker, the auto-walk and the fly-away (sequence sheet), the done line, the offline error, reduced motion; 360x780, 430x932 and iPad 820x1180 first view + picker + overview. Swiftshader only, not seen on a real iPad.
+**Open**: the card shows a flat colour (the work's own thumbnail later); real models ¥46.5 x 9 not spent (FURNITURE-LAUNCH §9); `?place=1` and the furniture share the 8 spots (owner decision later); the Bluena `BrowseItem` has no "posted" field (the core's `ALREADY_POSTED` answer covers it).
