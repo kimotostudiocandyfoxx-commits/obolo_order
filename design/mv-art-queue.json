@@ -84154,15 +84154,80 @@
     "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
    ],
    "prompt": "Painterly animated feature film look, like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, rich warm-cool colour, soft golden window light, cinematic depth. Hand-made painting, never a photograph. Use the FIRST reference for the lunch-time seating. NEW framing: a low desk-height shot over the bento boxes, Souta's two hands pressed over his smartphone at the centre, his face lowered and partly visible above his hands with a flushed, panicked look, Mikie's gatling arm resting on her desk at the right edge and her sunglasses face soft in the background turned toward him. Classmates calm and out of focus behind. Classroom rules: a normal Japanese high-school classroom, desks in 6 columns, every student sits on a chair at a desk facing the FRONT of the room (the blackboard side), the windows are on the students' LEFT side. Background students are calm, natural, partly out of focus, none staring at the camera, no one standing, no duplicated or merged people. Uniforms: navy blazers; boys with white shirt and red tie; girls with a red ribbon; skirts knee-length. Souta: messy black hair, red tie. Yui: brown ponytail, red ribbon, beige vest. Mikie: wavy dark shoulder-length hair, round black sunglasses, pink blouse, pearl necklace, her right arm a gatling gun and her left arm a chrome J-hook. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects. No text, no letters, no numbers, no logos, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-d09-girl-k6",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/s1-d09-girl-k3.jpg",
+    "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+    "design/mv-art/out/mikiemv/look/cs-yui.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, rich warm-cool colour, soft golden window light, cinematic depth. Hand-made painting, never a photograph. Use the FIRST reference for who sits where: Souta at the left desk, Yui at the right desk, a clear aisle between the two single desks, both in the same row. NEW framing: a wider, slightly higher camera in front of them, both seen from the waist up with their desks, with rows of calm classmates behind. Yui (frame right) leans a little toward him and points at him with a teasing grin; Souta (frame left) glances sideways at her, annoyed, hands on his desk. Same faces and costumes as the first reference. Classroom rules: a normal Japanese high-school classroom, desks in 6 columns, every student sits on a chair at a desk facing the FRONT of the room (the blackboard side), the windows are on the students' LEFT side. Background students are calm, natural, partly out of focus, none staring at the camera, no one standing, no duplicated or merged people. Uniforms: navy blazers; boys with white shirt and red tie; girls with a red ribbon; skirts knee-length. Souta: messy black hair, red tie. Yui: brown ponytail, red ribbon, beige vest. IMPORTANT: this moment is BEFORE the transfer student arrives, so there is NO woman with sunglasses, NO mechanical arms, NO gatling gun and NO hook anywhere in the picture; every classmate is an ordinary teenage student. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects. No text, no letters, no numbers, no logos, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-d15-dream-d",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/s1-d15-dream.jpg",
+    "design/mv-art/out/mikiemv/look/cs-souta.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, rich warm-cool colour, soft golden window light, cinematic depth. Hand-made painting, never a photograph. Use the FIRST reference for Souta's pose and mood: he sits at his desk, chin resting on his hand, gazing dreamily into the distance with a faint smile. NEW framing: a wider camera from the front, Souta in the centre from the waist up on his desk, window light falling across him from the right, rows of ordinary calm classmates seated behind him in believable positions. A soft golden daydream glow around him, no objects or symbols added. Classroom rules: a normal Japanese high-school classroom, desks in 6 columns, every student sits on a chair at a desk facing the FRONT of the room (the blackboard side), the windows are on the students' LEFT side. Background students are calm, natural, partly out of focus, none staring at the camera, no one standing, no duplicated or merged people. Uniforms: navy blazers; boys with white shirt and red tie; girls with a red ribbon; skirts knee-length. Souta: messy black hair, red tie. Yui: brown ponytail, red ribbon, beige vest. IMPORTANT: this moment is BEFORE the transfer student arrives, so there is NO woman with sunglasses, NO mechanical arms, NO gatling gun and NO hook anywhere in the picture; every classmate is an ordinary teenage student. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects. No text, no letters, no numbers, no logos, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-d15-dream-e",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/s1-d15-dream.jpg",
+    "design/mv-art/out/mikiemv/look/cs-souta.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, rich warm-cool colour, soft golden window light, cinematic depth. Hand-made painting, never a photograph. Use the FIRST reference for Souta's pose and mood: he sits at his desk, chin resting on his hand, gazing dreamily with a faint smile. NEW framing: a side view from the aisle at desk height, Souta in profile in the left half looking toward the sunlit windows on the right, soft out-of-focus ordinary classmates beyond him. His whole head fully inside the frame. Classroom rules: a normal Japanese high-school classroom, desks in 6 columns, every student sits on a chair at a desk facing the FRONT of the room (the blackboard side), the windows are on the students' LEFT side. Background students are calm, natural, partly out of focus, none staring at the camera, no one standing, no duplicated or merged people. Uniforms: navy blazers; boys with white shirt and red tie; girls with a red ribbon; skirts knee-length. Souta: messy black hair, red tie. Yui: brown ponytail, red ribbon, beige vest. IMPORTANT: this moment is BEFORE the transfer student arrives, so there is NO woman with sunglasses, NO mechanical arms, NO gatling gun and NO hook anywhere in the picture; every classmate is an ordinary teenage student. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects. No text, no letters, no numbers, no logos, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/p1-04-panic-d",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/hw-p1-04-pan-arm.jpg",
+    "design/mv-art/out/mikiemv/ac/raw/p1-04-panic.jpg",
+    "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+    "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, rich warm-cool colour, soft golden window light, cinematic depth. Hand-made painting, never a photograph. Use the FIRST reference for the lunch-time seating: Souta at the left, Mikie beside him on his right (frame right), bento boxes on the desks. NEW moment and framing: a medium two-shot from the front, wider than a close-up. Souta hunches over his smartphone, pressing both hands over it against his chest to muffle the sound, eyes down on the phone in panic, cheeks flushed. Mikie (frame right, sunglasses on) turns her head slightly toward him, calm and deadpan. Classmates eat lunch calmly behind. Classroom rules: a normal Japanese high-school classroom, desks in 6 columns, every student sits on a chair at a desk facing the FRONT of the room (the blackboard side), the windows are on the students' LEFT side. Background students are calm, natural, partly out of focus, none staring at the camera, no one standing, no duplicated or merged people. Uniforms: navy blazers; boys with white shirt and red tie; girls with a red ribbon; skirts knee-length. Souta: messy black hair, red tie. Yui: brown ponytail, red ribbon, beige vest. Mikie (sunglasses woman, wavy dark shoulder-length hair, round black sunglasses, pink blouse, pearl necklace) has her gatling gun on HER right arm (the viewer's LEFT when she faces us) and ONE slim chrome J-hook on HER left arm (the viewer's RIGHT); never two guns, never human hands. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects. No text, no letters, no numbers, no logos, no watermark."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/s1-d09-girl-k4",
-  "mikiemv/ac/raw/s1-d09-girl-k5",
-  "mikiemv/ac/raw/s1-d15-dream-b",
-  "mikiemv/ac/raw/s1-d15-dream-c",
-  "mikiemv/ac/raw/p1-04-panic-b",
-  "mikiemv/ac/raw/p1-04-panic-c"
+  "mikiemv/ac/raw/s1-d09-girl-k6",
+  "mikiemv/ac/raw/s1-d15-dream-d",
+  "mikiemv/ac/raw/s1-d15-dream-e",
+  "mikiemv/ac/raw/p1-04-panic-d"
  ]
 }
