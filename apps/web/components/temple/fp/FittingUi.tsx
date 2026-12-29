@@ -34,16 +34,16 @@ function Chip({ on, label, onClick, children, testId, compact = false }: { on: b
 /** the tabs of a visit: the first one has どうぶつ / いろ / かお (the look is chosen at creation, ふつう preselected); a revisit adds the greyed かざり / スタイル (あとで) */
 export const tabsFor = (revisit: boolean) => (revisit ? TABS : TABS.filter((t) => !t.later));
 
-/** a small flat coat in the member colour showing the pattern: ぜんぶ = whole coat coloured, しろ = white with coloured trim, グラデ = white melting into the colour at the hem, こい = deeper colour with a cream trim, よる = dark coat with the colour in the trim */
+/** a small flat coat in the member colour showing the pattern: ぜんぶ = whole coat coloured, しろ = white with coloured trim, グラデ = white melting into the colour at the hem, こい = lighter top deepening to the colour at the hem with a cream trim, よる = lighter dusk top deepening to a dark hem with the colour in the trim */
 function RobeIcon({ robe, hex }: { robe: RobeId; hex: string }) {
   const id = `rg-${robe}`; const coat = 'M18 12 L44 12 L52 52 L10 52 Z';
-  const fill = robe === 'classic' ? hex : robe === 'ombre' ? `url(#${id})` : robe === 'deep' ? hex : robe === 'midnight' ? '#3b3350' : '#fdfdfb';
+  const fill = robe === 'classic' ? hex : robe === 'ombre' ? `url(#${id})` : robe === 'deep' ? hex : robe === 'midnight' ? `url(#${id})` : '#fdfdfb';
   const line = robe === 'deep' ? '#fff6e2' : robe === 'classic' ? '#ffffffaa' : hex;
   return (
     <svg viewBox="0 0 62 62" width="100%" height="100%" aria-hidden>
       <rect width="62" height="62" fill="#fff4dc" />
       <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">{robe === 'deep' ? <><stop offset="0.2" stopColor="#ffffff" /><stop offset="1" stopColor={hex} /></> : <><stop offset="0.3" stopColor="#fdfdfb" /><stop offset="1" stopColor={hex} /></>}</linearGradient>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">{robe === 'deep' ? <><stop offset="0.1" stopColor="#ffffff" /><stop offset="1" stopColor={hex} /></> : robe === 'midnight' ? <><stop offset="0.1" stopColor="#7a7298" /><stop offset="0.9" stopColor="#2b2540" /></> : <><stop offset="0.3" stopColor="#fdfdfb" /><stop offset="1" stopColor={hex} /></>}</linearGradient>
       </defs>
       <path d={coat} fill={fill} stroke="#5b4a6e" strokeWidth="2" strokeLinejoin="round" />
       {robe === 'deep' && <path d={coat} fill={`url(#${id})`} style={{ mixBlendMode: 'multiply' }} />}
