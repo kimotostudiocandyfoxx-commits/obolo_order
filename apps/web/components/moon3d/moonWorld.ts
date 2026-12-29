@@ -135,7 +135,7 @@ export type WorldOpts = {
   onProject: (list: Proj[]) => void;
   /** the summon pad (lib/moon3d/summon.ts): null / omitted = no pad (?summon=0) */
   /** the decorative Moon rocket at the left of the sofa (?rocket=0 / a failed load = null): a solid, idles, not interactive */
-  rocket?: { /** ?rocketat= override */ override: RocketPlace | null; reduced: boolean; /** a tap on the rocket walks the hero in through the back door (?rocketenter=0 = off) */ enter: boolean; /** ?rocketlaunch=1: after the hero is in, the hull lifts off and flies toward a planet */ launch: boolean; /** the seam: called when the launch has faded the scene (planet id) */ onLaunchComplete?: (planetId: string, palette: string[]) => boolean | void } | null;
+  rocket?: { /** ?rocketat= override */ override: RocketPlace | null; reduced: boolean; /** a tap on the rocket walks the hero in through the back door (?rocketenter=0 = off) */ enter: boolean; /** ?rocketlaunch=1: after the hero is in, the hull lifts off and flies toward a planet */ launch: boolean; /** the seam: called when the launch has faded the scene (planet id) */ onLaunchComplete?: (planetId: string, palette: string[]) => boolean | void; /** the hero is inside the shut rocket with no destination (a tap on the rocket): open the destination card (Moon3DLab); cf. rocket.launch(id) / rocket.tap() to let the hero out */ onInside?: () => void } | null;
   /** ?place=1: the placed decorative items (components/moon3d/placementWorld.ts); omitted / null = the plaza is exactly as before */
   place?: { controller: PlacementController; catalog: Catalog; reduced: boolean } | null;
   /** the Moon's default FURNITURE (lib/moon3d/furniture.ts, components/moon3d/furnitureWorld.ts): the 8 planet-linked pieces round the sofa, in their state (awake / sleeping); omitted / null = no furniture */
@@ -790,6 +790,7 @@ export function createMoonWorld(o: WorldOpts) {
     puff: (x, y, z, h, big) => { rocketFx?.burst(x, y, z, h * 0.55, big); },
     trail: (x, y, z, size) => { rocketFx?.trail(x, y, z, size); },
     planet: (id) => {
+      if (id === 'earth') return { dir: { x: 0.22, y: 0.5, z: -0.84 }, palette: DEFAULT_PALETTE }; // the Earth is not painted in the sky: the rocket leaves up and away
       const so = skyObjs.find((q) => q.p.id === id) ?? skyObjs[0]; if (!so) return null;
       const d = so.mesh.position.clone().sub(cam.position).normalize();
       let pl = palettes.get(so.p.id);
@@ -799,9 +800,10 @@ export function createMoonWorld(o: WorldOpts) {
       }
       return { dir: { x: d.x, y: d.y, z: d.z }, palette: pl };
     },
-    grow: (id, k) => { const so = skyObjs.find((q) => q.p.id === id) ?? skyObjs[0]; so?.mesh.scale.setScalar(k); },
+    grow: (id, k) => { if (id === 'earth') return; const so = skyObjs.find((q) => q.p.id === id) ?? skyObjs[0]; so?.mesh.scale.setScalar(k); },
     cover: (k) => { const b = k > 0 || brush ? brushCover() : null; b?.set(k); },
     onLaunchComplete: ro.onLaunchComplete, plazaOk: () => ms.phase === 'plaza',
+    onInside: ro.onInside,
     animalOn: () => false, // the animal IS the plaza hero now (no separate arrival figure, no swap): the hero walks out of the door and stays
     onArrival: (ev) => { o.arrival?.onEvent?.(ev); },
     });
@@ -1488,7 +1490,7 @@ export function createMoonWorld(o: WorldOpts) {
     /** the arrival's read-out (QA): the machine's phase, the animal's pose / clip */
     /** QA: manual time for fixed-step recordings */
     setManual: (v: boolean) => { manual = v; last = performance.now(); },
-    step: (dt: number) => { stepping = true; try { frame(last + dt * 1000); } finally { stepping = false; } },
+    step: (dt: number) => { stepping = true; try { const n = Math.max(1, Math.ceil(dt / 0.05 - 1e-9)); for (let i = 0; i < n; i++) frame(last + (dt / n) * 1000); } finally { stepping = false; } }, // (a frame is clamped to 0.05 s: a longer step is split)
     arrival: () => ({ on: !!o.arrival, play: play?.arrival() ?? null, fig: heroInfo(), ok: !!animalHero }),
     /** the plaza hero's drawn height in scene units at full size (calibration of ARRIVAL_FIG_H) */
     /** the unified animal: the hero's info, the crowd's budget (live skinned animals / billboards), the hero's label anchor in canvas px (rig head bone), an emote (wave | nod | bounce | shake) */
@@ -1498,7 +1500,7 @@ export function createMoonWorld(o: WorldOpts) {
     emote: (n: 'wave' | 'nod' | 'bounce' | 'shake' = 'wave') => animalHero?.fig.emote(n) ?? false,
     friendEmote: (id: string, n: 'wave' | 'nod' | 'bounce' | 'shake' = 'wave') => animalFr?.emote(id, n) ?? false,
     heroHeight: () => { const b = new THREE.Box3().setFromObject(player); return (b.max.y - b.min.y) / Math.max(1e-6, player.scale.y); },
-    get rocket() { const rk = rocket; return rk && play ? { launch: (planet = 'jupiter') => play!.launch(planet), tap: () => play!.tap(), cancel: () => play!.cancel(), stage: () => play!.stage(), busy: () => play!.busy(), door: { open: () => rk.door.open(), close: () => rk.door.close(), openness: () => rk.door.openness(), setOpen: (k: number) => rk.door.setOpen(k) }, at: () => ({ ...rocketAt, yaw: rk.group.rotation.y }), camPos: () => cam.position.toArray(), colliders: () => solids.map((c) => ({ x: +(c.x * U).toFixed(3), z: +(c.z * U).toFixed(3), r: +(c.r * U).toFixed(3), half: c.half * U, yaw: c.yaw })) } : null; },
+    get rocket() { const rk = rocket; return rk && play ? { launch: (planet = 'jupiter') => play!.launch(planet), board: (dest: string) => play!.board(dest), tap: () => play!.tap(), cancel: () => play!.cancel(), stage: () => play!.stage(), busy: () => play!.busy(), door: { open: () => rk.door.open(), close: () => rk.door.close(), openness: () => rk.door.openness(), setOpen: (k: number) => rk.door.setOpen(k) }, at: () => ({ ...rocketAt, yaw: rk.group.rotation.y }), camPos: () => cam.position.toArray(), colliders: () => solids.map((c) => ({ x: +(c.x * U).toFixed(3), z: +(c.z * U).toFixed(3), r: +(c.r * U).toFixed(3), half: c.half * U, yaw: c.yaw })) } : null; },
     /** the rocket's model has loaded (null = it failed): build it, wire its door / entrance / launch. Safe to call once; a tap on the rocket before this does nothing */
     addRocket,
     stats: () => ({ place: placeW?.stats() ?? null, rocketTris: rocket?.tris ?? 0, draws: lastCalls, tris: lastTris, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, budget: BUDGET, dome: dome.stats }),

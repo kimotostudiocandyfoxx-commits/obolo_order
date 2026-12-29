@@ -7,6 +7,7 @@ import { genreOf } from '@/lib/saturnplay/config';
 import type { OrbPlan } from '@/lib/saturnplay/orbPlan';
 import { orbWorld } from '@/lib/saturnplay/orbPlan';
 import type { Orb } from '@/lib/saturnplay/types';
+import { BEND, bend, bendY } from '@/components/meadow/look';
 import { blobTexture, drawSilhouette } from './paint';
 
 const CELL = 128, GRID = 4, MAXO = 16;
@@ -31,20 +32,20 @@ export function createOrbField(): OrbField {
   // shells (outer pearl glass; the inner icon sprite is drawn before, the shell after, depthWrite off)
   const shellGeo = new THREE.SphereGeometry(0.5, 18, 12);
   const shellMat = new THREE.MeshPhongMaterial({ color: 0xffffff, transparent: true, opacity: 0.42, shininess: 120, specular: 0xffffff, depthWrite: false, side: THREE.FrontSide });
-  const shells = new THREE.InstancedMesh(shellGeo, shellMat, MAXO); shells.renderOrder = 3; shells.frustumCulled = false; shells.count = 0;
+  const shells = new THREE.InstancedMesh(shellGeo, bend(shellMat, 'orb'), MAXO); shells.renderOrder = 3; shells.frustumCulled = false; shells.count = 0;
   shells.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAXO * 3).fill(1), 3);
   // icon sprites: billboards inside the shell
   const quad = new THREE.PlaneGeometry(1, 1); const aCell = new THREE.InstancedBufferAttribute(new Float32Array(MAXO), 1), aAlpha = new THREE.InstancedBufferAttribute(new Float32Array(MAXO), 1); quad.setAttribute('aCell', aCell); quad.setAttribute('aAlpha', aAlpha);
-  const iconMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: atex } }, vertexShader: `attribute float aCell; attribute float aAlpha; varying vec2 vUv; varying float vA;
+  const iconMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: atex }, uBend: BEND.uBend, uFocus: BEND.uFocus }, vertexShader: `uniform float uBend; uniform vec2 uFocus; attribute float aCell; attribute float aAlpha; varying vec2 vUv; varying float vA;
     void main(){ float col = mod(aCell, ${GRID}.0); float row = floor(aCell / ${GRID}.0); vUv = (vec2(col, ${GRID - 1}.0 - row) + uv) / ${GRID}.0; vA = aAlpha;
-      vec4 c = modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.); float s = length(instanceMatrix[0].xyz); vec4 mv = viewMatrix * c; mv.xy += position.xy * s; gl_Position = projectionMatrix * mv; }`,
+      vec4 c = modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.); vec2 bd = c.xz - uFocus; c.y -= uBend * dot(bd, bd); float s = length(instanceMatrix[0].xyz); vec4 mv = viewMatrix * c; mv.xy += position.xy * s; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying float vA; void main(){ vec4 t = texture2D(map, vUv); gl_FragColor = vec4(t.rgb, t.a * vA); }` });
   const icon = new THREE.InstancedMesh(quad, iconMat, MAXO); icon.renderOrder = 2; icon.frustumCulled = false; icon.count = 0;
   // brass stands (lathe)
   const stand = new THREE.LatheGeometry([[0.0, 0], [0.34, 0], [0.34, 0.04], [0.26, 0.1], [0.14, 0.2], [0.1, 0.34], [0.2, 0.4], [0.0, 0.42]].map(([x, y]) => new THREE.Vector2(x, y)), 14);
-  const standMat = new THREE.MeshPhongMaterial({ color: 0xd9ad4b, shininess: 60, specular: 0xfff2c0 }); const stands = new THREE.InstancedMesh(stand, standMat, MAXO); stands.frustumCulled = false; stands.count = 0; stands.renderOrder = 1;
+  const standMat = new THREE.MeshPhongMaterial({ color: 0xd9ad4b, shininess: 60, specular: 0xfff2c0 }); const stands = new THREE.InstancedMesh(stand, bend(standMat, 'orb'), MAXO); stands.frustumCulled = false; stands.count = 0; stands.renderOrder = 1;
   // shadow blobs
-  const blobGeo = new THREE.PlaneGeometry(1, 1); blobGeo.rotateX(-Math.PI / 2); const blobMat = new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false, opacity: 0.8 }); const blobs = new THREE.InstancedMesh(blobGeo, blobMat, MAXO); blobs.frustumCulled = false; blobs.count = 0; blobs.renderOrder = 0;
+  const blobGeo = new THREE.PlaneGeometry(1, 1); blobGeo.rotateX(-Math.PI / 2); const blobMat = new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false, opacity: 0.8 }); const blobs = new THREE.InstancedMesh(blobGeo, bend(blobMat, 'orb'), MAXO); blobs.frustumCulled = false; blobs.count = 0; blobs.renderOrder = 0;
   group.add(blobs, stands, icon, shells);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), col = new THREE.Color();
   let hits: { workId: string; lane: number; x: number; y: number; z: number }[] = [];
@@ -59,7 +60,7 @@ export function createOrbField(): OrbField {
         sc.set(size * 0.78, size * 0.78, size * 0.78); m.compose(pos, q, sc); icon.setMatrixAt(n, m); aCell.setX(n, cell); aAlpha.setX(n, Math.min(1, w.alpha * 1.1));
         const k = Math.max(0.01, w.alpha); sc.set(k, k, k); pos.set(w.x, 0.3, w.z); m.compose(pos, q, sc); stands.setMatrixAt(n, m);
         sc.set(size * 1.2 * k, 1, size * 1.2 * k); m.compose(new THREE.Vector3(w.x, 0.32, w.z), q, sc); blobs.setMatrixAt(n, m);
-        if (o.state === 'idle') hits.push({ workId: o.orb.workId, lane: o.lane, x: w.x, y: w.y, z: w.z });
+        if (o.state === 'idle') hits.push({ workId: o.orb.workId, lane: o.lane, x: w.x, y: w.y + bendY(w.x, w.z), z: w.z });
         n++;
       }
       shells.count = icon.count = stands.count = blobs.count = n;

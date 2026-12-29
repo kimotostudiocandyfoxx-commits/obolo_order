@@ -16,6 +16,7 @@ import { fakeAudioUrl } from '@/lib/saturnplay/fakeFeed';
 import { swipeLaneStep, tapLaneStep } from '@/lib/saturnplay/lanes';
 import type { Orb, SaturnSource } from '@/lib/saturnplay/types';
 import { PlanetFollowers } from '@/components/follower/PlanetFollowers';
+import { BEND, bendY } from '@/components/meadow/look';
 import { createWorld, PLATE_TOP } from './world';
 import { createOrbField } from './orbField';
 import { loadTrikeRider } from './trike';
@@ -79,8 +80,8 @@ export function SaturnPlay(p: SaturnPlayProps) {
       tr.root.position.set(d.x, G.y, d.z); tr.root.rotation.y = d.heading; tr.lean.rotation.z = G.lean; tr.update(dt, d.speed / TRIKE_LEN);
       const rr = plate ? Math.hypot(d.x - plate.cx, d.z - plate.cz) : 0; const out = stepCamera(G.cam, { dt, onPlate, plate: G.lastPlate, reduced: G.reduced, trike: { x: d.x, z: d.z, heading: d.heading, yawRate: d.yawRate, r: rr, lateral: G.lastPlate ? rr - G.lastPlate.rMid : 0 } }); G.lastOut = out;
       camera.position.set(out.pos.x, out.pos.y, out.pos.z); camera.lookAt(out.look.x, out.look.y, out.look.z); if (out.roll) camera.rotateZ(out.roll); if (Math.abs(camera.fov - out.fov) > 1e-3) { camera.fov = out.fov; camera.updateProjectionMatrix(); }
-      world.fog.near = out.fogNear; world.fog.far = out.fogFar;
-      const dist = camera.position.distanceTo(v3.set(d.x, 0, d.z)); world.locator.visible = out.t < 0.3; world.locator.position.set(d.x, 4 + Math.sin(G.time * 3) * 0.5 + dist * 0.012, d.z); world.locator.scale.setScalar(Math.min(2.6, Math.max(1, dist / 55)));
+      world.fog.near = out.fogNear; world.fog.far = out.fogFar; BEND.uBend.value = out.bend; BEND.uFocus.value.set(out.look.x, out.look.z); /* the trike and rider keep their own materials: the ground bend is added by hand */ tr.root.position.y = G.y + bendY(d.x, d.z);
+      const dist = camera.position.distanceTo(v3.set(d.x, 0, d.z)); world.locator.visible = out.t < 0.3 && dist > 70; world.locator.position.set(d.x, 4 + Math.sin(G.time * 3) * 0.5 + dist * 0.012, d.z); world.locator.scale.setScalar(Math.min(2.6, Math.max(1, dist / 55)));
       { const r = el.getBoundingClientRect(); const a = new THREE.Vector3(d.x, G.y + 1.0, d.z).project(camera), b = new THREE.Vector3(d.x, G.y + 2.4, d.z).project(camera), f = new THREE.Vector3(d.x, G.y, d.z).project(camera); if (a.z < 1) { const px = (n: THREE.Vector3) => ({ x: (n.x * 0.5 + 0.5) * r.width + r.left, y: (-n.y * 0.5 + 0.5) * r.height + r.top }); const pa = px(a), pb = px(b), pf = px(f); anchorRef.current = { x: pa.x, y: pa.y, h: Math.max(30, Math.abs(pf.y - pb.y)) }; } }
       world.update(G.time, camera, { laneCur: d.laneCur, onPlate, plate, t: out.t }); orbs.update(plan, G.time);
       if (G.toast && G.time > G.toast.until) G.toast = null;
@@ -114,7 +115,7 @@ export function SaturnPlay(p: SaturnPlayProps) {
     const w = window as unknown as { __saturn?: SaturnApi };
     w.__saturn = {
       step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n; i++) tick(1 / hz); draw(); pushUi(false); },
-      state: () => ({ mode: G.drive.mode, plateId: G.drive.plateId, theta: G.drive.theta, r: G.drive.r, speed: G.drive.speed, lane: G.drive.lane, laneCur: G.drive.laneCur, x: G.drive.x, z: G.drive.z, heading: G.drive.heading, camT: G.lastOut?.t ?? 0, camY: G.lastOut?.pos.y ?? 0, fov: G.lastOut?.fov ?? 0, roll: G.lastOut?.roll ?? 0, veil: G.lastOut?.veil ?? 0, phase: voice.phase, orb: voice.orb?.workId ?? null, elapsed: voice.elapsed, duration: voice.duration, canCollect: canCollect(voice), result: voice.result, rows: plan.rows.length, queue: plan.queue.length, feedDone: G.feedDone, toast: G.toast?.text ?? null, reduced: G.reduced, oshi: G.oshi, time: G.time, riderReady: !!tr.rider, trike: tr.kind(), house: world.glb(), icons: orbs.stats(), sheet: G.sheet }),
+      state: () => ({ mode: G.drive.mode, plateId: G.drive.plateId, theta: G.drive.theta, r: G.drive.r, speed: G.drive.speed, yawRate: G.drive.yawRate, lane: G.drive.lane, laneCur: G.drive.laneCur, x: G.drive.x, z: G.drive.z, heading: G.drive.heading, camT: G.lastOut?.t ?? 0, camY: G.lastOut?.pos.y ?? 0, camX: G.lastOut?.pos.x ?? 0, camZ: G.lastOut?.pos.z ?? 0, lookX: G.lastOut?.look.x ?? 0, lookZ: G.lastOut?.look.z ?? 0, camYaw: G.cam.yaw, fov: G.lastOut?.fov ?? 0, roll: G.lastOut?.roll ?? 0, veil: G.lastOut?.veil ?? 0, phase: voice.phase, orb: voice.orb?.workId ?? null, elapsed: voice.elapsed, duration: voice.duration, canCollect: canCollect(voice), result: voice.result, rows: plan.rows.length, queue: plan.queue.length, feedDone: G.feedDone, toast: G.toast?.text ?? null, reduced: G.reduced, oshi: G.oshi, time: G.time, riderReady: !!tr.rider, trike: tr.kind(), house: world.glb(), icons: orbs.stats(), sheet: G.sheet }),
       run: () => press('run'), leave: () => press('leave'), lane: (d) => { nudgeLane(G.drive, d); }, setLaneTo: (u) => setLane(G.drive, u), hold: (b) => { G.hold = b; }, tapCard: () => press('collect'), skip: () => press('skip'), openSheet: (g) => { G.sheet = g; pushUi(false); }, goOshi: (g) => press('goOshi', g), setReduced: (b) => press('reduced', b),
       stats: () => ({ ...stats, orbs: orbs.stats(), draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, dpr }),
       log: () => (p.source as unknown as { log?: unknown }).log ?? null,

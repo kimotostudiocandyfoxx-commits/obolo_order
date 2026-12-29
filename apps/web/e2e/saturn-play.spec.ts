@@ -8,7 +8,7 @@ import { expect, test, type Page } from '@playwright/test';
  */
 const LAB = process.env.SATURN_LAB ?? '/lab/saturn';
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] } });
-type S = { mode: string; camT: number; phase: string; orb: string | null; canCollect: boolean; rows: number; queue: number; lane: number; laneCur: number; speed: number; r: number; veil: number; reduced: boolean; oshi: string[]; toast: string | null; plateId: string | null; sheet: string | null; elapsed: number; duration: number; fov: number; roll: number };
+type S = { mode: string; camT: number; phase: string; orb: string | null; canCollect: boolean; rows: number; queue: number; lane: number; laneCur: number; speed: number; r: number; veil: number; reduced: boolean; oshi: string[]; toast: string | null; plateId: string | null; sheet: string | null; elapsed: number; duration: number; fov: number; roll: number; yawRate: number };
 const st = (p: Page) => p.evaluate(() => (window as unknown as { __saturn: { state(): unknown } }).__saturn.state()) as Promise<S>;
 const call = (p: Page, fn: string, ...a: unknown[]) => p.evaluate(([f, args]) => (window as unknown as Record<string, Record<string, (...x: unknown[]) => unknown>>).__saturn[f as string](...(args as unknown[])), [fn, a] as const);
 const step = (p: Page, sec: number) => call(p, 'step', sec);
@@ -19,7 +19,7 @@ const toCard = async (p: Page) => { await call(p, 'run'); for (let i = 0; i < 40
 
 test('sky idle: parked on the sand, sky camera, the はしる button, no card', async ({ page }) => {
   await open(page); await step(page, 0.5); const s = await st(page);
-  expect(s.mode).toBe('parked'); expect(s.camT).toBeCloseTo(0, 2); expect(s.fov).toBeCloseTo(46, 0); expect(s.phase).toBe('closed');
+  expect(s.mode).toBe('parked'); expect(s.camT).toBeCloseTo(0, 2); expect(s.fov).toBeCloseTo(38, 0); expect(s.phase).toBe('closed');
   await expect(page.getByTestId('run')).toBeVisible(); await expect(page.getByTestId('voice-card')).toHaveCount(0);
 });
 
@@ -29,7 +29,7 @@ test('riding onto the record switches to the race camera; おりる returns to t
   expect(sawPlate).toBe(true); expect(camAtEntry).toBeLessThan(0.3); const s = await st(page); expect(s.camT).toBeGreaterThan(0.97); expect(s.fov).toBeGreaterThan(58); expect(Math.abs(s.roll)).toBeLessThanOrEqual((3 * Math.PI) / 180 + 1e-6);
   if ((await st(page)).phase !== 'closed') { await call(page, 'skip'); await step(page, 0.1); } // the leave button is for the moments without a card
   await expect(page.getByTestId('leave')).toBeVisible(); await page.getByTestId('leave').click();
-  for (let i = 0; i < 40; i++) await step(page, 0.25); const e = await st(page); expect(e.mode).not.toBe('plate'); expect(e.camT).toBeLessThan(0.03); expect(e.fov).toBeLessThan(47);
+  for (let i = 0; i < 40; i++) await step(page, 0.25); const e = await st(page); expect(e.mode).not.toBe('plate'); expect(e.camT).toBeLessThan(0.03); expect(e.fov).toBeLessThan(39);
 });
 
 test('a row of 3 arrives; the lane the trike is in is picked; the voice plays AT ONCE; no tap = nothing is stored', async ({ page }) => {
@@ -61,11 +61,11 @@ test('the card fades away ~5 s after the end when nothing is tapped; swipe = ski
 
 test('lanes: tap the left / right third of the lower half and swipe; the middle third stays', async ({ page }) => {
   await open(page); await call(page, 'run'); for (let i = 0; i < 40 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25); await step(page, 3);
-  const vp = page.viewportSize()!; const y = vp.height * 0.8; expect((await st(page)).lane).toBe(0);
-  await page.mouse.click(vp.width * 0.85, y); expect((await st(page)).lane).toBe(1); await page.mouse.click(vp.width * 0.5, y); expect((await st(page)).lane).toBe(1);
+  const vp = page.viewportSize()!; const y = vp.height * 0.8; expect((await st(page)).lane).toBe(-1); // the default lane is the OUTERMOST (gentlest turn)
+  await page.mouse.click(vp.width * 0.85, y); expect((await st(page)).lane).toBe(0); await page.mouse.click(vp.width * 0.85, y); expect((await st(page)).lane).toBe(1); await page.mouse.click(vp.width * 0.5, y); expect((await st(page)).lane).toBe(1);
   await page.mouse.click(vp.width * 0.1, y); await page.mouse.click(vp.width * 0.1, y); expect((await st(page)).lane).toBe(-1); await page.mouse.click(vp.width * 0.1, y); expect((await st(page)).lane).toBe(-1); // clamped
   await page.mouse.click(vp.width * 0.9, vp.height * 0.2); expect((await st(page)).lane).toBe(-1); // upper half = stay
-  await step(page, 1.5); const s = await st(page); expect(s.laneCur).toBeCloseTo(-1, 1);
+  await step(page, 1.5); const s = await st(page); expect(s.laneCur).toBeCloseTo(-1, 1); expect(Math.abs(s.yawRate)).toBeLessThanOrEqual(0.41);
 });
 
 test('推し: tap a favourite record in the sky view opens the sheet; the toggle PUTs the genre set (fixed order); そこへいく rides there', async ({ page }) => {

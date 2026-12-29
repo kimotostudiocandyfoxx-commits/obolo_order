@@ -7,7 +7,7 @@ import { wrapPi } from './lanes';
 
 export type V3 = { x: number; y: number; z: number };
 export type CamIn = { dt: number; onPlate: boolean; plate: Plate | null; reduced: boolean; trike: { x: number; z: number; heading: number; yawRate: number; r: number; lateral: number /** r - rMid on the plate */ } };
-export type CamOut = { pos: V3; look: V3; fov: number; /** radians */ roll: number; t: number; /** 0..1 dip used by the reduced-motion cross-fade */ veil: number; fogNear: number; fogFar: number };
+export type CamOut = { pos: V3; look: V3; fov: number; /** radians */ roll: number; t: number; /** 0..1 dip used by the reduced-motion cross-fade */ veil: number; fogNear: number; fogFar: number; /** Jupiter's ground bend (y -= bend * d^2 round the look-at) */ bend: number };
 export type CamState = { t: number; tv: number; yaw: number; bank: number; focus: { x: number; z: number }; init: boolean; redT: number; redShown: 0 | 1 };
 
 export const createCamera = (): CamState => ({ t: 0, tv: 0, yaw: 0, bank: 0, focus: { x: 0, z: 0 }, init: false, redT: 0, redShown: 0 });
@@ -18,7 +18,7 @@ const dirOf = (yaw: number, pitch: number) => ({ x: Math.sin(yaw) * Math.cos(pit
 
 export function stepCamera(c: CamState, i: CamIn): CamOut {
   const { dt, trike: k } = i; const plate = i.plate; const sc = plate?.camScale ?? 1;
-  if (!c.init) { c.init = true; c.yaw = k.heading; c.focus = { x: k.x, z: k.z }; }
+  if (!c.init) { c.init = true; c.yaw = k.heading; c.focus = { x: k.x, z: k.z - CAM.sky.ahead }; }
   const target = i.onPlate ? 1 : 0;
   if (i.reduced) { // a short linear cross-fade: t goes straight over reducedSecs and the pose cuts half way
     const rate = 1 / CAM.reducedSecs; c.t = target > c.t ? Math.min(target, c.t + rate * dt) : Math.max(target, c.t - rate * dt); c.tv = 0;
@@ -34,7 +34,7 @@ export function stepCamera(c: CamState, i: CamIn): CamOut {
   c.bank += (bankT - c.bank) * (1 - Math.exp(-dt / CAM.bankLag));
   // sky pose: follows the middle of the scene a little toward the trike
   const sky = CAM.sky; const cp = plate ?? { cx: k.x, cz: k.z };
-  const fa = 1 - Math.exp(-dt / 0.6); c.focus.x += (lerp(0, k.x, sky.follow) - c.focus.x) * fa; c.focus.z += (lerp(0, k.z, sky.follow) - c.focus.z) * fa;
+  const fa = 1 - Math.exp(-dt / sky.lag); c.focus.x += (k.x - c.focus.x) * fa; c.focus.z += (k.z - sky.ahead - c.focus.z) * fa; // Jupiter's follow: the look-at sits ahead of the hero (up the screen), the hero low in the frame
   void cp;
   const skyT = { x: c.focus.x, y: 0, z: c.focus.z }; const skyPitch = sky.pitchDeg * Math.PI / 180;
   // chase pose: behind the trike, the camera follows 60 % of its lateral lane move (it lags softly, never snaps)
@@ -43,7 +43,8 @@ export function stepCamera(c: CamState, i: CamIn): CamOut {
   const rad = plate ? { x: (k.x - plate.cx), z: (k.z - plate.cz) } : { x: 0, z: 0 }; const rl = Math.hypot(rad.x, rad.z) || 1; const ro = { x: rad.x / rl, z: rad.z / rl };
   const shift = -(1 - ch.laneFollow) * lat;
   const behind = ch.behind * sc, ahead = ch.ahead * sc, height = ch.height * sc;
-  const camXZ = { x: k.x - fwd.x * behind + ro.x * shift, z: k.z - fwd.z * behind + ro.z * shift };
+  const out_ = i.onPlate ? CAM.outward * sc : 0; // the camera sits outside the lane (away from the record's centre): the curve reads gently
+  const camXZ = { x: k.x - fwd.x * behind + ro.x * (shift + out_), z: k.z - fwd.z * behind + ro.z * (shift + out_) };
   const lookC = { x: k.x + fwd.x * ahead + ro.x * shift * 0.5, y: ch.lookY * sc, z: k.z + fwd.z * ahead + ro.z * shift * 0.5 };
   const off = { x: camXZ.x - lookC.x, y: height - lookC.y, z: camXZ.z - lookC.z };
   const chDist = Math.hypot(off.x, off.y, off.z), chPitch = Math.asin(off.y / chDist), chYaw = Math.atan2(off.x, off.z);
@@ -60,5 +61,5 @@ export function stepCamera(c: CamState, i: CamIn): CamOut {
     const d = dirOf(yaw, pitch); pos = { x: tgt.x + d.x * dist, y: tgt.y + d.y * dist, z: tgt.z + d.z * dist }; look = tgt; fov = lerp(sky.fov, ch.fov, e);
   }
   const fe = t;
-  return { pos, look, fov, roll: c.bank, t, veil, fogNear: lerp(CAM.fog.skyNear, CAM.fog.chaseNear, fe), fogFar: lerp(CAM.fog.skyFar, CAM.fog.chaseFar, fe) };
+  return { pos, look, fov, roll: c.bank, t, veil, fogNear: lerp(CAM.fog.skyNear, CAM.fog.chaseNear, fe), fogFar: lerp(CAM.fog.skyFar, CAM.fog.chaseFar, fe), bend: lerp(CAM.bend.sky, CAM.bend.chase, fe) };
 }
